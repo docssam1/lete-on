@@ -54,6 +54,9 @@
     .top-meta { display: flex; align-items: center; gap: 14px; font-size: 12px; letter-spacing: .04em; }
     .top-meta b { padding: 5px 9px; border: 1px dashed rgba(255,255,255,.55); font-weight: 600; }
     .top-link { color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.6); }
+    .top-language { display: inline-flex; border: 1px solid rgba(255,255,255,.55); }
+    .top-language button { min-width: 38px; height: 30px; padding: 0 8px; color: #fff; background: transparent; border: 0; cursor: pointer; }
+    .top-language button[aria-pressed="true"] { color: var(--navy); background: #fff; }
 
     .hero {
       color: #fff;
@@ -378,7 +381,7 @@
   <div class="site-shell">
     <nav class="topbar" aria-label="상단 메뉴">
       <div class="brand">STORY <span>MADE</span></div>
-      <div class="top-meta"><b>7세–초2 WRITING × STORY × INTERVIEW</b><a class="top-link" href="#pricing">가격 보기</a></div>
+      <div class="top-meta"><b>7세–초2 WRITING × STORY × INTERVIEW</b><a class="top-link" href="#pricing">가격 보기</a><div class="top-language" aria-label="페이지 언어"><button type="button" data-lang="ko" aria-pressed="true">KO</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></div>
     </nav>
 
     <header class="hero">
@@ -592,8 +595,7 @@
 
     document.querySelectorAll('[data-lang]').forEach((button) => {
       button.addEventListener('click', () => {
-        document.body.dataset.feedbackLang = button.dataset.lang;
-        document.querySelectorAll('[data-lang]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        window.location.href = button.dataset.lang === 'en' ? './en.html' : './index.html';
       });
     });
 
