@@ -2707,6 +2707,14 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
     const typeNumber=Math.max(0,...source52Average.subunits.flatMap(group=>group.types.map(type=>Number(type.typeNumber)||0)))+1;
     source52AverageFirst.types.push({id,number:source52AverageFirst.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceItemLabel:`확인학습 ${n}번 원문`,sourceSection:"practice",sourceTier:"advanced",sourcePdfPage:n<=8?110:111,alternateSourcePdfPage:n<=8?111:112,sourcePrintedPage:n<=8?116:117,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,generatorKey:`source52U6Page116Practice${n}`,generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,automaticGrading:n===2||n===3||n===5||n===6||n===7||n===9||n===13||n===14||n===16,answerVisualRequired:false,answerVisualStatus:"not-required",reviewReason:"원문 조건과 표를 대조하고 평균과 합을 독립 계산했습니다. 출판사 공식 답안은 미확인입니다."});
   }
+  if (source52AverageFirst) for (const [n,name] of [[1,"평균 기호와 빈칸"],[2,"찢어진 성적표의 두 점수"],[3,"평균보다 많이 읽은 쪽수"],[4,"바꾼 수와 평균"],[5,"일곱 수가 각각 커진 뒤의 평균"],[6,"최고·최저 점수를 뺀 리듬체조 평균"]]) {
+    const id=`5-2-u6-e1-mission-${n}-original`,label=`${name} · 원문`,key=`source52U6P59Mission${n}Original`;
+    if (!source52AverageFirst.types.some(t=>t.id===id)) { const typeNumber=Math.max(0,...source52Average.subunits.flatMap(g=>g.types.map(t=>Number(t.typeNumber)||0)))+1; source52AverageFirst.types.push({id,number:source52AverageFirst.types.length+1,typeNumber,name:label,label,sourceItemId:id,sourceSection:"mission",sourcePrintedPage:59,sourcePdfPage:55,alternateSourcePdfPage:54,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문 수치와 조건을 대조하고 평균을 독립 검산했습니다. 출판사 공식 답안은 미확인입니다.",generatorKey:key,generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,automaticGrading:false,answerVisualRequired:false}); }
+  }
+  if (source52AverageFirst) for (const [suffix,name,key,section] of [["exploration","모둠의 키 평균","source52U6P58ExplorationOriginal","exploration"],["example-1","찢어진 성적표의 두 점수","source52U6P58Example1Original","example"],["example-2","달리기 기록의 겹친 평균","source52U6P58Example2Original","example"],["example-3","기온과 수온의 평균 차","source52U6P58Example3Original","example"],["example-4","두 학생의 다섯 시험 평균","source52U6P58Example4Original","example"]]) {
+    const id=`5-2-u6-e1-${suffix}-original`,label=`${name} · 원문`;
+    if (!source52AverageFirst.types.some(t=>t.id===id)) { const typeNumber=Math.max(0,...source52Average.subunits.flatMap(g=>g.types.map(t=>Number(t.typeNumber)||0)))+1; source52AverageFirst.types.push({id,number:source52AverageFirst.types.length+1,typeNumber,name:label,label,sourceItemId:id,sourceSection:section,sourcePrintedPage:58,sourcePdfPage:54,alternateSourcePdfPage:53,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문 수치와 조건을 대조하고 평균을 독립 검산했습니다. 출판사 공식 답안은 미확인입니다.",generatorKey:key,generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,automaticGrading:false,answerVisualRequired:false}); }
+  }
   if (source52AverageFirst) {
     const id = "5-2-u6-e1-exploration", name = "키 표를 보고 평균 구하기";
     const typeNumber = Math.max(0, ...source52Average.subunits.flatMap(subunit => subunit.types.map(type => Number(type.typeNumber) || 0))) + 1;
@@ -2813,6 +2821,14 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
   }
 
   const source52AverageApplication = source52Average?.subunits.find(subunit => subunit.name === "평균의 활용");
+  if (source52AverageApplication) for (const [n,name] of [[1,"사람 수에 따른 벼베기 날짜"],[2,"평균 변화로 가장 큰 수 구하기"],[3,"시험 점수 변화와 평균"],[5,"가장 높은 점수와 두 배"],[6,"평균과 점수표로 3번 정답자 수"]]) {
+    const id=`5-2-u6-e2-mission-${n}-original`,label=`${name} · 원문`,key=`source52U6P61Mission${n}Original`;
+    if (!source52AverageApplication.types.some(t=>t.id===id)) { const typeNumber=Math.max(0,...source52Average.subunits.flatMap(g=>g.types.map(t=>Number(t.typeNumber)||0)))+1; source52AverageApplication.types.push({id,number:source52AverageApplication.types.length+1,typeNumber,name:label,label,sourceItemId:id,sourceSection:"mission",sourcePrintedPage:61,sourcePdfPage:57,alternateSourcePdfPage:56,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문 수치와 조건을 대조하고 평균과 인원을 독립 검산했습니다. 출판사 공식 답안은 미확인입니다.",generatorKey:key,generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,automaticGrading:false,answerVisualRequired:false}); }
+  }
+  if (source52AverageApplication) for (const [suffix,name,key,section] of [["exploration","공 넣기 점수와 평균","source52U6P60ExplorationOriginal","exploration"],["example-1","한 사람의 시간당 작업 넓이","source52U6P60Example1Original","example"],["example-2","5월 달리기 첫날 거리","source52U6P60Example2Original","example"],["example-4","어른·어린이 평균 나이와 인원","source52U6P60Example4Original","example"]]) {
+    const id=`5-2-u6-e2-${suffix}-original`,label=`${name} · 원문`;
+    if (!source52AverageApplication.types.some(t=>t.id===id)) { const typeNumber=Math.max(0,...source52Average.subunits.flatMap(g=>g.types.map(t=>Number(t.typeNumber)||0)))+1; source52AverageApplication.types.push({id,number:source52AverageApplication.types.length+1,typeNumber,name:label,label,sourceItemId:id,sourceSection:section,sourcePrintedPage:60,sourcePdfPage:56,alternateSourcePdfPage:55,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문 수치와 조건을 대조하고 평균과 인원을 독립 검산했습니다. 출판사 공식 답안은 미확인입니다.",generatorKey:key,generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,automaticGrading:false,answerVisualRequired:false}); }
+  }
   if (source52AverageApplication && !source52AverageApplication.types.some(t=>t.id==="5-2-u6-practice-24-clarified-similar")) {
     const id="5-2-u6-practice-24-clarified-similar",name="구간 요금을 합산하는 요금표와 평균 · 유사문항";
     const typeNumber=Math.max(0,...source52Average.subunits.flatMap(g=>g.types.map(t=>Number(t.typeNumber)||0)))+1;
@@ -2905,6 +2921,14 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
   }
 
   const source52Count = source52Average?.subunits.find(subunit => subunit.name === "사건의 가짓수");
+  if (source52Count) for (const [n,name] of [[1,"네 사람이 모두 남의 자리에 앉기"],[2,"두 주사위의 곱이 18 이상"],[3,"15개 이하의 동전으로 380원 만들기"],[4,"B를 거치는 최단 거리"],[6,"여섯 사람 중 두 사람이 이웃하기"]]) {
+    const id=`5-2-u6-e3-mission-${n}-original`,label=`${name} · 원문`,key=`source52U6P63Mission${n}Original`;
+    if (!source52Count.types.some(t=>t.id===id)) { const typeNumber=Math.max(0,...source52Average.subunits.flatMap(g=>g.types.map(t=>Number(t.typeNumber)||0)))+1; source52Count.types.push({id,number:source52Count.types.length+1,typeNumber,name:label,label,sourceItemId:id,sourceSection:"mission",sourcePrintedPage:63,sourcePdfPage:59,alternateSourcePdfPage:58,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문 수치와 그림을 대조하고 경우의 수를 독립 열거했습니다. 출판사 공식 답안은 미확인입니다.",generatorKey:key,generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,automaticGrading:false,answerVisualRequired:false}); }
+  }
+  if (source52Count) for (const [n,name] of [[1,"두 주사위 눈의 합이 3의 배수"],[2,"ㄷ을 지나는 격자 최단 경로"],[3,"네 지점 사이의 여러 갈래 길"],[4,"남학생 세 명이 이웃하는 줄 세우기"]]) {
+    const id=`5-2-u6-e3-example-${n}-original`,label=`${name} · 원문`,key=`source52U6P62Example${n}Original`;
+    if (!source52Count.types.some(t=>t.id===id)) { const typeNumber=Math.max(0,...source52Average.subunits.flatMap(g=>g.types.map(t=>Number(t.typeNumber)||0)))+1; source52Count.types.push({id,number:source52Count.types.length+1,typeNumber,name:label,label,sourceItemId:id,sourceSection:"example",sourcePrintedPage:62,sourcePdfPage:58,alternateSourcePdfPage:57,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문 수치와 그림을 대조하고 경우의 수를 독립 열거했습니다. 출판사 공식 답안은 미확인입니다.",generatorKey:key,generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,automaticGrading:false,answerVisualRequired:false}); }
+  }
   if (source52Count && !source52Count.types.some(t=>t.id==="5-2-u6-practice-37-clarified-similar")) {
     const id="5-2-u6-practice-37-clarified-similar",name="도시를 다시 지나지 않는 경로 수 · 유사문항";
     const typeNumber=Math.max(0,...source52Average.subunits.flatMap(g=>g.types.map(t=>Number(t.typeNumber)||0)))+1;
