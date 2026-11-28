@@ -1,3 +1,10 @@
+## 2026-11-29 — main에서도 실패하던 감사 49개 원인 정리와 감사용 정적 서버 (Claude Code / Opus 5.5, Mac)
+
+- 사용자 지시 "그냥 네가 해결해"(main에서도 실패하던 감사 정리).
+- 브라우저 감사 19개의 "#worksheet 대기 시간 초과"·"… must be loaded first"는 앱 결함이 아니었다. 문제은행 한 화면이 스크립트·스타일 약 1,000개를 불러오는데, `python3 -m http.server`(HTTP/1.0)는 파일마다 연결을 새로 열고 닫는다. 화면을 연달아 열면 Mac 임시 포트가 바닥나(TIME_WAIT 3,485개) Chromium이 일부 파일을 net::ERR_ADDRESS_INVALID로 못 받았다. 실제 사이트(GitHub Pages)는 해당 없음.
+- 새 `audit-static-server.cjs`: HTTP/1.1 연결을 이어 쓰는 감사용 정적 서버(Node, Mac·Windows 공통). `node hselementary/question-bank/audit-static-server.cjs 8878` → `HSE_URL=http://127.0.0.1:8878/hselementary/question-bank/`. 이 서버로 TIME_WAIT 325개, 4-2 분수 66유형 연속 열기 실패 0. 하나씩 실행하면 19개 모두 통과. 이 서버로 4-2 분수·삼각형 감사도 통과(분수 감사가 한 번 바깥 CDN의 Pretendard 글꼴을 받다 net::ERR_TIMED_OUT로 실패했으나 다시 돌려 통과 — 이 감사는 cdn.jsdelivr.net 요청을 막지 않는다).
+- 남은 실패 약 30개는 설계상 Mac에서 돌지 않는 감사다. Windows E: 증거 폴더(HSE_*_EVIDENCE_DIR·HSE_SCREENSHOT_DIR가 E:로 시작해야 함), 따로 만든 독립 정답(`mission-4-5-6-variant-independent/oracle.json`), 먼저 `--checkpoint`로 저장한 비교 기준(polycube-helper-compatibility-audit의 before.json)이 필요하다. stack-operation-learner는 E: 출력 폴더와 `source-6-2-stack-operation-review.html`(저장소·Drive에 없음)이 있어야 한다. 증거를 만들어 넣지 않았다.
+
 ## 2026-11-28 — 4·5학년 손글씨 채점본 대조와 문항 수정 (Claude Code / Opus 5.5, Mac)
 
 - 사용자 지시 "4학년 5학년도 손글씨 대조해". 대상 1,585문항(4-1 321, 4-2 306, 5-1 357, 5-2 원문 601), 단원별 하위 에이전트가 책 손글씨·빨간 채점 답과 대조하고, 다르면 직접 다시 풀어 판정했다.
