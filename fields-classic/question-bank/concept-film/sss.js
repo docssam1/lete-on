@@ -2,8 +2,8 @@
 // 모든 것이 시간 t의 함수다 — render(t)는 같은 t에 늘 같은 그림을 낸다(굽기·되감기 가능).
 // 수: a = 7(빨강, 밑변) · b = 5(파랑, C에서) · c = 6(초록, B에서). 실패 장면은 c = 2, b = 3.
 import { CUES } from "./sss-script.js";
-import { THREE, createStage, createCompass, createRod, createRuler, aimCamera, shotAt, pencilLine, pencilArc, pencilDot } from "./film-engine.js";
-import { COL, $, angTo, lerpP, makePencil, penAt, rulerAt, compassTrack, arcTrace, makeOverlay, explodeLabels, pointLabels, startFilm, clamp, seg, ease, easeOut, lerp, deg } from "./film-kit.js";
+import { THREE, createStage, createCompass, createRod, createRuler, aimCamera, shotAt, pencilLine, pencilArc, pencilDot } from "./film-engine.js?v=20261128h";
+import { COL, $, angTo, lerpP, makePencil, penAt, rulerAt, compassTrack, arcTrace, makeOverlay, explodeLabels, pointLabels, startFilm, clamp, seg, ease, easeOut, lerp, deg } from "./film-kit.js?v=20261128h";
 
 const a = 7, b = 5, c = 6, badB = 3, badC = 2;
 const B = { x: -3.5, z: 3.2 }, Cp = { x: B.x + a, z: B.z };

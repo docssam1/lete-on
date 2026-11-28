@@ -56,12 +56,14 @@ export function createStage({ paper = { w: 14, h: 22 }, ppcm = 80 } = {}) {
   const labels = new LabelLayer(stage, camera, width, height);
   const fit = () => {
     width = innerWidth; height = innerHeight;
-    const land = width > height;
+    // 가로 배치는 확실히 넓은 창(가로:세로 1.3 이상)만. 펼친 폴드처럼 거의 정사각형이면 세로 배치(원장 2026-11-28 「글이 잘리는데」)
+    const land = width / height >= 1.3;
     document.body.classList.toggle("is-landscape", land);
-    document.documentElement.style.setProperty("--u", `${(land ? height : width) / 1080}px`);
+    const u = land ? Math.min(height / 1080, width / 1920) : Math.min(width / 1080, height / 1500);
+    document.documentElement.style.setProperty("--u", `${u}px`);
     renderer.setSize(width, height, false);
     camera.aspect = width / height; camera.updateProjectionMatrix();
-    labels.w = width; labels.h = height; labels.u = (land ? height : width) / 1080;
+    labels.w = width; labels.h = height; labels.u = u;
   };
   addEventListener("resize", fit); fit();
   return { stage, renderer, scene, camera, key, sheet, labels };
