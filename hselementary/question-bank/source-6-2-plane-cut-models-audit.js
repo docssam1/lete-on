@@ -1,8 +1,9 @@
 "use strict";
 const assert=require("node:assert/strict"),models=require("./source-6-2-plane-cut-models.js");
 const fs=require("node:fs"),path=require("node:path");
-const evidence=process.env.HSE_PLANE_CUT_EVIDENCE_DIR;
-assert(evidence&&/^E:[/\\]/i.test(evidence));
+// 2026-11-29: E: 전용 검사 대신 공용 도우미(HSE_PLANE_CUT_EVIDENCE_DIR 또는 HSE_EVIDENCE_ROOT/plane-cut). Mac 증거: audit-evidence/plane-cut/build.cjs
+const {evidenceDir}=require("./audit-evidence-path.js");
+const evidence=evidenceDir("HSE_PLANE_CUT_EVIDENCE_DIR","plane-cut");
 const independent=JSON.parse(fs.readFileSync(path.join(evidence,"independent/results.json"),"utf8"));
 const rects=JSON.parse(fs.readFileSync(path.join(evidence,"concept-source-review/rectangular-variants-polygon-results.json"),"utf8"));
 const rectSigns=JSON.parse(fs.readFileSync(path.join(evidence,"concept-source-review/rectangular-variants-vertex-results.json"),"utf8"));

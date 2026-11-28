@@ -19,11 +19,10 @@ const LABS = {
   g1: [["3단원 · 360도와 정다각형", "angles", "각 떼어 모으기"], ["3단원 · 360도와 정다각형", "clock", "시계 바늘 각"], ["4단원 · 삼각형과 사각형", "dots", "점판 위 정사각형"]],
   g4: [["1단원 · 특수각과 도형의 복원", "compass", "컴퍼스로 작도"]],
 };
-// 개념 영상(concept-film/, 클릭 없이 흐르는 3D 작도 영상): 권 → [단원 이름, 영상 파일, 이름]
-const FILMS = {
-  g4: [["1단원 · 특수각과 도형의 복원", "sss", "세 변으로 삼각형"], ["1단원 · 특수각과 도형의 복원", "pb", "수직이등분선"], ["1단원 · 특수각과 도형의 복원", "ab", "각의 이등분선"]],
-};
-const PROOF_TAG = "20261124j";
+// 개념 영상(concept-film/, 클릭 없이 흐르는 영상): 논증마다 하나. 작도 셋은 따로 만든 3D 작도 영상, 나머지는 proof-film(논증을 3D 종이 위에 그대로)
+const CUSTOM_FILMS = { "g4/construct-sss": "sss", "g4/construct-perpendicular-bisector": "pb", "g4/construct-angle-bisector": "ab" };
+const filmHref = (book, id) => (CUSTOM_FILMS[`${book}/${id}`] ? `./concept-film/${CUSTOM_FILMS[`${book}/${id}`]}.html` : `./concept-film/proof-film.html?book=${book}&id=${id}`);
+const PROOF_TAG = "20261129b";
 const STUDY_BOOKS = new Set(["g1", "g2", "g3", "g4", "g5", "a1", "a2", "a3", "a4", "a5"]);   // source-data.js COURSE2_CURRICULUM에 본책이 있는 권
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const testLink = (id, course = 2) => ((course === 3 ? COURSE3_TESTS : COURSE2_TESTS)[id] ? `<a class="c2-test" href="./course2-test-paper.html?${course === 3 ? "course=3&" : ""}book=${id}">권별 테스트 풀기</a>` : `<span class="c2-test is-off">권별 테스트 준비 중</span>`);
@@ -50,8 +49,8 @@ export async function course2Html({ algebra = true } = {}) {
     const labs = LABS[b.id] || [];
     const rows = units.map((u) => {
       const ps = proofs.filter((p) => p.unit === u);
-      const lab = labs.filter((l) => l[0] === u), film = (FILMS[b.id] || []).filter((f) => f[0] === u);
-      return `<li><span class="c2-unit">${esc(u)}</span><div class="c2-chips">${ps.map((p) => `<a class="c2-chip is-proof" href="./proof.html?book=${b.id}&id=${p.id}">${esc(p.title)}</a>`).join("")}${lab.map((l) => `<a class="c2-chip is-lab" href="./c2-lab.html?tool=${l[1]}">직접 해 보기 · ${esc(l[2])}</a>`).join("")}${film.map((f) => `<a class="c2-chip is-film" href="./concept-film/${f[1]}.html">개념 영상 · ${esc(f[2])}</a>`).join("")}</div></li>`;
+      const lab = labs.filter((l) => l[0] === u);
+      return `<li><span class="c2-unit">${esc(u)}</span><div class="c2-chips">${ps.map((p) => `<a class="c2-chip is-proof" href="./proof.html?book=${b.id}&id=${p.id}">${esc(p.title)}</a><a class="c2-chip is-film" href="${filmHref(b.id, p.id)}" aria-label="${esc(p.title)} 개념 영상">▶ 영상</a>`).join("")}${lab.map((l) => `<a class="c2-chip is-lab" href="./c2-lab.html?tool=${l[1]}">직접 해 보기 · ${esc(l[2])}</a>`).join("")}</div></li>`;
     }).join("");
     // 본책을 1과정처럼 옮긴 권(원장 2026-11-16, G1 시범): 차시 공부(시작 화면 → 차시 덱 · 차시 교재 인쇄)로 가는 길
     const study = STUDY_BOOKS.has(b.id) ? `<a class="c2-test is-study" href="./start.html?course=2&book=course-02-${b.id}">차시 공부</a>` : "";
