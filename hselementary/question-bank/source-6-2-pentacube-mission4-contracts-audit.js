@@ -1,8 +1,9 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");
 const contracts=require("./source-6-2-pentacube-mission4-contracts.js"),models=require("./source-6-2-pentacube-mission4-models.js");
-const root="E:/Codex/visualizations/2026/08/21/01a0242e-3982-7661-8225-b287285e6742/source-6-2-u3-e4-review-20261014",oracleFile=path.join(root,"mission-4-4-independent/result.json"),sha=bytes=>crypto.createHash("sha256").update(bytes).digest("hex");
-assert.equal(sha(fs.readFileSync(oracleFile)),"90b3fbbdba899ac82154d51c3f99a15b0526700200abb15fd81eb3fa2f39fc62");
+const{evidenceDir,outputDir,isEvidencePath}=require("./audit-evidence-path.js"),root=evidenceDir("HSE_PENTACUBE_MISSION4_EVIDENCE_DIR","cube-addition","E:/Codex/visualizations/2026/08/21/01a0242e-3982-7661-8225-b287285e6742/source-6-2-u3-e4-review-20261014"),oracleFile=path.join(root,"mission-4-4-independent/result.json"),sha=bytes=>crypto.createHash("sha256").update(bytes).digest("hex");
+// 2026-11-29: 오라클 파일 고정. Windows 원래 증거, 또는 Mac 증거 빌더(audit-evidence/cube-addition/build.cjs, 결정적 출력)의 결과 중 하나여야 한다. 빌더를 고치면 이 값도 다시 잰다.
+assert(["90b3fbbdba899ac82154d51c3f99a15b0526700200abb15fd81eb3fa2f39fc62","497e3c82ca2a3ad709f3347de7668ecdeec3385f7b537171b8123886931e9aa4"].includes(sha(fs.readFileSync(oracleFile))),"Unpinned Mission 4-4 independent oracle");
 const oracle=JSON.parse(fs.readFileSync(oracleFile)),point=p=>p.join(","),points=ps=>ps.map(point).sort(),copy=q=>JSON.parse(JSON.stringify(q));
 // 기준 난이도는 원문 문장·바닥 위 회전 기준(10가지).
 const floorRots=[[[1,0,0],[0,1,0],[0,0,1]],[[0,0,1],[0,1,0],[-1,0,0]],[[-1,0,0],[0,1,0],[0,0,-1]],[[0,0,-1],[0,1,0],[1,0,0]]],floorCanon=cells=>floorRots.map(m=>{const r=cells.map(c=>m.map(row=>row.reduce((s,n,i)=>s+n*c[i],0))),mn=[0,1,2].map(i=>Math.min(...r.map(c=>c[i])));return r.map(c=>c.map((n,i)=>n-mn[i]).join(",")).sort().join(";");}).sort()[0];
@@ -42,4 +43,4 @@ for(const variant of[-1,3,null,"0",NaN,Infinity]){assert.throws(()=>contracts.ge
 for(const[variant,answers]of[[1,[4,6,[8,16]]],[2,[3,7,[3,18]]]])for(let level=0;level<3;level++){const q=contracts.generate(contracts.sourceItemId,variant,level),v0=contracts.generate(contracts.sourceItemId,0,level);eq(q.answer,answers[level]);eq(q.promptText,v0.promptText);eq(q.variant,variant);eq(q.difficultyDesign.sourceGeometryMatches,false);eq(q.sourceWordingExact,level===1);eq(q.originalSourceReleaseStatus,"locked");assert(Object.isFrozen(q));checks++;}
 assert.throws(()=>contracts.generate("6-2-u3-e4-example-4",0,1));negative++;
 const report={status:"passed-supported-conditions-contract",checks,negative,variantCapacity:3,answers:[6,10,[8,16]],oracleSha256:sha(fs.readFileSync(oracleFile)),runtimeHashes:Object.fromEntries(["source-6-2-pentacube-mission4-models.js","source-6-2-pentacube-mission4-contracts.js"].map(file=>[file,sha(fs.readFileSync(path.join(__dirname,file)))])),sourceOriginalLocked:true,bankRegistered:false};
-const out=process.env.HSE_SCREENSHOT_DIR||path.join(root,"mission-4-4-supported-contracts");assert(/^E:[/\\]/i.test(out));fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,"result.json"),JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report));
+const out=process.env.HSE_SCREENSHOT_DIR?outputDir("HSE_SCREENSHOT_DIR"):path.join(root,"mission-4-4-supported-contracts");assert(isEvidencePath(out));fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,"result.json"),JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report));

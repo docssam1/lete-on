@@ -1,6 +1,6 @@
 "use strict";
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),assert=require("node:assert/strict"),crypto=require("node:crypto"),models=require("./source-6-2-cube-addition-models.js"),contracts=require("./source-6-2-cube-addition-contracts.js");
-const root=process.env.HSE_CUBE_ADDITION_EVIDENCE_DIR,out=process.env.HSE_SCREENSHOT_DIR;assert(root&&out&&[root,out].every(p=>/^E:[/\\]/i.test(p)));
+const{evidenceDir,outputDir,isEvidencePath}=require("./audit-evidence-path.js"),root=evidenceDir("HSE_CUBE_ADDITION_EVIDENCE_DIR","cube-addition"),out=outputDir("HSE_SCREENSHOT_DIR","cube-addition-contracts");assert([root,out].every(isEvidencePath));
 const oracle=JSON.parse(fs.readFileSync(path.join(root,"example-4-4-variant-independent/result.json"),"utf8")),point=c=>c.join(","),points=c=>c.map(point).sort(),groups=cs=>cs.map(c=>points(c.positions||c.memberAdditionCells).join(";")).sort(),copy=x=>JSON.parse(JSON.stringify(x));
 assert.equal(oracle.decision,"pass-bounded-independent-coordinate-oracle");assert.equal(oracle.parentModelRead,false);assert.equal(oracle.checks.directPointSetPairsChecked,1800);
 const report={status:"running",cases:[],negativeCases:0,classes:0,positions:0,catalogUnlocked:false,officialAnswerVerified:false};

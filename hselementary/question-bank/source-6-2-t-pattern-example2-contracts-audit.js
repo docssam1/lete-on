@@ -11,11 +11,16 @@ const constructionRule = "모양의 차례와 같은 수의 층을 쌓습니다.
 const criteria = ["language", "representations", "prerequisites", "reasoning-load", "response-mode"];
 const contractPath = path.join(__dirname, "source-6-2-t-pattern-example2-contracts.js");
 const modelPath = path.join(__dirname, "source-6-2-stack-pattern-models.js");
-const evidenceDirectory = process.env.HSE_STACK_PATTERN_EVIDENCE_DIR;
-assert(typeof evidenceDirectory === "string" && /^[EG]:[\\/]/i.test(evidenceDirectory) && path.win32.isAbsolute(evidenceDirectory),
-  "Set HSE_STACK_PATTERN_EVIDENCE_DIR explicitly to an absolute E: or G: evidence directory");
-const sourceDirectory = path.win32.normalize(evidenceDirectory);
-assert(/^[EG]:[\\/]/i.test(sourceDirectory), "Evidence directory must remain on E: or G:");
+// 2026-11-29: Mac에서도 돌게 경로 규칙을 넓힘. Windows 드라이브 경로는 예전처럼 E:/G:만 받고,
+// Mac(POSIX) 절대 경로는 저장소 밖일 때만 받는다. 환경변수가 없으면 HSE_EVIDENCE_ROOT/stack-pattern(audit-evidence/stack-pattern/build.cjs가 만듦).
+const { evidenceDir, isEvidencePath } = require("./audit-evidence-path.js");
+const evidenceDirectory = evidenceDir("HSE_STACK_PATTERN_EVIDENCE_DIR", "stack-pattern");
+const windowsEvidence = typeof evidenceDirectory === "string" && /^[A-Za-z]:[\\/]/.test(evidenceDirectory);
+assert(typeof evidenceDirectory === "string" && (windowsEvidence ? /^[EG]:[\\/]/i.test(evidenceDirectory) && path.win32.isAbsolute(evidenceDirectory)
+  : path.posix.isAbsolute(evidenceDirectory) && !/^[\\/]{2}/.test(evidenceDirectory) && isEvidencePath(evidenceDirectory)),
+  "Set HSE_STACK_PATTERN_EVIDENCE_DIR (or HSE_EVIDENCE_ROOT) to an absolute E:/G: or outside-repository evidence directory");
+const sourceDirectory = windowsEvidence ? path.win32.normalize(evidenceDirectory) : path.posix.normalize(evidenceDirectory);
+assert(windowsEvidence ? /^[EG]:[\\/]/i.test(sourceDirectory) : isEvidencePath(sourceDirectory), "Evidence directory must remain on E:/G: or outside the repository");
 const reportPath = path.join(sourceDirectory, "independent-pattern-review.md");
 const cropPath = path.join(sourceDirectory, "example2-2-original.png");
 const hashes = {
@@ -25,7 +30,15 @@ const hashes = {
 };
 // 2026-11-25: Windows에서 git이 줄바꿈을 CRLF로 바꿔 받아도 같은 해시가 나오도록, 저장소 안 글자 파일만 줄바꿈을 LF로 맞춘 뒤 해시한다(증거 폴더 파일은 원래 바이트 그대로)(2026-11-25 Windows 실행에서 이 차이로만 실패).
 const hash = file => { const bytes = fs.readFileSync(file); const inRepo = path.resolve(file).toLowerCase().startsWith(path.resolve(__dirname).toLowerCase()); const normalized = inRepo && /\.(m?js|json|html|css|md|txt|py|xml)$/i.test(file) ? Buffer.from(bytes.toString("utf8").replace(/\r\n/g, "\n"), "utf8") : bytes; return crypto.createHash("sha256").update(normalized).digest("hex").toUpperCase(); };
-assert.equal(hash(modelPath), hashes.model); assert.equal(hash(reportPath), hashes.report); assert.equal(hash(cropPath), hashes.crop);
+// 2026-11-29: 증거 묶음은 (1) 예전 Windows 증거(생성기에 적힌 원본 해시) 또는 (2) Mac 재구성 증거
+// (audit-evidence/stack-pattern/expected-hashes.json에 기록한 빌더 결과 해시) 중 하나여야 한다. 보고서와 그림은 같은 묶음.
+// 생성기가 원본 해시를 그대로 적고 있는지(sourceRef·sourceEvidence) 검사는 아래에서 그대로 한다.
+const macEvidence = JSON.parse(fs.readFileSync(path.join(__dirname, "audit-evidence", "stack-pattern", "expected-hashes.json"), "utf8"));
+const evidenceSet = hash(reportPath) === hashes.report ? "windows-original" : macEvidence.evidenceSet;
+const evidenceHashes = evidenceSet === "windows-original" ? { report: hashes.report, crop: hashes.crop }
+  : { report: macEvidence.files["independent-pattern-review.md"], crop: macEvidence.files["example2-2-original.png"] };
+assert(/^[0-9A-F]{64}$/.test(evidenceHashes.report) && /^[0-9A-F]{64}$/.test(evidenceHashes.crop));
+assert.equal(hash(modelPath), hashes.model); assert.equal(hash(reportPath), evidenceHashes.report); assert.equal(hash(cropPath), evidenceHashes.crop);
 const report = fs.readFileSync(reportPath, "utf8"), sectionStart = report.indexOf("## 4. 예제 2-2: T자 세 갈래 계단");
 assert(sectionStart >= 0);
 const section = report.slice(sectionStart, report.indexOf("## 5.", sectionStart));
@@ -287,13 +300,13 @@ for (const args of invalidInputs) {
 const missingDependency = {}; vm.runInNewContext(code, missingDependency);
 assert.throws(() => missingDependency.HSE_SOURCE_GRADE6_T_PATTERN_EXAMPLE2_CONTRACTS.generate(id, 0, 0), { name: "Error" });
 assert.equal(JSON.stringify(models.definitions), initialDefinitions);
-assert.equal(hash(modelPath), hashes.model); assert.equal(hash(reportPath), hashes.report); assert.equal(hash(cropPath), hashes.crop);
+assert.equal(hash(modelPath), hashes.model); assert.equal(hash(reportPath), evidenceHashes.report); assert.equal(hash(cropPath), evidenceHashes.crop);
 console.log(JSON.stringify({
   status: "passed", sourceItemIds: [id], generatedCases, generatedCaseCount: generatedCases.length,
   firstThreeTotals: [4, 11, 21], oracle: "independent endpoint extension and full voxel/layer enumeration; no closed-form oracle",
   equationChecks, invalidInputRejections, mutationRejections, browserUMDContexts: browsers.length, browserUMDComparisons: browsers.length * generatedCases.length,
   learner_stage, learnerFit: { id: "learner-fit", status: "pass", criteria, cases: learnerFitCases, empiricallyCalibrated: false, humanReviewPending: true },
-  evidence: { reportFile: path.basename(reportPath), section: "4. 예제 2-2: T자 세 갈래 계단", cropFile: path.basename(cropPath), modelFile: path.basename(modelPath), hashes },
+  evidence: { reportFile: path.basename(reportPath), section: "4. 예제 2-2: T자 세 갈래 계단", cropFile: path.basename(cropPath), modelFile: path.basename(modelPath), hashes, evidenceSet, evidenceHashes },
   originalSourceReleaseStatus: "locked", originalAnswerDeterminate: false, publisherAnswerVerified: false,
   handwrittenAnswerVerified: false, sourceExact: false, officialHumanApproval: false, registrationOnly: true,
   learnerReleaseVerified: false, productionLoaded: false, catalogUnlock: false, deployed: false,
