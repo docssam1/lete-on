@@ -22,7 +22,7 @@ const LABS = {
 // 개념 영상(concept-film/, 클릭 없이 흐르는 영상): 논증마다 하나. 작도 셋은 따로 만든 3D 작도 영상, 나머지는 proof-film(논증을 3D 종이 위에 그대로)
 const CUSTOM_FILMS = { "g4/construct-sss": "sss", "g4/construct-perpendicular-bisector": "pb", "g4/construct-angle-bisector": "ab" };
 const filmHref = (book, id) => (CUSTOM_FILMS[`${book}/${id}`] ? `./concept-film/${CUSTOM_FILMS[`${book}/${id}`]}.html` : `./concept-film/proof-film.html?book=${book}&id=${id}`);
-const PROOF_TAG = "20261128z";
+const PROOF_TAG = "20261129a";
 const STUDY_BOOKS = new Set(["g1", "g2", "g3", "g4", "g5", "a1", "a2", "a3", "a4", "a5"]);   // source-data.js COURSE2_CURRICULUM에 본책이 있는 권
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const testLink = (id, course = 2) => ((course === 3 ? COURSE3_TESTS : COURSE2_TESTS)[id] ? `<a class="c2-test" href="./course2-test-paper.html?${course === 3 ? "course=3&" : ""}book=${id}">권별 테스트 풀기</a>` : `<span class="c2-test is-off">권별 테스트 준비 중</span>`);
