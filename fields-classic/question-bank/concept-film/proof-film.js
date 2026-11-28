@@ -3,8 +3,8 @@
 // 영상이 더하는 것: 3D 종이 위 원근으로 붙인 그림 · 카메라는 그리는 동안 고정 · 장면마다 쌓이는 「따져 보기」 카드 ·
 // 수학사·꿀팁 카드 · 「다른 모양으로」 저절로 보기 · 정리 카드 · 독쌤 목소리(대사 id fcf-<권>-<논증>-…)
 import { figure } from "../proof-board.js?v=20261115c";
-import { THREE, createStage, aimCamera, blendShot } from "./film-engine.js?v=20261128h";
-import { $, makeOverlay, startFilm, clamp, seg, ease, easeOut, lerp } from "./film-kit.js?v=20261128h";
+import { THREE, createStage, aimCamera, blendShot } from "./film-engine.js?v=20261128q";
+import { $, makeOverlay, startFilm, clamp, seg, ease, easeOut, lerp } from "./film-kit.js?v=20261128q";
 import { buildProofFilm, PROOF_BOOKS, PROOF_TAGS, CUSTOM_FILMS } from "./proof-film-script.js?v=20261128a";
 
 const q = new URLSearchParams(location.search);
@@ -36,7 +36,7 @@ const ledgerItems = [...ledger.children].map((el) => ({ el, i: Number(el.dataset
 
 // ── 무대: 종이 크기 = 그림 비율(가로 16cm) ──
 const FW = 16, FH = (FW * H) / W;
-const S = createStage({ paper: { w: FW + 2.4, h: FH + 2.8 }, ppcm: 60 });
+const S = createStage({ paper: { w: FW + 1.8, h: FH + 2.4 }, ppcm: 60 });
 S.sheet.begin(); S.sheet.end();
 const sheets = [$("figA"), $("figB")];
 for (const el of sheets) { el.style.width = `${W}px`; el.style.height = `${H}px`; }
@@ -45,9 +45,9 @@ for (const el of sheets) { el.style.width = `${W}px`; el.style.height = `${H}px`
 function figBox() {
   const w = innerWidth, h = innerHeight, land = document.body.classList.contains("is-landscape");
   const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--u")) || 1;
-  if (land) return { x0: 40 * u, x1: w * 0.6, y0: 150 * u, y1: h - 230 * u };
+  if (land) return { x0: 96 * u, x1: w * 0.58, y0: 170 * u, y1: h - 250 * u };
   const top = 350 * u, bottom = h - Math.max(560 * u, h * 0.4);
-  return { x0: 24 * u, x1: w - 24 * u, y0: top, y1: Math.max(top + 200 * u, bottom) };
+  return { x0: 92 * u, x1: w - 92 * u, y0: top, y1: Math.max(top + 200 * u, bottom) }; // 양옆에 종이 끝·그늘·책상이 보이게
 }
 // 칸에 맞는 카메라(위에서 살짝 비스듬히 · pitch 78°)
 function boardShot() {
