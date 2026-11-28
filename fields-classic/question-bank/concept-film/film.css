@@ -32,13 +32,13 @@ body { font-family: "Pretendard", system-ui, sans-serif; color: var(--ink); -web
 /* 3D 자리에 붙는 이름표 */
 .film-labels { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
 .film-label { position: absolute; left: 0; top: 0; opacity: 0; font-weight: 760; white-space: nowrap; }
-/* 반짝이는 별: 하얀 심 + 금빛 빛살 + 번지는 후광. 밝게 섞여(screen) 종이·도형 위에서 빛만 더한다 */
-.film-glint { position: absolute; left: 0; top: 0; width: calc(110 * var(--u)); height: calc(110 * var(--u)); opacity: 0; pointer-events: none; mix-blend-mode: screen; z-index: 0;
+/* 반짝이는 별: 하얀 심 + 금빛 빛살(가는 금 테) + 번지는 후광 — 밝은 판·어두운 책상 어디서나 보이게 */
+.film-glint { position: absolute; left: 0; top: 0; width: calc(110 * var(--u)); height: calc(110 * var(--u)); opacity: 0; pointer-events: none; z-index: 0;
   filter: drop-shadow(0 0 calc(10 * var(--u)) rgba(255, 214, 130, 0.95)) drop-shadow(0 0 calc(26 * var(--u)) rgba(255, 190, 90, 0.55)); }
 .film-glint svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.film-glint .g-halo { fill: rgba(255, 222, 150, 0.45); }
-.film-glint .g-ray { fill: #fff6dc; }
-.film-glint .g-ray2 { fill: #ffe3a3; }
+.film-glint .g-halo { fill: rgba(255, 206, 110, 0.38); }
+.film-glint .g-ray { fill: #ffe08a; stroke: rgba(196, 140, 30, 0.55); stroke-width: 1.2; }
+.film-glint .g-ray2 { fill: #fff4cf; }
 .film-glint .g-core { fill: #ffffff; }
 .film-label.pt { font-size: calc(52 * var(--u)); color: #1d2128; text-shadow: 0 0 calc(10 * var(--u)) #f6f1e6, 0 0 calc(3 * var(--u)) #f6f1e6; font-style: italic; font-family: "FilmSerif", serif; }
 .film-label.len { font-size: calc(34 * var(--u)); padding: calc(6 * var(--u)) calc(16 * var(--u)); border-radius: calc(999 * var(--u)); color: #fff; background: rgba(20,22,27,0.78); border: 1px solid var(--line); backdrop-filter: blur(calc(6 * var(--u))); }

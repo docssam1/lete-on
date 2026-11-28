@@ -18,7 +18,7 @@ export function rng(seed) { // mulberry32 — 매번 같은 종이 결
 // ── 무대 ────────────────────────────────────────────────────────────────
 // 무대는 창 전체를 채운다(세로 휴대폰·가로 PC 모두). 글자 크기는 --u(설계 단위 1의 px):
 // 세로 = 폭 1080 기준, 가로 = 높이 1080 기준. 가로 창이면 body에 is-landscape — 글·카드 자리가 바뀐다.
-export function createStage({ paper = { w: 14, h: 22 }, ppcm = 80 } = {}) {
+export function createStage({ paper = { w: 14, h: 22 }, ppcm = 80, look = "desk" } = {}) {
   const stage = document.getElementById("stage");
   let width = innerWidth, height = innerHeight;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -51,13 +51,21 @@ export function createStage({ paper = { w: 14, h: 22 }, ppcm = 80 } = {}) {
   const rim = new THREE.DirectionalLight(0xffffff, 0.85); rim.position.set(-6, 14, -30);
   scene.add(key, fill, rim, new THREE.HemisphereLight(0xf4f6fb, 0x2e241b, 0.55));
 
-  // 책상: 결이 살아 있는 짙은 호두나무 + 얇은 니스(클리어코트)
-  const desk = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), deskMaterial(renderer));
+  let desk, sheet = null;
+  if (look === "studio") {
+    // 밤 스튜디오 판(그림 논증 영상): 짙은 돌판 + 금빛 눈금 · 멀리는 어둠으로 녹아든다(원장 2026-11-28 「종이 스타일이잖아」)
+    desk = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), studioMaterial());
+    scene.background = new THREE.Color(0x0d0f13);
+    scene.fog = new THREE.Fog(0x0d0f13, 55, 140);
+    key.intensity = 2.3; key.shadow.radius = 9;
+  } else {
+    // 책상: 결이 살아 있는 짙은 호두나무 + 얇은 니스(클리어코트)
+    desk = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), deskMaterial(renderer));
+    sheet = paperSheet(paper.w, paper.h, ppcm, renderer);
+    scene.add(sheet.mesh, sheet.shadow);
+  }
   desk.rotation.x = -Math.PI / 2; desk.position.y = -0.07; desk.receiveShadow = true;
   scene.add(desk);
-
-  const sheet = paperSheet(paper.w, paper.h, ppcm, renderer);
-  scene.add(sheet.mesh, sheet.shadow);
 
   const labels = new LabelLayer(stage, camera, width, height);
   const fit = () => {
@@ -72,7 +80,7 @@ export function createStage({ paper = { w: 14, h: 22 }, ppcm = 80 } = {}) {
     labels.w = width; labels.h = height; labels.u = u;
   };
   addEventListener("resize", fit); fit();
-  return { stage, renderer, scene, camera, key, sheet, labels };
+  return { stage, renderer, scene, camera, key, sheet, labels, desk };
 }
 
 // 반사 환경: 코드로 만든 작은 사진 스튜디오(밝은 천장·소프트박스 다섯·따뜻한 바닥)를 PMREM으로 구워 금속·유광에 비춘다
@@ -99,6 +107,22 @@ const tileTex = (c, rx, ry, srgb = true) => {
   const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 16; return t;
 };
+
+// 스튜디오 판(밤): 짙은 먹빛 돌판 + 금빛 1cm·5cm 눈금(아주 옅게) + 맑은 코팅 — 유리·보석·금 구슬이 빛나 보이게
+function studioMaterial() {
+  const S = 1024, cm = S / 20, cv = mkCanvas(S, S), g = cv.getContext("2d"), r = rng(77);
+  g.fillStyle = "#16181e"; g.fillRect(0, 0, S, S);
+  const d = g.getImageData(0, 0, S, S), px = d.data;
+  for (let i = 0; i < px.length; i += 4) { const n = (r() - 0.5) * 6; px[i] += n; px[i + 1] += n; px[i + 2] += n * 1.1; }
+  g.putImageData(d, 0, 0);
+  for (let i = 0; i <= 20; i += 1) {
+    const big = i % 5 === 0;
+    g.strokeStyle = big ? "rgba(216,184,106,0.16)" : "rgba(216,184,106,0.065)"; g.lineWidth = big ? 2 : 1;
+    g.beginPath(); g.moveTo(i * cm, 0); g.lineTo(i * cm, S); g.moveTo(0, i * cm); g.lineTo(S, i * cm); g.stroke();
+  }
+  const rep = 400 / 20;
+  return new THREE.MeshPhysicalMaterial({ map: tileTex(cv, rep, rep), roughness: 0.5, metalness: 0, clearcoat: 0.7, clearcoatRoughness: 0.28, specularIntensity: 0.6 });
+}
 
 // 호두나무 판: 판자 넷(색이 조금씩 다름) · 물결치는 나뭇결 · 물관 구멍 · 판자 이음매. 가로로 끊김 없이 이어지게 결의 주기를 정수로.
 function deskMaterial() {
