@@ -10,24 +10,37 @@ const learnerConditions = "첫째 모양은 쌓기나무 한 개입니다. 다�
 const criteria = ["language", "representations", "prerequisites", "reasoning-load", "response-mode"];
 const contractPath = path.join(__dirname, "source-6-2-stair-mission1-contracts.js");
 const modelPath = path.join(__dirname, "source-6-2-stack-pattern-models.js");
+// 2026-11-29: Mac에서도 돌게 경로 규칙을 넓힘. Windows 드라이브 경로는 예전처럼 E:/G:만 받고,
+// Mac(POSIX) 절대 경로는 저장소 밖일 때만 받는다(audit-evidence-path.js의 isEvidencePath). 상대·UNC·문자열 아님은 계속 거부.
+const { evidenceDir, isEvidencePath } = require("./audit-evidence-path.js");
+const windowsDrivePath = value => typeof value === "string" && /^[A-Za-z]:[\\/]/.test(value);
 function evidenceRoot(directory) {
-  assert(typeof directory === "string" && /^[EG]:[\\/]/i.test(directory) && path.win32.isAbsolute(directory),
-    "Set HSE_STACK_PATTERN_EVIDENCE_DIR explicitly to an absolute E: or G: evidence directory");
-  const normalized = path.win32.normalize(directory);
-  assert(/^[EG]:[\\/]/i.test(normalized), "Evidence directory must remain on E: or G:");
-  return normalized;
+  assert(typeof directory === "string" && !/^[\\/]{2}/.test(directory) && (windowsDrivePath(directory) || path.posix.isAbsolute(directory)),
+    "Set HSE_STACK_PATTERN_EVIDENCE_DIR (or HSE_EVIDENCE_ROOT) to an absolute evidence directory");
+  if (windowsDrivePath(directory)) {
+    const normalized = path.win32.normalize(directory);
+    assert(/^[EG]:[\\/]/i.test(normalized), "Evidence directory must remain on E: or G:");
+    return normalized;
+  }
+  assert(isEvidencePath(directory), "Evidence directory must stay outside the repository");
+  return path.posix.normalize(directory);
 }
-for (const bad of [undefined, "", "C:/private", "F:/private", "E:relative", "./private", "\\\\server\\private", 42]) {
+for (const bad of [undefined, "", "C:/private", "F:/private", "E:relative", "./private", "\\\\server\\private", "//server/private", 42,
+  ...(process.platform === "win32" ? [] : [__dirname])]) {
   assert.throws(() => evidenceRoot(bad), { name: "AssertionError" });
 }
 assert.equal(evidenceRoot("E:/evidence"), "E:\\evidence");
 assert.equal(evidenceRoot("G:/evidence"), "G:\\evidence");
-const sourceDirectory = evidenceRoot(process.env.HSE_STACK_PATTERN_EVIDENCE_DIR);
+assert.equal(evidenceRoot("/private/evidence"), "/private/evidence");
+const dirnameOf = file => windowsDrivePath(file) ? path.win32.dirname(file) : path.posix.dirname(file);
+const samePath = (a, b) => windowsDrivePath(a) ? a.toLowerCase() === b.toLowerCase() : a === b;
+// 증거 폴더: HSE_STACK_PATTERN_EVIDENCE_DIR, 없으면 HSE_EVIDENCE_ROOT/stack-pattern(audit-evidence/stack-pattern/build.cjs가 만듦).
+const sourceDirectory = evidenceRoot(evidenceDir("HSE_STACK_PATTERN_EVIDENCE_DIR", "stack-pattern"));
 const realDirectory = evidenceRoot(fs.realpathSync(sourceDirectory));
 function evidenceFile(name) {
   const file = fs.realpathSync(path.join(realDirectory, name));
   evidenceRoot(file);
-  assert.equal(path.win32.dirname(file).toLowerCase(), realDirectory.replace(/[\\/]$/, "").toLowerCase(),
+  assert(samePath(dirnameOf(file), realDirectory.replace(/[\\/]$/, "")),
     "Private evidence must resolve inside the supplied directory");
   return file;
 }
@@ -39,7 +52,15 @@ const hashes = {
 };
 // 2026-11-25: Windows에서 git이 줄바꿈을 CRLF로 바꿔 받아도 같은 해시가 나오도록, 저장소 안 글자 파일만 줄바꿈을 LF로 맞춘 뒤 해시한다(증거 폴더 파일은 원래 바이트 그대로)(2026-11-25 Windows 실행에서 이 차이로만 실패).
 const hash = file => { const bytes = fs.readFileSync(file); const inRepo = path.resolve(file).toLowerCase().startsWith(path.resolve(__dirname).toLowerCase()); const normalized = inRepo && /\.(m?js|json|html|css|md|txt|py|xml)$/i.test(file) ? Buffer.from(bytes.toString("utf8").replace(/\r\n/g, "\n"), "utf8") : bytes; return crypto.createHash("sha256").update(normalized).digest("hex").toUpperCase(); };
-assert.equal(hash(modelPath), hashes.model); assert.equal(hash(reportPath), hashes.report); assert.equal(hash(cropPath), hashes.crop);
+// 2026-11-29: 증거 묶음은 (1) 예전 Windows 증거(생성기에 적힌 원본 해시) 또는 (2) Mac 재구성 증거
+// (audit-evidence/stack-pattern/expected-hashes.json에 기록한 빌더 결과 해시) 중 하나여야 한다. 보고서와 그림은 같은 묶음.
+// 생성기가 원본 해시를 그대로 적고 있는지(sourceRef·sourceEvidence) 검사는 아래에서 그대로 한다.
+const macEvidence = JSON.parse(fs.readFileSync(path.join(__dirname, "audit-evidence", "stack-pattern", "expected-hashes.json"), "utf8"));
+const evidenceSet = hash(reportPath) === hashes.report ? "windows-original" : macEvidence.evidenceSet;
+const evidenceHashes = evidenceSet === "windows-original" ? { report: hashes.report, crop: hashes.crop }
+  : { report: macEvidence.files["independent-pattern-review.md"], crop: macEvidence.files["mission1-original.png"] };
+assert(/^[0-9A-F]{64}$/.test(evidenceHashes.report) && /^[0-9A-F]{64}$/.test(evidenceHashes.crop));
+assert.equal(hash(modelPath), hashes.model); assert.equal(hash(reportPath), evidenceHashes.report); assert.equal(hash(cropPath), evidenceHashes.crop);
 const report = fs.readFileSync(reportPath, "utf8"), heading = "## 5. Mission 1: 두 방향으로 올라가는 안쪽 계단";
 const sectionStart = report.indexOf(heading), sectionEnd = report.indexOf("## 6.", sectionStart);
 assert(sectionStart >= 0 && sectionEnd > sectionStart);
@@ -350,7 +371,7 @@ for (let variant = 0; variant < 3; variant++) for (let level = 0; level < 3; lev
   assert.deepEqual(normalize(trapContext.HSE_SOURCE_GRADE6_STAIR_MISSION1_CONTRACTS.generate(id, variant, level).answer), contracts.generate(id, variant, level).answer);
 }
 assert.equal(JSON.stringify(models.definitions), initialDefinitions);
-assert.equal(hash(modelPath), hashes.model); assert.equal(hash(reportPath), hashes.report); assert.equal(hash(cropPath), hashes.crop);
+assert.equal(hash(modelPath), hashes.model); assert.equal(hash(reportPath), evidenceHashes.report); assert.equal(hash(cropPath), evidenceHashes.crop);
 console.log(JSON.stringify({
   status: "passed", sourceItemIds: [id], generatedCases, generatedCaseCount: generatedCases.length,
   firstThreeTotals: [1, 7, 22], firstThreeHeights: firstHeights,
@@ -358,7 +379,7 @@ console.log(JSON.stringify({
   equationChecks, alternateEquationChecks, invalidInputRejections, mutationRejections, unmovedRemainderChecks, recursiveAdditionChecks,
   browserUMDContexts: browsers.length, browserUMDComparisons: browsers.length * generatedCases.length, summaryAccessTrapCases: 9,
   learner_stage, learnerFit: { id: "learner-fit", status: "pass", criteria, cases: learnerFitCases, empiricallyCalibrated: false, humanReviewPending: true },
-  evidence: { reportFile: path.basename(reportPath), section: heading.slice(3), cropFile: path.basename(cropPath), modelFile: path.basename(modelPath), hashes },
+  evidence: { reportFile: path.basename(reportPath), section: heading.slice(3), cropFile: path.basename(cropPath), modelFile: path.basename(modelPath), hashes, evidenceSet, evidenceHashes },
   sourceExact: false, originalAnswerDeterminate: false, originalSourceReleaseStatus: "locked",
   publisherAnswerVerified: false, handwrittenAnswerVerified: false, officialAnswerVerified: false, officialHumanApproval: false,
   requestedAnswerUniqueUnderExplicitConstruction: true, registrationOnly: true, learnerReleaseVerified: false,
