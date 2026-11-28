@@ -56,7 +56,7 @@ body { font-family: "Pretendard", system-ui, sans-serif; color: var(--ink); -web
 .film-history-fig { display: block; width: 100%; height: calc(230 * var(--u)); margin-top: calc(26 * var(--u)); }
 .film-history-fig path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .hf-base { stroke: rgba(244,241,234,0.4); stroke-width: 2; }
-.hf-arc { stroke-width: 2.5; stroke-dasharray: 6 8; }
+.hf-arc { stroke-width: 2.5; stroke-dasharray: 6 8 !important; stroke-dashoffset: 0 !important; }
 .hf-arc-c { stroke: var(--green); } .hf-arc-b { stroke: var(--blue); }
 .hf-tri { stroke: var(--gold); stroke-width: 3.5; }
 
@@ -156,3 +156,6 @@ body { font-family: "Pretendard", system-ui, sans-serif; color: var(--ink); -web
 .is-landscape .film-progress { bottom: calc(44 * var(--u)); }
 .is-landscape .film-head { padding: calc(22 * var(--u)) calc(30 * var(--u)); border-radius: calc(22 * var(--u)); background: var(--plate); left: calc(50 * var(--u)); top: calc(40 * var(--u)); }
 .is-landscape .film-chip { font-size: calc(32 * var(--u)); top: calc(330 * var(--u)); }
+
+/* 제목도 짙은 판 위에(처음 장면에서 종이 위에 얹히지 않게) */
+.film-head { padding: calc(26 * var(--u)) calc(34 * var(--u)); border-radius: calc(26 * var(--u)); background: var(--plate); left: calc(56 * var(--u)); right: auto; top: calc(70 * var(--u)); }
