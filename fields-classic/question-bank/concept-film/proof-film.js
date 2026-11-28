@@ -63,10 +63,17 @@ const BOX = (() => {
     for (const m of svg.matchAll(/\b(?:x1|x2|cx|x)="([\d.-]+)" (?:y1|y2|cy|y)="([\d.-]+)"/g)) put(Number(m[1]), Number(m[2]));
     for (const m of svg.matchAll(/x2="([\d.-]+)" y2="([\d.-]+)"/g)) put(Number(m[1]), Number(m[2]));
     for (const m of svg.matchAll(/d="M([\d.-]+) ([\d.-]+)/g)) put(Number(m[1]), Number(m[2]));
+    // 글자는 폭까지(오른쪽 끝 식이 화면 밖으로 잘리지 않게)
+    for (const m of svg.matchAll(/<text x="([\d.-]+)" y="([\d.-]+)"([^>]*)>([^<]*)<\/text>/g)) {
+      const x = Number(m[1]), y = Number(m[2]), fs = Number((m[3].match(/font-size(?:="|:)([\d.]+)/) || [])[1] || 18);
+      const w = [...m[4]].reduce((t, ch) => t + (/[\x20-\x7e]/.test(ch) ? 0.58 : 1) * fs, 0) * 1.05, an = (m[3].match(/text-anchor="(\w+)"/) || [])[1] || "middle";
+      const xa = an === "start" ? x : an === "end" ? x - w : x - w / 2;
+      put(xa, y - fs * 0.6); put(xa + w, y + fs * 0.6);
+    }
   }
   if (!Number.isFinite(x0)) return { x0: 0, y0: 0, x1: W, y1: H };
-  const pad = 30;
-  return { x0: Math.max(0, x0 - pad), y0: Math.max(0, y0 - pad), x1: Math.min(W, x1 + pad), y1: Math.min(H, y1 + pad) };
+  const pad = 22;
+  return { x0: Math.max(-40, x0 - pad), y0: Math.max(-40, y0 - pad), x1: Math.min(W + 40, x1 + pad), y1: Math.min(H + 40, y1 + pad) };
 })();
 const BW = ((BOX.x1 - BOX.x0) / W) * FW, BH = ((BOX.y1 - BOX.y0) / H) * FH;
 const BCX = ((BOX.x0 + BOX.x1) / 2 / W - 0.5) * FW, BCZ = ((BOX.y0 + BOX.y1) / 2 / H - 0.5) * FH;
