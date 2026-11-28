@@ -17,9 +17,11 @@ function check(report, name, fn) {
   try { const detail = fn(); report.checks.push({ name, status: "pass", ...(detail === undefined ? {} : { detail }) }); }
   catch (error) { report.checks.push({ name, status: "fail", error: error.message }); }
 }
+// 2026-11-29: Mac에서도 돌도록 E: 드라이브 대신 어떤 OS의 절대 경로든 받는다(저장소 밖·four-vertex-models 출력 조건은 그대로).
+// HSE_FOUR_VERTEX_SOURCE_EVIDENCE_DIR가 없으면 HSE_EVIDENCE_ROOT/cut-missions(audit-evidence/cut-missions/build.cjs로 만든 증거)를 쓴다.
 function paths(env = process.env) {
-  const root = env.HSE_FOUR_VERTEX_SOURCE_EVIDENCE_DIR;
-  assert(root && path.isAbsolute(root) && path.parse(root).root.toLowerCase() === "e:\\", "Set HSE_FOUR_VERTEX_SOURCE_EVIDENCE_DIR to an explicit absolute E: review root");
+  const root = env.HSE_FOUR_VERTEX_SOURCE_EVIDENCE_DIR || (env.HSE_EVIDENCE_ROOT && path.join(env.HSE_EVIDENCE_ROOT, "cut-missions"));
+  assert(root && path.isAbsolute(root), "Set HSE_FOUR_VERTEX_SOURCE_EVIDENCE_DIR or HSE_EVIDENCE_ROOT to an explicit absolute review root");
   const resolved = path.resolve(root), repository = path.resolve(__dirname, "../.."), relative = path.relative(repository, resolved);
   assert(relative && (relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)), "Evidence root must be outside the repository");
   const output = path.join(resolved, "four-vertex-models");
@@ -326,8 +328,9 @@ function run() {
   for (const file of owned.slice(0, 2)) check(report, `negative/UMD-missing-dependency/${file}`, () => {
     assert.throws(() => vm.runInNewContext(fs.readFileSync(path.join(__dirname, file), "utf8"), { window: {} }), /must load first/);
   });
-  check(report, "negative/environment-required", () => assert.throws(() => paths({}), /explicit absolute E:/));
-  check(report, "negative/environment-outside-E", () => assert.throws(() => paths({ HSE_FOUR_VERTEX_SOURCE_EVIDENCE_DIR: "C:\\audit" }), /explicit absolute E:/));
+  check(report, "negative/environment-required", () => assert.throws(() => paths({}), /explicit absolute review root/));
+  check(report, "negative/environment-relative", () => assert.throws(() => paths({ HSE_FOUR_VERTEX_SOURCE_EVIDENCE_DIR: "relative-audit" }), /explicit absolute review root/));
+  check(report, "negative/evidence-root-in-repository", () => assert.throws(() => paths({ HSE_EVIDENCE_ROOT: __dirname }), /outside the repository/));
   check(report, "negative/environment-in-repository", () => assert.throws(() => paths({ HSE_FOUR_VERTEX_SOURCE_EVIDENCE_DIR: __dirname }), /outside the repository/));
   check(report, "negative/environment-unbounded-output", () => assert.throws(() => paths({ HSE_FOUR_VERTEX_SOURCE_EVIDENCE_DIR: locations.root, HSE_SCREENSHOT_DIR: locations.root }), /bounded/));
   check(report, "all-inputs-unchanged", () => assert.deepEqual(fingerprint(inputFiles), report.inputs));

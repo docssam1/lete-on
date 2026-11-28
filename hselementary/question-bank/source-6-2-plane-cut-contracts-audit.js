@@ -7,7 +7,10 @@ const vm = require("node:vm");
 const contracts = require("./source-6-2-plane-cut-contracts.js");
 const models = require("./source-6-2-plane-cut-models.js");
 
-const evidenceRoot = "E:/Codex/visualizations/2026/08/21/01a0242e-3982-7661-8225-b287285e6742/source-6-2-u3-e4-review-20261014";
+// 2026-11-29: 증거 폴더는 공용 도우미로 고른다(HSE_PLANE_CUT_EVIDENCE_DIR → HSE_EVIDENCE_ROOT/plane-cut → 예전 Windows 기본값).
+// Mac 증거는 hselementary/question-bank/audit-evidence/plane-cut/build.cjs 로 만든다.
+const { evidenceDir, xmlParserPath } = require("./audit-evidence-path.js");
+const evidenceRoot = evidenceDir("HSE_PLANE_CUT_EVIDENCE_DIR", "plane-cut", "E:/Codex/visualizations/2026/08/21/01a0242e-3982-7661-8225-b287285e6742/source-6-2-u3-e4-review-20261014");
 const ids = ["6-2-u3-e4-exploration", "6-2-u3-e4-mission-3"];
 const pools = [[[3, 2, 2], [4, 3, 3], [5, 4, 4]], [[4, 4, 4], [3, 3, 3], [2, 2, 2]]];
 const sourceReview = path.join(evidenceRoot, "concept-source-review");
@@ -22,8 +25,7 @@ function sameCells(actual, expected, label) {
 function xmlParser() {
   try { return require("xml-js"); } catch (error) {
     if (error.code !== "MODULE_NOT_FOUND") throw error;
-    return require(process.env.HSE_XML_PARSER_PATH || path.join(process.env.USERPROFILE || "",
-      ".cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/xml-js"));
+    return require(xmlParserPath());
   }
 }
 function parseMarkup(markup) {
@@ -385,12 +387,14 @@ function negative(report, name, fn, expected) {
 function baseReport(kind, hashes) {
   return { schema: "plane-cut-bounded-audit/v2", kind, createdAt: new Date().toISOString(),
     scope: "local-contract-and-markup-only", inputs: hashes, checks: [], cases: [],
+    // 2026-11-29: 스킬 경로는 Windows 전용일 수 있다. 이 기기에 없으면 읽지 않고 그 사실을 남긴다.
     skills: [
       { name: "evidence-gated-learning-pipeline", path: "C:/Users/user/.agents/skills/evidence-gated-learning-pipeline/SKILL.md",
         reason: "Independent mathematics, source drawing response, student/teacher boundary and locked approval states" },
       { name: "audit-verify-explain-grade-5", path: "E:/Codex/skills/audit-verify-explain-grade-5/SKILL.md",
         reason: "Read-only parent API audit with reproducible checks and explicit untested rendering scope" }
-    ],
+    ].map(skill => ({ ...skill, availableOnThisHost: fs.existsSync(skill.path),
+      ...(fs.existsSync(skill.path) ? {} : { skippedReason: "Windows-only SKILL.md path is absent on this host; skill text not read" }) })),
     commonWorkflowVersion: "2026-10-14.r6", learner_stage,
     learnerFitCriteria: ["language", "representations", "prerequisites", "reasoning-load", "response-mode"],
     learnerFitStatus: "technical-scope-only-human-review-pending", sourceExact: false,
