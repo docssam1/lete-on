@@ -7,7 +7,7 @@
 //  · startFilm: 글꼴 → 독쌤 목소리 → 재생기
 import {
   THREE, loadVoice, voiceWarp, runFilm, pencilArc, MAT, clamp, seg, ease, easeOut, lerp, deg
-} from "./film-engine.js?v=20261128r";
+} from "./film-engine.js?v=20261128u";
 
 export const COL = { r: "#cc3420", g: "#147a45", b: "#1f5fd6", ink: "#22252b", gold: "#b8913f" };
 export const $ = (id) => document.getElementById(id);

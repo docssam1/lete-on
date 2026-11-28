@@ -3,8 +3,9 @@
 // 영상이 더하는 것: 3D 종이 위 원근으로 붙인 그림 · 카메라는 그리는 동안 고정 · 장면마다 쌓이는 「따져 보기」 카드 ·
 // 수학사·꿀팁 카드 · 「다른 모양으로」 저절로 보기 · 정리 카드 · 독쌤 목소리(대사 id fcf-<권>-<논증>-…)
 import { figure } from "../proof-board.js?v=20261115c";
-import { THREE, createStage, aimCamera, blendShot } from "./film-engine.js?v=20261128r";
-import { $, makeOverlay, startFilm, clamp, seg, ease, easeOut, lerp } from "./film-kit.js?v=20261128s";
+import { THREE, createStage, aimCamera, blendShot } from "./film-engine.js?v=20261128u";
+import { createFigure3D } from "./figure3d.js?v=20261128w";
+import { $, makeOverlay, startFilm, clamp, seg, ease, easeOut, lerp } from "./film-kit.js?v=20261128u";
 import { buildProofFilm, PROOF_BOOKS, PROOF_TAGS, CUSTOM_FILMS } from "./proof-film-script.js?v=20261128a";
 
 const q = new URLSearchParams(location.search);
@@ -36,10 +37,12 @@ const ledgerItems = [...ledger.children].map((el) => ({ el, i: Number(el.dataset
 
 // ── 무대: 종이 크기 = 그림 비율(가로 16cm) ──
 const FW = 16, FH = (FW * H) / W;
-const S = createStage({ paper: { w: FW + 1.8, h: FH + 2.4 }, ppcm: 60 });
-S.sheet.begin(); S.sheet.end();
-const sheets = [$("figA"), $("figB")], shines = [$("figAs"), $("figBs")], sweepLight = $("pfSweep"), band = $("pfBand");
-for (const el of [...sheets, ...shines]) { el.style.width = `${W}px`; el.style.height = `${H}px`; }
+const S = createStage({ look: "studio" });
+// 그림은 3D 물건으로(아크릴 판·보석 유리 각·옻칠 관·금 구슬, figure3d.js) — 두 벌은 「다른 모양으로」 겹쳐 바꿀 때
+const figs = [createFigure3D(S.scene, { W, H, FW, FH, stage: S.stage }), createFigure3D(S.scene, { W, H, FW, FH, stage: S.stage })];
+const sheets = [0, 1];
+// 지나가는 빛: 6초마다 왼쪽 위에서 오른쪽 아래로 도는 빛 — 판·유리의 코팅에 반짝임이 미끄러진다
+const sweep = new THREE.DirectionalLight(0xffffff, 1.4); S.scene.add(sweep, sweep.target);
 
 // 그림을 둘 화면 칸(창 모양마다): 세로 = 제목 아래 · 따져 보기 위, 가로 = 왼쪽 60%
 function figBox() {
@@ -49,12 +52,30 @@ function figBox() {
   const top = 350 * u, bottom = h - Math.max(560 * u, h * 0.4);
   return { x0: 92 * u, x1: w - 92 * u, y0: top, y1: Math.max(top + 200 * u, bottom) }; // 양옆에 종이 끝·그늘·책상이 보이게
 }
-// 칸에 맞는 카메라(위에서 살짝 비스듬히 · pitch 78°)
+// 그림이 실제로 차지하는 칸(모든 장면 · 다른 모양 넷을 다 그려 보고 모은 테두리, 그림 좌표) — 빈 캔버스까지 맞추면 그림이 작아진다
+const N = proof.scenes.length;
+const BOX = (() => {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const put = (x, y) => { if (!Number.isFinite(x) || !Number.isFinite(y)) return; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); };
+  for (let seed = 0; seed < 4; seed += 1) for (let k = 0; k <= N + 1e-6; k += 0.25) {
+    const f = figure(); proof.draw(f, Math.min(k, N), proof.params(seed)); const svg = f.svg();
+    for (const m of svg.matchAll(/points="([^"]+)"/g)) for (const q of m[1].trim().split(/\s+/)) { const [x, y] = q.split(",").map(Number); put(x, y); }
+    for (const m of svg.matchAll(/\b(?:x1|x2|cx|x)="([\d.-]+)" (?:y1|y2|cy|y)="([\d.-]+)"/g)) put(Number(m[1]), Number(m[2]));
+    for (const m of svg.matchAll(/x2="([\d.-]+)" y2="([\d.-]+)"/g)) put(Number(m[1]), Number(m[2]));
+    for (const m of svg.matchAll(/d="M([\d.-]+) ([\d.-]+)/g)) put(Number(m[1]), Number(m[2]));
+  }
+  if (!Number.isFinite(x0)) return { x0: 0, y0: 0, x1: W, y1: H };
+  const pad = 30;
+  return { x0: Math.max(0, x0 - pad), y0: Math.max(0, y0 - pad), x1: Math.min(W, x1 + pad), y1: Math.min(H, y1 + pad) };
+})();
+const BW = ((BOX.x1 - BOX.x0) / W) * FW, BH = ((BOX.y1 - BOX.y0) / H) * FH;
+const BCX = ((BOX.x0 + BOX.x1) / 2 / W - 0.5) * FW, BCZ = ((BOX.y0 + BOX.y1) / 2 / H - 0.5) * FH;
+// 칸에 맞는 카메라(위에서 살짝 비스듬히 · pitch 76°)
 function boardShot() {
   const b = figBox(), A = S.camera.aspect, th = 2 * Math.tan(THREE.MathUtils.degToRad(S.camera.fov) / 2);
   const fw = (b.x1 - b.x0) / innerWidth, fh = (b.y1 - b.y0) / innerHeight, cx = (b.x0 + b.x1) / 2 / innerWidth, cy = (b.y0 + b.y1) / 2 / innerHeight;
-  const d = Math.max(FW / (fw * th * A), FH / (fh * th)) * 1.04, vh = th * d, vw = vh * A;
-  return { target: { x: (0.5 - cx) * vw, z: (0.5 - cy) * vh }, dist: d, pitch: 78, yaw: 0, fit: false };
+  const d = Math.max(BW / (fw * th * A), BH / (fh * th)) * 1.04, vh = th * d, vw = vh * A;
+  return { target: { x: BCX + (0.5 - cx) * vw, z: BCZ + (0.5 - cy) * vh }, dist: d, pitch: 76, yaw: 0, fit: false };
 }
 const introShot = (bs) => ({ ...bs, dist: bs.dist * 0.82, pitch: 34, yaw: -26 });
 function shotAt(t) {
@@ -68,48 +89,12 @@ function shotAt(t) {
 // ── 그림: 종이 위 네 귀퉁이를 화면에 비춰 원근 행렬로 붙인다 ──
 const corner = new THREE.Vector3();
 function project(x, z) { corner.set(x, 0.004, z).project(S.camera); return [(corner.x * 0.5 + 0.5) * innerWidth, (-corner.y * 0.5 + 0.5) * innerHeight]; }
-function homography(dst) {
-  const src = [[0, 0], [W, 0], [W, H], [0, H]], A = [], b = [];
-  for (let i = 0; i < 4; i += 1) {
-    const [x, y] = src[i], [u, v] = dst[i];
-    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
-    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
-  }
-  for (let c = 0; c < 8; c += 1) { // 가우스 소거
-    let p = c; for (let r = c + 1; r < 8; r += 1) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
-    [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
-    for (let r = 0; r < 8; r += 1) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k < 8; k += 1) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; }
-  }
-  const h = b.map((v, i) => v / A[i][i]);
-  return `matrix3d(${h[0]},${h[3]},0,${h[6]},${h[1]},${h[4]},0,${h[7]},0,0,1,0,${h[2]},${h[5]},0,1)`;
-}
 const drawn = [{ key: "" }, { key: "" }];
-// 그림 한 장 = 잉크 층(곱하기 섞기: 색을 짙게 + 살짝 뜬 그늘) + 빛 층(밝게 섞기: 에나멜 광택 + 지나가는 빛줄기, 글자는 빼고)
-function paint(el, slot, k, seed, opacity) {
-  el.style.opacity = String(opacity); shines[slot].style.opacity = String(opacity);
-  if (opacity <= 0) return;
-  const key = `${k.toFixed(3)}|${seed}`;
+function paint(_, slot, k, seed, opacity) {
+  const key = `${k.toFixed(3)}|${seed}|${opacity.toFixed(2)}`;
   if (drawn[slot].key === key) return;
   drawn[slot].key = key;
-  const f = figure();
-  proof.draw(f, k, proof.params(seed));
-  // 색칸은 더 진하게(옅은 파스텔 → 보석 빛)
-  const svg = f.svg().replace(/fill-opacity="([\d.]+)"/g, (_, v) => `fill-opacity="${Math.min(0.8, Number(v) * 1.75).toFixed(2)}"`);
-  const open = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
-  el.innerHTML = `${open}<g filter="url(#pfInk)">${svg}</g></svg>`;
-  shines[slot].innerHTML = `${open}<g filter="url(#pfShine)">${svg.replace(/<text[\s\S]*?<\/text>/g, "")}</g>${glassOver(svg)}</svg>`;
-}
-// 색을 칠한 다각형·부채꼴마다 같은 모양의 유리 반사 + 빛줄기를 겹친다(종이색 칸·선만 있는 것은 빼고)
-function glassOver(svg) {
-  let out = "";
-  for (const m of svg.matchAll(/<(polygon|path)\b([^>]*)\/>/g)) {
-    const at = (n) => (m[2].match(new RegExp(`\\s${n}="([^"]*)"`)) || [])[1];
-    const fill = at("fill");
-    if (!fill || fill === "none" || fill.toLowerCase() === "#fffdf7" || at("stroke-dasharray") === "1") continue;
-    const geo = m[1] === "polygon" ? `points="${at("points")}"` : `d="${at("d")}"`, op = at("opacity");
-    out += `<${m[1]} ${geo} fill="url(#pfGlass)"${op ? ` opacity="${op}"` : ""}/><${m[1]} ${geo} fill="url(#pfBand)"${op ? ` opacity="${op}"` : ""}/>`;
-  }
-  return out;
+  figs[slot].build((f) => proof.draw(f, k, proof.params(seed)), opacity);
 }
 // 장면 하나를 다 그리면 꼭짓점(작은 점 · 없으면 첫 다각형 꼭짓점)마다 별이 반짝인다
 const glintPts = new Map();
@@ -131,7 +116,6 @@ function glintsAt(t) {
   const vs = seg0("vary");
   if (vs) { const per = (vs.t1 - vs.t0) / 3; for (let j = 0; j < 3; j += 1) { const t0 = vs.t0 + j * per + 0.6; if (t > t0 - 0.1 && t < t0 + 1.8) fire(`v${j}`, t0, N, j + 1); } }
 }
-const N = proof.scenes.length;
 function figureAt(t) {
   const sc = scenes.find((s) => t >= s.t0 && t < s.t1);
   let k = 0;
@@ -152,9 +136,8 @@ function figureAt(t) {
   paint(sheets[1], 1, k, 0, 0);
 }
 function placeSheets() {
-  const m = homography([project(-FW / 2, -FH / 2), project(FW / 2, -FH / 2), project(FW / 2, FH / 2), project(-FW / 2, FH / 2)]);
-  for (const el of [...sheets, ...shines]) el.style.transform = m;
-  const tl = project(-FW / 2, -FH / 2), tr = project(FW / 2, -FH / 2);
+  for (const fg of figs) fg.place(S.camera);
+  const tl = project(BCX - BW / 2, BCZ - BH / 2), tr = project(BCX + BW / 2, BCZ - BH / 2);
   const pill = $("vary"); pill.style.left = `${(tl[0] + tr[0]) / 2}px`; pill.style.top = `${Math.max(tl[1], tr[1]) - 54}px`;
 }
 
@@ -165,7 +148,7 @@ function placeLedger() {
   const bottom = innerHeight - (sub.height > 0 ? sub.top - 14 : innerHeight - 200 * u);
   if (land) Object.assign(ledger.style, { left: `${innerWidth * 0.62}px`, right: `${70 * u}px`, top: `${120 * u}px`, bottom: `${Math.max(bottom, 210 * u)}px` });
   else {
-    const figBottom = Math.max(project(-FW / 2, FH / 2)[1], project(FW / 2, FH / 2)[1]);
+    const figBottom = Math.max(project(BCX - BW / 2, BCZ + BH / 2)[1], project(BCX + BW / 2, BCZ + BH / 2)[1]);
     Object.assign(ledger.style, { left: `${40 * u}px`, right: `${40 * u}px`, top: `${figBottom + 16 * u}px`, bottom: `${Math.max(bottom, 230 * u)}px` });
   }
 }
@@ -194,14 +177,12 @@ function ledgerAt(t, cardVis) {
 const overlay = makeOverlay(F.cues);
 function render(t) {
   aimCamera(S.camera, shotAt(t));
+  figureAt(t);
+  // 빛줄기: 6초마다 판 위를 비스듬히 훑는 빛 — 코팅에 반짝임이 미끄러진다
+  const sw = (t % 6) / 6, ang = -2.4 + 2.2 * sw;
+  sweep.position.set(Math.cos(ang) * 30, 26, Math.sin(ang) * 30); sweep.intensity = 1.4 * Math.sin(Math.PI * sw) ** 2;
   S.renderer.render(S.scene, S.camera);
   placeSheets();
-  figureAt(t);
-  // 빛줄기: 6초마다 그림 왼쪽 위에서 오른쪽 아래로 천천히 지나간다
-  const sw = (t % 6) / 6;
-  sweepLight.setAttribute("x", (-0.35 * W + 1.7 * W * sw).toFixed(1)); sweepLight.setAttribute("y", (-0.25 * H + 1.2 * H * sw).toFixed(1));
-  const bx = -0.6 * W + 2.2 * W * sw; // 빛줄기 띠(폭 = 그림 대각선의 약 1/6)
-  band.setAttribute("x1", (bx - W * 0.5).toFixed(1)); band.setAttribute("y1", "0"); band.setAttribute("x2", (bx + W * 0.5).toFixed(1)); band.setAttribute("y2", (H * 0.7).toFixed(1));
   S.labels.beginFrame(); glintsAt(t); S.labels.endFrame();
   overlay.update(t);
   placeLedger();
