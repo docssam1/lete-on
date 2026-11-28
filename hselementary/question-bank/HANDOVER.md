@@ -1,3 +1,39 @@
+## 2026-11-29 — main에서도 실패하던 감사 49개 원인 정리와 감사용 정적 서버 (Claude Code / Opus 5.5, Mac)
+
+- 사용자 지시 "그냥 네가 해결해"(main에서도 실패하던 감사 정리).
+- 브라우저 감사 19개의 "#worksheet 대기 시간 초과"·"… must be loaded first"는 앱 결함이 아니었다. 문제은행 한 화면이 스크립트·스타일 약 1,000개를 불러오는데, `python3 -m http.server`(HTTP/1.0)는 파일마다 연결을 새로 열고 닫는다. 화면을 연달아 열면 Mac 임시 포트가 바닥나(TIME_WAIT 3,485개) Chromium이 일부 파일을 net::ERR_ADDRESS_INVALID로 못 받았다. 실제 사이트(GitHub Pages)는 해당 없음.
+- 새 `audit-static-server.cjs`: HTTP/1.1 연결을 이어 쓰는 감사용 정적 서버(Node, Mac·Windows 공통). `node hselementary/question-bank/audit-static-server.cjs 8878` → `HSE_URL=http://127.0.0.1:8878/hselementary/question-bank/`. 이 서버로 TIME_WAIT 325개, 4-2 분수 66유형 연속 열기 실패 0. 하나씩 실행하면 19개 모두 통과. 이 서버로 4-2 분수·삼각형 감사도 통과(분수 감사가 한 번 바깥 CDN의 Pretendard 글꼴을 받다 net::ERR_TIMED_OUT로 실패했으나 다시 돌려 통과 — 이 감사는 cdn.jsdelivr.net 요청을 막지 않는다).
+- 남은 실패 약 30개는 설계상 Mac에서 돌지 않는 감사다. Windows E: 증거 폴더(HSE_*_EVIDENCE_DIR·HSE_SCREENSHOT_DIR가 E:로 시작해야 함), 따로 만든 독립 정답(`mission-4-5-6-variant-independent/oracle.json`), 먼저 `--checkpoint`로 저장한 비교 기준(polycube-helper-compatibility-audit의 before.json)이 필요하다. stack-operation-learner는 E: 출력 폴더와 `source-6-2-stack-operation-review.html`(저장소·Drive에 없음)이 있어야 한다. 증거를 만들어 넣지 않았다.
+
+## 2026-11-28 — 4·5학년 손글씨 채점본 대조와 문항 수정 (Claude Code / Opus 5.5, Mac)
+
+- 사용자 지시 "4학년 5학년도 손글씨 대조해". 대상 1,585문항(4-1 321, 4-2 306, 5-1 357, 5-2 원문 601), 단원별 하위 에이전트가 책 손글씨·빨간 채점 답과 대조하고, 다르면 직접 다시 풀어 판정했다.
+- 대조에 쓴 책(Drive `생각하는 황소 교재`, 저장소에 넣지 않음): 4-1은 `생각하는 황소 4-1 심화.pdf`(앱 원본, PDF 쪽 = 인쇄 쪽 + 4)와 손글씨 `4-1심화 답안.pdf`(인쇄 쪽 − 2~4). 장부에는 "4-1 실력"으로 적혀 있으나 앱 4-1 문항은 심화판과 쪽·문항이 맞는다(`4-1 실력 답지.pdf`는 Mission·확인문제 답만 있는 다른 책). 4-2는 `4-2심화.pdf`(손글씨 포함, 인쇄 쪽 − 4~6), 5-1은 `5-1심화답안.pdf`(인쇄 쪽 − 2; `5-1 답지.pdf`는 경시판), 5-2는 `5-2 심화.pdf`(인쇄 쪽 − 4, 확인학습 일부 − 6, 인쇄 104·105쪽은 PDF에 없음).
+- 결과: 책 답과 일치 882, 손글씨가 틀리고 앱이 맞음 73, 숫자를 바꾼 유사 문항이라 직접 풀어 맞음 492, 책에 답이 없어 직접 풀어 맞음 52, 작도·서술 57, 고칠 것 29(앱 답 오류 8, 조건·그림·표시 21). 4학년 앱 문항은 대부분 책과 수치가 다른 유사 문항이다.
+- 사용자 결정: ① 앱이 책 조건을 바꿔 답이 달라진 문항은 책 조건으로 되돌린다(책 그림이 기하적으로 모순인 5-1-u6-t3-10만 앱 수치 유지). ② 5-2 3단원 합동은 초등 조건(SSS·SAS·ASA)으로 통일하고 긴 변의 대각(SSA)은 인정하지 않는다.
+- 수정(묶음별 브랜치 claude/hw45-fix-G1~G4를 합침, 새 감사 handwriting-fix-G1-4-1·G2-4-2·G3-5-1·G4-5-2-audit.js):
+  - 4-1: 각도 Mission 5·6 그림을 책 구조로 다시 그림(Mission 6 답 = 360+2×주어진 각, 책 그림 좌표·무작위 2000개 검산, 손글씨 없음), 달력 두 문항에 요일 정보, 가격 수열 원문 조건(왼쪽·오른쪽 증가 폭 다름), 셋째 묶음 수 겹침, 둔각 세기 그림 애매함, 정답 글의 없는 기호, 답 단위, "글자이", 뛰어 세기 원문 문장.
+  - 4-2: 분수 수열 약분 표시, 중간값 음수, 성립하지 않는 이등변삼각형 수치, 기준 수 18.00→1.8 표기, 원형 길 출발 조건, 셋째 자리 0인 수 제외 기준 통일(54, 12), 사다리꼴 조건 변 ㄱㄹ=변 ㄹㄷ(107°), 꺾은선 문장·가림·막대와 값 일치, '다음 날' 반영(3).
+  - 5-1: 합 100(4쌍), 동전 시간 규칙, 최소공배수 572, 분수 수열·분모별 묶음 약분 표시(책에 없는 안내 문장 삭제), 마방진은 칸 (가)(나)(다)의 합, 둘레 ㄱ자 색칠, 꼬인 그림, 라벨·오타, Mission 1·2와 예제 2-2를 책 원문으로, "세 자리 수 ㉠㉡9".
+  - 5-2 3단원: Mission 5·예제 1-4·확인학습 10·13번과 유사 4유형을 초등 합동 조건 답으로, Mission 6 원문은 ①(책 25쪽 아래 빨간 「1」을 선생님 답으로 읽음 — 확인 필요), 합동 쌍 세기는 책 문장대로 그림 속 모든 삼각형(9쌍).
+- 숫자 뒤 조사: 287개 유형에서 "6를", "4이 남는", "3와 7", "10로", "62이었습니다" 같은 오류가 나와 number-josa.js(app.js 바로 앞)에서 generate 결과의 글자 필드에 한 번 적용한다. 분수는 분자 끝 숫자로 고른다. 얼린 문항 객체는 사본에 바꾼다. 감사 number-josa-audit.js. 보정 전 결과는 `HSE_GENERATORS.generateBeforeNumberJosa`로 볼 수 있다.
+- 검사: 이 브랜치(main 2815e8b72 위)에서 감사 1,107개 전체 실행. 실패는 main 2815e8b72에서 같은 조건으로 돌려도 똑같이 실패하는 49개(Windows E: 증거 경로, 없는 stack-operation-review.html, 6-2 계약·모델 감사, 5-1 일부 브라우저 감사 시간 초과 등)뿐이다. 이 브랜치에서만 실패한 source-5-2-range-e1·range-missions 브라우저 감사는 플러그인 원래 문항과 조사 보정 뒤 화면을 비교하던 것이라 `HSE_NUMBER_JOSA.fixQuestion`을 거친 문항과 비교하도록 고쳤다(보정 예: 37는→37은, 653로→653으로). 동시 실행 때 연결 주소 오류(ERR_ADDRESS_INVALID)가 났던 감사는 하나씩 다시 돌려 확인했다.
+- 사용자 확인이 필요한 것: 4-1-u2-t3-11 새 답(360+2×주어진 각, 손글씨 없음), 5-2-u3 Mission 6 원문 답 ①(빨간 「1」로 읽음), 4-2-u2-t4-7 성냥개비 문항(앱 5개 — 손글씨 4개, 해석에 따라 다름).
+- 확인하지 못한 것: 출판사 공식 답지(없음), 5-2 인쇄 104·105쪽 15문항의 손글씨, 4-1-u2-t3-11 새 답의 책 답. 대조 결과 파일은 세션 임시 폴더(hw45/out-*.json)에만 있다(학생 손글씨 자료).
+
+## 2026-11-28 — 학기·단원 전체 선택이 중간 표시로 남던 문제 수정 (Claude Code / Opus 5.5, Mac)
+
+- 라이브 최종 확인 중 발견: 6학년 2학기(또는 3단원 공간과 입체) 「전체 선택」을 눌러도 체크가 중간 표시로 남고, 다시 눌러도 해제되지 않았다. 4-1+6-2 선택 수가 단원 합계(806)보다 1 적은 805로 나왔다.
+- 원인: 6-2-u3-e4-mission-3-2는 원문 한 문제를 3-1과 나눈 유형(same-source-compound-skill)이라 선택하면 3-1(원문 유형)로 들어간다. 그런데 묶음 체크·유형 행 체크·단원의 「생성 가능」 수는 3-2 자신의 id로 셌다.
+- 수정(app.js): isTypeSelected(type)로 원문 유형 기준 선택 여부를 본다(묶음 체크, 유형 행 체크). 단원 「생성 가능」 수도 원문 유형 기준으로 세어 공간과 입체는 71개(실제 선택 수와 같음). 문항 생성·정답은 그대로.
+- 확인: 로컬에서 6-2 전체 선택 476·체크 완료, 4-1 함께 805, 6-2 해제 329, 3-2 행 클릭 시 3-1·3-2 함께 체크·해제. app.js?v=20261128-compound-select.
+## 2026-11-26 — Windows E: 증거 감사 6개 재실행 통과 (Claude Code / Opus 5.5, Mac)
+
+- Windows Codex가 main 커밋 c29f35b67(감사 수정 PR #1513 병합본)로 다시 실행: 6개 모두 통과(결과: Drive 코딩관련/windows-audit-result-codex-20261125-rerun.txt, 2026-11-26 18:26 KST).
+  - border-mission3-contracts, stair-mission1-contracts, t-pattern-example2-contracts, pentacube-mission4-renderer-compatibility, colored-cut-mission1-questions, plane-cut-questions.
+- 작업본 E:/Codex/lete-on-main, 실행 전후 git status 깨끗, 코드 SHA-256 보존 검사 통과, 커밋·푸시 없음. 감사별 로그: E:\Codex\audit-out\20261126\windows-audit-logs-codex-20261125-rerun\.
+- 이로써 Windows E: 증거 감사 27개 중 26개 통과. stack-operation-learner 1개만 review html이 없어 실행할 수 없는 상태로 남는다(저장소에 없는 파일).
+
 ## 2026-11-25 — A4 인쇄 글꼴 명조로 통일 (Claude Code / Opus 5.5, Mac)
 
 - 근거: Windows Codex 글꼴 실측(Drive 코딩관련/황소문제은행_글꼴표시_Windows실측_20261125.md). 인쇄 기본 글꼴이 Pretendard이고 명조는 문항별로만 지정되어, 바깥 .question-prompt는 명조인데 안쪽 <p>·SVG는 Pretendard였고, ㉮·㉯는 Windows에서 Malgun Gothic으로 그려졌다.

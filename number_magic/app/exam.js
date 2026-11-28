@@ -4248,7 +4248,11 @@ function nlPrintAsk(p){
     if(ext && typeof ext.ask === 'function'){ const r = ext.ask(p, nlPrintKit()); if(r != null) return r; } }
   let s = String(pickL(p.prompt) || '');
   NL_PRINT_WORDS.forEach(([a, b]) => { if(a && s.indexOf(a) >= 0) s = s.split(a).join(b); });
-  if(p.widget==='numberBond'&&p.dir==='split')s+=' '+(/무당벌레/.test(p.prompt?.ko||'')?lk('빈 날개에 점도 그려 보세요.','Draw the spots on the empty wing too.','也在空翅膀上画出点。'):lk('빈 접시에 그림도 그려 보세요.','Draw the objects on the empty plate too.','也在空盘子里画出物品。'));
+  /* 영어 지시문은 한국어보다 길어 4줄이 되며 그림 칸을 밀어 넘쳤다(과정 0 10회차, 2026-11-27) — 인쇄에서만 한국어만큼 짧게 */
+  if(p.widget==='numberBond'&&p.dir==='split'&&examLang()==='en')
+    s=s.replace(/^Split (\d+) (.+?) onto two plates\. One has (\d+) — how many on the other\? (?:Tap|Fill) the empty circle!$/,'$1 $2 on two plates. One has $3. How many on the other?')
+      .replace(/ — how many on the (left|right) wing\? (?:Tap|Fill) the empty circle!$/,'. How many on the $1 wing?');
+  if(p.widget==='numberBond'&&p.dir==='split')s+=' '+(/무당벌레/.test(p.prompt?.ko||'')?lk('빈 날개에 점도 그려 보세요.','Draw the spots on the empty wing too.','也在空翅膀上画出点。'):lk('빈 접시에 그림도 그려 보세요.','Draw them on the empty plate too.','也在空盘子里画出物品。'));
   if(p.widget==='tapCount'&&p.step===10)s=s.replace('한 닢','한 개');
   /* 점 잇기·길 잇기의 답은 "점이 모두 몇 개"다(생성기 계약) — 화면에선 다 이으면 끝이라 물음이
      프롬프트에 없다. 인쇄물엔 답 칸이 있으니 무엇을 쓰는지 한 줄 덧붙인다(2026-09-19). */
@@ -5366,7 +5370,8 @@ function w2CellHtml(p, num, threadId, isVerticalRound, isFirstRamp, layoutType, 
     if(threadId==='NS3'&&!W2_C0&&p.tex)inner+=`<div class="nm-w2-tex" data-tex="${esc(texDisplay(p.tex))}"></div>`;
   } else if(p.scatterPlot){
     cls += ' nm-w2-item-vis nm-w2-item-scatter';
-    inner = scatterPlotHtml(p,false) + `<div class="nm-w2-tex" data-tex="${esc(texDisplay(String(p.tex||'')))}"></div>`;
+    /* 산점도 아래 식도 그래프 문항처럼 texChainHtml — 「⇒ □」가 다음 줄로 내려갈 수 있게(2026-11-26, 과정 37 영어·중국어판 칸 가로 넘침) */
+    inner = scatterPlotHtml(p,false) + `<div class="nm-w2-graph-tex">${texChainHtml(texDisplay(String(p.tex||'')))}</div>`;
   } else if(p.graph){
     cls += ' nm-w2-item-vis';
     inner = graphSvg(p.graph) + `<div class="nm-w2-graph-tex">${texChainHtml(texDisplay(String(p.tex||'')))}</div>`;
@@ -5517,7 +5522,7 @@ function penAnswerSpec(p, layoutType){
     if(t != null) return /^-?\d+$/.test(t) ? {a:[Number(t)], w:1} : null;
     const a = ints(p.answer); return a && a.length === 1 ? {a, w:1} : null;
   }
-  if(p.choices || p.options || /paint|match|dotToDot|split|group|tapMake|Rep$|compare|choice|order/i.test(p.widget || '')) return null;
+  if(p.choices || p.options || /paint|match|dotToDot|split|group|tapMake|Rep$|compare|choice|order|partsFill/i.test(p.widget || '')) return null;
   const a = ints(p.answer);
   return a && a.length <= 4 ? {a} : null;
 }
@@ -10406,8 +10411,19 @@ ${answerSectionsHtml}`;
         try{ navigator.clipboard && navigator.clipboard.writeText(text); }catch(err){}
       });
       overlay.querySelector('#nm-pe-print').addEventListener('click', () => {
-        NM_EXAM.renderPrintMulti(rounds, label, { mixed: perTypeCount, cover: opts.cover || null, units: opts.units || null, pacing:!!opts.pacing,compactHigh:opts.compactHigh||rounds.some(r=>r.compactHigh) });
+        /* 한 장에 한 쪽 / 두 쪽(2026-11-28, app/print-nup.js) — 문자 링크 학습지(ws.html)와 같은 창. 시트를 다 그려
+           쪽 수를 안 뒤 창을 띄우고, 「인쇄」에서만 인쇄한다(그동안 renderPrintMulti 의 자동 인쇄는 잠깐 끈다) */
+        const nup = window.NM_PRINT_NUP;
+        const prevNoAuto = window.NM_NO_AUTOPRINT;
+        if(nup) window.NM_NO_AUTOPRINT = true;
+        try{
+          NM_EXAM.renderPrintMulti(rounds, label, { mixed: perTypeCount, cover: opts.cover || null, units: opts.units || null, pacing:!!opts.pacing,compactHigh:opts.compactHigh||rounds.some(r=>r.compactHigh) });
+        }catch(err){ if(nup) window.NM_NO_AUTOPRINT = prevNoAuto; throw err; }
         if(typeof opts.onPrint === 'function') opts.onPrint();
+        if(nup) Promise.resolve(window.NM_LAST_PRINT_READY).then(() => setTimeout(() => {
+          window.NM_NO_AUTOPRINT = prevNoAuto;
+          nup.ask({ pages: nup.pageCount() });
+        }, 120));
       });
 
       mountRounds();
