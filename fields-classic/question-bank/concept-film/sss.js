@@ -1,8 +1,9 @@
 // 개념 영상 시범: 세 변의 길이로 삼각형 작도(유클리드 『원론』 1권 명제 22 · 20 · 8)
 // 모든 것이 시간 t의 함수다 — render(t)는 같은 t에 늘 같은 그림을 낸다(굽기·되감기 가능).
 // 수: a = 7(빨강, 밑변) · b = 5(파랑, C에서) · c = 6(초록, B에서). 실패 장면은 c = 2, b = 3.
+import { CUES } from "./sss-script.js";
 import {
-  THREE, createStage, createCompass, createRod, createRuler, runFilm, aimCamera, shotAt,
+  THREE, loadVoice, voiceWarp, createStage, createCompass, createRod, createRuler, runFilm, aimCamera, shotAt,
   pencilLine, pencilArc, pencilDot, clamp, seg, ease, easeOut, lerp, deg, MAT
 } from "./film-engine.js";
 
@@ -34,23 +35,6 @@ const T = {
   rule: [83.4, 92.6], outro: [93.2, 101.0]
 };
 const DURATION = 101.5;
-
-// 자막(나중에 독쌤 목소리로 읽힘). [시작, 끝, 글] — {r:…}{g:…}{b:…}{h:…}로 낱말 색
-const CUES = [
-  [0.4, 6.2, "컴퍼스 하나와 자 하나. 이것만으로 삼각형을 {h:정확하게} 그릴 수 있을까요?"],
-  [6.6, 15.2, "2,300년 전 유클리드도 같은 것을 물었어요. 『원론』 1권 {h:명제 22,} 세 선분으로 삼각형을 만들어라."],
-  [15.4, 21.0, "먼저 자를 대고 곧은 선을 하나 긋고, 그 위에 점 {h:B를} 찍어요."],
-  [21.2, 28.2, "{r:빨간 막대 a의} 길이를 컴퍼스로 재요. 바늘은 막대 한쪽 끝, 연필심은 다른 쪽 끝."],
-  [28.4, 34.6, "벌린 폭 그대로 B로 옮겨 선 위에 표시하면 점 {h:C.} 선분 BC는 a와 똑같아요."],
-  [35.0, 44.8, "이번엔 {g:초록 막대 c.} B에 바늘을 꽂고 위쪽에 짧은 호를 그어요. 이 호 위의 점은 모두 B에서 c만큼 떨어져 있어요."],
-  [45.2, 54.4, "{b:파란 막대 b는} C에서. 이 호 위의 점은 모두 C에서 b만큼 떨어져 있지요."],
-  [54.6, 60.2, "두 호가 만나는 점 {h:A는} 두 조건을 한꺼번에 만족해요. A와 B, A와 C를 이으면 삼각형 완성!"],
-  [60.6, 68.0, "아래쪽에서도 두 호가 만나지요? BC를 접는 선으로 접으면 위 삼각형과 꼭 겹쳐요. 세 변이 정해지면 삼각형의 모양은 {h:하나뿐이에요.}"],
-  [68.2, 76.4, "그런데 막대가 너무 짧으면 어떨까요? 이번에는 {g:2와} {b:3으로} 해 봐요."],
-  [76.6, 83.2, "아무리 그어도 두 호가 {h:닿지 않아요!} 사이가 비어 버렸어요."],
-  [83.4, 92.8, "짧은 두 막대를 더한 길이가 가장 긴 막대보다 {h:길어야} 두 호가 만나요. 유클리드가 명제 20에서 먼저 증명해 둔 사실이에요."],
-  [93.2, 101.0, "세 변의 길이가 정해지면 삼각형은 {h:하나로} 정해져요. 오늘의 작도, 기억해요!"]
-];
 
 // 카메라: [시각, {목표, 거리, 숙임, 돌림}]
 const WIDE = { target: { x: 0, z: -1.2 }, dist: 44, pitch: 64, yaw: 0 };
@@ -259,7 +243,7 @@ function setCue(i) {
   cueNow = i;
   if (i < 0) { subText.innerHTML = ""; return; }
   const out = [];
-  for (const part of CUES[i][2].split(/(\{[rgbh]:[^}]*\})/)) {
+  for (const part of CUES[i].sub.split(/(\{[rgbh]:[^}]*\})/)) {
     const m = part.match(/^\{([rgbh]):([^}]*)\}$/), cls = m ? (m[1] === "h" ? " hl" : ` ${m[1]}`) : "", text = m ? m[2] : part;
     for (const w of text.split(/(\s+)/)) if (w) out.push(w.trim() ? `<span class="w${cls}">${w}</span>` : `<span class="w"> </span>`);
   }
@@ -278,10 +262,10 @@ function overlays(t) {
   headEl.style.opacity = String(1 - 0.25 * shrink);
 
   // 자막
-  let i = CUES.findIndex(([t0, t1]) => t >= t0 && t < t1);
+  let i = CUES.findIndex(({ t0, t1 }) => t >= t0 && t < t1);
   if (i !== cueNow) setCue(i);
   if (i >= 0) {
-    const [t0, t1] = CUES[i], ws = subText.children, per = Math.min(0.09, (t1 - t0 - 1) / Math.max(1, ws.length));
+    const { t0, t1 } = CUES[i], ws = subText.children, per = Math.min(0.09, (t1 - t0 - 1) / Math.max(1, ws.length));
     for (let j = 0; j < ws.length; j += 1) {
       const k = easeOut(seg(t, t0 + j * per, t0 + j * per + 0.35)), out = ease(seg(t, t1 - 0.35, t1));
       ws[j].style.opacity = String(k * (1 - out));
@@ -360,4 +344,5 @@ function render(t) {
 }
 
 await document.fonts.ready;
-runFilm({ duration: DURATION, render });
+const voices = new URLSearchParams(location.search).get("voice") === "0" ? CUES.map(() => null) : await loadVoice(CUES);
+runFilm({ duration: DURATION, render, warp: voiceWarp(CUES, voices, DURATION) });
