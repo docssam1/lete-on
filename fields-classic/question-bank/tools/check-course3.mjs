@@ -1,0 +1,93 @@
+// 3과정 생성기 검사: node fields-classic/question-bank/tools/check-course3.mjs
+// ① 권마다 생성기를 난이도 1~3으로 여러 번 돌려 오류·NaN·빈 답이 없는지
+// ② 셈이 들어간 유형은 답을 다른 길(시뮬레이션·좌표)로 다시 구해 맞는지
+// ③ 교재 번호표(source-data.js COURSE3_CURRICULUM)의 유형이 모두 있는지 · 빈 번호·겹친 번호가 없는지
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, "..");
+const BOOKS = [["g1", "COURSE3_G1_GENERATORS"]];
+const N = Number(process.env.N || 150);
+let failures = 0;
+const fail = (msg) => { failures += 1; console.log("FAIL", msg); };
+
+// ── 다시 셈하기 ──
+const clockAngle = (minutes) => { const h = Math.floor(minutes / 60) % 12, t = minutes % 60; let v = ((30 * h - 5.5 * t) % 360 + 360) % 360; return Math.min(v, 360 - v); };
+const parseMixed = (s) => { const m = String(s).trim().match(/^(\d+)(?:\s+(\d+)\/(\d+))?$|^(\d+)\/(\d+)$/); if (!m) return NaN; return m[1] !== undefined ? +m[1] + (m[2] ? m[2] / m[3] : 0) : m[4] / m[5]; };
+const VERIFY = {
+  clockTime(r) {
+    const m = r.answer.match(/^(\d+)시 (.+)분$/); if (!m) return "답 꼴";
+    const ang = r.meta.ang, v = clockAngle(+m[1] * 60 + parseMixed(m[2]));
+    return Math.abs(v - ang) < 1e-6 ? null : `각 ${v} ≠ ${ang}`;
+  },
+  clockSpan(r) {
+    // 1/11분 걸음으로 걸으며 상대각(0.5°씩)이 정한 각이 되는 때를 센다
+    const ang = { "clock-span-0": 0, "clock-span-180": 180, "clock-span-90": 90 }[r.meta.family];
+    const { h1, h2 } = r.meta; let n = 0;
+    for (let k = h1 * 60 * 11; k <= h2 * 60 * 11; k += 1) { const rel = (k * 0.5) % 360, small = Math.min(rel, 360 - rel); if (small === ang) n += 1; }
+    return `${n}번` === r.answer ? null : `셈 ${n}번 ≠ ${r.answer}`;
+  },
+  walk(r) {
+    const { p, q } = r.meta, C = parseInt(r.answer, 10), H = C / 2;
+    // 지름 양 끝에서 마주 보고 같은 빠르기의 비(첫 만남에서 정함)로 걷는다
+    const v1 = p, v2 = H - p; // 첫 만남까지 같은 시간
+    const t2 = 3 * H / (v1 + v2), d1 = v1 * t2;   // 두 번째 만남: 합이 3H
+    return Math.abs(d1 - (H + q)) < 1e-9 ? null : `둘째 만남 ${d1} ≠ ${H + q}`;
+  },
+  clockAt(r) {
+    const { h, m, s } = r.meta, v = clockAngle(h * 60 + m + (s || 0) / 60);
+    return r.answer === `${Math.round(v * 1000) / 1000}°` ? null : `${v}° ≠ ${r.answer}`;
+  }
+};
+const verifierOf = (family) => family.startsWith("clock-time-") ? VERIFY.clockTime : family.startsWith("clock-span") ? VERIFY.clockSpan : family === "walk-meet" ? VERIFY.walk : /^clock-(plain|seconds)$/.test(family) ? VERIFY.clockAt : null;
+
+for (const [book, name] of BOOKS) {
+  const mod = await import(path.join(root, `course3-${book}-generators.js`));
+  const gens = mod[name];
+  for (const [gen, fn] of Object.entries(gens)) {
+    const families = new Set();
+    for (let i = 0; i < N; i += 1) for (const difficulty of [1, 2, 3]) {
+      let r;
+      try { r = fn({ difficulty }); } catch (e) { fail(`${book} ${gen} 오류 ${e.message}`); break; }
+      if (!r?.prompt || !r.answer) { fail(`${book} ${gen} 빈 문제`); continue; }
+      const all = r.prompt + r.answer + r.solution + (r.visual?.html || "");
+      if (/NaN|undefined|Infinity/.test(all)) { fail(`${book} ${gen} NaN: ${r.prompt.slice(0, 80)} | ${r.answer}`); continue; }
+      if (/\d\/\d/.test(r.prompt.replace(/<[^>]+>/g, "")) && false) fail(`${book} ${gen} 빗금 분수`);
+      families.add(r.meta.family);
+      const check = verifierOf(r.meta.family);
+      const bad = check && check(r);
+      if (bad) { fail(`${book} ${gen} ${r.meta.family}: ${bad} | ${r.prompt.slice(0, 90)}`); }
+    }
+    console.log(`ok ${book} ${gen} (${families.size}가지)`);
+  }
+}
+
+// ── 교재 번호표 ──
+const data = await import(path.join(root, "source-data.js"));
+const books = data.COURSE3_CURRICULUM || [];
+for (const bk of books) {
+  for (const unit of bk.units) {
+    const seen = new Map();
+    for (const id of unit.typeIds || []) if (!data.typeById(id)) fail(`${bk.id} ${unit.label}: 없는 유형 ${id}`);
+    const refs = unit.typeStudyRefs || {};
+    for (const [typeId, stages] of Object.entries(refs)) for (const [stage, groups] of Object.entries(stages)) for (const g of groups) for (const n of g.numbers || []) {
+      const key = `${stage}/${g.group ?? g.section}/${n}`;
+      if (seen.has(key)) fail(`${bk.id} ${unit.label}: ${key} 겹침(${seen.get(key)}, ${typeId})`);
+      seen.set(key, typeId);
+    }
+    // 빈 번호: 묶음마다 1~끝 번호가 모두 어느 유형에 이어졌는지
+    const stageOf = { activity: "concept", check: "type", practice: "practice", advanced: "advanced" };
+    for (const [stage, ranges] of Object.entries(unit.studyRefs || {})) for (const r of ranges) for (let n = r.from; n <= r.to; n += 1) {
+      const sec = Object.keys(stageOf).find((k) => stageOf[k] === stage);
+      if (!seen.has(`${stage}/${r.group}/${n}`)) fail(`${bk.id} ${unit.label}: ${sec} ${r.group}-${n} 빈 번호`);
+    }
+    for (const key of seen.keys()) {
+      const [stage, group, n] = key.split("/"); const r = (unit.studyRefs?.[stage] || []).find((x) => String(x.group) === group);
+      if (!r || +n > r.to) fail(`${bk.id} ${unit.label}: ${key}는 교재 범위 밖`);
+    }
+  }
+  console.log(`ok ${bk.id} 번호표 ${bk.units.length}단원`);
+}
+if (failures) { console.log(`\n${failures}개 실패`); process.exit(1); }
+console.log("\nCOURSE3_OK");

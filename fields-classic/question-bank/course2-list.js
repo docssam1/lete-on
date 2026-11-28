@@ -24,6 +24,7 @@ const CUSTOM_FILMS = { "g4/construct-sss": "sss", "g4/construct-perpendicular-bi
 const filmHref = (book, id) => (CUSTOM_FILMS[`${book}/${id}`] ? `./concept-film/${CUSTOM_FILMS[`${book}/${id}`]}.html` : `./concept-film/proof-film.html?book=${book}&id=${id}`);
 const PROOF_TAG = "20261129b";
 const STUDY_BOOKS = new Set(["g1", "g2", "g3", "g4", "g5", "a1", "a2", "a3", "a4", "a5"]);   // source-data.js COURSE2_CURRICULUM에 본책이 있는 권
+const STUDY3_BOOKS = new Set(["g1"]);   // source-data.js COURSE3_CURRICULUM에 본책(N20)이 있는 권(원장 2026-11-29 「3과정도 만들어」)
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const testLink = (id, course = 2) => ((course === 3 ? COURSE3_TESTS : COURSE2_TESTS)[id] ? `<a class="c2-test" href="./course2-test-paper.html?${course === 3 ? "course=3&" : ""}book=${id}">권별 테스트 풀기</a>` : `<span class="c2-test is-off">권별 테스트 준비 중</span>`);
 // 시험지 파일의 meta.title(본책 제목) — 등록된 권만 읽는다
@@ -34,11 +35,13 @@ async function testTitle(id, course = 2) {
 }
 const testCard = async (b, course, alg) => {
   const title = (await testTitle(b.id, course)) || b.title;
-  return `<section class="c2-book"><header><span class="c2-name${alg ? " is-alg" : ""}">${b.name}</span><h2>${esc(title)}</h2>${testLink(b.id, course)}</header><p class="c2-empty">${course === 3 ? "3과정은" : "대수 권은"} 권별 테스트부터 열었어요.</p></section>`;
+  const study = course === 3 && STUDY3_BOOKS.has(b.id) ? `<a class="c2-test is-study" href="./start.html?course=3&book=course-03-${b.id}">차시 공부</a>` : "";
+  const note = study ? "" : `<p class="c2-empty">${course === 3 ? "이 권은" : "대수 권은"} 권별 테스트부터 열었어요.</p>`;
+  return `<section class="c2-book"><header><span class="c2-name${alg ? " is-alg" : ""}">${b.name}</span><h2>${esc(title)}</h2>${study}${testLink(b.id, course)}</header>${note}</section>`;
 };
 export async function course3Html() {
   const cards = await Promise.all(COURSE3.map((b) => testCard(b, 3, b.id[0] === "a")));
-  return `<h3 class="c2-group">대수 · A</h3>${cards.slice(0, 4).join("")}<h3 class="c2-group">기하 · G</h3>${cards.slice(4).join("")}`;
+  return `<h3 class="c2-group">기하 · G</h3>${cards.slice(4).join("")}<h3 class="c2-group">대수 · A</h3>${cards.slice(0, 4).join("")}`;
 }
 
 export async function course2Html({ algebra = true } = {}) {

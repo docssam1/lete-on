@@ -4,10 +4,10 @@
 import { mountProof } from "./proof-board.js?v=20261115c";
 import { STUDY_BOARDS, STUDY_GAMES } from "./study-map.js?v=20261128k";
 import { BOARDS } from "./concept-boards.js?v=20261125k";
-import { packsFor } from "./course2-concepts/packs.js?v=20261125k";
+import { packsFor } from "./course2-concepts/packs.js?v=20261129d";
 
 const PROOF_TAGS = { g1: "20261129b", g2: "20261129b", g3: "20261129b", g4: "20261129b", g5: "20261129b" };   // proof.js의 BOOKS 꼬리표와 같게
-const DECK = { module: "./course2-deck.js?v=20261129b" };
+const DECK = { module: "./course2-deck.js?v=20261129d" };
 
 // 권/단원 → 차시마다 [["board", 1과정 판서 열쇠] | ["drill", 열쇠, 이름] | ["proof", 논증 id, 제목] | ["lab", 도구, 이름] | ["geo", 지오메트리 게임 주소, 이름]]
 // board: 1과정에서 같은 내용을 가르치는 손글씨 판서와 그 판서의 게임을 그대로 쓴다(원장 2026-11-16 「설명도 없어」) — 2과정 본책 문제가 그 위에 쌓인다.
@@ -35,10 +35,11 @@ export const SESSION_CONCEPTS = Object.freeze({
   ]
 });
 
-const shortBook = (bookId) => bookId.replace(/^course-0\d-/u, "");
+// 2과정 권은 「g1」, 3과정 권은 「c3g1」(그림 논증 파일 course2-proofs/<열쇠>.js · 꾸러미 열쇠가 2과정 권과 겹치지 않게)
+const shortBook = (bookId) => bookId.startsWith("course-03-") ? `c3${bookId.slice(10)}` : bookId.replace(/^course-0\d-/u, "");
 // 덱 장 목록(study-deck.js buildSessionSlides가 부른다): 논증 = 개념 장(판서처럼 덱 아래 단추로 장면을 넘긴다), 체험 = 게임 장
 // 개념 꾸러미(DESIGN-COURSE2.md 4절)가 있는 차시는 꾸러미마다 여섯 장: 되짚기 → 해 보기 → 따져 보기 → 정리 → 예제 따라 풀기 → 개념 확인
-const PACK = { module: "./course2-pack.js?v=20261124c", css: "./course2-pack.css?v=20261123a", mount: "mountPackCard", presenter: false, doneSay: null };
+const PACK = { module: "./course2-pack.js?v=20261129c", css: "./course2-pack.css?v=20261123a", mount: "mountPackCard", presenter: false, doneSay: null };
 const packCard = (book, pack, card, label) => ({ kind: "concept", pack: card, lesson: { id: `${pack.id}-${card}`, title: `${label} · ${pack.title}` }, native: { ...PACK, board: `${book}/${pack.id}/${card}` } });
 export function course2ConceptSlides(bookId, unitIndex, part) {
   const packs = packsFor(bookId, unitIndex, part);
@@ -66,7 +67,8 @@ function itemSlides(bookId, book, items) {
       const lesson = { id, title, bookId };
       return (STUDY_GAMES[`${bookId}/${id}`] || []).map((game) => ({ kind: "game", lesson, native: game, title: `${title} 게임` }));
     }
-    if (kind === "proof") return [{ kind: "concept", lesson: { id, title }, native: { ...DECK, css: "./proof.css?v=20261115c", mount: "mountDeckProof", board: `${book}/${id}`, presenter: false, doneSay: null } }];
+    // 논증 id에 「권/」이 붙어 있으면 그 권의 논증을 빌려 쓴다(3과정 꾸러미가 2과정 논증을 쓸 때 — 「g5/inscribed-angle」)
+    if (kind === "proof") return [{ kind: "concept", lesson: { id: id.split("/").pop(), title }, native: { ...DECK, css: "./proof.css?v=20261115c", mount: "mountDeckProof", board: id.includes("/") ? id : `${book}/${id}`, presenter: false, doneSay: null } }];
     if (kind === "geo") return [{ kind: "game", lesson: { id: `geo-${title}`, title }, title, native: { ...DECK, css: "./course2-deck.css?v=20261116a", mount: "mountDeckLab", tool: "geo", src: id, doneSay: null } }];
     return [{ kind: "game", lesson: { id: `lab-${id}`, title }, title: `${title} 체험`, native: { ...DECK, css: "./course2-deck.css?v=20261116a", mount: "mountDeckLab", tool: id, doneSay: null } }];
   });

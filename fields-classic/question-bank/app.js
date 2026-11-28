@@ -1,6 +1,6 @@
-import { FIELDS_QUESTION_BANK_ADAPTER } from "./fields-question-bank-adapter.js?v=20261128g";
+import { FIELDS_QUESTION_BANK_ADAPTER } from "./fields-question-bank-adapter.js?v=20261129d";
 import { mathText } from "./math-markup.js?v=20261122w";
-import { GENERATORS } from "./generators.js?v=20261128g";
+import { GENERATORS } from "./generators.js?v=20261129d";
 import { saveRecord } from "./study-progress.js?v=20261117a";
 import { icon } from "./ui-icons.js?v=20261105b";
 import { learningMapForType, learningMapInlineLabel } from "./learning-map.js?v=20260821a";
@@ -41,10 +41,11 @@ const {
   finalExamTypes: FINAL_EXAM_TYPES,
   curriculum: CURRICULUM,
   course2Curriculum: COURSE2_CURRICULUM = [],
+  course3Curriculum: COURSE3_CURRICULUM = [],
   textbookStages: TEXTBOOK_STAGES
 } = FIELDS_QUESTION_BANK_ADAPTER.catalog;
 // 2과정 권(본책 번호판·차시 학습지)도 같은 이름표로 찾는다. 문제은행 첫 화면에서는 「과정」 단추로 1과정·2과정 권을 나눠 보인다(SHOWN_BOOKS).
-const bookById = (id) => CURRICULUM.find((book) => book.id === id) || COURSE2_CURRICULUM.find((book) => book.id === id) || null;
+const bookById = (id) => CURRICULUM.find((book) => book.id === id) || COURSE2_CURRICULUM.find((book) => book.id === id) || COURSE3_CURRICULUM.find((book) => book.id === id) || null;
 const { types: TYPES, sourceItems: SOURCE_QUESTION_INDEX, typeById } = FIELDS_QUESTION_BANK_ADAPTER;
 const {
   questionClassificationForType,
@@ -58,7 +59,7 @@ const params = new URLSearchParams(location.search);
 // 주소에 문제 목록을 통째로 실으면 인쇄 주소가 8천 자를 넘어 서버가 「URI Too Long」으로 거절했다(원장 2026-11-11)
 if (params.has("session") && !params.has("picks")) {
   const [unitText, partText, kind] = params.get("session").split("~");
-  const { sessionSheetEntries } = await import("./study-deck.js?v=20261129b");
+  const { sessionSheetEntries } = await import("./study-deck.js?v=20261129d");
   const entries = sessionSheetEntries(bookById(params.get("book")), Number(unitText), Number(partText), kind);
   if (entries) { params.set("picks", entries.picks); if (!params.has("title")) params.set("title", entries.title); }
 }
@@ -70,7 +71,7 @@ let bankBooks = null;   // null = 모든 권
 // 검사기용: 이 컴퓨터(localhost)에서 &audit=1로 열 때만 잠금을 건너뛴다 — 배포 주소에서는 듣지 않는다
 const LOCAL_AUDIT = params.has("audit") && /^(127\.0\.0\.1|localhost)$/u.test(location.hostname);
 if (!LOCAL_AUDIT && !BANK_FLOW_KEYS.some((key) => params.has(key))) {
-  const { bankGate, lockBank } = await import("./fields-access.js?v=20261127a");
+  const { bankGate, lockBank } = await import("./fields-access.js?v=20261129c");
   const gate = await bankGate();
   if (!gate.ok) {
     lockBank(gate.why);
@@ -86,9 +87,10 @@ if (!LOCAL_AUDIT && !BANK_FLOW_KEYS.some((key) => params.has(key))) {
 // 이 화면에 보이는 권 — 1과정 10권 + 2과정 10권(G1 → A1 → G2 … 차례, 원장 2026-11-27 「왜 2과정은 문제은행이 없어?」). 학부모는 열린 권만.
 const C2_ORDER = ["g1", "a1", "g2", "a2", "g3", "a3", "g4", "a4", "g5", "a5"];
 const COURSE2_BANK = [...COURSE2_CURRICULUM].sort((a, b) => C2_ORDER.indexOf(a.id.slice(10)) - C2_ORDER.indexOf(b.id.slice(10)));
-const ALL_BANK_BOOKS = [...CURRICULUM, ...COURSE2_BANK];
+// 3과정(만든 권만, 원장 2026-11-29 「3과정도 만들어」)
+const ALL_BANK_BOOKS = [...CURRICULUM, ...COURSE2_BANK, ...COURSE3_CURRICULUM];
 const SHOWN_BOOKS = bankBooks ? ALL_BANK_BOOKS.filter((book) => bankBooks.has(book.id)) : ALL_BANK_BOOKS;
-const courseOfBook = (book) => (String(book?.id).startsWith("course-02") ? 2 : 1);
+const courseOfBook = (book) => (String(book?.id).startsWith("course-03") ? 3 : String(book?.id).startsWith("course-02") ? 2 : 1);
 const student = params.get("student") || "DEMO";
 // 권별테스트를 「유사형」(같은 구조, 새 숫자)으로 만들 때. 기본은 늘 같은 문제가 나오는 원본형.
 const freshUnitTest = params.get("fresh") === "1";
@@ -733,14 +735,14 @@ function renderCurriculum() {
   const activeCourse = courseOfBook(activeBook);
   if ($("goldenBellLink")) {
     $("goldenBellLink").href = `./golden-bell.html?student=${encodeURIComponent(student)}&book=${activeBook.id}`;
-    $("goldenBellLink").hidden = activeCourse === 2;   // 2과정에는 워밍업 원본이 없다
+    $("goldenBellLink").hidden = activeCourse > 1;   // 2·3과정에는 워밍업 원본이 없다
   }
   const courses = [...new Set(SHOWN_BOOKS.map(courseOfBook))];
   const courseTabs = courses.length > 1 ? `<nav class="curriculum-book-tabs curriculum-course-tabs" aria-label="과정 선택">${courses.map((course) =>
     `<button type="button" data-curriculum-course="${course}" class="${course === activeCourse ? "active" : ""}"><strong>${course}과정</strong></button>`
   ).join("")}</nav>` : "";
   const bookTabs = `${courseTabs}<nav class="curriculum-book-tabs" aria-label="교재 권 선택">${SHOWN_BOOKS.filter((book) => courseOfBook(book) === activeCourse).map((book) =>
-    `<button type="button" data-curriculum-book="${book.id}" class="${book.id === activeBook.id ? "active" : ""}">${book.label.replace(/^2과정 /u, "")}</button>`
+    `<button type="button" data-curriculum-book="${book.id}" class="${book.id === activeBook.id ? "active" : ""}">${book.label.replace(/^[23]과정 /u, "")}</button>`
   ).join("")}</nav>`;
   const unitTestView = state.curriculumView === "unit-test";
   const unitTestCount = activeBook.source.unitTestQuestions?.length || 0;
