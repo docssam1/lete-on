@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>cube-addition render harness</title>
+<!-- 2026-11-29: 감사 증거 측정 페이지(앱 화면 아님). build.cjs가 열어, 지금 렌더러와 '검토 전 렌더러'(build.cjs가 요청을 가로채 주는 .legacy-review.mjs)로
+     예제 4-4 그림 37장을 같은 브라우저에서 다시 그려 바이트를 비교한다. 호스트 크기는 고정(720×720)이다. -->
+<script type="importmap">{"imports":{"three":"../../../../geometry/vendor/three/three.module.js"}}</script>
+<link rel="icon" href="data:,">
+<script src="../../generators.js"></script>
+<script src="../../source-6-2-cube-addition-models.js"></script>
+</head>
+<body>
+<div id="host" style="width:720px;height:720px"></div>
+<script type="module">
+import {renderCubeAdditionFigure as renderCurrent} from "../../source-6-2-cube-addition-renderer.mjs";
+import {renderCubeAdditionFigure as renderLegacy} from "../../source-6-2-cube-addition-renderer.legacy-review.mjs";
+function draw(render,asset){
+ const models=window.HSE_SOURCE_GRADE6_CUBE_ADDITION_MODELS,model=models.solve(models.sourceItemId,asset.variant,1),host=document.getElementById("host");
+ const options=asset.kind==="given"?{kind:"given"}:{kind:"class",classIndex:model.classes.findIndex(g=>g.canonical===asset.canonical)};
+ if(options.kind==="class"&&options.classIndex<0)throw new Error(`class not found: ${asset.file}`);
+ const r=render(host,model,models,options);
+ return{url:r.url,width:r.width,height:r.height,readableCubeCount:r.pose.visibility.readableCubeCount,cubeCount:r.pose.world.length,rendererRevision:r.rendererRevision};
+}
+window.renderLegacyAssetBoth=async asset=>({current:draw(renderCurrent,asset),legacy:draw(renderLegacy,asset)});
+window.harnessReady=true;
+</script>
+</body>
+</html>

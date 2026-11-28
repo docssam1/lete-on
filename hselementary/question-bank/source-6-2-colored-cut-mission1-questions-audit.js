@@ -1,7 +1,9 @@
 "use strict";
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),assert=require("node:assert/strict"),crypto=require("node:crypto");
 const models=require("./source-6-2-colored-cut-mission1-models.js"),presentation=require("./source-6-2-colored-cut-mission1-presentation.js"),assets=require("./source-6-2-colored-cut-mission1-assets.js");
-const root=process.env.HSE_COLORED_CUT_EVIDENCE_DIR;assert(root&&/^E:[/\\]/i.test(root));
+// 2026-11-29: 증거 폴더는 audit-evidence-path.js로 찾는다(환경변수 → HSE_EVIDENCE_ROOT/cut-missions → 예전 Windows 경로). 증거는 audit-evidence/cut-missions/build.cjs로 만든다.
+const {evidenceDir,isEvidencePath}=require("./audit-evidence-path.js");
+const root=evidenceDir("HSE_COLORED_CUT_EVIDENCE_DIR","cut-missions","E:/Codex/visualizations/2026/08/21/01a0242e-3982-7661-8225-b287285e6742/source-6-2-u3-e4-review-20261014");assert(root&&isEvidencePath(root));
 const id=models.sourceItemId,key="sourceGrade6SecondSpaceE4ColoredPlaneCut",baseline=path.join(root,"mission-4-1-prototype-presentation-before-bank.json"),sha=b=>crypto.createHash("sha256").update(b).digest("hex");
 const prototypeHashes=()=>Array.from({length:9},(_,i)=>{const variant=Math.floor(i/3),level=i%3;return{variant,level,sha256:sha(JSON.stringify(presentation.render(id,variant,level)))};});
 if(process.argv.includes("--checkpoint")){
@@ -37,4 +39,4 @@ assert(calls.every(receiver=>receiver===api));assert.equal(api.names.filter(n=>n
 for(const a of assets.assets){const bytes=fs.readFileSync(path.join(__dirname,"assets/source-6-2-colored-cut-mission1",a.file));assert.equal(sha(bytes),a.sha256);assert.equal(bytes.readUInt32BE(16),a.width);assert.equal(bytes.readUInt32BE(20),a.height);report.assets++;}
 for(const patch of[{sha256:"bad"},{kind:"answer"},{sourceDarkPatternPreserved:false},{variant:8},{width:100},{dimensions:[5,5,5]}]){assert.equal(setup(presentation,{image:v=>({...assets.image(v,"given"),...patch})}).api.generate(type,1,0,9,0),null);report.rejections++;}
 report.prototypeCheckpointSha256=sha(fs.readFileSync(baseline));report.runtimeHashes=Object.fromEntries(["source-6-2-painted-mission3-presentation.js",...["models.js","contracts.js","presentation.js","assets.js","questions.js","questions.css"].map(s=>`source-6-2-colored-cut-mission1-${s}`)].map(f=>[f,sha(fs.readFileSync(path.join(__dirname,f)))]));
-report.status="passed-candidate-wrapper";const out=process.env.HSE_SCREENSHOT_DIR;if(out){assert(/^E:[/\\]/i.test(out));fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,"questions-audit.json"),JSON.stringify(report,null,2)+"\n");}console.log(JSON.stringify({status:report.status,cases:report.cases,rejections:report.rejections,assets:report.assets,prototypeOutputsPreserved:true,catalogUnlocked:false}));
+report.status="passed-candidate-wrapper";const out=process.env.HSE_SCREENSHOT_DIR;if(out){assert(isEvidencePath(out));fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,"questions-audit.json"),JSON.stringify(report,null,2)+"\n");}console.log(JSON.stringify({status:report.status,cases:report.cases,rejections:report.rejections,assets:report.assets,prototypeOutputsPreserved:true,catalogUnlocked:false}));
