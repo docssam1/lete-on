@@ -7,7 +7,7 @@ import {
   pencilLine, pencilArc, pencilDot, clamp, seg, ease, easeOut, lerp, deg, MAT
 } from "./film-engine.js";
 
-const COL = { r: "#d7432f", g: "#23905a", b: "#2f6fe0", ink: "#2a2d33" };
+const COL = { r: "#cc3420", g: "#147a45", b: "#1f5fd6", ink: "#22252b" };
 const a = 7, b = 5, c = 6, badB = 3, badC = 2;
 const B = { x: -3.5, z: 3.2 }, Cp = { x: B.x + a, z: B.z };
 const ax = (a * a + c * c - b * b) / (2 * a), ay = Math.sqrt(c * c - ax * ax);
@@ -150,30 +150,30 @@ function paintPaper(t) {
   const sh = S.sheet;
   sh.begin();
   const first = 1 - ease(seg(t, ...T.clear)) * 0.86; // 실패 장면에서는 처음 그림을 옅게
-  pencilLine(sh, LINE_L, LINE_R, ease(seg(t, ...T.line)), { color: COL.ink, width: 0.045, alpha: 0.85 });
+  pencilLine(sh, LINE_L, LINE_R, ease(seg(t, ...T.line)), { color: COL.ink, width: 0.06, alpha: 0.95 });
   pencilDot(sh, B, ease(seg(t, ...T.dotB)));
   // C 표시 호(선을 가로지르는 짧은 호)
   arcTrace(sh, t, T.swingC, B, a, deg(-10), deg(10), COL.r, first);
   if (t > T.swingC[1]) pencilDot(sh, Cp, ease(seg(t, T.swingC[1], T.swingC[1] + 0.5)), COL.r);
-  pencilLine(sh, B, Cp, ease(seg(t, ...T.sideBC)), { color: COL.r, width: 0.085, alpha: 0.95 });
+  pencilLine(sh, B, Cp, ease(seg(t, ...T.sideBC)), { color: COL.r, width: 0.12, alpha: 1 });
   // 위쪽 호 두 개 → 아래쪽까지 이어 긋기(대칭)
   arcTrace(sh, t, T.arcC, B, c, ARC_C[0], ARC_C[1], COL.g, first);
   arcTrace(sh, t, T.arcB, Cp, b, ARC_B[0], ARC_B[1], COL.b, first);
   const ex = ease(seg(t, ...T.extend));
   if (ex > 0) {
     const tC = angTo(B, A2), tB = angTo(Cp, A2);
-    pencilArc(sh, B, c, tC - deg(15), tC - deg(15) + deg(32) * ex, { color: COL.g, width: 0.045, alpha: 0.75 * first });
-    pencilArc(sh, Cp, b, tB + deg(15) - deg(32) * ex, tB + deg(15), { color: COL.b, width: 0.045, alpha: 0.75 * first });
+    pencilArc(sh, B, c, tC - deg(15), tC - deg(15) + deg(32) * ex, { color: COL.g, width: 0.07, alpha: 0.9 * first });
+    pencilArc(sh, Cp, b, tB + deg(15) - deg(32) * ex, tB + deg(15), { color: COL.b, width: 0.07, alpha: 0.9 * first });
   }
   pencilDot(sh, A, ease(seg(t, ...T.glowA)) * first);
   const sd = seg(t, ...T.sides);
-  pencilLine(sh, B, A, ease(clamp(sd * 2)), { color: COL.g, width: 0.085, alpha: 0.95 * first });
-  pencilLine(sh, Cp, A, ease(clamp(sd * 2 - 1)), { color: COL.b, width: 0.085, alpha: 0.95 * first });
+  pencilLine(sh, B, A, ease(clamp(sd * 2)), { color: COL.g, width: 0.12, alpha: first });
+  pencilLine(sh, Cp, A, ease(clamp(sd * 2 - 1)), { color: COL.b, width: 0.12, alpha: first });
   if (ex >= 1) {
     const k = ease(seg(t, T.extend[1], T.extend[1] + 1.2));
     pencilDot(sh, A2, k * first);
-    pencilLine(sh, B, A2, k, { color: COL.ink, width: 0.025, alpha: 0.45 * first });
-    pencilLine(sh, Cp, A2, k, { color: COL.ink, width: 0.025, alpha: 0.45 * first });
+    pencilLine(sh, B, A2, k, { color: COL.ink, width: 0.04, alpha: 0.6 * first });
+    pencilLine(sh, Cp, A2, k, { color: COL.ink, width: 0.04, alpha: 0.6 * first });
   }
   // 짧은 막대로 다시: 넓게 그어도 닿지 않는다
   arcTrace(sh, t, T.arcC2, B, badC, ARC_C2[0], ARC_C2[1], COL.g, 1);
@@ -186,7 +186,7 @@ function paintPaper(t) {
 function arcTrace(sh, t, span, N, r, th0, th1, color, alpha) {
   if (t <= span[0]) return;
   const k = seg(t, ...span), th = lerp(th0, th1, k);
-  pencilArc(sh, N, r, Math.min(th0, th), Math.max(th0, th), { color, width: 0.05, alpha: 0.9 * alpha });
+  pencilArc(sh, N, r, Math.min(th0, th), Math.max(th0, th), { color, width: 0.075, alpha });
 }
 
 // ── 자: 선분을 따라 미끄러져 들어왔다가 나간다 ─────────────────────────
@@ -244,9 +244,9 @@ function overlays(t) {
     el.style.transform = `translateY(${(1 - k) * 46}px) rotate(${(1 - k) * 6}deg)`;
   });
   const shrink = ease(seg(t, 5.6, 6.8));
-  headEl.style.transform = `translateY(${-shrink * 10}px) scale(${1 - shrink * 0.42})`;
+  headEl.style.transform = `translateY(${-shrink * 10}px) scale(${1 - shrink * 0.3})`;
   headEl.style.transformOrigin = "0 0";
-  headEl.style.opacity = String(1 - 0.25 * shrink);
+  headEl.style.opacity = "1";
 
   // 자막
   let i = CUES.findIndex(({ t0, t1 }) => t >= t0 && t < t1);

@@ -127,3 +127,32 @@ body { font-family: "Pretendard", system-ui, sans-serif; color: var(--ink); -web
 .is-landscape .film-sub { left: 50%; right: auto; width: calc(1400 * var(--u)); transform: translateX(-50%); bottom: calc(86 * var(--u)); min-height: calc(130 * var(--u)); justify-content: center; text-align: center; }
 .is-landscape .film-sub p { font-size: calc(42 * var(--u)); }
 .is-landscape .film-progress { left: calc(70 * var(--u)); right: calc(70 * var(--u)); bottom: calc(50 * var(--u)); }
+
+/* ── 가독성(원장 2026-11-28 「가독성이 떨어져」): 밝은 종이 위에 흰 글자가 얹히지 않게 ──
+   자막·카드·칩은 짙은 판 위에, 제목은 줄이지 않고 짙은 띠 위에, 점 이름은 크고 굵게 */
+:root { --plate: rgba(12, 13, 17, 0.9); }
+.film-grade { background:
+    radial-gradient(120% 80% at 50% 48%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.4) 100%),
+    linear-gradient(180deg, rgba(8,9,12,0.96) 0%, rgba(8,9,12,0.9) 9%, rgba(8,9,12,0) 17%, rgba(8,9,12,0) 100%); }
+.film-sub { bottom: calc(120 * var(--u)); min-height: 0; }
+.film-sub p { padding: calc(26 * var(--u)) calc(34 * var(--u)); border-radius: calc(26 * var(--u)); background: var(--plate);
+  box-shadow: 0 calc(14 * var(--u)) calc(40 * var(--u)) rgba(0,0,0,0.35); text-shadow: none; font-size: calc(52 * var(--u)); font-weight: 680; line-height: 1.48; }
+.film-sub p:empty { display: none; }
+.film-sub .w.hl { color: #ffd77a; }
+.film-progress { bottom: calc(70 * var(--u)); background: rgba(255,255,255,0.22); }
+.film-card { background: rgba(14, 15, 19, 0.95); backdrop-filter: none; }
+.film-chip { background: rgba(14, 15, 19, 0.95); backdrop-filter: none; font-size: calc(38 * var(--u)); font-weight: 560; }
+.film-prop { font-weight: 600; }
+.film-prop-soft, .film-rule-note { color: rgba(244, 241, 234, 0.82); }
+.film-label.pt { font-size: calc(64 * var(--u)); font-weight: 700; color: #111317; text-shadow: 0 0 calc(6 * var(--u)) #fff, 0 0 calc(14 * var(--u)) #fff, 0 0 calc(2 * var(--u)) #fff; }
+.film-label.len { font-size: calc(38 * var(--u)); background: rgba(14,15,19,0.92); }
+.film-label.part { font-size: calc(34 * var(--u)); background: rgba(14,15,19,0.92); }
+.film-label.gap { font-size: calc(54 * var(--u)); color: #d7432f; text-shadow: 0 0 calc(8 * var(--u)) #fff, 0 0 calc(16 * var(--u)) #fff; }
+
+.is-landscape .film-grade { background:
+    radial-gradient(110% 90% at 50% 48%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.4) 100%); }
+.is-landscape .film-sub { bottom: calc(80 * var(--u)); }
+.is-landscape .film-sub p { font-size: calc(44 * var(--u)); padding: calc(20 * var(--u)) calc(34 * var(--u)); }
+.is-landscape .film-progress { bottom: calc(44 * var(--u)); }
+.is-landscape .film-head { padding: calc(22 * var(--u)) calc(30 * var(--u)); border-radius: calc(22 * var(--u)); background: var(--plate); left: calc(50 * var(--u)); top: calc(40 * var(--u)); }
+.is-landscape .film-chip { font-size: calc(32 * var(--u)); top: calc(330 * var(--u)); }
