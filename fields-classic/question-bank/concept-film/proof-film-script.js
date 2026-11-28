@@ -4,7 +4,7 @@
 import { PROOF_META } from "./proof-meta.js";
 
 export const PROOF_BOOKS = { g1: "돌리기와 뒤집기", g2: "도형분할과 넓이", g3: "정육면체와 각·넓이", g4: "도형의 복원과 측정", g5: "도형의 넓이와 비" };
-export const PROOF_TAGS = { g1: "20261124a", g2: "20261124a", g3: "20261124a", g4: "20261128l", g5: "20261124a" };
+export const PROOF_TAGS = { g1: "20261128z", g2: "20261128z", g3: "20261128z", g4: "20261128z", g5: "20261128z" };
 // 따로 만든 3D 작도 영상이 있는 논증(그 영상으로 보낸다)
 export const CUSTOM_FILMS = { "g4/construct-sss": "sss", "g4/construct-perpendicular-bisector": "pb", "g4/construct-angle-bisector": "ab" };
 
@@ -23,8 +23,31 @@ export function toSpoken(text) {
   s = s.replace(/(\d)\s*:\s*(\d)/g, "$1 대 $2").replace(/(\S)\s+:\s+(\S)/g, "$1 대 $2").replace(/:/g, ",");
   s = s.replace(/\(●\)/g, "").replace(/●/g, "동그라미").replace(/,\s*…/g, " 이렇게").replace(/…/g, "");
   s = s.replace(/㎠/g, " 제곱센티미터").replace(/cm/g, " 센티미터");
+  s = s.replace(/\s*\+\s*/g, " 더하기 ").replace(/\s*[−–]\s*/g, " 빼기 ").replace(/(\d)\s*-\s*(\d)/g, "$1 빼기 $2");
   s = s.replace(/°/g, " 도").replace(/÷/g, " 나누기 ").replace(/×/g, " 곱하기 ").replace(/∥/g, " 평행 ").replace(/∽/g, " 닮음 ").replace(/∠/g, "각 ");
   s = s.replace(/(?<![A-Za-z])([A-Z]{1,3})(?![A-Za-z])/g, (m) => [...m].map((c) => LATIN[c] || c).join(""));
+  // 「=」: 마디(쉼표 · 「…이니/…으면」 뒤)마다 첫 번째는 앞말 받침에 따라 「은/는」(숫자는 읽는 소리 끝: 1·3·6·7·8·0은 받침),
+  // 그 마디에 이미 「…은/는」 주어가 있거나 두 번째부터는 「, 곧」 — 「둘레는 … 곱하기 2는 …」이 되지 않게. 꾸미는 말(같은·작은 …)은 주어가 아니다
+  const BOUND = /(,|(?:으니|이니|니까|으면|이면|하면|라서|이라)\s)/g;
+  const TOPIC = /(?<!에서)(?<!같|작|많|높|낮|짧|넓|좁|좋|붙|놓|남|깊|얇|늘|줄)[은는]\s/;
+  s = s.split(/(?<=[.!?])\s+/).map((sen) => {
+    let out = "", from = 0, clause = 0, count = 0;
+    const re = /([^\s=])(\s*\)?)\s*=\s*/g;
+    let m;
+    while ((m = re.exec(sen))) {
+      // 마지막 마디 경계 뒤부터가 지금 마디
+      let b, last = -1; BOUND.lastIndex = 0;
+      while ((b = BOUND.exec(sen)) && b.index < m.index) last = b.index + b[0].length;
+      if (last > clause) { clause = last; count = 0; }
+      const c = m[1], close = m[2].trim(), part = sen.slice(clause, m.index + 1);
+      count += 1;
+      const k = c.charCodeAt(0), bat = k >= 0xac00 && k <= 0xd7a3 ? (k - 0xac00) % 28 > 0 : /[013678]/.test(c);
+      const word = count > 1 || TOPIC.test(part + " ") && !/^\s*$/.test(part) && TOPIC.test(part.replace(/\S+$/, "")) ? ", 곧 " : `${close ? " " : ""}${bat ? "은" : "는"} `;
+      out += sen.slice(from, m.index) + c + close + word;
+      from = m.index + m[0].length;
+    }
+    return out + sen.slice(from);
+  }).join(" ");
   s = s.replace(/·/g, ", ").replace(/\s+/g, " ").replace(/\s+([,.?!])/g, "$1").trim();
   return s;
 }
@@ -46,8 +69,8 @@ export function buildProofFilm(book, proof) {
     push("scene", Math.max(4.2, anim + 2.4), { i, anim, sub: say, say, line: val(sc.line, p) || "", why: val(sc.why, p) || "" });
   });
   if (meta.tip) push("tip", 7.0, { sub: meta.tip, say: meta.tip, tip: meta.tip });
-  if (proof.vary) push("vary", 9.0, { sub: "모양을 바꿔도 같은 까닭으로 성립해요. 다른 경우도 볼까요?", say: "모양을 바꿔도 같은 까닭으로 성립해요. 다른 경우도 볼까요?", label: proof.vary });
-  push("outro", 8.0, { sub: "오늘 따져 본 {h:까닭의 사슬}이에요. 하나씩 다시 읽어 봐요.", say: "오늘 따져 본 까닭의 사슬이에요. 하나씩 다시 읽어 봐요." });
+  if (proof.vary) push("vary", 9.0, { sub: "모양이 달라져도 {h:같은 까닭}이 통하는지 볼까요?", say: "모양이 달라져도 같은 까닭이 통하는지 볼까요?", label: proof.vary });
+  push("outro", 8.0, { sub: "오늘 {h:따져 본 것}을 차례로 다시 읽어 봐요.", say: "오늘 따져 본 것을 차례로 다시 읽어 봐요." });
   const keyOf = (s) => (s.kind === "scene" ? `s${String(s.i + 1).padStart(2, "0")}` : s.kind[0]);
   const cues = segs.map((s) => ({ id: id(keyOf(s)), t0: s.t0 + 0.3, t1: s.t1 - 0.1, sub: s.sub, say: toSpoken(s.say) }));
   return { key, meta, segs, cues, duration: t + 0.5, lines: proof.scenes.map((sc) => ({ line: val(sc.line, p) || "", why: val(sc.why, p) || "" })).filter((x) => x.line) };
