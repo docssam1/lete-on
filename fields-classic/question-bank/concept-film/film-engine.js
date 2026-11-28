@@ -148,7 +148,7 @@ export function pencilDot(sheet, p, k = 1, color = "#25272c") {
   if (k <= 0) return;
   const { ctx, px, py, ppcm } = sheet;
   ctx.save(); ctx.globalAlpha = 0.9 * k; ctx.fillStyle = color;
-  ctx.beginPath(); ctx.arc(px(p.x), py(p.z), 0.07 * ppcm * (0.6 + 0.4 * k), 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  ctx.beginPath(); ctx.arc(px(p.x), py(p.z), 0.11 * ppcm * (0.6 + 0.4 * k), 0, Math.PI * 2); ctx.fill(); ctx.restore();
 }
 
 // ── 재료 ────────────────────────────────────────────────────────────────
