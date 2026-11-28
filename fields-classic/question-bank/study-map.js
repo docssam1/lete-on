@@ -6,7 +6,7 @@
 //  · 본책 문항 1,613개는 모두 유형 하나에 연결돼 있다(source-data.js typeStudyRefs) — 번호판의 번호마다 유사문제를 만들 수 있다.
 // 이 파일은 데이터만 다룬다. 화면은 study.js(학생 차시) · start.js(시작 화면).
 
-import { DRILL_RECIPES } from "./drill-recipes.js?v=20261122h";
+import { DRILL_RECIPES } from "./drill-recipes.js?v=20261128g";
 export const SECTION_LABELS = Object.freeze({ activity: "활동", check: "확인", practice: "연습", advanced: "도전" });
 const SECTION_STAGE = Object.freeze({ activity: "concept", check: "type", practice: "practice", advanced: "advanced" });
 
@@ -103,7 +103,7 @@ export function gameTitles(bookId, lesson, games) {
 // 골든벨·게임 데이터는 크다(1.8MB) — 첫 화면을 그린 뒤 불러온다. 골든벨 화면과 같은 꼬리표로 불러 캐시를 같이 쓴다.
 export async function loadGoldenBell() {
   const [library, flow, handsOn] = await Promise.all([
-    import("./golden-bell-library.js?v=20261119a"),
+    import("./golden-bell-library.js?v=20261128k"),
     import("./golden-bell-lesson-flow.js?v=20261127b"),
     import("./golden-bell-hands-on-models.js?v=20261023t")
   ]);

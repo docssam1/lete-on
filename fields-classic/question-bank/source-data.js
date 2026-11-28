@@ -1,19 +1,19 @@
 import { CONCEPT_DEFINITION_BY_ID, TYPE_CONCEPT_LESSONS } from "./concept-data.js";
 import { applyTextbookRemaps, TEXTBOOK_REMAPS } from "./textbook-remaps.js?v=20261125b";
-import { BOOK01_STRUCTURE_TYPE_ROWS, BOOK01_STRUCTURE_GUIDES, BOOK01_STRUCTURE_REMAPS } from "./book01-structure-generators.js?v=20261127b";
-import { BOOK02_STRUCTURE_TYPE_ROWS, BOOK02_STRUCTURE_GUIDES, BOOK02_STRUCTURE_REMAPS } from "./book02-structure-generators.js?v=20261125e";
-import { BOOK03_STRUCTURE_TYPE_ROWS, BOOK03_STRUCTURE_GUIDES, BOOK03_STRUCTURE_REMAPS } from "./book03-structure-generators.js?v=20261125g";
-import { BOOK04_STRUCTURE_TYPE_ROWS, BOOK04_STRUCTURE_GUIDES, BOOK04_STRUCTURE_REMAPS } from "./book04-structure-generators.js?v=20261125f";
+import { BOOK01_STRUCTURE_TYPE_ROWS, BOOK01_STRUCTURE_GUIDES, BOOK01_STRUCTURE_REMAPS } from "./book01-structure-generators.js?v=20261127d";
+import { BOOK02_STRUCTURE_TYPE_ROWS, BOOK02_STRUCTURE_GUIDES, BOOK02_STRUCTURE_REMAPS } from "./book02-structure-generators.js?v=20261127e";
+import { BOOK03_STRUCTURE_TYPE_ROWS, BOOK03_STRUCTURE_GUIDES, BOOK03_STRUCTURE_REMAPS } from "./book03-structure-generators.js?v=20261128f";
+import { BOOK04_STRUCTURE_TYPE_ROWS, BOOK04_STRUCTURE_GUIDES, BOOK04_STRUCTURE_REMAPS } from "./book04-structure-generators.js?v=20261128e";
 import { BOOK05_STRUCTURE_TYPE_ROWS, BOOK05_STRUCTURE_GUIDES, BOOK05_STRUCTURE_REMAPS } from "./book05-structure-generators.js?v=20261127a";
-import { BOOK06_STRUCTURE_TYPE_ROWS, BOOK06_STRUCTURE_GUIDES, BOOK06_STRUCTURE_REMAPS } from "./book06-structure-generators.js?v=20261125j";
+import { BOOK06_STRUCTURE_TYPE_ROWS, BOOK06_STRUCTURE_GUIDES, BOOK06_STRUCTURE_REMAPS } from "./book06-structure-generators.js?v=20261128a";
 import { BOOK07_STRUCTURE_TYPE_ROWS, BOOK07_STRUCTURE_GUIDES, BOOK07_STRUCTURE_REMAPS } from "./book07-structure-generators.js?v=20261125q";
-import { BOOK08_STRUCTURE_TYPE_ROWS, BOOK08_STRUCTURE_GUIDES, BOOK08_STRUCTURE_REMAPS } from "./book08-structure-generators.js?v=20261127b";
-import { BOOK09_STRUCTURE_TYPE_ROWS, BOOK09_STRUCTURE_GUIDES, BOOK09_STRUCTURE_REMAPS } from "./book09-structure-generators.js?v=20261125j";
+import { BOOK08_STRUCTURE_TYPE_ROWS, BOOK08_STRUCTURE_GUIDES, BOOK08_STRUCTURE_REMAPS } from "./book08-structure-generators.js?v=20261128g";
+import { BOOK09_STRUCTURE_TYPE_ROWS, BOOK09_STRUCTURE_GUIDES, BOOK09_STRUCTURE_REMAPS } from "./book09-structure-generators.js?v=20261128d";
 import { BOOK10_STRUCTURE_TYPE_ROWS, BOOK10_STRUCTURE_GUIDES, BOOK10_STRUCTURE_REMAPS } from "./book10-structure-generators.js?v=20261125r";
 import { COURSE2_G1_TYPE_ROWS, COURSE2_G1_GUIDES } from "./course2-g1-generators.js?v=20261123c";
 import { COURSE2_G2_TYPE_ROWS, COURSE2_G2_GUIDES } from "./course2-g2-generators.js?v=20261124h";
 import { COURSE2_G3_TYPE_ROWS, COURSE2_G3_GUIDES } from "./course2-g3-generators.js?v=20261124h";
-import { COURSE2_G4_TYPE_ROWS, COURSE2_G4_GUIDES } from "./course2-g4-generators.js?v=20261124h";
+import { COURSE2_G4_TYPE_ROWS, COURSE2_G4_GUIDES } from "./course2-g4-generators.js?v=20261128g";
 import { COURSE2_G5_TYPE_ROWS, COURSE2_G5_GUIDES } from "./course2-g5-generators.js?v=20261124h";
 import { COURSE2_A1_TYPE_ROWS, COURSE2_A1_GUIDES } from "./course2-a1-generators.js?v=20261122zi";
 import { COURSE2_A2_TYPE_ROWS, COURSE2_A2_GUIDES } from "./course2-a2-generators.js?v=20261123c";
@@ -1022,11 +1022,11 @@ export const LEGACY_TYPE_ALIASES = Object.freeze({
   "polygon-stone-rearrangement": Object.freeze(["g1-polygon-stone-rearrangement", "polygon-border-shape-conversion-b7"]),
   "ratio-distribution": Object.freeze(["g1-ratio-distribution", "g1-summer-orange-ratio-distribution", "g1-fall-total-triple-share"]),
   "odd-even-sum-difference": Object.freeze(["g1-odd-even-sum-difference", "unit-test-book10-q25"]),
-  "weight-order": Object.freeze(["g1-summer-five-box-weight-order", "measurement-order-chain"]),
+  "weight-order": Object.freeze(["g1-summer-five-box-weight-order", "measurement-relative-difference-b4"]),
   "adjacent-product-pentagon": Object.freeze(["g1-summer-pentagon-adjacent-product", "g1-fall-pentagon-adjacent-products-all"]),
   "segment-count": Object.freeze(["g1-summer-circle-point-segments"]),
   "square-side-composition": Object.freeze(["g1-summer-square-side-composition", "g1-fall-stacked-square-side-chain"]),
-  "rectilinear-perimeter": Object.freeze(["g1-summer-rectilinear-perimeter", "rectilinear-perimeter-book6"]),
+  "rectilinear-perimeter": Object.freeze(["g1-summer-rectilinear-perimeter", "ortho-convex-pieces-b6"]),
   "latin-square": Object.freeze(["sudoku-fill-three-row-column-b2", "sudoku-three-region", "sudoku-four-square-region", "sudoku-four-irregular-region"]),
   "consecutive-number-addition": Object.freeze(["consecutive-masked-triple-b10", "g1-fall-consecutive-three-sum-completion"]),
   "step-game": Object.freeze(["g1-winter-opponent-step-game"]),
@@ -1160,6 +1160,36 @@ TYPES.push(...BOOK07_STRUCTURE_TYPE_ROWS.map(({ id, domain, middle, label, gener
 TYPES.push(...BOOK08_STRUCTURE_TYPE_ROWS.map(({ id, domain, middle, label, generator, ...rest }) => type(id, domain, middle, label, { generator, sourceMatched: true, textbookSource: "더클래식 1과정 8권 · 교재 번호별 대조", ...rest })));
 TYPES.push(...BOOK09_STRUCTURE_TYPE_ROWS.map(({ id, domain, middle, label, generator, ...rest }) => type(id, domain, middle, label, { generator, sourceMatched: true, textbookSource: "더클래식 1과정 9권 · 교재 번호별 대조", ...rest })));
 TYPES.push(...BOOK10_STRUCTURE_TYPE_ROWS.map(({ id, domain, middle, label, generator, ...rest }) => type(id, domain, middle, label, { generator, sourceMatched: true, textbookSource: "더클래식 1과정 10권 · 교재 번호별 대조", ...rest })));
+
+// 교재 번호별 새 복면산 유형도 연산으로 나눈다(cryptarithm-operation-audit: 넓은 「복면산」 묶음을 남기지 않음, 2026-11-28)
+setTypeTaxonomy([
+  "crypt-aa-plus-a-b3", "crypt-shape-digit-sum-b3", "crypt-aa-double-shape-b3", "crypt-single-thrice-b3", "crypt-ab-double-b3",
+  "crypt-three-mixed-plus-aa-b3", "crypt-two-one-three-b3", "crypt-two-one-two-b3", "crypt-two-two-three-b3", "crypt-three-two-shape-b3",
+  "crypt-three-two-four-b3", "crypt-relation-repeat-b3", "mixed-repdigit-result-b8", "mixed-three-two-b8", "repeated-and-mixed-crypt-b8",
+  "three-row-repdigit-b8", "zero-to-eight-once-b8", "digit-swap-add-b8", "card-sum-all-b8", "shape-pyramid-two-rows-b8",
+  "shape-pyramid-three-rows-b8", "shape-pyramid-same-shape-b8", "all-shape-cryptarithm-b8", "blank-digit-sum-both-b8", "cards-cryptarithm-b8",
+  "ordered-shape-two-digit-b8", "shape-result-cryptarithm-b8", "repeated-addend-all-b8", "multi-row-shape-b8"
+], {
+  middle: "덧셈 복면산",
+  operation: "addition",
+  operationLabel: "덧셈",
+  problemStructure: "shape-cryptarithm",
+  problemStructureLabel: "도형 복면산"
+});
+setTypeTaxonomy(["linked-add-subtract-b8", "repeated-addend-relation-b8"], {
+  middle: "덧셈·뺄셈 복면산",
+  operation: "add-subtract",
+  operationLabel: "덧셈·뺄셈",
+  problemStructure: "shape-cryptarithm",
+  problemStructureLabel: "도형 복면산"
+});
+setTypeTaxonomy(["subtract-to-repdigit-b8"], {
+  middle: "뺄셈 복면산",
+  operation: "subtraction",
+  operationLabel: "뺄셈",
+  problemStructure: "shape-cryptarithm",
+  problemStructureLabel: "도형 복면산"
+});
 
 // 2과정 G1 유형(course2-g1-generators.js). 문제은행 유형 고르기에도 「2과정 G1」 출처로 함께 보인다.
 TYPES.push(...COURSE2_G1_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 2, sourceMatched: true, textbookSource: "2과정 G1 · 문제 번호별 대조" })));
