@@ -1,11 +1,11 @@
 // 개념 영상: 선분의 수직이등분선 작도(『원론』 1권 명제 1 · 10)
 // AB = 8, 반지름 6(반 4보다 김) → 교점 P·Q는 AB의 한가운데 위아래. 실패 장면은 반지름 3(반보다 짧음).
 import { CUES } from "./pb-script.js";
-import { createStage, createCompass, createRuler, aimCamera, shotAt, pencilLine, pencilDot } from "./film-engine.js";
+import { createStage, createCompass, createRuler, aimCamera, shotAt, pencilLine, pencilDot } from "./film-engine.js?v=20261128u";
 import {
   COL, angTo, lerpP, circleMeet, toLocal, makePencil, penAt, rulerAt, compassTrack, C, arcTrace, rightMark, tick, makeFlap,
   makeOverlay, pointLabels, startFilm, seg, ease, easeOut, deg
-} from "./film-kit.js";
+} from "./film-kit.js?v=20261128u";
 
 const AB = 8, R = 6, BAD = 3;
 const A = { x: -AB / 2, z: 1.8 }, B = { x: AB / 2, z: 1.8 }, M = { x: 0, z: 1.8 };

@@ -1,3 +1,25 @@
+## 2026-11-29 — Windows E: 증거가 있어야 돌던 6-2 감사 29개를 Mac에서 다시 만듦 (Claude Code / Opus 5.5, Mac)
+
+- 사용자 지시 "감사 30개를 다시 만들어". 대상: 6-2 3단원(공간과 입체) 감사 28개 + 생성기 출력 호환 감사(polycube-helper) 1개. 예전 증거·독립 계산 도구는 Windows `E:/Codex/visualizations/.../source-6-2-u3-e4-review-20261014`에만 있었고 저장소·Drive에 없었다.
+- 공용 `audit-evidence-path.js`: 증거 폴더를 감사별 환경변수(E:/G: 포함 어느 OS의 절대 경로) → `HSE_EVIDENCE_ROOT/<묶음>` → 예전 Windows 기본값 순으로 고른다. 저장소 안 경로는 거부. Windows에서 예전 환경변수로 돌리던 방식은 그대로 동작.
+- `audit-evidence/<묶음>/`(painted·plane-cut·stack-pattern·cut-missions·cube-addition·stack-operation): 앱 생성기를 불러오지 않는 독립 계산 빌더. 원본(6-2 심화 (정답수정).pdf, 채점본)을 렌더해 사람이 읽은 값(높이표·꼭짓점 좌표 등, 쪽 번호 주석)만 데이터로 적고, 답·후보 수는 계산한다. 증거는 저장소 밖 `HSE_EVIDENCE_ROOT`에만 생긴다(채점본 그림 포함 — 저장소·외부로 보내지 않음). 원본 PDF 경로는 `HSE_SOURCE_PDF_6_2`로 준다(공개 저장소라 개인 Drive 경로를 넣지 않음).
+- 실행: `HSE_SOURCE_PDF_6_2=<pdf> HSE_EVIDENCE_ROOT=<저장소 밖> zsh hselementary/question-bank/audit-evidence/run-mac.sh` (빌드 → 감사 29개). 빈 증거 폴더에서 두 번 처음부터 돌려 29/29 통과.
+- 독립 계산과 감사 기대값은 모두 일치(채점본 답과도 일치: 3단원 Mission 1·2·3 = 15·12·16, 예제 4-2 = 24, 7·16·19개 자르기, 펜토큐브 10가지, Mission 5 = 56 등). 생성기 결함 없음. Mission 3 학생 손글씨 2층 개수 4는 계산 3(합 16은 같음) — 학생 오류로 증거에 기록.
+- 검사 의미가 바뀐 곳(경로 제한 완화 외):
+  - stack-pattern 4개·pentacube contracts: 생성기·모델에 Windows 증거 sha256이 박혀 있어 Mac 빌더 결과 해시(`stack-pattern/expected-hashes.json`, pentacube 오라클 sha)도 받는다. 빌드는 결정적(두 번 같은 해시), 증거 한 글자만 바꿔도 실패하는 것 확인.
+  - pentacube 렌더러 호환: Mac Chromium은 Windows PNG와 바이트가 달라, 같은 브라우저에서 지금 렌더러와 검토 전 렌더러로 37장을 그려 바이트 동일·기하가 manifest와 같은지 본다(Windows 증거가 오면 예전 바이트 비교).
+  - painted exploration·example3·mission6: Mac 증거 카메라는 원본 선에 새로 맞춘 값이라 앱 카메라와 성분 차 ≤0.03칸으로 비교(현재 최대 0.014).
+  - stack-operation-learner: 사라진 내보내기 페이지(`source-6-2-stack-operation-review.html`, 저장소·Windows 어디에도 없음)를 다시 만듦. 다시 내보낸 15장 중 예제 1-2 세 장은 바이트 동일, Mission 5·6 열두 장(원래 Windows 렌더)은 모양·면 색 0화소 차이, 선 진하기·글자 굵기만 달라 허용 기준(compare.cjs·README) 안. 저장소 그림 15장·manifest는 그대로. 정답 누출 검사가 11-23 기호 원문 복원 뒤 "㉥, ㉦"이 기호 나열 끝과 같아 거짓 실패하던 것을 "기호 전체 나열이 한 번 있고, 나열 밖에 답이 없음"으로 고침.
+  - polycube-helper: before.json이 없으면 `HSE_POLYCUBE_BASELINE_REF`(기본 HEAD) 버전을 git archive로 풀어 기준을 만든다. 리팩터링 검사 때는 `HSE_POLYCUBE_BASELINE_REF=origin/main`. 큰 수 수정 전 버전과 비교하면 바뀐 3건(4-1-u1-t1-7 어려움)을 잡는 것 확인.
+- 빌더 필요: python3(Pillow·numpy·scipy, 사용자 site-packages라 `-I` 없이), pdftoppm(`HSE_PDFTOPPM`), Playwright Chromium, cube-addition·stack-operation 빌더는 jsDelivr Pretendard 글꼴(인터넷).
+
+## 2026-11-29 — main에서도 실패하던 감사 49개 원인 정리와 감사용 정적 서버 (Claude Code / Opus 5.5, Mac)
+
+- 사용자 지시 "그냥 네가 해결해"(main에서도 실패하던 감사 정리).
+- 브라우저 감사 19개의 "#worksheet 대기 시간 초과"·"… must be loaded first"는 앱 결함이 아니었다. 문제은행 한 화면이 스크립트·스타일 약 1,000개를 불러오는데, `python3 -m http.server`(HTTP/1.0)는 파일마다 연결을 새로 열고 닫는다. 화면을 연달아 열면 Mac 임시 포트가 바닥나(TIME_WAIT 3,485개) Chromium이 일부 파일을 net::ERR_ADDRESS_INVALID로 못 받았다. 실제 사이트(GitHub Pages)는 해당 없음.
+- 새 `audit-static-server.cjs`: HTTP/1.1 연결을 이어 쓰는 감사용 정적 서버(Node, Mac·Windows 공통). `node hselementary/question-bank/audit-static-server.cjs 8878` → `HSE_URL=http://127.0.0.1:8878/hselementary/question-bank/`. 이 서버로 TIME_WAIT 325개, 4-2 분수 66유형 연속 열기 실패 0. 하나씩 실행하면 19개 모두 통과. 이 서버로 4-2 분수·삼각형 감사도 통과(분수 감사가 한 번 바깥 CDN의 Pretendard 글꼴을 받다 net::ERR_TIMED_OUT로 실패했으나 다시 돌려 통과 — 이 감사는 cdn.jsdelivr.net 요청을 막지 않는다).
+- 남은 실패 약 30개는 설계상 Mac에서 돌지 않는 감사다. Windows E: 증거 폴더(HSE_*_EVIDENCE_DIR·HSE_SCREENSHOT_DIR가 E:로 시작해야 함), 따로 만든 독립 정답(`mission-4-5-6-variant-independent/oracle.json`), 먼저 `--checkpoint`로 저장한 비교 기준(polycube-helper-compatibility-audit의 before.json)이 필요하다. stack-operation-learner는 E: 출력 폴더와 `source-6-2-stack-operation-review.html`(저장소·Drive에 없음)이 있어야 한다. 증거를 만들어 넣지 않았다.
+
 ## 2026-11-28 — 4·5학년 손글씨 채점본 대조와 문항 수정 (Claude Code / Opus 5.5, Mac)
 
 - 사용자 지시 "4학년 5학년도 손글씨 대조해". 대상 1,585문항(4-1 321, 4-2 306, 5-1 357, 5-2 원문 601), 단원별 하위 에이전트가 책 손글씨·빨간 채점 답과 대조하고, 다르면 직접 다시 풀어 판정했다.

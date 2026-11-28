@@ -7,7 +7,7 @@
 //  · startFilm: 글꼴 → 독쌤 목소리 → 재생기
 import {
   THREE, loadVoice, voiceWarp, runFilm, pencilArc, MAT, clamp, seg, ease, easeOut, lerp, deg
-} from "./film-engine.js";
+} from "./film-engine.js?v=20261128u";
 
 export const COL = { r: "#cc3420", g: "#147a45", b: "#1f5fd6", ink: "#22252b", gold: "#b8913f" };
 export const $ = (id) => document.getElementById(id);
@@ -25,15 +25,28 @@ export function circleMeet(P, r1, Q, r2) {
 // ── 3D 연필(선 긋는 손) ──────────────────────────────────────────────────
 export function makePencil() {
   const g = new THREE.Group(), inner = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 7, 6), new THREE.MeshPhysicalMaterial({ color: 0x1f2329, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15 }));
+  // 육각 몸통: 면이 또렷한 검은 옻칠(flatShading) + 가는 금박 줄
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 7, 6), new THREE.MeshPhysicalMaterial({ color: 0x181b20, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.06, flatShading: true }));
   body.position.y = 0.9 + 3.5;
-  const wood = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.75, 6), new THREE.MeshStandardMaterial({ color: 0xd9b98a, roughness: 0.8 }));
+  const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.203, 0.203, 0.06, 6), MAT.gold());
+  stripe.position.y = 0.9 + 6.2;
+  // 깎은 나무: 결이 세로로 지나는 삼나무 빛(캔버스 결)
+  const wc = document.createElement("canvas"); wc.width = 128; wc.height = 64;
+  const wg = wc.getContext("2d"); wg.fillStyle = "#dcb98a"; wg.fillRect(0, 0, 128, 64);
+  for (let i = 0; i < 40; i += 1) { wg.fillStyle = `rgba(${i % 3 ? "150,100,55" : "255,236,200"},${0.12 + (i % 5) * 0.04})`; wg.fillRect((i * 37) % 128, 0, 1 + (i % 3), 64); }
+  const wtex = new THREE.CanvasTexture(wc); wtex.colorSpace = THREE.SRGBColorSpace;
+  const wood = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.75, 6, 1, true), new THREE.MeshStandardMaterial({ map: wtex, roughness: 0.85, side: THREE.DoubleSide, flatShading: true }));
   wood.rotation.x = Math.PI; wood.position.y = 0.55;
   const lead = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.22, 16), MAT.graphite());
   lead.rotation.x = Math.PI; lead.position.y = 0.11;
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.205, 0.5, 24), MAT.gold());
-  band.position.y = 0.9 + 7 - 0.25;
-  for (const m of [body, wood, lead, band]) { m.castShadow = true; inner.add(m); }
+  // 끝: 홈 파인 황동 고리 + 지우개
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.212, 0.212, 0.5, 32), MAT.gold());
+  band.position.y = 0.9 + 7 + 0.2;
+  const groove = new THREE.Mesh(new THREE.TorusGeometry(0.212, 0.018, 8, 32), MAT.darkSteel());
+  groove.rotation.x = Math.PI / 2; groove.position.y = band.position.y;
+  const eraser = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.2, 0.42, 32), new THREE.MeshPhysicalMaterial({ color: 0xd98c88, roughness: 0.7, sheen: 0.6, sheenRoughness: 0.8, sheenColor: new THREE.Color(0xffe0dc) }));
+  eraser.position.y = band.position.y + 0.46;
+  for (const m of [body, stripe, wood, lead, band, groove, eraser]) { m.castShadow = true; inner.add(m); }
   inner.rotation.z = -0.55; // 오른손으로 쥔 기울기
   g.add(inner);
   return g;
@@ -128,14 +141,22 @@ export function tick(sh, P, Q, n, k, color = COL.ink) {
 // 점 P를 접는 선(O에서 phi 방향)의 판 좌표로: x = 선을 따라, z = 왼쪽 법선(−sin, cos) 쪽
 export const toLocal = (O, phi, P) => { const dx = P.x - O.x, dz = P.z - O.z; return { x: dx * Math.cos(phi) + dz * Math.sin(phi), z: -dx * Math.sin(phi) + dz * Math.cos(phi) }; };
 // 반투명 접는 판(접는 선 = 원점에서 local x 방향). shape: local (x, z) 점 목록, marks: 같이 움직이는 점 [{x, z}]
+// 도형 유리: 비눗방울처럼 보는 각도마다 빛이 바뀌는 무지갯빛(iridescence) + 맑은 코팅 — 접을 때 반짝인다
+export function jewelGlass(color = 0xf1c66a) {
+  return new THREE.MeshPhysicalMaterial({
+    color, transparent: true, opacity: 0.56, roughness: 0.06, emissive: new THREE.Color(color).multiplyScalar(0.42), emissiveIntensity: 0.55, metalness: 0, side: THREE.DoubleSide, depthWrite: false,
+    clearcoat: 1, clearcoatRoughness: 0.03, iridescence: 1, iridescenceIOR: 1.35, iridescenceThicknessRange: [180, 520],
+    sheen: 0.5, sheenRoughness: 0.3, sheenColor: new THREE.Color(0xfff3cf), specularIntensity: 1, envMapIntensity: 1.6
+  });
+}
 export function makeFlap(scene, shape, { color = 0xf1c66a, marks = [] } = {}) {
   const outer = new THREE.Group(), inner = new THREE.Group();
   outer.add(inner);
   const s = new THREE.Shape(shape.map((p) => new THREE.Vector2(p.x, p.z)));
   const geo = new THREE.ShapeGeometry(s); geo.rotateX(Math.PI / 2); // Shape의 y → 3D z
-  const glass = new THREE.MeshPhysicalMaterial({ color, transparent: true, opacity: 0.42, roughness: 0.15, side: THREE.DoubleSide, clearcoat: 1, depthWrite: false });
+  const glass = jewelGlass(color);
   inner.add(new THREE.Mesh(geo, glass));
-  inner.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xb8913f })));
+  inner.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xd8b25a })));
   for (const m of marks) {
     const dot = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 12), new THREE.MeshStandardMaterial({ color: 0x22252b, roughness: 0.4 }));
     dot.position.set(m.x, 0.02, m.z); inner.add(dot);
@@ -221,7 +242,10 @@ export function explodeLabels(L, compass, t, span) {
 }
 // 점 이름(종이 위 글자) — 한 번에 여러 개
 export function pointLabels(L, list) {
-  for (const [id, text, P, k, dx = 0, dz = 0] of list) L.show(`pt-${id}`, text, { x: P.x + dx, z: P.z + dz }, { k, cls: "pt" });
+  for (const [id, text, P, k, dx = 0, dz = 0] of list) {
+    L.show(`pt-${id}`, text, { x: P.x + dx, z: P.z + dz }, { k, cls: "pt" });
+    L.glint(`gl-${id}`, { x: P.x, y: 0.05, z: P.z }, k); // 점이 생기는 순간 반짝
+  }
 }
 
 export async function startFilm({ cues, duration, render }) {

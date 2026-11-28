@@ -1,0 +1,39 @@
+/* 그림 논증 영상(proof-film.html) — film.css 위에 얹는다 */
+@font-face { font-family: 'FC Hand'; src: url('../assets/fonts/nm-lesson-hand.woff2') format('woff2'); font-weight: 400; font-display: block; }
+.pf-hand { font-family: 'FC Hand', 'Nanum Pen Script', cursive; }
+
+/* 3D 그림의 글자: 화면 글자라 언제나 또렷하다. 어두운 테두리로 유리·선 위에서도 읽힌다 */
+.f3-labels { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.f3-label { position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; line-height: 1; letter-spacing: -0.01em; font-family: 'Pretendard', system-ui, sans-serif;
+  text-shadow: 0 0 0.1em rgba(8,9,12,0.95), 0 0 0.22em rgba(8,9,12,0.9), 0 0 0.45em rgba(8,9,12,0.7); }
+
+.pf-title { font-size: calc(62 * var(--u)); line-height: 1.18; max-width: calc(900 * var(--u)); }
+.pf-title > span { display: block; }
+
+/* 따져 보기 사슬: 장면마다 주장이 카드로 쌓인다(새 카드가 아래, 넘치면 위로 밀려 나감) */
+.pf-ledger-film { position: absolute; z-index: 2; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; justify-content: flex-end; gap: calc(14 * var(--u)); overflow: hidden; }
+.pf-ledger-film li { display: grid; grid-template-columns: auto 1fr; column-gap: calc(18 * var(--u)); align-items: start; padding: calc(18 * var(--u)) calc(24 * var(--u)); border-radius: calc(20 * var(--u)); background: rgba(14,15,19,0.93); border: 1px solid var(--line); box-shadow: 0 calc(10 * var(--u)) calc(30 * var(--u)) rgba(0,0,0,0.3); flex: none; will-change: transform, opacity; }
+.pf-ledger-film li.is-now { border-color: rgba(216,184,106,0.75); box-shadow: 0 0 0 calc(2 * var(--u)) rgba(216,184,106,0.35), 0 calc(10 * var(--u)) calc(30 * var(--u)) rgba(0,0,0,0.35); }
+.pf-ledger-film .n { grid-row: 1 / span 2; width: calc(46 * var(--u)); height: calc(46 * var(--u)); border-radius: 50%; display: grid; place-items: center; font-size: calc(24 * var(--u)); font-weight: 800; color: #0d0f12; background: var(--gold); }
+.pf-ledger-film li:not(.is-now) .n { background: rgba(216,184,106,0.35); color: var(--ink); }
+.pf-ledger-film .l { font-size: calc(36 * var(--u)); font-weight: 720; line-height: 1.35; letter-spacing: -0.01em; }
+.pf-ledger-film .w { margin-top: calc(6 * var(--u)); font-size: calc(28 * var(--u)); line-height: 1.4; color: rgba(244,241,234,0.78); }
+.pf-ledger-film .w b { color: var(--gold); font-weight: 760; margin-right: calc(10 * var(--u)); }
+
+.pf-vary { position: absolute; z-index: 2; opacity: 0; padding: calc(10 * var(--u)) calc(24 * var(--u)); border-radius: 999px; font-size: calc(30 * var(--u)); font-weight: 760; color: #0d0f12; background: var(--gold); box-shadow: 0 calc(8 * var(--u)) calc(24 * var(--u)) rgba(0,0,0,0.35); transform: translate(-50%, 0); white-space: nowrap; }
+
+.film-card.pf-tip { top: calc(560 * var(--u)); }
+.pf-tip .pf-tip-text { margin-top: calc(22 * var(--u)); font-size: calc(46 * var(--u)); line-height: 1.45; font-weight: 700; }
+.film-outro.pf-outro { top: calc(380 * var(--u)); bottom: auto; max-height: calc(100% - 700 * var(--u)); overflow: hidden; }
+.pf-outro ol { margin: calc(24 * var(--u)) 0 0; padding: 0; list-style: none; counter-reset: s; }
+.pf-outro li { counter-increment: s; display: flex; gap: calc(16 * var(--u)); font-size: calc(32 * var(--u)); font-weight: 620; line-height: 1.4; padding: calc(12 * var(--u)) 0; border-top: 1px solid var(--line); }
+.pf-outro li::before { content: counter(s, decimal-leading-zero); flex: none; font-size: calc(24 * var(--u)); font-weight: 760; color: var(--gold); padding-top: calc(5 * var(--u)); }
+
+.is-landscape .pf-title { font-size: calc(46 * var(--u)); max-width: calc(760 * var(--u)); }
+.is-landscape .pf-ledger-film li { padding: calc(14 * var(--u)) calc(20 * var(--u)); }
+.is-landscape .pf-ledger-film .l { font-size: calc(30 * var(--u)); }
+.is-landscape .pf-ledger-film .w { font-size: calc(24 * var(--u)); }
+.is-landscape .film-card.pf-tip { top: calc(200 * var(--u)); }
+.is-landscape .pf-tip .pf-tip-text { font-size: calc(38 * var(--u)); }
+.is-landscape .film-outro.pf-outro { top: calc(90 * var(--u)); max-height: calc(100% - 300 * var(--u)); }
+.is-landscape .pf-outro li { font-size: calc(26 * var(--u)); padding: calc(8 * var(--u)) 0; }

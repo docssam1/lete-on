@@ -2,11 +2,11 @@
 // 각 XOY = 60°. 첫 반지름 5 → A, B(OA = OB = 5, 그래서 AB = 5). 둘째 반지름 4(AB의 반 2.5보다 김) → P.
 // 실패 장면은 둘째 반지름 2(반보다 짧음).
 import { CUES } from "./ab-script.js";
-import { createStage, createCompass, createRuler, aimCamera, shotAt, pencilLine, pencilArc, pencilDot } from "./film-engine.js";
+import { createStage, createCompass, createRuler, aimCamera, shotAt, pencilLine, pencilArc, pencilDot } from "./film-engine.js?v=20261128u";
 import {
   COL, angTo, dist, polar, circleMeet, toLocal, makePencil, penAt, rulerAt, compassTrack, C, arcTrace, tick, makeFlap,
   makeOverlay, pointLabels, startFilm, seg, ease, easeOut, deg
-} from "./film-kit.js";
+} from "./film-kit.js?v=20261128u";
 
 const ANG = 60, R1 = 5, R2 = 4, BAD = 2;
 const O = { x: -5, z: 4.2 };
