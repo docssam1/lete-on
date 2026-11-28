@@ -29,38 +29,25 @@ const T = {
   measA: [21.2, 25.6], moveA: [25.6, 28.4], swingC: [28.4, 30.2], sideBC: [30.6, 33.6],
   measC: [35.0, 38.6], moveC: [38.6, 40.8], arcC: [40.8, 44.6],
   measB: [45.2, 48.6], moveB: [48.6, 50.8], arcB: [50.8, 54.6], glowA: [54.4, 56.0],
-  sides: [55.6, 59.8], extend: [60.6, 63.0], fold: [63.6, 67.6],
+  sides: [55.6, 59.8], extend: [60.6, 63.0], fold: [64.4, 68.0],
   clear: [68.2, 69.4], shrink: [69.4, 71.4], measC2: [71.6, 73.2], moveC2: [73.2, 74.4], arcC2: [74.4, 76.4],
   measB2: [76.6, 78.0], moveB2: [78.0, 79.2], arcB2: [79.2, 81.2], gap: [81.2, 83.0],
   rule: [83.4, 92.6], outro: [93.2, 101.0]
 };
 const DURATION = 101.5;
 
-// 카메라: [시각, {목표, 거리, 숙임, 돌림}]
-const WIDE = { target: { x: 0, z: -1.2 }, dist: 44, pitch: 64, yaw: 0 };
+// 카메라: 그리는 동안은 한 자리에 가만히(과정이 다 보이게). 옮기는 것은 그리기가 없는 틈에만.
+//  [시각, 옮기는 초, 장면] — 거리는 세로 화면 기준(가로 창이면 엔진이 다시 맞춘다)
+const BOARD = { target: { x: 0.4, z: -1.9 }, dist: 47, pitch: 66, yaw: 0 };
 const SHOTS = [
-  [0, { target: { x: 1.2, y: 10.5, z: -1.2 }, dist: 38, pitch: 8, yaw: -28 }],
-  [3.4, { target: { x: 1.2, y: 6.5, z: -1.2 }, dist: 34, pitch: 18, yaw: -12 }],
-  [4.8, { target: { x: 1.0, y: 2, z: -1.6 }, dist: 38, pitch: 46, yaw: -10 }],
-  [6.6, { target: { x: 0, z: -3 }, dist: 52, pitch: 70, yaw: -6 }],
-  [15.2, { target: { x: 0, z: 1.0 }, dist: 36, pitch: 62, yaw: 0 }],
-  [21.0, { target: { x: -2.4, z: -5.4 }, dist: 30, pitch: 54, yaw: 8 }],
-  [26.2, { target: { x: -1.0, z: -1.5 }, dist: 34, pitch: 58, yaw: 4 }],
-  [29.0, { target: { x: 1.2, z: 2.0 }, dist: 30, pitch: 60, yaw: -4 }],
-  [35.0, { target: { x: -2.2, z: -4.4 }, dist: 31, pitch: 52, yaw: 10 }],
-  [41.0, { target: { x: -0.4, z: -0.4 }, dist: 31, pitch: 50, yaw: 14 }],
-  [45.2, { target: { x: -1.6, z: -3.6 }, dist: 31, pitch: 52, yaw: -8 }],
-  [51.0, { target: { x: 1.4, z: -0.4 }, dist: 31, pitch: 50, yaw: -16 }],
-  [55.0, { target: { x: 0.2, z: 1.0 }, dist: 36, pitch: 58, yaw: -6 }],
-  [60.6, { target: { x: 0.4, z: 3.6 }, dist: 40, pitch: 46, yaw: -22 }],
-  [64.0, { target: { x: 0.4, z: 2.6 }, dist: 38, pitch: 34, yaw: -38 }],
-  [68.2, WIDE],
-  [74.0, { target: { x: 0, z: 2.0 }, dist: 33, pitch: 60, yaw: 6 }],
-  [81.2, { target: { x: 0, z: 2.6 }, dist: 27, pitch: 66, yaw: 0 }],
-  [83.4, { target: { x: 0, z: 4.6 }, dist: 52, pitch: 72, yaw: 0 }],
-  [93.2, { target: { x: 0.2, z: 0.4 }, dist: 40, pitch: 48, yaw: -28 }],
-  [101.5, { target: { x: 0.2, z: 0.4 }, dist: 37, pitch: 46, yaw: -34 }]
-].map(([t, shot]) => ({ t, shot }));
+  [0, 0, { target: { x: 1.2, y: 11.0, z: -1.2 }, dist: 42, pitch: 8, yaw: -28 }],
+  [0.2, 4.0, { target: { x: 1.2, y: 7.5, z: -1.2 }, dist: 40, pitch: 16, yaw: -14 }],
+  [4.6, 1.8, BOARD],
+  [63.0, 1.2, { target: { x: 0.4, z: 3.0 }, dist: 38, pitch: 36, yaw: -34 }],
+  [68.2, 1.2, BOARD],
+  [81.2, 1.0, { target: { x: 0, z: 2.4 }, dist: 30, pitch: 68, yaw: 0 }],
+  [93.2, 8.0, { target: { x: 0.2, z: 0.6 }, dist: 40, pitch: 50, yaw: -24 }]
+].map(([t, move, shot]) => ({ t, move, shot }));
 
 // ── 무대 짓기 ───────────────────────────────────────────────────────────
 const S = createStage({ paper: { w: 15, h: 23 }, ppcm: 80 });
@@ -109,7 +96,7 @@ function makePencil() {
 }
 
 // ── 컴퍼스 동작: 열쇠 장면들 사이를 부드럽게 ────────────────────────────
-const PARK = { N: { x: 4.6, z: -3.2 }, r: 2.6, theta: deg(-90), lift: 4.2 };
+const PARK = { N: { x: 4.4, z: -0.6 }, r: 2.6, theta: deg(-90), lift: 2.4 };
 const rodStart = (k) => ({ x: RODS[k].x0, z: RODS[k].z }), rodLen = (k, t) => rodLength(k, t);
 function rodLength(k, t) {
   if (k === "c") return lerp(c, badC, ease(seg(t, ...T.shrink)));
@@ -273,7 +260,7 @@ function overlays(t) {
     }
   }
   // 카드
-  cardVis = Math.max(fadeIO($("history"), t, T.history), fadeIO($("tipGrip"), t, [26.0, 34.4]), fadeIO($("tipArc"), t, [41.0, 54.2]), fadeIO($("tipEuclid8"), t, [64.4, 68.0]), fadeIO($("rule"), t, T.rule));
+  cardVis = Math.max(fadeIO($("history"), t, T.history), fadeIO($("tipGrip"), t, [26.0, 34.4]), fadeIO($("tipArc"), t, [41.0, 54.2]), fadeIO($("tipEuclid8"), t, [64.6, 68.2]), fadeIO($("rule"), t, T.rule));
   fadeIO($("ineqOk"), t, [T.rule[0] + 1.6, T.rule[1] + 1], { rise: 26 });
   fadeIO($("ineqNo"), t, [T.rule[0] + 3.4, T.rule[1] + 1], { rise: 26 });
   cardVis = Math.max(cardVis, fadeIO($("outro"), t, [T.outro[0], T.outro[1] + 2], { rise: 60, inD: 0.9 }));
@@ -333,7 +320,7 @@ function render(t) {
   for (const k of Object.keys(RODS)) rods[k].setLength(rodLength(k, t));
   rulerAt(t); pencilAt(t);
   const fk = ease(seg(t, ...T.fold));
-  fold.visible = t > T.fold[0] - 0.2 && t < T.clear[0];
+  fold.visible = t > T.fold[0] - 0.2 && t < T.clear[0] + 0.3;
   fold.rotation.x = -Math.PI * fk;
   fold.position.y = 0.02 + Math.sin(Math.PI * fk) * 0.05;
   paintPaper(t);
