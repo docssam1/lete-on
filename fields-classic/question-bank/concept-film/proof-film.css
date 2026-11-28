@@ -5,6 +5,8 @@
 /* 종이 위 그림: 원근 행렬(matrix3d)로 3D 종이에 붙는다. 곱하기 섞기로 흰 바탕은 사라지고 잉크만 남는다 */
 .pf-sheet { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; mix-blend-mode: multiply; z-index: 0; }
 .pf-sheet svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pf-sheet.pf-shine { mix-blend-mode: screen; }
+.pf-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 .pf-title { font-size: calc(62 * var(--u)); line-height: 1.18; max-width: calc(900 * var(--u)); }
 .pf-title > span { display: block; }

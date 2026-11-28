@@ -7,7 +7,7 @@
 //  · startFilm: 글꼴 → 독쌤 목소리 → 재생기
 import {
   THREE, loadVoice, voiceWarp, runFilm, pencilArc, MAT, clamp, seg, ease, easeOut, lerp, deg
-} from "./film-engine.js?v=20261128q";
+} from "./film-engine.js?v=20261128r";
 
 export const COL = { r: "#cc3420", g: "#147a45", b: "#1f5fd6", ink: "#22252b", gold: "#b8913f" };
 export const $ = (id) => document.getElementById(id);
@@ -141,14 +141,22 @@ export function tick(sh, P, Q, n, k, color = COL.ink) {
 // 점 P를 접는 선(O에서 phi 방향)의 판 좌표로: x = 선을 따라, z = 왼쪽 법선(−sin, cos) 쪽
 export const toLocal = (O, phi, P) => { const dx = P.x - O.x, dz = P.z - O.z; return { x: dx * Math.cos(phi) + dz * Math.sin(phi), z: -dx * Math.sin(phi) + dz * Math.cos(phi) }; };
 // 반투명 접는 판(접는 선 = 원점에서 local x 방향). shape: local (x, z) 점 목록, marks: 같이 움직이는 점 [{x, z}]
+// 도형 유리: 비눗방울처럼 보는 각도마다 빛이 바뀌는 무지갯빛(iridescence) + 맑은 코팅 — 접을 때 반짝인다
+export function jewelGlass(color = 0xf1c66a) {
+  return new THREE.MeshPhysicalMaterial({
+    color, transparent: true, opacity: 0.56, roughness: 0.06, emissive: new THREE.Color(color).multiplyScalar(0.42), emissiveIntensity: 0.55, metalness: 0, side: THREE.DoubleSide, depthWrite: false,
+    clearcoat: 1, clearcoatRoughness: 0.03, iridescence: 1, iridescenceIOR: 1.35, iridescenceThicknessRange: [180, 520],
+    sheen: 0.5, sheenRoughness: 0.3, sheenColor: new THREE.Color(0xfff3cf), specularIntensity: 1, envMapIntensity: 1.6
+  });
+}
 export function makeFlap(scene, shape, { color = 0xf1c66a, marks = [] } = {}) {
   const outer = new THREE.Group(), inner = new THREE.Group();
   outer.add(inner);
   const s = new THREE.Shape(shape.map((p) => new THREE.Vector2(p.x, p.z)));
   const geo = new THREE.ShapeGeometry(s); geo.rotateX(Math.PI / 2); // Shape의 y → 3D z
-  const glass = new THREE.MeshPhysicalMaterial({ color, transparent: true, opacity: 0.42, roughness: 0.15, side: THREE.DoubleSide, clearcoat: 1, depthWrite: false });
+  const glass = jewelGlass(color);
   inner.add(new THREE.Mesh(geo, glass));
-  inner.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xb8913f })));
+  inner.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xd8b25a })));
   for (const m of marks) {
     const dot = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 12), new THREE.MeshStandardMaterial({ color: 0x22252b, roughness: 0.4 }));
     dot.position.set(m.x, 0.02, m.z); inner.add(dot);
@@ -234,7 +242,10 @@ export function explodeLabels(L, compass, t, span) {
 }
 // 점 이름(종이 위 글자) — 한 번에 여러 개
 export function pointLabels(L, list) {
-  for (const [id, text, P, k, dx = 0, dz = 0] of list) L.show(`pt-${id}`, text, { x: P.x + dx, z: P.z + dz }, { k, cls: "pt" });
+  for (const [id, text, P, k, dx = 0, dz = 0] of list) {
+    L.show(`pt-${id}`, text, { x: P.x + dx, z: P.z + dz }, { k, cls: "pt" });
+    L.glint(`gl-${id}`, { x: P.x, y: 0.05, z: P.z }, k); // 점이 생기는 순간 반짝
+  }
 }
 
 export async function startFilm({ cues, duration, render }) {
