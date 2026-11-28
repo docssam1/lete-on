@@ -302,31 +302,80 @@ export function shotAt(keys, t) {
   return keys[keys.length - 1].shot;
 }
 
-// ── 재생기: 클릭 없이 처음부터 끝까지. ?capture=1이면 FILM.seek(t)만 연다(굽기용) ──
-export function runFilm({ duration, render, stageRef }) {
+// ── 독쌤 목소리: manifest에서 대사 id로 파일을 찾고 길이를 잰다(없는 줄은 자막만) ──
+const VOICE_DIR = new URL("../../../science-lab/audio/docssam/", import.meta.url);
+export async function loadVoice(cues) {
+  let files = [];
+  try { files = (await (await fetch(new URL("manifest.json", VOICE_DIR))).json()).files || []; } catch { /* 목소리 없이 */ }
+  return Promise.all(cues.map(async (c) => {
+    const f = files.find((x) => x.startsWith(`${c.id}-`));
+    if (!f) return null;
+    const src = new URL(f, VOICE_DIR).href, el = new Audio();
+    el.preload = "auto"; el.src = src;
+    const dur = await new Promise((res) => { el.addEventListener("loadedmetadata", () => res(el.duration), { once: true }); el.addEventListener("error", () => res(0), { once: true }); setTimeout(() => res(0), 8000); });
+    return dur > 0 ? { src, el, dur } : null;
+  }));
+}
+// 목소리가 기준 시간표보다 길면 그 대사 구간만 늘린다: 실제 시각 ↔ 기준 시각 꺾은선
+export function voiceWarp(cues, voices, duration, { tail = 0.7 } = {}) {
+  const segs = []; let real = 0;
+  cues.forEach((c, i) => {
+    const n0 = i === 0 ? 0 : c.t0, n1 = i + 1 < cues.length ? cues[i + 1].t0 : duration;
+    const v = voices[i], need = v ? c.t0 - n0 + v.dur + tail : 0, len = Math.max(n1 - n0, need);
+    segs.push({ n0, n1, r0: real, r1: real + len, voiceAt: v ? real + (c.t0 - n0) : null, v });
+    real += len;
+  });
+  const toNominal = (rt) => {
+    const s = segs.find((x) => rt < x.r1) || segs[segs.length - 1];
+    return lerp(s.n0, s.n1, clamp((rt - s.r0) / (s.r1 - s.r0)));
+  };
+  return { segs, toNominal, duration: real };
+}
+
+// ── 재생기: 클릭 없이 처음부터 끝까지(브라우저가 소리를 막으면 「시작」 한 번). ?capture=1이면 FILM.seek(t)만 연다(굽기용) ──
+export function runFilm({ duration, render, warp = null }) {
   const q = new URLSearchParams(location.search);
   const capture = q.get("capture") === "1";
+  const total = warp ? warp.duration : duration, toN = warp ? warp.toNominal : (x) => x;
+  const segs = warp ? warp.segs.filter((s) => s.v) : [];
   let t = Number(q.get("t") || 0), playing = !capture, speed = 1, last = performance.now();
   const ui = document.getElementById("controls");
   const bar = document.getElementById("bar");
-  const paint = () => { render(t); if (bar) bar.style.transform = `scaleX(${clamp(t / duration)})`; };
+  const paint = () => { render(toN(t)); if (bar) bar.style.transform = `scaleX(${clamp(t / total)})`; };
   window.FILM = {
-    duration,
+    duration: total,
+    voice: segs.map((s) => ({ src: s.v.src, at: s.voiceAt })),
     async seek(time) { t = time; paint(); await new Promise((r) => requestAnimationFrame(() => r())); return true; }
   };
   if (capture) { document.body.classList.add("is-capture"); paint(); return; }
+  // 목소리를 시계에 맞춘다(어긋나면 다시 맞춤)
+  const syncVoice = () => {
+    for (const s of segs) {
+      const off = t - s.voiceAt, on = playing && off >= 0 && off < s.v.dur, el = s.v.el;
+      if (!on) { if (!el.paused) el.pause(); continue; }
+      el.playbackRate = speed;
+      if (el.paused) { el.currentTime = off; el.play().catch(() => {}); } else if (Math.abs(el.currentTime - off) > 0.35) el.currentTime = off;
+    }
+  };
+  const label = () => { if (ui) ui.querySelector('[data-c="play"]').textContent = playing ? "❚❚" : "▶"; };
+  const gate = document.getElementById("startGate");
+  const start = () => { playing = true; gate?.classList.remove("is-on"); };
+  if (segs.length) { // 소리가 막혀 있으면 첫 화면에 「시작」 하나만
+    const probe = segs[0].v.el; probe.muted = true;
+    probe.play().then(() => { probe.pause(); probe.muted = false; }).catch(() => { probe.muted = false; playing = false; gate?.classList.add("is-on"); });
+    gate?.addEventListener("click", start);
+  }
   if (ui) ui.addEventListener("click", (e) => {
     const b = e.target.closest("[data-c]"); if (!b) return;
-    if (b.dataset.c === "play") { playing = !playing; if (t >= duration) t = 0; }
+    if (b.dataset.c === "play") { playing = !playing; if (t >= total) t = 0; gate?.classList.remove("is-on"); }
     if (b.dataset.c === "back") t = Math.max(0, t - 10);
     if (b.dataset.c === "speed") { speed = speed === 1 ? 1.25 : speed === 1.25 ? 0.8 : 1; b.textContent = `${speed}×`; }
-    ui.querySelector('[data-c="play"]').textContent = playing ? "❚❚" : "▶";
+    label();
   });
   const loop = (now) => {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
-    if (playing) { t = Math.min(duration, t + dt * speed); if (t >= duration) { playing = false; parent?.postMessage?.({ type: "concept-film", event: "done" }, "*"); } }
-    paint();
-    if (ui) ui.querySelector('[data-c="play"]').textContent = playing ? "❚❚" : "▶";
+    if (playing) { t = Math.min(total, t + dt * speed); if (t >= total) { playing = false; parent?.postMessage?.({ type: "concept-film", event: "done" }, "*"); } }
+    paint(); syncVoice(); label();
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);

@@ -98,3 +98,10 @@ body { font-family: "Pretendard", system-ui, sans-serif; color: var(--ink); -web
 .film-controls button:hover { background: rgba(40,44,52,0.85); }
 .is-capture .film-controls { display: none; }
 @media (prefers-reduced-motion: reduce) { .film-title .ch, .film-sub .w { transition: none; } }
+
+/* 브라우저가 소리를 막을 때만 보이는 시작 단추 */
+.film-gate { position: absolute; inset: 0; z-index: 4; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 28px; border: 0; background: rgba(8,9,12,0.55); color: var(--ink); font: inherit; cursor: pointer; }
+.film-gate.is-on { display: flex; }
+.film-gate span { width: 190px; height: 190px; border-radius: 50%; display: grid; place-items: center; font-size: 80px; padding-left: 14px; color: #0d0f12; background: var(--gold); box-shadow: 0 0 0 14px rgba(216,184,106,0.22), 0 24px 60px rgba(0,0,0,0.5); }
+.film-gate b { font-size: 46px; font-weight: 760; letter-spacing: -0.01em; }
+.is-capture .film-gate { display: none !important; }

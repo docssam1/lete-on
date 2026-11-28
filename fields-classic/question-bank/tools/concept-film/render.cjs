@@ -32,6 +32,21 @@ const fs = require("node:fs"), path = require("node:path");
       if (i % 60 === 0) process.stderr.write(`frame ${i}/${n}\n`);
     }
     ff.stdin.end(); await new Promise((r) => ff.on("close", r));
+    // 독쌤 목소리: 대사마다 제 시각에 놓아 섞고 영상에 붙인다
+    const voice = await page.evaluate(() => window.FILM.voice || []);
+    const use = voice.filter((v) => v.at >= Number(from) && v.at < end);
+    if (use.length) {
+      const tmp = out.replace(/\.mp4$/, "") + ".video.mp4";
+      fs.renameSync(out, tmp);
+      const args = ["-y", "-v", "error", "-i", tmp];
+      for (const v of use) args.push("-i", v.src);
+      const parts = use.map((v, i) => { const ms = Math.round((v.at - Number(from)) * 1000); return `[${i + 1}:a]adelay=${ms}|${ms}[a${i}]`; });
+      const mix = `${parts.join(";")};${use.map((_, i) => `[a${i}]`).join("")}amix=inputs=${use.length}:normalize=0,apad[aout]`;
+      args.push("-filter_complex", mix, "-map", "0:v", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", out);
+      await new Promise((r, j) => spawn("ffmpeg", args, { stdio: ["ignore", "ignore", "inherit"] }).on("close", (c) => (c ? j(new Error("ffmpeg mux")) : r())));
+      fs.unlinkSync(tmp);
+      console.error(`voice lines: ${use.length}`);
+    }
   }
   console.log(errs.length ? `ERRORS\n${errs.join("\n")}` : "RENDER_OK");
   await browser.close();
