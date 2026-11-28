@@ -1,7 +1,9 @@
 "use strict";
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict"),crypto=require("node:crypto");
 const models=require("./source-6-2-colored-cut-mission1-models.js"),contracts=require("./source-6-2-colored-cut-mission1-contracts.js"),presentation=require("./source-6-2-colored-cut-mission1-presentation.js");
-const root=process.env.HSE_COLORED_CUT_EVIDENCE_DIR,out=process.env.HSE_SCREENSHOT_DIR;assert(root&&out&&/^E:[/\\]/i.test(root)&&/^E:[/\\]/i.test(out));
+// 2026-11-29: 증거 폴더는 audit-evidence-path.js로 찾는다(환경변수 → HSE_EVIDENCE_ROOT/cut-missions → 예전 Windows 경로). 증거는 audit-evidence/cut-missions/build.cjs로 만든다.
+const {evidenceDir,outputDir,isEvidencePath}=require("./audit-evidence-path.js");
+const root=evidenceDir("HSE_COLORED_CUT_EVIDENCE_DIR","cut-missions","E:/Codex/visualizations/2026/08/21/01a0242e-3982-7661-8225-b287285e6742/source-6-2-u3-e4-review-20261014"),out=outputDir("HSE_SCREENSHOT_DIR","colored-cut-mission1-contracts");assert(root&&out&&isEvidencePath(root)&&isEvidencePath(out));
 const file=path.join(root,"mission-4-1-variant-independent/result.json"),oracle=JSON.parse(fs.readFileSync(file,"utf8"));assert.equal(oracle.decision,"pass-bounded-independent-variant-oracle");
 const order=cells=>cells.map(c=>c.join(",")).sort(),copy=v=>JSON.parse(JSON.stringify(v)),report={status:"running",cases:[],cellChecks:0,negativeCases:0,catalogUnlocked:false};
 function verify(q,expected){

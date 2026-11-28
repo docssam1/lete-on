@@ -8,7 +8,8 @@ const clone = value => JSON.parse(JSON.stringify(value)), code = file => fs.read
 const sha = file => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 const fingerprints = () => [scriptFile, cssFile, "source-6-2-four-vertex-cut-questions-audit.js", ...modelFiles].map(file => ({ file, sha256: sha(path.join(__dirname, file)) }));
 function outputFolder(env = process.env) {
-  const root = env.HSE_FOUR_VERTEX_SOURCE_EVIDENCE_DIR, directory = env.HSE_SCREENSHOT_DIR || (root && path.join(root, "four-vertex-wrapper"));
+  // 2026-11-29: 증거 폴더 환경변수가 없으면 HSE_EVIDENCE_ROOT/cut-missions 아래 four-vertex-wrapper에 쓴다.
+  const root = env.HSE_FOUR_VERTEX_SOURCE_EVIDENCE_DIR || (env.HSE_EVIDENCE_ROOT && path.join(env.HSE_EVIDENCE_ROOT, "cut-missions")), directory = env.HSE_SCREENSHOT_DIR || (root && path.join(root, "four-vertex-wrapper"));
   assert(directory, "Set HSE_SCREENSHOT_DIR or HSE_FOUR_VERTEX_SOURCE_EVIDENCE_DIR");
   // 2026-11-23: Mac에서도 돌도록 E: 드라이브 대신 어떤 절대 경로든 받는다(저장소 밖·four-vertex-wrapper 폴더 조건은 그대로).
   assert(path.isAbsolute(directory), "Output must be an explicit absolute directory");
@@ -66,7 +67,7 @@ function parseMarkup(markup) {
   if (!xml) {
     try { xml = require("xml-js"); } catch (error) {
       if (error.code !== "MODULE_NOT_FOUND") throw error;
-      xml = require(process.env.HSE_XML_PARSER_PATH || path.join(process.env.USERPROFILE || require("node:os").homedir(), ".cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/xml-js"));
+      xml = require(require("./audit-evidence-path.js").xmlParserPath());
     }
   }
   const normalized = markup.replace(/<img\b([^>]*?)\s*\/?\s*>/g, (_, attributes) => `<img${attributes.replace(/\/$/, "")}/>`);
