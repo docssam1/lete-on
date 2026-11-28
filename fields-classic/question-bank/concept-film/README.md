@@ -13,6 +13,7 @@
 - 대사는 영상마다 `<id>-script.js`(자막 sub + 독쌤 say), 논증 영상은 `proof-film-script.js`가 만든다(대사 id `fcf-<권>-<논증>-i|h|s01…|t|v|o`). 고치면 `node fields-classic/question-bank/tools/concept-film/export-voice.mjs` → 맥미니 `scripts/local/omnivoice-docssam-film.command`.
 - 새 영상 = `<id>-script.js` + `<id>.html` + `<id>.js` 세 파일, `export-voice.mjs FILMS`와 `course2-list.js FILMS`에 한 줄씩.
 - 엔진: `film-engine.js` — 무대(Three.js r184, `world-explorer/vendor`), 종이(결 있는 캔버스 + 연필 자국), 제도용 컴퍼스(경첩 금테·홈 파인 손잡이·바늘·흑연심, 펼친 그림 `explode`), 광택 막대, 아크릴 자, 3D 자리 이름표, 카메라 이음, 재생기.
+- **질감은 사이언스 랩 수준 이상**(원장 2026-11-28 「질감 허접이야 최소 독쌤 사이언스 수준」): 사이언스 랩 `engine.js`와 같은 방법 — PBR Neutral 톤, 코드로 만든 사진 스튜디오(어두운 방 + 밝은 소프트박스 다섯)를 PMREM으로 구운 반사 환경, PCF + radius 부드러운 그림자, 창빛·보조광·윤곽광. 책상 = 결·물관·이음매가 있는 호두나무 판(색 + 높낮이 지도, 얇은 니스), 종이 = 상아빛 + 종이 이(높낮이) + 창빛 웅덩이 + 가장자리 바램 + 책상에 번지는 닿은 그늘, 연필 선은 종이 이에 걸린 흑연 알갱이(`lighten` 섞기), 금속은 크롬·결 있는 스테인리스(이방성)·황동·옻칠, 연필은 면이 선 육각 옻칠 + 깎은 나무 결 + 황동 고리·지우개, 멀리 있는 책상은 안개로 어둠에. 환경을 밝게만 하면 크롬이 하얗게 뜬다(어두운 방 + 밝은 판이라야 금속에 띠가 생김). 책상 니스가 세면 비스듬한 첫 장면에 하얀 번들이 생긴다. 논증 영상은 종이 양옆에 책상이 보이게 그림 칸을 안으로 들였다(평평한 2D 판처럼 안 보이게).
 - 모양: `film.css` — 어두운 책상 + 금색 강조, 유리 카드, 낱말마다 떠오르는 자막. 글꼴은 Pretendard(수의 마법 폴더의 가변 글꼴) + Noto Serif KR(카드 제목).
 
 ## 규칙

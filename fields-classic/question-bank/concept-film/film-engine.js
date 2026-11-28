@@ -22,36 +22,42 @@ export function createStage({ paper = { w: 14, h: 22 }, ppcm = 80 } = {}) {
   const stage = document.getElementById("stage");
   let width = innerWidth, height = innerHeight;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Number(new URLSearchParams(location.search).get("res")) || 1);
+  renderer.setPixelRatio(Number(new URLSearchParams(location.search).get("res")) || Math.min(2, devicePixelRatio || 1));
   renderer.setSize(width, height, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.82;
+  // 필름 톤: 사이언스 랩과 같은 Khronos PBR Neutral — 종이의 흰색이 하얗게 날아가지 않고 금속 반사만 부드럽게 눌린다
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  // 부드러운 그림자: r184의 PCF + radius(PCFSoft는 폐지)
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.domElement.className = "film-gl";
   stage.prepend(renderer.domElement);
 
   const scene = new THREE.Scene();
   scene.environment = studioEnvironment(renderer);
+  scene.environmentIntensity = 0.8;
+  scene.fog = new THREE.Fog(0x111317, 70, 170); // 멀리 있는 책상은 어둠으로 — 비스듬한 첫 장면에서 지평선이 안 보이게
   const camera = new THREE.PerspectiveCamera(30, width / height, 0.5, 400);
 
-  // 빛: 왼쪽 위 창빛(그림자) + 하늘·바닥 채움
-  const key = new THREE.DirectionalLight(0xfff4e6, 1.9);
+  // 빛(사진 스튜디오): 왼쪽 위 창빛(부드러운 그림자) + 하늘·바닥 채움 + 오른쪽 푸른 보조광 + 뒤 윤곽광
+  const key = new THREE.DirectionalLight(0xfff6ec, 2.0);
   key.position.set(-14, 30, 10);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
   Object.assign(key.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 80 });
-  key.shadow.bias = -0.0004; key.shadow.radius = 4;
-  scene.add(key, new THREE.HemisphereLight(0xdfe6f5, 0x2a2622, 0.55));
+  key.shadow.bias = -0.0003; key.shadow.normalBias = 0.02; key.shadow.radius = 6;
+  const fill = new THREE.DirectionalLight(0xdce8ff, 0.42); fill.position.set(22, 10, 16);
+  const rim = new THREE.DirectionalLight(0xffffff, 0.85); rim.position.set(-6, 14, -30);
+  scene.add(key, fill, rim, new THREE.HemisphereLight(0xf4f6fb, 0x2e241b, 0.55));
 
-  // 책상(어두운 무광) + 종이(두께 0.06cm)
-  const desk = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: 0x17191d, roughness: 0.92, metalness: 0 }));
+  // 책상: 결이 살아 있는 짙은 호두나무 + 얇은 니스(클리어코트)
+  const desk = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), deskMaterial(renderer));
   desk.rotation.x = -Math.PI / 2; desk.position.y = -0.07; desk.receiveShadow = true;
   scene.add(desk);
 
-  const sheet = paperSheet(paper.w, paper.h, ppcm);
-  scene.add(sheet.mesh);
+  const sheet = paperSheet(paper.w, paper.h, ppcm, renderer);
+  scene.add(sheet.mesh, sheet.shadow);
 
   const labels = new LabelLayer(stage, camera, width, height);
   const fit = () => {
@@ -69,56 +75,131 @@ export function createStage({ paper = { w: 14, h: 22 }, ppcm = 80 } = {}) {
   return { stage, renderer, scene, camera, key, sheet, labels };
 }
 
-// 금속이 비칠 스튜디오(밝은 판 몇 장이 있는 방) — RoomEnvironment를 대신해 직접 만든다
+// 반사 환경: 코드로 만든 작은 사진 스튜디오(밝은 천장·소프트박스 다섯·따뜻한 바닥)를 PMREM으로 구워 금속·유광에 비춘다
+// (사이언스 랩 engine.js와 같은 방식 — 외부 HDR 파일 없이 크롬·금테·니스에 또렷한 창 모양 하이라이트)
 function studioEnvironment(renderer) {
-  const room = new THREE.Scene();
-  const box = new THREE.Mesh(new THREE.BoxGeometry(40, 20, 40), new THREE.MeshBasicMaterial({ color: 0x6a6e78, side: THREE.BackSide }));
-  room.add(box);
-  const panel = (w, h, x, y, z, ry, rx, k) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color().setScalar(k), side: THREE.DoubleSide }));
-    m.position.set(x, y, z); m.rotation.set(rx, ry, 0); room.add(m);
-  };
-  panel(18, 6, 0, 9.8, 0, 0, Math.PI / 2, 9);     // 천장 큰 판
-  panel(10, 8, -19.8, 3, -4, Math.PI / 2, 0, 5); // 왼쪽 창
-  panel(6, 10, 19.8, 2, 6, -Math.PI / 2, 0, 3);  // 오른쪽 반사판
-  panel(14, 3, 0, 1, -19.8, 0, 0, 1.2);            // 뒤 띠
+  const room = new THREE.Scene(), geo = new THREE.SphereGeometry(20, 48, 24), col = [];
+  const pos = geo.attributes.position, top = new THREE.Color(0x8d8a86), mid = new THREE.Color(0x4f4b47), low = new THREE.Color(0x15110e), c = new THREE.Color();
+  for (let i = 0; i < pos.count; i += 1) { const y = pos.getY(i) / 20; c.copy(y > 0 ? mid.clone().lerp(top, y) : mid.clone().lerp(low, Math.min(1, -y * 1.8))); col.push(c.r, c.g, c.b); }
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  room.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  // [x, y, z, 폭, 높이, 밝기]
+  for (const [x, y, z, w, h, k] of [[-9, 9, 6, 7, 10, 4.2], [11, 5, 4, 3, 9, 2.0], [0, 16, 0, 9, 6, 2.6], [-3, 6, -13, 13, 4, 1.6], [7, -1, -9, 6, 2, 0.5]]) {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k * 0.985, k * 0.95), side: THREE.DoubleSide }));
+    p.position.set(x, y, z); p.lookAt(0, 0, 0); room.add(p);
+  }
   const pm = new THREE.PMREMGenerator(renderer);
-  const env = pm.fromScene(room, 0.035).texture;
-  pm.dispose();
+  const env = pm.fromScene(room, 0.025).texture;
+  pm.dispose(); room.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
   return env;
 }
 
-// ── 종이: 결이 있는 바탕 + 매 프레임 다시 그리는 연필 자국 ───────────────
+const mkCanvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+const tileTex = (c, rx, ry, srgb = true) => {
+  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 16; return t;
+};
+
+// 호두나무 판: 판자 넷(색이 조금씩 다름) · 물결치는 나뭇결 · 물관 구멍 · 판자 이음매. 가로로 끊김 없이 이어지게 결의 주기를 정수로.
+function deskMaterial() {
+  const S = 1024, cv = mkCanvas(S, S), g = cv.getContext("2d"), r = rng(1128);
+  const bump = mkCanvas(S, S), bg = bump.getContext("2d");
+  bg.fillStyle = "#808080"; bg.fillRect(0, 0, S, S);
+  const P = 4, ph = S / P;
+  for (let p = 0; p < P; p += 1) {
+    const y0 = p * ph, l = 13 + r() * 4, hue = 21 + r() * 6;
+    g.save(); g.beginPath(); g.rect(0, y0, S, ph); g.clip();
+    bg.save(); bg.beginPath(); bg.rect(0, y0, S, ph); bg.clip();
+    const grd = g.createLinearGradient(0, y0, 0, y0 + ph);
+    grd.addColorStop(0, `hsl(${hue},28%,${l - 2}%)`); grd.addColorStop(0.5, `hsl(${hue},31%,${l + 2}%)`); grd.addColorStop(1, `hsl(${hue},28%,${l - 1}%)`);
+    g.fillStyle = grd; g.fillRect(0, y0, S, ph);
+    for (let i = 0; i < 150; i += 1) {
+      const y = y0 + r() * ph, amp = 1.5 + r() * 7, k1 = (Math.PI * 2 / S) * (1 + Math.floor(r() * 3)), k2 = k1 * (2 + Math.floor(r() * 3)), a = r() * 6.28, dark = r() < 0.65;
+      const line = (ctx, style, wdt) => {
+        ctx.strokeStyle = style; ctx.lineWidth = wdt; ctx.beginPath();
+        for (let x = -8; x <= S + 8; x += 8) { const yy = y + amp * Math.sin(x * k1 + a) + amp * 0.35 * Math.sin(x * k2 + a * 2); if (x < 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy); }
+        ctx.stroke();
+      };
+      const w = 0.6 + r() * 2.4;
+      line(g, dark ? `rgba(18,8,3,${0.07 + r() * 0.16})` : `rgba(255,214,160,${0.02 + r() * 0.035})`, w);
+      line(bg, dark ? `rgba(40,40,40,${0.25 + r() * 0.3})` : "rgba(200,200,200,0.15)", w);
+    }
+    for (let i = 0; i < 1800; i += 1) { // 물관 구멍(짧은 가로 자국)
+      const x = r() * S, y = y0 + r() * ph, len = 2 + r() * 7;
+      g.fillStyle = `rgba(10,4,2,${0.18 + r() * 0.25})`; g.fillRect(x, y, len, 1);
+      bg.fillStyle = "rgba(30,30,30,0.5)"; bg.fillRect(x, y, len, 1);
+    }
+    g.restore(); bg.restore();
+    g.fillStyle = "rgba(6,3,1,0.75)"; g.fillRect(0, y0, S, 2); // 이음매
+    bg.fillStyle = "#202020"; bg.fillRect(0, y0, S, 3);
+  }
+  const rep = 400 / 46; // 판 하나 = 46cm
+  return new THREE.MeshPhysicalMaterial({
+    map: tileTex(cv, rep, rep), bumpMap: tileTex(bump, rep, rep, false), bumpScale: 0.55,
+    roughness: 0.62, metalness: 0, clearcoat: 0.22, clearcoatRoughness: 0.55, specularIntensity: 0.35
+  });
+}
+
+// ── 종이: 상아빛 바탕 + 종이 이(결) + 빛 웅덩이 + 매 프레임 다시 그리는 연필 자국(흑연은 종이 이에 걸려 거칠게) ──
 function paperSheet(w, h, ppcm) {
   const W = Math.round(w * ppcm), H = Math.round(h * ppcm);
-  const base = document.createElement("canvas"); base.width = W; base.height = H;
-  const b = base.getContext("2d");
-  b.fillStyle = "#f6f1e6"; b.fillRect(0, 0, W, H);
+  const base = mkCanvas(W, H), b = base.getContext("2d");
+  b.fillStyle = "#f2efe8"; b.fillRect(0, 0, W, H);
   const r = rng(20261128);
-  for (let i = 0; i < 9000; i += 1) { // 섬유 결
-    const x = r() * W, y = r() * H, len = 4 + r() * 18, a = r() * Math.PI;
-    b.strokeStyle = r() < 0.5 ? "rgba(120,100,70,0.035)" : "rgba(255,255,255,0.10)";
-    b.lineWidth = 0.6 + r();
+  { // 종이 이: 한 픽셀씩 아주 작은 밝기 흔들림
+    const d = b.getImageData(0, 0, W, H), px = d.data;
+    for (let i = 0; i < px.length; i += 4) { const n = (r() - 0.5) * 7; px[i] += n; px[i + 1] += n; px[i + 2] += n * 0.9; }
+    b.putImageData(d, 0, 0);
+  }
+  for (let i = 0; i < (W * H) / 120; i += 1) { // 섬유 결
+    const x = r() * W, y = r() * H, len = 3 + r() * 16, a = r() * Math.PI;
+    b.strokeStyle = r() < 0.55 ? `rgba(120,96,62,${0.025 + r() * 0.03})` : "rgba(255,255,250,0.12)";
+    b.lineWidth = 0.5 + r() * 0.9;
     b.beginPath(); b.moveTo(x, y); b.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len); b.stroke();
   }
-  const vg = b.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.75);
-  vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(90,70,40,0.10)");
-  b.fillStyle = vg; b.fillRect(0, 0, W, H);
+  // 창빛 웅덩이(왼쪽 위가 조금 밝고 오른쪽 아래로 은은히 따뜻하게) + 가장자리 살짝 누렇게
+  const pool = b.createRadialGradient(W * 0.3, H * 0.25, 0, W * 0.3, H * 0.25, Math.max(W, H) * 0.95);
+  pool.addColorStop(0, "rgba(255,253,246,0.20)"); pool.addColorStop(0.55, "rgba(255,250,240,0)"); pool.addColorStop(1, "rgba(110,82,44,0.10)");
+  b.fillStyle = pool; b.fillRect(0, 0, W, H);
+  const edge = Math.min(W, H) * 0.05;
+  for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [[0, 0, edge, 0, 0, 0, edge, H], [W, 0, W - edge, 0, W - edge, 0, edge, H], [0, 0, 0, edge, 0, 0, W, edge], [0, H, 0, H - edge, 0, H - edge, W, edge]]) {
+    const e = b.createLinearGradient(x0, y0, x1, y1); e.addColorStop(0, "rgba(150,118,70,0.10)"); e.addColorStop(1, "rgba(150,118,70,0)");
+    b.fillStyle = e; b.fillRect(rx, ry, rw, rh);
+  }
+  // 흑연 알갱이: 종이 이의 솟은 곳에는 흑연이 덜 묻는다 → 그은 선 위에만 밝은 점이 박힌다(lighten 섞기라 맨종이는 그대로)
+  const grit = mkCanvas(W, H), gg = grit.getContext("2d");
+  { const d = gg.createImageData(W, H), px = d.data;
+    for (let i = 0; i < px.length; i += 4) if (r() < 0.11) { const v = 176 + r() * 40; px[i] = v; px[i + 1] = v * 0.985; px[i + 2] = v * 0.95; px[i + 3] = 120 + r() * 120; }
+    gg.putImageData(d, 0, 0); }
+  // 결 높낮이(빛이 비스듬히 닿으면 종이 이가 보인다)
+  const tooth = mkCanvas(256, 256), tg = tooth.getContext("2d");
+  { const d = tg.createImageData(256, 256), px = d.data;
+    for (let i = 0; i < px.length; i += 4) { const v = 128 + (r() - 0.5) * 90; px[i] = px[i + 1] = px[i + 2] = v; px[i + 3] = 255; }
+    tg.putImageData(d, 0, 0); }
 
-  const canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H;
-  const ctx = canvas.getContext("2d");
+  const canvas = mkCanvas(W, H), ctx = canvas.getContext("2d");
   const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const side = new THREE.MeshStandardMaterial({ color: 0xe9e2d2, roughness: 0.9 });
-  const top = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.86, metalness: 0 });
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16;
+  const side = new THREE.MeshStandardMaterial({ color: 0xe4dccb, roughness: 0.95 });
+  const top = new THREE.MeshPhysicalMaterial({ map: tex, bumpMap: tileTex(tooth, w / 3.2, h / 3.2, false), bumpScale: 0.35, roughness: 0.88, metalness: 0, sheen: 0.25, sheenRoughness: 0.9, sheenColor: new THREE.Color(0xfffaf2) });
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, h), [side, side, top, side, side, side]);
-  mesh.position.y = -0.03; mesh.receiveShadow = true;
+  mesh.position.y = -0.03; mesh.receiveShadow = true; mesh.castShadow = true;
+  // 닿은 그늘: 종이가 책상에 앉아 보이도록 가장자리 밖으로 번지는 부드러운 그늘(빛 반대쪽으로 조금 치우침)
+  const pad = 2.6, sw = 256, sh = Math.round((256 * (h + pad * 2)) / (w + pad * 2));
+  const sc = mkCanvas(sw, sh), sg = sc.getContext("2d");
+  sg.fillStyle = "#000"; sg.fillRect(0, 0, sw, sh);
+  const k = sw / (w + pad * 2);
+  sg.filter = `blur(${Math.round(k * 0.55)}px)`; sg.fillStyle = "#fff";
+  sg.fillRect(k * (pad + 0.12), k * (pad - 0.05), k * w, k * h);
+  sg.filter = `blur(${Math.round(k * 0.12)}px)`; sg.fillRect(k * (pad + 0.04), k * pad, k * w, k * h);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(w + pad * 2, h + pad * 2), new THREE.MeshBasicMaterial({ color: 0x050302, alphaMap: new THREE.CanvasTexture(sc), transparent: true, opacity: 0.62, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -0.068; shadow.renderOrder = -1;
   // 종이 위 좌표(cm, 가운데 0) → 캔버스 픽셀
   const px = (x) => (x + w / 2) * ppcm, py = (z) => (z + h / 2) * ppcm;
   return {
-    mesh, ctx, ppcm, px, py, w, h,
-    begin() { ctx.globalAlpha = 1; ctx.drawImage(base, 0, 0); },
-    end() { tex.needsUpdate = true; }
+    mesh, shadow, ctx, ppcm, px, py, w, h,
+    begin() { ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; ctx.drawImage(base, 0, 0); },
+    end() { ctx.save(); ctx.globalCompositeOperation = "lighten"; ctx.drawImage(grit, 0, 0); ctx.restore(); tex.needsUpdate = true; }
   };
 }
 
@@ -155,12 +236,13 @@ export function pencilDot(sheet, p, k = 1, color = "#25272c") {
 
 // ── 재료 ────────────────────────────────────────────────────────────────
 export const MAT = {
-  steel: () => new THREE.MeshStandardMaterial({ color: 0xcfd3da, metalness: 1, roughness: 0.2 }),
-  brushed: () => new THREE.MeshStandardMaterial({ color: 0xb9bec7, metalness: 1, roughness: 0.34 }),
-  darkSteel: () => new THREE.MeshStandardMaterial({ color: 0x50555e, metalness: 1, roughness: 0.3 }),
-  gold: () => new THREE.MeshStandardMaterial({ color: 0xc9a24a, metalness: 1, roughness: 0.22 }),
-  lacquer: () => new THREE.MeshPhysicalMaterial({ color: 0x15171b, metalness: 0.1, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.12 }),
-  graphite: () => new THREE.MeshStandardMaterial({ color: 0x2f3237, metalness: 0.45, roughness: 0.45 })
+  // 크롬(거울처럼 매끈) · 결 있는 스테인리스(한 방향으로 늘어나는 하이라이트) · 짙은 강철 · 황동 · 검은 옻칠 · 흑연
+  steel: () => new THREE.MeshPhysicalMaterial({ color: 0xd6dae0, metalness: 1, roughness: 0.1 }),
+  brushed: () => new THREE.MeshPhysicalMaterial({ color: 0x9ea4ad, metalness: 1, roughness: 0.32, anisotropy: 0.85, anisotropyRotation: Math.PI / 2 }),
+  darkSteel: () => new THREE.MeshPhysicalMaterial({ color: 0x4a4f57, metalness: 1, roughness: 0.22 }),
+  gold: () => new THREE.MeshPhysicalMaterial({ color: 0xdcb35e, metalness: 1, roughness: 0.2, clearcoat: 0.4, clearcoatRoughness: 0.1 }),
+  lacquer: () => new THREE.MeshPhysicalMaterial({ color: 0x121417, metalness: 0, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.06 }),
+  graphite: () => new THREE.MeshPhysicalMaterial({ color: 0x2a2c31, metalness: 0.55, roughness: 0.38 })
 };
 const cast = (m) => { m.castShadow = true; m.receiveShadow = true; return m; };
 
@@ -239,7 +321,7 @@ export function createCompass(L = 9.6) {
 // 막대(주어진 길이): 둥근 끝 · 광택 도장 · 은색 끝마개
 export function createRod(len, color) {
   const g = new THREE.Group();
-  const paint = new THREE.MeshPhysicalMaterial({ color, roughness: 0.32, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.18 });
+  const paint = new THREE.MeshPhysicalMaterial({ color, roughness: 0.42, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, sheen: 0.2, sheenColor: new THREE.Color(0xffffff) });
   const body = cast(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1, 40), paint));
   body.rotation.z = Math.PI / 2; g.add(body);
   const capA = cast(new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 16), MAT.steel())), capB = capA.clone();
