@@ -2,7 +2,7 @@
 //   node fields-classic/question-bank/tools/concept-film/export-voice.mjs
 // 음성은 scripts/omnivoice-docssam.py(러너 omnivoice-docssam-deck.yml)가 science-lab/audio/docssam/ 에 만든다.
 import { writeFileSync } from "node:fs";
-const FILMS = ["sss"];
+const FILMS = ["sss", "pb", "ab"];
 const lines = [];
 for (const f of FILMS) {
   const { CUES } = await import(new URL(`../../concept-film/${f}-script.js`, import.meta.url));

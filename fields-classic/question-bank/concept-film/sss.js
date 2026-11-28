@@ -2,17 +2,13 @@
 // 모든 것이 시간 t의 함수다 — render(t)는 같은 t에 늘 같은 그림을 낸다(굽기·되감기 가능).
 // 수: a = 7(빨강, 밑변) · b = 5(파랑, C에서) · c = 6(초록, B에서). 실패 장면은 c = 2, b = 3.
 import { CUES } from "./sss-script.js";
-import {
-  THREE, loadVoice, voiceWarp, createStage, createCompass, createRod, createRuler, runFilm, aimCamera, shotAt,
-  pencilLine, pencilArc, pencilDot, clamp, seg, ease, easeOut, lerp, deg, MAT
-} from "./film-engine.js";
+import { THREE, createStage, createCompass, createRod, createRuler, aimCamera, shotAt, pencilLine, pencilArc, pencilDot } from "./film-engine.js";
+import { COL, $, angTo, lerpP, makePencil, penAt, rulerAt, compassTrack, arcTrace, makeOverlay, explodeLabels, pointLabels, startFilm, clamp, seg, ease, easeOut, lerp, deg } from "./film-kit.js";
 
-const COL = { r: "#d7432f", g: "#23905a", b: "#2f6fe0", ink: "#2a2d33" };
 const a = 7, b = 5, c = 6, badB = 3, badC = 2;
 const B = { x: -3.5, z: 3.2 }, Cp = { x: B.x + a, z: B.z };
 const ax = (a * a + c * c - b * b) / (2 * a), ay = Math.sqrt(c * c - ax * ax);
 const A = { x: B.x + ax, z: B.z - ay }, A2 = { x: B.x + ax, z: B.z + ay };
-const angTo = (P, Q) => Math.atan2(Q.z - P.z, Q.x - P.x);
 const thAB = angTo(B, A), thCA = angTo(Cp, A); // 호를 그을 방향
 
 // 막대: 종이 위쪽에 가지런히(왼쪽 끝 x0)
@@ -29,38 +25,27 @@ const T = {
   measA: [21.2, 25.6], moveA: [25.6, 28.4], swingC: [28.4, 30.2], sideBC: [30.6, 33.6],
   measC: [35.0, 38.6], moveC: [38.6, 40.8], arcC: [40.8, 44.6],
   measB: [45.2, 48.6], moveB: [48.6, 50.8], arcB: [50.8, 54.6], glowA: [54.4, 56.0],
-  sides: [55.6, 59.8], extend: [60.6, 63.0], fold: [63.6, 67.6],
+  sides: [55.6, 59.8], extend: [60.6, 63.0], fold: [64.4, 68.0],
   clear: [68.2, 69.4], shrink: [69.4, 71.4], measC2: [71.6, 73.2], moveC2: [73.2, 74.4], arcC2: [74.4, 76.4],
   measB2: [76.6, 78.0], moveB2: [78.0, 79.2], arcB2: [79.2, 81.2], gap: [81.2, 83.0],
   rule: [83.4, 92.6], outro: [93.2, 101.0]
 };
 const DURATION = 101.5;
 
-// 카메라: [시각, {목표, 거리, 숙임, 돌림}]
-const WIDE = { target: { x: 0, z: -1.2 }, dist: 44, pitch: 64, yaw: 0 };
+// 카메라: 그리는 동안은 한 자리에 가만히(과정이 다 보이게). 옮기는 것은 그리기가 없는 틈에만.
+//  [시각, 옮기는 초, 장면] — 거리는 세로 화면 기준(가로 창이면 엔진이 다시 맞춘다)
+const BOARD = { target: { x: 0.4, z: -1.9 }, dist: 47, pitch: 66, yaw: 0 };
 const SHOTS = [
-  [0, { target: { x: 1.2, y: 10.5, z: -1.2 }, dist: 38, pitch: 8, yaw: -28 }],
-  [3.4, { target: { x: 1.2, y: 6.5, z: -1.2 }, dist: 34, pitch: 18, yaw: -12 }],
-  [4.8, { target: { x: 1.0, y: 2, z: -1.6 }, dist: 38, pitch: 46, yaw: -10 }],
-  [6.6, { target: { x: 0, z: -3 }, dist: 52, pitch: 70, yaw: -6 }],
-  [15.2, { target: { x: 0, z: 1.0 }, dist: 36, pitch: 62, yaw: 0 }],
-  [21.0, { target: { x: -2.4, z: -5.4 }, dist: 30, pitch: 54, yaw: 8 }],
-  [26.2, { target: { x: -1.0, z: -1.5 }, dist: 34, pitch: 58, yaw: 4 }],
-  [29.0, { target: { x: 1.2, z: 2.0 }, dist: 30, pitch: 60, yaw: -4 }],
-  [35.0, { target: { x: -2.2, z: -4.4 }, dist: 31, pitch: 52, yaw: 10 }],
-  [41.0, { target: { x: -0.4, z: -0.4 }, dist: 31, pitch: 50, yaw: 14 }],
-  [45.2, { target: { x: -1.6, z: -3.6 }, dist: 31, pitch: 52, yaw: -8 }],
-  [51.0, { target: { x: 1.4, z: -0.4 }, dist: 31, pitch: 50, yaw: -16 }],
-  [55.0, { target: { x: 0.2, z: 1.0 }, dist: 36, pitch: 58, yaw: -6 }],
-  [60.6, { target: { x: 0.4, z: 3.6 }, dist: 40, pitch: 46, yaw: -22 }],
-  [64.0, { target: { x: 0.4, z: 2.6 }, dist: 38, pitch: 34, yaw: -38 }],
-  [68.2, WIDE],
-  [74.0, { target: { x: 0, z: 2.0 }, dist: 33, pitch: 60, yaw: 6 }],
-  [81.2, { target: { x: 0, z: 2.6 }, dist: 27, pitch: 66, yaw: 0 }],
-  [83.4, { target: { x: 0, z: 4.6 }, dist: 52, pitch: 72, yaw: 0 }],
-  [93.2, { target: { x: 0.2, z: 0.4 }, dist: 40, pitch: 48, yaw: -28 }],
-  [101.5, { target: { x: 0.2, z: 0.4 }, dist: 37, pitch: 46, yaw: -34 }]
-].map(([t, shot]) => ({ t, shot }));
+  [0, 0, { target: { x: 1.2, y: 11.0, z: -1.2 }, dist: 42, pitch: 8, yaw: -28 }],
+  [0.2, 4.0, { target: { x: 1.2, y: 7.5, z: -1.2 }, dist: 40, pitch: 16, yaw: -14 }],
+  [4.6, 1.8, BOARD],
+  [63.0, 1.2, { target: { x: 0.4, z: 3.0 }, dist: 38, pitch: 36, yaw: -34 }],
+  [68.2, 1.2, BOARD],
+  [81.2, 1.0, { target: { x: 0, z: 2.4 }, dist: 30, pitch: 68, yaw: 0 }],
+  // 꿀팁 카드가 뜨는 동안 그림을 조금 비켜 둔다(가로 화면에서 카드가 C 쪽 호를 가리지 않게)
+  [83.4, 1.0, { target: { x: 3.6, z: 2.6 }, dist: 34, pitch: 68, yaw: 0 }],
+  [93.2, 8.0, { target: { x: 0.2, z: 0.6 }, dist: 40, pitch: 50, yaw: -24 }]
+].map(([t, move, shot]) => ({ t, move, shot }));
 
 // ── 무대 짓기 ───────────────────────────────────────────────────────────
 const S = createStage({ paper: { w: 15, h: 23 }, ppcm: 80 });
@@ -92,28 +77,13 @@ const fold = new THREE.Group();
   S.scene.add(fold);
 }
 
-function makePencil() {
-  const g = new THREE.Group(), inner = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 7, 6), new THREE.MeshPhysicalMaterial({ color: 0x1f2329, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15 }));
-  body.position.y = 0.9 + 3.5;
-  const wood = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.75, 6), new THREE.MeshStandardMaterial({ color: 0xd9b98a, roughness: 0.8 }));
-  wood.rotation.x = Math.PI; wood.position.y = 0.55;
-  const lead = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.22, 16), MAT.graphite());
-  lead.rotation.x = Math.PI; lead.position.y = 0.11;
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.205, 0.5, 24), MAT.gold());
-  band.position.y = 0.9 + 7 - 0.25;
-  for (const m of [body, wood, lead, band]) { m.castShadow = true; inner.add(m); }
-  inner.rotation.z = -0.55; // 오른손으로 쥔 기울기
-  g.add(inner);
-  return g;
-}
-
 // ── 컴퍼스 동작: 열쇠 장면들 사이를 부드럽게 ────────────────────────────
-const PARK = { N: { x: 4.6, z: -3.2 }, r: 2.6, theta: deg(-90), lift: 4.2 };
+const PARK = { N: { x: 4.4, z: -0.6 }, r: 2.6, theta: deg(-90), lift: 2.4 };
 const rodStart = (k) => ({ x: RODS[k].x0, z: RODS[k].z }), rodLen = (k, t) => rodLength(k, t);
 function rodLength(k, t) {
-  if (k === "c") return lerp(c, badC, ease(seg(t, ...T.shrink)));
-  if (k === "b") return lerp(b, badB, ease(seg(t, ...T.shrink)));
+  const sk = ease(seg(t, ...T.shrink)) - ease(seg(t, T.outro[0], T.outro[0] + 1.2)); // 마무리에서 원래 길이로
+  if (k === "c") return lerp(c, badC, sk);
+  if (k === "b") return lerp(b, badB, sk);
   return a;
 }
 // 한 번 재고-옮기고-긋기: 막대 k, 바늘 자리 N, 호 방향 th0→th1
@@ -130,7 +100,6 @@ function measureMoveArc(k, meas, move, arc, N, th0, th1, len) {
     { t: arc[1] + 0.9, ...PARK }
   ];
 }
-const lerpP = (P, Q, k) => ({ x: lerp(P.x, Q.x, k), z: lerp(P.z, Q.z, k) });
 const ARC_C = [thAB - deg(17), thAB + deg(15)], ARC_B = [thCA + deg(17), thCA - deg(15)];
 const ARC_C2 = [deg(-80), deg(80)], ARC_B2 = [deg(180 + 80), deg(180 - 80)];
 const KEYS = [
@@ -145,181 +114,76 @@ const KEYS = [
   ...measureMoveArc("c", T.measC2, T.moveC2, T.arcC2, B, ARC_C2[0], ARC_C2[1], badC),
   ...measureMoveArc("b", T.measB2, T.moveB2, T.arcB2, Cp, ARC_B2[0], ARC_B2[1], badB),
   { t: DURATION, ...PARK }
-].sort((p, q) => p.t - q.t);
-function compassAt(t) {
-  if (t <= KEYS[0].t) return KEYS[0];
-  for (let i = 0; i < KEYS.length - 1; i += 1) {
-    const p = KEYS[i], q = KEYS[i + 1];
-    if (t > q.t) continue;
-    const k0 = seg(t, p.t, q.t), k = q.ease === "linear" ? k0 : ease(k0);
-    return { N: lerpP(p.N, q.N, k), r: lerp(p.r, q.r, k), theta: lerp(p.theta, q.theta, k), lift: lerp(p.lift, q.lift, k), explode: lerp(p.explode || 0, q.explode || 0, k) };
-  }
-  return KEYS[KEYS.length - 1];
-}
+];
+const compassAt = compassTrack(KEYS);
 
 // ── 연필 자국(종이 캔버스) ──────────────────────────────────────────────
 const LINE_L = { x: -6.6, z: B.z }, LINE_R = { x: 6.6, z: B.z };
 function paintPaper(t) {
   const sh = S.sheet;
   sh.begin();
-  const first = 1 - ease(seg(t, ...T.clear)) * 0.86; // 실패 장면에서는 처음 그림을 옅게
-  pencilLine(sh, LINE_L, LINE_R, ease(seg(t, ...T.line)), { color: COL.ink, width: 0.045, alpha: 0.85 });
+  const back = ease(seg(t, T.outro[0], T.outro[0] + 1.2)), first = 1 - (ease(seg(t, ...T.clear)) - back) * 0.86, badA = 1 - back; // 실패 장면에서는 처음 그림을 옅게
+  pencilLine(sh, LINE_L, LINE_R, ease(seg(t, ...T.line)), { color: COL.ink, width: 0.06, alpha: 0.95 });
   pencilDot(sh, B, ease(seg(t, ...T.dotB)));
   // C 표시 호(선을 가로지르는 짧은 호)
   arcTrace(sh, t, T.swingC, B, a, deg(-10), deg(10), COL.r, first);
   if (t > T.swingC[1]) pencilDot(sh, Cp, ease(seg(t, T.swingC[1], T.swingC[1] + 0.5)), COL.r);
-  pencilLine(sh, B, Cp, ease(seg(t, ...T.sideBC)), { color: COL.r, width: 0.085, alpha: 0.95 });
+  pencilLine(sh, B, Cp, ease(seg(t, ...T.sideBC)), { color: COL.r, width: 0.12, alpha: 1 });
   // 위쪽 호 두 개 → 아래쪽까지 이어 긋기(대칭)
   arcTrace(sh, t, T.arcC, B, c, ARC_C[0], ARC_C[1], COL.g, first);
   arcTrace(sh, t, T.arcB, Cp, b, ARC_B[0], ARC_B[1], COL.b, first);
   const ex = ease(seg(t, ...T.extend));
   if (ex > 0) {
     const tC = angTo(B, A2), tB = angTo(Cp, A2);
-    pencilArc(sh, B, c, tC - deg(15), tC - deg(15) + deg(32) * ex, { color: COL.g, width: 0.045, alpha: 0.75 * first });
-    pencilArc(sh, Cp, b, tB + deg(15) - deg(32) * ex, tB + deg(15), { color: COL.b, width: 0.045, alpha: 0.75 * first });
+    pencilArc(sh, B, c, tC - deg(15), tC - deg(15) + deg(32) * ex, { color: COL.g, width: 0.07, alpha: 0.9 * first });
+    pencilArc(sh, Cp, b, tB + deg(15) - deg(32) * ex, tB + deg(15), { color: COL.b, width: 0.07, alpha: 0.9 * first });
   }
   pencilDot(sh, A, ease(seg(t, ...T.glowA)) * first);
   const sd = seg(t, ...T.sides);
-  pencilLine(sh, B, A, ease(clamp(sd * 2)), { color: COL.g, width: 0.085, alpha: 0.95 * first });
-  pencilLine(sh, Cp, A, ease(clamp(sd * 2 - 1)), { color: COL.b, width: 0.085, alpha: 0.95 * first });
+  pencilLine(sh, B, A, ease(clamp(sd * 2)), { color: COL.g, width: 0.12, alpha: first });
+  pencilLine(sh, Cp, A, ease(clamp(sd * 2 - 1)), { color: COL.b, width: 0.12, alpha: first });
   if (ex >= 1) {
     const k = ease(seg(t, T.extend[1], T.extend[1] + 1.2));
     pencilDot(sh, A2, k * first);
-    pencilLine(sh, B, A2, k, { color: COL.ink, width: 0.025, alpha: 0.45 * first });
-    pencilLine(sh, Cp, A2, k, { color: COL.ink, width: 0.025, alpha: 0.45 * first });
+    pencilLine(sh, B, A2, k, { color: COL.ink, width: 0.04, alpha: 0.6 * first });
+    pencilLine(sh, Cp, A2, k, { color: COL.ink, width: 0.04, alpha: 0.6 * first });
   }
   // 짧은 막대로 다시: 넓게 그어도 닿지 않는다
-  arcTrace(sh, t, T.arcC2, B, badC, ARC_C2[0], ARC_C2[1], COL.g, 1);
-  arcTrace(sh, t, T.arcB2, Cp, badB, ARC_B2[0], ARC_B2[1], COL.b, 1);
+  arcTrace(sh, t, T.arcC2, B, badC, ARC_C2[0], ARC_C2[1], COL.g, badA);
+  arcTrace(sh, t, T.arcB2, Cp, badB, ARC_B2[0], ARC_B2[1], COL.b, badA);
   const gp = ease(seg(t, ...T.gap));
-  if (gp > 0) pencilLine(sh, { x: B.x + badC, z: B.z }, { x: Cp.x - badB, z: B.z }, gp, { color: COL.r, width: 0.09, alpha: 0.55 });
+  if (gp > 0) pencilLine(sh, { x: B.x + badC, z: B.z }, { x: Cp.x - badB, z: B.z }, gp, { color: COL.r, width: 0.09, alpha: 0.55 * badA });
   sh.end();
 }
-// 컴퍼스가 그은 만큼만 호(연필 끝과 같은 시간표)
-function arcTrace(sh, t, span, N, r, th0, th1, color, alpha) {
-  if (t <= span[0]) return;
-  const k = seg(t, ...span), th = lerp(th0, th1, k);
-  pencilArc(sh, N, r, Math.min(th0, th), Math.max(th0, th), { color, width: 0.05, alpha: 0.9 * alpha });
-}
-
-// ── 자: 선분을 따라 미끄러져 들어왔다가 나간다 ─────────────────────────
-function rulerAt(t) {
-  const kin = easeOut(seg(t, ...T.ruler)), kout = ease(seg(t, ...T.rulerOff));
-  const on = kin - kout;
-  ruler.object.visible = on > 0.001;
-  const z = LINE_L.z + 0.85 + 0.04 + (1 - on) * 3.5;
-  ruler.object.position.set(0, 0.07 + (1 - on) * 1.2, z);
-  ruler.object.rotation.set(0, 0, 0);
-}
-function pencilAt(t) {
-  const draw = (P, Q, span, lead = 0.6) => {
-    const k = seg(t, span[0] - lead, span[1] + 0.4);
-    if (k <= 0 || k >= 1) return false;
-    const kk = ease(seg(t, ...span));
-    const lift = Math.max(0, 1 - seg(t, span[0] - lead, span[0]) ) * 1.6 + Math.max(0, seg(t, span[1], span[1] + 0.4)) * 1.6;
-    pencil.position.set(lerp(P.x, Q.x, kk), lift, lerp(P.z, Q.z, kk));
-    pencil.rotation.y = -angTo(P, Q) + deg(70);
-    return true;
-  };
+// ── 자·연필 ──────────────────────────────────────────────────────────
+function toolsAt(t) {
+  rulerAt(ruler, t, T.ruler, T.rulerOff, LINE_L, LINE_R, 1);
   const sd = T.sides;
-  pencil.visible = draw(LINE_L, LINE_R, T.line) || draw(B, { x: B.x, z: B.z }, T.dotB, 0.3) || draw(B, Cp, T.sideBC) || draw(B, A, [sd[0], (sd[0] + sd[1]) / 2]) || draw(Cp, A, [(sd[0] + sd[1]) / 2, sd[1]]);
+  penAt(pencil, t, [{ P: LINE_L, Q: LINE_R, span: T.line }, { P: B, Q: B, span: T.dotB, lead: 0.3 }, { P: B, Q: Cp, span: T.sideBC },
+    { P: B, Q: A, span: [sd[0], (sd[0] + sd[1]) / 2] }, { P: Cp, Q: A, span: [(sd[0] + sd[1]) / 2, sd[1]] }]);
 }
 
-// ── 겹치는 글(HTML) ────────────────────────────────────────────────────
-const $ = (id) => document.getElementById(id);
-function fadeIO(el, t, [t0, t1], { rise = 40, inD = 0.6, outD = 0.5 } = {}) {
-  const kin = easeOut(seg(t, t0, t0 + inD)), kout = ease(seg(t, t1 - outD, t1)), k = kin * (1 - kout);
-  el.style.opacity = String(k);
-  el.style.transform = `translateY(${(1 - kin) * rise - kout * 14}px) scale(${0.97 + 0.03 * kin})`;
-  return k;
-}
-const titleEl = $("title");
-for (const line of titleEl.children) line.innerHTML = [...line.textContent].map((ch) => `<span class="ch">${ch === " " ? "&nbsp;" : ch}</span>`).join("");
-const titleChars = [...titleEl.querySelectorAll(".ch")];
-const headEl = $("head");
-let cueNow = -1, cardVis = 0;
-const subText = $("subText");
-function setCue(i) {
-  cueNow = i;
-  if (i < 0) { subText.innerHTML = ""; return; }
-  const out = [];
-  for (const part of CUES[i].sub.split(/(\{[rgbh]:[^}]*\})/)) {
-    const m = part.match(/^\{([rgbh]):([^}]*)\}$/), cls = m ? (m[1] === "h" ? " hl" : ` ${m[1]}`) : "", text = m ? m[2] : part;
-    for (const w of text.split(/(\s+)/)) if (w) out.push(w.trim() ? `<span class="w${cls}">${w}</span>` : `<span class="w"> </span>`);
-  }
-  subText.innerHTML = out.join("");
-}
-function overlays(t) {
-  // 제목: 글자마다 떠오른 뒤, 역사 카드가 오면 위로 작아진다
-  titleChars.forEach((el, i) => {
-    const k = easeOut(seg(t, 0.3 + i * 0.045, 0.9 + i * 0.045));
-    el.style.opacity = String(k);
-    el.style.transform = `translateY(${(1 - k) * 46}px) rotate(${(1 - k) * 6}deg)`;
-  });
-  const shrink = ease(seg(t, 5.6, 6.8));
-  headEl.style.transform = `translateY(${-shrink * 10}px) scale(${1 - shrink * 0.42})`;
-  headEl.style.transformOrigin = "0 0";
-  headEl.style.opacity = String(1 - 0.25 * shrink);
-
-  // 자막
-  let i = CUES.findIndex(({ t0, t1 }) => t >= t0 && t < t1);
-  if (i !== cueNow) setCue(i);
-  if (i >= 0) {
-    const { t0, t1 } = CUES[i], ws = subText.children, per = Math.min(0.09, (t1 - t0 - 1) / Math.max(1, ws.length));
-    for (let j = 0; j < ws.length; j += 1) {
-      const k = easeOut(seg(t, t0 + j * per, t0 + j * per + 0.35)), out = ease(seg(t, t1 - 0.35, t1));
-      ws[j].style.opacity = String(k * (1 - out));
-      ws[j].style.transform = `translateY(${(1 - k) * 18}px)`;
-    }
-  }
-  // 카드
-  cardVis = Math.max(fadeIO($("history"), t, T.history), fadeIO($("tipGrip"), t, [26.0, 34.4]), fadeIO($("tipArc"), t, [41.0, 54.2]), fadeIO($("tipEuclid8"), t, [64.4, 68.0]), fadeIO($("rule"), t, T.rule));
-  fadeIO($("ineqOk"), t, [T.rule[0] + 1.6, T.rule[1] + 1], { rise: 26 });
-  fadeIO($("ineqNo"), t, [T.rule[0] + 3.4, T.rule[1] + 1], { rise: 26 });
-  cardVis = Math.max(cardVis, fadeIO($("outro"), t, [T.outro[0], T.outro[1] + 2], { rise: 60, inD: 0.9 }));
-  const steps = $("outro").querySelectorAll("li");
-  steps.forEach((li, j) => { const k = easeOut(seg(t, T.outro[0] + 1.4 + j * 0.45, T.outro[0] + 2.0 + j * 0.45)); li.style.opacity = String(k); li.style.transform = `translateX(${(1 - k) * 40}px)`; });
-  // 역사 카드 그림: 호 → 삼각형 순으로 그려진다
-  const fig = $("history").querySelector("svg");
-  for (const [sel, a0, a1] of [[".hf-base", 7.4, 8.4], [".hf-arc-c", 8.4, 9.6], [".hf-arc-b", 9.4, 10.6], [".hf-tri", 10.6, 12.4]]) {
-    const p = fig.querySelector(sel), L = p.getTotalLength();
-    p.style.strokeDasharray = sel.includes("arc") ? "6 8" : `${L}`;
-    p.style.strokeDashoffset = sel.includes("arc") ? "0" : `${L * (1 - ease(seg(t, a0, a1)))}`;
-    p.style.opacity = sel.includes("arc") ? String(ease(seg(t, a0, a1))) : "1";
-  }
-}
+const overlay = makeOverlay(CUES);
 
 // ── 3D 이름표 ───────────────────────────────────────────────────────────
 function labels(t) {
   const L = S.labels;
   L.beginFrame();
-  // 분해도 부품 이름
-  const ex = 1 - ease(seg(t, T.explode[1] - 1.2, T.explode[1]));
-  const exIn = easeOut(seg(t, 0.8, 1.6));
-  if (ex * exIn > 0.01) {
-    const parts = [["grip", "손잡이 · 돌리는 곳", false, 150, -10], ["hub", "경첩 · 벌린 폭을 지킨다", false, 190, 30], ["needle", "바늘 · 중심을 박는다", true, -170, 0], ["pencil", "연필심 · 호를 긋는다", true, 160, 0]];
-    parts.forEach(([n, text, tip, dx, dy], j) => {
-      const v = compass.partAt(n, tip);
-      const k = easeOut(seg(t, 1.0 + j * 0.25, 1.6 + j * 0.25)) * ex;
-      L.show(`part-${n}`, text, { x: v.x, y: v.y, z: v.z }, { k, cls: "part", dx, dy });
-    });
-  }
+  explodeLabels(L, compass, t, T.explode);
   // 막대 길이
   for (const [k, R] of Object.entries(RODS)) {
-    const len = rodLength(k, t), show = Math.max(easeOut(seg(t, 15.0, 16.0)) * (1 - ease(seg(t, 56, 57))), easeOut(seg(t, 68.6, 69.4)) * (1 - ease(seg(t, 79.4, 80.2)))) * (1 - cardVis);
+    const len = rodLength(k, t), show = Math.max(easeOut(seg(t, 15.0, 16.0)) * (1 - ease(seg(t, 56, 57))), easeOut(seg(t, 68.6, 69.4)) * (1 - ease(seg(t, 79.4, 80.2)))) * (1 - overlay.cardVis);
     const shown = k === "a" ? a : Math.round(len * 10) / 10;
     L.show(`rod-${k}`, "", { x: R.x0 + len + 1.15, y: 0.3, z: R.z }, { k: show, cls: `len ${R.cls}` });
     const el = L.items.get(`rod-${k}`);
     const html = `<b>${R.name}</b> = ${Number.isInteger(shown) ? shown : shown.toFixed(1)}cm`;
     if (el.innerHTML !== html) el.innerHTML = html;
   }
-  const first = 1 - ease(seg(t, ...T.clear));
-  L.show("B", "B", { x: B.x - 0.45, z: B.z + 0.55 }, { k: easeOut(seg(t, ...T.dotB)), cls: "pt" });
-  L.show("C", "C", { x: Cp.x + 0.45, z: Cp.z + 0.55 }, { k: easeOut(seg(t, T.swingC[1], T.swingC[1] + 0.6)), cls: "pt" });
-  L.show("A", "A", { x: A.x, z: A.z - 0.6 }, { k: easeOut(seg(t, ...T.glowA)) * first, cls: "pt" });
+  const first = 1 - ease(seg(t, ...T.clear)) + ease(seg(t, T.outro[0], T.outro[0] + 1.2));
+  pointLabels(L, [["B", "B", B, easeOut(seg(t, ...T.dotB)), -0.45, 0.55], ["C", "C", Cp, easeOut(seg(t, T.swingC[1], T.swingC[1] + 0.6)), 0.45, 0.55], ["A", "A", A, easeOut(seg(t, ...T.glowA)) * first, 0, -0.6]]);
   const pulse = seg(t, T.glowA[0], T.glowA[1] + 1.6);
   if (pulse > 0 && pulse < 1) L.show("glowA", "", A, { k: Math.sin(pulse * Math.PI), cls: "glow" });
-  L.show("A2", "A′", { x: A2.x, z: A2.z + 0.65 }, { k: easeOut(seg(t, T.extend[1], T.extend[1] + 1)) * first, cls: "pt" });
+  pointLabels(L, [["A2", "A′", A2, easeOut(seg(t, T.extend[1], T.extend[1] + 1)) * first, 0, 0.65]]);
   L.show("gap", "닿지 않아요", { x: 0, y: 0.1, z: B.z - 1.1 }, { k: easeOut(seg(t, ...T.gap)) * (1 - ease(seg(t, T.rule[0], T.rule[0] + 0.6))), cls: "gap" });
   L.endFrame();
 }
@@ -331,18 +195,16 @@ function render(t) {
   // 분해도일 때 천천히 돈다
   if (st.explode > 0.001) compass.object.rotation.y += st.explode * (0.5 + t * 0.18);
   for (const k of Object.keys(RODS)) rods[k].setLength(rodLength(k, t));
-  rulerAt(t); pencilAt(t);
+  toolsAt(t);
   const fk = ease(seg(t, ...T.fold));
-  fold.visible = t > T.fold[0] - 0.2 && t < T.clear[0];
+  fold.visible = t > T.fold[0] - 0.2 && t < T.clear[0] + 0.3;
   fold.rotation.x = -Math.PI * fk;
   fold.position.y = 0.02 + Math.sin(Math.PI * fk) * 0.05;
   paintPaper(t);
   aimCamera(S.camera, shotAt(SHOTS, t));
   S.renderer.render(S.scene, S.camera);
-  overlays(t);
+  overlay.update(t);
   labels(t);
 }
 
-await document.fonts.ready;
-const voices = new URLSearchParams(location.search).get("voice") === "0" ? CUES.map(() => null) : await loadVoice(CUES);
-runFilm({ duration: DURATION, render, warp: voiceWarp(CUES, voices, DURATION) });
+startFilm({ cues: CUES, duration: DURATION, render });
