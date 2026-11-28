@@ -369,6 +369,22 @@ class LabelLayer {
     el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${0.85 + 0.15 * easeOut(clamp(k))})`;
     el.dataset.on = "1";
   }
+  // 반짝이는 별(점이 생기거나 그림 한 장면이 끝날 때): k 0→1 동안 커졌다 사라지며 반 바퀴 돈다. 시간 t의 순수 함수
+  glint(id, p, k, { size = 1 } = {}) {
+    if (k <= 0 || k >= 1) return;
+    let el = this.items.get(id);
+    if (!el) {
+      el = document.createElement("div"); el.className = "film-glint"; el.setAttribute("aria-hidden", "true");
+      el.innerHTML = '<svg viewBox="-50 -50 100 100"><circle r="20" class="g-halo"/><path class="g-ray" d="M0-50C3-7 7-3 50 0C7 3 3 7 0 50C-3 7-7 3-50 0C-7-3-3-7 0-50Z"/><path class="g-ray2" transform="rotate(45) scale(.46)" d="M0-50C3-7 7-3 50 0C7 3 3 7 0 50C-3 7-7 3-50 0C-7-3-3-7 0-50Z"/><circle r="5" class="g-core"/></svg>';
+      this.root.append(el); this.items.set(id, el);
+    }
+    this.v.set(p.x, p.y ?? 0.05, p.z).project(this.camera);
+    const x = (this.v.x * 0.5 + 0.5) * this.w, y = (-this.v.y * 0.5 + 0.5) * this.h;
+    const s = Math.sin(Math.PI * k) ** 0.8 * size;
+    el.style.opacity = String(clamp(Math.sin(Math.PI * k) * 1.4));
+    el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${(k * 120).toFixed(1)}deg) scale(${s.toFixed(3)})`;
+    el.dataset.on = "1";
+  }
   beginFrame() { for (const el of this.items.values()) el.dataset.on = "0"; }
   endFrame() { for (const el of this.items.values()) if (el.dataset.on === "0") el.style.opacity = "0"; }
 }
