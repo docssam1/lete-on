@@ -4,7 +4,7 @@
 // 수학사·꿀팁 카드 · 「다른 모양으로」 저절로 보기 · 정리 카드 · 독쌤 목소리(대사 id fcf-<권>-<논증>-…)
 import { figure } from "../proof-board.js?v=20261115c";
 import { THREE, createStage, aimCamera, blendShot } from "./film-engine.js?v=20261128u";
-import { createFigure3D } from "./figure3d.js?v=20261128w";
+import { createFigure3D } from "./figure3d.js?v=20261128y";
 import { $, makeOverlay, startFilm, clamp, seg, ease, easeOut, lerp } from "./film-kit.js?v=20261128u";
 import { buildProofFilm, PROOF_BOOKS, PROOF_TAGS, CUSTOM_FILMS } from "./proof-film-script.js?v=20261128a";
 
@@ -64,9 +64,10 @@ const BOX = (() => {
     for (const m of svg.matchAll(/x2="([\d.-]+)" y2="([\d.-]+)"/g)) put(Number(m[1]), Number(m[2]));
     for (const m of svg.matchAll(/d="M([\d.-]+) ([\d.-]+)/g)) put(Number(m[1]), Number(m[2]));
     // 글자는 폭까지(오른쪽 끝 식이 화면 밖으로 잘리지 않게)
-    for (const m of svg.matchAll(/<text x="([\d.-]+)" y="([\d.-]+)"([^>]*)>([^<]*)<\/text>/g)) {
-      const x = Number(m[1]), y = Number(m[2]), fs = Number((m[3].match(/font-size(?:="|:)([\d.]+)/) || [])[1] || 18);
-      const w = [...m[4]].reduce((t, ch) => t + (/[\x20-\x7e]/.test(ch) ? 0.58 : 1) * fs, 0) * 1.05, an = (m[3].match(/text-anchor="(\w+)"/) || [])[1] || "middle";
+    for (const m of svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)) {
+      const x = Number((m[1].match(/\sx="([\d.-]+)"/) || [])[1]), y = Number((m[1].match(/\sy="([\d.-]+)"/) || [])[1]), fs = Number((m[1].match(/font-size(?:="|:)([\d.]+)/) || [])[1] || 18);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      const w = [...m[2]].reduce((t, ch) => t + (/[\x20-\x7e]/.test(ch) ? 0.58 : 1) * fs, 0) * 1.05, an = (m[1].match(/text-anchor="(\w+)"/) || [])[1] || "middle";
       const xa = an === "start" ? x : an === "end" ? x - w : x - w / 2;
       put(xa, y - fs * 0.6); put(xa + w, y + fs * 0.6);
     }

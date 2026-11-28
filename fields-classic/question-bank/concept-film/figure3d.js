@@ -122,9 +122,15 @@ export function createFigure3D(scene, { W, H, FW, FH, stage }) {
       const pts = []; for (let i = 0; i <= 16; i += 1) { const t = i / 16; pts.push({ x: (1 - t) ** 2 * x0 + 2 * (1 - t) * t * qx + t * t * x1, y: (1 - t) ** 2 * y0 + 2 * (1 - t) * t * qy + t * t * y1 }); }
       stroke(pts, { stroke: col, w: 1.6, dash, opacity: gop });
     }
-    for (const m of svg.matchAll(/<text x="([\d.-]+)" y="([\d.-]+)"[^>]*?(?:fill:([^;"]+)|fill="([^"]+)")[^>]*>([^<]*)<\/text>/g)) {
-      const size = Number((m[0].match(/font-size:([\d.]+)px/) || [])[1] || 18);
-      label({ x: Number(m[1]), y: Number(m[2]) }, m[5].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"'), { size: size / 1.25, color: m[3] || m[4], opacity: gop });
+    // 글자: 속성 차례가 다를 수 있다(길이 표시는 stroke·paint-order가 x·y 앞에 붙는다) — 속성을 따로 읽는다
+    for (const m of svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)) {
+      const at = m[1], num = (re) => { const v = at.match(re); return v ? Number(v[1]) : NaN; };
+      const x = num(/\sx="([\d.-]+)"/), y = num(/\sy="([\d.-]+)"/);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      const size = num(/font-size(?::|=")([\d.]+)/) || 18;
+      const color = (at.match(/[;"\s]fill:([^;"]+)/) || at.match(/\sfill="([^"]+)"/) || [])[1] || "#26324a";
+      const anchor = (at.match(/text-anchor="(\w+)"/) || [])[1] || "middle";
+      label({ x, y }, m[2].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"'), { size: size / 1.25, color, anchor, opacity: gop });
     }
   }
 
