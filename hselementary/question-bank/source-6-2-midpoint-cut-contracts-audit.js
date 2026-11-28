@@ -2,8 +2,10 @@
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto"), vm = require("node:vm");
 const models = require("./source-6-2-midpoint-cut-models.js"), contracts = require("./source-6-2-midpoint-cut-contracts.js");
 const id = "6-2-u3-e4-example-1", pool = [3, 2, 4];
-const root = process.env.HSE_MIDPOINT_SOURCE_EVIDENCE_DIR;
-assert(typeof root === "string" && /^E:[/\\]/i.test(root) && path.win32.isAbsolute(root), "Set an explicit E: source evidence directory");
+// 2026-11-29: E: 전용 검사 대신 공용 도우미(HSE_MIDPOINT_SOURCE_EVIDENCE_DIR 또는 HSE_EVIDENCE_ROOT/plane-cut, 저장소 밖 절대 경로).
+// Mac 증거는 hselementary/question-bank/audit-evidence/plane-cut/build.cjs 로 만든다.
+const { evidenceDir, xmlParserPath } = require("./audit-evidence-path.js");
+const root = evidenceDir("HSE_MIDPOINT_SOURCE_EVIDENCE_DIR", "plane-cut");
 const evidence = path.join(root, "midpoints-design"), clone = value => JSON.parse(JSON.stringify(value));
 const sha = file => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 const read = file => JSON.parse(fs.readFileSync(path.join(evidence, file), "utf8"));
@@ -101,7 +103,7 @@ function parseMarkup(text) {
   if (!xml) {
     try { xml = require("xml-js"); } catch (error) {
       if (error.code !== "MODULE_NOT_FOUND") throw error;
-      xml = require(process.env.HSE_XML_PARSER_PATH || path.join(process.env.USERPROFILE || "", ".cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/xml-js"));
+      xml = require(xmlParserPath());
     }
   }
   return xml.xml2js(`<audit-root>${text}</audit-root>`, { compact: false }).elements[0];
