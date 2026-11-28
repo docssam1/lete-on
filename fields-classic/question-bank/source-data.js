@@ -15,6 +15,7 @@ import { COURSE2_G2_TYPE_ROWS, COURSE2_G2_GUIDES } from "./course2-g2-generators
 import { COURSE2_G3_TYPE_ROWS, COURSE2_G3_GUIDES } from "./course2-g3-generators.js?v=20261124h";
 import { COURSE2_G4_TYPE_ROWS, COURSE2_G4_GUIDES } from "./course2-g4-generators.js?v=20261128g";
 import { COURSE3_G1_TYPE_ROWS, COURSE3_G1_GUIDES } from "./course3-g1-generators.js?v=20261129d";
+import { COURSE3_G2_TYPE_ROWS, COURSE3_G2_GUIDES } from "./course3-g2-generators.js?v=20261129e";
 import { COURSE2_G5_TYPE_ROWS, COURSE2_G5_GUIDES } from "./course2-g5-generators.js?v=20261124h";
 import { COURSE2_A1_TYPE_ROWS, COURSE2_A1_GUIDES } from "./course2-a1-generators.js?v=20261122zi";
 import { COURSE2_A2_TYPE_ROWS, COURSE2_A2_GUIDES } from "./course2-a2-generators.js?v=20261123c";
@@ -1205,6 +1206,7 @@ TYPES.push(...COURSE2_A4_TYPE_ROWS.map(([id, domain, middle, label, generator]) 
 TYPES.push(...COURSE2_A5_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 2, sourceMatched: true, textbookSource: "2과정 A5 · 문제 번호별 대조" })));
 // 3과정 G1 유형(course3-g1-generators.js, 교재 N20 신판)
 TYPES.push(...COURSE3_G1_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 G1 · 문제 번호별 대조" })));
+TYPES.push(...COURSE3_G2_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 G2 · 문제 번호별 대조" })));
 
 const byId = Object.fromEntries(TYPES.map((item) => [item.id, item]));
 const domainById = Object.fromEntries(DOMAINS.map((item) => [item.id, item]));
@@ -2102,6 +2104,7 @@ const TEXTBOOK_CONCEPT_GUIDES = Object.freeze({
   ...COURSE2_G3_GUIDES,
   ...COURSE2_G4_GUIDES,
   ...COURSE3_G1_GUIDES,
+  ...COURSE3_G2_GUIDES,
   ...COURSE2_G5_GUIDES,
   ...COURSE2_A1_GUIDES,
   ...COURSE2_A2_GUIDES,
@@ -5086,10 +5089,52 @@ const C3_G1_UNITS = [
     ["practice", 1, [11, 12], "c3-hourglass-area"], ["practice", 1, [16, 17, 18, 19, 20, 21, 22, 23, 24], "c3-hourglass-ratio"]
   ])
 ];
+// ── 3과정 G2 「원과 사이클로이드」(N20) — 원주율이 들어가는 답은 π를 남긴 꼴
+const C3_G2_UNITS = [
+  c2Unit("원과 부채꼴", [4, 6], [6, 6], 6, 23, [
+    ["activity", 1, [1, 2, 3, 4], "c3-circle-measure"], ["check", 1, [1, 2, 3, 4, 5, 6], "c3-circle-measure"],
+    ["activity", 2, [1, 2, 3, 4, 6], "c3-sector-measure"], ["activity", 2, [5], "c3-centers-sectors"],
+    ["check", 2, [1, 2, 4, 5], "c3-rotate-sweep"], ["check", 2, [3, 6], "c3-sector-measure"],
+    ["advanced", 1, [1], "c3-circle-measure"], ["advanced", 1, [2, 3, 4], "c3-sector-measure"], ["advanced", 1, [5], "c3-rotate-sweep"], ["advanced", 1, [6], "c3-equal-area-shift"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7, 8, 9], "c3-circle-measure"], ["practice", 1, [10, 14], "c3-centers-sectors"], ["practice", 1, [11, 12, 13, 20, 21, 22, 23], "c3-sector-measure"],
+    ["practice", 1, [15, 16, 17, 18, 19], "c3-rotate-sweep"]
+  ]),
+  c2Unit("사이클로이드", [8, 7], [6, 4], 6, 22, [
+    ["activity", 1, [1, 2, 3, 4], "c3-rolling-circle"], ["activity", 1, [5, 7, 8], "c3-tether-area"], ["activity", 1, [6], "c3-rolling-rectangle"],
+    ["check", 1, [1, 2, 3], "c3-band-tie"], ["check", 1, [4, 5, 6], "c3-circle-path-area"],
+    ["activity", 2, [1, 2, 3], "c3-equal-area-shift"], ["activity", 2, [4, 5, 6, 7], "c3-curved-region"],
+    ["check", 2, [1, 2, 3, 4], "c3-curved-region"],
+    ["advanced", 1, [1, 2, 4], "c3-curved-region"], ["advanced", 1, [3, 6], "c3-equal-area-shift"], ["advanced", 1, [5], "c3-circle-path-area"],
+    ["practice", 1, [1, 2], "c3-rolling-circle"], ["practice", 1, [3], "c3-rolling-rectangle"], ["practice", 1, [4, 5, 6], "c3-tether-area"], ["practice", 1, [7, 10, 11, 12], "c3-circle-path-area"],
+    ["practice", 1, [8, 9], "c3-band-tie"], ["practice", 1, [13, 14, 15], "c3-equal-area-shift"], ["practice", 1, [16, 17, 18, 19, 20, 21, 22], "c3-curved-region"]
+  ]),
+  c2Unit("삼각형의 외심과 내심", [9, 8, 3], [6, 6, 6], 6, 30, [
+    ["activity", 1, [1, 2, 3, 4, 5, 6, 7, 8, 9], "c3-circumcenter-angle"],
+    ["check", 1, [1, 2, 3], "c3-circumcenter-angle"], ["check", 1, [4, 5, 6], "c3-circumcenter-right"],
+    ["activity", 2, [1], "c3-tangent-length"], ["activity", 2, [2, 3, 4, 5, 6, 7, 8], "c3-incenter-angle"],
+    ["check", 2, [1, 2, 3, 6], "c3-incircle-radius"], ["check", 2, [4, 5], "c3-incenter-angle"],
+    ["activity", 3, [1, 2, 3], "c3-excenter-angle"], ["check", 3, [1, 2, 3, 4, 5, 6], "c3-excenter-angle"],
+    ["advanced", 1, [1, 4], "c3-incenter-angle"], ["advanced", 1, [2, 6], "c3-excenter-angle"], ["advanced", 1, [3, 5], "c3-incircle-radius"],
+    ["practice", 1, [1, 2, 3, 4, 5, 10], "c3-circumcenter-angle"], ["practice", 1, [6, 7, 8, 9], "c3-circumcenter-right"], ["practice", 1, [11], "c3-tangent-length"],
+    ["practice", 1, [12, 14, 16, 17, 18, 20, 21], "c3-incenter-angle"], ["practice", 1, [13, 15, 19, 22, 23, 24], "c3-incircle-radius"], ["practice", 1, [25, 26, 27, 28, 29, 30], "c3-excenter-angle"]
+  ]),
+  c2Unit("히포크라테스의 초승달", [5, 4, 6], [4, 3, 4], 5, 24, [
+    ["activity", 1, [1, 3, 4, 5], "c3-pythagoras-squares"], ["activity", 1, [2], "c3-pythagoras-length"],
+    ["check", 1, [1, 2, 3, 4], "c3-pythagoras-length"],
+    ["activity", 2, [1, 4], "c3-right-altitude"], ["activity", 2, [2, 3], "c3-pythagoras-length"],
+    ["check", 2, [1, 2, 3], "c3-right-altitude"],
+    ["activity", 3, [1, 2, 3, 4, 5, 6], "c3-hippocrates-lune"], ["check", 3, [1, 2, 3, 4], "c3-hippocrates-lune"],
+    ["advanced", 1, [1, 2], "c3-pythagoras-length"], ["advanced", 1, [3, 4, 5], "c3-hippocrates-lune"],
+    ["practice", 1, [1, 2, 3], "c3-pythagoras-squares"], ["practice", 1, [4, 5, 6, 7, 8, 9, 10, 11, 12], "c3-pythagoras-length"], ["practice", 1, [13, 14, 15], "c3-right-altitude"],
+    ["practice", 1, [16, 17, 18, 19, 20, 21, 22, 23, 24], "c3-hippocrates-lune"]
+  ])
+];
 // 3과정 권 목록(2과정과 같은 화면을 쓴다 — 권 id course-03-…, course: 3). 만든 권만 싣는다.
 export const COURSE3_CURRICULUM = [
   { id: "course-03-g1", course: 3, label: "G1", title: "합동과 닮음", units: C3_G1_UNITS,
-    source: { textbook: "3과정 G1 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=g1", goldenBellIncluded: false } }
+    source: { textbook: "3과정 G1 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=g1", goldenBellIncluded: false } },
+  { id: "course-03-g2", course: 3, label: "G2", title: "원과 사이클로이드", units: C3_G2_UNITS,
+    source: { textbook: "3과정 G2 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=g2", goldenBellIncluded: false } }
 ];
 export const bookById = (id) => CURRICULUM.find((book) => book.id === id) || COURSE2_CURRICULUM.find((book) => book.id === id) || COURSE3_CURRICULUM.find((book) => book.id === id) || null;
 // 진도표·「계획대로 가는지」가 잇는 권 차례 — 1과정 10권 뒤에 2과정을 기하·대수 번갈아 G1 → A1 → G2 → … → A5
