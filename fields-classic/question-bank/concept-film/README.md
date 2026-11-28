@@ -4,7 +4,13 @@
 **본판은 웹 페이지 자체**(브라우저가 실시간으로 그리고 독쌤 목소리를 튼다 — 덱·사이트에 그대로 넣는다). MP4는 유튜브·카톡 공유가 필요할 때만 굽는다.
 카메라는 그리는 동안 움직이지 않는다(원장 2026-11-28 「과정 완료 전 화면이 크게 움직이니 과정을 다 못 봐」) — `SHOTS`의 옮기기는 그리기가 없는 틈에만. 3D 컴퍼스·막대·자가 종이 위에서 실제로 작도하고, 그 위에 자막·수학사 카드·강의 꿀팁이 모션 그래픽으로 얹힌다.
 
-- 시범: `sss.html` — 세 변의 길이로 삼각형 작도(2과정 G4 1단원). 유클리드 『원론』 1권 명제 22(작도) · 20(두 변의 합이 나머지보다 큼) · 8(세 변이 같으면 포개어 겹침).
+- 영상(2과정 G4 1단원 작도 셋, 사고력 문제은행 2과정 G4 「개념 모아 보기」의 「개념 영상」 칩 — `course2-list.js FILMS`):
+  - `sss.html` 세 변의 길이로 삼각형 — 『원론』 1권 명제 22(작도) · 20(두 변의 합 > 나머지) · 8(세 변이 같으면 포개어 겹침)
+  - `pb.html` 선분의 수직이등분선 — 명제 1(정삼각형, 『원론』 맨 첫 문제) · 10(선분 이등분), 생활 속 「두 집에서 같은 거리」
+  - `ab.html` 각의 이등분선 — 명제 9(각 이등분, 정삼각형을 씀), 각의 삼등분은 자와 컴퍼스로 불가능(방첼, 1837)
+- 공용 도구 `film-kit.js`: 겹치는 글은 html의 `data-show` · `data-in` · `data-draw` · `data-fadein`에 시각을 적으면 움직인다. 컴퍼스 동작 `C.open/move/swing/turn`, 그은 만큼만 호 `arcTrace`, 자 `rulerAt`, 연필 `penAt`, 접는 판 `makeFlap`, 직각·같은 길이 표시.
+- 대사는 영상마다 `<id>-script.js`(자막 sub + 독쌤 say). 고치면 `node fields-classic/question-bank/tools/concept-film/export-voice.mjs` → 맥미니 `scripts/local/omnivoice-docssam-film.command`.
+- 새 영상 = `<id>-script.js` + `<id>.html` + `<id>.js` 세 파일, `export-voice.mjs FILMS`와 `course2-list.js FILMS`에 한 줄씩.
 - 엔진: `film-engine.js` — 무대(Three.js r184, `world-explorer/vendor`), 종이(결 있는 캔버스 + 연필 자국), 제도용 컴퍼스(경첩 금테·홈 파인 손잡이·바늘·흑연심, 펼친 그림 `explode`), 광택 막대, 아크릴 자, 3D 자리 이름표, 카메라 이음, 재생기.
 - 모양: `film.css` — 어두운 책상 + 금색 강조, 유리 카드, 낱말마다 떠오르는 자막. 글꼴은 Pretendard(수의 마법 폴더의 가변 글꼴) + Noto Serif KR(카드 제목).
 
