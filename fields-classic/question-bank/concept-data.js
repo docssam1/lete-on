@@ -799,7 +799,7 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     "그림 모양이 다른데 같은 값을 주거나 아직 모르는 도형을 먼저 계산하지 않았는지 확인합니다.",
     [book2Evidence("양팔저울", 2, [1, 2, 3, 4])]
   ),
-  "repeating-number-sequence": sourceLesson(
+  "repeating-sequence-three-parts-b2": sourceLesson(
     "concept:pattern:shortest-number-repeat-unit",
     [
       beat("find-cycle-restart", "처음 수가 다시 나오는 곳을 찾아요", "수열의 처음 수가 같은 순서로 다시 나타나는 위치를 표시합니다."),
@@ -809,17 +809,17 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     "우연히 같은 수 하나만 보고 반복마디를 정하거나 묶음의 시작 위치를 바꾸지 않았는지 확인합니다.",
     [book2Evidence("규칙찾기와 수열", 1, [1])]
   ),
-  "repeating-symbol-sequence": sourceLesson(
-    "concept:pattern:multi-attribute-repeat-unit",
+  "stone-run-pattern-b2": sourceLesson(
+    "concept:pattern:shortest-number-repeat-unit",
     [
-      beat("separate-pattern-features", "모양·색·개수를 따로 봐요", "그림마다 모양, 색, 개수가 어떤 순서로 변하는지 각각 한 줄로 적습니다."),
-      beat("align-feature-cycles", "두 반복마디를 함께 맞춰요", "각 반복마디가 처음 상태로 함께 돌아오는 위치를 찾아 하나의 큰 마디로 묶습니다."),
-      beat("compose-next-symbol", "다음 그림을 합쳐 만들어요", "다음 위치의 모양과 색 또는 개수를 각각 찾은 뒤 한 그림으로 합칩니다.")
+      beat("group-same-color-runs", "같은 색끼리 묶어요", "검은 돌과 흰 돌이 몇 개씩 이어지는지 묶음으로 적습니다."),
+      beat("find-run-cycle", "되풀이되는 마디를 찾아요", "묶음의 차례가 처음과 똑같이 다시 시작되는 곳까지를 한 마디로 정합니다."),
+      beat("continue-run-cycle", "다음 자리를 마디에서 읽어요", "마지막 돌이 마디의 몇 번째인지 보고 그 다음 돌의 색을 정합니다.")
     ],
-    "모양 규칙만 맞고 색이나 개수 규칙은 틀린 그림을 고르지 않았는지 확인합니다.",
+    "돌 한두 개만 보고 마디를 짧게 정하거나 묶음의 개수를 잘못 세지 않았는지 확인합니다.",
     [book2Evidence("규칙찾기와 수열", 1, [2])]
   ),
-  "matchstick-shared-polygon-growth": sourceLesson(
+  "matchstick-growth-table-b2": sourceLesson(
     "concept:pattern:shared-edge-linear-growth",
     [
       beat("count-first-polygon", "첫 모양의 성냥개비를 세어요", "다각형 하나를 만드는 데 필요한 성냥개비 수를 빠짐없이 셉니다."),
@@ -829,25 +829,15 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     "다각형마다 모든 변을 다시 세어 맞닿은 변을 두 번 세지 않았는지 확인합니다.",
     [book2Evidence("규칙찾기와 수열", 2, [1, 2])]
   ),
-  "triangular-stone-growth": sourceLesson(
-    "concept:pattern:triangular-two-color-count",
-    [
-      beat("read-triangle-rows", "삼각형의 줄 수를 확인해요", "해당 단계에서 위부터 각 줄에 놓인 바둑돌 수를 차례로 적습니다."),
-      beat("count-triangle-colors", "두 색을 따로 세어요", "줄마다 검은 돌과 흰 돌을 구분해 각각의 개수를 모두 더합니다."),
-      beat("compare-triangle-colors", "두 개수의 차를 구해요", "더 많은 색의 수에서 적은 색의 수를 빼고 두 색의 합이 전체와 같은지도 확인합니다.")
-    ],
-    "삼각형의 전체 수만 세고 색의 배치를 무시하거나 두 색의 차를 반대로 쓰지 않았는지 확인합니다.",
-    [book2Evidence("규칙찾기와 수열", 2, [3])]
-  ),
-  "square-border-stone-growth": sourceLesson(
+  "stone-overtake-table-b2": sourceLesson(
     "concept:pattern:square-border-interior-count",
     [
-      beat("find-square-side", "네모의 한 변 길이를 찾아요", "단계가 커질 때 한 변에 놓이는 바둑돌 수가 어떻게 늘어나는지 확인합니다."),
-      beat("count-border-interior", "테두리와 안쪽을 나눠 세어요", "모서리를 한 번씩만 세어 테두리 돌 수를 구하고 안쪽 정사각형의 돌을 따로 셉니다."),
-      beat("compare-square-colors", "두 색의 수를 비교해요", "테두리와 안쪽의 색별 개수를 비교하고 둘을 더해 전체 칸 수와 같은지 확인합니다.")
+      beat("count-border-stones", "테두리 돌을 세어요", "바깥 테두리에 놓인 검은 돌을 모서리를 한 번씩만 세어 단계마다 적습니다."),
+      beat("count-inside-stones", "안쪽 돌을 따로 세어요", "테두리 안에 놓인 흰 돌을 단계마다 세어 아래 줄에 적습니다."),
+      beat("compare-two-rows", "두 줄을 나란히 견줘요", "테두리는 같은 수만큼, 안쪽은 점점 더 많이 늘어나므로 흰 돌이 처음 더 많아지는 단계를 찾습니다.")
     ],
-    "테두리 네 변의 모서리를 두 번 세거나 안쪽 칸까지 테두리로 세지 않았는지 확인합니다.",
-    [book2Evidence("규칙찾기와 수열", 2, [4])]
+    "테두리 모서리를 두 번 세거나 안쪽 칸까지 테두리로 세지 않았는지 확인합니다.",
+    [book2Evidence("규칙찾기와 수열", 2, [3, 4])]
   ),
   "number-grid-row-rule": sourceLesson(
     "concept:number:uniform-row-operation",
@@ -857,9 +847,9 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
       beat("solve-hidden-row-cell", "빈 줄에도 같은 순서를 써요", "남은 한 계산 순서를 마지막 줄에 적용해 빈칸의 수를 구하고 전체 줄을 검산합니다.")
     ],
     "줄마다 다른 계산을 사용하거나 수의 순서를 바꿔 우연히 맞는 답을 고르지 않았는지 확인합니다.",
-    [book2Evidence("약속과 스도쿠", 1, [4, 5, 6])]
+    [book2Evidence("약속과 스도쿠", 1, [5, 6])]
   ),
-  "two-digit-compose-rule": sourceLesson(
+  "compose-two-figures-b2": sourceLesson(
     "concept:number:compose-two-digit-operation",
     [
       beat("compose-place-values", "숫자로 두 자리 수를 만들어요", "그림의 순서를 읽어 앞 숫자는 십의 자리, 뒤 숫자는 일의 자리에 놓습니다."),
@@ -867,7 +857,7 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
       beat("calculate-composed-numbers", "새 두 수를 계산해요", "마지막 그림의 두 자리 수를 정확히 적고 같은 계산을 한 뒤 자리별로 검산합니다.")
     ],
     "두 숫자를 더한 값을 두 자리 수로 잘못 읽거나 십의 자리와 일의 자리를 바꾸지 않았는지 확인합니다.",
-    [book2Evidence("약속과 스도쿠", 1, [2, 3])]
+    [book2Evidence("약속과 스도쿠", 1, [2])]
   ),
   "sudoku-fill-three-row-column-b2": sourceLesson(
     "concept:logic:latin-row-column-three",
@@ -897,7 +887,7 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
       beat("check-complete-composition", "겹침과 빈틈을 확인해요", "모든 조각을 사용했는지, 서로 겹치지 않는지, 바깥선 안에 빈틈없이 들어갔는지 검산합니다.")
     ],
     "조각의 크기를 늘리거나 줄여 모양에 맞추거나, 빈틈과 겹침을 확인하지 않고 완성했다고 하지 않았는지 살펴봅니다.",
-    [book3Evidence("단위넓이와 분수", 1, [1, 2, 3])]
+    [book3Evidence("단위넓이와 분수", 1, [2])]
   ),
   "unit-grid-area": sourceLesson(
     "concept:geometry:unit-grid-area",
@@ -917,7 +907,7 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
       beat("write-fraction-order", "전체와 색칠한 부분을 분수로 써요", "전체 부분 수를 아래에, 색칠한 부분 수를 위에 써서 분수로 나타내고 그림과 다시 대조합니다.")
     ],
     "색칠한 부분을 분모에 쓰거나 크기가 서로 다른 부분을 같은 한 부분으로 세지 않았는지 확인합니다.",
-    [book3Evidence("단위넓이와 분수", 2, [1, 2, 3])]
+    [book3Evidence("단위넓이와 분수", 2, [1, 2])]
   ),
   "equal-partition-drawing": sourceLesson(
     "concept:geometry:equal-partition-construction",
@@ -929,15 +919,16 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     "부분의 개수만 맞추고 넓이가 다른 부분을 만들거나 경계선을 도형 밖으로 그리지 않았는지 확인합니다.",
     [book3Evidence("단위넓이와 분수", 2, [4])]
   ),
-  "folded-strip-length": sourceLesson(
+  // 2단원 활동 1-1은 한 칸 폭 띠를 반의 반 바퀴로 꺾어 접은 꼴(folded-tape-one-fold-b3)로 옮겼다 — 수업도 그 유형으로.
+  "folded-tape-one-fold-b3": sourceLesson(
     "concept:geometry:folded-strip-total-length",
     [
-      beat("mark-strip-turns", "띠가 꺾이는 점을 표시해요", "모눈 위에서 띠의 방향이 바뀌는 점을 찾아 가로 구간과 세로 구간으로 나눕니다."),
-      beat("count-each-strip-segment", "각 구간의 칸 수를 세요", "구간마다 지나간 모눈 칸 수를 세고, 같은 자리를 다시 지나더라도 띠의 서로 다른 구간이면 각각 기록합니다."),
-      beat("sum-strip-segments", "모든 구간 길이를 더해요", "처음부터 끝까지 기록한 구간 길이를 모두 더하고 꺾인 구간을 빠뜨리지 않았는지 다시 따라갑니다.")
+      beat("mark-strip-turns", "띠가 꺾인 곳을 찾아요", "모눈 위에서 띠가 접혀 방향이 바뀐 모서리를 찾고, 곧은 부분과 접힌 모서리로 나눕니다."),
+      beat("count-each-strip-segment", "곧은 부분의 칸 수를 세요", "곧은 부분마다 띠가 덮은 칸 수를 세고, 접힌 모서리의 삼각형은 띠 한 칸이 반으로 겹친 자리라 한 칸으로 셉니다."),
+      beat("sum-strip-segments", "모두 더해요", "곧은 부분의 칸 수와 접힌 모서리의 칸 수를 모두 더하고, 띠의 가운데 선을 따라가며 빠뜨린 칸이 없는지 다시 따라갑니다.")
     ],
-    "두 끝점 사이의 곧은 거리만 구하거나 화면에서 겹쳐 보이는 서로 다른 구간을 한 번만 세지 않았는지 확인합니다.",
-    [book3Evidence("단위길이와 배수", 1, [1, 2])]
+    "접힌 모서리를 세지 않거나 모서리 칸을 두 번 세지 않았는지 확인합니다.",
+    [book3Evidence("단위길이와 배수", 1, [1])]
   ),
   "midpoint-number-line": sourceLesson(
     "concept:number:number-line-midpoint",
@@ -1052,24 +1043,25 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     "가로줄만 확인하거나 대각선을 빠뜨리고, 한 줄의 합을 목표로 정한 뒤 다른 줄에 적용하지 않았는지 확인합니다.",
     [book3Evidence("마법카드와 마방진", 2, [3])]
   ),
-  "tetromino-family-choice": sourceLesson(
+  // 4권 1단원 활동 1-1·1-2는 교재 대조(2026-11-28)로 「테트로미노 모두 그리기」·「같은 조각으로 정사각형 덮기」 꼴의 새 유형에 이었다.
+  "polyomino-all-draw-b4": sourceLesson(
     "concept:geometry:tetromino-connectivity-fit",
     [
-      beat("count-four-squares", "정사각형 네 개를 세어요", "같은 크기의 정사각형 네 개로 이루어진 모양인지 하나씩 세어 봅니다."),
-      beat("check-edge-connectivity", "변으로 모두 이어졌는지 봐요", "정사각형들이 꼭짓점만 닿지 않고 변으로 서로 이어지는지 확인합니다."),
-      beat("choose-disconnected-option", "변으로 모두 연결되지 않은 보기를 골라요", "네 칸이 변으로 모두 연결되지 않은 보기를 찾아 고릅니다.")
+      beat("count-four-squares", "정사각형 네 개를 변으로 이어요", "같은 크기의 정사각형 네 개가 꼭짓점만 닿지 않고 변으로 모두 이어진 모양만 테트로미노입니다."),
+      beat("sort-by-longest-row", "가장 긴 줄로 나누어 찾아요", "네 칸 한 줄, 세 칸 줄에 한 칸 붙이기, 두 칸씩 두 줄처럼 가장 긴 줄의 칸 수로 나누어 빠짐없이 그립니다."),
+      beat("merge-turned-copies", "돌리거나 뒤집어 같은 모양은 한 번만 세요", "그린 모양을 돌리거나 뒤집어 다른 모양과 꼭 겹치면 같은 것으로 보고 한 번만 셉니다.")
     ],
-    "네 칸이 변으로 모두 연결된 보기를 고르지 말고, 꼭짓점만 닿거나 떨어져 있어 변 연결이 끊긴 보기를 고릅니다.",
+    "돌리거나 뒤집으면 겹치는 모양을 다른 모양으로 두 번 세거나, 꼭짓점만 닿은 모양을 넣지 않았는지 확인합니다.",
     [book4Evidence("도형 분할과 움직이기", 1, [1])]
   ),
-  "tetromino-square-composition": sourceLesson(
+  "same-piece-rect-tiling-b4": sourceLesson(
     "concept:geometry:tetromino-connectivity-fit",
     [
-      beat("read-empty-square", "빈자리를 살펴봐요", "빈 모양의 칸 수와 서로 이어진 모양을 확인하고 조각의 변을 비교합니다."),
-      beat("rotate-piece-to-fit", "조각을 돌려 맞춰요", "조각의 크기와 칸 수는 바꾸지 않고 돌려 빈자리에 맞춥니다."),
-      beat("overlay-and-check", "포개어 빈틈을 확인해요", "맞춘 조각을 빈 모양과 포개어 빈틈이나 겹침이 없는지 살펴봅니다.")
+      beat("count-needed-pieces", "조각이 몇 개 필요한지 세요", "덮을 모양의 칸 수를 조각 한 개의 칸 수로 나누어 같은 조각이 몇 개 필요한지 구합니다."),
+      beat("cover-corner-first", "모서리 칸부터 덮어 봐요", "모서리 칸을 덮을 수 있게 조각을 돌리거나 뒤집어 놓고, 다음 빈 모서리 칸을 차례로 덮습니다."),
+      beat("find-stuck-gap", "끝까지 빈칸이 남는 조각을 찾아요", "어떻게 놓아도 덮이지 않는 칸이 남는 조각은 같은 조각만으로 그 모양을 만들 수 없습니다.")
     ],
-    "조각을 늘리거나 줄여 맞추거나, 돌린 뒤 칸 수와 연결 모양을 확인하지 않았는지 살펴봅니다.",
+    "조각의 칸 수만 맞추고 실제로 놓아 보지 않거나, 조각을 돌리거나 뒤집어 보지 않고 안 된다고 하지 않았는지 확인합니다.",
     [book4Evidence("도형 분할과 움직이기", 1, [2])]
   ),
   "rotational-partition-four": sourceLesson(
@@ -1100,7 +1092,7 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
       beat("unfold-cut-symmetry", "잘린 모양을 대칭으로 펼쳐 그려요", "접은 동작을 거꾸로 되돌리며 잘린 모양을 접은 선 반대쪽의 같은 거리에 대칭으로 그립니다.")
     ],
     "그림을 접은 선 한쪽에만 남기거나 펼칠 때 같은 거리를 지키지 않았는지 확인합니다.",
-    [evidence("색종이 접기", 1, [1]), book4Evidence("색종이 접기와 쌓기나무", 1, [1])]
+    [evidence("색종이 접기", 1, [1])]
   ),
   "fold-number-grid-one": sourceLesson(
     "concept:geometry:folded-number-cut-sum",
@@ -1182,14 +1174,15 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     "수평 저울의 양쪽이 같은 무게라는 조건을 놓치거나, 한쪽에서만 물건을 덜어 내지 않았는지 확인합니다.",
     [book4Evidence("양팔저울과 비교하기", 2, [1, 2, 3, 4])]
   ),
-  "directional-seat-placement": sourceLesson(
+  // 4권 4단원 활동 2-4는 교재 대조(2026-11-28)로 「네 자리 둥근 식탁」 꼴의 새 유형에 이었다.
+  "round-table-four-b4": sourceLesson(
     "concept:logic:relative-direction-placement",
     [
-      beat("mark-reference-seat", "기준 자리를 먼저 정해요", "자리표에서 기준이 되는 자리를 표시하고 그 자리와 가까운 칸을 살펴봅니다."),
-      beat("place-by-direction", "방향대로 차례로 배치해요", "기준 자리부터 바로 위, 아래, 왼쪽, 오른쪽 자리를 조건에 맞게 차례로 채웁니다."),
-      beat("recheck-all-seating", "모든 조건을 다시 검산해요", "완성한 자리표를 처음부터 다시 읽어 모든 사람과 방향 조건이 맞는지 확인합니다.")
+      beat("mark-reference-seat", "기준 자리를 먼저 정해요", "이름이 적힌 자리를 기준으로 삼고, 모두 식탁 가운데를 보고 앉았다는 것을 확인합니다."),
+      beat("place-by-direction", "오른쪽·왼쪽 옆을 차례로 채워요", "앉은 사람의 오른손 쪽이 오른쪽 옆이므로, 기준 자리부터 조건에 맞는 사람을 옆자리에 차례로 놓습니다."),
+      beat("recheck-all-seating", "떨어져 앉은 조건까지 검산해요", "네 자리에서 옆자리가 아니면 마주 보는 자리이므로, 완성한 자리를 처음부터 다시 읽어 모든 조건을 확인합니다.")
     ],
-    "기준 자리 없이 한 사람부터 마음대로 놓거나 대각선 자리를 위·아래·왼쪽·오른쪽으로 잘못 읽고, 마지막 검산을 빠뜨리지 않았는지 확인합니다.",
+    "오른쪽을 그림을 보는 사람 기준으로 읽거나, 떨어져 앉은 두 사람을 옆자리에 놓지 않았는지 확인합니다.",
     [book4Evidence("논리추리와 자리배치", 2, [4])]
   ),
   // 1단원 활동 1-1은 줄마다 방향을 바꾸어 쓴 넓은 수 배열(교재 대조 2026-11-25)

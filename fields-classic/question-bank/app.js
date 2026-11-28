@@ -1,6 +1,6 @@
-import { FIELDS_QUESTION_BANK_ADAPTER } from "./fields-question-bank-adapter.js?v=20261127b";
+import { FIELDS_QUESTION_BANK_ADAPTER } from "./fields-question-bank-adapter.js?v=20261128g";
 import { mathText } from "./math-markup.js?v=20261122w";
-import { GENERATORS } from "./generators.js?v=20261127b";
+import { GENERATORS } from "./generators.js?v=20261128g";
 import { saveRecord } from "./study-progress.js?v=20261117a";
 import { icon } from "./ui-icons.js?v=20261105b";
 import { learningMapForType, learningMapInlineLabel } from "./learning-map.js?v=20260821a";
@@ -28,7 +28,8 @@ const mathShown = (question, text) => (text === null || text === undefined ? tex
 // 답 그림(칸 표)이 있을 때 곁에 붙이는 답 글. 칸 표를 줄마다 「/」로 이어 적은 답(마방진 「492/357/816」·「13 8 12 1 / 3 10 6 15 / …」)은
 // 그림과 같은 수를 되풀이하고 분수처럼 읽히므로 뺀다(원장 2026-11-22 「정확한 수학 표현」). 채점용 답 값은 그대로다.
 const rowCodedAnswer = (answer) => { const a = String(answer ?? "").trim(); return /^[\d\s]+(\/[\d\s]+)+$/.test(a) && (/\s\/\s/.test(a) || (a.match(/\//g) || []).length >= 2); };
-const pictureAnswerText = (question) => (rowCodedAnswer(question.answer) ? "" : `<div class="answer-text">${mathShown(question, question.answer)}</div>`);
+// 답 그림이 표(줄마다 답을 다 적은 표)면 같은 답을 글로 한 번 더 쓰지 않는다(원장 2026-11-27 「답안 인쇄할 때 길게 한 줄로」)
+const pictureAnswerText = (question, picture = "") => (rowCodedAnswer(question.answer) || /<table[\s>]/u.test(picture) ? "" : `<div class="answer-text">${mathShown(question, question.answer)}</div>`);
 
 const {
   ageStages: AGE_STAGES,
@@ -42,7 +43,7 @@ const {
   course2Curriculum: COURSE2_CURRICULUM = [],
   textbookStages: TEXTBOOK_STAGES
 } = FIELDS_QUESTION_BANK_ADAPTER.catalog;
-// 2과정 권(본책 번호판·차시 학습지)도 같은 이름표로 찾는다. 1과정 권 목록(CURRICULUM) 화면에는 섞지 않는다.
+// 2과정 권(본책 번호판·차시 학습지)도 같은 이름표로 찾는다. 문제은행 첫 화면에서는 「과정」 단추로 1과정·2과정 권을 나눠 보인다(SHOWN_BOOKS).
 const bookById = (id) => CURRICULUM.find((book) => book.id === id) || COURSE2_CURRICULUM.find((book) => book.id === id) || null;
 const { types: TYPES, sourceItems: SOURCE_QUESTION_INDEX, typeById } = FIELDS_QUESTION_BANK_ADAPTER;
 const {
@@ -57,10 +58,37 @@ const params = new URLSearchParams(location.search);
 // 주소에 문제 목록을 통째로 실으면 인쇄 주소가 8천 자를 넘어 서버가 「URI Too Long」으로 거절했다(원장 2026-11-11)
 if (params.has("session") && !params.has("picks")) {
   const [unitText, partText, kind] = params.get("session").split("~");
-  const { sessionSheetEntries } = await import("./study-deck.js?v=20261127b");
+  const { sessionSheetEntries } = await import("./study-deck.js?v=20261128k");
   const entries = sessionSheetEntries(bookById(params.get("book")), Number(unitText), Number(partText), kind);
   if (entries) { params.set("picks", entries.picks); if (!params.has("title")) params.set("title", entries.title); }
 }
+// 문제은행 첫 화면(시험지 짜기·편집·인쇄)은 관리자와 「문제은행」 권한을 받은 승인번호만, 그 아이에게 열린 권만
+// (원장 2026-11-27 「권한을 열으면 학부모도 이 문제은행은 권별로 사용할 수 있도록」, fields-access.js bankGate).
+// 덱·유사문제·권별 테스트·입학 모의고사에서 이어지는 학습지 주소(아래 열쇠가 있는 주소)는 예전처럼 그대로 연다.
+const BANK_FLOW_KEYS = ["picks", "types", "build", "session", "as", "embed", "preview", "paper", "peek", "side", "testId", "only", "print", "week"];
+let bankBooks = null;   // null = 모든 권
+// 검사기용: 이 컴퓨터(localhost)에서 &audit=1로 열 때만 잠금을 건너뛴다 — 배포 주소에서는 듣지 않는다
+const LOCAL_AUDIT = params.has("audit") && /^(127\.0\.0\.1|localhost)$/u.test(location.hostname);
+if (!LOCAL_AUDIT && !BANK_FLOW_KEYS.some((key) => params.has(key))) {
+  const { bankGate, lockBank } = await import("./fields-access.js?v=20261127a");
+  const gate = await bankGate();
+  if (!gate.ok) {
+    lockBank(gate.why);
+    await new Promise(() => {});   // 여기서 멈춘다 — 문제은행 화면을 그리지 않는다
+  }
+  bankBooks = gate.books ? new Set(gate.books) : null;
+  if (bankBooks) {
+    document.body.classList.add("bank-limited");
+    // 학부모 화면에서는 「유형별」(모든 권이 섞임)·「시험 결과 진단」(모의고사용)을 감춘다
+    document.head.insertAdjacentHTML("beforeend", "<style>body.bank-limited #builderTabs [data-mode=\"type\"],body.bank-limited #resultDiagnosisLink{display:none!important}</style>");
+  }
+}
+// 이 화면에 보이는 권 — 1과정 10권 + 2과정 10권(G1 → A1 → G2 … 차례, 원장 2026-11-27 「왜 2과정은 문제은행이 없어?」). 학부모는 열린 권만.
+const C2_ORDER = ["g1", "a1", "g2", "a2", "g3", "a3", "g4", "a4", "g5", "a5"];
+const COURSE2_BANK = [...COURSE2_CURRICULUM].sort((a, b) => C2_ORDER.indexOf(a.id.slice(10)) - C2_ORDER.indexOf(b.id.slice(10)));
+const ALL_BANK_BOOKS = [...CURRICULUM, ...COURSE2_BANK];
+const SHOWN_BOOKS = bankBooks ? ALL_BANK_BOOKS.filter((book) => bankBooks.has(book.id)) : ALL_BANK_BOOKS;
+const courseOfBook = (book) => (String(book?.id).startsWith("course-02") ? 2 : 1);
 const student = params.get("student") || "DEMO";
 // 권별테스트를 「유사형」(같은 구조, 새 숫자)으로 만들 때. 기본은 늘 같은 문제가 나오는 원본형.
 const freshUnitTest = params.get("fresh") === "1";
@@ -139,7 +167,7 @@ const state = {
   academyStyles: new Set(ACADEMY_STYLES.map((item) => item.id)),
   count: 20,
   difficulty: "actual",
-  curriculumBookId: CURRICULUM[0]?.id || "book-01",
+  curriculumBookId: SHOWN_BOOKS[0]?.id || "book-01",
   curriculumStage: "type",
   // 교재 단원별 목록: "units"(교재 4단원) | "unit-test"(권별평가 25문항) — 심화 옆 「권별평가」 칸
   curriculumView: "units",
@@ -504,7 +532,8 @@ function initTypePreviews() {
 }
 
 function setMode(mode) {
-  if (mode === "exam") mode = "curriculum";   // 시험지별(모의고사) 숨김 — 원장 2026-10-28
+  if (mode === "exam" && !LOCAL_AUDIT) mode = "curriculum";   // 시험지별(모의고사) 숨김 — 원장 2026-10-28 (검사기만 localhost에서 연다)
+  if (bankBooks && mode === "type") mode = "curriculum";   // 학부모(권별)는 교재 단원별만 — 유형별은 모든 권의 유형이 섞인다
   state.mode = mode;
   document.querySelectorAll("#builderTabs button").forEach((button) => button.classList.toggle("active", button.dataset.mode === mode));
   $("examBuilder").hidden = mode !== "exam";
@@ -699,18 +728,26 @@ function curriculumSearchModel(book) {
 }
 
 function renderCurriculum() {
-  const activeBook = CURRICULUM.find((book) => book.id === state.curriculumBookId) || CURRICULUM[0];
+  const activeBook = SHOWN_BOOKS.find((book) => book.id === state.curriculumBookId) || SHOWN_BOOKS[0];
   const hasQuery = activeSearchTerms().length > 0;
-  if ($("goldenBellLink")) $("goldenBellLink").href = `./golden-bell.html?student=${encodeURIComponent(student)}&book=${activeBook.id}`;
-  const bookTabs = `<nav class="curriculum-book-tabs" aria-label="교재 권 선택">${CURRICULUM.map((book) =>
-    `<button type="button" data-curriculum-book="${book.id}" class="${book.id === activeBook.id ? "active" : ""}">${book.label}</button>`
+  const activeCourse = courseOfBook(activeBook);
+  if ($("goldenBellLink")) {
+    $("goldenBellLink").href = `./golden-bell.html?student=${encodeURIComponent(student)}&book=${activeBook.id}`;
+    $("goldenBellLink").hidden = activeCourse === 2;   // 2과정에는 워밍업 원본이 없다
+  }
+  const courses = [...new Set(SHOWN_BOOKS.map(courseOfBook))];
+  const courseTabs = courses.length > 1 ? `<nav class="curriculum-book-tabs curriculum-course-tabs" aria-label="과정 선택">${courses.map((course) =>
+    `<button type="button" data-curriculum-course="${course}" class="${course === activeCourse ? "active" : ""}"><strong>${course}과정</strong></button>`
+  ).join("")}</nav>` : "";
+  const bookTabs = `${courseTabs}<nav class="curriculum-book-tabs" aria-label="교재 권 선택">${SHOWN_BOOKS.filter((book) => courseOfBook(book) === activeCourse).map((book) =>
+    `<button type="button" data-curriculum-book="${book.id}" class="${book.id === activeBook.id ? "active" : ""}">${book.label.replace(/^2과정 /u, "")}</button>`
   ).join("")}</nav>`;
   const unitTestView = state.curriculumView === "unit-test";
   const unitTestCount = activeBook.source.unitTestQuestions?.length || 0;
   const stageTabs = `<div class="curriculum-inline-stages" aria-label="교재 학습 단계 선택">${TEXTBOOK_STAGES.map((stage) =>
     `<button type="button" data-curriculum-stage="${stage.id}" class="${!unitTestView && stage.id === state.curriculumStage ? `active ${stage.id}` : stage.id}"><strong>${stage.label}</strong><span>${stage.sourceLabel}</span></button>`
   ).join("")}${unitTestCount ? `<button type="button" data-curriculum-view="unit-test" class="unit-test ${unitTestView ? "active" : ""}"><strong>권별평가</strong><span>단원 테스트 ${unitTestCount}문항</span></button>` : ""}</div>`;
-  const bookModels = (hasQuery ? CURRICULUM : [activeBook])
+  const bookModels = (hasQuery ? SHOWN_BOOKS : [activeBook])
     .map(curriculumSearchModel)
     .filter((model) => !hasQuery || model.matchCount > 0);
   const resultCount = bookModels.reduce((sum, model) => sum + model.matchCount, 0);
@@ -774,6 +811,13 @@ function renderCurriculum() {
   $("curriculumTree").innerHTML = `${bookTabs}${stageTabs}${activeBookMarkup}${emptyResult}`;
   installTouchPreviewButtons($("curriculumTree"));
 
+  $("curriculumTree").querySelectorAll("button[data-curriculum-course]").forEach((button) => button.addEventListener("click", () => {
+    const first = SHOWN_BOOKS.find((book) => courseOfBook(book) === Number(button.dataset.curriculumCourse));
+    if (!first || first.id === state.curriculumBookId) return;
+    state.curriculumBookId = first.id;
+    renderCurriculum();
+    updateSummary();
+  }));
   $("curriculumTree").querySelectorAll("button[data-curriculum-book]").forEach((button) => button.addEventListener("click", () => {
     state.curriculumBookId = button.dataset.curriculumBook;
     hideTypePreview();
@@ -2313,13 +2357,13 @@ function numberLineSixPointsMarkup(visual) {
     const x2 = xs[to];
     // 길이 표시 = 바깥 곡선 점선 + 끊은 자리 글자(스킬 gfield-textbook-design 4-3, 원장 2026-11-24)
     const target = className === "target";
-    return dimArc(x1, 78, x2, 78, (side === "top" ? -1 : 1) * height / 2, String(value), target ? { size: 17, color: "#c58a19", labelColor: "#9a670b", width: 1.6 } : { size: 14 });
+    return dimArc(x1, 78, x2, 78, (side === "top" ? -1 : 1) * height / 2, String(value), target ? { size: 17, color: "#c58a19", labelColor: "#9a670b", width: 1.6, halo: true } : { size: 14, halo: true });
   };
   const hints = visual.hints.map((hint) => `<span>${hint.from}${hint.to} = ${hint.value}</span>`).join("");
-  const targetArc = visual.target === "AF" ? arc("A", "F", "?", "top", 72, "target") : arc("E", "F", "?", "top", 30, "target");
-  return `<div class="six-point-line-work"><svg viewBox="0 0 466 180" role="img" aria-label="A부터 F까지 여섯 점과 겹쳐 표시한 거리">
+  const targetArc = visual.target === "AF" ? arc("A", "F", "?", "top", 116, "target") : arc("E", "F", "?", "top", 30, "target");
+  return `<div class="six-point-line-work"><svg viewBox="0 0 466 166" role="img" aria-label="A부터 F까지 여섯 점과 겹쳐 표시한 거리">
     <line class="number-line-base" x1="28" y1="78" x2="438" y2="78"/>
-    ${arc("A", "D", d.ad, "top", 60)}${arc("C", "E", d.ce, "top", 48)}${arc("A", "C", d.ac, "bottom", 40)}${arc("B", "D", d.bd, "bottom", 55)}${arc("B", "F", d.bf, "bottom", 87)}${targetArc}
+    ${arc("A", "D", d.ad, "top", 76)}${arc("C", "E", d.ce, "top", 40)}${arc("A", "C", d.ac, "bottom", 46)}${arc("B", "D", d.bd, "bottom", 88)}${arc("B", "F", d.bf, "bottom", 132)}${targetArc}
     ${Object.entries(xs).map(([label, x]) => `<circle cx="${x}" cy="78" r="4"/><text class="point-label" x="${x}" y="94">${label}</text>`).join("")}
   </svg>${hints ? `<div class="line-distance-hints"><b>도움</b>${hints}</div>` : ""}<strong>구할 거리: ${visual.target[0]}와 ${visual.target[1]}</strong></div>`;
 }
@@ -3508,7 +3552,7 @@ function studentCheckMarkup(question, index) {
     <div class="student-check-actions"><button type="button" class="student-check-button" data-student-check="${index}">${typed ? "답 확인" : "정답 보기"}</button>
       ${question.generationCase?.mode === "source" ? "" : `<button type="button" data-question-action="replace" data-question-index="${index}">유사문제 풀기</button>`}</div>
     <p class="student-check-message" role="status"></p>
-    <div class="student-answer${handAnswers ? " is-hand" : ""}" hidden><strong>정답</strong>${picture ? `${picture}${pictureAnswerText(question)}` : `<span>${mathShown(question, question.answer)}</span>`}${question.solution && (!handAnswers || handSolution) ? `<p class="${handSolution ? "hand-solution" : ""}"><b>풀이</b> ${mathShown(question, question.solution)}</p>` : ""}</div>
+    <div class="student-answer${handAnswers ? " is-hand" : ""}" hidden><strong>정답</strong>${picture ? `${picture}${pictureAnswerText(question, picture)}` : `<span>${mathShown(question, question.answer)}</span>`}${question.solution && (!handAnswers || handSolution) ? `<p class="${handSolution ? "hand-solution" : ""}"><b>풀이</b> ${mathShown(question, question.solution)}</p>` : ""}</div>
   </div>`;
 }
 
@@ -3734,7 +3778,7 @@ const testMarks = [];
 let testGraded = false;
 function testAnswerMarkup(question) {
   const picture = answerVisualMarkup(question);
-  return `<div class="test-answer" hidden><strong>정답</strong>${picture ? `${picture}${pictureAnswerText(question)}` : `<span>${mathShown(question, question.answer)}</span>`}${question.solution ? `<p><b>풀이</b> ${mathShown(question, question.solution)}</p>` : ""}</div>`;
+  return `<div class="test-answer" hidden><strong>정답</strong>${picture ? `${picture}${pictureAnswerText(question, picture)}` : `<span>${mathShown(question, question.answer)}</span>`}${question.solution ? `<p><b>풀이</b> ${mathShown(question, question.solution)}</p>` : ""}</div>`;
 }
 function testTypeRows() {
   const rows = new Map();
@@ -3798,7 +3842,7 @@ function printTemplateInfo(title) {
     subtitle: asStudent && studentTitle ? studentTitle : book ? `사고력 수학 · ${activeTextbookStage().label}` : `${state.questions.length}문항 맞춤 학습지`,
     volume: book ? String(book.label).replace(/[^0-9]/g, "") : "",
     bookLabel: book ? book.label : "",
-    footLabel: book ? `지필드 클래식 · ${book.label}` : `지필드 문제은행 · ${title}`,
+    footLabel: book ? `Gifted Math · ${book.label}` : `지필드 문제은행 · ${title}`,
     goal: `학습 내용 · ${middles.slice(0, 3).join(" · ")}${middles.length > 3 ? " 외" : ""}`,
     stats: `${state.questions.length}문항\n${middles.length}가지 학습 내용`
   };
@@ -3824,7 +3868,7 @@ function openAnswers() {
     // 말로만 적혀 나왔다. 그림을 그리되 글로 쓴 답도 함께 남긴다 — 채점자가 그림만
     // 보고 판단하지 않아도 되게.
     const answerPicture = answerVisualMarkup(question);
-    const answer = answerPicture ? `${answerPicture}${pictureAnswerText(question)}` : mathShown(question, question.answer);
+    const answer = answerPicture ? `${answerPicture}${pictureAnswerText(question, answerPicture)}` : mathShown(question, question.answer);
     return `<tr><td>${index + 1}</td><td>${domain.label}</td><td>${question.type.middle}</td><td>${question.type.label}</td><td>${question.representativeConcept?.label || question.type.middle}</td><td>${academyStyleLabels(question).join(" · ")}</td><td>${answer}</td><td>${state.includeSolution ? mathShown(question, question.solution) : "-"}</td></tr>`;
   }).join("");
   // 답안지 머리 = 그 시험지 제목(인쇄해서 문제지와 짝을 맞추게 — 원장 2026-11-16 「인쇄해야지」)
@@ -3927,7 +3971,7 @@ renderAcademyStyleFilters();
 renderTypeTree();
 initControls();
 initTypePreviews();
-setMode(params.get("mode") === "type" ? "type" : "curriculum");
+setMode(params.get("mode") === "type" ? "type" : params.get("mode") === "exam" && LOCAL_AUDIT ? "exam" : "curriculum");
 
 // ?exam=<시험지 id> 로 들어오면 그 시험지에서 열려 있는 문항을 모두 골라 둔다.
 // 프로그램 페이지의 모의고사 카드에서 바로 넘어올 때 쓴다. 잠긴 문항은 건드리지 않으므로
@@ -3999,7 +4043,7 @@ setMode(params.get("mode") === "type" ? "type" : "curriculum");
 (function preselectCurriculum() {
   if (params.get("mode") !== "curriculum") return;
   const book = bookById(params.get("book"));
-  if (!book) return;
+  if (!book || (bankBooks && !bankBooks.has(book.id))) return;
   state.curriculumBookId = book.id;
   const stageId = params.get("stage");
   if (TEXTBOOK_STAGES.some((stage) => stage.id === stageId)) setCurriculumStage(stageId);

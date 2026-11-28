@@ -1,10 +1,10 @@
 import { frac } from "./math-markup.js?v=20261122w";
-import { GOLDEN_BELL_BOOKS, COURSE_CATALOG, goldenBellBookById, goldenBellLocation, UNAVAILABLE_BOOK } from "./golden-bell-library.js?v=20261119a";
+import { GOLDEN_BELL_BOOKS, COURSE_CATALOG, goldenBellBookById, goldenBellLocation, UNAVAILABLE_BOOK } from "./golden-bell-library.js?v=20261128k";
 import { courseConceptMarkup, courseConceptPrintPages, courseAnswerPrintPages } from "./golden-bell-course-concepts.js?v=20261101m";
 import { hasProtectedAnswer, hydrateProtectedAnswers, loadProtectedGoldenBellBook, ensureFieldsSession } from "./golden-bell-protected.js?v=20261117a";
 import { appendProtectedRecoveryItems } from "./golden-bell-recovery.js?v=20261028s";
 import { recordGoldenBellOutcome, summarizeGoldenBellLesson } from "./golden-bell-progress.js?v=20260901a";
-import { guidedConceptPrintSummary, guidedConceptVisual } from "./golden-bell-guided-experiences.js?v=20261124j";
+import { guidedConceptPrintSummary, guidedConceptVisual } from "./golden-bell-guided-experiences.js?v=20261128i";
 import { book01Markup } from "./book01-renderers.js?v=20261121d";
 import { book02Markup } from "./book02-renderers.js?v=20261101m";
 import { book03Markup } from "./book03-renderers.js?v=20261124j";
@@ -1184,7 +1184,14 @@ function hasAnswer(value) {
 }
 
 function approvedAnswer(item) {
-  return Array.isArray(item.answer) ? item.answer[0] : item.answer;
+  const approved = Array.isArray(item.answer) ? item.answer : [item.answer];
+  // 보기 단추가 있는 문항은 받아 주는 표기 중 보기에 있는 것을 쓴다 — 「정답 보기」를 눌렀을 때 그 단추가 골라져 보이게
+  // (받아 주는 첫 표기가 단추에 없는 글이면 아무 단추도 골라지지 않던 문항이 있었다)
+  if (item.options?.length) {
+    const onButton = approved.find((value) => item.options.some((option) => String(option) === String(value)));
+    if (onButton !== undefined) return onButton;
+  }
+  return approved[0];
 }
 
 function canCheckAnswer(item) {
@@ -1636,7 +1643,7 @@ function printLessonExercises(lesson, lessonNumber, book) {
   if (sourcePrintPaged) {
     const groups = new Map();
     lesson.original.items.forEach((item) => {
-      const key = item.printGroup || groups.size + 1;
+      const key = item.printGroup ?? groups.size + 1;   // 0도 한 묶음이다(4권 두 차시는 0부터 센다)
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(item);
     });
@@ -2385,7 +2392,9 @@ new MutationObserver(scheduleScreenFit).observe($("lessonContent"), { childList:
 window.addEventListener("resize", scheduleScreenFit);
 
 $("studentName").textContent = student;
-$("courseSelect").innerHTML = '<option value="" disabled>과정 선택</option>' + COURSE_CATALOG.map((course, index) => `<option value="${course.id}">${index + 1}과정${index ? " · 검토본" : ""}</option>`).join("");
+// 워밍업이 하나도 없는 과정(시범 권을 뺀 2·3과정)은 고르기에 두지 않는다
+const COURSES_WITH_WARMUP = COURSE_CATALOG.filter((course) => course.books.some((book) => goldenBellBookById(book.id)?.lessons?.length));
+$("courseSelect").innerHTML = '<option value="" disabled>과정 선택</option>' + COURSES_WITH_WARMUP.map((course) => `<option value="${course.id}">${COURSE_CATALOG.indexOf(course) + 1}과정${COURSE_CATALOG.indexOf(course) ? " · 검토본" : ""}</option>`).join("");
 $("courseSelect").addEventListener("change", (event) => {
   if (printPreparing) return;
   const course = COURSE_CATALOG.find((item) => item.id === event.currentTarget.value);
