@@ -297,8 +297,8 @@ export function fitDist(camera, dist) {
   const th = 2 * Math.tan(deg(camera.fov) / 2), A = camera.aspect, box = 0.3015 * dist, band = 0.6;
   return Math.max(box / (th * A), box / (th * band));
 }
-export function aimCamera(camera, { target, dist: d0, pitch = 62, yaw = 0 }) {
-  const p = deg(pitch), y = deg(yaw), dist = fitDist(camera, d0);
+export function aimCamera(camera, { target, dist: d0, pitch = 62, yaw = 0, fit = true }) {
+  const p = deg(pitch), y = deg(yaw), dist = fit ? fitDist(camera, d0) : d0;
   const ty = target.y || 0;
   camera.position.set(target.x + dist * Math.sin(y) * Math.cos(p), ty + dist * Math.sin(p), target.z + dist * Math.cos(y) * Math.cos(p));
   camera.lookAt(target.x, ty, target.z);

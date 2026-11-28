@@ -8,8 +8,9 @@
   - `sss.html` 세 변의 길이로 삼각형 — 『원론』 1권 명제 22(작도) · 20(두 변의 합 > 나머지) · 8(세 변이 같으면 포개어 겹침)
   - `pb.html` 선분의 수직이등분선 — 명제 1(정삼각형, 『원론』 맨 첫 문제) · 10(선분 이등분), 생활 속 「두 집에서 같은 거리」
   - `ab.html` 각의 이등분선 — 명제 9(각 이등분, 정삼각형을 씀), 각의 삼등분은 자와 컴퍼스로 불가능(방첼, 1837)
+- **그림 논증 영상 45편** `proof-film.html?book=g1&id=triangle-sum`(원장 2026-11-28 「모든 개념 완성해」): 2과정 G1~G5 논증 중 작도 셋을 뺀 전부. 논증 파일(`course2-proofs/<권>.js`)을 그대로 쓰고 — 그림은 진행값 k의 순수 함수라 시간으로 바로 그린다 — SVG 그림을 3D 종이 위에 원근 행렬(matrix3d, 네 귀퉁이 비춤)로 붙인다(곱하기 섞기로 잉크만). 흐름: 제목 → (수학사) → 장면마다 그림 + 「따져 보기」 카드(주장·까닭이 쌓임, 칸에 들어가는 것만) → (강의 꿀팁) → 「다른 모양으로」 세 가지 저절로 → 정리 카드. 시간표·대사 `proof-film-script.js`(`buildProofFilm`, 읽는 글 `toSpoken`: 자모 → 기역…, ㉠ → 기역, ° → 도, ÷ → 나누기, 비 → 대, 판서의 「…를 눌러 보세요」 문장은 뺌), 수학사·꿀팁 표 `proof-meta.js`(『원론』 명제 번호는 확인한 것만). 목록 쪽 `index.html`, 문제은행 2과정 「개념 모아 보기」의 논증마다 「▶ 영상」(`course2-list.js filmHref`).
 - 공용 도구 `film-kit.js`: 겹치는 글은 html의 `data-show` · `data-in` · `data-draw` · `data-fadein`에 시각을 적으면 움직인다. 컴퍼스 동작 `C.open/move/swing/turn`, 그은 만큼만 호 `arcTrace`, 자 `rulerAt`, 연필 `penAt`, 접는 판 `makeFlap`, 직각·같은 길이 표시.
-- 대사는 영상마다 `<id>-script.js`(자막 sub + 독쌤 say). 고치면 `node fields-classic/question-bank/tools/concept-film/export-voice.mjs` → 맥미니 `scripts/local/omnivoice-docssam-film.command`.
+- 대사는 영상마다 `<id>-script.js`(자막 sub + 독쌤 say), 논증 영상은 `proof-film-script.js`가 만든다(대사 id `fcf-<권>-<논증>-i|h|s01…|t|v|o`). 고치면 `node fields-classic/question-bank/tools/concept-film/export-voice.mjs` → 맥미니 `scripts/local/omnivoice-docssam-film.command`.
 - 새 영상 = `<id>-script.js` + `<id>.html` + `<id>.js` 세 파일, `export-voice.mjs FILMS`와 `course2-list.js FILMS`에 한 줄씩.
 - 엔진: `film-engine.js` — 무대(Three.js r184, `world-explorer/vendor`), 종이(결 있는 캔버스 + 연필 자국), 제도용 컴퍼스(경첩 금테·홈 파인 손잡이·바늘·흑연심, 펼친 그림 `explode`), 광택 막대, 아크릴 자, 3D 자리 이름표, 카메라 이음, 재생기.
 - 모양: `film.css` — 어두운 책상 + 금색 강조, 유리 카드, 낱말마다 떠오르는 자막. 글꼴은 Pretendard(수의 마법 폴더의 가변 글꼴) + Noto Serif KR(카드 제목).
