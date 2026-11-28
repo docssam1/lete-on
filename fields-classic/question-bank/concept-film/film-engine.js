@@ -16,9 +16,11 @@ export function rng(seed) { // mulberry32 — 매번 같은 종이 결
 }
 
 // ── 무대 ────────────────────────────────────────────────────────────────
-export function createStage({ width = 1080, height = 1920, paper = { w: 14, h: 22 }, ppcm = 80 } = {}) {
+// 무대는 창 전체를 채운다(세로 휴대폰·가로 PC 모두). 글자 크기는 --u(설계 단위 1의 px):
+// 세로 = 폭 1080 기준, 가로 = 높이 1080 기준. 가로 창이면 body에 is-landscape — 글·카드 자리가 바뀐다.
+export function createStage({ paper = { w: 14, h: 22 }, ppcm = 80 } = {}) {
   const stage = document.getElementById("stage");
-  stage.style.width = `${width}px`; stage.style.height = `${height}px`;
+  let width = innerWidth, height = innerHeight;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Number(new URLSearchParams(location.search).get("res")) || 1);
   renderer.setSize(width, height, false);
@@ -52,12 +54,17 @@ export function createStage({ width = 1080, height = 1920, paper = { w: 14, h: 2
   scene.add(sheet.mesh);
 
   const labels = new LabelLayer(stage, camera, width, height);
-  const fit = () => { // 창 크기에 맞춰 무대 전체를 줄이고 가운데 둔다(캡처 때는 1:1)
-    const s = Math.min(innerWidth / width, innerHeight / height);
-    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+  const fit = () => {
+    width = innerWidth; height = innerHeight;
+    const land = width > height;
+    document.body.classList.toggle("is-landscape", land);
+    document.documentElement.style.setProperty("--u", `${(land ? height : width) / 1080}px`);
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height; camera.updateProjectionMatrix();
+    labels.w = width; labels.h = height; labels.u = (land ? height : width) / 1080;
   };
   addEventListener("resize", fit); fit();
-  return { stage, renderer, scene, camera, key, sheet, labels, width, height };
+  return { stage, renderer, scene, camera, key, sheet, labels };
 }
 
 // 금속이 비칠 스튜디오(밝은 판 몇 장이 있는 방) — RoomEnvironment를 대신해 직접 만든다
@@ -264,7 +271,7 @@ export function createRuler(len = 16) {
 // ── 3D 자리에 붙는 글자(종이 위 B·C·A, 막대 길이 등) ────────────────────
 class LabelLayer {
   constructor(stage, camera, w, h) {
-    this.camera = camera; this.w = w; this.h = h;
+    this.camera = camera; this.w = w; this.h = h; this.u = 1;
     this.root = document.createElement("div"); this.root.className = "film-labels"; stage.append(this.root);
     this.items = new Map(); this.v = new THREE.Vector3();
   }
@@ -273,7 +280,7 @@ class LabelLayer {
     if (!el) { el = document.createElement("div"); el.className = `film-label ${cls}`; this.root.append(el); this.items.set(id, el); }
     if (el.textContent !== text) el.textContent = text;
     this.v.set(p.x, p.y ?? 0.05, p.z).project(this.camera);
-    const x = (this.v.x * 0.5 + 0.5) * this.w + dx, y = (-this.v.y * 0.5 + 0.5) * this.h + dy;
+    const x = (this.v.x * 0.5 + 0.5) * this.w + dx * this.u, y = (-this.v.y * 0.5 + 0.5) * this.h + dy * this.u;
     el.style.opacity = String(clamp(k));
     el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${0.85 + 0.15 * easeOut(clamp(k))})`;
     el.dataset.on = "1";
@@ -283,8 +290,13 @@ class LabelLayer {
 }
 
 // 카메라: 목표점·거리·숙인 각(pitch)·돌린 각(yaw)
-export function aimCamera(camera, { target, dist, pitch = 62, yaw = 0 }) {
-  const p = deg(pitch), y = deg(yaw);
+// dist는 세로(9:16) 화면 기준. 다른 창 모양이면 같은 대상(가운데 정사각형 띠)이 화면에 차도록 거리를 다시 잡는다.
+export function fitDist(camera, dist) {
+  const th = 2 * Math.tan(deg(camera.fov) / 2), A = camera.aspect, box = 0.3015 * dist, band = 0.6;
+  return Math.max(box / (th * A), box / (th * band));
+}
+export function aimCamera(camera, { target, dist: d0, pitch = 62, yaw = 0 }) {
+  const p = deg(pitch), y = deg(yaw), dist = fitDist(camera, d0);
   const ty = target.y || 0;
   camera.position.set(target.x + dist * Math.sin(y) * Math.cos(p), ty + dist * Math.sin(p), target.z + dist * Math.cos(y) * Math.cos(p));
   camera.lookAt(target.x, ty, target.z);
@@ -292,14 +304,16 @@ export function aimCamera(camera, { target, dist, pitch = 62, yaw = 0 }) {
 export function blendShot(a, b, k) {
   return { target: { x: lerp(a.target.x, b.target.x, k), y: lerp(a.target.y || 0, b.target.y || 0, k), z: lerp(a.target.z, b.target.z, k) }, dist: lerp(a.dist, b.dist, k), pitch: lerp(a.pitch ?? 62, b.pitch ?? 62, k), yaw: lerp(a.yaw ?? 0, b.yaw ?? 0, k) };
 }
-// 장면별 카메라 목록 [{t, shot}] → t에서의 카메라(사이는 부드럽게 이음)
+// 카메라 목록 [{t, move, shot}]: t까지는 앞 장면에 가만히 있다가, t부터 move초 동안만 옮겨 간다.
+// 그리는 동안에는 카메라가 움직이지 않는다(과정이 다 보이도록 — 원장 2026-11-28).
 export function shotAt(keys, t) {
-  if (t <= keys[0].t) return keys[0].shot;
-  for (let i = 0; i < keys.length - 1; i += 1) {
-    const a = keys[i], b = keys[i + 1];
-    if (t <= b.t) return blendShot(a.shot, b.shot, ease(seg(t, a.t, b.t)));
+  let cur = keys[0].shot;
+  for (let i = 1; i < keys.length; i += 1) {
+    const k = keys[i];
+    if (t < k.t) break;
+    cur = blendShot(cur, k.shot, ease(seg(t, k.t, k.t + (k.move ?? 1.4))));
   }
-  return keys[keys.length - 1].shot;
+  return cur;
 }
 
 // ── 독쌤 목소리: manifest에서 대사 id로 파일을 찾고 길이를 잰다(없는 줄은 자막만) ──
