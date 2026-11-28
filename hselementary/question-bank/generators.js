@@ -5668,7 +5668,9 @@
         const configs = [
           { exponents: [7, 4, 1], scalePower: 2, ranges: [[20, 99], [120, 999], [120, 999]] },
           { exponents: [9, 6, 3], scalePower: 3, ranges: [[200, 899], [1000, 8999], [1000, 8999]] },
-          { exponents: [12, 8, 4], scalePower: 4, ranges: [[2000, 8999], [10000, 89999], [10000, 89999]] }
+          // 2026-11-29: 4학년 큰 수는 조 단위까지다. 예전(1조 2000~8999개 × 10000배)은 경 단위(최대 약 9×10^19)까지 커졌다.
+          // 1조·1억·1만 단위와 묶음이 겹쳐 받아올림이 생기는 구조는 그대로 두고, 1조 200~899개 × 10배로 가장 큰 수를 약 9.08×10^15(천조 자리)에 둔다.
+          { exponents: [12, 8, 4], scalePower: 1, ranges: [[200, 899], [10000, 89999], [10000, 89999]] }
         ];
         const config = configs[level];
         const counts = config.ranges.map(rangeValue => int(rng, ...rangeValue));
