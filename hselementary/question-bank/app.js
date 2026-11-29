@@ -508,6 +508,10 @@
     $("difficultyFilter").querySelectorAll("button[data-difficulty]").forEach(button => { button.textContent = difficultyLabel(Number(button.dataset.difficulty)); });
     const difficultyField = $("difficultyFilter").previousElementSibling;
     if (difficultyField?.classList.contains("field-label")) difficultyField.textContent = `${BOOK_NAMES[state.book] || "심화"} 문제 변형 단계`;
+    // 2026-11-30: 맨 위 설명과 유형 목록 머리표도 고른 교재 이름을 따른다(실력을 골라도 "심화"로 남던 것).
+    const bookName = BOOK_NAMES[state.book] || "심화";
+    if ($("bankIntro")) $("bankIntro").textContent = `원본 ${bookName} 문제를 한 문제 한 유형으로 나누고, 학년·학기와 단원에 맞춰 정리했습니다.`;
+    if ($("treeStandard")) $("treeStandard").textContent = `${bookName} 문제은행`;
   }
 
   function bindSegment(containerId, dataKey, stateKey, transform = value => value) {
