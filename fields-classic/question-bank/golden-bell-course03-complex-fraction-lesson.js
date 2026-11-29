@@ -1,4 +1,4 @@
-import { frac, part, rowPart, expr } from "./math-markup.js?v=20261122w";
+import { frac, part, rowPart, expr } from "./math-markup.js?v=20261129f";
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[ch]));

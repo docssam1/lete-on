@@ -3,7 +3,7 @@
 // 글 속 거듭제곱은 「2^6」으로 쓰면 화면·인쇄에서 수식으로 바뀐다(course2-pack.js · course2-pack-print.js의 mathText).
 // 그림은 교재(N30)가 개념을 보여 주는 꼴을 따른다(원장 2026-11-23 「원본 제대로 대조해서 만들어」): 거듭제곱 표, 수 카드를 두 번 쓰는 복제수,
 // 짝을 묶는 괄호선, 층마다 색이 다른 사각수 점, 약속을 찾는 예 표, 해마다 밀리는 요일 줄, 요일 없는 달력, 번호 붙은 바둑돌, 절반(△△) 막대, 거꾸로 채우는 표.
-import { svg, text, rect, circle, line, arrow, P, INK, GREEN, SOFT, YELLOW, PINK, MARK, formulas, mathLabel, card, SHADOW } from "./pack-kit.js?v=20261123b";
+import { svg, text, rect, circle, line, arrow, P, INK, GREEN, SOFT, YELLOW, PINK, MARK, formulas, mathLabel, card, SHADOW } from "./pack-kit.js?v=20261129f";
 
 const WATER = "#cfe3f3", USED = "#e8e2d2";
 const label = (x, y, t, o = {}) => mathLabel(x, y, t, { size: 13, color: "#56627f", ...o });

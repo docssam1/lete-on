@@ -1,7 +1,7 @@
 // 3과정 G1 「합동과 닮음」 개념 꾸러미(DESIGN-COURSE2.md 4절과 같은 꼴). 열쇠 「단원 번호(0부터)/차시(1부터)」.
 // 설명·예제는 새로 지은 것이다(교재 문항·수·문장이 아니다). 예제 단계 답은 이 파일에 둔다.
 // 「따져 보기」는 2과정에서 만든 그림 논증 가운데 같은 생각을 따지는 것을 「권/논증」 꼴로 빌려 쓴다(course2-deck.js).
-import { svg, text, line, poly, circle, dot, at, P, angleMark, dirOf, tick, clock, INK, GREEN, SOFT, MARK, YELLOW } from "../course2-concepts/pack-kit.js?v=20261123b";
+import { svg, text, line, poly, circle, dot, at, P, angleMark, dirOf, tick, clock, INK, GREEN, SOFT, MARK, YELLOW } from "../course2-concepts/pack-kit.js?v=20261129f";
 import { dimOut } from "../length-dim.js?v=20261124h";
 
 const dim = (a, b, c, t, o = {}) => dimOut(a, b, c, t, { off: 12, size: 13, ...o });

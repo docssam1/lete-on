@@ -2,7 +2,7 @@
 // 문제는 모두 새로 지은 것이다. 답은 작은 수를 하나씩 찾아 보는 방법(전수 탐색)으로 계산해 식이 틀려도 답이 틀리지 않게 한다.
 // 분수는 글 속에 「3/5」로 쓰면 화면·인쇄에서 수식 분수로 바뀐다(math-markup.js mathText).
 import { plainText } from "./course2-plain.js?v=20261122zi";
-import { mathText } from "./math-markup.js?v=20261122w";
+import { mathText } from "./math-markup.js?v=20261129f";
 import { dimArc } from "./length-dim.js?v=20261124h";
 
 const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;

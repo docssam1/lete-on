@@ -3,7 +3,7 @@
 // 그림 꼴은 교재(N30) 활동 쪽과 대조해 맞췄다(2026-11-23): 나눗셈식 ↔ 검산식 칸 · 번호 금화를 올린 저울 · 저울 ↔ 식 · 길이가 같은 두 막대의 칸 ·
 // 비를 적는 표 · 나눗셈식 → 가분수 → 대분수 · 선과 닫힌 둘레의 점 · 자르는 시간(○)과 쉬는 시간(◇) 줄.
 // 글 속 분수는 「3/5」로 쓰면 화면·인쇄에서 수식 분수로 바뀐다(course2-pack.js · course2-pack-print.js의 mathText).
-import { svg, text, line, rect, circle, dot, P, INK, GREEN, SOFT, MARK, YELLOW, mathLabel, SHADOW, barModel } from "./pack-kit.js?v=20261123b";
+import { svg, text, line, rect, circle, dot, P, INK, GREEN, SOFT, MARK, YELLOW, mathLabel, SHADOW, barModel } from "./pack-kit.js?v=20261129f";
 
 const label = (x, y, t, o = {}) => mathLabel(x, y, t, { size: 13, color: "#56627f", ...o });
 const GRAY = "#9aa39e", BLUE = "#2f5fb3";

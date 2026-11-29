@@ -16,12 +16,13 @@ import { COURSE2_G3_TYPE_ROWS, COURSE2_G3_GUIDES } from "./course2-g3-generators
 import { COURSE2_G4_TYPE_ROWS, COURSE2_G4_GUIDES } from "./course2-g4-generators.js?v=20261128g";
 import { COURSE3_G1_TYPE_ROWS, COURSE3_G1_GUIDES } from "./course3-g1-generators.js?v=20261129d";
 import { COURSE3_G2_TYPE_ROWS, COURSE3_G2_GUIDES } from "./course3-g2-generators.js?v=20261129e";
+import { COURSE3_G3_TYPE_ROWS, COURSE3_G3_GUIDES } from "./course3-g3-generators.js?v=20261129f";
 import { COURSE2_G5_TYPE_ROWS, COURSE2_G5_GUIDES } from "./course2-g5-generators.js?v=20261124h";
 import { COURSE2_A1_TYPE_ROWS, COURSE2_A1_GUIDES } from "./course2-a1-generators.js?v=20261122zi";
-import { COURSE2_A2_TYPE_ROWS, COURSE2_A2_GUIDES } from "./course2-a2-generators.js?v=20261123c";
-import { COURSE2_A3_TYPE_ROWS, COURSE2_A3_GUIDES } from "./course2-a3-generators.js?v=20261123c";
-import { COURSE2_A4_TYPE_ROWS, COURSE2_A4_GUIDES } from "./course2-a4-generators.js?v=20261124h";
-import { COURSE2_A5_TYPE_ROWS, COURSE2_A5_GUIDES } from "./course2-a5-generators.js?v=20261122zi";
+import { COURSE2_A2_TYPE_ROWS, COURSE2_A2_GUIDES } from "./course2-a2-generators.js?v=20261129f";
+import { COURSE2_A3_TYPE_ROWS, COURSE2_A3_GUIDES } from "./course2-a3-generators.js?v=20261129f";
+import { COURSE2_A4_TYPE_ROWS, COURSE2_A4_GUIDES } from "./course2-a4-generators.js?v=20261129f";
+import { COURSE2_A5_TYPE_ROWS, COURSE2_A5_GUIDES } from "./course2-a5-generators.js?v=20261129f";
 import { BOOK01_02_UNIT_TEST_LINKS } from "./book01-02-unit-test-links.js?v=20261028m";
 
 // 시험 시기 — 학생이 공부하는 시기가 아니라 그 시험지가 실제로 치러지는 시기다.
@@ -1207,6 +1208,7 @@ TYPES.push(...COURSE2_A5_TYPE_ROWS.map(([id, domain, middle, label, generator]) 
 // 3과정 G1 유형(course3-g1-generators.js, 교재 N20 신판)
 TYPES.push(...COURSE3_G1_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 G1 · 문제 번호별 대조" })));
 TYPES.push(...COURSE3_G2_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 G2 · 문제 번호별 대조" })));
+TYPES.push(...COURSE3_G3_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 G3 · 문제 번호별 대조" })));
 
 const byId = Object.fromEntries(TYPES.map((item) => [item.id, item]));
 const domainById = Object.fromEntries(DOMAINS.map((item) => [item.id, item]));
@@ -2105,6 +2107,7 @@ const TEXTBOOK_CONCEPT_GUIDES = Object.freeze({
   ...COURSE2_G4_GUIDES,
   ...COURSE3_G1_GUIDES,
   ...COURSE3_G2_GUIDES,
+  ...COURSE3_G3_GUIDES,
   ...COURSE2_G5_GUIDES,
   ...COURSE2_A1_GUIDES,
   ...COURSE2_A2_GUIDES,
@@ -5130,11 +5133,55 @@ const C3_G2_UNITS = [
   ])
 ];
 // 3과정 권 목록(2과정과 같은 화면을 쓴다 — 권 id course-03-…, course: 3). 만든 권만 싣는다.
+// 3과정 G3 「정다면체와 피타고라스의 정리」 — 교재(N20) 번호마다 문제 꼴에 맞는 생성기(문제·수·그림은 새로)
+const C3_G3_UNITS = [
+  c2Unit("정다면체와 축구공", [2, 4, 1], [6, 4, 4], 4, 29, [
+    ["activity", 1, [1, 2], "c3-polyhedron-count"], ["check", 1, [1, 2, 3, 4, 5, 6], "c3-polyhedron-count"],
+    ["activity", 2, [1, 2, 3], "c3-regular-polyhedron"], ["activity", 2, [4], "c3-truncate-count"],
+    ["check", 2, [1, 4], "c3-cross-section"], ["check", 2, [2, 3], "c3-truncate-count"],
+    ["activity", 3, [1], "c3-revolution-solid"], ["check", 3, [1, 2, 4], "c3-revolution-solid"], ["check", 3, [3], "c3-cross-section"],
+    ["advanced", 1, [1], "c3-truncate-count"], ["advanced", 1, [2], "c3-polyhedron-count"], ["advanced", 1, [3, 4], "c3-regular-polyhedron"],
+    ["practice", 1, [1, 2, 3, 4, 5, 19, 21], "c3-polyhedron-count"], ["practice", 1, [6, 7, 8, 9, 16, 17], "c3-regular-polyhedron"],
+    ["practice", 1, [10, 11, 12, 13, 14, 18], "c3-truncate-count"], ["practice", 1, [15, 20, 27, 28, 29], "c3-cross-section"],
+    ["practice", 1, [22, 23, 24, 25, 26], "c3-revolution-solid"]
+  ]),
+  c2Unit("입체도형의 겉넓이와 부피", [4, 10], [4, 5], 4, 25, [
+    ["activity", 1, [1, 2, 3, 4], "c3-prism-surface"], ["check", 1, [1, 2, 3, 4], "c3-prism-surface"],
+    ["activity", 2, [1, 2, 3, 6, 8, 9, 10], "c3-prism-volume"], ["activity", 2, [4, 5, 7], "c3-water-level"],
+    ["check", 2, [1, 2, 3], "c3-prism-volume"], ["check", 2, [4, 5], "c3-water-level"],
+    ["advanced", 1, [1, 2, 3], "c3-prism-volume"], ["advanced", 1, [4], "c3-water-level"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7], "c3-prism-surface"], ["practice", 1, [8, 9, 10, 11, 12, 15, 20, 21, 22, 25], "c3-prism-volume"],
+    ["practice", 1, [13, 14, 16, 17, 18, 19, 23, 24], "c3-water-level"]
+  ]),
+  c2Unit("아르키메데스의 묘비", [8, 3, 8, 3], [4, 5, 4, 4], 6, 35, [
+    ["activity", 1, [1, 2, 3, 4, 5, 6, 7, 8], "c3-cone-surface"], ["check", 1, [1, 2, 3, 4], "c3-cone-surface"],
+    ["activity", 2, [1, 2, 3], "c3-sphere-measure"], ["check", 2, [1, 2, 3, 4, 5], "c3-sphere-measure"],
+    ["activity", 3, [1, 2, 3, 4, 5, 6, 7, 8], "c3-pyramid-volume"], ["check", 3, [1, 3, 4], "c3-sphere-measure"], ["check", 3, [2], "c3-archimedes-ratio"],
+    ["activity", 4, [1, 2, 3], "c3-solid-similarity"], ["check", 4, [1, 2, 3, 4], "c3-solid-similarity"],
+    ["advanced", 1, [1], "c3-solid-similarity"], ["advanced", 1, [2, 4, 5], "c3-pyramid-volume"], ["advanced", 1, [3], "c3-cone-surface"], ["advanced", 1, [6], "c3-archimedes-ratio"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7, 8], "c3-cone-surface"], ["practice", 1, [9, 10, 27, 28, 31], "c3-sphere-measure"],
+    ["practice", 1, [11, 12, 13, 14, 29, 30], "c3-archimedes-ratio"], ["practice", 1, [15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 32], "c3-pyramid-volume"],
+    ["practice", 1, [18], "c3-water-level"], ["practice", 1, [33, 34, 35], "c3-solid-similarity"]
+  ]),
+  c2Unit("피타고라스의 정리", [5, 5, 6], [8, 7, 3], 7, 32, [
+    ["activity", 1, [1, 2, 3, 4, 5], "c3-root-simplify"],
+    ["check", 1, [1, 5], "c3-pythagoras-length"], ["check", 1, [2, 8], "c3-pythagoras-apply"], ["check", 1, [3], "c3-pythagoras-squares"], ["check", 1, [4, 6, 7], "c3-root-simplify"],
+    ["activity", 2, [1, 2, 4, 5], "c3-special-right"], ["activity", 2, [3], "c3-pythagoras-length"],
+    ["check", 2, [1], "c3-pythagoras-length"], ["check", 2, [2, 3, 4], "c3-special-right"], ["check", 2, [5, 6, 7], "c3-pythagoras-apply"],
+    ["activity", 3, [1, 2, 3, 4, 5, 6], "c3-shortest-path"], ["check", 3, [1, 2, 3], "c3-shortest-path"],
+    ["advanced", 1, [1, 2, 3, 7], "c3-shortest-path"], ["advanced", 1, [4, 5, 6], "c3-pythagoras-apply"],
+    ["practice", 1, [1, 6, 8, 10, 12, 13, 14, 15, 16, 23, 24], "c3-pythagoras-apply"], ["practice", 1, [2, 3, 9, 18], "c3-pythagoras-squares"],
+    ["practice", 1, [4, 17], "c3-pythagoras-length"], ["practice", 1, [5, 21], "c3-right-altitude"], ["practice", 1, [7], "c3-root-simplify"],
+    ["practice", 1, [11, 19, 20, 22], "c3-special-right"], ["practice", 1, [25, 26, 27, 28, 29, 30, 31, 32], "c3-shortest-path"]
+  ])
+];
 export const COURSE3_CURRICULUM = [
   { id: "course-03-g1", course: 3, label: "G1", title: "합동과 닮음", units: C3_G1_UNITS,
     source: { textbook: "3과정 G1 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=g1", goldenBellIncluded: false } },
   { id: "course-03-g2", course: 3, label: "G2", title: "원과 사이클로이드", units: C3_G2_UNITS,
-    source: { textbook: "3과정 G2 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=g2", goldenBellIncluded: false } }
+    source: { textbook: "3과정 G2 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=g2", goldenBellIncluded: false } },
+  { id: "course-03-g3", course: 3, label: "G3", title: "정다면체와 피타고라스의 정리", units: C3_G3_UNITS,
+    source: { textbook: "3과정 G3 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=g3", goldenBellIncluded: false } }
 ];
 export const bookById = (id) => CURRICULUM.find((book) => book.id === id) || COURSE2_CURRICULUM.find((book) => book.id === id) || COURSE3_CURRICULUM.find((book) => book.id === id) || null;
 // 진도표·「계획대로 가는지」가 잇는 권 차례 — 1과정 10권 뒤에 2과정을 기하·대수 번갈아 G1 → A1 → G2 → … → A5
