@@ -10,7 +10,9 @@
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>'"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
   const hash = (value) => [...value].reduce((sum, character) => Math.imul(sum ^ character.charCodeAt(0), 16777619), 2166136261) >>> 0;
   const typeDisplayName = type => type.label && type.label !== "핵심 유형" ? type.label : type.name;
-  const difficultyBandLabel = type => ({ "-1": "심화 쉬움", "0": "심화 기준", "1": "심화 어려움" })[String(type.difficultyBand)] || "심화 기준";
+  // 2026-11-29: 교재(심화·실력). 실력 교재 유형은 단원에 book: "silryeok"이 붙는다(source-4-1-silryeok.js).
+  const BOOK_NAMES = { simwha: "심화", silryeok: "실력" };
+  const difficultyBandLabel = type => type.book === "silryeok" ? "실력 교재" : ({ "-1": "심화 쉬움", "0": "심화 기준", "1": "심화 어려움" })[String(type.difficultyBand)] || "심화 기준";
 
   function renderMathNotation(markup) {
     const template = document.createElement("template");
@@ -98,6 +100,7 @@
     unitId: unit.id,
     unitNumber: unit.number,
     unitName: unit.name,
+    book: unit.book || "simwha",
     subunitId: subunit.id,
     subunitNumber: subunit.number,
     subunitName: subunit.name,
@@ -129,6 +132,7 @@
     grade: 4,
     term: 1,
     level: "simwha",
+    book: "simwha",
     unitId: "",
     search: "",
     difficulty: 0,
@@ -155,7 +159,8 @@
     return curriculum.semesters.find(item => item.grade === state.grade && item.term === state.term);
   }
 
-  const difficultyLabel = value => ({ "-1": "심화 쉬움", "0": "심화 기준", "1": "심화 어려움" })[String(value)] || "심화 기준";
+  // 변형 단계 이름은 고른 교재를 따른다(실력 교재면 "실력 쉬움·기준·어려움").
+  const difficultyLabel = value => { const book = BOOK_NAMES[state.book] || "심화"; return `${book} ${({ "-1": "쉬움", "0": "기준", "1": "어려움" })[String(value)] || "기준"}`; };
   function currentDifficultyLabel() {
     return difficultyLabel(state.difficulty);
   }
@@ -182,6 +187,7 @@
       const primary = type.grade === state.grade && type.term === state.term;
       if (!primary && !state.extraSemesters.has(semesterKey(type.grade, type.term))) return false;
       if (!primary && !bankAccess.canAccess(type.grade, type.term)) return false;
+      if (type.book !== state.book) return false;
       if (primary && state.unitId && type.unitId !== state.unitId) return false;
       if (search && !`${typeDisplayName(type)} ${type.sourceItemLabel || ""} ${type.name} ${type.subunitName} ${type.unitName}`.toLocaleLowerCase("ko").includes(search)) return false;
       return true;
@@ -198,7 +204,7 @@
 
   function renderUnitOptions() {
     const semester = currentSemester();
-    const units = semester?.units || [];
+    const units = (semester?.units || []).filter(unit => (unit.book || "simwha") === state.book);
     if (!units.some(unit => unit.id === state.unitId)) state.unitId = "";
     $("unitFilter").innerHTML = `<option value="">전체 대단원</option>${units.map(unit => `<option value="${unit.id}" ${unit.id === state.unitId ? "selected" : ""}>${unit.number}. ${escapeHtml(unit.name)}</option>`).join("")}`;
   }
@@ -215,7 +221,7 @@
     const linked = !ready && Boolean(commonType?.generator && !commonType.reviewLocked);
     const selected = isTypeSelected(type);
     const number = String(type.typeNumber || type.number).padStart(2, "0");
-    const sourceLabel = type.creativePractice ? "창작 연습 · " : type.sourceItemLabel ? "원문 " + escapeHtml(type.sourceItemLabel) + " · " : "";
+    const sourceLabel = type.creativePractice ? "창작 연습 · " : type.sourceItemLabel ? (type.book === "silryeok" ? "실력 원문 " : "원문 ") + escapeHtml(type.sourceItemLabel) + " · " : "";
     const alternativeHint = !ready && !linked && availableAlternative(type) ? '<span class="tree-alternative-hint">유사문항 있음 · 눌러서 선택</span>' : '';
     return '<div class="tree-type ' + (selected ? "is-selected" : "") + (ready || linked ? "" : " is-pending") + (alternativeHint ? " has-alternative" : "") + '" data-preview-type-id="' + type.id + '" role="button" tabindex="0" aria-label="' + escapeHtml(typeDisplayName(type)) + (alternativeHint ? ' 유사문항 있음' : '') + ' 유형 예시 미리보기" aria-controls="typePreviewPopover" aria-expanded="false">' +
       '<input type="checkbox" data-type-id="' + type.id + '" ' + (selected ? "checked" : "") + (ready ? "" : " disabled") + '>' +
@@ -488,6 +494,20 @@
     $("termFilter").querySelectorAll("button[data-term]").forEach(button => {
       button.disabled = !bankAccess.canAccess(state.grade, Number(button.dataset.term));
     });
+    // 교재 고르기: 지금 학기에 실력 교재 단원이 있을 때만 보인다. 없으면 심화로 돌아간다.
+    const semester = currentSemester();
+    const books = new Set((semester?.units || []).map(unit => unit.book || "simwha"));
+    if (!books.has(state.book)) { state.book = "simwha"; state.unitId = ""; }
+    const bookFilter = $("bookFilter");
+    if (bookFilter) {
+      bookFilter.hidden = books.size < 2;
+      if ($("bookCaption")) $("bookCaption").hidden = books.size < 2;
+      bookFilter.querySelectorAll("button[data-book]").forEach(button => { button.disabled = !books.has(button.dataset.book); });
+      refreshSegments("bookFilter", "book", state.book);
+    }
+    $("difficultyFilter").querySelectorAll("button[data-difficulty]").forEach(button => { button.textContent = difficultyLabel(Number(button.dataset.difficulty)); });
+    const difficultyField = $("difficultyFilter").previousElementSibling;
+    if (difficultyField?.classList.contains("field-label")) difficultyField.textContent = `${BOOK_NAMES[state.book] || "심화"} 문제 변형 단계`;
   }
 
   function bindSegment(containerId, dataKey, stateKey, transform = value => value) {
@@ -506,6 +526,11 @@
       if (stateKey === "grade" || stateKey === "term") {
         updateApprovalButtons();
         state.unitId = "";
+        renderUnitOptions();
+        renderCatalog();
+      } else if (stateKey === "book") {
+        state.unitId = "";
+        updateApprovalButtons();
         renderUnitOptions();
         renderCatalog();
       } else if (stateKey === "level") {
@@ -975,7 +1000,9 @@
     const selected = selectedQuestionTypes();
     $("worksheetStudent").textContent = student;
     $("worksheetTitle").textContent = state.view === "problem" ? "맞춤 유사문제" : "맞춤 유사문제 정답·풀이";
-    $("worksheetMeta").textContent = `심화 문제은행 · ${worksheetDifficultyLabel()} · ${state.questions.length}문항 · ${selected.length}개 유형${state.requestedCount > state.questions.length ? ` · 요청한 ${state.requestedCount}문항 중 서로 다른 문항 ${state.questions.length}개` : ""}`;
+    const selectedBooks = new Set(selected.map(type => type.book || "simwha"));
+    const bankLabel = curriculum.bankName || (([...selectedBooks].map(book => BOOK_NAMES[book] || "심화").join("·") || "심화") + " 문제은행");
+    $("worksheetMeta").textContent = `${bankLabel} · ${worksheetDifficultyLabel()} · ${state.questions.length}문항 · ${selected.length}개 유형${state.requestedCount > state.questions.length ? ` · 요청한 ${state.requestedCount}문항 중 서로 다른 문항 ${state.questions.length}개` : ""}`;
     $("problemView").hidden = state.view !== "problem";
     $("solutionView").hidden = state.view !== "solution";
     $("answerKeyView").hidden = true;
@@ -1219,6 +1246,7 @@
 
   bindSegment("gradeFilter", "grade", "grade", Number);
   bindSegment("termFilter", "term", "term", Number);
+  if ($("bookFilter")) bindSegment("bookFilter", "book", "book");
   function refreshDifficultyButtons() {
     $("difficultyFilter").querySelectorAll("button[data-difficulty]").forEach(button => {
       const value = Number(button.dataset.difficulty);
@@ -1438,6 +1466,7 @@
   const reviewType = sourceQuestionType(typeById.get(params.get("type")));
   if (reviewType?.generator && !reviewType.reviewLocked && bankAccess.canAccess(reviewType.grade, reviewType.term)) {
     state.level = "simwha";
+    state.book = reviewType.book || "simwha";
     state.grade = reviewType.grade;
     state.term = reviewType.term;
     state.unitId = reviewType.unitId;
@@ -1447,6 +1476,7 @@
     refreshSegments("gradeFilter", "grade", state.grade);
     refreshSegments("termFilter", "term", state.term);
     refreshSegments("difficultyFilter", "difficulty", state.difficulty);
+    updateApprovalButtons();
   }
   ensurePreviewPopover();
   renderUnitOptions();
