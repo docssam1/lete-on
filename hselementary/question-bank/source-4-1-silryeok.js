@@ -75,14 +75,20 @@
   }
 
   function install(target) {
-    const curriculum = target && target.HSE_CURRICULUM, generators = target && target.HSE_GENERATORS, data = target && target.HSE_SILRYEOK_41_DATA;
-    if (!curriculum || !generators || !data) return false;
+    // 2026-11-29: 학기마다 데이터가 하나씩(4-1: HSE_SILRYEOK_41_DATA, 그 밖: HSE_SILRYEOK_DATA 배열). 3문항은 원문 id로 한곳에 모은다.
+    const curriculum = target && target.HSE_CURRICULUM, generators = target && target.HSE_GENERATORS;
+    const datasets = [target && target.HSE_SILRYEOK_41_DATA, ...((target && target.HSE_SILRYEOK_DATA) || [])].filter(Boolean);
+    if (!curriculum || !generators || !datasets.length) return false;
     if (generators.__silryeok41Installed) return true;
-    const semester = curriculum.semesters.find(item => item.id === data.semesterId);
-    if (!semester) return false;
-    const pools = target.HSE_SILRYEOK_41_POOLS || {};
-    const units = buildUnits(data, curriculum, pools);
-    semester.units.push(...units);
+    const pools = Object.assign({}, target.HSE_SILRYEOK_41_POOLS || {}, target.HSE_SILRYEOK_POOLS || {});
+    const units = [];
+    for (const data of datasets) {
+      const semester = curriculum.semesters.find(item => item.id === data.semesterId);
+      if (!semester) continue;
+      const built = buildUnits(data, curriculum, pools);
+      semester.units.push(...built);
+      units.push(...built);
+    }
     const copies = new Map(), pooled = new Map();
     for (const unit of units) for (const subunit of unit.subunits) for (const type of subunit.types) {
       if (type.copyOfTypeId) copies.set(type.id, findType(curriculum, type.copyOfTypeId));
