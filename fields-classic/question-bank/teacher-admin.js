@@ -14,8 +14,8 @@ import { ENTRANCE_PRODUCTS, BANK_ID } from "./entrance-products.js?v=20261116b";
 const $ = (id) => document.getElementById(id);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const bookNo = (id) => Number(String(id || "").slice(5)) || 1;
-// 서버 fields-members가 아직 옛 권 목록(1·2과정 20권)이라 3과정 권을 저장하면 빠지거나(권별) 1권으로 바뀐다(기간 시작 권).
-// 그 서버를 다시 배포하기 전까지 GM 배정에서 3과정 권을 빼 둔다 — 배포한 뒤 true로(원장 2026-11-29 「배정은 보류」).
+// 서버 fields-members v13(2026-11-29)부터 3과정 권도 받는다. 그래도 원장이 3과정 배정을 보류해 화면에서 빼 둔다.
+// 열라고 하면 true로(원장 2026-11-29 「배정은 보류」).
 const SERVER_HAS_COURSE3 = false;
 const ASSIGNABLE = FIELDS_BOOKS.filter((id) => SERVER_HAS_COURSE3 || !id.startsWith("course-03-"));
 const HOLD_NOTE = SERVER_HAS_COURSE3 ? "" : `<p class="ad-help">3과정 권은 서버를 고친 뒤에 배정할 수 있어요.</p>`;
