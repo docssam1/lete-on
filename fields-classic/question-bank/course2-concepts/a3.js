@@ -4,7 +4,7 @@
 // 그림은 교재(N30)가 개념을 보여 주는 꼴을 따른다(원장 2026-11-23 「원본 제대로 대조해서 만들어」): 세로 나눗셈의 되풀이 나머지, 이웃한 수 사이 「+차」 호,
 // 분자·분모를 따로 잇는 호, 층마다 색이 다른 사각수·삼각수 점, 줄마다 늘어나는 수 피라미드, S를 거꾸로 써서 더하는 가우스 셈,
 // 1~100 수 배열표, 자리마다 세는 칸, 자릿수 묶음 괄호, 숫자마다 번호(①②…)를 다는 줄, 수 카드 나뭇가지 그림, 갈림길마다 수를 적는 길 그림.
-import { svg, text, rect, circle, line, arrow, P, INK, GREEN, SOFT, MARK, YELLOW, PINK, formulas, mathLabel, card } from "./pack-kit.js?v=20261129f";
+import { svg, text, rect, circle, line, arrow, P, INK, GREEN, SOFT, MARK, YELLOW, PINK, formulas, mathLabel, card } from "./pack-kit.js?v=20261129j";
 
 const WATER = "#cfe3f3", USED = "#e8e2d2";
 const LAYER = [PINK, YELLOW, SOFT, WATER, USED];

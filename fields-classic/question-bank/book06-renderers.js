@@ -1,4 +1,4 @@
-import { frac } from "./math-markup.js?v=20261129f";
+import { frac } from "./math-markup.js?v=20261129j";
 import { dimOut, dimArc, isLength } from "./length-dim.js?v=20261124h";
 const escapeHtml = (value) => String(value)
   .replaceAll("&", "&amp;")
