@@ -21,6 +21,7 @@ import { COURSE3_G4_TYPE_ROWS, COURSE3_G4_GUIDES } from "./course3-g4-generators
 import { COURSE3_A1_TYPE_ROWS, COURSE3_A1_GUIDES } from "./course3-a1-generators.js?v=20261129k";
 import { COURSE3_A2_TYPE_ROWS, COURSE3_A2_GUIDES } from "./course3-a2-generators.js?v=20261129i";
 import { COURSE3_A3_TYPE_ROWS, COURSE3_A3_GUIDES } from "./course3-a3-generators.js?v=20261129m";
+import { COURSE3_A4_TYPE_ROWS, COURSE3_A4_GUIDES } from "./course3-a4-generators.js?v=20261129n";
 import { COURSE2_G5_TYPE_ROWS, COURSE2_G5_GUIDES } from "./course2-g5-generators.js?v=20261124h";
 import { COURSE2_A1_TYPE_ROWS, COURSE2_A1_GUIDES } from "./course2-a1-generators.js?v=20261122zi";
 import { COURSE2_A2_TYPE_ROWS, COURSE2_A2_GUIDES } from "./course2-a2-generators.js?v=20261129j";
@@ -1217,6 +1218,7 @@ TYPES.push(...COURSE3_G4_TYPE_ROWS.map(([id, domain, middle, label, generator]) 
 TYPES.push(...COURSE3_A1_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 A1 · 문제 번호별 대조" })));
 TYPES.push(...COURSE3_A2_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 A2 · 문제 번호별 대조" })));
 TYPES.push(...COURSE3_A3_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 A3 · 문제 번호별 대조" })));
+TYPES.push(...COURSE3_A4_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 A4 · 문제 번호별 대조" })));
 
 const byId = Object.fromEntries(TYPES.map((item) => [item.id, item]));
 const domainById = Object.fromEntries(DOMAINS.map((item) => [item.id, item]));
@@ -2120,6 +2122,7 @@ const TEXTBOOK_CONCEPT_GUIDES = Object.freeze({
   ...COURSE3_A1_GUIDES,
   ...COURSE3_A2_GUIDES,
   ...COURSE3_A3_GUIDES,
+  ...COURSE3_A4_GUIDES,
   ...COURSE2_G5_GUIDES,
   ...COURSE2_A1_GUIDES,
   ...COURSE2_A2_GUIDES,
@@ -5332,6 +5335,40 @@ const C3_A3_UNITS = [
     ["practice", 1, [22, 23, 24, 25], "c3-proportion-graph"]
   ])
 ];
+// 3과정 A4 「하노이탑과 직선의 방정식」(N20) — 번호마다 그 문제 꼴의 생성기. 번분수·부분분수는 A1, 직선의 방정식은 A3 유형을 이어 쓴다.
+const C3_A4_UNITS = [
+  c2Unit("하노이 탑과 수열의 합", [4, 8, 5], [4, 8, 4], 4, 30, [
+    ["activity", 1, [1, 2, 3, 4], "c3-fibonacci-count"], ["check", 1, [1], "c3-fibonacci-count"], ["check", 1, [2, 3, 4], "c3-continued-fraction"],
+    ["activity", 2, [1, 2, 3, 4, 5, 6], "c3-geometric-sum"], ["activity", 2, [7, 8], "c3-partial-fraction-sum"],
+    ["check", 2, [1, 2, 3, 4, 5, 6, 8], "c3-partial-fraction-sum"], ["check", 2, [7], "c3-unit-fraction"],
+    ["activity", 3, [1, 2, 3], "c3-unit-fraction"], ["activity", 3, [4, 5], "c3-partial-fraction-sum"], ["check", 3, [1, 2, 3, 4], "c3-partial-fraction-sum"],
+    ["advanced", 1, [1, 2], "c3-geometric-sum"], ["advanced", 1, [3, 4], "c3-partial-fraction-sum"],
+    ["practice", 1, [1, 2, 3, 4], "c3-fibonacci-count"], ["practice", 1, [5, 6, 7, 8], "c3-continued-fraction"], ["practice", 1, [9, 10, 11, 12, 13], "c3-geometric-sum"],
+    ["practice", 1, [14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 28, 29, 30], "c3-partial-fraction-sum"], ["practice", 1, [23, 27], "c3-unit-fraction"]
+  ]),
+  c2Unit("지수의 법칙", [5, 6], [5, 6], 6, 20, [
+    ["activity", 1, [1, 2, 3, 4, 5], "c3-exponent-law"], ["check", 1, [1, 2, 3, 4, 5], "c3-exponent-law"],
+    ["activity", 2, [1, 2, 3, 4, 5, 6], "c3-exponent-law"], ["check", 2, [1, 2, 3, 4, 5, 6], "c3-exponent-law"],
+    ["advanced", 1, [1, 2, 3, 4, 5, 6], "c3-exponent-law"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], "c3-exponent-law"]
+  ]),
+  c2Unit("가비의 리", [3, 6, 5], [2, 4, 5], 4, 23, [
+    ["activity", 1, [1, 2, 3], "c3-expand-factor"], ["check", 1, [1, 2], "c3-expand-factor"],
+    ["activity", 2, [1, 2, 3, 4, 5, 6], "c3-expression-value"], ["check", 2, [1, 2, 3, 4], "c3-expression-value"],
+    ["activity", 3, [1, 2, 3, 4, 5], "c3-equal-ratio"], ["check", 3, [1, 2, 3, 4, 5], "c3-equal-ratio"],
+    ["advanced", 1, [1, 2, 3, 4], "c3-equal-ratio"],
+    ["practice", 1, [1, 2, 3], "c3-expand-factor"], ["practice", 1, [4, 5, 6, 7, 8, 9, 10, 11, 12], "c3-expression-value"],
+    ["practice", 1, [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23], "c3-equal-ratio"]
+  ]),
+  c2Unit("직선의 방정식", [2, 2, 5], [5, 4, 5], 5, 23, [
+    ["activity", 1, [1, 2], "c3-section-point"], ["check", 1, [1, 2, 3, 4, 5], "c3-section-point"],
+    ["activity", 2, [1, 2], "c3-line-equation"], ["check", 2, [1, 2, 3, 4], "c3-area-bisect-line"],
+    ["activity", 3, [1, 2, 3, 4, 5], "c3-line-equation"], ["check", 3, [1, 2, 3, 4, 5], "c3-area-bisect-line"],
+    ["advanced", 1, [1, 2, 3, 4, 5], "c3-area-bisect-line"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6], "c3-section-point"], ["practice", 1, [7, 8, 13, 15, 16, 17, 18, 19], "c3-line-equation"],
+    ["practice", 1, [9, 10, 11, 12, 14, 20, 21, 22, 23], "c3-area-bisect-line"]
+  ])
+];
 export const COURSE3_CURRICULUM = [
   { id: "course-03-g1", course: 3, label: "G1", title: "합동과 닮음", units: C3_G1_UNITS,
     source: { textbook: "3과정 G1 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=g1", goldenBellIncluded: false } },
@@ -5346,7 +5383,9 @@ export const COURSE3_CURRICULUM = [
   { id: "course-03-a2", course: 3, label: "A2", title: "순환소수와 수직선좌표", units: C3_A2_UNITS,
     source: { textbook: "3과정 A2 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=a2", goldenBellIncluded: false } },
   { id: "course-03-a3", course: 3, label: "A3", title: "농도와 속력", units: C3_A3_UNITS,
-    source: { textbook: "3과정 A3 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=a3", goldenBellIncluded: false } }
+    source: { textbook: "3과정 A3 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=a3", goldenBellIncluded: false } },
+  { id: "course-03-a4", course: 3, label: "A4", title: "하노이탑과 직선의 방정식", units: C3_A4_UNITS,
+    source: { textbook: "3과정 A4 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=a4", goldenBellIncluded: false } }
 ];
 export const bookById = (id) => CURRICULUM.find((book) => book.id === id) || COURSE2_CURRICULUM.find((book) => book.id === id) || COURSE3_CURRICULUM.find((book) => book.id === id) || null;
 // 진도표·「계획대로 가는지」가 잇는 권 차례 — 1과정 10권 뒤에 2과정을 기하·대수 번갈아 G1 → A1 → G2 → … → A5
