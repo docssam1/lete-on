@@ -54,7 +54,8 @@ function qMeet(a, b, c, d) {
 const qArea = (pts) => { let s = q(0); pts.forEach((p, i) => { const n = pts[(i + 1) % pts.length]; s = s.add(p.x.mul(n.y).sub(n.x.mul(p.y))); }); return s.n < 0 ? s.mul(-1).div(2) : s.div(2); };
 const num = (v) => { const r = Math.round(v * 1000) / 1000; return String(r); };
 // 대분수 글: 65 5/11
-const mixedText = (v) => { v = q(v); if (v.int) return String(v.n); const w = Math.floor(v.n / v.d), r = v.n - w * v.d; return w ? `${w} ${r}/${v.d}` : `${r}/${v.d}`; };
+const mixedText = (v) => { v = q(v); if (v.n < 0) return `−${mixedText(new Q(-v.n, v.d))}`; if (v.int) return String(v.n);   // 음수 대분수는 「−2 1/2」(바닥 나눗셈 「−3 1/2」 ✕)
+  const w = Math.floor(v.n / v.d), r = v.n - w * v.d; return w ? `${w} ${r}/${v.d}` : `${r}/${v.d}`; };
 
 // ── 그림 ──
 // 수 뒤 조사는 읽는 소리로(지필드 규칙): 8(팔)로 · 30(삼십)으로 · 10(십)과 · 2(이)를 · 6(육)이. 분수 「1/2」는 「2분의 1」이라 분자(앞 수)로 본다.

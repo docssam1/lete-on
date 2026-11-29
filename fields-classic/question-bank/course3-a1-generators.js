@@ -3,7 +3,7 @@
 // 셈은 모두 자연수·분수(Q)로 정확히 하고, 개수·가장 작은 수는 직접 하나씩 세어(시뮬레이션) 답을 낸다.
 import { plainText } from "./course2-plain.js?v=20261122zi";
 import { frac, rowPart, part, expr } from "./math-markup.js?v=20261129g";
-import { randomInt, sample, gcd, lcm, q, ratioText, num, mixedText, problem } from "./course3-kit.js?v=20261129h";
+import { randomInt, sample, gcd, lcm, q, ratioText, num, mixedText, problem } from "./course3-kit.js?v=20261129i";
 
 const frText = (v) => mixedText(q(v));
 const hasBatchim = (w) => { const c = String(w).charCodeAt(String(w).length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 !== 0; };
