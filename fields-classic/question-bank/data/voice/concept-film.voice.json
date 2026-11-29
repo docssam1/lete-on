@@ -1825,6 +1825,166 @@
   {
    "id": "fcf-g5-pyramid-hourglass-o",
    "text": "오늘 따져 본 것을 차례로 다시 읽어 봐요."
+  },
+  {
+   "id": "fcf-c3-thales-semicircle-i",
+   "text": "지름을 바라보는 원주각은 왜 90 도일까? 그림으로 따져 봐요."
+  },
+  {
+   "id": "fcf-c3-thales-semicircle-h",
+   "text": "반원 위의 한 점에서 지름의 두 끝을 바라본 각이 직각이라는 것을 유클리드도 증명했어요. 옛 그리스 사람들은 이것을 탈레스의 발견이라고 전해요."
+  },
+  {
+   "id": "fcf-c3-thales-semicircle-s01",
+   "text": "선분 기역니은은 원의 지름이고 디귿은 원 위의 점이에요. 디귿에서 지름의 두 끝을 바라보는 각 기역디귿니은은 몇 도일까요?"
+  },
+  {
+   "id": "fcf-c3-thales-semicircle-s02",
+   "text": "중심 이응에서 디귿까지 반지름을 그어요. 이응기역, 이응니은, 이응디귿은 모두 반지름이라 길이가 같아요."
+  },
+  {
+   "id": "fcf-c3-thales-semicircle-s03",
+   "text": "삼각형 이응기역디귿은 두 변이 같은 이등변삼각형이에요. 그래서 기역의 각과 디귿 쪽의 각이 같아요. 둘 다 기역이라 해요."
+  },
+  {
+   "id": "fcf-c3-thales-semicircle-s04",
+   "text": "삼각형 이응니은디귿도 이등변삼각형이에요. 니은의 각과 디귿 쪽의 다른 각이 같아요. 둘 다 니은이에요."
+  },
+  {
+   "id": "fcf-c3-thales-semicircle-s05",
+   "text": "큰 삼각형 기역니은디귿의 세 각은 기역, 니은, 그리고 디귿의 기역 더하기 니은이에요. 세 각을 더하면 180 도이니 (기역 더하기 니은) 곱하기 2는 180 도예요."
+  },
+  {
+   "id": "fcf-c3-thales-semicircle-s06",
+   "text": "디귿의 각은 기역 더하기 니은이므로 꼭 90 도예요."
+  },
+  {
+   "id": "fcf-c3-thales-semicircle-t",
+   "text": "원의 중심과 원 위의 점을 이으면 반지름 둘이 생겨요. 이등변삼각형을 먼저 찾아요."
+  },
+  {
+   "id": "fcf-c3-thales-semicircle-v",
+   "text": "모양이 달라져도 같은 까닭이 통하는지 볼까요?"
+  },
+  {
+   "id": "fcf-c3-thales-semicircle-o",
+   "text": "오늘 따져 본 것을 차례로 다시 읽어 봐요."
+  },
+  {
+   "id": "fcf-c3-cyclic-quadrilateral-i",
+   "text": "원에 내접하는 사각형의 마주 보는 두 각은 왜 합이 180 도일까? 그림으로 따져 봐요."
+  },
+  {
+   "id": "fcf-c3-cyclic-quadrilateral-h",
+   "text": "원에 내접하는 사각형의 마주 보는 두 각을 더하면 두 직각, 곧 180 도라는 것을 유클리드가 증명했어요."
+  },
+  {
+   "id": "fcf-c3-cyclic-quadrilateral-s01",
+   "text": "네 꼭짓점이 모두 원 위에 있는 사각형 기역니은디귿리을이에요. 마주 보는 두 각 기역과 디귿은 어떤 사이일까요?"
+  },
+  {
+   "id": "fcf-c3-cyclic-quadrilateral-s02",
+   "text": "중심 이응에서 니은과 리을로 반지름을 그어요. 중심을 한 바퀴 도는 각이 기역과 니은 둘로 나뉘어요."
+  },
+  {
+   "id": "fcf-c3-cyclic-quadrilateral-s03",
+   "text": "각 기역은 호 니은디귿리을을 바라보는 원주각이에요. 같은 호를 중심에서 본 각이 기역이니 각 기역은 그 반이에요."
+  },
+  {
+   "id": "fcf-c3-cyclic-quadrilateral-s04",
+   "text": "각 디귿은 반대쪽 호 리을기역니은을 바라봐요. 그 호의 중심각은 니은이니 각 디귿은 니은의 반이에요."
+  },
+  {
+   "id": "fcf-c3-cyclic-quadrilateral-s05",
+   "text": "더하면 (기역 더하기 니은) 나누기 2는 360 도 나누기 2, 곧 180 도예요. 이 그림에서는 95 도 더하기 85 도는 180 도. 다른 사각형으로 바꿔 봐도 같아요."
+  },
+  {
+   "id": "fcf-c3-cyclic-quadrilateral-t",
+   "text": "마주 보는 두 각은 원을 둘로 나눈 두 호를 바라봐요. 두 중심각의 합이 360 도라서 원주각의 합은 180 도예요."
+  },
+  {
+   "id": "fcf-c3-cyclic-quadrilateral-v",
+   "text": "모양이 달라져도 같은 까닭이 통하는지 볼까요?"
+  },
+  {
+   "id": "fcf-c3-cyclic-quadrilateral-o",
+   "text": "오늘 따져 본 것을 차례로 다시 읽어 봐요."
+  },
+  {
+   "id": "fcf-c3-trapezoid-diagonals-i",
+   "text": "사다리꼴의 대각선이 만드는 양옆 두 삼각형은 왜 넓이가 같을까? 그림으로 따져 봐요."
+  },
+  {
+   "id": "fcf-c3-trapezoid-diagonals-h",
+   "text": "밑변이 같고 같은 평행선 사이에 있는 두 삼각형은 넓이가 같다는 것을 유클리드가 증명했어요."
+  },
+  {
+   "id": "fcf-c3-trapezoid-diagonals-s01",
+   "text": "윗변 기역리을과 아랫변 니은디귿이 나란한 사다리꼴 기역니은디귿리을이에요."
+  },
+  {
+   "id": "fcf-c3-trapezoid-diagonals-s02",
+   "text": "두 대각선 기역디귿과 니은리을을 긋고, 만나는 점을 미음이라 해요. 양옆의 두 삼각형 기역니은미음과 리을디귿미음의 넓이를 견주어 봐요."
+  },
+  {
+   "id": "fcf-c3-trapezoid-diagonals-s03",
+   "text": "삼각형 기역니은디귿은 밑변이 니은디귿이고, 높이는 기역에서 아랫변까지의 거리예요."
+  },
+  {
+   "id": "fcf-c3-trapezoid-diagonals-s04",
+   "text": "삼각형 리을니은디귿도 밑변이 니은디귿이에요. 기역과 리을은 아랫변과 나란한 윗변 위에 있으니 높이가 같아요."
+  },
+  {
+   "id": "fcf-c3-trapezoid-diagonals-s05",
+   "text": "두 삼각형에서 똑같이 아래 삼각형 미음니은디귿을 빼면 양옆에 남는 두 삼각형도 넓이가 같아요. 다른 사다리꼴로 바꿔 봐도 같아요."
+  },
+  {
+   "id": "fcf-c3-trapezoid-diagonals-t",
+   "text": "넓이가 같은 두 삼각형에서 겹친 부분을 빼면 나머지 넓이도 같아요."
+  },
+  {
+   "id": "fcf-c3-trapezoid-diagonals-v",
+   "text": "모양이 달라져도 같은 까닭이 통하는지 볼까요?"
+  },
+  {
+   "id": "fcf-c3-trapezoid-diagonals-o",
+   "text": "오늘 따져 본 것을 차례로 다시 읽어 봐요."
+  },
+  {
+   "id": "fcf-c3-pythagoras-rearrange-i",
+   "text": "피타고라스의 정리는 왜 맞을까? 그림으로 따져 봐요."
+  },
+  {
+   "id": "fcf-c3-pythagoras-rearrange-h",
+   "text": "직각삼각형의 빗변 위 정사각형은 다른 두 변 위 정사각형을 합친 것과 넓이가 같아요. 유클리드도 이 정리를 증명해 원론 1권에 실었어요."
+  },
+  {
+   "id": "fcf-c3-pythagoras-rearrange-s01",
+   "text": "두 짧은 변이 a, b이고 빗변이 c인 직각삼각형이에요. 이 삼각형 네 개로 따져 봐요."
+  },
+  {
+   "id": "fcf-c3-pythagoras-rearrange-s02",
+   "text": "한 변이 a 더하기 b인 큰 정사각형의 네 귀퉁이에 삼각형을 놓으면 가운데에 기울어진 사각형이 빕니다. 네 변이 모두 c이고, 네 각이 모두 직각이라 정사각형이에요."
+  },
+  {
+   "id": "fcf-c3-pythagoras-rearrange-s03",
+   "text": "같은 네 삼각형을 밀어서 두 직사각형으로 모아 놓아요. 그러면 빈칸이 한 변 a인 정사각형과 한 변 b인 정사각형으로 바뀌어요."
+  },
+  {
+   "id": "fcf-c3-pythagoras-rearrange-s04",
+   "text": "큰 정사각형도 같고 빼낸 네 삼각형도 같으니 남은 빈칸의 넓이도 같아요. 다른 직각삼각형으로 바꿔 봐도 늘 같아요."
+  },
+  {
+   "id": "fcf-c3-pythagoras-rearrange-t",
+   "text": "같은 큰 정사각형에서 똑같은 직각삼각형 넷을 빼면 남은 넓이도 같아요."
+  },
+  {
+   "id": "fcf-c3-pythagoras-rearrange-v",
+   "text": "모양이 달라져도 같은 까닭이 통하는지 볼까요?"
+  },
+  {
+   "id": "fcf-c3-pythagoras-rearrange-o",
+   "text": "오늘 따져 본 것을 차례로 다시 읽어 봐요."
   }
  ]
 }
