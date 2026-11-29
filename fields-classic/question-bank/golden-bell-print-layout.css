@@ -305,3 +305,8 @@
 .tb-nc-blank .tb-nc-follow { margin-top: 0; padding: 1.6mm 4.5mm; flex-direction: row; align-items: flex-start; gap: 3mm; }
 .tb-nc-blank .tb-nc-work { flex: 1; min-height: 6mm; margin-top: 0; border-top: 0; }
 .gold-print-source-item.tb-nc, .gold-print-source-item.tb-nc-practice, .gold-print-source-item.tb-nc-followitem { display: block; border-bottom: 0; }
+/* 차시 교재(데일리·공부하기·과제·단원 평가) 문제 글 = 명조(스킬 gfield-textbook-design 2절, 원장 2026-11-29 「문제은행 폰트 맞는거야?」).
+   예전엔 저장소에 없는 'Noto Sans KR' 800이라 PC마다 다른 고딕으로 굵게 찍혔다. 번호·머리 글은 Pretendard(GB Sans, 700까지). */
+.tb-session-page{font-family:'GB Sans','Noto Sans KR',system-ui,sans-serif}
+.tb-session-page .gold-print-source-item>p{font-family:'FC Serif',serif;font-weight:400;letter-spacing:0}
+.tb-session-page .gold-print-source-item>p :is(b,strong){font-weight:600}
