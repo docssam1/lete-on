@@ -57,8 +57,16 @@ const num = (v) => { const r = Math.round(v * 1000) / 1000; return String(r); };
 const mixedText = (v) => { v = q(v); if (v.int) return String(v.n); const w = Math.floor(v.n / v.d), r = v.n - w * v.d; return w ? `${w} ${r}/${v.d}` : `${r}/${v.d}`; };
 
 // ── 그림 ──
+// 수 뒤 조사는 읽는 소리로(지필드 규칙): 8(팔)로 · 30(삼십)으로 · 10(십)과 · 2(이)를 · 6(육)이. 분수 「1/2」는 「2분의 1」이라 분자(앞 수)로 본다.
+const finalOf = (digits) => { const d = digits.replace(/0+$/, ""); if (!d) return "B"; if (d.length < digits.length) return "B"; return /[178]$/.test(d) ? "L" : /[36]$/.test(d) ? "B" : "V"; };
+const JOSA = { "으로": ["로", "으로", "로"], "로": ["로", "으로", "로"], "와": ["와", "과", "과"], "과": ["와", "과", "과"], "을": ["를", "을", "을"], "를": ["를", "을", "을"], "이라": ["라", "이라", "이라"], "라": ["라", "이라", "이라"], "이": ["가", "이", "이"], "가": ["가", "이", "이"], "은": ["는", "은", "은"], "는": ["는", "은", "은"] };
+const fixJosa = (text) => String(text ?? "").replace(/(\d+)(?:\.\d+)?(?:\/\d+)?(으로|로|와|과|을|를|이라|라|이|가|은|는)(?=[\s,.)」』:·…—]|$)/g, (all, digits, josa) => {
+  const decimal = all.match(/\.(\d+)/), key = decimal ? decimal[1] : digits;   // 소수는 끝자리 소리(일 점 오)
+  const f = decimal ? finalOf(key.slice(-1)) : finalOf(key);
+  return all.slice(0, all.length - josa.length) + JOSA[josa][f === "V" ? 0 : f === "B" ? 1 : 2];
+});
 function problem({ prompt, subtype, html, answer, solution, family, meta = {} }) {
-  return { prompt, visual: html ? { kind: "c2", subtype, html } : null, answer: String(answer), solution, meta: { family, answer, ...meta } };
+  return { prompt: fixJosa(prompt), visual: html ? { kind: "c2", subtype, html } : null, answer: String(answer), solution: fixJosa(solution), meta: { family, answer, ...meta } };
 }
 const svg = (w, h, body, label = "그림") => `<svg class="c2-fig" viewBox="0 0 ${f1(w)} ${f1(h)}" width="${f1(w)}" role="img" aria-label="${esc(label)}">${body}</svg>`;
 const text = (x, y, value, { size = 15, anchor = "middle", color = INK, weight = 500 } = {}) =>
@@ -122,4 +130,4 @@ const ringAt = (o, r) => (a) => P(o.x + r * Math.cos(a * R), o.y - r * Math.sin(
 const outLabel = (o, r, a, t, k = 15) => text(o.x + (r + k) * Math.cos(a * R), o.y - (r + k) * Math.sin(a * R), t, { size: 14, weight: 700 });
 
 
-export { randomInt, sample, INK, GREEN, SOFT, MARK, YELLOW, PALE, R, f1, esc, P, add, sub, mul, lerp, dist, polar, rot, meet, angleAt, foot, areaOf, near, gcd, lcm, Q, q, ratioText, QP, qLerp, qMeet, qArea, num, mixedText, problem, svg, text, line, poly, circle, dot, fitter, angleMark, rightMark, tick, parMark, nameOut, names, centroid, dim, deg, arcPath, ringAt, outLabel };
+export { fixJosa, randomInt, sample, INK, GREEN, SOFT, MARK, YELLOW, PALE, R, f1, esc, P, add, sub, mul, lerp, dist, polar, rot, meet, angleAt, foot, areaOf, near, gcd, lcm, Q, q, ratioText, QP, qLerp, qMeet, qArea, num, mixedText, problem, svg, text, line, poly, circle, dot, fitter, angleMark, rightMark, tick, parMark, nameOut, names, centroid, dim, deg, arcPath, ringAt, outLabel };

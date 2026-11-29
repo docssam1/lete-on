@@ -3,7 +3,7 @@
 // 넓이의 비·모래시계·피라미드 닮음·돌려 겹치기처럼 G1에 이미 있는 꼴은 G1 유형을 그대로 쓴다(source-data.js C3_G4_UNITS).
 import { plainText } from "./course2-plain.js?v=20261122zi";
 import { randomInt, sample, INK, GREEN, SOFT, MARK, YELLOW, P, lerp, dist, gcd, q, QP, qMeet, qArea, ratioText, num, mixedText,
-  problem, svg, text, line, poly, dot, fitter, angleMark, rightMark, names, centroid, dim } from "./course3-kit.js?v=20261129e";
+  problem, svg, text, line, poly, dot, fitter, angleMark, rightMark, names, centroid, dim } from "./course3-kit.js?v=20261129h";
 
 const rootParts = (n) => { let a = 1, b = n; for (let k = 2; k * k <= b; k += 1) while (b % (k * k) === 0) { b /= k * k; a *= k; } return [a, b]; };
 const rootText = (n, k = 1) => { const [a, b] = rootParts(n); const c = a * k; return b === 1 ? String(c) : `${c === 1 ? "" : c}√${b}`; };
