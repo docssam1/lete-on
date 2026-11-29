@@ -7,7 +7,7 @@ import path from "node:path";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
-const BOOKS = [["g1", "COURSE3_G1_GENERATORS"], ["g2", "COURSE3_G2_GENERATORS"], ["g3", "COURSE3_G3_GENERATORS"], ["g4", "COURSE3_G4_GENERATORS"], ["a1", "COURSE3_A1_GENERATORS"], ["a2", "COURSE3_A2_GENERATORS"], ["a3", "COURSE3_A3_GENERATORS"]];
+const BOOKS = [["g1", "COURSE3_G1_GENERATORS"], ["g2", "COURSE3_G2_GENERATORS"], ["g3", "COURSE3_G3_GENERATORS"], ["g4", "COURSE3_G4_GENERATORS"], ["a1", "COURSE3_A1_GENERATORS"], ["a2", "COURSE3_A2_GENERATORS"], ["a3", "COURSE3_A3_GENERATORS"], ["a4", "COURSE3_A4_GENERATORS"]];
 const N = Number(process.env.N || 150);
 let failures = 0;
 const fail = (msg) => { failures += 1; console.log("FAIL", msg); };
