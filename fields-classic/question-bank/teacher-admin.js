@@ -1,6 +1,6 @@
-import { CURRICULUM } from "./source-data.js?v=20261129n";
+import { CURRICULUM } from "./source-data.js?v=20261129r";
 import { memberCall } from "./study-progress.js?v=20261117a";
-import { FIELDS_BOOKS, membershipSummary, directSummary } from "./gm-plan.js?v=20261122c";
+import { FIELDS_BOOKS, membershipSummary, directSummary } from "./gm-plan.js?v=20261129r";
 import { ENTRANCE_PRODUCTS, BANK_ID } from "./entrance-products.js?v=20261116b";
 
 // 관리자 화면(원장 2026-11-14 「모의고사 회원도 있고 gm 관리 과정 회원도 있겠지? 어드민 좀 쉽게 조작할 수 있도록 바꾸고
@@ -14,8 +14,8 @@ import { ENTRANCE_PRODUCTS, BANK_ID } from "./entrance-products.js?v=20261116b";
 const $ = (id) => document.getElementById(id);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const bookNo = (id) => Number(String(id || "").slice(5)) || 1;
-// 권 이름: 1과정은 「N권」, 2과정은 「2과정 G1」(FIELDS_BOOKS에 1과정 10권 뒤로 2과정 10권이 이어진다)
-const bookName = (id) => String(id || "").startsWith("course-02-") ? `2과정 ${String(id).slice(10).toUpperCase()}` : `${bookNo(id)}권`;
+// 권 이름: 1과정은 「N권」, 2·3과정은 「2과정 G1」「3과정 A4」(FIELDS_BOOKS에 1과정 10권 → 2과정 10권 → 3과정 8권)
+const bookName = (id) => { const m = /^course-0([23])-([ag]\d)$/u.exec(String(id || "")); return m ? `${m[1]}과정 ${m[2].toUpperCase()}` : `${bookNo(id)}권`; };
 // 날짜만(YYYY-MM-DD)은 글자 그대로 읽는다 — 시간대에 따라 하루 밀리지 않게
 const parts = (iso) => { const t = String(iso || ""); if (/^\d{4}-\d{2}-\d{2}$/.test(t)) { const [y, m, d] = t.split("-").map(Number); return [y, m, d]; } const d = new Date(t); return [d.getFullYear(), d.getMonth() + 1, d.getDate()]; };
 const md = (iso) => { if (!iso) return "–"; const [, m, d] = parts(iso); return `${m}/${d}`; };
