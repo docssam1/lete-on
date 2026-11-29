@@ -1,4 +1,4 @@
-import { frac, box } from "./math-markup.js?v=20261122w";
+import { frac, box } from "./math-markup.js?v=20261129f";
 const escapeHtml = (value) => String(value)
   .replaceAll("&", "&amp;")
   .replaceAll("<", "&lt;")
