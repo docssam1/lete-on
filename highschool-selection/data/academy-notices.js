@@ -1,7 +1,7 @@
 // Generated from approved public channels. Do not add post bodies or personal data.
 globalThis.HIGHSELECT_ACADEMY_NOTICES = {
   "schemaVersion": 1,
-  "checkedAt": "2026-11-29",
+  "checkedAt": "2026-11-30",
   "policy": {
     "branches": [
       "대치",
@@ -19,81 +19,81 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "academy": "DG",
       "branch": "분당",
       "url": "https://apply.dailystudy.com/parent-seminar/",
-      "checkedAt": "2026-11-29",
+      "checkedAt": "2026-11-30",
       "status": "ok",
-      "lastSuccessAt": "2026-11-29"
+      "lastSuccessAt": "2026-11-30"
     },
     {
       "id": "dg-bundang-tests",
       "academy": "DG",
       "branch": "분당",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=bundang",
-      "checkedAt": "2026-11-29",
+      "checkedAt": "2026-11-30",
       "status": "ok",
-      "lastSuccessAt": "2026-11-29"
+      "lastSuccessAt": "2026-11-30"
     },
     {
       "id": "dg-daechi-seminars",
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/parent-seminar/",
-      "checkedAt": "2026-11-29",
+      "checkedAt": "2026-11-30",
       "status": "ok",
-      "lastSuccessAt": "2026-11-29"
+      "lastSuccessAt": "2026-11-30"
     },
     {
       "id": "dg-daechi-tests",
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=master",
-      "checkedAt": "2026-11-29",
+      "checkedAt": "2026-11-30",
       "status": "ok",
-      "lastSuccessAt": "2026-11-29"
+      "lastSuccessAt": "2026-11-30"
     },
     {
       "id": "dp-blog",
       "academy": "DP",
       "branch": "title",
       "url": "https://blog.naver.com/dpmath",
-      "checkedAt": "2026-11-29",
+      "checkedAt": "2026-11-30",
       "status": "ok",
-      "lastSuccessAt": "2026-11-29"
+      "lastSuccessAt": "2026-11-30"
     },
     {
       "id": "ed-blog",
       "academy": "ED",
       "branch": "대치",
       "url": "https://blog.naver.com/edenmath",
-      "checkedAt": "2026-11-29",
+      "checkedAt": "2026-11-30",
       "status": "ok",
-      "lastSuccessAt": "2026-11-29"
+      "lastSuccessAt": "2026-11-30"
     },
     {
       "id": "sh-blog",
       "academy": "SH",
       "branch": "대치",
       "url": "https://blog.naver.com/sharpedu",
-      "checkedAt": "2026-11-29",
+      "checkedAt": "2026-11-30",
       "status": "ok",
-      "lastSuccessAt": "2026-11-29"
+      "lastSuccessAt": "2026-11-30"
     },
     {
       "id": "sm-blog",
       "academy": "SM",
       "branch": "대치",
       "url": "https://blog.naver.com/won1934",
-      "checkedAt": "2026-11-29",
+      "checkedAt": "2026-11-30",
       "status": "ok",
-      "lastSuccessAt": "2026-11-29"
+      "lastSuccessAt": "2026-11-30"
     },
     {
       "id": "wm-blog",
       "academy": "WM",
       "branch": "대치",
       "url": "https://blog.naver.com/wonmath563",
-      "checkedAt": "2026-11-29",
+      "checkedAt": "2026-11-30",
       "status": "ok",
-      "lastSuccessAt": "2026-11-29"
+      "lastSuccessAt": "2026-11-30"
     }
   ],
   "items": [
@@ -217,7 +217,7 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "publishedAt": "2026-11-21",
       "eventDate": null,
       "scheduleText": "",
-      "revision": "e5a140f990785ae7"
+      "revision": "66bded315ca76668"
     },
     {
       "id": "sm-blog-224484046937-대치",
@@ -243,7 +243,7 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "publishedAt": "2026-11-18",
       "eventDate": null,
       "scheduleText": "",
-      "revision": "0699ea7f9852bd6c"
+      "revision": "b75102d48c9b8083"
     },
     {
       "id": "ed-blog-224473074249-대치",
@@ -569,19 +569,6 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "eventDate": null,
       "scheduleText": "10/5(월) 오전 9:30~14:00",
       "revision": "2cfaa30d4423a555"
-    },
-    {
-      "id": "wm-blog-224364373777-대치",
-      "sourceId": "wm-blog",
-      "academy": "WM",
-      "branch": "대치",
-      "category": "test",
-      "title": "[중등/정규반] 9월, '중2-2기본반' 편입테스트 안내 (수정)",
-      "url": "https://blog.naver.com/wonmath563/224364373777",
-      "publishedAt": "2026-08-01",
-      "eventDate": null,
-      "scheduleText": "",
-      "revision": "e5a6a975db7cb44a"
     }
   ]
 };
