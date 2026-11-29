@@ -1,4 +1,4 @@
-import { CURRICULUM as COURSE1_BOOKS, COURSE2_CURRICULUM, COURSE3_CURRICULUM } from "./source-data.js?v=20261129j";
+import { CURRICULUM as COURSE1_BOOKS, COURSE2_CURRICULUM, COURSE3_CURRICULUM } from "./source-data.js?v=20261129k";
 import { lessonsByUnit, unitParts, partProblems, loadGoldenBell } from "./study-map.js?v=20261129j";
 import { readRecord, weekRate, loggedIn, checkSession, loadLocalAll, loadRecords } from "./study-progress.js?v=20261117a";
 import { canStudy, isPaid, lockCard, accessBanner, wireAccess, canTeach, lockPage } from "./fields-access.js?v=20261129c";

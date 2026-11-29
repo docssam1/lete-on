@@ -363,8 +363,8 @@ function c3RatioChain({ difficulty = 2 }) {
     });
   }
   if (kind === "trade") {
-    // 가 a개 = 나 b개, 나 c개 = 다 d개 → 한 개 값의 비
-    const pa = b * c, pb = a * c, pc = a * d, gg = gcd(gcd(pa, pb), pc), price = randomInt(2, 9) * 10;
+    // 가 a개 = 나 b개, 나 c개 = 다 d개 → 한 개 값의 비 = bd : ad : ac (감 자리 a·d로 맞춤 — 2026-11-29 원장 신고로 bc : ac : ad 잘못을 고침)
+    const pa = b * d, pb = a * d, pc = a * c, gg = gcd(gcd(pa, pb), pc), price = randomInt(2, 9) * 10;
     const r1 = pa / gg, r2 = pb / gg, r3 = pc / gg;
     return problem({
       prompt: `배 ${a}개의 값은 감 ${b}개의 값과 같고, 감 ${c}개의 값은 귤 ${d}개의 값과 같습니다. 귤 한 개가 ${price * r3}원이면 배 한 개는 얼마인가요?`, subtype: "ratio", html: "",
