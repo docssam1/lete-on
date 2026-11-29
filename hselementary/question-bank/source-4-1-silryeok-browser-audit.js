@@ -28,15 +28,16 @@ withServer(async base => {
   page.on("pageerror", error => errors.push(error.message));
   await page.route(/cdn\.jsdelivr\.net/, route => route.abort());
   await page.goto(base, { waitUntil: "load" });
-  await page.waitForFunction(() => window.HSE_CURRICULUM && window.HSE_GENERATORS && window.HSE_SILRYEOK_41_DATA && document.querySelector("#typeList .tree-type"));
+  await page.waitForFunction(() => window.HSE_CURRICULUM && window.HSE_GENERATORS && (window.HSE_SILRYEOK_41_DATA || window.HSE_SILRYEOK_DATA) && document.querySelector("#typeList .tree-type"));
 
   const model = await page.evaluate(() => {
-    const G = window.HSE_GENERATORS, data = window.HSE_SILRYEOK_41_DATA, curriculum = window.HSE_CURRICULUM;
+    const G = window.HSE_GENERATORS, datasets = [window.HSE_SILRYEOK_41_DATA, ...(window.HSE_SILRYEOK_DATA || [])].filter(Boolean), curriculum = window.HSE_CURRICULUM;
     const all = curriculum.semesters.flatMap(s => s.units.flatMap(u => u.subunits.flatMap(g => g.types.map(t => ({ t, s, u })))));
     const ids = all.map(x => x.t.id);
     const byId = new Map(all.map(x => [x.t.id, x.t]));
     const silUnits = curriculum.semesters.flatMap(s => s.units.filter(u => u.book === "silryeok").map(u => ({ semester: s.id, id: u.id })));
-    const dataTypes = data.units.flatMap(u => u.subunits.flatMap(g => g.types));
+    const dataTypes = datasets.flatMap(data => data.units.flatMap(u => u.subunits.flatMap(g => g.types)));
+    const dataSemesters = datasets.map(data => data.semesterId);
     const sil = all.filter(x => x.u.book === "silryeok").map(x => x.t);
     const strip = html => { const d = document.createElement("div"); d.innerHTML = String(html ?? ""); return d.textContent.replace(/\s+/g, " ").trim(); };
     const copy = [], locked = [], pooled = [], problems = [];
@@ -76,13 +77,14 @@ withServer(async base => {
       }
     }
     return {
-      duplicateIds: ids.length - new Set(ids).size, silUnits, dataTypes: dataTypes.length, silTypes: sil.length,
-      dataCopy: dataTypes.filter(t => t.copyOfTypeId).length, copy: copy.length, locked: locked.length, pooled: pooled.length, problems: problems.slice(0, 20), problemCount: problems.length,
+      duplicateIds: ids.length - new Set(ids).size, silUnits, dataSemesters, dataTypes: dataTypes.length, silTypes: sil.length,
+      dataCopy: dataTypes.filter(t => t.copyOfTypeId).length, copy: copy.length, locked: locked.length, pooled: pooled.length,
+      on41: { total: sil.filter(t => t.id.startsWith("4-1s-")).length, ready: [...copy, ...pooled].filter(id => id.startsWith("4-1s-")).length, locked: locked.filter(id => id.startsWith("4-1s-")).length }, problems: problems.slice(0, 20), problemCount: problems.length,
       simhwa41: all.filter(x => x.s.id === "4-1" && x.u.book !== "silryeok" && x.t.sourceItemId).length
     };
   });
   assert.equal(model.duplicateIds, 0, "type ids must be unique");
-  assert(model.silUnits.length >= 1 && model.silUnits.every(u => u.semester === "4-1"), "실력 단원은 4-1 학기에만 있다");
+  assert(model.silUnits.length >= 1 && model.silUnits.every(u => model.dataSemesters.includes(u.semester)), "실력 단원은 실력 데이터가 있는 학기에만 있다");
   assert.equal(model.silTypes, model.dataTypes, "화면 실력 유형 수 = 데이터 유형 수");
   assert.equal(model.copy, model.dataCopy, "데이터에서 복사로 표시한 유형은 모두 생성 가능해야 한다");
   assert.equal(model.copy + model.pooled + model.locked, model.silTypes);
@@ -105,11 +107,11 @@ withServer(async base => {
       units: [...document.querySelectorAll("#unitFilter option")].slice(1).map(o => o.value)
     };
   });
-  assert.equal(sil.rows, model.silTypes, "실력 화면에는 실력 유형만");
-  assert(sil.ids.every(id => id.startsWith("4-1s-")), "심화 유형이 실력 목록에 섞이지 않는다");
-  assert(sil.units.every(id => id.startsWith("4-1s-")), "대단원 목록도 실력 단원만");
-  assert.equal(sil.readyBoxes, model.copy + model.pooled);
-  assert.equal(sil.pending, model.locked);
+  assert.equal(sil.rows, model.on41.total, "4-1 실력 화면에는 4-1 실력 유형만");
+  assert(sil.ids.every(id => id.startsWith("4-1s-")), "4-1 실력 화면에는 4-1 실력 유형만(심화 섞이지 않음)");
+  assert(sil.units.every(id => id.startsWith("4-1s-")), "대단원 목록도 4-1 실력 단원만");
+  assert.equal(sil.readyBoxes, model.on41.ready);
+  assert.equal(sil.pending, model.on41.locked);
   assert.deepEqual(sil.labels, ["실력 쉬움", "실력 기준", "실력 어려움"]);
   await page.evaluate(() => document.querySelector("#typeList input.tree-group-check").click());
   await page.click("#generateButton");
@@ -119,9 +121,10 @@ withServer(async base => {
   assert(sheet.items > 0 && sheet.broken === 0);
   // 다른 학기: 교재 고르기 숨김, 심화로 돌아감
   await page.click("#backButton");
-  await page.click('#termFilter [data-term="2"]');
+  await page.click('#gradeFilter [data-grade="5"]');
+  await page.click('#termFilter [data-term="1"]');
   await page.waitForTimeout(300);
-  const other = await page.evaluate(() => ({ hidden: document.getElementById("bookFilter").hidden, firstLabel: document.querySelector("#difficultyFilter button").textContent, rows: [...document.querySelectorAll("#typeList .tree-type")].filter(r => r.dataset.previewTypeId.startsWith("4-1s-")).length }));
+  const other = await page.evaluate(() => ({ hidden: document.getElementById("bookFilter").hidden, firstLabel: document.querySelector("#difficultyFilter button").textContent, rows: [...document.querySelectorAll("#typeList .tree-type")].filter(r => /^\d-\ds-/.test(r.dataset.previewTypeId)).length }));
   assert.equal(other.hidden, true, "실력 교재가 없는 학기에서는 숨김");
   assert.equal(other.firstLabel, "심화 쉬움");
   assert.equal(other.rows, 0);
