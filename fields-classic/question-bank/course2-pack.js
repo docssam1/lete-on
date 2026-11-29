@@ -2,11 +2,11 @@
 // 덱(study.js)이 개념 장(native)으로 붙인다: mountPackCard(host, { board: "<권>/<꾸러미 id>/<recall|summary|example>", deckNav, atEnd, onStep, onDone })
 // 덱 약속은 판서와 같다 — step(±1)이 true를 돌려주면 장 안에서 넘긴 것, false면 덱이 다음 장으로 간다.
 // 꾸러미 자료는 course2-concepts/<권>.js(PACKS). 예제는 창작 문제라 단계 답을 자료 파일에 둔다.
-import { mathText } from "./math-markup.js?v=20261122w";
+import { mathText } from "./math-markup.js?v=20261129f";
 import { digitalText } from "./digital-inline.js?v=20261123b";
 // 꾸러미 글의 「3/5」·「2^3」을 수식으로 바꾼다(빗금 분수를 화면에 쓰지 않는다 — math-markup.js)
 const M = (html) => digitalText(mathText(String(html ?? "")));   // [[d:25]] = 디지털 숫자 그림(digital-inline.js)
-const TAGS = { g1: "20261124b", g2: "20261124b", g3: "20261124b", g4: "20261124b", g5: "20261124b", a1: "20261123c", a2: "20261123c", a3: "20261123c", a4: "20261123c", a5: "20261124b", c3g1: "20261129a", c3g2: "20261129e" };
+const TAGS = { g1: "20261124b", g2: "20261124b", g3: "20261124b", g4: "20261124b", g5: "20261124b", a1: "20261123c", a2: "20261123c", a3: "20261123c", a4: "20261123c", a5: "20261124b", c3g1: "20261129a", c3g2: "20261129e", c3g3: "20261129f" };
 // 3과정 권(열쇠 c3g1 …)은 course3-concepts/<권>.js
 const packFile = (book) => /^c3[ag]\d$/u.test(book) ? `./course3-concepts/${book.slice(2)}.js` : `./course2-concepts/${book}.js`;
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

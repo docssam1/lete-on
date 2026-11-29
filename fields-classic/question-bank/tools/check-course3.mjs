@@ -7,7 +7,7 @@ import path from "node:path";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
-const BOOKS = [["g1", "COURSE3_G1_GENERATORS"], ["g2", "COURSE3_G2_GENERATORS"]];
+const BOOKS = [["g1", "COURSE3_G1_GENERATORS"], ["g2", "COURSE3_G2_GENERATORS"], ["g3", "COURSE3_G3_GENERATORS"]];
 const N = Number(process.env.N || 150);
 let failures = 0;
 const fail = (msg) => { failures += 1; console.log("FAIL", msg); };
@@ -40,7 +40,14 @@ const VERIFY = {
     return r.answer === `${Math.round(v * 1000) / 1000}°` ? null : `${v}° ≠ ${r.answer}`;
   }
 };
-const verifierOf = (family) => family.startsWith("clock-time-") ? VERIFY.clockTime : family.startsWith("clock-span") ? VERIFY.clockSpan : family === "walk-meet" ? VERIFY.walk : /^clock-(plain|seconds)$/.test(family) ? VERIFY.clockAt : null;
+// G3: 면·꼭짓점·모서리를 함께 답하는 문제는 오일러의 공식으로, 직육면체 최단거리는 세 전개를 다시 셈
+VERIFY.euler = (r) => { const m = String(r.answer).match(/면 (\d+)개, 꼭짓점 (\d+)개, 모서리 (\d+)개/); if (!m) return null; return +m[2] - +m[3] + +m[1] === 2 ? null : `오일러 ${m[2]} − ${m[3]} + ${m[1]} ≠ 2`; };
+VERIFY.pathBox = (r) => {
+  const { a, b, c } = r.meta, m = Math.min((a + b) ** 2 + c * c, (a + c) ** 2 + b * b, (b + c) ** 2 + a * a);
+  const ans = String(r.answer).replace("cm", ""), [, k = "", n = "1"] = ans.match(/^(\d*)√(\d+)$/) || [null, ans, "1"];
+  return Math.abs((+(k || 1)) ** 2 * +n - m) < 1e-9 ? null : `최단 ${m} ≠ ${r.answer}`;
+};
+const verifierOf = (family) => family === "path-box" ? VERIFY.pathBox : /^(poly-table|trunc-|reg-dual-count|poly-diag)/.test(family) ? VERIFY.euler : family.startsWith("clock-time-") ? VERIFY.clockTime : family.startsWith("clock-span") ? VERIFY.clockSpan : family === "walk-meet" ? VERIFY.walk : /^clock-(plain|seconds)$/.test(family) ? VERIFY.clockAt : null;
 
 for (const [book, name] of BOOKS) {
   const mod = await import(path.join(root, `course3-${book}-generators.js`));

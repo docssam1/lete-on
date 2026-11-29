@@ -15,12 +15,13 @@ import { COURSE2_G3_GENERATORS } from "./course2-g3-generators.js?v=20261124h";
 import { COURSE2_G4_GENERATORS } from "./course2-g4-generators.js?v=20261128g";
 import { COURSE3_G1_GENERATORS } from "./course3-g1-generators.js?v=20261129d";
 import { COURSE3_G2_GENERATORS } from "./course3-g2-generators.js?v=20261129e";
+import { COURSE3_G3_GENERATORS } from "./course3-g3-generators.js?v=20261129f";
 import { COURSE2_G5_GENERATORS } from "./course2-g5-generators.js?v=20261124h";
 import { COURSE2_A1_GENERATORS } from "./course2-a1-generators.js?v=20261122zi";
-import { COURSE2_A2_GENERATORS } from "./course2-a2-generators.js?v=20261123c";
-import { COURSE2_A3_GENERATORS } from "./course2-a3-generators.js?v=20261123c";
-import { COURSE2_A4_GENERATORS } from "./course2-a4-generators.js?v=20261124h";
-import { COURSE2_A5_GENERATORS } from "./course2-a5-generators.js?v=20261122zi";
+import { COURSE2_A2_GENERATORS } from "./course2-a2-generators.js?v=20261129f";
+import { COURSE2_A3_GENERATORS } from "./course2-a3-generators.js?v=20261129f";
+import { COURSE2_A4_GENERATORS } from "./course2-a4-generators.js?v=20261129f";
+import { COURSE2_A5_GENERATORS } from "./course2-a5-generators.js?v=20261129f";
 import { MOCK06_GENERATORS } from "./mock06-generators.js?v=20260823b";
 import { book02UnitTestProblem } from "./book02-unit-test-generators.js?v=20260918b";
 import { BOOK01_STRUCTURE_GENERATORS } from "./book01-structure-generators.js?v=20261127d";
@@ -6594,6 +6595,7 @@ export const GENERATORS = {
   ...COURSE2_G4_GENERATORS,
   ...COURSE3_G1_GENERATORS,
   ...COURSE3_G2_GENERATORS,
+  ...COURSE3_G3_GENERATORS,
   ...COURSE2_G5_GENERATORS,
   ...COURSE2_A1_GENERATORS,
   ...COURSE2_A2_GENERATORS,
