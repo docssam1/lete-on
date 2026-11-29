@@ -187,7 +187,7 @@ export const PACKS = {
     id: "thales", title: "탈레스의 반원 — 원주각과 호",
     recall: { figure: figCircleRadii, text: "원의 중심에서 원 위의 점까지는 모두 반지름이라 길이가 같아요.", ask: "중심 O와 원 위의 두 점 A, B로 만든 삼각형 OAB는 어떤 삼각형인가요?", options: ["이등변삼각형", "직각삼각형", "정삼각형"], answer: 0, why: "OA와 OB가 모두 반지름이라 두 변이 같아요.", hint: "반지름 둘" },
     explore: [],
-    proofs: [["g5/inscribed-angle", "원주각은 왜 중심각의 반일까"]],
+    proofs: [["g5/inscribed-angle", "원주각은 왜 중심각의 반일까"], ["c3/thales-semicircle", "지름을 바라보는 원주각은 왜 90°일까"]],
     summary: {
       figure: figThales("x"),
       terms: [["원주각", "원 위의 한 점에서 두 점을 바라본 각"], ["중심각", "원의 중심에서 두 점을 바라본 각"]],
@@ -208,7 +208,7 @@ export const PACKS = {
     id: "cyclic", title: "원에 내접하는 다각형",
     recall: { figure: figInscribed, text: "원주각은 같은 호에 대한 중심각의 반이에요.", ask: "중심각이 140°인 호에 대한 원주각 ?는?", options: ["70°", "140°", "280°"], answer: 0, why: "140 ÷ 2 = 70°예요.", hint: "반" },
     explore: [],
-    proofs: [],
+    proofs: [["c3/cyclic-quadrilateral", "원에 내접하는 사각형의 마주 보는 두 각은 왜 합이 180°일까"]],
     summary: {
       figure: figCyclic,
       terms: [["내접", "다각형의 모든 꼭짓점이 원 위에 있는 것"]],
@@ -273,7 +273,7 @@ export const PACKS = {
     id: "trapezoid-ratio", title: "사다리꼴 — 높이가 같으면 밑변으로 넓이를 나눈다",
     recall: { figure: figTrapFour, text: "높이가 같은 두 삼각형의 넓이는 밑변에 비례해요.", ask: "높이가 같고 밑변이 3cm, 5cm인 두 삼각형의 넓이의 비는?", options: ["3 : 5", "5 : 3", "9 : 25"], answer: 0, why: "넓이 = 밑변 × 높이 ÷ 2에서 높이가 같으니 밑변의 비예요.", hint: "밑변의 비" },
     explore: [],
-    proofs: [["g4/trapezoid-area", "사다리꼴의 넓이는 왜 (윗변 + 아랫변) × 높이 ÷ 2일까"]],
+    proofs: [["g4/trapezoid-area", "사다리꼴의 넓이는 왜 (윗변 + 아랫변) × 높이 ÷ 2일까"], ["c3/trapezoid-diagonals", "사다리꼴의 대각선이 만드는 양옆 두 삼각형은 왜 넓이가 같을까"]],
     summary: {
       figure: figTrapFour,
       terms: [["높이가 같은 도형", "두 평행선 사이에 함께 있는 도형"]],

@@ -7,6 +7,7 @@ const BOOKS = {
   g3: { name: "G3", title: "정육면체와 각·넓이", v: "20261129b" },
   g4: { name: "G4", title: "도형의 복원과 측정", v: "20261129b" },
   g5: { name: "G5", title: "도형의 넓이와 비", v: "20261129b" },
+  c3: { name: "3과정", title: "3과정 기하", v: "20261129q" },   // 3과정(N20)에만 있는 성질 — 반원·내접사각형·사다리꼴 대각선·피타고라스
 };
 const q = new URLSearchParams(location.search);
 const book = BOOKS[q.get("book")] ? q.get("book") : "g1";

@@ -177,7 +177,7 @@ export const PACKS = {
     id: "pythagoras", title: "피타고라스의 정리",
     recall: { figure: figTilted, text: "정사각형의 넓이는 한 변 × 한 변이에요.", ask: "한 변이 7cm인 정사각형의 넓이는?", options: ["49㎠", "14㎠", "28㎠"], answer: 0, why: "7 × 7 = 49㎠예요.", hint: "7 × 7" },
     explore: [["lab", "dots", "점판 위 정사각형"]],
-    proofs: [["g1/tilted-square", "점판 위 기울어진 사각형은 왜 정사각형일까"]],
+    proofs: [["g1/tilted-square", "점판 위 기울어진 사각형은 왜 정사각형일까"], ["c3/pythagoras-rearrange", "피타고라스의 정리는 왜 맞을까"]],
     summary: {
       figure: figTilted,
       terms: [["빗변", "직각삼각형에서 직각과 마주 보는 가장 긴 변"], ["피타고라스 수", "3·4·5, 5·12·13, 8·15·17처럼 정리에 맞는 자연수 세 개"]],
