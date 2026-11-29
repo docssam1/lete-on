@@ -25,6 +25,7 @@ Claude Design 캔버스 「지필드 교재 디자인 시안」(https://claude.a
 - **인쇄 본문·문항·단원 제목**: 명조 = Noto Serif KR 400/600/700(본명조와 같은 글꼴). `fields-classic/question-bank/assets/fonts/`에 자체 탑재(OFL, `OFL-NotoSerifKR.txt`). 구글 폰트 CDN에 기대지 않는다 — 인쇄 PC·클라우드 환경에서 막힐 수 있다.
 - **표지 제목**: Pretendard 700, 자간 −0.03em, 행간 1.22. (명조 표지는 「촌스럽다」 쪽으로 기운다.)
 - 수식은 그 수식 엔진의 전용 글꼴을 그대로 둔다.
+- **차시 교재(데일리·공부하기·과제·단원 평가) 문제 글도 명조**(2026-11-29): 예전엔 저장소에 없는 `Noto Sans KR` 800으로 찍혀 PC마다 다른 고딕이 굵게 나왔다 → `golden-bell-print-layout.css` 맨 끝 `.tb-session-page .gold-print-source-item>p`. 문제은행 시험지(`print-templates.css .question-prompt`)는 원래 명조였다. 글꼴 이름이 저장소에 실려 있는지(`@font-face`)도 확인한다 — 없으면 인쇄하는 PC의 아무 글꼴로 떨어진다.
 - 확인: 렌더 캡처에서 제목을 확대해 실제로 명조/고딕이 나왔는지 본다. `fc-list`에 한글 명조가 없어 조용히 고딕으로 떨어진 전례가 있다.
 
 ## 3. 색 (토큰으로만)
