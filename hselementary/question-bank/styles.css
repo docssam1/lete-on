@@ -1808,3 +1808,5 @@ button{
 @media print{.semester-chips,.count-range,.mix-toggle{display:none!important}}
 /* 4-1 심화 p.23 Mission 5·6: 각 위치를 호로 표시 (2026-11-28) */
 .source41-two-turn-octagon .source41-angle-arc,.source41-four-triangle-cross .source41-angle-arc{fill:none!important;stroke:#526b7d!important;stroke-width:1.5!important}.source41-two-turn-octagon .source41-angle-mark.is-target .source41-angle-arc{stroke:#c88408!important;stroke-width:2.2!important}
+/* 2026-11-29: 실력 3문항의 작은 물음 목록은 책처럼 (1)·(2) 번호로 보인다. */
+.source-subquestions{list-style:none;counter-reset:source-sub;margin:10px 0 0;padding:0}.source-subquestions>li{position:relative;counter-increment:source-sub;padding-left:2.1em;line-height:1.7}.source-subquestions>li::before{content:"(" counter(source-sub) ")";position:absolute;left:0;top:0}
