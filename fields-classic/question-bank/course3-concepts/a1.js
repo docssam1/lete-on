@@ -1,6 +1,6 @@
 // 3과정 A1 「나머지정리와 지렛대의 원리」 개념 꾸러미(DESIGN-COURSE2.md 4절과 같은 꼴). 열쇠 「단원 번호(0부터)/차시(1부터)」.
 // 설명·예제는 새로 지은 것이다(교재 문항·수·문장이 아니다). 대수 권이라 「따져 보기」 그림 논증은 두지 않는다.
-import { svg, text, line, poly, circle, dot, P, INK, GREEN, SOFT, MARK, YELLOW } from "../course2-concepts/pack-kit.js?v=20261123b";
+import { svg, text, line, poly, circle, dot, P, INK, GREEN, SOFT, MARK, YELLOW } from "../course2-concepts/pack-kit.js?v=20261129j";
 
 const LIGHT = "#9aa8a0";
 const C3 = (type) => [[type, "concept"], [type, "type"], [type, "advanced"]];

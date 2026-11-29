@@ -46,7 +46,7 @@ function c3RepeatingDecimal({ difficulty = 2 }) {
   if (kind === "toFrac") {
     const len = sample([1, 2, 3]), den = 10 ** len - 1, top = randomInt(1, den - 1), g = gcd(top, den), block = String(top).padStart(len, "0");
     return problem({
-      prompt: `소수점 바로 아래부터 같은 묶음 「${block}」이 끝없이 되풀이되는 소수 0.${block.repeat(3)}…를 기약분수로 나타내세요.`, subtype: "decimal", html: "",
+      prompt: `소수점 바로 아래부터 같은 숫자 묶음 ${block}이 끝없이 되풀이되는 소수 0.${block.repeat(3)}…를 기약분수로 나타내세요.`, subtype: "decimal", html: "",
       answer: `${top / g}/${den / g}`, solution: `이 수를 □라 하면 ${10 ** len} × □ = ${block}.${block.repeat(2)}…이고, 빼면 ${den} × □ = ${top}입니다. □ = ${top}/${den}${g > 1 ? ` = ${top / g}/${den / g}` : ""}입니다(순환마디가 ${len}자리면 분모가 ${"9".repeat(len)}).`,
       family: "dec-to-frac", meta: { top, len }
     });

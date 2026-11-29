@@ -59,6 +59,7 @@ const SUPERSCRIPT = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "
 export function mathText(html) {
   return String(html ?? "").split(/(<[^>]*>)/).map((chunk) => chunk.startsWith("<") ? chunk : chunk
     .replace(/(^|[^\d/)])(\((?:[^()]|\([^()]*\))+\)|\d+|[□○△☆])\/(\((?:[^()]|\([^()]*\))+\)|\d+|[□○△☆])(?![\d/(])/g, (_, before, n, d) => `${before}${frac(inner(n), inner(d))}`)
+    .replace(/(^|[^\w/)])([a-z])\/(\d+)(?![\d/(])/g, (_, before, n, d) => `${before}${frac(n, d)}`)   // 글자 분자 x/4·a/180(3과정 A2) — 분모가 수일 때만(km/h 같은 단위는 그대로)
     .replace(/(\d+|[A-Za-z])\^(\d+|□|[A-Za-z])(?![A-Za-z\d])/g, (_, base, exponent) => pow(base, exponent))
     .replace(/(\d+|[A-Za-z])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (_, base, sup) => pow(base, [...sup].map((c) => SUPERSCRIPT[c]).join("")))
     .replace(/√(\d+)/g, (_, value) => sqrt(value))).join("");   // 3√2 → 3 + 근호(3과정 G3)

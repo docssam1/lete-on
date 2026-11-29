@@ -1,6 +1,6 @@
 // 3과정 G2 「원과 사이클로이드」 개념 꾸러미(DESIGN-COURSE2.md 4절과 같은 꼴). 열쇠 「단원 번호(0부터)/차시(1부터)」.
 // 설명·예제는 새로 지은 것이다(교재 문항·수·문장이 아니다). 「따져 보기」는 2과정 그림 논증을 「권/논증」 꼴로 빌려 쓴다.
-import { svg, text, line, poly, circle, dot, at, P, angleMark, dirOf, sector, INK, GREEN, SOFT, MARK, YELLOW } from "../course2-concepts/pack-kit.js?v=20261129f";
+import { svg, text, line, poly, circle, dot, at, P, angleMark, dirOf, sector, INK, GREEN, SOFT, MARK, YELLOW } from "../course2-concepts/pack-kit.js?v=20261129j";
 
 const nm = (p, t, dx = 0, dy = 0) => text(p.x + dx, p.y + dy, t, { size: 14, weight: 700 });
 const mark = (v, a, b, r, label, o = {}) => { let a1 = dirOf(v, a), a2 = dirOf(v, b), span = a2 - a1; while (span <= 0) span += 360; return span > 180 ? angleMark(v, a2, a1, r, label, o) : angleMark(v, a1, a2, r, label, o); };

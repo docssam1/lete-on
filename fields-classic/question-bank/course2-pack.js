@@ -2,7 +2,7 @@
 // 덱(study.js)이 개념 장(native)으로 붙인다: mountPackCard(host, { board: "<권>/<꾸러미 id>/<recall|summary|example>", deckNav, atEnd, onStep, onDone })
 // 덱 약속은 판서와 같다 — step(±1)이 true를 돌려주면 장 안에서 넘긴 것, false면 덱이 다음 장으로 간다.
 // 꾸러미 자료는 course2-concepts/<권>.js(PACKS). 예제는 창작 문제라 단계 답을 자료 파일에 둔다.
-import { mathText } from "./math-markup.js?v=20261129f";
+import { mathText } from "./math-markup.js?v=20261129j";
 import { digitalText } from "./digital-inline.js?v=20261123b";
 // 꾸러미 글의 「3/5」·「2^3」을 수식으로 바꾼다(빗금 분수를 화면에 쓰지 않는다 — math-markup.js)
 const M = (html) => digitalText(mathText(String(html ?? "")));   // [[d:25]] = 디지털 숫자 그림(digital-inline.js)
