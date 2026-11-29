@@ -65,6 +65,19 @@ withServer(async base => {
       }
       const source = byId.get(type.copyOfTypeId);
       if (!source || source.reviewLocked || source.book === "silryeok") { problems.push(`${type.id}: bad copy source ${type.copyOfTypeId}`); continue; }
+      // 2026-11-30: 심화 4-1 6단원 개념탐구 3·5 중 심화 원문으로 바뀐 유형(source-4-1-u6-simhwa.js)은 실력 쪽이 옛(실력 원문) 생성기를 계속 쓴다.
+      //   그 경우 심화 유형과 같은 문제가 아니라 "심화의 새 3문항과 다른 문제"를 내는지 본다.
+      const replacedSimhwa = (window.HSE_SIMHWA41_U6_REPLACED || []).includes(source.id);
+      if (replacedSimhwa) {
+        copy.push(type.id);
+        for (const seed of [11, 29]) {
+          const a = G.generate(type, 3, 0, seed, source.variant ?? 0), b = G.generate(source, 3, 0, seed, 0);
+          const x = Array.isArray(a) ? a[0] : a, y = Array.isArray(b) ? b[0] : b;
+          if (!x || !strip(x.prompt) || x.answer === undefined || x.answer === "") problems.push(`${type.id}/${seed}: empty`);
+          else if (y && strip(x.prompt) === strip(y.prompt)) problems.push(`${type.id}/${seed}: 실력 복사가 바뀐 심화 문제를 냄`);
+        }
+        continue;
+      }
       if (G.generatorKey(type) !== G.generatorKey(source)) problems.push(`${type.id}: generator key differs from ${source.id}`);
       copy.push(type.id);
       for (const offset of [-1, 0, 1]) for (const seed of [11, 29]) {
