@@ -15,10 +15,11 @@ import { COURSE2_G2_TYPE_ROWS, COURSE2_G2_GUIDES } from "./course2-g2-generators
 import { COURSE2_G3_TYPE_ROWS, COURSE2_G3_GUIDES } from "./course2-g3-generators.js?v=20261124h";
 import { COURSE2_G4_TYPE_ROWS, COURSE2_G4_GUIDES } from "./course2-g4-generators.js?v=20261128g";
 import { COURSE3_G1_TYPE_ROWS, COURSE3_G1_GUIDES } from "./course3-g1-generators.js?v=20261129d";
-import { COURSE3_G2_TYPE_ROWS, COURSE3_G2_GUIDES } from "./course3-g2-generators.js?v=20261129h";
-import { COURSE3_G3_TYPE_ROWS, COURSE3_G3_GUIDES } from "./course3-g3-generators.js?v=20261129h";
-import { COURSE3_G4_TYPE_ROWS, COURSE3_G4_GUIDES } from "./course3-g4-generators.js?v=20261129h";
-import { COURSE3_A1_TYPE_ROWS, COURSE3_A1_GUIDES } from "./course3-a1-generators.js?v=20261129h";
+import { COURSE3_G2_TYPE_ROWS, COURSE3_G2_GUIDES } from "./course3-g2-generators.js?v=20261129i";
+import { COURSE3_G3_TYPE_ROWS, COURSE3_G3_GUIDES } from "./course3-g3-generators.js?v=20261129i";
+import { COURSE3_G4_TYPE_ROWS, COURSE3_G4_GUIDES } from "./course3-g4-generators.js?v=20261129i";
+import { COURSE3_A1_TYPE_ROWS, COURSE3_A1_GUIDES } from "./course3-a1-generators.js?v=20261129i";
+import { COURSE3_A2_TYPE_ROWS, COURSE3_A2_GUIDES } from "./course3-a2-generators.js?v=20261129i";
 import { COURSE2_G5_TYPE_ROWS, COURSE2_G5_GUIDES } from "./course2-g5-generators.js?v=20261124h";
 import { COURSE2_A1_TYPE_ROWS, COURSE2_A1_GUIDES } from "./course2-a1-generators.js?v=20261122zi";
 import { COURSE2_A2_TYPE_ROWS, COURSE2_A2_GUIDES } from "./course2-a2-generators.js?v=20261129f";
@@ -1213,6 +1214,7 @@ TYPES.push(...COURSE3_G2_TYPE_ROWS.map(([id, domain, middle, label, generator]) 
 TYPES.push(...COURSE3_G3_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 G3 · 문제 번호별 대조" })));
 TYPES.push(...COURSE3_G4_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 G4 · 문제 번호별 대조" })));
 TYPES.push(...COURSE3_A1_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 A1 · 문제 번호별 대조" })));
+TYPES.push(...COURSE3_A2_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 A2 · 문제 번호별 대조" })));
 
 const byId = Object.fromEntries(TYPES.map((item) => [item.id, item]));
 const domainById = Object.fromEntries(DOMAINS.map((item) => [item.id, item]));
@@ -2114,6 +2116,7 @@ const TEXTBOOK_CONCEPT_GUIDES = Object.freeze({
   ...COURSE3_G3_GUIDES,
   ...COURSE3_G4_GUIDES,
   ...COURSE3_A1_GUIDES,
+  ...COURSE3_A2_GUIDES,
   ...COURSE2_G5_GUIDES,
   ...COURSE2_A1_GUIDES,
   ...COURSE2_A2_GUIDES,
@@ -5251,6 +5254,43 @@ const C3_A1_UNITS = [
     ["practice", 1, [1, 2, 3], "c3-average-shift"], ["practice", 1, [4, 5, 6, 7, 8, 9], "c3-lever-average"], ["practice", 1, [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21], "c3-concentration-mix"]
   ])
 ];
+// 3과정 A2 「순환소수와 수직선좌표」(N20) — 번호마다 그 문제 꼴의 생성기. 1단원 활동 2(배수 판정)는 확인 문제가 없다(확인 0).
+const C3_A2_UNITS = [
+  c2Unit("유한소수와 순환소수", [5, 2, 8], [4, 0, 5], 5, 28, [
+    ["activity", 1, [1, 2, 3, 5], "c3-repeating-decimal"], ["activity", 1, [4], "c3-divisor-count"], ["check", 1, [1, 2, 3, 4], "c3-repeating-decimal"],
+    ["activity", 2, [1, 2], "c3-divisibility-test"],
+    ["activity", 3, [1, 2, 3, 4, 5, 6, 7, 8], "c3-divisor-count"], ["check", 3, [1, 2, 3, 4, 5], "c3-factorial-zeros"],
+    ["advanced", 1, [1, 2], "c3-repeating-decimal"], ["advanced", 1, [3], "c3-divisibility-test"], ["advanced", 1, [4], "c3-divisor-count"], ["advanced", 1, [5], "c3-factorial-zeros"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "c3-repeating-decimal"], ["practice", 1, [13, 14, 15, 16, 17], "c3-divisibility-test"],
+    ["practice", 1, [18, 19, 20, 21, 22, 23, 24, 25], "c3-divisor-count"], ["practice", 1, [26, 27, 28], "c3-factorial-zeros"]
+  ]),
+  c2Unit("최대공약수와 최소공배수", [5, 4, 6], [4, 3, 5], 4, 26, [
+    ["activity", 1, [1, 2, 3, 4, 5], "c3-gcd-lcm-pair"], ["check", 1, [1, 2, 3, 4], "c3-gcd-lcm-pair"],
+    ["activity", 2, [1, 2, 3, 4], "c3-lcm-cycle"], ["check", 2, [1, 2, 3], "c3-lcm-cycle"],
+    ["activity", 3, [1, 2, 3, 4, 5, 6], "c3-euclid-gcd"], ["check", 3, [1, 2, 3, 4, 5], "c3-euclid-gcd"],
+    ["advanced", 1, [1, 3], "c3-lcm-cycle"], ["advanced", 1, [2, 4], "c3-gcd-lcm-pair"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7, 8, 9], "c3-gcd-lcm-pair"], ["practice", 1, [10, 11, 12, 13, 14, 15, 16, 17, 18, 26], "c3-lcm-cycle"],
+    ["practice", 1, [19, 20, 21, 22, 23, 24, 25], "c3-euclid-gcd"]
+  ]),
+  c2Unit("상대속도와 따라잡기", [3, 3, 10, 7], [4, 4, 4, 4], 4, 33, [
+    ["activity", 1, [1, 2, 3], "c3-linear-equation"], ["check", 1, [1, 2, 3, 4], "c3-linear-equation"],
+    ["activity", 2, [1, 2, 3], "c3-equation-word"], ["check", 2, [1, 2, 3, 4], "c3-equation-word"],
+    ["activity", 3, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "c3-relative-speed"], ["check", 3, [1, 2], "c3-relative-speed"], ["check", 3, [3, 4], "c3-equation-word"],
+    ["activity", 4, [1, 2, 3, 4, 5, 6, 7], "c3-equation-word"], ["check", 4, [1, 2, 3, 4], "c3-equation-word"],
+    ["advanced", 1, [1, 2], "c3-relative-speed"], ["advanced", 1, [3, 4], "c3-equation-word"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33], "c3-equation-word"],
+    ["practice", 1, [7, 8, 9, 10, 11, 12, 13, 14, 18], "c3-relative-speed"]
+  ]),
+  c2Unit("수직선좌표와 절댓값", [3, 6, 7, 5], [3, 4, 6, 6], 8, 30, [
+    ["activity", 1, [1, 2, 3], "c3-coordinate-line"], ["check", 1, [1, 2, 3], "c3-coordinate-line"],
+    ["activity", 2, [1, 2, 3, 4, 5, 6], "c3-coordinate-line"], ["check", 2, [1, 2, 3, 4], "c3-coordinate-line"],
+    ["activity", 3, [1, 2, 3, 4, 5, 6, 7], "c3-absolute-value"], ["check", 3, [1, 2, 3, 4, 5, 6], "c3-absolute-value"],
+    ["activity", 4, [1, 2, 3, 4, 5], "c3-absolute-value"], ["check", 4, [1, 2, 3, 4, 5, 6], "c3-absolute-value"],
+    ["advanced", 1, [1, 2, 3, 4, 5, 6, 7, 8], "c3-absolute-value"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "c3-coordinate-line"],
+    ["practice", 1, [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30], "c3-absolute-value"]
+  ])
+];
 export const COURSE3_CURRICULUM = [
   { id: "course-03-g1", course: 3, label: "G1", title: "합동과 닮음", units: C3_G1_UNITS,
     source: { textbook: "3과정 G1 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=g1", goldenBellIncluded: false } },
@@ -5261,7 +5301,9 @@ export const COURSE3_CURRICULUM = [
   { id: "course-03-g4", course: 3, label: "G4", title: "넓이분할과 도형의 변환", units: C3_G4_UNITS,
     source: { textbook: "3과정 G4 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=g4", goldenBellIncluded: false } },
   { id: "course-03-a1", course: 3, label: "A1", title: "나머지정리와 지렛대의 원리", units: C3_A1_UNITS,
-    source: { textbook: "3과정 A1 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=a1", goldenBellIncluded: false } }
+    source: { textbook: "3과정 A1 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=a1", goldenBellIncluded: false } },
+  { id: "course-03-a2", course: 3, label: "A2", title: "순환소수와 수직선좌표", units: C3_A2_UNITS,
+    source: { textbook: "3과정 A2 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=a2", goldenBellIncluded: false } }
 ];
 export const bookById = (id) => CURRICULUM.find((book) => book.id === id) || COURSE2_CURRICULUM.find((book) => book.id === id) || COURSE3_CURRICULUM.find((book) => book.id === id) || null;
 // 진도표·「계획대로 가는지」가 잇는 권 차례 — 1과정 10권 뒤에 2과정을 기하·대수 번갈아 G1 → A1 → G2 → … → A5

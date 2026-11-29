@@ -2,7 +2,7 @@
 // 문제·그림·수는 모두 새로 지은 것이다. 원주율이 들어가는 답은 π를 남긴 꼴(「12π」「(50π + 100)」), 제곱근은 가장 간단한 꼴(「3√2」)로 쓴다.
 import { plainText } from "./course2-plain.js?v=20261122zi";
 import { randomInt, sample, INK, GREEN, SOFT, MARK, PALE, P, add, sub, mul, lerp, dist, gcd, q, num, mixedText,
-  problem, svg, text, line, poly, circle, dot, fitter, angleMark, rightMark, tick, names, centroid, dim } from "./course3-kit.js?v=20261129h";
+  problem, svg, text, line, poly, circle, dot, fitter, angleMark, rightMark, tick, names, centroid, dim } from "./course3-kit.js?v=20261129i";
 
 // ── 수 글 ──
 const piText = (coef) => { coef = q(coef); if (coef.n === 0) return "0"; const c = coef.int ? (coef.n === 1 ? "" : String(coef.n)) : `${coef.n}/${coef.d}`; return `${c}π`; };
