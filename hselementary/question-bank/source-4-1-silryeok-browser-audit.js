@@ -121,8 +121,9 @@ withServer(async base => {
   assert(sheet.items > 0 && sheet.broken === 0);
   // 다른 학기: 교재 고르기 숨김, 심화로 돌아감
   await page.click("#backButton");
-  await page.click('#gradeFilter [data-grade="5"]');
-  await page.click('#termFilter [data-term="1"]');
+  // 실력 교재는 4-1~6-1까지 만든다. 실력이 없는 학기로 6-2를 본다.
+  await page.click('#gradeFilter [data-grade="6"]');
+  await page.click('#termFilter [data-term="2"]');
   await page.waitForTimeout(300);
   const other = await page.evaluate(() => ({ hidden: document.getElementById("bookFilter").hidden, firstLabel: document.querySelector("#difficultyFilter button").textContent, rows: [...document.querySelectorAll("#typeList .tree-type")].filter(r => /^\d-\ds-/.test(r.dataset.previewTypeId)).length }));
   assert.equal(other.hidden, true, "실력 교재가 없는 학기에서는 숨김");
