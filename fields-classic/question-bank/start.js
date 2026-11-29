@@ -1,9 +1,9 @@
-import { CURRICULUM as COURSE1_BOOKS, COURSE2_CURRICULUM } from "./source-data.js?v=20261128g";
+import { CURRICULUM as COURSE1_BOOKS, COURSE2_CURRICULUM, COURSE3_CURRICULUM } from "./source-data.js?v=20261129e";
 import { lessonsByUnit, unitParts, partProblems, loadGoldenBell } from "./study-map.js?v=20261128k";
 import { readRecord, weekRate, loggedIn, checkSession, loadLocalAll, loadRecords } from "./study-progress.js?v=20261117a";
-import { canStudy, isPaid, lockCard, accessBanner, wireAccess, canTeach, lockPage } from "./fields-access.js?v=20261118a";
-import { sessionLessons, sessionPrintHref } from "./study-deck.js?v=20261129b";
-import { course2ConceptSlides } from "./course2-deck.js?v=20261129b";
+import { canStudy, isPaid, lockCard, accessBanner, wireAccess, canTeach, lockPage } from "./fields-access.js?v=20261129c";
+import { sessionLessons, sessionPrintHref } from "./study-deck.js?v=20261129e";
+import { course2ConceptSlides } from "./course2-deck.js?v=20261129e";
 import { playIntro, bindPress } from "./study-motion.js?v=20261105a";
 
 // 시작 화면(원장 2026-10-26): 「오늘 공부할 내용은?」 — 1~10권 → 누르면 그 권의 대단원 → 누르면 옆으로 밀려 소단원(차시).
@@ -22,8 +22,9 @@ const student = params.get("student") || "DEMO";
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 // 2과정(?course=2, 원장 2026-11-16 「이 과정이 1과정에 비해 너무 조잡스러워 … 교재 인쇄도 없고 흐름도 달라」): 같은 화면·같은 차시 카드에 2과정 권만 보인다
-const COURSE = params.get("course") === "2" ? 2 : 1;
-const CURRICULUM = COURSE === 2 ? COURSE2_CURRICULUM : COURSE1_BOOKS;
+// 3과정(?course=3, 원장 2026-11-29 「3과정도 만들어」)도 같은 화면 — 만든 권만(source-data.js COURSE3_CURRICULUM)
+const COURSE = params.get("course") === "3" && COURSE3_CURRICULUM.length ? 3 : params.get("course") === "2" ? 2 : 1;
+const CURRICULUM = COURSE === 3 ? COURSE3_CURRICULUM : COURSE === 2 ? COURSE2_CURRICULUM : COURSE1_BOOKS;
 const hasBook = CURRICULUM.some((book) => book.id === params.get("book"));
 const view = {
   bookId: hasBook ? params.get("book") : CURRICULUM[0].id,
@@ -38,7 +39,7 @@ let goldenBell = null; // { books, flows, flowTitles, activities } — 크기가
 let bellReady = null;  // 그 불러오기 Promise(교재 인쇄 주소를 만들 때 기다린다)
 
 function link(page, entries) {
-  const url = new URLSearchParams({ student, ...(COURSE === 2 && ["start.html", "similar.html"].includes(page) ? { course: "2" } : {}), ...entries });
+  const url = new URLSearchParams({ student, ...(COURSE > 1 && ["start.html", "similar.html"].includes(page) ? { course: String(COURSE) } : {}), ...entries });
   return `./${page}?${url}`;
 }
 const bankLink = (entries) => link("index.html", { mode: "curriculum", book: view.bookId, ...entries });
@@ -52,7 +53,7 @@ function syncAddress(push = false) {
   if (view.step === 2) next.set("unit", String(view.unit)); else next.delete("unit");
   if (view.door === "test") next.set("door", "test"); else next.delete("door");
   if (view.mode === "class") next.set("as", "class"); else next.delete("as");
-  if (COURSE === 2) next.set("course", "2");
+  if (COURSE > 1) next.set("course", String(COURSE));
   const query = next.toString();
   history[push ? "pushState" : "replaceState"]({ step: view.step }, "", query ? `?${query}` : location.pathname);
 }
@@ -169,7 +170,7 @@ function firstPlace() {
   return { book: CURRICULUM[0], unit: 0, part: 1, last: 0, chosen: false };
 }
 function renderQuick() {
-  $("quickStart").hidden = view.mode === "class" || COURSE === 2;
+  $("quickStart").hidden = view.mode === "class" || COURSE > 1;
   const now = latestPlace(), first = firstPlace();
   const cont = $("quickContinue");
   cont.hidden = !now;
@@ -327,9 +328,9 @@ if (view.mode === "class" && !((await checkSession()) && canTeach())) {
   lockPage("teach", { here: `start.html${location.search}` });
   await new Promise(() => {});
 }
-if (COURSE === 2) {
-  document.querySelector(".st-brand > span").textContent = "GIFTED MATH BANK · 2과정";
-  $("todayHeading").textContent = "2과정 어느 권을 공부할까요?";
+if (COURSE > 1) {
+  document.querySelector(".st-brand > span").textContent = `GIFTED MATH BANK · ${COURSE}과정`;
+  $("todayHeading").textContent = `${COURSE}과정 어느 권을 공부할까요?`;
   $("pickTitle").textContent = "권 고르기 · 권을 누르면 단원과 차시가 나와요";
 }
 if (view.mode === "class") {
