@@ -1,6 +1,6 @@
 // 2과정 개념 꾸러미 목록 — 권마다 course2-concepts/<권>.js의 PACKS(「단원 번호/차시」 → 꾸러미 목록)
-import { PACKS as G1 } from "./g1.js?v=20261129j";
-import { PACKS as G2 } from "./g2.js?v=20261129j";
+import { PACKS as G1 } from "./g1.js?v=20261129p";
+import { PACKS as G2 } from "./g2.js?v=20261129q";
 import { PACKS as G3 } from "./g3.js?v=20261129j";
 import { PACKS as G4 } from "./g4.js?v=20261129j";
 import { PACKS as G5 } from "./g5.js?v=20261129j";
@@ -9,8 +9,8 @@ import { PACKS as A2 } from "./a2.js?v=20261129j";
 import { PACKS as A3 } from "./a3.js?v=20261129m";
 import { PACKS as A4 } from "./a4.js?v=20261129n";
 import { PACKS as A5 } from "./a5.js?v=20261129j";
-import { PACKS as C3G1 } from "../course3-concepts/g1.js?v=20261129j";   // 3과정(N20) — 같은 꾸러미 꼴
-import { PACKS as C3G2 } from "../course3-concepts/g2.js?v=20261129j";
+import { PACKS as C3G1 } from "../course3-concepts/g1.js?v=20261129p";   // 3과정(N20) — 같은 꾸러미 꼴
+import { PACKS as C3G2 } from "../course3-concepts/g2.js?v=20261129q";
 import { PACKS as C3G3 } from "../course3-concepts/g3.js?v=20261129j";
 import { PACKS as C3G4 } from "../course3-concepts/g4.js?v=20261129j";
 import { PACKS as C3A1 } from "../course3-concepts/a1.js?v=20261129j";

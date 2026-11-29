@@ -29,7 +29,7 @@
 
 - 권 id `course-03-<g|a><n>`, `course: 3`. 목록 `source-data.js COURSE3_CURRICULUM`(만든 권만), 찾기는 `bookById`.
 - 번호표 `C3_<권>_UNITS`(`c2Unit` 그대로) · 생성기 `course3-<권>-generators.js`(`COURSE3_<권>_GENERATORS` · `_TYPE_ROWS` · `_GUIDES`, 유형 id `c3-…`) · 꾸러미 `course3-concepts/<권>.js`(`course2-concepts/packs.js`에 등록, 덱 열쇠는 `c3<권>` — `course2-deck.js shortBook`, `course2-pack.js packFile`).
-- 「따져 보기」 그림 논증: 3과정 전용 논증이 생기기 전까지 2과정 논증 가운데 같은 생각을 「권/논증」 꼴로 빌려 쓴다(`["g5/inscribed-angle", 제목]`).
+- 「따져 보기」 그림 논증: 2과정 논증 가운데 같은 생각은 「권/논증」 꼴로 빌려 쓰고(`["g5/inscribed-angle", 제목]`), 3과정에만 있는 성질은 `course2-proofs/c3.js`(책 열쇠 `c3`)에 둔다 — 꾸러미에서 `["c3/thales-semicircle", 제목]`. 2026-11-29 넷: 지름을 바라보는 원주각 90°(G1 1/1) · 내접사각형 마주 보는 두 각의 합 180°(G1 1/2) · 사다리꼴 대각선 양옆 두 삼각형 넓이 같음(G1 2/2) · 피타고라스 정리 — 직각삼각형 넷 옮겨 놓기(G2 3/1). 개념 영상도 같은 책으로(`concept-film/proof-film.html?book=c3&id=…`, 수학사 카드 `proof-meta.js`), 사고력 문제은행 3과정 탭에 「3과정 그림으로 따져 보기」 모아 보기. 영상 대사(`fcf-c3-…`)는 아직 녹음 안 함.
 - 화면: 시작 화면 `start.html?course=3`, 차시 덱 `study.html?book=course-03-g1…`, 사고력 문제은행 「3과정」 탭(만든 권이 있으면 번호판 + 권 카드의 「차시 공부」 — `similar.js hasBoard`, `course2-list.js STUDY3_BOOKS`). 잠금은 2과정 권과 같다(1단원 둘러보기, 나머지는 GM 열린 권 — `fields-access.js canStudy`).
 - 검사: `node fields-classic/question-bank/tools/check-course3.mjs`(생성기 오류·NaN · 시계·만남 셈 다시 하기 · 번호표 빈 번호·겹친 번호·범위 밖).
 
@@ -61,4 +61,4 @@
 - 2026-11-29 A1 「배·감·귤 한 개 값」 연비 답 오류(원장 신고): 한 개 값의 비를 bc : ac : ad로 이어 틀렸다 → bd : ad : ac. A1 검사기에 규칙이 없던 꼴 20가지에 규칙을 더했고, 이제 A1~A3 검사기는 규칙 없는 꼴이 나오면 실패한다(A4도 같게).
 - A4: 검사기가 「5의 a제곱 × (3b + 1) = N」에서 답이 둘인 수(5³ × 13 = 5 × 325)를 잡아, 생성기가 해를 모두 세어 하나뿐인 것만 낸다.
 
-**2026-11-29 3과정 여덟 권(G1~G4 · A1~A4) 끝.** 남은 일 · 3과정 전용 그림 논증(탈레스의 반원, 내접사각형, 사다리꼴 대각선 삼각형 등) · 진도표·서버 권 목록(원장 결정 뒤) · 덱 대사 녹음(틀이 굳은 뒤 한 번에).
+**2026-11-29 3과정 여덟 권(G1~G4 · A1~A4) 끝.** 남은 일 · 진도표·서버 권 목록(원장 결정 뒤) · 덱 대사·개념 영상 대사 녹음(틀이 굳은 뒤 한 번에). 3과정 전용 그림 논증 넷은 2026-11-29 만듦(위 「따져 보기」).

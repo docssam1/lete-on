@@ -6,7 +6,7 @@ import { figure } from "../proof-board.js?v=20261115c";
 import { THREE, createStage, aimCamera, blendShot } from "./film-engine.js?v=20261128u";
 import { createFigure3D } from "./figure3d.js?v=20261128y";
 import { $, makeOverlay, startFilm, clamp, seg, ease, easeOut, lerp } from "./film-kit.js?v=20261128u";
-import { buildProofFilm, PROOF_BOOKS, PROOF_TAGS, CUSTOM_FILMS } from "./proof-film-script.js?v=20261129b";
+import { buildProofFilm, PROOF_BOOKS, PROOF_TAGS, CUSTOM_FILMS } from "./proof-film-script.js?v=20261129q";
 
 const q = new URLSearchParams(location.search);
 const book = PROOF_TAGS[q.get("book")] ? q.get("book") : "g1";
@@ -17,7 +17,7 @@ const F = buildProofFilm(book, proof);
 const W = proof.width || 640, H = proof.height || 440;
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 document.title = `${proof.title} · 개념 영상`;
-$("kick").textContent = `2과정 ${book.toUpperCase()} · ${String(proof.unit).split("·")[0].trim()}`;
+$("kick").textContent = `${book === "c3" ? "3과정" : `2과정 ${book.toUpperCase()}`} · ${String(proof.unit).split("·")[0].trim()}`;
 $("titleText").textContent = proof.title;
 
 // ── 겹치는 카드(시각은 시간표에서) ──
@@ -146,7 +146,12 @@ function figureAt(t) {
 function placeSheets() {
   for (const fg of figs) fg.place(S.camera);
   const tl = project(BCX - BW / 2, BCZ - BH / 2), tr = project(BCX + BW / 2, BCZ - BH / 2);
-  const pill = $("vary"); pill.style.left = `${(tl[0] + tr[0]) / 2}px`; pill.style.top = `${Math.max(tl[1], tr[1]) - 54}px`;
+  const pill = $("vary"), cx = (tl[0] + tr[0]) / 2, head = $("head");
+  let top = Math.max(tl[1], tr[1]) - 54;
+  // 제목이 두 줄로 길어져 알약과 가로로 겹치면 제목 아래로 내린다(「직각삼각형에서 왜 c × c = …」)
+  const half = (pill.offsetWidth || 320) / 2;
+  if (head && cx + half > head.offsetLeft && cx - half < head.offsetLeft + head.offsetWidth) top = Math.max(top, head.offsetTop + head.offsetHeight + 10);
+  pill.style.left = `${cx}px`; pill.style.top = `${top}px`;
 }
 
 // ── 따져 보기 칸: 그림 아래(세로) · 오른쪽(가로), 자막 위까지 ──

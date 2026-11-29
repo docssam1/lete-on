@@ -28,18 +28,18 @@ a.f.is-3d { background: linear-gradient(160deg, #1d2026, #141518); border-color:
 </head>
 <body>
 <main>
-  <div class="k">2과정 기하 · 개념 영상</div>
+  <div class="k">2·3과정 기하 · 개념 영상</div>
   <h1>누르면 끝까지, 독쌤과 함께 따져 봐요</h1>
   <p class="lead">그림이 그려지는 동안 화면은 멈춰 있고, 장면마다 주장과 까닭이 쌓여요. 수학사와 강의 꿀팁, 「다른 모양으로」까지 저절로 이어져요.</p>
   <div id="list"></div>
 </main>
 <script type="module">
-import { PROOF_BOOKS, PROOF_TAGS, CUSTOM_FILMS } from "./proof-film-script.js?v=20261129b";
+import { PROOF_BOOKS, PROOF_TAGS, CUSTOM_FILMS } from "./proof-film-script.js?v=20261129q";
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 let html = "";
 for (const [b, title] of Object.entries(PROOF_BOOKS)) {
   const { PROOFS } = await import(`../course2-proofs/${b}.js?v=${PROOF_TAGS[b]}`);
-  html += `<section><h2><b>${b.toUpperCase()}</b>${esc(title)}</h2><div class="grid">${PROOFS.map((p) => {
+  html += `<section><h2><b>${b === "c3" ? "3과정" : b.toUpperCase()}</b>${esc(title)}</h2><div class="grid">${PROOFS.map((p) => {
     const custom = CUSTOM_FILMS[`${b}/${p.id}`];
     const href = custom ? `./${custom}.html` : `./proof-film.html?book=${b}&id=${p.id}`;
     return `<a class="f${custom ? " is-3d" : ""}" href="${href}"><small>${esc(String(p.unit).split("·")[0].trim())}${custom ? " · 3D 작도" : ""}</small><span>${esc(p.title)}</span></a>`;
