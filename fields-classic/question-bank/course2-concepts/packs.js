@@ -2,7 +2,7 @@
 import { PACKS as G1 } from "./g1.js?v=20261129f";
 import { PACKS as G2 } from "./g2.js?v=20261129f";
 import { PACKS as G3 } from "./g3.js?v=20261129f";
-import { PACKS as G4 } from "./g4.js?v=20261129f";
+import { PACKS as G4 } from "./g4.js?v=20261129g";
 import { PACKS as G5 } from "./g5.js?v=20261129f";
 import { PACKS as A1 } from "./a1.js?v=20261129f";
 import { PACKS as A2 } from "./a2.js?v=20261129f";
@@ -12,5 +12,6 @@ import { PACKS as A5 } from "./a5.js?v=20261129f";
 import { PACKS as C3G1 } from "../course3-concepts/g1.js?v=20261129f";   // 3과정(N20) — 같은 꾸러미 꼴
 import { PACKS as C3G2 } from "../course3-concepts/g2.js?v=20261129f";
 import { PACKS as C3G3 } from "../course3-concepts/g3.js?v=20261129f";
-export const PACK_BOOKS = Object.freeze({ "course-02-g1": G1, "course-02-g2": G2, "course-02-g3": G3, "course-02-g4": G4, "course-02-g5": G5, "course-02-a1": A1, "course-02-a2": A2, "course-02-a3": A3, "course-02-a4": A4, "course-02-a5": A5, "course-03-g1": C3G1, "course-03-g2": C3G2, "course-03-g3": C3G3 });
+import { PACKS as C3G4 } from "../course3-concepts/g4.js?v=20261129g";
+export const PACK_BOOKS = Object.freeze({ "course-02-g1": G1, "course-02-g2": G2, "course-02-g3": G3, "course-02-g4": G4, "course-02-g5": G5, "course-02-a1": A1, "course-02-a2": A2, "course-02-a3": A3, "course-02-a4": A4, "course-02-a5": A5, "course-03-g1": C3G1, "course-03-g2": C3G2, "course-03-g3": C3G3, "course-03-g4": C3G4 });
 export const packsFor = (bookId, unitIndex, part) => PACK_BOOKS[bookId]?.[`${unitIndex}/${part}`] || [];
