@@ -1,4 +1,4 @@
-import { FIELDS_QUESTION_BANK_ADAPTER } from "./fields-question-bank-adapter.js?v=20261129n";
+import { FIELDS_QUESTION_BANK_ADAPTER } from "./fields-question-bank-adapter.js?v=20261129r";
 import { mathText } from "./math-markup.js?v=20261129j";
 import { GENERATORS } from "./generators.js?v=20261129n";
 import { saveRecord } from "./study-progress.js?v=20261117a";
