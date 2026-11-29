@@ -7,7 +7,7 @@ import path from "node:path";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
-const BOOKS = [["g1", "COURSE3_G1_GENERATORS"], ["g2", "COURSE3_G2_GENERATORS"], ["g3", "COURSE3_G3_GENERATORS"]];
+const BOOKS = [["g1", "COURSE3_G1_GENERATORS"], ["g2", "COURSE3_G2_GENERATORS"], ["g3", "COURSE3_G3_GENERATORS"], ["g4", "COURSE3_G4_GENERATORS"]];
 const N = Number(process.env.N || 150);
 let failures = 0;
 const fail = (msg) => { failures += 1; console.log("FAIL", msg); };
@@ -47,7 +47,29 @@ VERIFY.pathBox = (r) => {
   const ans = String(r.answer).replace("cm", ""), [, k = "", n = "1"] = ans.match(/^(\d*)√(\d+)$/) || [null, ans, "1"];
   return Math.abs((+(k || 1)) ** 2 * +n - m) < 1e-9 ? null : `최단 ${m} ≠ ${r.answer}`;
 };
-const verifierOf = (family) => family === "path-box" ? VERIFY.pathBox : /^(poly-table|trunc-|reg-dual-count|poly-diag)/.test(family) ? VERIFY.euler : family.startsWith("clock-time-") ? VERIFY.clockTime : family.startsWith("clock-span") ? VERIFY.clockSpan : family === "walk-meet" ? VERIFY.walk : /^clock-(plain|seconds)$/.test(family) ? VERIFY.clockAt : null;
+// G4: 선분의 비·넓이는 좌표(실수)로 다시 셈 — 생성기는 분수(Q)와 지렛대로 구한다
+const fmeet = (p1, p2, p3, p4) => { const d = (p1[0] - p2[0]) * (p3[1] - p4[1]) - (p1[1] - p2[1]) * (p3[0] - p4[0]); const a = p1[0] * p2[1] - p1[1] * p2[0], b = p3[0] * p4[1] - p3[1] * p4[0]; return [(a * (p3[0] - p4[0]) - (p1[0] - p2[0]) * b) / d, (a * (p3[1] - p4[1]) - (p1[1] - p2[1]) * b) / d]; };
+const fd = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const ratioVal = (txt) => { const m = String(txt).match(/^(\d+) : (\d+)$/); return m ? +m[1] / +m[2] : NaN; };
+const numVal = (txt) => { const m = String(txt).match(/^(\d+)(?:\s+(\d+)\/(\d+))?(?:\/(\d+))?/); if (!m) return NaN; if (m[4]) return +m[1] / +m[4]; return +m[1] + (m[2] ? +m[2] / +m[3] : 0); };
+VERIFY.lever = (r) => {
+  const { m, n, p, r: rr } = r.meta, A = [0, 3], B = [0, 0], C = [5, 0];
+  const D = [B[0] + (C[0] - B[0]) * m / (m + n), 0], E = [A[0] + (C[0] - A[0]) * p / (p + rr), A[1] + (C[1] - A[1]) * p / (p + rr)], O = fmeet(A, D, B, E);
+  const want = /AO$/.test(r.meta.family) ? fd(A, O) / fd(O, D) : fd(B, O) / fd(O, E);
+  return Math.abs(ratioVal(r.answer) - want) < 1e-9 ? null : `비 ${want} ≠ ${r.answer}`;
+};
+VERIFY.menelaus = (r) => {
+  const { a, b, c, d } = r.meta, A = [1, 4], B = [0, 0], C = [6, 0], E = [A[0] + (B[0] - A[0]) * a / (a + b), A[1] + (B[1] - A[1]) * a / (a + b)], F = [A[0] + (C[0] - A[0]) * c / (c + d), A[1] + (C[1] - A[1]) * c / (c + d)];
+  const D = fmeet(E, F, B, C), L = +r.prompt.match(/BC = (\d+)cm/)[1], scale = L / 6, which = /CD의 길이/.test(r.prompt) ? fd(C, D) : fd(B, D);
+  return Math.abs(which * scale - numVal(r.answer)) < 1e-9 ? null : `메넬라우스 ${which * scale} ≠ ${r.answer}`;
+};
+VERIFY.cevianMeet = (r) => {
+  const { m, n, p, r: rr } = r.meta, A = [0, 3], B = [0, 0], C = [5, 0], S0 = 7.5;
+  const E = [A[0] + (B[0] - A[0]) * m / (m + n), A[1] + (B[1] - A[1]) * m / (m + n)], D = [A[0] + (C[0] - A[0]) * p / (p + rr), A[1] + (C[1] - A[1]) * p / (p + rr)], Pp = fmeet(B, D, C, E);
+  const S = +r.prompt.match(/넓이가 (\d+)㎠/)[1], want = S * (Pp[1] * 5 / 2) / S0;
+  return Math.abs(want - numVal(r.answer)) < 1e-9 ? null : `넓이 ${want} ≠ ${r.answer}`;
+};
+const verifierOf = (family) => /^lever-(cevian|median)/.test(family) ? VERIFY.lever : family === "lever-menelaus" ? VERIFY.menelaus : family === "cevian-meet" ? VERIFY.cevianMeet : family === "path-box" ? VERIFY.pathBox : /^(poly-table|trunc-|reg-dual-count|poly-diag)/.test(family) ? VERIFY.euler : family.startsWith("clock-time-") ? VERIFY.clockTime : family.startsWith("clock-span") ? VERIFY.clockSpan : family === "walk-meet" ? VERIFY.walk : /^clock-(plain|seconds)$/.test(family) ? VERIFY.clockAt : null;
 
 for (const [book, name] of BOOKS) {
   const mod = await import(path.join(root, `course3-${book}-generators.js`));
