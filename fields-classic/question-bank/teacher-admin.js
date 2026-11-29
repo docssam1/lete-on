@@ -14,6 +14,11 @@ import { ENTRANCE_PRODUCTS, BANK_ID } from "./entrance-products.js?v=20261116b";
 const $ = (id) => document.getElementById(id);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const bookNo = (id) => Number(String(id || "").slice(5)) || 1;
+// 서버 fields-members가 아직 옛 권 목록(1·2과정 20권)이라 3과정 권을 저장하면 빠지거나(권별) 1권으로 바뀐다(기간 시작 권).
+// 그 서버를 다시 배포하기 전까지 GM 배정에서 3과정 권을 빼 둔다 — 배포한 뒤 true로(원장 2026-11-29 「배정은 보류」).
+const SERVER_HAS_COURSE3 = false;
+const ASSIGNABLE = FIELDS_BOOKS.filter((id) => SERVER_HAS_COURSE3 || !id.startsWith("course-03-"));
+const HOLD_NOTE = SERVER_HAS_COURSE3 ? "" : `<p class="ad-help">3과정 권은 서버를 고친 뒤에 배정할 수 있어요.</p>`;
 // 권 이름: 1과정은 「N권」, 2·3과정은 「2과정 G1」「3과정 A4」(FIELDS_BOOKS에 1과정 10권 → 2과정 10권 → 3과정 8권)
 const bookName = (id) => { const m = /^course-0([23])-([ag]\d)$/u.exec(String(id || "")); return m ? `${m[1]}과정 ${m[2].toUpperCase()}` : `${bookNo(id)}권`; };
 // 날짜만(YYYY-MM-DD)은 글자 그대로 읽는다 — 시간대에 따라 하루 밀리지 않게
@@ -133,7 +138,7 @@ function renderGmDetail() {
   if (!a) { box.innerHTML = `<div class="ad-hint"><b>목록에서 사람을 고르세요.</b><p>고르면 여기서 스스로 공부(GM 과정)를 <b>권별</b>이나 <b>기간</b>으로 열 수 있어요.</p><p>모의고사 회차는 위의 「모의고사 회원」 탭에서 열어요.</p></div>`; return; }
   const d = gmView.draft || (gmView.draft = draftFrom(a));
   const s = gmState(a), m = a.member, pv = previewText(a, d);
-  const bookSelect = (sel) => FIELDS_BOOKS.map((id) => `<option value="${id}"${id === sel ? " selected" : ""}>${bookName(id)}</option>`).join("");
+  const bookSelect = (sel) => ASSIGNABLE.map((id) => `<option value="${id}"${id === sel ? " selected" : ""}>${bookName(id)}</option>`).join("");
   const noneHint = m ? "가입 규칙대로 — 체험 2주는 시작 권 1권, 정규회원 승인 뒤에는 한 달에 1권씩 열려요." : "스스로 공부가 닫혀 있어요(1권 1단원 둘러보기만). 모의고사만 쓰는 학생은 이대로 두세요.";
   box.innerHTML = `<header class="ad-who"><div><h3>${esc(a.name)}</h3><small>${esc(typeLabel(a))} · ${esc(ago(a.lastSeen))}${a.logins30 ? ` · 30일 ${a.logins30}번 로그인` : ""}</small></div><span class="ms-status ${s.cls}">${esc(s.text)}</span></header>
     ${gmView.code?.name === a.name ? codeBox(gmView.code.code) : ""}
@@ -141,9 +146,9 @@ function renderGmDetail() {
       <div class="ad-seg" role="radiogroup" aria-label="여는 방식">${[["none", "정하지 않음"], ["book", "권별"], ["period", "기간"]].map(([key, label]) => `<button type="button" role="radio" data-mode="${key}" aria-checked="${d.mode === key}">${label}</button>`).join("")}</div>
       ${d.mode === "none" ? `<p class="ad-help">${noneHint}</p>` : ""}
       ${d.mode === "book" ? `<p class="ad-help">고른 권만 열려요. 기한은 없어요.</p>
-        <div class="ad-books" role="group" aria-label="열 권">${FIELDS_BOOKS.map((id) => `<button type="button" data-book="${id}" aria-pressed="${d.books.has(id)}">${bookName(id)}</button>`).join("")}</div>
-        <div class="ad-mini"><button type="button" data-books="all">모두 고르기</button><button type="button" data-books="none">모두 빼기</button></div>` : ""}
-      ${d.mode === "period" ? `<p class="ad-help">시작일부터 시작 권이 열리고, 한 달마다 1권씩 더 열려요. 끝나는 날이 지나면 닫혀요.</p>
+        <div class="ad-books" role="group" aria-label="열 권">${ASSIGNABLE.map((id) => `<button type="button" data-book="${id}" aria-pressed="${d.books.has(id)}">${bookName(id)}</button>`).join("")}</div>
+        <div class="ad-mini"><button type="button" data-books="all">모두 고르기</button><button type="button" data-books="none">모두 빼기</button></div>${HOLD_NOTE}` : ""}
+      ${d.mode === "period" ? `<p class="ad-help">시작일부터 시작 권이 열리고, 한 달마다 1권씩 더 열려요. 끝나는 날이 지나면 닫혀요.</p>${HOLD_NOTE}
         <div class="ad-form">
           <label>시작 권<select data-field="startBook">${bookSelect(d.startBook)}</select></label>
           <label>시작일<input type="date" data-field="startsOn" value="${esc(d.startsOn)}" /></label>
@@ -240,7 +245,7 @@ function wireGm() {
     const d = gmView.draft, a = byName(gmView.selected);
     if (t.dataset.mode && d) { d.mode = t.dataset.mode; renderGmDetail(); return; }
     if (t.dataset.book && d) { d.books.has(t.dataset.book) ? d.books.delete(t.dataset.book) : d.books.add(t.dataset.book); renderGmDetail(); return; }
-    if (t.dataset.books && d) { d.books = new Set(t.dataset.books === "all" ? FIELDS_BOOKS : []); renderGmDetail(); return; }
+    if (t.dataset.books && d) { d.books = new Set(t.dataset.books === "all" ? ASSIGNABLE : []); renderGmDetail(); return; }
     if (t.dataset.months && d) { const n = Number(t.dataset.months); d.endsOn = n ? addMonthsYmd(d.startsOn || today(), n) : ""; renderGmDetail(); return; }
     if (t.dataset.extra && d) { d.extraBooks = Math.min(10, Math.max(0, d.extraBooks + Number(t.dataset.extra))); renderGmDetail(); return; }
     if (t.hasAttribute("data-bank-toggle") && a && !t.disabled) {
