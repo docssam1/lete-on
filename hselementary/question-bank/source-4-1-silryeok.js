@@ -31,7 +31,9 @@
       ...(entry.answerVisual ? { answerVisual: entry.answerVisual, answerKeyVisual: true } : {}),
       automaticGrading: false, resultContract: item.resultContract || "single-value", sourceItemId: sid, typeId: type.id, generator: item.key,
       generationMode: "fixed-verified-pool", verifiedPoolIndex: index, variant: index, verifiedVariantCount: item.pool.length, verifiedVariantTarget: 3,
-      sourceStructurePreserved: true, sourceExact: index === 0, publisherAnswerVerified: false, officialAnswerVerified: false,
+      sourceStructurePreserved: true, sourceExact: index === 0 && !item.sourceReconstructed, publisherAnswerVerified: false, officialAnswerVerified: false,
+      // 2026-11-30: 원문이 판독되지 않아 읽을 수 있는 조건으로 다시 만든 항목(sourceReconstructed)은 세 문항 모두 원문 그대로가 아니다.
+      ...(item.sourceReconstructed ? { sourceReconstructed: true, sourceReconstructionNote: item.sourceReconstructionNote || "" } : {}),
       answerVisualRequired: Boolean(item.answerVisualRequired), ...(item.answerAssumption ? { answerAssumption: item.answerAssumption } : {})
     };
   }
