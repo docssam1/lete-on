@@ -57,7 +57,8 @@ withServer(async base => {
           const q = G.generate(type, 3, 0, 5, variant), x = Array.isArray(q) ? q[0] : q;
           if (!x || !strip(x.prompt) || !strip(x.answer) || !strip(x.solution)) { problems.push(`${type.id}/v${variant}: empty`); continue; }
           if (/undefined|NaN|\$\{|\[object/.test(strip(x.prompt) + strip(x.answer) + strip(x.solution))) problems.push(`${type.id}/v${variant}: broken text`);
-          if (x.sourceExact !== (variant === 0)) problems.push(`${type.id}/v${variant}: sourceExact`);
+          if (x.sourceExact !== (variant === 0 && !x.sourceReconstructed)) problems.push(`${type.id}/v${variant}: sourceExact`);
+          if (x.sourceReconstructed && !x.sourceReconstructionNote) problems.push(`${type.id}/v${variant}: 재구성 사유 없음`);
           seen.add(String(x.prompt).replace(/data-pool-index="\d+"/g, "")); // 그림만 다른 문항도 서로 다른 문항으로 본다
         }
         if (seen.size !== 3) problems.push(`${type.id}: three pool prompts must differ`);
