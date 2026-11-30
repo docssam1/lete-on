@@ -73,7 +73,8 @@ const ids = ["5-2-u3-e6-exploration-original","5-2-u3-e6-example-3-original","5-
           await page.locator(`#printMenuList [data-print-mode='${mode}']`).click();
           await page.waitForFunction(mode => document.body.dataset.printMode === mode, mode);
           const pdf = await page.pdf({ path: path.join(process.env.MAC_CHECK_OUTPUT, `mixed-${mode}.pdf`), format: "A4", printBackground: true, preferCSSPageSize: true });
-          if (mode === "problem") assert.equal((pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length, 1, "four selected problems must fit one physical A4 page");
+          // 2026-12-01: 개념탐구 6에 원본의 그림 1이 더해져(#1573) 네 문제가 A4 두 쪽까지 갈 수 있다.
+          if (mode === "problem") assert.ok((pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length <= 2, "four selected problems must fit two physical A4 pages");
           await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
         }
       }
