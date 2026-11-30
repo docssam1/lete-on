@@ -132,7 +132,7 @@ function codeSvg(tokens,S,label){
  return SV(w,32,label,b,Math.min(360,w*1.1));
 }
 function keyA(){
- let b=`<rect x="4" y="4" width="252" height="104" rx="8" style="fill:none;stroke:#888;stroke-width:1px;stroke-dasharray:3 3"/>`;
+ let b=`<rect x="4" y="4" width="252" height="104" rx="8" style="fill:none;stroke:#222;stroke-width:1px"/>`; // 2026-11-30 원본(심화 32·33쪽)처럼 실선 둥근 테두리
  const x0=30,y0=14,c=28;
  b+=ln(x0+c,y0,x0+c,y0+3*c)+ln(x0+2*c,y0,x0+2*c,y0+3*c)+ln(x0,y0+c,x0+3*c,y0+c)+ln(x0,y0+2*c,x0+3*c,y0+2*c);
  b+=ln(x0,y0+c,x0+c,y0)+ln(x0+2*c,y0,x0+3*c,y0+c)+ln(x0,y0+2*c,x0+c,y0+3*c)+ln(x0+2*c,y0+3*c,x0+3*c,y0+2*c);
@@ -145,7 +145,7 @@ function keyA(){
  return SV(260,112,'숫자 1부터 9까지를 넣은 칸 그림과 계산 기호 6개를 넣은 갈래 그림',b,300);
 }
 function keyB(){
- let b=`<rect x="4" y="4" width="252" height="104" rx="8" style="fill:none;stroke:#888;stroke-width:1px;stroke-dasharray:3 3"/>`;
+ let b=`<rect x="4" y="4" width="252" height="104" rx="8" style="fill:none;stroke:#222;stroke-width:1px"/>`; // 2026-11-30 원본(심화 32·33쪽)처럼 실선 둥근 테두리
  const x0=30,y0=14,c=28;
  b+=ln(x0+c,y0,x0+c,y0+3*c)+ln(x0+2*c,y0,x0+2*c,y0+3*c)+ln(x0,y0+c,x0+3*c,y0+c)+ln(x0,y0+2*c,x0+3*c,y0+2*c);
  for(let k=1;k<=9;k++){const i=(k-1)%3,j=Math.floor((k-1)/3);b+=T(x0+c*i+c/2,y0+c*j+c/2+5,k,12);}

@@ -93,7 +93,8 @@ const verifySvg = svg => {
     const actualLength = Math.hypot(points[segment.b][0] - points[segment.a][0], points[segment.b][1] - points[segment.a][1]);
     check(near(actualLength, segment.length, 2e-3), `SVG ${index}번 선분 길이가 좌표 길이와 다릅니다.`);
   });
-  const labels = [...svg.body.matchAll(/<text([^>]*)>([^<]*)<\/text>/g)].map(match => ({ markup: match[1], text: match[2] }));
+  // 2026-11-30: 원본처럼 꼭짓점 이름(ㄱ, ㄴ, …)을 붙인 그림이 있어, 길이 라벨이 아닌 꼭짓점 이름(perimeter-e1-vertex)은 대상 검사에서 뺀다.
+  const labels = [...svg.body.matchAll(/<text([^>]*)>([^<]*)<\/text>/g)].map(match => ({ markup: match[1], text: match[2] })).filter(label => !/perimeter-e1-vertex/.test(label.markup));
   labels.forEach(label => {
     const segmentIndex = attr(label.markup, "data-label-segment");
     const cell = attr(label.markup, "data-label-cell");
