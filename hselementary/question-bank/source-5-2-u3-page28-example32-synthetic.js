@@ -42,8 +42,10 @@
     const squareB = [p.D, p.T, p.E, p.F].map(point => point.x + "," + point.y).join(" ");
     const crossX = p.B.x;
     const crossY = p.T.y + (crossX - p.T.x) * (p.E.y - p.T.y) / (p.E.x - p.T.x);
-    const dimensionTop = "<path class=\"source52-p28e32-dimension\" d=\"M" + p.A.x + " " + (p.A.y - 13) + " v13 M" + p.B.x + " " + (p.B.y - 13) + " v13 M" + p.A.x + " " + (p.A.y - 10) + " h" + (p.B.x - p.A.x) + "\"/>";
-    const dimensionLeft = "<path class=\"source52-p28e32-dimension\" d=\"M" + (p.A.x - 20) + " " + p.A.y + " h20 M" + (p.D.x - 20) + " " + p.D.y + " h20 M" + (p.A.x - 17) + " " + p.A.y + " v" + (p.D.y - p.A.y) + "\"/>";
+    // 2026-11-30 원본 p.28 예제 3-2처럼 위·왼쪽 변 길이는 바깥으로 부푼 점선 호로, 위 글자는 호를 끊고 얹고 왼쪽 글자는 호 바로 바깥에 둔다.
+    const bulge = 26, arcStyle = " style=\"fill:none;stroke:#222;stroke-width:1.2;stroke-dasharray:5 4\"";
+    const dimensionTop = "<path class=\"source52-p28e32-dimension\" d=\"M" + p.A.x + " " + p.A.y + " Q" + round((p.A.x + p.B.x) / 2) + " " + (p.A.y - 2 * bulge) + " " + p.B.x + " " + p.B.y + "\"" + arcStyle + "/><rect x=\"" + round((p.A.x + p.B.x) / 2 - 32) + "\" y=\"" + (p.A.y - bulge - 13) + "\" width=\"64\" height=\"26\" style=\"fill:#fff;stroke:none\"/>";
+    const dimensionLeft = "<path class=\"source52-p28e32-dimension\" d=\"M" + p.A.x + " " + p.A.y + " Q" + (p.A.x - 2 * bulge) + " " + round((p.A.y + p.D.y) / 2) + " " + p.D.x + " " + p.D.y + "\"" + arcStyle + "/>";
     const angleMark = "<path class=\"source52-p28e32-angle\" d=\"M" + round(crossX + 9 * Math.sqrt(3)) + " " + round(crossY + 9) + " A18 18 0 0 1 " + round(crossX) + " " + round(crossY + 18) + "\"/>";
     const answer = solution
       ? "<polygon class=\"source52-p28e32-answer-area\" points=\"" + p.D.x + "," + p.D.y + " " + p.T.x + "," + p.T.y + " " + p.C.x + "," + p.C.y + "\"/>"
@@ -55,8 +57,8 @@
       + answer + "<polygon class=\"source52-p28e32-tilted\" points=\"" + squareB + "\"/><polygon class=\"source52-p28e32-upright\" points=\"" + squareA + "\"/>"
       + line("D", "T") + line("T", "C", solution ? "source52-p28e32-target" : "")
       + dimensionTop + dimensionLeft + angleMark
-      + text((p.A.x + p.B.x) / 2, p.A.y - 17, shape.answer, "source52-p28e32-measure")
-      + text(p.A.x - 29, (p.A.y + p.D.y) / 2 + 5, shape.answer, "source52-p28e32-measure")
+      + text((p.A.x + p.B.x) / 2, p.A.y - bulge + 7, shape.answer, "source52-p28e32-measure").replace("<text ", "<text style=\"text-anchor:middle;font-weight:400\" ")
+      + text(p.A.x - bulge - 4, (p.A.y + p.D.y) / 2 + 7, shape.answer, "source52-p28e32-measure").replace("<text ", "<text style=\"text-anchor:end;font-weight:400\" ")
       + text(crossX + 21, crossY + 36, "60°", "source52-p28e32-angle-label")
       + text(p.D.x - 20, p.D.y + 20, "ㄷ", "source52-p28e32-point-label") + text(p.T.x - 17, p.T.y - 8, "ㄱ", "source52-p28e32-point-label") + text(p.C.x + 8, p.C.y + 17, "ㄴ", "source52-p28e32-point-label") + "</svg>";
   }

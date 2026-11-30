@@ -22,7 +22,7 @@
     const left = 26, top = 36, width = diameter + 9 * step, centerY = top + radius;
     const circles = Array.from({ length: 10 }, (_, i) => {
       const x = left + radius + i * step;
-      return `<circle cx="${x.toFixed(3)}" cy="${centerY}" r="${radius}" fill="none" stroke="#222" stroke-width="1.4"/><circle cx="${x.toFixed(3)}" cy="${centerY}" r="2.1" fill="#222"/>`;
+      return `<circle cx="${x.toFixed(3)}" cy="${centerY}" r="${radius}" fill="none" stroke="#222" stroke-width="1.4"/>`;
     }).join("");
     return `<svg class="source52-u2-overlap-circles" data-circle-count="10" data-diameter-halves="${halfDiameter}" data-spacing-halves="${spacingQuarters / 2}" data-spacing-quarters="${spacingQuarters}" viewBox="0 0 ${Math.ceil(width + 52)} 184" role="img" aria-label="같은 원 10개가 일정한 중심 간격으로 겹쳐진 직사각형" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;max-width:520px;height:auto;margin:12px auto"><rect x="${left}" y="${top}" width="${width.toFixed(3)}" height="${diameter}" fill="none" stroke="#222" stroke-width="2"/>${circles}</svg>`;
   }
