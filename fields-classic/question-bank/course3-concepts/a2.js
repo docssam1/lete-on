@@ -43,7 +43,7 @@ export const PACKS = {
   "0/1": [{
     id: "repeating-decimal", title: "유한소수와 순환소수",
     recall: { figure: figFinite, text: "분수를 소수로 바꾸려면 분자를 분모로 나눠요. 분모를 10, 100, 1000으로 만들 수 있으면 나눗셈이 끝나요.", ask: "3/8을 분모가 1000인 분수로 바꾸면 분자는?", options: ["375", "300", "38"], answer: 0, why: "8 × 125 = 1000이라 분자도 3 × 125 = 375예요.", hint: "8에 무엇을 곱하면 1000?" },
-    explore: [], proofs: [],
+    explore: [["drill", "repeating-decimal", "유한소수와 순환소수 연습"]], proofs: [],
     summary: {
       figure: figRepeat,
       terms: [["유한소수", "소수점 아래가 끝나는 소수"], ["순환소수", "소수점 아래에서 같은 숫자의 묶음(순환마디)이 끝없이 되풀이되는 소수"]],
@@ -64,7 +64,7 @@ export const PACKS = {
   "0/2": [{
     id: "divisibility-test", title: "11의 배수와 99의 배수 판정",
     recall: { figure: figEleven, text: "3의 배수는 각 자리 숫자의 합이 3의 배수, 9의 배수는 각 자리 숫자의 합이 9의 배수예요.", ask: "2□7이 9의 배수이면 □는?", options: ["0", "9", "둘 다 돼요"], answer: 2, why: "2 + 7 = 9라 □가 0이어도 9여도 합이 9의 배수예요.", hint: "2 + □ + 7" },
-    explore: [], proofs: [],
+    explore: [["drill", "divisibility-test", "11의 배수와 99의 배수 판정 연습"]], proofs: [],
     summary: {
       figure: figEleven,
       terms: [["홀수째 자리", "일의 자리부터 1·3·5 …째 자리"], ["짝수째 자리", "일의 자리부터 2·4·6 …째 자리"]],
@@ -85,7 +85,7 @@ export const PACKS = {
   "0/3": [{
     id: "divisor-count", title: "소인수분해로 약수의 개수 세기",
     recall: { figure: figDivisors, text: "12의 약수는 1, 2, 3, 4, 6, 12 — 짝을 지어 찾으면 빠뜨리지 않아요.", ask: "18의 약수는 몇 개인가요?", options: ["6개", "5개", "4개"], answer: 0, why: "1, 2, 3, 6, 9, 18이에요.", hint: "1 × 18, 2 × 9, 3 × 6" },
-    explore: [], proofs: [],
+    explore: [["drill", "divisor-count", "소인수분해로 약수의 개수 세기 연습"]], proofs: [],
     summary: {
       figure: figDivisors,
       terms: [["소인수분해", "자연수를 소수들의 곱으로 나타내기 — 72 = 2^3 × 3^2"]],
@@ -105,7 +105,7 @@ export const PACKS = {
   }, {
     id: "factorial-zeros", title: "n!의 끝자리 0의 개수",
     recall: { figure: figZeros, text: "10 = 2 × 5라서 곱에 2와 5가 한 쌍 있을 때마다 끝에 0이 하나 생겨요.", ask: "4 × 25의 끝자리 0은 몇 개?", options: ["2개", "1개", "0개"], answer: 0, why: "4 × 25 = 100 — 2가 두 개, 5가 두 개예요.", hint: "곱해 보기" },
-    explore: [], proofs: [],
+    explore: [["drill", "factorial-zeros", "n!의 끝자리 0의 개수 연습"]], proofs: [],
     summary: {
       figure: figZeros,
       terms: [["n!", "1부터 n까지의 자연수를 모두 곱한 수(n 팩토리얼)"]],
@@ -126,7 +126,7 @@ export const PACKS = {
   "1/1": [{
     id: "gcd-lcm-pair", title: "최대공약수와 최소공배수로 두 수 찾기",
     recall: { figure: figGcd, text: "12와 18의 최대공약수는 6, 최소공배수는 36이에요.", ask: "12 × 18과 6 × 36을 비교하면?", options: ["같아요", "12 × 18이 커요", "6 × 36이 커요"], answer: 0, why: "둘 다 216이에요.", hint: "곱해 보기" },
-    explore: [], proofs: [],
+    explore: [["drill", "gcd-lcm-pair", "최대공약수와 최소공배수로 두 수 찾기 연습"]], proofs: [],
     summary: {
       figure: figGcd,
       terms: [["서로소", "1 말고는 공약수가 없는 두 수"]],
@@ -168,7 +168,7 @@ export const PACKS = {
   "1/3": [{
     id: "euclid-gcd", title: "유클리드 호제법과 최대공약수의 활용",
     recall: { figure: figEuclid, text: "24와 36의 공약수는 1, 2, 3, 4, 6, 12 — 가장 큰 12가 최대공약수예요.", ask: "36 − 24 = 12와 24의 최대공약수는?", options: ["12", "6", "24"], answer: 0, why: "24와 36의 최대공약수와 같아요.", hint: "12는 24의 약수" },
-    explore: [], proofs: [],
+    explore: [["drill", "euclid-gcd", "유클리드 호제법과 최대공약수의 활용 연습"]], proofs: [],
     summary: {
       figure: figEuclid,
       terms: [["유클리드 호제법", "큰 수를 작은 수로 나눈 나머지로 바꾸기를 되풀이해 최대공약수를 찾는 방법"]],
@@ -189,7 +189,7 @@ export const PACKS = {
   "2/1": [{
     id: "linear-equation", title: "등식의 성질로 방정식 풀기",
     recall: { figure: figBalance, text: "양팔저울 양쪽에 같은 무게를 더하거나 빼도 저울은 기울지 않아요.", ask: "x + 5 = 12의 양쪽에서 5를 빼면?", options: ["x = 7", "x = 17", "x = 12"], answer: 0, why: "12 − 5 = 7이에요.", hint: "양쪽에서 같은 수" },
-    explore: [], proofs: [],
+    explore: [["drill", "linear-equation", "등식의 성질로 방정식 풀기 연습"]], proofs: [],
     summary: {
       figure: figBalance,
       terms: [["방정식", "x의 값에 따라 참·거짓이 되는 등식"], ["해", "방정식을 참이 되게 하는 x의 값"]],
@@ -231,7 +231,7 @@ export const PACKS = {
   "2/3": [{
     id: "relative-speed", title: "상대속도와 따라잡기",
     recall: { figure: figChase, text: "거리 = 빠르기 × 시간, 시간 = 거리 ÷ 빠르기예요.", ask: "1분에 80m씩 걸으면 400m는 몇 분?", options: ["5분", "4분", "320분"], answer: 0, why: "400 ÷ 80 = 5예요.", hint: "거리 ÷ 빠르기" },
-    explore: [], proofs: [],
+    explore: [["drill", "relative-speed", "상대속도와 따라잡기 연습"]], proofs: [],
     summary: {
       figure: figChase,
       terms: [["상대속도", "한 사람이 다른 사람에게 다가가거나 멀어지는 빠르기"]],
@@ -273,7 +273,7 @@ export const PACKS = {
   "3/1": [{
     id: "coordinate-move", title: "수직선 위에서 움직이기",
     recall: { figure: () => numberLine([[-2, "−2"], [3, "3", GREEN]], { arcs: [[-2, 3, "5"]] }), text: "수직선에서 오른쪽이 양의 방향, 왼쪽이 음의 방향이에요.", ask: "−2에서 양의 방향으로 5만큼 가면?", options: ["3", "−7", "7"], answer: 0, why: "−2 + 5 = 3이에요.", hint: "오른쪽으로 다섯 칸" },
-    explore: [], proofs: [],
+    explore: [["drill", "coordinate-move", "수직선 위에서 움직이기 연습"]], proofs: [],
     summary: {
       figure: () => numberLine([[-3, "−3"], [2, "2", GREEN]], { arcs: [[-3, 2, "음의 방향으로 −5"]] }),
       terms: [["좌표", "수직선 위의 점에 대응하는 수"], ["원점", "좌표가 0인 점"]],
@@ -293,7 +293,7 @@ export const PACKS = {
   "3/2": [{
     id: "coordinate-divide", title: "수직선 좌표와 내분점",
     recall: { figure: () => numberLine([[-4, "A"], [2, "P", GREEN], [5, "B"]], { from: -5, to: 6, arcs: [[-4, 2, "6"], [2, 5, "3"]] }), text: "A에서 P까지 6, P에서 B까지 3이면 AP : PB = 6 : 3 = 2 : 1이에요.", ask: "A(0), B(10)의 한가운데 점은?", options: ["5", "10", "0"], answer: 0, why: "(0 + 10) ÷ 2 = 5예요.", hint: "반" },
-    explore: [], proofs: [],
+    explore: [["drill", "coordinate-divide", "수직선 좌표와 내분점 연습"]], proofs: [],
     summary: {
       figure: () => numberLine([[-4, "A"], [2, "P", GREEN], [5, "B"]], { from: -5, to: 6, arcs: [[-4, 2, "2"], [2, 5, "1"]] }),
       terms: [["내분점", "선분 AB 위에서 AP : PB = m : n이 되게 나누는 점 P"]],
@@ -314,7 +314,7 @@ export const PACKS = {
   "3/3": [{
     id: "absolute-value", title: "절댓값 — 원점까지의 거리",
     recall: { figure: () => numberLine([[-3, "−3"], [3, "3"]], { arcs: [[-3, 0, "3"], [0, 3, "3"]] }), text: "−3과 3은 원점에서 똑같이 3만큼 떨어져 있어요.", ask: "|−7|은?", options: ["7", "−7", "0"], answer: 0, why: "−7은 원점에서 7만큼 떨어져 있어요.", hint: "거리는 음수가 아니에요" },
-    explore: [], proofs: [],
+    explore: [["drill", "absolute-value", "절댓값 — 원점까지의 거리 연습"]], proofs: [],
     summary: {
       figure: () => numberLine([[3, "3"], [-2, "−2", GREEN], [8, "8", GREEN]], { from: -3, to: 9, arcs: [[-2, 3, "5"], [3, 8, "5"]] }),
       terms: [["절댓값 |a|", "수직선에서 원점과 a 사이의 거리"]],
@@ -334,7 +334,7 @@ export const PACKS = {
   "3/4": [{
     id: "absolute-equation", title: "절댓값이 있는 방정식",
     recall: { figure: () => numberLine([[-1, "−1"], [4, "4"], [1, "x", GREEN]], { from: -3, to: 6, arcs: [[-1, 1, "2"], [1, 4, "3"]] }), text: "x가 −1과 4 사이에 있으면 두 점까지의 거리의 합은 늘 5예요.", ask: "x = 2일 때 |x + 1| + |x − 4|는?", options: ["5", "3", "7"], answer: 0, why: "3 + 2 = 5예요.", hint: "두 거리를 더해 보기" },
-    explore: [], proofs: [],
+    explore: [["drill", "absolute-equation", "절댓값이 있는 방정식 연습"]], proofs: [],
     summary: {
       figure: () => numberLine([[-1, "−1"], [4, "4"]], { from: -3, to: 6, arcs: [[-1, 4, "5"]] }),
       terms: [["경계점", "절댓값 안이 0이 되는 x — 부호가 바뀌는 자리"]],
