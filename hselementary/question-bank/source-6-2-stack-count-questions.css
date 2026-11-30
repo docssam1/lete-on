@@ -50,3 +50,5 @@
   .question-item:has(.source62-count-given) .question-prompt,.solution-item:has(.source62-count-answer) p { font-size:10pt; line-height:1.45; }
   .question-item:has(.source62-count-given),.solution-item:has(.source62-count-answer) { break-inside:avoid; min-height:0; }
 }
+/* 2026-11-30 원본 예제 2-1: 위에서 본 모양은 진한 회색으로 칠해져 있다 */
+.question-item[data-type-id="6-2-u3-e2-example-1"] .source62-count-grid rect { fill:#6a6a6a; }

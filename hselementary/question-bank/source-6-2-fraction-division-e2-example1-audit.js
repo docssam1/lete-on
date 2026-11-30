@@ -104,7 +104,8 @@ for (const difficulty of [-1, 0, 1]) for (let seed = 1; seed <= 1500; seed += 1)
   check(signature === answerSignature && problemPoints === answerPoints && problemSegments === answerSegments, `${difficulty}/${seed}: 문제와 답의 점·선분 모델이 다릅니다.`);
   check(problemSegments === "0-1:top;1-2:target;2-3:right-lower;3-4:bottom;4-0:left;4-2:diagonal", `${difficulty}/${seed}: 원본의 직사각형·대각선 선분 관계가 다릅니다.`);
   check((generated.prompt.match(/class="source62-area-point"/g) || []).length === 5 && ["ㄱ", "ㄹ", "ㅁ", "ㄷ", "ㄴ"].every(label => generated.prompt.includes(`>${label}</text>`)), `${difficulty}/${seed}: 원본 꼭짓점 다섯 개가 정확히 표시되지 않았습니다.`);
-  check(!generated.prompt.includes("is-solved") && generated.prompt.includes("source62-area-target-question") && !generated.prompt.includes("source62-area-solution"), `${difficulty}/${seed}: 문제 그림에 답 길이나 풀이가 노출되었습니다.`);
+  // 2026-11-30 원본 예제 2-1 그림에는 구할 선분 옆 '?'가 없어 빈 target 묶음만 남긴다.
+  check(!generated.prompt.includes("is-solved") && generated.prompt.includes('data-measure-role="target"></g>') && !generated.prompt.includes("source62-area-target-question") && !generated.prompt.includes("source62-area-solution"), `${difficulty}/${seed}: 문제 그림에 답 길이나 풀이가 노출되었습니다.`);
   check(generated.answerVisual.includes(`data-answer-source="${sourceItemId}"`) && generated.answerVisual.includes("source62-area-solution") && generated.answerVisual.includes("source62-area-target is-solved") && (generated.answerVisual.match(/source61-math-row/g) || []).length === 2, `${difficulty}/${seed}: 답 그림의 강조 선분·두 계산 단계가 없습니다.`);
   check(!/\b\d+\s*\/\s*\d+\b/.test(visibleText(`${generated.prompt}\n${generated.solution}\n${generated.answerVisual}`)), `${difficulty}/${seed}: 학생이 보는 글에 가로 분수가 남았습니다.`);
   check(!/undefined|null|NaN|Infinity|순열|조합|제곱|일반항/.test(visibleText(`${generated.prompt}\n${generated.solution}\n${generated.answerVisual}`)), `${difficulty}/${seed}: 깨진 값 또는 학년 밖 표현이 있습니다.`);

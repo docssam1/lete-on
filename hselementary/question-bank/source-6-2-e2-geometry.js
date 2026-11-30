@@ -206,9 +206,9 @@
     const diagram = solved => `<svg class="geometry-diagram source62-overlap-height" data-renderer="source62-e2-model" viewBox="0 ${-viewportTopPadding} 500 ${460 + viewportTopPadding}" role="img" aria-label="왼쪽 꼭짓점이 더 높은 두 삼각형의 실제 교점 ㅅ, 겹친 삼각형 ㅅㅁㄷ과 높이 ㅅㅇ" data-geometry-kind="two-overlapping-triangles-height" data-source-item="6-2-u2-e2-mission-4" data-phase="${solved ? "answer" : "problem"}" data-target-segment="ㅅ-ㅇ">
       <polygon class="source62-overlap-region" data-layout-role="overlap-region" data-owner-id="triangle-ㅅㅁㄷ" points="${["ㅅ", "ㅁ", "ㄷ"].map(name => `${coord(points[name].x)},${coord(points[name].y)}`).join(" ")}"/>
       ${segments.map(([from, to, role]) => line(points, from, to, role, role === "target-height" ? 'stroke-dasharray="5 4"' : "")).join("")}
-      <circle class="source62-overlap-cross-point" data-owner-id="point-ㅅ" data-layout-role="intersection" cx="${coord(points["ㅅ"].x)}" cy="${coord(points["ㅅ"].y)}" r="1.8"/>
+      
       ${rightAngle(points, "ㅇ", "ㅅ", "ㄷ", "source62-overlap-right-angle")}${labels}
-      <path class="source62-overlap-bracket" data-layout-role="dimension" data-owner-id="segment-ㅁㄷ" d="M${coord(points["ㅁ"].x)},${bracketY - 7}v7 H${coord(points["ㄷ"].x)}v-7"/>
+      <path class="source62-overlap-bracket" data-layout-role="dimension" data-owner-id="segment-ㅁㄷ" d="M${coord(points["ㅁ"].x)},${bracketY - 14} Q${coord((points["ㅁ"].x + points["ㄷ"].x) / 2)},${bracketY + 14} ${coord(points["ㄷ"].x)},${bracketY - 14}" style="fill:none;stroke:#222;stroke-width:1;stroke-dasharray:4 3"/>
       ${text(`${fmt(base)}cm`, { x: points["ㅇ"].x, y: bracketY + 25 }, 'data-owner-id="segment-ㅁㄷ" data-layout-role="given-value"', "source62-overlap-base-label")}
       ${solved ? text(`ㅅㅇ = ${answer}`, { x: points["ㅇ"].x, y: bracketY + 64 }, 'data-owner-id="target-height" data-layout-role="answer-value"', "source62-overlap-result") : ""}
     </svg>`;
