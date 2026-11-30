@@ -400,7 +400,186 @@
     return wrapper("partitioned-tank", content, [d.volume, d.left, d.right, d.shownHeight, d.answerNumerator || d.answer, d.answerDenominator || 1], solved, `${answerValue}cm`, "칸막이가 있는 입체 수조", solved ? ["solid-tank", "depth-edge", "merged-water-surface"] : ["solid-tank", "depth-edge", "divider-plane", "left-water-surface", "right-water-surface"]);
   };
 
+  // ---- 2026-11-30 원본 대조: 문제 그림(교재 겨냥도) ----
+  // 원본(인쇄 60·61쪽) 그림처럼 앞면을 정면으로 두고 깊이를 오른쪽 위로 비스듬히 그린다(사투영). 물은 회색으로 칠하고,
+  // 보이지 않는 모서리는 점선, 길이는 점선 호 옆에 적는다. 원본에 없는 제목·설명 글귀·□ 표시는 넣지 않는다.
+  // 답 그림은 계산 과정을 보여 주는 기존 그림을 그대로 쓴다(문제·답의 모델 키와 값 목록은 같다).
+  const BK = {
+    edge: "fill:none;stroke:#222;stroke-width:1.3;stroke-linejoin:round",
+    hidden: "fill:none;stroke:#222;stroke-width:1;stroke-dasharray:4 3",
+    water: "fill:#bdbdbd;stroke:none",
+    waterTop: "fill:#d9d9d9;stroke:#555;stroke-width:.8",
+    solid: "fill:#9a9a9a;stroke:#222;stroke-width:1.2;stroke-linejoin:round",
+    solidTop: "fill:#c8c8c8;stroke:#222;stroke-width:1.2;stroke-linejoin:round",
+    solidSide: "fill:#7a7a7a;stroke:#222;stroke-width:1.2;stroke-linejoin:round",
+    light: "fill:#fff;stroke:#222;stroke-width:1.2;stroke-linejoin:round",
+    dark: "fill:#333;stroke:#111;stroke-width:1.2;stroke-linejoin:round",
+    plane: "fill:#8c8c8c;stroke:#222;stroke-width:1",
+    arc: "fill:none;stroke:#444;stroke-width:1;stroke-dasharray:3 3",
+    arrow: "fill:none;stroke:#222;stroke-width:1.4",
+    text: "font-size:15px;font-weight:400;fill:#222"
+  };
+  const f1 = v => Math.round(v * 10) / 10;
+  const bp = (ox, oy, s, dx = .5, dy = .36) => (x, y, z) => [f1(ox + (x + y * dx) * s), f1(oy - (z + y * dy) * s)];
+  const bPts = list => list.map(v => v.join(",")).join(" ");
+  const bPoly = (list, style, role = "") => `<polygon points="${bPts(list)}" style="${style}"${role ? ` data-visual-element="${role}"` : ""}/>`;
+  const bLine = (a, b, style = BK.edge, role = "") => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" style="${style}"${role ? ` data-visual-element="${role}"` : ""}/>`;
+  // 공용 .geometry-diagram text 규칙(가운데 정렬·가운데 기준선)을 이 그림에서는 글자마다 style로 덮는다.
+  const bText = (x, y, value, anchor = "middle") => `<text x="${f1(x)}" y="${f1(y)}" text-anchor="${anchor}" style="${BK.text};text-anchor:${anchor};dominant-baseline:auto">${value}</text>`;
+  // 점선 호: a→b로 갈 때 side=1이면 왼쪽, -1이면 오른쪽으로 부풀고, 길이 글자는 호 바깥에 둔다.
+  const bArc = (a, b, value, side = 1, bulge = 8) => {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const nx = (b[1] - a[1]) / len * side, ny = -(b[0] - a[0]) / len * side;
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    const anchor = nx > .6 ? "start" : nx < -.6 ? "end" : "middle";
+    const lift = ny < -.6 ? -1 : ny > .6 ? 12 : 5;
+    return `<path d="M${a[0]} ${a[1]} Q${f1(mx + nx * bulge * 2)} ${f1(my + ny * bulge * 2)} ${b[0]} ${b[1]}" style="${BK.arc}" data-visual-element="dimension-arc"/>${bText(mx + nx * (bulge + 5), my + ny * (bulge + 5) + lift, value, anchor)}`;
+  };
+  // 투명한 수조: 보이는 모서리는 실선, 뒤쪽 아래 왼쪽 꼭짓점에 모이는 세 모서리는 점선.
+  const bBox = (P, W, D, H, x0 = 0, role = "solid-tank") => {
+    const v = (x, y, z) => P(x0 + x, y, z);
+    const A = v(0, 0, 0), B = v(W, 0, 0), C = v(W, D, 0), Dd = v(0, D, 0), E = v(0, 0, H), F = v(W, 0, H), G = v(W, D, H), Hh = v(0, D, H);
+    const solid = [[A, B], [B, F], [F, E], [E, A], [E, Hh], [Hh, G], [G, F], [B, C], [C, G]].map(([a, b]) => bLine(a, b)).join("");
+    const hidden = [[Dd, A], [Dd, C], [Dd, Hh]].map(([a, b]) => bLine(a, b, BK.hidden)).join("");
+    return { markup: `<g data-visual-element="${role}">${hidden}${solid}</g>`, A, B, C, D: Dd, E, F, G, H: Hh };
+  };
+  const bWater = (P, x0, x1, D, h, role = "water-surface") =>
+    `${bPoly([P(x0, 0, 0), P(x1, 0, 0), P(x1, 0, h), P(x0, 0, h)], BK.water, "water-front")}${bPoly([P(x1, 0, 0), P(x1, D, 0), P(x1, D, h), P(x1, 0, h)], BK.water, "water-side")}${bPoly([P(x0, 0, h), P(x1, 0, h), P(x1, D, h), P(x0, D, h)], BK.waterTop, role)}`;
+  const bSolid = (P, [x0, y0, z0], [W, D, H], role, styles = [BK.solid, BK.solidSide, BK.solidTop]) => {
+    const v = (x, y, z) => P(x0 + x, y0 + y, z0 + z);
+    return `<g data-visual-element="${role}">${bPoly([v(0, 0, 0), v(W, 0, 0), v(W, 0, H), v(0, 0, H)], styles[0], `${role}-front`)}${bPoly([v(W, 0, 0), v(W, D, 0), v(W, D, H), v(W, 0, H)], styles[1], `${role}-side`)}${bPoly([v(0, 0, H), v(W, 0, H), v(W, D, H), v(0, D, H)], styles[2], `${role}-top`)}</g>`;
+  };
+  const bStone = (cx, cy, r, style = BK.solid) => `<path d="M${f1(cx - r)} ${f1(cy + r * .2)} L${f1(cx - r * .7)} ${f1(cy - r * .55)} L${f1(cx - r * .05)} ${f1(cy - r * .8)} L${f1(cx + r * .75)} ${f1(cy - r * .45)} L${f1(cx + r)} ${f1(cy + r * .25)} L${f1(cx + r * .45)} ${f1(cy + r * .7)} L${f1(cx - r * .5)} ${f1(cy + r * .65)} Z" style="${style}" data-visual-element="stone-object"/>`;
+  const bArrowHead = (tip, from) => {
+    const len = Math.hypot(tip[0] - from[0], tip[1] - from[1]) || 1, ux = (tip[0] - from[0]) / len, uy = (tip[1] - from[1]) / len;
+    return `<path d="M${f1(tip[0] - ux * 8 - uy * 4.5)} ${f1(tip[1] - uy * 8 + ux * 4.5)} L${tip[0]} ${tip[1]} L${f1(tip[0] - ux * 8 + uy * 4.5)} ${f1(tip[1] - uy * 8 - ux * 4.5)}" style="${BK.arrow}"/>`;
+  };
+  const bFit = (W, D, H, maxW, maxH, dx = .5, dy = .36) => Math.min(maxW / (W + D * dx), maxH / (H + D * dy));
+  const bookWrap = (key, values, label, w, h, content, required) => `<svg class="geometry-diagram source61-volume-e4-diagram source61-volume-e4-book" viewBox="0 0 ${f1(w)} ${f1(h)}" style="width:min(${Math.round(w)}px,100%)" role="img" aria-label="${esc(label)}" data-source61-volume-e4-kind="${key}" data-source61-volume-e4-values="${esc(values.join(","))}" data-required-elements="${esc(required.join(","))}" data-phase="problem" data-model-key="${key}">${content}</svg>`;
+
+  const bookFigures = {
+    // 예제 4-1: 앞면이 좁고 깊이가 긴 어항, 물 높이까지 회색, 오른쪽 위에 돌과 넣는 화살표.
+    "example-1": d => {
+      const s = bFit(d.width, d.depth, d.height, 150, 200), ox = 62, oy = 22 + (d.height + d.depth * .36) * s;
+      const P = bp(ox, oy, s), box = bBox(P, d.width, d.depth, d.height);
+      const stone = [box.G[0] + 50, box.G[1] + 8];
+      const arrowEnd = P(d.width * .8, d.depth * .55, d.height - 1);
+      const content = `${bWater(P, 0, d.width, d.depth, d.water)}${box.markup}${bStone(stone[0], stone[1], 16)}<path d="M${f1(stone[0] - 18)} ${f1(stone[1] - 8)} Q${f1((stone[0] + arrowEnd[0]) / 2)} ${f1(stone[1] - 34)} ${arrowEnd[0]} ${arrowEnd[1]}" style="${BK.arrow}" data-visual-element="overflow"/>${bArrowHead(arrowEnd, [(stone[0] + arrowEnd[0]) / 2, stone[1] - 30])}`
+        + `${bArc(box.A, P(0, 0, d.water), `${d.water}cm`, 1)}${bArc(box.C, box.G, `${d.height}cm`, -1)}${bArc(box.B, box.C, `${d.depth}cm`, -1)}${bArc(box.A, box.B, `${d.width}cm`, -1)}`;
+      return bookWrap("overflow-stone", [d.width, d.depth, d.height, d.water, d.overflow, d.answer], "돌을 넣기 전 물을 부은 어항", stone[0] + 30, oy + 34, content, ["solid-tank", "water-surface", "stone-object", "overflow"]);
+    },
+    // 예제 4-2: 칸막이 두 장(진한 회색 면)으로 나뉜 수조, 세 칸의 물 높이.
+    "example-2": d => {
+      const inv = d.heights.map(h => 1 / h), total = inv.reduce((sum, v) => sum + v, 0);
+      const W = 40, D = 16, H = Math.max(...d.heights) + 5;
+      const widths = inv.map(v => W * v / total);
+      const s = bFit(W, D, H, 250, 170), ox = 58, oy = 16 + (H + D * .36) * s, P = bp(ox, oy, s);
+      const box = bBox(P, W, D, H);
+      let x = 0;
+      const parts = widths.map((w, i) => { const part = { x0: x, x1: x + w, h: d.heights[i] }; x += w; return part; });
+      const water = parts.map(part => bWater(P, part.x0, part.x1, D, part.h)).join("");
+      const planes = parts.slice(0, 2).map((part, i) => bPoly([P(part.x1, 0, 0), P(part.x1, D, 0), P(part.x1, D, H), P(part.x1, 0, H)], BK.plane, `divider-plane-${i + 1}`)).join("");
+      const labels = parts.map((part, i) => i === 0 ? bArc(P(0, 0, 0), P(0, 0, part.h), `${part.h}cm`, 1) : bArc(P(part.x1, 0, 0), P(part.x1, 0, part.h), `${part.h}cm`, 1, 5)).join("");
+      return bookWrap("equal-partitions", [...d.heights, d.answerNumerator || d.answer, d.answerDenominator || 1], "칸막이로 나눈 세 칸에 같은 양의 물을 넣은 수조", ox + (W + D * .5) * s + 14, oy + 14, `${water}${planes}${box.markup}${labels}`, ["solid-tank", "divider-plane-1", "divider-plane-2", "water-surface"]);
+    },
+    // 예제 4-3: [그림 1] 물이 든 그릇, [그림 2] 같은 그릇에 사각기둥 막대를 세운 모습(막대 위에 8cm).
+    "example-3": d => {
+      const s = bFit(d.width, d.depth, d.height + 10, 120, 150), oy = 40 + (d.height + 10 + d.depth * .36) * s - 10 * s;
+      const left = bp(52, oy, s), right = bp(52 + (d.width + d.depth * .5) * s + 58, oy, s);
+      const b1 = bBox(left, d.width, d.depth, d.height), b2 = bBox(right, d.width, d.depth, d.height);
+      const rx = (d.width - d.rod) / 2, ry = (d.depth - d.rod) / 2, rh = d.height + 10;
+      const rod = bSolid(right, [rx, ry, 0], [d.rod, d.rod, rh], "square-rod-solid", [BK.light, BK.light, BK.light]);
+      const rodTop = right(rx + d.rod / 2, ry + d.rod / 2, rh), tag = [rodTop[0] - 46, rodTop[1] - 14];
+      const fig1 = `${bWater(left, 0, d.width, d.depth, d.water)}${b1.markup}${bArc(b1.H, b1.G, `${d.width}cm`, 1)}${bArc(b1.E, b1.H, `${d.depth}cm`, 1)}${bArc(b1.A, b1.E, `${d.height}cm`, 1)}${bArc(b1.B, left(d.width, 0, d.water), `${d.water}cm`, -1)}${bText((b1.A[0] + b1.B[0]) / 2, b1.A[1] + 24, "[그림 1]")}`;
+      const fig2 = `${bWater(right, 0, d.width, d.depth, d.water)}${rod}${b2.markup}${bText(tag[0], tag[1] + 5, `${d.rod}cm`, "end")}<path d="M${f1(tag[0] + 2)} ${f1(tag[1] - 4)} Q${f1((tag[0] + rodTop[0]) / 2)} ${f1(tag[1] - 22)} ${rodTop[0]} ${f1(rodTop[1] - 3)}" style="${BK.arrow}"/>${bArrowHead([rodTop[0], rodTop[1] - 3], [(tag[0] + rodTop[0]) / 2 + 6, tag[1] - 18])}${bText((b2.A[0] + b2.B[0]) / 2, b2.A[1] + 24, "[그림 2]")}`;
+      return bookWrap("square-rod", [d.width, d.depth, d.height, d.water, d.rod, d.numerator, d.denominator], "물이 든 그릇과 막대를 세운 그릇", right(d.width, d.depth, 0)[0] + 14, oy + 32, `${fig1}${fig2}`, ["solid-tank", "water-surface", "square-rod-solid"]);
+    },
+    // 예제 4-4: 위의 가 그릇(수도꼭지로 물이 들어옴)과 오른쪽 아래의 나 그릇(가에서 흘러내림).
+    "example-4": d => {
+      const [aw, ad] = d.aSides, [bw, bd] = d.bSides, ah = Math.round(d.final * 1.25), bh = Math.round(d.final * 1.1);
+      const s = Math.min(150 / (aw + ad * .5), 120 / (ah + ad * .36));
+      const ax = 64, ay = 40 + (ah + ad * .36) * s, A = bp(ax, ay, s), boxA = bBox(A, aw, ad, ah);
+      const bx = boxA.B[0] + 10, by = ay + 22 + (bh + bd * .36) * s - 10 * s, Bp = bp(bx, by, s), boxB = bBox(Bp, bw, bd, bh);
+      const tapA = A(aw * .55, ad * .5, ah), tapBase = [tapA[0] - 26, boxA.H[1] - 26];
+      const tap1 = `<path d="M${f1(tapBase[0] - 18)} ${tapBase[1]} H${tapA[0]} V${f1(tapBase[1] + 8)}" style="fill:none;stroke:#222;stroke-width:4;stroke-linejoin:round" data-visual-element="inflow-tap"/>${bLine([tapA[0] - 1.5, f1(tapBase[1] + 12)], [tapA[0] - 1.5, f1(tapA[1] - 2)], "stroke:#555;stroke-width:1")}${bLine([tapA[0] + 1.5, f1(tapBase[1] + 12)], [tapA[0] + 1.5, f1(tapA[1] - 2)], "stroke:#555;stroke-width:1")}`;
+      const out = A(aw, ad * .2, 3), drop = Bp(bw * .5, bd * .5, bh);
+      const tap2 = `<path d="M${out[0]} ${out[1]} H${f1(drop[0])} V${f1(out[1] + 8)}" style="fill:none;stroke:#222;stroke-width:4;stroke-linejoin:round" data-visual-element="transfer-flow"/>${bLine([drop[0] - 1.5, f1(out[1] + 12)], [drop[0] - 1.5, f1(drop[1] - 2)], "stroke:#555;stroke-width:1")}${bLine([drop[0] + 1.5, f1(out[1] + 12)], [drop[0] + 1.5, f1(drop[1] - 2)], "stroke:#555;stroke-width:1")}`;
+      const labels = `${bText(A(aw * .5, ad * .5, ah)[0], A(aw * .5, ad * .5, ah)[1] + 22, "가")}${bText(boxB.E[0] + 6, boxB.E[1] + 20, "나", "start")}${bArc(boxA.A, A(0, 0, d.initial), `${d.initial}cm`, 1)}${bArc(boxA.A, boxA.B, `${aw}cm`, -1)}${bArc(A(0, 0, d.initial), A(0, ad, d.initial), `${ad}cm`, -1, 5)}${bArc(boxB.A, boxB.B, `${bw}cm`, -1)}${bArc(boxB.B, boxB.C, "", -1)}${bText(boxB.C[0] + 8, boxB.C[1] + 8, `${bd}cm`, "start")}`;
+      return bookWrap("flow-equal-height", [...d.aSides, ...d.bSides, d.initial, d.inflow, d.transfer, d.time, d.final], "가 그릇과 나 그릇 사이의 물 이동", Math.max(boxB.C[0], boxA.G[0]) + 46, by + 34, `${bWater(A, 0, aw, ad, d.initial)}${boxA.markup}${boxB.markup}${tap1}${tap2}${labels}`, ["solid-tank", "water-surface", "transfer-flow"]);
+    },
+    // Mission 1: 원본은 식 한 줄이며 답 자리는 괄호이다.
+    "mission-1": d => bookWrap("unit-conversion", [d.expression, d.answer], "부피 단위 계산식", 360, 40, `<text x="180" y="26" text-anchor="middle" style="${BK.text};font-size:17px;dominant-baseline:auto;white-space:pre" data-visual-element="unit-expression">${esc(d.expression.replace(/ - /g, " − "))} = (          )mL</text>`, ["unit-expression"]),
+    // Mission 2: 두께가 있는 회색 그릇(윗면 테두리와 안쪽 벽), 4cm·24cm·18cm·38cm.
+    "mission-2": d => {
+      const t = d.thickness, s = bFit(d.width, d.depth, d.height, 230, 150), ox = 58, oy = 20 + (d.height + d.depth * .36) * s, P = bp(ox, oy, s);
+      const front = bPoly([P(0, 0, 0), P(d.width, 0, 0), P(d.width, 0, d.height), P(0, 0, d.height)], BK.solid, "front-wall-thickness");
+      const side = bPoly([P(d.width, 0, 0), P(d.width, d.depth, 0), P(d.width, d.depth, d.height), P(d.width, 0, d.height)], BK.solidSide, "right-wall-thickness");
+      const top = bPoly([P(0, 0, d.height), P(d.width, 0, d.height), P(d.width, d.depth, d.height), P(0, d.depth, d.height)], BK.solidTop, "side-wall-thickness");
+      const iA = P(t, t, d.height), iB = P(d.width - t, t, d.height), iC = P(d.width - t, d.depth - t, d.height), iD = P(t, d.depth - t, d.height);
+      const opening = bPoly([iA, iB, iC, iD], "fill:#ececec;stroke:#222;stroke-width:1.1", "inner-opening");
+      const innerLeft = bPoly([iA, iD, [iD[0], iA[1]]], "fill:#b3b3b3;stroke:#222;stroke-width:1", "left-wall-thickness");
+      const tag = [P(0, 0, d.height)[0] - 4, P(0, d.depth * .7, d.height)[1] - 6];
+      const content = `${front}${side}${top}${opening}${innerLeft}${bText(tag[0], tag[1], `${t}cm`, "end")}${bLine([tag[0] + 2, tag[1] - 5], [f1((P(0, 0, d.height)[0] + iA[0]) / 2 + 4), f1(P(0, t * .5, d.height)[1])], "stroke:#444;stroke-width:1")}${bArc(P(d.width, d.depth, 0), P(d.width, d.depth, d.height), `${d.height}cm`, -1)}${bArc(P(d.width, 0, 0), P(d.width, d.depth, 0), `${d.depth}cm`, -1)}${bArc(P(0, 0, 0), P(d.width, 0, 0), `${d.width}cm`, -1)}`;
+      return bookWrap("wall-thickness", [d.width, d.depth, d.height, d.thickness, d.answer], "두께가 있는 직육면체 그릇", ox + (d.width + d.depth * .5) * s + 52, oy + 32, `<g data-visual-element="solid-tank">${content}</g>`, ["solid-tank", "side-wall-thickness", "inner-opening"]);
+    },
+    // Mission 3: 왼쪽은 물을 부은 수조(ㄱㄴ은 왼쪽 아래 깊이 모서리), ⇨, 오른쪽은 ㄱㄴ을 중심으로 45° 기울인 모습.
+    "mission-3": d => {
+      const level = d.height * d.ratioNumerator / d.ratioDenominator;
+      const s = bFit(d.width, d.depth, d.height, 110, 160), ox = 50, oy = 22 + (d.height + d.depth * .36) * s, P = bp(ox, oy, s);
+      const box = bBox(P, d.width, d.depth, d.height);
+      const left = `${bWater(P, 0, d.width, d.depth, level)}${box.markup}${bText(box.A[0] - 8, box.A[1] + 14, "ㄱ", "end")}${bText(box.D[0] - 6, box.D[1] + 4, "ㄴ", "end")}${bArc(box.A, box.E, `${d.height}cm`, 1)}${bArc(box.A, box.B, `${d.width}cm`, -1)}${bArc(box.B, box.C, `${d.depth}cm`, -1)}`;
+      // 기울인 모습: 앞면을 ㄱ을 중심으로 45° 돌리고, 물은 가장 낮은 입구 모서리 높이까지 수평으로 남는다.
+      const c = Math.SQRT1_2, k = s, pivot = [box.C[0] + 92 + d.height * c * k, oy - 4];
+      const rot = ([u, v]) => [u * c - v * c, u * c + v * c];
+      const toScreen = ([x, y]) => [f1(pivot[0] + x * k), f1(pivot[1] - y * k)];
+      const off = [d.depth * .5 * k, -d.depth * .36 * k];
+      const shift = q => [f1(q[0] + off[0]), f1(q[1] + off[1])];
+      const fm = [[0, 0], [d.width, 0], [d.width, d.height], [0, d.height]].map(rot);
+      const yl = Math.min(fm[2][1], fm[3][1]);
+      const clip = [];
+      fm.forEach((a, i) => { const b = fm[(i + 1) % 4]; if (a[1] <= yl + 1e-9) clip.push(a); if ((a[1] - yl) * (b[1] - yl) < 0) { const tt = (yl - a[1]) / (b[1] - a[1]); clip.push([a[0] + (b[0] - a[0]) * tt, yl]); } });
+      const front = fm.map(toScreen), back = front.map(shift), waterFront = clip.map(toScreen);
+      const surface = waterFront.filter((q, i) => Math.abs(clip[i][1] - yl) < 1e-6);
+      const score = q => -q[0] * .5 + q[1] * .36;
+      const hiddenIndex = front.map(score).reduce((best, value, i, all) => value > all[best] ? i : best, 0);
+      const edges = [0, 1, 2, 3].map(i => bLine(front[i], front[(i + 1) % 4])).join("")
+        + [0, 1, 2, 3].map(i => bLine(back[i], back[(i + 1) % 4], i === hiddenIndex || (i + 1) % 4 === hiddenIndex ? BK.hidden : BK.edge)).join("")
+        + [0, 1, 2, 3].map(i => bLine(front[i], back[i], i === hiddenIndex ? BK.hidden : BK.edge)).join("");
+      const waterTop = surface.length === 2 ? bPoly([surface[0], surface[1], shift(surface[1]), shift(surface[0])], BK.waterTop, "tilted-water-surface") : "";
+      const tilted = `<g data-visual-element="tilted-solid">${bPoly(waterFront, BK.water, "tilted-water")}${waterTop}${edges}</g>${bLine([pivot[0] - 70, pivot[1]], [pivot[0] + 70, pivot[1]], BK.edge, "bottom-contact")}<path d="M${f1(pivot[0] - 22)} ${pivot[1]} A22 22 0 0 1 ${f1(pivot[0] - 22 * c)} ${f1(pivot[1] - 22 * c)}" style="fill:none;stroke:#222;stroke-width:1"/>${bText(pivot[0] - 30, pivot[1] - 6, "45°", "end")}`;
+      const arrowX = (box.C[0] + pivot[0] - d.height * c * k) / 2;
+      return bookWrap("tilted-spill", [d.height, d.width, d.depth, d.ratioNumerator, d.ratioDenominator, d.answer], "물을 부은 수조와 45° 기울인 수조", Math.max(...back.map(q => q[0]), ...front.map(q => q[0])) + 16, oy + 34, `${left}${bText(arrowX, (box.A[1] + box.G[1]) / 2 + 6, "⇨")}${tilted}`, ["solid-tank", "water-surface", "tilted-solid", "bottom-contact"]);
+    },
+    // Mission 4: 정육면체 그릇에 물 10cm(회색), 위에서 돌을 넣는 굵은 화살표.
+    "mission-4": d => {
+      const s = bFit(d.width, d.depth, d.height, 150, 150), ox = 48, oy = 70 + (d.height + d.depth * .36) * s, P = bp(ox, oy, s);
+      const box = bBox(P, d.width, d.depth, d.height);
+      const target = P(d.width * .55, d.depth * .5, d.height + 1), stone = [target[0] + 46, target[1] - 44];
+      const content = `${bWater(P, 0, d.width, d.depth, d.water)}${box.markup}${bStone(stone[0], stone[1], 14, BK.dark)}<path d="M${f1(stone[0] - 22)} ${f1(stone[1] - 4)} Q${f1(target[0] - 2)} ${f1(stone[1] - 6)} ${target[0]} ${f1(target[1] - 10)}" style="fill:none;stroke:#222;stroke-width:3" data-visual-element="submerge-arrow"/>${bArrowHead([target[0], target[1] - 4], [target[0], target[1] - 20])}`
+        + `${bArc(box.C, box.G, `${d.height}cm`, -1)}${bArc(box.A, box.B, `${d.width}cm`, -1)}${bArc(box.B, box.C, `${d.depth}cm`, -1)}`;
+      return bookWrap("submerged-stone", [d.width, d.depth, d.height, d.water, d.stone, d.answer], "물이 든 그릇과 넣을 돌", Math.max(box.G[0] + 52, stone[0] + 20), oy + 34, content, ["solid-tank", "water-surface", "stone-object", "submerge-arrow"]);
+    },
+    // Mission 5: 물 12cm가 든 물통에 진한 직육면체 막대를 세운 모습, 바닥 16cm·15cm.
+    "mission-5": d => {
+      const H = d.water * 2 + 4, s = bFit(d.width, d.depth, H + 6, 140, 190), ox = 40, oy = 16 + (H + 6 + d.depth * .36) * s, P = bp(ox, oy, s);
+      const box = bBox(P, d.width, d.depth, H);
+      const rod = bSolid(P, [(d.width - d.rodWidth) / 2, (d.depth - d.rodDepth) / 2, 0], [d.rodWidth, d.rodDepth, H + 6], "rectangular-rod-solid", [BK.dark, "fill:#222;stroke:#111;stroke-width:1.2", "fill:#555;stroke:#111;stroke-width:1.2"]);
+      const content = `${bWater(P, 0, d.width, d.depth, d.water)}${rod}${box.markup}${bArc(box.A, box.B, `${d.width}cm`, -1)}${bArc(box.B, box.C, `${d.depth}cm`, -1)}`;
+      return bookWrap("rectangular-rod", [d.width, d.depth, d.water, d.rodWidth, d.rodDepth, d.answer], "물통에 세운 직육면체 막대", box.C[0] + 52, oy + 34, content, ["solid-tank", "water-surface", "rectangular-rod-solid"]);
+    },
+    // Mission 6: 칸막이로 15cm·25cm 두 칸으로 나눈 그릇, 두 칸 모두 물(오른쪽 9cm).
+    "mission-6": d => {
+      const depth = d.volume / (d.right * d.shownHeight), leftH = d.volume / (d.left * depth), W = d.left + d.right, H = Math.ceil(Math.max(leftH, d.shownHeight) + 5);
+      const s = bFit(W, depth, H, 270, 150), ox = 20, oy = 16 + (H + depth * .36) * s, P = bp(ox, oy, s);
+      const box = bBox(P, W, depth, H);
+      const plane = bPoly([P(d.left, 0, 0), P(d.left, depth, 0), P(d.left, depth, H), P(d.left, 0, H)], "fill:#e4e4e4;stroke:#222;stroke-width:1", "divider-plane");
+      const content = `${bWater(P, 0, d.left, depth, leftH)}${bWater(P, d.left, W, depth, d.shownHeight)}${plane}${box.markup}${bArc(P(0, 0, 0), P(d.left, 0, 0), `${d.left}cm`, -1)}${bArc(P(d.left, 0, 0), P(W, 0, 0), `${d.right}cm`, -1)}${bArc(box.B, P(W, 0, d.shownHeight), `${d.shownHeight}cm`, -1)}`;
+      return bookWrap("partitioned-tank", [d.volume, d.left, d.right, d.shownHeight, d.answerNumerator || d.answer, d.answerDenominator || 1], "칸막이가 있는 그릇", box.G[0] + 46, oy + 32, content, ["solid-tank", "divider-plane", "water-surface"]);
+    }
+  };
+
   const render = (kind, data, solved, answer) => {
+    if (!solved && bookFigures[kind]) return bookFigures[kind](data);
     if (kind.startsWith("exploration-1")) return tiltedSvg(data, "segment", solved, answer);
     if (kind.startsWith("exploration-2")) return tiltedSvg(data, "restored", solved, answer);
     if (kind.startsWith("exploration-3")) return tiltedSvg(data, "sealed", solved, answer);
