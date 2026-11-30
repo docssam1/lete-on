@@ -17,6 +17,8 @@
   text-anchor: middle;
 }
 .source62-height .height-cell { fill: #eee; stroke: none; }
+/* 2026-11-30 원본 개념탐구 1: 쌓기나무가 있는 칸은 회색으로 칠해져 있다 */
+.source62-height[data-source-item="6-2-u3-e1-exploration"][data-phase="problem"] .height-cell { fill: #b4b4b4; }
 .source62-height .height-answer-cell { fill: #ddd; stroke: none; }
 .source62-height .height-grid {
   fill: none;
