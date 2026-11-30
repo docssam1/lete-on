@@ -89,7 +89,7 @@ export const PACKS = {
   "1/2": [{
     id: "curved", title: "곡선 넓이 — 잘라 옮기고 빼기",
     recall: { figure: figLeaf, text: "곡선으로 둘러싸인 부분은 부채꼴·반원과 다각형을 더하고 빼서 만들어요.", ask: "한 변이 6cm인 정사각형의 사분원(반지름 6cm)의 넓이는?", options: ["9π ㎠", "36π ㎠", "6π ㎠"], answer: 0, why: "π × 6 × 6 ÷ 4 = 9π예요.", hint: "36π ÷ 4" },
-    explore: [],
+    explore: [["lab", "c3-curved", "곡선 넓이 잘라 옮기기"]],
     proofs: [["g5/equal-area", "꼭짓점을 평행선 따라 옮기면 왜 넓이가 그대로일까"]],
     summary: {
       figure: figLeaf,
