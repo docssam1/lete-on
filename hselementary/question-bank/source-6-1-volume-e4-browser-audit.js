@@ -124,7 +124,9 @@ function verifySnapshots(problem, answer, sourceCase, difficulty, viewport) {
     if (problemItem.svg.key !== sourceCase.model || answerItem.svg.key !== sourceCase.model || problemItem.svg.values !== answerItem.svg.values) fail(`${itemLabel}: 문제·답 모델 또는 원시 좌표값이 다릅니다.`);
     [problemItem.svg, answerItem.svg].forEach((svg, phaseIndex) => {
       const phase = phaseIndex ? "답" : "문제";
-      if (svg.width < 180 || svg.height < 90 || svg.clipped.length || svg.overlaps.length || svg.missing.length || svg.slashText || svg.caretText) fail(`${itemLabel}/${phase}: 그림 가시성 오류 ${JSON.stringify({ width: svg.width, height: svg.height, clipped: svg.clipped, overlaps: svg.overlaps, missing: svg.missing, slash: svg.slashText, caret: svg.caretText })}`);
+      // 2026-11-30 원본 대조: Mission 1 문제 그림은 원본처럼 식 한 줄이라 높이 기준을 30px로 둔다(답 그림은 90px 그대로).
+      const minHeight = sourceCase.id.endsWith("mission-1") && !phaseIndex ? 30 : 90;
+      if (svg.width < 180 || svg.height < minHeight || svg.clipped.length || svg.overlaps.length || svg.missing.length || svg.slashText || svg.caretText) fail(`${itemLabel}/${phase}: 그림 가시성 오류 ${JSON.stringify({ width: svg.width, height: svg.height, clipped: svg.clipped, overlaps: svg.overlaps, missing: svg.missing, slash: svg.slashText, caret: svg.caretText })}`);
       if (!sourceCase.id.endsWith("mission-1") && (svg.polygonCount < 2 || svg.lineCount < 2)) fail(`${itemLabel}/${phase}: 입체 면·깊이 선이 부족합니다.`);
     });
     if (answerItem.svg.solvedMarks < 1) fail(`${itemLabel}: 답 그림에 계산 요소 강조가 없습니다.`);
