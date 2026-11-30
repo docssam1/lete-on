@@ -420,7 +420,8 @@ function checkGeometryContracts(state, source, label, answerView) {
       const triangleBase = Number(svg.dataTriangleBase), basePerimeter = Number(svg.dataBasePerimeter), surfaceArea = Number(svg.dataSurfaceArea);
       if (Number(svg.dataBaseSides) !== 4 || Number(svg.dataTriangleCount) !== 3 || Number(svg.dataSharedFaces) !== 2) fail(`${label}: 사다리꼴 밑면·삼각형 3개·붙인 면 2개 자료가 다릅니다.`);
       if (svg.combinedTriangles !== 3 || svg.combinedJoins !== 5 || svg.combinedRightAngles !== 1) fail(`${label}: 세 삼각형과 붙인 선, 높이의 직각 표시가 그림에 정확히 나오지 않습니다.`);
-      if (svg.combinedPrismDimensions !== 1 || Number(svg.combinedPrismDimensionValue) !== prismLength || !svg.combinedPrismDimensionLabel.includes(`기둥 높이 ${prismLength}cm`)) fail(`${label}: 기둥 높이가 두 밑면을 잇는 방향에 분명히 표시되지 않았습니다.`);
+      // 원본 예제 2-4: 기둥 높이는 "기둥 높이" 글귀 없이 점선 호와 길이만. 예제 2-3·Mission 4 겨냥도에는 꼭짓점 동그라미가 없다.
+      if (svg.combinedPrismDimensions !== 1 || Number(svg.combinedPrismDimensionValue) !== prismLength || svg.combinedPrismDimensionLabel.trim() !== `${prismLength}cm`) fail(`${label}: 기둥 높이가 두 밑면을 잇는 방향에 분명히 표시되지 않았습니다.`);
       if (triangleBase !== 2 * baseArea / (3 * altitude) || slant ** 2 !== altitude ** 2 + (triangleBase / 2) ** 2) fail(`${label}: 삼각형 밑변과 양쪽 변의 독립 계산이 그림 자료와 다릅니다.`);
       if (basePerimeter !== 3 * triangleBase + 2 * slant || surfaceArea !== 2 * baseArea + basePerimeter * prismLength) fail(`${label}: 사다리꼴 둘레 또는 사각기둥 겉넓이 계산이 다릅니다.`);
       if (!answerView && svg.combinedExterior !== 0) fail(`${label}: 문제에 답인 바깥 둘레 강조가 노출되었습니다.`);
@@ -430,7 +431,7 @@ function checkGeometryContracts(state, source, label, answerView) {
       if (![[9, 18], [10, 21], [11, 24]].some(pool => pool.join(",") === [side, prismHeight].join(","))) fail(`${label}: 삼각기둥 길이가 고정 pool과 다릅니다.`);
       if (Number(svg.dataLateralFaces) !== 3 || Number(svg.dataRouteSegments) !== 3 || Number(svg.dataCrossings) !== 2) fail(`${label}: 옆면 3개·이동 선분 3개·경계점 2개 구조가 다릅니다.`);
       if (svg.dataTargetName !== "ㅇㅂ" || prismHeight % 3 !== 0) fail(`${label}: 구할 선분 이름 또는 세 부분으로 나뉘는 높이가 다릅니다.`);
-      if (svg.triangularRoutes !== 3 || svg.triangularHiddenRoutes !== 1 || svg.triangularHiddenRoutesVisible !== 1 || svg.triangularPoints < 8) fail(`${label}: 입체 그림의 세 경로·실제로 보이는 점선 경로·점 표시가 다릅니다.`);
+      if (svg.triangularRoutes !== 3 || svg.triangularHiddenRoutes !== 1 || svg.triangularHiddenRoutesVisible !== 1 || (!answerView && svg.triangularPoints !== 0)) fail(`${label}: 입체 그림의 세 경로·실제로 보이는 점선 경로·점 표시가 다릅니다.`);
       if (svg.triangularHeightDimensions !== 1 || Number(svg.triangularHeightDimensionValue) !== prismHeight) fail(`${label}: 기둥 높이 치수선이 정확하지 않습니다.`);
       if (!answerView && (svg.triangularNetFaces !== 0 || svg.triangularNetRoute !== 0 || svg.triangularNetTarget !== 0)) fail(`${label}: 문제에 펼친 답 그림이 노출되었습니다.`);
       if (answerView && (svg.triangularNetFaces !== 3 || svg.triangularNetRoute !== 1 || svg.triangularNetTarget !== 1 || Number(svg.dataTargetLength) !== prismHeight / 3 || Number(svg.dataResultHighlight) !== prismHeight / 3)) fail(`${label}: 답에 옆면 세 장·곧은 선·선분 ㅇㅂ 길이 강조가 없습니다.`);
@@ -446,7 +447,7 @@ function checkGeometryContracts(state, source, label, answerView) {
       if (![[6, 12], [7, 16], [8, 20]].some(pool => pool.join(",") === [side, prismHeight].join(","))) fail(`${label}: 사각기둥 길이가 고정 pool과 다릅니다.`);
       if (Number(svg.dataLateralFaces) !== 4 || Number(svg.dataRouteSegments) !== 4 || Number(svg.dataCrossings) !== 3) fail(`${label}: 옆면 4개·이동 선분 4개·경계점 3개 구조가 다릅니다.`);
       if (svg.dataTargetName !== "ㄴㅈ" || svg.dataCrossingRatios !== "0.25,0.5,0.75" || prismHeight % 4 !== 0) fail(`${label}: 구할 선분·경계점 높이 비 또는 네 부분으로 나뉘는 높이가 다릅니다.`);
-      if (svg.squareRoutes !== 4 || svg.squareHiddenRoutes !== 2 || svg.squareHiddenRoutesVisible !== 2 || svg.squarePoints !== 11) fail(`${label}: 입체 그림의 네 경로·실제로 보이는 점선 두 개·점 11개가 다릅니다.`);
+      if (svg.squareRoutes !== 4 || svg.squareHiddenRoutes !== 2 || svg.squareHiddenRoutesVisible !== 2 || svg.squarePoints !== 0) fail(`${label}: 입체 그림의 네 경로·실제로 보이는 점선 두 개·점 11개가 다릅니다.`);
       if (svg.squareHeightDimensions !== 1 || Number(svg.squareHeightDimensionValue) !== prismHeight) fail(`${label}: 기둥 높이 치수선이 정확하지 않습니다.`);
       if (!answerView && (svg.squareNetFaces !== 0 || svg.squareNetRoute !== 0 || svg.squareNetTarget !== 0 || svg.dataResultHighlight)) fail(`${label}: 문제에 펼친 답 그림이나 답 값이 노출되었습니다.`);
       if (answerView && (svg.squareNetFaces !== 4 || svg.squareNetRoute !== 1 || svg.squareNetTarget !== 1 || Number(svg.dataTargetLength) !== prismHeight / 4 || Number(svg.dataResultHighlight) !== prismHeight / 4)) fail(`${label}: 답에 옆면 네 장·곧은 선·선분 ㄴㅈ 길이 강조가 없습니다.`);

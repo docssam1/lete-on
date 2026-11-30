@@ -48,6 +48,9 @@
     };
   };
   const point = value => `${round(value.x, 4).toFixed(4)},${round(value.y, 4).toFixed(4)}`;
+  // 원본 예제 2-4: 두 도형 사이에 굵은 화살표(➡)만 두고 "오른쪽으로 이동" 글귀는 없다. 길이는 아래쪽 점선 호.
+  const blockArrow = (cx, cy, direction) => `<path class="source61-e2ex4-arrow" d="M${cx - 13 * direction},${cy - 4} H${cx + 2 * direction} V${cy - 10} L${cx + 14 * direction},${cy} L${cx + 2 * direction},${cy + 10} V${cy + 4} H${cx - 13 * direction} Z" style="fill:#333;stroke:none"/>`;
+  const dimArc = (x1, x2, y) => `<path class="source61-e2ex4-dimension" d="M${x1},${y} Q${(x1 + x2) / 2},${y + 30} ${x2},${y}" style="stroke:#333;stroke-width:1;stroke-dasharray:3 3"/>`;
   const svg = (data, solved, poolIndex) => {
     const f = facts(data);
     const m = model(data);
@@ -62,19 +65,19 @@
       `FR:${point({ x: m.finalRight, y: m.baseline })}`,
       `OT:${point(m.overlap[2])}`
     ].join(";");
-    const initialRect = `<rect class="source61-e2ex4-rectangle ${solved ? "is-initial" : ""}" x="${m.initialLeft}" y="${top}" width="${data.rectangleWidth * m.scale}" height="${m.rectangleHeight}"/>`;
-    const triangle = `<polygon class="source61-e2ex4-triangle" points="${point({ x: m.triangleLeft, y: m.baseline })} ${point(m.apex)} ${point({ x: m.triangleRight, y: m.baseline })}"/><path class="source61-e2ex4-right-angle" d="M${m.apex.x - 9},${m.apex.y + 9} L${m.apex.x},${m.apex.y + 18} L${m.apex.x + 9},${m.apex.y + 9}"/>`;
-    const answerLayer = solved ? `<rect class="source61-e2ex4-rectangle is-final" x="${m.finalLeft}" y="${top}" width="${data.rectangleWidth * m.scale}" height="${m.rectangleHeight}"/><polygon class="source61-e2ex4-overlap is-solved" points="${m.overlap.map(point).join(" ")}"/><path class="source61-e2ex4-move-bracket" d="M${m.initialLeft},48 H${m.finalLeft} M${m.initialLeft},43 V53 M${m.finalLeft},43 V53"/><text class="source61-e2ex4-move-label" x="${(m.initialLeft + m.finalLeft) / 2}" y="31">${fmt(f.movedDistance)}cm 이동</text><text class="source61-e2ex4-result" x="280" y="280">겹친 넓이 ${fmt(f.areaByTriangle)}cm²</text>` : `<path class="source61-e2ex4-arrow" d="M${m.initialRight + 14},${top - 22} H${m.triangleLeft - 18} l-10,-7 m10,7 l-10,7"/><text class="source61-e2ex4-move-label" x="${(m.initialRight + m.triangleLeft) / 2}" y="${top - 43}">오른쪽으로 이동</text>`;
+    const initialRect = `<rect class="source61-e2ex4-rectangle ${solved ? "is-initial" : ""}"${solved ? "" : ' style="fill:#d9d9d9;stroke:#222"'} x="${m.initialLeft}" y="${top}" width="${data.rectangleWidth * m.scale}" height="${m.rectangleHeight}"/>`;
+    const triangle = `<polygon class="source61-e2ex4-triangle" style="fill:#8f8f8f;stroke:#222" points="${point({ x: m.triangleLeft, y: m.baseline })} ${point(m.apex)} ${point({ x: m.triangleRight, y: m.baseline })}"/><path class="source61-e2ex4-right-angle" d="M${m.apex.x - 9},${m.apex.y + 9} L${m.apex.x},${m.apex.y + 18} L${m.apex.x + 9},${m.apex.y + 9}"/>`;
+    const answerLayer = solved ? `<rect class="source61-e2ex4-rectangle is-final" x="${m.finalLeft}" y="${top}" width="${data.rectangleWidth * m.scale}" height="${m.rectangleHeight}"/><polygon class="source61-e2ex4-overlap is-solved" points="${m.overlap.map(point).join(" ")}"/><path class="source61-e2ex4-move-bracket" d="M${m.initialLeft},48 H${m.finalLeft} M${m.initialLeft},43 V53 M${m.finalLeft},43 V53"/><text class="source61-e2ex4-move-label" x="${(m.initialLeft + m.finalLeft) / 2}" y="31">${fmt(f.movedDistance)}cm 이동</text><text class="source61-e2ex4-result" x="280" y="280">겹친 넓이 ${fmt(f.areaByTriangle)}cm²</text>` : `${blockArrow((m.initialRight + m.triangleLeft) / 2, (top + m.baseline) / 2, 1)}`;
     const dimensionY = m.baseline + 31;
     return `<svg class="geometry-diagram source61-e2ex4-diagram ${solved ? "is-solved" : ""}" viewBox="0 0 560 300" role="img" aria-label="오른쪽으로 이동하는 직사각형과 직각이등변삼각형" data-source61-e2ex4-model="moving-rectangle-right-isosceles-overlap" data-source61-e2ex4-phase="${solved ? "answer" : "problem"}" data-source61-e2ex4-points="${points}" data-source61-e2ex4-values="${[data.rectangleWidth, data.triangleBase, data.gap, data.periodSeconds, data.distancePerPeriod, data.elapsedSeconds, f.movedDistance, f.overlapWidth, f.areaByTriangle].join(",")}" data-pool="${poolIndex}">
       <path class="source61-e2ex4-guide" d="M${m.initialLeft},${top} H${m.triangleRight + 12} M${m.initialLeft},${m.baseline} H${m.triangleRight + 12}"/>
       ${initialRect}${triangle}${answerLayer}
-      <path class="source61-e2ex4-dimension" d="M${m.initialLeft},${dimensionY} H${m.initialRight} M${m.initialLeft},${dimensionY - 5} V${dimensionY + 5} M${m.initialRight},${dimensionY - 5} V${dimensionY + 5}"/>
-      <text class="source61-e2ex4-measure" x="${(m.initialLeft + m.initialRight) / 2}" y="${dimensionY + 18}">${fmt(data.rectangleWidth)}cm</text>
-      <path class="source61-e2ex4-dimension" d="M${m.initialRight},${dimensionY} H${m.triangleLeft} M${m.initialRight},${dimensionY - 5} V${dimensionY + 5} M${m.triangleLeft},${dimensionY - 5} V${dimensionY + 5}"/>
-      <text class="source61-e2ex4-measure" x="${(m.initialRight + m.triangleLeft) / 2}" y="${dimensionY + 18}">${fmt(data.gap)}cm</text>
-      <path class="source61-e2ex4-dimension" d="M${m.triangleLeft},${dimensionY} H${m.triangleRight} M${m.triangleLeft},${dimensionY - 5} V${dimensionY + 5} M${m.triangleRight},${dimensionY - 5} V${dimensionY + 5}"/>
-      <text class="source61-e2ex4-measure" x="${(m.triangleLeft + m.triangleRight) / 2}" y="${dimensionY + 18}">${fmt(data.triangleBase)}cm</text>
+      ${dimArc(m.initialLeft, m.initialRight, m.baseline + 2)}
+      <text class="source61-e2ex4-measure" x="${(m.initialLeft + m.initialRight) / 2}" y="${m.baseline + 30}">${fmt(data.rectangleWidth)}cm</text>
+      ${dimArc(m.initialRight, m.triangleLeft, m.baseline + 2)}
+      <text class="source61-e2ex4-measure" x="${(m.initialRight + m.triangleLeft) / 2}" y="${m.baseline + 30}">${fmt(data.gap)}cm</text>
+      ${dimArc(m.triangleLeft, m.triangleRight, m.baseline + 2)}
+      <text class="source61-e2ex4-measure" x="${(m.triangleLeft + m.triangleRight) / 2}" y="${m.baseline + 30}">${fmt(data.triangleBase)}cm</text>
     </svg>`;
   };
   const row = (label, value) => `<div class="source61-math-row"><span>${label}</span><b>${value}</b></div>`;
