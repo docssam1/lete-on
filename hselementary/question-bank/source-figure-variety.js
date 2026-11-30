@@ -5,13 +5,18 @@
 //   왼쪽·오른쪽 → 좌우가 바뀌는 변형 금지, 위쪽·아래쪽·윗변·아랫변 → 위아래가 바뀌는 변형 금지,
 //   가로·세로·수평 → 90° 돌리기 금지, 시계 방향 → 뒤집기 금지.
 // - 같은 문항의 답 그림(같은 viewBox의 그림)에도 같은 변형을 해 문제와 풀이가 어긋나지 않게 한다.
-// 시범 범위: 4-2 삼각형(2단원)·사각형(4단원), 심화·실력.
+// 범위(2026-12-01 넓힘): 평면도형 단원 — 4-1 각도, 4-2 삼각형·사각형·다각형, 5-1 다각형의 둘레와 넓이, 5-2 합동과 대칭, 6-2 원의 넓이(심화·실력).
+// 넣지 않는 단원: 평면도형의 이동(뒤집기·돌리기가 문제 내용), 입체(겨냥도 보는 방향 규칙), 그래프·수직선·표.
 (function (root) {
   "use strict";
   const generators = root.HSE_GENERATORS;
   if (!generators || typeof generators.generate !== "function" || typeof root.DOMParser !== "function") return;
 
-  const SCOPE = /^4-2s?-u[24]-/;
+  const SCOPE = /^(4-1s?-u2|4-2s?-u[246]|5-1s?-u6|5-2s?-u3|6-2-u5)-/;
+  // 시계·방위처럼 방향 자체가 뜻인 문제는 그림을 바꾸지 않는다.
+  const NEVER = /(시계|시각|시침|분침|동쪽|서쪽|남쪽|북쪽|동서남북|방위)/;
+  // "오른쪽 그림", "아래 그림과 같이"처럼 그림이 놓인 자리를 가리키는 말은 방향 말로 보지 않는다.
+  const PLACEMENT = /(오른쪽|왼쪽|아래|위)(의|과|와|에\s*있는)?\s*(그림|표|도형|모양)|(오른쪽|왼쪽|아래|위)(과|와)\s*같이/g;
   const WORDS = {
     leftRight: /(왼쪽|오른쪽)/,
     upDown: /(위쪽|아래쪽|윗변|아랫변|위로|아래로)/,
@@ -30,7 +35,9 @@
   const plain = html => String(html || "").replace(/<[^>]+>/g, " ");
   const hash = text => { let h = 2166136261; for (const ch of String(text)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 
-  function allowedTransforms(text) {
+  function allowedTransforms(raw) {
+    if (NEVER.test(raw)) return [];
+    const text = String(raw).replace(PLACEMENT, " ");
     return TRANSFORMS.filter(t =>
       !(WORDS.leftRight.test(text) && t.leftRight)
       && !(WORDS.upDown.test(text) && t.upDown)
@@ -76,8 +83,19 @@
     if (svg.querySelector("image, foreignObject")) return false;
     const box = parseViewBox(svg);
     if (!box) return false;
-    const place = placement(transform, box);
     const [a, b, c, d] = transform.m;
+    if (!transform.quarter) {
+      // 뒤집기·180° 돌리기: 그림 구조는 그대로 두고 그림 전체에 표시 변형만 건다(viewBox·좌표·자식 순서 유지).
+      const style = (svg.getAttribute("style") || "").replace(/;?\s*$/, "");
+      svg.setAttribute("style", `${style ? style + ";" : ""}transform:scale(${a},${d});transform-origin:50% 50%`);
+      svg.querySelectorAll("text").forEach(text => { if (!text.parentElement.closest("text")) uprightText(text, transform); });
+      svg.setAttribute("data-figure-variety", transform.name);
+      return true;
+    }
+    // 90° 돌리기는 가로세로가 거의 같은 그림에만(가로로 긴 그림을 세우면 A4에서 그림이 작아지고 쪽이 넘친다).
+    const [, , w, h] = box;
+    if (Math.abs(w - h) / Math.max(w, h) > 0.08) return false;
+    const place = placement(transform, box);
     const doc = svg.ownerDocument;
     const group = doc.createElementNS("http://www.w3.org/2000/svg", "g");
     group.setAttribute("transform", `matrix(${[a, b, c, d, place.e, place.f].map(fmt).join(" ")})`);
@@ -90,57 +108,70 @@
     svg.appendChild(group);
     group.querySelectorAll("text").forEach(text => { if (!text.parentElement.closest("text")) uprightText(text, transform); });
     svg.setAttribute("viewBox", place.box.map(fmt).join(" "));
-    if (transform.quarter) {
-      // 가로세로가 바뀌므로 그림 고유의 width/height 비율 속성은 맞춰 바꾼다.
-      const width = svg.getAttribute("width"), height = svg.getAttribute("height");
-      if (width && height) { svg.setAttribute("width", height); svg.setAttribute("height", width); }
-      const style = svg.getAttribute("style");
-      if (style && /aspect-ratio/.test(style)) svg.setAttribute("style", style.replace(/aspect-ratio\s*:\s*([\d.]+)\s*\/\s*([\d.]+)/, (_, w, h) => `aspect-ratio:${h}/${w}`));
-    }
     svg.setAttribute("data-figure-variety", transform.name);
     return true;
+  }
+
+  // 문제 글의 그림(<svg>…</svg>) 부분만 바꾸고 나머지 HTML은 글자 하나 바꾸지 않는다.
+  function topLevelSvgRanges(html) {
+    const ranges = [];
+    const token = /<svg\b|<\/svg\s*>/gi;
+    let depth = 0, start = -1, match;
+    while ((match = token.exec(html))) {
+      if (match[0][1] !== "/") { if (depth === 0) start = match.index; depth += 1; }
+      else if (depth > 0) { depth -= 1; if (depth === 0 && start >= 0) { ranges.push([start, match.index + match[0].length]); start = -1; } }
+    }
+    return ranges;
   }
 
   function applyToMarkup(markup, transform, onlyViewBoxes) {
     const html = String(markup || "");
     if (!html.includes("<svg")) return { html, boxes: [] };
-    const doc = new root.DOMParser().parseFromString(`<div id="v">${html}</div>`, "text/html");
-    const holder = doc.getElementById("v");
     const boxes = [];
-    let changed = false;
-    holder.querySelectorAll("svg").forEach(svg => {
-      if (svg.parentElement && svg.parentElement.closest("svg")) return;
-      const viewBox = svg.getAttribute("viewBox");
-      if (onlyViewBoxes && !onlyViewBoxes.includes(viewBox)) return;
-      if (transformSvg(svg, transform)) { boxes.push(viewBox); changed = true; }
-    });
-    return { html: changed ? holder.innerHTML : html, boxes };
+    let out = "", last = 0;
+    for (const [from, to] of topLevelSvgRanges(html)) {
+      const piece = html.slice(from, to);
+      const doc = new root.DOMParser().parseFromString(`<body>${piece}</body>`, "text/html");
+      const svg = doc.body.firstElementChild;
+      let replaced = piece;
+      if (svg && svg.localName === "svg") {
+        const viewBox = svg.getAttribute("viewBox");
+        if ((!onlyViewBoxes || onlyViewBoxes.includes(viewBox)) && transformSvg(svg, transform)) { boxes.push(viewBox); replaced = svg.outerHTML; }
+      }
+      out += html.slice(last, from) + replaced;
+      last = to;
+    }
+    out += html.slice(last);
+    return { html: boxes.length ? out : html, boxes };
   }
 
-  // 변형한 그림을 실제 한 단 너비(330px)로 그려 보아 글자가 그림 밖으로 나가거나 서로 겹치면 그 변형은 쓰지 않는다.
+  // 변형한 그림을 실제 한 단 너비(A4 한 단 330px, PC 한 단 470px)로 그려 보아 글자가 그림 밖으로 나가거나
+  // 서로 조금이라도 겹치면 그 변형은 쓰지 않는다.
   function textProblems(markup) {
     const body = root.document && root.document.body;
     if (!body) return 0;
-    const probe = root.document.createElement("div");
-    probe.setAttribute("aria-hidden", "true");
-    probe.style.cssText = "position:absolute;left:-10000px;top:0;width:330px;visibility:hidden;pointer-events:none";
-    probe.className = "question-item";
-    probe.innerHTML = `<div class="question-prompt">${markup}</div>`;
-    body.appendChild(probe);
     let count = 0;
-    try {
-      for (const svg of probe.querySelectorAll("svg")) {
-        if (svg.parentElement && svg.parentElement.closest("svg")) continue;
-        const frame = svg.getBoundingClientRect();
-        const boxes = [...svg.querySelectorAll("text")].filter(node => node.textContent.trim()).map(node => node.getBoundingClientRect()).filter(box => box.width);
-        for (const box of boxes) if (box.left < frame.left - 1 || box.right > frame.right + 1 || box.top < frame.top - 1 || box.bottom > frame.bottom + 1) count += 1;
-        for (let i = 0; i < boxes.length; i += 1) for (let j = i + 1; j < boxes.length; j += 1) {
-          const a = boxes[i], b = boxes[j];
-          if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1.5) count += 1;
+    for (const width of [330, 470]) {
+      const probe = root.document.createElement("div");
+      probe.setAttribute("aria-hidden", "true");
+      probe.style.cssText = `position:absolute;left:-10000px;top:0;width:${width}px;visibility:hidden;pointer-events:none`;
+      probe.className = "question-item";
+      probe.innerHTML = `<div class="question-prompt">${markup}</div>`;
+      body.appendChild(probe);
+      try {
+        for (const svg of probe.querySelectorAll("svg")) {
+          if (svg.parentElement && svg.parentElement.closest("svg")) continue;
+          const frame = svg.getBoundingClientRect();
+          const boxes = [...svg.querySelectorAll("text")].filter(node => node.textContent.trim()).map(node => node.getBoundingClientRect()).filter(box => box.width);
+          for (const box of boxes) if (box.left < frame.left - 1 || box.right > frame.right + 1 || box.top < frame.top - 1 || box.bottom > frame.bottom + 1) count += 1;
+          for (let i = 0; i < boxes.length; i += 1) for (let j = i + 1; j < boxes.length; j += 1) {
+            const one = boxes[i], two = boxes[j];
+            if (Math.min(one.right, two.right) - Math.max(one.left, two.left) > 0.5 && Math.min(one.bottom, two.bottom) - Math.max(one.top, two.top) > 0.5) count += 1;
+          }
         }
+      } finally {
+        probe.remove();
       }
-    } finally {
-      probe.remove();
     }
     return count;
   }

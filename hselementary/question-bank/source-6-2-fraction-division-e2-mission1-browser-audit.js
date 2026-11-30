@@ -133,8 +133,9 @@ async function inspect(page, difficulty, answerView, viewportLabel) {
   const label = `${viewportLabel}/${difficulty}/${answerView ? "답" : "문제"}`;
   if (state.overflow || state.items.length !== 3) fail(`${label}: 화면 넘침 또는 고정 문항 수 오류입니다.`);
   for (const [index, item] of state.items.entries()) {
-    if (!item.itemVisible || item.itemOutside || !item.diagramVisible || item.diagramOutside || item.diagramWidth < 280 || item.clippedSvgChildren) fail(`${label}/${index + 1}: 문항이나 겹친 도형이 화면 밖이거나 잘렸습니다.`);
-    if (item.structure !== "rectangle-triangle-overlap" || !expectedSignatures.has(item.expression) || !item.rectanglePoints || !item.trianglePoints || !item.overlapPoints || item.overlapVertices < 3 || item.polygons !== 3 || item.labels !== 3) fail(`${label}/${index + 1}: 직사각형·삼각형·교집합 점 모델이 다릅니다.`);
+    // 2026-12-01: 문제 그림을 원본(6-2 심화 Mission 1)처럼 다시 그려(#1567) 기울어진 직사각형·가는 삼각형만 있고 그림 속 이름 글자는 없다 — 폭 하한 200px, 도형 2개 이상, 문제 그림 글자 0개.
+    if (!item.itemVisible || item.itemOutside || !item.diagramVisible || item.diagramOutside || item.diagramWidth < 200 || item.clippedSvgChildren) fail(`${label}/${index + 1}: 문항이나 겹친 도형이 화면 밖이거나 잘렸습니다.`);
+    if (item.structure !== "rectangle-triangle-overlap" || !expectedSignatures.has(item.expression) || !item.rectanglePoints || !item.trianglePoints || !item.overlapPoints || item.overlapVertices < 3 || item.polygons < 2 || (answerView ? item.labels > 3 : item.labels !== 0)) fail(`${label}/${index + 1}: 직사각형·삼각형·교집합 점 모델이 다릅니다.`);
     if (item.relationRows !== 3 || item.fractionCount < 6 || !item.font.includes("Pretendard") || !item.font.includes("Malgun Gothic") || !item.font.includes("Arial")) fail(`${label}/${index + 1}: 넓이 관계나 공통 글꼴·분수 표시가 다릅니다.`);
     if (item.source !== sourceItemId || item.kind !== "overlap-area-relations" || item.contract !== "single-value" || item.rectangleCandidates !== 1 || item.triangleCandidates !== 1 || item.difficulty !== difficultyNames[String(difficulty)] || item.values.length !== 12 || item.values.some(value => !Number.isFinite(value)) || item.rawFraction || item.invalid) fail(`${label}/${index + 1}: 원문·단일 후보·난이도·분수 표시가 다릅니다.`);
     if (answerView) {
