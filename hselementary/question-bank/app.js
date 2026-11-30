@@ -727,12 +727,18 @@
           : 1;
   }
 
+  // 2026-11-30 원장님 기준: 문제 묶음은 언제나 다단. 무거운 문제도 한 쪽을 혼자 차지하지 않고
+  // 반쪽(한 단)에 놓이도록 쪽 나누기에서는 무게를 3(한 쪽에 두 문제)까지만 센다.
+  function layoutWeight(question) {
+    return Math.min(3, problemWeight(question));
+  }
+
   function paginateWeightedProblems(questions) {
     const pages = [];
     let page = [];
     let weight = 0;
     questions.forEach(question => {
-      const questionWeight = problemWeight(question);
+      const questionWeight = layoutWeight(question);
       if (page.length && weight + questionWeight > 6) {
         pages.push(page);
         page = [];
@@ -746,16 +752,16 @@
   }
 
   function paginateProblems(questions) {
-    if (questions.length && questions.every(question => problemWeight(question) < 3)) {
+    if (questions.length && questions.every(question => layoutWeight(question) < 3)) {
       return chunk(questions, 4).map(page => ({ questions: page, paired: true, fourUp: true }));
     }
     // A large question must not disable four-up layout for every other page.
     // Keep the existing larger-question layout, while grouping adjacent short
     // questions into their own four-up pages in the original order.
-    if (questions.some(question => problemWeight(question) < 3)) {
+    if (questions.some(question => layoutWeight(question) < 3)) {
       const runs = [];
       for (const question of questions) {
-        const short = problemWeight(question) < 3;
+        const short = layoutWeight(question) < 3;
         if (!runs.length || runs[runs.length - 1].short !== short) runs.push({ short, questions: [] });
         runs[runs.length - 1].questions.push(question);
       }
@@ -777,7 +783,7 @@
 
     for (let index = 0; index < questions.length;) {
       const question = questions[index];
-      if (problemWeight(question) >= 6) {
+      if (layoutWeight(question) >= 6) {
         flushPage();
         pages.push({ questions: [question], paired: false });
         index += 1;
@@ -786,9 +792,9 @@
 
       const row = [question];
       const next = questions[index + 1];
-      if (next && problemWeight(next) < 6) row.push(next);
+      if (next && layoutWeight(next) < 6) row.push(next);
       const rowHeight = row.every(item => item.prompt.includes("source42-pac2m3")) ? 1.5
-        : row.some(item => problemWeight(item) >= 3) ? 2 : 1;
+        : row.some(item => layoutWeight(item) >= 3) ? 2 : 1;
       if (page.length && height + rowHeight > 3) flushPage();
       page.push(...row);
       height += rowHeight;
