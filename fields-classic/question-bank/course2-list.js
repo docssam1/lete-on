@@ -52,12 +52,38 @@ async function labsGather(bookId) {
   const rows = [...units.keys()].sort((a, b) => a - b).map((u) => `<li><span class="c2-unit">${u}단원</span><div class="c2-chips">${units.get(u).map(([href, title, from]) => `<a class="c2-chip is-lab" href="${esc(href)}" title="${esc(from)}">직접 해 보기 · ${esc(title)}</a>`).join("")}</div></li>`).join("");
   return `<details class="c2-gather"><summary>체험 모아 보기 · 직접 해 보기 ${seen.size}개</summary><ol class="c2-units">${rows}</ol></details>`;
 }
+// 개념 모아 보기(대수 권, 원장 2026-11-30 「진행」): 꾸러미 「해 보기」의 판서·연습 게임을 단원별로 모은다 — 체험 모아 보기와 같은 꾸러미에서 읽는다.
+// ["board", "book-NN/열쇠"] → board.html(판서 하나만) · ["drill", 열쇠, 이름] → drill.html(이 권의 연습 게임, &back=과정)
+async function conceptsGather(bookId, course) {
+  try { packBooks ??= (await import("./course2-concepts/packs.js?v=20261130b")).PACK_BOOKS; } catch { return ""; }
+  const packs = packBooks?.[bookId] || {};
+  const units = new Map();
+  const seen = new Set();
+  for (const [key, list] of Object.entries(packs)) {
+    const unit = Number(key.split("/")[0]) + 1;
+    for (const pack of list) for (const [kind, id, title] of pack.explore || []) {
+      if ((kind !== "board" && kind !== "drill") || seen.has(`${kind}:${id}`)) continue;
+      seen.add(`${kind}:${id}`);
+      if (!units.has(unit)) units.set(unit, []);
+      units.get(unit).push(kind === "board"
+        ? [`./board.html?id=${encodeURIComponent(id)}&course=${course}`, `판서 · ${pack.title}`, "is-board"]
+        : [`./drill.html?book=${encodeURIComponent(bookId)}&lesson=${encodeURIComponent(id)}&back=${course}`, `연습 게임 · ${title || pack.title}`, "is-drill"]);
+    }
+  }
+  if (!seen.size) return "";
+  const rows = [...units.keys()].sort((a, b) => a - b).map((u) => `<li><span class="c2-unit">${u}단원</span><div class="c2-chips">${units.get(u).map(([href, label, cls]) => `<a class="c2-chip ${cls}" href="${esc(href)}">${esc(label)}</a>`).join("")}</div></li>`).join("");
+  const nb = [...seen].filter((k) => k.startsWith("board:")).length, nd = seen.size - nb;
+  const what = [nb ? `판서 ${nb}개` : "", nd ? `연습 게임 ${nd}개` : ""].filter(Boolean).join(" · ");
+  return `<details class="c2-gather"><summary>개념 모아 보기 · ${what}</summary><ol class="c2-units">${rows}</ol></details>`;
+}
 const testCard = async (b, course, alg) => {
   const title = (await testTitle(b.id, course)) || b.title;
-  const study = course === 3 && STUDY3_BOOKS.has(b.id) ? `<a class="c2-test is-study" href="./start.html?course=3&book=course-03-${b.id}">차시 공부</a>` : "";
+  // 2과정 대수 A1~A5도 본책을 옮겼다(2026-11-22) — 예전엔 3과정만 봐서 2과정 대수 카드에 차시 공부가 없고 「권별 테스트부터 열었어요」가 남아 있었다
+  const study = (course === 3 ? STUDY3_BOOKS : STUDY_BOOKS).has(b.id) ? `<a class="c2-test is-study" href="./start.html?course=${course}&book=course-0${course}-${b.id}">차시 공부</a>` : "";
   const note = study ? "" : `<p class="c2-empty">${course === 3 ? "이 권은" : "대수 권은"} 권별 테스트부터 열었어요.</p>`;
   const labs = await labsGather(`course-0${course}-${b.id}`);
-  return `<section class="c2-book"><header><span class="c2-name${alg ? " is-alg" : ""}">${b.name}</span><h2>${esc(title)}</h2>${study}${testLink(b.id, course)}</header>${note}${labs}</section>`;
+  const concepts = alg ? await conceptsGather(`course-0${course}-${b.id}`, course) : "";
+  return `<section class="c2-book"><header><span class="c2-name${alg ? " is-alg" : ""}">${b.name}</span><h2>${esc(title)}</h2>${study}${testLink(b.id, course)}</header>${note}${concepts}${labs}</section>`;
 };
 export async function course3Html() {
   const cards = await Promise.all(COURSE3.map((b) => testCard(b, 3, b.id[0] === "a")));

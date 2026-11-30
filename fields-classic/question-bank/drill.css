@@ -73,3 +73,6 @@ html, body.drill-page { min-height: 100%; margin: 0; background: #fbfaf6; }
   .dr > .dr-side { grid-column: 2; grid-row: 2 / span 2; align-self: start; }
   .dr-side .dr-actions { justify-content: flex-start; }
 }
+/* 따로 연 창의 돌아가는 줄(drill.js, 주소 &back=2|3) */
+.dr-backbar { display: flex; align-items: center; gap: 14px; padding: 10px 16px; background: #fff; border-bottom: 1px solid #e0e9f8; font-size: 14px; color: #5a6585; }
+.dr-backbar a { color: #243184; text-decoration: none; font-weight: 600; }

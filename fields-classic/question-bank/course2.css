@@ -15,6 +15,8 @@
 .c2-chip { padding: 7px 12px; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 600; line-height: 1.35; word-break: keep-all; border: 1px solid var(--line); color: var(--ink); background: #f7f9fe; }
 .c2-chip:hover { border-color: var(--accent); }
 .c2-chip.is-lab { background: #eef8f2; border-color: #cfe9da; }
+.c2-chip.is-board { background: #f3f0fb; border-color: #ddd5f1; }
+.c2-chip.is-drill { background: #eef3fd; border-color: #d3def6; }
 .c2-chip.is-film { background: #17191d; border-color: #17191d; color: #f4e3b6; }
 .c2-empty { margin: 10px 0 0; color: var(--muted); }
 @media (max-width: 700px) { .c2-units li { grid-template-columns: 1fr; gap: 4px; } }
