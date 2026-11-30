@@ -160,7 +160,8 @@ for (const def of source.definitions) {
         assert.match(item.solution, /세 변의 길이가 각각 같아 합동/);
         assert.doesNotMatch(item.solution + item.answerVisual, /원주각/);
         assert.match(item.solution, /data-source52-figure="semicircle-angle"/);
-        const labels = [...item.prompt.matchAll(/<text class="source52-angle-label" x="([\d.]+)" y="([\d.]+)">x<\/text>/g)].map(match => ({x:Number(match[1]), y:Number(match[2])}));
+        // 2026-11-30 원본 p.31 Mission 2 문제 그림에는 x 힌트가 없으므로(문제는 원본 양식), x 표시 위치는 풀이 그림에서 확인한다.
+        const labels = [...item.solution.matchAll(/<text class="source52-angle-label" x="([\d.]+)" y="([\d.]+)">x<\/text>/g)].map(match => ({x:Number(match[1]), y:Number(match[2])}));
         assert.equal(labels.length, 2);
         const labelAngle = p => Math.atan2(260-p.y,p.x-250)*180/Math.PI;
         assert.ok(labelAngle(labels[0]) > equalArc && labelAngle(labels[0]) < 2*equalArc, "first x label is in the correct sector");
@@ -189,7 +190,8 @@ for (const def of source.definitions) {
         const [vx,vy,vw,vh] = svg.match(/viewBox="([^"]+)"/)[1].split(/\s+/).map(Number);
         const scale = 146, origin = {x:80,y:175};
         for (const p of [d,n,g,r,{x:m.x,y:-m.y}]) {
-          const x=origin.x+p.x*scale, y=origin.y+p.y*scale;
+          // 2026-11-30 원본 p.31 Mission 3과 같은 방향이 되도록 그림을 ㄷ 중심으로 180° 돌려 그리므로 좌표도 돌려서 확인한다.
+          const x=origin.x-p.x*scale, y=origin.y-p.y*scale;
           assert(x >= vx+20 && x <= vx+vw-20 && y >= vy+20 && y <= vy+vh-20, "diagram vertices have room for labels");
         }
         assert(vw < 360 && vh < 390, "diagram viewBox should not contain excessive empty space");
@@ -228,7 +230,8 @@ for (const def of source.definitions) {
         const sides = [distance(m,b), distance(b,s), distance(s,o), distance(o,m)];
         assert.ok(sides.every(value => Math.abs(value-sides[0]) < 1e-8), "inner quadrilateral is a square");
         assert.ok(Math.abs(dot(m,b,s)) < 1e-8 && Math.abs(dot(b,s,o)) < 1e-8, "adjacent inner sides are perpendicular");
-        const corners = [...svg.matchAll(/<polygon class="source52-corner-triangle" points="([^"]+)"\/>/g)].map(match => match[1].split(" ").map(pair => { const [x,y] = pair.split(",").map(Number); return {x,y}; }));
+        // 2026-11-30 원본 p.31 Mission 4처럼 귀퉁이 삼각형을 회색으로 칠하는 style 속성이 붙어도 꼭짓점 확인은 같다.
+        const corners = [...svg.matchAll(/<polygon class="source52-corner-triangle" points="([^"]+)"[^>]*\/>/g)].map(match => match[1].split(" ").map(pair => { const [x,y] = pair.split(",").map(Number); return {x,y}; }));
         assert.deepEqual(corners, [[g,m,b],[r,m,o],[d,o,s],[n,s,b]], "corner triangles use adjacent trisection points");
         for (const [a,b,c] of corners) {
           const area = Math.abs((b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x))/2/(scale*scale);

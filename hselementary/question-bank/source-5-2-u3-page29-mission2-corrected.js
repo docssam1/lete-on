@@ -85,8 +85,9 @@
     const dimX = project({ x: shape.side * 1.12, y: 0 }).x;
     const topY = project(q0).y, bottomY = project(q3).y;
     const center = project(O);
-    const leftX = project({x:0,y:0}).x - 14, offsetY = project({x:0,y:shape.offset}).y;
-    const offsetMeasure = `<path class="source52-p29m2c-dimension" d="M${leftX} ${topY} v${offsetY-topY} M${leftX-4} ${topY} h8 M${leftX-4} ${offsetY} h8"/><text class="source52-p29m2c-measure" x="${leftX-8}" y="${(topY+offsetY)/2}" text-anchor="end">${shape.offset}cm</text>`;
+    // 2026-11-30 원본 p.29 Mission 2처럼 왼쪽 위 짧은 길이는 바깥으로 부푼 작은 점선 호와 그 왼쪽 글자로 나타낸다(정사각형 한 변 길이 표시는 원본에 없음).
+    const edgeX = project({x:0,y:0}).x, offsetY = project({x:0,y:shape.offset}).y, bulge = Math.max(12, round((offsetY - topY) * 0.22));
+    const offsetMeasure = `<path class="source52-p29m2c-dimension" d="M${edgeX} ${topY} Q${round(edgeX - 2 * bulge)} ${round((topY + offsetY) / 2)} ${edgeX} ${offsetY}" style="fill:none;stroke:#222;stroke-width:1.2;stroke-dasharray:5 4"/><text class="source52-p29m2c-measure" x="${round(edgeX - bulge - 5)}" y="${round((topY + offsetY) / 2 + 7)}" text-anchor="end" style="text-anchor:end">${shape.offset}cm</text>`;
     const answerFill = solution ? `<polygon class="source52-p29m2c-overlap" points="${points(shape.overlap)}"/>` : "";
     const overlapCenter = shape.overlap.reduce((sum, point) => ({ x: sum.x + point.x / shape.overlap.length, y: sum.y + point.y / shape.overlap.length }), { x: 0, y: 0 });
     const overlapLabel = project(overlapCenter);
@@ -96,8 +97,6 @@
       <polygon class="source52-p29m2c-tilted" points="${points([t0, t1, t2, t3])}"/>
       <rect class="source52-p29m2c-upright" x="${project(q0).x}" y="${project(q0).y}" width="${shape.side * scale}" height="${shape.side * scale}"/>
       ${line(q0, q2, "source52-p29m2c-diagonal")}${line(q1, q3, "source52-p29m2c-diagonal")}
-      <path class="source52-p29m2c-dimension" d="M${dimX - 8} ${topY} h8 M${dimX - 8} ${bottomY} h8 M${dimX} ${topY} v${bottomY - topY}"/>
-      <text class="source52-p29m2c-measure" x="${dimX + 10}" y="${round((topY + bottomY) / 2 + 6)}">${shape.side}cm</text>
       ${offsetMeasure}
       ${areaLabel}
     </svg>`;
