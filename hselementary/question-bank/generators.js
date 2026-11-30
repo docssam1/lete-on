@@ -15530,7 +15530,7 @@
         const side = int(rng, 5 + level, 10 + level * 2);
         const answer = side * 5;
         const evidence = `<span hidden data-congruence-kind="equilateral-trapezoid" data-values="${side}"></span>`;
-        const svg = `<svg class="geometry-diagram equilateral-trapezoid" viewBox="0 0 240 160" aria-label="정삼각형으로 만든 사다리꼴"><polygon class="shape-fill" points="76,42 164,42 208,130 32,130"/><line class="crease" x1="76" y1="42" x2="120" y2="130"/><line class="crease" x1="164" y1="42" x2="120" y2="130"/><text x="120" y="146">윗변+아랫변=${side * 3}cm</text></svg>`;
+        const svg = `<svg class="geometry-diagram equilateral-trapezoid" viewBox="0 0 240 160" aria-label="정삼각형으로 만든 사다리꼴"><polygon class="shape-fill" points="76,42 164,42 208,130 32,130"/><line class="crease" x1="76" y1="42" x2="120" y2="130"/><line class="crease" x1="164" y1="42" x2="120" y2="130"/></svg>`;
         return result(`합동인 정삼각형 3개를 이어 붙여 사다리꼴을 만들었습니다. 사다리꼴의 윗변과 아랫변의 길이 합이 ${side * 3}cm일 때 둘레를 구하세요.${svg}${evidence}`, answer, `윗변을 한 변으로 보면 아랫변은 그 2배이므로 정삼각형 한 변은 ${side * 3}÷3=${side}cm입니다. 둘레는 한 변 길이의 5배이므로 ${answer}cm입니다.`);
       }
       const count = 5 + level;
