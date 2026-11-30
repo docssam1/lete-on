@@ -133,7 +133,8 @@ function figM1(P){const q=quadPts(P),s=250/P.bt,X=p=>[p[0]*s,-p[1]*s];
  const xs=[A[0],B[0],C[0],D[0],O[0]-R,O[0]+R,aE[0]],ys=[A[1],B[1],C[1],D[1],O[1]-R,O[1]+R,aE[1]];
  const mnx=Math.min(...xs)-16,mny=Math.min(...ys)-16,W=Math.max(...xs)-mnx+16,H=Math.max(...ys)-mny+16;
  return svg(Math.round(W),Math.round(H),`<g transform="translate(${p1(-mnx)},${p1(-mny)})">`
-  +pl([A,B,C,D],SHADE)+ci(O[0],O[1],R,'#d4cfc4')+dot(O[0],O[1])+ln(aS[0],aS[1],aE[0],aE[1],'stroke:#222;stroke-width:1.2px')+arrowHead(aE[0],aE[1],Math.atan2(uy,ux)*180/Math.PI)
+  +pl([A,B,C,D],'#fff')+ci(O[0],O[1],R,'#d4cfc4') // 2026-11-30 원본 Mission 1의 사각형은 색칠되어 있지 않다
+ +dot(O[0],O[1])+ln(aS[0],aS[1],aE[0],aE[1],'stroke:#222;stroke-width:1.2px')+arrowHead(aE[0],aE[1],Math.atan2(uy,ux)*180/Math.PI)
   +dim(A[0],A[1],B[0],B[1],P.bt+' cm',side(A,B))+dim(B[0],B[1],C[0],C[1],P.rt+' cm',side(B,C))+dim(C[0],C[1],D[0],D[1],P.tp+' cm',side(C,D))+dim(D[0],D[1],A[0],A[1],P.lf+' cm',side(D,A))+'</g>','사각형과 변을 따라 도는 원');}
 function itemM1(P){const per=P.bt+P.rt+P.tp+P.lf,c=F(2*P.r*3.14),len=F(per+c);
  return {prompt:`<p>그림과 같은 사각형의 변을 따라 반지름이 ${P.r} cm인 원이 사각형의 바깥쪽을 한 바퀴 돌았을 때, 원의 중심이 움직인 거리는 몇 cm인지 구하세요. (원주율: 3.14)</p>`+figM1(P),

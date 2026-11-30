@@ -9,10 +9,12 @@
   return `<g data-layout-role="measurement" data-label-for="${owner}" data-measurement="${models.fmt(pair)}" aria-label="${escape(models.fmt(pair)+unit)}">${full?text(start,y+9,full):""}${fw?text(cx,y-8,Math.abs(rem),"ratio-e1-fraction")+line([cx-fw/2+2,y],[cx+fw/2-2,y],owner,'class="ratio-e1-fraction-bar"')+text(cx,y+24,d,"ratio-e1-fraction"):""}${unit?text(start+ww+fw+(full&&fw?5:0)+5,y+9,unit):""}</g>`;
  }
  const dimension=(a,b,owner)=>line(a,b,owner)+line([a[0],a[1]-5],[a[0],a[1]+5],owner)+line([b[0],b[1]-5],[b[0],b[1]+5],owner);
+ // 2026-11-30 원본 예제 1-1: 테이프 길이는 위·아래로 부푼 점선 호로 표시한다.
+ const arcDim=(x1,x2,yy,bulge,owner)=>`<path d="M${x1.toFixed(2)},${yy} Q${((x1+x2)/2).toFixed(2)},${yy+2*bulge} ${x2.toFixed(2)},${yy}" data-owner-id="${owner}" style="fill:none;stroke:#222;stroke-width:1.2;stroke-dasharray:5 4"/>`;
  function tapes(q,role){const m=q.model.figures[0],x=p=>40+520*p/models.value(m.total),y=110,height=32,first=m.segments[0],second=m.segments[1],a=x(first.from[0]),join=x(first.to[0]),end=x(second.to[0]),parts=[polygon([[a,y],[join,y],[join,y+height],[a,y+height]],"first","#ddd"),polygon([[join,y],[end,y],[end,y+height],[join,y+height]],"second","#999")];
   const labels=role==="teacher"||q.level===0?[first,second]:q.level===1?[first]:[];
-  for(const segment of labels){const left=x(segment.from[0]),right=x(segment.to[0]);parts.push(dimension([left,85],[right,85],segment.id),line([left,90],[left,y-4],segment.id,'stroke-dasharray="3 3"'),line([right,90],[right,y-4],segment.id,'stroke-dasharray="3 3"'),measure((left+right)/2,40,segment.length,"m",segment.id));}
-  if(role==="teacher"||q.level!==0)parts.push(dimension([a,165],[end,165],"total"),line([a,y+height+4],[a,160],"total",'stroke-dasharray="3 3"'),line([end,y+height+4],[end,160],"total",'stroke-dasharray="3 3"'),measure((a+end)/2,205,m.total,"m","total"));
+  for(const segment of labels){const left=x(segment.from[0]),right=x(segment.to[0]);parts.push(arcDim(left,right,y-2,-22,segment.id),measure((left+right)/2,52,segment.length,"m",segment.id));}
+  if(role==="teacher"||q.level!==0)parts.push(arcDim(a,end,y+height+2,26,"total"),measure((a+end)/2,205,m.total,"m","total"));
   return svg(q,role,270,parts.join(""),"tapes");
  }
  function pinwheel(q,role){const m=q.model.figures[0],s=m.outer[2],scale=300/s,point=([x,y])=>[150+x*scale,40+y*scale],box=b=>[point([b[0],b[1]]),point([b[2],b[1]]),point([b[2],b[3]]),point([b[0],b[3]])],parts=m.rectangles.map(r=>polygon(box(r.box),r.id,"#ddd"));parts.push(polygon(box(m.inner),"central-square","#fff"));

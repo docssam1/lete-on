@@ -137,8 +137,9 @@ function m3Fig(){const c=16;let o='';
 function m4Fig(R,a,b){const u=Math.min(9,144/(a+b)),Ax=160,Tp=36,A=[Ax,Tp],F=[Ax,Tp+a*u],B=[Ax,Tp+(a+b)*u],L=[Ax-R*u,F[1]];
  let o=poly([A,L,B],SHADE+';'+S)+axis(Ax,Tp-26,B[1]+16)+line(L[0],L[1],F[0],F[1],'stroke:#222;stroke-width:1px;stroke-dasharray:3 3')+ra(F[0],F[1],-1,0,0,-1);
  o+=darc(A[0],A[1],F[0],F[1],10,'')+T(Ax+24,(A[1]+F[1])/2+5,'㉠','start',14)+darc(F[0],F[1],B[0],B[1],12,'')+T(Ax+26,(F[1]+B[1])/2+5,'㉡','start',14);
- o+=line(L[0],B[1]+14,Ax,B[1]+14,DIM)+line(L[0],B[1]+10,L[0],B[1]+18,'stroke:#55524d;stroke-width:1px')+line(Ax,B[1]+10,Ax,B[1]+18,'stroke:#55524d;stroke-width:1px')+line(L[0],L[1],L[0],B[1]+10,'stroke:#55524d;stroke-width:0.8px;stroke-dasharray:1 2')+T((L[0]+Ax)/2,B[1]+32,`${R} cm`);
- return svg(300,B[1]+40,'한 변이 회전축 위에 있는 삼각형',o,300);}
+ // 2026-11-30 원본 Mission 4: 길이 R은 왼쪽 꼭짓점에서 회전축에 내린 점선(수선)의 길이로, 꼭짓점 왼쪽에 쓴다.
+ o+=T(L[0]-8,L[1]+5,`${R} cm`,'end');
+ return svg(300,B[1]+20,'한 변이 회전축 위에 있는 삼각형',o,300);}
 // ---------- Mission 5 ----------
 function m5Fig(){const Ax=200,Tp=40;let o=poly([[Ax-70,Tp],[Ax,Tp],[Ax,Tp+120],[Ax-70,Tp+120]],SHADE+';'+S)+line(Ax,Tp-30,Ax,Tp+150,'stroke:#222;stroke-width:1.2px')+
  `<path d="M${Ax+6} ${Tp-14}A9 4 0 1 1 ${Ax+9} ${Tp-9}" style="fill:none;stroke:#222;stroke-width:1px"/><path d="M${Ax+4} ${Tp-11}L${Ax+9} ${Tp-9}L${Ax+5} ${Tp-6}" style="fill:none;stroke:#222;stroke-width:1px"/>`+T(Ax-14,Tp-14,'ㄱ','middle',15)+T(Ax-14,Tp+146,'ㄴ','middle',15);
