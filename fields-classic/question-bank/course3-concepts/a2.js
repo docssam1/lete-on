@@ -147,7 +147,7 @@ export const PACKS = {
   "1/2": [{
     id: "lcm-cycle", title: "최소공배수로 다시 만나기",
     recall: { figure: figCycle, text: "6초마다 우는 새와 8초마다 우는 새가 함께 울면, 다음에 함께 우는 것은 24초 뒤예요.", ask: "4분마다 오는 버스와 6분마다 오는 버스가 함께 온 뒤 다시 함께 오는 것은?", options: ["12분 뒤", "24분 뒤", "10분 뒤"], answer: 0, why: "4와 6의 최소공배수 12예요.", hint: "4의 배수 ∩ 6의 배수" },
-    explore: [], proofs: [],
+    explore: [["lab", "c3-lcm", "다시 함께 켜지는 불"]], proofs: [],
     summary: {
       figure: figCycle,
       terms: [["주기", "같은 모양이 다시 시작될 때까지의 시간·횟수"]],
@@ -210,7 +210,7 @@ export const PACKS = {
   "2/2": [{
     id: "equation-word", title: "일차방정식의 활용 — 나누어 주기",
     recall: { figure: figTwoWays, text: "x명에게 5개씩 주면 5x개, 거기에 3개가 남으면 5x + 3개예요.", ask: "x명에게 4개씩 주려는데 2개가 모자라면 가진 개수는?", options: ["4x − 2", "4x + 2", "4 + x − 2"], answer: 0, why: "4x개가 필요한데 2개가 부족해요.", hint: "모자라면 빼기" },
-    explore: [], proofs: [],
+    explore: [["lab", "c3-share", "사탕 나누어 주기"]], proofs: [],
     summary: {
       figure: figTwoWays,
       terms: [["미지수", "모르는 수를 대신하는 글자 x"]],
@@ -252,7 +252,7 @@ export const PACKS = {
   "2/4": [{
     id: "choose-unknown", title: "미지수를 정하는 규칙",
     recall: { figure: figUnknown, text: "가는 나의 2배, 나는 다보다 3 크다면 다를 정하면 나와 가가 차례로 정해져요.", ask: "다 = 4이면 가는?", options: ["14", "11", "8"], answer: 0, why: "나 = 7, 가 = 14예요.", hint: "다 → 나 → 가" },
-    explore: [], proofs: [],
+    explore: [["lab", "c3-share", "사탕 나누어 주기"]], proofs: [],
     summary: {
       figure: figUnknown,
       terms: [["기준량", "다른 양들이 「~의 몇 배」「~보다 몇 큰」으로 말해지는 양"]],
