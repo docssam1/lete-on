@@ -159,12 +159,11 @@ async function inspectReview(browser, type, viewport, label) {
     const labelsFit = tape.labels.every(label => label.box.x >= -1 && label.box.y >= -1 && label.box.x + label.box.width <= (tape.viewBox?.width || 0) + 1 && label.box.y + label.box.height <= (tape.viewBox?.height || 0) + 1);
     const labelsReadable = tape.labels.every(item => item.fontSize >= 8.5 && item.rendered.width > 2 && item.rendered.height > 2);
     const labelText = tape.labels.map(item => item.text).join(" ");
-    // 2026-11-24: 학생 화면에서는 problem-hint-policy.js(DIAGRAM_RULES 5-1-u1-t2-11)가 원문에 없는 풀이 단서
-    // "이웃한 두 장을 …cm씩 겹침 · 겹친 곳 …곳" 이름표를 지운다. 이 이름표가 남아 있을 때만 그 값이 맞는지 본다(겹친 곳 수는 data-tape-model로 계속 검사).
-    const requiredLabels = [`길이 ${length}cm`, `폭 ${width}cm`, `겹친 길이 ${overlap}cm`, `테이프 ${count}장`];
-    if (labelText.includes("겹친 곳")) requiredLabels.push(`겹친 곳 ${overlapCount}곳`);
-    const labelsComplete = requiredLabels.every(text => labelText.includes(text));
-    if (!(length > overlap && overlap > 0 && width > 0 && count - 1 === overlapCount && totalLength === length * count - overlap * overlapCount && tape.rectCount >= 8 && labelsFit && labelsReadable && labelsComplete)) fail(`${label} ${type.id}: 테이프 길이·폭·겹친 길이·장수 또는 SVG 표시가 불완전합니다. ${JSON.stringify({ tape, labelsFit, labelsReadable, labelsComplete })}`);
+    // 2026-11-30: 그림을 원본(5-1 심화 7쪽 Mission 6)처럼 한 줄 띠로 다시 그려 "한 장"·"두 장을 겹친 모습"·"길이 …·폭 …" 같은 설명 이름표가 없다.
+    // 원본처럼 첫 장 길이·폭·겹친 길이 수만 띠 둘레에 있는지 보고, 겹친 곳은 진한 칸 2개 이상(rect)으로 본다.
+    const requiredLabels = [`${length}cm`, `${width}cm`, `${overlap}cm`];
+    const labelsComplete = requiredLabels.every(text => tape.labels.some(item => item.text === text)) && !/한 장|겹친 모습|겹친 곳/.test(labelText);
+    if (!(length > overlap && overlap > 0 && width > 0 && count - 1 === overlapCount && totalLength === length * count - overlap * overlapCount && tape.rectCount >= 2 && labelsFit && labelsReadable && labelsComplete)) fail(`${label} ${type.id}: 테이프 길이·폭·겹친 길이·장수 또는 SVG 표시가 불완전합니다. ${JSON.stringify({ tape, labelsFit, labelsReadable, labelsComplete })}`);
   }
   await page.screenshot({ path: path.join(outputDir, `${slug(type.sourceItemId)}-${label}-problem.png`), fullPage: true });
   screenshotCount += 1;
