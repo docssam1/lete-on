@@ -353,6 +353,8 @@ function verify(problem, answer, sourceItemId, difficulty, viewport) {
       for (let candidate = 1; candidate <= 100; candidate += 1) if (4 * candidate * (candidate + 3 * candidate) / 2 === paperArea) candidates.push(candidate);
       const sharedRoles = ["wrapped-box-front-face", "wrapped-box-top-face", "wrapped-box-right-face", "wrapped-paper-front-part", "wrapped-paper-top-part", "wrapped-paper-left-edge", "wrapped-paper-left-top-edge", "wrapped-paper-right-top-edge", "wrapped-paper-right-edge", "wrapped-paper-base-edge", "vertex-n", "vertex-d", "vertex-b", "vertex-s", "vertex-g", "vertex-r", "vertex-o", "vertex-j", "width-ratio-label", "depth-ratio-label", "paper-area-label"];
       [item.svgs[0], solved.svgs[0]].forEach((svg, phaseIndex) => sharedRoles.forEach(role => {
+        // 2026-11-30 원본 대조: 원본 문제 그림에는 길이 관계·종이 넓이 글귀가 없어 이 세 이름표는 답 그림에서만 확인한다.
+        if (!phaseIndex && ["width-ratio-label", "depth-ratio-label", "paper-area-label"].includes(role)) return;
         if (!svg.required.includes(role) || svg.roleCounts[role] !== 1) fail(`${label}/${phaseIndex ? "답" : "문제"}/pool${item.pool}: ${role}가 정확히 하나가 아닙니다.`);
       }));
       ["wrapped-answer-card", "unfolded-paper-triangle", "unfolded-paper-height", "unfolded-right-angle-horizontal", "unfolded-right-angle-vertical", "unfolded-base-label", "unfolded-height-label", "unit-square-area-calc", "unit-length-calc", "box-width-depth-calc", "box-height-calc", "box-volume-expression", "box-volume-answer"].forEach(role => {

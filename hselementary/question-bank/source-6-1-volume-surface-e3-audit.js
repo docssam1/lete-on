@@ -232,7 +232,8 @@ for (let variant = 0; variant < publicIds.length; variant += 1) {
           assert((figure.match(/source61-vs-e3-cut-face/g) || []).length === 3, `${sourceItemId}/pool${pool}/${phase}: 잘라 낸 자리의 면 3개가 없습니다.`);
           assert((figure.match(/class="source61-vs-e3-cut-edge"/g) || []).length === 3, `${sourceItemId}/pool${pool}/${phase}: 잘라 낸 자리 안쪽 모서리 3개가 없습니다.`);
         }
-        if (variant === 6) {
+        // 2026-11-30 원본 대조: 원본 Mission 4 문제 그림은 자르기 전 직육면체라 절단면 모서리는 답 그림에서만 확인한다.
+        if (variant === 6 && phase === "답") {
           assert((figure.match(/class="source61-vs-e3-cut-edge"/g) || []).length === 2 && (figure.match(/class="source61-vs-e3-cut-hidden-edge"/g) || []).length === 2, `${sourceItemId}/pool${pool}/${phase}: 절단면 모서리(보이는 2개 실선, 보이지 않는 2개 점선)가 모두 그려지지 않았습니다.`);
         }
       }
