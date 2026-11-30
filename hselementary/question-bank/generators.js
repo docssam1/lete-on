@@ -1883,6 +1883,7 @@
       const height = index % 5 === 0 ? 15 : 10;
       return `<line class="source41-number-line__tick" data-index="${index}" x1="${x.toFixed(3)}" y1="${y - height / 2}" x2="${x.toFixed(3)}" y2="${y + height / 2}"/>`;
     }).join("");
+    // 2026-11-30: 원본(4-1 심화 8~9쪽)처럼 수 아래에서 눈금을 가리키는 짧은 위쪽 화살표로 표시한다(점·동그라미 없음).
     const markerText = markers.map((marker, markerIndex) => {
       const x = left + spacing * marker.index;
       const lane = marker.lane ?? markerIndex % 2;
@@ -1890,7 +1891,7 @@
       const guideY = lane ? 101 : 73;
       const markerClass = marker.kind === "unknown" ? " is-unknown" : "";
       const edgeClass = marker.index <= 1 ? " is-start" : marker.index >= intervals - 1 ? " is-end" : "";
-      return `<g class="source41-number-line__marker${markerClass}${edgeClass}" data-marker-index="${marker.index}" data-marker-value="${marker.value ?? ""}"><circle cx="${x.toFixed(3)}" cy="${y}" r="3.4"/><line x1="${x.toFixed(3)}" y1="${y + 7}" x2="${x.toFixed(3)}" y2="${guideY}"/><text x="${x.toFixed(3)}" y="${textY}">${marker.label}</text></g>`;
+      return `<g class="source41-number-line__marker${markerClass}${edgeClass}" data-marker-index="${marker.index}" data-marker-value="${marker.value ?? ""}"><line x1="${x.toFixed(3)}" y1="${y + 6}" x2="${x.toFixed(3)}" y2="${guideY}"/><path class="source41-number-line__arrow" d="M${(x - 3).toFixed(3)} ${y + 12}L${x.toFixed(3)} ${y + 6}L${(x + 3).toFixed(3)} ${y + 12}"/><text x="${x.toFixed(3)}" y="${textY}">${marker.label}</text></g>`;
     }).join("");
     return `<svg class="geometry-diagram source41-number-line" viewBox="0 0 420 138" data-start="${start}" data-step="${step}" data-intervals="${intervals}" role="img" aria-label="${ariaLabel}"><line class="source41-number-line__axis" x1="${left}" y1="${y}" x2="${right}" y2="${y}"/>${ticks}${markerText}</svg>`;
   };
@@ -5338,6 +5339,7 @@
 
   // 4-1 막대그래프 개념탐구 1은 원문의 빈 막대와 촘촘한 격자를 보존한다.
   const source41BarTable = ({ title, labels, values, blanks = [], unit }) => `<div class="source41-bar-table-wrap"><p class="source41-bar-table-title">${title}</p><table class="source41-bar-table"><thead><tr><th>종류</th>${labels.map(label => `<th>${label}</th>`).join("")}</tr></thead><tbody><tr><th>${unit}</th>${values.map((value, index) => `<td>${blanks.includes(index) ? "□" : value}</td>`).join("")}</tr></tbody></table></div>`;
+  // 2026-11-30: 원본(4-1 심화 56~59쪽)처럼 세로축 옆 돌린 단위 글자를 빼고, 항목 이름은 왼쪽 아래 대각선 칸에 둔다.
   const source41BarGraphCompletionSvg = ({ kind, title, labels, values, visibleIndices, step, scaleMax, unit, majorTicks, xAxis, complete = false, concealStep = false }) => {
     const gridCount = scaleMax / step;
     if (!Number.isInteger(gridCount) || gridCount < 1 || gridCount > 24) throw new Error("원문형 막대그래프의 격자 칸 수가 올바르지 않습니다.");
@@ -5351,7 +5353,7 @@
     const shown = complete ? labels.map((_, index) => index) : visibleIndices;
     const grid = Array.from({ length: gridCount + 1 }, (_, index) => {
       const value = index * step, y = yFor(value), labeled = majorTicks.includes(value);
-      return `<line class="source41-bar-grid" x1="${left}" y1="${y.toFixed(2)}" x2="${width - right}" y2="${y.toFixed(2)}"/>${labeled ? `<text class="source41-bar-tick" x="${left - 8}" y="${(y + 4).toFixed(2)}">${value}</text>` : ""}`;
+      return `<line class="source41-bar-grid" x1="${left}" y1="${y.toFixed(2)}" x2="${width - right}" y2="${y.toFixed(2)}"/>${labeled ? `<text class="source41-bar-tick" x="${left - 8}" y="${(value === 0 ? y - 3 : y + 4).toFixed(2)}">${value}</text>` : ""}`;
     }).join("");
     const vertical = Array.from({ length: labels.length + 1 }, (_, index) => { const x = left + plotWidth * index / labels.length; return `<line class="source41-bar-grid source41-bar-grid-v" x1="${x.toFixed(2)}" y1="${top}" x2="${x.toFixed(2)}" y2="${top + plotHeight}"/>`; }).join("");
     const bars = shown.map(index => {
@@ -5362,7 +5364,7 @@
     const labelText = labels.map((label, index) => `<text class="source41-bar-label" x="${xFor(index).toFixed(2)}" y="${top + plotHeight + 27}">${label}</text>`).join("");
     const scaleData = concealStep ? "" : ` data-source41-step="${step}" data-source41-scale-max="${scaleMax}"`;
     const aria = concealStep ? `${title}. 세로 눈금 한 칸의 값을 자료에서 알아내는 그래프입니다.` : `${title}. 세로 눈금 한 칸은 ${step}${unit}입니다.`;
-    return `<div class="source41-bar-graph-scroll"><figure class="source41-bar-graph" data-source41-graph-kind="${kind}" data-source41-complete="${complete}" data-source41-step-known="${!concealStep}"${scaleData} data-source41-grid-count="${gridCount}" data-source41-major-ticks="${majorTicks.join(",")}" data-source41-visible-indices="${visibleIndices.join(",")}" data-source41-top="${top}" data-source41-baseline="${top + plotHeight}" data-source41-plot-height="${plotHeight}"><figcaption>${title}</figcaption><svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${aria}"><text class="source41-bar-unit" x="10" y="${top - 18}">(${unit})</text>${grid}${vertical}<line class="source41-bar-axis" x1="${left}" y1="${top}" x2="${left}" y2="${top + plotHeight}"/><line class="source41-bar-axis" x1="${left}" y1="${top + plotHeight}" x2="${width - right}" y2="${top + plotHeight}"/>${bars}${labelText}<text class="source41-bar-axis-name" x="${left - 31}" y="${top + plotHeight / 2}" transform="rotate(-90 ${left - 31} ${top + plotHeight / 2})">${unit}</text><text class="source41-bar-axis-name source41-bar-x-axis-name" x="${width - right}" y="${height - 14}">${xAxis}</text></svg></figure></div>`;
+    return `<div class="source41-bar-graph-scroll"><figure class="source41-bar-graph" data-source41-graph-kind="${kind}" data-source41-complete="${complete}" data-source41-step-known="${!concealStep}"${scaleData} data-source41-grid-count="${gridCount}" data-source41-major-ticks="${majorTicks.join(",")}" data-source41-visible-indices="${visibleIndices.join(",")}" data-source41-top="${top}" data-source41-baseline="${top + plotHeight}" data-source41-plot-height="${plotHeight}"><figcaption>${title}</figcaption><svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${aria}"><text class="source41-bar-unit" x="10" y="${top - 18}">(${unit})</text>${grid}${vertical}<line class="source41-bar-axis" x1="${left}" y1="${top}" x2="${left}" y2="${top + plotHeight}"/><line class="source41-bar-axis" x1="${left}" y1="${top + plotHeight}" x2="${width - right}" y2="${top + plotHeight}"/>${bars}${labelText}<g class="source41-bar-corner"><rect class="source41-bar-grid" x="${left - 46}" y="${top + plotHeight}" width="${width - right - left + 46}" height="40" fill="none"/><line class="source41-bar-grid" x1="${left - 46}" y1="${top + plotHeight}" x2="${left}" y2="${top + plotHeight + 40}"/>${Array.from({ length: labels.length }, (_, index) => { const x = left + plotWidth * index / labels.length; return `<line class="source41-bar-grid" x1="${x.toFixed(2)}" y1="${top + plotHeight}" x2="${x.toFixed(2)}" y2="${top + plotHeight + 40}"/>`; }).join("")}</g><text class="source41-bar-axis-name source41-bar-corner-name" x="${left - 43}" y="${top + plotHeight + 34}">${xAxis}</text></svg></figure></div>`;
   };
   const source41HorizontalBarGraphCompletionSvg = ({ title, labels, values, visibleIndices, step, scaleMax, unit, majorTicks, complete = false }) => {
     const gridCount = scaleMax / step;
@@ -7478,7 +7480,9 @@
       if (variant === 1 || variant === 5) {
         const bands = variant === 1 ? [[4, 5], [5, 6, 7], [7, 8, 9]] : [[6, 7], [8, 9, 10], [10, 11, 12]];
         const parts = chooseFromBand(bands);
-        const rotation = int(rng, -8, 8);
+        // 2026-11-30: 원본(18·19쪽)은 평각의 직선이 수평이고 같은 각 표시 점이 없다. 난수 흐름은 그대로 두고 기울기만 0으로 둔다.
+        int(rng, -8, 8);
+        const rotation = 0;
         const angles = Array.from({ length: parts + 1 }, (_, index) => rotation + index * 180 / parts);
         const counted = evenlySplitAnswer(parts);
         const answer = String(source41CountAnglePairs(angles, "acute"));
@@ -7486,7 +7490,7 @@
         const kind = variant === 1 ? "equal-straight-fan-acute-count" : "equal-straight-fan-acute-count-extended";
         const payload = { variant, level, parts, rotation, angles, groups: counted.counts, answer: Number(answer), complexity: parts * parts };
         const evidence = source41Evidence(kind, payload, answer);
-        const prompt = `평각을 같은 크기의 각 ${parts}개로 나누었습니다. 그림의 반직선 두 개를 골라 만들 수 있는 예각은 모두 몇 개인가요?${source41AngleRaySvg({ angles, equalGaps: Array.from({ length: parts }, (_, index) => index) })}${evidence}`;
+        const prompt = `평각을 같은 크기의 각 ${parts}개로 나누었습니다. 그림의 반직선 두 개를 골라 만들 수 있는 예각은 모두 몇 개인가요?${source41AngleRaySvg({ angles })}${evidence}`;
         const groupText = counted.counts.map((count, index) => `${index + 1}칸 떨어진 것은 ${count}개`).join(", ");
         const solution = `평각은 180°이므로 한 칸은 180°÷${parts}입니다. 두 반직선 사이가 90°보다 작은 경우만 세면 ${groupText}입니다. 따라서 ${counted.counts.join("+")}=${answer}개입니다.`;
         return result(prompt, answer, solution);
@@ -7685,8 +7689,8 @@
           rightPairs: [[0, 90]],
           arcs: [
             { from: firstRay, to: 90, label: "㉠", radius: 19, labelRadius: 42, labelDx: -16, labelDy: -5, target: true },
-            { from: secondRay, to: firstRay, label: "㉡", radius: 29, labelRadius: 56, labelDx: 17, labelDy: 7, target: true },
-            { from: secondRay, to: 90, label: "구할 각", radius: 58, labelRadius: 78, target: true }
+            { from: secondRay, to: firstRay, label: "㉡", radius: 29, labelRadius: 56, labelDx: 17, labelDy: 7, target: true }
+            // 2026-11-30: 원본(20쪽 예제 2-3)은 구하는 각에 표시·글귀가 없어 "구할 각" 호를 뺀다.
           ],
           ariaLabel: "직각 안에 두 빗선이 있고 작은 두 각이 표시된 그림"
         });
