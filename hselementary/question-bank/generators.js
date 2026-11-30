@@ -4394,11 +4394,11 @@
     const size = side * scale;
     const step = offset * scale;
     const startX = 30;
-    const startY = 20;
+    const startY = 30;
     const squares = Array.from({ length: shown }, (_, index) => `<rect class="shape-fill" x="${(startX + index * step).toFixed(1)}" y="${(startY + index * step).toFixed(1)}" width="${size.toFixed(1)}" height="${size.toFixed(1)}"/>`).join("");
     const continuationX = startX + shown * step;
     const continuationY = startY + shown * step;
-    return `<svg class="geometry-diagram decimal-square-stack" viewBox="0 0 260 190" data-square-stack="${side},${count},${offset},${target}" aria-label="한 변이 ${decimal(side, 2)}cm인 정사각형 ${count}장을 가로와 세로로 각각 ${decimal(offset, 2)}cm씩 옮겨 겹쳐 놓은 그림"><g>${squares}</g>${count > shown ? `<line class="crease" x1="${(continuationX - step / 2).toFixed(1)}" y1="${(continuationY - step / 2).toFixed(1)}" x2="${(continuationX + 22).toFixed(1)}" y2="${(continuationY + 22).toFixed(1)}"/><text x="${(continuationX + 42).toFixed(1)}" y="${(continuationY + 28).toFixed(1)}">… ${count}장</text>` : ""}<text x="${(startX + size / 2).toFixed(1)}" y="10">한 변 ${decimal(side, 2)}cm</text><text x="220" y="42">가로·세로</text><text x="220" y="58">${decimal(offset, 2)}cm씩 이동</text></svg>`;
+    return `<svg class="geometry-diagram decimal-square-stack" viewBox="0 0 260 190" data-square-stack="${side},${count},${offset},${target}" aria-label="한 변이 ${decimal(side, 2)}cm인 정사각형 ${count}장을 가로와 세로로 각각 ${decimal(offset, 2)}cm씩 옮겨 겹쳐 놓은 그림"><g>${squares}</g>${count > shown ? `<line class="crease" x1="${(continuationX - step / 2).toFixed(1)}" y1="${(continuationY - step / 2).toFixed(1)}" x2="${(continuationX + 22).toFixed(1)}" y2="${(continuationY + 22).toFixed(1)}"/><text x="${(continuationX + 30).toFixed(1)}" y="${(continuationY + 30).toFixed(1)}">…</text>` : ""}<path class="dimension-arc" d="M${startX} ${startY - 2} Q${(startX + size / 2).toFixed(1)} ${startY - 16} ${(startX + size).toFixed(1)} ${startY - 2}" fill="none" stroke="#55524d" stroke-width="1" stroke-dasharray="4 3"/><text x="${(startX + size / 2).toFixed(1)}" y="${startY - 12}" text-anchor="middle">${decimal(side, 2)}cm</text></svg>`;
   };
 
   const decimalEvidence = (kind, values, extra = "") => `<span hidden data-decimal-kind="${kind}" data-values="${values.join(",")}" ${extra}></span>`;
