@@ -333,4 +333,12 @@ if (typeof document !== "undefined" && parent !== window) {
   addEventListener("resize", () => requestAnimationFrame(fitFrame));
   new MutationObserver(() => requestAnimationFrame(fitFrame)).observe(document.getElementById("drill"), { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "hidden"] });
 }
+// 따로 연 창(사고력 문제은행 「개념 모아 보기」, 주소 &back=2|3)에는 돌아가는 줄을 위에 둔다 — 덱 창 안에서는 두지 않는다
+if (typeof document !== "undefined" && parent === window && /^[23]$/.test(params.get("back") || "")) {
+  const course = params.get("back");
+  const bar = document.createElement("header");
+  bar.className = "dr-backbar";
+  bar.innerHTML = `<a href="./similar.html?course=${course}"><span aria-hidden="true">←</span> ${course}과정</a><span>개념 모아 보기 · 연습 게임</span>`;
+  document.body.prepend(bar);
+}
 if (typeof document !== "undefined") main().catch((error) => { document.getElementById("drill").innerHTML = `<p class="dr-missing">연습 게임을 열지 못했어요: ${esc(error.message)}</p>`; });
