@@ -112,7 +112,7 @@ export const PACKS = {
   "0/3": [{
     id: "cost-price", title: "원가, 정가, 판매가",
     recall: { figure: figCost, text: "정가에서 20% 할인하면 정가의 80%에 팔아요.", ask: "정가 5000원을 10% 할인한 값은?", options: ["4500원", "4900원", "500원"], answer: 0, why: "5000 × 0.9 = 4500이에요.", hint: "정가 × (1 − 0.1)" },
-    explore: [], proofs: [],
+    explore: [["lab", "c3-price", "원가 · 정가 · 판매가 막대"]], proofs: [],
     summary: {
       figure: figCost,
       terms: [["원가", "사 온 값"], ["정가", "원가에 이익을 붙여 매긴 값"], ["판매가", "실제로 판 값"]],
@@ -133,7 +133,7 @@ export const PACKS = {
   "1/1": [{
     id: "average-speed", title: "평균속력",
     recall: { figure: figAvgSpeed, text: "시간 = 거리 ÷ 속력이에요.", ask: "12km를 시속 4km로 가면?", options: ["3시간", "48시간", "8시간"], answer: 0, why: "12 ÷ 4 = 3이에요.", hint: "거리 ÷ 속력" },
-    explore: [], proofs: [],
+    explore: [["lab", "c3-speed", "다녀오는 평균속력"]], proofs: [],
     summary: {
       figure: figAvgSpeed,
       terms: [["평균속력", "전체 거리 ÷ 전체 시간"]],
@@ -154,7 +154,7 @@ export const PACKS = {
   "1/2": [{
     id: "stride-train", title: "보폭과 기차 길이",
     recall: { figure: figTrain, text: "기차 머리가 다리에 들어설 때부터 꼬리가 나올 때까지 기차는 다리 + 기차 길이만큼 가요.", ask: "길이 100m 기차가 200m 다리를 다 건너려면 몇 m를 가야 할까요?", options: ["300m", "200m", "100m"], answer: 0, why: "200 + 100 = 300이에요.", hint: "다리 + 기차" },
-    explore: [], proofs: [],
+    explore: [["lab", "c3-train", "다리와 터널을 지나는 기차"]], proofs: [],
     summary: {
       figure: figTrain,
       terms: [["보폭", "한 걸음의 길이"]],
@@ -217,7 +217,7 @@ export const PACKS = {
   "2/1": [{
     id: "proportion-chain", title: "비례식과 연비",
     recall: { figure: figRatio, text: "a : b = c : d이면 바깥쪽 곱 a × d와 안쪽 곱 b × c가 같아요.", ask: "x : 4 = 3 : 6이면 x는?", options: ["2", "8", "4.5"], answer: 0, why: "6x = 12, x = 2예요.", hint: "바깥쪽 곱 = 안쪽 곱" },
-    explore: [], proofs: [],
+    explore: [["lab", "c3-ratio", "막대로 잇는 연비"]], proofs: [],
     summary: {
       figure: figRatio,
       terms: [["연비", "세 수 이상의 비 x : y : z"]],
@@ -238,7 +238,7 @@ export const PACKS = {
   "2/2": [{
     id: "proportion-word", title: "비례식의 활용",
     recall: { figure: figTrees, text: "두 양의 비가 2 : 5이면 두 양을 2x, 5x로 둘 수 있어요.", ask: "비 2 : 5인 두 수의 합이 70이면 작은 수는?", options: ["20", "28", "14"], answer: 0, why: "7x = 70, x = 10이라 2x = 20이에요.", hint: "2x + 5x = 70" },
-    explore: [], proofs: [],
+    explore: [["lab", "c3-ratio-split", "비로 나누기"]], proofs: [],
     summary: {
       figure: figTrees,
       terms: [["비례 상수", "비의 수에 곱하는 공통의 x"]],
@@ -259,7 +259,7 @@ export const PACKS = {
   "2/3": [{
     id: "work-rate", title: "일의 양과 최소공배수",
     recall: { figure: figWork, text: "혼자 6시간 걸리는 일은 한 시간에 전체의 1/6만큼 해요.", ask: "혼자 4시간 걸리는 일, 한 시간에 하는 양은?", options: ["1/4", "4", "1/3"], answer: 0, why: "전체 1을 4시간에 나눠 해요.", hint: "1 ÷ 4" },
-    explore: [], proofs: [],
+    explore: [["lab", "c3-work", "칸으로 세는 일의 양"]], proofs: [],
     summary: {
       figure: figWork,
       terms: [["일의 양", "전체를 걸린 시간들의 최소공배수로 두면 자연수로 셀 수 있다"]],
@@ -280,7 +280,7 @@ export const PACKS = {
   "2/4": [{
     id: "clock-angle", title: "시침과 분침이 이루는 각",
     recall: { figure: figClock, text: "시계 한 바퀴는 360°, 숫자 한 칸은 30°예요.", ask: "3시 정각에 두 바늘이 이루는 각은?", options: ["90°", "30°", "180°"], answer: 0, why: "숫자 세 칸이라 30 × 3 = 90이에요.", hint: "칸 × 30°" },
-    explore: [], proofs: [],
+    explore: [["lab", "clock", "시계 바늘 각"]], proofs: [],
     summary: {
       figure: figClock,
       terms: [["따라잡는 빠르기", "분침과 시침의 속력 차 11/2°(1분에)"]],
@@ -301,7 +301,7 @@ export const PACKS = {
   "3/1": [{
     id: "coordinate-plane", title: "평면좌표와 대칭",
     recall: { figure: figPlane, text: "점의 좌표 (a, b)는 x축 방향으로 a, y축 방향으로 b만큼 간 곳이에요.", ask: "(3, −2)는 제 몇 사분면?", options: ["제4사분면", "제2사분면", "제3사분면"], answer: 0, why: "x는 양수, y는 음수예요.", hint: "오른쪽 아래" },
-    explore: [], proofs: [],
+    explore: [["lab", "c3-coord", "좌표평면의 대칭"]], proofs: [],
     summary: {
       figure: figPlane,
       terms: [["사분면", "두 축으로 나뉜 네 칸 — 오른쪽 위부터 시계 반대 방향으로 1~4"]],
@@ -322,7 +322,7 @@ export const PACKS = {
   "3/2": [{
     id: "slope", title: "직선의 방정식과 기울기",
     recall: { figure: figSlope, text: "x가 1 늘 때 y가 얼마나 느는지가 기울기예요.", ask: "x가 2 늘 때 y가 6 늘면 기울기는?", options: ["3", "12", "4"], answer: 0, why: "6 ÷ 2 = 3이에요.", hint: "y 증가량 ÷ x 증가량" },
-    explore: [], proofs: [],
+    explore: [["lab", "c3-line", "두 점으로 긋는 직선"]], proofs: [],
     summary: {
       figure: figSlope,
       terms: [["기울기", "(y의 증가량) ÷ (x의 증가량)"], ["y절편", "직선이 y축과 만나는 점의 y좌표"]],
@@ -343,7 +343,7 @@ export const PACKS = {
   "3/3": [{
     id: "line-equation", title: "조건으로 직선의 방정식 구하기",
     recall: { figure: figIntercepts, text: "x절편은 y = 0일 때의 x, y절편은 x = 0일 때의 y예요.", ask: "y = 2x − 6의 x절편은?", options: ["3", "−6", "2"], answer: 0, why: "0 = 2x − 6에서 x = 3이에요.", hint: "y = 0 넣기" },
-    explore: [], proofs: [],
+    explore: [["lab", "c3-line", "두 점으로 긋는 직선"]], proofs: [],
     summary: {
       figure: figIntercepts,
       terms: [["x절편", "직선이 x축과 만나는 점의 x좌표"]],

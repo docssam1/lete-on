@@ -104,7 +104,7 @@ export const PACKS = {
   "0/1": [{
     id: "congruence", title: "삼각형이 하나로 정해지는 조건",
     recall: { figure: figTwoCongruent, text: "모양과 크기가 같아 완전히 포개어지는 두 도형을 합동이라고 하고, 기호 ≡로 써요.", ask: "합동인 두 삼각형에서 대응하는 각의 크기는?", options: ["같다", "다를 수 있다"], answer: 0, why: "포개어지면 변도 각도 모두 겹치니까 같아요.", hint: "겹쳐 보면" },
-    explore: [["lab", "compass", "컴퍼스로 그리기"]],
+    explore: [["lab", "c3-triangle", "삼각형이 하나로 정해질까"], ["lab", "compass", "컴퍼스로 그리기"]],
     proofs: [["g4/construct-sss", "세 변의 길이로 삼각형 작도하기"]],
     summary: {
       figure: figThreeConditions,

@@ -71,7 +71,7 @@ export const PACKS = {
   "0/1": [{
     id: "polyhedron", title: "다면체 — 꼭짓점 − 모서리 + 면 = 2",
     recall: { figure: figPrismFamily, text: "각기둥은 밑면이 2개, 각뿔은 밑면이 1개이고 꼭대기에 꼭짓점이 하나 있어요.", ask: "오각기둥의 옆면은 몇 개인가요?", options: ["5개", "7개", "10개"], answer: 0, why: "밑면의 변마다 옆면이 하나라 5개예요.", hint: "밑면의 변의 수" },
-    explore: [],
+    explore: [["lab", "c3-polyhedron", "다면체 세어 보기"]],
     proofs: [["g3/cube-net-opposite", "정육면체 전개도에서 마주 보는 면 찾기"]],
     summary: {
       figure: figPrismFamily,
@@ -115,7 +115,7 @@ export const PACKS = {
   "0/3": [{
     id: "revolution", title: "회전체와 단면",
     recall: { figure: figRevolve, text: "평면도형을 한 직선을 축으로 한 바퀴 돌리면 입체도형이 생겨요.", ask: "직사각형을 한 변을 축으로 돌리면?", options: ["원기둥", "원뿔", "구"], answer: 0, why: "축에서 떨어진 변이 원을 그리며 원기둥이 돼요.", hint: "깡통 모양" },
-    explore: [],
+    explore: [["lab", "c3-revolution", "돌리고 잘라 보는 회전체"]],
     proofs: [],
     summary: {
       figure: figRevolve,
@@ -289,7 +289,7 @@ export const PACKS = {
   "3/2": [{
     id: "special-right", title: "피타고라스의 정리와 특수한 직각삼각형",
     recall: { figure: figSpecial, text: "직각삼각형에서 빗변 × 빗변 = 한 변 × 한 변 + 다른 변 × 다른 변이에요.", ask: "직각을 낀 두 변이 6, 8이면 빗변은?", options: ["10", "14", "12"], answer: 0, why: "36 + 64 = 100, 빗변 10이에요.", hint: "6 × 6 + 8 × 8" },
-    explore: [],
+    explore: [["lab", "c3-pythagoras", "세 변 위의 정사각형"]],
     proofs: [["g4/set-square-half", "30°와 마주 보는 변은 빗변의 반"]],
     summary: {
       figure: figSpecial,

@@ -1,0 +1,28 @@
+/* 3과정 체험 — c2-lab.css 위에 밀대·−/+ 칸만 더한다 */
+.lab-range { display: inline-flex; flex-direction: column; gap: 2px; min-width: 170px; flex: 1 1 170px; padding: 6px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; font-weight: 600; font-size: 14px; }
+.lab-range b { color: var(--accent-ink); }
+.lab-range input { width: 100%; min-height: 32px; accent-color: var(--accent); }
+.lab-step { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 8px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; font-weight: 600; font-size: 14px; }
+.lab-step button { width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); font-size: 18px; font-weight: 700; line-height: 1; }
+.lab-step button:disabled { opacity: .35; cursor: default; }
+.lab-step b { min-width: 1.6em; text-align: center; font-size: 17px; color: var(--accent-ink); }
+.lab-seg { flex-wrap: wrap; }
+.lab-readout math { font-size: 1.05em; }
+.lab-handle:focus-visible { outline: none; }
+.lab-handle:focus-visible circle:last-child { stroke: #2f6be0; stroke-width: 4; }
+.lab-svg text { font-family: 'FC Sans', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+/* 덱 안(창 높이가 낮다): 그림 왼쪽 · 조작과 결과 오른쪽 — 창 안에서 위아래로 넘치지 않게 */
+body.is-embed .lab-main { max-width: none; padding: 8px 12px; gap: 8px; }
+body.is-embed .lab-note { font-size: 14px; padding: 8px 12px; }
+body.is-embed .lab-svg { max-height: calc(100vh - 120px); }
+@media (min-width: 700px) {
+  body.is-embed { height: 100vh; overflow: hidden; }
+  body.is-embed .lab-main { height: 100vh; grid-template-columns: minmax(0, 1.45fr) minmax(260px, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  body.is-embed .lab-note { grid-column: 1 / -1; }
+  body.is-embed .lab-stage { min-height: 0; padding: 6px; }
+  body.is-embed .lab-svg { max-height: calc(100vh - 84px); }
+  body.is-embed .lab-controls { min-height: 0; overflow: auto; align-content: start; gap: 6px; }
+  body.is-embed .lab-range { min-width: 140px; padding: 4px 10px; }
+  body.is-embed .lab-readout { padding: 8px 12px; font-size: 14px; }
+  body.is-embed .lab-readout b { font-size: 15px; }
+}

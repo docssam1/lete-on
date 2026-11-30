@@ -133,7 +133,7 @@ export const PACKS = {
   "2/1": [{
     id: "expand-factor", title: "식의 전개와 인수분해",
     recall: { figure: figFactor, text: "분배법칙: a(b + c) = ab + ac예요.", ask: "3(x + 4)를 전개하면?", options: ["3x + 12", "3x + 4", "x + 12"], answer: 0, why: "3 × x + 3 × 4예요.", hint: "괄호 안 모두에 곱하기" },
-    explore: [], proofs: [],
+    explore: [["lab", "c3-area", "넓이로 보는 전개"]], proofs: [],
     summary: {
       figure: figFactor,
       terms: [["전개", "곱의 꼴을 합의 꼴로 풀기"], ["인수분해", "합의 꼴을 곱의 꼴로 묶기"]],
@@ -196,7 +196,7 @@ export const PACKS = {
   "3/1": [{
     id: "section-point", title: "닮음과 내분점",
     recall: { figure: figSection, text: "선분을 1 : 2로 나누는 점은 전체의 1/3만큼 간 자리예요.", ask: "0과 9 사이를 1 : 2로 나누는 수는?", options: ["3", "6", "4.5"], answer: 0, why: "9 × 1/3 = 3이에요.", hint: "1/(1 + 2)" },
-    explore: [], proofs: [],
+    explore: [["lab", "c3-section", "선분을 나누는 점"]], proofs: [],
     summary: {
       figure: figSection,
       terms: [["내분점", "선분 위에서 길이를 m : n으로 나누는 점"]],
