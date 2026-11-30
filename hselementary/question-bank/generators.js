@@ -5565,6 +5565,309 @@
     if (totals.filter(value => value === smallest).length !== 1) return source41BarGraphTwoData({ rng, level, variant });
     return { labels: ["1반", "2반", "3반", "4반", "5반"], first, second, total, difference: second[2] - second[4], step: 1, scaleMax: 12, totals, classIndex, answer: `${classIndex + 1}반 ${smallest}명` };
   };
+  // 2026-12-01 원본 책 양식: 6-1 5단원(여러 가지 그래프) 원그래프·띠그래프 공통 그리기.
+  // 원그래프는 조각 안에 이름(백분율), 좁은 조각은 바깥 이름표+지시선, 원본에 있으면 둘레 0·25·50·75 눈금.
+  // 띠그래프는 칸 안에 이름(백분율), 좁은 칸은 아래 바깥 이름표+지시선, 원본에 있으면 위에 0~100(%) 눈금.
+  // 기준은 PC 한 단(약 470px)·A4 한 단(약 330px)이다. 앱 공통 CSS(.geometry-diagram text·path 등)가 속성 값을 덮으므로
+  // 글자 크기·정렬·선 굵기는 style로 준다.
+  const source61Book = (() => {
+    const esc = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const fx = value => Number(Number(value).toFixed(2));
+    const rad = deg => deg * Math.PI / 180;
+    const polar = (cx, cy, r, deg) => [cx + r * Math.cos(rad(deg)), cy + r * Math.sin(rad(deg))];
+    const charWidth = ch => /[ᄀ-ᇿ㄰-㆏가-힣㈀-㋿]/.test(ch) ? 1 : /[%°□]/.test(ch) ? 0.88 : /[().,:·\s]/.test(ch) ? 0.4 : /[0-9]/.test(ch) ? 0.6 : 0.64;
+    const textWidth = (value, size) => [...String(value)].reduce((sum, ch) => sum + charWidth(ch), 0) * size;
+    const LINE = 1.28; // 줄 사이(작은 화면에서 글자 상자 반올림으로 줄이 붙지 않게 여유)
+    const lineStyle = (width = 1) => `fill:none;stroke:#183b56;stroke-width:${width}px`;
+    const text = (x, y, value, size, { anchor = "middle", cls = "", weight = 500 } = {}) => `<text${cls ? ` class="${cls}"` : ""} x="${fx(x)}" y="${fx(y)}" fill="#183b56" style="font-size:${size}px;font-weight:${weight};text-anchor:${anchor};dominant-baseline:central;stroke:none">${esc(value)}</text>`;
+    const lineText = line => typeof line === "string" ? line : line.t;
+    const lineClass = (base, line) => [base, typeof line === "string" ? "" : line.cls || ""].filter(Boolean).join(" ");
+    const block = (x, y, lines, size, anchor = "middle", cls = "", weight = 500) => lines.map((line, index) => text(x, y + (index - (lines.length - 1) / 2) * size * LINE, lineText(line), size, { anchor, cls: lineClass(cls, line), weight })).join("");
+    const blockBox = (x, y, lines, size, anchor = "middle") => {
+      const width = Math.max(0, ...lines.map(line => textWidth(lineText(line), size)));
+      const height = lines.length * size * LINE;
+      const left = anchor === "start" ? x : anchor === "end" ? x - width : x - width / 2;
+      return { left, right: left + width, top: y - height / 2, bottom: y + height / 2 };
+    };
+    const hit = (a, b, pad = 1) => a.left < b.right + pad && b.left < a.right + pad && a.top < b.bottom + pad && b.top < a.bottom + pad;
+    const unionBox = boxes => boxes.reduce((a, b) => ({ left: Math.min(a.left, b.left), right: Math.max(a.right, b.right), top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom) }));
+    const norm = deg => ((deg % 360) + 360) % 360;
+    const samples = box => {
+      const points = [];
+      for (let i = 0; i <= 4; i += 1) for (let j = 0; j <= 2; j += 1) points.push([box.left + (box.right - box.left) * i / 4, box.top + (box.bottom - box.top) * j / 2]);
+      return points;
+    };
+    const pointInSector = (rMax, start, angle, [px, py], margin) => {
+      const d = Math.hypot(px, py);
+      if (d > rMax - margin) return false;
+      if (angle >= 359.999) return true;
+      if (d < margin) return false;
+      const rel = norm(Math.atan2(py, px) * 180 / Math.PI - start);
+      if (rel > angle) return false;
+      const toStart = rel < 90 ? d * Math.sin(rad(rel)) : d;
+      const toEnd = angle - rel < 90 ? d * Math.sin(rad(angle - rel)) : d;
+      return toStart >= margin && toEnd >= margin;
+    };
+    const boxInSector = (rMax, start, angle, box, margin) => samples(box).every(point => pointInSector(rMax, start, angle, point, margin));
+    const boxOffCircle = (r, box, pad) => {
+      const qx = Math.max(box.left, Math.min(0, box.right)), qy = Math.max(box.top, Math.min(0, box.bottom));
+      return Math.hypot(qx, qy) >= r + pad;
+    };
+    const sectorPath = (r, start, angle) => {
+      if (angle >= 359.999) return `M ${fx(-r)} 0 A ${r} ${r} 0 1 1 ${fx(r)} 0 A ${r} ${r} 0 1 1 ${fx(-r)} 0 Z`;
+      const [sx, sy] = polar(0, 0, r, start), [ex, ey] = polar(0, 0, r, start + angle);
+      return `M 0 0 L ${fx(sx)} ${fx(sy)} A ${r} ${r} 0 ${angle > 180 ? 1 : 0} 1 ${fx(ex)} ${fx(ey)} Z`;
+    };
+    const arcPath = (r, start, angle) => {
+      const [sx, sy] = polar(0, 0, r, start), [ex, ey] = polar(0, 0, r, start + angle);
+      return `M ${fx(sx)} ${fx(sy)} A ${r} ${r} 0 ${angle > 180 ? 1 : 0} 1 ${fx(ex)} ${fx(ey)}`;
+    };
+    const arrowhead = (x, y, fromX, fromY, size = 3.4) => {
+      const a = Math.atan2(y - fromY, x - fromX);
+      const p1 = [x - size * Math.cos(a - 0.42), y - size * Math.sin(a - 0.42)], p2 = [x - size * Math.cos(a + 0.42), y - size * Math.sin(a + 0.42)];
+      return `<path d="M ${fx(x)} ${fx(y)} L ${fx(p1[0])} ${fx(p1[1])} L ${fx(p2[0])} ${fx(p2[1])} Z" style="fill:#183b56;stroke:none"/>`;
+    };
+    const wrapTitle = (title, size, maxWidth) => {
+      if (!title) return [];
+      if (textWidth(title, size) <= maxWidth) return [title];
+      const words = title.split(" ");
+      let best = [title], bestWidth = Infinity;
+      for (let i = 1; i < words.length; i += 1) {
+        const first = words.slice(0, i).join(" "), second = words.slice(i).join(" ");
+        const width = Math.max(textWidth(first, size), textWidth(second, size));
+        if (width < bestWidth) { bestWidth = width; best = [first, second]; }
+      }
+      return best;
+    };
+    // 제목(가운데 위)·제목 상자·이름표 상자(왼쪽 아래)를 붙인다.
+    const heading = ({ title, size, box = false, extents, centerX, cls, maxWidth }) => {
+      if (!title) return "";
+      const lines = wrapTitle(title, size, maxWidth);
+      const top = unionBox(extents).top;
+      const height = lines.length * size * LINE;
+      const y = top - 5 - (box ? 3 : 0) - height / 2;
+      const b = blockBox(centerX, y, lines, size);
+      let markup = "";
+      if (box) {
+        const frame = { left: b.left - 6, right: b.right + 6, top: b.top - 2.5, bottom: b.bottom + 2.5 };
+        markup += `<rect x="${fx(frame.left)}" y="${fx(frame.top)}" width="${fx(frame.right - frame.left)}" height="${fx(frame.bottom - frame.top)}" rx="3" style="fill:#e4e8eb;stroke:#183b56;stroke-width:.8px"/>`;
+        extents.push(frame);
+      } else extents.push(b);
+      return markup + block(centerX, y, lines, size, "middle", cls, 600);
+    };
+
+    // slices: [{ angle, lines, outsideLines, side, forceOutside, degree }]; 그리기 순서는 order(없으면 자료 순서), 12시에서 시계 방향.
+    // 반환한 geoms[i].d(부채꼴 경로)·arcD(각도 호)·degreeX/Y(각도 글자 자리)로 부르는 쪽이 조각을 그린다.
+    const pie = ({ r, size, slices, order, ticks = false, title = "", titleBox = false, tag = "", cls = "", startAngle = -90 }) => {
+      const drawOrder = order || slices.map((_, index) => index);
+      const starts = [];
+      let cursor = startAngle;
+      drawOrder.forEach(index => { starts[index] = cursor; cursor += slices[index].angle; });
+      const tickLength = ticks ? r * 0.1 : 0;
+      const avoid = [];
+      const extents = [{ left: -r, right: r, top: -r, bottom: r }];
+      let markup = "";
+      if (ticks) {
+        for (let p = 0; p < 100; p += 1) {
+          const length = p % 25 === 0 ? tickLength : p % 5 === 0 ? r * 0.065 : r * 0.035;
+          const [x1, y1] = polar(0, 0, r, -90 + p * 3.6), [x2, y2] = polar(0, 0, r - length, -90 + p * 3.6);
+          markup += `<line class="source61-book-tick" x1="${fx(x1)}" y1="${fx(y1)}" x2="${fx(x2)}" y2="${fx(y2)}" style="${lineStyle(p % 5 ? 0.5 : 0.8)}"/>`;
+        }
+        [["0", 0, -r - size * 0.72, "middle"], ["25", r + 3, 0, "start"], ["50", 0, r + size * 0.72, "middle"], ["75", -r - 3, 0, "end"]].forEach(([value, x, y, anchor]) => {
+          markup += text(x, y, value, size, { anchor, cls });
+          const box = blockBox(x, y, [value], size, anchor);
+          avoid.push(box);
+          extents.push(box);
+        });
+      }
+      const innerLimit = r - (ticks ? r * 0.065 : 0);
+      // 조각 안 이름을 먼저 놓고, 각도 글자(가운데 작은 호 곁)는 남은 자리에 놓는다.
+      const arcRadius = Math.max(4.5, r * 0.09);
+      const keepout = slices.some(slice => slice.degree) ? arcRadius : 0;
+      const geoms = slices.map((slice, index) => {
+        const start = starts[index], angle = slice.angle, mid = start + angle / 2;
+        const geom = { d: sectorPath(r, start, angle), start, angle, mid };
+        if (slice.degree) geom.arcD = arcPath(arcRadius, start + 1.5, Math.max(1, angle - 3));
+        return geom;
+      });
+      const findDegree = index => {
+        const slice = slices[index], geom = geoms[index];
+        for (const distance of [arcRadius + size * 1.15, arcRadius + size * 1.5, r * 0.42, r * 0.52, r * 0.32, r * 0.62]) for (const fa of [0.5, 0.38, 0.62, 0.26, 0.74, 0.16, 0.84]) {
+          const [x, y] = polar(0, 0, distance, geom.start + geom.angle * fa);
+          const box = blockBox(x, y, [slice.degree], size);
+          if (!boxInSector(innerLimit, geom.start, geom.angle, box, 1)) continue;
+          if (!boxOffCircle(arcRadius, box, 0.5)) continue;
+          if (avoid.some(other => hit(other, box)) || placed.some(other => hit(other, box))) continue;
+          return { x, y, box };
+        }
+        return null;
+      };
+      const placeDegrees = () => slices.forEach((slice, index) => {
+        if (!slice.degree) return;
+        const geom = geoms[index];
+        let spot = findDegree(index);
+        if (!spot) {
+          const [x, y] = polar(0, 0, arcRadius + size * 1.35, geom.mid);
+          spot = { x, y, box: blockBox(x, y, [slice.degree], size) };
+        }
+        geom.degreeX = fx(spot.x);
+        geom.degreeY = fx(spot.y);
+        placed.push(spot.box);
+      });
+      const placed = [];
+      const outside = [];
+      let labels = "";
+      slices.forEach((slice, index) => {
+        const lines = slice.lines || [];
+        if (!lines.length) return;
+        const geom = geoms[index];
+        let spot = null;
+        if (!slice.forceOutside) {
+          search: for (const fa of [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82, 0.12, 0.88]) for (const fr of [0.58, 0.52, 0.64, 0.46, 0.7, 0.4, 0.34, 0.76, 0.28]) {
+            const [x, y] = polar(0, 0, r * fr, geom.start + geom.angle * fa);
+            const box = blockBox(x, y, lines, size);
+            if (!boxInSector(innerLimit - 1, geom.start, geom.angle, box, 1.5)) continue;
+            if (keepout && !boxOffCircle(keepout, box, 0.5)) continue;
+            if (avoid.some(other => hit(other, box)) || placed.some(other => hit(other, box))) continue;
+            if (slice.degree) {
+              // 각도 글자가 들어갈 자리가 남는 곳에만 이름을 놓는다.
+              placed.push(box);
+              const room = findDegree(index);
+              placed.pop();
+              if (!room) continue;
+            }
+            spot = { x, y, box };
+            break search;
+          }
+        }
+        if (spot) {
+          placed.push(spot.box);
+          labels += block(spot.x, spot.y, lines, size, "middle", cls);
+        } else outside.push(index);
+      });
+      placeDegrees();
+      outside.forEach(index => {
+        const slice = slices[index], geom = geoms[index];
+        const lines = slice.outsideLines || slice.lines;
+        const side = slice.side || (Math.cos(rad(geom.mid)) >= 0 ? "right" : "left");
+        const sign = side === "right" ? 1 : -1;
+        const anchor = side === "right" ? "start" : "end";
+        const [ax, ay] = polar(0, 0, Math.max(r * 0.55, r - tickLength - r * 0.12), geom.mid);
+        const [ex, ey] = polar(0, 0, r + 7, geom.mid);
+        const candidates = [];
+        for (let dy = 0; dy <= 72; dy += 3) for (const direction of dy ? [-1, 1] : [1]) for (let dx = 0; dx <= 60; dx += 3) candidates.push([dx, dy * direction, dx + dy * 1.6]);
+        candidates.sort((a, b) => a[2] - b[2]);
+        let spot = null;
+        for (const [dx, dy] of candidates) {
+          const lx = ex + sign * (5 + dx), ly = ey + dy;
+          const box = blockBox(lx, ly, lines, size, anchor);
+          if (!boxOffCircle(r, box, 3)) continue;
+          if (avoid.some(other => hit(other, box, 2)) || placed.some(other => hit(other, box, 2))) continue;
+          spot = { lx, ly, box };
+          break;
+        }
+        if (!spot) {
+          const lx = ex + sign * 5, ly = ey;
+          spot = { lx, ly, box: blockBox(lx, ly, lines, size, anchor) };
+        }
+        placed.push(spot.box);
+        extents.push(spot.box);
+        const firstLineY = spot.ly - (lines.length - 1) * size * LINE / 2;
+        const endX = spot.lx - sign * 2;
+        const elbowX = Math.abs(endX - ex) < 2 ? endX : ex;
+        markup += `<polyline class="source61-book-leader" points="${fx(endX)},${fx(firstLineY)} ${fx(elbowX)},${fx(Math.abs(endX - ex) < 2 ? firstLineY : ey)} ${fx(ax)},${fx(ay)}" style="${lineStyle(0.8)}"/>${arrowhead(ax, ay, elbowX, Math.abs(endX - ex) < 2 ? firstLineY : ey)}`;
+        labels += block(spot.lx, spot.ly, lines, size, anchor, cls);
+        extents.push({ left: Math.min(ax, ex, endX), right: Math.max(ax, ex, endX), top: Math.min(ay, ey, firstLineY), bottom: Math.max(ay, ey, firstLineY) });
+      });
+      if (tag) {
+        const width = textWidth(tag, size) + 10, height = size * 1.5;
+        let right = -r * 0.66;
+        let box = { left: right - width, right, top: r - height + 3, bottom: r + 3 };
+        for (let step = 0; step < 40 && (!boxOffCircle(r, box, 2) || [...avoid, ...placed].some(other => hit(other, box, 2))); step += 1) {
+          right -= 3;
+          box = { left: right - width, right, top: r - height + 3, bottom: r + 3 };
+        }
+        markup += `<rect x="${fx(box.left)}" y="${fx(box.top)}" width="${fx(width)}" height="${fx(height)}" rx="2" style="fill:#d5dbe0;stroke:none"/>${text((box.left + box.right) / 2, (box.top + box.bottom) / 2, tag, size * 0.92, { cls, weight: 700 })}`;
+        extents.push(box);
+      }
+      markup += labels;
+      markup += heading({ title, size, box: titleBox, extents, centerX: 0, cls, maxWidth: Math.max(2 * r + 40, unionBox(extents).right - unionBox(extents).left) });
+      return { geoms, markup, bbox: unionBox(extents) };
+    };
+
+    // segments: [{ percent, lines, outsideLines, forceOutside }]; 반환한 geoms[i](x·w)로 부르는 쪽이 칸을 그린다.
+    const strip = ({ width, height, size, segments, axis = false, title = "", titleBox = false, cls = "" }) => {
+      const extents = [{ left: 0, right: width, top: 0, bottom: height }];
+      let markup = "";
+      if (axis) {
+        const base = -5;
+        markup += `<line x1="0" y1="${base}" x2="${width}" y2="${base}" style="${lineStyle(0.8)}"/>`;
+        for (let p = 0; p <= 100; p += 5) {
+          const x = width * p / 100, length = p % 10 ? 3.5 : 6;
+          markup += `<line${p % 10 ? "" : ` data-strip-guide="${p}"`} x1="${fx(x)}" y1="${base}" x2="${fx(x)}" y2="${base - length}" style="${lineStyle(0.8)}"/>`;
+        }
+        const labelY = base - 6 - size * 0.65;
+        for (let p = 0; p <= 100; p += 10) {
+          const x = width * p / 100;
+          if (p === 100) {
+            const hundred = textWidth("100", size);
+            markup += text(x - hundred / 2, labelY, "100(%)", size, { anchor: "start", cls });
+            extents.push(blockBox(x - hundred / 2, labelY, ["100(%)"], size, "start"));
+          } else {
+            markup += text(x, labelY, String(p), size, { cls });
+            extents.push(blockBox(x, labelY, [String(p)], size));
+          }
+        }
+      }
+      let cursor = 0;
+      const geoms = segments.map(segment => {
+        const x = width * cursor / 100, w = width * segment.percent / 100;
+        cursor += segment.percent;
+        return { x, w, y: 0, h: height };
+      });
+      const placed = [];
+      const outside = [];
+      segments.forEach((segment, index) => {
+        const lines = segment.lines || [];
+        if (!lines.length) return;
+        const geom = geoms[index];
+        const box = blockBox(geom.x + geom.w / 2, height / 2, lines, size);
+        if (!segment.forceOutside && box.right - box.left <= geom.w - 2 && box.bottom - box.top <= height - 2) {
+          markup += block(geom.x + geom.w / 2, height / 2, lines, size, "middle", cls);
+        } else outside.push(index);
+      });
+      outside.forEach((index, order) => {
+        const segment = segments[index], geom = geoms[index];
+        const lines = segment.outsideLines || [segment.lines.map(lineText).join(" ")];
+        const center = geom.x + geom.w / 2;
+        const side = segment.side || (outside.length > 1 ? (order === 0 ? "left" : "right") : center > width * 0.55 ? "left" : "right");
+        const sign = side === "right" ? 1 : -1;
+        const anchor = side === "right" ? "start" : "end";
+        let lineY = height + 9;
+        let box = null;
+        for (let step = 0; step < 20; step += 1) {
+          const ly = lineY + (lines.length - 1) * size * LINE / 2;
+          box = blockBox(center + sign * 4, ly, lines, size, anchor);
+          if (!placed.some(other => hit(other, box, 2))) break;
+          lineY += size * LINE;
+        }
+        placed.push(box);
+        extents.push(box);
+        const tipY = height * 0.62;
+        markup += `<polyline class="source61-book-leader" points="${fx(center + sign * 2)},${fx(lineY)} ${fx(center)},${fx(lineY)} ${fx(center)},${fx(tipY)}" style="${lineStyle(0.8)}"/>${arrowhead(center, tipY, center, lineY)}`;
+        markup += block(center + sign * 4, lineY + (lines.length - 1) * size * LINE / 2, lines.map(line => typeof line === "string" ? line : line), size, anchor, cls);
+      });
+      markup += heading({ title, size, box: titleBox, extents, centerX: width / 2, cls, maxWidth: width + 20 });
+      return { geoms, markup, bbox: unionBox(extents) };
+    };
+
+    // viewBox를 그림 범위에 맞추고, 화면 너비는 viewBox의 1.25배까지만 키운다(PC 한 단에서 글자 약 13~14px).
+    const svg = ({ cls, bbox, label, attrs = "", body, pad = 5, maxScale = 1.25 }) => {
+      const x = bbox.left - pad, y = bbox.top - pad, w = bbox.right - bbox.left + pad * 2, h = bbox.bottom - bbox.top + pad * 2;
+      return `<svg class="geometry-diagram ${cls}" viewBox="${fx(x)} ${fx(y)} ${fx(w)} ${fx(h)}" style="display:block;width:min(100%,${Math.round(w * maxScale)}px);max-width:100%;height:auto;max-height:none;margin:8px auto 0" role="img" aria-label="${esc(label)}"${attrs}>${body}</svg>`;
+    };
+    return { esc, fx, text, block, blockBox, textWidth, pie, strip, svg, unionBox, LINE };
+  })();
   const generators = {
     source41LargeNumberOne({ rng, level, variant = 0 }) {
       if (!Number.isInteger(variant) || variant < 0 || variant > 10) throw new Error("큰 수 원문 분기는 0부터 10까지여야 합니다.");
@@ -30172,74 +30475,67 @@
         const [ex, ey] = polar(cx, cy, radius, start + angle);
         return `M ${cx} ${cy} L ${sx.toFixed(2)} ${sy.toFixed(2)} A ${radius} ${radius} 0 ${angle > 180 ? 1 : 0} 1 ${ex.toFixed(2)} ${ey.toFixed(2)} Z`;
       };
-      const chartMarkup = ({ chart, cx, cy, radius, solved, chartIndex, chartCount, singleColumn = false }) => {
+      // 2026-12-01 원본 책 양식: 조각 안에 이름(백분율·값), 좁은 조각은 바깥 이름표+지시선, 각도는 가운데 작은 호와 함께.
+      // 범례 목록·바깥 상자·전체 제목은 원본에 없어 그리지 않는다(전체 제목은 aria-label로만 남김). 휴대폰용 따로 그리기도 없앰.
+      const book = source61Book;
+      const segmentDegree = (segment, solved) => solved ? (segment.answerDegree ?? segment.problemDegree) : segment.problemDegree;
+      const segmentLines = (segment, solved) => {
+        const given = solved ? segment.answerLines : segment.lines;
+        if (given) return given;
+        const degree = segmentDegree(segment, solved);
+        const raw = solved ? (segment.answerText ?? segment.problemText ?? "") : (segment.problemText ?? "");
+        const parts = String(raw).split(" · ").map(part => part.trim()).filter(Boolean).filter(part => degree === undefined || degree === null || part !== `${degree}°`);
+        const name = segment.nameLines ?? (segment.label ? [segment.label] : []);
+        if (!name.length && !solved) return [];
+        return [...name, ...parts.map(part => /%$/.test(part) ? `(${part})` : part.replace(/만원$/, "만 원"))];
+      };
+      const chartMarkup = ({ chart, radius, size, solved, chartIndex }) => {
         const angleTotal = chart.segments.reduce((sum, segment) => sum + segment.angle, 0);
         if (Math.abs(angleTotal - 360) > 1e-8) throw new Error(`${sourceItemId}: 원그래프 중심각의 합이 ${angleTotal}도입니다.`);
-        let start = chart.startAngle ?? -90;
+        const slices = chart.segments.map(segment => {
+          const degree = segmentDegree(segment, solved);
+          return { angle: segment.angle, lines: segmentLines(segment, solved), outsideLines: solved ? segment.answerOutsideLines : segment.outsideLines, side: segment.side, forceOutside: Boolean(solved ? segment.answerForceOutside : segment.forceOutside), degree: degree === undefined || degree === null ? "" : `${degree}°` };
+        });
+        const drawn = book.pie({ r: radius, size, slices, order: chart.order, ticks: Boolean(chart.ticks), title: chart.heading ?? chart.title, titleBox: Boolean(chart.headingBox), tag: chart.tag || "" });
         const sectors = chart.segments.map((segment, segmentIndex) => {
-          const segmentStart = start;
-          const midpoint = segmentStart + segment.angle / 2;
-          start += segment.angle;
+          const geom = drawn.geoms[segmentIndex];
           const highlight = solved && segment.highlight;
-          const degree = solved ? (segment.answerDegree ?? segment.problemDegree) : segment.problemDegree;
-          let degreeMarkup = "";
-          if (degree !== undefined && degree !== null) {
-            const [dx, dy] = polar(cx, cy, radius * .48, midpoint);
-            const angleFontSize = singleColumn ? 14 : chartCount === 3 ? 8.5 : 10;
-            degreeMarkup = `<path class="source61-e3-angle-arc" data-angle-owner="${esc(segment.label)}" data-angle-value="${degree}" data-angle-start="${segmentStart}" data-angle-end="${segmentStart + segment.angle}" d="${arcPath(cx, cy, radius * .32, segmentStart + 5, Math.max(1, segment.angle - 10))}" fill="none" stroke="#a85f00" stroke-width="2"/><text class="source61-e3-angle-label" x="${dx.toFixed(2)}" y="${(dy + 4).toFixed(2)}" text-anchor="middle" fill="#7a4300" font-size="${angleFontSize}" font-weight="900" style="font-size:${angleFontSize}px">${esc(degree)}°</text>`;
-          }
-          return `<g class="source61-e3-sector${highlight ? " is-solved" : ""}" data-chart-index="${chartIndex}" data-segment-index="${segmentIndex}" data-segment-label="${esc(segment.label)}" data-segment-angle="${solved ? segment.angle : ""}" data-segment-start="${solved ? segmentStart : ""}" data-segment-end="${solved ? segmentStart + segment.angle : ""}"><path d="${sectorPath(cx, cy, radius, segmentStart, segment.angle)}" fill="${highlight ? "#ffd86b" : colors[segmentIndex % colors.length]}" stroke="#183b56" stroke-width="1.4"/>${degreeMarkup}</g>`;
+          const degree = segmentDegree(segment, solved);
+          const degreeMarkup = slices[segmentIndex].degree ? `<path class="source61-e3-angle-arc" data-angle-owner="${esc(segment.label)}" data-angle-value="${degree}" data-angle-start="${geom.start}" data-angle-end="${geom.start + segment.angle}" d="${geom.arcD}" style="fill:none;stroke:#183b56;stroke-width:.8px"/>${book.text(geom.degreeX, geom.degreeY, `${degree}°`, size, { cls: "source61-e3-angle-label" })}` : "";
+          return `<g class="source61-e3-sector${highlight ? " is-solved" : ""}" data-chart-index="${chartIndex}" data-segment-index="${segmentIndex}" data-segment-label="${esc(segment.label)}" data-segment-angle="${solved ? segment.angle : ""}" data-segment-start="${solved ? geom.start : ""}" data-segment-end="${solved ? geom.start + segment.angle : ""}"><path d="${geom.d}" fill="${highlight ? "#ffd86b" : colors[segmentIndex % colors.length]}" style="stroke:#183b56;stroke-width:1px"/>${degreeMarkup}</g>`;
         }).join("");
-        const titleY = cy - radius - 18;
-        const legendStartY = cy + radius + 22;
-        const legendColumns = singleColumn ? 1 : chartCount === 1 && variant !== 7 ? 2 : 1;
-        const legendRowGap = variant === 7 ? 36 : singleColumn ? 30 : 18;
-        const legendWidth = chartCount === 1 ? 210 : chartCount === 2 ? 205 : 126;
-        const legend = chart.segments.filter(segment => segment.label).map((segment, index) => {
-          const col = index % legendColumns;
-          const row = Math.floor(index / legendColumns);
-          const chartEdgeInset = chartCount === 3 ? 10 : 0;
-          const x = cx - (legendColumns === 2 ? 190 : radius) + chartEdgeInset + col * legendWidth;
-          const y = legendStartY + row * legendRowGap;
-          const rawDisplay = solved ? (segment.answerText ?? segment.problemText ?? "") : (segment.problemText ?? "");
-          const degree = solved ? (segment.answerDegree ?? segment.problemDegree) : segment.problemDegree;
-          const display = degree === undefined || degree === null ? rawDisplay : rawDisplay.replace(new RegExp(`^${String(degree).replace(".", "\\.")}°(?:\\s*·\\s*)?`), "");
-          const text = `${segment.label}${display ? ` · ${display}` : ""}`;
-          const fontSize = singleColumn || variant === 7 ? 16 : chartCount === 1 ? 12 : chartCount === 2 ? 10 : 11;
-          return `<rect x="${x}" y="${y - 9}" width="9" height="9" fill="${solved && segment.highlight ? "#ffd86b" : colors[index % colors.length]}" stroke="#183b56" stroke-width=".7"/><text class="source61-e3-legend-label" x="${x + 13}" y="${y}" text-anchor="start" fill="#183b56" font-size="${fontSize}" style="font-size:${fontSize}px;text-anchor:start">${esc(text)}</text>`;
-        }).join("");
-        return `<g class="source61-e3-chart" data-chart-title="${esc(chart.title)}" data-angle-signature="${solved ? chart.segments.map(segment => segment.angle).join(",") : ""}"><text x="${cx}" y="${titleY}" text-anchor="middle" fill="#183b56" font-size="11" font-weight="900">${esc(chart.title)}</text>${sectors}${legend}</g>`;
+        return { body: `<g class="source61-e3-chart" data-chart-title="${esc(chart.title)}" data-angle-signature="${solved ? chart.segments.map(segment => segment.angle).join(",") : ""}">${sectors}${drawn.markup}</g>`, bbox: drawn.bbox };
       };
-      const circleSet = ({ title, charts, values, solved = false, resultText = "", extra = "" }) => {
+      const circleSet = ({ title, charts, values, solved = false, resultText = "" }) => {
         const count = charts.length;
-        const positions = count === 1 ? [{ cx: 270, cy: 160, radius: 82 }] : count === 2 ? [{ cx: 145, cy: 150, radius: 70 }, { cx: 395, cy: 150, radius: 70 }] : [{ cx: 92, cy: 145, radius: 58 }, { cx: 270, cy: 145, radius: 58 }, { cx: 448, cy: 145, radius: 58 }];
-        const maxSegments = Math.max(...charts.map(chart => chart.segments.length));
-        const compactSingleChart = count === 1 && variant === 7;
-        const renderDesktop = () => {
-          const legendRows = count === 1 && variant !== 7 ? Math.ceil(maxSegments / 2) : maxSegments;
-          const legendRowGap = count === 1 && variant === 7 ? 36 : 18;
-          const resultY = (count === 3 ? 233 : count === 2 ? 246 : 272) + legendRows * legendRowGap + (extra ? 34 : 0);
-          const height = resultY + (solved && resultText ? 50 : 24);
-          const viewBox = compactSingleChart ? `0 0 440 ${height}` : `0 0 540 ${height}`;
-          const frameWidth = compactSingleChart ? 420 : 520;
-          const contentTransform = compactSingleChart ? ` transform="translate(-50 0)"` : "";
-          const markup = charts.map((chart, index) => chartMarkup({ chart, ...positions[index], solved, chartIndex: index, chartCount: count, singleColumn: compactSingleChart })).join("");
-          const final = solved && resultText ? `<rect class="source61-e3-result-box" data-final-answer="${esc(resultText)}" x="92" y="${resultY}" width="356" height="30" rx="4" fill="#ffe9a8" stroke="#c78b00" stroke-width="2"/><text x="270" y="${resultY + 20}" text-anchor="middle" fill="#183b56" font-size="10" font-weight="900">답: ${esc(resultText)}</text>` : "";
-          const layoutClass = count > 1 ? "source61-e3-desktop-chart" : "";
-          return `<svg class="geometry-diagram source61-graphs-e3-diagram ${layoutClass}" style="width:min(620px,100%);height:auto" viewBox="${viewBox}" role="img" aria-label="${esc(title)}" data-source61-graphs-e3-structure="${esc(title)}" data-source61-graphs-e3-layout="${layoutKind}" data-source61-graphs-e3-values="${solved ? values.join(",") : ""}" data-phase="${solved ? "answer" : "problem"}"${solved ? ` data-result-highlight="verified" data-final-answer="${esc(resultText)}"` : ""}><rect x="10" y="10" width="${frameWidth}" height="${height - 18}" rx="6" fill="#f7fafc" stroke="#183b56" stroke-width="2"/><g${contentTransform}><text x="270" y="32" text-anchor="middle" fill="#183b56" font-size="13" font-weight="900">${esc(title)}</text>${markup}${extra}${final}</g></svg>`;
-        };
-        const renderMobileStacked = () => charts.map((chart, index) => {
-          const cx = 270;
-          const cy = 175;
-          const radius = 72;
-          const legendStartY = cy + radius + 22;
-          const mobileHeight = Math.max(370, legendStartY + Math.max(0, chart.segments.length - 1) * 24 + 42);
-          const markup = chartMarkup({ chart, cx, cy, radius, solved, chartIndex: index, chartCount: 1, singleColumn: true });
-          const heading = index === 0 ? `<text x="270" y="32" text-anchor="middle" fill="#183b56" font-size="13" font-weight="900">${esc(title)}</text>` : "";
-          return `<svg class="geometry-diagram source61-graphs-e3-diagram source61-e3-mobile-chart" style="width:min(620px,100%);height:auto" viewBox="0 0 440 ${mobileHeight}" role="img" aria-label="${esc(chart.title)}" data-source61-graphs-e3-structure="${esc(title)}" data-source61-graphs-e3-layout="${layoutKind}" data-source61-graphs-e3-values="${solved ? values.join(",") : ""}" data-phase="${solved ? "answer" : "problem"}"${solved ? ` data-result-highlight="verified" data-final-answer="${esc(resultText)}"` : ""}><rect x="10" y="10" width="420" height="${mobileHeight - 18}" rx="6" fill="#f7fafc" stroke="#183b56" stroke-width="2"/><g transform="translate(-50 0)">${heading}${markup}${index === 0 ? extra : ""}</g></svg>`;
+        // A4 한 단(그림 약 300px)에서 글자 9px 안팎이 되도록 원 크기와 글자 크기를 함께 정한다.
+        const radius = count === 1 ? 80 : count === 2 ? 70 : 56;
+        const size = count === 1 ? 11 : count === 2 ? 10 : 9.5;
+        const gap = count === 3 ? 8 : 12;
+        let cursor = 0, top = Infinity, bottom = -Infinity;
+        const groups = charts.map((chart, chartIndex) => {
+          const { body, bbox } = chartMarkup({ chart, radius, size, solved, chartIndex });
+          const offset = cursor - bbox.left;
+          cursor = offset + bbox.right + gap;
+          top = Math.min(top, bbox.top);
+          bottom = Math.max(bottom, bbox.bottom);
+          return `<g transform="translate(${book.fx(offset)} 0)">${body}</g>`;
         }).join("");
-        if (count < 2) return renderDesktop();
-        return `<style>.source61-e3-mobile-chart{display:none!important}@media(max-width:520px){.source61-e3-desktop-chart{display:none!important}.source61-e3-mobile-chart{display:block!important}}</style>${renderDesktop()}${renderMobileStacked()}`;
+        const width = cursor - gap;
+        let final = "";
+        let right = width;
+        if (solved && resultText) {
+          const label = `답: ${resultText}`;
+          const boxWidth = book.textWidth(label, size) + 16, y = bottom + 18;
+          const left = width / 2 - boxWidth / 2;
+          final = `<rect class="source61-e3-result-box" data-final-answer="${esc(resultText)}" x="${book.fx(left)}" y="${book.fx(y - 10)}" width="${book.fx(boxWidth)}" height="20" rx="3" style="fill:#ffe9a8;stroke:#c78b00;stroke-width:1px"/>${book.text(width / 2, y, label, size, { weight: 700 })}`;
+          bottom = y + 10;
+          right = Math.max(width, left + boxWidth);
+          if (left < 0) cursor = 0;
+        }
+        const left = Math.min(0, width / 2 - (right - width / 2));
+        const attrs = ` data-source61-graphs-e3-structure="${esc(title)}" data-source61-graphs-e3-layout="${layoutKind}" data-source61-graphs-e3-values="${solved ? values.join(",") : ""}" data-phase="${solved ? "answer" : "problem"}"${solved ? ` data-result-highlight="verified" data-final-answer="${esc(resultText)}"` : ""}`;
+        return book.svg({ cls: "source61-graphs-e3-diagram", bbox: { left, right: Math.max(right, width - left), top, bottom }, label: title, attrs, body: `${groups}${final}` });
       };
       const table = (headers, rows, solved = false) => `<table class="problem-table source61-e3-table" data-source61-e3-summary-table="student-and-percent" data-phase="${solved ? "answer" : "problem"}"><thead><tr>${headers.map(value => `<th>${esc(value)}</th>`).join("")}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(value => `<td>${value}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
       const blankCircle = () => {
@@ -30268,7 +30564,7 @@
           return `<g class="source61-e3-pet-icon" data-pet="${labels[kind]}" fill="#dcecf5" stroke="#183b56" stroke-width="2">${ears}<circle cx="${x}" cy="68" r="26"/><circle cx="${x - 9}" cy="64" r="2" fill="#183b56"/><circle cx="${x + 9}" cy="64" r="2" fill="#183b56"/><path d="M ${x - 7} 78 Q ${x} 84 ${x + 7} 78" fill="none"/></g><text x="${x}" y="108" text-anchor="middle" fill="#183b56" font-size="10" font-weight="900">${labels[kind]} ${counts[kind]}명</text>`;
         };
         const pets = `<svg class="geometry-diagram source61-e3-pets" style="width:min(620px,100%);height:auto" viewBox="0 0 540 125" role="img" aria-label="반려동물별 학생 수" data-source61-e3-pet-grid="4">${[75, 205, 335, 465].map((x, index) => petIcon(index, x)).join("")}</svg>`;
-        const charts = [{ title: "키우는 반려동물별 학생 수", segments: labels.map((label, index) => segment(label, percents[index], "", `${percents[index]}%`, { highlight: true })) }];
+        const charts = [{ title: "키우는 반려동물별 학생 수", ticks: true, segments: labels.map((label, index) => segment(label, percents[index], "", `${percents[index]}%`, { highlight: true })) }];
         const answer = `학생 수 ${counts.join(", ")}명, 백분율 ${percents.join(", ")}%`;
         const promptVisual = `${pets}${table(["동물", ...labels, "합계"], [["학생 수(명)", ...labels.map(() => "□"), "□"], ["백분율(%)", ...labels.map(() => "□"), "□"]])}${blankCircle()}`;
         const answerVisual = `${pets}${table(["동물", ...labels, "합계"], [["학생 수(명)", ...counts, total], ["백분율(%)", ...percents.map(value => `${value}%`), "100%"]], true)}${circleSet({ title: "완성한 원그래프", charts, values: [...counts, ...percents], solved: true, resultText: answer })}`;
@@ -30285,7 +30581,7 @@
         const birchAngle = d.rates[2] * 3.6;
         const answerCount = d.total * d.rates[3] * d.part / 10000;
         const values = [d.total, ...d.rates, d.part, answerCount];
-        const make = solved => [{ title: "수목원의 종류별 나무 수", segments: labels.map((label, index) => segment(label, d.rates[index], index === 0 ? `${d.rates[index]}%` : index === 1 ? `${d.rates[index]}%` : index === 2 ? `${birchAngle}°` : "", `${d.rates[index]}%${index === 2 ? ` · ${birchAngle}°` : ""}`, { problemDegree: index === 2 ? birchAngle : undefined, highlight: index === 3 })) }];
+        const make = solved => [{ title: "수목원의 종류별 나무 수", segments: labels.map((label, index) => segment(label, d.rates[index], index === 0 ? `${d.rates[index]}%` : index === 1 ? `${d.rates[index]}%` : index === 2 ? `${birchAngle}°` : "", `${d.rates[index]}%${index === 2 ? ` · ${birchAngle}°` : ""}`, { problemDegree: index === 2 ? birchAngle : undefined, highlight: index === 3, forceOutside: index === 2 })) }];
         const answer = `${answerCount}그루`;
         return fixed(`수목원에 나무가 ${d.total}그루 있습니다. 원그래프에서 기타의 ${d.part}%가 밤나무라면 밤나무는 몇 그루인지 구하세요.`, answer, `벚나무 ${birchAngle}°는 ${d.rates[2]}%이고 기타는 100-${d.rates[0]}-${d.rates[1]}-${d.rates[2]}=${d.rates[3]}%입니다. 밤나무는 ${d.total}×${d.rates[3]}%×${d.part}%=${answerCount}그루입니다.`, circleSet({ title: "나무 종류별 원그래프", charts: make(false), values }), circleSet({ title: "나무 종류별 원그래프", charts: make(true), values, solved: true, resultText: answer }), values);
       }
@@ -30302,8 +30598,8 @@
         const women = femaleSelf * 100 / d.female[1];
         const answerTotal = d.men + women;
         const make = solved => [
-          { title: "남자", segments: labels.map((label, index) => segment(label, d.male[index], `${d.male[index]}%`, `${d.male[index]}%${solved && index === 3 ? ` · ${num(maleProfessional)}명` : ""}`, { highlight: index === 3 })) },
-          { title: "여자", segments: labels.map((label, index) => segment(label, d.female[index], `${d.female[index]}%`, `${d.female[index]}%${solved && index === 1 ? ` · ${num(femaleSelf)}명` : ""}`, { highlight: index === 1 })) }
+          { title: "남자", heading: "하는 일별 사람 수", tag: "남자", ticks: true, segments: labels.map((label, index) => segment(label, d.male[index], `${d.male[index]}%`, `${d.male[index]}%${solved && index === 3 ? ` · ${num(maleProfessional)}명` : ""}`, { highlight: index === 3 })) },
+          { title: "여자", heading: "하는 일별 사람 수", tag: "여자", ticks: true, segments: labels.map((label, index) => segment(label, d.female[index], `${d.female[index]}%`, `${d.female[index]}%${solved && index === 1 ? ` · ${num(femaleSelf)}명` : ""}`, { highlight: index === 1 })) }
         ];
         const values = [d.men, ...d.male, ...d.female, d.gap, maleProfessional, femaleSelf, women, answerTotal];
         const answer = `${num(answerTotal)}명`;
@@ -30311,11 +30607,11 @@
       }
 
       const preferenceCharts = ({ firstTitle, secondTitle, thirdTitle, firstAngle, secondAngle, thirdAngle, thirdMeansBoth, solved }) => [
-        { title: firstTitle, segments: [{ label: "좋아하는 학생", angle: firstAngle, problemText: `${firstAngle}°`, answerText: `${firstAngle}°`, problemDegree: firstAngle, highlight: true }, { label: "좋아하지 않는 학생", angle: 360 - firstAngle, problemText: "" }] },
-        { title: secondTitle, segments: [{ label: "좋아하는 학생", angle: secondAngle, problemText: `${secondAngle}°`, answerText: `${secondAngle}°`, problemDegree: secondAngle, highlight: true }, { label: "좋아하지 않는 학생", angle: 360 - secondAngle, problemText: "" }] },
+        { title: firstTitle, headingBox: true, segments: [{ label: "좋아하는 학생", nameLines: ["좋아하는", "학생"], angle: firstAngle, problemText: `${firstAngle}°`, answerText: `${firstAngle}°`, problemDegree: firstAngle, highlight: true }, { label: "좋아하지 않는 학생", nameLines: ["싫어하는", "학생"], angle: 360 - firstAngle, problemText: "" }] },
+        { title: secondTitle, headingBox: true, segments: [{ label: "좋아하는 학생", nameLines: ["좋아하는", "학생"], angle: secondAngle, problemText: `${secondAngle}°`, answerText: `${secondAngle}°`, problemDegree: secondAngle, highlight: true }, { label: "좋아하지 않는 학생", nameLines: ["싫어하는", "학생"], angle: 360 - secondAngle, problemText: "" }] },
         thirdMeansBoth
-          ? { title: thirdTitle, segments: [{ label: "둘 다 좋아하는 학생", angle: thirdAngle, problemText: `${thirdAngle}°`, answerText: `${thirdAngle}°`, problemDegree: thirdAngle, highlight: true }, { label: "둘 다 좋아하지 않는 쪽", angle: 360 - thirdAngle, problemText: "" }] }
-          : { title: thirdTitle, segments: [{ label: "둘 다 좋아하는 학생", angle: 360 - thirdAngle, problemText: "", answerText: `${360 - thirdAngle}°`, highlight: true }, { label: "둘 다 좋아하지 않는 쪽", angle: thirdAngle, problemText: `${thirdAngle}°`, answerText: `${thirdAngle}°`, problemDegree: thirdAngle }] }
+          ? { title: thirdTitle, headingBox: true, segments: [{ label: "둘 다 좋아하는 학생", nameLines: ["둘다", "좋아하는", "학생"], angle: thirdAngle, problemText: `${thirdAngle}°`, answerText: `${thirdAngle}°`, problemDegree: thirdAngle, highlight: true }, { label: "둘 다 좋아하지 않는 쪽", nameLines: [], angle: 360 - thirdAngle, problemText: "" }] }
+          : { title: thirdTitle, headingBox: true, segments: [{ label: "둘 다 좋아하는 학생", nameLines: ["둘다", "좋아하는", "학생"], angle: 360 - thirdAngle, problemText: "", answerText: `${360 - thirdAngle}°`, highlight: true }, { label: "둘 다 좋아하지 않는 쪽", nameLines: [], angle: thirdAngle, problemText: `${thirdAngle}°`, answerText: `${thirdAngle}°`, problemDegree: thirdAngle }] }
       ];
 
       if (variant === 3) {
@@ -30350,7 +30646,7 @@
         const answerGap = biography - novel;
         const values = [d.total, d.sumRate, d.difference, d.otherRate, fairy, biography, novel, other, answerGap];
         const answer = `${answerGap}권`;
-        return fixed(`도서관의 책은 ${num(d.total)}권입니다. 동화책과 위인전은 전체의 ${d.sumRate}%이고 동화책이 위인전보다 ${d.difference}권 많습니다. 원그래프를 보고 위인전은 소설책보다 몇 권 더 많은지 구하세요.`, answer, `동화책과 위인전은 ${pair}권입니다. 합과 차로 동화책 ${fairy}권, 위인전 ${biography}권을 구합니다. 기타는 ${other}권, 소설책은 ${novel}권이므로 차는 ${answerGap}권입니다.`, circleSet({ title: "종류별 책 수", charts: [{ title: "도서관 책", segments: segments(false) }], values }), circleSet({ title: "종류별 책 수", charts: [{ title: "도서관 책", segments: segments(true) }], values, solved: true, resultText: answer }), values);
+        return fixed(`도서관의 책은 ${num(d.total)}권입니다. 동화책과 위인전은 전체의 ${d.sumRate}%이고 동화책이 위인전보다 ${d.difference}권 많습니다. 원그래프를 보고 위인전은 소설책보다 몇 권 더 많은지 구하세요.`, answer, `동화책과 위인전은 ${pair}권입니다. 합과 차로 동화책 ${fairy}권, 위인전 ${biography}권을 구합니다. 기타는 ${other}권, 소설책은 ${novel}권이므로 차는 ${answerGap}권입니다.`, circleSet({ title: "종류별 책 수", charts: [{ title: "도서관 책", heading: "종류별 책 수", segments: segments(false) }], values }), circleSet({ title: "종류별 책 수", charts: [{ title: "도서관 책", heading: "종류별 책 수", segments: segments(true) }], values, solved: true, resultText: answer }), values);
       }
 
       if (variant === 5) {
@@ -30364,8 +30660,8 @@
         const winner = counts[0] >= counts[1] ? "수정이네" : "진영이네";
         const gap = Math.abs(counts[0] - counts[1]);
         const make = solved => [
-          { title: "수정이네 마을에서 기르는 종류별 가축 수", segments: labels.map((label, index) => segment(label, d.a[index], `${d.a[index]}%`, `${d.a[index]}%${solved && index === 3 ? ` · ${counts[0]}마리` : ""}`, { highlight: index === 3 })) },
-          { title: "진영이네 마을에서 기르는 종류별 가축 수", segments: labels.map((label, index) => segment(label, d.b[index], `${d.b[index]}%`, `${d.b[index]}%${solved && index === 3 ? ` · ${counts[1]}마리` : ""}`, { highlight: index === 3 })) }
+          { title: "수정이네 마을에서 기르는 종류별 가축 수", ticks: true, segments: labels.map((label, index) => segment(label, d.a[index], `${d.a[index]}%`, `${d.a[index]}%${solved && index === 3 ? ` · ${counts[0]}마리` : ""}`, { highlight: index === 3 })) },
+          { title: "진영이네 마을에서 기르는 종류별 가축 수", ticks: true, segments: labels.map((label, index) => segment(label, d.b[index], `${d.b[index]}%`, `${d.b[index]}%${solved && index === 3 ? ` · ${counts[1]}마리` : ""}`, { highlight: index === 3 })) }
         ];
         const values = [...d.totals, ...d.a, ...d.b, ...counts, gap];
         const answer = `${winner}가 ${gap}마리 더 많음`;
@@ -30382,8 +30678,8 @@
         const beanCounts = [d.totals[0] * d.a[2] / 100, d.totals[1] * d.b[2] / 100];
         const answerRate = (beanCounts[0] + beanCounts[1]) * 100 / (d.totals[0] + d.totals[1]);
         const make = solved => [
-          { title: `선영이네 · 전체 ${d.totals[0]}t`, segments: labels.map((label, index) => segment(label, d.a[index], `${d.a[index]}%`, `${d.a[index]}%${solved && index === 2 ? ` · ${beanCounts[0]}t` : ""}`, { highlight: index === 2 })) },
-          { title: `기문이네 · 전체 ${d.totals[1]}t`, segments: labels.map((label, index) => segment(label, d.b[index], `${d.b[index]}%`, `${d.b[index]}%${solved && index === 2 ? ` · ${beanCounts[1]}t` : ""}`, { highlight: index === 2 })) }
+          { title: "선영이네 마을의 곡물별 생산량", segments: labels.map((label, index) => segment(label, d.a[index], `${d.a[index]}%`, `${d.a[index]}%${solved && index === 2 ? ` · ${beanCounts[0]}t` : ""}`, { highlight: index === 2 })) },
+          { title: "기문이네 마을의 곡물별 생산량", segments: labels.map((label, index) => segment(label, d.b[index], `${d.b[index]}%`, `${d.b[index]}%${solved && index === 2 ? ` · ${beanCounts[1]}t` : ""}`, { highlight: index === 2 })) }
         ];
         const values = [...d.totals, ...d.a, ...d.b, ...beanCounts, answerRate];
         const answer = `${answerRate}%`;
@@ -30402,10 +30698,10 @@
         const answerCount = Math.floor((d.need + perFruit - 1) / perFruit);
         const amountBeforeEnough = (answerCount - 1) * perFruit;
         const shortfall = d.need - amountBeforeEnough;
-        const segments = solved => labels.map((label, index) => segment(label, rates[index], `${rates[index]}%`, `${rates[index]}%${solved && index === 3 ? ` · 한 개에 칼륨 ${perFruit}g` : ""}`, { highlight: index === 3 }));
+        const segments = solved => labels.map((label, index) => segment(label, rates[index], `${rates[index]}%`, `${rates[index]}%${solved && index === 3 ? ` · 한 개에 칼륨 ${perFruit}g` : ""}`, { highlight: index === 3, outsideLines: index >= 2 ? [`${label}(${rates[index]}%)`] : undefined }));
         const values = [d.weight, ...rates, d.part, d.need, perFruit, answerCount];
         const answer = `${answerCount}개`;
-        return fixed(`참외 1개의 무게는 ${d.weight}g이고, 원그래프의 기타 성분 가운데 ${d.part}%가 칼륨입니다. 칼륨의 하루 충분 섭취량 ${d.need}g을 참외만으로 채우려면 적어도 몇 개를 먹어야 하는지 구하세요.`, answer, `기타 성분은 ${d.weight}×${d.otherRate}%=${d.weight * d.otherRate / 100}g이고 그중 칼륨은 ${d.part}%인 ${perFruit}g입니다. 참외 ${answerCount - 1}개로는 ${amountBeforeEnough}g이어서 ${shortfall}g 부족하므로 ${answerCount}개가 필요합니다.`, circleSet({ title: "참외의 영양소별 성분", charts: [{ title: `참외 1개 · ${d.weight}g`, segments: segments(false) }], values }), circleSet({ title: "참외의 영양소별 성분", charts: [{ title: `참외 1개 · ${d.weight}g`, segments: segments(true) }], values, solved: true, resultText: answer }), values);
+        return fixed(`참외 1개의 무게는 ${d.weight}g이고, 원그래프의 기타 성분 가운데 ${d.part}%가 칼륨입니다. 칼륨의 하루 충분 섭취량 ${d.need}g을 참외만으로 채우려면 적어도 몇 개를 먹어야 하는지 구하세요.`, answer, `기타 성분은 ${d.weight}×${d.otherRate}%=${d.weight * d.otherRate / 100}g이고 그중 칼륨은 ${d.part}%인 ${perFruit}g입니다. 참외 ${answerCount - 1}개로는 ${amountBeforeEnough}g이어서 ${shortfall}g 부족하므로 ${answerCount}개가 필요합니다.`, circleSet({ title: "참외의 영양소별 성분", charts: [{ title: "참외의 영양소별 성분", ticks: true, segments: segments(false) }], values }), circleSet({ title: "참외의 영양소별 성분", charts: [{ title: "참외의 영양소별 성분", ticks: true, segments: segments(true) }], values, solved: true, resultText: answer }), values);
       }
 
       if (variant === 8) {
@@ -30420,8 +30716,8 @@
         const shownA = [`${amountsA[0]}만원`, `${d.a[1]}%`, `${amountsA[2]}만원`, `${d.a[3] * 3.6}°`, ""];
         const shownB = [`${d.b[0]}%`, `${amountsB[1]}만원`, `${d.b[2] * 3.6}°`, `${amountsB[3]}만원`, ""];
         const make = solved => [
-          { title: `A 분식점 · ${d.totals[0]}만원`, segments: labels.map((label, index) => segment(label, d.a[index], shownA[index], `${d.a[index]}% · ${amountsA[index]}만원`, { problemDegree: index === 3 ? d.a[index] * 3.6 : undefined, highlight: index === 4 })) },
-          { title: `B 분식점 · ${d.totals[1]}만원`, segments: labels.map((label, index) => segment(label, d.b[index], shownB[index], `${d.b[index]}% · ${amountsB[index]}만원`, { problemDegree: index === 2 ? d.b[index] * 3.6 : undefined, highlight: index === 4 })) }
+          { title: "〈A 분식점의 매출액〉", order: [0, 1, 2, 4, 3], segments: labels.map((label, index) => segment(label, d.a[index], shownA[index], `${d.a[index]}% · ${amountsA[index]}만원`, { problemDegree: index === 3 ? d.a[index] * 3.6 : undefined, highlight: index === 4 })) },
+          { title: "〈B 분식점의 매출액〉", order: [0, 1, 2, 4, 3], segments: labels.map((label, index) => segment(label, d.b[index], shownB[index], `${d.b[index]}% · ${amountsB[index]}만원`, { problemDegree: index === 2 ? d.b[index] * 3.6 : undefined, highlight: index === 4 })) }
         ];
         const gap = Math.abs(amountsA[4] - amountsB[4]);
         const winner = amountsA[4] >= amountsB[4] ? "A" : "B";
@@ -30440,9 +30736,9 @@
       const answerCount = d.total * neitherAngle / 360;
       const values = [d.total, d.mountain, d.seaDislike, d.both, sea, neitherAngle, answerCount];
       const charts = [
-        { title: "산", segments: [{ label: "좋아하는 학생", angle: d.mountain, problemText: `${d.mountain}°`, answerText: `${d.mountain}° · ${d.total * d.mountain / 360}명`, problemDegree: d.mountain, highlight: true }, { label: "싫어하는 학생", angle: 360 - d.mountain, problemText: "" }] },
-        { title: "바다", segments: [{ label: "좋아하는 학생", angle: sea, problemText: "", answerText: `${sea}° · ${d.total * sea / 360}명`, highlight: true }, { label: "싫어하는 학생", angle: d.seaDislike, problemText: `${d.seaDislike}°`, answerText: `${d.seaDislike}°`, problemDegree: d.seaDislike }] },
-        { title: "산과 바다", segments: [{ label: "둘 다 좋아하는 학생", angle: d.both, problemText: `${d.both}°`, answerText: `${d.both}° · ${d.total * d.both / 360}명`, problemDegree: d.both, highlight: true }, { label: "둘 다 좋아하지 않는 쪽", angle: 360 - d.both, problemText: "" }] }
+        { title: "산", heading: "〈산〉", segments: [{ label: "좋아하는 학생", nameLines: ["좋아하는", "학생"], angle: d.mountain, problemText: `${d.mountain}°`, answerText: `${d.mountain}° · ${d.total * d.mountain / 360}명`, problemDegree: d.mountain, highlight: true }, { label: "싫어하는 학생", nameLines: ["싫어하는", "학생"], angle: 360 - d.mountain, problemText: "" }] },
+        { title: "바다", heading: "〈바다〉", segments: [{ label: "좋아하는 학생", nameLines: ["좋아하는", "학생"], angle: sea, problemText: "", answerText: `${sea}° · ${d.total * sea / 360}명`, highlight: true }, { label: "싫어하는 학생", nameLines: ["싫어하는", "학생"], angle: d.seaDislike, problemText: `${d.seaDislike}°`, answerText: `${d.seaDislike}°`, problemDegree: d.seaDislike }] },
+        { title: "산과 바다", heading: "〈산과 바다〉", segments: [{ label: "둘 다 좋아하는 학생", nameLines: ["양쪽", "모두", "좋아", "하는", "학생"], angle: d.both, problemText: `${d.both}°`, answerText: `${d.both}° · ${d.total * d.both / 360}명`, problemDegree: d.both, highlight: true }, { label: "둘 다 좋아하지 않는 쪽", nameLines: [], angle: 360 - d.both, problemText: "" }] }
       ];
       const answer = `${answerCount}명`;
       return fixed(`학생 ${num(d.total)}명의 산과 바다 선호를 나타낸 원그래프입니다. 산과 바다를 모두 싫어하는 학생은 몇 명인지 구하세요.`, answer, `산을 좋아하는 각은 ${d.mountain}°, 바다를 좋아하는 각은 360-${d.seaDislike}=${sea}°, 둘 다 좋아하는 각은 ${d.both}°입니다. 둘 다 좋아하는 학생을 두 번 세었으므로 한 번 빼면 적어도 하나를 좋아하는 각은 ${d.mountain}+${sea}-${d.both}=${360 - neitherAngle}°입니다. 모두 싫어하는 각은 ${neitherAngle}°이고 ${num(d.total)}×${neitherAngle}÷360=${answerCount}명입니다.`, circleSet({ title: "산과 바다 선호", charts, values }), circleSet({ title: "산과 바다 선호", charts, values, solved: true, resultText: answer }), values);
@@ -31552,73 +31848,55 @@
       const evidence = values => `<span hidden data-source61-graphs-e4-kind="${layoutKind}" data-source-item="${sourceItemId}" data-values="${values.join(",")}" data-layout="${layoutKind}" data-phase="answer" data-difficulty-design="${difficultyDesign}"></span>`;
       const problemEvidence = `<span hidden data-source61-graphs-e4-kind="${layoutKind}" data-source-item="${sourceItemId}" data-values="" data-layout="${layoutKind}" data-phase="problem" data-difficulty-design="${difficultyDesign}"></span>`;
       const hard = level === 2;
-      const polar = (cx, cy, radius, degrees) => {
-        const radians = degrees * Math.PI / 180;
-        return [cx + radius * Math.cos(radians), cy + radius * Math.sin(radians)];
+      // 2026-12-01 원본 책 양식: 범례 목록 대신 원그래프 조각·띠그래프 칸 안에 이름(백분율)을 쓰고,
+      // 좁은 조각·칸은 바깥 이름표+지시선, 원본에 있는 그래프만 둘레 0·25·50·75 눈금과 위 0~100(%) 눈금(source61Book).
+      // 바깥 상자·큰 글자 범례는 원본에 없어 없앰. 숨긴 값(어려움)은 class source61-e4-legend-value/strip-value의 "□" 글자.
+      const book = source61Book;
+      const TEXT = "source61-e4-readable-text";
+      const answerLine = (resultText, bbox, centerX) => {
+        if (!resultText) return { markup: "", bbox };
+        const y = bbox.bottom + 16;
+        const box = book.blockBox(centerX, y, [`답: ${resultText}`], 11);
+        return { markup: book.text(centerX, y, `답: ${resultText}`, 11, { cls: `${TEXT} source61-e4-final-value`, weight: 700 }), bbox: book.unionBox([bbox, box]) };
       };
-      const sectorPath = (cx, cy, radius, start, percent) => {
-        const angle = percent * 3.6;
-        const [sx, sy] = polar(cx, cy, radius, start);
-        const [ex, ey] = polar(cx, cy, radius, start + angle);
-        return `M ${cx} ${cy} L ${sx.toFixed(2)} ${sy.toFixed(2)} A ${radius} ${radius} 0 ${angle > 180 ? 1 : 0} 1 ${ex.toFixed(2)} ${ey.toFixed(2)} Z`;
-      };
-      const pie = ({ title, segments, solved = false, resultText = "" }) => {
+      const graphAttrs = (title, values, solved, resultText) => ` data-source61-graphs-e4-structure="${esc(title)}" data-source61-graphs-e4-layout="${layoutKind}" data-source61-graphs-e4-values="${solved ? values.join(",") : ""}" data-phase="${solved ? "answer" : "problem"}"${solved ? ` data-result-highlight="verified" data-final-answer="${esc(resultText)}"` : ""}`;
+      const pie = ({ title, segments, solved = false, resultText = "", ticks = false, order, heading, headingBox = false }) => {
         const total = segments.reduce((sum, segment) => sum + segment.percent, 0);
         if (Math.abs(total - 100) > 1e-8) throw new Error(`${sourceItemId}: 원그래프 비율 합이 ${total}%입니다.`);
-        let start = -90;
-        const cx = 135, cy = 110, radius = 72;
-        const sectors = segments.map((segment, index) => {
-          const path = sectorPath(cx, cy, radius, start, segment.percent);
-          const middle = start + segment.percent * 1.8;
-          const [lx, ly] = polar(cx, cy, radius * .72, middle);
-          start += segment.percent * 3.6;
-          const display = hard && segment.masked && !solved ? "□" : segment.display || formatPercent(segment.percent);
-          const inChart = (segment.showInChart || segment.percent >= 20) && !(segment.hideValue && !solved);
-          return `<path class="source61-e4-sector${solved && segment.highlight ? " is-solved" : ""}" data-segment-label="${esc(segment.label)}" data-segment-percent="${segment.percent}" data-segment-angle="${segment.percent * 3.6}" d="${path}" fill="${solved && segment.highlight ? "#ffd86b" : colors[index % colors.length]}" stroke="#183b56" stroke-width="1.4"/>${inChart ? `<text class="source61-e4-readable-text source61-e4-important-value source61-e4-sector-value" x="${lx.toFixed(2)}" y="${(ly + 3).toFixed(2)}" text-anchor="middle" fill="#183b56" font-size="22" font-weight="900">${esc(display)}</text>` : ""}`;
-        }).join("");
-        const legend = segments.map((segment, index) => {
-          const y = 67 + index * 30;
-          const display = segment.hideValue && !solved ? "" : hard && segment.masked && !solved ? "□" : segment.text || segment.display || formatPercent(segment.percent);
-          return `<rect x="263" y="${y - 11}" width="16" height="16" rx="1" fill="${colors[index % colors.length]}" stroke="#183b56" stroke-width="1"/><text class="source61-e4-readable-text source61-e4-category-label" x="290" y="${y}" text-anchor="start" fill="#183b56" font-size="20" font-weight="800">${esc(segment.label)}</text>${display === "" ? "" : `<text class="source61-e4-readable-text source61-e4-important-value source61-e4-legend-value" x="598" y="${y}" text-anchor="end" fill="#183b56" font-size="22" font-weight="900">${esc(display)}</text>`}`;
-        }).join("");
-        const finalY = 76 + segments.length * 30;
-        const final = solved && resultText ? `<text class="source61-e4-readable-text source61-e4-important-value source61-e4-final-value" x="430" y="${finalY}" text-anchor="middle" fill="#7a5200" font-size="22" font-weight="900">답: ${esc(resultText)}</text>` : "";
-        const svgHeight = Math.max(205, finalY + (final ? 24 : 10));
-        return `<svg class="geometry-diagram source61-graphs-e4-diagram" style="width:min(620px,100%);height:auto" viewBox="0 0 620 ${svgHeight}" role="img" aria-label="${esc(title)}" data-source61-graphs-e4-structure="${esc(title)}" data-source61-graphs-e4-layout="${layoutKind}" data-source61-graphs-e4-values="${solved ? segments.map(segment => segment.percent).join(",") : ""}" data-phase="${solved ? "answer" : "problem"}"${solved ? ` data-result-highlight="verified" data-final-answer="${esc(resultText)}"` : ""}><rect x="10" y="10" width="600" height="${svgHeight - 20}" rx="6" fill="#f7fafc" stroke="#183b56" stroke-width="2"/><text class="source61-e4-readable-text source61-e4-chart-title" x="310" y="31" text-anchor="middle" fill="#183b56" font-size="24" font-weight="900">${esc(title)}</text><g class="source61-e4-pie" data-chart-title="${esc(title)}">${sectors}</g>${legend}${final}</svg>`;
+        const slices = segments.map(segment => {
+          const masked = hard && segment.masked && !solved;
+          const valueClass = "source61-e4-legend-value";
+          if (segment.degree) {
+            // 원본 Mission 5: 이름은 바깥 이름표, 조각 안에는 중심각만(원본에 없는 각은 비움)
+            const degree = masked ? "□" : solved || !segment.hideValue ? segment.display : "";
+            return { angle: segment.percent * 3.6, lines: segment.nameLines || [segment.label], outsideLines: segment.nameLines, side: segment.side, forceOutside: true, degree, degreeClass: masked ? valueClass : "source61-e4-sector-value" };
+          }
+          const hidden = (segment.hideValue || segment.nameOnly) && !solved;
+          const value = hidden ? null : masked ? { t: "□", cls: valueClass } : { t: segment.display || `(${formatPercent(segment.percent)})`, cls: valueClass };
+          return { angle: segment.percent * 3.6, lines: [segment.label, ...(value ? [value] : [])], side: segment.side, forceOutside: Boolean(segment.forceOutside) };
+        });
+        const drawn = book.pie({ r: 78, size: 11, slices, order, ticks, title: heading ?? title, titleBox: headingBox, cls: TEXT });
+        const sectors = segments.map((segment, index) => `<path class="source61-e4-sector${solved && segment.highlight ? " is-solved" : ""}" data-segment-label="${esc(segment.label)}" data-segment-percent="${segment.percent}" data-segment-angle="${segment.percent * 3.6}" d="${drawn.geoms[index].d}" fill="${solved && segment.highlight ? "#ffd86b" : colors[index % colors.length]}" style="stroke:#183b56;stroke-width:1px"/>`).join("");
+        const degrees = slices.map((slice, index) => slice.degree ? `<path class="source61-e4-angle-arc" d="${drawn.geoms[index].arcD}" style="fill:none;stroke:#183b56;stroke-width:.8px"/>${book.text(drawn.geoms[index].degreeX, drawn.geoms[index].degreeY, slice.degree, 11, { cls: `${TEXT} ${slice.degreeClass}` })}` : "").join("");
+        const final = answerLine(solved ? resultText : "", drawn.bbox, 0);
+        return book.svg({ cls: "source61-graphs-e4-diagram", bbox: final.bbox, label: title, attrs: graphAttrs(title, segments.map(segment => segment.percent), solved, resultText), body: `<g class="source61-e4-pie" data-chart-title="${esc(title)}">${sectors}</g>${degrees}${drawn.markup}${final.markup}` });
       };
-      const strip = ({ title, segments, solved = false, resultText = "", blank = false }) => {
-        const x = 40, y = 88, width = 600, height = 58;
-        let cursor = 0;
-        const guide = Array.from({ length: 11 }, (_, index) => index * 10).map(value => {
-          const gx = x + width * value / 100;
-          return `<line data-strip-guide="${value}" x1="${gx}" y1="${y - 14}" x2="${gx}" y2="${y + height + 6}" stroke="#9fb0bd" stroke-width="1" stroke-dasharray="2 3"/><text class="source61-e4-readable-text source61-e4-axis-label" x="${gx}" y="${y - 24}" text-anchor="middle" fill="#526b7d" font-size="20">${value}%</text>`;
-        }).join("");
-        const blocks = blank ? "" : segments.map((segment, index) => {
-          const start = cursor;
-          cursor += segment.percent;
-          const sx = x + width * start / 100;
-          const sw = width * segment.percent / 100;
-          const center = sx + sw / 2;
-          return `<rect class="source61-e4-strip-segment${solved && segment.highlight ? " is-solved" : ""}" data-strip-label="${esc(segment.label)}" data-strip-percent="${segment.percent}" x="${sx.toFixed(2)}" y="${y}" width="${sw.toFixed(2)}" height="${height}" fill="${solved && segment.highlight ? "#ffd86b" : colors[index % colors.length]}" stroke="#183b56" stroke-width="2"/><text class="source61-e4-readable-text source61-e4-important-value source61-e4-strip-value" x="${center.toFixed(2)}" y="${y + 34}" text-anchor="middle" fill="#183b56" font-size="22" font-weight="900">${hard && segment.masked && !solved ? "□" : formatPercent(segment.percent)}</text>`;
-        }).join("");
-        const legendRows = Math.ceil(segments.length / 2);
-        const legend = blank ? "" : segments.map((segment, index) => {
-          const column = index % 2;
-          const row = Math.floor(index / 2);
-          const lx = 54 + column * 315;
-          const ly = 177 + row * 31;
-          return `<rect x="${lx}" y="${ly - 12}" width="16" height="16" rx="1" fill="${solved && segment.highlight ? "#ffd86b" : colors[index % colors.length]}" stroke="#183b56" stroke-width="1"/><text class="source61-e4-readable-text source61-e4-category-label" x="${lx + 26}" y="${ly}" text-anchor="start" fill="#183b56" font-size="20" font-weight="800">${esc(segment.label)}</text>`;
-        }).join("");
-        let boundaryCursor = 0;
-        const boundaries = blank ? "" : segments.map(segment => {
-          boundaryCursor += segment.percent;
-          const gx = x + width * boundaryCursor / 100;
-          return `<line data-strip-boundary="${boundaryCursor}" x1="${gx.toFixed(2)}" y1="${y}" x2="${gx.toFixed(2)}" y2="${y + height}" stroke="#183b56" stroke-width="2"/>`;
-        }).join("");
-        const finalY = 177 + legendRows * 31 + 12;
-        const final = solved && resultText ? `<text class="source61-e4-readable-text source61-e4-important-value source61-e4-final-value" x="340" y="${finalY}" text-anchor="middle" fill="#7a5200" font-size="22" font-weight="900">답: ${esc(resultText)}</text>` : "";
-        const svgHeight = blank ? 172 : finalY + (final ? 25 : 8);
-        return `<svg class="geometry-diagram source61-graphs-e4-diagram" style="width:min(680px,100%);height:auto" viewBox="0 0 680 ${svgHeight}" role="img" aria-label="${esc(title)}" data-source61-graphs-e4-structure="${esc(title)}" data-source61-graphs-e4-layout="${layoutKind}" data-source61-graphs-e4-values="${solved ? segments.map(segment => segment.percent).join(",") : ""}" data-phase="${solved ? "answer" : "problem"}"${solved ? ` data-result-highlight="verified" data-final-answer="${esc(resultText)}"` : ""}><rect x="10" y="10" width="660" height="${svgHeight - 20}" rx="6" fill="#f7fafc" stroke="#183b56" stroke-width="2"/><text class="source61-e4-readable-text source61-e4-chart-title" x="340" y="29" text-anchor="middle" fill="#183b56" font-size="24" font-weight="900">${esc(title)}</text>${blocks}${guide}${boundaries}${legend}${final}</svg>`;
+      const strip = ({ title, segments, solved = false, resultText = "", blank = false, axis = false, heading }) => {
+        const width = 340, height = 34;
+        const parts = blank ? [] : segments.map(segment => {
+          const masked = hard && segment.masked && !solved;
+          const value = { t: masked ? "□" : `(${formatPercent(segment.percent)})`, cls: "source61-e4-strip-value" };
+          return { percent: segment.percent, lines: [segment.label, value], outsideLines: masked ? [segment.label, value] : undefined, forceOutside: Boolean(segment.forceOutside), side: segment.side };
+        });
+        const drawn = book.strip({ width, height, size: 11, segments: parts, axis, title: heading ?? title, cls: TEXT });
+        const cells = blank
+          ? `<rect class="source61-e4-strip-blank" x="0" y="0" width="${width}" height="${height}" fill="#ffffff" style="stroke:#183b56;stroke-width:1px"/>`
+          : segments.map((segment, index) => {
+            const geom = drawn.geoms[index];
+            return `<rect class="source61-e4-strip-segment${solved && segment.highlight ? " is-solved" : ""}" data-strip-label="${esc(segment.label)}" data-strip-percent="${segment.percent}" x="${book.fx(geom.x)}" y="0" width="${book.fx(geom.w)}" height="${height}" fill="${solved && segment.highlight ? "#ffd86b" : colors[index % colors.length]}" style="stroke:#183b56;stroke-width:1px"/>`;
+          }).join("");
+        const final = answerLine(solved ? resultText : "", drawn.bbox, width / 2);
+        return book.svg({ cls: "source61-graphs-e4-diagram", bbox: final.bbox, label: title, attrs: graphAttrs(title, segments.map(segment => segment.percent), solved, resultText), body: `${cells}${drawn.markup}${final.markup}` });
       };
       const table = (headers, rows, solved = false) => `<table class="problem-table source61-e4-table" data-phase="${solved ? "answer" : "problem"}"><thead><tr>${headers.map(value => `<th>${esc(value)}</th>`).join("")}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(value => `<td>${value}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
       const fixed = (prompt, answer, solution, problemVisual, answerVisual, values, contract, bridge = "") => {
@@ -31639,12 +31917,12 @@
         const d = consentPools[poolIndex];
         const agreeMax = Math.max(...d.agreeReasons), opposeMax = Math.max(...d.opposeReasons);
         const answer = `${d.total * d.agree / 100 * agreeMax / 100 - d.total * d.oppose / 100 * opposeMax / 100}명`;
-        const main = pie({ title: "찬반 여부", segments: [{ label: "찬성", percent: d.agree }, { label: "반대", percent: d.oppose }] });
-        const p1 = strip({ title: "찬성 이유", segments: agreeLabels.map((label, i) => ({ label, percent: d.agreeReasons[i], masked: i === d.agreeReasons.indexOf(agreeMax) })) });
-        const p2 = strip({ title: "반대 이유", segments: opposeLabels.map((label, i) => ({ label, percent: d.opposeReasons[i] })) });
-        const a1 = pie({ title: "찬반 여부", solved: true, resultText: answer, segments: [{ label: "찬성", percent: d.agree }, { label: "반대", percent: d.oppose }] });
-        const a2 = strip({ title: "찬성 이유", solved: true, segments: agreeLabels.map((label, i) => ({ label, percent: d.agreeReasons[i], highlight: d.agreeReasons[i] === agreeMax })) });
-        const a3 = strip({ title: "반대 이유", solved: true, segments: opposeLabels.map((label, i) => ({ label, percent: d.opposeReasons[i], highlight: d.opposeReasons[i] === opposeMax })) });
+        const main = pie({ title: "찬반 여부", ticks: true, segments: [{ label: "찬성", percent: d.agree, nameOnly: true }, { label: "반대", percent: d.oppose, nameOnly: true }] });
+        const p1 = strip({ title: "찬성 이유", axis: true, segments: agreeLabels.map((label, i) => ({ label, percent: d.agreeReasons[i], masked: i === d.agreeReasons.indexOf(agreeMax) })) });
+        const p2 = strip({ title: "반대 이유", axis: true, segments: opposeLabels.map((label, i) => ({ label, percent: d.opposeReasons[i] })) });
+        const a1 = pie({ title: "찬반 여부", ticks: true, solved: true, resultText: answer, segments: [{ label: "찬성", percent: d.agree }, { label: "반대", percent: d.oppose }] });
+        const a2 = strip({ title: "찬성 이유", axis: true, solved: true, segments: agreeLabels.map((label, i) => ({ label, percent: d.agreeReasons[i], highlight: d.agreeReasons[i] === agreeMax })) });
+        const a3 = strip({ title: "반대 이유", axis: true, solved: true, segments: opposeLabels.map((label, i) => ({ label, percent: d.opposeReasons[i], highlight: d.opposeReasons[i] === opposeMax })) });
         return fixed(`${surveyIntro(d.total)} 가장 많은 사람들이 찬성한 이유는 가장 많은 사람들이 반대한 이유보다 몇 명이 더 많습니까?`, answer, `찬성의 큰 이유는 ${num(d.total * d.agree / 100 * agreeMax / 100)}명, 반대의 큰 이유는 ${num(d.total * d.oppose / 100 * opposeMax / 100)}명입니다. 차는 ${answer}입니다.`, `${main}${p1}${p2}`, `${a1}${a2}${a3}`, [d.total, d.agree, d.oppose, ...d.agreeReasons, ...d.opposeReasons], "circle-strip-difference", `찬성 중 가장 큰 이유에 해당하는 사람은 ${num(d.total * d.agree * agreeMax / 10000)}명입니다.`);
       }
       if (variant === 1) {
@@ -31653,21 +31931,21 @@
         const trafficRate = d.opposeReasons[2];
         const moved = d.total * d.oppose * trafficRate / 10000, oldOther = d.total * d.agree * d.agreeReasons[3] / 10000;
         const newAgree = d.total * d.agree / 100 + moved, newOther = oldOther + moved, answer = `${(newOther * 100 / newAgree).toFixed(2).replace(/0+$/, "").replace(/\.$/, "")}%`;
-        const beforeOppose = strip({ title: "반대 이유", segments: opposeLabels.map((label, index) => ({ label, percent: d.opposeReasons[index], masked: index === 2 })) });
-        const solvedOppose = strip({ title: "이동 전 반대 이유", solved: true, segments: opposeLabels.map((label, index) => ({ label, percent: d.opposeReasons[index], highlight: index === 2 })) });
-        const solvedAfter = strip({ title: "바뀐 뒤 찬성 이유", solved: true, resultText: answer, segments: [{ label: "기타", percent: newOther * 100 / newAgree, highlight: true, text: answer }, { label: "기타 외", percent: 100 - newOther * 100 / newAgree }] });
-        const beforeCircle = (segments, solved = false) => pie({ title: solved ? "이동 전 찬반 여부" : "찬반 여부", solved, segments });
-        const beforeAgree = (solved = false) => strip({ title: solved ? "이동 전 찬성 이유" : "찬성 이유", solved, segments: agreeLabels.map((label, index) => ({ label, percent: d.agreeReasons[index], highlight: solved && index === 3 })) });
-        return fixed(`${surveyIntro(d.total)} 도로를 늘릴 계획을 발표했더니 교통 체증 때문에 반대를 했던 사람들이 모두 찬성 중 기타의 이유로 돌아섰다면 찬성 중 기타의 비율은 몇 %가 되겠습니까?`, answer, `${num(moved)}명이 이동하고, 기타는 ${num(oldOther)}명에서 ${num(newOther)}명이 됩니다. 새 찬성 인원은 ${num(newAgree)}명이므로 ${num(newOther)}÷${num(newAgree)}×100=${answer}입니다.`, `${beforeCircle([{ label: "찬성", percent: d.agree }, { label: "반대", percent: d.oppose }])}${beforeAgree()}${beforeOppose}`, `${beforeCircle([{ label: "찬성", percent: d.agree }, { label: "반대", percent: d.oppose }], true)}${beforeAgree(true)}${solvedOppose}${pie({ title: "바뀐 뒤 찬반 여부", solved: true, segments: [{ label: "찬성", percent: newAgree * 100 / d.total, highlight: true }, { label: "반대", percent: 100 - newAgree * 100 / d.total }] })}${solvedAfter}`, [d.total, d.agree, d.oppose, trafficRate, d.agreeReasons[3], ...d.agreeReasons, ...d.opposeReasons, moved, oldOther, newAgree, newOther], "before-after-percent", `교통 체증을 이유로 든 사람은 ${num(moved)}명입니다.`);
+        const beforeOppose = strip({ title: "반대 이유", axis: true, segments: opposeLabels.map((label, index) => ({ label, percent: d.opposeReasons[index], masked: index === 2 })) });
+        const solvedOppose = strip({ title: "이동 전 반대 이유", axis: true, solved: true, segments: opposeLabels.map((label, index) => ({ label, percent: d.opposeReasons[index], highlight: index === 2 })) });
+        const solvedAfter = strip({ title: "바뀐 뒤 찬성 이유", axis: true, solved: true, resultText: answer, segments: [{ label: "기타", percent: newOther * 100 / newAgree, highlight: true, text: answer }, { label: "기타 외", percent: 100 - newOther * 100 / newAgree }] });
+        const beforeCircle = (segments, solved = false) => pie({ title: solved ? "이동 전 찬반 여부" : "찬반 여부", ticks: true, solved, segments: segments.map(segment => ({ ...segment, nameOnly: true })) });
+        const beforeAgree = (solved = false) => strip({ title: solved ? "이동 전 찬성 이유" : "찬성 이유", axis: true, solved, segments: agreeLabels.map((label, index) => ({ label, percent: d.agreeReasons[index], highlight: solved && index === 3 })) });
+        return fixed(`${surveyIntro(d.total)} 도로를 늘릴 계획을 발표했더니 교통 체증 때문에 반대를 했던 사람들이 모두 찬성 중 기타의 이유로 돌아섰다면 찬성 중 기타의 비율은 몇 %가 되겠습니까?`, answer, `${num(moved)}명이 이동하고, 기타는 ${num(oldOther)}명에서 ${num(newOther)}명이 됩니다. 새 찬성 인원은 ${num(newAgree)}명이므로 ${num(newOther)}÷${num(newAgree)}×100=${answer}입니다.`, `${beforeCircle([{ label: "찬성", percent: d.agree }, { label: "반대", percent: d.oppose }])}${beforeAgree()}${beforeOppose}`, `${beforeCircle([{ label: "찬성", percent: d.agree }, { label: "반대", percent: d.oppose }], true)}${beforeAgree(true)}${solvedOppose}${pie({ title: "바뀐 뒤 찬반 여부", ticks: true, solved: true, segments: [{ label: "찬성", percent: newAgree * 100 / d.total, highlight: true }, { label: "반대", percent: 100 - newAgree * 100 / d.total }] })}${solvedAfter}`, [d.total, d.agree, d.oppose, trafficRate, d.agreeReasons[3], ...d.agreeReasons, ...d.opposeReasons, moved, oldOther, newAgree, newOther], "before-after-percent", `교통 체증을 이유로 든 사람은 ${num(moved)}명입니다.`);
       }
       if (variant === 2) {
         const d = [{ totalMan: 5000, surname: [22, 15, 8, 55], branches: [42, 17, 9, 32] }, { totalMan: 4000, surname: [25, 10, 12, 53], branches: [40, 20, 15, 25] }, { totalMan: 5000, surname: [20, 15, 10, 55], branches: [45, 20, 12, 23] }][poolIndex];
         const kim = d.surname[0];
         const answer = `${d.totalMan * kim / 100 * (d.branches[0] - d.branches[2]) / 100}만명`;
-        const circle = (segments, solved = false) => pie({ title: "우리나라 성씨별 사람 수", solved, segments });
+        const circle = (segments, solved = false) => pie({ title: "우리나라 성씨별 사람 수", ticks: true, solved, segments });
         const surnameLabels = ["김씨", "이씨", "박씨", "기타"];
-        const surnameSegments = surnameLabels.map((label, index) => ({ label, percent: d.surname[index], masked: index === 0 }));
-        const stripGraph = solved => strip({ title: "김씨의 본관별 사람 수", solved, segments: [{ label: "김해 김씨", percent: d.branches[0], highlight: solved }, { label: "경주 김씨", percent: d.branches[1] }, { label: "광산 김씨", percent: d.branches[2], highlight: solved }, { label: "기타", percent: d.branches[3] }] });
+        const surnameSegments = surnameLabels.map((label, index) => ({ label, percent: d.surname[index], masked: index === 0, forceOutside: index === 1 || index === 2, side: index === 1 || index === 2 ? "right" : undefined }));
+        const stripGraph = solved => strip({ title: "김씨의 본관별 사람 수", axis: true, solved, segments: [{ label: "김해 김씨", percent: d.branches[0], highlight: solved }, { label: "경주 김씨", percent: d.branches[1], forceOutside: true }, { label: "광산 김씨", percent: d.branches[2], highlight: solved, forceOutside: true }, { label: "기타", percent: d.branches[3] }] });
         return fixed(`우리나라 사람은 약 ${d.totalMan}만 명입니다. 김씨 중 김해 김씨와 광산 김씨의 사람 수 차를 구하세요.`, answer, `김씨는 ${d.totalMan}만×${kim}%이고, 두 본관의 비율 차는 ${d.branches[0]}-${d.branches[2]}=${d.branches[0] - d.branches[2]}%입니다. 따라서 차는 ${answer}입니다.`, `${circle(surnameSegments)}${stripGraph(false)}`, `${circle(surnameSegments, true)}${stripGraph(true)}`, [d.totalMan, ...d.surname, ...d.branches], "population-difference", `김씨는 약 ${num(d.totalMan * kim / 100)}만 명입니다.`);
       }
       if (variant === 3) {
@@ -31687,8 +31965,8 @@
         const names = ["소설", "참고서", "위인전", "시집", "기타"];
         const answer = names.map((name, i) => `${name} ${after[i]}%`).join(", ");
         const original = pie({ title: "1학기 학급 문고의 종류별 권수", segments: names.map((label, i) => ({ label, percent: d.before[i], masked: i === 0 })) });
-        const blank = strip({ title: "2학기 학급 문고의 종류별 권수", segments: [], blank: true });
-        const completed = strip({ title: "2학기 학급 문고의 종류별 권수", solved: true, resultText: answer, segments: names.map((label, i) => ({ label, percent: after[i], highlight: i === 2 })) });
+        const blank = strip({ title: "2학기 학급 문고의 종류별 권수", axis: true, segments: [], blank: true });
+        const completed = strip({ title: "2학기 학급 문고의 종류별 권수", axis: true, solved: true, resultText: answer, segments: names.map((label, i) => ({ label, percent: after[i], highlight: i === 2 })) });
         return fixed(`다음 그림은 시우네 학급 문고의 종류를 1학기에 조사하여 나타낸 원그래프입니다. 2학기에 소설책의 반을 위인전으로 교체했을 때, 2학기 학급 문고의 종류를 띠그래프로 나타내어 보세요. (단, 1학기와 2학기의 학급 문고의 수는 같습니다.)`, answer, `학급 문고의 수가 같으므로 비율로 계산합니다. 소설은 ${d.before[0]}%의 반인 ${after[0]}%가 되고, 위인전은 ${d.before[2]}%+${after[0]}%=${after[2]}%가 됩니다. 2학기 띠그래프는 ${answer}입니다.`, `${original}${blank}`, `${pie({ title: "1학기 학급 문고의 종류별 권수", solved: true, segments: names.map((label, i) => ({ label, percent: d.before[i] })) })}${completed}`, [...d.before, ...after], "ordered-percent-list", `소설 책에서 바꾼 비율은 전체의 ${after[0]}%입니다.`);
       }
       if (variant === 5) {
@@ -31704,7 +31982,7 @@
         const answer = `${d.count * 10000 / (d.gifts[2] * d.toys[1])}명`;
         const giftNames = ["휴대전화", "게임기", "장난감", "기타"], toyNames = ["로봇", "팽이", "큐브", "기타"];
         const gifts = giftNames.map((label, index) => ({ label, percent: d.gifts[index], masked: index === 2, highlight: index === 2 }));
-        const toys = toyNames.map((label, index) => ({ label, percent: d.toys[index], highlight: index === 1 }));
+        const toys = toyNames.map((label, index) => ({ label, percent: d.toys[index], highlight: index === 1, forceOutside: index === 2 }));
         return fixed(`팽이를 받고 싶은 학생이 ${d.count}명일 때 전체 학생 수를 구하세요.`, answer, `팽이는 전체의 ${d.gifts[2]}%×${d.toys[1]}%=${d.gifts[2] * d.toys[1] / 100}%입니다. 전체 학생 수는 ${d.count}÷${d.gifts[2] * d.toys[1] / 100}=${answer}입니다.`, `${strip({ title: "받고 싶은 선물별 학생 수", segments: gifts })}${pie({ title: "장난감 종류별 학생 수", segments: toys })}`, `${strip({ title: "받고 싶은 선물별 학생 수", solved: true, segments: gifts })}${pie({ title: "장난감 종류별 학생 수", solved: true, resultText: answer, segments: toys })}`, [...d.gifts, ...d.toys, d.count], "nested-percent-count", `팽이를 고른 학생은 전체의 ${d.gifts[2] * d.toys[1] / 100}%입니다.`);
       }
       if (variant === 7) {
@@ -31719,18 +31997,18 @@
         if (new Set(scoreCounts.map(item => item.score)).size !== scoreCounts.length) throw new Error(`${sourceItemId}: 점수 행이 겹칩니다.`);
         const average = scoreCounts.reduce((sum, item) => sum + item.count * item.score, 0) / d.total;
         const answer = `${average}점`;
-        const segments = [{ label: "3문제 모두 틀린 학생", percent: d.angles[0] / 3.6, display: `${d.angles[0]}°`, highlight: true, showInChart: true }, { label: "1문제 맞힌 학생", percent: d.angles[1] / 3.6, display: `${d.angles[1]}°`, showInChart: true }, { label: "2문제 맞힌 학생", percent: d.angles[2] / 3.6, display: `${d.angles[2]}°`, showInChart: true }, { label: "3문제 맞힌 학생", percent: d.angles[3] / 3.6, display: `${d.angles[3]}°`, masked: true, showInChart: true }];
+        const segments = [{ label: "3문제 모두 틀린 학생", nameLines: ["3문제 모두", "틀린 학생"], side: "left", percent: d.angles[0] / 3.6, display: `${d.angles[0]}°`, degree: true, highlight: true }, { label: "1문제 맞힌 학생", nameLines: ["1문제", "맞힌 학생"], percent: d.angles[1] / 3.6, display: `${d.angles[1]}°`, degree: true }, { label: "2문제 맞힌 학생", nameLines: ["2문제", "맞힌 학생"], percent: d.angles[2] / 3.6, display: `${d.angles[2]}°`, degree: true }, { label: "3문제 맞힌 학생", nameLines: ["3문제", "맞힌 학생"], percent: d.angles[3] / 3.6, display: `${d.angles[3]}°`, degree: true, masked: true, hideValue: true }]; // 원본: 3문제 맞힌 학생 조각의 각은 적혀 있지 않음
         // 원문 표(가로): 점수 0, 6, 8, 12, ㉮, ㉯, 합계 / 학생 수 8, 8, ㉰, 12, ㉱, ㉲, 80
         if (scoreCounts.some((item, index) => item.score !== scoreValues[index])) throw new Error(`${sourceItemId}: 점수 열 순서가 원문 표와 다릅니다.`);
         const scoreHead = solved => ["점수", ...scoreValues.map((score, index) => solved || index < 4 ? String(score) : ["㉮", "㉯"][index - 4]), "합계"];
         const countRow = solved => ["학생 수", ...counts.map((count, index) => solved || ![2, 4, 5].includes(index) ? String(count) : { 2: "㉰", 4: "㉱", 5: "㉲" }[index]), String(d.total)];
-        const visual = solved => `${pie({ title: "시험 결과", solved, resultText: solved ? answer : "", segments })}${table(scoreHead(solved), [countRow(solved)], solved)}`;
+        const visual = solved => `${pie({ title: "시험 결과", headingBox: true, order: [0, 2, 3, 1], solved, resultText: solved ? answer : "", segments })}${table(scoreHead(solved), [countRow(solved)], solved)}`;
         return fixed(`${d.total}명의 학생이 3문제의 시험을 보고 난 후 평균 점수를 구하려고 합니다. 1번 문제는 ${d.points[0]}점, 2번 문제는 ${d.points[1]}점, 3번 문제는 ${d.points[2]}점일 때, 다음 원그래프와 표를 보고 학생들의 평균 점수를 구하세요.`, answer, `원그래프에서 각 구간의 학생 수는 ${d.angles.map(angle => `${d.total}×${angle}÷360=${d.total * angle / 360}`).join(", ")}(명)입니다. 두 문제를 맞히면 ${scoreValues[3]}점 또는 ㉮=${d.points[1]}+${d.points[2]}=${scoreValues[4]}(점), 세 문제를 모두 맞히면 ㉯=${scoreValues[5]}(점)이고, ㉰=${groups[1]}−${counts[1]}=${counts[2]}, ㉱=${groups[2]}−${counts[3]}=${counts[4]}, ㉲=${counts[5]}입니다. (점수)×(학생 수)를 모두 더한 ${scoreCounts.reduce((sum, item) => sum + item.count * item.score, 0)}점을 ${d.total}명으로 나누면 평균은 ${average}점입니다.`, visual(false), visual(true), [d.total, ...d.angles, ...d.points, ...counts, average], "circle-weighted-average", `전체 학생은 ${d.total}명입니다.`);
       }
       const d = [{ male: 52, female: 48, maleItem: 104, femaleItem: 72, femaleRate: 24 }, { male: 55, female: 45, maleItem: 99, femaleItem: 54, femaleRate: 20 }, { male: 48, female: 52, maleItem: 72, femaleItem: 65, femaleRate: 25 }][poolIndex];
       const femaleTotal = d.femaleItem * 100 / d.femaleRate, total = femaleTotal * 100 / d.female, maleTotal = total * d.male / 100, answer = `${(d.maleItem * 100 / maleTotal).toFixed(2).replace(/0+$/, "").replace(/\.$/, "")}%`;
-      const gender = solved => pie({ title: "남·여학생 수", solved, segments: [{ label: "남학생", percent: d.male }, { label: "여학생", percent: d.female, highlight: solved }] });
-      const products = solved => strip({ title: "여학생이 좋아하는 상표", solved, resultText: solved ? answer : "", segments: [{ label: "가 상표", percent: 34 }, { label: "나 상표", percent: d.femaleRate, masked: true, highlight: true }, { label: "다 상표", percent: 20 }, { label: "라 상표", percent: 12 }, { label: "기타", percent: 100 - 34 - d.femaleRate - 20 - 12 }] });
+      const gender = solved => pie({ title: "남·여학생 수", heading: "〈남, 여 학생 수〉", solved, segments: [{ label: "남학생", percent: d.male }, { label: "여학생", percent: d.female, highlight: solved }] });
+      const products = solved => strip({ title: "여학생이 좋아하는 상표", heading: "〈여학생이 좋아하는 상표〉", solved, resultText: solved ? answer : "", segments: [{ label: "가 상표", percent: 34 }, { label: "나 상표", percent: d.femaleRate, masked: true, highlight: true }, { label: "다 상표", percent: 20 }, { label: "라 상표", percent: 12 }, { label: "기타", percent: 100 - 34 - d.femaleRate - 20 - 12 }] });
       return fixed(`나 상표를 좋아하는 학생은 남학생 ${d.maleItem}명, 여학생 ${d.femaleItem}명입니다. 남학생 중 나 상표를 좋아하는 학생의 비율을 구하세요.`, answer, `여학생 전체는 ${d.femaleItem}÷${d.femaleRate}%=${num(femaleTotal)}명, 전체는 ${num(total)}명, 남학생은 ${num(maleTotal)}명입니다. 따라서 ${d.maleItem}÷${num(maleTotal)}×100=${answer}입니다.`, `${gender(false)}${products(false)}`, `${gender(true)}${products(true)}`, [d.male, d.female, d.maleItem, d.femaleItem, d.femaleRate, femaleTotal, total, maleTotal], "gender-nested-percent", `여학생은 ${num(femaleTotal)}명입니다.`);
     },
   };
