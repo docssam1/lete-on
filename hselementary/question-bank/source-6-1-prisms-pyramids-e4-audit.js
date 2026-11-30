@@ -285,7 +285,8 @@ function checkTopology(variant, generated, evidence) {
     check(allAttrs(answer, "data-solid-face", "truncated-pyramid") === faces, "잘라 낸 각뿔의 실제 면 요소 수가 공식과 다릅니다.");
     check(allAttrs(answer, "data-solid-edge", "truncated-pyramid") === edges, "잘라 낸 각뿔의 실제 모서리 요소 수가 공식과 다릅니다.");
     check(allAttrs(answer, "data-solid-vertex", "truncated-pyramid") === vertices, "잘라 낸 각뿔의 실제 꼭짓점 요소 수가 공식과 다릅니다.");
-    check(countClass(prompt, "source61-e4-cut-mark") === 4 * n, "문제 그림의 삼등분점 수가 각 모서리와 맞지 않습니다.");
+    // 2026-11-30: 원본 예제 4-2 문제 그림은 자르기 전 각뿔만 있으므로 문제에는 삼등분점 표시가 없어야 한다.
+    check(countClass(prompt, "source61-e4-cut-mark") === 0, "문제 그림에 원본에 없는 삼등분점 표시가 있습니다.");
     return;
   }
   if (variant === 2) {

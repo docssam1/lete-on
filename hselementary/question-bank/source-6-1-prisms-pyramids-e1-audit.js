@@ -193,7 +193,8 @@ for (let variant = 0; variant < sourceIds.length; variant += 1) {
           const areaGa = parsed.values[4];
           check(generated.prompt.includes("source61-triangular-prism-net") && generated.answerVisual.includes("source61-triangular-prism-net"), "삼각기둥 전개도가 문제와 답에 없습니다.");
           check(generated.prompt.includes('data-point-order="ㄷ,ㄴ,ㅊ,ㅈ / ㄹ,ㅁ,ㅅ,ㅇ / apex ㄱ,ㅂ"'), "원문 점 배치 정보가 없습니다.");
-          check(generated.prompt.includes(`data-area-ga="${areaGa}"`) && generated.prompt.includes("source61-net-given-area") && generated.prompt.includes(`>${areaGa}cm²</text>`), "가의 넓이가 전개도의 가 면에 표시되지 않았습니다.");
+          // 2026-11-30: 원본 Mission 5 전개도에는 가의 넓이 글자가 없으므로 문제 그림에는 넓이를 쓰지 않는다(답 그림에만).
+          check(generated.prompt.includes(`data-area-ga="${areaGa}"`) && !generated.prompt.includes(`>${areaGa}cm²</text>`), "문제 그림의 가 면에 원본에 없는 넓이 글자가 있습니다.");
           check(!/공통 높이|data-common-height|H=/.test(generated.prompt), "문제에 공통 높이 또는 H가 노출되었습니다.");
           check(generated.prompt.includes("data-target-edge-orientation=\"horizontal\"") && generated.prompt.includes('data-target-edge="ㄴㅊ"'), "문제의 ㄴㅊ 수평 대상 변 표시가 없습니다.");
           check(generated.prompt.includes("math-mixed-number"), "문제의 비가 대분수 표시가 아닙니다.");
