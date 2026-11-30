@@ -26,8 +26,10 @@
     const attrs = 'fill="none" stroke="#29251f" stroke-width="2.2"';
     const dim = 'fill="none" stroke="#71695c" stroke-width="1.35"';
     const text = (x, y, value, klass = "dimension") => `<text class="source52-p48e12-${klass}" x="${x}" y="${y}">${value}</text>`;
-    const top = `<g class="source52-p48e12-view"><rect x="72" y="58" width="216" height="72" ${attrs}/><path d="M72 150v10 M288 150v10 M72 156h216 M300 58h17 M300 130h17 M310 58v72" ${dim}/><path d="m78 153-6 3 6 3 M282 153l6 3-6 3 M307 64l3-6 3 6 M307 124l3 6 3-6" ${dim}/>${text(180,181,"12cm")}${text(337,99,"4cm")}${text(180,224,"위","view-label")}</g>`;
-    const side = `<g class="source52-p48e12-view"><rect x="475" y="22" width="72" height="180" ${attrs}/><path d="M475 213v10 M547 213v10 M475 219h72 M559 22h17 M559 202h17 M569 22v180" ${dim}/><path d="m481 216-6 3 6 3 M541 216l6 3-6 3 M566 28l3-6 3 6 M566 196l3 6 3-6" ${dim}/>${text(511,244,"4cm")}${text(596,116,"10cm")}${text(511,275,"옆","view-label")}</g>`;
+    // 교재처럼 길이는 변 바깥쪽 점선 호 위에 쓴다(옆 그림 10cm 호는 figure-dimension-arcs.js가 덧그린다).
+    const arc = (x1, y1, x2, y2, bulge) => { const L = Math.hypot(x2 - x1, y2 - y1), nx = (y2 - y1) / L, ny = -(x2 - x1) / L; return `<path d="M${x1} ${y1} Q${(x1 + x2) / 2 + nx * bulge * 2} ${(y1 + y2) / 2 + ny * bulge * 2} ${x2} ${y2}" fill="none" stroke="#222" stroke-width="1" stroke-dasharray="4 3"/>`; };
+        const top = `<g class="source52-p48e12-view"><rect x="72" y="58" width="216" height="72" ${attrs}/>${arc(288, 130, 72, 130, 16)}${arc(288, 58, 288, 130, 9)}${text(180,152,"12cm").replace("<text ", '<text style="paint-order:stroke;stroke:#fff;stroke-width:6px" ')}${text(328,100,"4cm")}${text(180,214,"위","view-label")}</g>`;
+    const side = `<g class="source52-p48e12-view"><rect x="475" y="22" width="72" height="180" ${attrs}/>${text(511,234,"4cm")}${text(594,118,"10cm")}${text(511,272,"옆","view-label")}</g>`;
     if (mobile) {
       return `<div class="source52-p48e12-mobile"><svg viewBox="40 38 330 205" role="img" aria-label="위에서 본 직육면체: 가로 12cm, 세로 4cm" xmlns="http://www.w3.org/2000/svg">${top}</svg><svg viewBox="450 6 190 284" role="img" aria-label="옆에서 본 직육면체: 가로 4cm, 높이 10cm" xmlns="http://www.w3.org/2000/svg">${side}</svg></div>`;
     }

@@ -55,7 +55,7 @@
   }
 
   function diagram({ solution = false, compact = false } = {}) {
-    return `<div class="source52-p55m3-diagram ${compact ? "is-compact" : "is-wide"}"><section class="source52-p55m3-figure"><h4>전개도</h4>${netSvg({ solution, compact })}</section><div class="source52-p55m3-arrow" aria-hidden="true">→</div><section class="source52-p55m3-figure"><h4>쌓은 모양</h4>${stackSvg({ solution, compact })}</section></div>`;
+    return `<div class="source52-p55m3-diagram ${compact ? "is-compact" : "is-wide"}"><section class="source52-p55m3-figure">${netSvg({ solution, compact })}</section><div class="source52-p55m3-arrow" aria-hidden="true">→</div><section class="source52-p55m3-figure">${stackSvg({ solution, compact })}</section></div>`;
   }
 
   function verifyModel() {

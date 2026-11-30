@@ -46,7 +46,8 @@
       edge(frontRight, frontBottom, frontLeft, frontBottom), edge(frontLeft, frontBottom, frontLeft, frontTop),
       edge(frontLeft, frontTop, backLeft, backTop), edge(backLeft, backTop, backRight, backTop)
     ].join("");
-    return `<svg class="source52-p49m4-diagram" viewBox="0 0 430 245" role="img" aria-label="그어진 선을 따라 가로 세 칸, 높이 세 칸, 깊이 세 칸으로 나뉜 직육면체" xmlns="http://www.w3.org/2000/svg"><g>${lines.join("")}${outline}</g></svg>`;
+    // 교재 그림은 바깥 모서리와 격자선 굵기가 같다(바깥선 강조 없음).
+    return `<svg class="source52-p49m4-diagram" viewBox="0 0 430 245" role="img" aria-label="그어진 선을 따라 가로 세 칸, 높이 세 칸, 깊이 세 칸으로 나뉜 직육면체" xmlns="http://www.w3.org/2000/svg"><g>${lines.join("")}${outline.replace(/class="source52-p49m4-outline"/g, 'class="source52-p49m4-outline" style="stroke-width:1.7"')}</g></svg>`;
   }
 
   function makeQuestion() {
