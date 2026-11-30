@@ -31,14 +31,14 @@
     {
       "path": "work/quantity-relations/catalog-preview.css",
       "storedPath": "runtime/work/quantity-relations/catalog-preview.css",
-      "bytes": 13349,
-      "sha256": "b1e6f07c7392f4cb727defa89c5b4f916f3982c1c1dc3d5998982193bbe90971"
+      "bytes": 13735,
+      "sha256": "be797db044c7dab6b3f12a089f3de76e3fd56485f40f3b71df8616e4de290a9a"
     },
     {
       "path": "work/quantity-relations/catalog-preview.js",
       "storedPath": "runtime/work/quantity-relations/catalog-preview.js",
-      "bytes": 39937,
-      "sha256": "f6b994866639299a792f8fd3fa7f79eb9fcca7a44796c8fe892e9bc7a7a4d5b9"
+      "bytes": 41006,
+      "sha256": "b3930244e9831d3e02560730b13bd3fd4be7acfae1455cc1a84dcd3a11083815"
     },
     {
       "path": "work/quantity-relations/crossbook-alignment-ui.js",
@@ -157,8 +157,8 @@
     {
       "path": "work/quantity-relations/render-crossbook-bank.py",
       "storedPath": "runtime/work/quantity-relations/render-crossbook-bank.py",
-      "bytes": 27068,
-      "sha256": "4d1269b1e9d52119c862e914c76fc548160ed15dedab8e52989ccb3978436a47"
+      "bytes": 27470,
+      "sha256": "82dcc266155378574fa1f4f27a71ac92e8dfc1f545cebe3585d4220da6f2f158"
     },
     {
       "path": "work/quantity-relations/reviewed-native-ui.js",
