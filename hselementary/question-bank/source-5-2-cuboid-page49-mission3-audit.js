@@ -38,8 +38,10 @@ assert.match(generated.prompt, /매듭을 묶는 데 16cm씩/);
 assert.equal((generated.prompt.match(/<g class="source52-p49m3-knot"/g) || []).length, 3, "question diagram shows the three source knots");
 assert.match(generated.prompt, /data-loop-count="3" data-wraps-per-loop="2"/);
 assert(!generated.prompt.includes("source52-p49m3-hidden"), "hidden rear edges do not cross the front face");
-assert(generated.prompt.includes('M359 329 469 249'), "depth dimension follows the receding edge");
-for (const path of ["M95 250H345L455 170", "M150 145H400V275", "M220 315V185L330 105"]) assert(generated.prompt.includes(path), "only visible tape segments are drawn");
+// 2026-11-30 원본처럼 길이를 점선 호로 바꿈: 세로(24cm) 호가 뒤로 가는 모서리를 따라간다.
+assert(generated.prompt.includes('M450 290 Q'), "depth dimension follows the receding edge");
+// 2026-11-30 원본 비율(높이 35 > 가로 30)로 다시 그려 테이프 선 좌표가 바뀜.
+for (const path of ["M100 260H340L450 150", "M155 65H395V345", "M220 400V120L330 10"]) assert(generated.prompt.includes(path), "only visible tape segments are drawn");
 assert.doesNotMatch(generated.prompt, /760cm|data-source-answer/, "answer stays out of the prompt");
 for (const phrase of ["130cm", "118cm", "108cm", "712cm", "48cm", "760cm"]) assert(generated.solution.includes(phrase), `solution includes ${phrase}`);
 assert.equal((generated.solution.match(/<g class="source52-p49m3-knot"/g) || []).length, 3);

@@ -44,10 +44,12 @@
     const outline = [line(left, top, right, top), line(right, top, right, bottom), line(right, top, backRight, backTop), line(backRight, backTop, backRight, backBottom),
       line(backRight, backBottom, right, bottom), line(right, bottom, left, bottom), line(left, bottom, left, top),
       line(left, top, backLeft, backTop), line(backLeft, backTop, backRight, backTop)].join("");
+    // 교재처럼 5cm는 앞 밑변, 3cm는 오른쪽 아래 뒤로 가는 모서리, 1cm는 뒤 오른쪽 세로 모서리 바깥 점선 호로 나타낸다.
+    const arc = (x1, y1, x2, y2, bulge) => { const L = Math.hypot(x2 - x1, y2 - y1), nx = (y2 - y1) / L, ny = -(x2 - x1) / L; return `<path d="M${x1} ${y1} Q${(x1 + x2) / 2 + nx * bulge * 2} ${(y1 + y2) / 2 + ny * bulge * 2} ${x2} ${y2}" style="fill:none;stroke:#222;stroke-width:1;stroke-dasharray:4 3"/>`; };
     const dimensions = `<g class="source52-p49m5-dimensions">
-      <line x1="${left}" y1="${bottom + 15}" x2="${right}" y2="${bottom + 15}"/><line x1="${left}" y1="${bottom + 8}" x2="${left}" y2="${bottom + 22}"/><line x1="${right}" y1="${bottom + 8}" x2="${right}" y2="${bottom + 22}"/><text x="${left + frontW / 2}" y="${bottom + 36}" text-anchor="middle">5cm</text>
-      <line x1="${right + 12}" y1="${top - 2}" x2="${backRight + 12}" y2="${backTop - 2}"/><text x="${right + 62}" y="${backTop - 9}" text-anchor="middle">3cm</text>
-      <line x1="${backRight + 17}" y1="${backTop}" x2="${backRight + 17}" y2="${backBottom}"/><text x="${backRight + 29}" y="${(backTop + backBottom) / 2 + 4}">1cm</text>
+      ${arc(right, bottom, left, bottom, 13)}<rect x="${left + frontW / 2 - 24}" y="${bottom + 4}" width="48" height="22" style="fill:#fff;stroke:none"/><text x="${left + frontW / 2}" y="${bottom + 22}" text-anchor="middle">5cm</text>
+      ${arc(backRight, backBottom, right, bottom, 10)}<text x="${(right + backRight) / 2 + 34}" y="${(bottom + backBottom) / 2 + 22}" text-anchor="middle">3cm</text>
+      ${arc(backRight, backTop, backRight, backBottom, 8)}<text x="${backRight + 20}" y="${(backTop + backBottom) / 2 + 6}">1cm</text>
     </g>`;
     return `<svg class="source52-p49m5-diagram" viewBox="0 0 452 235" role="img" aria-label="5cm, 3cm, 1cm 변의 길이를 가진 직육면체 한 개" xmlns="http://www.w3.org/2000/svg"><g>${outline}</g>${dimensions}</svg>`;
   }

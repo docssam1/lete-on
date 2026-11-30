@@ -48,7 +48,8 @@
   function figures({ answer = false } = {}) {
     return `<div class="source52-p55m6-figures">${["square", "zigzag"].map(name => {
       const shape = shapes[name];
-      return `<figure class="source52-p55m6-figure"><figcaption>${shape.label}</figcaption>${shapeSvg(name)}${answer ? `<p class="source52-p55m6-contact">맞닿은 눈: ${shape.contacts.join(" + ")} = ${shape.contactSum}</p><p class="source52-p55m6-outer">겉면의 눈의 합 최댓값 <strong>${shape.outerMax}</strong></p>` : ""}</figure>`;
+      // 2026-11-30 원본 문제 그림에는 모양 이름표·테두리 상자가 없다(풀이 그림에만 이름표).
+      return `<figure class="source52-p55m6-figure"${answer ? "" : ' style="border:0;background:none;box-shadow:none"'}>${answer ? `<figcaption>${shape.label}</figcaption>` : ""}${shapeSvg(name)}${answer ? `<p class="source52-p55m6-contact">맞닿은 눈: ${shape.contacts.join(" + ")} = ${shape.contactSum}</p><p class="source52-p55m6-outer">겉면의 눈의 합 최댓값 <strong>${shape.outerMax}</strong></p>` : ""}</figure>`;
     }).join("")}</div>`;
   }
 
