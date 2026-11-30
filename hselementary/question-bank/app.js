@@ -843,6 +843,44 @@
     return container.innerHTML;
   }
 
+  // 2026-11-30 원장님 기준: 문제 그림은 책처럼 흑백·가는 선. 그림마다 가장 많이 쓴 선 굵기를 1.2로 맞추고
+  // 나머지 선은 같은 비율로 줄인다(강조된 굵은 선은 2.6 이상 유지). 문제 글에 색 이름이 나오면 색을 그대로 둔다.
+  const FIGURE_COLOR_WORDS = /(빨간|빨강|파란|파랑|노란|노랑|초록|녹색|주황|보라|분홍|하늘색)/;
+  function thinFigureLines(svg) {
+    if (svg.parentElement?.closest("svg")) return;
+    const shapes = [...svg.querySelectorAll("line,path,polyline,polygon,rect,circle,ellipse")];
+    const widths = shapes.map(shape => {
+      const style = getComputedStyle(shape);
+      return style.stroke === "none" ? 0 : parseFloat(style.strokeWidth) || 0;
+    });
+    const counts = new Map();
+    widths.forEach(width => {
+      if (width <= 0) return;
+      const key = Math.round(width * 10) / 10;
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+    if (!counts.size) return;
+    const base = [...counts].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0];
+    if (base <= 1.3) return;
+    const factor = 1.2 / base;
+    shapes.forEach((shape, index) => {
+      const width = widths[index];
+      if (width <= 0) return;
+      // 기본 선보다 눈에 띄게 굵은 선은 문제의 "굵은 선"·외곽 강조이므로 2.6 이상으로 남긴다.
+      const next = width > base * 1.4 ? Math.max(width * factor, Math.min(width, 2.6)) : width * factor;
+      shape.style.setProperty("stroke-width", next.toFixed(2), "important");
+    });
+  }
+
+  function bookStyleProblemFigures(root) {
+    root.querySelectorAll(".question-item").forEach(item => {
+      const prompt = item.querySelector(".question-prompt");
+      if (!prompt || !prompt.querySelector("svg")) return;
+      if (FIGURE_COLOR_WORDS.test(prompt.textContent)) item.dataset.colorFigure = "true";
+      prompt.querySelectorAll("svg").forEach(thinFigureLines);
+    });
+  }
+
   function renderProblems() {
     $("problemView").innerHTML = paginateProblems(state.questions).map(({ questions: page, paired, fourUp }, pageIndex) => `<section class="print-page${paired ? " print-page--paired" : page.length === 1 ? " print-page--single" : ""}${fourUp ? " print-page--four-up" : ""}">
       <div class="page-label">문제 ${pageIndex + 1}</div>
@@ -852,6 +890,7 @@
         ${question.type.id === "5-2-u5-e1-exploration" ? `<div class="answer-line p48ex1-answers" aria-label="각 물음의 답"><span>①</span><span>②</span><span>③</span><span>④</span><span>⑤</span><span>⑥</span></div>` : '<div class="answer-line">답</div>'}
       </article>`).join("")}</div>${watermark()}
     </section>`).join("");
+    bookStyleProblemFigures($("problemView"));
   }
 
   function renderSolutions() {
