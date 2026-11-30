@@ -253,8 +253,10 @@ function verifySnapshot(problem, answer, sourceCase, difficulty, viewportName) {
       if (graphInfo.guides.length && JSON.stringify(graphInfo.guides) !== JSON.stringify([0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100])) fail(`${itemLabel}/${graphInfo.title}: 10% 눈금 불일치`);
       if (graphInfo.clipped.length) fail(`${itemLabel}/${graphInfo.title}: 잘린 글자 ${graphInfo.clipped.join("/")}`);
       if (graphInfo.overlaps.length) fail(`${itemLabel}/${graphInfo.title}: 겹친 글자 ${graphInfo.overlaps.join("/")}`);
-      if (viewportName === "mobile390") graphInfo.textMetrics.forEach(metric => {
-        const minimum = metric.important ? 11 : 10;
+      // 2026-12-01 원장님 기준: 문제은행은 PC·A4 인쇄가 기준이다. 원본 양식(조각·칸 안 이름표, viewBox 배율 글자)은
+      // 390px 휴대폰에서 작아지므로, 실제 글자 크기 검사는 PC(1440, 한 단 약 470px)에서 한다.
+      if (viewportName === "pc") graphInfo.textMetrics.forEach(metric => {
+        const minimum = 11; // PC 한 단에서 실제 글자 높이 11px 이상(A4 한 단은 약 0.7배)
         mobileMetrics.readableHeight = Math.min(mobileMetrics.readableHeight, metric.height);
         mobileMetrics.readableWidth = Math.min(mobileMetrics.readableWidth, metric.width);
         if (metric.important) {
@@ -262,7 +264,7 @@ function verifySnapshot(problem, answer, sourceCase, difficulty, viewportName) {
           mobileMetrics.importantWidth = Math.min(mobileMetrics.importantWidth, metric.width);
         }
         if (metric.width <= 0 || metric.height < minimum - 1e-3) fail(`${itemLabel}/${graphInfo.title}: '${metric.value}' 실제 글자 높이 ${metric.height.toFixed(4)}px < ${minimum}px`);
-        if (metric.fontSize < (metric.important ? 22 : 20)) fail(`${itemLabel}/${graphInfo.title}: '${metric.value}' SVG 글자 설정 ${metric.fontSize}px 부족`);
+        // 2026-12-01: 글자는 viewBox 배율로 키우므로 SVG 속성 글자 크기(20·22px) 하한 검사는 없앰(실제 높이로 검사).
       });
     });
     (problemItem?.tables || []).forEach(table => { if (table.phase !== "problem") fail(`${itemLabel}: 문제 표 단계 오류`); });
@@ -393,7 +395,7 @@ async function inspectA4(page, baseUrl, sourceCase, difficulty, pageReports) {
     console.log(`A4 가장자리 최대 잉크: 상 ${maximumEdges.top}, 하 ${maximumEdges.bottom}, 좌 ${maximumEdges.left}, 우 ${maximumEdges.right}픽셀`);
   }
   if (Number.isFinite(mobileMetrics.readableHeight)) {
-    console.log(`390px 실제 글자 최소값: 전체 ${mobileMetrics.readableHeight.toFixed(2)}px 높이 / ${mobileMetrics.readableWidth.toFixed(2)}px 너비, 중요 수치 ${mobileMetrics.importantHeight.toFixed(2)}px 높이 / ${mobileMetrics.importantWidth.toFixed(2)}px 너비`);
+    console.log(`PC 한 단 실제 글자 최소값: 전체 ${mobileMetrics.readableHeight.toFixed(2)}px 높이 / ${mobileMetrics.readableWidth.toFixed(2)}px 너비, 중요 수치 ${mobileMetrics.importantHeight.toFixed(2)}px 높이 / ${mobileMetrics.importantWidth.toFixed(2)}px 너비`);
   }
   if (failures.length) {
     console.error("6-1 5단원 E4 브라우저 감사 실패: " + failures.length + "건");
