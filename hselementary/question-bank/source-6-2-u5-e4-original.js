@@ -51,8 +51,8 @@ function figEx1(){const r=60,s2=r*Math.SQRT2,h=r/Math.SQRT2,O=[72,100];
  const star=`M${P(G)} ${arc(Cb,r,G,N)} ${arc(Cr,r,N,D)} ${arc(Ct,r,D,L)} ${arc(Cl,r,L,G)} Z`;
  const circ=`<circle cx="${r2(Cr[0])}" cy="${r2(Cr[1])}" r="${r}"`;
  return svg('0 28 240 146',`<path d="${star}" ${SH}/>${circ} ${SH}/><path d="${star}" ${ST}/>${circ} ${ST}/>`+
-  // 원본 그림처럼 대각선 ㄱㄷ, ㄴㄹ과 두 대각선이 만나는 곳의 직각 표시를 그린다.
-  `<path d="M${P(G)} L${P(D)} M${P(L)} L${P(N)}" stroke="#222" stroke-width="0.9" fill="none"/>`+rmark(O,[Math.SQRT1_2,Math.SQRT1_2],[Math.SQRT1_2,-Math.SQRT1_2],7)+dot(Cr)+
+  // 원본 그림처럼 대각선 ㄱㄷ, ㄴㄹ(점선, 2026-11-30)과 두 대각선이 만나는 곳의 직각 표시를 그린다.
+  `<path d="M${P(G)} L${P(D)} M${P(L)} L${P(N)}" stroke="#222" stroke-width="0.9" stroke-dasharray="4 3" fill="none"/>`+rmark(O,[Math.SQRT1_2,Math.SQRT1_2],[Math.SQRT1_2,-Math.SQRT1_2],7)+dot(Cr)+
   T([G[0]-9,G[1]+10],'ㄱ')+T([N[0]-2,N[1]+15],'ㄴ')+T([D[0]-2,D[1]-15],'ㄷ')+T([L[0]-9,L[1]-10],'ㄹ'),'같은 호로 둘러싸인 모양과 원');}
 function figEx2(){const r=70,A=[140,92],B=[140-r/2,92+r*Math.sqrt(3)/2],C=[140+r/2,92+r*Math.sqrt(3)/2];
  const pet=(X,Y,Z)=>{const W=[X[0]+Y[0]-Z[0],X[1]+Y[1]-Z[1]];return `<path d="M${P(X)} ${arc(Y,r,X,W)} ${arc(X,r,W,Y)} ${arc(Z,r,Y,X)} Z" ${SH}/>`;};

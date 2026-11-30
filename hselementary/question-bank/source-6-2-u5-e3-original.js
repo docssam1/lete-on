@@ -195,7 +195,7 @@ function trapezoid(r){
  const N=[0,0],D=[2*r,0],R=[2*r,r],G=[r,r],M=[r,0];
  const f=Fig(260/(2*r));
  f.path([G,R,...arc(D,r,90,180),...arc(N,r,0,45)],SHADE,true)
-  .path([G,N,D,R],LINE,true).path(arc(D,r,90,180),LINE).path(arc(N,r,0,45),LINE).path([G,M],DLINE)
+  .path([G,N,D,R],LINE,true).path(arc(D,r,90,180),LINE).path(arc(N,r,0,45),LINE) // 2026-11-30 원본 Mission 1에는 ㄱ에서 내린 점선이 없다
   .right(D,[-1,0],[0,1]).right(R,[-1,0],[0,-1])
   .text(G,'ㄱ',-8,-12).text(N,'ㄴ',-10,8).text(D,'ㄷ',12,8).text(R,'ㄹ',12,-8)
   .dim(G,R,1,`${r} cm`).dim(D,R,-1,`${r} cm`).dim(N,M,-1,`${r} cm`).dim(M,D,-1,`${r} cm`);
