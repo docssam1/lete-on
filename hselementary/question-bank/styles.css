@@ -1866,3 +1866,13 @@ svg.geometry-diagram.source62-overlap-area{aspect-ratio:280/320;width:min(230px,
 .question-item:not([data-color-figure]) .question-prompt svg text:not(.chart-question){font-weight:400!important}
 /* 2026-11-30 6-2 3단원 창작 연습: 세 방향 그림이 한 단에서 너무 작아 키운다 */
 .question-item[data-type-id^="6-2-u3-t"] svg.geometry-diagram.stack-projections,.question-item[data-type-id^="6-2-u3-t"] svg.geometry-diagram.isometric-stack{width:min(420px,100%);height:auto}
+/* 4-2 심화 그림 원본 대조(2026-11-30): 책에서 읽히는 크기로 키우고, 원본처럼 색칠·같은 길이 표시 */
+.geometry-diagram.triangle-fan,.geometry-diagram.triangle-crossing-source,.geometry-diagram.triangle-crossed-fans-source,.geometry-diagram.triangle-irregular-source,.geometry-diagram.triangle-star-lattice-source,.geometry-diagram.triangle-joined-fans{width:min(300px,100%);height:auto}
+.geometry-diagram.triangle-marked-square-grid,.geometry-diagram.triangle-square-diagonal-grid,.geometry-diagram.triangle-marked-lattice{width:min(230px,100%);height:auto}
+.geometry-diagram.equilateral-chain{width:min(320px,100%);height:auto}
+.geometry-diagram.equilateral-three-side-angle-source,.geometry-diagram.equilateral-right-three-side-source,.geometry-diagram.equilateral-square-source,.geometry-diagram.equilateral-spiral-source{width:min(320px,100%);height:auto}
+.equilateral-three-side-angle-source .source-shaded-shape{fill:#d6dde2}
+.isosceles-concave-source .source-base-line{stroke:#173b58;stroke-width:2.4}
+.geometry-diagram.decimal42-number-line{width:min(330px,100%);height:auto}.geometry-diagram.decimal42-overlap{width:min(330px,100%);height:auto}.geometry-diagram.decimal42-venn{width:min(250px,100%);height:auto}
+.graph-scale-note.graph-title{font-size:13px;color:#173b58}
+.geometry-diagram.polygon-diagonal[data-outline-visible="false"]{width:min(190px,100%);height:auto}
