@@ -31,7 +31,7 @@ export const PACKS = {
   "0/1": [{
     id: "qr-equal", title: "나눗셈의 몫과 나머지",
     recall: { figure: figRemainder, text: "나누어지는 수 = 나누는 수 × 몫 + 나머지, 나머지는 나누는 수보다 작아요.", ask: "38을 7로 나눈 나머지는?", options: ["3", "5", "4"], answer: 0, why: "7 × 5 = 35, 38 − 35 = 3이에요.", hint: "7의 배수 중 38에 가장 가까운 수" },
-    explore: [], proofs: [],
+    explore: [["drill", "qr-equal", "나눗셈의 몫과 나머지 연습"]], proofs: [],
     summary: {
       figure: figRemainder,
       terms: [["몫과 나머지", "a = d × 몫 + 나머지 (0 ≤ 나머지 < d)"]],
@@ -52,7 +52,7 @@ export const PACKS = {
   "0/2": [{
     id: "rem-count", title: "나머지가 같은 수 — 양의 나머지와 음의 나머지",
     recall: { figure: figRemainder, text: "6으로 나누어 5가 남는 수는 5, 11, 17, …처럼 6씩 커져요.", ask: "6으로 나누어 5가 남는 수는 6의 배수보다 얼마 작은가요?", options: ["1", "5", "6"], answer: 0, why: "5 = 6 − 1, 11 = 12 − 1 …이에요.", hint: "6 − 5" },
-    explore: [], proofs: [],
+    explore: [["drill", "rem-count", "나머지가 같은 수 — 양의 나머지와 음의 나머지 연습"]], proofs: [],
     summary: {
       figure: figRemainder,
       terms: [["음의 나머지", "d의 배수보다 k 작은 수 = d로 나누어 d − k가 남는 수"]],
@@ -73,7 +73,7 @@ export const PACKS = {
   "0/3": [{
     id: "crt-same", title: "최소공배수와 나머지가 같은 수",
     recall: { figure: figRemainder, text: "4와 6의 최소공배수는 12예요.", ask: "4로도 6으로도 나누어떨어지는 가장 작은 수는?", options: ["12", "24", "10"], answer: 0, why: "4와 6의 최소공배수예요.", hint: "공배수 중 가장 작은 것" },
-    explore: [], proofs: [],
+    explore: [["drill", "crt-same", "최소공배수와 나머지가 같은 수 연습"]], proofs: [],
     summary: {
       figure: figRemainder,
       terms: [["공배수", "두 수의 배수에 함께 있는 수 — 최소공배수의 배수"]],
@@ -94,7 +94,7 @@ export const PACKS = {
   "0/4": [{
     id: "crt-diff", title: "나머지가 서로 다른 조건과 둥근 자리",
     recall: { figure: figClock, text: "5로 나누어 2가 남는 수: 2, 7, 12, 17, 22, …", ask: "이 가운데 3으로 나누어 1이 남는 가장 작은 수는?", options: ["7", "2", "22"], answer: 0, why: "7 = 3 × 2 + 1이에요.", hint: "차례로 3으로 나눠 보기" },
-    explore: [], proofs: [],
+    explore: [["drill", "crt-diff", "나머지가 서로 다른 조건과 둥근 자리 연습"]], proofs: [],
     summary: {
       figure: figClock,
       terms: [["차례로 거르기", "한 조건의 수를 늘어놓고 다른 조건으로 고르는 방법"]],
@@ -115,7 +115,7 @@ export const PACKS = {
   "1/1": [{
     id: "continued-fraction", title: "번분수와 연분수",
     recall: { figure: figCf, text: "가분수는 대분수로 바꿀 수 있어요: 7/3 = 2와 1/3.", ask: "1 ÷ (3/5)는?", options: ["5/3", "3/5", "15"], answer: 0, why: "역수를 곱해요: 1 × 5/3.", hint: "역수" },
-    explore: [], proofs: [],
+    explore: [["drill", "continued-fraction", "번분수와 연분수 연습"]], proofs: [],
     summary: {
       figure: figCf,
       terms: [["번분수", "분자나 분모에 다시 분수가 있는 분수"], ["연분수", "분자가 모두 1이고 분모에 「정수 + 분수」가 이어지는 번분수"]],
@@ -136,7 +136,7 @@ export const PACKS = {
   "1/2": [{
     id: "partial-fraction", title: "부분분수 — 쪼개서 지우기",
     recall: { figure: figTelescope, text: "1/2 − 1/3 = 3/6 − 2/6 = 1/6이에요.", ask: "1/3 − 1/4는?", options: ["1/12", "1/7", "1/4"], answer: 0, why: "4/12 − 3/12 = 1/12이에요.", hint: "통분" },
-    explore: [], proofs: [],
+    explore: [["drill", "partial-fraction", "부분분수 — 쪼개서 지우기 연습"]], proofs: [],
     summary: {
       figure: figTelescope,
       terms: [["부분분수", "하나의 분수를 단위분수의 차(또는 합)로 쪼갠 것"]],
@@ -157,7 +157,7 @@ export const PACKS = {
   "2/1": [{
     id: "number-line", title: "수직선 위의 등분점과 내분점",
     recall: { figure: () => numberLine([[3, "3"], [7, "7"]], { from: 2, to: 8 }), text: "3과 7 사이의 거리는 4예요.", ask: "3과 7 사이를 4등분하면 한 칸은?", options: ["1", "4", "2"], answer: 0, why: "4 ÷ 4 = 1이에요.", hint: "거리 ÷ 칸 수" },
-    explore: [], proofs: [],
+    explore: [["drill", "number-line", "수직선 위의 등분점과 내분점 연습"]], proofs: [],
     summary: {
       figure: () => numberLine([[2, "A"], [5, "P"], [8, "B"]], { from: 1, to: 9, label: "AP : PB = 1 : 1이면 P는 가운데" }),
       terms: [["등분", "같은 간격으로 나누기"], ["내분점", "선분을 정한 비로 나누는 점"]],
@@ -199,7 +199,7 @@ export const PACKS = {
   "2/3": [{
     id: "gcd-lcm-ratio", title: "비와 최대공약수·최소공배수",
     recall: { figure: figRatio, text: "12와 18의 최대공약수는 6, 최소공배수는 36이에요.", ask: "12 ÷ 6과 18 ÷ 6은?", options: ["2와 3", "6과 9", "3과 2"], answer: 0, why: "최대공약수로 나누면 서로소인 두 수가 남아요.", hint: "12 ÷ 6" },
-    explore: [], proofs: [],
+    explore: [["drill", "gcd-lcm-ratio", "비와 최대공약수·최소공배수 연습"]], proofs: [],
     summary: {
       figure: figRatio,
       terms: [["서로소", "최대공약수가 1인 두 수"]],
@@ -219,7 +219,7 @@ export const PACKS = {
   "3/1": [{
     id: "average", title: "평균 — 고르게 맞추기",
     recall: { figure: figAvg, text: "평균 = 자료의 합 ÷ 자료의 수예요.", ask: "3, 5, 4, 8의 평균은?", options: ["5", "4", "6"], answer: 0, why: "합 20 ÷ 4 = 5예요.", hint: "합 ÷ 개수" },
-    explore: [], proofs: [],
+    explore: [["drill", "average", "평균 — 고르게 맞추기 연습"]], proofs: [],
     summary: {
       figure: figAvg,
       terms: [["평균", "자료를 고르게 맞춘 값 — 합 ÷ 개수"]],
@@ -240,7 +240,7 @@ export const PACKS = {
   "3/2": [{
     id: "lever-average", title: "지렛대의 원리와 두 모둠의 평균",
     recall: { figure: () => lever("2", "3", 0.6, "무게 × 거리가 같으면 평형"), text: "시소는 (무게) × (받침점까지의 거리)가 양쪽에서 같을 때 평형을 이뤄요.", ask: "무게 2와 3이 평형이면 받침점까지의 거리의 비는?", options: ["3 : 2", "2 : 3", "1 : 1"], answer: 0, why: "거리는 무게의 거꾸로 비예요.", hint: "거꾸로" },
-    explore: [], proofs: [],
+    explore: [["drill", "lever-average", "지렛대의 원리와 두 모둠의 평균 연습"]], proofs: [],
     summary: {
       figure: () => lever("20명", "10명", 1 / 3, "전체 평균 = 받침점"),
       terms: [["지렛대의 원리", "받침점까지의 거리의 비 = 무게의 거꾸로 비"]],
@@ -261,7 +261,7 @@ export const PACKS = {
   "3/3": [{
     id: "concentration", title: "지렛대의 원리와 농도",
     recall: { figure: () => lever("4%", "10%", 2 / 3, "섞은 농도 = 받침점"), text: "농도(%) = 소금 ÷ 소금물 × 100이에요.", ask: "소금 20g이 든 소금물 200g의 농도는?", options: ["10%", "20%", "5%"], answer: 0, why: "20 ÷ 200 × 100 = 10%예요.", hint: "소금 ÷ 소금물 × 100" },
-    explore: [], proofs: [],
+    explore: [["drill", "concentration", "지렛대의 원리와 농도 연습"]], proofs: [],
     summary: {
       figure: () => lever("4%", "10%", 2 / 3, "무게의 거꾸로 비로 받침점"),
       terms: [["농도", "소금물에서 소금이 차지하는 비율(%)"]],

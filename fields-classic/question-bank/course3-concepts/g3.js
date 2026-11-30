@@ -93,7 +93,7 @@ export const PACKS = {
   "0/2": [{
     id: "regular-polyhedron", title: "정다면체는 왜 다섯 가지뿐일까 — 쌍대와 축구공",
     recall: { figure: figRegularFaces, text: "정다면체는 모든 면이 합동인 정다각형이고, 꼭짓점마다 모인 면의 수가 같아요.", ask: "정육면체의 면은 어떤 모양인가요?", options: ["정사각형", "정삼각형", "정오각형"], answer: 0, why: "정사각형 6개로 둘러싸여요.", hint: "주사위 모양" },
-    explore: [],
+    explore: [["drill", "regular-polyhedron", "정다면체는 왜 다섯 가지뿐일까 — 쌍대와 축구공 연습"]],
     proofs: [["g1/regular-interior", "정다각형의 한 내각은 얼마일까"]],
     summary: {
       figure: figRegularFaces,
@@ -136,7 +136,7 @@ export const PACKS = {
   "1/1": [{
     id: "prism-surface", title: "기둥의 겉넓이 — 펼쳐 보면 직사각형",
     recall: { figure: figBoxNet, text: "직육면체를 펼치면 직사각형 6개가 나와요.", ask: "한 모서리 2cm인 정육면체의 겉넓이는?", options: ["24㎠", "8㎠", "12㎠"], answer: 0, why: "2 × 2 × 6 = 24㎠예요.", hint: "면 6개" },
-    explore: [],
+    explore: [["drill", "prism-surface", "기둥의 겉넓이 — 펼쳐 보면 직사각형 연습"]],
     proofs: [["g3/cube-net-opposite", "정육면체 전개도에서 마주 보는 면 찾기"]],
     summary: {
       figure: figCylNet,
@@ -158,7 +158,7 @@ export const PACKS = {
   "1/2": [{
     id: "prism-volume", title: "기둥의 부피와 물의 높이",
     recall: { figure: figWater, text: "직육면체의 부피는 가로 × 세로 × 높이예요.", ask: "가로 3, 세로 4, 높이 5cm인 직육면체의 부피는?", options: ["60㎤", "12㎤", "47㎤"], answer: 0, why: "3 × 4 × 5 = 60㎤예요.", hint: "세 수를 곱함" },
-    explore: [],
+    explore: [["drill", "prism-volume", "기둥의 부피와 물의 높이 연습"]],
     proofs: [],
     summary: {
       figure: figWater,
@@ -179,7 +179,7 @@ export const PACKS = {
   "2/1": [{
     id: "cone-surface", title: "원뿔의 겉넓이 — 부채꼴로 펼치기",
     recall: { figure: figConeNet, text: "부채꼴의 넓이는 원의 넓이에 (중심각)/360을 곱해요.", ask: "반지름 6cm, 중심각 90°인 부채꼴의 넓이는?", options: ["9π㎠", "36π㎠", "18π㎠"], answer: 0, why: "36π의 1/4이에요.", hint: "π × 6 × 6 ÷ 4" },
-    explore: [],
+    explore: [["drill", "cone-surface", "원뿔의 겉넓이 — 부채꼴로 펼치기 연습"]],
     proofs: [],
     summary: {
       figure: figConeNet,
@@ -201,7 +201,7 @@ export const PACKS = {
   "2/2": [{
     id: "sphere", title: "구의 겉넓이 — 원 네 개",
     recall: { figure: figSphere, text: "반지름이 r인 원의 넓이는 π × r × r이에요.", ask: "반지름 3cm인 원의 넓이는?", options: ["9π㎠", "6π㎠", "3π㎠"], answer: 0, why: "π × 3 × 3 = 9π㎠예요.", hint: "π × r × r" },
-    explore: [],
+    explore: [["drill", "sphere", "구의 겉넓이 — 원 네 개 연습"]],
     proofs: [],
     summary: {
       figure: figSphere,
@@ -223,7 +223,7 @@ export const PACKS = {
   "2/3": [{
     id: "pyramid-volume", title: "뿔의 부피와 아르키메데스의 묘비",
     recall: { figure: figTomb, text: "기둥의 부피는 밑넓이 × 높이예요.", ask: "밑면의 반지름 3cm, 높이 4cm인 원기둥의 부피는?", options: ["36π㎤", "12π㎤", "24π㎤"], answer: 0, why: "π × 3 × 3 × 4 = 36π㎤예요.", hint: "밑넓이 × 높이" },
-    explore: [],
+    explore: [["drill", "pyramid-volume", "뿔의 부피와 아르키메데스의 묘비 연습"]],
     proofs: [],
     summary: {
       figure: figTomb,
@@ -245,7 +245,7 @@ export const PACKS = {
   "2/4": [{
     id: "solid-similarity", title: "입체도형의 닮음 — 넓이는 제곱, 부피는 세제곱",
     recall: { figure: figSimCones, text: "닮은 두 평면도형의 길이의 비가 1 : 2이면 넓이의 비는 1 : 4예요.", ask: "길이의 비가 1 : 3이면 넓이의 비는?", options: ["1 : 9", "1 : 3", "1 : 6"], answer: 0, why: "3 × 3 = 9예요.", hint: "제곱" },
-    explore: [],
+    explore: [["drill", "solid-similarity", "입체도형의 닮음 — 넓이는 제곱, 부피는 세제곱 연습"]],
     proofs: [["g5/similar-area", "닮은 도형의 넓이의 비"]],
     summary: {
       figure: figSimCones,
@@ -267,7 +267,7 @@ export const PACKS = {
   "3/1": [{
     id: "square-root", title: "넓이로 찾은 길이 — 제곱근",
     recall: { figure: figGridSquare, text: "넓이가 9인 정사각형의 한 변은 3이에요(3 × 3 = 9).", ask: "넓이가 49인 정사각형의 한 변은?", options: ["7", "49", "24.5"], answer: 0, why: "7 × 7 = 49예요.", hint: "제곱해 49" },
-    explore: [],
+    explore: [["drill", "square-root", "넓이로 찾은 길이 — 제곱근 연습"]],
     proofs: [["g1/tilted-square", "점판 위 기울어진 정사각형"]],
     summary: {
       figure: figGridSquare,
@@ -311,7 +311,7 @@ export const PACKS = {
   "3/3": [{
     id: "shortest-path", title: "입체도형 위의 가장 짧은 길",
     recall: { figure: figPath, text: "평면에서 두 점을 잇는 가장 짧은 길은 곧은 선분이에요.", ask: "직각을 낀 두 변이 5, 12인 직각삼각형의 빗변은?", options: ["13", "17", "7"], answer: 0, why: "25 + 144 = 169, 13이에요.", hint: "피타고라스의 정리" },
-    explore: [],
+    explore: [["drill", "shortest-path", "입체도형 위의 가장 짧은 길 연습"]],
     proofs: [],
     summary: {
       figure: figPath,

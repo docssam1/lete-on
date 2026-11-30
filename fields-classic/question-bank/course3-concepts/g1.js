@@ -124,7 +124,7 @@ export const PACKS = {
   }, {
     id: "rotate-equilateral", title: "60° 돌리면 겹치는 두 삼각형",
     recall: { figure: figEquilateral, text: "정삼각형은 세 변의 길이가 같고 세 각이 모두 60°예요.", ask: "정삼각형 ABC를 꼭짓점 B를 중심으로 몇 도 돌리면 변 BC가 변 BA 위에 포개어질까요?", options: ["60°", "90°", "120°"], answer: 0, why: "∠ABC가 60°이니 60°만큼 돌리면 BC가 BA에 겹쳐요.", hint: "한 각의 크기" },
-    explore: [],
+    explore: [["drill", "rotate-equilateral", "60° 돌리면 겹치는 두 삼각형 연습"]],
     proofs: [],
     summary: {
       figure: figRotateEq("?"),
@@ -145,7 +145,7 @@ export const PACKS = {
   "0/2": [{
     id: "half-turn", title: "가운데 점 — 반 바퀴 돌리기",
     recall: { figure: figSegmentMid, text: "선분의 가운데 점은 양 끝에서 같은 거리에 있어요.", ask: "점 M을 중심으로 반 바퀴(180°) 돌리면 점 A는 어디로 가나요?", options: ["점 B", "점 M", "제자리"], answer: 0, why: "MA = MB이고 반 바퀴 돌리면 반대쪽 같은 거리로 가니 점 B예요.", hint: "반대쪽으로 같은 거리" },
-    explore: [],
+    explore: [["drill", "half-turn", "가운데 점 — 반 바퀴 돌리기 연습"]],
     proofs: [["g3/half-turn-two-flips", "반 바퀴 돌리기는 왜 뒤집기 두 번과 같을까"]],
     summary: {
       figure: figHalfTurnTrap,
@@ -165,7 +165,7 @@ export const PACKS = {
   }, {
     id: "square-45", title: "정사각형 안의 45° — 돌려 붙이기",
     recall: { figure: figSquare45, text: "정사각형의 한 각은 90°예요.", ask: "90°에서 45°를 빼면?", options: ["45°", "35°", "55°"], answer: 0, why: "90 − 45 = 45°예요.", hint: "반" },
-    explore: [],
+    explore: [["drill", "square-45", "정사각형 안의 45° — 돌려 붙이기 연습"]],
     proofs: [],
     summary: {
       figure: figSquare45,
@@ -186,7 +186,7 @@ export const PACKS = {
   "1/1": [{
     id: "thales", title: "탈레스의 반원 — 원주각과 호",
     recall: { figure: figCircleRadii, text: "원의 중심에서 원 위의 점까지는 모두 반지름이라 길이가 같아요.", ask: "중심 O와 원 위의 두 점 A, B로 만든 삼각형 OAB는 어떤 삼각형인가요?", options: ["이등변삼각형", "직각삼각형", "정삼각형"], answer: 0, why: "OA와 OB가 모두 반지름이라 두 변이 같아요.", hint: "반지름 둘" },
-    explore: [],
+    explore: [["drill", "thales", "탈레스의 반원 — 원주각과 호 연습"]],
     proofs: [["g5/inscribed-angle", "원주각은 왜 중심각의 반일까"], ["c3/thales-semicircle", "지름을 바라보는 원주각은 왜 90°일까"]],
     summary: {
       figure: figThales("x"),
@@ -207,7 +207,7 @@ export const PACKS = {
   "1/2": [{
     id: "cyclic", title: "원에 내접하는 다각형",
     recall: { figure: figInscribed, text: "원주각은 같은 호에 대한 중심각의 반이에요.", ask: "중심각이 140°인 호에 대한 원주각 ?는?", options: ["70°", "140°", "280°"], answer: 0, why: "140 ÷ 2 = 70°예요.", hint: "반" },
-    explore: [],
+    explore: [["drill", "cyclic", "원에 내접하는 다각형 연습"]],
     proofs: [["c3/cyclic-quadrilateral", "원에 내접하는 사각형의 마주 보는 두 각은 왜 합이 180°일까"]],
     summary: {
       figure: figCyclic,
@@ -229,7 +229,7 @@ export const PACKS = {
   "1/3": [{
     id: "clock-relative", title: "시계 두 바늘 — 1분에 5.5°씩 따라잡기",
     recall: { figure: figClock, text: "시계 한 바퀴는 360°이고 분침은 60분에 한 바퀴를 돌아요.", ask: "분침은 1분에 몇 도 움직일까요?", options: ["6°", "0.5°", "30°"], answer: 0, why: "360 ÷ 60 = 6°예요.", hint: "360 ÷ 60" },
-    explore: [["lab", "clock", "시계 바늘 각"]],
+    explore: [["drill", "clock-relative", "시계 두 바늘 — 1분에 5.5°씩 따라잡기 연습"], ["lab", "clock", "시계 바늘 각"]],
     proofs: [["g1/clock-angle", "시계 두 바늘 사이의 각은 어떻게 구할까"]],
     summary: {
       figure: figClock,
@@ -251,7 +251,7 @@ export const PACKS = {
   "2/1": [{
     id: "equal-area", title: "등적변형 — 넓이는 그대로, 모양만 바꾸기",
     recall: { figure: figParallelTri, text: "삼각형의 넓이는 밑변 × 높이 ÷ 2예요.", ask: "두 평행선 사이에서 밑변 BC가 같은 두 삼각형의 넓이는?", options: ["같다", "다르다"], answer: 0, why: "밑변이 같고 높이가 평행선 사이의 거리로 같으니 넓이가 같아요.", hint: "밑변과 높이" },
-    explore: [],
+    explore: [["drill", "equal-area", "등적변형 — 넓이는 그대로, 모양만 바꾸기 연습"]],
     proofs: [["g5/equal-area", "꼭짓점을 평행선 따라 옮기면 왜 넓이가 그대로일까"]],
     summary: {
       figure: figPointPara(["□", "□", "□", "□"]),
@@ -272,7 +272,7 @@ export const PACKS = {
   "2/2": [{
     id: "trapezoid-ratio", title: "사다리꼴 — 높이가 같으면 밑변으로 넓이를 나눈다",
     recall: { figure: figTrapFour, text: "높이가 같은 두 삼각형의 넓이는 밑변에 비례해요.", ask: "높이가 같고 밑변이 3cm, 5cm인 두 삼각형의 넓이의 비는?", options: ["3 : 5", "5 : 3", "9 : 25"], answer: 0, why: "넓이 = 밑변 × 높이 ÷ 2에서 높이가 같으니 밑변의 비예요.", hint: "밑변의 비" },
-    explore: [],
+    explore: [["drill", "trapezoid-ratio", "사다리꼴 — 높이가 같으면 밑변으로 넓이를 나눈다 연습"]],
     proofs: [["g4/trapezoid-area", "사다리꼴의 넓이는 왜 (윗변 + 아랫변) × 높이 ÷ 2일까"], ["c3/trapezoid-diagonals", "사다리꼴의 대각선이 만드는 양옆 두 삼각형은 왜 넓이가 같을까"]],
     summary: {
       figure: figTrapFour,
@@ -294,7 +294,7 @@ export const PACKS = {
   "2/3": [{
     id: "linked-ratio", title: "연비 — 두 변의 비를 같은 칸으로 맞추기",
     recall: { figure: figLinked, text: "비는 두 수를 같은 수로 곱하거나 나누어도 같아요.", ask: "AE : ED = 1 : 2와 BF : FC = 3 : 1을 같은 길이로 맞추려면 몇 칸으로 나누면 될까요?", options: ["12칸", "6칸", "4칸"], answer: 0, why: "두 비의 합 3과 4의 최소공배수가 12라 12칸이면 둘 다 칸으로 셀 수 있어요.", hint: "3과 4" },
-    explore: [],
+    explore: [["drill", "linked-ratio", "연비 — 두 변의 비를 같은 칸으로 맞추기 연습"]],
     proofs: [["g5/ratio-twice", "변의 비로 넓이를 어떻게 구할까"]],
     summary: {
       figure: figLinked,
@@ -316,7 +316,7 @@ export const PACKS = {
   "3/1": [{
     id: "similar", title: "닮음 — 평행선과 한 각을 함께 쓰는 삼각형",
     recall: { figure: figPyramid, text: "모양은 같고 크기만 다른 두 도형은 한쪽을 똑같이 늘이거나 줄이면 포개어져요.", ask: "모양은 같고 크기만 다른 두 도형의 관계는?", options: ["닮음", "합동"], answer: 0, why: "크기까지 같으면 합동, 모양만 같으면 닮음(∽)이에요.", hint: "모양만 같다" },
-    explore: [],
+    explore: [["drill", "similar", "닮음 — 평행선과 한 각을 함께 쓰는 삼각형 연습"]],
     proofs: [["g5/pyramid-hourglass", "평행선 하나는 왜 길이의 비를 정할까"]],
     summary: {
       figure: figPyramid,
@@ -337,7 +337,7 @@ export const PACKS = {
   "3/2": [{
     id: "hourglass-ratio", title: "늘인 선으로 모래시계 닮음 만들기",
     recall: { figure: figHourglass, text: "평행한 두 선분 사이에서 두 선분이 엇갈려 만나면 모래시계 모양이 생겨요.", ask: "AD ∥ BC인 사다리꼴에서 두 대각선이 만드는 위·아래 두 삼각형은 어떤 닮음인가요?", options: ["모래시계 닮음", "피라미드 닮음"], answer: 0, why: "엇각 둘이 같고 꼭짓점이 마주 보니 모래시계 닮음이에요.", hint: "엇갈려 만남" },
-    explore: [],
+    explore: [["drill", "hourglass-ratio", "늘인 선으로 모래시계 닮음 만들기 연습"]],
     proofs: [["g2/square-fifth", "안쪽 정사각형은 왜 전체를 5로 나눈 하나일까"]],
     summary: {
       figure: figParaDiag,
