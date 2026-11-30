@@ -91,14 +91,14 @@
     {
       "path": "work/quantity-relations/input-search.js",
       "storedPath": "runtime/work/quantity-relations/input-search.js",
-      "bytes": 77779,
-      "sha256": "c18fec7329d2c497f26efd8c212924edc7aff189bc8090f0a79f532636fdf2d6"
+      "bytes": 92939,
+      "sha256": "a5782b81d73c9b4abe25daf782ea0bfe460937348f4e5c8f788daf0b4b29d37b"
     },
     {
       "path": "work/quantity-relations/local-bank-server.py",
       "storedPath": "runtime/work/quantity-relations/local-bank-server.py",
-      "bytes": 15286,
-      "sha256": "ba487c1d58a6b8716eeb9be4be8a5b16bb5fcab2e07c6f05513728584d388c95"
+      "bytes": 15304,
+      "sha256": "c9fa7df09e4d409ab9ced8356f6e04a715e8aeb441b51bb1136f2e8a96ba4d56"
     },
     {
       "path": "work/quantity-relations/mixed_polygon_assembly_core.py",
@@ -271,8 +271,8 @@
     {
       "path": "work/quantity-relations/type-explorer.js",
       "storedPath": "runtime/work/quantity-relations/type-explorer.js",
-      "bytes": 18969,
-      "sha256": "1700e5f3fc44a22fceeb1b2fa1c642ba76e429fbbc937c4a90dda2c5cbf99654"
+      "bytes": 22267,
+      "sha256": "b0ce58d90bce7b26841047845f58f2b74d1b5e6e69b1b5780f3307417ed6efc1"
     },
     {
       "path": "work/quantity-relations/upstream-runtime/c0f37b74b3f23d112c1c193241a8918615525150/manifest.json",

@@ -2,6 +2,24 @@
   'use strict';
   const catalog = Object.fromEntries(DATA.curriculumCatalog.map(row => [row.id, row]));
   const corpus = DATA.lookupCorpus;
+  const indexedSourceIds = new Set(corpus.map(row => row.id));
+  for (const item of DATA.textbookItems || []) {
+    if (indexedSourceIds.has(item.id) || !item.originalPreview) continue;
+    const preview = item.originalPreview;
+    corpus.push({
+      id: item.id, bookGroup: item.book, book: item.book,
+      locator: preview.printedPage ? `인쇄 ${preview.printedPage}쪽` : `PDF ${preview.pdfPage}쪽`,
+      typeIds: item.typeIds || [], action: item.instruction || item.studentGivenText || item.id,
+      evidenceLevel: 'structured-item', relationship: 'source-edited-student-question',
+      edition: preview.sourceFileName || item.book, unitNumber: item.unitNumber ?? null,
+      unitTitle: item.unitTitle || '', questionNumber: item.questionNumber ?? null,
+      page: preview.printedPage || preview.pdfPage || item.printedPage || item.pdfPage || null,
+      pageKind: preview.printedPage ? '인쇄 쪽' : 'PDF 쪽', originalPreview: preview,
+      originalTypes: [], positionComplete: !!(item.book && item.unitTitle && item.questionNumber != null)
+    });
+    indexedSourceIds.add(item.id);
+  }
+  const sourceById = new Map(corpus.map(row => [row.id, row]));
   const normalize = text => String(text || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '').replace(/[^가-힣a-z0-9□×÷+−=]/g, '');
   const skeleton = text => normalize(text).replace(/\d+/g, '#');
   function grams(text) {
@@ -21,6 +39,13 @@
     const section = row.bookGroup === '필즈 더클래식' ? ' · ' + String(row.section || '').replace('activity', '활동').replace('practice', '연습').replace('advanced', '심화').replace('check', '확인') : '';
     const pdfPage=/PDF/.test(row.pageKind||'')&&!/인쇄/.test(row.pageKind||'');
     return `${row.book}${row.printedIssue?' '+row.printedIssue:''} / ${unit}${section} / ${question}${row.page ? ' / ' + (pdfPage ? 'PDF ' : '') + row.page + '쪽' : ''}`;
+  }
+  function positionAliases(row) {
+    const pages=[row.page,...(row.originalPreviews||[]).flatMap(p=>[p.printedPage,p.pdfPage])].filter(Number.isFinite);
+    return [...new Set(pages)].flatMap(page=>[`p.${page}`,`p${page}`,`page ${page}`,`${page}페이지`,`${page}쪽`,`인쇄 ${page}쪽`,`PDF ${page}쪽`]);
+  }
+  function locatorSearchText(row) {
+    return normalize([position(row),row.action,row.locator,row.id,...positionAliases(row),...(row.originalPreviews||[]).flatMap(p=>[p.questionNumber]),...(row.typeAliases||[]),...(row.typeIds||[]).flatMap(id=>[byType[id]?.name,...(byType[id]?.aliases||[])]),...(row.originalTypes||[]).flatMap(t=>[t.id,t.label])].join(' '));
   }
   function curriculumLinks(typeId) {
     return (DATA.typeCurriculumConnections[typeId] || []).map(edge => ({ ...catalog[edge.curriculumId], relationship: edge.relationship }));
@@ -397,7 +422,165 @@
     const candidates = row.commonTypeMapping?.status === 'native-id-candidate-needs-item-conditions';
     const native = row.giftedSourceBridge ? `<p class="meta">기존 은행 유형 · ${(row.originalTypes || []).map(t => escape(t.label || t.id)).join(' · ')}<br>학습 단계 · ${escape(row.historicalScale?.value || '')} · 통합 난도는 개별 문항 조건 확인 후 판정</p>` : '';
     const buttons = (row.typeIds || []).map(id => `<button class="locate-type" data-row="${index}" data-type="${escape(id)}">${candidates ? '연결 후보 · '+escape(byType[id]?.name || id) : '이 유형의 지도·문항 보기'}</button>`).join(' ');
-    return `<article class="source-card" data-source-id="${escape(row.id)}" tabindex="0"><div class="book">${escape(position(row))}</div><p class="meta">${escape(row.edition || '판본 정보 확인 중')}${row.evidenceLevel === 'chapter-mapping' ? ' · 단원 범위의 관련 후보' : ''}</p><h4>${escape(row.action)}</h4>${native}<p class="meta">${(row.typeIds || []).map(id => escape(byType[id]?.name || id)).join(' · ') || (!row.giftedSourceBridge ? (row.originalTypes || []).map(t => escape(t.label || t.id)).join(' · ') : '')}</p>${buttons || `<p class="meta">${row.giftedSourceBridge ? '기존 은행에 등록된 유형입니다. 통합 유형·난도 대응은 확인 중입니다.' : '기존 분석 색인입니다. 현재 연결한 유형군과의 대응은 추가 확인 대상입니다.'}</p>`}${candidates ? '<p class="meta">기존 유형 ID가 같은 연결 후보입니다. 문제 조건·응답과 난도가 같다는 뜻은 아닙니다.</p>' : ''}</article>`;
+    const sourceRole=row.studentBankReady?'원문 재구성 출제 문항':row.originalPreview?'교재 원문 위치':row.evidenceLevel==='chapter-mapping'?'단원 관련 후보':'유형 연결 위치';
+    return `<article class="source-card" data-source-id="${escape(row.id)}" tabindex="0"><div class="book">${escape(position(row))}</div><p class="meta"><strong>${sourceRole}</strong> · ${escape(row.edition || '판본 정보 확인 중')}${row.evidenceLevel === 'chapter-mapping' ? ' · 단원 범위의 관련 후보' : ''}</p><h4>${escape(row.action)}</h4>${native}<p class="meta">${(row.typeIds || []).map(id => escape(byType[id]?.name || id)).join(' · ') || (!row.giftedSourceBridge ? (row.originalTypes || []).map(t => escape(t.label || t.id)).join(' · ') : '')}</p>${buttons || `<p class="meta">${row.giftedSourceBridge ? '기존 은행에 등록된 유형입니다. 통합 유형·난도 대응은 확인 중입니다.' : '기존 분석 색인입니다. 현재 연결한 유형군과의 대응은 추가 확인 대상입니다.'}</p>`}${candidates ? '<p class="meta">기존 유형 ID가 같은 연결 후보입니다. 문제 조건·응답과 난도가 같다는 뜻은 아닙니다.</p>' : ''}</article>`;
+  }
+  function sourceTextMatches(text) {
+    const query = normalize(text);
+    if (query.length < 10) return [];
+    const bigrams = value => {
+      const set = new Set();
+      for (let i = 0; i < value.length - 1; i++) set.add(value.slice(i, i + 2));
+      return set;
+    };
+    const qgrams = bigrams(query);
+    return (DATA.textbookItems || []).map(item => {
+      const promptVariants = [...new Set([item.studentGivenText, item.instruction].map(normalize).filter(value => value.length >= 10))];
+      if (!promptVariants.length) return null;
+      const exactPhrase = promptVariants.some(prompt => query.includes(prompt) || prompt.includes(query));
+      const score = exactPhrase ? 1 : Math.max(...promptVariants.map(prompt => {
+        const pgrams = bigrams(prompt);
+        let overlap = 0;
+        for (const gram of qgrams) if (pgrams.has(gram)) overlap++;
+        return qgrams.size && pgrams.size ? 2 * overlap / (qgrams.size + pgrams.size) : 0;
+      }));
+      const source = sourceById.get(item.id);
+      if (!source || (!exactPhrase && score < 0.46)) return null;
+      return { item, source, score, exactPhrase };
+    }).filter(Boolean).sort((a, b) => Number(b.exactPhrase) - Number(a.exactPhrase) || b.score - a.score).slice(0, 5);
+  }
+  function sourceTextMatchMarkup(matches) {
+    if (!matches.length) return '';
+    return `<section class="native-input-matches"><h3>입력 문구와 일치하는 원문 문항 후보</h3><p class="meta">등록된 편집 원문 지문과 문구를 대조한 후보입니다. OCR 문구 일치만으로 판본·도형·문항 동일성을 확정하지 않습니다.</p>${matches.map(match => {
+      const { item, source, exactPhrase } = match;
+      return `<article><h4>${escape(position(source))}</h4><p class="meta">${exactPhrase ? '긴 문구가 직접 겹침' : '문구 유사 후보 · 원문 대조 필요'}</p><p>${escape(item.studentGivenText || item.instruction)}</p><button data-preview-source="${escape(source.id)}">원본 페이지 확인</button></article>`;
+    }).join('')}</section>`;
+  }
+  let activeImageEvidence = null;
+  let activeVisualMatches = [];
+  const visualDescriptorCache = new Map();
+  function inspectNonTextMarks(canvas, observations) {
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const { width, height } = canvas;
+    const pixels = ctx.getImageData(0, 0, width, height).data;
+    const boxes = observations.map(o => o.bboxPixels).filter(b => Array.isArray(b) && b.length === 4);
+    if (!boxes.length) return { ocrObservations: 0, outsideTextInkSamples: 0, outsideTextInkRatio: 0, hasUnrecognizedVisualMarks: false, visualOnly: true };
+    const step = Math.max(2, Math.ceil(Math.max(width, height) / 1400));
+    const columns = Math.ceil(width / step), rows = Math.ceil(height / step);
+    const textMask = new Uint8Array(columns * rows);
+    for (const [left, top, right, bottom] of boxes) {
+      const x0 = Math.max(0, Math.floor((left - step * 2) / step));
+      const x1 = Math.min(columns - 1, Math.ceil((right + step * 2) / step));
+      const y0 = Math.max(0, Math.floor((top - step * 2) / step));
+      const y1 = Math.min(rows - 1, Math.ceil((bottom + step * 2) / step));
+      for (let gy = y0; gy <= y1; gy++) textMask.fill(1, gy * columns + x0, gy * columns + x1 + 1);
+    }
+    let outsideTextInk = 0, outsideTextSamples = 0;
+    for (let gy = 0, y = 0; y < height; gy++, y += step) {
+      for (let gx = 0, x = 0; x < width; gx++, x += step) {
+        if (textMask[gy * columns + gx]) continue;
+        if (x < width * 0.012 || x > width * 0.988 || y < height * 0.012 || y > height * 0.988) continue;
+        outsideTextSamples++;
+        const index = (y * width + x) * 4;
+        const luminance = 0.2126 * pixels[index] + 0.7152 * pixels[index + 1] + 0.0722 * pixels[index + 2];
+        if (luminance < 150) outsideTextInk++;
+      }
+    }
+    const inkRatio = outsideTextSamples ? outsideTextInk / outsideTextSamples : 0;
+    return { outsideTextInkSamples: outsideTextInk, outsideTextInkRatio: inkRatio, hasUnrecognizedVisualMarks: outsideTextInk >= 160 && inkRatio >= 0.00025 };
+  }
+  function imageEvidenceMarkup() {
+    if (activeImageEvidence?.visualOnly) return '<p class="meta" role="note">OCR 문구를 확보하지 못해 그림 후보만 표시합니다. 원본 확인 전에는 유형·난도를 제안하지 않습니다.</p>';
+    if (!activeImageEvidence?.hasUnrecognizedVisualMarks) return '';
+    return '<p class="meta" role="note">입력 이미지에 OCR로 읽히지 않은 선·도형·표식이 있습니다. 문장 일치와 유형·난도는 후보로만 보고, 그림 조건을 확인하기 전에는 확정하지 않습니다.</p>';
+  }
+  function imageOccupancy(source, observations = []) {
+    const width = source.width, height = source.height, side = 96;
+    const pixels = source.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, width, height).data;
+    const excluded = new Uint8Array(side * side);
+    for (const observation of observations) {
+      const box = observation.bboxPixels;
+      if (!Array.isArray(box) || box.length !== 4) continue;
+      const x0 = Math.max(0, Math.floor(box[0] / width * side) - 1), x1 = Math.min(side - 1, Math.ceil(box[2] / width * side) + 1);
+      const y0 = Math.max(0, Math.floor(box[1] / height * side) - 1), y1 = Math.min(side - 1, Math.ceil(box[3] / height * side) + 1);
+      for (let y = y0; y <= y1; y++) excluded.fill(1, y * side + x0, y * side + x1 + 1);
+    }
+    const ink = new Uint16Array(side * side), total = new Uint16Array(side * side);
+    const step = Math.max(1, Math.ceil(Math.max(width, height) / 640));
+    for (let y = 0; y < height; y += step) for (let x = 0; x < width; x += step) {
+      const cell = Math.min(side - 1, Math.floor(y / height * side)) * side + Math.min(side - 1, Math.floor(x / width * side));
+      if (excluded[cell]) continue;
+      const offset = (y * width + x) * 4;
+      total[cell]++;
+      if (0.2126 * pixels[offset] + 0.7152 * pixels[offset + 1] + 0.0722 * pixels[offset + 2] < 180) ink[cell]++;
+    }
+    const raw = new Uint8Array(side * side);
+    for (let i = 0; i < raw.length; i++) if (total[i] && ink[i] / total[i] >= 0.035) raw[i] = 1;
+    return normalizeOccupancy(raw, side);
+  }
+  function normalizeOccupancy(raw, side) {
+    let left=side, top=side, right=-1, bottom=-1;
+    for(let y=0;y<side;y++)for(let x=0;x<side;x++)if(raw[y*side+x]){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}
+    if(right-left<3||bottom-top<3)return null;
+    const span=Math.max(right-left+1,bottom-top+1)+4, cx=(left+right)/2, cy=(top+bottom)/2, outSide=48, out=new Uint8Array(outSide*outSide);
+    for(let y=0;y<outSide;y++)for(let x=0;x<outSide;x++){
+      const sx=Math.round(cx+(x/(outSide-1)-0.5)*span), sy=Math.round(cy+(y/(outSide-1)-0.5)*span);
+      if(sx>=0&&sx<side&&sy>=0&&sy<side)out[y*outSide+x]=raw[sy*side+sx];
+    }
+    return out;
+  }
+  async function svgOccupancy(markup) {
+    const parser = new DOMParser(), doc = parser.parseFromString(markup, 'image/svg+xml');
+    const svg = doc.documentElement;
+    if (svg.localName !== 'svg' || doc.querySelector('parsererror')) return null;
+    doc.querySelectorAll('text,title,desc,foreignObject,image,script').forEach(node => node.remove());
+    const serialized = new XMLSerializer().serializeToString(svg);
+    const url = URL.createObjectURL(new Blob([serialized], { type: 'image/svg+xml' }));
+    try {
+      const image = new Image(); image.src = url; await image.decode();
+      const canvas = document.createElement('canvas'); canvas.width = 192; canvas.height = 192;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true }); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,192,192);
+      const scale = Math.min(176 / image.naturalWidth, 176 / image.naturalHeight), w = image.naturalWidth * scale, h = image.naturalHeight * scale;
+      ctx.drawImage(image, (192-w)/2, (192-h)/2, w, h);
+      return imageOccupancy(canvas, []);
+    } finally { URL.revokeObjectURL(url); }
+  }
+  function occupancyScore(first, second) {
+    if (!first || !second) return 0;
+    const side=48, rotations=[0,1,2,3]; let best=0;
+    for(const rotation of rotations){
+      let a=0,b=0,matchedA=0,matchedB=0;
+      const at=(x,y)=>{let rx=x,ry=y;if(rotation===1){rx=side-1-y;ry=x;}else if(rotation===2){rx=side-1-x;ry=side-1-y;}else if(rotation===3){rx=y;ry=side-1-x;}return second[ry*side+rx];};
+      for(let y=0;y<side;y++)for(let x=0;x<side;x++){
+        const i=y*side+x;
+        if(first[i]){a++;let hit=false;for(let dy=-1;dy<=1&&!hit;dy++)for(let dx=-1;dx<=1;dx++)if(x+dx>=0&&x+dx<side&&y+dy>=0&&y+dy<side&&at(x+dx,y+dy)){hit=true;break;}if(hit)matchedA++;}
+        if(at(x,y))b++;
+      }
+      for(let y=0;y<side;y++)for(let x=0;x<side;x++)if(at(x,y)){let hit=false;for(let dy=-1;dy<=1&&!hit;dy++)for(let dx=-1;dx<=1;dx++)if(x+dx>=0&&x+dx<side&&y+dy>=0&&y+dy<side&&first[(y+dy)*side+x+dx]){hit=true;break;}if(hit)matchedB++;}
+      const precision=b?matchedB/b:0, recall=a?matchedA/a:0, score=precision+recall?2*precision*recall/(precision+recall):0;
+      best=Math.max(best,score);
+    }
+    return best;
+  }
+  async function searchVisualMatches(canvas, observations, reportProgress) {
+    const query = imageOccupancy(canvas, observations); if (!query) return [];
+    const candidates=(DATA.textbookItems||[]).filter(item=>item.studentVisualMarkup&&item.given?.sourceDiagramRequired===true);
+    const ranked=[]; let done=0;
+    for(let start=0;start<candidates.length;start+=8){
+      const batch=candidates.slice(start,start+8);
+      const signatures=await Promise.all(batch.map(async item=>{
+        if(!visualDescriptorCache.has(item.id))visualDescriptorCache.set(item.id,svgOccupancy(item.studentVisualMarkup).catch(()=>null));
+        return [item,await visualDescriptorCache.get(item.id)];
+      }));
+      for(const [item,signature] of signatures){const score=occupancyScore(query,signature);if(score>=0.46){const source=sourceById.get(item.id);if(source)ranked.push({item,source,score});}}
+      done+=batch.length; reportProgress(done,candidates.length);
+      await new Promise(resolve=>setTimeout(resolve,0));
+    }
+    return ranked.sort((a,b)=>b.score-a.score).slice(0,5);
+  }
+  function visualMatchMarkup(matches) {
+    if(!matches.length)return '';
+    return `<section class="native-input-matches"><h3>그림 구조가 비슷한 원문 후보</h3><p class="meta">OCR 글자 상자를 제외한 도형 배치를 편집 문항의 그림과 비교한 후보입니다. 원본·유형·난도 동일성을 확정하지 않으므로 페이지와 조건을 확인하세요.</p>${matches.map(({item,source})=>`<article><h4>${escape(position(source))}</h4><p>${escape(item.studentGivenText||item.instruction||source.action)}</p><p class="meta">도형 배치 유사 후보 · 유형 ${escape((item.typeIds||[]).map(id=>byType[id]?.name||id).join(' · ')||'연결 확인 중')}</p><button data-preview-source="${escape(source.id)}">원본 페이지 확인</button></article>`).join('')}</section>`;
   }
   function rankWithProvider(text) {
     const result=rankText(text);
@@ -426,9 +609,23 @@
   let browsed = [];
   function browse() {
     const book = el('lookup-book').value, unit = el('lookup-unit').value;
-    const query = normalize(el('lookup-query').value);
+    const rawQuery = el('lookup-query').value.trim();
+    const query = normalize(rawQuery);
+    const queryParts = rawQuery.split(/[,;，]/).map(normalize).filter(Boolean);
     const exactKey=corpus.some(row=>row.id===el('lookup-query').value.trim())?el('lookup-query').value.trim():null;
-    browsed = corpus.filter(row => (!book || row.book === book) && (!unit || (unit.startsWith('issue:') ? row.printedIssue===unit.slice(6) : unit.startsWith('title:') ? row.unitTitle===unit.slice(6) : String(row.unitNumber) === unit)) && (exactKey ? row.id===exactKey : !query || normalize([position(row), row.action, row.locator, row.id, ...(row.originalPreviews||[]).flatMap(p=>[p.questionNumber,'인쇄 '+p.printedPage+'쪽','PDF '+p.pdfPage+'쪽']), ...(row.typeAliases||[]), ...(row.typeIds||[]).flatMap(id=>[byType[id]?.name,...(byType[id]?.aliases||[])]), ...(row.originalTypes || []).flatMap(t=>[t.id,t.label])].join(' ')).includes(query)));
+    browsed = corpus.filter(row => (!book || row.book === book) && (!unit || (unit.startsWith('issue:') ? row.printedIssue===unit.slice(6) : unit.startsWith('title:') ? row.unitTitle===unit.slice(6) : String(row.unitNumber) === unit)) && (exactKey ? row.id===exactKey : !query || queryParts.every(part=>locatorSearchText(row).includes(part))));
+    if(queryParts.length){
+      browsed.sort((a,b)=>{
+        const rank=row=>{
+          const q=normalize(String(row.questionNumber??'')),loc=normalize(String(row.locator??'')),pos=normalize(position(row));
+          if(queryParts.some(part=>part===q)) return 0;
+          if(queryParts.some(part=>positionAliases(row).some(alias=>normalize(alias)===part))) return 1;
+          if(queryParts.some(part=>part===loc)||queryParts.some(part=>part===pos)) return 1;
+          return 2;
+        };
+        return rank(a)-rank(b);
+      });
+    }
     el('lookup-count').textContent = `${browsed.length}건 · 앞 ${Math.min(60, browsed.length)}건 표시. 판본이 다른 위치는 각각 확인하세요.`;
     let progress=el('lookup-bank-coverage');if(!progress){progress=document.createElement('p');progress.id='lookup-bank-coverage';progress.className='meta';el('lookup-count').after(progress);}
     const bookCoverage=DATA.giftedCommonTypeCoverage?.books.find(r=>r.book===el('lookup-book').value);progress.hidden=!bookCoverage;progress.textContent=bookCoverage?`이 책의 기존 은행 분류 ${bookCoverage.nativeTypes}개 중 ${bookCoverage.nativeTypesWithAnyReviewedRepresentative??bookCoverage.nativeTypesWithReviewedExample??bookCoverage.nativeTypesWithNormalizedExample}개에 대표 유형 후보를 연결했습니다. 본문 ${bookCoverage.bodyPositions}개 위치의 개별 조건·난도 동등성은 별도 확인합니다.${bookCoverage.sourceBoundReviewedPositions?' 이 중 '+bookCoverage.sourceBoundReviewedPositions+'곳은 원문 조건에 맞춘 검산 예시를 따로 연결했습니다.':''}`:'';
@@ -444,22 +641,32 @@
   el('lookup-book').onchange = chapterOptions; el('lookup-unit').onchange = browse; el('lookup-query').oninput = browse;
   function analyze() {
     const text = el('problem-text').value.trim();
-    if (text.length < 5) { el('identification').textContent = '문제의 조건과 구할 것을 넣어 주세요.'; return; }
+    if (text.length < 5) {
+      el('identification').innerHTML = activeImageEvidence
+        ? imageEvidenceMarkup()+visualMatchMarkup(activeVisualMatches)+'<p class="meta">읽힌 글자가 적어 유형·난도 후보는 내지 않았습니다. 원문 페이지에서 조건을 확인하세요.</p>'
+        : '문제의 조건과 구할 것을 넣어 주세요.';
+      return;
+    }
+    const originalCandidates = sourceTextMatches(text);
     const result = rankWithProvider(text);
     if (!result.ranked.length) {
-      el('identification').innerHTML = (result.nativeMatches.length?providerMatchesMarkup(result):'<p class="empty">현재 연결된 유형에서 근거 있는 후보를 찾지 못했습니다. 문제의 규칙과 구할 것, 그림의 수·표식을 확인해 주세요.</p>') + result.broadMatches.map((match, i) => rowMarkup(match.row, i)).join('');
+      el('identification').innerHTML = imageEvidenceMarkup() + visualMatchMarkup(activeVisualMatches) + sourceTextMatchMarkup(originalCandidates) + (result.nativeMatches.length?providerMatchesMarkup(result):'<p class="empty">현재 연결된 유형에서 근거 있는 후보를 찾지 못했습니다. 문제의 규칙과 구할 것, 그림의 수·표식을 확인해 주세요.</p>') + result.broadMatches.map((match, i) => rowMarkup(match.row, i)).join('');
       for (const button of el('identification').querySelectorAll('.locate-type')) button.onclick = () => showType(button.dataset.type || result.broadMatches[Number(button.dataset.row)].row.typeIds[0]);
       return result;
     }
     const top = result.ranked[0], assessment = difficulty(text, top.id);
+    if (activeImageEvidence?.hasUnrecognizedVisualMarks) {
+      assessment.bands = [];
+      assessment.reason += ' OCR로 읽히지 않은 이미지 요소가 있어 그림 확인 전 난도 판정을 보류합니다.';
+    }
     if(byType[top.id].requiresVisualContext)assessment.reason+=' '+(byType[top.id].visualContextNotice||'그림의 가림·접기 순서·경계를 확인해야 합니다. OCR만으로 도형이나 정답을 확정하지 않습니다.');
     const matches = DATA.sourceRecords.filter(r => r.typeIds.includes(top.id) && !r.instructionalExample).map(row => ({ row, score: similarity(text, row.action) })).sort((a, b) => b.score - a.score);
     const seen = new Set(), nearby = [];
     for (const entry of matches) if (!seen.has(entry.row.book)) { nearby.push(entry); seen.add(entry.row.book); }
     for (const entry of matches) if (!nearby.includes(entry)) nearby.push(entry);
     nearby.splice(8);
-    el('identification').innerHTML = `<div class="identification-grid"><div><h3>유형 후보 · ${escape(byType[top.id].name)}</h3><p>${top.reasons.map(escape).join(' · ')}</p><p class="difficulty">난도 후보 ${assessment.bands.length ? assessment.bands.join('~') : '확인 중'}</p><p class="meta">${escape(assessment.reason)}</p><button id="locate-analysis" class="primary">계통도 위치와 유사문항 보기</button><h4>교과 연계 학기·단원</h4><ul class="curriculum-results">${curriculumMarkup(top.id)}</ul><p class="meta">교과 연계는 선택 풀이·후속 활용의 위치입니다. 필요한 능력은 지도 아래에서 확인할 수 있습니다.</p><details><summary>다른 유형 후보</summary>${result.ranked.slice(1).map(candidate => `<p>${escape(byType[candidate.id].name)} · ${candidate.reasons.map(escape).join(' · ')}</p>`).join('') || '추가 후보 없음'}</details></div><div><h3>유사한 책·단원·문제번호</h3>${nearby.map((entry, index) => rowMarkup(entry.row, index)).join('')}</div></div>`;
-    el('identification').insertAdjacentHTML('afterbegin',reviewedMatchesMarkup(result)+providerMatchesMarkup(result));
+    el('identification').innerHTML = `<div class="identification-grid"><div><h3>유형 후보 · ${escape(byType[top.id].name)}</h3><p>${top.reasons.map(escape).join(' · ')}</p><p class="difficulty">난도 후보 ${assessment.bands.length ? assessment.bands.join('~') : '확인 중'}</p><p class="meta">${escape(assessment.reason)}</p><button id="locate-analysis" class="primary">계통도 위치와 유사문항 보기</button><h4>교과 연계 학기·단원</h4><ul class="curriculum-results">${curriculumMarkup(top.id)}</ul><p class="meta">교과 연계는 선택 풀이·후속 활용의 위치입니다. 필요한 능력은 지도 아래에서 확인할 수 있습니다.</p><details><summary>다른 유형 후보</summary>${result.ranked.slice(1).map(candidate => `<p>${escape(byType[candidate.id].name)} · ${candidate.reasons.map(escape).join(' · ')}</p>`).join('') || '추가 후보 없음'}</details></div><div><h3>유형이 연결된 교재 위치</h3><p class="meta">아래 항목은 같은 유형 또는 관련 분석에 연결된 위치입니다. 원문 일치·유사문항 여부는 각 문항의 조건을 확인해야 합니다.</p>${nearby.map((entry, index) => rowMarkup(entry.row, index)).join('')}</div></div>`;
+    el('identification').insertAdjacentHTML('afterbegin',imageEvidenceMarkup()+visualMatchMarkup(activeVisualMatches)+sourceTextMatchMarkup(originalCandidates)+reviewedMatchesMarkup(result)+providerMatchesMarkup(result));
     el('locate-analysis').onclick = () => showType(top.id);
     for (const button of el('identification').querySelectorAll('.locate-type')) button.onclick = () => showType(button.dataset.type || nearby[Number(button.dataset.row)].row.typeIds[0]);
     return result;
@@ -468,6 +675,7 @@
   el('example').onclick = () => { el('problem-text').value = '두 수의 합은 36이고 큰 수는 작은 수의 2배입니다. 큰 수를 구하세요. 작은 수를 □로 놓아 조건에 맞는 식도 쓰세요.'; analyze(); };
   el('problem-image').onchange = async () => {
     const file = el('problem-image').files[0]; if (!file) return;
+    activeImageEvidence = null; activeVisualMatches = [];
     el('ocr-status').textContent = '이미지에서 문제 글자를 읽고 있습니다.';
     try {
       if (file.size > 16 * 1024 * 1024) throw Error('16MB 이하의 이미지로 넣어 주세요.');
@@ -478,11 +686,19 @@
       const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
       const preview = el('image-preview'); if (preview.dataset.url) URL.revokeObjectURL(preview.dataset.url);
       preview.dataset.url = URL.createObjectURL(blob); preview.src = preview.dataset.url; preview.hidden = false;
-      if (location.protocol === 'file:') throw Error('이미지 인식은 Mac 로컬 실행 주소 http://127.0.0.1:18768/thinking-map/ 에서 사용할 수 있습니다. 텍스트 검색은 이 파일에서도 동작합니다.');
-      const response = await fetch('/api/ocr', { method: 'POST', headers: { 'Content-Type': 'image/png' }, body: blob });
-      const data = await response.json(); if (!response.ok) throw Error(data.error || '이미지 인식에 실패했습니다.');
-      el('problem-text').value = data.text;
-      el('ocr-status').textContent = `Apple Vision · ${data.cacheHit ? '기존 인식 재사용' : '로컬 인식 완료'}. 그림 속 수량·기호와 읽힌 글자를 확인한 뒤 판별 결과를 살펴보세요.`;
+      let observations=[], recognizedText='', ocrMessage='';
+      if (location.protocol === 'file:') ocrMessage='Apple Vision OCR은 로컬 서버에서 사용할 수 있습니다.';
+      else try {
+        const response = await fetch('/api/ocr', { method: 'POST', headers: { 'Content-Type': 'image/png' }, body: blob });
+        const data = await response.json(); if (!response.ok) throw Error(data.error || '이미지 인식에 실패했습니다.');
+        observations=data.observations||[]; recognizedText=data.text||'';
+        ocrMessage=`Apple Vision · ${data.cacheHit ? '기존 인식 재사용' : '로컬 인식 완료'}`;
+      } catch(error) { ocrMessage=`글자 인식은 완료되지 않았습니다: ${error.message}`; }
+      activeImageEvidence = inspectNonTextMarks(canvas, observations);
+      el('problem-text').value = recognizedText;
+      el('ocr-status').textContent = `${ocrMessage||'이미지 분석'} · OCR 글자 밖의 도형 배치를 비교하고 있습니다.`;
+      activeVisualMatches = await searchVisualMatches(canvas, observations, (done,total)=>{el('ocr-status').textContent=`${ocrMessage||'이미지 분석'} · 도형 검색 ${done}/${total}`;});
+      el('ocr-status').textContent = `${ocrMessage||'이미지 분석'} · 도형 후보 ${activeVisualMatches.length}건. 원본과 조건을 확인해야 합니다.`;
       analyze();
     } catch (error) { el('ocr-status').textContent = error.message; }
   };

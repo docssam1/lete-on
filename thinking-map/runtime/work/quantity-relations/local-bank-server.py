@@ -61,7 +61,7 @@ class Handler(BaseHTTPRequestHandler):
             except (RuntimeError,OSError,AssertionError):return self.reply(503,{'error':'조건 생성 검증 자료를 준비하지 못했습니다. 기존 변형 문항을 먼저 이용해 주세요.'})
         if route.startswith('/api/original/'):
             asset_id=route.removeprefix('/api/original/')
-            if not re.fullmatch(r'[0-9a-f]{32}',asset_id):return self.reply(404,{'error':'연결된 원본 페이지가 없습니다.'})
+            if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9-]{0,127}',asset_id):return self.reply(404,{'error':'연결된 원본 페이지가 없습니다.'})
             try:
                 asset=json.loads(ORIGINAL_MANIFEST.read_text())['assets'].get(asset_id)
                 if not asset:return self.reply(404,{'error':'연결된 원본 페이지가 없습니다.'})
