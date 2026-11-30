@@ -25207,9 +25207,20 @@
         const answerValue = rationalOperation(rationalOperation(rationalValue(count, data.denominator), rationalValue(...data.multiplier), "×"), rationalValue(data.divisor), "÷");
         const answer = fraction(answerValue.numerator, answerValue.denominator);
         const D = data.denominator;
-        const evenTerms = `${symbolicFractionMarkup(2, D)}+${symbolicFractionMarkup(4, D)}+…+${symbolicFractionMarkup(D - 2, D)}+${symbolicFractionMarkup(D, D)}`;
-        const oddTerms = `${symbolicFractionMarkup(1, D)}+${symbolicFractionMarkup(3, D)}+…+${symbolicFractionMarkup(D - 3, D)}+${symbolicFractionMarkup(D - 1, D)}`;
-        const expression = `${fractionText(rationalValue(...data.multiplier))}×{${evenTerms}-(${oddTerms})}÷${data.divisor}`;
+        // 좁은 칸에서는 짝수 부분과 홀수 부분이 한 줄씩 오게 나눈다 — 괄호와 안쪽 분수가 떨어지지 않도록.
+        // 반쪽이 칸보다 넓을 때만 그 안의 묶음 사이(연산 기호 뒤)에서 한 번 더 줄이 바뀐다.
+        const chunk = part => `<span class="source61-expression-chunk" style="white-space:nowrap">${part}</span>`;
+        const half = parts => `<span class="source61-expression-half" style="display:inline-block">${parts.map(chunk).join("<wbr>")}</span>`;
+        const expression = [
+          half([
+            `${fractionText(rationalValue(...data.multiplier))}×{${symbolicFractionMarkup(2, D)}+${symbolicFractionMarkup(4, D)}+…+`,
+            `${symbolicFractionMarkup(D - 2, D)}+${symbolicFractionMarkup(D, D)}-`
+          ]),
+          half([
+            `(${symbolicFractionMarkup(1, D)}+${symbolicFractionMarkup(3, D)}+…+`,
+            `${symbolicFractionMarkup(D - 3, D)}+${symbolicFractionMarkup(D - 1, D)})}÷${data.divisor}`
+          ])
+        ].join("<wbr>");
         const promptVisual = mathBoard("계산식", wideRow(expression), `data-source61-visual="patterned-fraction-sum"`);
         const answerVisual = mathBoard("짝을 지어 줄인 계산", row("{ } 안", `${fractionMarkup(1, D)}×${count}=${fractionMarkup(count, D)}`) + row("마지막 계산", `${fractionText(rationalValue(...data.multiplier))}×${fractionMarkup(1, 2)}÷${data.divisor}=${fractionText(answerValue)}`));
         return fixedResult(`다음 식을 계산한 값은 얼마입니까?${promptVisual}${support("짝수 분자와 홀수 분자를 차례로 한 쌍씩 묶어 그 차를 더해 보세요.")}${challenge}${evidence("patterned-fraction-sum", [data.denominator, data.multiplier[0], data.multiplier[1], data.divisor, answerValue.numerator, answerValue.denominator])}`, answer, `${symbolicFractionMarkup(2, D)}-${symbolicFractionMarkup(1, D)}, ${symbolicFractionMarkup(4, D)}-${symbolicFractionMarkup(3, D)}, …처럼 짝을 지으면 각 쌍의 차는 ${symbolicFractionMarkup(1, D)}이고 쌍은 ${count}개이므로 { } 안은 ${symbolicFractionMarkup(count, D)}=${fractionMarkup(1, 2)}입니다. 따라서 ${fractionText(rationalValue(...data.multiplier))}×${fractionMarkup(1, 2)}÷${data.divisor}=${fractionText(answerValue)}입니다.`, answerVisual);
