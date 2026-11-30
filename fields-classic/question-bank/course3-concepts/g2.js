@@ -23,7 +23,7 @@ export const PACKS = {
   "0/1": [{
     id: "circle-pi", title: "원주율 π — 원의 둘레와 넓이",
     recall: { figure: figCircle, text: "원의 지름에 대한 둘레의 비는 어느 원이나 같고, 그 값을 원주율 π(약 3.14)라고 해요.", ask: "지름이 10cm인 원의 둘레는?", options: ["10π cm", "5π cm", "25π cm"], answer: 0, why: "둘레 = 지름 × π = 10π cm예요.", hint: "지름 × π" },
-    explore: [],
+    explore: [["drill", "circle-pi", "원주율 π — 원의 둘레와 넓이 연습"]],
     proofs: [],
     summary: {
       figure: figCircle,
@@ -45,7 +45,7 @@ export const PACKS = {
   "0/2": [{
     id: "sector", title: "부채꼴 — 중심각에 정비례",
     recall: { figure: figSector("90°"), text: "부채꼴은 원을 두 반지름으로 자른 조각이에요.", ask: "중심각이 90°인 부채꼴은 원의 몇 분의 몇인가요?", options: ["1/4", "1/2", "1/3"], answer: 0, why: "90 ÷ 360 = 1/4이에요.", hint: "90 ÷ 360" },
-    explore: [],
+    explore: [["drill", "sector", "부채꼴 — 중심각에 정비례 연습"]],
     proofs: [],
     summary: {
       figure: figSector("θ"),
@@ -67,7 +67,7 @@ export const PACKS = {
   "1/1": [{
     id: "rolling", title: "굴러가는 원과 묶은 끈",
     recall: { figure: figCircle, text: "미끄러지지 않고 한 바퀴 구르는 원은 자기 둘레만큼 나아가요.", ask: "반지름 3cm인 원이 한 바퀴 구르면 중심은 몇 cm 가나요?", options: ["6π cm", "3π cm", "9π cm"], answer: 0, why: "둘레 = 2 × π × 3 = 6π cm예요.", hint: "2 × π × r" },
-    explore: [],
+    explore: [["drill", "rolling", "굴러가는 원과 묶은 끈 연습"]],
     proofs: [["g1/exterior-sum", "다각형의 외각을 모두 더하면 왜 360°일까"]],
     summary: {
       figure: figBand,
@@ -111,7 +111,7 @@ export const PACKS = {
   "2/1": [{
     id: "circumcenter", title: "외심 — 세 꼭짓점에서 같은 거리",
     recall: { figure: figCircum, text: "선분의 수직이등분선 위의 점은 선분의 양 끝에서 같은 거리에 있어요.", ask: "세 변의 수직이등분선이 만나는 점 O에서 세 꼭짓점까지의 거리는?", options: ["모두 같다", "다 다르다"], answer: 0, why: "O는 세 수직이등분선 위에 함께 있어 OA = OB = OC예요.", hint: "수직이등분선" },
-    explore: [["lab", "compass", "컴퍼스로 그리기"]],
+    explore: [["drill", "circumcenter", "외심 — 세 꼭짓점에서 같은 거리 연습"], ["lab", "compass", "컴퍼스로 그리기"]],
     proofs: [["g4/construct-perpendicular-bisector", "선분의 수직이등분선 작도하기"]],
     summary: {
       figure: figCircum,
@@ -132,7 +132,7 @@ export const PACKS = {
   "2/2": [{
     id: "incenter", title: "내심 — 세 변에서 같은 거리",
     recall: { figure: figIncircle, text: "각의 이등분선 위의 점은 각의 두 변에서 같은 거리에 있어요.", ask: "세 각의 이등분선이 만나는 점 I에서 세 변까지의 거리는?", options: ["모두 같다", "다 다르다"], answer: 0, why: "I는 세 이등분선 위에 함께 있어 세 변까지의 거리가 같아요.", hint: "각의 이등분선" },
-    explore: [["lab", "compass", "컴퍼스로 그리기"]],
+    explore: [["drill", "incenter", "내심 — 세 변에서 같은 거리 연습"], ["lab", "compass", "컴퍼스로 그리기"]],
     proofs: [["g4/construct-angle-bisector", "각의 이등분선 작도하기"]],
     summary: {
       figure: figIncircle,
@@ -154,7 +154,7 @@ export const PACKS = {
   "2/3": [{
     id: "excenter", title: "바깥각의 이등분선 — 식으로 나타낸 각",
     recall: { figure: figExcenter, text: "삼각형의 한 바깥각은 이웃하지 않은 두 안쪽 각의 합이에요.", ask: "∠A = 50°, ∠B = 60°일 때 C에서의 바깥각은?", options: ["110°", "70°", "120°"], answer: 0, why: "50 + 60 = 110°예요.", hint: "두 안쪽 각의 합" },
-    explore: [],
+    explore: [["drill", "excenter", "바깥각의 이등분선 — 식으로 나타낸 각 연습"]],
     proofs: [["g3/triangle-exterior", "삼각형의 외각은 왜 두 내각의 합일까"]],
     summary: {
       figure: figExcenter,
@@ -176,7 +176,7 @@ export const PACKS = {
   "3/1": [{
     id: "pythagoras", title: "피타고라스의 정리",
     recall: { figure: figTilted, text: "정사각형의 넓이는 한 변 × 한 변이에요.", ask: "한 변이 7cm인 정사각형의 넓이는?", options: ["49㎠", "14㎠", "28㎠"], answer: 0, why: "7 × 7 = 49㎠예요.", hint: "7 × 7" },
-    explore: [["lab", "dots", "점판 위 정사각형"]],
+    explore: [["drill", "pythagoras", "피타고라스의 정리 연습"], ["lab", "dots", "점판 위 정사각형"]],
     proofs: [["g1/tilted-square", "점판 위 기울어진 사각형은 왜 정사각형일까"], ["c3/pythagoras-rearrange", "피타고라스의 정리는 왜 맞을까"]],
     summary: {
       figure: figTilted,
@@ -197,7 +197,7 @@ export const PACKS = {
   "3/2": [{
     id: "right-similar", title: "직각삼각형의 닮음 — 빗변에 내린 수선",
     recall: { figure: figRightAlt, text: "한 각을 함께 쓰고 다른 한 각이 같은 두 삼각형은 닮음이에요.", ask: "∠A = 90°이고 AD ⊥ BC일 때 △DBA와 닮음인 삼각형은?", options: ["△ABC", "△ADC만", "없다"], answer: 0, why: "∠B를 함께 쓰고 직각이 하나씩 있어 △DBA ∽ △ABC예요(△DAC도 닮음).", hint: "∠B를 함께" },
-    explore: [],
+    explore: [["drill", "right-similar", "직각삼각형의 닮음 — 빗변에 내린 수선 연습"]],
     proofs: [["g5/similar-area", "닮음비가 2배면 넓이는 왜 4배일까"]],
     summary: {
       figure: figRightAlt,
@@ -219,7 +219,7 @@ export const PACKS = {
   "3/3": [{
     id: "lune", title: "히포크라테스의 초승달",
     recall: { figure: figLune, text: "반원의 넓이는 π × 반지름 × 반지름 ÷ 2예요.", ask: "지름이 6cm인 반원의 넓이는?", options: ["4.5π ㎠", "9π ㎠", "18π ㎠"], answer: 0, why: "반지름 3cm, π × 3 × 3 ÷ 2 = 4.5π예요.", hint: "반지름은 3" },
-    explore: [],
+    explore: [["drill", "lune", "히포크라테스의 초승달 연습"]],
     proofs: [],
     summary: {
       figure: figLune,

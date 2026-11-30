@@ -50,7 +50,7 @@ export const PACKS = {
   "0/1": [{
     id: "concentration", title: "그림과 식으로 푸는 농도 문제",
     recall: { figure: figMix, text: "농도(%) = 소금의 양 ÷ 소금물의 양 × 100이에요.", ask: "10% 소금물 200g에 들어 있는 소금은?", options: ["20g", "10g", "2g"], answer: 0, why: "200 × 10/100 = 20이에요.", hint: "소금물 × 농도 ÷ 100" },
-    explore: [], proofs: [],
+    explore: [["drill", "concentration", "그림과 식으로 푸는 농도 문제 연습"]], proofs: [],
     summary: {
       figure: figMix,
       terms: [["소금의 양", "소금물의 양 × 농도 ÷ 100"]],
@@ -71,7 +71,7 @@ export const PACKS = {
   "0/2": [{
     id: "pass-average", title: "평균과 학생 수 — 지렛대로 보기",
     recall: { figure: figLever, text: "평균 × 사람 수 = 점수의 합이에요.", ask: "평균 70점인 4명의 점수 합은?", options: ["280점", "74점", "17.5점"], answer: 0, why: "70 × 4 = 280이에요.", hint: "평균 × 사람 수" },
-    explore: [], proofs: [],
+    explore: [["drill", "pass-average", "평균과 학생 수 — 지렛대로 보기 연습"]], proofs: [],
     summary: {
       figure: figLever,
       terms: [["전체 평균", "두 무리의 평균 사이 어딘가 — 사람이 많은 쪽에 가깝다"]],
@@ -91,7 +91,7 @@ export const PACKS = {
   }, {
     id: "percent-change", title: "작년과 올해 — 늘고 준 비율",
     recall: { figure: figChange, text: "200명이 10% 늘면 200 × 1.1 = 220명이에요.", ask: "300명이 5% 줄면?", options: ["285명", "295명", "315명"], answer: 0, why: "300 × 0.95 = 285예요.", hint: "300 × (1 − 0.05)" },
-    explore: [], proofs: [],
+    explore: [["drill", "percent-change", "작년과 올해 — 늘고 준 비율 연습"]], proofs: [],
     summary: {
       figure: figChange,
       terms: [["늘어난 양", "작년 양 × 늘어난 비율"]],
@@ -175,7 +175,7 @@ export const PACKS = {
   "1/3": [{
     id: "relative-speed", title: "상대속도",
     recall: { figure: figChase, text: "두 사람이 마주 보고 걸으면 1분마다 두 빠르기의 합만큼 가까워져요.", ask: "1분에 60m, 80m로 마주 보고 걸으면 1분에 몇 m씩 가까워질까요?", options: ["140m", "20m", "70m"], answer: 0, why: "60 + 80 = 140이에요.", hint: "합" },
-    explore: [], proofs: [],
+    explore: [["drill", "relative-speed", "상대속도 연습"]], proofs: [],
     summary: {
       figure: figChase,
       terms: [["상대속도", "한쪽에서 볼 때 다른 쪽이 다가오는(멀어지는) 빠르기"]],
@@ -196,7 +196,7 @@ export const PACKS = {
   "1/4": [{
     id: "newton-grass", title: "뉴턴의 목장 — 처음 양과 느는 양",
     recall: { figure: figNewton, text: "통에 물이 있고 계속 흘러 들어와도, 퍼내는 양이 더 많으면 언젠가 비어요.", ask: "처음 100, 하루 5씩 늘고 하루 25씩 퍼내면 며칠 만에 빌까요?", options: ["5일", "4일", "20일"], answer: 0, why: "하루에 20씩 줄어 100 ÷ 20 = 5예요.", hint: "퍼내는 양 − 느는 양" },
-    explore: [], proofs: [],
+    explore: [["drill", "newton-grass", "뉴턴의 목장 — 처음 양과 느는 양 연습"]], proofs: [],
     summary: {
       figure: figNewton,
       terms: [["처음 양", "시작할 때 있던 풀(물, 줄)"], ["느는 양", "하루(1분)마다 일정하게 더해지는 양"]],
@@ -364,7 +364,7 @@ export const PACKS = {
   "3/4": [{
     id: "proportion-graph", title: "정비례와 반비례 그래프",
     recall: { figure: figHyper, text: "y가 x에 정비례하면 y = ax, 반비례하면 xy = a예요.", ask: "y = 3x에서 x = 4이면 y는?", options: ["12", "7", "4/3"], answer: 0, why: "3 × 4 = 12예요.", hint: "a × x" },
-    explore: [], proofs: [],
+    explore: [["drill", "proportion-graph", "정비례와 반비례 그래프 연습"]], proofs: [],
     summary: {
       figure: figHyper,
       terms: [["정비례 그래프", "원점을 지나는 직선 y = ax"], ["반비례 그래프", "두 갈래 곡선 xy = a"]],
