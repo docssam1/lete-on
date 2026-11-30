@@ -1851,4 +1851,4 @@ button{
 .question-item .source41-bar-graph-scroll .source41-bar-graph svg{width:100%!important;min-width:0!important;height:auto}
 /* 2026-11-30 원장님 기준: 문제 그림은 책처럼 흑백, 그림 속 글자는 보통 굵기(색 이름이 나오는 문제는 색 유지 — app.js bookStyleProblemFigures). */
 .question-item:not([data-color-figure]) .question-prompt svg{filter:grayscale(1)}
-.question-item:not([data-color-figure]) .question-prompt svg text{font-weight:500!important}
+.question-item:not([data-color-figure]) .question-prompt svg text:not(.chart-question){font-weight:500!important}
