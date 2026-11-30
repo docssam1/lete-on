@@ -109,7 +109,8 @@ for (const type of legacyBarGraphTypes) {
       check(values.length > 0 && values.every(value => Number.isInteger(value / step)), `${type.id} / 시드 ${seed}: 눈금 단위와 값이 맞지 않습니다.`);
       check(tickCount >= 2 && tickCount <= 10, `${type.id} / 시드 ${seed}: 눈금 수 ${tickCount}개가 허용 범위를 벗어났습니다.`);
       check(scaleMax === step * (tickCount - 1), `${type.id} / 시드 ${seed}: 눈금 최대값이 일치하지 않습니다.`);
-      check(generated.prompt.includes(`세로 눈금 한 칸은 ${step}${unit}입니다.`), `${type.id} / 시드 ${seed}: 눈금 한 칸 안내가 없습니다.`);
+      // 2026-11-30 원본 대조: 4-2 꺾은선그래프 원본은 눈금 안내 문장 없이 그래프 제목만 있으므로, 제목(graph-title)을 단 그래프는 안내 대신 제목을 확인합니다.
+      check(generated.prompt.includes(`세로 눈금 한 칸은 ${step}${unit}입니다.`) || /class="graph-scale-note graph-title">[^<]+</.test(generated.prompt), `${type.id} / 시드 ${seed}: 눈금 한 칸 안내나 그래프 제목이 없습니다.`);
 
       const tickLabels = generated.prompt.match(/class="chart-tick"/g)?.length || 0;
       const gridLines = generated.prompt.match(/class="chart-grid"/g)?.length || 0;
@@ -154,7 +155,8 @@ for (const type of legacyLineGraphTypes) {
         check(values.length > 0 && values.every(value => Math.abs((value - scaleMin) / step - Math.round((value - scaleMin) / step)) < 1e-9), `${type.id} / 시드 ${seed}: 눈금 단위와 값이 맞지 않습니다.`);
         check(gridCount >= 2 && tickCount >= 2 && tickCount <= 12, `${type.id} / 시드 ${seed}: 눈금 글자 수 ${tickCount}개가 허용 범위를 벗어났습니다.`);
         check(Math.abs(scaleMax - (scaleMin + step * (gridCount - 1))) < 1e-9, `${type.id} / 시드 ${seed}: 눈금 최대값이 일치하지 않습니다.`);
-        check(generated.prompt.includes(`세로 눈금 한 칸은 ${step}${unit}입니다.`), `${type.id} / 시드 ${seed}: 눈금 한 칸 안내가 없습니다.`);
+        // 2026-11-30 원본 대조: 4-2 꺾은선그래프 원본은 눈금 안내 문장 없이 그래프 제목만 있으므로, 제목(graph-title)을 단 그래프는 안내 대신 제목을 확인합니다.
+      check(generated.prompt.includes(`세로 눈금 한 칸은 ${step}${unit}입니다.`) || /class="graph-scale-note graph-title">[^<]+</.test(generated.prompt), `${type.id} / 시드 ${seed}: 눈금 한 칸 안내나 그래프 제목이 없습니다.`);
 
         const tickLabels = svg.match(/class="chart-tick"/g)?.length || 0;
         const gridLines = svg.match(/class="chart-grid"/g)?.length || 0;
