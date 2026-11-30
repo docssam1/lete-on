@@ -134,7 +134,7 @@ export const PACKS = {
   "2/1": [{
     id: "reflect", title: "선대칭 — 접어 옮겨 가장 짧은 길",
     recall: { figure: figReflect, text: "선분의 수직이등분선 위의 점은 선분의 두 끝에서 거리가 같아요.", ask: "두 점 사이를 가는 가장 짧은 길은?", options: ["곧은 선분", "꺾인 선", "곡선"], answer: 0, why: "두 점을 잇는 선분이 가장 짧아요.", hint: "곧게" },
-    explore: [],
+    explore: [["lab", "c3-reflect", "접어 옮겨 가장 짧은 길"]],
     proofs: [["g3/half-turn-two-flips", "두 번 뒤집으면 반 바퀴"]],
     summary: {
       figure: figReflect,

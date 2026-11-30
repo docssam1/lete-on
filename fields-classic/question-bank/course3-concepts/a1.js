@@ -178,7 +178,7 @@ export const PACKS = {
   "2/2": [{
     id: "ratio-chain", title: "연비 — 세 양을 한 줄의 비로",
     recall: { figure: figRatio, text: "비의 앞뒤에 같은 수를 곱해도 비는 같아요: 2 : 3 = 4 : 6.", ask: "3 : 4와 같은 비는?", options: ["9 : 12", "6 : 7", "4 : 3"], answer: 0, why: "앞뒤에 3을 곱했어요.", hint: "같은 수 곱하기" },
-    explore: [], proofs: [],
+    explore: [["lab", "c3-ratio", "막대로 잇는 연비"]], proofs: [],
     summary: {
       figure: figRatio,
       terms: [["연비", "세 양 이상의 비 가 : 나 : 다"]],
