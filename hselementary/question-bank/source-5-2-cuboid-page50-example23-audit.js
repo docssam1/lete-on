@@ -13,6 +13,7 @@ assert(!q.prompt.includes(">색칠</text>"),"shading is visual, without duplicat
 assert(!q.prompt.includes("번호 면 하나를 더해 접기"),"the diagram does not repeat the question");
 assert.equal((q.prompt.match(/class="geometry-diagram source52-p50e23-diagram"/g)||[]).length,1);assert.equal(q.generationMode,"fixed-verified-pool");assert.equal(q.handwrittenAnswerVerified,false);
 assert.match(q.prompt,/다음 그림에서 색칠한 부분과/);
-assert.match(q.prompt,/class="source52-p50e23-fold" d="M169 183v64 M233 183v64 M233 183h64 M233 247h64"/,"four fold seams join adjacent shaded squares");
+// 2026-11-30 원본처럼 접는 선을 회색 위 가는 점선 한 줄로(아래 굵은 밑선 없이) 그려 style이 붙음.
+assert.match(q.prompt,/class="source52-p50e23-fold" style="stroke:#555;stroke-width:1.2" d="M169 183v64 M233 183v64 M233 183h64 M233 247h64"/,"four fold seams join adjacent shaded squares");
 const readiness=require("./source-inventory/5-2-u5-readiness-review.json").items.find(r=>r.sourceItemId===item.sourceItemId);assert.equal(readiness.implementationStatus,"verified-local");assert.equal(readiness.publicDecision,"public");
 console.log("5-2 U5 p.50 Example 2-3: all ten source-positioned candidates classified; only 4, 8, 9, 10 form a valid cube net; fixed pool and public release audit passed.");

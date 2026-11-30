@@ -27,7 +27,7 @@
     if(facePerimeterSum!==104||minimumSeamSum!==26||maximumSeamSum!==17||minimumPerimeter!==52||maximumPerimeter!==70)throw new Error("원문 직육면체 전개도의 둘레 극값이 검증되지 않았습니다.");
     return Object.freeze({dimensions,facePerimeterSum,minimumSeamSum,maximumSeamSum,minimumPerimeter,maximumPerimeter});
   }
-  function cubeDiagram(){return `<svg class="geometry-diagram source52-p50e24-cuboid" viewBox="0 0 360 250" role="img" aria-label="가로 6cm, 세로 3cm, 높이 4cm인 직육면체"><path d="M64 80 224 80 286 38 126 38Z M224 80 286 38 286 158 224 200Z M64 80 224 80 224 200 64 200Z" class="source52-p50e24-solid"/><path d="M64 200 126 158 M126 38 126 158 286 158" class="source52-p50e24-hidden"/><text x="206" y="26" text-anchor="middle">6cm</text><text x="307" y="109" transform="rotate(90 307 109)">4cm</text><text x="256" y="216" text-anchor="middle" transform="rotate(-34 256 216)">3cm</text></svg>`;}
+  function cubeDiagram(){return `<svg class="geometry-diagram source52-p50e24-cuboid" viewBox="0 0 360 250" role="img" aria-label="가로 6cm, 세로 3cm, 높이 4cm인 직육면체"><path d="M64 80 224 80 286 38 126 38Z M224 80 286 38 286 158 224 200Z M64 80 224 80 224 200 64 200Z" class="source52-p50e24-solid"/><path d="M64 200 126 158 M126 38 126 158 286 158" class="source52-p50e24-hidden"/><text x="206" y="26" text-anchor="middle">6cm</text><text x="306" y="104">4cm</text><text x="270" y="204" text-anchor="middle">3cm</text></svg>`;}
   function netSvg(kind){
     const scale=15,area=kind==="minimum"?faces.minimum:faces.maximum,coords=area.map(([x0,y0,x1,y1,label])=>({x:x0,y:y0,w:x1-x0,h:y1-y0,label}));
     const minX=Math.min(...coords.map(f=>f.x)),maxX=Math.max(...coords.map(f=>f.x+f.w)),minY=Math.min(...coords.map(f=>f.y)),maxY=Math.max(...coords.map(f=>f.y+f.h));
