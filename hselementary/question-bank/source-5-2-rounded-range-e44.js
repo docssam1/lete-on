@@ -20,23 +20,28 @@
   const maleDifficultyDelta = Object.freeze([-1, 0, 1]);
   const fmt = value => Number(value).toLocaleString("en-US");
   const esc = value => String(value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const svgY = value => 310 - (value - 50) * 9;
-  const svgX = index => 138 + index * 76;
+  // 2026-11-30 원본(p.10 예제 4-4)처럼 표 틀 안의 그래프: 왼쪽 눈금 칸, 물결선, 0 줄, 아래 "인구수/연도" 대각선 칸과 두 줄 연도(화살표).
+  const svgY = value => 300 - (value - 50) * 10;
+  const svgX = index => 70 + 56 * (index + 1);
 
   function graphSvg(female, male, highlightYear = null, sourceBased = false) {
+    const T = (size, anchor = "start") => `style="font-size:${size}px;font-weight:400;text-anchor:${anchor};fill:#222;stroke:none"`;
     const horizontalGrid = Array.from({ length: 26 }, (_, i) => {
       const value = 50 + i;
       const y = svgY(value);
       const major = value % 5 === 0;
-      return `<line x1="100" y1="${y}" x2="594" y2="${y}" class="${major ? "major" : "minor"}"/>${major && value <= 70 ? `<text x="91" y="${y + 5}" text-anchor="end" class="tick">${value}</text>` : ""}`;
+      return `<line x1="70" y1="${y}" x2="440" y2="${y}" style="stroke:#444;stroke-width:${major ? 0.9 : 0.45}"/>${major && value <= 70 ? `<text x="64" y="${y + 5}" class="tick" ${T(15, "end")}>${value}</text>` : ""}`;
     }).join("");
-    const verticalGrid = years.map((_, index) => `<line x1="${svgX(index)}" y1="85" x2="${svgX(index)}" y2="310" class="vgrid"/>`).join("");
+    const verticalGrid = years.map((_, index) => `<line x1="${svgX(index)}" y1="42" x2="${svgX(index)}" y2="350" style="stroke:#444;stroke-width:0.6"/>`).join("");
     const line = values => values.map((value, index) => `${index ? "L" : "M"}${svgX(index)},${svgY(value)}`).join(" ");
-    const points = (values, cls) => values.map((value, index) => `<circle class="${cls}-point" cx="${svgX(index)}" cy="${svgY(value)}" r="5"/>`).join("");
-    const yearLabels = years.map((year, index) => `<text x="${svgX(index)}" y="${index % 2 ? 386 : 358}" text-anchor="middle" class="year">${year}</text>`).join("");
+    const points = (values, cls) => values.map((value, index) => `<circle class="${cls}-point" cx="${svgX(index)}" cy="${svgY(value)}" r="4.5"/>`).join("");
+    const yearLabels = years.map((year, index) => index % 2
+      ? `<text x="${svgX(index)}" y="394" class="year" ${T(15, "middle")}>${year}</text><path d="M${svgX(index)} 378V354M${svgX(index) - 3} 360L${svgX(index)} 353L${svgX(index) + 3} 360" style="fill:none;stroke:#222;stroke-width:1"/>`
+      : `<text x="${svgX(index)}" y="371" class="year" ${T(15, "middle")}>${year}</text>`).join("");
     const highlightIndex = years.indexOf(highlightYear);
-    const highlight = highlightIndex < 0 ? "" : `<rect x="${svgX(highlightIndex) - 17}" y="82" width="34" height="230" class="highlight-band"/><circle cx="${svgX(highlightIndex)}" cy="${svgY(female[highlightIndex])}" r="9" class="highlight-point"/><circle cx="${svgX(highlightIndex)}" cy="${svgY(male[highlightIndex])}" r="9" class="highlight-point"/>`;
-    return `<svg class="source52-e44-graph" viewBox="0 0 650 430" role="img" aria-label="${esc(`${sourceBased ? "교재 속" : "가상"} 마을의 남녀 인구 그래프. 백 명 단위, 여자는 실선, 남자는 점선. ${years.map((year, index) => `${year}년 여자 ${female[index]}, 남자 ${male[index]}`).join("; ")}.${highlightYear ? ` 풀이에서는 ${highlightYear}년을 강조합니다.` : ""}`)}"><title>${sourceBased ? "교재 속" : "가상"} 마을의 남녀 인구수</title><desc>세로축은 백 명 단위이며 50부터 75까지 한 칸에 백 명입니다. 여자 인구는 실선, 남자 인구는 점선입니다. 가로축은 2005년부터 2010년까지입니다.${highlightYear ? ` 정답 풀이에서 ${highlightYear}년을 강조했습니다.` : ""}</desc><text x="347" y="30" text-anchor="middle" class="chart-title">${sourceBased ? "교재 속" : "가상"} 마을의 남녀 인구수</text><text x="17" y="196" class="axis-unit">(백 명)</text><path d="M95 83V310 M95 310H600" class="axis"/>${horizontalGrid}${verticalGrid}${highlight}<text x="82" y="410" text-anchor="end" class="tick">0</text><path d="M75 322q10 -9 20 0t20 0 M75 332q10 -9 20 0t20 0" class="break"/><path d="${line(female)}" class="female-line"/>${points(female, "female")}<path d="${line(male)}" class="male-line"/>${points(male, "male")}<text x="112" y="${svgY(female[0]) - 9}" class="series-label">여자</text><text x="112" y="${svgY(male[0]) + 21}" class="series-label">남자</text>${yearLabels}<text x="606" y="360" class="axis-unit">(년)</text><text x="14" y="423" class="axis-unit">인구수·연도</text></svg>`;
+    const highlight = highlightIndex < 0 ? "" : `<rect x="${svgX(highlightIndex) - 14}" y="44" width="28" height="262" class="highlight-band"/><circle cx="${svgX(highlightIndex)}" cy="${svgY(female[highlightIndex])}" r="8" class="highlight-point"/><circle cx="${svgX(highlightIndex)}" cy="${svgY(male[highlightIndex])}" r="8" class="highlight-point"/>`;
+    const wave = y => `M10 ${y}q15 -6 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0`;
+    return `<svg class="source52-e44-graph" viewBox="0 0 450 404" style="width:min(100%,400px)" role="img" aria-label="${esc(`${sourceBased ? "교재 속" : "가상"} 마을의 남녀 인구 그래프. 백 명 단위, 여자는 실선, 남자는 점선. ${years.map((year, index) => `${year}년 여자 ${female[index]}, 남자 ${male[index]}`).join("; ")}.${highlightYear ? ` 풀이에서는 ${highlightYear}년을 강조합니다.` : ""}`)}"><title>${sourceBased ? "어느" : "가상"} 마을의 남녀 인구수</title><desc>세로축은 백 명 단위이며 50부터 75까지 한 칸에 백 명입니다. 여자 인구는 실선, 남자 인구는 점선입니다. 가로축은 2005년부터 2010년까지입니다.${highlightYear ? ` 정답 풀이에서 ${highlightYear}년을 강조했습니다.` : ""}</desc><text x="225" y="26" class="chart-title" ${T(16, "middle")}>${sourceBased ? "어느" : "가상"} 마을의 남녀 인구수</text>${horizontalGrid}${verticalGrid}${highlight}<rect x="10" y="309" width="430" height="14" style="fill:#fff;stroke:none"/><path d="${wave(310)} ${wave(321)}" style="fill:none;stroke:#222;stroke-width:1"/><line x1="70" y1="338" x2="440" y2="338" style="stroke:#444;stroke-width:0.9"/><text x="64" y="343" class="tick" ${T(15, "end")}>0</text><path d="M10 42H440V400H10Z M70 42V400 M10 350H440 M70 350L10 400" style="fill:none;stroke:#222;stroke-width:1.2"/><text x="14" y="60" class="axis-unit" ${T(12)}>(백 명)</text><text x="13" y="367" class="axis-unit" ${T(12)}>인구수</text><text x="67" y="395" class="axis-unit" ${T(12, "end")}>연도</text><path d="${line(female)}" class="female-line"/>${points(female, "female")}<path d="${line(male)}" class="male-line"/>${points(male, "male")}<text x="${svgX(0) - 30}" y="${svgY(female[0]) - 8}" class="series-label" ${T(14)}>여자</text><text x="${svgX(0) - 28}" y="${svgY(male[0]) + 15}" class="series-label" ${T(14)}>남자</text>${yearLabels}<text x="437" y="371" class="axis-unit" ${T(13, "end")}>(년)</text></svg>`;
   }
 
   function getQuestion(variant = 0, difficultyOffset = 0, original = false) {

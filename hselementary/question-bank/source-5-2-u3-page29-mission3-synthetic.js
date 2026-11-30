@@ -80,7 +80,8 @@
       return `<path class="${cls}" d="M${round(start.x)} ${round(start.y)} A${radius} ${radius} 0 0 ${delta >= 0 ? 1 : 0} ${round(end.x)} ${round(end.y)}"/>`;
     };
     const givenMark = `${arc("N", "G", "D", 23, "source52-p29m3-given-angle")}<text class="source52-p29m3-angle-label" x="${round(p.N.x + 27)}" y="${round(p.N.y - 11)}">${fmt(shape.base)}°</text>`;
-    const answerMark = solution ? `${arc("M", "D", "B", 27, "source52-p29m3-answer-angle")}<text class="source52-p29m3-answer-label" x="${round(p.M.x + 13)}" y="${round(p.M.y + 39)}">${fmt(shape.answer)}°</text>` : "";
+    // 2026-11-30 원본 p.29 Mission 3처럼 문제 그림에도 목표각 ∠ㄷㅁㅂ 자리에 호를 둔다(값은 풀이에만).
+    const answerMark = solution ? `${arc("M", "D", "B", 27, "source52-p29m3-answer-angle")}<text class="source52-p29m3-answer-label" x="${round(p.M.x + 13)}" y="${round(p.M.y + 39)}">${fmt(shape.answer)}°</text>` : arc("M", "D", "B", 21, "source52-p29m3-given-angle");
     const labels = `${label("G", "ㄱ", -8, -12)}${label("N", "ㄴ", -19, 17)}${label("D", "ㄷ", 9, 18)}${label("R", "ㄹ", 9, -10)}${label("B", "ㅂ", -20, 19)}${label("M", "ㅁ", 8, -7)}`;
     const aria = `이등변삼각형 ㄱㄴㄷ과 점 ㄷ을 중심으로 시계 방향 ${rotation}도 회전한 삼각형 ㄹㅂㄷ, 밑각 ${fmt(shape.base)}도${solution ? `, 목표각 ${fmt(shape.answer)}도` : ""}`;
     return `<svg class="source52-p29m3-diagram" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(aria)}" xmlns="http://www.w3.org/2000/svg"><g class="source52-p29m3-original">${line("G", "N")}${line("N", "D")}${line("D", "G")}</g><g class="source52-p29m3-rotated">${line("R", "B", "source52-p29m3-rotated-side")}${line("B", "D", "source52-p29m3-rotated-side")}${line("D", "R", "source52-p29m3-rotated-side")}</g>${givenMark}${answerMark}${labels}</svg>`;
