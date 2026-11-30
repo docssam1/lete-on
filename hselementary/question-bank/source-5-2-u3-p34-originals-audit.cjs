@@ -48,7 +48,9 @@ const ids = ["5-2-u3-e6-exploration-original","5-2-u3-e6-example-3-original","5-
       });
       assert.equal(data.problems.find(p=>p.id===ids[0]).answer,"2400cm²");
       assert.equal(data.problems.find(p=>p.id===ids[1]).answer,"99개");
-      for (const id of [ids[0],ids[2],ids[3]]) assert.equal(await page.locator(`#problemView [data-source-item-id='${id}'] svg`).count(),1);
+      // 원본 34쪽 개념탐구 6은 '그림 1'(거울면 반사)과 '그림 2'(거울방) 두 그림이므로 문제 그림 2개
+      assert.equal(await page.locator(`#problemView [data-source-item-id='${ids[0]}'] svg`).count(),2);
+      for (const id of [ids[2],ids[3]]) assert.equal(await page.locator(`#problemView [data-source-item-id='${id}'] svg`).count(),1);
       assert.equal(await page.locator(`#problemView [data-source-item-id='${ids[1]}'] svg`).count(),0);
       assert.equal(await page.locator('#problemView [data-complete-path]').count(),0);
       assert.equal(await page.locator('#solutionView [data-complete-path]').count(),1);
