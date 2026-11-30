@@ -55,12 +55,36 @@ function saltItem(){return {key:'source61U4E1Exploration2',resultContract:'expla
 // ================= 5단원 개념탐구 1 (그림그래프) =================
 const REGIONS=['서울·인천·경기','대전·세종·충청','광주·전라','강원','대구·부산·울산·경상','제주'];
 const ball=(x,y,r)=>circ(x,y,r,'fill:#fff;stroke:#222;stroke-width:1.2px')+`<path d="M${f(x-r*0.35)} ${f(y-r*0.85)}Q${f(x+r*0.15)} ${f(y)} ${f(x-r*0.35)} ${f(y+r*0.85)}M${f(x+r*0.35)} ${f(y-r*0.85)}Q${f(x-r*0.15)} ${f(y)} ${f(x+r*0.35)} ${f(y+r*0.85)}" style="fill:none;stroke:#b33;stroke-width:0.9px"/>`;
-// 권역별 그림그래프: 지도 위치처럼 2열로 배치(왼쪽: 서울·충청·전라, 오른쪽: 강원·경상·제주)
-function clubGraphSvg(icons){const cells=[[0,0,0],[1,0,1],[2,0,2],[3,1,0],[4,1,1],[5,1,2]];let b=T(180,16,'권역별 야구 동호회 수','middle',13);
- for(const [k,c,r] of cells){const x=8+c*174,y=26+r*62;b+=rect(x,y,170,58,'fill:#fafaf7;stroke:#888;stroke-width:1px')+T(x+6,y+16,REGIONS[k],'start',12);
-  let cx=x+16;const [big,small]=icons[k];for(let i=0;i<big;i++){b+=ball(cx,y+38,11);cx+=25;}for(let i=0;i<small;i++){b+=ball(cx-4,y+40,6.5);cx+=16;}}
- b+=ball(236,224,11)+T(252,229,'1000개','start',12)+ball(306,224,6.5)+T(317,229,'100개','start',12);
- return svg(360,240,'권역별 야구 동호회 수 그림그래프',b);}
+// 권역별 그림그래프(2026-12-01 원본 대조): 원본처럼 우리나라 지도 위에 권역별 공 그림을 놓는다.
+// 지도는 해안선을 단순화한 윤곽과 권역 경계선(흰 선)만 그리고, 제주는 원본처럼 남해안 가까이 끌어올려 놓는다.
+const MAP_X=lon=>(lon-125.95)*56, MAP_Y=lat=>(38.72-lat)*64+30;
+const MAP_PT=pts=>pts.map(([lo,la])=>f(MAP_X(lo))+','+f(MAP_Y(la))).join(' ');
+const KOREA_OUTLINE=[[126.15,37.75],[126.55,37.78],[126.7,37.95],[127.1,38.3],[127.6,38.33],[128.1,38.35],[128.35,38.62],[128.6,38.15],[128.9,37.75],[129.2,37.45],[129.38,37.05],[129.45,36.55],[129.42,36.2],[129.57,36.05],[129.45,35.75],[129.38,35.45],[129.15,35.15],[128.85,35.05],[128.6,34.88],[128.3,34.9],[128.0,34.85],[127.75,34.88],[127.6,34.65],[127.35,34.45],[127.05,34.55],[126.75,34.32],[126.5,34.35],[126.35,34.6],[126.3,34.85],[126.42,35.05],[126.35,35.25],[126.5,35.55],[126.7,35.85],[126.7,36.05],[126.55,36.35],[126.45,36.6],[126.25,36.72],[126.38,36.95],[126.6,37.0],[126.75,37.2],[126.6,37.45],[126.5,37.6]];
+const KOREA_BORDERS=[
+ [[127.2,38.31],[127.45,38.05],[127.55,37.7],[127.65,37.4],[127.8,37.15]],            // 경기 | 강원
+ [[126.68,37.08],[127.2,37.0],[127.5,37.05],[127.8,37.15]],                          // 경기 | 충청
+ [[127.8,37.15],[128.2,37.15],[128.6,37.05],[129.0,37.05],[129.38,37.05]],           // 강원 | 충청·경상
+ [[128.2,37.15],[128.0,36.85],[128.05,36.55],[127.95,36.25],[127.85,36.0]],          // 충청 | 경상
+ [[126.7,36.03],[127.1,36.05],[127.5,36.0],[127.85,36.0]],                           // 충청 | 전라
+ [[127.85,36.0],[127.7,35.7],[127.65,35.35],[127.75,35.05],[127.75,34.88]]];         // 전라 | 경상
+// [권역 번호, 이름 줄, 이름 위치(경도, 위도), 첫 공 위치(경도, 위도), 한 줄에 놓는 작은 공 수]
+const MAP_REGIONS=[[0,['서울·인천·경기'],[126.95,38.02],[126.38,37.66],4],[3,['강원'],[128.45,38.12],[128.05,37.72],4],[1,['대전·세종·충청'],[127.25,36.88],[126.78,36.6],3],
+ [4,['대구·부산','울산·경상'],[128.75,36.72],[128.2,36.2],4],[2,['광주·전라'],[126.95,35.78],[126.68,35.5],3],[5,['제주'],[127.12,34.03],[126.55,34.0],4]];
+const mapLabel=(x,y,t)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" font-size="10" fill="#222" style="font-family:inherit;paint-order:stroke;stroke:#fff;stroke-width:2.6px;stroke-linejoin:round">${t}</text>`;
+function clubGraphSvg(icons){let b=T(108,14,'권역별 야구 동호회 수','middle',12);
+ b+=`<polygon points="${MAP_PT(KOREA_OUTLINE)}" style="fill:#cfd5da;stroke:#444;stroke-width:1px;stroke-linejoin:round"/>`;
+ b+=KOREA_BORDERS.map(line=>`<polyline points="${MAP_PT(line)}" style="fill:none;stroke:#fff;stroke-width:1.4px;stroke-linejoin:round"/>`).join('');
+ b+=`<ellipse cx="${f(MAP_X(126.55))}" cy="${f(MAP_Y(34.0))}" rx="22" ry="9" style="fill:#cfd5da;stroke:#444;stroke-width:1px"/>`;
+ for(const [k,name,[llo,lla],[blo,bla],perRow] of MAP_REGIONS){
+  name.forEach((line,i)=>{b+=mapLabel(MAP_X(llo),MAP_Y(lla)+i*11,line);});
+  const [big,small]=icons[k];let x=MAP_X(blo),y=MAP_Y(bla);
+  for(let i=0;i<big;i++)b+=ball(x+i*19,y,8.5);
+  const sy=big?y+15:y,sx=x-2;
+  for(let i=0;i<small;i++)b+=ball(sx+(i%perRow)*13,sy+Math.floor(i/perRow)*13,5.5);}
+ const lx=MAP_X(128.5),ly=MAP_Y(34.25);
+ b+=ball(lx,ly,8.5)+T(lx+13,ly+4,'1000개','start',11)+ball(lx,ly+20,5.5)+T(lx+13,ly+24,'100개','start',11);
+ // 한 단(약 330px)에서 지도가 너무 길어지지 않게 너비를 250px까지만 키운다(글자 약 11px).
+ return svg(216,352,'권역별 야구 동호회 수 그림그래프',b).replace('max-width:360px','max-width:250px');}
 const clubTable=v=>table([['권역','수(개)'],...REGIONS.map((r,i)=>[r,String(v[i])])],'row');
 const up100=n=>Math.ceil(n/100)*100, rnd100=n=>Math.round(n/100)*100;
 const CLUB=[[3130,481,594,289,776,75],[2240,615,532,307,1048,92],[2530,356,712,248,663,41]];
