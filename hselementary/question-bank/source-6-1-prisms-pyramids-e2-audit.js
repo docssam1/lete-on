@@ -315,7 +315,8 @@ function checkVariant(variant, generated, evidence) {
       check(markup.includes(`data-n="${n}"`) && markup.includes(`data-original-vertices="${originalVertices}"`) && markup.includes(`data-original-edges="${originalEdges}"`), "원래 각기둥 semantic data가 계약과 다릅니다.");
       check(markup.includes(`data-result-vertex-count="${vertices}"`) && markup.includes(`data-result-edge-count="${edges}"`) && markup.includes(`data-result-face-count="${faces}"`) && markup.includes(`data-total-count="${total}"`), "절두 뒤 결과 semantic data가 계약과 다릅니다.");
       check(countClass(markup, "source61-e2-corner-cut") === 2 * n, "절단면 polygon이 2n개가 아닙니다.");
-      check(countClass(markup, "source61-e2-prism-vertex") === 6 * n, "절단 뒤 꼭짓점 dot이 6n개가 아닙니다.");
+      // 2026-11-30: 원본 Mission 5 문제 그림은 자르기 전 각기둥에 자르는 선(점선)만 있으므로 절단 뒤 꼭짓점 dot은 답 그림에만 둔다.
+      check(countClass(markup, "source61-e2-prism-vertex") === (markup === prompt ? 0 : 6 * n), "절단 뒤 꼭짓점 dot 수가 문제 0개·답 6n개가 아닙니다.");
     }
     check(!prompt.includes("data-result-highlight="), "문제에 결과 강조 속성이 있습니다.");
     check(answer.includes(`data-result-highlight="${total}"`), "답에서 절두 뒤 전체 수가 강조되지 않았습니다.");

@@ -396,9 +396,10 @@ function checkGeometryContracts(state, source, label, answerView) {
       if (answerView && Number(svg.dataVerticalCutPlanes) !== n) fail(`${label}: 정n각기둥의 수직 절단면 수가 ${n}개로 표시되지 않았습니다.`);
       if (svg.resultVertices !== 0 || svg.cutPlanes !== 0) fail(`${label}: 방사형 분할 그림에 다른 절단 도형이 섞였습니다.`);
     } else if (source.kind === "prism-all-vertices-truncated") {
-      if (!Number.isInteger(n) || svg.cutPlanes !== 2 * n || svg.resultVertices !== 6 * n) fail(`${label}: 절두 각기둥의 절단면 2n개·결과 꼭짓점 점 6n개가 아닙니다.`);
+      // 2026-11-30: 원본 Mission 5 문제 그림은 자르기 전 각기둥+점선 자르는 선(2n개)만 있어, 결과 꼭짓점 점·뒤쪽 절단면 구분은 답 그림에서만 검사한다.
+      if (!Number.isInteger(n) || svg.cutPlanes !== 2 * n || svg.resultVertices !== (answerView ? 6 * n : 0)) fail(`${label}: 절두 각기둥의 절단면 2n개·결과 꼭짓점 점(문제 0개·답 6n개)이 맞지 않습니다.`);
       if (Number(svg.dataResultVertices) !== 6 * n) fail(`${label}: 절두 각기둥 결과 꼭짓점 메타데이터가 6n과 다릅니다.`);
-      if (svg.hiddenCutPlanes < 1 || svg.hiddenCutPlanes >= svg.cutPlanes) fail(`${label}: 절두 각기둥의 보이는 절단면과 뒤쪽 절단면이 구분되지 않았습니다.`);
+      if (answerView && (svg.hiddenCutPlanes < 1 || svg.hiddenCutPlanes >= svg.cutPlanes)) fail(`${label}: 절두 각기둥의 보이는 절단면과 뒤쪽 절단면이 구분되지 않았습니다.`);
       if (answerView && svg.hiddenFaceKeyCount !== n) fail(`${label}: 답 그림에 뒤쪽 절단면 ${n}개를 따로 보여 주지 않았습니다.`);
     } else if (source.kind === "pentagonal-prism-shortest-net-area") {
       if (n !== 5 || svg.netFaces !== 5) fail(`${label}: 정오각기둥 전개도의 옆면이 5개가 아닙니다.`);
