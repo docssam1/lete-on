@@ -34,11 +34,34 @@ async function testTitle(id, course = 2) {
   if (!tag) return "";
   try { return (await import(`./course${course}-test-originals/${id}.js?v=${tag}`)).meta?.title || ""; } catch { return ""; }
 }
+// 3과정 체험(원장 2026-11-30 「문제은행 3과정 탭에도 체험 바로가기 붙여」): 개념 꾸러미의 「해 보기」에 든 체험을 권마다 모은다.
+// 목록을 따로 적지 않고 꾸러미(course3-concepts/<권>.js)에서 읽어, 덱에 넣은 체험과 늘 같다. c3- 도구는 c3-lab.html, 나머지(시계·컴퍼스·점판)는 2과정 c2-lab.html
+const C3_PACK_TAG = "20261130b";   // course2-concepts/packs.js의 course3-concepts 꼬리표와 같게
+const labHref = (tool) => `./${String(tool).startsWith("c3-") ? "c3" : "c2"}-lab.html?tool=${encodeURIComponent(tool)}`;
+async function course3Labs(id) {
+  let packs = {};
+  try { packs = (await import(`./course3-concepts/${id}.js?v=${C3_PACK_TAG}`)).PACKS || {}; } catch { return ""; }
+  const units = new Map();   // 단원 번호 → [도구, 이름, 꾸러미 제목]
+  const seen = new Set();
+  for (const [key, list] of Object.entries(packs)) {
+    const unit = Number(key.split("/")[0]) + 1;
+    for (const pack of list) for (const [kind, tool, title] of pack.explore || []) {
+      if (kind !== "lab" || seen.has(tool)) continue;
+      seen.add(tool);
+      if (!units.has(unit)) units.set(unit, []);
+      units.get(unit).push([tool, title, pack.title]);
+    }
+  }
+  if (!seen.size) return "";
+  const rows = [...units.keys()].sort((a, b) => a - b).map((u) => `<li><span class="c2-unit">${u}단원</span><div class="c2-chips">${units.get(u).map(([tool, title, from]) => `<a class="c2-chip is-lab" href="${labHref(tool)}" title="${esc(from)}">직접 해 보기 · ${esc(title)}</a>`).join("")}</div></li>`).join("");
+  return `<details class="c2-gather"><summary>체험 모아 보기 · 직접 해 보기 ${seen.size}개</summary><ol class="c2-units">${rows}</ol></details>`;
+}
 const testCard = async (b, course, alg) => {
   const title = (await testTitle(b.id, course)) || b.title;
   const study = course === 3 && STUDY3_BOOKS.has(b.id) ? `<a class="c2-test is-study" href="./start.html?course=3&book=course-03-${b.id}">차시 공부</a>` : "";
   const note = study ? "" : `<p class="c2-empty">${course === 3 ? "이 권은" : "대수 권은"} 권별 테스트부터 열었어요.</p>`;
-  return `<section class="c2-book"><header><span class="c2-name${alg ? " is-alg" : ""}">${b.name}</span><h2>${esc(title)}</h2>${study}${testLink(b.id, course)}</header>${note}</section>`;
+  const labs = course === 3 ? await course3Labs(b.id) : "";
+  return `<section class="c2-book"><header><span class="c2-name${alg ? " is-alg" : ""}">${b.name}</span><h2>${esc(title)}</h2>${study}${testLink(b.id, course)}</header>${note}${labs}</section>`;
 };
 export async function course3Html() {
   const cards = await Promise.all(COURSE3.map((b) => testCard(b, 3, b.id[0] === "a")));
