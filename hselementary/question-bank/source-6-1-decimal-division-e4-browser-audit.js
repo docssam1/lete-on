@@ -188,7 +188,8 @@ async function captureA4(page, filename, label) {
     const mission6 = api.generate({ sourceItemId: sourceIds[8], reviewLocked: false }, 0, 0, 610440 + 8 * 100000 + 1000 + 17, 8);
     if (!svgMarkup(mission6.answerVisual).includes('data-source61-e4-model="unwrapped-circle-segment"') || svgMarkup(mission6.answerVisual).includes('cx="180" cy="100"') || !svgMarkup(mission6.answerVisual).includes("source61-e4-section-highlight")) fail("mission-6: 원형 길의 실제 이동 구간이 아닙니다.");
     const park = api.generate({ sourceItemId: sourceIds[6], reviewLocked: false }, 0, 0, 610440 + 6 * 100000 + 1000 + 17, 6);
-    if (!svgMarkup(park.prompt).includes('data-source61-e4-width-dimension="both-ends"') || (svgMarkup(park.prompt).match(/source61-e4-arrow/g) || []).length !== 4) fail("mission-3: 길 폭 양끝 치수선·화살표가 없습니다.");
+    // 원본 Mission 3: 폭은 점선 호와 길이만("폭" 글귀·화살표 없음).
+    if (!svgMarkup(park.prompt).includes('data-source61-e4-width-dimension="arc"') || svgMarkup(park.prompt).includes("폭")) fail("mission-3: 길 폭이 원본처럼 점선 호와 길이로 표시되지 않았습니다.");
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));

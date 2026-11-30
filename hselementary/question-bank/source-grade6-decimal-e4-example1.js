@@ -49,6 +49,7 @@
     };
   };
   const point = value => `${round(value.x, 4).toFixed(4)},${round(value.y, 4).toFixed(4)}`;
+  // 원본 예제 4-1: 칸 전체 회색, 길이는 점선 호(아래 전체 너비, 오른쪽 아래 칸 높이)이고 높이 글자는 가로로 쓴다.
   const svg = (data, solved, poolIndex) => {
     const f = facts(data);
     const m = model(data);
@@ -57,7 +58,7 @@
     const cells = m.cells.map(cell => `${cell.column},${cell.row}`).join(";");
     const cellRects = m.cells.map(cell => {
       const topLeft = m.pointAt(cell.column, cell.row + 1);
-      return `<rect class="source61-e4ex1-cell" x="${topLeft.x}" y="${topLeft.y}" width="${m.cellWidth}" height="${m.cellHeight}"/>`;
+      return `<rect class="source61-e4ex1-cell" x="${topLeft.x}" y="${topLeft.y}" width="${m.cellWidth}" height="${m.cellHeight}"${solved ? "" : ' style="fill:#d9d9d9;stroke:#222"'}/>`;
     }).join("");
     const triangleFill = solved ? `<polygon class="source61-e4ex1-target is-solved" points="${m.triangle.map(point).join(" ")}"/>` : "";
     const dimensionY = m.baseline + 27;
@@ -68,10 +69,10 @@
       <text class="source61-e4ex1-point-label" x="${leftVertex.x - 17}" y="${leftVertex.y}">ㄴ</text>
       <text class="source61-e4ex1-point-label" x="${apex.x}" y="${apex.y - 17}">ㄱ</text>
       <text class="source61-e4ex1-point-label" x="${rightVertex.x + 17}" y="${rightVertex.y}">ㄷ</text>
-      <path class="source61-e4ex1-dimension" d="M${m.left},${dimensionY} H${m.left + m.width} M${m.left},${dimensionY - 5} V${dimensionY + 5} M${m.left + m.width},${dimensionY - 5} V${dimensionY + 5}"/>
-      <text class="source61-e4ex1-measure" x="${m.left + m.width / 2}" y="${dimensionY + 18}">${fmt(data.totalWidth)}cm</text>
-      <path class="source61-e4ex1-dimension" d="M${rightX},${m.baseline - m.cellHeight} V${m.baseline} M${rightX - 5},${m.baseline - m.cellHeight} H${rightX + 5} M${rightX - 5},${m.baseline} H${rightX + 5}"/>
-      <text class="source61-e4ex1-measure is-vertical" transform="translate(${rightX + 20} ${m.baseline - m.cellHeight / 2}) rotate(-90)">${fmt(data.cellHeight)}cm</text>
+      <path class="source61-e4ex1-dimension" d="M${m.left},${m.baseline} Q${m.left + m.width / 2},${m.baseline + 44} ${m.left + m.width},${m.baseline}" style="fill:none;stroke:#333;stroke-width:1;stroke-dasharray:3 3"/>
+      <text class="source61-e4ex1-measure" x="${m.left + m.width / 2}" y="${m.baseline + 24}">${fmt(data.totalWidth)}cm</text>
+      <path class="source61-e4ex1-dimension" d="M${m.left + m.width},${m.baseline - m.cellHeight} Q${m.left + m.width + 14},${m.baseline - m.cellHeight / 2} ${m.left + m.width},${m.baseline}" style="fill:none;stroke:#333;stroke-width:1;stroke-dasharray:3 3"/>
+      <text class="source61-e4ex1-measure" x="${m.left + m.width + 38}" y="${m.baseline - m.cellHeight / 2}">${fmt(data.cellHeight)}cm</text>
       ${solved ? `<text class="source61-e4ex1-result" x="280" y="313">도형 전체는 삼각형의 ${fmt(f.ratio)}배</text>` : ""}
     </svg>`;
   };
