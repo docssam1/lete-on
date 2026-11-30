@@ -24,7 +24,8 @@
     if(facePerimeterSum!==96||sorted.join(",")!=="2,4,4,6,6"||seamSum!==22||perimeter!==52)throw new Error("p.51 Mission 1 원문 전개도 둘레 검증에 실패했습니다.");
     return Object.freeze({dimensions:[6,2,4],faceCount:faces.length,facePerimeterSum,seamsCm:Object.freeze(sorted),seamSum,perimeterCm:perimeter});
   }
-  function cubeSvg(){return `<svg class="source52-p51m1-cube" viewBox="0 0 360 240" role="img" aria-label="가로 6cm, 세로 2cm, 높이 4cm인 직육면체"><path d="M55 72h170v112H55z M225 72l65-43v112l-65 43z M55 72l65-43h170l-65 43" class="solid"/><path d="M55 184l65-43 M120 29v112h170" class="hidden"/><text x="140" y="211">6cm</text><text x="318" y="96">4cm</text><text x="67" y="38">2cm</text></svg>`;}
+  // 교재처럼 2cm(세로)는 오른쪽 아래 뒤로 가는 모서리 옆에 쓴다.
+  function cubeSvg(){return `<svg class="source52-p51m1-cube" viewBox="0 0 360 240" role="img" aria-label="가로 6cm, 세로 2cm, 높이 4cm인 직육면체"><path d="M55 72h170v112H55z M225 72l65-43v112l-65 43z M55 72l65-43h170l-65 43" class="solid"/><path d="M55 184l65-43 M120 29v112h170" class="hidden"/><text x="140" y="211">6cm</text><text x="318" y="96">4cm</text><text x="302" y="172">2cm</text></svg>`;}
   function netSvg(showDimensions=false){
     const scale=20,pad=18;
     const edgeMap=new Map();

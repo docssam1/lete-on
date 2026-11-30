@@ -20,25 +20,28 @@
     return Object.freeze({ widthCm: frontWidthCm, heightCm: frontHeightCm, depthCm: topDepthCm, sidePerimeterCm });
   }
 
+  // 교재처럼 길이는 변 바깥쪽 점선 호와 가로 글자로 나타낸다.
+  const arc = (x1, y1, x2, y2, bulge) => { const L = Math.hypot(x2 - x1, y2 - y1), nx = (y2 - y1) / L, ny = -(x2 - x1) / L; return `<path d="M${x1} ${y1} Q${(x1 + x2) / 2 + nx * bulge * 2} ${(y1 + y2) / 2 + ny * bulge * 2} ${x2} ${y2}" style="fill:none;stroke:#222;stroke-width:1;stroke-dasharray:4 3"/>`; };
+
   function viewsDiagram(includeSide = false) {
     const model = verifyModel();
     return `<svg class="source52-p49m2-views" viewBox="-8 -10 ${includeSide ? 616 : 426} 260" role="img" aria-label="${includeSide ? "앞에서 본 7cm와 10cm, 위에서 본 7cm와 5cm, 옆면의 높이 10cm와 깊이 5cm" : "앞에서 본 직사각형은 가로 7cm 세로 10cm, 위에서 본 직사각형은 가로 7cm 세로 5cm"}" xmlns="http://www.w3.org/2000/svg">
       <g class="source52-p49m2-view">
         <rect x="72" y="36" width="112" height="160" />
-        <path d="M72 28v-8m112 8v-8M72 22h112M64 36h-8m8 160h-8M60 36v160" />
-        <text x="128" y="15" text-anchor="middle">7cm</text><text x="31" y="121" text-anchor="middle" transform="rotate(-90 31 121)">10cm</text>
+        ${arc(72, 36, 184, 36, 12)}${arc(72, 196, 72, 36, 14)}
+        <text style="paint-order:stroke;stroke:#fff;stroke-width:6px" x="128" y="31" text-anchor="middle">7cm</text><text x="54" y="124" text-anchor="end">10cm</text>
         <text class="source52-p49m2-label" x="128" y="225" text-anchor="middle">앞</text>
       </g>
       <g class="source52-p49m2-view">
         <rect x="264" y="71" width="112" height="80" />
-        <path d="M264 63v-8m112 8v-8M264 57h112M256 71h-8m8 80h-8M252 71v80" />
-        <text x="320" y="50" text-anchor="middle">7cm</text><text x="223" y="111" text-anchor="middle" transform="rotate(-90 223 111)">5cm</text>
+        ${arc(264, 71, 376, 71, 12)}${arc(264, 151, 264, 71, 10)}
+        <text style="paint-order:stroke;stroke:#fff;stroke-width:6px" x="320" y="66" text-anchor="middle">7cm</text><text x="250" y="119" text-anchor="end">5cm</text>
         <text class="source52-p49m2-label" x="320" y="186" text-anchor="middle">위</text>
       </g>
       ${includeSide ? `<g class="source52-p49m2-result">
         <rect x="455" y="36" width="80" height="160" />
-        <path d="M455 28v-8m80 8v-8M455 22h80M447 36h-8m8 160h-8M443 36v160" />
-        <text x="495" y="15" text-anchor="middle">5cm</text><text x="414" y="121" text-anchor="middle" transform="rotate(-90 414 121)">10cm</text>
+        ${arc(455, 36, 535, 36, 10)}${arc(455, 196, 455, 36, 14)}
+        <text style="paint-order:stroke;stroke:#fff;stroke-width:6px" x="495" y="33" text-anchor="middle">5cm</text><text x="437" y="124" text-anchor="end">10cm</text>
         <text class="source52-p49m2-label" x="495" y="225" text-anchor="middle">옆</text>
       </g>` : ""}
     </svg>`;

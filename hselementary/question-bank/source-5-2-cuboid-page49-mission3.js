@@ -35,22 +35,25 @@
 
   function diagram({ solution = false } = {}) {
     const model = verifyModel();
-    return `<svg class="source52-p49m3-diagram" viewBox="20 10 530 375" role="img" aria-label="가로 30cm, 세로 24cm, 높이 35cm인 상자에 세 방향으로 각 방향의 테이프와 세 개의 매듭, 각 테이프는 두 번 감음${solution ? "; 각 고리 둘레 130cm, 118cm, 108cm" : ""}" xmlns="http://www.w3.org/2000/svg">
+    // 교재 그림처럼 높이(35)가 가로(30)보다 긴 상자, 각 면의 가운데를 지나는 가는 테이프 선, 길이는 점선 호로 나타낸다.
+    const arc = (x1, y1, x2, y2, bulge) => { const L = Math.hypot(x2 - x1, y2 - y1), nx = (y2 - y1) / L, ny = -(x2 - x1) / L; return `<path d="M${x1} ${y1} Q${(x1 + x2) / 2 + nx * bulge * 2} ${(y1 + y2) / 2 + ny * bulge * 2} ${x2} ${y2}" style="stroke:#222;stroke-width:1;stroke-dasharray:4 3"/>`; };
+    const tape = d => `<path d="${d}" style="stroke-width:1.6"/>`;
+    return `<svg class="source52-p49m3-diagram" viewBox="20 -5 560 470" style="width:min(100%,420px)" role="img" aria-label="가로 30cm, 세로 24cm, 높이 35cm인 상자에 세 방향으로 각 방향의 테이프와 세 개의 매듭, 각 테이프는 두 번 감음${solution ? "; 각 고리 둘레 130cm, 118cm, 108cm" : ""}" xmlns="http://www.w3.org/2000/svg">
       <g class="source52-p49m3-cuboid">
-        <path d="M95 185H345L455 105H205Z M95 185V315H345V185 M345 185 455 105V235L345 315"/>
+        <path d="M100 120H340L450 10H210Z M100 120V400H340V120 M340 120 450 10V290L340 400"/>
       </g>
       <g class="source52-p49m3-wraps" data-loop-count="${model.loops.length}" data-wraps-per-loop="${model.wrapsPerLoop}">
         <!-- The source illustrates one line per direction; the text specifies two wraps. -->
-        <path d="M95 250H345L455 170"/>
-        <path d="M150 145H400V275"/>
-        <path d="M220 315V185L330 105"/>
+        ${tape("M100 260H340L450 150")}
+        ${tape("M155 65H395V345")}
+        ${tape("M220 400V120L330 10")}
       </g>
-      ${knot(150, 145, 0)}${knot(220, 195, 0)}${knot(400, 210, 35)}
+      ${knot(275, 65, 0)}${knot(220, 150, 0)}${knot(395, 205, -40)}
       <g class="source52-p49m3-dimensions">
-        <path d="M95 337v10m250-10v10M95 343h250M355 325l8 8m102-88 8 8M359 329 469 249M465 105h10m-10 130h10M470 105v130"/>
-        <text x="220" y="365" text-anchor="middle">30cm</text>
-        <text x="453" y="313" text-anchor="middle">24cm</text>
-        <text x="490" y="170" text-anchor="middle" transform="rotate(90 490 170)">35cm</text>
+        ${arc(340, 400, 100, 400, 18)}${arc(450, 290, 340, 400, 12)}${arc(450, 10, 450, 290, 16)}
+        <text x="150" y="452" text-anchor="middle">30cm</text>
+        <text x="470" y="390" text-anchor="middle">24cm</text>
+        <text x="520" y="80" text-anchor="middle">35cm</text>
       </g>
     </svg>`;
   }

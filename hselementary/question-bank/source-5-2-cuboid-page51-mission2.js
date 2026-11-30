@@ -40,7 +40,8 @@
       ...(showDimensions?[[6,6,6,24,"fold"],[15,6,15,24,"fold"],[21,6,21,24,"fold"],
       [6,6,15,6,"fold"],[21,24,30,24,"fold"]]:[])
     ];
-    const lineMarkup=lines.map(([x1,y1,x2,y2,kind])=>`<line class="${kind}" x1="${px(x1)}" y1="${py(y1)}" x2="${px(x2)}" y2="${py(y2)}"/>`).join("");
+    // 교재처럼 종이 전체를 옅은 회색으로 칠하고, 종이 테두리도 다른 선과 같은 굵기로 그린다.
+    const lineMarkup=`<rect x="${px(0)}" y="${py(0)}" width="${30*s}" height="${30*s}" style="fill:#d6d6d6;stroke:none"/>`+lines.map(([x1,y1,x2,y2,kind])=>`<line class="${kind}"${kind==="paper-edge"?' style="stroke-width:1.75"':''} x1="${px(x1)}" y1="${py(y1)}" x2="${px(x2)}" y2="${py(y2)}"/>`).join("");
     const labels=`<text x="${px(-4.1)}" y="${py(15)}">18cm</text>${showDimensions?`<text x="${px(3)}" y="${py(15)}">6</text><text x="${px(10.5)}" y="${py(15)}">9</text><text x="${px(18)}" y="${py(15)}">6</text><text x="${px(25.5)}" y="${py(15)}">9</text><text x="${px(10.5)}" y="${py(3)}">9×6</text><text x="${px(25.5)}" y="${py(27)}">9×6</text><text class="paper-label" x="${px(15)}" y="${py(31.7)}">30cm</text>`:""}`;
     const bracket=`<path class="measurement" d="M ${px(-.5)} ${py(6)} Q ${px(-2)} ${py(15)} ${px(-.5)} ${py(24)}"/>`;
     return `<svg class="source52-p51m2-net" viewBox="0 0 356 335" role="img" aria-label="한 변이 30cm인 정사각형 종이 안에 그린 직육면체 전개도. 가운데 띠 높이는 18cm입니다.">${lineMarkup}${bracket}${labels}</svg>`;
