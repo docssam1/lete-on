@@ -5,6 +5,13 @@ from pathlib import Path
 
 out=Path('outputs')
 data=json.loads((out/'quantity-crossbook-bank.json').read_text())
+learning_evidence_path=out/'1031c-p88-learning-evidence-v423.json'
+if learning_evidence_path.exists():
+    evidence=json.loads(learning_evidence_path.read_text())
+    evidence_by_id={item['sourceItemId']:item for item in evidence.get('items',[])}
+    for item in data.get('textbookItems',[]):
+        if item.get('id') in evidence_by_id:
+            item['learningEvidence']=evidence_by_id[item['id']]
 from student_presentation import apply_student_presentations
 apply_student_presentations(data)
 (out/'quantity-crossbook-bank.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')

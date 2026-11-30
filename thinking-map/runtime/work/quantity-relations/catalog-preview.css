@@ -19,3 +19,8 @@ main.bank-position-only>.controls,main.bank-position-only>.map,main.bank-positio
 .native-input-matches{padding:18px;border:1px solid #c4d3c6;border-radius:12px;margin:16px 0;background:#fff}.native-input-matches article{border-top:1px solid #dfe5dc;padding:14px 0}.native-input-matches li{line-height:1.7}.native-input-matches h4{margin:8px 0}
 
 #provider-answer-content .provider-visual svg,#basket .answer .provider-visual svg{max-height:65mm;max-width:100%;width:auto}#provider-answer-content .provider-visual .fold-cut-draw-svg,#basket .answer .provider-visual .fold-cut-draw-svg{width:45mm;height:45mm}
+.question-learning-evidence{margin:18px 0 8px;padding:12px 14px;border-left:3px solid #8da99b;background:#f4f7f1;color:#193d3b;line-height:1.65}
+.question-learning-evidence summary{cursor:pointer;font-weight:700}
+.question-learning-evidence h4{margin:12px 0 4px;font-size:13px}
+.question-learning-evidence ul{margin:4px 0;padding-left:20px}
+.question-learning-evidence li{margin:3px 0}
