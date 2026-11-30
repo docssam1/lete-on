@@ -57,7 +57,9 @@ const numbers = [39, 40, 41, 42];
       assert.equal(await page.locator('#problemView svg[aria-label*="가로 다섯 장씩"]').count(),1);
       const figure = page.locator('#problemView .u4p106-wall');
       assert.equal(await figure.locator('rect').count(), 20, 'five papers in each of four rows');
-      assert.equal(await figure.locator('path').getAttribute('d'), 'M128 21v-4h30v4 M164 25h4v60h-4', 'dimensions must mark one paper');
+      // 원본 106쪽처럼 길이는 종이 한 장의 위·오른쪽 변에 점선 호로 표시하고, 겹쳐 가려진 종이 변은 점선으로 그린다.
+      assert.equal(await figure.locator('path.dimension-arc').count(), 2, 'dimensions must mark one paper with dashed arcs');
+      assert.equal(await figure.locator('path.u4p106-hidden').count(), 1, 'hidden overlapped edges are dashed');
       const figureBox = await figure.boundingBox();
       assert(figureBox.width >= 155 && figureBox.height >= 195, 'paper and measurements must be large enough in print');
       const texts = await figure.locator('text').allTextContents();
