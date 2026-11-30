@@ -56,9 +56,19 @@
     const delta = ((deltaB-deltaA+Math.PI*3)%(Math.PI*2))-Math.PI, bisector=deltaA+delta/2;
     const textX=round(p.B.x+Math.cos(bisector)*40-5), textY=round(p.B.y+Math.sin(bisector)*40+5);
     const result=target===0?60:120;
-    const angle = `${angleArc("B", first, second, 22, solution ? "source52-p29m6-answer-angle" : "source52-p29m6-target-angle")}<text class="${solution ? "source52-p29m6-answer-label" : "source52-p29m6-target-label"}" x="${textX}" y="${textY}">${solution ? `${result}°` : "?"}</text>`;
+    const angle = !solution ? "" : `${angleArc("B", first, second, 22, solution ? "source52-p29m6-answer-angle" : "source52-p29m6-target-angle")}<text class="${solution ? "source52-p29m6-answer-label" : "source52-p29m6-target-label"}" x="${textX}" y="${textY}">${solution ? `${result}°` : "?"}</text>`;
+    // 2026-11-30 원본 p.29 Mission 6처럼 ㄴㄹ·ㄷㅁ 길이는 변 바깥으로 부푼 점선 호와 호 옆 글자로, 문제 그림에는 목표각 호·"?"를 두지 않는다(풀이 그림에만).
+    const cx = (p.G.x + p.N.x + p.D.x) / 3, cy = (p.G.y + p.N.y + p.D.y) / 3;
+    const dimArc = (a, b, place) => {
+      const A = p[a], B = p[b], dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy), mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+      let nx = -dy / len, ny = dx / len; if ((mx - cx) * nx + (my - cy) * ny < 0) { nx = -nx; ny = -ny; }
+      const bulge = Math.max(12, len * 0.22), px = mx + nx * bulge, py = my + ny * bulge;
+      const text = place === "below" ? `<rect x="${round(px - 26)}" y="${round(py - 10)}" width="52" height="22" style="fill:#fff;stroke:none"/><text x="${round(px)}" y="${round(py + 7)}" style="text-anchor:middle">${shape.offset}cm</text>` : `<text x="${round(px + 6)}" y="${round(py + 6)}" style="text-anchor:start">${shape.offset}cm</text>`;
+      return `<path d="M${A.x} ${A.y} Q${round(mx + nx * 2 * bulge)} ${round(my + ny * 2 * bulge)} ${B.x} ${B.y}" style="fill:none;stroke:#222;stroke-width:1.1;stroke-dasharray:4 3"/>${text}`;
+    };
+    const dims = dimArc("N", "R", "below") + dimArc("D", "M", "side");
     const aria = `정삼각형 ㄱㄴㄷ에서 ㄴㄹ과 ㄷㅁ의 길이는 각각 ${shape.offset}센티미터이고 선분 ㄱㄹ과 ㄴㅁ은 ㅂ에서 만납니다.${solution ? ` 표시한 각은 ${result}도입니다.` : ""}`;
-    return `<svg class="source52-p29m6-diagram" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(aria)}" xmlns="http://www.w3.org/2000/svg"><g class="source52-p29m6-outline">${line("G", "N")}${line("N", "D")}${line("D", "G")}</g><g class="source52-p29m6-inner">${line("G", "R")}${line("N", "M")}</g>${angle}<g class="source52-p29m6-dimensions"><path d="M${p.N.x} ${p.N.y + 23} L${p.R.x} ${p.R.y + 23}"/><text x="${round((p.N.x + p.R.x) / 2 - 14)}" y="${p.N.y + 42}">${shape.offset}cm</text><path d="M${round(p.D.x + 18)} ${round(p.D.y - 2)} L${round(p.M.x + 18)} ${round(p.M.y + 2)}"/><text x="${round((p.D.x + p.M.x) / 2 + 20)}" y="${round((p.D.y + p.M.y) / 2 + 5)}">${shape.offset}cm</text></g>${label("G", "ㄱ", -8, -12)}${label("N", "ㄴ", -21, 19)}${label("D", "ㄷ", 8, 19)}${label("R", "ㄹ", 8, 18)}${label("M", "ㅁ", 8, -4)}${label("B", "ㅂ", -21, 4)}</svg>`;
+    return `<svg class="source52-p29m6-diagram" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(aria)}" xmlns="http://www.w3.org/2000/svg"><g class="source52-p29m6-outline">${line("G", "N")}${line("N", "D")}${line("D", "G")}</g><g class="source52-p29m6-inner">${line("G", "R")}${line("N", "M")}</g>${angle}<g class="source52-p29m6-dimensions">${dims}</g>${label("G", "ㄱ", -8, -12)}${label("N", "ㄴ", -21, 19)}${label("D", "ㄷ", 8, 19)}${label("R", "ㄹ", 8, 18)}${label("M", "ㅁ", 8, -4)}${label("B", "ㅂ", -21, 4)}</svg>`;
   }
 
   function makeQuestion(variant = 0, difficultyOffset = 0, reviewLocked = false) {

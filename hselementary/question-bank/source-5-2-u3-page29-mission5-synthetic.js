@@ -49,7 +49,7 @@
     });
   }
 
-  function diagram(shape, { solution = false, target = "R" } = {}) {
+  function diagram(shape, { solution = false, target = "R", targetLabel = "" } = {}) {
     const width = 500, height = 390, pad = 52;
     const minX = -shape.side / 2, maxX = shape.side / 2, minY = 0, maxY = Math.sqrt(3) * shape.side / 2;
     const scale = Math.min((width - 2 * pad) / (maxX - minX), (height - 2 * pad) / (maxY - minY));
@@ -57,11 +57,17 @@
     const p = Object.fromEntries(Object.entries(shape.points).map(([key, point]) => [key, project(point)]));
     const line = (a, b, cls = "") => `<line${cls ? ` class="${cls}"` : ""} x1="${p[a].x}" y1="${p[a].y}" x2="${p[b].x}" y2="${p[b].y}"/>`;
     const label = (key, value, dx, dy) => `<text x="${round(p[key].x + dx)}" y="${round(p[key].y + dy)}">${esc(value)}</text>`;
+    // 2026-11-30 원본 p.29 Mission 5처럼 같은 길이는 변 바깥으로 부푼 점선 호 위의 ‖ 표시로 나타낸다.
+    const centroid = { x: (p.G.x + p.N.x + p.D.x) / 3, y: (p.G.y + p.N.y + p.D.y) / 3 };
     const tick = (a, b) => {
       const first = p[a], second = p[b], dx = second.x - first.x, dy = second.y - first.y;
-      const length = Math.hypot(dx, dy), nx = -dy / length, ny = dx / length;
-      const cx = first.x + dx * 0.48, cy = first.y + dy * 0.48;
-      return [0, 6].map(offset => `<line class="source52-p29m5-equal-mark" x1="${round(cx + dx / length * offset - nx * 6)}" y1="${round(cy + dy / length * offset - ny * 6)}" x2="${round(cx + dx / length * offset + nx * 6)}" y2="${round(cy + dy / length * offset + ny * 6)}"/>`).join("");
+      const length = Math.hypot(dx, dy), ux = dx / length, uy = dy / length;
+      const mx = (first.x + second.x) / 2, my = (first.y + second.y) / 2;
+      let nx = -uy, ny = ux;
+      if ((mx - centroid.x) * nx + (my - centroid.y) * ny < 0) { nx = -nx; ny = -ny; }
+      const bulge = Math.max(10, length * 0.2), px = mx + nx * bulge, py = my + ny * bulge;
+      const arc = `<path class="source52-p29m5-equal-arc" d="M${first.x} ${first.y} Q${round(mx + nx * 2 * bulge)} ${round(my + ny * 2 * bulge)} ${second.x} ${second.y}" style="fill:none;stroke:#222;stroke-width:1.1;stroke-dasharray:4 3"/>`;
+      return arc + [-3, 3].map(offset => `<line class="source52-p29m5-equal-mark" x1="${round(px + ux * offset - nx * 6)}" y1="${round(py + uy * offset - ny * 6)}" x2="${round(px + ux * offset + nx * 6)}" y2="${round(py + uy * offset + ny * 6)}"/>`).join("");
     };
     const angleArc = (vertex, first, second, radius, className) => {
       const v = p[vertex], a = p[first], b = p[second];
@@ -75,9 +81,9 @@
     const center = {x:(p.M.x+p.P.x+p.R.x)/3,y:(p.M.y+p.P.y+p.R.y)/3};
     const dx=center.x-p[target].x, dy=center.y-p[target].y, len=Math.hypot(dx,dy);
     const tx=round(p[target].x+dx/len*45-8), ty=round(p[target].y+dy/len*45+6);
-    const answerMark = `${angleArc(target, rays[0], rays[1], 24, solution ? "source52-p29m5-answer-angle" : "source52-p29m5-target-angle")}<text class="${solution ? "source52-p29m5-answer-label" : "source52-p29m5-target-label"}" x="${tx}" y="${ty}">${solution ? "60°" : "?"}</text>`;
+    const answerMark = `${angleArc(target, rays[0], rays[1], 24, solution ? "source52-p29m5-answer-angle" : "source52-p29m5-target-angle")}<text class="${solution ? "source52-p29m5-answer-label" : "source52-p29m5-target-label"}" x="${tx}" y="${ty}">${solution ? "60°" : targetLabel}</text>`;
     const targetName = {M:"ㅁ",P:"ㅂ",R:"ㄹ"}[target];
-    const aria = `정삼각형 ㄱㄴㄷ의 세 변에 ㄱㅁ, ㄴㅂ, ㄷㄹ의 길이가 같도록 점을 표시하고 ㅁ, ㅂ, ㄹ을 이은 그림. 물음표는 점 ${targetName}의 안쪽 각${solution ? ", 60도" : ""}.`;
+    const aria = `정삼각형 ㄱㄴㄷ의 세 변에 ㄱㅁ, ㄴㅂ, ㄷㄹ의 길이가 같도록 점을 표시하고 ㅁ, ㅂ, ㄹ을 이은 그림. 표시한 각은 점 ${targetName}의 안쪽 각${solution ? ", 60도" : ""}.`;
     return `<svg class="source52-p29m5-diagram" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(aria)}" xmlns="http://www.w3.org/2000/svg"><g class="source52-p29m5-outline">${line("G", "N")}${line("N", "D")}${line("D", "G")}</g><g class="source52-p29m5-inner">${line("M", "P")}${line("P", "R")}${line("R", "M")}</g><g class="source52-p29m5-marks">${tick("G", "M")}${tick("N", "P")}${tick("D", "R")}</g>${answerMark}${label("G", "ㄱ", -9, -12)}${label("N", "ㄴ", -22, 20)}${label("D", "ㄷ", 8, 20)}${label("M", "ㅁ", -20, -10)}${label("P", "ㅂ", -8, 22)}${label("R", "ㄹ", 9, 8)}</svg>`;
   }
 
