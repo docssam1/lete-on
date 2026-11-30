@@ -382,9 +382,10 @@ function compareProblemAnswer(problem, answer, source, label) {
       if (item.svg.outerSide !== answerItem?.svg.outerSide || item.svg.baseDiagonal !== answerItem?.svg.baseDiagonal || item.svg.baseArea !== answerItem?.svg.baseArea || answerItem?.svg.netArea !== problemValues[3]) mismatches.push(`${index + 1}:net-data`);
       if (!item.svg.netLateralFill || item.svg.netLateralFill === "none" || !item.svg.netBaseFill || item.svg.netBaseFill === "none" || !item.svg.foldDash || item.svg.foldDash === "none") mismatches.push(`${index + 1}:net-style`);
     } else if (source.kind === "square-pyramid-net-area-from-apex-square") {
-      if (item.svg.netBase !== 1 || item.svg.netLateral !== 4 || item.svg.foldEdges !== 4 || item.svg.complementRegions !== 0 || item.svg.baseDiagonals !== 1 || item.svg.netFrames !== 1 || item.svg.apexPoints !== 4 || item.svg.frameKind !== "apex-square") mismatches.push(`${index + 1}:apex-net`);
+      // 원본 Mission 5 문제 그림에는 밑면 대각선·꼭짓점 점이 없다(답 그림에만).
+      if (item.svg.netBase !== 1 || item.svg.netLateral !== 4 || item.svg.foldEdges !== 4 || item.svg.complementRegions !== 0 || item.svg.baseDiagonals !== 0 || item.svg.netFrames !== 1 || item.svg.apexPoints !== 0 || item.svg.frameKind !== "apex-square") mismatches.push(`${index + 1}:apex-net`);
       if (item.svg.outerSide !== answerItem?.svg.outerSide || item.svg.baseDiagonal !== answerItem?.svg.baseDiagonal || item.svg.baseArea || answerItem?.svg.baseArea !== problemValues[2] || answerItem?.svg.netArea !== problemValues[3]) mismatches.push(`${index + 1}:apex-net-data`);
-      if (!item.svg.netLateralFill || item.svg.netLateralFill === "none" || !item.svg.netBaseFill || item.svg.netBaseFill === "none" || !item.svg.foldDash || item.svg.foldDash === "none" || !item.svg.diagonalDash || item.svg.diagonalDash === "none") mismatches.push(`${index + 1}:apex-net-style`);
+      if (!item.svg.netLateralFill || item.svg.netLateralFill === "none" || !item.svg.netBaseFill || item.svg.netBaseFill === "none" || !item.svg.foldDash || item.svg.foldDash === "none") mismatches.push(`${index + 1}:apex-net-style`);
     } else if (problemValues.some(value => !answerText.includes(value))) mismatches.push(`${index + 1}:data`);
   });
   if (mismatches.length) fail(`${label}: 문제와 답의 구조 지문·도형 지문·n/자료가 다릅니다 (${mismatches.join(", ")}).`);

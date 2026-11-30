@@ -339,8 +339,9 @@ function checkTopology(variant, generated, evidence) {
     check(allAttrs(prompt, "data-net-face", "lateral") === 4 && allAttrs(answer, "data-net-face", "lateral") === 4, "문제와 답의 옆면 삼각형이 각각 네 개가 아닙니다.");
     check(allAttrs(prompt, "data-fold-edge") === 4 && allAttrs(answer, "data-fold-edge") === 4, "문제와 답의 네 접는 선이 모두 표시되지 않았습니다.");
     check(allAttrs(prompt, "data-complement-region") === 0 && allAttrs(answer, "data-complement-region") === 4, "답에만 네 빈 삼각형이 표시되어야 합니다.");
-    check(allAttrs(prompt, "data-base-diagonal", "given") === 1 && allAttrs(answer, "data-base-diagonal", "given") === 1, "문제와 답에 주어진 밑면 대각선이 모두 표시되어야 합니다.");
-    check(allAttrs(prompt, "data-apex-point") === 4 && allAttrs(answer, "data-apex-point") === 4, "각뿔의 꼭짓점이 되는 네 점이 모두 표시되지 않았습니다.");
+    // 원본 Mission 5 문제 그림에는 밑면 대각선과 꼭짓점 점이 없다(마름모 방향 정사각형과 22cm 점선 호만). 답 그림에만 둔다.
+    check(allAttrs(prompt, "data-base-diagonal", "given") === 0 && allAttrs(answer, "data-base-diagonal", "given") === 1, "밑면 대각선은 답 그림에만 표시되어야 합니다.");
+    check(allAttrs(prompt, "data-apex-point") === 0 && allAttrs(answer, "data-apex-point") === 4, "각뿔의 꼭짓점이 되는 네 점은 답 그림에만 표시되어야 합니다.");
     check(answer.includes(`(${apexSquareSide}-${diagonal})÷2=${emptyHeight}cm`) && answer.includes(`${apexSquareSide}×${apexSquareSide}`), "답 그림의 빈 삼각형 높이와 꼭짓점 정사각형 계산이 없습니다.");
     return;
   }

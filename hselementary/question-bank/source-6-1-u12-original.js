@@ -57,8 +57,11 @@ function dimArc(cv,a,b,g,t,o){o=o||{};const m=mul(add(a,b),0.5),d=sub(b,a),L=len
 // ---------- 입체 그림 (정사영, 볼록 입체) ----------
 // o: az(방위), el(올려본 각), W,H(그림 크기), fill(k), segs[{a,b,face|vis,st}], polys[{pts,st}], labels[{p,t,d}], dims[{a,b,t,flip}], dots[p]
 function solid(cv,P,F,o){const az=o.az||0,el=o.el===undefined?0.35:o.el,ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
- const rot=p=>[p[0]*ca+p[1]*sa,-p[0]*sa+p[1]*ca,p[2]];const pr0=p=>{const r=rot(p);return [r[0],-(r[2]*ce+r[1]*se)];};
- const C=avg(P),t=[0,-ce,se],vis=F.map(f=>dot(rot(outN(P,f,C)),t)>1e-9);
+ let rot=p=>[p[0]*ca+p[1]*sa,-p[0]*sa+p[1]*ca,p[2]];let pr0=p=>{const r=rot(p);return [r[0],-(r[2]*ce+r[1]*se)];};
+ let t=[0,-ce,se];
+ // o.oblique={k,ang}: 교재식 사투영(앞면은 제 모양, 깊이(y)는 ang 방향으로 k배)
+ if(o.oblique){const k=o.oblique.k,oc=Math.cos(o.oblique.ang),os=Math.sin(o.oblique.ang);rot=p=>p;pr0=p=>[p[0]+k*p[1]*oc,-(p[2]+k*p[1]*os)];t=[k*oc,-1,k*os];}
+ const C=avg(P),vis=F.map(f=>dot(rot(outN(P,f,C)),t)>1e-9);
  const fit=fitter(P.map(pr0),o.W||220,o.H||220),pr=p=>add(fit(pr0(p)),o.off||[0,0]);
  const E={};F.forEach((fc,k)=>fc.forEach((a,i)=>{const b=fc[(i+1)%fc.length],key=Math.min(a,b)+'-'+Math.max(a,b);(E[key]=E[key]||{a,b,fs:[]}).fs.push(k);}));
  F.forEach((fc,k)=>{if(vis[k])cv.poly(fc.map(i=>pr(P[i])),`fill:${o.fill?o.fill(k):'#f4f4f4'};stroke:none`);});
@@ -226,11 +229,12 @@ function trapPrism(t,b,h,L){// 앞 밑면 y=0, 뒤 밑면 y=L. 0:ㄴ(앞 위왼)
  const F=[[0,1,5,4],[0,1,2,3],[4,5,6,7],[1,2,6,5],[0,3,7,4],[3,2,6,7]];// 0 윗면,1 앞 밑면,2 뒤 밑면,3 기운 옆면,4 왼쪽 옆면,5 바닥 옆면
  return {P,F};}
 function trapSolidSvg(t,b,h,L,sl){const {P,F}=trapPrism(t,b,h,L),cv=canvas();
- solid(cv,P,F,{az:0.55,el:0.3,W:200,H:170,fill:k=>k===1?'#bdbdbd':k===3?'#8d8d8d':'#e3e3e3',
+ // 원본 Mission 3: 앞 밑면(사다리꼴)을 정면으로, 깊이는 오른쪽 위 45°로 그린 작은 겨냥도
+ solid(cv,P,F,{oblique:{k:0.95,ang:Math.PI/4},W:150,H:150,fill:k=>k===1?'#bdbdbd':k===3?'#8d8d8d':'#e3e3e3',
   segs:[{face:0,a:P[0],b:P[5]},{face:2,a:P[5],b:P[7]},{face:4,a:P[7],b:P[0]}],
   labels:[{p:P[4],t:'ㄱ',d:[-10,-8]},{p:P[0],t:'ㄴ',d:[-14,0]},{p:P[1],t:'ㄷ',d:[9,15]},{p:P[5],t:'ㄹ',d:[8,-10]}],
   dims:[{a:P[0],b:P[4],t:`${L} cm`},{a:P[4],b:P[5],t:`${t} cm`},{a:P[5],b:P[6],t:`${sl} cm`},{a:P[3],b:P[0],t:`${h} cm`},{a:P[3],b:P[2],t:`${b} cm`}]});
- return cv.svg('선을 그은 사다리꼴 밑면의 사각기둥',300);}
+ return cv.svg('선을 그은 사다리꼴 밑면의 사각기둥',220);}
 function trapNet(t,b,h,L,ans){const {P,F}=trapPrism(t,b,h,L),cv=canvas();
  const tree=[[0,2],[0,3],[2,4],[4,5],[5,1]];
  net(cv,P,F,0,tree,{W:300,H:280,fill:()=>'#dedede',segs:[{face:0,a:P[0],b:P[5],st:PEN}].concat(ans?[{face:2,a:P[5],b:P[7]},{face:4,a:P[7],b:P[0]}]:[]),

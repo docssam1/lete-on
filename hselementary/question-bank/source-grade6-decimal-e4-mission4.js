@@ -65,14 +65,16 @@
     const n = at("N"), r = at("R"), mPoint = at("M");
     const longDimensionY = baseline + 29;
     const shortDimensionY = baseline + 55;
+    // 원본 Mission 4 그림에는 ㄴㅁ·ㄴㄹ 길이 표시가 없다(지문에만 있음) → 치수선과 길이 글자는 답 그림에만 둔다.
+    const measureLayer = `<g class="source61-e4m4-dimension">${line("N", "M", "source61-e4m4-guide")}${`<path d="M${n.x},${longDimensionY} H${mPoint.x} M${n.x},${longDimensionY - 5} V${longDimensionY + 5} M${mPoint.x},${longDimensionY - 5} V${longDimensionY + 5}"/>`}${`<path d="M${n.x},${shortDimensionY} H${r.x} M${n.x},${shortDimensionY - 5} V${shortDimensionY + 5} M${r.x},${shortDimensionY - 5} V${shortDimensionY + 5}"/>`}</g>
+      <text class="source61-e4m4-measure" x="${round((n.x + mPoint.x) / 2, 3)}" y="${longDimensionY + 17}">ㄴㅁ ${fmt(m.f.nm)}cm</text>
+      <text class="source61-e4m4-measure" x="${round((n.x + r.x) / 2, 3)}" y="${shortDimensionY + 17}">ㄴㄹ ${fmt(data.nr)}cm</text>`;
     const pointData = ["G", "N", "D", "R", "M"].map(name => `${name}:${pointText(name)}`).join(";");
     return `<svg class="geometry-diagram source61-decimal-e4-diagram source61-e4m4-diagram ${solved ? "is-solved" : ""}" viewBox="0 0 600 345" role="img" aria-label="정삼각형이 이어진 도형" data-source61-e4-structure="equilateral-triangle-segment-chain" data-source61-e4-values="${[data.nr, m.f.nm, data.side, m.f.rm, m.f.largeSide].join(",")}" data-source61-e4m4-model="equilateral-triangle-segment-chain" data-source61-e4m4-phase="${solved ? "answer" : "problem"}" data-source61-e4m4-points="${pointData}" data-source61-e4m4-values="${[data.nr, m.f.nm, data.side, m.f.rm, m.f.largeSide].join(",")}" data-pool="${poolIndex}">
       ${solved ? `<polygon class="source61-e4m4-target is-solved" points="${triangle.map(keyPoint).join(" ")}"/>` : ""}
       <g class="source61-e4m4-shape">${line("U", "V")}${line("V", "D")}${line("D", "U")}${line("V", "M")}${line("M", "D")}${line("U", "L")}${line("L", "G")}${line("G", "N")}${line("N", "D")}${line("N", "Q")}${line("Q", "R")}${line("N", "R")}${line("L", "B")}${line("N", "B")}${line("B", "Q")}</g>
       ${solved ? line("R", "M", "source61-e4m4-rm is-solved") : ""}
-      <g class="source61-e4m4-dimension">${line("N", "M", "source61-e4m4-guide")}${`<path d="M${n.x},${longDimensionY} H${mPoint.x} M${n.x},${longDimensionY - 5} V${longDimensionY + 5} M${mPoint.x},${longDimensionY - 5} V${longDimensionY + 5}"/>`}${`<path d="M${n.x},${shortDimensionY} H${r.x} M${n.x},${shortDimensionY - 5} V${shortDimensionY + 5} M${r.x},${shortDimensionY - 5} V${shortDimensionY + 5}"/>`}</g>
-      <text class="source61-e4m4-measure" x="${round((n.x + mPoint.x) / 2, 3)}" y="${longDimensionY + 17}">ㄴㅁ ${fmt(m.f.nm)}cm</text>
-      <text class="source61-e4m4-measure" x="${round((n.x + r.x) / 2, 3)}" y="${shortDimensionY + 17}">ㄴㄹ ${fmt(data.nr)}cm</text>
+      ${solved ? measureLayer : ""}
       <text class="source61-e4m4-label" x="${at("G").x}" y="${at("G").y - 15}">ㄱ</text><text class="source61-e4m4-label" x="${at("N").x - 14}" y="${at("N").y - 10}">ㄴ</text><text class="source61-e4m4-label" x="${at("D").x}" y="${at("D").y + 20}">ㄷ</text><text class="source61-e4m4-label" x="${at("R").x + 12}" y="${at("R").y + 20}">ㄹ</text><text class="source61-e4m4-label" x="${at("M").x}" y="${at("M").y + 20}">ㅁ</text>
       ${solved ? `<text class="source61-e4m4-result source61-e4-result-label" x="300" y="333">정삼각형 ㄱㄴㄷ의 한 변은 ${fmt(data.side)}cm</text>` : ""}
     </svg>`;
