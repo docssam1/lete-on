@@ -142,7 +142,7 @@ function cutBox(dk,lt){const w=3,dp=2.4,h=7,B=prism([[0,dp],[w,dp],[w,0],[0,0]],
  // 앞면(진한 조각)과 왼쪽 면(옅은 조각) 칠하기
  solid(cv,P,F,{az:-0.62,el:0.42,W:150,H:250,fill:k=>{const fc=F[k];const ys=fc.map(i=>P[i][1]),xs=fc.map(i=>P[i][0]);
    if(ys.every(y=>y===0))return '#9c9c9c';if(xs.every(x=>x===0))return '#dcdcdc';return '#ffffff';},segs:segs.map(s=>Object.assign({st:s.vis?'stroke:#111;stroke-width:1.8px':'stroke:#111;stroke-width:1.6px;stroke-dasharray:5 3'},s))});
- return cv.svg('윗면에 대각선을 긋고 옆면에 가로선을 그은 사각기둥 모양 나무 도막',240);}
+ return cv.svg('윗면에 대각선을 긋고 옆면에 가로선을 그은 사각기둥 모양 나무 도막',150);}
 function ex12(dk,lt){const n=2+dk.length+lt.length;return {
  prompt:P_([`그림과 같이 사각기둥 모양의 나무 도막에 선을 긋고, 그은 선을 따라 잘랐습니다. 잘라서 생긴 입체도형들의 면의 수, 모서리의 수, 꼭짓점의 수를 모두 더하면 몇 개입니까?`])+cutBox(dk,lt),
  answer:`${20*n}개`,

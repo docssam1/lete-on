@@ -296,7 +296,8 @@ async function inspectView(page, source, difficulty, answerView, viewportLabel) 
   if (state.items.some(item => !item.svg.exists || !item.svg.visible || item.svg.outside || item.svg.clipped || item.svg.drawingWidth <= 0 || item.svg.drawingHeight <= 0)) fail(`${label}: 도형이 비어 있거나 화면 밖·잘림 상태입니다.`);
   if (state.items.some(item => Math.abs(item.svg.actualRatio - item.svg.expectedRatio) > .035)) fail(`${label}: SVG viewBox와 실제 화면 비율이 다릅니다.`);
   // Mission 4 문제 그림은 원본처럼 글자 없이 붙인 입체만 그리므로 글꼴 검사는 글자가 있는 그림에만 합니다.
-  const textlessProblem = !answerView && source.kind === "pyramid-base-to-base";
+  // 2026-11-30: 원본 대조로 예제 4-1·4-2·Mission 1 문제 그림에서 원본에 없는 글자(이름·캡션)를 뺐으므로 글자 없는 문제 그림은 글꼴 검사를 건너뛴다.
+  const textlessProblem = !answerView && (source.kind === "pyramid-base-to-base" || state.items.every(item => !item.svg.font));
   if (!textlessProblem && state.items.some(item => !item.svg.font.includes("Pretendard") || !item.svg.font.includes("Malgun Gothic") || !item.svg.font.includes("Arial"))) fail(`${label}: E4 도형 글꼴 공통화가 적용되지 않았습니다.`);
   if (state.items.some(item => item.svg.overlaps.length)) fail(`${label}: 도형 안의 글자 상자가 겹칩니다 (${state.items.map(item => item.svg.overlaps.join(",")).filter(Boolean).join("; ")}).`);
   if (state.sourceMarkers.some(markers => markers.length !== 1 || markers[0].kind !== source.kind || markers[0].source !== source.id || markers[0].difficulty !== difficultyNames[String(difficulty)])) fail(`${label}: 원문 유형·난이도 검산 표식이 다릅니다.`);
@@ -321,7 +322,7 @@ function evidenceNumber(item) {
 
 function checkTopology(source, problem, answer, label) {
   for (const item of problem.items) {
-    if (source.kind === "pyramid-vertex-truncation" && item.svg.cutMarks !== 4 * evidenceNumber(item)) fail(`${label}: 문제의 절단 표시 수가 n과 다릅니다.`);
+    if (source.kind === "pyramid-vertex-truncation" && item.svg.cutMarks !== 0) fail(`${label}: 원본 문제 그림에 없는 절단 표시가 있습니다.`); // 2026-11-30 원본 예제 4-2 대조
   }
   for (const [index, item] of answer.answerVisuals.entries()) {
     const svg = item.svg;
