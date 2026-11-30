@@ -14,11 +14,6 @@ const ALGEBRA = [{ id: "a1", name: "A1", title: "양팔저울과 규칙찾기" }
 // 3과정(원장 2026-11-15 「다른 과정 권별은 폴더에 있잖아」): 지금은 권별 테스트만
 const COURSE3 = [["a1", "A1", "나머지정리와 지렛대의 원리"], ["a2", "A2", "순환소수와 수직선좌표"], ["a3", "A3", "농도와 속력"], ["a4", "A4", "하노이탑과 직선의 방정식"],
   ["g1", "G1", "합동과 닮음"], ["g2", "G2", "원과 사이클로이드"], ["g3", "G3", "정다면체와 피타고라스의 정리"], ["g4", "G4", "넓이분할과 도형의 변환"]].map(([id, name, title]) => ({ id, name, title }));
-// 체험(점수 없이 직접 해 보기): 권 → [단원 이름(논증의 unit과 같게), 도구, 이름]
-const LABS = {
-  g1: [["3단원 · 360도와 정다각형", "angles", "각 떼어 모으기"], ["3단원 · 360도와 정다각형", "clock", "시계 바늘 각"], ["4단원 · 삼각형과 사각형", "dots", "점판 위 정사각형"]],
-  g4: [["1단원 · 특수각과 도형의 복원", "compass", "컴퍼스로 작도"]],
-};
 // 개념 영상(concept-film/, 클릭 없이 흐르는 영상): 논증마다 하나. 작도 셋은 따로 만든 3D 작도 영상, 나머지는 proof-film(논증을 3D 종이 위에 그대로)
 const CUSTOM_FILMS = { "g4/construct-sss": "sss", "g4/construct-perpendicular-bisector": "pb", "g4/construct-angle-bisector": "ab" };
 const filmHref = (book, id) => (CUSTOM_FILMS[`${book}/${id}`] ? `./concept-film/${CUSTOM_FILMS[`${book}/${id}`]}.html` : `./concept-film/proof-film.html?book=${book}&id=${id}`);
@@ -34,33 +29,34 @@ async function testTitle(id, course = 2) {
   if (!tag) return "";
   try { return (await import(`./course${course}-test-originals/${id}.js?v=${tag}`)).meta?.title || ""; } catch { return ""; }
 }
-// 3과정 체험(원장 2026-11-30 「문제은행 3과정 탭에도 체험 바로가기 붙여」): 개념 꾸러미의 「해 보기」에 든 체험을 권마다 모은다.
-// 목록을 따로 적지 않고 꾸러미(course3-concepts/<권>.js)에서 읽어, 덱에 넣은 체험과 늘 같다. c3- 도구는 c3-lab.html, 나머지(시계·컴퍼스·점판)는 2과정 c2-lab.html
-const C3_PACK_TAG = "20261130b";   // course2-concepts/packs.js의 course3-concepts 꼬리표와 같게
+// 체험 모아 보기(원장 2026-11-30 「문제은행 3과정 탭에도 체험 바로가기 붙여」 → 「2과정 사고력 문제은행에도」): 개념 꾸러미의 「해 보기」에 든 체험을 권마다 모은다.
+// 목록을 따로 적지 않고 꾸러미(course2-concepts/packs.js의 PACK_BOOKS)에서 읽어, 덱에 넣은 체험과 늘 같다.
+// ["lab", 도구, 이름]: c3- 도구는 c3-lab.html, 나머지(각·시계·점판·컴퍼스)는 c2-lab.html · ["geo", 주소, 이름]: 지오메트리 게임 화면 그대로
 const labHref = (tool) => `./${String(tool).startsWith("c3-") ? "c3" : "c2"}-lab.html?tool=${encodeURIComponent(tool)}`;
-async function course3Labs(id) {
-  let packs = {};
-  try { packs = (await import(`./course3-concepts/${id}.js?v=${C3_PACK_TAG}`)).PACKS || {}; } catch { return ""; }
-  const units = new Map();   // 단원 번호 → [도구, 이름, 꾸러미 제목]
+let packBooks = null;
+async function labsGather(bookId) {
+  try { packBooks ??= (await import("./course2-concepts/packs.js?v=20261130b")).PACK_BOOKS; } catch { return ""; }
+  const packs = packBooks?.[bookId] || {};
+  const units = new Map();   // 단원 번호 → [주소, 이름, 꾸러미 제목]
   const seen = new Set();
   for (const [key, list] of Object.entries(packs)) {
     const unit = Number(key.split("/")[0]) + 1;
     for (const pack of list) for (const [kind, tool, title] of pack.explore || []) {
-      if (kind !== "lab" || seen.has(tool)) continue;
+      if ((kind !== "lab" && kind !== "geo") || seen.has(tool)) continue;
       seen.add(tool);
       if (!units.has(unit)) units.set(unit, []);
-      units.get(unit).push([tool, title, pack.title]);
+      units.get(unit).push([kind === "geo" ? tool : labHref(tool), title, pack.title]);
     }
   }
   if (!seen.size) return "";
-  const rows = [...units.keys()].sort((a, b) => a - b).map((u) => `<li><span class="c2-unit">${u}단원</span><div class="c2-chips">${units.get(u).map(([tool, title, from]) => `<a class="c2-chip is-lab" href="${labHref(tool)}" title="${esc(from)}">직접 해 보기 · ${esc(title)}</a>`).join("")}</div></li>`).join("");
+  const rows = [...units.keys()].sort((a, b) => a - b).map((u) => `<li><span class="c2-unit">${u}단원</span><div class="c2-chips">${units.get(u).map(([href, title, from]) => `<a class="c2-chip is-lab" href="${esc(href)}" title="${esc(from)}">직접 해 보기 · ${esc(title)}</a>`).join("")}</div></li>`).join("");
   return `<details class="c2-gather"><summary>체험 모아 보기 · 직접 해 보기 ${seen.size}개</summary><ol class="c2-units">${rows}</ol></details>`;
 }
 const testCard = async (b, course, alg) => {
   const title = (await testTitle(b.id, course)) || b.title;
   const study = course === 3 && STUDY3_BOOKS.has(b.id) ? `<a class="c2-test is-study" href="./start.html?course=3&book=course-03-${b.id}">차시 공부</a>` : "";
   const note = study ? "" : `<p class="c2-empty">${course === 3 ? "이 권은" : "대수 권은"} 권별 테스트부터 열었어요.</p>`;
-  const labs = course === 3 ? await course3Labs(b.id) : "";
+  const labs = await labsGather(`course-0${course}-${b.id}`);
   return `<section class="c2-book"><header><span class="c2-name${alg ? " is-alg" : ""}">${b.name}</span><h2>${esc(title)}</h2>${study}${testLink(b.id, course)}</header>${note}${labs}</section>`;
 };
 export async function course3Html() {
@@ -78,17 +74,16 @@ export async function course2Html({ algebra = true } = {}) {
     let proofs = [];
     try { proofs = (await import(`./course2-proofs/${b.id}.js?v=${PROOF_TAG}`)).PROOFS || []; } catch { proofs = []; }
     const units = [...new Set(proofs.map((p) => p.unit))];
-    const labs = LABS[b.id] || [];
     const rows = units.map((u) => {
       const ps = proofs.filter((p) => p.unit === u);
-      const lab = labs.filter((l) => l[0] === u);
-      return `<li><span class="c2-unit">${esc(u)}</span><div class="c2-chips">${ps.map((p) => `<a class="c2-chip is-proof" href="./proof.html?book=${b.id}&id=${p.id}">${esc(p.title)}</a><a class="c2-chip is-film" href="${filmHref(b.id, p.id)}" aria-label="${esc(p.title)} 개념 영상">▶ 영상</a>`).join("")}${lab.map((l) => `<a class="c2-chip is-lab" href="./c2-lab.html?tool=${l[1]}">직접 해 보기 · ${esc(l[2])}</a>`).join("")}</div></li>`;
+      return `<li><span class="c2-unit">${esc(u)}</span><div class="c2-chips">${ps.map((p) => `<a class="c2-chip is-proof" href="./proof.html?book=${b.id}&id=${p.id}">${esc(p.title)}</a><a class="c2-chip is-film" href="${filmHref(b.id, p.id)}" aria-label="${esc(p.title)} 개념 영상">▶ 영상</a>`).join("")}</div></li>`;
     }).join("");
     // 본책을 1과정처럼 옮긴 권(원장 2026-11-16, G1 시범): 차시 공부(시작 화면 → 차시 덱 · 차시 교재 인쇄)로 가는 길
     const study = STUDY_BOOKS.has(b.id) ? `<a class="c2-test is-study" href="./start.html?course=2&book=course-02-${b.id}">차시 공부</a>` : "";
     // 그림 논증·체험은 차시 덱 안에 들어가 있으므로 여기서는 복습용으로 접어 둔다(DESIGN-COURSE2.md 7절 「개념 모아 보기」)
     const gather = rows ? `<details class="c2-gather"><summary>개념 모아 보기 · 그림으로 따져 보기 ${proofs.length}개</summary><ol class="c2-units">${rows}</ol></details>` : "";
-    return `<section class="c2-book"><header><span class="c2-name">${b.name}</span><h2>${esc(b.title)}</h2>${study}${testLink(b.id)}</header>${gather}</section>`;
+    const labs = await labsGather(`course-02-${b.id}`);
+    return `<section class="c2-book"><header><span class="c2-name">${b.name}</span><h2>${esc(b.title)}</h2>${study}${testLink(b.id)}</header>${gather}${labs}</section>`;
   }));
   const alg = algebra ? (await Promise.all(ALGEBRA.map((b) => testCard(b, 2, true)))).join("") : "";
   return `<h3 class="c2-group">기하 · G</h3>${cards.join("")}${alg ? `<h3 class="c2-group">대수 · A</h3>${alg}` : ""}`;
