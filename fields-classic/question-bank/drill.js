@@ -7,7 +7,7 @@
 import { typeById } from "./source-data.js?v=20261129r";
 import { GENERATORS } from "./generators.js?v=20261129n";
 import { DRILL_TYPES } from "./drill-generators.js?v=20261124f";
-import { DRILL_RECIPES } from "./drill-recipes.js?v=20261128g";
+import { DRILL_RECIPES } from "./drill-recipes.js?v=20261130a";
 import { jo } from "./concept-board-kit.js?v=20261124f";
 import { mathText } from "./math-markup.js?v=20261129j";
 import * as B2 from "./book02-visuals.js?v=20261027b";

@@ -48,7 +48,7 @@ export const PACKS = {
   "0/1": [{
     id: "equal-area", title: "등적변형 — 평행선을 따라 꼭짓점 옮기기",
     recall: { figure: figShear, text: "삼각형의 넓이는 밑변 × 높이 ÷ 2예요.", ask: "밑변 6cm, 높이 4cm인 삼각형의 넓이는?", options: ["12㎠", "24㎠", "10㎠"], answer: 0, why: "6 × 4 ÷ 2 = 12㎠예요.", hint: "밑변 × 높이 ÷ 2" },
-    explore: [],
+    explore: [["drill", "equal-area", "등적변형 — 평행선을 따라 꼭짓점 옮기기 연습"]],
     proofs: [["g5/equal-area", "밑변과 높이가 같으면 넓이가 같다"]],
     summary: {
       figure: figShear,
@@ -69,7 +69,7 @@ export const PACKS = {
   "0/2": [{
     id: "area-split", title: "넓이 분할 — 각을 함께 쓰는 삼각형",
     recall: { figure: figTwoSides, text: "높이가 같은 두 삼각형의 넓이의 비는 밑변의 비예요.", ask: "BD : DC = 1 : 2이면 △ABD : △ADC는?", options: ["1 : 2", "1 : 3", "2 : 1"], answer: 0, why: "높이가 같아 밑변의 비 그대로예요.", hint: "밑변의 비" },
-    explore: [],
+    explore: [["drill", "area-split", "넓이 분할 — 각을 함께 쓰는 삼각형 연습"]],
     proofs: [["g5/ratio-twice", "비를 두 번 쓰면 넓이의 비"]],
     summary: {
       figure: figTwoSides,
@@ -91,7 +91,7 @@ export const PACKS = {
   "1/1": [{
     id: "hourglass-pyramid", title: "모래시계 닮음과 피라미드 닮음",
     recall: { figure: figHourglass, text: "평행선과 한 각을 함께 쓰면 닮은 삼각형이 생겨요.", ask: "닮음비가 1 : 2이면 넓이의 비는?", options: ["1 : 4", "1 : 2", "2 : 1"], answer: 0, why: "넓이는 닮음비를 두 번 곱해요.", hint: "제곱" },
-    explore: [],
+    explore: [["drill", "hourglass-pyramid", "모래시계 닮음과 피라미드 닮음 연습"]],
     proofs: [["g5/pyramid-hourglass", "피라미드 닮음과 모래시계 닮음"]],
     summary: {
       figure: figHourglass,
@@ -112,7 +112,7 @@ export const PACKS = {
   "1/2": [{
     id: "lever", title: "지렛대의 원리로 선분의 비",
     recall: { figure: figLever, text: "시소는 (무게) × (받침까지의 거리)가 양쪽에서 같을 때 균형을 이뤄요.", ask: "무게 2와 3이 균형을 이루면 받침까지의 거리의 비는?", options: ["3 : 2", "2 : 3", "1 : 1"], answer: 0, why: "무거운 쪽이 받침에 더 가까워요 — 거리는 무게의 거꾸로 비.", hint: "거꾸로" },
-    explore: [],
+    explore: [["drill", "lever", "지렛대의 원리로 선분의 비 연습"]],
     proofs: [],
     summary: {
       figure: figLever,
@@ -156,7 +156,7 @@ export const PACKS = {
   "2/2": [{
     id: "bisector-fold", title: "각의 이등분선으로 접기 — 이등변삼각형과 직각삼각형",
     recall: { figure: figBisector, text: "각의 이등분선은 각을 똑같이 둘로 나누는 반직선이에요.", ask: "각의 이등분선 위의 점에서 두 변까지의 거리는?", options: ["같다", "다르다", "알 수 없다"], answer: 0, why: "이등분선으로 접으면 두 변이 겹쳐요.", hint: "접어 보기" },
-    explore: [],
+    explore: [["drill", "bisector-fold", "각의 이등분선으로 접기 — 이등변삼각형과 직각삼각형 연습"]],
     proofs: [["g4/construct-angle-bisector", "각의 이등분선 작도"]],
     summary: {
       figure: figBisector,
@@ -177,7 +177,7 @@ export const PACKS = {
   "2/3": [{
     id: "bisector-midline", title: "각의 이등분선의 성질과 중점연결정리",
     recall: { figure: figMidline, text: "닮음비가 1 : 2인 삼각형은 대응하는 변도 1 : 2예요.", ask: "두 변의 가운데 점을 이은 선분은 남은 변의?", options: ["반", "같은 길이", "2배"], answer: 0, why: "피라미드 닮음(닮음비 1 : 2)이에요.", hint: "1 : 2" },
-    explore: [],
+    explore: [["drill", "bisector-midline", "각의 이등분선의 성질과 중점연결정리 연습"]],
     proofs: [["g5/similar-area", "닮은 도형의 넓이의 비"]],
     summary: {
       figure: figMidline,
@@ -198,7 +198,7 @@ export const PACKS = {
   "3/1": [{
     id: "half-turn", title: "점대칭과 회전변환 — 가운데 점으로 반 바퀴",
     recall: { figure: figHalfTurn, text: "점대칭인 도형은 한 점을 중심으로 180° 돌리면 겹쳐요.", ask: "평행사변형을 두 대각선이 만나는 점으로 반 바퀴 돌리면?", options: ["자기 자신과 겹친다", "뒤집힌다", "모양이 바뀐다"], answer: 0, why: "평행사변형은 점대칭 도형이에요.", hint: "180°" },
-    explore: [],
+    explore: [["drill", "half-turn", "점대칭과 회전변환 — 가운데 점으로 반 바퀴 연습"]],
     proofs: [["g1/two-flips-half-turn", "두 번 뒤집으면 반 바퀴"], ["g4/square-equilateral", "정사각형 위의 정삼각형"]],
     summary: {
       figure: figHalfTurn,
@@ -219,7 +219,7 @@ export const PACKS = {
   "3/2": [{
     id: "fermat", title: "60° 회전과 페르마 점",
     recall: { figure: figFermat, text: "정삼각형의 한 꼭짓점을 중심으로 60° 돌리면 한 변이 다른 변 위에 와요.", ask: "60°를 낀 두 변이 같은 삼각형은?", options: ["정삼각형", "직각삼각형", "둔각삼각형"], answer: 0, why: "이등변삼각형의 꼭지각이 60°면 세 각이 모두 60°예요.", hint: "180 − 60 = 120, ÷ 2" },
-    explore: [],
+    explore: [["drill", "fermat", "60° 회전과 페르마 점 연습"]],
     proofs: [["g4/square-equilateral", "정사각형 위의 정삼각형"]],
     summary: {
       figure: figFermat,
