@@ -277,9 +277,12 @@ function checkVariant(variant, generated, evidence) {
     for (const markup of [prompt, answer]) {
       check(markup.includes(`data-cut-distance="${distance}"`), "절단 거리 semantic data가 pool 값과 다릅니다.");
       check(markup.includes('data-vertex-count="24"') && markup.includes('data-edge-count="36"') && markup.includes('data-face-count="14"') && markup.includes('data-total-count="74"'), "F/V/E/전체 semantic data가 계약과 다릅니다.");
-      check(countClass(markup, "source61-e2-corner-cut") === 8, "직육면체의 절단면 polygon이 8개가 아닙니다.");
-      check(countClass(markup, "source61-e2-prism-vertex") === 24, "절단 뒤 꼭짓점 dot이 24개가 아닙니다.");
     }
+    // 원본 12쪽 문제 그림은 한 꼭짓점만 자르는 모습(잰 길이 표시) — 여덟 꼭짓점을 모두 자른 모습은 답 그림에만.
+    check(countClass(prompt, "source61-e2-corner-cut") === 1 && countClass(prompt, "source61-e2-prism-vertex") === 0, "문제 그림이 원본처럼 한 꼭짓점만 자르는 모습이 아닙니다.");
+    check((prompt.match(/ cm<\/text>/g) || []).length === 3, "문제 그림에 원본처럼 세 모서리의 잰 길이 표시가 없습니다.");
+    check(countClass(answer, "source61-e2-corner-cut") === 8, "직육면체의 절단면 polygon이 8개가 아닙니다.");
+    check(countClass(answer, "source61-e2-prism-vertex") === 24, "절단 뒤 꼭짓점 dot이 24개가 아닙니다.");
     check(answer.includes('data-result-highlight="74"'), "답에서 74가 강조되지 않았습니다.");
     check(!/직육면체/.test(visibleText(prompt)) && prompt.includes(`모서리가 모두 ${values[1]}cm보다 긴 사각기둥`), "원본 예제 2-2의 '모서리가 모두 3cm보다 긴 사각기둥' 조건이 아닙니다.");
     if (generated.verifiedPoolIndex === 0) check(distance === 1 && values[1] === 3 && prompt.includes("각 꼭짓점에서 1cm 떨어진 모서리의 지점을 연결하여 자르려고 합니다.") && prompt.includes("남은 도형의 면의 수, 꼭짓점의 수, 모서리의 수의 합은 몇 개입니까?"), "첫 문항이 원본 예제 2-2(1cm, 3cm보다 긴 사각기둥, 남은 도형)와 다릅니다.");

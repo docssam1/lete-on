@@ -385,8 +385,10 @@ function checkGeometryContracts(state, source, label, answerView) {
     if (!svg) continue;
     const n = Number(svg.dataN);
     if (source.kind === "cuboid-all-corners-cut") {
-      if (svg.cutPlanes !== 8 || svg.resultVertices !== 24) fail(`${label}: 직육면체의 절단면 8개·결과 꼭짓점 점 24개가 아닙니다.`);
-      if (svg.dataResultVertices !== "24") fail(`${label}: 직육면체 결과 꼭짓점 메타데이터가 24가 아닙니다.`);
+      // 원본 12쪽 문제 그림은 한 꼭짓점만 자르는 모습(잰 길이 표시)이고, 여덟 꼭짓점을 모두 자른 모습은 답 그림에만 둔다.
+      if (!answerView && (svg.cutPlanes !== 1 || svg.resultVertices !== 0)) fail(`${label}: 문제 그림이 원본처럼 한 꼭짓점만 자르는 모습이 아닙니다.`);
+      if (answerView && (svg.cutPlanes !== 8 || svg.resultVertices !== 24)) fail(`${label}: 직육면체의 절단면 8개·결과 꼭짓점 점 24개가 아닙니다.`);
+      if (answerView && svg.dataResultVertices !== "24") fail(`${label}: 직육면체 결과 꼭짓점 메타데이터가 24가 아닙니다.`);
     } else if (source.kind === "regular-prism-radial-cut") {
       // 원본 Mission 2 문제 그림에는 자르는 선이 없고, 답 그림에서만 두 가지 자르기(첫 그림: 중심-꼭짓점)를 보여 줍니다.
       if (!answerView && (!Number.isInteger(n) || svg.fanSectors !== 0 || svg.dataFanCount)) fail(`${label}: 문제 그림에 원본에 없는 자르는 선·조각이 그려졌습니다.`);
