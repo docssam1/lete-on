@@ -378,7 +378,8 @@ function checkVariant(variant, generated, evidence) {
       check(countClass(markup, "source61-e2-combined-join") === 5, "붙인 선의 앞·뒤·기둥 방향 표시가 5개가 아닙니다.");
       check(countClass(markup, "source61-e2-combined-right-angle") === 1, "8cm 높이의 직각 표시가 없습니다.");
       check(allAttrs(markup, "data-prism-dimension").length === 1 && markup.includes(`data-prism-dimension="${prismLength}"`), "기둥 높이가 두 밑면을 잇는 방향의 치수선으로 표시되지 않았습니다.");
-      check(countClass(markup, "source61-e2-combined-prism-dimension-label") === 1 && markup.includes(`기둥 높이 ${prismLength}cm`), "기둥 높이 이름과 값이 그림에 분명히 표시되지 않았습니다.");
+      // 원본 예제 2-4는 앞면 세로 모서리에 점선 호와 "10cm"만 쓴다("기둥 높이" 글귀 없음).
+      check(countClass(markup, "source61-e2-combined-prism-dimension-label") === 1 && markup.includes(`>${prismLength}cm</text>`) && !markup.includes("기둥 높이"), "기둥 높이 길이가 원본처럼 앞면 세로 모서리에 표시되지 않았습니다.");
     }
     check(countClass(prompt, "source61-e2-combined-exterior") === 0, "문제에 답인 바깥 둘레 강조가 노출되었습니다.");
     check(countClass(answer, "source61-e2-combined-exterior") === 1 && answer.includes(`data-exterior-perimeter="${basePerimeter}"`), "답 그림에 사다리꼴 바깥 둘레가 강조되지 않았습니다.");
@@ -397,7 +398,8 @@ function checkVariant(variant, generated, evidence) {
       check(markup.includes('data-target-name="ㅇㅂ"'), "구할 선분 이름이 ㅇㅂ으로 고정되지 않았습니다.");
       check(countClass(markup, "source61-e2-tri-shortest-solid-route") === 3, "입체 그림의 경로가 세 선분이 아닙니다.");
       check(countClass(markup, "source61-e2-tri-shortest-solid-route is-behind") === 1, "뒤쪽으로 숨는 셋째 경로가 점선 한 개가 아닙니다.");
-      check(countClass(markup, "source61-e2-tri-shortest-point") >= 8, "삼각기둥의 꼭짓점과 경계점 표시가 부족합니다.");
+      // 원본 예제 2-3의 겨냥도에는 꼭짓점 동그라미가 없다(이름 글자만).
+      check(countClass(markup.split('aria-label="옆면 세 장을')[0], "source61-e2-tri-shortest-point") === 0 && (markup.match(/data-point-label="[ㄱ-ㅎ]"/g) || []).length >= 8, "삼각기둥 겨냥도의 꼭짓점·경계점 이름이 부족하거나 원본에 없는 동그라미가 있습니다.");
       check(allAttrs(markup, "data-prism-height-dimension").length === 1 && markup.includes(`data-prism-height-dimension="${prismHeight}"`), "기둥 높이 치수선이 정확히 한 개가 아닙니다.");
     }
     check(countClass(prompt, "source61-e2-tri-shortest-net-face") === 0 && countClass(prompt, "source61-e2-tri-shortest-net-route") === 0, "문제에 펼친 답 그림이 노출되었습니다.");
@@ -438,7 +440,8 @@ function checkVariant(variant, generated, evidence) {
     check(markup.includes('data-crossing-ratios="0.25,0.5,0.75"') && markup.includes('data-target-name="ㄴㅈ"'), "경계점의 높이 비 또는 구할 선분 이름이 다릅니다.");
     check(countClass(markup, "source61-e2-square-shortest-route") === 4, "입체 그림의 경로가 네 선분이 아닙니다.");
     check(countClass(markup, "source61-e2-square-shortest-route is-behind") === 2, "뒤쪽으로 숨는 경로가 점선 두 개가 아닙니다.");
-    check(countClass(markup, "source61-e2-square-shortest-point") === 11, "사각기둥의 꼭짓점 8개와 경계점 3개가 모두 표시되지 않았습니다.");
+    // 원본 Mission 4의 겨냥도에는 꼭짓점 동그라미가 없다(이름 글자 11개만).
+    check(countClass(markup, "source61-e2-square-shortest-point") === 0 && countClass(markup.split('class="source61-e2-square-shortest-net"')[0], "source61-e2-square-shortest-label") === 11, "사각기둥의 꼭짓점 8개와 경계점 3개 이름이 모두 표시되지 않았거나 원본에 없는 동그라미가 있습니다.");
     check(allAttrs(markup, "data-prism-height-dimension").length === 1 && markup.includes(`data-prism-height-dimension="${prismHeight}"`), "기둥 높이 치수선이 정확히 한 개가 아닙니다.");
   }
   check(countClass(prompt, "source61-e2-square-shortest-net-face") === 0 && countClass(prompt, "source61-e2-square-shortest-net-route") === 0 && countClass(prompt, "source61-e2-square-shortest-target") === 0, "문제에 전개도 또는 선분 ㄴㅈ의 답 강조가 노출되었습니다.");
