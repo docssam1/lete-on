@@ -106,7 +106,8 @@ for (let variant = 0; variant < sourceIds.length; variant += 1) {
       if (generated.verifiedPoolIndex === 0 && compact(generated.answer) !== compact(poolZeroAnswers[variant])) failures.push(`${sourceIds[variant]}: 원본 대표 답 불일치`);
       if (generated.verifiedPoolIndex === 0 && variant === 1 && !problem.includes('data-angle-owner="벚나무" data-angle-value="54"')) failures.push(`${sourceIds[variant]}: 54°가 벚나무 구간에 붙지 않음`);
       if (generated.verifiedPoolIndex === 0 && variant === 3 && (!problem.includes('data-angle-owner="좋아하는 학생" data-angle-value="270"') || !problem.includes('data-angle-owner="좋아하는 학생" data-angle-value="240"') || !problem.includes('data-angle-owner="둘 다 좋아하지 않는 쪽" data-angle-value="150"'))) failures.push(`${sourceIds[variant]}: 270°·240°·150°의 대상 구간 불일치`);
-      if (generated.verifiedPoolIndex === 0 && variant === 7 && (!problem.includes("기타 성분 가운데 25%") || !/기타(?:\s*·)?\s*2%/.test(problem))) failures.push(`${sourceIds[variant]}: 기타 2%와 그 안의 25% 구분 누락`);
+      // 2026-12-01 원본 책 양식: 원그래프 바깥 이름표가 '기타(2%)'로 바뀌어 괄호 표기도 인정
+      if (generated.verifiedPoolIndex === 0 && variant === 7 && (!problem.includes("기타 성분 가운데 25%") || !/기타(?:\s*·)?\s*\(?2%/.test(problem))) failures.push(`${sourceIds[variant]}: 기타 2%와 그 안의 25% 구분 누락`);
       if (variant === 7) {
         const [weight, , , , otherRate, part, need, perFruit, answerCount] = answerValues;
         const remainingNeed = need - (answerCount - 1) * perFruit;
