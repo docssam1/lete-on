@@ -1,4 +1,15 @@
+## 문제 미리보기 3단 구분 · 80차 · 2026-11-30
+
+로컬 통합 은행 미리보기에서 같은 원문 위치의 세 콘텐츠를 분리한다: 원본 지면 이미지, 편집 가능한 학생용 문제은행 문항, 새 유사문항. 학생 지문/주어진 그림/응답칸과 유형·교육과정·계통도 연결을 표시하고 교사용 정답·풀이를 접힌 구역으로 분리한다. `originalQuestionReady` gate를 그대로 적용하며 미완성 항목은 담기 버튼을 잠근다. 기존 행·정답 데이터 수는 변경하지 않았다. 미리보기는 UI를 추가한 상태이고 브라우저/접근성/모바일/인쇄 QA는 미실행이다.
+
+- 변경: `thinking-map/runtime/work/quantity-relations/catalog-preview.js`, `catalog-preview.css`
+- 기준/계약: 로컬 작업본 `outputs/question-preview-contract-v1.json`, `outputs/os-taxonomy-beyond-gap-matrix-v422.json`
+- branch `codex/thinking-bank-preservation-20261124`; 이 브랜치에는 이 작업 전부터 다른 미커밋 변경이 있으므로 별도 검토 후 파일별로 커밋한다.
+
 ## 현재 이어받기 — 79차 (2026-11-26)
+
+- 2026-11-26 미리보기 ID 처리: `/api/original/`은 32자리 hex ID 외에도 매니페스트에 등록된 안전한 영문·숫자·하이픈 ID를 받는다. 파일 경로는 매니페스트 조회 후 기존 경로/크기/SHA 검증을 계속 통과해야 제공한다. 라이브 원본 p.17에서 HTTP 200과 이미지 SHA를 확인했다. 공개 복원 패키지의 `runtime/work/quantity-relations/local-bank-server.py`와 `code-manifest.json`을 동기화했으며 원본/페이지 데이터는 추가하지 않았다.
+
 
 사용자가 분석 범위에 팩토를 추가했다. 로컬 통합 문제은행은 기존 원본 해시가 맞는 초등팩토 원리 1A 2020 인쇄 16–17쪽에서 원문 응답 6개·텍스트 유사문항 3개·비공개 원본 미리보기 2쪽을 연결했다. 팩토 교재군도 메인 교재 선택 범위에 포함했다. 저울 유형은 기존 BL04 후보에만 연결하며 새 정식 유형이나 교사 난도 승인으로 세지 않는다. 공식 정답지 대조는 아직 없다. Drive 데이터와 연구 결과는 기존 프로젝트 폴더에 보관한다.
 

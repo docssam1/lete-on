@@ -1,7 +1,7 @@
 {
   "schema": "gfield-thinking-map-code/v1",
-  "date": "2026-11-26",
-  "sourceCheckpoint": 79,
+  "date": "2026-11-30",
+  "sourceCheckpoint": 80,
   "repository": "docssam1/lete-on",
   "files": [
     {
@@ -31,14 +31,14 @@
     {
       "path": "work/quantity-relations/catalog-preview.css",
       "storedPath": "runtime/work/quantity-relations/catalog-preview.css",
-      "bytes": 12756,
-      "sha256": "b71ef7f8975b99ab03ef8698bcfe6ee5e375d80852551449d2dfdc2970929e0c"
+      "bytes": 13349,
+      "sha256": "b1e6f07c7392f4cb727defa89c5b4f916f3982c1c1dc3d5998982193bbe90971"
     },
     {
       "path": "work/quantity-relations/catalog-preview.js",
       "storedPath": "runtime/work/quantity-relations/catalog-preview.js",
-      "bytes": 36979,
-      "sha256": "41d8a1a5084385addcc678ced993d2a93f3523048117ef7227bef2d2e372c60d"
+      "bytes": 39937,
+      "sha256": "f6b994866639299a792f8fd3fa7f79eb9fcca7a44796c8fe892e9bc7a7a4d5b9"
     },
     {
       "path": "work/quantity-relations/crossbook-alignment-ui.js",

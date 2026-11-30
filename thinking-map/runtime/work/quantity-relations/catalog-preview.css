@@ -14,6 +14,7 @@ body.catalog-open{background:#0b0a09;color:#f3f0e8}.catalog-home{max-width:1440p
 main.bank-position-only>.controls,main.bank-position-only>.map,main.bank-position-only>.work-head,main.bank-position-only>.columns,main.bank-position-only>.type-position{display:none!important}
 
 .preview-switch,.provider-actions{flex-wrap:wrap}.provider-actions{display:flex;gap:10px;margin:16px 0}.provider-visual{max-width:100%;overflow-x:auto}.provider-visual svg{max-width:100%;height:auto}#provider-preview-select{max-width:100%;width:100%}.provider-visual .visual{max-width:100%}
+.question-preview .textbook-bank-card{margin:14px 0 0;padding:15px;border-left:4px solid #226b5b}.question-preview .textbook-bank-card.is-pending{border-left-color:#9a6a3e}.question-preview .textbook-bank-card .given-visual{max-width:100%;overflow-x:auto}.question-preview .textbook-bank-card .given-visual svg{max-width:100%;height:auto}.question-preview .item-learning-links,.question-preview .question-lineage{margin:12px 0}.question-preview #bank-item-answer-toggle{margin-top:12px}.question-preview #bank-item-answer{margin-top:12px}.question-preview [data-preview-mode]{min-height:40px}
 
 .native-input-matches{padding:18px;border:1px solid #c4d3c6;border-radius:12px;margin:16px 0;background:#fff}.native-input-matches article{border-top:1px solid #dfe5dc;padding:14px 0}.native-input-matches li{line-height:1.7}.native-input-matches h4{margin:8px 0}
 
