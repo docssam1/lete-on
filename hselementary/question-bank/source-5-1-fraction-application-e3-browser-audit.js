@@ -268,8 +268,10 @@ function reportCube(state, key, view, difficulty) {
     if (cube.width < 180 || cube.height < 150) fail(`${key} ${view} ${index + 1}번: 정육면체 그림이 너무 작습니다.`);
     if (Object.keys(cube.vertices).sort().join(",") !== "A,B,C,D,E,F,G,H") fail(`${key} ${view} ${index + 1}번: 꼭짓점 8개 자료가 정확하지 않습니다.`);
     if ([...cube.edges].sort().join(",") !== expectedEdges.join(",") || cube.lines !== 12) fail(`${key} ${view} ${index + 1}번: 모서리 12개가 정확하지 않습니다.`);
-    if ([...cube.hidden].sort().join(",") !== "AG,GH") fail(`${key} ${view} ${index + 1}번: 숨은 모서리 점선이 AG·GH 두 개가 아닙니다.`);
-    const labels = Object.fromEntries(cube.labels.map(label => [label.vertex, label.text]));
+    // 2026-11-30: 원본(5-1 심화 56쪽)은 보이지 않는 꼭짓점 (나)=G에 모이는 세 모서리 AG·GH·EG를 모두 점선으로 그린다(옛 그림은 EG를 실선으로 그렸다).
+    if ([...cube.hidden].sort().join(",") !== "AG,EG,GH") fail(`${key} ${view} ${index + 1}번: 숨은 모서리 점선이 AG·EG·GH 세 개가 아닙니다.`);
+    // 2026-11-30: 원본처럼 꼭짓점 이름을 (가)(나)(다)로 쓰므로 괄호를 떼고 비교한다.
+    const labels = Object.fromEntries(cube.labels.map(label => [label.vertex, label.text.replace(/[()]/g, "")]));
     if (labels.C !== "가" || labels.G !== "나" || labels.F !== "다") fail(`${key} ${view} ${index + 1}번: C=(가), G=(나), F=(다) 위치가 아닙니다.`);
     if (cube.labelOverlaps || cube.labelsOnLine.length) fail(`${key} ${view} ${index + 1}번: 꼭짓점 라벨 ${cube.labelsOnLine.join(",") || "서로"}가 선과 겹칩니다.`);
   }
