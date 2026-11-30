@@ -22244,7 +22244,7 @@
       const text = (x, y, value, extra = "") => `<text x="${x}" y="${y}" ${extra}>${value}</text>`;
       const line = (x1, y1, x2, y2, extra = "") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${extra}/>`;
       const polygon = (points, className = "source61-vs-e3-face", extra = "") => `<polygon class="${className}" points="${points.map(point => point.join(",")).join(" ")}" ${extra}/>`;
-      const wrap = (body, model, solved = false, viewBox = "0 0 420 240") => `<svg class="geometry-diagram source61-vs-e3-diagram${solved ? " is-solved" : ""}" viewBox="${viewBox}" role="img" aria-label="${kind}의 ${solved ? "답" : "문제"} 그림" data-source61-vs-e3-structure="${kind}" data-source61-vs-e3-model="${model}" data-phase="${solved ? "answer" : "problem"}">${body}</svg>`;
+      const wrap = (body, model, solved = false, viewBox = "0 0 420 240", style = "") => `<svg class="geometry-diagram source61-vs-e3-diagram${solved ? " is-solved" : ""}"${style ? ` style="${style}"` : ""} viewBox="${viewBox}" role="img" aria-label="${kind}의 ${solved ? "답" : "문제"} 그림" data-source61-vs-e3-structure="${kind}" data-source61-vs-e3-model="${model}" data-phase="${solved ? "answer" : "problem"}">${body}</svg>`;
       const fixed = (prompt, answer, solution, promptVisual, answerVisual, contract = "single-value") => result(
         `${prompt}${promptVisual}${support("그림의 같은 색 표시와 공유하는 면을 먼저 찾아보세요.")}${challenge}${evidence}`,
         answer,
@@ -22273,6 +22273,16 @@
       };
       const boxCorners = (a, b, c) => [[0, 0, 0], [a, 0, 0], [a, b, 0], [0, b, 0], [0, 0, c], [a, 0, c], [a, b, c], [0, b, c]];
       const hiddenEdges = (p, a, b, c) => [[[0, b, 0], [a, b, 0]], [[0, b, 0], [0, 0, 0]], [[0, b, 0], [0, b, c]]].map(([start, end]) => line(...p(start), ...p(end), `class="source61-vs-e3-hidden-edge"`)).join("");
+      // 2026-11-30 원본 대조: 원본(인쇄 58·59쪽) 문제 그림은 설명 글귀 없이 입체만 그리고 길이는 점선 호 옆에 적는다(회색 음영).
+      const BOOK_TEXT = "font-size:14px;font-weight:400;fill:#222;stroke:none;dominant-baseline:auto";
+      const bookText = (x, y, value, anchor = "middle") => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" style="${BOOK_TEXT};text-anchor:${anchor}">${value}</text>`;
+      const bookArc = (pa, pb, value, side = 1, bulge = 7) => {
+        const len = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) || 1, nx = (pb[1] - pa[1]) / len * side, ny = -(pb[0] - pa[0]) / len * side;
+        const mx = (pa[0] + pb[0]) / 2, my = (pa[1] + pb[1]) / 2;
+        const anchor = nx > .6 ? "start" : nx < -.6 ? "end" : "middle", lift = ny < -.6 ? -1 : ny > .6 ? 12 : 5;
+        return `<path d="M${pa[0].toFixed(1)} ${pa[1].toFixed(1)} Q${(mx + nx * bulge * 2).toFixed(1)} ${(my + ny * bulge * 2).toFixed(1)} ${pb[0].toFixed(1)} ${pb[1].toFixed(1)}" style="fill:none;stroke:#444;stroke-width:1;stroke-dasharray:3 3"/>${bookText(mx + nx * (bulge + 5), my + ny * (bulge + 5) + lift, value, anchor)}`;
+      };
+      const GRAY = { top: 'style="fill:#d2d2d2"', right: 'style="fill:#8c8c8c"', front: 'style="fill:#a9a9a9"', cut: 'style="fill:#bdbdbd"' };
       const centroid = points => [points.reduce((sum, point) => sum + point[0], 0) / points.length, points.reduce((sum, point) => sum + point[1], 0) / points.length];
       const cuboidBody = ({ a, b, c, solved = false, cut = 0, labels = true }) => {
         const p = fitProject(boxCorners(a, b, c), [40, 34, 250, 160], 8);
@@ -22285,11 +22295,12 @@
         const cutX = [[a - cut, 0, c - cut], [a - cut, cut, c - cut], [a - cut, cut, c], [a - cut, 0, c]];
         const cutY = [[a - cut, cut, c - cut], [a, cut, c - cut], [a, cut, c], [a - cut, cut, c]];
         const cutZ = [[a - cut, 0, c - cut], [a, 0, c - cut], [a, cut, c - cut], [a - cut, cut, c - cut]];
-        const faces = `${face(top, "source61-vs-e3-face source61-vs-e3-top-face")}${face(right, "source61-vs-e3-face source61-vs-e3-right-face")}${face(front, "source61-vs-e3-face source61-vs-e3-front-face")}${face(cutX, solved ? "source61-vs-e3-cut-face is-solved" : "source61-vs-e3-cut-face", `data-cut-position="top-front-right-corner" data-cut-face="x=${a - cut}"`)}${face(cutY, solved ? "source61-vs-e3-cut-face is-solved" : "source61-vs-e3-cut-face", `data-cut-position="top-front-right-corner" data-cut-face="y=${cut}"`)}${face(cutZ, solved ? "source61-vs-e3-cut-face is-solved" : "source61-vs-e3-cut-face", `data-cut-position="top-front-right-corner" data-cut-face="z=${c - cut}"`)}`;
+        const shade = key => solved ? "" : ` ${GRAY[key]}`;
+        const faces = `${face(top, "source61-vs-e3-face source61-vs-e3-top-face", shade("top").trim())}${face(right, "source61-vs-e3-face source61-vs-e3-right-face", shade("right").trim())}${face(front, "source61-vs-e3-face source61-vs-e3-front-face", shade("front").trim())}${face(cutX, solved ? "source61-vs-e3-cut-face is-solved" : "source61-vs-e3-cut-face", `data-cut-position="top-front-right-corner" data-cut-face="x=${a - cut}"${shade("front")}`)}${face(cutY, solved ? "source61-vs-e3-cut-face is-solved" : "source61-vs-e3-cut-face", `data-cut-position="top-front-right-corner" data-cut-face="y=${cut}"${shade("cut")}`)}${face(cutZ, solved ? "source61-vs-e3-cut-face is-solved" : "source61-vs-e3-cut-face", `data-cut-position="top-front-right-corner" data-cut-face="z=${c - cut}"${shade("top")}`)}`;
         const edges = `${hiddenEdges(p, a, b, c)}${cut ? [[[a - cut, 0, c - cut], [a - cut, cut, c - cut]], [[a - cut, cut, c - cut], [a, cut, c - cut]], [[a - cut, cut, c - cut], [a - cut, cut, c]]].map(([start, end]) => line(...p(start), ...p(end), `class="source61-vs-e3-cut-edge"`)).join("") : ""}`;
         const frontBottom = [p([0, 0, 0]), p([a, 0, 0])], leftEdge = [p([0, 0, 0]), p([0, 0, c])], notch = p([a, cut / 2, c]);
-        const labelsMarkup = labels ? `${text((frontBottom[0][0] + frontBottom[1][0]) / 2, frontBottom[0][1] + 24, `밑면 ${a}cm × ${b}cm`)}${solved ? text(leftEdge[0][0] - 10, (leftEdge[0][1] + leftEdge[1][1]) / 2, `${c}cm`, `class="source61-vs-e3-result-label" style="text-anchor:end"`) : ""}${cut ? text(notch[0] + 24, notch[1] - 30, solved ? `모서리 홈 ${cut}cm` : "모서리에서 잘라 냄", `class="source61-vs-e3-cut-label" style="text-anchor:start"`) : ""}` : "";
-        return `${faces}${edges}${labelsMarkup}${text(notch[0] + 24, notch[1] - 12, solved ? `절단면 3개` : "홈 위치", `class="${solved ? "source61-vs-e3-result-label" : "source61-vs-e3-note"}" style="text-anchor:start"`)}`;
+        const labelsMarkup = !solved ? `${bookArc(p([0, 0, 0]), p([a, 0, 0]), `${a}cm`, -1)}${bookArc(p([a, 0, 0]), p([a, b, 0]), `${b}cm`, -1)}` : labels ? `${text((frontBottom[0][0] + frontBottom[1][0]) / 2, frontBottom[0][1] + 24, `밑면 ${a}cm × ${b}cm`)}${solved ? text(leftEdge[0][0] - 10, (leftEdge[0][1] + leftEdge[1][1]) / 2, `${c}cm`, `class="source61-vs-e3-result-label" style="text-anchor:end"`) : ""}${cut ? text(notch[0] + 24, notch[1] - 30, solved ? `모서리 홈 ${cut}cm` : "모서리에서 잘라 냄", `class="source61-vs-e3-cut-label" style="text-anchor:start"`) : ""}` : "";
+        return `${faces}${edges}${labelsMarkup}${solved ? text(notch[0] + 24, notch[1] - 12, `절단면 3개`, `class="source61-vs-e3-result-label" style="text-anchor:start"`) : ""}`;
       };
       const netBody = ({ a, b, c, givenA, givenSum, solved = false }) => {
         // 2026-11-25: 원본 예제 3-1 전개도와 같게, 앞면 가로 a·높이 c, 옆면 가로 b, 윗면·아랫면 세로 b로 그린다.
@@ -22300,10 +22311,11 @@
         const rect = (rx, ry, width, height, face, fill) => `<rect class="source61-vs-e3-net-face ${fill}" x="${rx}" y="${ry}" width="${width}" height="${height}" data-net-face="${face}"/>`;
         const faces = `${rect(x, y, aw, ch, "front", "source61-vs-e3-net-a")}${rect(x - bw, y, bw, ch, "left", "source61-vs-e3-net-b")}${rect(x + aw, y, bw, ch, "right", "source61-vs-e3-net-b")}${rect(x + aw + bw, y, aw, ch, "back", "source61-vs-e3-net-a")}${rect(x, y - bw, aw, bw, "top", "source61-vs-e3-net-c")}${rect(x, y + ch, aw, bw, "bottom", "source61-vs-e3-net-c")}`;
         const baseY = y + ch, guideY = y + ch + bw + 10;
+        // 2026-11-30 원본 대조: 원본 예제 3-1 전개도에는 "같은 색 변을 대응시켜 접기" 글귀가 없어 문제 그림에서 뺐다.
         const marks = `<line class="source61-vs-e3-net-edge is-b" data-net-edge="blue-a" x1="${x}" y1="${baseY}" x2="${x + aw}" y2="${baseY}"/><line class="source61-vs-e3-net-edge is-c" data-net-edge="orange-b" x1="${x - bw}" y1="${baseY}" x2="${x}" y2="${baseY}"/><line class="source61-vs-e3-dimension-guide" data-net-edge="sum-guide" x1="${x - bw}" y1="${guideY}" x2="${x + aw}" y2="${guideY}" stroke="#244b68" stroke-width="1.2"/><line class="source61-vs-e3-dimension-guide" x1="${x - bw}" y1="${baseY}" x2="${x - bw}" y2="${guideY + 5}" stroke="#244b68" stroke-width="1" stroke-dasharray="3 3"/><line class="source61-vs-e3-dimension-guide" x1="${x + aw}" y1="${baseY + bw}" x2="${x + aw}" y2="${guideY + 5}" stroke="#244b68" stroke-width="1" stroke-dasharray="3 3"/>`;
         const labels = solved
           ? `${text(x + aw + bw + 4, y - bw / 2, `세 변 ${a}cm, ${b}cm, ${c}cm`, `class="source61-vs-e3-result-label" style="text-anchor:start"`)}${text(x + aw + bw + 4, baseY + bw / 2 + 4, `접은 뒤 ${a}cm × ${b}cm × ${c}cm`, `class="source61-vs-e3-result-label" style="text-anchor:start"`)}`
-          : `${text(x + aw / 2, baseY - 8, `${givenA}cm`, `class="source61-vs-e3-measure"`)}${text(x - bw / 2 + aw / 2, guideY + 16, `${givenSum}cm`, `class="source61-vs-e3-measure"`)}${text(x + aw + bw + 4, baseY + bw / 2 + 4, "같은 색 변을 대응시켜 접기", `class="source61-vs-e3-note" style="text-anchor:start"`)}`;
+          : `${text(x + aw / 2, baseY - 8, `${givenA}cm`, `class="source61-vs-e3-measure"`)}${text(x - bw / 2 + aw / 2, guideY + 16, `${givenSum}cm`, `class="source61-vs-e3-measure"`)}`;
         return `${faces}${marks}${labels}`;
       };
       const chainBody = ({ a, b, c, s, solved = false }) => {
@@ -22329,7 +22341,9 @@
           return `${polygon(plane.map(p), contactClass, `data-contact-face="${index + 1}" data-contact-size="${s}x${s}"`)}${line(...p([x, 0, 0]), ...p([x, 0, s]), `class="${edgeClass}" data-contact-edge="${index + 1}"`)}`;
         }).join("");
         const answerBand = solved ? `<g class="source61-vs-e3-annotation-band" data-annotation-band="contact-summary"><rect x="22" y="198" width="376" height="34" rx="4"/>${text(210, 215, `접촉면 7개 · 각 접촉면 ${s}cm × ${s}cm`, `class="source61-vs-e3-result-label"`)}</g>` : "";
-        return `${pieces}${contacts}${answerBand}`;
+        // 원본 예제 3-2: 첫 직육면체에 6cm(깊이)·12cm(높이)·8cm(가로)와 ㉮, 첫 정육면체에 ㉯를 적는다.
+        const bookLabels = solved ? "" : `${bookArc(p([0, 0, 0]), p([0, 0, c]), `${c}cm`, 1)}${bookArc(p([0, 0, 0]), p([a, 0, 0]), `${a}cm`, -1)}${bookArc(p([0, 0, c]), p([0, b, c]), `${b}cm`, 1, 5)}${bookText(p([a / 2, 0, c / 2])[0], p([a / 2, 0, c / 2])[1] + 5, "㉮")}${bookText(p([a + s / 2, 0, s / 2])[0], p([a + s / 2, 0, s / 2])[1] + 5, "㉯")}`;
+        return `${pieces}${contacts}${answerBand}${bookLabels}`;
       };
       const threeFaceBody = ({ a, b, c, areas, solved = false }) => {
         // 세 면: 윗면 a×b(areas[0]), 오른쪽 옆면 b×c(areas[1]), 앞면 a×c(areas[2]). 넓이는 각 면 한가운데에 적는다.
@@ -22339,7 +22353,8 @@
         const top = [[0, 0, c], [a, 0, c], [a, b, c], [0, b, c]].map(p);
         const [topX, topY] = centroid(top), [rightX, rightY] = centroid(right), [frontX, frontY] = centroid(front);
         const bottomY = Math.max(...front.map(point => point[1]), ...right.map(point => point[1]));
-        const labels = solved
+        // 원본 예제 3-3 그림은 숨은 모서리만 점선으로 그린 직육면체이고 면에 넓이를 적지 않는다(넓이는 문제 글에 있다).
+        const labels = !solved ? "" : solved
           ? `${text(200, bottomY + 22, `${a}cm × ${b}cm × ${c}cm`, `class="source61-vs-e3-result-label"`)}${text(200, bottomY + 39, `부피 ${a * b * c}cm³`, `class="source61-vs-e3-result-label"`)}`
           : `${text(topX, topY + 4, `${areas[0]}cm²`, `class="source61-vs-e3-measure"`)}${text(rightX, rightY + 4, `${areas[1]}cm²`, `class="source61-vs-e3-measure"`)}${text(frontX, frontY + 4, `${areas[2]}cm²`, `class="source61-vs-e3-measure"`)}`;
         return `${hiddenEdges(p, a, b, c)}${polygon(top, "source61-vs-e3-face source61-vs-e3-area-face-a")}${polygon(front, "source61-vs-e3-face source61-vs-e3-area-face-b")}${polygon(right, "source61-vs-e3-face source61-vs-e3-area-face-c")}${labels}`;
@@ -22383,7 +22398,8 @@
         const summary = solved
           ? `${text(210, 240, "노출면 72개 · 인접쌍 54개 · 안 칠한 면 108개", `class="source61-vs-e3-result-label"`)}${text(210, 256, `한 면 ${faceArea}cm² · 칠하지 않은 면 ${108 * faceArea}cm²`, `class="source61-vs-e3-result-label"`)}`
           : `${text(210, 240, "밑층에서 꼭대기까지 실제 큐브가 쌓인 입체", `class="source61-vs-e3-note"`)}${text(210, 256, "층별 자리 4×4 → 3×3 → 2×2 → 1×1", `class="source61-vs-e3-note"`)}`;
-        return `${cubes}${text(210, 24, solved ? "같은 30개 좌표 모델 · 공유 관계를 강조" : "30개 단위 정육면체의 3D 계단 쌓기", `class="source61-vs-e3-note"`)}${layerMap}${summary}`;
+        if (!solved) return cubes;
+        return `${cubes}${text(210, 24, "같은 30개 좌표 모델 · 공유 관계를 강조", `class="source61-vs-e3-note"`)}${layerMap}${summary}`;
       };
       const cubeMarkup = (x, y, size, solved = false, label = "", extra = "") => {
         const d = 11, top = [[x, y], [x + size, y], [x + size + d, y - d], [x + d, y - d]], side = [[x + size, y], [x + size + d, y - d], [x + size + d, y + size - d], [x + size, y + size]], front = [[x, y], [x + size, y], [x + size, y + size], [x, y + size]];
@@ -22395,8 +22411,9 @@
         // cubeMarkup은 앞면 정사각형에 오른쪽 위로 깊이 11을 그리므로, 위치도 같은 방향(깊이 y → 오른쪽 위)으로 놓는다.
         const mapped = coords.map(([x, y, z]) => [176 + x * 34 + y * 11, 104 - z * 34 - y * 11]);
         const order = coords.map((coord, index) => index).sort((left, right) => (coords[right][1] - coords[left][1]) || (coords[left][2] - coords[right][2]) || (coords[left][0] - coords[right][0]));
-        const cubes = order.map(index => cubeMarkup(mapped[index][0], mapped[index][1], 34, solved && index !== 4, index === 4 ? "가운데" : "", `data-cross-coordinate="${coords[index].join(",")}" data-cross-direction="${directions[index]}"`)).join("");
+        const cubes = order.map(index => cubeMarkup(mapped[index][0], mapped[index][1], 34, solved && index !== 4, solved && index === 4 ? "가운데" : "", `data-cross-coordinate="${coords[index].join(",")}" data-cross-direction="${directions[index]}"`)).join("");
         const joins = solved ? mapped.map(([x, y], index) => index === 4 ? "" : line(mapped[4][0] + 17, mapped[4][1] + 17, x + 17, y + 17, `class="source61-vs-e3-shared-face" data-shared-face="${index < 4 ? index + 1 : index}"`)).join("") : "";
+        if (!solved) return cubes;
         return `${cubes}${joins}${text(210, 25, `가운데 1개 + 앞·뒤·왼쪽·오른쪽·위·아래 6개`, `class="source61-vs-e3-note"`)}${text(210, 218, solved ? `정육면체 한 변 ${side}cm · 공유면 6개` : "일곱 정육면체의 위치를 그림에서 확인하세요", `class="${solved ? "source61-vs-e3-result-label" : "source61-vs-e3-note"}"`)}`;
       };
       const cutBody = ({ side, height, solved = false }) => {
@@ -22405,6 +22422,8 @@
         const right = [[side, 0, 0], [side, side, 0], [side, side, height], [side, 0, height]].map(p);
         const top = [[0, 0, height], [side, 0, height], [side, side, height], [0, side, height]].map(p);
         const mid = [[0, 0, height / 2], [side, 0, height / 2], [side, side, height / 2], [0, side, height / 2]].map(p);
+        // 원본 Mission 4 그림은 숨은 모서리만 점선인 밑면이 정사각형인 직육면체이고 자른 면·설명 글귀가 없다.
+        if (!solved) return `${hiddenEdges(p, side, side, height)}${polygon(top, "source61-vs-e3-face source61-vs-e3-top-face")}${polygon(right, "source61-vs-e3-face source61-vs-e3-right-face")}${polygon(front, "source61-vs-e3-face source61-vs-e3-front-face")}`;
         return `${hiddenEdges(p, side, side, height)}${polygon(top, "source61-vs-e3-face source61-vs-e3-top-face")}${polygon(right, "source61-vs-e3-face source61-vs-e3-right-face")}${polygon(front, "source61-vs-e3-face source61-vs-e3-front-face")}${polygon(mid, solved ? "source61-vs-e3-cut-plane is-solved" : "source61-vs-e3-cut-plane")}${line(mid[0][0], mid[0][1], mid[1][0], mid[1][1], `class="source61-vs-e3-cut-edge"`)}${line(mid[1][0], mid[1][1], mid[2][0], mid[2][1], `class="source61-vs-e3-cut-edge"`)}${line(mid[2][0], mid[2][1], mid[3][0], mid[3][1], `class="source61-vs-e3-cut-hidden-edge"`)}${line(mid[3][0], mid[3][1], mid[0][0], mid[0][1], `class="source61-vs-e3-cut-hidden-edge"`)}${text(210, 30, `${side}cm × ${side}cm 밑면에 평행한 절단`, `class="source61-vs-e3-note"`)}${text(210, 210, solved ? `새 절단면 2개 · 밑면 ${side}cm × ${side}cm` : "위와 아래에 새로 생긴 절단면을 표시", `class="${solved ? "source61-vs-e3-result-label" : "source61-vs-e3-note"}"`)}`;
       };
       const viewsBody = ({ a, b, h, solved = false }) => {
@@ -22414,6 +22433,23 @@
         const w = Math.round(a * k), topHeight = Math.round(b * k), frontHeight = Math.round(h * k);
         const topX = 130 - w / 2, frontX = 305 - w / 2, y = 52;
         return `${polygon([[topX, y], [topX + w, y], [topX + w, y + topHeight], [topX, y + topHeight]], "source61-vs-e3-view-face")}${polygon([[frontX, y], [frontX + w, y], [frontX + w, y + frontHeight], [frontX, y + frontHeight]], "source61-vs-e3-view-face")}${text(130, y + topHeight + 22, "위", `class="source61-vs-e3-view-label"`)}${text(305, y + frontHeight + 22, "앞", `class="source61-vs-e3-view-label"`)}${text(130, y + topHeight / 2 + 5, solved ? `${a}cm × ${b}cm` : `둘레 ${2 * (a + b)}cm`, `class="${solved ? "source61-vs-e3-result-label" : "source61-vs-e3-measure"}"`)}${text(305, y + frontHeight / 2 + 5, solved ? `${a}cm × ${h}cm` : `둘레 ${2 * (a + h)}cm`, `class="${solved ? "source61-vs-e3-result-label" : "source61-vs-e3-measure"}"`)}${text(130, 212, `같은 변 ${a}cm`, `class="source61-vs-e3-note"`)}${text(130, 42, `${a}cm`, `class="source61-vs-e3-measure"`)}${solved ? text(305, 232, `부피 ${a * b * h}cm³`, `class="source61-vs-e3-result-label"`) : ""}`;
+      };
+      // 원본 Mission 6 [보기] 아래 그림: 1단계부터 4단계까지 한 줄 깊이의 피라미드(위에서부터 1, 2, 3, 4개)와 "……".
+      const bookStages = () => {
+        const u = 15, dd = 6;
+        const cube = (x, y, key) => `<g data-stage-cube="${key}">${polygon([[x, y], [x + u, y], [x + u + dd, y - dd], [x + dd, y - dd]], "source61-vs-e3-stage-top", 'style="fill:#9a9a9a;stroke:#111;stroke-width:1"')}${polygon([[x + u, y], [x + u + dd, y - dd], [x + u + dd, y + u - dd], [x + u, y + u]], "source61-vs-e3-stage-side", 'style="fill:#3f3f3f;stroke:#111;stroke-width:1"')}${polygon([[x, y], [x + u, y], [x + u, y + u], [x, y + u]], "source61-vs-e3-stage-front", 'style="fill:#666;stroke:#111;stroke-width:1"')}</g>`;
+        let left = 8;
+        const base = 82;
+        const stages = [1, 2, 3, 4].map(k => {
+          const parts = [];
+          for (let row = 0; row < k; row += 1) {
+            const count = k - row, offset = row * u / 2;
+            for (let i = 0; i < count; i += 1) parts.push(cube(left + offset + i * u, base - (row + 1) * u, `${k}-${row}-${i}`));
+          }
+          left += k * u + dd + 16;
+          return `<g data-stage="${k}">${parts.join("")}</g>`;
+        }).join("");
+        return `${stages}${bookText(left + 10, base - 4, "……")}`;
       };
       const layerBody = ({ side, target, n, solved = false }) => {
         const shown = solved ? [1, 2, 3, 4, "…", n - 1, n] : [1, 2, 3, 4, "…", "?"];
@@ -22440,30 +22476,31 @@
         const d = [{ a: 8, b: 6, c: 12, s: 4 }, { a: 12, b: 9, c: 18, s: 6 }, { a: 16, b: 12, c: 24, s: 8 }][poolIndex];
         const single = d.a * d.b * d.c, answer = 4 * (2 * (d.a * d.b + d.b * d.c + d.c * d.a)) + 4 * 6 * d.s * d.s - 2 * 7 * d.s * d.s;
         const model = `${d.a},${d.b},${d.c},ratio-1/9`;
-        const visual = solved => wrap(chainBody({ ...d, solved }), model, solved, solved ? "0 44 420 192" : "0 44 420 136");
+        const visual = solved => wrap(chainBody({ ...d, solved }), model, solved, solved ? "0 44 420 192" : "-46 40 470 168");
         return fixed(`가로 ${d.a}cm, 세로 ${d.b}cm, 높이 ${d.c}cm인 직육면체 4개와, 그 부피의 1/9인 정육면체 4개를 번갈아 일렬로 붙였습니다. 입체도형의 겉넓이를 구하세요.`, `${answer}cm²`, `직육면체 한 개의 부피는 ${single}cm³이므로 작은 정육면체 한 개의 부피는 ${single}÷9=${d.s * d.s * d.s}cm³, 모서리는 ${d.s}cm입니다. 각 겉넓이의 합에서 7개의 공유 면을 두 번씩 빼면 4×${2 * (d.a * d.b + d.b * d.c + d.c * d.a)}+4×${6 * d.s * d.s}-2×7×${d.s * d.s}=${answer}cm²입니다.`, visual(false), visual(true));
       }
       if (variant === 3) {
         const d = [{ sides: [8, 6, 14], areas: [48, 84, 112] }, { sides: [9, 6, 12], areas: [54, 72, 108] }, { sides: [10, 7, 14], areas: [70, 98, 140] }][poolIndex];
         const [a, b, c] = d.sides, answer = a * b * c, model = d.areas.join(",");
-        const visual = solved => wrap(threeFaceBody({ a, b, c, areas: d.areas, solved }), model, solved, "0 0 420 240");
+        // 원본 예제 3-3 그림은 가장 긴 모서리를 가로로 둔 낮고 넓은 직육면체이므로 문제 그림은 가로·높이를 바꾸어 그린다(길이 표시는 없다).
+        const visual = solved => solved ? wrap(threeFaceBody({ a, b, c, areas: d.areas, solved }), model, solved, "0 0 420 240") : wrap(threeFaceBody({ a: c, b, c: a, areas: d.areas, solved }), model, solved, "50 10 320 200", "width:min(260px,100%)");
         return fixed(`직육면체에서 서로 이웃한 세 면의 넓이가 각각 ${d.areas[0]}cm², ${d.areas[1]}cm², ${d.areas[2]}cm²일 때 부피를 구하세요.`, `${answer}cm³`, `세 면 중 ${d.areas[0]}cm²와 ${d.areas[1]}cm²를 곱한 뒤 ${d.areas[2]}cm²로 나누면 같은 모서리를 두 번 곱한 값이 됩니다. (${d.areas[0]}×${d.areas[1]})÷${d.areas[2]}=${b * b}이므로 그 모서리는 ${b}cm입니다. 나머지 모서리는 ${d.areas[0]}÷${b}=${a}cm, ${d.areas[1]}÷${b}=${c}cm이고, 부피는 ${a}×${b}×${c}=${answer}cm³입니다.`, visual(false), visual(true));
       }
       if (variant === 4) {
         const faceArea = [4, 5, 6][poolIndex], painted = 72 * faceArea, answer = 108 * faceArea, model = `4,3,2,1,${painted}`;
-        const visual = solved => wrap(stairBody({ faceArea, solved }), model, solved, "0 0 420 270");
+        const visual = solved => solved ? wrap(stairBody({ faceArea, solved }), model, solved, "0 0 420 270") : wrap(stairBody({ faceArea, solved }), model, solved, "6 30 246 200", "width:min(240px,100%)");
         return fixed(`같은 정육면체 30개를 4×4, 3×3, 2×2, 1×1 계단 모양으로 쌓고 겉면을 칠했습니다. 색칠한 면의 넓이가 ${painted}cm²일 때 색칠하지 않은 면의 넓이를 구하세요.`, `${answer}cm²`, `층별 단위 큐브 좌표를 세면 드러난 면은 72개이고 안쪽에서 서로 맞닿은 공유 면은 108개입니다. 한 면의 넓이는 ${painted}÷72=${faceArea}cm²이므로 색칠하지 않은 면은 108×${faceArea}=${answer}cm²입니다.`, visual(false), visual(true));
       }
       if (variant === 5) {
         // 원문(인쇄 59쪽 Mission 2): 부피 1512cm³ → 정육면체 한 모서리 6cm.
         const side = [6, 5, 7][poolIndex], totalVolume = 7 * side * side * side, answer = 7 * 6 * side * side - 2 * 6 * side * side, model = `${totalVolume},7,cross`;
-        const visual = solved => wrap(crossBody({ side, solved }), model, solved, "0 0 420 240");
+        const visual = solved => solved ? wrap(crossBody({ side, solved }), model, solved, "0 0 420 240") : wrap(crossBody({ side, solved }), model, solved, "112 30 186 160", "width:min(230px,100%)");
         return fixed(`크기가 같은 7개의 정육면체를 붙여서 다음과 같은 입체도형을 만들었습니다. 이 입체도형의 부피가 ${totalVolume}cm³일 때, 겉넓이는 몇 cm²인지 구하세요.`, `${answer}cm²`, `정육면체 한 개의 부피는 ${totalVolume}÷7=${side * side * side}cm³이므로 모서리는 ${side}cm입니다. 7개를 따로 놓은 겉넓이에서 여섯 공유 면을 두 번씩 빼면 7×6×${side * side}-2×6×${side * side}=${answer}cm²입니다.`, visual(false), visual(true));
       }
       if (variant === 6) {
         const d = [{ side: 7, height: 12 }, { side: 6, height: 10 }, { side: 8, height: 14 }][poolIndex];
         const surface = 2 * d.side * d.side + 4 * d.side * d.height, splitSurface = surface + 2 * d.side * d.side, answer = d.side * d.side * d.height, model = `${surface},${splitSurface},square-base-parallel-cut`;
-        const visual = solved => wrap(cutBody({ ...d, solved }), model, solved, "0 0 420 240");
+        const visual = solved => solved ? wrap(cutBody({ ...d, solved }), model, solved, "0 0 420 240") : wrap(cutBody({ ...d, solved }), model, solved, "104 34 212 172", "width:min(200px,100%)");
         return fixed(`밑면이 정사각형인 직육면체의 겉넓이가 ${surface}cm²입니다. 밑면에 평행하게 잘라 두 직육면체로 나누었더니 겉넓이의 합이 ${splitSurface}cm²가 되었습니다. 처음 직육면체의 부피를 구하세요.`, `${answer}cm³`, `나눈 뒤 새로 생긴 절단면은 2개이므로 두 절단면의 합은 ${splitSurface}-${surface}=${2 * d.side * d.side}cm²입니다. 밑면 한 개의 넓이는 ${d.side}×${d.side}=${d.side * d.side}cm²입니다. 처음 겉넓이 식에 넣으면 높이는 ${d.height}cm이고, 부피는 ${d.side}×${d.side}×${d.height}=${answer}cm³입니다.`, visual(false), visual(true));
       }
       if (variant === 7) {
@@ -22474,7 +22511,7 @@
         return fixed(`직육면체를 위, 앞에서 본 모양이 각각 다음과 같을 때, 이 직육면체의 부피는 몇 cm³입니까?`, `${answer}cm³`, `위에서 본 모양과 앞에서 본 모양의 가로는 같은 모서리이므로 ${d.a}cm입니다. 위에서 본 모양의 세로는 ${topPerimeter}÷2-${d.a}=${d.b}cm입니다. 앞에서 본 모양의 높이는 ${frontPerimeter}÷2-${d.a}=${d.h}cm입니다. 따라서 부피는 ${d.a}×${d.b}×${d.h}=${answer}cm³입니다.`, visual(false), visual(true));
       }
       const side = 2, n = [12, 10, 8][poolIndex], target = side * side * n * (n + 5), model = `${target},cube-volume-8,one-cell-deep-stair`;
-      const visual = solved => wrap(layerBody({ side, target, n, solved }), model, solved, "0 0 420 240");
+      const visual = solved => solved ? wrap(layerBody({ side, target, n, solved }), model, solved, "0 0 420 240") : wrap(bookStages(), model, solved, "0 0 268 92", "width:min(268px,100%)");
       return fixed(`부피가 8cm³인 정육면체 모양 쌓기나무를 한 층에 1개로 시작하여 아래층에 한 개씩 더 놓습니다. 완성한 입체도형의 겉넓이가 ${target}cm²일 때 몇 층으로 쌓았는지 구하세요.`, `${n}층`, `정육면체의 모서리는 ${side}cm이고 한 면의 넓이는 ${side}×${side}=${side * side}cm²입니다. 한 칸 깊이 계단의 노출 면 수는 n(n+1)+4n입니다. ${side * side}×{n(n+1)+4n}=${target}를 만족하는 자연수는 n=${n}이므로 ${n}층입니다.`, visual(false), visual(true));
     },
     sourceGrade6PrismsPyramidsE3({ rng, level, variant = 0 }) {
