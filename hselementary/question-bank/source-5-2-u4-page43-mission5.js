@@ -45,17 +45,25 @@
     });
   }
 
+  // 원본 43쪽 Mission 5 그림: 가는 띠 세 장이 겹친 곳(색칠)과 길이 점선 호, ···, 화살표, 원통 모양 고리.
   function diagram(result, showJoinCount = false) {
-    const cx = 408, cy = 105, rx = 55, ry = 38;
-    const seams = Array.from({ length: showJoinCount ? result.joinedCount : 3 }, (_, index) => {
-      const angle = showJoinCount ? (Math.PI * 2 * index) / result.joinedCount : -0.6 + index * 0.42;
-      const dx = Math.cos(angle), dy = Math.sin(angle);
-      const x1 = cx + dx * (rx - 11), y1 = cy + dy * (ry - 11);
-      const x2 = cx + dx * (rx + 11), y2 = cy + dy * (ry + 11);
-      const x = cx + dx * rx, y = cy + dy * ry;
-      return `<line class="source52-u4-p43-m5-seam" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/><circle class="source52-u4-p43-m5-overlap" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.1"/>`;
+    const arc = (x1, y1, x2, y2, bulge) => `<path class="dimension-arc" d="M${x1} ${y1} Q${(x1 + x2) / 2} ${(y1 + y2) / 2 + bulge} ${x2} ${y2}" fill="none" stroke="#55524d" stroke-width="1" stroke-dasharray="4 3"/>`;
+    const pieceW = 124, over = 18, y0 = 60, h = 13;
+    const xs = [16, 16 + pieceW - over, 16 + 2 * (pieceW - over)];
+    const pieces = xs.map((x, i) => `<path d="M${x} ${y0}H${x + pieceW}V${y0 + h}H${x}Z" class="source52-u4-p43-m5-piece" style="fill:#fff;stroke:#191511;stroke-width:1.2"/>`).join("");
+    const blocks = xs.slice(1).map(x => `<path d="M${x} ${y0}H${x + over}V${y0 + h}H${x}Z" class="source52-u4-p43-m5-overlap-block" style="fill:#c8c8c8;stroke:#191511;stroke-width:1"/>`).join("");
+    const overArcs = xs.slice(1).map(x => arc(x, y0 + h + 2, x + over, y0 + h + 2, 14)).join("");
+    const overLabels = xs.slice(1).map(x => `<text x="${x + over / 2}" y="${y0 + h + 30}" text-anchor="middle" class="source52-u4-p43-m5-overlap-label">${result.overlap}cm</text>`).join("");
+    const cx = 455, cy = 58, rx = 52, ry = 19, bh = 22;
+    const count = showJoinCount ? result.joinedCount : 3;
+    const seams = Array.from({ length: count }, (_, index) => {
+      const angle = showJoinCount ? (Math.PI * 2 * index) / count + 0.35 : [0.75, 1.75, 2.75][index];
+      const x = cx + Math.cos(angle) * rx, y = cy + Math.sin(angle) * ry;
+      const front = Math.sin(angle) > 0;
+      const yb = front ? y + bh : y + 7;
+      return `<line class="source52-u4-p43-m5-seam" x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${yb.toFixed(1)}" style="stroke:#191511;stroke-width:1"/><rect class="source52-u4-p43-m5-overlap" x="${(x - 3).toFixed(1)}" y="${y.toFixed(1)}" width="6" height="${(yb - y).toFixed(1)}" style="fill:#c8c8c8;stroke:#191511;stroke-width:.8"/>`;
     }).join("");
-    return `<svg class="source52-u4-p43-m5-diagram" viewBox="0 0 520 190" role="img" aria-label="테이프 한 장 ${result.pieceLength}센티미터, 겹친 길이 ${result.overlap}센티미터, ${result.pieceCount}장으로 만든 고리${showJoinCount ? `, 겹침 ${result.joinedCount}곳` : ", 이음 일부만 표시"}. 그림은 개략도입니다."><g class="source52-u4-p43-m5-strip"><text x="105" y="25" text-anchor="middle" class="source52-u4-p43-m5-label">테이프 한 장 ${result.pieceLength}cm</text><path d="M28 63H202V102H28Z" class="source52-u4-p43-m5-piece"/><path d="M178 63H352V102H178Z" class="source52-u4-p43-m5-piece source52-u4-p43-m5-piece-second"/><path d="M178 63H202V102H178Z" class="source52-u4-p43-m5-overlap-block"/><path d="M28 50V43H202V50M178 113V120H202V113" class="source52-u4-p43-m5-measure"/><text x="190" y="139" text-anchor="middle" class="source52-u4-p43-m5-overlap-label">겹친 길이 ${result.overlap}cm</text><text x="384" y="82" text-anchor="middle" class="source52-u4-p43-m5-dots">···</text></g><g class="source52-u4-p43-m5-ring"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" class="source52-u4-p43-m5-ring-base"/>${seams}${showJoinCount ? "" : '<text x="375" y="103" text-anchor="middle" class="source52-u4-p43-m5-dots">···</text>'}<text x="408" y="169" text-anchor="middle" class="source52-u4-p43-m5-label">${showJoinCount ? `고리 연결 ${result.joinedCount}곳` : "고리 모양 (개략도)"}</text></g></svg>`;
+    return `<svg class="source52-u4-p43-m5-diagram" viewBox="0 0 520 ${showJoinCount ? 150 : 118}" role="img" aria-label="길이 ${result.pieceLength}센티미터인 종이테이프를 ${result.overlap}센티미터씩 겹쳐 이은 띠와, 그 띠로 만든 고리${showJoinCount ? `, 겹친 곳 ${result.joinedCount}곳` : ", 이음 일부만 표시"}"><g class="source52-u4-p43-m5-strip">${pieces}${blocks}${arc(16, y0 - 2, 16 + pieceW, y0 - 2, -26)}<text x="${16 + pieceW / 2}" y="${y0 - 18}" text-anchor="middle" class="source52-u4-p43-m5-label">${result.pieceLength}cm</text>${overArcs}${overLabels}<text x="${xs[2] + pieceW + 16}" y="${y0 + h - 2}" text-anchor="middle" class="source52-u4-p43-m5-dots" style="fill:#191511">···</text><path d="M372 62H384V57L394 66.5L384 76V71H372Z" style="fill:#9a9a9a"/></g><g class="source52-u4-p43-m5-ring"><path d="M${cx - rx} ${cy + bh}A${rx} ${ry} 0 0 1 ${cx + rx} ${cy + bh}" style="fill:none;stroke:#191511;stroke-width:1"/><path d="M${cx - rx} ${cy}A${rx} ${ry} 0 0 0 ${cx + rx} ${cy}V${cy + bh}A${rx} ${ry} 0 0 1 ${cx - rx} ${cy + bh}Z" style="fill:#fff;stroke:#191511;stroke-width:1.2"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" style="fill:none;stroke:#191511;stroke-width:1.2"/>${seams}${showJoinCount ? `<text x="${cx}" y="138" text-anchor="middle" class="source52-u4-p43-m5-label">겹친 곳 ${result.joinedCount}곳</text>` : ""}</g></svg>`;
   }
 
   function build(poolIndex = 0, difficultyOffset = 0) {
