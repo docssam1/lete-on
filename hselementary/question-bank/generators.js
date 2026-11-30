@@ -23708,7 +23708,8 @@
           ...back.map((point, index) => [point, back[(index + 1) % 4], "back"]),
           ...front.map((point, index) => [point, back[index], "depth"])
         ];
-        const hidden = new Set(["back-0", "back-3", "depth-0"]);
+        // 뒤쪽 면이 오른쪽 위로 비켜 그려지므로 가려지는 꼭짓점은 뒤쪽 왼쪽 아래(back[3]) — 그 꼭짓점에 모이는 세 모서리만 점선.
+        const hidden = new Set(["back-2", "back-3", "depth-3"]);
         const edgeLines = edges.map(([a, b, group], index) => lineMarkup(
           interpolate(a, b, trimRatio),
           interpolate(a, b, 1 - trimRatio),
@@ -23727,10 +23728,35 @@
           const depth = otherRing[local];
           const points = [interpolate(vertex, previous, trimRatio), interpolate(vertex, next, trimRatio), interpolate(vertex, depth, trimRatio)];
           cutPointGroups.push(points);
-          return `<polygon class="source61-e2-corner-cut source61-e2-cut-plane${solved ? " is-solved" : ""}" data-cut-corner="${index + 1}" points="${points.map(pointText).join(" ")}"/>`;
+          return `<polygon class="source61-e2-corner-cut source61-e2-cut-plane${solved ? " is-solved" : ""}${index === 7 ? " is-hidden" : ""}" data-cut-corner="${index + 1}" points="${points.map(pointText).join(" ")}"/>`;
         }).join("");
         const cutVertices = cutPointGroups.flat().map((point, index) => `<circle class="source61-e2-prism-vertex" data-result-vertex="${index + 1}" cx="${point[0].toFixed(2)}" cy="${point[1].toFixed(2)}" r="2.3"/>`).join("");
         return `<svg class="geometry-diagram source61-e2-diagram source61-e2-corner-cuboid${solved ? " is-solved" : ""}" viewBox="0 0 360 235" role="img" aria-label="사각기둥의 여덟 꼭짓점에서 세 모서리를 같은 길이만큼 재어 잘라 낸 그림" data-source61-e2-structure="cuboid-8-corner-truncation-${distance}" data-corner-count="8" data-cut-distance="${distance}" data-topology="cuboid-vertex-truncation" data-vertex-count="24" data-result-vertex-count="24" data-edge-count="36" data-face-count="14" data-total-count="74"${solved ? ' data-result-highlight="74"' : ""}>${cutPlanes}${edgeLines}${cutVertices}<text x="180" y="220" text-anchor="middle">각 꼭짓점에서 ${distance}cm씩 재어 자릅니다.</text></svg>`;
+      };
+
+      // 문제 그림: 원본(6-1 심화 12쪽 예제 2-2)처럼 사각기둥 하나에 앞쪽 오른쪽 위 꼭짓점 한 곳만 자르는 삼각형과
+      // 세 모서리에 잰 길이를 표시한다. 가는 검은 선, 가려지는 뒤쪽 왼쪽 아래 꼭짓점의 세 모서리만 점선.
+      const cornerCutSourceSvg = ({ distance }) => {
+        const front = [[34, 72], [168, 72], [168, 190], [34, 190]];
+        const back = front.map(([x, y]) => [x + 52, y - 48]);
+        const edges = [
+          ...front.map((point, index) => [point, front[(index + 1) % 4], `front-${index}`]),
+          ...back.map((point, index) => [point, back[(index + 1) % 4], `back-${index}`]),
+          ...front.map((point, index) => [point, back[index], `depth-${index}`])
+        ];
+        const hidden = new Set(["back-2", "back-3", "depth-3"]);
+        const edgeLines = edges.map(([a, b, key]) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"${hidden.has(key) ? ' stroke-dasharray="4 3"' : ""}/>`).join("");
+        const vertex = front[1];
+        const along = (target, length) => { const dx = target[0] - vertex[0], dy = target[1] - vertex[1], d = Math.hypot(dx, dy); return [vertex[0] + dx / d * length, vertex[1] + dy / d * length]; };
+        const cutLength = 24;
+        const toLeft = along(front[0], cutLength), toDown = along(front[2], cutLength), toBack = along(back[1], cutLength);
+        const triangle = `<polygon class="source61-e2-corner-cut" data-cut-corner="2" points="${[toLeft, toDown, toBack].map(pointText).join(" ")}" fill="#fff" fill-opacity="0.85"/>`;
+        // 잰 길이 표시: 꼭짓점에서 자른 점까지 바깥쪽으로 휜 점선 호와 길이 글자
+        const arc = (a, b, bend) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy); const cx = mx - dy / d * bend, cy = my + dx / d * bend; return `<path d="M${pointText(a)} Q${cx.toFixed(2)},${cy.toFixed(2)} ${pointText(b)}" fill="none" stroke-dasharray="2.5 2"/>`; };
+        const label = `${distance} cm`;
+        const marks = arc(toLeft, vertex, 7) + arc(vertex, toDown, 7) + arc(vertex, toBack, -7);
+        const labels = `<text x="${(toLeft[0] - 3).toFixed(1)}" y="${(toLeft[1] + 16).toFixed(1)}" style="text-anchor:end">${label}</text><text x="${(vertex[0] + 6).toFixed(1)}" y="${(toDown[1] - 6).toFixed(1)}" style="text-anchor:start">${label}</text><text x="${(toBack[0] - 18).toFixed(1)}" y="${(toBack[1] - 6).toFixed(1)}" style="text-anchor:end">${label}</text>`;
+        return `<svg class="source61-e2-diagram source61-e2-corner-source" viewBox="0 0 250 205" role="img" aria-label="사각기둥의 한 꼭짓점에서 세 모서리를 따라 각각 ${distance} cm 떨어진 점을 이어 자르는 그림" data-source61-e2-structure="cuboid-8-corner-truncation-${distance}" data-shown-cut-count="1" data-vertex-count="24" data-edge-count="36" data-face-count="14" data-total-count="74" data-cut-distance="${distance}" data-hidden-vertex="back-bottom-left" style="width:min(250px,100%);height:auto;display:block;margin:10px auto 0"><g fill="none" stroke="#222" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">${edgeLines}${triangle}${marks}</g><g style="font-family:inherit;font-size:12px;font-weight:400;fill:#222">${labels}</g></svg>`;
       };
 
       // mode: "plain"(문제, 자르는 선 없음) · "vertex"(중심과 꼭짓점을 잇는 선 → 삼각기둥) · "midpoint"(중심과 변의 가운데를 잇는 선 → 사각기둥)
@@ -24097,7 +24123,7 @@
         const distance = [1, 2, 3][poolIndex];
         const minimumEdge = 3 * distance;
         const faces = 14, vertices = 24, edges = 36, total = faces + vertices + edges;
-        const promptVisual = `${cornerCutCuboidSvg({ distance })}${mathBoard("자르는 조건", row("자를 꼭짓점", "사각기둥의 모든 꼭짓점") + row("각 모서리에서 잰 길이", `${distance}cm`) + row("사각기둥의 모든 모서리", `${minimumEdge}cm보다 길다`))}`;
+        const promptVisual = cornerCutSourceSvg({ distance });
         const answerVisual = `${cornerCutCuboidSvg({ distance, solved: true })}${mathBoard("잘라 낸 뒤의 수", row("면", `6+8=${faces}개`) + row("꼭짓점", `12×2=${vertices}개`) + row("모서리", `12+3×8=${edges}개`) + row("합", `${faces}+${vertices}+${edges}=${total}`))}`;
         return fixedResult(`그림과 같은 모서리가 모두 ${minimumEdge}cm보다 긴 사각기둥의 각 꼭짓점에서 ${distance}cm 떨어진 모서리의 지점을 연결하여 자르려고 합니다. 이와 같이 각각의 꼭짓점 부분을 모두 잘라 내고 남은 도형의 면의 수, 꼭짓점의 수, 모서리의 수의 합은 몇 개입니까?${promptVisual}${support("먼저 새로 생긴 삼각형 면은 몇 개인지, 원래 모서리 하나마다 새 꼭짓점이 몇 개 생기는지 세어 보세요.")}${challenge}${evidence("cuboid-all-corners-cut", [distance, minimumEdge, faces, vertices, edges, total])}`, String(total), `꼭짓점 8개를 자르므로 삼각형 면 8개가 새로 생겨 면은 6+8=${faces}개입니다. 원래 모서리 12개마다 양 끝의 자른 점이 남으므로 꼭짓점은 12×2=${vertices}개입니다. 원래 모서리에서 남은 12개와 삼각형 면 8개의 변 3개씩을 더하면 모서리는 12+3×8=${edges}개입니다. 따라서 합은 ${total}입니다.`, answerVisual);
       }
