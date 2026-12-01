@@ -1,0 +1,56 @@
+// 2026-12-02 원장님 결정("다 만들어"): 난이도를 바꿔도 같은 문제가 나오던 유형에 쉬움·어려움 문항 묶음을 둔다.
+// - 보통(난이도 0)은 지금 문항(원문 pool 0과 비슷한 문항 pool 1·2) 그대로 — 이 파일은 손대지 않는다.
+// - 쉬움(-1)·어려움(1)을 고르면 그 유형의 쉬움·어려움 묶음(각 3문항)에서 낸다. 묶음이 없는 유형은 지금처럼.
+// - 데이터: source-difficulty-<묶음>.js가 window.HSE_DIFFICULTY_POOLS[유형 id] = { easy: [3문항], hard: [3문항] }로 넣는다.
+//   문항: { prompt, answer, solution, answerVisual? } (원문 문항과 같은 HTML 틀).
+// - 실력 복사 유형(copyOfTypeId)은 심화 유형의 묶음을 함께 쓴다.
+(function (root) {
+  "use strict";
+  const generators = root.HSE_GENERATORS;
+  if (!generators || typeof generators.generate !== "function") return;
+  const POOLS = root.HSE_DIFFICULTY_POOLS = root.HSE_DIFFICULTY_POOLS || {};
+
+  const hash = text => { let h = 2166136261; for (const ch of String(text)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const valid = item => item && typeof item.prompt === "string" && item.prompt.trim() && item.answer !== undefined && item.answer !== null && String(item.answer).trim() && typeof item.solution === "string";
+
+  function poolFor(type, difficulty) {
+    if (!type || !Number(difficulty)) return null;
+    const entry = POOLS[type.id] || (type.copyOfTypeId ? POOLS[type.copyOfTypeId] : null);
+    if (!entry) return null;
+    const items = entry[Number(difficulty) < 0 ? "easy" : "hard"];
+    if (!Array.isArray(items) || !items.length || !items.every(valid)) return null;
+    // 고정 문항 유형은 앱이 문항 수를 분류표(verifiedVariantCount)와 맞춰 보므로 수가 같을 때만 쓴다.
+    if (type.generationMode === "fixed-verified-pool" && items.length !== Number(type.verifiedVariantCount)) return null;
+    return items;
+  }
+
+  const previousGenerate = generators.generate.bind(generators);
+  generators.generate = function (type, rank, difficulty, seed, variant) {
+    const items = poolFor(type, difficulty);
+    if (!items) return previousGenerate(type, rank, difficulty, seed, variant);
+    const fixed = type.generationMode === "fixed-verified-pool";
+    const index = fixed ? Number(variant) : hash(`${type.id}|${seed}|${variant}`) % items.length;
+    if (!Number.isInteger(index) || index < 0 || index >= items.length) return null;
+    const base = previousGenerate(type, rank, 0, seed, fixed ? 0 : variant);
+    if (!base || typeof base !== "object") return base;
+    const item = items[index];
+    const level = Number(difficulty) < 0 ? "easy" : "hard";
+    const next = {
+      ...base,
+      prompt: item.prompt,
+      answer: String(item.answer),
+      solution: item.solution,
+      answerVisual: item.answerVisual || "",
+      difficultyPool: level,
+      sourceExact: false
+    };
+    if (fixed) {
+      next.verifiedPoolIndex = index;
+      next.verifiedVariantCount = Number(type.verifiedVariantCount);
+      if (base.verifiedVariantId) next.verifiedVariantId = `${type.sourceItemId || base.sourceItemId}:v${index}`;
+    }
+    if (typeof base.structuralFingerprint === "string") next.structuralFingerprint = `${base.structuralFingerprint}|${level}|${index}`;
+    return next;
+  };
+  root.HSE_DIFFICULTY_POOL_API = { poolFor };
+})(typeof window !== "undefined" ? window : globalThis);

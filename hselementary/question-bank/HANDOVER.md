@@ -1,3 +1,9 @@
+## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 장치 (Claude Code / Opus 5.5, Mac)
+
+원장님 결정("다 만들어"): 난이도를 바꿔도 같은 문제가 나오는 유형(고정 3문항·1문항 유형, 고유 2,092 — 실력 복사 제외)에 쉬움·어려움 묶음을 각 3문항씩 둔다.
+- `source-difficulty-pools.js`(그림 변형 `source-figure-variety.js` 바로 앞): `HSE_GENERATORS.generate`를 감싸 난이도 -1/1이고 `window.HSE_DIFFICULTY_POOLS[유형 id]`(또는 copyOfTypeId)에 easy/hard 3문항이 있으면 그 묶음에서 낸다. 보통(0)과 묶음 없는 유형은 그대로. 고정 문항 유형은 묶음 수가 verifiedVariantCount와 같을 때만 쓴다(앱이 분류표와 맞춰 봄). verifiedPoolIndex=묶음 안 번호, difficultyPool="easy"|"hard", sourceExact=false.
+- 데이터는 `source-difficulty-<묶음>.js`(index.html에서 이 장치 줄 위)에 `{ prompt, answer, solution, answerVisual? }` 3개씩.
+
 ## 2026-12-01 — 비슷한 문항 그림 변형을 평면도형 단원 전체로 (Claude Code / Opus 5.5, Mac)
 
 - 범위: 4-1 각도, 4-2 삼각형·사각형·다각형, 5-1 다각형의 둘레와 넓이, 5-2 합동과 대칭, 6-2 원의 넓이(심화·실력). 넣지 않음: 4-1 평면도형의 이동(뒤집기·돌리기가 문제 내용), 입체(겨냥도), 그래프·수직선·표.
