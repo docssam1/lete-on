@@ -1,3 +1,12 @@
+## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job35: 6-2 심화 비례식과 비례배분·소수의 나눗셈 68유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
+
+- `source-difficulty-job35.js`(약 536KB): 68유형 × (쉬움 3 + 어려움 3) = 408문항(비례식과 비례배분 44·소수의 나눗셈 24). 보통은 그대로.
+- 보통 문항의 HTML 틀(분수 표기 `math-fraction`·`math-mixed-number`, 소수 유형 `source62-decimal-*`, `answerVisual`)을 그대로 따름. 그림이 있는 5유형(e3-mission-6 사다리꼴·e5-example-4 삼각형·e5-exploration 선분·e2-example-4 사다리꼴 색칠·e2-mission-3 직사각형)은 좌표를 계산해 수와 비례하게 새로 그림. 소수 e1-example-1·2·3은 정답 그림도 같은 양식으로.
+- 쉬움: 수가 작거나 단계 하나 적음(물통 유형은 중간 채우기 단계 제거). 어려움: 수가 크거나 단계·자리 더 많음(물통은 채우기 2번, 튀어 오르는 공은 2·3번째 튐 비교).
+- 검산: 408문항 python 독립 계산(정수 해 탐색·카드 순열·시뮬레이션·`Fraction` 좌표·소수 계산), 답 형식은 원문 답과 숫자만 바꿔 비교해 68유형 모두 같음.
+- 숨은 근거 span(`data-decimal-division-kind`)은 구조가 보통과 같은 유형에만 넣음(앱·감사는 읽지 않음). 소수 유형의 `<`는 `&lt;`로 씀(화면은 같음).
+- 확인: 글자 겹침 검사 내 유형 0건, gencheck(vcMismatch 0)·runtime-availability·fixed-pool-selection·4-1 실력 감사 통과.
+
 ## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job34: 6-2 심화 공간과 입체·분수의 나눗셈 53유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
 
 - `source-difficulty-job34.js`(약 736KB): 53유형 × (쉬움 3 + 어려움 3) = 318문항(공간과 입체 7·분수의 나눗셈 개념탐구·창작 연습 46). 보통은 그대로.
