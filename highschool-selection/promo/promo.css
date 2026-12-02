@@ -321,3 +321,49 @@
 
 .selection-promo .admission-jump { min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 #admission-title { scroll-margin-top: 100px; }
+
+/* The supplied Won Math guide is scoped to the matching middle-entry course. */
+.course-prep-guide { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
+.prep-guide-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; }
+.prep-guide-heading p { margin: 0 0 3px; color: var(--academy-color); font-size: 12px; font-weight: 650; }
+.prep-guide-heading h3 { margin: 0; font-size: 23px; font-weight: 650; letter-spacing: -.03em; }
+.prep-guide-heading > span { color: var(--muted); font-size: 12px; }
+.prep-guide-update { margin: 14px 0 0; padding: 12px 14px; background: color-mix(in srgb,var(--academy-color) 10%,white); font-size: 13px; line-height: 1.7; }
+.prep-guide-update small { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
+.prep-current-facts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px 20px; margin: 14px 0 22px; padding: 0; }
+.prep-current-facts div { padding-top: 8px; border-top: 2px solid var(--academy-color); }
+.prep-current-facts dt { color: var(--muted); font-size: 12px; }
+.prep-current-facts dd { margin: 4px 0 0; font-size: 14px; font-weight: 650; line-height: 1.55; }
+.prep-guide-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.prep-guide-columns h4, .prep-guide-practice h4 { margin: 0 0 10px; font-size: 16px; font-weight: 650; }
+.prep-topic-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.prep-topic-groups > div { padding-top: 8px; border-top: 1px solid var(--line); }
+.prep-topic-groups b { color: var(--academy-color); font-size: 13px; }
+.prep-topic-groups ul, .prep-guide-practice ul { margin: 6px 0 0; padding-left: 17px; color: #4f5660; font-size: 12px; line-height: 1.8; }
+.prep-topic-groups small { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
+.prep-book-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; margin: 0; padding: 0; list-style: none; counter-reset: prep-book; }
+.prep-book-list li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); counter-increment: prep-book; }
+.prep-book-list li > span { color: var(--academy-color); font-family: Georgia,serif; font-size: 12px; }
+.prep-book-list b { display: block; font-size: 12px; }
+.prep-book-list small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.prep-guide-footnote { margin: 8px 0 0; color: var(--muted); font-size: 11px; }
+.prep-guide-practice { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+.prep-guide-practice ol { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin: 0 0 18px; padding: 0; list-style: none; }
+.prep-guide-practice ol li { display: grid; grid-template-columns: 26px 1fr; gap: 6px; align-content: start; padding-top: 8px; border-top: 2px solid var(--academy-color); font-size: 12px; line-height: 1.6; }
+.prep-guide-practice ol b { color: var(--academy-color); font-family: Georgia,serif; }
+.prep-guide-practice > ul { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px 20px; margin-top: 0; padding-left: 16px; }
+.prep-guide-after { margin: 18px 0 0; padding-top: 13px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 650; }
+.prep-source-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 5px; color: var(--ink); font-size: 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media(max-width:760px) {
+  .prep-current-facts { grid-template-columns: 1fr 1fr; }
+  .prep-guide-columns { grid-template-columns: 1fr; gap: 20px; }
+  .prep-guide-practice ol { grid-template-columns: 1fr 1fr; }
+}
+@media(max-width:620px) {
+  .prep-guide-heading { align-items: start; }
+  .prep-guide-heading h3 { font-size: 20px; }
+  .prep-current-facts { grid-template-columns: 1fr; gap: 9px; }
+  .prep-topic-groups { grid-template-columns: 1fr; gap: 12px; }
+  .prep-book-list { grid-template-columns: 1fr; }
+  .prep-guide-practice > ul { grid-template-columns: 1fr; gap: 3px; }
+}
