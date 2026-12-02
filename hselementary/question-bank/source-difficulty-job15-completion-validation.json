@@ -1,0 +1,328 @@
+{
+  "status": "pass",
+  "baseMainCommit": "56f97eb2cd3a94bbcc2d49c0ee65568b8b2c01eb",
+  "originalPR": "https://github.com/docssam1/lete-on/pull/1613",
+  "reviewBranch": "codex/hs52-u2-complete-22",
+  "merged": false,
+  "deployed": false,
+  "scope": {
+    "pendingTypes": 22,
+    "easyPerType": 9,
+    "hardPerType": 9,
+    "newQuestions": 396,
+    "alreadyCompleteExcluded": [
+      "5-2-u2-practice-9-reading-similar",
+      "5-2-u2-practice-71-count-similar"
+    ],
+    "outOfScope": "5-2-u2-practice-17-three-groups-similar"
+  },
+  "reuse": "Existing source constructors, prompt/solution structures and SVG functions. Untracked original scratchpad and excluded 3+3 drafts were not available.",
+  "dataSha256": {
+    "source-difficulty-job15-completion-a.js": "b8ddde27d52d0f15112c2fb9c5f9eab5d1def20df65e622006338de7c7246d2f",
+    "source-difficulty-job15-completion-b.js": "2b051b9f6c2c3859b994d010c753bb44e44546ccfdbd583443fe84e973898616",
+    "source-difficulty-job15-completion-c.js": "a965abcd610373b2b5d141bcc2f812cb8fc59e1775a1ea4195d78832dfd7c05f"
+  },
+  "math": {
+    "a": {
+      "types": 8,
+      "questions": 144,
+      "exactRationalChecks": 144,
+      "svgGeometryAndVisibleLabelChecks": 36,
+      "solutionEqualities": 324,
+      "enumeratedCandidates": 3573,
+      "integerStageQuestions": 36,
+      "difficultyChecks": 144,
+      "failures": 0
+    },
+    "b": {
+      "types": 7,
+      "questions": 126,
+      "exactRationalChecks": 126,
+      "duplicates": 0,
+      "svgCoordinateChecks": 18,
+      "matrixCellChecks": 18,
+      "failures": 0
+    },
+    "b_second_author": {
+      "status": "pass",
+      "dataSha256": "2b051b9f6c2c3859b994d010c753bb44e44546ccfdbd583443fe84e973898616",
+      "independentlyReviewed": 126,
+      "types": 7,
+      "mathematicalMismatches": 0,
+      "elementarySolutionFlags": 0,
+      "correctionGridCandidates": 2664,
+      "sumDifferenceGridCandidates": 1200,
+      "matrixGridCandidates": 3338,
+      "triangleGeometry": 18
+    },
+    "c": {
+      "status": "pass",
+      "types": 7,
+      "questions": 126,
+      "independentMath": 126,
+      "svgGeometry": 18,
+      "duplicatePrompts": 0,
+      "repeatedAnswersWithinLevel": 0,
+      "fractionDivisionInSolutions": 0
+    },
+    "c_second_author": {
+      "types": 7,
+      "questions": 126,
+      "exactRationalChecks": 126,
+      "solutionEqualities": 438,
+      "enumeratedCandidates": 37704,
+      "proportionalSvgChecks": 18,
+      "failures": 0
+    }
+  },
+  "integration": {
+    "baseCommit": "56f97eb2cd3a94bbcc2d49c0ee65568b8b2c01eb",
+    "targets": [
+      {
+        "id": "5-2-u2-practice-20-source-faithful-similar",
+        "normal": 9,
+        "easy": 9,
+        "hard": 9
+      },
+      {
+        "id": "5-2-u2-practice-25-inequality-similar",
+        "normal": 9,
+        "easy": 9,
+        "hard": 9
+      },
+      {
+        "id": "5-2-u2-practice-3-shaded-similar",
+        "normal": 9,
+        "easy": 9,
+        "hard": 9
+      },
+      {
+        "id": "5-2-u2-practice-35-midpoint-similar",
+        "normal": 9,
+        "easy": 9,
+        "hard": 9
+      },
+      {
+        "id": "5-2-u2-practice-44-train-similar",
+        "normal": 9,
+        "easy": 9,
+        "hard": 9
+      },
+      {
+        "id": "5-2-u2-practice-46-correction-similar",
+        "normal": 9,
+        "easy": 9,
+        "hard": 9
+      },
+      {
+        "id": "5-2-u2-practice-47-sum-difference-similar",
+        "normal": 9,
+        "easy": 9,
+        "hard": 9
+      },
+      {
+        "id": "5-2-u2-practice-48-area-change-similar",
+        "normal": 9,
+        "easy": 9,
+        "hard": 9
+      },
+      {
+        "id": "5-2-u2-practice-49-perimeter-similar",
+        "normal": 9,
+        "easy": 9,
+        "hard": 9
+      },
+      {
+        "id": "5-2-u2-practice-50-matrix-similar",
+        "normal": 9,
+        "easy": 9,
+        "hard": 9
+      },
+      {
+        "id": "5-2-u2-practice-51-transport-similar",
+        "normal": 9,
+        "easy": 9,
+        "hard": 9
+      },
+      {
+        "id": "5-2-u2-practice-52-fifths-similar",
+        "normal": 9,
+        "easy": 9,
+        "hard": 9
+      },
+      {
+        "id": "5-2-u2-practice-53-students-similar",
+        "normal": 9,
+        "easy": 9,
+        "hard": 9
+      },
+      {
+        "id": "5-2-u2-practice-55-candy-similar",
+        "normal": 9,
+        "easy": 9,
+        "hard": 9
+      },
+      {
+        "id": "5-2-u2-practice-56-marbles-similar",
+        "normal": 9,
+        "easy": 9,
+        "hard": 9
+      },
+      {
+        "id": "5-2-u2-practice-57-equal-fractions-similar",
+        "normal": 9,
+        "easy": 9,
+        "hard": 9
+      },
+      {
+        "id": "5-2-u2-practice-58-growth-similar",
+        "normal": 9,
+        "easy": 9,
+        "hard": 9
+      },
+      {
+        "id": "5-2-u2-practice-59-segment-similar",
+        "normal": 9,
+        "easy": 9,
+        "hard": 9
+      },
+      {
+        "id": "5-2-u2-practice-6-distance-similar",
+        "normal": 9,
+        "easy": 9,
+        "hard": 9
+      },
+      {
+        "id": "5-2-u2-practice-60-perimeter-change-similar",
+        "normal": 9,
+        "easy": 9,
+        "hard": 9
+      },
+      {
+        "id": "5-2-u2-practice-61-unit-fraction-similar",
+        "normal": 9,
+        "easy": 9,
+        "hard": 9
+      },
+      {
+        "id": "5-2-u2-practice-62-coprime-fractions-similar",
+        "normal": 9,
+        "easy": 9,
+        "hard": 9
+      }
+    ],
+    "addedTypes": 22,
+    "existingPoolTypesPreserved": 1598,
+    "newQuestions": 396,
+    "generatedChecks": 1188,
+    "normalChecks": 2583,
+    "normalDigestBefore": "1d186e1555a7196bf8a1432325c6f52b7176f9de61fa52757b47bf5d6c9dc8d3",
+    "normalDigestAfter": "1d186e1555a7196bf8a1432325c6f52b7176f9de61fa52757b47bf5d6c9dc8d3",
+    "duplicateQuestions": 0,
+    "outOfRangeChecks": 220,
+    "unchangedCatalog": true,
+    "failures": [],
+    "changedTracked": [
+      "hselementary/question-bank/HANDOVER.md",
+      "hselementary/question-bank/index.html"
+    ]
+  },
+  "browser": {
+    "normalBaselineCount": 594,
+    "normalBaselineSha256": "5ebe8438c020030139cd6b49c08195ac67d5d9bcaf964022fe6c67126a2570b6",
+    "normalAfterSha256": "5ebe8438c020030139cd6b49c08195ac67d5d9bcaf964022fe6c67126a2570b6",
+    "generatedItems": 396,
+    "studentStoragePreserved": true,
+    "printFontLoaded": true,
+    "passed": true
+  },
+  "browserCounts": {
+    "questionViewportChecks": 88,
+    "solutionViewportChecks": 88,
+    "actualUIPrintWorksheets": 44,
+    "questionPages": 99,
+    "browserErrors": 0,
+    "missingResources": 0,
+    "layoutFailures": 0,
+    "externalMutationRequests": 0
+  },
+  "pdf": {
+    "hs52-u2-22types-396questions.pdf": {
+      "pages": 99,
+      "pageSizes": [
+        [
+          594.96,
+          841.92
+        ]
+      ],
+      "outOfPageTextSpans": 0,
+      "sha256": "80f0028967c4dbd19f4b54c20446abb8729e26aa9629e846de4b81817354b375"
+    },
+    "hs52-u2-22types-396solutions.pdf": {
+      "pages": 114,
+      "pageSizes": [
+        [
+          594.96,
+          841.92
+        ]
+      ],
+      "outOfPageTextSpans": 0,
+      "sha256": "00fe2b5ebf576fbaabe8e0c33d53784d124bf56c1e5c37e263efed56ddaa7974"
+    }
+  },
+  "visual": {
+    "passed": true,
+    "inputSha256": {
+      "source-difficulty-job15-completion-a.js": "b8ddde27d52d0f15112c2fb9c5f9eab5d1def20df65e622006338de7c7246d2f",
+      "source-difficulty-job15-completion-b.js": "2b051b9f6c2c3859b994d010c753bb44e44546ccfdbd583443fe84e973898616",
+      "source-difficulty-job15-completion-c.js": "a965abcd610373b2b5d141bcc2f812cb8fc59e1775a1ea4195d78832dfd7c05f"
+    },
+    "pdfSha256": {
+      "hs52-u2-22types-396questions.pdf": "80f0028967c4dbd19f4b54c20446abb8729e26aa9629e846de4b81817354b375",
+      "hs52-u2-22types-396solutions.pdf": "00fe2b5ebf576fbaabe8e0c33d53784d124bf56c1e5c37e263efed56ddaa7974"
+    },
+    "questionPagesReviewedAsContactSheets": 99,
+    "highResolutionQuestionPages": [
+      1,
+      19,
+      48,
+      57,
+      86,
+      99
+    ],
+    "solutionPagesReviewed": [
+      1,
+      58,
+      114,
+      14,
+      113
+    ],
+    "notes": [
+      {
+        "type": "5-2-u2-practice-3-shaded-similar",
+        "finding": "SVG fraction numerator/denominator font bounding boxes overlap slightly; rendered glyphs and fraction rules are visibly separated. Retained raw bbox warnings in browser report; no ink collision on final PDF page1."
+      },
+      {
+        "type": "5-2-u2-practice-35-midpoint-similar",
+        "finding": "New difficulty SVG viewBox width310 keeps cm units within bounds. Final page19 labels all intact; old normal SVG unchanged."
+      },
+      {
+        "type": "5-2-u2-practice-50-matrix-similar",
+        "finding": "Page48 matrix cells, stacked fractions and equation signs are aligned without collisions or clipping."
+      },
+      {
+        "type": "5-2-u2-practice-52-fifths-similar",
+        "finding": "Page57 triangular shaded regions, division marks and vertex labels remain clear at four per A4."
+      },
+      {
+        "type": "5-2-u2-practice-59-segment-similar",
+        "finding": "Final page86 question341 shows changed40cm condition and comfortably separated final two vertex labels; diagram consistent with the new length."
+      },
+      {
+        "type": "5-2-u2-practice-62-coprime-fractions-similar",
+        "finding": "Page99 symbolic stacked fractions fit column width; long solutions on pages14 and113 fit full-width answer panels without overlap."
+      }
+    ]
+  },
+  "recordSafety": "Catalog IDs and counts unchanged; no edits to storage/auth/DB files; isolated synthetic browser storage preserved; no production service mutation."
+}
