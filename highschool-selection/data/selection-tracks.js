@@ -168,7 +168,17 @@
     },
     { examId: "sm-common2-basic-r01", programCode: "SM", trackId: "common-math-entry", scopeKey: "common-math-sample", scopeLabel: "공통수학2 샘플 1회 범위" },
     { examId: "sm-common2-basic-r02", programCode: "SM", trackId: "common-math-entry", scopeKey: "common-math-sample", scopeLabel: "공통수학2 샘플 2회 범위" },
-    { examId: "sm-common2-basic-r03", programCode: "SM", trackId: "common-math-entry", scopeKey: "common-math-sample", scopeLabel: "공통수학2 샘플 3회 범위" }
+    { examId: "sm-common2-basic-r03", programCode: "SM", trackId: "common-math-entry", scopeKey: "common-math-sample", scopeLabel: "공통수학2 샘플 3회 범위" },
+    { examId: "dp-11-a-entry-r01", programCode: "DP", trackId: "middle-entry" },
+    { examId: "dp-11-s-entry-r01", programCode: "DP", trackId: "middle-entry" },
+    { examId: "dp-11-a-transfer-r02", programCode: "DP", trackId: "middle-transfer" },
+    { examId: "dp-11-s-transfer-r02", programCode: "DP", trackId: "middle-transfer" },
+    { examId: "dp-11-a-transfer-r03", programCode: "DP", trackId: "middle-transfer" },
+    { examId: "dp-11-s-transfer-r03", programCode: "DP", trackId: "middle-transfer" },
+    { examId: "dp-11-a-entry-r02", programCode: "DP", trackId: "middle-entry" },
+    { examId: "dp-11-s-entry-r02", programCode: "DP", trackId: "middle-entry" },
+    { examId: "dp-11-a-entry-r03", programCode: "DP", trackId: "middle-entry" },
+    { examId: "dp-11-s-entry-r03", programCode: "DP", trackId: "middle-entry" },
   ];
 
   function getTrack(trackId) {
