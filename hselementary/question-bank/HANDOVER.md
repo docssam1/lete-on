@@ -1,3 +1,10 @@
+## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job20: 5-2 심화 1단원 44유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
+
+- `source-difficulty-job20.js`: 44유형 × (쉬움 3 + 어려움 3) = 264문항 — 5-2 심화 1단원(`5-2-u1-…`). 보통은 그대로. 분류표 문항 수가 9·4인 7유형은 3문항 묶음이 적용되지 않아 제외: `5-2-u1-practice-32-clarified-similar`, `-34-stair-similar`, `-37-packing-time-similar`, `-55-table-similar`, `-8-bus-range-similar`, `5-2-u1-t2-2`(문항 수 9), `5-2-u1-t3-3` 택시 요금(문항 수 4).
+- 수직선 유형은 정답 그림(answerVisual)도 같은 양식으로, 그림 유형은 원본 SVG 양식 그대로. 어려움 일부는 조건 하나 추가(이미 가진 양·직원 수·할인·비 오는 날 기준·홀수/짝수 조건). 문장 끝은 원문 유형은 원문 말투(~인가?, ~구하여라), 유사문항은 ~세요/~입니다.
+- 검산: 264문항 python 독립 계산(완전 탐색·분수), 불일치 0. 글자 겹침 검사 내 유형 0건.
+- 확인: gencheck(vcMismatch 0)·runtime-availability·fixed-pool-selection·4-1 실력 감사 통과.
+
 ## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job14: 5-2 심화 2단원 69유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
 
 - `source-difficulty-job14.js`: 69유형 × (쉬움 3 + 어려움 3) = 414문항 — 5-2 심화 2단원(`5-2-u2-…` 연습·유사·예제). 보통은 그대로. 분류표 문항 수가 9인 `5-2-u2-practice-17-three-groups-similar`는 3문항 묶음이 적용되지 않아 제외.
