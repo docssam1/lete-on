@@ -795,7 +795,7 @@
       {
        "id": "6-1s-u2-t40",
        "number": 40,
-       "label": "정육면체 각 면에 사각뿔을 붙인 입체의 구성 요소 수",
+       "label": "각기둥의 각 면에 각뿔을 붙인 입체의 구성 요소 수",
        "sourceItemId": "6-1s-u2-e4-mission-2",
        "sourceItemLabel": "Mission 2",
        "sourceSection": "mission",
@@ -807,7 +807,7 @@
       {
        "id": "6-1s-u2-t41",
        "number": 41,
-       "label": "사각기둥에서 삼각뿔을 잘라 낸 입체의 모서리 수",
+       "label": "각기둥에서 삼각뿔을 잘라 낸 입체의 모서리 수",
        "sourceItemId": "6-1s-u2-e4-mission-3",
        "sourceItemLabel": "Mission 3",
        "sourceSection": "mission",
