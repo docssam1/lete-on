@@ -1,3 +1,10 @@
+## 2026-12-02 — 문제가 하나만 나오던 5-2 심화 4단원(소수의 곱셈) 75/79유형에 비슷한 문항 2개씩 (Claude Code / Sonnet 5.5 하위 작업, Mac)
+
+- 75유형 pool 1·2 추가(verifiedVariantCount 1→3), pool 0 출력 변화 0(난이도 -1·0·1 비교). 5-2 실력 복사 15유형 중 14개 자동 해결(5-2s-u4-t11은 원본 practice-11이 아직 1문항이라 1).
+- 그림 유형(9·10·12·13·28·39·t2-7·29(1)·11)은 치수에 맞춰 도형을 새로 그림(점선 호·직각 표시), 38·47·48은 그림은 원문과 같고 수·글만 변경, 고리 띠(e1-mission-5)는 기존 그림 모듈에 15장/5.2cm/0.8cm와 20장/3.5cm/0.7cm.
+- 검산: verify.py — 렌더된 문제 글에서 수를 읽어 Fraction·전수 탐색으로 다시 풀어 pool 1·2 150문항 일치, 그림 유형은 SVG 라벨·좌표와 문제 글 일치.
+- **남은 4유형(1문항 그대로 정상)**: `5-2-u4-practice-53-original`·`practice-54-original`·`t2-10`(세로셈 숫자 퍼즐 — 53은 유일해 후보 4.13×10.7=44.191, 9.47×10.5=99.435까지 찾고 열별 풀이·정답 그림 검증이 남음, 54는 ㉤=0이고 부분곱 1㉤㉠㉢·㉡㉣㉢ 모양의 유일해 퍼즐을 아직 못 찾음), `practice-29-part2-consistent-similar`(사다리꼴+직각삼각형, 정답 그림 점선 분할·기하 감사가 별도). curriculum.js의 `PEND52U4=[53,54]`와 practice-29 part2·t2-10 줄이 미완 표시 — 마무리하면 PEND52U4를 지움.
+- 감사: `source-5-2-u4-l-shape-original-audit.cjs` 63행 `build(1)==null`을 3문항 기준으로 고침. runtime-availability·release-gate·fixed-pool-selection·grade52-live-pool·four-up print·u4 개별 감사 통과.
 ## 2026-12-02 — 문제가 하나만 나오던 5-2 심화 2단원(분수의 곱셈) 138유형에 비슷한 문항 2개씩 (Claude Code / Sonnet 5.5 하위 작업, Mac)
 
 - 138유형 모두 pool 1·2 추가(verifiedVariantCount 1→3), 5-2 실력 복사 23유형 자동 3문항. 규칙: data-pool-index=verifiedPoolIndex=v, count/target 3/3, pool>0은 verifiedVariantId `${id}:variant-${v}`와 variantProvenance, variant가 0·1·2가 아니면 null. curriculum.js 138유형 count 1→3(변경 전후 5-2 2단원 비교로 138개만 바뀜).
