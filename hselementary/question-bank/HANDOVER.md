@@ -1,3 +1,12 @@
+## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job28: 5-2 심화 3단원 합동·대칭 25유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
+
+- `source-difficulty-job28.js`: 25유형 × (쉬움 3 + 어려움 3) = 150문항 — 5-2 심화 3단원 연습(`5-2-u3-practice-2~5·7·14·15·17·35·36·43·44·64·67~69` 등, 문항 수 3인 28유형 중 25). 보통은 그대로.
+- 대상 아님 42유형: 분류표 문항 수가 1(`practice-6·16·25~34·37~41·45~61·63·65·66·70~72·74·76` 등).
+- 못 만든 3유형: `5-2-u3-practice-21-original`(밑변 등분 합동 쌍 — 2·3등분만 되고 4등분은 원문과 같아 서로 다른 쉬움 답 3개 불가), `practice-42-original`(정사각형 ㄱㅅㅁ — 답이 항상 90°), `practice-62-clarified-similar`(대칭축 합 — 도형 구성이 바뀌면 문장·그림이 원문과 달라짐).
+- 한계: `practice-2·3·4·15`는 답 문구가 원래 모든 문항에서 같음(쉬움·어려움도 같음, 보통도 이미 같음). `practice-36·43·44·64·67·68·69`는 풀이 방식이 같아 수만 바꿔 난이도 차가 작음(36은 쉬움·어려움 모두 보통의 변형 문장 "각 ㄱㅂㄴ"). `practice-14·17·5`(조건이 하나로 정해지는지 판별하는 유형)는 판별 규칙(SSS·SAS·ASA/AAS)을 코드로 다시 구현해 비교 — 완전 탐색·좌표 계산과 같은 독립성은 아님.
+- 검산: 150문항 python 독립 계산(숫자·기호 유형은 완전 탐색·좌표 계산). 글자 겹침 검사 내 유형 0건(`practice-35` 라벨 보정).
+- 확인: gencheck(vcMismatch 0)·runtime-availability·fixed-pool-selection·4-1 실력 감사 통과.
+
 ## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job29: 5-2 심화 3단원 합동과 대칭 9유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
 
 - `source-difficulty-job29.js`: 9유형 × (쉬움 3 + 어려움 3) = 54문항 — `5-2-u3-practice-8-original`(합동 조건), `practice-80-clarified-similar`·`practice-80-distinct-punch-similar`(구멍 수), `practice-81-original`, `practice-83-original`(대칭수), `practice-9-original`(작도), `practice-92-original`(점대칭 성질), `practice-96-original`(선대칭·점대칭), `t3-2`(회전각). 보통은 그대로.
