@@ -7,11 +7,11 @@ require("../data/public-exam-profiles.js");
 const policy = require("../data/standard-exam-policy.js");
 const specs = globalThis.HIGHSELECT_OFFICIAL_EXAM_SPECS;
 const mocks = globalThis.HIGHSELECT_AVAILABLE_MOCKS;
-const keyFor = e => e.id.startsWith("wm-middle31-basic-") ? "WM:middle31-basic" : e.id === "wm-middle22-basic-r01" ? "WM:middle22-basic" : e.id.startsWith("ed-middle1-authored-") ? "ED:middle1" : e.id.startsWith("dp-middle22-transfer-") ? "DP:middle-transfer" : e.id.startsWith("wm-common1-basic-") ? "WM:common1-basic" : ({SH:"SH:high-selection",DP:"DP:common1-basic",WM:"WM:middle21-basic",ED:"ED:high-advance",SM:"SM:common1-basic"}[e.programId] || (e.id.startsWith("dg-middle1-") ? "DG:middle1" : "DG:pre-high1"));
+const keyFor = e => e.id.startsWith("dp-11-") ? "DP:middle-entry" : e.id.startsWith("wm-middle31-basic-") ? "WM:middle31-basic" : e.id === "wm-middle22-basic-r01" ? "WM:middle22-basic" : e.id.startsWith("ed-middle1-authored-") ? "ED:middle1" : e.id.startsWith("dp-middle22-transfer-") ? "DP:middle-transfer" : e.id.startsWith("wm-common1-basic-") ? "WM:common1-basic" : ({SH:"SH:high-selection",DP:"DP:common1-basic",WM:"WM:middle21-basic",ED:"ED:high-advance",SM:"SM:common1-basic"}[e.programId] || (e.id.startsWith("dg-middle1-") ? "DG:middle1" : "DG:pre-high1"));
 
 test("every released mock agrees with its own branch/course time and count", () => {
-  assert.equal(mocks.length, 60);
-  assert.equal(mocks.reduce((n,e) => n + e.questionCount, 0), 2250);
+  assert.equal(mocks.length, 70);
+  assert.equal(mocks.reduce((n,e) => n + e.questionCount, 0), 2550);
   mocks.forEach(e => {
     const s = specs.editions?.[e.id] || specs.courses[keyFor(e)];
     assert.ok(s, e.id);
@@ -108,4 +108,11 @@ test('Dolpa common1 basic timing is bound to the middle campus rather than Zero 
 test('Eden middle1 entry uses elementary scope and its own official source',()=>{
  const m=specs.courses['ED:middle1'],c=specs.courses['ED:high-advance'];assert.match(m.scope,/초5.*초6/);assert.match(m.branch,/초등관/);
  assert.equal(m.durationMinutes,100);assert.equal(m.questionCount,30);assert.notEqual(m.sourceUrl,c.sourceUrl);
+});
+
+test("Dolpa elementary sets stay separate from transfer and show 150 minutes as practice only",()=>{
+ const entry=mocks.filter(e=>e.id.startsWith("dp-11-")&&e.id.includes("entry"));
+ assert.equal(entry.length,6);assert.ok(entry.every(e=>e.durationMinutes===150&&e.questionCount===30));
+ const spec=specs.courses["DP:middle-entry"];assert.equal(spec.durationState,"practice");assert.equal(spec.durationMinutes,null);assert.equal(spec.mockDurationMinutes,150);
+ assert.match(spec.note,/공식 시험 시간이 아닙니다/);
 });
