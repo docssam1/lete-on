@@ -22,14 +22,14 @@ async function start() {
   return { server, base: `http://127.0.0.1:${server.address().port}` };
 }
 
-test("runtime exposes six neutral track definitions without academy or source payloads", async t => {
+test("runtime exposes seven neutral track definitions without academy or source payloads", async t => {
   const env = await start();
   t.after(() => env.server.close());
   const response = await fetch(`${env.base}/selection-tracks`);
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("cache-control"), "no-store");
   const tracks = await response.json();
-  assert.equal(tracks.length, 6);
+  assert.equal(tracks.length, 7);
   assert.deepEqual(Object.keys(tracks[0]).sort(), ["admissionKind", "label", "targetStage", "trackId"]);
   assert.equal(tracks.some(track => track.trackId === "middle-transfer"), true);
   assert.equal(/programCode|evidenceRefs|source|answer|path/i.test(JSON.stringify(tracks)), false);
@@ -42,7 +42,7 @@ test("program track response preserves scope evidence status and rejects unknown
   assert.equal(dp.status, 200);
   const packet = await dp.json();
   assert.equal(packet.programCode, "DP");
-  assert.deepEqual(packet.tracks.map(track => track.trackId), ["middle-entry", "middle-transfer", "common-math-entry"]);
+  assert.deepEqual(packet.tracks.map(track => track.trackId), ["middle-entry", "middle-transfer", "middle11-transfer", "common-math-entry"]);
   assert.deepEqual(Object.keys(packet.tracks[0]).sort(), ["evidenceStatus", "scopeKey", "scopeLabel", "trackId"]);
   assert.equal(packet.tracks.find(track => track.trackId === "middle-transfer").scopeKey, "middle1-1-to-linear-function");
 

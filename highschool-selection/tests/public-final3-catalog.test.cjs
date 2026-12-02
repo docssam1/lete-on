@@ -36,10 +36,13 @@ test("the public H1 R1 scope stays historical while the current H1 course and ne
  assert.notEqual(rows.find(x=>x.id==="dg-pre-high1-r01").scope,rows.find(x=>x.id==="dg-pre-high1-r04").scope);
 });
 test("final3 revision is shared by changed imports and the four public promo login links",()=>{
- const version="dp-as-labels-20261203-v3";
+ const version="dp-as-labels-20261203-v4";
  for(const rel of ["promo/index.html","public/exam-entry.html"]){
   const html=read(rel);for(const name of ["available-mocks","course-navigation"]){const match=html.match(new RegExp(name+"\\.js\\?v=([^\" ]+)"));assert.equal(match?.[1],version);}
  }
- const promo=read("promo/index.html");assert.equal((promo.match(/login\.html\?v=dp-as-labels-20261203-v3/g)||[]).length,4);
+ const promo=read("promo/index.html");assert.equal((promo.match(/login\.html\?v=dp-as-labels-20261203-v4/g)||[]).length,4);
+ assert.match(promo,/durationState==='practice'\?'연습시간':'시험시간'/);
+ assert.match(promo,/durationState==='practice'\?'연습 범위':'입반시험 범위'/);
+ assert.match(promo,/course\.id==='middle11-transfer'\?'중1-1 · 회차별 연습 범위 확인'/);
  for(const rel of ["data/available-mocks.js","promo/index.html","public/exam-entry.html"])assert.doesNotMatch(read(rel),/private-work|bank-private|storage-objects|file_uri|access_token|service_role|\/Users\//);
 });

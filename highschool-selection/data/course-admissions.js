@@ -11,6 +11,7 @@
   const WM_ALGEBRA = blog('wonmath563', '224440523829');
   const records = {
     'DP:middle1': { pattern: '중1.*(?:입학|시작|신규)|중1-1', links: [] },
+    'DP:middle11-transfer': { pattern: '중1-1.*편입', branch: '대치 중등관', entryScope: '연습 범위 · 중1-1 소인수분해부터 일차방정식 활용까지 (S형 3회는 정비례·반비례 포함)', links: [{ label: '중등관 진도·입반 안내', url: blog('dpmath', '224408399028'), note: '대치 중등관 · 실제 반의 진도와 결원은 공지에서 확인' }] },
     'DP:common1-basic': { pattern: '공(?:통수학|수)\\s*1\\s*기본', branch: '대치 중등관', checkedAt: '2026-11-16', level: '현 초6 · 12월 개강반', entryScope: '중2·중3 전 과정', links: [
       { label: '중등관 모집·입반 안내', url: DP_MIDDLE, note: '대치 중등관 · 현 초6 · 시험 150분' },
       { label: '제로관 별도 모집 안내', url: DP_ZERO, note: '대치 제로관 · 별도 모집 · 기본과정 시험 120분' }

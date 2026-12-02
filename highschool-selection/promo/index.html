@@ -15,7 +15,7 @@
   <a class="skip-link" href="#main">본문으로</a>
   <header class="site-header"><nav class="shell nav" aria-label="주 메뉴">
     <a class="brand lete-on-brand" href="#" aria-label="LETE-ON 첫 화면"><span class="brand-wordmark">LETE-ON</span><small>초중고 입학 테스트를 위한</small></a>
-    <div class="nav-links"><a class="nav-academies" href="#">학원 선택</a><a class="button accent" href="../login.html?v=dp-as-labels-20261203-v3">내 시험 입장</a></div>
+    <div class="nav-links"><a class="nav-academies" href="#">학원 선택</a><a class="button accent" href="../login.html?v=dp-as-labels-20261203-v4">내 시험 입장</a></div>
   </nav></header>
   <main id="main">
     <section class="academy-home" id="academy-home" aria-labelledby="home-title">
@@ -23,7 +23,7 @@
         <div class="home-intro"><p class="section-kicker">학원별 모의고사 · 대비 수업</p><h1 id="home-title" tabindex="-1">학원을 선택하세요.</h1></div>
         <div class="academy-launcher" id="academy-launcher" aria-label="대비 과정을 볼 학원 선택"></div>
         <section class="notice-board-section" id="notices" aria-labelledby="notices-title"><div class="small-section-head"><h2 id="notices-title">테스트 일정·설명회</h2><span>대치·분당 · 황소는 대치</span></div><div id="home-notice-board"></div></section>
-        <noscript><p>대비 과정을 보려면 JavaScript를 켜 주세요. <a href="../login.html?v=dp-as-labels-20261203-v3">내 시험 입장</a></p></noscript>
+        <noscript><p>대비 과정을 보려면 JavaScript를 켜 주세요. <a href="../login.html?v=dp-as-labels-20261203-v4">내 시험 입장</a></p></noscript>
       </div>
     </section>
     <section class="academy-intro-view" id="academy-intro-view" hidden>
@@ -37,13 +37,13 @@
     </section>
     <section class="learning-path" id="learning-path"><div class="shell"><h2>모의고사 이용 순서</h2><ol><li><span>1</span>학원·과정 선택</li><li><span>2</span>회차 선택</li><li><span>3</span>내 시험 입장</li></ol></div></section>
   </main>
-  <footer class="footer"><div class="shell"><span>LETE-ON · 초중고 입학 테스트 대비</span><a href="../login.html?v=dp-as-labels-20261203-v3">배정받은 시험 입장</a></div></footer>
-  <script src="../data/public-exam-profiles.js?v=dp-as-labels-20261203-v3"></script>
-  <script src="../data/academy-engagement.js?v=dp-as-labels-20261203-v3"></script>
-  <script src="../data/available-mocks.js?v=dp-as-labels-20261203-v3"></script>
-  <script src="../data/official-exam-specs.js?v=dp-as-labels-20261203-v3"></script>
+  <footer class="footer"><div class="shell"><span>LETE-ON · 초중고 입학 테스트 대비</span><a href="../login.html?v=dp-as-labels-20261203-v4">배정받은 시험 입장</a></div></footer>
+  <script src="../data/public-exam-profiles.js?v=dp-as-labels-20261203-v4"></script>
+  <script src="../data/academy-engagement.js?v=dp-as-labels-20261203-v4"></script>
+  <script src="../data/available-mocks.js?v=dp-as-labels-20261203-v4"></script>
+  <script src="../data/official-exam-specs.js?v=dp-as-labels-20261203-v4"></script>
   <script src="../data/course-admissions.js?v=wm-prep-strategy-timer-20261202"></script>
-  <script src="./course-navigation.js?v=dp-as-labels-20261203-v3"></script>
+  <script src="./course-navigation.js?v=dp-as-labels-20261203-v4"></script>
   <script>
     'use strict';
     const data=HIGHSELECT_PUBLIC_PROFILES;
@@ -84,7 +84,7 @@
     const navigation=HIGHSELECT_PROMO_NAV;
     const courseExams=(program,course)=>navigation.examsFor(program,course,mocks);
     const mockTime=e=>e.pauseLabel?`총 ${e.totalWindowMinutes}분 · 대수 ${e.sectionMinutes.ALG}분 · 기하 ${e.sectionMinutes.GEO}분 · ${e.pauseLabel} ${e.breakMinutes}분`:e.sectionMinutes?`대수 ${e.sectionMinutes.ALG}분 · 기하 ${e.sectionMinutes.GEO}분 · 휴식 ${e.breakMinutes}분 별도`:(e.durationMinutes?e.durationMinutes+'분':'');
-    const examHref=e=>'../login.html?v=dp-as-labels-20261203-v3&exam='+encodeURIComponent(e.id);
+    const examHref=e=>'../login.html?v=dp-as-labels-20261203-v4&exam='+encodeURIComponent(e.id);
     function academyLogo(program){
       return `<span class="academy-mark ${program.code==='DP'?'academy-mark-clear':''}"><img src="./assets/logos/${academyLogos[program.code]}" alt="" decoding="async"></span>`;
     }
@@ -175,18 +175,20 @@
       if(!info)return '';
       const official=HIGHSELECT_OFFICIAL_EXAM_SPECS.courses[program.code+':'+course.id];
       const scope=info.entryScope||official?.scope||'입반 범위는 해당 반의 모집 공지에서 확인하세요.';
+      const scopeLabel=official?.durationState==='practice'?'연습 범위':'입반시험 범위';
       const links=info.links.filter(link=>safeUrl(link.url)).map(link=>`<a class="admission-link" href="${esc(safeUrl(link.url))}" target="_blank" rel="noopener noreferrer"><span><b>${esc(link.label)}</b><small>${esc(link.note)}</small></span><span aria-hidden="true">↗</span><span class="sr-only">새 창</span></a>`).join('');
       const channel=safeUrl(program.channel?.url);
-      return `<section class="course-admission" aria-labelledby="admission-title"><div class="small-section-head"><h2 id="admission-title" tabindex="-1">모집·레벨 확인</h2><span>${esc(info.branch)} 기준</span></div><dl class="admission-facts"><div><dt>입반시험 범위</dt><dd>${esc(scope)}</dd></div>${info.level?`<div><dt>지원 기준</dt><dd>${esc(info.level)}</dd></div>`:''}</dl><div class="admission-links">${links}${channel?`<a class="admission-link admission-channel" href="${esc(channel)}" target="_blank" rel="noopener noreferrer"><span><b>최신 모집 공지</b><small>${esc(program.publicName)} 공식 블로그</small></span><span aria-hidden="true">↗</span><span class="sr-only">새 창</span></a>`:''}</div>${renderPrepGuide(info.prepGuide,program,course,official)}<p class="admission-caption">안내 자료 ${esc(info.checkedAt)} 확인 · 모집 여부와 반 배정은 학원에서 확인하세요.</p></section>`;
+      return `<section class="course-admission" aria-labelledby="admission-title"><div class="small-section-head"><h2 id="admission-title" tabindex="-1">모집·레벨 확인</h2><span>${esc(info.branch)} 기준</span></div><dl class="admission-facts"><div><dt>${scopeLabel}</dt><dd>${esc(scope)}</dd></div>${info.level?`<div><dt>지원 기준</dt><dd>${esc(info.level)}</dd></div>`:''}</dl><div class="admission-links">${links}${channel?`<a class="admission-link admission-channel" href="${esc(channel)}" target="_blank" rel="noopener noreferrer"><span><b>최신 모집 공지</b><small>${esc(program.publicName)} 공식 블로그</small></span><span aria-hidden="true">↗</span><span class="sr-only">새 창</span></a>`:''}</div>${renderPrepGuide(info.prepGuide,program,course,official)}<p class="admission-caption">안내 자료 ${esc(info.checkedAt)} 확인 · 모집 여부와 반 배정은 학원에서 확인하세요.</p></section>`;
     }
     function renderCourse(program,course){
       const exams=courseExams(program.code,course.id);
       const first=exams[0];
       const guide=Boolean(HIGHSELECT_COURSE_ADMISSIONS.forCourse(program.code,course.id));
       const official=HIGHSELECT_OFFICIAL_EXAM_SPECS.courses[program.code+':'+course.id];
-      const scope=first?.scope||course.scope;
+      const scope=course.id==='middle11-transfer'?'중1-1 · 회차별 연습 범위 확인':first?.scope||course.scope;
       const basis=official?`<p class="scope-note">${esc(official.note)} <a href="${esc(safeUrl(official.sourceUrl))}" target="_blank" rel="noopener noreferrer">공식 안내 <span class="sr-only">새 창</span></a></p>`:'';
-      return `<section class="course-detail" aria-labelledby="selected-course-title"><div class="course-detail-main"><div class="course-detail-toolbar">${first&&guide?'<button class="admission-jump" type="button" data-admission-jump>모집·레벨 확인 ↓</button>':`<span>${first?'모의고사 응시 가능':guide?'모집·레벨 안내':'모의고사 준비 중'}</span>`}<a href="${route(program.code)}">과정 바꾸기</a></div><h1 id="selected-course-title" tabindex="-1">${esc(course.label)}</h1><p class="course-scope">${esc(scope)}</p>${first?`<dl class="course-specs${first.sectionMinutes?' has-section-time':''}"><div><dt>문항</dt><dd>${first.questionCount}문항</dd></div><div><dt>시험시간</dt><dd>${esc(new Set(exams.map(mockTime)).size>1?'회차별로 다름':mockTime(first))}</dd></div><div><dt>공개 회차</dt><dd>${exams.length}회</dd></div></dl>`:''}</div>${first?'':renderAdmission(program,course)}${first?`<div class="round-picker" aria-labelledby="round-list-title"><div class="small-section-head"><h2 id="round-list-title">회차를 선택하세요.</h2><span>O/X 자가채점</span></div>${roundCards(exams)}</div>`:`<div class="course-empty"><h2>이 과정의 모의고사는 준비 중입니다.</h2><a class="button" href="${route(program.code)}">다른 과정 보기</a></div>`}${first?renderAdmission(program,course):''}${basis}</section>`;
+      const timeLabel=official?.durationState==='practice'?'연습시간':'시험시간';
+      return `<section class="course-detail" aria-labelledby="selected-course-title"><div class="course-detail-main"><div class="course-detail-toolbar">${first&&guide?'<button class="admission-jump" type="button" data-admission-jump>모집·레벨 확인 ↓</button>':`<span>${first?'모의고사 응시 가능':guide?'모집·레벨 안내':'모의고사 준비 중'}</span>`}<a href="${route(program.code)}">과정 바꾸기</a></div><h1 id="selected-course-title" tabindex="-1">${esc(course.label)}</h1><p class="course-scope">${esc(scope)}</p>${first?`<dl class="course-specs${first.sectionMinutes?' has-section-time':''}"><div><dt>문항</dt><dd>${first.questionCount}문항</dd></div><div><dt>${timeLabel}</dt><dd>${esc(new Set(exams.map(mockTime)).size>1?'회차별로 다름':mockTime(first))}</dd></div><div><dt>공개 회차</dt><dd>${exams.length}회</dd></div></dl>`:''}</div>${first?'':renderAdmission(program,course)}${first?`<div class="round-picker" aria-labelledby="round-list-title"><div class="small-section-head"><h2 id="round-list-title">회차를 선택하세요.</h2><span>O/X 자가채점</span></div>${roundCards(exams)}</div>`:`<div class="course-empty"><h2>이 과정의 모의고사는 준비 중입니다.</h2><a class="button" href="${route(program.code)}">다른 과정 보기</a></div>`}${first?renderAdmission(program,course):''}${basis}</section>`;
     }
     function render(){
       cleanupPrepTimer();cleanupPrepTimer=()=>{};

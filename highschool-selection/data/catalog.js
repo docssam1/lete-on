@@ -412,7 +412,7 @@
       id: "dp-11-a-transfer-r02",
       programId: "DP",
       title: "돌파 1-1 A 중1 중간 편입 대비 2회",
-      track: "돌파 중1 중간 편입 대비",
+      track: "돌파 중1-1 중간 편입 연습",
       curriculumVersion: "2022-revised",
       scopeLabel: "중1-1 소인수분해~일차방정식 활용 · 연습 범위 · 30문항",
       questionCount: 30,
@@ -426,13 +426,13 @@
       releaseStatus: "released",
       assetPolicy: "signed-page-images",
       visible: true,
-      note: "150분은 연습용 시간입니다. 합격선은 표시하지 않습니다."
+      note: "A판은 쉬운 단계입니다. 150분은 연습용 시간입니다. 합격선은 표시하지 않습니다."
     },
     {
       id: "dp-11-s-transfer-r02",
       programId: "DP",
       title: "돌파 1-1 S 중1 중간 편입 대비 2회",
-      track: "돌파 중1 중간 편입 대비",
+      track: "돌파 중1-1 중간 편입 연습",
       curriculumVersion: "2022-revised",
       scopeLabel: "중1-1 소인수분해~일차방정식 활용 · 연습 범위 · 30문항",
       questionCount: 30,
@@ -452,7 +452,7 @@
       id: "dp-11-a-transfer-r03",
       programId: "DP",
       title: "돌파 1-1 A 중1 중간 편입 대비 3회",
-      track: "돌파 중1 중간 편입 대비",
+      track: "돌파 중1-1 중간 편입 연습",
       curriculumVersion: "2022-revised",
       scopeLabel: "중1-1 소인수분해~일차방정식 활용 · 연습 범위 · 30문항",
       questionCount: 30,
@@ -466,13 +466,13 @@
       releaseStatus: "released",
       assetPolicy: "signed-page-images",
       visible: true,
-      note: "150분은 연습용 시간입니다. 합격선은 표시하지 않습니다."
+      note: "A판은 쉬운 단계입니다. 150분은 연습용 시간입니다. 합격선은 표시하지 않습니다."
     },
     {
       id: "dp-11-s-transfer-r03",
       programId: "DP",
       title: "돌파 1-1 S 중1 중간 편입 대비 3회",
-      track: "돌파 중1 중간 편입 대비",
+      track: "돌파 중1-1 중간 편입 연습",
       curriculumVersion: "2022-revised",
       scopeLabel: "중1-1 소인수분해~정비례·반비례 · 연습 범위 · 30문항",
       questionCount: 30,
