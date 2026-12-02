@@ -77,3 +77,40 @@
 .study-heading > div { min-width: 0; }
 .study-heading > .study-link { flex-shrink: 0; }
 html[lang="zh-Hans"] .study-shell { word-break: normal; }
+
+/* A small concept path complements the learner's own queue without changing its order. */
+.concept-path { margin-top: 30px; border-top: 1px solid #d7cadd; padding-top: 24px; }
+.concept-path h2 { margin: 0 0 8px; font-size: 23px; letter-spacing: -.03em; }
+.concept-path-routes { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0; }
+.concept-path-routes .study-button { font-size: 13px; padding: 8px 10px; }
+.concept-path-routes [aria-pressed="true"] { color: white; background: #65418c; border-color: #65418c; }
+.concept-path-stops { display: flex; list-style: none; margin: 0; padding: 0; align-items: stretch; }
+.concept-path-stops li { display: flex; align-items: stretch; flex: 1; min-width: 0; }
+.concept-path-stops li + li::before { content: "＋"; align-self: center; color: #806297; margin: 0 5px; }
+.concept-path-stop { min-height: 76px; width: 100%; border: 1px solid #d7cadd; border-radius: 10px; padding: 12px 9px; color: #4a335c; background: linear-gradient(#fff, #f5effb); box-shadow: inset 0 1px 0 #fff; font: inherit; font-size: 14px; cursor: pointer; overflow-wrap: anywhere; }
+.concept-path-stop[aria-pressed="true"] { border: 2px solid #79529d; background: #f0e7f9; font-weight: 700; }
+.concept-path-stop:focus-visible { outline: 3px solid #8157ad; outline-offset: 3px; }
+.concept-path-detail { padding: 20px 0; }
+.concept-path-detail h3 { margin: 0 0 18px; font-size: 20px; }
+.concept-path-detail h4 { font-size: 14px; margin: 0 0 6px; color: #6a487f; }
+.concept-path-detail p { margin: 0 0 14px; line-height: 1.7; }
+.concept-path-detail .concept-path-reason { border-left: 3px solid #c5addb; padding-left: 12px; font-size: 14px; }
+.concept-path-standards { font-size: 12px; color: #776d7c; margin-top: 18px !important; overflow-wrap: anywhere; }
+.concept-path-badge { display: block; font-size: 11px; font-weight: 650; margin-top: 7px; color: #2b694e; }
+.concept-path-added { font-size: 13px; align-self: center; color: #65536f; }
+.concept-path-note { font-size: 13px; }
+@media(max-width: 480px) {
+  .concept-path-stops { flex-direction: column; }
+  .concept-path-stops li { flex-direction: column; }
+  .concept-path-stops li + li::before { content: "↓"; margin: 5px; }
+  .concept-path-stop { min-height: 54px; text-align: left; padding-inline: 16px; }
+  .concept-path .study-actions a, .concept-path .study-actions button { flex: 1 1 auto; }
+}
+
+.concept-path-stops li[data-connection="forward"]::before { content: "→"; }
+.concept-path-source { font-size: 13px; color: #66516e; line-height: 1.7; overflow-wrap: anywhere; }
+.concept-path-source .study-link { margin: 8px 0 8px 10px; font-size: 12px; padding: 6px 10px; }
+@media(max-width: 480px) {
+  .concept-path-stops li[data-connection="parallel"]::before { content: "＋"; }
+  .concept-path-stops li[data-connection="forward"]::before { content: "↓"; }
+}
