@@ -6,7 +6,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const names={korean:'국어',science:'과학',gifted:'영재원',hwangso:'황소',nute:'누테'};
 const studyLabels={thinking:'사고력 수학',calc:'연산',school:'교과 선행',deep:'교과 심화'};
 const preschoolFoundation='언어·수감각 키우기';
-function preferences(value){const p=value?.version===1?value:{};return {version:1,quickDraft:p.quickDraft===true,notStarted:p.notStarted===true,thinkingStage:p.thinkingStage===preschoolFoundation?preschoolFoundation:'',currentAge:/^(?:[3-9]|1[0-9])$/.test(String(p.currentAge||''))?String(p.currentAge):'',initialized:p.initialized===true,enabled:Object.fromEntries(Object.keys(names).map(id=>[id,typeof p.enabled?.[id]==='boolean'?p.enabled[id]:true])),ranges:{...p.ranges},bookLevels:{...p.bookLevels},independentRanges:{...p.independentRanges},actualBooks:{...p.actualBooks},statuses:{...p.statuses},stages:{...p.stages},academyReports:{...p.academyReports},bookSources:{...p.bookSources},solo:String(p.solo||'').slice(0,600)};}
+function preferences(value){const p=value?.version===1?value:{};const actualBooks={...p.actualBooks};if(actualBooks.thinking)actualBooks.thinking=g.PlannerIntake.thinkingName(actualBooks.thinking);return {version:1,quickDraft:p.quickDraft===true,notStarted:p.notStarted===true,thinkingStage:p.thinkingStage===preschoolFoundation?preschoolFoundation:'',currentAge:/^(?:[3-9]|1[0-9])$/.test(String(p.currentAge||''))?String(p.currentAge):'',initialized:p.initialized===true,enabled:Object.fromEntries(Object.keys(names).map(id=>[id,typeof p.enabled?.[id]==='boolean'?p.enabled[id]:true])),ranges:{...p.ranges},bookLevels:{...p.bookLevels},independentRanges:{...p.independentRanges},actualBooks,statuses:{...p.statuses},stages:{...p.stages},academyReports:{...p.academyReports},bookSources:{...p.bookSources},solo:String(p.solo||'').slice(0,600)};}
 function ageCopy(age,grade){
  const n=Number(grade),hasGrade=n>=1&&n<=12,years=Number(age);
  const young=grade==='pre'||!hasGrade&&years>=3&&years<=7;
@@ -25,11 +25,11 @@ function ageCopy(age,grade){
 function memberGrade(member){const n=Number(member?.grade);return member?.school==='preschool'?'pre':member?.school==='middle'&&n>=1&&n<=3?String(n+6):member?.school==='high'&&n>=1&&n<=3?String(n+9):n>=1&&n<=12?String(n):'';}
 function stageValue(a,axis){const course=a[axis+'Course'];if(['none','unknown'].includes(course))return course;if(course==='high'||course==='foreign')return 'h:'+(axis==='school'?a.schoolHigh:a.deepStage);if(course==='mid')return 'm:'+(axis==='school'?a.schoolExact:a.deepStage);return /^\d-[12]$/.test(axis==='school'?a.school:a.deepStage)?'e:'+(axis==='school'?a.school:a.deepStage):'unknown';}
 function stages(){return [['unknown','현재 범위를 모르겠어요'],['none','지금은 공부하지 않아요'],...Array.from({length:12},(_,i)=>['e:'+g.Planner.SEM(i+1),'초등 '+g.Planner.SEM(i+1)]),...g.Planner.MID.map((v,i)=>['m:'+(14+i),v]),...g.PlannerIntake.highSubjects.map(v=>['h:'+v,v])];}
-function thinkingBooks(){return [['unknown','지금 하는 교재가 없거나 확인 전'],['none','아직 시작 전'],...g.PlannerIntake.thinking.map(v=>[v,v]),...g.Planner.COMP.map((b,i)=>['x:'+i,b[0]])];}
+function thinkingBooks(){return [['unknown','지금 하는 교재가 없거나 확인 전'],['none','아직 시작 전'],...g.PlannerIntake.thinking.map(v=>[v,g.PlannerIntake.thinkingName(v)]),...g.Planner.COMP.map((b,i)=>['x:'+i,b[0]])];}
 // Keep legacy identifiers for resolution; de-duplicate names only in the picker.
 function thinkingChoices(age,grade,all=false,current=''){
  const seen=new Set(),list=thinkingBooks().filter(([id,title])=>!['none','unknown'].includes(id)&&!seen.has(compact(title))&&seen.add(compact(title)));
- const young=ageCopy(age,grade).tier==='preschool',short=new Set(['킨더팩토','키즈팩토','초등팩토','PRE 1031']);
+ const young=ageCopy(age,grade).tier==='preschool',short=new Set(['킨더팩토','키즈팩토','초등팩토1','PRE 1031']);
  const selected=resolveBook('thinking',current).actual;
  const books=young&&!all?list.filter(([,title])=>short.has(title)||title===selected):list;
  return young||current===preschoolFoundation?[[preschoolFoundation,preschoolFoundation],...books]:books;

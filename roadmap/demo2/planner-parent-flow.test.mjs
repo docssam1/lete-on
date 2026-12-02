@@ -87,11 +87,19 @@ test('an actual age is retained separately from school grade and is never guesse
 
 test('preschool book picker is short and unique without excluding an advanced current book',()=>{
  const small=F.thinkingChoices('5','pre');
- assert.deepEqual(Array.from(small,r=>r[1]),['언어·수감각 키우기','킨더팩토','키즈팩토','초등팩토','PRE 1031']);
+ assert.deepEqual(Array.from(small,r=>r[1]),['언어·수감각 키우기','킨더팩토','키즈팩토','초등팩토1','PRE 1031']);
  const all=F.thinkingChoices('5','pre',true),names=Array.from(all,r=>r[1]);
  assert.equal(names.length,new Set(names).size);assert.ok(names.includes('1031 중급'));
  assert.ok(F.thinkingChoices('5','pre',false,'1031 중급').some(r=>r[1]==='1031 중급'));
  assert.equal(F.resolveBook('thinking','x:4').stored,'x:4');
+ for(const book of ['초등팩토','초등팩토 1','초등팩토1']){
+  assert.deepEqual(plain(F.resolveBook('thinking',book)),{stored:'초등팩토',actual:'초등팩토1',custom:false});
+ }
+ const saved=F.build({grade:'pre',age:'5',thinking:{book:'초등팩토1',range:'3/6단원'}});
+ saved.parentFlow.actualBooks.thinking='초등팩토';
+ assert.equal(F.inputModel(saved).thinking.book,'초등팩토1');
+ assert.match(F.draftMarkup(saved),/초등팩토1/);
+ assert.equal(I.progressValue(saved,'thinkingStatus').done,3);
 });
 test('verified book levels are optional and unsupported editions have no invented choices',()=>{
  assert.deepEqual(Array.from(F.thinkingLevels('킨더팩토')),['A','B','C','D']);
