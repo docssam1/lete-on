@@ -1,3 +1,12 @@
+## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job29: 5-2 심화 3단원 합동과 대칭 9유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
+
+- `source-difficulty-job29.js`: 9유형 × (쉬움 3 + 어려움 3) = 54문항 — `5-2-u3-practice-8-original`(합동 조건), `practice-80-clarified-similar`·`practice-80-distinct-punch-similar`(구멍 수), `practice-81-original`, `practice-83-original`(대칭수), `practice-9-original`(작도), `practice-92-original`(점대칭 성질), `practice-96-original`(선대칭·점대칭), `t3-2`(회전각). 보통은 그대로.
+- 만들지 않은 31유형: 분류표 문항 수가 1인 27유형(`practice-78·79·82·84~91·93~95·97·98-clarified-similar·99`, `t2-3·t3·t4·t5-2·t6·t6-2·t6-3·t7·t7-3·t8`), 문항 수 4인 4유형(`t1-2`, `t1-3`, `t2`, `t2-2`).
+- 참고: `practice-9`(작도)는 보통 문항 3개도 답이 같은 문구("조건을 만족하는 사각형 ㄱㄴㄷㄹ")라 쉬움·어려움도 같고 조건 수치·정답 그림만 다름. `practice-8` 쉬움은 두 변·두 각·변 하나와 마주 보는 각, 어려움은 주어진 각이 변의 끝에 붙은 유형(정답 3개, 초등 합동 조건 기준). punch 두 유형 쉬움 일부는 접는 횟수 2번·그림 2칸. `practice-83`은 문장이 "N번째"(보통은 "N째 번"). `t3-2` 어려움은 ∠ㅁㅂㄷ에 회전각이 더 큰 수(26~32°).
+- `practice-92`(점대칭 성질)는 진술별 참·거짓을 일꾼이 직접 매겼고 병합 전에 진술을 모두 읽어 정답이 하나로 정해짐을 확인(쉬움 2번의 ⑤ "각 대응점까지의 거리는 같다"는 표현이 조금 모호하나 다른 보기가 모두 명백히 틀림).
+- 검산: 54문항 python 독립 계산(구멍 수 시뮬레이션·대칭수 완전 탐색·도형 좌표 재계산·작도는 볼록 사각형 확인). 글자 겹침 검사 내 유형 0건.
+- 확인: gencheck(vcMismatch 0)·runtime-availability·fixed-pool-selection·4-1 실력 감사 통과.
+
 ## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job24: 5-2 심화 6단원 가능성·평균·경우의 수 62유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
 
 - `source-difficulty-job24.js`: 62유형(쉬움 3 + 어려움 3 = 60유형, 어려움만 3개 2유형) = 366문항 — 5-2 심화 6단원 사건의 가능성 11·평균 26·경우의 수(`5-2-u6-practice-33~57-original`) 25. 보통은 그대로. 그림 유형(길·요금표·전구·구슬 주머니·카드·가족 앉은 그림·옷·격자 도로)은 좌표를 계산해 수에 맞게 새로 그림(요금표 `practice-24`는 정답 그림도). 그림 글자 `font-family`는 `inherit`로 통일(원문 일부가 `sans-serif`였음).
