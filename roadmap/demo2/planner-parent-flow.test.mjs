@@ -3,7 +3,7 @@ import vm from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 const w={},c=vm.createContext({window:w});
-for(const file of ['planner-levels.js','planner.js','demo-content.js','planner-intake.js','planner-progression.js','planner-standard-data.js','planner-high-study.js','planner-standard.js','planner-curriculum.js','planner-korean.js','planner-language.js','planner-science-levels.js','planner-science-curriculum.js','planner-science.js','planner-parent-flow.js'])vm.runInContext(readFileSync(new URL(file,import.meta.url),'utf8'),c,{filename:file});
+for(const file of ['planner-levels.js','planner.js','demo-content.js','planner-intake.js','planner-progression.js','planner-standard-data.js','planner-high-study.js','planner-standard.js','planner-curriculum.js','planner-korean.js','planner-language.js','planner-science-levels.js','planner-science-curriculum.js','planner-science.js','planner-parent-flow.js','planner-parent-overview.js'])vm.runInContext(readFileSync(new URL(file,import.meta.url),'utf8'),c,{filename:file});
 const F=w.PlannerParentFlow,I=w.PlannerIntake,plain=v=>JSON.parse(JSON.stringify(v));
 const input=()=>({grade:'3',school:{stage:'e:4-1',book:'디딤돌 응용',status:'progress',range:'3단원'},deep:{stage:'unknown'},thinking:{book:'unknown'},calc:{book:'기적의 계산법 6권'},solo:'긴 문장제는 도움이 필요해요.'});
 const fields={year:'2026',mon:'11',grade:'3',band:'B',speed:'2'};
@@ -252,4 +252,22 @@ test('preschool starting course is reported separately from textbook attainment'
  assert.doesNotMatch(F.draftMarkup(kinder),/언어·수감각 키우기|다음 과정/);
  const gradeOnly=F.build({grade:'3',school:{stage:'e:4-2'}},foundation);
  assert.equal(F.inputModel(gradeOnly).age,'');assert.equal(F.ageCopy('','3').tier,'elementary-upper');
+});
+
+test('the draft shows parallel books for three months, then expands only the available months',()=>{
+ const a=F.build({grade:'2',school:{stage:'e:2-2',book:'디딤돌 기본+응용'},thinking:{book:'초등팩토1'},calc:{book:'기적의 계산법 3권'}});
+ const start={...fields,grade:'2',mon:'12'};
+ const standard=w.PlannerStandard.model(a,start);
+ const html=w.PlannerParentOverview.render(a,start,standard);
+ const [first,more]=html.split('<summary>이후 ');
+ const monthly=first.slice(first.indexOf('class="parent-months"'));
+ assert.match(monthly,/2026년 12월[\s\S]+2027년 1월[\s\S]+2027년 2월/);
+ assert.match(monthly,/사고력 수학<\/dt><dd><span>초등팩토1<\/span>/);
+ assert.match(monthly,/기적의 계산법 3권/);
+ assert.match(monthly,/2-2 디딤돌 기본\+응용/);
+ assert.doesNotMatch(monthly,/data-month-axis="deep"/);
+ assert.match(more,/2027년 3월/);
+ assert.doesNotMatch(more,/2027년 12월/);
+ const unknown=F.build({grade:'2',notStarted:true});
+ assert.doesNotMatch(w.PlannerParentOverview.render(unknown,start,w.PlannerStandard.model(unknown,start)),/parent-months/);
 });
