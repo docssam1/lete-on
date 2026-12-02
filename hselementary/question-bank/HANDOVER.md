@@ -1,3 +1,7 @@
+## 2026-12-02 — 쉬움·어려움 제외 목록이 실력 복사 유형에도 적용되게 (Claude Code / Sonnet 5.5, Mac)
+
+- #1590에서 글자가 겹치는 5유형을 `source-difficulty-pools.js` SKIP으로 제외했는데, 실력 복사 유형(예 6-1s-u2-t22 ← 6-1-u2-e2-mission-3)은 `copyOfTypeId`의 묶음을 그대로 써서 심화 유형만 제외되고 복사본은 쉬움·어려움 묶음이 남아 서로 다른 문제를 냈다 → 실력 브라우저 감사(`source-4-1-silryeok-browser-audit.js`, "differs from 6-1-u2-e2-mission-3" 4건)가 실패. 복사한 심화 유형이 제외되면 복사 유형도 제외하도록 고침. 제외 목록 추가 뒤에는 실력 감사를 꼭 다시 돌릴 것(#1590은 목록 추가 뒤 이 감사를 안 돌리고 병합했음).
+
 ## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job01: 4-1 실력 각도·곱셈과 나눗셈 48/54유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
 
 - `source-difficulty-job01.js`: 48유형 × (쉬움 3 + 어려움 3) = 288문항. 보통은 그대로. 같은 물음·그림 종류 유지, 쉬움은 수를 작게·단계를 줄이고 어려움은 단계·조건을 하나 더. 그림은 앱의 그림 변형(뒤집기 등)이 prompt에 transform과 data-figure-variety를 덧붙이므로 검산은 answer 기준.
