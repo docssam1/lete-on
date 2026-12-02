@@ -16,13 +16,19 @@
     Object.freeze({ hundredTarget: 4800, tenCeilingTarget: 4850 })
   ]);
   const offsets = Object.freeze([-100, 0, 100]);
+  // 2026-12-02: 원문 유형도 pool 0(원문 1200·1200)에 같은 조건 구조의 변형 pool 1·2를 더한다(유사문항 값과 겹치지 않게 고름, 독립 Python 검산).
+  const originalPools = Object.freeze([
+    Object.freeze({ hundredTarget: 1200, tenCeilingTarget: 1200 }),
+    Object.freeze({ hundredTarget: 6500, tenCeilingTarget: 6500 }),
+    Object.freeze({ hundredTarget: 7400, tenCeilingTarget: 7450 })
+  ]);
   const format = value => Number(value).toLocaleString("ko-KR");
 
   function getQuestion(variant = 0, difficultyOffset = 0, original = false) {
-    if (!Number.isSafeInteger(variant) || variant < 0 || variant >= (original ? 1 : pools.length) || ![-1, 0, 1].includes(difficultyOffset)) return null;
+    if (!Number.isSafeInteger(variant) || variant < 0 || variant >= (original ? originalPools.length : pools.length) || ![-1, 0, 1].includes(difficultyOffset)) return null;
     if (original) difficultyOffset=0;
     const itemId=original ? originalId : sourceItemId;
-    const pool = original ? {hundredTarget:1200,tenCeilingTarget:1200} : pools[variant];
+    const pool = original ? originalPools[variant] : pools[variant];
     const delta = offsets[difficultyOffset + 1];
     const hundredTarget = pool.hundredTarget + delta;
     const tenCeilingTarget = pool.tenCeilingTarget + delta;
@@ -41,8 +47,8 @@
       generator: original ? originalKey : generatorKey,
       generationMode: "fixed-verified-pool",
       verifiedPoolIndex: variant,
-      verifiedVariantCount: original ? 1 : pools.length,
-      verifiedVariantTarget: original ? 1 : pools.length,
+      verifiedVariantCount: original ? originalPools.length : pools.length,
+      verifiedVariantTarget: original ? originalPools.length : pools.length,
       verifiedVariantId: `${itemId}:v${variant}`,
       difficultyOffset,
       difficultyLevel: difficultyOffset + 1,
