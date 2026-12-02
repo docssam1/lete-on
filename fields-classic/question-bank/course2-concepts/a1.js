@@ -210,7 +210,7 @@ export const PACKS = {
     id: "balance-substitute", title: "양팔저울과 바꾸어 넣기",
     recall: { figure: () => figBalance(["○", "○"], ["△"]), text: "평형을 이룬 저울은 양쪽 무게가 같다는 식입니다.", ask: "○ ○ = △이면 △ 2개는 ○ 몇 개?", options: ["2개", "4개", "3개"], answer: 1, why: "△ 하나가 ○ 2개이니 △ 2개는 ○ 4개예요.", hint: "△ = ○ ○" },
     explore: [["board", "book-04/balance-substitution"], ["drill", "balance", "저울 바꾸어 넣기 연습"]],
-    proofs: [],
+    proofs: [["balance-swap", "저울 위의 물건을 같은 무게로 바꾸어 넣어도 왜 평형일까"]],
     summary: {
       figure: figBalanceEq,
       terms: [["등식", "평형인 저울을 = 로 쓴 식 — 왼쪽이 좌변, 오른쪽이 우변"], ["바꾸어 넣기", "같은 무게인 것으로 갈아 끼워 한 가지 모양으로 맞춘다"]],
@@ -318,7 +318,7 @@ export const PACKS = {
     id: "tree-planting", title: "가로수 심기 — 간격 수와 나무 수",
     recall: { figure: () => figRoad(false), text: "곧은 길의 처음과 끝에 모두 심으면 나무가 간격보다 1그루 많습니다.", ask: "간격이 6곳이면 나무는?", options: ["6그루", "7그루", "5그루"], answer: 1, why: "양 끝이 하나씩 더해져 간격 + 1이에요.", hint: "간격 + 1" },
     explore: [["board", "book-07/closed-loop-planting"], ["drill", "gaps", "간격 세기 연습"]],
-    proofs: [],
+    proofs: [["tree-gaps", "길 처음과 끝에 나무를 심으면 왜 간격 수보다 한 그루가 많을까"]],
     summary: {
       figure: figDots,
       terms: [["간격 수", "길이 ÷ 간격"]],

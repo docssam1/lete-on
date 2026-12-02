@@ -8,6 +8,11 @@ const BOOKS = {
   g4: { name: "G4", title: "도형의 복원과 측정", v: "20261129b" },
   g5: { name: "G5", title: "도형의 넓이와 비", v: "20261129b" },
   c3: { name: "3과정", title: "3과정 기하", v: "20261129q" },   // 3과정(N20)에만 있는 성질 — 반원·내접사각형·사다리꼴 대각선·피타고라스
+  a1: { name: "A1", title: "양팔저울과 규칙찾기", v: "20261202a" },   // 2과정 대수(원장 2026-12-02 「다 진행해」) — 칸·바둑돌·저울로 따지기
+  a2: { name: "A2", title: "복제수와 님게임", v: "20261202a" },
+  a3: { name: "A3", title: "규칙성과 수열", v: "20261202a" },
+  a4: { name: "A4", title: "마방진, 복면산과 비", v: "20261202a" },
+  a5: { name: "A5", title: "소인수분해와 비", v: "20261202a" },   // 3과정(N20)에만 있는 성질 — 반원·내접사각형·사다리꼴 대각선·피타고라스
 };
 const q = new URLSearchParams(location.search);
 const book = BOOKS[q.get("book")] ? q.get("book") : "g1";

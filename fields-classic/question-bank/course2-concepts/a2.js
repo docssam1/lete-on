@@ -234,7 +234,7 @@ export const PACKS = {
     id: "square-numbers", title: "사각수와 제곱수",
     recall: { figure: figGnomon(4), text: "같은 수를 두 번 곱한 수를 제곱수라 합니다. 점을 정사각형으로 늘어놓은 개수와 같아 사각수라고도 합니다. 한 층 커질 때마다 ㄱ자 모양으로 홀수만큼 둘러 붙입니다.", ask: "다음 정사각형(5 × 5)의 점은 몇 개?", options: ["25", "10", "55"], answer: 0, why: "다섯 줄에 다섯 개씩이에요.", hint: "5 × 5" },
     explore: [["drill", "square", "사각수 연습"]],
-    proofs: [],
+    proofs: [["a3/odd-squares", "1부터 홀수를 차례로 더하면 왜 제곱수가 될까"]],
     summary: {
       figure: figGnomon(4, true),
       terms: [["사각수", "1, 4, 9, 16 … — 정사각형으로 늘어놓을 수 있는 수"]],
@@ -318,7 +318,7 @@ export const PACKS = {
     id: "calendar-weekday", title: "달력과 요일 — 7로 나눈 나머지",
     recall: { figure: figWeek, text: "같은 요일은 7일마다 돌아옵니다.", ask: "화요일에서 14일 뒤는?", options: ["화요일", "수요일", "목요일"], answer: 0, why: "14는 7의 배수예요.", hint: "7 × 2" },
     explore: [["board", "book-07/calendar-next-month-source"], ["drill", "calendar", "달력 연습"]],
-    proofs: [],
+    proofs: [["calendar-sevens", "며칠 뒤의 요일은 왜 7로 나눈 나머지로 알 수 있을까"]],
     summary: {
       figure: figMonth({ column: 0 }),
       terms: [["며칠 뒤", "오늘을 빼고 센 날 수"]],
