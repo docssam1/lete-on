@@ -2223,13 +2223,16 @@
     if (Math.abs(mark.angle - 66) > 1e-6 || Math.abs(adjacent - 114) > 1e-6) throw new Error("예제 2-3의 실제 교점 각이 66도와 114도가 아닙니다.");
     return `<svg class="geometry-diagram source42-regular-meet-intersection" viewBox="0 0 240 168" data-source42-polygon-diagram="pentagon-inside-hexagon-intersection" data-polygon-sides="5,6" data-shared-edge="A-B" data-angle="66" data-adjacent-angle="114" data-angle-rays="144,210" data-marked-vertex="Q" data-marked-vertex-coordinate="${pointText(q)}" data-intersection-segments="pentagon-4-3;hexagon-4-2" aria-label="같은 윗변 아래에 겹쳐진 정육각형과 정오각형의 실제 교점 각"><polygon points="${hexagon.map(pointText).join(" ")}" style="fill:#e6f2fb"/><polygon points="${pentagon.map(pointText).join(" ")}" style="fill:#fff4d6"/>${source42Line(hexagon[4], hexagon[2])}${mark.markup}<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3"/></svg>`;
   };
-  const source42OctagonIntersectionSvg = ({ mission = false } = {}) => {
+  // 2026-12-02: Mission 1 고정 3문항용으로 두 대각선(chords)·㉠의 두 반직선(rays)·각(angle)을 받는다. 기본값은 원문(V6-V0, V7-V1, 135°).
+  const source42OctagonIntersectionSvg = ({ mission = false, chords = [[6, 0], [7, 1]], rays = [6, 1], angle = 135, angleLabel = "아래쪽 둔각" } = {}) => {
     const points = Array.from({ length: 8 }, (_, index) => polar(120, 84, 62, index * 45 - 22.5));
     if (mission) {
-      const x = source42LineIntersection(points[6], points[0], points[7], points[1]);
-      const mark = source42AngleMark({ vertex: x, first: points[6], second: points[1], label: "㉠", radius: 15, name: "V6-X-V1" });
-      if (Math.abs(mark.angle - 135) > 1e-6) throw new Error("Mission 1의 좌표 각이 135도가 아닙니다.");
-      return `<svg class="geometry-diagram source42-octagon-diagonals" viewBox="0 0 240 168" data-source42-polygon-diagram="regular-octagon-two-diagonals" data-polygon-sides="8" data-angle="135" data-adjacent-angle="45" data-angle-rays="V6-X,V1-X" data-marked-vertex="X:${pointText(x)}" data-intersection-segments="V6-V0;V7-V1" aria-label="정팔각형의 두 대각선이 만나는 곳의 아래쪽 둔각"><polygon points="${points.map(pointText).join(" ")}" style="fill:#f8fbfd"/>${source42Line(points[6], points[0])}${source42Line(points[7], points[1])}${mark.markup}<circle cx="${x[0].toFixed(1)}" cy="${x[1].toFixed(1)}" r="3"/></svg>`;
+      const [[a, b], [c, d]] = chords;
+      const [first, second] = rays;
+      const x = source42LineIntersection(points[a], points[b], points[c], points[d]);
+      const mark = source42AngleMark({ vertex: x, first: points[first], second: points[second], label: "㉠", radius: 15, name: `V${first}-X-V${second}` });
+      if (Math.abs(mark.angle - angle) > 1e-6) throw new Error(`Mission 1의 좌표 각이 ${angle}도가 아닙니다.`);
+      return `<svg class="geometry-diagram source42-octagon-diagonals" viewBox="0 0 240 168" data-source42-polygon-diagram="regular-octagon-two-diagonals" data-polygon-sides="8" data-angle="${angle}" data-adjacent-angle="${180 - angle}" data-angle-rays="V${first}-X,V${second}-X" data-marked-vertex="X:${pointText(x)}" data-intersection-segments="V${a}-V${b};V${c}-V${d}" aria-label="정팔각형의 두 대각선이 만나는 곳의 ${angleLabel}"><polygon points="${points.map(pointText).join(" ")}" style="fill:#f8fbfd"/>${source42Line(points[a], points[b])}${source42Line(points[c], points[d])}${mark.markup}<circle cx="${x[0].toFixed(1)}" cy="${x[1].toFixed(1)}" r="3"/></svg>`;
     }
     const g = points[0], r = points[2], d = points[3], m = points[4], n = points[6];
     const b = source42LineIntersection(g, m, n, d);
@@ -2320,13 +2323,26 @@
     const reflexLabel = source42Offset(notch, source42Direction(smallBisector, notch), 20);
     return `<svg class="geometry-diagram source42-triangle-lattice" viewBox="0 0 240 168" data-source42-polygon-diagram="concave-triangular-lattice" data-unit-edge-cm="2" data-boundary-directions="${steps.map(([direction]) => direction).join(",")}" data-boundary-direction-lengths="${steps.map(([, length]) => length).join(",")}" data-boundary-vertices="${vertices.slice(0, -1).map(pointText).join(";")}" data-unit-triangles="12" data-perimeter-unit-edges="12" data-concave-vertex-index="2" data-concave-interior-angle="240" data-internal-grid-visible="false" data-reflex-arc-side="inside" aria-label="한 변이 2센티미터인 정삼각형 조각으로 만든 원문 오목 도형"><polygon points="${vertices.map(pointText).join(" ")}" style="fill:#f8fbfd;stroke:#174866;stroke-width:2.5"/><path d="${reflexArc}" fill="none" style="stroke:#b45309;stroke-width:2.5" data-reflex-angle="240"/><text x="${reflexLabel[0].toFixed(1)}" y="${reflexLabel[1].toFixed(1)}">㉠</text></svg>`;
   };
-  const source42ParallelogramTilingSvg = () => `<svg class="geometry-diagram source42-parallelogram-tiling" viewBox="0 0 280 168" data-source42-polygon-diagram="trapezoid-parallelogram-area" data-small-bases="3,6" data-small-side="3" data-small-angle="60" data-target-base="36" data-target-side="9" aria-label="사다리꼴 조각과 평행사변형"><polygon points="24,116 92,116 76,68 40,68" style="fill:#e6f2fb"/><text x="52" y="62">3cm</text><text x="49" y="134">6cm</text><text x="18" y="92">3cm</text><text x="26" y="106">60°</text><text x="44" y="80">120°</text><text x="100" y="66" style="font-size:20px">➡</text><polygon points="142,116 250,116 230,56 122,56" style="fill:#e3e7ea"/><text x="140" y="68">120°</text><text x="154" y="108">60°</text><text x="180" y="137">36cm</text><text x="112" y="91">9cm</text></svg>`;
-  const source42RingPieceSvg = () => `<svg class="geometry-diagram source42-ring-piece" viewBox="0 0 280 168" data-source42-polygon-diagram="l-piece-ring" data-piece-area="3" data-target-outer-side="8" data-target-inner-side="4" data-target-area="48" aria-label="ㄴ자 조각과 테두리 모양"><path d="M 22 104 L 22 60 L 44 60 L 44 82 L 66 82 L 66 104 Z" style="fill:#e6f2fb"/><text x="39" y="124">넓이 3</text><text x="98" y="90" style="font-size:20px">➡</text><path d="M 132 32 H 244 V 144 H 132 Z M 160 60 V 116 H 216 V 60 Z" fill-rule="evenodd" style="fill:#fff4d6"/><text x="176" y="53">8cm</text><text x="219" y="93">4cm</text></svg>`;
-  const source42DominoCountSvg = () => `<svg class="geometry-diagram source42-domino-count" viewBox="0 0 280 168" data-source42-polygon-diagram="eight-domino-rectangle" data-piece-cells="2x1" data-piece-count="8" data-target-rows="2" data-target-cols="8" data-distinct-tilings="34" aria-label="같은 직사각형 조각 여덟 개와 직사각형 모눈"><rect x="46" y="60" width="18" height="36" style="fill:none"/><line x1="46" y1="78" x2="64" y2="78" stroke-dasharray="3 3"/><g>${Array.from({ length: 16 }, (_, index) => { const row = Math.floor(index / 8), col = index % 8; return `<rect x="108" y="60" width="18" height="18" transform="translate(${col * 18} ${row * 18})"/>`; }).join("")}</g><rect x="108" y="60" width="144" height="36" style="fill:none;stroke-width:3"/></svg>`;
-  const source42FiveDominoBoardSvg = () => {
+  // 2026-12-02: 평면 덮기 Mission 4 고정 3문항용으로 큰 평행사변형의 밑변·옆변(cm)을 받는다. 기본값(36, 9)은 원문과 같은 좌표다.
+  const source42ParallelogramTilingSvg = (targetBase = 36, targetSide = 9) => {
+    const width = targetBase * 3, height = 60 * targetSide / 9, dx = 20 * targetSide / 9, top = 116 - height;
+    const n = value => Number(value.toFixed(1));
+    return `<svg class="geometry-diagram source42-parallelogram-tiling" viewBox="0 0 280 168" data-source42-polygon-diagram="trapezoid-parallelogram-area" data-small-bases="3,6" data-small-side="3" data-small-angle="60" data-target-base="${targetBase}" data-target-side="${targetSide}" aria-label="사다리꼴 조각과 평행사변형"><polygon points="24,116 92,116 76,68 40,68" style="fill:#e6f2fb"/><text x="52" y="62">3cm</text><text x="49" y="134">6cm</text><text x="18" y="92">3cm</text><text x="26" y="106">60°</text><text x="44" y="80">120°</text><text x="100" y="66" style="font-size:20px">➡</text><polygon points="142,116 ${n(142 + width)},116 ${n(142 + width - dx)},${n(top)} ${n(142 - dx)},${n(top)}" style="fill:#e3e7ea"/><text x="${n(142 - dx + 18)}" y="${n(top + 12)}">120°</text><text x="154" y="108">60°</text><text x="${n(142 + width / 2 - 16)}" y="137">${targetBase}cm</text><text x="${n(142 - dx - 10)}" y="${n(116 - height / 2 + 5)}">${targetSide}cm</text></svg>`;
+  };
+  // 2026-12-02: 평면 덮기 Mission 5 고정 3문항용으로 테두리의 바깥·안쪽 정사각형 한 변(cm)을 받는다. 기본값(8, 4)은 원문과 같은 좌표다.
+  const source42RingPieceSvg = (outerSide = 8, innerSide = 4) => {
+    const scale = 112 / outerSide, band = (outerSide - innerSide) / 2 * scale, inner = innerSide * scale;
+    const n = value => Number(value.toFixed(1));
+    const innerLabelX = band >= 26 ? 132 + band + inner + 3 : 132 + band + inner - 26;
+    return `<svg class="geometry-diagram source42-ring-piece" viewBox="0 0 280 168" data-source42-polygon-diagram="l-piece-ring" data-piece-area="3" data-target-outer-side="${outerSide}" data-target-inner-side="${innerSide}" data-target-area="${outerSide * outerSide - innerSide * innerSide}" aria-label="ㄴ자 조각과 테두리 모양"><path d="M 22 104 L 22 60 L 44 60 L 44 82 L 66 82 L 66 104 Z" style="fill:#e6f2fb"/><text x="39" y="124">넓이 3</text><text x="98" y="90" style="font-size:20px">➡</text><path d="M 132 32 H 244 V 144 H 132 Z M ${n(132 + band)} ${n(32 + band)} V ${n(32 + band + inner)} H ${n(132 + band + inner)} V ${n(32 + band)} Z" fill-rule="evenodd" style="fill:#fff4d6"/><text x="176" y="${n(32 + band * 0.75)}">${outerSide}cm</text><text x="${n(innerLabelX)}" y="93">${innerSide}cm</text></svg>`;
+  };
+  // 2026-12-02: 평면 덮기 Mission 6 고정 3문항용으로 조각 길이(칸)를 받는다. 조각 8장, 모눈은 세로 (조각 길이)칸 × 가로 8칸. 기본값 2는 원문과 같다.
+  const source42DominoCountSvg = (pieceLength = 2, distinctTilings = 34) => `<svg class="geometry-diagram source42-domino-count" viewBox="0 0 280 168" data-source42-polygon-diagram="${pieceLength === 2 ? "eight-domino-rectangle" : `eight-bar-${pieceLength}x8-rectangle`}" data-piece-cells="${pieceLength}x1" data-piece-count="8" data-target-rows="${pieceLength}" data-target-cols="8" data-distinct-tilings="${distinctTilings}" aria-label="같은 직사각형 조각 여덟 개와 직사각형 모눈"><rect x="46" y="60" width="18" height="${18 * pieceLength}" style="fill:none"/>${Array.from({ length: pieceLength - 1 }, (_, index) => `<line x1="46" y1="${78 + index * 18}" x2="64" y2="${78 + index * 18}" stroke-dasharray="3 3"/>`).join("")}<g>${Array.from({ length: 8 * pieceLength }, (_, index) => { const row = Math.floor(index / 8), col = index % 8; return `<rect x="108" y="60" width="18" height="18" transform="translate(${col * 18} ${row * 18})"/>`; }).join("")}</g><rect x="108" y="60" width="144" height="${18 * pieceLength}" style="fill:none;stroke-width:3"/></svg>`;
+  // 2026-12-02: 평면 덮기 예제 3-4 고정 3문항용으로 조각 길이(칸)를 받는다. 조각 5개, 모눈은 세로 (조각 길이)칸 × 가로 5칸. 기본값 2는 원문과 같다.
+  const source42FiveDominoBoardSvg = (pieceLength = 2, exhaustiveCount = 8) => {
     const cell = 24;
-    const board = Array.from({ length: 10 }, (_, index) => `<rect x="110" y="54" width="${cell}" height="${cell}" transform="translate(${(index % 5) * cell} ${Math.floor(index / 5) * cell})"/>`).join("");
-    return `<svg class="geometry-diagram source42-five-domino-board" viewBox="0 0 280 168" data-source42-polygon-diagram="five-domino-2x5-board" data-rows="2" data-cols="5" data-tile="1x2" data-tile-count="5" data-exhaustive-count="8" aria-label="가로 5칸 세로 2칸 모눈과 1칸 2칸 직사각형 조각"><rect x="44" y="54" width="24" height="48" style="fill:none"/><line x1="44" y1="78" x2="68" y2="78" stroke-dasharray="3 3"/><g>${board}</g><rect x="110" y="54" width="120" height="48" style="fill:none;stroke-width:3"/></svg>`;
+    const board = Array.from({ length: 5 * pieceLength }, (_, index) => `<rect x="110" y="54" width="${cell}" height="${cell}" transform="translate(${(index % 5) * cell} ${Math.floor(index / 5) * cell})"/>`).join("");
+    return `<svg class="geometry-diagram source42-five-domino-board" viewBox="0 0 280 168" data-source42-polygon-diagram="${pieceLength === 2 ? "five-domino-2x5-board" : `five-bar-${pieceLength}x5-board`}" data-rows="${pieceLength}" data-cols="5" data-tile="1x${pieceLength}" data-tile-count="5" data-exhaustive-count="${exhaustiveCount}" aria-label="가로 5칸 세로 ${pieceLength}칸 모눈과 1칸 ${pieceLength}칸 직사각형 조각"><rect x="44" y="54" width="24" height="${cell * pieceLength}" style="fill:none"/>${Array.from({ length: pieceLength - 1 }, (_, index) => `<line x1="44" y1="${78 + index * cell}" x2="68" y2="${78 + index * cell}" stroke-dasharray="3 3"/>`).join("")}<g>${board}</g><rect x="110" y="54" width="120" height="${cell * pieceLength}" style="fill:none;stroke-width:3"/></svg>`;
   };
   const source42RhombiSvg = () => {
     const lozenge = (x, y, index) => `<g data-rhombus-index="${index}" data-triangular-cells="${index * 2},0;${index * 2 + 1},0"><polygon points="${x},${y + 34} ${x + 20},${y} ${x + 60},${y} ${x + 40},${y + 34}" style="fill:#e6f2fb"/><line x1="${x + 20}" y1="${y}" x2="${x + 40}" y2="${y + 34}"/></g>`;
@@ -12534,7 +12550,7 @@
       const priceText = labels.map((label, index) => `${label}빵 ${prices[index].toLocaleString()}원`).join(", ");
       return result(`오늘 판매한 빵의 수를 나타낸 막대그래프입니다. 한 개의 가격이 ${priceText}일 때 전체 판매 금액을 구하세요.${barChartSvg({ labels, values: counts, step: 5, unit: "개" })}`, answer, `${counts.map((count, index) => `${count} × ${prices[index].toLocaleString()}`).join(" + ")} = ${answer.toLocaleString()}원이므로 전체 판매 금액은 ${answer.toLocaleString()}원입니다.`);
     },
-    lineGraphUnderstanding({ rng, level, variant = 0 }) {
+    lineGraphUnderstanding({ rng, level, variant = 0, pool = 0 }) {
       const sourceEvidence = (sourceItemId, values, extra = "") => `<span hidden data-source42-line-item="${sourceItemId}" data-source42-values="${values.join(",")}" ${extra}></span>`;
       if (variant === 0) {
         const commandSets = [
@@ -12584,8 +12600,12 @@
       }
       if (variant === 3) {
         // 책 예제 1-3처럼 꺾은선그래프의 7~9월은 가리고, 7월은 막대그래프의 나에서 읽습니다(두 그래프의 7월 값은 같음).
-        const july = [20000, 17500, 12500];
-        const values = [14500, 13000, 17500, 16500, 15500];
+        // pool 0 원문, pool 1·2는 같은 구조(나의 7월 값은 막대그래프에서 읽고 8·9월 합과 차로 9월을 구함)에서 수만 바꿈. 세로축 끝은 가린 7월 값보다 크게 둡니다.
+        const { july, values, minValue, maxValue } = [
+          { july: [20000, 17500, 12500], values: [14500, 13000, 17500, 16500, 15500], minValue: 12000, maxValue: 18000 },
+          { july: [15000, 22500, 17500], values: [20000, 21500, 22500, 22000, 20500], minValue: 19000, maxValue: 23000 },
+          { july: [12500, 15000, 20000], values: [13500, 14000, 15000, 16500, 16000], minValue: 13000, maxValue: 17000 }
+        ][pool];
         if (july[1] !== values[2]) throw new Error("막대그래프와 꺾은선그래프의 나 7월 입장객 수가 다릅니다.");
         const hidden = [2, 3, 4];
         const total = values.reduce((sum, value) => sum + value, 0);
@@ -12594,34 +12614,44 @@
         const answer = (total - knownSum - decrease) / 2;
         if (answer !== values[4]) throw new Error("9월 입장객 수 계산이 그래프 값과 다릅니다.");
         const bar = barChartSvg({ title: "물놀이장별 7월 입장객 수", labels: ["가", "나", "다"], values: july, step: 2500, unit: "명" });
-        const line = lineChartSvg({ title: "나 물놀이장의 월별 입장객 수", labels: ["5월", "6월", "7월", "8월", "9월"], series: [{ name: "나 입장객", values, hidden }], step: 500, unit: "명", xAxis: "월", minValue: 12000, maxValue: 18000 }); // 세로축 끝이 가린 7월 값(17500)과 같아 보이지 않게 18000까지
+        const line = lineChartSvg({ title: "나 물놀이장의 월별 입장객 수", labels: ["5월", "6월", "7월", "8월", "9월"], series: [{ name: "나 입장객", values, hidden }], step: 500, unit: "명", xAxis: "월", minValue, maxValue }); // 세로축 끝이 가린 7월 값(17500)과 같아 보이지 않게 18000까지
         return result(`왼쪽은 세 물놀이장의 7월 입장객 수를 나타낸 막대그래프이고, 오른쪽은 나 물놀이장의 5월부터 9월까지 입장객 수를 나타낸 꺾은선그래프입니다. 오른쪽 그래프의 7월, 8월, 9월은 가려져 있습니다. 나 물놀이장의 5월부터 9월까지 입장객 수의 합은 ${total.toLocaleString()}명이고, 9월은 8월보다 ${decrease.toLocaleString()}명 줄었습니다. 나 물놀이장의 9월 입장객 수를 구하세요.${bar}${line}${sourceEvidence("4-2-u5-e1-example-1-3", values, `data-source42-total="${total}" data-source42-decrease="${decrease}" data-source42-hidden="${hidden.join(",")}" data-source42-bar="${july.join(",")}"`)}`, answer, `오른쪽 그래프에서 5월은 ${values[0].toLocaleString()}명, 6월은 ${values[1].toLocaleString()}명이고, 7월은 왼쪽 막대그래프의 나에서 ${july[1].toLocaleString()}명입니다. 8월과 9월의 합은 ${total.toLocaleString()} - (${values[0].toLocaleString()} + ${values[1].toLocaleString()} + ${july[1].toLocaleString()}) = ${(total - knownSum).toLocaleString()}명입니다. 9월은 8월보다 ${decrease.toLocaleString()}명 적으므로 9월은 (${(total - knownSum).toLocaleString()} - ${decrease.toLocaleString()}) ÷ 2 = ${answer.toLocaleString()}명입니다.`);
       }
       if (variant === 4) {
         const labels = ["1년", "2년", "3년", "4년", "5년", "6년"];
+        // pool 0 원문, pool 1·2는 해마다 가장 많이 늘어난 지역이 하나로 정해지도록 생산량만 바꿈(verify.py에서 해마다 확인).
         const series = [
-          { name: "가", values: [8000, 10000, 10000, 14000, 12000, 14000] },
-          { name: "나", values: [10000, 10000, 14000, 14000, 16000, 14000] },
-          { name: "다", values: [6000, 10000, 8000, 10000, 10000, 14000] }
-        ];
+          [[8000, 10000, 10000, 14000, 12000, 14000], [10000, 10000, 14000, 14000, 16000, 14000], [6000, 10000, 8000, 10000, 10000, 14000]],
+          [[6000, 8000, 12000, 12000, 14000, 16000], [8000, 12000, 12000, 14000, 14000, 18000], [10000, 10000, 12000, 16000, 14000, 16000]],
+          [[8000, 10000, 10000, 14000, 14000, 16000], [12000, 12000, 14000, 16000, 18000, 22000], [4000, 8000, 12000, 12000, 16000, 18000]]
+        ][pool].map((values, index) => ({ name: ["가", "나", "다"][index], values }));
         const counts = [0, 0, 0];
+        const winners = [];
         for (let year = 1; year < labels.length; year += 1) {
           const increases = series.map(item => item.values[year] - item.values[year - 1]);
           const maximum = Math.max(...increases);
           if (increases.filter(value => value === maximum).length !== 1) throw new Error("해마다 가장 많이 늘어난 지역은 하나여야 합니다.");
           counts[increases.indexOf(maximum)] += 1;
+          winners.push(series[increases.indexOf(maximum)].name);
         }
         const answer = series.map((item, index) => `${item.name} ${counts[index] * 1000}만원`).join(", ");
         const chart = lineChartSvg({ title: "사과 생산량", labels, series, step: 2000, unit: "상자", xAxis: "해", minValue: 4000 });
-        return result(`세 지역의 사과 생산량을 6년 동안 조사했습니다. 전해보다 생산량이 가장 많이 늘어난 지역에 해마다 1000만원을 지원합니다. 5년 동안 가, 나, 다 지역이 받은 지원금을 각각 구하세요.${chart}${sourceEvidence("4-2-u5-e1-example-1-4", series.flatMap(item => item.values), `data-source42-wins="${counts.join(",")}"`)}`, answer, `해마다 증가량을 비교하면 가장 많이 늘어난 지역은 차례로 다, 나, 가, 나, 다입니다. 따라서 가는 ${counts[0] * 1000}만원, 나는 ${counts[1] * 1000}만원, 다는 ${counts[2] * 1000}만원을 받습니다.`);
+        return result(`세 지역의 사과 생산량을 6년 동안 조사했습니다. 전해보다 생산량이 가장 많이 늘어난 지역에 해마다 1000만원을 지원합니다. 5년 동안 가, 나, 다 지역이 받은 지원금을 각각 구하세요.${chart}${sourceEvidence("4-2-u5-e1-example-1-4", series.flatMap(item => item.values), `data-source42-wins="${counts.join(",")}"`)}`, answer, `해마다 증가량을 비교하면 가장 많이 늘어난 지역은 차례로 ${winners.join(", ")}입니다. 따라서 가는 ${counts[0] * 1000}만원, 나는 ${counts[1] * 1000}만원, 다는 ${counts[2] * 1000}만원을 받습니다.`);
       }
       if (variant === 5) {
-        const values = [52, 54, 56, 60, 56, 60, 66];
+        // pool 0 원문, pool 1·2는 금·토·일 관계(토=금+□, 일=토+□)와 배출량만 바꿈.
+        const { values, minValue } = [
+          { values: [52, 54, 56, 60, 56, 60, 66], minValue: 50 },
+          { values: [44, 48, 46, 50, 48, 54, 58], minValue: 40 },
+          { values: [62, 60, 64, 66, 62, 70, 72], minValue: 60 }
+        ][pool];
+        const satMore = values[5] - values[4];
+        const sunMore = values[6] - values[5];
         const total = values.reduce((sum, value) => sum + value, 0);
         const hidden = [4, 5, 6];
-        const chart = lineChartSvg({ title: "음식물 쓰레기 배출량", labels: ["월", "화", "수", "목", "금", "토", "일"], series: [{ name: "배출량", values, hidden }], step: 2, unit: "kg", xAxis: "요일", minValue: 50 });
+        const chart = lineChartSvg({ title: "음식물 쓰레기 배출량", labels: ["월", "화", "수", "목", "금", "토", "일"], series: [{ name: "배출량", values, hidden }], step: 2, unit: "kg", xAxis: "요일", minValue });
         const answer = hidden.map(index => values[index]).join(", ");
-        return result(`한 주의 음식물 쓰레기 배출량은 모두 ${total}kg입니다. 토요일은 금요일보다 4kg 많고, 일요일은 토요일보다 6kg 많습니다. 그래프에서 가려진 금요일, 토요일, 일요일의 배출량을 차례로 구하세요.${chart}${sourceEvidence("4-2-u5-e1-mission-1", values, `data-source42-hidden="${hidden.join(",")}" data-source42-total="${total}"`)}`, answer, `월요일부터 목요일까지의 합은 ${values.slice(0, 4).reduce((sum, value) => sum + value, 0)}kg입니다. 금요일을 □kg이라 하면 □ + (□+4) + (□+10) = ${values.slice(4).reduce((sum, value) => sum + value, 0)}입니다. 따라서 금요일 ${values[4]}kg, 토요일 ${values[5]}kg, 일요일 ${values[6]}kg입니다.`);
+        return result(`한 주의 음식물 쓰레기 배출량은 모두 ${total}kg입니다. 토요일은 금요일보다 ${satMore}kg 많고, 일요일은 토요일보다 ${sunMore}kg 많습니다. 그래프에서 가려진 금요일, 토요일, 일요일의 배출량을 차례로 구하세요.${chart}${sourceEvidence("4-2-u5-e1-mission-1", values, `data-source42-hidden="${hidden.join(",")}" data-source42-total="${total}"`)}`, answer, `월요일부터 목요일까지의 합은 ${values.slice(0, 4).reduce((sum, value) => sum + value, 0)}kg입니다. 금요일을 □kg이라 하면 □ + (□+${satMore}) + (□+${satMore + sunMore}) = ${values.slice(4).reduce((sum, value) => sum + value, 0)}입니다. 따라서 금요일 ${values[4]}kg, 토요일 ${values[5]}kg, 일요일 ${values[6]}kg입니다.`);
       }
       if (variant === 6) {
         const monthly = [800, 1000, 1400, 900];
@@ -12634,8 +12664,12 @@
       }
       if (variant === 7) {
         const labels = ["2013", "2014", "2015", "2016", "2017"];
-        const tourists = [400, 380, 500, 520, 420];
-        const revenue = [520, 600, 720, 680, 520];
+        // pool 0 원문(2016년), pool 1·2는 관광객은 늘고 수입은 준 해가 하나(2015년·2017년)가 되도록 자료만 바꿈.
+        const [tourists, revenue] = [
+          [[400, 380, 500, 520, 420], [520, 600, 720, 680, 520]],
+          [[420, 400, 460, 440, 500], [580, 620, 560, 600, 640]],
+          [[360, 340, 400, 380, 440], [600, 580, 620, 680, 600]]
+        ][pool];
         const candidates = labels.map((_, index) => index).filter(index => index > 0 && tourists[index] > tourists[index - 1] && revenue[index] < revenue[index - 1]);
         if (candidates.length !== 1) throw new Error("관광객은 늘고 관광 수입은 줄어든 해가 하나여야 합니다.");
         const [target] = candidates;
@@ -12662,11 +12696,14 @@
       if (variant === 9) {
         const labels = ["6", "8", "10", "12"];
         const xValues = [6, 8, 10, 12];
-        const iceCream = [310, 330, 310, 230];
-        const chocolate = [230, 250, 210, 310];
-        const septemberIceCream = 320;
-        const septemberChocolate = 230;
-        const prices = [700, 600];
+        // pool 0 원문, pool 1·2는 판매량과 가격만 바꿈(9월은 그대로 8월과 10월의 정확한 중간, 중간값도 눈금 위).
+        const { iceCream, chocolate, prices } = [
+          { iceCream: [310, 330, 310, 230], chocolate: [230, 250, 210, 310], prices: [700, 600] },
+          { iceCream: [280, 300, 340, 260], chocolate: [240, 280, 220, 300], prices: [800, 500] },
+          { iceCream: [250, 290, 330, 270], chocolate: [210, 270, 250, 310], prices: [600, 500] }
+        ][pool];
+        const septemberIceCream = (iceCream[1] + iceCream[2]) / 2;
+        const septemberChocolate = (chocolate[1] + chocolate[2]) / 2;
         const answer = septemberIceCream * prices[0] - septemberChocolate * prices[1];
         const chart = lineChartSvg({ title: "아이스크림과 초콜릿 판매량",
           labels,
@@ -12687,103 +12724,133 @@
       }
       throw new Error("검수 대기인 꺾은선그래프의 이해 유형입니다.");
     },
-    lineGraphApplication({ rng, level, variant = 0 }) {
+    lineGraphApplication({ rng, level, variant = 0, pool = 0 }) {
       void rng;
       void level;
       const sourceEvidence = (sourceItemId, values, extra = "") => `<span hidden data-source42-line-item="${sourceItemId}" data-source42-values="${values.join(",")}" ${extra}></span>`;
       if (variant === 1) {
-        const xValues = [0, 20, 40, 60, 80, 100, 120, 140, 160];
-        const values = [0, 20, 0, 20, 0, 20, 0, 20, 0];
-        const targetSeconds = 150;
-        const period = 40;
-        const distance = 20;
+        // pool 0 원문, pool 1·2는 두 지점 사이 거리·왕복 시간·물은 시각만 바꿈(그래프는 같은 꼴: 반 왕복마다 꼭짓점).
+        const { distance, period, targetSeconds, step } = [
+          { distance: 20, period: 40, targetSeconds: 150, step: 10 },
+          { distance: 30, period: 60, targetSeconds: 200, step: 10 },
+          { distance: 25, period: 50, targetSeconds: 190, step: 5 }
+        ][pool];
+        const xValues = Array.from({ length: 9 }, (_, index) => index * period / 2);
+        const values = xValues.map((_, index) => index % 2 ? distance : 0);
         const withinPeriod = targetSeconds % period;
         const fromGa = withinPeriod <= distance ? withinPeriod : period - withinPeriod;
         const fromNa = distance - fromGa;
-        const answer = `나, ${fromNa}m`;
-        const chart = lineChartSvg({ title: "가 지점과 공 사이의 거리", labels: xValues.map(String), xValues, series: [{ name: "가 지점에서 공까지의 거리", values }], step: 10, unit: "m", xAxis: "시간(초)" });
-        if (targetSeconds - withinPeriod !== 120 || fromGa !== 10 || fromNa !== 10) throw new Error("왕복 공의 위치 계산이 다릅니다.");
-        return result(`가와 나 지점 사이의 거리는 ${distance}m입니다. 공은 가에서 출발해 ${period}초마다 같은 길을 왕복합니다. 그래프를 보고 ${targetSeconds}초일 때 공이 어느 지점에서 출발했으며 그 지점에서 몇 m 떨어져 있는지 쓰세요.${chart}${sourceEvidence("4-2-u5-e2-example-2-1", values, `data-source42-x-values="${xValues.join(",")}" data-source42-period="${period}" data-source42-target="${targetSeconds}" data-source42-from-ga="${fromGa}" data-source42-from-na="${fromNa}"`)}`, answer, `${targetSeconds}초는 120초 뒤 30초가 지난 때입니다. 140초에 공은 나 지점에 도착한 뒤 되돌아옵니다. 따라서 ${targetSeconds}초에는 나 지점에서 ${fromNa}m 떨어져 있으므로 답은 ${answer}입니다.`);
+        const lastTurn = Math.floor(targetSeconds / (period / 2)) * (period / 2);
+        const departed = (lastTurn / (period / 2)) % 2 ? "나" : "가";
+        const answer = `${departed}, ${departed === "나" ? fromNa : fromGa}m`;
+        const chart = lineChartSvg({ title: "가 지점과 공 사이의 거리", labels: xValues.map(String), xValues, series: [{ name: "가 지점에서 공까지의 거리", values }], step, unit: "m", xAxis: "시간(초)" });
+        if (pool === 0 && (targetSeconds - withinPeriod !== 120 || fromGa !== 10 || fromNa !== 10)) throw new Error("왕복 공의 위치 계산이 다릅니다.");
+        return result(`가와 나 지점 사이의 거리는 ${distance}m입니다. 공은 가에서 출발해 ${period}초마다 같은 길을 왕복합니다. 그래프를 보고 ${targetSeconds}초일 때 공이 어느 지점에서 출발했으며 그 지점에서 몇 m 떨어져 있는지 쓰세요.${chart}${sourceEvidence("4-2-u5-e2-example-2-1", values, `data-source42-x-values="${xValues.join(",")}" data-source42-period="${period}" data-source42-target="${targetSeconds}" data-source42-from-ga="${fromGa}" data-source42-from-na="${fromNa}"`)}`, answer, `${targetSeconds}초는 ${targetSeconds - withinPeriod}초 뒤 ${withinPeriod}초가 지난 때입니다. ${lastTurn}초에 공은 ${departed} 지점에 도착한 뒤 되돌아옵니다. 따라서 ${targetSeconds}초에는 ${departed} 지점에서 ${departed === "나" ? fromNa : fromGa}m 떨어져 있으므로 답은 ${answer}입니다.`);
       }
       if (variant === 2) {
-        const xValues = [2006, 2007, 2008, 2009];
-        const sales = [350, 500, 400, 200];
-        const firstPrice = 100;
+        // pool 0 원문, pool 1·2는 연도·판매량·첫 해 가격만 바꿈(변화량은 모두 10의 배수).
+        const { xValues, sales, firstPrice, expected } = [
+          { xValues: [2006, 2007, 2008, 2009], sales: [350, 500, 400, 200], firstPrice: 100, expected: 85 },
+          { xValues: [2010, 2011, 2012, 2013], sales: [250, 400, 450, 200], firstPrice: 120, expected: 115 },
+          { xValues: [2016, 2017, 2018, 2019], sales: [450, 300, 400, 500], firstPrice: 130, expected: 135 }
+        ][pool];
         const changes = sales.slice(1).map((value, index) => value - sales[index]);
         const prices = [firstPrice];
         changes.forEach(change => prices.push(prices.at(-1) + change / 10));
         const answer = prices.at(-1);
         const chart = lineChartSvg({ title: "TV 판매량", labels: xValues.map(String), xValues, series: [{ name: "TV 판매량", values: sales }], step: 50, unit: "대", xAxis: "연도", minValue: 0 });
-        if (!changes.every(change => change % 10 === 0) || answer !== 85) throw new Error("TV 가격 변화량이 원문 계산과 다릅니다.");
+        if (!changes.every(change => change % 10 === 0) || answer !== expected) throw new Error("TV 가격 변화량이 원문 계산과 다릅니다.");
         return result(`어느 전자 대리점은 한 해 TV 판매량이 늘어나면 다음 해 가격을 늘어난 양의 1/10만 원만큼 올리고, 줄어들면 줄어든 양의 1/10만 원만큼 내립니다. ${xValues[0]}년 TV 가격이 ${firstPrice}만 원일 때 ${xValues.at(-1)}년 TV 가격을 구하세요.${chart}${sourceEvidence("4-2-u5-e2-example-2-2", sales, `data-source42-x-values="${xValues.join(",")}" data-source42-first-price="${firstPrice}" data-source42-changes="${changes.join(",")}" data-source42-prices="${prices.join(",")}"`)}`, answer, `판매량 변화는 ${changes.join("대, ")}대입니다. 가격은 ${prices.join("만 원, ")}만 원이 되므로 ${xValues.at(-1)}년 가격은 ${answer}만 원입니다.`);
       }
       if (variant === 3) {
-        const xValues = [0, 10, 30, 50];
-        const smallTank = [0, 200, 600, 600];
-        const largeTank = [200, 200, 200, 600];
+        // pool 0 원문, pool 1·2는 같은 꼴(작은 수조가 먼저 차고 멈춘 뒤 큰 수조가 따라 참)에서 시각·물의 양만 바꿈.
+        const { xValues, smallTank, largeTank, expected } = [
+          { xValues: [0, 10, 30, 50], smallTank: [0, 200, 600, 600], largeTank: [200, 200, 200, 600], expected: "10,50" },
+          { xValues: [0, 20, 30, 60], smallTank: [0, 300, 500, 500], largeTank: [300, 300, 300, 500], expected: "20,60" },
+          { xValues: [0, 5, 20, 40], smallTank: [0, 100, 400, 400], largeTank: [100, 100, 100, 400], expected: "5,40" }
+        ][pool];
         const sameTimes = xValues.filter((time, index) => smallTank[index] === largeTank[index]);
         const chart = lineChartSvg({ title: "시간에 따른 물의 양", labels: xValues.map(String), xValues, series: [{ name: "작은 수조", values: smallTank, lineWeight: "thick" }, { name: "큰 수조(작은 수조 제외)", values: largeTank, lineWeight: "thin" }], step: 100, unit: "L", xAxis: "시간(분)" });
-        if (sameTimes.join(",") !== "10,50") throw new Error("두 수조가 같은 시각이 하나로 정해지지 않습니다.");
+        if (sameTimes.join(",") !== expected) throw new Error("두 수조가 같은 시각이 하나로 정해지지 않습니다.");
         return result(`큰 수조에는 처음에 ${largeTank[0]}L의 물이 있고, 작은 수조에는 물이 없습니다. 작은 수조에 물을 넣을 때 작은 수조의 물의 양은 큰 수조의 물의 양에 포함하지 않습니다. 두 수조의 물의 양이 같은 때를 모두 구하세요.${chart}${sourceEvidence("4-2-u5-e2-example-2-3", [...smallTank, ...largeTank], `data-source42-x-values="${xValues.join(",")}" data-source42-same-times="${sameTimes.join(",")}" data-source42-line-weights="thick,thin"`)}`, `${sameTimes[0]}분, ${sameTimes[1]}분`, `그래프에서 두 선이 만나는 시각은 ${sameTimes[0]}분과 ${sameTimes[1]}분입니다. 따라서 두 수조의 물의 양이 같은 때는 ${sameTimes[0]}분, ${sameTimes[1]}분입니다.`);
       }
       if (variant === 5) {
+        // pool 0 원문, pool 1·2는 달린 거리·물은 시각(두 눈금의 정확한 중간)·연비만 바꿈.
+        const { carA, carB, targetTime, efficiency, expected } = [
+          { carA: [0, 120, 160, 240, 300], carB: [0, 60, 100, 200, 220], targetTime: 3.5, efficiency: [15, 14], expected: [270, 210, 18, 15, 3] },
+          { carA: [0, 80, 140, 220, 300], carB: [0, 100, 160, 240, 260], targetTime: 2.5, efficiency: [12, 8], expected: [180, 200, 15, 25, 10] },
+          { carA: [0, 100, 160, 240, 280], carB: [0, 60, 140, 180, 260], targetTime: 1.5, efficiency: [13, 20], expected: [130, 100, 10, 5, 5] }
+        ][pool];
         const xValues = [0, 1, 2, 3, 4];
-        const carA = [0, 120, 160, 240, 300];
-        const carB = [0, 60, 100, 200, 220];
-        const targetTime = 3.5;
-        const aDistance = 240 + (300 - 240) / 2;
-        const bDistance = 200 + (220 - 200) / 2;
-        const fuel = [aDistance / 15, bDistance / 14];
+        const before = Math.floor(targetTime);
+        const aDistance = carA[before] + (carA[before + 1] - carA[before]) / 2;
+        const bDistance = carB[before] + (carB[before + 1] - carB[before]) / 2;
+        const fuel = [aDistance / efficiency[0], bDistance / efficiency[1]];
         const answer = Math.abs(fuel[0] - fuel[1]);
         const chart = lineChartSvg({ title: "달린 거리", labels: xValues.map(String), xValues, series: [{ name: "가 자동차", values: carA, lineWeight: "thick" }, { name: "나 자동차", values: carB, lineWeight: "thin" }], step: 20, unit: "km", xAxis: "시간(시간)", tickLabelEvery: 5 });
-        if (aDistance !== 270 || bDistance !== 210 || fuel[0] !== 18 || fuel[1] !== 15 || answer !== 3) throw new Error("자동차 연료 차 계산이 다릅니다.");
-        return result(`가와 나 자동차가 달린 거리를 나타낸 그래프입니다. 가 자동차는 휘발유 1L로 15km, 나 자동차는 휘발유 1L로 14km를 달립니다. ${targetTime}시간 뒤 두 자동차가 사용한 휘발유 양의 차를 구하세요.${chart}${sourceEvidence("4-2-u5-e2-mission-2", [...carA, ...carB], `data-source42-x-values="${xValues.join(",")}" data-source42-target-time="${targetTime}" data-source42-distances="${aDistance},${bDistance}" data-source42-fuel="${fuel.join(",")}" data-source42-line-weights="thick,thin"`)}`, answer, `${targetTime}시간은 3시간과 4시간의 정확한 중간입니다. 가 자동차는 ${aDistance}km를 달려 ${aDistance} ÷ 15 = ${fuel[0]}L, 나 자동차는 ${bDistance}km를 달려 ${bDistance} ÷ 14 = ${fuel[1]}L를 사용했습니다. 따라서 차는 ${answer}L입니다.`);
+        if ([aDistance, bDistance, ...fuel, answer].join(",") !== expected.join(",")) throw new Error("자동차 연료 차 계산이 다릅니다.");
+        return result(`가와 나 자동차가 달린 거리를 나타낸 그래프입니다. 가 자동차는 휘발유 1L로 ${efficiency[0]}km, 나 자동차는 휘발유 1L로 ${efficiency[1]}km를 달립니다. ${targetTime}시간 뒤 두 자동차가 사용한 휘발유 양의 차를 구하세요.${chart}${sourceEvidence("4-2-u5-e2-mission-2", [...carA, ...carB], `data-source42-x-values="${xValues.join(",")}" data-source42-target-time="${targetTime}" data-source42-distances="${aDistance},${bDistance}" data-source42-fuel="${fuel.join(",")}" data-source42-line-weights="thick,thin"`)}`, answer, `${targetTime}시간은 ${before}시간과 ${before + 1}시간의 정확한 중간입니다. 가 자동차는 ${aDistance}km를 달려 ${aDistance} ÷ ${efficiency[0]} = ${fuel[0]}L, 나 자동차는 ${bDistance}km를 달려 ${bDistance} ÷ ${efficiency[1]} = ${fuel[1]}L를 사용했습니다. 따라서 차는 ${answer}L입니다.`);
       }
       if (variant === 6) {
-        const xValues = [0, 5, 10, 15, 20];
-        const junyoung = [0, 600, 800, 1000, 1200];
-        const brother = [0, 300, 600, 900, 1200];
+        // pool 0 원문, pool 1·2는 병원까지 거리·뛴 시간·걷는 빠르기만 바꿈(두 사람은 같은 때 도착).
+        const { xValues, junyoung, brother, step, expected } = [
+          { xValues: [0, 5, 10, 15, 20], junyoung: [0, 600, 800, 1000, 1200], brother: [0, 300, 600, 900, 1200], step: 100, expected: [40, 30, 10] },
+          { xValues: [0, 5, 10, 15, 20], junyoung: [0, 400, 600, 800, 1000], brother: [0, 250, 500, 750, 1000], step: 50, expected: [40, 25, 5] },
+          { xValues: [0, 4, 8, 12, 16], junyoung: [0, 600, 800, 1000, 1200], brother: [0, 300, 600, 900, 1200], step: 100, expected: [50, 24, 8] }
+        ][pool];
         const walkingSpeed = (junyoung[2] - junyoung[1]) / (xValues[2] - xValues[1]);
         const walkOnlyTime = junyoung.at(-1) / walkingSpeed;
         const answer = walkOnlyTime - xValues.at(-1);
-        const chart = lineChartSvg({ title: "간 거리", labels: xValues.map(String), xValues, series: [{ name: "준영", values: junyoung, lineWeight: "thick" }, { name: "형", values: brother, lineWeight: "thin" }], step: 100, unit: "m", xAxis: "시간(분)", tickLabelEvery: 5 });
-        if (walkingSpeed !== 40 || walkOnlyTime !== 30 || answer !== 10) throw new Error("준영의 걷기 시간 계산이 다릅니다.");
-        return result(`준영이와 형이 집에서 ${junyoung.at(-1)}m 떨어진 병원까지 간 거리를 나타낸 그래프입니다. 준영이는 처음 5분 동안 뛰고 그 뒤에는 걸었습니다. 준영이가 처음부터 걸어갔다면 형보다 몇 분 늦게 병원에 도착합니까?${chart}${sourceEvidence("4-2-u5-e2-mission-3", [...junyoung, ...brother], `data-source42-x-values="${xValues.join(",")}" data-source42-walking-speed="${walkingSpeed}" data-source42-walk-only-time="${walkOnlyTime}" data-source42-line-weights="thick,thin"`)}`, answer, `준영이의 걷는 속도는 (800 - 600) ÷ (10 - 5) = ${walkingSpeed}m/분입니다. 처음부터 걸으면 ${junyoung.at(-1)} ÷ ${walkingSpeed} = ${walkOnlyTime}분이 걸립니다. 형은 ${xValues.at(-1)}분에 도착하므로 준영이는 ${answer}분 늦습니다.`);
+        const chart = lineChartSvg({ title: "간 거리", labels: xValues.map(String), xValues, series: [{ name: "준영", values: junyoung, lineWeight: "thick" }, { name: "형", values: brother, lineWeight: "thin" }], step, unit: "m", xAxis: "시간(분)", tickLabelEvery: 5 });
+        if ([walkingSpeed, walkOnlyTime, answer].join(",") !== expected.join(",")) throw new Error("준영의 걷기 시간 계산이 다릅니다.");
+        return result(`준영이와 형이 집에서 ${junyoung.at(-1)}m 떨어진 병원까지 간 거리를 나타낸 그래프입니다. 준영이는 처음 ${xValues[1]}분 동안 뛰고 그 뒤에는 걸었습니다. 준영이가 처음부터 걸어갔다면 형보다 몇 분 늦게 병원에 도착합니까?${chart}${sourceEvidence("4-2-u5-e2-mission-3", [...junyoung, ...brother], `data-source42-x-values="${xValues.join(",")}" data-source42-walking-speed="${walkingSpeed}" data-source42-walk-only-time="${walkOnlyTime}" data-source42-line-weights="thick,thin"`)}`, answer, `준영이의 걷는 속도는 (${junyoung[2]} - ${junyoung[1]}) ÷ (${xValues[2]} - ${xValues[1]}) = ${walkingSpeed}m/분입니다. 처음부터 걸으면 ${junyoung.at(-1)} ÷ ${walkingSpeed} = ${walkOnlyTime}분이 걸립니다. 형은 ${xValues.at(-1)}분에 도착하므로 준영이는 ${answer}분 늦습니다.`);
       }
       if (variant === 7) {
+        // pool 0 원문, pool 1·2는 새는 양과 그래프의 물의 양만 바꿈(잠근 동안 줄어든 양 = 새는 양 × 5분).
+        const { netWater, leakPerMinute, expected } = [
+          { netWater: [0, 120, 240, 220, 460, 440], leakPerMinute: 4, expected: [28, 52, 540] },
+          { netWater: [0, 100, 200, 160, 360, 320], leakPerMinute: 8, expected: [28, 48, 520] },
+          { netWater: [0, 140, 280, 260, 520, 500], leakPerMinute: 4, expected: [32, 56, 600] }
+        ][pool];
         const xValues = [0, 5, 10, 15, 20, 25];
-        const netWater = [0, 120, 240, 220, 460, 440];
-        const leakPerMinute = 4;
         const firstFaucet = (netWater[2] - netWater[0]) / 10 + leakPerMinute;
         const secondFaucet = (netWater[4] - netWater[3]) / 5 + leakPerMinute;
         const answer = firstFaucet * 10 + secondFaucet * 5;
         const chart = lineChartSvg({ title: "욕조에 받은 물의 양", labels: xValues.map(String), xValues, series: [{ name: "욕조에 남은 물", values: netWater }], step: 20, unit: "L", xAxis: "시간(분)", tickLabelEvery: 5 });
-        if (firstFaucet !== 28 || secondFaucet !== 52 || answer !== 540) throw new Error("욕조 물의 양 계산이 다릅니다.");
+        if ([firstFaucet, secondFaucet, answer].join(",") !== expected.join(",") || netWater[2] - netWater[3] !== leakPerMinute * 5 || netWater[4] - netWater[5] !== leakPerMinute * 5) throw new Error("욕조 물의 양 계산이 다릅니다.");
         return result(`욕조에는 처음부터 1분에 ${leakPerMinute}L씩 물이 새고 있습니다. 0분부터 10분까지는 첫 수도꼭지를 틀고, 10분부터 15분까지는 수도꼭지를 잠갔으며, 15분부터 20분까지는 더 센 수도꼭지를 틀었습니다. 수도꼭지에서 나온 물의 양은 모두 몇 L인지 구하세요.${chart}${sourceEvidence("4-2-u5-e2-mission-4", netWater, `data-source42-x-values="${xValues.join(",")}" data-source42-leak="${leakPerMinute}" data-source42-faucets="${firstFaucet},${secondFaucet}"`)}`, answer, `처음 10분 동안 욕조의 물은 ${netWater[2]}L 늘었으므로 첫 수도꼭지는 1분에 ${netWater[2]} ÷ 10 + ${leakPerMinute} = ${firstFaucet}L를 냈습니다. 다음 5분 동안 ${netWater[4] - netWater[3]}L 늘었으므로 센 수도꼭지는 1분에 ${netWater[4] - netWater[3]} ÷ 5 + ${leakPerMinute} = ${secondFaucet}L를 냈습니다. 따라서 ${firstFaucet} × 10 + ${secondFaucet} × 5 = ${answer}L입니다.`);
       }
       if (variant === 8) {
-        const xValues = [0, 8, 13];
-        const remaining = [120, 40, 0];
-        const togetherRate = (remaining[0] - remaining[1]) / 8;
-        const naRate = (remaining[1] - remaining[2]) / 5;
+        // pool 0 원문, pool 1·2는 물의 양·함께 쓴 시간·다 쓴 시각만 바꿈.
+        const { xValues, remaining, step, expected } = [
+          { xValues: [0, 8, 13], remaining: [120, 40, 0], step: 20, expected: [10, 8, 2, 60] },
+          { xValues: [0, 6, 12], remaining: [150, 60, 0], step: 30, expected: [15, 10, 5, 30] },
+          { xValues: [0, 10, 18], remaining: [200, 80, 0], step: 20, expected: [12, 10, 2, 100] }
+        ][pool];
+        const togetherRate = (remaining[0] - remaining[1]) / xValues[1];
+        const naRate = (remaining[1] - remaining[2]) / (xValues[2] - xValues[1]);
         const gaRate = togetherRate - naRate;
         const answer = remaining[0] / gaRate;
-        const chart = lineChartSvg({ title: "물탱크에 남은 물의 양", labels: xValues.map(String), xValues, series: [{ name: "물탱크에 남은 물", values: remaining }], step: 20, unit: "L", xAxis: "시간(분)" });
-        if (togetherRate !== 10 || naRate !== 8 || gaRate !== 2 || answer !== 60) throw new Error("수도꼭지 사용 시간 계산이 다릅니다.");
+        const chart = lineChartSvg({ title: "물탱크에 남은 물의 양", labels: xValues.map(String), xValues, series: [{ name: "물탱크에 남은 물", values: remaining }], step, unit: "L", xAxis: "시간(분)" });
+        if ([togetherRate, naRate, gaRate, answer].join(",") !== expected.join(",")) throw new Error("수도꼭지 사용 시간 계산이 다릅니다.");
         return result(`물 ${remaining[0]}L가 든 물탱크에 가, 나 두 수도꼭지가 연결되어 있습니다. 처음 ${xValues[1]}분 동안은 두 수도꼭지를 함께 쓰고, 그 뒤에는 나 수도꼭지만 썼습니다. 처음부터 가 수도꼭지만 사용했다면 물을 모두 쓰는 데 몇 분 걸리는지 구하세요.${chart}${sourceEvidence("4-2-u5-e2-mission-5", remaining, `data-source42-x-values="${xValues.join(",")}" data-source42-rates="${togetherRate},${naRate},${gaRate}"`)}`, answer, `처음 ${xValues[1]}분 동안 두 수도꼭지는 1분에 ${togetherRate}L를 썼고, 나 수도꼭지는 1분에 ${naRate}L를 썼습니다. 따라서 가 수도꼭지는 1분에 ${gaRate}L를 쓰므로 ${remaining[0]} ÷ ${gaRate} = ${answer}분 걸립니다.`);
       }
       if (variant === 9) {
-        const xValues = [0, 7.5, 12.5, 15, 20];
+        // pool 0 원문, pool 1·2는 두 그릇의 물이 변하기 시작하는 때·가득 차는 때(2분 30초 눈금 위)와 물의 양만 바꿈.
+        const { xValues, bCup, aCup, expected } = [
+          { xValues: [0, 7.5, 12.5, 15, 20], bCup: [100, 100, 300, 300, 300], aCup: [200, 200, 200, 200, 400], expected: 450 },
+          { xValues: [0, 5, 10, 15, 22.5], bCup: [100, 100, 300, 300, 300], aCup: [200, 200, 200, 200, 400], expected: 750 },
+          { xValues: [0, 2.5, 7.5, 10, 17.5], bCup: [60, 60, 260, 260, 260], aCup: [160, 160, 160, 160, 380], expected: 600 }
+        ][pool];
         const xGridValues = Array.from({ length: 11 }, (_, index) => index * 2.5);
         const xTickValues = [0, 5, 10, 15, 20, 25];
-        const bCup = [100, 100, 300, 300, 300];
-        const aCup = [200, 200, 200, 200, 400];
         const bFullAt = xValues[2];
         const aFullAt = xValues[4];
         const answer = (aFullAt - bFullAt) * 60;
+        const clock = minutes => `${Math.floor(minutes)}분${minutes % 1 ? ` ${Math.round(minutes % 1 * 60)}초` : ""}`;
         const chart = lineChartSvg({ title: "두 그릇의 물의 양", labels: xValues.map(String), xValues, xGridValues, xTickValues, series: [{ name: "B 그릇(얇은선)", values: bCup, lineWeight: "thin" }, { name: "A 그릇(굵은선)", values: aCup, lineWeight: "thick" }], step: 20, unit: "L", xAxis: "(분)", maxValue: 400, tickLabelEvery: 5 });
-        if (bFullAt !== 12.5 || aFullAt !== 20 || answer !== 450) throw new Error("두 그릇이 가득 차는 시각 차가 다릅니다.");
-        return result(`큰 통 안의 B 그릇은 7분 30초부터 물의 양이 변해 12분 30초에 가득 찹니다. A 그릇은 15분부터 물의 양이 변해 20분에 가득 찹니다. 범례의 얇은선은 B 그릇, 굵은선은 A 그릇입니다. A 그릇이 가득 찬 때는 B 그릇이 가득 찬 뒤 몇 초가 지난 때인지 구하세요.${chart}${sourceEvidence("4-2-u5-e2-mission-6", [...bCup, ...aCup], `data-source42-x-values="${xValues.join(",")}" data-source42-x-grid-values="${xGridValues.join(",")}" data-source42-x-tick-values="${xTickValues.join(",")}" data-source42-full-times="${bFullAt},${aFullAt}" data-source42-answer-seconds="${answer}" data-source42-line-weights="thin,thick"`)}`, answer, `B 그릇은 12분 30초, A 그릇은 20분에 가득 찹니다. 시간 차는 20분 - 12분 30초 = 7분 30초이고, 7분 30초 = ${answer}초입니다.`);
+        if (answer !== expected) throw new Error("두 그릇이 가득 차는 시각 차가 다릅니다.");
+        return result(`큰 통 안의 B 그릇은 ${clock(xValues[1])}부터 물의 양이 변해 ${clock(bFullAt)}에 가득 찹니다. A 그릇은 ${clock(xValues[3])}부터 물의 양이 변해 ${clock(aFullAt)}에 가득 찹니다. 범례의 얇은선은 B 그릇, 굵은선은 A 그릇입니다. A 그릇이 가득 찬 때는 B 그릇이 가득 찬 뒤 몇 초가 지난 때인지 구하세요.${chart}${sourceEvidence("4-2-u5-e2-mission-6", [...bCup, ...aCup], `data-source42-x-values="${xValues.join(",")}" data-source42-x-grid-values="${xGridValues.join(",")}" data-source42-x-tick-values="${xTickValues.join(",")}" data-source42-full-times="${bFullAt},${aFullAt}" data-source42-answer-seconds="${answer}" data-source42-line-weights="thin,thick"`)}`, answer, `B 그릇은 ${clock(bFullAt)}, A 그릇은 ${clock(aFullAt)}에 가득 찹니다. 시간 차는 ${clock(aFullAt)} - ${clock(bFullAt)} = ${clock(aFullAt - bFullAt)}이고, ${clock(aFullAt - bFullAt)} = ${answer}초입니다.`);
       }
       throw new Error("검수 대기인 꺾은선그래프의 활용 유형입니다.");
     },
@@ -18810,7 +18877,7 @@
       const answer = decimal(pi * outer * outer, 2);
       return result(`그림과 같은 계단 모양 평면도형을 오른쪽 세로선을 회전축으로 하여 한 바퀴 돌렸습니다. 회전축에 수직인 평면으로 자른 단면 가운데 가장 큰 단면의 넓이를 구하세요. (원주율: ${pi})${revolutionProfileSvg({ kind: "stepped", a: outer, b: upper, c: inner, d: lower })}${circleSolidEvidence("rotate-stepped", [outer, inner, upper + lower, pi])}`, answer, `회전축에 수직인 단면은 모두 원입니다. 가장 큰 단면은 회전축에서 가장 먼 윗부분을 자른 반지름 ${outer}cm인 원이므로 넓이는 ${outer}×${outer}×${pi}=${answer}cm²입니다.`);
     },
-    polygonDiagonals({ variant = 0 }) {
+    polygonDiagonals({ variant = 0, pool = 0 }) {
       const diagonalTotal = sides => sides * (sides - 3) / 2;
 
       // 4-2 심화 p.58-59 개념탐구 1의 본문, 예제 4개, Mission 6개를 순서대로 보존합니다.
@@ -18843,23 +18910,23 @@
       }
 
       if (variant === 4) {
-        const smaller = 10;
-        const larger = 12;
+        // pool 0 원문, pool 1·2는 같은 변의 수 차(2)에서 두 정다각형만 바꿈(대각선 수 차가 하나의 답을 정함).
+        const [smaller, larger] = [[10, 12], [7, 9], [13, 15]][pool];
         const answer = '정' + smaller + '각형, 정' + larger + '각형';
-        return result('두 정다각형의 변의 수 차가 2이고, 대각선 수 차가 19입니다. 변의 수가 적은 도형부터 차례대로 두 다각형의 이름을 쓰세요.' + source42PolygonEvidence("4-2-u6-e1-example-1-4", { variant, smaller, larger, sideDifference: larger - smaller, diagonalDifference: diagonalTotal(larger) - diagonalTotal(smaller), answer }), answer, '정10각형의 대각선은 ' + diagonalTotal(smaller) + '개이고 정12각형의 대각선은 ' + diagonalTotal(larger) + '개입니다. 변의 수 차는 2, 대각선 수 차는 ' + diagonalTotal(larger) + '-' + diagonalTotal(smaller) + '=19이므로 답은 ' + answer + '입니다.');
+        return result('두 정다각형의 변의 수 차가 ' + (larger - smaller) + '이고, 대각선 수 차가 ' + (diagonalTotal(larger) - diagonalTotal(smaller)) + '입니다. 변의 수가 적은 도형부터 차례대로 두 다각형의 이름을 쓰세요.' + source42PolygonEvidence("4-2-u6-e1-example-1-4", { variant, smaller, larger, sideDifference: larger - smaller, diagonalDifference: diagonalTotal(larger) - diagonalTotal(smaller), answer }), answer, '정' + smaller + '각형의 대각선은 ' + diagonalTotal(smaller) + '개이고 정' + larger + '각형의 대각선은 ' + diagonalTotal(larger) + '개입니다. 변의 수 차는 ' + (larger - smaller) + ', 대각선 수 차는 ' + diagonalTotal(larger) + '-' + diagonalTotal(smaller) + '=' + (diagonalTotal(larger) - diagonalTotal(smaller)) + '이므로 답은 ' + answer + '입니다.');
       }
 
       if (variant === 5) {
-        const turn = 15;
-        const segmentLength = 3;
+        // pool 0 원문, pool 1·2는 돌리는 각과 선분 길이만 바꿈(360의 약수). pool 1·2 풀이의 '시계 반대 방향'은 돌리는 방향을 밝히는 말로,
+        // source-figure-variety.js가 이 그림을 위아래로 뒤집어(왼쪽으로 돌던 선이 오른쪽으로 도는 그림이 됨) 문제 글과 어긋나는 일도 막는다.
+        const [turn, segmentLength] = [[15, 3], [20, 4], [24, 2]][pool];
         const segments = 360 / turn;
-        return result('종이 위에 길이가 ' + segmentLength + 'cm인 선분을 그리고, 그 선분의 왼쪽 끝에서 왼쪽으로 ' + turn + '°만큼 돌려 길이가 같은 선분을 계속 그립니다. 처음 출발한 점에 다시 도착하려면 선분을 몇 개 그려야 하나요?' + source42TurnSequenceSvg({ turn, segmentLength }) + source42PolygonEvidence("4-2-u6-e1-mission-1", { variant, turn, segmentLength, segments, perimeter: segments * segmentLength, answer: segments }), segments, '한 번에 ' + turn + '°씩 돌고 처음 방향으로 돌아오려면 모두 360°를 돌아야 합니다. 360÷' + turn + '=' + segments + '이므로 선분을 ' + segments + '개 그려야 합니다.');
+        return result('종이 위에 길이가 ' + segmentLength + 'cm인 선분을 그리고, 그 선분의 왼쪽 끝에서 왼쪽으로 ' + turn + '°만큼 돌려 길이가 같은 선분을 계속 그립니다. 처음 출발한 점에 다시 도착하려면 선분을 몇 개 그려야 하나요?' + source42TurnSequenceSvg({ turn, segmentLength }) + source42PolygonEvidence("4-2-u6-e1-mission-1", { variant, turn, segmentLength, segments, perimeter: segments * segmentLength, answer: segments }), segments, (pool ? '왼쪽으로 돌리는 것은 시계 반대 방향으로 도는 것입니다. ' : '') + '한 번에 ' + turn + '°씩 돌고 처음 방향으로 돌아오려면 모두 360°를 돌아야 합니다. 360÷' + turn + '=' + segments + '이므로 선분을 ' + segments + '개 그려야 합니다.');
       }
 
       if (variant === 6) {
-        const perimeterA = 64;
-        const perimeterB = 48;
-        const sideDifference = 2;
+        // pool 0 원문, pool 1·2는 두 둘레와 변의 수 차만 바꿈.
+        const [perimeterA, perimeterB, sideDifference] = [[64, 48, 2], [84, 63, 3], [90, 72, 2]][pool];
         const sideLength = (perimeterA - perimeterB) / sideDifference;
         const sidesA = perimeterA / sideLength;
         const sidesB = perimeterB / sideLength;
@@ -18874,18 +18941,18 @@
       }
 
       if (variant === 8) {
-        const wireLength = 105;
+        // pool 0 원문, pool 1·2는 철사 길이와 남은 철사(변 몇 개)만 바꿈(유형 이름대로 정12각형 유지).
+        const [wireLength, leftoverSides] = [[105, 3], [128, 4], [126, 2]][pool];
         const sides = 12;
-        const leftoverSides = 3;
         const answer = wireLength * sides / (sides + leftoverSides);
         return result('길이가 ' + wireLength + 'cm인 철사로 정' + sides + '각형을 만들었습니다. 남은 철사의 길이가 이 정다각형의 변 ' + leftoverSides + '개의 길이의 합과 같을 때, 정' + sides + '각형의 둘레를 구하세요. (매듭의 길이는 생각하지 않습니다.)' + source42PolygonEvidence("4-2-u6-e1-mission-4", { variant, wireLength, sides, leftoverSides, answer }), answer, '정' + sides + '각형의 둘레는 같은 길이의 변 ' + sides + '개의 길이이고, 남은 철사는 변 ' + leftoverSides + '개의 길이입니다. 철사 전체는 같은 길이의 부분 ' + (sides + leftoverSides) + '개이므로 정' + sides + '각형의 둘레는 ' + wireLength + '×' + sides + '÷' + (sides + leftoverSides) + '=' + answer + 'cm입니다.');
       }
 
       if (variant === 9) {
-        const smaller = 15;
-        const larger = 18;
+        // pool 0 원문, pool 1·2는 꼭짓점 수 차와 두 정다각형만 바꿈.
+        const [smaller, larger] = [[15, 18], [11, 14], [9, 13]][pool];
         const answer = '정' + smaller + '각형, 정' + larger + '각형';
-        return result('두 정다각형의 꼭짓점 수 차가 3이고, 대각선 수 차가 45입니다. 꼭짓점 수가 적은 도형부터 차례대로 두 다각형의 이름을 쓰세요.' + source42PolygonEvidence("4-2-u6-e1-mission-5", { variant, smaller, larger, vertexDifference: larger - smaller, diagonalDifference: diagonalTotal(larger) - diagonalTotal(smaller), answer }), answer, '정15각형의 대각선은 ' + diagonalTotal(smaller) + '개이고 정18각형의 대각선은 ' + diagonalTotal(larger) + '개입니다. 꼭짓점 수 차는 3, 대각선 수 차는 ' + diagonalTotal(larger) + '-' + diagonalTotal(smaller) + '=45이므로 답은 ' + answer + '입니다.');
+        return result('두 정다각형의 꼭짓점 수 차가 ' + (larger - smaller) + '이고, 대각선 수 차가 ' + (diagonalTotal(larger) - diagonalTotal(smaller)) + '입니다. 꼭짓점 수가 적은 도형부터 차례대로 두 다각형의 이름을 쓰세요.' + source42PolygonEvidence("4-2-u6-e1-mission-5", { variant, smaller, larger, vertexDifference: larger - smaller, diagonalDifference: diagonalTotal(larger) - diagonalTotal(smaller), answer }), answer, '정' + smaller + '각형의 대각선은 ' + diagonalTotal(smaller) + '개이고 정' + larger + '각형의 대각선은 ' + diagonalTotal(larger) + '개입니다. 꼭짓점 수 차는 ' + (larger - smaller) + ', 대각선 수 차는 ' + diagonalTotal(larger) + '-' + diagonalTotal(smaller) + '=' + (diagonalTotal(larger) - diagonalTotal(smaller)) + '이므로 답은 ' + answer + '입니다.');
       }
 
       if (variant === 10) {
@@ -18900,7 +18967,7 @@
 
       throw new Error('정다각형과 대각선 원문 분기는 0부터 10까지만 생성할 수 있습니다.');
     },
-    regularPolygonApplication({ variant = 0 }) {
+    regularPolygonApplication({ variant = 0, pool = 0 }) {
       if (variant === 0) {
         const answer = 36;
         return result('정오각형의 대각선을 모두 그린 뒤 변을 지웠더니 별 모양이 되었습니다. 그림의 ㉠의 각도를 구하세요.' + source42StarTipSvg() + source42PolygonEvidence("4-2-u6-e2-exploration", { variant, sides: 5, starTipAngle: answer, answer }), answer, '정오각형의 한 꼭짓점에서 생기는 각을 따라 별의 끝을 확인하면 ㉠은 ' + answer + '°입니다.');
@@ -18929,8 +18996,16 @@
         return result('정팔각형에서 선분 ㄱㅁ과 ㄴㄷ이 만나는 점을 ㅂ이라 합니다. ∠ㄱㅂㄷ의 크기를 구하세요.' + source42OctagonIntersectionSvg() + source42PolygonEvidence("4-2-u6-e2-example-2-4", { variant, sides: 8, polygonOrientation: 'flat-top', sourceSegments: 'G-N;G-R;G-D;G-M;N-D;R-M', intersection: 'G-M;N-D', targetAngle: 112.5, adjacentAngle: 67.5, givenAngle: 45, givenAngleRays: 'N-D;G-D', rightAngle: 'G-R-M', answer }), answer, 'ㄱㄹ과 ㄹㅁ의 길이가 같고 ∠ㄱㄹㅁ=90°이므로 삼각형 ㄱㄹㅁ의 나머지 두 각은 각각 45°입니다. 정팔각형의 대각선 관계로 ∠ㄷㄱㅁ=22.5°이고, 그림에 표시된 ∠ㄱㄷㄴ은 45°입니다. 따라서 삼각형 ㄱㅂㄷ에서 ∠ㄱㅂㄷ=180°-22.5°-45°=112.5°입니다.');
       }
       if (variant === 5) {
-        const answer = 135;
-        return result('정팔각형에서 그림과 같이 대각선 2개를 그었습니다. 두 대각선이 만나는 점의 아래쪽 둔각 ㉠의 크기를 구하세요.' + source42OctagonIntersectionSvg({ mission: true }) + source42PolygonEvidence("4-2-u6-e2-mission-1", { variant, sides: 8, intersection: 'V6-V0;V7-V1', targetAngle: 135, adjacentAngle: 45, answer }), answer, '정팔각형의 바깥쪽 각은 360°÷8=45°입니다. 두 대각선이 만나는 곳의 작은 각도 45°이므로, 아래쪽 둔각 ㉠은 180°-45°=135°입니다.');
+        // pool 0 원문(한 꼭짓점씩 건너뛴 두 대각선), pool 1·2는 두 꼭짓점을 건너뛴 대각선을 하나 섞어 그은 정팔각형(답 112.5°·67.5°, verify.py 좌표 계산).
+        if (pool === 0) {
+          const answer = 135;
+          return result('정팔각형에서 그림과 같이 대각선 2개를 그었습니다. 두 대각선이 만나는 점의 아래쪽 둔각 ㉠의 크기를 구하세요.' + source42OctagonIntersectionSvg({ mission: true }) + source42PolygonEvidence("4-2-u6-e2-mission-1", { variant, sides: 8, intersection: 'V6-V0;V7-V1', targetAngle: 135, adjacentAngle: 45, answer }), answer, '정팔각형의 바깥쪽 각은 360°÷8=45°입니다. 두 대각선이 만나는 곳의 작은 각도 45°이므로, 아래쪽 둔각 ㉠은 180°-45°=135°입니다.');
+        }
+        const { chords, rays, angle, angleLabel, last } = pool === 1
+          ? { chords: [[6, 0], [7, 2]], rays: [6, 2], angle: 112.5, angleLabel: "아래쪽 둔각", last: '㉠은 이 112.5°와 맞꼭지각이므로 112.5°입니다.' }
+          : { chords: [[5, 0], [7, 1]], rays: [5, 7], angle: 67.5, angleLabel: "왼쪽 예각", last: '㉠은 112.5°인 각과 한 직선을 이루므로 180°-112.5°=67.5°입니다.' };
+        const smallAngles = pool === 1 ? '22.5°, 45°' : '45°, 22.5°';
+        return result('정팔각형에서 그림과 같이 대각선 2개를 그었습니다. 두 대각선이 만나는 점의 ' + angleLabel + ' ㉠의 크기를 구하세요.' + source42OctagonIntersectionSvg({ mission: true, chords, rays, angle, angleLabel }) + source42PolygonEvidence("4-2-u6-e2-mission-1", { variant, sides: 8, intersection: chords.map(([from, to]) => `V${from}-V${to}`).join(';'), targetAngle: angle, adjacentAngle: 180 - angle, answer: angle }), angle, '정팔각형의 한 각은 180°-45°=135°입니다. 한 꼭짓점을 건너뛴 대각선이 두 변과 만든 이등변삼각형의 밑각은 (180°-135°)÷2=22.5°이고, 두 꼭짓점을 건너뛴 대각선이 세 변과 만든 사다리꼴의 나머지 두 각은 (360°-135°-135°)÷2=45°입니다. 두 대각선과 정팔각형의 한 변으로 이루어진 작은 삼각형의 두 각이 ' + smallAngles + '이므로 나머지 한 각은 180°-22.5°-45°=112.5°입니다. ' + last);
       }
       if (variant === 8) {
         const answer = 15;
@@ -18946,7 +19021,7 @@
       }
       throw new Error('정다각형의 활용 원문 분기는 0부터 10까지만 생성할 수 있습니다.');
     },
-    tessellationCover({ variant = 0 }) {
+    tessellationCover({ variant = 0, pool = 0 }) {
       if (variant === 0) {
         const answer = 8;
         return result('아래 도형 중 크기가 같은 한 가지 도형 여러 개로 평면을 빈틈없이 덮을 수 있는 것은 모두 몇 가지인지 구하세요.' + source42TessellationChoicesSvg() + source42PolygonEvidence("4-2-u6-e3-exploration", { variant, choiceCount: 11, tilingChoiceIndexes: [1, 2, 3, 4, 5, 6, 7, 10], answer }), answer, '같은 도형을 돌리거나 뒤집어 이어 붙였을 때 빈틈이 생기지 않는 도형을 하나씩 확인하면 모두 8가지입니다.');
@@ -18954,13 +19029,36 @@
       if (variant === 1) return result('아래 사다리꼴 조각으로 가로 10cm, 세로 3cm인 직사각형을 빈틈없이 덮으려고 합니다. 필요한 조각 수를 구하세요.' + source42AreaTilingSvg({ kind: "trapezoid" }) + source42PolygonEvidence("4-2-u6-e3-example-3-1", { variant, trapezoidBases: [2, 3], trapezoidHeight: 1, pieceArea: 2.5, targetArea: 30, answer: 12 }), 12, '사다리꼴 한 개의 넓이는 (2+3)×1÷2=2.5cm²입니다. 직사각형의 넓이는 10×3=30cm²이므로 30÷2.5=12개입니다.');
       if (variant === 2) return result('그림과 같은 직각삼각형 색종이 180장으로 가로 54cm, 세로 20cm인 직사각형을 빈틈없이 덮었습니다. 직각삼각형의 높이를 구하세요.' + source42AreaTilingSvg({ kind: "triangle" }) + source42PolygonEvidence("4-2-u6-e3-example-3-2", { variant, triangleBase: 3, triangleCount: 180, targetArea: 1080, triangleArea: 6, answer: 4 }), 4, '직사각형의 넓이는 54×20=1080cm²입니다. 삼각형 한 장의 넓이는 1080÷180=6cm²이므로 3×높이÷2=6, 높이는 4cm입니다.');
       if (variant === 3) return result('한 변의 길이가 1cm, 2cm, 3cm인 정사각형 조각을 각각 적어도 한 개씩 사용하여 가로 7cm, 세로 5cm인 직사각형을 덮으려고 합니다. 조각 수를 가장 적게 할 때 필요한 조각은 모두 몇 개인지 구하세요.' + source42SquarePieceCoverSvg() + source42PolygonEvidence("4-2-u6-e3-example-3-3", { variant, targetRows: 5, targetCols: 7, squareSizes: [3, 2, 1], verifiedCounts: { size3: 2, size2: 4, size1: 1 }, answer: 7 }), 7, '큰 정사각형부터 사용하면 3cm 조각 2개, 2cm 조각 4개, 1cm 조각 1개로 빈틈없이 덮을 수 있습니다. 모두 7개입니다.');
-      if (variant === 4) return result('그림과 같은 1칸, 2칸 직사각형 조각 5개로 가로 5칸, 세로 2칸 직사각형을 덮는 서로 다른 방법은 모두 몇 가지인지 구하세요.' + source42FiveDominoBoardSvg() + source42PolygonEvidence("4-2-u6-e3-example-3-4", { variant, rows: 2, cols: 5, tile: '1x2', tileCount: 5, exhaustiveCount: 8, answer: 8 }), 8, '맨 왼쪽 두 칸을 가로 조각으로 채우는 경우와 세로 조각 두 개로 채우는 경우로 나누어 같은 방법으로 계속 세면 모두 8가지입니다.');
+      if (variant === 4) {
+        // pool 0 원문(1칸·2칸 조각), pool 1·2는 같은 조각 5개를 1칸·3칸, 1칸·4칸으로 바꾼 모눈(verify.py 완전 탐색: 4가지, 3가지).
+        if (pool === 0) return result('그림과 같은 1칸, 2칸 직사각형 조각 5개로 가로 5칸, 세로 2칸 직사각형을 덮는 서로 다른 방법은 모두 몇 가지인지 구하세요.' + source42FiveDominoBoardSvg() + source42PolygonEvidence("4-2-u6-e3-example-3-4", { variant, rows: 2, cols: 5, tile: '1x2', tileCount: 5, exhaustiveCount: 8, answer: 8 }), 8, '맨 왼쪽 두 칸을 가로 조각으로 채우는 경우와 세로 조각 두 개로 채우는 경우로 나누어 같은 방법으로 계속 세면 모두 8가지입니다.');
+        const [length, count, placements] = pool === 1 ? [3, 4, '왼쪽에서 1~3번째 칸, 2~4번째 칸, 3~5번째 칸의 3가지'] : [4, 3, '왼쪽에서 1~4번째 칸, 2~5번째 칸의 2가지'];
+        return result('그림과 같은 1칸, ' + length + '칸 직사각형 조각 5개로 가로 5칸, 세로 ' + length + '칸 직사각형을 덮는 서로 다른 방법은 모두 몇 가지인지 구하세요.' + source42FiveDominoBoardSvg(length, count) + source42PolygonEvidence("4-2-u6-e3-example-3-4", { variant, rows: length, cols: 5, tile: '1x' + length, tileCount: 5, exhaustiveCount: count, answer: count }), count, '세로 한 줄(' + length + '칸)은 세로로 세운 조각 1개로 채우거나, 눕힌 조각 ' + length + '개를 쌓아 가로 ' + length + '칸을 한꺼번에 채워야 합니다. 조각 5개를 모두 세우는 방법이 1가지이고, 눕힌 조각 ' + length + '개를 쌓은 덩어리를 놓는 자리가 ' + placements + '이므로 모두 1+' + (count - 1) + '=' + count + '가지입니다.');
+      }
       if (variant === 5) return result('밑변이 5cm, 높이가 4cm인 직각삼각형 조각으로 가로 30cm, 세로 12cm인 직사각형을 덮으려고 합니다. 필요한 조각 수를 구하세요.' + source42AreaTilingSvg({ kind: "mission-triangle" }) + source42PolygonEvidence("4-2-u6-e3-mission-1", { variant, triangleBase: 5, triangleHeight: 4, triangleArea: 10, targetArea: 360, answer: 36 }), 36, '직각삼각형 한 장의 넓이는 5×4÷2=10cm², 직사각형의 넓이는 30×12=360cm²입니다. 360÷10=36개입니다.');
       if (variant === 6) return result('가로 5cm, 세로 □cm인 같은 직사각형 조각 81장으로 가로 45cm, 세로 36cm인 직사각형을 빈틈없이 덮었습니다. □ 안에 알맞은 수를 구하세요.' + source42RectanglePieceSvg() + source42PolygonEvidence("4-2-u6-e3-mission-2", { variant, pieceWidth: 5, pieceCount: 81, targetWidth: 45, targetHeight: 36, piecesAcross: 9, piecesDown: 9, answer: 4 }), 4, '가로에는 45÷5=9장이 놓입니다. 모두 81장이므로 세로에도 9장이고, 한 조각의 세로는 36÷9=4cm입니다.');
       if (variant === 7) return result('한 변이 2cm인 정삼각형 모양 조각으로 오른쪽 도형을 채웠습니다. 바르게 설명한 학생을 찾으세요.<br>[민성] 한 변이 2cm인 정삼각형 모양 조각 11개로 채웠어.<br>[상희] ㉠의 각도는 240°야.<br>[종현] 오른쪽 도형의 검은색 선의 길이는 22cm야.' + source42TriangleLatticeSvg() + source42PolygonEvidence("4-2-u6-e3-mission-3", { variant, unitEdgeCm: 2, boundaryDirections: ['E', 'SW', 'SE', 'SW', 'NW', 'W', 'SW', 'NW', 'NE'], boundaryDirectionLengths: [1, 1, 2, 1, 1, 1, 1, 1, 3], unitTriangles: 12, concaveInteriorAngle: 240, perimeterCm: 24, answer: '상희' }), '상희', '정삼각형 조각은 12개이고, 바깥선의 길이는 12×2=24cm입니다. ㉠의 오목한 안쪽 각은 240°이므로 상희의 설명이 맞습니다.');
-      if (variant === 8) return result('왼쪽 사다리꼴 조각을 겹치지 않게 이어 붙여 오른쪽 평행사변형을 만들려고 합니다. 필요한 조각 수를 구하세요.' + source42ParallelogramTilingSvg() + source42PolygonEvidence("4-2-u6-e3-mission-4", { variant, smallBases: [3, 6], smallSide: 3, angle: 60, targetBase: 36, targetSide: 9, answer: 24 }), 24, '두 도형은 모두 60°인 각이 있어 높이를 같은 방법으로 비교할 수 있습니다. 큰 평행사변형의 높이는 9÷3=3배입니다. 작은 사다리꼴의 밑변의 평균은 (3+6)÷2=4.5이고, 넓이의 비는 (36×3)÷4.5=24입니다. 따라서 필요한 조각은 24개입니다.');
-      if (variant === 9) return result('넓이가 3인 ㄴ자 모양 조각으로 오른쪽 테두리 모양을 빈틈없이 덮으려고 합니다. 필요한 조각 수를 구하세요.' + source42RingPieceSvg() + source42PolygonEvidence("4-2-u6-e3-mission-5", { variant, pieceArea: 3, outerSide: 8, innerSide: 4, targetArea: 48, answer: 16 }), 16, '테두리 모양의 넓이는 8×8-4×4=48입니다. ㄴ자 조각 한 개의 넓이가 3이므로 48÷3=16개입니다.');
-      if (variant === 10) return result('그림과 같은 직사각형 조각 8장을 사용하여 큰 직사각형을 만드는 서로 다른 방법은 모두 몇 가지인지 구하세요.' + source42DominoCountSvg() + source42PolygonEvidence("4-2-u6-e3-mission-6", { variant, pieceCells: '2x1', pieceCount: 8, targetRows: 2, targetCols: 8, distinctTilings: 34, answer: 34 }), 34, '왼쪽부터 빈 칸을 채우는 방법을 가로 조각과 세로 조각으로 나누어 빠짐없이 세면 모두 34가지입니다.');
+      if (variant === 8) {
+        // pool 0 원문, pool 1·2는 큰 평행사변형의 밑변·옆변만 바꿈(줄마다 정삼각형 수가 3의 배수라 실제로 덮임, verify.py).
+        const [targetBase, targetSide] = [[36, 9], [27, 9], [45, 6]][pool];
+        const ratio = targetSide / 3, answer = targetBase * ratio / 4.5;
+        return result('왼쪽 사다리꼴 조각을 겹치지 않게 이어 붙여 오른쪽 평행사변형을 만들려고 합니다. 필요한 조각 수를 구하세요.' + source42ParallelogramTilingSvg(targetBase, targetSide) + source42PolygonEvidence("4-2-u6-e3-mission-4", { variant, smallBases: [3, 6], smallSide: 3, angle: 60, targetBase, targetSide, answer }), answer, '두 도형은 모두 60°인 각이 있어 높이를 같은 방법으로 비교할 수 있습니다. 큰 평행사변형의 높이는 ' + targetSide + '÷3=' + ratio + '배입니다. 작은 사다리꼴의 밑변의 평균은 (3+6)÷2=4.5이고, 넓이의 비는 (' + targetBase + '×' + ratio + ')÷4.5=' + answer + '입니다. 따라서 필요한 조각은 ' + answer + '개입니다.');
+      }
+      if (variant === 9) {
+        // pool 0 원문, pool 1·2는 테두리의 바깥·안쪽 정사각형만 바꿈(ㄴ자 조각으로 실제로 덮이는지 verify.py 완전 탐색).
+        const [outerSide, innerSide] = [[8, 4], [11, 7], [5, 1]][pool];
+        const targetArea = outerSide * outerSide - innerSide * innerSide, answer = targetArea / 3;
+        return result('넓이가 3인 ㄴ자 모양 조각으로 오른쪽 테두리 모양을 빈틈없이 덮으려고 합니다. 필요한 조각 수를 구하세요.' + source42RingPieceSvg(outerSide, innerSide) + source42PolygonEvidence("4-2-u6-e3-mission-5", { variant, pieceArea: 3, outerSide, innerSide, targetArea, answer }), answer, '테두리 모양의 넓이는 ' + outerSide + '×' + outerSide + '-' + innerSide + '×' + innerSide + '=' + targetArea + '입니다. ㄴ자 조각 한 개의 넓이가 3이므로 ' + targetArea + '÷3=' + answer + '개입니다.');
+      }
+      if (variant === 10) {
+        // pool 0 원문(2칸 조각, 세로 2칸 모눈), pool 1·2는 조각을 3칸·4칸으로 바꾸고 모눈도 세로 3칸·4칸 × 가로 8칸(verify.py 완전 탐색: 13가지, 7가지).
+        if (pool === 0) return result('그림과 같은 직사각형 조각 8장을 사용하여 큰 직사각형을 만드는 서로 다른 방법은 모두 몇 가지인지 구하세요.' + source42DominoCountSvg() + source42PolygonEvidence("4-2-u6-e3-mission-6", { variant, pieceCells: '2x1', pieceCount: 8, targetRows: 2, targetCols: 8, distinctTilings: 34, answer: 34 }), 34, '왼쪽부터 빈 칸을 채우는 방법을 가로 조각과 세로 조각으로 나누어 빠짐없이 세면 모두 34가지입니다.');
+        const length = pool === 1 ? 3 : 4;
+        const ways = [1];
+        for (let cols = 1; cols <= 8; cols += 1) ways[cols] = ways[cols - 1] + (cols >= length ? ways[cols - length] : 0);
+        const answer = ways[8];
+        return result('그림과 같은 직사각형 조각 8장을 사용하여 큰 직사각형을 만드는 서로 다른 방법은 모두 몇 가지인지 구하세요.' + source42DominoCountSvg(length, answer) + source42PolygonEvidence("4-2-u6-e3-mission-6", { variant, pieceCells: length + 'x1', pieceCount: 8, targetRows: length, targetCols: 8, distinctTilings: answer, answer }), answer, '왼쪽부터 빈 칸을 채우면 맨 왼쪽 세로 한 줄(' + length + '칸)은 세운 조각 1개로 채우거나, 눕힌 조각 ' + length + '개를 쌓아 가로 ' + length + '칸을 한꺼번에 채워야 합니다. 그래서 가로 칸 수가 하나 늘 때마다 바로 앞의 방법 수와 ' + length + '칸 앞의 방법 수를 더합니다. 가로 1칸부터 8칸까지 차례로 ' + ways.slice(1).join(', ') + '가지이므로 모두 ' + answer + '가지입니다.');
+      }
       throw new Error('평면 덮기 원문 분기는 0부터 10까지만 생성할 수 있습니다.');
     },
     shapePartitionCompose({ variant = 0 }) {
@@ -32261,12 +32359,19 @@
     };
   }
 
+  // 2026-12-02: 4-2 꺾은선그래프·다각형에서 시드·난이도와 상관없이 늘 같은 문제를 내던 원문 분기(curriculum.js에서
+  // generationMode "fixed-verified-pool"로 표시한 유형)는 고정 3문항으로 낸다. pool 0은 원문 그대로, pool 1·2는 같은 구조에서
+  // 수·그림만 바꾼 문항이다. 문항 번호는 넘겨받은 variant(앱이 고정 풀에 주는 시도 번호, 미리보기는 0)를 3으로 나눈 나머지다.
+  const source42PooledGenerators = new Set(["lineGraphUnderstanding", "lineGraphApplication", "polygonDiagonals", "regularPolygonApplication", "tessellationCover"]);
   function generate(type, _levelRank, difficultyOffset, seed, variant = 0) {
     const key = generatorKey(type);
     if (!key) return null;
     const level = Math.max(0, Math.min(2, 1 + difficultyOffset));
     const resolvedVariant = Number.isInteger(type?.variant) ? type.variant : variant;
-    return { ...generators[key]({ rng: mulberry32(seed), level, variant: resolvedVariant }), generator: key };
+    const pooled = type?.generationMode === "fixed-verified-pool" && source42PooledGenerators.has(key);
+    const pool = pooled ? (((Number(variant) | 0) % 3) + 3) % 3 : 0;
+    const output = generators[key]({ rng: mulberry32(seed), level, variant: resolvedVariant, pool });
+    return { ...output, ...(pooled ? { generationMode: "fixed-verified-pool", verifiedPoolIndex: pool, verifiedVariantCount: 3, verifiedVariantTarget: 3, sourceItemId: type.sourceItemId } : {}), generator: key };
   }
 
   const polycubes = Object.freeze({ rotationTransforms: Object.freeze([...rotationTransforms]), normalizedCellsKey, canonicalPolycube, addedCubeShapeCount });
