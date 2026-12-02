@@ -1,3 +1,11 @@
+## 2026-12-02 — 문제가 하나만 나오던 5-2 심화 3단원(합동과 대칭) 앞쪽 41/107유형에 비슷한 문항 2개씩 (Claude Code / Sonnet 5.5 하위 작업, Mac)
+
+- 41유형 pool 1·2 추가(verifiedVariantCount·Target 1→3), 5-2 실력 복사 12유형 자동 3문항. pool 0은 3난이도 모두 변경 전과 동일. 원문 파일(`source-5-2-u3-*.js`)은 안 건드리고 새 파일이 얹는 방식: `source-5-2-u3a-variants-core.js`가 `HSE_GENERATORS.generate`를 감쌈(variant 0은 원문 결과 그대로, 1·2는 등록된 고정 문항). curriculum.js는 `window.HSE_CURRICULUM =` 바로 앞 블록 하나(`source52U3aVariantIds`)만. index.html에서 `figure-dimension-arcs.js` 바로 앞에 새 스크립트(text·f2·copy·cons·count·rot·geo1·geo2) — 길이 점선 호는 앱이 자동으로 덧그리고 그림 변형·실력 복사도 이 위치에서 적용.
+- 유형: 글만(16)·합동 조건 그림(9)·작도 옮겨 그리기(7)·작도 조건(3)·합동 쌍 세기(2)·돌리기(2)·각도 정사각형(2). 그림은 python으로 좌표를 계산한 고정 SVG(가는 선·점선·viewBox).
+- 검산: verify.py가 브라우저가 낸 pool 1·2를 읽어 python 독립 계산(전수 계산·삼각형 결정 판정기 tri.py·좌표에서 각 직접 측정) 278건 일치. lint.cjs로 글자가 그림 밖/서로 겹침 0(그림 변형 적용 상태).
+- 주의: practice-42는 구조상 답이 90°로 상수. practice-36은 돌리는 각에 따라 합이 120°로 같아 pool 1·2는 물음을 "각 ㄹㄱㄷ과 각 ㄱㅂㄴ의 크기의 합"으로 바꿈.
+- **남은 66유형**(컨텍스트 부족): practice-6·e1-example-4·e1-mission-6(사각형 점선 호 그림·조건 판정), e1-mission-1·e1-exploration·practice-1(원문에 도형 그림 없음), e2-example-3·e2-mission-5·practice-25~32(정삼각형·교점 그림), e3 전부(15)·e4 전부(11), practice-33·34·37·38·40(그림의 ㉮ 위치 미확정)·41·45·46·47·48~52·55·56, t2-3·t3·t4·t5-2·e5-exploration·e5-example-1·e5-example-2·practice-39·53·54·16(clarified-similar 4개). 이어 하는 법: scratchpad var-v52-u3a의 gen_*.py가 `source-5-2-u3a-variants-*.js`를 내면 wire.py가 curriculum.js·index.html을 맞춤.
+- 감사: runtime-availability·inventory-5-2-to-6·fixed-pool-selection·grade52-live-pool·page24~27 원문·혼합·four-up·repeated/mixed variants print 등 통과. A4 PDF 개별 감사와 browser-source-release는 안 돌림.
 ## 2026-12-02 — 쉬움·어려움 제외 목록이 실력 복사 유형에도 적용되게 (Claude Code / Sonnet 5.5, Mac)
 
 - #1590에서 글자가 겹치는 5유형을 `source-difficulty-pools.js` SKIP으로 제외했는데, 실력 복사 유형(예 6-1s-u2-t22 ← 6-1-u2-e2-mission-3)은 `copyOfTypeId`의 묶음을 그대로 써서 심화 유형만 제외되고 복사본은 쉬움·어려움 묶음이 남아 서로 다른 문제를 냈다 → 실력 브라우저 감사(`source-4-1-silryeok-browser-audit.js`, "differs from 6-1-u2-e2-mission-3" 4건)가 실패. 복사한 심화 유형이 제외되면 복사 유형도 제외하도록 고침. 제외 목록 추가 뒤에는 실력 감사를 꼭 다시 돌릴 것(#1590은 목록 추가 뒤 이 감사를 안 돌리고 병합했음).
