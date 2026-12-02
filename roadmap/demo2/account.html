@@ -5,33 +5,43 @@
 <script>
 (()=>{const q=new URLSearchParams(location.search);if(q.get('speed')!=='1'||q.has('guest'))return;window.RoadmapSpeed={active:true,queue:[],mark(name){this.queue.push({name,at:performance.timeOrigin+performance.now()});},ready(name,selector){this.queue.push({name,selector});}};const s=document.createElement('script');s.src='roadmap-speed.js?v=20261116-mobile2';document.head.append(s);})();
 </script>
-<title>우리 아이 공부 지도 · GFIELD</title>
+<title>우리 아이 수학 로드맵 | 지필드</title>
+<meta name="description" content="아이가 지금 푸는 교재와 진도를 바탕으로 다음 수학 교재와 예상 시작 시기를 확인하세요. 가입 없이 로드맵 초안을 볼 수 있어요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="지필드 학습 로드맵">
+<meta property="og:image" content="https://roadmap.gfieldacademy.net/roadmap/demo2/assets/learning-growth-symbols-20261101.webp">
+<meta property="og:image:width" content="1774"><meta property="og:image:height" content="887">
+<meta property="og:image:alt" content="유아부터 고등학생까지 공부하며 성장하는 아이들">
+<meta property="og:title" content="우리 아이 수학 로드맵 | 지필드">
+<meta property="og:description" content="지금 푸는 수학책 다음에는 어떤 교재가 좋을까요? 아이의 현재 진도로 학습 계획을 세워 보세요.">
 <link rel="preconnect" href="https://fgahqumaldheqettmvqg.supabase.co" crossorigin>
 <link rel="stylesheet" href="membership.css?v=20261101-fill1">
-<link rel="stylesheet" href="account-landing.css?v=20261126-start1">
-<link rel="stylesheet" href="account-intro.css?v=20261126-start1">
+<link rel="stylesheet" href="account-landing.css?v=20261202-parent1">
+<link rel="stylesheet" href="account-intro.css?v=20261202-parent1">
 <link rel="stylesheet" href="docssam-contact.css?v=20261104-compact1">
 </head>
 <body class="member-page member-landing">
 <a class="account-skip" href="#accountCreate">로드맵 만들기로 바로가기</a>
 <header class="member-header">
- <a href="planner.html" class="member-brand"><img src="assets/gfield-logo.svg" width="125" height="43" alt="GFIELD"></a>
+ <a href="planner.html" class="member-brand"><img src="assets/gfield-logo.svg" width="125" height="43" alt="GFIELD"><span>학습 로드맵</span></a>
  <nav class="account-nav" aria-label="계정과 문의"><a href="#accountEntry" data-account-entry="login">로그인</a><a class="docssam-contact-link" href="https://open.kakao.com/me/gfield" target="_blank" rel="noopener noreferrer" aria-label="독쌤에게 물어보기 · 카카오톡 채팅, 새 창" title="독쌤에게 물어보기 · 카카오톡 채팅"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3C6.5 3 2 6.5 2 10.8c0 2.7 1.8 5.1 4.5 6.5L5.4 21l4.4-2.6c.7.1 1.4.2 2.2.2 5.5 0 10-3.5 10-7.8S17.5 3 12 3Z"/></svg><span>독쌤에게 물어보기</span></a></nav>
 </header>
 <main class="account-main">
  <section class="account-hero" aria-labelledby="accountHeading">
   <div class="account-hero-content">
-   <h1 id="accountHeading">우리 아이 공부 지도</h1>
-   <p>지금 공부하는 교재를 알려주시면, 다음 교재와 시작 시기를 보여드려요.</p>
-   <div class="account-create"><a id="accountCreate" class="member-primary" href="planner.html?guest=1">우리 아이 로드맵 만들기</a></div>
+   <h1 id="accountHeading">이 책을 다 풀면<br>다음엔 뭘 풀까요?</h1>
+   <p>지금 푸는 수학책과 마친 단원을 알려주세요. 아이 진도에 맞춰 다음 교재와 예상 시작 시기를 보여드려요.</p>
+   <div class="account-create"><a id="accountCreate" class="member-primary" data-plan-entry href="planner.html?guest=1">우리 아이 로드맵 만들기</a><small id="accountCreateHint">가입 없이 초안을 볼 수 있어요.</small></div>
   </div>
   <div class="account-stage">
    <aside class="account-film" aria-label="학습 로드맵 소개 영상">
     <figure class="member-growth member-reel">
-     <figcaption class="member-reel-controls"><button id="reelPlay" type="button" aria-controls="growthReel">영상 재생</button><button id="reelSound" type="button" aria-controls="growthReel" aria-pressed="false">배경음 켜기</button><a href="assets/roadmap-growth-journey-v2-20261101.mp4" target="_blank" rel="noopener">크게 보기</a></figcaption>
-     <p id="reelAudioHint" class="account-audio-hint" aria-live="polite" hidden>화면을 터치하면 배경음이 함께 나와요.</p>
-     <p id="reelLine" class="account-film-line">지금, 어떤 공부가
+     <figcaption class="account-film-caption">
+      <p id="reelLine" class="account-film-line">지금, 어떤 공부가
 더 필요할까요?</p>
+      <div class="member-reel-controls"><button id="reelPlay" type="button" aria-controls="growthReel">영상 재생</button><button id="reelSound" type="button" aria-controls="growthReel" aria-pressed="false">배경음 켜기</button><a href="assets/roadmap-growth-journey-v2-20261101.mp4" target="_blank" rel="noopener">크게 보기</a></div>
+      <p id="reelAudioHint" class="account-audio-hint" aria-live="polite" hidden>화면을 터치하면 배경음이 함께 나와요.</p>
+     </figcaption>
      <video id="growthReel" class="member-growth-video" width="720" height="1280" muted playsinline preload="none" poster="assets/roadmap-growth-journey-v2-poster-20261101.jpg" aria-label="어린 시절의 독서와 고민부터 갈림길 선택, 고등학생의 학습까지 이어지는 37초 소개 영상. 학습 로드맵·월별 계획·진도 비교 화면을 자막과 배경음으로 소개합니다.">
       <source src="assets/roadmap-growth-journey-v2-20261101.mp4" type="video/mp4">
      </video>
@@ -42,18 +52,22 @@
   </div>
  </section>
  <nav class="account-quicklinks" aria-label="로드맵 둘러보기">
-   <a href="#introduction">로드맵 소개</a>
-   <a href="#seniorExample">선배들의 로드맵</a>
+   <a href="#introduction">초5 로드맵 예시</a>
+   <a href="#seniorExample">서울과학고 선배 사례</a>
   </nav>
  <section id="introduction" class="account-introduction" aria-labelledby="introHeading">
-  <div class="account-ask">
-   <p class="account-ask-question" data-zoom="out">“교과는 앞서가는데<br>심화는 언제 할까요?”</p>
-   <figure class="account-ask-art"><img src="assets/roadmap-crossroads-crop-20261111.jpg" width="734" height="780" loading="lazy" alt="갈림길 앞에서 책을 든 두 아이가 어느 길로 갈지 살펴보는 그림"></figure>
-   <div class="account-ask-answer">
-    <h2 id="introHeading"><span class="h-lead" data-zoom="out">지금 진도와 남은 공부,</span> <span class="h-main" data-zoom="in">함께 놓고 계획합니다.</span></h2>
-    <p>현재 교재와 마친 분량, 공부할 시간을 알려주세요. 새로 배울 과정과 함께 다질 공부를 나눠 월별 계획으로 정리합니다.</p>
+  <article class="account-input-example" aria-labelledby="introHeading">
+   <header><h2 id="introHeading"><span id="inputExampleHeading">초5 로드맵 예시</span></h2><p>5학년 2학기 교과를 공부하면서 1학기 심화를 병행하는 아이의 계획이에요.</p></header>
+   <div class="account-example-current">
+    <h3>지금 푸는 교재</h3>
+    <dl><div><dt>교과 선행</dt><dd>디딤돌 기본+응용 5-2</dd></div><div><dt>교과 심화</dt><dd>최상위 수학 5-1</dd></div><div><dt>연산</dt><dd>기적의 계산법 10권 · 5-2 분수·소수 곱셈</dd></div><div><dt>사고력 참고</dt><dd>필즈 중급</dd></div></dl>
    </div>
-  </div>
+   <div class="account-example-answer">
+    <h3>이어서 공부할 내용</h3>
+    <p><strong>6-1 디딤돌 응용</strong><br>5-2 교과를 마치면 6-1을 시작해요. 새 학기 교재를 풀면서 5-1 심화의 남은 부분을 함께 공부해요.</p>
+    <p><strong>기적의 계산법 11권, 12권</strong><br>분수와 소수의 곱셈을 익힌 뒤, 10권에 이어 공부할 분량을 월별로 나눠요.</p>
+   </div>
+  </article>
   <div class="account-preview">
    <div class="account-preview-tabs" role="tablist" aria-label="프로그램 화면 미리보기">
     <button id="previewMap" type="button" role="tab" aria-selected="true" aria-controls="previewMapPanel">학습 로드맵</button>
@@ -61,25 +75,15 @@
     <button id="previewTable" type="button" role="tab" aria-selected="false" aria-controls="previewTablePanel" tabindex="-1">월별 교재 계획</button>
    </div>
    <div id="previewMapPanel" class="account-preview-panel" role="tabpanel" aria-labelledby="previewMap" tabindex="0">
-    <figure><img src="assets/roadmap-program-map-20261111.jpg" width="1600" height="507" loading="lazy" alt="지금 공부하는 5-2 디딤돌 기본+응용에서 6-1, 6-2 디딤돌 응용으로 이어지는 시기를 그림 위에 놓은 학습 로드맵 화면"><figcaption>프로그램의 학습 로드맵 화면 · 초5 입력 예시 <a href="assets/roadmap-program-map-20261111.jpg" target="_blank" rel="noopener">이미지 크게 보기</a></figcaption></figure>
-    <div class="account-preview-copy"><h3>다음 교재와 시작 시기를 한눈에</h3><p>현재 교재에서 다음 학기, 중등·고등 과정까지 이어지는 교재와 예상 시작·완료 시기를 봅니다. 월별 과정을 펼치면 달마다 공부할 범위도 볼 수 있습니다.</p></div>
+    <figure><img src="assets/roadmap-program-map-20261111.jpg" width="1600" height="507" loading="lazy" alt="지금 공부하는 5-2 디딤돌 기본+응용에서 6-1, 6-2 디딤돌 응용으로 이어지는 시기를 그림 위에 놓은 학습 로드맵 화면"><figcaption>초5 교과 진도 예시 <a href="assets/roadmap-program-map-20261111.jpg" target="_blank" rel="noopener">이미지 크게 보기</a></figcaption></figure>
+    <div class="account-preview-copy"><h3>다음 교재를 언제 시작할까요?</h3><p>교재마다 예상 시작 월과 마치는 달을 확인해요. 월별 계획을 열면 그달에 함께 풀 교재도 볼 수 있어요.</p></div>
    </div>
    <div id="previewGraphPanel" class="account-preview-panel" role="tabpanel" aria-labelledby="previewGraph" tabindex="0" hidden>
-    <figure><img src="assets/roadmap-program-graph-20261111.jpg" width="1600" height="692" loading="lazy" alt="지금 공부 속도를 유지할 때의 선과 더 앞선 진도 예시 두 선을 초5 11월부터 24개월 동안 비교한 진도 비교 화면"><figcaption>프로그램의 진도 비교 화면 · 초5 입력 예시 <a href="assets/roadmap-program-graph-20261111.jpg" target="_blank" rel="noopener">이미지 크게 보기</a></figcaption></figure>
-    <div class="account-preview-copy"><h3>지금 속도로 가면 2년 뒤 어디쯤일까요?</h3><p>지금 공부 속도를 유지할 때의 진도와, 더 앞선 진도의 예시 두 가지를 같은 24개월 위에 놓고 봅니다. 교과·사고력·연산을 하나씩 골라 볼 수 있습니다.</p></div>
-   </div>
-   <div id="previewTablePanel" class="account-preview-panel" role="tabpanel" aria-labelledby="previewTable" tabindex="0" hidden>
-    <figure><img src="assets/roadmap-program-table-20261126-grade5.jpg" width="1522" height="634" loading="lazy" alt="초5 월별 계획. 연산은 5-2 기적의 계산법 10권에서 11권·12권으로 이어지고, 사고력에는 현재 병행 교재인 필즈 중급이 표시되어 있습니다."><figcaption>프로그램의 교재·월별 계획 화면 · 초5 입력 예시 <a href="assets/roadmap-program-table-20261126-grade5.jpg" target="_blank" rel="noopener">이미지 크게 보기</a></figcaption></figure>
-    <div class="account-preview-copy"><h3>이번 달에 함께 공부할 교재를 정리해요</h3><p>같은 달에 공부할 교과·사고력·심화·연산을 한 표에서 봅니다. 국어·과학 등 함께 계획한 과목도 확인하고, 내신 준비와 특강이 겹치는 달의 학습량을 조정합니다.</p></div>
-   </div>
-  </div>
-  <article class="account-input-example" aria-labelledby="inputExampleHeading">
-   <header><h3 id="inputExampleHeading" data-zoom="in">초5, 5-2 응용을 공부하고 있다면</h3><p>교과와 연산은 실제 교재와 마친 분량을 입력해요. 이 사례에서 함께 공부하는 사고력 교재도 볼 수 있어요.</p></header>
-   <dl><div><dt>연산</dt><dd>기적의 계산법 10권 · 5-2 분수·소수 곱셈</dd></div><div><dt>교과 선행</dt><dd>디딤돌 기본+응용 5-2</dd></div><div><dt>교과 심화</dt><dd>최상위 수학 5-1</dd></div><div><dt>사고력 참고</dt><dd>필즈 중급</dd></div></dl>
-   <div class="account-example-answer"><h4>계획에서 함께 확인할 것</h4><ul><li><strong>다음 교과</strong> 초등 6-1 과정부터 중1-1·1-2까지 언제 이어갈지</li><li><strong>병행할 공부</strong> 새 진도를 배우며 어느 학기의 응용을 다질지</li><li><strong>준비할 연산</strong> 분수·소수를 정리하고 중등 연산을 언제 시작할지</li><li><strong>일정 조정</strong> 방학 특강과 중등 내신 준비에 필요한 시간을 어떻게 남길지</li></ul></div>
-  </article>
-  <figure class="account-growth" aria-labelledby="growthHeading" data-draw>
-   <figcaption><h3 id="growthHeading">이렇게 넣으면, 24개월이 이렇게 그려집니다</h3><p>위 예시를 프로그램에 넣어 나온 진도 비교 그래프의 선입니다. 지금 속도로 이어갈 때와 더 앞선 진도의 예시 두 가지를 함께 봅니다. 아이마다 출발점과 기울기가 달라집니다. 진도 비교와 월별 로드맵은 앞으로 24개월을 보여 주고, 고등·KMO·영재고 같은 목표 과정은 끝까지 이어서 24개월씩 넘겨 봅니다.</p></figcaption>
+    <figure><img src="assets/roadmap-program-graph-20261111.jpg" width="1600" height="692" loading="lazy" alt="지금 공부 속도를 유지할 때의 선과 더 앞선 진도 예시 두 선을 초5 11월부터 24개월 동안 비교한 진도 비교 화면"><figcaption>초5 진도 비교 예시 <a href="assets/roadmap-program-graph-20261111.jpg" target="_blank" rel="noopener">이미지 크게 보기</a></figcaption></figure>
+    <div class="account-preview-copy"><h3>지금 속도로 2년을 공부하면 어디까지 갈까요?</h3><p>우리 아이의 예상 진도와 두 가지 참고 사례를 같은 그래프에서 볼 수 있어요.</p></div>
+    <details class="account-chart-detail"><summary>예상 진도 그래프 자세히 보기</summary>
+    <figure class="account-growth" aria-labelledby="growthHeading" data-draw>
+   <figcaption><h3 id="growthHeading">초5부터 중1까지의 예상 진도</h3><p>이 아이가 지금 속도로 공부하면 2년 뒤에는 중3-1 과정을 풀 것으로 예상해요. 점선은 출발 진도가 다른 두 사례예요.</p></figcaption>
    <div class="growth-chart" role="img" aria-label="현재 레벨 L13, 초5 11월 5-2에서 출발해 지금 속도로 이어가면 24개월 뒤 중3-1 무렵에 닿고, 앞선 진도 예시 L12와 L11 두 선은 공통수학1 앞뒤에 닿는 그래프">
     <div class="growth-y" aria-hidden="true"><span style="--y:0%">공통수학2</span><span style="--y:18.2%">공통수학1</span><span style="--y:36.4%">중3-1</span><span style="--y:63.6%">중1-2</span><span style="--y:81.8%">6-2</span><span style="--y:100%">5-2</span></div>
     <div class="growth-plot" aria-hidden="true">
@@ -92,6 +96,35 @@
    </div>
    <ul class="growth-legend"><li class="key-now"><b>L13</b> 지금 공부 속도 유지</li><li class="key-near"><b>L12</b> 앞선 진도 예시 · 6-2와 중1-1 사이에서 출발</li><li class="key-far"><b>L11</b> 더 앞선 진도 예시 · 중1-2에서 출발</li></ul>
   </figure>
+    </details>
+   </div>
+   <div id="previewTablePanel" class="account-preview-panel" role="tabpanel" aria-labelledby="previewTable" tabindex="0" hidden>
+    <figure><img src="assets/roadmap-program-table-20261126-grade5.jpg" width="1522" height="634" loading="lazy" alt="초5 월별 계획. 연산은 5-2 기적의 계산법 10권에서 11권·12권으로 이어지고, 사고력에는 현재 병행 교재인 필즈 중급이 표시되어 있습니다."><figcaption>초5 월별 계획 예시 <a href="assets/roadmap-program-table-20261126-grade5.jpg" target="_blank" rel="noopener">이미지 크게 보기</a></figcaption></figure>
+    <div class="account-preview-copy"><h3>같은 달에 풀 교재를 함께 봐요</h3><p>교과, 심화, 연산이 겹치는 달을 살펴보고 학교 시험이나 방학 일정에 맞춰 공부할 양을 조절해요.</p></div>
+   </div>
+  </div>
+ </section>
+ <section id="seniorExample" class="account-senior-section" aria-labelledby="seniorHeading">
+  <div class="account-section-heading"><h2 id="seniorHeading">선배들은 어떻게 공부했을까요?</h2><p>초등 시기에 어떤 교재를 함께 풀었고 언제 다음 과정으로 넘어갔는지 살펴보세요.</p></div>
+  <article class="account-senior-example" aria-labelledby="seniorCaseTitle">
+   <header class="account-senior-header"><div><h3 id="seniorCaseTitle">서울과학고 합격 학생의 로드맵</h3><p>초3 때는 초등 심화와 중등 교과를 함께 공부했고, 초5 때 수열과 KMO 기출로 이어갔어요.</p></div><span class="account-senior-character" aria-hidden="true"></span></header>
+   <figure class="account-senior-figure"><div class="account-senior-figure-scroll" tabindex="0" role="region" aria-label="서울과학고 합격 학생의 로드맵 그림 · 좌우로 이동"><img src="assets/senior-seoul-science-roadmap-20261104.svg" width="1160" height="580" loading="lazy" alt="초3 7월 초등 6-2 심화와 중1-1·1031·3% 병행, 초3 11월 중1-2 준비, 초4 8월 중3 점검과 탐구, 초5 1월 고등 수열과 KMO로 이어진 사례 그림"></div><figcaption>작은 화면에서는 그림을 좌우로 밀어 보세요. <a href="assets/senior-seoul-science-roadmap-20261104.svg" target="_blank" rel="noopener">로드맵 그림 크게 보기</a></figcaption></figure>
+   <details class="account-senior-details"><summary>시기별 교재·공부 내용 자세히 보기</summary><ol class="account-senior-milestones" aria-label="초등 시기의 교과와 사고력 병행 과정">
+    <li><strong class="account-senior-when">초3 7월</strong><div class="account-senior-lane lane-school"><h4>교과·심화</h4><p>초등 6-2 최상위와 중1-1 병행</p><small>중1-1 원리해설·최상위</small></div><div class="account-senior-lane lane-thinking"><h4>사고력·경시</h4><p>1031 중급 A＋3% 1과정</p><small>어려운 원리는 다시 설명받으며 보완</small></div></li>
+    <li><strong class="account-senior-when">초3 11월</strong><div class="account-senior-lane lane-school"><h4>교과·심화</h4><p>중1-1 완료 → 중1-2 준비</p><small>원리해설·최상위 병행</small></div><div class="account-senior-lane lane-thinking"><h4>사고력·경시</h4><p>3% 1과정 병행</p><small>문제의 조건을 읽고 풀이 설명하기</small></div></li>
+    <li><strong class="account-senior-when">초4 8월</strong><div class="account-senior-lane lane-school"><h4>교과·심화</h4><p>중3-1 점검 · 중3-2 준비</p><small>원리해설·최상위와 에이급 심화</small></div><div class="account-senior-lane lane-thinking"><h4>사고력·경시</h4><p>3% 병행 · 수학 탐구</p><small>메르센 소수 검색 앱 연구</small></div></li>
+    <li><strong class="account-senior-when">초5 1월</strong><div class="account-senior-lane lane-school"><h4>교과·심화</h4><p>고등 일부 단원 학습</p><small>실력정석·블랙라벨의 등차·등비수열과 수열의 합</small></div><div class="account-senior-lane lane-thinking"><h4>사고력·경시</h4><p>KMO 기출·변형 병행</p><small>정수론·대수·평면기하와 오답 재풀이</small></div></li>
+   </ol></details>
+   <aside class="account-senior-concern"><h4>공부하는 동안 이런 일도 있었습니다.</h4><p>초3 때 교대 영재원에 불합격한 뒤에도 교과·사고력·탐구를 이어가 초4에 합격했습니다. 어려운 원리는 다시 설명받고, 스스로 풀이를 재구성하는 연습도 했습니다.</p></aside>
+   <div class="account-senior-later" aria-label="이후 이어진 과정"><div data-zoom="in" data-zoom-step="0"><small>고1·고2·고3</small><strong>IMO 국가대표</strong></div><div data-zoom="in" data-zoom-step="1"><small>고교 졸업</small><strong>대한민국 인재상 수상</strong></div><div data-zoom="in" data-zoom-step="2"><small>서울과학고 졸업 후</small><strong>MIT 진학</strong></div></div>
+  </article>
+  <ul class="account-senior-cast" aria-label="선배들의 로드맵에 나오는 학생들"><li><span class="account-senior-cast-art" style="--col:0%" aria-hidden="true"></span><strong>서울과학고 합격</strong><small>졸업 후 MIT 진학</small></li><li><span class="account-senior-cast-art" style="--col:25%" aria-hidden="true"></span><strong>한국과학영재학교 합격</strong><small>황소 심화반 합격 후</small></li><li><span class="account-senior-cast-art" style="--col:50%" aria-hidden="true"></span><strong>KMO 금상</strong><small>지금 영재고 준비 중</small></li><li><span class="account-senior-cast-art" style="--col:75%" aria-hidden="true"></span><strong>황소 초등선발 1등</strong><small>필즈 S 선발에서</small></li><li><span class="account-senior-cast-art" style="--col:100%" aria-hidden="true"></span><strong>황소 초등선발 2등</strong><small>꾸준한 실전 모의로</small></li></ul>
+  <div class="account-senior-more"><div><h3>다른 선배의 공부 과정도 볼 수 있어요</h3><p>선발 준비와 학습 전환, 영재학교·과학고 합격 사례는 로그인 후 살펴볼 수 있습니다.</p></div><a class="member-primary" href="planner.html?view=seniors">로그인하고 선배 사례 보기</a></div>
+ </section>
+ <section class="account-resources account-introduction" aria-labelledby="resourcesHeading">
+  <h2 id="resourcesHeading">궁금한 내용 더 보기</h2>
+  <details class="account-resource">
+   <summary>주간 학습량과 진도 점검</summary>
   <figure class="account-lanes-art"><img src="assets/roadmap-level-lanes-20261110.webp" width="1344" height="768" loading="lazy" alt="두 아이가 여러 갈래로 나란히 이어진 길을 내려다보는 그림"></figure>
   <div class="account-lanes" aria-label="함께 계획하는 네 가지 수학 공부">
    <article><h3><span class="lane-word" data-zoom="in">교과</span> <span class="lane-line">새 개념을 배우는 진도</span></h3><p>학기와 단원을 확인해 다음 교재로 이어갑니다. 마친 분량을 입력하면 남은 공부부터 잡습니다.</p></article>
@@ -101,7 +134,7 @@
   </div>
   <section class="account-learning-cycle" aria-labelledby="learningCycleHeading">
    <div class="account-cycle-main">
-   <h2 id="learningCycleHeading"><span class="h-lead" data-zoom="out">계획한 공부를 실제로 했는지,</span> <span class="h-main" data-zoom="in">이해하고 적용하는지도 확인합니다.</span></h2>
+   <h2 id="learningCycleHeading">얼마나 공부했고, 어디까지 혼자 풀었을까요?</h2>
    <ol class="account-cycle-steps">
     <li><strong>현재 진도에서 계획</strong><p>교과·심화·사고력·연산을 각각 입력합니다. 마친 범위를 빼고 남은 분량으로 다음 과정과 실제 월별 일정을 계산합니다.</p></li>
     <li><strong>경시 개념 확인 <small>지금 사용</small></strong><p>정수·대수·기하·조합·수열의 항목을 아직 배우지 않음, 학습 중, 혼자 설명·적용 가능, 복습 필요로 기록합니다. 복습할 개념은 계획에 따로 연결합니다.</p></li>
@@ -110,7 +143,7 @@
     <li><strong>월별 수행 기록 <small>직접 기록 가능</small></strong><p>정한 회차·단원·쪽수 중 실제 마친 분량을 기록합니다. 분량 완료율과 개념 확인, 모평 수행 결과를 함께 살펴보고 복습과 다음 계획을 조정합니다.</p></li>
    </ol>
    </div>
-   <aside class="account-performance-example"><h3>공부한 양과 실제로 풀어낸 정도는 따로 계산합니다.</h3>
+   <aside class="account-performance-example"><h3>4주 동안 쌓인 학습 기록 예시</h3>
     <div><p class="account-performance-case"><strong>분량 수행률 · 4주 누적</strong><span class="account-performance-figure" data-zoom="in">83%</span></p><p class="account-performance-sum">계획 40회 중 33회를 마쳤습니다.</p><span class="account-meter" style="--v:.83" data-draw aria-hidden="true"></span>
      <div class="account-performance-scroll" tabindex="0" role="region" aria-label="주차별 분량 기록 예시"><table class="account-performance-table"><caption>주차별 기록 · 교과·연산·사고력 합계 · 입력 예시</caption><thead><tr><th scope="col">주차</th><th scope="col">목표</th><th scope="col">실제</th><th scope="col">누적 차이</th></tr></thead><tbody><tr><th scope="row">1주</th><td>10회</td><td>10회</td><td>0회</td></tr><tr><th scope="row">2주</th><td>10회</td><td>8회</td><td>−2회</td></tr><tr><th scope="row">3주</th><td>10회</td><td>5회</td><td>−7회</td></tr><tr><th scope="row">4주</th><td>10회</td><td>10회</td><td>−7회</td></tr></tbody></table></div>
      <p>밀린 7회는 다음 주부터 남은 공부로 먼저 이어갑니다. 개념 이해나 정답률과 섞지 않고, 회차·단원·쪽수는 같은 단위끼리만 더합니다.</p></div>
@@ -121,9 +154,9 @@
   </section>
   <section id="studyPlan" class="account-unit account-plan" aria-labelledby="planHeading">
    <div class="account-unit-copy">
-    <h2 id="planHeading"><span class="h-lead" data-zoom="out">학습 플랜 관리, 계획한 공부를 했는지</span> <span class="h-main" data-zoom="in">매주 점검하고 속도까지 맞춥니다</span></h2>
+    <h2 id="planHeading">이번 주 기록으로 다음 주 학습량 조절하기</h2>
     <p class="account-fact" data-zoom="in">교과·연산·사고력<br>주간 목표와 실제 횟수</p>
-    <p class="account-fact-note">학습 시작일부터 7일마다 같은 요일에 점검합니다. 오른쪽은 4주 동안 기록한 입력 예시입니다.</p>
+    <p class="account-fact-note">학습 시작일부터 7일마다 같은 요일에 점검합니다. 화면 예시는 4주 동안의 기록입니다.</p>
     <ul class="account-unit-points">
      <li><strong>주간 목표</strong> 학습 시작일과 교과·연산·사고력의 주간 횟수를 정하면, 이번 주 계획에 지금 쓰는 교재가 함께 나옵니다.</li>
      <li><strong>했는지 점검</strong> 점검일에 영역마다 실제로 공부한 횟수를 적습니다. 못 한 영역은 0회로 남기고, 다음 주 목표를 정합니다.</li>
@@ -138,8 +171,27 @@
     <figure><img src="assets/roadmap-program-weekly-trend-20261111.jpg" width="1600" height="572" loading="lazy" alt="계획 대비 학습 흐름 그래프: 1주차 계획선에서 시작해 2주차 2회, 3주차 7회 밀렸고 4주차는 목표만큼 공부해 7회 남은 위치를 유지한 선"><figcaption>계획 대비 학습 흐름 · 4주 기록 <a href="assets/roadmap-program-weekly-trend-20261111.jpg" target="_blank" rel="noopener">이미지 크게 보기</a></figcaption></figure>
    </div>
   </section>
+  </details>
+  <details class="account-resource">
+   <summary>단원테스트와 기출로 약점 찾기</summary>
+  <section id="unitTest" class="account-unit" aria-labelledby="unitHeading">
+   <div class="account-unit-copy">
+    <h2 id="unitHeading">초등 단원테스트에서 틀린 유형 다시 풀기</h2>
+    <p class="account-fact" data-zoom="in">71단원, 213세트,<br>5,325문항</p>
+    <p class="account-fact-note">초1-1부터 6-2까지, 단원마다 중·상·최상 세 세트입니다.</p>
+    <ul class="account-unit-points">
+     <li><strong>난이도별 단원테스트</strong> 단원마다 중·상·최상 가운데 맞는 세트를 골라 풉니다. 한 세트는 25문항입니다.</li>
+     <li><strong>진단</strong> 푼 문항마다 혼자 맞혔으면 O, 틀리거나 도움받았으면 X를 누릅니다. 문항 수행률과 혼자 맞힌 비율이 날짜별 누적 그래프로 쌓이고, 첫 테스트와 재점검은 나눠 봅니다.</li>
+     <li><strong>복습할 유형</strong> 문항마다 유형이 정해져 있어, X가 나온 유형이 보완할 유형으로 따로 모입니다.</li>
+     <li><strong>유사문제</strong> 부족한 유형마다 7일 뒤 일정표에 같은 유형의 다른 문항이 나옵니다. 문제지에 같은 유형이 더 없으면 지필드가 만든 추가 문항과 풀이로 잇습니다. 다시 풀어 O면 보완을 닫고, X면 7일 뒤 새 문항으로 이어갑니다.</li>
+     <li><strong>문제지</strong> 수업 때 받은 문제지 PDF를 기기에서 엽니다. 문제 원문과 정답표는 사이트에 올려 두지 않았고, 자동 채점은 하지 않습니다.</li>
+    </ul>
+    <a href="planner.html?ox=1">로그인하고 초등 단원테스트 열기</a>
+   </div>
+   <figure><img src="assets/roadmap-program-unit-ox-20261111.png" width="1600" height="1120" loading="lazy" alt="학기·단원·난이도를 고르고 1번부터 25번까지 문항마다 O와 X 단추를 누르는 초등 교과 단원평가 화면"><figcaption>프로그램의 초등 단원테스트 화면 <a href="assets/roadmap-program-unit-ox-20261111.png" target="_blank" rel="noopener">이미지 크게 보기</a></figcaption></figure>
+  </section>
   <section id="mockAnalysis" class="account-mock" aria-labelledby="mockHeading">
-   <h2 id="mockHeading"><span class="h-lead" data-zoom="out">고등 모평, 배운 범위만 골라 풀고</span> <span class="h-main" data-zoom="in">단원별 분석과 재점검까지</span></h2>
+   <h2 id="mockHeading">배운 단원의 고등 기출 골라 풀기</h2>
    <p class="account-mock-lede">고1·고2 전국연합학력평가 수학 기출을 현재 진도에 맞춰 풀고, 결과를 단원별로 나눠 봅니다. 문제와 정답·해설은 EBSi 공식 파일을 새 창으로 엽니다.</p>
    <p class="account-fact" data-zoom="in">고1·고2 수학 기출 92회차,<br>2,760문항</p>
    <p class="account-fact-note">2017~2026년 기출입니다. 문항 위치와 공식 배점을 확인한 범위이며, 단원 연결은 확인이 끝난 문항부터 씁니다.</p>
@@ -155,28 +207,12 @@
    </div>
    <a href="planner.html">로그인하고 기출 기록 시작하기</a>
   </section>
-  <section id="unitTest" class="account-unit" aria-labelledby="unitHeading">
-   <div class="account-unit-copy">
-    <h2 id="unitHeading"><span class="h-lead" data-zoom="out">초등 난이도별 단원테스트로 진단하고</span> <span class="h-main" data-zoom="in">부족한 유형의 유사문제까지</span></h2>
-    <p class="account-fact" data-zoom="in">71단원, 213세트,<br>5,325문항</p>
-    <p class="account-fact-note">초1-1부터 6-2까지, 단원마다 중·상·최상 세 세트입니다.</p>
-    <ul class="account-unit-points">
-     <li><strong>난이도별 단원테스트</strong> 단원마다 중·상·최상 가운데 맞는 세트를 골라 풉니다. 한 세트는 25문항입니다.</li>
-     <li><strong>진단</strong> 푼 문항마다 혼자 맞혔으면 O, 틀리거나 도움받았으면 X를 누릅니다. 문항 수행률과 혼자 맞힌 비율이 날짜별 누적 그래프로 쌓이고, 첫 테스트와 재점검은 나눠 봅니다.</li>
-     <li><strong>유형별 부족 유형</strong> 문항마다 유형이 정해져 있어, X가 나온 유형이 보완할 유형으로 따로 모입니다.</li>
-     <li><strong>유사문제</strong> 부족한 유형마다 7일 뒤 일정표에 같은 유형의 다른 문항이 나옵니다. 문제지에 같은 유형이 더 없으면 지필드가 만든 추가 문항과 풀이로 잇습니다. 다시 풀어 O면 보완을 닫고, X면 7일 뒤 새 문항으로 이어갑니다.</li>
-     <li><strong>문제지</strong> 수업 때 받은 문제지 PDF를 기기에서 엽니다. 문제 원문과 정답표는 사이트에 올려 두지 않았고, 자동 채점은 하지 않습니다.</li>
-    </ul>
-    <a href="planner.html?ox=1">로그인하고 초등 단원테스트 열기</a>
-   </div>
-   <figure><img src="assets/roadmap-program-unit-ox-20261111.png" width="1600" height="1120" loading="lazy" alt="학기·단원·난이도를 고르고 1번부터 25번까지 문항마다 O와 X 단추를 누르는 초등 교과 단원평가 화면"><figcaption>프로그램의 초등 단원테스트 화면 <a href="assets/roadmap-program-unit-ox-20261111.png" target="_blank" rel="noopener">이미지 크게 보기</a></figcaption></figure>
-  </section>
   <section id="bookTest" class="account-booktest" aria-labelledby="bookTestHeading">
    <figure class="account-shot"><img src="assets/roadmap-program-booktest-20261111.jpg" width="1600" height="1112" loading="lazy" alt="왼쪽에 사고력 진단 테스트지, 오른쪽에 답안 확인 및 진단하기 단추가 있는 준비 중인 테스트 화면 예시"><figcaption>준비 중인 사고력 진단 테스트 화면 · 예시 <a href="assets/roadmap-program-booktest-20261111.jpg" target="_blank" rel="noopener">이미지 크게 보기</a></figcaption></figure>
    <div class="account-booktest-copy">
-    <h2 id="bookTestHeading"><span class="h-lead" data-zoom="out">사고력은 시중 교재별 진단 테스트지로</span> <span class="h-main" data-zoom="in">부족한 영역 진단까지</span></h2>
+    <h2 id="bookTestHeading">사고력 교재별 진단 테스트</h2>
     <p class="account-fact" data-zoom="in">1031·팩토·필즈·<br>3% 올림피아드</p>
-    <p class="account-fact-note">시중 사고력 교재의 진단 테스트지를 제공합니다. 차후 업데이트로 열리며, 왼쪽 화면은 준비 중인 예시입니다.</p>
+    <p class="account-fact-note">시중 사고력 교재의 진단 테스트지를 제공합니다. 차후 업데이트로 열리며, 화면은 준비 중인 기능의 예시입니다.</p>
     <ul class="account-unit-points">
      <li><strong>교재별 진단 테스트지</strong> 지금 공부하는 사고력 교재와 권에 맞춘 테스트지를 인쇄해 풉니다.</li>
      <li><strong>부족한 영역 진단</strong> 다 푼 뒤 번호마다 ○·✕를 누르면, ✕가 나온 문항을 영역별로 묶어 보여 줍니다.</li>
@@ -184,9 +220,45 @@
     <a href="#unitTest">지금 쓸 수 있는 초등 교과 단원테스트 보기</a>
    </div>
   </section>
+  </details>
+  <details class="account-resource">
+   <summary>학년별 공부와 경시·진학 준비</summary>
+ <section class="account-by-stage" aria-labelledby="stageHeading">
+  <div class="account-section-heading"><h2 id="stageHeading">우리 아이 나이와 학년에 맞는 공부</h2><p>해당하는 나이나 학년을 눌러 어떤 공부를 함께 계획할 수 있는지 보세요.</p></div>
+  <div class="account-stage-guides">
+   <details open><summary><span>4~7세</span>언어·수감각 키우기에서 킨더팩토로</summary><div><p>아이의 나이와 지금 하는 공부를 고르면 그 지점에서 로드맵이 시작됩니다. 이미 킨더팩토를 보고 있다면 킨더팩토를 바로 고르세요.</p><p>다른 교재나 활동도 직접 입력할 수 있습니다. 영어는 SR 검사 결과와 읽는 책의 수준을 함께 놓고 읽기·표현 과제를 살펴봅니다.</p></div></details>
+   <details><summary><span>초등</span>선행과 응용·사고력을 함께 이어가기</summary><div><p>새 교과를 배우면서 앞서 배운 학기의 응용을 다지는 계획을 잡습니다. 황소·누테학원·영재원을 고려한다면 목표 시점에서 필요한 범위를 보고 부족한 공부를 보완합니다.</p><p>국어는 어휘·독해와 읽고 쓰는 공부를, 과학은 현재 수준에 맞는 계통별 또는 학기별 기본 과정을 함께 살펴봅니다. 실험과학은 별도의 경험으로 구분합니다.</p></div></details>
+   <details><summary><span>중등</span>내신 준비 시간을 남기며 고등 과정으로</summary><div><p>시험 전에는 학교 범위·서술형·오답을 우선하고 새 진도에 쓸 시간을 줄여 잡습니다. 학교마다 시험일과 준비 기간이 다르므로 실제 일정에 맞춰 조정합니다.</p><p>중등 누적 범위의 빈틈을 다지며 공통수학으로 이어갑니다. 국어·영어는 내신과 고등 지문 학습을 함께 보고, 과학은 학교 범위와 수학 선행 수준에 맞춰 준비합니다.</p></div></details>
+   <details><summary><span>고등</span>학교 교육과정과 내신·수능 준비를 함께</summary><div><p>학교별 과목 편성과 시험 범위를 확인해 내신 공부와 수능 학습을 함께 잡습니다. 같은 내용을 반복할 때도 오답 보완인지, 낯선 문제의 적용인지 목표를 분명히 합니다.</p><p>고입·대입 정보는 지원할 연도의 공식 요강과 연결해 확인합니다. 이전 연도의 날짜와 특정 학교의 조건을 다른 지원에 그대로 적용하지 않습니다.</p></div></details>
+  </div>
+ </section>
+  <section class="account-goal-roadmaps" aria-labelledby="goalRoadmapsHeading">
+   <h2 id="goalRoadmapsHeading">목표에 맞춰 더 준비할 공부</h2>
+   <p>지금까지 마친 범위를 바탕으로 목표까지 필요한 과정과 예상 시기를 살펴보세요.</p>
+   <div class="account-goal-grid">
+    <article data-focus><h3>경시·KMO</h3><p>기초반 3개월 → 입문반 6개월 → 기본반 1년 → 심화반 1년 → 2차 대비반 6개월을 기준으로, 현재 단계와 남은 분량부터 이어갑니다. 단계별 교재 후보와 필수 개념도 함께 확인합니다.</p><a href="planner.html?goal=contest">경시 로드맵 시작하기</a></article>
+    <article data-focus><h3>의대</h3><p>교과·심화와 내신·학평, 국어 독해·요약, 과학 개념·자료 해석과 탐구를 연결합니다. 준비 목표월이 정해지면 MMI·윤리·소통 준비를 이어갑니다. 과목 이수·수능 최저·지역인재 자격은 해당 연도 대학 안내로 확인합니다.</p><a href="planner.html?goal=medicine">의대 로드맵 시작하기</a></article>
+    <article data-focus><h3>영재학교·과학고</h3><p>수학·과학의 깊이, 탐구·서술·설명을 함께 쌓습니다. 진학 준비, 합격 후 입학 준비, 재학 중을 구분해 고등 수학 정리부터 대학 수준 미적분학·선형대수·심층 준비까지 실제 현재 단계로 연결합니다.</p><a href="planner.html?goal=giftedSchool">영과고 로드맵 시작하기</a></article>
+   </div>
+  </section>
+  </details>
+  <details class="account-resource">
+   <summary>교재 난이도와 학원 선택</summary>
+ <section class="account-library" aria-labelledby="libraryHeading">
+  <div class="account-section-heading"><h2 id="libraryHeading">교재와 학원을 고를 때 참고할 자료</h2><p>로그인하면 교재별 난이도와 학원별 수업·과제를 살펴볼 수 있어요.</p></div>
+  <div class="account-library-grid">
+   <article data-focus><h3>쎈 다음에는 무엇을 공부할까요?</h3><div class="account-math-sample" aria-label="중등 유형과 심화 교재 예시"><figure><img src="assets/reference/book-ssen-middle.jpg" width="60" height="84" loading="lazy" alt="쎈 중등 수학 1-1 표지"><figcaption>유형</figcaption></figure><figure><img src="assets/reference/book-ilpum-middle.jpg" width="60" height="84" loading="lazy" alt="일품 중등 수학 1-1 표지"><figcaption>준심화</figcaption></figure><figure><img src="assets/reference/book-black-middle.jpg" width="60" height="84" loading="lazy" alt="블랙라벨 중학 수학 1-1 표지"><figcaption>심화 선택</figcaption></figure></div><p><strong>수학 교재 난이도 지도.</strong> 유아·초등·중등·고등 교재를 표지와 함께 살펴봅니다. 개념·유형·준심화·심화를 비교하고 사고력·연산·영재원 대비는 별도 영역에서 봅니다. 교재를 누르면 특징과 먼저 확인할 공부, 다음 연결을 볼 수 있습니다.</p><dl class="account-sample"><div><dt>개념 다지기</dt><dd>EBS 중학 뉴런 · 베이직쎈</dd></div><div><dt>유형 익히기</dt><dd>라이트쎈 중등 · RPM 중학</dd></div><div><dt>응용·준심화</dt><dd>일품 중등</dd></div><div><dt>심화 도전</dt><dd>블랙라벨 중학 · 최상위수학 중학</dd></div></dl><a href="planner.html?books=math">로그인하고 교재 난이도 지도 보기</a><figure class="account-shot"><img src="assets/roadmap-program-books-20261111.jpg" width="1600" height="1061" loading="lazy" alt="중등 교과·심화 교재를 개념 다지기, 유형 익히기, 응용·준심화, 심화 도전, 극상위·경시의 다섯 단계로 나누어 표지와 함께 놓은 수학 교재 로드맵 화면"><figcaption>프로그램의 수학 교재 로드맵 화면 · 중등 교과·심화. 위 목록은 이 화면의 일부입니다.</figcaption></figure></article>
+   <article data-focus><h3>학원별 수업과 과제는 어떻게 다를까요?</h3><p><strong>학원가 이야기.</strong> 소마·필즈·황소와 국어 학원(천개의고원·기파랑·지니·MSC 등)의 수업과 과제를 살펴보세요. 시험·접수 공지도 함께 확인할 수 있어요.</p><dl class="account-sample"><div><dt>소마</dt><dd>RAY · 라이즈 · 프리미어를 현재 권수로 비교</dd></div><div><dt>필즈더클래식</dt><dd>2027 예비7세 입학 · 주1회·주2회 수업과 준비</dd></div></dl><a href="planner.html?academy=schools">로그인하고 학원별 안내 보기</a><a href="planner.html?academy=notices">학원 공지·일정 보기</a><figure class="account-shot"><img src="assets/roadmap-program-academy-20261111.jpg" width="1600" height="1023" loading="lazy" alt="고민별 보기, 학원별 보기, 공지·일정으로 나뉘고 초등 단계의 학원이 이름과 한 줄 안내로 나열된 대치·강남 학원가 이야기 화면"><figcaption>프로그램의 학원가 이야기 화면 · 초등 학원별 보기. 위 두 줄은 이 화면의 일부입니다.</figcaption></figure></article>
+   <article data-focus><h3>두 학원을 계속 병행해야 할까요?</h3><p><strong>시기별 조언.</strong> 입반 적응, 초등 입학, 선발 준비와 내신 시기에 맞춰 읽을 조언을 모았습니다. 기존 학습과 수면을 지킬 수 있는지 함께 봅니다.</p><a href="planner.html?academy=soma-fields">로그인하고 병행 조언 보기</a></article>
+   <article data-focus><h3>전체 계획을 한 번에 살펴보세요.</h3><p><strong>분석지·인쇄.</strong> 총평에서 현재 수준과 다음 공부를 먼저 보고, 뒤에서 그래프와 월별 교재 계획을 확인합니다. 인쇄하거나 PDF로 보관할 수 있습니다.</p><a href="#accountEntry" data-account-entry="login">로그인하고 내 로드맵 보기</a></article>
+  </div>
+ </section>
+  </details>
+  <details class="account-resource">
+   <summary>해외 진학을 고려할 때</summary>
   <section id="boarding" class="account-boarding" aria-labelledby="boardingHeading">
    <div class="account-boarding-head">
-    <h2 id="boardingHeading"><span class="h-lead" data-zoom="out">해외 진학을 고려한다면</span> <span class="h-main" data-zoom="in">해외 학교 수학과 경시</span></h2>
+    <h2 id="boardingHeading">해외 진학을 고려할 때 참고할 수학 과정</h2>
     <p class="account-fact" data-zoom="in">AMC · AIME ·<br>SASMO · Math Kangaroo</p>
     <p class="account-fact-note">지필드 보딩 스쿨 수학(G·MAP)은 미국 학교 수학 과정과 해외 수학 경시를 함께 진행합니다. 영어·중국어(싱가포르) 안내도 있습니다.</p>
     <p class="account-boarding-links"><a href="../../boarding-school-math/">보딩 스쿨 수학 열어 보기</a> <a href="../../boarding-school-math/international.html?locale=en" lang="en">G·MAP in English</a></p>
@@ -212,67 +284,20 @@
     </dl>
    </div>
   </section>
-  <section class="account-goal-roadmaps" aria-labelledby="goalRoadmapsHeading">
-   <h2 id="goalRoadmapsHeading"><span class="h-main" data-zoom="in">경시·의대·영과고,</span> <span class="h-lead" data-zoom="out">현재 공부에서 필요한 핵심을 이어갑니다.</span></h2>
-   <p>빠르게 공부한 아이는 익힌 내용을 확인한 뒤 다음 단계로, 늦게 시작한 아이는 필요한 선수 개념부터 연결합니다. 자료의 학년·월을 그대로 옮겨 붙이지 않고, 현재 과정·완료 분량·시작월·과정별 기간으로 계획합니다.</p>
-   <div class="account-goal-grid">
-    <article data-focus><h3>경시·KMO</h3><p>기초반 3개월 → 입문반 6개월 → 기본반 1년 → 심화반 1년 → 2차 대비반 6개월을 기준으로, 현재 단계와 남은 분량부터 이어갑니다. 단계별 교재 후보와 필수 개념도 함께 확인합니다.</p><a href="planner.html?goal=contest">경시 로드맵 시작하기</a></article>
-    <article data-focus><h3>의대</h3><p>교과·심화와 내신·학평, 국어 독해·요약, 과학 개념·자료 해석과 탐구를 연결합니다. 준비 목표월이 정해지면 MMI·윤리·소통 준비를 이어갑니다. 과목 이수·수능 최저·지역인재 자격은 해당 연도 대학 안내로 확인합니다.</p><a href="planner.html?goal=medicine">의대 로드맵 시작하기</a></article>
-    <article data-focus><h3>영재학교·과학고</h3><p>수학·과학의 깊이, 탐구·서술·설명을 함께 쌓습니다. 진학 준비, 합격 후 입학 준비, 재학 중을 구분해 고등 수학 정리부터 대학 수준 미적분학·선형대수·심층 준비까지 실제 현재 단계로 연결합니다.</p><a href="planner.html?goal=giftedSchool">영과고 로드맵 시작하기</a></article>
-   </div>
-   <p>이미 공부한 과정을 일괄 반복하거나 모든 학원의 교재를 합치지 않습니다. 개념·심화·실전의 역할에 맞춰 필요한 핵심을 고르고, 학교 과제와 복습을 함께 감당할 수 있게 기간을 조정합니다.</p>
-  </section>
- </section>
- <section id="seniorExample" class="account-senior-section" aria-labelledby="seniorHeading">
-  <div class="account-section-heading"><h2 id="seniorHeading"><span class="h-lead" data-zoom="out">선배들의 로드맵,</span> <span class="h-main" data-zoom="in">한 사례를 먼저 살펴보세요.</span></h2><p>그때 어떤 교과와 사고력 과정을 함께 공부했을까요? 초등 시기의 주요 전환을 모아봤습니다.</p></div>
-  <ul class="account-senior-cast" aria-label="선배들의 로드맵에 나오는 학생들"><li><span class="account-senior-cast-art" style="--col:0%" aria-hidden="true"></span><strong>서울과학고 합격</strong><small>졸업 후 MIT 진학</small></li><li><span class="account-senior-cast-art" style="--col:25%" aria-hidden="true"></span><strong>한국과학영재학교 합격</strong><small>황소 심화반 합격 후</small></li><li><span class="account-senior-cast-art" style="--col:50%" aria-hidden="true"></span><strong>KMO 금상</strong><small>지금 영재고 준비 중</small></li><li><span class="account-senior-cast-art" style="--col:75%" aria-hidden="true"></span><strong>황소 초등선발 1등</strong><small>필즈 S 선발에서</small></li><li><span class="account-senior-cast-art" style="--col:100%" aria-hidden="true"></span><strong>황소 초등선발 2등</strong><small>꾸준한 실전 모의로</small></li></ul>
-  <article class="account-senior-example" aria-labelledby="seniorCaseTitle">
-   <header class="account-senior-header"><div><h3 id="seniorCaseTitle">서울과학고 합격 학생의 로드맵</h3><p>서울과학고 졸업 후 MIT 진학. 선배들의 로드맵 가운데 공개한 예시입니다.</p></div><span class="account-senior-character" aria-hidden="true"></span></header>
-   <figure class="account-senior-figure"><div class="account-senior-figure-scroll" tabindex="0" role="region" aria-label="서울과학고 합격 학생의 로드맵 그림 · 좌우로 이동"><img src="assets/senior-seoul-science-roadmap-20261104.svg" width="1160" height="580" loading="lazy" alt="초3 7월 초등 6-2 심화와 중1-1·1031·3% 병행, 초3 11월 중1-2 준비, 초4 8월 중3 점검과 탐구, 초5 1월 고등 수열과 KMO로 이어진 사례 그림"></div><figcaption>한 학생의 실제 공부 흐름을 정리한 사례입니다. 작은 화면에서는 좌우로 이동해 볼 수 있습니다. <a href="assets/senior-seoul-science-roadmap-20261104.svg" target="_blank" rel="noopener">로드맵 그림 크게 보기</a></figcaption></figure>
-   <details class="account-senior-details"><summary>시기별 교재·공부 내용 자세히 보기</summary><ol class="account-senior-milestones" aria-label="초등 시기의 교과와 사고력 병행 과정">
-    <li><strong class="account-senior-when">초3 7월</strong><div class="account-senior-lane lane-school"><h4>교과·심화</h4><p>초등 6-2 최상위와 중1-1 병행</p><small>중1-1 원리해설·최상위</small></div><div class="account-senior-lane lane-thinking"><h4>사고력·경시</h4><p>1031 중급 A＋3% 1과정</p><small>어려운 원리는 다시 설명받으며 보완</small></div></li>
-    <li><strong class="account-senior-when">초3 11월</strong><div class="account-senior-lane lane-school"><h4>교과·심화</h4><p>중1-1 완료 → 중1-2 준비</p><small>원리해설·최상위 병행</small></div><div class="account-senior-lane lane-thinking"><h4>사고력·경시</h4><p>3% 1과정 병행</p><small>문제의 조건을 읽고 풀이 설명하기</small></div></li>
-    <li><strong class="account-senior-when">초4 8월</strong><div class="account-senior-lane lane-school"><h4>교과·심화</h4><p>중3-1 점검 · 중3-2 준비</p><small>원리해설·최상위와 에이급 심화</small></div><div class="account-senior-lane lane-thinking"><h4>사고력·경시</h4><p>3% 병행 · 수학 탐구</p><small>메르센 소수 검색 앱 연구</small></div></li>
-    <li><strong class="account-senior-when">초5 1월</strong><div class="account-senior-lane lane-school"><h4>교과·심화</h4><p>고등 일부 단원 학습</p><small>실력정석·블랙라벨의 등차·등비수열과 수열의 합</small></div><div class="account-senior-lane lane-thinking"><h4>사고력·경시</h4><p>KMO 기출·변형 병행</p><small>정수론·대수·평면기하와 오답 재풀이</small></div></li>
-   </ol></details>
-   <aside class="account-senior-concern"><h4>공부하는 동안 이런 일도 있었습니다.</h4><p>초3 때 교대 영재원에 불합격한 뒤에도 교과·사고력·탐구를 이어가 초4에 합격했습니다. 어려운 원리는 다시 설명받고, 스스로 풀이를 재구성하는 연습도 했습니다.</p></aside>
-   <div class="account-senior-later" aria-label="이후 이어진 과정"><div data-zoom="in" data-zoom-step="0"><small>고1·고2·고3</small><strong>IMO 국가대표</strong></div><div data-zoom="in" data-zoom-step="1"><small>고교 졸업</small><strong>대한민국 인재상 수상</strong></div><div data-zoom="in" data-zoom-step="2"><small>서울과학고 졸업 후</small><strong>MIT 진학</strong></div></div>
-  </article>
-  <div class="account-senior-more"><div><h3>더 많은 선배들의 로드맵이 궁금하신가요?</h3><p>선발 준비와 학습 전환, 영재학교·과학고 합격 사례는 로그인 후 살펴볼 수 있습니다.</p></div><a class="member-primary" href="planner.html?view=seniors">로그인하고 더 많은 로드맵 보기</a></div>
- </section>
- <section class="account-by-stage" aria-labelledby="stageHeading">
-  <div class="account-section-heading"><h2 id="stageHeading"><span class="h-lead" data-zoom="out">나이에 따라,</span> <span class="h-main" data-zoom="in">계획할 공부도 달라집니다.</span></h2><p>현재 진도와 필요한 준비부터 살펴봅니다. 어린 학생에게 진로나 대입 목표를 먼저 정하도록 요구하지 않습니다.</p></div>
-  <div class="account-stage-guides">
-   <details open><summary><span>4~7세</span>언어·수감각 키우기에서 킨더팩토로</summary><div><p>아이의 나이와 지금 하는 공부를 고르면 그 지점에서 로드맵이 시작됩니다. 이미 킨더팩토를 보고 있다면 킨더팩토를 바로 고르세요.</p><p>다른 교재나 활동도 직접 입력할 수 있습니다. 영어는 SR 검사 결과와 읽는 책의 수준을 함께 놓고 읽기·표현 과제를 살펴봅니다.</p></div></details>
-   <details><summary><span>초등</span>선행과 응용·사고력을 함께 이어가기</summary><div><p>새 교과를 배우면서 앞서 배운 학기의 응용을 다지는 계획을 잡습니다. 황소·누테학원·영재원을 고려한다면 목표 시점에서 필요한 범위를 보고 부족한 공부를 보완합니다.</p><p>국어는 어휘·독해와 읽고 쓰는 공부를, 과학은 현재 수준에 맞는 계통별 또는 학기별 기본 과정을 함께 살펴봅니다. 실험과학은 별도의 경험으로 구분합니다.</p></div></details>
-   <details><summary><span>중등</span>내신 준비 시간을 남기며 고등 과정으로</summary><div><p>시험 전에는 학교 범위·서술형·오답을 우선하고 새 진도에 쓸 시간을 줄여 잡습니다. 학교마다 시험일과 준비 기간이 다르므로 실제 일정에 맞춰 조정합니다.</p><p>중등 누적 범위의 빈틈을 다지며 공통수학으로 이어갑니다. 국어·영어는 내신과 고등 지문 학습을 함께 보고, 과학은 학교 범위와 수학 선행 수준에 맞춰 준비합니다.</p></div></details>
-   <details><summary><span>고등</span>학교 교육과정과 내신·수능 준비를 함께</summary><div><p>학교별 과목 편성과 시험 범위를 확인해 내신 공부와 수능 학습을 함께 잡습니다. 같은 내용을 반복할 때도 오답 보완인지, 낯선 문제의 적용인지 목표를 분명히 합니다.</p><p>고입·대입 정보는 지원할 연도의 공식 요강과 연결해 확인합니다. 이전 연도의 날짜와 특정 학교의 조건을 다른 지원에 그대로 적용하지 않습니다.</p></div></details>
-  </div>
- </section>
- <section class="account-library" aria-labelledby="libraryHeading">
-  <div class="account-section-heading"><h2 id="libraryHeading"><span class="h-lead" data-zoom="out">고민이 생기는 시점에</span> <span class="h-main" data-zoom="in">함께 읽을 자료도 있습니다.</span></h2><p>로그인하면 학원가 이야기와 선배 사례를 더 볼 수 있습니다. 학원 선택과 공부 계획을 함께 비교해 보세요.</p></div>
-  <div class="account-library-grid">
-   <article data-focus><h3>쎈 다음에는 무엇을 공부할까요?</h3><div class="account-math-sample" aria-label="중등 유형과 심화 교재 예시"><figure><img src="assets/reference/book-ssen-middle.jpg" width="60" height="84" loading="lazy" alt="쎈 중등 수학 1-1 표지"><figcaption>유형</figcaption></figure><figure><img src="assets/reference/book-ilpum-middle.jpg" width="60" height="84" loading="lazy" alt="일품 중등 수학 1-1 표지"><figcaption>준심화</figcaption></figure><figure><img src="assets/reference/book-black-middle.jpg" width="60" height="84" loading="lazy" alt="블랙라벨 중학 수학 1-1 표지"><figcaption>심화 선택</figcaption></figure></div><p><strong>수학 교재 난이도 지도.</strong> 유아·초등·중등·고등 교재를 표지와 함께 살펴봅니다. 개념·유형·준심화·심화를 비교하고 사고력·연산·영재원 대비는 별도 영역에서 봅니다. 교재를 누르면 특징과 먼저 확인할 공부, 다음 연결을 볼 수 있습니다.</p><dl class="account-sample"><div><dt>개념 다지기</dt><dd>EBS 중학 뉴런 · 베이직쎈</dd></div><div><dt>유형 익히기</dt><dd>라이트쎈 중등 · RPM 중학</dd></div><div><dt>응용·준심화</dt><dd>일품 중등</dd></div><div><dt>심화 도전</dt><dd>블랙라벨 중학 · 최상위수학 중학</dd></div></dl><a href="planner.html?books=math">로그인하고 교재 난이도 지도 보기</a><figure class="account-shot"><img src="assets/roadmap-program-books-20261111.jpg" width="1600" height="1061" loading="lazy" alt="중등 교과·심화 교재를 개념 다지기, 유형 익히기, 응용·준심화, 심화 도전, 극상위·경시의 다섯 단계로 나누어 표지와 함께 놓은 수학 교재 로드맵 화면"><figcaption>프로그램의 수학 교재 로드맵 화면 · 중등 교과·심화. 위 목록은 이 화면의 일부입니다.</figcaption></figure></article>
-   <article data-focus><h3>천개의고원·기파랑·지니·MSC는 어떻게 다를까요?</h3><p><strong>학원가 이야기.</strong> 소마·필즈·황소와 누테학원, 국어·영어 학원을 이름별로 찾아봅니다. 공부 내용, 과제 부담, 상담할 질문과 공식 홈페이지·블로그를 함께 정리했습니다. 시험·접수·설명회 공지도 한 게시판에서 볼 수 있습니다.</p><dl class="account-sample"><div><dt>소마</dt><dd>RAY · 라이즈 · 프리미어를 현재 권수로 비교</dd></div><div><dt>필즈더클래식</dt><dd>2027 예비7세 입학 · 주1회·주2회 수업과 준비</dd></div></dl><a href="planner.html?academy=schools">로그인하고 학원별 안내 보기</a><a href="planner.html?academy=notices">학원 공지·일정 보기</a><figure class="account-shot"><img src="assets/roadmap-program-academy-20261111.jpg" width="1600" height="1023" loading="lazy" alt="고민별 보기, 학원별 보기, 공지·일정으로 나뉘고 초등 단계의 학원이 이름과 한 줄 안내로 나열된 대치·강남 학원가 이야기 화면"><figcaption>프로그램의 학원가 이야기 화면 · 초등 학원별 보기. 위 두 줄은 이 화면의 일부입니다.</figcaption></figure></article>
-   <article data-focus><h3>두 학원을 계속 병행해야 할까요?</h3><p><strong>시기별 조언.</strong> 입반 적응, 초등 입학, 선발 준비와 내신 시기에 맞춰 읽을 조언을 모았습니다. 기존 학습과 수면을 지킬 수 있는지 함께 봅니다.</p><a href="planner.html?academy=soma-fields">로그인하고 병행 조언 보기</a></article>
-   <article data-focus><h3>전체 계획을 한 번에 살펴보세요.</h3><p><strong>분석지·인쇄.</strong> 총평에서 현재 수준과 다음 공부를 먼저 보고, 뒤에서 그래프와 월별 교재 계획을 확인합니다. 인쇄하거나 PDF로 보관할 수 있습니다.</p><a href="#accountEntry">로그인하고 내 로드맵 만들기</a></article>
-  </div>
+  </details>
  </section>
  <section class="account-questions" aria-labelledby="questionsHeading">
-  <h2 id="questionsHeading" data-zoom="in">시작하기 전에</h2>
-  <details><summary>4~7세는 어떻게 시작하나요?</summary><p>나이를 고른 뒤 언어·수감각 키우기, 킨더팩토 등 지금 하는 공부를 선택하면 초안이 열립니다.</p></details>
-  <details><summary>모든 과목의 교재를 입력해야 하나요?</summary><p>먼저 수학의 교과·응용·사고력·연산 중 지금 하는 공부부터 입력하세요. 국어·과학·영어는 현재 수준과 선택한 계획에 따라 함께 살펴봅니다. 아직 시작하지 않은 과정은 현재 공부와 구분합니다.</p></details>
-  <details><summary>선배와 같은 속도로 공부해야 하나요?</summary><p>선배 사례는 어떤 공부를 병행했고 언제 다음 과정으로 넘어갔는지 비교하는 자료입니다. 우리 아이의 현재 교재·마친 분량·공부할 시간에 맞춰 계획을 정합니다. 사례의 합격 결과가 같은 결과를 보장하지는 않습니다.</p></details>
-  <details><summary>예상 일정은 나중에 바꿀 수 있나요?</summary><p>네. 실제 진도와 남은 분량을 다시 입력하고, 학습량이나 선택 과정을 조정해 다음 일정을 살펴볼 수 있습니다. 학교 시험일과 학원 반 배정이 정해지면 그 일정도 함께 확인해 주세요.</p></details>
-  <details><summary>가입하지 않고 먼저 볼 수 있나요?</summary><p>네. ‘우리 아이 로드맵 만들기’에서 초안을 볼 수 있습니다. 살펴보기는 로드맵이 만들어지는 데까지이며, 입력한 내용은 저장되지 않습니다. 개인 진도 그래프, 월별 교재 계획, 총평·인쇄, 학습 기록, 학원가 이야기, 교재 난이도 지도, 선배들의 로드맵은 이메일 인증 후 볼 수 있습니다. <a href="planner.html?guest=1">로그인 없이 살펴보기</a></p></details>
-  <details><summary>로드맵은 무료인가요?</summary><p>이메일 인증을 마치면 별도 승인 없이 무료로 이용할 수 있습니다.</p></details>
-  <details><summary>만든 계획은 어디에 저장되나요?</summary><p>먼저 이 기기에 보관합니다. 로드맵 화면의 ‘계정에 저장’을 누르면 다른 기기에서도 이어갈 수 있습니다. 서로 다르게 수정한 계획은 선택해 이어갑니다.</p></details>
+  <h2 id="questionsHeading">자주 묻는 질문</h2>
+  <details><summary>가입하기 전에 어디까지 볼 수 있나요?</summary><p>아이의 현재 공부를 입력하고 로드맵 초안을 볼 수 있어요. 입력한 내용은 저장되지 않습니다. 이메일 인증 후에는 무료로 월별 계획과 진도 그래프를 보고 학습 기록도 남길 수 있어요. <a href="planner.html?guest=1">우리 아이 로드맵 만들기</a></p></details>
+  <details><summary>교재 이름을 다 알아야 하나요?</summary><p>지금 하는 공부부터 아는 만큼 입력해 주세요. 4세부터 초2까지는 사고력 수학도 함께 고를 수 있어요.</p></details>
+  <details><summary>진도가 달라지면 어떻게 하나요?</summary><p>마친 범위와 학습량을 다시 입력하면 남은 분량에 맞춰 다음 일정을 조정할 수 있어요.</p></details>
+  <details><summary>다른 기기에서 이어 보려면 어떻게 하나요?</summary><p>로그인한 뒤 로드맵에서 ‘계정에 저장’을 누르세요. 다른 기기에서도 같은 계정으로 이어 볼 수 있어요.</p></details>
  </section>
- <section class="account-how" aria-labelledby="howHeading">
-  <h2 id="howHeading" data-zoom="in">현재 진도를 알려주시면 시작할 수 있어요</h2>
-  <ol><li><span aria-hidden="true" data-zoom="in" data-zoom-step="0">1</span><div><h3>지금 공부 확인</h3><p>학년·나이와 교재, 진행한 범위를 입력합니다.</p></div></li><li><span aria-hidden="true" data-zoom="in" data-zoom-step="1">2</span><div><h3>교재와 속도 선택</h3><p>함께 공부할 과정과 학습량을 정합니다.</p></div></li><li><span aria-hidden="true" data-zoom="in" data-zoom-step="2">3</span><div><h3>로드맵 완성</h3><p>예상 일정과 월별 계획을 확인하고, 학습 후 조정합니다.</p></div></li></ol>
+ <section class="account-start" aria-labelledby="startHeading">
+  <img src="assets/guide/docssam-listen.webp" width="72" height="84" loading="lazy" alt="독쌤">
+  <div><h2 id="startHeading">우리 아이는 지금 어떤 교재를 풀고 있나요?</h2><p id="howHeading">나이 또는 학년을 고르고, 지금 하는 공부를 알려주세요.</p></div>
+  <a class="member-primary" data-plan-entry href="planner.html?guest=1">우리 아이 로드맵 만들기</a>
  </section>
- <section class="account-start" aria-labelledby="startHeading"><img src="assets/guide/docssam-listen.webp" width="72" height="84" loading="lazy" alt="독쌤"><div><h2 id="startHeading">우리 아이의 현재 진도부터 정리해 보세요.</h2><p>이메일 인증 후 만든 로드맵을 저장하고 다른 기기에서 이어볼 수 있어요.</p></div><a class="member-primary" href="#accountEntry" data-account-entry="signup">이메일로 무료 시작하기</a></section>
  <section id="accountEntry" class="member-card account-signin" aria-labelledby="memberTitle">
   <div id="memberContent"><h2 id="memberTitle" tabindex="-1">계정을 확인하고 있습니다.</h2></div>
   <p id="memberStatus" role="status" aria-live="polite"></p>
@@ -280,5 +305,5 @@
 
 </main>
 <footer class="member-footer">GFIELD · <a href="privacy.html">개인정보 수집·이용</a> · <a href="mailto:docssam1@gmail.com">이용 문의</a></footer>
-<script src="account-reel.js?v=20261116-speed1"></script><script src="account-reel-lines.js?v=20261111-film1"></script><script src="account-landing.js?v=20261126-start1"></script><script src="account-intro.js?v=20261111-shots1"></script><script src="membership-policy.js?v=20261103-sync1"></script><script src="membership-api.js?v=20261116-speed1"></script><script src="../../fields-classic/admin-auth.js?v=20261030-member1"></script><script src="account.js?v=20261123-learner1"></script><script src="account-fields.js?v=20261118-validation1"></script>
+<script src="account-reel.js?v=20261116-speed1"></script><script src="account-reel-lines.js?v=20261111-film1"></script><script src="account-landing.js?v=20261202-parent1"></script><script src="account-intro.js?v=20261111-shots1"></script><script src="membership-policy.js?v=20261103-sync1"></script><script src="membership-api.js?v=20261116-speed1"></script><script src="../../fields-classic/admin-auth.js?v=20261030-member1"></script><script src="account.js?v=20261202-parent1"></script><script src="account-fields.js?v=20261118-validation1"></script>
 </body></html>

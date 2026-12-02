@@ -9,7 +9,18 @@
  const field=(name,label,type='text',attr='')=>`<label class="member-field">${label}<input name="${name}" type="${type}" ${attr} required></label>`;
  const pinFields=()=>field('pin','로그인 번호','password','inputmode="numeric" pattern="[0-9]{8,12}" minlength="8" maxlength="12" autocomplete="new-password" aria-describedby="pinHelp"')+field('pinAgain','로그인 번호 확인','password','inputmode="numeric" pattern="[0-9]{8,12}" minlength="8" maxlength="12" autocomplete="new-password"')+'<p class="member-note" id="pinHelp">숫자 8~12자리입니다. 다른 서비스에서 쓰는 번호나 생년월일은 피해주세요.</p>';
  function announce(text='',error=false){$('memberStatus').textContent=text;$('memberStatus').classList.toggle('is-error',error);}
- function screen(title,body){root.innerHTML=`<h2 id="memberTitle" tabindex="-1">${title}</h2>${body}`;announce();$('memberTitle').focus({preventScroll:true});}
+ function screen(title,body){
+  const focusForm=root.contains(document.activeElement)||location.hash==='#accountEntry'||(!location.hash&&new URLSearchParams(location.search).has('next'));
+  root.innerHTML=`<h2 id="memberTitle" tabindex="-1">${title}</h2>${body}`;
+  announce();
+  if(focusForm)$('memberTitle').focus({preventScroll:true});
+  for(const link of document.querySelectorAll('[data-plan-entry]')){
+   link.href=member?'planner.html':'planner.html?guest=1';
+   link.textContent=member?'내 로드맵 열기':'우리 아이 로드맵 만들기';
+  }
+  $('accountCreateHint').textContent=member?'로그인한 계정으로 이어서 볼 수 있어요.':'가입 없이 초안을 볼 수 있어요.';
+  document.querySelector('[data-account-entry="login"]').textContent=member?'내 계정':'로그인';
+ }
  async function run(fn){if(busy)return;busy=true;root.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn();}catch(e){announce(A.message(e),true);}finally{busy=false;root.querySelectorAll('button').forEach(b=>b.disabled=false);updateCooldown();}}
  function entryTabs(active){return `<div class="account-entry-tabs" role="group" aria-label="신규 가입 또는 기존 로그인 선택"><button type="button" data-action="signup" aria-pressed="${active==='signup'}">처음이에요 · 무료 시작</button><button type="button" data-action="login" aria-pressed="${active==='login'}">기존 회원 로그인</button></div>`;}
  function login(){

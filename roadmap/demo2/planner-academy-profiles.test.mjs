@@ -52,7 +52,7 @@ test('새 학원 자료는 회원 확인 뒤 불러오며 공개 소개에는 �
  assert.ok(html.indexOf(name)<html.indexOf('data-member-src="planner-academy-stories.js'));
  const account=read('account.html');
  assert.ok(!account.includes(name));assert.equal((account.match(/class="account-senior-example"/g)||[]).length,1);
- for(const label of ['천개의고원·기파랑·지니·MSC','planner.html?academy=schools','초등 6-1 과정','계정에 저장','학교마다 시험일과 준비 기간이 다르므로'])assert.ok(account.includes(label),label);
+ for(const label of ['천개의고원·기파랑·지니·MSC','planner.html?academy=schools','6-1 디딤돌 응용','계정에 저장','학교마다 시험일과 준비 기간이 다르므로'])assert.ok(account.includes(label),label);
  for(const f of ['account.html','planner-academy-profiles.js'])assert.doesNotMatch(read(f),/KakaoTalk_|닉네임|오후 6:14|최현수|송윤하/);
 });
 
