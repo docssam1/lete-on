@@ -10,6 +10,16 @@
   const link = document.createElement("a");
   link.id = "study-return-link";
   link.href = "./boarding-roadmap.html?grade=" + grade + "&locale=" + encodeURIComponent(locale) + "#my-study";
+  const returnUrl = new URL(link.href, location.href);
+  ["conceptPath", "conceptNode"].forEach(function (key) {
+    const value = params.get(key);
+    if (/^[a-z0-9-]{1,64}$/.test(value || "")) returnUrl.searchParams.set(key, value);
+  });
+  const evidencePatterns = { sourceProgram: /^(amc8|amc10|amc12|aime)$/, sourceYear: /^\d{4}$/, sourceForm: /^(A|B|C|D|I|II)?$/, sourceQuestions: /^\d{1,2}(,\d{1,2}){0,24}$/ };
+  Object.entries(evidencePatterns).forEach(function (entry) {
+    if (params.has(entry[0]) && entry[1].test(params.get(entry[0]))) returnUrl.searchParams.set(entry[0], params.get(entry[0]));
+  });
+  link.href = returnUrl.href;
   link.textContent = locale === "en" ? "← Back to my study" : locale === "zh-Hans" ? "← 返回我的学习" : "← 내 공부로 돌아가기";
   bar.append(link);
   const header = document.querySelector("header");
