@@ -8,7 +8,7 @@ const versions={
  PLANNER_ACADEMY_ROADMAPS:'planner-academy-data.js?v=20261029-soma-revision',
  PlannerLevelGuide:'planner-level-guide.js?v=20261126-start1',
  PlannerProgression:'planner-progression.js?v=20261123-guide1',
- PlannerStandard:'planner-standard.js?v=20261111-rev1',
+ PlannerStandard:'planner-standard.js?v=20261203-outlook',
  PlannerHighStudy:'planner-high-study.js?v=20261110-flow3',
  PlannerCurriculum:'planner-curriculum.js?v=20261110-flow3'
 };

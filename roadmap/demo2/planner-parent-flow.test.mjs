@@ -271,3 +271,21 @@ test('the draft shows parallel books for three months, then expands only the ava
  const unknown=F.build({grade:'2',notStarted:true});
  assert.doesNotMatch(w.PlannerParentOverview.render(unknown,start,w.PlannerStandard.model(unknown,start)),/parent-months/);
 });
+
+test('the long roadmap starts from current study and shows projected milestones past the monthly calendar',()=>{
+ const a=F.build({grade:'2',school:{stage:'e:2-2',book:'디딤돌 기본+응용'}});
+ const start={...fields,grade:'2',mon:'12'};
+ const standard=w.PlannerStandard.model(a,start);
+ const html=w.PlannerParentOverview.render(a,start,standard);
+ const outlook=html.split('<h3 class="parent-course-summary-title">')[0];
+ assert.match(outlook,/현재<\/small><strong>초등 2-2 · 디딤돌 기본\+응용/);
+ assert.doesNotMatch(outlook,/초등 교과 시작/);
+ assert.match(outlook,/중등 수학 시작[\s\S]+고등 공통수학 시작[\s\S]+고등 선택 과목과 수능 준비/);
+ assert.match(outlook,/약 [2-9]년 뒤 · 참고/);
+ assert.ok(html.indexOf('parent-outlook')<html.indexOf('parent-months'));
+ const preschool=F.build({grade:'pre',age:'5',thinking:{book:'초등팩토1'}});
+ const youngFields={...start,grade:'pre'};
+ const young=w.PlannerParentOverview.render(preschool,youngFields,w.PlannerStandard.model(preschool,youngFields)).split('<h3 class="parent-course-summary-title">')[0];
+ assert.match(young,/초등팩토1[\s\S]+초등 교과 시작[\s\S]+고등 공통수학 시작/);
+ assert.doesNotMatch(young,/고등 공통수학 시작<\/strong><small/);
+});
