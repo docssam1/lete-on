@@ -246,6 +246,19 @@ body.questioning #conversation:has(#questionOptions>.parent-draft-view){grid-col
 .parent-plan-row small{color:#685574;font-size:12px;line-height:1.45}
 .parent-plan-row strong{font-size:15px;line-height:1.45;color:#3d2b48}
 .parent-plan-row span{font-size:13px;line-height:1.5;color:#60516a}
+.parent-outlook{padding:clamp(12px,3vw,22px);margin-bottom:20px;border:1px solid #c9d9d1;border-radius:12px;background:#f1f7f3}
+.parent-plan-overview .parent-outlook h3{color:#204b3d}
+.parent-outlook p,.parent-math-draft .parent-outlook p{margin:5px 0 13px;color:#456255;font-size:13px;line-height:1.5}
+.parent-outlook ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;margin:0;list-style:none}
+.parent-outlook li{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:8px 9px;border-radius:7px;border-top:3px solid #8aaa99;background:#fff;overflow-wrap:anywhere}
+.parent-outlook li[data-outlook-step="current"]{background:#dceee4;border-top-color:#37735c}
+.parent-outlook li[data-outlook-step="next"]{border-top-color:#528674}
+.parent-outlook strong{font-size:14px;line-height:1.45;color:#203f34}
+.parent-outlook span,.parent-outlook small{font-size:12px;line-height:1.45;color:#52665c}
+.parent-outlook li>small:first-child,.parent-outlook .parent-outlook-date{font-weight:700;color:#2e6b56}
+.parent-plan-overview .parent-course-summary-title{margin:0 0 8px}
+@media(max-width:600px){.parent-outlook ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 .parent-months{margin-top:clamp(20px,4vw,30px)}
 .parent-months h4{margin:0;color:#4f345e;font-size:17px;line-height:1.45}
 .parent-months p,.parent-math-draft .parent-months p{margin:4px 0 10px;color:#60516a;font-size:13px;line-height:1.55}

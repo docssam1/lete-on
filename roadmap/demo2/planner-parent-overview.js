@@ -11,6 +11,46 @@ function projectedStart(standard,fields,start){
  return `${Math.floor(position/12)}년 ${position%12+1}월`;
 }
 
+const schoolSteps=[
+ ['1-1','초등 교과 시작','수의 관계와 덧셈·뺄셈'],
+ ['5-1','초등 고학년 수학','분수·소수와 비례, 도형의 응용'],
+ ['중1-1','중등 수학 시작','문자와 식, 방정식·함수·기하'],
+ ['공통수학1','고등 공통수학 시작','다항식과 방정식, 도형·함수'],
+ ['대수','고등 선택 과목과 수능 준비','대수·미적분·확률과 통계 등 학교 과목에 맞춰 이어가요.']
+];
+const courseTitle=title=>title.replace(/^초등팩토 ?1(?: PRE 1031 기본)?$/,'초등팩토1');
+
+function renderOutlook(answers,preferences,fields,standard,currentRows){
+ if(fields.internationalCalendar||answers.schoolCourse==='foreign')return '';
+ const order=[...Array.from({length:12},(_,i)=>global.Planner.SEM(i+1)),...global.Planner.MID,...global.PlannerIntake.highSubjects];
+ const school=standard.lanes.find(lane=>lane.id==='school');
+ const schoolRow=currentRows.find(row=>row.axis==='school'&&!row.reference);
+ const current=schoolRow||currentRows.find(row=>!row.reference);
+ const stageId=preferences.stages.school||'';
+ const stage=stageId.startsWith('m:')?global.Planner.MID[Number(stageId.slice(2))-14]:
+  /^(?:e|h):/.test(stageId)?stageId.slice(2):
+  school?.blocks.find(block=>block.current&&block.stage)?.stage;
+ const confirmedRank=schoolRow?order.indexOf(stage):-1;
+ const grade=Number(global.PlannerIntake.gradeChoice(answers,fields));
+ const schoolContextRank=grade>=10?order.indexOf('공통수학1')-1:grade>=7?order.indexOf('중1-1')-1:grade>=5?order.indexOf('5-1')-1:grade>=1?0:-1;
+ const rank=confirmedRank>=0?confirmedRank:schoolContextRank;
+ const next=current?.next;
+ const cards=[{kind:'current',label:'현재',title:current?.current||(preferences.notStarted?'수학 공부 시작 전':'현재 진도 확인 중')}];
+ if(next)cards.push({kind:'next',label:current.axis==='school'?'다음 교과':labels[current.axis]+' 다음 과정',title:courseTitle(next.title),date:projectedStart(standard,fields,next.start)});
+ else if(current?.axis==='thinking'&&preferences.thinkingStage)cards.push({kind:'next',label:'다음 과정',title:'킨더팩토',detail:'언어·수감각 활동이 익숙해지면 시작해요.'});
+ for(const [key,title,detail] of schoolSteps){
+  if(order.indexOf(key)<=rank||(current?.axis==='school'&&next?.stage===key))continue;
+  const scheduled=schoolRow&&school?.blocks.find(block=>block.stage===key&&block.start>=0);
+  const reference=schoolRow&&standard.longSchoolStages?.find(block=>block.stage===key&&block.start>=0);
+  const date=scheduled?projectedStart(standard,fields,scheduled.start):
+   reference&&reference.start>=24?`약 ${Math.round(reference.start/12)}년 뒤 · 참고`:'';
+  cards.push({title,detail,date});
+ }
+ if(rank>=order.indexOf('대수'))cards.push({title:'내신과 수능 준비',detail:'시험 범위를 심화하고, 배운 범위의 기출로 점검해요.'});
+ return '<section class="parent-outlook"><h3>앞으로의 수학 로드맵</h3><p>현재 진도에서 이어갈 순서예요. 예상 시점은 과정별 학습 기간을 바탕으로 잡았어요.</p><ol>'+
+  cards.map(({kind='',label,date,title,detail})=>`<li data-outlook-step="${kind||'later'}">${label?`<small>${label}</small>`:''}<strong>${esc(title)}</strong>${date?`<small class="parent-outlook-date">${esc(date)}</small>`:''}${detail?`<span>${esc(detail)}</span>`:''}</li>`).join('')+'</ol></section>';
+}
+
 function renderMonths(order,preferences,fields,standard){
  const lanes=order.flatMap(axis=>{
   const lane=standard.lanes.find(entry=>entry.id===axis);
@@ -28,7 +68,7 @@ function renderMonths(order,preferences,fields,standard){
     const starts=block.start>0&&block.start>=index;
     const ends=block.end<=index+1&&!block.continues&&!block.endClipped&&!block.sustained;
     const note=starts&&ends?'시작·마무리':starts?'시작':ends?'마무리':'';
-    const title=block.title.replace(/^초등팩토 ?1(?: PRE 1031 기본)?$/,'초등팩토1');
+    const title=courseTitle(block.title);
     return '<span>'+esc(title)+(note?' <small>'+note+'</small>':'')+'</span>';
    }).join('');
    return '<div data-month-axis="'+axis+'"><dt>'+labels[axis]+'</dt><dd>'+courses+'</dd></div>';
@@ -43,7 +83,7 @@ function render(answers,fields,standard,{studyAction=false}={}){
  const parent=global.PlannerParentFlow,preferences=parent.preferences(answers.parentFlow);
  const stageLabels=new Map(parent.stages().filter(([id])=>!['none','unknown'].includes(id)));
  const order=parent.ageCopy(preferences.currentAge,answers.grade).order;
- const rows=order.flatMap(axis=>{
+ const currentRows=order.flatMap(axis=>{
   const lane=standard.lanes.find(entry=>entry.id===axis);
   const reference=preferences.academyReports[axis];
   const stage=axis==='thinking'?preferences.thinkingStage:stageLabels.get(preferences.stages[axis]);
@@ -54,11 +94,14 @@ function render(answers,fields,standard,{studyAction=false}={}){
   const done=(reference?.status||preferences.statuses[axis]||answers[axis+'Status'])==='done';
   // The current block begins at zero. For a completed course, the next block may begin now.
   const next=!reference&&lane?.status==='known'&&lane.blocks.find(block=>block.title&&!block.sustained&&(done||block.start>0));
+  return [{axis,reference,current,done,next}];
+ });
+ const rows=currentRows.map(({axis,reference,current,done,next})=>{
   const date=next&&projectedStart(standard,fields,next.start);
   const foundation=axis==='thinking'&&!!preferences.thinkingStage;
-  return `<div class="parent-plan-row" data-plan-axis="${axis}"><dt>${labels[axis]}</dt><dd><div class="parent-plan-current"><small>${reference?'학원 수업 참고':done?'마친 학습':'현재 진도'}</small><strong>${esc(current)}</strong>${preferences.independentRanges[axis]?`<span>혼자 푸는 범위 · ${esc(preferences.independentRanges[axis])}</span>`:''}</div><div class="parent-plan-next"><small>다음 학습</small>${next?`<strong>${esc(next.title)}</strong>${date?`<span>예상 시작 · ${esc(date)}</span>`:''}`:foundation?'<strong>킨더팩토</strong><span>언어·수감각 활동이 익숙해지면 시작해요.</span>':`<span>${reference?'현재 학습 범위를 확인하면 이어갈 내용을 볼 수 있어요.':'다음 교재를 정하려면 현재 진도를 조금 더 알려 주세요.'}</span>`}</div></dd></div>`;
+  return `<div class="parent-plan-row" data-plan-axis="${axis}"><dt>${labels[axis]}</dt><dd><div class="parent-plan-current"><small>${reference?'학원 수업 참고':done?'마친 학습':'현재 진도'}</small><strong>${esc(current)}</strong>${preferences.independentRanges[axis]?`<span>혼자 푸는 범위 · ${esc(preferences.independentRanges[axis])}</span>`:''}</div><div class="parent-plan-next"><small>다음 학습</small>${next?`<strong>${esc(courseTitle(next.title))}</strong>${date?`<span>예상 시작 · ${esc(date)}</span>`:''}`:foundation?'<strong>킨더팩토</strong><span>언어·수감각 활동이 익숙해지면 시작해요.</span>':`<span>${reference?'현재 학습 범위를 확인하면 이어갈 내용을 볼 수 있어요.':'다음 교재를 정하려면 현재 진도를 조금 더 알려 주세요.'}</span>`}</div></dd></div>`;
  });
- return `<section class="parent-plan-overview"><header><h3>현재 진도와 다음 학습</h3>${studyAction?'<button type="button" data-parent-study class="parent-primary">학습하기</button>':''}</header>${rows.length?`<dl>${rows.join('')}</dl>`:`<p>${preferences.notStarted?'아직 수학 공부를 시작하기 전이에요.':'현재 교재나 학습 활동을 알려주시면 다음 과정을 이어서 볼 수 있어요.'}</p>`}${renderMonths(order,preferences,fields,standard)}</section>`;
+ return `<section class="parent-plan-overview">${studyAction?'<header><button type="button" data-parent-study class="parent-primary">학습하기</button></header>':''}${renderOutlook(answers,preferences,fields,standard,currentRows)}<h3 class="parent-course-summary-title">현재 진도와 다음 학습</h3>${rows.length?`<dl>${rows.join('')}</dl>`:`<p>${preferences.notStarted?'아직 수학 공부를 시작하기 전이에요.':'현재 교재나 학습 활동을 알려주시면 다음 과정을 이어서 볼 수 있어요.'}</p>`}${renderMonths(order,preferences,fields,standard)}</section>`;
 }
 
 function references(answers,fields={}){
