@@ -69,3 +69,9 @@
     font-size: 9px;
   }
 }
+
+@media print {
+  svg[data-r02-geometry].source42-pac1 text:is(.pa-name, .pa-value, .pa-target) {
+    font-size: 26px;
+  }
+}
