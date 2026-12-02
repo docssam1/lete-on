@@ -128,13 +128,15 @@ function model(answers={},fields={},options={}){
  const school=lane('school',a,c),thinking=lane('thinking',a,c),deep=lane('deep',a,c),calc=lane('calc',a,c);
  // Reported depth is already an independent course; a suggested pattern cannot replace it.
  const independentDepth=deep.status==='known';
- const schoolParallel=pattern==='thinking'||independentDepth;
+ const schoolParallel=pattern==='thinking'||independentDepth||deep.status==='unknown';
  let profile=null;try{profile=I.profile(a,{...fields,band:fields.band||'B'});}catch{}
  fillIndependent(school,a,c,source,profile);
 
  const calcPlan=calculationPlan(a,fields,options.calcDaysPerWeek);calc.blocks=calcPlan.blocks;calc.source=calcPlan.supported?'publisher-workload':null;calc.anchor=calcPlan.blocks[0]?.stage;calc.note=calcPlan.note;if(calcPlan.supported&&calcPlan.hasElementary)calc.current='기적의 계산법 · '+calc.current;
  if(schoolParallel&&detail?.elementaryMode?.id==='application-then-depth'&&school.anchor!==null)school.blocks=withoutDepthSlots(fromSource(source.school,school.anchor,'school','school',{horizon:Infinity}),detail.schoolGaps||[],school.anchor);
- fillIndependent(thinking,a,c,thinkingSource(c),profile);
+ const thinkingVolumeDone=a.parentFlow?.statuses?.thinking==='done'&&a.parentFlow?.bookLevels?.thinking;
+ if(thinkingVolumeDone)thinking.note='마친 권·단계 다음에 공부할 범위를 확인한 뒤 일정을 잡아요.';
+ else fillIndependent(thinking,a,c,thinkingSource(c),profile);
  // The same school calendar without the 24-month cut, for depth and science anchors.
  let fullSchool=[];
  if(source&&school.anchor!==null){
@@ -161,6 +163,7 @@ function model(answers={},fields={},options={}){
   for(const block of school.blocks){if(!/^중[1-3]-[12]$/.test(block.stage||''))continue;
    deep.blocks.push(compactTail({...block,id:'deep-current-policy-'+block.id,title:block.stage+' '+rule.title,kind:'deep',...middleDepthExtra(rule,block.stage)}));
   }
+  if(deep.blocks.length)deep.status='proposed';
   deep.note=deep.blocks.length?'아직 별도로 공부 중인 심화가 없을 때 비교하는 표준 심화 과정입니다.':'이 범위의 심화 교재는 현재 학습과 풀이를 확인한 뒤 연결합니다.';
  }else deep.note=deep.status==='unknown'?'현재 심화 교재와 범위를 확인한 뒤 연결합니다.':deep.status==='none'?'아직 시작하지 않은 영역입니다. 시작 교재는 조정 단계에서 선택할 수 있습니다.':'현재 심화 학습을 선택하면 과정이 연결됩니다.';
  if(band==='C')school.blocks=school.blocks.map(block=>/^중/.test(block.stage||'')&&block.source==='level-table'?{...block,title:block.stage+' '+I.standardBook('C','mid','school'),source:'current-engine-C'}:block);
@@ -209,7 +212,7 @@ function model(answers={},fields={},options={}){
   '매달 혼자 풀고 설명하는 모습을 확인하고, 어려운 단원에 필요한 시간을 더해 주세요.'
  ];
  if(sequential)assumptions.push('응용 3개월 다음에 같은 학기의 심화 2개월을 공부합니다. 교과선이 평평한 두 달은 심화에 집중하는 기간입니다.');
- else if(detail?.elementaryMode?.id==='application-then-depth')assumptions.push(independentDepth?'이미 별도로 진행 중인 심화가 있어 교과 뒤에 표준 심화 2개월을 추가하지 않습니다. 현재 심화의 범위·기간과 사고력·연산은 각각 별도로 이어갑니다.':'교과·사고력 중심 구성에서는 교과 뒤의 별도 심화 2개월을 배정하지 않고 다음 교과를 잇습니다. 다른 영역의 현재 출발점은 그대로 유지합니다.');
+ else if(detail?.elementaryMode?.id==='application-then-depth')assumptions.push(independentDepth?'이미 별도로 진행 중인 심화가 있어 교과 뒤에 표준 심화 2개월을 추가하지 않습니다. 현재 심화의 범위·기간과 사고력·연산은 각각 별도로 이어갑니다.':deep.status==='unknown'?'현재 교과 일정부터 이어갑니다. 심화 교재와 범위를 확인하면 함께 계획할 수 있습니다.':'교과·사고력 중심 구성에서는 교과 뒤의 별도 심화 2개월을 배정하지 않고 다음 교과를 잇습니다. 다른 영역의 현재 출발점은 그대로 유지합니다.');
  if(band==='C')assumptions.push('중등 교과는 개념원리로 개념을 배우고, 쎈 또는 RPM으로 유형을 다집니다. 에이급 등 더 어려운 심화서는 현재 풀이를 보고 따로 선택합니다.');
  const depthRule=deep.blocks.some(b=>b.source===MIDDLE_DEPTH_SOURCE)?middleDepth(band):null;
  const depthRuleNote=depthRule?'중등 심화 교재는 학습 레벨에 따라 달라집니다. '+MIDDLE_DEPTH.C.levels+'은 쎈 또는 RPM, '+MIDDLE_DEPTH.B.levels+'는 쎈과 일품, '+MIDDLE_DEPTH.A.levels+'은 쎈과 에이급입니다. 이 계획은 '+(c.best?c.best+' 기준이라 ':'')+depthRule.title+'으로 잡았습니다. 실제 풀이를 보고 교재를 바꿀 수 있습니다.':'';
@@ -221,10 +224,22 @@ function model(answers={},fields={},options={}){
  // The long view uses the anchored reference sequence beyond the editable calendar.
  const longSchoolStages=fullSchool.filter(block=>block.stage).map(({stage,start})=>({stage,start}));
  const levelMatches={};
- for(const axis of c.axes.filter(item=>item.ready&&item.stage)){
-  const closest=G.referenceForAxis(c,axis.id);
-  const comparison=c.levels.find(level=>level.id===closest)?.axes.find(item=>item.id===axis.id);
-  if(comparison?.referenceStage===axis.stage)levelMatches[axis.id]=closest;
+ const commonMath=/^공통수학[12]$/.test(a.schoolHigh||'')&&I.highBook(a.schoolBook);
+ for(const axis of c.axes){
+  const highStage=axis.id==='school'&&commonMath?a.schoolHigh:null;
+  const stage=axis.ready&&(axis.stage||highStage);
+  if(!stage)continue;
+  let distance=Infinity;
+  for(const level of c.levels){
+   const comparison=level.axes.find(item=>item.id===axis.id);
+   if(comparison?.referenceStage!==stage)continue;
+   const sourceRows=highStage?(global.PLANNER_LEVELS||[]).find(row=>row.id===level.id)?.school:null;
+   const block=sourceRows?.find(row=>G.stage(row[0],'school')===highStage&&row[1]<=c.now&&c.now<=row[2]);
+   const anchor=block?block[1]+(block[2]-block[1])*axis.fraction:comparison.anchor;
+   const gap=anchor==null?Infinity:Math.abs(c.now-anchor);
+   if(gap>=distance)continue;
+   distance=gap;levelMatches[axis.id]=level.id;
+  }
  }
  const composition=['교과',...(thinking.status==='known'||pattern==='thinking'?['사고력']:[]),...(independentDepth||pattern==='deep'||deep.blocks.some(b=>b.highPhase)?['심화']:[]),'연산'].join(' · ');
  return{ready,pattern,composition,highReadyAt,highWarnings,independentDepth,depthRule:depthRule?{tier:depthRule.tier,books:[...depthRule.books],title:depthRule.title}:null,depthRuleNote,scienceAnchor,level:c.best||null,levelLabel:c.best?G.levelLabel(c,c.best):'현재 학습에서 시작',band,lanes,months,stages,longSchoolStages,levelMatches,now:c.now,horizon:LIMIT,sequential,calcPlan,supplementEligible,supplementChoice,supplementEnabled,supplements,assumptions,partial:lanes.some(l=>!l.blocks.length),reason:ready?'':school.note||'현재 교과와 진도를 선택하면 표준 계획을 먼저 보여드립니다.'};

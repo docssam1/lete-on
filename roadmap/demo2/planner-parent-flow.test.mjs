@@ -345,3 +345,65 @@ test('a middle-school calculation record and a near-term transition each get the
  next.schoolStatus='done';
  assert.match(overview.render(next,nf,w.PlannerStandard.model(next,nf)),/지금까지 배운 범위부터 점검/);
 });
+
+test('unknown elementary depth leaves the next semester available now and a depth proposal is visible in the calendar',()=>{
+ const input={grade:'5',school:{stage:'e:4-1',book:'디딤돌 기본+응용',status:'done'}};
+ const f={...fields,grade:'5'},overview=w.PlannerParentOverview,standard=w.PlannerStandard;
+ const unknown=F.build(input),unknownPlan=standard.model(unknown,f);
+ assert.equal(unknownPlan.lanes.find(row=>row.id==='school').blocks[0].start,0);
+ const unknownHtml=overview.render(unknown,f,unknownPlan);
+ assert.match(unknownHtml,/초5 · 마친 학습/);
+ assert.match(unknownHtml,/2026년 11월 <small>계획 시작<\/small><\/strong><dl>[\s\S]*?4-2 디딤돌 응용 <small>시작<\/small>/);
+ const none=F.build({...input,deep:{stage:'none'}}),proposed=standard.model(none,f);
+ assert.equal(proposed.lanes.find(row=>row.id==='school').blocks[0].start,2);
+ assert.match(overview.render(none,f,proposed),/교과 심화 · 제안<\/dt><dd><span>4-1 심화/);
+});
+
+test('a finished thinking volume stops automatic dates for that series while the other calendar lanes continue',()=>{
+ const a=F.build({grade:'2',school:{stage:'e:2-2',book:'디딤돌 기본+응용'},thinking:{book:'키즈팩토',level:'원리 B',status:'done'}});
+ const f={...fields,grade:'2'},plan=w.PlannerStandard.model(a,f);
+ assert.equal(plan.lanes.find(row=>row.id==='thinking').blocks.length,0);
+ const html=w.PlannerParentOverview.render(a,f,plan);
+ assert.match(html,/마친 권·단계<\/small><strong>키즈팩토 · 원리 B/);
+ const monthly=html.slice(html.indexOf('class="parent-months"'));
+ assert.match(monthly,/data-month-axis="school"/);
+ assert.doesNotMatch(monthly,/data-month-axis="thinking"/);
+});
+
+test('the outlook picks a reference covering the actual course at the selected age and month',()=>{
+ const examples=[
+  [{grade:'1',calc:{book:'기적의 계산법 3권'}},'5','calc','L11'],
+  [{grade:'2',thinking:{book:'1031 초급'}},'11','comp','L10'],
+  [{grade:'7',school:{stage:'h:공통수학1',book:'기본정석'}},'3','school','L10']
+ ];
+ for(const [input,mon,axis,level] of examples){
+  const a=F.build(input),f={...fields,grade:input.grade,mon},plan=w.PlannerStandard.model(a,f);
+  assert.equal(plan.levelMatches[axis],level);
+  assert.match(w.PlannerParentOverview.render(a,f,plan),new RegExp('data-outlook-level="'+level+'"'));
+ }
+});
+
+test('high school follow-up uses the known course even without a separate school entry',()=>{
+ const f={...fields,grade:'10'},overview=w.PlannerParentOverview,standard=w.PlannerStandard;
+ const depth=F.build({grade:'10',deep:{stage:'h:미적분Ⅰ',book:'일품'}});
+ const depthHtml=overview.render(depth,f,standard.model(depth,f));
+ assert.match(depthHtml,/고1 · 현재<\/small><strong>미적분Ⅰ · 일품/);
+ assert.doesNotMatch(depthHtml,/고등 공통수학 시작/);
+ const finished=F.build({grade:'10',school:{stage:'h:공통수학1',book:'기본정석',status:'done'}});
+ const finishedHtml=overview.render(finished,f,standard.model(finished,f));
+ assert.match(finishedHtml,/같은 과목 유형 보완<\/small><strong>공통수학1 쎈 고등/);
+});
+
+test('member preparation keeps the current session tab and public references keep the guest draft open',()=>{
+ const a=F.build({grade:'2',school:{stage:'e:2-2',book:'디딤돌 기본+응용'}});
+ const f={...fields,grade:'2'},overview=w.PlannerParentOverview,plan=w.PlannerStandard.model(a,f);
+ const age=F.build({grade:'pre',age:'3',thinking:{book:'킨더팩토'}});
+ assert.match(overview.references(age,fields),/data-learner="pre:3"/);
+ assert.match(overview.render(a,f,plan),/href="planner.html\?academy=nute">누테 준비 안내/);
+ try{
+  w.RoadmapGuest=true;
+  assert.match(overview.render(a,f,plan),/href="planner.html\?academy=nute" target="_blank"/);
+ }finally{
+  delete w.RoadmapGuest;
+ }
+});

@@ -4,8 +4,8 @@ const opt=(el,list,sel)=>{ el.innerHTML=list.map(([v,t])=>`<option value="${v}"$
 const PF=window.PlannerParentFlow;
 const state={hwOn:'1',gifted:'1',planMode:'table',kmo:'switch',hiScope:'csat'};
 const CP=PlannerCurriculum,LE=PlannerLearningEvidence,ME=PlannerMockEvidence,MS=PlannerMockSchedule,MF=PlannerMockFeedback,MBR=PlannerMockBooks,GP=PlannerGoalCurriculum;let curriculumState=CP.restore(null),curriculumWindow=0,learningEvidence=LE.restore(null),goalCurricula=GP.restore(null),learningPage='concepts',learningStage=null;
-const d=new Date(); $('year').value=d.getFullYear();
-opt($('mon'),[3,4,5,6,7,8,9,10,11,12,1,2].map(m=>[m,m+'월']),d.getMonth()+1);
+const initialMonth=window.RoadmapParentBoot.currentMonth();$('year').value=initialMonth.year;
+opt($('mon'),[3,4,5,6,7,8,9,10,11,12,1,2].map(m=>[m,m+'월']),initialMonth.mon);
 opt($('school'),[...Array.from({length:12},(_,i)=>[i+1,P.SEM(i+1)+' 디딤돌']),[13,'초등 계통 대수심화'],...P.MID.map((x,i)=>[14+i,x+' 원리해설'])],9);
 opt($('comp'),P.COMP.map((c,i)=>[i,c[0]]),4);
 opt($('calc'),P.CALC.map((c,i)=>[i,c[0]]),9);
@@ -134,7 +134,12 @@ function syncDetailedAnswers(id){
 }
 function intakeFields(){const schoolContext=collegeState?.enabled?collegeState.school:null;return {schoolContext,internationalCalendar:!!(schoolContext?.format&&schoolContext.format!=='kr'),year:$('year')?.value,grade:$('grade').value,mon:$('mon').value,band:$('band').value,speed:$('speed').value,pendingStatus};}
 function questionOrder(){return I.order(answers,intakeFields());}
-function showMathDraft(next){
+function setStudyMonth(studyMonth){
+ if(!studyMonth)return;
+ $('year').value=studyMonth.year;$('mon').value=studyMonth.mon;
+}
+function showMathDraft(next,studyMonth){
+ setStudyMonth(studyMonth);
  if(next)Object.assign(answers,next);
  question='mathDraft';completed=false;
  document.body.classList.add('questioning');$('conversation').hidden=false;
@@ -160,7 +165,10 @@ function openCurrentStudy(mode=window.RoadmapParentBoot.initialMode(answers),sta
  leavePathway();completed=false;question='current';document.body.classList.add('questioning');$('conversation').hidden=false;
  $('questionTitle').textContent='지금 하고 있는 공부를 알려주세요.';$('questionHelp').textContent='현재 교재에서 대학 진학까지 이어지는 학습 계획을 보여드립니다.';$('questionStep').textContent='현재 공부 입력';
  $('questionOptions').dataset.question='current';$('intakeLater').hidden=true;$('questionBack').disabled=true;
- PF.mount($('questionOptions'),{mode,answers,startAtCurrent,member:window.RoadmapMember,onSubmit:next=>next.parentFlow?.quickDraft?showMathDraft(next):applyCurrentStudy(next),onAdvanced:openAdvancedIntake});
+ PF.mount($('questionOptions'),{mode,answers,startAtCurrent,member:window.RoadmapMember,onSubmit:next=>{
+  const studyMonth=window.RoadmapParentBoot.editedStudyMonth(answers,next);
+  return next.parentFlow?.quickDraft?showMathDraft(next,studyMonth):applyCurrentStudy(next,studyMonth);
+ },onAdvanced:openAdvancedIntake});
  drawJourney();showView('vmap');mobileWorkspace('choice');saveDraft();
 }
 function syncAutomaticSupport(){
@@ -176,7 +184,8 @@ function syncAutomaticSupport(){
  if(auto.language&&JSON.stringify(auto.language)!==JSON.stringify(languageState)){languageState=auto.language;PlannerStorage.setItem(languageKey,JSON.stringify(languageState));}
  if(auto.science&&JSON.stringify(auto.science)!==JSON.stringify(scienceState)){scienceState=auto.science;PlannerStorage.setItem(scienceKey,JSON.stringify(scienceState));}
 }
-function applyCurrentStudy(next){
+function applyCurrentStudy(next,studyMonth){
+ setStudyMonth(studyMonth);
  Object.assign(answers,next);answers.parentFlow=PF.preferences(answers.parentFlow);
  for(const key of Object.keys(pendingStatus))delete pendingStatus[key];
  $('level').value='manual';applyAnswerChanges('grade');hwOptions();
@@ -1576,7 +1585,7 @@ $('seniorLibraryClose').onclick=()=>$('seniorLibraryDialog').close();
 $('seniorLibraryDialog').addEventListener('close',()=>{if(window.PlannerDirectLinks?.resolve(window.location?.href)?.kind==='library')clearSeniorDirectUrl();});
 $('seniorLibraryContent').onclick=e=>{if(window.PlannerDirectLinks?.handleCopy(e))return;const filter=e.target.closest('[data-history-filter]');if(filter){const id=filter.dataset.historyFilter;for(const group of $('seniorLibraryContent').querySelectorAll('[data-case-group]'))group.hidden=id!=='all'&&group.dataset.caseGroup!==id;for(const button of $('seniorLibraryContent').querySelectorAll('[data-history-filter]'))button.setAttribute('aria-pressed',String(button===filter));return;}if(e.target.closest('[data-classroom-open]')){$('seniorLibraryDialog').close();showClassroom();return;}if(e.target.closest('[data-study-open]')){$('seniorLibraryDialog').close();showStudy();return;}if(!e.target.closest('[data-history-case]'))return;$('seniorLibraryDialog').close();handleHistoryClick(e);};
 $('openCase').onclick=openSeniorLibrary;
-hwOptions(); applyLevel();const parentPending=window.RoadmapParentPending;delete window.RoadmapParentPending;if(parentPending?.answers){const unchanged=parentPending.saved?.completed&&parentPending.saved.answers?.parentFlow&&JSON.stringify(parentPending.saved.answers)===JSON.stringify(parentPending.answers);const restored=parentPending.saved?restoreDraft():false;if(!restored||!unchanged||!completed)applyCurrentStudy(parentPending.answers);}else if(parentPending?.advanced){if(parentPending.saved)restoreDraft();draw();openAdvancedIntake(parentPending.learner);}else if(!restoreDraft()){draw();if(Y.result(personalityState))openPersonality();else showWelcome();}
+hwOptions(); applyLevel();const parentPending=window.RoadmapParentPending;delete window.RoadmapParentPending;if(parentPending?.answers){const unchanged=parentPending.saved?.completed&&parentPending.saved.answers?.parentFlow&&JSON.stringify(parentPending.saved.answers)===JSON.stringify(parentPending.answers);const restored=parentPending.saved?restoreDraft():false;if(!restored||!unchanged||!completed)applyCurrentStudy(parentPending.answers,parentPending.studyMonth);}else if(parentPending?.advanced){if(parentPending.saved)restoreDraft();draw();openAdvancedIntake(parentPending.learner);}else if(!restoreDraft()){draw();if(Y.result(personalityState))openPersonality();else showWelcome();}
 if(parentPending?.study)Promise.resolve().then(startParentStudy);
 if(completed&&restoredRoadmapMode?.signature===JSON.stringify(answers)&&restoredRoadmapMode.mode==='custom')roadmapMode='custom';
 if(!parentPending&&!(question==='mathDraft'&&!completed)&&(!completed||roadmapMode==='custom'||['reference','science','college','language','learning-evidence'].includes(restoredFlow?.mode))){

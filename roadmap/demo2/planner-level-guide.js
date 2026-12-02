@@ -3,10 +3,13 @@
 'use strict';
 if(global.PlannerLevelGuide)return;
 
-const learners=[
- ...[4,5,6,7].map(age=>['pre:'+age,age+'세']),
- ...Array.from({length:9},(_,i)=>['grade:'+(i+1),i<6?'초'+(i+1):'중'+(i-5)])
-];
+const grades=Array.from({length:9},(_,i)=>['grade:'+(i+1),i<6?'초'+(i+1):'중'+(i-5)]);
+function learnerOptions(learner){
+ const ages=[4,5,6,7];
+ if(learner==='pre:3')ages.unshift(3);
+ if(learner==='pre:8')ages.push(8);
+ return [...ages.map(age=>['pre:'+age,age+'세']),...grades];
+}
 const months=Array.from({length:12},(_,index)=>[index+1,(index+1)+'월']);
 const axes=[['school','교과'],['depth','교과 심화'],['comp','사고력 수학'],['calc','연산']];
 const benchmarkNames={
@@ -22,7 +25,7 @@ const esc=value=>String(value??'').replace(/[&<>"']/g,match=>({'&':'&amp;','<':'
 
 function monthOf(learner,month){
  const n=Number(month);
- if(!learners.some(([value])=>value===learner)||!Number.isInteger(n)||n<1||n>12)return null;
+ if(!learnerOptions(learner).some(([value])=>value===learner)||!Number.isInteger(n)||n<1||n>12)return null;
  const [kind,number]=learner.split(':');
  // Reference month zero is 5세 1월. School grade years begin in March.
  return kind==='pre'?(Number(number)-5)*12+n-1:36+12*(Number(number)-1)+n-1+(n<3?12:0);
@@ -88,6 +91,7 @@ function differenceLabel(difference){
 }
 
 function model({learner,month,levels=global.PLANNER_LEVELS,details=global.PLANNER_STANDARD_DETAILS,academy=global.PLANNER_ACADEMY_ROADMAPS}={}){
+ const learners=learnerOptions(learner);
  const choice=learners.find(([value])=>value===learner)||learners.find(([value])=>value==='pre:7');
  const selectedMonth=months.find(([value])=>value===Number(month))||months[10];
  const at=monthOf(choice[0],selectedMonth[0]);
@@ -130,10 +134,10 @@ function acrossAges(levelId){
  }).join('');
 }
 
-function render({learner,month,open=false,embedded=false}={}){
+function render({learner,month,level,open=false,embedded=false}={}){
  const guide=model({learner,month});
  if(!guide.rows.length)return '';
- const initialLevel=guide.rows[0].id;
+ const initialLevel=guide.rows.find(row=>row.id===level)?.id||guide.rows[0].id;
  const contents='<section class="level-guide-across"><h4>같은 레벨의 유아·초등·중등 진도</h4>'+
   '<label>비교할 레벨<select data-level-guide-across>'+options(guide.rows.map(row=>[row.id,row.id]),initialLevel)+'</select></label>'+
   '<ol data-level-guide-across-results aria-live="polite">'+acrossAges(initialLevel)+'</ol></section>'+
@@ -141,7 +145,7 @@ function render({learner,month,open=false,embedded=false}={}){
   (Number.isFinite(guide.premierStart)?'<p>개월 차이는 프리미어1 참고표와 각 기준표의 <strong>중1-1 시작 시점</strong>을 비교한 값입니다.</p>':'')+
   '<ul class="level-guide-next"><li><a href="planner.html?guest=1&amp;goal=contest">이후 KMO 준비</a><span>중등 심화부터 경시 기초·입문·심화까지</span></li>'+
   '<li><a href="planner.html?admissions=private">자사고 지원 조건·합격 준비</a><span>외대부고·민사고·상산고의 지원 자격, 내신과 면접</span></li></ul>'+
-  '<div class="level-guide-pickers"><label>나이 또는 학년<select data-level-guide-learner>'+options(learners,guide.learner)+'</select></label>'+
+  '<div class="level-guide-pickers"><label>나이 또는 학년<select data-level-guide-learner>'+options(learnerOptions(guide.learner),guide.learner)+'</select></label>'+
   '<label>기준 월<select data-level-guide-month>'+options(months,guide.month)+'</select></label></div>'+
   '<p class="level-guide-selection" role="status">'+esc(selection(guide))+'</p>'+
   '<div class="level-guide-scroll" tabindex="0" role="region" aria-label="레벨별 참고 진도표"><table>'+
