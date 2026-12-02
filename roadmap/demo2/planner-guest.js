@@ -8,7 +8,7 @@
 })(typeof window==='object'?window:null,()=>{
  'use strict';
  const MARK='둘러보기 · 저장되지 않습니다';
- const START='account.html';
+ const START='account.html#accountEntry';
  /* Past the roadmap, so closed on a tour: the other result tabs and views, the report and print, adjusting or
     accepting the plan, other subjects, every record tool, academy stories, the textbook map and the senior library. */
  const LOCKED=['.nav [data-v="vplan"]','.nav [data-v="vrep"]','#workspace-tab-graph','#workspace-tab-table','#workspace-tab-records','#openReport','#legacyPrintReport',
@@ -31,11 +31,16 @@
   const doc=win&&win.document;if(!doc||!doc.body)return null;
   doc.documentElement.classList.add('guest-tour');
   const mark=doc.createElement('div');mark.className='guest-watermark';mark.setAttribute('aria-hidden','true');mark.style.backgroundImage=markImage();
-  const note=doc.createElement('p');note.className='guest-note';note.setAttribute('role','status');note.textContent='둘러보는 중입니다. 입력한 내용은 저장되지 않습니다.';
+  const note=doc.createElement('p');note.className='guest-note';note.setAttribute('role','status');note.textContent='둘러보기 · 입력 내용은 저장되지 않아요.';
   doc.body.append(mark,note);
   const chip=doc.querySelector('.top .chip');if(chip)chip.textContent='둘러보기';
-  const link=doc.createElement('a');link.className='member-account-link guest-start';link.href=START;link.textContent='이메일로 무료 시작하기';
-  (doc.querySelector('.prn-global-body')||doc.querySelector('.top'))?.appendChild(link);
+  const link=doc.createElement('a');link.className='member-account-link guest-start';link.href=START;
+  const full=doc.createElement('span'),short=doc.createElement('span');full.className='guest-full-label';full.textContent='무료로 시작하기';
+  short.className='guest-short-label';short.textContent='가입·로그인';
+  link.append(full,short);
+  const top=doc.querySelector('.top');
+  if(top)top.append(note);
+  (doc.querySelector('.prn-global-body')||top)?.appendChild(link);
   let dialog=null;
   function closed(){
    if(!dialog){

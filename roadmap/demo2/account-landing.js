@@ -25,6 +25,20 @@
    if(next!==undefined){event.preventDefault();select(tabs[next],true);}
   });
  });
+ // Old bookmarks may address a figure inside a closed topic or an inactive preview.
+ function revealFragment(hash){
+  const target=document.getElementById(hash.slice(1));
+  if(!target)return;
+  const panel=target.closest('[role="tabpanel"]');
+  const tab=panel&&tabs.find(item=>item.getAttribute('aria-controls')===panel.id);
+  if(tab&&panel.hidden)select(tab);
+  for(let item=target;item;item=item.parentElement){
+   if(item.tagName==='DETAILS')item.open=true;
+  }
+  requestAnimationFrame(()=>{if(location.hash===hash)target.scrollIntoView({block:'start'});});
+ }
+ window.addEventListener('hashchange',()=>revealFragment(location.hash));
+ if(location.hash)revealFragment(location.hash);
  const account=document.getElementById('accountEntry');
  const behavior=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
  document.addEventListener('click',event=>{
@@ -32,7 +46,7 @@
   if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   const destination=new URL(link.href);
   if(destination.origin!==location.origin||destination.pathname!==location.pathname||destination.search!==location.search)return;
-  if(destination.hash!=='#accountEntry')return;
+  if(destination.hash!=='#accountEntry'){revealFragment(destination.hash);return;}
   event.preventDefault();
   account.scrollIntoView({block:'start',behavior:behavior()});
   document.getElementById('memberTitle')?.focus({preventScroll:true});

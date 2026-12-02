@@ -36,7 +36,7 @@ const cut=process.env.REEL_TRIM_MARK==='1'?'crop=612:1088:54:0,':'';
  ];
  const chains=segments.map((_,i)=>`[${i}:v]${[0,2,4].includes(i)?cut:''}${normalization},setpts=PTS-STARTPTS,fps=24[s${i}]`);
  const offsets=[4.8,8.1,12.9,16.2,26.0,34.2];let last='s0';for(let i=1;i<segments.length;i++){const next='x'+i;chains.push(`[${last}][s${i}]xfade=transition=fade:duration=0.2:offset=${offsets[i-1]},fps=24[${next}]`);last=next;}
- const captions=[[0,2.2,'책을 펼치던 아이가'],[2.2,4.8,'어려운 문제 앞에서\n잠시 멈춥니다.'],[4.8,8.1,'지금, 어떤 공부가\n더 필요할까요?'],[8.1,10.8,'함께 공부할 순서를 정하고'],[10.8,12.9,'스스로 다시 풀어봅니다.'],[12.9,16.2,'초등에서 중등,\n고등까지 이어지는 계획'],[16.2,20.2,'조건을 읽고,\n풀이를 정리합니다.'],[20.2,23,'학년이 올라가도,\n공부의 기본은 단단하게'],[23,26,'우리 아이에게 맞는\n학습 로드맵'],[26,34.2,'교재와 월별 계획,\n그래프까지 함께']];
+ const captions=[[0,2.2,'책을 펼치던 아이가'],[2.2,4.8,'어려운 문제 앞에서\n잠시 멈춥니다.'],[4.8,8.1,'혼자 풀 수 있는\n문제부터 살펴봐요.'],[8.1,10.8,'함께 공부할 순서를 정하고'],[10.8,12.9,'스스로 다시 풀어봅니다.'],[12.9,16.2,'초등에서 중등,\n고등까지 이어지는 계획'],[16.2,20.2,'조건을 읽고,\n풀이를 정리합니다.'],[20.2,23,'학년이 올라가도,\n공부의 기본은 단단하게'],[23,26,'우리 아이에게 맞는\n학습 로드맵'],[26,34.2,'교재와 월별 계획,\n그래프까지 함께']];
  const texts=captions.map(([start,stop,text],i)=>{const file=path.join(work,'caption-'+i+'.txt');fs.writeFileSync(file,text);return `drawtext=fontfile=${font}:textfile=${file}:fontsize=38:fontcolor=0x32223e:x=48:y=109:line_spacing=9:enable='gte(t,${start})*lt(t,${stop})'`;}).join(',');
  chains.push(`[${last}]drawbox=x=0:y=0:w=iw:h=220:color=0xfaf8f4@0.94:t=fill:enable='lt(t,34.2)'[base]`);
  chains.push(`[base][7:v]overlay=48:30:enable='lt(t,34.2)',${texts}[v]`);chains.push('[8:a]atrim=duration=37.2,afade=t=out:st=35.2:d=2[a]');

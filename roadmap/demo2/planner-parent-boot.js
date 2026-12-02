@@ -16,7 +16,7 @@ function showDraft(host,answers,{onDetail,onMap,overview='',fields={},loadOvervi
  const actions=doc.createElement('div');actions.className='parent-draft-actions';
  const detail=doc.createElement('button'),map=doc.createElement('button');
  detail.type=map.type='button';
- detail.dataset.parentDraftDetail='';detail.className='parent-advanced';detail.textContent='다른 공부 추가·수정';
+ detail.dataset.parentDraftDetail='';detail.className='parent-advanced';detail.textContent='입력한 공부 수정';
  map.dataset.parentDraftMap='';map.className='parent-primary';map.textContent='전체 로드맵 보기';
  const error=doc.createElement('p');error.setAttribute('role','alert');error.hidden=true;
  const run=async callback=>{
@@ -40,7 +40,7 @@ function showDraft(host,answers,{onDetail,onMap,overview='',fields={},loadOvervi
 }
 async function mount({loadFull,member,saved}){
  const doc=g.document,host=doc.createElement('main');host.id='parentBoot';
- host.innerHTML='<header><h1>우리 아이 공부 지도</h1><a href="https://open.kakao.com/me/gfield" target="_blank" rel="noopener noreferrer">독쌤에게 물어보기</a><a href="account.html?next=planner.html">내 계정</a></header><section aria-label="현재 공부 입력"></section>';
+ host.innerHTML='<header><h1>우리 아이 수학 로드맵</h1><a href="https://open.kakao.com/me/gfield" target="_blank" rel="noopener noreferrer">독쌤에게 물어보기</a><a href="account.html?next=planner.html">내 계정</a></header><section aria-label="현재 공부 입력"></section>';
  doc.body.classList.add('parent-boot');doc.body.append(host);
  const entry=host.querySelector('section');
  const verifyMember=async()=>{
@@ -55,15 +55,15 @@ async function mount({loadFull,member,saved}){
   doc.body.classList.remove('parent-boot','parent-slide-open');host.remove();
   g.RoadmapSpeed?.ready('roadmap_ready','#journeyMap,.parent-own-learning');
  };
- const edit=(mode,answers)=>{
+ const edit=(mode,answers,startAtCurrent=false)=>{
   entry.replaceChildren();
-  g.PlannerParentFlow.mount(entry,{mode,answers,member:g.RoadmapMember,onSubmit:submit,
+  g.PlannerParentFlow.mount(entry,{mode,answers,startAtCurrent,member:g.RoadmapMember,onSubmit:submit,
    onAdvanced:learner=>open(null,true,false,learner).catch(error=>{const p=doc.createElement('p');p.setAttribute('role','alert');p.textContent=error.message;entry.append(p);})});
  };
  const preview=answers=>{
   doc.body.classList.remove('parent-slide-open');delete host.dataset.slideEditing;
   showDraft(entry,answers,{
-   onDetail:()=>edit('detail',answers),onMap:()=>open(answers,false),fields:saved?.fields,
+   onDetail:()=>edit('quick',answers,true),onMap:()=>open(answers,false),fields:saved?.fields,
    loadOverview:async fields=>{
     const standard=await g.PlannerLevelGuideEntry.loadStandard(answers);
     return g.PlannerParentOverview.render(answers,fields,standard.model(answers,fields));
