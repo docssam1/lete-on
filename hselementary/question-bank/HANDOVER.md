@@ -1,3 +1,10 @@
+## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job15: 5-2 심화 2단원 48유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
+
+- `source-difficulty-job15.js`: 48유형 × (쉬움 3 + 어려움 3) = 288문항 — 5-2 심화 2단원 연습(`5-2-u2-practice-…`). 보통은 그대로. 일꾼은 70유형 420문항을 만들어 모두 python 독립 검산(문제 글·그림 SVG 좌표에서 값을 다시 읽어 계산, 같은 난이도 안 답 겹침 0, 원문과 같은 문제 0)했고 그중 48유형을 반영.
+- **이번에 뺀 22유형(분류표 `verifiedVariantCount`가 9인 `-similar` 유사문항)**: `source-difficulty-pools.js`는 고정 문항 유형에서 묶음 수가 분류표 수와 같을 때만 쓰므로 3문항 묶음은 적용되지 않아 뺌(`5-2-u2-practice-20-source-faithful-similar`, `-25-inequality-similar`, `-3-shaded-similar`, `-35-midpoint-similar`, `-44-train-similar`, `-46-correction-similar`, `-47-sum-difference-similar`, `-48-area-change-similar`, `-49-perimeter-similar`, `-50-matrix-similar`, `-51-transport-similar`, `-52-fifths-similar`, `-53-students-similar`, `-55-candy-similar` 외 — `scratchpad/diff-job15/build.py`로 70유형 전체 재생성 가능). 이 유형에 쉬움·어려움을 넣으려면 각 9문항 묶음을 만들거나 `poolFor`의 문항 수 검사·`index`(variant % items.length) 규칙을 바꿔야 함(규칙을 바꾸면 같은 문제가 반복될 수 있어 별도 결정).
+- 글자 겹침 검사: 내 유형 0건(`3-shaded-similar`·`35-midpoint-similar`의 경보는 원문에도 같은 거짓 경보라서 뺀 유형이거나 무해).
+- 확인: gencheck(vcMismatch 0)·runtime-availability·fixed-pool-selection·4-1 실력 감사 통과.
+
 ## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job16: 5-2 심화 2단원 30유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
 
 - `source-difficulty-job16.js`: 30유형 × (쉬움·어려움 각 `verifiedVariantCount`개 — 앱이 문항 수를 분류표와 맞춰 봄) — 5-2 심화 2단원(`5-2-u2-practice-63~66-original`, `5-2-u2-t4`, `5-2-u2-t4-2` 등). 보통은 그대로. 일꾼이 사용 한도로 중단됐으나 30유형이 모두 들어 있고 검산 통과.
