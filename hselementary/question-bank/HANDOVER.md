@@ -1,3 +1,11 @@
+## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job33: 6-1 심화 소수의 나눗셈·여러 가지 그래프·직육면체 44유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
+
+- `source-difficulty-job33.js`(약 575KB): 44유형 × (쉬움 3 + 어려움 3) = 264문항(3단원 소수의 나눗셈 7·5단원 여러 가지 그래프 21·6단원 직육면체의 부피와 겉넓이 16). 보통은 그대로.
+- 그래프 그림은 generators.js와 같은 양식을 옮겨 원본 문항과 byte 단위로 같은 출력이 나오는 것을 확인한 뒤 숫자만 바꿈. 쉬움은 후보·구간·조각 수를 줄이고, 어려움은 일부 비율 숫자를 가려 100에서 빼서 구하게 하거나 후보·구간을 늘림. 원본에 없는 요약표·힌트 없음. 3D 그림은 이미 있는 cuboid-diagram 틀만 사용(새 겨냥도 없음).
+- 검산: 264문항 python 독립 계산(복셀로 겉넓이 세기, 분수·소수 반올림, 원그래프 각도·띠그래프 칸 수 대조). 예외: `6-1-u6-t1` 연결 정육면체 겉넓이 최솟값은 n≤8만 완전 탐색, 큰 n은 탐색으로 더 작은 모양이 없음만 확인.
+- 남은 14유형(원본 3D 겨냥도·한국 지도 그림그래프를 새로 그려야 해서 보류): 6-1-u5-e1-exploration-1-1/-1-2/-2, 6-1-u6-e1-example-1~4·exploration·mission-1~5, 6-1-u6-e3-mission-1.
+- 확인: 글자 겹침 검사 내 유형 0건, gencheck(vcMismatch 0)·runtime-availability·fixed-pool-selection·4-1 실력 감사 통과.
+
 ## 2026-12-02 — 문제가 하나만 나오던 5-2 심화 5단원(직육면체) 77/116유형에 비슷한 문항 2개씩 (Claude Code / Sonnet 5.5 하위 작업, Mac)
 
 - 77유형 pool 1·2 추가(verifiedVariantCount 1→3). `5-2-u5-t5`는 생성기형이라 난수 생성기가 시드에 따라 30(원문)·15·5가지를 내게 고침(시드 1은 원문과 같은 출력). 같은 생성기를 쓰는 별칭 id도 함께 3: t1-3↔e1-example-3, t1-5↔e1-mission-5, t2-2↔practice-19, t2-5↔practice-17, t3-3↔practice-46, t5-4↔practice-49, t6↔practice-61. 5-2 실력 복사 유형(5s-u5-t5·t6 등)은 자동 3문항. pool 0은 수정 전후 prompt·answer·solution·answerVisual 차이 0(난이도 -1·0·1).
