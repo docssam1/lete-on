@@ -3,7 +3,7 @@
  const prefix='gfield.demo2.',valid=k=>/^gfield\.demo2\.(?!(?:member|saved|guard|c)\.)[a-z0-9][a-z0-9._-]{0,100}$/.test(k);
  const canonical=d=>JSON.stringify(Object.fromEntries(Object.entries(d).sort(([a],[b])=>a.localeCompare(b))));
  let consult=null,inFlight=null;
- let owner,base=null,remote=null,enabled=false,conflict=false,busy=false,dirty=false,timer,mode='local',button,dialog,applying=false,consentPending=false;
+ let owner,base=null,remote=null,enabled=false,conflict=false,busy=false,dirty=false,timer,mode='local',button,dialog,applying=false,consentPending=false,listening=false;
  const live=new Map();
  const storage=n=>{try{return g[n];}catch{return null;}};
  function read(k){try{return JSON.parse(storage('localStorage')?.getItem(k)||'null');}catch{return null;}}
@@ -20,7 +20,11 @@
  async function baseline(plan,document){base={revision:plan.revision,hash:await digest(document),updatedAt:plan.updatedAt};put(metaKey(),base);try{storage('sessionStorage')?.setItem(metaKey(),JSON.stringify(base));}catch{}}
  function hydrate(d){if(!safeDocument(d))throw Error('plan_invalid');if(g.CustomEvent&&g.dispatchEvent)g.dispatchEvent(new g.CustomEvent('roadmap-cloud-replace'));applying=true;try{const keys=new Set([...Object.keys(snapshot()),...Object.keys(d)]);for(const key of keys){const tail=key.slice(prefix.length),s=prefix+'member.'+owner+'.'+tail,l=prefix+'saved.member.'+owner+'.'+tail;for(const[n,k]of [['sessionStorage',s],['localStorage',l]])try{if(Object.hasOwn(d,key))storage(n)?.setItem(k,d[key]);else storage(n)?.removeItem(k);}catch{}try{storage('sessionStorage')?.removeItem(prefix+'saved.guard.member.'+owner+'.'+tail);}catch{}}live.clear();}finally{applying=false;}}
  function setMode(v){mode=v;if(g.CustomEvent&&g.dispatchEvent)g.dispatchEvent(new g.CustomEvent('roadmap-cloud-state',{detail:{mode:v}}));if(button)button.textContent=({local:'계정에 저장',saved:'저장됨',saving:'저장 중',offline:'기기에 저장됨',conflict:'다른 계획 확인',unavailable:'저장 연결 확인',large:'저장 용량 확인'})[v];}
- function changed(k,v){if(applying||!valid(k))return;live.set(k,v);dirty=true;if(!enabled||conflict)return;clearTimeout(timer);timer=setTimeout(()=>flush(),1800);}
+ function scheduleFlush(){
+  if(!dirty||!enabled||conflict)return;
+  clearTimeout(timer);timer=setTimeout(()=>flush(),1800);
+ }
+ function changed(k,v){if(!owner||g.RoadmapGuest||applying||!valid(k))return;live.set(k,v);dirty=true;scheduleFlush();}
  async function performFlush(consent=false){if(busy||conflict||(!enabled&&!consent))return;busy=true;clearTimeout(timer);const document=snapshot();try{if(!safeDocument(document)){setMode('large');return;}if(!consent&&!consentPending&&base?.hash===await digest(document)){dirty=canonical(snapshot())!==canonical(document);setMode(dirty?'saving':'saved');if(dirty)timer=setTimeout(()=>flush(),1800);return;}if(!dirty&&!consent){setMode('saved');return;}setMode('saving');const r=await request('save',{revision:base?.revision||0,document,storageConsent:consent||consentPending},{timeoutMs:12000});
    if(r.conflict){remote=r;conflict=true;setMode('conflict');return;}
    if(r.consentRequired){enabled=false;setMode('local');return;}
@@ -28,6 +32,12 @@
   }catch{setMode('offline');}finally{busy=false;}
  }
  function flush(consent=false){if(inFlight)return inFlight.then(()=>dirty&&!conflict?flush(consent):undefined);inFlight=performFlush(consent).finally(()=>{inFlight=null;});return inFlight;}
+ function listenForResume(){
+  if(listening)return;listening=true;
+  const resume=()=>{if(dirty&&enabled&&!conflict)return flush();};
+  g.addEventListener?.('online',resume);
+  document.addEventListener?.('visibilitychange',()=>{if(!document.hidden)return resume();});
+ }
  async function prepare(member,preloaded){consult=member.consult?{accountId:member.consultAccount,studentId:member.consultStudent}:null;owner=member.user_id;enabled=!!consult;try{base=JSON.parse(storage('sessionStorage')?.getItem(metaKey())||'null')||read(metaKey());}catch{base=read(metaKey());}const local=snapshot();try{const loaded=preloaded?await preloaded:null;if(loaded?.failed)throw Error('plan_unavailable');const r=loaded?loaded.value:await request('get',{},{timeoutMs:8000});remote=r.plan;if(!remote){base=null;dirty=!!consult&&Object.keys(local).length>0;setMode(consult?(dirty?'offline':'saving'):'local');return;}
   if(!safeDocument(remote.document))throw Error('plan_invalid');enabled=true;
   const localHash=await digest(local),remoteHash=await digest(remote.document);
@@ -35,7 +45,11 @@
   else if(!Object.keys(local).length||base?.hash===localHash){hydrate(remote.document);await baseline(remote,remote.document);setMode('saved');}
   else if(base?.revision===remote.revision){dirty=true;setMode('offline');}
   else{conflict=true;setMode('conflict');}
- }catch{if(consult)dirty=Object.keys(local).length>0;setMode('unavailable');}}
+ }catch{if(consult)dirty=Object.keys(local).length>0;setMode('unavailable');}
+ finally{
+  // The quick draft can remain open without mounting the full planner.
+  listenForResume();scheduleFlush();
+ }}
  function stamp(v){try{return new Date(v).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'});}catch{return '';}}
  function details(){const p=dialog.querySelector('[data-cloud-details]');p.replaceChildren();const text=document.createElement('p');text.textContent=conflict?(consult?'이 학생의 기기 기록과 서버 기록이 다릅니다. 원본을 보관한 뒤 이어갈 기록을 선택해 주세요.':'이 기기와 계정에 서로 다른 계획이 있습니다. 어느 계획을 이어갈까요?'):!enabled?'현재 교재·진도·선택과 학습 계획을 계정에 저장하면 다른 기기에서도 이어갈 수 있습니다. Supabase에 보관하며 탈퇴 시 삭제합니다.':mode==='large'?'사진이나 상담 코멘트의 저장 용량을 줄인 뒤 다시 저장해 주세요. 원본은 이 기기에 보관하고 있습니다.':mode==='offline'||mode==='unavailable'?'현재 변경은 이 기기에 보관 중입니다. 연결 후 다시 저장하세요.':consult?'이 학생의 로드맵·학습 기록·상담 코멘트를 서버에 자동 저장합니다. 같은 컨설팅 계정으로 다른 기기에서 이어볼 수 있습니다.':'계정과 이 기기에 학습 계획이 저장되어 있습니다.';p.append(text);
  if(remote?.updatedAt){const t=document.createElement('small');t.textContent='계정 저장: '+stamp(remote.updatedAt);p.append(t);}
@@ -47,7 +61,6 @@
  p.append(actions);
  }
  function mount(){button=document.createElement('button');button.type='button';button.className='member-account-link cloud-status';button.setAttribute('aria-haspopup','dialog');button.onclick=()=>{details();dialog.showModal();};const menu=document.querySelector('.prn-global-body')||document.querySelector('.top');menu?.append(button);
- dialog=document.createElement('dialog');dialog.className='cloud-dialog';dialog.setAttribute('aria-labelledby','cloudTitle');dialog.innerHTML='<form method="dialog"><h2 id="cloudTitle">학습 계획 저장</h2><button aria-label="저장 안내 닫기">닫기</button></form><div data-cloud-details></div><p role="status" aria-live="polite"></p>';document.body.append(dialog);dialog.addEventListener('close',()=>button.focus());setMode(mode);if(dirty&&enabled&&!conflict)timer=setTimeout(()=>flush(),1800);
- g.addEventListener('online',()=>{if(enabled&&!conflict)flush();});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&enabled&&!conflict)flush();});}
+  dialog=document.createElement('dialog');dialog.className='cloud-dialog';dialog.setAttribute('aria-labelledby','cloudTitle');dialog.innerHTML='<form method="dialog"><h2 id="cloudTitle">학습 계획 저장</h2><button aria-label="저장 안내 닫기">닫기</button></form><div data-cloud-details></div><p role="status" aria-live="polite"></p>';document.body.append(dialog);dialog.addEventListener('close',()=>button.focus());setMode(mode);}
  g.RoadmapCloud=Object.freeze({prepare,mount,changed,snapshot,valid,safeDocument,canonical,flush,status:()=>({mode,enabled,conflict,revision:base?.revision||0})});
 })(window);

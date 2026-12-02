@@ -11,15 +11,17 @@ for(const filename of ['planner-levels.js','planner-standard-data.js','planner-a
 }
 const guide=window.PlannerLevelGuide;
 
-test('ages use calendar years and elementary grades keep January and February in the same school year',()=>{
+test('ages use calendar years and school grades keep January and February in the same school year',()=>{
  assert.equal(guide.monthOf('pre:4',1),-12);
  assert.equal(guide.monthOf('pre:7',11),34);
  assert.equal(guide.monthOf('grade:2',3),50);
  assert.equal(guide.monthOf('grade:2',1),60);
  assert.equal(guide.monthOf('grade:2',2),61);
  assert.equal(guide.monthOf('grade:3',3),62);
- assert.equal(guide.monthOf('grade:7',3),null);
- const fallback=guide.model({learner:'grade:7',month:13});
+ assert.equal(guide.monthOf('grade:7',3),110);
+ assert.equal(guide.monthOf('grade:7',2),121);
+ assert.equal(guide.monthOf('grade:9',3),134);
+ const fallback=guide.model({learner:'grade:10',month:13});
  assert.equal(fallback.label,'7세 11월');
 });
 
@@ -90,9 +92,21 @@ test('changing a selector refreshes both caption and rows without replacing the 
   'tbody':{}
  };
  const root={querySelector(selector){return elements[selector];}};
- listeners.change({target:{matches(){return true;},closest(){return root;}}});
+ listeners.change({target:{matches(selector){return selector.includes('data-level-guide-learner');},closest(){return root;}}});
  assert.equal(elements['.level-guide-selection'].textContent,'초2 3월 기준의 참고 진도');
  assert.equal(elements.caption.textContent,'초2 3월 기준');
  assert.match(elements.tbody.innerHTML,/중2-1 교과/);
  assert.equal(elements['[data-level-guide-month]'].value,'3');
+});
+
+test('one level shows its real progression from preschool to middle school',()=>{
+ const html=guide.render({learner:'grade:7',month:3,embedded:true});
+ assert.match(html,/<option value="grade:7" selected>중1<\/option>/);
+ assert.match(html,/<caption>중1 3월 기준<\/caption>/);
+ const output={};
+ listeners.change({target:{value:'L7',matches(selector){return selector==='[data-level-guide-across]';},closest(){return {querySelector(){return output;}};}}});
+ assert.match(output.innerHTML,/유아 · 7세 11월[\s\S]+초등 · 초3 3월[\s\S]+중등 · 중1 3월/);
+ assert.match(output.innerHTML,/중등 · 중1 3월<\/strong><b>공통수학2 이후/);
+ const points=[['pre:7',11],['grade:3',3],['grade:7',3]];
+ for(const [learner,month]of points)assert.ok(output.innerHTML.includes(guide.describe('L7',guide.monthOf(learner,month))));
 });

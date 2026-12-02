@@ -6,9 +6,9 @@ const versions={
  PLANNER_LEVELS:'planner-levels.js?v=20261112-mid3',
  PLANNER_STANDARD_DETAILS:'planner-standard-data.js?v=20261112-mid3',
  PLANNER_ACADEMY_ROADMAPS:'planner-academy-data.js?v=20261029-soma-revision',
- PlannerLevelGuide:'planner-level-guide.js?v=20261126-start1',
+ PlannerLevelGuide:'planner-level-guide.js?v=20261203-levels',
  PlannerProgression:'planner-progression.js?v=20261123-guide1',
- PlannerStandard:'planner-standard.js?v=20261203-outlook',
+ PlannerStandard:'planner-standard.js?v=20261203-levels',
  PlannerHighStudy:'planner-high-study.js?v=20261110-flow3',
  PlannerCurriculum:'planner-curriculum.js?v=20261110-flow3'
 };
@@ -37,7 +37,7 @@ async function loadStandard(answers){
  return load('PlannerStandard');
 }
 function ensureStyle(){
- const styleUrl=new URL('planner-level-guide.css?v=20261126-start1',root).href;
+ const styleUrl=new URL('planner-level-guide.css?v=20261203-levels',root).href;
  const bundle=doc.documentElement.dataset.runtimeStyle;
  const bundleUrl=bundle?new URL(bundle,root).href:null;
  if([...doc.querySelectorAll('link[rel=stylesheet]')].some(link=>link.href===styleUrl||link.href===bundleUrl))return;
