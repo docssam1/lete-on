@@ -5054,6 +5054,16 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
     type.answerVisualStatus = "locked";
   }))));
 
+  // 2026-12-02 5-2 심화 3단원(합동과 대칭) 앞쪽 유형 변형 시작
+  // 원문 한 문제만 나오던 유형에 같은 구조의 고정 문항 pool 1·2를 더했다(source-5-2-u3a-variants-*.js) → 3문항.
+  const source52U3aVariantIds = new Set(["5-2-u3-e1-example-1-original", "5-2-u3-e1-example-2-original", "5-2-u3-e1-example-3-original", "5-2-u3-e1-mission-2-original", "5-2-u3-e1-mission-3-original", "5-2-u3-e1-mission-4-original", "5-2-u3-e1-mission-5-original", "5-2-u3-e2-example-1-original", "5-2-u3-e2-example-2-original", "5-2-u3-e2-exploration-original", "5-2-u3-e2-mission-1-original", "5-2-u3-e2-mission-2-original", "5-2-u3-e2-mission-3-original", "5-2-u3-e2-mission-4-original", "5-2-u3-e2-mission-6-scope", "5-2-u3-practice-10-original", "5-2-u3-practice-11-original", "5-2-u3-practice-12-original", "5-2-u3-practice-13-original", "5-2-u3-practice-14-guarantee-similar", "5-2-u3-practice-15-original", "5-2-u3-practice-17-original", "5-2-u3-practice-18-original", "5-2-u3-practice-19-original", "5-2-u3-practice-2-original", "5-2-u3-practice-20-original", "5-2-u3-practice-21-original", "5-2-u3-practice-22-original", "5-2-u3-practice-23-original", "5-2-u3-practice-24-original", "5-2-u3-practice-3-original", "5-2-u3-practice-35-original", "5-2-u3-practice-36-original", "5-2-u3-practice-4-original", "5-2-u3-practice-42-original", "5-2-u3-practice-43-original", "5-2-u3-practice-44-original", "5-2-u3-practice-5-original", "5-2-u3-practice-7-original", "5-2-u3-practice-8-original", "5-2-u3-practice-9-original"]);
+  semesters.forEach(semester => semester.units.forEach(unit => unit.subunits.forEach(subunit => subunit.types.forEach(type => {
+    if (!source52U3aVariantIds.has(type.id) || type.reviewLocked || type.generationMode !== "fixed-verified-pool") return;
+    type.verifiedVariantCount = 3;
+    if ("verifiedVariantTarget" in type) type.verifiedVariantTarget = 3;
+  }))));
+  // 2026-12-02 5-2 심화 3단원(합동과 대칭) 앞쪽 유형 변형 끝
+
   window.HSE_CURRICULUM = {
     version: "2026-09-16a",
     levels: [
