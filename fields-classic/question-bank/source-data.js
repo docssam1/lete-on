@@ -1,4 +1,33 @@
 import { CONCEPT_DEFINITION_BY_ID, TYPE_CONCEPT_LESSONS } from "./concept-data.js";
+import { applyTextbookRemaps, TEXTBOOK_REMAPS } from "./textbook-remaps.js?v=20261125b";
+import { BOOK01_STRUCTURE_TYPE_ROWS, BOOK01_STRUCTURE_GUIDES, BOOK01_STRUCTURE_REMAPS } from "./book01-structure-generators.js?v=20261127d";
+import { BOOK02_STRUCTURE_TYPE_ROWS, BOOK02_STRUCTURE_GUIDES, BOOK02_STRUCTURE_REMAPS } from "./book02-structure-generators.js?v=20261127e";
+import { BOOK03_STRUCTURE_TYPE_ROWS, BOOK03_STRUCTURE_GUIDES, BOOK03_STRUCTURE_REMAPS } from "./book03-structure-generators.js?v=20261128f";
+import { BOOK04_STRUCTURE_TYPE_ROWS, BOOK04_STRUCTURE_GUIDES, BOOK04_STRUCTURE_REMAPS } from "./book04-structure-generators.js?v=20261128e";
+import { BOOK05_STRUCTURE_TYPE_ROWS, BOOK05_STRUCTURE_GUIDES, BOOK05_STRUCTURE_REMAPS } from "./book05-structure-generators.js?v=20261127a";
+import { BOOK06_STRUCTURE_TYPE_ROWS, BOOK06_STRUCTURE_GUIDES, BOOK06_STRUCTURE_REMAPS } from "./book06-structure-generators.js?v=20261128a";
+import { BOOK07_STRUCTURE_TYPE_ROWS, BOOK07_STRUCTURE_GUIDES, BOOK07_STRUCTURE_REMAPS } from "./book07-structure-generators.js?v=20261125q";
+import { BOOK08_STRUCTURE_TYPE_ROWS, BOOK08_STRUCTURE_GUIDES, BOOK08_STRUCTURE_REMAPS } from "./book08-structure-generators.js?v=20261128g";
+import { BOOK09_STRUCTURE_TYPE_ROWS, BOOK09_STRUCTURE_GUIDES, BOOK09_STRUCTURE_REMAPS } from "./book09-structure-generators.js?v=20261128d";
+import { BOOK10_STRUCTURE_TYPE_ROWS, BOOK10_STRUCTURE_GUIDES, BOOK10_STRUCTURE_REMAPS } from "./book10-structure-generators.js?v=20261125r";
+import { COURSE2_G1_TYPE_ROWS, COURSE2_G1_GUIDES } from "./course2-g1-generators.js?v=20261123c";
+import { COURSE2_G2_TYPE_ROWS, COURSE2_G2_GUIDES } from "./course2-g2-generators.js?v=20261124h";
+import { COURSE2_G3_TYPE_ROWS, COURSE2_G3_GUIDES } from "./course2-g3-generators.js?v=20261124h";
+import { COURSE2_G4_TYPE_ROWS, COURSE2_G4_GUIDES } from "./course2-g4-generators.js?v=20261128g";
+import { COURSE3_G1_TYPE_ROWS, COURSE3_G1_GUIDES } from "./course3-g1-generators.js?v=20261129d";
+import { COURSE3_G2_TYPE_ROWS, COURSE3_G2_GUIDES } from "./course3-g2-generators.js?v=20261129i";
+import { COURSE3_G3_TYPE_ROWS, COURSE3_G3_GUIDES } from "./course3-g3-generators.js?v=20261129i";
+import { COURSE3_G4_TYPE_ROWS, COURSE3_G4_GUIDES } from "./course3-g4-generators.js?v=20261129i";
+import { COURSE3_A1_TYPE_ROWS, COURSE3_A1_GUIDES } from "./course3-a1-generators.js?v=20261129k";
+import { COURSE3_A2_TYPE_ROWS, COURSE3_A2_GUIDES } from "./course3-a2-generators.js?v=20261129i";
+import { COURSE3_A3_TYPE_ROWS, COURSE3_A3_GUIDES } from "./course3-a3-generators.js?v=20261129m";
+import { COURSE3_A4_TYPE_ROWS, COURSE3_A4_GUIDES } from "./course3-a4-generators.js?v=20261129n";
+import { COURSE2_G5_TYPE_ROWS, COURSE2_G5_GUIDES } from "./course2-g5-generators.js?v=20261124h";
+import { COURSE2_A1_TYPE_ROWS, COURSE2_A1_GUIDES } from "./course2-a1-generators.js?v=20261122zi";
+import { COURSE2_A2_TYPE_ROWS, COURSE2_A2_GUIDES } from "./course2-a2-generators.js?v=20261129j";
+import { COURSE2_A3_TYPE_ROWS, COURSE2_A3_GUIDES } from "./course2-a3-generators.js?v=20261129j";
+import { COURSE2_A4_TYPE_ROWS, COURSE2_A4_GUIDES } from "./course2-a4-generators.js?v=20261129j";
+import { COURSE2_A5_TYPE_ROWS, COURSE2_A5_GUIDES } from "./course2-a5-generators.js?v=20261129j";
 import { BOOK01_02_UNIT_TEST_LINKS } from "./book01-02-unit-test-links.js?v=20261028m";
 
 // 시험 시기 — 학생이 공부하는 시기가 아니라 그 시험지가 실제로 치러지는 시기다.
@@ -25,7 +54,7 @@ export const DOMAINS = [
 // 한 세부 유형은 여러 학원·교재 스타일에서 함께 나타날 수 있다. 유형을 복제하지 않고
 // academyStyleIds에 출처 스타일을 누적해 다대다로 연결한다.
 export const ACADEMY_STYLES = [
-  { id: "fields-classic", label: "FC" }
+  { id: "fields-classic", label: "Gifted Math" }
 ];
 
 const type = (id, domain, middle, label, options = {}) => ({
@@ -106,6 +135,17 @@ export const TYPES = [
   type("repeat-four-shapes", "pattern", "반복 규칙", "네 가지 도형의 순서 반복", { generator: "fourShapeCycle", sourceMatched: true }),
   type("repeat-four-items-with-duplicate", "pattern", "반복 규칙", "같은 모양이 두 번 들어간 네 칸 반복", { generator: "fourItemCycleWithDuplicate", sourceMatched: true }),
   type("shape-sum-table", "number", "도형이 나타내는 수", "같은 도형이 반복된 줄부터 값 찾기", { generator: "shapeSumTable", sourceMatched: true, textbookSource: "더클래식 1과정 2권 10~14·23쪽·단원 테스트 1·2·22번", catalogGroup: "도형이 나타내는 수와 줄의 합", catalogStrategy: "한 줄의 같은 도형부터 값 찾기", searchAliases: ["매트릭스", "덧셈 매트릭스", "도형 합 표"] }),
+  type("shape-matrix-2x2-set", "number", "도형이 나타내는 수", "2×2 덧셈 매트릭스 네 개", { generator: "shapeMatrixTwoByTwoSet", sourceMatched: true, textbookSource: "더클래식 1과정 2권 1단원 덧셈 매트릭스", catalogGroup: "도형이 나타내는 수와 줄의 합", catalogStrategy: "같은 모양 둘인 줄부터 값 찾기", searchAliases: ["매트릭스", "덧셈 매트릭스", "도형 합 표"] }),
+  type("shape-matrix-3x3-pair", "number", "도형이 나타내는 수", "3×3 덧셈 매트릭스 두 개(가로·세로 빈칸)", { generator: "shapeMatrixThreeByThreePair", sourceMatched: true, textbookSource: "더클래식 1과정 2권 1단원 덧셈 매트릭스", catalogGroup: "도형이 나타내는 수와 줄의 합", catalogStrategy: "한 가지 모양만 있는 줄부터 값 찾기", searchAliases: ["매트릭스", "덧셈 매트릭스", "도형 합 표"] }),
+  type("shape-matrix-3x3", "number", "도형이 나타내는 수", "3×3 덧셈 매트릭스", { generator: "shapeMatrixThreeByThree", sourceMatched: true, textbookSource: "더클래식 1과정 2권 1단원 덧셈 매트릭스", catalogGroup: "도형이 나타내는 수와 줄의 합", catalogStrategy: "한 가지 모양만 있는 줄부터 값 찾기", searchAliases: ["매트릭스", "덧셈 매트릭스", "도형 합 표"] }),
+  type("shape-matrix-2x3", "number", "도형이 나타내는 수", "2×3 덧셈 매트릭스", { generator: "shapeMatrixTwoByThree", sourceMatched: true, textbookSource: "더클래식 1과정 2권 1단원 덧셈 매트릭스", catalogGroup: "도형이 나타내는 수와 줄의 합", catalogStrategy: "한 가지 모양만 있는 줄부터 값 찾기", searchAliases: ["매트릭스", "덧셈 매트릭스", "도형 합 표"] }),
+  type("shape-matrix-2x3-multi", "number", "도형이 나타내는 수", "2×3 덧셈 매트릭스 빈칸 두 개", { generator: "shapeMatrixTwoByThreeMulti", sourceMatched: true, textbookSource: "더클래식 1과정 2권 1단원 덧셈 매트릭스", catalogGroup: "도형이 나타내는 수와 줄의 합", catalogStrategy: "찾은 값으로 빈칸 여러 개 채우기", searchAliases: ["매트릭스", "덧셈 매트릭스", "도형 합 표"] }),
+  type("shape-matrix-2x3-compare", "number", "도형이 나타내는 수", "2×3 덧셈 매트릭스 모양 네 가지", { generator: "shapeMatrixTwoByThreeCompare", sourceMatched: true, textbookSource: "더클래식 1과정 2권 1단원 덧셈 매트릭스", catalogGroup: "도형이 나타내는 수와 줄의 합", catalogStrategy: "두 줄을 견주어 차이 나는 모양 찾기", searchAliases: ["매트릭스", "덧셈 매트릭스", "도형 합 표"] }),
+  type("shape-matrix-4x4", "number", "도형이 나타내는 수", "4×4 덧셈 매트릭스", { generator: "shapeMatrixFourByFour", sourceMatched: true, textbookSource: "더클래식 1과정 2권 1단원 덧셈 매트릭스", catalogGroup: "도형이 나타내는 수와 줄의 합", catalogStrategy: "한 가지 모양만 있는 줄부터 값 찾기", searchAliases: ["매트릭스", "덧셈 매트릭스", "도형 합 표"] }),
+  type("shape-matrix-4x4-compare", "number", "도형이 나타내는 수", "4×4 덧셈 매트릭스 한 가지 모양 줄 없음", { generator: "shapeMatrixFourByFourCompare", sourceMatched: true, textbookSource: "더클래식 1과정 2권 1단원 덧셈 매트릭스", catalogGroup: "도형이 나타내는 수와 줄의 합", catalogStrategy: "같은 묶음이 두 번인 줄을 반으로 나누고 두 줄 견주기", searchAliases: ["매트릭스", "덧셈 매트릭스", "도형 합 표"] }),
+  type("shape-matrix-4x4-multi", "number", "도형이 나타내는 수", "4×4 덧셈 매트릭스 빈칸 세 개", { generator: "shapeMatrixFourByFourMulti", sourceMatched: true, textbookSource: "더클래식 1과정 2권 1단원 덧셈 매트릭스", catalogGroup: "도형이 나타내는 수와 줄의 합", catalogStrategy: "찾은 값으로 빈칸 여러 개 채우기", searchAliases: ["매트릭스", "덧셈 매트릭스", "도형 합 표"] }),
+  type("shape-matrix-4x4-five", "number", "도형이 나타내는 수", "4×4 덧셈 매트릭스 모양 다섯 가지", { generator: "shapeMatrixFourByFourFive", sourceMatched: true, textbookSource: "더클래식 1과정 2권 1단원 덧셈 매트릭스", catalogGroup: "도형이 나타내는 수와 줄의 합", catalogStrategy: "한 가지 모양만 있는 줄부터 값 찾기", searchAliases: ["매트릭스", "덧셈 매트릭스", "도형 합 표"] }),
+  type("shape-matrix-3x4", "number", "도형이 나타내는 수", "3×4 덧셈 매트릭스 모양 다섯 가지", { generator: "shapeMatrixThreeByFour", sourceMatched: true, textbookSource: "더클래식 1과정 2권 1단원 덧셈 매트릭스", catalogGroup: "도형이 나타내는 수와 줄의 합", catalogStrategy: "한 가지 모양만 있는 줄부터 값 찾기", searchAliases: ["매트릭스", "덧셈 매트릭스", "도형 합 표"] }),
   type("shape-sum-table-row-target", "number", "도형이 나타내는 수", "도형값을 이어 찾아 가로 합 구하기", { generator: "shapeSumRowTarget", sourceMatched: true, catalogGroup: "도형이 나타내는 수와 줄의 합", catalogStrategy: "두 모양으로 묶어 다음 도형값 찾기", searchAliases: ["매트릭스", "도형 합 표"] }),
   type("shape-sum-table-bottom-target", "number", "도형이 나타내는 수", "도형값을 이어 찾아 아래 합 구하기", { generator: "shapeSumBottomTarget", sourceMatched: true, catalogGroup: "도형이 나타내는 수와 줄의 합", catalogStrategy: "두 모양으로 묶어 다음 도형값 찾기", searchAliases: ["매트릭스", "도형 합 표"] }),
   type("shape-sum-table-column-target", "number", "도형이 나타내는 수", "도형값을 이어 찾아 세로 합 구하기", { generator: "shapeSumColumnTarget", sourceMatched: true, catalogGroup: "도형이 나타내는 수와 줄의 합", catalogStrategy: "두 모양으로 묶어 다음 도형값 찾기", searchAliases: ["매트릭스", "도형 합 표"] }),
@@ -980,40 +1020,40 @@ export const TYPES = [
 export const LEGACY_TYPE_ALIASES = Object.freeze({
   "number-table-rule": Object.freeze(["addition-table-grid", "addition-table-grid-offset", "arrow-number-grid"]),
   "shape-equation": Object.freeze(["shape-equation-add-subtract", "symbol-relation", "vertical-cryptarithm-shape-sum"]),
-  "number-line-distance": Object.freeze(["number-line-six-points", "number-line-unit-distance-book6", "number-line-two-part-distance"]),
+  "number-line-distance": Object.freeze(["number-line-six-points", "number-line-unit-distance-book6", "split-target-distance-unit-test-book6"]),
   "height-order": Object.freeze(["g1-height-order-four", "g1-summer-height-order-five"]),
   "multi-person-transfer": Object.freeze(["g1-fall-three-person-total-transfer"]),
   "cryptarithm": Object.freeze(["two-digit-letter-cryptarithm", "diagnostic-two-digit-cryptarithm", "vertical-shape-cryptarithm-values"]),
-  "multiplicative-symbol-equation": Object.freeze(["g1-multiplicative-symbol-chain", "symbol-product-pair", "symbol-mixed-operation-grid"]),
+  "multiplicative-symbol-equation": Object.freeze(["g1-multiplicative-symbol-chain", "symbol-product-sum-diff-set-b5", "symbol-card-list-network-b5"]),
   "rod-length-ratio": Object.freeze(["g1-rod-ratio-total", "rod-ratio-total-book3", "rod-comparison-total-unit-test"]),
   "colored-triangle-difference": Object.freeze(["g1-triangle-color-difference", "g1-summer-triangular-color-difference"]),
   "polygon-stone-rearrangement": Object.freeze(["g1-polygon-stone-rearrangement", "polygon-border-shape-conversion-b7"]),
   "ratio-distribution": Object.freeze(["g1-ratio-distribution", "g1-summer-orange-ratio-distribution", "g1-fall-total-triple-share"]),
   "odd-even-sum-difference": Object.freeze(["g1-odd-even-sum-difference", "unit-test-book10-q25"]),
-  "weight-order": Object.freeze(["g1-summer-five-box-weight-order", "measurement-order-chain"]),
+  "weight-order": Object.freeze(["g1-summer-five-box-weight-order", "measurement-relative-difference-b4"]),
   "adjacent-product-pentagon": Object.freeze(["g1-summer-pentagon-adjacent-product", "g1-fall-pentagon-adjacent-products-all"]),
   "segment-count": Object.freeze(["g1-summer-circle-point-segments"]),
   "square-side-composition": Object.freeze(["g1-summer-square-side-composition", "g1-fall-stacked-square-side-chain"]),
-  "rectilinear-perimeter": Object.freeze(["g1-summer-rectilinear-perimeter", "rectilinear-perimeter-book6"]),
-  "latin-square": Object.freeze(["sudoku-three-row-column", "sudoku-three-region", "sudoku-four-square-region", "sudoku-four-irregular-region"]),
-  "consecutive-number-addition": Object.freeze(["consecutive-vertical-addition-b10", "g1-fall-consecutive-three-sum-completion"]),
+  "rectilinear-perimeter": Object.freeze(["g1-summer-rectilinear-perimeter", "ortho-convex-pieces-b6"]),
+  "latin-square": Object.freeze(["sudoku-fill-three-row-column-b2", "sudoku-three-region", "sudoku-four-square-region", "sudoku-four-irregular-region"]),
+  "consecutive-number-addition": Object.freeze(["consecutive-masked-triple-b10", "g1-fall-consecutive-three-sum-completion"]),
   "step-game": Object.freeze(["g1-winter-opponent-step-game"]),
-  "multiplication-matrix": Object.freeze(["multiplication-table-pattern", "multiplication-matrix-products", "multiplication-matrix-placement"]),
+  "multiplication-matrix": Object.freeze(["times-table-window-b5", "product-matrix-write-b5", "multiplication-matrix-placement"]),
   "three-digit-card-count": Object.freeze(["g1-winter-three-digit-cards-above"]),
   "venn-count": Object.freeze(["set-union-count", "neither-set-count", "venn-neither-b7"]),
   "congruent-partition": Object.freeze(["congruent-equal-sum-partition-draw", "symbol-balanced-congruent-partition", "star-congruent-partition-draw-book4"]),
-  "calendar-weekday-sum": Object.freeze(["calendar-all-weekday-sum", "calendar-same-weekday-sum", "calendar-weekday-sum-year-boundary-book5"]),
+  "calendar-weekday-sum": Object.freeze(["calendar-all-weekday-sum", "calendar-ordinal-pair-sum-weekday-b5", "calendar-weekday-sum-year-boundary-book5"]),
   "custom-operation": Object.freeze(["two-custom-operations"]),
   "operator-insertion": Object.freeze(["plus-minus-multi-target", "number-card-plus-minus"]),
   "function-machine": Object.freeze(["two-function-machine-chain", "g1-fall-linear-input-output-table"]),
   "fold-diagonal-unfold": Object.freeze(["three-fold-line-unfold", "fold-cut-unfold-one-draw", "fold-cut-unfold-two-draw"]),
-  "shape-transform": Object.freeze(["shape-flip-composition", "shape-quarter-half-turn", "shape-rotate-flip-grid"]),
-  "gakuro": Object.freeze(["gakuro-card-placement", "gakuro-card-rectangle-placement", "gakuro-card-irregular-placement", "gakuro-grid-sum", "gakuro-grid-nine-sum", "gakuro-grid-irregular-sum"]),
-  "shortest-path": Object.freeze(["shortest-path-rectangle", "shortest-path-irregular-grid", "shortest-path-via-waypoint", "shortest-path-diagonal-shortcut-book5"]),
-  "tree-planting": Object.freeze(["closed-perimeter-object-count-b7", "between-objects-subdivision-count-b7", "inner-outer-path-object-count-b7"]),
-  "palindrome": Object.freeze(["palindrome-length-count-b7", "three-digit-palindrome-digit-sum-b7", "calendar-date-palindrome-b7", "clock-time-palindrome-b7", "reverse-add-palindrome-b7"]),
+  "shape-transform": Object.freeze(["line-letter-two-flips-half-b1", "line-letter-turn-four-b1", "shape-rotate-flip-grid"]),
+  "gakuro": Object.freeze(["gakuro-card-placement", "gakuro-card-rectangle-placement", "gakuro-card-irregular-placement", "gakuro-grid-nine-sum", "gakuro-grid-irregular-sum"]),
+  "shortest-path": Object.freeze(["shortest-path-rectangle", "shortest-path-via-waypoint", "shortest-path-diagonal-shortcut-book5"]),
+  "tree-planting": Object.freeze(["rect-perimeter-tree-count-b7", "between-objects-subdivision-count-b7", "inner-outer-path-object-count-b7"]),
+  "palindrome": Object.freeze(["palindrome-length-count-b7", "three-digit-palindrome-digit-sum-b7", "month-date-palindrome-b7", "clock-palindrome-unpadded-unit-test-book7", "reverse-add-chain-b7"]),
   "catch-up": Object.freeze(["catch-up-growing-amount-b10", "catch-up-shrinking-amount-b10", "catch-up-distance-b10", "delayed-start-catch-up-b10"]),
-  "number-baseball": Object.freeze(["number-baseball-b10"]),
+  "number-baseball": Object.freeze(["number-baseball-mixed-b10"]),
   "unit-area-fraction": Object.freeze(["unit-grid-area", "equal-part-shaded-fraction", "incomplete-partition-fraction", "paired-hexagon-fractions", "triangle-twelve-part-fraction", "concentric-square-sixteen-fraction"]),
   "unit-length-multiple": Object.freeze(["aligned-rod-common-length", "g1-summer-one-three-rods", "rod-ratio-total-book3"]),
   "magic-card": Object.freeze(["binary-weight-selection", "colored-cell-number-code", "four-cell-binary-code"]),
@@ -1116,6 +1156,69 @@ Object.assign(TYPES.find((item) => item.id === "cryptarithm-multi-symbol-carry")
 Object.assign(TYPES.find((item) => item.id === "subtract-to-repeated-number-b8"), {
   label: "두 자리 도형 수에서 한 자리 도형 수를 빼 반복수 만들기"
 });
+
+// 1과정 권마다 교재 번호 꼴에 맞춘 새 유형(bookNN-structure-generators.js, 1~10권 전체 대조 2026-11-25).
+TYPES.push(...BOOK01_STRUCTURE_TYPE_ROWS.map(({ id, domain, middle, label, generator, ...rest }) => type(id, domain, middle, label, { generator, sourceMatched: true, textbookSource: "더클래식 1과정 1권 · 교재 번호별 대조", ...rest })));
+TYPES.push(...BOOK02_STRUCTURE_TYPE_ROWS.map(({ id, domain, middle, label, generator, ...rest }) => type(id, domain, middle, label, { generator, sourceMatched: true, textbookSource: "더클래식 1과정 2권 · 교재 번호별 대조", ...rest })));
+TYPES.push(...BOOK03_STRUCTURE_TYPE_ROWS.map(({ id, domain, middle, label, generator, ...rest }) => type(id, domain, middle, label, { generator, sourceMatched: true, textbookSource: "더클래식 1과정 3권 · 교재 번호별 대조", ...rest })));
+TYPES.push(...BOOK04_STRUCTURE_TYPE_ROWS.map(({ id, domain, middle, label, generator, ...rest }) => type(id, domain, middle, label, { generator, sourceMatched: true, textbookSource: "더클래식 1과정 4권 · 교재 번호별 대조", ...rest })));
+TYPES.push(...BOOK05_STRUCTURE_TYPE_ROWS.map(({ id, domain, middle, label, generator, ...rest }) => type(id, domain, middle, label, { generator, sourceMatched: true, textbookSource: "더클래식 1과정 5권 · 교재 번호별 대조", ...rest })));
+TYPES.push(...BOOK06_STRUCTURE_TYPE_ROWS.map(({ id, domain, middle, label, generator, ...rest }) => type(id, domain, middle, label, { generator, sourceMatched: true, textbookSource: "더클래식 1과정 6권 · 교재 번호별 대조", ...rest })));
+TYPES.push(...BOOK07_STRUCTURE_TYPE_ROWS.map(({ id, domain, middle, label, generator, ...rest }) => type(id, domain, middle, label, { generator, sourceMatched: true, textbookSource: "더클래식 1과정 7권 · 교재 번호별 대조", ...rest })));
+TYPES.push(...BOOK08_STRUCTURE_TYPE_ROWS.map(({ id, domain, middle, label, generator, ...rest }) => type(id, domain, middle, label, { generator, sourceMatched: true, textbookSource: "더클래식 1과정 8권 · 교재 번호별 대조", ...rest })));
+TYPES.push(...BOOK09_STRUCTURE_TYPE_ROWS.map(({ id, domain, middle, label, generator, ...rest }) => type(id, domain, middle, label, { generator, sourceMatched: true, textbookSource: "더클래식 1과정 9권 · 교재 번호별 대조", ...rest })));
+TYPES.push(...BOOK10_STRUCTURE_TYPE_ROWS.map(({ id, domain, middle, label, generator, ...rest }) => type(id, domain, middle, label, { generator, sourceMatched: true, textbookSource: "더클래식 1과정 10권 · 교재 번호별 대조", ...rest })));
+
+// 교재 번호별 새 복면산 유형도 연산으로 나눈다(cryptarithm-operation-audit: 넓은 「복면산」 묶음을 남기지 않음, 2026-11-28)
+setTypeTaxonomy([
+  "crypt-aa-plus-a-b3", "crypt-shape-digit-sum-b3", "crypt-aa-double-shape-b3", "crypt-single-thrice-b3", "crypt-ab-double-b3",
+  "crypt-three-mixed-plus-aa-b3", "crypt-two-one-three-b3", "crypt-two-one-two-b3", "crypt-two-two-three-b3", "crypt-three-two-shape-b3",
+  "crypt-three-two-four-b3", "crypt-relation-repeat-b3", "mixed-repdigit-result-b8", "mixed-three-two-b8", "repeated-and-mixed-crypt-b8",
+  "three-row-repdigit-b8", "zero-to-eight-once-b8", "digit-swap-add-b8", "card-sum-all-b8", "shape-pyramid-two-rows-b8",
+  "shape-pyramid-three-rows-b8", "shape-pyramid-same-shape-b8", "all-shape-cryptarithm-b8", "blank-digit-sum-both-b8", "cards-cryptarithm-b8",
+  "ordered-shape-two-digit-b8", "shape-result-cryptarithm-b8", "repeated-addend-all-b8", "multi-row-shape-b8"
+], {
+  middle: "덧셈 복면산",
+  operation: "addition",
+  operationLabel: "덧셈",
+  problemStructure: "shape-cryptarithm",
+  problemStructureLabel: "도형 복면산"
+});
+setTypeTaxonomy(["linked-add-subtract-b8", "repeated-addend-relation-b8"], {
+  middle: "덧셈·뺄셈 복면산",
+  operation: "add-subtract",
+  operationLabel: "덧셈·뺄셈",
+  problemStructure: "shape-cryptarithm",
+  problemStructureLabel: "도형 복면산"
+});
+setTypeTaxonomy(["subtract-to-repdigit-b8"], {
+  middle: "뺄셈 복면산",
+  operation: "subtraction",
+  operationLabel: "뺄셈",
+  problemStructure: "shape-cryptarithm",
+  problemStructureLabel: "도형 복면산"
+});
+
+// 2과정 G1 유형(course2-g1-generators.js). 문제은행 유형 고르기에도 「2과정 G1」 출처로 함께 보인다.
+TYPES.push(...COURSE2_G1_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 2, sourceMatched: true, textbookSource: "2과정 G1 · 문제 번호별 대조" })));
+TYPES.push(...COURSE2_G2_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 2, sourceMatched: true, textbookSource: "2과정 G2 · 문제 번호별 대조" })));
+TYPES.push(...COURSE2_G3_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 2, sourceMatched: true, textbookSource: "2과정 G3 · 문제 번호별 대조" })));
+TYPES.push(...COURSE2_G4_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 2, sourceMatched: true, textbookSource: "2과정 G4 · 문제 번호별 대조" })));
+TYPES.push(...COURSE2_G5_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 2, sourceMatched: true, textbookSource: "2과정 G5 · 문제 번호별 대조" })));
+TYPES.push(...COURSE2_A1_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 2, sourceMatched: true, textbookSource: "2과정 A1 · 문제 번호별 대조" })));
+TYPES.push(...COURSE2_A2_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 2, sourceMatched: true, textbookSource: "2과정 A2 · 문제 번호별 대조" })));
+TYPES.push(...COURSE2_A3_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 2, sourceMatched: true, textbookSource: "2과정 A3 · 문제 번호별 대조" })));
+TYPES.push(...COURSE2_A4_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 2, sourceMatched: true, textbookSource: "2과정 A4 · 문제 번호별 대조" })));
+TYPES.push(...COURSE2_A5_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 2, sourceMatched: true, textbookSource: "2과정 A5 · 문제 번호별 대조" })));
+// 3과정 G1 유형(course3-g1-generators.js, 교재 N20 신판)
+TYPES.push(...COURSE3_G1_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 G1 · 문제 번호별 대조" })));
+TYPES.push(...COURSE3_G2_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 G2 · 문제 번호별 대조" })));
+TYPES.push(...COURSE3_G3_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 G3 · 문제 번호별 대조" })));
+TYPES.push(...COURSE3_G4_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 G4 · 문제 번호별 대조" })));
+TYPES.push(...COURSE3_A1_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 A1 · 문제 번호별 대조" })));
+TYPES.push(...COURSE3_A2_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 A2 · 문제 번호별 대조" })));
+TYPES.push(...COURSE3_A3_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 A3 · 문제 번호별 대조" })));
+TYPES.push(...COURSE3_A4_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 A4 · 문제 번호별 대조" })));
 
 const byId = Object.fromEntries(TYPES.map((item) => [item.id, item]));
 const domainById = Object.fromEntries(DOMAINS.map((item) => [item.id, item]));
@@ -1378,9 +1481,9 @@ const stageReferences = ({ concept = [], type: typeRefs = [], practice = [], adv
 // 유형에서는 그 발판 없이 직접 적용하게 한다. 연습과 심화는 구조 난이도를 높인다.
 export const TEXTBOOK_STAGES = Object.freeze([
   { id: "concept", label: "개념", sourceLabel: "활동·예시", difficulty: 1, description: "핵심 원리와 풀이 발판을 보고 시작합니다." },
-  { id: "type", label: "유형", sourceLabel: "본책 확인", difficulty: 1, description: "같은 원리를 발판 없이 직접 적용합니다." },
-  { id: "practice", label: "연습", sourceLabel: "본책 연습", difficulty: 2, description: "수와 표현이 달라진 누적 문제를 풉니다." },
-  { id: "advanced", label: "심화", sourceLabel: "본책 도전", difficulty: 3, description: "조건과 풀이 단계를 결합한 문제를 풉니다." }
+  { id: "type", label: "유형", sourceLabel: "교재 확인", difficulty: 1, description: "같은 원리를 발판 없이 직접 적용합니다." },
+  { id: "practice", label: "연습", sourceLabel: "교재 연습", difficulty: 2, description: "수와 표현이 달라진 누적 문제를 풉니다." },
+  { id: "advanced", label: "심화", sourceLabel: "교재 도전", difficulty: 3, description: "조건과 풀이 단계를 결합한 문제를 풉니다." }
 ]);
 
 const TEXTBOOK_CONCEPT_GUIDES = Object.freeze({
@@ -1439,6 +1542,56 @@ const TEXTBOOK_CONCEPT_GUIDES = Object.freeze({
   "equal-partition-four": "먼저 반으로 나누고, 두 묶음을 다시 반으로 나누면 네 묶음이 같습니다.",
   "equal-partition-three": "같은 수를 세 번 모아 전체가 되는 수를 찾습니다.",
   "shape-sum-table": "같은 모양은 같은 수입니다. 같은 모양만 있는 줄부터 값을 찾습니다.",
+  "equal-line-sum-eight-cards-twelve": "꼭짓점처럼 두 줄에 함께 들어가는 칸부터 정하고, 남은 카드로 각 줄의 합을 맞춥니다.",
+  "g1-height-order-four": "「누가 누구보다 크다」를 화살표로 잇고 네 사람을 한 줄로 세웁니다.",
+  "interleaved-pair-sequence": "홀수째 수와 짝수째 수를 따로 떼어 각각의 규칙을 찾습니다.",
+  "repeat-shape-color-dual": "모양이 되풀이되는 마디와 색이 되풀이되는 마디를 따로 세어 각각 몇 번째인지 구합니다.",
+  "matchstick-square-growth": "한 단계 늘 때마다 더해지는 성냥개비 수를 표로 적어 규칙을 찾습니다.",
+  "diagnostic-two-digit-cryptarithm": "일의 자리부터 더해 받아올림이 있는지 보고, 같은 모양에는 같은 수를 넣습니다.",
+  "cryptarithm-unit-test-q15": "가장 큰 자리의 받아올림부터 정하고 일의 자리로 내려오며 남은 모양을 채웁니다.",
+  "vertical-shape-cryptarithm-values": "일의 자리 합으로 받아올림을 먼저 정하고 십의 자리에서 남은 모양 값을 구합니다.",
+  "cryptarithm-unit-test-q14": "합의 같은 모양 세 자리에서 백의 자리 받아올림을 먼저 정하고 아래 자리로 맞춥니다.",
+  "four-cell-binary-code": "칸마다 나타내는 수를 먼저 찾고, 색칠한 칸의 수만 더합니다.",
+  "unused-number-card-equations": "답이 하나로 정해지는 식부터 카드를 놓고, 다 쓰고 남은 카드를 찾습니다.",
+  "g1-front-back-between": "앞에서 센 순서와 뒤에서 센 순서를 한 줄 그림에 표시하고 사이 칸을 셉니다.",
+  "front-back-total": "앞에서 몇째와 뒤에서 몇째를 더한 뒤 겹쳐 센 한 사람을 뺍니다.",
+  "relative-position-number-grid-nine": "위치가 바로 정해지는 수부터 놓고 「위·아래·옆」 조건으로 나머지를 채웁니다.",
+  "split-target-distance-unit-test-book6": "두 구간을 각각 나누어 한 칸의 길이를 먼저 구한 뒤 두 점까지 칸 수만큼 더합니다.",
+  "equal-bar-pieces-unit-test-book6": "같은 길이를 더 많이 나눈 쪽의 한 조각이 더 짧으므로, 조각 수의 반대 비로 두 길이를 구합니다.",
+  "two-object-weight-unit-test-book6": "저울에서 개수 관계를 비로 읽고, 한 개씩의 합으로 각각의 무게를 나눕니다.",
+  "rectangle-rhombus-side-unit-test-book6": "직사각형 둘레에서 아는 변을 빼 남은 변을 구하면 그 변이 붙인 마름모의 한 변입니다.",
+  "rectangle-triangle-square-unit-test-book6": "붙인 변이 같다는 것을 이용해 각 도형의 한 변을 차례로 구하고 바깥 둘레만 더합니다.",
+  "three-square-shaded-perimeter-unit-test-book6": "큰 정사각형과 작은 정사각형의 변 차로 색칠한 부분의 가로·세로를 구합니다.",
+  "scattered-side-perimeter-unit-test-book6": "흩어진 변을 가로끼리, 세로끼리 옮겨 모으면 직사각형 둘레와 같습니다.",
+  "square-triangle-strip-unit-test-book6": "정사각형과 정삼각형의 변이 모두 같으므로 바깥에 드러난 변의 개수만 셉니다.",
+  "facing-page-sum-unit-test-book6": "마주 보는 두 쪽은 1 차이이므로 합에서 1을 빼고 반으로 나누면 왼쪽 쪽입니다.",
+  "clock-palindrome-unpadded-unit-test-book7": "시와 분을 0 없이 이어 쓴 수를 앞뒤로 읽어 같은지 시마다 확인합니다.",
+  "reversed-difference-largest-unit-test-book7": "자리를 바꾼 두 수의 차는 두 숫자 차의 9배이므로 숫자 차를 먼저 구합니다.",
+  "four-group-three-clues-unit-test-book7": "「어느 모둠이 아닌」 학생 수를 더하면 몇 모둠이 겹쳐 세어지는지 보고 전체를 구합니다.",
+  "unit-test-book08-q01": "두 저울의 식을 빼거나 더해 한 도형만 남게 만든 뒤 그 값을 다른 식에 넣습니다.",
+  "unit-test-book08-q21": "가로 합으로 도형 값을 모두 구한 뒤 숨은 세로줄의 도형을 더합니다.",
+  "unit-test-book08-q03": "줄마다 곱이 되는 두 수를 카드에서 찾고, 겹치는 칸부터 정합니다.",
+  "unit-test-book08-q06": "가장 높은 자리의 받아올림부터 정하고 같은 모양에는 같은 수를 넣습니다.",
+  "unit-test-book08-q07": "일의 자리부터 받아올림을 생각하며 빈 숫자를 채운 뒤 그 숫자들을 더합니다.",
+  "unit-test-book08-q08": "맨 앞 자리부터 받아올림을 따져 이어 붙인 모양의 수를 정합니다.",
+  "unit-test-book08-q10": "같은 수가 반복되는 합은 그 수의 몇 배인지 보고 모양 값을 좁힙니다.",
+  "unit-test-book08-q22": "자리마다 같은 문자가 몇 번 더해지는지 세어 일의 자리부터 정합니다.",
+  "unit-test-book08-q13": "표의 전체에서 아는 칸을 빼 두 빈칸의 합을 구하고, 차와 함께 두 칸을 나눕니다.",
+  "unit-test-book08-q23": "두 번 옮긴 결과에서 거꾸로 돌려 처음 수를 구하고 합 조건으로 확인합니다.",
+  "unit-test-book08-q20": "두 집단이 각각 전체의 몇 분의 몇인지 보고 차를 한 칸의 크기로 바꿉니다.",
+  "unit-test-book08-q24": "옮긴 뒤의 조건을 그림으로 그리고 하나를 다시 돌려놓아 처음 수를 구합니다.",
+  "congruent-equal-sum-partition-draw": "전체 합을 조각 수로 나눠 한 조각의 합을 먼저 구하고 같은 모양으로 나눕니다.",
+  "shape-matrix-2x2-set": "같은 모양 둘이 있는 줄부터 값을 찾고, 그 값을 다른 줄에 넣습니다.",
+  "shape-matrix-3x3-pair": "한 가지 모양만 있는 줄부터 값을 찾아 빈칸 줄의 모양을 하나씩 채웁니다.",
+  "shape-matrix-3x3": "한 가지 모양만 있는 줄부터 값을 찾아 빈칸 줄의 모양을 하나씩 채웁니다.",
+  "shape-matrix-2x3": "한 가지 모양만 있는 줄부터 값을 찾아 빈칸 줄의 모양을 하나씩 채웁니다.",
+  "shape-matrix-2x3-multi": "모든 모양의 값을 먼저 찾은 뒤 빈칸마다 그 줄의 수를 더합니다.",
+  "shape-matrix-2x3-compare": "두 줄에 같이 있는 모양을 빼고 견주면 남는 모양의 값이 나옵니다.",
+  "shape-matrix-4x4": "한 가지 모양만 있는 줄부터 값을 찾아 빈칸 줄의 모양을 하나씩 채웁니다.",
+  "shape-matrix-4x4-compare": "같은 묶음이 두 번 있는 줄은 반으로 나누고, 그 묶음을 품은 줄에서 빼어 남는 모양을 찾습니다.",
+  "shape-matrix-4x4-multi": "모든 모양의 값을 먼저 찾은 뒤 빈칸마다 그 줄의 수를 더합니다.",
+  "shape-matrix-4x4-five": "한 가지 모양만 있는 줄에서 시작해 모르는 모양이 하나만 남은 줄을 차례로 찾습니다.",
+  "shape-matrix-3x4": "한 가지 모양만 있는 줄에서 시작해 모르는 모양이 하나만 남은 줄을 차례로 찾습니다.",
   "equalize-transfer": "준 뒤와 받은 뒤의 수를 적고, 두 수가 같아지는지 확인합니다.",
   "total-difference": "더 많은 쪽의 차이를 먼저 떼어 놓고, 남은 수를 똑같이 나눕니다.",
   "reverse-transfer-total": "마지막 수에서 거꾸로 생각해, 준 만큼 더하고 받은 만큼 뺍니다.",
@@ -1947,7 +2100,35 @@ const TEXTBOOK_CONCEPT_GUIDES = Object.freeze({
   "number-baseball-b10": "0S 0B인 숫자를 먼저 지우고, 자리까지 맞는 숫자와 자리만 다른 숫자를 나눕니다.",
   "most-frequent-digit-b10": "각 숫자가 일·십·백의 자리에 나타나는 횟수를 따로 세어 더합니다.",
   "digit-occurrence-range-b10": "목표 숫자가 각 자리에 오는 수를 세고 두 자리에 함께 오는 수도 확인합니다.",
-  "positive-range-number-digit-count-b10": "한 자리·두 자리·세 자리 구간으로 나누어 쓰인 숫자 수를 더합니다."
+  "positive-range-number-digit-count-b10": "한 자리·두 자리·세 자리 구간으로 나누어 쓰인 숫자 수를 더합니다.",
+  ...BOOK01_STRUCTURE_GUIDES,
+  ...BOOK02_STRUCTURE_GUIDES,
+  ...BOOK03_STRUCTURE_GUIDES,
+  ...BOOK04_STRUCTURE_GUIDES,
+  ...BOOK05_STRUCTURE_GUIDES,
+  ...BOOK06_STRUCTURE_GUIDES,
+  ...BOOK07_STRUCTURE_GUIDES,
+  ...BOOK08_STRUCTURE_GUIDES,
+  ...BOOK09_STRUCTURE_GUIDES,
+  ...BOOK10_STRUCTURE_GUIDES,
+  ...COURSE2_G1_GUIDES,
+  ...COURSE2_G2_GUIDES,
+  ...COURSE2_G3_GUIDES,
+  ...COURSE2_G4_GUIDES,
+  ...COURSE3_G1_GUIDES,
+  ...COURSE3_G2_GUIDES,
+  ...COURSE3_G3_GUIDES,
+  ...COURSE3_G4_GUIDES,
+  ...COURSE3_A1_GUIDES,
+  ...COURSE3_A2_GUIDES,
+  ...COURSE3_A3_GUIDES,
+  ...COURSE3_A4_GUIDES,
+  ...COURSE2_G5_GUIDES,
+  ...COURSE2_A1_GUIDES,
+  ...COURSE2_A2_GUIDES,
+  ...COURSE2_A3_GUIDES,
+  ...COURSE2_A4_GUIDES,
+  ...COURSE2_A5_GUIDES
 });
 
 const CONCEPT_SUMMARY_BY_DOMAIN = Object.freeze({
@@ -2190,12 +2371,43 @@ const BOOK02_UNIT01_REFS = Object.freeze({
     concept: [problemNumbers("activity", 1, [3])],
     practice: [problemNumbers("practice", 1, [3])]
   }),
-  "shape-sum-table": stageReferences({
-    concept: [problemNumbers("activity", 1, [4, 5])],
-    type: [problemNumbers("check", 1, [1, 2, 3, 4, 5, 6])],
-    practice: [problemNumbers("practice", 1, [4, 5, 6, 7, 8, 9, 10, 11, 12])],
-    advanced: [problemNumbers("advanced", 1, [3, 4])]
+  "shape-matrix-2x2-set": stageReferences({
+    concept: [problemNumbers("activity", 1, [4])],
+    practice: [problemNumbers("practice", 1, [4])]
   }),
+  "shape-matrix-3x3-pair": stageReferences({
+    concept: [problemNumbers("activity", 1, [5])]
+  }),
+  "shape-matrix-3x3": stageReferences({
+    type: [problemNumbers("check", 1, [1, 2])],
+    practice: [problemNumbers("practice", 1, [5, 6, 7, 8])]
+  }),
+  "shape-matrix-4x4": stageReferences({
+    type: [problemNumbers("check", 1, [3, 4])]
+  }),
+  "shape-matrix-4x4-compare": stageReferences({
+    advanced: [problemNumbers("advanced", 1, [4])]
+  }),
+  "shape-matrix-2x3": stageReferences({
+    type: [problemNumbers("check", 1, [5, 6])]
+  }),
+  "shape-matrix-4x4-multi": stageReferences({
+    practice: [problemNumbers("practice", 1, [9])]
+  }),
+  "shape-matrix-4x4-five": stageReferences({
+    practice: [problemNumbers("practice", 1, [10])]
+  }),
+  "shape-matrix-2x3-multi": stageReferences({
+    practice: [problemNumbers("practice", 1, [11])]
+  }),
+  "shape-matrix-2x3-compare": stageReferences({
+    practice: [problemNumbers("practice", 1, [12])]
+  }),
+  "shape-matrix-3x4": stageReferences({
+    advanced: [problemNumbers("advanced", 1, [3])]
+  }),
+  // 교재 번호는 위 shape-matrix-*가 1:1로 맡는다. 이 유형은 권별 테스트(1·2·22번) 원문 꼴 재현용으로만 남긴다.
+  "shape-sum-table": stageReferences({}),
   "equalize-transfer": stageReferences({
     concept: [problemNumbers("activity", 2, [1, 2, 3])],
     practice: [problemNumbers("practice", 1, [13, 14, 15])],
@@ -3865,7 +4077,10 @@ export const CURRICULUM_REVIEW_CROSSWALK = Object.freeze({
     links: reviewQuestionLinks([
       [1, [1], "equal-partition-four"],
       [1, [2], "equal-partition-three"],
-      [1, [3, 4, 5, 10], "shape-sum-table"],
+      [1, [3], "shape-matrix-2x2-set"],
+      [1, [4], "shape-matrix-3x3-pair"],
+      [1, [5], "shape-matrix-4x4"],
+      [1, [10], "shape-matrix-4x4-compare"],
       [1, [6], "equalize-transfer"],
       [1, [7, 8, 9], "total-difference"],
       [2, [1], "balance-order-chain"],
@@ -4136,7 +4351,7 @@ export const CURRICULUM = [
     ], [5,4], [4,4], 4, 24, BOOK01_UNIT04_REFS)
   ] },
   { id: "book-02", label: "2권", title: "규칙찾기와 매트릭스", units: [
-    detailedStagedUnit("매트릭스와 주고받기", ["equal-partition-two","equal-partition-four","equal-partition-three","shape-sum-table","equalize-transfer","total-difference","reverse-transfer-total"], [5,5], [6,4], 4, 21, BOOK02_UNIT01_REFS),
+    detailedStagedUnit("매트릭스와 주고받기", ["equal-partition-two","equal-partition-four","equal-partition-three","shape-matrix-2x2-set","shape-matrix-3x3-pair","shape-matrix-3x3","shape-matrix-4x4","shape-matrix-4x4-compare","shape-matrix-2x3","shape-matrix-4x4-multi","shape-matrix-4x4-five","shape-matrix-2x3-multi","shape-matrix-2x3-compare","shape-matrix-3x4","shape-sum-table","equalize-transfer","total-difference","reverse-transfer-total"], [5,5], [6,4], 4, 21, BOOK02_UNIT01_REFS),
     detailedStagedUnit("양팔저울", ["balance-order-chain","balance-given-unit-weight","distinct-shape-value-equation"], [4,4], [4,4], 4, 18, BOOK02_UNIT02_REFS),
     detailedStagedUnit("규칙찾기와 수열", ["constant-step-number-sequence","interleaved-number-sequence","previous-two-sum-sequence","repeating-number-sequence","repeating-symbol-sequence","progressive-number-table","matchstick-shared-polygon-growth","triangular-stone-growth","square-border-stone-growth","staircase-tile-growth","repeated-fold-cut-count","colored-triangle-growth","nested-circle-count","cube-square-layer-growth","growing-segment-count","fold-punch-doubling"], [4,4], [4,3], 4, 17, BOOK02_UNIT03_REFS),
     detailedStagedUnit("약속과 스도쿠", ["four-number-center-rule","number-grid-row-rule","two-digit-compose-rule","sudoku-three-row-column","sudoku-three-region","sudoku-four-square-region","sudoku-four-irregular-region"], [6,3], [4,4], 4, 14, BOOK02_UNIT04_REFS)
@@ -4396,6 +4611,793 @@ export const CURRICULUM = [
     }
   };
 });
+// 교재 번호마다 그 문제 꼴에 맞는 유형으로 다시 잇는다(원장 2026-11-25, 원본 N30 대조) — textbook-remaps.js
+applyTextbookRemaps(CURRICULUM, [
+  ...TEXTBOOK_REMAPS,
+  ...BOOK01_STRUCTURE_REMAPS,
+  ...BOOK02_STRUCTURE_REMAPS,
+  ...BOOK03_STRUCTURE_REMAPS,
+  ...BOOK04_STRUCTURE_REMAPS,
+  ...BOOK05_STRUCTURE_REMAPS,
+  ...BOOK06_STRUCTURE_REMAPS,
+  ...BOOK07_STRUCTURE_REMAPS,
+  ...BOOK08_STRUCTURE_REMAPS,
+  ...BOOK09_STRUCTURE_REMAPS,
+  ...BOOK10_STRUCTURE_REMAPS,
+]);
+
+// ── 2과정 G1 「돌리기와 뒤집기」 본책(N30 신판) — 1과정과 같은 꼴(원장 2026-11-16 「1과정에 비해 너무 조잡스러워 … 교재 인쇄도 없고 흐름도 달라」 → 한 권 시범).
+// 본책 172문항을 번호마다 유형 하나에 잇는다. 1과정 생성기로 같은 풀이가 되는 번호는 1과정 유형, 나머지는 2과정 G1 생성기(course2-g1-generators.js).
+// 행: [묶음("activity"|"check"|"practice"|"advanced"), 묶음 번호, 문항 번호들, 유형 id]
+const c2Refs = (rows) => {
+  const out = {};
+  for (const [section, group, numbers, typeId] of rows) {
+    const stage = { activity: "concept", check: "type", practice: "practice", advanced: "advanced" }[section];
+    const refs = out[typeId] || (out[typeId] = { concept: [], type: [], practice: [], advanced: [] });
+    refs[stage].push(problemNumbers(section, group, numbers));
+  }
+  return Object.freeze(out);
+};
+const c2Unit = (label, activities, checks, advanced, practice, rows) => {
+  const typeStudyRefs = c2Refs(rows);
+  return detailedStagedUnit(label, Object.keys(typeStudyRefs), activities, checks, advanced, practice, typeStudyRefs);
+};
+const C2_G1_UNITS = [
+  c2Unit("색종이 접기와 뒤집기", [3, 5, 3], [4, 3, 4], 5, 21, [
+    // 활동 1 = 거꾸로 해결하기: 펼친 모양을 보고 접힌 종이에 자른 선분(01·02)·모양(03)을 그린다
+    ["activity", 1, [1, 2], "c2-reverse-fold-line"], ["activity", 1, [3], "c2-reverse-fold-shape"],
+    ["check", 1, [1], "fold-punch-shape-count"], ["check", 1, [2], "fold-hole-count"], ["check", 1, [3], "fold-diagonal-hole-count"], ["check", 1, [4], "practice-three-fold-hole-count"],
+    ["activity", 2, [1], "c2-symmetry-axis-count"], ["activity", 2, [2], "shape-flip-composition"], ["activity", 2, [3], "c2-digital-mirror-count"], ["activity", 2, [4, 5], "c2-mirror-digital-clock"],
+    ["check", 2, [1, 2], "digital-flip-addition-horizontal"], ["check", 2, [3], "digital-transform-arithmetic"],
+    ["activity", 3, [1], "time-add-subtract-base60-b7"], ["activity", 3, [2, 3], "elapsed-time-analog-b7"],
+    ["check", 3, [1, 2], "mirror-clock-reading-b7"], ["check", 3, [3, 4], "mirror-clock-elapsed-b7"],
+    ["advanced", 1, [1], "c2-digital-mirror-count"], ["advanced", 1, [2, 4], "mirror-symmetric-clock-b7"], ["advanced", 1, [3], "mirror-clock-reading-b7"], ["advanced", 1, [5], "c2-clock-hand-angle"],
+    ["practice", 1, [1], "fold-cut-unfold-two-draw"], ["practice", 1, [2], "fold-cut-piece-count"], ["practice", 1, [3, 4], "c2-reverse-fold-line"], ["practice", 1, [5], "c2-reverse-fold-two"],
+    ["practice", 1, [6], "fold-punch-shape-count"], ["practice", 1, [7], "fold-hole-count"], ["practice", 1, [8], "fold-diagonal-hole-count"], ["practice", 1, [9], "practice-three-fold-hole-count"],
+    ["practice", 1, [10], "shape-mirror-direction"], ["practice", 1, [11, 12], "c2-mirror-digital-clock"], ["practice", 1, [13, 14], "digital-flip-addition-horizontal"], ["practice", 1, [15], "digital-transform-arithmetic"],
+    ["practice", 1, [16, 17, 20], "elapsed-time-analog-b7"], ["practice", 1, [18, 19], "mirror-clock-reading-b7"], ["practice", 1, [21], "mirror-clock-elapsed-b7"]
+  ]),
+  c2Unit("숫자판 돌리기", [3, 3], [4, 3], 5, 16, [
+    ["activity", 1, [1], "shape-flip-composition"], ["activity", 1, [2, 3], "shape-rotate-flip-grid"],
+    ["check", 1, [1], "rotational-partition-four"], ["check", 1, [2], "shape-quarter-half-turn"], ["check", 1, [3, 4], "shape-rotate-flip-grid"],
+    ["activity", 2, [1], "shape-flip-composition"], ["activity", 2, [2, 3], "digital-grid-upright-after-moves"],
+    ["check", 2, [1], "digital-transform-addition"], ["check", 2, [2, 3], "digital-transform-arithmetic"],
+    ["advanced", 1, [1, 2], "digital-transform-arithmetic"], ["advanced", 1, [3, 4], "c2-digital-half-turn-count"], ["advanced", 1, [5], "digital-grid-upright-after-moves"],
+    ["practice", 1, [1], "shape-quarter-half-turn"], ["practice", 1, [2], "shape-flip-composition"], ["practice", 1, [3, 4, 8, 9], "shape-rotate-flip-grid"],
+    ["practice", 1, [5], "rotational-partition-two"], ["practice", 1, [6, 7], "rotational-partition-four"], ["practice", 1, [10], "digital-transform-board-sum"],
+    ["practice", 1, [11, 12, 13], "digital-grid-upright-after-moves"], ["practice", 1, [14], "digital-transform-addition"], ["practice", 1, [15, 16], "digital-transform-arithmetic"]
+  ]),
+  c2Unit("360도와 정다각형", [6, 4], [4, 4], 6, 24, [
+    ["activity", 1, [1], "c2-circle-sector-angle"], ["activity", 1, [2], "c2-triangle-angle"], ["activity", 1, [3, 4], "c2-regular-polygon-angle"], ["activity", 1, [5, 6], "c2-joined-polygon-angle"],
+    ["check", 1, [1, 2, 3, 4], "c2-clock-hand-angle"],
+    ["activity", 2, [1, 2, 3, 4], "c2-circle-radius-perimeter"],
+    ["check", 2, [1, 2, 3, 4], "c2-inscribed-midpoint"],
+    ["advanced", 1, [1], "c2-inscribed-midpoint"], ["advanced", 1, [2], "c2-joined-polygon-angle"], ["advanced", 1, [3], "c2-regular-polygon-angle"], ["advanced", 1, [4, 5], "c2-triangle-angle"], ["advanced", 1, [6], "c2-clock-hand-angle"],
+    ["practice", 1, [1, 2, 3], "c2-circle-sector-angle"], ["practice", 1, [4, 5], "c2-triangle-angle"], ["practice", 1, [6, 7, 8], "c2-regular-polygon-angle"], ["practice", 1, [9, 10, 11, 12], "c2-joined-polygon-angle"],
+    ["practice", 1, [13, 14, 15, 16], "c2-clock-hand-angle"], ["practice", 1, [17, 18, 19, 20], "c2-circle-radius-perimeter"], ["practice", 1, [21, 22, 23, 24], "c2-inscribed-midpoint"]
+  ]),
+  c2Unit("삼각형과 사각형", [4, 6], [5, 4], 6, 17, [
+    ["activity", 1, [1], "c2-grid-right-triangle-count"], ["activity", 1, [2], "regular-triangle-grid-count-book5"], ["activity", 1, [3, 4], "c2-circle-point-triangles"],
+    ["check", 1, [1, 2, 3, 4, 5], "c2-dot-triangle-count"],
+    ["activity", 2, [1, 2], "c2-quad-inclusion"], ["activity", 2, [3], "c2-dot-square-count"], ["activity", 2, [4, 5, 6], "c2-rectangle-grid-count"],
+    ["check", 2, [1, 2], "square-grid-count-book5"], ["check", 2, [3, 4], "c2-rectangle-grid-count"],
+    ["advanced", 1, [1], "c2-circle-point-triangles"], ["advanced", 1, [2], "c2-rectangle-grid-count"], ["advanced", 1, [3], "oblique-square-grid-area"], ["advanced", 1, [4], "square-grid-count-book5"], ["advanced", 1, [5, 6], "polygon-border-point-count-b7"],
+    ["practice", 1, [1], "c2-grid-right-triangle-count"], ["practice", 1, [2], "regular-triangle-grid-count-book5"], ["practice", 1, [3, 4], "c2-circle-point-triangles"], ["practice", 1, [5, 7, 8], "c2-dot-triangle-count"],
+    ["practice", 1, [6], "oblique-square-grid-area"], ["practice", 1, [9, 10], "c2-dot-square-count"], ["practice", 1, [11, 12, 14, 17], "c2-rectangle-grid-count"], ["practice", 1, [13, 15, 16], "square-grid-count-book5"]
+  ])
+];
+// 2과정 G2 「도형분할과 넓이」 본책 206문항 — 번호마다 유형 하나(1과정 유형 또는 course2-g2-generators.js). 교재 문장은 옮기지 않고 번호 ↔ 유형만 둔다.
+const C2_G2_UNITS = [
+  c2Unit("도형분할과 정사각형", [3, 6, 4], [4, 6, 6], 5, 25, [
+    ["activity", 1, [1, 2, 3], "c2-rearrange-square-side"],
+    ["check", 1, [1, 2, 3, 4], "rotational-partition-two"],
+    ["activity", 2, [1, 2], "unit-grid-area"], ["activity", 2, [3, 5], "c2-grid-square-areas"], ["activity", 2, [4, 6], "oblique-square-grid-area"],
+    ["check", 2, [1], "oblique-square-grid-area"], ["check", 2, [2], "unit-grid-area"], ["check", 2, [3], "c2-grid-square-areas"], ["check", 2, [4, 5], "c2-midpoint-nest-area"], ["check", 2, [6], "c2-side-split-square"],
+    ["activity", 3, [1, 2, 3, 4], "c2-regular-piece-area"],
+    ["check", 3, [1, 2, 4, 5, 6], "c2-midpoint-nest-area"], ["check", 3, [3], "c2-regular-piece-area"],
+    ["advanced", 1, [1], "c2-grid-square-areas"], ["advanced", 1, [2], "rotational-partition-two"], ["advanced", 1, [3], "c2-midpoint-nest-area"], ["advanced", 1, [4, 5], "rotational-partition-four"],
+    ["practice", 1, [1, 6], "rotational-partition-two"], ["practice", 1, [2], "rotational-partition-four"], ["practice", 1, [3, 4, 5], "c2-rearrange-square-side"],
+    ["practice", 1, [7, 8], "unit-grid-area"], ["practice", 1, [9, 10, 17], "c2-grid-square-areas"], ["practice", 1, [11, 12, 13], "oblique-square-grid-area"],
+    ["practice", 1, [14, 23, 24], "c2-midpoint-nest-area"], ["practice", 1, [15, 16], "c2-side-split-square"], ["practice", 1, [18, 19, 20, 21, 22, 25], "c2-regular-piece-area"]
+  ]),
+  c2Unit("피보나치 사각형", [6, 6], [4, 5], 5, 18, [
+    ["activity", 1, [1, 2, 3, 4, 5, 6], "c2-fibonacci-rect"],
+    ["check", 1, [1, 2, 3, 4], "c2-fibonacci-rect"],
+    ["activity", 2, [1, 2, 3, 4, 5, 6], "c2-congruent-rect-perimeter"],
+    ["check", 2, [1, 2, 3, 4, 5], "c2-congruent-rect-perimeter"],
+    ["advanced", 1, [1, 2, 3], "c2-fibonacci-rect"], ["advanced", 1, [4, 5], "c2-congruent-rect-perimeter"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "c2-fibonacci-rect"], ["practice", 1, [11, 12, 13, 14, 15, 16, 17, 18], "c2-congruent-rect-perimeter"]
+  ]),
+  c2Unit("원과 삼각형의 둘레", [6, 7], [4, 3], 6, 23, [
+    ["activity", 1, [1, 2], "c2-inscribed-midpoint"], ["activity", 1, [3, 4], "c2-corner-quarter-circles"], ["activity", 1, [5, 6], "c2-circle-center-triangle"],
+    ["check", 1, [1, 2], "c2-circle-center-triangle"], ["check", 1, [3, 4], "c2-circle-diameter-chain"],
+    ["activity", 2, [1, 2, 3, 4], "c2-triangle-inequality"], ["activity", 2, [5, 6, 7], "c2-cut-triangle-perimeter"],
+    ["check", 2, [1, 2, 3], "c2-cut-triangle-perimeter"],
+    ["advanced", 1, [1], "c2-inscribed-midpoint"], ["advanced", 1, [2], "c2-circle-radius-perimeter"], ["advanced", 1, [3, 6], "c2-circle-diameter-chain"], ["advanced", 1, [4], "c2-cut-triangle-perimeter"], ["advanced", 1, [5], "c2-circle-center-triangle"],
+    ["practice", 1, [1, 3], "c2-circle-radius-perimeter"], ["practice", 1, [2, 14, 15], "c2-circle-diameter-chain"], ["practice", 1, [4, 5, 6], "c2-inscribed-midpoint"], ["practice", 1, [7, 8, 9], "c2-corner-quarter-circles"],
+    ["practice", 1, [10, 11, 12, 13], "c2-circle-center-triangle"], ["practice", 1, [16, 17, 18], "c2-triangle-inequality"], ["practice", 1, [19, 20, 21, 22, 23], "c2-cut-triangle-perimeter"]
+  ]),
+  c2Unit("360도와 나비각", [5, 4, 3], [4, 4, 4], 6, 24, [
+    ["activity", 1, [1], "c2-circle-sector-angle"], ["activity", 1, [2, 3, 4], "c2-regular-polygon-angle"], ["activity", 1, [5], "c2-exterior-walk"],
+    ["check", 1, [1, 3, 4], "c2-exterior-walk"], ["check", 1, [2], "c2-joined-polygon-angle"],
+    ["activity", 2, [1, 2, 3], "c2-butterfly-angle"], ["activity", 2, [4], "c2-star-angle-sum"],
+    ["check", 2, [1], "c2-butterfly-angle"], ["check", 2, [2, 3, 4], "c2-star-angle-sum"],
+    ["activity", 3, [1, 2], "c2-clock-hand-angle"], ["activity", 3, [3], "c2-hour-hand-moved"],
+    ["check", 3, [1, 3], "c2-hour-hand-moved"], ["check", 3, [2, 4], "c2-clock-hand-angle"],
+    ["advanced", 1, [1], "c2-hour-hand-moved"], ["advanced", 1, [2], "c2-clock-hand-angle"], ["advanced", 1, [3], "c2-exterior-walk"], ["advanced", 1, [4, 6], "c2-butterfly-angle"], ["advanced", 1, [5], "c2-star-angle-sum"],
+    ["practice", 1, [1, 15, 16, 17], "c2-star-angle-sum"], ["practice", 1, [2], "c2-regular-polygon-angle"], ["practice", 1, [3, 4], "c2-joined-polygon-angle"], ["practice", 1, [5, 6, 7, 8, 9], "c2-exterior-walk"],
+    ["practice", 1, [10, 11, 12, 13, 14], "c2-butterfly-angle"], ["practice", 1, [18, 19, 22, 24], "c2-clock-hand-angle"], ["practice", 1, [20, 21, 23], "c2-hour-hand-moved"]
+  ])
+];
+// 2과정 G3 「정육면체와 각·넓이」 본책 198문항 — 번호마다 유형 하나. 교재 문장은 옮기지 않는다.
+const C2_G3_UNITS = [
+  c2Unit("도형 움직이기", [6, 3], [3, 2], 5, 14, [
+    ["activity", 1, [1, 2], "shape-flip-composition"], ["activity", 1, [3], "c2-symmetric-number-count"], ["activity", 1, [4, 5, 6], "digital-transform-arithmetic"],
+    ["check", 1, [1, 2, 3], "digital-transform-arithmetic"],
+    ["activity", 2, [1, 2, 3], "c2-symmetric-number-count"],
+    ["check", 2, [1, 2], "c2-symmetric-number-count"],
+    ["advanced", 1, [1, 3], "c2-symmetric-number-count"], ["advanced", 1, [2, 4], "digital-transform-arithmetic"], ["advanced", 1, [5], "c2-digital-mirror-count"],
+    ["practice", 1, [1], "shape-rotate-flip-grid"], ["practice", 1, [2, 3], "shape-flip-composition"], ["practice", 1, [4, 5, 6, 7, 8, 9, 10], "digital-transform-arithmetic"], ["practice", 1, [11, 12, 13, 14], "c2-symmetric-number-count"]
+  ]),
+  c2Unit("주사위와 쌓기나무", [2, 5, 3], [4, 4, 3], 5, 24, [
+    ["activity", 1, [1, 2], "c2-dice-hidden-sum"],
+    ["check", 1, [1, 2, 3, 4], "c2-cube-net-opposite"],
+    ["activity", 2, [1, 2], "c2-dice-roll"], ["activity", 2, [3, 4, 5], "c2-cube-net-opposite"],
+    ["check", 2, [1, 2, 3, 4], "c2-cube-net-opposite"],
+    ["activity", 3, [1, 2, 3], "cube-three-view-minmax"],
+    ["check", 3, [1, 2, 3], "cube-three-view-minmax"],
+    ["advanced", 1, [1, 2], "cube-three-view-minmax"], ["advanced", 1, [3], "c2-dice-hidden-sum"], ["advanced", 1, [4], "c2-dice-roll"], ["advanced", 1, [5], "cube-painted-faces"],
+    ["practice", 1, [1, 2], "c2-dice-hidden-sum"], ["practice", 1, [3, 4, 5, 6, 7, 8, 9, 10], "c2-cube-net-opposite"], ["practice", 1, [11, 12, 13], "c2-dice-roll"],
+    ["practice", 1, [14, 15, 16, 17, 18, 19], "c2-cube-net-opposite"], ["practice", 1, [20], "cube-three-views"], ["practice", 1, [21, 22, 23, 24], "cube-three-view-minmax"]
+  ]),
+  c2Unit("시계와 각", [5, 4, 4], [4, 4, 4], 6, 24, [
+    ["activity", 1, [1, 2, 3], "c2-triangle-angle"], ["activity", 1, [4, 5], "c2-regular-polygon-angle"],
+    ["check", 1, [1, 2, 3, 4], "c2-regular-polygon-angle"],
+    ["activity", 2, [1, 2, 3, 4], "c2-parallel-angle"],
+    ["check", 2, [1, 2, 3, 4], "c2-parallel-angle"],
+    ["activity", 3, [1, 4], "c2-clock-from-angle"], ["activity", 3, [2], "c2-clock-hand-angle"], ["activity", 3, [3], "c2-hour-hand-moved"],
+    ["check", 3, [1, 2, 3, 4], "c2-clock-from-angle"],
+    ["advanced", 1, [1, 2], "c2-clock-from-angle"], ["advanced", 1, [3], "c2-regular-polygon-angle"], ["advanced", 1, [4], "c2-joined-polygon-angle"], ["advanced", 1, [5, 6], "c2-parallel-angle"],
+    ["practice", 1, [1, 2, 3, 4, 5], "c2-triangle-angle"], ["practice", 1, [6, 7], "c2-regular-polygon-angle"], ["practice", 1, [8, 9, 10, 11, 12, 13], "c2-parallel-angle"],
+    ["practice", 1, [14, 16], "c2-clock-hand-angle"], ["practice", 1, [17, 18], "c2-hour-hand-moved"], ["practice", 1, [15, 19, 20, 21, 22, 23, 24], "c2-clock-from-angle"]
+  ]),
+  c2Unit("평면도형의 넓이", [4, 1, 6, 2], [4, 4, 4, 3], 6, 26, [
+    ["activity", 1, [1, 2, 3, 4], "c2-rhombus-area"], ["check", 1, [1, 2, 3, 4], "c2-rhombus-area"],
+    ["activity", 2, [1], "c2-parallelogram-area"], ["check", 2, [1, 2, 3, 4], "c2-parallelogram-area"],
+    ["activity", 3, [1, 2, 3, 4, 5, 6], "c2-triangle-area"], ["check", 3, [1, 2, 3, 4], "c2-triangle-area"],
+    ["activity", 4, [1, 2], "c2-trapezoid-area"], ["check", 4, [1, 2, 3], "c2-trapezoid-area"],
+    ["advanced", 1, [1, 6], "c2-trapezoid-area"], ["advanced", 1, [2], "c2-rhombus-area"], ["advanced", 1, [3, 4], "c2-triangle-area"], ["advanced", 1, [5], "c2-parallelogram-area"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6], "c2-rhombus-area"], ["practice", 1, [7, 8, 9, 10], "c2-parallelogram-area"], ["practice", 1, [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21], "c2-triangle-area"], ["practice", 1, [22, 23, 24, 25, 26], "c2-trapezoid-area"]
+  ])
+];
+// 2과정 G4 「도형의 복원과 측정」 본책 — 번호마다 유형 하나. 교재 문장은 옮기지 않는다.
+const C2_G4_UNITS = [
+  c2Unit("특수각과 도형의 복원", [3, 4, 6], [4, 4, 4], 6, 20, [
+    ["activity", 1, [1, 2, 3], "c2-special-angle"],
+    ["check", 1, [1, 2, 3], "c2-regular-polygon-angle"], ["check", 1, [4], "c2-joined-polygon-angle"],
+    ["activity", 2, [1, 2, 3], "c2-special-angle"], ["activity", 2, [4], "c2-set-square-side"],
+    ["check", 2, [1, 2, 3, 4], "c2-special-angle"],
+    ["activity", 3, [1, 2, 3, 4, 5, 6], "c2-set-square-side"], ["check", 3, [1, 2, 3, 4], "c2-set-square-side"],
+    ["advanced", 1, [1, 2, 5], "c2-special-angle"], ["advanced", 1, [3, 6], "c2-set-square-side"], ["advanced", 1, [4], "c2-parallel-angle"],
+    ["practice", 1, [1], "c2-joined-polygon-angle"], ["practice", 1, [2], "c2-regular-polygon-angle"], ["practice", 1, [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 18], "c2-special-angle"], ["practice", 1, [13, 14, 15, 16, 17, 19, 20], "c2-set-square-side"]
+  ]),
+  c2Unit("평행선과 색종이 접기", [6, 6, 4], [6, 5, 6], 6, 29, [
+    ["activity", 1, [1, 2, 3, 4, 5, 6], "c2-parallel-angle"], ["check", 1, [1, 2, 3, 4, 5, 6], "c2-fold-tape-angle"],
+    ["activity", 2, [1, 2, 3, 4, 5, 6], "c2-parallel-angle"], ["check", 2, [1, 2, 3, 4, 5], "c2-parallel-angle"],
+    ["activity", 3, [1, 2, 3, 4], "c2-parallel-angle"], ["check", 3, [1, 2, 3, 4, 5, 6], "c2-exterior-walk"],
+    ["advanced", 1, [1], "c2-special-angle"], ["advanced", 1, [2], "c2-exterior-walk"], ["advanced", 1, [3, 5, 6], "c2-parallel-angle"], ["advanced", 1, [4], "c2-fold-tape-angle"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6], "c2-parallel-angle"], ["practice", 1, [7, 8, 9, 10, 11, 12, 13, 14, 15], "c2-fold-tape-angle"],
+    ["practice", 1, [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27], "c2-parallel-angle"], ["practice", 1, [28, 29], "c2-exterior-walk"]
+  ]),
+  c2Unit("평면도형의 넓이", [4, 4, 6, 3], [4, 4, 4, 4], 6, 30, [
+    ["activity", 1, [1, 2, 3, 4], "c2-rhombus-area"],
+    ["check", 1, [1], "c2-midpoint-nest-area"], ["check", 1, [2], "c2-rhombus-area"], ["check", 1, [3, 4], "c2-triangle-area"],
+    ["activity", 2, [1, 2, 3, 4], "c2-parallelogram-area"], ["check", 2, [1, 2, 3, 4], "c2-parallelogram-area"],
+    ["activity", 3, [1, 2, 3, 4, 5, 6], "c2-triangle-area"], ["check", 3, [1, 2, 3, 4], "c2-triangle-area"],
+    ["activity", 4, [1, 2, 3], "c2-trapezoid-area"], ["check", 4, [1, 2, 3, 4], "c2-trapezoid-area"],
+    ["advanced", 1, [1, 2, 3, 4], "c2-triangle-area"], ["advanced", 1, [5, 6], "c2-trapezoid-area"],
+    ["practice", 1, [1, 2, 3, 4], "c2-rhombus-area"], ["practice", 1, [5], "c2-midpoint-nest-area"], ["practice", 1, [6], "c2-triangle-area"], ["practice", 1, [7, 8, 9, 10, 11], "c2-parallelogram-area"],
+    ["practice", 1, [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26], "c2-triangle-area"], ["practice", 1, [27, 28, 29, 30], "c2-trapezoid-area"]
+  ]),
+  c2Unit("평면도형의 둘레", [3, 6, 6], [5, 4, 2], 6, 29, [
+    ["activity", 1, [1, 2, 3], "c2-rect-parts-perimeter"], ["check", 1, [1, 2, 3], "c2-rect-parts-perimeter"], ["check", 1, [4, 5], "c2-congruent-rect-perimeter"],
+    ["activity", 2, [1, 2, 3, 4, 5, 6], "c2-rectilinear-perimeter"], ["check", 2, [1, 2], "c2-rect-parts-perimeter"], ["check", 2, [3, 4], "c2-rectilinear-perimeter"],
+    ["activity", 3, [1, 2, 3, 4, 5, 6], "c2-congruent-rect-perimeter"], ["check", 3, [1, 2], "c2-congruent-rect-perimeter"],
+    ["advanced", 1, [1, 5, 6], "c2-rectilinear-perimeter"], ["advanced", 1, [2, 4], "c2-rect-parts-perimeter"], ["advanced", 1, [3], "c2-congruent-rect-perimeter"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7], "c2-rect-parts-perimeter"], ["practice", 1, [8, 9, 10, 11, 12, 13, 14], "c2-rectilinear-perimeter"],
+    ["practice", 1, [15, 16, 17, 18, 19, 20, 21], "c2-rect-parts-perimeter"], ["practice", 1, [22, 23, 24, 25, 26, 27, 28, 29], "c2-congruent-rect-perimeter"]
+  ])
+];
+// 2과정 G5 「도형의 넓이와 비」 본책 — 번호마다 유형 하나. 교재 문장은 옮기지 않는다.
+const C2_G5_UNITS = [
+  c2Unit("정다각별과 나비각", [3, 6, 3], [4, 4, 4], 6, 21, [
+    ["activity", 1, [1, 2], "c2-star-angle-sum"], ["activity", 1, [3], "c2-butterfly-angle"],
+    ["check", 1, [1, 2], "c2-butterfly-angle"], ["check", 1, [3, 4], "c2-star-angle-sum"],
+    ["activity", 2, [1, 2, 3, 4, 5, 6], "c2-congruent-triangle"], ["check", 2, [1, 2, 3, 4], "c2-congruent-triangle"],
+    ["activity", 3, [1, 2, 3], "c2-angle-equation"], ["check", 3, [1, 2, 3, 4], "c2-angle-equation"],
+    ["advanced", 1, [1], "c2-star-angle-sum"], ["advanced", 1, [2], "c2-butterfly-angle"], ["advanced", 1, [3, 4], "c2-congruent-triangle"], ["advanced", 1, [5, 6], "c2-angle-equation"],
+    ["practice", 1, [1, 2, 3, 4], "c2-star-angle-sum"], ["practice", 1, [5, 6, 7], "c2-butterfly-angle"], ["practice", 1, [8, 9, 10, 11, 12, 13, 14, 15], "c2-congruent-triangle"], ["practice", 1, [16, 17, 18, 19, 20, 21], "c2-angle-equation"]
+  ]),
+  c2Unit("평행선과 등적변형", [7, 6, 4], [4, 5, 2], 6, 25, [
+    ["activity", 1, [1, 2, 3, 4, 5, 6, 7], "c2-equal-area-shift"], ["check", 1, [1, 2, 3, 4], "c2-equal-area-shift"],
+    ["activity", 2, [1, 2, 3, 4, 5, 6], "c2-area-ratio-base"], ["check", 2, [1, 2, 3, 4, 5], "c2-area-ratio-base"],
+    ["activity", 3, [1, 2, 3, 4], "c2-area-ratio-twice"], ["check", 3, [1, 2], "c2-area-ratio-twice"],
+    ["advanced", 1, [1, 2], "c2-equal-area-shift"], ["advanced", 1, [3, 4], "c2-area-ratio-base"], ["advanced", 1, [5, 6], "c2-area-ratio-twice"],
+    ["practice", 1, [1, 2, 3, 4], "c2-equal-area-shift"], ["practice", 1, [5, 6, 12, 13, 14, 15, 16, 24], "c2-area-ratio-base"], ["practice", 1, [7, 8, 9, 10, 11, 17, 18, 19, 20, 21, 22, 23, 25], "c2-area-ratio-twice"]
+  ]),
+  c2Unit("도형의 넓이와 비", [6, 4, 2], [4, 4, 4], 6, 28, [
+    ["activity", 1, [1, 2, 3, 4, 5, 6], "c2-triangle-area"], ["check", 1, [1, 2, 3, 4], "c2-triangle-area"],
+    ["activity", 2, [1, 2, 3, 4], "c2-height-inverse-ratio"], ["check", 2, [1, 2, 3, 4], "c2-height-inverse-ratio"],
+    ["activity", 3, [1, 2], "c2-trapezoid-area"], ["check", 3, [1, 2, 3, 4], "c2-trapezoid-area"],
+    ["advanced", 1, [1, 2], "c2-triangle-area"], ["advanced", 1, [3, 4], "c2-area-ratio-base"], ["advanced", 1, [5, 6], "c2-trapezoid-area"],
+    ["practice", 1, [4, 5, 20, 21, 23, 25, 26, 27, 28], "c2-triangle-area"], ["practice", 1, [8, 9, 10], "c2-set-square-side"], ["practice", 1, [1, 11, 12, 13, 14, 15, 16, 17, 18, 19], "c2-height-inverse-ratio"], ["practice", 1, [2, 3, 6, 7, 24], "c2-trapezoid-area"], ["practice", 1, [22], "c2-congruent-rect-perimeter"]
+  ]),
+  c2Unit("닮음과 비", [5, 7], [3, 4], 7, 20, [
+    ["activity", 1, [1, 2, 3, 4, 5], "c2-similar-scale"], ["check", 1, [1, 2, 3], "c2-similar-scale"],
+    ["activity", 2, [1, 2, 3, 4, 5, 6, 7], "c2-pyramid-hourglass"], ["check", 2, [1, 2, 3, 4], "c2-pyramid-hourglass"],
+    ["advanced", 1, [1, 2, 3, 4], "c2-similar-scale"], ["advanced", 1, [5, 6, 7], "c2-shadow-height"],
+    ["practice", 1, [5, 9], "c2-similar-scale"], ["practice", 1, [1, 2, 3, 4, 6, 7, 8, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20], "c2-pyramid-hourglass"], ["practice", 1, [12], "c2-area-ratio-base"]
+  ])
+];
+// 2과정 A1 — 교재 번호마다 유형. 1과정에 같은 풀이가 있으면 1과정 유형(6·7·8권 등), 없으면 course2-a1-generators.js
+const C2_A1_UNITS = [
+  c2Unit("마디수열과 규칙 찾기", [6, 5], [4, 3], 5, 26, [
+    ["activity", 1, [1, 2, 3, 4, 5], "c2-period-nth"], ["activity", 1, [6], "repeat-shape-color-dual"],
+    ["check", 1, [1, 2], "c2-period-nth"], ["check", 1, [3, 4], "c2-period-number-sum"],
+    ["activity", 2, [1], "g1-polygon-stone-rearrangement"], ["activity", 2, [2, 3], "go-stone-difference"], ["activity", 2, [4, 5], "border-go-stone-difference"],
+    ["check", 2, [1, 2], "go-stone-difference"], ["check", 2, [3], "go-stone-difference-inverse"],
+    ["advanced", 1, [1], "c2-period-nth"], ["advanced", 1, [2, 3], "growing-shape-count"], ["advanced", 1, [4], "matchstick-square-growth"], ["advanced", 1, [5], "g1-triangle-color-difference"],
+    ["practice", 1, [1, 11, 12], "c2-period-number-sum"], ["practice", 1, [2, 3, 4, 5, 7, 8, 9, 10], "c2-period-nth"], ["practice", 1, [6], "repeat-shape-color-dual"],
+    ["practice", 1, [13, 14], "polygon-border-side-count-inverse-b7"], ["practice", 1, [15], "g1-polygon-stone-rearrangement"],
+    ["practice", 1, [16, 17, 20, 22, 24], "go-stone-difference"], ["practice", 1, [21], "go-stone-difference-inverse"], ["practice", 1, [18, 19], "border-go-stone-difference"],
+    ["practice", 1, [23], "g1-triangle-color-difference"], ["practice", 1, [25], "triangle-tile-growth"], ["practice", 1, [26], "matchstick-square-growth"]
+  ]),
+  c2Unit("양팔저울과 비", [2, 6, 8], [4, 4, 6], 6, 27, [
+    ["activity", 1, [1, 2], "c2-fake-coin"], ["check", 1, [1, 2, 3, 4], "c2-fake-coin"],
+    ["activity", 2, [1], "balance-scale"], ["activity", 2, [2, 5], "balance-scale-circle-target"], ["activity", 2, [3, 4], "balance-scale-three-objects"], ["activity", 2, [6], "g1-winter-three-balance-substitution"],
+    ["check", 2, [1, 2], "g1-winter-three-balance-substitution"], ["check", 2, [3, 4], "balance-scale-three-objects"],
+    ["activity", 3, [1, 2, 3], "bar-ratio-read"], ["activity", 3, [4, 5], "balance-ratio-book6"], ["activity", 3, [6], "equivalent-ratio-chain"], ["activity", 3, [7, 8], "balance-weight-ratio"],
+    ["check", 3, [1, 3, 4, 5, 6], "c2-ratio-difference"], ["check", 3, [2], "two-object-weight-unit-test-book6"],
+    ["advanced", 1, [1, 4], "balance-scale-four-objects"], ["advanced", 1, [2], "symbol-relation"], ["advanced", 1, [3, 5, 6], "g1-winter-three-balance-substitution"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6], "c2-fake-coin"], ["practice", 1, [7, 11, 12, 13, 14], "g1-winter-three-balance-substitution"], ["practice", 1, [8], "balance-scale-circle-target"],
+    ["practice", 1, [9, 10, 15], "balance-scale-three-objects"], ["practice", 1, [16], "balance-scale-four-objects"], ["practice", 1, [17, 18, 19], "bar-ratio-total-length"],
+    ["practice", 1, [20], "balance-ratio-book6"], ["practice", 1, [21], "balance-weight-ratio"], ["practice", 1, [22, 24, 25, 26], "c2-ratio-difference"],
+    ["practice", 1, [23], "two-object-weight-unit-test-book6"], ["practice", 1, [27], "symbol-relation"]
+  ]),
+  c2Unit("분수와 비", [5, 5, 4], [5, 5, 4], 6, 22, [
+    ["activity", 1, [1, 2], "fraction-given-away-original-b8"], ["activity", 1, [3, 4, 5], "sequential-fraction-remains-b8"],
+    ["check", 1, [1], "fraction-given-away-original-b8"], ["check", 1, [2, 3, 4], "sequential-fraction-remains-b8"], ["check", 1, [5], "fraction-difference-whole-b8"],
+    ["activity", 2, [1, 2, 3, 4, 5], "c2-fraction-ratio-split"],
+    ["check", 2, [1, 2], "c2-fraction-ratio-split"], ["check", 2, [3, 4, 5], "fraction-share-difference-b8"],
+    ["activity", 3, [1, 2], "c2-improper-fraction"], ["activity", 3, [3, 4], "c2-quotient-remainder-pair"],
+    ["check", 3, [1, 2, 3, 4], "c2-improper-fraction"],
+    ["advanced", 1, [1, 2], "fraction-share-difference-b8"], ["advanced", 1, [3, 4], "c2-fraction-ratio-split"], ["advanced", 1, [5, 6], "c2-improper-fraction"],
+    ["practice", 1, [1, 2, 4], "fraction-given-away-original-b8"], ["practice", 1, [3, 5, 6], "sequential-fraction-remains-b8"], ["practice", 1, [7], "fraction-difference-whole-b8"],
+    ["practice", 1, [8], "fraction-subgroup-count-b8"], ["practice", 1, [9, 10, 11, 12], "c2-fraction-ratio-split"], ["practice", 1, [13, 14], "fraction-share-difference-b8"],
+    ["practice", 1, [15, 16, 19, 20, 21, 22], "c2-improper-fraction"], ["practice", 1, [17, 18], "c2-quotient-remainder-pair"]
+  ]),
+  c2Unit("가로수와 통나무", [6, 4], [4, 3], 6, 24, [
+    ["activity", 1, [1, 3, 4, 5], "closed-perimeter-object-count-b7"], ["activity", 1, [2, 6], "closed-perimeter-from-spacing-count-b7"],
+    ["check", 1, [1, 2, 3, 4], "c2-road-trees"],
+    ["activity", 2, [1, 2, 3, 4], "c2-log-cut-time"], ["check", 2, [1, 2, 3], "c2-log-cut-time"],
+    ["advanced", 1, [1, 2], "c2-road-trees"], ["advanced", 1, [3, 4, 5, 6], "c2-log-cut-time"],
+    ["practice", 1, [1, 3, 4, 5], "closed-perimeter-object-count-b7"], ["practice", 1, [2, 6], "closed-perimeter-from-spacing-count-b7"],
+    ["practice", 1, [7, 8, 9, 10, 11, 12], "c2-road-trees"], ["practice", 1, [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24], "c2-log-cut-time"]
+  ])
+];
+// 2과정 A2 — 교재 번호마다 유형. 1과정에 같은 풀이가 있으면 1과정 유형(5·6·7·8권 달력·거꾸로 풀기·연산 약속), 없으면 course2-a2-generators.js
+const C2_A2_UNITS = [
+  c2Unit("10의 거듭제곱과 복제수", [5, 2, 3], [4, 5, 4], 6, 25, [
+    ["activity", 1, [1, 2, 3], "c2-smart-regroup"], ["activity", 1, [4, 5], "c2-power-ten-zeros"],
+    ["check", 1, [1, 3, 4], "c2-power-ten-zeros"], ["check", 1, [2], "c2-nines-product"],
+    ["activity", 2, [1, 2], "c2-repunit-square"], ["check", 2, [1, 2], "c2-nines-product"], ["check", 2, [3, 4, 5], "c2-repunit-square"],
+    ["activity", 3, [1, 2, 3], "c2-smart-regroup"], ["check", 3, [1, 2, 3, 4], "c2-smart-regroup"],
+    ["advanced", 1, [1, 2, 4, 5], "c2-smart-regroup"], ["advanced", 1, [3], "c2-nines-product"], ["advanced", 1, [6], "c2-power-ten-zeros"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 17, 18, 19, 20, 21, 22, 23, 24], "c2-smart-regroup"], ["practice", 1, [7, 8, 10], "c2-power-ten-zeros"], ["practice", 1, [9], "c2-nines-product"],
+    ["practice", 1, [11, 12, 13, 14, 15, 16, 25], "c2-repunit-square"]
+  ]),
+  c2Unit("포포즈와 약속", [4, 4, 5], [3, 4, 3], 5, 28, [
+    ["activity", 1, [1, 2, 3, 4], "c2-odd-sum-square"], ["check", 1, [1, 2, 3], "c2-odd-sum-square"],
+    ["activity", 2, [1, 3], "two-custom-operations"], ["activity", 2, [2, 4], "two-custom-operations"], ["check", 2, [1, 2, 3, 4], "two-custom-operations"],
+    ["activity", 3, [1, 2, 3, 4], "c2-bracket-insert"], ["activity", 3, [5], "consecutive-sign-insertion"], ["check", 3, [1, 2, 3], "sign-insertion-triple-unit-test-book6"],
+    ["advanced", 1, [1, 2, 3], "sign-insertion-triple-unit-test-book6"], ["advanced", 1, [4, 5], "c2-odd-sum-square"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7], "c2-odd-sum-square"], ["practice", 1, [8, 9, 10, 11, 13, 14, 15, 16, 17, 18], "two-custom-operations"], ["practice", 1, [12], "two-custom-operations"],
+    ["practice", 1, [19, 20, 21, 22], "c2-bracket-insert"], ["practice", 1, [23, 24, 25], "consecutive-sign-insertion"], ["practice", 1, [26, 27, 28], "sign-insertion-triple-unit-test-book6"]
+  ]),
+  c2Unit("달력과 님게임", [2, 5, 3], [4, 4, 4], 5, 19, [
+    ["activity", 1, [1, 2], "c2-year-weekday-shift"], ["check", 1, [1, 2, 3, 4], "c2-year-weekday-shift"],
+    ["activity", 2, [1, 2, 4], "calendar-cross-month-weekday-b7"], ["activity", 2, [3], "calendar-month-shift-weekday-b7"], ["activity", 2, [5], "weekday-after-days-b7"],
+    ["check", 2, [1, 2, 4], "calendar-weekday-list-ordinal-book5"], ["check", 2, [3], "calendar-month-position"],
+    ["activity", 3, [1, 2, 3], "c2-nim-strategy"], ["check", 3, [1, 2, 3, 4], "c2-nim-strategy"],
+    ["advanced", 1, [1, 2, 3, 4, 5], "c2-nim-strategy"],
+    ["practice", 1, [1, 2, 4, 5, 6], "c2-year-weekday-shift"], ["practice", 1, [3], "leap-year-cross-month-weekday-b7"], ["practice", 1, [7], "calendar-cross-month-weekday-b7"],
+    ["practice", 1, [8, 9], "weekday-after-days-b7"], ["practice", 1, [10, 11, 12], "calendar-weekday-list-ordinal-book5"], ["practice", 1, [13, 14, 15, 16, 17, 18, 19], "c2-nim-strategy"]
+  ]),
+  c2Unit("거꾸로 생각하기", [4, 4], [4, 4], 5, 20, [
+    ["activity", 1, [1], "c2-digit-product-steps"], ["activity", 1, [2], "sequential-fraction-remains-b8"], ["activity", 1, [3, 4], "c2-reverse-half-chain"],
+    ["check", 1, [1, 2], "c2-reverse-half-chain"], ["check", 1, [3, 4], "sequential-fraction-consumption-b8"],
+    ["activity", 2, [1], "reverse-two-container-transfers-b8"], ["activity", 2, [2], "give-as-much-once-b8"], ["activity", 2, [3], "reverse-transfer-three-b8"], ["activity", 2, [4], "reverse-transfer-events-b8"],
+    ["check", 2, [1], "reverse-transfer-three-b8"], ["check", 2, [2, 3, 4], "give-as-much-return-b8"],
+    ["advanced", 1, [1], "reverse-operation-ladder"], ["advanced", 1, [2, 3], "reverse-transfer-three-b8"], ["advanced", 1, [4, 5], "c2-reverse-half-chain"],
+    ["practice", 1, [1], "reverse-operation-ladder"], ["practice", 1, [2], "c2-digit-product-steps"], ["practice", 1, [3, 4, 5, 7], "c2-reverse-half-chain"],
+    ["practice", 1, [6, 8, 9], "sequential-fraction-remains-b8"], ["practice", 1, [10, 14], "three-container-condition-b8"], ["practice", 1, [11, 15, 19, 20], "reverse-transfer-three-b8"],
+    ["practice", 1, [12, 13], "reverse-two-container-transfers-b8"], ["practice", 1, [16, 17, 18], "give-as-much-return-b8"]
+  ])
+];
+// 2과정 A3 — 교재 번호마다 유형. 숫자 카드·최단거리는 1과정(5권 등) 유형, 사각수는 A2 생성기, 나머지는 course2-a3-generators.js
+const C2_A3_UNITS = [
+  c2Unit("카프리카수와 등차수열", [4, 3, 4], [2, 3, 4], 6, 23, [
+    ["activity", 1, [1, 2, 3, 4], "c2-repeating-decimal"], ["check", 1, [1, 2], "c2-power-last-digit"],
+    ["activity", 2, [1, 2, 3], "c2-arith-sequence"], ["check", 2, [1, 2], "c2-arith-sequence"], ["check", 2, [3], "c2-group-rows"],
+    ["activity", 3, [1, 2, 3, 4], "c2-fraction-sequence"], ["check", 3, [1, 2, 3, 4], "c2-fraction-sequence"],
+    ["advanced", 1, [1, 3, 4, 5, 6], "c2-arith-sequence"], ["advanced", 1, [2], "c2-group-rows"],
+    ["practice", 1, [1, 2, 3, 4], "c2-repeating-decimal"], ["practice", 1, [5, 6], "c2-power-last-digit"],
+    ["practice", 1, [7, 8, 9, 10, 11, 12, 13, 15, 16], "c2-arith-sequence"], ["practice", 1, [14, 18, 19, 20, 21, 22, 23], "c2-fraction-sequence"], ["practice", 1, [17], "c2-group-rows"]
+  ]),
+  c2Unit("삼각수와 묶음수열", [3, 4, 3], [3, 4, 3], 6, 25, [
+    ["activity", 1, [1, 2], "c2-odd-sum-square"], ["activity", 1, [3], "c2-group-rows"],
+    ["check", 1, [1], "c2-odd-sum-square"], ["check", 1, [2], "c2-gauss-sum"], ["check", 1, [3], "c2-group-rows"],
+    ["activity", 2, [1, 2, 3, 4], "c2-gauss-sum"], ["check", 2, [1, 2], "c2-gauss-sum"], ["check", 2, [3], "c2-figurate-number"], ["check", 2, [4], "go-stone-difference"],
+    ["activity", 3, [1, 2, 3], "c2-group-rows"], ["check", 3, [1, 2, 3], "c2-fraction-sequence"],
+    ["advanced", 1, [1, 2], "c2-fraction-sequence"], ["advanced", 1, [3, 4], "c2-gauss-sum"], ["advanced", 1, [5, 6], "c2-group-rows"],
+    ["practice", 1, [1, 2, 5], "c2-odd-sum-square"], ["practice", 1, [3, 4, 6, 14, 15, 16, 24], "c2-group-rows"], ["practice", 1, [7, 8, 9, 10, 25], "c2-gauss-sum"],
+    ["practice", 1, [11, 13, 21, 22], "c2-figurate-number"], ["practice", 1, [12], "go-stone-difference"], ["practice", 1, [17, 18, 19, 20], "c2-fraction-sequence"], ["practice", 1, [23], "cube-tetrahedral-growth"]
+  ]),
+  c2Unit("수와 숫자의 개수", [6, 3, 4], [2, 4, 2], 6, 23, [
+    ["activity", 1, [1, 2, 3, 4, 5, 6], "c2-digit-count"], ["check", 1, [1, 2], "c2-digit-count"],
+    ["activity", 2, [1, 2, 3], "c2-digit-count"], ["check", 2, [1, 2], "c2-digit-count"], ["check", 2, [3, 4], "c2-digit-position"],
+    ["activity", 3, [1], "c2-digit-count"], ["activity", 3, [2, 3, 4], "c2-digit-position"], ["check", 3, [1, 2], "c2-digit-position"],
+    ["advanced", 1, [1, 2, 3], "c2-digit-position"], ["advanced", 1, [4, 5, 6], "c2-digit-count"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 18, 19], "c2-digit-count"], ["practice", 1, [15, 16, 17, 20, 21, 22, 23], "c2-digit-position"]
+  ]),
+  c2Unit("최단거리와 경우의 수", [6, 2, 2], [3, 2, 5], 5, 18, [
+    ["activity", 1, [1, 2, 3, 4, 5, 6], "digit-card-number-enumeration"], ["check", 1, [1, 2, 3], "digit-card-ranked-number"],
+    ["activity", 2, [1, 2], "shortest-path-rectangle"], ["check", 2, [1, 2], "shortest-path-rectangle"],
+    ["activity", 3, [1, 2], "shortest-path-irregular-grid"], ["check", 3, [1, 2, 3, 4, 5], "shortest-path-irregular-grid"],
+    ["advanced", 1, [1], "shortest-path-diagonal-shortcut-book5"], ["advanced", 1, [2, 3, 4, 5], "shortest-path-irregular-grid"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6], "digit-card-number-enumeration"], ["practice", 1, [7, 8, 9, 10], "digit-card-ranked-number"],
+    ["practice", 1, [11, 12, 13, 14], "shortest-path-rectangle"], ["practice", 1, [15, 16, 17, 18], "shortest-path-irregular-grid"]
+  ])
+];
+// 2과정 A4 — 교재 번호마다 유형. 마방진·원형진·복면산·합과 차는 1과정 유형, 배수와 약수·가정하여 풀기는 course2-a4-generators.js, 비는 A1 생성기
+const C2_A4_UNITS = [
+  c2Unit("마방진", [6, 2], [4, 3], 5, 19, [
+    ["activity", 1, [1, 2], "magic-square-four-complete"], ["activity", 1, [3, 4, 5], "magic-square-three-complete"], ["activity", 1, [6], "magic-square-three-target"],
+    ["check", 1, [1, 2], "circular-magic-eleven-line-sum"], ["check", 1, [3], "circular-magic-seven-line-sum"], ["check", 1, [4], "circular-magic-line-sum"],
+    ["activity", 2, [1], "circular-magic-line-sum"], ["activity", 2, [2], "equal-line-sum-eight-cards"],
+    ["check", 2, [1, 2, 3], "equal-line-sum"],
+    ["advanced", 1, [1], "magic-square-four-target"], ["advanced", 1, [2], "magic-square-four-complete"], ["advanced", 1, [3], "circular-magic-line-sum"], ["advanced", 1, [4], "equal-line-sum"], ["advanced", 1, [5], "magic-square-three-complete"],
+    ["practice", 1, [1], "magic-square"], ["practice", 1, [2], "magic-square-four-target"], ["practice", 1, [3, 4, 19], "magic-square-three-target"],
+    ["practice", 1, [5, 6], "circular-magic-eleven-line-sum"], ["practice", 1, [7, 12, 13, 14, 15, 17, 18], "circular-magic-seven-line-sum"], ["practice", 1, [8], "circular-magic-line-sum"],
+    ["practice", 1, [9], "magic-square-four-complete"], ["practice", 1, [10], "equal-line-sum-eight-cards"], ["practice", 1, [11], "equal-line-sum"], ["practice", 1, [16], "three-circle-equal-sum-b7"]
+  ]),
+  c2Unit("복면산", [5, 6], [2, 4], 7, 25, [
+    ["activity", 1, [1], "pyramid-cryptarithm-b8"], ["activity", 1, [2, 3], "two-digit-letter-cryptarithm"], ["activity", 1, [4, 5], "cryptarithm-multi-symbol-carry"],
+    ["check", 1, [1, 2], "two-digit-letter-cryptarithm"],
+    ["activity", 2, [1], "cryptarithm-fixed-digit-addition"], ["activity", 2, [2], "symbol-multiplication-chain"], ["activity", 2, [3], "vertical-cryptarithm-shape-sum"], ["activity", 2, [4, 5], "number-card-mixed-operations"], ["activity", 2, [6], "unused-number-card-equations"],
+    ["check", 2, [1, 2], "two-digit-letter-cryptarithm"], ["check", 2, [3, 4], "symbol-multiplication-chain"],
+    ["advanced", 1, [1, 2, 3, 7], "two-digit-letter-cryptarithm"], ["advanced", 1, [4, 5], "equal-line-sum"], ["advanced", 1, [6], "cryptarithm-multi-symbol-carry"],
+    ["practice", 1, [1, 2, 6, 7], "cryptarithm-multi-symbol-carry"], ["practice", 1, [3], "pyramid-cryptarithm-b8"], ["practice", 1, [4, 5, 10, 13, 25], "two-digit-letter-cryptarithm"],
+    ["practice", 1, [8, 9, 14, 17, 18, 19], "number-card-mixed-operations"], ["practice", 1, [11, 12], "cryptarithm-single-double"], ["practice", 1, [15, 16, 24], "symbol-multiplication-chain"],
+    ["practice", 1, [20, 21], "number-pyramid"], ["practice", 1, [22, 23], "letter-pyramid-cryptarithm-b8"]
+  ]),
+  c2Unit("배수와 약수", [7, 9, 3], [4, 5, 3], 6, 30, [
+    ["activity", 1, [1, 2, 3, 5, 6, 7], "c2-gcd-word"], ["activity", 1, [4], "c2-lcm-word"], ["check", 1, [1, 2, 3, 4], "c2-unit-fraction"],
+    ["activity", 2, [1, 2, 3, 4, 5, 6, 7, 8, 9], "c2-lcm-word"], ["check", 2, [1, 2, 3, 4, 5], "c2-consecutive-multiples"],
+    ["activity", 3, [1], "c2-unit-fraction"], ["activity", 3, [2, 3], "c2-ratio-gcd-lcm"], ["check", 3, [1, 2, 3], "c2-ratio-gcd-lcm"],
+    ["advanced", 1, [1, 2, 4], "c2-lcm-word"], ["advanced", 1, [3], "c2-consecutive-multiples"], ["advanced", 1, [5, 6], "c2-unit-fraction"],
+    ["practice", 1, [1, 2, 3, 5, 6, 7], "c2-gcd-word"], ["practice", 1, [4, 13, 14, 15, 16, 17, 18, 19, 20, 21], "c2-lcm-word"], ["practice", 1, [8, 9, 10, 11, 12, 25], "c2-unit-fraction"],
+    ["practice", 1, [22, 23, 24], "c2-consecutive-multiples"], ["practice", 1, [26, 27, 28, 29, 30], "c2-ratio-gcd-lcm"]
+  ]),
+  c2Unit("비와 가정하여 풀기", [7, 8, 6], [4, 3, 4], 6, 28, [
+    ["activity", 1, [1, 2, 3, 4, 5], "c2-ratio-difference"], ["activity", 1, [6], "two-object-weight-unit-test-book6"], ["activity", 1, [7], "balance-weight-ratio"],
+    ["check", 1, [1, 2], "symbol-relation"], ["check", 1, [3, 4], "c2-ratio-difference"],
+    ["activity", 2, [1, 2], "two-class-total-difference"], ["activity", 2, [3, 4], "two-type-unit-total"], ["activity", 2, [5, 6], "two-way-table-count-b7"], ["activity", 2, [7], "balance-scale-three-objects"], ["activity", 2, [8], "symbol-relation"],
+    ["check", 2, [1], "two-object-weight-unit-test-book6"], ["check", 2, [2], "c2-ratio-difference"], ["check", 2, [3], "c2-congruent-rect-perimeter"],
+    ["activity", 3, [1, 2, 3, 4, 5, 6], "c2-assume-solve"], ["check", 3, [1, 2, 3, 4], "c2-assume-solve"],
+    ["advanced", 1, [1], "c2-ratio-difference"], ["advanced", 1, [2, 6], "c2-assume-solve"], ["advanced", 1, [3], "symbol-relation"], ["advanced", 1, [4], "win-loss-net-zero-b7"], ["advanced", 1, [5], "two-way-table-count-b7"],
+    ["practice", 1, [1, 2, 3, 4, 5, 9, 19], "c2-ratio-difference"], ["practice", 1, [6], "two-object-weight-unit-test-book6"], ["practice", 1, [7], "bar-ratio-total-length"],
+    ["practice", 1, [8, 10, 11, 17], "symbol-relation"], ["practice", 1, [12], "two-class-total-difference"], ["practice", 1, [13, 14], "two-type-unit-total"], ["practice", 1, [15, 16], "two-way-table-count-b7"],
+    ["practice", 1, [18, 21, 22, 23, 24, 25, 26, 27, 28], "c2-assume-solve"], ["practice", 1, [20], "c2-congruent-rect-perimeter"]
+  ])
+];
+// 2과정 A5 — 교재 번호마다 유형. 벤 그림·분수 거꾸로 풀기·간격은 1과정 7·8권 유형, 앞 권(A1~A4) 생성기, 나머지는 course2-a5-generators.js
+const C2_A5_UNITS = [
+  c2Unit("소인수분해", [8, 3, 5], [4, 3, 6], 6, 24, [
+    ["activity", 1, [1, 2, 3, 4, 5, 6, 7, 8], "c2-divisibility-digits"], ["check", 1, [1, 2, 3, 4], "c2-divisibility-digits"],
+    ["activity", 2, [1, 2, 3], "c2-square-multiplier"], ["check", 2, [1], "c2-square-multiplier"], ["check", 2, [2, 3], "c2-consecutive-product"],
+    ["activity", 3, [1, 2, 3, 5], "c2-power-ten-zeros"], ["activity", 3, [4], "c2-factorial-zeros"], ["check", 3, [1, 2, 3, 4, 5, 6], "c2-factorial-zeros"],
+    ["advanced", 1, [1], "c2-factorial-zeros"], ["advanced", 1, [2, 3, 6], "c2-divisibility-digits"], ["advanced", 1, [4], "c2-square-multiplier"], ["advanced", 1, [5], "c2-consecutive-product"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "c2-divisibility-digits"], ["practice", 1, [12, 13, 17], "c2-square-multiplier"], ["practice", 1, [14, 15, 16], "c2-consecutive-product"],
+    ["practice", 1, [18], "c2-power-ten-zeros"], ["practice", 1, [19, 20, 21, 22, 23, 24], "c2-factorial-zeros"]
+  ]),
+  c2Unit("크기가 같은 분수", [7, 5, 2], [5, 4, 3], 5, 27, [
+    ["activity", 1, [1, 2, 3, 4, 5, 6, 7], "c2-equivalent-condition"], ["check", 1, [1, 2, 3, 4, 5], "c2-equivalent-condition"],
+    ["activity", 2, [1, 2, 3, 4, 5], "c2-partial-fraction-sum"], ["check", 2, [1, 2, 3, 4], "c2-partial-fraction-sum"],
+    ["activity", 3, [1], "c2-repeating-decimal"], ["activity", 3, [2], "c2-improper-fraction"], ["check", 3, [1, 2, 3], "number-line-midpoint-book6"],
+    ["advanced", 1, [1, 2], "c2-equivalent-condition"], ["advanced", 1, [3, 4, 5], "c2-partial-fraction-sum"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "c2-equivalent-condition"], ["practice", 1, [12, 13, 14, 15, 16, 17, 18, 19, 20, 21], "c2-partial-fraction-sum"],
+    ["practice", 1, [22], "c2-repeating-decimal"], ["practice", 1, [23, 24, 25, 26, 27], "number-line-midpoint-book6"]
+  ]),
+  c2Unit("포함과 배제", [6, 7, 6], [3, 4, 2], 5, 28, [
+    ["activity", 1, [1, 5, 6], "venn-union-total-b7"], ["activity", 1, [2], "venn-overlap-all-b7"], ["activity", 1, [3], "venn-neither-b7"], ["activity", 1, [4], "venn-overlap-with-neither-b7"],
+    ["check", 1, [1, 2, 3], "venn-overlap-with-neither-b7"],
+    ["activity", 2, [1, 2, 3, 4, 6], "sequential-fraction-remains-b8"], ["activity", 2, [5, 7], "sequential-fraction-consumption-b8"], ["check", 2, [1, 2, 3, 4], "c2-bounce-height"],
+    ["activity", 3, [1], "fraction-given-away-original-b8"], ["activity", 3, [2, 3, 4, 5, 6], "sequential-fraction-remains-b8"], ["check", 3, [1, 2], "c2-bounce-height"],
+    ["advanced", 1, [1, 2], "c2-bounce-height"], ["advanced", 1, [3], "sequential-fraction-consumption-b8"], ["advanced", 1, [4], "venn-union-total-b7"], ["advanced", 1, [5], "neither-set-count"],
+    ["practice", 1, [1, 4], "venn-union-total-b7"], ["practice", 1, [2, 3], "venn-overlap-all-b7"], ["practice", 1, [5, 6], "venn-neither-b7"], ["practice", 1, [7, 8, 9], "venn-overlap-with-neither-b7"],
+    ["practice", 1, [10, 16], "sequential-fraction-consumption-b8"], ["practice", 1, [11, 12, 13, 14, 15, 20, 21, 22, 23, 24, 25], "sequential-fraction-remains-b8"], ["practice", 1, [17, 18, 19, 26, 27, 28], "c2-bounce-height"]
+  ]),
+  c2Unit("변하지 않는 것 찾기", [6, 6, 8], [4, 4, 4], 7, 28, [
+    ["activity", 1, [1, 2, 5, 6], "equivalent-ratio-chain"], ["activity", 1, [3, 4], "bar-ratio-total-length"],
+    ["check", 1, [1], "closed-perimeter-object-count-b7"], ["check", 1, [2, 4], "c2-fraction-ratio-split"], ["check", 1, [3], "sequential-fraction-remains-b8"],
+    ["activity", 2, [1, 3], "c2-unit-fraction"], ["activity", 2, [2], "c2-equivalent-condition"], ["activity", 2, [4], "c2-ratio-difference"], ["activity", 2, [5, 6], "fraction-share-difference-b8"],
+    ["check", 2, [1, 2, 3, 4], "c2-pond-depth"],
+    ["activity", 3, [1, 2, 3, 4, 5, 6, 7, 8], "c2-invariant-ratio"], ["check", 3, [1, 2, 3, 4], "c2-invariant-ratio"],
+    ["advanced", 1, [1, 2, 4, 5, 6, 7], "c2-invariant-ratio"], ["advanced", 1, [3], "c2-pond-depth"],
+    ["practice", 1, [1, 2, 3, 4, 5, 8, 9], "equivalent-ratio-chain"], ["practice", 1, [6], "closed-perimeter-object-count-b7"], ["practice", 1, [7], "c2-ratio-difference"],
+    ["practice", 1, [10, 11, 12, 13], "c2-pond-depth"], ["practice", 1, [14, 15, 16], "fraction-share-difference-b8"], ["practice", 1, [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28], "c2-invariant-ratio"]
+  ])
+];
+// 2과정 권 목록. 1과정 목록(CURRICULUM)과 따로 둔다 — 1과정 화면(시작·진도표·가입·관리)에 섞이지 않게. 찾을 때는 bookById(두 목록 모두).
+export const COURSE2_CURRICULUM = [
+  { id: "course-02-g1", course: 2, label: "G1", title: "돌리기와 뒤집기", units: C2_G1_UNITS,
+    source: { textbook: "2과정 G1 수업용 교재(N30)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?book=g1", goldenBellIncluded: false } },
+  { id: "course-02-g2", course: 2, label: "G2", title: "도형분할과 넓이", units: C2_G2_UNITS,
+    source: { textbook: "2과정 G2 수업용 교재(N30)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?book=g2", goldenBellIncluded: false } },
+  { id: "course-02-g3", course: 2, label: "G3", title: "정육면체와 각·넓이", units: C2_G3_UNITS,
+    source: { textbook: "2과정 G3 수업용 교재(N30)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?book=g3", goldenBellIncluded: false } },
+  { id: "course-02-g4", course: 2, label: "G4", title: "도형의 복원과 측정", units: C2_G4_UNITS,
+    source: { textbook: "2과정 G4 수업용 교재(N30)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?book=g4", goldenBellIncluded: false } },
+  { id: "course-02-g5", course: 2, label: "G5", title: "도형의 넓이와 비", units: C2_G5_UNITS,
+    source: { textbook: "2과정 G5 수업용 교재(N30)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?book=g5", goldenBellIncluded: false } },
+  { id: "course-02-a1", course: 2, label: "A1", title: "양팔저울과 규칙찾기", units: C2_A1_UNITS,
+    source: { textbook: "2과정 A1 수업용 교재(N30)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?book=a1", goldenBellIncluded: false } },
+  { id: "course-02-a2", course: 2, label: "A2", title: "복제수와 님게임", units: C2_A2_UNITS,
+    source: { textbook: "2과정 A2 수업용 교재(N30)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?book=a2", goldenBellIncluded: false } },
+  { id: "course-02-a3", course: 2, label: "A3", title: "규칙성과 수열", units: C2_A3_UNITS,
+    source: { textbook: "2과정 A3 수업용 교재(N30)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?book=a3", goldenBellIncluded: false } },
+  { id: "course-02-a4", course: 2, label: "A4", title: "마방진, 복면산과 비", units: C2_A4_UNITS,
+    source: { textbook: "2과정 A4 수업용 교재(N30)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?book=a4", goldenBellIncluded: false } },
+  { id: "course-02-a5", course: 2, label: "A5", title: "소인수분해와 비", units: C2_A5_UNITS,
+    source: { textbook: "2과정 A5 수업용 교재(N30)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?book=a5", goldenBellIncluded: false } }
+];
+// ── 3과정 G1 「합동과 닮음」 교재(N20 신판, 원장 2026-11-15 「3과정은 n20이 신판」) — 2과정과 같은 꼴(원장 2026-11-29 「3과정도 만들어」).
+// 교재 번호마다 유형 하나(course3-g1-generators.js, 2과정 G4 특수각 유형 하나를 함께 씀). 확인문제 앞의 풀이 예시(큰 번호 + 01·02)는 번호에 넣지 않는다.
+const C3_G1_UNITS = [
+  c2Unit("합동과 도형의 변환", [6, 7], [6, 3], 5, 24, [
+    ["activity", 1, [1, 2], "c3-congruence-condition"], ["activity", 1, [3, 4], "c3-rotate-equilateral"], ["activity", 1, [5, 6], "c3-rotate-square"],
+    ["check", 1, [1], "c3-rotate-equilateral"], ["check", 1, [2], "c3-rotate-isosceles"], ["check", 1, [3, 6], "c3-rotate-square"], ["check", 1, [4, 5], "c3-rotate-length"],
+    ["activity", 2, [1, 2, 3, 4, 5], "c3-midpoint-half-turn"], ["activity", 2, [6], "c3-equilateral-60-sum"], ["activity", 2, [7], "c3-rotate-length"],
+    ["check", 2, [1, 2, 3], "c3-square-45-turn"],
+    ["advanced", 1, [1, 2, 4], "c3-rotate-length"], ["advanced", 1, [3], "c2-special-angle"], ["advanced", 1, [5], "c3-congruence-condition"],
+    ["practice", 1, [1, 2, 3, 5, 7], "c3-rotate-equilateral"], ["practice", 1, [4, 11, 21], "c3-rotate-square"], ["practice", 1, [6, 8, 9, 10], "c3-rotate-isosceles"],
+    ["practice", 1, [12, 19], "c3-rotate-length"], ["practice", 1, [13, 14, 16], "c3-midpoint-half-turn"], ["practice", 1, [15], "c3-equilateral-60-sum"],
+    ["practice", 1, [17, 18], "c3-square-45-turn"], ["practice", 1, [20, 22, 23, 24], "c2-special-angle"]
+  ]),
+  c2Unit("탈레스의 반원", [4, 6, 4], [6, 6, 3], 4, 23, [
+    ["activity", 1, [1], "c3-inscribed-angle"], ["activity", 1, [2, 3, 4], "c3-arc-central-angle"],
+    ["check", 1, [1, 2, 3, 4, 5, 6], "c3-arc-central-angle"],
+    ["activity", 2, [1, 2, 4], "c3-inscribed-angle"], ["activity", 2, [3, 5, 6], "c3-cyclic-quad"],
+    ["check", 2, [1, 2, 3, 6], "c3-circle-12-points"], ["check", 2, [4, 5], "c3-arc-ratio-triangle"],
+    ["activity", 3, [1, 2, 3, 4], "c3-clock-meet-times"],
+    ["check", 3, [1, 2, 3], "c3-clock-time-from-angle"],
+    ["advanced", 1, [1], "c3-circle-12-points"], ["advanced", 1, [2], "c3-cyclic-quad"], ["advanced", 1, [3], "c3-clock-time-from-angle"], ["advanced", 1, [4], "c3-circle-walk-meet"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6], "c3-arc-central-angle"], ["practice", 1, [7, 10, 14], "c3-inscribed-angle"], ["practice", 1, [8, 9, 12], "c3-cyclic-quad"],
+    ["practice", 1, [11, 13, 15], "c3-circle-12-points"], ["practice", 1, [16, 17, 23], "c3-clock-angle-at"], ["practice", 1, [18], "c3-clock-meet-times"], ["practice", 1, [19, 20, 21, 22], "c3-clock-time-from-angle"]
+  ]),
+  c2Unit("사다리꼴의 넓이", [1, 8, 4], [6, 3, 3], 6, 21, [
+    ["activity", 1, [1], "c3-parallelogram-point-area"],
+    ["check", 1, [1, 2, 3, 6], "c3-parallelogram-point-area"], ["check", 1, [4, 5], "c3-midpoint-rect-area"],
+    ["activity", 2, [1, 2], "c3-trapezoid-diagonal-area"], ["activity", 2, [3, 4, 5, 6, 7, 8], "c3-trapezoid-split-length"],
+    ["check", 2, [1, 2, 3], "c3-trapezoid-split-length"],
+    ["activity", 3, [1, 2, 3, 4], "c3-parallelogram-ratio-area"],
+    ["check", 3, [1, 2, 3], "c3-trapezoid-bisect"],
+    ["advanced", 1, [1, 2], "c3-parallelogram-ratio-area"], ["advanced", 1, [3, 4, 5, 6], "c3-triangle-ratio-area"],
+    ["practice", 1, [1, 2, 3], "c3-parallelogram-point-area"], ["practice", 1, [4], "c3-midpoint-rect-area"], ["practice", 1, [5, 7, 8, 9, 10, 11, 12, 13, 21], "c3-trapezoid-split-length"],
+    ["practice", 1, [6], "c3-trapezoid-diagonal-area"], ["practice", 1, [14, 15, 16, 17, 18], "c3-parallelogram-ratio-area"], ["practice", 1, [19, 20], "c3-trapezoid-bisect"]
+  ]),
+  c2Unit("보조선과 닮음", [7, 6], [7, 5], 5, 24, [
+    ["activity", 1, [1, 3, 4, 5, 6, 7], "c3-similar-common-angle"], ["activity", 1, [2], "c3-similar-parallel"],
+    ["check", 1, [1], "c3-hourglass-area"], ["check", 1, [2], "c3-hourglass-ratio"], ["check", 1, [3, 4], "c3-similar-common-angle"], ["check", 1, [5, 6, 7], "c3-trapezoid-parallel-segment"],
+    ["activity", 2, [1, 2, 3, 4, 5, 6], "c3-hourglass-ratio"],
+    ["check", 2, [1, 2, 3, 4, 5], "c3-hourglass-ratio"],
+    ["advanced", 1, [1, 2], "c3-midpoint-square-area"], ["advanced", 1, [3, 4], "c3-trapezoid-parallel-segment"], ["advanced", 1, [5], "c3-hourglass-ratio"],
+    ["practice", 1, [1, 3, 4], "c3-similar-parallel"], ["practice", 1, [2, 14, 15], "c3-trapezoid-parallel-segment"], ["practice", 1, [5, 6, 7, 8, 9, 10, 13], "c3-similar-common-angle"],
+    ["practice", 1, [11, 12], "c3-hourglass-area"], ["practice", 1, [16, 17, 18, 19, 20, 21, 22, 23, 24], "c3-hourglass-ratio"]
+  ])
+];
+// ── 3과정 G2 「원과 사이클로이드」(N20) — 원주율이 들어가는 답은 π를 남긴 꼴
+const C3_G2_UNITS = [
+  c2Unit("원과 부채꼴", [4, 6], [6, 6], 6, 23, [
+    ["activity", 1, [1, 2, 3, 4], "c3-circle-measure"], ["check", 1, [1, 2, 3, 4, 5, 6], "c3-circle-measure"],
+    ["activity", 2, [1, 2, 3, 4, 6], "c3-sector-measure"], ["activity", 2, [5], "c3-centers-sectors"],
+    ["check", 2, [1, 2, 4, 5], "c3-rotate-sweep"], ["check", 2, [3, 6], "c3-sector-measure"],
+    ["advanced", 1, [1], "c3-circle-measure"], ["advanced", 1, [2, 3, 4], "c3-sector-measure"], ["advanced", 1, [5], "c3-rotate-sweep"], ["advanced", 1, [6], "c3-equal-area-shift"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7, 8, 9], "c3-circle-measure"], ["practice", 1, [10, 14], "c3-centers-sectors"], ["practice", 1, [11, 12, 13, 20, 21, 22, 23], "c3-sector-measure"],
+    ["practice", 1, [15, 16, 17, 18, 19], "c3-rotate-sweep"]
+  ]),
+  c2Unit("사이클로이드", [8, 7], [6, 4], 6, 22, [
+    ["activity", 1, [1, 2, 3, 4], "c3-rolling-circle"], ["activity", 1, [5, 7, 8], "c3-tether-area"], ["activity", 1, [6], "c3-rolling-rectangle"],
+    ["check", 1, [1, 2, 3], "c3-band-tie"], ["check", 1, [4, 5, 6], "c3-circle-path-area"],
+    ["activity", 2, [1, 2, 3], "c3-equal-area-shift"], ["activity", 2, [4, 5, 6, 7], "c3-curved-region"],
+    ["check", 2, [1, 2, 3, 4], "c3-curved-region"],
+    ["advanced", 1, [1, 2, 4], "c3-curved-region"], ["advanced", 1, [3, 6], "c3-equal-area-shift"], ["advanced", 1, [5], "c3-circle-path-area"],
+    ["practice", 1, [1, 2], "c3-rolling-circle"], ["practice", 1, [3], "c3-rolling-rectangle"], ["practice", 1, [4, 5, 6], "c3-tether-area"], ["practice", 1, [7, 10, 11, 12], "c3-circle-path-area"],
+    ["practice", 1, [8, 9], "c3-band-tie"], ["practice", 1, [13, 14, 15], "c3-equal-area-shift"], ["practice", 1, [16, 17, 18, 19, 20, 21, 22], "c3-curved-region"]
+  ]),
+  c2Unit("삼각형의 외심과 내심", [9, 8, 3], [6, 6, 6], 6, 30, [
+    ["activity", 1, [1, 2, 3, 4, 5, 6, 7, 8, 9], "c3-circumcenter-angle"],
+    ["check", 1, [1, 2, 3], "c3-circumcenter-angle"], ["check", 1, [4, 5, 6], "c3-circumcenter-right"],
+    ["activity", 2, [1], "c3-tangent-length"], ["activity", 2, [2, 3, 4, 5, 6, 7, 8], "c3-incenter-angle"],
+    ["check", 2, [1, 2, 3, 6], "c3-incircle-radius"], ["check", 2, [4, 5], "c3-incenter-angle"],
+    ["activity", 3, [1, 2, 3], "c3-excenter-angle"], ["check", 3, [1, 2, 3, 4, 5, 6], "c3-excenter-angle"],
+    ["advanced", 1, [1, 4], "c3-incenter-angle"], ["advanced", 1, [2, 6], "c3-excenter-angle"], ["advanced", 1, [3, 5], "c3-incircle-radius"],
+    ["practice", 1, [1, 2, 3, 4, 5, 10], "c3-circumcenter-angle"], ["practice", 1, [6, 7, 8, 9], "c3-circumcenter-right"], ["practice", 1, [11], "c3-tangent-length"],
+    ["practice", 1, [12, 14, 16, 17, 18, 20, 21], "c3-incenter-angle"], ["practice", 1, [13, 15, 19, 22, 23, 24], "c3-incircle-radius"], ["practice", 1, [25, 26, 27, 28, 29, 30], "c3-excenter-angle"]
+  ]),
+  c2Unit("히포크라테스의 초승달", [5, 4, 6], [4, 3, 4], 5, 24, [
+    ["activity", 1, [1, 3, 4, 5], "c3-pythagoras-squares"], ["activity", 1, [2], "c3-pythagoras-length"],
+    ["check", 1, [1, 2, 3, 4], "c3-pythagoras-length"],
+    ["activity", 2, [1, 4], "c3-right-altitude"], ["activity", 2, [2, 3], "c3-pythagoras-length"],
+    ["check", 2, [1, 2, 3], "c3-right-altitude"],
+    ["activity", 3, [1, 2, 3, 4, 5, 6], "c3-hippocrates-lune"], ["check", 3, [1, 2, 3, 4], "c3-hippocrates-lune"],
+    ["advanced", 1, [1, 2], "c3-pythagoras-length"], ["advanced", 1, [3, 4, 5], "c3-hippocrates-lune"],
+    ["practice", 1, [1, 2, 3], "c3-pythagoras-squares"], ["practice", 1, [4, 5, 6, 7, 8, 9, 10, 11, 12], "c3-pythagoras-length"], ["practice", 1, [13, 14, 15], "c3-right-altitude"],
+    ["practice", 1, [16, 17, 18, 19, 20, 21, 22, 23, 24], "c3-hippocrates-lune"]
+  ])
+];
+// 3과정 권 목록(2과정과 같은 화면을 쓴다 — 권 id course-03-…, course: 3). 만든 권만 싣는다.
+// 3과정 G3 「정다면체와 피타고라스의 정리」 — 교재(N20) 번호마다 문제 꼴에 맞는 생성기(문제·수·그림은 새로)
+const C3_G3_UNITS = [
+  c2Unit("정다면체와 축구공", [2, 4, 1], [6, 4, 4], 4, 29, [
+    ["activity", 1, [1, 2], "c3-polyhedron-count"], ["check", 1, [1, 2, 3, 4, 5, 6], "c3-polyhedron-count"],
+    ["activity", 2, [1, 2, 3], "c3-regular-polyhedron"], ["activity", 2, [4], "c3-truncate-count"],
+    ["check", 2, [1, 4], "c3-cross-section"], ["check", 2, [2, 3], "c3-truncate-count"],
+    ["activity", 3, [1], "c3-revolution-solid"], ["check", 3, [1, 2, 4], "c3-revolution-solid"], ["check", 3, [3], "c3-cross-section"],
+    ["advanced", 1, [1], "c3-truncate-count"], ["advanced", 1, [2], "c3-polyhedron-count"], ["advanced", 1, [3, 4], "c3-regular-polyhedron"],
+    ["practice", 1, [1, 2, 3, 4, 5, 19, 21], "c3-polyhedron-count"], ["practice", 1, [6, 7, 8, 9, 16, 17], "c3-regular-polyhedron"],
+    ["practice", 1, [10, 11, 12, 13, 14, 18], "c3-truncate-count"], ["practice", 1, [15, 20, 27, 28, 29], "c3-cross-section"],
+    ["practice", 1, [22, 23, 24, 25, 26], "c3-revolution-solid"]
+  ]),
+  c2Unit("입체도형의 겉넓이와 부피", [4, 10], [4, 5], 4, 25, [
+    ["activity", 1, [1, 2, 3, 4], "c3-prism-surface"], ["check", 1, [1, 2, 3, 4], "c3-prism-surface"],
+    ["activity", 2, [1, 2, 3, 6, 8, 9, 10], "c3-prism-volume"], ["activity", 2, [4, 5, 7], "c3-water-level"],
+    ["check", 2, [1, 2, 3], "c3-prism-volume"], ["check", 2, [4, 5], "c3-water-level"],
+    ["advanced", 1, [1, 2, 3], "c3-prism-volume"], ["advanced", 1, [4], "c3-water-level"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7], "c3-prism-surface"], ["practice", 1, [8, 9, 10, 11, 12, 15, 20, 21, 22, 25], "c3-prism-volume"],
+    ["practice", 1, [13, 14, 16, 17, 18, 19, 23, 24], "c3-water-level"]
+  ]),
+  c2Unit("아르키메데스의 묘비", [8, 3, 8, 3], [4, 5, 4, 4], 6, 35, [
+    ["activity", 1, [1, 2, 3, 4, 5, 6, 7, 8], "c3-cone-surface"], ["check", 1, [1, 2, 3, 4], "c3-cone-surface"],
+    ["activity", 2, [1, 2, 3], "c3-sphere-measure"], ["check", 2, [1, 2, 3, 4, 5], "c3-sphere-measure"],
+    ["activity", 3, [1, 2, 3, 4, 5, 6, 7, 8], "c3-pyramid-volume"], ["check", 3, [1, 3, 4], "c3-sphere-measure"], ["check", 3, [2], "c3-archimedes-ratio"],
+    ["activity", 4, [1, 2, 3], "c3-solid-similarity"], ["check", 4, [1, 2, 3, 4], "c3-solid-similarity"],
+    ["advanced", 1, [1], "c3-solid-similarity"], ["advanced", 1, [2, 4, 5], "c3-pyramid-volume"], ["advanced", 1, [3], "c3-cone-surface"], ["advanced", 1, [6], "c3-archimedes-ratio"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7, 8], "c3-cone-surface"], ["practice", 1, [9, 10, 27, 28, 31], "c3-sphere-measure"],
+    ["practice", 1, [11, 12, 13, 14, 29, 30], "c3-archimedes-ratio"], ["practice", 1, [15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 32], "c3-pyramid-volume"],
+    ["practice", 1, [18], "c3-water-level"], ["practice", 1, [33, 34, 35], "c3-solid-similarity"]
+  ]),
+  c2Unit("피타고라스의 정리", [5, 5, 6], [8, 7, 3], 7, 32, [
+    ["activity", 1, [1, 2, 3, 4, 5], "c3-root-simplify"],
+    ["check", 1, [1, 5], "c3-pythagoras-length"], ["check", 1, [2, 8], "c3-pythagoras-apply"], ["check", 1, [3], "c3-pythagoras-squares"], ["check", 1, [4, 6, 7], "c3-root-simplify"],
+    ["activity", 2, [1, 2, 4, 5], "c3-special-right"], ["activity", 2, [3], "c3-pythagoras-length"],
+    ["check", 2, [1], "c3-pythagoras-length"], ["check", 2, [2, 3, 4], "c3-special-right"], ["check", 2, [5, 6, 7], "c3-pythagoras-apply"],
+    ["activity", 3, [1, 2, 3, 4, 5, 6], "c3-shortest-path"], ["check", 3, [1, 2, 3], "c3-shortest-path"],
+    ["advanced", 1, [1, 2, 3, 7], "c3-shortest-path"], ["advanced", 1, [4, 5, 6], "c3-pythagoras-apply"],
+    ["practice", 1, [1, 6, 8, 10, 12, 13, 14, 15, 16, 23, 24], "c3-pythagoras-apply"], ["practice", 1, [2, 3, 9, 18], "c3-pythagoras-squares"],
+    ["practice", 1, [4, 17], "c3-pythagoras-length"], ["practice", 1, [5, 21], "c3-right-altitude"], ["practice", 1, [7], "c3-root-simplify"],
+    ["practice", 1, [11, 19, 20, 22], "c3-special-right"], ["practice", 1, [25, 26, 27, 28, 29, 30, 31, 32], "c3-shortest-path"]
+  ])
+];
+// 3과정 G4 「넓이분할과 도형의 변환」 — 넓이의 비·모래시계·돌려 겹치기처럼 G1과 같은 꼴은 G1 유형을 그대로 잇는다
+const C3_G4_UNITS = [
+  c2Unit("등적변형과 넓이분할", [9, 5], [6, 8], 6, 29, [
+    ["activity", 1, [1, 2, 3, 4, 5, 6, 7, 8, 9], "c3-equal-area-move"],
+    ["check", 1, [1, 2], "c3-trapezoid-diagonal-area"], ["check", 1, [3], "c3-parallelogram-point-area"], ["check", 1, [4, 5], "c3-equal-area-move"], ["check", 1, [6], "c3-cevian-area"],
+    ["activity", 2, [1, 2, 3], "c3-cevian-area"], ["activity", 2, [4, 5], "c3-lever-ratio"],
+    ["check", 2, [1, 2, 5, 6], "c3-cevian-area"], ["check", 2, [3, 4], "c3-lever-ratio"], ["check", 2, [7, 8], "c3-triangle-ratio-area"],
+    ["advanced", 1, [1, 2], "c3-cevian-area"], ["advanced", 1, [3, 5, 6], "c3-lever-ratio"], ["advanced", 1, [4], "c3-bisector-ratio"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 14], "c3-equal-area-move"], ["practice", 1, [10, 11], "c3-trapezoid-diagonal-area"], ["practice", 1, [12], "c3-parallelogram-point-area"],
+    ["practice", 1, [15, 16, 17, 20, 22, 23, 26], "c3-cevian-area"], ["practice", 1, [18, 19, 21, 24, 25, 27], "c3-lever-ratio"], ["practice", 1, [28, 29], "c3-triangle-ratio-area"]
+  ]),
+  c2Unit("지렛대와 닮음", [7, 7], [4, 8], 5, 27, [
+    ["activity", 1, [1], "c3-similar-parallel"], ["activity", 1, [2, 5], "c3-hourglass-ratio"], ["activity", 1, [3, 4], "c3-hourglass-area"], ["activity", 1, [6, 7], "c3-parallelogram-ratio-area"],
+    ["check", 1, [1], "c3-hourglass-ratio"], ["check", 1, [2], "c3-hourglass-area"], ["check", 1, [3], "c3-parallelogram-ratio-area"], ["check", 1, [4], "c3-midpoint-square-area"],
+    ["activity", 2, [1, 2, 4, 5, 6, 7], "c3-lever-ratio"], ["activity", 2, [3], "c3-trapezoid-parallel-segment"],
+    ["check", 2, [1, 2, 3, 4, 6], "c3-lever-ratio"], ["check", 2, [5], "c3-bisector-ratio"], ["check", 2, [7, 8], "c3-cevian-area"],
+    ["advanced", 1, [1, 2], "c3-parallelogram-ratio-area"], ["advanced", 1, [3, 4], "c3-lever-ratio"], ["advanced", 1, [5], "c3-hourglass-area"],
+    ["practice", 1, [1, 3, 6, 11], "c3-hourglass-ratio"], ["practice", 1, [2, 4, 5, 10], "c3-parallelogram-ratio-area"], ["practice", 1, [7, 8], "c3-hourglass-area"], ["practice", 1, [9, 12], "c3-midpoint-square-area"],
+    ["practice", 1, [13, 14, 17, 19, 20, 22, 23, 25, 26], "c3-lever-ratio"], ["practice", 1, [15], "c3-trapezoid-parallel-segment"], ["practice", 1, [16], "c3-similar-parallel"], ["practice", 1, [18, 21, 24, 27], "c3-cevian-area"]
+  ]),
+  c2Unit("대칭변환", [7, 6, 3], [4, 6, 6], 6, 27, [
+    ["activity", 1, [1, 2, 3, 4, 5, 6, 7], "c3-reflect-path"], ["check", 1, [1, 2, 3, 4], "c3-reflect-path"],
+    ["activity", 2, [1, 2, 3, 4, 5, 6], "c3-bisector-fold"], ["check", 2, [1, 2, 3, 4, 5, 6], "c3-bisector-fold"],
+    ["activity", 3, [1, 2, 3], "c3-bisector-ratio"], ["check", 3, [1, 2, 3, 4, 5, 6], "c3-bisector-ratio"],
+    ["advanced", 1, [1], "c3-reflect-path"], ["advanced", 1, [2, 3, 5, 6], "c3-bisector-ratio"], ["advanced", 1, [4], "c3-bisector-fold"],
+    ["practice", 1, [1, 2, 3, 4], "c3-reflect-path"], ["practice", 1, [5, 6, 7, 9, 10, 11, 12, 13, 15, 16, 17, 21, 22], "c3-bisector-fold"],
+    ["practice", 1, [8, 19, 20, 23, 24, 25, 26, 27], "c3-bisector-ratio"], ["practice", 1, [14, 18], "c3-angle-chase"]
+  ]),
+  c2Unit("회전변환", [5, 6], [5, 4], 5, 17, [
+    ["activity", 1, [1, 2, 4, 5], "c3-midpoint-half-turn"], ["activity", 1, [3], "c3-rotate-length"],
+    ["check", 1, [1], "c3-rotate-square"], ["check", 1, [2, 3, 4], "c3-square-45-turn"], ["check", 1, [5], "c3-rotate-length"],
+    ["activity", 2, [1, 3, 5, 6], "c3-fermat-rotation"], ["activity", 2, [2], "c3-rotate-equilateral"], ["activity", 2, [4], "c3-rotate-square"],
+    ["check", 2, [1, 2, 3, 4], "c3-angle-chase"],
+    ["advanced", 1, [1], "c3-rotate-length"], ["advanced", 1, [2, 5], "c3-rotate-equilateral"], ["advanced", 1, [3, 4], "c3-angle-chase"],
+    ["practice", 1, [1, 9, 14, 15, 17], "c3-angle-chase"], ["practice", 1, [2, 3, 4], "c3-midpoint-half-turn"], ["practice", 1, [5, 6, 7, 8], "c3-square-45-turn"],
+    ["practice", 1, [10, 11, 12], "c3-fermat-rotation"], ["practice", 1, [13], "c3-equilateral-60-sum"], ["practice", 1, [16], "c3-rotate-equilateral"]
+  ])
+];
+// 3과정 A1 「나머지정리와 지렛대의 원리」 — 활동 01처럼 안에 작은 번호가 다시 시작하는 쪽은 차례대로 이어 센다
+const C3_A1_UNITS = [
+  c2Unit("나머지 정리", [3, 4, 5, 5], [3, 4, 2, 3], 4, 21, [
+    ["activity", 1, [1, 2, 3], "c3-quotient-remainder-equal"], ["check", 1, [1, 2, 3], "c3-quotient-remainder-equal"],
+    ["activity", 2, [1, 2, 3, 4], "c3-remainder-count"], ["check", 2, [1, 2, 3, 4], "c3-remainder-count"],
+    ["activity", 3, [1, 2, 3, 5], "c3-crt-same"], ["activity", 3, [4], "c3-crt-diff"], ["check", 3, [1, 2], "c3-crt-same"],
+    ["activity", 4, [1, 2, 3, 4, 5], "c3-crt-diff"], ["check", 4, [1, 2, 3], "c3-crt-diff"],
+    ["advanced", 1, [1, 2], "c3-circle-skip"], ["advanced", 1, [3, 4], "c3-crt-diff"],
+    ["practice", 1, [1, 2, 3], "c3-quotient-remainder-equal"], ["practice", 1, [4, 5, 6], "c3-remainder-count"], ["practice", 1, [7, 8, 9, 12, 13], "c3-crt-same"],
+    ["practice", 1, [10, 11, 14, 15, 16, 17, 18, 19], "c3-crt-diff"], ["practice", 1, [20, 21], "c3-circle-skip"]
+  ]),
+  c2Unit("번분수와 부분분수", [1, 6], [3, 3], 4, 12, [
+    ["activity", 1, [1], "c3-continued-fraction"], ["check", 1, [1, 2, 3], "c3-continued-fraction"],
+    ["activity", 2, [1, 2, 3, 4, 5, 6], "c3-partial-fraction-sum"], ["check", 2, [1, 2, 3], "c3-partial-fraction-sum"],
+    ["advanced", 1, [1, 2, 3, 4], "c3-partial-fraction-sum"],
+    ["practice", 1, [1, 2, 3, 4, 5], "c3-continued-fraction"], ["practice", 1, [6, 7, 8, 9, 10, 11, 12], "c3-partial-fraction-sum"]
+  ]),
+  c2Unit("수직선과 연비", [3, 8, 4], [2, 5, 4], 4, 23, [
+    ["activity", 1, [1, 2, 3], "c3-number-line-split"], ["check", 1, [1, 2], "c3-number-line-split"],
+    ["activity", 2, [1, 2, 3, 4, 5, 6, 7, 8], "c3-ratio-chain"], ["check", 2, [1, 2, 3, 4, 5], "c3-ratio-chain"],
+    ["activity", 3, [1, 2, 3, 4], "c3-gcd-lcm-ratio"], ["check", 3, [1, 2, 3, 4], "c3-gcd-lcm-ratio"],
+    ["advanced", 1, [1, 2, 3, 4], "c3-ratio-chain"],
+    ["practice", 1, [1, 2, 3, 4], "c3-number-line-split"], ["practice", 1, [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17], "c3-ratio-chain"], ["practice", 1, [18, 19, 20, 21, 22, 23], "c3-gcd-lcm-ratio"]
+  ]),
+  c2Unit("지렛대의 원리와 농도", [1, 8, 10], [4, 4, 9], 6, 21, [
+    ["activity", 1, [1], "c3-average-shift"], ["check", 1, [1, 2, 3, 4], "c3-average-shift"],
+    ["activity", 2, [1, 2, 3, 4, 5, 6, 7, 8], "c3-lever-average"], ["check", 2, [1, 2, 3, 4], "c3-lever-average"],
+    ["activity", 3, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "c3-concentration-mix"], ["check", 3, [1, 2, 3, 4, 5, 6, 7, 8, 9], "c3-concentration-mix"],
+    ["advanced", 1, [1, 5, 6], "c3-lever-average"], ["advanced", 1, [2, 3, 4], "c3-concentration-mix"],
+    ["practice", 1, [1, 2, 3], "c3-average-shift"], ["practice", 1, [4, 5, 6, 7, 8, 9], "c3-lever-average"], ["practice", 1, [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21], "c3-concentration-mix"]
+  ])
+];
+// 3과정 A2 「순환소수와 수직선좌표」(N20) — 번호마다 그 문제 꼴의 생성기. 1단원 활동 2(배수 판정)는 확인 문제가 없다(확인 0).
+const C3_A2_UNITS = [
+  c2Unit("유한소수와 순환소수", [5, 2, 8], [4, 0, 5], 5, 28, [
+    ["activity", 1, [1, 2, 3, 5], "c3-repeating-decimal"], ["activity", 1, [4], "c3-divisor-count"], ["check", 1, [1, 2, 3, 4], "c3-repeating-decimal"],
+    ["activity", 2, [1, 2], "c3-divisibility-test"],
+    ["activity", 3, [1, 2, 3, 4, 5, 6, 7, 8], "c3-divisor-count"], ["check", 3, [1, 2, 3, 4, 5], "c3-factorial-zeros"],
+    ["advanced", 1, [1, 2], "c3-repeating-decimal"], ["advanced", 1, [3], "c3-divisibility-test"], ["advanced", 1, [4], "c3-divisor-count"], ["advanced", 1, [5], "c3-factorial-zeros"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "c3-repeating-decimal"], ["practice", 1, [13, 14, 15, 16, 17], "c3-divisibility-test"],
+    ["practice", 1, [18, 19, 20, 21, 22, 23, 24, 25], "c3-divisor-count"], ["practice", 1, [26, 27, 28], "c3-factorial-zeros"]
+  ]),
+  c2Unit("최대공약수와 최소공배수", [5, 4, 6], [4, 3, 5], 4, 26, [
+    ["activity", 1, [1, 2, 3, 4, 5], "c3-gcd-lcm-pair"], ["check", 1, [1, 2, 3, 4], "c3-gcd-lcm-pair"],
+    ["activity", 2, [1, 2, 3, 4], "c3-lcm-cycle"], ["check", 2, [1, 2, 3], "c3-lcm-cycle"],
+    ["activity", 3, [1, 2, 3, 4, 5, 6], "c3-euclid-gcd"], ["check", 3, [1, 2, 3, 4, 5], "c3-euclid-gcd"],
+    ["advanced", 1, [1, 3], "c3-lcm-cycle"], ["advanced", 1, [2, 4], "c3-gcd-lcm-pair"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7, 8, 9], "c3-gcd-lcm-pair"], ["practice", 1, [10, 11, 12, 13, 14, 15, 16, 17, 18, 26], "c3-lcm-cycle"],
+    ["practice", 1, [19, 20, 21, 22, 23, 24, 25], "c3-euclid-gcd"]
+  ]),
+  c2Unit("상대속도와 따라잡기", [3, 3, 10, 7], [4, 4, 4, 4], 4, 33, [
+    ["activity", 1, [1, 2, 3], "c3-linear-equation"], ["check", 1, [1, 2, 3, 4], "c3-linear-equation"],
+    ["activity", 2, [1, 2, 3], "c3-equation-word"], ["check", 2, [1, 2, 3, 4], "c3-equation-word"],
+    ["activity", 3, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "c3-relative-speed"], ["check", 3, [1, 2], "c3-relative-speed"], ["check", 3, [3, 4], "c3-equation-word"],
+    ["activity", 4, [1, 2, 3, 4, 5, 6, 7], "c3-equation-word"], ["check", 4, [1, 2, 3, 4], "c3-equation-word"],
+    ["advanced", 1, [1, 2], "c3-relative-speed"], ["advanced", 1, [3, 4], "c3-equation-word"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33], "c3-equation-word"],
+    ["practice", 1, [7, 8, 9, 10, 11, 12, 13, 14, 18], "c3-relative-speed"]
+  ]),
+  c2Unit("수직선좌표와 절댓값", [3, 6, 7, 5], [3, 4, 6, 6], 8, 30, [
+    ["activity", 1, [1, 2, 3], "c3-coordinate-line"], ["check", 1, [1, 2, 3], "c3-coordinate-line"],
+    ["activity", 2, [1, 2, 3, 4, 5, 6], "c3-coordinate-line"], ["check", 2, [1, 2, 3, 4], "c3-coordinate-line"],
+    ["activity", 3, [1, 2, 3, 4, 5, 6, 7], "c3-absolute-value"], ["check", 3, [1, 2, 3, 4, 5, 6], "c3-absolute-value"],
+    ["activity", 4, [1, 2, 3, 4, 5], "c3-absolute-value"], ["check", 4, [1, 2, 3, 4, 5, 6], "c3-absolute-value"],
+    ["advanced", 1, [1, 2, 3, 4, 5, 6, 7, 8], "c3-absolute-value"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "c3-coordinate-line"],
+    ["practice", 1, [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30], "c3-absolute-value"]
+  ])
+];
+// 3과정 A3 「농도와 속력」(N20) — 번호마다 그 문제 꼴의 생성기. 농도·평균·상대속도·일차방정식 활용은 A1·A2 유형을 이어 쓴다.
+const C3_A3_UNITS = [
+  c2Unit("비와 농도", [6, 3, 3], [5, 3, 4], 4, 20, [
+    ["activity", 1, [1, 2, 3, 4, 5, 6], "c3-concentration-mix"], ["check", 1, [1, 2, 3, 4, 5], "c3-concentration-mix"],
+    ["activity", 2, [1, 2, 3], "c3-lever-average"], ["check", 2, [1, 2, 3], "c3-percent-change"],
+    ["activity", 3, [1, 2, 3], "c3-cost-price"], ["check", 3, [1, 2, 3, 4], "c3-cost-price"],
+    ["advanced", 1, [1, 2, 3, 4], "c3-concentration-mix"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7, 8], "c3-concentration-mix"], ["practice", 1, [9, 10, 11], "c3-lever-average"],
+    ["practice", 1, [12, 13], "c3-percent-change"], ["practice", 1, [14], "c3-equation-word"], ["practice", 1, [15, 16, 17, 18, 19, 20], "c3-cost-price"]
+  ]),
+  c2Unit("평균속력과 상대속도", [9, 3, 4, 3], [5, 3, 4, 3], 6, 30, [
+    ["activity", 1, [1, 2, 3, 4, 5, 6, 7, 8, 9], "c3-average-speed"], ["check", 1, [1, 2, 3, 4, 5], "c3-average-speed"],
+    ["activity", 2, [1, 2, 3], "c3-stride-train"], ["check", 2, [1, 2, 3], "c3-stride-train"],
+    ["activity", 3, [1, 2, 3, 4], "c3-relative-speed"], ["check", 3, [1, 2, 3, 4], "c3-relative-speed"],
+    ["activity", 4, [1, 2, 3], "c3-newton-grass"], ["check", 4, [1, 2], "c3-stride-train"], ["check", 4, [3], "c3-relative-speed"],
+    ["advanced", 1, [1, 2, 4, 5], "c3-relative-speed"], ["advanced", 1, [3], "c3-average-speed"], ["advanced", 1, [6], "c3-newton-grass"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 30], "c3-average-speed"], ["practice", 1, [13, 14, 15, 16, 17, 18, 28, 29], "c3-stride-train"],
+    ["practice", 1, [19, 20, 21, 22, 23, 24], "c3-relative-speed"], ["practice", 1, [25, 26, 27], "c3-newton-grass"]
+  ]),
+  c2Unit("비례식과 일", [6, 4, 6, 2], [5, 3, 5, 3], 6, 30, [
+    ["activity", 1, [1, 2, 3, 4, 5, 6], "c3-proportion-chain"], ["check", 1, [1, 2, 3, 4, 5], "c3-proportion-chain"],
+    ["activity", 2, [1, 2, 3, 4], "c3-proportion-word"], ["check", 2, [1, 2, 3], "c3-proportion-word"],
+    ["activity", 3, [1, 2, 3, 4, 5, 6], "c3-work-rate"], ["check", 3, [1, 2, 3, 4, 5], "c3-work-rate"],
+    ["activity", 4, [1, 2], "c3-clock-angle-time"], ["check", 4, [1, 2, 3], "c3-clock-angle-time"],
+    ["advanced", 1, [1], "c3-clock-angle-time"], ["advanced", 1, [2, 5], "c3-proportion-word"], ["advanced", 1, [3, 4, 6], "c3-work-rate"],
+    ["practice", 1, [1, 2, 3, 4], "c3-proportion-chain"], ["practice", 1, [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "c3-proportion-word"],
+    ["practice", 1, [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26], "c3-work-rate"], ["practice", 1, [27, 28, 29, 30], "c3-clock-angle-time"]
+  ]),
+  c2Unit("좌표평면과 그래프", [6, 8, 2, 4], [4, 4, 3, 4], 6, 25, [
+    ["activity", 1, [1, 2, 3, 4, 5, 6], "c3-coordinate-plane"], ["check", 1, [1, 2, 3, 4], "c3-coordinate-plane"],
+    ["activity", 2, [1, 2, 3, 4, 5, 6, 7, 8], "c3-line-equation"], ["check", 2, [1, 2, 3, 4], "c3-line-equation"],
+    ["activity", 3, [1, 2], "c3-line-equation"], ["check", 3, [1, 2, 3], "c3-line-equation"],
+    ["activity", 4, [1, 2, 3, 4], "c3-proportion-graph"], ["check", 4, [1, 2, 3, 4], "c3-proportion-graph"],
+    ["advanced", 1, [1], "c3-coordinate-plane"], ["advanced", 1, [2, 5, 6], "c3-line-equation"], ["advanced", 1, [3, 4], "c3-proportion-graph"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7], "c3-coordinate-plane"], ["practice", 1, [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21], "c3-line-equation"],
+    ["practice", 1, [22, 23, 24, 25], "c3-proportion-graph"]
+  ])
+];
+// 3과정 A4 「하노이탑과 직선의 방정식」(N20) — 번호마다 그 문제 꼴의 생성기. 번분수·부분분수는 A1, 직선의 방정식은 A3 유형을 이어 쓴다.
+const C3_A4_UNITS = [
+  c2Unit("하노이 탑과 수열의 합", [4, 8, 5], [4, 8, 4], 4, 30, [
+    ["activity", 1, [1, 2, 3, 4], "c3-fibonacci-count"], ["check", 1, [1], "c3-fibonacci-count"], ["check", 1, [2, 3, 4], "c3-continued-fraction"],
+    ["activity", 2, [1, 2, 3, 4, 5, 6], "c3-geometric-sum"], ["activity", 2, [7, 8], "c3-partial-fraction-sum"],
+    ["check", 2, [1, 2, 3, 4, 5, 6, 8], "c3-partial-fraction-sum"], ["check", 2, [7], "c3-unit-fraction"],
+    ["activity", 3, [1, 2, 3], "c3-unit-fraction"], ["activity", 3, [4, 5], "c3-partial-fraction-sum"], ["check", 3, [1, 2, 3, 4], "c3-partial-fraction-sum"],
+    ["advanced", 1, [1, 2], "c3-geometric-sum"], ["advanced", 1, [3, 4], "c3-partial-fraction-sum"],
+    ["practice", 1, [1, 2, 3, 4], "c3-fibonacci-count"], ["practice", 1, [5, 6, 7, 8], "c3-continued-fraction"], ["practice", 1, [9, 10, 11, 12, 13], "c3-geometric-sum"],
+    ["practice", 1, [14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 28, 29, 30], "c3-partial-fraction-sum"], ["practice", 1, [23, 27], "c3-unit-fraction"]
+  ]),
+  c2Unit("지수의 법칙", [5, 6], [5, 6], 6, 20, [
+    ["activity", 1, [1, 2, 3, 4, 5], "c3-exponent-law"], ["check", 1, [1, 2, 3, 4, 5], "c3-exponent-law"],
+    ["activity", 2, [1, 2, 3, 4, 5, 6], "c3-exponent-law"], ["check", 2, [1, 2, 3, 4, 5, 6], "c3-exponent-law"],
+    ["advanced", 1, [1, 2, 3, 4, 5, 6], "c3-exponent-law"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], "c3-exponent-law"]
+  ]),
+  c2Unit("가비의 리", [3, 6, 5], [2, 4, 5], 4, 23, [
+    ["activity", 1, [1, 2, 3], "c3-expand-factor"], ["check", 1, [1, 2], "c3-expand-factor"],
+    ["activity", 2, [1, 2, 3, 4, 5, 6], "c3-expression-value"], ["check", 2, [1, 2, 3, 4], "c3-expression-value"],
+    ["activity", 3, [1, 2, 3, 4, 5], "c3-equal-ratio"], ["check", 3, [1, 2, 3, 4, 5], "c3-equal-ratio"],
+    ["advanced", 1, [1, 2, 3, 4], "c3-equal-ratio"],
+    ["practice", 1, [1, 2, 3], "c3-expand-factor"], ["practice", 1, [4, 5, 6, 7, 8, 9, 10, 11, 12], "c3-expression-value"],
+    ["practice", 1, [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23], "c3-equal-ratio"]
+  ]),
+  c2Unit("직선의 방정식", [2, 2, 5], [5, 4, 5], 5, 23, [
+    ["activity", 1, [1, 2], "c3-section-point"], ["check", 1, [1, 2, 3, 4, 5], "c3-section-point"],
+    ["activity", 2, [1, 2], "c3-line-equation"], ["check", 2, [1, 2, 3, 4], "c3-area-bisect-line"],
+    ["activity", 3, [1, 2, 3, 4, 5], "c3-line-equation"], ["check", 3, [1, 2, 3, 4, 5], "c3-area-bisect-line"],
+    ["advanced", 1, [1, 2, 3, 4, 5], "c3-area-bisect-line"],
+    ["practice", 1, [1, 2, 3, 4, 5, 6], "c3-section-point"], ["practice", 1, [7, 8, 13, 15, 16, 17, 18, 19], "c3-line-equation"],
+    ["practice", 1, [9, 10, 11, 12, 14, 20, 21, 22, 23], "c3-area-bisect-line"]
+  ])
+];
+export const COURSE3_CURRICULUM = [
+  { id: "course-03-g1", course: 3, label: "G1", title: "합동과 닮음", units: C3_G1_UNITS,
+    source: { textbook: "3과정 G1 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=g1", goldenBellIncluded: false } },
+  { id: "course-03-g2", course: 3, label: "G2", title: "원과 사이클로이드", units: C3_G2_UNITS,
+    source: { textbook: "3과정 G2 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=g2", goldenBellIncluded: false } },
+  { id: "course-03-g3", course: 3, label: "G3", title: "정다면체와 피타고라스의 정리", units: C3_G3_UNITS,
+    source: { textbook: "3과정 G3 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=g3", goldenBellIncluded: false } },
+  { id: "course-03-g4", course: 3, label: "G4", title: "넓이분할과 도형의 변환", units: C3_G4_UNITS,
+    source: { textbook: "3과정 G4 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=g4", goldenBellIncluded: false } },
+  { id: "course-03-a1", course: 3, label: "A1", title: "나머지정리와 지렛대의 원리", units: C3_A1_UNITS,
+    source: { textbook: "3과정 A1 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=a1", goldenBellIncluded: false } },
+  { id: "course-03-a2", course: 3, label: "A2", title: "순환소수와 수직선좌표", units: C3_A2_UNITS,
+    source: { textbook: "3과정 A2 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=a2", goldenBellIncluded: false } },
+  { id: "course-03-a3", course: 3, label: "A3", title: "농도와 속력", units: C3_A3_UNITS,
+    source: { textbook: "3과정 A3 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=a3", goldenBellIncluded: false } },
+  { id: "course-03-a4", course: 3, label: "A4", title: "하노이탑과 직선의 방정식", units: C3_A4_UNITS,
+    source: { textbook: "3과정 A4 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=3&book=a4", goldenBellIncluded: false } }
+];
+export const bookById = (id) => CURRICULUM.find((book) => book.id === id) || COURSE2_CURRICULUM.find((book) => book.id === id) || COURSE3_CURRICULUM.find((book) => book.id === id) || null;
+// 진도표·「계획대로 가는지」가 잇는 권 차례 — 1과정 10권 뒤에 2과정을 기하·대수 번갈아 G1 → A1 → G2 → … → A5
+// (원장 2026-11-21, 서버 _shared/fields-membership.js FIELDS_BOOKS와 같은 차례). 아직 만들지 않은 권은 건너뛴다.
+const COURSE2_ORDER = ["g1", "a1", "g2", "a2", "g3", "a3", "g4", "a4", "g5", "a5"];
+// 3과정도 기하·대수 번갈아 G1 → A1 → … → G4 → A4, 2과정 A5 다음에 잇는다(원장 2026-11-29)
+const COURSE3_ORDER = ["g1", "a1", "g2", "a2", "g3", "a3", "g4", "a4"];
+export const GM_PATH = [...CURRICULUM, ...COURSE2_ORDER
+  .map((key) => COURSE2_CURRICULUM.find((book) => book.id === `course-02-${key}`)).filter(Boolean)
+  .map((book) => ({ ...book, label: `2과정 ${book.label}` })), ...COURSE3_ORDER
+  .map((key) => COURSE3_CURRICULUM.find((book) => book.id === `course-03-${key}`)).filter(Boolean)
+  .map((book) => ({ ...book, label: `3과정 ${book.label}` }))];
 
 export const typeById = (id) => byId[id];
 

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../guard.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개념 영상</title>
+<link rel="preload" href="../../../number_magic/assets/fonts/pretendard-var.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Pretendard"; src: url("../../../number_magic/assets/fonts/pretendard-var.woff2") format("woff2"); font-weight: 45 920; }
+:root { --ink: #f4f1ea; --dim: rgba(244,241,234,0.62); --gold: #d8b86a; --line: rgba(255,255,255,0.12); }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f1114; color: var(--ink); font-family: "Pretendard", system-ui, sans-serif; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+main { max-width: 1080px; margin: 0 auto; padding: 40px 20px 80px; }
+.k { font-size: 13px; font-weight: 700; letter-spacing: 0.14em; color: var(--gold); }
+h1 { margin: 10px 0 6px; font-size: clamp(28px, 5vw, 44px); letter-spacing: -0.03em; }
+p.lead { margin: 0 0 28px; color: var(--dim); line-height: 1.6; }
+section { margin-top: 30px; }
+h2 { font-size: 18px; margin: 0 0 12px; display: flex; gap: 10px; align-items: baseline; }
+h2 b { color: var(--gold); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+a.f { display: block; padding: 16px 18px; border-radius: 16px; background: #17191d; border: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: border-color .2s, transform .2s; }
+a.f:hover { border-color: rgba(216,184,106,0.6); transform: translateY(-2px); }
+a.f small { display: block; color: var(--gold); font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+a.f span { font-size: 16px; font-weight: 650; line-height: 1.45; }
+a.f.is-3d { background: linear-gradient(160deg, #1d2026, #141518); border-color: rgba(216,184,106,0.35); }
+</style>
+</head>
+<body>
+<main>
+  <div class="k">2·3과정 기하 · 개념 영상</div>
+  <h1>누르면 끝까지, 독쌤과 함께 따져 봐요</h1>
+  <p class="lead">그림이 그려지는 동안 화면은 멈춰 있고, 장면마다 주장과 까닭이 쌓여요. 수학사와 강의 꿀팁, 「다른 모양으로」까지 저절로 이어져요.</p>
+  <div id="list"></div>
+</main>
+<script type="module">
+import { PROOF_BOOKS, PROOF_TAGS, CUSTOM_FILMS } from "./proof-film-script.js?v=20261129q";
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+let html = "";
+for (const [b, title] of Object.entries(PROOF_BOOKS)) {
+  const { PROOFS } = await import(`../course2-proofs/${b}.js?v=${PROOF_TAGS[b]}`);
+  html += `<section><h2><b>${b === "c3" ? "3과정" : b.toUpperCase()}</b>${esc(title)}</h2><div class="grid">${PROOFS.map((p) => {
+    const custom = CUSTOM_FILMS[`${b}/${p.id}`];
+    const href = custom ? `./${custom}.html` : `./proof-film.html?book=${b}&id=${p.id}`;
+    return `<a class="f${custom ? " is-3d" : ""}" href="${href}"><small>${esc(String(p.unit).split("·")[0].trim())}${custom ? " · 3D 작도" : ""}</small><span>${esc(p.title)}</span></a>`;
+  }).join("")}</div></section>`;
+}
+document.getElementById("list").innerHTML = html;
+</script>
+</body>
+</html>

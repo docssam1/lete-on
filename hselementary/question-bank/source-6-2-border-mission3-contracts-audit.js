@@ -22,28 +22,49 @@ const hashes = {
 };
 const modelPath = path.join(__dirname, "source-6-2-stack-pattern-models.js");
 const contractPath = path.join(__dirname, "source-6-2-border-mission3-contracts.js");
-const hash = file => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex").toUpperCase();
+// 2026-11-25: Windows에서 git이 줄바꿈을 CRLF로 바꿔 받아도 같은 해시가 나오도록, 저장소 안 글자 파일만 줄바꿈을 LF로 맞춘 뒤 해시한다(증거 폴더 파일은 원래 바이트 그대로)(2026-11-25 Windows 실행에서 이 차이로만 실패).
+const hash = file => { const bytes = fs.readFileSync(file); const inRepo = path.resolve(file).toLowerCase().startsWith(path.resolve(__dirname).toLowerCase()); const normalized = inRepo && /\.(m?js|json|html|css|md|txt|py|xml)$/i.test(file) ? Buffer.from(bytes.toString("utf8").replace(/\r\n/g, "\n"), "utf8") : bytes; return crypto.createHash("sha256").update(normalized).digest("hex").toUpperCase(); };
+// 2026-11-29: Mac에서도 돌게 경로 규칙을 넓힘. Windows 드라이브 경로는 예전처럼 허용 드라이브만 받고,
+// Mac(POSIX) 절대 경로는 저장소 밖일 때만 받는다(audit-evidence-path.js의 isEvidencePath). 상대·UNC·문자열 아님은 계속 거부.
+const { evidenceDir, isEvidencePath } = require("./audit-evidence-path.js");
+const windowsDrivePath = value => typeof value === "string" && /^[A-Za-z]:[\\/]/.test(value);
 function explicitPath(value, drives) {
-  assert(typeof value === "string" && path.win32.isAbsolute(value) && /^[A-Za-z]:[\\/]/.test(value),
+  assert(typeof value === "string" && !/^[\\/]{2}/.test(value) && (windowsDrivePath(value) || path.posix.isAbsolute(value)),
     "Provide an explicit absolute drive path through the evidence environment");
-  const normalized = path.win32.normalize(value);
-  assert(drives.includes(normalized[0].toUpperCase()), "Evidence drive is outside the allowed read-only boundary");
-  return normalized;
+  if (windowsDrivePath(value)) {
+    const normalized = path.win32.normalize(value);
+    assert(drives.includes(normalized[0].toUpperCase()), "Evidence drive is outside the allowed read-only boundary");
+    return normalized;
+  }
+  assert(isEvidencePath(value), "Evidence path must stay outside the repository");
+  return path.posix.normalize(value);
 }
-for (const bad of [undefined, "", "C:/private", "F:/private", "E:relative", "./private", "\\\\server\\private", 42])
+for (const bad of [undefined, "", "C:/private", "F:/private", "E:relative", "./private", "\\\\server\\private", "//server/private", 42, ...(process.platform === "win32" ? [] : [__dirname])])
   assert.throws(() => explicitPath(bad, ["E"]), { name: "AssertionError" });
 assert.equal(explicitPath("E:/evidence", ["E"]), "E:\\evidence");
+assert.equal(explicitPath("/private/evidence", ["E"]), "/private/evidence");
+const samePath = (a, b) => windowsDrivePath(a) ? a.toLowerCase() === b.toLowerCase() : a === b;
+const dirnameOf = file => windowsDrivePath(file) ? path.win32.dirname(file) : path.posix.dirname(file);
 // Both inputs are mandatory; no private path is embedded or guessed by this audit.
-const evidenceDirectory = explicitPath(process.env.HSE_STACK_PATTERN_EVIDENCE_DIR, ["E"]);
+// 증거 폴더: HSE_STACK_PATTERN_EVIDENCE_DIR, 없으면 HSE_EVIDENCE_ROOT/stack-pattern(audit-evidence/stack-pattern/build.cjs가 만듦).
+const evidenceDirectory = explicitPath(evidenceDir("HSE_STACK_PATTERN_EVIDENCE_DIR", "stack-pattern"), ["E"]);
 const realDirectory = explicitPath(fs.realpathSync(evidenceDirectory), ["E"]);
 function evidenceFile(name) {
   const file = explicitPath(fs.realpathSync(path.join(realDirectory, name)), ["E"]);
-  assert.equal(path.win32.dirname(file).toLowerCase(), realDirectory.replace(/[\\/]$/, "").toLowerCase());
+  assert(samePath(dirnameOf(file), realDirectory.replace(/[\\/]$/, "")));
   return file;
 }
 const reportPath = evidenceFile("independent-pattern-review.md"), cropPath = evidenceFile("mission3-original.png");
 const pdfPath = explicitPath(fs.realpathSync(explicitPath(process.env.HSE_STACK_PATTERN_SOURCE_PDF, ["E","F"])), ["E","F"]);
-for (const [file, expected] of [[modelPath,hashes.model],[reportPath,hashes.report],[cropPath,hashes.crop],[pdfPath,hashes.pdf]])
+// 2026-11-29: 증거 묶음은 둘 중 하나여야 한다. (1) 예전 Windows 증거: 생성기에 적힌 원본 해시와 같음,
+// (2) Mac 재구성 증거: audit-evidence/stack-pattern/expected-hashes.json에 기록한 빌더 결과 해시와 같음.
+// 보고서와 잘라낸 그림이 같은 묶음이어야 하고, 생성기에 적힌 원본 해시 검사(policyCheck)는 그대로 둔다.
+const macEvidence = JSON.parse(fs.readFileSync(path.join(__dirname, "audit-evidence", "stack-pattern", "expected-hashes.json"), "utf8"));
+const evidenceSet = hash(reportPath) === hashes.report ? "windows-original" : macEvidence.evidenceSet;
+const evidenceHashes = evidenceSet === "windows-original" ? { report: hashes.report, crop: hashes.crop }
+  : { report: macEvidence.files["independent-pattern-review.md"], crop: macEvidence.files["mission3-original.png"] };
+assert(/^[0-9A-F]{64}$/.test(evidenceHashes.report) && /^[0-9A-F]{64}$/.test(evidenceHashes.crop));
+for (const [file, expected] of [[modelPath,hashes.model],[reportPath,evidenceHashes.report],[cropPath,evidenceHashes.crop],[pdfPath,hashes.pdf]])
   assert.equal(hash(file), expected, `Source fingerprint mismatch: ${path.basename(file)}`);
 assert.equal(fs.readFileSync(pdfPath).subarray(0,5).toString("ascii"), "%PDF-");
 const report = fs.readFileSync(reportPath, "utf8"), heading = "## 6. Mission 3: 테두리와 내부 0·1 격자";
@@ -360,7 +381,7 @@ for (const [from,to] of codeMutations) {
   behavioralMutationRejections++;
 }
 assert.equal(JSON.stringify(models.definitions),initialDefinitions);
-for (const [file,expected] of [[modelPath,hashes.model],[reportPath,hashes.report],[cropPath,hashes.crop],[pdfPath,hashes.pdf]]) assert.equal(hash(file),expected);
+for (const [file,expected] of [[modelPath,hashes.model],[reportPath,evidenceHashes.report],[cropPath,evidenceHashes.crop],[pdfPath,hashes.pdf]]) assert.equal(hash(file),expected);
 console.log(JSON.stringify({
   status:"passed",sourceItemIds:[id],generatedCaseCount:generatedCases.length,generatedCases,
   firstThreeHeights:firstHeights,firstThreeTotals:[8,20,36],firstThreeEmptyInteriorCounts:[1,5,13],
@@ -368,7 +389,7 @@ console.log(JSON.stringify({
   equationChecks,invalidInputRejections,mutationRejections,badGeometryRejections,behavioralMutationRejections,
   ambiguityWithoutConditionsNegatives,floorAndHoleNegatives,browserUMDContexts:contexts.length,browserUMDComparisons:27,summaryAccessTrapCases:9,
   learner_stage,learnerFit:{ id:"learner-fit",status:"pass",criteria,cases:learnerFitCases,empiricallyCalibrated:false,humanReviewPending:true },
-  evidence:{ reportFile:path.basename(reportPath),section:heading.slice(3),cropFile:path.basename(cropPath),cropDimensions:[826,745],pdfPage:33,printedPage:35,hashes },
+  evidence:{ reportFile:path.basename(reportPath),section:heading.slice(3),cropFile:path.basename(cropPath),cropDimensions:[826,745],pdfPage:33,printedPage:35,hashes,evidenceSet,evidenceHashes },
   preservation:{ modelSha256:hash(modelPath),modelUnchanged:true },
   skillsApplied:["evidence-gated-learning-pipeline: source, math, learner-fit and release separation","gfield-single-answer-visibility: explicit determinacy and all exposed faces"],
   sourceExact:false,originalAnswerDeterminate:false,originalSourceReleaseStatus:"locked",

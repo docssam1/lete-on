@@ -6,15 +6,21 @@ const contracts = require("./source-6-2-t-pattern-example2-contracts.js");
 const id = "6-2-u3-e2-example-2", stages = [25, 20, 30];
 const easyStages = [3, 2, 1];
 const learner_stage = "초등 6학년 2학기 · 황소 심화 · 공간과 입체";
-const learnerConditions = "모양의 차례와 같은 수의 층을 쌓습니다. 맨 위층은 세 개를 한 줄로 놓고 가운데 앞에 한 개를 붙입니다. 바로 아래층은 윗층의 자리를 모두 채우고 왼쪽·오른쪽·앞쪽 세 갈래 끝에 각각 한 개를 더 붙입니다. 1층까지 같은 방법으로 쌓고 그 밖에는 놓지 않습니다.";
+const learnerConditions = "규칙에 따라 쌓기나무를 쌓을 때, 물음에 답하시오.";
+const constructionRule = "모양의 차례와 같은 수의 층을 쌓습니다. 맨 위층은 세 개를 한 줄로 놓고 가운데 앞에 한 개를 붙입니다. 바로 아래층은 윗층의 자리를 모두 채우고 왼쪽·오른쪽·앞쪽 세 갈래 끝에 각각 한 개를 더 붙입니다. 1층까지 같은 방법으로 쌓고 그 밖에는 놓지 않습니다.";
 const criteria = ["language", "representations", "prerequisites", "reasoning-load", "response-mode"];
 const contractPath = path.join(__dirname, "source-6-2-t-pattern-example2-contracts.js");
 const modelPath = path.join(__dirname, "source-6-2-stack-pattern-models.js");
-const evidenceDirectory = process.env.HSE_STACK_PATTERN_EVIDENCE_DIR;
-assert(typeof evidenceDirectory === "string" && /^[EG]:[\\/]/i.test(evidenceDirectory) && path.win32.isAbsolute(evidenceDirectory),
-  "Set HSE_STACK_PATTERN_EVIDENCE_DIR explicitly to an absolute E: or G: evidence directory");
-const sourceDirectory = path.win32.normalize(evidenceDirectory);
-assert(/^[EG]:[\\/]/i.test(sourceDirectory), "Evidence directory must remain on E: or G:");
+// 2026-11-29: Mac에서도 돌게 경로 규칙을 넓힘. Windows 드라이브 경로는 예전처럼 E:/G:만 받고,
+// Mac(POSIX) 절대 경로는 저장소 밖일 때만 받는다. 환경변수가 없으면 HSE_EVIDENCE_ROOT/stack-pattern(audit-evidence/stack-pattern/build.cjs가 만듦).
+const { evidenceDir, isEvidencePath } = require("./audit-evidence-path.js");
+const evidenceDirectory = evidenceDir("HSE_STACK_PATTERN_EVIDENCE_DIR", "stack-pattern");
+const windowsEvidence = typeof evidenceDirectory === "string" && /^[A-Za-z]:[\\/]/.test(evidenceDirectory);
+assert(typeof evidenceDirectory === "string" && (windowsEvidence ? /^[EG]:[\\/]/i.test(evidenceDirectory) && path.win32.isAbsolute(evidenceDirectory)
+  : path.posix.isAbsolute(evidenceDirectory) && !/^[\\/]{2}/.test(evidenceDirectory) && isEvidencePath(evidenceDirectory)),
+  "Set HSE_STACK_PATTERN_EVIDENCE_DIR (or HSE_EVIDENCE_ROOT) to an absolute E:/G: or outside-repository evidence directory");
+const sourceDirectory = windowsEvidence ? path.win32.normalize(evidenceDirectory) : path.posix.normalize(evidenceDirectory);
+assert(windowsEvidence ? /^[EG]:[\\/]/i.test(sourceDirectory) : isEvidencePath(sourceDirectory), "Evidence directory must remain on E:/G: or outside the repository");
 const reportPath = path.join(sourceDirectory, "independent-pattern-review.md");
 const cropPath = path.join(sourceDirectory, "example2-2-original.png");
 const hashes = {
@@ -22,8 +28,17 @@ const hashes = {
   report: "8140B3E7AC8200C9F7D15BE163A293AB7272F0C18AF088955A73ACCDAAD541E1",
   crop: "FFDD0604850EE125343A37D7879B7BEFD94128BE455A94BE84619E003D2D2ED0"
 };
-const hash = file => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex").toUpperCase();
-assert.equal(hash(modelPath), hashes.model); assert.equal(hash(reportPath), hashes.report); assert.equal(hash(cropPath), hashes.crop);
+// 2026-11-25: Windows에서 git이 줄바꿈을 CRLF로 바꿔 받아도 같은 해시가 나오도록, 저장소 안 글자 파일만 줄바꿈을 LF로 맞춘 뒤 해시한다(증거 폴더 파일은 원래 바이트 그대로)(2026-11-25 Windows 실행에서 이 차이로만 실패).
+const hash = file => { const bytes = fs.readFileSync(file); const inRepo = path.resolve(file).toLowerCase().startsWith(path.resolve(__dirname).toLowerCase()); const normalized = inRepo && /\.(m?js|json|html|css|md|txt|py|xml)$/i.test(file) ? Buffer.from(bytes.toString("utf8").replace(/\r\n/g, "\n"), "utf8") : bytes; return crypto.createHash("sha256").update(normalized).digest("hex").toUpperCase(); };
+// 2026-11-29: 증거 묶음은 (1) 예전 Windows 증거(생성기에 적힌 원본 해시) 또는 (2) Mac 재구성 증거
+// (audit-evidence/stack-pattern/expected-hashes.json에 기록한 빌더 결과 해시) 중 하나여야 한다. 보고서와 그림은 같은 묶음.
+// 생성기가 원본 해시를 그대로 적고 있는지(sourceRef·sourceEvidence) 검사는 아래에서 그대로 한다.
+const macEvidence = JSON.parse(fs.readFileSync(path.join(__dirname, "audit-evidence", "stack-pattern", "expected-hashes.json"), "utf8"));
+const evidenceSet = hash(reportPath) === hashes.report ? "windows-original" : macEvidence.evidenceSet;
+const evidenceHashes = evidenceSet === "windows-original" ? { report: hashes.report, crop: hashes.crop }
+  : { report: macEvidence.files["independent-pattern-review.md"], crop: macEvidence.files["example2-2-original.png"] };
+assert(/^[0-9A-F]{64}$/.test(evidenceHashes.report) && /^[0-9A-F]{64}$/.test(evidenceHashes.crop));
+assert.equal(hash(modelPath), hashes.model); assert.equal(hash(reportPath), evidenceHashes.report); assert.equal(hash(cropPath), evidenceHashes.crop);
 const report = fs.readFileSync(reportPath, "utf8"), sectionStart = report.indexOf("## 4. 예제 2-2: T자 세 갈래 계단");
 assert(sectionStart >= 0);
 const section = report.slice(sectionStart, report.indexOf("## 5.", sectionStart));
@@ -140,7 +155,10 @@ function learnerFitCheck(q, variant, level) {
   assert(q.promptText.includes(q.learnerConditions));
   if (level !== 0) {
     assert.equal(q.learnerConditions, learnerConditions);
-    for (const phrase of ["모양의 차례와 같은 수의 층", "세 개를 한 줄", "가운데 앞에 한 개", "윗층의 자리를 모두 채우고", "왼쪽·오른쪽·앞쪽 세 갈래 끝", "각각 한 개를 더", "1층까지 같은 방법", "그 밖에는 놓지 않습니다."]) assert(q.promptText.includes(phrase));
+    // Book p.34 states only "규칙에 따라"; the rule must stay out of the prompt and appear in the solution as 풀이 기준.
+    assert(q.promptText.startsWith(`${learnerConditions} \n(1) ${q.model.n}번째 모양을 만드는 데 필요한 쌓기나무의 개수를 구하시오.\n(2) ${q.model.n}번째 모양에서 1층에 놓여 있는 쌓기나무는 ${q.model.n}층에 놓여 있는 쌓기나무보다 몇 개 더 많은지 구하시오.`));
+    for (const phrase of ["모양의 차례와 같은 수의 층", "세 개를 한 줄", "가운데 앞에 한 개", "윗층의 자리를 모두 채우고", "왼쪽·오른쪽·앞쪽 세 갈래 끝", "각각 한 개를 더", "1층까지 같은 방법", "그 밖에는 놓지 않습니다."]) { assert(!q.promptText.includes(phrase)); assert(q.solution.includes(phrase)); }
+    assert(q.solution.startsWith(`풀이 기준(그림에서 찾은 규칙): ${constructionRule}`));
   }
   assert.equal(q.difficultyDesign.mode, ["easy", "source", "hard"][level]);
   assert.equal(q.difficultyDesign.empiricallyCalibrated, false); assert.equal(q.learnerFit.empiricallyCalibrated, false);
@@ -165,7 +183,7 @@ function learnerFitCheck(q, variant, level) {
     assert.equal(q.layerCue, null); assert(!q.promptText.includes("층별 개수 표"));
     assert(q.promptText.includes("(1)")); assert(q.promptText.includes("(2)"));
     assert.deepEqual([...q.promptText.matchAll(/\n\((\d)\)/g)].map(match => Number(match[1])), level === 2 ? [1, 2, 3] : [1, 2]);
-    assert(q.promptText.includes(`1층에 놓인 쌓기나무는 ${stages[variant]}층`));
+    assert(q.promptText.includes(`1층에 놓여 있는 쌓기나무는 ${stages[variant]}층`));
     assert(q.solution.includes("짝지어")); assert(q.solution.includes("쌍의 합"));
     assert(q.solution.includes("모든 짝의 합이"));
     const pairedEquations = q.solutionEquations.filter(equation => /^\d+\+\d+=\d+개$/.test(equation));
@@ -197,7 +215,7 @@ function learnerFitCheck(q, variant, level) {
 }
 
 assert.deepEqual(contracts.sourceItemIds, [id]); assert.equal(contracts.learner_stage, learner_stage);
-assert.equal(contracts.learnerConditions, learnerConditions);
+assert.equal(contracts.learnerConditions, learnerConditions); assert.equal(contracts.constructionRule, constructionRule);
 const definition = models.definitions.find(item => item.sourceItemId === id);
 assert.deepEqual(definition.pools.map(pool => pool.n), stages);
 const firstHeights = [
@@ -282,13 +300,13 @@ for (const args of invalidInputs) {
 const missingDependency = {}; vm.runInNewContext(code, missingDependency);
 assert.throws(() => missingDependency.HSE_SOURCE_GRADE6_T_PATTERN_EXAMPLE2_CONTRACTS.generate(id, 0, 0), { name: "Error" });
 assert.equal(JSON.stringify(models.definitions), initialDefinitions);
-assert.equal(hash(modelPath), hashes.model); assert.equal(hash(reportPath), hashes.report); assert.equal(hash(cropPath), hashes.crop);
+assert.equal(hash(modelPath), hashes.model); assert.equal(hash(reportPath), evidenceHashes.report); assert.equal(hash(cropPath), evidenceHashes.crop);
 console.log(JSON.stringify({
   status: "passed", sourceItemIds: [id], generatedCases, generatedCaseCount: generatedCases.length,
   firstThreeTotals: [4, 11, 21], oracle: "independent endpoint extension and full voxel/layer enumeration; no closed-form oracle",
   equationChecks, invalidInputRejections, mutationRejections, browserUMDContexts: browsers.length, browserUMDComparisons: browsers.length * generatedCases.length,
   learner_stage, learnerFit: { id: "learner-fit", status: "pass", criteria, cases: learnerFitCases, empiricallyCalibrated: false, humanReviewPending: true },
-  evidence: { reportFile: path.basename(reportPath), section: "4. 예제 2-2: T자 세 갈래 계단", cropFile: path.basename(cropPath), modelFile: path.basename(modelPath), hashes },
+  evidence: { reportFile: path.basename(reportPath), section: "4. 예제 2-2: T자 세 갈래 계단", cropFile: path.basename(cropPath), modelFile: path.basename(modelPath), hashes, evidenceSet, evidenceHashes },
   originalSourceReleaseStatus: "locked", originalAnswerDeterminate: false, publisherAnswerVerified: false,
   handwrittenAnswerVerified: false, sourceExact: false, officialHumanApproval: false, registrationOnly: true,
   learnerReleaseVerified: false, productionLoaded: false, catalogUnlock: false, deployed: false,

@@ -123,12 +123,12 @@ assert(new Set(book05MultiplicationTypes.map((typeId) => typeById(typeId).genera
   "book 5 multiplication structures share a generator");
 
 const precisionBookTypeCounts = new Map([
-  ["book-05", 38],
-  ["book-06", 62],
-  ["book-07", 72],
-  ["book-08", 51],
-  ["book-09", 63],
-  ["book-10", 52]
+  ["book-05", 86],
+  ["book-06", 115],
+  ["book-07", 113],
+  ["book-08", 122],
+  ["book-09", 108],
+  ["book-10", 93]
 ]);
 for (const [bookId, expectedCount] of precisionBookTypeCounts) {
   const book = CURRICULUM.find((item) => item.id === bookId);

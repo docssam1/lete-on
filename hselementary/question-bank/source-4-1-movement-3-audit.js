@@ -14,7 +14,7 @@ const generatorKey = "source41PlaneTransformThree";
 const publicItems = [["4-1-u4-e3-exploration", 0], ["4-1-u4-e3-example-3-1", 1], ["4-1-u4-e3-example-3-3", 3], ["4-1-u4-e3-example-3-4", 4], ["4-1-u4-e3-mission-1", 5], ["4-1-u4-e3-mission-2", 6], ["4-1-u4-e3-mission-3", 7], ["4-1-u4-e3-mission-5", 9], ["4-1-u4-e3-mission-6", 10]];
 const lockedItems = new Map([
   ["4-1-u4-e3-example-3-2", "보기의 대칭 곡선만으로 돌리기와 뒤집기 규칙을 하나로 정할 수 없습니다."],
-  ["4-1-u4-e3-mission-4", "마름모가 28개일 때 58개와 60개 타일이 모두 가능해 답이 하나가 아닙니다."]
+  ["4-1-u4-e3-mission-4", "주어진 조건으로 서로 다른 두 배치가 가능해 답이 하나로 정해지지 않습니다."] // 공개 잠금 사유에서 답을 숨김(5926e778)
 ]);
 const failures = [];
 let generatedCount = 0;
@@ -76,7 +76,8 @@ function audit(variant, generated, data) {
     assert(blankPositions.join(",") === "2,3,4,17,18,19,20" && !/e3-mission-2-choice/.test(generated.prompt) && attr(solution, "data-rotation") === "90" && /<path d="M55 55 L95 15 V95 H15 Z"/.test(solution) && /M55 55 L95 15 M55 55 L95 95/.test(solution) && (solution.match(/stroke="#174866"/g) || []).length >= 2, "직접 그리는 20번째 빈칸이나 풀이 SVG의 회전이 다릅니다.");
   } else if (variant === 7) {
     const expectedTiles = { A: [[1, 0], [2, 0], [2, 1], [2, 2]], B: [[0, 0], [1, 0], [0, 1], [0, 2]], C: [[0, 0], [1, 0], [2, 0], [2, 1]], D: [[0, 0], [1, 0], [2, 0], [0, 1]], E: [[2, 0], [2, 1], [1, 2], [2, 2]], F: [[0, 0], [0, 1], [0, 2], [1, 2]] };
-    assert(kind === "two-row-four-step-polyomino-pattern" && payload.top.join(",") === "A,B,C,D,A,B,C,D" && payload.bottom.join(",") === "D,C,E,F,D,C,E,F" && payload.answerTop.join(",") === "B,C,D" && payload.answerBottom.join(",") === "C,E,F" && expected === "위 B-C-D, 아래 C-E-F", "두 줄 꺾인 네 칸 무늬의 주기가 다릅니다.");
+    // 2026-11-28: 정답 글이 문제에 없는 기호 B~F 대신 칸 번호를 쓰도록 바뀌었다.
+    assert(kind === "two-row-four-step-polyomino-pattern" && payload.top.join(",") === "A,B,C,D,A,B,C,D" && payload.bottom.join(",") === "D,C,E,F,D,C,E,F" && payload.answerTop.join(",") === "B,C,D" && payload.answerBottom.join(",") === "C,E,F" && expected === "위·아래 줄 모두 6, 7, 8번째 칸에 2, 3, 4번째 칸과 같은 모양", "두 줄 꺾인 네 칸 무늬의 주기가 다릅니다.");
     assert(Object.keys(expectedTiles).every(key => cellsKey(payload.tiles[key]) === cellsKey(expectedTiles[key])), "원본 A-F 꺾인 네 칸 모양의 색칠 위치가 다릅니다.");
     const prompt = e3Svg(generated.prompt, "e3-mission-3-pattern"); const solution = e3Svg(generated.solution, "e3-mission-3-solution");
     assert(attr(prompt, "data-top") === "A,B,C,D,A,B,C,D" && attr(prompt, "data-bottom") === "D,C,E,F,D,C,E,F" && (prompt.match(/data-panel-index=/g) || []).length === 16 && (prompt.match(/data-blank="true"/g) || []).length === 6 && (solution.match(/data-panel-index=/g) || []).length === 16 && !(solution.match(/data-blank="true"/g) || []).length && !/>[A-F?]</.test(`${prompt}${solution}`), "실제 SVG의 2행 8열·열여섯 칸·여섯 빈칸이 다릅니다.");

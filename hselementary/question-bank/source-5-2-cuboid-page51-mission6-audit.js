@@ -71,7 +71,7 @@ for(const shape of cubeNets){
 const question = api.generate(type, 0, 0, 0, 0);
 assert.equal(question.answer, "84cm");
 assert.equal(question.sourceItemId, source.definition.sourceItemId);
-assert.equal(question.verifiedVariantCount, 1);
+assert.equal(question.verifiedVariantCount, 3);
 assert.equal(question.answerVisualRequired, false, "the source is text-only and receives no invented figure");
 assert.equal(question.publisherKeyVerified, false);
 assert.match(question.prompt, /둘레가 98cm인 어떤 정육면체의 전개도/);
@@ -81,7 +81,7 @@ assert.match(question.solution, /98 ÷ 14 = 7/);
 assert.match(question.solution, /7 × 12 = <strong>84\(cm\)<\/strong>/);
 assert.match(question.solution, /24−10=14배/);
 assert.doesNotMatch(question.solution, /출판사 정답표|원문 필기/);
-assert.equal(api.generate(type, 0, 0, 0, 1), null, "unverified variants stay unavailable");
+assert.equal(api.generate(type, 0, 0, 0, 3), null, "unverified variants stay unavailable");
 
 const readiness = JSON.parse(fs.readFileSync(path.join(__dirname, "source-inventory/5-2-u5-readiness-review.json"), "utf8"));
 const review = readiness.items.find(item => item.sourceItemId === source.definition.sourceItemId);
@@ -91,3 +91,4 @@ assert.equal(review.implementationStatus, "fixed-verified-pool");
 assert.equal(review.publicDecision, "public");
 
 console.log("PASS: p.51 Mission 6 text source, 14a perimeter proof, 84cm answer, exact one-item pool, locked-type gate and text-only readiness record.");
+// 2026-12-02 원문 유형에 변형 문항(pool 1·2)을 더해 3문항이 되었으므로, "없는 변형" 확인은 variant 3(네 번째)으로 하고 검증 문항 수는 3으로 본다.

@@ -23,7 +23,7 @@ let renderedPdfPages = 0;
 const fail = message => failures.push(message);
 
 function startServer() {
-  const server = http.createServer((request, response) => {
+  const server = http.createServer((request, response) => { /* 2026-11-24: 생성기 계약 감사이므로 problem-hint-policy.js(문제 쪽 힌트 글자·안내 제거)를 끈다. HSE_KEEP_HINT_POLICY=1이면 켬. */ if (process.env.HSE_KEEP_HINT_POLICY !== "1" && /\/problem-hint-policy\.js(?:\?|$)/.test(request.url || "")) { response.writeHead(200, { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store" }); response.end("/* problem hint policy disabled for the generator contract audit */"); return; }
     const requestPath = decodeURIComponent((request.url || "/").split("?")[0]);
     const relative = requestPath === "/" ? "/hselementary/question-bank/index.html" : requestPath;
     const filePath = path.resolve(root, `.${relative}`);
@@ -188,7 +188,8 @@ async function captureA4(page, filename, label) {
     const mission6 = api.generate({ sourceItemId: sourceIds[8], reviewLocked: false }, 0, 0, 610440 + 8 * 100000 + 1000 + 17, 8);
     if (!svgMarkup(mission6.answerVisual).includes('data-source61-e4-model="unwrapped-circle-segment"') || svgMarkup(mission6.answerVisual).includes('cx="180" cy="100"') || !svgMarkup(mission6.answerVisual).includes("source61-e4-section-highlight")) fail("mission-6: 원형 길의 실제 이동 구간이 아닙니다.");
     const park = api.generate({ sourceItemId: sourceIds[6], reviewLocked: false }, 0, 0, 610440 + 6 * 100000 + 1000 + 17, 6);
-    if (!svgMarkup(park.prompt).includes('data-source61-e4-width-dimension="both-ends"') || (svgMarkup(park.prompt).match(/source61-e4-arrow/g) || []).length !== 4) fail("mission-3: 길 폭 양끝 치수선·화살표가 없습니다.");
+    // 원본 Mission 3: 폭은 점선 호와 길이만("폭" 글귀·화살표 없음).
+    if (!svgMarkup(park.prompt).includes('data-source61-e4-width-dimension="arc"') || svgMarkup(park.prompt).includes("폭")) fail("mission-3: 길 폭이 원본처럼 점선 호와 길이로 표시되지 않았습니다.");
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));

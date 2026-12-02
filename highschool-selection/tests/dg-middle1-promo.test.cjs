@@ -9,18 +9,20 @@ require("../data/academy-engagement.js");
 require("../data/official-exam-specs.js");
 const engagement = globalThis.HIGHSELECT_ACADEMY_ENGAGEMENT;
 const policy = require("../data/standard-exam-policy.js");
+const navigation = require("../promo/course-navigation.js");
 
 const mocks = [
   { id: "dg-pre-high1-r01", programId: "DG", title: "깊은생각 예비고1 입학 대비 1회", scope: "공통수학1·공통수학2", questionCount: 30, durationMinutes: 90, mode: "released" },
   { id: "dg-middle1-entry-r01", programId: "DG", title: "깊은생각 중1 시작반 입반 대비 1회", scope: "초5·초6 누적", questionCount: 30, durationMinutes: 70, mode: "released" },
   { id: "dg-middle1-entry-r02", programId: "DG", title: "깊은생각 중1 시작반 입반 대비 2회", scope: "초5·초6 누적", questionCount: 30, durationMinutes: 70, mode: "released" },
+  { id: "dg-middle1-entry-r03", programId: "DG", title: "깊은생각 중1 시작반 입반 대비 3회", scope: "초5·초6 누적", questionCount: 30, durationMinutes: 70, mode: "released" },
   { id: "dp-common1-v14-pilot", programId: "DP", title: "돌파 1회", scope: "중2·중3", questionCount: 30, durationMinutes: 150, mode: "released" }
 ];
 
 function promo(hash = "#academy=DG") {
   const nodes = new Map();
   const element = id => {
-    if (!nodes.has(id)) nodes.set(id, { innerHTML: "", textContent: "", dataset: {} });
+    if (!nodes.has(id)) nodes.set(id, { innerHTML: "", textContent: "", dataset: {}, style: { setProperty() {} }, addEventListener() {} });
     return nodes.get(id);
   };
   const context = vm.createContext({
@@ -29,6 +31,8 @@ function promo(hash = "#academy=DG") {
     HIGHSELECT_STANDARD_EXAM_POLICY: policy,
     HIGHSELECT_CATALOG: { exams: [] },
     HIGHSELECT_AVAILABLE_MOCKS: mocks,
+    HIGHSELECT_PROMO_NAV: navigation,
+    HIGHSELECT_COURSE_ADMISSIONS: require("../data/course-admissions.js"),
     HIGHSELECT_OFFICIAL_EXAM_SPECS: globalThis.HIGHSELECT_OFFICIAL_EXAM_SPECS,
     URL, URLSearchParams,
     location: { hash, href: "https://lete-on.gfieldacademy.net/highschool-selection/promo/" + hash },
@@ -61,40 +65,42 @@ test("DG middle1 is a separate elementary-scope course with no legacy release", 
   assert.equal(legacy.canSell, false);
 });
 
-test("DG academy list keeps middle1 rounds separate from pre-high1", () => {
+test("DG starts with separate course banners before showing actual rounds", () => {
   const { stage } = promo();
-  const middle = stage.match(/<section data-mock-course="middle1"[\s\S]*?<\/section>/)?.[0];
-  const high = stage.match(/<section data-mock-course="pre-high1"[\s\S]*?<\/section>/)?.[0];
-  assert.ok(middle);
-  assert.ok(high);
-  assert.match(middle, /exam=dg-middle1-entry-r01/);
-  assert.match(middle, /exam=dg-middle1-entry-r02/);
-  assert.doesNotMatch(middle, /exam=dg-pre-high1-r01/);
-  assert.match(high, /exam=dg-pre-high1-r01/);
-  assert.doesNotMatch(high, /exam=dg-middle1-entry/);
-  assert.equal((stage.match(/class="course-option" href="\.\.\/login/g) || []).length, 3);
+  assert.match(stage, /class="course-banner is-ready" href="#academy=DG&amp;course=middle1"/);
+  assert.match(stage, /class="course-banner is-ready" href="#academy=DG&amp;course=pre-high1"/);
+  assert.match(stage, /3회/);
+  assert.match(stage, /1회/);
+  assert.doesNotMatch(stage, /exam=/);
 });
 
-test("middle1 course detail offers both actual rounds and the official elementary duration", () => {
+test("middle1 course detail offers all three actual rounds and the official elementary duration", () => {
   const { stage } = promo("#academy=DG&course=middle1");
   const detail = stage.match(/<section class="course-detail"[\s\S]*?<\/section>/)?.[0];
   assert.ok(detail);
   assert.match(detail, /70분/);
-  assert.match(detail, /aria-label="회차별 응시"/);
+  assert.match(detail, /aria-labelledby="round-list-title"/);
   assert.match(detail, /exam=dg-middle1-entry-r01/);
   assert.match(detail, /exam=dg-middle1-entry-r02/);
-  assert.match(detail, />1회 응시</);
-  assert.match(detail, />2회 응시</);
+  assert.match(detail, /exam=dg-middle1-entry-r03/);
+  assert.match(detail, />1회</);
+  assert.match(detail, />2회</);
+  assert.match(detail, />3회</);
   assert.doesNotMatch(detail, /exam=dg-pre-high1-r01/);
+  assert.doesNotMatch(stage, /class="course-banner-grid"/);
+  assert.doesNotMatch(stage, /data-admission-jump/, "Do not show a jump to an absent admission section");
 });
 
-test("pre-high1 keeps its own scope and ordinary academy lists stay ungrouped", () => {
+test("each chosen course opens only its own rounds while academy view stays on course selection", () => {
   const high = promo("#academy=DG&course=pre-high1").stage.match(/<section class="course-detail"[\s\S]*?<\/section>/)?.[0];
   assert.match(high, /90분/);
   assert.match(high, /exam=dg-pre-high1-r01/);
   assert.doesNotMatch(high, /exam=dg-middle1-entry/);
   const other = promo("#academy=DP").stage;
-  assert.match(other, /exam=dp-common1-v14-pilot/);
-  assert.doesNotMatch(other, /data-mock-course=/);
+  assert.match(other, /class="course-banner is-ready" href="#academy=DP&amp;course=common1-basic"/);
+  assert.doesNotMatch(other, /exam=/);
   assert.doesNotMatch(other, /exam=dg-/);
+  const chosen = promo("#academy=DP&course=common1-basic").stage;
+  assert.match(chosen, /exam=dp-common1-v14-pilot/);
+  assert.doesNotMatch(chosen, /class="course-banner-grid"/);
 });

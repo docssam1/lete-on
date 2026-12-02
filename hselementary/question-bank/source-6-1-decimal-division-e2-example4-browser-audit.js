@@ -204,9 +204,9 @@ async function inspectActualRoute(browser, baseUrl, viewportName, viewport) {
       };
     }, view);
     const problem = await check("problem");
-    if (problem.itemCount !== 3 || problem.pageCount !== 3 || problem.diagramCount !== 3 || problem.sourceCount !== 3 || problem.solvedCount || problem.activeHidden || problem.inactiveHidden || problem.overflow || problem.clipped) fail(`실제 앱 / ${viewportName} / 문제: 3문항·3쪽·경계 또는 답 분리가 다릅니다 (${JSON.stringify(problem)}).`);
+    if (problem.itemCount !== 3 || problem.pageCount !== 2 || problem.diagramCount !== 3 || problem.sourceCount !== 3 || problem.solvedCount || problem.activeHidden || problem.inactiveHidden || problem.overflow || problem.clipped) fail(`실제 앱 / ${viewportName} / 문제: 3문항·2쪽·경계 또는 답 분리가 다릅니다 (${JSON.stringify(problem)}).`);
     await capture(page, `actual-${viewportName}-problem.png`, `실제 앱 / ${viewportName} / 문제`);
-    if (viewportName === "desktop") await captureA4(page, "actual-problem-a4.pdf", "실제 앱 / 문제 A4", 3);
+    if (viewportName === "desktop") await captureA4(page, "actual-problem-a4.pdf", "실제 앱 / 문제 A4", 2);
     await page.click("#solutionTab");
     await page.waitForTimeout(80);
     const answer = await check("answer");
@@ -254,7 +254,8 @@ async function inspectActualRoute(browser, baseUrl, viewportName, viewport) {
     await new Promise(resolve => server.close(resolve));
   }
   if (screenshots !== 40) fail(`화면 캡처가 ${screenshots}장입니다. 40장이어야 합니다.`);
-  if (pdfs !== 8 || renderedPdfPages !== 12) fail(`A4 PDF/렌더가 ${pdfs}/${renderedPdfPages}개입니다. 8/12이어야 합니다.`);
+  // 2026-11-30 원장님 기준: 문제는 언제나 다단 — 그림 문제 3개는 한 쪽에 2개씩 2쪽(예전 한 쪽에 1개씩 3쪽).
+  if (pdfs !== 8 || renderedPdfPages !== 11) fail(`A4 PDF/렌더가 ${pdfs}/${renderedPdfPages}개입니다. 8/11이어야 합니다.`);
   const summary = `${failures.length ? "실패" : "통과"}: 6-1-u3-e2-example-4 3문항×3난이도×PC1440/mobile390 문제·답, 이동 전후 점·선분·직각 표시·교집합·문제/답 좌표 동일·15px 글꼴·겹침/잘림·실제 앱 3문항 3쪽·A4 검사; 화면 ${screenshots}장, A4 ${pdfs}개, 렌더 ${renderedPdfPages}쪽\n${failures.join("\n")}\n`;
   fs.writeFileSync(path.join(outputDir, "audit-result.txt"), summary, "utf8");
   console.log(`결과 폴더: ${outputDir}`);

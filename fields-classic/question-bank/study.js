@@ -1,9 +1,10 @@
-import { CURRICULUM, typeById } from "./source-data.js?v=20261101b";
-import { unitParts, loadGoldenBell } from "./study-map.js?v=20261105b";
-import { PHASES, FIXED_LINES, voiceLine, pickOf, partPickOption, buildSessionSlides, sessionCount, sessionTypes, dailyTypes, unitTestTypes, DAILY_COUNT, UNIT_TEST_COUNT, slideLine, bellLabel, refOf, sheetLine, testResultLine, SHEET_BACK } from "./study-deck.js?v=20261105b";
-import { readRecord, saveRecord } from "./study-progress.js?v=20261029q";
+import { CURRICULUM, GM_PATH, typeById, bookById } from "./source-data.js?v=20261129r";
+import { unitParts, loadGoldenBell } from "./study-map.js?v=20261130a";
+import { sessionPrintHref, PHASES, FIXED_LINES, voiceLine, pickOf, partPickOption, buildSessionSlides, sessionCount, sessionTypes, dailyTypes, unitTestTypes, DAILY_COUNT, UNIT_TEST_COUNT, slideLine, bellLabel, refOf, sheetLine, testResultLine, SHEET_BACK } from "./study-deck.js?v=20261130b";
+import { readRecord, saveRecord, checkSession, loggedIn } from "./study-progress.js?v=20261117a";
 import { playCover, playEnd, enterSlide, bindPress, ringMarkup } from "./study-motion.js?v=20261105a";
-import { canStudy, lockPage } from "./fields-access.js?v=20261029q";
+import { canStudy, lockPage, canTeach } from "./fields-access.js?v=20261129c";
+import { planStatus, dayLabel } from "./study-plan.js?v=20261130b";
 import { setIcon } from "./ui-icons.js?v=20261105b";
 
 // 학생용 단원 공부 — 사이언스 랩 「스스로 공부하기」처럼 한 장씩 넘기는 덱이다(원장 2026-10-24: 「아래로 내려가며 공부하는 게 아니라」).
@@ -22,12 +23,19 @@ import { setIcon } from "./ui-icons.js?v=20261105b";
 //    → 오늘의 과제(칠판 글씨) → 앞 차시는 데일리 테스트 4문제 · 마지막 차시는 단원 평가 10문제(○✕ 진단 · 약점 유형)
 //    → (그 권의 마지막 단원 마지막 차시면) 권별 테스트 → 도착. 문제는 문제은행 학생 화면(index.html?picks=…&as=student&embed=1)을 장 안에 띄운다.
 // 주소: ?book=book-01&unit=0&part=1&s=장번호&student=…   (part 없으면 1차시)
+//  · 강사용 교안(&as=class, 원장 2026-11-10 「강사는 교안이 수업 흐름대로 되어야 하고」): 같은 차시 덱을 수업 화면으로 연다 — 차례가 학생 덱과 같다.
+//    회원 잠금 없음 · 기록을 남기지 않음(학생 이름 대신 「수업」) · 독쌤 음성과 저절로 넘어가기는 처음에 꺼 둠(말은 강사가 한다, 켤 수 있다)
+//    · 데일리 테스트·단원 평가는 채점표 없이 문제만 한 장씩(답은 강사가 「답 확인」을 누를 때) · 평가 전 약점 팝업 없음.
+//    · 모양과 구성도 학생 덱과 다르다(원장 2026-11-10 「학생용과는 디자인과 구성이 달라야지」): 섬 그림 액자·독쌤 그림 없이 종이색 교안 틀,
+//      왼쪽 「수업 차례」에 그 차시의 모든 장(누르면 그 장으로, 접을 수 있다), 머리줄에 「이 차시 교재 인쇄」「전체 화면」, 아래 줄에 지도 말.
+//      판서 옆 독쌤도 두지 않아 판서를 넓게 쓴다. 모양은 study.css 「강사용 교안」 블록(body.is-class).
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const student = params.get("student") || "DEMO";
+const classMode = params.get("as") === "class";
+const student = classMode ? "수업" : params.get("student") || "DEMO";
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const book = CURRICULUM.find((entry) => entry.id === params.get("book")) || CURRICULUM[0];
+const book = bookById(params.get("book")) || CURRICULUM[0];   // 2과정 권(COURSE2_CURRICULUM)도 연다
 const unitIndex = Math.min(Math.max(Number(params.get("unit")) || 0, 0), book.units.length - 1);
 const unit = book.units[unitIndex];
 const parts = sessionCount(unit);
@@ -35,11 +43,13 @@ const part = Math.min(Math.max(Number(params.get("part")) || 1, 1), parts);
 const lastUnit = unitIndex === book.units.length - 1;
 const seenKey = `fields-classic-study-seen:${student}:${book.id}:${unitIndex}`;
 const seen = (() => { try { return new Set(JSON.parse(localStorage.getItem(seenKey) || "[]")); } catch { return new Set(); } })();
-const prefKey = "fields-classic-study-pref";
-const pref = (() => { try { return { sound: true, paused: false, ...JSON.parse(localStorage.getItem(prefKey) || "{}") }; } catch { return { sound: true, paused: false }; } })();
+const prefKey = classMode ? "fields-classic-class-pref" : "fields-classic-study-pref";
+const PREF_START = classMode ? { sound: false, paused: true } : { sound: true, paused: false };
+const pref = (() => { try { return { ...PREF_START, ...JSON.parse(localStorage.getItem(prefKey) || "{}") }; } catch { return { ...PREF_START }; } })();
 const savePref = () => { try { localStorage.setItem(prefKey, JSON.stringify(pref)); } catch {} };
 
-const link = (page, entries) => `./${page}?${new URLSearchParams({ student, ...entries })}`;
+// 강사용 교안에서 여는 차시 덱·차시 고르기는 계속 수업용으로
+const link = (page, entries) => `./${page}?${new URLSearchParams({ student, ...entries, ...(classMode && ["study.html", "start.html"].includes(page) ? { as: "class" } : {}), ...(book.course && ["start.html", "similar.html"].includes(page) ? { course: String(book.course) } : {}) })}`;
 const phaseNo = (kind) => PHASES.findIndex(([id]) => id === kind) + 1;
 
 let slides = [{ kind: "cover" }];
@@ -63,7 +73,7 @@ const COUNTED = (slide) => !["cover", "end", "booktest"].includes(slide.kind);
 let allSessions = null;   // 차시마다의 장(다른 차시는 수행률 분모로만)
 function recordVisit() {
   const slide = slides[index];
-  if (!ready || !COUNTED(slide)) return;
+  if (classMode || !ready || !COUNTED(slide)) return;
   allSessions ||= Array.from({ length: parts }, (_, k) => (k + 1 === part ? slides : buildSessionSlides(book, unitIndex, k + 1, bellData)));
   const same = slides.filter((entry) => entry.kind === slide.kind);
   const id = `p${part}:${slide.kind}:${same.indexOf(slide)}`;
@@ -83,17 +93,20 @@ function recordVisit() {
 // 문제은행 학생 화면 주소. 화면에서 풀 때는 embed, 인쇄할 때는 새 창에서 print=1
 function sheetUrl(slide, { print = false } = {}) {
   // 공부하기는 답 확인 때 정답만 손글씨로, 오늘의 과제는 손글씨 정답 + 풀이
-  const base = { mode: "curriculum", book: book.id, build: "1", as: "student", ...(slide.kind === "board" ? { hand: "1" } : slide.kind === "homework" ? { hand: "solve" } : {}) };
+  const base = { mode: "curriculum", book: book.id, build: "1", as: "student", ...(slide.kind === "board" || slide.kind === "check" ? { hand: "1" } : slide.kind === "homework" ? { hand: "solve" } : {}) };
   let entries;
   if (slide.kind === "board") {
     const picks = slide.block.numbers.map(({ n, typeId, stage }) => pickOf(typeId, stage, refOf(slide.block, n), unitIndex, partPickOption(book.id, unitIndex, part))).join("|");
-    entries = { picks, title: `${book.label} ${unitIndex + 1}단원 · 본책 ${slide.block.label}` };
+    entries = { picks, title: `${book.label} ${unitIndex + 1}단원 · 교재 ${slide.block.label}` };
+  } else if (slide.kind === "check") {
+    // 2과정 개념 확인: 쉬움 · 교재와 같게 · 흔한 실수 세 문제(course2-concepts/<권>.js의 check)
+    entries = { picks: slide.check.map(([typeId, stage]) => pickOf(typeId, stage, "개념 확인", unitIndex, partPickOption(book.id, unitIndex, part))).join("|"), title: `${book.label} ${unitIndex + 1}단원 ${part}차시 · ${slide.title}` };
   } else if (slide.kind === "homework") {
     entries = { picks: todayTypes().map((typeId) => pickOf(typeId, "practice", "오늘의 과제", unitIndex, partPickOption(book.id, unitIndex, part))).join("|"), title: `${book.label} ${unitIndex + 1}단원 ${part}차시 · 오늘의 과제` };
   } else if (slide.kind === "daily") {
-    entries = { picks: dailyTypes(unit, part - 1).map((typeId) => pickOf(typeId, "practice", "데일리 테스트", unitIndex, partPickOption(book.id, unitIndex, part - 1))).join("|"), title: `${book.label} ${unitIndex + 1}단원 ${part - 1}차시 · 데일리 테스트`, test: "1", testId: dailyId };
+    entries = { picks: dailyTypes(unit, part - 1).map((typeId) => pickOf(typeId, "practice", "데일리 테스트", unitIndex, partPickOption(book.id, unitIndex, part - 1))).join("|"), title: `${book.label} ${unitIndex + 1}단원 ${part - 1}차시 · 데일리 테스트`, ...(classMode ? {} : { test: "1", testId: dailyId }) };
   } else {
-    entries = { picks: unitTestTypes(unit).map((typeId) => [typeId, "advanced", "단원 평가", unitIndex].join("~")).join("|"), title: `${book.label} ${unitIndex + 1}단원 평가`, test: "1", testId };
+    entries = { picks: unitTestTypes(unit).map((typeId) => [typeId, "advanced", "단원 평가", unitIndex].join("~")).join("|"), title: `${book.label} ${unitIndex + 1}단원 평가`, ...(classMode ? {} : { test: "1", testId }) };
   }
   // 표지는 장마다 붙이지 않고 「한 주 교재 인쇄」(처음 화면 단원 장)에서 한 번에 — 원장 2026-10-29 「표지와 같이 한 주차 교재가 같이」
   return link("index.html", { ...base, ...entries, ...(print ? { print: "1" } : { embed: "1", deck: "1" }) });
@@ -128,9 +141,9 @@ function bookTestMarkup() {
   return `<div class="sd-cover sd-booktest">
     <p class="sd-cover-kick">${esc(book.label)} 마무리 · ${book.units.length}단원을 다 공부했으면</p>
     <h1>${esc(book.label)} 권별 테스트</h1>
-    <p class="sd-cover-lead">원문 시험지 ${book.source.unitTestQuestions.length}문제를 풀고 ○✕로 채점하면 유형별로 진단해 주고, 약점 유형을 다시 공부해요.</p>
+    <p class="sd-cover-lead">${book.source.unitTestPaper ? "시험지 25문제를 풀고 「답안 확인 및 채점하기」로 채점해요." : `원문 시험지 ${book.source.unitTestQuestions.length}문제를 풀고 ○✕로 채점하면 유형별로 진단해 주고, 약점 유형을 다시 공부해요.`}</p>
     <ol class="sd-unit-results">${rows}</ol>
-    <a class="sd-btn primary" href="${esc(link("unit-test-viewer.html", { book: book.id }))}">권별 테스트 풀기 →</a>
+    <a class="sd-btn primary" href="${esc(book.source.unitTestPaper || link("unit-test-viewer.html", { book: book.id }))}">권별 테스트 풀기 →</a>
   </div>`;
 }
 
@@ -139,13 +152,16 @@ const PORTRAIT = { talk: "docssam-guide.webp", think: "docssam-thinking.webp", p
 // 휴대폰에서는 작은 전신 대신 동그란 얼굴(원장 2026-11-01 「사람이 작아지는 게 아니라 얼굴만 나오는 거잖아」) — 같은 틀로 자른 수학 독쌤 그림을 쓴다
 const FACE_PORTRAIT = { talk: "A1-mouth-closed.webp", think: "B2-puzzled-thinking.webp", praise: "B5-happy-thumbs-up.webp" };
 let lastLine = null;
+const preloadGuide = [...Object.values(PORTRAIT).map((n) => `./${n}`), ...Object.values(FACE_PORTRAIT).map((n) => `./assets/docssam-math/${n}`)].map((src) => { const img = new Image(); img.src = src; return img; });
 // spoken: 말풍선 글과 다르게 읽을 때(단원 평가 결과 — 약한 유형 이름은 말풍선에만)
 function say(text, mood = "talk", voiceId = null, spoken = text) {
   lastLine = [spoken, mood, voiceId];
   $("guideSay").textContent = text;
   $("talk").dataset.mood = mood;
-  $("walkerImg").src = `./${PORTRAIT[mood] || PORTRAIT.talk}`;
-  $("walkerFace").src = `./assets/docssam-math/${FACE_PORTRAIT[mood] || FACE_PORTRAIT.talk}`;
+  // 같은 그림이면 src를 다시 넣지 않는다(다시 넣으면 한 번 비었다가 그려져 깜빡였다) — 그림은 처음에 미리 받아 둔다(preloadGuide)
+  const body = `./${PORTRAIT[mood] || PORTRAIT.talk}`, face = `./assets/docssam-math/${FACE_PORTRAIT[mood] || FACE_PORTRAIT.talk}`;
+  if ($("walkerImg").getAttribute("src") !== body) $("walkerImg").src = body;
+  if ($("walkerFace").getAttribute("src") !== face) $("walkerFace").src = face;
   presenter?.mood(mood);
   const bubble = $("talk");
   bubble.classList.remove("new"); void bubble.offsetWidth; bubble.classList.add("new");
@@ -211,6 +227,17 @@ function speak(text, voiceId = null) {
   });
 }
 function paintGuideButtons() {
+  // 강사용 교안: 그림 단추(소리·↺·▶/⏸)가 판서의 멈추기·처음부터와 비슷해 보여 글로 쓴다(원장 2026-11-11 「정리」)
+  if (classMode) {
+    $("voiceBtn").textContent = pref.sound ? "음성 켜짐" : "음성 꺼짐";
+    $("voiceBtn").setAttribute("aria-pressed", String(pref.sound));
+    $("againBtn").textContent = "다시 듣기";
+    $("pauseBtn").textContent = pref.paused ? "자동 넘김 꺼짐" : "자동 넘김 켜짐";
+    $("pauseBtn").setAttribute("aria-label", pref.paused ? "다음 장으로 저절로 넘어가기 켜기" : "저절로 넘어가기 끄기");
+    $("pauseBtn").title = $("pauseBtn").getAttribute("aria-label");
+    $("pauseBtn").setAttribute("aria-pressed", String(!pref.paused));
+    return;
+  }
   setIcon($("voiceBtn"), pref.sound ? "soundOn" : "soundOff", "16px");
   $("voiceBtn").setAttribute("aria-pressed", String(pref.sound));
   setIcon($("pauseBtn"), pref.paused ? "play" : "pause", "16px");
@@ -337,6 +364,48 @@ function gestureFor(text, mood) {
   if (/봐요|보세요|여기|이제|먼저|짜잔/.test(t)) return ["point", "present", 800];
   return null;
 }
+// 입 모양(반·크게·오)과 눈 감기를 A1(입 다문 그림)에 맞춘 조각으로 — 얼굴 칸에서 가장 잘 겹치는 자리를 찾고, 맞춘 뒤 달라진 곳만 흐린 타원으로 오린다
+const PRESENTER_PATCHES = { half: "mouth", open: "mouth", o: "mouth", blink: "eyes" };
+async function buildPatches(imgs, bob, patches) {
+  try {
+    await Promise.all([...imgs.values()].map((img) => img.decode()));
+    const W = 475, H = 720;
+    const pixels = (img) => { const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0, W, H); return g.getImageData(0, 0, W, H).data; };
+    const lum = (d, x, y) => { const o = (y * W + x) * 4; return d[o] * 0.3 + d[o + 1] * 0.59 + d[o + 2] * 0.11; };
+    const base = pixels(imgs.get(FACES.closed));
+    for (const [key, part] of Object.entries(PRESENTER_PATCHES)) {
+      const img = imgs.get(FACES[key]);
+      const other = pixels(img);
+      let best = [0, 0, Infinity];
+      for (let dy = -10; dy <= 10; dy += 1) for (let dx = -10; dx <= 10; dx += 1) {
+        let sum = 0;
+        for (let y = 90; y < 220; y += 3) for (let x = 150; x < 300; x += 3) sum += Math.abs(lum(base, x, y) - lum(other, x + dx, y + dy));
+        if (sum < best[2]) best = [dx, dy, sum];
+      }
+      const [dx, dy] = best;
+      const [y0, y1] = part === "mouth" ? [150, 212] : [95, 172];
+      let minX = Infinity, maxX = -1, minY = Infinity, maxY = -1;
+      for (let y = y0; y < y1; y += 1) for (let x = 150; x < 300; x += 1) {
+        if (Math.abs(lum(base, x, y) - lum(other, x + dx, y + dy)) > 40) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
+      }
+      if (maxX < 0) continue;
+      const pad = 7;
+      const canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = H; canvas.className = "sd-pres-patch";
+      const g = canvas.getContext("2d");
+      g.filter = `blur(${pad / 2}px)`;
+      g.fillStyle = "#000";
+      g.beginPath();
+      g.ellipse((minX + maxX) / 2, (minY + maxY) / 2, (maxX - minX) / 2 + pad, (maxY - minY) / 2 + pad, 0, 0, Math.PI * 2);
+      g.fill();
+      g.filter = "none";
+      g.globalCompositeOperation = "source-in";
+      g.drawImage(img, -dx, -dy, W, H);
+      bob.append(canvas);
+      patches.set(key, canvas);
+    }
+  } catch {}
+}
 let presenter = null;
 function makePresenter() {
   const aside = document.createElement("aside");
@@ -345,9 +414,24 @@ function makePresenter() {
   // 그림을 미리 다 불러 둔다(바꿔 낄 때 깜빡이지 않게)
   aside.innerHTML = `<span class="sd-pres-shadow"></span><div class="sd-pres-act"><div class="sd-pres-bob">${Object.values(FACES).map((name) => `<img src="${FACE(name)}" data-face="${name}" alt="" width="475" height="720" decoding="async" />`).join("")}</div></div>`;
   const act = aside.querySelector(".sd-pres-act");
+  const bob = aside.querySelector(".sd-pres-bob");
   const imgs = new Map([...aside.querySelectorAll("img")].map((img) => [img.dataset.face, img]));
-  let shown = "";
-  const show = (key) => { const name = FACES[key] || key; if (name === shown) return; imgs.get(shown)?.classList.remove("on"); imgs.get(name)?.classList.add("on"); shown = name; };
+  // 입·눈 조각(원장 2026-11-17 「그래도 캐릭터가 깜빡인다」): 10장은 입만 다른 게 아니라 몸 전체가 조금씩 달라(입 벌린 그림은 20%가 다름)
+  // 말할 때 0.08초마다 통째로 바꿔 끼우면 몸이 떨렸다. 입 모양·눈 감기는 A1 위에 맞춰 옮긴(±10px) 입·눈 둘레만 오려 얹는다(buildPatches).
+  // 조각이 준비되기 전에는 예전처럼 통째로 바꾼다. 몸짓(가리킴·갸웃·칭찬)은 자세가 바뀌는 것이라 통째로 그대로.
+  const patches = new Map();
+  let shown = "", shownPatch = "";
+  // 자세가 다른 그림(B1~B5: 가리킴·갸웃·칭찬·격려·엄지)으로 통째로 바꾸지 않는다(원장 2026-11-18 「왜 같은 장면에서 다른 장면이 나오지?」 —
+  // 말 첫머리·가만히 있을 때마다 다른 자세 그림이 끼어들어 한 장면 안에서 사람이 바뀐 것처럼 보였다). 늘 A1 한 자세 + 입·눈 조각, 몸짓은 CSS 움직임만.
+  const POSE_KEYS = new Set(["point", "think", "smile", "cheer", "thumbs"]);
+  const show = (key) => {
+    if (POSE_KEYS.has(key)) key = "closed";
+    const patch = patches.has(key) ? key : "";
+    const name = patch ? FACES.closed : (FACES[key] || key);
+    if (name !== shown) { imgs.get(shown)?.classList.remove("on"); imgs.get(name)?.classList.add("on"); shown = name; }
+    if (patch !== shownPatch) { patches.get(shownPatch)?.classList.remove("on"); patches.get(patch)?.classList.add("on"); shownPatch = patch; }
+  };
+  buildPatches(imgs, bob, patches);
   let mood = "talk", talk = null, gesture = null, gestureUntil = 0, lastText = "";
   let mouthTimer = 0, blinkTimer = 0, idleTimer = 0, calmTimer = 0, blinking = false, settled = "closed";
   const kick = (motion) => { if (!motion || reducedMotion) return; delete act.dataset.motion; void act.offsetWidth; act.dataset.motion = motion; };
@@ -434,7 +518,7 @@ function makePresenter() {
 // ── 덱 안의 우리 게임 ──────────────────────────────────────
 let nativeGame = null;
 const loadedCss = new Set();
-async function mountNative(slide, intro = Promise.resolve()) {
+async function mountNative(slide, intro = Promise.resolve(), atEnd = false) {
   const game = slide.native;
   if (!loadedCss.has(game.css)) {
     loadedCss.add(game.css);
@@ -449,12 +533,18 @@ async function mountNative(slide, intro = Promise.resolve()) {
   let host = wrap;
   // 판서 오른쪽에 독쌤 + 손그림 판서 틀(&look=plain이면 예전 모양)
   if (LOOK && game.board) {
-    wrap.classList.add("has-presenter", `look-${LOOK}`);
+    wrap.classList.add(`look-${LOOK}`);
     host = document.createElement("div");
     host.className = "sd-board-host";
-    presenter = makePresenter();
-    wrap.append(host, presenter.el);
-    document.body.classList.add("has-presenter");
+    wrap.append(host);
+    // 강사용 교안은 강사가 설명하므로 독쌤을 세우지 않고 판서를 넓게 쓴다
+    // 그림 논증(2과정)은 오른쪽에 「따져 보기」 칸이 있어 독쌤을 세우지 않는다(presenter: false)
+    if (!classMode && game.presenter !== false) {
+      wrap.classList.add("has-presenter");
+      presenter = makePresenter();
+      wrap.append(presenter.el);
+      document.body.classList.add("has-presenter");
+    }
   }
   $("slideBody").replaceChildren(wrap);
   nativeGame = mod[game.mount](host, {
@@ -462,7 +552,9 @@ async function mountNative(slide, intro = Promise.resolve()) {
     // 장 안내 말(intro)이 끝난 뒤에 말한다 — 판서 첫 말이 안내 말을 끊거나 겹치지 않게
     // 게임은 id 없이 말한다 → 글로 id를 만들어 녹음을 찾는다(목록: tools/export-study-voice.mjs). 녹음이 없으면 기기 음성
     say: async (text, mood, voiceId) => { await intro; if (slides[index] !== slide) return; return say(text, mood, voiceId || (slide.kind === "game" && text ? voiceLine("game", text).id : null)); },
-    board: game.board, lesson: slide.lesson,
+    board: game.board, lesson: slide.lesson, ...(game.tool ? { tool: game.tool } : {}), ...(game.src ? { src: game.src } : {}),
+    // 판서는 덱 아래 「다음 / 뒤로」로 장면을 넘긴다(판서 안 ‹ › 는 뺌 — 원장 2026-11-11 「화살표와 다음의 용도 때문에 헷갈려」)
+    ...(game.board ? { deckNav: true, atEnd, onStep: () => { if (slides[index] === slide) setNextLabel(); } } : {}),
     onDone: () => { if (slide.kind === "game") gameFinished(); if (game.doneSay !== null) { const done = game.doneSay ? voiceLine("game", game.doneSay) : FIXED_LINES.nativeDone; say(done.text, "praise", done.id); } auto(game.board ? 4000 : 2200); }
   });
   fitObserver.observe(wrap, { childList: true, subtree: true });
@@ -474,13 +566,26 @@ function disposeNative() {
 }
 // 작은 가로 화면(원장 2026-10-26 「한 화면에 가득 차야지」): 게임판이 칸보다 크면 아래로 내리지 않고 통째로 줄여 한 화면에 넣는다
 const fitObserver = new MutationObserver(() => requestAnimationFrame(fitNative));
+// 칸보다 작으면 키운다(원장 2026-11-10 「게임하기나 문제 풀기 그림 확대 잘 안 보여」 — 넓은 화면에서 게임판·판서가 가운데 작게 떠 있었다):
+// 넘치지 않는 가장 큰 배율(0.4~1.7)을 반씩 나눠 찾는다. 창(iframe)으로 도는 게임(연습 공방)은 창 안에서 스스로 맞추므로 건드리지 않는다.
+const NATIVE_MIN = 0.4, NATIVE_MAX = 1.7;   // 가로로 든 휴대폰은 0.55로도 넘쳤다
 function fitNative() {
   const body = $("slideBody"), host = body.querySelector(":scope > .sd-native");
-  if (!host || !["game", "concept"].includes(slides[index]?.kind)) return;   // 판서(개념)도 칸보다 크면 줄인다
-  host.style.zoom = "";
+  if (!host || !["game", "concept"].includes(slides[index]?.kind)) return;   // 판서(개념)도 칸에 맞춘다
+  if (host.querySelector(":scope > iframe")) { host.style.zoom = ""; host.style.minHeight = ""; return; }
   const cs = getComputedStyle(body), avail = body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  const need = host.scrollHeight;
-  if (need > avail + 2) host.style.zoom = String(Math.max(0.4, Math.floor((avail / need) * 100) / 100));   // 가로로 든 휴대폰은 0.55로도 넘쳤다
+  host.style.setProperty("transition", "none", "important");   // 배율을 바꾸자마자 재므로 전환이 걸리면 옛 크기를 읽는다
+  host.style.minHeight = "0";   // 칸 높이만큼 늘어나 있으면(min-height 100%) 내용 높이를 잴 수 없다
+  host.classList.add("is-fitting");   // 재는 동안 독쌤 몸짓이 칸 밖으로 나간 것은 넘침으로 치지 않는다(study.css)
+  // scrollHeight·scrollWidth는 배율을 뺀 값 → 보이는 높이 = scrollHeight × 배율. 가로는 배율만큼 좁아진 칸에서 넘치는지 본다
+  const fits = (z) => { host.style.zoom = String(z); return host.scrollHeight * z <= avail + 1 && host.scrollWidth <= host.clientWidth + 1; };
+  let lo = NATIVE_MIN, hi = NATIVE_MAX;
+  if (fits(1)) lo = 1; else hi = 1;
+  for (let step = 0; step < 7; step += 1) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+  const zoom = Math.floor(lo * 100) / 100;
+  host.style.zoom = zoom === 1 ? "" : String(zoom);
+  host.classList.remove("is-fitting");
+  host.style.minHeight = `${Math.floor(avail / zoom)}px`;   // 배율을 건 뒤에도 칸 높이를 채워 가운데 맞춤이 그대로 되게(% 는 칸 높이로 풀리지 않아 내용이 위에 붙었다 — 원장 2026-11-23 「다 위로 정렬」)
 }
 addEventListener("resize", () => requestAnimationFrame(fitNative));
 
@@ -489,17 +594,21 @@ function renderHead() {
   document.title = `${book.label} ${unitIndex + 1}단원 ${part}차시 · ${unit.label}`;
   $("eyebrow").textContent = `${book.label} ${unitIndex + 1}단원 · ${part}차시`;
   $("unitTitle").textContent = unit.label;
-  $("studentName").textContent = student;
+  $("studentName").textContent = classMode ? "강사용 교안" : student;
+  $("backLink").setAttribute("aria-label", classMode ? "차시 고르기로" : "단원 고르기로");
   $("backLink").href = link("start.html", { book: book.id, unit: String(unitIndex) });
 }
 // ── 그림 세계: 섬 다섯 개(그림 1672×941 안의 자리, %) ──
 // 그림의 다섯 터(아래 왼쪽 → 위 오른쪽). 그림을 바꾸면 이 자리를 다시 잰다.
 const ISLANDS = [[15, 78], [35.5, 55], [52, 38.5], [73.5, 33.5], [87.6, 15.5]];
-const STATIONS = [["daily", "데일리 테스트"], ["concept", "개념 배우기"], ["game", "게임하기"], ["bell", "워밍업"], ["board", "공부하기"], ["homework", "오늘의 과제"], ["test", "단원 평가"], ["booktest", "권별 테스트"], ["end", "도착"]];
+const STATIONS = [["daily", "데일리 테스트"], ["concept", "개념 배우기"], ["game", "게임하기"], ["bell", "워밍업"], ["check", "개념 확인"], ["board", "공부하기"], ["homework", "오늘의 과제"], ["test", "단원 평가"], ["booktest", "권별 테스트"], ["end", "도착"]];
 // 데일리 테스트·단원 평가·권별 테스트는 그 차시에 있을 때만(2차시부터 맨 앞에 지난 차시 데일리, 마지막 차시 끝에 단원 평가)
 const OPTIONAL = ["daily", "test", "booktest"];
 const expectedOptional = (kind) => kind === "daily" ? part > 1 : kind === "test" ? part >= parts : false;
-const visibleStations = () => STATIONS.filter(([kind]) => !OPTIONAL.includes(kind) ? true : ready ? slides.some((slide) => slide.kind === kind) : expectedOptional(kind));
+// 2과정은 워밍업 대신 개념 확인(개념 꾸러미 ⑥), 1과정은 개념 확인 없이 워밍업
+// 2과정 권은 워밍업 원본이 있는 차시(G4 등 골든벨 자료가 있는 권)만 워밍업 칸을 보인다
+const courseShown = (kind) => kind === "bell" ? !book?.course || (ready && slides.some((slide) => slide.kind === "bell")) : kind === "check" ? Boolean(book?.course) && (!ready || slides.some((slide) => slide.kind === "check")) : true;
+const visibleStations = () => STATIONS.filter(([kind]) => courseShown(kind) && (!OPTIONAL.includes(kind) ? true : ready ? slides.some((slide) => slide.kind === kind) : expectedOptional(kind)));
 const stationOf = (slide) => Math.max(0, visibleStations().findIndex(([kind]) => kind === slide.kind));
 function renderSigns() {
   const slide = slides[index];
@@ -529,11 +638,12 @@ function placeWorld() {
 addEventListener("resize", () => placeWorld());
 
 function slideTitle(slide) {
-  if (slide.kind === "board") return `본책 ${slide.block.label}`;
+  if (slide.kind === "board") return `교재 ${slide.block.label}`;
   if (slide.kind === "homework") return `${unitIndex + 1}단원 ${part}차시 · ${todayTypes().length}문제`;
   if (slide.kind === "daily") return `${unitIndex + 1}단원 ${part - 1}차시 복습 · ${DAILY_COUNT}문제`;
   if (slide.kind === "test") return `${unitIndex + 1}단원 평가 · ${UNIT_TEST_COUNT}문제`;
   if (slide.kind === "booktest") return `${book.label} 권별 테스트`;
+  if (slide.kind === "check") return `${slide.lesson.title} · ${slide.check.length}문제`;
   return slide.kind === "game" ? slide.title : slide.lesson.title;
 }
 function slideHead(slide) {
@@ -541,38 +651,39 @@ function slideHead(slide) {
   const label = slide.kind === "bell" ? bellLabel(slide) : PHASES[phaseNo(slide.kind) - 1][1];
   const title = slideTitle(slide);
   // 게임은 건너뛸 수 있다(원장 2026-10-29 「게임은 넘어갈 수 있고」) — 이어진 게임 장을 다 넘어 워밍업으로
-  const skip = slide.kind === "game" ? `<button type="button" class="sd-skip" data-act="skip-games">게임 건너뛰기 ›</button>` : "";
+  // 판서는 「다음 장면」으로 한 장면씩 넘기고, 통째로 넘기려면 「건너뛰기」(원장 2026-11-11 「건너뛰기로 이름 바꿔」)
+  const skip = slide.kind === "concept" && slide.native?.board ? `<button type="button" class="sd-skip" data-act="skip-board">건너뛰기 ›</button>` : "";
   const print = WORK_KINDS.includes(slide.kind) ? `<a class="sd-skip sd-print" href="${esc(sheetUrl(slide, { print: true }))}" target="_blank" rel="noopener">인쇄해서 풀기</a>` : "";
   return `<p class="sd-kick"><span class="sd-kick-no">${stationOf(slide) + 1}</span>${label}${slide.of ? ` <em>${slide.of}</em>` : ""}<span id="slidePage" class="sd-page"></span>${skip}</p><h2>${esc(title)}</h2>${print}`;
 }
 // 표지 공부 순서: 데일리 테스트·단원 평가·권별 테스트는 그 차시에 있는 것만
-const planPhases = (counts) => PHASES.filter(([kind]) => !OPTIONAL.includes(kind) || (ready ? counts[kind] : expectedOptional(kind)));
+const planPhases = (counts) => PHASES.filter(([kind]) => courseShown(kind) && (!OPTIONAL.includes(kind) || (ready ? counts[kind] : expectedOptional(kind))));
 function coverMarkup() {
   const counts = {
     concept: slides.filter((s) => s.kind === "concept").length,
     game: slides.filter((s) => s.kind === "game").length,
     bell: slides.filter((s) => s.kind === "bell").reduce((sum, s) => sum + s.lesson.original.items.length, 0),
+    check: slides.filter((s) => s.kind === "check").reduce((sum, s) => sum + s.check.length, 0),
     board: slides.filter((s) => s.kind === "board").reduce((sum, s) => sum + s.block.numbers.length, 0),
     homework: slides.some((s) => s.kind === "homework") ? todayTypes().length : 0,
     daily: slides.some((s) => s.kind === "daily") ? DAILY_COUNT : 0,
     test: slides.some((s) => s.kind === "test") ? UNIT_TEST_COUNT : 0,
     booktest: slides.some((s) => s.kind === "booktest") ? book.source.unitTestQuestions.length : 0
   };
-  const note = { concept: `${counts.concept}개 개념`, game: `${counts.game}개 게임`, bell: `${counts.bell}문제`, board: `본책 ${counts.board}문제`, homework: `${counts.homework}문제 · 집에서`, daily: `${counts.daily}문제 · ○✕`, test: `${counts.test}문제 · ○✕ 진단`, booktest: `${counts.booktest}문제` };
+  const note = { concept: `${counts.concept}개 개념`, game: `${counts.game}개 게임`, bell: `${counts.bell}문제`, check: `${counts.check}문제`, board: `교재 ${counts.board}문제`, homework: `${counts.homework}문제 · 집에서`, daily: `${counts.daily}문제 · ○✕`, test: `${counts.test}문제 · ○✕ 진단`, booktest: `${counts.booktest}문제` };
   return `<div class="sd-cover">
-    <p class="sd-cover-kick">${esc(book.label)} ${unitIndex + 1}단원 · ${part}차시${parts > 1 ? ` <small>(${parts}차시 중)</small>` : ""}</p>
+    <p class="sd-cover-kick">${esc(book.label)} ${unitIndex + 1}단원 · ${part}차시${classMode ? " 교안" : ""}${parts > 1 ? ` <small>(${parts}차시 중)</small>` : ""}</p>
     <h1>${esc(unit.label)}</h1>
-    <p class="sd-cover-lead">섬을 따라 한 곳씩 가 봐요.</p>
+    <p class="sd-cover-lead">${classMode ? "왼쪽 수업 차례대로 진행해요. 차례를 누르면 그 장으로 바로 가요." : "섬을 따라 한 곳씩 가 봐요."}</p>
     <ol class="sd-plan" style="--n:${planPhases(counts).length}">${planPhases(counts).map(([kind, label], k) => `<li class="${ready && !counts[kind] ? "is-empty" : ""}"><b>${k + 1}</b><span>${label}</span><small>${ready ? counts[kind] ? note[kind] : "준비 중" : "불러오는 중…"}</small></li>`).join("")}</ol>
-    <button type="button" class="sd-btn primary sd-start" data-act="next" ${ready ? "" : "disabled"}>출발하기 →</button>
-  </div>`;
+  </div>`;   // 표지 가운데 「출발하기」 단추는 뺐다 — 아래 줄 단추 하나로(원장 2026-11-17 「출발하기 버튼 하나만 통일해줘」)
 }
 function boardMarkup(block) {
-  return `<p class="sd-board-help">본책을 펴서 <b>${esc(block.label)}</b> 문제를 풀어요. 모르는 번호를 누르면 같은 유형의 비슷한 문제가 나와요.</p>
+  return `<p class="sd-board-help">교재를 펴서 <b>${esc(block.label)}</b> 문제를 풀어요. 모르는 번호를 누르면 같은 유형의 유사문제가 나와요.</p>
     <div class="sd-numbers">${block.numbers.map(({ n, typeId, stage }) => {
       const ref = refOf(block, n);
       const key = `${block.section}${block.group}-${n}`;
-      return `<button type="button" class="sd-number${seen.has(key) ? " is-seen" : ""}" data-key="${key}" data-type="${esc(typeId)}" data-stage="${stage}" data-ref="${esc(ref)}" aria-label="${esc(ref)} 비슷한 문제">${n}</button>`;
+      return `<button type="button" class="sd-number${seen.has(key) ? " is-seen" : ""}" data-key="${key}" data-type="${esc(typeId)}" data-stage="${stage}" data-ref="${esc(ref)}" aria-label="${esc(ref)} 유사문제">${n}</button>`;
     }).join("")}</div>
     <p class="sd-board-note">○ 표시는 한 번 눌러 본 번호예요. 다 풀었으면 다음으로 가요.</p>`;
 }
@@ -582,10 +693,21 @@ function tallyMarkup(result, lastPart) {
   const items = [
     ["개념", n("concept"), "개"], ["게임", n("game"), "판"],
     ["워밍업", slides.filter((s) => s.kind === "bell").reduce((sum, s) => sum + s.lesson.original.items.length, 0), "문제"],
-    ["본책", slides.filter((s) => s.kind === "board").reduce((sum, s) => sum + s.block.numbers.length, 0), "문제"]
+    ["개념 확인", slides.filter((s) => s.kind === "check").reduce((sum, s) => sum + s.check.length, 0), "문제"],
+    ["교재", slides.filter((s) => s.kind === "board").reduce((sum, s) => sum + s.block.numbers.length, 0), "문제"]
   ].filter(([, v]) => v);
   return `<div class="sd-tally">${result ? `<figure class="sd-tally-ring">${ringMarkup(result.right, result.total)}<figcaption>${lastPart ? "단원 평가" : "데일리 테스트"}</figcaption></figure>` : ""}
     <dl>${items.map(([label, v, u]) => `<div><dt>${label}</dt><dd><b data-count="${v}">${v}</b>${u}</dd></div>`).join("")}</dl></div>`;
+}
+// 도착 장: 진도표가 있으면 다음 공부 날을 한 줄로(원장 2026-11-10 설계 — 차시가 끝나면 다음에 언제 하는지 알려 준다). 강사용 교안에는 없다
+function nextDayMarkup() {
+  if (classMode) return "";
+  const plan = readRecord(student, "plan", "main");
+  if (!plan?.start || !plan.from) return "";
+  try {
+    const status = planStatus(GM_PATH, plan, (bookId, unit) => readRecord(student, "week", `${bookId}-u${unit}`));
+    return status.nextDate && status.state !== "done" ? `<p class="sd-end-next">다음 공부는 <b>${esc(dayLabel(status.nextDate))}</b>이에요.</p>` : "";
+  } catch { return ""; }
 }
 function endMarkup() {
   const lastPart = part >= parts;
@@ -597,13 +719,14 @@ function endMarkup() {
       : `<a class="sd-btn primary" href="${esc(link("unit-test-viewer.html", { book: book.id }))}">${esc(book.label)} 권별 테스트 ›</a>`;
   return `<div class="sd-cover sd-end">
     <span class="sd-medal" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M13 25 L21 33 L36 16" /></svg></span>
-    <h1>${lastPart ? `${unitIndex + 1}단원 공부를 마쳤어요!` : `${unitIndex + 1}단원 ${part}차시를 마쳤어요!`}</h1>
+    <h1>${classMode ? `${unitIndex + 1}단원 ${part}차시 수업을 마쳤어요` : lastPart ? `${unitIndex + 1}단원 공부를 마쳤어요!` : `${unitIndex + 1}단원 ${part}차시를 마쳤어요!`}</h1>
     <p class="sd-cover-lead">${esc(unit.label)}</p>
     ${tallyMarkup(result, lastPart)}
+    ${nextDayMarkup()}
     <div class="sd-end-actions">
       ${nextLink}
-      <a class="sd-btn" href="${esc(link("my-study.html", { book: book.id }))}">내 학습 상황</a>
-      <a class="sd-btn" href="${esc(link("start.html", { book: book.id }))}">단원 고르기</a>
+      ${classMode ? "" : `<a class="sd-btn" href="${esc(link("my-study.html", { book: book.id }))}">내 학습 상황</a>`}
+      <a class="sd-btn" href="${esc(link("start.html", { book: book.id }))}">${classMode ? "차시 고르기" : "단원 고르기"}</a>
       <button type="button" class="sd-btn" data-act="restart">처음부터 다시 하기</button>
     </div>
   </div>`;
@@ -611,7 +734,7 @@ function endMarkup() {
 // 독쌤 말 { id, text } — id가 있으면 독쌤 복제 음성(없으면 기기 음성)
 const lineFor = (slide) => slide.kind === "cover" && !ready ? FIXED_LINES.loading : slideLine(slide, { book, unitIndex, part, hasConcept: slides.some((entry) => entry.kind === "concept") });
 
-const WORK_KINDS = ["board", "homework", "daily", "test"];
+const WORK_KINDS = ["board", "homework", "daily", "test", "check"];
 function show({ atEnd = false } = {}) {
   cancelAuto(); closeSheet(false); closeGate();
   const slide = slides[index];
@@ -634,19 +757,20 @@ function show({ atEnd = false } = {}) {
   if (slide.kind === "cover" && ready && !coverPlayed) { coverPlayed = true; playCover($("slideBody").querySelector(".sd-cover")); }
   if (slide.kind === "end") playEnd($("slideBody").querySelector(".sd-end"));
   shownIndex = index;
-  if (native) mountNative(slide, intro).catch(() => { $("slideBody").innerHTML = '<p class="sd-wait">불러오지 못했어요. 새로고침해 주세요.</p>'; });
+  if (native) mountNative(slide, intro, atEnd).catch(() => { $("slideBody").innerHTML = '<p class="sd-wait">불러오지 못했어요. 새로고침해 주세요.</p>'; });
   $("prevBtn").disabled = index === 0;
   $("firstBtn").disabled = index === 0;
   $("nextBtn").disabled = !ready || index === slides.length - 1;
-  // 게임 장에서는 게임 안의 「다음 문제」 하나만(원장 2026-11-01 「다음 버튼이 2개라 불편해」) — 다 하면 다시 보인다. 그만두려면 머리줄 「게임 건너뛰기」
-  $("nextBtn").hidden = slide.kind === "game" && !gamesDone.has(index);
+  // 게임 장도 아래 단추는 늘 보인다(원장 2026-11-18 「공부하기로 화면이 안 넘어가는 것 같아」 — 게임을 다 할 때까지 「다음」을 숨겨 두어
+  // 머리줄의 작은 「게임 건너뛰기」를 못 찾으면 멈춘 것처럼 보였다). 게임을 마치기 전에는 「게임 건너뛰기 →」, 마치면 「다음 →」(setNextLabel)
+  $("nextBtn").hidden = false;
   sheetAt = null;
   setNextLabel();
   $("count").textContent = `${index + 1} / ${slides.length}`;
   renderSigns();
-  placeWorld();
+  if (classMode) renderOutline(); else placeWorld();
   recordVisit();
-  if (ready && ["test", "booktest"].includes(slide.kind)) openGate(slide);
+  if (ready && !classMode && ["test", "booktest"].includes(slide.kind)) openGate(slide);
   const url = new URL(location.href);
   url.searchParams.set("s", String(index + 1));
   history.replaceState(null, "", url);
@@ -663,20 +787,25 @@ function go(target, options) {
 let sheetAt = null;
 const sheetHasNext = () => WORK_KINDS.includes(slides[index]?.kind) && sheetAt && sheetAt.at < sheetAt.steps - 1;
 const sheetHasPrev = () => WORK_KINDS.includes(slides[index]?.kind) && sheetAt && sheetAt.at > 0;
+const boardSteps = () => slides[index]?.kind === "concept" && nativeGame?.step ? nativeGame : null;   // 덱 안 판서(장면을 덱 단추로 넘긴다)
 function setNextLabel() {
   const slide = slides[index];
-  const grade = sheetAt && ["daily", "test"].includes(slide?.kind) && sheetAt.at === sheetAt.steps - 2;
-  $("nextBtn").querySelector(".sd-next-text").textContent = slide?.kind === "cover" ? "출발하기 →" : sheetHasNext() ? (grade ? "채점하러 가기 →" : "다음 문제 →") : "다음 →";
+  const board = boardSteps();
+  $("prevBtn").textContent = board?.hasPrev() ? "‹ 앞 장면" : "‹ 뒤로";
+  const grade = !classMode && sheetAt && ["daily", "test"].includes(slide?.kind) && sheetAt.at === sheetAt.steps - 2;
+  $("nextBtn").querySelector(".sd-next-text").textContent = gameOpen() ? "게임 건너뛰기 →" : slide?.kind === "cover" ? (classMode ? "수업 시작 →" : "출발하기 →") : sheetHasNext() ? (grade ? "채점하러 가기 →" : "다음 문제 →") : board?.hasNext() ? "다음 장면 →" : "다음 →";
 }
 function sheetGo(go) { document.getElementById("workFrame")?.contentWindow?.postMessage({ type: "fc-study", cmd: "oneup", go }, location.origin); }
 const gamesDone = new Set();
-function gameFinished() { gamesDone.add(index); $("nextBtn").hidden = false; }
-function next() {
+function gameFinished() { gamesDone.add(index); setNextLabel(); }
+const gameOpen = () => slides[index]?.kind === "game" && !gamesDone.has(index) && !slides[index].native?.tool;   // 체험(2과정 직접 해 보기)은 끝이 없어 늘 「다음」
+function next(event) {
   cancelAuto();
-  if (slides[index]?.kind === "game" && !gamesDone.has(index)) return;   // 키보드 → 도 게임 중에는 게임 안에서
+  if (gameOpen()) { if (event?.type === "click") skipGames(); return; }   // 키보드 → 는 게임 안에서 쓰므로 넘기지 않는다 — 단추를 눌렀을 때만 이어진 게임을 넘어 워밍업으로
   if (!$("sheet").hidden) { closeSheet(); return; }
   if (sheetHasNext()) { sheetGo("next"); return; }
   if (slides[index].kind === "concept" && !slides[index].native && frameReady) { askFrame("next"); return; }
+  if (boardSteps()?.step(1)) return;   // 판서 장면이 남았으면 장면부터
   go(index + 1);
 }
 function prev() {
@@ -684,6 +813,7 @@ function prev() {
   if (!$("sheet").hidden) { closeSheet(); return; }
   if (sheetHasPrev()) { sheetGo("prev"); return; }
   if (slides[index].kind === "concept" && !slides[index].native && frameReady) { askFrame("prev"); return; }
+  if (boardSteps()?.step(-1)) return;
   const target = index - 1;
   go(target, { atEnd: slides[target]?.kind === "concept" });
 }
@@ -694,8 +824,8 @@ function openSheet(button) {
   seen.add(button.dataset.key);
   button.classList.add("is-seen");
   try { localStorage.setItem(seenKey, JSON.stringify([...seen])); } catch {}
-  $("sheetTitle").textContent = `${ref} · 비슷한 문제`;
-  $("sheetFrame").src = link("index.html", { mode: "curriculum", book: book.id, units: String(unitIndex), only: button.dataset.type, stage: button.dataset.stage, count: "1", build: "1", as: "student", embed: "1", ref: `${unitIndex + 1}단원 ${ref}` });
+  $("sheetTitle").textContent = `${ref} · 유사문제`;
+  $("sheetFrame").src = link("index.html", { mode: "curriculum", book: book.id, units: String(unitIndex), only: button.dataset.type, stage: button.dataset.stage, count: "1", build: "1", as: "student", embed: "1", lead: "1", ref: `${unitIndex + 1}단원 ${ref}` });
   $("sheet").hidden = false;
   $("sheetClose").focus({ preventScroll: true });
   const line = sheetLine(ref);
@@ -706,7 +836,7 @@ function closeSheet(talk = true) {
   const weak = $("sheet").dataset.weak === "1";
   $("sheet").hidden = true;
   delete $("sheet").dataset.weak;
-  $("sheetClose").textContent = "‹ 본책 번호판";
+  $("sheetClose").textContent = "‹ 교재 문제 번호";
   $("sheetFrame").removeAttribute("src");
   if (talk) { const back = weak ? FIXED_LINES.gateBack : SHEET_BACK; say(back.text, "talk", back.id); }
 }
@@ -763,6 +893,37 @@ function openWeakSheet(weak) {
   $("sheetClose").focus({ preventScroll: true });
 }
 
+// ── 강사용 교안: 수업 차례(왼쪽) · 머리줄 도구 ─────────────────
+// 그 차시의 모든 장을 차례대로 적는다(학생 덱 윗줄은 여덟 곳만 보여 준다). 누르면 그 장으로. 표지·마침도 한 줄씩.
+const OUTLINE_LABEL = { cover: "표지", daily: "데일리 테스트", concept: "개념 판서", game: "게임", check: "개념 확인", board: "교재", homework: "오늘의 과제", test: "단원 평가", booktest: "권별 테스트", end: "마침" };
+function renderOutline() {
+  const rows = slides.map((slide, k) => {
+    const label = slide.kind === "bell" ? bellLabel(slide) : OUTLINE_LABEL[slide.kind] || "";
+    const title = slide.kind === "cover" ? `${unitIndex + 1}단원 ${part}차시` : slide.kind === "end" ? "수업 마침" : slideTitle(slide).replace(/^(본책|교재) /, "");
+    return `<li><button type="button" data-jump="${k}" class="${k === index ? "is-on" : k < index ? "is-done" : ""}" ${k === index ? 'aria-current="step"' : ""} ${ready ? "" : "disabled"}><b>${k + 1}</b><span><em>${esc(label)}</em>${esc(title)}</span></button></li>`;
+  });
+  $("outlineList").innerHTML = rows.join("");
+  $("outlineList").querySelector(".is-on")?.scrollIntoView({ block: "nearest" });
+}
+function setupClass() {
+  document.body.classList.add("is-class");
+  $("classTools").hidden = false;
+  $("outline").hidden = false;
+  // 좁은 화면에서는 차례를 접어 둔다(수업 화면이 먼저)
+  const closed = pref.outline === undefined ? innerWidth < 1000 : !pref.outline;
+  const paint = (isClosed) => { document.body.classList.toggle("outline-closed", isClosed); $("outlineBtn").setAttribute("aria-pressed", String(!isClosed)); };
+  paint(closed);
+  $("outlineBtn").addEventListener("click", () => { const next = !document.body.classList.contains("outline-closed"); paint(next); pref.outline = !next; savePref(); requestAnimationFrame(fitNative); });
+  $("outlineList").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-jump]");
+    if (button && !button.disabled) { cancelAuto(); closeSheet(false); go(Number(button.dataset.jump)); if (innerWidth < 1000) paint(true); }
+  });
+  $("fullBtn").hidden = !document.documentElement.requestFullscreen;
+  $("fullBtn").addEventListener("click", () => { if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch(() => {}); });
+  document.addEventListener("fullscreenchange", () => { const on = Boolean(document.fullscreenElement); $("fullBtn").setAttribute("aria-pressed", String(on)); $("fullBtn").textContent = on ? "전체 화면 끝내기" : "전체 화면"; });
+  $("classPrint").href = link("start.html", { book: book.id, unit: String(unitIndex) });   // 워밍업 자료를 불러오면 인쇄 주소로 바꾼다
+}
+
 // ── 조작 ──────────────────────────────────────────────────
 $("nextBtn").addEventListener("click", next);
 bindPress();
@@ -776,7 +937,10 @@ function skipGames() {
   while (slides[target]?.kind === "game") target += 1;
   go(target);
 }
-$("slideHead").addEventListener("click", (event) => { if (event.target.closest("[data-act='skip-games']")) skipGames(); });
+$("slideHead").addEventListener("click", (event) => {
+  if (event.target.closest("[data-act='skip-games']")) skipGames();
+  if (event.target.closest("[data-act='skip-board']")) { cancelAuto(); go(index + 1); }
+});
 $("signs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-jump]");
   if (button && !button.disabled) { cancelAuto(); go(Number(button.dataset.jump)); }
@@ -800,13 +964,45 @@ window.addEventListener("keydown", (event) => {
 $("stage").addEventListener("pointerdown", () => { if (autoTimer) cancelAuto(); });
 
 // &at=game 처럼 장 종류로 열기(첫 화면 「사고력 게임」 카드) — 덱 길이가 바뀌어도 그 종류의 첫 장으로 간다. 없으면 &s=장 번호
+// ── 차시를 시작하기 전에 「교재를 인쇄할까요?」(원장 2026-11-17 「스스로 학습 시 수업 시작 전 교재 인쇄 팝업 뜨도록」) ──
+// 스스로 공부(학생 덱)에서 차시를 첫 장부터 열 때마다 묻는다 — 이어서 하기(중간 장)·강사용 교안은 묻지 않는다.
+// 답은 이 기기에 차시마다 기억해 같은 차시를 다시 열 때는 묻지 않는다. 「인쇄」를 골랐으면 권 표시(gm-print-ask:<학생>:<권>)도 남겨
+// 시작 화면 차시 카드의 교재 인쇄 단추를 초록으로 강조한다(start.js).
+const PRINT_ASK_KEY = `gm-print-ask:${student}:${book.id}:u${unitIndex}p${part}`;
+function printAnswer(value) {
+  try {
+    if (value) {
+      localStorage.setItem(PRINT_ASK_KEY, value);
+      if (value === "print") localStorage.setItem(`gm-print-ask:${student}:${book.id}`, "print");
+    }
+    return localStorage.getItem(PRINT_ASK_KEY) || "";
+  } catch { return value || ""; }
+}
+function askPrint() {
+  if (classMode || index !== 0 || printAnswer()) return;
+  const href = sessionPrintHref(book, unitIndex, part, bellData, link);
+  if (!href) return;
+  const dialog = $("printAsk");
+  $("printAskText").textContent = `${book.label} ${unitIndex + 1}단원 ${part}차시를 시작해요. 종이 교재를 인쇄해서 같이 공부할까요? 「인쇄하고 시작」을 누르면 이 차시 교재가 새 창에 열리고, 이 창에서는 공부가 시작돼요.`;
+  $("printAskYes").onclick = () => { printAnswer("print"); window.open(href, "_blank", "noopener"); dialog.close(); };
+  $("printAskNo").onclick = () => { printAnswer("screen"); dialog.close(); };
+  // Esc로 닫으면 답을 적지 않는다(다음에 다시 묻는다)
+  try { dialog.showModal(); } catch { dialog.setAttribute("open", ""); }
+}
+
 function startIndex() {
   const at = slides.findIndex((slide) => slide.kind === params.get("at"));
   if (at >= 0) return at;
   return Math.min(Math.max((Number(params.get("s")) || 1) - 1, 0), slides.length - 1);
 }
 // 열리지 않은 권·단원이면 덱 대신 안내(둘러보기 1권 1단원 · 체험 시작 권 · 정식 한 달에 1권, fields-access.js)
-const gate = canStudy(book.id, unitIndex);
+// 강사용 교안은 이 기기에 적힌 로그인 정보를 믿지 않고 서버에 다시 물어 본다(원장 2026-11-11 「보안 설정도 하자」) —
+// 서버가 확인해 준 세션이 없으면(만료·위조·연결 끊김) 잠근다. 확인되면 권한 목록(gf_p)도 서버 것으로 바뀐다.
+const verified = classMode ? await checkSession() : null;
+// 학생도 로그인했으면 GM 상태(권별·기간, 원장 2026-11-14)를 서버에서 다시 받아 잠금을 정한다 — 연결이 안 되면 이 탭에 적힌 것으로
+if (!classMode && loggedIn()) await checkSession();
+const gate = classMode ? (verified && canTeach() ? { ok: true } : { ok: false, why: "teach" }) : canStudy(book.id, unitIndex);
+if (classMode) setupClass();
 if (!gate.ok) lockPage(gate.why, { bookId: book.id, student, here: `study.html${location.search}` });
 else {
 renderHead();
@@ -814,10 +1010,12 @@ paintGuideButtons();
 show();
 loadGoldenBell().then((data) => {
   bellData = data;
+  if (classMode) $("classPrint").href = sessionPrintHref(book, unitIndex, part, bellData, link);
   slides = buildSlides();
   ready = true;
   index = startIndex();
   show();
+  askPrint();
 }).catch(() => {
   // 골든벨을 못 불러와도 본책 번호판은 쓸 수 있다
   bellData = null;
@@ -826,5 +1024,6 @@ loadGoldenBell().then((data) => {
   index = startIndex();
   show();
   say(FIXED_LINES.bellLoadFail.text, "think", FIXED_LINES.bellLoadFail.id);
+  askPrint();
 });
 }

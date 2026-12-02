@@ -6,6 +6,10 @@ const path = require("node:path");
 global.window = {};
 require("./curriculum.js");
 require("./generators.js");
+// 2026-11-22 공개 목록(#1491, 장부 대조·독립 검산 통과)에 오른 유형은 앱에서 잠금이 풀린다.
+// 그 유형의 정답은 source-<묶음>-original-audit.py가 검산하므로 이 감사의 잠금 검사에서 뺀다.
+require("./source-lower-release-20261122-registry.js");
+const laterReleased = new Set(Object.keys(window.HSE_LOWER_RELEASE_20261122 || {}));
 
 const api = window.HSE_GENERATORS;
 const semester = window.HSE_CURRICULUM.semesters.find(item => item.id === "4-2");
@@ -39,7 +43,7 @@ for (const item of sourceItems.filter(item => item.implementationStatus !== "exc
   if (type) check(type.reviewLocked === (item.implementationStatus === "review-locked"), `${item.sourceItemId}의 공개 상태가 다릅니다.`);
 }
 
-for (const type of locked) {
+for (const type of locked.filter(item => !laterReleased.has(item.id))) {
   try {
     api.generate(type, 0, 0, 810000 + type.typeNumber, type.variant);
     failures.push(`${type.sourceItemId}: 검수 대기 유형이 생성되었습니다.`);
@@ -85,12 +89,41 @@ const checkChart = (type, output, evidence) => {
   }
 };
 
+// 2026-12-02: 늘 같은 문제를 내던 공개 8유형은 모두 고정 3문항(fixed-verified-pool)이 되었다. 고정 3문항은 넘겨준 variant로
+// 문항(pool)을 고르므로 pool 0(원문)은 0을 넘겨 아래 원문 고정값 검산을 그대로 한다. pool 1·2는 그래프 검사(checkChart의
+// 원문 전용 눈금 검사 제외)와 scratchpad var-v42/verify.py의 독립 계산값 대조를 한다.
+const poolAnswers = new Map([
+  ["4-2-u5-e2-example-2-1", ["가, 20m", "나, 15m"]],
+  ["4-2-u5-e2-example-2-2", ["115", "135"]],
+  ["4-2-u5-e2-example-2-3", ["20분, 60분", "5분, 40분"]],
+  ["4-2-u5-e2-mission-2", ["10", "5"]],
+  ["4-2-u5-e2-mission-3", ["5", "8"]],
+  ["4-2-u5-e2-mission-4", ["520", "600"]],
+  ["4-2-u5-e2-mission-5", ["30", "100"]],
+  ["4-2-u5-e2-mission-6", ["750", "600"]]
+]);
+for (const type of ready.filter(item => item.generationMode === "fixed-verified-pool")) {
+  check(type.verifiedVariantCount === 3 && poolAnswers.has(type.sourceItemId), `${type.sourceItemId}: 고정 3문항 표시와 독립 계산값이 맞지 않습니다.`);
+  for (const pool of [1, 2]) for (const difficulty of [-1, 0, 1]) for (let seed = 1; seed <= 60; seed += 1) {
+    let output;
+    try { output = api.generate(type, 0, difficulty, 900000 + seed, pool); }
+    catch (error) { failures.push(`${type.sourceItemId} / pool ${pool} / 난이도 ${difficulty} / 시드 ${seed}: ${error.message}`); continue; }
+    generatedCount += 1;
+    const evidence = output.prompt.match(/<span hidden data-source42-line-item="[^"]+"[^>]*>/)?.[0] || "";
+    check(attr(evidence, "data-source42-line-item") === type.sourceItemId, `${type.sourceItemId} / pool ${pool}: 원문 근거 ID가 다릅니다.`);
+    check(output.generationMode === "fixed-verified-pool" && output.verifiedPoolIndex === pool && output.verifiedVariantCount === 3, `${type.sourceItemId} / pool ${pool}: 고정 3문항 표시가 다릅니다.`);
+    // mission-6의 0~25분 축·20L 눈금 검사는 원문 전용이지만 pool 1·2도 같은 축·눈금을 쓰므로 그대로 둔다.
+    checkChart(type, output, evidence);
+    check(output.answer === poolAnswers.get(type.sourceItemId)?.[pool - 1], `${type.sourceItemId} / pool ${pool}: 답 ${output.answer}이 독립 계산값과 다릅니다.`);
+  }
+}
+
 for (const type of ready) {
   for (const difficulty of [-1, 0, 1]) {
     for (let seed = 1; seed <= 500; seed += 1) {
       let output;
       try {
-        output = api.generate(type, 0, difficulty, 900000 + seed, type.variant);
+        output = api.generate(type, 0, difficulty, 900000 + seed, type.generationMode === "fixed-verified-pool" ? 0 : type.variant);
       } catch (error) {
         failures.push(`${type.sourceItemId} / 난이도 ${difficulty} / 시드 ${seed}: ${error.message}`);
         continue;

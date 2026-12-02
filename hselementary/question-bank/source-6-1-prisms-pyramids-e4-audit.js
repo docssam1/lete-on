@@ -37,35 +37,39 @@ const evidenceKinds = [
 ];
 const difficultyExpected = { "-1": "guided", "0": "source", "1": "independent-reasoning" };
 const expectedPools = [
-  [{ values: [6], answer: 74 }],
   [
-    { values: [3], answer: 38 },
+    { values: [6], answer: 74, baseSolid: "cube" },
+    { values: [4], answer: 58, baseSolid: "cube" },
+    { values: [5], answer: 66, baseSolid: "cube" }
+  ],
+  [
     { values: [4], answer: 50 },
+    { values: [3], answer: 38 },
     { values: [5], answer: 62 }
   ],
   [
-    { values: [16], answer: "48cm" },
     { values: [20], answer: "60cm" },
+    { values: [16], answer: "48cm" },
     { values: [24], answer: "72cm" }
   ],
   [
-    { values: [3], answer: "면 7개, 모서리 12개, 꼭짓점 7개" },
     { values: [4], answer: "면 9개, 모서리 16개, 꼭짓점 9개" },
+    { values: [3], answer: "면 7개, 모서리 12개, 꼭짓점 7개" },
     { values: [5], answer: "면 11개, 모서리 20개, 꼭짓점 11개" }
   ],
   [
+    { values: [6], answer: 38 },
     { values: [4], answer: 26 },
-    { values: [5], answer: 32 },
-    { values: [6], answer: 38 }
+    { values: [5], answer: 32 }
   ],
   [
-    { values: [16, 8, 32, 128], answer: "128cm²" },
     { values: [20, 10, 50, 200], answer: "200cm²" },
+    { values: [16, 8, 32, 128], answer: "128cm²" },
     { values: [24, 12, 72, 288], answer: "288cm²" }
   ],
   [
-    { values: [18, 10, 50, 180], answer: "180cm²" },
     { values: [22, 12, 72, 264], answer: "264cm²" },
+    { values: [18, 10, 50, 180], answer: "180cm²" },
     { values: [26, 14, 98, 364], answer: "364cm²" }
   ]
 ];
@@ -97,6 +101,7 @@ const parseEvidence = prompt => {
     sourceItemId: attr(markup, "data-source-item"),
     contract: attr(markup, "data-result-contract"),
     difficulty: attr(markup, "data-difficulty-design"),
+    baseSolid: attr(markup, "data-base-solid") || "cube",
     values
   };
 };
@@ -112,11 +117,15 @@ function polygonArea(points) {
 function independentAnswer(evidence) {
   const values = evidence.values;
   if (evidence.kind === "cube-six-pyramid-assembly") {
+    // 2026-11-24: pool 0 정육면체+사각뿔 6개(원문), pool 1 정육면체(윗면·아랫면 제외)+사각뿔 4개, pool 2 정육면체(아랫면 제외)+사각뿔 5개
     const [pyramids] = values;
-    const faces = pyramids * 4, edges = 12 + pyramids * 4, vertices = 8 + pyramids, total = faces + edges + vertices;
-    check(pyramids === 6, "정육면체에 붙이는 사각뿔 수가 6이 아닙니다.");
-    check(faces === pyramids * 4 && edges === 12 + pyramids * 4 && vertices === 8 + pyramids, "정육면체와 사각뿔의 겉 구조를 독립 계산하지 못했습니다.");
-    check(total === faces + edges + vertices && total === 74, "완성 입체의 합이 74가 아닙니다.");
+    const center = { cube: { faces: 6, edges: 12, vertices: 8, sides: 4 } }[evidence.baseSolid];
+    check(Boolean(center), "가운데 입체가 정육면체가 아닙니다.");
+    if (!center) return "";
+    const faces = (center.faces - pyramids) + pyramids * center.sides, edges = center.edges + pyramids * center.sides, vertices = center.vertices + pyramids, total = faces + edges + vertices;
+    check(pyramids >= 1 && pyramids <= center.faces, "붙이는 각뿔 수가 가운데 입체의 면 수를 넘습니다.");
+    check(vertices - edges + faces === 2, "완성 입체가 꼭짓점-모서리+면=2를 만족하지 않습니다.");
+    check([["cube", 6, 74], ["cube", 4, 58], ["cube", 5, 66]].some(([solid, count, sum]) => solid === evidence.baseSolid && count === pyramids && sum === total), "완성 입체의 합이 고정 pool 74·58·66과 다릅니다.");
     return total;
   }
   if (evidence.kind === "pyramid-vertex-truncation") {
@@ -231,20 +240,40 @@ function checkCommon(generated, sourceItemId, variant, difficulty, expected) {
   return evidence;
 }
 
+// 보통 난이도 첫 문항(pool 0)은 원본 책 문장·수치와 같아야 합니다(끝맺음만 앱 말투). 예제 4-1은 이번 복원 범위 밖입니다.
+const bookPrompts = [
+  null,
+  "그림과 같은 사각뿔에서 모든 모서리를 삼등분하여 각 꼭짓점에서 모서리의 삼등분한 점을 지나도록 잘라 내었을 때, 남은 입체도형의 면, 모서리, 꼭짓점의 수의 합을 구하세요.",
+  "모든 모서리의 길이가 같은 삼각뿔에서 그림과 같이 네 모서리의 가운뎃점을 연결하여 사각형 ㅁㅂㅅㅇ을 만들었습니다. 이 사각형의 둘레의 길이가 20cm일 때, 삼각뿔의 모든 모서리의 길이의 합을 구하세요.",
+  "다음 그림과 같이 밑면의 크기와 모양이 같은 사각뿔과 사각기둥을 밑면끼리 꼭 맞게 이어 붙여 새로운 입체도형을 만들었습니다. 이 입체도형의 면의 수, 모서리의 수, 꼭짓점의 수를 각각 구하세요.",
+  "다음 입체도형은 똑같은 육각뿔 두 개를 밑면을 서로 이어 붙여서 만들 수 있습니다. 이 입체도형의 면의 수, 모서리의 수, 꼭짓점의 수의 합을 구하세요.",
+  "정사각형 안에 밑면이 정사각형인 사각뿔의 전개도를 그렸습니다. 사각뿔의 밑면의 넓이가 50cm²일 때 사각뿔의 전개도의 넓이는 몇 cm²입니까?",
+  "그림은 밑면이 정사각형이고, 밑면의 한 대각선의 길이가 12cm인 사각뿔의 전개도입니다. 전개도에서 각뿔의 꼭짓점이 되는 점을 이은 정사각형의 한 변의 길이가 22cm일 때, 사각뿔의 전개도의 넓이는 몇 cm²입니까?"
+];
+
 function checkTopology(variant, generated, evidence) {
   const prompt = String(generated.prompt);
   const answer = String(generated.answerVisual);
   const values = evidence.values;
   const promptText = visibleText(prompt);
+  if (generated.verifiedPoolIndex === 0 && bookPrompts[variant]) {
+    check(promptText.includes(bookPrompts[variant]), "첫 문항 문장이 원본 책 문항과 다릅니다.");
+    check(String(generated.answer) === sourceAnswers.get(sourceIds[variant]), `첫 문항 답 '${generated.answer}'이 원본 문항 답 '${sourceAnswers.get(sourceIds[variant])}'과 다릅니다.`);
+  }
+  if (variant === 2) {
+    for (const name of ["ㄱ", "ㄴ", "ㄷ", "ㄹ", "ㅁ", "ㅂ", "ㅅ", "ㅇ"]) check(prompt.includes(`>${name}</text>`), `문제 그림에 원본의 점 ${name} 이름이 없습니다.`);
+    check((prompt.match(/data-section-side="/g) || []).length === 4, "문제 그림에 원본처럼 사각형 ㅁㅂㅅㅇ의 네 변이 없습니다.");
+  }
+  if (variant === 4) check(prompt.includes("source61-e4-bipyramid") && !prompt.includes("data-solid-"), "문제 그림이 원본처럼 두 각뿔을 붙인 입체가 아니거나 셀 수 있는 자료가 노출되었습니다.");
   check(answer.includes("<svg"), "답에 다시 그린 SVG가 없습니다.");
   if (![0, 5, 6].includes(variant)) check(answer.includes("source61-e4-hidden-edge"), "답 그림에 가려진 모서리를 나타내는 점선이 없습니다.");
   if (variant === 0) {
-    const [pyramids] = values;
-    const faces = pyramids * 4, edges = 12 + pyramids * 4, vertices = 8 + pyramids;
-    for (const forbidden of ["24", "36", "14", "74"]) check(!new RegExp(`(?<!\\d)${forbidden}(?!\\d)`).test(promptText), `문제에 완성 입체의 결과 ${forbidden}가 노출되었습니다.`);
-    check(allAttrs(answer, "data-solid-face", "stellated-cube") === 24, "여섯 사각뿔을 붙인 입체의 실제 삼각형 면이 24개가 아닙니다.");
-    check(allAttrs(answer, "data-solid-edge", "stellated-cube") === 36, "여섯 사각뿔을 붙인 입체의 실제 모서리가 36개가 아닙니다.");
-    check(allAttrs(answer, "data-solid-vertex", "stellated-cube") === 14, "여섯 사각뿔을 붙인 입체의 실제 꼭짓점이 14개가 아닙니다.");
+    const [solidKind, faces, edges, vertices, total] = [["stellated-cube", 24, 36, 14, 74], ["cube-four-pyramids", 18, 28, 12, 58], ["cube-five-pyramids", 21, 32, 13, 66]][generated.verifiedPoolIndex];
+    for (const forbidden of [faces, edges, vertices, total].map(String)) check(!new RegExp(`(?<!\\d)${forbidden}(?!\\d)`).test(promptText), `문제에 완성 입체의 결과 ${forbidden}가 노출되었습니다.`);
+    check(allAttrs(answer, "data-solid-face", solidKind) === faces, `각뿔을 붙인 입체의 실제 면이 ${faces}개가 아닙니다.`);
+    check(allAttrs(answer, "data-solid-edge", solidKind) === edges, `각뿔을 붙인 입체의 실제 모서리가 ${edges}개가 아닙니다.`);
+    check(allAttrs(answer, "data-solid-vertex", solidKind) === vertices, `각뿔을 붙인 입체의 실제 꼭짓점이 ${vertices}개가 아닙니다.`);
+    check(evidence.baseSolid === expectedPools[0][generated.verifiedPoolIndex].baseSolid, "가운데 입체 종류가 고정 pool과 다릅니다.");
     check(answer.includes("source61-e4-counting-net"), "답에 선 겹침 없이 면·모서리·꼭짓점을 세는 펼친 그림이 없습니다.");
     check(countClass(answer, "source61-e4-separate-pyramid") === 0, "답이 분리된 사각뿔만 그리고 조립 결과를 그리지 않았습니다.");
     return;
@@ -256,7 +285,8 @@ function checkTopology(variant, generated, evidence) {
     check(allAttrs(answer, "data-solid-face", "truncated-pyramid") === faces, "잘라 낸 각뿔의 실제 면 요소 수가 공식과 다릅니다.");
     check(allAttrs(answer, "data-solid-edge", "truncated-pyramid") === edges, "잘라 낸 각뿔의 실제 모서리 요소 수가 공식과 다릅니다.");
     check(allAttrs(answer, "data-solid-vertex", "truncated-pyramid") === vertices, "잘라 낸 각뿔의 실제 꼭짓점 요소 수가 공식과 다릅니다.");
-    check(countClass(prompt, "source61-e4-cut-mark") === 4 * n, "문제 그림의 삼등분점 수가 각 모서리와 맞지 않습니다.");
+    // 2026-11-30: 원본 예제 4-2 문제 그림은 자르기 전 각뿔만 있으므로 문제에는 삼등분점 표시가 없어야 한다.
+    check(countClass(prompt, "source61-e4-cut-mark") === 0, "문제 그림에 원본에 없는 삼등분점 표시가 있습니다.");
     return;
   }
   if (variant === 2) {
@@ -309,8 +339,9 @@ function checkTopology(variant, generated, evidence) {
     check(allAttrs(prompt, "data-net-face", "lateral") === 4 && allAttrs(answer, "data-net-face", "lateral") === 4, "문제와 답의 옆면 삼각형이 각각 네 개가 아닙니다.");
     check(allAttrs(prompt, "data-fold-edge") === 4 && allAttrs(answer, "data-fold-edge") === 4, "문제와 답의 네 접는 선이 모두 표시되지 않았습니다.");
     check(allAttrs(prompt, "data-complement-region") === 0 && allAttrs(answer, "data-complement-region") === 4, "답에만 네 빈 삼각형이 표시되어야 합니다.");
-    check(allAttrs(prompt, "data-base-diagonal", "given") === 1 && allAttrs(answer, "data-base-diagonal", "given") === 1, "문제와 답에 주어진 밑면 대각선이 모두 표시되어야 합니다.");
-    check(allAttrs(prompt, "data-apex-point") === 4 && allAttrs(answer, "data-apex-point") === 4, "각뿔의 꼭짓점이 되는 네 점이 모두 표시되지 않았습니다.");
+    // 원본 Mission 5 문제 그림에는 밑면 대각선과 꼭짓점 점이 없다(마름모 방향 정사각형과 22cm 점선 호만). 답 그림에만 둔다.
+    check(allAttrs(prompt, "data-base-diagonal", "given") === 0 && allAttrs(answer, "data-base-diagonal", "given") === 1, "밑면 대각선은 답 그림에만 표시되어야 합니다.");
+    check(allAttrs(prompt, "data-apex-point") === 0 && allAttrs(answer, "data-apex-point") === 4, "각뿔의 꼭짓점이 되는 네 점은 답 그림에만 표시되어야 합니다.");
     check(answer.includes(`(${apexSquareSide}-${diagonal})÷2=${emptyHeight}cm`) && answer.includes(`${apexSquareSide}×${apexSquareSide}`), "답 그림의 빈 삼각형 높이와 꼭짓점 정사각형 계산이 없습니다.");
     return;
   }
@@ -323,7 +354,7 @@ function checkTopology(variant, generated, evidence) {
 }
 
 check(Boolean(api && api.names && api.names.includes(generatorKey)), "E4 전용 생성기가 등록되지 않았습니다.");
-check(sourceIds.length === 7 && expectedPools.map(pool => pool.length).join(",") === "1,3,3,3,3,3,3", "E4 source type 또는 fixed pool 개수가 계약과 다릅니다.");
+check(sourceIds.length === 7 && expectedPools.map(pool => pool.length).join(",") === "3,3,3,3,3,3,3", "E4 source type 또는 fixed pool 개수가 계약과 다릅니다.");
 
 for (let variant = 0; variant < sourceIds.length; variant += 1) {
   const pools = new Set();

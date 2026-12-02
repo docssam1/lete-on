@@ -27,6 +27,14 @@ function safePath(urlPath) {
 
 async function startServer() {
   const server = http.createServer((request, response) => {
+    // 2026-11-24: 이 감사는 생성기가 그린 원문 자료판(조건 정리 상자 포함)의 계약을 검사한다.
+    // 학생 화면에서는 problem-hint-policy.js가 문제 문장을 되풀이하는 상자를 지우므로, 여기서는 정책을 끄고
+    // 정책을 적용한 학생 화면은 source-6-2-fraction-division-policy-browser-audit.js가 따로 검사한다.
+    if (process.env.HSE_KEEP_HINT_POLICY !== "1" && /\/problem-hint-policy\.js(?:\?|$)/.test(request.url || "")) {
+      response.writeHead(200, { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store" });
+      response.end("/* problem hint policy disabled for the generator contract audit */");
+      return;
+    }
     let file = safePath(request.url || "/");
     if (file && fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html");
     if (!file || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
@@ -125,8 +133,9 @@ async function inspect(page, difficulty, answerView, viewportLabel) {
   const label = `${viewportLabel}/${difficulty}/${answerView ? "답" : "문제"}`;
   if (state.overflow || state.items.length !== 3) fail(`${label}: 화면 넘침 또는 고정 문항 수 오류입니다.`);
   for (const [index, item] of state.items.entries()) {
-    if (!item.itemVisible || item.itemOutside || !item.diagramVisible || item.diagramOutside || item.diagramWidth < 280 || item.clippedSvgChildren) fail(`${label}/${index + 1}: 문항이나 겹친 도형이 화면 밖이거나 잘렸습니다.`);
-    if (item.structure !== "rectangle-triangle-overlap" || !expectedSignatures.has(item.expression) || !item.rectanglePoints || !item.trianglePoints || !item.overlapPoints || item.overlapVertices < 3 || item.polygons !== 3 || item.labels !== 3) fail(`${label}/${index + 1}: 직사각형·삼각형·교집합 점 모델이 다릅니다.`);
+    // 2026-12-01: 문제 그림을 원본(6-2 심화 Mission 1)처럼 다시 그려(#1567) 기울어진 직사각형·가는 삼각형만 있고 그림 속 이름 글자는 없다 — 폭 하한 200px, 도형 2개 이상, 문제 그림 글자 0개.
+    if (!item.itemVisible || item.itemOutside || !item.diagramVisible || item.diagramOutside || item.diagramWidth < 200 || item.clippedSvgChildren) fail(`${label}/${index + 1}: 문항이나 겹친 도형이 화면 밖이거나 잘렸습니다.`);
+    if (item.structure !== "rectangle-triangle-overlap" || !expectedSignatures.has(item.expression) || !item.rectanglePoints || !item.trianglePoints || !item.overlapPoints || item.overlapVertices < 3 || item.polygons < 2 || (answerView ? item.labels > 3 : item.labels !== 0)) fail(`${label}/${index + 1}: 직사각형·삼각형·교집합 점 모델이 다릅니다.`);
     if (item.relationRows !== 3 || item.fractionCount < 6 || !item.font.includes("Pretendard") || !item.font.includes("Malgun Gothic") || !item.font.includes("Arial")) fail(`${label}/${index + 1}: 넓이 관계나 공통 글꼴·분수 표시가 다릅니다.`);
     if (item.source !== sourceItemId || item.kind !== "overlap-area-relations" || item.contract !== "single-value" || item.rectangleCandidates !== 1 || item.triangleCandidates !== 1 || item.difficulty !== difficultyNames[String(difficulty)] || item.values.length !== 12 || item.values.some(value => !Number.isFinite(value)) || item.rawFraction || item.invalid) fail(`${label}/${index + 1}: 원문·단일 후보·난이도·분수 표시가 다릅니다.`);
     if (answerView) {
@@ -164,6 +173,10 @@ async function inspectType(browser, baseUrl, difficulty, viewport, viewportLabel
     }
     if (difficulty === 0 && viewportLabel === "desktop") for (const [view, tab] of [["problem", "problemTab"], ["answer", "solutionTab"]]) {
       await page.locator(`#${tab}`).click();
+      // 앱의 인쇄 버튼처럼 쪽 나누기 보정(측정용 iframe)이 끝난 뒤 인쇄한다(보정 도중 인쇄하면 빈 쪽이 끼는 경우가 있었다).
+      await page.waitForFunction(() => !document.querySelector('iframe[aria-hidden="true"][style*="-10000px"]'), null, { timeout: 30000 });
+      await page.waitForTimeout(300);
+      await page.waitForFunction(() => !document.querySelector('iframe[aria-hidden="true"][style*="-10000px"]'), null, { timeout: 30000 });
       await page.emulateMedia({ media: "print" });
       const pdf = path.join(outputDir, `${sourceItemId}-${view}-a4.pdf`);
       await page.pdf({ path: pdf, format: "A4", printBackground: true, preferCSSPageSize: true });

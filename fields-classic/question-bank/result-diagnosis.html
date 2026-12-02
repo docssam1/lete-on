@@ -2,17 +2,18 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8" />
+  <script src="./guard.js?v=20261111q"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#f2f5f6" />
   <title>시험 결과 O/X 진단</title>
-  <link rel="stylesheet" href="./math-markup.css?v=20261027n" />
-  <link rel="stylesheet" href="./result-diagnosis.css?v=20260829b" />
+  <link rel="stylesheet" href="./math-markup.css?v=20261123c" />
+  <link rel="stylesheet" href="./result-diagnosis.css?v=20261116h" />
 </head>
 <body>
   <div class="print-watermark" id="printWatermark" aria-hidden="true"></div>
   <header class="result-header">
     <a href="./index.html" id="backToBank">문제은행</a>
-    <div><strong>시험 결과 진단</strong><span>GFIELD · FC</span></div>
+    <div><strong>시험 결과 진단</strong><span>GFIELD · <span class="gm-word" aria-label="Gifted Math"><b>G</b><small>ifted</small> <b>M</b><small>ath</small></span></span></div>
     <b id="studentName"></b>
   </header>
 
@@ -21,7 +22,7 @@
       <div class="picker-title">
         <p>RESULT REVIEW</p>
         <h1 id="pageTitle">푼 시험의 결과를 O/X로 입력하세요</h1>
-        <span>정답을 공개하지 않고, 승인된 문항 분류를 기준으로 취약 유형을 정리합니다.</span>
+        <span>선발시험은 번호마다 정답이 함께 보여요. O·X를 다 고르면 문항 분류로 약한 유형을 정리합니다.</span>
       </div>
       <div class="picker-controls">
         <label>시험 종류<select id="groupSelect"></select></label>
@@ -37,6 +38,7 @@
           <div><dt>O</dt><dd id="correctCount">0</dd></div>
           <div><dt>X</dt><dd id="wrongCount">0</dd></div>
         </dl>
+        <button id="stepsToggle" class="steps-toggle" type="button" aria-pressed="false" hidden>설명 모두 펼치기</button>
       </div>
       <div class="progress"><i id="progressBar"></i></div>
       <div id="responseGrid" class="response-grid"></div>
@@ -50,11 +52,15 @@
     <section id="diagnosisPanel" class="diagnosis-panel" hidden aria-labelledby="diagnosisTitle">
       <header class="diagnosis-summary">
         <div><span>DIAGNOSIS</span><h2 id="diagnosisTitle"></h2><p id="diagnosisMessage"></p><small id="printStudent"></small></div>
-        <div class="diagnosis-score"><strong id="scoreValue">0점</strong><button id="printResult" type="button">결과 인쇄</button></div>
+        <div class="diagnosis-score"><strong id="scoreValue">0점</strong><b id="passVerdict" hidden></b><button id="printResult" type="button">결과 인쇄</button></div>
       </header>
 
       <div class="diagnosis-layout">
         <div class="diagnosis-main">
+          <section id="passSection" class="analysis-section" hidden>
+            <div class="section-title"><h3>합격 가능 반</h3><span id="passNote"></span></div>
+            <ol id="passLadder" class="pass-ladder"></ol>
+          </section>
           <section class="analysis-section">
             <div class="section-title"><h3>영역별 결과</h3><span>대분류 기준</span></div>
             <div id="domainAnalysis" class="domain-analysis"></div>
@@ -70,16 +76,17 @@
         </div>
         <aside class="remediation-panel">
           <span>REMEDIAL SET</span>
-          <h3>취약 유형 보충 학습지</h3>
-          <p>선택한 취약 유형이 문제은행에 미리 체크됩니다.</p>
+          <h3 id="remediationHead">취약 유형 보충 학습지</h3>
+          <p id="remediationLead">선택한 취약 유형이 문제은행에 미리 체크됩니다.</p>
           <div id="remediationTypes"></div>
-          <label>문제 수<select id="remediationCount"><option>10</option><option selected>20</option><option>25</option><option>30</option></select></label>
+          <label id="remediationCountLabel">문제 수<select id="remediationCount"><option>10</option><option selected>20</option><option>25</option><option>30</option><option>40</option></select></label>
+          <label>난이도<select id="remediationLevel"><option value="basic">더 쉽게</option><option value="actual" selected>원본과 같게</option><option value="advanced">더 어렵게</option></select></label>
           <a id="remediationLink" class="remediation-link" href="#">보충 문제 만들기</a>
         </aside>
       </div>
     </section>
   </main>
 
-  <script type="module" src="./result-diagnosis.js?v=20261101b"></script>
+  <script type="module" src="./result-diagnosis.js?v=20261129r"></script>
 </body>
 </html>

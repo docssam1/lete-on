@@ -2,8 +2,10 @@
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto"), vm = require("node:vm");
 const models = require("./source-6-2-midpoint-cut-models.js"), contracts = require("./source-6-2-midpoint-cut-contracts.js");
 const id = "6-2-u3-e4-example-1", pool = [3, 2, 4];
-const root = process.env.HSE_MIDPOINT_SOURCE_EVIDENCE_DIR;
-assert(typeof root === "string" && /^E:[/\\]/i.test(root) && path.win32.isAbsolute(root), "Set an explicit E: source evidence directory");
+// 2026-11-29: E: 전용 검사 대신 공용 도우미(HSE_MIDPOINT_SOURCE_EVIDENCE_DIR 또는 HSE_EVIDENCE_ROOT/plane-cut, 저장소 밖 절대 경로).
+// Mac 증거는 hselementary/question-bank/audit-evidence/plane-cut/build.cjs 로 만든다.
+const { evidenceDir, xmlParserPath } = require("./audit-evidence-path.js");
+const root = evidenceDir("HSE_MIDPOINT_SOURCE_EVIDENCE_DIR", "plane-cut");
 const evidence = path.join(root, "midpoints-design"), clone = value => JSON.parse(JSON.stringify(value));
 const sha = file => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 const read = file => JSON.parse(fs.readFileSync(path.join(evidence, file), "utf8"));
@@ -101,7 +103,7 @@ function parseMarkup(text) {
   if (!xml) {
     try { xml = require("xml-js"); } catch (error) {
       if (error.code !== "MODULE_NOT_FOUND") throw error;
-      xml = require(process.env.HSE_XML_PARSER_PATH || path.join(process.env.USERPROFILE || "", ".cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/xml-js"));
+      xml = require(xmlParserPath());
     }
   }
   return xml.xml2js(`<audit-root>${text}</audit-root>`, { compact: false }).elements[0];
@@ -135,11 +137,16 @@ function validateContract(q, r, variant, level) {
   assert.deepEqual(q.studentGiven, { promptText: q.promptText, dimensions: q.model.dimensions, points: q.model.points,
     sectionEdges: q.model.sectionEdges, responseLayers: [] }, "student: exact answer-safe schema");
   assert(q.promptText.includes(`\uC313\uAE30\uB098\uBB34 ${r.full.length}\uAC1C`), "student: literal cube count");
-  assert(q.promptText.includes("\uC5EC\uC12F \uBAA8\uC11C\uB9AC\uC758 \uC911\uC810 A, B, C, D, E, F"), "student: six original midpoint labels");
+  const bookSource = variant === 0 && level === 1;
+  assert(q.promptText.includes(bookSource ? "\uC5EC\uC12F \uAC1C\uC758 \uBAA8\uC11C\uB9AC\uC758 \uC911\uC810 \uC989 \uADF8\uB9BC\uC758 A, B, C, D, E, F" : "\uC5EC\uC12F \uBAA8\uC11C\uB9AC\uC758 \uC911\uC810 A, B, C, D, E, F"), "student: six original midpoint labels");
   assert(q.promptText.includes("\uB9E8 \uC704\uCE35") === (level === 0));
-  assert(q.promptText.includes("\uB2FF\uAE30\uB9CC") === (level === 2)); assert(q.promptText.includes("\uB0B4\uBD80\uAC00 \uC798\uB9B0"));
+  assert(q.promptText.includes("\uB2FF\uAE30\uB9CC") === (level === 2));
+  if (bookSource) {
+    assert(q.promptText.includes("\uC313\uAE30\uB098\uBB34 27\uAC1C\uB97C \uBD99\uC5EC\uC11C 3\u00d73\u00d73\uC758 \uC815\uC721\uBA74\uCCB4"), "student: book cube size");
+    assert(!q.promptText.includes("\uB0B4\uBD80\uAC00 \uC798\uB9B0") && q.solutionText.includes("\uB0B4\uBD80\uAC00 \uC798\uB9B0"), "student: interior rule belongs to the solution in the book-source prompt");
+  } else assert(q.promptText.includes("\uB0B4\uBD80\uAC00 \uC798\uB9B0"));
   assert.equal(elements(parseMarkup(q.promptText)).length, 0, "student: no tables or filled figures");
-  assert(!/[=^]|\*\*|\d\s*[+\u00d7]\s*\d|\uC88C\uD45C|\uC870\uD569|\uCE35\uBCC4 \uAC1C\uC218|\uC815\uB2F5\uC740/.test(q.promptText), "student: no invented equations or answer counts");
+  assert(!/[=^]|\*\*|\d\s*[+\u00d7]\s*\d|\uC88C\uD45C|\uC870\uD569|\uCE35\uBCC4 \uAC1C\uC218|\uC815\uB2F5\uC740/.test(bookSource ? q.promptText.replace("3\u00d73\u00d73", "") : q.promptText), "student: no invented equations or answer counts");
   assert.equal(q.difficultyDesign.problemView, "full-cube-with-six-midpoints");
   assert.equal(q.difficultyDesign.mode, ["easy", "source", "hard"][level]); assert.equal(q.difficultyDesign.sourceReferenceSize, 3);
   const selected = r.layers.filter(layer => q.requestedLayers.includes(layer.j + 1));

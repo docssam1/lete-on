@@ -124,7 +124,9 @@ function verifySnapshots(problem, answer, sourceCase, difficulty, viewport) {
     if (problemItem.svg.key !== sourceCase.model || answerItem.svg.key !== sourceCase.model || problemItem.svg.values !== answerItem.svg.values) fail(`${itemLabel}: 문제·답 모델 또는 원시 좌표값이 다릅니다.`);
     [problemItem.svg, answerItem.svg].forEach((svg, phaseIndex) => {
       const phase = phaseIndex ? "답" : "문제";
-      if (svg.width < 180 || svg.height < 90 || svg.clipped.length || svg.overlaps.length || svg.missing.length || svg.slashText || svg.caretText) fail(`${itemLabel}/${phase}: 그림 가시성 오류 ${JSON.stringify({ width: svg.width, height: svg.height, clipped: svg.clipped, overlaps: svg.overlaps, missing: svg.missing, slash: svg.slashText, caret: svg.caretText })}`);
+      // 2026-11-30 원본 대조: Mission 1 문제 그림은 원본처럼 식 한 줄이라 높이 기준을 30px로 둔다(답 그림은 90px 그대로).
+      const minHeight = sourceCase.id.endsWith("mission-1") && !phaseIndex ? 30 : 90;
+      if (svg.width < 180 || svg.height < minHeight || svg.clipped.length || svg.overlaps.length || svg.missing.length || svg.slashText || svg.caretText) fail(`${itemLabel}/${phase}: 그림 가시성 오류 ${JSON.stringify({ width: svg.width, height: svg.height, clipped: svg.clipped, overlaps: svg.overlaps, missing: svg.missing, slash: svg.slashText, caret: svg.caretText })}`);
       if (!sourceCase.id.endsWith("mission-1") && (svg.polygonCount < 2 || svg.lineCount < 2)) fail(`${itemLabel}/${phase}: 입체 면·깊이 선이 부족합니다.`);
     });
     if (answerItem.svg.solvedMarks < 1) fail(`${itemLabel}: 답 그림에 계산 요소 강조가 없습니다.`);
@@ -146,7 +148,7 @@ function renderAndInspectPages(file, prefix, count) {
     "from PIL import Image", "import glob,json,re,sys", "prefix=sys.argv[1]", "expected=int(sys.argv[2])",
     "files=glob.glob(prefix+'-*.png')", "files.sort(key=lambda value:int(re.search(r'-(\\d+)\\.png$',value).group(1)))", "rows=[]",
     "for page_no,image in enumerate(files,start=1):", " im=Image.open(image).convert('RGB')", " w,h=im.size", " band=4", " threshold=238", " dark=lambda rgb:min(rgb)<threshold",
-    " ink=sum(1 for rgb in im.get_flattened_data() if dark(rgb))",
+    " ink=sum(1 for rgb in (im.get_flattened_data() if hasattr(im, 'get_flattened_data') else im.getdata()) if dark(rgb))",
     " top=sum(1 for y in range(band) for x in range(w) if dark(im.getpixel((x,y))))", " bottom=sum(1 for y in range(h-band,h) for x in range(w) if dark(im.getpixel((x,y))))",
     " left=sum(1 for x in range(band) for y in range(h) if dark(im.getpixel((x,y))))", " right=sum(1 for x in range(w-band,w) for y in range(h) if dark(im.getpixel((x,y))))",
     " rows.append({'page':page_no,'ink':ink,'edges':{'top':top,'bottom':bottom,'left':left,'right':right}})",

@@ -7,8 +7,8 @@
 //  · 풀이를 행동으로: 「켜진 막대를 옮긴다 → 자리 순서까지 확인한다 → 읽는다」. 켜진 막대를 하나 골라 옮겨 갈 자리를 누르기를 막대마다 하고,
 //    다 옮긴 뒤 「확인」. 맞으면 만든 숫자를 읽어 쓴다. 숫자판은 똑바로 설 숫자를 먼저 고르고, 판을 돌려 확인한 뒤 합을 쓴다.
 //  · 틀리면 실수의 종류를 말하고(위아래·좌우를 바꿈, 자리 순서, 누운 방향), 두 번 틀리면 「풀이 보기」.
-import { BOOK01_INTERNALS } from "./book01-generators.js?v=20261101k";
-import { jo } from "./concept-board-kit.js?v=20261026b";
+import { BOOK01_INTERNALS } from "./book01-generators.js?v=20261127b";
+import { jo } from "./concept-board-kit.js?v=20261124f";
 
 const { transformDigit, transformDisplay } = BOOK01_INTERNALS;
 export const DIGIT_SEGMENTS = Object.freeze({ 0: "abcdef", 1: "bc", 2: "abdeg", 3: "abcdg", 4: "bcfg", 5: "acdfg", 6: "acdefg", 7: "abc", 8: "abcdefg", 9: "abcdfg" });
@@ -165,7 +165,7 @@ export function mountDigitalWorkshop(host, { say = () => {}, onDone = () => {} }
         ${keypad(st.phase === "read" ? 2 : 3, st.phase === "read" ? label : "합")}`;
     }
     host.innerHTML = `<div class="dg">
-      <header class="dg-top"><nav class="dg-levels">${LEVELS.map((l, k) => `<button type="button" class="${k === st.level ? "on" : ""}" data-level="${k}"><b>${l.id}</b>${l.title}${st.stars[k] ? ` <small>★${st.stars[k]}</small>` : ""}</button>`).join("")}</nav><span class="dg-right"><span class="dg-dots">${lv.problems.map((_, k) => `<i class="${k < st.index ? "done" : k === st.index ? "on" : ""}"></i>`).join("")}</span>${st.phase === "done" ? "" : '<button type="button" class="dg-skip" data-dg="skip">넘어가기 ›</button>'}</span></header>
+      <header class="dg-top"><nav class="dg-levels">${LEVELS.map((l, k) => `<button type="button" class="${k === st.level ? "on" : ""}" data-level="${k}"><b>${l.id}</b>${l.title}${st.stars[k] ? ` <small>★${st.stars[k]}</small>` : ""}</button>`).join("")}</nav><span class="dg-right"><span class="dg-dots">${lv.problems.map((_, k) => `<i class="${k < st.index ? "done" : k === st.index ? "on" : ""}"></i>`).join("")}</span>${st.phase === "done" ? "" : '<button type="button" class="dg-skip" data-dg="skip">건너뛰기 ›</button>'}</span></header>
       ${body}
       ${st.hint ? `<p class="dg-hint">${esc(st.hint)}</p>` : ""}
       ${st.note ? `<p class="dg-note${st.phase === "done" ? " good" : ""}" role="status">${esc(st.note)}</p>` : ""}
@@ -188,7 +188,7 @@ export function mountDigitalWorkshop(host, { say = () => {}, onDone = () => {} }
   }
   function renderFinale() {
     const total = LEVELS.reduce((s, l) => s + l.problems.length, 0), stars = st.stars.reduce((a, b) => a + b, 0);
-    host.innerHTML = `<div class="dg dg-finale"><p class="dg-kick">디지털 숫자 공방 · 완성</p><h3>네 단계를 모두 마쳤어요!</h3><p class="dg-score">처음에 바로 맞힌 문제 <b>${stars}</b> / ${total}</p>
+    host.innerHTML = `<div class="dg dg-finale"><p class="dg-kick">디지털 숫자 게임 · 완성</p><h3>네 단계를 모두 마쳤어요!</h3><p class="dg-score">처음에 바로 맞힌 문제 <b>${stars}</b> / ${total}</p>
       <ul class="dg-rules">${LEVELS.map((l, k) => `<li><b>${l.id}단계 ${l.title}</b> ★ ${st.stars[k]} / ${l.problems.length}</li>`).join("")}<li><b>기억해요</b> 판 전체를 오른쪽으로 뒤집거나 반 바퀴 돌리면 막대도, 자리 순서도 바뀌어요.</li></ul>
       <div class="dg-actions"><button type="button" class="dg-btn" data-dg="restart">처음부터 다시</button><button type="button" class="dg-btn primary" data-dg="done">워밍업 문제로 →</button></div></div>`;
   }

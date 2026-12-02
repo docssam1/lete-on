@@ -1,23 +1,35 @@
-import { FIELDS_QUESTION_BANK_ADAPTER } from "./fields-question-bank-adapter.js?v=20261101b";
-import { GENERATORS } from "./generators.js?v=20261101n";
-import { saveRecord } from "./study-progress.js?v=20261029q";
+import { FIELDS_QUESTION_BANK_ADAPTER } from "./fields-question-bank-adapter.js?v=20261129r";
+import { mathText } from "./math-markup.js?v=20261129j";
+import { GENERATORS } from "./generators.js?v=20261129n";
+import { saveRecord } from "./study-progress.js?v=20261117a";
 import { icon } from "./ui-icons.js?v=20261105b";
 import { learningMapForType, learningMapInlineLabel } from "./learning-map.js?v=20260821a";
-import { book01Markup } from "./book01-renderers.js?v=20261103b";
+import { book01Markup } from "./book01-renderers.js?v=20261121d";
 import { book02Markup } from "./book02-renderers.js?v=20261101m";
-import { book03Markup } from "./book03-renderers.js?v=20261101m";
-import { book04Markup } from "./book04-renderers.js?v=20261101m";
-import { book05Markup } from "./book05-renderers.js?v=20261101m";
-import { book06Markup } from "./book06-renderers.js?v=20261101m";
+import { book03Markup } from "./book03-renderers.js?v=20261124j";
+import { dimArc } from "./length-dim.js?v=20261124h";
+import { book04Markup } from "./book04-renderers.js?v=20261123a";
+import { book05Markup } from "./book05-renderers.js?v=20261129j";
+import { book06Markup } from "./book06-renderers.js?v=20261129j";
 import { book07Markup } from "./book07-renderers.js?v=20261023h";
-import { book08Markup } from "./book08-renderers.js?v=20261101m";
-import { book09Markup } from "./book09-renderers.js?v=20261029t";
-import { book10Markup } from "./book10-renderers.js?v=20261101m";
-import { mock06Markup } from "./mock06-renderers.js?v=20260823a";
+import { book08Markup } from "./book08-renderers.js?v=20261129j";
+import { book09Markup } from "./book09-renderers.js?v=20261121c";
+import { book10Markup } from "./book10-renderers.js?v=20261126e";
+import { mock06Markup } from "./mock06-renderers.js?v=20261123a";
 import { PRINT_TEMPLATE_OPTIONS, layoutWorksheetPages, loadPrintTemplate, mountPrintTemplatePanel, printTemplateClasses } from "./print-templates.js?v=20261028w";
 import { equalPartitionTreeMarkup, shapeSumTableMarkup, equalizeBagsMarkup, totalDifferenceBarsMarkup, balanceUnitEquationsMarkup, distinctShapeEquationsMarkup, numberSequencesMarkup, progressiveNumberTableMarkup, book2GrowthMarkup, centerNumberRuleMarkup, numberRuleGridMarkup, twoDigitComposeRuleMarkup, sudokuGridMarkup, symbolPatternSequenceMarkup } from "./book02-visuals.js?v=20261027b";
 import { makeGeometryWorksheetProblem, geometryWorksheetMarkup } from "./geometry-worksheet-problem.js?v=20261101m";
-import { foldGeometryHelpers, foldArrowSvg, foldStepArrowSvg, paperFoldMarkup, foldDiagonalGridMarkup, foldTwoDiagonalGridMarkup, foldCutPiecesMarkup } from "./fold-visuals.js?v=20261027a";
+import { foldGeometryHelpers, foldArrowSvg, foldStepArrowSvg, paperFoldMarkup, foldDiagonalGridMarkup, foldTwoDiagonalGridMarkup, foldCutPiecesMarkup, foldWidthStyle, foldStageSvg, foldCaptionSvg, FOLD_CAPTION_SPACE, foldNumberStrip, foldNumberPaperSvg, foldNumberPolygonSvg, foldCreaseSvg, foldWordStrip } from "./fold-visuals.js?v=20261123a";
+
+// 문제·답·풀이 글의 「3/5」「2^3」을 화면·인쇄에서 수식으로 바꾼다(빗금 분수 금지, math-markup.js — 원장 2026-11-22 「정확한 수학 표현」).
+// 1과정·2과정 유형 모두. 이미 수식(<math>)인 곳과 「8 13 6 / 7 9 11」처럼 띄어 쓴 줄 나눔 빗금은 그대로 둔다.
+// 답(question.answer)은 채점에 그대로 쓰고 보여 줄 때만 바꾼다.
+const mathShown = (question, text) => (text === null || text === undefined ? text : mathText(String(text)));
+// 답 그림(칸 표)이 있을 때 곁에 붙이는 답 글. 칸 표를 줄마다 「/」로 이어 적은 답(마방진 「492/357/816」·「13 8 12 1 / 3 10 6 15 / …」)은
+// 그림과 같은 수를 되풀이하고 분수처럼 읽히므로 뺀다(원장 2026-11-22 「정확한 수학 표현」). 채점용 답 값은 그대로다.
+const rowCodedAnswer = (answer) => { const a = String(answer ?? "").trim(); return /^[\d\s]+(\/[\d\s]+)+$/.test(a) && (/\s\/\s/.test(a) || (a.match(/\//g) || []).length >= 2); };
+// 답 그림이 표(줄마다 답을 다 적은 표)면 같은 답을 글로 한 번 더 쓰지 않는다(원장 2026-11-27 「답안 인쇄할 때 길게 한 줄로」)
+const pictureAnswerText = (question, picture = "") => (rowCodedAnswer(question.answer) || /<table[\s>]/u.test(picture) ? "" : `<div class="answer-text">${mathShown(question, question.answer)}</div>`);
 
 const {
   ageStages: AGE_STAGES,
@@ -28,8 +40,12 @@ const {
   diagnosticExamTypes: DIAGNOSTIC_EXAM_TYPES,
   finalExamTypes: FINAL_EXAM_TYPES,
   curriculum: CURRICULUM,
+  course2Curriculum: COURSE2_CURRICULUM = [],
+  course3Curriculum: COURSE3_CURRICULUM = [],
   textbookStages: TEXTBOOK_STAGES
 } = FIELDS_QUESTION_BANK_ADAPTER.catalog;
+// 2과정 권(본책 번호판·차시 학습지)도 같은 이름표로 찾는다. 문제은행 첫 화면에서는 「과정」 단추로 1과정·2과정 권을 나눠 보인다(SHOWN_BOOKS).
+const bookById = (id) => CURRICULUM.find((book) => book.id === id) || COURSE2_CURRICULUM.find((book) => book.id === id) || COURSE3_CURRICULUM.find((book) => book.id === id) || null;
 const { types: TYPES, sourceItems: SOURCE_QUESTION_INDEX, typeById } = FIELDS_QUESTION_BANK_ADAPTER;
 const {
   questionClassificationForType,
@@ -39,6 +55,42 @@ const {
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
+// 한 차시 교재 학습지의 짧은 주소(&session=<단원>~<차시>~book|daily): 문제 목록과 제목을 덱과 같은 study-deck.js로 다시 만든다.
+// 주소에 문제 목록을 통째로 실으면 인쇄 주소가 8천 자를 넘어 서버가 「URI Too Long」으로 거절했다(원장 2026-11-11)
+if (params.has("session") && !params.has("picks")) {
+  const [unitText, partText, kind] = params.get("session").split("~");
+  const { sessionSheetEntries } = await import("./study-deck.js?v=20261130b");
+  const entries = sessionSheetEntries(bookById(params.get("book")), Number(unitText), Number(partText), kind);
+  if (entries) { params.set("picks", entries.picks); if (!params.has("title")) params.set("title", entries.title); }
+}
+// 문제은행 첫 화면(시험지 짜기·편집·인쇄)은 관리자와 「문제은행」 권한을 받은 승인번호만, 그 아이에게 열린 권만
+// (원장 2026-11-27 「권한을 열으면 학부모도 이 문제은행은 권별로 사용할 수 있도록」, fields-access.js bankGate).
+// 덱·유사문제·권별 테스트·입학 모의고사에서 이어지는 학습지 주소(아래 열쇠가 있는 주소)는 예전처럼 그대로 연다.
+const BANK_FLOW_KEYS = ["picks", "types", "build", "session", "as", "embed", "preview", "paper", "peek", "side", "testId", "only", "print", "week"];
+let bankBooks = null;   // null = 모든 권
+// 검사기용: 이 컴퓨터(localhost)에서 &audit=1로 열 때만 잠금을 건너뛴다 — 배포 주소에서는 듣지 않는다
+const LOCAL_AUDIT = params.has("audit") && /^(127\.0\.0\.1|localhost)$/u.test(location.hostname);
+if (!LOCAL_AUDIT && !BANK_FLOW_KEYS.some((key) => params.has(key))) {
+  const { bankGate, lockBank } = await import("./fields-access.js?v=20261129c");
+  const gate = await bankGate();
+  if (!gate.ok) {
+    lockBank(gate.why);
+    await new Promise(() => {});   // 여기서 멈춘다 — 문제은행 화면을 그리지 않는다
+  }
+  bankBooks = gate.books ? new Set(gate.books) : null;
+  if (bankBooks) {
+    document.body.classList.add("bank-limited");
+    // 학부모 화면에서는 「유형별」(모든 권이 섞임)·「시험 결과 진단」(모의고사용)을 감춘다
+    document.head.insertAdjacentHTML("beforeend", "<style>body.bank-limited #builderTabs [data-mode=\"type\"],body.bank-limited #resultDiagnosisLink{display:none!important}</style>");
+  }
+}
+// 이 화면에 보이는 권 — 1과정 10권 + 2과정 10권(G1 → A1 → G2 … 차례, 원장 2026-11-27 「왜 2과정은 문제은행이 없어?」). 학부모는 열린 권만.
+const C2_ORDER = ["g1", "a1", "g2", "a2", "g3", "a3", "g4", "a4", "g5", "a5"];
+const COURSE2_BANK = [...COURSE2_CURRICULUM].sort((a, b) => C2_ORDER.indexOf(a.id.slice(10)) - C2_ORDER.indexOf(b.id.slice(10)));
+// 3과정(만든 권만, 원장 2026-11-29 「3과정도 만들어」)
+const ALL_BANK_BOOKS = [...CURRICULUM, ...COURSE2_BANK, ...COURSE3_CURRICULUM];
+const SHOWN_BOOKS = bankBooks ? ALL_BANK_BOOKS.filter((book) => bankBooks.has(book.id)) : ALL_BANK_BOOKS;
+const courseOfBook = (book) => (String(book?.id).startsWith("course-03") ? 3 : String(book?.id).startsWith("course-02") ? 2 : 1);
 const student = params.get("student") || "DEMO";
 // 권별테스트를 「유사형」(같은 구조, 새 숫자)으로 만들 때. 기본은 늘 같은 문제가 나오는 원본형.
 const freshUnitTest = params.get("fresh") === "1";
@@ -60,6 +112,8 @@ if (testMode) document.body.classList.add("as-test");
 if (asStudent) document.body.classList.add("as-student");
 // 학생 차시 덱(study.html)의 유사문제 창 안(?embed=1): 머리줄은 덱이 맡는다
 if (asStudent && params.get("embed") === "1" && parent !== window) document.body.classList.add("as-embed");
+// 강사용 교안 덱 안이면 단추를 그 덱의 남색으로(styles.css 「덱 안 학습지의 단추」). 같은 사이트 안의 창이라 바깥 문서를 볼 수 있다
+try { if (parent !== window && parent.document.body.classList.contains("is-class")) document.body.classList.add("in-class"); } catch { /* 다른 곳에 끼워진 창이면 학생 덱 색 그대로 */ }
 // 덱 안(study.html의 공부하기·오늘의 과제·데일리·단원 평가, ?embed=1): 한 화면에 한 문제씩 넘긴다
 // (원장 2026-10-30 「게임이나 학습 과정에서 아래로 스크롤을 해야 하는 경우가 있어」). 그림은 왼쪽, 문제·답은 오른쪽.
 // 칸보다 크면 통째로 줄여(zoom) 넣는다. 테스트는 마지막 장이 채점 장.
@@ -67,6 +121,10 @@ const oneUp = document.body.classList.contains("as-embed");
 // 스스로 공부 덱의 공부하기 장(study.js sheetUrl &deck=1): 문제 넘기기는 덱 아래 「다음 문제 →」 하나로 — 여기는 번호만 보인다
 const inDeck = oneUp && params.get("deck") === "1";
 if (inDeck) document.body.classList.add("as-deck");
+// 오답 유사문제 화면 안의 미리보기 창(similar.js, &preview=1): 시험지 종이만 보이게 — 머리줄·인쇄 양식·문제마다 편집 단추를 감춘다
+if (params.get("preview") === "1" && parent !== window) document.body.classList.add("bank-preview");
+if (params.get("side") === "1" && parent !== window) document.body.classList.add("bank-side");   // 오답 유사문제 오른쪽 시험지: 문제마다 ↻(같은 유형 새 문제)만 남긴다
+if (params.get("peek") === "1" && parent !== window) document.body.classList.add("bank-peek");   // 번호 아래 한 문제 미리 보기: 시험지 머리도 감춘다
 if (inDeck) window.addEventListener("message", (event) => {
   if (event.origin !== location.origin || event.source !== parent || event.data?.type !== "fc-study" || event.data.cmd !== "oneup") return;
   oneUpAt += event.data.go === "prev" ? -1 : 1;
@@ -111,7 +169,7 @@ const state = {
   academyStyles: new Set(ACADEMY_STYLES.map((item) => item.id)),
   count: 20,
   difficulty: "actual",
-  curriculumBookId: CURRICULUM[0]?.id || "book-01",
+  curriculumBookId: SHOWN_BOOKS[0]?.id || "book-01",
   curriculumStage: "type",
   // 교재 단원별 목록: "units"(교재 4단원) | "unit-test"(권별평가 25문항) — 심화 옆 「권별평가」 칸
   curriculumView: "units",
@@ -126,6 +184,8 @@ const state = {
 };
 // 시작 화면의 「수업형」은 교재형 본문(?form=lesson)으로 연다. 이번 한 번만이고 저장된 선택은 바꾸지 않는다.
 if (PRINT_TEMPLATE_OPTIONS.form.some((option) => option.id === params.get("form"))) state.printTemplate.form = params.get("form");
+// 단 수도 주소로 한 번만(입학 모의고사 유사문제 시험지 = 2단 쪽당 4문항, 원장 2026-11-16 「4문제씩 정렬」)
+if (PRINT_TEMPLATE_OPTIONS.cols?.some((option) => option.id === params.get("cols"))) state.printTemplate.cols = params.get("cols");
 // 학생 화면은 표지·내지 없이 문제만(저장된 인쇄 양식은 바꾸지 않는다 — 패널을 건드리지 않으면 저장되지 않는다).
 if (asStudent) state.printTemplate = { ...state.printTemplate, cover: "none", unit: "none", form: "basic", cols: "1" };
 // 학생 덱의 「인쇄해서 풀기」는 표지를 붙인다(&cover=b, 원장 2026-10-29 「표지도 만들라고」). 이 학습지에만 — 저장하지 않는다.
@@ -287,7 +347,7 @@ function unitTestPreviewContext(anchor) {
   const separator = key.lastIndexOf(":");
   const bookId = key.slice(0, separator);
   const number = Number(key.slice(separator + 1));
-  const book = CURRICULUM.find((entry) => entry.id === bookId);
+  const book = bookById(bookId);
   const question = book?.source.unitTestQuestions?.find((entry) => entry.number === number);
   if (!book || !question?.verified) return null;
   const matrixConcepts = {
@@ -378,7 +438,7 @@ function textbookConceptTutorialMarkup(problem, compact = false) {
     : [{ id: "core-method", label: "핵심 방법", text: concept.principle || problem.conceptGuide }];
   const heading = sourceBacked ? "개념 익히기" : "풀이 원리";
   const qualityClass = sourceBacked ? "source-backed" : "principle-only";
-  return `<section class="textbook-concept-tutorial ${qualityClass} ${compact ? "compact" : ""}"><header><span>${heading}</span><strong>${concept.label}</strong></header><ol>${steps.map((step, index) => `<li data-beat-id="${step.id}"><b>${index + 1}</b><div><strong>${step.label}</strong><p>${step.text}</p></div></li>`).join("")}</ol></section>`;
+  return `<section class="textbook-concept-tutorial ${qualityClass} ${compact ? "compact" : ""}"><header><span>${heading}</span><strong>${concept.label}</strong></header><ol>${steps.map((step, index) => `<li data-beat-id="${step.id}"><b>${index + 1}</b><div><strong>${step.label}</strong><p>${mathShown(problem, step.text)}</p></div></li>`).join("")}</ol></section>`;
 }
 
 function textbookConceptSolutionMarkup(question) {
@@ -400,9 +460,10 @@ function showTypePreview(anchor) {
   const sourcePreview = unitTestPreviewContext(anchor);
   const previewLabel = sourcePreview?.label || item.label;
   // 미리보기는 문제만(원장 2026-10-27 「문제만 보이면 되지 너무 복잡해」): 이름 한 줄 + 문제 글 + 그림
+  // 그림은 학습지와 같은 규칙(worksheetVisualMarkup) — 문장제를 다시 그린 풀이 그림은 미리보기에도 안 싣는다(원장 2026-11-26 「또 문제를 설명하는 그림이 있잖아」)
   panel.innerHTML = `<div class="type-preview-head"><span>${domain.label} · ${item.middle}</span><strong>${previewLabel}</strong></div>
     <p>${problem.prompt.replaceAll("\n", "<br>")}</p>
-    ${problem.image ? `<img src="${problem.image}" alt="${item.label} 예시 그림" />` : visualMarkup(problem.visual)}`;
+    ${problem.image ? `<img src="${problem.image}" alt="${item.label} 예시 그림" />` : worksheetVisualMarkup({ ...problem, image: null, parts: problem.parts, type: problem.type || item })}`;
   panel.hidden = false;
   typePreviewAnchor?.removeAttribute("aria-describedby");
   typePreviewAnchor = anchor;
@@ -473,7 +534,8 @@ function initTypePreviews() {
 }
 
 function setMode(mode) {
-  if (mode === "exam") mode = "curriculum";   // 시험지별(모의고사) 숨김 — 원장 2026-10-28
+  if (mode === "exam" && !LOCAL_AUDIT) mode = "curriculum";   // 시험지별(모의고사) 숨김 — 원장 2026-10-28 (검사기만 localhost에서 연다)
+  if (bankBooks && mode === "type") mode = "curriculum";   // 학부모(권별)는 교재 단원별만 — 유형별은 모든 권의 유형이 섞인다
   state.mode = mode;
   document.querySelectorAll("#builderTabs button").forEach((button) => button.classList.toggle("active", button.dataset.mode === mode));
   $("examBuilder").hidden = mode !== "exam";
@@ -644,8 +706,8 @@ function studyReferenceLabel(references = []) {
       : `${twoDigits(reference.from)}~${twoDigits(reference.to)}`;
     if (reference.section === "activity") return `활동 ${twoDigits(reference.group)} 본문 ${range}`;
     if (reference.section === "check") return `활동 ${twoDigits(reference.group)} 확인 ${range}`;
-    if (reference.section === "practice") return `본책 연습 ${range}`;
-    return `본책 도전 ${range}`;
+    if (reference.section === "practice") return `교재 연습 ${range}`;
+    return `교재 도전 ${range}`;
   }).join(" · ");
 }
 
@@ -668,18 +730,26 @@ function curriculumSearchModel(book) {
 }
 
 function renderCurriculum() {
-  const activeBook = CURRICULUM.find((book) => book.id === state.curriculumBookId) || CURRICULUM[0];
+  const activeBook = SHOWN_BOOKS.find((book) => book.id === state.curriculumBookId) || SHOWN_BOOKS[0];
   const hasQuery = activeSearchTerms().length > 0;
-  if ($("goldenBellLink")) $("goldenBellLink").href = `./golden-bell.html?student=${encodeURIComponent(student)}&book=${activeBook.id}`;
-  const bookTabs = `<nav class="curriculum-book-tabs" aria-label="교재 권 선택">${CURRICULUM.map((book) =>
-    `<button type="button" data-curriculum-book="${book.id}" class="${book.id === activeBook.id ? "active" : ""}">${book.label}</button>`
+  const activeCourse = courseOfBook(activeBook);
+  if ($("goldenBellLink")) {
+    $("goldenBellLink").href = `./golden-bell.html?student=${encodeURIComponent(student)}&book=${activeBook.id}`;
+    $("goldenBellLink").hidden = activeCourse > 1;   // 2·3과정에는 워밍업 원본이 없다
+  }
+  const courses = [...new Set(SHOWN_BOOKS.map(courseOfBook))];
+  const courseTabs = courses.length > 1 ? `<nav class="curriculum-book-tabs curriculum-course-tabs" aria-label="과정 선택">${courses.map((course) =>
+    `<button type="button" data-curriculum-course="${course}" class="${course === activeCourse ? "active" : ""}"><strong>${course}과정</strong></button>`
+  ).join("")}</nav>` : "";
+  const bookTabs = `${courseTabs}<nav class="curriculum-book-tabs" aria-label="교재 권 선택">${SHOWN_BOOKS.filter((book) => courseOfBook(book) === activeCourse).map((book) =>
+    `<button type="button" data-curriculum-book="${book.id}" class="${book.id === activeBook.id ? "active" : ""}">${book.label.replace(/^[23]과정 /u, "")}</button>`
   ).join("")}</nav>`;
   const unitTestView = state.curriculumView === "unit-test";
   const unitTestCount = activeBook.source.unitTestQuestions?.length || 0;
   const stageTabs = `<div class="curriculum-inline-stages" aria-label="교재 학습 단계 선택">${TEXTBOOK_STAGES.map((stage) =>
     `<button type="button" data-curriculum-stage="${stage.id}" class="${!unitTestView && stage.id === state.curriculumStage ? `active ${stage.id}` : stage.id}"><strong>${stage.label}</strong><span>${stage.sourceLabel}</span></button>`
   ).join("")}${unitTestCount ? `<button type="button" data-curriculum-view="unit-test" class="unit-test ${unitTestView ? "active" : ""}"><strong>권별평가</strong><span>단원 테스트 ${unitTestCount}문항</span></button>` : ""}</div>`;
-  const bookModels = (hasQuery ? CURRICULUM : [activeBook])
+  const bookModels = (hasQuery ? SHOWN_BOOKS : [activeBook])
     .map(curriculumSearchModel)
     .filter((model) => !hasQuery || model.matchCount > 0);
   const resultCount = bookModels.reduce((sum, model) => sum + model.matchCount, 0);
@@ -743,6 +813,13 @@ function renderCurriculum() {
   $("curriculumTree").innerHTML = `${bookTabs}${stageTabs}${activeBookMarkup}${emptyResult}`;
   installTouchPreviewButtons($("curriculumTree"));
 
+  $("curriculumTree").querySelectorAll("button[data-curriculum-course]").forEach((button) => button.addEventListener("click", () => {
+    const first = SHOWN_BOOKS.find((book) => courseOfBook(book) === Number(button.dataset.curriculumCourse));
+    if (!first || first.id === state.curriculumBookId) return;
+    state.curriculumBookId = first.id;
+    renderCurriculum();
+    updateSummary();
+  }));
   $("curriculumTree").querySelectorAll("button[data-curriculum-book]").forEach((button) => button.addEventListener("click", () => {
     state.curriculumBookId = button.dataset.curriculumBook;
     hideTypePreview();
@@ -872,7 +949,7 @@ function setCurriculumStage(stageId) {
   });
   for (const key of [...state.selected.curriculum]) {
     const [bookId, indexText, typeId] = key.split(":");
-    const book = CURRICULUM.find((item) => item.id === bookId);
+    const book = bookById(bookId);
     const unit = book?.units[Number(indexText)];
     if (!book || !unit || !isSelectableCurriculumType(typeById(typeId), book, unit, stageId)) {
       state.selected.curriculum.delete(key);
@@ -969,7 +1046,7 @@ function selectedReferences() {
     const result = [];
     for (const key of state.selected.curriculum) {
       const [bookId, indexText, typeId] = key.split(":");
-      const book = CURRICULUM.find((item) => item.id === bookId);
+      const book = bookById(bookId);
       const unit = book?.units[Number(indexText)];
       if (book && unit?.typeIds.includes(typeId) && isSelectableCurriculumType(typeById(typeId), book, unit)) {
         const stage = activeTextbookStage();
@@ -989,7 +1066,7 @@ function selectedReferences() {
       const separator = key.lastIndexOf(":");
       const bookId = key.slice(0, separator);
       const number = Number(key.slice(separator + 1));
-      const book = CURRICULUM.find((item) => item.id === bookId);
+      const book = bookById(bookId);
       const question = book?.source.unitTestQuestions?.find((item) => item.number === number);
       const type = typeById(question?.typeId);
       if (book && question?.verified && isSelectableType(type)) {
@@ -1182,7 +1259,7 @@ function makeQuestions() {
     window.alert("문항을 끝까지 만들지 못했습니다. 같은 선택으로 다시 생성해 주세요.");
     return false;
   }
-  state.questions = questions;
+  state.questions = params.get("lead") === "1" ? withLeadSteps(questions) : questions;
   coverFresh = true;
   return true;
 }
@@ -1200,6 +1277,7 @@ function regenerateQuestions() {
 // ── 단계 화면: 1 범위 선택 · 2 상세 편집 · 3 인쇄 설정 ──
 let coverFresh = false;
 function setStepView(step) {
+  document.documentElement.classList.remove("bank-booting");
   $("builderPanel").hidden = step !== 1;
   $("editorSection").hidden = step !== 2;
   $("worksheetSection").hidden = step !== 3;
@@ -1248,7 +1326,7 @@ function openEditor() {
   setStepView(2);
 }
 function editorProblemMarkup(question) {
-  return `<p class="question-prompt">${question.prompt.replaceAll("\n", "<br>")}</p>${worksheetVisualMarkup(question)}`;
+  return `<p class="question-prompt">${mathShown(question, question.prompt.replaceAll("\n", "<br>"))}</p>${worksheetVisualMarkup(question)}`;
 }
 function editorCardMarkup(question, index) {
   const domain = DOMAINS.find((item) => item.id === question.type.domain);
@@ -1394,7 +1472,29 @@ function moveQuestion(fromIndex, toIndex) {
   refreshQuestions();
 }
 
+// 앞 단계(원장 2026-11-16 「접힌 부분 위치 찾기」 → 「그래」): 거꾸로 해결하기 문제(펼친 모양 → 접힌 종이에 자른 선)의 유사문제를 풀 때
+// 같은 접기로 「다 접은 종이가 펼친 종이의 몇 번 칸인지」를 먼저 묻고 바로 그 문제로 간다. 그림·접는 차례가 그 문제와 똑같다(foldSeq).
+const LEAD_STEPS = Object.freeze({ "c2-reverse-fold-line": "c2-fold-region-find", "c2-reverse-fold-shape": "c2-fold-region-find", "c2-reverse-fold-two": "c2-fold-region-find" });
+function leadStepFor(problem, index) {
+  const leadId = LEAD_STEPS[problem?.type?.id];
+  const folds = problem?.meta?.folds;
+  if (!leadId || !Array.isArray(folds)) return null;
+  const item = typeById(leadId);
+  const lead = item && generatedProblem(item, index, problem.reference, null, 0, problem.generationDifficulty, null, null, { foldSeq: folds });
+  if (!lead) return null;
+  if (problem.studyStage) applyStudyStage(lead, problem.studyStage, problem.bookRef ? `${problem.bookRef} 앞 단계` : "앞 단계");
+  lead.unitIndex = problem.unitIndex;
+  lead.leadStep = true;
+  return lead;
+}
+// 유사문제 학습지(&lead=1 — 덱의 유사문제 창·오답 유사문제)는 거꾸로 문제마다 앞 단계를 붙인다
+function withLeadSteps(questions) {
+  return questions.flatMap((problem, index) => { const lead = leadStepFor(problem, index); return lead ? [lead, problem] : [problem]; });
+}
+
 function replaceQuestion(index) {
+  // 앞 단계(위치 찾기)는 다음 거꾸로 문제의 접기를 그대로 따르므로, 앞 단계에서 누르면 둘을 함께 새로 만든다
+  if (state.questions[index]?.leadStep && state.questions[index + 1]) return replaceQuestion(index + 1);
   const current = state.questions[index];
   if (!current) return;
   if (current.generationCase?.mode === "source") return;
@@ -1415,6 +1515,12 @@ function replaceQuestion(index) {
   if (current.studyStage) applyStudyStage(replacement, current.studyStage, current.bookRef);
   replacement.unitIndex = current.unitIndex;
   state.questions[index] = replacement;
+  // 거꾸로 문제면 같은 접기의 앞 단계(위치 찾기)를 바로 앞에 둔다 — 이미 앞 단계가 있으면 새 접기에 맞춰 바꾼다
+  const lead = leadStepFor(replacement, index);
+  if (lead) {
+    if (state.questions[index - 1]?.leadStep) state.questions[index - 1] = lead;
+    else state.questions.splice(index, 0, lead);
+  }
   refreshQuestions();
 }
 
@@ -1999,28 +2105,29 @@ function busStopsMarkup(visual) {
   return `<div class="bus-stops"><ul>${eventText}</ul>${visual.hintAfterFirst ? `<p>${visual.hintAfterFirst}</p>` : ""}</div>`;
 }
 
+// 대각선으로 한 번 접어 칠한 칸 자르기 — 처음(수 칸·접는 선·빨간 화살표) → 1번 접음 · 자르기(남은 삼각형에 칠한 칸). 분홍 색종이 기준(예전엔 초록 판 + 「한 번 접기」 글).
 function foldNumberCutSumMarkup(visual) {
-  const cell = 42;
-  const paperSize = visual.size * cell;
-  const gridLines = Array.from({ length: visual.size - 1 }, (_, index) => {
-    const point = (index + 1) * cell;
-    return `<path d="M${point} 0V${paperSize}M0 ${point}H${paperSize}"/>`;
+  const N = visual.size;
+  const S = 120;
+  const cell = S / N;
+  const main = visual.foldDirection === "main";
+  const rows = Array.from({ length: N }, (_, r) => visual.grid.slice(r * N, (r + 1) * N));
+  const square = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
+  // 칠한 칸이 있는 쪽이 남는다: 주대각선이면 오른쪽 위, 반대 대각선이면 왼쪽 위
+  const kept = main ? [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }] : [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }];
+  const arrow = main ? { from: { x: 1 / 3, y: 2 / 3 }, to: { x: 2 / 3, y: 1 / 3 } } : { from: { x: 2 / 3, y: 2 / 3 }, to: { x: 1 / 3, y: 1 / 3 } };
+  const crease = (x, y) => (main ? foldCreaseSvg(x, y, x + S, y + S) : foldCreaseSvg(x, y + S, x + S, y));
+  const shade = (x, y) => visual.foldMask.map(([row, column]) => {
+    const cx = x + column * cell;
+    const cy = y + row * cell;
+    if (main && row === column) return `<path d="M${cx} ${cy}H${cx + cell}V${cy + cell}Z" fill="#b03a5b"/>`;
+    if (!main && row + column === N - 1) return `<path d="M${cx} ${cy}H${cx + cell}L${cx} ${cy + cell}Z" fill="#b03a5b"/>`;
+    return `<rect x="${cx}" y="${cy}" width="${cell}" height="${cell}" fill="#b03a5b"/>`;
   }).join("");
-  const mainDiagonal = visual.foldDirection === "main";
-  const shaded = visual.foldMask.map(([row, column]) => {
-    const x = column * cell;
-    const y = row * cell;
-    if (mainDiagonal && row === column) return `<path d="M${x} ${y}H${x + cell}V${y + cell}Z"/>`;
-    if (!mainDiagonal && row + column === visual.size - 1) return `<path d="M${x} ${y}H${x + cell}L${x} ${y + cell}Z"/>`;
-    return `<rect x="${x}" y="${y}" width="${cell}" height="${cell}"/>`;
-  }).join("");
-  const foldLine = mainDiagonal ? `M0 0L${paperSize} ${paperSize}` : `M0 ${paperSize}L${paperSize} 0`;
-  const foldArrow = mainDiagonal
-    ? `<path class="fold-arrow" d="M${paperSize - 30} 36Q${paperSize - 58} 58 ${paperSize - 82} 82"/><path class="fold-arrow-head" d="M${paperSize - 82} 82l12 -3l-4 12Z"/>`
-    : `<path class="fold-arrow" d="M${paperSize - 34} ${paperSize - 45}Q${paperSize - 60} ${paperSize - 78} ${paperSize - 93} ${paperSize - 88}"/><path class="fold-arrow-head" d="M${paperSize - 93} ${paperSize - 88}l12 -5l-4 12Z"/>`;
-  const paper = `<svg class="fold-cut-paper" viewBox="-8 -24 ${paperSize + 16} ${paperSize + 34}" role="img" aria-label="대각선으로 접고 칠한 부분을 자르는 색종이"><text x="${paperSize / 2}" y="-8">한 번 접기</text><rect width="${paperSize}" height="${paperSize}"/><g class="fold-cut-grid">${gridLines}</g><path class="fold-line" d="${foldLine}"/><g class="cut-shade">${shaded}</g>${foldArrow}</svg>`;
-  const numberGrid = `<div class="fold-cut-number-grid" style="--fold-size:${visual.size}">${visual.grid.map((value) => `<span>${value}</span>`).join("")}</div>`;
-  return `<div class="fold-number-cut-work">${paper}<b class="fold-process-arrow">→</b>${numberGrid}</div>`;
+  return `<div class="fold-number-cut-work">${foldNumberStrip([
+    { draw: (x, y) => foldNumberPolygonSvg(square, { shift: x, top: y, S, N, rows }) + crease(x, y), arrow },
+    { draw: (x, y) => foldNumberPolygonSvg(kept, { shift: x, top: y, S, N }) + shade(x, y), extra: "자르기" }
+  ], { S, label: "수가 쓰인 색종이를 대각선으로 한 번 접어 칠한 부분을 자르기", cls: "fold-number-svg" })}</div>`;
 }
 
 function equalLineSumEightCardsMarkup(visual) {
@@ -2250,15 +2357,15 @@ function numberLineSixPointsMarkup(visual) {
   const arc = (from, to, value, side, height, className = "") => {
     const x1 = xs[from];
     const x2 = xs[to];
-    const controlY = side === "top" ? 78 - height : 78 + height;
-    const labelY = side === "top" ? controlY + 7 : controlY - 3;
-    return `<path class="distance-arc ${className}" d="M ${x1} 78 Q ${(x1 + x2) / 2} ${controlY} ${x2} 78"/><text class="distance-label ${className}" x="${(x1 + x2) / 2}" y="${labelY}">${value}</text>`;
+    // 길이 표시 = 바깥 곡선 점선 + 끊은 자리 글자(스킬 gfield-textbook-design 4-3, 원장 2026-11-24)
+    const target = className === "target";
+    return dimArc(x1, 78, x2, 78, (side === "top" ? -1 : 1) * height / 2, String(value), target ? { size: 17, color: "#c58a19", labelColor: "#9a670b", width: 1.6, halo: true } : { size: 14, halo: true });
   };
   const hints = visual.hints.map((hint) => `<span>${hint.from}${hint.to} = ${hint.value}</span>`).join("");
-  const targetArc = visual.target === "AF" ? arc("A", "F", "?", "top", 72, "target") : arc("E", "F", "?", "top", 30, "target");
-  return `<div class="six-point-line-work"><svg viewBox="0 0 466 180" role="img" aria-label="A부터 F까지 여섯 점과 겹쳐 표시한 거리">
+  const targetArc = visual.target === "AF" ? arc("A", "F", "?", "top", 116, "target") : arc("E", "F", "?", "top", 30, "target");
+  return `<div class="six-point-line-work"><svg viewBox="0 0 466 166" role="img" aria-label="A부터 F까지 여섯 점과 겹쳐 표시한 거리">
     <line class="number-line-base" x1="28" y1="78" x2="438" y2="78"/>
-    ${arc("A", "D", d.ad, "top", 60)}${arc("C", "E", d.ce, "top", 48)}${arc("A", "C", d.ac, "bottom", 40)}${arc("B", "D", d.bd, "bottom", 55)}${arc("B", "F", d.bf, "bottom", 87)}${targetArc}
+    ${arc("A", "D", d.ad, "top", 76)}${arc("C", "E", d.ce, "top", 40)}${arc("A", "C", d.ac, "bottom", 46)}${arc("B", "D", d.bd, "bottom", 88)}${arc("B", "F", d.bf, "bottom", 132)}${targetArc}
     ${Object.entries(xs).map(([label, x]) => `<circle cx="${x}" cy="78" r="4"/><text class="point-label" x="${x}" y="94">${label}</text>`).join("")}
   </svg>${hints ? `<div class="line-distance-hints"><b>도움</b>${hints}</div>` : ""}<strong>구할 거리: ${visual.target[0]}와 ${visual.target[1]}</strong></div>`;
 }
@@ -2332,8 +2439,16 @@ function g1SourceMarkup(visual) {
     return `<div class="g1-equation-panel">${visual.equations.map((equation) => `<p>${equation}</p>`).join("")}${visual.hint ? `<small>${visual.hint}</small>` : ""}</div>`;
   }
   if (visual.kind === "g1-fold-cut-pieces") {
-    const folds = visual.folds.map((fold, index) => `<section><i class="g1-fold-paper fold-${index + 1}"></i><b>${fold}</b></section><span>→</span>`).join("");
-    return `<div class="g1-fold-flow tone-${visual.paperTone}">${folds}<section><i class="g1-fold-paper cut cut-${visual.cutPattern} ${visual.folds.length === 1 ? "cut-once" : ""}"></i><b>${visual.cuts}</b></section></div>`;
+    // 접힌 모양 위에 자르는 선(대각선·가운데 선)을 그린다 — 접힌 직사각형의 두 대각선이면 펼쳐 7조각처럼 답과 같은 모양
+    const cutLines = (x, y, size, poly, box) => {
+      const P = (px, py) => `${(x + px * size).toFixed(1)} ${(y + py * size).toFixed(1)}`;
+      const seg = (a, b) => `<path d="M${P(a[0], a[1])}L${P(b[0], b[1])}" stroke="#b03a5b" stroke-width="2.6"/>`;
+      const mx = (box.x0 + box.x1) / 2; const my = (box.y0 + box.y1) / 2;
+      const d1 = seg([box.x0, box.y0], [box.x1, box.y1]); const d2 = seg([box.x0, box.y1], [box.x1, box.y0]);
+      const h = seg([box.x0, my], [box.x1, my]); const v = seg([mx, box.y0], [mx, box.y1]);
+      return { diagonal: d1 + d2, cross: h + v, "diagonal-middle": d1 + d2 + v, "cross-diagonal": h + v + d1 }[visual.cutPattern] || d1 + d2;
+    };
+    return `<div class="g1-fold-flow-strip">${foldWordStrip(visual.folds, { final: cutLines, finalExtra: "자르기", label: "색종이를 접어 선을 따라 자르기" })}</div>`;
   }
   if (visual.kind === "g1-repeated-digit-addition") {
     const resultText = String(visual.result).split("").join(" ");
@@ -2404,8 +2519,8 @@ function g1SourceMarkup(visual) {
     return `<svg class="g1-summer-square-composition" viewBox="0 0 ${width + 12} ${height + 12}" role="img" aria-label="정사각형을 붙여 만든 도형"><rect x="6" y="6" width="${width}" height="${height}"/><rect x="6" y="6" width="${leftTop}" height="${leftTop}"/><rect x="${6 + smallX}" y="6" width="${u}" height="${u}"/><rect x="${6 + smallX + u}" y="6" width="${u}" height="${u}"/><rect x="${6 + smallX}" y="${6 + u}" width="${u * 2}" height="${leftTop - u}"/><rect x="6" y="${6 + leftTop}" width="${rightX}" height="${rightX}"/><rect x="${6 + rightX}" y="6" width="${n * u}" height="${n * u}"/><rect class="target" x="${6 + rightX}" y="${6 + targetY}" width="${n * u}" height="${n * u}"/><text x="${6 + smallX + u / 2}" y="${6 + u * .68}">㉠</text><text x="${6 + rightX + n * u / 2}" y="${6 + targetY + n * u / 2 + 8}">㉡</text><text x="${6 + smallX + u / 2}" y="${6 + u + 15}" class="measure">${visual.unit}cm</text></svg>`;
   }
   if (visual.kind === "g1-summer-fold-cut-triangles") {
-    const diagonal = visual.diagonal === "left" ? "M18 68L68 16" : "M18 16L68 68";
-    return `<div class="g1-summer-fold-cut"><svg viewBox="0 0 130 130" role="img" aria-label="첫 번째 접기"><rect x="12" y="12" width="104" height="104"/><path class="dash" d="M64 12V116"/><path class="arrow" d="M98 58Q84 85 65 79"/><path class="arrow-head" d="M65 79l9-2-4 8z"/></svg><b>→</b><svg viewBox="0 0 82 130" role="img" aria-label="두 번째 접기"><rect x="8" y="12" width="60" height="104"/><path class="dash" d="M8 64H68"/><path class="arrow" d="M52 40Q39 56 44 77"/><path class="arrow-head" d="M44 77l-5-8 9 3z"/></svg><b>→</b><svg viewBox="0 0 84 130" role="img" aria-label="대각선 자르기"><text x="9" y="19">✂</text><rect x="18" y="22" width="50" height="72"/><path class="seam" d="M43 22V94"/><path class="cut" d="${diagonal}"/></svg></div>`;
+    const diagonal = visual.diagonal === "left" ? "M18 68L62.2 22" : "M23.8 22L68 68"; // 원본 선 그대로, 종이(위 끝 22) 밖으로 나가는 부분만 잘라 냄
+    return `<div class="g1-summer-fold-cut"><figure><svg viewBox="0 0 130 130" role="img" aria-label="첫 번째 접기"><rect x="12" y="12" width="104" height="104"/><path class="dash" d="M64 12V116"/><path class="arrow" d="M98 58Q84 85 65 79"/><path class="arrow-head" d="M65 79l9-2-4 8z"/></svg><figcaption>처음</figcaption></figure><svg class="step" viewBox="0 0 34 14" aria-hidden="true"><path d="M0 7H24" stroke="#95a5a6" stroke-width="3"/><polygon points="34,7 24,0 24,14" fill="#95a5a6"/></svg><figure><svg viewBox="0 0 82 130" role="img" aria-label="두 번째 접기"><rect x="8" y="12" width="60" height="104"/><path class="dash" d="M8 64H68"/><path class="arrow" d="M52 40Q39 56 44 77"/><path class="arrow-head" d="M44 77l-5-8 9 3z"/></svg><figcaption>1번 접음</figcaption></figure><svg class="step" viewBox="0 0 34 14" aria-hidden="true"><path d="M0 7H24" stroke="#95a5a6" stroke-width="3"/><polygon points="34,7 24,0 24,14" fill="#95a5a6"/></svg><figure><svg viewBox="0 0 84 130" role="img" aria-label="대각선 자르기"><rect x="18" y="22" width="50" height="72"/><path class="seam" d="M43 22V94"/><path class="cut" d="${diagonal}"/></svg><figcaption>2번 접음 · 자르기</figcaption></figure></div>`;
   }
   if (visual.kind === "g1-summer-four-symbol-relation") {
     return `<div class="g1-summer-four-symbol"><p>☆ + □ = ◇</p><p>☆ + ☆ + ☆ = ○ + ○ + ○ + ○</p><p>☆ + ☆ = ◇ + ○</p></div>`;
@@ -2468,12 +2583,11 @@ function g1SourceMarkup(visual) {
     return `<svg class="g1-fall-stacked-squares" viewBox="0 0 230 145" role="img" aria-label="크기가 다른 정사각형 네 개"><rect x="8" y="8" width="120" height="120"/><rect x="128" y="8" width="80" height="80"/><rect x="128" y="88" width="40" height="40"/><rect x="168" y="88" width="40" height="40"/><text x="68" y="72">가</text><text x="168" y="52">나</text><text x="148" y="113">다</text><text x="188" y="113">라</text><path d="M8 136H128"/><text x="68" y="143" class="measure">${visual.big}cm</text></svg>`;
   }
   if (visual.kind === "g1-fall-three-fold-crease-cut") {
-    const diagonal = visual.diagonal === "up" ? "M20 100L100 20" : "M20 20L100 100";
-    const otherDiagonal = visual.diagonal === "up" ? "M20 20L100 100" : "M20 100L100 20";
-    const panels = [`<svg viewBox="0 0 120 120"><rect x="10" y="10" width="100" height="100"/><path class="dash" d="M10 60H110"/><path class="arrow" d="M88 35Q60 50 60 76"/></svg>`, `<svg viewBox="0 0 120 120"><rect x="10" y="10" width="100" height="100"/><path class="dash" d="M60 10V110"/><path class="arrow" d="M88 55Q70 67 53 61"/></svg>`];
-    if (visual.folds >= 3) panels.push(`<svg viewBox="0 0 120 120"><rect x="10" y="10" width="100" height="100"/><path class="dash" d="${diagonal}"/><path class="arrow" d="M82 84Q63 70 54 53"/></svg>`);
-    if (visual.folds >= 4) panels.push(`<svg viewBox="0 0 120 120"><rect x="10" y="10" width="100" height="100"/><path class="dash" d="${otherDiagonal}"/><path class="arrow" d="M38 84Q57 70 66 53"/></svg>`);
-    return `<div class="g1-fall-crease-cut">${panels.map((panel, index) => `${index ? "<b>→</b>" : ""}${panel}`).join("")}</div>`;
+    // 아래로 → 왼쪽으로 → (대각선) → (다른 대각선) 접는 흐름. 펼친 뒤의 접힌 선은 문제의 답이라 그리지 않는다.
+    const first = visual.diagonal === "up" ? "대각선-오름" : "대각선-내림";
+    const second = visual.diagonal === "up" ? "대각선-내림" : "대각선-오름";
+    const words = ["아래로", "왼쪽으로", first, second].slice(0, visual.folds);
+    return `<div class="g1-fold-flow-strip">${foldWordStrip(words, { label: `색종이를 ${visual.folds}번 접기` })}</div>`;
   }
   if (visual.kind === "g1-fall-triple-share") {
     return `<div class="g1-fall-triple-share"><strong>모두 ${visual.total}장</strong><div><section><b>${visual.largerName}</b><span>□ □ □</span></section><section><b>${visual.smallerName}</b><span>□</span></section></div></div>`;
@@ -2569,81 +2683,47 @@ function cryptarithmVerticalMarkup(visual) {
 function foldNumberGridMarkup(visual) {
   const N = 4;
   const cell = 30;
-  const size = N * cell;
-  const numberGrid = (grid, ox, oy, dim, showNumbers) => {
-    let out = `<rect x="${ox}" y="${oy}" width="${dim.w * cell}" height="${dim.h * cell}" fill="${showNumbers ? "#f9c8c4" : "#fbdad6"}" stroke="#e8968f" stroke-width="2"/>`;
-    for (let k = 1; k < dim.w; k += 1) out += `<line x1="${ox + k * cell}" y1="${oy}" x2="${ox + k * cell}" y2="${oy + dim.h * cell}" stroke="#e0aaa4" stroke-dasharray="3 2"/>`;
-    for (let k = 1; k < dim.h; k += 1) out += `<line x1="${ox}" y1="${oy + k * cell}" x2="${ox + dim.w * cell}" y2="${oy + k * cell}" stroke="#e0aaa4" stroke-dasharray="3 2"/>`;
-    if (showNumbers) {
-      for (let r = 0; r < dim.h; r += 1) for (let c = 0; c < dim.w; c += 1) {
-        out += `<text x="${ox + c * cell + cell / 2}" y="${oy + r * cell + cell / 2 + 5}" text-anchor="middle" font-size="18" font-weight="600" fill="#333">${grid[r][c]}</text>`;
-      }
-    }
-    return out;
-  };
-
-  const origin = 8;
-  const midY = visual.hDir === "up" ? origin : origin + size / 2;
-  const cutX = visual.vDir === "left" ? origin : origin + size / 2;
-  const first = numberGrid(visual.grid, origin, origin, { w: N, h: N }, true)
-    + `<line x1="${origin}" y1="${origin + size / 2}" x2="${origin + size}" y2="${origin + size / 2}" stroke="#775052" stroke-width="2" stroke-dasharray="5 4"/>`;
-  const second = numberGrid([], origin, midY, { w: N, h: 2 }, false)
-    + `<line x1="${origin + size / 2}" y1="${midY}" x2="${origin + size / 2}" y2="${midY + size / 2}" stroke="#775052" stroke-width="2" stroke-dasharray="5 4"/>`;
-  const third = numberGrid([], cutX, midY, { w: 2, h: 2 }, false)
-    + visual.cells.map(({ r, c }) => `<rect x="${cutX + c * cell}" y="${midY + r * cell}" width="${cell}" height="${cell}" fill="#b03a5b"/>`).join("");
-  const steps = [
-    { label: visual.hDir === "up" ? "아래쪽을 위로 접어요" : "위쪽을 아래로 접어요", picture: first },
-    { label: visual.vDir === "left" ? "오른쪽을 왼쪽으로 접어요" : "왼쪽을 오른쪽으로 접어요", picture: second },
-    { label: "진한 색 부분을 잘라요", picture: third },
-    { label: "펼쳐서 잘린 칸을 찾아요", picture: numberGrid(visual.grid, origin, origin, { w: N, h: N }, true) }
+  const up = visual.hDir === "up";      // 아래쪽을 위로 → 위 반쪽이 남는다
+  const left = visual.vDir === "left";  // 오른쪽을 왼쪽으로 → 왼 반쪽이 남는다
+  const hy = up ? 0 : 2;                // 한 번 접은 뒤 남는 반쪽의 윗줄(칸)
+  const qx = left ? 0 : 2;
+  const stages = [
+    { draw: (x, y) => foldNumberPaperSvg({ shift: x, top: y, cell, w: N, h: N, rows: visual.grid }) + foldCreaseSvg(x, y + 2 * cell, x + N * cell, y + 2 * cell),
+      arrow: { from: { x: 0.5, y: up ? 0.75 : 0.25 }, to: { x: 0.5, y: up ? 0.25 : 0.75 } } },
+    { draw: (x, y) => foldNumberPaperSvg({ shift: x, top: y, cell, y0: hy, w: N, h: 2 }) + foldCreaseSvg(x + 2 * cell, y + hy * cell, x + 2 * cell, y + (hy + 2) * cell),
+      arrow: { from: { x: left ? 0.75 : 0.25, y: (hy + 1) / N }, to: { x: left ? 0.25 : 0.75, y: (hy + 1) / N } } },
+    { draw: (x, y) => foldNumberPaperSvg({ shift: x, top: y, cell, x0: qx, y0: hy, w: 2, h: 2 })
+        + visual.cells.map(({ r, c }) => `<rect x="${x + (qx + c) * cell}" y="${y + (hy + r) * cell}" width="${cell}" height="${cell}" fill="#b03a5b"/>`).join(""),
+      extra: "자르기" }
   ];
-  return `<div class="fold-number-steps" data-fold-horizontal="${visual.hDir}" data-fold-vertical="${visual.vDir}">${steps.map((step, index) => `<figure><figcaption>${index + 1}. ${step.label}</figcaption><svg class="fold-number-svg" viewBox="0 0 ${size + 16} ${size + 16}" role="img" aria-label="${step.label}">${step.picture}</svg></figure>`).join("")}</div>`;
+  return `<div class="fold-number-steps" data-fold-horizontal="${visual.hDir}" data-fold-vertical="${visual.vDir}">${foldNumberStrip(stages, { S: N * cell, label: "수가 쓰인 색종이를 두 번 접어 색칠한 부분을 자르기" })}</div>`;
 }
 
+// 목표 합 색칠: 수가 보이도록 뒤로 두 번 접는다 — 접은 뒤에도 남은 칸의 수가 보인다
 function foldNumberInverseMarkup(visual) {
   const N = 4;
   const cell = 30;
-  const size = N * cell;
-  const top = 6;
-  let x = 8;
-  const rect = (rows, ox, oy, cellSize, showNumbers) => {
-    const h = rows.length;
-    const w = rows[0].length;
-    let out = `<rect x="${ox}" y="${oy}" width="${w * cellSize}" height="${h * cellSize}" fill="#f9c8c4" stroke="#e8968f" stroke-width="2.2"/>`;
-    for (let k = 1; k < w; k += 1) out += `<line x1="${ox + k * cellSize}" y1="${oy}" x2="${ox + k * cellSize}" y2="${oy + h * cellSize}" stroke="#e0aaa4" stroke-dasharray="3 2"/>`;
-    for (let k = 1; k < h; k += 1) out += `<line x1="${ox}" y1="${oy + k * cellSize}" x2="${ox + w * cellSize}" y2="${oy + k * cellSize}" stroke="#e0aaa4" stroke-dasharray="3 2"/>`;
-    if (showNumbers) {
-      for (let r = 0; r < h; r += 1) for (let c = 0; c < w; c += 1) {
-        out += `<text x="${ox + c * cellSize + cellSize / 2}" y="${oy + r * cellSize + cellSize / 2 + 5}" text-anchor="middle" font-size="15" font-weight="600" fill="#333">${rows[r][c]}</text>`;
-      }
-    }
-    return out;
-  };
-
-  let parts = rect(visual.grid, x, top, cell, true);
-  parts += `<line x1="${x + 2 * cell}" y1="${top}" x2="${x + 2 * cell}" y2="${top + size}" stroke="#d4756c" stroke-width="1.6" stroke-dasharray="6 4"/>`;
-  parts += `<line x1="${x}" y1="${top + 2 * cell}" x2="${x + size}" y2="${top + 2 * cell}" stroke="#d4756c" stroke-width="1.6" stroke-dasharray="6 4"/>`;
-  x += size + 14;
-  parts += foldStepArrowSvg(x, top + size / 2);
-  x += 44;
-
-  const mid = visual.firstFold === "h"
-    ? [visual.grid[visual.packetRow], visual.grid[visual.packetRow + 1]]
-    : visual.grid.map((row) => [row[visual.packetCol], row[visual.packetCol + 1]]);
-  const midW = visual.firstFold === "h" ? N : 2;
-  const midTop = visual.firstFold === "h" ? top + cell : top;
-  parts += rect(mid, x, midTop, cell, true);
-  x += midW * cell + 14;
-  parts += foldStepArrowSvg(x, top + size / 2);
-  x += 44;
-
-  const packet = [
-    [visual.grid[visual.packetRow][visual.packetCol], visual.grid[visual.packetRow][visual.packetCol + 1]],
-    [visual.grid[visual.packetRow + 1][visual.packetCol], visual.grid[visual.packetRow + 1][visual.packetCol + 1]]
+  const S = N * cell;
+  const g = visual.grid;
+  const pr = visual.packetRow;
+  const pc = visual.packetCol;
+  const sub = (r0, c0, h, w) => Array.from({ length: h }, (_, r) => Array.from({ length: w }, (_, c) => g[r0 + r][c0 + c]));
+  const hFirst = visual.firstFold === "h";
+  const hLine = (x, y, y0, x0 = 0, w = N) => foldCreaseSvg(x + x0 * cell, y + y0 * cell, x + (x0 + w) * cell, y + y0 * cell);
+  const vLine = (x, y, x0, y0 = 0, h = N) => foldCreaseSvg(x + x0 * cell, y + y0 * cell, x + x0 * cell, y + (y0 + h) * cell);
+  // 남는 쪽: 가로 접기면 packetRow 쪽 반, 세로 접기면 packetCol 쪽 반
+  const hArrow = (y0, h) => ({ from: { x: 0.5, y: (pr === 0 ? y0 + h * 0.75 : y0 + h * 0.25) / N }, to: { x: 0.5, y: (pr === 0 ? y0 + h * 0.25 : y0 + h * 0.75) / N } });
+  const vArrow = (x0, w) => ({ from: { x: (pc === 0 ? x0 + w * 0.75 : x0 + w * 0.25) / N, y: 0 }, to: { x: (pc === 0 ? x0 + w * 0.25 : x0 + w * 0.75) / N, y: 0 } });
+  const mid = hFirst ? { x0: 0, y0: pr, w: N, h: 2 } : { x0: pc, y0: 0, w: 2, h: N };
+  const at = (arrow, y) => ({ from: { ...arrow.from, y: arrow.from.y || y }, to: { ...arrow.to, y: arrow.to.y || y } });
+  const stages = [
+    { draw: (x, y) => foldNumberPaperSvg({ shift: x, top: y, cell, w: N, h: N, rows: g }) + (hFirst ? hLine(x, y, 2) : vLine(x, y, 2)),
+      arrow: hFirst ? hArrow(0, N) : at(vArrow(0, N), 0.5) },
+    { draw: (x, y) => foldNumberPaperSvg({ shift: x, top: y, cell, ...mid, rows: sub(mid.y0, mid.x0, mid.h, mid.w) }) + (hFirst ? vLine(x, y, 2, pr, 2) : hLine(x, y, 2, pc, 2)),
+      arrow: hFirst ? at(vArrow(0, N), (pr + 1) / N) : { from: { x: (pc + 1) / N, y: pr === 0 ? 0.75 : 0.25 }, to: { x: (pc + 1) / N, y: pr === 0 ? 0.25 : 0.75 } } },
+    { draw: (x, y) => foldNumberPaperSvg({ shift: x, top: y, cell, x0: pc, y0: pr, w: 2, h: 2, rows: sub(pr, pc, 2, 2) }) }
   ];
-  parts += rect(packet, x, top + cell, cell + 6, true);
-
-  return `<svg class="fold-inverse-svg" viewBox="0 0 ${x + 2 * (cell + 6) + 10} ${size + 16}" role="img" aria-label="목표 합이 되게 색칠하기 문제">${parts}</svg>`;
+  return foldNumberStrip(stages, { S, label: "목표 합이 되게 색칠하기 문제", cls: "fold-inverse-svg" });
 }
 
 function foldPunchMarkup(visual) {
@@ -2654,8 +2734,7 @@ function foldPunchMarkup(visual) {
   let shift = 6;
   let parts = "";
   visual.stages.forEach((stage, index) => {
-    const points = stage.polygon.map((p) => `${(shift + p.x * size).toFixed(1)},${(6 + p.y * size).toFixed(1)}`).join(" ");
-    parts += `<polygon points="${points}" fill="#f9c8c4" stroke="#e8968f" stroke-width="2"/>`;
+    parts += foldStageSvg(stage.polygon, { shift, top: 6, size, index, fold: stage.fold }) + foldCaptionSvg(shift + size / 2, 6 + size + 22, index, stage.fold ? "" : "펀치");
     if (stage.fold) {
       const segment = foldLine(stage.polygon, stage.fold);
       if (segment) parts += `<line x1="${(shift + segment[0].x * size).toFixed(1)}" y1="${(6 + segment[0].y * size).toFixed(1)}" x2="${(shift + segment[1].x * size).toFixed(1)}" y2="${(6 + segment[1].y * size).toFixed(1)}" stroke="#d4756c" stroke-width="1.6" stroke-dasharray="6 5"/>`;
@@ -2686,7 +2765,7 @@ function foldPunchMarkup(visual) {
     shift += size + 12;
     if (index < n - 1) { parts += foldStepArrowSvg(shift, 6 + size / 2); shift += gap; }
   });
-  return `<svg class="fold-punch-svg" viewBox="0 0 ${shift + 6} ${size + 16}" role="img" aria-label="반원·원 펀치 문제">${parts}</svg>`;
+  return `<svg class="fold-punch-svg" ${foldWidthStyle(shift + 6, size)} viewBox="0 0 ${shift + 6} ${size + 16 + FOLD_CAPTION_SPACE}" role="img" aria-label="반원·원 펀치 문제">${parts}</svg>`;
 }
 
 function foldStackMarkup(visual) {
@@ -2710,7 +2789,7 @@ function foldUnfoldChoiceMarkup(visual) {
   const square = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
   let x = 6;
   const top = 6;
-  let parts = `<polygon points="${square.map((p) => `${(x + p.x * size).toFixed(1)},${(top + p.y * size).toFixed(1)}`).join(" ")}" fill="#f9c8c4" stroke="#e8968f" stroke-width="2"/>`;
+  let parts = `<polygon points="${square.map((p) => `${(x + p.x * size).toFixed(1)},${(top + p.y * size).toFixed(1)}`).join(" ")}" fill="#f9c8c4" stroke="#e8968f" stroke-width="2"/>` + foldCaptionSvg(x + size / 2, top + size + 22, 0);
   const seg1 = foldLine(square, visual.directions[0]);
   if (seg1) parts += `<line x1="${(x + seg1[0].x * size).toFixed(1)}" y1="${(top + seg1[0].y * size).toFixed(1)}" x2="${(x + seg1[1].x * size).toFixed(1)}" y2="${(top + seg1[1].y * size).toFixed(1)}" stroke="#d4756c" stroke-width="1.6" stroke-dasharray="6 5"/>`;
   const arrow1 = foldArrow(square, visual.directions[0]);
@@ -2720,7 +2799,7 @@ function foldUnfoldChoiceMarkup(visual) {
   x += 42;
 
   const half = clip(square, { v: (p) => 0.5 - p.x, h: (p) => 0.5 - p.y, d1: (p) => p.x - p.y, d2: (p) => 1 - p.x - p.y }[visual.directions[0]]);
-  parts += `<polygon points="${half.map((p) => `${(x + p.x * size).toFixed(1)},${(top + p.y * size).toFixed(1)}`).join(" ")}" fill="#f9c8c4" stroke="#e8968f" stroke-width="2"/>`;
+  parts += `<polygon points="${half.map((p) => `${(x + p.x * size).toFixed(1)},${(top + p.y * size).toFixed(1)}`).join(" ")}" fill="#f9c8c4" stroke="#e8968f" stroke-width="2"/>` + foldCaptionSvg(x + size / 2, top + size + 22, 1, visual.directions.length === 1 ? "자르기" : "");
   // 한 번 접기(1권 2단원 1차시): 둘째 접기 없이 반쪽에 자를 곳만 칠한다
   if (visual.directions.length === 1) {
     parts += `<polygon points="${visual.cut.map((p) => `${(x + p.x * size).toFixed(1)},${(top + p.y * size).toFixed(1)}`).join(" ")}" fill="#b03a5b"/>`;
@@ -2735,13 +2814,13 @@ function foldUnfoldChoiceMarkup(visual) {
   x += 42;
 
   const quad = clip(half, { v: (p) => 0.5 - p.x, h: (p) => 0.5 - p.y, d1: (p) => p.x - p.y, d2: (p) => 1 - p.x - p.y }[visual.directions[1]]);
-  parts += `<polygon points="${quad.map((p) => `${(x + p.x * size).toFixed(1)},${(top + p.y * size).toFixed(1)}`).join(" ")}" fill="#f9c8c4" stroke="#e8968f" stroke-width="2"/>`;
+  parts += `<polygon points="${quad.map((p) => `${(x + p.x * size).toFixed(1)},${(top + p.y * size).toFixed(1)}`).join(" ")}" fill="#f9c8c4" stroke="#e8968f" stroke-width="2"/>` + foldCaptionSvg(x + size / 2, top + size + 22, 2, "자르기");
   parts += `<polygon points="${visual.cut.map((p) => `${(x + p.x * size).toFixed(1)},${(top + p.y * size).toFixed(1)}`).join(" ")}" fill="#b03a5b"/>`;
 
   return foldUnfoldChoiceFinish(visual, parts, x, size, square);
 }
 function foldUnfoldChoiceFinish(visual, parts, x, size, square) {
-  const stageSvg = `<svg class="fold-unfold-stage-svg" viewBox="0 0 ${x + size + 10} ${size + 16}" role="img" aria-label="색종이 접기 단계">${parts}</svg>`;
+  const stageSvg = `<svg class="fold-unfold-stage-svg" ${foldWidthStyle(x + size + 10, size)} viewBox="0 0 ${x + size + 10} ${size + 16 + FOLD_CAPTION_SPACE}" role="img" aria-label="색종이 접기 단계">${parts}</svg>`;
   // 보기의 접은 선: 접은 방향만(한 번 접기면 한 줄)
   const lines = new Set(visual.directions);
   const optionSvg = visual.options.map((opt, index) => {
@@ -2777,7 +2856,7 @@ function foldCutUnfoldDrawMarkup(visual) {
   let shift = 7;
   let parts = "";
   visual.stages.forEach((stage, index) => {
-    parts += `<polygon points="${polygonPoints(stage.polygon, shift)}" fill="#f9c8c4" stroke="#e8968f" stroke-width="2"/>`;
+    parts += foldStageSvg(stage.polygon, { shift, top, size, index, fold: stage.fold }) + foldCaptionSvg(shift + size / 2, top + size + 22, index, stage.fold ? "" : "자르기");
     if (stage.fold) {
       const segment = foldLine(stage.polygon, stage.fold);
       if (segment) parts += `<line x1="${(shift + segment[0].x * size).toFixed(1)}" y1="${(top + segment[0].y * size).toFixed(1)}" x2="${(shift + segment[1].x * size).toFixed(1)}" y2="${(top + segment[1].y * size).toFixed(1)}" stroke="#d4756c" stroke-width="1.6" stroke-dasharray="6 5"/>`;
@@ -2795,12 +2874,12 @@ function foldCutUnfoldDrawMarkup(visual) {
   shift += size + 10;
   parts += foldStepArrowSvg(shift, top + size / 2);
   shift += 42;
-  parts += `<rect x="${shift}" y="${top}" width="${size}" height="${size}" fill="#fff" stroke="#a99f8d" stroke-width="2"/>`;
+  parts += `<rect x="${shift}" y="${top}" width="${size}" height="${size}" fill="#fff" stroke="#a99f8d" stroke-width="2"/>` + `<text x="${(shift + size / 2).toFixed(1)}" y="${(top + size + 22).toFixed(1)}" font-size="13" font-weight="800" text-anchor="middle" fill="#7a4a44" font-family="'Noto Sans KR',sans-serif">펼친 모양 그리기</text>`;
   for (let line = 1; line < 4; line += 1) {
     parts += `<line x1="${shift + line * size / 4}" y1="${top}" x2="${shift + line * size / 4}" y2="${top + size}" stroke="#f9d978" stroke-width="1" stroke-dasharray="4 3"/>`;
     parts += `<line x1="${shift}" y1="${top + line * size / 4}" x2="${shift + size}" y2="${top + line * size / 4}" stroke="#f9d978" stroke-width="1" stroke-dasharray="4 3"/>`;
   }
-  return `<svg class="fold-cut-draw-svg" viewBox="0 0 ${shift + size + 8} ${size + 14}" role="img" aria-label="색종이를 접어 자른 뒤 펼친 모양 그리기">${parts}</svg>`;
+  return `<svg class="fold-cut-draw-svg" ${foldWidthStyle(shift + size + 8, size)} viewBox="0 0 ${shift + size + 8} ${size + 14 + FOLD_CAPTION_SPACE}" role="img" aria-label="색종이를 접어 자른 뒤 펼친 모양 그리기">${parts}</svg>`;
 }
 
 
@@ -2910,7 +2989,24 @@ function statementListMarkup(visual) {
 }
 
 function balanceOrderChainMarkup(visual) {
-  const scale = (row) => `<div class="balance-compare ${row.heavier}"><div class="balance-load">${row.left}</div><div class="balance-beam"><i></i></div><div class="balance-load">${row.right}</div></div>`;
+  // 막대가 기울면 접시도 함께 내려간다. 접시는 평평한 판 + 줄 둘(곡선 접시 ✕), 땅 선·접시 밑줄은 그리지 않는다.
+  const W = 180, H = 128, cx = 90, cy = 36, half = 62, tilt = 10 * Math.PI / 180;
+  const scale = (row) => {
+    const dir = row.heavier === "left" ? 1 : -1;
+    const dx = half * Math.cos(tilt), dy = half * Math.sin(tilt) * dir;
+    const ends = [{ x: cx - dx, y: cy + dy, load: row.left }, { x: cx + dx, y: cy - dy, load: row.right }];
+    const pan = (end) => {
+      const py = end.y + 38;
+      return `<line x1="${end.x}" y1="${end.y}" x2="${end.x - 22}" y2="${py}"/><line x1="${end.x}" y1="${end.y}" x2="${end.x + 22}" y2="${py}"/>` +
+        `<line x1="${end.x - 26}" y1="${py}" x2="${end.x + 26}" y2="${py}" stroke-width="3.5"/>` +
+        `<text x="${end.x}" y="${py - 5}" text-anchor="middle" font-size="25" font-weight="900" stroke="none" fill="#54493a">${end.load}</text>`;
+    };
+    return `<svg class="balance-compare-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${row.heavier === "left" ? row.left : row.right} 쪽으로 기운 양팔저울" stroke="#837763" stroke-width="2" stroke-linecap="round">` +
+      `<polygon points="${cx},${cy} ${cx - 15},${H - 6} ${cx + 15},${H - 6}" fill="#f9d66e" stroke="#c9a640" stroke-width="1.5"/>` +
+      `<line x1="${ends[0].x}" y1="${ends[0].y}" x2="${ends[1].x}" y2="${ends[1].y}" stroke-width="3.5"/>` +
+      `<circle cx="${cx}" cy="${cy}" r="3.5" fill="#837763" stroke="none"/>` +
+      ends.map(pan).join("") + `</svg>`;
+  };
   return `<div class="balance-order-work">${visual.relations.map(scale).join("")}</div>`;
 }
 
@@ -3259,6 +3355,10 @@ function visualMarkup(visual) {
   if (visual.kind === "book8") return `<div class="visual book08-visual">${book08Markup(visual)}</div>`;
   if (visual.kind === "book9") return `<div class="visual book09-visual">${book09Markup(visual)}</div>`;
   if (visual.kind === "book10") return `<div class="visual book10-visual">${book10Markup(visual)}</div>`;
+  // 2과정(course2-g1-generators.js): 생성기가 그림(SVG)과 보기 목록을 html로 만든다
+  if (visual.kind === "c2") return `<div class="visual c2-visual">${visual.html}</div>`;
+  if (visual.kind === "fig") return `<div class="visual fig-visual">${visual.html}</div>`;
+  if (visual.kind === "shape-matrix") return `<div class="visual shape-matrix-visual">${visual.html}</div>`;
   if (visual.kind.startsWith("g1-")) return `<div class="visual g1-source-visual">${g1SourceMarkup(visual)}</div>`;
   if (visual.kind === "hidden-card-conditions") return `<div class="visual hidden-card-visual">${hiddenCardConditionsMarkup(visual)}</div>`;
   if (visual.kind === "shape-matrix-rule") return `<div class="visual shape-matrix-visual">${shapeMatrixRuleMarkup(visual)}</div>`;
@@ -3412,7 +3512,8 @@ function visualMarkup(visual) {
 // (원장 2026-11-01 「이렇게 문제를 설명하면 안 돼」). 2026-11-01 전 유형을 띄워 「그림 글의 수가 모두 문제 글에 있고 그림 자체(모눈·도형)가 없는」 것을
 // 찾아 하나씩 보고 고름. 그림을 보고 푸는 문제(조건표·저울·색종이·세로셈·「그림의」「다음」이 들어간 문제)는 남김.
 // 원문 그대로 옮긴 문항(generationCase.mode === "source")은 교재 모양대로 둔다.
-const TEXT_ONLY_TYPES = new Set(["digit-sum-enumeration", "walking-step-ratio", "route-distance-multiple", "unit-object-length", "equivalent-object-length", "object-combination-equivalent-count", "proportional-rods-common-total", "difference-unit-measure", "binary-weight-selection", "two-digit-digit-sum-rank", "two-digit-digit-difference-rank", "symbol-product-pair", "bar-ratio-total-length", "balance-ratio-book6", "balance-weight-ratio", "stride-ratio-total", "repeated-unit-length-total", "near-round-multiplication", "facing-page-number", "consecutive-numbers-from-sum", "newspaper-page-pair", "digit-occurrence-count", "digit-exclusion-count", "remove-plus-concatenation", "weekday-after-days-b7", "time-unit-conversion-b7", "reverse-linear-equation-b7", "two-score-value-assumption-b7", "two-coin-value-assumption-b7", "correct-wrong-score-assumption-b7", "shared-consumption-assumption-b7", "exchange-container-total-b7", "reverse-doubling-target-day-b7", "doubling-fraction-start-count-b7", "doubling-start-count-b7", "doubling-two-start-earlier-b7", "closed-perimeter-object-count-b7", "closed-perimeter-from-spacing-count-b7", "between-objects-subdivision-count-b7", "perimeter-capacity-b7", "between-object-perimeter-b7", "three-digit-palindrome-digit-sum-b7", "clock-time-palindrome-b7", "reversed-two-digit-difference-enumeration-b7", "reversed-two-digit-difference-extreme-b7", "reversed-digit-given-tens-b7", "palindrome-adjacent-digit-difference-b7", "total-difference-bars-b8", "future-age-sum-b8", "sum-multiple-bars-b8", "difference-multiple-bars-b8", "sum-multiple-offset-b8", "three-person-difference-b8", "transfer-to-multiple-b8", "conditional-three-share-b8", "fraction-share-difference-b8", "reverse-two-container-transfers-b8", "three-container-condition-b8", "fraction-subgroup-count-b8", "multi-count-consecutive-decomposition-b10", "consecutive-page-range-b10", "catch-up-growing-amount-b10", "catch-up-shrinking-amount-b10", "catch-up-distance-b10", "delayed-start-catch-up-b10", "digit-sum-three-digit-count-b10", "digit-sum-ranked-number-b10", "three-digit-step-count-b10", "monotone-digit-count-b10", "most-frequent-digit-b10", "digit-occurrence-range-b10", "positive-range-number-digit-count-b10"]);
+// 2026-11-26 원장 「또 문제를 설명하는 그림이 있잖아」 — 그림 있는 유형 370여 개를 다시 띄워 보고 표·막대·흐름·벤·식 틀·칠한 달력·점 그림을 더 뺌(그림에만 있던 정보는 글로 옮김).
+const TEXT_ONLY_TYPES = new Set(["digit-sum-enumeration", "walking-step-ratio", "route-distance-multiple", "unit-object-length", "equivalent-object-length", "object-combination-equivalent-count", "proportional-rods-common-total", "difference-unit-measure", "binary-weight-selection", "two-digit-digit-sum-rank", "two-digit-digit-difference-rank", "symbol-product-pair", "bar-ratio-total-length", "balance-ratio-book6", "balance-weight-ratio", "stride-ratio-total", "repeated-unit-length-total", "near-round-multiplication", "facing-page-number", "consecutive-numbers-from-sum", "newspaper-page-pair", "digit-occurrence-count", "digit-exclusion-count", "remove-plus-concatenation", "weekday-after-days-b7", "time-unit-conversion-b7", "reverse-linear-equation-b7", "two-score-value-assumption-b7", "two-coin-value-assumption-b7", "correct-wrong-score-assumption-b7", "shared-consumption-assumption-b7", "exchange-container-total-b7", "reverse-doubling-target-day-b7", "doubling-fraction-start-count-b7", "doubling-start-count-b7", "doubling-two-start-earlier-b7", "closed-perimeter-object-count-b7", "closed-perimeter-from-spacing-count-b7", "between-objects-subdivision-count-b7", "perimeter-capacity-b7", "between-object-perimeter-b7", "three-digit-palindrome-digit-sum-b7", "clock-time-palindrome-b7", "reversed-two-digit-difference-enumeration-b7", "reversed-two-digit-difference-extreme-b7", "reversed-digit-given-tens-b7", "palindrome-adjacent-digit-difference-b7", "total-difference-bars-b8", "future-age-sum-b8", "sum-multiple-bars-b8", "difference-multiple-bars-b8", "sum-multiple-offset-b8", "three-person-difference-b8", "transfer-to-multiple-b8", "conditional-three-share-b8", "fraction-share-difference-b8", "reverse-two-container-transfers-b8", "three-container-condition-b8", "fraction-subgroup-count-b8", "multi-count-consecutive-decomposition-b10", "consecutive-page-range-b10", "catch-up-growing-amount-b10", "catch-up-shrinking-amount-b10", "catch-up-distance-b10", "delayed-start-catch-up-b10", "digit-sum-three-digit-count-b10", "digit-sum-ranked-number-b10", "three-digit-step-count-b10", "monotone-digit-count-b10", "most-frequent-digit-b10", "digit-occurrence-range-b10", "positive-range-number-digit-count-b10", "calendar-week-span-weekday-b10", "digit-sum-ranked-large-b10", "disjoint-groups-rest-b7", "give-as-much-equal-b8", "near-ten-times-b6", "neither-set-count", "new-people-reverse-b10", "palindrome-range-digit-sum-b7", "same-budget-reverse-b10", "doubling-before-full-b7", "doubling-half-full-day-b7", "equal-bars-whole-length-b6", "equal-interval-length", "equal-step-digit-numbers-b10", "equalize-transfer-b8", "even-odd-position", "exchange-only-count-b7", "factor-pair-divisor-count-b10", "finger-bounce-sequence", "finger-double-end-b5", "four-group-complement-total-b7", "four-point-distance-chain-b7", "fraction-difference-whole-b8", "fraction-given-away-original-b8", "give-as-much-once-b8", "give-as-much-return-b8", "handshake-pair-count", "inclusive-range-count", "inverse-pair-count", "kaprekar-495-b7", "last-number-from-digit-total", "leap-year-cross-month-weekday-b7", "lineup-count-b10", "loop-lamp-bench-people-b7", "loop-spacing-from-count-b7", "loop-total-trees-perimeter-b7", "loop-tree-flower-count-b7", "age-sum-after-years-b8", "all-consecutive-decompositions-b10", "alternating-line-total", "arithmetic-sequence-nth-b7", "arithmetic-sequence-position-b7", "bounded-symbol-sum-extrema-b7", "calendar-cross-month-weekday-b7", "calendar-date-palindrome-b7", "calendar-mixed-weekday-sum-b5", "calendar-month-shift-weekday-b7", "calendar-ordinal-pair-sum-steps-b5", "calendar-ordinal-pair-sum-weekday-b5", "calendar-ordinal-sum-infer-weekday-book5", "calendar-same-weekday-sum", "calendar-special-date-offset-book5", "chained-difference-equalize-b8", "climb-slip-days-b7", "complement-groups-total-b7", "consecutive-tens-digit-condition-b10", "consecutive-tens-digit-total-b10", "correct-wrong-zero-base-b7", "count-difference-assumption-b7", "cube-shell-interior-b9", "date-palindrome-count-range-b7", "digit-directed-difference-b5", "digit-occurrence-hundreds-b10", "digit-occurrence-wide-b10", "shaded-fraction-count-b8", "symbol-product-difference-b5", "total-give-equal-b8", "total-written-digits-block-b10", "total-written-digits-four-b10", "total-written-digits", "transfer-for-multiple-b8", "two-card-value-assumption-b7", "two-class-total-difference", "two-leg-animal-assumption-b7", "two-wheel-vehicle-assumption-b7", "unused-number-card-equations", "venn-exactly-one-b7", "venn-neither-b7", "venn-overlap-all-b7", "venn-overlap-with-neither-b7", "venn-union-total-b7", "venn-total-neither-one-b7", "win-loss-net-zero-b7", "square-number-odd-sum", "month-date-palindrome-b7", "most-frequent-digit-count-b10", "new-participants-equal-share-b10", "nth-even-odd", "number-line-midpoint-book6", "number-line-two-part-distance", "number-line-unit-distance-book6", "palindrome-length-count-b7", "perimeter-spacing-reverse-b10", "perimeter-spacing-third-b10", "polygon-border-point-count-b7", "polygon-border-shape-conversion-b7", "polygon-border-side-count-inverse-b7", "polygon-stakes-from-side-b7", "range-number-digit-count", "rect-perimeter-tree-count-b7", "reverse-add-palindrome-b7", "reverse-bus-stops-b8", "reverse-floor-moves-b8", "reverse-number-steps-b8", "reverse-people-marbles-b8", "reversed-diff-smallest-b7", "reversed-digit-grows-b7", "reversed-digit-pair-range-b7", "rod-difference-from-counts-b6", "rod-difference-measure-count", "same-budget-price-count-b10", "same-parity-consecutive-sum-b10", "digit-contain-count-b6", "digit-exclude-count-b6", "complete-graph-segment-count", "binary-switch-count-b10", "pascal-row-sum"]);
 function worksheetVisualMarkup(question) {
   if (TEXT_ONLY_TYPES.has(question.type?.id) && question.generationCase?.mode !== "source") return "";
   if (question.image) return `<img class="legacy-image" src="${question.image}" alt="${question.type.label} 문제 그림" />`;
@@ -3451,9 +3552,9 @@ function studentCheckMarkup(question, index) {
   const typed = !["drawing", "visual-fill"].includes(question.responseKind);
   return `<div class="student-check" data-student-index="${index}">
     <div class="student-check-actions"><button type="button" class="student-check-button" data-student-check="${index}">${typed ? "답 확인" : "정답 보기"}</button>
-      ${question.generationCase?.mode === "source" ? "" : `<button type="button" data-question-action="replace" data-question-index="${index}">유사 문제 풀기</button>`}</div>
+      ${question.generationCase?.mode === "source" ? "" : `<button type="button" data-question-action="replace" data-question-index="${index}">유사문제 풀기</button>`}</div>
     <p class="student-check-message" role="status"></p>
-    <div class="student-answer${handAnswers ? " is-hand" : ""}" hidden><strong>정답</strong>${picture ? `${picture}<div class="answer-text">${question.answer}</div>` : `<span>${question.answer}</span>`}${question.solution && (!handAnswers || handSolution) ? `<p class="${handSolution ? "hand-solution" : ""}"><b>풀이</b> ${question.solution}</p>` : ""}</div>
+    <div class="student-answer${handAnswers ? " is-hand" : ""}" hidden><strong>정답</strong>${picture ? `${picture}${pictureAnswerText(question, picture)}` : `<span>${mathShown(question, question.answer)}</span>`}${question.solution && (!handAnswers || handSolution) ? `<p class="${handSolution ? "hand-solution" : ""}"><b>풀이</b> ${mathShown(question, question.solution)}</p>` : ""}</div>
   </div>`;
 }
 
@@ -3516,12 +3617,12 @@ function bindStudentChecks(grid) {
 function worksheetTitleText() {
   if (studentTitle) return studentTitle;
   if (asStudent && studentRef) {
-    const book = CURRICULUM.find((entry) => entry.id === state.curriculumBookId);
+    const book = bookById(state.curriculumBookId);
     return `${book ? `${book.label} · ` : ""}${studentRef} 유사문제`;
   }
   if (state.mode === "curriculum" && state.selected.unitTest.size && !state.selected.curriculum.size) {
-    const book = CURRICULUM.find((entry) => entry.id === state.curriculumBookId);
-    if (book) return `${book.label} 권별테스트 유사문제`;
+    const book = bookById(state.curriculumBookId);
+    if (book) return `${book.label} 권별 테스트 유사문제`;
   }
   return state.mode === "exam" ? "맞춤 모의고사" : state.mode === "curriculum" ? "단원 학습지" : "유형별 맞춤 학습지";
 }
@@ -3550,10 +3651,10 @@ function renderWorksheet() {
       ${question.studyStage ? `<div class="study-stage-banner ${question.studyStage.id}"><strong>${question.studyStage.label}</strong><span>${question.studyStage.sourceLabel} · ${question.studyStage.description}</span></div>` : ""}
       <span class="question-reference">${bookMode && question.bookRef ? question.bookRef : `기준 문제: ${question.reference}`}</span>
       ${textbookConceptTutorialMarkup(question)}
-      ${question.studyStage?.id !== "concept" && question.conceptGuide ? `<div class="concept-guide"><strong>개념 발판</strong><span>${question.conceptGuide}</span></div>` : ""}
+      ${question.studyStage?.id !== "concept" && question.conceptGuide ? `<div class="concept-guide"><strong>개념 발판</strong><span>${mathShown(question, question.conceptGuide)}</span></div>` : ""}
       ${choice && choice.kind !== "keep"
-        ? `<p class="question-prompt"><span class="screen-only">${question.prompt.replaceAll("\n", "<br>")}</span><span class="print-only">${printPromptOf(question, choice.kind).replaceAll("\n", "<br>")}</span></p>`
-        : `<p class="question-prompt">${question.prompt.replaceAll("\n", "<br>")}</p>`}
+        ? `<p class="question-prompt"><span class="screen-only">${mathShown(question, question.prompt.replaceAll("\n", "<br>"))}</span><span class="print-only">${mathShown(question, printPromptOf(question, choice.kind).replaceAll("\n", "<br>"))}</span></p>`
+        : `<p class="question-prompt">${mathShown(question, question.prompt.replaceAll("\n", "<br>"))}</p>`}
       ${worksheetVisualMarkup(question)}
       ${choice ? `<div class="choice-buttons screen-only" role="group" aria-label="${index + 1}번 보기 고르기">${choice.labels.map((label) => `<button type="button" data-choice-index="${index}" data-choice="${escapeAttribute(label)}" aria-pressed="${question.responseValue === label}">${label}</button>`).join("")}</div>${choice.kind === "write" ? `<label class="answer-line print-only">답 <input class="answer-input" aria-label="${index + 1}번 답" /></label>` : ""}`
         : question.responseKind === "drawing"
@@ -3566,7 +3667,7 @@ function renderWorksheet() {
     </article>`;
   });
   const info = printTemplateInfo(title);
-  const book = state.mode === "curriculum" ? CURRICULUM.find((entry) => entry.id === state.curriculumBookId) : null;
+  const book = state.mode === "curriculum" ? bookById(state.curriculumBookId) : null;
   const { lead, grid } = layoutWorksheetPages({ cards: questionCards, questions: state.questions, settings: state.printTemplate, info, book });
   const section = $("worksheetSection");
   section.className = ["worksheet-section", ...printTemplateClasses(state.printTemplate)].join(" ");
@@ -3664,8 +3765,12 @@ function fitOneUp() {
   // 그다음 그림만 판 너비까지 키운다 — 그림이 이 화면의 주인공(frontend-design 「한 곳에만 힘을」)
   if (visual) {
     // 판 안에서 그림 조각이 서로 겹치거나 넘치면 거기서 멈춘다(보기 모눈이 좁은 칸에 눌려 겹치던 것)
-    const room = () => [visual, ...visual.querySelectorAll("*")].every((el) => !el.clientWidth || el.scrollWidth <= el.clientWidth);
-    search(visual, 0.4, 2.6, () => room() && fits());   // 좁은 칸(과제 칠판 옆)에서는 그림을 줄여서라도 겹치지 않게
+    // SVG 안의 글자(<text>)는 제 상자보다 넓게 재져 늘 「넘친다」로 나왔다 — 그림 속은 빼고 본다(세 번 접기 그림이 반으로 줄던 것)
+    const room = () => [visual, ...visual.querySelectorAll("*:not(svg *)")].every((el) => !el.clientWidth || el.scrollWidth <= el.clientWidth);
+    // 색종이 접기 그림은 키우지 않는다 — 그림마다 배율이 달라 색종이 한 장의 크기가 문항마다 달라졌다(원장 2026-11-16 「스스로 풀기도 크기도 다르고」).
+    // 그림 자체가 색종이 한 장을 같은 크기로 그리므로(fold-visuals.js foldWidthStyle) 넘칠 때만 줄인다.
+    const paper = visual.querySelector(".paper-fold-svg, .fold-punch-svg, .fold-pieces-svg, .fold-cut-draw-svg, .b4-fold-process");
+    search(visual, 0.4, paper ? 1 : 2.6, () => room() && fits());   // 좁은 칸(과제 칠판 옆)에서는 그림을 줄여서라도 겹치지 않게
   }
 }
 
@@ -3675,7 +3780,7 @@ const testMarks = [];
 let testGraded = false;
 function testAnswerMarkup(question) {
   const picture = answerVisualMarkup(question);
-  return `<div class="test-answer" hidden><strong>정답</strong>${picture ? `${picture}<div class="answer-text">${question.answer}</div>` : `<span>${question.answer}</span>`}${question.solution ? `<p><b>풀이</b> ${question.solution}</p>` : ""}</div>`;
+  return `<div class="test-answer" hidden><strong>정답</strong>${picture ? `${picture}${pictureAnswerText(question, picture)}` : `<span>${mathShown(question, question.answer)}</span>`}${question.solution ? `<p><b>풀이</b> ${mathShown(question, question.solution)}</p>` : ""}</div>`;
 }
 function testTypeRows() {
   const rows = new Map();
@@ -3731,7 +3836,7 @@ function renderTestPanel() {
 
 // 표지·내지·바닥글에 쓸 공개 정보. 교재 단원 학습지면 그 권의 제목과 번호를 쓴다.
 function printTemplateInfo(title) {
-  const book = state.mode === "curriculum" ? CURRICULUM.find((entry) => entry.id === state.curriculumBookId) : null;
+  const book = state.mode === "curriculum" ? bookById(state.curriculumBookId) : null;
   const middles = [...new Set(state.questions.map((question) => question.type.middle))];
   return {
     title: book ? book.title : title,
@@ -3739,7 +3844,7 @@ function printTemplateInfo(title) {
     subtitle: asStudent && studentTitle ? studentTitle : book ? `사고력 수학 · ${activeTextbookStage().label}` : `${state.questions.length}문항 맞춤 학습지`,
     volume: book ? String(book.label).replace(/[^0-9]/g, "") : "",
     bookLabel: book ? book.label : "",
-    footLabel: book ? `지필드 클래식 · ${book.label}` : `지필드 문제은행 · ${title}`,
+    footLabel: book ? `Gifted Math · ${book.label}` : `지필드 문제은행 · ${title}`,
     goal: `학습 내용 · ${middles.slice(0, 3).join(" · ")}${middles.length > 3 ? " 외" : ""}`,
     stats: `${state.questions.length}문항\n${middles.length}가지 학습 내용`
   };
@@ -3751,7 +3856,7 @@ function mountPrintTemplate() {
     printTemplatePanel = mountPrintTemplatePanel($("printTemplatePanel"), state.printTemplate, info, (settings, { textOnly }) => {
       // 표지 글자만 바뀌면 문항 쪽은 그대로 두고 표지만 다시 그린다.
       if (!textOnly) return renderWorksheet();
-      const book = state.mode === "curriculum" ? CURRICULUM.find((entry) => entry.id === state.curriculumBookId) : null;
+      const book = state.mode === "curriculum" ? bookById(state.curriculumBookId) : null;
       $("printTemplateLead").innerHTML = layoutWorksheetPages({ cards: [], questions: state.questions, settings, info: printTemplateInfo(worksheetTitleText()), book }).lead;
     });
   }
@@ -3765,9 +3870,12 @@ function openAnswers() {
     // 말로만 적혀 나왔다. 그림을 그리되 글로 쓴 답도 함께 남긴다 — 채점자가 그림만
     // 보고 판단하지 않아도 되게.
     const answerPicture = answerVisualMarkup(question);
-    const answer = answerPicture ? `${answerPicture}<div class="answer-text">${question.answer}</div>` : question.answer;
-    return `<tr><td>${index + 1}</td><td>${domain.label}</td><td>${question.type.middle}</td><td>${question.type.label}</td><td>${question.representativeConcept?.label || question.type.middle}</td><td>${academyStyleLabels(question).join(" · ")}</td><td>${answer}</td><td>${state.includeSolution ? question.solution : "-"}</td></tr>`;
+    const answer = answerPicture ? `${answerPicture}${pictureAnswerText(question, answerPicture)}` : mathShown(question, question.answer);
+    return `<tr><td>${index + 1}</td><td>${domain.label}</td><td>${question.type.middle}</td><td>${question.type.label}</td><td>${question.representativeConcept?.label || question.type.middle}</td><td>${academyStyleLabels(question).join(" · ")}</td><td>${answer}</td><td>${state.includeSolution ? mathShown(question, question.solution) : "-"}</td></tr>`;
   }).join("");
+  // 답안지 머리 = 그 시험지 제목(인쇄해서 문제지와 짝을 맞추게 — 원장 2026-11-16 「인쇄해야지」)
+  const head = document.querySelector("#answerDialog .dialog-head h2");
+  if (head) head.textContent = `${worksheetTitleText()} · 답안지`;
   $("answerDialog").showModal();
 }
 
@@ -3776,12 +3884,16 @@ function initControls() {
   $("introLink").href = `./home.html?student=${encodeURIComponent(student)}`;
   $("startLink").href = `./start.html?student=${encodeURIComponent(student)}&book=${state.curriculumBookId}`;
   if (asStudent) {
-    $("regenerateButton").textContent = "모두 유사 문제로";
+    $("regenerateButton").textContent = "모두 유사문제로";
     const back = document.createElement("a");
     back.className = "back-link student-back";
     back.href = studentBack || $("startLink").href;
-    back.textContent = studentBack ? "← 본책 번호판" : "← 처음 화면";
+    // 돌아갈 곳에 맞춘 이름(입학 모의고사·진단 화면에서 온 유사문제도 이 단추로 돌아간다)
+    back.textContent = !studentBack ? "← 처음 화면" : studentBack.startsWith("./entrance.html") ? "← 입학 모의고사" : studentBack.startsWith("./result-diagnosis.html") ? "← 진단 결과" : "← 번호 고르기로";
     document.querySelector(".header-links").prepend(back);
+    // 머리줄의 작은 글은 선생님용 안내(「… 맞춤 학습지를 만듭니다」)라 학생 화면에서는 학생이 할 일로 바꾼다
+    const lead = document.querySelector(".app-header .brand-block span");
+    if (lead) lead.textContent = testMode ? "다 풀고 채점하면 맞은 문제와 틀린 문제를 알려 줘요." : "풀고 나서 답을 확인하고, 어려우면 유사문제로 다시 풀어요.";
   }
   $("worksheetStudent").textContent = student;
   if ($("resultDiagnosisLink")) $("resultDiagnosisLink").href = `./result-diagnosis.html?student=${encodeURIComponent(student)}`;
@@ -3861,7 +3973,7 @@ renderAcademyStyleFilters();
 renderTypeTree();
 initControls();
 initTypePreviews();
-setMode(params.get("mode") === "type" ? "type" : "curriculum");
+setMode(params.get("mode") === "type" ? "type" : params.get("mode") === "exam" && LOCAL_AUDIT ? "exam" : "curriculum");
 
 // ?exam=<시험지 id> 로 들어오면 그 시험지에서 열려 있는 문항을 모두 골라 둔다.
 // 프로그램 페이지의 모의고사 카드에서 바로 넘어올 때 쓴다. 잠긴 문항은 건드리지 않으므로
@@ -3898,6 +4010,12 @@ setMode(params.get("mode") === "type" ? "type" : "curriculum");
     ...(params.get("types") || "").split(",")
   ].map((id) => id.trim()).filter(Boolean);
   if (!requested.length) return;
+  // 난이도도 주소로(입학 모의고사 유사문제 고르기, 원장 2026-11-16 「더 어렵게 쉽게」) — 1단계 난이도 단추와 같은 값
+  const level = params.get("level");
+  if (["basic", "actual", "advanced"].includes(level)) {
+    state.difficulty = level;
+    $("difficultyChoices").querySelectorAll("button").forEach((button) => button.classList.toggle("active", button.dataset.level === level));
+  }
   setMode("type");
   state.selected.type.clear();
   requested.forEach((typeId) => {
@@ -3912,6 +4030,9 @@ setMode(params.get("mode") === "type" ? "type" : "curriculum");
   }
   renderTypeTree();
   updateSummary();
+  // build=1이면 고른 유형으로 곧장 만든다(입학 모의고사 유사문제, 원장 2026-11-16 「문제은행식으로 시험지 형태로」):
+  // 선생님 쪽은 2단계 편집을 건너뛰고 3단계 시험지(미리보기·인쇄)로, 학생 화면(as=student)은 문제로. 아래 주소 처리가 끝난 뒤에.
+  if (params.get("build") === "1" && state.selected.type.size) setTimeout(() => { if (asStudent) buildQuestions(); else if (makeQuestions()) showWorksheet(); }, 0);
 })();
 
 // 시작 화면(start.html)에서 넘어오는 주소. 고를 것을 미리 골라 두어 학생·선생님이 긴 목록을 헤매지 않게 한다.
@@ -3923,8 +4044,8 @@ setMode(params.get("mode") === "type" ? "type" : "curriculum");
 // 검증 게이트는 그대로다 — 준비되지 않은 유형·문항은 고르지 않는다.
 (function preselectCurriculum() {
   if (params.get("mode") !== "curriculum") return;
-  const book = CURRICULUM.find((item) => item.id === params.get("book"));
-  if (!book) return;
+  const book = bookById(params.get("book"));
+  if (!book || (bankBooks && !bankBooks.has(book.id))) return;
   state.curriculumBookId = book.id;
   const stageId = params.get("stage");
   if (TEXTBOOK_STAGES.some((stage) => stage.id === stageId)) setCurriculumStage(stageId);
@@ -3978,6 +4099,11 @@ setMode(params.get("mode") === "type" ? "type" : "curriculum");
         generationOptions
       });
     }
+    // 오답 유사문제 시험지 짜기(원장 2026-11-17): &each=N 번호마다 N문제(1~3) · &level=basic|advanced 본책 단계보다 한 칸 쉽게/어렵게
+    const each = Math.max(1, Math.min(3, Number(params.get("each")) || 1));
+    const shift = { basic: -1, advanced: 1 }[params.get("level")] || 0;
+    if (shift) refs.forEach((ref) => { ref.difficulty = Math.max(1, Math.min(3, ref.difficulty + shift)); });
+    if (each > 1) refs.splice(0, refs.length, ...refs.flatMap((ref) => Array.from({ length: each }, () => ({ ...ref }))));
     if (refs.length) {
       state.picks = refs.slice(0, MAX_QUESTIONS);
       picked = state.picks.length;
@@ -4011,8 +4137,12 @@ setMode(params.get("mode") === "type" ? "type" : "curriculum");
   renderCurriculum();
   updateSummary();
   if (picked && params.get("build") === "1") {
-    buildQuestions();
+    // &paper=1: 선생님 쪽 문제은행처럼 3단계 시험지(미리보기·답안 보기·문제 인쇄)로 바로 — 오답 유사문제 「시험지 만들기」
+    if (params.get("paper") === "1" && !asStudent) { if (makeQuestions()) showWorksheet(); }
+    else buildQuestions();
     // 인쇄해서 풀기: 글꼴·그림이 자리 잡은 뒤 인쇄 창
     if (printNow) document.fonts.ready.then(() => setTimeout(() => window.print(), 400));
   }
 })();
+// 문제를 못 만들었으면(고른 것이 없거나 준비 안 된 유형) 감춘 화면을 바로 걷는다 — 주소 처리(setTimeout 0 포함)가 끝난 뒤
+setTimeout(() => document.documentElement.classList.remove("bank-booting"), 60);

@@ -1,7 +1,8 @@
 (function(){
 const $=id=>document.getElementById(id), P=Planner, I=PlannerIntake, D=DemoContent;
 const opt=(el,list,sel)=>{ el.innerHTML=list.map(([v,t])=>`<option value="${v}"${String(v)===String(sel)?' selected':''}>${t}</option>`).join(''); };
-const state={hwOn:'1',gifted:'1',planMode:'table',kmo:'switch'};
+const PF=window.PlannerParentFlow;
+const state={hwOn:'1',gifted:'1',planMode:'table',kmo:'switch',hiScope:'csat'};
 const CP=PlannerCurriculum,LE=PlannerLearningEvidence,ME=PlannerMockEvidence,MS=PlannerMockSchedule,MF=PlannerMockFeedback,MBR=PlannerMockBooks,GP=PlannerGoalCurriculum;let curriculumState=CP.restore(null),curriculumWindow=0,learningEvidence=LE.restore(null),goalCurricula=GP.restore(null),learningPage='concepts',learningStage=null;
 const d=new Date(); $('year').value=d.getFullYear();
 opt($('mon'),[3,4,5,6,7,8,9,10,11,12,1,2].map(m=>[m,m+'월']),d.getMonth()+1);
@@ -44,14 +45,16 @@ function applyLevel(){
   if(E!=null&&[...$('hw').options].some(o=>o.value===String(E))){ set('hw',E); setSeg('hwOn',1); } else setSeg('hwOn',0);
 }
 function read(){ const on=state.hwOn==='1'; return {band:$('band').value,grade:+$('grade').value,mon:+$('mon').value,year:+$('year').value,school:+$('school').value,schoolLeft:+$('schoolLeft').value,comp:+$('comp').value,compLeft:+$('compLeft').value,calc:+$('calc').value,calcLeft:+$('calcLeft').value,speed:+$('speed').value,
-  hw:on&&$('hw').value?$('hw').value:'none',hwDeep:on&&$('hwDeep').checked,hwMid:on&&$('hwMid').checked,gifted:state.gifted==='1',kmo:state.kmo}; }
-function draw(){
-  drawJourney();
-  const profile=I.profile(answers,intakeFields(),read());drawIntake(profile);if(I.sourceMode(answers,intakeFields())){drawSourceProfile(profile);return;}
-  const o=read(), plan=I.buildPlan(answers,intakeFields(),o); lastPlan=plan; const nm=$('name').value.trim()||'우리 아이';
+  hw:on&&$('hw').value?$('hw').value:'none',hwDeep:on&&$('hwDeep').checked,hwMid:on&&$('hwMid').checked,gifted:state.gifted==='1',kmo:state.kmo,hiScope:state.hiScope}; }
+function draw(options){
+  if(options?.journey!==false)drawJourney();
+  const currentOptions=read();if(answers.parentFlow){currentOptions.hw='none';currentOptions.gifted=false;currentOptions.hwDeep=false;currentOptions.hwMid=false;}
+  const profile=I.profile(answers,intakeFields(),currentOptions);drawIntake(profile);if(I.sourceMode(answers,intakeFields())){drawSourceProfile(profile);return;}
+  const o=currentOptions, plan=I.buildPlan(answers,intakeFields(),o); lastPlan=plan; const nm=$('name').value.trim()||'우리 아이';
   $('who').textContent=nm; $('who2').textContent=nm;
   $('hwOpts').style.display=state.hwOn==='1'&&['A','B'].includes(plan.band)?'block':'none';
   $('kmoChoice').style.display=plan.band==='D'?'block':'none';
+  $('hiScopeChoice').style.display=plan.band!=='D'?'block':'none';
   $('warn').innerHTML=plan.warn.map(w=>`<div class="warn">⚠ ${w}</div>`).join('');
   const R=k=>(plan.rows.find(r=>r.key===k)||{blocks:[]}).blocks, cur=k=>{ const b=R(k).find(x=>x[1]<=plan.now&&x[2]>=plan.now); return b?b[0]:'—'; };
   const strip=t=>t.replace(/<br>.*$/,'');
@@ -76,21 +79,26 @@ function draw(){
 }
 // 3D 맵: three.js(map3d.js, 수의 나라와 같은 three · 아이 캐릭터). WebGL 이 없으면 CSS 맵.
 let map3d=null, mapBusy=null, mapNext=null, map3dFailed=false;
+function mapIsVisible(){const r=$('map').getBoundingClientRect();return !document.hidden&&r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight;}
 function drawMap(ms){
-  if(!completed)return;
+  mapNext=ms;
+  // A hidden legacy map must not fetch Three.js, build a canvas or compete with
+  // the current-study screen. Keep its newest data for when it is actually seen.
+  if(!completed||!mapIsVisible())return;
   if(map3dFailed){ $('map').innerHTML='<p class="map-unavailable">3D를 불러오지 못했어요. 위 갈림길과 아래 이정표에서 같은 경로를 확인할 수 있어요.</p>'; return; }
-  mapNext=ms; if(mapBusy) return;
+  if(mapBusy) return;
   mapBusy=(async()=>{ while(mapNext){ const d=mapNext; mapNext=null;
-    try{ if(!map3d){ const mod=await import('./map3d.js'); map3d=await mod.mountMap3D($('map'),d,{onSelect:openCourse}); if(!map3d) throw new Error('no webgl'); } else await map3d.update(d); }
+    try{ if(!map3d){ const mod=await import('./map3d.js');if(!mapIsVisible()){mapNext=d;break;} map3d=await mod.mountMap3D($('map'),d,{onSelect:openCourse}); if(!map3d) throw new Error('no webgl'); } else await map3d.update(d); }
     catch(e){ console.warn('[map3d]',e); map3dFailed=true; $('map').innerHTML='<p class="map-unavailable">3D를 불러오지 못했어요. 위 갈림길과 아래 이정표에서 같은 경로를 확인할 수 있어요.</p>'; break; } }
     mapBusy=null; })();
 }
+if(typeof IntersectionObserver==='function')new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&mapNext&&!mapBusy)drawMap(mapNext);}).observe($('map'));
 let lastPlan=null;
 function showView(v){ document.querySelectorAll('.nav button,.dock .vsw button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));const exploring=v==='vmap'&&!!(flowMode||caseActive||studyActive);document.body.classList.toggle('exploring',exploring);$('pathwayCoach').hidden=!exploring;if(v==='vmap'&&map3dFailed) P.bindMap($('map')); }
 document.querySelectorAll('.nav button,.dock .vsw button').forEach(b=>b.addEventListener('click',()=>{showView('vmap');setWorkspaceView(({vmap:'map',vplan:'table',vrep:'records'})[b.dataset.v]);mobileWorkspace('result');}));
 document.querySelectorAll('.seg').forEach(s=>s.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; setSeg(s.dataset.k,b.dataset.v); draw(); }));
 ['hw','hwDeep','hwMid'].forEach(id=>$(id).addEventListener('change',()=>{ $('level').value='manual'; draw(); }));
-$('openSet').onclick=()=>{if(studyActive)closeStudy(false);askStudent();}; $('detailSet').onclick=()=>ask('grade'); $('closeSet').onclick=()=>{ $('drawer').classList.remove('on'); $('drawer').inert=true; $('detailSet').focus(); };
+$('openSet').onclick=()=>{if(studyActive)closeStudy(false);openCurrentStudy();}; $('detailSet').onclick=()=>openCurrentStudy(); $('closeSet').onclick=()=>{ $('drawer').classList.remove('on'); $('drawer').inert=true; $('detailSet').focus(); };
 document.addEventListener('keydown',e=>{if(!$('drawer').classList.contains('on'))return;if(e.key==='Escape')$('closeSet').click();if(e.key==='Tab'){const list=[...$('drawer').querySelectorAll('button,select,input,summary')].filter(x=>!x.disabled&&x.offsetParent);const first=list[0],last=list.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 const PROG=['school','schoolLeft','comp','compLeft','calc','calcLeft','speed','band'];
 $('ctl').addEventListener('change',e=>{
@@ -116,7 +124,7 @@ const storageKey='gfield.demo2.v1',studentKey='gfield.demo2.student.v1';let stud
 function openStudentChoice(next=null){studentNext=next;$('studentChoiceContent').innerHTML=PlannerStudentVisual.selection({...careerContext(),gender:studentProfile.gender});$('studentChoiceDialog').showModal();}
 const draftIds=['level','band','year','grade','mon','school','schoolLeft','comp','compLeft','calc','calcLeft','speed','hw','hwDeep','hwMid'];
 function saveDraft(){try{if(completed)syncMockChoices();}catch{}try{PlannerStorage.setItem(storageKey,JSON.stringify({version:2,answers,history,completed,question,state,curriculumState,learningEvidence,goalCurricula,manualPeriods,pendingStatus,legacyDraft,editReturn,fields:Object.fromEntries(draftIds.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]))}));}catch{}}
-function restoreDraft(){try{const d=JSON.parse(PlannerStorage.getItem(storageKey));if(![1,2].includes(d?.version))return false;curriculumState=CP.restore(d.curriculumState);learningEvidence=LE.restore(d.learningEvidence);goalCurricula=GP.restore(d.goalCurricula);legacyDraft=d.version===1?d:d.legacyDraft||null;editReturn=d.editReturn?.mode==='custom'?d.editReturn:null;Object.assign(manualPeriods,d.manualPeriods||{});Object.assign(pendingStatus,d.pendingStatus||{});for(const id of draftIds){const v=d.fields?.[id];if(v===undefined)continue;if($(id).type==='checkbox')$(id).checked=!!v;else if(id!=='hw')$(id).value=String(v);}hwOptions();if([...$('hw').options].some(o=>o.value===d.fields.hw))$('hw').value=d.fields.hw;Object.assign(answers,d.answers);if(restoredRoadmapMode?.signature===JSON.stringify(answers)){standardPattern=restoredRoadmapMode.pattern||null;standardAccepted=!!restoredRoadmapMode.accepted;}Object.assign(state,d.state);Object.keys(state).forEach(k=>setSeg(k,state[k]));history.push(...(d.history||[]));completed=!!d.completed;$('speed').disabled=['C','D'].includes($('band').value);const missing=I.firstMissing(answers,intakeFields());if(d.question==='student'&&!completed){draw();askStudent();}else if(d.question==='welcome'&&!completed){draw();showWelcome();}else if(completed&&!missing)finish(true);else{draw();const order=questionOrder();ask(missing&&(completed||order.indexOf(missing)<order.indexOf(d.question))?missing:order.includes(d.question)?d.question:missing||'grade');}return true;}catch{return false;}}
+function restoreDraft(){try{const d=JSON.parse(PlannerStorage.getItem(storageKey));if(![1,2].includes(d?.version))return false;curriculumState=CP.restore(d.curriculumState);learningEvidence=LE.restore(d.learningEvidence);goalCurricula=GP.restore(d.goalCurricula);legacyDraft=d.version===1?d:d.legacyDraft||null;editReturn=d.editReturn?.mode==='custom'?d.editReturn:null;Object.assign(manualPeriods,d.manualPeriods||{});Object.assign(pendingStatus,d.pendingStatus||{});for(const id of draftIds){const v=d.fields?.[id];if(v===undefined)continue;if($(id).type==='checkbox')$(id).checked=!!v;else if(id!=='hw')$(id).value=String(v);}hwOptions();if(d.fields?.hw!=null&&[...$('hw').options].some(o=>o.value===d.fields.hw))$('hw').value=d.fields.hw;Object.assign(answers,d.answers);if(restoredRoadmapMode?.signature===JSON.stringify(answers)){standardPattern=restoredRoadmapMode.pattern||null;standardAccepted=!!restoredRoadmapMode.accepted;}Object.assign(state,d.state);Object.keys(state).forEach(k=>setSeg(k,state[k]));history.push(...(d.history||[]));completed=!!d.completed;$('speed').disabled=['C','D'].includes($('band').value);const missing=I.firstMissing(answers,intakeFields());if(d.question==='mathDraft'&&!completed&&answers.parentFlow?.quickDraft){showMathDraft();}else if(d.question==='current'&&!completed){openCurrentStudy();}else if(d.question==='student'&&!completed){draw();askStudent();}else if(d.question==='welcome'&&!completed){draw();showWelcome();}else if(completed&&(!missing||answers.parentFlow?.quickDraft))finish(true);else{draw();const order=questionOrder();ask(missing&&(completed||order.indexOf(missing)<order.indexOf(d.question))?missing:order.includes(d.question)?d.question:missing||'grade');}return true;}catch{return false;}}
 let question='grade';
 function syncDetailedAnswers(id){
  const all=id==='level';for(const [axis,status]of [['school','schoolStatus'],['comp','thinkingStatus'],['calc','calcStatus']])if(all||id===axis||id===axis+'Left')delete pendingStatus[status];
@@ -126,6 +134,55 @@ function syncDetailedAnswers(id){
 }
 function intakeFields(){const schoolContext=collegeState?.enabled?collegeState.school:null;return {schoolContext,internationalCalendar:!!(schoolContext?.format&&schoolContext.format!=='kr'),year:$('year')?.value,grade:$('grade').value,mon:$('mon').value,band:$('band').value,speed:$('speed').value,pendingStatus};}
 function questionOrder(){return I.order(answers,intakeFields());}
+function showMathDraft(next){
+ if(next)Object.assign(answers,next);
+ question='mathDraft';completed=false;
+ document.body.classList.add('questioning');$('conversation').hidden=false;
+ $('questionTitle').textContent='우리 아이 수학 로드맵 초안';$('questionHelp').textContent='';
+ $('questionStep').textContent='현재 수학';$('questionOptions').dataset.question=question;
+ $('intakeLater').hidden=true;$('questionBack').disabled=true;
+ const fields=intakeFields(),standard=PlannerStandard.model(answers,fields,{calcDaysPerWeek,highStudy:curriculumState.highStudy,highMonths:curriculumState.periods.highMonths});
+ window.RoadmapParentBoot.showDraft($('questionOptions'),answers,{
+  fields,overview:PlannerParentOverview.render(answers,fields,standard),onDetail:()=>openCurrentStudy('detail'),onMap:()=>applyCurrentStudy(answers)
+ });
+ showView('vmap');mobileWorkspace('choice');saveDraft();
+}
+function openAdvancedIntake(learner){
+ if(!I.setLearnerChoice(answers,learner)){ask('grade');return;}
+ applyAnswerChanges('grade');hwOptions();
+ if(collegeState.enabled&&collegeState.school.format==='kr'){collegeState.school.level=answers.grade==='pre'?null:answers.grade;saveCollege();}
+ if(history.at(-1)!=='grade')history.push('grade');
+ const fields=intakeFields();
+ ask(I.firstMissing(answers,fields)||I.order(answers,fields).find(key=>key!=='grade'));
+}
+function openCurrentStudy(mode=window.RoadmapParentBoot.initialMode(answers)){
+ if(!PF){ask('grade');return;}
+ leavePathway();completed=false;question='current';document.body.classList.add('questioning');$('conversation').hidden=false;
+ $('questionTitle').textContent='지금 하고 있는 공부를 알려주세요.';$('questionHelp').textContent='현재 교재에서 대학 진학까지 이어지는 학습 계획을 보여드립니다.';$('questionStep').textContent='현재 공부 입력';
+ $('questionOptions').dataset.question='current';$('intakeLater').hidden=true;$('questionBack').disabled=true;
+ PF.mount($('questionOptions'),{mode,answers,member:window.RoadmapMember,onSubmit:next=>next.parentFlow?.quickDraft?showMathDraft(next):applyCurrentStudy(next),onAdvanced:openAdvancedIntake});
+ drawJourney();showView('vmap');mobileWorkspace('choice');saveDraft();
+}
+function syncAutomaticSupport(){
+ if(!PF||!answers.parentFlow)return;
+ if(!answers.parentFlow.initialized){
+  const pref=PF.preferences(answers.parentFlow);
+  try{const prior=JSON.parse(PlannerStorage.getItem(languageKey)||'null');if(prior?.subjects?.korean?.current&&prior.subjects.korean.enabled===false)pref.enabled.korean=false;}catch{}
+  try{const prior=JSON.parse(PlannerStorage.getItem(scienceKey)||'null');if(prior?.enabled===false)pref.enabled.science=false;}catch{}
+  pref.initialized=true;answers.parentFlow=pref;
+ }
+ const standard=PlannerStandard.model(answers,intakeFields(),{pattern:standardPattern,calcDaysPerWeek,supplement:supplementDecision,highStudy:curriculumState.highStudy,highMonths:curriculumState.periods.highMonths});
+ const auto=PF.automatic(answers,intakeFields(),standard,{language:languageState,science:scienceState});
+ if(auto.language&&JSON.stringify(auto.language)!==JSON.stringify(languageState)){languageState=auto.language;PlannerStorage.setItem(languageKey,JSON.stringify(languageState));}
+ if(auto.science&&JSON.stringify(auto.science)!==JSON.stringify(scienceState)){scienceState=auto.science;PlannerStorage.setItem(scienceKey,JSON.stringify(scienceState));}
+}
+function applyCurrentStudy(next){
+ Object.assign(answers,next);answers.parentFlow=PF.preferences(answers.parentFlow);
+ for(const key of Object.keys(pendingStatus))delete pendingStatus[key];
+ $('level').value='manual';applyAnswerChanges('grade');hwOptions();
+ if(collegeState.enabled&&collegeState.school.format==='kr'){collegeState.school.level=answers.grade==='pre'?null:answers.grade;saveCollege();}
+ editReturn=null;finish();saveDraft();
+}
 function askStudent(){if(completed&&roadmapMode==='custom'&&!caseActive&&!editReturn)editReturn={mode:'custom',flow:flowMode,page:flowMode==='learning-evidence'?learningPage:flowMode==='science'?sciencePage:flowMode==='language'?languagePage:flowMode==='career'?careerPage:flowMode==='college'?collegePage:flowMode==='transition'?transitionPage:flowMode==='progression'?progressPage:flowMode==='pathway-plan'?planPage:overviewPage,view:workspaceView,active:pathwayActiveId};leavePathway();completed=false;question='student';$('questionOptions').dataset.question='student';$('intakeLater').hidden=true;document.body.classList.add('questioning');$('conversation').hidden=false;$('questionStep').textContent='처음 질문';$('questionTitle').textContent='학생의 성별을 선택해 주세요.';$('questionHelp').textContent='선택한 캐릭터가 아이의 로드맵을 함께 따라갑니다.';$('questionOptions').innerHTML=PlannerStudentVisual.selection({...careerContext(),gender:studentProfile.gender});$('questionBack').disabled=true;drawJourney();showView('vmap');mobileWorkspace('choice');saveDraft();}
 function deferQuestion(){const key=question,a=I.questions(answers,intakeFields())[key]?.[2]||[];if(a.some(([v])=>v==='pending'))answers[key]='pending';else if(a.some(([v])=>v==='unknown'))answers[key]='unknown';else{const parent=key.startsWith('school')?'schoolCourse':key.startsWith('deep')?'deepCourse':key.startsWith('calc')?'calc':['thinking','thinkingStatus','compExact','preDone'].includes(key)?'thinkingExperience':null;if(!parent)return;answers[parent]='unknown';}history.push(key);const next=I.firstMissing(answers,intakeFields());if(next)ask(next);else finish();}
 
@@ -139,36 +196,53 @@ function applyAnswerChanges(key){
 }
 
 function ask(key){
+ if(key==='age')key='grade';
  if(typeof historyState!=='undefined'&&historyState.active)closeHistory(false);
  if(completed&&roadmapMode==='custom'&&!caseActive&&!editReturn)editReturn={mode:'custom',flow:flowMode,page:flowMode==='learning-evidence'?learningPage:flowMode==='science'?sciencePage:flowMode==='language'?languagePage:flowMode==='career'?careerPage:flowMode==='college'?collegePage:flowMode==='transition'?transitionPage:flowMode==='progression'?progressPage:flowMode==='pathway-plan'?planPage:overviewPage,view:workspaceView,active:pathwayActiveId};
  if(caseActive)closeCase(false);
  leavePathway();
  const order=questionOrder();if(!order.includes(key)){const next=I.firstMissing(answers,intakeFields());if(next)ask(next);else finish();return;}
  question=key;completed=false;document.body.classList.add('questioning');$('conversation').hidden=false;
- const selected=key==='grade'?I.gradeChoice(answers,intakeFields()):answers[key];
+ const selected=key==='grade'?I.learnerChoice(answers,intakeFields()):answers[key];
  const [title,help,options]=I.questions(answers,intakeFields())[key];$('questionTitle').textContent=title;$('questionHelp').textContent=help;
  $('questionStep').textContent='질문 '+(order.indexOf(key)+1)+' / '+order.length+' · 언제든 바꿀 수 있어요';$('questionOptions').dataset.question=key;
- $('questionOptions').innerHTML=options.map(([v,t])=>`<button data-answer="${v}" aria-pressed="${String(selected)===v}">${t}${String(selected)===v?'<span>선택됨</span>':''}</button>`).join('');
- if(key.endsWith('Status')){const v=I.progressValue(answers,key);$('questionOptions').insertAdjacentHTML('afterbegin',`<fieldset class="intake-progress"><legend>완료한 분량</legend><p>전체와 완료한 분량을 같은 기준으로 입력하세요.</p><div><label>기준<select id="progressUnit"><option value="unit">단원</option><option value="session">회차</option><option value="page">쪽수</option></select></label><label>전체<input id="progressTotal" type="number" inputmode="numeric" min="1" max="9999" value="${v&&!v.estimated?v.total:''}" placeholder="예: 6"></label><label>완료<input id="progressDone" type="number" inputmode="numeric" min="0" max="9998" value="${v&&!v.estimated?v.done:''}" placeholder="예: 2"></label></div><small>모르면 비워 두세요. 현재 과정 전체 기간을 우선 잡고 나중에 조정합니다.</small><p id="progressError" role="alert"></p></fieldset>`);if(v)$('progressUnit').value=v.unit||'unit';}
+ if(key==='grade'){
+  const current=options.find(([value])=>value===selected);
+  const prompt=current?'현재 '+current[1]+' · 변경하려면 선택':'나이 또는 학년 선택';
+  $('questionOptions').innerHTML='<select class="intake-learner-menu" aria-label="나이 또는 학년"><option value="" selected disabled>'+esc(prompt)+'</option>'+options.map(([value,label])=>'<option value="'+esc(value)+'">'+esc(label)+'</option>').join('')+'</select>';
+ }else $('questionOptions').innerHTML=options.map(([v,t])=>`<button data-answer="${v}" aria-pressed="${String(selected)===v}">${t}${String(selected)===v?'<span>선택됨</span>':''}</button>`).join('');
+ /* 원장님 2026-11-11 "하고 있는 책 동시에 여러 개": 함께 하는 교재는 접힌 선택 칸(같은 목록이 두 번 펼쳐져 보이지 않게)에서 먼저 체크하고 아래에서 주 교재를 고른다.
+    주 교재를 누르면 바로 저장되므로 접힌 칸은 주 교재 목록 위에 둔다. 계획 일정은 주 교재 기준, 칸 이름에 '병행'으로 적는다. */
+ if((key==='schoolBook'||key==='deepBook')&&options.length>1){const w=answers[key+'With']||[];$('questionOptions').insertAdjacentHTML('afterbegin',`<details class="intake-progress intake-with"${w.length?' open':''}><summary>동시에 하는 교재가 더 있나요? (선택)</summary><p>더 있으면 여기서 체크한 뒤, 아래에서 주로 하는 교재 하나를 고르세요. 기간과 하루 분량은 주 교재 기준으로 잡고, 함께 하는 교재는 계획 칸에 '병행'으로 적어요.</p><div role="group" aria-label="함께 하는 교재">${options.map(([v,l])=>`<label><input type="checkbox" data-with="${v}"${w.includes(v)?' checked':''}> ${l}</label>`).join('')}</div></details>`);}
+ if(key.endsWith('Status')){const v=I.progressValue(answers,key);$('questionOptions').insertAdjacentHTML('afterbegin',`<fieldset class="intake-progress"><legend>완료한 분량</legend><p>정확한 분량을 몰라도 대략 고를 수 있어요. 진도 분량이지 정답률·숙달도가 아닙니다.</p><div role="group" aria-label="대략 진행 분량">${[20,50,80].map(n=>`<button type="button" data-progress-percent="${n}">약 ${n}% 진행</button>`).join('')}</div><p>버튼은 입력칸만 채웁니다. 확인 후 ‘지금 하는 중’ 또는 ‘공부 중’을 선택하세요. 단원·회차·쪽수로 직접 입력해도 됩니다.</p><div><label>기준<select id="progressUnit"><option value="unit">단원</option><option value="session">회차</option><option value="page">쪽수</option><option value="percent">대략 비율(%)</option></select></label><label>전체<input id="progressTotal" type="number" inputmode="numeric" min="1" max="9999" value="${v&&!v.estimated?v.total:''}" placeholder="예: 6"></label><label>완료<input id="progressDone" type="number" inputmode="numeric" min="0" max="9998" value="${v&&!v.estimated?v.done:''}" placeholder="예: 2"></label></div><small>모르면 비워 두세요. 현재 과정 전체 기간을 우선 잡고 나중에 조정합니다.</small><p id="progressError" role="alert"></p></fieldset>`);if(v)$('progressUnit').value=v.unit||'unit';}
  $('intakeLater').hidden=['grade','age'].includes(key);$('questionBack').disabled=!history.length&&key!=='grade';drawJourney();showView('vmap');mobileWorkspace('choice');saveDraft();requestAnimationFrame(()=>$('questionTitle').focus({preventScroll:true}));
 }
 function finish(restoring=false){
- const back=editReturn;editReturn=null;completed=true;document.body.classList.remove('questioning');$('conversation').hidden=true;$('milestoneDetails').open=false;
+ const back=editReturn;editReturn=null;completed=true;if(PF&&!intakeFields().internationalCalendar){answers.parentFlow=PF.preferences(answers.parentFlow);syncAutomaticSupport();}document.body.classList.remove('questioning');$('conversation').hidden=true;$('milestoneDetails').open=false;
  if(back){pathwayActiveId=pathwayTrail.includes(back.active)?back.active:null;roadmapMode='custom';standardAccepted=false;workspaceView=['map','graph','table','records'].includes(back.view)?back.view:'map';draw();
   if(back.flow==='language')openLanguage(languageState.active,back.page);else if(back.flow==='reference')openReferencePlan();else if(back.flow==='career')openCareer(back.page);else if(back.flow==='transition')openTransition(back.page);else if(back.flow==='progression')openProgress(back.page);else if(back.flow==='goal-curriculum')openGoalCurriculum();else if(back.flow==='learning-evidence')openLearningEvidence(back.page);else if(back.flow==='curriculum')openCurriculum();else if(back.flow==='pathway-plan'&&pathwayTrail.length)openPathwayPlan(back.page);else if(back.flow==='pathway'&&pathwayTrail.length)openPathway(pathwayActiveId||pathwayTrail.at(-1));else if(back.flow==='college')openCollege(back.page);else if(back.flow==='school-goal')openSchoolGoal();else if(back.flow==='science')openScience(true,scienceState.enabled,back.page);else openOverview(['home','school','study','goals'].includes(back.page)?back.page:'home');
   saveRoadmapMode();saveDraft();mobileWorkspace('result');return;
  }
- if(!restoring){roadmapMode='standard';standardAccepted=false;}draw();showStandard(false);
+ if(!restoring){roadmapMode='standard';standardAccepted=false;}draw(answers.parentFlow?{journey:false}:undefined);showStandard(false);
 }
 function saveRoadmapMode(){PlannerStorage.setItem('gfield.demo2.roadmap-mode.v1',JSON.stringify({version:1,mode:roadmapMode,pattern:standardPattern,accepted:standardAccepted,signature:JSON.stringify(answers)}));}
-function showStandard(remember=true){if(historyState.active)closeHistory(false);leavePathway();document.body.classList.remove('questioning');$('conversation').hidden=true;roadmapMode='standard';workspaceView='map';showView('vmap');drawJourney();mobileWorkspace('result');if(remember)saveRoadmapMode();}
+function showStandard(remember=true){document.body.classList.remove('parent-studying');if(historyState.active)closeHistory(false);leavePathway();document.body.classList.remove('questioning');$('conversation').hidden=true;roadmapMode='standard';workspaceView='map';showView('vmap');drawJourney();mobileWorkspace('result');if(remember)saveRoadmapMode();}
 function enterCustom(){roadmapMode='custom';standardAccepted=false;const baseline=PlannerStandard.model(answers,intakeFields(),{pattern:standardPattern,calcDaysPerWeek,supplement:supplementDecision,highStudy:curriculumState.highStudy,highMonths:curriculumState.periods.highMonths});if(T.inheritCadence)transition=T.inheritCadence(transition,progression,answers,intakeFields(),baseline.level,baseline.sequential?'deep':'thinking');saveRoadmapMode();saveTransition();openOverview();}
 
-$('questionOptions').onclick=e=>{const student=e.target.closest('[data-student-gender]');if(student?.dataset.studentGender){studentProfile=PlannerStudentVisual.profile({version:1,gender:student.dataset.studentGender});PlannerStorage.setItem(studentKey,JSON.stringify(studentProfile));ask(I.firstMissing(answers,intakeFields())||'grade');return;}if(handleCollegeClick(e))return;const flow=e.target.closest('[data-flow-overview]');if(flow?.dataset.flowOverview){openOverview();return;}if(e.target.closest('[data-start]')?.dataset.start){askStudent();return;}const b=e.target.closest('[data-answer]');if(!b)return;const key=question,v=b.dataset.answer,previous=answers[key];if(key.endsWith('Status')&&v==='progress'){const total=$('progressTotal')?.value,done=$('progressDone')?.value;let value;if(total===''&&done==='')value={done:0,total:1,estimated:true};else{const t=Number(total),d=Number(done);if(total===''||done===''||!Number.isInteger(t)||!Number.isInteger(d)||t<1||t>9999||d<0||d>=t){$('progressError').textContent='완료 분량은 0 이상, 전체보다 작게 입력해 주세요. 모두 마쳤다면 ‘끝냈어요’를 선택하세요.';return;}value={done:d,total:t};}answers[I.progressKey(key)]={...value,unit:$('progressUnit').value,course:I.progressCourse(answers,key)};}answers[key]=v;if(key==='grade'){answers.gradeInput='current';if(collegeState.enabled&&collegeState.school.format==='kr'){collegeState.school.level=v==='pre'?null:v;saveCollege();}}const dependent=({schoolCourse:'schoolStatus',deepCourse:'deepStatus',schoolBook:'schoolStatus',school:'schoolStatus',schoolHigh:'schoolStatus',schoolExact:'schoolStatus',schoolHigh:'schoolStatus',deepBook:'deepStatus',deepStage:'deepStatus',thinking:'thinkingStatus',compExact:'thinkingStatus',calc:'calcStatus',calcExact:'calcStatus',calcHigh:'calcStatus'})[key];if(dependent&&previous!==v)pendingStatus[dependent]=true;if(key.endsWith('Status'))delete pendingStatus[key];history.push(key);
+$('questionOptions').onchange=event=>{if(question==='grade'&&event.target.matches('.intake-learner-menu'))acceptIntakeAnswer('grade',event.target.value);};
+$('questionOptions').onclick=e=>{const quick=e.target.closest('[data-progress-percent]');if(quick?.dataset.progressPercent&&question.endsWith('Status')){const percent=Number(quick.dataset.progressPercent);if([20,50,80].includes(percent)){$('progressUnit').value='percent';$('progressTotal').value='100';$('progressDone').value=String(percent);$('progressError').textContent='약 '+percent+'% 분량으로 입력했습니다. 상태를 선택하면 저장됩니다. 숙달·정답률 기록이 아닙니다.';}return;}const student=e.target.closest('[data-student-gender]');if(student?.dataset.studentGender){studentProfile=PlannerStudentVisual.profile({version:1,gender:student.dataset.studentGender});PlannerStorage.setItem(studentKey,JSON.stringify(studentProfile));ask(I.firstMissing(answers,intakeFields())||'grade');return;}if(handleCollegeClick(e))return;const flow=e.target.closest('[data-flow-overview]');if(flow?.dataset.flowOverview){openOverview();return;}if(e.target.closest('[data-start]')?.dataset.start){openCurrentStudy();return;}const b=e.target.closest('[data-answer]');if(b)acceptIntakeAnswer(question,b.dataset.answer);};
+function acceptIntakeAnswer(key,v){
+ const previous=answers[key];
+ if(key==='schoolBook'||key==='deepBook'){const w=[...($('questionOptions').querySelectorAll?.('[data-with]:checked')||[])].map(x=>x.dataset.with).filter(x=>x!==v);if(w.length)answers[key+'With']=w;else delete answers[key+'With'];}if(key.endsWith('Status')&&v==='progress'){const total=$('progressTotal')?.value,done=$('progressDone')?.value;let value;if(total===''&&done==='')value={done:0,total:1,estimated:true};else{const t=Number(total),d=Number(done);if(total===''||done===''||!Number.isInteger(t)||!Number.isInteger(d)||t<1||t>9999||d<0||d>=t){$('progressError').textContent='완료 분량은 0 이상, 전체보다 작게 입력해 주세요. 모두 마쳤다면 ‘끝냈어요’를 선택하세요.';return;}value={done:d,total:t,...($('progressUnit').value==='percent'?{approximate:true}:{})};}answers[I.progressKey(key)]={...value,unit:$('progressUnit').value,course:I.progressCourse(answers,key)};}
+ if(key==='grade'){
+  if(!I.setLearnerChoice(answers,v))return;
+  if(collegeState.enabled&&collegeState.school.format==='kr'){collegeState.school.level=answers.grade==='pre'?null:answers.grade;saveCollege();}
+ }else answers[key]=v;
+ const dependent=({schoolCourse:'schoolStatus',deepCourse:'deepStatus',schoolBook:'schoolStatus',school:'schoolStatus',schoolHigh:'schoolStatus',schoolExact:'schoolStatus',schoolHigh:'schoolStatus',deepBook:'deepStatus',deepStage:'deepStatus',deepExtraStage:'deepExtraStatus',deepExtraBook:'deepExtraStatus',thinking:'thinkingStatus',compExact:'thinkingStatus',calc:'calcStatus',calcExact:'calcStatus',calcHigh:'calcStatus'})[key];if(dependent&&previous!==v)pendingStatus[dependent]=true;if(key.endsWith('Status'))delete pendingStatus[key];history.push(key);
  if(key==='hw'||key==='gifted')setSeg(key==='hw'?'hwOn':'gifted',v);
  else {if(key==='schoolExact')answers.school='advanced';applyAnswerChanges(key);if(!['age','grade'].includes(key))$('level').value='manual';if(key==='age'||key==='grade')hwOptions();}
- const revisit=key==='schoolCourse'&&!I.special(v)?'schoolBook':key==='deepCourse'&&!I.special(v)?'deepBook':key==='thinkingExperience'&&v==='yes'?'thinking':key==='schoolBook'&&!I.special(v)?(I.highBook(v)?'schoolHigh':I.middleBook(v)?'schoolExact':'school'):key==='deepBook'&&!I.special(v)?'deepStage':key==='grade'&&v==='pre'?'age':key==='thinking'&&v==='advanced'?'compExact':key==='thinking'&&v==='PRE 1031'&&answers.thinkingStatus?'preDone':key==='school'&&v==='advanced'?'schoolExact':key==='calc'&&v==='advanced'?'calcExact':null;const next=revisit||I.firstMissing(answers,intakeFields());if(next)ask(next);else finish();
-};
+ /* 원장님 2026-11-11: 교과 과정 → 학년·학기(과목) → 교재, 심화도 같은 순서. 수정할 때도 이 순서로 다시 묻는다. */const stageKey=c=>['high','foreign'].includes(c)?'schoolHigh':c==='mid'?'schoolExact':'school';const revisit=key==='deepStatus'&&answers.deepCourse==='high'?'deepExtra':key==='deepExtra'&&v==='yes'?'deepExtraStage':key==='deepExtraStage'?'deepExtraBook':key==='deepExtraBook'?'deepExtraStatus':key==='schoolCourse'&&!I.special(v)?stageKey(v):key==='deepCourse'&&!I.special(v)?'deepStage':key==='thinkingExperience'&&v==='yes'?'thinking':key==='school'&&v==='advanced'?'schoolExact':['school','schoolExact','schoolHigh'].includes(key)?'schoolBook':key==='deepStage'?'deepBook':key==='thinking'&&v==='advanced'?'compExact':key==='thinking'&&v==='PRE 1031'&&answers.thinkingStatus?'preDone':key==='calc'&&v==='advanced'?'calcExact':null;const next=I.seniorIntake(answers,intakeFields())?(key==='deepStatus'&&answers.deepCourse==='high'?'deepExtra':I.firstMissing(answers,intakeFields())):revisit||I.firstMissing(answers,intakeFields());if(next)ask(next);else finish();
+}
 $('questionBack').onclick=()=>{let key;do{key=history.pop();}while(key&&!questionOrder().includes(key));if(key)ask(key);else if(question==='grade')askStudent();};
 $('useExample').onclick=()=>showCase();
 function mapMilestones(plan){const ms=plan.sourceProfile?I.milestones(answers,intakeFields(),plan.sourceProfile):P.milestones(plan);ms.forks.forEach(f=>{if(answers[f.id==='hw'?'hw':'gifted']==='pending'){f.pending=true;f.reason='아직 고민 중이에요. 준비 일정은 추가하지 않았어요.';}});return PlannerCourseGuide.decorate(ms,{...plan,audience:I.audience(answers,intakeFields())});}
@@ -190,7 +264,7 @@ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;
 function drawIntake(profile){
  const fields=intakeFields(),active=I.effective(answers),items=I.summary(answers,fields),source=I.sourceMode(answers,fields),labels=I.learningLabels(answers,fields);document.body.classList.toggle('source-mode',source);
  $('intakeSummary').hidden=!I.gradeChoice(answers,fields);$('intakeSummary').innerHTML=items.map(it=>{
- const edit=it.key==='school'?'schoolCourse':it.key==='deepBook'?'deepCourse':it.key==='thinking'?'thinkingExperience':it.key;
+ const edit=it.key==='school'?'schoolCourse':it.key==='deepBook'?'deepCourse':it.key==='deepExtraBook'?'deepExtra':it.key==='thinking'?'thinkingExperience':it.key;
  const statusKey=({thinking:'thinkingStatus',school:'schoolStatus',deepBook:'deepStatus',calc:'calcStatus'})[it.key];
  const canStatus=it.key==='thinking'?!I.noThinking(answers)&&answers.thinking:it.key==='school'?(I.schoolBooks.includes(active.schoolBook)||I.highBook(active.schoolBook)):it.key==='deepBook'?I.deepBooks.includes(active.deepBook):it.key==='calc'?!I.special(answers.calc)&&answers.calc:false;
  const label=labels[it.key]||it.label;
@@ -202,11 +276,14 @@ function drawIntake(profile){
 $('intakeSummary').onclick=e=>{const b=e.target.closest('[data-edit]');if(b)ask(b.dataset.edit);};
 function drawSourceProfile(profile){
  const fields=intakeFields(),labels=I.learningLabels(answers,fields),items=I.summary(answers,fields).slice(1).map(it=>({...it,label:labels[it.key]||it.label})),ms=I.milestones(answers,fields,profile),plan={sourceProfile:profile,now:profile.now,band:'source',choices:{hw:answers.hw==='1',gifted:answers.gifted==='1'}};lastPlan=plan;
- $('who').textContent='우리 아이';$('who2').textContent='우리 아이';$('hwOpts').style.display='none';$('kmoChoice').style.display='none';$('warn').innerHTML='';
+ $('who').textContent='우리 아이';$('who2').textContent='우리 아이';$('hwOpts').style.display='none';$('kmoChoice').style.display='none';
+ /* 고1~고3: 맞춤 계획·인쇄에는 고등 과목 일정이 없다(원장님 검수 2026-11-11). 고등 과정은 표준 로드맵과 고등·대입 설계에서 본다. */
+ const highNote=+I.gradeChoice(answers,fields)>=10?'고등학생의 맞춤 계획과 인쇄에는 고등 과목 일정이 들어가지 않아요. 지금 하는 중등 교재만 이어서 보여 드려요. 고등 과목의 개념·쎈·심화 일정은 표준 로드맵의 ‘고등 개념·쎈·심화’에서, 학교와 대입은 첫 화면의 ‘고등·대입 설계’에서 확인해 주세요.':'';
+ $('warn').innerHTML=highNote?`<div class="warn">⚠ ${highNote}</div>`:'';
  $('nowItems').innerHTML=items.map(it=>`<div class="item"><div><small>${it.label}</small><b>${esc(it.text)}</b></div></div>`).join('');
  const plans=profile.rows.map(row=>{const actual=items.find(i=>i.key===(row.key==='thinking1'?'thinking':row.key==='deep'?'deepBook':row.key));return `<section class="intake-plan-card"><h3>${labels[row.key]}</h3><p class="intake-current">지금 · ${esc(actual?.text||row.current.shortText)}</p><ol>${row.remaining.slice(0,4).map((b,i)=>`<li><b>${esc(b.sourceCurrent?actual?.text.replace(/ 진행 중$/,'')||b.shortText:b.shortText)}</b><small>${I.labelMonth(b.remainingStart)}~${I.labelMonth(b.e)}</small></li>`).join('')||'<li>다음 단계는 학습을 확인하며 정해요.</li>'}</ol></section>`;}).join('');
  const missing=items.filter(it=>!profile.rows.some(r=>(r.key==='thinking1'?'thinking':r.key==='deep'?'deepBook':r.key)===it.key)).map(it=>`<section class="intake-plan-card"><h3>${it.label}</h3><p class="intake-current">지금 · ${esc(it.text)}</p><p>다음 단계는 실제 진도를 확인하며 정해요.</p></section>`).join('');
- $('tbl').innerHTML=(plans+missing)?`<div class="intake-plan">${plans}${missing}</div>`:'<p>답을 더하면 현재 과정과 다음 학습을 함께 볼 수 있어요.</p>';$('simple').innerHTML=$('tbl').innerHTML;
+ $('tbl').innerHTML=(plans+missing)?`${highNote?`<p class="intake-plan-note">${highNote}</p>`:''}<div class="intake-plan">${plans}${missing}</div>`:'<p>답을 더하면 현재 과정과 다음 학습을 함께 볼 수 있어요.</p>';$('simple').innerHTML=$('tbl').innerHTML;
  $('tbl').style.display=state.planMode==='table'?'block':'none';$('simple').style.display=state.planMode==='simple'?'block':'none';
  $('stages').innerHTML=items.map(it=>`<div class="stg"><h4>${it.label}</h4><p>${esc(it.text)} · 이 답을 기준으로 학습을 살펴봐요.</p></div>`).join('');
  $('repItems').innerHTML=items.map(it=>`<div class="ritem"><div><small>${it.label}</small><b>${esc(it.text)}</b></div></div>`).join('');
@@ -220,9 +297,9 @@ function showCourseDialog(){
  $('courseContent').scrollTop=0;$('closeCourse').focus({preventScroll:true});
 }
 function coursePractice(s){
- if(!s.sequence)return '';
+ if(!s.sequence&&!s.dailyExample)return '';
  const kmo=['kmo','kmoFoundation','intro','basic','kmoDeep','second'].includes(s.guideKey);
- return `<details class="course-practice"${kmo?' open':''}><summary>${kmo?'KMO 공부 순서·준비할 내용':'공부 순서·병행 방법·다음 확인'}</summary><ol>${s.sequence.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><h4>함께 이어갈 공부</h4><p>${esc(s.parallel)}</p><h4>다음 단계로 넘어가기 전에</h4><p>${esc(s.check)}</p>${s.examPrep?`<h4>시험 한 달 전</h4><p>${esc(s.examPrep)}</p><h4>시험 뒤에 이어갈 공부</h4><p>${esc(s.afterExam)}</p>`:''}</details>${s.reference?`<details class="course-practice"><summary>사진으로 보는 교과·심화·KMO 병행 사례</summary><ol>${s.reference.map(r=>`<li><strong>${esc(r.title)}</strong><p>${esc(r.body)}</p></li>`).join('')}</ol><p>${esc(s.sourceNote)}</p></details>`:''}`;
+ return `<details class="course-practice"${kmo?' open':''}><summary>${kmo?'KMO 공부 순서·준비할 내용':'공부 순서·병행 방법·다음 확인'}</summary><ol>${(s.sequence||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${s.dailyExample?`<h4>집에서 하루 공부 예시</h4><p>${esc(s.dailyExample)}</p>`:''}<h4>함께 이어갈 공부</h4><p>${esc(s.parallel)}</p><h4>다음 단계로 넘어가기 전에</h4><p>${esc(s.check)}</p>${s.selfCheck?`<h4>학부모 자가진단</h4><p>${esc(s.selfCheck)}</p>`:''}${s.vacationTip?`<h4>방학 활용</h4><p>${esc(s.vacationTip)}</p>`:''}${s.examPrep?`<h4>시험 한 달 전</h4><p>${esc(s.examPrep)}</p><h4>시험 뒤에 이어갈 공부</h4><p>${esc(s.afterExam)}</p>`:''}</details>${s.reference?`<details class="course-practice"><summary>사진으로 보는 교과·심화·KMO 병행 사례</summary><ol>${s.reference.map(r=>`<li><strong>${esc(r.title)}</strong><p>${esc(r.body)}</p></li>`).join('')}</ol><p>${esc(s.sourceNote)}</p></details>`:''}`;
 }
 function openCourse(node){
  if(!node)return;
@@ -245,9 +322,10 @@ $('courseDetail').addEventListener('keydown',e=>{
 $('mapList').onclick=e=>{const b=e.target.closest('[data-focus]');if(!b||!lastPlan)return;const index=+b.dataset.focus;map3d?.focus(index);openCourse(mapMilestones(lastPlan).main[index]);};
 
 function showWelcome(){
+ if(PF){openCurrentStudy();return;}
  leavePathway();
  question='welcome';completed=false;document.body.classList.add('questioning');$('conversation').hidden=false;
- $('questionTitle').textContent='우리 아이의 학습 로드맵 설계';$('questionHelp').textContent='현재 학습을 바탕으로 교재와 공부 방법을 함께 살펴봅니다. 갈림길을 고르면 오른쪽에 아이의 학습 로드맵이 이어집니다.';
+ $('questionTitle').textContent='우리 아이 공부 지도';$('questionHelp').textContent='현재 학습을 바탕으로 교재와 공부 방법을 함께 살펴봅니다. 갈림길을 고르면 오른쪽에 아이의 학습 로드맵이 이어집니다.';
  $('questionStep').textContent='우리 아이를 위한 학습 계획 설계';
  $('questionOptions').dataset.question='welcome';$('questionOptions').innerHTML='<button type="button" class="welcome-choice welcome-choice-primary" data-start="1"><img class="choice-art" src="assets/ui/roadmap-glass.svg?v=20261103-cards2" alt="" aria-hidden="true" width="96" height="96"><span class="choice-title">로드맵 만들기</span><small class="choice-caption">현재 교재부터<br>다음 과정까지</small><span class="choice-enter" aria-hidden="true">→</span></button><button type="button" class="welcome-choice" data-flow-overview="home"><img class="choice-art" src="assets/ui/compass-glass.svg?v=20261103-cards2" alt="" aria-hidden="true" width="96" height="96"><span class="choice-title">공부 방향 살펴보기</span><small class="choice-caption">교과·사고력·연산 병행</small></button><button type="button" class="welcome-choice" data-college-open="school"><img class="choice-art" src="assets/ui/campus-glass.svg?v=20261103-cards2" alt="" aria-hidden="true" width="96" height="96"><span class="choice-title">고등·대입 설계</span><small class="choice-caption">중·고등·국제교육과정</small></button>';$('questionBack').disabled=true;
  showView('vmap');drawJourney();saveDraft();
@@ -506,6 +584,13 @@ function reportAssessment(c,a,fields){
  const candidates=references.filter(r=>Number.isFinite(r.axes.find(x=>x.id==='thinking')?.gap)),closest=candidates.reduce((best,r)=>!best||Math.abs(r.axes.find(x=>x.id==='thinking').gap)<Math.abs(best.axes.find(x=>x.id==='thinking').gap)?r:best,null);
  return {levelAssessment,demoAssessment:{source:'original-demo-L0-L4',axes,references,primary:closest?.name||null,premier:references[1]}};
 }
+function reportPeriod(model,block){
+ if(block.guide==='mock' && block.calendarStart)return {startLabel:CP.period(model,block),endLabel:''};
+ return {
+  startLabel:block.calendarStart?MF.label(block.calendarStart):CP.date(model,block.start).label,
+  endLabel:block.calendarEnd?MF.label(block.calendarEnd):CP.date(model,Math.max(block.start,block.end-.00001)).label
+ };
+}
 function reportContext(){
  if(studyActive)return SPV.reportContext(SPV.model(studyState));
  const fields=intakeFields(),a=I.effective(answers),comparison=G.comparison(a,fields),standard=PlannerStandard.model(a,fields,{pattern:standardPattern,calcDaysPerWeek,supplement:supplementDecision,highStudy:curriculumState.highStudy,highMonths:curriculumState.periods.highMonths}),custom=roadmapMode==='custom'?PlannerWorkspace.model(transition,progression,a,{...fields,calcDaysPerWeek,supplementDecision},visiblePathwayTrail()):null;
@@ -517,8 +602,8 @@ function reportContext(){
   for(const id of ['thinking','deep','calc'])if(!lanes.some(l=>l.id===id)){const row=standard.lanes.find(l=>l.id===id);if(row)lanes.push({...row,blocks:[],note:id==='calc'?custom.parallel.calc:row.note});}
  }
  const core=selectedCoreModel();
- if(core)lanes=core.lanes.map(l=>({...l,label:l.title,status:l.blocks.length?'known':'pending',blocks:l.blocks.map(b=>({...b,startLabel:b.calendarStart?MF.label(b.calendarStart):CP.date(core,b.start).label,endLabel:b.calendarEnd?MF.label(b.calendarEnd):CP.date(core,Math.max(b.start,b.end-.00001)).label}))}));
- if(!core){const mock=mockScheduleModel();lanes=[...lanes,...mock.lanes.filter(l=>['mockReview','mockCheck','mockRepair','mockRetest'].includes(l.id)).map(l=>({...l,label:l.title,status:'known',blocks:l.blocks.map(b=>({...b,startLabel:b.calendarStart?MF.label(b.calendarStart):CP.date(mock,b.start).label,endLabel:b.calendarEnd?MF.label(b.calendarEnd):CP.date(mock,Math.max(b.start,b.end-.00001)).label}))}))];}
+ if(core)lanes=core.lanes.map(l=>({...l,label:l.title,status:l.blocks.length?'known':'pending',blocks:l.blocks.map(b=>({...b,...reportPeriod(core,b)}))}));
+ if(!core){const mock=mockScheduleModel();lanes=[...lanes,...mock.lanes.filter(l=>['mockReview','mockCheck','mockRepair','mockRetest'].includes(l.id)).map(l=>({...l,label:l.title,status:'known',blocks:l.blocks.map(b=>({...b,...reportPeriod(mock,b)}))}))];}
  const axis=roadmapMode==='standard'?(standardAxis||T.defaultAxis(a,fields)):T.restore(transition,progression,a,fields).axis;
  const plan=roadmapMode==='standard'?T.choose(T.inheritCadence(null,null,a,fields,standard.level,standard.sequential?'deep':'thinking'),null,a,fields,'axis',axis):transition;
  const graph=core||fields.internationalCalendar?'':axis==='calc'?PlannerStandard.renderCalculationGraph(standard.calcPlan):T.renderGraph(plan,roadmapMode==='standard'?null:progression,a,fields,{academyLines:false});
@@ -535,7 +620,7 @@ function reportContext(){
  for(const detail of academyHost.querySelectorAll('details'))detail.open=true;
  const questionHost=document.createElement('div');questionHost.innerHTML=roadmapMode==='standard'?PlannerStandard.renderQuestions(standard)+PlannerStandard.renderSupplementQuestions(standard):PlannerWorkspace.renderQuestions(transition,progression,a,fields,paths);
  const questions=[...(window.PlannerCounsellingUpdates?.commonQuestions(I.gradeChoice(answers,fields),{hwangso:answers.hw==='1'})||[]),...[...questionHost.querySelectorAll('details')].map(node=>({question:node.querySelector('summary')?.textContent||'',answer:[...node.querySelectorAll('p')].map(p=>p.textContent).join(' ')})).filter(q=>q.question&&q.answer)];
- const evidenceStats=LE.summary(learningEvidence),evidenceNotes=[...ME.notes(learningEvidence.mock),...MF.notes(mockScheduleModel()),...(mockScheduleModel().mockCheckPlan?.rows.filter(p=>p.start!==null).map(p=>p.title+' · 풀어볼 월 '+p.suggested+' · '+p.scope)||[]),...(evidenceStats.recorded?['경시 개념 자기 기록 '+evidenceStats.recorded+'개 · 혼자 설명·적용 '+evidenceStats.counts.independent+'개 · 복습 필요 '+evidenceStats.counts.review+'개. 테스트 점수나 자동 승급 판정이 아닙니다.']:[]),...LE.workSummary(learningEvidence,learningMonth()).map(r=>learningMonth()+' 직접 입력한 수행률 · '+LE.UNITS[r.unit]+' 기준 '+r.percent+'% ('+r.completed+'/'+r.planned+'). 권별 테스트는 개발·연동 준비 중입니다.')];
+ const evidenceStats=LE.summary(learningEvidence),evidenceNotes=[...ME.notes(learningEvidence.mock),...MF.notes(mockScheduleModel()),...(mockScheduleModel().mockCheckPlan?.rows.filter(p=>p.start!==null).map(p=>p.title+' · 풀이 예정 · '+MS.approxDate(p.practiceDate||p.suggested)+' · '+p.scope)||[]),...(evidenceStats.recorded?['경시 개념 자기 기록 '+evidenceStats.recorded+'개 · 혼자 설명·적용 '+evidenceStats.counts.independent+'개 · 복습 필요 '+evidenceStats.counts.review+'개. 테스트 점수나 자동 승급 판정이 아닙니다.']:[]),...LE.workSummary(learningEvidence,learningMonth()).map(r=>learningMonth()+' 직접 입력한 수행률 · '+LE.UNITS[r.unit]+' 기준 '+r.percent+'% ('+r.completed+'/'+r.planned+'). 권별 테스트는 개발·연동 준비 중입니다.')];
  const calcBook=a.calc==='advanced'?P.CALC[+a.calcExact]?.[0]:!I.special(a.calc)&&a.calc!=='high'?a.calc:null;
  const current=comparison.axes.map(x=>({id:x.id==='comp'?'thinking':x.id,label:x.label,text:x.id==='calc'&&calcBook&&!x.current.includes(calcBook)?calcBook+' · '+x.current:x.current}));
  return {...reportAssessment(comparison,a,fields),name:$('name')?.value.trim()||'우리 아이',grade,age:Number(a.age)||null,fields,now:standard.now,mode:roadmapMode,current,lanes,sequential:core?false:custom?custom.d.s.cadence==='sequential'&&custom.depthSlots.length>0:standard.sequential,independentDepth:custom?custom.independentLanes.some(l=>l.id==='deep')||custom.depthSlots.some(b=>b.parallel):standard.independentDepth,graphTitle:(T.AXES.find(x=>x.id===axis)?.title||'학습')+' 진도 비교',graphHtml:graphHost.innerHTML,graphSvg:graph.match(/<svg\b[\s\S]*?<\/svg>/)?.[0]||'',academyHtml:fields.internationalCalendar?'':academyHost.innerHTML+(grade==='pre'&&window.PlannerPreschoolDetail?window.PlannerPreschoolDetail.render(preschoolDetailId,{print:true}):''),observation:G.OBSERVATIONS.find(x=>x.id===observed.observation)||null,goal,science,scienceStage:science?PlannerScienceLevels.model(science):null,questions,assumptions:[...(core?[core.assumptions,...core.warnings]:roadmapMode==='standard'?standard.assumptions:[T.scenarioNote(custom.d,custom.m),T.cadenceNote(custom.d.s)]),...evidenceNotes],scienceQuestions:science?S.questions(scienceState,sc):[],languages,languageQuestions:languageIds.flatMap(id=>L.questions(languageState,id,languageContext()).map(q=>({question:L.SUBJECTS[id]+' · '+q.q,answer:q.a}))),selectedPaths:paths.map(id=>X.paths[id]?.title||X.paths[id]?.short||id),personalityMethods:Y.methods(personalityState).map(x=>({title:x.title,method:x.method})),gender:studentProfile.gender,institute:{selected:scienceState.institute!=='none'||paths.some(id=>/^center/.test(id)),allowed:policy.allowed,label:science?.institute||'영재원 대비'},extra:!core&&custom&&custom.d.s.tempo==='gradual'?{tempo:'gradual',enabled:custom.m.enabled,adjusting:custom.m.adjusting,within:custom.within,scope:custom.range,loadTitle:custom.load,allocation:custom.d.s.allocation,meetingText:custom.meeting,followup:custom.after,catch:custom.c&&custom.m.catch?{months:custom.c.months,extraMonths:custom.c.extraMonths,target:custom.m.catch.target,course:custom.m.catch.course,dateLabel:custom.catchDate,maintenanceExtra:custom.m.catch.maintenanceExtra,baselineSessions:custom.m.catch.baselineSessions,sessionHours:custom.m.catch.sessionHours}:null}:null};
@@ -641,7 +726,7 @@ function openHighStudy(stage,notice=''){
  stage=I.highSubjects.includes(stage)?stage:I.highSubjects.includes(current?.stage)?current.stage:I.highSubjects[0];
  const reported=[current,CP.actual(a,'deep',intakeFields())].find(r=>r?.stage===stage&&H.isApplicationBook(r.book)),progress=reported?I.progressValue(a,reported.status):null,record=h.subjects[stage]||(reported?{book:reported.book,status:reported.done?'done':'progress',...(!reported.done&&progress&&!progress.estimated?{done:progress.done,total:progress.total}:{})}:{book:'쎈 고등',status:'unknown'}),selectedCore=selectedCoreModel(),months=selectedCore?.durations?.highMonths||curriculumState.periods.highMonths||6;
  $('courseTitle').textContent='고등 개념·쎈·심화 일정';delete $('courseContent').dataset.curriculumBlock;
- $('courseContent').innerHTML=`<p>같은 과목의 <strong>기본정석 개념과 쎈 유형을 병행</strong>한 뒤, 다음 과목을 선행하면서 앞 과목을 심화합니다. 현재 쓰는 개념서와 심화 교재는 유지합니다.</p><p>기본정석을 끝낸 기록만으로 쎈을 완료 처리하지 않습니다. 아래 유형 교재의 분량을 따로 기록하면 남은 기간과 다음 과정·모평 일정이 함께 바뀝니다.</p>${notice?`<p role="status">${esc(notice)}</p>`:''}${record.status==='done'?'<p>유형 교재 완료로 기록했습니다.</p>':record.total?`<p>유형 학습 수행률 <strong>${Math.round(record.done/record.total*100)}%</strong> · ${record.done}/${record.total}</p>`:''}<form data-high-study-form class="curriculum-form"><label>유형 학습을 확인할 과목<select name="stage">${I.highSubjects.map(v=>`<option${v===stage?' selected':''}>${esc(v)}</option>`).join('')}</select></label><label>현재 유형 교재<select name="book">${H.BOOKS.map(v=>`<option${v===record.book?' selected':''}>${esc(v)}</option>`).join('')}</select></label><label>유형 교재 진행 상태<select name="status">${[['unknown','아직 분량 확인 전'],['none','아직 시작 전'],['progress','공부 중'],['done','끝냈어요']].map(([v,t])=>`<option value="${v}"${v===record.status?' selected':''}>${t}</option>`).join('')}</select></label><fieldset><legend>같은 기준으로 세어 입력하세요</legend><p>단원·문항·회차 중 하나의 기준으로 전체와 완료를 적습니다. 분량을 모르면 비워 두세요.</p><div class="curriculum-fields"><label>전체 분량<input type="number" name="total" min="1" max="9999" value="${record.total??''}"></label><label>완료 분량<input type="number" name="done" min="0" max="9999" value="${record.done??''}"></label></div></fieldset><details><summary>고등 과정별 기간 조정</summary><p>개념과 유형을 함께 공부하는 전체 기간입니다. 빠른 진도를 맞추기 위한 고정 기한이 아니며, 다음 과목과 앞 과목 심화에 필요한 시간을 함께 확보합니다. 선택한 목표와 표준 로드맵에 적용합니다.</p><div class="curriculum-fields"><label>한 과목 개념+유형 · 개월<input type="number" name="highMonths" min="0.5" max="24" step="0.5" value="${months}" required></label><label>한 과목 심화 · 개월<input type="number" name="deepMonths" min="0.5" max="24" step="0.5" value="${h.deepMonths||6}" required></label></div></details><p data-high-study-error role="alert"></p><button type="submit" class="curriculum-apply">유형 수행 저장 · 일정 다시 계산</button><button type="button" data-current-area="schoolCourse">개념 교재·완료 분량 수정</button><button type="button" data-current-area="deepCourse">현재 심화 교재·진도 수정</button></form>`;
+ $('courseContent').innerHTML=`<p>같은 과목의 <strong>기본정석 개념과 쎈 유형을 병행</strong>하고, 주요 문제를 도움 없이 풀고 설명할 수 있는지 확인한 뒤 다음 과목 선행과 앞 과목 심화를 병행합니다. 풀이가 불안하면 현재 과목의 개념·유형부터 보완합니다. 현재 쓰는 개념서와 심화 교재는 유지합니다.</p><p>기본정석을 끝낸 기록만으로 쎈을 완료 처리하지 않습니다. 아래 유형 교재의 분량을 따로 기록하면 남은 기간과 다음 과정·모평 일정이 함께 바뀝니다.</p>${notice?`<p role="status">${esc(notice)}</p>`:''}${record.status==='done'?'<p>유형 교재 완료로 기록했습니다.</p>':record.total?`<p>유형 학습 수행률 <strong>${Math.round(record.done/record.total*100)}%</strong> · ${record.done}/${record.total}</p>`:''}<form data-high-study-form class="curriculum-form"><label>유형 학습을 확인할 과목<select name="stage">${I.highSubjects.map(v=>`<option${v===stage?' selected':''}>${esc(v)}</option>`).join('')}</select></label><label>현재 유형 교재<select name="book">${H.BOOKS.map(v=>`<option${v===record.book?' selected':''}>${esc(v)}</option>`).join('')}</select></label><label>유형 교재 진행 상태<select name="status">${[['unknown','아직 분량 확인 전'],['none','아직 시작 전'],['progress','공부 중'],['done','끝냈어요']].map(([v,t])=>`<option value="${v}"${v===record.status?' selected':''}>${t}</option>`).join('')}</select></label><fieldset><legend>같은 기준으로 세어 입력하세요</legend><p>단원·문항·회차 중 하나의 기준으로 전체와 완료를 적습니다. 분량을 모르면 비워 두세요.</p><div class="curriculum-fields"><label>전체 분량<input type="number" name="total" min="1" max="9999" value="${record.total??''}"></label><label>완료 분량<input type="number" name="done" min="0" max="9999" value="${record.done??''}"></label></div></fieldset><details><summary>고등 과정별 기간 조정</summary><p>개념과 유형을 함께 공부하는 전체 기간입니다. 빠른 진도를 맞추기 위한 고정 기한이 아니며, 다음 과목과 앞 과목 심화에 필요한 시간을 함께 확보합니다. 선택한 목표와 표준 로드맵에 적용합니다.</p><div class="curriculum-fields"><label>한 과목 개념+유형 · 개월<input type="number" name="highMonths" min="0.5" max="24" step="0.5" value="${months}" required></label><label>한 과목 심화 · 개월<input type="number" name="deepMonths" min="0.5" max="24" step="0.5" value="${h.deepMonths||6}" required></label></div></details><p data-high-study-error role="alert"></p><button type="submit" class="curriculum-apply">유형 수행 저장 · 일정 다시 계산</button><button type="button" data-current-area="schoolCourse">개념 교재·완료 분량 수정</button><button type="button" data-current-area="deepCourse">현재 심화 교재·진도 수정</button></form>`;
  if(!$('courseDetail').open)showCourseDialog();$('courseContent').scrollTop=0;
 }
 document.addEventListener('change',e=>{const form=e.target.closest('[data-high-study-form]');if(!form)return;if(e.target.name==='stage'){openHighStudy(e.target.value);return;}if(e.target.name==='book'){form.elements.status.value='unknown';form.elements.done.value='';form.elements.total.value='';}if(e.target.name==='status'&&e.target.value!=='progress'){form.elements.done.value='';form.elements.total.value='';}});
@@ -709,8 +794,8 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-mock-print-check],[data-mock-print-feedback],[data-mock-print-library],[data-mock-print-record],[data-mock-print-form]');if(!b)return;e.preventDefault();
  const m=mockScheduleModel(),k=m.mockCheckPlan?.knowledge;let opts=null;
- if(b.hasAttribute('data-mock-print-check')){const p=m.mockCheckPlan?.rows.find(r=>r.id===b.dataset.mockPrintCheck),d=p&&MS.prefill(p.id,m);if(d)opts={paper:MS.resolvePaper(p),selection:d.questionSelection,practiceDate:p.practiceDate};}
- if(b.hasAttribute('data-mock-print-feedback')){const p=m.mockFeedback?.plans.find(r=>r.id===b.dataset.mockPrintFeedback);if(p&&!p.paper.pending)opts={paper:MS.resolvePaper(p.paper),selection:p.paper.questionSelection,practiceDate:p.recheck,topics:p.topics,bookPlan:p.bookPlan};}
+ if(b.hasAttribute('data-mock-print-check')){const p=m.mockCheckPlan?.rows.find(r=>r.id===b.dataset.mockPrintCheck),d=p&&MS.prefill(p.id,m);if(d)opts={paper:MS.resolvePaper(p),selection:d.questionSelection,practiceDate:p.practiceDate,practicePeriod:MS.approxDate(p.practiceDate||p.suggested)};}
+ if(b.hasAttribute('data-mock-print-feedback')){const p=m.mockFeedback?.plans.find(r=>r.id===b.dataset.mockPrintFeedback);if(p&&!p.paper.pending)opts={paper:MS.resolvePaper(p.paper),selection:p.paper.questionSelection,practiceDate:p.recheck,practicePeriod:MS.approxDate(p.recheck),topics:p.topics,bookPlan:p.bookPlan};}
  if(b.hasAttribute('data-mock-print-library')){const p=PlannerMockLibrary.find(b.dataset.mockPrintLibrary);if(p)opts={paper:p,selection:PlannerMockItems.select(p,k?.learned||[]),practiceDate:MF.localToday()};}
  if(b.hasAttribute('data-mock-print-record')){const r=learningEvidence.mock.records.find(x=>x.id===b.dataset.mockPrintRecord);if(r)opts={paper:MS.resolvePaper(r),selection:r.questionSelection,practiceDate:r.date,answers:r.answers,record:r};}
  if(b.hasAttribute('data-mock-print-form')){const f=b.closest('[data-mock-form]'),data=Object.fromEntries(new FormData(f));let selection;try{selection=PlannerMockItems.restoreSelection(JSON.parse(data.questionSelection),data);}catch{}if(selection)opts={paper:MS.resolvePaper(data),selection,practiceDate:data.date,answers:Object.fromEntries(selection.selected.map(n=>[n,data['question-'+n]]))};}
@@ -1301,6 +1386,7 @@ function drawJourney(){
  PlannerFaq.unmount($('journeyMap'));
  for(const host of [$('coachQuestions'),$('intakeQuestions')])host.replaceChildren();
  const standard=PlannerStandard.model(answers,intakeFields(),{pattern:standardPattern,calcDaysPerWeek,supplement:supplementDecision,highStudy:curriculumState.highStudy,highMonths:curriculumState.periods.highMonths}),standardActive=completed&&roadmapMode==='standard';
+ const parentActive=standardActive&&!!answers.parentFlow&&!flowMode;document.body.classList.toggle('is-parent-plan',parentActive);
  document.body.dataset.planMode=standardActive?'standard':completed?'custom':'intake';document.body.dataset.scienceFlow=String(flowMode==='science');document.body.dataset.referenceFlow=String(flowMode==='reference');document.body.dataset.languageFlow=String(flowMode==='language');
  $('planningOverview').hidden=!completed;
  $('planningOverview').innerHTML=completed?'<details class="plan-current-details"><summary>현재 공부·선택한 계획</summary><div class="plan-current-popover">'+PlannerWorkspace.currentSummary(answers,intakeFields())+'<button type="button" data-student-choice>남학생·여학생 선택 변경</button><button type="button" data-plan-references>전체 답변·기존 시기별 학습 로드맵 보기</button></div></details>':'';
@@ -1312,19 +1398,18 @@ function drawJourney(){
  const effectiveStandardAxis=standardAxis||T.defaultAxis(answers,intakeFields());
  const standardTransition=T.choose(T.inheritCadence(null,null,answers,intakeFields(),standard.level,standard.sequential?'deep':'thinking'),null,answers,intakeFields(),'axis',effectiveStandardAxis),standardGraph=effectiveStandardAxis==='calc'?PlannerStandard.renderCalculationGraph(standard.calcPlan):T.renderGraph(standardTransition,null,answers,intakeFields(),{academyLines});
  const patternChoices=standardActive&&standard.independentDepth&&standard.lanes.find(row=>row.id==='thinking')?.status==='known'?'<div class="standard-patterns"><p>교과·사고력·심화·연산은 각각의 현재 진도에서 이어집니다.</p></div>':standardActive?'<div class="standard-patterns" aria-label="아직 정하지 않은 공부 구성 비교"><button type="button" data-standard-pattern="thinking" aria-pressed="'+(standard.pattern==='thinking')+'">교과·사고력 중심</button><button type="button" data-standard-pattern="deep" aria-pressed="'+(standard.pattern==='deep')+'">교과·심화 중심</button><p>공부 중인 사고력·심화·연산은 각각의 진도로 계속 이어집니다.</p></div>':'';
- $('journeyMap').innerHTML='<div class="workspace-results">'+(standardActive?PlannerStandard.renderSummary(standard):PlannerWorkspace.summary(transition,progression,answers,intakeFields(),pathwayTrail))+patternChoices+'<div class="workspace-tabs" role="tablist" aria-label="같은 계획 비교">'+tabs.map(([id,title])=>`<button type="button" role="tab" id="workspace-tab-${id}" data-workspace-view="${id}" aria-controls="workspace-panel-${id}" aria-selected="${workspaceView===id}" tabindex="${workspaceView===id?0:-1}">${title}</button>`).join('')+'</div>'+pane('map',standardActive&&!intakeFields().internationalCalendar?PlannerStandard.render(standard,{view:'map',summary:false}):(board+routeLedger+(completed?PlannerStandard.renderSupplementChoices(standard):'')))+pane('graph',(intakeFields().internationalCalendar?'<p class="course-empty">해외 교육과정은 현재 학교의 과목과 학기 일정을 기준으로 설계합니다. 선택한 과목의 월별 계획을 먼저 확인해 주세요.</p>':standardActive?standardGraph:transition?.axis==='calc'?PlannerStandard.renderCalculationGraph(standard.calcPlan):T.renderGraph(transition,progression,answers,intakeFields(),{academyLines}))||'<p class="course-empty">현재 학년과 공부 범위를 고르면 비교 그래프가 이어집니다.</p>')+pane('table',standardActive&&!intakeFields().internationalCalendar?PlannerStandard.render(standard,{view:'table',summary:false}):((schedule+(completed?PlannerStandard.renderSupplementChoices(standard):''))||'<p class="course-empty">교재와 이어갈 범위를 고르면 같은 계획의 기간·회차 표가 표시됩니다.</p>'))+pane('records',records)+'</div>'+'<div class="workspace-question-source">'+(flowMode==='reference'?RP.questions():standardActive?(PlannerStandard.renderQuestions?.(standard)||''):currentChoiceQuestions()+(completed?PlannerWorkspace.renderQuestions(transition,progression,answers,intakeFields(),pathwayTrail)+PlannerStandard.renderSupplementQuestions(standard):''))+X.renderQuestions(pathwayTrail,pathwayActiveId,pathwayContext())+(flowMode==='personality'?Y.renderQuestions(personalityState,pathwayTrail):'')+'</div>';
+ $('journeyMap').innerHTML='<div class="workspace-results">'+(standardActive?PlannerStandard.renderSummary(standard):PlannerWorkspace.summary(transition,progression,answers,intakeFields(),pathwayTrail))+patternChoices+'<div class="workspace-tabs" role="tablist" aria-label="같은 계획 비교">'+tabs.map(([id,title])=>`<button type="button" role="tab" id="workspace-tab-${id}" data-workspace-view="${id}" aria-controls="workspace-panel-${id}" aria-selected="${workspaceView===id}" tabindex="${workspaceView===id?0:-1}">${title}</button>`).join('')+'</div>'+pane('map',standardActive&&!intakeFields().internationalCalendar?PlannerStandard.render(standard,{view:'map',summary:false}):(board+routeLedger+(completed?PlannerStandard.renderSupplementChoices(standard):'')))+pane('graph',(intakeFields().internationalCalendar?'<p class="course-empty">해외 교육과정은 현재 학교의 과목과 학기 일정을 기준으로 설계합니다. 선택한 과목의 월별 계획을 먼저 확인해 주세요.</p>':standardActive?standardGraph+(window.PlannerLevelPace?window.PlannerLevelPace.render(standard,intakeFields()):''):transition?.axis==='calc'?PlannerStandard.renderCalculationGraph(standard.calcPlan):T.renderGraph(transition,progression,answers,intakeFields(),{academyLines}))||'<p class="course-empty">현재 학년과 공부 범위를 고르면 비교 그래프가 이어집니다.</p>')+pane('table',standardActive&&!intakeFields().internationalCalendar?PlannerStandard.render(standard,{view:'table',summary:false}):((schedule+(completed?PlannerStandard.renderSupplementChoices(standard):''))||'<p class="course-empty">교재와 이어갈 범위를 고르면 같은 계획의 기간·회차 표가 표시됩니다.</p>'))+pane('records',records)+'</div>'+'<div class="workspace-question-source">'+(flowMode==='reference'?RP.questions():standardActive?(PlannerStandard.renderQuestions?.(standard)||''):currentChoiceQuestions()+(completed?PlannerWorkspace.renderQuestions(transition,progression,answers,intakeFields(),pathwayTrail)+PlannerStandard.renderSupplementQuestions(standard):''))+X.renderQuestions(pathwayTrail,pathwayActiveId,pathwayContext())+(flowMode==='personality'?Y.renderQuestions(personalityState,pathwayTrail):'')+'</div>';
 
- if(completed&&!intakeFields().internationalCalendar){
+ if(completed&&!intakeFields().internationalCalendar&&!parentActive){
   const currentGrade=I.gradeChoice(answers,intakeFields()),stage=currentGrade==='pre'?'preschool':Number(currentGrade)<=6?'elementary':'middle';
   if(window.PlannerCounsellingUpdates){$('workspace-panel-map').insertAdjacentHTML('afterbegin',window.PlannerCounsellingUpdates.render(stage,{compact:true}));$('workspace-panel-records').insertAdjacentHTML('beforeend',window.PlannerCounsellingUpdates.render(stage,{excludeCommon:true}));$('workspace-panel-records').insertAdjacentHTML('afterbegin',window.PlannerCounsellingUpdates.renderCommon(currentGrade,{hwangso:answers.hw==='1'}));}
   const academyComparison=G.comparison(answers,intakeFields());
-  $('workspace-panel-table').insertAdjacentHTML('afterbegin',T.renderAcademyMonthly(T.academyReferences(academyComparison,'school',academyLines),academyComparison,intakeFields()));
+  $('workspace-panel-table').insertAdjacentHTML('beforeend',T.renderAcademyMonthly(T.academyReferences(academyComparison,'school',academyLines),academyComparison,intakeFields()));
   $('workspace-panel-table').insertAdjacentHTML('beforeend',preschoolDetailHtml());
   const standardLevels=G.renderStandardComparison(G.comparison(answers,intakeFields()),progression?.target);
   if(standardLevels){
    const tools=T.renderAcademyControls(G.comparison(answers,intakeFields()),academyLines,{jump:true});
    for(const view of ['map','table'])$('workspace-panel-'+view).insertAdjacentHTML('afterbegin','<section class="academy-reference-tools">'+tools+'<div class="academy-reference-details">'+standardLevels+'</div></section>');
-   $('workspace-panel-graph').insertAdjacentHTML('beforeend','<div class="academy-reference-details">'+standardLevels+'</div>');
   }
  }
  if(!standard.ready&&!intakeFields().internationalCalendar)$('workspace-panel-map').insertAdjacentHTML('afterbegin',K.highStudy(answers,intakeFields()));
@@ -1340,9 +1425,10 @@ function drawJourney(){
   for(const view of ['map','graph','table'])$('workspace-panel-'+view).innerHTML=CP.render(highStandard,view);
  }
 
+ if(completed&&(selectedCore||standardActive))PlannerExamSeason.mount($('workspace-panel-table'),{answers,fields:intakeFields(),model:selectedCore||standard});
  if(completed&&!selectedCore){const mock=mockScheduleModel();for(const view of ['map','graph','table'])$('workspace-panel-'+view).insertAdjacentHTML('beforeend',ME.renderSchedule(mock,view)+MS.render(mock,view)+MF.render(mock,view));}
  if(completed&&selectedCore)$('workspace-panel-map').insertAdjacentHTML('beforeend',MS.render(selectedCore)+MF.render(selectedCore));
- if(completed){const stats=LE.summary(learningEvidence);$('workspace-panel-map').insertAdjacentHTML('beforeend','<section class="learning-evidence-access"><h3>개념 확인과 학습 수행 기록</h3><p>경시 개념 기록 '+stats.recorded+'개 · 복습 필요 '+stats.counts.review+'개</p><button type="button" data-learning-evidence-open="concepts">경시 개념 체크</button><button type="button" data-learning-evidence-open="work">월별 수행 분량 기록</button><button type="button" data-learning-evidence-open="mock">고등 모평 수행 점검</button><button type="button" data-learning-evidence-open="papers">연도별 기출 보기</button><p>교과·사고력 권별 테스트는 개발·연동 준비 중입니다.</p></section>');}
+ if(completed){const stats=LE.summary(learningEvidence);$('workspace-panel-map').insertAdjacentHTML('beforeend','<section class="learning-evidence-access"><h3>개념 확인과 학습 수행 기록</h3><p>경시 개념 기록 '+stats.recorded+'개 · 복습 필요 '+stats.counts.review+'개</p><button type="button" data-learning-evidence-open="concepts">경시 개념 체크</button><button type="button" data-learning-evidence-open="work">월별 수행 분량 기록</button><button type="button" data-learning-evidence-open="mock">고등 모평 수행 점검</button><button type="button" data-learning-evidence-open="papers">연도별 기출 보기</button><button type="button" data-ox-open>초등 평가 기록·복습 (선택)</button></section>');}
 
  const selectedSummary=$('journeyMap').querySelector('.workspace-summary,.standard-summary');if(completed&&selectedSummary)$('planningOverview').querySelector('.plan-current-popover').append(selectedSummary);
  const careerContextValue=careerContext();
@@ -1350,7 +1436,7 @@ function drawJourney(){
  if(flowMode==='career')for(const view of ['map','graph','table','records'])$('workspace-panel-'+view).insertAdjacentHTML(flowMode==='career'&&view!=='graph'?'afterbegin':'beforeend',CR.render(careerState,careerContextValue,view));
  if(flowMode==='career')$('journeyMap').querySelector('.workspace-question-source').insertAdjacentHTML(flowMode==='career'?'afterbegin':'beforeend',CR.questions(careerState,careerContextValue));
  const languageContextValue=languageContext(),languageIds=Object.keys(L.SUBJECTS).filter(id=>languageState.subjects[id].enabled);
- if(completed||flowMode==='language'){
+ if((completed||flowMode==='language')&&!parentActive){
   for(const view of ['map','graph','table','records']){
    const panel=$('workspace-panel-'+view);
    if(flowMode==='language'){
@@ -1374,7 +1460,7 @@ function drawJourney(){
  if(flowMode==='school-goal')for(const view of ['map','graph','table','records'])$('workspace-panel-'+view).insertAdjacentHTML(flowMode==='school-goal'&&view!=='graph'?'afterbegin':'beforeend',Q.render(scienceState.schoolGoal,goalContext(),view));
  if(flowMode==='school-goal')$('journeyMap').querySelector('.workspace-question-source').insertAdjacentHTML(flowMode==='school-goal'?'afterbegin':'beforeend',Q.renderQuestions(scienceState.schoolGoal,goalContext()));
  const sc=S.normalContext(standard,standardActive||!transition?.book||!transition?.range?null:T.timeline({...T.restore(transition,progression,answers,intakeFields()),axis:'school'},progression,answers,intakeFields()),intakeFields());
- for(const view of ['map','graph','table','records'])$('workspace-panel-'+view).insertAdjacentHTML(flowMode==='science'?'afterbegin':'beforeend',scienceState.enabled&&!intakeFields().internationalCalendar&&selectedCore?.kind!=='goal'?S.render(scienceState,sc,view==='graph'?'graph':view==='map'?'map':'table'):view==='map'&&selectedCore?.kind!=='goal'?scienceEntry():'');
+ if(!parentActive)for(const view of ['map','graph','table','records'])$('workspace-panel-'+view).insertAdjacentHTML(flowMode==='science'?'afterbegin':'beforeend',scienceState.enabled&&!intakeFields().internationalCalendar&&selectedCore?.kind!=='goal'?S.render(scienceState,sc,view==='graph'?'graph':view==='map'?'map':'table'):view==='map'&&selectedCore?.kind!=='goal'?scienceEntry():'');
  if(scienceState.enabled&&selectedCore?.kind!=='goal')$('journeyMap').querySelector('.workspace-question-source').insertAdjacentHTML(flowMode==='science'?'afterbegin':'beforeend',S.renderQuestions(scienceState,sc));
  if(flowMode==='language')for(const view of ['map','graph','table','records']){const panel=$('workspace-panel-'+view),fold=panel.querySelector('.language-core-fold');if(fold){for(const node of [...panel.children])if(node!==fold&&!node.matches('.language-plan'))fold.append(node);fold.querySelector('summary').textContent='수학·과학 기존 '+(view==='graph'?'그래프':view==='table'?'월별 계획':'로드맵')+' 함께 보기';}}
 
@@ -1407,7 +1493,63 @@ function drawJourney(){
  $('pathwayStatus').textContent=({durable:'이 기기에 저장되었습니다.',session:'현재 탭에 저장되었습니다.',memory:'현재 화면에만 유지됩니다. 저장 공간을 사용할 수 없습니다.'})[PlannerStorage.status()];
  $('flowMapPeek').innerHTML=`<small>지금까지의 계획</small><span>${esc(peek)}</span><button type="button" data-flow-map>계획 비교</button>`;
  applyAcademyLines();
+ if(completed){
+  const weeklyCustom=!standardActive&&!selectedCore&&!intakeFields().internationalCalendar?live:null;
+  const weeklyLanes=PlannerWeeklySchedule.lanes(standard,selectedCore,weeklyCustom);
+  const fields=intakeFields(),actual=CP.actual(I.effective(answers),'school',fields);
+  PlannerWeeklyPlanner.mount(weeklyLanes,calcDaysPerWeek,{
+   answers,fields,bookChecks,actual,gender:studentProfile.gender,grade:I.gradeChoice(answers,fields),
+   goalTitle:selectedCore?.goalTitle||(selectedCore && CP.supports(pathwayTrail)?'경시 준비':''),mock:selectedCore||mockScheduleModel()
+  });
+ }
+ if(parentActive){
+  const fields=intakeFields(),auto=PF.automatic(answers,fields,standard,{language:languageState,science:scienceState});
+  const panel=$('workspace-panel-map');
+  panel.insertAdjacentHTML('afterbegin',PlannerParentOverview.render(answers,fields,standard,{studyAction:true})+PlannerParentOverview.references(answers,fields)+PF.renderResult(auto));
+  const support=panel.querySelector('.parent-result');
+  support.querySelector('.parent-input-summary').remove();
+  support.querySelector('[data-parent-study]').remove();
+  support.querySelector('h2').textContent='국어·과학과 진학 준비';
+  support.setAttribute('aria-label','국어·과학과 진학 준비');
+  $('workspace-panel-table').insertAdjacentHTML('beforeend','<details class="parent-reference-fold"><summary>참고용 학원 운영표 보기</summary>'+T.renderAcademyMonthly(T.academyReferences(G.comparison(answers,intakeFields()),'school',academyLines),G.comparison(answers,intakeFields()),intakeFields())+'</details>');
+  $('journeyTitle').textContent='우리 아이의 수학 로드맵';
+ }else if(completed&&!flowMode){
+  const fields=intakeFields(),references=fields.internationalCalendar?'':PlannerParentOverview.references(answers,fields);
+  $('workspace-panel-map').insertAdjacentHTML('afterbegin',PF.balanceNotice(answers)+references);
+ }
 }
+async function startParentStudy(){
+ globalThis.RoadmapSpeed?.mark('study_start');
+ const b=$('journeyMap').querySelector('[data-parent-study]');if(b)b.disabled=true;
+ try{await PlannerWeeklyPlanner.startForStudy();openWeeklyCheck(true);document.body.classList.add('parent-studying');const host=$('plannerUnitChecklist');if(host&&!host.querySelector('.parent-own-learning'))host.insertAdjacentHTML('afterbegin',PF.renderLearning(answers,intakeFields()));const target=host?.querySelector('.parent-own-learning');if(target){target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start'});}globalThis.RoadmapSpeed?.ready('study_ready','.parent-own-learning');}catch(error){if(b){b.disabled=false;const p=document.createElement('p');p.setAttribute('role','alert');p.textContent=error.message;b.after(p);}}
+}
+$('journeyMap').addEventListener('change',event=>{
+ const toggle=event.target.closest('[data-parent-support]');if(!toggle||!answers.parentFlow)return;
+ const pref=PF.preferences(answers.parentFlow);if(!Object.hasOwn(pref.enabled,toggle.dataset.parentSupport))return;
+ pref.enabled[toggle.dataset.parentSupport]=toggle.checked;answers.parentFlow=pref;syncAutomaticSupport();saveDraft();drawJourney();
+ $('journeyMap').querySelector('[data-parent-support="'+toggle.dataset.parentSupport+'"]')?.focus({preventScroll:true});
+});
+function openWeeklyCheck(checklist=false){
+ if(!completed)return;
+ if(studyActive)closeStudy(false);
+ if(historyState.active)closeHistory(false);
+ if(caseActive)closeCase(false);
+ if(!document.getElementById('plannerWeeklyCheck'))drawJourney();
+ showView('vmap');setWorkspaceView('map');mobileWorkspace('result');
+ if(checklist)PlannerUnitPlanner.open();else PlannerWeeklyPlanner.open();
+}
+function openOxCheck(queue=false){
+ if(completed)openWeeklyCheck(true);
+ PlannerOxPlanner.open(queue);
+}
+document.addEventListener('click',event=>{
+ if(event.target.closest('[data-parent-study]')){startParentStudy();return;}
+ const ownUnit=event.target.closest('[data-parent-unit-bank]');if(ownUnit){PlannerOxPlanner.openForStage(ownUnit.dataset.parentUnitBank);return;}
+ if(event.target.closest('[data-parent-result]')){document.body.classList.remove('parent-studying');$('journeyMap').querySelector('.parent-plan-overview')?.scrollIntoView({block:'start'});return;}
+ if(event.target.closest('[data-ox-open]'))openOxCheck(event.target.closest('[data-ox-open]').dataset.oxOpen==='queue');
+ if(event.target.closest('[data-weekly-open]'))openWeeklyCheck();
+ if(event.target.closest('[data-unit-checklist-open]'))openWeeklyCheck(true);
+});
 $('journeyMap').addEventListener('toggle',e=>{if(e.target.matches?.('.ppd-reference'))preschoolDetailOpen=e.target.open;},true);
 $('journeyMap').onclick=e=>{if(handlePreschoolDetail(e.target.closest('button'))||handleStudyButton(e.target.closest('button'))||handleHistoryClick(e)||handleCollegeClick(e)||handleScienceClick(e)||handleCaseClick(e))return;const b=e.target.closest('button');if(!b||!journeyModel)return;if(academyBeamClick(b))return;if(b.dataset.currentArea){ask(b.dataset.currentArea);return;}if(b.dataset.supplement){supplementDecision=PlannerStandard.chooseSupplement(answers,intakeFields(),b.dataset.supplement);rememberWorkspace();drawJourney();return;}if(b.dataset.calcDays){calcDaysPerWeek=+b.dataset.calcDays;rememberWorkspace();drawJourney();return;}if(b.dataset.standardBlock){const m=PlannerStandard.model(answers,intakeFields(),{pattern:standardPattern,calcDaysPerWeek,supplement:supplementDecision,highStudy:curriculumState.highStudy,highMonths:curriculumState.periods.highMonths}),lane=m.lanes.find(l=>l.blocks.some(x=>x.id===b.dataset.standardBlock)),block=lane?.blocks.find(x=>x.id===b.dataset.standardBlock);if(block&&block.highPhase){PlannerFullscreen.leaveForAction(b);const d=CP.detail({...m,year:+intakeFields().year,month:+intakeFields().mon,kind:'high'},block.id);$('courseTitle').textContent=d.title;$('courseContent').innerHTML=d.html;delete $('courseContent').dataset.curriculumBlock;showCourseDialog();return;}if(block){PlannerFullscreen.leaveForAction(b);$('courseTitle').textContent=block.title;const from=T.calendarAt(m.now,block.start,intakeFields()),to=T.calendarAt(m.now,Math.max(block.start,block.end-.001),intakeFields());$('courseContent').innerHTML='<p class="course-context">표준 로드맵 · '+esc(lane.label)+'</p><p>'+esc(from.label)+' → '+esc(to.label)+'</p><p>'+(block.sustained?'꾸준히 병행할 시기 · 한 권의 이수 기간 아님':block.fullMonths?'전체 과정 기준 '+block.fullMonths+'개월'+(block.continues?' · 화면 마지막 달 이후에도 계속':block.remainingAssumption?' · 현재 과정은 절반이 남은 가정':''):block.studyDays?block.studyDays+'일분 · 주 '+m.calcPlan.daysPerWeek+'일 · 약 '+Number(block.weeks.toFixed(1))+'주':'참고 기간 '+(block.end-block.start).toFixed(1)+'개월')+'</p><p>'+esc(lane.id==='school'?'개념과 대표 유형을 익히고 응용 문제의 조건을 설명하는지 확인합니다.':lane.id==='deep'?'같은 학기의 교과 개념을 낯선 문제에 적용하고 풀이의 이유와 다른 방법을 비교합니다.':lane.method?lane.method:lane.id==='calc'?'현재 연산 진도에서 원리·정확성·오류 수정을 확인하며 순서대로 이어갑니다.':'스스로 조건을 정리하고 여러 풀이를 비교하는 시간을 유지합니다.')+'</p>'+(block.current?'<p>현재 진행 중이라는 답은 해당 과정의 절반을 남긴 것으로 가정한 참고 일정입니다. 실제 남은 범위는 맞춤 설계에서 다시 살펴봅니다.</p>':'');showCourseDialog();}return;}if(b.dataset.standardPattern){standardPattern=b.dataset.standardPattern;standardAccepted=false;saveRoadmapMode();drawJourney();return;}if(b.hasAttribute('data-standard-accept')){standardAccepted=true;saveRoadmapMode();drawJourney();return;}if(b.dataset.roadmapMode){PlannerFullscreen.leaveForAction(b);if(b.dataset.roadmapMode==='standard')showStandard();else enterCustom();return;}if(b.dataset.workspaceView){setWorkspaceView(b.dataset.workspaceView);return;}if(b.dataset.workspaceCourse){const y=scrollY,x=$('journeyMap').querySelector('.month-ribbon')?.scrollLeft||0;workspaceCourse=b.dataset.workspaceCourse;workspaceView='map';rememberWorkspace();drawJourney();requestAnimationFrame(()=>{$('journeyMap').querySelector('.month-ribbon')?.scrollTo({left:x,behavior:'auto'});window.scrollTo({top:y,behavior:'auto'});$('journeyMap').querySelector('.course-stop[data-workspace-course="'+workspaceCourse+'"]')?.focus({preventScroll:true});});return;}if(b.dataset.atlasFull){setWorkspaceView(b.dataset.atlasFull==='graph'?'graph':'map');return;}if(b.dataset.landscapePan){const scroller=b.closest('.learning-landscape').querySelector('.landscape-scroll');if(b.dataset.landscapePan==='start')scroller.scrollTo({left:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});else scroller.scrollBy({left:(b.dataset.landscapePan==='next'?1:-1)*scroller.clientWidth*.8,behavior:'smooth'});return;}PlannerFullscreen.leaveForAction(b);if(b.dataset.atlasJump){setWorkspaceView(({route:'map',compare:'graph',schedule:'table',current:'records',plan:'records',questions:'records'})[b.dataset.atlasJump]||'map');return;}if(flowClick(b))return;if(b.dataset.pathwayTo){choosePathway(b.dataset.pathwayFrom,b.dataset.pathwayTo);openPathway(pathwayTrail.at(-1));return;}const root=b.dataset.journeyDirection||b.dataset.pathwayRoot;if(root){choosePathway(null,root);openPathway(root);return;}if(b.dataset.pathwayOpen){openPathway(b.dataset.pathwayOpen);return;}const next=journeyModel.axes.find(a=>a.id===b.dataset.journeyNext);if(next?.next){openCourse({title:next.label+' · '+next.next,axis:next.id==='thinking'?'thinking1':next.id,sub:'현재 진도에서 이어서 공부할 수 있는 과정이에요.'});return;}const item=journeyModel.axes.find(a=>a.id===b.dataset.journeyCourse);if(item)openCourse(item.detail);};
 $('journeyMap').addEventListener('keydown',e=>{
@@ -1434,9 +1576,10 @@ $('seniorLibraryClose').onclick=()=>$('seniorLibraryDialog').close();
 $('seniorLibraryDialog').addEventListener('close',()=>{if(window.PlannerDirectLinks?.resolve(window.location?.href)?.kind==='library')clearSeniorDirectUrl();});
 $('seniorLibraryContent').onclick=e=>{if(window.PlannerDirectLinks?.handleCopy(e))return;const filter=e.target.closest('[data-history-filter]');if(filter){const id=filter.dataset.historyFilter;for(const group of $('seniorLibraryContent').querySelectorAll('[data-case-group]'))group.hidden=id!=='all'&&group.dataset.caseGroup!==id;for(const button of $('seniorLibraryContent').querySelectorAll('[data-history-filter]'))button.setAttribute('aria-pressed',String(button===filter));return;}if(e.target.closest('[data-classroom-open]')){$('seniorLibraryDialog').close();showClassroom();return;}if(e.target.closest('[data-study-open]')){$('seniorLibraryDialog').close();showStudy();return;}if(!e.target.closest('[data-history-case]'))return;$('seniorLibraryDialog').close();handleHistoryClick(e);};
 $('openCase').onclick=openSeniorLibrary;
-hwOptions(); applyLevel();if(!restoreDraft()){draw();if(Y.result(personalityState))openPersonality();else showWelcome();}
+hwOptions(); applyLevel();const parentPending=window.RoadmapParentPending;delete window.RoadmapParentPending;if(parentPending?.answers){const unchanged=parentPending.saved?.completed&&parentPending.saved.answers?.parentFlow&&JSON.stringify(parentPending.saved.answers)===JSON.stringify(parentPending.answers);const restored=parentPending.saved?restoreDraft():false;if(!restored||!unchanged||!completed)applyCurrentStudy(parentPending.answers);}else if(parentPending?.advanced){if(parentPending.saved)restoreDraft();draw();openAdvancedIntake(parentPending.learner);}else if(!restoreDraft()){draw();if(Y.result(personalityState))openPersonality();else showWelcome();}
+if(parentPending?.study)Promise.resolve().then(startParentStudy);
 if(completed&&restoredRoadmapMode?.signature===JSON.stringify(answers)&&restoredRoadmapMode.mode==='custom')roadmapMode='custom';
-if(!completed||roadmapMode==='custom'||['reference','science','college','language','learning-evidence'].includes(restoredFlow?.mode)){
+if(!parentPending&&!(question==='mathDraft'&&!completed)&&(!completed||roadmapMode==='custom'||['reference','science','college','language','learning-evidence'].includes(restoredFlow?.mode))){
 if(restoredFlow?.mode==='language')openLanguage(languageState.active,restoredFlow.page);else if(restoredFlow?.mode==='reference')openReferencePlan();else if(restoredFlow?.mode==='career')openCareer(restoredFlow.page);else if(restoredFlow?.mode==='college')openCollege(restoredFlow.page);else if(restoredFlow?.mode==='school-goal')openSchoolGoal();else if(restoredFlow?.mode==='science')openScience(true,scienceState.enabled,restoredFlow.page);else if(restoredFlow?.mode==='transition')openTransition(restoredFlow.page);else if(restoredFlow?.mode==='progression')openProgress(restoredFlow.page);else if(restoredFlow?.mode==='goal-curriculum')openGoalCurriculum();else if(restoredFlow?.mode==='learning-evidence')openLearningEvidence(restoredFlow.page);else if(restoredFlow?.mode==='curriculum')openCurriculum();else if(restoredFlow?.mode==='pathway-plan'&&pathwayTrail.length){pathwayActiveId=pathwayTrail.includes(restoredFlow.active)?restoredFlow.active:pathwayTrail.at(-1);openPathwayPlan(restoredFlow.page);}else if(['interests','interest-study'].includes(restoredFlow?.mode))openOverview('goals');else if(restoredFlow?.mode==='personality')openPersonality();else if(restoredFlow?.mode==='pathway'&&pathwayTrail.length)openPathway(pathwayTrail.includes(restoredFlow.active)?restoredFlow.active:pathwayTrail.at(-1));else if(restoredFlow?.mode==='overview')openOverview(['home','school','study','goals'].includes(restoredFlow.page)?restoredFlow.page:'home');
 }
 if(restoredWorkspaceView)setWorkspaceView(restoredWorkspaceView);
@@ -1444,11 +1587,19 @@ if(restoredMobilePane)mobileWorkspace(restoredMobilePane);PlannerGuide.mount(doc
 const incomingSeniorDirectLink=window.location?.href;
 if(classroomSaved?.version===1&&classroomSaved.active===true)showClassroom(true);else if(studySaved?.version===1&&studySaved.active===true)showStudy(true);else if(historySaved?.active===true)showHistory(historySaved.caseId,true);else if(caseSaved?.version===1&&caseSaved.active===true)showCase(true);
 applySeniorDirectLink(incomingSeniorDirectLink);
+if(new URLSearchParams(location.search).get('ox')==='1')openOxCheck();
+else if(new URLSearchParams(location.search).get('checklist')==='1')openWeeklyCheck(true);
+else if(new URLSearchParams(location.search).get('weekly')==='1')openWeeklyCheck();
 // Older sessions may have paths that were never edited after durable storage was added.
 // Promote only absent durable keys; another saved plan and deletion guards stay intact.
 for(const key of [preschoolDetailKey,cohortKey,languageKey,studentKey,storageKey,pathwayKey,personalityKey,careerKey,flowKey,planKey,progressKey,transitionKey,caseKey,historyKey,referencePlanKey,scienceKey,collegeKey,bookCheckKey,'gfield.demo2.roadmap-mode.v1','gfield.demo2.workspace.v1'])PlannerStorage.promoteExisting(key);
 // Applications are an independent, account-scoped notebook, not study offsets.
-if(window.PlannerHighschool){PlannerHighschool.init({context:()=>({...goalContext(),age:answers.age??intakeFields().age,fields:intakeFields(),year:intakeFields().year})});if(new URL(location.href).searchParams.get('admissions')==='1')setTimeout(()=>PlannerHighschool.open(),0);}
+if(window.PlannerHighschool){
+ PlannerHighschool.init({context:()=>({...goalContext(),age:answers.age??intakeFields().age,fields:intakeFields(),year:intakeFields().year})});
+ const admissionView=new URL(location.href).searchParams.get('admissions');
+ if(admissionView==='1')setTimeout(()=>PlannerHighschool.open(),0);
+ if(admissionView==='private')setTimeout(()=>PlannerHighschool.open(undefined,{goal:'private'}),0);
+}
 
 // Explicit goal links from the public introduction retain the usual login gate.
 const incomingGoal=new URLSearchParams(location.search).get('goal');

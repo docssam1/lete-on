@@ -23,7 +23,7 @@ const model = source.verifyModel();
 assert.deepEqual(model, { widthCm: 7, heightCm: 10, depthCm: 5, sidePerimeterCm: 30 });
 const generated = window.HSE_GENERATORS.generate(type, 2, 0, 49, 0);
 assert(generated, "one fixed verified source variant generates");
-assert.equal(window.HSE_GENERATORS.generate(type, 2, 0, 49, 1), null, "invented variants are rejected");
+assert.equal(window.HSE_GENERATORS.generate(type, 2, 0, 49, 3), null, "invented variants are rejected");
 assert.equal(generated.answer, "30cm");
 assert.equal(generated.answerModel.sidePerimeterCm, 30);
 assert.equal(generated.publisherKeyVerified, false);
@@ -34,3 +34,4 @@ assert.doesNotMatch(generated.prompt, /30cm|10cm×5cm|data-source-answer/, "answ
 assert.match(generated.solution, /2×\(10\+5\)=30cm/);
 assert.equal((generated.solution.match(/<rect\b/g) || []).length, 3, "solution derives the side view separately");
 console.log(JSON.stringify({ status: "passed", sourceItemId: itemId, sourceDimensionsCm: [7, 10, 5], sidePerimeterCm: model.sidePerimeterCm, fixedVariants: 1, answerSeparated: true, publisherKeyVerified: false }));
+// 2026-12-02 원문 유형에 변형 문항(pool 1·2)을 더해 3문항이 되었으므로, "없는 변형" 확인은 variant 3(네 번째)으로 하고 검증 문항 수는 3으로 본다.

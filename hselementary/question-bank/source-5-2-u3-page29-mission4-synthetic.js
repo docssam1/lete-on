@@ -68,7 +68,8 @@
     return Object.freeze({ width, height, creaseTilt, points, angles, lengths, parameters, answer: round(angles.target) });
   }
 
-  function diagram(shape, { solution = false } = {}) {
+  // 2026-11-30 원본 p.29 Mission 4처럼 목표각 ∠ㅅㅇㅈ은 회색 음영 부채꼴로 두고, 원본에 없는 ㅅ의 직각 표시는 문제 그림에서 뺀다(풀이 그림에만).
+  function diagram(shape, { solution = false, shadeTarget = !solution } = {}) {
     const canvas = { width: 600, height: 390, left: 52, top: 46, scale: 360 };
     const project = point => ({ x: round(canvas.left + point.x * canvas.scale), y: round(canvas.height - canvas.top - point.y * canvas.scale) });
     const p = Object.fromEntries(Object.entries(shape.points).map(([key, point]) => [key, project(point)]));
@@ -91,7 +92,7 @@
     const unit = (from, to) => { const d = { x: p[to].x-p[from].x, y:p[to].y-p[from].y }; const n=Math.hypot(d.x,d.y); return {x:d.x/n,y:d.y/n}; };
     const u=unit("J","S"), v=unit("J","O"), j=p.J, size=11;
     const right=`M${round(j.x+u.x*size)} ${round(j.y+u.y*size)} L${round(j.x+(u.x+v.x)*size)} ${round(j.y+(u.y+v.y)*size)} L${round(j.x+v.x*size)} ${round(j.y+v.y*size)}`;
-    const marks = `<path class="source52-p29m4-angle" d="${arcPath("J", "B", "S", 24)}"/><text class="source52-p29m4-angle-label" x="${round(p.J.x - 42)}" y="${round(p.J.y + 32)}">${beta}°</text><path class="source52-p29m4-angle" d="${arcPath("D", "O", "N", 32)}"/><text class="source52-p29m4-angle-label" x="${round(p.D.x - 48)}" y="${round(p.D.y - 42)}">${given}°</text><path class="source52-p29m4-right" d="${right}"/>`;
+    const marks = `<path class="source52-p29m4-angle" d="${arcPath("J", "B", "S", 24)}"/><text class="source52-p29m4-angle-label" x="${round(p.J.x - 42)}" y="${round(p.J.y + 32)}">${beta}°</text><path class="source52-p29m4-angle" d="${arcPath("D", "O", "N", 32)}"/><text class="source52-p29m4-angle-label" x="${round(p.D.x - 48)}" y="${round(p.D.y - 42)}">${given}°</text>${solution ? `<path class="source52-p29m4-right" d="${right}"/>` : ""}${shadeTarget ? `<path class="source52-p29m4-target-shade" d="M${p.O.x} ${p.O.y} L${arcPath("O", "S", "J", 30).slice(1)} Z" style="fill:#c8c8c8;stroke:none"/><path class="source52-p29m4-angle" d="${arcPath("O", "S", "J", 30)}"/>` : ""}`;
     const answer = solution ? `<path class="source52-p29m4-answer-angle" data-answer-angle="${result}" d="${arcPath("O", "S", "J", 35)}"/><text class="source52-p29m4-answer-label" x="${round(p.O.x - 20)}" y="${round(p.O.y + 35)}">${result}°</text>` : "";
     const accessible = `직사각형에서 ㄴ을 ㅁ으로 접고 다시 ㅁ을 ㅅ으로 접은 그림. ∠ㅂㅅㅈ은 ${beta}도, ∠ㅇㄷㄹ은 ${given}도${solution ? `, 목표각은 ${result}도` : ""}.`;
     return `<svg class="source52-p29m4-diagram" viewBox="0 0 ${canvas.width} ${canvas.height}" role="img" aria-label="${escapeHtml(accessible)}" xmlns="http://www.w3.org/2000/svg"><g class="source52-p29m4-outline">${rectangle}</g><g class="source52-p29m4-fold-lines">${foldedEdges}</g>${marks}${answer}<g class="source52-p29m4-points">${labels}</g></svg>`;

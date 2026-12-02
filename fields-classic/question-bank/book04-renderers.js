@@ -1,3 +1,4 @@
+import { foldNumberStrip, foldNumberPaperSvg, foldCreaseSvg } from "./fold-visuals.js?v=20261123a";
 const escapeHtml = (value) => String(value)
   .replaceAll("&", "&amp;")
   .replaceAll("<", "&lt;")
@@ -111,21 +112,70 @@ function foldBoard(rows, columns, values, { fold = null, target = null, cutCells
   return `<span class="b4-fold-board" style="--rows:${rows};--columns:${columns}">${cells}${overlay}</span>`;
 }
 
+// 수가 쓰인 색종이 접기 — 처음 → 1번 접음 → … · 자르기를 한 줄로(회색 화살표·빨간 굽은 화살표·장면 이름, 그림 속 「위쪽을 아래쪽으로」 글 없음)
+// 원장 2026-11-21 「색종이 단계 설명이 아니라 화살표잖아 · 우리가 설정한 기준 아닌 것 다 수정」
+const FOLD_KEEP = Object.freeze({
+  "오른쪽을 왼쪽으로": { axis: "v", keep: "start" },
+  "왼쪽을 오른쪽으로": { axis: "v", keep: "end" },
+  "아래쪽을 위쪽으로": { axis: "h", keep: "start" },
+  "위쪽을 아래쪽으로": { axis: "h", keep: "end" }
+});
 function foldedGrid(visual) {
+  const R = visual.grid.length;
+  const C = visual.grid[0].length;
+  const cell = 30;
   if (visual.reveal) {
-    return `<div class="b4-fold-answer"><small>펼쳐서 함께 잘린 칸</small>${foldBoard(visual.grid.length, visual.grid[0].length, visual.grid, { cutCells: visual.cutCells })}</div>`;
+    const cut = new Set((visual.cutCells || []).map(({ row, column }) => `${row}:${column}`));
+    const marks = (x, y) => [...cut].map((key) => { const [r, c] = key.split(":").map(Number); return `<rect x="${x + c * cell}" y="${y + r * cell}" width="${cell}" height="${cell}" fill="#b03a5b" fill-opacity=".55"/>`; }).join("");
+    return `<div class="b4-fold-answer"><small>펼쳐서 함께 잘린 칸</small>${foldNumberStrip([{ draw: (x, y) => foldNumberPaperSvg({ shift: x, top: y, cell, w: C, h: R, rows: visual.grid }) + marks(x, y), index: 0, extra: "펼침" }], { W: C * cell, H: R * cell, label: "펼쳐서 함께 잘린 칸", cls: "fold-number-svg b4-fold-strip" })}</div>`;
   }
-  let rows = visual.grid.length;
-  let columns = visual.grid[0].length;
+  let region = { x0: 0, y0: 0, w: C, h: R };
   const stages = visual.folds.map((fold, index) => {
-    const values = index === 0 ? visual.grid : null;
-    const stage = `<figure><figcaption>${index ? `${index}번 접은 뒤` : "처음"}</figcaption>${foldBoard(rows, columns, values, { fold })}<small>${escapeHtml(fold.direction)}</small></figure>`;
-    if (fold.axis === "vertical") columns /= 2;
-    else rows /= 2;
-    return stage;
+    const rule = FOLD_KEEP[fold.direction] || { axis: fold.axis === "vertical" ? "v" : "h", keep: "start" };
+    const here = { ...region };
+    const next = { ...region };
+    let crease;
+    let arrow;
+    if (rule.axis === "v") {
+      next.w = here.w / 2;
+      if (rule.keep === "end") next.x0 = here.x0 + here.w / 2;
+      const mx = here.x0 + here.w / 2;
+      crease = (x, y) => foldCreaseSvg(x + mx * cell, y + here.y0 * cell, x + mx * cell, y + (here.y0 + here.h) * cell);
+      const cy = (here.y0 + here.h / 2) / R;
+      const away = (rule.keep === "end" ? here.x0 + here.w / 4 : here.x0 + here.w * 0.75) / C;
+      arrow = { from: { x: away, y: cy }, to: { x: 2 * mx / C - away, y: cy } };
+    } else {
+      next.h = here.h / 2;
+      if (rule.keep === "end") next.y0 = here.y0 + here.h / 2;
+      const my = here.y0 + here.h / 2;
+      crease = (x, y) => foldCreaseSvg(x + here.x0 * cell, y + my * cell, x + (here.x0 + here.w) * cell, y + my * cell);
+      const cx = (here.x0 + here.w / 2) / C;
+      const away = (rule.keep === "end" ? here.y0 + here.h / 4 : here.y0 + here.h * 0.75) / R;
+      arrow = { from: { x: cx, y: away }, to: { x: cx, y: 2 * my / R - away } };
+    }
+    region = next;
+    return { draw: (x, y) => foldNumberPaperSvg({ shift: x, top: y, cell, x0: here.x0, y0: here.y0, w: here.w, h: here.h, rows: index === 0 ? visual.grid : null }) + crease(x, y), arrow };
   });
-  stages.push(`<figure><figcaption>접은 뒤</figcaption>${foldBoard(rows, columns, null, { target: visual.target })}<small>표시한 칸 자르기</small></figure>`);
-  return `<div class="b4-fold-sequence">${stages.join('<b class="b4-sequence-arrow">→</b>')}</div>`;
+  const last = region;
+  // 문제의 target은 접은 뒤 「바깥 가장자리부터 센」 자리(생성기 foldCoordinate)다 — 펼친 종이에서 같은 자리로 겹치는 칸 가운데
+  // 마지막에 남은 쪽(앞에 보이는 칸)을 찾아 칠한다. 남는 쪽이 아래·오른쪽이면 위·왼쪽으로 그리던 옛 그림은 표시 칸이 어긋났다.
+  const t = visual.target;
+  const folded = (r, c) => {
+    let row = r; let column = c; let rows = R; let columns = C;
+    for (const fold of visual.folds) {
+      if (fold.axis === "vertical") { column = Math.min(column, columns - 1 - column); columns /= 2; }
+      else { row = Math.min(row, rows - 1 - row); rows /= 2; }
+    }
+    return { row, column };
+  };
+  let mark = null;
+  if (t) for (let r = last.y0; r < last.y0 + last.h; r += 1) for (let c = last.x0; c < last.x0 + last.w; c += 1) {
+    const f = folded(r, c);
+    if (f.row === t.row && f.column === t.column) mark = { r, c };
+  }
+  stages.push({ draw: (x, y) => foldNumberPaperSvg({ shift: x, top: y, cell, x0: last.x0, y0: last.y0, w: last.w, h: last.h })
+    + (mark ? `<rect x="${x + mark.c * cell}" y="${y + mark.r * cell}" width="${cell}" height="${cell}" fill="#b03a5b"/>` : ""), extra: "자르기" });
+  return `<div class="b4-fold-sequence">${foldNumberStrip(stages, { W: C * cell, H: R * cell, label: "수가 쓰인 색종이를 접어 표시한 칸 자르기", cls: "fold-number-svg b4-fold-strip" })}</div>`;
 }
 
 const COLOR_CLASS = Object.freeze({ "빨강": "red", "노랑": "yellow", "초록": "green", "파랑": "blue" });
@@ -229,11 +279,14 @@ function foldedCutLine(visual) {
   }
   const cutApex = (visual.cutApexY - 1) * 78;
   const mobileCutApex = (visual.cutApexY - 1) * 64;
-  const marker = (id) => `<defs><marker id="${id}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z"/></marker></defs>`;
-  const desktopArrow = "b4-fold-arrow-desktop";
-  const mobileArrow = "b4-fold-arrow-mobile";
-  const desktop = `<svg class="b4-fold-process b4-fold-process-desktop" viewBox="0 0 520 118" role="img" aria-label="색종이를 세 번 접고 두 사선을 자르는 과정">${marker(desktopArrow)}<g transform="translate(8 9)"><rect class="paper" width="78" height="78"/><path class="crease" d="M39 0V78"/><path class="fold-motion" marker-end="url(#${desktopArrow})" d="M58 31Q39 15 18 31"/><text x="39" y="96">처음</text></g><path class="connector" marker-end="url(#${desktopArrow})" d="M100 48H126"/><g transform="translate(143 9)"><rect class="paper" width="39" height="78"/><path class="crease" d="M0 39H39"/><path class="fold-motion" marker-end="url(#${desktopArrow})" d="M29 18Q12 39 28 58"/><text x="19.5" y="96">1번 접기</text></g><path class="connector" marker-end="url(#${desktopArrow})" d="M198 48H224"/><g transform="translate(241 29)"><rect class="paper" width="42" height="42"/><path class="crease" d="M21 0V42"/><path class="fold-motion" marker-end="url(#${desktopArrow})" d="M31 30Q21 15 10 29"/><text x="21" y="76">2번 접기</text></g><path class="connector" marker-end="url(#${desktopArrow})" d="M299 48H325"/><g transform="translate(342 9)"><rect class="paper" width="34" height="78"/><path class="cut" d="M0 ${cutApex}L34 0M0 ${cutApex}L34 78"/><text x="17" y="96">3번 접은 뒤</text></g><path class="connector" marker-end="url(#${desktopArrow})" d="M394 48H420"/><g transform="translate(438 23)"><rect class="paper" width="72" height="36"/><path class="crease" d="M18 0V36M36 0V36M54 0V36M0 18H72"/><text x="36" y="70">펼친 뒤 그리기</text></g></svg>`;
-  const mobile = `<svg class="b4-fold-process b4-fold-process-mobile" viewBox="0 0 300 218" role="img" aria-label="색종이를 세 번 접고 두 사선을 자르는 과정">${marker(mobileArrow)}<g transform="translate(12 10)"><rect class="paper" width="64" height="64"/><path class="crease" d="M32 0V64"/><path class="fold-motion" marker-end="url(#${mobileArrow})" d="M49 27Q32 12 14 27"/><text x="32" y="82">처음</text></g><path class="connector" marker-end="url(#${mobileArrow})" d="M86 42H107"/><g transform="translate(119 10)"><rect class="paper" width="32" height="64"/><path class="crease" d="M0 32H32"/><path class="fold-motion" marker-end="url(#${mobileArrow})" d="M24 14Q9 32 23 49"/><text x="16" y="82">1번 접기</text></g><path class="connector" marker-end="url(#${mobileArrow})" d="M164 42H185"/><g transform="translate(197 22)"><rect class="paper" width="40" height="40"/><path class="crease" d="M20 0V40"/><path class="fold-motion" marker-end="url(#${mobileArrow})" d="M30 29Q20 13 9 28"/><text x="20" y="70">2번 접기</text></g><path class="connector" marker-end="url(#${mobileArrow})" d="M248 42Q276 42 276 92Q276 112 102 112V130"/><g transform="translate(85 132)"><rect class="paper" width="28" height="64"/><path class="cut" d="M0 ${mobileCutApex}L28 0M0 ${mobileCutApex}L28 64"/><text x="14" y="82">3번 접은 뒤</text></g><path class="connector" marker-end="url(#${mobileArrow})" d="M129 164H153"/><g transform="translate(166 140)"><rect class="paper" width="96" height="48"/><path class="crease" d="M24 0V48M48 0V48M72 0V48M0 24H96"/><text x="48" y="66">펼친 뒤 그리기</text></g></svg>`;
+  // 접는 화살표 머리(빨강)와 장면 사이 화살표 머리(회색)를 따로 둔다
+  const marker = (id) => `<defs><marker id="${id}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z"/></marker><marker id="${id}-f" class="fold-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z"/></marker></defs>`;
+  // 화살표 머리 id는 그림마다 따로 — 같은 id가 숨은 문항에 먼저 있으면 그 머리가 안 그려졌다(덱 한 문제씩 화면)
+  foldedCutLine.count = (foldedCutLine.count || 0) + 1;
+  const desktopArrow = `b4-fold-arrow-desktop-${foldedCutLine.count}`;
+  const mobileArrow = `b4-fold-arrow-mobile-${foldedCutLine.count}`;
+  const desktop = `<svg class="b4-fold-process b4-fold-process-desktop" style="width:min(100%,533px)" viewBox="0 0 520 118" role="img" aria-label="색종이를 세 번 접고 두 사선을 자르는 과정">${marker(desktopArrow)}<g transform="translate(8 9)"><rect class="paper" width="78" height="78"/><path class="crease" d="M39 0V78"/><path class="fold-motion" marker-end="url(#${desktopArrow}-f)" d="M58 31Q39 15 18 31"/><text x="39" y="96">처음</text></g><path class="connector" marker-end="url(#${desktopArrow})" d="M100 48H126"/><g transform="translate(143 9)"><rect class="paper" width="39" height="78"/><path class="crease" d="M0 39H39"/><path class="fold-motion" marker-end="url(#${desktopArrow}-f)" d="M29 18Q12 39 28 58"/><text x="19.5" y="96">1번 접기</text></g><path class="connector" marker-end="url(#${desktopArrow})" d="M198 48H224"/><g transform="translate(241 29)"><rect class="paper" width="42" height="42"/><path class="crease" d="M21 0V42"/><path class="fold-motion" marker-end="url(#${desktopArrow}-f)" d="M31 30Q21 15 10 29"/><text x="21" y="76">2번 접기</text></g><path class="connector" marker-end="url(#${desktopArrow})" d="M299 48H325"/><g transform="translate(342 9)"><rect class="paper" width="34" height="78"/><path class="cut" d="M0 ${cutApex}L34 0M0 ${cutApex}L34 78"/><text x="17" y="96">3번 접은 뒤</text></g><path class="connector" marker-end="url(#${desktopArrow})" d="M394 48H420"/><g transform="translate(438 23)"><rect class="paper" width="72" height="36"/><path class="crease" d="M18 0V36M36 0V36M54 0V36M0 18H72"/><text x="36" y="70">펼친 뒤 그리기</text></g></svg>`;
+  const mobile = `<svg class="b4-fold-process b4-fold-process-mobile" style="width:min(100%,375px)" viewBox="0 0 300 218" role="img" aria-label="색종이를 세 번 접고 두 사선을 자르는 과정">${marker(mobileArrow)}<g transform="translate(12 10)"><rect class="paper" width="64" height="64"/><path class="crease" d="M32 0V64"/><path class="fold-motion" marker-end="url(#${mobileArrow}-f)" d="M49 27Q32 12 14 27"/><text x="32" y="82">처음</text></g><path class="connector" marker-end="url(#${mobileArrow})" d="M86 42H107"/><g transform="translate(119 10)"><rect class="paper" width="32" height="64"/><path class="crease" d="M0 32H32"/><path class="fold-motion" marker-end="url(#${mobileArrow}-f)" d="M24 14Q9 32 23 49"/><text x="16" y="82">1번 접기</text></g><path class="connector" marker-end="url(#${mobileArrow})" d="M164 42H185"/><g transform="translate(197 22)"><rect class="paper" width="40" height="40"/><path class="crease" d="M20 0V40"/><path class="fold-motion" marker-end="url(#${mobileArrow}-f)" d="M30 29Q20 13 9 28"/><text x="20" y="70">2번 접기</text></g><path class="connector" marker-end="url(#${mobileArrow})" d="M248 42Q276 42 276 92Q276 112 102 112V130"/><g transform="translate(85 132)"><rect class="paper" width="28" height="64"/><path class="cut" d="M0 ${mobileCutApex}L28 0M0 ${mobileCutApex}L28 64"/><text x="14" y="82">3번 접은 뒤</text></g><path class="connector" marker-end="url(#${mobileArrow})" d="M129 164H153"/><g transform="translate(166 140)"><rect class="paper" width="96" height="48"/><path class="crease" d="M24 0V48M48 0V48M72 0V48M0 24H96"/><text x="48" y="66">펼친 뒤 그리기</text></g></svg>`;
   return `<div class="b4-fold-line-problem">${desktop}${mobile}</div>`;
 }
 

@@ -180,7 +180,8 @@ function verifyNumericEquations(solution) {
 function verifyNumberLine(markup, expected, solved, css) {
   const svg = /<svg\b[\s\S]*?<\/svg>/.exec(markup)?.[0];
   assert(svg, "Number-line SVG required");
-  assert.equal(attributes(svg).viewBox, "0 0 360 108");
+  // 2026-11-30 원본 p.4처럼 눈금 숫자를 작게(13px) 줄이면서 아래 여백도 줄여 viewBox 높이가 108→86이 됨.
+  assert.equal(attributes(svg).viewBox, "0 0 360 86");
   assert.equal(attributes(svg)["data-phase"], solved ? "answer" : "question");
   const ticks = [...svg.matchAll(/<g class="source52-range-tick">([\s\S]*?)<\/g>/g)].map(([, group]) => {
     const line = attributes(/<line\b[^>]*>/.exec(group)?.[0]);

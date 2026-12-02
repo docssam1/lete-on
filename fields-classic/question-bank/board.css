@@ -1,0 +1,4 @@
+/* 판서 하나만 따로 보기(board.html) — 머리줄은 c2-lab.css의 체험 화면과 같고, 판서는 화면 폭에 맞춘다 */
+.board-main { max-width: 1100px; margin: 0 auto; padding: 16px 20px 28px; }
+.board-host { background: #fff; border: 1px solid var(--line, #e0e9f8); border-radius: 14px; padding: 12px; box-shadow: 0 6px 20px rgba(30, 99, 200, .06); }
+@media (max-width: 640px) { .board-main { padding: 10px 8px 20px; } .board-host { padding: 6px; } }

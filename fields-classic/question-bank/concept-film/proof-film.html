@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../guard.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그림으로 따져 보기 · 개념 영상</title>
+<link rel="preload" href="../../../number_magic/assets/fonts/pretendard-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="film.css?v=20261128u">
+<link rel="stylesheet" href="proof-film.css?v=20261128u">
+</head>
+<body class="is-proof-film">
+<div id="stage" class="film-stage">
+  <!-- 그림은 3D 물건(figure3d.js)으로 무대 안에, 글자는 그 위 화면 글자로 -->
+  <div class="film-grade" aria-hidden="true"></div>
+
+  <header class="film-head" id="head">
+    <div class="film-kicker"><span id="kick">2과정 기하</span><i></i><span id="kick2">그림으로 따져 보기</span></div>
+    <h1 class="film-title pf-title" id="title" data-shrink="4.6"><span id="titleText"></span></h1>
+  </header>
+
+  <ol class="pf-ledger-film" id="ledger" aria-label="따져 보기"></ol>
+  <div class="pf-vary" id="vary"></div>
+  <div id="cards"></div>
+
+  <div class="film-sub" id="sub"><p id="subText"></p></div>
+  <div class="film-progress"><i id="bar"></i></div>
+  <button type="button" class="film-gate" id="startGate"><span>▶</span><b>독쌤 설명 듣기</b></button>
+</div>
+<nav class="film-controls" id="controls" aria-label="재생">
+  <button type="button" data-c="back" aria-label="10초 뒤로">↺</button>
+  <button type="button" data-c="play" aria-label="재생/멈춤">❚❚</button>
+  <button type="button" data-c="speed" aria-label="빠르기">1×</button>
+</nav>
+<script type="module" src="proof-film.js?v=20261129q"></script>
+</body>
+</html>

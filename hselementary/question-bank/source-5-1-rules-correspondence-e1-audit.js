@@ -6,6 +6,10 @@ const fs = require("node:fs");
 global.window = {};
 require("./curriculum.js");
 require("./generators.js");
+// 2026-11-22 공개 목록(#1491, 장부 대조·독립 검산 통과)에 오른 유형은 앱에서 잠금이 풀린다.
+// 그 유형의 정답은 source-<묶음>-original-audit.py가 검산하므로 이 감사의 잠금 검사에서 뺀다.
+require("./source-lower-release-20261122-registry.js");
+const laterReleased = new Set(Object.keys(window.HSE_LOWER_RELEASE_20261122 || {}));
 
 const api = window.HSE_GENERATORS;
 const curriculum = window.HSE_CURRICULUM;
@@ -138,7 +142,11 @@ function assertUniqueRule(prompt, kind) {
     if (candidates.length !== 1) throw new Error(`곱셈과 덧셈 규칙 후보가 ${candidates.length}개입니다.`);
   }
   if (kind === "divide-add-rule") {
-    const samples = [...prompt.matchAll(/(\d+)→(-?\d+)/g)].map(match => [Number(match[1]), Number(match[2])]);
+    // 2026-11-28 책 대조: Mission 2는 원문처럼 "수연이가 16이라고 말하면 경민이는 5라고 답하고" 이야기 문장으로 짝을 보입니다.
+    const arrowSamples = [...prompt.matchAll(/(\d+)→(-?\d+)/g)].map(match => [Number(match[1]), Number(match[2])]);
+    const storySamples = [...prompt.matchAll(/(\d+)(?:이라고|라고) 말하면 경민이는 (\d+)(?:이라고|라고) 답/g)].map(match => [Number(match[1]), Number(match[2])]);
+    const samples = arrowSamples.length ? arrowSamples : storySamples;
+    if (samples.length < 3) throw new Error("나누기와 덧셈 규칙의 짝이 셋 이상 보이지 않습니다.");
     const candidates = [];
     for (let divisor = 1; divisor <= 100; divisor += 1) for (let addend = -100; addend <= 100; addend += 1) {
       if (samples.every(([input, output]) => input % divisor === 0 && input / divisor + addend === output)) candidates.push([divisor, addend]);
@@ -170,9 +178,10 @@ function checkSourceReferences() {
 if (!unit) fail("5-1 규칙과 대응 단원을 찾을 수 없습니다.");
 if (types.length !== 41) fail(`5-1 규칙과 대응 원문 유형은 41개여야 하나 ${types.length}개입니다.`);
 if (new Set(types.map(type => type.sourceItemId)).size !== types.length) fail("원문 유형 ID가 중복됩니다.");
-const unitReady = types.filter(type => !type.reviewLocked && api.generatorKey(type));
-const unitLocked = types.filter(type => type.reviewLocked || !api.generatorKey(type));
-if (unitReady.length !== 15 || unitLocked.length !== 26) fail(`U3 전체 상태는 공개 15·잠금 26이어야 하나 공개 ${unitReady.length}·잠금 ${unitLocked.length}입니다.`);
+const unitReady = types.filter(type => laterReleased.has(type.id) || (!type.reviewLocked && api.generatorKey(type)));
+const unitLocked = types.filter(type => !unitReady.includes(type));
+// 2026-11-22 공개 뒤에는 U3 41유형이 모두 공개된다(잠금 0).
+if (unitReady.length !== 41 || unitLocked.length !== 0) fail(`U3 전체 상태는 공개 41·잠금 0이어야 하나 공개 ${unitReady.length}·잠금 ${unitLocked.length}입니다.`);
 for (const [id, variant] of expectedVariants) {
   const type = types.find(item => item.sourceItemId === id);
   if (!type) { fail(`${id}: 원문 유형이 없습니다.`); continue; }

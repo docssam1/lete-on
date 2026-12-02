@@ -99,7 +99,8 @@ async function inspect(page, generated, sourceItemId, variant, difficulty, pool,
       : currentVariant === 4 ? "[data-stair-cube] polygon" : "";
     const majorGeometry = majorGeometrySelector ? [...document.querySelectorAll(majorGeometrySelector)].filter(readable) : [];
     const intersects = (left, right, allowance = 1) => left.left < right.right - allowance && left.right > right.left + allowance && left.top < right.bottom - allowance && left.bottom > right.top + allowance;
-    const geometryTextOverlaps = majorGeometry.length ? [...document.querySelectorAll("svg text")].filter(readable).flatMap(node => {
+    // 2026-11-30 원본 대조: 원본 예제 3-2는 조각 이름 ㉮·㉯를 직육면체·정육면체 앞면 안에 적으므로 이 두 글자는 겹침 검사에서 뺀다.
+    const geometryTextOverlaps = majorGeometry.length ? [...document.querySelectorAll("svg text")].filter(readable).filter(node => !/^[㉮㉯]$/.test((node.textContent || "").trim())).flatMap(node => {
       const textBox = node.getBoundingClientRect();
       const hits = majorGeometry.filter(shape => intersects(textBox, shape.getBoundingClientRect())).length;
       return hits ? [`${(node.textContent || "").trim()}(${hits})`] : [];
@@ -141,12 +142,13 @@ async function inspect(page, generated, sourceItemId, variant, difficulty, pool,
   if (view === "problem" && (state.problemLeak || state.problemTextLeak)) fail(`${label}: 문제 화면에 답 또는 답 강조가 노출되었습니다.`);
   if (view === "answer" && !state.answer) fail(`${label}: 답 텍스트가 없습니다.`);
   if (variant === 0 && (state.cutFaces !== 3 || state.cutPosition !== 3)) fail(`${label}: 모서리 홈 절단면 3개 또는 위치 모델 누락`);
-  if (variant === 1 && (state.netFaces !== 6 || state.netMarks !== 3)) fail(`${label}: 전개도 면/대응 변 누락`);
+  if (variant === 1 && (state.netFaces !== 6 || state.netMarks !== 2)) fail(`${label}: 전개도 면/대응 변 누락`);
    if (variant === 2 && (state.chainPieces !== 8 || state.chainDepthFaces !== 8 || state.contactFaces !== 7)) fail(`${label}: 8조각/깊이면/7접촉면 누락`);
    if (variant === 2 && view === "problem" && /(?:7개(?:의)?\s*(?:공유|접촉)(?:하는)?\s*면|(?:공유|접촉)(?:하는)?\s*면(?:은|이)?\s*7개|접촉면\s*7개|7곳)/.test(state.visibleText)) fail(`${label}: 문제 그림 DOM 글자에 7개 공유면 정답 노출`);
    if (variant === 4 && (state.stairCoordinates !== 30 || state.stairUnique !== 30 || String(state.stairLayerCounts) !== "16,9,4,1")) fail(`${label}: 3D 계단 좌표 30개 또는 층별 16·9·4·1 누락`);
   if (variant === 5 && (state.crossCoordinates !== 7 || state.crossUnique !== 7)) fail(`${label}: 십자 7개 위치 누락`);
-  if (variant === 6 && state.cutPlanes !== 1) fail(`${label}: 평행 절단면 누락`);
+  // 2026-11-30 원본 대조: 원본 Mission 4 문제 그림은 자르기 전 직육면체라 평행 절단면은 답 그림에서만 확인한다.
+  if (variant === 6 && view === "answer" && state.cutPlanes !== 1) fail(`${label}: 평행 절단면 누락`);
   if (variant === 7 && state.viewFaces !== 2) fail(`${label}: 위/앞 두 그림 누락`);
   await page.screenshot({ path: path.join(outputDir, `${variant}-d${difficulty}-p${pool}-${view}-${viewportName}.png`), fullPage: true, timeout: 120000 });
   screenshots += 1;

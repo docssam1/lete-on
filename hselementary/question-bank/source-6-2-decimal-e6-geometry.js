@@ -10,7 +10,8 @@
   const coord = n => Number(n.toFixed(4));
   const line = (x1, y1, x2, y2, owner, dashed = false) => `<line x1="${coord(x1)}" y1="${coord(y1)}" x2="${coord(x2)}" y2="${coord(y2)}" data-owner-id="${owner}"${dashed ? ' class="e6-guide"' : ""}/>`;
   const text = (x, y, content, owner) => `<text x="${coord(x)}" y="${coord(y)}" data-label-for="${owner}">${content}</text>`;
-  const dimension = (x, y1, y2, owner) => line(x, y1, x, y2, owner) + line(x - 5, y1, x + 5, y1, owner) + line(x - 5, y2, x + 5, y2, owner);
+  // 2026-11-30 원본처럼 길이는 막대·높이 옆으로 부푼 점선 호로 표시한다(양 끝 꺾쇠 괄호 아님).
+  const dimension = (x, y1, y2, owner) => `<path d="M${coord(x)},${coord(y1)} Q${coord(x + Math.min(24, Math.abs(y2 - y1) * 0.35))},${coord((y1 + y2) / 2)} ${coord(x)},${coord(y2)}" data-owner-id="${owner}" style="fill:none;stroke:#222;stroke-width:1.2;stroke-dasharray:4 3"/>`;
   const board = rows => `<div class="source61-math-board e6-solution-board">${rows.map(([label, expression]) => `<div class="source61-math-row"><span>${label}</span><b>${expression}</b></div>`).join("")}</div>`;
 
   function stairFacts(d) {

@@ -89,9 +89,11 @@ for (const [index,id] of originalIds.entries()) {
   for (const difficulty of [-1,0,1]) {
     const q=window.HSE_GENERATORS.generate(type,1,difficulty,1,0);
     assert.equal(q.answer,index===0?"50개":"6,500");
-    assert.equal(q.verifiedVariantCount,1);
+    assert.equal(q.verifiedVariantCount,3); // 2026-12-02: 원문 유형에 변형 pool 1·2를 더해 3문항(pool 0 원문은 그대로)
     assert.equal(q.difficultyOffset,0);
   }
-  assert.equal(generator.getQuestion(id,1,0),null);
+  // 2026-12-02: pool 1·2 변형의 답(작업 폴더 독립 Python 검산 값), pool 3은 없다.
+  assert.deepEqual([1,2].map(v=>generator.getQuestion(id,v,0).answer),index===0?["50개","50개"]:["3,500","24,500"]);
+  assert.equal(generator.getQuestion(id,3,0),null);
 }
 console.log(JSON.stringify({ status: "passed", sourceItemIds: ids, sourcePdfPage: 8, sourcePrintedPage: 10, sourceNumbersReused: false, sourceIllustrationRequired: false, checkedConfigurations: observations.length, answers: observations }, null, 2));

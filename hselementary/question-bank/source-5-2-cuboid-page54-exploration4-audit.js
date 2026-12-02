@@ -18,13 +18,12 @@ const expectedCells=[[0,0],[1,0],[2,0],[3,0],[3,1],[3,2],[4,2]];
 function inspectPath(html) {
   const svg=html.match(/<svg class="source52-p54e4-path"[\s\S]*?<\/svg>/)?.[0];
   assert.ok(svg,"path diagram missing");
-  const cells=[...svg.matchAll(/<rect x="(\d+)" y="(\d+)" width="42" height="42"\/>/g)]
-    .map(([,x,y])=>[(Number(x)-22)/42,(Number(y)-30)/42]);
+  // 2026-11-30 원본처럼 비스듬히 본 평행사변형 칸으로 바꿔 칸 좌표·이동 방향을 data 속성으로 읽는다.
+  const cells=[...svg.matchAll(/<polygon data-cell="(\d+),(\d+)"/g)].map(([,x,y])=>[Number(x),Number(y)]);
   assert.deepEqual(cells,expectedCells,"rendered cells must match the source path");
-  const arrows=svg.match(/<g class="arrows">([\s\S]*?)<\/g>/)?.[1];
+  const arrows=svg.match(/<g class="arrows"[^>]*>([\s\S]*?)<\/g>/)?.[1];
   assert.ok(arrows,"movement arrows missing");
-  const vectors=[...arrows.matchAll(/d="M(-?\d+) (-?\d+) L(-?\d+) (-?\d+)"/g)]
-    .map(([,x1,y1,x2,y2])=>[Math.sign(x2-x1),Math.sign(y2-y1)]);
+  const vectors=[...arrows.matchAll(/data-step="(-?\d+),(-?\d+)"/g)].map(([,x,y])=>[Number(x),Number(y)]);
   assert.deepEqual(vectors,cells.slice(1).map(([x,y],i)=>[x-cells[i][0],y-cells[i][1]]),"arrows must follow adjacent cells");
   return svg;
 }
@@ -43,11 +42,14 @@ for(let i=1;i<expectedCells.length;i++) {
 assert.deepEqual(independentlyTraced,[6,3,4,2,1,3,6]);
 assert.deepEqual([...answerPath.matchAll(/<text class="bottom"[^>]*>(\d+)<\/text>/g)].map(m=>Number(m[1])),independentlyTraced,"answer diagram must show each independently traced bottom face");
 assert.equal(independentlyTraced.reduce((a,b)=>a+b,0),Number(item.answer));
-assert.equal((item.prompt.match(/<figure>/g)||[]).length,3);
+// 2026-11-30 원본처럼 전개도와 (주사위+바닥 칸) 두 그림, 이름표 없음.
+assert.equal((item.prompt.match(/<figure[ >]/g)||[]).length,2);
+assert.doesNotMatch(item.prompt,/<figcaption>/);
 assert.match(item.prompt,/2의 오른쪽에 5, 5의 아래에 4/);
 assert.match(item.prompt,/오른쪽으로 세 칸, 앞쪽으로 두 칸/);
 assert.match(item.prompt,/출발 칸을 포함해 모두 일곱 칸/);
-assert.match(item.prompt,/<text class="start-label"[^>]*>출발<\/text>/);
+// 2026-11-30 원본 그림에 "출발" 글자가 없어 뺐다(출발 칸에 주사위가 놓임).
+assert.doesNotMatch(item.prompt,/<text class="start-label"/);
 assert.match(item.prompt,/<path class="start-arrow"/);
 const markerIds=[...(`${item.prompt}${item.answerVisual}${item.solution}`).matchAll(/<marker id="([^"]+)"/g)].map(match=>match[1]);
 assert.equal(markerIds.length,2);

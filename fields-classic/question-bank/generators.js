@@ -1,16 +1,45 @@
 import { G1_GENERATORS } from "./g1-generators.js?v=20261027s";
 import { G1_WINTER_GENERATORS } from "./g1-winter-generators.js?v=20260824a";
-import { BOOK01_GENERATORS } from "./book01-generators.js?v=20261101k";
-import { BOOK03_GENERATORS } from "./book03-generators.js?v=20260827b";
-import { BOOK04_GENERATORS } from "./book04-generators.js?v=20260827a";
-import { BOOK05_GENERATORS } from "./book05-generators.js?v=20260826c";
+import { BOOK01_GENERATORS } from "./book01-generators.js?v=20261127b";
+import { BOOK03_GENERATORS } from "./book03-generators.js?v=20261125j";
+import { BOOK04_GENERATORS } from "./book04-generators.js?v=20261119a";
+import { BOOK05_GENERATORS } from "./book05-generators.js?v=20261126a";
 import { BOOK06_GENERATORS } from "./book06-generators.js?v=20261101c";
-import { BOOK07_GENERATORS } from "./book07-generators.js?v=20260826h";
-import { BOOK08_GENERATORS, BOOK08_UNIT_TEST_GENERATORS } from "./book08-generators.js?v=20261101n";
-import { BOOK09_GENERATORS, BOOK09_UNIT_TEST_GENERATORS } from "./book09-generators.js?v=20260826h";
-import { BOOK10_GENERATORS, BOOK10_UNIT_TEST_GENERATORS } from "./book10-generators.js?v=20261101m";
+import { BOOK07_GENERATORS } from "./book07-generators.js?v=20261126e";
+import { BOOK08_GENERATORS, BOOK08_UNIT_TEST_GENERATORS } from "./book08-generators.js?v=20261127a";
+import { BOOK09_GENERATORS, BOOK09_UNIT_TEST_GENERATORS } from "./book09-generators.js?v=20261125j";
+import { BOOK10_GENERATORS, BOOK10_UNIT_TEST_GENERATORS } from "./book10-generators.js?v=20261126e";
+import { COURSE2_G1_GENERATORS } from "./course2-g1-generators.js?v=20261123c";
+import { COURSE2_G2_GENERATORS } from "./course2-g2-generators.js?v=20261124h";
+import { COURSE2_G3_GENERATORS } from "./course2-g3-generators.js?v=20261124h";
+import { COURSE2_G4_GENERATORS } from "./course2-g4-generators.js?v=20261128g";
+import { COURSE3_G1_GENERATORS } from "./course3-g1-generators.js?v=20261129d";
+import { COURSE3_G2_GENERATORS } from "./course3-g2-generators.js?v=20261129i";
+import { COURSE3_G3_GENERATORS } from "./course3-g3-generators.js?v=20261129i";
+import { COURSE3_G4_GENERATORS } from "./course3-g4-generators.js?v=20261129i";
+import { COURSE3_A1_GENERATORS } from "./course3-a1-generators.js?v=20261129k";
+import { COURSE3_A2_GENERATORS } from "./course3-a2-generators.js?v=20261129i";
+import { COURSE3_A3_GENERATORS } from "./course3-a3-generators.js?v=20261129m";
+import { COURSE3_A4_GENERATORS } from "./course3-a4-generators.js?v=20261129n";
+import { COURSE2_G5_GENERATORS } from "./course2-g5-generators.js?v=20261124h";
+import { COURSE2_A1_GENERATORS } from "./course2-a1-generators.js?v=20261122zi";
+import { COURSE2_A2_GENERATORS } from "./course2-a2-generators.js?v=20261129j";
+import { COURSE2_A3_GENERATORS } from "./course2-a3-generators.js?v=20261129j";
+import { COURSE2_A4_GENERATORS } from "./course2-a4-generators.js?v=20261129j";
+import { COURSE2_A5_GENERATORS } from "./course2-a5-generators.js?v=20261129j";
 import { MOCK06_GENERATORS } from "./mock06-generators.js?v=20260823b";
 import { book02UnitTestProblem } from "./book02-unit-test-generators.js?v=20260918b";
+import { BOOK01_STRUCTURE_GENERATORS } from "./book01-structure-generators.js?v=20261127d";
+import { BOOK02_STRUCTURE_GENERATORS } from "./book02-structure-generators.js?v=20261127e";
+import { BOOK03_STRUCTURE_GENERATORS } from "./book03-structure-generators.js?v=20261128f";
+import { BOOK04_STRUCTURE_GENERATORS } from "./book04-structure-generators.js?v=20261128e";
+import { BOOK05_STRUCTURE_GENERATORS } from "./book05-structure-generators.js?v=20261127a";
+import { BOOK06_STRUCTURE_GENERATORS } from "./book06-structure-generators.js?v=20261128a";
+import { BOOK07_STRUCTURE_GENERATORS } from "./book07-structure-generators.js?v=20261125q";
+import { BOOK08_STRUCTURE_GENERATORS } from "./book08-structure-generators.js?v=20261128g";
+import { BOOK09_STRUCTURE_GENERATORS } from "./book09-structure-generators.js?v=20261128d";
+import { BOOK10_STRUCTURE_GENERATORS } from "./book10-structure-generators.js?v=20261125r";
+import { BOOK02_MATRIX_GENERATORS } from "./book02-matrix-generators.js?v=20261125a";
 import { book01UnitTestProblem } from "./book01-unit-test-generators.js?v=20261028zb";
 
 const COLORS = ["흰색", "검은색"];
@@ -4149,7 +4178,8 @@ function sourceTwoDigitSumDifference({ difficulty = 2 }) {
   const choices = [];
   const minTens = difficulty === 1 ? 3 : difficulty === 2 ? 4 : 5;
   for (let tens = minTens; tens <= 9; tens += 1) {
-    for (let ones = 0; ones < tens; ones += 1) {
+    // 일의 자리 0은 뺀다(합과 차가 같아져 조건 하나가 남는 꼴이 되고, 교재 두 자리 수 조건 문항에는 없다 — 1권 대조 2026-11-25).
+    for (let ones = 1; ones < tens; ones += 1) {
       if (difficulty === 1 && ones > 5) continue;
       choices.push({ tens, ones });
     }
@@ -4942,7 +4972,7 @@ function triangleTileGrowth({ difficulty = 2 }) {
       : `작은 정삼각형 색종이를 이어 붙여 그림과 같은 규칙으로 모양을 만들어 나갑니다. ${target}번째 모양에는 작은 정삼각형 색종이가 몇 장 필요한가요?`,
     visual: { kind: "triangle-tile-growth", stages: [1, 2, 3, 4], showCounts: difficulty === 1, target, pieceCount, askIndex, theme },
     answer: askIndex ? `${target}번째` : `${pieceCount}장`,
-    solution: `1번째부터 작은 삼각형 수는 1장, 4장, 9장, 16장으로 늘어납니다. ${target}번째는 ${target}을 ${target}번 더한 ${pieceCount}장이므로, ${askIndex ? `${pieceCount}장이 필요한 것은 ${target}번째` : `${target}번째 모양에는 ${pieceCount}장`}입니다.`,
+    solution: `1번째부터 작은 삼각형 수는 1장, 4장, 9장, 16장으로 늘어납니다. ${target}번째는 ${koreanParticle(target, "을", "를")} ${target}번 더한 ${pieceCount}장이므로, ${askIndex ? `${pieceCount}장이 필요한 것은 ${target}번째` : `${target}번째 모양에는 ${pieceCount}장`}입니다.`,
     meta: { difficulty, target, pieceCount, askIndex, theme, answer: askIndex ? target : pieceCount }
   };
 }
@@ -6548,11 +6578,40 @@ export const GENERATORS = {
   ...MOCK06_GENERATORS,
   ...G1_WINTER_GENERATORS,
   ...BOOK01_GENERATORS,
+  ...BOOK02_MATRIX_GENERATORS,
+  ...BOOK01_STRUCTURE_GENERATORS,
+  ...BOOK02_STRUCTURE_GENERATORS,
+  ...BOOK03_STRUCTURE_GENERATORS,
+  ...BOOK04_STRUCTURE_GENERATORS,
+  ...BOOK05_STRUCTURE_GENERATORS,
+  ...BOOK06_STRUCTURE_GENERATORS,
+  ...BOOK07_STRUCTURE_GENERATORS,
+  ...BOOK08_STRUCTURE_GENERATORS,
+  ...BOOK09_STRUCTURE_GENERATORS,
+  ...BOOK10_STRUCTURE_GENERATORS,
   ...BOOK03_GENERATORS,
   ...BOOK04_GENERATORS,
   ...BOOK05_GENERATORS,
   ...BOOK06_GENERATORS,
   ...BOOK07_GENERATORS,
+  ...COURSE2_G1_GENERATORS,
+  ...COURSE2_G2_GENERATORS,
+  ...COURSE2_G3_GENERATORS,
+  ...COURSE2_G4_GENERATORS,
+  ...COURSE3_G1_GENERATORS,
+  ...COURSE3_G2_GENERATORS,
+  ...COURSE3_G3_GENERATORS,
+  ...COURSE3_G4_GENERATORS,
+  ...COURSE3_A1_GENERATORS,
+  ...COURSE3_A2_GENERATORS,
+  ...COURSE3_A3_GENERATORS,
+  ...COURSE3_A4_GENERATORS,
+  ...COURSE2_G5_GENERATORS,
+  ...COURSE2_A1_GENERATORS,
+  ...COURSE2_A2_GENERATORS,
+  ...COURSE2_A3_GENERATORS,
+  ...COURSE2_A4_GENERATORS,
+  ...COURSE2_A5_GENERATORS,
   ...BOOK08_GENERATORS,
   unitTestBook08Q01: BOOK08_UNIT_TEST_GENERATORS[1],
   unitTestBook08Q02: BOOK08_UNIT_TEST_GENERATORS[2],

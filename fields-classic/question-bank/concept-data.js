@@ -493,20 +493,8 @@ export const CONCEPT_DEFINITION_BY_ID = Object.freeze(Object.fromEntries(
 ));
 
 export const TYPE_CONCEPT_LESSONS = Object.freeze({
-  "shape-quarter-half-turn": sourceLesson(
-    "concept:geometry:rotation-center-turn",
-    [
-      beat("rotation-center", "중심을 찾아요", "도형이 돌아가는 중심을 먼저 표시합니다."),
-      beat("rotation-amount", "회전량을 정해요", "반의 반 바퀴인지 반 바퀴인지, 어느 방향으로 도는지 확인합니다."),
-      beat("move-vertices", "꼭짓점을 옮겨요", "각 꼭짓점을 중심에서 같은 거리로 같은 회전량만큼 옮긴 뒤 차례로 잇습니다.")
-    ],
-    "도형 전체를 밀거나 회전 방향을 반대로 잡지 않았는지 확인합니다.",
-    [
-      evidence("도형 움직이기", 1, [2, 3, 5, 6]),
-      book4Evidence("도형 분할과 움직이기", 2, [1])
-    ]
-  ),
-  "fold-cut-shape-choice": Object.freeze({
+  // 1권 활동 2-3·4번(두 대각선으로 접어 자르고 펼친 모양 그리기)이 옮겨 간 유형으로 수업도 옮겼다(2026-11-25)
+  "fold-diagonal-twice-unfold-draw-b1": Object.freeze({
     conceptId: "concept:geometry:fold-reflection-unfold",
     scope: "global-type-id",
     sharedByDesign: true,
@@ -517,26 +505,11 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     ]),
     misconception: "펼친 뒤에도 자른 모양을 한쪽에만 두지 않았는지 확인합니다.",
     sourceEvidence: Object.freeze([
-      evidence("색종이 접기", 2, [1, 2, 3, 4])
+      evidence("색종이 접기", 2, [3, 4])
     ]),
     verificationState: "source-confirmed"
   }),
   // 1권 2단원 1차시(한 번 접기) — 활동 1-1번(원장 2026-11-01 「1차시 본책에 두 번 접기가 있어」)
-  "fold-cut-shape-choice-one": Object.freeze({
-    conceptId: "concept:geometry:fold-reflection-unfold",
-    scope: "global-type-id",
-    sharedByDesign: true,
-    beats: Object.freeze([
-      beat("fold-line", "접은 선을 찾아요", "종이를 한 번 접은 선이 가로인지 세로인지 먼저 표시합니다."),
-      beat("reflect-cut", "자른 자리를 비춰요", "자른 자리를 접은 선 반대쪽 같은 거리로 한 번 옮깁니다."),
-      beat("complete-unfold", "펼친 모양을 완성해요", "원래 자리와 비친 자리 두 곳을 함께 그려 전체 모양을 확인합니다.")
-    ]),
-    misconception: "펼친 뒤에도 자른 모양을 한쪽에만 두거나 접지 않은 방향으로 비추지 않았는지 확인합니다.",
-    sourceEvidence: Object.freeze([
-      evidence("색종이 접기", 1, [1])
-    ]),
-    verificationState: "source-confirmed"
-  }),
   "fold-number-cut-sum-one": Object.freeze({
     conceptId: "concept:geometry:folded-number-cut-sum",
     scope: "global-type-id",
@@ -576,11 +549,13 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     ],
     "한 조건만 보고 바로 정하지 말고 하나씩 대응 조건과 모든 문장을 함께 확인합니다.",
     [
-      evidence("수 추리와 논리 추리", 2, [1, 2, 3, 4]),
+      // 1권 활동 2-1·2번(세 사람 선 잇기)은 person-item-three-b1로 옮겼다(2026-11-25)
+      evidence("수 추리와 논리 추리", 2, [3, 4]),
       book4Evidence("논리추리와 자리배치", 1, [1, 2, 3, 4])
     ]
   ),
-  "shape-mirror-direction": Object.freeze({
+  // 1권 활동 1-1번(선 모양을 네 방향으로 뒤집어 그리기)이 옮겨 간 유형으로 수업도 옮겼다(2026-11-25)
+  "line-letter-flip-four-b1": Object.freeze({
     conceptId: "concept:geometry:mirror-line-reflection",
     scope: "global-type-id",
     sharedByDesign: true,
@@ -626,7 +601,8 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     ]),
     verificationState: "source-confirmed"
   }),
-  "shape-flip-composition": Object.freeze({
+  // 1권 활동 1-4번(두 번 뒤집기 → 반 바퀴)이 옮겨 간 유형으로 수업도 옮겼다(2026-11-25)
+  "line-letter-two-flips-half-b1": Object.freeze({
     conceptId: "concept:geometry:sequential-rigid-transforms",
     scope: "global-type-id",
     sharedByDesign: true,
@@ -641,19 +617,6 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     ]),
     verificationState: "source-confirmed"
   }),
-  "digital-digit-transform": sourceLesson(
-    "concept:pattern:seven-segment-transform",
-    [
-      beat("mark-lit-segments", "켜진 막대를 표시해요", "처음 숫자를 이루는 위·아래·양옆·가운데 막대를 빠짐없이 확인합니다."),
-      beat("move-segments", "막대를 함께 움직여요", "각 막대를 제자리 모양 그대로 주어진 방향으로 뒤집거나 돌립니다."),
-      beat("read-new-digit", "새 막대 모양을 읽어요", "움직인 뒤 켜진 막대의 위치를 보고 완성된 한 자리 숫자를 찾습니다.")
-    ],
-    "숫자 모양을 외워서 바꾸거나 막대 하나만 따로 움직이지 않았는지 확인합니다.",
-    [
-      evidence("도형 움직이기", 2, [1, 2]),
-      book4Evidence("도형 분할과 움직이기", 2, [2])
-    ]
-  ),
   "digital-two-digit-transform": Object.freeze({
     conceptId: "concept:pattern:seven-segment-transform",
     scope: "global-type-id",
@@ -669,27 +632,28 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     ]),
     verificationState: "source-confirmed"
   }),
-  "t-shape-magic-sum": Object.freeze({
+  // 1권 활동 1-4번(T자 세 가지)이 옮겨 간 유형으로 수업도 옮겼다. 1-5번(ㄱ자)은 corner-magic-three-ways-b1(2026-11-25)
+  "t-magic-three-ways-b1": Object.freeze({
     conceptId: "concept:number:shared-junction-equal-sum",
     scope: "global-type-id",
     sharedByDesign: true,
     beats: Object.freeze([
-      beat("mark-shared-junction", "두 줄이 만나는 칸을 찾아요", "가로줄과 세로줄에 모두 들어가는 T자의 꺾이는 칸을 표시합니다."),
+      beat("mark-shared-junction", "두 줄이 만나는 칸을 찾아요", "가로줄과 세로줄에 모두 들어가는 칸(T자는 가로줄 가운데 칸)을 표시합니다."),
       beat("pair-remaining-cards", "나머지 네 수를 짝지어요", "공통 칸을 제외한 가로 두 칸과 세로 두 칸의 합이 같도록 수 카드를 두 쌍으로 나눕니다."),
       beat("verify-t-lines", "T자의 두 줄을 더해요", "카드를 놓은 뒤 가로 세 수와 세로 세 수를 각각 더해 두 합이 같은지 확인합니다.")
     ]),
-    misconception: "T자의 꺾이는 칸을 두 번 놓거나 공통 칸이 아닌 다른 칸을 함께 세지 않았는지 확인합니다.",
+    misconception: "두 줄이 만나는 칸의 수를 두 번 놓거나 공통 칸이 아닌 다른 칸을 함께 세지 않았는지 확인합니다.",
     sourceEvidence: Object.freeze([
-      evidence("마방진과 가쿠로 퍼즐", 1, [4, 5])
+      evidence("마방진과 가쿠로 퍼즐", 1, [4])
     ]),
     verificationState: "source-confirmed"
   }),
-  "gakuro-card-rectangle-placement": Object.freeze({
+  "gakuro-card-irregular-placement": Object.freeze({
     conceptId: "concept:number:row-column-sum-constraints",
     scope: "global-type-id",
     sharedByDesign: true,
     beats: Object.freeze([
-      beat("list-card-values", "쓸 수 카드를 확인해요", "주어진 수 카드를 한 번씩만 쓰도록 사용 전 목록을 적고 놓은 카드는 지웁니다."),
+      beat("list-card-values", "쓸 수 있는 카드를 확인해요", "주어진 수 카드를 한 번씩만 쓰도록 사용 전 목록을 적고 놓은 카드는 지웁니다."),
       beat("complete-tight-row", "조건이 적은 줄부터 채워요", "빈칸이 적거나 가능한 두 수가 바로 정해지는 가로줄부터 합에 맞게 채웁니다."),
       beat("cross-check-columns", "세로 합과 함께 확인해요", "놓은 수가 세로 합에도 맞는지 확인하고 남은 카드를 다음 칸에 넣습니다.")
     ]),
@@ -699,14 +663,14 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     ]),
     verificationState: "source-confirmed"
   }),
-  "gakuro-grid-sum": Object.freeze({
+  "gakuro-grid-irregular-sum": Object.freeze({
     conceptId: "concept:number:row-column-sum-constraints",
     scope: "global-type-id",
     sharedByDesign: true,
     beats: Object.freeze([
-      beat("write-number-range", "사용할 수를 모두 적어요", "주어진 범위의 서로 다른 여섯 수를 적어 각 수를 한 번씩 쓸 준비를 합니다."),
+      beat("write-number-range", "쓸 수 있는 수를 적어요", "한 줄에 같은 수가 겹치지 않도록 칸마다 들어갈 수 있는 후보를 적어 둡니다."),
       beat("intersect-row-column", "가로와 세로 조건을 겹쳐 봐요", "한 칸에 들어갈 수를 그 칸의 가로 합과 세로 합을 모두 만족하는 후보로 좁힙니다."),
-      beat("check-six-values", "여섯 칸을 함께 검산해요", "모든 줄의 합과 여섯 수의 중복 여부를 처음부터 다시 확인합니다.")
+      beat("check-six-values", "모든 칸을 함께 검산해요", "모든 줄의 합과 한 줄 안에서 수가 겹치지 않는지 처음부터 다시 확인합니다.")
     ]),
     misconception: "한 줄을 완성한 뒤 다른 줄의 합이 달라지거나 범위의 수를 빠뜨리지 않았는지 확인합니다.",
     sourceEvidence: Object.freeze([
@@ -729,21 +693,7 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     ]),
     verificationState: "source-confirmed"
   }),
-  "three-digit-step-sequence": Object.freeze({
-    conceptId: "concept:pattern:constant-step-sequence",
-    scope: "global-type-id",
-    sharedByDesign: true,
-    beats: Object.freeze([
-      beat("find-neighbor-difference", "이웃한 두 수의 차를 구해요", "연달아 보이는 두 수에서 뒤 수와 앞 수의 차를 계산합니다."),
-      beat("check-direction-step", "같은 방향과 크기인지 봐요", "다른 이웃한 수도 같은 만큼 커지거나 작아지는지 확인해 규칙을 정합니다."),
-      beat("continue-step", "빈칸까지 같은 차를 이어요", "앞뒤에서 같은 수만큼 더하거나 빼 빈칸의 수를 채우고 다시 차를 확인합니다.")
-    ]),
-    misconception: "각 자리 숫자만 따로 보거나 커지는 수열과 작아지는 수열의 부호를 바꾸지 않았는지 확인합니다.",
-    sourceEvidence: Object.freeze([
-      evidence("수 추리와 논리 추리", 1, [1])
-    ]),
-    verificationState: "source-confirmed"
-  }),
+  // three-digit-step-sequence 수업: 1권 활동 1-1번이 「같은 크기만큼 변하는 자리 숫자 표」(three-digit-equal-step-table-b1)로 옮겨 가 근거 번호가 없어져 뺐다(2026-11-25)
   "two-digit-even-ones-greater-gap": Object.freeze({
     conceptId: "concept:number:two-digit-place-conditions",
     scope: "global-type-id",
@@ -789,7 +739,7 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     "전체를 두 부분으로만 나누거나 세 빈칸에 서로 다른 수를 쓰지 않았는지 확인합니다.",
     [book2Evidence("매트릭스와 주고받기", 1, [3])]
   ),
-  "shape-sum-table": sourceLesson(
+  "shape-matrix-2x2-set": sourceLesson(
     "concept:number:shape-sum-matrix-elimination",
     [
       beat("find-single-shape-line", "같은 도형만 있는 줄을 찾아요", "한 종류의 도형이 반복되어 값이 바로 정해지는 가로줄이나 세로줄부터 찾습니다."),
@@ -797,7 +747,17 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
       beat("check-row-column-sums", "가로와 세로 합을 검산해요", "구한 도형값으로 모든 가로 합과 세로 합이 표시된 수와 맞는지 확인합니다.")
     ],
     "같은 도형에 줄마다 다른 값을 주거나 가로 합만 확인하지 않았는지 살펴봅니다.",
-    [book2Evidence("매트릭스와 주고받기", 1, [4, 5])]
+    [book2Evidence("매트릭스와 주고받기", 1, [4])]
+  ),
+  "shape-matrix-3x3-pair": sourceLesson(
+    "concept:number:shape-sum-matrix-elimination",
+    [
+      beat("find-single-shape-line", "같은 도형만 있는 줄을 찾아요", "한 종류의 도형이 반복되어 값이 바로 정해지는 가로줄이나 세로줄부터 찾습니다."),
+      beat("substitute-shape-values", "찾은 값을 다른 줄에 넣어요", "알아낸 도형값을 다른 줄의 같은 도형 자리에 바꾸어 넣어 다음 도형값을 구합니다."),
+      beat("check-row-column-sums", "가로와 세로 합을 검산해요", "구한 도형값으로 모든 가로 합과 세로 합이 표시된 수와 맞는지 확인합니다.")
+    ],
+    "같은 도형에 줄마다 다른 값을 주거나 가로 합만 확인하지 않았는지 살펴봅니다.",
+    [book2Evidence("매트릭스와 주고받기", 1, [5])]
   ),
   "equalize-transfer": sourceLesson(
     "concept:number:transfer-equalization",
@@ -827,9 +787,9 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
       beat("verify-balance-order", "모든 저울로 순서를 확인해요", "만든 순서를 각 저울에 다시 대입해 어느 관계도 거꾸로 되지 않는지 확인합니다.")
     ],
     "접시의 높이를 반대로 읽거나 서로 이어지지 않은 비교를 바로 순서로 정하지 않았는지 확인합니다.",
-    [book2Evidence("양팔저울", 1, [1, 2, 3, 4])]
+    [book2Evidence("양팔저울", 1, [1])]
   ),
-  "distinct-shape-value-equation": sourceLesson(
+  "shape-value-chain-cards-b2": sourceLesson(
     "concept:number:distinct-symbol-equation-chain",
     [
       beat("solve-repeated-symbol", "같은 도형 식부터 풀어요", "한 도형이 여러 번 더해진 식에서 그 도형 하나의 값을 먼저 구합니다."),
@@ -839,7 +799,7 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     "그림 모양이 다른데 같은 값을 주거나 아직 모르는 도형을 먼저 계산하지 않았는지 확인합니다.",
     [book2Evidence("양팔저울", 2, [1, 2, 3, 4])]
   ),
-  "repeating-number-sequence": sourceLesson(
+  "repeating-sequence-three-parts-b2": sourceLesson(
     "concept:pattern:shortest-number-repeat-unit",
     [
       beat("find-cycle-restart", "처음 수가 다시 나오는 곳을 찾아요", "수열의 처음 수가 같은 순서로 다시 나타나는 위치를 표시합니다."),
@@ -849,17 +809,17 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     "우연히 같은 수 하나만 보고 반복마디를 정하거나 묶음의 시작 위치를 바꾸지 않았는지 확인합니다.",
     [book2Evidence("규칙찾기와 수열", 1, [1])]
   ),
-  "repeating-symbol-sequence": sourceLesson(
-    "concept:pattern:multi-attribute-repeat-unit",
+  "stone-run-pattern-b2": sourceLesson(
+    "concept:pattern:shortest-number-repeat-unit",
     [
-      beat("separate-pattern-features", "모양·색·개수를 따로 봐요", "그림마다 모양, 색, 개수가 어떤 순서로 변하는지 각각 한 줄로 적습니다."),
-      beat("align-feature-cycles", "두 반복마디를 함께 맞춰요", "각 반복마디가 처음 상태로 함께 돌아오는 위치를 찾아 하나의 큰 마디로 묶습니다."),
-      beat("compose-next-symbol", "다음 그림을 합쳐 만들어요", "다음 위치의 모양과 색 또는 개수를 각각 찾은 뒤 한 그림으로 합칩니다.")
+      beat("group-same-color-runs", "같은 색끼리 묶어요", "검은 돌과 흰 돌이 몇 개씩 이어지는지 묶음으로 적습니다."),
+      beat("find-run-cycle", "되풀이되는 마디를 찾아요", "묶음의 차례가 처음과 똑같이 다시 시작되는 곳까지를 한 마디로 정합니다."),
+      beat("continue-run-cycle", "다음 자리를 마디에서 읽어요", "마지막 돌이 마디의 몇 번째인지 보고 그 다음 돌의 색을 정합니다.")
     ],
-    "모양 규칙만 맞고 색이나 개수 규칙은 틀린 그림을 고르지 않았는지 확인합니다.",
-    [book2Evidence("규칙찾기와 수열", 1, [2, 3, 4])]
+    "돌 한두 개만 보고 마디를 짧게 정하거나 묶음의 개수를 잘못 세지 않았는지 확인합니다.",
+    [book2Evidence("규칙찾기와 수열", 1, [2])]
   ),
-  "matchstick-shared-polygon-growth": sourceLesson(
+  "matchstick-growth-table-b2": sourceLesson(
     "concept:pattern:shared-edge-linear-growth",
     [
       beat("count-first-polygon", "첫 모양의 성냥개비를 세어요", "다각형 하나를 만드는 데 필요한 성냥개비 수를 빠짐없이 셉니다."),
@@ -869,35 +829,15 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     "다각형마다 모든 변을 다시 세어 맞닿은 변을 두 번 세지 않았는지 확인합니다.",
     [book2Evidence("규칙찾기와 수열", 2, [1, 2])]
   ),
-  "triangular-stone-growth": sourceLesson(
-    "concept:pattern:triangular-two-color-count",
-    [
-      beat("read-triangle-rows", "삼각형의 줄 수를 확인해요", "해당 단계에서 위부터 각 줄에 놓인 바둑돌 수를 차례로 적습니다."),
-      beat("count-triangle-colors", "두 색을 따로 세어요", "줄마다 검은 돌과 흰 돌을 구분해 각각의 개수를 모두 더합니다."),
-      beat("compare-triangle-colors", "두 개수의 차를 구해요", "더 많은 색의 수에서 적은 색의 수를 빼고 두 색의 합이 전체와 같은지도 확인합니다.")
-    ],
-    "삼각형의 전체 수만 세고 색의 배치를 무시하거나 두 색의 차를 반대로 쓰지 않았는지 확인합니다.",
-    [book2Evidence("규칙찾기와 수열", 2, [3])]
-  ),
-  "square-border-stone-growth": sourceLesson(
+  "stone-overtake-table-b2": sourceLesson(
     "concept:pattern:square-border-interior-count",
     [
-      beat("find-square-side", "네모의 한 변 길이를 찾아요", "단계가 커질 때 한 변에 놓이는 바둑돌 수가 어떻게 늘어나는지 확인합니다."),
-      beat("count-border-interior", "테두리와 안쪽을 나눠 세어요", "모서리를 한 번씩만 세어 테두리 돌 수를 구하고 안쪽 정사각형의 돌을 따로 셉니다."),
-      beat("compare-square-colors", "두 색의 수를 비교해요", "테두리와 안쪽의 색별 개수를 비교하고 둘을 더해 전체 칸 수와 같은지 확인합니다.")
+      beat("count-border-stones", "테두리 돌을 세어요", "바깥 테두리에 놓인 검은 돌을 모서리를 한 번씩만 세어 단계마다 적습니다."),
+      beat("count-inside-stones", "안쪽 돌을 따로 세어요", "테두리 안에 놓인 흰 돌을 단계마다 세어 아래 줄에 적습니다."),
+      beat("compare-two-rows", "두 줄을 나란히 견줘요", "테두리는 같은 수만큼, 안쪽은 점점 더 많이 늘어나므로 흰 돌이 처음 더 많아지는 단계를 찾습니다.")
     ],
-    "테두리 네 변의 모서리를 두 번 세거나 안쪽 칸까지 테두리로 세지 않았는지 확인합니다.",
-    [book2Evidence("규칙찾기와 수열", 2, [4])]
-  ),
-  "four-number-center-rule": sourceLesson(
-    "concept:number:four-outer-center-operation",
-    [
-      beat("compare-outer-center-examples", "완성된 그림을 비교해요", "앞의 그림마다 바깥 네 수와 가운데 수가 어떻게 연결되는지 계산을 여러 가지로 시도합니다."),
-      beat("confirm-one-center-rule", "모두 맞는 약속 하나를 정해요", "한 그림에만 맞는 계산은 지우고 모든 완성 그림에 같은 순서로 맞는 계산을 남깁니다."),
-      beat("apply-center-rule", "마지막 그림에 적용해요", "정한 계산 순서에 마지막 바깥 네 수를 넣어 가운데 수를 구하고 보기에도 다시 적용합니다.")
-    ],
-    "첫 번째 그림 하나에만 맞는 계산을 약속으로 정하거나 덧셈과 뺄셈의 순서를 바꾸지 않았는지 확인합니다.",
-    [book2Evidence("약속과 스도쿠", 1, [1])]
+    "테두리 모서리를 두 번 세거나 안쪽 칸까지 테두리로 세지 않았는지 확인합니다.",
+    [book2Evidence("규칙찾기와 수열", 2, [3, 4])]
   ),
   "number-grid-row-rule": sourceLesson(
     "concept:number:uniform-row-operation",
@@ -907,9 +847,9 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
       beat("solve-hidden-row-cell", "빈 줄에도 같은 순서를 써요", "남은 한 계산 순서를 마지막 줄에 적용해 빈칸의 수를 구하고 전체 줄을 검산합니다.")
     ],
     "줄마다 다른 계산을 사용하거나 수의 순서를 바꿔 우연히 맞는 답을 고르지 않았는지 확인합니다.",
-    [book2Evidence("약속과 스도쿠", 1, [4, 5, 6])]
+    [book2Evidence("약속과 스도쿠", 1, [5, 6])]
   ),
-  "two-digit-compose-rule": sourceLesson(
+  "compose-two-figures-b2": sourceLesson(
     "concept:number:compose-two-digit-operation",
     [
       beat("compose-place-values", "숫자로 두 자리 수를 만들어요", "그림의 순서를 읽어 앞 숫자는 십의 자리, 뒤 숫자는 일의 자리에 놓습니다."),
@@ -917,9 +857,9 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
       beat("calculate-composed-numbers", "새 두 수를 계산해요", "마지막 그림의 두 자리 수를 정확히 적고 같은 계산을 한 뒤 자리별로 검산합니다.")
     ],
     "두 숫자를 더한 값을 두 자리 수로 잘못 읽거나 십의 자리와 일의 자리를 바꾸지 않았는지 확인합니다.",
-    [book2Evidence("약속과 스도쿠", 1, [2, 3])]
+    [book2Evidence("약속과 스도쿠", 1, [2])]
   ),
-  "sudoku-three-row-column": sourceLesson(
+  "sudoku-fill-three-row-column-b2": sourceLesson(
     "concept:logic:latin-row-column-three",
     [
       beat("list-three-candidates", "1·2·3 후보를 적어요", "빈칸마다 들어갈 수 있는 1, 2, 3을 준비하고 같은 줄에 이미 있는 수를 지웁니다."),
@@ -929,7 +869,7 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     "가로줄만 보고 수를 넣거나 같은 세로줄에 같은 수를 두 번 쓰지 않았는지 확인합니다.",
     [book2Evidence("약속과 스도쿠", 2, [1])]
   ),
-  "sudoku-four-square-region": sourceLesson(
+  "sudoku-fill-four-square-pair-b2": sourceLesson(
     "concept:logic:latin-row-column-region-four",
     [
       beat("list-four-candidates", "1부터 4까지 후보를 적어요", "빈칸마다 1, 2, 3, 4 가운데 가로줄과 세로줄에 없는 수를 남깁니다."),
@@ -947,7 +887,7 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
       beat("check-complete-composition", "겹침과 빈틈을 확인해요", "모든 조각을 사용했는지, 서로 겹치지 않는지, 바깥선 안에 빈틈없이 들어갔는지 검산합니다.")
     ],
     "조각의 크기를 늘리거나 줄여 모양에 맞추거나, 빈틈과 겹침을 확인하지 않고 완성했다고 하지 않았는지 살펴봅니다.",
-    [book3Evidence("단위넓이와 분수", 1, [1, 2, 3])]
+    [book3Evidence("단위넓이와 분수", 1, [2])]
   ),
   "unit-grid-area": sourceLesson(
     "concept:geometry:unit-grid-area",
@@ -962,12 +902,12 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
   "equal-part-shaded-fraction": sourceLesson(
     "concept:geometry:equal-parts-fraction",
     [
-      beat("count-equal-whole", "전체를 같은 부분으로 세요", "도형 전체가 몇 개의 같은 크기 부분으로 나뉘었는지 먼저 셉니다."),
+      beat("count-equal-whole", "같은 크기 부분이 몇 개인지 세요", "도형 전체가 몇 개의 같은 크기 부분으로 나뉘었는지 먼저 셉니다."),
       beat("count-shaded-parts", "색칠한 부분을 세요", "전체와 같은 단위로 색칠된 부분의 수를 세어 분자에 해당하는 수를 정합니다."),
       beat("write-fraction-order", "전체와 색칠한 부분을 분수로 써요", "전체 부분 수를 아래에, 색칠한 부분 수를 위에 써서 분수로 나타내고 그림과 다시 대조합니다.")
     ],
     "색칠한 부분을 분모에 쓰거나 크기가 서로 다른 부분을 같은 한 부분으로 세지 않았는지 확인합니다.",
-    [book3Evidence("단위넓이와 분수", 2, [1, 2, 3])]
+    [book3Evidence("단위넓이와 분수", 2, [1, 2])]
   ),
   "equal-partition-drawing": sourceLesson(
     "concept:geometry:equal-partition-construction",
@@ -979,15 +919,16 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     "부분의 개수만 맞추고 넓이가 다른 부분을 만들거나 경계선을 도형 밖으로 그리지 않았는지 확인합니다.",
     [book3Evidence("단위넓이와 분수", 2, [4])]
   ),
-  "folded-strip-length": sourceLesson(
+  // 2단원 활동 1-1은 한 칸 폭 띠를 반의 반 바퀴로 꺾어 접은 꼴(folded-tape-one-fold-b3)로 옮겼다 — 수업도 그 유형으로.
+  "folded-tape-one-fold-b3": sourceLesson(
     "concept:geometry:folded-strip-total-length",
     [
-      beat("mark-strip-turns", "띠가 꺾이는 점을 표시해요", "모눈 위에서 띠의 방향이 바뀌는 점을 찾아 가로 구간과 세로 구간으로 나눕니다."),
-      beat("count-each-strip-segment", "각 구간의 칸 수를 세요", "구간마다 지나간 모눈 칸 수를 세고, 같은 자리를 다시 지나더라도 띠의 서로 다른 구간이면 각각 기록합니다."),
-      beat("sum-strip-segments", "모든 구간 길이를 더해요", "처음부터 끝까지 기록한 구간 길이를 모두 더하고 꺾인 구간을 빠뜨리지 않았는지 다시 따라갑니다.")
+      beat("mark-strip-turns", "띠가 꺾인 곳을 찾아요", "모눈 위에서 띠가 접혀 방향이 바뀐 모서리를 찾고, 곧은 부분과 접힌 모서리로 나눕니다."),
+      beat("count-each-strip-segment", "곧은 부분의 칸 수를 세요", "곧은 부분마다 띠가 덮은 칸 수를 세고, 접힌 모서리의 삼각형은 띠 한 칸이 반으로 겹친 자리라 한 칸으로 셉니다."),
+      beat("sum-strip-segments", "모두 더해요", "곧은 부분의 칸 수와 접힌 모서리의 칸 수를 모두 더하고, 띠의 가운데 선을 따라가며 빠뜨린 칸이 없는지 다시 따라갑니다.")
     ],
-    "두 끝점 사이의 곧은 거리만 구하거나 화면에서 겹쳐 보이는 서로 다른 구간을 한 번만 세지 않았는지 확인합니다.",
-    [book3Evidence("단위길이와 배수", 1, [1, 2])]
+    "접힌 모서리를 세지 않거나 모서리 칸을 두 번 세지 않았는지 확인합니다.",
+    [book3Evidence("단위길이와 배수", 1, [1])]
   ),
   "midpoint-number-line": sourceLesson(
     "concept:number:number-line-midpoint",
@@ -1047,9 +988,10 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
       beat("check-column-sum", "각 열의 계산을 검산해요", "일의 자리부터 계산해 결과의 각 자리와 맞는지, 필요한 받아올림이 있는지 확인합니다.")
     ],
     "같은 기호에 자리마다 다른 숫자를 주거나 가로로 보이는 수만 계산하고 세로 자리값을 확인하지 않았는지 살펴봅니다.",
-    [book3Evidence("복면산", 1, [1, 2])]
+    [book3Evidence("복면산", 1, [1])]
   ),
-  "cryptarithm-fixed-digit-addition": sourceLesson(
+  // 교재 번호 꼴 대조(2026-11-25)로 활동 1-3이 「모양 + 숫자 = 다른 모양」 새 유형(book03-structure-generators.js)으로 갔다 — 수업도 함께 옮긴다.
+  "crypt-shape-digit-sum-b3": sourceLesson(
     "concept:number:fixed-digit-cryptarithm",
     [
       beat("use-fixed-digit", "정해진 숫자를 먼저 표시해요", "문제에서 이미 알려 준 숫자를 해당 자리에 적고 같은 기호가 반복되는 위치를 표시합니다."),
@@ -1057,9 +999,10 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
       beat("carry-to-next-column", "받아올림을 다음 자리로 이어요", "십의 자리와 그다음 자리에서 받아올림을 더해 결과와 일치하는지 끝까지 검산합니다.")
     ],
     "정해진 숫자를 다른 기호처럼 바꾸거나 일의 자리의 받아올림을 다음 열에 더하지 않았는지 확인합니다.",
-    [book3Evidence("복면산", 1, [3, 4])]
+    [book3Evidence("복면산", 1, [3])]
   ),
-  "cryptarithm-multi-symbol-carry": sourceLesson(
+  // 교재 번호 꼴 대조(2026-11-25)로 활동 2-1이 「AB + AB」 새 유형으로 갔다 — 수업도 함께 옮긴다.
+  "crypt-ab-double-b3": sourceLesson(
     "concept:number:multi-symbol-carry",
     [
       beat("list-symbol-constraints", "기호와 자리 조건을 정리해요", "기호마다 가능한 숫자를 적고 같은 기호의 반복, 서로 다른 기호의 중복 금지 조건을 표시합니다."),
@@ -1067,7 +1010,7 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
       beat("verify-all-symbols", "모든 기호와 열을 한 번에 검산해요", "정한 숫자를 전체 세로식에 넣어 각 열의 합과 마지막 받아올림이 모두 맞는지 확인합니다.")
     ],
     "한 열만 맞는 숫자를 고르거나 서로 다른 기호에 같은 숫자를 주고, 받아올림을 한 열 건너뛰지 않았는지 확인합니다.",
-    [book3Evidence("복면산", 2, [1, 2, 3, 4])]
+    [book3Evidence("복면산", 2, [1])]
   ),
   "binary-weight-selection": sourceLesson(
     "concept:number:binary-weight-decomposition",
@@ -1087,9 +1030,10 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
       beat("apply-cell-code", "수를 읽거나 필요한 칸을 색칠해요", "구한 합으로 색칠 그림의 수를 읽고, 목표 수가 주어지면 필요한 열의 값을 골라 같은 규칙으로 색칠합니다.")
     ],
     "색칠한 칸의 개수만 세거나 같은 열의 값을 임의로 바꾸고, 여러 칸이 있는 열의 값을 한 번만 더하지 않았는지 확인합니다.",
-    [book3Evidence("마법카드와 마방진", 1, [2, 3])]
+    [book3Evidence("마법카드와 마방진", 1, [2])]
   ),
-  "magic-square-three-target": sourceLesson(
+  // 교재 번호 꼴 대조(2026-11-25)로 활동 2-3이 「한 줄의 합부터 구해 모두 채우기」 새 유형으로 갔다 — 수업 내용(완성된 줄로 목표 합)이 그 꼴이라 함께 옮긴다.
+  "magic-sum-then-fill-b3": sourceLesson(
     "concept:number:magic-square-target",
     [
       beat("read-three-cell-lines", "가로·세로·대각선 줄을 찾아요", "3×3 표에서 세 칸씩 이어지는 가로줄, 세로줄, 대각선을 빠짐없이 표시합니다."),
@@ -1099,35 +1043,26 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     "가로줄만 확인하거나 대각선을 빠뜨리고, 한 줄의 합을 목표로 정한 뒤 다른 줄에 적용하지 않았는지 확인합니다.",
     [book3Evidence("마법카드와 마방진", 2, [3])]
   ),
-  "tetromino-family-choice": sourceLesson(
+  // 4권 1단원 활동 1-1·1-2는 교재 대조(2026-11-28)로 「테트로미노 모두 그리기」·「같은 조각으로 정사각형 덮기」 꼴의 새 유형에 이었다.
+  "polyomino-all-draw-b4": sourceLesson(
     "concept:geometry:tetromino-connectivity-fit",
     [
-      beat("count-four-squares", "정사각형 네 개를 세어요", "같은 크기의 정사각형 네 개로 이루어진 모양인지 하나씩 세어 봅니다."),
-      beat("check-edge-connectivity", "변으로 모두 이어졌는지 봐요", "정사각형들이 꼭짓점만 닿지 않고 변으로 서로 이어지는지 확인합니다."),
-      beat("choose-disconnected-option", "변으로 모두 연결되지 않은 보기를 골라요", "네 칸이 변으로 모두 연결되지 않은 보기를 찾아 고릅니다.")
+      beat("count-four-squares", "정사각형 네 개를 변으로 이어요", "같은 크기의 정사각형 네 개가 꼭짓점만 닿지 않고 변으로 모두 이어진 모양만 테트로미노입니다."),
+      beat("sort-by-longest-row", "가장 긴 줄로 나누어 찾아요", "네 칸 한 줄, 세 칸 줄에 한 칸 붙이기, 두 칸씩 두 줄처럼 가장 긴 줄의 칸 수로 나누어 빠짐없이 그립니다."),
+      beat("merge-turned-copies", "돌리거나 뒤집어 같은 모양은 한 번만 세요", "그린 모양을 돌리거나 뒤집어 다른 모양과 꼭 겹치면 같은 것으로 보고 한 번만 셉니다.")
     ],
-    "네 칸이 변으로 모두 연결된 보기를 고르지 말고, 꼭짓점만 닿거나 떨어져 있어 변 연결이 끊긴 보기를 고릅니다.",
+    "돌리거나 뒤집으면 겹치는 모양을 다른 모양으로 두 번 세거나, 꼭짓점만 닿은 모양을 넣지 않았는지 확인합니다.",
     [book4Evidence("도형 분할과 움직이기", 1, [1])]
   ),
-  "tetromino-square-composition": sourceLesson(
+  "same-piece-rect-tiling-b4": sourceLesson(
     "concept:geometry:tetromino-connectivity-fit",
     [
-      beat("read-empty-square", "빈자리를 살펴봐요", "빈 모양의 칸 수와 서로 이어진 모양을 확인하고 조각의 변을 비교합니다."),
-      beat("rotate-piece-to-fit", "조각을 돌려 맞춰요", "조각의 크기와 칸 수는 바꾸지 않고 돌려 빈자리에 맞춥니다."),
-      beat("overlay-and-check", "포개어 빈틈을 확인해요", "맞춘 조각을 빈 모양과 포개어 빈틈이나 겹침이 없는지 살펴봅니다.")
+      beat("count-needed-pieces", "조각이 몇 개 필요한지 세요", "덮을 모양의 칸 수를 조각 한 개의 칸 수로 나누어 같은 조각이 몇 개 필요한지 구합니다."),
+      beat("cover-corner-first", "모서리 칸부터 덮어 봐요", "모서리 칸을 덮을 수 있게 조각을 돌리거나 뒤집어 놓고, 다음 빈 모서리 칸을 차례로 덮습니다."),
+      beat("find-stuck-gap", "끝까지 빈칸이 남는 조각을 찾아요", "어떻게 놓아도 덮이지 않는 칸이 남는 조각은 같은 조각만으로 그 모양을 만들 수 없습니다.")
     ],
-    "조각을 늘리거나 줄여 맞추거나, 돌린 뒤 칸 수와 연결 모양을 확인하지 않았는지 살펴봅니다.",
+    "조각의 칸 수만 맞추고 실제로 놓아 보지 않거나, 조각을 돌리거나 뒤집어 보지 않고 안 된다고 하지 않았는지 확인합니다.",
     [book4Evidence("도형 분할과 움직이기", 1, [2])]
-  ),
-  "rotational-partition-two": sourceLesson(
-    "concept:geometry:rotational-congruent-partition",
-    [
-      beat("read-whole-two-parts", "전체와 두 조각을 확인해요", "나눌 전체 도형과 같은 칸 수의 두 조각이 필요한지 살펴봅니다."),
-      beat("draw-two-partition-lines", "선을 그어 두 조각으로 나눠요", "도형 안에 직접 선을 그어 빈틈과 겹침 없이 같은 칸 수와 연결 모양이 되게 합니다."),
-      beat("rotate-and-overlay-two", "돌려 포개어 확인해요", "두 조각을 돌려 서로 포개지는지 보고 전체를 빠짐없이 덮는지 확인합니다.")
-    ],
-    "두 조각의 칸 수만 맞추고 연결 모양이나 빈틈과 겹침을 확인하지 않았는지 살펴봅니다.",
-    [book4Evidence("도형 분할과 움직이기", 1, [4])]
   ),
   "rotational-partition-four": sourceLesson(
     "concept:geometry:rotational-congruent-partition",
@@ -1139,15 +1074,15 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     "네 조각의 개수만 맞추고 칸 수, 연결 모양, 빈틈과 겹침을 함께 확인하지 않았는지 살펴봅니다.",
     [book4Evidence("도형 분할과 움직이기", 1, [3])]
   ),
-  "digital-grid-transform": sourceLesson(
+  "number-board-three-moves-2x2-b4": sourceLesson(
     "concept:geometry:sequential-rigid-transforms",
     [
       beat("read-whole-digit-grid", "숫자판 전체를 살펴봐요", "숫자 하나씩만 보지 않고 숫자판 전체의 칸과 자리 순서를 확인합니다."),
       beat("apply-one-grid-transform", "전체를 한 번 움직여요", "숫자판 전체를 주어진 방향으로 회전하거나 뒤집고 움직인 뒤의 모양을 표시합니다."),
-      beat("apply-two-grid-transforms", "두 동작을 순서대로 해요", "두 동작이 있으면 첫 동작 뒤의 숫자판에 두 번째 회전이나 뒤집기를 차례로 적용합니다.")
+      beat("apply-two-grid-transforms", "동작을 순서대로 해요", "동작이 여러 개면 앞 동작 뒤의 숫자판에 다음 회전이나 뒤집기를 차례로 적용합니다.")
     ],
-    "숫자 하나만 따로 움직이거나 두 동작을 처음 숫자판에 각각 적용하고, 정해진 순서를 바꾸지 않았는지 확인합니다.",
-    [book4Evidence("도형 분할과 움직이기", 2, [3, 4, 5, 6])]
+    "숫자 하나만 따로 움직이거나 여러 동작을 처음 숫자판에 각각 적용하고, 정해진 순서를 바꾸지 않았는지 확인합니다.",
+    [book4Evidence("도형 분할과 움직이기", 2, [5, 6])]
   ),
   "fold-cut-unfold-one-draw": sourceLesson(
     "concept:geometry:fold-reflection-unfold",
@@ -1157,7 +1092,7 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
       beat("unfold-cut-symmetry", "잘린 모양을 대칭으로 펼쳐 그려요", "접은 동작을 거꾸로 되돌리며 잘린 모양을 접은 선 반대쪽의 같은 거리에 대칭으로 그립니다.")
     ],
     "그림을 접은 선 한쪽에만 남기거나 펼칠 때 같은 거리를 지키지 않았는지 확인합니다.",
-    [book4Evidence("색종이 접기와 쌓기나무", 1, [1])]
+    [evidence("색종이 접기", 1, [1])]
   ),
   "fold-number-grid-one": sourceLesson(
     "concept:geometry:folded-number-cut-sum",
@@ -1209,7 +1144,7 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     "그림에 보이지 않는 큐브를 모두 채우거나, 위 큐브를 받치는 데 필요하지 않은 나무까지 세지 않았는지 확인합니다.",
     [book4Evidence("색종이 접기와 쌓기나무", 2, [3])]
   ),
-  "cube-step-sequence": sourceLesson(
+  "cube-triangular-wall-growth": sourceLesson(
     "concept:pattern:triangular-stair-cumulative-growth",
     [
       beat("compare-step-stages", "계단 단계를 비교해요", "앞 단계와 다음 단계의 층 모양을 나란히 보고 새로 생긴 부분을 표시합니다."),
@@ -1219,7 +1154,7 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     "한 단계의 전체 나무만 보고 새로 늘어난 수를 세지 않거나, 늘어나는 묶음의 순서를 바꾸지 않았는지 확인합니다.",
     [book4Evidence("색종이 접기와 쌓기나무", 2, [2])]
   ),
-  "shape-difference-chain": sourceLesson(
+  "shape-difference-tree-b4": sourceLesson(
     "concept:number:chained-difference-addition",
     [
       beat("set-difference-direction", "차의 방향을 맞춰요", "두 양을 비교할 때 어느 쪽에서 어느 쪽을 빼는지 화살표로 표시합니다."),
@@ -1229,27 +1164,29 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     "차의 앞뒤 방향을 바꾸거나 이어지지 않는 차를 더하고, 처음과 끝의 차로 검산하지 않았는지 확인합니다.",
     [book4Evidence("양팔저울과 비교하기", 1, [1, 2, 3, 4])]
   ),
-  "balance-unit-ratio": sourceLesson(
+  "mixed-pan-balance-two-b4": sourceLesson(
     "concept:number:balance-equivalence-multiplicative-chain",
     [
       beat("read-level-scales", "수평 저울을 읽어요", "양팔이 수평인 저울에서 양쪽 묶음이 같은 무게라는 뜻을 확인합니다."),
       beat("substitute-equal-groups", "같은 묶음을 차례로 바꿔요", "저울에서 같은 무게인 묶음을 다음 저울의 같은 자리 묶음으로 차례로 치환합니다."),
-      beat("multiply-unit-ratios", "배수를 이어 곱해요", "각 치환에서 몇 배가 되는지 순서대로 곱하고 마지막 저울도 수평인지 확인합니다.")
+      beat("remove-same-items", "같은 물건을 덜어 내요", "바꾸어 넣은 뒤 양쪽에 같은 물건이 있으면 같은 개수만큼 덜어 내고, 남은 두 가지 물건의 개수로 같은 무게를 읽습니다.")
     ],
-    "수평 저울의 양쪽이 같은 무게라는 조건을 놓치거나, 배수를 더하고 곱해야 할 관계를 바꾸지 않았는지 확인합니다.",
+    "수평 저울의 양쪽이 같은 무게라는 조건을 놓치거나, 한쪽에서만 물건을 덜어 내지 않았는지 확인합니다.",
     [book4Evidence("양팔저울과 비교하기", 2, [1, 2, 3, 4])]
   ),
-  "directional-seat-placement": sourceLesson(
+  // 4권 4단원 활동 2-4는 교재 대조(2026-11-28)로 「네 자리 둥근 식탁」 꼴의 새 유형에 이었다.
+  "round-table-four-b4": sourceLesson(
     "concept:logic:relative-direction-placement",
     [
-      beat("mark-reference-seat", "기준 자리를 먼저 정해요", "자리표에서 기준이 되는 자리를 표시하고 그 자리와 가까운 칸을 살펴봅니다."),
-      beat("place-by-direction", "방향대로 차례로 배치해요", "기준 자리부터 바로 위, 아래, 왼쪽, 오른쪽 자리를 조건에 맞게 차례로 채웁니다."),
-      beat("recheck-all-seating", "모든 조건을 다시 검산해요", "완성한 자리표를 처음부터 다시 읽어 모든 사람과 방향 조건이 맞는지 확인합니다.")
+      beat("mark-reference-seat", "기준 자리를 먼저 정해요", "이름이 적힌 자리를 기준으로 삼고, 모두 식탁 가운데를 보고 앉았다는 것을 확인합니다."),
+      beat("place-by-direction", "오른쪽·왼쪽 옆을 차례로 채워요", "앉은 사람의 오른손 쪽이 오른쪽 옆이므로, 기준 자리부터 조건에 맞는 사람을 옆자리에 차례로 놓습니다."),
+      beat("recheck-all-seating", "떨어져 앉은 조건까지 검산해요", "네 자리에서 옆자리가 아니면 마주 보는 자리이므로, 완성한 자리를 처음부터 다시 읽어 모든 조건을 확인합니다.")
     ],
-    "기준 자리 없이 한 사람부터 마음대로 놓거나 대각선 자리를 위·아래·왼쪽·오른쪽으로 잘못 읽고, 마지막 검산을 빠뜨리지 않았는지 확인합니다.",
-    [book4Evidence("논리추리와 자리배치", 2, [1, 2, 3, 4, 5, 6])]
+    "오른쪽을 그림을 보는 사람 기준으로 읽거나, 떨어져 앉은 두 사람을 옆자리에 놓지 않았는지 확인합니다.",
+    [book4Evidence("논리추리와 자리배치", 2, [4])]
   ),
-  "sequential-path-number-grid": sourceLesson(
+  // 1단원 활동 1-1은 줄마다 방향을 바꾸어 쓴 넓은 수 배열(교재 대조 2026-11-25)
+  "wide-snake-number-grid-b5": sourceLesson(
     "concept:pattern:path-indexed-number-grid",
     [
       beat("trace-path", "수가 놓이는 길을 찾아요", "시작점과 화살표를 확인하고 수가 이어지는 길을 한 칸씩 따라갑니다."),
@@ -1257,9 +1194,9 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
       beat("check-neighbors", "앞뒤 수로 확인해요", "찾은 수의 바로 앞자리와 뒷자리도 같은 규칙으로 이어지는지 다시 확인합니다.")
     ],
     "칸을 가로로만 읽거나 길이 꺾이는 곳에서 순서를 건너뛰지 않았는지 확인합니다.",
-    [book5Evidence("수 배열표와 달력", 1, [1, 2, 4])]
+    [book5Evidence("수 배열표와 달력", 1, [1])]
   ),
-  "diagonal-fill-number-grid": sourceLesson(
+  "diagonal-one-way-b5": sourceLesson(
     "concept:pattern:path-indexed-number-grid",
     [
       beat("find-diagonal-start", "대각선의 시작을 찾아요", "수가 처음 놓인 칸과 대각선이 시작되는 방향을 표시합니다."),
@@ -1269,7 +1206,8 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     "대각선을 가로줄처럼 읽거나 한 대각선이 끝난 뒤 다음 시작 칸을 잘못 잡지 않았는지 확인합니다.",
     [book5Evidence("수 배열표와 달력", 1, [3])]
   ),
-  "calendar-month-position": sourceLesson(
+  // 1단원 활동 2-1은 달력 일부로 푸는 작은 문제 셋(교재 대조 2026-11-25)
+  "calendar-three-questions-b5": sourceLesson(
     "concept:pattern:calendar-seven-day-cycle",
     [
       beat("locate-month-start", "1일의 요일을 찾아요", "달력에서 1일이 놓인 요일 칸을 먼저 표시합니다."),
@@ -1277,9 +1215,9 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
       beat("count-ordinal", "몇 번째 요일인지 확인해요", "그 달에서 같은 요일의 날짜를 처음부터 세어 몇 번째인지 함께 확인합니다.")
     ],
     "날짜 수와 칸 수를 섞거나, 달력에 없는 앞뒤 달의 칸까지 그 달의 첫 번째 요일로 세지 않았는지 확인합니다.",
-    [book5Evidence("수 배열표와 달력", 2, [1, 2])]
+    [book5Evidence("수 배열표와 달력", 2, [1])]
   ),
-  "calendar-cross-month-weekday": sourceLesson(
+  "calendar-special-date-offset-book5": sourceLesson(
     "concept:pattern:calendar-seven-day-cycle",
     [
       beat("check-month-length", "이번 달의 마지막 날을 확인해요", "이번 달이 며칠까지 있는지 확인하고 기준 날짜에서 남은 날짜 수를 셉니다."),
@@ -1297,19 +1235,9 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
       beat("read-destination-count", "도착점의 수를 확인해요", "도착점에 모인 방법 수를 읽고 되돌아간 길이나 중복된 길이 없는지 확인합니다.")
     ],
     "가장 짧지 않은 되돌아가는 길을 포함하거나 갈림길에서 방법 수를 더하지 않고 칸 수만 세지 않았는지 확인합니다.",
-    [book5Evidence("최단거리와 숫자 카드", 1, [1, 2])]
+    [book5Evidence("최단거리와 숫자 카드", 1, [2, 3, 4, 5, 6])]
   ),
-  "shortest-path-irregular-grid": sourceLesson(
-    "concept:logic:shortest-path-branch-count",
-    [
-      beat("mark-blocked-routes", "갈 수 없는 길을 지워요", "막힌 선과 없는 길을 표시해 그 방향으로는 방법 수가 넘어가지 않게 합니다."),
-      beat("add-open-branches", "열린 갈림길만 더해요", "도착점에 가까워지는 열린 길을 따라 각 지점으로 들어오는 방법 수만 더합니다."),
-      beat("audit-obstacles", "막힌 곳을 다시 확인해요", "계산한 경로가 막힌 곳을 지나지 않는지 출발점부터 도착점까지 다시 따라갑니다.")
-    ],
-    "막힌 선을 칸으로 보거나 없는 길을 건너 방법 수를 전달하지 않았는지 확인합니다.",
-    [book5Evidence("최단거리와 숫자 카드", 1, [3, 4, 5, 6])]
-  ),
-  "digit-card-number-enumeration": sourceLesson(
+  "digit-cards-list-all-b10": sourceLesson(
     "concept:number:digit-card-enumerate-rank",
     [
       beat("choose-leading-digit", "맨 앞자리부터 정해요", "0이 아닌 카드 중 하나를 맨 앞자리에 놓고 사용할 수 있는 남은 카드를 확인합니다."),
@@ -1327,19 +1255,19 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
       beat("select-rank", "묻는 번째 수를 골라요", "작은 수부터인지 큰 수부터인지 확인한 뒤 정렬한 목록에서 정확한 번째 수를 찾습니다.")
     ],
     "가능한 수를 다 만들기 전에 눈에 띄는 수만 고르거나 큰 수부터와 작은 수부터를 반대로 읽지 않았는지 확인합니다.",
-    [book5Evidence("최단거리와 숫자 카드", 2, [3, 4, 5, 6])]
+    [book5Evidence("최단거리와 숫자 카드", 2, [3])]
   ),
-  "multiplication-table-pattern": sourceLesson(
+  "times-table-window-b5": sourceLesson(
     "concept:number:multiplication-head-table",
     [
-      beat("read-headers", "가로와 세로 머리수를 읽어요", "빈칸이 속한 가로줄의 머리수와 세로줄의 머리수를 각각 찾습니다."),
+      beat("read-headers", "가로와 세로 머리수를 읽어요", "이웃한 두 칸의 차로 그 가로줄과 세로줄이 몇 단인지(머리수) 찾습니다."),
       beat("multiply-headers", "두 머리수를 곱해요", "찾은 가로 머리수와 세로 머리수를 곱해 만나는 칸에 적습니다."),
       beat("check-row-column", "가로와 세로에서 다시 확인해요", "같은 줄의 다른 칸도 같은 머리수를 사용했는지 곱셈표 전체를 확인합니다.")
     ],
     "칸 안의 이웃한 수끼리 곱하거나 가로와 세로 머리수 중 하나를 빠뜨리지 않았는지 확인합니다.",
     [book5Evidence("곱셈 매트릭스", 1, [1])]
   ),
-  "product-cycle-completion": sourceLesson(
+  "product-cycle-fill-triangles-b5": sourceLesson(
     "concept:number:adjacent-product-cycle",
     [
       beat("match-edge-product", "변과 두 꼭짓점을 짝지어요", "각 변에 적힌 곱이 어느 두 이웃한 꼭짓점에서 만들어지는지 표시합니다."),
@@ -1347,19 +1275,19 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
       beat("close-product-cycle", "둘레를 한 바퀴 검산해요", "찾은 꼭짓점 수를 차례로 곱해 모든 변의 곱과 맞는지 한 바퀴 확인합니다.")
     ],
     "마주 보는 꼭짓점을 곱하거나 한 변의 조건만 맞춘 뒤 다른 변의 곱을 확인하지 않았는지 살펴봅니다.",
-    [book5Evidence("곱셈 매트릭스", 1, [2, 3, 4])]
+    [book5Evidence("곱셈 매트릭스", 1, [2])]
   ),
-  "symbol-product-pair": sourceLesson(
+  "symbol-product-sum-diff-set-b5": sourceLesson(
     "concept:number:symbol-product-equation-chain",
     [
       beat("find-repeated-symbol", "같은 도형이 반복된 식을 찾아요", "도형이 적고 같은 도형이 반복되어 값을 바로 찾기 쉬운 식부터 고릅니다."),
-      beat("solve-symbol-pair", "곱과 합으로 두 값을 찾아요", "두 도형의 곱과 합 조건을 함께 만족하는 수의 짝을 찾습니다."),
+      beat("solve-symbol-pair", "곱과 합(차)으로 두 값을 찾아요", "두 도형의 곱과 합(또는 차) 조건을 함께 만족하는 수의 짝을 찾습니다."),
       beat("substitute-and-check", "도형을 수로 바꾸어 확인해요", "찾은 값을 모든 식의 같은 도형에 넣고 곱과 합이 모두 맞는지 확인합니다.")
     ],
     "곱 조건만 맞는 수의 짝을 고르거나 같은 도형에 서로 다른 수를 넣지 않았는지 확인합니다.",
     [book5Evidence("곱셈 매트릭스", 2, [1])]
   ),
-  "symbol-multiplication-chain": sourceLesson(
+  "symbol-zero-one-network-book5": sourceLesson(
     "concept:number:symbol-product-equation-chain",
     [
       beat("start-simple-product", "도형이 가장 적은 곱셈식부터 풀어요", "한 도형의 값을 바로 알 수 있거나 후보가 가장 적은 식을 먼저 찾습니다."),
@@ -1369,7 +1297,7 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     "모든 식을 한꺼번에 풀려 하거나 앞에서 찾은 도형값을 다음 식의 다른 도형에 넣지 않았는지 확인합니다.",
     [book5Evidence("곱셈 매트릭스", 2, [2])]
   ),
-  "symbol-mixed-operation-grid": sourceLesson(
+  "symbol-card-cross-pair-sum-b5": sourceLesson(
     "concept:number:symbol-product-equation-chain",
     [
       beat("solve-clear-equation", "값이 바로 정해지는 식부터 찾아요", "같은 도형이 반복되거나 하나만 모르는 식을 먼저 골라 도형값을 찾습니다."),
@@ -1377,7 +1305,7 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
       beat("check-every-equation", "모든 가로·세로 식을 확인해요", "완성한 도형값이 각 가로식과 세로식의 결과를 모두 만족하는지 확인합니다.")
     ],
     "식을 왼쪽부터 무조건 계산하거나 가로식만 맞추고 세로식의 조건을 놓치지 않았는지 확인합니다.",
-    [book5Evidence("곱셈 매트릭스", 2, [3, 4, 5])]
+    [book5Evidence("곱셈 매트릭스", 2, [4])]
   ),
   "handshake-pair-count": sourceLesson(
     "concept:logic:unordered-pair-count",
@@ -1387,7 +1315,7 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
       beat("add-decreasing-counts", "줄어드는 수를 모두 더해요", "사람마다 새로 생긴 악수 수를 차례로 더하고 같은 두 사람의 악수를 두 번 세지 않았는지 확인합니다.")
     ],
     "가와 나의 악수와 나와 가의 악수를 서로 다른 두 번으로 세거나 자기 자신과의 악수를 포함하지 않았는지 확인합니다.",
-    [book5Evidence("삼각수와 사각수", 1, [1, 2])]
+    [book5Evidence("삼각수와 사각수", 1, [2])]
   ),
   "pair-selection-count": sourceLesson(
     "concept:logic:unordered-pair-count",
@@ -1429,14 +1357,15 @@ export const TYPE_CONCEPT_LESSONS = Object.freeze({
     "정사각형의 한 변 길이만 더하거나 새 가장자리에서 겹치는 모서리 칸을 두 번 세지 않았는지 확인합니다.",
     [book5Evidence("삼각수와 사각수", 2, [1])]
   ),
-  "pascal-row-sum": sourceLesson(
-    "concept:pattern:adjacent-sum-triangle",
+  // 4단원 활동 2-2는 1부터 커졌다가 다시 1까지 작아지는 줄(교재 대조 2026-11-25) — 이웃한 두 수를 더하는 수 삼각형이 아니다.
+  "mountain-row-sum-b5": sourceLesson(
+    "concept:pattern:figurative-number-growth",
     [
-      beat("identify-parent-pair", "바로 위의 이웃한 두 수를 찾아요", "빈칸의 왼쪽 위와 오른쪽 위에 있는 두 수를 한 쌍으로 표시합니다."),
-      beat("add-into-next-row", "두 수를 더해 아래 칸을 채워요", "표시한 두 수를 더해 바로 아래 칸에 쓰고 같은 방법으로 줄을 완성합니다."),
-      beat("sum-target-row", "완성한 줄의 수를 모두 더해요", "묻는 줄이 완성되면 그 줄의 수를 빠짐없이 더하고 위 줄의 규칙과 다시 맞춥니다.")
+      beat("write-small-rows", "앞의 몇 줄을 직접 써 봐요", "1, 1 2 1, 1 2 3 2 1처럼 앞의 줄을 쓰고 줄마다 수의 합을 구해 1, 4, 9를 적습니다."),
+      beat("pair-up-and-down", "올라가는 수와 내려가는 수를 짝지어요", "가운데 수를 빼고 올라가는 쪽과 내려가는 쪽의 수를 짝지으면 짝마다 줄 번호가 되어 줄 번호가 줄 번호만큼 모입니다."),
+      beat("square-row-number", "줄 번호를 두 번 곱해요", "묻는 줄의 합은 줄 번호를 두 번 곱한 수이고, 합을 알면 두 번 곱해 그 수가 되는 줄 번호를 찾습니다.")
     ],
-    "서로 이웃하지 않은 수를 더하거나 아래 줄을 완성하기 전에 보이는 수만 더하지 않았는지 확인합니다.",
+    "가운데 가장 큰 수를 두 번 더하거나 줄에 놓인 수의 개수와 줄 번호를 섞지 않았는지 확인합니다.",
     [book5Evidence("삼각수와 사각수", 2, [2])]
   )
 });

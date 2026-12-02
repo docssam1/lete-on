@@ -21,7 +21,7 @@ const expectedPools = [
   [[1.2, 1.24, .71, 1.65, 7.08], [1.3, 1.35, .78, 1.82, 8.52], [1.08, 1.44, .78, 1.575, 9.3]],
   [[2, 3, 5, 8, .95], [1, 2, 4, 8, .92], [2, 4, 5, 9, .984]],
   [[22.04, 40.78, 47], [18.06, 30.52, 69], [31.05, 60.3, 31]],
-  [[66.7, 72.4, 16, 66.72, 72.32], [54.3, 61.8, 24, 54.48, 61.68], [82.1, 90.6, 25, 82.25, 90.5]],
+  [[66.7, 72.4, 16, 66.72, 72.32], [54.3, 61.8, 24, 54.48, 61.68], [82.1, 90.6, 25, 82.25, 90.25]],
   [[36.117, 40.13, 4.013], [25.614, 28.46, 2.846], [57.348, 63.72, 6.372]],
   [[4.83, 4.09, 5.15, 5.2], [4.72, 5.08, 5.31, 4.56], [5.42, 4.96, 4.61, 5.18]],
   [[.85], [.65], [1.15]],
@@ -68,8 +68,8 @@ const expectedAnswer = (variant, poolIndex, values) => {
   if (variant === 3) {
     const [low, high, divisor] = values;
     const valid = [];
-    for (let cents = Math.floor(low * 100) + 1; cents < Math.ceil(high * 100); cents += 1) if (cents % divisor === 0) valid.push(cents / 100);
-    return `${valid[0].toFixed(2)}, ${valid.at(-1).toFixed(2)}`;
+    for (let cents = Math.floor(low * 100) + 1; cents < Math.ceil(high * 100); cents += 1) if (cents % divisor === 0 && cents % 10 !== 0) valid.push(cents / 100);
+    return `가장 큰 수 ${valid.at(-1).toFixed(2)}, 가장 작은 수 ${valid[0].toFixed(2)}`;
   }
   if (variant === 4) return Number(values[1]).toFixed(2);
   if (variant === 5) {
@@ -110,12 +110,17 @@ for (let variant = 0; variant < sourceIds.length; variant += 1) {
       if (attr(evidence, "data-source61-decimal-e1-kind") !== kinds[variant] || attr(evidence, "data-source-item") !== sourceIds[variant]) fail(`${label}: 검산 자료의 유형 연결 오류`);
       if (!sameValues(values, expectedPools[variant][poolIndex])) fail(`${label}: pool 자료가 원본 계약과 다름 (${values.join(",")} / ${expectedPools[variant][poolIndex].join(",")})`);
       if (String(generated.answer) !== expectedAnswer(variant, poolIndex, values)) fail(`${label}: 답 ${generated.answer} / 독립 계산 ${expectedAnswer(variant, poolIndex, values)}`);
+      if (variant === 7 && poolIndex === 0 && difficulty === 0) {
+        const promptText = String(generated.prompt).replace(/<[^>]+>/g, "");
+        for (const phrase of ["어떤 수를 4로 나누었더니 나누어떨어졌습니다.", "어떤 수를 4로 나눈 몫에 3.78을 더했더니 7.83이 되었습니다.", "5로 나눈 몫을 ㉠, 9로 나눈 몫을 ㉡이라고 할 때 ㉠과 ㉡의 합을 구하세요."]) if (!promptText.includes(phrase)) fail(`${label}: 원문 미션 5 문장 '${phrase}'이 없습니다.`);
+      }
       if (difficulty === -1 && !generated.prompt.includes('data-step-evidence="guided"')) fail(`${label}: 쉬움 안내 누락`);
       if (difficulty === 0 && generated.prompt.includes('data-step-evidence=')) fail(`${label}: 기준 단계에 추가 안내가 섞임`);
       if (difficulty === 1 && !generated.prompt.includes('data-step-evidence="independent-reasoning"')) fail(`${label}: 어려움 안내 누락`);
       if (!generated.answerVisual?.includes(`<svg`) || !generated.answerVisual.includes("source61-e1-answer") || !generated.answerVisual.includes("data-result-highlight=")) fail(`${label}: 답 그림 또는 결과 표시 누락`);
       if (/undefined|null|NaN|Infinity|순열|조합|절댓값|일차식/.test(`${generated.prompt} ${generated.solution} ${generated.answerVisual}`)) fail(`${label}: 깨진 값 또는 학년 밖 표현`);
-      if (/\b\d+\s*\/\s*\d+\b/.test(`${generated.prompt} ${generated.solution} ${generated.answerVisual}`)) fail(`${label}: 슬래시 분수 표기`);
+      // 2026-11-22부터 "1/10" 같은 단위분수 글 표기는 앱 표기다. 그 밖의 슬래시 분수만 잡는다.
+      if (/\b\d+\s*\/\s*\d+\b/.test(`${generated.prompt} ${generated.solution} ${generated.answerVisual}`.replace(/\b1\/10\b/g, ""))) fail(`${label}: 슬래시 분수 표기`);
       checked += 1;
     }
   }

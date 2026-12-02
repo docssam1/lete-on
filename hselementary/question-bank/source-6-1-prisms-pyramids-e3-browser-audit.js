@@ -22,11 +22,11 @@ const sources = [
 const difficulties = [-1, 0, 1];
 const difficultyNames = { "-1": "guided", "0": "source", "1": "independent-reasoning" };
 const expectedAnswers = {
-  "6-1-u2-e3-example-3-1": ["20개", "24개", "28개"],
-  "6-1-u2-e3-mission-1": ["864", "1014", "1176"],
-  "6-1-u2-e3-mission-5": ["157개", "173개", "189개"],
-  "6-1-u2-e3-mission-6": ["3cm", "4cm", "5cm"],
-  "6-1-u2-e3-mission-3": ["5cm", "6cm", "8cm"]
+  "6-1-u2-e3-example-3-1": ["24개", "20개", "28개"],
+  "6-1-u2-e3-mission-1": ["1014", "864", "1176"],
+  "6-1-u2-e3-mission-5": ["173개", "157개", "189개"],
+  "6-1-u2-e3-mission-6": ["재석, 4cm", "재석, 3cm", "재석, 5cm"],
+  "6-1-u2-e3-mission-3": ["6cm", "5cm", "8cm"]
 };
 const failures = [];
 let screenshots = 0;
@@ -45,6 +45,12 @@ function contentType(file) {
 }
 async function startServer() {
   const server = http.createServer((request, response) => {
+    // 2026-11-24: 생성기 계약 감사이므로 problem-hint-policy.js(쉬움 안내 문단·관계표 제거)를 끈다(HSE_KEEP_HINT_POLICY=1이면 켬).
+    if (process.env.HSE_KEEP_HINT_POLICY !== "1" && /\/problem-hint-policy\.js(?:\?|$)/.test(request.url || "")) {
+      response.writeHead(200, { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store" });
+      response.end("/* problem hint policy disabled for the generator contract audit */");
+      return;
+    }
     let file = safePath(request.url || "/");
     if (file && fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html");
     if (!file || !fs.existsSync(file) || !fs.statSync(file).isFile()) { response.writeHead(404); response.end("Not found"); return; }
@@ -142,15 +148,15 @@ async function inspect(page, source, difficulty, answerView, label) {
     if (answerView && !svg.structure) fail(`${label}: 답 그림 구조 서명이 없습니다.`);
     if (!answerView && source.id.startsWith("6-1-u2-e3-example-3-1") && (svg.baseSides !== "unknown" || (svg.pyramidEdges && svg.pyramidEdges !== "unknown"))) fail(`${label}: 문제 그림에 실제 n각형 수가 누출되었습니다.`);
     if (!answerView && source.id === "6-1-u2-e3-mission-5" && svg.innerDots !== 0) fail(`${label}: Mission5 문제에 안쪽 점이 보입니다.`);
-    if (answerView && source.id === "6-1-u2-e3-mission-5" && (svg.innerDots !== [19, 21, 23][Number(svg.pool)] || svg.answerVertices !== 5)) fail(`${label}: Mission5 답의 안쪽 점 또는 꼭짓점 수가 다릅니다.`);
+    if (answerView && source.id === "6-1-u2-e3-mission-5" && (svg.innerDots !== [21, 19, 23][Number(svg.pool)] || svg.answerVertices !== 5)) fail(`${label}: Mission5 답의 안쪽 점 또는 꼭짓점 수가 다릅니다.`);
     if (!answerView && source.id === "6-1-u2-e3-mission-6" && (svg.prismEdges || svg.pyramidEdgeLines)) fail(`${label}: Mission6 문제에 완성 입체가 노출되었습니다.`);
     if (answerView && source.id === "6-1-u2-e3-mission-6" && (svg.prismEdges !== 9 || svg.prismVertices !== 6 || svg.pyramidEdgeLines !== 8 || svg.pyramidVertices !== 5)) fail(`${label}: Mission6 답의 모서리·꼭짓점 수가 다릅니다.`);
-    if (answerView && source.id === "6-1-u2-e3-example-3-1" && (svg.baseSides !== String([10, 12, 14][Number(svg.pool)]) || svg.pyramidEdges !== String([20, 24, 28][Number(svg.pool)]))) fail(`${label}: Example3-1 답의 모서리 수가 pool과 다릅니다.`);
-    if (answerView && source.id === "6-1-u2-e3-mission-1" && (svg.baseSides !== String([12, 13, 14][Number(svg.pool)]) || svg.pyramidEdges !== String([24, 26, 28][Number(svg.pool)]))) fail(`${label}: Mission1 답의 모서리 수가 pool과 다릅니다.`);
+    if (answerView && source.id === "6-1-u2-e3-example-3-1" && (svg.baseSides !== String([12, 10, 14][Number(svg.pool)]) || svg.pyramidEdges !== String([24, 20, 28][Number(svg.pool)]))) fail(`${label}: Example3-1 답의 모서리 수가 pool과 다릅니다.`);
+    if (answerView && source.id === "6-1-u2-e3-mission-1" && (svg.baseSides !== String([13, 12, 14][Number(svg.pool)]) || svg.pyramidEdges !== String([26, 24, 28][Number(svg.pool)]))) fail(`${label}: Mission1 답의 모서리 수가 pool과 다릅니다.`);
     if (!answerView && source.id === "6-1-u2-e3-mission-3" && (svg.baseSides !== "unknown" || svg.prismHeight !== "unknown")) fail(`${label}: Mission3 문제에 밑면 변 수 또는 높이가 노출되었습니다.`);
-    if (answerView && source.id === "6-1-u2-e3-mission-3" && (svg.baseSides !== String([8, 10, 12][Number(svg.pool)]) || svg.prismHeight !== String([5, 6, 8][Number(svg.pool)]) || svg.sideFaceCount !== String([8, 10, 12][Number(svg.pool)]))) fail(`${label}: Mission3 답의 밑면 변 수·옆면 수·높이가 pool과 다릅니다.`);
+    if (answerView && source.id === "6-1-u2-e3-mission-3" && (svg.baseSides !== String([10, 8, 12][Number(svg.pool)]) || svg.prismHeight !== String([6, 5, 8][Number(svg.pool)]) || svg.sideFaceCount !== String([10, 8, 12][Number(svg.pool)]))) fail(`${label}: Mission3 답의 밑면 변 수·옆면 수·높이가 pool과 다릅니다.`);
     if (!answerView && source.id === "6-1-u2-e3-mission-3" && svg.prismSideFaces !== 0) fail(`${label}: Mission3 문제에 각기둥 옆면의 정답 그림이 노출되었습니다.`);
-    if (answerView && source.id === "6-1-u2-e3-mission-3" && (svg.prismSideFaces !== 1 || svg.prismSideFaceWidth !== String([6, 8, 9][Number(svg.pool)]) || svg.prismSideFaceHeight !== String([5, 6, 8][Number(svg.pool)]))) fail(`${label}: Mission3 답의 각기둥 옆면 가로·높이가 pool과 다릅니다.`);
+    if (answerView && source.id === "6-1-u2-e3-mission-3" && (svg.prismSideFaces !== 1 || svg.prismSideFaceWidth !== String([8, 6, 9][Number(svg.pool)]) || svg.prismSideFaceHeight !== String([6, 5, 8][Number(svg.pool)]))) fail(`${label}: Mission3 답의 각기둥 옆면 가로·높이가 pool과 다릅니다.`);
     if (source.id === "6-1-u2-e3-mission-3" && svg.sideFaceTriangles !== 1) fail(`${label}: Mission3 문제·답에 원본 삼각형 옆면 한 개가 없습니다.`);
     if (source.id === "6-1-u2-e3-mission-6" && (svg.paperTrianglePointCount !== 3 || svg.paperTriangleValueCount !== 3)) fail(`${label}: Mission6 첫 삼각형의 점 또는 data-paper-triangle이 맞지 않습니다.`);
     if (source.id === "6-1-u2-e3-mission-6" && ((answerView && svg.viewBox !== "0 0 330 305") || (!answerView && svg.viewBox !== "0 0 330 112"))) fail(`${label}: Mission6 viewBox가 문제/답 기준과 다릅니다.`);
@@ -172,6 +178,10 @@ async function capture(page, source, difficulty, viewport, view) {
 }
 async function captureA4(page, source, view, tab) {
   await page.locator(`#${tab}`).click();
+  // 앱의 인쇄 버튼처럼 쪽 나누기 보정(측정용 iframe)이 끝난 뒤 인쇄한다.
+  await page.waitForFunction(() => !document.querySelector('iframe[aria-hidden="true"][style*="-10000px"]'), null, { timeout: 30000 });
+  await page.waitForTimeout(300);
+  await page.waitForFunction(() => !document.querySelector('iframe[aria-hidden="true"][style*="-10000px"]'), null, { timeout: 30000 });
   await page.emulateMedia({ media: "print" });
   const pdf = path.join(outputDir, `${source.id}-${view}-a4.pdf`);
   await page.pdf({ path: pdf, format: "A4", printBackground: true, preferCSSPageSize: true });

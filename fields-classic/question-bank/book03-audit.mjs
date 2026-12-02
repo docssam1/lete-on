@@ -1,6 +1,10 @@
+import { TEXTBOOK_REMAPS } from "./textbook-remaps.js";
+const REMAPPED = new Set(TEXTBOOK_REMAPS.filter((row) => row[0] === "book-03").map((row) => row[5]));
 import { GENERATORS } from "./generators.js";
 import { book03Markup } from "./book03-renderers.js";
+import { verifyBook03Structure, BOOK03_STRUCTURE_TYPE_ROWS } from "./book03-structure-generators.js";
 import { CURRICULUM, TEXTBOOK_STAGES, textbookGuideForType, typeById } from "./source-data.js";
+import { mixed } from "./math-markup.js";
 
 const iterations = Number.parseInt(process.argv[2] || "1000", 10);
 const book = CURRICULUM.find((item) => item.id === "book-03");
@@ -99,7 +103,7 @@ function validate(type, problem, difficulty) {
         }, 0));
         assert(meta.connected === true, id, difficulty, "unit area figure must be connected");
         assert(meta.areaTwice === shoelace, id, difficulty, "unit polygon area mismatch");
-        assert(problem.answer === (shoelace % 2 === 0 ? String(shoelace / 2) : `${Math.floor(shoelace / 2)}와 1/2`), id, difficulty, "unit polygon answer mismatch");
+        assert(problem.answer === (shoelace % 2 === 0 ? String(shoelace / 2) : mixed(Math.floor(shoelace / 2), 1, 2)), id, difficulty, "unit polygon answer mismatch");
       } else {
         assert(meta.areaTwice === meta.fullCount * 2 + meta.halfCount, id, difficulty, "unit area mismatch");
         assert(meta.halfCount % 2 === 0, id, difficulty, "fractional half cells unexpected");
@@ -350,6 +354,12 @@ function validate(type, problem, difficulty) {
       return;
     }
     default:
+      // 교재 번호 꼴에 맞춘 새 생성기(book03-structure-generators.js)는 그 모듈의 독립 검산으로 다시 푼다.
+      if (String(meta.family || "").startsWith("b3s-")) {
+        const why = verifyBook03Structure(problem);
+        assert(!why, id, difficulty, `structure check: ${why}`);
+        return;
+      }
       break;
   }
 
@@ -378,7 +388,10 @@ function validate(type, problem, difficulty) {
 
 if (!book) throw new Error("book-03 missing");
 if (units.length !== 4) throw new Error(`book-03 unit count ${units.length}`);
-if (typeIds.length !== 52) throw new Error(`book-03 type count ${typeIds.length}`);
+// 54 = 원래 유형, 그 위에 교재 번호 꼴에 맞춘 새 유형(book03-structure-generators.js)이 모두 단원에 이어져 있어야 한다.
+const structureTypeIds = BOOK03_STRUCTURE_TYPE_ROWS.map((row) => row.id);
+structureTypeIds.forEach((typeId) => { if (!typeIds.includes(typeId)) throw new Error(`book-03 structure type not linked ${typeId}`); });
+if (typeIds.length !== 54 + structureTypeIds.length) throw new Error(`book-03 type count ${typeIds.length}`);
 
 const unitTestQuestions = book.source?.unitTestQuestions || [];
 const expectedReadyQuestions = Array.from({ length: 25 }, (_, index) => index + 1);
@@ -494,7 +507,10 @@ for (const typeId of typeIds) {
       let problem = null;
       for (let attempt = 0; attempt < 100 && !problem; attempt += 1) problem = GENERATORS[type.generator]({ difficulty });
       assert(problem, typeId, difficulty, "generator returned null");
-      validate(type, problem, difficulty);
+      try { validate(type, problem, difficulty); } catch (error) {
+        // 원본 대조로 다른 권·다른 시험의 유형을 빌려 온 번호(textbook-remaps.js)는 그 유형의 감사가 검산한다.
+        if (!(REMAPPED.has(typeId) && /validator missing/.test(error.message))) throw error;
+      }
       fingerprints.add(JSON.stringify(problem.meta || { prompt: problem.prompt, answer: problem.answer, visual: problem.visual }));
       generated += 1;
     }

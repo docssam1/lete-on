@@ -49,16 +49,16 @@
     const endDie = cubeSvg({ x: 525, bottom: 192, size: 66, dx: 22, dy: 16, faces: solution ? finalFaces : null, label: "90th" });
     const mobileStart = cubeSvg({ x: 8, bottom: 107, size: 50, dx: 16, dy: 13, faces: startFaces, label: "start" });
     const mobileEnd = cubeSvg({ x: 120, bottom: 249, size: 70, dx: 23, dy: 17, faces: solution ? finalFaces : null, label: "90th" });
-    return `<div class="source52-p55m5-diagram-wrap"><svg class="source52-p55m5-diagram source52-p55m5-diagram--wide" viewBox="0 0 650 245" role="img" aria-label="처음 주사위는 위 2, 앞 6, 오른쪽 3입니다. 오른쪽으로 첫째와 둘째 칸을 지난 뒤 꺾어 셋째 칸부터 90째 칸까지 굴립니다. 마지막 주사위의 위·앞·오른쪽 면은 ${solution ? "5, 6, 4" : "빈칸"}입니다." xmlns="http://www.w3.org/2000/svg">` +
+    return `<div class="source52-p55m5-diagram-wrap"><svg class="source52-p55m5-diagram source52-p55m5-diagram--wide" viewBox="0 90 640 150" role="img" aria-label="처음 주사위는 위 2, 앞 6, 오른쪽 3입니다. 오른쪽으로 첫째와 둘째 칸을 지난 뒤 꺾어 셋째 칸부터 90째 칸까지 굴립니다. 마지막 주사위의 위·앞·오른쪽 면은 ${solution ? "5, 6, 4" : "빈칸"}입니다." xmlns="http://www.w3.org/2000/svg">` +
       `${firstDie}${pathCell(86, 195, 68, 22, 16, "첫째 칸")}${pathCell(154, 195, 68, 22, 16, "둘째 칸")}${pathCell(176, 179, 68, 22, 16, "셋째 칸", "is-turn")}` +
       `<text class="source52-p55m5-ellipsis" x="248" y="143" text-anchor="middle">···</text>${pathCell(250, 126, 68, 22, 16, "90째 칸", "is-final")}` +
       `<path class="source52-p55m5-arrow" d="M414 161h55m-8-8 8 8-8 8"/>${endDie}` +
-      `<text class="source52-p55m5-caption" x="60" y="224" text-anchor="middle">처음 주사위</text><text class="source52-p55m5-caption" x="570" y="224" text-anchor="middle">90째 칸 주사위</text></svg>` +
+      `<text class="source52-p55m5-caption" x="570" y="224" text-anchor="middle">90째 칸 주사위</text><style>.source52-p55m5-diagram--wide .source52-p55m5-cell text{font-size:13px}</style></svg>` +
       `<svg class="source52-p55m5-diagram source52-p55m5-diagram--mobile" viewBox="0 0 310 290" role="img" aria-label="처음 주사위는 위 2, 앞 6, 오른쪽 3입니다. 오른쪽으로 첫째와 둘째 칸을 지난 뒤 꺾어 셋째 칸부터 90째 칸까지 굴립니다. 마지막 주사위의 위·앞·오른쪽 면은 ${solution ? "5, 6, 4" : "빈칸"}입니다." xmlns="http://www.w3.org/2000/svg">` +
       `${mobileStart}${pathCell(58, 107, 50, 16, 13, "첫째")}${pathCell(108, 107, 50, 16, 13, "둘째")}${pathCell(124, 94, 50, 16, 13, "셋째", "is-turn")}` +
       `<text class="source52-p55m5-ellipsis" x="179" y="64" text-anchor="middle">···</text>${pathCell(178, 54, 50, 16, 13, "90째", "is-final")}` +
       `<path class="source52-p55m5-arrow source52-p55m5-mobile-arrow" d="M245 95v30m-7-8 7 8 7-8"/>${mobileEnd}` +
-      `<text class="source52-p55m5-caption" x="38" y="130" text-anchor="middle">처음</text><text class="source52-p55m5-caption" x="164" y="278" text-anchor="middle">90째 칸 주사위</text></svg><p class="source52-p55m5-mobile-path">첫째·둘째 칸 → 꺾어서 셋째 칸부터 90째 칸</p></div>`;
+      `<text class="source52-p55m5-caption" x="164" y="278" text-anchor="middle">90째 칸 주사위</text></svg><p class="source52-p55m5-mobile-path">첫째·둘째 칸 → 꺾어서 셋째 칸부터 90째 칸</p></div>`;
   }
 
   function answerVisual() {
@@ -75,7 +75,7 @@
 
   function makeQuestion() {
     const answerModel = verifyModel();
-    const prompt = `<div class="source52-p55m5-question" data-source-item-id="${sourceItemId}" data-pool-index="0"><p>다음 그림의 주사위는 마주 보는 면끼리의 눈의 합이 항상 7입니다. 주사위를 길을 따라 90번 굴려 마지막 칸에 도착했을 때 생기는 주사위의 눈을 빈 곳에 알맞게 그려 넣으세요.</p>${diagram()}<p class="source52-p55m5-answer-line">위·앞·오른쪽 면의 눈을 그림에 그려 보세요.</p></div>`;
+    const prompt = `<div class="source52-p55m5-question" data-source-item-id="${sourceItemId}" data-pool-index="0"><p>다음 그림의 주사위는 마주 보는 면끼리의 눈의 합이 항상 7입니다. 주사위를 길을 따라 90번 굴려 마지막 칸에 도착했을 때 생기는 주사위의 눈을 빈 곳에 알맞게 그려 넣으세요.</p>${diagram()}</div>`;
     const solution = `<div class="source52-p55m5-solution" data-source-answer="${sourceItemId}"><p>주사위의 마주 보는 면의 눈의 합이 7이라는 조건으로 처음 보이지 않는 면도 알 수 있습니다.</p>${diagram({ solution: true })}<ol><li>처음 주사위는 위 2, 앞 6, 오른쪽 3입니다. 따라서 아래 5, 뒤 1, 왼쪽 4입니다.</li><li>첫 번째 축에서 두 번 굴리면 위 5, 앞 6, 오른쪽 4가 됩니다.</li><li>셋째 칸부터는 수직인 축으로 88번 굴립니다. 같은 방향으로 굴릴 때 네 번마다 처음 방향으로 돌아오고, 88은 4의 배수이므로 보이는 세 면은 그대로입니다.</li><li>따라서 90째 칸 주사위의 위·앞·오른쪽 면은 각각 5, 6, 4입니다.</li></ol><p class="source52-p55m5-final-answer">마지막 주사위: 위 5 · 앞 6 · 오른쪽 4</p></div>`;
     return Object.freeze({ prompt, answer: "위 5, 앞 6, 오른쪽 4", solution, answerVisual: answerVisual(), sourceItemId, generator: generatorKey, variant: 0, variantIndex: 0, poolIndex: 0, verifiedPoolIndex: 0, verifiedVariantId: `${sourceItemId}:90-roll-path`, difficultyOffset: 0, difficultyLevel: 2, difficultyRank: 2, sourceStructurePreserved: true, answerVisualRequired: true, answerVisualStatus: "verified-drawing", publisherKeyVerified: false, publisherAnswerVerified: false, handwrittenAnswerVerified: false, answerVerification: "independent-dice-roll-path-orientation-model", generationMode: "fixed-verified-pool", verifiedVariantCount: 1, verifiedVariantTarget: 1, answerModel });
   }

@@ -1,25 +1,25 @@
-import { frac } from "./math-markup.js?v=20261027p";
-import { GOLDEN_BELL_BOOKS, COURSE_CATALOG, goldenBellBookById, goldenBellLocation, UNAVAILABLE_BOOK } from "./golden-bell-library.js?v=20261101m";
+import { frac } from "./math-markup.js?v=20261129j";
+import { GOLDEN_BELL_BOOKS, COURSE_CATALOG, goldenBellBookById, goldenBellLocation, UNAVAILABLE_BOOK } from "./golden-bell-library.js?v=20261128k";
 import { courseConceptMarkup, courseConceptPrintPages, courseAnswerPrintPages } from "./golden-bell-course-concepts.js?v=20261101m";
-import { hasProtectedAnswer, hydrateProtectedAnswers, loadProtectedGoldenBellBook, ensureFieldsSession } from "./golden-bell-protected.js?v=20261028s";
+import { hasProtectedAnswer, hydrateProtectedAnswers, loadProtectedGoldenBellBook, ensureFieldsSession } from "./golden-bell-protected.js?v=20261117a";
 import { appendProtectedRecoveryItems } from "./golden-bell-recovery.js?v=20261028s";
 import { recordGoldenBellOutcome, summarizeGoldenBellLesson } from "./golden-bell-progress.js?v=20260901a";
-import { guidedConceptPrintSummary, guidedConceptVisual } from "./golden-bell-guided-experiences.js?v=20261101m";
-import { book01Markup } from "./book01-renderers.js?v=20261103b";
+import { guidedConceptPrintSummary, guidedConceptVisual } from "./golden-bell-guided-experiences.js?v=20261129j";
+import { book01Markup } from "./book01-renderers.js?v=20261121d";
 import { book02Markup } from "./book02-renderers.js?v=20261101m";
-import { book03Markup } from "./book03-renderers.js?v=20261101m";
-import { book04Markup } from "./book04-renderers.js?v=20261101m";
-import { book05Markup } from "./book05-renderers.js?v=20261101m";
-import { book06Markup } from "./book06-renderers.js?v=20261101m";
+import { book03Markup } from "./book03-renderers.js?v=20261124j";
+import { book04Markup } from "./book04-renderers.js?v=20261123a";
+import { book05Markup } from "./book05-renderers.js?v=20261129j";
+import { book06Markup } from "./book06-renderers.js?v=20261129j";
 import { book07Markup } from "./book07-renderers.js?v=20261023h";
-import { book08Markup } from "./book08-renderers.js?v=20261101m";
-import { book09Markup } from "./book09-renderers.js?v=20261029t";
-import { book10Markup } from "./book10-renderers.js?v=20261101m";
-import { sourceAnimationsForLesson, sourceAnimationFrame, sourceAnimationDelay } from "./golden-bell-source-animations.js?v=20261101m";
-import { compactGoldenBellPrint } from "./golden-bell-print-layout.js?v=20261022a";
-import { importQuestionSheet } from "./session-book-sheet.js?v=20261029z";
-import { mountHandsOn, mountEmbedHandsOn } from "./golden-bell-hands-on.js?v=20261105b";
-import { renderFlowConcept, mountLessonFlow, teardownLessonFlow, resetLessonFlow, flowStep, setLessonFlowStep, lessonFlowFor } from "./golden-bell-lesson-flow.js?v=20261105b";
+import { book08Markup } from "./book08-renderers.js?v=20261129j";
+import { book09Markup } from "./book09-renderers.js?v=20261121c";
+import { book10Markup } from "./book10-renderers.js?v=20261126e";
+import { sourceAnimationsForLesson, sourceAnimationFrame, sourceAnimationDelay } from "./golden-bell-source-animations.js?v=20261126e";
+import { compactGoldenBellPrint } from "./golden-bell-print-layout.js?v=20261122zf";
+import { importSessionPages, sessionAnswerPages } from "./session-book-sheet.js?v=20261121c";
+import { mountHandsOn, mountEmbedHandsOn } from "./golden-bell-hands-on.js?v=20261122zh";
+import { renderFlowConcept, mountLessonFlow, teardownLessonFlow, resetLessonFlow, flowStep, setLessonFlowStep, lessonFlowFor } from "./golden-bell-lesson-flow.js?v=20261129j";
 import { preparePrintGameLinks, attachPrintGameLinks, printCoverGames, printCoverGamesMarkup } from "./golden-bell-game-print.js?v=20261023t";
 import { goldenBellPrintUnits } from "./golden-bell-print-units.js?v=20261023h";
 import { COVER_DESIGNS, isCoverDesign, coverDesignPage } from "./cover-designs.js?v=20261028w";
@@ -281,12 +281,15 @@ function experienceClockMarkup(experience, sceneState = state.experience) {
   }).join("");
   const labels = [[12, 120, 30], [3, 180, 94], [6, 120, 154], [9, 60, 94]];
   const trace = beat.action === "transform" ? clockArcPath(start, beat.quarterTurns) : "";
-  return `<div class="experience-clock" data-experience-step="${step}" data-current-value="${current}"><svg viewBox="0 0 240 180" role="img" aria-label="${start}에서 출발해 ${current}을 가리키는 시계 바늘"><circle class="experience-clock-face" cx="120" cy="90" r="66" />${ticks}<g class="experience-clock-labels">${labels.map(([value, x, y]) => `<text x="${x}" y="${y}">${value}</text>`).join("")}</g>${trace}<g class="experience-clock-hand ${animate ? "is-moving" : ""}" style="--from-angle:${fromRotation}deg;--to-angle:${toRotation}deg"><line x1="120" y1="90" x2="120" y2="44" /><circle cx="120" cy="90" r="6" /></g><text class="experience-clock-current" x="120" y="176">지금 바늘: ${current}</text></svg><p class="experience-caption" aria-live="polite">${beat.caption}</p></div>`;
+  return `<div class="experience-clock" data-experience-step="${step}" data-current-value="${current}"><svg viewBox="0 0 240 180" role="img" aria-label="${start}에서 출발해 ${numberObject(current)} 가리키는 시계 바늘"><circle class="experience-clock-face" cx="120" cy="90" r="66" />${ticks}<g class="experience-clock-labels">${labels.map(([value, x, y]) => `<text x="${x}" y="${y}">${value}</text>`).join("")}</g>${trace}<g class="experience-clock-hand ${animate ? "is-moving" : ""}" style="--from-angle:${fromRotation}deg;--to-angle:${toRotation}deg"><line x1="120" y1="90" x2="120" y2="44" /><circle cx="120" cy="90" r="6" /></g><text class="experience-clock-current" x="120" y="176">지금 바늘: ${current}</text></svg><p class="experience-caption" aria-live="polite">${beat.caption}</p></div>`;
 }
 
+// 숫자 뒤 「을/를」: 끝자리를 읽은 소리로 고른다(2·4·5·9는 받침 없음 → 를, 나머지 → 을). 「6를」을 막는다.
+const numberObject = (value) => `${value}${[2, 4, 5, 9].includes(Math.abs(Number(value)) % 10) ? "를" : "을"}`;
+
 function clockExperienceSummaryMarkup(experience) {
-  const landing = (turns) => clockValueAfterQuarterTurns(experience.start, turns);
-  return `<div class="gold-print-experience"><p><strong>개념 순서</strong> ${experience.start}에서 시작해 시계 방향으로 한 바퀴는 ${landing(4)}, 반 바퀴는 ${landing(2)}를 가리킵니다. 시계 반대 방향으로 반 바퀴 돌려도 ${landing(-2)}를 가리킵니다. 반의 반 바퀴는 시계 방향 ${landing(1)}·반대 방향 ${landing(-1)}를 가리킵니다.</p>${experienceClockMarkup({ ...experience, beats: [experience.beats.at(-1)] }, { step: 0, previousStep: 0 })}</div>`;
+  const landing = (turns) => numberObject(clockValueAfterQuarterTurns(experience.start, turns));
+  return `<div class="gold-print-experience"><p><strong>개념 순서</strong> ${experience.start}에서 시작해 시계 방향으로 한 바퀴는 ${landing(4)}, 반 바퀴는 ${landing(2)} 가리킵니다. 시계 반대 방향으로 반 바퀴 돌려도 ${landing(-2)} 가리킵니다. 반의 반 바퀴는 시계 방향으로 ${landing(1)}, 반대 방향으로 ${landing(-1)} 가리킵니다.</p>${experienceClockMarkup({ ...experience, beats: [experience.beats.at(-1)] }, { step: 0, previousStep: 0 })}</div>`;
 }
 
 function experienceControlsMarkup(experience, { atFirst, atLast, nextDisabled }) {
@@ -1181,7 +1184,14 @@ function hasAnswer(value) {
 }
 
 function approvedAnswer(item) {
-  return Array.isArray(item.answer) ? item.answer[0] : item.answer;
+  const approved = Array.isArray(item.answer) ? item.answer : [item.answer];
+  // 보기 단추가 있는 문항은 받아 주는 표기 중 보기에 있는 것을 쓴다 — 「정답 보기」를 눌렀을 때 그 단추가 골라져 보이게
+  // (받아 주는 첫 표기가 단추에 없는 글이면 아무 단추도 골라지지 않던 문항이 있었다)
+  if (item.options?.length) {
+    const onButton = approved.find((value) => item.options.some((option) => String(option) === String(value)));
+    if (onButton !== undefined) return onButton;
+  }
+  return approved[0];
 }
 
 function canCheckAnswer(item) {
@@ -1315,7 +1325,7 @@ function renderOriginal(lesson) {
     const progressLabel = sourceCount === items.length
       ? `${sourceCount}문제 중 ${state.originalIndex + 1}번째`
       : `${sourceCount}문항 · ${items.length}개 풀이 중 ${state.originalIndex + 1}번째`;
-    return `<div class="quiz-head daily-quiz-head"><div><span>${lesson.original.title} · ${item.typeLabel}</span><h2>${lesson.title}</h2></div><aside><strong>${progressLabel}</strong><small>${showSourceCodes ? `교재 ${escapeAttribute(questionNo(item, state.originalIndex))}번` : `${state.originalIndex + 1}번 문제`}</small></aside></div><div class="daily-question-progress source-question-progress" aria-label="교재 연습문제 진행">${dots}</div><section class="source-question-card"><header><span>문제 ${escapeAttribute(questionNo(item, state.originalIndex))}</span><strong>${item.typeLabel}</strong></header><p class="lesson-lead">${mathText(item.prompt)}</p>${visual}<section class="quiz-item ${status}" data-original-item="${escapeAttribute(item.id)}">${originalAnswerControl(item)}<div class="quiz-item-actions"><button type="button" class="secondary-action" data-original-answer="${escapeAttribute(item.id)}">풀이 보기</button><button type="button" class="secondary-action" data-original-skip="${escapeAttribute(item.id)}">${assist === "skipped" ? "넘어감" : "넘어가기"}</button></div>${solution}</section></section>${result && result.itemId === item.id ? `<p class="feedback ${result.passed ? "success" : ""}">${result.message}</p>` : ""}<button type="button" class="primary-action" data-check="original" ${resolved ? "" : "disabled"}>${correct || assist ? nextLabel : "답 내기"}</button>`;
+    return `<div class="quiz-head daily-quiz-head"><div><span>${lesson.original.title} · ${item.typeLabel}</span><h2>${lesson.title}</h2></div><aside><strong>${progressLabel}</strong><small>${showSourceCodes ? `교재 ${escapeAttribute(questionNo(item, state.originalIndex))}번` : `${state.originalIndex + 1}번 문제`}</small></aside></div><div class="daily-question-progress source-question-progress" aria-label="교재 연습문제 진행">${dots}</div><section class="source-question-card"><header><span>문제 ${escapeAttribute(questionNo(item, state.originalIndex))}</span><strong>${item.typeLabel}</strong></header><p class="lesson-lead">${mathText(item.prompt)}</p>${visual}<section class="quiz-item ${status}" data-original-item="${escapeAttribute(item.id)}">${originalAnswerControl(item)}<div class="quiz-item-actions"><button type="button" class="secondary-action" data-original-answer="${escapeAttribute(item.id)}">풀이 보기</button><button type="button" class="secondary-action" data-original-skip="${escapeAttribute(item.id)}">${assist === "skipped" ? "건너뜀" : "건너뛰기"}</button></div>${solution}</section></section>${result && result.itemId === item.id ? `<p class="feedback ${result.passed ? "success" : ""}">${result.message}</p>` : ""}<button type="button" class="primary-action" data-check="original" ${resolved ? "" : "disabled"}>${correct || assist ? nextLabel : "답 내기"}</button>`;
   }
   const allComplete = lesson.original.items.every(originalItemComplete);
   const itemVisuals = lesson.original.items.some((item) => item.visual);
@@ -1335,7 +1345,7 @@ function renderOriginal(lesson) {
             ? `<p class="quiz-item-feedback" aria-live="polite">${escapeAttribute(check.message)}</p>`
             : "";
     const itemVisual = item.visual ? `<div class="quiz-visual item-quiz-visual">${visualMarkup(item.visual)}</div>` : "";
-    return `<section class="quiz-item ${status}" data-original-item="${escapeAttribute(item.id)}"><strong>${mathText(item.prompt)}</strong>${conditions}${itemVisual}${originalAnswerControl(item)}<div class="quiz-item-actions"><button type="button" class="primary-action item-check-action" data-original-check="${escapeAttribute(item.id)}" ${originalItemResolved(item) ? "" : "disabled"}>${originalItemComplete(item) ? "답 냈어요" : "답 내기"}</button><button type="button" class="secondary-action" data-original-answer="${escapeAttribute(item.id)}">풀이 보기</button><button type="button" class="secondary-action" data-original-skip="${escapeAttribute(item.id)}">${assist === "skipped" ? "넘어감" : "넘어가기"}</button></div>${assistNote}</section>`;
+    return `<section class="quiz-item ${status}" data-original-item="${escapeAttribute(item.id)}"><strong>${mathText(item.prompt)}</strong>${conditions}${itemVisual}${originalAnswerControl(item)}<div class="quiz-item-actions"><button type="button" class="primary-action item-check-action" data-original-check="${escapeAttribute(item.id)}" ${originalItemResolved(item) ? "" : "disabled"}>${originalItemComplete(item) ? "답 냈어요" : "답 내기"}</button><button type="button" class="secondary-action" data-original-answer="${escapeAttribute(item.id)}">풀이 보기</button><button type="button" class="secondary-action" data-original-skip="${escapeAttribute(item.id)}">${assist === "skipped" ? "건너뜀" : "건너뛰기"}</button></div>${assistNote}</section>`;
   }).join("")}</div><button type="button" class="primary-action grouped-next-action" data-complete-original ${allComplete ? "" : "disabled"}>추가 학습으로</button>`;
 }
 
@@ -1359,7 +1369,7 @@ function renderExtension(lesson) {
   const nextLabel = state.extensionIndex === items.length - 1 ? "학습 완료" : "다음 문제";
   const pilot = activeBook().status === "pilot";
   const minutes = pilot ? "" : ` · 약 ${activeBook().dailyPractice?.estimatedMinutes || 30}분`;
-  return `<div class="quiz-head daily-quiz-head"><div><span>오늘의 추가 학습 · ${item.title || item.typeLabel || lesson.title}</span><h2>${item.story || lesson.title}</h2></div><aside><strong>${items.length}문제 중 ${state.extensionIndex + 1}번째</strong><small>추가 학습 ${activeBook().dailyPractice?.problemCount || 8}문제${minutes}</small></aside></div><div class="daily-question-progress" aria-label="추가 학습 문제 진행">${dots}</div><p class="lesson-lead">${pilot ? escapeAttribute(item.prompt) : "배운 원리를 같은 유형의 새 문제에 적용해 보세요."}</p><div class="quiz-visual">${visualMarkup(item.visual)}</div><section class="quiz-item extension-study ${status}">${pilot ? "" : `<strong>${item.prompt}</strong>`}${answerControl(groupId, item, "extension")}<div class="quiz-item-actions"><button type="button" class="secondary-action" data-extension-answer>풀이 보기</button><button type="button" class="secondary-action" data-extension-skip>${skipped ? "넘어감" : "넘어가기"}</button></div></section>${solution}${result ? `<p class="feedback ${result.passed ? "success" : ""}">${result.message}</p>` : ""}<button type="button" class="primary-action" data-check="extension" ${hasAnswer(selected) || resolved ? "" : "disabled"}>${resolved ? nextLabel : "답 내기"}</button>`;
+  return `<div class="quiz-head daily-quiz-head"><div><span>오늘의 추가 학습 · ${item.title || item.typeLabel || lesson.title}</span><h2>${item.story || lesson.title}</h2></div><aside><strong>${items.length}문제 중 ${state.extensionIndex + 1}번째</strong><small>추가 학습 ${activeBook().dailyPractice?.problemCount || 8}문제${minutes}</small></aside></div><div class="daily-question-progress" aria-label="추가 학습 문제 진행">${dots}</div><p class="lesson-lead">${pilot ? escapeAttribute(item.prompt) : "배운 원리를 같은 유형의 새 문제에 적용해 보세요."}</p><div class="quiz-visual">${visualMarkup(item.visual)}</div><section class="quiz-item extension-study ${status}">${pilot ? "" : `<strong>${item.prompt}</strong>`}${answerControl(groupId, item, "extension")}<div class="quiz-item-actions"><button type="button" class="secondary-action" data-extension-answer>풀이 보기</button><button type="button" class="secondary-action" data-extension-skip>${skipped ? "건너뜀" : "건너뛰기"}</button></div></section>${solution}${result ? `<p class="feedback ${result.passed ? "success" : ""}">${result.message}</p>` : ""}<button type="button" class="primary-action" data-check="extension" ${hasAnswer(selected) || resolved ? "" : "disabled"}>${resolved ? nextLabel : "답 내기"}</button>`;
 }
 
 function renderComplete(lesson) {
@@ -1369,7 +1379,7 @@ function renderComplete(lesson) {
   const completionMessage = summary.review
     ? "답을 보거나 넘어간 문제는 다시 연습해 보세요."
     : "이 개념을 잘 익혔어요.";
-  const record = summary.total ? `<section class="learning-record"><h3>이번 학습 기록</h3><dl><div><dt>혼자 해결</dt><dd>${summary.correct}</dd></div><div><dt>답 확인</dt><dd>${summary.revealed}</dd></div><div><dt>넘어감</dt><dd>${summary.skipped}</dd></div><div><dt>다시 볼 문항</dt><dd>${summary.review}</dd></div></dl>${summary.reviewTypeIds.length ? `<a href="../prescription/?student=${encodeURIComponent(student)}&types=${encodeURIComponent(summary.reviewTypeIds.join(","))}&view=type">이 유형 다시 연습</a>` : ""}</section>` : "";
+  const record = summary.total ? `<section class="learning-record"><h3>이번 학습 기록</h3><dl><div><dt>혼자 해결</dt><dd>${summary.correct}</dd></div><div><dt>답 확인</dt><dd>${summary.revealed}</dd></div><div><dt>건너뜀</dt><dd>${summary.skipped}</dd></div><div><dt>다시 볼 문항</dt><dd>${summary.review}</dd></div></dl>${summary.reviewTypeIds.length ? `<a href="../prescription/?student=${encodeURIComponent(student)}&types=${encodeURIComponent(summary.reviewTypeIds.join(","))}&view=type">이 유형 다시 연습</a>` : ""}</section>` : "";
   return `<section class="complete-panel"><span class="medal">✓</span><h2>${lesson.title} 학습 완료</h2><p>${completionMessage}</p>${record}${nextLesson ? `<button type="button" class="primary-action" data-next-lesson="${nextLesson.id}">다음</button>` : `<button type="button" class="primary-action" data-book-complete>${book.label} 학습 완료</button>`}</section>`;
 }
 
@@ -1437,7 +1447,7 @@ function printBookCover(book, lessons, { includeAnswers = false, style = coverSt
     <header class="gold-print-cover-head"><span>${session ? "STUDY BOOK" : "WARM-UP"}</span><strong>${escapeAttribute(courseLabel)} · ${session ? escapeAttribute(session.label) : "워밍업"}</strong></header>
     <section class="gold-print-cover-title"><small>${escapeAttribute(book.label)} · ${session ? `${escapeAttribute(session.label)} 교재` : lessons.length === book.lessons.length ? "전체 학습" : "선택 학습"}</small><h1>${escapeAttribute(book.title || "워밍업 개념 학습")}</h1><dl class="gold-print-cover-meta"><div><dt>이름</dt><dd>${student === "DEMO" ? "" : escapeAttribute(student)}</dd></div><div><dt>날짜</dt><dd></dd></div></dl></section>
     <section class="gold-print-cover-range"><h2>학습 범위</h2><p>${escapeAttribute(session ? session.range : range)}</p><span>${session ? escapeAttribute(session.parts) : includeAnswers ? "답안과 풀이 포함" : "답안 제외"}</span></section>
-    <section class="gold-print-cover-concepts"><h2>유형과 핵심 개념</h2><ol>${conceptRows}</ol>${printCoverGamesMarkup(games)}</section>
+    ${!lessons.length && session ? (session.topics?.length ? `<section class="gold-print-cover-concepts"><h2>그림으로 따져 보기</h2><ol>${session.topics.map((topic, k) => `<li><span>${String(k + 1).padStart(2, "0")}</span><div><strong>${escapeAttribute(topic)}</strong></div></li>`).join("")}</ol></section>` : "") : `<section class="gold-print-cover-concepts"><h2>유형과 핵심 개념</h2><ol>${conceptRows}</ol>${printCoverGamesMarkup(games)}</section>`}
     <footer class="gold-print-footer">${escapeAttribute(courseLabel)} · ${escapeAttribute(book.label)} · ${session ? `${escapeAttribute(session.label)} 교재` : "개념 학습 교재"}</footer>
   </article>`;
 }
@@ -1633,7 +1643,7 @@ function printLessonExercises(lesson, lessonNumber, book) {
   if (sourcePrintPaged) {
     const groups = new Map();
     lesson.original.items.forEach((item) => {
-      const key = item.printGroup || groups.size + 1;
+      const key = item.printGroup ?? groups.size + 1;   // 0도 한 묶음이다(4권 두 차시는 0부터 센다)
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(item);
     });
@@ -1731,25 +1741,62 @@ async function printLessons(lessons, { includeCover = false, mode = $("coursePri
 // ?sessionbook=1&book=&lessons=id,id&label=1단원 1차시&range=…&parts=…&sheet=<문제은행 학습지 주소>[&preview=1]
 // 표지(워밍업 교재와 같은 「도형 배경」) → (2차시부터 &presheet) 지난 차시 데일리 테스트 → 그 차시 워밍업 학습마다 개념·워밍업 쪽 → 본책 · 오늘의 과제 → (마지막 차시) 단원 평가.
 // 덱(study.html)의 차시 순서 그대로다. 정답·풀이는 넣지 않는다.
+// 인쇄 창 화면(원장 2026-11-17 「인쇄 후 스스로 공부하기 창으로 돌아갈 수 있도록 · 문제은행과 같은 창에 멈춰 있어」):
+// 뒤의 워밍업 화면 대신 「교재 인쇄」 안내 한 장을 덮고, 인쇄가 끝나면(afterprint) 이 창을 닫아 공부 창으로 돌아간다.
+// 덱·시작 화면이 새 창으로 열었으므로 닫으면 그 창이 보인다. 닫히지 않는 브라우저면 「스스로 공부로 돌아가기」 단추로 돌아간다.
+function backToStudy() {
+  try { window.close(); } catch {}
+  setTimeout(() => {
+    if (window.closed) return;
+    if (history.length > 1) history.back();
+    else location.assign(`./start.html?student=${encodeURIComponent(student)}`);
+  }, 300);
+}
+function showSessionBookDone() {
+  document.documentElement.classList.remove("sb-booting");
+  if (document.querySelector(".sb-done")) return;
+  const panel = document.createElement("div");
+  panel.className = "sb-done";
+  panel.innerHTML = `<div class="sb-done-card" role="dialog" aria-labelledby="sbDoneTitle"><p class="sb-done-kick">교재 인쇄</p><h2 id="sbDoneTitle">${escapeAttribute(params.get("label") || "")} 교재</h2><p>인쇄 창에서 프린터를 고르고 「인쇄」를 눌러요. 인쇄가 끝나면 이 창은 닫히고 공부하던 창으로 돌아가요.</p><div class="sb-done-actions"><button type="button" class="sb-done-back">스스로 공부로 돌아가기</button><button type="button" class="sb-done-print">다시 인쇄</button></div></div>`;
+  panel.querySelector(".sb-done-back").addEventListener("click", backToStudy);
+  panel.querySelector(".sb-done-print").addEventListener("click", () => window.print());
+  document.body.append(panel);
+  window.addEventListener("afterprint", () => { if (params.get("preview") !== "1") backToStudy(); });
+}
+
 async function printSessionBook() {
-  const book = activeBook();
+  let book = activeBook();
+  // 워밍업 자료가 없는 권(2과정 G1 등): 표지에 쓸 권 이름만 주소로 받는다(study-deck.js sessionPrintHref의 &blabel=&btitle=&bcourse=)
+  if ((book === UNAVAILABLE_BOOK || !book.lessons?.length) && params.get("btitle")) book = { id: params.get("book") || "", courseId: params.get("bcourse") || null, label: params.get("blabel") || "", title: params.get("btitle"), lessons: [] };
   const lessons = (params.get("lessons") || "").split(",").map((id) => book.lessons.find((lesson) => lesson.id === id)).filter(Boolean);
-  const session = { label: params.get("label") || "", range: params.get("range") || "", parts: params.get("parts") || "" };
+  // &topics=제목|제목: 워밍업 대신 그 차시에 따져 볼 것(2과정 그림 논증) — 표지의 「유형과 핵심 개념」 자리에 쓴다
+  const session = { label: params.get("label") || "", range: params.get("range") || "", parts: params.get("parts") || "", topics: (params.get("topics") || "").split("|").filter(Boolean) };
   const root = $("goldPrintRoot");
   $("printStatus").textContent = "한 차시 교재를 묶고 있어요.";
   try {
     const cover = printBookCover(book, lessons, { includeAnswers: false, style: "concept", includeGames: false, session });
-    root.innerHTML = cover + lessons.map((lesson) => printLessonPage(lesson, book.lessons.indexOf(lesson) + 1, book)).join("");
+    const sameOrigin = (url) => url && new URL(url, location.href).origin === location.origin;
+    // 데일리 테스트(&presheet=, 2차시부터 표지 바로 뒤)·본책·과제·단원 평가(&sheet=)도 워밍업과 같은 교재 꼴 쪽으로 짠다(session-book-sheet.js importSessionPages)
+    const none = { pages: "", answers: [] };
+    const sheetPages = (url) => sameOrigin(url) ? importSessionPages(url, { book, session, student }) : Promise.resolve(none);
+    // 맨 뒤 정답(원장 2026-11-17 「뒤에 답안도 인쇄 되어야지」): 워밍업 정답(비공개 답안 서버, 「모두에게 열기」) + 데일리·본책·과제·평가 정답
+    // 2과정 개념 꾸러미(&packs=권~단원~차시): 데일리 다음 「개념 정리」 쪽(course2-pack-print.js)
+    const packPages = params.get("packs") ? import("./course2-pack-print.js?v=20261130b").then((mod) => mod.packPrintPages(params.get("packs"), { book, session, student, look: params.get("packlook") || "" })).catch(() => none) : Promise.resolve(none);
+    const [daily, sheet, warmAnswers, concept] = await Promise.all([sheetPages(params.get("presheet")), sheetPages(params.get("sheet")),
+      lessons.length ? ensureProtectedBook(book.id).catch(() => false) : Promise.resolve(false), packPages]);
+    const warmAnswerPages = warmAnswers ? lessons.map((lesson) => courseAnswerPrintPages(lesson, book, student, { quick: true })).join("") : "";
+    const answerPages = warmAnswerPages + sessionAnswerPages([...daily.answers, ...concept.answers, ...sheet.answers], { book, session, student });
+    root.innerHTML = cover + daily.pages + concept.pages + lessons.map((lesson) => printLessonPage(lesson, book.lessons.indexOf(lesson) + 1, book)).join("") + sheet.pages + answerPages;
+    // &layout=grid: 시안 — 쪽마다 같은 두 단, 문제 사이를 고르게 벌려 쪽을 채움(원장 2026-11-18 Typst 시험지 사진 「이렇게 깔끔하게」).
+    // 쪽 나누기도 이 판으로 재므로 compact 전에 붙인다.
+    const gridLook = params.get("layout") === "grid";
+    if (gridLook) root.classList.add("tb-grid");
     if (document.fonts?.ready) await document.fonts.ready;
     await Promise.all([...root.querySelectorAll("img")].map((image) => image.decode().catch(() => null)));
     compactGoldenBellPrint(root);
     renumberPrintPages(root);
-    const sameOrigin = (url) => url && new URL(url, location.href).origin === location.origin;
-    // 2차시부터: 표지 바로 뒤에 지난 차시 데일리 테스트(&presheet=)
-    if (sameOrigin(params.get("presheet"))) root.firstElementChild.after(await importQuestionSheet(params.get("presheet")));
-    if (sameOrigin(params.get("sheet"))) root.append(await importQuestionSheet(params.get("sheet")));
     document.body.classList.add("session-book");
-    // 워밍업 쪽은 종이 여백 11mm로, 문제은행 학습지 쪽은 여백 0으로 설계됐다 — 한 묶음에서는 종이 여백을 0으로 두고 워밍업 쪽에 11mm를 준다
+    // 종이 여백은 0, 모든 쪽(워밍업·본책·과제·평가 모두 워밍업 꼴)에 11mm 흰 테두리
     const pageStyle = document.createElement("style");
     pageStyle.textContent = "@media print{@page{size:A4 portrait;margin:0}.session-book .gold-print-root>.gold-print-page{box-sizing:border-box;width:210mm;min-height:296mm;margin:0;border:11mm solid #fff}.session-book .session-sheet{width:210mm}}";
     document.head.append(pageStyle);
@@ -1757,9 +1804,11 @@ async function printSessionBook() {
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     document.documentElement.dataset.sessionBook = "ready";
     $("printStatus").textContent = "한 차시 교재가 준비됐어요.";
+    showSessionBookDone();
     if (params.get("preview") !== "1") window.print();
   } catch (error) {
     console.error("session book failed", error);
+    document.documentElement.classList.remove("sb-booting");
     document.documentElement.dataset.sessionBook = "failed";
     $("printStatus").textContent = "교재를 준비하지 못했어요. 새로고침해 주세요.";
   }
@@ -2017,7 +2066,7 @@ function bindLessonActions() {
         kind: "original",
         itemId: item.id,
         passed,
-        message: passed ? "맞았어요. 풀이 순서를 확인하고 다음 문제로 가요." : "조건을 식으로 다시 옮겨 보세요. 어려우면 풀이 보기 또는 넘어가기를 눌러도 돼요."
+        message: passed ? "맞았어요. 풀이 순서를 확인하고 다음 문제로 가요." : "조건을 식으로 다시 옮겨 보세요. 어려우면 풀이 보기 또는 건너뛰기를 눌러도 돼요."
       };
       return render();
     }
@@ -2203,6 +2252,7 @@ function embedChunks() {
   return pages;
 }
 function applyEmbed() {
+  document.documentElement.classList.remove("gb-booting");
   document.body.dataset.embedView = embed.view;
   const key = `${state.lessonId}:${state.phase}:${flowStep(state.bookId, activeLesson()) || ""}`;
   if (key !== embed.key) { embed.key = key; embed.page = embed.startAtEnd ? Infinity : 0; embed.startAtEnd = false; }
@@ -2260,6 +2310,8 @@ const FIT_MIN = 0.42, FIT_MAX = 1.7;   // 휴대폰 세로에서는 게임이 0.
 function fitEmbed() {
   if (!embed.on && !classMode) return;
   const content = $("lessonContent");
+  // 배율(zoom)을 바꾸자마자 크기를 재므로 전환 효과가 걸려 있으면 옛 크기를 읽는다 — 움직임 줄이기 설정(전환 0.01ms)에서 게임이 1.7배로 커져 잘렸다(2026-11-10). 맞추는 칸에는 전환을 두지 않는다
+  content.style.setProperty("transition", "none", "important");
   // 수업 화면의 개념 쪽은 길게 이어 읽는 장이라 한 화면에 줄여 넣지 않고 크게만 보인다(넓은 화면에서 1.3배)
   if (classMode && state.phase !== "original") { content.style.zoom = innerWidth >= 1300 ? "1.3" : ""; return; }
   // 학습 칸은 늘어나 창을 채우므로(높이가 늘 창과 같다) 안에 든 것의 아래 끝으로 잰다
@@ -2340,7 +2392,9 @@ new MutationObserver(scheduleScreenFit).observe($("lessonContent"), { childList:
 window.addEventListener("resize", scheduleScreenFit);
 
 $("studentName").textContent = student;
-$("courseSelect").innerHTML = '<option value="" disabled>과정 선택</option>' + COURSE_CATALOG.map((course, index) => `<option value="${course.id}">${index + 1}과정${index ? " · 검토본" : ""}</option>`).join("");
+// 워밍업이 하나도 없는 과정(시범 권을 뺀 2·3과정)은 고르기에 두지 않는다
+const COURSES_WITH_WARMUP = COURSE_CATALOG.filter((course) => course.books.some((book) => goldenBellBookById(book.id)?.lessons?.length));
+$("courseSelect").innerHTML = '<option value="" disabled>과정 선택</option>' + COURSES_WITH_WARMUP.map((course) => `<option value="${course.id}">${COURSE_CATALOG.indexOf(course) + 1}과정${COURSE_CATALOG.indexOf(course) ? " · 검토본" : ""}</option>`).join("");
 $("courseSelect").addEventListener("change", (event) => {
   if (printPreparing) return;
   const course = COURSE_CATALOG.find((item) => item.id === event.currentTarget.value);
@@ -2368,11 +2422,26 @@ if (params.get("as") === "student" || embed.on || classMode) {
         if (!fig) continue;
         // 그림이 원래 차지하려는 폭(max-content)을 재서, 칸보다 넓으면 그 폭으로 그린 채 줄인다(칸 안에서 서로 겹치지 않게)
         fig.style.zoom = ""; fig.style.width = "max-content"; fig.style.maxWidth = "none";
-        const natural = fig.getBoundingClientRect().width;
+        const rect = fig.getBoundingClientRect();
+        let natural = rect.width;
+        // 그림 틀이 속 그림보다 넓게 재질 때가 있다(속 그림 폭이 min(100%, 760px)처럼 %로 묶인 경우 틀의 max-content가 부풀어 1278px로 재졌고,
+        // 실제 그림은 760px인데 0.52배로 줄어 안 보였다 — 원장 2026-11-10 「그림 확대 잘 안 보여」). 속 그림이 실제로 차지한 폭이 더 좁으면 그 폭으로 잰다
+        const kids = [...fig.children].map((child) => child.getBoundingClientRect()).filter((rect) => rect.width > 0);
+        if (kids.length) {
+          const figCs = getComputedStyle(fig), drawn = Math.max(...kids.map((rect) => rect.right)) - Math.min(...kids.map((rect) => rect.left)) + parseFloat(figCs.paddingLeft) + parseFloat(figCs.paddingRight);
+          if (drawn < natural - 1) natural = drawn;
+        }
         const cs = getComputedStyle(box), room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
         if (natural > room + 1) { fig.style.width = `${Math.ceil(natural)}px`; fig.style.zoom = String(Math.max(0.5, Math.floor((room / natural) * 100) / 100)); }
-        else { fig.style.width = ""; fig.style.maxWidth = ""; }
+        else {
+          fig.style.width = ""; fig.style.maxWidth = "";
+          // 작은 그림(작은 표 하나)이 넓은 칸 가운데 작게 떠 있던 것: 칸과 창 높이에 여유가 있으면 키운다(최대 1.8배, 창 높이의 0.42까지).
+          // 낮은 화면에서는 높이 조건에 걸려 키우지 않는다 — 글씨가 그만큼 줄어들면 안 되므로
+          const grow = Math.min(1.8, (room * 0.7) / natural, (innerHeight * 0.42) / rect.height);
+          if (grow >= 1.15) fig.style.zoom = String(Math.floor(grow * 100) / 100);
+        }
       }
+      requestAnimationFrame(fitEmbed);   // 그림 크기가 바뀌었으니 칸 전체 맞춤을 한 번 더
     };
     new MutationObserver(() => requestAnimationFrame(fitVisuals)).observe($("lessonContent"), { childList: true, subtree: true });
     addEventListener("resize", () => requestAnimationFrame(fitVisuals));

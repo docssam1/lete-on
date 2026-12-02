@@ -14,6 +14,11 @@ try {
 global.window = {};
 require("./curriculum.js");
 require("./generators.js");
+// 2026-11-24: 2026-11-22 공개 등록(source-lower-release-20261122)으로 인벤토리상 검수 대기이던 평면 덮기·도형 만들기
+// 유형 일부가 원문 고정 풀 생성기(orig42U6E4*)로 옮겨져 앱에서 열린다. 그 유형은 잠금 검사 대신 공개 상태(새 생성기로
+// 문제지가 열리는지)만 확인하고, 정답 검산은 해당 원문 묶음 감사(source-<묶음>-original-audit.py)가 맡는다.
+require("./source-lower-release-20261122-registry.js");
+const laterReleased = window.HSE_LOWER_RELEASE_20261122 || {};
 
 const inventoryPath = path.join(__dirname, "source-inventory", "4-2-unit-6-polygon.json");
 const inventory = JSON.parse(fs.readFileSync(inventoryPath, "utf8"));
@@ -49,6 +54,30 @@ const regularPolygonAngleContracts = new Map([
   [9, { angle: "66", adjacentAngle: "114", angleRays: "144210", markedVertex: "ㅈ" }],
   [10, { angle: "54", adjacentAngle: "126", angleRays: true, markedVertex: "ㅂ" }]
 ]);
+
+// 2026-12-02: 늘 같은 문제를 내던 다각형 10유형은 고정 3문항(fixed-verified-pool)이 되었다. pool 0은 위 원문 계약 그대로,
+// pool 1·2의 답은 scratchpad var-v42/verify.py의 독립 계산(완전 탐색·좌표 계산)값이다. 화면의 3문항은 세 pool이 하나씩 나오므로
+// 풀이 정답은 이 세 값 중 하나여야 하고, 고정 3문항 정적 검사는 넘겨준 variant(0·1·2)로 pool을 골라 각 계약과 대조한다.
+const poolAnswers = new Map([
+  ["polygonDiagonals:4", ["정7각형, 정9각형", "정13각형, 정15각형"]],
+  ["polygonDiagonals:5", ["18", "15"]],
+  ["polygonDiagonals:6", ["54", "35"]],
+  ["polygonDiagonals:8", ["96", "108"]],
+  ["polygonDiagonals:9", ["정11각형, 정14각형", "정9각형, 정13각형"]],
+  ["regularPolygonApplication:5", ["112.5", "67.5"]],
+  ["tessellationCover:4", ["4", "3"]],
+  ["tessellationCover:8", ["18", "20"]],
+  ["tessellationCover:9", ["24", "8"]],
+  ["tessellationCover:10", ["13", "7"]]
+]);
+const poolAngleContracts = new Map([
+  ["5:1", { angle: "112.5", adjacentAngle: "67.5", angleRays: "V6-X,V2-X", markedVertex: true, intersectionSegments: "V6-V0;V7-V2" }],
+  ["5:2", { angle: "67.5", adjacentAngle: "112.5", angleRays: "V5-X,V7-X", markedVertex: true, intersectionSegments: "V5-V0;V7-V1" }]
+]);
+const allowedAnswers = type => {
+  const original = expectedAnswers.get(type.generatorKey)?.get(type.variant);
+  return type.generationMode === "fixed-verified-pool" ? [original, ...(poolAnswers.get(`${type.generatorKey}:${type.variant}`) || [])] : [original];
+};
 
 const generatorBySubunit = new Map([
   ["정다각형과 대각선", "polygonDiagonals"],
@@ -116,12 +145,15 @@ function auditStaticGeneration() {
       fail(`${type.id}: 공개 유형의 독립 정답 계약이 없습니다.`);
       continue;
     }
-    const expected = answerMap.get(type.variant);
+    const pooled = type.generationMode === "fixed-verified-pool";
+    if (pooled && (type.verifiedVariantCount !== 3 || allowedAnswers(type).length !== 3)) fail(`${type.id}: 고정 3문항 표시와 독립 계산값이 맞지 않습니다.`);
+    for (const pool of pooled ? [0, 1, 2] : [null]) {
+    const expected = allowedAnswers(type)[pool || 0];
     for (const difficulty of [-1, 0, 1]) {
       for (let seed = 1; seed <= 30; seed += 1) {
         let generated;
         try {
-          generated = generatorApi.generate(type, 0, difficulty, seed, type.variant);
+          generated = generatorApi.generate(type, 0, difficulty, seed, pooled ? pool : type.variant);
           generatedCount += 1;
         } catch (error) {
           fail(`${type.id} / 난이도 ${difficulty} / 시드 ${seed}: ${error.message}`);
@@ -132,7 +164,8 @@ function auditStaticGeneration() {
         if (invalidOutputPattern.test(visible)) fail(`${type.id} / 시드 ${seed}: 잘못된 값이 노출됩니다.`);
         if (String(generated.answer) !== expected) fail(`${type.id} / 시드 ${seed}: 정답 ${JSON.stringify(generated.answer)}가 계약 ${JSON.stringify(expected)}와 다릅니다.`);
         if (!generated.prompt.includes(itemId(type.sourceItemId))) fail(`${type.id} / 시드 ${seed}: 원문 ID 표식이 없습니다.`);
-        auditRegularPolygonAngleMetadata(type, name => [...visible.matchAll(new RegExp(`\\b${name}\\s*=\\s*["']([^"']+)["']`, "g"))].map(match => match[1]), `${type.id} / 시드 ${seed}`);
+        if (pooled && (generated.generationMode !== "fixed-verified-pool" || generated.verifiedPoolIndex !== pool)) fail(`${type.id} / pool ${pool}: 고정 3문항 표시가 다릅니다.`);
+        auditRegularPolygonAngleMetadata(type, name => [...visible.matchAll(new RegExp(`\\b${name}\\s*=\\s*["']([^"']+)["']`, "g"))].map(match => match[1]), `${type.id} / 시드 ${seed}`, pool ? poolAngleContracts.get(`${type.variant}:${pool}`) : undefined);
         const svgTags = [...visible.matchAll(/<svg\b([^>]*)>/g)];
         for (const match of svgTags) {
           if (!/\bviewBox\s*=\s*["'][^"']+["']/.test(match[1])) fail(`${type.id} / 시드 ${seed}: SVG viewBox가 없습니다.`);
@@ -140,6 +173,7 @@ function auditStaticGeneration() {
           if (!/data-[a-z0-9-]+\s*=\s*["'][^"']+["']/.test(match[1])) fail(`${type.id} / 시드 ${seed}: SVG 의미 메타데이터가 없습니다.`);
         }
       }
+    }
     }
   }
 }
@@ -325,10 +359,29 @@ async function pageState(page) {
   });
 }
 
-function validateQuestionState(state, type, label) {
+// 2026-11-24: 2026-11-22부터 앱(buildQuestions)은 같은 문장의 문항을 한 번만 낸다. 원문 수치가 정해진 유형처럼
+// 생성기가 만들 수 있는 서로 다른 문제 문장이 요청 수보다 적으면 그만큼만 나오므로(의도된 동작),
+// 앱과 같은 변형 규칙으로 문장 수를 세어 min(요청 수, 서로 다른 문장 수)를 기대한다.
+const expectedDistinctQuestions = (page, typeId, requested = 3) => page.evaluate(({ typeId, requested }) => {
+  const type = window.HSE_CURRICULUM.semesters.flatMap(semester => semester.units.flatMap(unit => unit.subunits.flatMap(subunit => subunit.types))).find(item => item.id === typeId);
+  if (!type) return 0;
+  const fixedPool = type.generationMode === "fixed-verified-pool";
+  const prompts = new Set();
+  for (let index = 0; index < requested; index += 1) {
+    for (let attempt = 0; attempt < 64; attempt += 1) {
+      try {
+        const candidate = window.HSE_GENERATORS.generate(type, 0, 0, (20261124 + index * 7919 + attempt * 104729) >>> 0, fixedPool ? attempt : index);
+        if (candidate?.prompt) prompts.add(candidate.prompt);
+      } catch {}
+    }
+  }
+  return Math.min(requested, prompts.size);
+}, { typeId, requested });
+
+function validateQuestionState(state, type, label, expectedCount = 3) {
   if (state.documentOverflow) fail(`${label} ${type.id}: 문서 가로 넘침`);
   if (!state.allFinite) fail(`${label} ${type.id}: undefined/null/NaN/Infinity 노출`);
-  if (state.questionCount !== 3) fail(`${label} ${type.id}: 문제 ${state.questionCount}개, 3개여야 합니다.`);
+  if (!expectedCount || state.questionCount !== expectedCount) fail(`${label} ${type.id}: 문제 ${state.questionCount}개, ${expectedCount}개(서로 다른 문장 수)여야 합니다.`);
   if (state.sourceItemIds.some(ids => ids.length !== 1 || ids[0] !== type.sourceItemId)) fail(`${label} ${type.id}: 숨은 원문 ID가 문항마다 정확히 하나가 아닙니다.`);
   state.svgStates.forEach((svg, index) => {
     if (svg.clipped) fail(`${label} ${type.id}: ${index + 1}번째 SVG 내용이 viewBox 밖으로 잘립니다. ${svg.clippedNodes.join(", ")}`);
@@ -349,7 +402,7 @@ function validateQuestionState(state, type, label) {
   auditSpecificGeometryMetadata(type, state, label);
 }
 
-async function inspectSolutions(page, type, label) {
+async function inspectSolutions(page, type, label, expectedCount = 3) {
   await page.click("#solutionTab");
   const state = await page.evaluate(() => {
     const solutions = [...document.querySelectorAll(".solution-item")];
@@ -361,10 +414,10 @@ async function inspectSolutions(page, type, label) {
       answers: solutions.map(item => item.querySelector("header strong")?.textContent?.replace(/\s+/g, " ").trim() || "")
     };
   });
-  if (state.count !== 3 || state.empty) fail(`${label} ${type.id}: 정답·풀이 ${state.count}개 또는 빈 풀이`);
+  if (state.count !== expectedCount || state.empty) fail(`${label} ${type.id}: 정답·풀이 ${state.count}개(${expectedCount}개여야 함) 또는 빈 풀이`);
   if (!state.allFinite) fail(`${label} ${type.id}: 정답·풀이에 잘못된 값이 노출됩니다.`);
-  const expected = expectedAnswers.get(type.generatorKey)?.get(type.variant);
-  if (state.answers.some(answer => answer !== expected)) fail(`${label} ${type.id}: 풀이 정답 ${JSON.stringify(state.answers)}가 계약 ${JSON.stringify(expected)}와 다릅니다.`);
+  const expected = allowedAnswers(type);
+  if (state.answers.some(answer => !expected.includes(answer))) fail(`${label} ${type.id}: 풀이 정답 ${JSON.stringify(state.answers)}가 계약 ${JSON.stringify(expected)}와 다릅니다.`);
   await page.screenshot({ path: path.join(outputDir, `${slug(type.sourceItemId)}-${label}-solution.png`), fullPage: true });
   screenshotCount += 1;
 }
@@ -403,7 +456,7 @@ async function inspectPrint(page, type) {
 }
 
 async function inspectReadyType(browser, type) {
-  const expected = expectedAnswers.get(type.generatorKey)?.get(type.variant);
+  const expected = allowedAnswers(type);
   for (const [label, viewport] of [["desktop", { width: 1280, height: 900 }], ["mobile", { width: 375, height: 812 }]]) {
     const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
     page.setDefaultTimeout(60000);
@@ -411,20 +464,21 @@ async function inspectReadyType(browser, type) {
     page.on("console", message => { if (message.type() === "error" && !message.text().includes("Failed to load resource")) fail(`${label} ${type.id}: 콘솔 오류 ${message.text()}`); });
     await page.goto(`${baseUrl}?type=${encodeURIComponent(type.id)}&review=1`, { waitUntil: "domcontentloaded", timeout: 90000 });
     await page.locator("#worksheet:not([hidden])").waitFor({ state: "visible" });
+    const expectedCount = await expectedDistinctQuestions(page, type.id);
     const state = await pageState(page);
-    validateQuestionState(state, type, label);
-    if (state.solutionAnswers.some(answer => answer !== expected)) fail(`${label} ${type.id}: 풀이 정답 ${JSON.stringify(state.solutionAnswers)}가 계약 ${JSON.stringify(expected)}와 다릅니다.`);
+    validateQuestionState(state, type, label, expectedCount);
+    if (state.solutionAnswers.some(answer => !expected.includes(answer))) fail(`${label} ${type.id}: 풀이 정답 ${JSON.stringify(state.solutionAnswers)}가 계약 ${JSON.stringify(expected)}와 다릅니다.`);
     await page.screenshot({ path: path.join(outputDir, `${slug(type.sourceItemId)}-${label}-problem.png`), fullPage: true });
     screenshotCount += 1;
     if (label === "desktop") await inspectPrint(page, type);
-    await inspectSolutions(page, type, label);
+    await inspectSolutions(page, type, label, expectedCount);
     await page.close();
   }
 }
 
-function auditRegularPolygonAngleMetadata(type, values, label) {
+function auditRegularPolygonAngleMetadata(type, values, label, poolContract) {
   if (type.generatorKey !== "regularPolygonApplication") return;
-  const contract = regularPolygonAngleContracts.get(type.variant);
+  const contract = poolContract || regularPolygonAngleContracts.get(type.variant);
   if (!contract) return;
   const compact = value => String(value).replace(/[\s,\/]/g, "");
   const has = (name, expected) => expected === true
@@ -447,6 +501,24 @@ function auditRegularPolygonAngleMetadata(type, values, label) {
   for (const [name, expected] of checks) {
     if (expected !== undefined && !has(name, expected)) fail(`${label}: ${name} 메타데이터가 독립 기하 계약과 다릅니다.`);
   }
+}
+
+async function inspectReleased(browser, type) {
+  const release = laterReleased[type.id];
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  page.setDefaultTimeout(60000);
+  page.on("pageerror", error => fail(`${type.id}: 브라우저 오류 ${error.message}`));
+  await page.goto(`${baseUrl}?type=${encodeURIComponent(type.id)}&review=1`, { waitUntil: "domcontentloaded", timeout: 90000 });
+  await page.locator("#worksheet:not([hidden])").waitFor({ state: "visible" });
+  const expectedCount = await expectedDistinctQuestions(page, type.id);
+  const state = await page.evaluate(typeId => {
+    const current = window.HSE_CURRICULUM.semesters.flatMap(semester => semester.units.flatMap(unit => unit.subunits.flatMap(subunit => subunit.types))).find(item => item.id === typeId);
+    return { generatorKey: current?.generatorKey || "", locked: Boolean(current?.reviewLocked), questions: document.querySelectorAll(".question-item").length };
+  }, type.id);
+  if (state.locked || state.generatorKey !== release.key) fail(`${type.id}: 11-22 공개 생성기(${release.key})로 열리지 않습니다 (${state.generatorKey}).`);
+  if (!expectedCount || state.questions !== expectedCount) fail(`${type.id}: 공개 유형 문제 ${state.questions}개, ${expectedCount}개여야 합니다.`);
+  console.log(`안내: ${type.id}는 2026-11-22 공개로 ${release.key} 생성기로 옮겨져 잠금 검사 대신 공개 상태만 확인했습니다.`);
+  await page.close();
 }
 
 async function inspectLocked(browser, type) {
@@ -522,7 +594,7 @@ async function inspectLocked(browser, type) {
   }
   const browser = await chromium.launch({ headless: true, executablePath: process.env.HSE_CHROMIUM_EXECUTABLE || undefined });
   for (const type of readyTypes) await inspectReadyType(browser, type);
-  for (const type of lockedTypes) await inspectLocked(browser, type);
+  for (const type of lockedTypes) await (laterReleased[type.id]?.sourceItemId === type.sourceItemId ? inspectReleased(browser, type) : inspectLocked(browser, type));
   await browser.close();
   if (failures.length) {
     console.error(`4-2 다각형 브라우저·인쇄 감사 실패: ${failures.length}건`);

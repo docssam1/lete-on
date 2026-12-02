@@ -1,0 +1,13 @@
+{
+  "evidenceSet": "mac-rebuild-20261129",
+  "note": "build.cjs로 Mac에서 만든 증거의 sha256(2026-11-29 기록, 두 번 빌드해 같음을 확인). 빌더는 이 파일을 쓰지 않고 비교만 한다. 감사는 원본 Windows 증거 해시(생성기·모델에 적힌 값) 또는 이 값을 받는다.",
+  "builtWith": { "pdftoppm": "poppler pdftoppm -png -r 216", "crop": "Pillow 11.3 RGB PNG", "pdfSha256": "69035C63AD62DED1308E490D7073C7CE01F7D9887CFE338F3D88AAC10B9A6FAE" },
+  "files": {
+    "independent-pattern-review.md": "67F4D3D20A45DDE2C60267D25458339AB9A390F3C27871B2AABDAFE67545BD91",
+    "example2-2-original.png": "05AF3F32E9F65FF7582E039BCBE6A1D904FC7050380E127FDF9B9FDCDC48C3C9",
+    "mission1-original.png": "9548077891BDDA205995EC4F6DB53166A144B796F58503ADC9DABCB9A096481B",
+    "mission3-original.png": "D0768E5DCBBE3B778F6E716905E17BD70AA15FDFA459774EFD90677AE59557A5",
+    "pdf-32-printed-34-source.png": "F476C4F44950B66DCD87139191480A92355BC820A93D0A560C44C30A665868E5",
+    "pdf-33-printed-35-source.png": "16FB4B087BAF6205BAA36AC144A450B6DA621D21C361ABD256FCF11F574B10BF"
+  }
+}

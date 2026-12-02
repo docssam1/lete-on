@@ -13,21 +13,42 @@ const clone = value => JSON.parse(JSON.stringify(value));
 const id = suffix => `6-2-u3-e2-${suffix}`;
 const canonical = cells => cells.map(cell => cell.join(",")).sort();
 const sourceFilesBefore = {};
-const evidenceDirectory = process.env.HSE_STACK_PATTERN_EVIDENCE_DIR;
-assert(evidenceDirectory && /^[EG]:[/\\]/i.test(evidenceDirectory), "Set the private E: or G: evidence directory explicitly");
+// 2026-11-29: Mac에서도 돌게 경로 규칙을 넓힘. Windows 드라이브 경로는 예전처럼 E:/G:만, 그 밖에는 저장소 밖 절대 경로만 받는다.
+// 환경변수가 없으면 HSE_EVIDENCE_ROOT/stack-pattern(audit-evidence/stack-pattern/build.cjs가 만듦).
+const { evidenceDir, isEvidencePath } = require("./audit-evidence-path.js");
+const evidenceDirectory = evidenceDir("HSE_STACK_PATTERN_EVIDENCE_DIR","stack-pattern");
+assert(evidenceDirectory && (/^[A-Za-z]:[/\\]/.test(evidenceDirectory) ? /^[EG]:[/\\]/i.test(evidenceDirectory) : isEvidencePath(evidenceDirectory)),
+  "Set the private E:/G: or outside-repository evidence directory explicitly");
 assert(!/[A-Z]:[/\\]/i.test(modelText), "Do not publish private absolute paths in the model");
+// 2026-11-29: 증거 파일은 (1) 모델에 적힌 원본 Windows 증거 해시 또는 (2) Mac 재구성 증거 해시
+// (audit-evidence/stack-pattern/expected-hashes.json, 빌더 결과를 기록한 값) 중 하나와 같아야 하고, 모든 파일이 같은 묶음이어야 한다.
+// 모델이 원본 해시를 그대로 인용하는지는 모델 값 자체로 계속 확인한다(아래 definition.source.* 검사).
+const macEvidence = JSON.parse(fs.readFileSync(path.join(__dirname,"audit-evidence","stack-pattern","expected-hashes.json"),"utf8"));
+const evidenceSets = new Set();
+const citedOriginalHashes = { "example2-2-original.png":"FFDD0604850EE125343A37D7879B7BEFD94128BE455A94BE84619E003D2D2ED0",
+  "mission1-original.png":"27910D959229ED790459CA4616EFA08A983AB9E3174BA2C30918EB8375DD437B",
+  "mission3-original.png":"606FFE5D17DFFEDED10AC6C9F59B69FD33F4974C2050506755515CC756AB5A12",
+  "independent-pattern-review.md":"8140B3E7AC8200C9F7D15BE163A293AB7272F0C18AF088955A73ACCDAAD541E1" };
 for (const definition of api.definitions) {
   for (const [name,hash] of [[definition.source.cropFile,definition.source.cropSha256],
     [definition.source.independentReportFile,definition.source.independentReportSha256]]) {
     assert.equal(path.basename(name), name);
-    const file = path.join(evidenceDirectory, name);
-    assert.equal(digest(file),hash,"Source evidence bytes must match the cited provenance");
-    sourceFilesBefore[file] = hash;
+    assert.match(hash,/^[0-9A-F]{64}$/);
+    const file = path.join(evidenceDirectory, name), actual = digest(file);
+    const set = actual === hash ? "windows-original" : actual === macEvidence.files[name] ? macEvidence.evidenceSet : null;
+    assert(set,"Source evidence bytes must match the cited provenance or the recorded Mac rebuild");
+    evidenceSets.add(set);
+    sourceFilesBefore[file] = actual;
   }
   assert.equal(definition.source.rawSourceItemId,definition.sourceItemId);
   assert.equal(definition.source.printedPage,definition.source.pdfPage+2);
   assert.equal(definition.source.pdfSha256,"69035C63AD62DED1308E490D7073C7CE01F7D9887CFE338F3D88AAC10B9A6FAE");
+  // 2026-11-29: Mac 재구성 증거로 돌 때도 모델이 인용하는 원본 Windows 증거 해시가 바뀌지 않았는지 고정값으로 확인한다.
+  assert.equal(definition.source.cropSha256,citedOriginalHashes[definition.source.cropFile]);
+  assert.equal(definition.source.independentReportSha256,citedOriginalHashes[definition.source.independentReportFile]);
 }
+assert.equal(evidenceSets.size,1,"Report and crops must come from one evidence set");
+const evidenceSet = [...evidenceSets][0];
 function deeplyFrozen(value) {
   if (value && typeof value === "object") { assert(Object.isFrozen(value)); Object.values(value).forEach(deeplyFrozen); }
 }
@@ -291,6 +312,6 @@ console.log(JSON.stringify({status:"passed",stageChecks,variants,firstSourceStat
   sourceAnswers:[{sourceItemId:example.sourceItemId,totalCubes:1000,firstLayer:76,lastLayer:4,layerDifference:72},
     {sourceItemId:mission1.sourceItemId,totalCubes:95,layers:mission1.layerCounts},
     {sourceItemId:mission3.sourceItemId,totalCubes:260,exposedFacesExcludingAllBottom:1068,numericDifference:808}],
-  sourceEvidenceUnchanged:true,protectedFilesUnchanged:true,protectedHashes:{before,after},
+  sourceEvidenceUnchanged:true,evidenceSet,protectedFilesUnchanged:true,protectedHashes:{before,after},
   generatorRegistration:false,officialAnswerVerified:false,learnerReleaseVerified:false,
   renderedFidelityVerified:false,difficultyVerified:false,unlockCount:0},null,2));

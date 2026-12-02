@@ -46,6 +46,12 @@ function contentType(file) {
 
 async function startServer() {
   const server = http.createServer((request, response) => {
+    // 2026-11-24: 생성기 계약 감사이므로 problem-hint-policy.js(쉬움 안내 문단·관계표 제거)를 끈다(HSE_KEEP_HINT_POLICY=1이면 켬).
+    if (process.env.HSE_KEEP_HINT_POLICY !== "1" && /\/problem-hint-policy\.js(?:\?|$)/.test(request.url || "")) {
+      response.writeHead(200, { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store" });
+      response.end("/* problem hint policy disabled for the generator contract audit */");
+      return;
+    }
     let file = safePath(request.url || "/");
     if (file && fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html");
     if (!file || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
@@ -287,7 +293,7 @@ function checkSemantic(state, label, variant, answerView, difficulty) {
       const sameY = (left, right) => points[left] && points[right] && Math.abs(points[left].y - points[right].y) < 0.1;
       const targetHorizontal = (state.targetEdges[index] || []).flat().some(edge => Math.abs(edge.y1 - edge.y2) < 0.1 && edge.x1 < edge.x2);
       if (!points.ㄱ || !points.ㄴ || !points.ㅊ || !points.ㅂ || !sameY("ㄷ", "ㄴ") || !sameY("ㄴ", "ㅊ")
-        || !sameY("ㄷ", "ㅈ") || !sameY("ㄹ", "ㅁ") || !sameY("ㅁ", "ㅅ") || !sameY("ㅅ", "ㅇ") || !targetHorizontal) {
+        || !sameY("ㄷ", "ㅈ") || !sameY("ㄹ", "ㅁ") || !sameY("ㅁ", "ㅅ") || !sameY("ㅅ", "ㅇ") || (answerView && !targetHorizontal)) { // 2026-11-30: 원본 문제 그림에는 ㄴㅊ 강조선이 없어 답에서만 검사
         fail(`${label}: 위 꼭짓점 ㄱ, 윗변 ㄴㅊ, 전개도 네 꼭짓점, 아래 꼭짓점 ㅂ 또는 수평 ㄴㅊ가 원본과 다릅니다 (${JSON.stringify({ points, targetEdges: (state.targetEdges[index] || []).flat() })}).`);
       }
       if (!answerView && (/공통\s*높이|data-common-height="\d+"/.test(markup + visibleText) || /높이\s*\d+\s*cm/.test(visibleText))) {
@@ -331,7 +337,7 @@ function checkSemantic(state, label, variant, answerView, difficulty) {
         fail(`${label}: 문제 그림에 계산할 짧은 밑변 또는 각기둥 높이가 노출되었습니다.`);
       }
       if (answerView && (!model.shortBase || !model.prismHeight || !markup.includes("source61-trapezoid-short-edge is-solved") || !markup.includes("source61-trapezoid-face-ga is-solved"))) {
-        fail(`${label}: 답 그림에서 짧은 밑변과 (가), 각기둥 높이를 함께 확인할 수 없습니다.`);
+        fail(`${label}: 답 그림에서 짧은 밑변과 ㉮, 각기둥 높이를 함께 확인할 수 없습니다.`);
       }
     }
     if (variant === 6) {
@@ -357,7 +363,7 @@ function compareNetShapes(problem, answer, label) {
     viewBox: value.viewBox,
     polygonCount: value.polygons.length,
     rectangleCount: value.rectangles.length,
-    targetCount: value.target.length,
+    // 2026-11-30: ㄴㅊ 강조선은 답 그림에만 있으므로 문제·답 비교에서 뺀다.
     pointOrder: value.pointOrder,
     areaGa: value.areaGa,
     targetEdge: value.targetEdge,

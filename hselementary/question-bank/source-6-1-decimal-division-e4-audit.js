@@ -95,7 +95,8 @@ for (let variant = 0; variant < sourceIds.length; variant += 1) {
     }
     if (variant === 7 && poolIndex === 0 && !generated.prompt.includes("1시간 48분")) fail(`${label}: 1.8시간이 시간·분으로 변환되지 않았습니다.`);
     if (variant === 4 && poolIndex === 1 && !generated.answer.includes("103.0cm")) fail(`${label}: 한 자리 정밀도 103.0 표기가 보존되지 않았습니다.`);
-    if (variant === 6 && (!problemSvg.includes("폭") || !problemSvg.includes('data-source61-e4-width-dimension="both-ends"') || (problemSvg.match(/source61-e4-arrow/g) || []).length !== 4)) fail(`${label}: 공원 폭의 양끝 치수선·화살표가 없습니다.`);
+    // 원본 Mission 3: 폭은 오른쪽 변의 점선 호와 "○m"만 있고 "폭" 글귀·양끝 화살표 치수선은 없다.
+    if (variant === 6 && (problemSvg.includes("폭") || !problemSvg.includes('data-source61-e4-width-dimension="arc"') || !problemSvg.includes(`>${sourceValue(expected[0])}m</text>`))) fail(`${label}: 공원 길 폭이 원본처럼 점선 호와 길이로 표시되지 않았습니다.`);
     if (variant === 8) {
       if (!answerSvg.includes('data-source61-e4-model="unwrapped-circle-segment"') || !answerSvg.includes("source61-e4-section-highlight") || answerSvg.includes('cx="180" cy="100"') || answerSvg.includes("source61-e4-circle-path")) fail(`${label}: 펼친 원형 길의 실제 이동 구간 표시가 없습니다.`);
     }
