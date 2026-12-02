@@ -35,7 +35,12 @@ function renderOutlook(answers,preferences,fields,standard,currentRows){
  const schoolContextRank=grade>=10?order.indexOf('공통수학1')-1:grade>=7?order.indexOf('중1-1')-1:grade>=5?order.indexOf('5-1')-1:grade>=1?0:-1;
  const rank=confirmedRank>=0?confirmedRank:schoolContextRank;
  const next=current?.next;
- const cards=[{kind:'current',label:'현재',title:current?.current||(preferences.notStarted?'수학 공부 시작 전':'현재 진도 확인 중')}];
+ const learner=global.PlannerIntake.learnerChoice(answers,fields);
+ const learnerName=global.PlannerIntake.learnerOptions(answers,fields).find(([value])=>value===learner)?.[1];
+ const axis=current?.axis==='thinking'?'comp':current?.axis;
+ const match=standard.levelMatches?.[axis];
+ const axisName=current?.axis==='school'?'교과':labels[current?.axis];
+ const cards=[{kind:'current',label:learnerName?learnerName+' · 현재':'현재',title:current?.current||(preferences.notStarted?'수학 공부 시작 전':'현재 진도 확인 중'),detail:match?'가까운 '+axisName+' 예시 '+match:''}];
  if(next)cards.push({kind:'next',label:current.axis==='school'?'다음 교과':labels[current.axis]+' 다음 과정',title:courseTitle(next.title),date:projectedStart(standard,fields,next.start)});
  else if(current?.axis==='thinking'&&preferences.thinkingStage)cards.push({kind:'next',label:'다음 과정',title:'킨더팩토',detail:'언어·수감각 활동이 익숙해지면 시작해요.'});
  for(const [key,title,detail] of schoolSteps){
@@ -55,24 +60,37 @@ function preparationCard(id,title,on,guidance,link,label){
  return `<section class="parent-preparation" data-parent-preparation="${id}"><header><h3>${title}</h3><label class="parent-support-toggle"><input type="checkbox" role="switch" aria-label="${title}" data-parent-support="${id}"${on?' checked':''}><span data-preparation-status>${on?'켜짐':'꺼짐'}</span></label></header><div data-preparation-plan${on?'':' hidden'}><p>${esc(guidance)}</p><a href="planner.html?academy=${link}" target="_blank" rel="noopener" aria-label="${label} · 새 탭">${label}</a></div></section>`;
 }
 
+function preparationCourse(answers,fields){
+ const course=answers.schoolCourse;
+ if(['elem','mid','high'].includes(course))return course;
+ const grade=Number(global.PlannerIntake.gradeChoice(answers,fields));
+ if(answers.deepCourse==='high'||answers.calc==='high'||grade>=10)return 'high';
+ const calc=answers.calc==='advanced'?global.Planner.CALC[Number(answers.calcExact)]?.[0]:answers.calc;
+ return answers.deepCourse==='mid'||/중학(?:연산|도형)/.test(calc||'')||grade>=7?'mid':'elem';
+}
+
 function renderPreparation(answers,preferences,fields,standard){
  if(fields.internationalCalendar||answers.schoolCourse==='foreign')return '';
- const middle=['mid','high'].includes(answers.schoolCourse);
+ const course=preparationCourse(answers,fields),middle=course!=='elem',high=course==='high';
  const thinking=standard.lanes.find(lane=>lane.id==='thinking'&&lane.status==='known'&&!preferences.academyReports.thinking);
  const beginner=!middle&&thinking?.blocks.find(block=>/^1031 초급/.test(block.title)&&!block.continues&&!block.endClipped);
  const date=beginner&&projectedStart(standard,fields,Math.ceil(beginner.end));
  const guidance=middle?'배운 중등 대수·함수·기하를 낯선 문제에도 써 볼 수 있는지 확인해요.':date?
   '1031 초급을 마치는 예상 시점에 맞춰, '+date+'부터 조건 해석과 풀이 설명을 점검해요.':
   '1031 초급을 마친 뒤, 낯선 문제의 조건을 정리하고 풀이를 설명할 수 있는지 확인해요.';
- const high=answers.schoolCourse==='high';
  const school=standard.lanes.find(lane=>lane.id==='school'&&lane.status==='known'&&!preferences.academyReports.school);
  const reviewStage=middle?'중3-2':'6-2';
  const review=!high&&school?.blocks.find(block=>block.stage===reviewStage&&!block.continues&&!block.endClipped);
- const reviewDate=review&&projectedStart(standard,fields,Math.ceil(review.end));
- const nuteScope=high?'지금 배우는 고등 과목의 대표 유형을 풀어 보고, 막히는 부분은 연결된 중등 개념부터 짚어 봐요.':
+ const reviewDate=review&&projectedStart(standard,fields,review.end);
+ const reviewComplete=!preferences.academyReports.school&&answers.schoolStatus==='done'&&(
+  answers.schoolCourse==='elem'&&answers.school==='6-2'||
+  answers.schoolCourse==='mid'&&global.Planner.MID[Number(answers.schoolExact)-14]==='중3-2'
+ );
+ const nuteScope=high?'고등 과정의 누적 점검을 준비한다면, 현재 과목의 대표 유형을 풀어 보고 막히는 부분은 연결된 중등 개념부터 짚어 봐요.':
   middle?'공통수학 시작을 앞두고 중등 대수·함수·기하에서 배운 내용을 고르게 풀어 봐요.':
   '중등 수학 시작을 앞두고 초5·6 교과의 개념과 응용, 연산을 고르게 풀어 봐요.';
- const nuteGuidance=reviewDate?reviewDate+'부터 점검해 볼 수 있어요. '+nuteScope:nuteScope;
+ const nuteGuidance=reviewComplete?'지금까지 배운 범위부터 점검해 볼 수 있어요. '+nuteScope:
+  reviewDate?reviewDate+'쯤 '+reviewStage+' 과정을 마친 뒤 점검해 봐요. '+nuteScope:nuteScope;
  return '<div class="parent-preparation-options">'+
   preparationCard('hwangso','황소 대비',preferences.enabled.hwangso,guidance,'academy-hwangso','생각하는 황소 준비 안내')+
   preparationCard('nute','누테 대비',preferences.enabled.nute,nuteGuidance,middle?'cumulative-middle':'nute','누테 준비 안내')+'</div>';
@@ -134,10 +152,10 @@ function render(answers,fields,standard,{studyAction=false}={}){
 function references(answers,fields={}, {hwangsoLink=true}={}){
  const intake=global.PlannerIntake;
  const selected=intake.learnerChoice(answers,fields);
- const learner=/^[1-6]$/.test(selected)?'grade:'+selected:/^pre:[4-7]$/.test(selected)?selected:'';
+ const learner=/^[1-9]$/.test(selected)?'grade:'+selected:/^pre:[4-7]$/.test(selected)?selected:'';
  const month=Number(fields.mon)||new Date().getMonth()+1;
  const link=(href,label)=>`<a href="${esc(href)}" target="_blank" rel="noopener" aria-label="${esc(label+' · 새 탭')}">${esc(label)}</a>`;
- return `<div class="parent-plan-options"><details class="parent-plan-routes"><summary>목표별 로드맵 보기</summary><ul><li>${link('planner.html?senior=premier-cohort','프리미어·필즈 S 합격생 사례')}</li>${hwangsoLink&&global.PlannerParentFlow.preferences(answers.parentFlow).enabled.hwangso?`<li>${link('planner.html?academy=academy-hwangso','생각하는 황소 준비')}</li>`:''}<li><strong>이과 최상위권</strong><div>${link('planner.html?guest=1&goal=contest','KMO')}${link('planner.html?guest=1&goal=giftedSchool','영재학교')}${link('planner.html?guest=1&goal=scienceHigh','과학고')}${link('planner.html?admissions=private','자사고')}</div></li></ul></details><details id="levelGuide" class="level-guide" data-level-guide-load><summary>진도 비교 기준 보기</summary><div data-planner-level-guide-content data-learner="${esc(learner)}" data-month="${esc(month)}"></div></details></div>`;
+ return `<div class="parent-plan-options"><details class="parent-plan-routes"><summary>목표별 로드맵 보기</summary><ul><li>${link('planner.html?senior=premier-cohort','프리미어·필즈 S 합격생 사례')}</li>${hwangsoLink&&global.PlannerParentFlow.preferences(answers.parentFlow).enabled.hwangso?`<li>${link('planner.html?academy=academy-hwangso','생각하는 황소 준비')}</li>`:''}<li><strong>이과 최상위권</strong><div>${link('planner.html?guest=1&goal=contest','KMO')}${link('planner.html?guest=1&goal=giftedSchool','영재학교')}${link('planner.html?guest=1&goal=scienceHigh','과학고')}${link('planner.html?admissions=private','자사고')}</div></li></ul></details><details id="levelGuide" class="level-guide" data-level-guide-load><summary>유아·초등·중등 레벨 비교</summary><div data-planner-level-guide-content data-learner="${esc(learner)}" data-month="${esc(month)}"></div></details></div>`;
 }
 
 global.PlannerParentOverview=Object.freeze({render,references});

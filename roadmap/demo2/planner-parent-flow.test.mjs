@@ -318,3 +318,30 @@ test('the long roadmap starts from current study and shows projected milestones 
  assert.match(young,/초등팩토1[\s\S]+초등 교과 시작[\s\S]+고등 공통수학 시작/);
  assert.doesNotMatch(young,/고등 공통수학 시작<\/strong><small/);
 });
+
+test('the outlook identifies the child by age or grade and the reference guide uses their actual school year',()=>{
+ const fixtures=[
+  [{grade:'pre',age:'5',thinking:{book:'초등팩토1'}},'5세','pre:5'],
+  [{grade:'3',school:{stage:'e:3-2',book:'디딤돌 응용'}},'초3','grade:3'],
+  [{grade:'7',school:{stage:'m:14',book:'개념원리'}},'중1','grade:7'],
+ ];
+ const overview=w.PlannerParentOverview;
+ for(const [input,label,learner] of fixtures){
+  const a=F.build(input),f={...fields,grade:input.grade},m=w.PlannerStandard.model(a,f);
+  assert.ok(overview.render(a,f,m).includes('>'+label+' · 현재</small>'));
+  assert.ok(overview.references(a,f).includes('data-learner="'+learner+'"'));
+ }
+});
+
+test('a middle-school calculation record and a near-term transition each get the relevant preparation guidance',()=>{
+ const overview=w.PlannerParentOverview,f={...fields,grade:'7'};
+ const calcOnly=F.build({grade:'7',calc:{book:'기적의 중학연산 1AB'}});
+ const calcHtml=overview.render(calcOnly,f,w.PlannerStandard.model(calcOnly,f));
+ assert.match(calcHtml,/공통수학 시작을 앞두고 중등 대수/);
+ assert.doesNotMatch(calcHtml,/중등 수학 시작을 앞두고 초5·6/);
+ const next=F.build({grade:'9',school:{stage:'m:19',book:'개념원리',range:'5/6단원'}});
+ const nf={...f,grade:'9'},html=overview.render(next,nf,w.PlannerStandard.model(next,nf));
+ assert.match(html,/2026년 11월쯤 중3-2 과정을 마친 뒤/);
+ next.schoolStatus='done';
+ assert.match(overview.render(next,nf,w.PlannerStandard.model(next,nf)),/지금까지 배운 범위부터 점검/);
+});

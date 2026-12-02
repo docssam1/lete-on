@@ -220,8 +220,14 @@ function model(answers={},fields={},options={}){
  if(supplementEnabled)assumptions.push('문제해결의 길잡이와 소마 도형 중 수업과 겹치지 않는 내용을 꾸준히 병행합니다. 표시 범위는 병행할 시기이며 한 권의 이수 기간이 아닙니다. 현재 단계와 풀이를 보고 조정합니다.');
  // The long view uses the anchored reference sequence beyond the editable calendar.
  const longSchoolStages=fullSchool.filter(block=>block.stage).map(({stage,start})=>({stage,start}));
+ const levelMatches={};
+ for(const axis of c.axes.filter(item=>item.ready&&item.stage)){
+  const closest=G.referenceForAxis(c,axis.id);
+  const comparison=c.levels.find(level=>level.id===closest)?.axes.find(item=>item.id===axis.id);
+  if(comparison?.referenceStage===axis.stage)levelMatches[axis.id]=closest;
+ }
  const composition=['교과',...(thinking.status==='known'||pattern==='thinking'?['사고력']:[]),...(independentDepth||pattern==='deep'||deep.blocks.some(b=>b.highPhase)?['심화']:[]),'연산'].join(' · ');
- return{ready,pattern,composition,highReadyAt,highWarnings,independentDepth,depthRule:depthRule?{tier:depthRule.tier,books:[...depthRule.books],title:depthRule.title}:null,depthRuleNote,scienceAnchor,level:c.best||null,levelLabel:c.best?G.levelLabel(c,c.best):'현재 학습에서 시작',band,lanes,months,stages,longSchoolStages,now:c.now,horizon:LIMIT,sequential,calcPlan,supplementEligible,supplementChoice,supplementEnabled,supplements,assumptions,partial:lanes.some(l=>!l.blocks.length),reason:ready?'':school.note||'현재 교과와 진도를 선택하면 표준 계획을 먼저 보여드립니다.'};
+ return{ready,pattern,composition,highReadyAt,highWarnings,independentDepth,depthRule:depthRule?{tier:depthRule.tier,books:[...depthRule.books],title:depthRule.title}:null,depthRuleNote,scienceAnchor,level:c.best||null,levelLabel:c.best?G.levelLabel(c,c.best):'현재 학습에서 시작',band,lanes,months,stages,longSchoolStages,levelMatches,now:c.now,horizon:LIMIT,sequential,calcPlan,supplementEligible,supplementChoice,supplementEnabled,supplements,assumptions,partial:lanes.some(l=>!l.blocks.length),reason:ready?'':school.note||'현재 교과와 진도를 선택하면 표준 계획을 먼저 보여드립니다.'};
 }
 function period(m,b){const start=monthAt({year:m.months[0]?.year,mon:m.months[0]?.month},Math.floor(b.start)),end=monthAt({year:m.months[0]?.year,mon:m.months[0]?.month},Math.max(0,Math.ceil(b.end)-1));return start.label+(start.label===end.label?'':' – '+(start.year===end.year?end.month+'월':end.label));}
 function renderSummary(m){return`<div class="standard-summary"><div><small>현재 공부에서 이어지는 표준 계획</small><strong>${esc(m.composition)}</strong></div><span>${esc(m.levelLabel)}</span>${Object.keys(m.highReadyAt||{}).length?'<button type="button" data-high-study-open>고등 개념·쎈·심화</button>':''}</div>`;}
