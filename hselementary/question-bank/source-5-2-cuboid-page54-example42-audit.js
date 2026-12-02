@@ -18,7 +18,8 @@ const api = { names: [], generatorKey: () => "legacy", generate: () => null };
 source.install({ HSE_GENERATORS: api });
 assert.equal(api.generatorKey(type), source.definition.generatorKey);
 assert.equal(api.generate(type, 0, 0, 0, 0).answer, item.answer);
-assert.equal(api.generate(type, 0, 0, 0, 1), null);
+assert.equal(api.generate(type, 0, 0, 0, 3), null);
 assert.equal(api.generate({ ...type, reviewLocked: true }, 0, 0, 0, 0), null);
 assert.equal(api.generate({ ...type, sourceVerified: false }, 0, 0, 0, 0), null);
 console.log("5-2 U5 p.54 Example 4-2 source views, 24 proper rotations, unique opposite pairs, fixed pool, and lock audit passed.");
+// 2026-12-02 원문 유형에 변형 문항(pool 1·2)을 더해 3문항이 되었으므로, "없는 변형" 확인은 variant 3(네 번째)으로 하고 검증 문항 수는 3으로 본다.

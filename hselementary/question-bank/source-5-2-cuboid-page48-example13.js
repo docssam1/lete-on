@@ -75,7 +75,14 @@
     return `<svg class="source52-p48e13-diagram" viewBox="65 -2 600 350" role="img" aria-label="가로 7cm, 세로 5cm, 높이 3cm인 직육면체를 밑면의 두 방향으로 잘라 네 개의 직육면체로 나눈 그림" xmlns="http://www.w3.org/2000/svg"><g class="source52-p48e13-solid">${outer}${cuts}</g><g class="source52-p48e13-dimensions">${dimensionLines}${arrows}${label(285,302,"7cm")}${label(548,250,"5cm")}${label(612,100,"3cm")}</g></svg>`;
   }
 
-  function makeQuestion() {
+  // VARIANTS-BEGIN
+// 2026-12-02 같은 구조의 변형 문항(pool 1·2). pool 0은 원문 그대로이고 답은 scratchpad 검산 스크립트로 독립 계산했다.
+const relabel=(svg,w,d,h)=>svg.replace('가로 7cm, 세로 5cm, 높이 3cm',`가로 ${w}cm, 세로 ${d}cm, 높이 ${h}cm`).replace('>7cm<',`>${w}cm<`).replace('>5cm<',`>${d}cm<`).replace('>3cm<',`>${h}cm<`);
+const variantOf=(w,d,h)=>{const sw=2*w,sd=2*d,sh=4*h,t=4*(sw+sd+sh);return {answer:`${t}cm`,prompt:`<p>가로, 세로, 높이가 각각 ${w}cm, ${d}cm, ${h}cm인 직육면체를 그림과 같이 네 개의 작은 직육면체로 잘랐다. 네 개의 직육면체에 있는 모서리의 길이를 모두 더하면 몇 cm인가?</p>${relabel(diagram(),w,d,h)}`,solution:`<p>절단 위치가 달라도 네 조각의 가로 길이 합은 원래 가로의 두 배, 세로 길이 합은 원래 세로의 두 배입니다.</p><ol><li>네 조각에서 가로 길이의 합은 2×${w}=${sw}cm입니다.</li><li>세로 길이의 합은 2×${d}=${sd}cm이고, 높이 길이의 합은 4×${h}=${sh}cm입니다.</li><li>직육면체 한 개의 모서리 길이 합은 가로·세로·높이 합의 4배입니다. 따라서 네 조각의 모서리 길이 합은 <strong>4×(${sw}+${sd}+${sh})=${t}cm</strong>입니다.</li></ol><p class="source52-p48e13-final-answer">답: ${t}cm</p>`};};
+const VARIANTS=Object.freeze([variantOf(14,10,6),variantOf(9,6,4)]);
+function makeQuestion(pool=0){const q=makeQuestion0();if(!Number.isInteger(pool)||pool<0||pool>2)return null;if(!pool)return Object.freeze({...q,verifiedVariantCount:3,verifiedVariantTarget:3});const v=VARIANTS[pool-1],open=t=>t.slice(0,t.indexOf('>')+1);return Object.freeze({...q,prompt:open(q.prompt).replace('data-pool-index="0"',`data-pool-index="${pool}"`)+v.prompt+'</div>',solution:open(q.solution)+v.solution+'</div>',answer:v.answer,answerVisual:v.answerVisual===undefined?q.answerVisual:v.answerVisual,answerModel:v.answerModel||q.answerModel,variant:pool,variantIndex:pool,poolIndex:pool,verifiedPoolIndex:pool,verifiedVariantId:`${q.sourceItemId}:v${pool}`,verifiedVariantCount:3,verifiedVariantTarget:3});}
+// VARIANTS-END
+function makeQuestion0() {
     const answerModel = verifyModel();
     const prompt = `<div class="source52-p48e13-question" data-source-item-id="${sourceItemId}" data-pool-index="0"><p>가로, 세로, 높이가 각각 7cm, 5cm, 3cm인 직육면체를 그림과 같이 네 개의 작은 직육면체로 잘랐다. 네 개의 직육면체에 있는 모서리의 길이를 모두 더하면 몇 cm인가?</p>${diagram()}</div>`;
     const solution = `<div class="source52-p48e13-solution" data-source-answer="${sourceItemId}"><p>절단 위치가 달라도 네 조각의 가로 길이 합은 원래 가로의 두 배, 세로 길이 합은 원래 세로의 두 배입니다.</p><ol><li>네 조각에서 가로 길이의 합은 2×7=14cm입니다.</li><li>세로 길이의 합은 2×5=10cm이고, 높이 길이의 합은 4×3=12cm입니다.</li><li>직육면체 한 개의 모서리 길이 합은 가로·세로·높이 합의 4배입니다. 따라서 네 조각의 모서리 길이 합은 <strong>4×(14+10+12)=144cm</strong>입니다.</li></ol><p class="source52-p48e13-final-answer">답: 144cm</p></div>`;
@@ -96,7 +103,7 @@
       ? (type.id === sourceItemId || type.id === "5-2-u5-t1-3") && type.sourceItemId === sourceItemId && type.generatorKey === generatorKey && type.reviewLocked === false && type.sourceVerified === true ? generatorKey : ""
       : previousKey(type);
     api.generate = (type, rank, difficulty, seed, variant = 0) => matches(type)
-      ? api.generatorKey(type) && Number(variant) === 0 ? makeQuestion() : null
+      ? api.generatorKey(type) && [0,1,2].includes(Number(variant)) ? makeQuestion(Number(variant)) : null
       : previousGenerate(type, rank, difficulty, seed, variant);
     if (Array.isArray(api.names) && !api.names.includes(generatorKey)) api.names.push(generatorKey);
     Object.defineProperty(api, "__source52P48E13Installed", { value: true });
