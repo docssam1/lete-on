@@ -6,7 +6,7 @@ import { figure } from "../proof-board.js?v=20261115c";
 import { THREE, createStage, aimCamera, blendShot } from "./film-engine.js?v=20261128u";
 import { createFigure3D } from "./figure3d.js?v=20261128y";
 import { $, makeOverlay, startFilm, clamp, seg, ease, easeOut, lerp } from "./film-kit.js?v=20261128u";
-import { buildProofFilm, PROOF_BOOKS, PROOF_TAGS, CUSTOM_FILMS } from "./proof-film-script.js?v=20261202a";
+import { buildProofFilm, PROOF_BOOKS, PROOF_TAGS, CUSTOM_FILMS } from "./proof-film-script.js?v=20261202c";
 
 const q = new URLSearchParams(location.search);
 const book = PROOF_TAGS[q.get("book")] ? q.get("book") : "g1";
@@ -17,7 +17,7 @@ const F = buildProofFilm(book, proof);
 const W = proof.width || 640, H = proof.height || 440;
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 document.title = `${proof.title} · 개념 영상`;
-$("kick").textContent = `${book === "c3" ? "3과정" : `2과정 ${book.toUpperCase()}`} · ${String(proof.unit).split("·")[0].trim()}`;
+$("kick").textContent = `${book === "c3" || book === "c3a" ? "3과정" : `2과정 ${book.toUpperCase()}`} · ${String(proof.unit).split("·")[0].trim()}`;
 $("titleText").textContent = proof.title;
 
 // ── 겹치는 카드(시각은 시간표에서) ──

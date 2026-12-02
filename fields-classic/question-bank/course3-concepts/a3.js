@@ -50,7 +50,7 @@ export const PACKS = {
   "0/1": [{
     id: "concentration", title: "그림과 식으로 푸는 농도 문제",
     recall: { figure: figMix, text: "농도(%) = 소금의 양 ÷ 소금물의 양 × 100이에요.", ask: "10% 소금물 200g에 들어 있는 소금은?", options: ["20g", "10g", "2g"], answer: 0, why: "200 × 10/100 = 20이에요.", hint: "소금물 × 농도 ÷ 100" },
-    explore: [["drill", "concentration", "그림과 식으로 푸는 농도 문제 연습"]], proofs: [],
+    explore: [["drill", "concentration", "그림과 식으로 푸는 농도 문제 연습"]], proofs: [["c3a/lever-balance", "지렛대로 보는 합친 평균"]],
     summary: {
       figure: figMix,
       terms: [["소금의 양", "소금물의 양 × 농도 ÷ 100"]],
@@ -71,7 +71,7 @@ export const PACKS = {
   "0/2": [{
     id: "pass-average", title: "평균과 학생 수 — 지렛대로 보기",
     recall: { figure: figLever, text: "평균 × 사람 수 = 점수의 합이에요.", ask: "평균 70점인 4명의 점수 합은?", options: ["280점", "74점", "17.5점"], answer: 0, why: "70 × 4 = 280이에요.", hint: "평균 × 사람 수" },
-    explore: [["drill", "pass-average", "평균과 학생 수 — 지렛대로 보기 연습"]], proofs: [],
+    explore: [["drill", "pass-average", "평균과 학생 수 — 지렛대로 보기 연습"]], proofs: [["c3a/lever-balance", "지렛대로 보는 합친 평균"]],
     summary: {
       figure: figLever,
       terms: [["전체 평균", "두 무리의 평균 사이 어딘가 — 사람이 많은 쪽에 가깝다"]],
@@ -175,7 +175,7 @@ export const PACKS = {
   "1/3": [{
     id: "relative-speed", title: "상대속도",
     recall: { figure: figChase, text: "두 사람이 마주 보고 걸으면 1분마다 두 빠르기의 합만큼 가까워져요.", ask: "1분에 60m, 80m로 마주 보고 걸으면 1분에 몇 m씩 가까워질까요?", options: ["140m", "20m", "70m"], answer: 0, why: "60 + 80 = 140이에요.", hint: "합" },
-    explore: [["drill", "relative-speed", "상대속도 연습"]], proofs: [],
+    explore: [["drill", "relative-speed", "상대속도 연습"]], proofs: [["c3a/catch-up", "같은 방향 따라잡기"]],
     summary: {
       figure: figChase,
       terms: [["상대속도", "한쪽에서 볼 때 다른 쪽이 다가오는(멀어지는) 빠르기"]],
@@ -259,7 +259,7 @@ export const PACKS = {
   "2/3": [{
     id: "work-rate", title: "일의 양과 최소공배수",
     recall: { figure: figWork, text: "혼자 6시간 걸리는 일은 한 시간에 전체의 1/6만큼 해요.", ask: "혼자 4시간 걸리는 일, 한 시간에 하는 양은?", options: ["1/4", "4", "1/3"], answer: 0, why: "전체 1을 4시간에 나눠 해요.", hint: "1 ÷ 4" },
-    explore: [["lab", "c3-work", "칸으로 세는 일의 양"]], proofs: [],
+    explore: [["lab", "c3-work", "칸으로 세는 일의 양"]], proofs: [["c3a/work-lcm", "전체를 최소공배수로"]],
     summary: {
       figure: figWork,
       terms: [["일의 양", "전체를 걸린 시간들의 최소공배수로 두면 자연수로 셀 수 있다"]],
@@ -280,7 +280,7 @@ export const PACKS = {
   "2/4": [{
     id: "clock-angle", title: "시침과 분침이 이루는 각",
     recall: { figure: figClock, text: "시계 한 바퀴는 360°, 숫자 한 칸은 30°예요.", ask: "3시 정각에 두 바늘이 이루는 각은?", options: ["90°", "30°", "180°"], answer: 0, why: "숫자 세 칸이라 30 × 3 = 90이에요.", hint: "칸 × 30°" },
-    explore: [["lab", "clock", "시계 바늘 각"]], proofs: [],
+    explore: [["lab", "clock", "시계 바늘 각"]], proofs: [["g1/clock-angle", "시계 바늘이 이루는 각"]],
     summary: {
       figure: figClock,
       terms: [["따라잡는 빠르기", "분침과 시침의 속력 차 11/2°(1분에)"]],

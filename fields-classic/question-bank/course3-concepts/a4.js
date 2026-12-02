@@ -28,7 +28,7 @@ export const PACKS = {
   "0/1": [{
     id: "fibonacci", title: "계단 오르기와 피보나치 수열",
     recall: { figure: figStairs, text: "한 칸 또는 두 칸씩 오르면 셋째 칸까지는 (1, 1, 1), (1, 2), (2, 1) — 3가지예요.", ask: "둘째 칸까지 오르는 방법은?", options: ["2가지", "1가지", "3가지"], answer: 0, why: "(1, 1)과 (2)예요.", hint: "한 칸 두 번, 두 칸 한 번" },
-    explore: [["drill", "fibonacci", "계단 오르기와 피보나치 수열 연습"]], proofs: [],
+    explore: [["drill", "fibonacci", "계단 오르기와 피보나치 수열 연습"]], proofs: [["c3a/fib-stairs", "계단 오르기와 앞의 두 수의 합"]],
     summary: {
       figure: figStairs,
       terms: [["피보나치 수열", "앞의 두 수를 더해 다음 수를 만드는 수열 1, 1, 2, 3, 5, 8, …"]],
@@ -49,7 +49,7 @@ export const PACKS = {
   "0/2": [{
     id: "hanoi", title: "하노이 탑과 2배씩 느는 수의 합",
     recall: { figure: figHanoi, text: "원판 1개는 1번, 2개는 3번 옮기면 다른 기둥으로 옮길 수 있어요.", ask: "1 + 2 + 4의 값은?", options: ["7", "8", "6"], answer: 0, why: "1 + 2 + 4 = 7이에요.", hint: "차례로 더하기" },
-    explore: [["drill", "hanoi", "하노이 탑과 2배씩 느는 수의 합 연습"]], proofs: [],
+    explore: [["drill", "hanoi", "하노이 탑과 2배씩 느는 수의 합 연습"]], proofs: [["c3a/doubling-sum", "2배씩 느는 수의 합"]],
     summary: {
       figure: figHanoi,
       terms: [["하노이 탑", "큰 원판을 작은 원판 위에 놓지 않고 한 번에 하나씩 옮기는 놀이"]],
@@ -70,7 +70,7 @@ export const PACKS = {
   "0/3": [{
     id: "unit-fraction", title: "단위분수와 부분분수",
     recall: { figure: figUnit, text: "분자가 1인 분수를 단위분수라고 해요.", ask: "1/2 − 1/3은?", options: ["1/6", "1/5", "1/1"], answer: 0, why: "3/6 − 2/6 = 1/6이에요.", hint: "통분" },
-    explore: [["drill", "unit-fraction", "단위분수와 부분분수 연습"]], proofs: [],
+    explore: [["drill", "unit-fraction", "단위분수와 부분분수 연습"]], proofs: [["a5/telescoping", "부분분수로 나누면 가운데가 지워진다"]],
     summary: {
       figure: figUnit,
       terms: [["단위분수", "분자가 1인 분수"], ["부분분수", "1/(n(n + 1))을 1/n − 1/(n + 1)처럼 두 분수의 차로 나누기"]],
@@ -238,7 +238,7 @@ export const PACKS = {
   "3/3": [{
     id: "bisect-rectangle", title: "직사각형의 넓이를 이등분하는 직선",
     recall: { figure: figRect, text: "직사각형의 두 대각선은 서로를 이등분해요.", ask: "꼭짓점 (0, 0), (4, 0), (4, 2), (0, 2)인 직사각형의 가운데 점은?", options: ["(2, 1)", "(4, 2)", "(1, 2)"], answer: 0, why: "대각선의 한가운데예요.", hint: "가로·세로의 반" },
-    explore: [["drill", "bisect-rectangle", "직사각형의 넓이를 이등분하는 직선 연습"]], proofs: [],
+    explore: [["drill", "bisect-rectangle", "직사각형의 넓이를 이등분하는 직선 연습"]], proofs: [["c3a/rect-center", "가운데 점을 지나는 직선"]],
     summary: {
       figure: figRect,
       terms: [["가운데 점", "두 대각선이 만나는 점"]],
