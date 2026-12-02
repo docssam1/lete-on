@@ -48,6 +48,7 @@
   function roundLabel(exam) {
     const round = exam.title.includes('최종') ? '최종(마무리)' : exam.title.match(/\d+회$/)?.[0] || exam.title;
     const edition = exam.id.match(/^dp-11-([as])-(?:entry|transfer)-/i)?.[1];
+    if (edition === 'a') return `${round} A판 · 쉬운 단계`;
     return edition ? `${round} ${edition.toUpperCase()}판` : round;
   }
   function selectionForExam(id){const value=courseByExam[id];if(!value)return null;const [program,course]=value.split(':');return {program,course};}
