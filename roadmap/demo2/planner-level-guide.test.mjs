@@ -110,3 +110,49 @@ test('one level shows its real progression from preschool to middle school',()=>
  const points=[['pre:7',11],['grade:3',3],['grade:7',3]];
  for(const [learner,month]of points)assert.ok(output.innerHTML.includes(guide.describe('L7',guide.monthOf(learner,month))));
 });
+
+test('existing three- and eight-year-old profiles keep their actual age in the guide',()=>{
+ const three=guide.render({learner:'pre:3',month:6,embedded:true});
+ assert.match(three,/<option value="pre:3" selected>3세<\/option>/);
+ assert.match(three,/3세 6월 기준표에 기록된 과정이 없습니다/);
+ const eight=guide.render({learner:'pre:8',month:5,embedded:true});
+ assert.match(eight,/<option value="pre:8" selected>8세<\/option>/);
+ assert.match(eight,/<caption>8세 5월 기준<\/caption>/);
+ assert.doesNotMatch(guide.render(),/value="pre:[38]"/);
+});
+
+test('the comparison cards open on the supplied reference level and fall back to the public example',()=>{
+ const html=guide.render({learner:'grade:7',month:3,level:'L13',embedded:true});
+ assert.match(html,/<option value="L13" selected>L13<\/option>/);
+ assert.match(html,/중등 · 중1 3월<\/strong><b>중1-2 교과<\/b>/);
+ assert.match(guide.render({level:'L99'}),/<option value="L0" selected>L0<\/option>/);
+});
+
+test('the lazy guide reads a learner’s level within its own result panel',async()=>{
+ const entry=readFileSync(new URL('planner-level-guide-entry.js',import.meta.url),'utf8');
+ const content={dataset:{learner:'grade:7',month:'3'},isConnected:true};
+ const panel={
+  querySelector(selector){
+   assert.equal(selector,'.parent-outlook [data-outlook-level]');
+   return {dataset:{outlookLevel:'L13'}};
+  }
+ };
+ const disclosure={
+  open:true,
+  querySelector(){return content;},
+  closest(selector){assert.equal(selector,'.parent-draft-view,.workspace-panel');return panel;}
+ };
+ const document={
+  currentScript:{src:'https://example.test/planner-level-guide-entry.js'},
+  documentElement:{dataset:{runtimeStyle:'runtime.css'}},
+  querySelectorAll(selector){
+   return selector==='link[rel=stylesheet]'?[{href:'https://example.test/runtime.css'}]:[disclosure];
+  },
+  addEventListener(){}
+ };
+ vm.runInNewContext(entry,{URL,window:{...window,document}});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(content.dataset.guideState,'ready');
+ assert.match(content.innerHTML,/<option value="L13" selected>L13<\/option>/);
+ assert.match(content.innerHTML,/<caption>중1 3월 기준<\/caption>/);
+});
