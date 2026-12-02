@@ -238,6 +238,10 @@ const inspectLongPrint = async (browser, typeId, expectedQuestionsPerPage, failu
   await page.waitForFunction(count => document.querySelectorAll(".question-item").length === count, expectedCount, { timeout: 30000 }).catch(() => {});
   await page.emulateMedia({ media: "print" });
   const pageCounts = await page.evaluate(() => [...document.querySelectorAll("#problemView .print-page")].map(section => section.querySelectorAll(".question-item").length));
+  // 2026-12-02: t1-5·t1-8은 고정 3문항이 되어 3문항이 나온다(전에는 같은 문장 1문항뿐이라 쪽 나눔이 검사되지 않았다).
+  // #1184~#1186부터 이 단원 그래프 문항은 A4 한 장 4문항(print-page--four-up)이 설계이므로(개념탐구 2 감사와 같게) 4문항 쪽이면 쪽당 4문항으로 본다.
+  const fourUp = await page.evaluate(() => [...document.querySelectorAll("#problemView .print-page")].every(section => section.classList.contains("print-page--four-up")));
+  if (fourUp) expectedQuestionsPerPage = 4;
   const expectedPageCount = Math.ceil(expectedCount / expectedQuestionsPerPage);
   const expectedCounts = Array.from({ length: expectedPageCount }, (_, index) => Math.min(expectedQuestionsPerPage, expectedCount - index * expectedQuestionsPerPage));
   if (!expectedCount || pageCounts.join(",") !== expectedCounts.join(",")) failures.push(`A4 ${typeId}: ${expectedCount}문항 논리 페이지가 ${pageCounts.join(",")}로 나뉨 (${expectedCounts.join(",")}이어야 함)`);

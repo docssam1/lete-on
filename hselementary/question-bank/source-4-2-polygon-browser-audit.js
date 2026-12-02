@@ -55,6 +55,30 @@ const regularPolygonAngleContracts = new Map([
   [10, { angle: "54", adjacentAngle: "126", angleRays: true, markedVertex: "ㅂ" }]
 ]);
 
+// 2026-12-02: 늘 같은 문제를 내던 다각형 10유형은 고정 3문항(fixed-verified-pool)이 되었다. pool 0은 위 원문 계약 그대로,
+// pool 1·2의 답은 scratchpad var-v42/verify.py의 독립 계산(완전 탐색·좌표 계산)값이다. 화면의 3문항은 세 pool이 하나씩 나오므로
+// 풀이 정답은 이 세 값 중 하나여야 하고, 고정 3문항 정적 검사는 넘겨준 variant(0·1·2)로 pool을 골라 각 계약과 대조한다.
+const poolAnswers = new Map([
+  ["polygonDiagonals:4", ["정7각형, 정9각형", "정13각형, 정15각형"]],
+  ["polygonDiagonals:5", ["18", "15"]],
+  ["polygonDiagonals:6", ["54", "35"]],
+  ["polygonDiagonals:8", ["96", "108"]],
+  ["polygonDiagonals:9", ["정11각형, 정14각형", "정9각형, 정13각형"]],
+  ["regularPolygonApplication:5", ["112.5", "67.5"]],
+  ["tessellationCover:4", ["4", "3"]],
+  ["tessellationCover:8", ["18", "20"]],
+  ["tessellationCover:9", ["24", "8"]],
+  ["tessellationCover:10", ["13", "7"]]
+]);
+const poolAngleContracts = new Map([
+  ["5:1", { angle: "112.5", adjacentAngle: "67.5", angleRays: "V6-X,V2-X", markedVertex: true, intersectionSegments: "V6-V0;V7-V2" }],
+  ["5:2", { angle: "67.5", adjacentAngle: "112.5", angleRays: "V5-X,V7-X", markedVertex: true, intersectionSegments: "V5-V0;V7-V1" }]
+]);
+const allowedAnswers = type => {
+  const original = expectedAnswers.get(type.generatorKey)?.get(type.variant);
+  return type.generationMode === "fixed-verified-pool" ? [original, ...(poolAnswers.get(`${type.generatorKey}:${type.variant}`) || [])] : [original];
+};
+
 const generatorBySubunit = new Map([
   ["정다각형과 대각선", "polygonDiagonals"],
   ["정다각형의 활용", "regularPolygonApplication"],
@@ -121,12 +145,15 @@ function auditStaticGeneration() {
       fail(`${type.id}: 공개 유형의 독립 정답 계약이 없습니다.`);
       continue;
     }
-    const expected = answerMap.get(type.variant);
+    const pooled = type.generationMode === "fixed-verified-pool";
+    if (pooled && (type.verifiedVariantCount !== 3 || allowedAnswers(type).length !== 3)) fail(`${type.id}: 고정 3문항 표시와 독립 계산값이 맞지 않습니다.`);
+    for (const pool of pooled ? [0, 1, 2] : [null]) {
+    const expected = allowedAnswers(type)[pool || 0];
     for (const difficulty of [-1, 0, 1]) {
       for (let seed = 1; seed <= 30; seed += 1) {
         let generated;
         try {
-          generated = generatorApi.generate(type, 0, difficulty, seed, type.variant);
+          generated = generatorApi.generate(type, 0, difficulty, seed, pooled ? pool : type.variant);
           generatedCount += 1;
         } catch (error) {
           fail(`${type.id} / 난이도 ${difficulty} / 시드 ${seed}: ${error.message}`);
@@ -137,7 +164,8 @@ function auditStaticGeneration() {
         if (invalidOutputPattern.test(visible)) fail(`${type.id} / 시드 ${seed}: 잘못된 값이 노출됩니다.`);
         if (String(generated.answer) !== expected) fail(`${type.id} / 시드 ${seed}: 정답 ${JSON.stringify(generated.answer)}가 계약 ${JSON.stringify(expected)}와 다릅니다.`);
         if (!generated.prompt.includes(itemId(type.sourceItemId))) fail(`${type.id} / 시드 ${seed}: 원문 ID 표식이 없습니다.`);
-        auditRegularPolygonAngleMetadata(type, name => [...visible.matchAll(new RegExp(`\\b${name}\\s*=\\s*["']([^"']+)["']`, "g"))].map(match => match[1]), `${type.id} / 시드 ${seed}`);
+        if (pooled && (generated.generationMode !== "fixed-verified-pool" || generated.verifiedPoolIndex !== pool)) fail(`${type.id} / pool ${pool}: 고정 3문항 표시가 다릅니다.`);
+        auditRegularPolygonAngleMetadata(type, name => [...visible.matchAll(new RegExp(`\\b${name}\\s*=\\s*["']([^"']+)["']`, "g"))].map(match => match[1]), `${type.id} / 시드 ${seed}`, pool ? poolAngleContracts.get(`${type.variant}:${pool}`) : undefined);
         const svgTags = [...visible.matchAll(/<svg\b([^>]*)>/g)];
         for (const match of svgTags) {
           if (!/\bviewBox\s*=\s*["'][^"']+["']/.test(match[1])) fail(`${type.id} / 시드 ${seed}: SVG viewBox가 없습니다.`);
@@ -145,6 +173,7 @@ function auditStaticGeneration() {
           if (!/data-[a-z0-9-]+\s*=\s*["'][^"']+["']/.test(match[1])) fail(`${type.id} / 시드 ${seed}: SVG 의미 메타데이터가 없습니다.`);
         }
       }
+    }
     }
   }
 }
@@ -387,8 +416,8 @@ async function inspectSolutions(page, type, label, expectedCount = 3) {
   });
   if (state.count !== expectedCount || state.empty) fail(`${label} ${type.id}: 정답·풀이 ${state.count}개(${expectedCount}개여야 함) 또는 빈 풀이`);
   if (!state.allFinite) fail(`${label} ${type.id}: 정답·풀이에 잘못된 값이 노출됩니다.`);
-  const expected = expectedAnswers.get(type.generatorKey)?.get(type.variant);
-  if (state.answers.some(answer => answer !== expected)) fail(`${label} ${type.id}: 풀이 정답 ${JSON.stringify(state.answers)}가 계약 ${JSON.stringify(expected)}와 다릅니다.`);
+  const expected = allowedAnswers(type);
+  if (state.answers.some(answer => !expected.includes(answer))) fail(`${label} ${type.id}: 풀이 정답 ${JSON.stringify(state.answers)}가 계약 ${JSON.stringify(expected)}와 다릅니다.`);
   await page.screenshot({ path: path.join(outputDir, `${slug(type.sourceItemId)}-${label}-solution.png`), fullPage: true });
   screenshotCount += 1;
 }
@@ -427,7 +456,7 @@ async function inspectPrint(page, type) {
 }
 
 async function inspectReadyType(browser, type) {
-  const expected = expectedAnswers.get(type.generatorKey)?.get(type.variant);
+  const expected = allowedAnswers(type);
   for (const [label, viewport] of [["desktop", { width: 1280, height: 900 }], ["mobile", { width: 375, height: 812 }]]) {
     const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
     page.setDefaultTimeout(60000);
@@ -438,7 +467,7 @@ async function inspectReadyType(browser, type) {
     const expectedCount = await expectedDistinctQuestions(page, type.id);
     const state = await pageState(page);
     validateQuestionState(state, type, label, expectedCount);
-    if (state.solutionAnswers.some(answer => answer !== expected)) fail(`${label} ${type.id}: 풀이 정답 ${JSON.stringify(state.solutionAnswers)}가 계약 ${JSON.stringify(expected)}와 다릅니다.`);
+    if (state.solutionAnswers.some(answer => !expected.includes(answer))) fail(`${label} ${type.id}: 풀이 정답 ${JSON.stringify(state.solutionAnswers)}가 계약 ${JSON.stringify(expected)}와 다릅니다.`);
     await page.screenshot({ path: path.join(outputDir, `${slug(type.sourceItemId)}-${label}-problem.png`), fullPage: true });
     screenshotCount += 1;
     if (label === "desktop") await inspectPrint(page, type);
@@ -447,9 +476,9 @@ async function inspectReadyType(browser, type) {
   }
 }
 
-function auditRegularPolygonAngleMetadata(type, values, label) {
+function auditRegularPolygonAngleMetadata(type, values, label, poolContract) {
   if (type.generatorKey !== "regularPolygonApplication") return;
-  const contract = regularPolygonAngleContracts.get(type.variant);
+  const contract = poolContract || regularPolygonAngleContracts.get(type.variant);
   if (!contract) return;
   const compact = value => String(value).replace(/[\s,\/]/g, "");
   const has = (name, expected) => expected === true
