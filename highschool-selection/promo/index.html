@@ -8,7 +8,7 @@
   <meta name="description" content="생각하는황소·돌파·원수학·이든·깊은생각·생수수학의 지원 과정을 고르고, 과정별 모의고사와 진단·보완 수업 구성을 확인하세요.">
   <link rel="preload" href="./assets/fonts/pretendard-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../shared/app.css">
-  <link rel="stylesheet" href="./promo.css?v=wm-prep-guide-20261202">
+  <link rel="stylesheet" href="./promo.css?v=wm-prep-strategy-timer-20261202">
 </head>
 <body class="selection-promo" data-view="home">
   <svg class="logo-display-filters" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false"><defs><filter id="logo-paper-out" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feComponentTransfer in="SourceGraphic" result="white-channels"><feFuncR type="discrete" tableValues="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1"/><feFuncG type="discrete" tableValues="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1"/><feFuncB type="discrete" tableValues="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1"/></feComponentTransfer><feColorMatrix in="white-channels" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 1 1 0 -2" result="white-mask"/><feComposite in="SourceGraphic" in2="white-mask" operator="out"/></filter></defs></svg>
@@ -42,7 +42,7 @@
   <script src="../data/academy-engagement.js?v=final3-20261126-v1"></script>
   <script src="../data/available-mocks.js?v=final3-20261126-v1"></script>
   <script src="../data/official-exam-specs.js?v=final3-20261126-v1"></script>
-  <script src="../data/course-admissions.js?v=wm-prep-guide-20261202"></script>
+  <script src="../data/course-admissions.js?v=wm-prep-strategy-timer-20261202"></script>
   <script src="./course-navigation.js?v=final3-20261126-v1"></script>
   <script>
     'use strict';
@@ -58,6 +58,7 @@
     // These are interface colors, not academy logos or official brand colors.
     const cardColors={SH:'#64d5a2',DP:'#f7d447',WM:'#618df3',ED:'#f39bb9',DG:'#b5a0ee',SM:'#fa9a68'};
     const academyLogos={SH:'sh.png',DP:'dp.png',WM:'wm-transparent-v2.png',ED:'ed-transparent-v2.png',DG:'dg.webp',SM:'sm-transparent-v2.png'};
+    let cleanupPrepTimer=()=>{};
     function cardArt(code){
       return `<span class="choice-logo ${['DP'].includes(code)?'choice-logo-clear':''}"><img src="./assets/logos/${academyLogos[code]}" alt="" decoding="async"></span>`;
     }
@@ -117,10 +118,56 @@
     function renderPrepGuide(guide,program,course,official){
       if(!guide)return '';
       const currentSource=safeUrl(official?.sourceUrl);
-      const versionFacts=(guide.testVersions||[]).map((version,index)=>`<section class="prep-version${index===0?' is-current':''}"><h4>${esc(version.label)}</h4><dl><div><dt>문항 구성</dt><dd>${esc(version.questions)}</dd></div><div><dt>시험 시간</dt><dd>${esc(version.timing)}</dd></div><div><dt>합격 기준</dt><dd>${esc(version.cutoff)}</dd></div></dl></section>`).join('');
+      const [currentVersion,previousVersion]=guide.testVersions||[];
+      const examCount=courseExams(program.code,course.id).length;
+      const strategy=guide.strategy.map((item,index)=>`<li><span class="prep-method-number">0${index+1}</span><div><h5>${esc(item.title)}</h5><p>${esc(item.action)}</p></div></li>`).join('');
       const topics=(items)=>items.map(item=>`<li>${esc(item)}</li>`).join('');
-      const books=guide.books.map((book,index)=>`<li><span>${String(index+1).padStart(2,'0')}</span><div><b>${esc(book.title)}</b><small>${esc(book.note)}</small></div></li>`).join('');
-      return `<section class="course-prep-guide" aria-labelledby="prep-guide-title"><div class="prep-guide-heading"><div><p>첨부 안내 자료</p><h3 id="prep-guide-title">중2-1 기본반 입학 준비</h3></div><span>${esc(guide.sourceType)}</span></div><div class="prep-versions" aria-label="시험 구성 두 가지 버전">${versionFacts}</div><p class="prep-guide-update">최신 확인 기준은 2026년 10월 대치 공지의 50문항입니다. 40문항은 2026년 7월 개강 시험의 이전 형식입니다.</p><div class="prep-guide-columns"><section><h4>준비 범위</h4><div class="prep-topic-groups"><div><b>대수</b><ul>${topics(guide.algebra)}</ul></div><div><b>기하</b><ul>${topics(guide.geometry)}</ul><small>통계 제외</small></div></div></section><section><h4>교재 순서</h4><ol class="prep-book-list">${books}</ol><p class="prep-guide-footnote">교재의 문제가 그대로 출제된다는 뜻은 아닙니다.</p></section></div><section class="prep-guide-practice"><h4>연습 순서</h4><ol>${guide.practice.map((item,index)=>`<li><b>0${index+1}</b><span>${esc(item)}</span></li>`).join('')}</ol><h4>시험 당일</h4><ul>${topics(guide.testDay)}</ul></section><p class="prep-guide-after">${esc(guide.afterAdmission)}</p>${currentSource?`<a class="prep-source-link" href="${esc(currentSource)}" target="_blank" rel="noopener noreferrer">2026년 10월 대치 공식 안내 ↗<span class="sr-only">새 창</span></a>`:''}</section>`;
+      const progression=guide.courseProgression.map((item,index)=>`<li><span>${String(index+1).padStart(2,'0')}</span><div><b>${esc(item.title)}</b><small>${esc(item.duration)}</small></div></li>`).join('');
+      const previous=previousVersion?`<details class="prep-previous-format"><summary>이전 시험 형식 확인 · ${esc(previousVersion.label)}</summary><dl><div><dt>문항 구성</dt><dd>${esc(previousVersion.questions)}</dd></div><div><dt>시험 시간</dt><dd>${esc(previousVersion.timing)}</dd></div><div><dt>합격 기준</dt><dd>${esc(previousVersion.cutoff)}</dd></div></dl></details>`:'';
+      return `<section class="course-prep-guide" aria-labelledby="prep-guide-title"><header class="prep-guide-heading"><p>원수학 중2-1 기본반</p><h3 id="prep-guide-title">합격 전략</h3><p class="prep-guide-lead">대수 25문항과 기하 25문항, 각 70분 시험에 맞춰 준비하세요.</p></header><section class="prep-current-version" aria-label="최신 입학시험 기준"><div class="prep-current-main"><p>최신 확인 기준 · 2026년 10월 대치 공지</p><strong>50문항</strong><span>대수 25 · 기하 25</span></div><dl><div><dt>시험 시간</dt><dd>대수 70분 · 기하 70분</dd></div><div><dt>휴식</dt><dd>20분</dd></div><div><dt>합격 기준</dt><dd>총 35개 이상, 대수 17개 이상, 기하 15개 이상</dd></div><div><dt>풀이 검토</dt><dd>총 32개 이상</dd></div></dl></section><section class="prep-method" aria-labelledby="prep-method-title"><div class="prep-section-head"><h4 id="prep-method-title">50문항 대비 방법</h4><p>개념 점검부터 실전 시간 연습까지 이 순서로 준비하세요.</p></div><ol>${strategy}</ol></section><section class="prep-timer" data-prep-timer aria-labelledby="prep-timer-title"><div class="prep-timer-head"><div><p>실전 시간 연습</p><h4 id="prep-timer-title">대수 70분 · 휴식 20분 · 기하 70분</h4></div><span data-timer-status aria-live="polite">준비됐습니다</span></div><div class="prep-timer-body"><div class="prep-timer-current"><span data-timer-phase>대수</span><time data-timer-clock role="timer" aria-live="off" aria-label="대수 남은 시간">70:00</time><progress data-timer-progress max="4200" value="4200" aria-label="현재 영역 남은 시간"></progress></div><ol class="prep-timer-phases" aria-label="시험 시간 순서"><li class="is-active" data-timer-step="0"><b>대수</b><span>70분</span></li><li data-timer-step="1"><b>휴식</b><span>20분</span></li><li data-timer-step="2"><b>기하</b><span>70분</span></li></ol></div><div class="prep-timer-controls"><button type="button" class="prep-timer-start" data-timer-action="start">시작</button><button type="button" data-timer-action="pause" disabled>일시정지</button><button type="button" data-timer-action="reset">처음부터</button><span data-timer-message>시작을 누르면 대수 70분부터 진행합니다.</span></div></section><section class="prep-test-day"><h4>시험 당일 풀이 순서</h4><ul>${topics(guide.testDay)}</ul></section><div class="prep-guide-columns"><section><h4>시험 범위</h4><div class="prep-topic-groups"><div><b>대수</b><ul>${topics(guide.algebra)}</ul></div><div><b>기하</b><ul>${topics(guide.geometry)}</ul><small>통계 제외</small></div></div></section><section><h4>합격 후 과정</h4><ol class="prep-progression">${progression}</ol><p class="prep-progression-note">${esc(guide.progressionNote)}</p></section></div><p class="prep-mock-count">현재 공개된 원수학 중2-1 기본반 모의고사 ${examCount}회 · 1~4회와 최종회</p><a class="prep-start-link" href="#round-list-title">50문항 모의고사 회차 보기</a>${previous}${currentSource?`<a class="prep-source-link" href="${esc(currentSource)}" target="_blank" rel="noopener noreferrer">대치 공식 모집 안내 ↗<span class="sr-only">새 창</span></a>`:''}</section>`;
+    }
+    function bindPrepTimer(){
+      const root=stage.querySelector('[data-prep-timer]');
+      if(!root)return ()=>{};
+      const phases=[{name:'대수',seconds:70*60},{name:'휴식',seconds:20*60},{name:'기하',seconds:70*60}];
+      const clock=root.querySelector('[data-timer-clock]');
+      const phaseLabel=root.querySelector('[data-timer-phase]');
+      const status=root.querySelector('[data-timer-status]');
+      const message=root.querySelector('[data-timer-message]');
+      const progress=root.querySelector('[data-timer-progress]');
+      const startButton=root.querySelector('[data-timer-action="start"]');
+      const pauseButton=root.querySelector('[data-timer-action="pause"]');
+      let mode='idle',elapsedBeforeStart=0,startedAt=0,intervalId=null;
+      const totalSeconds=phases.reduce((sum,phase)=>sum+phase.seconds,0);
+      function paint(){
+        let elapsedMs=elapsedBeforeStart+(mode==='running'?Date.now()-startedAt:0);
+        let elapsedSeconds=Math.min(totalSeconds,Math.floor(elapsedMs/1000));
+        if(mode==='running'&&elapsedSeconds>=totalSeconds){mode='complete';elapsedBeforeStart=totalSeconds*1000;clearInterval(intervalId);intervalId=null;elapsedMs=elapsedBeforeStart;}
+        let passed=elapsedSeconds,index=phases.length-1,remaining=0;
+        for(let i=0;i<phases.length;i++){
+          if(passed<phases[i].seconds){index=i;remaining=phases[i].seconds-passed;break;}
+          passed-=phases[i].seconds;
+        }
+        if(mode==='complete'){index=phases.length-1;remaining=0;}
+        const phase=phases[index];
+        const minutes=String(Math.floor(remaining/60)).padStart(2,'0');
+        const seconds=String(remaining%60).padStart(2,'0');
+        phaseLabel.textContent=phase.name;
+        clock.textContent=minutes+':'+seconds;
+        clock.setAttribute('aria-label',phase.name+' 남은 시간 '+minutes+'분 '+seconds+'초');
+        progress.max=phase.seconds;progress.value=remaining;
+        status.textContent=mode==='complete'?'연습 완료':mode==='paused'?'일시정지':mode==='running'?(phase.name==='휴식'?'휴식 중':phase.name+' 풀이 중'):'준비됐습니다';
+        message.textContent=mode==='complete'?'대수와 기하 실전 연습을 마쳤습니다.':mode==='paused'?'일시정지했습니다. 계속을 누르면 이어집니다.':mode==='running'?(phase.name==='휴식'?'휴식이 끝나면 기하 시간이 자동으로 시작됩니다.':phase.name+' 시간이 끝나면 다음 단계로 넘어갑니다.'):'시작을 누르면 대수 70분부터 진행합니다.';
+        startButton.textContent=mode==='paused'?'계속':'시작';
+        startButton.disabled=mode==='running'||mode==='complete';
+        pauseButton.disabled=mode!=='running';
+        root.querySelectorAll('[data-timer-step]').forEach((step,i)=>{step.classList.toggle('is-active',i===index&&mode!=='complete');step.classList.toggle('is-complete',i<index||mode==='complete');});
+      }
+      startButton.addEventListener('click',()=>{if(mode!=='idle'&&mode!=='paused')return;mode='running';startedAt=Date.now();intervalId=setInterval(paint,250);paint();});
+      pauseButton.addEventListener('click',()=>{if(mode!=='running')return;elapsedBeforeStart+=Date.now()-startedAt;mode='paused';clearInterval(intervalId);intervalId=null;paint();});
+      root.querySelector('[data-timer-action="reset"]').addEventListener('click',()=>{clearInterval(intervalId);intervalId=null;mode='idle';elapsedBeforeStart=0;startedAt=0;paint();});
+      paint();
+      return ()=>{clearInterval(intervalId);};
     }
     function renderAdmission(program,course){
       const info=HIGHSELECT_COURSE_ADMISSIONS.forCourse(program.code,course.id);
@@ -141,6 +188,7 @@
       return `<section class="course-detail" aria-labelledby="selected-course-title"><div class="course-detail-main"><div class="course-detail-toolbar">${first&&guide?'<button class="admission-jump" type="button" data-admission-jump>모집·레벨 확인 ↓</button>':`<span>${first?'모의고사 응시 가능':guide?'모집·레벨 안내':'모의고사 준비 중'}</span>`}<a href="${route(program.code)}">과정 바꾸기</a></div><h1 id="selected-course-title" tabindex="-1">${esc(course.label)}</h1><p class="course-scope">${esc(scope)}</p>${first?`<dl class="course-specs${first.sectionMinutes?' has-section-time':''}"><div><dt>문항</dt><dd>${first.questionCount}문항</dd></div><div><dt>시험시간</dt><dd>${esc(new Set(exams.map(mockTime)).size>1?'회차별로 다름':mockTime(first))}</dd></div><div><dt>공개 회차</dt><dd>${exams.length}회</dd></div></dl>`:''}</div>${first?'':renderAdmission(program,course)}${first?`<div class="round-picker" aria-labelledby="round-list-title"><div class="small-section-head"><h2 id="round-list-title">회차를 선택하세요.</h2><span>O/X 자가채점</span></div>${roundCards(exams)}</div>`:`<div class="course-empty"><h2>이 과정의 모의고사는 준비 중입니다.</h2><a class="button" href="${route(program.code)}">다른 과정 보기</a></div>`}${first?renderAdmission(program,course):''}${basis}</section>`;
     }
     function render(){
+      cleanupPrepTimer();cleanupPrepTimer=()=>{};
       const params=new URLSearchParams(location.hash.slice(1));
       const program=engagement.programs.find(item=>item.code===params.get('academy'));
       selectedProgram=program?.code||'';
@@ -156,6 +204,7 @@
       document.getElementById('breadcrumb-name').innerHTML=course?`<a href="${route(program.code)}">${esc(program.publicName)}</a><span aria-hidden="true">/</span><span>${esc(course.label)}</span>`:esc(program.publicName);
       stage.style.setProperty('--academy-color',cardColors[program.code]);
       stage.innerHTML=academyHeader(program,course)+(course?renderCourse(program,course):courseBanners(program));
+      cleanupPrepTimer=bindPrepTimer();
       renderEvidence();
       document.querySelector('.release-note').hidden=true;
     }
