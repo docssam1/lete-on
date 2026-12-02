@@ -58,7 +58,17 @@
     </svg>`;
   }
 
-  function makeQuestion() {
+  // VARIANTS-BEGIN
+// 2026-12-02 같은 구조의 변형 문항(pool 1·2). pool 0은 원문 그대로이고 답은 scratchpad 검산 스크립트로 독립 계산했다.
+const relabel=(svg,w,d,h,loops)=>svg.replace('가로 30cm, 세로 24cm, 높이 35cm',`가로 ${w}cm, 세로 ${d}cm, 높이 ${h}cm`).replace('>30cm<',`>${w}cm<`).replace('>24cm<',`>${d}cm<`).replace('>35cm<',`>${h}cm<`).replace('각 고리 둘레 130cm, 118cm, 108cm',`각 고리 둘레 ${loops.join('cm, ')}cm`);
+const NUMW=['','한','두','세'];
+const variantOf=(w,d,h,wraps,knot)=>{const l=[2*(w+h),2*(d+h),2*(w+d)],one=l[0]+l[1]+l[2],wr=wraps*one,kn=3*knot,total=wr+kn;
+return {answer:`${total}cm`,prompt:`<p>다음 그림과 같은 상자를 색 테이프로 묶었다. 색 테이프는 ${wraps}번씩 감았고, 매듭을 묶는 데 ${knot}cm씩 사용했다. 사용한 색 테이프는 모두 몇 cm인가요?</p>${relabel(diagram(),w,d,h,l)}`,
+solution:`<p>그림에는 세 방향의 고리가 있고, 각 고리 둘레를 ${NUMW[wraps]} 번씩 감습니다. 매듭은 세 고리에 하나씩 있습니다.</p>${relabel(diagram({solution:true}),w,d,h,l)}<ol><li>가로와 높이 방향 고리: 2×(${w}+${h})=${l[0]}cm</li><li>세로와 높이 방향 고리: 2×(${d}+${h})=${l[1]}cm</li><li>가로와 세로 방향 고리: 2×(${w}+${d})=${l[2]}cm</li><li>세 고리를 ${NUMW[wraps]} 번씩 감은 길이: ${wraps}×(${l[0]}+${l[1]}+${l[2]})=${wr}cm</li><li>세 매듭에 쓴 길이: 3×${knot}=${kn}cm</li></ol><p>모두 ${wr}+${kn}=<strong>${total}cm</strong>입니다.</p><p class="source52-p49m3-final-answer">답: ${total}cm</p>`};};
+const VARIANTS=Object.freeze([variantOf(36,28,42,2,18),variantOf(25,20,30,3,14)]);
+function makeQuestion(pool=0){const q=makeQuestion0();if(!Number.isInteger(pool)||pool<0||pool>2)return null;if(!pool)return Object.freeze({...q,verifiedVariantCount:3,verifiedVariantTarget:3});const v=VARIANTS[pool-1],open=t=>t.slice(0,t.indexOf('>')+1);return Object.freeze({...q,prompt:open(q.prompt).replace('data-pool-index="0"',`data-pool-index="${pool}"`)+v.prompt+'</div>',solution:open(q.solution)+v.solution+'</div>',answer:v.answer,answerVisual:v.answerVisual===undefined?q.answerVisual:v.answerVisual,answerModel:v.answerModel||q.answerModel,variant:pool,variantIndex:pool,poolIndex:pool,verifiedPoolIndex:pool,verifiedVariantId:`${q.sourceItemId}:v${pool}`,verifiedVariantCount:3,verifiedVariantTarget:3});}
+// VARIANTS-END
+function makeQuestion0() {
     const model = verifyModel();
     const prompt = `<div class="source52-p49m3-question" data-source-item-id="${sourceItemId}" data-pool-index="0"><p>다음 그림과 같은 상자를 색 테이프로 묶었다. 색 테이프는 2번씩 감았고, 매듭을 묶는 데 16cm씩 사용했다. 사용한 색 테이프는 모두 몇 cm인가요?</p>${diagram()}</div>`;
     const solution = `<div class="source52-p49m3-solution" data-source-answer="${sourceItemId}"><p>그림에는 세 방향의 고리가 있고, 각 고리 둘레를 두 번씩 감습니다. 매듭은 세 고리에 하나씩 있습니다.</p>${diagram({ solution: true })}<ol><li>가로와 높이 방향 고리: 2×(30+35)=130cm</li><li>세로와 높이 방향 고리: 2×(24+35)=118cm</li><li>가로와 세로 방향 고리: 2×(30+24)=108cm</li><li>세 고리를 두 번씩 감은 길이: 2×(130+118+108)=712cm</li><li>세 매듭에 쓴 길이: 3×16=48cm</li></ol><p>모두 712+48=<strong>760cm</strong>입니다.</p><p class="source52-p49m3-final-answer">답: 760cm</p></div>`;
@@ -81,7 +91,7 @@
       ? type.id === sourceItemId && type.sourceItemId === sourceItemId && type.generatorKey === generatorKey && type.reviewLocked === false && type.sourceVerified === true ? generatorKey : ""
       : previousKey(type);
     api.generate = (type, rank, difficulty, seed, variant = 0) => matches(type)
-      ? api.generatorKey(type) && Number(variant) === 0 ? makeQuestion() : null
+      ? api.generatorKey(type) && [0,1,2].includes(Number(variant)) ? makeQuestion(Number(variant)) : null
       : previousGenerate(type, rank, difficulty, seed, variant);
     if (Array.isArray(api.names) && !api.names.includes(generatorKey)) api.names.push(generatorKey);
     Object.defineProperty(api, "__source52P49M3Installed", { value: true });

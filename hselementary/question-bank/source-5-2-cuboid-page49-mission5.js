@@ -58,7 +58,21 @@
     return `<div class="source52-p49m5-table-wrap"><table class="source52-p49m5-table"><caption>축별 블록 수와 완성한 직육면체의 크기</caption><thead><tr><th scope="col">가로·세로·높이 방향 블록 수</th><th scope="col">완성한 직육면체 크기(회전·뒤집기 동치)</th></tr></thead><tbody>${arrangements.map(row => `<tr><td>${row.blocks.join("×")}개</td><td>${row.canonicalDimensions}cm</td></tr>`).join("")}</tbody></table></div>`;
   }
 
-  function makeQuestion() {
+  // VARIANTS-BEGIN
+// 2026-12-02 같은 구조의 변형 문항(pool 1·2). pool 0은 원문 그대로이고 답은 scratchpad 검산 스크립트로 독립 계산했다.
+// 변형: 블록의 세 길이와 개수만 다르다. 축별 블록 수(x,y,z), x·y·z=개수를 모두 열거하고 회전·뒤집기 동치(큰 순 정렬)로 합쳐 센다.
+const allocFor=N=>{const r=[];for(let x=1;x<=N;x++)for(let y=1;y<=N;y++)for(let z=1;z<=N;z++)if(x*y*z===N)r.push([x,y,z]);return r;};
+const diagramV=(a,b,c)=>diagram().replace('가로, 세로, 높이',"가로, 세로, 높이").replace(/>([531])cm</g,(m,n)=>`>${{5:a,3:b,1:c}[n]}cm<`).replace('5cm, 3cm, 1cm 변의 길이를',`${a}cm, ${b}cm, ${c}cm 변의 길이를`);
+const variantOf=(a,b,c,N)=>{const rows=allocFor(N).map(al=>({blocks:al,dims:[a*al[0],b*al[1],c*al[2]].sort((p,q)=>q-p)})),seen=new Set(),uniq=[];for(const r of rows){const k=r.dims.join('×');if(!seen.has(k)){seen.add(k);uniq.push({blocks:r.blocks,canonicalDimensions:k});}}
+const pat=new Map();for(const r of rows){const k=r.blocks.slice().sort((p,q)=>q-p).join(',');pat.set(k,(pat.get(k)||0)+1);}
+const groups=[...pat].map(([k,n])=>`(${k})의 순서 바꾸기 ${n}가지`).join(', '),sum=[...pat.values()].join('+'),tot=rows.length;
+if(uniq.length!==tot)throw new Error('회전·뒤집기 동치로 합친 크기가 겹칩니다.');
+const table=`<div class="source52-p49m5-table-wrap"><table class="source52-p49m5-table"><caption>축별 블록 수와 완성한 직육면체의 크기</caption><thead><tr><th scope="col">가로·세로·높이 방향 블록 수</th><th scope="col">완성한 직육면체 크기(회전·뒤집기 동치)</th></tr></thead><tbody>${uniq.map(row=>`<tr><td>${row.blocks.join("×")}개</td><td>${row.canonicalDimensions}cm</td></tr>`).join("")}</tbody></table></div>`;
+return {answer:`${tot}가지`,prompt:`<p>가로, 세로, 높이가 각각 ${a}cm, ${b}cm, ${c}cm인 직육면체 ${N}개를 차곡차곡 쌓아 한 개의 직육면체를 만들려고 합니다. 같은 크기의 면끼리 닿게 하여 만들고, 돌리거나 뒤집어서 겹치는 모양은 같은 것으로 볼 때 서로 다른 직육면체는 모두 몇 개인가요?</p>${diagramV(a,b,c)}`,solution:`<p>각 조각은 ${a}cm, ${b}cm, ${c}cm의 서로 다른 변을 가집니다. 같은 크기의 면끼리 맞닿으면 같은 길이 방향끼리 이어지므로, 큰 직육면체의 세 방향에 놓인 조각 수를 각각 a, b, c라고 할 수 있습니다.</p><ol><li>조각이 모두 ${N}개이므로 <strong>a×b×c=${N}</strong>입니다.</li><li>${N}을 세 방향으로 나누는 방법은 ${groups}입니다. 모두 ${sum}=${tot}가지입니다.</li><li>완성한 크기를 회전·뒤집기 동치로 한 번 더 합쳐 확인해도 ${tot}가지 크기는 서로 겹치지 않습니다.</li></ol>${table}<p class="source52-p49m5-final-answer">답: ${tot}가지</p>`,answerVisual:diagramV(a,b,c),answerModel:{block:{length:a,width:b,height:c,count:N},answer:tot}};};
+const VARIANTS=Object.freeze([variantOf(7,3,2,6),variantOf(5,2,1,9)]);
+function makeQuestion(pool=0){const q=makeQuestion0();if(!Number.isInteger(pool)||pool<0||pool>2)return null;if(!pool)return Object.freeze({...q,verifiedVariantCount:3,verifiedVariantTarget:3});const v=VARIANTS[pool-1],open=t=>t.slice(0,t.indexOf('>')+1);return Object.freeze({...q,prompt:open(q.prompt).replace('data-pool-index="0"',`data-pool-index="${pool}"`)+v.prompt+'</div>',solution:open(q.solution)+v.solution+'</div>',answer:v.answer,answerVisual:v.answerVisual===undefined?q.answerVisual:v.answerVisual,answerModel:v.answerModel||q.answerModel,variant:pool,variantIndex:pool,poolIndex:pool,verifiedPoolIndex:pool,verifiedVariantId:`${q.sourceItemId}:v${pool}`,verifiedVariantCount:3,verifiedVariantTarget:3});}
+// VARIANTS-END
+function makeQuestion0() {
     const answerModel = verifyModel();
     const prompt = `<div class="source52-p49m5-question" data-source-item-id="${sourceItemId}" data-pool-index="0"><p>가로, 세로, 높이가 각각 5cm, 3cm, 1cm인 직육면체 8개를 차곡차곡 쌓아 한 개의 직육면체를 만들려고 합니다. 같은 크기의 면끼리 닿게 하여 만들고, 돌리거나 뒤집어서 겹치는 모양은 같은 것으로 볼 때 서로 다른 직육면체는 모두 몇 개인가요?</p>${diagram()}</div>`;
     const solution = `<div class="source52-p49m5-solution" data-source-answer="${sourceItemId}"><p>각 조각은 5cm, 3cm, 1cm의 서로 다른 변을 가집니다. 같은 크기의 면끼리 맞닿으면 같은 길이 방향끼리 이어지므로, 큰 직육면체의 세 방향에 놓인 조각 수를 각각 a, b, c라고 할 수 있습니다.</p><ol><li>조각이 모두 8개이므로 <strong>a×b×c=8</strong>입니다.</li><li>8을 세 방향으로 나누는 방법은 (8,1,1)의 순서 바꾸기 3가지, (4,2,1)의 순서 바꾸기 6가지, (2,2,2) 1가지입니다. 모두 3+6+1=10가지입니다.</li><li>완성한 크기를 회전·뒤집기 동치로 한 번 더 합쳐 확인해도 열 가지 크기는 서로 겹치지 않습니다.</li></ol>${arrangementTable()}<p class="source52-p49m5-final-answer">답: 10가지</p></div>`;
@@ -80,7 +94,7 @@
       ? (type.id === sourceItemId || type.id === "5-2-u5-t1-5") && type.sourceItemId === sourceItemId && type.generatorKey === generatorKey && type.reviewLocked === false && type.sourceVerified === true ? generatorKey : ""
       : previousKey(type);
     api.generate = (type, rank, difficulty, seed, variant = 0) => matches(type)
-      ? api.generatorKey(type) && Number(variant) === 0 ? makeQuestion() : null
+      ? api.generatorKey(type) && [0,1,2].includes(Number(variant)) ? makeQuestion(Number(variant)) : null
       : previousGenerate(type, rank, difficulty, seed, variant);
     if (Array.isArray(api.names) && !api.names.includes(generatorKey)) api.names.push(generatorKey);
     Object.defineProperty(api, "__source52P49M5Installed", { value: true });
