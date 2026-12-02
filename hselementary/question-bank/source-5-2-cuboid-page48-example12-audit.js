@@ -18,7 +18,7 @@ if (type?.reviewLocked !== false || type?.sourceVerified !== true) fail("verifie
 if (window.HSE_GENERATORS.generatorKey(type) !== source.definition.generatorKey) fail("generator is not registered for the source type");
 const generated = window.HSE_GENERATORS.generate(type, 2, 0, 48, 0);
 if (!generated) fail("fixed source variant did not generate");
-if (window.HSE_GENERATORS.generate(type, 2, 0, 48, 1) !== null) fail("invented variant was allowed");
+if (window.HSE_GENERATORS.generate(type, 2, 0, 48, 3) !== null) fail("invented variant was allowed"); // 2026-12-02 변형 문항(pool 1·2)을 더해 3문항이 되었으므로 네 번째(variant 3)만 없어야 한다
 if (model.width !== 12 || model.depth !== 4 || model.height !== 10 || model.edgeCount !== 12 || model.answerCm !== 104) fail("source dimensions or independent answer are incorrect");
 if (!generated?.prompt.includes("위와 옆에서 본 그림") || !generated.prompt.includes("모든 모서리의 합은 몇 cm인가")) fail("source prompt structure was not preserved");
 if ((generated?.prompt.match(/<svg /g) || []).length !== 3) fail("problem should contain one desktop and two mobile source views");

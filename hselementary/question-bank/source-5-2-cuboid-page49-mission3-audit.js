@@ -28,7 +28,7 @@ assert.equal(model.knotTapeCm, 48);
 assert.equal(model.totalCm, 760);
 const generated = window.HSE_GENERATORS.generate(type, 2, 0, 49, 0);
 assert(generated, "one fixed verified source variant generates");
-assert.equal(window.HSE_GENERATORS.generate(type, 2, 0, 49, 1), null, "invented variants are rejected");
+assert.equal(window.HSE_GENERATORS.generate(type, 2, 0, 49, 3), null, "invented variants are rejected");
 assert.equal(generated.answer, "760cm");
 assert.equal(generated.publisherKeyVerified, false);
 assert.equal(generated.handwrittenAnswerVerified, false);
@@ -46,3 +46,4 @@ assert.doesNotMatch(generated.prompt, /760cm|data-source-answer/, "answer stays 
 for (const phrase of ["130cm", "118cm", "108cm", "712cm", "48cm", "760cm"]) assert(generated.solution.includes(phrase), `solution includes ${phrase}`);
 assert.equal((generated.solution.match(/<g class="source52-p49m3-knot"/g) || []).length, 3);
 console.log(JSON.stringify({ status: "passed", sourceItemId: itemId, loopPerimetersCm: model.loops.map(loop => loop.perimeterCm), twiceWrappedCm: model.wrappedTapeCm, knotCount: model.knotCount, knotTapeCm: model.knotTapeCm, answerCm: model.totalCm, fixedVariants: 1, publisherKeyVerified: false }));
+// 2026-12-02 원문 유형에 변형 문항(pool 1·2)을 더해 3문항이 되었으므로, "없는 변형" 확인은 variant 3(네 번째)으로 하고 검증 문항 수는 3으로 본다.

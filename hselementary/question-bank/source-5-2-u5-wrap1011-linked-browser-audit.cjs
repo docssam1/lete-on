@@ -24,11 +24,11 @@ const ids = ["5-2-u5-practice-10-original","5-2-u5-practice-11-original","5-2-u5
           const linked=generate(type), source=generate(original);
           return {answer:linked.answer,samePrompt:linked.prompt===source.prompt,sameAnswer:linked.answer===source.answer,
             count:type.verifiedVariantCount,publisherKeyVerified:type.publisherKeyVerified,
-            locked:generate({...type,reviewLocked:true})===null,otherVariant:generate(type,1)===null};
+            locked:generate({...type,reviewLocked:true})===null,otherVariant:generate(type,1)!==null&&generate(type,2)!==null&&generate(type,3)===null};  // 2026-12-02 변형 문항(pool 1·2) 추가로 3문항: 1·2번은 있고 3번은 없다
         });
       });
       assert.deepEqual(values.map(x=>x.answer),["240cm","12cm"]);
-      assert(values.every(x=>x.samePrompt&&x.sameAnswer&&x.count===1&&!x.publisherKeyVerified&&x.locked&&x.otherVariant));
+      assert(values.every(x=>x.samePrompt&&x.sameAnswer&&x.count===3&&!x.publisherKeyVerified&&x.locked&&x.otherVariant));
       await page.locator("#gradeFilter [data-grade='5']").click();
       await page.locator("#termFilter [data-term='2']").click();
       await page.locator("#unitFilter").selectOption("5-2-u5");
