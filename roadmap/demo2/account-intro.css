@@ -4,7 +4,7 @@
  --in-paper:#fff;--in-tint:#edf7f5;--in-line:#cfe0da;--in-muted:#52665f;--in-accent:#38776d;--in-link:#285c49;
  --in-deep:#16302b;--in-deep-line:#34524a;--in-on-deep:#f0f7f4;--in-on-deep-soft:#c2d8d0;
  --in-s1:4px;--in-s2:8px;--in-s3:12px;--in-s4:16px;--in-s5:24px;--in-s6:32px;--in-s7:48px;--in-s8:72px;
- --in-gap:clamp(4.5rem,2.6rem + 8vw,10rem);
+ --in-gap:clamp(3rem,2rem + 5vw,6rem);
  --in-t-display:clamp(2.25rem,1.1rem + 4.9vw,5.25rem);
  --in-t-section:clamp(1.875rem,1.25rem + 2.7vw,3.5rem);
  --in-t-word:clamp(2.75rem,1.6rem + 4.9vw,5.75rem);
@@ -16,58 +16,66 @@
 html,body.member-landing{overflow-x:clip}
 
 /* Under the film: a plain index of the page instead of icon tiles. */
-.account-quicklinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--in-line)}
-.account-quicklinks a{display:flex;align-items:center;min-height:76px;padding:var(--in-s4) var(--in-s5);font-size:1.125rem;font-weight:700;line-height:1.4;letter-spacing:-.02em;color:var(--member-ink);text-decoration:none}
-.account-quicklinks a:first-child{padding-left:0}
-.account-quicklinks a+a{border-left:1px solid var(--in-line)}
+.account-quicklinks{display:flex;flex-wrap:wrap;gap:0 var(--in-s6);border-block:1px solid var(--in-line)}
+.account-quicklinks a{display:flex;align-items:center;min-height:52px;padding:4px 0;font-size:1rem;font-weight:700;line-height:1.4;letter-spacing:-.02em;color:var(--member-ink);text-decoration:none}
+.account-quicklinks a::after{content:"";width:6px;height:6px;border:solid var(--in-accent);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 2px 0 10px}
 .account-quicklinks a:hover{text-decoration:underline;text-underline-offset:6px}
 .account-welcome-copy h2{font-weight:800}
 
 /* Shared pieces */
 .account-main :is(summary,figcaption,dt,small,button){word-break:keep-all}
-.account-main :is(h2,h3,h4,summary,.account-ask-question){text-wrap:balance}
+.account-main :is(h2,h3,h4,summary){text-wrap:balance}
 .account-main :is(.account-introduction,.account-senior-section,.account-by-stage,.account-library,.account-questions,.account-how) p{text-wrap:pretty}
 .account-main :is(.account-introduction,.account-senior-section,.account-by-stage,.account-library,.account-how,.account-questions) h2{margin:0;font-size:var(--in-t-section);font-weight:800;line-height:1.22;letter-spacing:-.04em;color:inherit;overflow-wrap:break-word;min-width:0}
 .h-lead,.h-main{display:block}
 .h-lead{font-size:var(--in-t-lead);font-weight:600;line-height:1.5;letter-spacing:-.02em}
 .h-lead+.h-main{margin-top:.12em}
 .h-main+.h-lead{margin-top:.5em}
-.account-section-heading>p,.account-ask-answer>p,.account-goal-roadmaps>p,.account-input-example header>p{max-width:36em;margin:var(--in-s5) 0 0;font-size:var(--in-t-lead);line-height:1.7;color:var(--in-muted)}
+.account-section-heading>p,.account-goal-roadmaps>p,.account-input-example header>p{max-width:36em;margin:var(--in-s5) 0 0;font-size:var(--in-t-lead);line-height:1.7;color:var(--in-muted)}
 .account-introduction :is(a:not(.member-primary)),.account-senior-section :is(a:not(.member-primary)),.account-library a{color:var(--in-link);font-weight:700;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
 .account-introduction,.account-senior-section,.account-by-stage,.account-library,.account-questions{scroll-margin-top:var(--in-s5)}
 
-/* 1. The question a parent asks, then the answer. */
+/* A concrete input and outcome sit together above the three product views. */
 .account-introduction{padding-top:var(--in-gap)}
-.account-ask-question{margin:0;font-size:var(--in-t-display);font-weight:800;line-height:1.18;letter-spacing:-.045em;color:var(--member-ink)}
-.account-ask-answer{margin:var(--in-s8) 0 0 calc(100% / 12 * 4)}
-
-/* 2. The program itself: the three views, chosen by name. */
-.account-preview{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:var(--in-s7);align-items:start;margin-top:var(--in-gap);padding-block:var(--in-s8);background:var(--in-tint);box-shadow:0 0 0 100vmax var(--in-tint);clip-path:inset(0 -100vmax)}
-.account-preview-tabs{display:flex;flex-direction:column;align-items:flex-start;gap:var(--in-s1);position:sticky;top:var(--in-s6)}
-.account-preview-tabs button{min-height:52px;padding:var(--in-s1) 0;border:0;background:none;color:var(--in-muted);font-size:clamp(1.625rem,1.1rem + 1.9vw,2.75rem);font-weight:800;line-height:1.25;letter-spacing:-.04em;text-align:left;cursor:pointer;transform:scale(.68);transform-origin:left center}
-.account-preview-tabs button[aria-selected=true]{color:var(--member-ink);transform:none}
-.account-preview-tabs button:hover{color:var(--member-ink)}
-.account-preview-panel{grid-column:2;min-width:0}
+.account-input-example{display:grid;grid-template-columns:1fr 1fr;gap:24px 0}
+.account-input-example header{grid-column:1/-1}
+.account-input-example header>p{margin:10px 0 0}
+.account-input-example h3{margin:0 0 14px;font-size:clamp(1.125rem,1rem + .55vw,1.5rem);letter-spacing:-.03em}
+.account-example-current,.account-example-answer{min-width:0;padding:clamp(20px,3vw,36px)}
+.account-example-current{background:#f5f7f5;border-radius:12px 0 0 12px}
+.account-example-answer{background:#e7f2ed;border-radius:0 12px 12px 0}
+.account-example-current dl{margin:0}
+.account-example-current dl>div{display:grid;grid-template-columns:5rem minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--in-line)}
+.account-example-current dt{color:var(--in-muted);font-size:.9375rem}
+.account-example-current dd{margin:0;font-weight:650}
+.account-example-answer p{margin:12px 0 0;max-width:36em;line-height:1.65;color:var(--in-muted)}
+.account-example-answer strong{color:var(--in-deep)}
+.account-preview{margin:32px auto 0;padding-bottom:24px}
+.account-preview-tabs{display:flex;flex-wrap:wrap;gap:0 18px;border-bottom:1px solid var(--in-line)}
+.account-preview-tabs button{position:relative;min-height:48px;padding:8px 2px;border:0;border-bottom:3px solid transparent;background:none;color:var(--in-muted);font:inherit;font-weight:600;cursor:pointer}
+.account-preview-tabs button[aria-selected=true]{color:var(--in-link);border-color:var(--in-accent);font-weight:750}
+.account-preview-panel{padding-top:20px}
 .account-preview figure{margin:0}
 .account-preview figure img{display:block;width:100%;height:auto;background:var(--in-paper);border:1px solid var(--in-line);border-radius:6px}
-.account-preview figcaption{display:flex;justify-content:space-between;align-items:center;gap:var(--in-s4);padding-top:var(--in-s2);font-size:var(--in-t-small);line-height:1.5;color:var(--in-muted)}
-.account-preview figcaption a{display:inline-flex;align-items:center;min-height:44px;flex:none}
-.account-preview-copy{margin-top:var(--in-s5)}
-.account-preview-copy h3{margin:0;font-size:var(--in-t-title);font-weight:800;line-height:1.35;letter-spacing:-.035em}
-.account-preview-copy p{max-width:38em;margin:var(--in-s3) 0 0;font-size:var(--in-t-body);line-height:1.8;color:var(--in-muted)}
-
-/* 3. What a parent types in, and what the plan answers. */
-.account-input-example{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--in-s7) var(--in-s8);margin-top:var(--in-gap)}
-.account-input-example header{grid-column:1/-1}
-.account-input-example h3{margin:0;font-size:var(--in-t-section);font-weight:800;line-height:1.22;letter-spacing:-.04em;overflow-wrap:break-word;min-width:0}
-.account-input-example dl{margin:0;border-bottom:1px solid var(--in-line)}
-.account-input-example dl>div{display:grid;grid-template-columns:7rem minmax(0,1fr);align-items:baseline;gap:var(--in-s4);padding-block:var(--in-s4);border-top:1px solid var(--in-line)}
-.account-input-example dt{font-size:var(--in-t-small);color:var(--in-muted)}
-.account-input-example dd{margin:0;font-size:var(--in-t-title);font-weight:800;line-height:1.35;letter-spacing:-.03em}
-.account-example-answer h4{margin:0 0 var(--in-s4);font-size:var(--in-t-title);font-weight:800;line-height:1.35;letter-spacing:-.03em}
-.account-example-answer ul{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--in-line)}
-.account-example-answer li{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:var(--in-s4);padding-block:var(--in-s4);border-top:1px solid var(--in-line);font-size:var(--in-t-body);line-height:1.7;color:var(--in-muted)}
-.account-example-answer strong{font-weight:700;color:var(--member-ink)}
+.account-preview figcaption{display:flex;justify-content:space-between;align-items:center;gap:var(--in-s4);padding-top:var(--in-s2);font-size:var(--in-t-small);color:var(--in-muted)}
+.account-preview figcaption a{display:inline-flex;align-items:center;min-height:44px}
+.account-preview-copy h3{margin:10px 0 4px;font-size:var(--in-t-title);line-height:1.35;letter-spacing:-.035em}
+.account-preview-copy p{margin:0;color:var(--in-muted)}
+.account-chart-detail{margin-top:14px}
+.account-chart-detail summary{width:fit-content;padding:9px 0;min-height:44px;font-weight:650;cursor:pointer}
+.account-chart-detail .account-growth{padding:16px 0}
+.account-chart-detail .account-growth figcaption{display:block}
+.account-chart-detail .account-growth h3{font-size:var(--in-t-title)}
+.account-chart-detail .account-growth p{margin-top:10px;font-size:var(--in-t-body)}
+.account-resource{border-bottom:1px solid var(--in-line)}
+.account-resource:first-of-type{margin-top:18px;border-top:1px solid var(--in-line)}
+.account-resource>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:10px 4px;font-size:1.125rem;font-weight:650;cursor:pointer;list-style:none}
+.account-resource>summary::-webkit-details-marker{display:none}
+.account-resource>summary::after{content:"";flex:none;width:8px;height:8px;border:solid var(--in-accent);border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:8px}
+.account-resource[open]>summary::after{transform:rotate(225deg)}
+.account-resource[open]{padding-bottom:32px}
+.account-resource[open]>summary{color:var(--in-link)}
+.account-resource>summary+*{margin-top:20px}
 
 /* 4. The four kinds of study, set as words. */
 .account-lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--in-s8);margin-top:var(--in-gap)}
@@ -240,24 +248,27 @@ html,body.member-landing{overflow-x:clip}
 .member-landing .account-introduction :is([tabindex],details>summary):focus-visible,.member-landing .account-senior-figure-scroll:focus-visible{outline:3px solid var(--in-accent);outline-offset:4px}
 
 @media(max-width:1000px){
- .account-ask-answer,.account-senior-concern{margin-left:calc(100% / 12 * 2)}
+ .account-senior-concern{margin-left:calc(100% / 12 * 2)}
  .account-library-grid{margin-left:0}
  .account-senior-more{flex-direction:column;align-items:flex-start;gap:var(--in-s5)}
 }
 @media(max-width:700px){
  .member-landing{--in-amp:.14;--in-s7:36px;--in-s8:48px}
- .account-quicklinks a{min-height:60px;padding:var(--in-s3) var(--in-s4);font-size:1rem}
- .account-ask-answer,.account-senior-concern{margin-left:0}
+ .account-quicklinks{gap:0 16px}.account-quicklinks a{font-size:.905rem}
+ .account-senior-concern{margin-left:0}
  .account-preview{display:block}
- .account-preview-tabs{position:static;flex-direction:row;flex-wrap:wrap;gap:0 var(--in-s4);margin-bottom:var(--in-s4)}
- .account-preview-tabs button{font-size:1.375rem;transform:scale(.8)}
+ .account-preview-tabs{gap:0 10px}
+ .account-preview-tabs button{font-size:.9375rem}
  .account-preview figcaption{flex-wrap:wrap;gap:0 var(--in-s4)}
  .account-input-example,.account-lanes,.account-cycle-main,.account-performance-example,.account-questions{grid-template-columns:minmax(0,1fr)}
  .account-unit{grid-template-columns:minmax(0,1fr);row-gap:var(--in-s6)}
  .account-unit figure,.account-plan-shots{position:static}
  .account-unit figcaption{flex-wrap:wrap;gap:0 var(--in-s4)}
  .account-mock-steps li{grid-template-columns:minmax(0,1fr);row-gap:var(--in-s1)}
- .account-input-example dl>div,.account-example-answer li{grid-template-columns:5.5rem minmax(0,1fr)}
+ .account-input-example{row-gap:0}
+ .account-input-example header{margin-bottom:16px}
+ .account-example-current{border-radius:12px 12px 0 0}
+ .account-example-answer{border-radius:0 0 12px 12px}
  .account-lanes{gap:var(--in-s7)}
  .account-lanes article:nth-child(even){margin-top:0}
  .account-learning-cycle h2,.account-questions>h2{position:static}
@@ -288,7 +299,6 @@ html,body.member-landing{overflow-x:clip}
 
 /* Motion. Without the script, with reduced motion and in print every line sits at its finished size. */
 @media(prefers-reduced-motion:no-preference){
- .account-preview-tabs button{transition:transform .32s cubic-bezier(.2,.7,.2,1),color .2s}
  .account-stage-guides summary>span{transition:transform .32s cubic-bezier(.2,.7,.2,1),color .2s}
  .account-preview-panel:not([hidden])>*{animation:account-panel-in .36s cubic-bezier(.2,.7,.2,1) both}
  .account-preview-panel:not([hidden])>.account-preview-copy{animation-delay:.06s}
@@ -306,12 +316,7 @@ html,body.member-landing{overflow-x:clip}
 .account-shot img{display:block;width:100%;height:auto;background:var(--in-paper);border:1px solid var(--in-line);border-radius:6px}
 .account-shot figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 var(--in-s4);padding-top:var(--in-s2);font-size:var(--in-t-small);line-height:1.5;color:var(--in-muted)}
 .account-shot figcaption a{display:inline-flex;align-items:center;min-height:44px;flex:none}
-.account-ask{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);column-gap:var(--in-s8);align-items:start}
-.account-ask-question{grid-column:1}
-.account-ask-art{grid-column:2;grid-row:1/span 2;margin:0;min-width:0}
-.account-ask-art img,.account-lanes-art img{display:block;width:100%;height:auto;object-fit:cover;border-radius:6px}
-.account-ask-art img{aspect-ratio:4/5;object-position:50% 70%}
-.account-ask-answer{grid-column:1;margin-left:calc(100% / 8 * 2)}
+.account-lanes-art img{display:block;width:100%;height:auto;object-fit:cover;border-radius:6px}
 .account-lanes-art{margin:var(--in-gap) 0 0}
 .account-lanes-art img{aspect-ratio:21/9;object-position:50% 60%}
 .account-lanes-art+.account-lanes{margin-top:var(--in-s8)}
@@ -413,14 +418,8 @@ html,body.member-landing{overflow-x:clip}
 .account-library-grid article:has(.account-math-sample)>.account-shot{grid-column:1/-1}
 .account-library-grid .account-shot figcaption{justify-content:flex-start}
 
-@media(max-width:1000px){
- .account-ask-answer{margin-left:0}
-}
 @media(max-width:700px){
- .account-ask,.account-mock-body,.account-booktest{grid-template-columns:minmax(0,1fr)}
- .account-ask-art{grid-column:1;grid-row:auto;margin-top:var(--in-s6)}
- .account-ask-art img{aspect-ratio:16/10;object-position:50% 78%}
- .account-ask-answer{margin-top:var(--in-s7)}
+ .account-mock-body,.account-booktest{grid-template-columns:minmax(0,1fr)}
  .account-lanes-art img{aspect-ratio:16/9}
  .account-mock-body .account-shot,.account-booktest .account-shot{position:static}
  .account-mock-body .account-shot{margin-top:var(--in-s6)}
