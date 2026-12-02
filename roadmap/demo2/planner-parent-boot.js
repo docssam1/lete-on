@@ -7,7 +7,7 @@ function initialMode(answers={}){
  // submission describes a single activity, so it must never replace those axes.
  return Object.keys(answers).length?'detail':'quick';
 }
-function showDraft(host,answers,{onDetail,onMap,overview='',fields={},loadOverview}){
+function showDraft(host,answers,{onDetail,onMap,onPreference,overview='',fields={},loadOverview}){
  const today=new Date();
  const referenceFields={year:today.getFullYear(),mon:today.getMonth()+1,...fields};
  const doc=host.ownerDocument,view=doc.createElement('section');
@@ -26,7 +26,18 @@ function showDraft(host,answers,{onDetail,onMap,overview='',fields={},loadOvervi
  };
  detail.onclick=()=>run(onDetail);map.onclick=()=>run(onMap);
  actions.append(map,detail);view.append(actions,error);
- const references=g.PlannerParentOverview?.references(answers,referenceFields);
+ view.addEventListener('change',event=>{
+  const toggle=event.target.closest('[data-parent-support="hwangso"]');
+  if(!toggle)return;
+  const preference=g.PlannerParentFlow.preferences(answers.parentFlow);
+  preference.enabled.hwangso=toggle.checked;
+  answers.parentFlow=preference;
+  const card=toggle.closest('[data-parent-hwangso]');
+  card.querySelector('[data-hwangso-status]').textContent=toggle.checked?'켜짐':'꺼짐';
+  card.querySelector('[data-hwangso-plan]').hidden=!toggle.checked;
+  onPreference?.();
+ });
+ const references=g.PlannerParentOverview?.references(answers,referenceFields,{hwangsoLink:false});
  if(references)view.insertAdjacentHTML('beforeend',references);
  host.replaceChildren(view);
  const title=view.querySelector('h2');if(title){title.tabIndex=-1;title.focus({preventScroll:true});}
@@ -64,6 +75,7 @@ async function mount({loadFull,member,saved}){
   doc.body.classList.remove('parent-slide-open');delete host.dataset.slideEditing;
   showDraft(entry,answers,{
    onDetail:()=>edit('quick',answers,true),onMap:()=>open(answers,false),fields:saved?.fields,
+   onPreference:()=>g.PlannerStorage.setItem(planKey,JSON.stringify({...saved,answers})),
    loadOverview:async fields=>{
     const standard=await g.PlannerLevelGuideEntry.loadStandard(answers);
     return g.PlannerParentOverview.render(answers,fields,standard.model(answers,fields));
