@@ -241,7 +241,7 @@ export const PACKS = {
     id: "partial-fraction", title: "부분분수 — 쪼개서 지우기",
     recall: { figure: board(["1/2 − 1/3 = 3/6 − 2/6 = 1/6"]), text: "1/2 − 1/3은 1/6이고, 6 = 2 × 3입니다.", ask: "1/3 − 1/4은?", options: ["1/12", "1/7", "7/12"], answer: 0, why: "4/12 − 3/12 = 1/12, 12 = 3 × 4예요.", hint: "통분" },
     explore: [["drill", "fraction", "분수 연습"]],
-    proofs: [],
+    proofs: [["telescoping", "이웃한 두 수의 곱이 분모인 분수를 더하면 왜 처음과 끝만 남을까"]],
     summary: {
       figure: board(["1/(□ × (□ + 1))", "= 1/□ − 1/(□ + 1)"]),
       terms: [["부분분수", "하나의 분수를 두 분수의 차로 쪼갠 것"]],
@@ -284,7 +284,7 @@ export const PACKS = {
     id: "inclusion-exclusion", title: "포함과 배제 — 두 번 센 것 빼기",
     recall: { figure: figVenn(), text: "두 모임에 함께 든 사람은 두 모임을 더할 때 두 번 세어집니다.", ask: "축구 18명 + 야구 15명에서 둘 다 하는 7명은 몇 번 세어졌나?", options: ["두 번", "한 번", "세 번"], answer: 0, why: "양쪽에 다 들어 있어요.", hint: "겹친 부분" },
     explore: [["board", "book-07/venn-overlap-all"], ["drill", "venn", "포함과 배제 연습"]],
-    proofs: [],
+    proofs: [["two-circles-count", "적어도 하나를 셀 때 왜 겹친 부분을 한 번 뺄까"]],
     summary: {
       figure: figVenn(),
       terms: [["포함과 배제", "더한 뒤 두 번 센 것(겹친 부분)을 한 번 뺀다"]],

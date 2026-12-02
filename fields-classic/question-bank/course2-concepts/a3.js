@@ -320,7 +320,7 @@ export const PACKS = {
     id: "square-rows", title: "사각수와 제곱수 — 홀수 개씩 쓴 줄",
     recall: { figure: figGnomon(3), text: "1부터 연속한 홀수의 합은 점을 정사각형으로 늘어놓은 수(사각수)입니다. 한 층마다 ㄱ자 모양으로 홀수만큼 둘러 붙입니다.", ask: "1 + 3 + 5 + 7은?", options: ["16", "12", "15"], answer: 0, why: "한 층 더 둘러 4 × 4예요.", hint: "4 × 4" },
     explore: [["drill", "groups", "묶음수열 연습"]],
-    proofs: [],
+    proofs: [["odd-squares", "1부터 홀수를 차례로 더하면 왜 제곱수가 될까"]],
     summary: {
       figure: figRows,
       terms: [["제곱수", "1, 4, 9, 16 … — 같은 수를 두 번 곱한 수"]],
@@ -342,7 +342,7 @@ export const PACKS = {
     id: "gauss", title: "가우스와 등차수열의 합",
     recall: { figure: figGauss(seqToks(["1", "2", "3", "10"]), seqToks(["10", "9", "8", "1"]), seqToks(["11", "11", "11", "11"]), "11이 10개"), text: "1 + 2 + … + 10을 S라 하고, 거꾸로 한 줄 더 써서 위아래로 더하면 11이 10개 생깁니다.", ask: "그러면 S = 1 + 2 + … + 10은?", options: ["55", "110", "50"], answer: 0, why: "11 × 10 = 110은 S의 두 배라 절반이에요.", hint: "110 ÷ 2" },
     explore: [["drill", "arith", "등차수열 연습"]],
-    proofs: [],
+    proofs: [["gauss-sum", "1부터 차례로 더한 합은 왜 (첫 수 + 끝 수) × 개수 ÷ 2일까"]],
     summary: {
       figure: figGauss(seqToks(["2", "5", "8", "29"]), seqToks(["29", "26", "23", "2"]), seqToks(["31", "31", "31", "31"]), "S = 31 × 10 ÷ 2"),
       terms: [["가우스의 덧셈", "거꾸로 쓴 줄과 짝을 지어 더하는 방법"]],
@@ -364,7 +364,7 @@ export const PACKS = {
     id: "triangular", title: "삼각수와 묶음수열",
     recall: { figure: figTriSeries(4), text: "점을 정삼각형 모양으로 늘어놓은 수 1, 3, 6, 10, …을 삼각수라 합니다. 한 줄 내려갈 때마다 점이 하나씩 늘어납니다.", ask: "다섯 번째 삼각수는?", options: ["15", "12", "25"], answer: 0, why: "1 + 2 + 3 + 4 + 5 = 15예요.", hint: "1부터 5까지" },
     explore: [["drill", "groups", "묶음수열 연습"]],
-    proofs: [],
+    proofs: [["triangular-pairs", "삼각수는 왜 (1 + □) × □ ÷ 2일까"]],
     summary: {
       figure: figTriSeries(4, true),
       terms: [["삼각수", "1 + 2 + … + □ — 정삼각형 모양의 점 개수"]],
@@ -474,7 +474,7 @@ export const PACKS = {
     id: "shortest-path", title: "최단거리의 가짓수 — 갈림길마다 더하기",
     recall: { figure: figGrid({ cols: 3, rows: 2, arrows: true }), text: "가장 짧은 길로 가려면 오른쪽과 아래로만 갑니다. 한 점까지 오는 방법 수 = 왼쪽 점까지 + 위 점까지 오는 방법 수입니다.", ask: "맨 윗줄의 점들까지 오는 방법은 각각?", options: ["1가지", "2가지", "점마다 다르다"], answer: 0, why: "오른쪽으로만 쭉 가는 한 가지예요.", hint: "한 줄로만" },
     explore: [["drill", "paths", "경우의 수 연습"]],
-    proofs: [],
+    proofs: [["path-add", "가장 짧은 길의 가짓수는 왜 왼쪽 수와 위 수를 더할까"]],
     summary: {
       figure: figGrid({ cols: 4, rows: 2, numbers: true }),
       terms: [["최단 경로", "되돌아가지 않고(오른쪽·아래로만) 가는 길"]],

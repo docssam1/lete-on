@@ -130,7 +130,7 @@ export const PACKS = {
     id: "magic-square", title: "마방진 — 한 줄의 합 찾기",
     recall: { figure: figMagic(), text: "가로·세로·대각선에 놓인 수의 합이 모두 같은 표를 마방진이라 합니다.", ask: "1부터 9까지를 모두 더하면?", options: ["45", "36", "50"], answer: 0, why: "(1 + 9) × 9 ÷ 2 = 45예요.", hint: "짝 지어 더하기" },
     explore: [["drill", "magic", "마방진 연습"]],
-    proofs: [],
+    proofs: [["magic-line", "마방진 한 줄의 합은 왜 모든 수의 합 ÷ 3일까"]],
     summary: {
       figure: figAux,
       terms: [["마방진", "가로·세로·대각선의 합이 같은 수 배열"], ["보조 칸", "3×3 마방진을 만들 때 상하좌우에 잠깐 붙여 그리는 칸"]],
