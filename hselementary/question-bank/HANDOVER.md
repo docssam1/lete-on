@@ -1,3 +1,12 @@
+## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job24: 5-2 심화 6단원 가능성·평균·경우의 수 62유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
+
+- `source-difficulty-job24.js`: 62유형(쉬움 3 + 어려움 3 = 60유형, 어려움만 3개 2유형) = 366문항 — 5-2 심화 6단원 사건의 가능성 11·평균 26·경우의 수(`5-2-u6-practice-33~57-original`) 25. 보통은 그대로. 그림 유형(길·요금표·전구·구슬 주머니·카드·가족 앉은 그림·옷·격자 도로)은 좌표를 계산해 수에 맞게 새로 그림(요금표 `practice-24`는 정답 그림도). 그림 글자 `font-family`는 `inherit`로 통일(원문 일부가 `sans-serif`였음).
+- 어려움만 있는 2유형: `5-2-u6-e4-mission-4-original`(수험생 2·3명 말고는 서로 다른 답 3개 불가), `5-2-u6-practice-48-original`(둘레 7보다 작으면 답이 1개뿐). 쉬움은 앱이 보통 문제로 되돌려 냄.
+- 만들지 않은 8유형(분류표 문항 수 4): `5-2-u6-e4-example-4`, `e4-exploration`, `e4-mission-1`, `e4-mission-1-same-choice-similar`, `e4-mission-2`, `e4-mission-3`, `e4-mission-5`, `5-2-u6-practice-15-clarified-similar`.
+- 보통 문항과 겹치는 쉬움: `5-2-u6-e4-mission-4` 쉬움 중 수험생 3명 문항, `e4-mission-6` 쉬움 중 주사위 3개 문항(작은 수의 서로 다른 답이 모자람). 어려움 일부는 원문에 없는 조건 하나 추가(격자 도로에서 B·C가 같은 최단경로 위, 전구 신호에서 모두 켜진 경우 제외, 4일 동안의 쪽수, 겹치는 배수 포함).
+- 검산: 366문항 python 독립 계산(완전 탐색·좌표·분수). 같은 유형 안 쉬움끼리·어려움끼리 답 겹침 0. 글자 겹침 검사 내 유형 0건(`practice-47-original` 격자 도로는 B·C가 맨 윗줄일 때 위쪽 여백 확장).
+- 확인: gencheck(vcMismatch 0)·runtime-availability·fixed-pool-selection·4-1 실력 감사 통과.
+
 ## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job26: 5-2 심화 3단원 작도·합동 25유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
 
 - `source-difficulty-job26.js`: 25유형 × (쉬움 3 + 어려움 3) = 150문항 — 5-2 심화 3단원 글만 있는 14유형(`5-2-u3-e2-example-1/-original`, `example-2/-original`, `exploration/-original`, `mission-1~4`와 각 `-original`)과 그림 11유형(`e2-mission-6-scope`, `e3-example-2`, `e3-mission-2`, `e3-exploration-synthetic`, `e5-example-3-reflection-synthetic`, `e5-mission-4-original`, `e5-mission-4-triple-reflection-synthetic`, `e5-mission-5-original`, `e5-mission-6-original`, `e1-mission-4`, `e1-mission-4-original`). 보통은 그대로.
