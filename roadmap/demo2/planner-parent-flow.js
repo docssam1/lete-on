@@ -86,6 +86,7 @@ function build(input,previous={}){
   const status=axis+'Status';if(a[axis+'Book']!==previous[axis+'Book']||stageValue(a,axis)!==stageValue(previous,axis)||a[status]!==previous[status])delete a[I.progressKey(status)];
   p.ranges[axis]=String(row.range||'').trim().slice(0,160);
  }
+ if(!Object.hasOwn(previous.parentFlow?.enabled||{},'hwangso')&&previous.hw==='0')p.enabled.hwangso=false;
  const thinking=input.thinking||{};
  p.thinkingStage=thinking.book===preschoolFoundation?preschoolFoundation:'';
  const tr=resolveBook('thinking',p.thinkingStage?'unknown':thinking.book),tb=tr.stored;
@@ -411,10 +412,9 @@ function automatic(a,fields,standard,{language,science}={}){
  const s=g.PlannerScience,sc=s?.normalContext(standard,null,fields),sci=s?.restore(science);if(sci)sci.enabled=p.enabled.science;
  const scienceModel=sci&&s.model(sci,{...sc,grade});
  const scope=a.schoolCourse==='high'?'high':a.schoolCourse==='mid'?'middle':/^6-[12]$/.test(a.school||'')?'upper':'elementary';
- const hwangso={title:'황소 · 학습 범위 점검',text:scope==='middle'||scope==='high'?'중등·고등과정 선발은 중등 대수·함수·기하의 누적 풀이를 확인하는 참고 조건입니다.':grade==='pre'||n<=4?'초등 선발의 사고력·조건 해석을 중간 점검으로 참고합니다. 지금 공부는 현재 교재에서 이어갑니다.':'초등 선발과 중등과정 편입은 범위를 나누어 봅니다. 현재 학기의 응용·심화를 먼저 확인합니다.',stage:scope};
  const nute={title:'누테 · 누적 범위 점검',text:scope==='middle'||scope==='high'?'공통수학 시작반의 참고 조건인 중등 대수·함수·기하 누적 범위를 확인합니다.':'중등 시작반을 살펴볼 때 초5·6 교과 개념·응용·연산의 누적 범위를 확인합니다.',stage:scope};
  const gifted={title:'영재원 · 탐구 경험 연결',text:grade==='pre'||n<=2?'지금은 읽기·조건 설명·관찰 기록을 쌓는 시기입니다. 지원 가능한 학년이 되면 지역 교육청·대학부설 과정을 비교합니다.':n<=6?'현재 교과·사고력과 함께 지역 교육청·대학부설 영재원의 지원 학년·분야·평가 방식을 확인합니다. 이수와 합격을 대학 진학의 필수 조건으로 삼지 않습니다.':'중등 영재원은 영재학교·과학고 방향과 맞을 때 검토합니다. 현재 수학·과학 이수와 대학 진학 준비를 중심에 둡니다.',eligibleNow:grade!=='pre'&&n>=3&&n<=6,candidates:grade==='pre'||n<=2?[]:n<=6?['교육청 영재원 · 교과 적용·서술','대학부설 영재원 · 탐구·설명']:[]};
- return {answers:a,preferences:p,language:lang,science:sci,korean,scienceModel,context:{...context,now},references:{gifted,hwangso,nute}};
+ return {answers:a,preferences:p,language:lang,science:sci,korean,scienceModel,context:{...context,now},references:{gifted,nute}};
 }
 function renderResult(m){const on=(id)=>m.preferences.enabled[id],toggle=id=>`<label class="parent-support-toggle"><input type="checkbox" data-parent-support="${id}"${on(id)?' checked':''}>${on(id)?'포함':'꺼짐'}</label>`;
  const korean=m.korean?.tracks?.filter(t=>['vocabulary',m.korean?.course?.young?'foundation':'evidence','writing'].includes(t.id)).slice(0,3)||[],science=m.scienceModel,first= science?.blocks?.find(b=>!b.completed&&Number.isFinite(b.start));

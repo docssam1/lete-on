@@ -143,7 +143,7 @@ function showMathDraft(next){
  $('intakeLater').hidden=true;$('questionBack').disabled=true;
  const fields=intakeFields(),standard=PlannerStandard.model(answers,fields,{calcDaysPerWeek,highStudy:curriculumState.highStudy,highMonths:curriculumState.periods.highMonths});
  window.RoadmapParentBoot.showDraft($('questionOptions'),answers,{
-  fields,overview:PlannerParentOverview.render(answers,fields,standard),onDetail:()=>openCurrentStudy('quick',true),onMap:()=>applyCurrentStudy(answers)
+  fields,overview:PlannerParentOverview.render(answers,fields,standard),onDetail:()=>openCurrentStudy('quick',true),onMap:()=>applyCurrentStudy(answers),onPreference:saveDraft
  });
  showView('vmap');mobileWorkspace('choice');saveDraft();
 }
@@ -1505,7 +1505,7 @@ function drawJourney(){
  if(parentActive){
   const fields=intakeFields(),auto=PF.automatic(answers,fields,standard,{language:languageState,science:scienceState});
   const panel=$('workspace-panel-map');
-  panel.insertAdjacentHTML('afterbegin',PlannerParentOverview.render(answers,fields,standard,{studyAction:true})+PlannerParentOverview.references(answers,fields)+PF.renderResult(auto));
+  panel.insertAdjacentHTML('afterbegin',PlannerParentOverview.render(answers,fields,standard,{studyAction:true})+PlannerParentOverview.references(answers,fields,{hwangsoLink:false})+PF.renderResult(auto));
   const support=panel.querySelector('.parent-result');
   support.querySelector('.parent-input-summary').remove();
   support.querySelector('[data-parent-study]').remove();

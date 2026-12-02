@@ -371,7 +371,7 @@ function milestones(a,fields,p){a=effective(a);
  const future=p.rows.map(row=>row.next?{m:row.next.s,kind:'step',title:labels[row.key]+' · '+row.next.shortText,sub:'다음에 이어갈 학습이에요.',icon:''}:{m:Math.max(p.now+1,row.current.e+1),kind:'step',title:labels[row.key]+' · 다음 단계 확인',sub:'학습을 확인하며 다음 과정을 정해요.',icon:''});
  main.push(...future.sort((a,b)=>a.m-b.m));
  const forks=[];const y=age(a,fields);
- if(y>=6&&y<=9&&['A','B'].includes(fields.band))forks.push({id:'hw',title:'생각하는 황소',m:p.now+1,selected:a.hw==='1',pending:!['0','1'].includes(a.hw),yes:'과정 정보 함께 확인',no:'현재 학습 이어가기',reason:a.hw==='1'?'관심 과정의 안내를 함께 살펴봐요.':'지금 학습을 이어가며 나중에 바꿔도 괜찮아요.'});
+ if(a.parentFlow?.enabled?.hwangso!==false&&y>=6&&y<=9&&['A','B'].includes(fields.band))forks.push({id:'hw',title:'생각하는 황소',m:p.now+1,selected:a.hw==='1',pending:!['0','1'].includes(a.hw),yes:'과정 정보 함께 확인',no:'현재 학습 이어가기',reason:a.hw==='1'?'관심 과정의 안내를 함께 살펴봐요.':'지금 학습을 이어가며 나중에 바꿔도 괜찮아요.'});
  forks.push({id:'gift',title:'영재원',m:p.now+2,selected:a.gifted==='1',pending:!['0','1'].includes(a.gifted),yes:'선발 안내 함께 확인',no:'현재 학습 이어가기',reason:a.gifted==='1'?'선발 시기와 자격은 해당 연도 공고에서 확인해요.':'지금 학습을 이어가며 나중에 바꿔도 괜찮아요.'});
  return {main,branch:[],forks};
 }

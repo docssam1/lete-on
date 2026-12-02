@@ -43,6 +43,20 @@ test('academy conditions follow learned math scope and do not alter the core sch
  a.parentFlow.enabled.hwangso=false;a.parentFlow.enabled.nute=false;m=F.automatic(a,f,standard);
  assert.equal(JSON.stringify(standard),before);assert.equal(m.preferences.enabled.hwangso,false);
 });
+test('the Huangso switch controls the optional checkpoint and preserves the planned textbooks',()=>{
+ const a=F.build({grade:'2',school:{stage:'e:2-2',book:'디딤돌 기본+응용'},thinking:{book:'1031 초급'}});
+ const f={...fields,grade:'2'},standard=w.PlannerStandard.model(a,f),overview=w.PlannerParentOverview;
+ const on=overview.render(a,f,standard);
+ assert.match(on,/role="switch" aria-label="황소 대비" data-parent-support="hwangso" checked/);
+ assert.match(on,/data-hwangso-plan><p>1031 초급을 마치는 예상 시점/);
+ a.parentFlow.enabled.hwangso=false;
+ const off=overview.render(a,f,w.PlannerStandard.model(a,f));
+ assert.match(off,/data-hwangso-status>꺼짐/);
+ assert.match(off,/data-hwangso-plan hidden/);
+ assert.equal(off.split('class="parent-months"')[1],on.split('class="parent-months"')[1]);
+ assert.doesNotMatch(overview.references(a,f),/academy-hwangso/);
+ assert.equal(F.build({grade:'2',thinking:{book:'1031 초급'}},a).parentFlow.enabled.hwangso,false);
+});
 test('membership grades translate once while preschool age is preserved',()=>{
  assert.equal(F.memberGrade({school:'middle',grade:2}),'8');assert.equal(F.memberGrade({school:'high',grade:1}),'10');
  const m=F.inputModel({}, {school:'preschool',grade:5});assert.equal(m.grade,'pre');assert.equal(m.age,'5');

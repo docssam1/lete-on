@@ -256,6 +256,13 @@ body.questioning #conversation:has(#questionOptions>.parent-draft-view){grid-col
 .parent-outlook strong{font-size:14px;line-height:1.45;color:#203f34}
 .parent-outlook span,.parent-outlook small{font-size:12px;line-height:1.45;color:#52665c}
 .parent-outlook li>small:first-child,.parent-outlook .parent-outlook-date{font-weight:700;color:#2e6b56}
+.parent-hwangso{margin:0 0 20px;padding:5px 12px 8px;border:1px solid #d4e2da;border-radius:8px}
+.parent-hwangso header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.parent-plan-overview .parent-hwangso h3{font-size:15px;color:#244b3c}
+.parent-hwangso label{min-height:44px;cursor:pointer;color:#244b3c}
+.parent-hwangso p,.parent-math-draft .parent-hwangso p{margin:0;font-size:13px;color:#456255}
+.parent-hwangso a{display:inline-flex;align-items:center;min-height:44px;font-size:13px;text-underline-offset:3px;color:#2c6853}
+
 .parent-plan-overview .parent-course-summary-title{margin:0 0 8px}
 @media(max-width:600px){.parent-outlook ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
