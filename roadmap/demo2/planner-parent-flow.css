@@ -246,6 +246,26 @@ body.questioning #conversation:has(#questionOptions>.parent-draft-view){grid-col
 .parent-plan-row small{color:#685574;font-size:12px;line-height:1.45}
 .parent-plan-row strong{font-size:15px;line-height:1.45;color:#3d2b48}
 .parent-plan-row span{font-size:13px;line-height:1.5;color:#60516a}
+.parent-months{margin-top:clamp(20px,4vw,30px)}
+.parent-months h4{margin:0;color:#4f345e;font-size:17px;line-height:1.45}
+.parent-months p,.parent-math-draft .parent-months p{margin:4px 0 10px;color:#60516a;font-size:13px;line-height:1.55}
+.parent-months ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.parent-months ol>li{padding:10px 11px;min-width:0;border:1px solid #ddd2e4;border-radius:10px;background:#faf8fc}
+.parent-month-date{display:block;margin-bottom:5px;color:#493055;font-size:15px}
+.parent-month-date small{margin-inline-start:4px;color:#685574;font-size:11px}
+.parent-months ol>li:first-child:has(.parent-month-date small){border-color:#a087b2}
+.parent-months dl{margin:0}
+.parent-months dl>div,.parent-math-draft .parent-months dl>div{display:grid;grid-template-columns:1fr;gap:1px;margin:0;padding:6px 0;border:0;border-top:1px solid #e7dfee;background:none}
+.parent-months dt{font-size:11px;font-weight:700;color:#5a4567}
+.parent-months dd,.parent-math-draft .parent-months dd{margin:0;font-size:13px;font-weight:650;line-height:1.5;color:#35283e;overflow-wrap:anywhere}
+.parent-months dd span{display:block}
+.parent-months dd small{font-size:11px;color:#685574;white-space:nowrap}
+.parent-months details summary{box-sizing:border-box;min-height:44px;padding:10px 0;color:#573865;font-size:14px;font-weight:700;cursor:pointer}
+@media(max-width:600px){
+ .parent-months ol{grid-template-columns:1fr;gap:8px}
+ .parent-months dl>div,.parent-math-draft .parent-months dl>div{grid-template-columns:5.1em minmax(0,1fr);gap:6px;align-items:baseline}
+}
+
 .parent-plan-options{margin-block:14px}
 .parent-draft-view .parent-plan-options{max-width:680px;margin-inline:auto}
 .parent-plan-options details,#parentBoot .parent-plan-options details{margin:8px 0;min-width:0}
