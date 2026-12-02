@@ -98,11 +98,18 @@ expected = {
     "5-2-u1-e3-mission-6-original": "3600000원",
 }
 for tid, ans in expected.items():
-    assert js.count(f"'{tid}'") == 1, tid
+    # 2026-12-02: Mission 3은 변형 pool 1·2 표(P9_VARIANTS)의 키로 id가 한 번 더 나온다.
+    assert js.count(f"'{tid}'") == (2 if tid == "5-2-u1-e3-mission-3-original" else 1), tid
     assert f"answer:'{ans}'" in js, (tid, ans)
 for key in ["Mission2", "Mission3", "Mission4", "Mission5", "Mission6"]:
     assert js.count(f"source52U1P9{key}Original") == 1, key
-assert js.count("※ 조건 보충") == 3  # Missions 2, 3, 4 only
+assert js.count("※ 조건 보충") == 5  # Missions 2, 3, 4 + Mission 3 변형 pool 1·2(2026-12-02)
+# 2026-12-02: Mission 3 변형 pool 1·2 독립 검산(축마다 버림한 개수의 곱)
+for dims, edge, ans in [((5, 8, 3), 12, "67650개"), ((4, 6, 2), 18, "7986개")]:
+    n = 1
+    for d in dims:
+        n *= (d * 100) // edge
+    assert f"{n}개" == ans and f"answer:'{ans}'" in js, ans
 assert "publisherKeyVerified:false" in js and "publisherAnswerVerified:false" in js
 assert js.count("(") == js.count(")") and js.count("{") == js.count("}") and js.count("[") == js.count("]")
 assert len(re.findall(r"`", js)) % 2 == 0
