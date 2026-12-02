@@ -285,5 +285,15 @@
       if (box.bottom<=0 || box.top>=g.innerHeight) panel.scrollIntoView({block:'nearest'});
     } else host.scrollIntoView({block:'start'});
   }
-  g.PlannerUnitPlanner=Object.freeze({mount,open,refresh});
+  function report(answers) {
+    if (!host.isConnected || context?.answers!==answers) return null;
+    refresh();
+    if (!visible) return null;
+    const booksHtml=books.map(book=>g.PlannerBookPaceView.report(
+      bookPlan.model(books,book.id,bookState,lastDay),visible.route)).join('');
+    return {weekStart:visible.weekStart,nextWeekStart:visible.nextWeekStart,booksHtml,
+      rows:visible.rows.map(({title,detail,unitLabel,completed,solo})=>({title,detail,unitLabel,completed:completed??solo})),
+      next:visible.nextReview.map(({unitLabel,practice})=>({unitLabel,practice:practice.map(({title,detail})=>({title,detail}))}))};
+  }
+  g.PlannerUnitPlanner=Object.freeze({mount,open,refresh,report});
 })(window);

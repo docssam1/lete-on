@@ -95,6 +95,16 @@
       (duration ? '<span>'+shortDate(dates.at(-1))+'</span>' : '') + '</div></div></figure>';
   }
 
+  function report(model,route) {
+    const {book,pace,unit}=model;
+    if (!book || !pace.latest) return '';
+    const reading=endpoint(pace.latest.position,unit,book);
+    const target=Number.isFinite(pace.latest.target)?' · 당일 목표 '+endpoint(pace.latest.target,unit,book):'';
+    return '<article class="bp-card pr-book-observation"><h3>'+esc(book.title)+'</h3><p>'+
+      esc(dateText(pace.latest.date)+' 기준, 혼자 풀 수 있는 범위는 '+reading+'입니다.'+target)+'</p>'+
+      graph(model,route)+'<p>'+esc([direction(pace,unit),forecast(pace)].filter(Boolean).join(' '))+'</p></article>';
+  }
+
   function numberField(name, value, unit, book) {
     const max = unit === 'chapter' && book.chapters?.length ? book.chapters.length : 99999;
     if (unit === 'chapter' && book.chapters?.length) {
@@ -301,5 +311,5 @@
     restoreFocus?.focus({preventScroll:true});
   }
 
-  g.PlannerBookPaceView=Object.freeze({render,markup});
+  g.PlannerBookPaceView=Object.freeze({render,markup,report});
 })(typeof window === 'object' ? window : globalThis);
