@@ -17,7 +17,8 @@
   const valid = item => item && typeof item.prompt === "string" && item.prompt.trim() && item.answer !== undefined && item.answer !== null && String(item.answer).trim() && typeof item.solution === "string";
 
   function poolFor(type, difficulty) {
-    if (!type || !Number(difficulty) || SKIP.has(type.id)) return null;
+    // 실력 복사 유형은 심화 유형과 같은 문제를 내야 하므로 복사한 심화 유형이 제외되면 함께 제외한다.
+    if (!type || !Number(difficulty) || SKIP.has(type.id) || (type.copyOfTypeId && SKIP.has(type.copyOfTypeId))) return null;
     const entry = POOLS[type.id] || (type.copyOfTypeId ? POOLS[type.copyOfTypeId] : null);
     if (!entry) return null;
     const items = entry[Number(difficulty) < 0 ? "easy" : "hard"];
