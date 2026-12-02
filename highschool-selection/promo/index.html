@@ -114,6 +114,16 @@
     function roundCards(exams){
       return `<div class="round-grid">${exams.map(e=>`<a class="round-card" href="${examHref(e)}"><div class="round-card-title"><h3>${esc(navigation.roundLabel(e))}</h3><span class="round-open" aria-hidden="true">↗</span></div><p>${e.questionCount}문항 <span aria-hidden="true">/</span> ${esc(mockTime(e))}</p><span class="round-card-action">시험 입장</span></a>`).join('')}</div>`;
     }
+    function renderPrepGuide(guide,program,course,official){
+      if(!guide)return '';
+      const profile=data.profiles.find(item=>item.code===program.code);
+      const cutline=profile?.cutline;
+      const currentSource=safeUrl(official?.sourceUrl);
+      const currentFormat=official?`<dl class="prep-current-facts"><div><dt>최신 시험 구성</dt><dd>${official.questionCount}문항 · 대수 ${official.sectionCounts?.ALG} + 기하 ${official.sectionCounts?.GEO}</dd></div><div><dt>영역별 시간</dt><dd>대수 ${official.sectionMinutes?.ALG}분 · 기하 ${official.sectionMinutes?.GEO}분 · 휴식 ${official.breakMinutes}분 별도</dd></div>${cutline?.state==='verified'?`<div><dt>최신 공개 기준</dt><dd>${esc(cutline.display)}</dd></div>`:''}</dl>`:'';
+      const topics=(items)=>items.map(item=>`<li>${esc(item)}</li>`).join('');
+      const books=guide.books.map((book,index)=>`<li><span>${String(index+1).padStart(2,'0')}</span><div><b>${esc(book.title)}</b><small>${esc(book.note)}</small></div></li>`).join('');
+      return `<section class="course-prep-guide" aria-labelledby="prep-guide-title"><div class="prep-guide-heading"><div><p>첨부 안내 자료</p><h3 id="prep-guide-title">중2-1 기본반 입학 준비</h3></div><span>${esc(guide.sourceType)}</span></div><p class="prep-guide-update">${esc(guide.archivedFormatNote)} <small>첨부 자료의 당시 구성: ${esc(guide.archivedFormat)}</small></p>${currentFormat}<div class="prep-guide-columns"><section><h4>준비 범위</h4><div class="prep-topic-groups"><div><b>대수</b><ul>${topics(guide.algebra)}</ul></div><div><b>기하</b><ul>${topics(guide.geometry)}</ul><small>통계 제외</small></div></div></section><section><h4>교재 순서</h4><ol class="prep-book-list">${books}</ol><p class="prep-guide-footnote">교재의 문제가 그대로 출제된다는 뜻은 아닙니다.</p></section></div><section class="prep-guide-practice"><h4>연습 순서</h4><ol>${guide.practice.map((item,index)=>`<li><b>0${index+1}</b><span>${esc(item)}</span></li>`).join('')}</ol><h4>시험 당일</h4><ul>${topics(guide.testDay)}</ul></section><p class="prep-guide-after">${esc(guide.afterAdmission)}</p>${currentSource?`<a class="prep-source-link" href="${esc(currentSource)}" target="_blank" rel="noopener noreferrer">2026년 10월 대치 공식 안내 ↗<span class="sr-only">새 창</span></a>`:''}</section>`;
+    }
     function renderAdmission(program,course){
       const info=HIGHSELECT_COURSE_ADMISSIONS.forCourse(program.code,course.id);
       if(!info)return '';
@@ -121,7 +131,7 @@
       const scope=info.entryScope||official?.scope||'입반 범위는 해당 반의 모집 공지에서 확인하세요.';
       const links=info.links.filter(link=>safeUrl(link.url)).map(link=>`<a class="admission-link" href="${esc(safeUrl(link.url))}" target="_blank" rel="noopener noreferrer"><span><b>${esc(link.label)}</b><small>${esc(link.note)}</small></span><span aria-hidden="true">↗</span><span class="sr-only">새 창</span></a>`).join('');
       const channel=safeUrl(program.channel?.url);
-      return `<section class="course-admission" aria-labelledby="admission-title"><div class="small-section-head"><h2 id="admission-title" tabindex="-1">모집·레벨 확인</h2><span>${esc(info.branch)} 기준</span></div><dl class="admission-facts"><div><dt>입반시험 범위</dt><dd>${esc(scope)}</dd></div>${info.level?`<div><dt>지원 기준</dt><dd>${esc(info.level)}</dd></div>`:''}</dl><div class="admission-links">${links}${channel?`<a class="admission-link admission-channel" href="${esc(channel)}" target="_blank" rel="noopener noreferrer"><span><b>최신 모집 공지</b><small>${esc(program.publicName)} 공식 블로그</small></span><span aria-hidden="true">↗</span><span class="sr-only">새 창</span></a>`:''}</div><p class="admission-caption">안내 자료 ${esc(info.checkedAt)} 확인 · 모집 여부와 반 배정은 학원에서 확인하세요.</p></section>`;
+      return `<section class="course-admission" aria-labelledby="admission-title"><div class="small-section-head"><h2 id="admission-title" tabindex="-1">모집·레벨 확인</h2><span>${esc(info.branch)} 기준</span></div><dl class="admission-facts"><div><dt>입반시험 범위</dt><dd>${esc(scope)}</dd></div>${info.level?`<div><dt>지원 기준</dt><dd>${esc(info.level)}</dd></div>`:''}</dl><div class="admission-links">${links}${channel?`<a class="admission-link admission-channel" href="${esc(channel)}" target="_blank" rel="noopener noreferrer"><span><b>최신 모집 공지</b><small>${esc(program.publicName)} 공식 블로그</small></span><span aria-hidden="true">↗</span><span class="sr-only">새 창</span></a>`:''}</div>${renderPrepGuide(info.prepGuide,program,course,official)}<p class="admission-caption">안내 자료 ${esc(info.checkedAt)} 확인 · 모집 여부와 반 배정은 학원에서 확인하세요.</p></section>`;
     }
     function renderCourse(program,course){
       const exams=courseExams(program.code,course.id);
