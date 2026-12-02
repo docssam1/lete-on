@@ -15,8 +15,8 @@
         { id: "high-transfer", label: "고등과정 편입", scope: "현재 반 진도와 배정 과정별 확인", status: "guide" }
       ],
       relatedPrograms: [
-        { label: "생각하는 황소 중등대비", url: "https://lete-on.gfieldacademy.net/hsmiddle/" },
-        { label: "생각하는 황소 초등대비", url: "https://hs.gfieldacademy.net/promo/" }
+        { level: "초등", label: "생각하는 황소 초등대비", url: "https://hs.gfieldacademy.net/promo/" },
+        { level: "중등", label: "생각하는 황소 중등대비", url: "https://lete-on.gfieldacademy.net/hsmiddle/" }
       ],
       channel: { label: "공식 홈페이지 공지", url: "https://www.thinking-bull.com/notice", status: "official" },
       updates: [
