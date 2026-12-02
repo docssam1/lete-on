@@ -113,6 +113,9 @@ html,body.member-landing{overflow-x:clip}
 .account-performance-table th,.account-performance-table td{padding:.55em .75em .55em 0;border-bottom:1px solid var(--in-deep-line);text-align:left;white-space:nowrap}
 .account-performance-table thead th{font-weight:600;color:var(--in-on-deep-soft)}
 .account-performance-table tbody th{font-weight:700;color:var(--in-on-deep)}
+.account-review-table{margin-top:var(--in-s5)}
+.account-review-table th,.account-review-table td{vertical-align:top}
+.account-review-table td{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;padding-right:0}
 .account-performance-figure{display:block;width:fit-content;margin-top:var(--in-s2);font-size:clamp(4.5rem,2.4rem + 9vw,10rem);font-weight:800;line-height:1;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
 .member-landing .account-learning-cycle :is(a,button,summary):focus-visible{outline-color:var(--in-on-deep)}
 
