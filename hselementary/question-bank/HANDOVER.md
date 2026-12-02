@@ -1,3 +1,9 @@
+## 2026-12-02 — index.html 충돌 표시 제거 (Claude Code / Sonnet 5.5, Mac)
+
+- job23 병합(#1622)에 `index.html`의 충돌 표시(`<<<<<<< Updated upstream` 등 3줄)가 그대로 들어갔음(작업본을 최신화하려고 변경을 스태시했다가 복원하는 중 충돌). 표시 3줄만 지우고 `source-difficulty-job21.js`·`source-difficulty-job23.js` 두 줄은 그대로 유지.
+- 확인: 표시 0건, 스크립트 줄(`figure-variety`·`difficulty-pools` 각 1줄) 정상, gencheck(vcMismatch 0)·runtime-availability·fixed-pool-selection·4-1 실력 감사 통과.
+- 교훈: 병합 전에 `grep -c "<<<<<<<\|>>>>>>>" index.html HANDOVER.md`를 확인하고, 작업본 최신화는 스태시가 아니라 `git checkout index.html` 뒤 리베이스하고 `addscript.py`를 다시 실행할 것.
+
 ## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job23: 5-2 심화 6단원 평균과 가능성 51유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
 
 - `source-difficulty-job23.js`(약 450KB): 51유형 × (쉬움 3 + 어려움 3) = 306문항 — 1단원 22(예제1~4·탐구·미션1~6의 유사문항·원문), 2단원 20(예제1·2·4·탐구·미션1~3·5·6의 유사문항·원문, 예제3·미션4는 원문만), 3·4단원 9(`5-2-u6-e3-example-2/3/4-original`, `e3-mission-2/3/4/5-original`, `e4-example-2-original`, `e4-example-3-equal-routes-synthetic`). 보통은 그대로, 현재 main의 pool 0~2 문항 틀을 따름.
