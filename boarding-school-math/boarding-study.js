@@ -244,7 +244,13 @@
     if (archive) archive.years.forEach(function (year) { $("study-year").append(new Option(language.current() === "ko" ? year + "년" : language.current() === "en" ? String(year) : year + "年", year)); });
     updateForms();
   }
-  function render() { renderCurrent(); renderQueue(); renderCatalog(); }
+  function render() {
+    renderCurrent(); renderQueue(); renderCatalog();
+    if (window.GFIELDConceptPathView) window.GFIELDConceptPathView.render({
+      item: catalog.get(plan.items.includes(plan.active) ? plan.active : plan.items[0]),
+      plan: plan, catalog: catalog, storage: storageAvailable ? localStorage : null, storageAvailable: storageAvailable, add: add
+    });
+  }
 
   const main = $("main");
   const curriculumSections = Array.from(main.children).filter(function (node) {
@@ -297,10 +303,12 @@
     showView();
   });
   window.addEventListener("storage", function (event) {
+    if (event.key && event.key.startsWith("gfield-unit-workbook:")) { render(); return; }
     if (event.key !== model.key && event.key !== null) return;
     try { plan = model.load(localStorage, catalog); render(); }
     catch (_error) { $("study-status").textContent = t("목록을 다시 읽지 못했어요. 새로고침해 주세요."); }
   });
+  window.addEventListener("pageshow", render);
   updateYears();
   render();
   showView();
