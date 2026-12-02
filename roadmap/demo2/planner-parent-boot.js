@@ -27,14 +27,14 @@ function showDraft(host,answers,{onDetail,onMap,onPreference,overview='',fields=
  detail.onclick=()=>run(onDetail);map.onclick=()=>run(onMap);
  actions.append(map,detail);view.append(actions,error);
  view.addEventListener('change',event=>{
-  const toggle=event.target.closest('[data-parent-support="hwangso"]');
-  if(!toggle)return;
+  const toggle=event.target.closest('[data-parent-support]');
+  const card=toggle?.closest('[data-parent-preparation]');
+  if(!card)return;
   const preference=g.PlannerParentFlow.preferences(answers.parentFlow);
-  preference.enabled.hwangso=toggle.checked;
+  preference.enabled[card.dataset.parentPreparation]=toggle.checked;
   answers.parentFlow=preference;
-  const card=toggle.closest('[data-parent-hwangso]');
-  card.querySelector('[data-hwangso-status]').textContent=toggle.checked?'켜짐':'꺼짐';
-  card.querySelector('[data-hwangso-plan]').hidden=!toggle.checked;
+  card.querySelector('[data-preparation-status]').textContent=toggle.checked?'켜짐':'꺼짐';
+  card.querySelector('[data-preparation-plan]').hidden=!toggle.checked;
   onPreference?.();
  });
  const references=g.PlannerParentOverview?.references(answers,referenceFields,{hwangsoLink:false});

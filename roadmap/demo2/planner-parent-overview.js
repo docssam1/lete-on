@@ -51,9 +51,12 @@ function renderOutlook(answers,preferences,fields,standard,currentRows){
   cards.map(({kind='',label,date,title,detail})=>`<li data-outlook-step="${kind||'later'}">${label?`<small>${label}</small>`:''}<strong>${esc(title)}</strong>${date?`<small class="parent-outlook-date">${esc(date)}</small>`:''}${detail?`<span>${esc(detail)}</span>`:''}</li>`).join('')+'</ol></section>';
 }
 
-function renderHwangso(answers,preferences,fields,standard){
+function preparationCard(id,title,on,guidance,link,label){
+ return `<section class="parent-preparation" data-parent-preparation="${id}"><header><h3>${title}</h3><label class="parent-support-toggle"><input type="checkbox" role="switch" aria-label="${title}" data-parent-support="${id}"${on?' checked':''}><span data-preparation-status>${on?'켜짐':'꺼짐'}</span></label></header><div data-preparation-plan${on?'':' hidden'}><p>${esc(guidance)}</p><a href="planner.html?academy=${link}" target="_blank" rel="noopener" aria-label="${label} · 새 탭">${label}</a></div></section>`;
+}
+
+function renderPreparation(answers,preferences,fields,standard){
  if(fields.internationalCalendar||answers.schoolCourse==='foreign')return '';
- const on=preferences.enabled.hwangso;
  const middle=['mid','high'].includes(answers.schoolCourse);
  const thinking=standard.lanes.find(lane=>lane.id==='thinking'&&lane.status==='known'&&!preferences.academyReports.thinking);
  const beginner=!middle&&thinking?.blocks.find(block=>/^1031 초급/.test(block.title)&&!block.continues&&!block.endClipped);
@@ -61,7 +64,18 @@ function renderHwangso(answers,preferences,fields,standard){
  const guidance=middle?'배운 중등 대수·함수·기하를 낯선 문제에도 써 볼 수 있는지 확인해요.':date?
   '1031 초급을 마치는 예상 시점에 맞춰, '+date+'부터 조건 해석과 풀이 설명을 점검해요.':
   '1031 초급을 마친 뒤, 낯선 문제의 조건을 정리하고 풀이를 설명할 수 있는지 확인해요.';
- return `<section class="parent-hwangso" data-parent-hwangso><header><h3>황소 대비</h3><label class="parent-support-toggle"><input type="checkbox" role="switch" aria-label="황소 대비" data-parent-support="hwangso"${on?' checked':''}><span data-hwangso-status>${on?'켜짐':'꺼짐'}</span></label></header><div data-hwangso-plan${on?'':' hidden'}><p>${esc(guidance)}</p><a href="planner.html?academy=academy-hwangso" target="_blank" rel="noopener" aria-label="생각하는 황소 준비 안내 · 새 탭">생각하는 황소 준비 안내</a></div></section>`;
+ const high=answers.schoolCourse==='high';
+ const school=standard.lanes.find(lane=>lane.id==='school'&&lane.status==='known'&&!preferences.academyReports.school);
+ const reviewStage=middle?'중3-2':'6-2';
+ const review=!high&&school?.blocks.find(block=>block.stage===reviewStage&&!block.continues&&!block.endClipped);
+ const reviewDate=review&&projectedStart(standard,fields,Math.ceil(review.end));
+ const nuteScope=high?'지금 배우는 고등 과목의 대표 유형을 풀어 보고, 막히는 부분은 연결된 중등 개념부터 짚어 봐요.':
+  middle?'공통수학 시작을 앞두고 중등 대수·함수·기하에서 배운 내용을 고르게 풀어 봐요.':
+  '중등 수학 시작을 앞두고 초5·6 교과의 개념과 응용, 연산을 고르게 풀어 봐요.';
+ const nuteGuidance=reviewDate?reviewDate+'부터 점검해 볼 수 있어요. '+nuteScope:nuteScope;
+ return '<div class="parent-preparation-options">'+
+  preparationCard('hwangso','황소 대비',preferences.enabled.hwangso,guidance,'academy-hwangso','생각하는 황소 준비 안내')+
+  preparationCard('nute','누테 대비',preferences.enabled.nute,nuteGuidance,middle?'cumulative-middle':'nute','누테 준비 안내')+'</div>';
 }
 
 function renderMonths(order,preferences,fields,standard){
@@ -114,7 +128,7 @@ function render(answers,fields,standard,{studyAction=false}={}){
   const foundation=axis==='thinking'&&!!preferences.thinkingStage;
   return `<div class="parent-plan-row" data-plan-axis="${axis}"><dt>${labels[axis]}</dt><dd><div class="parent-plan-current"><small>${reference?'학원 수업 참고':done?'마친 학습':'현재 진도'}</small><strong>${esc(current)}</strong>${preferences.independentRanges[axis]?`<span>혼자 푸는 범위 · ${esc(preferences.independentRanges[axis])}</span>`:''}</div><div class="parent-plan-next"><small>다음 학습</small>${next?`<strong>${esc(courseTitle(next.title))}</strong>${date?`<span>예상 시작 · ${esc(date)}</span>`:''}`:foundation?'<strong>킨더팩토</strong><span>언어·수감각 활동이 익숙해지면 시작해요.</span>':`<span>${reference?'현재 학습 범위를 확인하면 이어갈 내용을 볼 수 있어요.':'다음 교재를 정하려면 현재 진도를 조금 더 알려 주세요.'}</span>`}</div></dd></div>`;
  });
- return `<section class="parent-plan-overview">${studyAction?'<header><button type="button" data-parent-study class="parent-primary">학습하기</button></header>':''}${renderOutlook(answers,preferences,fields,standard,currentRows)}${renderHwangso(answers,preferences,fields,standard)}<h3 class="parent-course-summary-title">현재 진도와 다음 학습</h3>${rows.length?`<dl>${rows.join('')}</dl>`:`<p>${preferences.notStarted?'아직 수학 공부를 시작하기 전이에요.':'현재 교재나 학습 활동을 알려주시면 다음 과정을 이어서 볼 수 있어요.'}</p>`}${renderMonths(order,preferences,fields,standard)}</section>`;
+ return `<section class="parent-plan-overview">${studyAction?'<header><button type="button" data-parent-study class="parent-primary">학습하기</button></header>':''}${renderOutlook(answers,preferences,fields,standard,currentRows)}${renderPreparation(answers,preferences,fields,standard)}<h3 class="parent-course-summary-title">현재 진도와 다음 학습</h3>${rows.length?`<dl>${rows.join('')}</dl>`:`<p>${preferences.notStarted?'아직 수학 공부를 시작하기 전이에요.':'현재 교재나 학습 활동을 알려주시면 다음 과정을 이어서 볼 수 있어요.'}</p>`}${renderMonths(order,preferences,fields,standard)}</section>`;
 }
 
 function references(answers,fields={}, {hwangsoLink=true}={}){

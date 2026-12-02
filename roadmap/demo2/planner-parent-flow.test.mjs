@@ -33,13 +33,13 @@ test('math-only evidence creates Korean and science proposals without invented s
  const a=F.build(input()),standard=w.PlannerStandard.model(a,fields),m=F.automatic(a,fields,standard);
  assert.equal(m.language.subjects.korean.enabled,true);assert.equal(m.language.subjects.korean.current,'unknown');
  assert.equal(m.science.enabled,true);assert.equal(m.science.scienceStage,'unknown');assert.deepEqual(plain(m.science.completed),[]);
- assert.ok(m.korean.tracks.length);assert.equal(m.references.nute.stage,'elementary');
+ assert.ok(m.korean.tracks.length);
  const markup=F.renderResult(m);assert.match(markup,/학원 선택 없이/);assert.match(markup,/대학 진학까지/);assert.match(markup,/data-parent-study/);
 });
 test('academy conditions follow learned math scope and do not alter the core schedule',()=>{
  const a=F.build({...input(),grade:'2',school:{stage:'m:19',book:'개념원리'},thinking:{book:'1031 초급'}});
  const f={...fields,grade:'2'},standard=w.PlannerStandard.model(a,f),before=JSON.stringify(standard);
- let m=F.automatic(a,f,standard);assert.equal(m.references.nute.stage,'middle');assert.match(m.references.nute.text,/중등.*누적/);
+ let m=F.automatic(a,f,standard);assert.match(w.PlannerParentOverview.render(a,f,standard),/공통수학 시작을 앞두고 중등 대수/);
  a.parentFlow.enabled.hwangso=false;a.parentFlow.enabled.nute=false;m=F.automatic(a,f,standard);
  assert.equal(JSON.stringify(standard),before);assert.equal(m.preferences.enabled.hwangso,false);
 });
@@ -48,14 +48,29 @@ test('the Huangso switch controls the optional checkpoint and preserves the plan
  const f={...fields,grade:'2'},standard=w.PlannerStandard.model(a,f),overview=w.PlannerParentOverview;
  const on=overview.render(a,f,standard);
  assert.match(on,/role="switch" aria-label="황소 대비" data-parent-support="hwangso" checked/);
- assert.match(on,/data-hwangso-plan><p>1031 초급을 마치는 예상 시점/);
+ assert.match(on,/data-preparation-plan><p>1031 초급을 마치는 예상 시점/);
  a.parentFlow.enabled.hwangso=false;
  const off=overview.render(a,f,w.PlannerStandard.model(a,f));
- assert.match(off,/data-hwangso-status>꺼짐/);
- assert.match(off,/data-hwangso-plan hidden/);
+ assert.match(off,/data-preparation-status>꺼짐/);
+ assert.match(off,/data-preparation-plan hidden/);
  assert.equal(off.split('class="parent-months"')[1],on.split('class="parent-months"')[1]);
  assert.doesNotMatch(overview.references(a,f),/academy-hwangso/);
  assert.equal(F.build({grade:'2',thinking:{book:'1031 초급'}},a).parentFlow.enabled.hwangso,false);
+});
+test('Huangso and Nute can be switched independently without changing the core plan',()=>{
+ const a=F.build({grade:'5',school:{stage:'e:6-2',book:'디딤돌 기본+응용'}});
+ const f={...fields,grade:'5'},standard=w.PlannerStandard.model(a,f),overview=w.PlannerParentOverview;
+ const prep=(html,id)=>html.match(new RegExp('data-parent-preparation="'+id+'">([\\s\\S]*?)</section>'))?.[1];
+ const on=overview.render(a,f,standard);
+ assert.match(prep(on,'nute'),/aria-label="누테 대비" data-parent-support="nute" checked/);
+ assert.match(prep(on,'nute'),/중등 수학 시작을 앞두고 초5·6 교과/);
+ assert.match(prep(on,'nute'),/academy=nute/);
+ a.parentFlow.enabled.nute=false;
+ const off=overview.render(a,f,standard);
+ assert.match(prep(off,'nute'),/data-preparation-plan hidden/);
+ assert.equal(prep(on,'hwangso'),prep(off,'hwangso'));
+ assert.equal(on.split('class="parent-months"')[1],off.split('class="parent-months"')[1]);
+ assert.equal(F.build({grade:'5',school:{stage:'e:6-1',book:'디딤돌 응용'}},a).parentFlow.enabled.nute,false);
 });
 test('membership grades translate once while preschool age is preserved',()=>{
  assert.equal(F.memberGrade({school:'middle',grade:2}),'8');assert.equal(F.memberGrade({school:'high',grade:1}),'10');
