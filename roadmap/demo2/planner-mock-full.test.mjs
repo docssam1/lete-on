@@ -56,3 +56,25 @@ test('real ME/MI saving supports whole 30-question observations and keeps histor
  const {PlannerMockFull:F,PlannerMockEvidence:E}=w;
  for(const id of ['h1-06','y2018-h2-03-a','y2018-h2-03-b']){const d=F.prefill(id),i={...d,questionSelection:JSON.stringify(d.questionSelection),date:'2026-11-06',timing:'untimed',minutes:'45',cause:'concept',review:'none',startMonth:'2026-11',months:'1',...Object.fromEntries(Array.from({length:30},(_,n)=>['question-'+(n+1),n===29?'unanswered':'correct']))},saved=E.save(null,i);assert.equal(saved.error,null);const r=saved.state.records[0],a=F.analyze(r);assert.equal(a.paperId,id);assert.equal(a.counts.correct,29);assert.equal(a.pending,1);assert.equal(a.score.available,false);assert.equal(F.restoreRecord(E.restore(saved.state).records[0]).fullPaper.paperId,id);}
 });
+
+test('review prompts contain only the matching question numbers and skip independent answers',()=>{
+ const {F,record}=setup();
+ const answers=Object.fromEntries(Array.from({length:30},(_,i)=>[i+1,'correct']));
+ Object.assign(answers,{3:'helped',23:'helped',8:'wrong',9:'unanswered',6:'unlearned'});
+ const html=F.summary(record({answers,correct:25,helped:2,unlearned:1}),scoreData());
+ const guide=html.match(/<section class="mock-full-review">([\s\S]*?)<\/section>/)?.[1];
+ assert.ok(guide);
+ assert.equal((guide.match(/<li>/g)||[]).length,4);
+ assert.match(guide,/도움받은 문제 · 3, 23번<\/strong><br>힌트와 해설을 덮고/);
+ assert.match(guide,/틀린 문제 · 8번<\/strong><br>풀이에서/);
+ assert.match(guide,/풀지 않은 문제 · 9번<\/strong><br>시간을/);
+ assert.match(guide,/아직 배우지 않은 문제 · 6번<\/strong><br>이 단원을 배운 뒤/);
+ answers[3]=answers[6]=answers[8]=answers[9]=answers[23]='correct';
+ const solved=F.summary(record({answers,correct:30,helped:0,unlearned:0}),scoreData());
+ assert.match(solved,/수행률 100%/);
+ assert.doesNotMatch(solved,/mock-full-review/);
+ answers[6]='unlearned';
+ const later=F.summary(record({answers,correct:29,helped:0,unlearned:1}),scoreData());
+ assert.match(later,/아직 배우지 않은 문제 · 6번/);
+ assert.doesNotMatch(later,/같은 단원의 교재 문제를 풀어/);
+});
