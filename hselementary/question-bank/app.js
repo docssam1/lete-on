@@ -628,7 +628,9 @@
       seenPrompts.add(generated.prompt);
       typeAnswers.add(String(generated.answer));
       seenAnswersByType.set(type.id, typeAnswers);
-      return { number: index + 1, type, level, difficulty: difficultyLabel(difficulty), difficultyValue: difficulty, ...generated };
+      const requestedDifficulty = difficultyLabel(difficulty);
+      const questionDifficulty = generated.difficultyPool ? requestedDifficulty : generated.difficulty ?? requestedDifficulty;
+      return { number: index + 1, type, level, difficultyValue: difficulty, ...generated, difficulty: questionDifficulty };
     }); } catch (error) {
       alert(error?.message || "검증 문항을 구성하지 못했습니다. 이전 문제는 그대로 유지됩니다.");
       return;
@@ -684,6 +686,8 @@
   }
 
   function problemWeight(question) {
+    // The reviewed r02 geometry variants fit a standard four-up cell.
+    if (question.difficultyPool && question.prompt.includes("data-r02-geometry")) return 1;
     // These mixed-calculation prompts fit four-up with the compact print style.
     if (["5-1-u1-t1", "5-1-u1-t1-2", "5-1-u1-t1-3", "5-1-u1-t1-4"].includes(question.type?.id)) return 1;
     // These parallel-line diagrams fit a standard four-up cell.
