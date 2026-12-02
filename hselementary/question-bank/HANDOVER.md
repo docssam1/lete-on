@@ -1,3 +1,11 @@
+## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job14: 5-2 심화 2단원 69유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
+
+- `source-difficulty-job14.js`: 69유형 × (쉬움 3 + 어려움 3) = 414문항 — 5-2 심화 2단원(`5-2-u2-…` 연습·유사·예제). 보통은 그대로. 분류표 문항 수가 9인 `5-2-u2-practice-17-three-groups-similar`는 3문항 묶음이 적용되지 않아 제외.
+- 그림 유형(수직선+직사각형·호 수직선·직사각형 분할·직각이등변삼각형·원 겹침)은 330px 칸에서 눈으로 확인. 원 겹침 그림(`5-2-u2-e2-mission-6-original`)은 분수 글자 간격 조정.
+- 검산: 414문항 python 독립 계산(`scratchpad/diff-job14/verify.py` — 인자 `params.json`에서 완전 탐색·분수·좌표로 다시 계산해 데이터 answer와 비교, 실패 0).
+- 확인: 글자 겹침 검사 내 유형 0건, gencheck(vcMismatch 0)·runtime-availability·fixed-pool-selection·4-1 실력 감사 통과.
+- 앞서 재료 json의 문항 수가 낡은 값(1)이었던 점에 주의: 현재 분류표 값은 `scratchpad/live-vc.json`(`{유형id: [생성방식, 문항 수, 이미 있음]}`).
+
 ## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job15: 5-2 심화 2단원 48유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
 
 - `source-difficulty-job15.js`: 48유형 × (쉬움 3 + 어려움 3) = 288문항 — 5-2 심화 2단원 연습(`5-2-u2-practice-…`). 보통은 그대로. 일꾼은 70유형 420문항을 만들어 모두 python 독립 검산(문제 글·그림 SVG 좌표에서 값을 다시 읽어 계산, 같은 난이도 안 답 겹침 0, 원문과 같은 문제 0)했고 그중 48유형을 반영.
