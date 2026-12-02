@@ -22,7 +22,7 @@ window.NM_UNITS['C-34'] = {
   },
 
   discover:{
-    title:{ ko:'누미의 마법 노트', en:"Numi's Magic Note", zh:'努米的魔法笔记' },
+    title:{ ko:'개념 익히기', en:"Learn the Concept", zh:'概念学习' },
     stages:[
       { tag:{ko:'① 2와 5가 세 번 만나면 1000',en:'1) When 2 and 5 meet three times: 1000',zh:'① 2和5见三次面：1000'},
         head:{ko:'8×125=1000: 숨은 2와 5를 세어 봐요',en:'8×125=1000: count the hidden 2s and 5s',zh:'8×125=1000：数一数藏着的2和5'},

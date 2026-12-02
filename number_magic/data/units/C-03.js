@@ -22,7 +22,7 @@ window.NM_UNITS['C-03'] = {
   },
 
   discover:{
-    title:{ ko:'누미의 마법 노트', en:"Numi's Magic Note", zh:'努米的魔法笔记' },
+    title:{ ko:'개념 익히기', en:"Learn the Concept", zh:'概念学习' },
     stages:[
       { tag:{ko:'① 분해해서 쌍 만들기',en:'1) Decompose to create a pair',zh:'① 分解创造对'},
         head:{ko:'48×25 → 12×4×25 → 12×100!',en:'48×25 → 12×4×25 → 12×100!',zh:'48×25 → 12×4×25 → 12×100！'},
