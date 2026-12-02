@@ -3,6 +3,8 @@
 'use strict';
 const D=global.DemoContent,P=global.Planner;
 const thinking=['킨더팩토','키즈팩토','초등팩토','PRE 1031','1031 입문','1031 초급'];
+// Accept saved course IDs while displaying the specific book.
+const thinkingName=value=>/^초등팩토(?: ?1)?$/.test(value)?'초등팩토1':value;
 /* 연산은 교재와 상관없이 '어느 학년·학기 교과 연산까지 혼자 하는지'로 고른다(원장 2026-11-11).
    학기별 주제는 넘버스 오브 매직 data/placement-books.js의 기적의 계산법 2021판 권별 공식 주제(한 권 = 한 학기)를 따른다.
    값은 예전과 같은 '기적의 계산법 N권'(N = 학기 순서)이라 저장된 답과 계획 계산은 그대로다. */
@@ -158,9 +160,9 @@ function questions(a,fields){const q=baseQuestions(a,fields);a=effective(a);
 function baseQuestions(a,fields){a=effective(a);const curriculum=global.PlannerCollegeData?.CURRICULA[fields.schoolContext?.curriculum],mathOptions=fields.internationalCalendar?(curriculum?.math?.length?curriculum.math:['학교 수학 · 과목 확인 전']):highSubjects;const allMath=[...new Set([...highSubjects,...Object.values(global.PlannerCollegeData?.CURRICULA||{}).flatMap(c=>c.math)])];const retained=(base,value)=>[...new Set([...base,...(allMath.includes(value)?[value]:[])])];const schoolMath=retained(a.schoolCourse==='foreign'?mathOptions:highSubjects,a.schoolHigh),deepMath=retained(a.deepCourse==='foreign'?mathOptions:highSubjects,a.deepStage),calcMath=retained([...mathOptions,...highSubjects],a.calcHigh);const courses=fields.internationalCalendar?[['foreign','현재 학교 교육과정'],...courseOptions]:courseOptions;const deepHigh=a.deepCourse?a.deepCourse==='high':highBook(a.deepBook),deepMiddle=a.deepCourse?a.deepCourse==='mid':middleBook(a.deepBook);const highLearning=a.schoolCourse==='high'||a.deepCourse==='high',older=age(a,fields)>=8||highLearning,group=audience(a,fields),young=['preschool','lower'].includes(group);return {
  grade:['아이의 나이 또는 학년을 골라 주세요.','',learnerOptions(a,fields)],
  thinkingExperience:['사고력 수학을 공부한 적이 있나요?',young?'규칙 찾기나 도형 문제를 생각하며 푸는 수학이에요.': '학원 수업과 집에서 공부한 경험을 모두 포함해요.',[['yes','네, 있어요'],['none','아직 없어요'],['unknown','잘 모르겠어요']]],
- thinking:['사고력은 어디까지 했나요?','가장 최근에 공부한 과정을 골라 주세요.',thinking.map(v=>[v,v]).concat(older?[['advanced','그 이후 과정']]:[])],
+ thinking:['사고력은 어디까지 했나요?','가장 최근에 공부한 과정을 골라 주세요.',thinking.map(v=>[v,thinkingName(v)]).concat(older?[['advanced','그 이후 과정']]:[])],
  thinkingStatus:['이 사고력 과정은 끝냈나요?','지금 공부 중인지, 끝냈는지 골라주세요.',progress],
- preDone:['초등팩토는 끝냈나요?','초등팩토를 마쳤는지 함께 확인할게요.',[['1','네'],['0','아니요']]],
+ preDone:['초등팩토1은 끝냈나요?','초등팩토1을 마쳤는지 함께 확인할게요.',[['1','네'],['0','아니요']]],
  schoolCourse:['현재 공부하고 있는 수학 진도는 무엇인가요?',(group==='preschool'?'초등·중등 교과서에서 배우는 수학이에요. ':young?'학교에서 배우는 교과 수학이에요. ':'선행을 포함한 교과 진도예요. ')+'과정을 고르면 학년·학기, 교재 순서로 이어서 물어요. 심화는 그다음에 따로 물어요.',courses],
  schoolBook:['교과는 어떤 교재로 공부하나요?',`이 과정의 교재 예: ${exampleBook(fields.band,a.schoolCourse,'school')}.`,choosable(bookList(a.schoolCourse,'school'),a.schoolBook).map(v=>[v,v==='수학의 정석'?'수학의 정석 · 기본/실력 확인 전':v==='기본정석'?'기본정석 · 개념 학습':['쎈','RPM'].includes(v)?v+' · 유형 학습':v])],
  school:['교과는 어느 과정인가요?','지금 공부하는 교과의 학년과 학기를 골라 주세요.',stageOptions(false)],
@@ -227,7 +229,7 @@ function additionalDeep(a,fields={}){
 }
 function summary(a,fields){a=effective(a);const status=k=>fields.pendingStatus?.[k]?'상태 확인 전':a[k]==='done'?'완료':a[k]==='progress'?['진행 중',progressText(a,k)].filter(Boolean).join(' · '):'';
  return [{key:'grade',label:'학년',text:studentLabel(a,fields)},
- {key:'thinking',label:'사고력',text:noThinking(a)?(a.thinkingExperience==='none'?'공부한 경험 없음':'잘 모르겠어요'):(a.thinking==='advanced'?(P.COMP[+a.compExact]?.[0]||'이후 과정'):a.thinking||'미선택')+' '+status('thinkingStatus')},
+ {key:'thinking',label:'사고력',text:noThinking(a)?(a.thinkingExperience==='none'?'공부한 경험 없음':'잘 모르겠어요'):(a.thinking==='advanced'?(P.COMP[+a.compExact]?.[0]||'이후 과정'):thinkingName(a.thinking)||'미선택')+' '+status('thinkingStatus')},
  {key:'school',label:'교과',text:special(a.schoolBook)?absent(a.schoolBook):[a.schoolExact==='13'&&a.school==='advanced'?'':(bookName(a.schoolBook)||''),highBook(a.schoolBook)?a.schoolHigh||'과목 미선택':middleBook(a.schoolBook)||a.school==='advanced'?(+a.schoolExact<=12?P.SEM(+a.schoolExact):a.schoolExact==='13'?'초등 계통 대수심화':P.MID[+a.schoolExact-14]||'이후 과정'):a.school||'미선택',status('schoolStatus')].filter(Boolean).join(' ')+(a.schoolBook?withList(a,'schoolBook',a.schoolCourse,'school'):'')},
  {key:'deepBook',label:'심화·활용',text:special(a.deepBook)?absent(a.deepBook):a.deepBook?`${bookName(a.deepBook)} ${highBook(a.deepBook)?a.deepStage||'과목 미선택':middleBook(a.deepBook)?P.MID[+a.deepStage-14]||'과정 미선택':a.deepStage||'과정 미선택'} ${status('deepStatus')}`.trim()+withList(a,'deepBook',a.deepCourse,'deep'):'미선택'},
  ...(a.deepCourse==='high'?[{key:'deepExtraBook',label:'추가 심화',text:additionalDeep(a,fields)?a.deepExtraBook+' '+a.deepExtraStage+' '+status('deepExtraStatus'):a.deepExtra==='no'?'동시 추가 심화 없음':'추가 심화 여부·과목 확인 전'}]:[]),
@@ -373,5 +375,5 @@ function milestones(a,fields,p){a=effective(a);
  forks.push({id:'gift',title:'영재원',m:p.now+2,selected:a.gifted==='1',pending:!['0','1'].includes(a.gifted),yes:'선발 안내 함께 확인',no:'현재 학습 이어가기',reason:a.gifted==='1'?'선발 시기와 자격은 해당 연도 공고에서 확인해요.':'지금 학습을 이어가며 나중에 바꿔도 괜찮아요.'});
  return {main,branch:[],forks};
 }
-global.PlannerIntake=Object.freeze({bookName,seniorIntake,thinkingRequired,additionalDeep,progressKey,progressCourse,progressValue,remainingMonths,progressText,highSubjects,highBook,bookList,thinking,calc,schoolBooks,deepBooks,special,effective,middleBook,noThinking,age,gradeChoice,learnerChoice,learnerOptions,setLearnerChoice,audience,learningLabels,studentLabel,labelMonth,gradeForAge,order,standardBook,questions,hasAnswer,firstMissing,sourceInput,options,deepRow,buildPlan,profile,narrative,sourceMode,fieldChanges,summary,milestones});
+global.PlannerIntake=Object.freeze({bookName,seniorIntake,thinkingRequired,additionalDeep,progressKey,progressCourse,progressValue,remainingMonths,progressText,highSubjects,highBook,bookList,thinking,thinkingName,calc,schoolBooks,deepBooks,special,effective,middleBook,noThinking,age,gradeChoice,learnerChoice,learnerOptions,setLearnerChoice,audience,learningLabels,studentLabel,labelMonth,gradeForAge,order,standardBook,questions,hasAnswer,firstMissing,sourceInput,options,deepRow,buildPlan,profile,narrative,sourceMode,fieldChanges,summary,milestones});
 })(window);
