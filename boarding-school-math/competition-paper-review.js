@@ -1297,6 +1297,21 @@
       })));
       if (sourceConcepts.length) practiceParams.set("sourceConcepts", sourceConcepts.join(","));
     }
+    const conceptGraph = window.GFIELDConceptPaths;
+    const sourceTags = (practiceParams.get("sourceConcepts") || "").split(",").filter(Boolean);
+    const conceptPaths = conceptGraph ? conceptGraph.forTags(sourceTags) : [];
+    const conceptLink = $("report-concept-path-link");
+    if (conceptLink) {
+      conceptLink.hidden = conceptPaths.length === 0;
+      conceptLink.removeAttribute("href");
+      if (conceptPaths.length) {
+        const path = conceptPaths[0];
+        const node = conceptGraph.nodes.find(candidate => path.nodes.includes(candidate.id) && candidate.tags.some(tag => sourceTags.includes(tag)));
+        const query = new URLSearchParams({ grade: String(grade), locale: params.get("locale") || "ko", conceptPath: path.id, conceptNode: node.id,
+          sourceProgram: selectedFormat().id, sourceYear: practiceParams.get("sourceYear") || "", sourceForm: practiceParams.get("sourceForm") || "", sourceQuestions: practiceParams.get("sourceQuestions") || "" });
+        conceptLink.href = "./boarding-roadmap.html?" + query.toString() + "#my-study";
+      }
+    }
     const followUpRoutes = {
       amc8: { href: `./amc8-grade7-mock-exam.html?${new URLSearchParams({ grade: String(grade), domains: practiceDomains.join(","), sourceYear: practiceParams.get("sourceYear") || "", sourceForm: practiceParams.get("sourceForm") || "", sourceQuestions: practiceParams.get("sourceQuestions") || "", sourceConcepts: practiceParams.get("sourceConcepts") || "" }).toString()}`, title: "지필드 AMC 8 범위 모의고사", copy: "원본에서 표시한 개념을 지필드 자체 모의고사와 후속 창작 연습으로 연결합니다. 원본 결과와 모의고사 결과는 별도로 확인해요." },
       amc10: { href: `./amc10-gfield-mock-exam.html?${new URLSearchParams({ grade: String(grade), domains: practiceDomains.join(","), sourceYear: practiceParams.get("sourceYear") || "", sourceForm: practiceParams.get("sourceForm") || "", sourceQuestions: practiceParams.get("sourceQuestions") || "", sourceConcepts: practiceParams.get("sourceConcepts") || "" }).toString()}`, title: "지필드 AMC 10 범위 모의고사", copy: "원본에서 틀리거나 비워 둔 문항의 개념을 지필드 자체 모의고사와 연결해 연습합니다. 연결 문항이 없는 개념은 영역 연습으로 이어집니다." },

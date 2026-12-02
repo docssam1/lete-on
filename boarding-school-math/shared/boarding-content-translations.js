@@ -2,6 +2,7 @@
  * Scoring IDs, answers and source records stay in their original modules.
  * Translations are stored locally and require no translation service at runtime. */
 window.GFIELDContentTranslations = {
+  "관련 개념부터 공부하기": ["Study the related concepts", "从相关概念开始学习"],
   "__GFIELD_0__학년 성장 지도": [
     "Grade __GFIELD_0__ roadmap",
     "__GFIELD_0__年级学习路线"

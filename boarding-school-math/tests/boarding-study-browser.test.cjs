@@ -9,7 +9,7 @@ const model = require("../shared/boarding-study-plan.js");
 let browser, server, base;
 
 test.before(async function () {
-  const root = path.resolve(__dirname, "..");
+  const root = path.resolve(__dirname, "../..");
   server = http.createServer(function (req, res) {
     const file = path.resolve(root, "." + new URL(req.url, "http://localhost").pathname);
     if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
@@ -20,7 +20,7 @@ test.before(async function () {
     fs.createReadStream(file).pipe(res);
   });
   await new Promise(function (resolve) { server.listen(0, "127.0.0.1", resolve); });
-  base = "http://127.0.0.1:" + server.address().port;
+  base = "http://127.0.0.1:" + server.address().port + "/boarding-school-math";
   browser = await chromium.launch({ headless: true, executablePath: process.env.GFIELD_CHROME_EXECUTABLE });
 });
 test.after(async function () {
@@ -203,6 +203,7 @@ test("language changes preserve the mixed study plan, paper selection and workbo
   assert.equal(await page.locator("#study-return-link").textContent(), "← 返回我的学习");
   await page.locator("#study-return-link").click();
   await page.locator("#my-study").waitFor({ state: "visible" });
+  await page.waitForFunction(() => window.GFIELDStudyLocale && window.GFIELDStudyLocale.current() === "zh-Hans");
   assert.equal(await page.locator("#study-locale").inputValue(), "zh-Hans");
   assert.equal(await page.locator("#study-current h2").textContent(), "有理数运算");
   await page.getByRole("link", { name: "校内数学", exact: true }).click();
