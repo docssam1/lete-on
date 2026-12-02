@@ -2194,7 +2194,7 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
     targetGroup.types.push({id,number:targetGroup.types.length+1,typeNumber,name,label:name,difficultyBand:0,
       sourceItemId:id,sourceItemLabel:`확인학습 ${n}번 원문`,sourceSection:"practice",sourceTier:"advanced",sourcePdfPage:n>=49?70:n>=41?69:n>=33?68:n>=25?67:n>=17?66:n>=9?65:64,sourcePrintedPage:n>=49?74:n>=41?73:n>=33?72:n>=25?71:n>=17?70:n>=9?69:68,
       sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,generatorKey:`source52RangePage68Practice${n}`,
-      generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,
+      generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:3,verifiedVariantTarget:3,
       automaticGrading:n===4||n===6||n===9||n===15||n===20||n===22||n===23||n===24||n===25||n===26||n===27||n===29||n===30||n===33||n===34||n===35||n===36||n===38||n===39||n===40||n===43||n===45||n===46||n===48||n===49||n===50||n===52||n===53||n===54||n===56,answerVisualRequired:n<=3||n===17||n===21,answerVisualStatus:n<=3||n===17||n===21?"verified-reconstruction":"not-required",reviewReason:"원문 조건과 경계를 독립 검산했습니다. 출판사 공식 답안은 미확인입니다."});
   }
   if (source52RangeGroup) for (const [n, name] of [[1,"세 자리 수 범위의 시작 수 최댓값 · 원문"],[2,"필요한 의자 수로 학생 수 범위 구하기 · 원문"],[3,"두 조건을 모두 만족하는 회원 수 범위 · 원문"],[4,"귤을 나누어 담는 상자 수 범위 · 원문"]]) {
@@ -2204,7 +2204,7 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
     source52RangeGroup.types.push({id, number:source52RangeGroup.types.length+1, typeNumber, name, label:name, difficultyBand:0,
       sourceItemId:id, sourceItemLabel:`예제 1-${n} 원문`, sourceSection:"example", sourceTier:"advanced", sourcePdfPage:2, sourcePrintedPage:4,
       sourceVerified:true, publisherKeyVerified:false, reviewLocked:false, generatorKey:`source52RangePage04OriginalExample${n}`,
-      generationMode:"fixed-verified-pool", implementationStatus:"fixed-verified-pool", verifiedVariantCount:1, verifiedVariantTarget:1,
+      generationMode:"fixed-verified-pool", implementationStatus:"fixed-verified-pool", verifiedVariantCount:3, verifiedVariantTarget:3,
       automaticGrading:n===1, answerVisualRequired:false, answerVisualStatus:"not-required", reviewReason:"원본 조건과 끝점을 독립 검산했습니다. 공식 답안은 미확인입니다."});
   }
   if (source52RangeGroup) for (const [n, name] of [[1,"두 수의 범위와 합 · 원문"],[2,"배수의 개수로 끝 수 모두 구하기 · 원문"],[3,"두 자연수 범위의 개수로 순서쌍 세기 · 원문"],[4,"수 카드로 만드는 소수의 개수 · 원문"]]) {
@@ -2214,7 +2214,7 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
     source52RangeGroup.types.push({id, number:source52RangeGroup.types.length+1, typeNumber, name, label:name, difficultyBand:0,
       sourceItemId:id, sourceParentItemId:`5-2-u1-e1-mission-${n}`, sourceItemLabel:`Mission ${n} 원문`, sourceSection:"mission", sourceTier:"advanced", sourcePdfPage:3, sourcePrintedPage:5,
       sourceVerified:true, publisherKeyVerified:false, reviewLocked:false, generatorKey:`source52RangePage05OriginalMission${n}`,
-      generationMode:"fixed-verified-pool", implementationStatus:"fixed-verified-pool", verifiedVariantCount:1, verifiedVariantTarget:1,
+      generationMode:"fixed-verified-pool", implementationStatus:"fixed-verified-pool", verifiedVariantCount:3, verifiedVariantTarget:3,
       automaticGrading:n>=3, answerVisualRequired:false, answerVisualStatus:"not-required", reviewReason:"원본 조건과 끝점을 독립 전수 검산했습니다. 공식 답안은 미확인입니다."});
   }
   const source52RoundingGroup = source52Range?.subunits.find(subunit => subunit.id === "5-2-u1-s2");
@@ -2225,7 +2225,7 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
     source52RoundingGroup.types.push({id, number:source52RoundingGroup.types.length+1, typeNumber, name, label:name, difficultyBand:0,
       sourceItemId:id, sourceParentItemId:`5-2-u1-e2-${suffix}`, sourceItemLabel:sourceLabel, sourceSection:section, sourceTier:"advanced", sourcePdfPage:4, sourcePrintedPage:6,
       sourceVerified:true, publisherKeyVerified:false, reviewLocked:false, generatorKey:`source52RoundingPage06Original${suffix === "exploration" ? "Exploration" : `Example${suffix.slice(-1)}`}`,
-      generationMode:"fixed-verified-pool", implementationStatus:"fixed-verified-pool", verifiedVariantCount:1, verifiedVariantTarget:1,
+      generationMode:"fixed-verified-pool", implementationStatus:"fixed-verified-pool", verifiedVariantCount:3, verifiedVariantTarget:3,
       automaticGrading:suffix==="example-3", answerVisualRequired:false, answerVisualStatus:"not-required", reviewReason:"원본 수치와 어림 자리·방법을 독립 검산했습니다. 공식 답안은 미확인입니다."});
   }
   if (source52RoundingGroup) for (const [n, name] of [[1,"주어진 자리까지 올림한 수 표에 쓰기 · 원문"],[2,"올림한 수와 반올림한 수의 차 · 원문"],[3,"수 카드로 40만에 가장 가까운 수 만들기 · 원문"],[4,"버림과 반올림 결과가 같은 빈칸 숫자 · 원문"]]) {
@@ -2235,7 +2235,7 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
     source52RoundingGroup.types.push({id, number:source52RoundingGroup.types.length+1, typeNumber, name, label:name, difficultyBand:0,
       sourceItemId:id, sourceParentItemId:`5-2-u1-e2-mission-${n}`, sourceItemLabel:`Mission ${n} 원문`, sourceSection:"mission", sourceTier:"advanced", sourcePdfPage:5, sourcePrintedPage:7,
       sourceVerified:true, publisherKeyVerified:false, reviewLocked:false, generatorKey:`source52RoundingPage07OriginalMission${n}`,
-      generationMode:"fixed-verified-pool", implementationStatus:"fixed-verified-pool", verifiedVariantCount:1, verifiedVariantTarget:1,
+      generationMode:"fixed-verified-pool", implementationStatus:"fixed-verified-pool", verifiedVariantCount:3, verifiedVariantTarget:3,
       automaticGrading:n===3, answerVisualRequired:n===1, answerVisualStatus:n===1?"verified-reconstruction":"not-required", reviewReason:"원본 수치·표·카드와 어림 조건을 독립 검산했습니다. 공식 답안은 미확인입니다."});
   }
   for (const [group,id,parent,key,name,label,section,pdf,page,visual,automaticGrading] of [
@@ -2249,7 +2249,7 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
     group.types.push({id, number:group.types.length+1, typeNumber, name, label:name, difficultyBand:0,
       sourceItemId:id, sourceParentItemId:parent, sourceItemLabel:label, sourceSection:section, sourceTier:"advanced", sourcePdfPage:pdf, sourcePrintedPage:page,
       sourceVerified:true, publisherKeyVerified:false, reviewLocked:false, generatorKey:key, generationMode:"fixed-verified-pool",
-      implementationStatus:"fixed-verified-pool", verifiedVariantCount:1, verifiedVariantTarget:1, automaticGrading,
+      implementationStatus:"fixed-verified-pool", verifiedVariantCount:3, verifiedVariantTarget:3, automaticGrading,
       answerVisualRequired:visual, answerVisualStatus:visual?"verified-reconstruction":"not-required", reviewReason:"원본 조건과 답을 독립 검산했습니다. 공식 답안은 미확인입니다."});
   }
   const source52ApplicationGroup = source52Range?.subunits.find(subunit => subunit.id === "5-2-u1-s3");
@@ -2261,7 +2261,7 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
     source52ApplicationGroup.types.push({id,number:source52ApplicationGroup.types.length+1,typeNumber,name,label:name,difficultyBand:0,
       sourceItemId:id,sourceParentItemId:`5-2-u1-e3-${suffix}`,sourceItemLabel:label,sourceSection:section,sourceTier:"advanced",sourcePdfPage:pdf,sourcePrintedPage:page,
       sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,generatorKey:`source52ApplicationOriginal${keySuffix}`,
-      generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,
+      generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:3,verifiedVariantTarget:3,
       automaticGrading,answerVisualRequired:false,answerVisualStatus:"not-required",reviewReason:"원본 조건과 풀이를 독립 검산했습니다. 공식 답안은 미확인입니다."});
   }
   const source52RoundedGroup = source52Range?.subunits.find(subunit => subunit.id === "5-2-u1-s4");
@@ -2272,29 +2272,29 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
     source52RoundedGroup.types.push({id,number:source52RoundedGroup.types.length+1,typeNumber,name,label:name,difficultyBand:0,
       sourceItemId:id,sourceParentItemId:`5-2-u1-e4-mission-${n}`,sourceItemLabel:`Mission ${n} 원문`,sourceSection:"mission",sourceTier:"advanced",sourcePdfPage:9,sourcePrintedPage:11,
       sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,generatorKey:`source52RoundedPage11OriginalMission${n}`,
-      generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,
+      generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:3,verifiedVariantTarget:3,
       automaticGrading:n===2||n===5,answerVisualRequired:false,answerVisualStatus:"not-required",reviewReason:"원본 조건과 범위의 끝점을 독립 검산했습니다. 공식 답안은 미확인입니다."});
   }
 
   if (source52RoundingGroup && !source52RoundingGroup.types.some(t=>t.id==="5-2-u1-e2-example-4-original")) {
     const id="5-2-u1-e2-example-4-original",name="숫자 조건과 반올림 결과로 빈 숫자 구하기 · 원문";
     const typeNumber=Math.max(0,...source52Range.subunits.flatMap(g=>g.types.map(t=>Number(t.typeNumber)||0)))+1;
-    source52RoundingGroup.types.push({id,number:source52RoundingGroup.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceParentItemId:"5-2-u1-e2-example-4",sourceItemLabel:"예제 2-4 원문",sourceSection:"example",sourceTier:"advanced",sourcePdfPage:4,sourcePrintedPage:6,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문의 숫자 조건과 반올림 범위를 대조하고, 소수 세 자리 수의 끝자리 숫자가 영이 아니라는 조건 보충을 문제에 표시한 뒤 답이 하나임을 독립 열거로 확인했습니다. 출판사 공식 답안은 미확인입니다.",generatorKey:"source52U1P6Example4Original",generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",answerAssumption:"소수 세 자리 수 2.㉠㉡㉢의 ㉢은 0이 아니다."});
+    source52RoundingGroup.types.push({id,number:source52RoundingGroup.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceParentItemId:"5-2-u1-e2-example-4",sourceItemLabel:"예제 2-4 원문",sourceSection:"example",sourceTier:"advanced",sourcePdfPage:4,sourcePrintedPage:6,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문의 숫자 조건과 반올림 범위를 대조하고, 소수 세 자리 수의 끝자리 숫자가 영이 아니라는 조건 보충을 문제에 표시한 뒤 답이 하나임을 독립 열거로 확인했습니다. 출판사 공식 답안은 미확인입니다.",generatorKey:"source52U1P6Example4Original",generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:3,verifiedVariantTarget:3,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",answerAssumption:"소수 세 자리 수 2.㉠㉡㉢의 ㉢은 0이 아니다."});
   }
   if (source52ApplicationGroup && !source52ApplicationGroup.types.some(t=>t.id==="5-2-u1-e3-example-3-original")) {
     const id="5-2-u1-e3-example-3-original",name="사과를 상자와 묶음으로 판 금액 · 원문";
     const typeNumber=Math.max(0,...source52Range.subunits.flatMap(g=>g.types.map(t=>Number(t.typeNumber)||0)))+1;
-    source52ApplicationGroup.types.push({id,number:source52ApplicationGroup.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceParentItemId:"5-2-u1-e3-example-3",sourceItemLabel:"예제 3-3 원문",sourceSection:"example",sourceTier:"advanced",sourcePdfPage:6,sourcePrintedPage:8,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문의 수확량·상자·묶음 조건을 대조하고, 묶고 남은 낱개는 팔지 않는다는 조건 보충을 문제에 표시한 뒤 판매 금액을 독립 검산했습니다. 출판사 공식 답안은 미확인입니다.",generatorKey:"source52U1P8Example3Original",generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",answerAssumption:"상자를 가능한 한 많이 만들고 남은 사과로 만든 5개 묶음을 모두 팔며, 남은 낱개는 팔지 않는다."});
+    source52ApplicationGroup.types.push({id,number:source52ApplicationGroup.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceParentItemId:"5-2-u1-e3-example-3",sourceItemLabel:"예제 3-3 원문",sourceSection:"example",sourceTier:"advanced",sourcePdfPage:6,sourcePrintedPage:8,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문의 수확량·상자·묶음 조건을 대조하고, 묶고 남은 낱개는 팔지 않는다는 조건 보충을 문제에 표시한 뒤 판매 금액을 독립 검산했습니다. 출판사 공식 답안은 미확인입니다.",generatorKey:"source52U1P8Example3Original",generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:3,verifiedVariantTarget:3,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",answerAssumption:"상자를 가능한 한 많이 만들고 남은 사과로 만든 5개 묶음을 모두 팔며, 남은 낱개는 팔지 않는다."});
   }
   if (source52ApplicationGroup && !source52ApplicationGroup.types.some(t=>t.id==="5-2-u1-e3-example-4-original")) {
     const id="5-2-u1-e3-example-4-original",name="택시 요금 어림 · 원문";
     const typeNumber=Math.max(0,...source52Range.subunits.flatMap(g=>g.types.map(t=>Number(t.typeNumber)||0)))+1;
-    source52ApplicationGroup.types.push({id,number:source52ApplicationGroup.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceParentItemId:"5-2-u1-e3-example-4",sourceItemLabel:"예제 3-4 원문",sourceSection:"example",sourceTier:"advanced",sourcePdfPage:6,sourcePrintedPage:8,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문 요금 조건을 대조하고, 남은 거리가 한 구간에 못 미쳐도 한 구간으로 센다는 올림 조건 보충을 문제에 표시한 뒤 요금을 독립 검산했습니다. 출판사 공식 답안은 미확인입니다.",generatorKey:"source52U1P8Example4Original",generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",answerAssumption:"1km를 넘은 뒤 남은 거리가 100m가 되지 않더라도 100m를 달린 것으로 보아 200원을 더한다."});
+    source52ApplicationGroup.types.push({id,number:source52ApplicationGroup.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceParentItemId:"5-2-u1-e3-example-4",sourceItemLabel:"예제 3-4 원문",sourceSection:"example",sourceTier:"advanced",sourcePdfPage:6,sourcePrintedPage:8,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문 요금 조건을 대조하고, 남은 거리가 한 구간에 못 미쳐도 한 구간으로 센다는 올림 조건 보충을 문제에 표시한 뒤 요금을 독립 검산했습니다. 출판사 공식 답안은 미확인입니다.",generatorKey:"source52U1P8Example4Original",generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:3,verifiedVariantTarget:3,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",answerAssumption:"1km를 넘은 뒤 남은 거리가 100m가 되지 않더라도 100m를 달린 것으로 보아 200원을 더한다."});
   }
   if (source52RoundedGroup && !source52RoundedGroup.types.some(t=>t.id==="5-2-u1-e4-mission-6-original")) {
     const id="5-2-u1-e4-mission-6-original",name="반올림하여 7200이 되는 자연수의 개수 · 원문";
     const typeNumber=Math.max(0,...source52Range.subunits.flatMap(g=>g.types.map(t=>Number(t.typeNumber)||0)))+1;
-    source52RoundedGroup.types.push({id,number:source52RoundedGroup.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceParentItemId:"5-2-u1-e4-mission-6",sourceItemLabel:"Mission 6 원문",sourceSection:"mission",sourceTier:"advanced",sourcePdfPage:9,sourcePrintedPage:11,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문 조건을 대조하고, 일의 자리 이상에서 반올림한다는 조건 보충을 문제에 표시한 뒤 자리별로 가능한 자연수의 개수를 독립 열거했습니다. 출판사 공식 답안은 미확인입니다.",generatorKey:"source52U1P11Mission6Original",generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",answerAssumption:"반올림은 일의 자리 또는 그보다 높은 자리에서 한다(자연수를 그대로 쓰는 경우 제외)."});
+    source52RoundedGroup.types.push({id,number:source52RoundedGroup.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceParentItemId:"5-2-u1-e4-mission-6",sourceItemLabel:"Mission 6 원문",sourceSection:"mission",sourceTier:"advanced",sourcePdfPage:9,sourcePrintedPage:11,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문 조건을 대조하고, 일의 자리 이상에서 반올림한다는 조건 보충을 문제에 표시한 뒤 자리별로 가능한 자연수의 개수를 독립 열거했습니다. 출판사 공식 답안은 미확인입니다.",generatorKey:"source52U1P11Mission6Original",generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:3,verifiedVariantTarget:3,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",answerAssumption:"반올림은 일의 자리 또는 그보다 높은 자리에서 한다(자연수를 그대로 쓰는 경우 제외)."});
   }
   // Directly reviewed source items; existing locked types remain intact.
   const source52Cuboid = semesters.find(item => item.id === "5-2")?.units.find(unit => unit.id === "5-2-u5");
@@ -4077,7 +4077,7 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
   if (source52Rounding && !source52Rounding.types.some(type=>type.id==="5-2-u1-e2-example-4-all-digits-practice")) {
     const id="5-2-u1-e2-example-4-all-digits-practice",name="0을 포함한 자리 숫자와 반올림 · 조건 명시 연습";
     const typeNumber=Math.max(0,...source52Unit1.subunits.flatMap(subunit=>subunit.types.map(type=>Number(type.typeNumber)||0)))+1;
-    source52Rounding.types.push({id,number:source52Rounding.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceParentItemId:"5-2-u1-e2-example-4",sourceItemLabel:"반올림 숫자 조건 명시 연습",sourceSection:"example",sourceTier:"advanced",sourcePdfPage:4,sourcePrintedPage:6,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,generatorKey:"source52U1RoundingAllDigitsPractice",generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",reviewReason:"원문의 숫자 조건을 바탕으로 0을 허용하고 가능한 답을 모두 묻는 별도 연습입니다. 두 답을 독립 열거했습니다."});
+    source52Rounding.types.push({id,number:source52Rounding.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceParentItemId:"5-2-u1-e2-example-4",sourceItemLabel:"반올림 숫자 조건 명시 연습",sourceSection:"example",sourceTier:"advanced",sourcePdfPage:4,sourcePrintedPage:6,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,generatorKey:"source52U1RoundingAllDigitsPractice",generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:3,verifiedVariantTarget:3,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",reviewReason:"원문의 숫자 조건을 바탕으로 0을 허용하고 가능한 답을 모두 묻는 별도 연습입니다. 두 답을 독립 열거했습니다."});
   }
 
   if (source52Rounding && !source52Rounding.types.some(type => type.id === "5-2-u1-e2-example-2-4-synthetic")) {
@@ -4536,7 +4536,7 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
     ["5-2-u1-t3-2","5-2-u1-practice-38-conversion-similar","5-2-u1-practice-38-original","source52U1RibbonBundlesSimilar",false,68,72]
   ]) {
     const type=source52RangeUnit.subunits.flatMap(group=>group.types).find(item=>item.id===id);
-    if (type) Object.assign(type,{name:`${type.name} · 유사문항`,label:`${type.label} · 유사문항`,sourceItemId:source,sourceParentItemId:parent,sourceItemLabel:"확인학습 원문 기반 유사문항",sourceSection:"practice",sourceTier:"advanced",sourcePdfPage:pdf,alternateSourcePdfPage:pdf+1,sourcePrintedPage:printed,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,generatorKey:key,generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:id==="5-2-u1-t2-2"?9:1,verifiedVariantTarget:id==="5-2-u1-t2-2"?9:1,automaticGrading:!manual,answerVisualRequired:false,answerVisualStatus:"not-required",reviewReason:"원문 구조를 대조하고 수치를 바꾼 유사문항을 독립 검산했습니다."});
+    if (type) Object.assign(type,{name:`${type.name} · 유사문항`,label:`${type.label} · 유사문항`,sourceItemId:source,sourceParentItemId:parent,sourceItemLabel:"확인학습 원문 기반 유사문항",sourceSection:"practice",sourceTier:"advanced",sourcePdfPage:pdf,alternateSourcePdfPage:pdf+1,sourcePrintedPage:printed,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,generatorKey:key,generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:id==="5-2-u1-t2-2"?9:3,verifiedVariantTarget:id==="5-2-u1-t2-2"?9:3,automaticGrading:!manual,answerVisualRequired:false,answerVisualStatus:"not-required",reviewReason:"원문 구조를 대조하고 수치를 바꾼 유사문항을 독립 검산했습니다."});
   }
 
   if (source52Unit2) {
@@ -4773,7 +4773,7 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
     const id="5-2-u1-e3-mission-2-perimeter-original", name="ㄱ자 도형의 둘레 어림 · 원문";
     if (group && !group.types.some(t=>t.id===id)) {
       const typeNumber=Math.max(0,...unit.subunits.flatMap(g=>g.types.map(t=>Number(t.typeNumber)||0)))+1;
-      group.types.push({id,number:group.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceItemLabel:"Mission 2 원문",sourceSection:"mission",sourceTier:"advanced",sourcePdfPage:7,alternateSourcePdfPage:4,sourcePrintedPage:9,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문 도형과 조건을 대조하고 둘레와 어림을 독립 검산했습니다. 출판사 공식 정답은 미확인입니다.",generatorKey:"source52ApplicationMissionTwoPerimeterOriginal",generationMode:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",implementationStatus:"fixed-verified-pool"});
+      group.types.push({id,number:group.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceItemLabel:"Mission 2 원문",sourceSection:"mission",sourceTier:"advanced",sourcePdfPage:7,alternateSourcePdfPage:4,sourcePrintedPage:9,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문 도형과 조건을 대조하고 둘레와 어림을 독립 검산했습니다. 출판사 공식 정답은 미확인입니다.",generatorKey:"source52ApplicationMissionTwoPerimeterOriginal",generationMode:"fixed-verified-pool",verifiedVariantCount:3,verifiedVariantTarget:3,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",implementationStatus:"fixed-verified-pool"});
     }
   }
 
@@ -4783,7 +4783,7 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
     const id="5-2-u1-e3-mission-4-mat-cost-original", name="마트별 스케치북 구매 비용 · 원문";
     if (group && !group.types.some(t=>t.id===id)) {
       const typeNumber=Math.max(0,...unit.subunits.flatMap(g=>g.types.map(t=>Number(t.typeNumber)||0)))+1;
-      group.types.push({id,number:group.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceItemLabel:"Mission 4 원문",sourceSection:"mission",sourceTier:"advanced",sourcePdfPage:7,alternateSourcePdfPage:4,sourcePrintedPage:9,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문의 표와 조건을 대조하고 각 마트의 구매 묶음과 비용을 독립 검산했습니다. 출판사 공식 정답은 미확인입니다.",generatorKey:"source52ApplicationMissionFourSupplyCostOriginal",generationMode:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",implementationStatus:"fixed-verified-pool"});
+      group.types.push({id,number:group.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceItemLabel:"Mission 4 원문",sourceSection:"mission",sourceTier:"advanced",sourcePdfPage:7,alternateSourcePdfPage:4,sourcePrintedPage:9,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문의 표와 조건을 대조하고 각 마트의 구매 묶음과 비용을 독립 검산했습니다. 출판사 공식 정답은 미확인입니다.",generatorKey:"source52ApplicationMissionFourSupplyCostOriginal",generationMode:"fixed-verified-pool",verifiedVariantCount:3,verifiedVariantTarget:3,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",implementationStatus:"fixed-verified-pool"});
     }
   }
 
@@ -4793,7 +4793,7 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
     const id="5-2-u1-e3-mission-5-bar-graph-length-original", name="도시 인구와 막대 길이 · 원문";
     if (group && !group.types.some(t=>t.id===id)) {
       const typeNumber=Math.max(0,...unit.subunits.flatMap(g=>g.types.map(t=>Number(t.typeNumber)||0)))+1;
-      group.types.push({id,number:group.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceItemLabel:"Mission 5 원문",sourceSection:"mission",sourceTier:"advanced",sourcePdfPage:7,alternateSourcePdfPage:4,sourcePrintedPage:9,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문의 인구 자료와 축척을 대조하고 반올림과 길이를 독립 검산했습니다. 출판사 공식 정답은 미확인입니다.",generatorKey:"source52ApplicationMissionFivePopulationBarLengthOriginal",generationMode:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",implementationStatus:"fixed-verified-pool"});
+      group.types.push({id,number:group.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceItemLabel:"Mission 5 원문",sourceSection:"mission",sourceTier:"advanced",sourcePdfPage:7,alternateSourcePdfPage:4,sourcePrintedPage:9,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문의 인구 자료와 축척을 대조하고 반올림과 길이를 독립 검산했습니다. 출판사 공식 정답은 미확인입니다.",generatorKey:"source52ApplicationMissionFivePopulationBarLengthOriginal",generationMode:"fixed-verified-pool",verifiedVariantCount:3,verifiedVariantTarget:3,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",implementationStatus:"fixed-verified-pool"});
     }
   }
 
@@ -4803,7 +4803,7 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
     const id="5-2-u1-e3-mission-6-citrus-sales-original", name="감귤 상자와 판매금액 · 원문";
     if (group && !group.types.some(t=>t.id===id)) {
       const typeNumber=Math.max(0,...unit.subunits.flatMap(g=>g.types.map(t=>Number(t.typeNumber)||0)))+1;
-      group.types.push({id,number:group.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceItemLabel:"Mission 6 원문",sourceSection:"mission",sourceTier:"advanced",sourcePdfPage:7,alternateSourcePdfPage:4,sourcePrintedPage:9,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문의 수확량과 포장 조건을 대조하고 완성 상자와 판매금액을 독립 검산했습니다. 출판사 공식 정답은 미확인입니다.",generatorKey:"source52ApplicationMissionSixCitrusSalesOriginal",generationMode:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",implementationStatus:"fixed-verified-pool"});
+      group.types.push({id,number:group.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceItemLabel:"Mission 6 원문",sourceSection:"mission",sourceTier:"advanced",sourcePdfPage:7,alternateSourcePdfPage:4,sourcePrintedPage:9,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문의 수확량과 포장 조건을 대조하고 완성 상자와 판매금액을 독립 검산했습니다. 출판사 공식 정답은 미확인입니다.",generatorKey:"source52ApplicationMissionSixCitrusSalesOriginal",generationMode:"fixed-verified-pool",verifiedVariantCount:3,verifiedVariantTarget:3,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",implementationStatus:"fixed-verified-pool"});
     }
   }
 
@@ -4817,7 +4817,7 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
     if (group) for (const [id,name,sourceItemLabel,sourceSection,generatorKey] of rows) {
       if (group.types.some(t=>t.id===id)) continue;
       const typeNumber=Math.max(0,...unit.subunits.flatMap(g=>g.types.map(t=>Number(t.typeNumber)||0)))+1;
-      group.types.push({id,number:group.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceItemLabel,sourceSection,sourceTier:"advanced",sourcePdfPage:8,alternateSourcePdfPage:5,sourcePrintedPage:10,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문의 어림 조건과 범위를 대조하고 가능한 자연수를 독립 검산했습니다. 출판사 공식 정답은 미확인입니다.",generatorKey,generationMode:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",implementationStatus:"fixed-verified-pool"});
+      group.types.push({id,number:group.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceItemLabel,sourceSection,sourceTier:"advanced",sourcePdfPage:8,alternateSourcePdfPage:5,sourcePrintedPage:10,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문의 어림 조건과 범위를 대조하고 가능한 자연수를 독립 검산했습니다. 출판사 공식 정답은 미확인입니다.",generatorKey,generationMode:"fixed-verified-pool",verifiedVariantCount:3,verifiedVariantTarget:3,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",implementationStatus:"fixed-verified-pool"});
     }
   }
 
@@ -4831,7 +4831,7 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
     if (group) for (const [id,name,sourceItemLabel,generatorKey] of rows) {
       if (group.types.some(t=>t.id===id)) continue;
       const typeNumber=Math.max(0,...unit.subunits.flatMap(g=>g.types.map(t=>Number(t.typeNumber)||0)))+1;
-      group.types.push({id,number:group.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceItemLabel,sourceSection:"example",sourceTier:"advanced",sourcePdfPage:8,alternateSourcePdfPage:5,sourcePrintedPage:10,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문 조건을 대조하고 양 끝의 포함 여부와 가능한 범위를 독립 검산했습니다. 출판사 공식 정답은 미확인입니다.",generatorKey,generationMode:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",implementationStatus:"fixed-verified-pool"});
+      group.types.push({id,number:group.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceItemLabel,sourceSection:"example",sourceTier:"advanced",sourcePdfPage:8,alternateSourcePdfPage:5,sourcePrintedPage:10,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문 조건을 대조하고 양 끝의 포함 여부와 가능한 범위를 독립 검산했습니다. 출판사 공식 정답은 미확인입니다.",generatorKey,generationMode:"fixed-verified-pool",verifiedVariantCount:3,verifiedVariantTarget:3,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",implementationStatus:"fixed-verified-pool"});
     }
   }
 
@@ -4841,7 +4841,7 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
     const id="5-2-u1-e4-example-4-original", name="남녀 인구 그래프와 실제 인구 차 · 원문";
     if (group && !group.types.some(t=>t.id===id)) {
       const typeNumber=Math.max(0,...unit.subunits.flatMap(g=>g.types.map(t=>Number(t.typeNumber)||0)))+1;
-      group.types.push({id,number:group.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceItemLabel:"예제 4-4 원문",sourceSection:"example",sourceTier:"advanced",sourcePdfPage:8,alternateSourcePdfPage:5,sourcePrintedPage:10,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문 그래프의 두 선과 연도별 점을 대조하고 모든 해의 가능한 실제 인구 차를 독립 검산했습니다. 출판사 공식 정답은 미확인입니다.",generatorKey:"source52RoundedRangeExample44Original",generationMode:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,automaticGrading:false,answerVisualRequired:true,answerVisualStatus:"verified-reconstruction",implementationStatus:"fixed-verified-pool"});
+      group.types.push({id,number:group.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceItemLabel:"예제 4-4 원문",sourceSection:"example",sourceTier:"advanced",sourcePdfPage:8,alternateSourcePdfPage:5,sourcePrintedPage:10,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문 그래프의 두 선과 연도별 점을 대조하고 모든 해의 가능한 실제 인구 차를 독립 검산했습니다. 출판사 공식 정답은 미확인입니다.",generatorKey:"source52RoundedRangeExample44Original",generationMode:"fixed-verified-pool",verifiedVariantCount:3,verifiedVariantTarget:3,automaticGrading:false,answerVisualRequired:true,answerVisualStatus:"verified-reconstruction",implementationStatus:"fixed-verified-pool"});
     }
   }
 
@@ -4851,7 +4851,7 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
     const id="5-2-u1-e4-mission-1-rounded-count-original", name="반올림과 올림의 공통 자연수 개수 · 원문";
     if (group && !group.types.some(t=>t.id===id)) {
       const typeNumber=Math.max(0,...unit.subunits.flatMap(g=>g.types.map(t=>Number(t.typeNumber)||0)))+1;
-      group.types.push({id,number:group.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceItemLabel:"Mission 1 원문",sourceSection:"mission",sourceTier:"advanced",sourcePdfPage:9,alternateSourcePdfPage:6,sourcePrintedPage:11,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문의 반올림과 올림 조건을 대조하고 공통 자연수를 독립 검산했습니다. 출판사 공식 정답은 미확인입니다.",generatorKey:"source52RoundedCountMission1Original",generationMode:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",implementationStatus:"fixed-verified-pool"});
+      group.types.push({id,number:group.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceItemLabel:"Mission 1 원문",sourceSection:"mission",sourceTier:"advanced",sourcePdfPage:9,alternateSourcePdfPage:6,sourcePrintedPage:11,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문의 반올림과 올림 조건을 대조하고 공통 자연수를 독립 검산했습니다. 출판사 공식 정답은 미확인입니다.",generatorKey:"source52RoundedCountMission1Original",generationMode:"fixed-verified-pool",verifiedVariantCount:3,verifiedVariantTarget:3,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required",implementationStatus:"fixed-verified-pool"});
     }
   }
 
@@ -4861,7 +4861,7 @@ if (typeof module !== "undefined" && module.exports && typeof window !== "undefi
     const id="5-2-u1-e3-mission-3-original", name="창고에 넣는 정육면체 상자 수 · 원문";
     if (group && !group.types.some(t=>t.id===id)) {
       const typeNumber=Math.max(0,...unit.subunits.flatMap(g=>g.types.map(t=>Number(t.typeNumber)||0)))+1;
-      group.types.push({id,number:group.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceItemLabel:"Mission 3 원문",sourceSection:"mission",sourceTier:"advanced",sourcePdfPage:7,sourcePrintedPage:9,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문 조건을 대조하고, 상자 모서리를 창고의 가로·세로·높이 방향과 나란하게 놓는다는 조건 보충을 문제에 표시한 뒤 방향별 버림과 최대 개수를 독립 검산했습니다. 출판사 공식 답안은 미확인입니다.",generatorKey:"source52U1P9Mission3Original",generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:1,verifiedVariantTarget:1,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required"});
+      group.types.push({id,number:group.types.length+1,typeNumber,name,label:name,difficultyBand:0,sourceItemId:id,sourceItemLabel:"Mission 3 원문",sourceSection:"mission",sourceTier:"advanced",sourcePdfPage:7,sourcePrintedPage:9,sourceVerified:true,publisherKeyVerified:false,reviewLocked:false,reviewReason:"원문 조건을 대조하고, 상자 모서리를 창고의 가로·세로·높이 방향과 나란하게 놓는다는 조건 보충을 문제에 표시한 뒤 방향별 버림과 최대 개수를 독립 검산했습니다. 출판사 공식 답안은 미확인입니다.",generatorKey:"source52U1P9Mission3Original",generationMode:"fixed-verified-pool",implementationStatus:"fixed-verified-pool",verifiedVariantCount:3,verifiedVariantTarget:3,automaticGrading:false,answerVisualRequired:false,answerVisualStatus:"not-required"});
     }
   }
 
