@@ -1,3 +1,11 @@
+## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 r05: 5-2 합동과 대칭·직육면체 남은 유형 14유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
+
+- `source-difficulty-r05.js`(약 620KB): 14유형 × (쉬움 3 + 어려움 3) = 84문항 — 5-2 실력 합동과 대칭 `5-2s-u3-t8·t64·t83`, 직육면체 `5-2s-u5-t2·t7·t10·t12·t13·t15·t17·t18·t20·t22·t41`. 앞선 묶음(job12·13)에서 못 만든 유형을 이어서 만든 것. 보통은 그대로.
+- 참고: `t13`은 전개도 모양이 6가지 답뿐이라 어려움은 면 기호를 위에서 아래가 아닌 세로(열) 순서로 붙여 답을 서로 다르게 함. `t12`는 정답 그림(전개도 11가지)이 보통과 같고 모서리 길이만 바뀌어 난이도 차이가 수 크기뿐. `t41` 쉬움은 앞면 눈을 {1,6}로 골라 답을 서로 다르게 함. `t8` 어려움은 둔각(105°·120°·135°) 삼각형이라 그림이 가로로 넓음.
+- 못 만든 유형: 답이 항상 같은 문구라 시도 안 한 7(`5-2s-u3-t46·t50·t74`, `5-2s-u5-t29`, `6-1-u2-e2-exploration-1`, `6-1-u2-e4-exploration-1`, `6-1-u2-e4-mission-3`), 서로 다른 답 3개가 불가능한 1(`6-1-u2-e3-exploration-1` — 가능한 입체가 3종뿐), 설명 서술형이라 쉬움·어려움 구분 불가 2(`6-1-u5-e1-exploration-1-1`, `-1-2`), 그림이 복잡해 착수 못 한 14(`5-2s-u3-t51·t56·t59·t80`, `5-2s-u5-t19·t23·t24·t27·t28·t30·t31·t32·t40`, `6-1-u2-e3-example-3-2`) — 이 14는 다음 묶음 r07에서 이어서 시도(전개도 접기 계산 코드 `scratchpad/diff-r05/netlib.py` 재사용).
+- 검산: 84문항 python 독립 계산(`verify.py`·`vgeo.py`는 데이터 SVG만 읽어 선대칭 반사·점대칭 겹친 넓이 폴리곤 클리핑·전개도 3차원 접기 회전 행렬·쌓기나무 직육면체 개수 완전 탐색으로 재계산). 글자 겹침 검사 내 유형 0건.
+- 확인: gencheck(vcMismatch 0)·runtime-availability·fixed-pool-selection·4-1 실력 감사 통과.
+
 ## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job27: 5-2 심화 합동과 대칭 27유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
 
 - `source-difficulty-job27.js`: 27유형 × (쉬움 3 + 어려움 3) = 162문항 — 5-2 심화 3단원 접은 도형 4(`e6-example-2-original`, `e6-example-2-fold-area-synthetic`, `e6-mission-1-original`, `e6-mission-1-fold-fourths-synthetic`), 수 세기 6(`e6-example-3`·`e6-mission-2`·`e6-mission-5`의 원문·synthetic), 점대칭 숫자 3(`e8-mission-5-original`, `e8-mission-5-rotated-number-synthetic`, `e7-mission-1-original`), 레이저·빛 4(`e6-mission-6-original`, `e6-mission-6-laser-corner-synthetic`, `e6-exploration-original`, `e6-exploration-mirror-synthetic`), 각도·회전 3(`e6-mission-3-original`, `e6-mission-3-wedge-ball-synthetic`, `e7-mission-5-rotating-triangle-synthetic`), 넓이·둘레 4(`e7-mission-3`, `e7-example-7-4-original`, `e8-example-1-circle-difference-synthetic`, `e8-example-8-1-original`), 게임·작도 선택 3(`e8-example-4-stone-synthetic`, `e8-example-8-4-original`, `practice-12-original`)(접두 `5-2-u3-`). 보통은 그대로.
