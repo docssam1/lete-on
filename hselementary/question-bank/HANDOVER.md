@@ -1,3 +1,12 @@
+## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job27: 5-2 심화 합동과 대칭 27유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
+
+- `source-difficulty-job27.js`: 27유형 × (쉬움 3 + 어려움 3) = 162문항 — 5-2 심화 3단원 접은 도형 4(`e6-example-2-original`, `e6-example-2-fold-area-synthetic`, `e6-mission-1-original`, `e6-mission-1-fold-fourths-synthetic`), 수 세기 6(`e6-example-3`·`e6-mission-2`·`e6-mission-5`의 원문·synthetic), 점대칭 숫자 3(`e8-mission-5-original`, `e8-mission-5-rotated-number-synthetic`, `e7-mission-1-original`), 레이저·빛 4(`e6-mission-6-original`, `e6-mission-6-laser-corner-synthetic`, `e6-exploration-original`, `e6-exploration-mirror-synthetic`), 각도·회전 3(`e6-mission-3-original`, `e6-mission-3-wedge-ball-synthetic`, `e7-mission-5-rotating-triangle-synthetic`), 넓이·둘레 4(`e7-mission-3`, `e7-example-7-4-original`, `e8-example-1-circle-difference-synthetic`, `e8-example-8-1-original`), 게임·작도 선택 3(`e8-example-4-stone-synthetic`, `e8-example-8-4-original`, `practice-12-original`)(접두 `5-2-u3-`). 보통은 그대로.
+- 못 만든 15유형(문항 수 3): 절단 모양이 바뀌면 그림이 달라지는 `e6-example-1-original`, `e6-mission-4-original`, `e6-mission-4-folded-triangle-synthetic` / 답이 "풀이 그림 참고"라 하나로 못 정하는 `e7-example-7-1-original`, `e7-example-7-3-original`, `e8-exploration-8-original`, `e8-mission-2-original` / 그림 재구성이 커서 착수 못 함 `e6-example-4-original`(두 거울 반사), `e7-example-2-dotboard-area-synthetic`, `e7-example-7-2-original`(점판 도형), `e7-exploration-7-original`(정사각형 여섯 개 모양 개수), `e8-example-3-overlap-synthetic`, `practice-10-original`, `practice-11-original`, `practice-13-original`(삼각형 합동 조건).
+- 대상 아님 28유형(분류표 문항 수 1): `e7-mission-2·4·6`, `e8-example-8-2·8-3`, `e8-mission-1·3·4·6`, `practice-1`, `practice-100~117`(`practice-111-clarified-similar` 포함).
+- 확인할 점: `e8-mission-5-original` 쉬움 세 번째 문항은 "일의 자리가 6인 수" 조건이 한 줄 더 있음(원문 문장 모양에서 약간 벗어남). 쉬움 일부(레이저 6번, 코너 ㄷ)의 답이 보통과 같은 값. 어려움이 "경우의 수를 늘리는" 방식으로 바뀐 문항은 거의 없고 수를 키우거나 줄이는 변형. 접은 도형 4유형만 점대칭 한 도형 그림을 일꾼 단계에서 이전 장에서 눈으로 못 봄.
+- 검산: 162문항 python 독립 계산(전수 탐색·시뮬레이션·도형 겹침 계산·원 넓이 수치적분·미니맥스). 글자 겹침 검사 내 유형 0건.
+- 확인: gencheck(vcMismatch 0)·runtime-availability·fixed-pool-selection·4-1 실력 감사 통과.
+
 ## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job28: 5-2 심화 3단원 합동·대칭 25유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
 
 - `source-difficulty-job28.js`: 25유형 × (쉬움 3 + 어려움 3) = 150문항 — 5-2 심화 3단원 연습(`5-2-u3-practice-2~5·7·14·15·17·35·36·43·44·64·67~69` 등, 문항 수 3인 28유형 중 25). 보통은 그대로.
