@@ -1,3 +1,10 @@
+## 2026-12-02 — 그림 변형 모듈·난이도 풀 스크립트가 index.html에 중복 로드되던 문제 수정 (Claude Code / Sonnet 5.5, Mac)
+
+- 증상: 변형된 그림(예: `4-2-u6-t3-4` 보통 문항)의 글자가 거꾸로 서 있었음. 원인: `index.html`에 `source-figure-variety.js`가 두 번(`?v=20261202-tight`와 옛 `?v=20261201-wide2`), `source-difficulty-pools.js`가 세 번 들어 있어 `generate`가 여러 겹 감싸지고 글자 보정(`uprightText`)이 두 번 적용됨(여러 병합에서 index.html 충돌을 "내 쪽" 해결하며 누적된 것).
+- 수정: 두 스크립트를 한 번씩만 두고(풀 → 변형 순서 유지) 캐시 키를 새로 올림(`pools ?v=20261202-d04`, `variety ?v=20261202-tight2`). 데이터 파일 줄(`source-difficulty-job*.js`)은 그대로.
+- 확인: 평면도형 단원 범위 27,945문항 생성에서 글자 이중 보정 0건, 변형 적용 10,578건(약 38%, 난이도 0·±1 포함), gencheck(vcMismatch 0)·runtime-availability·fixed-pool-selection·4-1 실력 감사 통과, 캡처로 글자가 똑바로 서는 것 확인.
+- 주의: 앞으로 index.html 충돌을 해결할 때 `source-figure-variety.js`·`source-difficulty-pools.js` 줄이 하나씩만 남는지 확인할 것(`grep -c`).
+
 ## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job08: 4-2 심화 소수의 덧셈과 뺄셈 32유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
 
 - `source-difficulty-job08.js`: 32유형 × (쉬움 3 + 어려움 3) = 192문항. 보통은 그대로. 고정 문항 18유형은 보통 문항의 HTML 틀(`source6-original`, `data-pool-index`)과 SVG 양식을 그대로, 난수 14유형은 같은 문장 틀을 따름(숨은 `data-decimal42` 검산 표식은 구조가 같은 문항에만).
