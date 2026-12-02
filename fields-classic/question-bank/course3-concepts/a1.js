@@ -31,7 +31,7 @@ export const PACKS = {
   "0/1": [{
     id: "qr-equal", title: "나눗셈의 몫과 나머지",
     recall: { figure: figRemainder, text: "나누어지는 수 = 나누는 수 × 몫 + 나머지, 나머지는 나누는 수보다 작아요.", ask: "38을 7로 나눈 나머지는?", options: ["3", "5", "4"], answer: 0, why: "7 × 5 = 35, 38 − 35 = 3이에요.", hint: "7의 배수 중 38에 가장 가까운 수" },
-    explore: [["drill", "qr-equal", "나눗셈의 몫과 나머지 연습"]], proofs: [],
+    explore: [["drill", "qr-equal", "나눗셈의 몫과 나머지 연습"]], proofs: [["c3a/qr-equal", "몫과 나머지가 같은 수"]],
     summary: {
       figure: figRemainder,
       terms: [["몫과 나머지", "a = d × 몫 + 나머지 (0 ≤ 나머지 < d)"]],
@@ -136,7 +136,7 @@ export const PACKS = {
   "1/2": [{
     id: "partial-fraction", title: "부분분수 — 쪼개서 지우기",
     recall: { figure: figTelescope, text: "1/2 − 1/3 = 3/6 − 2/6 = 1/6이에요.", ask: "1/3 − 1/4는?", options: ["1/12", "1/7", "1/4"], answer: 0, why: "4/12 − 3/12 = 1/12이에요.", hint: "통분" },
-    explore: [["drill", "partial-fraction", "부분분수 — 쪼개서 지우기 연습"]], proofs: [],
+    explore: [["drill", "partial-fraction", "부분분수 — 쪼개서 지우기 연습"]], proofs: [["a5/telescoping", "부분분수로 나누면 가운데가 지워진다"]],
     summary: {
       figure: figTelescope,
       terms: [["부분분수", "하나의 분수를 단위분수의 차(또는 합)로 쪼갠 것"]],
@@ -240,7 +240,7 @@ export const PACKS = {
   "3/2": [{
     id: "lever-average", title: "지렛대의 원리와 두 모둠의 평균",
     recall: { figure: () => lever("2", "3", 0.6, "무게 × 거리가 같으면 평형"), text: "시소는 (무게) × (받침점까지의 거리)가 양쪽에서 같을 때 평형을 이뤄요.", ask: "무게 2와 3이 평형이면 받침점까지의 거리의 비는?", options: ["3 : 2", "2 : 3", "1 : 1"], answer: 0, why: "거리는 무게의 거꾸로 비예요.", hint: "거꾸로" },
-    explore: [["drill", "lever-average", "지렛대의 원리와 두 모둠의 평균 연습"]], proofs: [],
+    explore: [["drill", "lever-average", "지렛대의 원리와 두 모둠의 평균 연습"]], proofs: [["c3a/lever-balance", "지렛대로 보는 합친 평균"]],
     summary: {
       figure: () => lever("20명", "10명", 1 / 3, "전체 평균 = 받침점"),
       terms: [["지렛대의 원리", "받침점까지의 거리의 비 = 무게의 거꾸로 비"]],
@@ -261,7 +261,7 @@ export const PACKS = {
   "3/3": [{
     id: "concentration", title: "지렛대의 원리와 농도",
     recall: { figure: () => lever("4%", "10%", 2 / 3, "섞은 농도 = 받침점"), text: "농도(%) = 소금 ÷ 소금물 × 100이에요.", ask: "소금 20g이 든 소금물 200g의 농도는?", options: ["10%", "20%", "5%"], answer: 0, why: "20 ÷ 200 × 100 = 10%예요.", hint: "소금 ÷ 소금물 × 100" },
-    explore: [["drill", "concentration", "지렛대의 원리와 농도 연습"]], proofs: [],
+    explore: [["drill", "concentration", "지렛대의 원리와 농도 연습"]], proofs: [["c3a/lever-balance", "지렛대로 보는 합친 평균"]],
     summary: {
       figure: () => lever("4%", "10%", 2 / 3, "무게의 거꾸로 비로 받침점"),
       terms: [["농도", "소금물에서 소금이 차지하는 비율(%)"]],

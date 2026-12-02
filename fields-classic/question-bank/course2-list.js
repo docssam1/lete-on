@@ -35,7 +35,7 @@ async function testTitle(id, course = 2) {
 const labHref = (tool) => `./${String(tool).startsWith("c3-") ? "c3" : "c2"}-lab.html?tool=${encodeURIComponent(tool)}`;
 let packBooks = null;
 async function labsGather(bookId) {
-  try { packBooks ??= (await import("./course2-concepts/packs.js?v=20261202a")).PACK_BOOKS; } catch { return ""; }
+  try { packBooks ??= (await import("./course2-concepts/packs.js?v=20261202c")).PACK_BOOKS; } catch { return ""; }
   const packs = packBooks?.[bookId] || {};
   const units = new Map();   // 단원 번호 → [주소, 이름, 꾸러미 제목]
   const seen = new Set();
@@ -55,7 +55,7 @@ async function labsGather(bookId) {
 // 개념 모아 보기(대수 권, 원장 2026-11-30 「진행」): 꾸러미 「해 보기」의 판서·연습 게임을 단원별로 모은다 — 체험 모아 보기와 같은 꾸러미에서 읽는다.
 // ["board", "book-NN/열쇠"] → board.html(판서 하나만) · ["drill", 열쇠, 이름] → drill.html(이 권의 연습 게임, &back=과정)
 async function conceptsGather(bookId, course) {
-  try { packBooks ??= (await import("./course2-concepts/packs.js?v=20261202a")).PACK_BOOKS; } catch { return ""; }
+  try { packBooks ??= (await import("./course2-concepts/packs.js?v=20261202c")).PACK_BOOKS; } catch { return ""; }
   const packs = packBooks?.[bookId] || {};
   const units = new Map();
   const seen = new Set();
@@ -65,7 +65,7 @@ async function conceptsGather(bookId, course) {
     // 그림으로 따져 보기(대수 논증, 원장 2026-12-02 「다 진행해」) — 판서 화면 + 개념 영상. 다른 권 논증을 빌린 것은 「a3/odd-squares」
     for (const pack of list) for (const [pid, ptitle] of pack.proofs || []) {
       const [pb, id] = pid.includes("/") ? pid.split("/") : [short, pid];
-      if (seen.has(`proof:${pb}/${id}`) || bookId.startsWith("course-03-")) continue;
+      if (seen.has(`proof:${pb}/${id}`) || (bookId.startsWith("course-03-") && !pid.includes("/"))) continue;   // 3과정은 「c3a/…」처럼 책 열쇠를 적은 것만
       seen.add(`proof:${pb}/${id}`);
       if (!units.has(unit)) units.set(unit, []);
       units.get(unit).push([`./proof.html?book=${pb}&id=${encodeURIComponent(id)}`, `따져 보기 · ${ptitle}`, "is-proof"], [filmHref(pb, id), "▶ 영상", "is-film"]);

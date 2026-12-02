@@ -12,7 +12,8 @@ const BOOKS = {
   a2: { name: "A2", title: "복제수와 님게임", v: "20261202a" },
   a3: { name: "A3", title: "규칙성과 수열", v: "20261202a" },
   a4: { name: "A4", title: "마방진, 복면산과 비", v: "20261202a" },
-  a5: { name: "A5", title: "소인수분해와 비", v: "20261202a" },   // 3과정(N20)에만 있는 성질 — 반원·내접사각형·사다리꼴 대각선·피타고라스
+  a5: { name: "A5", title: "소인수분해와 비", v: "20261202a" },
+  c3a: { name: "3과정 대수", title: "3과정 대수", v: "20261202c" },   // 3과정(N20) 대수 A1~A4 — 지렛대·호제법·약수 표·계단 등
 };
 const q = new URLSearchParams(location.search);
 const book = BOOKS[q.get("book")] ? q.get("book") : "g1";
