@@ -1,3 +1,10 @@
+## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job17: 5-2 심화 소수의 곱셈 69유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
+
+- `source-difficulty-job17.js`: 69유형 × (쉬움 3 + 어려움 3) = 414문항 — 5-2 심화 소수의 곱셈 연습·예제(`5-2-u4-…`). 보통은 그대로. 분류표 문항 수가 1인 `5-2-u4-practice-29-part2-consistent-similar`는 제외.
+- 같은 문장 틀에서 수만 바꾸고, 그림 유형(e1-mission-5, practice-10·11·12·13·28·29-part1·38·39·47·48)은 보통 문항 그림 양식을 본떠 좌표를 다시 계산해 그림(practice-47·48은 원본 그림과 같고 숫자만 다름). practice-13 어려움 라벨 겹침은 위치를 고쳐 해결.
+- 검산: 414문항 python 독립 계산(`scratchpad/diff-job17/verify.py` — 데이터 문제 글에서 수를 다시 읽어 완전 탐색·분수로 계산, 불일치 0). 한 유형 6문항 모두 서로 다른 문제·답.
+- 확인: 글자 겹침 검사 내 유형 0건, gencheck(vcMismatch 0)·runtime-availability·fixed-pool-selection·4-1 실력 감사 통과.
+
 ## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job20: 5-2 심화 1단원 44유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
 
 - `source-difficulty-job20.js`: 44유형 × (쉬움 3 + 어려움 3) = 264문항 — 5-2 심화 1단원(`5-2-u1-…`). 보통은 그대로. 분류표 문항 수가 9·4인 7유형은 3문항 묶음이 적용되지 않아 제외: `5-2-u1-practice-32-clarified-similar`, `-34-stair-similar`, `-37-packing-time-similar`, `-55-table-similar`, `-8-bus-range-similar`, `5-2-u1-t2-2`(문항 수 9), `5-2-u1-t3-3` 택시 요금(문항 수 4).
