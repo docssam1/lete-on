@@ -1,3 +1,10 @@
+## 2026-12-02 — 문제가 하나만 나오던 5-2 심화 2단원(분수의 곱셈) 138유형에 비슷한 문항 2개씩 (Claude Code / Sonnet 5.5 하위 작업, Mac)
+
+- 138유형 모두 pool 1·2 추가(verifiedVariantCount 1→3), 5-2 실력 복사 23유형 자동 3문항. 규칙: data-pool-index=verifiedPoolIndex=v, count/target 3/3, pool>0은 verifiedVariantId `${id}:variant-${v}`와 variantProvenance, variant가 0·1·2가 아니면 null. curriculum.js 138유형 count 1→3(변경 전후 5-2 2단원 비교로 138개만 바뀜).
+- pool 0 보존: 138유형 prompt·answer·solution·answerVisual이 난이도 -1·0·1, 시드 2개에서 baseline과 동일. 그림 문항(확인학습 3·35·36·52·59·66·67·68, e2 예제 2·4와 Mission 6, e3·e4 수직선·직사각형 등)은 원문 그림 양식 그대로 수치만 바꿔 새로 그림.
+- 검산: 묶음별 verify.py(전수 탐색·Fraction·시각 시뮬레이션·SVG 좌표 해석) P1 25유형·P2 23유형·P3 52문항·E12 48문항·E34 44문항·S 36변형 모두 통과. 시계 16번 pool 1(11시 37분 50초)·곱이 자연수인 수의 개수 pool 1(3개)은 손으로 재확인.
+- 5-2-u2-t2-2는 curriculum 값이 이미 3인데 linked-practice의 variantCount()가 1이라 pool 1·2가 null이던 것을 addedExtras로 해결. practice-62는 새 수가 p81/p82 유사문항 수치와 겹치는지 일일이 대조하지 못함(다른 수를 골랐지만 보증 못 함). e2 예제 2·Mission 6 직사각형 비례는 원문처럼(원문 그림도 비례가 안 맞음) 원문 크기를 씀.
+- 감사 10개(`*-synthetic-audit`·`-browser-audit` 4쌍, q36·q39 clarified-similar)를 "variant 1 null" 대신 pool 1·2 답과 variant 3 null 기준으로 고침(줄마다 이유 주석). runtime-availability·grade52-live-pool(5-2 전체 1399)·source-release-gate-browser(4529)·browser-source-release(4529) 등 통과.
 ## 2026-12-02 — 문제가 하나만 나오던 4-2 꺾은선그래프·다각형 30유형에 비슷한 문항 2개씩 (Claude Code / Sonnet 5.5 하위 작업, Mac)
 
 - 심화 23유형을 고정 3문항(`generationMode: "fixed-verified-pool"`, verifiedVariantCount 3)으로 바꿈(기존 생성기는 시드·난이도를 써도 1문항만 나왔음). 실력 7유형은 심화 복사본이라 자동 해결. `generators.js generate()`: 고정 문항 유형만 variant%3으로 pool을 고르고 verifiedPoolIndex·verifiedVariantCount 3을 붙임. 그림 함수 5개(정팔각형·평행사변형·테두리·도미노 2종)는 인자를 받게 했고 기본값은 원문 좌표. curriculum.js 맡은 23줄만.
