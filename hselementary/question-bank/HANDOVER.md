@@ -1,3 +1,11 @@
+## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job23: 5-2 심화 6단원 평균과 가능성 51유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
+
+- `source-difficulty-job23.js`(약 450KB): 51유형 × (쉬움 3 + 어려움 3) = 306문항 — 1단원 22(예제1~4·탐구·미션1~6의 유사문항·원문), 2단원 20(예제1·2·4·탐구·미션1~3·5·6의 유사문항·원문, 예제3·미션4는 원문만), 3·4단원 9(`5-2-u6-e3-example-2/3/4-original`, `e3-mission-2/3/4/5-original`, `e4-example-2-original`, `e4-example-3-equal-routes-synthetic`). 보통은 그대로, 현재 main의 pool 0~2 문항 틀을 따름.
+- 못 만든 19유형: 분류표 문항 수가 3이 아닌 11유형(`5-2-u6-e3-example-1`, `-example-1-difference-similar`, `-example-2`, `-example-3`, `-example-4`, `-mission-2`, `-mission-3`, `-mission-4`, `-mission-6`, `5-2-u6-e4-example-2`(4), `5-2-u6-e3-mission-5-simple-roundtrip-synthetic`(9)), 바꿀 값이 하나뿐이라 서로 다른 쉬움·어려움 3문항을 못 만드는 8유형(`5-2-u6-e3-example-1-original`, `e3-exploration`, `e3-exploration-original`, `e3-mission-1`, `e3-mission-1-original`, `e3-mission-6-original`, `e4-example-1`, `e4-example-1-original`) — 사유 `scratchpad/diff-job23/notmade.json`.
+- 풀이에는 x 대신 □(원문 풀이에 x가 있던 미션3·4·2단원 미션2 원문 쪽도 □로 바꿈). 일부 유형(1단원 미션1·미션5)은 수만 달라 난이도 차가 크지 않음.
+- 검산: 306문항 python 독립 계산(완전 탐색·분수). 글자 겹침 검사 내 유형 0건.
+- 확인: gencheck(vcMismatch 0)·runtime-availability·fixed-pool-selection·4-1 실력 감사 통과.
+
 ## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job21: 5-2 심화 직육면체 42유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
 
 - `source-difficulty-job21.js`: 42유형 × (쉬움 3 + 어려움 3) = 252문항 — 5-2 심화 5단원 예제·탐구·연습(`5-2-u5-e1-…`, `practice-10~16·18·19·23` 등, `5-2-u5-e3-mission-3-synthetic` 포함). 보통은 그대로.
