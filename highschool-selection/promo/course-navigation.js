@@ -46,7 +46,9 @@
       .sort((a,b) => Number(b.exams.length > 0) - Number(a.exams.length > 0));
   }
   function roundLabel(exam) {
-    return exam.title.includes('최종') ? '최종(마무리)' : exam.title.match(/\d+회$/)?.[0] || exam.title;
+    const round = exam.title.includes('최종') ? '최종(마무리)' : exam.title.match(/\d+회$/)?.[0] || exam.title;
+    const edition = exam.id.match(/^dp-11-([as])-(?:entry|transfer)-/i)?.[1];
+    return edition ? `${round} ${edition.toUpperCase()}판` : round;
   }
   function selectionForExam(id){const value=courseByExam[id];if(!value)return null;const [program,course]=value.split(':');return {program,course};}
   root.HIGHSELECT_PROMO_NAV = Object.freeze({examsFor,coursesFor,roundLabel,selectionForExam});
