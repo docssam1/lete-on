@@ -9,12 +9,15 @@
   const generators = root.HSE_GENERATORS;
   if (!generators || typeof generators.generate !== "function") return;
   const POOLS = root.HSE_DIFFICULTY_POOLS = root.HSE_DIFFICULTY_POOLS || {};
+  // 쉬움·어려움 그림에서 글자가 서로 겹쳐(자동 검사 poollint) 쓰지 않는 유형 — 그림을 새로 그린 뒤 이 목록에서 뺀다.
+  // 4-1s-u2-t16·t20(각도 라벨 35°↔25°·150°↔140°), 6-1s-u6-t18(치수 글자), 6-1s-u6-t34, 6-1-u2-e2-mission-3(길이↔꼭짓점 글자).
+  const SKIP = new Set(["4-1s-u2-t16", "4-1s-u2-t20", "6-1s-u6-t18", "6-1s-u6-t34", "6-1-u2-e2-mission-3"]);
 
   const hash = text => { let h = 2166136261; for (const ch of String(text)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   const valid = item => item && typeof item.prompt === "string" && item.prompt.trim() && item.answer !== undefined && item.answer !== null && String(item.answer).trim() && typeof item.solution === "string";
 
   function poolFor(type, difficulty) {
-    if (!type || !Number(difficulty)) return null;
+    if (!type || !Number(difficulty) || SKIP.has(type.id)) return null;
     const entry = POOLS[type.id] || (type.copyOfTypeId ? POOLS[type.copyOfTypeId] : null);
     if (!entry) return null;
     const items = entry[Number(difficulty) < 0 ? "easy" : "hard"];
