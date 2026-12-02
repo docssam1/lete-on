@@ -255,7 +255,7 @@
       "sourceItemLabel": "Mission 1",
       "sourcePdfPage": 48,
       "sourcePrintedPage": 55,
-      "childFriendlyTypeLabel": "정육면체 여덟 개의 겉넓이 최댓값과 최솟값 구하기",
+      "childFriendlyTypeLabel": "쌓기나무의 겉넓이 최댓값과 최솟값 구하기",
       "commonTypeId": "eight-cubes-surface-area-extrema",
       "originalStructure": "모서리 길이 1cm인 쌓기나무 8개를 모두 사용하여 면과 면이 맞닿는 도형을 만들 때 겉넓이의 가장 큰 값과 가장 작은 값을 구합니다.",
       "conditions": [

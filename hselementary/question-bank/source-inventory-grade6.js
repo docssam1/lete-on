@@ -6200,7 +6200,7 @@ window.HSE_SOURCE_INVENTORY_GRADE6 = {
       "normalizedTypeId": "6-1-u6-e1-mission-1",
       "sourceSection": "mission",
       "sourceItemLabel": "Mission 1",
-      "typeLabel": "정육면체 여덟 개의 겉넓이 최댓값과 최솟값 구하기",
+      "typeLabel": "쌓기나무의 겉넓이 최댓값과 최솟값 구하기",
       "commonTypeId": "eight-cubes-surface-area-extrema",
       "sourceVerified": true,
       "typeLanguageVerified": true,
