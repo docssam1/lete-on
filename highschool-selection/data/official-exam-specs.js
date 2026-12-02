@@ -13,6 +13,13 @@
         sourceUrl: "https://blog.naver.com/sharpedu/224086447021",
         note: "대치 고등 시작반 · 110분"
       },
+      "DP:middle-entry": {
+        branch: "대치 초등관", cohort: "중1 시작 대비 연습 세트",
+        scope: "초등 5·6학년 누적", scopeState: "practice",
+        durationMinutes: null, mockDurationMinutes: 150, questionCount: null,
+        durationState: "practice", sourceUrl: "https://blog.naver.com/dpmath/224426273445",
+        checkedAt: "2026-12-03", note: "150분은 연습용 타이머이며 공식 시험 시간이 아닙니다."
+      },
       "DP:middle-transfer": {
         branch: "대치 중등관", cohort: "중2-2 편입 대비 보유 원본 재구성",
         scope: "중1-1~중2-1 전 범위(일차함수까지)", scopeState: "source-paper",
