@@ -7,7 +7,7 @@ window.NM_UNITS['H-03'] = {
   id:'H-03', tier:'advanced', level:'27', order:1,
   lineage:['halves-doubles'],
   generator:'adv_baseSystem',
-  title:{ ko:'진법·진법 곱셈법', en:'Number Bases & Binary Multiplication', zh:'进制与二进制乘法' },
+  title:{ ko:'여러 가지 진법의 수와 계산', en:'Number Bases & Binary Multiplication', zh:'进制与二进制乘法' },
   subtitle:{ ko:'숫자가 2개뿐인 나라도 있대요! 1,2,4,8…로 어려운 곱셈도 풀어요.', en:'Some lands use only 2 digits! Solve tough multiplications with 1,2,4,8…', zh:'有的国度只有2个数字！用1,2,4,8…也能解难题。' },
   icon:'🧮',
 

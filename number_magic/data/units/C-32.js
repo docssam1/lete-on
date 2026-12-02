@@ -6,7 +6,7 @@ window.NM_UNITS = window.NM_UNITS || {};
 window.NM_UNITS['C-32'] = {
   id:'C-32', tier:'intermediate', level:'C', order:32,
   generator:'ml_frac_conv',
-  title:{ ko:'분수 전환 나눗셈', en:'Fraction-Conversion Division', zh:'分数转换除法' },
+  title:{ ko:'분수로 나타내어 계산하는 나눗셈', en:'Fraction-Conversion Division', zh:'分数转换除法' },
   subtitle:{ ko:'나눗셈을 분수로 보고, 배수들로 쪼개서 소수로 나타내요', en:'See division as a fraction, split it into multiples, and write it as a decimal', zh:'把除法看成分数，拆成倍数再写成小数' },
   icon:'🧩',
 
