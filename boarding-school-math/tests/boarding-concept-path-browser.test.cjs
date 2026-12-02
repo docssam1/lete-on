@@ -42,7 +42,7 @@ test("actual unit answers award only the unit badge, unlock recheck and preserve
   const context = await browser.newContext(), page = await context.newPage();
   await page.goto(base + "/boarding-roadmap.html?grade=7");
   await page.locator('[id="study-add-7.NS.A"]').click();
-  await page.locator("#study-kind").selectOption("topic");
+  await page.locator("#study-filter-kind-topic").check();
   await page.locator("#study-add-amc8-counting").click();
   const queue = await page.evaluate(() => JSON.parse(localStorage.getItem("gfield-boarding-study-plan:v1")).items);
   assert.equal(await page.locator('[data-concept-node="rational-operations"]').getAttribute("aria-pressed"), "true");
