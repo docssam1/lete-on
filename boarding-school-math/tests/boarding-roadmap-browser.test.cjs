@@ -938,7 +938,7 @@ test("Grade 7 deep link keeps the concept path reachable at 320px", async functi
   await page.goto(`${url}?grade=7#grade-map`, { waitUntil: "networkidle" });
   assert.ok(await page.locator(".grade7-path").evaluate(function (node) { return node.getBoundingClientRect().top < window.innerHeight; }));
   assert.deepEqual(await page.evaluate(function () { return [document.documentElement.scrollWidth, document.documentElement.clientWidth]; }), [320, 320]);
-  assert.equal(await page.getByRole("link", { name: "교과", exact: true }).isVisible(), true);
+  assert.equal(await page.getByRole("link", { name: "보딩 로드맵", exact: true }).isVisible(), true);
   await page.getByRole("button", { name: /살펴볼 지점 1, 유리수/ }).click();
   assert.ok(await page.locator(".stage-detail").evaluate(function (node) { const bounds = node.getBoundingClientRect(); return bounds.top >= 0 && bounds.bottom <= document.documentElement.scrollHeight; }));
   assert.equal(await page.locator("#grade7-stage-questions li").count(), 4);

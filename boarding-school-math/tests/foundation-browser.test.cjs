@@ -54,9 +54,9 @@ test("learning directory connects diagnosis, prescription, concepts, workbooks, 
   assert.equal(response.status(), 200);
   assert.equal(await page.locator("h1").count(), 1);
   assert.match(await page.locator("h1").innerText(), /무엇을 공부할까요/);
-  assert.match(await page.locator(".directory-lede").innerText(), /공개된 개념·워크북[\s\S]*진단과 자동 배정은 검수 중/);
-  assert.match(await page.locator(".outcome-preview").innerText(), /현재 과정[\s\S]*우선 약점[\s\S]*오늘 분량/);
-  assert.equal(await page.locator(".hero-actions .button-primary").getAttribute("href"), "#start");
+  assert.equal(await page.locator("#directory-details").evaluate(node => node.open), false);
+  await page.locator("#directory-details > summary").click();
+  assert.equal(await page.locator("#quick-start-grade").isVisible(), true);
   assert.equal(await page.locator('[data-role-preview="student"]').count(), 1);
   assert.equal(await page.locator('[data-role-preview="teacher"]').count(), 1);
   assert.equal(await page.locator('[data-role-preview="parent"], [data-role="parent"]').count(), 0);
@@ -96,7 +96,7 @@ test("learning directory connects diagnosis, prescription, concepts, workbooks, 
   await page.locator('[data-role-preview="teacher"]').click();
   assert.equal(await page.locator("#role-preview").getAttribute("aria-labelledby"), "role-tab-teacher");
   assert.match(await page.locator("#role-title").textContent(), /수업 자료와 검수 상태/);
-  assert.equal(await page.locator('.role-shortcut').first().getAttribute("href"), "./learning-plan.html");
+  assert.equal(await page.locator('[data-entry-study]').getAttribute("href"), "./boarding-roadmap.html?grade=7&locale=ko#my-study");
   await page.locator('[data-role-preview="student"]').click();
   assert.equal(await page.locator('[data-role-preview="student"]').getAttribute("aria-selected"), "true");
   assert.equal((await page.locator("body").innerText()).includes("학부모"), false);
@@ -685,7 +685,8 @@ test("home and curriculum foundation have no mobile horizontal overflow", async 
       }).length;
     });
     assert.ok(firstScreenControls >= 1, `no real directory action, search, or role choice visible at ${width}px`);
-    const targetSizes = await page.locator(".goal-button, .grade-tabs button, .role-tabs button, .start-role-choice button, .start-primary-action, .start-secondary-action, .map-view-tabs button, .domain-grade-link, .role-shortcut, .mobile-quick-nav a, .brand, .text-link, .official-link, .site-footer a").evaluateAll(function (controls) {
+    await page.locator("#directory-details > summary").click();
+    const targetSizes = await page.locator(".goal-button, .grade-tabs button, .role-tabs button, .start-role-choice button, .start-primary-action, .start-secondary-action, .map-view-tabs button, .domain-grade-link, .role-shortcut, .entry-header nav a, .entry-brand, .text-link, .official-link, .site-footer a").evaluateAll(function (controls) {
       return controls.filter(function (control) {
         const rect = control.getBoundingClientRect();
         return !control.disabled && rect.width > 0 && rect.height > 0;
@@ -699,7 +700,7 @@ test("home and curriculum foundation have no mobile horizontal overflow", async 
       assert.ok(size.height >= 44, `touch height ${size.height} at ${width}px`);
     });
     if (width <= 720) {
-      assert.equal(await page.locator(".mobile-quick-nav").isVisible(), true);
+      assert.equal(await page.locator(".entry-tools").isVisible(), true);
       const gradeTabLayout = await page.locator("#grade-tabs").evaluate(function (tabs) {
         const bounds = tabs.getBoundingClientRect();
         return Array.from(tabs.querySelectorAll("button")).every(function (button) {
@@ -708,7 +709,7 @@ test("home and curriculum foundation have no mobile horizontal overflow", async 
         });
       });
       assert.equal(gradeTabLayout, true, `grade choice clipped at ${width}px`);
-      const quickTargets = await page.locator(".mobile-quick-nav a").evaluateAll(function (controls) {
+      const quickTargets = await page.locator(".entry-header nav a").evaluateAll(function (controls) {
         return controls.map(function (control) { return control.getBoundingClientRect().height; });
       });
       quickTargets.forEach(function (height) { assert.ok(height >= 44, `quick nav touch height ${height}`); });
