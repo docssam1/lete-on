@@ -356,7 +356,21 @@ function expected(generated) {
     assert(!/(가로|세로|높이)\s*\d+cm/.test(visibleText(prompt)), "그림이 직육면체의 모서리 길이를 미리 알려 줍니다.");
     return shortest;
   }
-  if (kind === "dice-labeling-count") return factorial(6) / 24;
+  if (kind === "dice-labeling-count") {
+    if (v.length <= 2) return factorial(6) / 24;
+    // 2026-12-02 같은 글자가 겹치는 문항(v[2..]=글자별 개수)은 정육면체 회전 24가지를 모두 적용해 서로 다른 배치를 세어 답과 맞춘다.
+    const counts = v.slice(2);
+    assert(counts.reduce((a, b) => a + b, 0) === 6, "글자 개수의 합이 6이 아닙니다.");
+    const rot = [[0, 1, 4, 5, 3, 2], [4, 5, 2, 3, 1, 0], [2, 3, 1, 0, 4, 5]].map(p => p); // 면 0..5의 자리바꿈(두 축 돌림 생성원)
+    const key = a => a.join("");
+    const group = new Map([[key([0, 1, 2, 3, 4, 5]), [0, 1, 2, 3, 4, 5]]]); const queue = [[0, 1, 2, 3, 4, 5]];
+    while (queue.length) { const cur = queue.pop(); for (const g of rot) { const next = cur.map(i => g[i]); if (!group.has(key(next))) { group.set(key(next), next); queue.push(next); } } }
+    assert(group.size === 24, "정육면체 회전군이 24개가 아닙니다.");
+    const labels = counts.flatMap((n, i) => Array(n).fill(i)); const seen = new Set(); let orbits = 0;
+    const perms = a => a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(r => [x, ...r]));
+    for (const arr of perms(labels)) { const k = key(arr); if (seen.has(k)) continue; orbits += 1; for (const g of group.values()) seen.add(key(g.map(i => arr[i]))); }
+    return orbits;
+  }
   if (kind === "dice-net-missing") {
     const faceValues = v.slice(0, 6);
     const blank = v[6];

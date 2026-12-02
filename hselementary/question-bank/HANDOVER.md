@@ -1,3 +1,11 @@
+## 2026-12-02 — 문제가 하나만 나오던 5-2 심화 5단원(직육면체) 77/116유형에 비슷한 문항 2개씩 (Claude Code / Sonnet 5.5 하위 작업, Mac)
+
+- 77유형 pool 1·2 추가(verifiedVariantCount 1→3). `5-2-u5-t5`는 생성기형이라 난수 생성기가 시드에 따라 30(원문)·15·5가지를 내게 고침(시드 1은 원문과 같은 출력). 같은 생성기를 쓰는 별칭 id도 함께 3: t1-3↔e1-example-3, t1-5↔e1-mission-5, t2-2↔practice-19, t2-5↔practice-17, t3-3↔practice-46, t5-4↔practice-49, t6↔practice-61. 5-2 실력 복사 유형(5s-u5-t5·t6 등)은 자동 3문항. pool 0은 수정 전후 prompt·answer·solution·answerVisual 차이 0(난이도 -1·0·1).
+- 더한 유형: 확인학습(page108) 1~12·14~32·41·42·46·49·53~56·61~64, e1(exploration 제외) 예제 1~4·Mission 1~6, e2 예제 2-1~2-4·Mission 1·2·3·5·6·exploration-original·paper-choice-practice, e3 Mission 3, e4 예제 4-2·Mission 1·2·3.
+- 바꾼 파일: curriculum.js(VAR-U5 블록 한 곳, 5단원 완료 id 목록의 count·Target 3), generators.js(diceArrangementAdvanced kind 0 한 곳), source-5-2-u5-page108-practice.js(VARIANTS[n]·build(n,pool))·p48-example11·p49-mission1·p50-exploration2·p50-paper-choice-practice, source-5-2-cuboid-page48~55 원문 파일들. 감사: "variant 1은 null"을 "variant 3은 null"·문항 수 3으로(줄마다 이유 주석), example42 앱 감사는 라벨 비교를 원문·변형 3종 중 하나로, cuboid-audit.js dice-labeling-count는 정육면체 회전 24가지로 배치 수를 직접 세어 답과 맞춤.
+- 검산: verify.py 126건 일치(cubenet.py 정육면체 전개도 접기, boxnet.py 직육면체 신장 트리 384가지 평면 펼침·겹침, dice_chain.py 주사위 방향 48가지 전수, views.py 세 방향 짝짓기 15가지, pack.py 상자 채우기). 화면에서 변형 그림 확인, 길이·모양은 비례 계산. 감사: runtime-availability·inventory-5-2-to-6·cuboid-audit·release-gate 등 Node와 바뀐 파일마다의 audit 53개 통과. 원본 PDF는 안 열었음.
+- 마무리 수정: `5-2-u5-t2-5`(별칭 확인학습 17번)는 curriculum.js 약 4720행의 `Object.assign(…verifiedVariantCount:1…)`이 나중에 문항 수를 1로 되돌려 생성기(3문항)와 어긋나 "검증 문항 수가 분류표와 다릅니다" 오류가 날 뻔함 → 그 줄을 3으로. 전 유형 생성 점검(vcMismatch)으로 잡음.
+- **남은 39유형**: 겨냥도·전개도에 선·모양을 그려 넣는 그림 18(practice 33·35~39·40(midpoint)·43·45, e3-mission-1·2·4·5·6, e3-example-3-1·3-2·3-3, e3-exploration — 3D 선 대응을 새로 그리고 접어 검증해야 함), practice-34(맞닿는 선분 — fold3d.py가 닫히지 않아 보류), 무늬·보기 그림 4(practice 44·47·48, e3-example-3-4), 눈 그림 주사위 쌓기·붙이기 9(practice 50·51·52, e4-example-4-1·4-3·4-4, e4-mission-4·5·6), 전개도로 만든 정육면체를 쌓은 그림 4(practice 57~60), e2-mission-4, e1-exploration(개념탐구), practice-13(1·2·3cm 정육면체로 채우는 최소 개수 증명 탐색).
 ## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job31: 6-1 실력 소수의 나눗셈·여러 가지 그래프 59유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
 
 - `source-difficulty-job31.js`(약 1.3MB — 5단원 그래프 SVG): 59유형 × (쉬움 3 + 어려움 3) = 354문항(3단원 소수의 나눗셈 30·5단원 여러 가지 그래프 29). 보통은 그대로.
