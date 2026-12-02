@@ -2,6 +2,8 @@
  'use strict';
  const A=RoadmapMembership,P=RoadmapPolicy,$=id=>document.getElementById(id),root=$('memberContent');
  const next=A.destination(new URLSearchParams(location.search).get('next'));
+ const adminIntent=new URLSearchParams(location.search).get('next')==='admin.html';
+ let entryIntent='signup';
  let member=null,proof=null,email='',mode='signup',cooldown=0,timer=null,busy=false;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const field=(name,label,type='text',attr='')=>`<label class="member-field">${label}<input name="${name}" type="${type}" ${attr} required></label>`;
@@ -9,21 +11,31 @@
  function announce(text='',error=false){$('memberStatus').textContent=text;$('memberStatus').classList.toggle('is-error',error);}
  function screen(title,body){root.innerHTML=`<h2 id="memberTitle" tabindex="-1">${title}</h2>${body}`;announce();$('memberTitle').focus({preventScroll:true});}
  async function run(fn){if(busy)return;busy=true;root.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn();}catch(e){announce(A.message(e),true);}finally{busy=false;root.querySelectorAll('button').forEach(b=>b.disabled=false);updateCooldown();}}
+ function entryTabs(active){return `<div class="account-entry-tabs" role="group" aria-label="신규 가입 또는 기존 로그인 선택"><button type="button" data-action="signup" aria-pressed="${active==='signup'}">처음이에요 · 무료 시작</button><button type="button" data-action="login" aria-pressed="${active==='login'}">기존 회원 로그인</button></div>`;}
  function login(){
-  screen('로그인',`<p class="member-lead">아이디와 승인번호를 입력해 주세요.</p><form id="loginForm">${field('identifier','아이디','text','autocomplete="username" maxlength="254" autocapitalize="none" spellcheck="false" placeholder="아이디 또는 이메일" aria-describedby="loginIdHelp"')}${field('code','승인번호','password','inputmode="numeric" pattern="[0-9]{4,12}" minlength="4" maxlength="12" autocomplete="current-password"')}<button class="member-primary">로그인</button></form><div class="member-actions"><button data-action="signup">이메일로 가입·로그인</button><button data-action="reset">승인번호를 잊으셨나요?</button></div><p class="member-note" id="loginIdHelp">이메일로 가입했다면 아이디에 이메일 주소를 입력해 주세요.</p>`);
+  entryIntent='login';
+  screen('기존 회원 로그인',`${entryTabs('login')}<p class="member-lead">아이디와 승인번호를 입력해 주세요.</p><form id="loginForm">${field('identifier','아이디','text','autocomplete="username" maxlength="254" autocapitalize="none" spellcheck="false" placeholder="아이디 또는 이메일" aria-describedby="loginIdHelp"')}${field('code','승인번호','password','inputmode="numeric" pattern="[0-9]{4,12}" minlength="4" maxlength="12" autocomplete="current-password"')}<button class="member-primary">로그인</button></form><div class="member-actions"><button data-action="signup">이메일 인증으로 로그인하기</button><button data-action="reset">승인번호를 잊으셨나요?</button></div><p class="member-note" id="loginIdHelp">이메일로 가입했다면 아이디에 이메일 주소를 입력해 주세요.</p>`);
   root.querySelector('[name=identifier]').value=email;
   $('loginForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);run(async()=>{
    const identifier=String(f.get('identifier')).trim(),code=String(f.get('code'));
+   if(identifier.toUpperCase()==='DOCSSAM'){
+    // 같은 로그인 칸을 사용하되 관리자 승인은 기존 서버 인증으로만 확인한다.
+    await GFIELD_FIELDS_ADMIN_AUTH.signIn('DOCSSAM',code);
+    e.target.reset();location.assign('admin.html');return;
+   }
+   globalThis.RoadmapSpeed?.mark('login_start');
+   if(identifier.includes('@')&&!/^[0-9]{8,12}$/.test(code))throw Object.assign(new Error('이메일 계정의 로그인 번호는 숫자 8~12자리입니다.'),{local:true});
+   if(!identifier.includes('@')&&!/^[0-9]{4,12}$/.test(code.trim()))throw Object.assign(new Error('승인번호는 숫자 4~12자리입니다.'),{local:true});
    const result=identifier.includes('@')?await A.call('login',{email:identifier.toLowerCase(),pin:code}):await A.call('review-login',{username:identifier,code});
-   member=A.accept(result);e.target.reset();location.assign(next);
+   member=A.accept(result);globalThis.RoadmapSpeed?.mark('login_verified');e.target.reset();location.assign(next);
   });};
  }
  function reviewProfile(){
-  screen('내 계정',`<p class="member-lead">${esc(member.username)}</p><a class="member-primary" href="${esc(next)}">학습 로드맵 이어보기 →</a><p class="member-note">이 계정으로 만든 설계는 이 기기에 따로 보관됩니다.</p><button class="member-link" data-action="logout">로그아웃</button>`);
+  screen('내 계정',`<p class="member-lead">${esc(member.username)}</p><a class="member-primary" href="${esc(next)}">학습 로드맵 이어보기 →</a><p class="member-note">컨설팅 모드 계정입니다. 학생별 로드맵과 상담 기록을 서버에 자동 저장합니다. 같은 컨설팅 계정으로 다른 기기에서 이어볼 수 있습니다.</p><button class="member-link" data-action="logout">로그아웃</button>`);
  }
  function emailScreen(intent='signup'){
-  mode=intent;
-  screen(intent==='reset'?'로그인 번호를 다시 정합니다.':intent==='withdraw'?'탈퇴 전 이메일을 확인합니다.':'이메일로 시작합니다.',`<p class="member-lead">${intent==='signup'?'보호자 이메일로 인증번호를 받아 주세요.':'가입한 이메일로 인증한 뒤 진행합니다.'}</p><form id="emailForm">${field('email','보호자 이메일','email','autocomplete="email" maxlength="254"')}<label class="check"><input type="checkbox" name="emailConsent" required><span><b>[필수]</b> 이메일 인증과 계정 관리를 위한 이메일 수집·이용에 동의합니다. <a href="privacy.html" target="_blank" rel="noopener">내용 보기</a></span></label><button class="member-primary" id="sendCode">인증번호 받기</button></form><form id="codeForm" hidden>${field('code','이메일 인증번호','text','inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10"')}<button class="member-primary">인증번호 확인</button></form><button class="member-link" data-action="login">로그인으로 돌아가기</button>`);
+  mode=intent;if(intent==='signup')entryIntent='signup';
+  screen(intent==='reset'?'로그인 번호를 다시 정합니다.':intent==='withdraw'?'탈퇴 전 이메일을 확인합니다.':'이메일로 무료 시작',`${intent==='signup'?entryTabs('signup'):''}<p class="member-lead">${intent==='signup'?'승인번호가 없어도 괜찮아요. 보호자 이메일 인증 후 학생 정보를 등록하면 무료로 이용할 수 있습니다.':'가입한 이메일로 인증한 뒤 진행합니다.'}</p><form id="emailForm">${field('email','보호자 이메일','email','autocomplete="email" maxlength="254"')}<label class="check"><input type="checkbox" name="emailConsent" required><span><b>[필수]</b> 이메일 인증과 계정 관리를 위한 이메일 수집·이용에 동의합니다. <a href="privacy.html" target="_blank" rel="noopener">내용 보기</a></span></label><button class="member-primary" id="sendCode">이메일 인증번호 받기</button></form><form id="codeForm" hidden>${field('code','이메일 인증번호','text','inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10"')}<button class="member-primary">인증번호 확인</button></form><button class="member-link" data-action="login">이미 가입했다면 기존 회원 로그인</button>`);
   root.querySelector('[name=email]').value=member?.email||email;
   $('emailForm').onsubmit=e=>{e.preventDefault();run(async()=>{
    const f=new FormData(e.target);email=String(f.get('email')).trim().toLowerCase();
@@ -41,17 +53,27 @@
   });};
   updateCooldown();
  }
- function updateCooldown(){const b=$('sendCode'),left=Math.max(0,Math.ceil((cooldown-Date.now())/1000));if(!left){clearInterval(timer);timer=null;}if(!b)return;b.disabled=busy||left>0;b.textContent=left?`다시 받기 · ${left}초 후`:$('codeForm')?.hidden?'인증번호 받기':'인증번호 다시 받기';}
- function schoolFields(m){
-  return field('studentName','학생 이름','text','autocomplete="off" maxlength="30"')+field('guardianPhone','보호자 휴대폰 번호','tel','autocomplete="tel-national" maxlength="15"')+`<div class="member-row"><label class="member-field">학교 단계<select name="school" required><option value="preschool">유치</option><option value="elementary">초등</option><option value="middle">중등</option><option value="high">고등</option></select></label><label class="member-field"><span id="levelLabel">나이</span><select name="level" required></select></label></div>`;
+ function updateCooldown(){const b=$('sendCode'),left=Math.max(0,Math.ceil((cooldown-Date.now())/1000));if(!left){clearInterval(timer);timer=null;}if(!b)return;b.disabled=busy||left>0;b.textContent=left?`다시 받기 · ${left}초 후`:$('codeForm')?.hidden?'이메일 인증번호 받기':'인증번호 다시 받기';}
+ function schoolFields(member){
+  const ages=member?.school==='preschool'&&Number(member.age)===3?[3,4,5,6,7]:[4,5,6,7];
+  const options=ages.map(n=>['preschool:'+n,n+'세']);
+  for(const [school,title,count] of [['elementary','초',6],['middle','중',3],['high','고',3]]){
+   for(let n=1;n<=count;n++)options.push([school+':'+n,title+n]);
+  }
+  const selected=member?member.school+':'+(member.school==='preschool'?member.age:member.grade):'';
+  const levels=options.map(([value,label])=>`<option value="${value}"${value===selected?' selected':''}>${label}</option>`).join('');
+  return field('studentName','학생 이름','text','autocomplete="off" maxlength="30"')+field('guardianPhone','보호자 휴대폰 번호','tel','autocomplete="tel-national" maxlength="15"')+`<label class="member-field">현재 나이 또는 학년<select name="learner" required><option value="">선택해 주세요</option>${levels}</select></label>`;
  }
- function fillSchool(m){const form=$('profileForm'),school=form.elements.school,level=form.elements.level;
-  form.elements.studentName.value=m?.student_name||'';form.elements.guardianPhone.value=m?.guardian_phone||'';school.value=m?.school||'elementary';
-  function options(){const pre=school.value==='preschool';$('levelLabel').textContent=pre?'유치 나이':'현재 학년';level.innerHTML='<option value="">선택해 주세요</option>'+Array.from({length:pre?5:school.value==='elementary'?6:3},(_,i)=>{const n=pre?i+3:i+1;return `<option value="${n}">${n}${pre?'세':'학년'}</option>`;}).join('');}
-  school.onchange=options;options();if(m)level.value=m.school==='preschool'?m.age:m.grade;
+ function fillSchool(m){
+  const form=$('profileForm');
+  form.elements.studentName.value=m?.student_name||'';
+  form.elements.guardianPhone.value=m?.guardian_phone||'';
  }
- const readProfile=f=>({studentName:f.get('studentName'),guardianPhone:f.get('guardianPhone'),school:f.get('school'),age:f.get('school')==='preschool'?Number(f.get('level')):null,grade:f.get('school')!=='preschool'?Number(f.get('level')):null});
- function checkPin(f){if(f.get('pin')!==f.get('pinAgain')){const e=new Error('로그인 번호가 서로 다릅니다.');e.local=true;throw e;}return f.get('pin');}
+ function readProfile(f){
+  const [school,level]=String(f.get('learner')||'').split(':');
+  return {studentName:f.get('studentName'),guardianPhone:f.get('guardianPhone'),school,age:school==='preschool'?Number(level):null,grade:school==='preschool'?null:Number(level)};
+ }
+ function checkPin(f){if(f.get('pin')!==f.get('pinAgain')){const e=new Error('로그인 번호가 서로 다릅니다.');e.local=true;throw e;}const pin=f.get('pin');if(typeof pin!=='string'||!/^\d{8,12}$/.test(pin)||/^(\d)\1+$/.test(pin)||['12345678','87654321','01234567'].includes(pin))throw Object.assign(new Error('숫자 8~12자리로 정하고, 같은 숫자 반복이나 단순한 연속 번호는 피해주세요.'),{local:true});return pin;}
  function registration(){
   screen('학생의 현재 정보를 알려주세요.',`<p class="member-lead">${esc(email)} · 이메일 인증 완료</p><form id="profileForm">${schoolFields()}${pinFields()}${P.checks()}<button class="member-primary">무료로 로드맵 시작하기</button></form>`);fillSchool();
   $('profileForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);if(f.get('pin')!==f.get('pinAgain')){announce('로그인 번호가 서로 다릅니다.',true);return;}run(async()=>{
@@ -61,7 +83,7 @@
  }
  function emailWelcome(){screen('가입한 계정을 찾았습니다.',`<p class="member-lead">${esc(member.student_name)} 학생의 로드맵을 이어서 살펴보세요.</p><button class="member-primary" data-action="email-login">로드맵 이어보기</button><button class="member-link" data-action="set-pin">로그인 번호 다시 정하기</button>`);}
  function resetPin(){screen('새 로그인 번호를 정해 주세요.',`<p class="member-lead">${esc(email)} · 이메일 인증 완료</p><form id="pinForm">${pinFields()}<p class="member-note">변경하면 이전 번호와 기존 로그인은 종료됩니다.</p><button class="member-primary">로그인 번호 변경</button></form>`);
-  $('pinForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);if(f.get('pin')!==f.get('pinAgain')){announce('로그인 번호가 서로 다릅니다.',true);return;}run(async()=>{member=A.accept(await A.call('reset-pin',{pin:f.get('pin')},proof));e.target.reset();await A.closeProof(proof);proof=null;complete('로그인 번호를 변경했습니다.');});};
+  $('pinForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);if(f.get('pin')!==f.get('pinAgain')){announce('로그인 번호가 서로 다릅니다.',true);return;}run(async()=>{member=A.accept(await A.call('reset-pin',{pin:checkPin(f)},proof));e.target.reset();await A.closeProof(proof);proof=null;complete('로그인 번호를 변경했습니다.');});};
  }
  function complete(title){screen(title,`<p class="member-lead">${esc(member.student_name)} 학생의 학습 로드맵을 만들어 보세요.</p><a class="member-primary" href="${esc(next)}">로드맵으로 가기 <span aria-hidden="true">→</span></a><button class="member-link" data-action="profile">내 계정 확인</button>`);}
  function profile(){if(member.review){reviewProfile();return;}email=member.email;
@@ -86,5 +108,9 @@
    }announce(count?'이전 설계를 계정에 연결했습니다.':'연결할 이전 설계가 없거나 이미 연결되어 있습니다.');}catch{announce('기기 저장 공간을 확인해 주세요.',true);}
   }
  });
- A.status().then(m=>{member=m;if(m)profile();else login();}).catch(e=>{login();announce(A.message(e),true);});
+ document.addEventListener('click',e=>{const target=e.target.closest('[data-account-entry]');if(!target||busy)return;entryIntent=target.dataset.accountEntry;if(member)profile();else if(entryIntent==='login')login();else emailScreen('signup');});
+ if(adminIntent){
+  entryIntent='login';
+  GFIELD_FIELDS_ADMIN_AUTH.getSession().then(s=>{if(s?.user?.app_metadata?.role==='admin')location.assign('admin.html');else login();}).catch(()=>login());
+ }else A.status().then(m=>{member=m;if(m)profile();else if(entryIntent==='login')login();else emailScreen('signup');}).catch(e=>{if(entryIntent==='login')login();else emailScreen('signup');announce(A.message(e),true);});
 })();

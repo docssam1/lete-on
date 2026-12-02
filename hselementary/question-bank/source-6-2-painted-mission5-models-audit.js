@@ -1,7 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto"),models=require("./source-6-2-painted-mission5-models.js");
-const folder=process.env.HSE_MISSION5_INDEPENDENT_DIR;
-assert(folder&&/^E:[/\\]/i.test(folder),"An independently sealed source report is required");
+const {evidenceDir}=require("./audit-evidence-path.js"),folder=evidenceDir("HSE_MISSION5_INDEPENDENT_DIR","painted/mission5");
+assert(fs.existsSync(path.join(folder,"result.json")),"An independently sealed source report is required");
 const sealed=JSON.parse(fs.readFileSync(path.join(folder,"result.json"))),independent=JSON.parse(fs.readFileSync(path.join(folder,"model.json")));
 for(const [file,hash] of Object.entries(sealed.seal.files))assert.equal(crypto.createHash("sha256").update(fs.readFileSync(path.join(folder,file))).digest("hex").toUpperCase(),hash);
 assert.equal(sealed.gate.geometryPass,true);assert.equal(sealed.gate.mathPass,true);assert.equal(sealed.gate.unlock,false);

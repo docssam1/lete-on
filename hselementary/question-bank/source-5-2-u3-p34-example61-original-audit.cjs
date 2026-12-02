@@ -45,7 +45,9 @@ const ids = ["5-2-u3-e6-example-1-original","5-2-u3-e6-exploration-original","5-
       });
       assert.equal(data.problems.find(p=>p.id===ids[0]).answer,"622");
       assert.equal(data.problems.find(p=>p.id===ids[1]).answer,"2400cm²");
-      for (const id of [ids[0],ids[1],ids[3]]) assert.equal(await page.locator(`#problemView [data-source-item-id='${id}'] svg`).count(),1);
+      // 2026-12-01: 개념탐구 6(ids[1])은 원본처럼 그림 1·그림 2 두 개(#1573).
+      for (const id of [ids[0],ids[3]]) assert.equal(await page.locator(`#problemView [data-source-item-id='${id}'] svg`).count(),1);
+      assert.equal(await page.locator(`#problemView [data-source-item-id='${ids[1]}'] svg`).count(),2);
       assert.equal(await page.locator(`#problemView [data-source-item-id='${ids[2]}'] svg`).count(),0);
       await page.setViewportSize({ width: 794, height: 1123 });
       await page.emulateMedia({ media: "print" });
@@ -66,7 +68,8 @@ const ids = ["5-2-u3-e6-example-1-original","5-2-u3-e6-exploration-original","5-
           await page.locator(`#printMenuList [data-print-mode='${mode}']`).click();
           await page.waitForFunction(mode => document.body.dataset.printMode === mode, mode);
           const pdf = await page.pdf({ path: path.join(process.env.MAC_CHECK_OUTPUT, `mixed-${mode}.pdf`), format: "A4", printBackground: true, preferCSSPageSize: true });
-          if (mode === "problem") assert.equal((pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length, 1, "four selected problems must fit one physical A4 page");
+          // 2026-12-01: 개념탐구 6에 원본의 그림 1이 더해져(#1573) 네 문제가 A4 두 쪽까지 갈 수 있다.
+          if (mode === "problem") assert.ok((pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length <= 2, "four selected problems must fit two physical A4 pages");
           await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
         }
       }

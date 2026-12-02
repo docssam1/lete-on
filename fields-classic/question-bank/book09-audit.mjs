@@ -4,12 +4,15 @@ import { CURRICULUM, TEXTBOOK_STAGES, textbookGuideForType, typeById } from "./s
 import { GENERATORS } from "./generators.js";
 import { book09Markup } from "./book09-renderers.js";
 import { BOOK09_UNIT_TEST_GENERATORS, BOOK09_UNIT_TEST_SPECS } from "./book09-generators.js";
+import { BOOK09_STRUCTURE_TYPE_ROWS } from "./book09-structure-generators.js";
 
 const iterations = Number(process.env.BOOK09_ITERATIONS || 1000);
 const book = CURRICULUM.find((item) => item.id === "book-09");
 const units = book?.units || [];
 const typeIds = [...new Set(units.flatMap((unit) => unit.typeIds))];
-const book09TypeIds = typeIds.filter((id) => id.endsWith("-b9"));
+// 교재 번호 꼴에 맞춘 새 유형(book09-structure-generators.js)은 아래에서 따로 다시 푼다.
+const structureTypeIds = BOOK09_STRUCTURE_TYPE_ROWS.map((row) => row.id);
+const book09TypeIds = typeIds.filter((id) => id.endsWith("-b9") && !structureTypeIds.includes(id));
 const expectedUnitCounts = [50, 36, 32, 40];
 const expectedGuideFallback = "문제에 보이는 관계를 한 단계씩 표시한 뒤 같은 규칙을 적용합니다.";
 const optionLabels = ["①", "②", "③", "④", "⑤"];
@@ -889,7 +892,8 @@ function referenceKeys(stage, references) {
 
 if (!book) throw new Error("book-09 missing");
 if (units.length !== 4) throw new Error(`book-09 unit count ${units.length}`);
-if (typeIds.length !== 63) throw new Error(`book-09 type count ${typeIds.length}`);
+structureTypeIds.forEach((typeId) => { if (!typeIds.includes(typeId)) throw new Error(`book-09 structure type not linked ${typeId}`); });
+if (typeIds.length !== 69 + structureTypeIds.length) throw new Error(`book-09 type count ${typeIds.length}`);
 if (book09TypeIds.length !== 35) throw new Error(`book-09 new type count ${book09TypeIds.length}`);
 
 let sourceQuestionCount = 0;
@@ -926,6 +930,614 @@ for (const typeId of book09TypeIds) {
       validate(generator({ difficulty }), typeId, difficulty);
       generated += 1;
     }
+  }
+}
+
+// ── 교재 번호 꼴 새 유형(book09-structure-generators.js) — 생성기 풀이와 따로 다시 푼다 ──
+const structureIterations = Number(process.env.BOOK09_STRUCTURE_ITERATIONS || Math.max(100, Math.floor(iterations / 5)));
+const area2 = (points) => Math.abs(points.reduce((acc, [x, y], i) => { const [nx, ny] = points[(i + 1) % points.length]; return acc + x * ny - nx * y; }, 0));
+const isMagicFlat = (flat, size) => {
+  const lines = [];
+  for (let r = 0; r < size; r += 1) lines.push(Array.from({ length: size }, (_, c) => r * size + c));
+  for (let c = 0; c < size; c += 1) lines.push(Array.from({ length: size }, (_, r) => r * size + c));
+  lines.push(Array.from({ length: size }, (_, i) => i * size + i), Array.from({ length: size }, (_, i) => i * size + size - 1 - i));
+  const sums = lines.map((line) => sum(line.map((i) => flat[i])));
+  return { ok: sums.every((v) => v === sums[0]), lines, S: sums[0] };
+};
+const triLinesOf = (n) => (n === 6 ? [[0, 1, 2], [2, 3, 4], [4, 5, 0]] : [[0, 1, 2, 3], [3, 4, 5, 6], [6, 7, 8, 0]]);
+const triKey = (vals) => triLinesOf(vals.length).map((l) => `${[vals[l[0]], vals[l.at(-1)]].sort((a, b) => a - b).join("-")}:${l.slice(1, -1).map((i) => vals[i]).sort((a, b) => a - b).join("-")}`).sort().join("|");
+const triBrute = new Map();
+function triangleBrute(values) {
+  const key = values.join(",");
+  if (triBrute.has(key)) return triBrute.get(key);
+  const lines = triLinesOf(values.length);
+  const bySum = new Map();
+  for (const vals of permutations(values)) {
+    const S = sum(lines[0].map((i) => vals[i]));
+    if (!lines.every((l) => sum(l.map((i) => vals[i])) === S)) continue;
+    if (!bySum.has(S)) bySum.set(S, new Set());
+    bySum.get(S).add(triKey(vals));
+  }
+  triBrute.set(key, bySum);
+  return bySum;
+}
+const triValid = (vals, S) => triLinesOf(vals.length).every((l) => sum(l.map((i) => vals[i])) === S);
+const seatGap = (n, a, b) => { const d = (((a - b) % n) + n) % n; return Math.min(d, n - d); };
+function seatOk(n, seat, c) {
+  const s = seat[c.a];
+  const t = c.b === undefined ? null : seat[c.b];
+  if (c.kind === "right") return t === (s - 1 + n) % n;
+  if (c.kind === "left") return t === (s + 1) % n;
+  if (c.kind === "notRight") return t !== (s - 1 + n) % n;
+  if (c.kind === "adjacent") return seatGap(n, s, t) === 1;
+  if (c.kind === "apart") return seatGap(n, s, t) !== 1;
+  if (c.kind === "facing") return seatGap(n, s, t) === n / 2;
+  if (c.kind === "oneBetween") return seatGap(n, s, t) === 2;
+  if (c.kind === "between") return seatGap(n, seat[c.m], s) === 1 && seatGap(n, seat[c.m], t) === 1;
+  return false;
+}
+
+// ── (2차) 칸 도형 검산 — 생성기와 따로, 화면 좌표(소수)로 돌리고 뒤집어 비교한다 ──
+const SCREEN_OF = { sq: ([x, y]) => [x, y], tet: ([x, y]) => [x / 2, y / 2], tri: ([a, b]) => [a + b / 2, (b * Math.sqrt(3)) / 2] };
+const TURNS_OF = { sq: 4, tet: 4, tri: 6 };
+const r3 = (v) => { const r = Math.round(v * 1000) / 1000; return r === 0 ? 0 : r; };
+const vkey = ([x, y]) => `${r3(x)},${r3(y)}`;
+function screenCells(lat, cells) { return cells.map((c) => c.map(SCREEN_OF[lat])); }
+function figureForms(lat, cells) {
+  const sc = screenCells(lat, cells);
+  const k = TURNS_OF[lat];
+  const forms = [];
+  for (let flip = 0; flip < 2; flip += 1) for (let r = 0; r < k; r += 1) {
+    const ang = (2 * Math.PI * r) / k;
+    const move = ([x, y]) => { const X = flip ? -x : x; return [X * Math.cos(ang) - y * Math.sin(ang), X * Math.sin(ang) + y * Math.cos(ang)]; };
+    const m = sc.map((c) => c.map(move));
+    const mx = Math.min(...m.flat().map((p) => p[0]));
+    const my = Math.min(...m.flat().map((p) => p[1]));
+    forms.push(m.map((c) => c.map(([x, y]) => [x - mx, y - my])));
+  }
+  return forms;
+}
+const formKey = (form) => form.map((c) => c.map(vkey).sort().join("|")).sort().join(";");
+const figureSig = (lat, cells) => figureForms(lat, cells).map(formKey).sort()[0];
+function figureConnected(lat, cells) {
+  const sc = screenCells(lat, cells).map((c) => c.map(vkey));
+  const edgeSets = sc.map((c) => c.map((v, i) => [v, c[(i + 1) % c.length]].sort().join("~")));
+  const seen = new Set([0]);
+  const queue = [0];
+  while (queue.length) {
+    const i = queue.pop();
+    edgeSets.forEach((es, j) => { if (!seen.has(j) && es.some((e) => edgeSets[i].includes(e))) { seen.add(j); queue.push(j); } });
+  }
+  return seen.size === cells.length;
+}
+// 나눈 조각들이 도형을 빠짐없이 한 번씩 덮는지, 조각마다 이어져 있는지
+function piecesCover(meta, pieces, count) {
+  const all = pieces.flat();
+  if (pieces.length !== count || all.length !== meta.cells.length || new Set(all).size !== all.length) return false;
+  if (all.some((v) => v < 0 || v >= meta.cells.length)) return false;
+  return pieces.every((p) => figureConnected(meta.lat, p.map((v) => meta.cells[v])));
+}
+const piecesSigs = (meta, pieces) => pieces.map((p) => figureSig(meta.lat, p.map((v) => meta.cells[v])));
+// 모양(칸 목록)으로 도형을 덮는 방법의 수 — keep으로 놓을 자리를 거를 수 있다
+function countCoverings(meta, shapeCells, keep = null, limit = 5) {
+  const region = screenCells(meta.lat, meta.cells).map((c) => c.map(vkey).sort().join("|"));
+  const index = new Map(region.map((k, i) => [k, i]));
+  const vertices = [...new Set(screenCells(meta.lat, meta.cells).flat().map(vkey))].map((k) => k.split(",").map(Number));
+  const placements = new Map();
+  figureForms(meta.lat, shapeCells).forEach((form) => {
+    const anchor = form[0][0];
+    vertices.forEach(([vx, vy]) => {
+      const ids = [];
+      for (const c of form) {
+        const id = index.get(c.map(([x, y]) => vkey([x - anchor[0] + vx, y - anchor[1] + vy])).sort().join("|"));
+        if (id === undefined) return;
+        ids.push(id);
+      }
+      ids.sort((a, b) => a - b);
+      if (!keep || keep(ids)) placements.set(ids.join(","), ids);
+    });
+  });
+  const list = [...placements.values()];
+  const used = new Set();
+  let found = 0;
+  const go = () => {
+    if (found >= limit) return;
+    let first = -1;
+    for (let i = 0; i < meta.cells.length; i += 1) if (!used.has(i)) { first = i; break; }
+    if (first < 0) { found += 1; return; }
+    list.forEach((p) => {
+      if (!p.includes(first) || p.some((v) => used.has(v))) return;
+      p.forEach((v) => used.add(v));
+      go();
+      p.forEach((v) => used.delete(v));
+    });
+  };
+  go();
+  return found;
+}
+const hmMax = (map) => map.map((r) => Math.max(...r));
+const hmFront = (map) => map[0].map((_, c) => Math.max(...map.map((r) => r[c])));
+const hmRight = (map) => hmMax(map).reverse();
+const hmFoot = (map) => map.map((r) => r.map((v) => (v > 0 ? 1 : 0)));
+const hmStep = (map) => map.every((r, i) => r.every((v, j) => (i === 0 || v <= map[i - 1][j]) && (j === 0 || v <= r[j - 1])));
+
+function validateStructure(problem, id, difficulty) {
+  assert(problem && typeof problem.prompt === "string" && problem.prompt.length >= 12, id, difficulty, "지문 없음");
+  assert((problem.prompt.match(/\?/g) || []).length <= 1, id, difficulty, "지문 물음표 중복");
+  assert(typeof problem.answer === "string" && problem.answer.trim(), id, difficulty, "정답 없음");
+  assert(typeof problem.solution === "string" && problem.solution.length >= 12, id, difficulty, "풀이 없음");
+  const all = `${problem.prompt} ${problem.solution} ${problem.answer}`;
+  assert(!/(은\(는\)|이\(가\)|을\(를\)|와\(과\)|과\(와\)|NaN|undefined|Infinity)/.test(all), id, difficulty, "괄호 조사 또는 잘못된 값");
+  assert(!/\d\s*\/\s*\d/.test(all), id, difficulty, "빗금 분수");
+  assert(!/(FC|필즈|클래식|본책|순열|조합|제곱)/.test(all), id, difficulty, "쓰지 않는 말");
+  const markup = problem.visual?.kind === "fig" ? problem.visual.html : problem.visual?.kind === "book9" ? book09Markup(problem.visual) : "";
+  assert(markup.length > 40, id, difficulty, "그림 없음");
+  const meta = problem.meta;
+  const numeric = numericAnswer(problem);
+  switch (meta.family) {
+    case "tilted-area-b9": {
+      const { W, H, points, kind } = meta;
+      assert(points.every(([x, y]) => (x === 0 || x === W || y === 0 || y === H) && x >= 0 && x <= W && y >= 0 && y <= H), id, difficulty, "꼭짓점이 테두리 밖");
+      assert(Math.min(...points.map(([x]) => x)) === 0 && Math.max(...points.map(([x]) => x)) === W && Math.min(...points.map(([, y]) => y)) === 0 && Math.max(...points.map(([, y]) => y)) === H, id, difficulty, "둘러싼 직사각형 크기 오류");
+      const twice = area2(points);
+      assert(twice === meta.area * 2 && Math.abs(numeric - twice / 2) < 1e-9 && problem.answer === `${Number.isInteger(twice / 2) ? twice / 2 : (twice / 2).toFixed(1)}㎠`, id, difficulty, "넓이 오류");
+      assert(W * H * 2 - sum(meta.cuts.map((c) => c.legs[0] * c.legs[1])) === twice, id, difficulty, "빼는 삼각형 합 오류");
+      const k = { triangle: 3, quad: 4, parallelogram: 4, rectangle: 4, pentagon: 5 }[kind];
+      assert(points.length === k, id, difficulty, "꼭짓점 수 오류");
+      const [a, b, c, d] = points;
+      const para = k === 4 && b[0] - a[0] === c[0] - d[0] && b[1] - a[1] === c[1] - d[1];
+      const right = para && (b[0] - a[0]) * (d[0] - a[0]) + (b[1] - a[1]) * (d[1] - a[1]) === 0;
+      if (kind === "parallelogram") assert(para && !right, id, difficulty, "평행사변형 아님");
+      if (kind === "rectangle") assert(right && problem.prompt.includes(meta.square ? "정사각형" : "직사각형"), id, difficulty, "직사각형 아님");
+      if (kind === "quad") assert(!para, id, difficulty, "일반 사각형이 평행사변형");
+      if (kind === "triangle") assert(points.some(([x, y]) => (x === 0 || x === W) && (y === 0 || y === H)), id, difficulty, "삼각형 꼭짓점이 모서리에 없음");
+      return;
+    }
+    case "tilted-frame-b9": {
+      const inside = ([x, y]) => meta.outer.every((p, i) => { const q = meta.outer[(i + 1) % 4]; return (q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0]) > 0; });
+      assert(meta.inner.every(inside), id, difficulty, "안쪽 정사각형이 밖으로 나감");
+      assert(numeric === (area2(meta.outer) - area2(meta.inner)) / 2, id, difficulty, "테두리 넓이 오류");
+      return;
+    }
+    case "cube-left-view-b9": {
+      const front = meta.map[0].map((_, c) => Math.max(...meta.map.map((r) => r[c])));
+      const left = meta.map.map((r) => Math.max(...r));
+      assert(same(front, meta.front) && same(left, meta.left), id, difficulty, "앞·왼쪽 옆 모양 오류");
+      const cells = [];
+      meta.map.forEach((r, i) => r.forEach((v, j) => { if (v) cells.push([i, j]); }));
+      let lo = Infinity;
+      let hi = -Infinity;
+      const cur = meta.map.map((r) => r.map(() => 0));
+      const walk = (k) => {
+        if (k === cells.length) {
+          const f = cur[0].map((_, c) => Math.max(...cur.map((r) => r[c])));
+          const l = cur.map((r) => Math.max(...r));
+          if (same(f, front) && same(l, left)) { const t = sum(cur.flat()); lo = Math.min(lo, t); hi = Math.max(hi, t); }
+          return;
+        }
+        const [i, j] = cells[k];
+        for (let h = 1; h <= Math.max(...front); h += 1) { cur[i][j] = h; walk(k + 1); }
+        cur[i][j] = 0;
+      };
+      walk(0);
+      if (meta.mode === "count") assert(lo === hi && problem.answer === `${lo}개`, id, difficulty, "개수가 하나로 정해지지 않음");
+      else assert(lo < hi && problem.answer === `최대 ${hi}개, 최소 ${lo}개`, id, difficulty, "최대·최소 오류");
+      return;
+    }
+    case "cube-four-layers-b9": {
+      assert(meta.layers.length === 4 && meta.layers.every((layer, k) => same(layer, meta.map.map((r) => r.map((v) => (v > k ? 1 : 0))))), id, difficulty, "층별 모양 오류");
+      assert(same(meta.front, frontProfile(meta.map)) && same(meta.side, sideProfile(meta.map)), id, difficulty, "앞·옆 모양 오류");
+      return;
+    }
+    case "cube-solid-top-b9": {
+      const m = meta.map;
+      assert(m.every((r, i) => r.every((v, j) => (i === 0 || v <= m[i - 1][j]) && (j === 0 || v <= r[j - 1]))), id, difficulty, "가려지는 칸이 있는 입체");
+      assert(numeric === sum(m.flat()) && same(meta.front, frontProfile(m)) && same(meta.side, sideProfile(m)), id, difficulty, "개수·모양 오류");
+      return;
+    }
+    case "magic3-givens-b9": {
+      const { ok, S } = isMagicFlat(meta.square, 3);
+      assert(ok && new Set(meta.square).size === 9 && meta.square.every((v) => v > 0) && S === meta.S && numeric === S, id, difficulty, "마방진 오류");
+      assert(meta.shown.every((v, i) => v === null || v === meta.square[i]), id, difficulty, "단서가 답과 다름");
+      // 3×3 마방진은 (가운데, u, v) 세 수로 정해진다 — 주어진 세 칸으로 셋이 하나로 정해지는지(행렬식 ≠ 0)
+      const coeff = [[1, 1, 0], [1, -1, -1], [1, 0, 1], [1, -1, 1], [1, 0, 0], [1, 1, -1], [1, 0, -1], [1, 1, 1], [1, -1, 0]];
+      const given = meta.shown.map((v, i) => (v === null ? -1 : i)).filter((i) => i >= 0);
+      assert(given.length === 3, id, difficulty, "단서 수 오류");
+      const [r1, r2, r3] = given.map((i) => coeff[i]);
+      const det = r1[0] * (r2[1] * r3[2] - r2[2] * r3[1]) - r1[1] * (r2[0] * r3[2] - r2[2] * r3[0]) + r1[2] * (r2[0] * r3[1] - r2[1] * r3[0]);
+      assert(det !== 0, id, difficulty, "단서로 마방진이 하나로 정해지지 않음");
+      return;
+    }
+    case "magic4-cross-b9": {
+      assert(isMagicFlat(meta.flat, 4).ok, id, difficulty, "4×4 마방진 아님");
+      const shared = meta.L1.filter((i) => meta.L2.includes(i));
+      assert(shared.length === 1 && shared[0] === meta.X && meta.shown[meta.X] === null, id, difficulty, "함께 쓰는 빈칸 오류");
+      assert(meta.L2.filter((i) => i !== meta.X).every((i) => meta.shown[i] === meta.flat[i]), id, difficulty, "두 번째 줄이 다 보이지 않음");
+      assert(meta.L1.filter((i) => i !== meta.X && !meta.targets.includes(i)).every((i) => meta.shown[i] === meta.flat[i]), id, difficulty, "첫 줄 단서 부족");
+      assert(numeric === sum(meta.targets.map((i) => meta.flat[i])), id, difficulty, "답 오류");
+      return;
+    }
+    case "triangle-six-minmax-b9": {
+      const bySum = triangleBrute(meta.values);
+      const sums = [...bySum.keys()].sort((a, b) => a - b);
+      assert(meta.lo === sums[0] && meta.hi === sums.at(-1) && bySum.get(meta.lo).size === 1 && bySum.get(meta.hi).size === 1, id, difficulty, "가장 작은·큰 합 오류");
+      assert(triValid(meta.loWay, meta.lo) && triValid(meta.hiWay, meta.hi), id, difficulty, "답 배치 오류");
+      return;
+    }
+    case "triangle-six-two-sums-b9": {
+      const bySum = triangleBrute(meta.values);
+      meta.sums.forEach((S, i) => assert(bySum.get(S)?.size === 1 && triValid(meta.ways[i], S), id, difficulty, `합 ${S} 배치가 하나가 아님`));
+      return;
+    }
+    case "triangle-nine-ways-b9": {
+      const bySum = triangleBrute(meta.values);
+      const keys = bySum.get(meta.S);
+      assert(keys && keys.size === meta.ways.length && meta.ways.every((w) => triValid(w, meta.S) && keys.has(triKey(w))), id, difficulty, "배치 수 오류");
+      assert(problem.prompt.includes(`${meta.ways.length}가지`), id, difficulty, "가짓수 안내 오류");
+      if (meta.want === "min") assert(meta.S === Math.min(...bySum.keys()), id, difficulty, "가장 작은 합 오류");
+      if (meta.want === "max") assert(meta.S === Math.max(...bySum.keys()), id, difficulty, "가장 큰 합 오류");
+      return;
+    }
+    case "mixed-gap-b9": {
+      const n = meta.names.length;
+      assert(meta.clues.length === n - 1, id, difficulty, "조건 수 오류");
+      const rel = Array(n).fill(null);
+      rel[meta.clues[0].y] = 0;
+      for (let guard = 0; guard < n; guard += 1) meta.clues.forEach((c) => {
+        const diff = c.up ? c.d : -c.d;
+        if (rel[c.y] !== null && rel[c.x] === null) rel[c.x] = rel[c.y] + diff;
+        if (rel[c.x] !== null && rel[c.y] === null) rel[c.y] = rel[c.x] - diff;
+      });
+      assert(rel.every((v) => v !== null), id, difficulty, "조건이 이어지지 않음");
+      assert(meta.clues.every((c) => rel[c.x] - rel[c.y] === (c.up ? c.d : -c.d)), id, difficulty, "조건끼리 어긋남");
+      const [a, b] = meta.asked;
+      assert(numeric === Math.abs(rel[a] - rel[b]) && numeric > 0, id, difficulty, "차 오류");
+      assert(!meta.clues.some((c) => (c.x === a && c.y === b) || (c.x === b && c.y === a)), id, difficulty, "묻는 두 사람이 바로 이어짐");
+      return;
+    }
+    case "value-list-mixed-b9": {
+      const holds = (vals, c) => (c.kind === "diff" ? vals[c.x] - vals[c.y] === c.d : vals[c.y] < vals[c.z] && vals[c.z] < Math.min(vals[c.u], vals[c.w]));
+      const sols = permutations(meta.values).filter((vals) => meta.clues.every((c) => holds(vals, c)));
+      assert(sols.length >= 1 && sols.every((vals) => vals[meta.target] === sols[0][meta.target]) && numeric === sols[0][meta.target], id, difficulty, "묻는 값이 하나로 정해지지 않음");
+      return;
+    }
+    case "round-table-b9": {
+      const n = meta.n;
+      const sols = permutations([...Array(n).keys()]).filter((seat) => seat[0] === 0 && meta.clues.every((c) => seatOk(n, seat, c)));
+      const answerOf = (seat) => {
+        const who = []; seat.forEach((s, p) => { who[s] = p; });
+        const t = seat[meta.target];
+        if (meta.ask === "between") return [meta.names[who[(t + 1) % n]], meta.names[who[(t - 1 + n) % n]]].sort().join(",");
+        if (meta.ask === "facing") return meta.names[who[(t + n / 2) % n]];
+        if (meta.ask === "left") return meta.names[who[(t + 1) % n]];
+        if (meta.ask === "right") return meta.names[who[(t - 1 + n) % n]];
+        return seat.join(",");
+      };
+      const answers = new Set(sols.map(answerOf));
+      assert(sols.length >= 1 && answers.size === 1, id, difficulty, `둥근 탁자 답이 하나가 아님 ${sols.length}`);
+      if (meta.ask === "fill") assert(sols.length === 1, id, difficulty, "자리가 하나로 정해지지 않음");
+      if (meta.ask === "between") assert(problem.answer.split(", ").sort().join(",") === [...answers][0], id, difficulty, "사이 답 오류");
+      else if (meta.ask !== "fill") assert(problem.answer === [...answers][0], id, difficulty, "자리 답 오류");
+      return;
+    }
+    // ── (2차) 1단원 나누어 그리기 ──
+    case "partition-two-ways-b9": {
+      const n = meta.cells.length;
+      const xs = meta.cells.map((c) => Math.min(...c.map((p) => p[0])));
+      const ys = meta.cells.map((c) => Math.min(...c.map((p) => p[1])));
+      assert((Math.max(...xs) - Math.min(...xs) + 1) * (Math.max(...ys) - Math.min(...ys) + 1) !== n, id, difficulty, "직사각형 도형");
+      assert(figureConnected(meta.lat, meta.cells), id, difficulty, "도형이 이어져 있지 않음");
+      [[meta.splitK, meta.k], [meta.splitM, meta.m]].forEach(([pieces, k]) => {
+        assert(piecesCover(meta, pieces, k), id, difficulty, `${k}조각이 도형을 나누지 못함`);
+        assert(new Set(piecesSigs(meta, pieces)).size === 1, id, difficulty, `${k}조각의 모양이 다름`);
+      });
+      assert(problem.responseKind === "drawing" && problem.answerVisual, id, difficulty, "그리기 답 그림 없음");
+      return;
+    }
+    case "rep-tile-b9": {
+      assert(piecesCover(meta, meta.pieces, 4), id, difficulty, "4조각이 도형을 나누지 못함");
+      const small = figureSig(meta.lat, meta.smallCells);
+      assert(piecesSigs(meta, meta.pieces).every((sig) => sig === small), id, difficulty, "조각이 처음 도형과 모양이 다름");
+      // 처음 도형 = 작은 도형을 두 배로 늘린 모양
+      const doubled = meta.smallCells.map((c) => c.map(([x, y]) => [2 * x, 2 * y]));
+      const area = (lat, cells) => screenCells(lat, cells).reduce((acc, c) => acc + Math.abs(c.reduce((s, [x, y], i) => { const [nx, ny] = c[(i + 1) % c.length]; return s + x * ny - nx * y; }, 0)) / 2, 0);
+      assert(Math.abs(area(meta.lat, meta.cells) - area(meta.lat, doubled) * 1) < 1e-6 && Math.abs(area(meta.lat, meta.cells) - 4 * area(meta.lat, meta.smallCells)) < 1e-6, id, difficulty, "넓이가 4배가 아님");
+      if (meta.stars) {
+        const star = new Set(meta.markers);
+        assert(meta.markers.length === 4 && meta.pieces.every((p) => p.filter((v) => star.has(v)).length === 1), id, difficulty, "★이 조각마다 하나가 아님");
+        const fits = countCoverings(meta, meta.smallCells, (ids) => ids.filter((v) => star.has(v)).length === 1);
+        assert(fits === 1, id, difficulty, `★ 조건으로 나누는 방법이 하나가 아님 ${fits}`);
+      } else {
+        assert(countCoverings(meta, meta.smallCells) >= 1, id, difficulty, "작은 같은 모양으로 덮을 수 없음");
+      }
+      return;
+    }
+    case "partition-other-way-b9": {
+      assert(piecesCover(meta, meta.example, 4), id, difficulty, "보기가 4조각이 아님");
+      const exampleSig = piecesSigs(meta, meta.example);
+      assert(new Set(exampleSig).size === 1, id, difficulty, "보기 조각 모양이 다름");
+      assert(meta.answers.length === meta.need && meta.need >= 1, id, difficulty, "답 수 오류");
+      const answerSigs = meta.answers.map((pieces) => {
+        assert(piecesCover(meta, pieces, 4), id, difficulty, "답이 4조각이 아님");
+        const sigs = new Set(piecesSigs(meta, pieces));
+        assert(sigs.size === 1, id, difficulty, "답 조각 모양이 다름");
+        return [...sigs][0];
+      });
+      assert(answerSigs.every((sig) => sig !== exampleSig[0]) && new Set(answerSigs).size === answerSigs.length, id, difficulty, "보기와 같거나 서로 같은 모양");
+      assert(problem.prompt.includes(meta.need > 1 ? "두 가지" : "4조각으로 나누세요"), id, difficulty, "찾을 가짓수 안내 오류");
+      return;
+    }
+    case "two-fences-b9": {
+      // 울타리 선을 벽으로 두고 잘게 나눈 칸을 칠해 나가며, 원숭이마다 다른 칸에 있는지 본다
+      const { G, c, a, r, animals } = meta;
+      const segs = [];
+      const sq = [[c - a, c - a], [c + a, c - a], [c + a, c + a], [c - a, c + a]];
+      const dia = [[c, c - r], [c + r, c], [c, c + r], [c - r, c]];
+      [sq, dia].forEach((poly) => poly.forEach((p, i) => segs.push([p, poly[(i + 1) % 4]])));
+      const step = 0.1;
+      const lo = -2;
+      const size = Math.round((G + 4) / step) + 1;
+      const near = (x, y) => segs.some(([[x1, y1], [x2, y2]]) => {
+        const dx = x2 - x1, dy = y2 - y1;
+        const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)));
+        return Math.hypot(x - x1 - t * dx, y - y1 - t * dy) < 0.08;
+      });
+      const label = new Int32Array(size * size).fill(-1);
+      const wall = new Uint8Array(size * size);
+      for (let i = 0; i < size; i += 1) for (let j = 0; j < size; j += 1) if (near(lo + i * step, lo + j * step)) wall[i * size + j] = 1;
+      let next = 0;
+      for (let start = 0; start < size * size; start += 1) {
+        if (wall[start] || label[start] >= 0) continue;
+        const stack = [start];
+        label[start] = next;
+        while (stack.length) {
+          const v = stack.pop();
+          const i = Math.floor(v / size), j = v % size;
+          [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([di, dj]) => {
+            const a2 = i + di, b2 = j + dj;
+            if (a2 < 0 || b2 < 0 || a2 >= size || b2 >= size) return;
+            const w = a2 * size + b2;
+            if (!wall[w] && label[w] < 0) { label[w] = next; stack.push(w); }
+          });
+        }
+        next += 1;
+      }
+      const ids = animals.map(([x, y]) => label[Math.round((x - lo) / step) * size + Math.round((y - lo) / step)]);
+      assert(ids.every((v) => v >= 0) && new Set(ids).size === animals.length, id, difficulty, "울타리로 동물이 모두 떼어지지 않음");
+      assert(next === 10, id, difficulty, `울타리 칸 수 오류 ${next}`);
+      assert(problem.prompt.includes(`${animals.length}마리`) && problem.responseKind === "drawing", id, difficulty, "동물 수 안내 오류");
+      return;
+    }
+    case "cover-piece-b9": {
+      const star = new Set(meta.markers);
+      assert(piecesCover(meta, meta.pieces, 4), id, difficulty, "4조각이 도형을 나누지 못함");
+      const pieceSig = figureSig("sq", meta.piece);
+      assert(piecesSigs(meta, meta.pieces).every((sig) => sig === pieceSig), id, difficulty, "조각이 주어진 모양과 다름");
+      assert(meta.pieces.every((p) => p.filter((v) => star.has(v)).length === 1), id, difficulty, "★이 조각마다 하나가 아님");
+      assert(countCoverings(meta, meta.piece, (ids) => ids.filter((v) => star.has(v)).length === 1) === 1, id, difficulty, "★ 조건으로 나누는 방법이 하나가 아님");
+      assert(problem.prompt.includes(`정사각형 ${meta.piece.length}개`), id, difficulty, "조각 칸 수 안내 오류");
+      return;
+    }
+    // ── (2차) 2단원 쌓기나무 ──
+    case "cube-model-all-b9": {
+      const sign = (m) => JSON.stringify([hmFoot(m), hmFront(m), hmRight(m)]);
+      const want = JSON.stringify([meta.top, meta.front, meta.side]);
+      const labels = ["①", "②", "③", "④", "⑤"];
+      const right = meta.options.map((o, i) => (sign(o.map) === want ? labels[i] : null)).filter(Boolean);
+      assert(meta.options.length === 4 && new Set(meta.options.map((o) => JSON.stringify(o.map))).size === 4, id, difficulty, "보기 수·중복 오류");
+      assert(meta.options.every((o) => hmStep(o.map)), id, difficulty, "가려진 칸이 있는 보기");
+      assert(right.length >= 2 && right.length <= 3 && problem.answer === right.join(", "), id, difficulty, `모두 고르기 답 오류 ${right}`);
+      assert(problem.visual.options.length === 4, id, difficulty, "그림 보기 수 오류");
+      return;
+    }
+    case "cube-fill-cube-b9": {
+      const { n, top, front, side } = meta;
+      assert(top.length === n && top[0].length === n && Math.max(...front, ...side) === n, id, difficulty, "정육면체 크기 오류");
+      // 칸마다 앞·옆 층수보다 높을 수 없으므로 가장 많을 때 = 칸마다 작은 수. 그 모양이 세 방향 모양과 맞는지 확인
+      const most = top.map((r, i) => r.map((v, j) => (v ? Math.min(front[j], side[n - 1 - i]) : 0)));
+      assert(same(hmFront(most), front) && same(hmRight(most), side) && same(hmFoot(most), top), id, difficulty, "가장 많은 모양이 세 방향과 맞지 않음");
+      assert(same(hmFront(meta.map), front) && same(hmRight(meta.map), side), id, difficulty, "원래 모양과 세 방향이 다름");
+      assert(numeric === n ** 3 - sum(most.flat()) && numeric > 0, id, difficulty, "더 필요한 개수 오류");
+      return;
+    }
+    case "cube-checker-b9": {
+      let even = 0;
+      for (let i = 0; i < meta.a; i += 1) for (let j = 0; j < meta.b; j += 1) for (let k = 0; k < meta.c; k += 1) if ((i + j + k) % 2 === 0) even += 1;
+      const odd = meta.a * meta.b * meta.c - even;
+      assert(numeric === Math.min(even, odd), id, difficulty, "검은색 최소 개수 오류");
+      assert(same(problem.visual.map, Array.from({ length: meta.b }, () => Array(meta.a).fill(meta.c))), id, difficulty, "직육면체 그림 오류");
+      return;
+    }
+    // ── (2차) 3단원 수 배열 ──
+    case "chain-circles-b9": {
+      const c = meta.c;
+      const regions = 2 * c - 1;
+      const circles = Array.from({ length: c }, (_, i) => [2 * i - 1, 2 * i, 2 * i + 1].filter((v) => v >= 0 && v < regions));
+      assert(same(circles, meta.sets) && meta.values.length === regions, id, difficulty, "원·영역 구성 오류");
+      const keys = new Set();
+      permutations(meta.values).forEach((p) => {
+        const sums = circles.map((s) => sum(s.map((i) => p[i])));
+        if (sums.every((v) => v === sums[0])) keys.add([p.join(","), [...p].reverse().join(",")].sort()[0]);
+      });
+      const given = new Set(meta.ways.map((p) => [p.join(","), [...p].reverse().join(",")].sort()[0]));
+      assert(keys.size === given.size && [...keys].every((k) => given.has(k)), id, difficulty, `경우 수 오류 ${keys.size}/${given.size}`);
+      assert(problem.prompt.includes(given.size === 1 ? "한 가지" : `${given.size}가지`), id, difficulty, "가짓수 안내 오류");
+      return;
+    }
+    case "wheel-line-ring-b9": {
+      const k = meta.k;
+      const found = new Set();
+      permutations(meta.values).forEach(([c, ...ring]) => {
+        const S = sum(ring);
+        if (Array.from({ length: k }, (_, i) => c + ring[i] + ring[i + k]).every((v) => v === S)) found.add(`${c}:${Array.from({ length: k }, (_, i) => [ring[i], ring[i + k]].sort((a, b) => a - b).join("+")).sort().join(",")}`);
+      });
+      assert(found.size === 1, id, difficulty, `답이 하나가 아님 ${found.size}`);
+      assert(sum(meta.ring) === meta.S && Array.from({ length: k }, (_, i) => meta.center + meta.ring[i] + meta.ring[i + k]).every((v) => v === meta.S), id, difficulty, "답 배치 오류");
+      assert(problem.answer.startsWith(`가운데 ${meta.center},`), id, difficulty, "가운데 수 답 오류");
+      return;
+    }
+    case "cross-grid-b9": {
+      const cells = [1, 3, 4, 5, 7];
+      const mids = new Set();
+      permutations(meta.cards).forEach((p) => {
+        const g = [meta.corners[0], 0, meta.corners[1], 0, 0, 0, meta.corners[2], 0, meta.corners[3]];
+        cells.forEach((cell, i) => { g[cell] = p[i]; });
+        const rowsOk = [0, 1, 2].every((r) => g[r * 3] + g[r * 3 + 1] + g[r * 3 + 2] === g[r] + g[r + 3] + g[r + 6]);
+        if (rowsOk) mids.add(g[3] + g[4] + g[5]);
+      });
+      const list = [...mids].sort((a, b) => a - b);
+      assert(list.length >= 2 && same(list, meta.mids), id, difficulty, "㉡ 후보 오류");
+      assert(numeric === (meta.want === "min" ? list[0] : list.at(-1)), id, difficulty, "가장 작은·큰 ㉡ 오류");
+      assert(meta.corners.every((v) => !meta.cards.includes(v)), id, difficulty, "모퉁이 수가 카드와 겹침");
+      return;
+    }
+    case "rings-sum-b9": {
+      const { c, values, T, givens, truth } = meta;
+      const regions = 2 * c - 1;
+      const circleSums = (p) => Array.from({ length: c }, (_, i) => sum([2 * i - 1, 2 * i, 2 * i + 1].filter((v) => v >= 0 && v < regions).map((j) => p[j])));
+      assert(circleSums(truth).every((v) => v === T) && same([...truth].sort((a, b) => a - b), values), id, difficulty, "답이 조건과 맞지 않음");
+      let count = 0;
+      const cur = Array(regions).fill(0);
+      const left = new Set(values);
+      const fill = (pos) => {
+        if (count > 1) return;
+        if (pos === regions) { if (circleSums(cur).every((v) => v === T)) count += 1; return; }
+        const options = givens.includes(pos) ? [truth[pos]] : [...left];
+        options.forEach((v) => {
+          if (!left.has(v)) return;
+          cur[pos] = v;
+          left.delete(v);
+          // 원이 끝나는 자리마다 합을 본다(원 i는 영역 2i+1에서 끝남, 마지막 원은 마지막 영역)
+          const done = pos % 2 === 1 ? (pos - 1) / 2 : pos === regions - 1 ? c - 1 : -1;
+          const ok = done < 0 || sum([2 * done - 1, 2 * done, 2 * done + 1].filter((j) => j >= 0 && j < regions).map((j) => cur[j])) === T;
+          if (ok) fill(pos + 1);
+          left.add(v);
+        });
+      };
+      fill(0);
+      assert(count === 1, id, difficulty, `답이 하나가 아님 ${count}`);
+      assert(problem.answer === `왼쪽부터 ${truth.join(", ")}`, id, difficulty, "답 글 오류");
+      return;
+    }
+    case "triangle-seven-b9": {
+      const sets = [[0, 1, 2], [3, 4, 5], [0, 3, 6], [1, 4, 6], [2, 5, 6]];
+      const ok = (p) => sets.every((s) => sum(s.map((i) => p[i])) === sum(sets[0].map((i) => p[i])));
+      assert(ok(meta.truth), id, difficulty, "답이 조건과 맞지 않음");
+      const mirror = [meta.truth[0], meta.truth[2], meta.truth[1], meta.truth[3], meta.truth[5], meta.truth[4], meta.truth[6]].join(",");
+      const sols = permutations(meta.values).filter((p) => p[0] === meta.truth[0] && ok(p)).map((p) => p.join(","));
+      assert(sols.length >= 1 && sols.every((p) => p === meta.truth.join(",") || p === mirror), id, difficulty, "맨 위 수로 답이 정해지지 않음");
+      assert(meta.truth[6] === meta.O && meta.S === 3 * meta.O && problem.answer.includes(`가운데 ${meta.O}`), id, difficulty, "가운데·합 오류");
+      return;
+    }
+    case "wheel-centers-b9": {
+      const canPair = (list, target) => {
+        if (!list.length) return true;
+        const [a, ...rest] = list;
+        return rest.some((b, i) => a + b === target && canPair(rest.filter((_, j) => j !== i), target));
+      };
+      const centers = meta.values.filter((c) => { const rest = meta.values.filter((v) => v !== c); const t = (2 * sum(rest)) / rest.length; return Number.isInteger(t) && canPair(rest, t); });
+      assert(same(centers, meta.centers) && centers.length === 3, id, difficulty, `가운데 후보 오류 ${centers}`);
+      meta.fills.forEach((f) => {
+        const lines = Array.from({ length: meta.k }, (_, i) => f.c + f.ring[i] + f.ring[i + meta.k]);
+        assert(lines.every((v) => v === lines[0]) && same([f.c, ...f.ring].sort((a, b) => a - b), meta.values), id, difficulty, "완성한 원형진 오류");
+      });
+      return;
+    }
+    case "bent-path-b9": {
+      const segs = [];
+      let start = 0;
+      meta.lens.forEach((len) => { segs.push(Array.from({ length: len }, (_, i) => start + i)); start += len - 1; });
+      const ok = (p) => segs.every((s) => sum(s.map((i) => p[i])) === sum(segs[0].map((i) => p[i])));
+      assert(ok(meta.truth) && sum(segs[0].map((i) => meta.truth[i])) === meta.S, id, difficulty, "답이 조건과 맞지 않음");
+      const corners = segs.slice(1).map((s) => s[0]);
+      const palin = meta.lens.join() === [...meta.lens].reverse().join();
+      const cornerKeys = new Set(permutations(meta.values).filter(ok).map((p) => {
+        const fwd = corners.map((i) => p[i]).join(",");
+        return palin ? [fwd, corners.map((i) => p[i]).reverse().join(",")].sort()[0] : fwd;
+      }));
+      assert(cornerKeys.size === 1, id, difficulty, `꺾이는 원의 수가 하나로 정해지지 않음 ${cornerKeys.size}`);
+      return;
+    }
+    // ── (2차) 4단원 말로 된 단서 ──
+    case "race-talk-b9": {
+      const holds = (rank, c) => ({
+        overtake: () => rank[c.x] === c.from - c.n,
+        fell: () => rank[c.x] === 5,
+        lucky: () => rank[c.y] < rank[c.x],
+        beat2: () => rank[c.x] < rank[c.y] && rank[c.x] < rank[c.z],
+        justAhead: () => rank[c.y] + 1 === rank[c.x],
+        behind: () => 5 - rank[c.x] === c.n,
+        not: () => rank[c.y] !== c.r
+      })[c.kind]();
+      const sols = permutations([1, 2, 3, 4, 5]).filter((rk) => meta.clues.every((c) => holds(rk, c)));
+      assert(sols.length === 1 && same(sols[0], meta.rank), id, difficulty, `등수가 하나로 정해지지 않음 ${sols.length}`);
+      const order = [1, 2, 3, 4, 5].map((r) => meta.names[sols[0].indexOf(r)]);
+      assert(problem.answer === order.join(", "), id, difficulty, "등수 답 오류");
+      assert(meta.clues.every((c) => meta.clues.filter((d) => d.x === c.x).length === 1), id, difficulty, "한 사람이 두 번 말함");
+      return;
+    }
+    case "sibling-seat-b9": {
+      const { seatOf } = meta;
+      const holds = (ord, c) => {
+        const seat = (p) => seatOf[ord[p]];
+        const near = (p, q) => [1, 4].includes(Math.abs(seat(p) - seat(q)));
+        const at = (k) => ord.indexOf(k);
+        switch (c.kind) {
+          case "youngest": return ord[c.x] === 4;
+          case "eldest": return ord[c.x] === 0;
+          case "olderCount": return ord[c.x] === c.n;
+          case "oneYounger": return ord.filter((o) => o > ord[c.x]).length === 1;
+          case "nextYear": return ord[c.x] - ord[c.y] === 1;
+          case "nextTo": return near(c.x, c.y);
+          case "notNextTo": return !near(c.x, c.y);
+          case "nextToYoungest": return near(c.x, at(4));
+          default: return [0, 1, 2, 3, 4].filter((p) => p !== c.x && near(c.x, p)).every((p) => ord[p] < ord[c.x]);
+        }
+      };
+      const sols = permutations([0, 1, 2, 3, 4]).filter((o) => meta.clues.every((c) => holds(o, c)));
+      assert(sols.length === 1 && same(sols[0], meta.ord), id, difficulty, `형제 자리가 하나로 정해지지 않음 ${sols.length}`);
+      return;
+    }
+    case "desk-if-b9": {
+      const { bans, cond, truth, target } = meta;
+      const okBans = (seat) => bans.every((b) => !b.seats.includes(seat[b.x]));
+      const okIf = (seat) => !(seat[cond.x] !== cond.a && seat[cond.y] === cond.b);
+      const all = permutations([0, 1, 2, 3, 4]);
+      const before = all.filter(okBans);
+      const after = before.filter(okIf);
+      assert(before.length >= 2 && after.length === 1 && same(after[0], truth), id, difficulty, `책상 자리가 하나로 정해지지 않음 ${before.length}/${after.length}`);
+      assert(new Set(before.map((s) => s[target])).size > 1, id, difficulty, "조건 문장 없이도 답이 정해짐");
+      assert(problem.answer === `${["①", "②", "③", "④", "⑤"][truth[target]]}번`, id, difficulty, "책상 답 오류");
+      return;
+    }
+    case "job-clues-b9": {
+      const holds = (as, c) => (c.kind === "act" ? as[c.x] === c.j : c.kind === "friends" ? ![c.j1, c.j2].includes(as[c.x]) : as[c.x] !== c.j);
+      const sols = permutations([0, 1, 2, 3]).filter((as) => meta.clues.every((c) => holds(as, c)));
+      assert(sols.length === 1 && same(sols[0], meta.as), id, difficulty, `직업이 하나로 정해지지 않음 ${sols.length}`);
+      assert(problem.answer === meta.names[sols[0].indexOf(meta.targetJob)], id, difficulty, "직업 답 오류");
+      assert(meta.clues.filter((c) => c.kind === "act").length <= 1 && !meta.clues.some((c) => c.kind === "act" && c.j === meta.targetJob), id, difficulty, "묻는 직업을 바로 알려 줌");
+      return;
+    }
+    default:
+      fail(id, difficulty, `검산 분기 없음: ${meta.family}`);
+  }
+}
+
+let structureGenerated = 0;
+for (const typeId of structureTypeIds) {
+  const type = typeById(typeId);
+  const generator = GENERATORS[type.generator];
+  assert(typeof generator === "function", typeId, 0, "생성기 없음");
+  for (const difficulty of [1, 2, 3]) {
+    const seen = new Set();
+    for (let index = 0; index < structureIterations; index += 1) {
+      const problem = generator({ difficulty });
+      assert(problem, typeId, difficulty, "문제를 만들지 못함");
+      validateStructure(problem, typeId, difficulty);
+      seen.add(problem.prompt + JSON.stringify(problem.visual));
+      structureGenerated += 1;
+    }
+    assert(seen.size >= Math.min(3, structureIterations), typeId, difficulty, `서로 다른 문제 ${seen.size}`);
   }
 }
 
@@ -968,4 +1580,4 @@ for (const question of difficultyFingerprintQuestions) {
 }
 Math.random = originalRandom;
 
-console.log(`book-09 audit passed: ${sourceQuestionCount} source questions, ${typeIds.length} types (${book09TypeIds.length} new), ${generated.toLocaleString("en-US")} generated checks, ${unitGenerated.toLocaleString("en-US")} unit-test checks, ${difficultyFingerprintChecks} difficulty fingerprints`);
+console.log(`book-09 audit passed: ${sourceQuestionCount} source questions, ${typeIds.length} types (${book09TypeIds.length} new, ${structureTypeIds.length} structure), ${generated.toLocaleString("en-US")} generated checks, ${structureGenerated.toLocaleString("en-US")} structure checks, ${unitGenerated.toLocaleString("en-US")} unit-test checks, ${difficultyFingerprintChecks} difficulty fingerprints`);

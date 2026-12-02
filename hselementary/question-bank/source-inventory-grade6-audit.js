@@ -227,7 +227,7 @@ for (const [generatorKey, expectedCount, label] of [
 }
 check(catalog.totals?.unlocked === readyItems.length, `6학년 공개 분류표 요약의 생성 가능 수가 실제 항목과 다릅니다: ${catalog.totals?.unlocked}/${readyItems.length}`);
 check(readyItems.length === 419 && lockedItems.length === 214, `6학년 원문 유형의 공개 419개·잠금 214개 구성이 다릅니다: ${readyItems.length}/${lockedItems.length}`);
-check(readyItems.every(item => readyGeneratorKeys.includes(item.generatorKey) && ((Number.isInteger(item.variant) || item.sourceItemId.startsWith("6-2-u2-e6-") || item.sourceItemId.startsWith("6-2-u2-e3-") || item.sourceItemId.startsWith("6-2-u2-e4-")) || item.sourceItemId.startsWith("6-2-u2-e1-") || ["6-2-u2-e2-exploration", "6-2-u2-e2-example-1", "6-2-u2-e2-example-2", "6-2-u2-e2-example-3", "6-2-u2-e2-mission-1", "6-2-u2-e2-mission-2", "6-2-u2-e2-mission-4", "6-2-u2-e2-mission-5", "6-2-u2-e2-mission-6", "6-2-u2-e5-exploration-1", "6-2-u2-e5-example-2", "6-2-u2-e5-example-3", "6-2-u2-e5-example-4", "6-2-u2-e5-example-1", "6-2-u2-e5-mission-1", "6-2-u2-e5-mission-2", "6-2-u2-e5-mission-3", "6-2-u2-e5-mission-4", "6-2-u2-e5-mission-6", "6-2-u2-e6-example-1", "6-2-u2-e6-example-2"].includes(item.sourceItemId)) && item.answerVisualStatus === "verified" && item.verifiedVariantCount === (["6-1-u2-e4-example-4-1", "6-2-u3-e4-mission-4", "6-2-u3-e4-mission-5"].includes(item.sourceItemId) ? 1 : 3)), "검증 완료한 6학년 원문 유형의 생성기·답 그림·고정 문항 연결이 다릅니다.");
+check(readyItems.every(item => readyGeneratorKeys.includes(item.generatorKey) && ((Number.isInteger(item.variant) || item.sourceItemId.startsWith("6-2-u2-e6-") || item.sourceItemId.startsWith("6-2-u2-e3-") || item.sourceItemId.startsWith("6-2-u2-e4-")) || item.sourceItemId.startsWith("6-2-u2-e1-") || ["6-2-u2-e2-exploration", "6-2-u2-e2-example-1", "6-2-u2-e2-example-2", "6-2-u2-e2-example-3", "6-2-u2-e2-mission-1", "6-2-u2-e2-mission-2", "6-2-u2-e2-mission-4", "6-2-u2-e2-mission-5", "6-2-u2-e2-mission-6", "6-2-u2-e5-exploration-1", "6-2-u2-e5-example-2", "6-2-u2-e5-example-3", "6-2-u2-e5-example-4", "6-2-u2-e5-example-1", "6-2-u2-e5-mission-1", "6-2-u2-e5-mission-2", "6-2-u2-e5-mission-3", "6-2-u2-e5-mission-4", "6-2-u2-e5-mission-6", "6-2-u2-e6-example-1", "6-2-u2-e6-example-2"].includes(item.sourceItemId)) && item.answerVisualStatus === "verified" && item.verifiedVariantCount === 3), "검증 완료한 6학년 원문 유형의 생성기·답 그림·고정 문항 연결이 다릅니다.");
 check(lockedItems.every(item => item.generatorKey === "" && item.answerVisualStatus === "not-implemented" && item.verifiedVariantCount === 0), "검수 대기인 6학년 원문 유형이 생성 가능 상태입니다.");
 check(items.filter(item => item.reviewLocked).every(item => !/\d/.test(item.reviewReason || "")), "공개 분류표의 잠금 사유에 숫자가 노출되었습니다.");
 check(readinessU1E1Items.length === 12 && readinessU1E1Counts.confirmed === 10 && readinessU1E1Counts.locked === 2 && readinessU1E1Counts.candidate === 0 && readinessU1E1Counts.releaseLocked === 2, `6-1 1단원 개념탐구 1 readiness 확인 10개·열린 설명 잠금 2개 구성이 다릅니다: 전체 ${readinessU1E1Items.length}, 확인 ${readinessU1E1Counts.confirmed}, 잠금 ${readinessU1E1Counts.locked}/${readinessU1E1Counts.releaseLocked}`);
@@ -284,7 +284,7 @@ prismE2VerifiedIds.forEach((sourceItemId, variant) => {
   check(Boolean(readinessItem && rawItem && catalogItem), `${sourceItemId}: 개념탐구 2 원자료·검수표·공개 분류표 연결이 없습니다.`);
   if (!readinessItem || !rawItem || !catalogItem) return;
   check(readinessItem.sourceVerified === true && readinessItem.publicDecision === "confirmed" && readinessItem.releaseStatus === "verified" && readinessItem.implementationStatus === "fixed-verified-pool" && readinessItem.singleAnswer === true, `${sourceItemId}: 개념탐구 2 원문 확인·단일 정답·공개 상태가 완결되지 않았습니다.`);
-  const expectedContract = sourceItemId === "6-1-u2-e2-example-2-1" ? "ordered-two-values-fixed-pool" : "single-answer-fixed-pool";
+  const expectedContract = sourceItemId === "6-1-u2-e2-example-2-1" ? "ordered-two-values-fixed-pool" : sourceItemId === "6-1-u2-e2-mission-2" ? "single-answer-set-fixed-pool" : "single-answer-fixed-pool";
   check(rawItem.sourceVerified === true && rawItem.implementationStatus === "fixed-verified-pool" && rawItem.answerContract === expectedContract, `${sourceItemId}: 개념탐구 2 원자료 장부의 검증 상태가 다릅니다.`);
   check(!catalogItem.reviewLocked && catalogItem.generatorKey === "sourceGrade6PrismsPyramidsE2" && catalogItem.variant === variant && catalogItem.answerVisualStatus === "verified" && catalogItem.verifiedVariantCount === 3, `${sourceItemId}: 개념탐구 2 생성기·순서·답 그림 계약이 다릅니다.`);
 });
@@ -379,7 +379,7 @@ check(items.every(item => {
     return item.reviewLocked && item.verifiedVariantTarget === 0 && item.verifiedVariantCount === 0;
   }
   return item.generationMode === "fixed-verified-pool"
-    && item.verifiedVariantTarget === (["6-1-u2-e4-example-4-1", "6-2-u3-e4-mission-4", "6-2-u3-e4-mission-5"].includes(item.sourceItemId) ? 1 : 3);
+    && item.verifiedVariantTarget === 3;
 }), "원문 유형별 고정 검증 문항 계약이 다릅니다.");
 
 for (const semesterId of ["6-1", "6-2"]) {
@@ -393,7 +393,7 @@ for (const semesterId of ["6-1", "6-2"]) {
     check(actual.length === expected.length, `${unit.id}: 화면 원문 유형 수 ${actual.length}개가 분류표 ${expected.length}개와 다릅니다.`);
     check(new Set(actual.map(type => type.sourceItemId)).size === actual.length, `${unit.id}: 화면에 같은 원문 유형이 두 번 나옵니다.`);
     check(actual.every(type => type.reviewLocked ? type.generatorKey === "" : readyGeneratorKeys.includes(type.generatorKey)), `${unit.id}: 원문 유형의 잠금과 생성기 연결이 다릅니다.`);
-    check(unit.subunits.some(subunit => subunit.name === "기존 생성 문제" && subunit.types.length > 0), `${unit.id}: 기존 생성 문제 비교 묶음이 없습니다.`);
+    check(unit.subunits.some(subunit => (subunit.name === "기존 생성 문제" || subunit.name === "창작 연습 (원본 외 문제)") && subunit.types.length > 0), `${unit.id}: 기존 생성 문제 비교 묶음이 없습니다.`);
     const sourceGroups = unit.subunits.filter(subunit => subunit.id.includes("-source-e"));
     check(sourceGroups.every(group => /^개념탐구 \d+ 원문 유형$/.test(group.name)), `${unit.id}: 원문 유형이 개념탐구별로 묶이지 않았습니다.`);
   });

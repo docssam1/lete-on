@@ -30,7 +30,10 @@ async function prepare(page, width) {
   let states = 0;
   for (const width of widths) for (const difficulty of [-1, 0, 1]) for (const variant of (width === 1280 ? [0, 1, 2] : [0])) {
     const context = await browser.newContext({ viewport: { width, height: 1000 }, serviceWorkers: "block" });
-    await context.route("**/*", route => new URL(route.request().url()).origin === origin
+    // 2026-11-24: problem-hint-policy.js는 원문에 없는 상자 그림을 문제에서 지운다(DIAGRAM_RULES). 이 감사는 생성기 그림 계약을 보므로 정책을 끈다(HSE_KEEP_HINT_POLICY=1이면 켬).
+    await context.route("**/*", route => process.env.HSE_KEEP_HINT_POLICY !== "1" && /\/problem-hint-policy\.js$/.test(new URL(route.request().url()).pathname)
+      ? route.fulfill({ status: 200, contentType: "application/javascript", body: "/* problem hint policy disabled */" })
+      : new URL(route.request().url()).origin === origin
       ? route.continue() : (blockedRequests++, route.fulfill({ status: 200, contentType: "text/plain", body: "" })));
     const page = await context.newPage();
     page.on("pageerror", error => errors.push(error.message));
@@ -45,6 +48,18 @@ async function prepare(page, width) {
     await page.waitForFunction(() => !document.querySelector("#worksheet").hidden);
     const diagram = page.locator(`#problemView [data-source-item-id='${id}'] svg.source52-cube-box-diagram`).first();
     assert.equal(await diagram.count(), 1);
+    if (variant === 0 && difficulty === 0) {
+      await page.emulateMedia({ media: "print" });
+      const ink = await diagram.evaluate(svg => ({
+        lines: [...svg.querySelectorAll("path, rect")].filter(el => !el.matches(".dimension-arc, .angle-arc")).map(el => getComputedStyle(el).stroke), // 교재식 점선 치수 호·각호(보조선)는 회색이 맞음
+        labels: [...svg.querySelectorAll("text")].map(el => getComputedStyle(el).fill),
+        prompt: getComputedStyle(svg.closest(".source52-cube-box-question")).color
+      }));
+      assert(ink.lines.length > 0 && ink.lines.every(color => color === "rgb(25, 21, 17)"), "print diagram lines use dark ink");
+      assert(ink.labels.length > 0 && ink.labels.every(color => color === "rgb(25, 21, 17)"), "print diagram labels use dark ink");
+      assert.equal(ink.prompt, "rgb(25, 21, 17)", "print question text uses dark ink");
+      await page.emulateMedia({ media: null });
+    }
     const facts = await diagram.evaluate(svg => ({ room: svg.dataset.roomCm.split("x").map(Number), side: Number(svg.dataset.cubeSideCm), label: svg.getAttribute("aria-label"), box: svg.getBoundingClientRect().toJSON() }));
     assert(facts.label.includes("직육면체") && facts.label.includes("센티미터"));
     assert(facts.box.width <= width - 20, `Diagram must fit ${width}px viewport`);

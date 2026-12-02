@@ -1,7 +1,7 @@
 // Generated from approved public channels. Do not add post bodies or personal data.
 globalThis.HIGHSELECT_ACADEMY_NOTICES = {
   "schemaVersion": 1,
-  "checkedAt": "2026-11-06",
+  "checkedAt": "2026-12-01",
   "policy": {
     "branches": [
       "대치",
@@ -19,179 +19,309 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "academy": "DG",
       "branch": "분당",
       "url": "https://apply.dailystudy.com/parent-seminar/",
-      "checkedAt": "2026-11-06",
+      "checkedAt": "2026-12-01",
       "status": "ok",
-      "lastSuccessAt": "2026-11-06"
+      "lastSuccessAt": "2026-12-01"
     },
     {
       "id": "dg-bundang-tests",
       "academy": "DG",
       "branch": "분당",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=bundang",
-      "checkedAt": "2026-11-06",
+      "checkedAt": "2026-12-01",
       "status": "ok",
-      "lastSuccessAt": "2026-11-06"
+      "lastSuccessAt": "2026-12-01"
     },
     {
       "id": "dg-daechi-seminars",
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/parent-seminar/",
-      "checkedAt": "2026-11-06",
+      "checkedAt": "2026-12-01",
       "status": "ok",
-      "lastSuccessAt": "2026-11-06"
+      "lastSuccessAt": "2026-12-01"
     },
     {
       "id": "dg-daechi-tests",
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=master",
-      "checkedAt": "2026-11-06",
+      "checkedAt": "2026-12-01",
       "status": "ok",
-      "lastSuccessAt": "2026-11-06"
+      "lastSuccessAt": "2026-12-01"
     },
     {
       "id": "dp-blog",
       "academy": "DP",
       "branch": "title",
       "url": "https://blog.naver.com/dpmath",
-      "checkedAt": "2026-11-06",
+      "checkedAt": "2026-12-01",
       "status": "ok",
-      "lastSuccessAt": "2026-11-06"
+      "lastSuccessAt": "2026-12-01"
     },
     {
       "id": "ed-blog",
       "academy": "ED",
       "branch": "대치",
       "url": "https://blog.naver.com/edenmath",
-      "checkedAt": "2026-11-06",
+      "checkedAt": "2026-12-01",
       "status": "ok",
-      "lastSuccessAt": "2026-11-06"
+      "lastSuccessAt": "2026-12-01"
     },
     {
       "id": "sh-blog",
       "academy": "SH",
       "branch": "대치",
       "url": "https://blog.naver.com/sharpedu",
-      "checkedAt": "2026-11-06",
+      "checkedAt": "2026-12-01",
       "status": "ok",
-      "lastSuccessAt": "2026-11-06"
+      "lastSuccessAt": "2026-12-01"
     },
     {
       "id": "sm-blog",
       "academy": "SM",
       "branch": "대치",
       "url": "https://blog.naver.com/won1934",
-      "checkedAt": "2026-11-06",
+      "checkedAt": "2026-12-01",
       "status": "ok",
-      "lastSuccessAt": "2026-11-06"
+      "lastSuccessAt": "2026-12-01"
     },
     {
       "id": "wm-blog",
       "academy": "WM",
       "branch": "대치",
       "url": "https://blog.naver.com/wonmath563",
-      "checkedAt": "2026-11-06",
+      "checkedAt": "2026-12-01",
       "status": "ok",
-      "lastSuccessAt": "2026-11-06"
+      "lastSuccessAt": "2026-12-01"
     }
   ],
   "items": [
     {
-      "id": "dg-daechi-tests-21ab055c503e",
+      "id": "dg-daechi-tests-ea145d027623",
       "sourceId": "dg-daechi-tests",
       "academy": "DG",
       "branch": "대치",
       "category": "test",
-      "title": "초4·초5 입학테스트",
+      "title": "초4·초5·초6 입학테스트",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=master",
       "publishedAt": null,
-      "eventDate": "2026-11-14",
-      "scheduleText": "2026-11-14 · 12:00 / 14:00 / 16:00"
+      "eventDate": "2026-12-05",
+      "scheduleText": "2026-12-05 · 13:00 / 15:00"
     },
     {
-      "id": "dg-daechi-tests-5b6567b6b842",
+      "id": "dg-daechi-seminars-1380",
+      "sourceId": "dg-daechi-seminars",
+      "academy": "DG",
+      "branch": "대치",
+      "category": "seminar",
+      "title": "[대치] 2027 휘문고 2학년 학부모 설명회",
+      "url": "https://apply.dailystudy.com/parent-seminar/",
+      "publishedAt": null,
+      "eventDate": "2026-12-10",
+      "scheduleText": "2026-12-10 20:00 · 대치 고등수학 본원 501호"
+    },
+    {
+      "id": "dg-daechi-tests-f991c56e8f27",
       "sourceId": "dg-daechi-tests",
       "academy": "DG",
       "branch": "대치",
       "category": "test",
-      "title": "초4·초5 입학테스트",
+      "title": "중2·중3 입학테스트",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=master",
       "publishedAt": null,
-      "eventDate": "2026-11-15",
-      "scheduleText": "2026-11-15 · 14:00 / 16:00"
+      "eventDate": "2026-12-12",
+      "scheduleText": "2026-12-12 · 13:00 / 15:30"
     },
     {
-      "id": "dg-daechi-tests-91ebb81757c2",
+      "id": "dg-daechi-tests-c89b5a0df067",
       "sourceId": "dg-daechi-tests",
       "academy": "DG",
       "branch": "대치",
       "category": "test",
-      "title": "초6 입학테스트",
+      "title": "중2·중3 입학테스트",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=master",
       "publishedAt": null,
-      "eventDate": "2026-11-21",
-      "scheduleText": "2026-11-21 · 14:00 / 16:00"
+      "eventDate": "2026-12-13",
+      "scheduleText": "2026-12-13 · 13:00 / 15:30"
     },
     {
-      "id": "dg-daechi-tests-8c5acefb3bc8",
+      "id": "dg-daechi-tests-68b6f6409200",
       "sourceId": "dg-daechi-tests",
       "academy": "DG",
       "branch": "대치",
       "category": "test",
-      "title": "초6 입학테스트",
+      "title": "중2·중3·고2·고3 입학테스트",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=master",
       "publishedAt": null,
-      "eventDate": "2026-11-22",
-      "scheduleText": "2026-11-22 · 14:00 / 16:00"
+      "eventDate": "2026-12-19",
+      "scheduleText": "2026-12-19 · 10:00"
     },
     {
-      "id": "dg-daechi-seminars-1371",
-      "sourceId": "dg-daechi-seminars",
+      "id": "dg-daechi-tests-a7e1d4fcd014",
+      "sourceId": "dg-daechi-tests",
       "academy": "DG",
       "branch": "대치",
-      "category": "seminar",
-      "title": "[대치] 2027 예비중2 (현 중1) 온라인 학습전략설명회",
-      "url": "https://apply.dailystudy.com/parent-seminar/",
+      "category": "test",
+      "title": "중2·중3 입학테스트",
+      "url": "https://apply.dailystudy.com/entrance-test/info/?academy=master",
       "publishedAt": null,
-      "eventDate": "2026-11-24",
-      "scheduleText": "2026-11-24 11:00 · 깊생TV 유튜브 (온라인)"
+      "eventDate": "2026-12-20",
+      "scheduleText": "2026-12-20 · 13:00 / 15:30"
     },
     {
-      "id": "dg-daechi-seminars-1372",
-      "sourceId": "dg-daechi-seminars",
+      "id": "dg-daechi-tests-b48b92b0b1a6",
+      "sourceId": "dg-daechi-tests",
       "academy": "DG",
       "branch": "대치",
-      "category": "seminar",
-      "title": "[대치] 2027 예비고2 (현 고1) 온라인 학습전략설명회",
-      "url": "https://apply.dailystudy.com/parent-seminar/",
+      "category": "test",
+      "title": "고3 입학테스트",
+      "url": "https://apply.dailystudy.com/entrance-test/info/?academy=master",
       "publishedAt": null,
-      "eventDate": "2026-11-25",
-      "scheduleText": "2026-11-25 11:00 · 깊생TV 유튜브 (온라인)"
+      "eventDate": "2026-12-26",
+      "scheduleText": "2026-12-26 · 10:00"
     },
     {
-      "id": "dg-daechi-seminars-1373",
-      "sourceId": "dg-daechi-seminars",
+      "id": "dg-daechi-tests-b9a32fb98567",
+      "sourceId": "dg-daechi-tests",
       "academy": "DG",
       "branch": "대치",
-      "category": "seminar",
-      "title": "[대치] 2027 예비고3 (현 고2) 온라인 학습전략설명회",
-      "url": "https://apply.dailystudy.com/parent-seminar/",
+      "category": "test",
+      "title": "중2·중3 입학테스트",
+      "url": "https://apply.dailystudy.com/entrance-test/info/?academy=master",
       "publishedAt": null,
-      "eventDate": "2026-11-26",
-      "scheduleText": "2026-11-26 11:00 · 깊생TV 유튜브 (온라인)"
+      "eventDate": "2026-12-27",
+      "scheduleText": "2026-12-27 · 13:00 / 15:30"
     },
     {
-      "id": "dg-daechi-seminars-1374",
-      "sourceId": "dg-daechi-seminars",
-      "academy": "DG",
+      "id": "wm-blog-224495081082-대치",
+      "sourceId": "wm-blog",
+      "academy": "WM",
       "branch": "대치",
-      "category": "seminar",
-      "title": "[대치] 2027 예비중3 (현 중2) 온라인 학습전략설명회",
-      "url": "https://apply.dailystudy.com/parent-seminar/",
-      "publishedAt": null,
-      "eventDate": "2026-11-27",
-      "scheduleText": "2026-11-27 11:00 · 깊생TV 유튜브 (온라인)"
+      "category": "test",
+      "title": "[중등/신규반] 27.1월, '중2-1기본반' 신입생 입학테스트 안내 (수정)",
+      "url": "https://blog.naver.com/wonmath563/224495081082",
+      "publishedAt": "2026-11-27",
+      "eventDate": null,
+      "scheduleText": "26. 12/23(수) 오후 4:00 ~ 6:40",
+      "revision": "cf68376341185fe4"
+    },
+    {
+      "id": "dp-blog-224486234102-대치",
+      "sourceId": "dp-blog",
+      "academy": "DP",
+      "branch": "대치",
+      "category": "test",
+      "title": "[대치 중등관]정규반 진도표(11/30~)",
+      "url": "https://blog.naver.com/dpmath/224486234102",
+      "publishedAt": "2026-11-21",
+      "eventDate": null,
+      "scheduleText": "",
+      "revision": "66bded315ca76668"
+    },
+    {
+      "id": "sm-blog-224484046937-대치",
+      "sourceId": "sm-blog",
+      "academy": "SM",
+      "branch": "대치",
+      "category": "test",
+      "title": "생수 정규반 진도 11월 20일 기준",
+      "url": "https://blog.naver.com/won1934/224484046937",
+      "publishedAt": "2026-11-19",
+      "eventDate": null,
+      "scheduleText": "",
+      "revision": "81139960b2227952"
+    },
+    {
+      "id": "ed-blog-224473074249-대치",
+      "sourceId": "ed-blog",
+      "academy": "ED",
+      "branch": "대치",
+      "category": "admission",
+      "title": "[중등관] 겨울방학 특강 개강 안내",
+      "url": "https://blog.naver.com/edenmath/224473074249",
+      "publishedAt": "2026-11-11",
+      "eventDate": null,
+      "scheduleText": "",
+      "revision": "a22d09308816fded"
+    },
+    {
+      "id": "dp-blog-224467457228-분당",
+      "sourceId": "dp-blog",
+      "academy": "DP",
+      "branch": "분당",
+      "category": "test",
+      "title": "[분당 중등관]12월 개강 및 정규반 진도표(12/10~)",
+      "url": "https://blog.naver.com/dpmath/224467457228",
+      "publishedAt": "2026-11-09",
+      "eventDate": null,
+      "scheduleText": "",
+      "revision": "2b0feffe7b930a9c"
+    },
+    {
+      "id": "wm-blog-224470731361-대치",
+      "sourceId": "wm-blog",
+      "academy": "WM",
+      "branch": "대치",
+      "category": "test",
+      "title": "[중등/정규반] 12월, '중2-2기본반' 편입테스트 안내",
+      "url": "https://blog.naver.com/wonmath563/224470731361",
+      "publishedAt": "2026-11-09",
+      "eventDate": null,
+      "scheduleText": "12/02 (수) 오후 4:00~6:40",
+      "revision": "8b4a34763a5e1fa0"
+    },
+    {
+      "id": "sm-blog-224469461138-대치",
+      "sourceId": "sm-blog",
+      "academy": "SM",
+      "branch": "대치",
+      "category": "test",
+      "title": "생크 중등과정 12월 개강",
+      "url": "https://blog.naver.com/won1934/224469461138",
+      "publishedAt": "2026-11-08",
+      "eventDate": null,
+      "scheduleText": "",
+      "revision": "80010baa07165a1a"
+    },
+    {
+      "id": "sm-blog-224469466415-대치",
+      "sourceId": "sm-blog",
+      "academy": "SM",
+      "branch": "대치",
+      "category": "admission",
+      "title": "생수 초6(예비 중1) 공통수학1 - 12월 개강",
+      "url": "https://blog.naver.com/won1934/224469466415",
+      "publishedAt": "2026-11-08",
+      "eventDate": null,
+      "scheduleText": "",
+      "revision": "9e1ced08cd102886"
+    },
+    {
+      "id": "dp-blog-224426268104-대치",
+      "sourceId": "dp-blog",
+      "academy": "DP",
+      "branch": "대치",
+      "category": "test",
+      "title": "[대치 제로관]12월 개강시간표 안내",
+      "url": "https://blog.naver.com/dpmath/224426268104",
+      "publishedAt": "2026-11-07",
+      "eventDate": null,
+      "scheduleText": "",
+      "revision": "853bccd82c741de5"
+    },
+    {
+      "id": "dp-blog-224426273445-대치",
+      "sourceId": "dp-blog",
+      "academy": "DP",
+      "branch": "대치",
+      "category": "test",
+      "title": "[대치 초등관]12월 개강시간표 안내",
+      "url": "https://blog.naver.com/dpmath/224426273445",
+      "publishedAt": "2026-11-07",
+      "eventDate": null,
+      "scheduleText": "",
+      "revision": "81e9604903bb750a"
     },
     {
       "id": "ed-blog-224459090480-대치",
@@ -204,7 +334,7 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "publishedAt": "2026-10-30",
       "eventDate": null,
       "scheduleText": "",
-      "revision": "5c9067d07e7c2017"
+      "revision": "f66a790cae338dea"
     },
     {
       "id": "sh-blog-224455796072-대치",
@@ -231,19 +361,6 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "eventDate": null,
       "scheduleText": "",
       "revision": "c10b7d97318e3270"
-    },
-    {
-      "id": "ed-blog-224448947060-대치",
-      "sourceId": "ed-blog",
-      "academy": "ED",
-      "branch": "대치",
-      "category": "admission",
-      "title": "[초등관] 중등함수 REPAIR반 개강 안내",
-      "url": "https://blog.naver.com/edenmath/224448947060",
-      "publishedAt": "2026-10-21",
-      "eventDate": null,
-      "scheduleText": "",
-      "revision": "8110a0124e614c23"
     },
     {
       "id": "sh-blog-224449134778-대치",
@@ -277,12 +394,12 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "academy": "DP",
       "branch": "대치",
       "category": "admission",
-      "title": "[대치 중등관] 초6, 12월 개강안내",
+      "title": "[대치 중등관]초6, 12월 개강안내",
       "url": "https://blog.naver.com/dpmath/224407474293",
       "publishedAt": "2026-10-16",
       "eventDate": null,
       "scheduleText": "",
-      "revision": "046cac390e6399a6"
+      "revision": "bb161647f97cd488"
     },
     {
       "id": "wm-blog-224443076138-대치",
@@ -294,8 +411,8 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "url": "https://blog.naver.com/wonmath563/224443076138",
       "publishedAt": "2026-10-15",
       "eventDate": null,
-      "scheduleText": "",
-      "revision": "5cd848b83dd4efb5"
+      "scheduleText": "11/14(토) 오전 9:30 ~ 12:50 11/15(일) 오전 9:30 ~ 12:50 오후 13:40 ~ 17:00",
+      "revision": "9ec1f6fb74107072"
     },
     {
       "id": "wm-blog-224440523829-대치",
@@ -337,19 +454,6 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "revision": "5b91dd1945c15a6b"
     },
     {
-      "id": "sm-blog-224434608252-대치",
-      "sourceId": "sm-blog",
-      "academy": "SM",
-      "branch": "대치",
-      "category": "test",
-      "title": "생수 정규반 진도 10월 6일 기준",
-      "url": "https://blog.naver.com/won1934/224434608252",
-      "publishedAt": "2026-10-07",
-      "eventDate": null,
-      "scheduleText": "",
-      "revision": "e3944bd59feddb88"
-    },
-    {
       "id": "wm-blog-224429755520-대치",
       "sourceId": "wm-blog",
       "academy": "WM",
@@ -376,32 +480,6 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "revision": "1af99b9fe9100335"
     },
     {
-      "id": "dp-blog-224408399028-대치",
-      "sourceId": "dp-blog",
-      "academy": "DP",
-      "branch": "대치",
-      "category": "test",
-      "title": "[대치 중등관] 정규반 진도표(9/19~)",
-      "url": "https://blog.naver.com/dpmath/224408399028",
-      "publishedAt": "2026-09-18",
-      "eventDate": null,
-      "scheduleText": "",
-      "revision": "a6707835d926ebd1"
-    },
-    {
-      "id": "dp-blog-224416048124-분당",
-      "sourceId": "dp-blog",
-      "academy": "DP",
-      "branch": "분당",
-      "category": "test",
-      "title": "[분당관] 정규반 진도 및 신규 개강 안내(9/19~)",
-      "url": "https://blog.naver.com/dpmath/224416048124",
-      "publishedAt": "2026-09-18",
-      "eventDate": null,
-      "scheduleText": "",
-      "revision": "95074db1b4c6d3c5"
-    },
-    {
       "id": "sm-blog-224405751994-대치",
       "sourceId": "sm-blog",
       "academy": "SM",
@@ -426,45 +504,6 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "eventDate": null,
       "scheduleText": "",
       "revision": "d1c8ed3fc0af47a5"
-    },
-    {
-      "id": "sm-blog-224405763544-대치",
-      "sourceId": "sm-blog",
-      "academy": "SM",
-      "branch": "대치",
-      "category": "admission",
-      "title": "생수 초6(예비 중1) 공통수학1 10월 개강",
-      "url": "https://blog.naver.com/won1934/224405763544",
-      "publishedAt": "2026-09-09",
-      "eventDate": null,
-      "scheduleText": "",
-      "revision": "c43eff708b0dfa7c"
-    },
-    {
-      "id": "dp-blog-224377663832-대치",
-      "sourceId": "dp-blog",
-      "academy": "DP",
-      "branch": "대치",
-      "category": "test",
-      "title": "[대치 제로관]10월 개강시간표 안내",
-      "url": "https://blog.naver.com/dpmath/224377663832",
-      "publishedAt": "2026-09-05",
-      "eventDate": null,
-      "scheduleText": "",
-      "revision": "20ddbe6bf37b8ed8"
-    },
-    {
-      "id": "dp-blog-224377668864-대치",
-      "sourceId": "dp-blog",
-      "academy": "DP",
-      "branch": "대치",
-      "category": "test",
-      "title": "[대치 초등관]10월 개강시간표 안내",
-      "url": "https://blog.naver.com/dpmath/224377668864",
-      "publishedAt": "2026-09-05",
-      "eventDate": null,
-      "scheduleText": "",
-      "revision": "0b6ace7f3774cb8d"
     },
     {
       "id": "wm-blog-224397883830-대치",
@@ -530,45 +569,6 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "eventDate": null,
       "scheduleText": "10/5(월) 오전 9:30~14:00",
       "revision": "2cfaa30d4423a555"
-    },
-    {
-      "id": "sm-blog-224373357098-대치",
-      "sourceId": "sm-blog",
-      "academy": "SM",
-      "branch": "대치",
-      "category": "test",
-      "title": "생크 중등과정 9월 정규반 개강",
-      "url": "https://blog.naver.com/won1934/224373357098",
-      "publishedAt": "2026-08-09",
-      "eventDate": null,
-      "scheduleText": "",
-      "revision": "755479fe2ec7c93a"
-    },
-    {
-      "id": "wm-blog-224364373777-대치",
-      "sourceId": "wm-blog",
-      "academy": "WM",
-      "branch": "대치",
-      "category": "test",
-      "title": "[중등/정규반] 9월, '중2-2기본반' 편입테스트 안내 (수정)",
-      "url": "https://blog.naver.com/wonmath563/224364373777",
-      "publishedAt": "2026-08-01",
-      "eventDate": null,
-      "scheduleText": "",
-      "revision": "e5a6a975db7cb44a"
-    },
-    {
-      "id": "wm-blog-224349522703-대치",
-      "sourceId": "wm-blog",
-      "academy": "WM",
-      "branch": "대치",
-      "category": "test",
-      "title": "[고등/정규반] 8월, 「대수, 기본반/실력직행반」 편입테스트(초6, 중1)_수정",
-      "url": "https://blog.naver.com/wonmath563/224349522703",
-      "publishedAt": "2026-07-17",
-      "eventDate": null,
-      "scheduleText": "",
-      "revision": "8278dce3d543e0fe"
     }
   ]
 };

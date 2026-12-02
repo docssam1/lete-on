@@ -229,7 +229,9 @@ async function captureActualA4(page, filename, label, view) {
     });
     return { itemCount: items.length, pageCount: active?.querySelectorAll(".print-page").length || 0, issues };
   }, view);
-  if (printState.itemCount !== 3 || printState.pageCount !== 3 || printState.issues.length) fail(`${label}: 실제 A4 페이지 검사 ${printState.issues.join(", ") || `문항/쪽 ${printState.itemCount}/${printState.pageCount}`}`);
+  // 2026-11-30 원장님 기준: 문제는 다단이라 3문항이 2쪽(풀이는 3쪽 그대로).
+  const expectedPrintPages = view === "problem" ? 2 : 3;
+  if (printState.itemCount !== 3 || printState.pageCount !== expectedPrintPages || printState.issues.length) fail(`${label}: 실제 A4 페이지 검사 ${printState.issues.join(", ") || `문항/쪽 ${printState.itemCount}/${printState.pageCount}`}`);
   const pdfPath = path.join(outputDir, filename);
   await page.pdf({ path: pdfPath, format: "A4", printBackground: true, preferCSSPageSize: true });
   if (!fs.existsSync(pdfPath) || fs.statSync(pdfPath).size < 5000) fail(`${label}: 실제 A4 PDF가 비었습니다.`);
@@ -237,7 +239,7 @@ async function captureActualA4(page, filename, label, view) {
   try {
     const info = execFileSync("pdfinfo", [pdfPath], { encoding: "utf8" });
     const pageCount = Number(info.match(/^Pages:\s+(\d+)/m)?.[1] || 0);
-    if (pageCount !== 3) fail(`${label}: 실제 A4 PDF가 ${pageCount}쪽입니다. 3쪽이어야 합니다.`);
+    if (pageCount !== expectedPrintPages) fail(`${label}: 실제 A4 PDF가 ${pageCount}쪽입니다. ${expectedPrintPages}쪽이어야 합니다.`);
     const pngBase = path.join(outputDir, filename.replace(/\.pdf$/, "-page"));
     execFileSync("pdftoppm", ["-png", pdfPath, pngBase], { stdio: "ignore" });
     for (let pageNumber = 1; pageNumber <= pageCount; pageNumber += 1) {
@@ -267,7 +269,7 @@ async function inspectAppRoute(browser, baseUrl, viewportName, viewport) {
       overflow: document.documentElement.scrollWidth > innerWidth + 2,
       clipped: [...document.querySelectorAll("#problemView .question-item,#problemView svg.source61-e2ex2-diagram")].some(node => { const box = node.getBoundingClientRect(); return box.left < -2 || box.right > innerWidth + 2 || node.scrollWidth > node.clientWidth + 2; })
     }));
-    if (!problemState.worksheetOpen || problemState.problemCount !== 3 || problemState.pageCount !== 3 || problemState.diagramCount !== 3 || problemState.sourceCount !== 3 || problemState.targetOrders.some(order => order !== "G-N-D-R") || problemState.overflow || problemState.clipped) fail(`실제 앱 URL / ${viewportName}: Example2 문제 3개·3쪽 또는 화면 경계가 다릅니다 (${JSON.stringify(problemState)}).`);
+    if (!problemState.worksheetOpen || problemState.problemCount !== 3 || problemState.pageCount !== 2 || problemState.diagramCount !== 3 || problemState.sourceCount !== 3 || problemState.targetOrders.some(order => order !== "G-N-D-R") || problemState.overflow || problemState.clipped) fail(`실제 앱 URL / ${viewportName}: Example2 문제 3개·2쪽 또는 화면 경계가 다릅니다 (${JSON.stringify(problemState)}).`);
     await capture(page, `actual-${viewportName}-problem.png`, `실제 앱 URL / ${viewportName} / 문제`);
     if (viewportName === "desktop") await captureActualA4(page, "actual-problem-a4.pdf", "실제 앱 URL / 문제", "problem");
     await page.click("#solutionTab");
@@ -338,7 +340,8 @@ async function inspectAppRoute(browser, baseUrl, viewportName, viewport) {
     await new Promise(resolve => server.close(resolve));
   }
   if (screenshots !== 40) fail(`화면 캡처가 ${screenshots}장입니다. 40장이어야 합니다.`);
-  if (pdfs !== 8 || renderedPdfPages !== 12) fail(`A4 PDF/렌더가 ${pdfs}/${renderedPdfPages}개입니다. 8/12이어야 합니다.`);
+  // 2026-11-30 원장님 기준: 문제는 언제나 다단 — 그림 문제 3개는 한 쪽에 2개씩 2쪽(예전 한 쪽에 1개씩 3쪽).
+  if (pdfs !== 8 || renderedPdfPages !== 11) fail(`A4 PDF/렌더가 ${pdfs}/${renderedPdfPages}개입니다. 8/11이어야 합니다.`);
   const summary = `${failures.length ? "실패" : "통과"}: 6-1-u3-e2-example-2 3문항×3난이도×PC1440/mobile390 문제·답, 세 정사각형·두 선분·G-N-D-R 라벨 좌표·문제/답 좌표 동일·답 전용 강조·15px 공통 글꼴·겹침/잘림/넘침·실제 앱 3문항 3쪽·A4 검사; 화면 ${screenshots}장, A4 ${pdfs}개, 렌더 ${renderedPdfPages}쪽\n${failures.join("\n")}\n`;
   fs.writeFileSync(path.join(outputDir, "audit-result.txt"), summary, "utf8");
   console.log(`결과 폴더: ${outputDir}`);

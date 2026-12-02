@@ -10,7 +10,7 @@ const { chromium } = await import(pathToFileURL(path.join(modules, "playwright/i
 const { PDFDocument } = createRequire(import.meta.url)(path.join(modules, "pdf-lib"));
 
 const base = process.env.FIELDS_BASE_URL || "http://127.0.0.1:8794";
-const url = `${base}/fields-classic/question-bank/?student=DEMO&mode=curriculum`;
+const url = `${base}/fields-classic/question-bank/?audit=1&student=DEMO&mode=curriculum`;
 const output = process.env.FIELDS_CAPTURE_DIR
   || path.join(os.tmpdir(), "fields-question-bank-layout-audit");
 const viewports = [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile", width: 390, height: 900 }];
@@ -374,6 +374,12 @@ try {
         await page.goto(url, { waitUntil: "networkidle", timeout: 30000 });
         await page.locator("#builderPanel").waitFor({ state: "visible", timeout: 10000 });
         await settle(page);
+        // 「시험지별」 탭은 숨겨 두었다(원장 2026-10-28 — index.html 의 hidden). 숨긴 탭은 누르지 않고, 숨겨져 있는지만 본다.
+        const tabVisible = await page.locator(`#builderTabs button[data-mode="${mode}"]`).isVisible();
+        if (mode === "exam") {
+          check(`finding-tab-hidden:${viewport.name}:exam`, !tabVisible, { mode, tabVisible });
+          if (!tabVisible) continue;
+        }
         await auditMode(page, viewport, mode);
       }
       await page.goto(url, { waitUntil: "networkidle", timeout: 30000 });

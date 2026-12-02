@@ -7,7 +7,7 @@ import {
   PRACTICE_EXAM_TYPES,
   SOURCE_QUESTION_INDEX,
   typeById
-} from "./source-data.js?v=20261101b";
+} from "./source-data.js?v=20261129r";
 
 const DOMAIN_BY_ID = new Map(DOMAINS.map((item) => [item.id, item]));
 const STYLE_BY_ID = new Map(ACADEMY_STYLES.map((item) => [item.id, item]));
@@ -180,13 +180,23 @@ export function analyzeExamResults(exam, responses = {}) {
   };
 }
 
-export function remediationUrl(typeIds, student = "DEMO", count) {
+// options.paper — 문제은행 시험지로 바로(원장 2026-11-16 「문제은행식으로 시험지 형태로 나와야지」): build=1이면 고른 유형으로
+//   문제를 만들어 곧장 3단계(시험지 미리보기·인쇄)를 연다. title: 시험지 머리 글. 없으면 예전처럼 유형이 미리 체크된 1단계.
+export function remediationUrl(typeIds, student = "DEMO", count, options = {}) {
   const uniqueTypeIds = [...new Set(typeIds)].filter((id) => typeById(id));
   const params = new URLSearchParams({ student, mode: "type", types: uniqueTypeIds.join(",") });
   const targetCount = Number.isFinite(Number(count))
     ? Math.max(1, Math.min(50, Number(count)))
     : Math.max(10, Math.min(30, uniqueTypeIds.length * 5));
   params.set("count", String(targetCount));
+  if (options.paper) {
+    params.set("build", "1");
+    params.set("form", "exam");   // 본문 꼴 = 시험지형(이번 한 번만, 저장된 선택은 그대로)
+    params.set("cols", "2");      // 2단 · 쪽당 4문항(원장 2026-11-16 「4문제씩 정렬」)
+    // 난이도(원장 2026-11-16 「더 어렵게 쉽게」): basic 더 쉽게 · actual 원본과 같게 · advanced 더 어렵게 — 문제은행 1단계의 난이도 단추와 같은 값
+    if (["basic", "actual", "advanced"].includes(options.level)) params.set("level", options.level);
+    if (options.title) params.set("title", options.title);
+  }
   return `./index.html?${params.toString()}`;
 }
 

@@ -57,10 +57,10 @@
     const x = value => 30 + (value - first) * 300 / (last - first);
     const round = value => Math.round(value * 1000) / 1000;
     const ticks = Array.from({ length: last - first + 1 }, (_, index) => first + index);
-    const marks = ticks.map(value => `<g class="source52-range-tick"><line x1="${round(x(value))}" y1="40" x2="${round(x(value))}" y2="52"/><text x="${round(x(value))}" y="84">${value}</text></g>`).join("");
+    const marks = ticks.map(value => `<g class="source52-range-tick"><line x1="${round(x(value))}" y1="40" x2="${round(x(value))}" y2="52"/><text x="${round(x(value))}" y="72" style="font-size:13px">${value}</text></g>`).join("");
     const answer = solved ? `<line class="source52-range-interval" data-role="answer-interval" x1="${round(x(model.lower))}" y1="46" x2="${round(x(model.upper))}" y2="46"/><circle class="source52-range-endpoint is-open" data-role="lower-endpoint" cx="${round(x(model.lower))}" cy="46" r="5.5"/><circle class="source52-range-endpoint is-closed" data-role="upper-endpoint" cx="${round(x(model.upper))}" cy="46" r="5.5"/>` : "";
     const title = solved ? `${model.lower} 초과 ${model.upper} 이하를 나타낸 수직선` : "답을 표시할 빈 수직선";
-    return `<svg class="source52-range-line" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 108" role="img" aria-label="${esc(title)}" data-phase="${solved ? "answer" : "question"}" data-print-weight="compact"><title>${esc(title)}</title><path class="source52-range-axis" data-role="number-line-axis" d="M18 46 H342 M18 46 L25 42 M18 46 L25 50 M342 46 L335 42 M342 46 L335 50"/>${marks}${answer}</svg>`;
+    return `<svg class="source52-range-line" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 86" role="img" aria-label="${esc(title)}" data-phase="${solved ? "answer" : "question"}" data-print-weight="compact"><title>${esc(title)}</title><path class="source52-range-axis" data-role="number-line-axis" d="M18 46 H342 M18 46 L25 42 M18 46 L25 50 M342 46 L335 42 M342 46 L335 50"/>${marks}${answer}</svg>`;
   }
 
   function buildExploration(pool, level) {

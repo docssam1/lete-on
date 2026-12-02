@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>쌓기나무 빼기·더하기 그림 내보내기</title>
+  <!--
+    2026-11-29 다시 만듦: assets/source-6-2-operations-v3/ 그림 15장(6-2 3단원 예제 1-2·Mission 5·Mission 6)을 내보낸 페이지.
+    예전 페이지(manifest runtimeHashes의 sha256 6e4af94e…)는 Windows 작업본에만 있었고 사라졌다.
+    같은 렌더러(source-6-2-stack-renderer.mjs)와 모델(source-6-2-stack-operations.js)로, manifest.json의 exportSettings·cameraDirection을 읽어
+    같은 파일 이름으로 다시 내보낸다. 글자 글꼴은 문제은행 화면과 같다: styles.css 첫 줄과 같은 Pretendard v1.3.9 웹 글꼴(jsDelivr)과
+    글꼴 목록 Pretendard, "Malgun Gothic", Arial, sans-serif. 웹 글꼴을 못 받으면 내보내지 않고 멈춘다(대체 글꼴로 그리면 글자 모양이 달라진다).
+    이 페이지는 그림을 저장하지 않는다. audit-evidence/stack-operation/build.cjs가 window.operationReview.render()로 받아 증거 폴더에만 저장한다.
+  -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+  <script type="importmap">{"imports":{"three":"../../geometry/vendor/three/three.module.js"}}</script>
+  <style>
+    html,body { margin: 0; background: #fff; color: #000; font-family: Pretendard, "Malgun Gothic", Arial, sans-serif; font-weight: 400; letter-spacing: 0; }
+    :root { --bank-font: Pretendard, "Malgun Gothic", Arial, sans-serif; }
+    header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid #ccc; font-size: 14px; }
+    select { font: inherit; padding: 6px; }
+    #preview { display: block; width: min(640px, calc(100vw - 32px)); height: auto; margin: 16px; border: 1px solid #ddd; }
+    /* 렌더 자리: 내보내기 크기(640×520 CSS px)와 같다. 화면 맨 위에 잠깐 붙였다가 지운다. */
+    .operation-export-host { position: fixed; left: 0; top: 0; width: 640px; height: 520px; z-index: 99999; background: #fff; }
+  </style>
+  <script src="./source-6-2-stack-models.js"></script>
+  <script src="./source-6-2-stack-operations.js"></script>
+</head>
+<body>
+  <header><label>그림 <select id="file"></select></label><span id="status">준비 중</span></header>
+  <img id="preview" alt="내보낸 쌓기나무 그림">
+  <script type="module">
+    import {createStackRenderer} from "./source-6-2-stack-renderer.mjs";
+    const operations=window.HSE_SOURCE_GRADE6_STACK_OPERATIONS;
+    const manifest=await (await fetch("./assets/source-6-2-operations-v3/manifest.json",{cache:"no-store"})).json();
+    const settings=manifest.exportSettings, cameraDirection=manifest.cameraDirection;
+    const label=index=>String.fromCodePoint(0x3260+index);
+    // 쌓은 칸 목록 → 기둥 높이표. 기둥 안에 빈칸이 있으면(떠 있는 쌓기나무) 그릴 수 없으므로 멈춘다.
+    function heightsOf(cells,rows,cols){
+      const heights=Array.from({length:rows},()=>Array(cols).fill(0));
+      for(const [x,,z] of cells)heights[z][x]++;
+      const keys=new Set(cells.map(c=>c.join(",")));
+      heights.forEach((row,z)=>row.forEach((n,x)=>{for(let y=0;y<n;y++)if(!keys.has(`${x},${y},${z}`))throw new Error(`Floating cube in column ${x},${z}`);}));
+      return heights;
+    }
+    // 15장 목록: 예제 1-2는 기호 ㉠~㉦를 붙인 처음 모양만, Mission 5·6은 처음(before)과 바꾼 뒤(after).
+    const plan=[];
+    for(const definition of operations.definitions)for(let variant=0;variant<definition.pools.length;variant++){
+      const solved=operations.solve(definition.sourceItemId,variant), heights=solved.heights, rows=heights.length, cols=heights[0].length;
+      const base={sourceItemId:definition.sourceItemId,variant};
+      if(definition.operation==="remove-one-labelled-top"){
+        plan.push({...base,phase:"before",heights,annotations:definition.labelledColumns.map(([x,z],i)=>({cell:[x,heights[z][x]-1,z],text:label(i)})),markedCells:[]});
+      }else if(definition.operation==="add-to-labelled-columns"){
+        plan.push({...base,phase:"before",heights,annotations:definition.additions.map(({column:[x,z]},i)=>({cell:[x,heights[z][x]-1,z],text:label(i)})),markedCells:[]});
+        plan.push({...base,phase:"after",heights:heightsOf(solved.afterCells,rows,cols),annotations:[],markedCells:[]});
+      }else{
+        plan.push({...base,phase:"before",heights,annotations:[],markedCells:definition.markedCells.map(c=>[...c])});
+        plan.push({...base,phase:"after",heights:heightsOf(solved.afterCells,rows,cols),annotations:[],markedCells:[]});
+      }
+    }
+    plan.forEach(entry=>entry.file=`${entry.sourceItemId}-v${entry.variant}-${entry.phase}.png`);
+    // 기호 글자 잉크 수: 기호 중심(2배 화소)에서 ±24px 안의 어두운 화소(가장 밝은 채널 < 128) 수. manifest glyphPixels와 같은 방식.
+    async function glyphPixels(dataUrl,annotations){
+      const image=new Image();image.src=dataUrl;await image.decode();
+      const canvas=document.createElement("canvas");canvas.width=image.width;canvas.height=image.height;
+      const context=canvas.getContext("2d",{willReadFrequently:true});context.drawImage(image,0,0);
+      const data=context.getImageData(0,0,canvas.width,canvas.height).data,result={};
+      for(const mark of annotations){
+        const cx=Math.round(mark.left*2),cy=Math.round(mark.top*2);let n=0;
+        for(let y=cy-24;y<=cy+24;y++)for(let x=cx-24;x<=cx+24;x++){const i=(y*canvas.width+x)*4;if(Math.max(data[i],data[i+1],data[i+2])<128)n++;}
+        result[mark.cell.join(",")]=n;
+      }
+      return result;
+    }
+    async function render(file){
+      const entry=plan.find(item=>item.file===file);
+      if(!entry)throw new Error(`Unknown operation figure: ${file}`);
+      await document.fonts.load(`400 ${settings.directionFontSize}px Pretendard`,"앞오른쪽㉠㉡㉢㉣㉤㉥㉦");await document.fonts.ready;
+      if(![...document.fonts].some(face=>face.family.replace(/"/g,"")==="Pretendard"&&face.weight==="400"&&face.status==="loaded"))throw new Error("Pretendard 400 web font is not loaded");
+      const host=document.createElement("div");host.className="operation-export-host";document.body.append(host);
+      const stack=createStackRenderer(host,{heights:entry.heights,interactive:false,pixelRatio:settings.pixelRatio,annotations:entry.annotations,markedCells:entry.markedCells,cameraDirection});
+      try{
+        await new Promise(resolve=>setTimeout(resolve,300));
+        const dataUrl=stack.snapshot({width:settings.width,height:settings.height,directionFontSize:settings.directionFontSize,annotationFontSize:settings.annotationFontSize});
+        const info=stack.inspect();
+        return {file,sourceItemId:entry.sourceItemId,variant:entry.variant,phase:entry.phase,heights:entry.heights,annotations:info.annotations,directions:info.directions,
+          markedCells:entry.markedCells,dataUrl,glyphPixels:await glyphPixels(dataUrl,info.annotations)};
+      }finally{stack.dispose();host.remove();}
+    }
+    const select=document.querySelector("#file"),preview=document.querySelector("#preview"),status=document.querySelector("#status");
+    select.innerHTML=plan.map(entry=>`<option>${entry.file}</option>`).join("");
+    async function show(){status.textContent="그리는 중";const result=await render(select.value);preview.src=result.dataUrl;status.textContent=`${result.file} · ${settings.width*settings.pixelRatio}×${settings.height*settings.pixelRatio}`;}
+    select.addEventListener("change",()=>show().catch(error=>{status.textContent=error.message;}));
+    window.operationReview={ready:true,manifest,settings,cameraDirection,plan:plan.map(({file,sourceItemId,variant,phase,heights,annotations,markedCells})=>({file,sourceItemId,variant,phase,heights,annotations,markedCells})),render};
+    if(!navigator.webdriver)show().catch(error=>{status.textContent=error.message;});else status.textContent="자동 내보내기 대기";
+  </script>
+</body>
+</html>

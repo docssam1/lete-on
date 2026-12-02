@@ -90,6 +90,22 @@ function svgMarkup(markup) {
   const matches = String(markup).match(/<svg\b[\s\S]*?<\/svg>/g) || [];
   assert.equal(matches.length, 1, "Exactly one actual diagram required"); return matches[0];
 }
+const PYTHON_SVG_NODE_READER = String.raw`
+import json, sys
+from xml.dom import minidom
+def text_of(node):
+    return "".join(child.data if child.nodeType in (child.TEXT_NODE, child.CDATA_SECTION_NODE) else text_of(child) for child in node.childNodes if child.nodeType in (child.TEXT_NODE, child.CDATA_SECTION_NODE, child.ELEMENT_NODE))
+results = []
+for source in json.loads(sys.stdin.read()):
+    document = minidom.parseString(source.encode("utf-8"))
+    if document.doctype is not None:
+        raise SystemExit("DTD is not allowed")
+    nodes = []
+    for element in [document.documentElement] + list(document.documentElement.getElementsByTagName("*")):
+        nodes.append({"tag": element.localName, "attrs": dict(element.attributes.items()), "text": text_of(element)})
+    results.append({"nodes": nodes})
+print(json.dumps(results, ensure_ascii=False))
+`;
 const xmlCache = new Map();
 function parseBatch(markups) {
   const missing = [...new Set(markups)].filter(markup => !xmlCache.has(markup));
@@ -112,8 +128,10 @@ $results=@(foreach($source in $inputs) {
 })
 ConvertTo-Json -InputObject $results -Depth 8 -Compress
 `;
-  const result = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script],
-    { input: JSON.stringify(missing), encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  // Windows에서는 PowerShell XML 파서, 그 밖(Mac 등)에서는 같은 결과 모양을 내는 python3 표준 XML 파서(minidom)를 쓴다(2026-11-23).
+  const result = process.platform === "win32"
+    ? spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], { input: JSON.stringify(missing), encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
+    : spawnSync(process.env.HSE_PYTHON || "python3", ["-I", "-c", PYTHON_SVG_NODE_READER], { input: JSON.stringify(missing), encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   assert.equal(result.status, 0, `Native SVG XML parse failed: ${result.stderr || result.error}`);
   const documents = JSON.parse(result.stdout.replace(/^\uFEFF/, ""));
   assert.equal(documents.length, missing.length);
@@ -331,8 +349,8 @@ function geometry(mission, level, markup, computed) {
     samePoint(p["ㅅ"], cross, "ㅅ is the actual line intersection");
     equal(p["ㅅ"].x, p["ㅇ"].x); assert(cmp(p["ㅅ"].y, p["ㅇ"].y) < 0n);
     marks(elements, p, ["ㅇ"]);
-    const circle = find(elements, "circle", "data-layout-role", "intersection");
-    samePoint(point(decimal(circle.attrs.cx), decimal(circle.attrs.cy)), cross, "Intersection dot");
+    // 2026-11-30 원본 Mission 4 그림에는 교점 ㅅ에 점이 없어 점 검사를 뺐다(ㅅ 좌표가 실제 교점인지는 위에서 검사).
+    assert(!elements.some(element => element.tag === "circle" && element.attrs["data-layout-role"] === "intersection"), "No intersection dot");
     const shade = polygon(find(elements, "polygon", "data-layout-role", "overlap-region")); assert.equal(shade.length, 3);
     [p["ㅅ"], p["ㅁ"], p["ㄷ"]].forEach((value, i) => samePoint(shade[i], value, "Overlap shading vertex"));
     const left = area([p["ㄱ"], p["ㄴ"], p["ㄷ"]]), right = area([p["ㄹ"], p["ㅁ"], p["ㅂ"]]), overlap = area(shade);
@@ -347,9 +365,10 @@ function geometry(mission, level, markup, computed) {
       near(div(sub(add(left, right), mul(two, overlap)), overlap), div(data.outside, data.overlap), "Actual nonoverlap/overlap area ratio");
     }
     const bracket = find(elements, "path", "data-owner-id", "segment-ㅁㄷ");
-    const m = bracket.attrs.d.match(/^M(-?[\d.]+),(-?[\d.]+)v7 H(-?[\d.]+)v-7$/);
-    assert(m, "Base bracket must delimit ㅁㄷ, not ㅇㄷ or the outer base");
-    equal(decimal(m[1]), p["ㅁ"].x); equal(decimal(m[3]), p["ㄷ"].x);
+    // 2026-11-30 원본처럼 밑변 ㅁㄷ 치수는 괄호 대신 아래로 부푼 점선 호(M ㅁ Q 가운데 ㄷ)로 그린다.
+    const m = bracket.attrs.d.match(/^M(-?[\d.]+),(-?[\d.]+) Q(-?[\d.]+),(-?[\d.]+) (-?[\d.]+),(-?[\d.]+)$/);
+    assert(m, "Base dimension arc must delimit ㅁㄷ, not ㅇㄷ or the outer base");
+    equal(decimal(m[1]), p["ㅁ"].x); equal(decimal(m[5]), p["ㄷ"].x);
   } else {
     const rectangle = find(elements, "rect", "data-layout-role", "outline"), a = rectangle.attrs;
     const left = decimal(a.x), top = decimal(a.y), width = decimal(a.width), height = decimal(a.height);

@@ -2,7 +2,7 @@
 // 판서의 수는 골든벨 2권 문항(가르기 2·4·6…84·200, 주고받기 10/4·15/7·22/6…, 합차 10/2·13/3·15/3·17/3·22/6·24/10 등)과
 // 겹치지 않게 골랐다. 겹치면 공개 판서가 비공개 정답을 보여 주게 된다.
 
-import { jo } from "./concept-board-kit.js?v=20261026b";
+import { jo } from "./concept-board-kit.js?v=20261124f";
 
 // 말에서 개수는 우리말로 읽는다(「3번」을 「삼 번」으로 읽지 않게)
 const KO = { 1: "한", 2: "두", 3: "세", 4: "네", 5: "다섯", 6: "여섯", 7: "일곱", 8: "여덟", 9: "아홉", 10: "열" };
@@ -257,8 +257,9 @@ export const BOARDS_B02 = {
       out.push({ kind: "path", d: `M ${cx} ${cy} L ${cx - 26} ${cy + 70} L ${cx + 26} ${cy + 70} Z`, stroke: "gray", width: 3, quick: true });
       out.push({ kind: "line", x1: L[0], y1: L[1], x2: R[0], y2: R[1], color, width: 4 });
       for (const [[x, y], stuff] of [[L, left], [R, right]]) {
-        out.push({ kind: "line", x1: x, y1: y, x2: x, y2: y + 22, color: "gray", width: 2 });
-        out.push({ kind: "path", d: `M ${x - 58} ${y + 22} Q ${x} ${y + 66} ${x + 58} ${y + 22}`, stroke: color, width: 3 });
+        // 접시는 곡선 없이 평평한 판(원장 2026-11-22 「양팔저울 곡선 넣지마」)
+        out.push({ kind: "path", d: `M ${x} ${y} L ${x - 58} ${y + 44} M ${x} ${y} L ${x + 58} ${y + 44}`, stroke: "gray", width: 2 });
+        out.push({ kind: "path", d: `M ${x - 58} ${y + 44} L ${x + 58} ${y + 44} L ${x + 48} ${y + 53} L ${x - 48} ${y + 53} Z`, stroke: color, width: 3 });
         if (typeof stuff === "string") out.push(T(x, y + 38, stuff, "blue", 28, "center"));
         else stuff.forEach((type, i) => out.push({ kind: "shape", type, cx: x + (i - (stuff.length - 1) / 2) * 26, cy: y + 30, r: 10, color: "blue", width: 2.5, quick: true }));
       }

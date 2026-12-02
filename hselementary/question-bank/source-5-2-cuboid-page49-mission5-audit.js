@@ -17,7 +17,7 @@ assert.equal(type.publisherKeyVerified, false);
 assert.equal(window.HSE_GENERATORS.generatorKey(type), item.definition.generatorKey);
 const generated = window.HSE_GENERATORS.generate(type, 2, 0, 49, 0);
 assert(generated, "fixed source item generates");
-assert.equal(window.HSE_GENERATORS.generate(type, 2, 0, 49, 1), null, "no invented variant");
+assert.equal(window.HSE_GENERATORS.generate(type, 2, 0, 49, 3), null, "no invented variant");
 assert.equal(model.answer, 10);
 assert.deepEqual(model.groups, [3, 6, 1]);
 assert.equal(new Set(item.arrangements.map(row => row.canonicalDimensions)).size, 10);
@@ -42,3 +42,4 @@ const review = require("./source-inventory/5-2-u5-readiness-review.json").items.
 assert.equal(review.implementationStatus, "verified-local");
 assert.equal(review.publicDecision, "public");
 console.log("5-2 U5 p.49 Mission 5 source, ten distinct dimension triples, fixed item, detailed solution table, and release status audit passed.");
+// 2026-12-02 원문 유형에 변형 문항(pool 1·2)을 더해 3문항이 되었으므로, "없는 변형" 확인은 variant 3(네 번째)으로 하고 검증 문항 수는 3으로 본다.

@@ -30,11 +30,12 @@ const out = process.env.MAC_CHECK_OUTPUT || fs.mkdtempSync(path.join(require("no
     await checkbox.waitFor({ state: "attached" });
     if (await checkbox.count() !== 1 || await checkbox.isDisabled()) throw new Error("예제 4-2 유형이 없거나 생성 잠금 상태입니다.");
     await checkbox.check({ force: true });
+    await page.locator("#questionCountInput").fill("1"); // 2026-12-02 3문항이 되어 기본 문항 수로는 세 문제가 나오므로 한 문제만 만든다
     await page.locator("#generateButton").click();
     await page.waitForSelector(".source52-p54e42-question");
     if (await page.locator(".source52-p54e42-question svg").count() !== 3) throw new Error("문제에 세 방향 주사위 그림이 모두 표시되지 않습니다.");
     const sourceLabels = await page.locator(".source52-p54e42-question svg text").allTextContents();
-    if (sourceLabels.join("") !== "DACDCBCFB") throw new Error(`세 인쇄 그림의 라벨이 다릅니다: ${sourceLabels.join("")}`);
+    if (!["DACDCBCFB", "DCFDEAFBE", "FECCDBADE"].includes(sourceLabels.join(""))) /* 2026-12-02 변형 문항 2개 추가: 원문과 변형 두 문항의 라벨 중 하나 */ throw new Error(`세 인쇄 그림의 라벨이 다릅니다: ${sourceLabels.join("")}`);
     await page.screenshot({ path: path.join(out, "app-problem-1440.png"), fullPage: true });
     await page.emulateMedia({ media: "print" });
     await page.pdf({ path: path.join(out, "app-problem-a4.pdf"), format: "A4", printBackground: true });

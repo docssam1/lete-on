@@ -30,6 +30,19 @@ const PRODUCT_IDS = new Set([
   "파이널모의고사2회",
   "파이널모의고사3회",
   "마무리점검",
+  // 입학 모의고사 — 회차별(원장 2026-11-16 「승인도 회차별로」, 화면 쪽 이름표 question-bank/entrance-products.js)
+  "초1입학모의고사1차",
+  "초1입학모의고사2차",
+  "초1입학모의고사3차",
+  "초1입학모의고사4차",
+  "초1입학모의고사6차",
+  "초2입학모의고사1차",
+  "초2입학모의고사2차",
+  "초2입학모의고사3차",
+  "초2입학모의고사4차",
+  "입학문제은행",
+  "강사용교안", // 스스로 공부 강사용 교안(원장 2026-11-11)
+  "문제은행", // 문제은행을 학부모에게 권별로(원장 2026-11-27)
 ]);
 
 class HttpError extends Error {
@@ -208,7 +221,14 @@ Deno.serve(async (req: Request) => {
       const student = normalizeName(body.student);
       if (!validName(student)) throw new HttpError(400, "학생 이름을 확인해 주세요.");
       const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
-      if (Array.isArray(body.permissions)) patch.permissions = normalizePermissions(body.permissions);
+      if (Array.isArray(body.permissions)) {
+        // 이 목록에 없는 권한(다른 프로그램 것)은 지우지 않고 그대로 둔다(2026-11-15)
+        const { data: current, error: currentError } = await service.from("fields_access_accounts")
+          .select("permissions").eq("student_name", student).maybeSingle();
+        if (currentError) throw new Error(currentError.message);
+        const others = (Array.isArray(current?.permissions) ? current.permissions : []).map(String).filter((id: string) => !PRODUCT_IDS.has(id));
+        patch.permissions = Array.from(new Set([...normalizePermissions(body.permissions), ...others]));
+      }
       if (body.studentType === "internal" || body.studentType === "online") patch.student_type = body.studentType;
       if (typeof body.active === "boolean") patch.active = body.active;
       const { data, error } = await service.from("fields_access_accounts")

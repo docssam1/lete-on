@@ -86,6 +86,8 @@ for (let variant = 0; variant < sourceIds.length; variant += 1) {
       seen.add(generated.verifiedPoolIndex);
       const problemValues = valuesFrom(generated.prompt), answerValues = valuesFrom(generated.answerVisual);
       const problem = visiblePart(generated.prompt), answer = visiblePart(generated.answerVisual);
+      // 2026-11-23 원본 책 대조: Mission 2 그림 항목은 '소'(염소 아님), 문장은 원문대로
+      if (variant === 5 && (generated.prompt.includes("염소") || !generated.prompt.includes('data-segment-label="소"') || !problem.includes("말은 누구네 마을이 몇 마리 더 많이 기르는지 구하세요."))) failures.push(`${sourceIds[variant]}: 원문 항목 이름·문장과 다름`);
       if (problemValues.length) failures.push(`${sourceIds[variant]}: 문제 화면의 숨은 검사 값에 답 자료가 노출됨`);
       if (!answerValues.length) failures.push(`${sourceIds[variant]}: 답 화면의 독립 검산 자료 누락`);
       if (compact(generated.answer) !== compact(expectedAnswer(variant, answerValues))) failures.push(`${sourceIds[variant]}: 독립 답 불일치 ${generated.answer}/${expectedAnswer(variant, answerValues)}`);
@@ -104,7 +106,8 @@ for (let variant = 0; variant < sourceIds.length; variant += 1) {
       if (generated.verifiedPoolIndex === 0 && compact(generated.answer) !== compact(poolZeroAnswers[variant])) failures.push(`${sourceIds[variant]}: 원본 대표 답 불일치`);
       if (generated.verifiedPoolIndex === 0 && variant === 1 && !problem.includes('data-angle-owner="벚나무" data-angle-value="54"')) failures.push(`${sourceIds[variant]}: 54°가 벚나무 구간에 붙지 않음`);
       if (generated.verifiedPoolIndex === 0 && variant === 3 && (!problem.includes('data-angle-owner="좋아하는 학생" data-angle-value="270"') || !problem.includes('data-angle-owner="좋아하는 학생" data-angle-value="240"') || !problem.includes('data-angle-owner="둘 다 좋아하지 않는 쪽" data-angle-value="150"'))) failures.push(`${sourceIds[variant]}: 270°·240°·150°의 대상 구간 불일치`);
-      if (generated.verifiedPoolIndex === 0 && variant === 7 && (!problem.includes("기타 성분 가운데 25%") || !/기타(?:\s*·)?\s*2%/.test(problem))) failures.push(`${sourceIds[variant]}: 기타 2%와 그 안의 25% 구분 누락`);
+      // 2026-12-01 원본 책 양식: 원그래프 바깥 이름표가 '기타(2%)'로 바뀌어 괄호 표기도 인정
+      if (generated.verifiedPoolIndex === 0 && variant === 7 && (!problem.includes("기타 성분 가운데 25%") || !/기타(?:\s*·)?\s*\(?2%/.test(problem))) failures.push(`${sourceIds[variant]}: 기타 2%와 그 안의 25% 구분 누락`);
       if (variant === 7) {
         const [weight, , , , otherRate, part, need, perFruit, answerCount] = answerValues;
         const remainingNeed = need - (answerCount - 1) * perFruit;

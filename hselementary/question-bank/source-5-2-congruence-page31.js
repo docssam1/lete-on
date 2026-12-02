@@ -20,7 +20,8 @@
     Object.freeze({ sourceItemId: "5-2-u3-e4-mission-4-original", generatorKey: "source52SquareTrisectionAreaPage31Mission4Original", publicReady: true }),
     Object.freeze({ sourceItemId: "5-2-u3-e4-mission-5-original", generatorKey: "source52CongruentTriangleAreaPage31Mission5Original", publicReady: true }),
     Object.freeze({ sourceItemId: "5-2-u3-e4-mission-1-original", generatorKey: "source52SquareAnglePage31Mission1Original", publicReady: true }),
-    Object.freeze({ sourceItemId: "5-2-u3-e4-mission-2-original", generatorKey: "source52SemicircleAnglePage31Mission2Original", publicReady: true })
+    Object.freeze({ sourceItemId: "5-2-u3-e4-mission-2-original", generatorKey: "source52SemicircleAnglePage31Mission2Original", publicReady: true }),
+    Object.freeze({ sourceItemId: "5-2-u3-e4-example-2-original", generatorKey: "source52EquilateralAngleChaseExample2Original", publicReady: true })
   ]);
   const squareAlphas = [9, 14, 19];
   const circleBaseVertices = [48, 57, 72];
@@ -73,6 +74,7 @@
     }).join("");
   }
 
+  // 2026-11-30 원본 p.31 Mission 1처럼 목표각 ∠ㄹㅁㅂ은 "㉠" 글자 대신 회색 음영 부채꼴로 둔다.
   function squareDiagram(alpha, beta) {
     const g = { x: 70, y: 38 }, n = { x: 410, y: 38 }, d = { x: 410, y: 378 }, l = { x: 70, y: 378 };
     const side = n.x - g.x;
@@ -80,7 +82,7 @@
     const b = { x: d.x - side * Math.tan(rad(beta)), y: d.y };
     const square = `${point(g.x,g.y)} ${point(n.x,n.y)} ${point(d.x,d.y)} ${point(l.x,l.y)}`;
     const alphaMark = angleMark(n,g,m,22), betaMark = angleMark(n,d,b,22), targetMark = angleMark(m,n,b,22);
-    return `<svg class="source52-p31-diagram source52-p31-square" data-source52-figure="square-angle" viewBox="0 0 480 440" role="img" aria-label="정사각형 안에서 두 선분이 만나는 각 그림" xmlns="http://www.w3.org/2000/svg"><polygon points="${square}"/><line x1="${n.x}" y1="${n.y}" x2="${m.x}" y2="${m.y}"/><line x1="${n.x}" y1="${n.y}" x2="${b.x}" y2="${b.y}"/><line x1="${m.x}" y1="${m.y}" x2="${b.x}" y2="${b.y}"/><path class="source52-angle-mark" d="${alphaMark.d}"/><path class="source52-angle-mark" d="${betaMark.d}"/><path class="source52-angle-mark" d="${targetMark.d}"/><text class="source52-angle-label" style="paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round" x="${Number((alphaMark.label.x-10).toFixed(1))}" y="${Number((alphaMark.label.y+4).toFixed(1))}">${alpha}°</text><text class="source52-angle-label" style="paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round" x="${Number((betaMark.label.x-8).toFixed(1))}" y="${Number((betaMark.label.y+4).toFixed(1))}">${beta}°</text><text x="50" y="30">ㄱ</text><text x="418" y="30">ㄹ</text><text x="418" y="398">ㄷ</text><text x="48" y="398">ㄴ</text><text x="47" y="${Number((m.y+6).toFixed(1))}">ㅁ</text><text x="${Number((b.x+5).toFixed(1))}" y="400">ㅂ</text><text class="source52-target-label" x="${Number((targetMark.label.x-8).toFixed(1))}" y="${Number((targetMark.label.y+4).toFixed(1))}">㉠</text></svg>`;
+    return `<svg class="source52-p31-diagram source52-p31-square" data-source52-figure="square-angle" viewBox="0 0 480 440" role="img" aria-label="정사각형 안에서 두 선분이 만나는 각 그림" xmlns="http://www.w3.org/2000/svg"><polygon points="${square}"/><line x1="${n.x}" y1="${n.y}" x2="${m.x}" y2="${m.y}"/><line x1="${n.x}" y1="${n.y}" x2="${b.x}" y2="${b.y}"/><line x1="${m.x}" y1="${m.y}" x2="${b.x}" y2="${b.y}"/><path class="source52-angle-mark" d="${alphaMark.d}"/><path class="source52-angle-mark" d="${betaMark.d}"/><path class="source52-target-shade" d="M${point(m.x,m.y)} L${targetMark.d.slice(1)} Z" style="fill:#c8c8c8;stroke:none"/><path class="source52-angle-mark" d="${targetMark.d}"/><text class="source52-angle-label" style="paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round" x="${Number((alphaMark.label.x-10).toFixed(1))}" y="${Number((alphaMark.label.y+4).toFixed(1))}">${alpha}°</text><text class="source52-angle-label" style="paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round" x="${Number((betaMark.label.x-8).toFixed(1))}" y="${Number((betaMark.label.y+4).toFixed(1))}">${beta}°</text><text x="50" y="30">ㄱ</text><text x="418" y="30">ㄹ</text><text x="418" y="398">ㄷ</text><text x="48" y="398">ㄴ</text><text x="47" y="${Number((m.y+6).toFixed(1))}">ㅁ</text><text x="${Number((b.x+5).toFixed(1))}" y="400">ㅂ</text></svg>`;
   }
 
   function squareProofDiagram(alpha, beta) {
@@ -98,7 +100,8 @@
   function circlePoint(cx, cy, radius, angle) {
     return { x: cx + radius * Math.cos(rad(angle)), y: cy - radius * Math.sin(rad(angle)) };
   }
-  function semicircleDiagram(baseVertexAngle, x, centralArc, showHints = true, showMarker = showHints) {
+  // 2026-11-30 원본 p.31 Mission 2: 문제 그림(bookStyle)은 반원 안을 회색으로 칠하고 같은 길이 표시·중심 점·목표각 호·x/㉠ 힌트를 두지 않는다(풀이 그림은 그대로).
+  function semicircleDiagram(baseVertexAngle, x, centralArc, showHints = true, showMarker = showHints, bookStyle = false) {
     const cx = 250, cy = 260, r = 190;
     const g = circlePoint(cx,cy,r,180), rr = circlePoint(cx,cy,r,180-x), m = circlePoint(cx,cy,r,2*x), b = circlePoint(cx,cy,r,x), n = circlePoint(cx,cy,r,0);
     const labels = (p, text, dx, dy) => `<text x="${Number((p.x+dx).toFixed(2))}" y="${Number((p.y+dy).toFixed(2))}">${text}</text>`;
@@ -107,7 +110,7 @@
     const firstEqual = `<line class="source52-equal-mark" x1="${g.x}" y1="${g.y}" x2="${rr.x}" y2="${rr.y}"/>`;
     const xOne = { x: cx + 45*Math.cos(rad(1.5*x)), y: cy - 45*Math.sin(rad(1.5*x)) };
     const xTwo = { x: cx + 68*Math.cos(rad(x/2)), y: cy - 68*Math.sin(rad(x/2)) };
-    return `<svg class="source52-p31-diagram source52-p31-circle" data-source52-figure="semicircle-angle" data-central-arc="${centralArc}" viewBox="0 0 500 330" role="img" aria-label="지름 ㄱㄷㄴ, 같은 현 ㄱㄹ과 ㅁㅂ, 같은 중심각, 목표각 ${showMarker ? "㉠" : "ㄹㅁㅂ"}을 표시한 반원" xmlns="http://www.w3.org/2000/svg"><path class="source52-circle-arc" d="M${point(g.x,g.y)} A${r} ${r} 0 0 1 ${point(n.x,n.y)}"/><line x1="${g.x}" y1="${g.y}" x2="${n.x}" y2="${n.y}"/><line x1="${cx}" y1="${cy}" x2="${rr.x}" y2="${rr.y}"/><line x1="${cx}" y1="${cy}" x2="${m.x}" y2="${m.y}"/><line x1="${cx}" y1="${cy}" x2="${b.x}" y2="${b.y}"/><line x1="${g.x}" y1="${g.y}" x2="${rr.x}" y2="${rr.y}"/><line x1="${rr.x}" y1="${rr.y}" x2="${m.x}" y2="${m.y}"/><line x1="${m.x}" y1="${m.y}" x2="${b.x}" y2="${b.y}"/><line x1="${b.x}" y1="${b.y}" x2="${n.x}" y2="${n.y}"/>${equalTick(g,rr)}${equalTick(m,b)}<circle cx="${cx}" cy="${cy}" r="4"/><path class="source52-angle-mark" d="${givenMark.d}"/><path class="source52-angle-mark" d="${targetMark.d}"/><text x="${cx+8}" y="${cy+18}">ㄷ</text>${labels(g,"ㄱ",-20,18)}${labels(rr,"ㄹ",-14,-10)}${labels(m,"ㅁ",-4,-12)}${labels(b,"ㅂ",-1,-12)}${labels(n,"ㄴ",8,18)}<text class="source52-angle-label" x="${Number((givenMark.label.x-16).toFixed(1))}" y="${Number((givenMark.label.y+4).toFixed(1))}">${baseVertexAngle}°</text>${showHints ? `<text class="source52-angle-label" x="${Number(xOne.x.toFixed(1))}" y="${Number(xOne.y.toFixed(1))}">x</text><text class="source52-angle-label" x="${Number(xTwo.x.toFixed(1))}" y="${Number(xTwo.y.toFixed(1))}">x</text>` : ""}${showMarker ? `<text class="source52-target-label" x="${Number((targetMark.label.x-8).toFixed(1))}" y="${Number((targetMark.label.y+4).toFixed(1))}">㉠</text>` : ""}</svg>`;
+    return `<svg class="source52-p31-diagram source52-p31-circle" data-source52-figure="semicircle-angle" data-central-arc="${centralArc}" viewBox="0 0 500 330" role="img" aria-label="지름 ㄱㄷㄴ, 같은 현 ㄱㄹ과 ㅁㅂ, 같은 중심각, 목표각 ${showMarker ? "㉠" : "ㄹㅁㅂ"}을 표시한 반원" xmlns="http://www.w3.org/2000/svg">${bookStyle ? `<path class="source52-semicircle-shade" d="M${point(g.x,g.y)} A${r} ${r} 0 0 1 ${point(n.x,n.y)} Z" style="fill:#d6d6d6;stroke:none"/>` : ""}<path class="source52-circle-arc" d="M${point(g.x,g.y)} A${r} ${r} 0 0 1 ${point(n.x,n.y)}"/><line x1="${g.x}" y1="${g.y}" x2="${n.x}" y2="${n.y}"/><line x1="${cx}" y1="${cy}" x2="${rr.x}" y2="${rr.y}"/><line x1="${cx}" y1="${cy}" x2="${m.x}" y2="${m.y}"/><line x1="${cx}" y1="${cy}" x2="${b.x}" y2="${b.y}"/><line x1="${g.x}" y1="${g.y}" x2="${rr.x}" y2="${rr.y}"/><line x1="${rr.x}" y1="${rr.y}" x2="${m.x}" y2="${m.y}"/><line x1="${m.x}" y1="${m.y}" x2="${b.x}" y2="${b.y}"/><line x1="${b.x}" y1="${b.y}" x2="${n.x}" y2="${n.y}"/>${bookStyle ? "" : `${equalTick(g,rr)}${equalTick(m,b)}<circle cx="${cx}" cy="${cy}" r="4"/>`}<path class="source52-angle-mark" d="${givenMark.d}"/>${bookStyle ? "" : `<path class="source52-angle-mark" d="${targetMark.d}"/>`}<text x="${cx+8}" y="${cy+18}">ㄷ</text>${labels(g,"ㄱ",-20,18)}${labels(rr,"ㄹ",-14,-10)}${labels(m,"ㅁ",-4,-12)}${labels(b,"ㅂ",-1,-12)}${labels(n,"ㄴ",8,18)}<text class="source52-angle-label" x="${Number((givenMark.label.x-16).toFixed(1))}" y="${Number((givenMark.label.y+4).toFixed(1))}">${baseVertexAngle}°</text>${showHints ? `<text class="source52-angle-label" x="${Number(xOne.x.toFixed(1))}" y="${Number(xOne.y.toFixed(1))}">x</text><text class="source52-angle-label" x="${Number(xTwo.x.toFixed(1))}" y="${Number(xTwo.y.toFixed(1))}">x</text>` : ""}${showMarker ? `<text class="source52-target-label" x="${Number((targetMark.label.x-8).toFixed(1))}" y="${Number((targetMark.label.y+4).toFixed(1))}">㉠</text>` : ""}</svg>`;
   }
 
   function equilateralDiagram(target, delta) {
@@ -117,7 +120,11 @@
     const n = { x: d.x + dn, y: d.y };
     const g = { x: d.x + dn * Math.cos(rad(-60)), y: d.y - dn * Math.sin(rad(-60)) };
     const m = { x: d.x + dm * Math.cos(rad(angleAtD)), y: d.y - dm * Math.sin(rad(angleAtD)) };
-    const r = { x: d.x + dm * Math.cos(rad(angleAtD - 60)), y: d.y - dm * Math.sin(rad(angleAtD - 60)) };
+    const r0 = { x: d.x + dm * Math.cos(rad(angleAtD - 60)), y: d.y - dm * Math.sin(rad(angleAtD - 60)) };
+    // 2026-11-30 원본 p.31 Mission 3과 같은 방향(ㄱ 위, ㄴ 왼쪽 아래, ㄷ 오른쪽 아래, ㅁ 아래)이 되도록 ㄷ을 중심으로 180° 돌려 그린다.
+    const turn = p => ({ x: 2 * d.x - p.x, y: 2 * d.y - p.y });
+    const n0 = { ...n }, g0 = { ...g }, m0 = { ...m };
+    const r = turn(r0); Object.assign(n, turn(n0)); Object.assign(g, turn(g0)); Object.assign(m, turn(m0));
     const a = (p,q) => `<line x1="${p.x.toFixed(2)}" y1="${p.y.toFixed(2)}" x2="${q.x.toFixed(2)}" y2="${q.y.toFixed(2)}"/>`;
     const text = (p,label,dx,dy) => `<text x="${(p.x+dx).toFixed(2)}" y="${(p.y+dy).toFixed(2)}">${label}</text>`;
     const givenMark = angleMark(m,n,d,18);
@@ -125,7 +132,7 @@
     const points = [d,n,g,m,r,givenMark.label,targetMark.label];
     const left = Math.floor(Math.min(...points.map(p=>p.x))-38), top = Math.floor(Math.min(...points.map(p=>p.y))-38);
     const right = Math.ceil(Math.max(...points.map(p=>p.x))+38), bottom = Math.ceil(Math.max(...points.map(p=>p.y))+38);
-    return `<svg class="source52-p31-diagram source52-p31-equilateral" data-source52-figure="equilateral-rotation" data-target-angle="${target}" viewBox="${left} ${top} ${right-left} ${bottom-top}" role="img" aria-label="공통 꼭짓점 ㄷ을 둔 두 정삼각형, 주어진 각과 목표각 ㄱㄹㅁ 그림" xmlns="http://www.w3.org/2000/svg">${a(d,n)}${a(n,g)}${a(g,d)}${a(d,m)}${a(m,r)}${a(r,d)}${a(m,n)}${a(r,g)}<path class="source52-angle-mark" d="${givenMark.d}"/><path class="source52-angle-mark" d="${targetMark.d}"/><text class="source52-angle-label" style="paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round" x="${(givenMark.label.x-20).toFixed(2)}" y="${(givenMark.label.y+4).toFixed(2)}">${target}°</text>${text(g,"ㄱ",-20,0)}${text(n,"ㄴ",8,-10)}${text(d,"ㄷ",-18,18)}${text(r,"ㄹ",18,-2)}${text(m,"ㅁ",8,-9)}</svg>`;
+    return `<svg class="source52-p31-diagram source52-p31-equilateral" data-source52-figure="equilateral-rotation" data-target-angle="${target}" viewBox="${left} ${top} ${right-left} ${bottom-top}" role="img" aria-label="공통 꼭짓점 ㄷ을 둔 두 정삼각형, 주어진 각과 목표각 ㄱㄹㅁ 그림" xmlns="http://www.w3.org/2000/svg">${a(d,n)}${a(n,g)}${a(g,d)}${a(d,m)}${a(m,r)}${a(r,d)}${a(m,n)}${a(r,g)}<path class="source52-angle-mark" d="${givenMark.d}"/><path class="source52-angle-mark" d="${targetMark.d}"/><text class="source52-angle-label" style="paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round" x="${(givenMark.label.x-20).toFixed(2)}" y="${(givenMark.label.y+4).toFixed(2)}">${target}°</text>${text(g,"ㄱ",-6,-12)}${text(n,"ㄴ",-22,16)}${text(d,"ㄷ",8,16)}${text(r,"ㄹ",10,-4)}${text(m,"ㅁ",-6,24)}</svg>`;
   }
 
   // 원문의 방향과 각 ㉮ 표시를 유지한다. 길이는 각도 조건을 만족하도록 재구성한다.
@@ -148,7 +155,8 @@
     return result("5-2-u3-e4-mission-3-original",0,0,prompt,"160°",solution,{targetAngle:140,rotationDegrees:60,answer:160},false,answerVisual("각 ㉮","160°","∠ㄱㄹㅁ"));
   }
 
-  function equilateralExampleDiagram(alpha, beta, showCorrespondingAngle = false) {
+  // 2026-11-30 원본 p.30 예제 4-2처럼 문제 그림의 목표각 ∠ㄴㅁㄱ은 "㉠" 글자 대신 회색 음영 부채꼴로 둔다(풀이 그림은 그대로).
+  function equilateralExampleDiagram(alpha, beta, showCorrespondingAngle = false, original = false) {
     const n = { x: 88, y: 338 }, d = { x: 428, y: 338 };
     const side = d.x - n.x;
     const g = { x: (n.x + d.x) / 2, y: n.y - side * Math.sqrt(3) / 2 };
@@ -162,32 +170,33 @@
     const betaLabel = { x: d.x + (betaMark.label.x - d.x) * 2.4, y: d.y + (betaMark.label.y - d.y) * 2.4 };
     const correspondingMark = showCorrespondingAngle ? angleMark(r, n, d, 22) : null;
     const target = 180 - alpha - beta;
-    return `<svg class="source52-p31-diagram source52-p31-equilateral-example" data-source52-figure="equilateral-angle-chase-example2" data-alpha="${alpha}" data-beta="${beta}" data-target-angle="${target}" data-n="${point(n.x,n.y)}" data-d="${point(d.x,d.y)}" data-g="${point(g.x,g.y)}" data-m="${point(m.x,m.y)}" data-r="${point(r.x,r.y)}" viewBox="0 0 520 500" role="img" aria-label="정삼각형 ㄱㄴㄷ과 ㄴㄹㅁ, 주어진 두 각과 목표각 그림" xmlns="http://www.w3.org/2000/svg">${line(g,n)}${line(n,d)}${line(d,g)}${line(n,m)}${line(m,r)}${line(r,n)}${line(m,g)}${line(d,r)}<path class="source52-angle-mark" d="${alphaMark.d}"/><path class="source52-angle-mark" d="${betaMark.d}"/><path class="source52-angle-mark" d="${targetMark.d}"/>${correspondingMark ? `<path class="source52-angle-mark source52-corresponding-angle-mark" d="${correspondingMark.d}"/>` : ""}<text class="source52-angle-label" text-anchor="middle" x="${alphaLabel.x.toFixed(2)}" y="${(alphaLabel.y + 4).toFixed(2)}">${alpha}°</text><text class="source52-angle-label" text-anchor="middle" x="${betaLabel.x.toFixed(2)}" y="${(betaLabel.y + 4).toFixed(2)}">${beta}°</text><text class="source52-target-label" x="${(targetMark.label.x - 8).toFixed(2)}" y="${(targetMark.label.y + 4).toFixed(2)}">㉠</text>${correspondingMark ? `<text class="source52-target-label" x="${(correspondingMark.label.x - 8).toFixed(2)}" y="${(correspondingMark.label.y + 4).toFixed(2)}">㉠</text>` : ""}${label(g,"ㄱ",-9,-10)}${label(n,"ㄴ",-20,24)}${label(d,"ㄷ",8,24)}${label(r,"ㄹ",8,20)}${label(m,"ㅁ",9,-8)}</svg>`;
+    return `<svg class="source52-p31-diagram source52-p31-equilateral-example" data-source52-figure="equilateral-angle-chase-example2" data-alpha="${alpha}" data-beta="${beta}" data-target-angle="${target}" data-n="${point(n.x,n.y)}" data-d="${point(d.x,d.y)}" data-g="${point(g.x,g.y)}" data-m="${point(m.x,m.y)}" data-r="${point(r.x,r.y)}" viewBox="${original ? "50 5 420 455" : "0 0 520 500"}" role="img" aria-label="정삼각형 ㄱㄴㄷ과 ㄴㄹㅁ, 주어진 두 각과 목표각 그림" xmlns="http://www.w3.org/2000/svg">${line(g,n)}${line(n,d)}${line(d,g)}${line(n,m)}${line(m,r)}${line(r,n)}${line(m,g)}${line(d,r)}<path class="source52-angle-mark" d="${alphaMark.d}"/><path class="source52-angle-mark" d="${betaMark.d}"/><path class="source52-angle-mark" d="${targetMark.d}"/>${correspondingMark ? `<path class="source52-angle-mark source52-corresponding-angle-mark" d="${correspondingMark.d}"/>` : ""}<text class="source52-angle-label" text-anchor="middle" x="${alphaLabel.x.toFixed(2)}" y="${(alphaLabel.y + 4).toFixed(2)}">${alpha}°</text><text class="source52-angle-label" text-anchor="middle" x="${betaLabel.x.toFixed(2)}" y="${(betaLabel.y + 4).toFixed(2)}">${beta}°</text>${showCorrespondingAngle ? `<text class="source52-target-label" x="${(targetMark.label.x - 8).toFixed(2)}" y="${(targetMark.label.y + 4).toFixed(2)}">㉠</text>` : `<path class="source52-target-shade" d="M${m.x.toFixed(2)} ${m.y.toFixed(2)} L${targetMark.d.slice(1)} Z" style="fill:#c8c8c8;stroke:none"/>`}${correspondingMark ? `<text class="source52-target-label" x="${(correspondingMark.label.x - 8).toFixed(2)}" y="${(correspondingMark.label.y + 4).toFixed(2)}">㉠</text>` : ""}${label(g,"ㄱ",-9,-10)}${label(n,"ㄴ",-20,24)}${label(d,"ㄷ",8,24)}${label(r,"ㄹ",8,20)}${label(m,"ㅁ",9,-8)}</svg>`;
   }
 
-  function buildEquilateralExample2(variant, offset) {
-    const alpha = equilateralExampleAlphas[variant];
-    const beta = equilateralExampleBetas[variant] + difficultyDeltas[offset + 1];
+  function buildEquilateralExample2(variant, offset, original = false) {
+    const alpha = original ? 35 : equilateralExampleAlphas[variant];
+    const beta = original ? 20 : equilateralExampleBetas[variant] + difficultyDeltas[offset + 1];
     const firstAtN = 60 - alpha;
     const secondAtN = 60 - firstAtN;
     const target = 180 - alpha - beta;
-    const prompt = `<div class="source52-p31-question"><p>정삼각형 ㄱㄴㄷ과 정삼각형 ㄴㄹㅁ이 있습니다. ∠ㄱㄴㅁ=${alpha}°, ∠ㄴㄷㄹ=${beta}°일 때 ∠ㄴㅁㄱ의 크기를 구하세요.</p>${equilateralExampleDiagram(alpha,beta)}</div>`;
+    const prompt = original ? `<div class="source52-p31-question"><p>오른쪽 그림에서 삼각형 ㄱㄴㄷ과 삼각형 ㄴㄹㅁ은 정삼각형이다. 각 ㄴㅁㄱ의 크기를 구하여라.</p>${equilateralExampleDiagram(alpha,beta,false,true)}</div>` : `<div class="source52-p31-question"><p>정삼각형 ㄱㄴㄷ과 정삼각형 ㄴㄹㅁ이 있습니다. ∠ㄱㄴㅁ=${alpha}°, ∠ㄴㄷㄹ=${beta}°일 때 ∠ㄴㅁㄱ의 크기를 구하세요.</p>${equilateralExampleDiagram(alpha,beta)}</div>`;
     const solution = `<div class="source52-p31-solution"><ol><li>△ㄱㄴㄷ은 정삼각형이므로 ∠ㄱㄴㄷ=60°입니다. 따라서 ∠ㅁㄴㄷ=60°−${alpha}°=${firstAtN}°입니다.</li><li>△ㄴㄹㅁ도 정삼각형이므로 ∠ㄹㄴㅁ=60°입니다. 그러므로 △ㄴㄷㄹ의 ∠ㄴ은 60°−${firstAtN}°=${secondAtN}°입니다.</li><li>△ㄴㄷㄹ에서 세 각의 합은 180°입니다. 따라서 ∠ㄴㄹㄷ=180°−${secondAtN}°−${beta}°=${target}°입니다.</li><li>ㄴ을 중심으로 시계 방향 60° 회전하면 ㅁ은 ㄹ로, ㄱ은 ㄷ으로 옮겨집니다. 회전은 각의 크기를 보존하므로 ∠ㄴㅁㄱ=∠ㄴㄹㄷ=${target}°입니다.</li></ol>${equilateralExampleDiagram(alpha,beta,true)}</div>`;
-    return result("5-2-u3-e4-example-2",variant,offset,prompt,`${target}°`,solution,{alpha,beta,firstAtN,secondAtN,target,rotationDegrees:60},false,answerVisual("정삼각형 회전으로 구한 목표각",`${target}°`));
+    return result(original ? "5-2-u3-e4-example-2-original" : "5-2-u3-e4-example-2",variant,offset,prompt,`${target}°`,solution,{alpha,beta,firstAtN,secondAtN,target,rotationDegrees:60},false,answerVisual("정삼각형 회전으로 구한 목표각",`${target}°`));
   }
 
+  // 2026-11-30 원본 p.31 Mission 5처럼 ㄱㄴ·ㅁㄹ 길이는 바깥으로 부푼 점선 호와 그 옆 글자로 나타낸다.
   function congruentTriangleAreaDiagram(height, width) {
     const total = height + width;
     const scale = 228 / total;
     const baseline = 302;
-    const n = { x: 76, y: baseline };
+    const n = { x: 132, y: baseline };
     const d = { x: n.x + width * scale, y: baseline };
     const r = { x: n.x + total * scale, y: baseline };
     const g = { x: n.x, y: baseline - height * scale };
     const m = { x: r.x, y: baseline - width * scale };
     const pointString = p => point(p.x, p.y);
     const rightAngle = (p, dx, dy, size = 13) => `<path class="source52-right-angle-mark" d="M${point(p.x + dx * size,p.y)} L${point(p.x + dx * size,p.y + dy * size)} L${point(p.x,p.y + dy * size)}"/>`;
-    return `<svg class="source52-p31-diagram source52-p31-area" data-source52-figure="congruent-triangle-area" data-height="${height}" data-width="${width}" data-g="${pointString(g)}" data-d="${pointString(d)}" data-m="${pointString(m)}" data-n="${pointString(n)}" data-r="${pointString(r)}" viewBox="0 0 500 370" role="img" aria-label="서로 합동인 두 직각삼각형이 이어져 있고, 가운데 삼각형 ㄱㄷㅁ의 넓이를 구하는 그림" xmlns="http://www.w3.org/2000/svg"><polygon class="source52-area-target" points="${pointString(g)} ${pointString(d)} ${pointString(m)}"/><line x1="${n.x}" y1="${n.y}" x2="${g.x}" y2="${g.y}"/><line x1="${n.x}" y1="${n.y}" x2="${d.x}" y2="${d.y}"/><line x1="${d.x}" y1="${d.y}" x2="${g.x}" y2="${g.y}"/><line x1="${d.x}" y1="${d.y}" x2="${r.x}" y2="${r.y}"/><line x1="${r.x}" y1="${r.y}" x2="${m.x}" y2="${m.y}"/><line x1="${d.x}" y1="${d.y}" x2="${m.x}" y2="${m.y}"/>${rightAngle(n,1,-1)}${rightAngle(r,-1,-1)}<path class="source52-measure-guide" d="M${point(n.x-20,n.y)} L${point(n.x-20,g.y)} M${point(n.x-25,g.y)} L${point(n.x-15,g.y)} M${point(n.x-25,n.y)} L${point(n.x-15,n.y)} M${point(r.x+20,r.y)} L${point(r.x+20,m.y)} M${point(r.x+15,m.y)} L${point(r.x+25,m.y)} M${point(r.x+15,r.y)} L${point(r.x+25,r.y)}"/><text x="${g.x-26}" y="${g.y-4}">ㄱ</text><text x="${n.x-27}" y="${n.y+24}">ㄴ</text><text x="${d.x-10}" y="${d.y+24}">ㄷ</text><text x="${r.x+7}" y="${r.y+24}">ㄹ</text><text x="${m.x+7}" y="${m.y+4}">ㅁ</text><text class="source52-length-label" x="${n.x-49}" y="${(g.y+n.y)/2+4}">${height} cm</text><text class="source52-length-label" x="${r.x+24}" y="${(m.y+r.y)/2+4}">${width} cm</text></svg>`;
+    return `<svg class="source52-p31-diagram source52-p31-area" data-source52-figure="congruent-triangle-area" data-height="${height}" data-width="${width}" data-g="${pointString(g)}" data-d="${pointString(d)}" data-m="${pointString(m)}" data-n="${pointString(n)}" data-r="${pointString(r)}" viewBox="0 0 500 370" role="img" aria-label="서로 합동인 두 직각삼각형이 이어져 있고, 가운데 삼각형 ㄱㄷㅁ의 넓이를 구하는 그림" xmlns="http://www.w3.org/2000/svg"><polygon class="source52-area-target" points="${pointString(g)} ${pointString(d)} ${pointString(m)}"/><line x1="${n.x}" y1="${n.y}" x2="${g.x}" y2="${g.y}"/><line x1="${n.x}" y1="${n.y}" x2="${d.x}" y2="${d.y}"/><line x1="${d.x}" y1="${d.y}" x2="${g.x}" y2="${g.y}"/><line x1="${d.x}" y1="${d.y}" x2="${r.x}" y2="${r.y}"/><line x1="${r.x}" y1="${r.y}" x2="${m.x}" y2="${m.y}"/><line x1="${d.x}" y1="${d.y}" x2="${m.x}" y2="${m.y}"/>${rightAngle(n,1,-1)}${rightAngle(r,-1,-1)}<path class="source52-measure-guide" d="M${point(g.x,g.y)} Q${point(g.x-34,(g.y+n.y)/2)} ${point(n.x,n.y)} M${point(m.x,m.y)} Q${point(m.x+30,(m.y+r.y)/2)} ${point(r.x,r.y)}" style="fill:none;stroke:#222;stroke-width:1.1;stroke-dasharray:4 3"/><text x="${g.x-26}" y="${g.y-4}">ㄱ</text><text x="${n.x-27}" y="${n.y+24}">ㄴ</text><text x="${d.x-10}" y="${d.y+24}">ㄷ</text><text x="${r.x+7}" y="${r.y+24}">ㄹ</text><text x="${m.x+7}" y="${m.y+4}">ㅁ</text><text class="source52-length-label" x="${n.x-20}" y="${(g.y+n.y)/2+5}" style="text-anchor:end">${height} cm</text><text class="source52-length-label" x="${r.x+18}" y="${(m.y+r.y)/2+5}" style="text-anchor:start">${width} cm</text></svg>`;
   }
 
   function congruentTriangleAreaProofDiagram(height, width) {
@@ -218,6 +227,7 @@
     return result(original ? "5-2-u3-e4-mission-5-original" : "5-2-u3-e4-mission-5", variant, offset, prompt, `${answer}cm²`, solution, { height, width, totalWidth, topGap, rectangleArea, leftCorner, rightCorner, topCorner, answer }, false, triangleAreaAnswerVisual("삼각형 넓이", `${answer}cm²`));
   }
 
+  // 2026-11-30 원본 p.31 Mission 6처럼 직각 표시는 사다리꼴 안쪽, 문제 그림에는 색칠·치수 끝 눈금 없음(길이 호는 figure-dimension-arcs.js가 그림).
   function trapezoidMidpointDiagram(top, bottom, height, proof = false) {
     const scale = Math.min(14, 240 / top, 180 / height);
     const x0 = 112;
@@ -231,7 +241,7 @@
     const pt = value => point(value.x, value.y);
     const rightAngle = (v, dx, dy) => `<path class="source52-right-angle-mark" d="M${point(v.x+dx*12,v.y)} L${point(v.x+dx*12,v.y+dy*12)} L${point(v.x,v.y+dy*12)}"/>`;
     const construction = proof ? `<line class="source52-midpoint-line" data-construction="diagonal-rn" x1="${r.x}" y1="${r.y}" x2="${n.x}" y2="${n.y}"/>` : "";
-    return `<svg class="source52-p31-diagram source52-p31-trapezoid${proof ? " source52-p31-trapezoid-proof" : ""}" data-source52-figure="trapezoid-midpoint-area" data-top="${top}" data-bottom="${bottom}" data-height="${height}" data-g="${pt(g)}" data-n="${pt(n)}" data-d="${pt(d)}" data-r="${pt(r)}" data-m="${pt(m)}" data-p="${pt(p)}" viewBox="0 0 420 330" role="img" aria-label="윗변 ${top}cm, 아랫변 ${bottom}cm, 높이 ${height}cm인 사다리꼴과 옆변의 중점 ㅁ, 목표 삼각형 ㄱㄹㅁ의 넓이를 구하는 그림${proof ? " 및 보조선 ㄹㄴ" : ""}" xmlns="http://www.w3.org/2000/svg"><polygon class="source52-area-target" points="${pt(g)} ${pt(r)} ${pt(m)}"/><path d="M${pt(g)} L${pt(n)} L${pt(d)} L${pt(r)} Z"/><line x1="${g.x}" y1="${g.y}" x2="${r.x}" y2="${r.y}"/><line x1="${r.x}" y1="${r.y}" x2="${d.x}" y2="${d.y}"/><line x1="${d.x}" y1="${d.y}" x2="${m.x}" y2="${m.y}"/><line x1="${n.x}" y1="${n.y}" x2="${m.x}" y2="${m.y}"/><line x1="${g.x}" y1="${g.y}" x2="${m.x}" y2="${m.y}"/>${rightAngle(g,-1,-1)}${rightAngle(r,-1,1)}${construction}<path class="source52-measure-guide" d="M${r.x} ${y0-14} L${r.x} ${y0-5} M${d.x} ${y0-14} L${d.x} ${y0-5} M${g.x} ${g.y+16} L${g.x} ${g.y+5} M${n.x} ${n.y+16} L${n.x} ${n.y+5} M${x0-18} ${r.y} L${x0-5} ${r.y} M${x0-18} ${g.y} L${x0-5} ${g.y}"/><text x="${r.x-26}" y="${r.y-6}">ㄹ</text><text x="${d.x+7}" y="${d.y+5}">ㄷ</text><text x="${n.x+7}" y="${n.y+8}">ㄴ</text><text x="${g.x-28}" y="${g.y+8}">ㄱ</text><text x="${m.x+8}" y="${m.y+1}">ㅁ</text><text class="source52-length-label" x="${(r.x+d.x)/2-22}" y="${y0-16}">${top}cm</text><text class="source52-length-label" x="${(g.x+n.x)/2-22}" y="${g.y+36}">${bottom}cm</text><text class="source52-length-label" x="${x0-58}" y="${(g.y+r.y)/2+4}">${height}cm</text></svg>`;
+    return `<svg class="source52-p31-diagram source52-p31-trapezoid${proof ? " source52-p31-trapezoid-proof" : ""}" data-source52-figure="trapezoid-midpoint-area" data-top="${top}" data-bottom="${bottom}" data-height="${height}" data-g="${pt(g)}" data-n="${pt(n)}" data-d="${pt(d)}" data-r="${pt(r)}" data-m="${pt(m)}" data-p="${pt(p)}" viewBox="0 0 420 330" role="img" aria-label="윗변 ${top}cm, 아랫변 ${bottom}cm, 높이 ${height}cm인 사다리꼴과 옆변의 중점 ㅁ, 목표 삼각형 ㄱㄹㅁ의 넓이를 구하는 그림${proof ? " 및 보조선 ㄹㄴ" : ""}" xmlns="http://www.w3.org/2000/svg">${proof ? `<polygon class="source52-area-target" points="${pt(g)} ${pt(r)} ${pt(m)}"/>` : ""}<path d="M${pt(g)} L${pt(n)} L${pt(d)} L${pt(r)} Z"/><line x1="${g.x}" y1="${g.y}" x2="${r.x}" y2="${r.y}"/><line x1="${r.x}" y1="${r.y}" x2="${d.x}" y2="${d.y}"/><line x1="${d.x}" y1="${d.y}" x2="${m.x}" y2="${m.y}"/><line x1="${n.x}" y1="${n.y}" x2="${m.x}" y2="${m.y}"/><line x1="${g.x}" y1="${g.y}" x2="${m.x}" y2="${m.y}"/>${rightAngle(g,1,-1)}${rightAngle(r,1,1)}${construction}<text x="${r.x-26}" y="${r.y-6}">ㄹ</text><text x="${d.x+7}" y="${d.y+5}">ㄷ</text><text x="${n.x+7}" y="${n.y+8}">ㄴ</text><text x="${g.x-28}" y="${g.y+8}">ㄱ</text><text x="${m.x+8}" y="${m.y+1}">ㅁ</text><text class="source52-length-label" x="${(r.x+d.x)/2-22}" y="${y0-16}">${top}cm</text><text class="source52-length-label" x="${(g.x+n.x)/2-22}" y="${g.y+36}">${bottom}cm</text><text class="source52-length-label" x="${x0-58}" y="${(g.y+r.y)/2+4}">${height}cm</text></svg>`;
   }
 
   function buildMission6(variant, offset, original = false) {
@@ -259,7 +269,7 @@
     const arcRM = 180 - 2 * vertexAngle;
     const equalArc = (180 - arcRM) / 3;
     const answer = 180 - (arcRM + equalArc) / 2;
-    const prompt = `<div class="source52-p31-question"><p>중심이 ㄷ인 반원의 호 위에 ㄱ, ㄹ, ㅁ, ㅂ, ㄴ이 차례로 놓여 있습니다. ㄷㄹ=ㄷㅁ이고, ㄱㄹ=ㅁㅂ이며, ∠ㅁㄷㅂ=∠ㅂㄷㄴ입니다. ∠ㄷㄹㅁ=${vertexAngle}°일 때 ∠ㄹㅁㅂ을 구하세요.</p>${semicircleDiagram(vertexAngle,equalArc,arcRM,!original)}</div>`;
+    const prompt = `<div class="source52-p31-question"><p>중심이 ㄷ인 반원의 호 위에 ㄱ, ㄹ, ㅁ, ㅂ, ㄴ이 차례로 놓여 있습니다. ㄷㄹ=ㄷㅁ이고, ㄱㄹ=ㅁㅂ이며, ∠ㅁㄷㅂ=∠ㅂㄷㄴ입니다. ∠ㄷㄹㅁ=${vertexAngle}°일 때 ∠ㄹㅁㅂ을 구하세요.</p>${semicircleDiagram(vertexAngle,equalArc,arcRM,false,false,true)}</div>`;
     const solution = `<div class="source52-p31-solution"><ol><li>ㄷㄹ과 ㄷㅁ은 반지름이므로 △ㄷㄹㅁ은 이등변삼각형입니다. 두 밑각은 각각 ${vertexAngle}°이므로 ∠ㄹㄷㅁ=180°−${vertexAngle}°−${vertexAngle}°=${arcRM}°입니다.</li><li>ㄷㄱ, ㄷㄹ, ㄷㅁ, ㄷㅂ은 모두 반지름이고 ㄱㄹ=ㅁㅂ이므로 △ㄷㄱㄹ과 △ㄷㅁㅂ은 세 변의 길이가 각각 같아 합동입니다. 따라서 ∠ㄱㄷㄹ=∠ㅁㄷㅂ이고, 문제에서 ∠ㅁㄷㅂ=∠ㅂㄷㄴ이므로 이 세 각은 같습니다.</li><li>그 세 각을 각각 x°라 하면 반원에서 3x+${arcRM}=180입니다. 따라서 x=${fmt(equalArc)}이고 ∠ㅁㄷㅂ=${fmt(equalArc)}°입니다.</li><li>△ㄷㅁㅂ도 두 반지름이 같은 이등변삼각형이므로 ∠ㄷㅁㅂ=(180°−${fmt(equalArc)}°)÷2=${fmt((180-equalArc)/2)}°입니다. 그림에서 ㄷㅁ은 ∠ㄹㅁㅂ 안에 있으므로 ∠ㄹㅁㅂ=${vertexAngle}°+${fmt((180-equalArc)/2)}°=${fmt(answer)}°입니다.</li></ol></div>`;
     const illustratedSolution = solution.replace("</ol></div>", `</ol>${semicircleDiagram(vertexAngle,equalArc,arcRM,true,!original)}</div>`);
     return result(original ? "5-2-u3-e4-mission-2-original" : "5-2-u3-e4-mission-2", variant, offset, prompt, `${fmt(answer)}°`, illustratedSolution, { vertexAngle, centralArc: arcRM, equalArc, answer }, false, answerVisual("반원 속 목표각", `${fmt(answer)}°`, original ? "∠ㄹㅁㅂ" : "㉠"));
@@ -282,8 +292,9 @@
     const b = { x: n.x, y: g.y + side / 3 };
     const coords = p => `${Number(p.x.toFixed(2))},${Number(p.y.toFixed(2))}`;
     const polygon = [m, b, s, o].map(coords).join(" ");
-    const triangle = points => `<polygon class="source52-corner-triangle" points="${points.map(coords).join(" ")}"/>`;
-    return `<svg class="source52-p31-diagram source52-p31-square-trisection" data-source52-figure="square-trisection-inner-area" data-k="${k}" data-side-length="${3*k}" data-outer-area="${outerArea}" data-g="${coords(g)}" data-n="${coords(n)}" data-d="${coords(d)}" data-r="${coords(r)}" data-m="${coords(m)}" data-b="${coords(b)}" data-s="${coords(s)}" data-o="${coords(o)}" viewBox="0 0 420 365" role="img" aria-label="넓이가 ${outerArea}제곱센티미터인 정사각형의 각 변을 삼등분한 점을 이어 만든 작은 정사각형의 넓이 그림" xmlns="http://www.w3.org/2000/svg">${triangle([g,m,b])}${triangle([r,m,o])}${triangle([d,o,s])}${triangle([n,s,b])}<polygon class="source52-area-target" points="${polygon}"/><path d="M${coords(g)} L${coords(r)} L${coords(d)} L${coords(n)} Z"/><path d="M${coords(m)} L${coords(b)} L${coords(s)} L${coords(o)} Z"/><text x="48" y="38">ㄱ</text><text x="356" y="38">ㄹ</text><text x="356" y="342">ㄷ</text><text x="48" y="342">ㄴ</text><text x="245" y="28">ㅁ</text><text x="54" y="140">ㅂ</text><text x="154" y="352">ㅅ</text><text x="356" y="232">ㅇ</text></svg>`;
+    // 2026-11-30 원본 p.31 Mission 4처럼 네 귀퉁이 삼각형을 회색으로 칠하고 작은 정사각형은 흰색으로 둔다.
+    const triangle = points => `<polygon class="source52-corner-triangle" points="${points.map(coords).join(" ")}" style="fill:#d6d6d6"/>`;
+    return `<svg class="source52-p31-diagram source52-p31-square-trisection" data-source52-figure="square-trisection-inner-area" data-k="${k}" data-side-length="${3*k}" data-outer-area="${outerArea}" data-g="${coords(g)}" data-n="${coords(n)}" data-d="${coords(d)}" data-r="${coords(r)}" data-m="${coords(m)}" data-b="${coords(b)}" data-s="${coords(s)}" data-o="${coords(o)}" viewBox="0 0 420 365" role="img" aria-label="넓이가 ${outerArea}제곱센티미터인 정사각형의 각 변을 삼등분한 점을 이어 만든 작은 정사각형의 넓이 그림" xmlns="http://www.w3.org/2000/svg">${triangle([g,m,b])}${triangle([r,m,o])}${triangle([d,o,s])}${triangle([n,s,b])}<polygon class="source52-area-target" points="${polygon}" style="fill:#fff"/><path d="M${coords(g)} L${coords(r)} L${coords(d)} L${coords(n)} Z"/><path d="M${coords(m)} L${coords(b)} L${coords(s)} L${coords(o)} Z"/><text x="48" y="38">ㄱ</text><text x="356" y="38">ㄹ</text><text x="356" y="342">ㄷ</text><text x="48" y="342">ㄴ</text><text x="245" y="28">ㅁ</text><text x="54" y="140">ㅂ</text><text x="154" y="352">ㅅ</text><text x="356" y="232">ㅇ</text></svg>`;
   }
 
   function buildMission4(variant, offset, original = false) {
@@ -348,6 +359,7 @@
     if (sourceItemId === definitions[10].sourceItemId) return buildMission5(0,0,true);
     if (sourceItemId === definitions[11].sourceItemId) return buildMission1(0,0,true);
     if (sourceItemId === definitions[12].sourceItemId) return buildMission2(0,0,true);
+    if (sourceItemId === definitions[13].sourceItemId) return buildEquilateralExample2(0,0,true);
     return null;
   }
   const keyFor = sourceItemId => definitions.find(item => item.sourceItemId === sourceItemId)?.generatorKey || "";

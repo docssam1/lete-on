@@ -1,7 +1,9 @@
 "use strict";
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict"),crypto=require("node:crypto");
 const models=require("./source-6-2-three-point-cut-mission2-models.js"),contracts=require("./source-6-2-three-point-cut-mission2-contracts.js"),presentation=require("./source-6-2-three-point-cut-mission2-presentation.js");
-const root=process.env.HSE_THREE_POINT_EVIDENCE_DIR,out=process.env.HSE_SCREENSHOT_DIR;assert([root,out].every(p=>p&&/^E:[/\\]/i.test(p)));
+// 2026-11-29: 증거 폴더는 audit-evidence-path.js로 찾는다(환경변수 → HSE_EVIDENCE_ROOT/cut-missions → 예전 Windows 경로). 증거는 audit-evidence/cut-missions/build.cjs로 만든다.
+const {evidenceDir,outputDir,isEvidencePath}=require("./audit-evidence-path.js");
+const root=evidenceDir("HSE_THREE_POINT_EVIDENCE_DIR","cut-missions","E:/Codex/visualizations/2026/08/21/01a0242e-3982-7661-8225-b287285e6742/source-6-2-u3-e4-review-20261014"),out=outputDir("HSE_SCREENSHOT_DIR","three-point-cut-mission2-contracts");assert([root,out].every(p=>p&&isEvidencePath(p)));
 const file=path.join(root,"mission-4-2-independent/variant-result.json"),oracle=JSON.parse(fs.readFileSync(file,"utf8")),source=JSON.parse(fs.readFileSync(path.join(root,"mission-4-2-independent/result.json"),"utf8"));
 assert.equal(oracle.decision,"pass-independent-authored-variant-oracle");assert.equal(source.decision,"pass-independent-original-cut-count");assert.equal(source.occupancyAudit.everyCutCellForcedByVisibleFaces,true);assert.deepEqual(source.occupancyAudit.distinctCutAnswers,[12]);
 const sha=b=>crypto.createHash("sha256").update(b).digest("hex"),copy=x=>JSON.parse(JSON.stringify(x)),order=cs=>cs.map(c=>c.join(",")).sort(),fraction=s=>String(s).split("/").map(Number).reduce((a,b)=>a/b),near=(a,b)=>assert(Math.abs(a-b)<1e-8,`${a} != ${b}`);
@@ -18,6 +20,8 @@ function verify(q,c){
  assert.equal(q.requestedAnswerUnique,true);assert.equal(q.studentGiven.solidFilled,true);assert.equal(q.layerCue,null);assert.equal(q.studentGiven.layerCue,null);assert.deepEqual(q.responseLayers,[]);assert.deepEqual(q.studentGiven.responseLayers,[]);assert.equal(q.requiresLayerDrawing,false);
  assert.equal(q.originalSourceReleaseStatus,"locked");assert.equal(q.difficultyDesign.empiricallyCalibrated,false);for(const name of["sourceExact","officialAnswerVerified","publisherAnswerVerified","handwrittenAnswerVerified","humanApproved","learnerReleaseVerified","empiricallyCalibrated"])assert.equal(q[name],false);
  assert(!/回|순열|조합|벡터|행렬|제곱|[=×]|<table|<svg/.test(q.promptText));
+ if(q.variant===0&&q.level===1){assert.equal(q.promptText,"크기가 같은 정육면체 모양의 쌓기나무를 다음과 같이 쌓아 놓고, 세 점 ㄱ, ㄴ, ㄷ을 지나는 평면으로 잘랐습니다. 잘려진 쌓기나무는 모두 몇 개입니까?");assert(q.solutionText.startsWith("풀이 기준:")&&q.solutionText.includes("내부가 잘린"));}
+ else assert(q.promptText.includes("내부가 잘린"));
 }
 for(const expected of oracle.cases){
  const {variant,level}=expected,q=contracts.generate(models.sourceItemId,variant,level),p=presentation.render(models.sourceItemId,variant,level);verify(q,expected);report.cellChecks+=q.model.cubes.length;report.polygonChecks+=q.model.sections.length;

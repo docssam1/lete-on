@@ -73,7 +73,9 @@ function startServer() {
       assert.equal(await diagram.locator(".source52-p49m3-wraps path").count(), 3, "each direction has its own double-wrap path");
       assert.equal(await diagram.locator(".source52-p49m3-knot").count(), 3, "three source knots are shown");
       assert.equal(await diagram.locator(".source52-p49m3-hidden").count(), 0, "hidden edges do not cross visible faces");
-      assert.match(await diagram.locator(".source52-p49m3-dimensions path").getAttribute("d"), /M359 329 469 249/, "24cm dimension follows the depth edge");
+      // 2026-11-30 원본처럼 세 길이를 점선 호 세 개로 그린다. 24cm 호는 뒤로 가는 모서리(450,290)-(340,400)를 따른다.
+      assert.equal(await diagram.locator(".source52-p49m3-dimensions path").count(), 3, "three dimension arcs");
+      assert.match(await diagram.locator(".source52-p49m3-dimensions path").nth(1).getAttribute("d"), /^M450 290 Q/, "24cm dimension follows the depth edge");
       assert.equal(await diagram.locator(".source52-p49m3-dimensions text").allTextContents().then(v => v.join(" ")).then(v => /30cm/.test(v) && /24cm/.test(v) && /35cm/.test(v)), true, "all three source dimensions are labeled");
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, `problem horizontal overflow ${width}px`);
       const fontStatus = await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check('600 16px "Pretendard"', "색 테이프를 두 번씩 감기"); });
