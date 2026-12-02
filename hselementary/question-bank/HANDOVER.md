@@ -1,3 +1,11 @@
+## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job26: 5-2 심화 3단원 작도·합동 25유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
+
+- `source-difficulty-job26.js`: 25유형 × (쉬움 3 + 어려움 3) = 150문항 — 5-2 심화 3단원 글만 있는 14유형(`5-2-u3-e2-example-1/-original`, `example-2/-original`, `exploration/-original`, `mission-1~4`와 각 `-original`)과 그림 11유형(`e2-mission-6-scope`, `e3-example-2`, `e3-mission-2`, `e3-exploration-synthetic`, `e5-example-3-reflection-synthetic`, `e5-mission-4-original`, `e5-mission-4-triple-reflection-synthetic`, `e5-mission-5-original`, `e5-mission-6-original`, `e1-mission-4`, `e1-mission-4-original`). 보통은 그대로.
+- 약한 유형: `e3-example-2`는 답이 한 변의 길이라 수만 바꿈, `e1-mission-4`·`-original`은 변 길이만 바꾸고 마름모 각은 60°만 씀(original의 120° 정답 그림은 live에서 이미 60°라 쓰지 않음). `e1-mission-4`는 원래 답이 전부 "조건에 맞는 마름모"라 같은 글자. 글만 있는 유형은 쉬움에서 보기 수를 줄이고 어려움에서 보기 수를 늘림(경계값·SSA 함정은 어려움에만).
+- 만들지 못한 유형: 분류표 문항 수가 3이 아닌 32유형(문항 수 1). 문항 수 3이지만 못 만든 13유형 — 작도 그림 자체가 문제라 모양이 바뀌는 8유형(`5-2-u3-e1-example-1-original`, `e1-example-2-original`, `e1-mission-2-original`, `e1-mission-3-original`, `e5-example-4-original`, `e5-mission-3-original`, `e5-mission-1-original`(답이 매번 같음), `e6-example-1-fold-cut-synthetic`(그림에 따라 질문 종류가 달라짐))와 그림·보기 구조가 복잡해 시도 못 한 5유형(`e1-example-3-original`, `e1-example-4`, `e1-mission-5-original`, `e5-mission-2-original`, `e5-mission-2-reflection-area-synthetic`).
+- 검산: 150문항 python 독립 계산(프롬프트·SVG 좌표에서 값을 다시 읽음, 도형은 각도·길이·넓이를 좌표에서 재계산). 같은 유형 3문항 답 모두 다름(`e1-mission-4` 제외). 글자 겹침 검사 내 유형 0건.
+- 확인: gencheck(vcMismatch 0)·runtime-availability·fixed-pool-selection·4-1 실력 감사 통과.
+
 ## 2026-12-02 — index.html 충돌 표시 제거 (Claude Code / Sonnet 5.5, Mac)
 
 - job23 병합(#1622)에 `index.html`의 충돌 표시(`<<<<<<< Updated upstream` 등 3줄)가 그대로 들어갔음(작업본을 최신화하려고 변경을 스태시했다가 복원하는 중 충돌). 표시 3줄만 지우고 `source-difficulty-job21.js`·`source-difficulty-job23.js` 두 줄은 그대로 유지.
