@@ -143,7 +143,7 @@ function showMathDraft(next){
  $('intakeLater').hidden=true;$('questionBack').disabled=true;
  const fields=intakeFields(),standard=PlannerStandard.model(answers,fields,{calcDaysPerWeek,highStudy:curriculumState.highStudy,highMonths:curriculumState.periods.highMonths});
  window.RoadmapParentBoot.showDraft($('questionOptions'),answers,{
-  fields,overview:PlannerParentOverview.render(answers,fields,standard),onDetail:()=>openCurrentStudy('detail'),onMap:()=>applyCurrentStudy(answers)
+  fields,overview:PlannerParentOverview.render(answers,fields,standard),onDetail:()=>openCurrentStudy('quick',true),onMap:()=>applyCurrentStudy(answers)
  });
  showView('vmap');mobileWorkspace('choice');saveDraft();
 }
@@ -155,12 +155,12 @@ function openAdvancedIntake(learner){
  const fields=intakeFields();
  ask(I.firstMissing(answers,fields)||I.order(answers,fields).find(key=>key!=='grade'));
 }
-function openCurrentStudy(mode=window.RoadmapParentBoot.initialMode(answers)){
+function openCurrentStudy(mode=window.RoadmapParentBoot.initialMode(answers),startAtCurrent=false){
  if(!PF){ask('grade');return;}
  leavePathway();completed=false;question='current';document.body.classList.add('questioning');$('conversation').hidden=false;
  $('questionTitle').textContent='지금 하고 있는 공부를 알려주세요.';$('questionHelp').textContent='현재 교재에서 대학 진학까지 이어지는 학습 계획을 보여드립니다.';$('questionStep').textContent='현재 공부 입력';
  $('questionOptions').dataset.question='current';$('intakeLater').hidden=true;$('questionBack').disabled=true;
- PF.mount($('questionOptions'),{mode,answers,member:window.RoadmapMember,onSubmit:next=>next.parentFlow?.quickDraft?showMathDraft(next):applyCurrentStudy(next),onAdvanced:openAdvancedIntake});
+ PF.mount($('questionOptions'),{mode,answers,startAtCurrent,member:window.RoadmapMember,onSubmit:next=>next.parentFlow?.quickDraft?showMathDraft(next):applyCurrentStudy(next),onAdvanced:openAdvancedIntake});
  drawJourney();showView('vmap');mobileWorkspace('choice');saveDraft();
 }
 function syncAutomaticSupport(){

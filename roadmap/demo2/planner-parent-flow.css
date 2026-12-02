@@ -185,6 +185,9 @@ body.parent-slide-open #parentBoot{grid-template-columns:minmax(0,1fr)!important
 
 /* Two short questions share one canvas and keep the existing answer controls mounted. */
 .parent-quick.parent-slides .parent-slide-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);max-width:680px;margin-inline:auto}
+.parent-quick-steps{display:flex;gap:18px;list-style:none;margin:0 0 18px;padding:0;color:#766980;font-size:13px}
+.parent-quick-steps li{padding:4px 0;border-bottom:2px solid transparent}
+.parent-quick-steps li[aria-current=step]{color:#573865;border-color:currentColor;font-weight:750}
 .parent-quick .parent-age-intake{margin-bottom:16px}
 .parent-quick .parent-current-row>label:has(select[name$="Source"]),.parent-quick .parent-current-row>label:has(select[name$="Status"]),.parent-quick .parent-current-row>label:has([name^="thinkingLevel"]),.parent-quick .parent-thinking-note{display:none!important}
 .parent-quick[data-slide-detail=false] [data-active=true][data-progress-open=true] .parent-current-row>label:not([hidden]):is(.parent-range,:has(select[name$="Status"]),:has([name^="thinkingLevel"])){display:flex!important}
