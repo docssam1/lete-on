@@ -86,6 +86,9 @@ test("actual past-paper review links exact year and question evidence to a conce
   assert.match(await page.locator(".concept-path-source").textContent(), /AMC 8 2025/);
   assert.equal(await page.locator("#study-locale").inputValue(), "en");
   assert.equal(await page.locator(".concept-path-badge").count(), 0);
+  await page.locator("[data-concept-add]").click();
+  assert.equal(await page.locator(".concept-path-source").count(), 1);
+  assert.equal(await page.evaluate(() => document.activeElement.hasAttribute("data-concept-node")), true);
   await page.locator(".concept-path-detail a").filter({ hasText: "Competition application" }).click(); await page.waitForURL(/amc8-topic-practice/);
   await page.locator("#topic-items .problem-card").first().waitFor();
   assert.ok(await page.locator("#topic-items .problem-card").count() > 0);

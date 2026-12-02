@@ -70,7 +70,7 @@
     if (!options.item && !pathId) { host.hidden = true; return; }
     host.hidden = false;
     const itemId = options.item ? options.item.id : "";
-    if (lastItem !== null && lastItem !== itemId) { pathId = ""; nodeId = ""; sourceContextActive = false; }
+    if (lastItem && lastItem !== itemId) { pathId = ""; nodeId = ""; sourceContextActive = false; }
     lastItem = itemId;
     const path = graph.paths.find(p => p.id === pathId) || graph.forItem(options.item);
     pathId = path.id;
@@ -143,7 +143,11 @@
       else {
         const add = el("button", text("add"), "study-button"); add.type = "button";
         add.dataset.conceptAdd = node.cluster; add.disabled = options.storageAvailable === false;
-        add.addEventListener("click", () => options.add(node.cluster)); actions.append(add);
+        add.addEventListener("click", () => {
+          options.add(node.cluster);
+          const selected = host.querySelector('[data-concept-node="' + node.id + '"]');
+          if (selected) selected.focus();
+        }); actions.append(add);
       }
       if (completed(node, options.storage)) actions.append(resource(node.href.replace("mode=workbook", "mode=recheck"), text("check"), path, node));
     }
