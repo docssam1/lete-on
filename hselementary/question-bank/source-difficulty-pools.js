@@ -33,7 +33,7 @@
     const items = poolFor(type, difficulty);
     if (!items) return previousGenerate(type, rank, difficulty, seed, variant);
     const fixed = type.generationMode === "fixed-verified-pool";
-    const index = fixed ? Number(variant) : hash(`${type.id}|${seed}|${variant}`) % items.length;
+    const index = fixed ? Number(variant) : hash(`${(!POOLS[type.id] && type.copyOfTypeId) || type.id}|${seed}|${variant}`) % items.length; // 복사 유형이 심화 묶음을 쓰면 심화와 같은 id로 골라 같은 문항을 낸다
     if (!Number.isInteger(index) || index < 0 || index >= items.length) return null;
     const base = previousGenerate(type, rank, 0, seed, fixed ? 0 : variant);
     if (!base || typeof base !== "object") return base;
