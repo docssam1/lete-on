@@ -1,3 +1,10 @@
+## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job19: 5-2 심화 수의 범위와 어림하기 63유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
+
+- `source-difficulty-job19.js`: 63유형 × (쉬움 3 + 어려움 3) = 378문항 — 5-2 심화 1단원 수의 범위와 어림하기(`5-2-u1-…`). 보통은 그대로. 표를 채우는 유형 2개(`e2-mission-1`, `practice-21`)는 원문 답이 "풀이 참고"라 답 칸에 채운 값을 쓰고 정답 그림(표)도 넣음.
+- 만들지 않은 7유형: 분류표 문항 수가 3이 아닌 `5-2-u1-e2-example-2-4-synthetic`(9), `5-2-u1-practice-11-clarified-similar`(9), `5-2-u1-practice-13-clarified-similar`(9), `5-2-u1-e3-example-3-synthetic`(4), `5-2-u1-e3-example-4-synthetic`(4) / 답이 여러 가지인 서술형(생활 상황 만들기) `5-2-u1-e3-exploration-life-synthetic`, `5-2-u1-e3-exploration-original`.
+- 검산: 378문항 python 독립 계산(문제 글에서 조건을 다시 읽어 완전 탐색·좌표 계산, 수직선 정답 그림 점 위치·꺾은선그래프 점 좌표·ㄱ자 도형 비율 따로 확인). 불일치 0.
+- 확인: 글자 겹침 검사 내 유형 0건(330·470px), gencheck(vcMismatch 0)·runtime-availability·fixed-pool-selection·4-1 실력 감사 통과.
+
 ## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job36: 6-2 심화 원의 넓이·원기둥 등 62유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
 
 - `source-difficulty-job36.js`(약 1.7MB): 62유형 × (쉬움 3 + 어려움 3) = 372문항 — 6-2 심화 5단원(원의 넓이)·6단원(원기둥·원뿔·구 등) 예제·탐구(`6-2-u5-e…`, `6-2-u6-e…`). 보통은 그대로. 책 원문 생성기(`source-6-2-u5·u6-e*-original.js`)를 읽기 전용으로 불러 같은 문장·그림 함수에 수만 바꿔 넣음(그림 양식이 보통 문항과 같음). 쉬움은 pool 10~12, 어려움은 pool 20~22로 `data-pool-index`.
