@@ -3,103 +3,83 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="개념부터 경시까지, 진단 근거를 개념 학습과 다음 연습으로 연결하는 G·MAP">
-  <title>G·MAP | 개념부터 경시까지</title>
+  <meta name="description" content="미국 수학 교과, 경시 기출문제와 보딩스쿨 학년별 학습 로드맵">
+  <title>G·MAP | 교과와 수학 경시</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./home.css?v=20261024-2">
   <link rel="stylesheet" href="./academy-ui.css">
-  <link rel="stylesheet" href="./shared/program-entry.css?v=20261123-2">
+  <link rel="stylesheet" href="./shared/boarding-brand.css?v=20261202-1">
+  <link rel="stylesheet" href="./shared/program-entry.css?v=20261202-1">
+  <script src="./shared/program-entry.js?v=20261202-1"></script>
 </head>
 <body class="academy-page page-home">
   <a class="skip-link" href="#main">본문으로 바로가기</a>
 
-  <header class="site-header">
-    <a class="brand" href="#top" aria-label="G·MAP home">
-      <span class="brand-mark" aria-hidden="true">G</span>
-      <span>G·<strong>MAP</strong></span>
-    </a>
-    <nav class="desktop-nav" aria-label="주요 탐색">
-      <a href="#start">학습 시작</a>
-      <a href="./learning-plan.html">학생 학습</a>
-      <a href="./boarding-roadmap.html?grade=7">학년별 성장 지도</a>
-      <a href="./learning-plan.html?audience=teacher#teacher-pack">교사 수업</a>
-      <a href="#goals">과정·경시</a>
-      <a href="#map">학년·영역</a>
-    </nav>
-    <div class="header-actions">
-      <nav class="language-entry" aria-label="Language">
-        <a href="./international.html?locale=en" lang="en">EN</a>
-        <a href="./international.html?locale=zh-Hans" lang="zh-Hans">中文</a>
+  <header class="entry-header">
+    <div class="entry-header-inner">
+      <a class="entry-brand" href="./index.html" data-entry-home aria-label="G·MAP"><span class="entry-brand-sign" aria-hidden="true"></span>G·MAP</a>
+      <nav class="entry-languages" aria-label="언어 선택" data-entry-languages>
+        <a href="./index.html" lang="ko" aria-current="page" aria-label="한국어">한국어</a>
+        <a href="./international.html?locale=en" lang="en" data-locale-link="en" aria-label="English">EN</a>
+        <a href="./international.html?locale=zh-Hans" lang="zh-Hans" data-locale-link="zh-Hans" aria-label="简体中文（新加坡）">中文</a>
       </nav>
-      <a class="role-shortcut" href="./learning-plan.html">학생용</a>
-      <a class="role-shortcut primary" href="./learning-plan.html?audience=teacher#teacher-pack">교사용</a>
+      <nav class="entry-tools" aria-label="학습 메뉴" data-entry-nav>
+        <a href="./boarding-roadmap.html?grade=7&amp;locale=ko#my-study" data-entry-study data-entry-copy="myStudy">내 공부</a>
+        <a href="./learning-plan.html?audience=teacher#teacher-pack" data-entry-copy="teacher">교사용</a>
+      </nav>
     </div>
   </header>
 
-  <nav class="mobile-quick-nav" aria-label="모바일 빠른 탐색">
-    <a href="#start">시작</a>
-    <a href="./learning-plan.html">학생 학습</a>
-    <a href="./learning-plan.html?audience=teacher#teacher-pack">교사 수업</a>
-    <a href="#goals">과정·경시</a>
-    <a href="#map">학년·영역</a>
-  </nav>
-
   <main id="main" tabindex="-1">
-    <section class="program-entry shell" id="top" aria-labelledby="program-choice-title">
-      <h1 id="program-choice-title">무엇을 공부할까요?</h1>
-      <p class="program-entry-intro">교과와 경시를 공부하고, 보딩 로드맵에서 순서를 정하세요.</p>
-      <nav aria-label="학습 과정 선택"><ul class="program-entry-list">
-        <li><a class="program-entry-link" data-program-entry="curriculum" href="./us-math.html?locale=ko"><span class="program-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/></svg></span><span class="program-entry-copy"><h2>U.S. Math Curriculum</h2><p>학년별 개념과 단원 학습</p></span><span class="program-entry-arrow" aria-hidden="true">›</span></a></li>
-        <li><a class="program-entry-link" data-program-entry="amc" href="./competition-paper-review.html?grade=7&amp;program=amc8"><span class="program-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v7a4 4 0 0 1-8 0zM8 6H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4M12 15v5m-4 0h8"/></svg></span><span class="program-entry-copy"><h2>AMC</h2><p>AMC 8 · 10 · 12 기출과 연습</p></span><span class="program-entry-arrow" aria-hidden="true">›</span></a></li>
-        <li><a class="program-entry-link" data-program-entry="aime" href="./competition-paper-review.html?grade=9&amp;program=aime"><span class="program-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 4v16m6-16v16M4 9h16M4 15h16"/></svg></span><span class="program-entry-copy"><h2>AIME</h2><p>정수형 기출과 풀이 연습</p></span><span class="program-entry-arrow" aria-hidden="true">›</span></a></li>
-        <li><a class="program-entry-link" data-program-entry="sasmo" href="./sasmo.html"><span class="program-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 3 6 6 1-4.5 4.5 1 6.5-5.5-3-5.5 3 1-6.5L3 10l6-1z"/></svg></span><span class="program-entry-copy"><h2>SASMO</h2><p>학년별 기출과 준비 학습</p></span><span class="program-entry-arrow" aria-hidden="true">›</span></a></li>
-        <li><a class="program-entry-link" data-program-entry="kangaroo" href="./competition-practice.html?program=kangaroo"><span class="program-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm13-1 4 4-4 4-4-4z"/></svg></span><span class="program-entry-copy"><h2>Math Kangaroo</h2><p>논리·도형·유형 연습</p></span><span class="program-entry-arrow" aria-hidden="true">›</span></a></li>
-        <li><a class="program-entry-link" data-program-entry="boarding" href="./boarding-roadmap.html?grade=7#grade-map"><span class="program-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="3"/><circle cx="19" cy="6" r="3"/><path d="M8 18h7a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h5"/></svg></span><span class="program-entry-copy"><h2>보딩 로드맵</h2><p>지나온 공부와 앞으로의 과정</p></span><span class="program-entry-arrow" aria-hidden="true">›</span></a></li>
-      </ul></nav>
+    <section class="program-entry" id="top" aria-labelledby="program-choice-title">
+      <h1 id="program-choice-title" data-entry-copy="title">무엇을 공부할까요?</h1>
+      <div class="entry-layout">
+        <div class="entry-index">
+          <a class="entry-curriculum" data-program-entry="curriculum" href="./us-math.html?locale=ko"><div class="entry-cover-copy"><h2>U.S. Math Curriculum</h2><p data-entry-copy="curriculumDescription">학년별 개념 수업과 단원 문제</p><span class="entry-action" data-entry-copy="curriculumAction">단원 고르기</span></div></a>
+          <section class="entry-papers" aria-labelledby="entry-papers-title">
+            <h2 id="entry-papers-title" data-entry-copy="papers">수학 경시</h2>
+            <ul>
+              <li><a class="entry-paper" data-program-entry="amc" href="./competition-paper-review.html?grade=7&amp;program=amc8"><h3>AMC</h3><p data-entry-copy="amcDescription">AMC 8 · 10 · 12 기출</p><span class="entry-chevron" aria-hidden="true"></span></a></li>
+              <li><a class="entry-paper" data-program-entry="aime" href="./competition-paper-review.html?grade=9&amp;program=aime"><h3>AIME</h3><p data-entry-copy="aimeDescription">정수 답을 쓰는 기출문제</p><span class="entry-chevron" aria-hidden="true"></span></a></li>
+              <li><a class="entry-paper" data-program-entry="sasmo" href="./sasmo.html"><h3>SASMO</h3><p data-entry-copy="sasmoDescription">학년별 기출과 연습</p><span class="entry-chevron" aria-hidden="true"></span></a></li>
+              <li><a class="entry-paper" data-program-entry="kangaroo" href="./competition-practice.html?program=kangaroo"><h3>Math Kangaroo</h3><p data-entry-copy="kangarooDescription">논리와 도형 문제 연습</p><span class="entry-chevron" aria-hidden="true"></span></a></li>
+            </ul>
+          </section>
+        </div>
+        <a class="entry-boarding" data-program-entry="boarding" href="./boarding-roadmap.html?grade=7#grade-map"><img class="entry-world" src="./assets/roadmap/mathematics-learning-world-gmap-v2.webp" width="1983" height="793" alt=""><div class="entry-cover-copy"><h2>보딩 로드맵</h2><p data-entry-copy="boardingDescription">학년별로 배운 단원과 다음 과정을 살펴보세요.</p><span class="entry-action" data-entry-copy="boardingAction">지도 펼치기</span></div></a>
+      </div>
     </section>
 
-    <section class="directory-intro shell" id="directory-details" aria-labelledby="page-title">
-      <div class="directory-copy">
-        <p class="eyebrow">G·MAP · 수학 학습 지도</p>
-        <h2 class="directory-secondary-title" id="page-title">학년별 수학 자료,<br><span>여기서 바로 찾으세요.</span></h2>
-        <p class="directory-lede">공개된 <strong>개념·워크북</strong>과 학년별 학습 경로를 한곳에서 볼 수 있어요. 진단과 자동 배정은 검수 중이에요.</p>
-        <ul class="hero-proof-list" aria-label="G·MAP 핵심 결과">
-          <li><b>01</b><span><strong>학년별 학습 경로</strong><small>학교 수학 · 선택 경시 · SAT를 구분해서 보기</small></span></li>
-          <li><b>02</b><span><strong>공개된 수업 자료</strong><small>개념 설명과 단원 워크북 바로 열기</small></span></li>
-          <li><b>03</b><span><strong>채점 결과 정리</strong><small>결과를 직접 입력하고 복습할 영역 찾기</small></span></li>
-        </ul>
-        <div class="hero-actions">
-          <a class="button button-primary" href="#start">학년 선택하고 시작하기 <span aria-hidden="true">→</span></a>
-          <a class="text-link" href="./boarding-roadmap.html?grade=7">보딩스쿨 학년 지도 보기 <span aria-hidden="true">↗</span></a>
-          <a class="text-link" href="./learning-plan.html?audience=teacher#teacher-pack">강사용 수업팩 보기 <span aria-hidden="true">↗</span></a>
+    <details class="entry-directory" id="directory-details">
+      <summary id="page-title"><span data-entry-copy="directory">학년·단원별 자료 찾기</span><span class="directory-expand" aria-hidden="true"></span></summary>
+    <section class="map-section" id="map" aria-labelledby="map-title">
+      <div class="shell">
+        <div class="directory-heading map-heading"><div><p class="eyebrow">03 · 스킬 지도</p><h2 id="map-title">학년별 수학 스킬</h2></div><p>학년을 고르면 단원과 공개 자료를 볼 수 있어요. 고등 수학은 ‘과정별 보기’에서 확인하세요.<a id="boarding-roadmap-link" href="./boarding-roadmap.html?grade=6">학년별 학습 경로 보기 →</a></p></div>
+        <div class="map-view-tabs" id="map-view-tabs" role="tablist" aria-label="학년, 영역 또는 과정으로 보기">
+          <button id="map-view-grade" type="button" role="tab" aria-controls="grade-directory" aria-selected="true" tabindex="0" data-map-view="grade">학년별 보기</button>
+          <button id="map-view-domain" type="button" role="tab" aria-controls="domain-directory" aria-selected="false" tabindex="-1" data-map-view="domain">영역별 보기</button>
+          <button id="map-view-course" type="button" role="tab" aria-controls="course-directory" aria-selected="false" tabindex="-1" data-map-view="course">과정별 보기</button>
         </div>
+        <section id="grade-directory" role="tabpanel" aria-labelledby="map-view-grade">
+          <div class="grade-tabs" id="grade-tabs" role="tablist" aria-label="미국 학년 선택"></div>
+          <div class="skill-map-card" id="skill-map-panel" role="tabpanel" aria-live="polite">
+            <div class="skill-map-head"><div><span class="grade-orbit" id="selected-grade">G6</span><div><p class="micro-label">선택한 학년</p><h3 id="grade-title">6학년 · 개념 10개 · 공개 워크북 6개</h3></div></div></div>
+            <div class="grade-reasoning-lanes" id="grade-reasoning-lanes" aria-label="학교 수학, 사고력 연습, 선택 경시"></div>
+            <div class="skill-rows" id="skill-rows"></div>
+            <p class="map-footnote" id="map-footnote">Grade 6 · 영역·단원 디렉터리</p>
+          </div>
+        </section>
+        <section id="domain-directory" role="tabpanel" aria-labelledby="map-view-domain" hidden>
+          <div class="domain-overview" id="domain-overview"></div>
+        </section>
+        <section id="course-directory" role="tabpanel" aria-labelledby="map-view-course" hidden>
+          <div class="course-directory-head"><div><p class="micro-label">과정별 보기</p><h3>지금 배우는 과목의 앞뒤를 확인하세요.</h3></div><p>Pre‑Algebra부터 Precalculus까지 필요한 선수 개념과 공개 자료를 볼 수 있어요. 실제 수업 순서는 학교마다 달라요.</p></div>
+          <div class="course-tabs" id="course-tabs" role="tablist" aria-label="수학 과정 선택"></div>
+          <article class="course-map-card" id="course-map-panel" role="tabpanel" aria-live="polite"></article>
+          <p class="course-sequence-note" id="course-sequence-note"></p>
+        </section>
+        <aside class="high-school-bridge" id="high-school-bridge" aria-labelledby="high-school-bridge-title"><div><p class="micro-label">고등 수학</p><h3 id="high-school-bridge-title">학교마다 과목 순서가 달라요.</h3><p>학교 수업표와 선수 개념을 확인한 뒤 다음 과목을 정해요.</p></div><ul aria-label="고등 수학 공통 개념 범주"><li>Number &amp; Quantity</li><li>Algebra</li><li>Functions</li><li>Modeling</li><li>Geometry</li><li>Statistics &amp; Probability</li></ul><div class="bridge-status"><span class="status-chip planned">과정 지도 공개</span><strong>선수 개념 → 지금 배우는 과목 → 다음 과목</strong></div></aside>
       </div>
-
-      <aside class="outcome-preview" aria-label="학습 계획 예시">
-        <div class="outcome-preview-head">
-          <div><p class="micro-label">예시 · 6학년</p><h2>학습 계획은 이렇게 보여요</h2></div>
-          <span>예시 데이터</span>
-        </div>
-        <div class="outcome-position">
-          <span>현재 과정</span>
-          <strong>Pre‑Algebra 준비</strong>
-          <small>학교 Grade 6 핵심 과정 · 교사 확인 전 예시</small>
-        </div>
-        <dl class="outcome-facts">
-          <div><dt>우선 약점</dt><dd>비와 비례 · 단위율 해석</dd></div>
-          <div><dt>학습 설계</dt><dd>8주 · 주 4일 · 하루 45분</dd></div>
-          <div><dt>오늘 분량</dt><dd>개념 12분 · 연습 8문항 · 확인 3문항</dd></div>
-        </dl>
-        <ol class="today-route" aria-label="오늘의 학습 예시">
-          <li><span>1</span><div><strong>개념</strong><small>비를 그림과 표로 연결하기</small></div><b>12분</b></li>
-          <li><span>2</span><div><strong>수업·연습</strong><small>따라 풀기 → 독립 문제</small></div><b>23분</b></li>
-          <li><span>3</span><div><strong>재확인</strong><small>새로운 표현의 확인 문제</small></div><b>10분</b></li>
-        </ol>
-        <div class="outcome-pack">
-          <p>한 번에 연결되는 자료</p>
-          <span>학생용 개념 교재</span><span>학생용 워크북</span><span>강사용 교안</span><span>숙제·재진단</span>
-        </div>
-      </aside>
     </section>
 
     <section class="start-workspace shell" id="start" aria-labelledby="role-choice-title">
@@ -208,43 +188,14 @@
       <article><span>03</span><div><p class="micro-label">검수 중</p><h2>진단 검수 상태</h2><p>6학년 42문항 진단과 자동 배정은 검수가 끝나기 전까지 사용할 수 없어요.</p></div><a class="text-link" href="./diagnostic.html">진단 검수 상태 보기 <span aria-hidden="true">→</span></a></article>
     </section>
 
-    <section class="map-section" id="map" aria-labelledby="map-title">
-      <div class="shell">
-        <div class="directory-heading map-heading"><div><p class="eyebrow">03 · 스킬 지도</p><h2 id="map-title">학년별 수학 스킬</h2></div><p>학년을 고르면 단원과 공개 자료를 볼 수 있어요. 고등 수학은 ‘과정별 보기’에서 확인하세요.<a id="boarding-roadmap-link" href="./boarding-roadmap.html?grade=6">학년별 학습 경로 보기 →</a></p></div>
-        <div class="map-view-tabs" id="map-view-tabs" role="tablist" aria-label="학년, 영역 또는 과정으로 보기">
-          <button id="map-view-grade" type="button" role="tab" aria-controls="grade-directory" aria-selected="true" tabindex="0" data-map-view="grade">학년별 보기</button>
-          <button id="map-view-domain" type="button" role="tab" aria-controls="domain-directory" aria-selected="false" tabindex="-1" data-map-view="domain">영역별 보기</button>
-          <button id="map-view-course" type="button" role="tab" aria-controls="course-directory" aria-selected="false" tabindex="-1" data-map-view="course">과정별 보기</button>
-        </div>
-        <section id="grade-directory" role="tabpanel" aria-labelledby="map-view-grade">
-          <div class="grade-tabs" id="grade-tabs" role="tablist" aria-label="미국 학년 선택"></div>
-          <div class="skill-map-card" id="skill-map-panel" role="tabpanel" aria-live="polite">
-            <div class="skill-map-head"><div><span class="grade-orbit" id="selected-grade">G6</span><div><p class="micro-label">선택한 학년</p><h3 id="grade-title">6학년 · 개념 10개 · 공개 워크북 6개</h3></div></div></div>
-            <div class="grade-reasoning-lanes" id="grade-reasoning-lanes" aria-label="학교 수학, 사고력 연습, 선택 경시"></div>
-            <div class="skill-rows" id="skill-rows"></div>
-            <p class="map-footnote" id="map-footnote">Grade 6 · 영역·단원 디렉터리</p>
-          </div>
-        </section>
-        <section id="domain-directory" role="tabpanel" aria-labelledby="map-view-domain" hidden>
-          <div class="domain-overview" id="domain-overview"></div>
-        </section>
-        <section id="course-directory" role="tabpanel" aria-labelledby="map-view-course" hidden>
-          <div class="course-directory-head"><div><p class="micro-label">과정별 보기</p><h3>지금 배우는 과목의 앞뒤를 확인하세요.</h3></div><p>Pre‑Algebra부터 Precalculus까지 필요한 선수 개념과 공개 자료를 볼 수 있어요. 실제 수업 순서는 학교마다 달라요.</p></div>
-          <div class="course-tabs" id="course-tabs" role="tablist" aria-label="수학 과정 선택"></div>
-          <article class="course-map-card" id="course-map-panel" role="tabpanel" aria-live="polite"></article>
-          <p class="course-sequence-note" id="course-sequence-note"></p>
-        </section>
-        <aside class="high-school-bridge" id="high-school-bridge" aria-labelledby="high-school-bridge-title"><div><p class="micro-label">고등 수학</p><h3 id="high-school-bridge-title">학교마다 과목 순서가 달라요.</h3><p>학교 수업표와 선수 개념을 확인한 뒤 다음 과목을 정해요.</p></div><ul aria-label="고등 수학 공통 개념 범주"><li>Number &amp; Quantity</li><li>Algebra</li><li>Functions</li><li>Modeling</li><li>Geometry</li><li>Statistics &amp; Probability</li></ul><div class="bridge-status"><span class="status-chip planned">과정 지도 공개</span><strong>선수 개념 → 지금 배우는 과목 → 다음 과목</strong></div></aside>
-      </div>
-    </section>
-
     <details class="availability shell" id="availability">
       <summary><span><b id="availability-title">현재 공개·준비 범위</b><small>운영 상태와 잠금 항목 보기</small></span><i aria-hidden="true">＋</i></summary>
       <div class="availability-grid"><article><span class="status-chip public">공개</span><strong>6학년 개념 학습 10개 · 공개 단원 워크북 6개 · K–8 94개 앵커 구조</strong></article><article><span class="status-chip metadata">원본 확인형</span><strong>SASMO 2019 Grade 6은 사용자가 선택한 원본 PDF의 파일 지문을 확인한 뒤 25문항 그대로 풉니다.</strong></article><article><span class="status-chip locked">운영 잠금</span><strong>합성 SASMO 10유형과 Grade 6 진단 42문항의 자동 배정은 원본·영역 검수 완료 전까지 사용하지 않습니다.</strong></article><article><span class="status-chip metadata">다음 구현</span><strong>원본문항별 영역·오답 근거 검수 · 개념 클리닉 · 원본 연결 워크북 · 교사용 배정</strong></article></div>
     </details>
+    </details>
   </main>
 
-  <footer class="site-footer"><span>G·MAP · 개념부터 경시까지 · 비수익 교육 프로젝트</span><span><a href="./catalog.html">교과·문제은행</a> · <a href="./sasmo.html">SASMO 준비실</a> · 2026-08-29</span></footer>
+  <footer class="entry-footer"><span>G·MAP</span><a href="./catalog.html?locale=ko&amp;role=student">교과 자료실</a></footer>
 
   <script src="./shared/program-contract.js"></script>
   <script src="./shared/program-catalog.js?v=20261102-2"></script>
@@ -257,6 +208,5 @@
   <script src="./competition/k8-competition-profiles.js?v=20261103-2"></script>
   <script src="./competition/official-original-links.js"></script>
   <script src="./home.js?v=20261104-1"></script>
-  <script src="./shared/program-entry.js?v=20261123-1"></script>
 </body>
 </html>

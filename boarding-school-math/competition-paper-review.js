@@ -212,7 +212,9 @@
       else url.searchParams.delete("population");
     } else { url.searchParams.delete("year"); url.searchParams.delete("form"); url.searchParams.delete("population"); }
     history.replaceState(null, "", url);
-    $("back-to-roadmap").href = `./boarding-roadmap.html?grade=${grade}${programId ? `&program=${encodeURIComponent(programId)}` : ""}`;
+    const gradeMap = `./boarding-roadmap.html?grade=${grade}${programId ? `&program=${encodeURIComponent(programId)}` : ""}#grade-map`;
+    $("review-grade-map-link").href = gradeMap;
+    $("back-to-roadmap").href = gradeMap;
   }
   function resetReport(message) {
     clearAlert("paper-error");
