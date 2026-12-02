@@ -1,0 +1,26 @@
+/* Keep the new surface-area variants neutral in the worksheet and answer viewer. */
+.source61-surface-e1-diagram[data-r06-figure] text {
+  fill: #222;
+  stroke: #fff;
+}
+
+.source61-surface-e1-diagram[data-r06-figure] :is(.source61-surface-e1-face, .source61-surface-e1-tunnel-face, .source61-surface-e1-grid-line) {
+  stroke: #282828;
+}
+
+.source61-surface-e1-diagram[data-r06-figure] :is([data-visual-element="top-face"], .source61-surface-e1-tunnel-face.top) {
+  fill: #efefef;
+}
+
+.source61-surface-e1-diagram[data-r06-figure] :is([data-visual-element="front-face"], .source61-surface-e1-tunnel-face.front) {
+  fill: #d4d4d4;
+}
+
+.source61-surface-e1-diagram[data-r06-figure] :is([data-visual-element="side-face"], .source61-surface-e1-tunnel-face.side) {
+  fill: #ababab;
+}
+
+.source61-surface-e1-diagram[data-r06-figure] .source61-surface-e1-hole {
+  fill: #555;
+  stroke: #fff;
+}
