@@ -24,6 +24,13 @@
       aliases: []
     },
     {
+      id: "middle11-transfer",
+      label: "중1-1 편입 연습",
+      targetStage: "middle",
+      admissionKind: "transfer",
+      aliases: []
+    },
+    {
       id: "common-math-entry",
       label: "공통수학 입학",
       targetStage: "high",
@@ -78,6 +85,15 @@
       terminalUnit: { course: "중2-1", unit: "일차함수" },
       evidenceStatus: "observed",
       evidenceRefs: ["USER:DP-MIDDLE-CLASS-SCOPE-2026-08-27"]
+    },
+    {
+      id: "DP:middle11-transfer",
+      programCode: "DP",
+      trackId: "middle11-transfer",
+      scopeKey: "middle1-1-practice",
+      scopeLabel: "연습 범위 · 중1-1 소인수분해~일차방정식 활용 · S형 3회는 정비례·반비례 포함",
+      evidenceStatus: "verified",
+      evidenceRefs: ["EXAM:dp-11-a-transfer-r02", "EXAM:dp-11-s-transfer-r02", "EXAM:dp-11-a-transfer-r03", "EXAM:dp-11-s-transfer-r03"]
     },
     {
       id: "DP:common-math-entry",
@@ -171,10 +187,10 @@
     { examId: "sm-common2-basic-r03", programCode: "SM", trackId: "common-math-entry", scopeKey: "common-math-sample", scopeLabel: "공통수학2 샘플 3회 범위" },
     { examId: "dp-11-a-entry-r01", programCode: "DP", trackId: "middle-entry" },
     { examId: "dp-11-s-entry-r01", programCode: "DP", trackId: "middle-entry" },
-    { examId: "dp-11-a-transfer-r02", programCode: "DP", trackId: "middle-transfer" },
-    { examId: "dp-11-s-transfer-r02", programCode: "DP", trackId: "middle-transfer" },
-    { examId: "dp-11-a-transfer-r03", programCode: "DP", trackId: "middle-transfer" },
-    { examId: "dp-11-s-transfer-r03", programCode: "DP", trackId: "middle-transfer" },
+    { examId: "dp-11-a-transfer-r02", programCode: "DP", trackId: "middle11-transfer" },
+    { examId: "dp-11-s-transfer-r02", programCode: "DP", trackId: "middle11-transfer" },
+    { examId: "dp-11-a-transfer-r03", programCode: "DP", trackId: "middle11-transfer" },
+    { examId: "dp-11-s-transfer-r03", programCode: "DP", trackId: "middle11-transfer" },
     { examId: "dp-11-a-entry-r02", programCode: "DP", trackId: "middle-entry" },
     { examId: "dp-11-s-entry-r02", programCode: "DP", trackId: "middle-entry" },
     { examId: "dp-11-a-entry-r03", programCode: "DP", trackId: "middle-entry" },
