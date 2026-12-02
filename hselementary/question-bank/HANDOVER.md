@@ -1,3 +1,11 @@
+## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job18(+job25): 5-2 심화 소수의 곱셈·평균과 가능성 31유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
+
+- `source-difficulty-job18.js`: 31유형 — 소수의 곱셈 6(`5-2-u4-practice-6·7·8·9-original`, `5-2-u4-t1-5`, `5-2-u4-t2-7`) + 평균과 가능성 25(`practice-58·6·60·61·62·63·64·7·8·9`, `t1`·`t1-2`~`t1-5`, `t2-2`·`t2-3`, `t3-2`, `t4`·`t4-2`~`t4-5`; 어려움만 있는 2유형 `practice-59`·`t3-3`, 쉬움 쪽은 사람 수를 줄이면 3명 한 가지뿐이라 서로 다른 답 3개 불가) = 180문항. 보통은 그대로.
+- 분류표 문항 수가 3이 아니라 뺀 유형: 소수의 곱셈 `practice-53`·`practice-54`·`t2-10`(1), `t1-3`·`t1-8`·`t1-9`·`t2-4`·`t2-6`(4) / 평균과 가능성 `t1-6`·`t2`·`t2-4`·`t2-5`·`t2-6`·`t3`·`t4-6`(4). 초안 코드는 `scratchpad/diff-job18/p1.py~p3.py`.
+- `t4-4`·`t2-2`·`t4-5`는 원문처럼 숨은 span(`data-average-probability-kind`)을 남김. 가위바위보 `practice-60` 어려움 3·4명 문항에는 비기는 조건을 밝힘("모두 같은 모양이거나 가위, 바위, 보가 모두 나오면 비깁니다"). `practice-60` 쉬움은 모양 두 가지로 줄임.
+- 검산: 180문항 python 독립 계산(분수·완전 탐색). 글자 겹침 검사 내 유형 0건(practice-9 viewBox·라벨 보정).
+- 확인: gencheck(vcMismatch 0)·runtime-availability·fixed-pool-selection·4-1 실력 감사 통과.
+
 ## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job17: 5-2 심화 소수의 곱셈 69유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
 
 - `source-difficulty-job17.js`: 69유형 × (쉬움 3 + 어려움 3) = 414문항 — 5-2 심화 소수의 곱셈 연습·예제(`5-2-u4-…`). 보통은 그대로. 분류표 문항 수가 1인 `5-2-u4-practice-29-part2-consistent-similar`는 제외.
