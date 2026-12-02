@@ -36,10 +36,10 @@ test("the public H1 R1 scope stays historical while the current H1 course and ne
  assert.notEqual(rows.find(x=>x.id==="dg-pre-high1-r01").scope,rows.find(x=>x.id==="dg-pre-high1-r04").scope);
 });
 test("final3 revision is shared by changed imports and the four public promo login links",()=>{
- const version="dolpa-entry-20261203-v1";
+ const version="dp-as-labels-20261203-v2";
  for(const rel of ["promo/index.html","public/exam-entry.html"]){
   const html=read(rel);for(const name of ["available-mocks","course-navigation"]){const match=html.match(new RegExp(name+"\\.js\\?v=([^\" ]+)"));assert.equal(match?.[1],version);}
  }
- const promo=read("promo/index.html");assert.equal((promo.match(/login\.html\?v=dolpa-entry-20261203-v1/g)||[]).length,4);
+ const promo=read("promo/index.html");assert.equal((promo.match(/login\.html\?v=dp-as-labels-20261203-v2/g)||[]).length,4);
  for(const rel of ["data/available-mocks.js","promo/index.html","public/exam-entry.html"])assert.doesNotMatch(read(rel),/private-work|bank-private|storage-objects|file_uri|access_token|service_role|\/Users\//);
 });
