@@ -1,3 +1,8 @@
+## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job16: 5-2 심화 2단원 30유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
+
+- `source-difficulty-job16.js`: 30유형 × (쉬움·어려움 각 `verifiedVariantCount`개 — 앱이 문항 수를 분류표와 맞춰 봄) — 5-2 심화 2단원(`5-2-u2-practice-63~66-original`, `5-2-u2-t4`, `5-2-u2-t4-2` 등). 보통은 그대로. 일꾼이 사용 한도로 중단됐으나 30유형이 모두 들어 있고 검산 통과.
+- 검산: 244문항 python 독립 계산(`scratchpad/diff-job16/verify.py`, bad 0). 글자 겹침 검사 내 유형 0건.
+- 확인: gencheck(vcMismatch 0)·runtime-availability·fixed-pool-selection·4-1 실력 감사 통과.
 ## 2026-12-02 — 난이도별 쉬움·어려움 문항 묶음 job11: 5-1 심화 27유형 (Claude Code / Sonnet 5.5 하위 작업, Mac)
 
 - `source-difficulty-job11.js`: 27유형 × (쉬움 3 + 어려움 3) = 162문항 — 5-1 심화(`5-1-u6-t2-…`, `5-1-u6-t4-…`, `5-1-u1-t2-8`, `5-1-u1-t3-3` 등). 보통은 그대로. 일꾼이 사용 한도로 중단돼 끝낸 유형만 반영.
