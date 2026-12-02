@@ -6,7 +6,8 @@ const origin=process.env.HSE_AUDIT_ORIGIN||"http://127.0.0.1:8932",q=api.build(0
 assert.equal((154*73-70*26)/100,94.22);assert.equal(((154-70)*26+154*(73-26))/100,94.22);
 assert.equal(q.answer,"94.22cm²");assert.match(whole.answer,/13\.208.*94\.22/);
 for(const text of ["M218 30 H302 V56 H372 V103 H218 Z","7.3cm","2.6cm","7cm","15.4cm"])assert(q.prompt.includes(text)&&whole.prompt.includes(text));
-assert.equal(api.build(1),null);
+// 변형 문항(pool 1·2) 추가: 고정 문항은 3개(원문 + 변형 2), 그 밖의 번호는 없음
+assert.equal(api.build(3),null);assert.equal(q.verifiedVariantCount,3);assert.notEqual(api.build(1).answer,q.answer);assert.notEqual(api.build(2).answer,api.build(1).answer);
 (async()=>{const browser=await chromium.launch({headless:true});try{
  for(const width of [1280,375]){
   const context=await browser.newContext({viewport:{width,height:1000},serviceWorkers:"block"});await context.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());await context.addInitScript(()=>{window.print=()=>{};});
