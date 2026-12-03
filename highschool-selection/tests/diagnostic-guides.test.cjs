@@ -69,6 +69,9 @@ test('소단원에 중복 기재된 풀이 유형은 교과 소단원 아래 그
     '근호를 포함한 식의 계산','분모의 유리화와 세 수의 대소 비교']);
   assert.equal(pathFor({gradeBand:'중등',majorUnit:'기하',detailType:'복합 조건 비교'}).term,'');
   assert.equal(pathFor({gradeBand:'고1',detailType:'두 행렬의 곱'},{}).term,'고1 1학기 · 공통수학1');
+  const linked=pathFor({gradeBand:'중2',semester:'1학기',majorUnit:'연립일차방정식 인접 확장',
+    detailType:'경우 나누기와 최댓값·최솟값'},{id:'sh-selection-r01'});
+  assert.equal(linked.minor,'연립일차방정식');
 });
 
 test('a Hwangso equation is coached as an equation even when the broad domain includes probability', () => {

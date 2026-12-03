@@ -166,6 +166,12 @@
     '정수와 유리수':'정수와 유리수의 뜻과 성질 적용하기',
     '일차방정식의 활용':'조건을 일차방정식으로 나타내어 해결하기'
   };
+  const explicitSubunits = [
+    [/^연립일차방정식(?: 인접 확장)?$/, '중2 1학기','연립일차방정식'],
+    [/^일차부등식(?: 인접 확장)?$/, '중2 1학기','일차부등식과 그 활용'],
+    [/^유리수와 순환소수(?: 인접 확장)?$/, '중2 1학기','유리수와 순환소수'],
+    [/^일차방정식의 활용(?:·각| 인접 확장)?$/, '중1 1학기','일차방정식의 활용']
+  ];
   const unitAnchors = [
     [/^도형의 닮음[ ·과인접확장]*$/, '중2 2학기','도형의 닮음과 피타고라스 정리'],
     [/^원의 성질[ ·인접확장]*$/, '중3 2학기','원의 성질'],
@@ -205,7 +211,9 @@
     const scores=subjects.map(([term,unit,sub,match])=>{
       const anchored=anchor?.[1]===term&&anchor?.[2]===unit;
       const exactUnit=anchored||major&&compact(major)===compact(unit);
-      const exactSub=[major,minor].some(v=>v&&compact(v)===compact(sub));
+      const declared=explicitSubunits.some(([pattern,placement,name])=>
+        placement===term&&name===sub&&pattern.test(major)&&(!sourceTerms.length||sourceTerms.includes(term)));
+      const exactSub=declared||[major,minor].some(v=>v&&compact(v)===compact(sub));
       const explicitSubject=term.startsWith('고1')&&[grade,semester,major].some(label=>label.includes(term.split(' · ')[1]));
       const minorSignal=match.test(minor)&&minor!==major&&minor!==detail;
       const specific=match.test(detail);
@@ -213,7 +221,7 @@
       const majorSignal=match.test(major);
       const narrowEvidence=exactSub||minorSignal||specific||majorSignal||direct;
       const scope=sourceTerms.includes(term)?8:grades.some(value=>term.startsWith(value+' '))?4:0;
-      const score=(exactUnit?12:0)+(exactSub?9:0)+(minorSignal?9:0)+(specific?13:0)+(majorSignal?7:0)+(explicitSubject?8:0)+(anchored?8:0)+(direct?12:0)+scope;
+      const score=(exactUnit?12:0)+(exactSub?9:0)+(minorSignal?9:0)+(specific?13:0)+(majorSignal?7:0)+(explicitSubject?8:0)+(anchored?8:0)+(direct?12:0)+(declared?8:0)+scope;
       return {term,major:unit,minor:sub,score,narrowEvidence,exactUnit};
     }).filter(row=>row.narrowEvidence||row.exactUnit);
     scores.sort((a,b)=>b.score-a.score);
