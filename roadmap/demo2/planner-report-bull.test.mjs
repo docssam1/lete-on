@@ -41,7 +41,9 @@ test('Selection based on current course even for a young learner',()=>{
  const m=example();m.preparation.course='mid';
  m.mathScopes={school:{stage:'중등 3-2',status:'done'}};
  assert.match(render(m),/지금 · 고등과정 선발/);
- assert.doesNotMatch(render(m),/초2 여름|초5·6/);
+ assert.match(render(m),/초2 여름/);
+ assert.match(render(m),/모의고사 2개월/);
+ assert.doesNotMatch(render(m),/초5·6/);
  assert.match(render(m),/공통수학1 시작반/);
 });
 test('Compare admission outcomes first; selection shows one path from the plan month without changing books',()=>{
