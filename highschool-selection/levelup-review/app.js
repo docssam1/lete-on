@@ -30,7 +30,7 @@
     cdot: '·', angle: '∠', circ: '°', cdots: '⋯', ldots: '…', star: '⋆', parallel: '∥',
     perp: '⊥', pm: '±', in: '∈', pi: 'π', theta: 'θ', alpha: 'α', beta: 'β', omega: 'ω', ell: 'ℓ',
     triangle: '△', square: '□', cong: '≅', equiv: '≡', sim: '∼', to: '→', mid: '∣', prime: '′',
-    cap: '∩', vee: '∨', wedge: '∧', gcd: 'gcd ',
+    cap: '∩', vee: '∨', wedge: '∧', gcd: 'gcd ', langle: '⟨', rangle: '⟩',
     cos: 'cos ', sin: 'sin ', tan: 'tan ', det: 'det ', deg: 'deg ', max: 'max ', min: 'min ',
     left: '', right: '', displaystyle: '', quad: '  ',
   };
