@@ -12,17 +12,17 @@
       <div class="lab-wrap lab-header-inner">
         <div class="lab-title">
           <span class="gfield-chip">GFIELD</span>
-          <h1>지오메트리 랩</h1>
-          <p class="lab-sub">GEOMETRY LAB — 기하 사고력 문제은행</p>
+          <h1 id="labTitle">지오메트리 랩</h1>
+          <p class="lab-sub" id="labSubtitle">GEOMETRY LAB — 기하 사고력 문제은행</p>
         </div>
-        <a class="lab-back" href="../world-map/index.html">← 지오메트리 월드</a>
+        <a class="lab-back" id="labBack" href="../world-map/index.html">← 지오메트리 월드</a>
       </div>
     </header>
 
     <main class="lab-wrap">
       <section class="lab-section lab-card" id="builder" aria-labelledby="builderTitle">
         <h2 id="builderTitle">학습지 만들기</h2>
-        <p class="section-note">먼저 영역을 고른 뒤, 화면에 나타나는 설정만 차례로 선택하세요. 서로 다른 인쇄 엔진은 한 번에 한 학습지씩 열립니다.</p>
+        <p class="section-note" id="builderNote">먼저 영역을 고른 뒤, 화면에 나타나는 설정만 차례로 선택하세요. 서로 다른 인쇄 엔진은 한 번에 한 학습지씩 열립니다.</p>
 
         <!-- 데스크톱(1100px 이상)에서는 이 안의 필드들이 왼쪽 열로, 미리보기
              패널만 오른쪽 열로 옮겨져 값을 바꾸는 동안 스크롤 없이 결과를
@@ -109,7 +109,7 @@
       <div class="lab-wrap lab-footer-inner">
         <span class="gfield-chip">GFIELD</span>
         <strong>DOCSSAM'S MATH LAB</strong>
-        <span class="lab-footer-note">지오메트리 랩 · 기하 사고력 문제은행</span>
+        <span class="lab-footer-note" id="labFooterNote">지오메트리 랩 · 기하 사고력 문제은행</span>
       </div>
     </footer>
 
@@ -125,6 +125,6 @@
     <script src="../worksheet/taxonomy.js?v=20260927a"></script>
     <script src="../worksheet/render.js?v=20261002a"></script>
     <script src="../worksheet/card.js?v=20260829g"></script>
-    <script type="module" src="./app.js?v=lab-studio-15"></script>
+    <script type="module" src="./app.js?v=lab-studio-16"></script>
   </body>
 </html>

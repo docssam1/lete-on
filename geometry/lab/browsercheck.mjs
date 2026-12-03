@@ -348,6 +348,21 @@ try {
     await page.screenshot({ path: `${out}/lab-solid-${width}.png`, fullPage: true });
     layouts += 1;
   }
+  await page.goto(`${base}/geometry/cube-town/`, { waitUntil: "domcontentloaded" });
+  await page.getByRole("link", { name: "쌓기나무 학습지", exact: true }).click();
+  await page.waitForURL("**/lab/?scope=cube");
+  await page.getByRole("heading", { name: "쌓기나무 학습지", exact: true }).waitFor();
+  assert.equal(await page.locator("#domainField").isVisible(), false);
+  assert.equal(await page.locator(".domain-btn").count(), 0);
+  assert.equal(await page.locator('.type-card[data-studio], .type-card[data-fold]').count(), 0);
+  assert.equal(await page.locator("#labBack").getAttribute("href"), "../cube-town/");
+  await page.locator('.stage-badge[data-level="ALL"]').click();
+  for (const [code, game] of [["CB", "copy-mixed"], ["CH", "count-heights"], ["TV", "three-views"]]) {
+    await page.locator(`.type-card[data-book="${code}"]`).click();
+    const link = new URL(await page.locator("#buildBtn").getAttribute("href"), labUrl);
+    assert(link.pathname.endsWith("/cube-town/print.html"));
+    assert.equal(link.searchParams.get("game"), game);
+  }
   await context.close();
 
   if (base.includes("127.0.0.1") || base.includes("localhost")) {
@@ -372,6 +387,7 @@ try {
     standaloneWorksheets: links,
     targetLoads,
     responsiveLayouts: layouts,
+    cubeScopedWorksheetPacks: 3,
     maxSelectableQuestions: 20,
     learner_stage: "초등 도형 · 통합 문제은행 탐색과 학습지 만들기",
     learnerFit: {

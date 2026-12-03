@@ -1,0 +1,110 @@
+import assert from "node:assert/strict";
+import { pathToFileURL } from "node:url";
+
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE
+  ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : "playwright");
+const base = (process.env.GFIELD_BASE_URL || "http://127.0.0.1:8774").replace(/\/$/, "");
+const browser = await chromium.launch({ headless: true });
+const errors = [];
+
+async function open({ level = 1, problemIndex = 0, touch = false } = {}) {
+  const context = await browser.newContext({
+    serviceWorkers: "block",
+    viewport: touch ? { width: 844, height: 390 } : { width: 1180, height: 790 },
+    hasTouch: touch,
+    isMobile: touch
+  });
+  await context.addInitScript(({ level, problemIndex }) => {
+    localStorage.setItem("gfield-language", "ko");
+    localStorage.setItem("gfield-audio-muted", "true");
+    localStorage.setItem("gfield-profile", JSON.stringify({
+      progress: { copyBuild: { levelIndex: level - 1, problemIndex } }
+    }));
+  }, { level, problemIndex });
+  const page = await context.newPage();
+  page.setDefaultTimeout(15000);
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto(`${base}/geometry/games/copy-build/?level=${level}`, { waitUntil: "domcontentloaded" });
+  const canvas = page.locator("#buildCanvas canvas");
+  await canvas.waitFor();
+  await page.locator("#viewTop")[touch ? "tap" : "click"]();
+  const box = await canvas.boundingBox();
+  return { context, page, canvas, center: { x: box.x + box.width / 2, y: box.y + box.height / 2 } };
+}
+
+async function stock(page) {
+  return Number((await page.locator("#woodPileCount").textContent()).slice(1));
+}
+
+try {
+  const wood = await open();
+  const { page, center } = wood;
+  assert.match(await page.locator("#guideMessage").textContent(), /칸을 눌러/);
+  assert.equal(await stock(page), 4);
+  assert.equal(await page.locator(".pile-cubes > span:not([hidden])").count(), 4);
+  const boardBefore = await wood.canvas.screenshot();
+  await page.mouse.click(center.x, center.y);
+  assert.equal(await stock(page), 3);
+  assert.equal(await page.locator(".pile-cubes > span:not([hidden])").count(), 3);
+  assert.notDeepEqual(await wood.canvas.screenshot(), boardBefore, "renderer did not show the newly placed cube");
+  await page.mouse.click(center.x, center.y);
+  assert.equal(await stock(page), 2, "tap on an occupied cell must stack, not start a drag");
+
+  const pile = await page.locator("#cubePile").boundingBox();
+  await page.mouse.move(center.x, center.y);
+  await page.mouse.down();
+  await page.mouse.move(pile.x + pile.width / 2, pile.y + pile.height / 2, { steps: 6 });
+  await page.mouse.up();
+  assert.equal(await stock(page), 3, "returning the top cube restores one item");
+
+  for (let i = 0; i < 4; i += 1) await page.mouse.click(center.x, center.y);
+  assert.equal(await stock(page), 0, "extra taps must not consume nonexistent cubes");
+  assert.equal(await page.locator(".pile-cubes > span:not([hidden])").count(), 0);
+  assert.equal(await page.evaluate(() => localStorage.getItem("gfield-rewarded-games")), null);
+  await page.locator("#resetBuild").click();
+  assert.equal(await stock(page), 4, "clearing the board restores the tray");
+  await wood.context.close();
+
+  const color = await open({ touch: true, problemIndex: 5 });
+  const colorButtons = color.page.locator("#colorTray button:not([hidden])");
+  const inventoryBefore = await colorButtons.allTextContents();
+  assert.equal(await color.page.locator("#colorTray button.active").count(), 0);
+  await color.page.touchscreen.tap(color.center.x, color.center.y);
+  assert.deepEqual(await colorButtons.allTextContents(), inventoryBefore, "color tap requires a selection");
+  const button = colorButtons.last();
+  const colorKey = await button.getAttribute("data-cube-color");
+  const count = color.page.locator(`#colorTray button[data-cube-color="${colorKey}"] strong`);
+  const startingColor = Number((await count.textContent()).slice(1));
+  assert(startingColor > 0);
+  await button.tap();
+  assert.equal(await button.getAttribute("aria-pressed"), "true");
+  assert.equal(Number((await count.textContent()).slice(1)), startingColor, "selection does not debit stock");
+  await color.page.touchscreen.tap(color.center.x, color.center.y);
+  assert.equal(Number((await count.textContent()).slice(1)), startingColor - 1, "first touch uses exactly one selected color");
+  await color.context.close();
+
+  const levelTwo = await open({ level: 2 });
+  const start = await stock(levelTwo.page);
+  await levelTwo.page.mouse.click(levelTwo.center.x, levelTwo.center.y);
+  assert.equal(await stock(levelTwo.page), start, "level 2 must still require the tray");
+  await levelTwo.context.close();
+
+  const colorDrag = await open({ level: 2, problemIndex: 5 });
+  const dragButton = colorDrag.page.locator("#colorTray button:not([hidden])").first();
+  const dragKey = await dragButton.getAttribute("data-cube-color");
+  const dragCount = colorDrag.page.locator(`#colorTray button[data-cube-color="${dragKey}"] strong`);
+  const beforeDrag = Number((await dragCount.textContent()).slice(1));
+  const trayBox = await dragButton.boundingBox();
+  const mouse = colorDrag.page.mouse;
+  await mouse.move(trayBox.x + trayBox.width / 2, trayBox.y + trayBox.height / 2);
+  await mouse.down();
+  await mouse.move(colorDrag.center.x, colorDrag.center.y, { steps: 10 });
+  await mouse.up();
+  assert.equal(Number((await dragCount.textContent()).slice(1)), beforeDrag - 1, "color drag still places one cube");
+  await colorDrag.context.close();
+
+  assert.deepEqual(errors, []);
+  console.log("Level 1 wood taps and stock, explicit color selection and touch, color dragging and Level 2 wood guard verified.");
+} finally {
+  await browser.close();
+}
