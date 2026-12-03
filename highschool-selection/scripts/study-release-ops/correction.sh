@@ -8,11 +8,11 @@ management="https://api.supabase.com/v1/projects/$project/functions/highselect-c
 base="https://$project.supabase.co/functions/v1/"
 tmp=$(mktemp -d "$RUNNER_TEMP/study-board-fix.XXXXXXXX")
 trap 'rm -rf "$tmp"' EXIT
-expected='1494964367d26d55f5a3b1955bcc52add1c4598b0bc76009ece8f0df99d20366'
-payload_sha='ec24f4d80ebb4bd84aab02e8eacee816dc7ee357e8c6898720fa51b51f54963b'
+expected='3ac8df05c2a38f683a1d6cfe71a8bbe056e824f5d4fab674d4bede189f546fbf'
+payload_sha='6d50c6f5a2cfa97d4ae29a95d65084c4a3eb63ee39110563c79d961efbf13620'
 [[ "$DRAFT_ID" =~ ^[0-9]+$ && "$ASSET_ID" =~ ^[0-9]+$ && "$ENCRYPTED_SHA" =~ ^[0-9a-f]{64}$ ]]
 get_meta() { curl -fsS --max-time 25 -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$management" -o "$tmp/meta.json"; }
-guard() { get_meta; jq -e --arg hash "$expected" '.version==9 and .status=="ACTIVE" and .verify_jwt==false and .ezbr_sha256==$hash' "$tmp/meta.json" >/dev/null; }
+guard() { get_meta; jq -e --arg hash "$expected" '.version==10 and .status=="ACTIVE" and .verify_jwt==false and .ezbr_sha256==$hash' "$tmp/meta.json" >/dev/null; }
 status() { curl -fsS --max-time 20 "${base}highselect-exams?action=status" | jq -cS .; }
 deploy() { supabase functions deploy highselect-catalog --project-ref "$project" --workdir "$1" --use-docker --no-verify-jwt; }
 guard
@@ -31,7 +31,7 @@ node "$ops/merge-correction.mjs" "$tmp"
 guard
 deploy "$tmp/stage"
 get_meta
-jq -e '.version>9 and .status=="ACTIVE" and .verify_jwt==false' "$tmp/meta.json" >/dev/null
+jq -e '.version>10 and .status=="ACTIVE" and .verify_jwt==false' "$tmp/meta.json" >/dev/null
 released=$(jq -er '.ezbr_sha256' "$tmp/meta.json")
 for i in 1 2 3 4; do
  if cmp -s "$tmp/public-before.json" <(status) && node "$ops/correction-smoke.mjs"; then

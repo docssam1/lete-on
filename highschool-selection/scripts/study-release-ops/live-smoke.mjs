@@ -102,7 +102,7 @@ export async function runWithStudents(browserCheck, sampleId='sh-selection-r01')
       assert([400,401,403,404].includes(denied.status),'Private objects must reject direct browser access.');
     }
     console.log('Live permission, 70 round lists, protected storage, detail, and saved wrong-answer review verified.');
-    if(browserCheck) await browserCheck({origin,token:restricted,id:result.id,sample});
+    if(browserCheck) await browserCheck({origin,token:restricted,allToken:all,id:result.id,sample});
   } finally {
     for (const id of students) {
       for (const table of ['highselect_attempts','highselect_sessions']) {

@@ -1,37 +1,41 @@
 import assert from 'node:assert/strict';
 import {runWithStudents} from './live-smoke.mjs';
 
-for (const [exam, number] of [['sh-selection-r01',26],['dp-11-s-transfer-r03',30]]) {
- await runWithStudents(async ({origin,token,sample})=>{
-  assert.equal(sample.id,exam);
-  const base='https://fgahqumaldheqettmvqg.supabase.co/functions/v1/';
-  const headers={Origin:origin,Authorization:'Bearer '+token,
-    apikey:'sb_publishable_OsjJG92BLMaZrc2jTClt0g_ecdTtf_I','Content-Type':'application/json'};
-  const responses=Array(sample.questionCount).fill('');
-  responses[number-1]='X';
+const groups={
+ 'dp-common1-r04':[27],
+ 'ed-common1-basic-r02':[22],
+ 'ed-middle1-authored-r03':[14,27],
+ 'ed-middle1-authored-r04':[3,11,27,29],
+};
+
+await runWithStudents(async ({origin,allToken})=>{
+ const base='https://fgahqumaldheqettmvqg.supabase.co/functions/v1/';
+ const headers={Origin:origin,Authorization:'Bearer '+allToken,
+  apikey:'sb_publishable_OsjJG92BLMaZrc2jTClt0g_ecdTtf_I','Content-Type':'application/json'};
+ const status=await (await fetch(base+'highselect-exams?action=status',{headers})).json();
+ for (const [exam, numbers] of Object.entries(groups)) {
+  const {questionCount,version}=status.exams.find(row=>row.id===exam);
+  const responses=Array(questionCount).fill('');
+  numbers.forEach(n=>{responses[n-1]='X';});
   const made=await fetch(base+'highselect-exams?'+new URLSearchParams({action:'submit',exam}),{
-    headers,method:'POST',body:JSON.stringify({version:sample.version,method:'self-check',responses}),
+   headers,method:'POST',body:JSON.stringify({version,method:'self-check',responses}),
   });
   assert.equal(made.status,201);
   const saved=await made.json();
-  const call=async (parameters={})=>{
-   const found=await fetch(base+'highselect-catalog?'+new URLSearchParams({action:'study',exam,number,...parameters}),{headers});
-   assert.equal(found.status,200);
-   return (await found.json()).family;
-  };
-  const direct=await call();
-  assert.deepEqual(await call({attempt:saved.id}),direct);
-  for (const key of ['original','twin','transfer']){
-   const {figure,board}=direct[key];
-   if(figure.kind==='source_image'){
-    assert.equal(board.frames.length,4);
-    assert.equal(figure.highlights.filter(row=>row.stroke==='area').length,2);
-    assert.equal(figure.highlights.filter(row=>typeof row.text==='string').length,5);
-   } else {
-    assert.equal(figure.kind,'axes_rectangle');
-    assert(Number.isFinite(figure.y1)&&Number.isFinite(figure.y2)&&figure.y1>figure.y2);
+  for (const number of numbers) {
+   const call=async (parameters={})=>{
+    const found=await fetch(base+'highselect-catalog?'+new URLSearchParams({action:'study',exam,number,...parameters}),{headers});
+    assert.equal(found.status,200);
+    return (await found.json()).family;
+   };
+   const direct=await call();
+   assert.deepEqual(await call({attempt:saved.id}),direct);
+   const variants=exam==='ed-common1-basic-r02'?['twin','transfer']:['original'];
+   for(const part of variants){
+    assert.equal(direct[part].figure.kind,'geometry');
+    assert(direct[part].figure.paths.length>=2);
    }
   }
- },exam);
-}
-console.log('Verified released boards from direct study and saved wrong answers.');
+ }
+});
+console.log('Verified nine restored figures in direct study and saved wrong-answer review.');

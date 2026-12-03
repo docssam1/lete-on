@@ -13,13 +13,15 @@ const live=read('public-before.json');
 const path='supabase/functions/highselect-catalog/study-private.json';
 const catalog=read('before/'+path);
 const request=productionStorage(process.env.HIGHSELECT_STUDY_STORAGE_KEY);
-const expected=['dp-11-s-transfer-r03:30','sh-selection-r01:26'];
+const expected=['dp-common1-r04:27','ed-common1-basic-r02:22',
+ 'ed-middle1-authored-r03:14','ed-middle1-authored-r03:27','ed-middle1-authored-r04:11',
+ 'ed-middle1-authored-r04:27','ed-middle1-authored-r04:29','ed-middle1-authored-r04:3'];
 const validSet=list=> Array.isArray(list)&&list.length===expected.length&&
  list.map(row=>row.examId+':'+row.number).sort().every((key,index)=>key===expected[index]);
 assert(validSet(payload.checks) && validSet(payload.previous));
-assert.equal(payload.pack.exams.length,2);
+assert.equal(payload.pack.exams.length,expected.length);
 const {study,assets}=buildRelease(live,payload.pack,payload.checks,[]);
-assert.equal(assets.size,2);
+assert.equal(assets.size,expected.length);
 const updated=new Map();
 for(const row of study.exams){
  const prior=payload.previous.find(p=>p.examId===row.examId&&p.number===row.original.number);
@@ -39,10 +41,10 @@ for(const row of study.exams){
  }
  updated.set(prev,row);
 }
-assert.equal(updated.size,2);
+assert.equal(updated.size,expected.length);
 assert.equal(catalog.exams.length,2550);
 const status=await stageStudyStorage(study.exams,async path=>assets.get(path)??null,request);
-assert.equal(status.verified,2);
+assert.equal(status.verified,expected.length);
 catalog.exams=catalog.exams.map(row=>updated.get(row)||row);
 fs.writeFileSync(join(root,'stage',path),JSON.stringify(catalog),{mode:0o600});
-console.log('Verified unchanged prompts and answer keys, updated two study families, and checked both stored objects.');
+console.log('Verified unchanged prompts and answer keys, updated the scoped study families, and checked their stored objects.');
