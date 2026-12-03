@@ -162,6 +162,7 @@
         syncArchiveRouteNote();
         syncArchivePaperLabel();
         updateReviewSourceNote(format);
+        updateAimeSolutionCoverage();
         updateUrl();
       };
       yearSelect.onchange = function () { renderArchiveRoute(); renderMarks(); };
@@ -175,6 +176,7 @@
       formSelect.onchange = function () {
         syncResponsePopulation();
         syncArchiveActions();
+        updateAimeSolutionCoverage();
         syncArchiveRouteNote();
         syncArchivePaperLabel();
         updateUrl();
@@ -264,6 +266,55 @@
         : `${format.title} · ${format.itemCount}문항. 공개 정답표를 확인한 뒤 맞힘·오답·미응답을 표시하세요. 풀이 영역을 모르면 비워 두세요.`
       : "먼저 대회를 선택하세요.");
   }
+  function updateAimeSolutionCoverage() {
+    const coverageNote = $("aime-solution-coverage");
+    coverageNote.hidden = programId !== "aime";
+    if (programId !== "aime" || !window.GFIELDAIMEChineseSolutions) return;
+    const year = Number($("archive-year").value || params.get("year"));
+    const form = $("archive-form").value || params.get("form") || "";
+    const coverage = window.GFIELDAIMEChineseSolutions.coverageForPaper(year, form);
+    const overall = window.GFIELDAIMEChineseSolutions.coverageSummary();
+    const locale = window.GFIELDContentI18n ? window.GFIELDContentI18n.current() : "ko";
+    if (locale === "en" || locale === "en-SG") {
+      coverageNote.textContent = `2019–2026 AIME I and II: ${overall.reviewed}/${overall.total} GFIELD solutions reviewed. ${year} AIME ${form} has ${coverage.reviewed}/${coverage.total}. Reviewed explanations are available in Korean, English, and Simplified Chinese.`;
+    } else if (locale === "zh-Hans") {
+      coverageNote.textContent = `2019–2026年 AIME I、II：GFIELD自编解答已核对 ${overall.reviewed}/${overall.total} 题。${year} AIME ${form} 为 ${coverage.reviewed}/${coverage.total} 题。已核对解答提供韩语、英语和简体中文。`;
+    } else {
+      coverageNote.textContent = `2019–2026 AIME I·II 지필드 풀이 ${overall.reviewed}/${overall.total}문항을 검수했습니다. ${year} AIME ${form}은 ${coverage.reviewed}/${coverage.total}문항입니다. 검수한 풀이는 한국어·영어·중국어로 볼 수 있어요.`;
+    }
+  }
+  document.addEventListener("change", function (event) {
+    if (event.target.matches("[data-boarding-content-locale], #locale-select")) {
+      queueMicrotask(updateAimeSolutionCoverage);
+    }
+  });
+  function appendSolutionMath(node, text, locale) {
+    const parts = String(text).split(/([-−]?\d+\/\d+)/g);
+    parts.forEach(function (part) {
+      const match = part.match(/^([-−]?\d+)\/(\d+)$/);
+      if (!match) {
+        node.append(document.createTextNode(part));
+        return;
+      }
+      const fraction = document.createElement("span");
+      fraction.className = "math-fraction";
+      fraction.setAttribute("role", "math");
+      const spokenFraction = locale === "ko"
+        ? `${match[2]}분의 ${match[1]}`
+        : locale === "zh-Hans"
+          ? `${match[2]}分之${match[1]}`
+          : `${match[1]} over ${match[2]}`;
+      fraction.setAttribute("aria-label", spokenFraction);
+      const numerator = document.createElement("span");
+      numerator.setAttribute("aria-hidden", "true");
+      numerator.textContent = match[1];
+      const denominator = document.createElement("span");
+      denominator.setAttribute("aria-hidden", "true");
+      denominator.textContent = match[2];
+      fraction.append(numerator, denominator);
+      node.append(fraction);
+    });
+  }
   function renderSettings() {
     const gradeSelect = $("review-grade");
     if (!gradeSelect.childElementCount) roadmap.grades.forEach(function (entry) { gradeSelect.append(option(String(entry.grade), `Grade ${entry.grade}`)); });
@@ -294,6 +345,7 @@
     $("review-sasmo-source").hidden = programId !== "sasmo";
     document.querySelector(".review-related").hidden = !format;
     updateReviewSourceNote(format);
+    updateAimeSolutionCoverage();
     updateUrl();
     renderSavedDiagnosticHistory();
   }
@@ -1083,19 +1135,6 @@
       });
       setText("aime-cohort-stats", `참가자 ${cohort.students.toLocaleString("en-US")}명 · 학교 ${cohort.schools.toLocaleString("en-US")}곳 · 평균 ${cohort.average.toFixed(2)} · 표준편차 ${cohort.standardDeviation.toFixed(2)}. MAA 공개 분포 보고서의 해당 연도·회차 값입니다.`);
     }
-    const aimeGradeReference = window.GFIELDAIMEHistoricalGradeDistributionReference;
-    const aimeGradeSection = $("aime-historical-grade-reference");
-    const aimeGradeResult = selectedFormat().id === "aime" && result.complete && result.scoreEstimate && aimeGradeReference
-      ? aimeGradeReference.referenceFor(aimeKeyYear, aimeKeyForm, grade, result.scoreEstimate.points)
-      : null;
-    aimeGradeSection.hidden = !aimeGradeResult;
-    if (aimeGradeResult) {
-      setText("aime-historical-grade-summary", `${aimeGradeResult.year} AIME ${aimeGradeResult.form} · Grade ${aimeGradeResult.grade} · 학년 표본 ${aimeGradeResult.participants.toLocaleString("en-US")}명 · ${aimeGradeResult.score}/15점`);
-      setText("aime-historical-grade-result", `이 점수보다 낮은 응시자 ${aimeGradeResult.studentsBelowScore.toLocaleString("en-US")}명 / ${aimeGradeResult.participants.toLocaleString("en-US")}명 · ${aimeGradeResult.lowerScorePercent.toFixed(2)}% · 같은 점수 ${aimeGradeResult.studentsAtScore.toLocaleString("en-US")}명`);
-      const aimeGradeSource = $("aime-historical-grade-source");
-      aimeGradeSource.href = aimeGradeResult.sourceUrl;
-      aimeGradeSource.textContent = `MAA 작성 ${aimeGradeResult.year} 연례 보고서 · AIME ${aimeGradeResult.form} 학년별 분포 표 ↗`;
-    }
     const paperPerformance = $("paper-performance");
     paperPerformance.hidden = !result.level || !result.questionBands.length;
     if (!paperPerformance.hidden) {
@@ -1221,6 +1260,27 @@
       const summary = document.createElement("span");
       summary.textContent = `${item.number}번 · ${itemState} · ${details.join(" · ")}`;
       row.append(summary);
+      const aimeSolutions = window.GFIELDAIMEChineseSolutions;
+      const aimeSolution = selectedFormat().id === "aime" && aimeSolutions
+        ? aimeSolutions.solutionFor(selectedYear, selectedForm, item.number)
+        : null;
+      if (aimeSolution) {
+        const locale = window.GFIELDContentI18n ? window.GFIELDContentI18n.current() : "zh-Hans";
+        const displayLocale = locale === "en-SG" ? "en" : locale;
+        const explanation = aimeSolution.explanation[displayLocale] || aimeSolution.explanation["zh-Hans"];
+        const localSolution = document.createElement("details");
+        localSolution.className = "gfield-authored-solution";
+        const localHeading = document.createElement("summary");
+        localHeading.textContent = locale === "ko" ? "지필드 풀이 보기" : locale === "en" || locale === "en-SG" ? "View GFIELD solution" : "查看 GFIELD 解答";
+        const solutionLabel = document.createElement("p");
+        solutionLabel.className = "gfield-solution-meta";
+        const answerLabel = locale === "ko" ? "정답" : locale === "en" || locale === "en-SG" ? "Answer" : "答案";
+        solutionLabel.textContent = `${aimeSolution.domainByLocale[displayLocale] || aimeSolution.domainByLocale["zh-Hans"]} · ${aimeSolution.conceptsByLocale[displayLocale].join(" · ")} · ${answerLabel} ${aimeSolution.answer}`;
+        const steps = document.createElement("ol");
+        explanation.forEach(function (step) { const line = document.createElement("li"); appendSolutionMath(line, step, displayLocale); steps.append(line); });
+        localSolution.append(localHeading, solutionLabel, steps);
+        row.append(localSolution);
+      }
       if (itemReference) {
         const population = document.createElement("small");
         population.className = "report-item-response-reference";
