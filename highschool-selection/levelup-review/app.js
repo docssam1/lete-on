@@ -4,7 +4,7 @@
   const root = document.querySelector('#app');
   const printRoot = document.querySelector('#study-print');
   const figureDialog = document.querySelector('#study-figure-dialog');
-  const dialogImage = figureDialog.querySelector('img');
+  const dialogImage = figureDialog.querySelector('.figure-dialog-image');
   const dialogZoom = figureDialog.querySelector('[data-figure-zoom]');
   const questionKinds = ['original', 'twin', 'transfer'];
   const titles = ['원래 문제 다시 풀기', '같은 방법으로 풀기', '조건을 바꾼 유사문제'];
@@ -37,46 +37,79 @@
 
   function inlineMath(expression) {
     if (expression.length > 500) return esc(expression);
-    const tokens = expression.match(/\\[a-zA-Z]+|[\s\S]/g) || [];
+    const inline = expression.replace(/\\{2,}(?=[a-zA-Z])/g, '\\')
+      .replace(/\\(dfrac|tfrac|frac)(\d)(\d)(?!\d)/g, (_, command, n, d) => '\\' + command + '{' + n + '}{' + d + '}')
+      .replace(/(?<![\w./])(\d{1,6})\/(\d{1,6})(?![\w./])/g, '\\frac{$1}{$2}');
+    const tokens = inline.match(/\\[a-zA-Z]+|\d+(?:\.\d+)?|[a-zA-Z]|[가-힣]+|[\s\S]/gu) || [];
     let position = 0;
+    const row = content => '<mrow>' + content + '</mrow>';
+    const leaf = (tag, value) => '<' + tag + '>' + esc(value) + '</' + tag + '>';
     function argument() {
       while (tokens[position] === ' ') position += 1;
-      return atom();
+      return atom() || row('');
     }
     function atom() {
       const token = tokens[position++];
       if (!token) return '';
       if (token === '\\' && [' ', ',', ';', '!'].includes(tokens[position])) {
         const space = tokens[position++];
-        return space === '!' ? '' : ' ';
+        return space === '!' ? '' : '<mspace width="0.17em"></mspace>';
       }
       if (token === '\\' && ['{', '}', '%', '_', '#', '&'].includes(tokens[position])) {
-        return esc(tokens[position++]);
+        return leaf('mo', tokens[position++]);
       }
       if (token === '{') {
         const content = sequence('}');
         if (tokens[position] === '}') position += 1;
-        return content;
+        return row(content);
       }
-      if (token === '^') return '<sup>' + argument() + '</sup>';
-      if (token === '_') return '<sub>' + argument() + '</sub>';
-      if (token === '\\frac' || token === '\\dfrac' || token === '\\tfrac') {
-        return '<span class="math-fraction"><span>' + argument() + '</span><span>' + argument() + '</span></span>';
+      if (['\\frac', '\\dfrac', '\\tfrac'].includes(token)) {
+        return '<mfrac>' + argument() + argument() + '</mfrac>';
       }
-      if (token === '\\binom') return '<sub>' + argument() + '</sub>C<sub>' + argument() + '</sub>';
-      if (token === '\\pmod') return ' (mod ' + argument() + ')';
-      if (token === '\\sqrt') return '<span class="math-radical">√<span>' + argument() + '</span></span>';
-      if (token === '\\bar' || token === '\\overline') return '<span class="math-overline">' + argument() + '</span>';
-      if (token === '\\mathrm' || token === '\\text') return argument();
+      if (token === '\\binom') return row('<msub><mrow></mrow>' + argument() + '</msub><msub><mi>C</mi>' + argument() + '</msub>');
+      if (token === '\\pmod') return row('<mo>(</mo><mtext>mod </mtext>' + argument() + '<mo>)</mo>');
+      if (token === '\\sqrt') {
+        if (tokens[position] !== '[') return '<msqrt>' + argument() + '</msqrt>';
+        position += 1;
+        const degree = sequence(']');
+        if (tokens[position] === ']') position += 1;
+        return '<mroot>' + argument() + row(degree) + '</mroot>';
+      }
+      if (token === '\\bar' || token === '\\overline') return '<mover accent="true">' + argument() + '<mo>¯</mo></mover>';
+      if (token === '\\mathrm' || token === '\\text') {
+        if (tokens[position] !== '{') return argument();
+        position += 1;
+        const text = [];
+        while (position < tokens.length && tokens[position] !== '}') text.push(tokens[position++]);
+        if (tokens[position] === '}') position += 1;
+        return leaf('mtext', text.join(''));
+      }
       const name = token.slice(1);
-      return esc(token.startsWith('\\') && Object.hasOwn(mathSymbols, name) ? mathSymbols[name] : token === '-' ? '−' : token);
+      if (token.startsWith('\\') && Object.hasOwn(mathSymbols, name)) {
+        const symbol = mathSymbols[name];
+        return symbol ? leaf(/^[a-zA-Zα-ωℓ]/u.test(symbol) ? 'mi' : 'mo', symbol) : '';
+      }
+      if (/^\s+$/u.test(token)) return '';
+      if (/^\d/u.test(token)) return leaf('mn', token);
+      if (/^[a-zA-Zα-ω]$/u.test(token)) return leaf('mi', token);
+      if (/^[가-힣]/u.test(token) || token.startsWith('\\')) return leaf('mtext', token);
+      return leaf('mo', token === '-' ? '−' : token);
     }
     function sequence(end) {
-      let result = '';
-      while (position < tokens.length && tokens[position] !== end) result += atom();
-      return result;
+      const atoms = [];
+      while (position < tokens.length && tokens[position] !== end) {
+        if (['^', '_'].includes(tokens[position]) && atoms.length) {
+          const base = atoms.pop();
+          const tag = tokens[position++] === '^' ? 'msup' : 'msub';
+          atoms.push('<' + tag + '>' + base + argument() + '</' + tag + '>');
+        } else {
+          const next = atom();
+          if (next) atoms.push(next);
+        }
+      }
+      return atoms.join('');
     }
-    return '<span class="math-inline">' + sequence() + '</span>';
+    return '<math class="mm math-inline">' + row(sequence()) + '</math>';
   }
 
   function formatMatrix(segment) {
@@ -118,10 +151,13 @@
       if (!segment.includes('$') && /\\(?:dfrac|tfrac|frac|sqrt|mathrm|text)\b/.test(segment)) {
         return inlineMath(segment);
       }
-      return segment.split(/\$([^$\n]+)\$/).map((part, group) => group % 2 ? inlineMath(part) : esc(
-        part.replace(/\\bar\s*(?:\{([a-z])\}|([a-z]))/gi, (_, braced, letter) => (braced || letter) + '\u0304')
-        .replace(/\\([a-zA-Z]+)/g, (command, name) => Object.hasOwn(mathSymbols, name) ? mathSymbols[name] : command)
-      )).join('');
+      return segment.split(/\$([^$\n]+)\$/).map((part, group) => {
+        if (group % 2) return inlineMath(part);
+        const prose = part.replace(/\\bar\s*(?:\{([a-z])\}|([a-z]))/gi, (_, braced, letter) => (braced || letter) + '\u0304')
+          .replace(/\\([a-zA-Z]+)/g, (command, name) => Object.hasOwn(mathSymbols, name) ? mathSymbols[name] : command);
+        return prose.split(/((?<![\w/])(?:\d{1,6}\/\d{1,6}|[A-Za-z]_[A-Za-z0-9]|[A-Za-z0-9]\^[A-Za-z0-9]+)(?![\w/]))/u)
+          .map((chunk, index) => index % 2 ? inlineMath(chunk.replace(/^(\d+)\/(\d+)$/, '\\frac{$1}{$2}')) : esc(chunk)).join('');
+      }).join('');
     }).join('');
   }
   const button = (label, action, style = '', attributes = '') =>
@@ -282,8 +318,7 @@
     const y = (slope,x) => baseline - slope * x * scaleY;
     const ray = (slope,i) => {
       const end = i ? 205 : 180;
-      return `<path class="graph-line" d="M${left} ${baseline}L${left + end} ${y(slope,end)}"/>
-        <text class="graph-label" x="${left + end + 4}" y="${y(slope,end) + 4}">${esc(labels[i])}</text>`;
+      return `<path class="graph-line ${i ? 'direct' : 'inverse'}" d="M${left} ${baseline}L${left + end} ${y(slope,end)}"/>`;
     };
     const columns = unitsX.map((offset,i) => {
       const x = left + offset;
@@ -298,7 +333,7 @@
       <path class="axis" d="M${left} ${baseline}H329m-6-4 6 4-6 4M${left} ${baseline}V22m-4 6 4-6 4 6"/>
       ${slopes.map(ray).join('')}${columns}
       <text x="${left - 8}" y="${baseline + 16}">O</text><text x="335" y="${baseline + 16}">x</text><text x="${left - 10}" y="24">y</text>
-    </svg><figcaption>참고 그림 · 비율 아님</figcaption></figure>`;
+    </svg><figcaption class="coordinate-formulas"><span>${graphFormulaHtml(labels[0])}</span><span>${graphFormulaHtml(labels[1])}</span></figcaption></figure>`;
   }
 
   function squareOverlapHtml(meta, marks) {
@@ -332,17 +367,25 @@
         typeof alt !== 'string' || !alt.trim() || alt.length > 450 ||
         ![width,height].every(value => Number.isInteger(value) && value > 0 && value <= 1600)) return '';
     const image = `<img src="data:image/png;base64,${png}" width="${width}" height="${height}" alt="${esc(alt)}">`;
-    const highlights = Array.isArray(meta.highlights) ? meta.highlights.slice(0, 20).flatMap(trace => {
-      if (!trace || !marks.has(trace.mark) || !Array.isArray(trace.points) ||
-          trace.points.length < 2 || trace.points.length > 20 || !trace.points.every(p =>
-            Array.isArray(p) && p.length === 2 && p.every((n, i) =>
-              Number.isFinite(n) && n >= 0 && n <= (i === 0 ? width : height)))) return [];
+    const isPoint = point => Array.isArray(point) && point.length === 2 &&
+      point.every((n, i) => Number.isFinite(n) && n >= 0 && n <= (i === 0 ? width : height));
+    const highlights = Array.isArray(meta.highlights) ? meta.highlights.slice(0, 32).flatMap(trace => {
+      if (!trace || !marks.has(trace.mark)) return [];
+      const tone = ['green', 'clay', 'ink'].includes(trace.tone) ? trace.tone : 'clay';
+      if (typeof trace.text === 'string') {
+        if (!trace.text.trim() || trace.text.length > 50 || !isPoint(trace.at)) return [];
+        const [x, y] = trace.at;
+        return `<text class="tone-${tone}" x="${x}" y="${y}">${esc(trace.text)}</text>`;
+      }
+      if (!Array.isArray(trace.points) || trace.points.length < 2 || trace.points.length > 20 ||
+          !trace.points.every(isPoint)) return [];
+      const stroke = ['dashed', 'area'].includes(trace.stroke) ? trace.stroke : 'solid';
       const path = trace.points.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ');
-      return `<path d="${path}${trace.closed === true ? 'Z' : ''}" vector-effect="non-scaling-stroke"/>`;
+      return `<path class="tone-${tone} stroke-${stroke}" d="${path}${trace.closed === true ? 'Z' : ''}" vector-effect="non-scaling-stroke"/>`;
     }).join('') : '';
-    const art = highlights ? `<div class="source-figure-art">${image}
-      <svg class="source-figure-overlay" viewBox="0 0 ${width} ${height}" aria-hidden="true">${highlights}</svg>
-    </div>` : image;
+    const art = `<div class="source-figure-art" style="--figure-ratio:${width / height}">${image}
+      ${highlights ? `<svg class="source-figure-overlay" viewBox="0 0 ${width} ${height}" aria-hidden="true">${highlights}</svg>` : ''}
+    </div>`;
     return `<figure class="review-figure source-figure">
       ${art}
       ${interactive ? button('그림 크게 보기', 'view-figure', 'ghost', 'aria-haspopup="dialog"') : ''}
@@ -413,7 +456,8 @@
     if (meta?.kind === 'source_image') return sourceFigureHtml(meta, marks, interactive);
     if (meta?.kind === 'cell_grid') return cellGridHtml(meta, marks);
     if (meta?.kind === 'geometry') return geometryHtml(meta, marks);
-    if(!meta||meta.kind!=='axes_rectangle') return '';
+    if (meta?.kind !== 'axes_rectangle') return '';
+    if ([meta.y1, meta.y2].every(Number.isFinite)) return axesRectangleHtml(meta, marks);
     const allowed=['−4','−3','3','4']; if(!allowed.includes(meta.x1)||!allowed.includes(meta.x2)) return '';
     const nx=value=>Number(value.replace('−','-'));
     const left=190+nx(meta.x1)*16,right=190+nx(meta.x2)*16,top=70,bottom=132,axis=187;
@@ -425,6 +469,67 @@
     };
     const traces = Object.keys(overlays).filter(key => marks.has(key)).map(key => overlays[key]).join('');
     return `<figure class="review-figure"><svg viewBox="0 0 380 220" role="img" aria-label="좌표축과 직사각형, 점 A와 C의 x좌표"><path class="axis" d="M32 ${axis}H344m-8-5 8 5-8 5M190 202V18m-5 8 5-8 5 8"/><path class="curve" d="M58 145 C82 127 101 91 ${left} ${top}"/><path class="curve" d="M190 ${axis}L${190+(right-190)*1.5} ${axis+(bottom-axis)*1.5}"/><path class="rectangle" d="M${left} ${top}H${right}V${bottom}H${left}Z"/><path class="project" d="M${left} ${top}V${axis}M${right} ${bottom}V${axis}"/><circle class="point" cx="${left}" cy="${top}" r="3.4"/><circle class="point" cx="${right}" cy="${bottom}" r="3.4"/><circle class="point" cx="${right}" cy="${top}" r="3.4"/><circle class="point" cx="${left}" cy="${bottom}" r="3.4"/><text x="${left-13}" y="${top-9}">A</text><text x="${right+13}" y="${top-9}">B</text><text x="${right+13}" y="${bottom+15}">C</text><text x="${left-13}" y="${bottom+15}">D</text><text x="${left}" y="${axis+19}">${esc(meta.x1)}</text><text x="${right}" y="${axis+19}">${esc(meta.x2)}</text><text x="190" y="${axis+19}">O</text><text x="350" y="${axis+3}">x</text><text x="196" y="17">y</text><text x="50" y="95">${esc(meta.inverseFormula)}</text><text x="264" y="110">${esc(meta.directFormula)}</text><g class="board-traces">${traces}</g></svg><figcaption>참고 그림 · 비율 아님</figcaption></figure>`;
+  }
+
+  function graphFormulaHtml(value) {
+    return inlineMath(String(value)
+      .replace(/\((\d+)\/(\d+)\)/g, (_, n, d) => '\\frac{' + n + '}{' + d + '}')
+      .replace(/([−-]?)(\d+|k)\/x/g, (_, sign, n) => sign + '\\frac{' + n + '}{x}'));
+  }
+
+  function axesRectangleHtml(meta, marks) {
+    const { x1, x2, y1, y2, inverseFormula, directFormula } = meta;
+    const a = Number(String(x1).replace('−', '-'));
+    const c = Number(x2);
+    if (!Number.isInteger(a) || a < -8 || a > -1 || !Number.isInteger(c) || c < 1 || c > 8 ||
+        !(y1 > y2 && y2 > 0 && y1 <= 12)) return '';
+    const limit = Math.max(9, Math.ceil(y1) + 1);
+    const leftBound = -9, rightBound = 9, bottomBound = -2;
+    const unit = 17;
+    const x = value => 180 + value * unit;
+    const y = value => 18 + (limit - value) * unit;
+    const height = y(bottomBound) + 18;
+    const top = y(limit), bottom = y(bottomBound);
+    const left = x(a), right = x(c), upper = y(y1), lower = y(y2);
+    const slope = y2 / c;
+    const inverse = a * y1;
+    const inverseEnd = inverse / limit;
+    const inversePath = Array.from({ length: 33 }, (_, index) => {
+      const value = leftBound + (inverseEnd - leftBound) * index / 32;
+      return (index ? 'L' : 'M') + x(value).toFixed(2) + ' ' + y(inverse / value).toFixed(2);
+    }).join(' ');
+    const directStart = Math.max(leftBound, bottomBound / slope);
+    const directEnd = Math.min(rightBound, limit / slope);
+    const grid = Array.from({ length: rightBound - leftBound + 1 }, (_, i) => {
+      const line = x(leftBound + i);
+      return `M${line} ${top}V${bottom}`;
+    }).concat(Array.from({ length: limit - bottomBound + 1 }, (_, i) => {
+      const line = y(bottomBound + i);
+      return `M${x(leftBound)} ${line}H${x(rightBound)}`;
+    })).join(' ');
+    const point = (label, xx, yy, xValue, yValue, fx, fy) => {
+      const show = marks.has(label);
+      return `${show ? `<path class="project" d="M${xx} ${y(0)}V${yy}H${x(0)}"/>
+        <text class="coordinate-value" x="${xx + fx}" y="${yy + fy + (fy < 0 ? -15 : 16)}">(${xValue}, ${yValue})</text>` : ''}
+        <circle class="point${show ? ' graph-highlight' : ''}" cx="${xx}" cy="${yy}" r="3.4"/>
+        <text x="${xx + fx}" y="${yy + fy}">${label}</text>`;
+    };
+    return `<figure class="review-figure study-graph coordinate-plane"><svg viewBox="0 0 360 ${height}" role="img"
+      aria-label="한 칸을 1로 그린 좌표평면. 직사각형의 A와 C가 각각 반비례 그래프와 정비례 그래프 위에 있다.">
+      <path class="coordinate-grid" d="${grid}"/>
+      <path class="axis" d="M${x(leftBound)} ${y(0)}H343m-7-4 7 4-7 4 M${x(0)} ${bottom}V10m-4 7 4-7 4 7"/>
+      <text x="352" y="${y(0) + 4}">x</text><text x="${x(0) + 12}" y="14">y</text>
+      <text x="${x(0) - 9}" y="${y(0) + 16}">O</text>
+      <path class="graph-line inverse" d="${inversePath}"/>
+      <path class="graph-line direct" d="M${x(directStart)} ${y(directStart * slope)}L${x(directEnd)} ${y(directEnd * slope)}"/>
+      <rect class="coordinate-rectangle" x="${left}" y="${upper}" width="${right - left}" height="${lower - upper}"/>
+      ${marks.has('width') ? `<path class="graph-highlight graph-line" d="M${left} ${lower}H${right}"/>` : ''}
+      ${marks.has('height') ? `<path class="graph-highlight graph-line" d="M${right} ${upper}V${lower}"/>` : ''}
+      ${point('A', left, upper, x1, y1, -13, -5)}
+      ${point('C', right, lower, x2, y2, 13, 11)}
+      <text x="${left + 12}" y="${lower - 7}">D</text><text x="${right - 13}" y="${upper + 15}">B</text>
+      <text x="${left}" y="${y(0) + 16}">${esc(x1)}</text><text x="${right}" y="${y(0) + 16}">${esc(x2)}</text>
+    </svg><figcaption class="coordinate-formulas"><span>${graphFormulaHtml(inverseFormula)}</span><span>${graphFormulaHtml(directFormula)}</span></figcaption></figure>`;
   }
 
   function renderHome() {
@@ -514,9 +619,6 @@
         <h2 id="board-title">판서 풀이</h2>
         <span class="board-count" aria-live="polite">${selected.frame} / ${frames.length} 단계</span>
       </div>
-      <div class="board-sheet${drawing ? ' with-figure' : ''}">
-        ${drawing}<ol class="ink-trail">${lines}</ol>
-      </div>
       <div class="board-actions">
         ${button('이전 단계', 'board-back', 'ghost', selected.frame <= 1 ? 'disabled' : '')}
         ${button('다음 단계', 'board-next', 'secondary', complete ? 'disabled' : '')}
@@ -524,6 +626,9 @@
           `aria-pressed="${selected.playing}"${complete ? ' disabled' : ''}`)}
         ${button('처음부터', 'board-reset', 'ghost')}
         ${complete && !selected.answer ? button('정답 확인', 'answer', 'secondary') : ''}
+      </div>
+      <div class="board-sheet${drawing ? ' with-figure' : ''}">
+        ${drawing}<ol class="ink-trail">${lines}</ol>
       </div>
       ${selected.answer ? `<p class="board-answer" role="status"><strong>정답</strong> ${mathText(item.answer)}</p>` : ''}
     </section>`;
@@ -687,15 +792,16 @@
       return;
     }
     if (!selected.family) return;
+    const openingBoard = action === 'board-next' && selected.frame === 0;
     if (action === 'view-figure') {
-      const figure = control.closest('figure').querySelector('img');
+      const figure = control.closest('figure').querySelector('.source-figure-art').cloneNode(true);
       if (selected.playing) {
         stopPlayback();
         renderItem(action);
       }
-      dialogImage.src = figure.src;
-      dialogImage.alt = figure.alt;
+      dialogImage.replaceChildren(figure);
       figureDialog.showModal();
+      dialogImage.scrollTo(0, 0);
       return;
     }
     if (action === 'print-practice' || action === 'print-answers') {
@@ -737,6 +843,7 @@
       return;
     }
     renderItem(action === 'board-next' && !selected.playing ? 'board-next' : action);
+    if (openingBoard) root.querySelector('.lesson-board')?.scrollIntoView({ block: 'start' });
   });
 
   dialogZoom.addEventListener('click', () => {
@@ -748,8 +855,7 @@
     figureDialog.classList.remove('zoomed-figure');
     dialogZoom.setAttribute('aria-pressed', 'false');
     dialogZoom.textContent = '2배 확대';
-    dialogImage.removeAttribute('src');
-    dialogImage.alt = '';
+    dialogImage.replaceChildren();
   });
 
   document.querySelector('.brand').addEventListener('click', event => {

@@ -33,6 +33,7 @@ const files = [
   ['levelup-review/index.html', 'study/index.html'],
   ['levelup-review/app.js', 'study/app.js'],
   ['levelup-review/styles.css', 'study/styles.css'],
+  ['../fields-classic/question-bank/math-markup.css', 'study/math-markup.css'],
   ['levelup-review/student-source.js', 'study/student-source.js'],
   ['public/index.html', 'index.html']
 ];
