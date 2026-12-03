@@ -254,16 +254,16 @@
  $('save-confirm').addEventListener('close',()=>{if(!$('exam-view').hidden&&!$('submit-responses').disabled)$('submit-responses').focus();});
  function commentSection(report){
   if(report.gradingMethod!=='self-reported')return '';
-  const c=globalThis.HIGHSELECT_SELF_CHECK_COMMENTS?.build(report);
-  if(c){
-   const diagnostic=globalThis.HIGHSELECT_DIAGNOSTIC_GUIDES;
-   const guide=diagnostic.build(report.exam,report.domains);
-   const evidence=diagnostic.evidence(report.items);
-   const plan=diagnostic.cutoffPlan(report,guide.reference,evidence.recovery);
-   c.parent=diagnosticNarrative(report,evidence,plan).parent;
-  }
+  const comments=globalThis.HIGHSELECT_SELF_CHECK_COMMENTS;
+  const c=comments.build(report);
   if(!c)return '<section class="learning-comments"><h2>학습 코멘트</h2><p>결과 기록을 확인한 뒤 코멘트를 다시 불러와 주세요.</p></section>';
-  return `<section class="learning-comments" aria-labelledby="teacher-comments-title"><div class="comment-heading"><h2 id="teacher-comments-title">학습 코멘트</h2><span>${esc(c.source)}</span></div><p>${esc(c.summary)}</p>${c.coverage?`<p class="help">${esc(c.coverage)}</p>`:''}${c.priorities.length?`<h3>먼저 다시 풀 유형</h3><ol class="comment-priorities">${c.priorities.map(p=>`<li><b>${esc(p.label)}</b><p>${esc(p.text)}</p><p>${esc(p.action)}</p></li>`).join('')}</ol>`:''}<p>${esc(c.next)}</p><div class="parent-comment"><h3>학부모 코멘트</h3><p data-parent-comment>${esc(c.parent)}</p><button type="button" data-copy-comment>코멘트 복사</button><p class="comment-copy-status" role="status" aria-live="polite"></p></div></section>`;
+  const diagnostic=globalThis.HIGHSELECT_DIAGNOSTIC_GUIDES;
+  const guide=diagnostic.build(report.exam,report.domains);
+  const evidence=diagnostic.evidence(report.items,report.exam);
+  const plan=diagnostic.cutoffPlan(report,guide.reference,evidence.recovery);
+  const parent=diagnosticNarrative(report,evidence,plan).parent;
+  const priorities=[...evidence.repeated,...evidence.check].slice(0,3);
+  return `<section class="learning-comments" aria-labelledby="teacher-comments-title"><div class="comment-heading"><h2 id="teacher-comments-title">학습 코멘트</h2><span>${esc(c.source)}</span></div><p>${esc(c.summary)}</p>${c.coverage?`<p class="help">${esc(c.coverage)}</p>`:''}${priorities.length?`<h3>먼저 다시 풀 유형</h3><ol class="comment-priorities">${priorities.map(topic=>`<li><span>${esc([topic.term,topic.unit,topic.minor].filter(Boolean).join(' · '))}</span><p><b>${esc(topic.label)}</b> · X ${esc(itemNumbers(topic.wrong))}</p><p>${esc(comments.nextStep({domain:topic.domain,majorUnit:topic.unit,detailType:topic.label},{targeted:true}))}</p></li>`).join('')}</ol>`:''}<p>${esc(c.next)}</p><div class="parent-comment"><h3>학부모 코멘트</h3><p data-parent-comment>${esc(parent)}</p><button type="button" data-copy-comment>코멘트 복사</button><p class="comment-copy-status" role="status" aria-live="polite"></p></div></section>`;
  }
  async function commentAction(event){
   const button=event.target.closest('[data-copy-comment],[data-comment-filter],[data-comment-answers]');if(!button)return false;
@@ -347,10 +347,10 @@
   if(!analysis?.semester.length)return '';
   const columns=['correct','wrong','blank','review'].filter(key=>key!=='review'||analysis.unit.some(row=>row.review>0));
   const bars=analysis.semester.map(row=>diagnosticBar(row,null,status)).join('');
-  const unitRows=analysis.unit.map(row=>`<tr><th scope="row"><small>${esc(row.term)}</small><strong>${esc(row.label)}</strong></th>
+  const unitRows=analysis.unit.map(row=>`<tr><th scope="row"><small>${esc(row.term)} · ${esc(row.major)}</small><strong>${esc(row.minor)}</strong></th>
     ${columns.map(key=>`<td class="diagnostic-count-${key}">${row[key]}</td>`).join('')}<td>${Math.round(row.correct/row.total*100)}%</td><td>${row.total}</td></tr>`).join('');
   return `<section class="diagnostic-curriculum" aria-labelledby="diagnostic-curriculum-title" data-appendix="${analysis.unit.length>8||analysis.semester.length>4}">
-    <h2 id="diagnostic-curriculum-title">학년·학기·단원 분석</h2>
+    <h2 id="diagnostic-curriculum-title">교과과정 분석</h2>
     <div class="diagnostic-curriculum-grid">
       <section class="diagnostic-term-breakdown" aria-labelledby="diagnostic-terms-title">
         <h3 id="diagnostic-terms-title">학년·학기별 결과</h3>
@@ -359,9 +359,9 @@
         <ul class="diagnostic-bars diagnostic-difficulty">${difficulties.map(row=>diagnosticBar(row,null,status)).join('')}</ul>
       </section>
       <section class="diagnostic-unit-breakdown" aria-labelledby="diagnostic-units-title">
-        <h3 id="diagnostic-units-title">단원별 결과</h3>
+        <h3 id="diagnostic-units-title">대단원·소단원별 결과</h3>
         <table aria-labelledby="diagnostic-units-title">
-          <thead><tr><th scope="col">학기·단원</th>${columns.map(key=>`<th scope="col">${esc(status[key])}</th>`).join('')}<th scope="col">정답률</th><th scope="col">전체</th></tr></thead>
+          <thead><tr><th scope="col">학년·학기 · 대단원 · 소단원</th>${columns.map(key=>`<th scope="col">${esc(status[key])}</th>`).join('')}<th scope="col">정답률</th><th scope="col">전체</th></tr></thead>
           <tbody>${unitRows}</tbody>
         </table>
       </section>
@@ -390,17 +390,17 @@
   const plan=globalThis.HIGHSELECT_DIAGNOSTIC_GUIDES.cutoffPlan(r,guide.reference,evidence.recovery);
   const {review,summary,parent}=diagnosticNarrative(r,evidence,plan);
   const target=plan?.picks.length?plan.picks:evidence.recovery.slice(0,3);
-  const targetScope=review?[review.term,review.unit].filter(Boolean).join(' · '):'';
+  const targetScope=review?[review.term,review.unit,review.minor].filter(Boolean).join(' · '):'';
   const practice=review?globalThis.HIGHSELECT_SELF_CHECK_COMMENTS.nextStep({
    domain:review.domain,majorUnit:review.unit,detailType:review.label
   },{targeted:true}):'';
   const recoverySection=target.length?`<div class="diagnostic-recovery">
     <h3>${plan?.picks.length?'공개 기준까지 다시 풀 문항':'먼저 다시 풀 문항'}</h3>
     <p>${plan?.picks.length?`아래 ${target.length}문항을 다시 맞히면 ${r.correctCount}개에서 ${plan.after}개가 됩니다.`:'표시된 난이도와 문항 번호를 기준으로 골랐습니다.'}</p>
-    <ul>${target.map(item=>`<li><b>${item.number}번</b><span>${esc(item.detailType||item.minorUnit||item.majorUnit||'문항 확인')}</span>${reviewItem(item,true)}</li>`).join('')}</ul>
+    <ul>${target.map(item=>`<li><b>${item.number}번</b><span>${esc(globalThis.HIGHSELECT_DIAGNOSTIC_GUIDES.pathFor(item,r.exam).type||'유형 확인 필요')}</span>${reviewItem(item,true)}</li>`).join('')}</ul>
     ${plan?.picks.length?'<p>이 회차에서 해당 문항을 다시 맞혔을 때의 계산입니다.</p>':''}
    </div>`:'';
-  const groupList=(title,rows)=>rows.length?`<div><h3>${title}</h3><ul>${rows.slice(0,4).map(row=>`<li><b>${esc(row.label)}</b><span>${esc(row.term||row.domain)} · O ${row.correct.length} / ${row.items.length}문항${row.wrong.length?` · X ${itemNumbers(row.wrong)}`:''}</span></li>`).join('')}</ul></div>`:'';
+  const groupList=(title,rows)=>rows.length?`<div><h3>${title}</h3><ul>${rows.slice(0,4).map(row=>`<li><span>${esc([row.term,row.unit,row.minor].filter(Boolean).join(' · ')||row.domain)}</span><b>${esc(row.label)}</b><span>O ${row.correct.length} / ${row.items.length}문항${row.wrong.length?` · X ${itemNumbers(row.wrong)}`:''}</span></li>`).join('')}</ul></div>`:'';
   const topicEvidence=groupList('같은 유형에서 반복된 X',evidence.repeated)
    +groupList('한 문항씩 다시 확인할 유형',evidence.check)
    +groupList('두 문항 이상 모두 맞힌 유형',evidence.strengths);
@@ -462,7 +462,7 @@
   const guideExam=r.exam.questionCount===r.total?r.exam:{...r.exam,questionCount:0};
   const diagnostic=globalThis.HIGHSELECT_DIAGNOSTIC_GUIDES;
   const guide=diagnostic?.build(guideExam,domains)||{};
-  const evidence=diagnostic.evidence(r.items);
+  const evidence=diagnostic.evidence(r.items,r.exam);
   const globalScore={label:'전체',total:r.total,correct:r.correctCount,wrong:r.wrongCount,blank:r.blankCount,review:r.reviewCount};
   const date=Date.parse(createdAt);
   const dateLabel=Number.isFinite(date)?new Intl.DateTimeFormat('ko-KR',{dateStyle:'long',timeZone:'Asia/Seoul'}).format(date):'';
@@ -477,8 +477,15 @@
     ${diagnosticEvidence(r,evidence,guide,reviewItem)}
     <section id="diagnostic-history" class="diagnostic-history" aria-labelledby="diagnostic-history-title" hidden></section>
     ${diagnosticMarks(r.items,reviewUrl,status)}
-    ${diagnosticCurriculum(diagnostic.curriculum(r.items),status,evidence.difficulty)}
-    <section class="diagnostic-detail" aria-labelledby="item-results-title"><h2 id="item-results-title">문항별 결과</h2><div class="result-filters" role="group" aria-label="볼 문항"><button data-result-filter="all" aria-pressed="true">전체</button><button data-result-filter="wrong" aria-pressed="false">${self?'X 문항':'오답'}</button><button data-result-filter="blank" aria-pressed="false">${self?'미확인':'미응시'}</button></div><ol class="result-items">${r.items.map(i=>`<li data-state="${esc(i.state)}"><b>${i.number}번</b><span class="result-state state-${esc(i.state)}">${esc(status[i.state]||'확인 필요')}</span><div><span>${esc([globalThis.HIGHSELECT_SELF_CHECK_COMMENTS.academicTerm(i,''),i.domain,i.majorUnit].filter(Boolean).join(' · '))}</span><p>${esc(i.detailType||i.minorUnit||'세부유형 미분류')} <small>${esc(diagnostic.difficulty(i.difficulty))}</small></p>${reviewItem(i)}</div></li>`).join('')}</ol><p id="result-empty" hidden>해당하는 문항이 없습니다.</p></section>`;
+    ${diagnosticCurriculum(diagnostic.curriculum(r.items,r.exam),status,evidence.difficulty)}
+    <section class="diagnostic-detail" aria-labelledby="item-results-title"><h2 id="item-results-title">문항별 결과</h2><p class="result-path-order">학년·학기 → 대단원 → 소단원 → 유형</p><div class="result-filters" role="group" aria-label="볼 문항"><button data-result-filter="all" aria-pressed="true">전체</button><button data-result-filter="wrong" aria-pressed="false">${self?'X 문항':'오답'}</button><button data-result-filter="blank" aria-pressed="false">${self?'미확인':'미응시'}</button></div><ol class="result-items">${r.items.map(i=>{
+      const path=diagnostic.pathFor(i,r.exam);
+      return `<li data-state="${esc(i.state)}"><b>${i.number}번</b><span class="result-state state-${esc(i.state)}">${esc(status[i.state]||'확인 필요')}</span>
+       <div>
+        <div class="result-curriculum"><span>${esc(path.term||'학년·학기 확인 필요')}</span><span>${esc(path.major||'대단원 확인 필요')}</span><span>${esc(path.minor||'소단원 확인 필요')}</span></div>
+        <p><b>유형</b> ${esc(path.type||'유형 확인 필요')} <small>${esc(diagnostic.difficulty(i.difficulty))}</small></p>${reviewItem(i)}
+       </div></li>`;
+    }).join('')}</ol><p id="result-empty" hidden>해당하는 문항이 없습니다.</p></section>`;
  }
  $('report-content').onclick=async event=>{if(await commentAction(event))return;const button=event.target.closest('[data-result-filter]');if(!button)return;const filter=button.dataset.resultFilter;for(const b of $('report-content').querySelectorAll('[data-result-filter]'))b.setAttribute('aria-pressed',String(b===button));let count=0;for(const row of $('report-content').querySelectorAll('.result-items li')){row.hidden=filter!=='all'&&row.dataset.state!==filter;if(!row.hidden)count++;}$('result-empty').hidden=count>0;};
  $('report-reopen').onclick=run(async()=>{await openExam(reportExamId);if(assetKind!=='answers')await showDocument('answers');});

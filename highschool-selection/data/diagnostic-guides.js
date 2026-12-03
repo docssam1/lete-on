@@ -106,32 +106,31 @@
     };
   }
 
-  function curriculum(items = []) {
+  const pathFor = (item,exam) => root.HIGHSELECT_CURRICULUM_PATHS.classify(item,exam);
+  const termSort = new Intl.Collator('ko-KR', { numeric: true }).compare;
+  function curriculum(items = [], exam) {
     const semester = new Map();
     const unit = new Map();
-    const compare = new Intl.Collator('ko-KR', { numeric: true }).compare;
-    const states = new Set(['correct', 'wrong', 'blank', 'review']);
-    const normalize = (value, alternate) => {
-      const label = typeof value === 'string' ? value.trim() : '';
-      return label && label !== '미분류' && label !== '분류 확인 중' ? label : alternate;
-    };
-    const count = (group, key, label, term, state) => {
-      if (!group.has(key)) group.set(key, { label, term, total: 0, correct: 0, wrong: 0, blank: 0, review: 0 });
-      const row = group.get(key);
-      row.total += 1;
-      row[states.has(state) ? state : 'review'] += 1;
-    };
+    const states = new Set(['correct','wrong','blank','review']);
     for (const item of items) {
-      const term = root.HIGHSELECT_SELF_CHECK_COMMENTS.academicTerm(item, '학기 분류 없음');
-      const name = normalize(item.majorUnit, '단원 분류 없음');
-      count(semester, term, term, term, item.state);
-      count(unit, JSON.stringify([term, name]), name, term, item.state);
+      const path = pathFor(item,exam);
+      const term = path.term || '학년·학기 확인 필요';
+      const major = path.major || '대단원 확인 필요';
+      const minor = path.minor || '소단원 확인 필요';
+      const key = JSON.stringify([term,major,minor]);
+      const state = states.has(item.state) ? item.state : 'review';
+      if (!semester.has(term)) semester.set(term,{label:term,total:0,correct:0,wrong:0,blank:0,review:0});
+      if (!unit.has(key)) unit.set(key,{term,major,minor,total:0,correct:0,wrong:0,blank:0,review:0});
+      for (const bucket of [semester.get(term),unit.get(key)]) {
+        bucket.total++;
+        bucket[state]++;
+      }
     }
-    const untitled = term => /학기 (?:분류 없음|미분류)$/.test(term);
-    const byTerm = (a,b) => Number(untitled(a.term)) - Number(untitled(b.term)) || compare(a.term,b.term);
+    const order = value => value.startsWith('초') ? 0 : value.startsWith('중') ? 1 : value.startsWith('고') ? 2 : 3;
+    const byTerm = (a,b) => order(a)-order(b)||termSort(a,b);
     return {
-      semester: [...semester.values()].sort(byTerm),
-      unit: [...unit.values()].sort((a,b) => byTerm(a,b) || compare(a.label,b.label))
+      semester: [...semester.values()].sort((a,b)=>byTerm(a.label,b.label)),
+      unit: [...unit.values()].sort((a,b)=>byTerm(a.term,b.term)||termSort(a.major,b.major)||termSort(a.minor,b.minor))
     };
   }
 
@@ -141,23 +140,19 @@
   ]);
   const difficultyRank = ['기초','기본','하','중하','표준','중','중상','상','심화','최상','미분류'];
   const difficulty = value => difficultyLabels.get(value?.trim?.()) || '미분류';
-  const classified = value => typeof value === 'string' &&
-    !['','미분류','분류 확인 중','단원 확인','단원 분류 없음'].includes(value.trim());
   const states = new Set(['correct','wrong','blank','review']);
   const confirmed = item => item.state === 'correct' || item.state === 'wrong';
   const byNumber = (a,b) => a.number - b.number;
-  const termFor = row => root.HIGHSELECT_SELF_CHECK_COMMENTS.academicTerm(row, '');
 
-  function topicGroups(items) {
+  function topicGroups(items,exam) {
     const groups = new Map();
     for (const item of items) {
-      const detail = classified(item.detailType) ? item.detailType.trim() : item.minorUnit;
-      const unit = classified(item.majorUnit) ? item.majorUnit.trim() : '';
-      const label = classified(detail) ? detail.trim() : unit;
+      const path = pathFor(item,exam);
+      const {type:label, term, major:unit, minor} = path;
       if (!label) continue;
-      const term = termFor(item), domain = item.domain || '통합';
-      const key = JSON.stringify([domain,term,unit,label]);
-      if (!groups.has(key)) groups.set(key, { key,label,term,unit,domain,items:[],wrong:[],correct:[] });
+      const domain = item.domain || '통합';
+      const key = JSON.stringify([term,unit,minor,label,minor?'':item.number]);
+      if (!groups.has(key)) groups.set(key,{key,label,term,unit,minor,domain,items:[],wrong:[],correct:[]});
       const row = groups.get(key);
       row.items.push(item.number);
       if (confirmed(item)) row[item.state].push(item.number);
@@ -165,7 +160,7 @@
     return [...groups.values()];
   }
 
-  function evidence(items = []) {
+  function evidence(items = [], exam) {
     const counts = new Map();
     for (const item of items) {
       const label = difficulty(item.difficulty);
@@ -174,7 +169,7 @@
       row.total++;
       row[states.has(item.state) ? item.state : 'review']++;
     }
-    const topics = topicGroups(items);
+    const topics = topicGroups(items,exam);
     const recovery = items.filter(i => i.state === 'wrong').sort((a,b) =>
       difficultyRank.indexOf(difficulty(a.difficulty)) - difficultyRank.indexOf(difficulty(b.difficulty)) || byNumber(a,b));
     const priority = (a,b) => b.wrong.length-a.wrong.length ||
@@ -232,12 +227,12 @@
       Date.parse(row.created_at) <= targetDate && formatKey(row.report) === key);
     if (rows.length < 2 && first.id === current.id) return null;
     const earlierWrong = new Set(rows.filter(row => row.report.exam.id !== current.report.exam.id)
-      .flatMap(row => topicGroups(root.HIGHSELECT_SELF_CHECK_COMMENTS.prepare(row.report).items || [])
+      .flatMap(row => topicGroups(root.HIGHSELECT_SELF_CHECK_COMMENTS.prepare(row.report).items || [], row.report.exam)
         .filter(topic => topic.wrong.length).map(topic => topic.key)));
-    const repeated = first.id === current.id ? topicGroups(current.report.items || [])
+    const repeated = first.id === current.id ? topicGroups(current.report.items || [], current.report.exam)
       .filter(topic => topic.wrong.length && earlierWrong.has(topic.key)) : [];
     return {rows, practice:first.id !== current.id, repeated, limited: entries.length >= 30};
   }
 
-  root.HIGHSELECT_DIAGNOSTIC_GUIDES = Object.freeze({ build, curriculum, evidence, difficulty, cutoffPlan, comparableAttempts });
+  root.HIGHSELECT_DIAGNOSTIC_GUIDES = Object.freeze({ build, curriculum, evidence, difficulty, cutoffPlan, comparableAttempts, pathFor });
 })(typeof window !== 'undefined' ? window : globalThis);
