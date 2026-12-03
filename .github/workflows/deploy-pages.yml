@@ -34,7 +34,7 @@ on:
       - 'promo/soma-fields-seminar-2027/**'
       - 'reading-world/**'
       - 'roadmap/**'
-      - 'science-lab/**'
+      - 'scripts/science-lab-legacy-bridge.html'
       - 'sm/**'
       - 'vocab-quiz/**'
       - 'w/**'
@@ -157,13 +157,14 @@ jobs:
           cp -R roadmap/. _site/roadmap/
           # Keep the protected entry small and avoid 100+ ordered script requests.
           node roadmap/demo2/tools/build-delivery.cjs _site/roadmap/demo2
-          cp -R science-lab/. _site/science-lab/
+          # Science Lab now has a separate Pages site. Keep old links and browser records working.
+          cp scripts/science-lab-legacy-bridge.html _site/science-lab/index.html
+          mkdir -p _site/science-lab/v2
+          cp scripts/science-lab-legacy-bridge.html _site/science-lab/v2/index.html
+          cp scripts/science-lab-legacy-bridge.html _site/404.html
           # 소마 레이키즈 학습(원장 2026-11-12 「lete-on 최상위 sm/」) — 원본 스캔·정답·설계 문서는 올리지 않는다
           cp -R sm/. _site/sm/
           find _site/sm -type f \( -name '*.md' -o -name '*.mjs' \) -delete
-          rm -rf _site/science-lab/bank/tools _site/science-lab/bank/audit.mjs _site/science-lab/bank/taxonomy/build.mjs
-          find _site/science-lab -type f -name '*.md' -delete
-          test ! -e _site/science-lab/bank/tools
           # 팝콘 실험실은 과학 탐구 랩과 다른 프로그램이라 /popcorn/ 에 둔다(2026-10-20 원장). 옛 주소(/science-lab/popcorn/…)는 새 주소로 넘긴다 — 북마크·QR 유지
           cp -R popcorn/. _site/popcorn/
           find _site/popcorn -type f -name '*.md' -delete
