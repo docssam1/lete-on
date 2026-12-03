@@ -6,10 +6,10 @@
  * deploy; the cache is only a fallback when the network is unavailable. This
  * deliberately avoids the classic "PWA keeps serving an old version" trap.
  */
-const CACHE = "gfield-geo-v78-village-patrols";
+const CACHE = "gfield-geo-v83-cube-tap-selection";
 const CORE = [
   "/geometry/origami-studio/",
-  "/geometry/origami-studio/app.js?v=origami-studio-18",
+  "/geometry/origami-studio/app.js?v=origami-studio-19",
   "/geometry/origami-studio/styles.css?v=origami-studio-9",
   "/geometry/games/paper-cut/",
   "/geometry/games/paper-cut/app.js?v=straight-cut-2",
@@ -32,7 +32,7 @@ const CORE = [
   "/geometry/world-map/assets/point-mall-rewards.svg?v=1",
   "/geometry/lab/",
   "/geometry/lab/styles.css?v=lab-studio-12",
-  "/geometry/lab/app.js?v=lab-studio-15",
+  "/geometry/lab/app.js?v=lab-studio-16",
   "/geometry/shared/question-bank.js?v=20260829g",
   "/geometry/worksheet/generators.js?v=20260911a",
   "/geometry/worksheet/taxonomy.js?v=20260927a",
@@ -45,7 +45,7 @@ const CORE = [
   "/geometry/geoboard/euler-card.css?v=euler-1",
   "/geometry/cube-town/",
   "/geometry/cube-town/styles.css?v=catalog-studio-3",
-  "/geometry/cube-town/app.js?v=catalog-studio-4",
+  "/geometry/cube-town/app.js?v=catalog-studio-6",
   "/geometry/cube-town/catalog.js",
   "/geometry/cube-town/assets/copy-levels/level-1.png",
   "/geometry/cube-town/assets/copy-levels/level-2.png",
@@ -55,7 +55,7 @@ const CORE = [
   "/geometry/games/copy-build/",
   "/geometry/games/shape-build/",
   "/geometry/styles.css?v=menu-cleanup-20260719a",
-  "/geometry/app.js?v=cube-access-1",
+  "/geometry/app.js?v=cube-level1-tap-2",
   "/geometry/data/copy-build-levels.js",
   "/geometry/games/shape-build/shape-build.css?v=shape-build-20260728a",
   "/geometry/games/shape-build/shape-build.js?v=cube-access-1",
