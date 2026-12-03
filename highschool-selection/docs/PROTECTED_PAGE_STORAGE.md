@@ -32,7 +32,7 @@ node --test highschool-selection/tests/launch-exams-core.test.mjs highschool-sel
 
 승인한 문항의 체크섬을 입력으로 `build-protected-study-release.mjs`를 실행한다.
 이 도구는 문항의 판본이 운영 시험 카탈로그와 다르거나 승인 체크섬이 일치하지 않으면 중단한다.
-별도 함수가 현행 시험 함수에서 학생의 회차 권한과 오답 결과를 조회한다.
+카탈로그 함수의 학습 경로가 현행 시험 함수에서 학생의 회차 권한과 오답 결과를 조회한다.
 
 승인 자료로 생성한 디렉터리를 보호 작업 환경에서 다음과 같이 전달한다.
 `HIGHSELECT_STUDY_STORAGE_KEY`는 해당 환경에 등록된 서버용 비밀 키다.

@@ -2,6 +2,8 @@ import "jsr:@supabase/functions-js@2.5.0/edge-runtime.d.ts";
 import { createClient } from "@supabase/supabase-js";
 import snapshot from "./catalog.json" with { type: "json" };
 import { searchSnapshot, validateSnapshot } from "./core.mjs";
+import studyPack from "./study-private.json" with { type: "json" };
+import { createStudyHandler } from "../highselect-study/handler.mjs";
 
 const ALLOWED_ORIGINS = new Set([
   "https://lete-on.gfieldacademy.net",
@@ -67,9 +69,30 @@ async function requireActiveAdmin(req: Request) {
   }
 }
 
+let studyHandler: ReturnType<typeof createStudyHandler> | undefined;
+function handleStudy(req: Request) {
+  if (!studyHandler) {
+    const base = (Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, "");
+    const db = createClient(base, secretKey(), { auth: { persistSession: false, autoRefreshToken: false } });
+    studyHandler = createStudyHandler({
+      db, pack: studyPack,
+      readExamAPI(query, authorization) {
+        return fetch(base + "/functions/v1/highselect-exams?" + new URLSearchParams(query), {
+          headers: { authorization, apikey: "sb_publishable_OsjJG92BLMaZrc2jTClt0g_ecdTtf_I" },
+          redirect: "error", signal: AbortSignal.timeout(7000),
+        });
+      },
+    });
+  }
+  return studyHandler(req);
+}
+
 validateSnapshot(snapshot);
 
 Deno.serve(async (req: Request) => {
+  if (new URL(req.url).searchParams.get("action") === "study") {
+    try { return await handleStudy(req); } catch (_) { return json(req, { error: "study_unavailable" }, 503); }
+  }
   if (!allowedOrigin(req)) return json(req, { error: "origin_not_allowed" }, 403);
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(req) });
   if (req.method !== "GET") return json(req, { error: "method_not_allowed" }, 405);
