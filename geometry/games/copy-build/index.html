@@ -151,7 +151,7 @@
       <div id="dragGhost" class="drag-ghost" aria-hidden="true"></div>
     </main>
 
-    <script type="module" src="../../app.js?v=cube-level2-drag-1"></script>
+    <script type="module" src="../../app.js?v=cube-integrated-20261203a"></script>
     <script src="../../shared/level-complete.js?v=1" defer></script>
     <script type="module">
       // Character growth: watch the solved-problem count and celebrate level-ups
@@ -159,9 +159,17 @@
       // engine (app.js) stays completely untouched.
       import { syncEvolution, celebrateEvolution, updateLevelBadge } from "../../shared/evolution.js?v=evolve4-20260720a";
       const lang = () => localStorage.getItem("gfield-language") || "ko";
-      const BADGE_POS = { left: "25%" }; // free zone above the target board (clear of headings/watermark)
+      const BADGE_POS = { left: "50%" };
       syncEvolution();                     // normalize/migrate on load (silent)
       updateLevelBadge(lang(), BADGE_POS); // show the persistent top level badge right away
+      // Anchor the character badge to the target panel's lower margin. A fixed
+      // viewport percentage covered the level/problem control on tablets.
+      const badge = document.getElementById("evoTopBadge");
+      const targetPanel = document.querySelector(".target-view");
+      if (badge && targetPanel) {
+        Object.assign(badge.style, { position: "absolute", top: "auto", bottom: "12px" });
+        targetPanel.append(badge);
+      }
       // After rotating out of the portrait guard, make sure the 3D canvases
       // re-measure (the engine listens to window resize) so cubes always render.
       const kickResize = () => window.dispatchEvent(new Event("resize"));
