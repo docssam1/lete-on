@@ -1869,6 +1869,8 @@ svg.geometry-diagram.source62-overlap-area{aspect-ratio:280/320;width:min(230px,
 /* 2026-11-30 원장님 기준: 문제 그림은 책처럼 흑백, 그림 속 글자는 보통 굵기 400(색 이름이 나오는 문제는 색 유지 — app.js bookStyleProblemFigures). */
 .question-item:not([data-color-figure]) .question-prompt svg{filter:grayscale(1)}
 .question-item:not([data-color-figure]) .question-prompt svg text:not(.chart-question){font-weight:400!important}
+.type-preview-question.is-monochrome :is(svg,.source41-number-card,.number-card,.source41-skip-sequence,.source41-masked-number,.source41-condition-list){filter:grayscale(1)}
+.type-preview-question.is-monochrome svg text:not(.chart-question){font-weight:400!important}
 /* 2026-11-30 6-2 3단원 창작 연습: 세 방향 그림이 한 단에서 너무 작아 키운다 */
 .question-item[data-type-id^="6-2-u3-t"] svg.geometry-diagram.stack-projections,.question-item[data-type-id^="6-2-u3-t"] svg.geometry-diagram.isometric-stack{width:min(420px,100%);height:auto}
 /* 4-2 심화 그림 원본 대조(2026-11-30): 책에서 읽히는 크기로 키우고, 원본처럼 색칠·같은 길이 표시 */
