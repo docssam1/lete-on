@@ -138,3 +138,10 @@
 .pr-bull-select{display:flex;gap:8px;align-items:center;font-size:14px}
 .pr-bull-select select{font-size:16px;min-height:44px;max-width:75%;border:1px solid #725887;border-radius:8px;background:#fff;color:#412952}
 @media print{.pr-bull-select{display:none}.pr-bull-outcomes:not(.pr-outcome-picked){break-before:page;margin-top:0}}
+.pr-seminar{margin:16px 0;break-inside:avoid}
+.pr-seminar ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:0;list-style:none;margin:8px 0}
+.pr-seminar li{background:#e7f4f1;border-top:3px solid #387d71;padding:8px;color:#194f46;font-size:14px}
+.pr-seminar li:nth-child(n+3){background:#f2ecf6;color:#563565;border-color:#805c91}
+.pr-seminar b{display:block;margin-top:3px}
+@media screen and (max-width:600px){.pr-seminar ol{grid-template-columns:repeat(2,1fr)}}
+@media print{.pr-seminar li{font-size:9pt}.pr-document .pr-bull .pr-table :is(td,th){padding:5px;line-height:1.45}}
