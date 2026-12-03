@@ -6342,7 +6342,7 @@ export const workbook = {
   "given-c22-s42-u01-b30": "<p class=\"ed-given\"><b>연습용 자료</b> 첫 관찰: 둥근 달 / 약 한 달 뒤 두 번째 관찰: 둥근 달 / 그 사이 기록 없음</p>",
   "given-c22-s42-u01-b41": "<p class=\"ed-given\"><b>조사 카드</b> 토성: 두드러진 고리가 보임 / 화성: 붉게 보이는 표면 / 지구: 바다와 구름이 보임 / 수성: 움푹 팬 지형이 많음 / 금성: 두꺼운 구름에 덮인 모습</p>",
   "given-c22-s42-u01-b55": "<p class=\"ed-given\"><b>설계</b> 같은 크기의 공 여덟 개에 행성 이름표를 붙이고 태양에서 가까운 순서대로 같은 간격에 둔다.</p>",
-  "skyNorthQuestion": "<figure class=\"ed-photo\"><img src=\"../assets/book/c22-s42-u01-nasa-north-guide.jpg\" alt=\"별무리의 영문 이름표와 두 기준점의 연장선이 표시된 NASA 길잡이\"><figcaption>NASA/JPL-Caltech 길잡이. 그림의 영문 이름표와 선의 방향을 함께 읽어요. 현재 관찰 장소·시각의 실제 하늘 사진은 아니에요.</figcaption></figure>"
+  "skyNorthQuestion": "<figure class=\"ed-photo\"><img src=\"../assets/book/c22-s42-u01-nasa-north-guide.jpg\" alt=\"별무리의 영문 이름표와 두 기준점의 연장선이 표시된 NASA 길잡이\"><figcaption>NASA/JPL-Caltech 길잡이. Big Dipper는 북두칠성, Little Dipper는 작은곰자리예요. 국자 끝의 두 별을 이은 선을 따라 북극성(Polaris)을 찾아요. 현재 관찰 장소·시각의 실제 하늘 사진은 아니에요.</figcaption></figure>"
  },
  "teacherStudentPages": [
   {

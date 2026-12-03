@@ -999,7 +999,7 @@ export const workbook = {
      ],
      "numbered": false,
      "cols": 3,
-     "credit": "AI 실사형 설명 이미지 · 실제 사진 아님"
+     "credit": "설명 자료 그림 · 실제 사진 아님"
     },
     {
      "type": "diagram",
@@ -1251,7 +1251,7 @@ export const workbook = {
      ],
      "numbered": false,
      "cols": 2,
-     "credit": "AI 실사형 설명 이미지 · 실제 사진 아님"
+     "credit": "설명 자료 그림 · 실제 사진 아님"
     },
     {
      "type": "diagram",
@@ -2354,7 +2354,7 @@ export const workbook = {
   }
  ],
  "figures": {
-  "hero": "<div class=\"ed-photo\"><img src=\"../assets/book/c22-s32-u04-photo-glitter-shake.webp\" alt=\"반짝이 가루가 묻은 두 손이 악수하는 모습\" loading=\"eager\"><p class=\"ed-photo-note\">한 사람의 손에 묻은 반짝이가 악수할 때 옮겨 가요. 눈에 보이지 않는 병원체도 이렇게 옮겨 갈 수 있어요.</p><small class=\"ed-photo-credit\">AI 실사형 설명 이미지 · 실제 사진 아님</small></div>",
+  "hero": "<div class=\"ed-photo\"><img src=\"../assets/book/c22-s32-u04-photo-glitter-shake.webp\" alt=\"반짝이 가루가 묻은 두 손이 악수하는 모습\" loading=\"eager\"><p class=\"ed-photo-note\">한 사람의 손에 묻은 반짝이가 악수할 때 옮겨 가요. 눈에 보이지 않는 병원체도 이렇게 옮겨 갈 수 있어요.</p><small class=\"ed-photo-credit\">설명 자료 그림 · 실제 사진 아님</small></div>",
   "start": "<div class=\"ed-photo\"><img src=\"../assets/book/c22-s32-u04-glit-start.webp\" alt=\"여섯 친구 A~F가 둥글게 선 모습\" loading=\"eager\"><p class=\"ed-photo-note\">처음에는 A의 손에만 반짝이가 있어요.</p><small class=\"ed-photo-credit\">3D 모형 렌더 · 학습용 모형(반짝이는 병원체가 아님)</small></div>",
   "shake": "<div class=\"ed-photo\"><img src=\"../assets/book/c22-s32-u04-glit-shake.webp\" alt=\"두 친구씩 짝을 지어 악수하는 모습\" loading=\"eager\"><p class=\"ed-photo-note\">정해진 짝끼리 악수해요. 반짝이가 있는 손과 닿은 손에 반짝이가 옮겨 가요.</p><small class=\"ed-photo-credit\">3D 모형 렌더 · 학습용 모형(반짝이는 병원체가 아님)</small></div>",
   "wash": "<div class=\"ed-photo\"><img src=\"../assets/book/c22-s32-u04-glit-wash.webp\" alt=\"B·D·F가 비누로 손을 씻는 모습\" loading=\"eager\"><p class=\"ed-photo-note\">「B·D·F가 차례마다 손 씻기」 — 악수 전에 세 친구가 손을 씻어요.</p><small class=\"ed-photo-credit\">3D 모형 렌더 · 학습용 모형(반짝이는 병원체가 아님)</small></div>",
