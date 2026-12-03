@@ -21,7 +21,7 @@ for (const width of [320,390]) test('saved wrong answers and the exam library bo
    const family=number=>({
     examId:exam.id,version:exam.version,title:exam.title,approved:true,
     original:{number,unit:'복습 예시',
-     prompt:number===1?String.raw`연립방정식 $\begin{cases}x+y=5\\x-y=1\end{cases}$의 해를 구하시오.`:'3+2의 값을 구하시오.',
+     prompt:number===1?String.raw`연립방정식 $\begin{cases}x+y=5\\x-y=1\end{cases}$의 해를 구하시오. y=−32/x를 살펴봅시다.`:'3+2의 값을 구하시오.',
      answer:number===1?'x=3, y=2':'5',
      figure:{kind:'cell_grid',columns:3,rows:2,stages:[{mark:'pair',rectangles:[[0,0,2,1]],label:'두 칸을 표시'}]},
      board:{frames:[{write:['3+2=5'],note:' 3+2=5 ',mark:['pair']}] }},
@@ -55,6 +55,7 @@ for (const width of [320,390]) test('saved wrong answers and the exam library bo
   await page.getByRole('button',{name:'1번 · 복습 예시',exact:true}).click();
   await page.getByRole('heading',{name:'문제 풀기',exact:true}).waitFor();
   assert.deepEqual(await page.getByRole('group',{name:'연립방정식'}).locator('.math-cases-rows .math-inline').allTextContents(),['x+y=5','x−y=1']);
+  assert.deepEqual(await page.locator('.problem-content mfrac > *').allTextContents(),['32','x']);
   assert.doesNotMatch(await page.locator('.problem-content').innerText(),/\\begin|\\end|\$/);
   assert.equal(api.submissions.length,0);
   assert.equal(api.requests.includes('manifest'),false);
