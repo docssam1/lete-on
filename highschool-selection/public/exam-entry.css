@@ -164,7 +164,7 @@ body{line-height:1.65}button{font-weight:600}input,select{font-size:16px}.entry-
   .diagnostic-plan .learning-comments, .diagnostic-books { margin-top: 12px; }
 }
 @media print {
-  body[data-view="report-view"] > main { padding: 11mm 14mm !important; }
+  body[data-view="report-view"] > main { padding: 11mm 14mm 0 !important; }
   body[data-view="report-view"] main > #exam-view { display: none !important; }
   body[data-view="report-view"] main > #report-view { display: block !important; font-size: 10pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   #report-view .diagnostic-actions,#report-view #saved-result-status,#report-view #report-reopen,
@@ -187,7 +187,7 @@ body{line-height:1.65}button{font-weight:600}input,select{font-size:16px}.entry-
   .diagnostic-reference .diagnostic-reference-note,.diagnostic-reference .diagnostic-reference-round,.diagnostic-reference .diagnostic-comparison,
   .diagnostic-area-cuts li,.diagnostic-cut-value small { font-size: 8.5pt; }
   .diagnostic-curriculum { margin-top: 3mm; }
-  .diagnostic-curriculum[data-appendix="true"] { break-before: page; padding-top: 6mm; }
+  .diagnostic-curriculum[data-appendix="true"] { break-before: page; padding-top: 4mm; }
   .diagnostic-curriculum h2 { margin: 0 0 1mm; font-size: 11pt; }
   .diagnostic-curriculum-grid { grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 2.5mm; }
   .diagnostic-curriculum-grid > section { padding: 2mm; }
@@ -199,6 +199,7 @@ body{line-height:1.65}button{font-weight:600}input,select{font-size:16px}.entry-
   .diagnostic-curriculum[data-appendix="true"] .diagnostic-curriculum-grid { display: block; }
   .diagnostic-curriculum[data-appendix="true"] .diagnostic-term-breakdown { margin-bottom: 2mm; }
   .diagnostic-curriculum[data-appendix="true"] .diagnostic-term-breakdown .diagnostic-bars { grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 4mm; }
+  .diagnostic-curriculum[data-appendix="true"] .diagnostic-term-breakdown .diagnostic-bar { height: 3mm; }
   .diagnostic-curriculum[data-appendix="true"] .diagnostic-unit-breakdown th small { display: inline; margin-right: 2mm; }
   .diagnostic-curriculum[data-appendix="true"] .diagnostic-unit-breakdown th,
   .diagnostic-curriculum[data-appendix="true"] .diagnostic-unit-breakdown td { padding-block: .45mm; line-height: 1.2; }
