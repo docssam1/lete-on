@@ -12,6 +12,7 @@ const files = [
   ['data/academy-notices.js', 'data/academy-notices.js'],
   ['data/course-admissions.js', 'data/course-admissions.js'],
   ['data/diagnostic-guides.js', 'data/diagnostic-guides.js'],
+  ['data/curriculum-paths.js', 'data/curriculum-paths.js'],
   ['data/available-mocks.js', 'data/available-mocks.js'],
   ['data/official-exam-specs.js', 'data/official-exam-specs.js'],
   ['promo/assets/fonts/pretendard-var.woff2', 'promo/assets/fonts/pretendard-var.woff2'],
