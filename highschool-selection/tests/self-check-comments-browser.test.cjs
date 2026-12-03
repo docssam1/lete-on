@@ -20,7 +20,9 @@ for (const width of [320,390]) test('saved wrong answers and the exam library bo
    const exam={...samples[0],version:'ui-v1'};
    const family=number=>({
     examId:exam.id,version:exam.version,title:exam.title,approved:true,
-    original:{number,unit:'복습 예시',prompt:'3+2의 값을 구하시오.',answer:'5',
+    original:{number,unit:'복습 예시',
+     prompt:number===1?String.raw`연립방정식 $\begin{cases}x+y=5\\x-y=1\end{cases}$의 해를 구하시오.`:'3+2의 값을 구하시오.',
+     answer:number===1?'x=3, y=2':'5',
      figure:{kind:'cell_grid',columns:3,rows:2,stages:[{mark:'pair',rectangles:[[0,0,2,1]],label:'두 칸을 표시'}]},
      board:{frames:[{write:['3+2=5'],note:' 3+2=5 ',mark:['pair']}] }},
     twin:{prompt:'$\\dfrac{4^2}{2}-\\sqrt{4}$의 값을 구하시오.',answer:'6',
@@ -52,6 +54,8 @@ for (const width of [320,390]) test('saved wrong answers and the exam library bo
   await page.getByText('문항 2개 보기',{exact:true}).click();
   await page.getByRole('button',{name:'1번 · 복습 예시',exact:true}).click();
   await page.getByRole('heading',{name:'문제 풀기',exact:true}).waitFor();
+  assert.deepEqual(await page.getByRole('group',{name:'연립방정식'}).locator('.math-cases-rows .math-inline').allTextContents(),['x+y=5','x−y=1']);
+  assert.doesNotMatch(await page.locator('.problem-content').innerText(),/\\begin|\\end|\$/);
   assert.equal(api.submissions.length,0);
   assert.equal(api.requests.includes('manifest'),false);
   await page.getByRole('button',{name:'학습 목록',exact:true}).click();

@@ -92,10 +92,22 @@
     </span>`;
   }
 
+  function formatCases(segment) {
+    const body = segment.trim().replace(/^\$|\$$/g, '').trim();
+    const rows = body.slice('\\begin{cases}'.length, -'\\end{cases}'.length)
+      .split(/\\\\(?:\[[\d.]+em\])?/).map(row => row.replace(/&/g, ' ').trim());
+    if (rows.length < 2 || rows.length > 4 || rows.some(row => !row)) return esc(segment);
+    return `<span class="math-cases" role="group" aria-label="연립방정식">
+      <span class="math-cases-brace" aria-hidden="true">{</span>
+      <span class="math-cases-rows">${rows.map(inlineMath).join('')}</span>
+    </span>`;
+  }
+
   function mathText(value) {
-    const block = /(\\begin\{pmatrix\}[\s\S]+?\\end\{pmatrix\}|\\begin\{aligned\}[\s\S]+?\\end\{aligned\}|\[\s*\[[^\[\]\n]+\](?:\s*,\s*\[[^\[\]\n]+\])+\s*\])/;
+    const block = /(\$\s*\\begin\{cases\}[\s\S]+?\\end\{cases\}\s*\$|\\begin\{pmatrix\}[\s\S]+?\\end\{pmatrix\}|\\begin\{aligned\}[\s\S]+?\\end\{aligned\}|\[\s*\[[^\[\]\n]+\](?:\s*,\s*\[[^\[\]\n]+\])+\s*\])/;
     return String(value).replace(/\\n(?![a-z])/gi, '\n').split(block).map((segment, index) => {
       if (index % 2) {
+        if (/^\$\s*\\begin\{cases\}/.test(segment)) return formatCases(segment);
         if (segment.startsWith('\\begin{aligned}')) {
           const rows = segment.slice('\\begin{aligned}'.length, -'\\end{aligned}'.length)
             .split(/\\\\(?:\[[\d.]+em\])?/).map(row => row.replace(/^\s*&/, '').trim());
