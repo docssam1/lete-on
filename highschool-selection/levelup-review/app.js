@@ -155,8 +155,8 @@
         if (group % 2) return inlineMath(part);
         const prose = part.replace(/\\bar\s*(?:\{([a-z])\}|([a-z]))/gi, (_, braced, letter) => (braced || letter) + '\u0304')
           .replace(/\\([a-zA-Z]+)/g, (command, name) => Object.hasOwn(mathSymbols, name) ? mathSymbols[name] : command);
-        return prose.split(/((?<![\w/])(?:\d{1,6}\/\d{1,6}|[A-Za-z]_[A-Za-z0-9]|[A-Za-z0-9]\^[A-Za-z0-9]+)(?![\w/]))/u)
-          .map((chunk, index) => index % 2 ? inlineMath(chunk.replace(/^(\d+)\/(\d+)$/, '\\frac{$1}{$2}')) : esc(chunk)).join('');
+        return prose.split(/((?<![\w/])(?:(?:y|[fg]\(x\))\s*=\s*[−-]?(?:\d{1,6}|[ak])\/x|\d{1,6}\/\d{1,6}|[A-Za-z]_[A-Za-z0-9]|[A-Za-z0-9]\^[A-Za-z0-9]+)(?![\w/]))/u)
+          .map((chunk, index) => index % 2 ? graphFormulaHtml(chunk) : esc(chunk)).join('');
       }).join('');
     }).join('');
   }
