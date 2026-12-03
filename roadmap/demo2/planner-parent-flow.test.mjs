@@ -13,8 +13,8 @@ test('one current-study submission needs no character, goal or academy choices',
  assert.equal(a.schoolBook,'디딤돌 응용');assert.equal(a.parentFlow.ranges.school,'3단원');assert.equal(a.parentFlow.solo,input().solo);
  assert.equal(a.schoolProgress,undefined);assert.equal(a.mastery,undefined);assert.equal(a.score,undefined);
 });
-test('automatic options default on and explicit opt-outs survive further current-study edits',()=>{
- const a=F.build(input()),pref=F.preferences(a.parentFlow);assert.ok(Object.values(pref.enabled).every(Boolean));
+test('Huangso is optional and explicit opt-outs survive further current-study edits',()=>{
+ const a=F.build(input()),pref=F.preferences(a.parentFlow);assert.deepEqual(plain(pref.enabled),{hwangso:false,nute:true,gifted:true,korean:true,science:true});
  pref.enabled.science=false;pref.enabled.gifted=false;const edited=F.build({...input(),calc:{book:'기적의 계산법 7권'}},{...a,parentFlow:pref});
  assert.equal(edited.parentFlow.enabled.science,false);assert.equal(edited.parentFlow.enabled.gifted,false);assert.equal(edited.school,a.school);assert.equal(edited.schoolBook,a.schoolBook);
 });
@@ -46,6 +46,8 @@ test('academy conditions follow learned math scope and do not alter the core sch
 test('the Huangso switch controls the optional checkpoint and preserves the planned textbooks',()=>{
  const a=F.build({grade:'2',school:{stage:'e:2-2',book:'디딤돌 기본+응용'},thinking:{book:'1031 초급'}});
  const f={...fields,grade:'2'},standard=w.PlannerStandard.model(a,f),overview=w.PlannerParentOverview;
+ assert.equal(a.parentFlow.enabled.hwangso,false);
+ a.parentFlow.enabled.hwangso=true;
  const on=overview.render(a,f,standard);
  assert.match(on,/role="switch" aria-label="황소 대비" data-parent-support="hwangso" checked/);
  assert.match(on,/data-preparation-plan><p>1031 초급을 마치는 예상 시점/);

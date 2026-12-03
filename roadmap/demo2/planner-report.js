@@ -120,7 +120,7 @@ function frontAdvice(c){
  if(demo?.premier){
   const target=demo.premier.axes?.find(x=>x.id==='thinking'),actual=demo.axes?.find(x=>x.id==='thinking');
   if(target&&finite(target.gap)){
-   comparison='프리미어 참고 흐름과 비교하면 현재 사고력 과정은 '+(target.gap>1?'약 '+amount(target.gap)+'개월 늦은 시점':target.gap< -1?'약 '+amount(target.gap)+'개월 앞선 시점':'비슷한 시점')+'입니다.';
+   comparison='지필드의 프리미어 합격생 참고 진도와 비교하면 현재 사고력 과정은 '+(target.gap>1?'약 '+amount(target.gap)+'개월 늦은 시점':target.gap< -1?'약 '+amount(target.gap)+'개월 앞선 시점':'비슷한 시점')+'입니다.';
    if(valid(target.expected))comparison+=' 이 시기에 다루는 범위는 ‘'+target.expected+'’입니다.';
    const missing=list(target.missing).map(clean).filter(Boolean);if(missing.length)comparison+=' 지금 남은 진도는 '+missing.map((t,i)=>i===0&&actual?.position!=='end'&&t.includes(actual?.key)?t+' 남은 범위':t).join(' → ')+'입니다.';
    else if(primary[1])comparison+=' 다음 연결은 '+blockText(primary[1])+'입니다.';
@@ -147,7 +147,7 @@ function frontAdvice(c){
   else if(!early)direction='선택하신 '+c.goal.detail.title+'에서 지금 남은 준비를 보겠습니다. ';
   direction+='앞으로 확인할 과정은 '+(requirements[c.goal.goal]||c.goal.detail.math)+'입니다.';
  }else if(c.mode==='custom'&&!primary.length)direction='맞춤 계획은 아직 고르지 않은 부분이 있습니다. 현재 교재와 병행 공부를 유지하고, 선택한 범위까지의 일정부터 정하겠습니다.';
- else if(!coaching||!primary.length)direction=primary.length?'현재 계획에서 먼저 이어갈 범위는 '+primary.slice(0,3).map(b=>b.title).join(' → ')+'입니다. 이 범위 뒤의 교재는 그때의 풀이와 실제 이수에 맞춰 정하겠습니다.':'현재 교재에서 이어갈 범위를 고른 뒤, 교과·사고력·심화·연산의 다음 일정을 각각 연결하겠습니다.';
+ else if((!coaching&&!demo)||!primary.length)direction=primary.length?'현재 계획에서 먼저 이어갈 범위는 '+primary.slice(0,3).map(b=>b.title).join(' → ')+'입니다. 이 범위 뒤의 교재는 그때의 풀이와 실제 이수에 맞춰 정하겠습니다.':'현재 교재에서 이어갈 범위를 고른 뒤, 교과·사고력·심화·연산의 다음 일정을 각각 연결하겠습니다.';
  if(c.science&&(!coaching||c.scienceStage?.known)){
   direction+=c.scienceStage?.known?' 현재 선택한 과학 단계는 ‘'+c.scienceStage.current.title+'’입니다.':
     ' 과학은 ‘'+(c.science.orderLabel||'기본 개념·탐구')+'’ 순서를 제안합니다. 먼저 이미 배운 단원을 확인해 시작점을 정합니다.';
@@ -197,16 +197,31 @@ function model(context={}){
  return c;
 }
 function render(m,options={}){
+ const early=global.PlannerReportEarly?.render(m)||'',bull=global.PlannerReportBull?.render(m)||'';
+ const switches=options.editablePreparation&&m.preparation?'<div class="pr-support" role="group" aria-label="보고서에 표시할 준비 과정">'+
+  [['hwangso','황소 대비'],['nute','누테 대비']].map(([key,title])=>'<label><input type="checkbox" role="switch" data-parent-support="'+key+'"'+(m.preparation[key]?' checked':'')+'>'+title+'</label>').join('')+'</div>':'';
+ const extraSections=[];
+ if(early)extraSections.push({id:'early',title:'우리 아이와 학원별 참고 진도'});
+ if(bull&&m.preparation?.hwangso)extraSections.push({id:'bull',title:m.preparation.nute?'황소 준비와 누테 점검':'황소 준비 로드맵'});
+ if(extraSections.length){
+  m={...m,sections:[...m.sections]};
+  m.sections.splice(2,0,...extraSections);
+ }
  const prefix=String(options.prefix||'report').replace(/[^a-zA-Z0-9_-]/g,'')||'report',id=k=>prefix+'-'+k,sectionTitle=(n,k)=>`<header class="pr-section-heading"><small>${String(n).padStart(2,'0')}</small><h2 class="pr-section-title" id="${id(k)}-title">${esc(m.sections.find(s=>s.id===k)?.title||k)}</h2></header>`;
  const section=(k,cls,body)=>`<section class="pr-page ${cls}" id="${id(k)}" aria-labelledby="${id(k)}-title">${sectionTitle(m.sections.findIndex(s=>s.id===k),k)}${body}</section>`;
  const ref=p=>m.sections.some(s=>s.id===p.section)?`<a class="pr-detail-ref" href="#${id(p.section)}">뒤에서 보기 · ${esc(p.sectionLabel)}</a>`:'';
  const table=(headers,rows)=>`<table class="pr-table"><thead><tr>${headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map((cell,i)=>i===0?'<th scope="row">'+cell+'</th>':'<td>'+cell+'</td>').join('')+'</tr>').join('')}</tbody></table>`;
  const chunks=(rows,size=10)=>Array.from({length:Math.ceil(rows.length/size)},(_,i)=>rows.slice(i*size,(i+1)*size));
+ const supportNav=switches?'<div class="pr-reference-nav">'+switches+
+   (early?'<a href="#'+id('early')+'">병행 진도 비교 ↓</a>':'')+
+   (bull&&m.preparation.hwangso?'<a href="#'+id('bull')+'">황소 준비 보기 ↓</a>':'')+'</div>':'';
  const facts=`<dl class="pr-current-grid">${m.current.map(x=>'<div><dt>'+esc(x.label)+'</dt><dd>'+esc(x.text)+'</dd></div>').join('')}</dl>`;
- let html=`<div class="pr-document"><section class="pr-page pr-front" id="${id('overview')}" aria-labelledby="${id('overview')}-title"><header class="pr-masthead"><strong>GFIELD</strong><span>우리 아이의 학습 로드맵</span></header><div class="pr-context"><strong>${esc(m.name)}</strong><span>${esc(m.gradeLabel)} · ${esc(m.dateLabel)} · ${m.mode==='custom'?'맞춤 계획':'표준 계획'}</span></div><div class="pr-counsellor"><span class="pr-docssam-portrait"><img src="../v31/assets/math-docssam/docssam-math-A1-mouth-closed.png" width="1024" height="1536" alt="독쌤"></span><h1 id="${id('overview')}-title">독쌤의 전체 총평</h1></div><div class="pr-front-prose">${m.front.prose.map(p=>'<p>'+ink(p)+'</p>').join('')}</div><div class="pr-priorities">${m.front.priorities.map((p,i)=>`<article class="pr-priority"><span>${String(i+1).padStart(2,'0')}</span><div><h2>${esc(p.title)}</h2><p>${ink(p.text)}</p>${ref(p)}</div></article>`).join('')}</div><div class="pr-checkpoints">${m.front.checkpoints.map(p=>`<article><small>${esc(p.title)}</small><strong>${esc(p.date)}</strong><p>${esc(p.text)}</p></article>`).join('')}</div>${renderAdmissions(m.admissions||[])}<nav class="pr-contents" aria-label="상세 로드맵 차례"><strong>뒤에서 자세히 살펴보세요</strong>${m.sections.slice(1).map(s=>'<a href="#'+id(s.id)+'">'+esc(s.title)+'</a>').join('')}</nav><div class="pr-signature"><p>지금의 공부를 지키면서, 다음 과정을 함께 그려가겠습니다.</p></div></section>`;
+ let html=`<div class="pr-document"><section class="pr-page pr-front" id="${id('overview')}" aria-labelledby="${id('overview')}-title"><header class="pr-masthead"><strong>GFIELD</strong><span>우리 아이의 학습 로드맵</span></header><div class="pr-context"><strong>${esc(m.name)}</strong><span>${esc(m.gradeLabel)} · ${esc(m.dateLabel)} · ${m.mode==='custom'?'맞춤 계획':'표준 계획'}</span></div><div class="pr-counsellor"><span class="pr-docssam-portrait"><img src="../v31/assets/math-docssam/docssam-math-A1-mouth-closed.png" width="1024" height="1536" alt="독쌤"></span><h1 id="${id('overview')}-title">독쌤의 전체 총평</h1></div>${supportNav}<div class="pr-front-prose">${m.front.prose.map(p=>'<p>'+ink(p)+'</p>').join('')}</div><div class="pr-priorities">${m.front.priorities.map((p,i)=>`<article class="pr-priority"><span>${String(i+1).padStart(2,'0')}</span><div><h2>${esc(p.title)}</h2><p>${ink(p.text)}</p>${ref(p)}</div></article>`).join('')}</div><div class="pr-checkpoints">${m.front.checkpoints.map(p=>`<article><small>${esc(p.title)}</small><strong>${esc(p.date)}</strong><p>${esc(p.text)}</p></article>`).join('')}</div>${renderAdmissions(m.admissions||[])}<nav class="pr-contents" aria-label="상세 로드맵 차례"><strong>뒤에서 자세히 살펴보세요</strong>${m.sections.slice(1).map(s=>'<a href="#'+id(s.id)+'">'+esc(s.title)+'</a>').join('')}</nav><div class="pr-signature"><p>지금의 공부를 지키면서, 다음 과정을 함께 그려가겠습니다.</p></div></section>`;
  const preferred=m.grade==='pre'?'thinking':'school',mapLane=m.lanes.find(l=>l.id===preferred&&l.blocks.length)||m.lanes.find(l=>l.blocks.length),stops=list(mapLane?.blocks).filter(b=>!b.completed&&(!finite(b.end)||b.end>0)).slice(0,3);
  const map=`<figure class="pr-map-scene"><img src="assets/learning-landscape-20261023.png" alt="배움의 공간을 연결한 로드맵 풍경"><figcaption>현재 공부에서 이어가는 ${esc(mapLane?.label||'선택한 과정')}</figcaption><ol class="pr-map-stops">${stops.map((b,i)=>'<li><small>'+(i===0?'현재 과정':i===1?'다음 과정':'이어갈 과정')+'</small><strong>'+esc(b.title)+'</strong><span>'+esc(blockPeriod(m,b))+'</span></li>').join('')}</ol></figure>`;
  html+=section('roadmap','pr-roadmap',`<p class="pr-lead">교과·사고력·심화·연산을 각각의 현재 범위에서 함께 봅니다.</p>${facts}${stops.length?map:'<p class="pr-unset">이어갈 범위를 선택하면 현재 공부에서 다음 과정으로 로드맵이 연결됩니다.</p>'}${m.mode==='custom'&&!m.lanes.some(l=>l.blocks.length)?'<p class="pr-note">아직 고르지 않은 맞춤 교재와 범위는 새 일정으로 채우지 않았습니다.</p>':''}`);
+ if(early)html+=section('early','pr-reference-page',early);
+ if(bull&&m.preparation?.hwangso)html+=section('bull','pr-reference-page',bull);
  // The caller supplies generated graph markup after removing interactive controls.
  // This explicit trusted field preserves its legend, level explanations and comparison tables.
  const graphMarkup=m.graphHtml||m.graphSvg||'',allocationLabel=({advance:'복습·심화·연산을 유지하며 새 진도에 더 배분',review:'새 진도는 유지하고 복습·심화에 더 배분'})[m.extra?.allocation]||(typeof m.extra?.allocation==='string'?m.extra.allocation:'');
@@ -218,7 +233,7 @@ function render(m,options={}){
   esc(monthLabel(row.start)+(row.end===row.start?'':' ~ '+monthLabel(row.end))),...row.cells.map(cell=>cell.length?cell.map(esc).join('<br>'):'—')
  ]))+'</div></article>':'';
  const curriculum=curriculumNote(m);
- html+=section('math','pr-math',`<p class="pr-lead">표에서 같은 달에 놓인 공부는 병행합니다. 한 영역의 진도만으로 다른 영역의 이수를 정하지 않습니다.</p>${monthTable}${curriculum?'<p class="pr-note">'+esc(curriculum)+' <a href="https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000273516">교육과정 적용 시기</a></p>':''}${laneBody||'<p class="pr-unset">현재 선택한 교재와 범위를 확인한 뒤 세부 일정을 연결합니다.</p>'}${m.observation&&hasText(m.observation.method)?'<article class="pr-subsection"><h3>선택한 풀이 모습과 보완 방법</h3><p><strong>'+esc(m.observation.title)+'</strong></p><p>'+esc(m.observation.method)+'</p></article>':''}${list(m.assumptions).length?'<article class="pr-subsection"><h3>일정을 읽는 기준</h3><ul>'+m.assumptions.filter(hasText).map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul></article>':''}`);
+ html+=section('math','pr-math',`<p class="pr-lead">표에서 같은 달에 놓인 공부는 병행합니다. 한 영역의 진도만으로 다른 영역의 이수를 정하지 않습니다.</p>${monthTable}${!m.preparation?.hwangso?bull:''}${curriculum?'<p class="pr-note">'+esc(curriculum)+' <a href="https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000273516">교육과정 적용 시기</a></p>':''}${laneBody||'<p class="pr-unset">현재 선택한 교재와 범위를 확인한 뒤 세부 일정을 연결합니다.</p>'}${m.observation&&hasText(m.observation.method)?'<article class="pr-subsection"><h3>선택한 풀이 모습과 보완 방법</h3><p><strong>'+esc(m.observation.title)+'</strong></p><p>'+esc(m.observation.method)+'</p></article>':''}${list(m.assumptions).length?'<article class="pr-subsection"><h3>일정을 읽는 기준</h3><ul>'+m.assumptions.filter(hasText).map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul></article>':''}`);
  if(m.sections.some(s=>s.id==='practice')){
   const p=m.practice;
   const week=list(p.rows).length?'<h3>'+esc(p.weekStart)+' 주간 학습</h3>'+table(['단원·교재','풀 범위','기록'],p.rows.map(row=>[esc(row.title),esc(row.detail||row.unitLabel||'범위 확인 후 입력'),row.completed?'완료':'예정'])):'';
