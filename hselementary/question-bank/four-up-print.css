@@ -250,3 +250,19 @@
 @media print { #problemView .print-page--four-up [data-source-item-id="5-2-u3-e6-example-4-original"] svg { max-height:190px; } }
 
 @media print { #problemView .print-page--four-up [data-source-item-id="5-2-u3-e6-mission-6-original"] svg { max-height:200px; } }
+
+/* Keep the month labels and the missing digit together in a half-page column. */
+.difficulty-u1-admission-table {
+  border-collapse:collapse;
+  margin:0.65em auto 0;
+  font-size:0.84em;
+  line-height:1.35;
+  color:#222;
+}
+.difficulty-u1-admission-table :is(th, td) {
+  border:1px solid #888;
+  padding:0.28em 0.32em;
+  text-align:center;
+  white-space:nowrap;
+}
+.difficulty-u1-admission-table th { font-weight:500; }
