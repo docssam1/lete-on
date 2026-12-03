@@ -62,7 +62,7 @@ await runWithStudents(async ({origin, token, allToken, id, sample}) => {
         await dialog.getByRole('button',{name:'닫기'}).click();
         await page.evaluate(session=>sessionStorage.setItem('highselectExamToken',session),allToken);
         await open('dp-11-s-transfer-r03',30);
-        assert.equal(await page.locator('.problem-content mfrac').count(),1);
+        assert.equal(await page.locator('.problem-content > p mfrac').count(),1);
         await page.getByRole('button',{name:'판서 풀이 보기',exact:true}).click();
         while(await next.isEnabled()) await next.click();
         assert.equal(await page.locator('.coordinate-plane svg .coordinate-value').count(),2);
