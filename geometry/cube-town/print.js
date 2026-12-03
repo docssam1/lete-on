@@ -2,6 +2,8 @@ import { levels as countLevels } from "../games/count-heights/levels.js";
 import { COPY_BUILD_LEVELS } from "../data/copy-build-levels.js";
 import { levels as viewLevels } from "../games/three-views/levels.js";
 import { countLayers, topPlacesVisible } from "./count-print-model.js";
+import { levels as minmaxLevels } from "../games/minmax/levels.js?v=minmax-1";
+import { renderMinmaxPages } from "./minmax-print.js?v=minmax-print-20261203b";
 
 const $ = (selector) => document.querySelector(selector);
 const GAME_COPY_WOOD = "copy-wood";
@@ -14,6 +16,7 @@ const GAME_COPY_COLOR = "copy-color";
 const GAME_COPY_MIXED = "copy-mixed";
 const GAME_COUNT = "count-heights";
 const GAME_VIEWS = "three-views";
+const GAME_MINMAX = "minmax";
 
 // 섞기 모드에서 한 문제를 컬러로 낼지 원목으로 낼지는 문제 자신이 들고 다닌다.
 // 인쇄 직전에 다시 정하면 같은 화면에서 인쇄를 두 번 눌렀을 때 색/원목 배치가
@@ -45,6 +48,7 @@ const COVER_THEMES = {
 };
 
 const GAME_COPY = {
+  [GAME_MINMAX]: { title: "세 방향으로 찾는 최대·최소", cover: "세 방향으로 찾는<br />최대·최소", subtitle: "세 방향 그림을 살펴보고,<br />가능한 쌓기나무 개수를 찾아보세요.", instruction: "세 방향 모양이 같아지도록 기둥 높이를 정해 보세요.", theme: "stack" },
   [GAME_COPY_WOOD]: {
     title: "똑같이 쌓기 · 원목 관찰",
     cover: "똑같이 쌓기<br />원목 관찰",
@@ -149,6 +153,9 @@ function expandVariants(pool, isCopy) {
 function problemPool() {
   const game = $("#gameSelect").value;
   const level = $("#levelSelect").value;
+  if (game === GAME_MINMAX) {
+    return level === "all" ? minmaxLevels.flatMap((entry) => entry.pool) : minmaxLevels[Number(level) - 1].pool;
+  }
   if (game === GAME_VIEWS) {
     if (level === "all") return viewLevels.flatMap((entry) => entry.pool);
     return viewLevels[Number(level) - 1].pool;
@@ -185,8 +192,10 @@ function pickProblems() {
   const game = $("#gameSelect").value;
   const requested = Number($("#countSelect").value);
   const pool = problemPool();
-  const useAsIs = game === GAME_VIEWS || game === GAME_COUNT;
+  const useAsIs = game === GAME_VIEWS || game === GAME_COUNT || game === GAME_MINMAX;
   const expanded = useAsIs ? shuffled(pool) : shuffled(expandVariants(pool, true));
+  if (game === GAME_MINMAX) expanded.sort((a, b) => a.level - b.level
+    || (requested >= pool.length ? a.id.localeCompare(b.id) : 0));
   selectedProblems = Array.from({ length: requested }, (_, index) => expanded[index % expanded.length]);
 }
 
@@ -486,11 +495,42 @@ function renderCover(config) {
 
 function generate() {
   updateLevelOptions();
+  const minmax = $("#gameSelect").value === GAME_MINMAX;
+  document.body.classList.toggle("minmax-print", minmax);
+  $("#minmaxScopeField").hidden = !minmax;
+  $("#answerToggle").parentElement.hidden = minmax;
+  const capacity = minmax ? problemPool().length : 20;
+  $("#countSelect").querySelectorAll("option").forEach((option) => {
+    option.disabled = minmax ? Number(option.value) > capacity : Number(option.value) === 50;
+    option.hidden = !minmax && Number(option.value) === 50;
+  });
+  if ($("#countSelect").selectedOptions[0]?.disabled) $("#countSelect").value = String(minmax ? capacity : 20);
+  $("#poolNotice").hidden = !minmax;
+  $("#poolNotice").textContent = minmax ? `같은 게임 문제 ${capacity}가지 · 중복 없이 출력해요.` : "";
   pickProblems();
   $("#questionSheets").replaceChildren();
+  if (!$("#answerSheet")) $("#answerSheets").innerHTML = '<section id="answerSheet" class="sheet answer-sheet"><header class="sheet-header"><div><span>GFIELD CUBE TOWN</span><h1>정답지</h1></div></header><div id="answers" class="answer-grid"></div></section>';
   $("#answers").replaceChildren();
   $("#answerSheets").querySelectorAll(".answer-continuation").forEach((sheet) => sheet.remove());
   const game = $("#gameSelect").value;
+  $("#duplexBlank").hidden = true;
+  $("#questionSheets").hidden = false;
+  if (game === GAME_MINMAX) {
+    const scope = $("#minmaxScope").value;
+    const questions = scope === "all" || scope === "questions";
+    const answers = scope === "all" || scope === "answers";
+    const quick = scope === "quick";
+    renderMinmaxPages(selectedProblems, $("#questionSheets"));
+    renderMinmaxPages(selectedProblems, $("#answerSheets"), { answers: true, quick });
+    $("#questionSheets").hidden = !questions;
+    $("#answerSheets").hidden = !(answers || quick);
+    renderCover(GAME_COPY[game]);
+    $("#coverLevel").textContent = $("#levelSelect").value === "all" ? "전체 혼합" : `레벨 ${$("#levelSelect").value}`;
+    $("#coverCount").textContent = `${selectedProblems.length} QUESTIONS`;
+    $("#coverSheet").hidden = !questions || !$("#coverToggle").checked;
+    $("#duplexBlank").hidden = scope !== "all" || (Math.ceil(selectedProblems.length / 2) + Number(!$("#coverSheet").hidden)) % 2 === 0;
+    return;
+  }
   $("#answers").className = `answer-grid${game === GAME_VIEWS ? " views-answer-grid" : ""}`;
   const perPage = game === GAME_VIEWS ? 2 : 4;
   const pageCount = Math.ceil(selectedProblems.length / perPage);
@@ -528,10 +568,20 @@ function generate() {
   $("#answerSheets").hidden = !$("#answerToggle").checked;
 }
 
+function renderMinmaxVisibility() {
+  const scope = $("#minmaxScope").value;
+  const questions = scope === "all" || scope === "questions";
+  $("#questionSheets").hidden = !questions;
+  $("#coverSheet").hidden = !questions || !$("#coverToggle").checked;
+  renderMinmaxPages(selectedProblems, $("#answerSheets"), { answers: true, quick: scope === "quick" });
+  $("#answerSheets").hidden = scope === "questions";
+  $("#duplexBlank").hidden = scope !== "all" || (Math.ceil(selectedProblems.length / 2) + Number(!$("#coverSheet").hidden)) % 2 === 0;
+}
+$("#minmaxScope").addEventListener("change", renderMinmaxVisibility);
 $("#gameSelect").addEventListener("change", generate);
 $("#levelSelect").addEventListener("change", generate);
 $("#countSelect").addEventListener("change", generate);
-$("#coverToggle").addEventListener("change", () => { $("#coverSheet").hidden = !$("#coverToggle").checked; });
+$("#coverToggle").addEventListener("change", () => { if ($("#gameSelect").value === GAME_MINMAX) renderMinmaxVisibility(); else $("#coverSheet").hidden = !$("#coverToggle").checked; });
 $("#answerToggle").addEventListener("change", () => { $("#answerSheets").hidden = !$("#answerToggle").checked; });
 $("#generate").addEventListener("click", generate);
 $("#printButton").addEventListener("click", () => window.print());

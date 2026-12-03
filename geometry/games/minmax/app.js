@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { levels, validateLevels } from "./levels.js?v=minmax-1";
-import { text } from "./i18n.js?v=minmax-1";
+import { text } from "./i18n.js?v=minmax-touch-20261203b";
 import { readGameProgress, saveGameProgress } from "../../shared/profile-storage.js";
 import { syncEvolution, celebrateEvolution, updateLevelBadge } from "../../shared/evolution.js?v=evolve4-20260720a";
 
@@ -39,6 +39,8 @@ const elements = {
   sumValue: $("#sumValue"),
   tableStatus: $("#tableStatus"),
   answerSlots: $("#answerSlots"),
+  clearAnswer: $("#clearAnswer"),
+  worksheetLink: $("#worksheetLink"),
   numberPrompt: $("#numberPrompt"),
   numberPad: $("#numberPad"),
   hint: $("#hint"),
@@ -160,6 +162,7 @@ function updateInstruction() {
 }
 
 function updateProgress() {
+  elements.worksheetLink.href = `../../cube-town/print.html?game=minmax&level=${state.levelIndex + 1}`;
   elements.progress.textContent = format("progress", {
     level: state.levelIndex + 1,
     current: state.problemIndex + 1,
@@ -627,13 +630,10 @@ function renderNumberPad() {
     button.addEventListener("click", () => enterNumber(value));
     elements.numberPad.append(button);
   }
-  const clear = document.createElement("button");
-  clear.type = "button";
-  clear.className = "clear-key";
-  clear.textContent = text(state.lang, "clear");
-  clear.disabled = state.solved;
-  clear.addEventListener("click", clearInput);
-  elements.numberPad.append(clear);
+  const value = state.inputTarget === "cell"
+    ? state.cellAnswers.get(state.selectedKey)
+    : state.slotAnswers[state.inputTarget];
+  elements.clearAnswer.disabled = state.solved || value == null || value === "";
 }
 
 function enterNumber(value) {
@@ -662,6 +662,7 @@ function enterNumber(value) {
   state.slotAnswers[slot] = next;
   state.wrongSlots.delete(slot);
   renderAnswerSlots();
+  renderNumberPad();
   checkAnswer();
 }
 
@@ -673,12 +674,14 @@ function clearInput() {
     renderNumberBoard();
     updateSum();
     updateTableStatus();
+    renderNumberPad();
     return;
   }
   const slot = state.inputTarget;
   state.slotAnswers[slot] = state.slotAnswers[slot].slice(0, -1);
   state.wrongSlots.delete(slot);
   renderAnswerSlots();
+  renderNumberPad();
 }
 
 /* -------------------------------------------------------------------------
@@ -694,7 +697,9 @@ function checkAnswer() {
     ? { count: problem.answer.count }
     : { max: problem.answer.max, min: problem.answer.min };
 
-  const wrong = slots.filter((slot) => Number(state.slotAnswers[slot]) !== expected[slot]);
+  // Wait while the child is still typing a correct multi-digit answer.
+  const wrong = slots.filter((slot) => Number(state.slotAnswers[slot]) !== expected[slot]
+    && !String(expected[slot]).startsWith(state.slotAnswers[slot]));
   if (wrong.length) {
     state.wrongAttempts += 1;
     state.wrongSlots = new Set(wrong);
@@ -704,10 +709,12 @@ function checkAnswer() {
     setGuide(messageKey, false);
     return;
   }
-  completeProblem();
+  if (slots.every((slot) => Number(state.slotAnswers[slot]) === expected[slot])) completeProblem();
 }
 
 function completeProblem() {
+  clearTimeout(toastTimer);
+  elements.toast.classList.remove("show");
   state.solved = true;
   state.wrongSlots = new Set();
   awardPoints(`minmax:${currentProblem().id}`, 18);
@@ -1230,6 +1237,10 @@ function resizeScene() {
   if (!width || !height) return;
   renderer.setSize(width, height, false);
   camera.aspect = width / height;
+  const horizontalFit = THREE.MathUtils.radToDeg(2 * Math.atan(
+    Math.tan(THREE.MathUtils.degToRad(24)) / camera.aspect
+  ));
+  camera.fov = Math.max(38, Math.min(90, horizontalFit));
   camera.updateProjectionMatrix();
 }
 
@@ -1273,6 +1284,7 @@ animate();
 });
 elements.edgeHints.addEventListener("click", () => setEdgeHints(!state.edgeHintsVisible));
 elements.conceptNext.addEventListener("click", advanceConceptTutorial);
+elements.clearAnswer.addEventListener("click", clearInput);
 elements.hint.addEventListener("click", giveHint);
 elements.reset.addEventListener("click", resetProblem);
 elements.next.addEventListener("click", nextProblem);
