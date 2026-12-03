@@ -10,7 +10,10 @@ const cases = [
   { name: "probability", grade: 5, term: 2, book: "simwha", unit: "5-2-u6", difficulty: 0,
     ids: [41, 43, 44, 45].map(number => `5-2-u6-practice-${number}-original`) },
   { name: "mixed-flips", grade: 4, term: 1, book: "silryeok", unit: "4-1s-u4", difficulty: 1,
-    ids: ["4-1s-u4-t38", "4-1s-u4-t12", "4-1s-u4-t17", "4-1s-u4-t26"] }
+    ids: ["4-1s-u4-t38", "4-1s-u4-t12", "4-1s-u4-t17", "4-1s-u4-t26"] },
+  { name: "fraction-variants", grade: 5, term: 2, book: "simwha", unit: "5-2-u2", difficulty: 1,
+    ids: ["5-2-u2-practice-6-distance-similar", "5-2-u2-practice-25-inequality-similar",
+      "5-2-u2-practice-50-matrix-similar", "5-2-u2-practice-53-students-similar"] }
 ];
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -70,5 +73,5 @@ const cases = [
       await context.close();
     }
   } finally { await browser.close(); }
-  console.log("PASS: probability and mixed flip questions fit one balanced four-up A4 page, from desktop and mobile");
+  console.log("PASS: probability, mixed flip and fraction questions fit one balanced four-up A4 page, from desktop and mobile");
 })().catch(error => { console.error(error); process.exitCode = 1; });
