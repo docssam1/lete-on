@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const endpoint = 'https://fgahqumaldheqettmvqg.supabase.co/functions/v1/highselect-exams';
+  const endpoint = 'https://fgahqumaldheqettmvqg.supabase.co/functions/v1/highselect-study';
   const key = 'sb_publishable_OsjJG92BLMaZrc2jTClt0g_ecdTtf_I';
   globalThis.LETE_STUDY_SOURCE = async (attempt, entry) => {
     const token = sessionStorage.getItem('highselectExamToken');

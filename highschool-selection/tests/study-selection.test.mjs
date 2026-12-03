@@ -5,6 +5,7 @@ import { downloadStudyAsset, studyAssetLimit, studyAssetPath, studyBucket } from
 import { buildRelease, validateStudyFamily } from '../scripts/build-protected-study-release.mjs';
 import { publicExam } from '../../supabase/functions/highselect-exams/core.mjs';
 import { createHash } from 'node:crypto';
+import { createStudyHandler } from '../../supabase/functions/highselect-study/handler.mjs';
 import { stageStudyStorage } from '../scripts/upload-protected-study-assets.mjs';
 
 const exam = { id: 'round-a', version: 'v2', title: '1회', programId: 'DP' };
@@ -49,9 +50,8 @@ test('wrong review filters by the saved exam, edition and wrong state', () => {
   assert.equal(select(second.id, 4), null);
 });
 
-test('protected staging writes only checksum approved families and preserves the live exam bank', () => {
+test('protected staging writes only checksum approved families aligned to the live exam catalogue', () => {
   const current = { ...exam, questions: [{ number: 1 }], pages: ['page-ref'] };
-  const bank = { exams: [current], adminReferences: ['teacher-ref'] };
   const live = { ready: true, exams: [publicExam(current)] };
   const question = (prompt, answer) => ({
     prompt, answer, hints: ['한 단계씩 계산하세요.'], board: { frames: [{ write: [answer] }] },
@@ -64,12 +64,10 @@ test('protected staging writes only checksum approved families and preserves the
   const approval = { examId: exam.id, version: exam.version, number: 1,
     sha256: createHash('sha256').update(JSON.stringify(content)).digest('hex') };
   const pack = { exams: [{ ...content, candidate: true }] };
-  const staged = buildRelease(bank, live, pack, [approval], []);
-  assert.deepEqual(staged.bank.exams, bank.exams);
-  assert.deepEqual(staged.bank.adminReferences, bank.adminReferences);
-  assert.equal(JSON.stringify(staged.bank.study).includes('일 더하기 일'), false);
+  const staged = buildRelease(live, pack, [approval], []);
+  assert.equal(JSON.stringify(staged.study).includes('일 더하기 일'), false);
   const file = staged.assets.get(`study/${exam.id}/${approval.sha256}.json`);
-  const match = selectStudyEntry(staged.bank.study, bank.exams, null, { examId: exam.id, number: 1 });
+  const match = selectStudyEntry(staged.study, live.exams, null, { examId: exam.id, number: 1 });
   assert.equal(studyFamily(match.item, JSON.parse(file)).twin.answer, '3');
   assert.equal(studyFamily(match.item, { ...content, version: 'v3' }), null);
   for (const twin of [
@@ -77,9 +75,9 @@ test('protected staging writes only checksum approved families and preserves the
     { ...content.twin, board: { frames: [{ write: '3' }] } },
     { ...content.twin, board: { frames: [{ write: [' '] }] } },
   ]) assert.throws(() => validateStudyFamily({ ...content, twin }), /complete boards/);
-  assert.throws(() => buildRelease(bank, live, pack, [{ ...approval, sha256: '0'.repeat(64) }], []), /checksum/);
-  assert.throws(() => buildRelease(bank, live, pack, [approval], [{ examId: exam.id, number: 1 }]), /held/);
-  assert.throws(() => buildRelease(bank, { ready: true, exams: [] }, pack, [approval], []), /live exam catalogue/);
+  assert.throws(() => buildRelease(live, pack, [{ ...approval, sha256: '0'.repeat(64) }], []), /checksum/);
+  assert.throws(() => buildRelease(live, pack, [approval], [{ examId: exam.id, number: 1 }]), /held/);
+  assert.throws(() => buildRelease({ ready: true, exams: [] }, pack, [approval], []), /live exam catalogue/i);
 });
 
 
@@ -157,4 +155,34 @@ test('study upload resumes by verifying existing objects and rejects corruption 
   stored.set(a.path, Buffer.alloc(a.bytes.length));
   await assert.rejects(stageStudyStorage(entries, openLocal, request), /checksum differs/);
   assert.equal(uploads, 1);
+});
+
+
+test('separate study service checks grants and saved result ownership through the live exam contract', async () => {
+  const token = 'e'.repeat(64);
+  const attempt = 'a0000000-0000-0000-0000-000000000001';
+  const saved = {
+    exam_id:exam.id, report:{exam,items:[{number:1,state:'wrong'},{number:2,state:'correct'}]},
+  };
+  const requests = [];
+  const pack = {exams:[family(1),family(2),family(1,{examId:second.id,version:second.version})]};
+  const handler = createStudyHandler({pack, readExamAPI:async (query, header)=>{
+    assert.equal(header,'Bearer '+token);
+    requests.push(query.action);
+    if(query.action==='exams')return Response.json({exams:[exam]});
+    return query.id===attempt ? Response.json(saved) : Response.json({error:'attempt_not_found'},{status:404});
+  }});
+  const call = (params, authorization = 'Bearer '+token) => handler(new Request(
+    'https://functions.invalid/?'+new URLSearchParams({action:'study',...params}),
+    {headers:{authorization,origin:'https://lete-on.gfieldacademy.net'}},
+  ));
+  assert.equal((await call({},'')).status,401);
+  assert.equal(requests.length,0);
+  const direct = await (await call({})).json();
+  assert.deepEqual(direct.catalog.map(x=>x.id),[exam.id]);
+  const wrong = await (await call({attempt})).json();
+  assert.deepEqual(wrong.exams.map(x=>x.original.number),[1]);
+  assert.equal((await call({attempt,exam:exam.id,number:2})).status,404);
+  assert.equal((await call({exam:second.id,number:1})).status,404);
+  assert.equal((await call({attempt:attempt.replace(/1$/,'2')})).status,404);
 });
