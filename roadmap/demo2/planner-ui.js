@@ -600,6 +600,18 @@ function reportPeriod(model,block){
   endLabel:block.calendarEnd?MF.label(block.calendarEnd):CP.date(model,Math.max(block.start,block.end-.00001)).label
  };
 }
+function studyPlanContext(a,fields,standard,prefs=PF.preferences(answers.parentFlow)){
+ const referenceOnly=Object.keys(prefs.academyReports).filter(id=>prefs.academyReports[id]);
+ if(prefs.statuses.thinking==='done'&&prefs.bookLevels.thinking)referenceOnly.push('thinking');
+ const stages=new Map(PF.stages());
+ const mathScopes=Object.fromEntries(['school','deep'].map(id=>[id,{stage:stages.get(PF.stageValue(a,id)),status:prefs.statuses[id]}]));
+ const preparation=fields.internationalCalendar||a.schoolCourse==='foreign'?null:{
+  hwangso:answers.parentFlow?prefs.enabled.hwangso:a.hw==='1',
+  outcome:prefs.hwOutcome,nute:prefs.enabled.nute,course:a.schoolCourse,
+  thinkingDone:a.thinkingStatus==='done'?prefs.actualBooks.thinking:''
+ };
+ return {preparation,academyLines,mathScopes,referenceOnly,grade:fields.internationalCalendar?null:I.gradeChoice(a,fields),age:Number(a.age)||null,fields,now:standard.now,lanes:standard.lanes};
+}
 function reportContext(){
  if(studyActive)return SPV.reportContext(SPV.model(studyState));
  const fields=intakeFields(),a=I.effective(answers),comparison=G.comparison(a,fields),standard=PlannerStandard.model(a,fields,{pattern:standardPattern,calcDaysPerWeek,supplement:supplementDecision,highStudy:curriculumState.highStudy,highMonths:curriculumState.periods.highMonths}),custom=roadmapMode==='custom'?PlannerWorkspace.model(transition,progression,a,{...fields,calcDaysPerWeek,supplementDecision},visiblePathwayTrail()):null;
@@ -637,16 +649,7 @@ function reportContext(){
   const range=prefs.independentRanges[row.id];
   if(range)row.text+=' · 혼자 푸는 범위(입력) '+range;
  }
- const referenceOnly=Object.keys(prefs.academyReports).filter(id=>prefs.academyReports[id]);
- if(prefs.statuses.thinking==='done'&&prefs.bookLevels.thinking)referenceOnly.push('thinking');
- const stages=new Map(PF.stages());
- const mathScopes=Object.fromEntries(['school','deep'].map(id=>[id,{stage:stages.get(PF.stageValue(a,id)),status:prefs.statuses[id]}]));
- const preparation=fields.internationalCalendar||a.schoolCourse==='foreign'?null:{
-  hwangso:answers.parentFlow?prefs.enabled.hwangso:a.hw==='1',
-  outcome:prefs.hwOutcome,nute:prefs.enabled.nute,course:a.schoolCourse,
-  thinkingDone:a.thinkingStatus==='done'?prefs.actualBooks.thinking:''
- };
- return {preparation,academyLines,mathScopes,referenceOnly,practice:window.PlannerUnitPlanner?.report?.(answers),...reportAssessment(comparison,a,fields),name:$('name')?.value.trim()||'우리 아이',grade,age:Number(a.age)||null,fields,now:standard.now,mode:roadmapMode,current,lanes,sequential:core?false:custom?custom.d.s.cadence==='sequential'&&custom.depthSlots.length>0:standard.sequential,independentDepth:custom?custom.independentLanes.some(l=>l.id==='deep')||custom.depthSlots.some(b=>b.parallel):standard.independentDepth,graphTitle:(T.AXES.find(x=>x.id===axis)?.title||'학습')+' 진도 비교',graphHtml:graphHost.innerHTML,graphSvg:graph.match(/<svg\b[\s\S]*?<\/svg>/)?.[0]||'',academyHtml:fields.internationalCalendar?'':academyHost.innerHTML+(grade==='pre'&&window.PlannerPreschoolDetail?window.PlannerPreschoolDetail.render(preschoolDetailId,{print:true}):''),observation:G.OBSERVATIONS.find(x=>x.id===observed.observation)||null,goal,science,scienceStage:science?PlannerScienceLevels.model(science):null,questions,assumptions:[...(core?[core.assumptions,...core.warnings]:roadmapMode==='standard'?standard.assumptions:[T.scenarioNote(custom.d,custom.m),T.cadenceNote(custom.d.s)]),...evidenceNotes],scienceQuestions:science?S.questions(scienceState,sc):[],languages,languageQuestions:languageIds.flatMap(id=>L.questions(languageState,id,languageContext()).map(q=>({question:L.SUBJECTS[id]+' · '+q.q,answer:q.a}))),selectedPaths:paths.map(id=>X.paths[id]?.title||X.paths[id]?.short||id),personalityMethods:Y.methods(personalityState).map(x=>({title:x.title,method:x.method})),gender:studentProfile.gender,institute:{selected:scienceState.institute!=='none'||paths.some(id=>/^center/.test(id)),allowed:policy.allowed,label:science?.institute||'영재원 대비'},extra:!core&&custom&&custom.d.s.tempo==='gradual'?{tempo:'gradual',enabled:custom.m.enabled,adjusting:custom.m.adjusting,within:custom.within,scope:custom.range,loadTitle:custom.load,allocation:custom.d.s.allocation,meetingText:custom.meeting,followup:custom.after,catch:custom.c&&custom.m.catch?{months:custom.c.months,extraMonths:custom.c.extraMonths,target:custom.m.catch.target,course:custom.m.catch.course,dateLabel:custom.catchDate,maintenanceExtra:custom.m.catch.maintenanceExtra,baselineSessions:custom.m.catch.baselineSessions,sessionHours:custom.m.catch.sessionHours}:null}:null};
+ return {...studyPlanContext(a,fields,standard,prefs),practice:window.PlannerUnitPlanner?.report?.(answers),...reportAssessment(comparison,a,fields),name:$('name')?.value.trim()||'우리 아이',grade,age:Number(a.age)||null,fields,now:standard.now,mode:roadmapMode,current,lanes,sequential:core?false:custom?custom.d.s.cadence==='sequential'&&custom.depthSlots.length>0:standard.sequential,independentDepth:custom?custom.independentLanes.some(l=>l.id==='deep')||custom.depthSlots.some(b=>b.parallel):standard.independentDepth,graphTitle:(T.AXES.find(x=>x.id===axis)?.title||'학습')+' 진도 비교',graphHtml:graphHost.innerHTML,graphSvg:graph.match(/<svg\b[\s\S]*?<\/svg>/)?.[0]||'',academyHtml:fields.internationalCalendar?'':academyHost.innerHTML+(grade==='pre'&&window.PlannerPreschoolDetail?window.PlannerPreschoolDetail.render(preschoolDetailId,{print:true}):''),observation:G.OBSERVATIONS.find(x=>x.id===observed.observation)||null,goal,science,scienceStage:science?PlannerScienceLevels.model(science):null,questions,assumptions:[...(core?[core.assumptions,...core.warnings]:roadmapMode==='standard'?standard.assumptions:[T.scenarioNote(custom.d,custom.m),T.cadenceNote(custom.d.s)]),...evidenceNotes],scienceQuestions:science?S.questions(scienceState,sc):[],languages,languageQuestions:languageIds.flatMap(id=>L.questions(languageState,id,languageContext()).map(q=>({question:L.SUBJECTS[id]+' · '+q.q,answer:q.a}))),selectedPaths:paths.map(id=>X.paths[id]?.title||X.paths[id]?.short||id),personalityMethods:Y.methods(personalityState).map(x=>({title:x.title,method:x.method})),gender:studentProfile.gender,institute:{selected:scienceState.institute!=='none'||paths.some(id=>/^center/.test(id)),allowed:policy.allowed,label:science?.institute||'영재원 대비'},extra:!core&&custom&&custom.d.s.tempo==='gradual'?{tempo:'gradual',enabled:custom.m.enabled,adjusting:custom.m.adjusting,within:custom.within,scope:custom.range,loadTitle:custom.load,allocation:custom.d.s.allocation,meetingText:custom.meeting,followup:custom.after,catch:custom.c&&custom.m.catch?{months:custom.c.months,extraMonths:custom.c.extraMonths,target:custom.m.catch.target,course:custom.m.catch.course,dateLabel:custom.catchDate,maintenanceExtra:custom.m.catch.maintenanceExtra,baselineSessions:custom.m.catch.baselineSessions,sessionHours:custom.m.catch.sessionHours}:null}:null};
 }
 function prepareReport(){
  if(!studyActive&&(!completed||caseActive||historyState.active))return false;
@@ -1528,7 +1531,7 @@ function drawJourney(){
  if(parentActive){
   const fields=intakeFields(),auto=PF.automatic(answers,fields,standard,{language:languageState,science:scienceState});
   const panel=$('workspace-panel-map');
-  panel.insertAdjacentHTML('afterbegin',PlannerParentOverview.render(answers,fields,standard,{studyAction:true})+PlannerParentOverview.references(answers,fields,{hwangsoLink:false})+PF.renderResult(auto));
+  panel.insertAdjacentHTML('afterbegin',PlannerParentOverview.render(answers,fields,standard,{studyAction:true,studyPlan:studyPlanContext(I.effective(answers),fields,standard)})+PlannerParentOverview.references(answers,fields,{hwangsoLink:false})+PF.renderResult(auto));
   const support=panel.querySelector('.parent-result');
   support.querySelector('.parent-input-summary').remove();
   support.querySelector('[data-parent-study]').remove();
@@ -1549,7 +1552,7 @@ async function startParentStudy(){
 for(const host of [$('journeyMap'),$('plannerReportContent')])host.addEventListener('change',event=>{
  if(event.target.matches('[data-hw-outcome]')&&answers.parentFlow){
   answers.parentFlow=PF.preferences({...answers.parentFlow,hwOutcome:event.target.value});
-  saveDraft();drawJourney();prepareReport();
+  saveDraft();drawJourney();if(host===$('plannerReportContent'))prepareReport();
   const choice=host.querySelector('[data-hw-outcome]');
   choice?.focus({preventScroll:true});choice?.closest('.pr-bull-outcomes')?.scrollIntoView({block:'start'});
   return;

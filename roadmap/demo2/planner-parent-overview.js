@@ -103,7 +103,7 @@ function renderPreparation(answers,preferences,fields,standard){
    enrolled:'합격 · 입반을 선택했어요. 첫 달에는 배정반 과제와 겹치는 심화 분량을 조절하세요.',
    declined:'합격 · 미입반을 선택했어요. 현재 교과와 심화를 이어가며 다음 학기로 넘어갈 시점을 확인하세요.',
    failed:'불합격 후에도 현재 진도를 이어갑니다. 피드백이 있다면 해당 유형만 보완하고 한 달 뒤 다시 점검하세요.'
-  }[preferences.hwOutcome]||guidance)+' 전체 총평에서 합격·불합격 후 진도를 비교하고 결과를 선택할 수 있어요.','academy-hwangso','생각하는 황소 준비 안내')+
+  }[preferences.hwOutcome]||guidance)+' 로드맵을 열면 결과별 학습 계획을 비교할 수 있어요.','academy-hwangso','생각하는 황소 준비 안내')+
   preparationCard('nute','누테 대비',preferences.enabled.nute,nuteGuidance,middle?'cumulative-middle':'nute','누테 준비 안내')+'</div>';
 }
 
@@ -136,7 +136,7 @@ function renderMonths(order,currentRows,preferences,fields,standard){
   (end>3?'<details><summary>이후 '+(end-3)+'개월 보기</summary><ol start="4">'+monthCards.slice(3).join('')+'</ol></details>':'')+'</section>';
 }
 
-function render(answers,fields,standard,{studyAction=false}={}){
+function render(answers,fields,standard,{studyAction=false,studyPlan=null}={}){
  const parent=global.PlannerParentFlow,preferences=parent.preferences(answers.parentFlow);
  const stageLabels=new Map(parent.stages().filter(([id])=>!['none','unknown'].includes(id)));
  const order=parent.ageCopy(preferences.currentAge,answers.grade).order;
@@ -159,7 +159,17 @@ function render(answers,fields,standard,{studyAction=false}={}){
   const foundation=axis==='thinking'&&!!preferences.thinkingStage;
   return `<div class="parent-plan-row" data-plan-axis="${axis}"><dt>${labels[axis]}</dt><dd><div class="parent-plan-current"><small>${reference?'학원 수업 참고':completedVolume?'마친 권·단계':done?'마친 학습':'현재 진도'}</small><strong>${esc(current)}</strong>${preferences.independentRanges[axis]?`<span>혼자 푸는 범위 · ${esc(preferences.independentRanges[axis])}</span>`:''}</div><div class="parent-plan-next"><small>다음 학습</small>${next?`<strong>${esc(courseTitle(next.title))}</strong>${date?`<span>예상 시작 · ${esc(date)}</span>`:''}`:completedVolume?'<span>같은 시리즈에서 이어갈 권·단계를 확인해 주세요.</span>':foundation?'<strong>킨더팩토</strong><span>언어·수감각 활동이 익숙해지면 시작해요.</span>':`<span>${reference?'현재 학습 범위를 확인하면 이어갈 내용을 볼 수 있어요.':'다음 교재를 정하려면 현재 진도를 조금 더 알려 주세요.'}</span>`}</div></dd></div>`;
  });
- return `<section class="parent-plan-overview">${studyAction?'<header><button type="button" data-parent-study class="parent-primary">학습하기</button></header>':''}${renderOutlook(answers,preferences,fields,standard,currentRows)}${renderPreparation(answers,preferences,fields,standard)}<h3 class="parent-course-summary-title">현재 진도와 다음 학습</h3>${rows.length?`<dl>${rows.join('')}</dl>`:`<p>${preferences.notStarted?'아직 수학 공부를 시작하기 전이에요.':'현재 교재나 학습 활동을 알려주시면 다음 과정을 이어서 볼 수 있어요.'}</p>`}${renderMonths(order,currentRows,preferences,fields,standard)}</section>`;
+ const outlook=renderOutlook(answers,preferences,fields,standard,currentRows);
+ let preview;
+ if(studyAction&&studyPlan){
+  const controls=studyPlan.preparation?'<div class="parent-live-options pr-support">'+
+   [['hwangso','황소 대비'],['nute','누테 대비']].map(([id,label])=>
+    `<label data-parent-preparation="${id}"><input type="checkbox" role="switch" data-parent-support="${id}"${preferences.enabled[id]?' checked':''}>${label}</label>`).join('')+'</div>':'';
+  const early=global.PlannerReportEarly.render(studyPlan);
+  const bull=global.PlannerReportBull.render(studyPlan,true);
+  preview=`<div class="parent-live-plan pr-document">${controls}${global.PlannerStudyTimeline.render(studyPlan)}${preferences.enabled.hwangso?bull+early:early+bull}</div>${outlook}`;
+ }else preview=outlook+renderPreparation(answers,preferences,fields,standard);
+ return `<section class="parent-plan-overview">${studyAction?'<header><button type="button" data-parent-study class="parent-primary">학습하기</button></header>':''}${preview}<h3 class="parent-course-summary-title">현재 진도와 다음 학습</h3>${rows.length?`<dl>${rows.join('')}</dl>`:`<p>${preferences.notStarted?'아직 수학 공부를 시작하기 전이에요.':'현재 교재나 학습 활동을 알려주시면 다음 과정을 이어서 볼 수 있어요.'}</p>`}${renderMonths(order,currentRows,preferences,fields,standard)}</section>`;
 }
 
 function references(answers,fields={}, {hwangsoLink=true}={}){
