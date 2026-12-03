@@ -87,3 +87,53 @@ test('a Hwangso equation is coached as an equation even when the broad domain in
   assert.equal(priority.evidence.semester,'중1 1학기');
   assert.match(priority.action,/처음 조건에 대입/);
 });
+
+test('the evidence keeps pending marks separate and distinguishes repeated misses from one question', () => {
+  const { evidence } = sandbox.HIGHSELECT_DIAGNOSTIC_GUIDES;
+  const base = { gradeBand:'중2', semester:'1학기', majorUnit:'식의 계산', domain:'대수' };
+  const items = [
+    { ...base, number:1, state:'wrong', difficulty:'standard', detailType:'분배법칙' },
+    { ...base, number:2, state:'wrong', difficulty:'lowered', detailType:'분배법칙' },
+    { ...base, number:3, state:'blank', difficulty:'raised', detailType:'분배법칙' },
+    { ...base, number:4, state:'wrong', difficulty:'분류 확인 중', detailType:'약분' },
+    { ...base, number:5, state:'correct', difficulty:'중하', detailType:'동류항 정리' },
+    { ...base, number:6, state:'correct', difficulty:'중상', detailType:'동류항 정리' }
+  ];
+  const result = evidence(items);
+  assert.equal(result.repeated[0].label,'분배법칙');
+  assert.equal(result.repeated[0].wrong.length,2);
+  assert.equal(result.repeated[0].items.length,3);
+  assert.equal(result.check[0].label,'약분');
+  assert.equal(result.strengths[0].label,'동류항 정리');
+  assert.deepEqual(Array.from(result.recovery, row=>row.number),[2,1,4]);
+  assert.equal(result.difficulty.find(row=>row.label==='미분류').total,1);
+});
+
+test('a cutline practice plan meets section minima even if they require more questions than the total gap', () => {
+  const { cutoffPlan } = sandbox.HIGHSELECT_DIAGNOSTIC_GUIDES;
+  const reference = { minimum:35, total:50, sections:[{label:'대수',minimum:17},{label:'기하',minimum:15}] };
+  const report = { total:50, correctCount:35, blankCount:0, reviewCount:0,
+    domains:[{label:'대수',correct:22},{label:'기하',correct:13}] };
+  const candidates = [{ number:1, domain:'대수' }, { number:34, domain:'기하' }, { number:39, domain:'기하' }];
+  const plan = cutoffPlan(report,reference,candidates);
+  assert.deepEqual(Array.from(plan.picks, i=>i.number),[34,39]);
+  assert.equal(plan.after,37);
+  assert.equal(cutoffPlan({...report,blankCount:1},reference,candidates),null);
+  assert.equal(cutoffPlan(report,null,candidates),null);
+});
+
+test('only the first result of each matching form enters the trend, with A and S kept apart', () => {
+  const { comparableAttempts } = sandbox.HIGHSELECT_DIAGNOSTIC_GUIDES;
+  const items = [{number:1, state:'wrong',domain:'통합',semester:'초6-1',majorUnit:'비율',detailType:'비와 비율'}];
+  const attempt = (id,exam,day) => ({ id, created_at:`2026-12-${day}T10:00:00Z`,
+    report:{ exam:{ id:exam,programId:'DP', durationMinutes:150 }, total:30,
+      gradingMethod:'self-reported', items, domains:[{label:'통합',total:30}] } });
+  const first = attempt('first','dp-11-a-entry-r01','01');
+  const retry = attempt('retry','dp-11-a-entry-r01','02');
+  const otherEdition = attempt('s','dp-11-s-entry-r01','02');
+  const current = attempt('current','dp-11-a-entry-r02','03');
+  const result = comparableAttempts([retry,otherEdition,first,current],current);
+  assert.deepEqual(Array.from(result.rows,a=>a.id),['first','current']);
+  assert.deepEqual(Array.from(result.repeated,row=>row.label),['비와 비율']);
+  assert.equal(comparableAttempts([first,retry,otherEdition,current],retry).practice,true);
+});
