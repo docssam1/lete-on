@@ -1,7 +1,7 @@
 // 2026-12-02 원장님 결정("다 만들어"): 난이도를 바꿔도 같은 문제가 나오던 유형에 쉬움·어려움 문항 묶음을 둔다.
 // - 보통(난이도 0)은 지금 문항(원문 pool 0과 비슷한 문항 pool 1·2) 그대로 — 이 파일은 손대지 않는다.
-// - 쉬움(-1)·어려움(1)을 고르면 그 유형의 쉬움·어려움 묶음(각 3문항)에서 낸다. 묶음이 없는 유형은 지금처럼.
-// - 데이터: source-difficulty-<묶음>.js가 window.HSE_DIFFICULTY_POOLS[유형 id] = { easy: [3문항], hard: [3문항] }로 넣는다.
+// - 쉬움(-1)·어려움(1)을 고르면 그 유형의 쉬움·어려움 묶음(고정 유형은 분류표 수량)에서 낸다. 묶음이 없는 유형은 지금처럼.
+// - 데이터: source-difficulty-<묶음>.js가 window.HSE_DIFFICULTY_POOLS[유형 id] = { easy: [...], hard: [...] }로 넣는다.
 //   문항: { prompt, answer, solution, answerVisual? } (원문 문항과 같은 HTML 틀).
 // - 실력 복사 유형(copyOfTypeId)은 심화 유형의 묶음을 함께 쓴다.
 (function (root) {
@@ -52,6 +52,13 @@
       next.verifiedPoolIndex = index;
       next.verifiedVariantCount = Number(type.verifiedVariantCount);
       if (base.verifiedVariantId) next.verifiedVariantId = `${type.sourceItemId || base.sourceItemId}:v${index}`;
+      if (next.verifiedVariantCount === 1) {
+        next.variantProvenance = "synthetic-verified-difficulty";
+        next.answerVerification = "independent-variant-verification";
+        next.answerVisualStatus = item.answerVisual ? item.answerVisualStatus || "verified-reconstruction" : "not-required";
+        delete next.answerModel;
+        delete next.answerAssumption;
+      }
     }
     if (typeof base.structuralFingerprint === "string") next.structuralFingerprint = `${base.structuralFingerprint}|${level}|${index}`;
     return next;
