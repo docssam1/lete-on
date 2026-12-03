@@ -175,8 +175,8 @@ test('the approved library opens by academy and course, then prints, checks, sav
   await page.locator('#print-paper:enabled').waitFor();
   await page.locator('#print-paper').click();
   assert.equal(await page.evaluate(()=>window.printClicks),1);
-  await page.locator('#flow-answers').click();
-  await page.waitForFunction(()=>document.querySelector('#flow-answers').getAttribute('aria-current')==='step');
+  await page.locator('#view-answers').click();
+  await page.waitForFunction(()=>document.querySelector('#view-answers').getAttribute('aria-pressed')==='true');
   assert.match(await page.locator('#print-paper').textContent(),/정답·풀이/);
   await page.locator('#flow-marks').click();
   await page.getByRole('radio',{name:'1번 O',exact:true}).check({force:true});
