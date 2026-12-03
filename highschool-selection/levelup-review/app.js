@@ -82,7 +82,11 @@
         const text = [];
         while (position < tokens.length && tokens[position] !== '}') text.push(tokens[position++]);
         if (tokens[position] === '}') position += 1;
-        return leaf('mtext', text.join(''));
+        const value = text.join('');
+        const exponent = value.match(/^([A-Za-z]+)\^(\d+)$/);
+        return exponent
+          ? '<msup>' + leaf('mtext', exponent[1]) + leaf('mn', exponent[2]) + '</msup>'
+          : leaf('mtext', value);
       }
       const name = token.slice(1);
       if (token.startsWith('\\') && Object.hasOwn(mathSymbols, name)) {
