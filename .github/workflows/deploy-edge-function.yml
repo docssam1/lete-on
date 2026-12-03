@@ -49,12 +49,12 @@ jobs:
           ASSET_ID: ${{ inputs.asset_id }}
           ENCRYPTED_SHA: ${{ inputs.encrypted_sha }}
         run: bash highschool-selection/scripts/study-release-ops/deploy.sh
-      - name: Correct the two reported study boards
+      - name: Verify and release the photo board and coordinate plane
         if: inputs.phase == 'correction'
         env:
           GH_TOKEN: ${{ github.token }}
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN || secrets.SUBBASE }}
-          TRANSPORT_KEY: ${{ secrets.HIGHSELECT_STUDY_CORRECTION_20261203 }}
+          TRANSPORT_KEY: ${{ secrets.HIGHSELECT_STUDY_PHOTO_20261204 }}
           DRAFT_ID: ${{ inputs.draft_id }}
           ASSET_ID: ${{ inputs.asset_id }}
           ENCRYPTED_SHA: ${{ inputs.encrypted_sha }}
