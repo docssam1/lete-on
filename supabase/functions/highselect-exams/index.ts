@@ -1,6 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.95.3';
 import bank from './bank-private.json' with {type:'json'};
 import {publicExam,publicQuestions,documentPages,documentAssetFunction,makeSelfReport,applyReview,validGrant,fixedEqual} from './core.mjs';
+import {selectStudy} from './study.mjs';
 const origins=new Set(['https://lete-on.gfieldacademy.net','https://docssam1.github.io','http://127.0.0.1:8879']);
 const encoder=new TextEncoder();
 const hex=(bytes:ArrayBuffer)=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
@@ -74,8 +75,17 @@ Deno.serve(async req=>{
   const s=await student(req);
   if(action==='exams'&&req.method==='GET')return json(req,{name:s.account.name,exams:bank.exams.filter(e=>validGrant(s.account,e.id)).map(publicExam)});
   if(action==='attempts'&&req.method==='GET'){const rows=checked(await db.from('highselect_attempts').select('id,exam_id,report,created_at').eq('student_id',s.account.id).order('created_at',{ascending:false}).limit(30));return json(req,{attempts:rows.filter(row=>validGrant(s.account,row.exam_id))});}
-  if(action==='attempt'&&req.method==='GET'){
-   const id=url.searchParams.get('id');if(!id||!/^[a-f0-9-]{36}$/.test(id))fail('attempt_invalid');const row=checked(await db.from('highselect_attempts').select('id,report,created_at,exam_id').eq('id',id).eq('student_id',s.account.id).maybeSingle());if(!row||!validGrant(s.account,row.exam_id))fail('attempt_not_found',404);return json(req,row);
+  if(action==='study'&&req.method==='GET'&&!url.searchParams.has('attempt')) {
+   const exams=bank.exams.filter(e=>validGrant(s.account,e.id));
+   return json(req,selectStudy((bank as {study?: unknown}).study,exams));
+  }
+  if((action==='attempt'||action==='study')&&req.method==='GET'){
+   const id=url.searchParams.get(action==='study'?'attempt':'id');if(!id||!/^[a-f0-9-]{36}$/.test(id))fail('attempt_invalid');const row=checked(await db.from('highselect_attempts').select('id,report,created_at,exam_id').eq('id',id).eq('student_id',s.account.id).maybeSingle());if(!row||!validGrant(s.account,row.exam_id))fail('attempt_not_found',404);
+   if(action==='study'){
+    const e=exam(row.exam_id);
+    return json(req,selectStudy((bank as {study?: unknown}).study,[e],row.report));
+   }
+   return json(req,row);
   }
   const e=exam(url.searchParams.get('exam')||'');if(!validGrant(s.account,e.id))fail('exam_not_approved',403);
   if(['manifest','answers','analysis'].includes(action)&&req.method==='GET'){

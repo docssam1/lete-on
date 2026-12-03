@@ -5,3 +5,51 @@ async function prepare(width){const p=await browser.newPage({viewport:{width,hei
 for(const width of [1440,390,320])test('comments cite saved evidence and connect to review at '+width,async()=>{const {p,errors}=await prepare(width);try{await p.locator('.learning-comments').waitFor();assert.match(await p.locator('.comment-summary').innerText(),/50문항 중 2문항/);assert.match(await p.locator('.comment-priorities').innerText(),/2번에 X/);assert.doesNotMatch(await p.locator('.comment-priorities').innerText(),/3번/);assert.match(await p.locator('.learning-comments .help').first().innerText(),/미확인 48문항/);await p.locator('[data-copy-comment]').click();assert.equal(await p.evaluate(()=>window.copiedParentComment),await p.locator('[data-parent-comment]').innerText());assert.match(await p.locator('.comment-copy-status').innerText(),/복사했습니다/);if(output)await p.screenshot({path:path.join(output,'comments-'+width+'.png'),fullPage:true});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);const small=await p.locator('.learning-comments button').evaluateAll(nodes=>nodes.filter(n=>{const r=n.getBoundingClientRect();return r.width<44||r.height<44;}).map(n=>n.textContent));assert.deepEqual(small,[]);await p.locator('[data-comment-filter="wrong"]').click();await p.waitForFunction(()=>document.querySelectorAll('.result-items li:not([hidden])').length===1);assert.match(await p.locator('.result-items li:visible').innerText(),/2번/);await p.reload();await p.locator('#report-view:not([hidden])').waitFor();assert.match(await p.locator('[data-parent-comment]').innerText(),/미확인 48개/);await p.locator('[data-comment-answers]').click();await p.locator('#exam-view:not([hidden])').waitFor();await p.waitForFunction(()=>document.getElementById('view-answers').getAttribute('aria-pressed')==='true');assert.equal(await p.locator('[name="ox-1"][value="O"]').isChecked(),true);assert.deepEqual(errors,[]);}finally{await p.close();}});
 test('denied clipboard access leaves the full parent note selectable',async()=>{const {p}=await prepare(390);try{await p.evaluate(()=>navigator.clipboard.writeText=async()=>{throw Error('not allowed');});await p.locator('[data-copy-comment]').click();assert.match(await p.locator('.comment-copy-status').innerText(),/문장을 선택/);assert.equal(await p.evaluate(()=>window.getSelection().toString()),await p.locator('[data-parent-comment]').innerText());}finally{await p.close();}});
 test('teacher sees the same evidence-based parent note on an existing result',async()=>{const {p,api}=await prepare(390);const saved=api.attempts[0].report;const parent=await p.locator('[data-parent-comment]').innerText();await p.close();const teacher=await browser.newPage({viewport:{width:390,height:900}});try{await teacher.addInitScript(()=>sessionStorage.setItem('highselectExamStaff','synthetic-teacher-token'));await teacher.route('https://fgahqumaldheqettmvqg.supabase.co/**',route=>{const action=new URL(route.request().url()).searchParams.get('action');const body=action==='admin-list'?{exams:[saved.exam],students:[]}:action==='admin-attempts'?{attempts:[{id:'fixture-attempt',student:{name:'화면 검수'},report:saved}]}:{id:'fixture-attempt',revision:0,student:{name:'화면 검수'},responses:['O','X',...Array(48).fill('')],report:saved};return route.fulfill({contentType:'application/json',body:JSON.stringify(body)});});await teacher.goto(server.base+'login.html');await teacher.locator('[data-attempt]').click();await teacher.locator('#teacher-comments-title').waitFor();assert.equal(await teacher.locator('#teacher-review [data-parent-comment]').innerText(),parent);assert.equal(await teacher.locator('#teacher-review [data-comment-answers]').count(),0);assert.equal(await teacher.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);if(output)await teacher.screenshot({path:path.join(output,'teacher-comments-390.png')});}finally{await teacher.close();}});
+
+test('saved wrong answers and the exam library both open protected study in the staged site', async () => {
+ const {stagePublicIntro}=require('../scripts/stage-public-intro.cjs');
+ const {selectStudy}=await import('../../supabase/functions/highselect-exams/study.mjs');
+ const scratch=await fs.mkdtemp(path.join(require('node:os').tmpdir(),'lete-on-study-test-'));
+ const directory=path.join(scratch,'public');
+ stagePublicIntro(directory);
+ const staged=await startServer({directory});
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ try {
+  await installApi(page,{compact:true,study:(samples,state,attempt)=>{
+   const exam={...samples[0],version:'ui-v1'};
+   const family=number=>({
+    examId:exam.id,version:exam.version,title:exam.title,approved:true,
+    original:{number,unit:'복습 예시',prompt:'3+2의 값을 구하시오.',answer:'5',board:{frames:[{write:['3+2=5']}] }},
+    twin:{},transfer:{},
+   });
+   return selectStudy({exams:[family(1),family(2)]},[exam],attempt?state.attempts[0].report:null);
+  }});
+  await page.goto(staged.base+'login.html?exam=ui-workspace');
+  await page.locator('#student-name').fill('화면 검수');
+  await page.locator('#student-code').fill('fixture-code');
+  await page.locator('#student-login button').click();
+  await page.locator('#exam-view:not([hidden])').waitFor();
+  await page.locator('#mobile-answers').click();
+  await page.locator('[name="ox-1"][value="O"]').check({force:true});
+  await page.locator('[name="ox-2"][value="X"]').check({force:true});
+  await page.locator('#submit-responses').click();
+  await page.locator('#confirm-save').click();
+  await page.getByRole('link',{name:'오답 복습',exact:true}).click();
+  await page.getByText('오답 1문항 · 판서 1문항',{exact:true}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'1번 · 복습 예시',exact:true}).count(),0);
+  await page.getByRole('button',{name:'2번 · 복습 예시',exact:true}).click();
+  await page.getByRole('button',{name:'판서 풀이 보기',exact:true}).click();
+  await page.getByRole('heading',{name:'판서 풀이',exact:true}).waitFor();
+  await page.getByRole('button',{name:'오답 목록',exact:true}).click();
+  await page.getByRole('link',{name:'응시 결과로',exact:true}).click();
+  await page.locator('#report-view:not([hidden])').waitFor();
+  await page.locator('#report-library').click();
+  await page.getByRole('link',{name:'바로 학습',exact:true}).click();
+  await page.getByRole('button',{name:'1번 · 복습 예시',exact:true}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'2번 · 복습 예시',exact:true}).count(),1);
+ } finally {
+  await page.close();
+  await staged.close();
+  await fs.rm(scratch,{recursive:true,force:true});
+ }
+});

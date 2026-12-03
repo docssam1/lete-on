@@ -31,3 +31,9 @@
 .growth-figure text { font-size: 16px; }
 .growth-figure .board-traces { stroke-width: 1.9; stroke-dasharray: 680; }
 .growth-figure .board-traces.original { stroke: #23766d; }
+.study-modes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
+.study-modes a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 15px; background: white; border: 1px solid #a8c4b5; border-radius: 8px; text-decoration: none; color: var(--deep); font-weight: 750; }
+.study-modes [aria-current="page"] { background: var(--deep); color: white; border-color: var(--deep); }
+.study-summary { padding: 0 0 12px; border-bottom: 1px solid #c4d5cb; }
+.study-summary h2 { font-size: 18px; margin: 0 0 8px; }
+.study-summary p { margin: 5px 0; }
