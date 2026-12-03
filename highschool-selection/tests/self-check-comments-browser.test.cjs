@@ -13,9 +13,10 @@ test('saved wrong answers and the exam library both open protected study in the 
  const directory=path.join(scratch,'public');
  stagePublicIntro(directory);
  const staged=await startServer({directory});
- const page=await browser.newPage({viewport:{width:390,height:844}});
+ const page=await browser.newPage({viewport:{width:320,height:844}});
  try {
-  await installApi(page,{compact:true,study:(samples,state,query)=>{
+  const wrongItemRequests=[];
+  const api=await installApi(page,{compact:true,study:(samples,state,query)=>{
    const exam={...samples[0],version:'ui-v1'};
    const family=number=>({
     examId:exam.id,version:exam.version,title:exam.title,approved:true,
@@ -26,13 +27,23 @@ test('saved wrong answers and the exam library both open protected study in the 
    const pack={exams:[family(1),family(2)]};
    const report=query.has('attempt')?state.attempts[0].report:null;
    if(!query.has('number'))return selectStudy(pack,[exam],report);
+   if(report)wrongItemRequests.push(query.get('number'));
    const selected=selectStudyEntry(pack,[exam],report,{examId:query.get('exam'),number:Number(query.get('number'))});
    return {family:selected&&studyFamily(selected.item,selected.source)};
   }});
-  await page.goto(staged.base+'login.html?exam=ui-workspace');
+  await page.goto(staged.base+'login.html');
   await page.locator('#student-name').fill('화면 검수');
   await page.locator('#student-code').fill('fixture-code');
   await page.locator('#student-login button').click();
+  await page.getByRole('link',{name:'바로 학습',exact:true}).click();
+  await page.getByText('문항 2개 보기',{exact:true}).click();
+  await page.getByRole('button',{name:'1번 · 복습 예시',exact:true}).click();
+  await page.getByRole('heading',{name:'문제 풀기',exact:true}).waitFor();
+  assert.equal(api.submissions.length,0);
+  assert.equal(api.requests.includes('manifest'),false);
+  await page.getByRole('button',{name:'학습 목록',exact:true}).click();
+  await page.getByRole('link',{name:'내 모의고사로',exact:true}).click();
+  await page.locator('[data-exam="ui-workspace"]').click();
   await page.locator('#exam-view:not([hidden])').waitFor();
   await page.locator('#mobile-answers').click();
   await page.locator('[name="ox-1"][value="O"]').check({force:true});
@@ -52,7 +63,16 @@ test('saved wrong answers and the exam library both open protected study in the 
   await page.getByText('다시 풀 문제 1개',{exact:true}).waitFor();
   await page.getByRole('link',{name:'응시 결과로',exact:true}).click();
   await page.locator('#report-view:not([hidden])').waitFor();
-  await page.locator('#report-library').click();
+  assert.deepEqual(await page.locator('.review-item-link').evaluateAll(links=>links.map(link=>link.getAttribute('aria-label'))),['2번 다시 풀기']);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+  await page.getByRole('link',{name:'2번 다시 풀기',exact:true}).click();
+  await page.getByRole('heading',{name:'원래 문제 다시 풀기',exact:true}).waitFor();
+  assert.deepEqual(wrongItemRequests,['2','2']);
+  await page.goto(staged.base+'study/#attempt=fixture-attempt&number=1');
+  await page.getByRole('heading',{name:'오답 복습',exact:true}).waitFor();
+  assert.deepEqual(wrongItemRequests,['2','2']);
+  await page.getByRole('link',{name:'응시 결과로',exact:true}).click();
+  await page.locator('#report-view:not([hidden])').waitFor();
   await page.getByRole('link',{name:'바로 학습',exact:true}).click();
   await page.getByText('다시 풀 문제 1개',{exact:true}).click();
   await page.getByRole('button',{name:'같은 방법 문제',exact:true}).click();
@@ -65,6 +85,7 @@ test('saved wrong answers and the exam library both open protected study in the 
   await page.getByRole('button',{name:'1번 · 복습 예시',exact:true}).waitFor();
   assert.equal(await page.getByRole('button',{name:'2번 · 복습 예시',exact:true}).count(),1);
   await page.getByRole('button',{name:'1번 · 복습 예시',exact:true}).click();
+  assert.equal(api.submissions.length,1);
   await page.evaluate(()=>{ window.print=()=>{}; });
   await page.getByRole('button',{name:'유사문제 인쇄',exact:true}).click();
   await page.emulateMedia({media:'print'});
