@@ -30,6 +30,10 @@ const files = [
   ['public/exam-entry.html', 'login.html'],
   ['public/exam-entry.js', 'exams/app.js'],
   ['public/exam-entry.css', 'exams/app.css'],
+  ['levelup-review/index.html', 'study/index.html'],
+  ['levelup-review/app.js', 'study/app.js'],
+  ['levelup-review/styles.css', 'study/styles.css'],
+  ['levelup-review/student-source.js', 'study/student-source.js'],
   ['public/index.html', 'index.html']
 ];
 function stagePublicIntro(dest) {
@@ -40,7 +44,12 @@ function stagePublicIntro(dest) {
   const entries = files.map(([from,to]) => {
     const filename=path.join(source,from);
     if (fs.lstatSync(filename).isSymbolicLink()) throw new Error('Symlink source rejected');
-    return [to,fs.readFileSync(filename)];
+    const bytes = fs.readFileSync(filename);
+    if (to !== 'study/index.html') return [to, bytes];
+    const html = bytes.toString('utf8')
+      .replace('<span class="prototype">검수판</span>', '')
+      .replace('<script src="./app.js"></script>', '<script src="./student-source.js"></script><script src="./app.js"></script>');
+    return [to, html];
   });
   fs.mkdirSync(target,{recursive:true});
   for (const [to,bytes] of entries) {

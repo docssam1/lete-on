@@ -1,0 +1,794 @@
+(() => {
+  'use strict';
+
+  const root = document.querySelector('#app');
+  const printRoot = document.querySelector('#study-print');
+  const figureDialog = document.querySelector('#study-figure-dialog');
+  const dialogImage = figureDialog.querySelector('img');
+  const dialogZoom = figureDialog.querySelector('[data-figure-zoom]');
+  const questionKinds = ['original', 'twin', 'transfer'];
+  const titles = ['원래 문제 다시 풀기', '같은 방법으로 풀기', '조건을 바꾼 유사문제'];
+  const selected = { family: null, kind: 0, hints: 0, frame: 0, playing: false, answer: false };
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let pack;
+  let academy = '';
+  const route = new URLSearchParams(location.hash.slice(1));
+  const attempt = route.get('attempt');
+  const wrongMode = Boolean(attempt);
+  const focusedExam = wrongMode ? '' : route.get('exam') || '';
+  const preview = !globalThis.LETE_STUDY_SOURCE;
+  const backLink = preview ? '/' : wrongMode ? '../login.html#result=' + encodeURIComponent(attempt) : '../login.html#library';
+  let itemRequest = 0;
+  const academies = { DP: '돌파', SH: '생각하는 황소', WM: '원수학', ED: '이든', DG: '깊은생각', SM: '생각하는수학' };
+  let timer;
+
+  const esc = value => String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[char]));
+  const mathSymbols = {
+    le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', times: '×', div: '÷',
+    cdot: '·', angle: '∠', circ: '°', cdots: '⋯', ldots: '…', star: '⋆', parallel: '∥',
+    perp: '⊥', pm: '±', in: '∈', pi: 'π', theta: 'θ', alpha: 'α', beta: 'β', omega: 'ω', ell: 'ℓ',
+    triangle: '△', square: '□', cong: '≅', equiv: '≡', sim: '∼', to: '→', mid: '∣', prime: '′',
+    cap: '∩', vee: '∨', wedge: '∧', gcd: 'gcd ', langle: '⟨', rangle: '⟩',
+    cos: 'cos ', sin: 'sin ', tan: 'tan ', det: 'det ', deg: 'deg ', max: 'max ', min: 'min ',
+    left: '', right: '', displaystyle: '', quad: '  ',
+  };
+
+  function inlineMath(expression) {
+    if (expression.length > 500) return esc(expression);
+    const tokens = expression.match(/\\[a-zA-Z]+|[\s\S]/g) || [];
+    let position = 0;
+    function argument() {
+      while (tokens[position] === ' ') position += 1;
+      return atom();
+    }
+    function atom() {
+      const token = tokens[position++];
+      if (!token) return '';
+      if (token === '\\' && [' ', ',', ';', '!'].includes(tokens[position])) {
+        const space = tokens[position++];
+        return space === '!' ? '' : ' ';
+      }
+      if (token === '\\' && ['{', '}', '%', '_', '#', '&'].includes(tokens[position])) {
+        return esc(tokens[position++]);
+      }
+      if (token === '{') {
+        const content = sequence('}');
+        if (tokens[position] === '}') position += 1;
+        return content;
+      }
+      if (token === '^') return '<sup>' + argument() + '</sup>';
+      if (token === '_') return '<sub>' + argument() + '</sub>';
+      if (token === '\\frac' || token === '\\dfrac' || token === '\\tfrac') {
+        return '<span class="math-fraction"><span>' + argument() + '</span><span>' + argument() + '</span></span>';
+      }
+      if (token === '\\binom') return '<sub>' + argument() + '</sub>C<sub>' + argument() + '</sub>';
+      if (token === '\\pmod') return ' (mod ' + argument() + ')';
+      if (token === '\\sqrt') return '<span class="math-radical">√<span>' + argument() + '</span></span>';
+      if (token === '\\bar' || token === '\\overline') return '<span class="math-overline">' + argument() + '</span>';
+      if (token === '\\mathrm' || token === '\\text') return argument();
+      const name = token.slice(1);
+      return esc(token.startsWith('\\') && Object.hasOwn(mathSymbols, name) ? mathSymbols[name] : token === '-' ? '−' : token);
+    }
+    function sequence(end) {
+      let result = '';
+      while (position < tokens.length && tokens[position] !== end) result += atom();
+      return result;
+    }
+    return '<span class="math-inline">' + sequence() + '</span>';
+  }
+
+  function formatMatrix(segment) {
+    const rawRows = segment.startsWith('[')
+      ? [...segment.matchAll(/\[([^\[\]]+)\]/g)].map(match => match[1].split(','))
+      : segment.slice('\\begin{pmatrix}'.length, -'\\end{pmatrix}'.length)
+        .split('\\\\').map(row => row.split('&'));
+    const rows = rawRows.map(row => row.map(cell => cell.trim()));
+    if (!rows.length || rows.length > 5 || rows[0].length > 5 ||
+        rows.some(row => row.length !== rows[0].length || row.some(cell => !cell))) return esc(segment);
+    return `<span class="math-matrix" role="group" aria-label="행렬">
+      ${rows.map(row => `<span class="matrix-row">${row.map(cell => inlineMath(cell)).join('')}</span>`).join('')}
+    </span>`;
+  }
+
+  function formatCases(segment) {
+    const body = segment.trim().replace(/^\$|\$$/g, '').trim();
+    const rows = body.slice('\\begin{cases}'.length, -'\\end{cases}'.length)
+      .split(/\\\\(?:\[[\d.]+em\])?/).map(row => row.replace(/&/g, ' ').trim());
+    if (rows.length < 2 || rows.length > 4 || rows.some(row => !row)) return esc(segment);
+    return `<span class="math-cases" role="group" aria-label="연립방정식">
+      <span class="math-cases-brace" aria-hidden="true">{</span>
+      <span class="math-cases-rows">${rows.map(inlineMath).join('')}</span>
+    </span>`;
+  }
+
+  function mathText(value) {
+    const block = /(\$\s*\\begin\{cases\}[\s\S]+?\\end\{cases\}\s*\$|\\begin\{pmatrix\}[\s\S]+?\\end\{pmatrix\}|\\begin\{aligned\}[\s\S]+?\\end\{aligned\}|\[\s*\[[^\[\]\n]+\](?:\s*,\s*\[[^\[\]\n]+\])+\s*\])/;
+    return String(value).replace(/\\n(?![a-z])/gi, '\n').split(block).map((segment, index) => {
+      if (index % 2) {
+        if (/^\$\s*\\begin\{cases\}/.test(segment)) return formatCases(segment);
+        if (segment.startsWith('\\begin{aligned}')) {
+          const rows = segment.slice('\\begin{aligned}'.length, -'\\end{aligned}'.length)
+            .split(/\\\\(?:\[[\d.]+em\])?/).map(row => row.replace(/^\s*&/, '').trim());
+          return `<span class="math-display">${rows.map(inlineMath).join('')}</span>`;
+        }
+        return formatMatrix(segment);
+      }
+      if (!segment.includes('$') && /\\(?:dfrac|tfrac|frac|sqrt|mathrm|text)\b/.test(segment)) {
+        return inlineMath(segment);
+      }
+      return segment.split(/\$([^$\n]+)\$/).map((part, group) => group % 2 ? inlineMath(part) : esc(
+        part.replace(/\\bar\s*(?:\{([a-z])\}|([a-z]))/gi, (_, braced, letter) => (braced || letter) + '\u0304')
+        .replace(/\\([a-zA-Z]+)/g, (command, name) => Object.hasOwn(mathSymbols, name) ? mathSymbols[name] : command)
+      )).join('');
+    }).join('');
+  }
+  const button = (label, action, style = '', attributes = '') =>
+    `<button type="button" class="button ${style}" data-action="${action}" ${attributes}>${label}</button>`;
+
+  const markKey = family => JSON.stringify([pack.sessionKey || 'preview', family.id, family.version]);
+
+  function readMarks(family) {
+    try { return JSON.parse(sessionStorage.getItem(`lete-review:${markKey(family)}`) || '{}') || {}; }
+    catch { return {}; }
+  }
+
+  function saveMark(family, kind, mark) {
+    try {
+      const saved = readMarks(family);
+      sessionStorage.setItem(`lete-review:${markKey(family)}`, JSON.stringify({ ...saved, [kind]: mark }));
+    } catch {
+      return false;
+    }
+    return true;
+  }
+  function rectangleGrowthHtml(meta, marks) {
+    const captions = [meta.width, meta.addWidth, meta.height, meta.addHeight];
+    if (!captions.every(value => typeof value === 'string' && /^[1-9]\d? cm$|^x cm$/.test(value))) return '';
+    const [width, addWidth, height, addHeight] = captions.map(esc);
+    const overlays = {
+      original: '<path d="M44 173V92H174V173Z"/>',
+      expanded: '<path d="M44 173V44H247V173Z"/>',
+    };
+    const traces = Object.keys(overlays).filter(key => marks.has(key)).map(key =>
+      `<g class="board-traces ${key}">${overlays[key]}</g>`).join('');
+    return `<figure class="review-figure growth-figure">
+      <svg viewBox="0 0 326 224" role="img" aria-label="가로 ${width}, 세로 ${height}인 직사각형의 가로를 ${addWidth}, 세로를 ${addHeight} 늘린 그림">
+        <path class="rectangle" d="M44 173V44H247V173Z"/>
+        <path class="original-area" d="M44 173V92H174V173Z"/>
+        <path class="project dimensions" d="M44 173Q109 213 174 173 M174 173Q211 213 247 173 M247 173Q281 133 247 92 M247 92Q281 68 247 44"/>
+        <text x="109" y="211">${width}</text><text x="211" y="211">${addWidth}</text>
+        <text x="287" y="138">${height}</text><text x="287" y="74">${addHeight}</text>
+        ${traces}
+      </svg><figcaption>참고 그림 · 비율 아님</figcaption>
+    </figure>`;
+  }
+
+  function rowStackHtml(meta, marks) {
+    const { rows } = meta;
+    if (!Array.isArray(rows) || rows.length < 2 || rows.length > 9 ||
+      rows.some((n, i) => !Number.isInteger(n) || n < 1 || n > 10 || (i > 0 && rows[i - 1] < n))) return '';
+    const cell = 26, left = 16, bottom = rows.length * cell + 14;
+    const hasAddition = meta.addedTop && marks.has('added');
+    const drawnRows = meta.addedTop && !hasAddition ? rows.slice(0, -1) : rows;
+    const squares = drawnRows.map((n, row) => Array.from({ length: n }, (_, column) =>
+      `<rect class="${hasAddition && row === rows.length - 1 ? 'extra-cell' : 'stack-cell'}" x="${left + column * cell}" y="${bottom - (row + 1) * cell}" width="${cell}" height="${cell}"/>`
+    ).join('')).join('');
+    const labels = marks.has('rows') ? drawnRows.map((n, row) =>
+      `<text x="${left + n * cell + 32}" y="${bottom - row * cell - 8}">${n}칸</text>`
+    ).join('') : '';
+    const stairs = drawnRows.map((n, i) =>
+      `H${left + n * cell}V${bottom - (i + 1) * cell}`
+    ).join('');
+    const outline = marks.has('outline') ? `<path class="board-traces" d="M${left} ${bottom}${stairs}H${left}Z"/>` : '';
+    return `<figure class="review-figure stack-figure">
+      <svg viewBox="0 0 ${left + rows[0] * cell + 64} ${bottom + 16}" role="img" aria-label="아래에서부터 ${drawnRows.join(', ')}칸을 왼쪽에 맞추어 쌓은 도형">
+        ${squares}${labels}${outline}
+      </svg><figcaption>정사각형 한 칸의 변은 1cm</figcaption>
+    </figure>`;
+  }
+
+  function expressionStackHtml(meta, marks) {
+    const { top, left, right, total, given } = meta;
+    if (!Array.isArray(top) || top.length !== 3 ||
+      ![...top, left, right, total].every(value => typeof value === 'string' && /^[\dx+− -]{1,12}$/.test(value)) ||
+      !Number.isInteger(given)) return '';
+    const cell = (x, y, label, highlighted = false) => `<g>
+      <rect class="expression-cell${highlighted ? ' revealed-cell' : ''}" x="${x}" y="${y}" width="86" height="36" rx="2"/>
+      <text x="${x + 43}" y="${y + 23}">${esc(label)}</text>
+    </g>`;
+    const middleLeft = marks.has('middle-left') ? left : '';
+    const middleRight = marks.has('middle-right') ? right : '';
+    const bottom = marks.has('bottom') ? `${total} = ${given}` : String(given);
+    return `<figure class="review-figure expression-stack"><svg viewBox="0 0 306 148" role="img"
+      aria-label="윗줄 ${top.map(esc).join(', ')}, 가운데 ${esc(middleLeft || '빈칸')}, ${esc(middleRight || '빈칸')}, 맨 아래 ${esc(bottom)}">
+      ${top.map((label, column) => cell(12 + column * 98, 10, label)).join('')}
+      ${cell(61, 56, middleLeft, Boolean(middleLeft))}${cell(159, 56, middleRight, Boolean(middleRight))}
+      ${cell(110, 102, bottom, marks.has('bottom'))}
+    </svg></figure>`;
+  }
+
+  function rectangleTrackHtml(meta, marks) {
+    const { width, height, distance, edge } = meta;
+    if (![width, height, distance].every(value => Number.isInteger(value) && value > 0 && value <= 100) ||
+      !['AB', 'DA'].includes(edge) || distance >= (edge === 'AB' ? width : height)) return '';
+    const left = 65, right = 248, top = 37;
+    const bottom = top + Math.min(124, Math.max(74, Math.round((right - left) * height / width)));
+    const middleX = (left + right) / 2, middleY = (top + bottom) / 2;
+    const meetX = edge === 'AB' ? left + (right - left) * distance / width : left;
+    const meetY = edge === 'DA' ? top + (bottom - top) * distance / height : top;
+    const path = marks.has('first-gap') ? `<path class="track-route" d="M${left} ${top}H${right}V${bottom}"/>` : '';
+    const meeting = marks.has('meeting') ? `<path class="track-meeting" d="M${left} ${top}L${meetX} ${meetY}"/>
+      <circle class="track-meeting-point" cx="${meetX}" cy="${meetY}" r="4"/>
+      <text class="measure" x="${edge === 'AB' ? (left + meetX) / 2 : left + 27}" y="${edge === 'AB' ? top + 23 : (top + meetY) / 2 + 4}">${distance} m</text>` : '';
+    const description = `직사각형 트랙, 가로 ${width} m, 세로 ${height} m. P는 A에서 B 쪽, Q는 C에서 B 쪽으로 출발${meeting ? `. 두 번째 만남은 ${edge} 위, A에서 ${distance} m` : ''}`;
+    return `<figure class="review-figure track-figure"><svg viewBox="0 0 290 ${bottom + 46}" role="img" aria-label="${description}">
+      <path class="track-outline" d="M${left} ${top}H${right}V${bottom}H${left}Z"/>
+      <path class="project dimensions" d="M${left} ${bottom + 6}Q${middleX} ${bottom + 39} ${right} ${bottom + 6} M${left - 5} ${top}Q${left - 36} ${middleY} ${left - 5} ${bottom}"/>
+      ${path}<path class="track-outline" d="M${middleX - 7} ${top - 6}l6 6-6 6 M${right - 6} ${middleY + 7}l6-6 6 6"/>
+      <text x="${middleX - 22}" y="${top - 11}">P</text><text x="${right - 15}" y="${middleY + 20}">Q</text>
+      <text x="${left - 10}" y="${top - 7}">A</text><text x="${right + 11}" y="${top - 7}">B</text>
+      <text x="${right + 11}" y="${bottom + 13}">C</text><text x="${left - 10}" y="${bottom + 13}">D</text>
+      <text class="measure" x="${middleX}" y="${bottom + 29}">${width} m</text>
+      <text class="measure" x="${left - 24}" y="${middleY + 5}">${height} m</text>${meeting}
+    </svg></figure>`;
+  }
+
+  function tripGraphHtml(meta, marks) {
+    const { times, distance } = meta;
+    if (!Array.isArray(times) || times.length !== 3 ||
+        times.some((time, i) => !Number.isInteger(time) || time < (i ? times[i - 1] + 5 : 5) || time > 120) ||
+        !Number.isInteger(distance) || distance < 1 || distance > 10) return '';
+    const left = 47, baseline = 147, height = 108, graphWidth = 214;
+    const tick = times.every(time => time % 10 === 0) ? 10 : 5;
+    const step = times[2] > 60 ? tick * 2 : tick;
+    const span = Math.ceil(times[2] / step) * step;
+    const x = time => left + time * graphWidth / span;
+    const y = d => baseline - d * height / distance;
+    const distances = Array.from({ length: distance }, (_, i) => i + 1)
+      .filter(d => distance < 7 || d % 2 === 0 || d === distance);
+    const ticks = Array.from({length: span / step + 1}, (_, i) => i * step);
+    const timeTicks = [...new Set([...ticks.filter(t => !times.some(value => value !== t && Math.abs(value-t) < step * 0.7)), ...times])]
+      .sort((a,b) => a-b);
+    const point = (time,d) => `${x(time)} ${y(d)}`;
+    const labelsX = timeTicks.map(time => `<path class="axis" d="M${x(time)} ${baseline - 3}v6"/>
+      <text x="${x(time)}" y="${baseline + 18}">${time}</text>`).join('');
+    const labelsY = distances.map(d => `<path class="axis" d="M${left - 3} ${y(d)}h6"/>
+      <text x="${left - 13}" y="${y(d) + 4}">${d}</text>`).join('');
+    const segments = [[0,0,times[0],distance,'going'], [times[0],distance,times[1],distance,'stopped'],
+      [times[1],distance,times[2],0,'returning']];
+    return `<figure class="review-figure study-graph"><svg viewBox="0 0 302 191" role="img"
+      aria-label="시간과 거리 그래프. 0분에 0 km, ${times[0]}분과 ${times[1]}분에 ${distance} km, ${times[2]}분에 0 km">
+      <path class="axis" d="M${left} ${baseline}H285m-6-4 6 4-6 4M${left} ${baseline}V20m-4 6 4-6 4 6"/>
+      <text x="${left + 8}" y="13">거리 (km)</text><text x="260" y="184">시간 (분)</text>
+      ${labelsX}${labelsY}<path class="project" d="M${left} ${y(distance)}H${x(times[0])}
+        M${x(times[0])} ${baseline}V${y(distance)} M${x(times[1])} ${baseline}V${y(distance)}"/>
+      ${segments.map(([a,b,c,d,key]) => `<path class="graph-line${marks.has(key) ? ' graph-highlight' : ''}${key === 'stopped' ? ' trip-stop' : ''}" d="M${point(a,b)}L${point(c,d)}"/>`).join('')}
+      ${[[0,0],[times[0],distance],[times[1],distance],[times[2],0]].map(([time,d]) =>
+        `<circle class="point" cx="${x(time)}" cy="${y(d)}" r="2.8"/>`).join('')}
+    </svg></figure>`;
+  }
+
+  function proportionGraphHtml(meta, marks) {
+    const { slopes, labels, positions } = meta;
+    if (!Array.isArray(slopes) || slopes.length !== 2 || slopes.some(slope =>
+      !Number.isFinite(slope) || slope <= 0 || slope > 4) || slopes[0] <= slopes[1] ||
+      !Array.isArray(labels) || labels.length !== 2 || labels.some(label => typeof label !== 'string' || !/^[()x=y0-9/+ ]{3,16}$/.test(label)) ||
+      !Array.isArray(positions) || positions.length !== 3 || positions[0] !== 'k' ||
+      positions.slice(1).some(position => typeof position !== 'string' || !/^k\+[1-9]\d?$/.test(position))) return '';
+    const left = 37, baseline = 160, unitsX = [85, 120, 155];
+    const scaleY = 112 / (slopes[0] * 180);
+    const y = (slope,x) => baseline - slope * x * scaleY;
+    const ray = (slope,i) => {
+      const end = i ? 205 : 180;
+      return `<path class="graph-line" d="M${left} ${baseline}L${left + end} ${y(slope,end)}"/>
+        <text class="graph-label" x="${left + end + 4}" y="${y(slope,end) + 4}">${esc(labels[i])}</text>`;
+    };
+    const columns = unitsX.map((offset,i) => {
+      const x = left + offset;
+      const upper = y(slopes[0],offset), lower = y(slopes[1],offset);
+      return `<path class="project" d="M${x} ${baseline}V${lower}"/>
+        <path class="graph-line graph-column${marks.has('difference') ? ' graph-highlight' : ''}${i === 1 && marks.has('middle') ? ' graph-highlight-middle' : ''}" d="M${x} ${lower}V${upper}"/>
+        <circle class="point" cx="${x}" cy="${lower}" r="2.5"/><circle class="point" cx="${x}" cy="${upper}" r="2.5"/>
+        <text x="${x}" y="${baseline + 19}">${esc(positions[i])}</text>`;
+    }).join('');
+    return `<figure class="review-figure study-graph"><svg viewBox="0 0 350 193" role="img"
+      aria-label="${labels.map(esc).join(', ')}와 x가 ${positions.map(esc).join(', ')}인 세 직선의 교점">
+      <path class="axis" d="M${left} ${baseline}H329m-6-4 6 4-6 4M${left} ${baseline}V22m-4 6 4-6 4 6"/>
+      ${slopes.map(ray).join('')}${columns}
+      <text x="${left - 8}" y="${baseline + 16}">O</text><text x="335" y="${baseline + 16}">x</text><text x="${left - 10}" y="24">y</text>
+    </svg><figcaption>참고 그림 · 비율 아님</figcaption></figure>`;
+  }
+
+  function squareOverlapHtml(meta, marks) {
+    const { side, overlapWidth, overlapHeight } = meta;
+    if (![side, overlapWidth, overlapHeight].every(value => Number.isInteger(value) && value > 0 && value <= 80) ||
+        overlapWidth >= side || overlapHeight >= side) return '';
+    const size = 110, left = 35, top = 35, scale = size / side;
+    const right = left + size, bottom = top + size;
+    const overlapX = right - overlapWidth * scale, overlapY = bottom - overlapHeight * scale;
+    const midX = (overlapX + right) / 2, midY = (overlapY + bottom) / 2;
+    const secondRight = overlapX + size, secondBottom = overlapY + size;
+    const widthLabel = meta.unknownWidth && !marks.has('width') ? '?' : `${overlapWidth} cm`;
+    return `<figure class="review-figure square-overlap"><svg viewBox="0 0 290 ${secondBottom + 15}" role="img"
+      aria-label="한 변이 ${side} cm인 정사각형 두 개. 겹치는 부분은 가로 ${widthLabel}, 세로 ${overlapHeight} cm">
+      <rect class="overlap-fill${marks.has('overlap') ? ' overlap-highlight' : ''}" x="${overlapX}" y="${overlapY}" width="${right-overlapX}" height="${bottom-overlapY}"/>
+      <path class="overlap-outline" d="M${left} ${top}h${size}v${size}h-${size}Z M${overlapX} ${overlapY}h${size}v${size}h-${size}Z"/>
+      <path class="project dimensions" d="M${left} ${top-4}Q${left+size/2} ${top-35} ${right} ${top-4}
+        M${overlapX} ${bottom+4}Q${midX} ${bottom+30} ${right} ${bottom+4}
+        M${right+5} ${overlapY}Q${right+25} ${midY} ${right+5} ${bottom}
+        M${secondRight+4} ${overlapY}Q${secondRight+31} ${overlapY+size/2} ${secondRight+4} ${secondBottom}"/>
+      <text class="measure" x="${left+size/2}" y="${top-14}">${side} cm</text>
+      <text class="measure" x="${midX}" y="${bottom+25}">${widthLabel}</text>
+      <text class="measure" x="${right+38}" y="${midY+4}">${overlapHeight} cm</text>
+      <text class="measure" x="${secondRight+21}" y="${overlapY+size/2+12}">${side} cm</text>
+    </svg></figure>`;
+  }
+
+  function sourceFigureHtml(meta, marks, interactive) {
+    const { png, alt, width, height } = meta;
+    if (typeof png !== 'string' || png.length > 500000 || !/^iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$/.test(png) ||
+        typeof alt !== 'string' || !alt.trim() || alt.length > 450 ||
+        ![width,height].every(value => Number.isInteger(value) && value > 0 && value <= 1600)) return '';
+    const image = `<img src="data:image/png;base64,${png}" width="${width}" height="${height}" alt="${esc(alt)}">`;
+    const highlights = Array.isArray(meta.highlights) ? meta.highlights.slice(0, 20).flatMap(trace => {
+      if (!trace || !marks.has(trace.mark) || !Array.isArray(trace.points) ||
+          trace.points.length < 2 || trace.points.length > 20 || !trace.points.every(p =>
+            Array.isArray(p) && p.length === 2 && p.every((n, i) =>
+              Number.isFinite(n) && n >= 0 && n <= (i === 0 ? width : height)))) return [];
+      const path = trace.points.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ');
+      return `<path d="${path}${trace.closed === true ? 'Z' : ''}" vector-effect="non-scaling-stroke"/>`;
+    }).join('') : '';
+    const art = highlights ? `<div class="source-figure-art">${image}
+      <svg class="source-figure-overlay" viewBox="0 0 ${width} ${height}" aria-hidden="true">${highlights}</svg>
+    </div>` : image;
+    return `<figure class="review-figure source-figure">
+      ${art}
+      ${interactive ? button('그림 크게 보기', 'view-figure', 'ghost', 'aria-haspopup="dialog"') : ''}
+    </figure>`;
+  }
+
+  function cellGridHtml(meta, marks) {
+    const { columns, rows } = meta;
+    if (![columns, rows].every(n => Number.isInteger(n) && n >= 1 && n <= 12)) return '';
+    const size = 26, left = 37, top = 32;
+    const w = columns * size, h = rows * size;
+    const grid = [
+      ...Array.from({ length: columns + 1 }, (_, x) => `M${left + x * size} ${top}v${h}`),
+      ...Array.from({ length: rows + 1 }, (_, y) => `M${left} ${top + y * size}h${w}`),
+    ].join(' ');
+    const blocks = (rects, style) => Array.isArray(rects) ? rects.slice(0, 8).map(rect => {
+      if (!Array.isArray(rect) || rect.length !== 4 || !rect.every(Number.isInteger)) return '';
+      const [x, y, width, height] = rect;
+      if (x < 0 || y < 0 || width < 1 || height < 1 || x + width > columns || y + height > rows) return '';
+      return `<rect class="${style}" x="${left + x * size}" y="${top + y * size}" width="${width * size}" height="${height * size}"/>`;
+    }).join('') : '';
+    const stages = Array.isArray(meta.stages) ? meta.stages : [];
+    const current = [...marks].reverse().find(mark => stages.some(stage => stage?.mark === mark));
+    const stage = current === undefined ? null : stages.find(item => item?.mark === current);
+    const label = [`가로 ${columns}칸, 세로 ${rows}칸 모눈`, meta.givenLabel, stage?.label]
+      .filter(value => typeof value === 'string' && value.trim()).map(value => value.slice(0, 180)).join('. ');
+    return `<figure class="review-figure cell-grid"><svg viewBox="0 0 ${left + w + 12} ${top + h + 12}" role="img" aria-label="${esc(label)}">
+      <text x="${left + w / 2}" y="21">${columns}칸</text>
+      <text x="18" y="${top + h / 2 + 4}">${rows}칸</text>
+      <path class="cell-grid-lines" d="${grid}"/>
+      ${blocks(meta.given, 'cell-grid-given')}
+      ${blocks(stage?.rectangles, 'cell-grid-step')}
+    </svg></figure>`;
+  }
+
+  function geometryHtml(meta, marks) {
+    const validPoint = p => Array.isArray(p) && p.length === 2 &&
+      p.every((value, index) => Number.isFinite(value) && value >= 0 && value <= [360, 230][index]);
+    const visible = item => item && (item.mark === undefined || marks.has(item.mark));
+    const list = values => Array.isArray(values) ? values.slice(0, 60).filter(visible) : [];
+    const paths = list(meta.paths).map(({ points, closed, shaded, dashed, mark }) => {
+      if (!Array.isArray(points) || points.length < 2 || points.length > 20 || !points.every(validPoint)) return '';
+      const path = points.map((point, i) => `${i === 0 ? 'M' : 'L'}${point.join(' ')}`).join(' ');
+      const fill = closed === true && shaded === true && points.length >= 3 ? ' is-shaded' : '';
+      return `<path class="geometry-line${fill}${dashed ? ' is-dashed' : ''}${mark ? ' is-trace' : ''}" d="${path}${closed ? 'Z' : ''}"/>`;
+    }).join('');
+    const circles = list(meta.circles).map(({ at, r, mark }) => {
+      if (!validPoint(at) || !Number.isFinite(r) || r <= 0 || r > 120) return '';
+      return `<circle class="geometry-line${mark ? ' is-trace' : ''}" cx="${at[0]}" cy="${at[1]}" r="${r}"/>`;
+    }).join('');
+    const labels = list(meta.labels).map(({ at, text }) => validPoint(at) && typeof text === 'string' && text.length <= 30
+      ? `<text x="${at[0]}" y="${at[1]}">${esc(text)}</text>` : '').join('');
+    const description = [meta.label, meta.alt].find(value => typeof value === 'string' && value.trim());
+    const label = description ? esc(description.slice(0, 350)) : '도형';
+    return paths || circles ? `<figure class="review-figure geometry-figure">
+      <svg viewBox="0 0 360 230" role="img" aria-label="${label}">${paths}${circles}${labels}</svg>
+    </figure>` : '';
+  }
+
+  function figureHtml(meta, marks = new Set(), interactive = true) {
+    if (meta?.kind === 'rectangle_growth') return rectangleGrowthHtml(meta, marks);
+    if (meta?.kind === 'row_stack') return rowStackHtml(meta, marks);
+    if (meta?.kind === 'expression_stack') return expressionStackHtml(meta, marks);
+    if (meta?.kind === 'rectangle_track') return rectangleTrackHtml(meta, marks);
+    if (meta?.kind === 'trip_graph') return tripGraphHtml(meta, marks);
+    if (meta?.kind === 'proportion_graph') return proportionGraphHtml(meta, marks);
+    if (meta?.kind === 'square_overlap') return squareOverlapHtml(meta, marks);
+    if (meta?.kind === 'source_image') return sourceFigureHtml(meta, marks, interactive);
+    if (meta?.kind === 'cell_grid') return cellGridHtml(meta, marks);
+    if (meta?.kind === 'geometry') return geometryHtml(meta, marks);
+    if(!meta||meta.kind!=='axes_rectangle') return '';
+    const allowed=['−4','−3','3','4']; if(!allowed.includes(meta.x1)||!allowed.includes(meta.x2)) return '';
+    const nx=value=>Number(value.replace('−','-'));
+    const left=190+nx(meta.x1)*16,right=190+nx(meta.x2)*16,top=70,bottom=132,axis=187;
+    const overlays = {
+      A: `<circle cx="${left}" cy="${top}" r="10"/>`,
+      C: `<circle cx="${right}" cy="${bottom}" r="10"/>`,
+      width: `<path d="M${left} ${top - 12}H${right}"/>`,
+      height: `<path d="M${right + 12} ${top}V${bottom}"/>`,
+    };
+    const traces = Object.keys(overlays).filter(key => marks.has(key)).map(key => overlays[key]).join('');
+    return `<figure class="review-figure"><svg viewBox="0 0 380 220" role="img" aria-label="좌표축과 직사각형, 점 A와 C의 x좌표"><path class="axis" d="M32 ${axis}H344m-8-5 8 5-8 5M190 202V18m-5 8 5-8 5 8"/><path class="curve" d="M58 145 C82 127 101 91 ${left} ${top}"/><path class="curve" d="M190 ${axis}L${190+(right-190)*1.5} ${axis+(bottom-axis)*1.5}"/><path class="rectangle" d="M${left} ${top}H${right}V${bottom}H${left}Z"/><path class="project" d="M${left} ${top}V${axis}M${right} ${bottom}V${axis}"/><circle class="point" cx="${left}" cy="${top}" r="3.4"/><circle class="point" cx="${right}" cy="${bottom}" r="3.4"/><circle class="point" cx="${right}" cy="${top}" r="3.4"/><circle class="point" cx="${left}" cy="${bottom}" r="3.4"/><text x="${left-13}" y="${top-9}">A</text><text x="${right+13}" y="${top-9}">B</text><text x="${right+13}" y="${bottom+15}">C</text><text x="${left-13}" y="${bottom+15}">D</text><text x="${left}" y="${axis+19}">${esc(meta.x1)}</text><text x="${right}" y="${axis+19}">${esc(meta.x2)}</text><text x="190" y="${axis+19}">O</text><text x="350" y="${axis+3}">x</text><text x="196" y="17">y</text><text x="50" y="95">${esc(meta.inverseFormula)}</text><text x="264" y="110">${esc(meta.directFormula)}</text><g class="board-traces">${traces}</g></svg><figcaption>참고 그림 · 비율 아님</figcaption></figure>`;
+  }
+
+  function renderHome() {
+    stopPlayback();
+    itemRequest += 1;
+    selected.family = null;
+    const groups = new Map();
+    for (const family of pack.exams) {
+      const examId = family.examId || family.id;
+      if (!groups.has(examId)) groups.set(examId, []);
+      groups.get(examId).push(family);
+    }
+    const listed = pack.catalog || [...groups.values()].map(([family]) => ({
+      id: family.examId || family.id, title: family.title, scope: family.scope,
+    }));
+    const exams = listed.filter(exam => focusedExam ? exam.id === focusedExam : !academy || exam.programId === academy);
+    const options = Object.entries(academies).map(([code, name]) =>
+      `<option value="${code}"${academy === code ? ' selected' : ''}>${name}</option>`
+    ).join('');
+    const cards = exams.map(exam => {
+      const families = (groups.get(exam.id) || []).sort((a, b) => a.original.number - b.original.number);
+      const choices = families.map(family =>
+        button(`${esc(family.original.number)}번 · ${esc(family.original.unit)}`, `open:${esc(family.id)}`, 'secondary')
+      ).join('');
+      return `<article class="exam-card"><h2>${esc(exam.title)}</h2>
+        <p>${esc(exam.scope || '')}</p>
+        ${families.some(family => family.candidate) ? '<p class="draft-label">검수용 판서</p>' : ''}
+        ${families.length > 1 && !wrongMode ? `<details name="study-round"${focusedExam ? ' open' : ''}><summary>문항 ${families.length}개 보기</summary><div class="actions">${choices}</div></details>`
+          : choices ? `<div class="actions">${choices}</div>` : '<span class="draft-label">판서 준비 중</span>'}</article>`;
+    }).join('');
+    const filters = pack.catalog ? `<div class="catalog-filter"><label for="academy-filter">학원</label>
+      <select id="academy-filter"><option value="">전체 학원</option>${options}</select></div>` : '';
+    const review = pack.review;
+    const entries = preview ? `<nav class="study-modes" aria-label="학습 방법">
+      <a href="/" ${!wrongMode ? 'aria-current="page"' : ''}>바로 학습</a>
+      <a href="/#attempt=sample" ${wrongMode ? 'aria-current="page"' : ''}>오답 복습 예시</a>
+    </nav>` : `<nav class="study-modes" aria-label="학습 이동"><a href="${esc(backLink)}">${wrongMode ? '응시 결과로' : '내 모의고사로'}</a>${wrongMode ? '<a href="./">바로 학습</a>' : focusedExam ? '<a href="./">모든 학습 회차 보기</a>' : ''}</nav>`;
+    const summary = review ? `<section class="study-summary" aria-label="오답 목록">
+      <h2>${esc(review.title)}</h2>
+      <p>${review.count ? `오답 ${esc(review.count)}문항 · 판서 ${pack.exams.length}문항` : '오답이 없습니다. 바로 학습에서 다른 문항을 풀어 보세요.'}</p>
+      ${review.unavailable.length ? `<p>판서 준비 중 · ${review.unavailable.map(number => esc(number) + '번').join(', ')}</p>` : ''}
+    </section>` : '';
+    const markedProblems = pack.exams.filter(family => !focusedExam || family.examId === focusedExam).flatMap(family => {
+      const marks = readMarks(family);
+      return questionKinds.slice(1).flatMap((kind,index) => marks[kind] === 'review'
+        ? [{ family, index: index + 1 }]
+        : []);
+    });
+    const queue = markedProblems.length ? `<details class="study-queue">
+      <summary>다시 풀 문제 ${markedProblems.length}개</summary>
+      <ul>${markedProblems.map(({family,index}) => `<li>
+        <span>${esc(family.title)} · ${esc(family.original.number)}번</span>
+        ${button(index === 1 ? '같은 방법 문제' : '조건을 바꾼 문제', `open:${esc(family.id)}`, 'secondary',
+          `data-kind="${index}"`)}
+      </li>`).join('')}</ul>
+    </details>` : '';
+    root.innerHTML = `<h1 class="page-title" tabindex="-1">${wrongMode ? '오답 복습' : '바로 학습'}</h1>
+      ${entries}
+      ${wrongMode ? summary : '<p class="sub">회차와 문항을 골라 판서로 공부하세요.</p>'}
+      ${queue}
+      ${wrongMode || focusedExam ? '' : filters}
+      <p data-study-status role="status" hidden></p>
+      ${cards ? `<div class="exam-grid">${cards}</div>` : wrongMode ? '' : focusedExam
+        ? '<p class="empty">이 회차에서 열 수 있는 학습 자료가 아직 없습니다.</p>'
+        : '<p class="empty">열 수 있는 학습 자료가 아직 없습니다.</p>'}`;
+  }
+
+  function frameNoteMarkup(frame) {
+    if (typeof frame.note !== 'string' || !frame.note.trim()) return '';
+    const normalize = value => value.normalize('NFKC').replace(/\s+/g, ' ').trim();
+    const note = normalize(frame.note);
+    return frame.write.some(line => normalize(line) === note) ? '' : `<p>${mathText(frame.note)}</p>`;
+  }
+
+  function boardMarkup(frames, item) {
+    const steps = frames.slice(0, selected.frame);
+    const traces = new Set(steps.flatMap(frame => frame.mark || []));
+    const drawing = figureHtml(item.figure, traces);
+    const lines = steps.map((frame, index) => `
+      <li class="ink-frame${index === steps.length - 1 ? ' latest' : ''}">
+        ${frame.write.map((line, row) => `<div class="ink-line" style="--row:${row}">${mathText(line)}</div>`).join('')}
+        ${frameNoteMarkup(frame)}
+      </li>`).join('');
+    const complete = selected.frame === frames.length;
+    return `<section class="lesson-board" aria-labelledby="board-title">
+      <div class="board-heading">
+        <h2 id="board-title">판서 풀이</h2>
+        <span class="board-count" aria-live="polite">${selected.frame} / ${frames.length} 단계</span>
+      </div>
+      <div class="board-sheet${drawing ? ' with-figure' : ''}">
+        ${drawing}<ol class="ink-trail">${lines}</ol>
+      </div>
+      <div class="board-actions">
+        ${button('이전 단계', 'board-back', 'ghost', selected.frame <= 1 ? 'disabled' : '')}
+        ${button('다음 단계', 'board-next', 'secondary', complete ? 'disabled' : '')}
+        ${button(selected.playing ? '멈추기' : '이어서 보기', 'board-play', 'ghost',
+          `aria-pressed="${selected.playing}"${complete ? ' disabled' : ''}`)}
+        ${button('처음부터', 'board-reset', 'ghost')}
+        ${complete && !selected.answer ? button('정답 확인', 'answer', 'secondary') : ''}
+      </div>
+      ${selected.answer ? `<p class="board-answer" role="status"><strong>정답</strong> ${mathText(item.answer)}</p>` : ''}
+    </section>`;
+  }
+
+  function printPractice(family, withAnswers) {
+    const sheetTitle = withAnswers ? '유사문제 정답·해설' : '유사문제 연습지';
+    const practice = [family.twin, family.transfer];
+    const columns = practice.some(item => item.figure || item.prompt.length > 220) ? ' wide' : '';
+    const sections = practice.map((item, index) => {
+      const frames = item.board?.frames || [];
+      const marks = new Set(withAnswers ? frames.flatMap(frame => frame.mark || []) : []);
+      const notes = withAnswers ? `<ol class="printed-steps">${frames.map(frame =>
+        `<li><b>${frame.write.map(mathText).join('<br>')}</b>${frameNoteMarkup(frame)}</li>`
+      ).join('')}</ol><p class="printed-answer"><strong>정답</strong> ${mathText(item.answer)}</p>` : '<div class="work-area"></div>';
+      const diagram = figureHtml(item.figure, marks, false);
+      return `<article class="print-question">
+        <h2>${index + 1} · ${index === 0 ? '같은 방법으로 풀기' : '조건을 바꾼 문제'}</h2>
+        <p class="printed-prompt">${mathText(item.prompt)}</p>
+        ${withAnswers && diagram ? `<div class="printed-solution">${diagram}<div>${notes}</div></div>` : diagram + notes}
+      </article>`;
+    }).join('');
+    const clear = () => {
+      printRoot.hidden = true;
+      printRoot.replaceChildren();
+    };
+    printRoot.innerHTML = `<header class="printed-heading">
+      <b>LETE-ON${family.candidate ? ' · 검수판' : ''}</b>
+      <h1>${sheetTitle}</h1>
+      <p>${esc(family.title)} · ${esc(family.original.number)}번 · ${esc(family.original.unit)}</p>
+    </header><div class="print-questions${columns}${withAnswers ? ' solutions' : ''}">${sections}</div>`;
+    printRoot.hidden = false;
+    window.addEventListener('afterprint', clear, { once: true });
+    window.print();
+  }
+
+  function renderItem(focusAction) {
+    const family = selected.family;
+    const kind = questionKinds[selected.kind];
+    const item = family[kind];
+    const hints = item.hints || (item.hint ? [item.hint] : []);
+    const frames = item.board?.frames || [];
+    const mark = readMarks(family)[kind];
+    const markers = selected.kind ? `<div class="status-row" aria-label="복습 표시">
+      ${button(mark === 'understood' ? '이해했어요 ✓' : '이해했어요', 'understood', 'secondary', `aria-pressed="${mark === 'understood'}"`)}
+      ${button(mark === 'review' ? '다시 볼래요 ✓' : '다시 볼래요', 'review', 'ghost', `aria-pressed="${mark === 'review'}"`)}
+    </div>` : '';
+
+    root.innerHTML = `<nav class="crumb">${button(wrongMode ? '오답 목록' : '학습 목록', 'home', 'ghost')} <span>${esc(family.title)}</span></nav>
+      <div class="review-layout">
+        <aside class="side">
+          <div class="q-number">${esc(family.original.number)}번</div>
+          <span class="pill">${wrongMode ? '오답 복습' : '바로 학습'}</span>
+          <div class="q-meta"><span class="tag">${esc(family.original.unit)}</span></div>
+          ${family.candidate ? '<p class="muted">검수용 판서</p>' : ''}
+        </aside>
+        <section class="content">
+          <div class="step-head"><h1 tabindex="-1">${!wrongMode && selected.kind === 0 ? '문제 풀기' : titles[selected.kind]}</h1><span class="step-count">${selected.kind + 1} / 3</span></div>
+          <div class="problem"><div class="problem-content"><p>${mathText(item.prompt)}</p>
+            ${selected.frame ? '' : figureHtml(item.figure)}
+          </div></div>
+          <div class="actions">
+            ${selected.hints < hints.length ? button(selected.hints ? '힌트 하나 더' : '힌트 보기', 'hint', 'ghost') : ''}
+            ${!selected.frame && frames.length ? button('판서 풀이 보기', 'board-next', 'secondary') : ''}
+          </div>
+          ${selected.hints ? `<ol class="revealed">${hints.slice(0, selected.hints).map(hint => `<li>${mathText(hint)}</li>`).join('')}</ol>` : ''}
+          ${selected.frame ? boardMarkup(frames, item) : ''}
+          ${markers}
+          <div class="footer-actions">
+            ${selected.kind ? button('이전 문제', 'prev', 'ghost') : '<span></span>'}
+            ${selected.kind < 2 ? button(selected.kind === 0 ? '같은 방법으로 풀기' : '조건을 바꾼 유사문제', 'next') : button(wrongMode ? '복습 마치기' : '학습 마치기', 'home')}
+          </div>
+          <div class="actions study-print-actions" aria-label="학습 자료 인쇄">
+            ${button('유사문제 인쇄', 'print-practice', 'ghost')}
+            ${button('정답·해설 인쇄', 'print-answers', 'ghost')}
+          </div>
+          <p class="notice" data-review-message role="status"></p>
+        </section>
+      </div>`;
+    root.dataset.type = kind;
+    if (focusAction) {
+      const nextFocus = [...root.querySelectorAll('button[data-action]')].find(target =>
+        target.dataset.action === focusAction && !target.disabled);
+      (nextFocus || root.querySelector('.content h1')).focus({ preventScroll: true });
+    }
+  }
+
+  function stopPlayback() {
+    clearTimeout(timer);
+    selected.playing = false;
+  }
+
+  function queueStep() {
+    const item = selected.family[questionKinds[selected.kind]];
+    timer = setTimeout(() => {
+      const focusAction = root.contains(document.activeElement) ? document.activeElement.dataset.action : null;
+      selected.frame += 1;
+      if (selected.frame === item.board.frames.length) {
+        stopPlayback();
+        renderItem(focusAction === 'board-play' ? 'answer' : focusAction);
+      } else {
+        renderItem(focusAction);
+        queueStep();
+      }
+    }, reducedMotion.matches ? 1350 : 2150);
+  }
+
+  function showQuestion(kind) {
+    stopPlayback();
+    Object.assign(selected, { kind, hints: 0, frame: 0, answer: false });
+    renderItem('question');
+  }
+
+  function showStudyStatus(message) {
+    const status = root.querySelector('[data-study-status]');
+    status.hidden = false;
+    status.textContent = message;
+  }
+
+  async function openStudyItem(entry, kind = 0, control) {
+    const request = ++itemRequest;
+    showStudyStatus('문항을 여는 중이에요.');
+    if (control) control.disabled = true;
+    try {
+      const { family } = await loadStudy(entry);
+      if (request !== itemRequest) return;
+      if (!family || family.id !== entry.id || family.version !== entry.version) throw new Error('invalid study item');
+      selected.family = family;
+      showQuestion(questionKinds[kind] ? kind : 0);
+    } catch {
+      if (request !== itemRequest) return;
+      showStudyStatus('문항을 열지 못했어요. 다시 선택해 주세요.');
+      if (control) {
+        control.disabled = false;
+        control.focus();
+      }
+    } finally {
+      if (control) control.disabled = false;
+    }
+  }
+
+  root.addEventListener('change', event => {
+    if (event.target.id !== 'academy-filter') return;
+    academy = event.target.value;
+    renderHome();
+    root.querySelector('#academy-filter').focus();
+  });
+
+  root.addEventListener('click', async event => {
+    const control = event.target.closest('button[data-action]');
+    if (!control) return;
+    const action = control.dataset.action;
+    if (action === 'home') {
+      renderHome();
+      root.querySelector('h1').focus();
+      return;
+    }
+    if (action.startsWith('open:')) {
+      const entry = pack.exams.find(family => family.id === action.slice(5));
+      if (entry) await openStudyItem(entry, Number(control.dataset.kind || 0), control);
+      return;
+    }
+    if (!selected.family) return;
+    if (action === 'view-figure') {
+      const figure = control.closest('figure').querySelector('img');
+      if (selected.playing) {
+        stopPlayback();
+        renderItem(action);
+      }
+      dialogImage.src = figure.src;
+      dialogImage.alt = figure.alt;
+      figureDialog.showModal();
+      return;
+    }
+    if (action === 'print-practice' || action === 'print-answers') {
+      stopPlayback();
+      renderItem(action);
+      printPractice(selected.family, action === 'print-answers');
+      return;
+    }
+    if (action === 'next' || action === 'prev') {
+      showQuestion(selected.kind + (action === 'next' ? 1 : -1));
+      return;
+    }
+    if (action === 'board-play') {
+      if (selected.playing) stopPlayback();
+      else {
+        selected.playing = true;
+        queueStep();
+      }
+      renderItem(action);
+      return;
+    }
+    if (action.startsWith('board-')) {
+      stopPlayback();
+      const item = selected.family[questionKinds[selected.kind]];
+      if (!item.board?.frames.length) return;
+      const next = action === 'board-reset' ? 1 : selected.frame + (action === 'board-next' ? 1 : -1);
+      selected.frame = Math.max(1, Math.min(next, item.board.frames.length));
+      selected.answer = false;
+    } else if (action === 'answer') {
+      selected.answer = true;
+    } else if (action === 'hint') {
+      selected.hints += 1;
+    } else if (action === 'understood' || action === 'review') {
+      const saved = saveMark(selected.family, questionKinds[selected.kind], action);
+      renderItem(action);
+      const status = root.querySelector('[data-review-message]');
+      if (!saved) status.textContent = '복습 표시를 저장하지 못했어요.';
+      else if (action === 'review') status.textContent = '다시 풀 목록에 담았어요.';
+      return;
+    }
+    renderItem(action === 'board-next' && !selected.playing ? 'board-next' : action);
+  });
+
+  dialogZoom.addEventListener('click', () => {
+    const zoomed = figureDialog.classList.toggle('zoomed-figure');
+    dialogZoom.setAttribute('aria-pressed', String(zoomed));
+    dialogZoom.textContent = zoomed ? '화면에 맞추기' : '2배 확대';
+  });
+  figureDialog.addEventListener('close', () => {
+    figureDialog.classList.remove('zoomed-figure');
+    dialogZoom.setAttribute('aria-pressed', 'false');
+    dialogZoom.textContent = '2배 확대';
+    dialogImage.removeAttribute('src');
+    dialogImage.alt = '';
+  });
+
+  document.querySelector('.brand').addEventListener('click', event => {
+    if (!pack) return;
+    event.preventDefault();
+    if (wrongMode) {
+      location.href = location.pathname;
+      return;
+    }
+    renderHome();
+  });
+
+  // Preview anchors change the hash on this page. Reload the data for the other entry.
+  window.addEventListener('hashchange', () => location.reload());
+  async function loadStudy(entry) {
+    if (!preview) return globalThis.LETE_STUDY_SOURCE(attempt, entry);
+    const query = new URLSearchParams();
+    if (wrongMode) query.set('attempt', attempt);
+    if (entry) {
+      query.set('exam', entry.examId);
+      query.set('number', entry.original.number);
+    }
+    const response = await fetch('/private-pack?' + query);
+    if (!response.ok) throw new Error('review pack unavailable');
+    return response.json();
+  }
+  loadStudy()
+    .then(data => {
+      pack = data;
+      renderHome();
+      if (wrongMode && route.has('number')) {
+        const number = Number(route.get('number'));
+        const entry = pack.exams.find(family => family.original.number === number);
+        if (entry) return openStudyItem(entry);
+        if (pack.review?.unavailable.includes(number)) showStudyStatus(number + '번 판서를 준비 중이에요.');
+      }
+    })
+    .catch(error => {
+      root.innerHTML = `<div class="empty"><strong>${error.code === 'login_required' ? '입장 시간이 지났어요.' : '학습 자료를 열지 못했어요.'}</strong>
+        <p><a href="${esc(backLink)}">${preview ? '바로 학습으로' : error.code === 'login_required' ? '다시 로그인' : wrongMode ? '응시 결과로' : '내 모의고사로'}</a></p></div>`;
+    });
+})();
