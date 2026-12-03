@@ -1,0 +1,281 @@
+(() => {
+  'use strict';
+
+  const root = document.querySelector('#app');
+  const questionKinds = ['original', 'twin', 'transfer'];
+  const titles = ['원래 문제 다시 풀기', '같은 방법으로 풀기', '조건을 바꾼 유사문제'];
+  const selected = { family: null, kind: 0, hints: 0, frame: 0, playing: false, answer: false };
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let pack;
+  let academy = '';
+  const academies = { DP: '돌파', SH: '생각하는 황소', WM: '원수학', ED: '이든', DG: '깊은생각', SM: '생각하는수학' };
+  let timer;
+
+  const esc = value => String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[char]));
+  const button = (label, action, style = '', attributes = '') =>
+    `<button type="button" class="button ${style}" data-action="${action}" ${attributes}>${label}</button>`;
+
+  function readMarks(id) {
+    try { return JSON.parse(sessionStorage.getItem(`lete-review:${id}`) || '{}'); }
+    catch { return {}; }
+  }
+
+  function saveMark(id, kind, mark) {
+    try {
+      const saved = readMarks(id);
+      sessionStorage.setItem(`lete-review:${id}`, JSON.stringify({ ...saved, [kind]: mark }));
+    } catch {
+      return false;
+    }
+    return true;
+  }
+  function rectangleGrowthHtml(meta, marks) {
+    const captions = [meta.width, meta.addWidth, meta.height, meta.addHeight];
+    if (!captions.every(value => typeof value === 'string' && /^[1-9]\d? cm$|^x cm$/.test(value))) return '';
+    const [width, addWidth, height, addHeight] = captions.map(esc);
+    const overlays = {
+      original: '<path d="M44 173V92H174V173Z"/>',
+      expanded: '<path d="M44 173V44H247V173Z"/>',
+    };
+    const traces = Object.keys(overlays).filter(key => marks.has(key)).map(key =>
+      `<g class="board-traces ${key}">${overlays[key]}</g>`).join('');
+    return `<figure class="review-figure growth-figure">
+      <svg viewBox="0 0 326 224" role="img" aria-label="가로 ${width}, 세로 ${height}인 직사각형의 가로를 ${addWidth}, 세로를 ${addHeight} 늘린 그림">
+        <path class="rectangle" d="M44 173V44H247V173Z"/>
+        <path class="original-area" d="M44 173V92H174V173Z"/>
+        <path class="project dimensions" d="M44 173Q109 213 174 173 M174 173Q211 213 247 173 M247 173Q281 133 247 92 M247 92Q281 68 247 44"/>
+        <text x="109" y="211">${width}</text><text x="211" y="211">${addWidth}</text>
+        <text x="287" y="138">${height}</text><text x="287" y="74">${addHeight}</text>
+        ${traces}
+      </svg><figcaption>참고 그림 · 비율 아님</figcaption>
+    </figure>`;
+  }
+
+  function figureHtml(meta, marks = new Set()) {
+    if (meta?.kind === 'rectangle_growth') return rectangleGrowthHtml(meta, marks);
+    if(!meta||meta.kind!=='axes_rectangle') return '';
+    const allowed=['−4','−3','3','4']; if(!allowed.includes(meta.x1)||!allowed.includes(meta.x2)) return '';
+    const nx=value=>Number(value.replace('−','-'));
+    const left=190+nx(meta.x1)*16,right=190+nx(meta.x2)*16,top=70,bottom=132,axis=187;
+    const overlays = {
+      A: `<circle cx="${left}" cy="${top}" r="10"/>`,
+      C: `<circle cx="${right}" cy="${bottom}" r="10"/>`,
+      width: `<path d="M${left} ${top - 12}H${right}"/>`,
+      height: `<path d="M${right + 12} ${top}V${bottom}"/>`,
+    };
+    const traces = Object.keys(overlays).filter(key => marks.has(key)).map(key => overlays[key]).join('');
+    return `<figure class="review-figure"><svg viewBox="0 0 380 220" role="img" aria-label="좌표축과 직사각형, 점 A와 C의 x좌표"><path class="axis" d="M32 ${axis}H344m-8-5 8 5-8 5M190 202V18m-5 8 5-8 5 8"/><path class="curve" d="M58 145 C82 127 101 91 ${left} ${top}"/><path class="curve" d="M190 ${axis}L${190+(right-190)*1.5} ${axis+(bottom-axis)*1.5}"/><path class="rectangle" d="M${left} ${top}H${right}V${bottom}H${left}Z"/><path class="project" d="M${left} ${top}V${axis}M${right} ${bottom}V${axis}"/><circle class="point" cx="${left}" cy="${top}" r="3.4"/><circle class="point" cx="${right}" cy="${bottom}" r="3.4"/><circle class="point" cx="${right}" cy="${top}" r="3.4"/><circle class="point" cx="${left}" cy="${bottom}" r="3.4"/><text x="${left-13}" y="${top-9}">A</text><text x="${right+13}" y="${top-9}">B</text><text x="${right+13}" y="${bottom+15}">C</text><text x="${left-13}" y="${bottom+15}">D</text><text x="${left}" y="${axis+19}">${esc(meta.x1)}</text><text x="${right}" y="${axis+19}">${esc(meta.x2)}</text><text x="190" y="${axis+19}">O</text><text x="350" y="${axis+3}">x</text><text x="196" y="17">y</text><text x="50" y="95">${esc(meta.inverseFormula)}</text><text x="264" y="110">${esc(meta.directFormula)}</text><g class="board-traces">${traces}</g></svg><figcaption>참고 그림 · 비율 아님</figcaption></figure>`;
+  }
+
+  function renderHome() {
+    stopPlayback();
+    selected.family = null;
+    const groups = new Map();
+    for (const family of pack.exams) {
+      const examId = family.examId || family.id;
+      if (!groups.has(examId)) groups.set(examId, []);
+      groups.get(examId).push(family);
+    }
+    const listed = pack.catalog || [...groups.values()].map(([family]) => ({
+      id: family.examId || family.id, title: family.title, scope: family.scope,
+    }));
+    const exams = listed.filter(exam => !academy || exam.programId === academy);
+    const options = Object.entries(academies).map(([code, name]) =>
+      `<option value="${code}"${academy === code ? ' selected' : ''}>${name}</option>`
+    ).join('');
+    const cards = exams.map(exam => {
+      const families = groups.get(exam.id) || [];
+      const choices = families.map(family =>
+        button(`${esc(family.original.number)}번 · ${esc(family.original.unit)}`, `open:${esc(family.id)}`, 'secondary')
+      ).join('');
+      return `<article class="exam-card"><h2>${esc(exam.title)}</h2>
+        <p>${esc(exam.scope || '')}</p>
+        ${families.some(family => family.candidate) ? '<p class="draft-label">검수용 판서</p>' : ''}
+        ${choices ? `<div class="actions">${choices}</div>` : '<span class="draft-label">판서 준비 중</span>'}</article>`;
+    }).join('');
+    const filters = pack.catalog ? `<div class="catalog-filter"><label for="academy-filter">학원</label>
+      <select id="academy-filter"><option value="">전체 학원</option>${options}</select></div>` : '';
+    root.innerHTML = `<h1 class="page-title" tabindex="-1">모의고사 학습 도우미</h1>
+      <p class="sub">틀린 문제를 다시 풀고, 판서로 풀이를 확인하세요.</p>
+      ${filters}<div class="exam-grid">${cards}</div>`;
+  }
+
+  function boardMarkup(frames, item) {
+    const steps = frames.slice(0, selected.frame);
+    const traces = new Set(steps.flatMap(frame => frame.mark || []));
+    const drawing = figureHtml(item.figure, traces);
+    const lines = steps.map((frame, index) => `
+      <li class="ink-frame${index === steps.length - 1 ? ' latest' : ''}">
+        ${frame.write.map((line, row) => `<div class="ink-line" style="--row:${row}">${esc(line)}</div>`).join('')}
+        ${frame.note ? `<p>${esc(frame.note)}</p>` : ''}
+      </li>`).join('');
+    const complete = selected.frame === frames.length;
+    return `<section class="lesson-board" aria-labelledby="board-title">
+      <div class="board-heading">
+        <h2 id="board-title">판서 풀이</h2>
+        <span class="board-count" aria-live="polite">${selected.frame} / ${frames.length} 단계</span>
+      </div>
+      <div class="board-sheet${drawing ? ' with-figure' : ''}">
+        ${drawing}<ol class="ink-trail">${lines}</ol>
+      </div>
+      <div class="board-actions">
+        ${button('이전 단계', 'board-back', 'ghost', selected.frame <= 1 ? 'disabled' : '')}
+        ${button('다음 단계', 'board-next', 'secondary', complete ? 'disabled' : '')}
+        ${button(selected.playing ? '멈추기' : '이어서 보기', 'board-play', 'ghost',
+          `aria-pressed="${selected.playing}"${complete ? ' disabled' : ''}`)}
+        ${button('처음부터', 'board-reset', 'ghost')}
+        ${complete && !selected.answer ? button('정답 확인', 'answer', 'secondary') : ''}
+      </div>
+      ${selected.answer ? `<p class="board-answer" role="status"><strong>정답</strong> ${esc(item.answer)}</p>` : ''}
+    </section>`;
+  }
+
+  function renderItem(focusAction) {
+    const family = selected.family;
+    const kind = questionKinds[selected.kind];
+    const item = family[kind];
+    const hints = item.hints || (item.hint ? [item.hint] : []);
+    const frames = item.board?.frames || [];
+    const mark = readMarks(family.id)[kind];
+    const markers = selected.kind ? `<div class="status-row" aria-label="복습 표시">
+      ${button(mark === 'understood' ? '이해했어요 ✓' : '이해했어요', 'understood', 'secondary', `aria-pressed="${mark === 'understood'}"`)}
+      ${button(mark === 'review' ? '다시 볼래요 ✓' : '다시 볼래요', 'review', 'ghost', `aria-pressed="${mark === 'review'}"`)}
+    </div>` : '';
+
+    root.innerHTML = `<nav class="crumb">${button('시험 목록', 'home', 'ghost')} <span>${esc(family.title)}</span></nav>
+      <div class="review-layout">
+        <aside class="side">
+          <div class="q-number">${esc(family.original.number)}번</div>
+          <span class="pill">오답 복습 예시</span>
+          <div class="q-meta"><span class="tag">${esc(family.original.unit)}</span></div>
+          ${family.candidate ? '<p class="muted">검수용 판서</p>' : ''}
+        </aside>
+        <section class="content">
+          <div class="step-head"><h1 tabindex="-1">${titles[selected.kind]}</h1><span class="step-count">${selected.kind + 1} / 3</span></div>
+          <div class="problem"><div class="problem-content"><p>${esc(item.prompt)}</p>
+            ${selected.frame ? '' : figureHtml(item.figure)}
+          </div></div>
+          <div class="actions">
+            ${selected.hints < hints.length ? button(selected.hints ? '힌트 하나 더' : '힌트 보기', 'hint', 'ghost') : ''}
+            ${!selected.frame && frames.length ? button('판서 풀이 보기', 'board-next', 'secondary') : ''}
+          </div>
+          ${selected.hints ? `<ol class="revealed">${hints.slice(0, selected.hints).map(hint => `<li>${esc(hint)}</li>`).join('')}</ol>` : ''}
+          ${selected.frame ? boardMarkup(frames, item) : ''}
+          ${markers}
+          <div class="footer-actions">
+            ${selected.kind ? button('이전 문제', 'prev', 'ghost') : '<span></span>'}
+            ${selected.kind < 2 ? button(selected.kind === 0 ? '같은 방법으로 풀기' : '조건을 바꾼 유사문제', 'next') : button('복습 마치기', 'home')}
+          </div>
+          <p class="notice" data-review-message role="status"></p>
+        </section>
+      </div>`;
+    root.dataset.type = kind;
+    if (focusAction) {
+      const nextFocus = [...root.querySelectorAll('button[data-action]')].find(target =>
+        target.dataset.action === focusAction && !target.disabled);
+      (nextFocus || root.querySelector('.content h1')).focus({ preventScroll: true });
+    }
+  }
+
+  function stopPlayback() {
+    clearTimeout(timer);
+    selected.playing = false;
+  }
+
+  function queueStep() {
+    const item = selected.family[questionKinds[selected.kind]];
+    timer = setTimeout(() => {
+      const focusAction = root.contains(document.activeElement) ? document.activeElement.dataset.action : null;
+      selected.frame += 1;
+      if (selected.frame === item.board.frames.length) {
+        stopPlayback();
+        renderItem(focusAction === 'board-play' ? 'answer' : focusAction);
+      } else {
+        renderItem(focusAction);
+        queueStep();
+      }
+    }, reducedMotion.matches ? 1350 : 2150);
+  }
+
+  function showQuestion(kind) {
+    stopPlayback();
+    Object.assign(selected, { kind, hints: 0, frame: 0, answer: false });
+    renderItem('question');
+  }
+
+  root.addEventListener('change', event => {
+    if (event.target.id !== 'academy-filter') return;
+    academy = event.target.value;
+    renderHome();
+    root.querySelector('#academy-filter').focus();
+  });
+
+  root.addEventListener('click', event => {
+    const control = event.target.closest('button[data-action]');
+    if (!control) return;
+    const action = control.dataset.action;
+    if (action === 'home') {
+      renderHome();
+      root.querySelector('h1').focus();
+      return;
+    }
+    if (action.startsWith('open:')) {
+      selected.family = pack.exams.find(family => family.id === action.slice(5));
+      if (selected.family) showQuestion(0);
+      return;
+    }
+    if (!selected.family) return;
+    if (action === 'next' || action === 'prev') {
+      showQuestion(selected.kind + (action === 'next' ? 1 : -1));
+      return;
+    }
+    if (action === 'board-play') {
+      if (selected.playing) stopPlayback();
+      else {
+        selected.playing = true;
+        queueStep();
+      }
+      renderItem(action);
+      return;
+    }
+    if (action.startsWith('board-')) {
+      stopPlayback();
+      const item = selected.family[questionKinds[selected.kind]];
+      if (!item.board?.frames.length) return;
+      const next = action === 'board-reset' ? 1 : selected.frame + (action === 'board-next' ? 1 : -1);
+      selected.frame = Math.max(1, Math.min(next, item.board.frames.length));
+      selected.answer = false;
+    } else if (action === 'answer') {
+      selected.answer = true;
+    } else if (action === 'hint') {
+      selected.hints += 1;
+    } else if (action === 'understood' || action === 'review') {
+      const saved = saveMark(selected.family.id, questionKinds[selected.kind], action);
+      renderItem(action);
+      if (!saved) root.querySelector('[data-review-message]').textContent = '복습 표시를 저장하지 못했어요.';
+      return;
+    }
+    renderItem(action === 'board-next' && !selected.playing ? 'board-next' : action);
+  });
+
+  document.querySelector('.brand').addEventListener('click', event => {
+    if (!pack) return;
+    event.preventDefault();
+    renderHome();
+  });
+
+  fetch('/private-pack')
+    .then(response => {
+      if (!response.ok) throw new Error('review pack unavailable');
+      return response.json();
+    })
+    .then(data => {
+      pack = data;
+      renderHome();
+    })
+    .catch(() => {
+      root.innerHTML = '<div class="empty"><strong>학습 자료를 열지 못했어요.</strong><p>검수 서버를 확인한 뒤 다시 열어 주세요.</p></div>';
+    });
+})();
