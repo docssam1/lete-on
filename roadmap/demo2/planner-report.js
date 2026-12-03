@@ -59,9 +59,36 @@ function admissionMilestones(c){
    return {id:l.id,label:l.label,completed:done?done.title:null,completedAt:done?compact(Math.max(0,Math.ceil(done.end)-1)):null,ongoing:active?active.title:null,ongoingUntil:active&&finite(active.end)&&!active.partial?compact(Math.ceil(active.end)-1):null,coverageEnd:coverage,unplanned:coverage<cutoff,continuing:all.some(b=>b.start<cutoff&&(b.sustained||b.repeat||b.kind==='review')&&(b.end==null||b.end>=cutoff))};
   }).filter(row=>row.completed||row.ongoing);
   const school=rows.find(row=>row.id==='school'),depth=rows.find(row=>row.id==='deep'),range=row=>row?.completed?.match(/공통수학[12]|중[1-3]-[12]|[1-6]-[12]/)?.[0]||row?.completed;
-  const summary=school?.completed?entry.label+'까지 교과는 '+range(school)+(depth?.completed?', 심화·활용은 '+range(depth):'')+'까지 마치는 계획입니다.':rows.length?entry.label+'까지 각 영역에서 마칠 과정과 이어서 공부할 과정을 함께 봅니다.':'현재 교재와 기간을 정하면 입학 전 목표가 연결됩니다.';
+  const incomplete=rows.filter(row=>row.unplanned);
+  const summary=incomplete.length?incomplete.map(row=>row.label).join('·')+' 일정은 아래 표시한 달까지 잡혀 있습니다. 그때의 진도를 확인하고 입학 전까지 이어갈 다음 범위를 정합니다.':school?.completed?entry.label+'까지 교과는 '+range(school)+(depth?.completed?', 심화·활용은 '+range(depth):'')+'까지 마치는 계획입니다.':rows.length?entry.label+'까지 각 영역에서 마칠 과정과 이어서 공부할 과정을 함께 봅니다.':'현재 교재와 기간을 정하면 입학 전 목표가 연결됩니다.';
   return [{...entry,year:y,cutoff,date:y+'년 2월까지',summary,rows,note:'지금 선택한 진도와 학습량에 따른 완료 목표입니다. 당시 실제로 마쳤다는 기록은 아니며, 입학 시점에 진행 중인 과정은 따로 표시했습니다.'}];
  });
+}
+// Month offsets belong to the selected plan. Negative and fractional boundaries
+// may straddle the first month; open-ended blocks stay in the detailed notes.
+function monthlyPlan(c){
+ const axes=['school','deep','calc','thinking','comp','korean','science','english'];
+ const lanes=c.lanes.filter(l=>axes.includes(l.id)&&
+   l.blocks.some(b=>!b.completed&&hasText(b.title)&&finite(b.start)&&finite(b.end)&&b.end>b.start&&b.end>0&&b.start<12));
+ if(!lanes.length)return null;
+ const rows=[];
+ for(let month=0;month<12;month++){
+  const cells=lanes.map(l=>[...new Set(l.blocks.filter(b=>!b.completed&&hasText(b.title)&&finite(b.start)&&finite(b.end)&&
+    b.end>b.start&&b.start<month+1&&b.end>month).map(b=>b.title))]);
+  if(!cells.some(cell=>cell.length))continue;
+  const previous=rows.at(-1);
+  if(previous?.end===month-1&&JSON.stringify(cells)===JSON.stringify(previous.cells))previous.end=month;
+  else rows.push({start:month,end:month,cells});
+ }
+ return {labels:lanes.map(l=>l.label+(l.status==='proposed'?' · 제안':'')),rows};
+}
+function curriculumNote(c){
+ const grade=Number(c.grade),year=Number(c.fields?.year),month=Number(c.fields?.mon);
+ if(c.fields?.internationalCalendar||!Number.isInteger(grade)||grade<1||grade>12||
+   !Number.isInteger(year)||year<2024||year>2027||!Number.isInteger(month)||month<1||month>12)return '';
+ const schoolYear=year-(month<3?1:0);
+ const firstYear=grade<=6?2024+Math.floor((grade-1)/2):2025+(grade-7)%3;
+ return schoolYear+'학년도 '+contextGrade(c)+'의 학교 수업은 '+(schoolYear>=firstYear?'2022':'2015')+' 개정 교육과정을 따릅니다. 선행 교재와 기출은 해당 교재의 판본과 출제 범위에 맞춰 봅니다.';
 }
 function renderAdmissions(items){
  if(!items.length)return '';
@@ -120,7 +147,10 @@ function frontAdvice(c){
   direction+='앞으로 확인할 과정은 '+(requirements[c.goal.goal]||c.goal.detail.math)+'입니다.';
  }else if(c.mode==='custom'&&!primary.length)direction='맞춤 계획은 아직 고르지 않은 부분이 있습니다. 현재 교재와 병행 공부를 유지하고, 선택한 범위까지의 일정부터 정하겠습니다.';
  else direction=primary.length?'현재 계획에서 먼저 이어갈 범위는 '+primary.slice(0,3).map(b=>b.title).join(' → ')+'입니다. 이 범위 뒤의 교재는 그때의 풀이와 실제 이수에 맞춰 정하겠습니다.':'현재 교재에서 이어갈 범위를 고른 뒤, 교과·사고력·심화·연산의 다음 일정을 각각 연결하겠습니다.';
- if(c.science)direction+=' 과학의 현재 범위는 ‘'+(c.scienceStage?.known?c.scienceStage.current.title:c.science.orderLabel||'선택한 기본 개념·탐구 과정')+'’입니다.';
+ if(c.science){
+  direction+=c.scienceStage?.known?' 현재 선택한 과학 단계는 ‘'+c.scienceStage.current.title+'’입니다.':
+    ' 과학은 ‘'+(c.science.orderLabel||'기본 개념·탐구')+'’ 순서를 제안합니다. 먼저 이미 배운 단원을 확인해 시작점을 정합니다.';
+ }
  const english=list(c.languages).find(l=>l.id==='english');if(english)direction+=' 영어는 '+(!unknown(english.current)?'‘'+english.current+'’에서 ':'')+'다섯 영역을 같은 주에 병행합니다.';
  if(catchShort)direction+=' '+catchShort;
  prose.push(direction);
@@ -143,15 +173,21 @@ function frontAdvice(c){
 function model(context={}){
  const c=clone(context)||{};
  c.fields=c.fields||{};c.current=list(c.current);c.lanes=list(c.lanes).map(l=>({...l,blocks:list(l.blocks)}));
+ for(const lane of c.lanes){
+  if(!list(c.referenceOnly).includes(lane.id))continue;
+  lane.blocks=[];
+  lane.note='이어갈 교재와 범위를 정하면 다음 일정을 잡습니다.';
+ }
  c.languages=list(c.languages).filter(selectedLanguage);c.science=enabledScience(c.science)?c.science:null;
  c.goal=chosenGoal(c.goal)?c.goal:null;
  c.institute=c.institute?.selected&&c.institute.allowed!==false?c.institute:null;
  c.name=hasText(c.name)?c.name.trim():'우리 아이';c.gradeLabel=contextGrade(c);c.dateLabel=dateAt(c,0);
  c.observation=c.observation&&hasText(c.observation.method)?c.observation:null;
- c.front=frontAdvice(c);c.admissions=admissionMilestones(c);
+ c.months=monthlyPlan(c);c.front=frontAdvice(c);c.admissions=admissionMilestones(c);
  const sections=[{id:'overview',title:'독쌤의 전체 총평'},{id:'roadmap',title:'현재 공부와 함께 그린 로드맵'}];
  if(c.graphHtml||c.graphSvg||c.academyHtml)sections.push({id:'comparison',title:'진도·학습량과 학원별 과정 비교'});
  sections.push({id:'math',title:'교재·월별 세부 과정'});
+ if(c.practice&&(c.practice.rows?.length||c.practice.next?.length||c.practice.booksHtml))sections.push({id:'practice',title:'이번 주 공부와 다음 점검'});
  if(c.science)sections.push({id:'science',title:'과학·영재원 대비'});
  for(const lang of c.languages)sections.push({id:'language-'+lang.id,title:lang.name+'의 병행 과정'});
  if(c.goal||c.institute||list(c.selectedPaths).length||list(c.personalityMethods).length)sections.push({id:'direction',title:'선택한 목표와 다음 준비'});
@@ -174,8 +210,20 @@ function render(m,options={}){
  // This explicit trusted field preserves its legend, level explanations and comparison tables.
  const graphMarkup=m.graphHtml||m.graphSvg||'',allocationLabel=({advance:'복습·심화·연산을 유지하며 새 진도에 더 배분',review:'새 진도는 유지하고 복습·심화에 더 배분'})[m.extra?.allocation]||(typeof m.extra?.allocation==='string'?m.extra.allocation:'');
  if(m.sections.some(s=>s.id==='comparison'))html+=section('comparison','pr-comparison',`<p class="pr-lead">현재 공부와 선택한 비교 조건을 같은 기간에서 살펴봅니다.</p>${m.graphTitle?'<h3>'+esc(m.graphTitle)+'</h3>':''}${graphMarkup?'<div class="pr-graph">'+graphMarkup+'</div>':''}${m.extra?'<div class="pr-plan-note"><h3>선택한 학습량 비교</h3><p>'+esc([m.extra.loadTitle,m.extra.meetingText,allocationLabel,m.extra.followup].filter(Boolean).join(' · '))+'</p></div>':''}${m.academyHtml||''}<p class="pr-note">그래프는 선택한 공부의 참고 일정입니다. 학습 능력이나 합격 가능성을 나타내는 점수는 아닙니다.</p>`);
- const laneBody=m.lanes.map(l=>`<article class="pr-lane"><h3>${esc(l.label)}</h3><p class="pr-current-line">현재 · ${esc(l.current||m.current.find(x=>x.id===l.id)?.text||'현재 범위 확인 전')}</p>${l.blocks.length?chunks(l.blocks).map((bs,i)=>`${i?'<p class="pr-continued">'+esc(l.label)+' · 계속</p>':''}${table(['시기','교재·범위','공부 방법과 확인할 점'],bs.map(b=>[esc(blockPeriod(m,b)),esc(b.title)+(b.current?'<small>현재 과정</small>':''),esc(b.method||l.method||l.note||'개념과 조건을 연결하고, 다른 날에도 혼자 풀고 설명하는지 확인합니다.')+(b.sustained?'<small>꾸준히 병행할 기간이며 한 권의 이수 기간은 아닙니다.</small>':'')]))}`).join(''):'<p class="pr-unset">'+esc(l.note||'현재 범위와 이어갈 교재를 확인한 뒤 일정에 연결합니다.')+'</p>'}${l.note&&l.blocks.length?'<p class="pr-note">'+esc(l.note)+'</p>':''}</article>`).join('');
- html+=section('math','pr-math',`<p class="pr-lead">표에서 같은 달에 놓인 공부는 병행합니다. 한 영역의 진도만으로 다른 영역의 이수를 정하지 않습니다.</p>${laneBody||'<p class="pr-unset">현재 선택한 교재와 범위를 확인한 뒤 세부 일정을 연결합니다.</p>'}${m.observation&&hasText(m.observation.method)?'<article class="pr-subsection"><h3>선택한 풀이 모습과 보완 방법</h3><p><strong>'+esc(m.observation.title)+'</strong></p><p>'+esc(m.observation.method)+'</p></article>':''}${list(m.assumptions).length?'<article class="pr-subsection"><h3>일정을 읽는 기준</h3><ul>'+m.assumptions.filter(hasText).map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul></article>':''}`);
+ const laneBody=m.lanes.map(l=>`<article class="pr-lane"><h3>${esc(l.label)}</h3><p class="pr-current-line">현재 · ${esc(l.current||m.current.find(x=>x.id===l.id)?.text||'현재 범위 확인 전')}</p>${l.blocks.length?chunks(l.blocks).map((bs,i)=>`${i?'<p class="pr-continued">'+esc(l.label)+' · 계속</p>':''}${table(['시기','교재·범위','공부 방법과 확인할 점'],bs.map(b=>[esc(blockPeriod(m,b)),esc(b.title)+(b.current?'<small>현재 과정</small>':''),esc(b.method||global.PlannerMathAdvice?.(l,b,m)||l.method||l.note||'개념과 조건을 연결하고, 다른 날에도 혼자 풀고 설명하는지 확인합니다.')+(b.sustained?'<small>꾸준히 병행할 기간이며 한 권의 이수 기간은 아닙니다.</small>':'')]))}`).join(''):'<p class="pr-unset">'+esc(l.note||'현재 범위와 이어갈 교재를 확인한 뒤 일정에 연결합니다.')+'</p>'}${l.note&&l.blocks.length?'<p class="pr-note">'+esc(l.note)+'</p>':''}</article>`).join('');
+ const months=m.months;
+ const monthLabel=n=>dateAt(m,n).replace(/^(\d{4}년).*? · (\d+월)$/, '$1 $2');
+ const monthTable=months?'<article class="pr-months"><h3>월별 병행표</h3><p>같은 줄의 교재를 함께 공부합니다. 과정이 이어지는 달은 묶어 표시했습니다.</p><div class="pr-month-scroll" tabindex="0" aria-label="월별 병행표">'+table(['예상 기간',...months.labels],months.rows.map(row=>[
+  esc(monthLabel(row.start)+(row.end===row.start?'':' ~ '+monthLabel(row.end))),...row.cells.map(cell=>cell.length?cell.map(esc).join('<br>'):'—')
+ ]))+'</div></article>':'';
+ const curriculum=curriculumNote(m);
+ html+=section('math','pr-math',`<p class="pr-lead">표에서 같은 달에 놓인 공부는 병행합니다. 한 영역의 진도만으로 다른 영역의 이수를 정하지 않습니다.</p>${monthTable}${curriculum?'<p class="pr-note">'+esc(curriculum)+' <a href="https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000273516">교육과정 적용 시기</a></p>':''}${laneBody||'<p class="pr-unset">현재 선택한 교재와 범위를 확인한 뒤 세부 일정을 연결합니다.</p>'}${m.observation&&hasText(m.observation.method)?'<article class="pr-subsection"><h3>선택한 풀이 모습과 보완 방법</h3><p><strong>'+esc(m.observation.title)+'</strong></p><p>'+esc(m.observation.method)+'</p></article>':''}${list(m.assumptions).length?'<article class="pr-subsection"><h3>일정을 읽는 기준</h3><ul>'+m.assumptions.filter(hasText).map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul></article>':''}`);
+ if(m.sections.some(s=>s.id==='practice')){
+  const p=m.practice;
+  const week=list(p.rows).length?'<h3>'+esc(p.weekStart)+' 주간 학습</h3>'+table(['단원·교재','풀 범위','기록'],p.rows.map(row=>[esc(row.title),esc(row.detail||row.unitLabel||'범위 확인 후 입력'),row.completed?'완료':'예정'])):'';
+  const next=list(p.next).length?'<h3>'+esc(p.nextWeekStart)+' 주간 보완</h3>'+table(['다시 볼 단원','보완할 문제'],p.next.map(row=>[esc(row.unitLabel),row.practice.length?row.practice.map(x=>esc([x.title,x.detail].filter(Boolean).join(' · '))).join('<br>'):'같은 유형의 문항을 확인해 연결합니다.'])):'';
+  html+=section('practice','pr-practice',(p.booksHtml||'')+week+next);
+ }
  if(m.science){
   const s=m.science,scienceContext={...m,now:s.context?.now??m.now,fields:{...m.fields,year:s.context?.year??m.fields.year}},blocks=list(s.blocks).length?s.blocks:[...list(s.phases),...list(s.next),...list(s.terms),...list(s.continuation),...list(s.schoolTerms)],rows=blocks.map(b=>[esc(b.title),esc(blockPeriod(scienceContext,b)),esc(b.material||b.book||b.bookTitle||'현재 교재·수업 자료'),esc([...new Set([b.scope,b.courseMethod,b.method,b.note,b.preceding].filter(Boolean))].join(' · ')||'기본 개념과 대표 탐구를 설명하고, 자료와 현상을 연결하는지 확인합니다.')+(b.months?'<small>전체 과정 기준 '+esc(b.months)+'개월</small>':'')+(b.completed?'<small>이수했다고 선택한 범위</small>':'')]);
   const levels=m.scienceStage,stagePeriod=schedule=>schedule&&finite(schedule.start)&&finite(schedule.end)?blockPeriod(scienceContext,{start:schedule.start,end:schedule.end}):schedule?.label;

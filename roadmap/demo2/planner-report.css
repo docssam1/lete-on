@@ -88,3 +88,8 @@
 @media print{.pr-admissions{break-inside:auto}.pr-admission-card{break-inside:avoid}.pr-admission-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .pr-admission-summary{font-family:var(--font-hand,var(--font-ui));font-size:20px!important;line-height:1.5!important;text-decoration:underline;text-decoration-color:#d5bcdf;text-underline-offset:4px}
+
+.pr-month-scroll{max-width:100%;overflow-x:auto}.pr-months .pr-table{width:100%;table-layout:fixed}.pr-months .pr-table th:first-child{width:18%}.pr-months p,.pr-book-observation p{font-size:13px}
+.pr-book-observation .bp-chart{break-inside:avoid}
+@media screen and (max-width:650px){.pr-months .pr-table{min-width:32rem}.pr-month-scroll:focus-visible{outline:2px solid #634579}}
+@media print{.pr-month-scroll{overflow:visible}.pr-months .pr-table{min-width:0}.pr-months .pr-table td,.pr-months .pr-table th{padding:4px}}
