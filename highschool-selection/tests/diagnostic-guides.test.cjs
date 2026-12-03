@@ -72,6 +72,9 @@ test('소단원에 중복 기재된 풀이 유형은 교과 소단원 아래 그
   const linked=pathFor({gradeBand:'중2',semester:'1학기',majorUnit:'연립일차방정식 인접 확장',
     detailType:'경우 나누기와 최댓값·최솟값'},{id:'sh-selection-r01'});
   assert.equal(linked.minor,'연립일차방정식');
+  const elementary={gradeBand:'초5·초6',semester:'누적'};
+  assert.equal(pathFor({...elementary,detailType:'제한 조건을 만족하는 약수의 개수'}).minor,'약수와 배수의 관계');
+  assert.equal(pathFor({...elementary,detailType:'조건에 맞는 배열의 경우의 수'}).major,'');
 });
 
 test('a Hwangso equation is coached as an equation even when the broad domain includes probability', () => {
