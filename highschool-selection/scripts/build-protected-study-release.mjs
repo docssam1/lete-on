@@ -4,6 +4,7 @@ import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { publicExam } from '../../supabase/functions/highselect-exams/core.mjs';
+import { studyAssetLimit, studyAssetPath } from '../../supabase/functions/highselect-exams/storage-assets-core.mjs';
 
 const sha256 = value => createHash('sha256').update(value).digest('hex');
 const key = (examId, version, number) => JSON.stringify([examId, version, number]);
@@ -35,7 +36,7 @@ export function validateStudyFamily(family) {
     new Set(blocks.map(item => item.prompt.normalize('NFKC').replace(/\s+/g, '').replace(/−/g, '-'))).size === 3,
     'Approved family must contain three distinct questions with complete boards.');
   const data = Buffer.from(JSON.stringify(content), 'utf8');
-  requireValue(data.length <= 300000, 'Approved family exceeds the study asset size limit.');
+  requireValue(data.length <= studyAssetLimit, 'Approved family exceeds the study asset size limit.');
   return data;
 }
 
@@ -70,7 +71,7 @@ export function buildRelease(bank, live, pack, approvals, holds) {
     const data = validateStudyFamily(family);
     const digest = sha256(data);
     requireValue(digest === approved.get(id), 'Approved family checksum differs.');
-    const path = `study/${exam.id}/${digest}.json`;
+    const path = studyAssetPath(exam.id, digest);
     assets.set(path, data);
     manifest.set(id, {
       examId: exam.id, version: exam.version, title: exam.title, scope: exam.scope, approved: true,

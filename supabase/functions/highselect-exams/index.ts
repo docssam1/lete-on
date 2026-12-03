@@ -1,7 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.95.3';
 import bank from './bank-private.json' with {type:'json'};
 import {publicExam,publicQuestions,documentPages,documentAssetFunction,makeSelfReport,applyReview,validGrant,fixedEqual} from './core.mjs';
-import {downloadPage} from './storage-assets-core.mjs';
+import {downloadStudyAsset,studyAssetLimit} from './storage-assets-core.mjs';
 import {selectStudy,selectStudyEntry,studyFamily} from './study.mjs';
 const origins=new Set(['https://lete-on.gfieldacademy.net','https://docssam1.github.io','http://127.0.0.1:8879']);
 const encoder=new TextEncoder();
@@ -34,9 +34,9 @@ async function study(req:Request, query:URLSearchParams, exams:any[], report:any
  const match=selectStudyEntry(pack,exams,report,{examId,number:Number(digits)});
  if(!match)fail('study_item_not_found',404);
  const file=match.source.asset;
- if(!file||!/^[a-f0-9]{64}$/.test(file.sha256)||!Number.isSafeInteger(file.bytes)||file.bytes>300000)fail('study_item_not_found',404);
+ if(!file||!/^[a-f0-9]{64}$/.test(file.sha256)||!Number.isSafeInteger(file.bytes)||file.bytes>studyAssetLimit)fail('study_item_not_found',404);
  try{
-  const bytes=await downloadPage(db,{bucket:'highselect-private-pages'},{...file,path:`study/${examId}/${file.sha256}.json`});
+  const bytes=await downloadStudyAsset(db,examId,file);
   const family=studyFamily(match.item,JSON.parse(new TextDecoder().decode(bytes)));
   if(!family)fail('study_unavailable',503);
   return json(req,{family});
