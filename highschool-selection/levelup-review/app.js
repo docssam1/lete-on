@@ -28,9 +28,9 @@
   const mathSymbols = {
     le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', times: '×', div: '÷',
     cdot: '·', angle: '∠', circ: '°', cdots: '⋯', ldots: '…', star: '⋆', parallel: '∥',
-    perp: '⊥', pm: '±', in: '∈', pi: 'π', theta: 'θ', alpha: 'α', beta: 'β', ell: 'ℓ',
-    triangle: '△', cong: '≅', equiv: '≡', to: '→', mid: '∣', prime: '′',
-    cos: 'cos ', sin: 'sin ', tan: 'tan ', det: 'det ', max: 'max ', min: 'min ',
+    perp: '⊥', pm: '±', in: '∈', pi: 'π', theta: 'θ', alpha: 'α', beta: 'β', omega: 'ω', ell: 'ℓ',
+    triangle: '△', square: '□', cong: '≅', equiv: '≡', to: '→', mid: '∣', prime: '′',
+    cos: 'cos ', sin: 'sin ', tan: 'tan ', det: 'det ', deg: 'deg ', max: 'max ', min: 'min ',
     left: '', right: '', displaystyle: '', quad: '  ',
   };
 
@@ -45,6 +45,10 @@
     function atom() {
       const token = tokens[position++];
       if (!token) return '';
+      if (token === '\\' && [' ', ',', ';', '!'].includes(tokens[position])) {
+        const space = tokens[position++];
+        return space === '!' ? '' : ' ';
+      }
       if (token === '{') {
         const content = sequence('}');
         if (tokens[position] === '}') position += 1;
@@ -306,13 +310,25 @@
     </svg></figure>`;
   }
 
-  function sourceFigureHtml(meta, interactive) {
+  function sourceFigureHtml(meta, marks, interactive) {
     const { png, alt, width, height } = meta;
     if (typeof png !== 'string' || png.length > 500000 || !/^iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$/.test(png) ||
         typeof alt !== 'string' || !alt.trim() || alt.length > 450 ||
         ![width,height].every(value => Number.isInteger(value) && value > 0 && value <= 1600)) return '';
+    const image = `<img src="data:image/png;base64,${png}" width="${width}" height="${height}" alt="${esc(alt)}">`;
+    const highlights = Array.isArray(meta.highlights) ? meta.highlights.slice(0, 20).flatMap(trace => {
+      if (!trace || !marks.has(trace.mark) || !Array.isArray(trace.points) ||
+          trace.points.length < 2 || trace.points.length > 20 || !trace.points.every(p =>
+            Array.isArray(p) && p.length === 2 && p.every((n, i) =>
+              Number.isFinite(n) && n >= 0 && n <= (i === 0 ? width : height)))) return [];
+      const path = trace.points.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ');
+      return `<path d="${path}${trace.closed === true ? 'Z' : ''}" vector-effect="non-scaling-stroke"/>`;
+    }).join('') : '';
+    const art = highlights ? `<div class="source-figure-art">${image}
+      <svg class="source-figure-overlay" viewBox="0 0 ${width} ${height}" aria-hidden="true">${highlights}</svg>
+    </div>` : image;
     return `<figure class="review-figure source-figure">
-      <img src="data:image/png;base64,${png}" width="${width}" height="${height}" alt="${esc(alt)}">
+      ${art}
       ${interactive ? button('그림 크게 보기', 'view-figure', 'ghost', 'aria-haspopup="dialog"') : ''}
     </figure>`;
   }
@@ -376,7 +392,7 @@
     if (meta?.kind === 'trip_graph') return tripGraphHtml(meta, marks);
     if (meta?.kind === 'proportion_graph') return proportionGraphHtml(meta, marks);
     if (meta?.kind === 'square_overlap') return squareOverlapHtml(meta, marks);
-    if (meta?.kind === 'source_image') return sourceFigureHtml(meta, interactive);
+    if (meta?.kind === 'source_image') return sourceFigureHtml(meta, marks, interactive);
     if (meta?.kind === 'cell_grid') return cellGridHtml(meta, marks);
     if (meta?.kind === 'geometry') return geometryHtml(meta, marks);
     if(!meta||meta.kind!=='axes_rectangle') return '';
