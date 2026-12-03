@@ -6,7 +6,7 @@
  * deploy; the cache is only a fallback when the network is unavailable. This
  * deliberately avoids the classic "PWA keeps serving an old version" trap.
  */
-const CACHE = "gfield-geo-v84-cube-basic-tap";
+const CACHE = "gfield-geo-v85-cube-level2-drag";
 const CORE = [
   "/geometry/origami-studio/",
   "/geometry/origami-studio/app.js?v=origami-studio-19",
@@ -55,7 +55,7 @@ const CORE = [
   "/geometry/games/copy-build/",
   "/geometry/games/shape-build/",
   "/geometry/styles.css?v=menu-cleanup-20260719a",
-  "/geometry/app.js?v=cube-basic-tap-1",
+  "/geometry/app.js?v=cube-level2-drag-1",
   "/geometry/data/copy-build-levels.js",
   "/geometry/games/shape-build/shape-build.css?v=shape-build-20260728a",
   "/geometry/games/shape-build/shape-build.js?v=cube-access-1",
