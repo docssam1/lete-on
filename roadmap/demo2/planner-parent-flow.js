@@ -6,7 +6,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const names={korean:'국어',science:'과학',gifted:'영재원',hwangso:'황소',nute:'누테'};
 const studyLabels={thinking:'사고력 수학',calc:'연산',school:'교과 선행',deep:'교과 심화'};
 const preschoolFoundation='언어·수감각 키우기';
-function preferences(value){const p=value?.version===1?value:{};const actualBooks={...p.actualBooks};if(actualBooks.thinking)actualBooks.thinking=g.PlannerIntake.thinkingName(actualBooks.thinking);return {version:1,quickDraft:p.quickDraft===true,notStarted:p.notStarted===true,thinkingStage:p.thinkingStage===preschoolFoundation?preschoolFoundation:'',currentAge:/^(?:[3-9]|1[0-9])$/.test(String(p.currentAge||''))?String(p.currentAge):'',initialized:p.initialized===true,enabled:Object.fromEntries(Object.keys(names).map(id=>[id,typeof p.enabled?.[id]==='boolean'?p.enabled[id]:true])),ranges:{...p.ranges},bookLevels:{...p.bookLevels},independentRanges:{...p.independentRanges},actualBooks,statuses:{...p.statuses},stages:{...p.stages},academyReports:{...p.academyReports},bookSources:{...p.bookSources},solo:String(p.solo||'').slice(0,600)};}
+function preferences(value){const p=value?.version===1?value:{};const actualBooks={...p.actualBooks};if(actualBooks.thinking)actualBooks.thinking=g.PlannerIntake.thinkingName(actualBooks.thinking);return {version:1,hwOutcome:['enrolled','declined','failed'].includes(p.hwOutcome)?p.hwOutcome:'',quickDraft:p.quickDraft===true,notStarted:p.notStarted===true,thinkingStage:p.thinkingStage===preschoolFoundation?preschoolFoundation:'',currentAge:/^(?:[3-9]|1[0-9])$/.test(String(p.currentAge||''))?String(p.currentAge):'',initialized:p.initialized===true,enabled:Object.fromEntries(Object.keys(names).map(id=>[id,typeof p.enabled?.[id]==='boolean'?p.enabled[id]:id!=='hwangso'])),ranges:{...p.ranges},bookLevels:{...p.bookLevels},independentRanges:{...p.independentRanges},actualBooks,statuses:{...p.statuses},stages:{...p.stages},academyReports:{...p.academyReports},bookSources:{...p.bookSources},solo:String(p.solo||'').slice(0,600)};}
 function ageCopy(age,grade){
  const n=Number(grade),hasGrade=n>=1&&n<=12,years=Number(age);
  const young=grade==='pre'||!hasGrade&&years>=3&&years<=7;
@@ -86,7 +86,7 @@ function build(input,previous={}){
   const status=axis+'Status';if(a[axis+'Book']!==previous[axis+'Book']||stageValue(a,axis)!==stageValue(previous,axis)||a[status]!==previous[status])delete a[I.progressKey(status)];
   p.ranges[axis]=String(row.range||'').trim().slice(0,160);
  }
- if(!Object.hasOwn(previous.parentFlow?.enabled||{},'hwangso')&&previous.hw==='0')p.enabled.hwangso=false;
+ if(!Object.hasOwn(previous.parentFlow?.enabled||{},'hwangso'))p.enabled.hwangso=previous.hw==='1';
  const thinking=input.thinking||{};
  p.thinkingStage=thinking.book===preschoolFoundation?preschoolFoundation:'';
  const tr=resolveBook('thinking',p.thinkingStage?'unknown':thinking.book),tb=tr.stored;

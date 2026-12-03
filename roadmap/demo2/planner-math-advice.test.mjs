@@ -22,3 +22,13 @@ test('Never infer advice from age, unknown courses or reference lanes',()=>{
  assert.equal(note('thinking','3-1'),'');
  assert.equal(note('school','고등1-1'),'');
 });
+test('Front advice interprets both entered terms and the selected observation',()=>{
+ const read=(s,d,opts={})=>window.PlannerMathAdvice.overview(opts,[{id:'school',text:s},{id:'deep',text:d}]);
+ assert.match(read('초등 3-2 · 디딤돌','초등 3-1'),/서두르실/);
+ assert.match(read('초등 3-2','초등 3-2'),/같은 풀이/);
+ assert.match(read('초등 3-1','초등 3-2'),/앞서 있어/);
+ assert.match(read('초등 3-2','초등 3-1',{observation:{id:'help'}}),/다음 날/);
+ assert.doesNotMatch(read('미적분Ⅰ','기하'),/앞서|따라잡/);
+ assert.equal(read('','중등 2-2 · 마침'),'');
+ assert.equal(read('초등 3-2','',{referenceOnly:['school']}),'');
+});
