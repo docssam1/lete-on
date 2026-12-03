@@ -118,16 +118,16 @@ export async function stageStudyStorage(entries, openLocal, request, { verifyOnl
   return { verified: files.size, uploaded };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && await realpath(resolve(process.argv[1])) === fileURLToPath(import.meta.url)) {
   const { values } = parseArgs({ options: { dir: { type: 'string' }, 'verify-only': { type: 'boolean' } } });
   if (!values.dir) throw Error('Provide --dir with the protected study release directory.');
   const root = await realpath(values.dir);
   const repository = await realpath(new URL('../..', import.meta.url));
   if (root === repository || root.startsWith(repository + sep)) throw Error('Use the protected release directory outside the repository.');
-  const bankPath = await realpath(join(root, 'bank-private.json'));
+  const bankPath = await realpath(join(root, 'study-private.json'));
   if (!bankPath.startsWith(root + sep)) throw Error('Study bank is outside the protected release directory.');
   const bank = JSON.parse(await readFile(bankPath, 'utf8'));
-  const result = await stageStudyStorage(bank.study?.exams, async path => {
+  const result = await stageStudyStorage(bank.exams, async path => {
     const asset = await realpath(join(root, path)).catch(error => {
       if (error.code === 'ENOENT') return null;
       throw error;

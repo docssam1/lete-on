@@ -68,3 +68,6 @@ clone-ref/
 
 # 소마 레이키즈 교재 지문(원본 글) — 공개 저장소에 올리지 않는다(원장 규칙: 원본은 공개 저장소 밖). 로그인 뒤 서버에서 주도록 옮길 예정
 sm/data/*.local.json
+
+# Protected study metadata is staged outside Git.
+/supabase/functions/highselect-study/study-private.json
