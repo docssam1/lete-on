@@ -45,6 +45,14 @@
 .track-figure .track-meeting { stroke: #ac542a; stroke-width: 2.4; }
 .track-figure .track-meeting-point { fill: #ac542a; }
 .track-figure .measure { stroke: #fff; stroke-width: 4px; paint-order: stroke; }
+.math-inline { font-family: "STIX Two Text", "Times New Roman", serif; }
+.math-fraction { display: inline-grid; grid-template-rows: 1fr 1fr; vertical-align: middle; text-align: center;
+  margin: 0 0.14em; line-height: 1.16; font-size: 0.9em; }
+.math-fraction > span { padding-inline: 0.13em; }
+.math-fraction > span:first-child { border-bottom: 1px solid currentColor; }
+.math-radical { display: inline-flex; align-items: baseline; }
+.math-radical > span { border-top: 1px solid currentColor; padding-inline: 0.09em; line-height: 1.05; }
+.math-overline { text-decoration: overline; }
 .study-modes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
 .study-modes a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 15px; background: white; border: 1px solid #a8c4b5; border-radius: 8px; text-decoration: none; color: var(--deep); font-weight: 750; }
 .study-modes [aria-current="page"] { background: var(--deep); color: white; border-color: var(--deep); }
