@@ -18,8 +18,9 @@ guard_initial() {
   jq -e --arg hash "$base_sha" '.status == "ACTIVE" and .version == 55 and .verify_jwt == false and .ezbr_sha256 == $hash' "$tmp/meta.json" >/dev/null
 }
 public_meta() { curl -fsS --max-time 30 "$public?action=status" | jq -cS .; }
-deploy() { supabase functions deploy highselect-exams --project-ref "$project" --workdir "$1" --use-docker --no-verify-jwt; }
+deploy() { supabase functions deploy highselect-study --project-ref "$project" --workdir "$1" --use-docker --no-verify-jwt; }
 guard_initial
+echo "Existing exam function verified at version 55."
 gh api "repos/$GITHUB_REPOSITORY/releases/$DRAFT_ID" | jq -e --argjson asset "$ASSET_ID" '.draft == true and any(.assets[]; .id == $asset and .name == "study-release.enc")' >/dev/null
 gh api "repos/$GITHUB_REPOSITORY/releases/assets/$ASSET_ID" --header 'Accept: application/octet-stream' > "$tmp/study-release.enc"
 printf '%s  %s\n' "$ENCRYPTED_SHA" "$tmp/study-release.enc" | sha256sum -c --status
@@ -30,15 +31,16 @@ unzip -p "$tmp/approved.zip" '자료/private-pack.json' > "$tmp/pack.json"
 unzip -p "$tmp/approved.zip" '문항별_검수_체크섬.json' > "$tmp/approvals.json"
 unzip -p "$tmp/approved.zip" '판본_대조_보류.json' > "$tmp/holds.json"
 jq -e 'length == 2550' "$tmp/approvals.json" >/dev/null
+echo "Approved archive checksum verified."
 public_meta > "$tmp/public-before.json"
-curl -fsS --max-time 120 -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H 'Accept: multipart/form-data' \
-  -D "$tmp/base.headers" -o "$tmp/base.body" "$endpoint/functions/highselect-exams/body"
-python3 "$ops/prepare.py" "$tmp" "$repo"
 node "$repo/highschool-selection/scripts/build-protected-study-release.mjs" \
-  --bank "$tmp/before/supabase/functions/highselect-exams/bank-private.json" --live "$tmp/public-before.json" \
-  --pack "$tmp/pack.json" --approvals "$tmp/approvals.json" --holds "$tmp/holds.json" --dest "$tmp/release"
+  --live "$tmp/public-before.json" --pack "$tmp/pack.json" --approvals "$tmp/approvals.json" --holds "$tmp/holds.json" --dest "$tmp/release"
 node "$ops/check-staged.mjs" "$tmp"
-cp "$tmp/release/bank-private.json" "$tmp/stage/supabase/functions/highselect-exams/bank-private.json"
+mkdir -p "$tmp/stage/supabase/functions/highselect-study" "$tmp/stage/supabase/functions/highselect-exams"
+cp "$repo/supabase/functions/highselect-study/"{handler.mjs,index.ts} "$tmp/stage/supabase/functions/highselect-study/"
+cp "$repo/supabase/functions/highselect-exams/"{study.mjs,storage-assets-core.mjs} "$tmp/stage/supabase/functions/highselect-exams/"
+cp "$tmp/release/study-private.json" "$tmp/stage/supabase/functions/highselect-study/study-private.json"
+printf 'project_id = "highselect-study-release"\n[functions.highselect-study]\nverify_jwt = false\n' > "$tmp/stage/supabase/config.toml"
 source "$ops/load-runner-key.sh"
 echo "Uploading private content-addressed study objects."
 node "$repo/highschool-selection/scripts/upload-protected-study-assets.mjs" --dir "$tmp/release" | tee "$tmp/storage.json"
@@ -46,19 +48,15 @@ jq -e '.verified == 2550' "$tmp/storage.json" >/dev/null
 guard_initial
 cmp "$tmp/public-before.json" <(public_meta)
 deploy "$tmp/stage"
-get_meta
-jq -e '.status == "ACTIVE" and .version > 55 and .verify_jwt == false' "$tmp/meta.json" >/dev/null
-deployed_sha=$(jq -er .ezbr_sha256 "$tmp/meta.json")
+curl -fsS --max-time 30 -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$endpoint/functions/highselect-study" -o "$tmp/study-meta.json"
+jq -e '.status == "ACTIVE" and .version >= 1 and .verify_jwt == false' "$tmp/study-meta.json" >/dev/null
 for attempt in 1 2 3 4 5; do
   if cmp -s "$tmp/public-before.json" <(public_meta) && node "$ops/live-smoke.mjs"; then
-    jq -c '{version,status}' "$tmp/meta.json"
+    guard_initial
+    jq -c '{version,status}' "$tmp/study-meta.json"
     exit 0
   fi
   sleep 3
 done
-get_meta
-test "$(jq -er .ezbr_sha256 "$tmp/meta.json")" = "$deployed_sha"
-deploy "$tmp/before"
-cmp "$tmp/public-before.json" <(public_meta)
-echo 'Study verification failed. Restored the previous protected function.'
+echo 'Study verification failed. The existing exam function has not been changed.'
 exit 1
