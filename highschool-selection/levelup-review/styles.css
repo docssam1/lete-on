@@ -80,6 +80,9 @@
 .study-graph .graph-highlight-middle { stroke: #326c59; stroke-width: 3.2; }
 .source-figure { text-align: center; }
 .source-figure img { display: block; width: 100%; height: auto; max-height: 240px; object-fit: contain; margin-inline: auto; }
+.source-figure-art { position: relative; }
+.source-figure .source-figure-overlay { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; pointer-events: none; }
+.source-figure-overlay path { fill: none; stroke: #9a4b27; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .source-figure .button { margin-top: 8px; }
 .cell-grid { max-width: 360px; }
 .cell-grid .cell-grid-lines { fill: none; stroke: #64766b; stroke-width: 1; }
