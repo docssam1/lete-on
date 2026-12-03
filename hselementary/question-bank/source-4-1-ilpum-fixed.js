@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  function barGraph(title, unit, labels, values, max, step, labelStep) {
+  function barGraph(title, unit, labels, values, max, step, labelStep, tickLabel = value => value) {
     const left = 38;
     const bottom = 162;
     const height = 132;
@@ -10,11 +10,12 @@
       const value = index * step;
       const major = value % labelStep === 0;
       return `<path d="M${left} ${y(value)}H260" stroke="${major ? "#777" : "#aaa"}"/>` +
-        (major ? `<text x="33" y="${y(value) + 4}" text-anchor="end">${value}</text>` : "");
+        (major ? `<text x="33" y="${y(value) + 4}" text-anchor="end">${tickLabel(value)}</text>` : "");
     }).join("");
     const bars = labels.map((label, index) => {
       const value = values[index];
-      const x = 66 + 55 * index;
+      const slot = (260 - left) / labels.length;
+      const x = left + slot * (index + .5);
       const bar = value === null ? "" : `<rect class="ilpum-practice-bar" data-value="${value}" x="${x - 11}" y="${y(value)}" width="22" height="${bottom - y(value)}" fill="#b5b5b5" stroke="#222"/>`;
       return `${bar}<text x="${x}" y="180" text-anchor="middle">${label}</text>`;
     }).join("");
@@ -84,6 +85,7 @@
     </svg></div>`;
   }
 
+  window.HSE_ILPUM_41_BAR_GRAPH = barGraph;
   window.HSE_ILPUM_41_FIXED = [
     { unit: 1, page: 97, number: 10, abilityPage: 81, abilityNumber: 42, keyPage: 4, name: "귤을 모두 담는 데 필요한 상자 수",
       prompt: "귤 75600개를 큰 상자에 1000개씩, 작은 상자에 100개씩 담으려고 합니다. 귤을 모두 담으려면 상자가 적어도 몇 개 필요합니까?",
