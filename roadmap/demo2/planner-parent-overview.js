@@ -83,8 +83,8 @@ function renderPreparation(answers,preferences,fields,standard){
  const beginner=!middle&&thinking?.blocks.find(block=>/^1031 초급/.test(block.title)&&!block.continues&&!block.endClipped);
  const date=beginner&&projectedStart(standard,fields,Math.ceil(beginner.end));
  const guidance=middle?'배운 중등 대수·함수·기하를 낯선 문제에도 써 볼 수 있는지 확인해요.':date?
-  '1031 초급을 마치는 예상 시점에 맞춰, '+date+'부터 조건 해석과 풀이 설명을 점검해요.':
-  '1031 초급을 마친 뒤, 낯선 문제의 조건을 정리하고 풀이를 설명할 수 있는지 확인해요.';
+  '1031 초급을 마치는 예상 시점은 '+date+'입니다. 지금 배운 범위부터 조건을 바꿔 혼자 풀어 보세요.':
+  '지금 교재에서 조건이 조금 달라져도 혼자 풀고 설명할 수 있는 유형부터 준비해요.';
  const school=standard.lanes.find(lane=>lane.id==='school'&&lane.status==='known'&&!preferences.academyReports.school);
  const reviewStage=middle?'중3-2':'6-2';
  const review=!high&&school?.blocks.find(block=>block.stage===reviewStage&&!block.continues&&!block.endClipped);
