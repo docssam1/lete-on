@@ -383,10 +383,11 @@
       p.every((value, index) => Number.isFinite(value) && value >= 0 && value <= [360, 230][index]);
     const visible = item => item && (item.mark === undefined || marks.has(item.mark));
     const list = values => Array.isArray(values) ? values.slice(0, 60).filter(visible) : [];
-    const paths = list(meta.paths).map(({ points, closed, dashed, mark }) => {
+    const paths = list(meta.paths).map(({ points, closed, shaded, dashed, mark }) => {
       if (!Array.isArray(points) || points.length < 2 || points.length > 20 || !points.every(validPoint)) return '';
       const path = points.map((point, i) => `${i === 0 ? 'M' : 'L'}${point.join(' ')}`).join(' ');
-      return `<path class="geometry-line${dashed ? ' is-dashed' : ''}${mark ? ' is-trace' : ''}" d="${path}${closed ? 'Z' : ''}"/>`;
+      const fill = closed === true && shaded === true && points.length >= 3 ? ' is-shaded' : '';
+      return `<path class="geometry-line${fill}${dashed ? ' is-dashed' : ''}${mark ? ' is-trace' : ''}" d="${path}${closed ? 'Z' : ''}"/>`;
     }).join('');
     const circles = list(meta.circles).map(({ at, r, mark }) => {
       if (!validPoint(at) || !Number.isFinite(r) || r <= 0 || r > 120) return '';
@@ -394,7 +395,8 @@
     }).join('');
     const labels = list(meta.labels).map(({ at, text }) => validPoint(at) && typeof text === 'string' && text.length <= 30
       ? `<text x="${at[0]}" y="${at[1]}">${esc(text)}</text>` : '').join('');
-    const label = typeof meta.label === 'string' ? esc(meta.label.slice(0, 350)) : '도형';
+    const description = [meta.label, meta.alt].find(value => typeof value === 'string' && value.trim());
+    const label = description ? esc(description.slice(0, 350)) : '도형';
     return paths || circles ? `<figure class="review-figure geometry-figure">
       <svg viewBox="0 0 360 230" role="img" aria-label="${label}">${paths}${circles}${labels}</svg>
     </figure>` : '';
