@@ -106,6 +106,13 @@ body { margin: 0; color: #182230; background: #f5f6f8; word-break: keep-all; ove
 .report-item-response-reference { display: block; margin-top: 3px; color: #425066; font-size: .76rem; line-height: 1.45; }
 .report-review-source-link { min-height: 40px; margin-top: 2px; display: inline-flex; align-items: center; color: var(--review-accent-strong); font-size: .76rem; font-weight: 800; text-decoration: none; }
 .report-review-source-link:hover { text-decoration: underline; }
+.gfield-authored-solution { margin: 7px 0 5px; padding: 10px 12px; border: 1px solid #d8d1f1; border-radius: 10px; background: #f8f6ff; color: #2d244c; }
+.gfield-authored-solution summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; color: #4d3190; font-weight: 850; }
+.gfield-authored-solution .gfield-solution-meta { margin: 2px 0 8px; color: #66578b; font-size: .8rem; font-weight: 750; }
+.gfield-authored-solution ol { margin: 0; padding-left: 1.35rem; display: grid; gap: 7px; font-size: .9rem; line-height: 1.7; }
+.gfield-authored-solution .math-fraction { display: inline-grid; grid-template-rows: auto auto; align-items: center; vertical-align: -.42em; min-width: 1.35em; margin: 0 .08em; text-align: center; font-family: "STIX Two Math", "Cambria Math", serif; font-size: .94em; line-height: 1.05; }
+.gfield-authored-solution .math-fraction > span:first-child { border-bottom: 1px solid currentColor; padding: 0 .12em .06em; }
+.gfield-authored-solution .math-fraction > span:last-child { padding: .06em .12em 0; }
 .report-reasons p { margin: 6px 0; font-size: .83rem; }
 .report-next { margin: 22px 0 0; padding: 13px; border-left: 4px solid var(--review-accent); background: var(--review-accent-tint); color: #182230 !important; font-weight: 750; }
 .report-follow-up { margin-top: 12px; padding: 15px; border-left: 4px solid var(--review-accent); background: #fff; }
