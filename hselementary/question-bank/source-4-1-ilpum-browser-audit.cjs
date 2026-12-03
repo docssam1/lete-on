@@ -58,13 +58,13 @@ async function audit(browser, width) {
       };
     }));
   });
-  assert.deepEqual(linked.map(items => [items.length, items.filter(item => item.open).length]), [[36, 36], [33, 33], [34, 34], [15, 15], [10, 10], [32, 32]]);
+  assert.deepEqual(linked.map(items => [items.length, items.filter(item => item.open).length]), [[38, 38], [34, 34], [34, 34], [15, 15], [13, 13], [42, 42]]);
   const allTypes = linked.flat();
   assert.equal(new Set(allTypes.map(type => type.id)).size, allTypes.length);
   assert(allTypes.every(type => type.open && !type.locked && type.results.every(Boolean)));
   const solvedTypes = allTypes.filter(type => type.sourceLocator && !type.addition);
   const additionalTypes = allTypes.filter(type => type.addition);
-  assert.equal(additionalTypes.length, 84);
+  assert.equal(additionalTypes.length, 100);
   assert.equal(solvedTypes.length, 22);
   const expectedPath = process.env.HSE_ILPUM_INDEPENDENT_ANSWERS;
   if (expectedPath) {
@@ -154,12 +154,12 @@ async function audit(browser, width) {
     assert(items[1].y - items[0].y > 400 && items[0].x < items[2].x);
     assert(items.every(item => item.promptBottom <= item.answerTop + 1 && item.answerBottom <= item.bottom + 1));
   }
-  if (additions) assert.equal(await page.locator("#problemView svg[data-ilpum-added-figure]").count(), 6);
+  if (additions) assert.equal(await page.locator("#problemView svg[data-ilpum-added-figure]").count(), 7);
   else assert.equal(await page.locator("#problemView svg[data-ilpum-figure]").count(), 7);
   const graphValues = await page.locator("#problemView svg .ilpum-practice-bar").evaluateAll(
     bars => bars.map(bar => Number(bar.dataset.value)));
   assert.deepEqual(graphValues, additions
-    ? [4, 7, 22, 16, 28, 24, 5, 4, 600, 1800, 2000, 1400, 1000, 16, 24, 22, 28]
+    ? [60, 50, 40, 30, 40, 20, 12, 7, 10, 9, 11, 5, 8, 8, 4, 7, 22, 16, 28, 24, 80, 30, 100, 60, 30, 70, 5, 4, 600, 1800, 2000, 1400, 1000, 16, 24, 22, 28]
     : [10, 11, 9]);
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), "ilpum-a4-audit-"));
   const file = path.join(temp, "worksheet.pdf");
@@ -193,7 +193,7 @@ async function audit(browser, width) {
   const browser = await chromium.launch();
   try {
     for (const width of [1280, 375]) await audit(browser, width);
-    console.log("PASS: all six Ilpum units, all 160 unlocked types, desktop/mobile preview, solutions and four-up A4 sheets");
+    console.log("PASS: all six Ilpum units, all 176 unlocked types, desktop/mobile preview, solutions and four-up A4 sheets");
   } finally {
     await browser.close();
   }
