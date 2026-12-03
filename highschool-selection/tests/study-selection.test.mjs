@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { selectStudy, selectStudyEntry, studyFamily } from '../../supabase/functions/highselect-exams/study.mjs';
-import { buildRelease } from '../scripts/build-protected-study-release.mjs';
+import { buildRelease, validateStudyFamily } from '../scripts/build-protected-study-release.mjs';
 import { publicExam } from '../../supabase/functions/highselect-exams/core.mjs';
 import { createHash } from 'node:crypto';
 
@@ -52,7 +52,7 @@ test('protected staging writes only checksum approved families and preserves the
   const bank = { exams: [current], adminReferences: ['teacher-ref'] };
   const live = { ready: true, exams: [publicExam(current)] };
   const question = (prompt, answer) => ({
-    prompt, answer, hints: ['한 단계씩 계산하세요.'], board: { frames: [{ write: [answer], note: '계산을 마칩니다.' }] },
+    prompt, answer, hints: ['한 단계씩 계산하세요.'], board: { frames: [{ write: [answer] }] },
   });
   const content = {
     examId: exam.id, version: exam.version,
@@ -70,6 +70,11 @@ test('protected staging writes only checksum approved families and preserves the
   const match = selectStudyEntry(staged.bank.study, bank.exams, null, { examId: exam.id, number: 1 });
   assert.equal(studyFamily(match.item, JSON.parse(file)).twin.answer, '3');
   assert.equal(studyFamily(match.item, { ...content, version: 'v3' }), null);
+  for (const twin of [
+    { ...content.twin, hints: '한 단계씩 계산하세요.' },
+    { ...content.twin, board: { frames: [{ write: '3' }] } },
+    { ...content.twin, board: { frames: [{ write: [' '] }] } },
+  ]) assert.throws(() => validateStudyFamily({ ...content, twin }), /complete boards/);
   assert.throws(() => buildRelease(bank, live, pack, [{ ...approval, sha256: '0'.repeat(64) }], []), /checksum/);
   assert.throws(() => buildRelease(bank, live, pack, [approval], [{ examId: exam.id, number: 1 }]), /held/);
   assert.throws(() => buildRelease(bank, { ready: true, exams: [] }, pack, [approval], []), /live exam catalogue/);
