@@ -1172,7 +1172,7 @@ function createDropMarker() {
 }
 
 function usesDirectPlacement() {
-  return state.levelIndex === 0;
+  return state.levelIndex < 2;
 }
 
 function usesTapPlacement() {
