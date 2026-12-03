@@ -138,10 +138,20 @@
 .pr-bull-select{display:flex;gap:8px;align-items:center;font-size:14px}
 .pr-bull-select select{font-size:16px;min-height:44px;max-width:75%;border:1px solid #725887;border-radius:8px;background:#fff;color:#412952}
 @media print{.pr-bull-select{display:none}.pr-bull-outcomes:not(.pr-outcome-picked){break-before:page;margin-top:0}}
-.pr-seminar{margin:16px 0;break-inside:avoid}
-.pr-seminar ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:0;list-style:none;margin:8px 0}
-.pr-seminar li{background:#e7f4f1;border-top:3px solid #387d71;padding:8px;color:#194f46;font-size:14px}
-.pr-seminar li:nth-child(n+3){background:#f2ecf6;color:#563565;border-color:#805c91}
-.pr-seminar b{display:block;margin-top:3px}
-@media screen and (max-width:600px){.pr-seminar ol{grid-template-columns:repeat(2,1fr)}}
-@media print{.pr-seminar li{font-size:9pt}.pr-document .pr-bull .pr-table :is(td,th){padding:5px;line-height:1.45}}
+@media print{
+ .pr-document .pr-bull .pr-table :is(td,th){padding:5px;line-height:1.45}
+ .pr-document .study-timeline + .pr-map-scene{display:none}
+}
+.parent-live-plan{min-width:0;max-width:100%;margin:0 0 24px}
+.parent-live-options{align-items:center;margin:6px 0 12px;gap:4px 20px}
+.parent-live-plan h3{color:#362849;letter-spacing:-.035em;font-size:19px}
+.parent-live-plan :is(.pr-bull,.pr-early){border-top:1px solid #dfd8e5;padding-top:14px}
+.pr-document .pr-bull-prep small{display:block;font-weight:500;margin:4px 0;color:#574661}
+.pr-document .pr-bull-comment{border-left:3px solid #257367;padding:10px 14px;background:#eef7f4;color:#185248}
+.pr-document .pr-bull-next{margin:12px 0}
+.pr-document .pr-bull-next>div{display:grid;grid-template-columns:minmax(115px,22%) 1fr;gap:12px;padding:8px 0;border-top:1px solid #ded9e4;break-inside:avoid}
+.pr-document .pr-bull-next dt{font-weight:650;color:#543e6b}
+.pr-document .pr-bull-next dd{margin:0}
+@media screen{.pr-document :is(.pr-bull,.pr-early) .pr-table{font-size:14px}.pr-document .pr-bull small{font-size:13px}}
+@media screen and (max-width:650px){.pr-document .pr-bull-next>div{grid-template-columns:1fr;gap:2px}}
+@media print{.pr-document .pr-bull-next{font-size:9pt}.pr-document .pr-bull-comment{padding:5px 9px}}

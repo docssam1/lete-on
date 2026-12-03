@@ -5,9 +5,17 @@
 'use strict';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const term=s=>String(s||'').replace(/\s+/g,'').replace(/^초등?/,'').replace(/^중등/,'중');
-function render(m,editable=false){
+const names={enrolled:'합격 · 입반',declined:'합격 · 미입반',failed:'불합격'};
+const checkpoints={
+ enrolled:['배정반 진도 확인','과제 적응 점검','선행 분량 조절'],
+ declined:['교재 이어가기','심화 풀이 점검','다음 교과로'],
+ failed:['현재 진도 유지','유사문제 점검','다음 진도 결정']
+};
+const offsets=[0,1,3];
+const ym=n=>Math.floor(n/12)+'년 '+(n%12+1)+'월';
+function context(m){
  const p=m.preparation||{},hw=p.hwangso===true,nt=p.nute===true;
- if((!hw&&!nt)||m.fields?.internationalCalendar||p.course==='foreign')return '';
+ if((!hw&&!nt)||m.fields?.internationalCalendar||p.course==='foreign')return {hw:false,nt:false,events:[]};
  const hidden=id=>m.referenceOnly?.includes(id),scope=hidden('school')?{}:m.mathScopes?.school||{};
  const grade=Number(m.grade),age=Number(m.age),pre=m.grade==='pre';
  const stage=term(scope.stage),course=['elem','mid','high'].includes(p.course)?p.course:
@@ -16,7 +24,6 @@ function render(m,editable=false){
  const elem=course==='elem',high=course==='high';
  const y=Number(m.fields?.year),mon=Number(m.fields?.mon);
  const base=Number.isInteger(y)&&y>=2020&&y<=2100&&Number.isInteger(mon)&&mon>=1&&mon<=12?y*12+mon-1:NaN;
- const ym=n=>Math.floor(n/12)+'년 '+(n%12+1)+'월';
  const blocks=id=>(hidden(id)?[]:m.lanes?.find(l=>l.id===id)?.blocks||[]).filter(b=>
   b.title&&!b.completed&&!b.sustained&&!b.examFocus&&!b.repeat&&b.instruction!==false&&b.advances!==false&&
   !['exam','review','support','preparation','academy'].includes(b.kind)&&
@@ -37,111 +44,130 @@ function render(m,editable=false){
  const target=Number.isFinite(base)&&fall>=base;
  const young=pre||grade>=1&&grade<=3;
  const elementarySelection=elem||young;
- const exampleMonth=target?fall:NaN;
- const chapter=(page,label)=>'<a target="_blank" rel="noopener" href="https://hs.gfieldacademy.net/seminar/2026/#'+page+'">'+label+'</a>';
- const video=(seconds,label)=>'<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=6jdIM1jiLPs&amp;t='+seconds+'s">'+label+'</a>';
- let seminar='';
-
- const names={enrolled:'합격 · 입반',declined:'합격 · 미입반',failed:'불합격'};
- const picked=Object.hasOwn(names,p.outcome)?p.outcome:'';
- function outcomes(){
-  const keys=picked?[picked]:Object.keys(names);
-  const select=editable?'<label class="pr-bull-select">황소 결과 <select data-hw-outcome><option value="">결과 전 · 모두 비교</option>'+
-   Object.entries(names).map(([id,title])=>'<option value="'+id+'"'+(id===picked?' selected':'')+'>'+title+'</option>').join('')+'</select></label>':'';
-  // Only the autumn example provides a projection anchor. Never derive an
-  // exam month from a textbook completion date.
-  const anchor=picked?base:exampleMonth;
-  const steps=[
-   [picked?'지금':'결과 직후',
-    '배정반의 시작 학기를 확인하세요. 이미 배운 범위라면 어려운 문제의 풀이를 스스로 쓰는 데 집중하세요.',
-    '지금 책에서 풀던 부분부터 이어가세요. 학원에서 다시 다룰 범위로 돌아갈 필요는 없어요.',
-    '준비하면서 아이가 애쓴 점부터 짚어 주세요. 교과·심화는 이어가고, 시험 피드백이 있다면 해당 유형만 표시하세요. 피드백이 없으면 결과만으로 약점을 판단하지 마세요.'],
-   ['한 달 뒤',
-    young?'필기하느라 개념 설명을 놓치지는 않는지, 배운 내용으로 미션을 혼자 풀 수 있는지 보세요. 필즈 기하를 병행하면 겹치는 심화 숙제부터 줄여 주세요.':
-    '수업 과제와 겹치는 심화 문제는 줄이세요. 새 교과를 병행할 여유가 있는지 숙제와 오답 정리에 드는 시간을 보세요.',
-    '심화에서 조건이 바뀐 문제를 혼자 풀고 설명할 수 있다면, 기존 속도로 다음 교과를 이어가세요.',
-    '표시한 유형은 유사문제로 다시 확인하세요. 별도 피드백이 없었다면 지금 교재에서 혼자 풀기 어려웠던 문제부터 보세요.'],
-   ['세 달 뒤',
-    '학원에서 배운 내용을 혼자 풀 수 있다면 다음 교과를 병행하세요. 숙제가 밀린다면 집에서 새로 배우는 분량을 줄여 주세요.',
-    '교과는 다음 범위로, 심화는 아직 설명하기 어려운 유형 위주로 이어가세요.',
-    '보완한 유형을 혼자 풀면 다음 진도로 가세요. 아이가 원할 때만 지점의 다음 선발·편입 기회를 확인하세요.']
-  ];
-  const rows=steps.map(([time,...notes],i)=>{
-   const at=anchor+[0,1,3][i];
-   const title=Number.isFinite(at)?'<small>'+ym(at)+' 무렵</small>':'';
-   const plan=Number.isFinite(at)?books(at):'';
-   return '<tr><th scope="row">'+time+title+(plan?'<small>'+esc(plan)+'</small>':'')+'</th>'+
-    keys.map(k=>'<td data-label="'+names[k]+'">'+notes[Object.keys(names).indexOf(k)]+'</td>').join('')+'</tr>';
-  }).join('');
-  const heading=picked?names[picked]+' 후 학습 계획':'황소 합격·불합격 후의 학습 계획';
-  const intro=picked?'현재 로드맵의 시작월부터 살펴봅니다.':Number.isFinite(anchor)?
-    '초2 가을에 결과를 받는다고 가정한 일정입니다.':'결과를 받은 때부터 살펴보세요.';
-  const current=!Number.isFinite(anchor)&&books(base);
-  const next=blocks('school').filter(b=>b.start>0&&Number.isFinite(base)&&(!Number.isFinite(anchor)||base+b.start>=anchor+3)).sort((a,b)=>a.start-b.start)[0];
-  const mid=elem&&blocks('school').find(b=>/^중(?:등)?\s*1-1/.test(b.stage||b.title)&&b.start>0);
-  const middle=mid&&Number.isFinite(base)?'<p><strong>중등 시작 목표</strong> · '+ym(base+Math.floor(mid.start))+' 무렵 '+esc(mid.title)+'. 중등 진도는 선발 결과를 기다리지 않고 이어갈 수 있어요.</p>':'';
-  const decision=elementarySelection&&picked!=='failed'?'<p>'+chapter(25,'합격 후 등록을 고민할 때')+
-   ' · 초5 과정부터는 과제에 드는 시간이 늘 수 있어요. 수업과 숙제 때문에 지금의 교과 선행과 심화를 모두 쉬어야 한다면 등록을 권하지 않습니다. 배정반이 기대와 다르다면 그 반에서 아이가 새로 배울 게 무엇인지 살펴보세요.</p>':'';
-  const retry=elementarySelection&&picked!=='enrolled'&&picked!=='declined'?
-   '<p><strong>재지원·편입을 원한다면</strong> · 지점에 모집 시기와 자격, 편입할 반에서 이미 배운 범위를 확인하세요.</p>'+
-   '<p>'+chapter(18,'2월 시험을 준비할 때')+' · 맞힌 문제도 아이에게 왜 그 식을 썼는지 물어보세요. 설명이 막힌 문제는 며칠 뒤 숫자를 바꿔 혼자 풀어 보세요. 여전히 어려운 유형을 다음 주에 연습하세요.</p>'+
-   '<p>'+chapter(19,'다음 선발까지 여유가 있을 때')+' · 평소에는 교과 개념과 계산을 다지고, 방학에는 조건을 바꾼 문제를 풀어 보세요. 시험이 가까워지면 시간 안에 풀 순서를 정하고 답을 옮기는 연습을 하세요.</p>':'';
-  const transfer=picked==='enrolled'||retry?'':'<p><strong>재지원·편입을 원한다면</strong> 다음 모집 때는 지점에 지원할 수 있는 반과 그 반이 이미 배운 범위를 확인하세요. 준비가 더 필요하면 현재 교재를 이어가며 지원 시기를 늦춰도 됩니다.</p>';
-  const follow=next&&next!==mid?'<p><strong>기존 교과 일정</strong> · '+ym(base+Math.floor(next.start))+' 무렵 '+esc(next.title)+' 시작 예정</p>':'';
-  const midEnd=finish('school',b=>term(b.stage)==='중1-2');
-  const midCheck=midEnd!==null?' 우리 아이는 '+ym(midEnd)+' 무렵 중1 전 범위를 점검할 수 있을 것으로 예상돼요.':'';
-  const alternative=young&&picked!=='enrolled'?'<p><strong>중등을 따로 이어간다면</strong> · 소마·필즈 자료집의 아카로드 블루 사파이어반은 중1 과정으로 선발하고 중2-1부터 수업한 사례예요. 초2 10월에 중1-2를 마친 L3는 11월 응시를, 11월에 중1-2를 시작한 L4는 다음 회차를 고려했어요. 아이가 중1 전 범위를 혼자 풀 수 있는지와 해당 회차의 모집 요강을 함께 보세요.'+midCheck+'</p>':'';
-  const outlook=young?'<p><strong>중등 이후를 보면</strong> · L3·L4의 예시 경로는 중등 원리해설·에이급 병행 → 중등 대수·기하 심화와 공통수학 1·2 → KMO 입문 또는 이과 상위권 과정입니다.</p>':'';
-  return '<div class="pr-bull-outcomes'+(picked?' pr-outcome-picked':'')+'"><h3>'+heading+'</h3>'+select+
-   '<p>'+intro+' 교재는 기존 계획대로 공부할 때의 예상 범위입니다. 한 달 뒤와 세 달 뒤는 집에서 점검해 볼 시점입니다.</p>'+
-   (current?'<p>현재 교재 · '+esc(current)+'</p>':'')+
-   '<table class="pr-table"><thead><tr><th scope="col">시기 · 기존 교재</th>'+keys.map(k=>'<th scope="col">'+names[k]+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table>'+follow+middle+decision+retry+transfer+alternative+outlook+'</div>';
- }
- const rows=[];
- if(hw&&!picked){
-  if(elem||target){
-   const basic=t=>/^1031\s*초급(?:\s|$)/.test(t||'');
-   const complete=!hidden('thinking')&&basic(p.thinkingDone);
-   const start=complete?null:finish('thinking',b=>basic(b.title));
-   const advanced=!hidden('thinking')&&blocks('thinking').some(b=>b.start<=0&&/^1031\s*(중급|고급)/.test(b.title));
-   const readiness=advanced?'지금 쓰는 사고력 교재에서':complete?'1031 초급을 마쳤다면':start!==null?'1031 초급을 마칠 예상 시점은 '+ym(start)+' 무렵이에요.':'1031 초급 수준의 문제를 다룰 때는';
-   const prepAdvice='<p><strong>어디서 시작할까요?</strong> 초등 대비 강의에서는 여름방학 무렵 초4 교과·연산과 1031 초급 수준을 준비의 한 예로 들었습니다. '+(advanced?
-    '지금 푸는 수준에서 조건을 바꿔 보세요. 헷갈리는 유형만 앞선 책에서 찾아보면 됩니다.':
-    '지금 책에서 도움 없이 풀고 설명할 수 있는 수준부터 시작하세요.')+
-    ' 모의고사는 10문항 안팎으로 시작해 풀이와 복습이 익숙해지면 30문항까지 늘려 보세요.</p>';
-   rows.push(['초등 선발 준비',books(base)||'현재 공부하는 범위',readiness+' 조건을 자기 말로 설명하고 숫자가 바뀌어도 혼자 풀 수 있는지 보세요.'+(target&&start>fall?' 초2 가을에 맞추려고 책을 서둘러 끝낼 필요는 없어요.':'')]);
-   if(target){
-    const summer=fall-3;
-    const june=fall-5;
-    const partial=start!==null&&start>june;
-    seminar='<div class="pr-seminar"><strong>설명회 L3·L4 사례 · 초2</strong>'+
-      '<ol><li>6~8월<b>개념 3개월</b></li><li>9~10월<b>모의고사 2개월</b></li><li>11월<b>선발 시험</b></li><li>12월<b>합격 후 입반 선택</b></li></ol>'+
-      '<p>사고력은 1031 입문·초급·중급 → 3% 1과정 → 왕수학 응용 4로 이어졌어요. 이 기간에도 중등 원리해설과 에이급을 병행한 사례입니다.</p></div>';
-    if(partial)seminar+='<p><strong>우리 아이 일정</strong> · 예시의 6월에는 1031 초급을 공부 중이거나 시작 전이에요. 개념을 충분히 연습할 수 있도록 모의고사를 시작할 시점을 조정하세요.</p>';
-    if(summer>=base)rows.push(['초2 여름 · '+ym(summer)+' 무렵',books(summer)||'그때 공부하는 교재',
-      '황소 대비에 집중한다면 소마·필즈 수업을 잠시 쉬는 선택도 있어요. 프리미어·필즈 S는 수업을 이어가며 황소를 준비한 사례도 있어요.']);
-    if(fall-1>=base)rows.push(['모의고사를 볼 때',books(fall-1)||'사고력·교과 응용',
-      '오래 걸리는 문제는 표시하고 넘어가세요. 답을 쓴 뒤 단위와 기호도 살펴보세요. 다음 날은 맞혔어도 설명이 어려웠던 문제와 놓친 조건을 짚고, 숫자를 바꿔 다시 풀어 보세요.']);
-    rows.push(['초2 가을 · '+ym(fall)+' 무렵',books(fall)||'그때까지 배운 범위',
-      '지원 지점의 모집 학년과 일정을 확인하세요. 시험 뒤에는 배정반에서 다시 배울 범위와 집에서 이어갈 교과를 비교하세요.']);
-   }else rows.push(['지원 전','초등 선발 또는 중등 편입','지점의 모집 학년과 시작 범위를 먼저 확인하세요. 중등 편입은 해당 반에서 이미 배운 범위까지 살펴보세요.']);
-   seminar+=prepAdvice;
-  }
-  if(!elem){
-   rows.push([high?'고등과정 선발을 생각할 때':'중등 편입을 생각할 때',books(base)||'현재 교과·심화',high?'지점의 선발 범위를 확인하고 중등 대수·함수·기하 중 헷갈리는 유형을 돌아보세요.':'지원할 반이 어디까지 배웠는지 현재 교재와 대조하세요. 빠진 범위의 응용 문제부터 혼자 풀어 보세요.']);
-   if(!high)rows.push([review+' · 고등과정 선발 준비','중등 대수·함수·기하','서로 다른 학기의 문제를 섞어 풀어 보세요. 공통수학을 끝낼 때까지 기다릴 필요는 없어요.']);
-  }
- }
- const head=['언제 살펴볼까요?','함께 보는 교재·범위','선택할 때 볼 점'];
- const table=hw&&!picked?'<h3>생각하는 황소를 선택한다면</h3><p>교재 일정은 그대로 두고 준비할 시기를 겹쳐 보았습니다. 월 표시는 학습 계획과 상담 사례를 기준으로 한 예상이며, 실제 시험일은 지점 공지에서 확인하세요.</p>'+seminar+'<table class="pr-table"><thead><tr>'+head.map(v=>'<th scope="col">'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((v,i)=>'<td data-label="'+head[i]+'">'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'';
- const nute=!nt?'':'<h3>누테 · 여러 학기를 함께 점검할 때</h3><p>'+(high?'고등 편입을 생각한다면 지원할 반의 누적 범위부터 확인하세요. 배운 과목의 응용 문제를 섞어 풀며 막히는 부분만 앞선 교재에서 다시 찾아보세요.':
-  '<strong>'+review+'</strong> · '+(elem?'중1 시작반을 생각한다면 초5·6 개념과 응용, 연산을 섞어 풀어 보세요.':'공통수학1 시작반을 생각한다면 중등 대수·함수·기하를 섞어 풀어 보세요.')+' 이든·돌파·원수학은 지원할 반마다 범위와 일정이 달라요.'+(end!==null?' 표시한 달은 교과 일정으로 예상한 복습 시작 시점입니다.':''))+'</p>';
- const source=hw&&elementarySelection?'<p class="pr-note">'+chapter(1,'2026 황소 초등 선발 설명회')+' · '+
-  chapter(16,'복기 22문항')+' · '+chapter(24,'유형별 모의고사 이용 안내')+
-  '<br>2026년 황소 초등 대비 영상 · '+video(2210,'모의고사 분량')+' · '+video(3491,'준비 수준')+' · '+
-  video(4088,'등록 판단')+' · '+video(4215,'재도전 복습법')+
-  (young?'<br>병행 진도는 2027 소마·필즈 자료집 12쪽을 참고했습니다.':'')+'</p>':'';
- return '<article class="pr-bull">'+table+(hw?outcomes():'')+nute+source+'</article>';
+ const basic=t=>/^1031\s*초급(?:\s|$)/.test(t||'');
+ const complete=!hidden('thinking')&&basic(p.thinkingDone);
+ const advancedBook=t=>/^(1031|필즈)\s*(중급|고급)/.test(t||'');
+ const advanced=!hidden('thinking')&&(advancedBook(p.thinkingDone)||blocks('thinking').some(b=>b.start<=0&&advancedBook(b.title)));
+ const ready=complete||advanced?NaN:finish('thinking',b=>basic(b.title))??NaN;
+ const picked=hw&&typeof p.outcome==='string'&&Object.hasOwn(names,p.outcome)?p.outcome:'';
+ // Offsets are relative to the planner's first month. Fall is a comparison
+ // point from the seminar, never an inferred examination or admission date.
+ const anchor=picked?base:target?fall:NaN;
+ const events=picked?checkpoints[picked].map((title,i)=>({title,start:offsets[i],end:offsets[i]+1})):[];
+ return {base,fall,target,anchor,picked,hw,nt,ready,events,elem,high,books,blocks,review,end,pre,young,
+  elementarySelection,complete,advanced,finish};
 }
-g.PlannerReportBull=Object.freeze({render});
+function timing(m){
+ const {base,fall,target,anchor,picked,hw,nt,ready,events}=context(m);
+ return {base,fall,target,anchor,picked,hw,nt,ready,events};
+}
+const chapter=(page,label)=>'<a target="_blank" rel="noopener" href="https://hs.gfieldacademy.net/seminar/2026/#'+page+'">'+label+'</a>';
+const video=(seconds,label)=>'<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=6jdIM1jiLPs&amp;t='+seconds+'s">'+label+'</a>';
+const comment=note=>'<p class="pr-bull-comment">'+esc(note)+'</p>';
+const small=v=>v?'<small>'+esc(v)+'</small>':'';
+function table(cls,label,head,rows){
+ return '<table class="pr-table '+cls+'" aria-label="'+label+'"><thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join('')+
+ '</tr></thead><tbody>'+rows.map(([title,...cells])=>'<tr><th scope="row">'+title+'</th>'+
+ cells.map((v,i)=>'<td data-label="'+head[i+1]+'">'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function list(items){
+ return items.length?'<dl class="pr-bull-next">'+items.map(([label,note])=>'<div><dt>'+label+'</dt><dd>'+esc(note)+'</dd></div>').join('')+'</dl>':'';
+}
+function prepare(c){
+ const {base,books,elem,target,fall,pre,advanced,complete,ready,high,review}=c;
+ const rows=[];
+ let tip='';
+ if(elem||target){
+  const now=books(base);
+  const thisWeek=pre&&!advanced&&!complete?'그림 속 물건을 크기별로 세고, 빠뜨린 것이 없는지 아이와 함께 살펴보세요.':
+    '아이에게 문제에서 구하는 것을 말해 달라고 해 보세요. 숫자를 바꿔도 같은 방법으로 풀 수 있나요?';
+  rows.push(['지금'+small(Number.isFinite(base)?ym(base):''),now||'지금까지 배운 범위',thisWeek]);
+  if(advanced||complete)tip='지금 책에서 조건을 바꿔 풀어 보세요. 앞선 교재는 헷갈리는 유형만 다시 보면 돼요.';
+  else if(Number.isFinite(ready))tip='현재 계획에선 '+ym(ready)+' 무렵 1031 초급을 마쳐요. '+
+    (target&&ready>fall-5?'예시 일정에 맞춰 서두르지 말고, 풀이를 설명할 수 있을 때 모의고사를 시작하세요.':'풀이가 익숙한 유형부터 시간을 재며 풀어 보세요.');
+  else if(pre)tip='지금은 아이가 보고 센 것을 자기 말로 설명하도록 도와주세요. 아래 선발 준비는 초등학교에 들어간 뒤 참고하세요.';
+  const dates=(a,b)=>target?small(ym(fall+a)+'~'+(11+b)+'월 예시'):'';
+  if(!target||base<=fall-3)rows.push([(target?'초2 여름 · ':'')+'개념 3개월'+dates(-5,-3),'초4 교과·연산, 1031 초급 수준',
+    '도형은 크기별로 묶어 세고, 문장제는 조건을 그림이나 식으로 옮겨 보세요.']);
+  if(!target||base<=fall-1)rows.push(['모의고사 2개월'+dates(-2,-1),'10문항부터 익숙해지면 30문항까지',
+    '오래 걸리는 문제는 표시하고 넘어가세요. 다음 날에는 맞혔어도 설명이 어려웠던 문제를 다시 풀어 보세요.']);
+  rows.push([(target?'초2 가을 · ':'')+'선발 전'+small(target?ym(fall)+' 예시':''),'모집 학년 · 시험일 · 반별 시작 범위',
+    '답을 옮길 때 단위와 기호를 확인하세요.']);
+ }
+ if(!elem){
+  rows.push([high?'고등과정 선발':'중등 편입',books(base)||'현재 교과·심화',high?
+   '지원 지점의 선발 범위를 확인하고 중등 대수·함수·기하를 섞어 풀어 보세요.':
+   '지원할 반이 어디까지 배웠는지 확인하고, 빠진 범위의 응용 문제를 풀어 보세요.']);
+  if(!high)rows.push([review+' · 고등과정 선발 준비','중등 대수·함수·기하','서로 다른 학기의 응용 문제를 섞어 풀어 보세요.']);
+ }
+ return '<h3>생각하는 황소를 선택한다면</h3>'+(tip?comment(tip):'')+
+ (elem||target?'<p class="pr-note">초등 선발 준비 기간과 수준은 설명회 사례예요. 실제 시험일은 지점 공지에서 확인하세요.</p>':'')+
+ table('pr-bull-prep','황소 준비 예시',['시기','교재·범위','살펴볼 점'],rows)+
+ (target?list([['소마·필즈 병행','프리미어·필즈 S를 다니면서 준비한 사례도 있어요. 복습할 시간이 부족하면 겹치는 과제부터 줄여 주세요.'],
+ ['L3·L4 사례','1031 입문~중급 → 3% 1과정 → 왕수학 응용 4. 중등 교과는 원리해설과 에이급으로 이어갔어요.']]):'');
+}
+function outcomes(c,editable){
+ const {base,anchor,picked,young,books,blocks,elementarySelection,finish}=c;
+ const keys=picked?[picked]:Object.keys(names);
+ const select=editable?'<label class="pr-bull-select">황소 결과 <select data-hw-outcome><option value="">결과 전 · 모두 비교</option>'+
+  Object.entries(names).map(([id,title])=>'<option value="'+id+'"'+(id===picked?' selected':'')+'>'+title+'</option>').join('')+'</select></label>':'';
+ const notes={
+  enrolled:['배정반의 첫 학기와 지금 책에서 겹치는 범위를 표시하세요.',
+   young?'필기하면서 설명을 따라가는지, 수업 후 미션을 혼자 푸는지 보세요.':'과제와 오답 정리에 걸리는 시간을 살펴보세요.',
+   '과제가 익숙해지면 다음 교과를 병행하세요. 숙제가 밀리면 집에서 배우는 분량을 줄이세요.'],
+  declined:['지금 책에서 풀던 부분부터 이어가세요.',
+   '심화 한 문제의 조건을 바꿔서 아이가 풀이를 설명할 수 있는지 보세요.',
+   '교과는 다음 범위로 넘어가고, 심화는 헷갈리는 유형만 다시 풀어 보세요.'],
+  failed:['애쓴 점을 먼저 짚어 주세요. 교과와 심화는 그대로 이어가세요.',
+   '시험에서 어려웠던 유형을 다시 풀어 보세요. 피드백이 없으면 지금 책의 오답부터 보세요.',
+   '비슷한 문제를 혼자 풀면 다음 진도로 가세요. 재도전은 아이가 원할 때 함께 정하세요.']
+ };
+ let prior='';
+ const rows=[picked?'시작월':'결과 직후','한 달 뒤','세 달 뒤'].map((time,i)=>{
+  const at=anchor+offsets[i],plan=books(at);
+  const date=Number.isFinite(at)?ym(at):'';
+  const title=time+small(date)+small(plan&&plan===prior?'같은 교재 계속':plan);
+  prior=plan;
+  return [title,...keys.map(k=>notes[k][i])];
+ });
+ const heading=picked?names[picked]+' 후 학습 계획':'황소 합격·불합격 후의 학습 계획';
+ const intro=picked?'로드맵 시작월을 기준으로 집에서 점검할 시기예요.':Number.isFinite(anchor)?
+   '초2 11월에 결과를 받는 경우의 예시예요.':'결과를 받은 달부터 살펴보세요.';
+ const dated=Number.isFinite(anchor);
+ const actions=[];
+ if(elementarySelection&&(!picked||picked==='declined'))actions.push([chapter(25,'등록을 고민한다면'),'초5 과정부터는 과제량을 살펴보세요. 교과와 심화를 모두 쉬어야 한다면 현재 공부를 이어가는 편을 권해요.']);
+ if(young&&picked==='enrolled')actions.push(['필즈 기하를 병행한다면','황소 미션과 겹치는 심화 숙제부터 줄여 보세요.']);
+ if(!picked||picked==='failed'){
+  actions.push(['재지원·편입을 원한다면','지원 자격과 다음 모집 시기, 편입할 반의 진도를 지점에 확인하세요.']);
+  if(elementarySelection)actions.push([chapter(18,'겨울 선발')+' · '+chapter(19,'다음 선발'),'며칠 뒤 숫자를 바꿔 다시 풀고, 여전히 어려운 유형만 다음 주에 연습하세요.']);
+ }
+ const school=blocks('school').filter(b=>b.start>0&&Number.isFinite(base)).sort((a,b)=>a.start-b.start);
+ const next=school.find(b=>!dated||base+b.start>=anchor+3);
+ const mid=school.find(b=>/^중(?:등)?\s*1-1/.test(b.stage||b.title));
+ const planned=b=>ym(base+Math.floor(b.start))+' 무렵 · '+b.title;
+ if(next&&next!==mid)actions.push(['이후 교과 일정',planned(next)]);
+ if(mid)actions.push(['중등 시작 예정',planned(mid)]);
+ const end=finish('school',b=>term(b.stage)==='중1-2');
+ if(young&&picked!=='enrolled')actions.push(['중등 편입 사례',
+  (end!==null?ym(end)+' 무렵 중1 전 범위를 점검해 보세요. ':'')+'아카로드 블루 사파이어반은 중1 전 범위로 선발해 중2-1부터 배운 사례예요.']);
+ if(young)actions.push(['L3·L4의 다음 과정','중등 대수·기하 심화와 공통수학 1·2 → KMO 입문 또는 이과 상위권 과정']);
+ return '<div class="pr-bull-outcomes'+(picked?' pr-outcome-picked':'')+'"><h3>'+heading+'</h3>'+select+
+  comment(intro+' 결과를 선택해도 기존 교재 일정은 그대로예요.')+
+  table('pr-bull-results',heading,[dated?'점검 시기 · 예정 교재':'점검 시기',...keys.map(k=>names[k])],rows)+list(actions)+'</div>';
+}
+function render(m,editable=false){
+ const c=context(m),{hw,nt,high,elem,review,end,elementarySelection,young,picked}=c;
+ if(!hw&&!nt)return '';
+ const nute=!nt?'':'<h3>누테 · 여러 학기를 함께 점검할 때</h3>'+list([[high?'고등 편입 전':review+(end!==null?' (예상)':''),
+  high?'지원할 반의 누적 범위를 확인하고 배운 과목의 응용 문제를 섞어 풀어 보세요.':elem?
+   '중1 시작반을 생각한다면 초5·6 개념과 응용, 연산을 섞어 풀어 보세요.':'공통수학1 시작반을 생각한다면 중등 대수·함수·기하를 섞어 풀어 보세요.']])+
+  '<p class="pr-note">이든·돌파·원수학은 지원할 반마다 범위와 일정이 달라요.</p>';
+ const source=hw&&elementarySelection?'<p class="pr-note">'+chapter(1,'2026 황소 초등 선발 설명회')+' · '+
+  chapter(16,'복기 22문항')+' · '+chapter(24,'유형별 모의고사')+
+  '<br>2026년 대비 영상 · '+video(2210,'모의고사 분량')+' · '+video(3491,'준비 수준')+' · '+
+  video(4088,'등록 판단')+' · '+video(4215,'재도전 복습법')+
+  (young?'<br>병행 사례 · 2027 소마·필즈 자료집 12쪽':'')+'</p>':'';
+ return '<article class="pr-bull">'+(hw&&!picked?prepare(c):'')+(hw?outcomes(c,editable):'')+nute+source+'</article>';
+}
+g.PlannerReportBull=Object.freeze({render,timing});
 })(window);
