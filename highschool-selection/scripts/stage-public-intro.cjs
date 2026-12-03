@@ -2,6 +2,7 @@
 // Explicit public allowlist: never copy the whole program, server, bank or tests.
 const fs = require('node:fs');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const source = path.resolve(__dirname, '..');
 const files = [
   ['promo/index.html', 'promo/index.html'],
@@ -42,23 +43,27 @@ function stagePublicIntro(dest) {
   const target = path.resolve(dest);
   if (fs.existsSync(target)) throw new Error('Destination must not exist; refusing to overwrite');
   // Read and validate all inputs before creating the destination.
-  const entries = files.map(([from,to]) => {
+  const entries = new Map(files.map(([from,to]) => {
     const filename=path.join(source,from);
     if (fs.lstatSync(filename).isSymbolicLink()) throw new Error('Symlink source rejected');
-    const bytes = fs.readFileSync(filename);
-    if (to !== 'study/index.html') return [to, bytes];
-    const html = bytes.toString('utf8')
-      .replace('<span class="prototype">검수판</span>', '')
-      .replace('<script src="./app.js"></script>', '<script src="./student-source.js"></script><script src="./app.js"></script>');
-    return [to, html];
-  });
+    return [to, fs.readFileSync(filename)];
+  }));
+  const studyIndex = 'study/index.html';
+  const html = entries.get(studyIndex).toString('utf8')
+    .replace('<span class="prototype">검수판</span>', '')
+    .replace('<script src="./app.js"></script>', '<script src="./student-source.js"></script><script src="./app.js"></script>')
+    .replace(/\.\/(math-markup\.css|styles\.css|student-source\.js|app\.js)(?=")/g, (url, name) => {
+      const hash = createHash('sha256').update(entries.get('study/' + name)).digest('hex').slice(0, 12);
+      return url + '?v=' + hash;
+    });
+  entries.set(studyIndex, html);
   fs.mkdirSync(target,{recursive:true});
   for (const [to,bytes] of entries) {
     const filename=path.join(target,to);
     fs.mkdirSync(path.dirname(filename),{recursive:true});
     fs.writeFileSync(filename,bytes,{flag:'wx'});
   }
-  return entries.map(([to])=>to);
+  return [...entries.keys()];
 }
 if (require.main===module) {
   const i=process.argv.indexOf('--dest');
