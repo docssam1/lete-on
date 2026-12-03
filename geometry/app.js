@@ -247,6 +247,7 @@ const fixedCopy = {
     tutorialTap: "판에서 표시된 칸을 눌러 쌓기나무를 하나 놓아 봐요.",
     directHand: "판을 눌러 쌓아요",
     chooseColor: "보관함에서 색을 먼저 골라요",
+    dragFromTray: "보관함에서 큐브를 끌어다 놓아요",
     tutorialPlace: "빨간 자리에 천천히 내려놓아 볼까?",
     tutorialStack: "잘했어! 방금 놓은 쌓기나무 위로 하나 더 올려 볼까?",
     tutorialReturn: "이제 맨 위 쌓기나무를 더미로 옮겨서 없애 보자.",
@@ -305,6 +306,7 @@ const fixedCopy = {
     tutorialTap: "点一下板上标出的格子，放一块积木。",
     directHand: "点击棋盘搭积木",
     chooseColor: "先在盒子里选择颜色",
+    dragFromTray: "从盒子里把积木拖到棋盘上",
     tutorialPlace: "慢慢放到红色位置上吧。",
     tutorialStack: "很好！再往刚才的积木上放一个吧。",
     tutorialReturn: "现在把最上面的积木拖回盒子里吧。",
@@ -364,6 +366,7 @@ const fixedCopy = {
     tutorialTap: "板のしるしがあるマスを押して、つみきを一つ置こう。",
     directHand: "板を押して積もう",
     chooseColor: "トレイで色を先に選ぼう",
+    dragFromTray: "トレイからつみきを板へドラッグしよう",
     tutorialPlace: "赤い場所にゆっくり置いてみよう。",
     tutorialStack: "できた！今の積み木の上にもう一つ置こう。",
     tutorialReturn: "いちばん上の積み木をトレイへ戻してみよう。",
@@ -425,6 +428,7 @@ const fixedCopy = {
     tutorialTap: "Tap the marked square to place one cube.",
     directHand: "Tap the board to build",
     chooseColor: "Choose a color from the tray first",
+    dragFromTray: "Drag a cube from the tray to the board",
     tutorialPlace: "Lower it slowly onto the red guide.",
     tutorialStack: "Great! Place another cube on top of it.",
     tutorialReturn: "Now drag the top cube back to the tray.",
@@ -1172,11 +1176,15 @@ function createDropMarker() {
 }
 
 function usesDirectPlacement() {
-  return state.levelIndex < 2;
+  return state.levelIndex === 0;
+}
+
+function requiresTrayDrag() {
+  return state.levelIndex === 1;
 }
 
 function usesTapPlacement() {
-  return usesDirectPlacement() || isColorProblem();
+  return !requiresTrayDrag() && (usesDirectPlacement() || isColorProblem());
 }
 
 function onPointerDown(event) {
@@ -1194,7 +1202,7 @@ function onPointerDown(event) {
   event.preventDefault();
   event.stopPropagation();
   event.stopImmediatePropagation();
-  if (usesTapPlacement()) {
+  if (usesTapPlacement() || requiresTrayDrag()) {
     downPoint.cube = cube.userData;
     buildScene.renderer.domElement.setPointerCapture?.(event.pointerId);
     return;
@@ -1203,7 +1211,7 @@ function onPointerDown(event) {
 }
 
 function onPointerMove(event) {
-  if (downPoint?.id !== event.pointerId || !usesTapPlacement()) return;
+  if (downPoint?.id !== event.pointerId || (!usesTapPlacement() && !requiresTrayDrag())) return;
   if (Math.hypot(event.clientX - downPoint.x, event.clientY - downPoint.y) <= 8) return;
   downPoint.moved = true;
   if (downPoint.cube && !state.draggingCube) {
@@ -1219,6 +1227,7 @@ function onPointerUp(event) {
   downPoint = null;
   if (start.moved || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) return;
   if (state.draggingCube || state.draggingFromBoard) return;
+  if (requiresTrayDrag() && !state.countMode) return;
 
   if (state.holdingCube && !usesTapPlacement()) {
     const cell = getCellFromCanvasPoint(event.clientX, event.clientY);
@@ -1277,7 +1286,7 @@ function placeAt(x, z) {
   }
   const colorName = isColorProblem() ? state.selectedColor : "cube";
   const remaining = getRemainingInventory();
-  if ((usesDirectPlacement() || isColorProblem()) && (remaining[colorName] || 0) <= 0) {
+  if ((usesDirectPlacement() || requiresTrayDrag() || isColorProblem()) && (remaining[colorName] || 0) <= 0) {
     showToast(t("pileFirst"));
     state.holdingCube = false;
     updateBuilderControls();
@@ -1806,6 +1815,7 @@ function takeFromPile(event) {
     showToast(t("buildFirst"));
     return;
   }
+  if (requiresTrayDrag()) return;
   if (isColorProblem()) {
     const color = event.target.closest("[data-cube-color]")?.dataset.cubeColor;
     if (color && getRemainingInventory()[color] > 0) {
@@ -1860,27 +1870,28 @@ function startBuildCubeDrag(event, x, z) {
   document.addEventListener("pointercancel", cancel);
 }
 
-function startPileDrag(event, trayColor = null) {
+function startPileDrag(event, trayColor = null, confirmed = false) {
   if (!event.isPrimary || (event.type === "pointerdown" && event.button !== 0)) return;
   if (state.successPending) return;
   if (state.countMode) {
     showToast(t("buildFirst"));
     return;
   }
-  if (isColorProblem() && !trayColor) {
-    const color = event.target.closest("[data-cube-color]")?.dataset.cubeColor;
-    if (color && getRemainingInventory()[color] > 0) awaitColorDrag(event, color);
+  const colored = isColorProblem();
+  if (!confirmed && (colored || requiresTrayDrag())) {
+    const color = colored ? event.target.closest("[data-cube-color]")?.dataset.cubeColor : null;
+    if (!colored || (color && getRemainingInventory()[color] > 0)) awaitPileDrag(event, color);
     return;
   }
   event.preventDefault();
   if (trayColor) {
-    state.tapColor = trayColor;
+    state.tapColor = requiresTrayDrag() ? null : trayColor;
     state.selectedColor = trayColor;
   } else {
     selectPileColorFromEvent(event);
   }
   const remaining = getRemainingInventory();
-  if (usesTapPlacement() && (remaining[state.selectedColor] || 0) <= 0) {
+  if ((usesTapPlacement() || requiresTrayDrag()) && (remaining[state.selectedColor] || 0) <= 0) {
     showToast(t("pileFirst"));
     updateBuilderControls();
     return;
@@ -1920,7 +1931,7 @@ function startPileDrag(event, trayColor = null) {
   document.addEventListener("pointercancel", cancel);
 }
 
-function awaitColorDrag(event, color) {
+function awaitPileDrag(event, color) {
   const pointerId = event.pointerId;
   const x = event.clientX;
   const y = event.clientY;
@@ -1933,7 +1944,7 @@ function awaitColorDrag(event, color) {
   const move = (next) => {
     if (next.pointerId !== pointerId || Math.hypot(next.clientX - x, next.clientY - y) <= 8) return;
     clear(next);
-    startPileDrag(next, color);
+    startPileDrag(next, color, true);
   };
   document.addEventListener("pointermove", move);
   document.addEventListener("pointerup", clear);
@@ -2159,8 +2170,9 @@ function updateBuilderControls() {
   pile.classList.toggle("holding", state.holdingCube);
   updateWoodPile();
   updateColorTray();
-  const handKey = colorProblem ? (state.tapColor ? "directHand" : "chooseColor")
-    : (usesDirectPlacement() ? "directHand" : "emptyHand");
+  const handKey = requiresTrayDrag() ? "dragFromTray"
+    : colorProblem ? (state.tapColor ? "directHand" : "chooseColor")
+      : (usesDirectPlacement() ? "directHand" : "emptyHand");
   hand.textContent = t(state.holdingCube ? "inHand" : handKey);
   updateDragGhostColor();
 }

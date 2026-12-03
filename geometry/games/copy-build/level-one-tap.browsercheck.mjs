@@ -86,10 +86,32 @@ try {
   const levelTwo = await open({ level: 2, touch: true });
   const start = await stock(levelTwo.page);
   assert.equal(start, 6, "level 2 opens with the full wood supply");
+  assert.match(await levelTwo.page.locator("#handStatus").textContent(), /끌어다 놓아요/);
+  const levelTwoTray = await levelTwo.page.locator("#cubePile").boundingBox();
+  const levelTwoSource = { x: levelTwoTray.x + levelTwoTray.width / 2, y: levelTwoTray.y + levelTwoTray.height / 2 };
+  const touchInput = await levelTwo.context.newCDPSession(levelTwo.page);
+  const dragLevelTwoCube = async (target) => {
+    await touchInput.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [levelTwoSource] });
+    for (let step = 1; step <= 8; step += 1) {
+      const x = levelTwoSource.x + (target.x - levelTwoSource.x) * step / 8;
+      const y = levelTwoSource.y + (target.y - levelTwoSource.y) * step / 8;
+      await touchInput.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] });
+    }
+    await touchInput.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
   await levelTwo.page.touchscreen.tap(levelTwo.center.x, levelTwo.center.y);
-  assert.equal(await stock(levelTwo.page), start - 1, "one level 2 tap uses one cube");
+  assert.equal(await stock(levelTwo.page), start, "a bare board tap must not build");
+  await levelTwo.page.touchscreen.tap(levelTwoSource.x, levelTwoSource.y);
   await levelTwo.page.touchscreen.tap(levelTwo.center.x, levelTwo.center.y);
-  assert.equal(await stock(levelTwo.page), start - 2, "another tap stacks a second cube");
+  assert.equal(await stock(levelTwo.page), start, "tapping the tray then board must not build in level 2");
+  await dragLevelTwoCube({ x: 3, y: 3 });
+  assert.equal(await stock(levelTwo.page), start, "dropping outside the board must not charge the tray");
+  await dragLevelTwoCube(levelTwo.center);
+  assert.equal(await stock(levelTwo.page), start - 1, "a valid level 2 drag uses one cube");
+  await levelTwo.page.touchscreen.tap(levelTwo.center.x, levelTwo.center.y);
+  assert.equal(await stock(levelTwo.page), start - 1, "tapping an occupied square must not stack or return a cube");
+  await dragLevelTwoCube(levelTwo.center);
+  assert.equal(await stock(levelTwo.page), start - 2, "another drag stacks a second cube");
   assert.equal(await levelTwo.page.locator(".pile-cubes > span:not([hidden])").count(), start - 2);
   await levelTwo.page.locator("#resetBuild").tap();
   assert.equal(await stock(levelTwo.page), start, "level 2 reset restores the supply");
@@ -106,6 +128,9 @@ try {
   const dragKey = await dragButton.getAttribute("data-cube-color");
   const dragCount = colorDrag.page.locator(`#colorTray button[data-cube-color="${dragKey}"] strong`);
   const beforeDrag = Number((await dragCount.textContent()).slice(1));
+  await dragButton.click();
+  await colorDrag.page.mouse.click(colorDrag.center.x, colorDrag.center.y);
+  assert.equal(Number((await dragCount.textContent()).slice(1)), beforeDrag, "tapping a level 2 color does not enable tap placement");
   const trayBox = await dragButton.boundingBox();
   const mouse = colorDrag.page.mouse;
   await mouse.move(trayBox.x + trayBox.width / 2, trayBox.y + trayBox.height / 2);
@@ -116,7 +141,7 @@ try {
   await colorDrag.context.close();
 
   assert.deepEqual(errors, []);
-  console.log("Level 1 and 2 wood taps and stock, explicit color selection and touch, color dragging and Level 3 wood guard verified.");
+  console.log("Level 1 wood and color taps, Level 2 drag-only wood and color, stock conservation and Level 3 wood guard verified.");
 } finally {
   await browser.close();
 }
