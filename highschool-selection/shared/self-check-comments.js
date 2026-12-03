@@ -14,9 +14,23 @@
   if(!semester)return grade?grade+' · 학기 미분류':fallback;
   return grade&&/^[12](?:[·~][12])?학기/.test(semester)?grade+' '+semester:semester;
  }
- function nextStep(group){
+ function nextStep(group,{targeted=false}={}){
   const topic=group.majorUnit==='단원 확인'&&group.detailType==='단원 확인'?group.domain:
    [group.majorUnit,group.detailType].join(' ');
+  const detail=group.detailType||'';
+  if(targeted){
+   if(/두 시계|느리.*시계|빠르.*시계/.test(detail))return '같은 실제 시간 동안 각 시계가 얼마나 빠르거나 늦어지는지 적고, 두 시계의 차가 늘어나는 양을 비교하세요.';
+   if(/시곗바늘|시계바늘|시침.*분침/.test(detail))return '같은 시각에 시침과 분침이 각각 움직인 각을 적고, 두 각의 차를 구하세요.';
+   if(/직선과 평면|구와 선·면|교선/.test(detail))return '교점이 있는 경우와 없는 경우를 각각 그려 보고, 선이 면 위에 놓이는 경우도 확인하세요.';
+   if(/대각선.*(수|개수)|다각형.*대각선/.test(detail))return '한 꼭짓점에서 자기 자신과 양옆 두 꼭짓점을 뺀 뒤, 모든 꼭짓점을 셀 때 같은 대각선이 두 번 세어지는지 확인하세요.';
+   if(/나머지/.test(detail))return '나머지 조건 하나를 만족하는 수를 차례로 적고, 다른 나머지 조건에 대입해 모두 맞는 것을 남기세요.';
+   if(/넓이.*(평행|등분)|평행.*넓이/.test(topic))return '비교할 삼각형의 밑변을 같은 색으로 표시하고, 평행선 사이의 높이가 같은지 확인하세요.';
+   if(/순환소수/.test(detail))return '반복되는 숫자 묶음과 반복이 시작되는 자리를 표시하세요. 분수로 바꿀 때는 반복 부분이 같은 두 식을 뺍니다.';
+   if(/닮음|길이비/.test(detail))return '두 도형에서 서로 대응하는 점을 같은 순서로 써 보세요. 길이의 비와 넓이의 비를 구분해 식을 세우세요.';
+   if(/소인수|완전제곱수/.test(detail))return '소인수별로 지수를 한 줄에 모으세요. 제곱수 조건이면 홀수인 지수가 남는지 확인하세요.';
+   if(/최단.*(거리|경로)/.test(detail))return '지나가는 면이나 반사 경로를 펼쳐 그린 뒤, 직선 경로가 주어진 경계를 순서대로 지나는지 확인하세요.';
+   if(/인원|농도|금액|이자|속력/.test(detail))return '무엇을 구하는지 먼저 정하고, 변화하기 전후의 양과 단위를 표로 정리하세요.';
+  }
   if(/확률|경우의 수|경로의 수/.test(topic))return '가능한 경우를 나누어 적고, 빠뜨리거나 두 번 센 경우가 없는지 확인하세요.';
   if(/함수|그래프|포물선/.test(topic))return '조건을 좌표와 식으로 옮기고, 그래프와 대입한 값이 맞는지 확인하세요.';
   if(/기하|도형|삼각|사각|원의|원주|닮음|각도|넓이|부피|길이/.test(topic))return '주어진 길이·각·평행 조건을 그림에 표시하고, 사용한 성질을 적으며 다시 푸세요.';
@@ -53,6 +67,6 @@
   const parent=checked?`이번 회차는 ${total}문항 중 ${checked}문항을 확인했고, O ${counts.correct}개·X ${counts.wrong}개${counts.blank?`·미확인 ${counts.blank}개`:'로 기록했습니다'}. `+(priorities.length?`먼저 ${priorities[0].label}의 ${numbers(priorities[0].evidence.itemNumbers)}을 다시 풀고, 사용한 조건과 풀이 순서를 학생의 말로 설명하게 해 주세요.`:counts.blank?'남은 문항의 O/X 확인을 마친 뒤 결과를 함께 살펴봐 주세요.':'답을 가린 상태에서도 풀이를 설명할 수 있는지 함께 확인해 주세요.'):'아직 O/X 확인을 시작하지 않았습니다. 풀이와 대조해 표시한 뒤 결과를 함께 살펴봐 주세요.';
   return {version:VERSION,summary,next,confirmed,priorities,parent,source:'저장한 O/X 기록 기준',coverage:counts.blank?`미확인 ${counts.blank}문항은 재풀이 유형 선정에서 제외했습니다.`:'',evidence:{total,checked,correct:counts.correct,wrong:counts.wrong,blank:counts.blank,wrongNumbers,blankNumbers,correctNumbers}};
  }
- const api=Object.freeze({VERSION,build,prepare,academicTerm});root.HIGHSELECT_SELF_CHECK_COMMENTS=api;
+ const api=Object.freeze({VERSION,build,prepare,academicTerm,nextStep});root.HIGHSELECT_SELF_CHECK_COMMENTS=api;
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
