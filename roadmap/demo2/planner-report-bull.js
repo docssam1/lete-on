@@ -39,6 +39,7 @@ function render(m,editable=false){
  const elementarySelection=elem||young;
  const exampleMonth=target?fall:NaN;
  const chapter=(page,label)=>'<a target="_blank" rel="noopener" href="https://hs.gfieldacademy.net/seminar/2026/#'+page+'">'+label+'</a>';
+ const video=(seconds,label)=>'<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=6jdIM1jiLPs&amp;t='+seconds+'s">'+label+'</a>';
  let seminar='';
 
  const names={enrolled:'합격 · 입반',declined:'합격 · 미입반',failed:'불합격'};
@@ -54,7 +55,7 @@ function render(m,editable=false){
    [picked?'지금':'결과 직후',
     '배정반의 시작 학기를 확인하세요. 이미 배운 범위라면 어려운 문제의 풀이를 스스로 쓰는 데 집중하세요.',
     '지금 책에서 풀던 부분부터 이어가세요. 학원에서 다시 다룰 범위로 돌아갈 필요는 없어요.',
-    '교과와 심화는 하던 곳부터 이어가세요. 시험 피드백이 있다면 해당 유형만 표시하세요. 피드백이 없으면 결과만으로 약점을 판단하지 마세요.'],
+    '준비하면서 아이가 애쓴 점부터 짚어 주세요. 교과·심화는 이어가고, 시험 피드백이 있다면 해당 유형만 표시하세요. 피드백이 없으면 결과만으로 약점을 판단하지 마세요.'],
    ['한 달 뒤',
     young?'필기하느라 개념 설명을 놓치지는 않는지, 배운 내용으로 미션을 혼자 풀 수 있는지 보세요. 필즈 기하를 병행하면 겹치는 심화 숙제부터 줄여 주세요.':
     '수업 과제와 겹치는 심화 문제는 줄이세요. 새 교과를 병행할 여유가 있는지 숙제와 오답 정리에 드는 시간을 보세요.',
@@ -80,10 +81,10 @@ function render(m,editable=false){
   const mid=elem&&blocks('school').find(b=>/^중(?:등)?\s*1-1/.test(b.stage||b.title)&&b.start>0);
   const middle=mid&&Number.isFinite(base)?'<p><strong>중등 시작 목표</strong> · '+ym(base+Math.floor(mid.start))+' 무렵 '+esc(mid.title)+'. 중등 진도는 선발 결과를 기다리지 않고 이어갈 수 있어요.</p>':'';
   const decision=elementarySelection&&picked!=='failed'?'<p>'+chapter(25,'합격 후 등록을 고민할 때')+
-   ' · 배정반 수업과 과제를 주간 일정에 넣어 보세요. 집에서 새 개념을 배우고 오답을 다시 풀 시간까지 확보할 수 있는지 보고 결정하세요.</p>':'';
+   ' · 초5 과정부터는 과제에 드는 시간이 늘 수 있어요. 수업과 숙제 때문에 지금의 교과 선행과 심화를 모두 쉬어야 한다면 등록을 권하지 않습니다. 배정반이 기대와 다르다면 그 반에서 아이가 새로 배울 게 무엇인지 살펴보세요.</p>':'';
   const retry=elementarySelection&&picked!=='enrolled'&&picked!=='declined'?
    '<p><strong>재지원·편입을 원한다면</strong> · 지점에 모집 시기와 자격, 편입할 반에서 이미 배운 범위를 확인하세요.</p>'+
-   '<p>'+chapter(18,'2월 시험을 준비할 때')+' · 이번 주에는 혼자 풀며 막힌 곳과 걸린 시간을 적고, 며칠 뒤 해설을 덮고 다시 풀어 보세요. 두 번 모두 어려웠던 유형을 다음 주에 연습하세요.</p>'+
+   '<p>'+chapter(18,'2월 시험을 준비할 때')+' · 맞힌 문제도 아이에게 왜 그 식을 썼는지 물어보세요. 설명이 막힌 문제는 며칠 뒤 숫자를 바꿔 혼자 풀어 보세요. 여전히 어려운 유형을 다음 주에 연습하세요.</p>'+
    '<p>'+chapter(19,'다음 선발까지 여유가 있을 때')+' · 평소에는 교과 개념과 계산을 다지고, 방학에는 조건을 바꾼 문제를 풀어 보세요. 시험이 가까워지면 시간 안에 풀 순서를 정하고 답을 옮기는 연습을 하세요.</p>':'';
   const transfer=picked==='enrolled'||retry?'':'<p><strong>재지원·편입을 원한다면</strong> 다음 모집 때는 지점에 지원할 수 있는 반과 그 반이 이미 배운 범위를 확인하세요. 준비가 더 필요하면 현재 교재를 이어가며 지원 시기를 늦춰도 됩니다.</p>';
   const follow=next&&next!==mid?'<p><strong>기존 교과 일정</strong> · '+ym(base+Math.floor(next.start))+' 무렵 '+esc(next.title)+' 시작 예정</p>':'';
@@ -104,6 +105,10 @@ function render(m,editable=false){
    const start=complete?null:finish('thinking',b=>basic(b.title));
    const advanced=!hidden('thinking')&&blocks('thinking').some(b=>b.start<=0&&/^1031\s*(중급|고급)/.test(b.title));
    const readiness=advanced?'지금 쓰는 사고력 교재에서':complete?'1031 초급을 마쳤다면':start!==null?'1031 초급을 마칠 예상 시점은 '+ym(start)+' 무렵이에요.':'1031 초급 수준의 문제를 다룰 때는';
+   const prepAdvice='<p><strong>어디서 시작할까요?</strong> 초등 대비 강의에서는 여름방학 무렵 초4 교과·연산과 1031 초급 수준을 준비의 한 예로 들었습니다. '+(advanced?
+    '지금 푸는 수준에서 조건을 바꿔 보세요. 헷갈리는 유형만 앞선 책에서 찾아보면 됩니다.':
+    '지금 책에서 도움 없이 풀고 설명할 수 있는 수준부터 시작하세요.')+
+    ' 모의고사는 10문항 안팎으로 시작해 풀이와 복습이 익숙해지면 30문항까지 늘려 보세요.</p>';
    rows.push(['초등 선발 준비',books(base)||'현재 공부하는 범위',readiness+' 조건을 자기 말로 설명하고 숫자가 바뀌어도 혼자 풀 수 있는지 보세요.'+(target&&start>fall?' 초2 가을에 맞추려고 책을 서둘러 끝낼 필요는 없어요.':'')]);
    if(target){
     const summer=fall-3;
@@ -112,7 +117,7 @@ function render(m,editable=false){
     seminar='<div class="pr-seminar"><strong>설명회 L3·L4 사례 · 초2</strong>'+
       '<ol><li>6~8월<b>개념 3개월</b></li><li>9~10월<b>모의고사 2개월</b></li><li>11월<b>선발 시험</b></li><li>12월<b>합격 후 입반 선택</b></li></ol>'+
       '<p>사고력은 1031 입문·초급·중급 → 3% 1과정 → 왕수학 응용 4로 이어졌어요. 이 기간에도 중등 원리해설과 에이급을 병행한 사례입니다.</p></div>';
-    if(partial)seminar+='<p><strong>우리 아이 일정</strong> · 초2 6월에는 1031 초급이 끝나기 전이에요. '+ym(start)+' 무렵 낯선 문제를 혼자 푸는지 살펴보고, 준비 기간이 짧으면 다음 선발도 고려하세요.</p>';
+    if(partial)seminar+='<p><strong>우리 아이 일정</strong> · 예시의 6월에는 1031 초급을 공부 중이거나 시작 전이에요. 개념을 충분히 연습할 수 있도록 모의고사를 시작할 시점을 조정하세요.</p>';
     if(summer>=base)rows.push(['초2 여름 · '+ym(summer)+' 무렵',books(summer)||'그때 공부하는 교재',
       '황소 대비에 집중한다면 소마·필즈 수업을 잠시 쉬는 선택도 있어요. 프리미어·필즈 S는 수업을 이어가며 황소를 준비한 사례도 있어요.']);
     if(fall-1>=base)rows.push(['모의고사를 볼 때',books(fall-1)||'사고력·교과 응용',
@@ -120,6 +125,7 @@ function render(m,editable=false){
     rows.push(['초2 가을 · '+ym(fall)+' 무렵',books(fall)||'그때까지 배운 범위',
       '지원 지점의 모집 학년과 일정을 확인하세요. 시험 뒤에는 배정반에서 다시 배울 범위와 집에서 이어갈 교과를 비교하세요.']);
    }else rows.push(['지원 전','초등 선발 또는 중등 편입','지점의 모집 학년과 시작 범위를 먼저 확인하세요. 중등 편입은 해당 반에서 이미 배운 범위까지 살펴보세요.']);
+   seminar+=prepAdvice;
   }
   if(!elem){
    rows.push([high?'고등과정 선발을 생각할 때':'중등 편입을 생각할 때',books(base)||'현재 교과·심화',high?'지점의 선발 범위를 확인하고 중등 대수·함수·기하 중 헷갈리는 유형을 돌아보세요.':'지원할 반이 어디까지 배웠는지 현재 교재와 대조하세요. 빠진 범위의 응용 문제부터 혼자 풀어 보세요.']);
@@ -132,7 +138,9 @@ function render(m,editable=false){
   '<strong>'+review+'</strong> · '+(elem?'중1 시작반을 생각한다면 초5·6 개념과 응용, 연산을 섞어 풀어 보세요.':'공통수학1 시작반을 생각한다면 중등 대수·함수·기하를 섞어 풀어 보세요.')+' 이든·돌파·원수학은 지원할 반마다 범위와 일정이 달라요.'+(end!==null?' 표시한 달은 교과 일정으로 예상한 복습 시작 시점입니다.':''))+'</p>';
  const source=hw&&elementarySelection?'<p class="pr-note">'+chapter(1,'2026 황소 초등 선발 설명회')+' · '+
   chapter(16,'복기 22문항')+' · '+chapter(24,'유형별 모의고사 이용 안내')+
-  (young?' · 병행 진도는 2027 소마·필즈 자료집 12쪽을 참고했습니다.':'')+'</p>':'';
+  '<br>2026년 황소 초등 대비 영상 · '+video(2210,'모의고사 분량')+' · '+video(3491,'준비 수준')+' · '+
+  video(4088,'등록 판단')+' · '+video(4215,'재도전 복습법')+
+  (young?'<br>병행 진도는 2027 소마·필즈 자료집 12쪽을 참고했습니다.':'')+'</p>':'';
  return '<article class="pr-bull">'+table+(hw?outcomes():'')+nute+source+'</article>';
 }
 g.PlannerReportBull=Object.freeze({render});
