@@ -30,7 +30,7 @@ async function installApi(page,{compact=false,study}={}){
   if(action==='exams')return json({name:'화면 검수',exams:samples});
   if(action==='attempts')return json({attempts:state.attempts});
   if(action==='attempt')return json({report:state.attempts[0].report});
-  if(action==='study'&&study)return json(study(samples,state,u.searchParams.get('attempt')));
+  if(action==='study'&&study)return json(study(samples,state,u.searchParams));
   const exam=samples.find(e=>e.id===u.searchParams.get('exam'))||samples[0];
   if(state.denied)return json({error:'exam_not_approved'},403);
   if(['manifest','answers','analysis'].includes(action)){

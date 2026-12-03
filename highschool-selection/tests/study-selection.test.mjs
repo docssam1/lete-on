@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { selectStudy } from '../../supabase/functions/highselect-exams/study.mjs';
+import { selectStudy, selectStudyEntry, studyFamily } from '../../supabase/functions/highselect-exams/study.mjs';
+import { buildRelease } from '../scripts/build-protected-study-release.mjs';
+import { publicExam } from '../../supabase/functions/highselect-exams/core.mjs';
+import { createHash } from 'node:crypto';
 
 const exam = { id: 'round-a', version: 'v2', title: '1회', programId: 'DP' };
 const second = { id: 'round-b', version: 'v1', title: '2회', programId: 'DP' };
@@ -17,6 +20,8 @@ test('direct study needs no attempt and lists only approved material for granted
   const result = selectStudy(pack, [exam]);
   assert.deepEqual(result.catalog.map(row => row.id), [exam.id]);
   assert.deepEqual(result.exams.map(row => row.original.number), [1]);
+  assert.equal(Object.hasOwn(result.exams[0], 'twin'), false);
+  assert.equal(Object.hasOwn(result.exams[0].original, 'answer'), false);
   assert.equal(result.review, null);
   assert.deepEqual(selectStudy(undefined, [exam]).exams, []);
 });
@@ -36,4 +41,36 @@ test('wrong review filters by the saved exam, edition and wrong state', () => {
   const stale = selectStudy(pack, [exam], { exam: { ...exam, version: 'v1' }, items });
   assert.deepEqual(stale.exams, []);
   assert.deepEqual(stale.review.unavailable, [1, 4]);
+  const select = (examId, number) => selectStudyEntry(pack, [exam, second], { exam, items }, { examId, number });
+  assert.ok(select(exam.id, 1));
+  assert.equal(select(exam.id, 2), null);
+  assert.equal(select(second.id, 4), null);
+});
+
+test('protected staging writes only checksum approved families and preserves the live exam bank', () => {
+  const current = { ...exam, questions: [{ number: 1 }], pages: ['page-ref'] };
+  const bank = { exams: [current], adminReferences: ['teacher-ref'] };
+  const live = { ready: true, exams: [publicExam(current)] };
+  const question = (prompt, answer) => ({
+    prompt, answer, hints: ['한 단계씩 계산하세요.'], board: { frames: [{ write: [answer], note: '계산을 마칩니다.' }] },
+  });
+  const content = {
+    examId: exam.id, version: exam.version,
+    original: { number: 1, unit: '계산', ...question('일 더하기 일', '2') },
+    twin: question('일 더하기 이', '3'), transfer: question('세 개 중 하나가 빠졌어요.', '2'),
+  };
+  const approval = { examId: exam.id, version: exam.version, number: 1,
+    sha256: createHash('sha256').update(JSON.stringify(content)).digest('hex') };
+  const pack = { exams: [{ ...content, candidate: true }] };
+  const staged = buildRelease(bank, live, pack, [approval], []);
+  assert.deepEqual(staged.bank.exams, bank.exams);
+  assert.deepEqual(staged.bank.adminReferences, bank.adminReferences);
+  assert.equal(JSON.stringify(staged.bank.study).includes('일 더하기 일'), false);
+  const file = staged.assets.get(`study/${exam.id}/${approval.sha256}.json`);
+  const match = selectStudyEntry(staged.bank.study, bank.exams, null, { examId: exam.id, number: 1 });
+  assert.equal(studyFamily(match.item, JSON.parse(file)).twin.answer, '3');
+  assert.equal(studyFamily(match.item, { ...content, version: 'v3' }), null);
+  assert.throws(() => buildRelease(bank, live, pack, [{ ...approval, sha256: '0'.repeat(64) }], []), /checksum/);
+  assert.throws(() => buildRelease(bank, live, pack, [approval], [{ examId: exam.id, number: 1 }]), /held/);
+  assert.throws(() => buildRelease(bank, { ready: true, exams: [] }, pack, [approval], []), /live exam catalogue/);
 });

@@ -1,7 +1,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.95.3';
 import bank from './bank-private.json' with {type:'json'};
 import {publicExam,publicQuestions,documentPages,documentAssetFunction,makeSelfReport,applyReview,validGrant,fixedEqual} from './core.mjs';
-import {selectStudy} from './study.mjs';
+import {downloadPage} from './storage-assets-core.mjs';
+import {selectStudy,selectStudyEntry,studyFamily} from './study.mjs';
 const origins=new Set(['https://lete-on.gfieldacademy.net','https://docssam1.github.io','http://127.0.0.1:8879']);
 const encoder=new TextEncoder();
 const hex=(bytes:ArrayBuffer)=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
@@ -25,6 +26,22 @@ async function session(hash:string){const s=checked(await db.from('highselect_se
 async function student(req:Request){const token=req.headers.get('authorization')?.replace(/^Bearer /,'')||'';if(!/^[a-f0-9]{64}$/.test(token))fail('login_required',401);return {account:await session(await digest(token)),hash:await digest(token)};}
 async function admin(req:Request){const token=req.headers.get('authorization')?.replace(/^Bearer /,'')||'';const {data,error}=await db.auth.getUser(token);if(error||!data.user||data.user.is_anonymous)fail('admin_required',403);const role=data.user.app_metadata?.role||data.user.app_metadata?.gfield_role;if(!['admin','teacher'].includes(role))fail('admin_required',403);const account=checked(await db.from('hs_accounts').select('role,active').eq('user_id',data.user.id).maybeSingle());if(!account?.active||!['admin','teacher'].includes(account.role))fail('admin_required',403);return data.user.id;}
 function exam(id:string){const e=bank.exams.find((x:any)=>x.id===id);if(!e)fail('exam_not_found',404);return e;}
+async function study(req:Request, query:URLSearchParams, exams:any[], report:any=null){
+ const pack=(bank as {study?: unknown}).study;
+ if(!query.has('exam')&&!query.has('number'))return json(req,selectStudy(pack,exams,report));
+ const examId=query.get('exam')||'', digits=query.get('number')||'';
+ if(!/^[a-z0-9][a-z0-9-]{0,99}$/.test(examId)||!/^\d{1,3}$/.test(digits))fail('study_item_not_found',404);
+ const match=selectStudyEntry(pack,exams,report,{examId,number:Number(digits)});
+ if(!match)fail('study_item_not_found',404);
+ const file=match.source.asset;
+ if(!file||!/^[a-f0-9]{64}$/.test(file.sha256)||!Number.isSafeInteger(file.bytes)||file.bytes>300000)fail('study_item_not_found',404);
+ try{
+  const bytes=await downloadPage(db,{bucket:'highselect-private-pages'},{...file,path:`study/${examId}/${file.sha256}.json`});
+  const family=studyFamily(match.item,JSON.parse(new TextDecoder().decode(bytes)));
+  if(!family)fail('study_unavailable',503);
+  return json(req,{family});
+ }catch{fail('study_unavailable',503);}
+}
 Deno.serve(async req=>{
  try{
   const origin=req.headers.get('origin');if(origin&&!origins.has(origin))return json(req,{error:'origin_not_allowed'},403);
@@ -77,13 +94,13 @@ Deno.serve(async req=>{
   if(action==='attempts'&&req.method==='GET'){const rows=checked(await db.from('highselect_attempts').select('id,exam_id,report,created_at').eq('student_id',s.account.id).order('created_at',{ascending:false}).limit(30));return json(req,{attempts:rows.filter(row=>validGrant(s.account,row.exam_id))});}
   if(action==='study'&&req.method==='GET'&&!url.searchParams.has('attempt')) {
    const exams=bank.exams.filter(e=>validGrant(s.account,e.id));
-   return json(req,selectStudy((bank as {study?: unknown}).study,exams));
+   return await study(req,url.searchParams,exams);
   }
   if((action==='attempt'||action==='study')&&req.method==='GET'){
    const id=url.searchParams.get(action==='study'?'attempt':'id');if(!id||!/^[a-f0-9-]{36}$/.test(id))fail('attempt_invalid');const row=checked(await db.from('highselect_attempts').select('id,report,created_at,exam_id').eq('id',id).eq('student_id',s.account.id).maybeSingle());if(!row||!validGrant(s.account,row.exam_id))fail('attempt_not_found',404);
    if(action==='study'){
     const e=exam(row.exam_id);
-    return json(req,selectStudy((bank as {study?: unknown}).study,[e],row.report));
+    return await study(req,url.searchParams,[e],row.report);
    }
    return json(req,row);
   }

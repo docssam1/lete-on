@@ -12,12 +12,14 @@
   const wrongMode = Boolean(attempt);
   const preview = !globalThis.LETE_STUDY_SOURCE;
   const backLink = preview ? '/' : wrongMode ? '../login.html#result=' + encodeURIComponent(attempt) : '../login.html#library';
+  let itemRequest = 0;
   const academies = { DP: '돌파', SH: '생각하는 황소', WM: '원수학', ED: '이든', DG: '깊은생각', SM: '생각하는수학' };
   let timer;
 
   const esc = value => String(value).replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[char]));
+  const mathText = value => esc(String(value).replace(/\\bar\s*(?:\{([a-z])\}|([a-z]))/gi, (_, group, letter) => (group || letter) + '\u0304'));
   const button = (label, action, style = '', attributes = '') =>
     `<button type="button" class="button ${style}" data-action="${action}" ${attributes}>${label}</button>`;
 
@@ -57,8 +59,33 @@
     </figure>`;
   }
 
+  function rowStackHtml(meta, marks) {
+    const { rows } = meta;
+    if (!Array.isArray(rows) || rows.length < 2 || rows.length > 9 ||
+      rows.some((n, i) => !Number.isInteger(n) || n < 1 || n > 10 || (i > 0 && rows[i - 1] < n))) return '';
+    const cell = 26, left = 16, bottom = rows.length * cell + 14;
+    const hasAddition = meta.addedTop && marks.has('added');
+    const drawnRows = meta.addedTop && !hasAddition ? rows.slice(0, -1) : rows;
+    const squares = drawnRows.map((n, row) => Array.from({ length: n }, (_, column) =>
+      `<rect class="${hasAddition && row === rows.length - 1 ? 'extra-cell' : 'stack-cell'}" x="${left + column * cell}" y="${bottom - (row + 1) * cell}" width="${cell}" height="${cell}"/>`
+    ).join('')).join('');
+    const labels = marks.has('rows') ? drawnRows.map((n, row) =>
+      `<text x="${left + n * cell + 32}" y="${bottom - row * cell - 8}">${n}칸</text>`
+    ).join('') : '';
+    const stairs = drawnRows.map((n, i) =>
+      `H${left + n * cell}V${bottom - (i + 1) * cell}`
+    ).join('');
+    const outline = marks.has('outline') ? `<path class="board-traces" d="M${left} ${bottom}${stairs}H${left}Z"/>` : '';
+    return `<figure class="review-figure stack-figure">
+      <svg viewBox="0 0 ${left + rows[0] * cell + 64} ${bottom + 16}" role="img" aria-label="아래에서부터 ${drawnRows.join(', ')}칸을 왼쪽에 맞추어 쌓은 도형">
+        ${squares}${labels}${outline}
+      </svg><figcaption>정사각형 한 칸의 변은 1cm</figcaption>
+    </figure>`;
+  }
+
   function figureHtml(meta, marks = new Set()) {
     if (meta?.kind === 'rectangle_growth') return rectangleGrowthHtml(meta, marks);
+    if (meta?.kind === 'row_stack') return rowStackHtml(meta, marks);
     if(!meta||meta.kind!=='axes_rectangle') return '';
     const allowed=['−4','−3','3','4']; if(!allowed.includes(meta.x1)||!allowed.includes(meta.x2)) return '';
     const nx=value=>Number(value.replace('−','-'));
@@ -75,6 +102,7 @@
 
   function renderHome() {
     stopPlayback();
+    itemRequest += 1;
     selected.family = null;
     const groups = new Map();
     for (const family of pack.exams) {
@@ -90,14 +118,15 @@
       `<option value="${code}"${academy === code ? ' selected' : ''}>${name}</option>`
     ).join('');
     const cards = exams.map(exam => {
-      const families = groups.get(exam.id) || [];
+      const families = (groups.get(exam.id) || []).sort((a, b) => a.original.number - b.original.number);
       const choices = families.map(family =>
         button(`${esc(family.original.number)}번 · ${esc(family.original.unit)}`, `open:${esc(family.id)}`, 'secondary')
       ).join('');
       return `<article class="exam-card"><h2>${esc(exam.title)}</h2>
         <p>${esc(exam.scope || '')}</p>
         ${families.some(family => family.candidate) ? '<p class="draft-label">검수용 판서</p>' : ''}
-        ${choices ? `<div class="actions">${choices}</div>` : '<span class="draft-label">판서 준비 중</span>'}</article>`;
+        ${families.length > 1 && !wrongMode ? `<details name="study-round"><summary>문항 ${families.length}개 보기</summary><div class="actions">${choices}</div></details>`
+          : choices ? `<div class="actions">${choices}</div>` : '<span class="draft-label">판서 준비 중</span>'}</article>`;
     }).join('');
     const filters = pack.catalog ? `<div class="catalog-filter"><label for="academy-filter">학원</label>
       <select id="academy-filter"><option value="">전체 학원</option>${options}</select></div>` : '';
@@ -115,6 +144,7 @@
       ${entries}
       ${wrongMode ? summary : '<p class="sub">회차와 문항을 골라 판서로 공부하세요.</p>'}
       ${wrongMode ? '' : filters}
+      <p data-study-status role="status" hidden></p>
       ${cards ? `<div class="exam-grid">${cards}</div>` : wrongMode ? '' : '<p class="empty">열 수 있는 학습 자료가 아직 없습니다.</p>'}`;
   }
 
@@ -170,7 +200,7 @@
         </aside>
         <section class="content">
           <div class="step-head"><h1 tabindex="-1">${titles[selected.kind]}</h1><span class="step-count">${selected.kind + 1} / 3</span></div>
-          <div class="problem"><div class="problem-content"><p>${esc(item.prompt)}</p>
+          <div class="problem"><div class="problem-content"><p>${mathText(item.prompt)}</p>
             ${selected.frame ? '' : figureHtml(item.figure)}
           </div></div>
           <div class="actions">
@@ -228,7 +258,7 @@
     root.querySelector('#academy-filter').focus();
   });
 
-  root.addEventListener('click', event => {
+  root.addEventListener('click', async event => {
     const control = event.target.closest('button[data-action]');
     if (!control) return;
     const action = control.dataset.action;
@@ -238,8 +268,26 @@
       return;
     }
     if (action.startsWith('open:')) {
-      selected.family = pack.exams.find(family => family.id === action.slice(5));
-      if (selected.family) showQuestion(0);
+      const entry = pack.exams.find(family => family.id === action.slice(5));
+      if (!entry) return;
+      const request = ++itemRequest;
+      const status = root.querySelector('[data-study-status]');
+      status.hidden = false;
+      status.textContent = '문항을 여는 중이에요.';
+      control.disabled = true;
+      try {
+        const { family } = await loadStudy(entry);
+        if (request !== itemRequest) return;
+        if (!family || family.id !== entry.id || family.version !== entry.version) throw new Error('invalid study item');
+        selected.family = family;
+        showQuestion(0);
+      } catch {
+        if (request !== itemRequest) return;
+        status.textContent = '문항을 열지 못했어요. 다시 선택해 주세요.';
+        control.focus();
+      } finally {
+        control.disabled = false;
+      }
       return;
     }
     if (!selected.family) return;
@@ -288,12 +336,19 @@
 
   // Preview anchors change the hash on this page. Reload the data for the other entry.
   window.addEventListener('hashchange', () => location.reload());
-  const load = preview ? fetch('/private-pack' + (wrongMode ? '?attempt=' + encodeURIComponent(attempt) : ''))
-    .then(response => {
-      if (!response.ok) throw new Error('review pack unavailable');
-      return response.json();
-    }) : globalThis.LETE_STUDY_SOURCE(attempt);
-  load
+  async function loadStudy(entry) {
+    if (!preview) return globalThis.LETE_STUDY_SOURCE(attempt, entry);
+    const query = new URLSearchParams();
+    if (wrongMode) query.set('attempt', attempt);
+    if (entry) {
+      query.set('exam', entry.examId);
+      query.set('number', entry.original.number);
+    }
+    const response = await fetch('/private-pack?' + query);
+    if (!response.ok) throw new Error('review pack unavailable');
+    return response.json();
+  }
+  loadStudy()
     .then(data => {
       pack = data;
       renderHome();
