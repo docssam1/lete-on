@@ -114,7 +114,8 @@ function frontAdvice(c){
  }
  let balance='',weak=null;
  if(demo){const axes=list(demo.axes).filter(x=>finite(x.shift)).sort((a,b)=>a.shift-b.shift);if(axes.length>1&&axes.at(-1).shift-axes[0].shift>2){weak=axes.at(-1);const delayed=axes.filter(x=>x.shift-axes[0].shift>2);balance=' '+axes[0].label+' 진도에 비해 '+delayed.map(x=>x.label+'의 같은 과정 진행 시점이 약 '+amount(x.shift-axes[0].shift)+'개월').join(', ')+' 늦습니다. '+(weak.position==='end'?'먼저 보완할 진도는 완료한 ‘'+weak.key+'’의 다음 범위입니다.':topic(weak.label)+' ‘'+weak.key+'’의 남은 범위를 먼저 보완해야 합니다.');}}
- const prose=[lead+position+balance];
+ const coaching=global.PlannerMathAdvice?.overview?.(c,selected);
+ const prose=coaching?[coaching,lead+(positions.length?position:'')+balance]:[lead+position+balance];
  let comparison='';
  if(demo?.premier){
   const target=demo.premier.axes?.find(x=>x.id==='thinking'),actual=demo.axes?.find(x=>x.id==='thinking');
@@ -132,8 +133,8 @@ function frontAdvice(c){
   if(upper.length)comparison+=' 바로 위 '+(upper.length===2?'두 ':'')+'예시는 '+upper.join(', ')+'입니다.';
  }
  if(level.current?.id==='L0'&&list(level.lower).length)comparison+=' 아래 두 단계도 함께 보면, '+list(level.lower).slice(0,2).map(r=>'‘'+(r.benchmarkLabel||r.name)+'’ 참고 진도('+r.id+')는 '+(r.pace?.course||referenceRange(r,pre?'사고력':'교과'))+(r.pace?' · 한 과정 '+r.pace.months+'개월':'')).join(' / ')+'입니다.';
- if(!comparison)comparison=primary.length?'앞으로의 '+primaryLane.label+' 일정은 '+routeText(primary)+'.':c.mode==='custom'?'맞춤 계획은 아직 고르지 않은 부분이 있습니다. 이어갈 교재·범위를 정한 뒤 남은 기간을 연결하겠습니다.':'다음 과정은 현재 교재와 남은 범위를 확인한 뒤 정하겠습니다.';
- prose.push(comparison);
+ if(!comparison&&!coaching)comparison=primary.length?'앞으로의 '+primaryLane.label+' 일정은 '+routeText(primary)+'.':c.mode==='custom'?'맞춤 계획은 아직 고르지 않은 부분이 있습니다. 이어갈 교재·범위를 정한 뒤 남은 기간을 연결하겠습니다.':'다음 과정은 현재 교재와 남은 범위를 확인한 뒤 정하겠습니다.';
+ if(comparison)prose.push(comparison);
  const schoolCurrent=selected.find(x=>x.id==='school'),schoolStage=list(level.axes).find(x=>x.id==='school')?.stage||schoolCurrent?.text.match(/(?:중[1-3]-[12]|[1-6]-[12]|공통수학[12])/)?.[0],ahead=!c.fields?.internationalCalendar&&schoolStage&&((pre&&/^[1-6]-/.test(schoolStage))||!pre&&((/^[1-6]-/.test(schoolStage)&&Number(schoolStage[0])>Number(c.grade))||(/^중/.test(schoolStage)&&Number(c.grade)<7)||(/^공통수학/.test(schoolStage)&&Number(c.grade)<10)));
  const high=/^공통수학/.test(schoolStage||''),requirements={giftedSchool:(high?'중등 대수·기하 심화의 빈틈 확인과 현재 고등 범위의 적용·서술':'중등 기본·활용 → 대수·기하 심화와 낯선 문제의 풀이·서술')+' → 수학 준비에 맞춘 과학 기본·탐구',scienceHigh:'중등 수학 기본·활용과 대수·기하 심화 → 학교 수학·과학의 서술·탐구 → 지원 시기의 탐구 설명과 면접',private:(high?'현재 공통수학의 개념·유형과 오답 정리':'중등 기본·준심화 → 공통수학1·2 개념·유형과 오답 정리')+' → 국어·영어·학교 과제를 함께 소화하는 공부',general:(high?'현재 고등 범위의 개념·유형과 취약 단원':'중등 개념·유형·준심화 → 공통수학1·2 기본·유형')+' → 학교 내신과 배운 범위의 학평 문제 적용'};
  const extra=c.extra,chasing=extra?.enabled===true&&extra?.adjusting===true&&extra?.allocation==='advance',catchInfo=chasing&&finite(extra.catch?.months)?extra.catch:null;
@@ -146,14 +147,14 @@ function frontAdvice(c){
   else if(!early)direction='선택하신 '+c.goal.detail.title+'에서 지금 남은 준비를 보겠습니다. ';
   direction+='앞으로 확인할 과정은 '+(requirements[c.goal.goal]||c.goal.detail.math)+'입니다.';
  }else if(c.mode==='custom'&&!primary.length)direction='맞춤 계획은 아직 고르지 않은 부분이 있습니다. 현재 교재와 병행 공부를 유지하고, 선택한 범위까지의 일정부터 정하겠습니다.';
- else direction=primary.length?'현재 계획에서 먼저 이어갈 범위는 '+primary.slice(0,3).map(b=>b.title).join(' → ')+'입니다. 이 범위 뒤의 교재는 그때의 풀이와 실제 이수에 맞춰 정하겠습니다.':'현재 교재에서 이어갈 범위를 고른 뒤, 교과·사고력·심화·연산의 다음 일정을 각각 연결하겠습니다.';
- if(c.science){
+ else if(!coaching||!primary.length)direction=primary.length?'현재 계획에서 먼저 이어갈 범위는 '+primary.slice(0,3).map(b=>b.title).join(' → ')+'입니다. 이 범위 뒤의 교재는 그때의 풀이와 실제 이수에 맞춰 정하겠습니다.':'현재 교재에서 이어갈 범위를 고른 뒤, 교과·사고력·심화·연산의 다음 일정을 각각 연결하겠습니다.';
+ if(c.science&&(!coaching||c.scienceStage?.known)){
   direction+=c.scienceStage?.known?' 현재 선택한 과학 단계는 ‘'+c.scienceStage.current.title+'’입니다.':
     ' 과학은 ‘'+(c.science.orderLabel||'기본 개념·탐구')+'’ 순서를 제안합니다. 먼저 이미 배운 단원을 확인해 시작점을 정합니다.';
  }
  const english=list(c.languages).find(l=>l.id==='english');if(english)direction+=' 영어는 '+(!unknown(english.current)?'‘'+english.current+'’에서 ':'')+'다섯 영역을 같은 주에 병행합니다.';
  if(catchShort)direction+=' '+catchShort;
- prose.push(direction);
+ if(direction.trim())prose.push(direction.trim());
  const priorities=[{title:pre?'사고력 · 다음에 이어갈 교재':'교과 · 다음에 이어갈 교재',text:primary.length?routeText(primary):'이어갈 교재와 범위를 아직 고르지 않았습니다. 현재 공부에서 다음 선택을 정하면 날짜가 연결됩니다.',section:'math',sectionLabel:'교재·월별 계획'}];
  const companionIds=pre?['school','deep','calc']:['thinking','deep','calc'],companion=companionIds.flatMap(id=>{const l=lane(id),bs=active(l);return bs.length?[(l.label||subjectName(id))+' · '+routeText(bs,1)]:[];});
  const depthNote=c.independentDepth?'선택한 심화 범위를 별도로 이어갑니다. ':c.sequential?'교과 응용 다음 같은 학기 심화를 이어갑니다. ':'';
@@ -202,7 +203,7 @@ function render(m,options={}){
  const table=(headers,rows)=>`<table class="pr-table"><thead><tr>${headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map((cell,i)=>i===0?'<th scope="row">'+cell+'</th>':'<td>'+cell+'</td>').join('')+'</tr>').join('')}</tbody></table>`;
  const chunks=(rows,size=10)=>Array.from({length:Math.ceil(rows.length/size)},(_,i)=>rows.slice(i*size,(i+1)*size));
  const facts=`<dl class="pr-current-grid">${m.current.map(x=>'<div><dt>'+esc(x.label)+'</dt><dd>'+esc(x.text)+'</dd></div>').join('')}</dl>`;
- let html=`<div class="pr-document"><section class="pr-page pr-front" id="${id('overview')}" aria-labelledby="${id('overview')}-title"><header class="pr-masthead"><strong>GFIELD</strong><span>우리 아이의 학습 로드맵</span></header><div class="pr-context"><strong>${esc(m.name)}</strong><span>${esc(m.gradeLabel)} · ${esc(m.dateLabel)} · ${m.mode==='custom'?'맞춤 계획':'표준 계획'}</span></div><div class="pr-counsellor"><span class="pr-docssam-portrait"><img src="../v31/assets/math-docssam/docssam-math-A1-mouth-closed.png" width="1024" height="1536" alt="독쌤"></span><h1 id="${id('overview')}-title">독쌤의 전체 총평</h1></div><div class="pr-front-prose">${m.front.prose.map(p=>'<p>'+ink(p)+'</p>').join('')}</div>${renderAdmissions(m.admissions||[])}<div class="pr-priorities">${m.front.priorities.map((p,i)=>`<article class="pr-priority"><span>${String(i+1).padStart(2,'0')}</span><div><h2>${esc(p.title)}</h2><p>${ink(p.text)}</p>${ref(p)}</div></article>`).join('')}</div><div class="pr-checkpoints">${m.front.checkpoints.map(p=>`<article><small>${esc(p.title)}</small><strong>${esc(p.date)}</strong><p>${esc(p.text)}</p></article>`).join('')}</div><nav class="pr-contents" aria-label="상세 로드맵 차례"><strong>뒤에서 자세히 살펴보세요</strong>${m.sections.slice(1).map(s=>'<a href="#'+id(s.id)+'">'+esc(s.title)+'</a>').join('')}</nav><div class="pr-signature"><p>지금의 공부를 지키면서, 다음 과정을 함께 그려가겠습니다.</p></div></section>`;
+ let html=`<div class="pr-document"><section class="pr-page pr-front" id="${id('overview')}" aria-labelledby="${id('overview')}-title"><header class="pr-masthead"><strong>GFIELD</strong><span>우리 아이의 학습 로드맵</span></header><div class="pr-context"><strong>${esc(m.name)}</strong><span>${esc(m.gradeLabel)} · ${esc(m.dateLabel)} · ${m.mode==='custom'?'맞춤 계획':'표준 계획'}</span></div><div class="pr-counsellor"><span class="pr-docssam-portrait"><img src="../v31/assets/math-docssam/docssam-math-A1-mouth-closed.png" width="1024" height="1536" alt="독쌤"></span><h1 id="${id('overview')}-title">독쌤의 전체 총평</h1></div><div class="pr-front-prose">${m.front.prose.map(p=>'<p>'+ink(p)+'</p>').join('')}</div><div class="pr-priorities">${m.front.priorities.map((p,i)=>`<article class="pr-priority"><span>${String(i+1).padStart(2,'0')}</span><div><h2>${esc(p.title)}</h2><p>${ink(p.text)}</p>${ref(p)}</div></article>`).join('')}</div><div class="pr-checkpoints">${m.front.checkpoints.map(p=>`<article><small>${esc(p.title)}</small><strong>${esc(p.date)}</strong><p>${esc(p.text)}</p></article>`).join('')}</div>${renderAdmissions(m.admissions||[])}<nav class="pr-contents" aria-label="상세 로드맵 차례"><strong>뒤에서 자세히 살펴보세요</strong>${m.sections.slice(1).map(s=>'<a href="#'+id(s.id)+'">'+esc(s.title)+'</a>').join('')}</nav><div class="pr-signature"><p>지금의 공부를 지키면서, 다음 과정을 함께 그려가겠습니다.</p></div></section>`;
  const preferred=m.grade==='pre'?'thinking':'school',mapLane=m.lanes.find(l=>l.id===preferred&&l.blocks.length)||m.lanes.find(l=>l.blocks.length),stops=list(mapLane?.blocks).filter(b=>!b.completed&&(!finite(b.end)||b.end>0)).slice(0,3);
  const map=`<figure class="pr-map-scene"><img src="assets/learning-landscape-20261023.png" alt="배움의 공간을 연결한 로드맵 풍경"><figcaption>현재 공부에서 이어가는 ${esc(mapLane?.label||'선택한 과정')}</figcaption><ol class="pr-map-stops">${stops.map((b,i)=>'<li><small>'+(i===0?'현재 과정':i===1?'다음 과정':'이어갈 과정')+'</small><strong>'+esc(b.title)+'</strong><span>'+esc(blockPeriod(m,b))+'</span></li>').join('')}</ol></figure>`;
  html+=section('roadmap','pr-roadmap',`<p class="pr-lead">교과·사고력·심화·연산을 각각의 현재 범위에서 함께 봅니다.</p>${facts}${stops.length?map:'<p class="pr-unset">이어갈 범위를 선택하면 현재 공부에서 다음 과정으로 로드맵이 연결됩니다.</p>'}${m.mode==='custom'&&!m.lanes.some(l=>l.blocks.length)?'<p class="pr-note">아직 고르지 않은 맞춤 교재와 범위는 새 일정으로 채우지 않았습니다.</p>':''}`);
