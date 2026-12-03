@@ -209,25 +209,44 @@
     return Boolean(type?.generator) && !type.reviewLocked && bankAccess.canAccess(type.grade, type.term);
   }
 
+  function questionNumberFilter(text) {
+    const query = sourceNumber(text);
+    if (query?.matched === text) {
+      return type => {
+        const source = type.sourceNumber;
+        return source?.number === query.number &&
+          (!query.section || source.section === query.section) &&
+          (!query.part || source.part === query.part);
+      };
+    }
+    const typeNumberMatch = /^유형\s*(\d+)\s*(?:번)?$/u.exec(text);
+    if (!typeNumberMatch) return null;
+    const typeNumber = Number(typeNumberMatch[1]);
+    return type => Number(type.typeNumber || type.number) === typeNumber;
+  }
+
+  function catalogSearchFilter(value) {
+    const search = searchText(value);
+    if (!search) return () => true;
+    const terms = /^\d+(?:번)?(?: \d+(?:번)?)+$/u.test(search)
+      ? search.split(" ")
+      : search.split(/[,、]/u).map(term => term.trim()).filter(Boolean);
+    const numberFilters = [...new Set(terms)].map(questionNumberFilter);
+    if (numberFilters.length && numberFilters.every(Boolean)) {
+      return type => numberFilters.some(matches => matches(type));
+    }
+    return type => searchText(`${typeDisplayName(type)} ${type.sourceItemLabel || ""} ${type.name} ${type.subunitName} ${type.unitName}`).includes(search);
+  }
+
   function visibleTypes() {
-    const search = searchText(state.search);
-    const numberQuery = sourceNumber(search);
-    const exactNumber = numberQuery?.matched === search ? numberQuery : null;
-    const typeNumberQuery = /^유형\s*(\d+)\s*(?:번)?$/u.exec(search);
+    const matchesSearch = catalogSearchFilter(state.search);
     return types.filter(type => {
       const primary = type.grade === state.grade && type.term === state.term;
       if (!primary && !state.extraSemesters.has(semesterKey(type.grade, type.term))) return false;
       if (!primary && !bankAccess.canAccess(type.grade, type.term)) return false;
       if (type.book !== state.book) return false;
       if (primary && state.unitId && type.unitId !== state.unitId) return false;
-      if (exactNumber) {
-        const source = type.sourceNumber;
-        return source?.number === exactNumber.number &&
-          (!exactNumber.section || source.section === exactNumber.section) &&
-          (!exactNumber.part || source.part === exactNumber.part);
-      }
-      if (typeNumberQuery) return Number(type.typeNumber || type.number) === Number(typeNumberQuery[1]);
-      return !search || searchText(`${typeDisplayName(type)} ${type.sourceItemLabel || ""} ${type.name} ${type.subunitName} ${type.unitName}`).includes(search);
+      return matchesSearch(type);
     });
   }
 

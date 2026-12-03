@@ -26,6 +26,7 @@ async function auditDesktop(browser) {
   const { context, page, errors } = await openCatalog(browser, false);
   const search = page.locator("#typeSearchInput");
   const row = page.locator('[data-preview-type-id="5-2-u6-practice-41-original"]');
+  const row43 = page.locator('[data-preview-type-id="5-2-u6-practice-43-original"]');
   const preview = page.locator("#typePreviewPopover");
   const close = preview.locator("[data-close-type-preview]");
   await search.fill("41번");
@@ -59,6 +60,24 @@ async function auditDesktop(browser) {
   await row.getByRole("checkbox").check();
   assert.equal(await page.locator("#selectedTypeSummary").textContent(), "1개");
 
+  for (const query of ["41, 43, 41,", "41번，43번", "41 43", "41, 43, 99999"]) {
+    await search.fill(query);
+    const numbers = new Set(await page.locator(".tree-type-number").allTextContents());
+    assert.deepEqual(numbers, new Set(["41", "43"]), query);
+    assert.equal(await row.count(), 1);
+    assert.equal(await row43.count(), 1);
+    assert(await row.getByRole("checkbox").isChecked(), "selection persists across number searches");
+  }
+  await row43.getByRole("checkbox").check();
+  assert.equal(await page.locator("#selectedTypeSummary").textContent(), "2개");
+  await row43.getByRole("checkbox").uncheck();
+  await search.fill("확인학습 41번, 예제 3-2, 미션 5");
+  assert.deepEqual(new Set(await page.locator(".tree-type-number").allTextContents()), new Set(["41", "3-2", "5"]));
+  assert.equal(await page.locator('.tree-type-number[title^="확인학습 5번"]').count(), 0);
+  await search.fill("합동");
+  assert(await row.isHidden(), "type-name search still filters the catalog");
+  assert((await page.locator(".tree-type").count()) > 0);
+
   for (const [query, number] of [["예제 3-2", "3-2"], ["미션 5", "5"], ["유형 2", null]]) {
     await search.fill(query);
     const numbers = await page.locator(".tree-type-number").allTextContents();
@@ -82,7 +101,8 @@ async function auditDesktop(browser) {
 
 async function auditMobile(browser) {
   const { context, page, errors } = await openCatalog(browser, true);
-  await page.locator("#typeSearchInput").fill("확인학습 41번");
+  await page.locator("#typeSearchInput").fill("확인학습 41번, 43번");
+  assert.equal(await page.locator('[data-preview-type-id="5-2-u6-practice-43-original"]').count(), 1);
   const row = page.locator('[data-preview-type-id="5-2-u6-practice-41-original"]');
   await row.tap();
   const preview = page.locator("#typePreviewPopover");
@@ -105,5 +125,5 @@ async function auditMobile(browser) {
   } finally {
     await browser.close();
   }
-  console.log("PASS: exact source-number search, collapsed units, desktop hover, keyboard, and mobile preview");
+  console.log("PASS: exact single and multiple number search, collapsed units, desktop hover, keyboard, and mobile preview");
 })().catch(error => { console.error(error); process.exitCode = 1; });
