@@ -28,7 +28,10 @@
   const mathSymbols = {
     le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', times: '×', div: '÷',
     cdot: '·', angle: '∠', circ: '°', cdots: '⋯', ldots: '…', star: '⋆', parallel: '∥',
-    perp: '⊥', pm: '±', in: '∈', pi: 'π', theta: 'θ', mid: '∣', left: '', right: '',
+    perp: '⊥', pm: '±', in: '∈', pi: 'π', theta: 'θ', alpha: 'α', beta: 'β', ell: 'ℓ',
+    triangle: '△', cong: '≅', equiv: '≡', to: '→', mid: '∣', prime: '′',
+    cos: 'cos ', sin: 'sin ', tan: 'tan ', det: 'det ', max: 'max ', min: 'min ',
+    left: '', right: '', displaystyle: '', quad: '  ',
   };
 
   function inlineMath(expression) {
@@ -52,6 +55,8 @@
       if (token === '\\frac' || token === '\\dfrac' || token === '\\tfrac') {
         return '<span class="math-fraction"><span>' + argument() + '</span><span>' + argument() + '</span></span>';
       }
+      if (token === '\\binom') return '<sub>' + argument() + '</sub>C<sub>' + argument() + '</sub>';
+      if (token === '\\pmod') return ' (mod ' + argument() + ')';
       if (token === '\\sqrt') return '<span class="math-radical">√<span>' + argument() + '</span></span>';
       if (token === '\\bar' || token === '\\overline') return '<span class="math-overline">' + argument() + '</span>';
       if (token === '\\mathrm' || token === '\\text') return argument();

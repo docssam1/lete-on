@@ -26,7 +26,7 @@ for (const width of [320,390]) test('saved wrong answers and the exam library bo
     twin:{prompt:'$\\dfrac{4^2}{2}-\\sqrt{4}$의 값을 구하시오.',answer:'6',
      figure:{kind:'geometry',label:'보조선이 있는 삼각형',paths:[{points:[[40,180],[160,60],[260,180]],closed:true},{points:[[160,60],[160,180]],mark:'height'}]},
      board:{frames:[{write:['$\\dfrac{4^2}{2}-\\sqrt{4}$=8−2=6'],note:'거듭제곱과 제곱근을 먼저 계산합니다.',mark:['height']}]}},
-    transfer:{prompt:'A=[[6,0],[0,2]]입니다.\\n위쪽 대각 성분에서 아래쪽 대각 성분을 뺀 값을 구하시오.',answer:'4',board:{frames:[{write:['6−2=4'],note:'같은 대각선에 놓인 성분을 비교합니다.'}]}},
+    transfer:{prompt:'A=[[6,0],[0,2]]입니다.\\n위쪽 대각 성분에서 아래쪽 대각 성분을 뺀 값이 n일 때 $\\binom{n}{2}$를 구하시오.',answer:'6',board:{frames:[{write:['6−2=4','$\\binom{4}{2}=6$'],note:'같은 대각선에 놓인 성분을 비교합니다.'}]}},
    });
    const pack={exams:[family(1),family(2)]};
    const report=query.has('attempt')?state.attempts[0].report:null;
@@ -108,8 +108,9 @@ for (const width of [320,390]) test('saved wrong answers and the exam library bo
   assert.equal(await page.locator('#study-print .math-fraction sup').innerText(),'2');
   assert.equal(await page.locator('#study-print .math-radical > span').innerText(),'4');
   assert.deepEqual(await page.locator('#study-print .math-matrix .math-inline').allTextContents(),['6','0','0','2']);
+  assert.deepEqual(await page.locator('#study-print .printed-prompt sub').allTextContents(),['n','2']);
   assert.doesNotMatch(await page.locator('#study-print .printed-prompt').nth(1).innerText(),/\\n|\[\[/);
-  assert.doesNotMatch(await page.locator('#study-print').innerText(),/\$|dfrac|sqrt/);
+  assert.doesNotMatch(await page.locator('#study-print').innerText(),/\$|dfrac|sqrt|binom/);
   await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
   await page.emulateMedia({media:'screen'});
   await page.getByRole('button',{name:'정답·해설 인쇄',exact:true}).click();
