@@ -15,6 +15,7 @@
   const route = new URLSearchParams(location.hash.slice(1));
   const attempt = route.get('attempt');
   const wrongMode = Boolean(attempt);
+  const focusedExam = wrongMode ? '' : route.get('exam') || '';
   const preview = !globalThis.LETE_STUDY_SOURCE;
   const backLink = preview ? '/' : wrongMode ? '../login.html#result=' + encodeURIComponent(attempt) : '../login.html#library';
   let itemRequest = 0;
@@ -400,7 +401,7 @@
     const listed = pack.catalog || [...groups.values()].map(([family]) => ({
       id: family.examId || family.id, title: family.title, scope: family.scope,
     }));
-    const exams = listed.filter(exam => !academy || exam.programId === academy);
+    const exams = listed.filter(exam => focusedExam ? exam.id === focusedExam : !academy || exam.programId === academy);
     const options = Object.entries(academies).map(([code, name]) =>
       `<option value="${code}"${academy === code ? ' selected' : ''}>${name}</option>`
     ).join('');
@@ -412,7 +413,7 @@
       return `<article class="exam-card"><h2>${esc(exam.title)}</h2>
         <p>${esc(exam.scope || '')}</p>
         ${families.some(family => family.candidate) ? '<p class="draft-label">검수용 판서</p>' : ''}
-        ${families.length > 1 && !wrongMode ? `<details name="study-round"><summary>문항 ${families.length}개 보기</summary><div class="actions">${choices}</div></details>`
+        ${families.length > 1 && !wrongMode ? `<details name="study-round"${focusedExam ? ' open' : ''}><summary>문항 ${families.length}개 보기</summary><div class="actions">${choices}</div></details>`
           : choices ? `<div class="actions">${choices}</div>` : '<span class="draft-label">판서 준비 중</span>'}</article>`;
     }).join('');
     const filters = pack.catalog ? `<div class="catalog-filter"><label for="academy-filter">학원</label>
@@ -421,13 +422,13 @@
     const entries = preview ? `<nav class="study-modes" aria-label="학습 방법">
       <a href="/" ${!wrongMode ? 'aria-current="page"' : ''}>바로 학습</a>
       <a href="/#attempt=sample" ${wrongMode ? 'aria-current="page"' : ''}>오답 복습 예시</a>
-    </nav>` : `<nav class="study-modes" aria-label="학습 이동"><a href="${esc(backLink)}">${wrongMode ? '응시 결과로' : '내 모의고사로'}</a>${wrongMode ? '<a href="./">바로 학습</a>' : ''}</nav>`;
+    </nav>` : `<nav class="study-modes" aria-label="학습 이동"><a href="${esc(backLink)}">${wrongMode ? '응시 결과로' : '내 모의고사로'}</a>${wrongMode ? '<a href="./">바로 학습</a>' : focusedExam ? '<a href="./">모든 학습 회차 보기</a>' : ''}</nav>`;
     const summary = review ? `<section class="study-summary" aria-label="오답 목록">
       <h2>${esc(review.title)}</h2>
       <p>${review.count ? `오답 ${esc(review.count)}문항 · 판서 ${pack.exams.length}문항` : '오답이 없습니다. 바로 학습에서 다른 문항을 풀어 보세요.'}</p>
       ${review.unavailable.length ? `<p>판서 준비 중 · ${review.unavailable.map(number => esc(number) + '번').join(', ')}</p>` : ''}
     </section>` : '';
-    const markedProblems = pack.exams.flatMap(family => {
+    const markedProblems = pack.exams.filter(family => !focusedExam || family.examId === focusedExam).flatMap(family => {
       const marks = readMarks(family);
       return questionKinds.slice(1).flatMap((kind,index) => marks[kind] === 'review'
         ? [{ family, index: index + 1 }]
@@ -445,9 +446,11 @@
       ${entries}
       ${wrongMode ? summary : '<p class="sub">회차와 문항을 골라 판서로 공부하세요.</p>'}
       ${queue}
-      ${wrongMode ? '' : filters}
+      ${wrongMode || focusedExam ? '' : filters}
       <p data-study-status role="status" hidden></p>
-      ${cards ? `<div class="exam-grid">${cards}</div>` : wrongMode ? '' : '<p class="empty">열 수 있는 학습 자료가 아직 없습니다.</p>'}`;
+      ${cards ? `<div class="exam-grid">${cards}</div>` : wrongMode ? '' : focusedExam
+        ? '<p class="empty">이 회차에서 열 수 있는 학습 자료가 아직 없습니다.</p>'
+        : '<p class="empty">열 수 있는 학습 자료가 아직 없습니다.</p>'}`;
   }
 
   function frameNoteMarkup(frame) {

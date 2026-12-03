@@ -26,12 +26,21 @@
  async function library({record=true,preferRequested=true}={}){
   const request=++examRequest;documentRequest++;const wanted=preferRequested?requestedExam:null;requestedExam=null;const data=await api('exams');if(request!==examRequest)return;
   show('library-view',{record,replace:document.body.dataset.view==='login-view'});document.title='내 모의고사 | LETE-ON';$('welcome').textContent=data.name+' · 내 모의고사';
-  $('exam-list').innerHTML=data.exams.length?data.exams.map(e=>`<button class="exam-link" data-exam="${esc(e.id)}"><span><span class="mode">${e.mode==='pilot'?'시범 응시':'모의고사'}</span><strong>${esc(examTitle(e))}</strong><small>${e.questionCount}문항${e.durationMinutes?' · '+timeLabel(e):''}</small></span><span aria-hidden="true">→</span></button>`).join(''):'<p>아직 배정된 시험이 없습니다. 담당 선생님께 응시 승인을 요청해 주세요.</p>';
+  $('exam-list').innerHTML=data.exams.length?data.exams.map(e=>`<article class="exam-library-card"><button class="exam-link" data-exam="${esc(e.id)}"><span><span class="mode">${e.mode==='pilot'?'시범 응시':'모의고사'}</span><strong>${esc(examTitle(e))}</strong><small>${e.questionCount}문항${e.durationMinutes?' · '+timeLabel(e):''}</small></span><span aria-hidden="true">→</span></button><a class="exam-study-entry" href="./study/#exam=${encodeURIComponent(e.id)}" aria-label="${esc(examTitle(e))} 바로 학습">바로 학습</a></article>`).join(''):'<p>아직 배정된 시험이 없습니다. 담당 선생님께 응시 승인을 요청해 주세요.</p>';
   await pastResults(request);if(request!==examRequest)return;if(wanted){if(data.exams.some(e=>e.id===wanted))await openExam(wanted,{record});else message('선택한 시험의 응시 승인이 필요합니다. 배정된 시험을 선택해 주세요.');}
  }
- $('exam-list').onclick=run(async e=>{const b=e.target.closest('[data-exam]');if(b)await openExam(b.dataset.exam);});
- async function pastResults(request=null){const data=await api('attempts');if(request!==null&&request!==examRequest)return;$('past-results').innerHTML=data.attempts.map(a=>`<button class="exam-link" data-result="${esc(a.id)}"><span><strong>${esc(examTitle(a.report.exam))}</strong><small>${a.report.gradingMethod==='self-reported'?'자가채점 O':'정답'} ${a.report.correctCount}/${a.report.total}${a.report.reviewCount?' · 풀이 확인 필요 '+a.report.reviewCount:''}</small></span><span>결과 보기</span></button>`).join('')||'<p>아직 응시 결과가 없습니다.</p>';}
- $('past-results').onclick=run(async event=>{const b=event.target.closest('[data-result]');if(b){const data=await api('attempt',{query:{id:b.dataset.result}});displayReport(data.report,data.id||b.dataset.result);}});
+ $('exam-list').onclick=event=>{
+  const button=event.target.closest('[data-exam]');
+  if(button)return run(()=>openExam(button.dataset.exam))(event);
+ };
+ async function pastResults(request=null){const data=await api('attempts');if(request!==null&&request!==examRequest)return;$('past-results').innerHTML=data.attempts.map(a=>`<article class="exam-library-card"><button class="exam-link" data-result="${esc(a.id)}"><span><strong>${esc(examTitle(a.report.exam))}</strong><small>${a.report.gradingMethod==='self-reported'?'자가채점 O':'정답'} ${a.report.correctCount}/${a.report.total}${a.report.reviewCount?' · 풀이 확인 필요 '+a.report.reviewCount:''}</small></span><span>결과 보기</span></button>${a.report.wrongCount>0?`<a class="exam-study-entry" href="./study/#attempt=${encodeURIComponent(a.id)}" aria-label="${esc(examTitle(a.report.exam))} 오답 복습">오답 복습</a>`: ''}</article>`).join('')||'<p>아직 응시 결과가 없습니다.</p>';}
+ $('past-results').onclick=event=>{
+  const button=event.target.closest('[data-result]');
+  if(button)return run(async()=>{
+   const data=await api('attempt',{query:{id:button.dataset.result}});
+   displayReport(data.report,data.id||button.dataset.result);
+  })(event);
+ };
  const assetLabels={paper:'시험지',answers:'정답·풀이',analysis:'학습분석지'};
  const assetAction=kind=>kind==='paper'?'manifest':kind;
  function timeLabel(e){return e.pauseLabel?`총 ${e.totalWindowMinutes}분 · 대수 ${e.sectionMinutes.ALG}분 · 기하 ${e.sectionMinutes.GEO}분 · ${e.pauseLabel} ${e.breakMinutes}분`:e.sectionMinutes?`대수 ${e.sectionMinutes.ALG}분 · 기하 ${e.sectionMinutes.GEO}분${e.breakMinutes?' · 휴식 '+e.breakMinutes+'분 별도':''}`:(e.durationMinutes?e.durationMinutes+'분':'');}
@@ -232,7 +241,7 @@
   r=globalThis.HIGHSELECT_SELF_CHECK_COMMENTS?.prepare(r)||r;
   reportExamId=r.exam.id;const self=r.gradingMethod==='self-reported',status={correct:self?'O':'정답',wrong:self?'X':'오답',blank:self?'미확인':'미응시',review:'풀이 확인 필요'};
   const reviewUrl=reportAttemptId?'./study/#attempt='+encodeURIComponent(reportAttemptId):'';
-  const studyLinks=`<nav class="report-study-links" aria-label="학습 방법">${r.wrongCount&&reviewUrl?`<a class="study-link" href="${reviewUrl}">오답 복습</a>`:''}<a class="study-link study-link-secondary" href="./study/">바로 학습</a></nav>`;
+  const studyLinks=`<nav class="report-study-links" aria-label="학습 방법">${r.wrongCount&&reviewUrl?`<a class="study-link" href="${reviewUrl}">오답 복습</a>`:''}<a class="study-link study-link-secondary" href="./study/#exam=${encodeURIComponent(r.exam.id)}">바로 학습</a></nav>`;
   const reviewItem=i=>i.state==='wrong'&&reviewUrl?`<a class="review-item-link" href="${reviewUrl}&amp;number=${encodeURIComponent(i.number)}" aria-label="${esc(i.number)}번 다시 풀기">다시 풀기</a>`:'';
   $('report-reopen').hidden=!r.exam.answerPageCount;
   $('report-content').innerHTML=`<section class="score-summary"><p>${esc(examTitle(r.exam))}${r.exam.mode==='pilot'?' · 시범 응시':''}</p><div class="score-counts"><div><span>${self?'O':'정답'}</span><strong>${r.correctCount}<small> / ${r.total}</small></strong></div><div><span>${self?'X':'오답'}</span><strong>${r.wrongCount}</strong></div><div><span>${self?'미확인':'미응시'}</span><strong>${r.blankCount}</strong></div></div>${r.reviewCount?`<p>풀이 확인 필요 ${r.reviewCount}문항</p>`:''}<p class="help">${self?'직접 표시한 O/X 결과입니다.':'기존 자동채점 결과입니다.'}</p>${studyLinks}</section>${commentSection(r)}<section class="domain-summary"><h2>${self?'영역별 O 개수':'영역별 정답 수'}</h2><ul>${r.domains.map(d=>`<li><span>${esc(d.label)}</span><b>${d.correct} / ${d.total}</b></li>`).join('')}</ul></section><section aria-labelledby="item-results-title"><h2 id="item-results-title">문항별 결과</h2><div class="result-filters" role="group" aria-label="볼 문항"><button data-result-filter="all" aria-pressed="true">전체</button><button data-result-filter="wrong" aria-pressed="false">${self?'X 문항':'오답'}</button><button data-result-filter="blank" aria-pressed="false">${self?'미확인':'미응시'}</button></div><ol class="result-items">${r.items.map(i=>`<li data-state="${esc(i.state)}"><b>${i.number}번</b><span class="result-state state-${esc(i.state)}">${esc(status[i.state]||'확인 필요')}</span><div><span>${esc(i.majorUnit)}</span><p>${esc(i.detailType)}</p>${reviewItem(i)}</div></li>`).join('')}</ol><p id="result-empty" hidden>해당하는 문항이 없습니다.</p></section>`;
