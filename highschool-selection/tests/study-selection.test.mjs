@@ -5,6 +5,7 @@ import { downloadStudyAsset, studyAssetLimit, studyAssetPath, studyBucket } from
 import { buildRelease, validateStudyFamily } from '../scripts/build-protected-study-release.mjs';
 import { publicExam } from '../../supabase/functions/highselect-exams/core.mjs';
 import { createHash } from 'node:crypto';
+import { stageStudyStorage } from '../scripts/upload-protected-study-assets.mjs';
 
 const exam = { id: 'round-a', version: 'v2', title: '1회', programId: 'DP' };
 const second = { id: 'round-b', version: 'v1', title: '2회', programId: 'DP' };
@@ -112,4 +113,48 @@ test('study JSON uses its dedicated private bucket and verifies the downloaded b
   assert.equal(downloads.length, 1);
   response = new Blob([Buffer.alloc(bytes.length)]);
   await assert.rejects(downloadStudyAsset(db, exam.id, file), /page_integrity/);
+});
+
+
+test('study upload resumes by verifying existing objects and rejects corruption without replacing objects', async () => {
+  const make = (examId, text) => {
+    const bytes = Buffer.from(text);
+    const digest = createHash('sha256').update(bytes).digest('hex');
+    return {
+      entry: { examId, approved: true, asset: { sha256: digest, bytes: bytes.length } },
+      path: studyAssetPath(examId, digest), bytes,
+    };
+  };
+  const a = make('round-a', '{"one":1}');
+  const b = make('round-b', '{"two":2}');
+  const local = new Map([[a.path, a.bytes], [b.path, b.bytes]]);
+  const stored = new Map([[a.path, a.bytes]]);
+  let uploads = 0;
+  const request = async (route, init = {}) => {
+    if (route === '/bucket/' + studyBucket) return Response.json({
+      id: studyBucket, public: false, file_size_limit: studyAssetLimit, allowed_mime_types: ['application/json'],
+    });
+    if (init.method === 'POST') {
+      assert.equal(init.headers['x-upsert'], 'false');
+      assert.equal(init.headers['Content-Type'], 'application/json');
+      assert.equal(route, '/object/' + studyBucket + '/' + b.path);
+      uploads++;
+      // A concurrent uploader won. The readback must still match the expected hash.
+      stored.set(b.path, init.body);
+      return Response.json({ code: 'KeyAlreadyExists' }, { status: 409 });
+    }
+    const prefix = '/object/authenticated/' + studyBucket + '/';
+    assert(route.startsWith(prefix));
+    const bytes = stored.get(route.slice(prefix.length));
+    return bytes ? new Response(bytes) : Response.json({ statusCode: '404' }, { status: 400 });
+  };
+
+  const entries = [a.entry, b.entry];
+  const openLocal = async path => local.get(path);
+  assert.deepEqual(await stageStudyStorage(entries, openLocal, request), { verified: 2, uploaded: 0 });
+  assert.equal(uploads, 1);
+  assert.deepEqual(await stageStudyStorage(entries, openLocal, request, { verifyOnly: true }), { verified: 2, uploaded: 0 });
+  stored.set(a.path, Buffer.alloc(a.bytes.length));
+  await assert.rejects(stageStudyStorage(entries, openLocal, request), /checksum differs/);
+  assert.equal(uploads, 1);
 });
