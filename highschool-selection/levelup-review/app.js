@@ -29,7 +29,7 @@
     le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', times: '×', div: '÷',
     cdot: '·', angle: '∠', circ: '°', cdots: '⋯', ldots: '…', star: '⋆', parallel: '∥',
     perp: '⊥', pm: '±', in: '∈', pi: 'π', theta: 'θ', alpha: 'α', beta: 'β', omega: 'ω', ell: 'ℓ',
-    triangle: '△', square: '□', cong: '≅', equiv: '≡', to: '→', mid: '∣', prime: '′',
+    triangle: '△', square: '□', cong: '≅', equiv: '≡', sim: '∼', to: '→', mid: '∣', prime: '′',
     cos: 'cos ', sin: 'sin ', tan: 'tan ', det: 'det ', deg: 'deg ', max: 'max ', min: 'min ',
     left: '', right: '', displaystyle: '', quad: '  ',
   };
@@ -48,6 +48,9 @@
       if (token === '\\' && [' ', ',', ';', '!'].includes(tokens[position])) {
         const space = tokens[position++];
         return space === '!' ? '' : ' ';
+      }
+      if (token === '\\' && ['{', '}', '%', '_', '#', '&'].includes(tokens[position])) {
+        return esc(tokens[position++]);
       }
       if (token === '{') {
         const content = sequence('}');
