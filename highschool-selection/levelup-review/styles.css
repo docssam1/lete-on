@@ -34,6 +34,10 @@
 .stack-figure .stack-cell, .stack-figure .extra-cell { fill: #e5f1e8; stroke: #335648; stroke-width: 1; }
 .stack-figure .extra-cell { fill: #f1c57a; }
 .stack-figure .board-traces { stroke-width: 2; stroke-dasharray: 1000; }
+.expression-stack { max-width: 330px; }
+.expression-stack .expression-cell { fill: #fff; stroke: #536459; stroke-width: 1; }
+.expression-stack .revealed-cell { fill: #e5f1e8; }
+.expression-stack text { font-size: 16px; }
 .study-modes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
 .study-modes a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 15px; background: white; border: 1px solid #a8c4b5; border-radius: 8px; text-decoration: none; color: var(--deep); font-weight: 750; }
 .study-modes [aria-current="page"] { background: var(--deep); color: white; border-color: var(--deep); }
@@ -42,3 +46,36 @@
 .study-summary p { margin: 5px 0; }
 .exam-card summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 750; color: var(--deep); }
 [data-study-status] { color: var(--deep); }
+
+#study-print { display: none; }
+.study-print-actions { padding-top: 14px; margin-top: 18px; border-top: 1px solid var(--line); }
+@page study-worksheet { size: A4; margin: 16mm 15mm; }
+@media print {
+  html:has(#study-print:not([hidden])), body:has(#study-print:not([hidden])) { background: white; }
+  body:has(#study-print:not([hidden])) > :not(#study-print) { display: none; }
+  #study-print:not([hidden]) {
+    display: block; page: study-worksheet; color: #17251e;
+    font: 11pt/1.7 "AppleMyungjo", "Noto Serif CJK KR", "Nanum Myeongjo", serif;
+  }
+  .printed-heading { border-bottom: 1pt solid #263b2e; padding-bottom: 5mm; margin-bottom: 7mm; }
+  .printed-heading b { font: 700 10pt/1.2 system-ui, sans-serif; }
+  .printed-heading h1 { font: 750 22pt/1.2 system-ui, sans-serif; margin: 2mm 0; }
+  .printed-heading p { margin: 0; }
+  .print-questions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8mm; }
+  .print-questions.wide { grid-template-columns: minmax(0, 1fr); gap: 6mm; }
+  .print-question { break-inside: avoid; min-width: 0; }
+  .print-questions:not(.solutions) .print-question { display: flex; flex-direction: column; }
+  .print-question h2 { margin: 0 0 3mm; font: 700 12pt/1.4 system-ui, sans-serif; }
+  .printed-prompt { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .print-question .review-figure { width: 80mm; max-width: 100%; margin: 2mm auto; }
+  .print-question .review-figure svg { max-height: 40mm; }
+  .print-question .board-traces { animation: none; }
+  .work-area { flex: 1; min-height: 94mm; border-bottom: 0.6pt solid #a2aca4; }
+  .wide .work-area { min-height: 26mm; }
+  .printed-solution { display: grid; grid-template-columns: minmax(0, 67mm) minmax(0, 1fr); gap: 6mm; align-items: start; }
+  .printed-solution .review-figure svg { max-height: 43mm; }
+  .printed-steps { padding-inline-start: 6mm; margin: 2mm 0; font-size: 10pt; line-height: 1.4; }
+  .printed-steps li { margin-bottom: 1.2mm; break-inside: avoid; }
+  .printed-steps p { margin: 0; }
+  .printed-answer { margin: 3mm 0 0; border-top: 0.6pt solid #a2aca4; padding-top: 2mm; }
+}
