@@ -1,30 +1,37 @@
 import assert from 'node:assert/strict';
 import {runWithStudents} from './live-smoke.mjs';
 
-await runWithStudents(async ({origin,token,sample})=>{
+for (const [exam, number] of [['sh-selection-r01',26],['dp-11-s-transfer-r03',30]]) {
+ await runWithStudents(async ({origin,token,sample})=>{
+  assert.equal(sample.id,exam);
   const base='https://fgahqumaldheqettmvqg.supabase.co/functions/v1/';
-  const headers={Origin:origin, Authorization:'Bearer '+token,
+  const headers={Origin:origin,Authorization:'Bearer '+token,
     apikey:'sb_publishable_OsjJG92BLMaZrc2jTClt0g_ecdTtf_I','Content-Type':'application/json'};
   const responses=Array(sample.questionCount).fill('');
-  for(const n of [2,46])responses[n-1]='X';
-  const made=await fetch(base+'highselect-exams?'+new URLSearchParams({action:'submit',exam:sample.id}),{
+  responses[number-1]='X';
+  const made=await fetch(base+'highselect-exams?'+new URLSearchParams({action:'submit',exam}),{
     headers,method:'POST',body:JSON.stringify({version:sample.version,method:'self-check',responses}),
   });
   assert.equal(made.status,201);
   const saved=await made.json();
-  for(const n of [2,46]){
-    const expected=n===2?['3가지','4가지','6가지']:['=3','=1','=-2'];
-    const found=await fetch(base+'highselect-catalog?'+new URLSearchParams({action:'study',exam:sample.id,attempt:saved.id,number:n}),
-      {headers});
-    assert.equal(found.status,200);
-    const {family}=await found.json();
-    for(const [i,key] of ['original','twin','transfer'].entries()){
-      const board=family[key].board.frames;
-      const final=board.at(-1).write.join(' ');
-      assert(final.includes(expected[i]));
-      assert(!board.some(frame=>frame.write.some(line=>line.startsWith('그림:'))));
-      if(n===46)assert.equal(family[key].figure.paths.filter(path=>path.mark).length,[9,14,20][i]);
-    }
+  const call=async (parameters={})=>{
+   const found=await fetch(base+'highselect-catalog?'+new URLSearchParams({action:'study',exam,number,...parameters}),{headers});
+   assert.equal(found.status,200);
+   return (await found.json()).family;
+  };
+  const direct=await call();
+  assert.deepEqual(await call({attempt:saved.id}),direct);
+  for (const key of ['original','twin','transfer']){
+   const {figure,board}=direct[key];
+   if(figure.kind==='source_image'){
+    assert.equal(board.frames.length,4);
+    assert.equal(figure.highlights.filter(row=>row.stroke==='area').length,2);
+    assert.equal(figure.highlights.filter(row=>typeof row.text==='string').length,5);
+   } else {
+    assert.equal(figure.kind,'axes_rectangle');
+    assert(Number.isFinite(figure.y1)&&Number.isFinite(figure.y2)&&figure.y1>figure.y2);
+   }
   }
-  console.log('Verified the six corrected explanations from saved wrong-answer review.');
-},'wm-middle21-basic-mixed-r03');
+ },exam);
+}
+console.log('Verified released boards from direct study and saved wrong answers.');

@@ -13,15 +13,16 @@ const live=read('public-before.json');
 const path='supabase/functions/highselect-catalog/study-private.json';
 const catalog=read('before/'+path);
 const request=productionStorage(process.env.HIGHSELECT_STUDY_STORAGE_KEY);
-const target='wm-middle21-basic-mixed-r03';
-const validSet=list=>list.length===2&&list.every(r=>r.examId===target)&&list.map(x=>x.number).sort((a,b)=>a-b).join(',')==='2,46';
+const expected=['dp-11-s-transfer-r03:30','sh-selection-r01:26'];
+const validSet=list=> Array.isArray(list)&&list.length===expected.length&&
+ list.map(row=>row.examId+':'+row.number).sort().every((key,index)=>key===expected[index]);
 assert(validSet(payload.checks) && validSet(payload.previous));
 assert.equal(payload.pack.exams.length,2);
 const {study,assets}=buildRelease(live,payload.pack,payload.checks,[]);
 assert.equal(assets.size,2);
 const updated=new Map();
 for(const row of study.exams){
- const prior=payload.previous.find(p=>p.number===row.original.number);
+ const prior=payload.previous.find(p=>p.examId===row.examId&&p.number===row.original.number);
  const prev=catalog.exams.find(p=>p.examId===row.examId&&p.original.number===row.original.number);
  assert(prev.approved && prev.asset.sha256===prior.sha256 && prev.version===prior.version && row.version===prior.version);
  const oldPath=studyAssetPath(row.examId,prev.asset.sha256);
