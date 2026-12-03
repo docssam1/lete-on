@@ -2,7 +2,7 @@
   "use strict";
 
   const { HSE_CURRICULUM: curriculum, HSE_GENERATORS: generators,
-    HSE_ILPUM_41_DATA: source, HSE_ILPUM_41_FIXED: fixed = [] } = window;
+    HSE_ILPUM_41_DATA: source, HSE_ILPUM_41_FIXED: fixed = [], HSE_ILPUM_41_SOLVED: solved = [] } = window;
   const semester = curriculum?.semesters.find(item => item.id === "4-1");
   if (!semester || !generators || !source || semester.units.some(unit => unit.book === "ilpum")) return;
   const sectionNames = { "개념탐구": "exploration", "예제": "example", "Mission": "mission", "확인학습": "practice" };
@@ -13,6 +13,7 @@
   const fixedById = new Map();
   const fixedForSource = new Map(fixed.filter(item => item.label)
     .map(item => [locator(item.page, item.label), item]));
+  const solvedForSource = new Map(solved.map(item => [locator(item.page, item.label), item]));
   const generatorKey = generators.generatorKey.bind(generators);
   const generate = generators.generate.bind(generators);
 
@@ -45,10 +46,12 @@
     const original = abilityTypes.get(locator(abilityPage, abilityLabel));
     if (!original) throw new Error(`일품 4-1의 실력 출처를 찾을 수 없습니다. ${abilityPage}쪽 ${abilityLabel}`);
     const type = typeSource(unitId, page, sourceItemLabel, abilityPage, original.sourceItemLabel, keyPdfPage, keyBook);
-    const replacement = fixedForSource.get(locator(page, sourceItemLabel));
-    if (replacement && keyPdfPage) {
-      return buildFixedType({ ...type, sourceMeta: { ...type.sourceMeta, matchingTypeId: original.id } }, replacement);
-    }
+    type.sourceMeta.matchingTypeId = original.id;
+    const sourceLocator = locator(page, sourceItemLabel);
+    const independentlySolved = solvedForSource.get(sourceLocator);
+    if (independentlySolved) return buildFixedType(type, independentlySolved, true);
+    const replacement = fixedForSource.get(sourceLocator);
+    if (replacement && keyPdfPage) return buildFixedType(type, replacement);
     const key = original.sourceVerified && !original.reviewLocked && generatorKey(original);
     if (keyPdfPage && key && !holdReason) linkedTypes.set(type.id, original);
     const ready = linkedTypes.has(type.id);
@@ -57,7 +60,6 @@
       name: original.name,
       label: original.label,
       difficultyBand: original.difficultyBand,
-      sourceMeta: { ...type.sourceMeta, matchingTypeId: original.id },
       ...(ready ? { copyOfTypeId: original.id, copyRelation: "same" } : {}),
       reviewLocked: !ready,
       reviewReason: holdReason || (!keyPdfPage ? "일품과 실력 원문이 일치합니다. 답지에서 이 번호의 답은 확인되지 않았습니다."
@@ -69,8 +71,9 @@
     };
   }
 
-  function buildFixedType(type, item) {
-    fixedById.set(type.id, item);
+  function buildFixedType(type, item, independentlyVerified = false) {
+    const publisherVerified = type.publisherKeyVerified;
+    fixedById.set(type.id, { item, independentlyVerified, publisherVerified });
     return {
       ...type,
       name: item.name,
@@ -80,6 +83,7 @@
       generationMode: "fixed-verified-pool",
       verifiedVariantCount: 1,
       sameForAllDifficulties: true,
+      ...(independentlyVerified ? { independentAnswerVerified: true } : {}),
       answerVisualRequired: Boolean(item.answerVisual),
       answerVisualStatus: item.answerVisual ? "verified" : ""
     };
@@ -118,13 +122,14 @@
   };
   generators.generate = (type, ...args) => {
     if (type?.book !== "ilpum") return generate(type, ...args);
-    const item = fixedById.get(type.id);
-    if (item) {
+    const fixedEntry = fixedById.get(type.id);
+    if (fixedEntry) {
+      const { item, independentlyVerified, publisherVerified } = fixedEntry;
       return {
         prompt: item.prompt,
         answer: item.answer,
         solution: item.solution,
-        ...(item.answerVisual ? { answerVisual: item.answerVisual, answerKeyVisual: true } : {}),
+        ...(item.answerVisual ? { answerVisual: item.answerVisual, answerKeyVisual: true, automaticGrading: false } : {}),
         typeId: type.id,
         sourceItemId: type.sourceItemId,
         generator: fixedGenerator,
@@ -135,8 +140,9 @@
         difficulty: "일품 기준",
         sourceStructurePreserved: true,
         sourceExact: false,
-        publisherAnswerVerified: true,
-        officialAnswerVerified: true
+        publisherAnswerVerified: publisherVerified,
+        officialAnswerVerified: publisherVerified,
+        ...(independentlyVerified ? { independentAnswerVerified: true } : {})
       };
     }
     const original = linkedTypes.get(type.id);
