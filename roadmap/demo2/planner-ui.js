@@ -643,7 +643,7 @@ function reportContext(){
  const mathScopes=Object.fromEntries(['school','deep'].map(id=>[id,{stage:stages.get(PF.stageValue(a,id)),status:prefs.statuses[id]}]));
  const preparation=fields.internationalCalendar||a.schoolCourse==='foreign'?null:{
   hwangso:answers.parentFlow?prefs.enabled.hwangso:a.hw==='1',
-  nute:prefs.enabled.nute,course:a.schoolCourse,
+  outcome:prefs.hwOutcome,nute:prefs.enabled.nute,course:a.schoolCourse,
   thinkingDone:a.thinkingStatus==='done'?prefs.actualBooks.thinking:''
  };
  return {preparation,academyLines,mathScopes,referenceOnly,practice:window.PlannerUnitPlanner?.report?.(answers),...reportAssessment(comparison,a,fields),name:$('name')?.value.trim()||'우리 아이',grade,age:Number(a.age)||null,fields,now:standard.now,mode:roadmapMode,current,lanes,sequential:core?false:custom?custom.d.s.cadence==='sequential'&&custom.depthSlots.length>0:standard.sequential,independentDepth:custom?custom.independentLanes.some(l=>l.id==='deep')||custom.depthSlots.some(b=>b.parallel):standard.independentDepth,graphTitle:(T.AXES.find(x=>x.id===axis)?.title||'학습')+' 진도 비교',graphHtml:graphHost.innerHTML,graphSvg:graph.match(/<svg\b[\s\S]*?<\/svg>/)?.[0]||'',academyHtml:fields.internationalCalendar?'':academyHost.innerHTML+(grade==='pre'&&window.PlannerPreschoolDetail?window.PlannerPreschoolDetail.render(preschoolDetailId,{print:true}):''),observation:G.OBSERVATIONS.find(x=>x.id===observed.observation)||null,goal,science,scienceStage:science?PlannerScienceLevels.model(science):null,questions,assumptions:[...(core?[core.assumptions,...core.warnings]:roadmapMode==='standard'?standard.assumptions:[T.scenarioNote(custom.d,custom.m),T.cadenceNote(custom.d.s)]),...evidenceNotes],scienceQuestions:science?S.questions(scienceState,sc):[],languages,languageQuestions:languageIds.flatMap(id=>L.questions(languageState,id,languageContext()).map(q=>({question:L.SUBJECTS[id]+' · '+q.q,answer:q.a}))),selectedPaths:paths.map(id=>X.paths[id]?.title||X.paths[id]?.short||id),personalityMethods:Y.methods(personalityState).map(x=>({title:x.title,method:x.method})),gender:studentProfile.gender,institute:{selected:scienceState.institute!=='none'||paths.some(id=>/^center/.test(id)),allowed:policy.allowed,label:science?.institute||'영재원 대비'},extra:!core&&custom&&custom.d.s.tempo==='gradual'?{tempo:'gradual',enabled:custom.m.enabled,adjusting:custom.m.adjusting,within:custom.within,scope:custom.range,loadTitle:custom.load,allocation:custom.d.s.allocation,meetingText:custom.meeting,followup:custom.after,catch:custom.c&&custom.m.catch?{months:custom.c.months,extraMonths:custom.c.extraMonths,target:custom.m.catch.target,course:custom.m.catch.course,dateLabel:custom.catchDate,maintenanceExtra:custom.m.catch.maintenanceExtra,baselineSessions:custom.m.catch.baselineSessions,sessionHours:custom.m.catch.sessionHours}:null}:null};
@@ -1547,6 +1547,13 @@ async function startParentStudy(){
  try{await PlannerWeeklyPlanner.startForStudy();openWeeklyCheck(true);document.body.classList.add('parent-studying');const host=$('plannerUnitChecklist');if(host&&!host.querySelector('.parent-own-learning'))host.insertAdjacentHTML('afterbegin',PF.renderLearning(answers,intakeFields()));const target=host?.querySelector('.parent-own-learning');if(target){target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start'});}globalThis.RoadmapSpeed?.ready('study_ready','.parent-own-learning');}catch(error){if(b){b.disabled=false;const p=document.createElement('p');p.setAttribute('role','alert');p.textContent=error.message;b.after(p);}}
 }
 for(const host of [$('journeyMap'),$('plannerReportContent')])host.addEventListener('change',event=>{
+ if(event.target.matches('[data-hw-outcome]')&&answers.parentFlow){
+  answers.parentFlow=PF.preferences({...answers.parentFlow,hwOutcome:event.target.value});
+  saveDraft();drawJourney();prepareReport();
+  const choice=host.querySelector('[data-hw-outcome]');
+  choice?.focus({preventScroll:true});choice?.closest('.pr-bull-outcomes')?.scrollIntoView({block:'start'});
+  return;
+ }
  const toggle=event.target.closest('[data-parent-support]');if(!toggle||!answers.parentFlow)return;
  const pref=PF.preferences(answers.parentFlow);if(!Object.hasOwn(pref.enabled,toggle.dataset.parentSupport))return;
  pref.enabled[toggle.dataset.parentSupport]=toggle.checked;answers.parentFlow=pref;syncAutomaticSupport();saveDraft();drawJourney();
