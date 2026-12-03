@@ -311,6 +311,57 @@
     </figure>`;
   }
 
+  function cellGridHtml(meta, marks) {
+    const { columns, rows } = meta;
+    if (![columns, rows].every(n => Number.isInteger(n) && n >= 1 && n <= 12)) return '';
+    const size = 26, left = 37, top = 32;
+    const w = columns * size, h = rows * size;
+    const grid = [
+      ...Array.from({ length: columns + 1 }, (_, x) => `M${left + x * size} ${top}v${h}`),
+      ...Array.from({ length: rows + 1 }, (_, y) => `M${left} ${top + y * size}h${w}`),
+    ].join(' ');
+    const blocks = (rects, style) => Array.isArray(rects) ? rects.slice(0, 8).map(rect => {
+      if (!Array.isArray(rect) || rect.length !== 4 || !rect.every(Number.isInteger)) return '';
+      const [x, y, width, height] = rect;
+      if (x < 0 || y < 0 || width < 1 || height < 1 || x + width > columns || y + height > rows) return '';
+      return `<rect class="${style}" x="${left + x * size}" y="${top + y * size}" width="${width * size}" height="${height * size}"/>`;
+    }).join('') : '';
+    const stages = Array.isArray(meta.stages) ? meta.stages : [];
+    const current = [...marks].reverse().find(mark => stages.some(stage => stage?.mark === mark));
+    const stage = current === undefined ? null : stages.find(item => item?.mark === current);
+    const label = [`가로 ${columns}칸, 세로 ${rows}칸 모눈`, meta.givenLabel, stage?.label]
+      .filter(value => typeof value === 'string' && value.trim()).map(value => value.slice(0, 180)).join('. ');
+    return `<figure class="review-figure cell-grid"><svg viewBox="0 0 ${left + w + 12} ${top + h + 12}" role="img" aria-label="${esc(label)}">
+      <text x="${left + w / 2}" y="21">${columns}칸</text>
+      <text x="18" y="${top + h / 2 + 4}">${rows}칸</text>
+      <path class="cell-grid-lines" d="${grid}"/>
+      ${blocks(meta.given, 'cell-grid-given')}
+      ${blocks(stage?.rectangles, 'cell-grid-step')}
+    </svg></figure>`;
+  }
+
+  function geometryHtml(meta, marks) {
+    const validPoint = p => Array.isArray(p) && p.length === 2 &&
+      p.every((value, index) => Number.isFinite(value) && value >= 0 && value <= [360, 230][index]);
+    const visible = item => item && (item.mark === undefined || marks.has(item.mark));
+    const list = values => Array.isArray(values) ? values.slice(0, 60).filter(visible) : [];
+    const paths = list(meta.paths).map(({ points, closed, dashed, mark }) => {
+      if (!Array.isArray(points) || points.length < 2 || points.length > 20 || !points.every(validPoint)) return '';
+      const path = points.map((point, i) => `${i === 0 ? 'M' : 'L'}${point.join(' ')}`).join(' ');
+      return `<path class="geometry-line${dashed ? ' is-dashed' : ''}${mark ? ' is-trace' : ''}" d="${path}${closed ? 'Z' : ''}"/>`;
+    }).join('');
+    const circles = list(meta.circles).map(({ at, r, mark }) => {
+      if (!validPoint(at) || !Number.isFinite(r) || r <= 0 || r > 120) return '';
+      return `<circle class="geometry-line${mark ? ' is-trace' : ''}" cx="${at[0]}" cy="${at[1]}" r="${r}"/>`;
+    }).join('');
+    const labels = list(meta.labels).map(({ at, text }) => validPoint(at) && typeof text === 'string' && text.length <= 30
+      ? `<text x="${at[0]}" y="${at[1]}">${esc(text)}</text>` : '').join('');
+    const label = typeof meta.label === 'string' ? esc(meta.label.slice(0, 350)) : '도형';
+    return paths || circles ? `<figure class="review-figure geometry-figure">
+      <svg viewBox="0 0 360 230" role="img" aria-label="${label}">${paths}${circles}${labels}</svg>
+    </figure>` : '';
+  }
+
   function figureHtml(meta, marks = new Set(), interactive = true) {
     if (meta?.kind === 'rectangle_growth') return rectangleGrowthHtml(meta, marks);
     if (meta?.kind === 'row_stack') return rowStackHtml(meta, marks);
@@ -320,6 +371,8 @@
     if (meta?.kind === 'proportion_graph') return proportionGraphHtml(meta, marks);
     if (meta?.kind === 'square_overlap') return squareOverlapHtml(meta, marks);
     if (meta?.kind === 'source_image') return sourceFigureHtml(meta, interactive);
+    if (meta?.kind === 'cell_grid') return cellGridHtml(meta, marks);
+    if (meta?.kind === 'geometry') return geometryHtml(meta, marks);
     if(!meta||meta.kind!=='axes_rectangle') return '';
     const allowed=['−4','−3','3','4']; if(!allowed.includes(meta.x1)||!allowed.includes(meta.x2)) return '';
     const nx=value=>Number(value.replace('−','-'));
@@ -397,6 +450,13 @@
       ${cards ? `<div class="exam-grid">${cards}</div>` : wrongMode ? '' : '<p class="empty">열 수 있는 학습 자료가 아직 없습니다.</p>'}`;
   }
 
+  function frameNoteMarkup(frame) {
+    if (typeof frame.note !== 'string' || !frame.note.trim()) return '';
+    const normalize = value => value.normalize('NFKC').replace(/\s+/g, ' ').trim();
+    const note = normalize(frame.note);
+    return frame.write.some(line => normalize(line) === note) ? '' : `<p>${mathText(frame.note)}</p>`;
+  }
+
   function boardMarkup(frames, item) {
     const steps = frames.slice(0, selected.frame);
     const traces = new Set(steps.flatMap(frame => frame.mark || []));
@@ -404,7 +464,7 @@
     const lines = steps.map((frame, index) => `
       <li class="ink-frame${index === steps.length - 1 ? ' latest' : ''}">
         ${frame.write.map((line, row) => `<div class="ink-line" style="--row:${row}">${mathText(line)}</div>`).join('')}
-        ${frame.note ? `<p>${mathText(frame.note)}</p>` : ''}
+        ${frameNoteMarkup(frame)}
       </li>`).join('');
     const complete = selected.frame === frames.length;
     return `<section class="lesson-board" aria-labelledby="board-title">
@@ -435,7 +495,7 @@
       const frames = item.board?.frames || [];
       const marks = new Set(withAnswers ? frames.flatMap(frame => frame.mark || []) : []);
       const notes = withAnswers ? `<ol class="printed-steps">${frames.map(frame =>
-        `<li><b>${frame.write.map(mathText).join('<br>')}</b>${frame.note ? `<p>${mathText(frame.note)}</p>` : ''}</li>`
+        `<li><b>${frame.write.map(mathText).join('<br>')}</b>${frameNoteMarkup(frame)}</li>`
       ).join('')}</ol><p class="printed-answer"><strong>정답</strong> ${mathText(item.answer)}</p>` : '<div class="work-area"></div>';
       const diagram = figureHtml(item.figure, marks, false);
       return `<article class="print-question">

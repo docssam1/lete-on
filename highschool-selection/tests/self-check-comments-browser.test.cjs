@@ -20,8 +20,12 @@ test('saved wrong answers and the exam library both open protected study in the 
    const exam={...samples[0],version:'ui-v1'};
    const family=number=>({
     examId:exam.id,version:exam.version,title:exam.title,approved:true,
-    original:{number,unit:'복습 예시',prompt:'3+2의 값을 구하시오.',answer:'5',board:{frames:[{write:['3+2=5']}] }},
-    twin:{prompt:'$\\dfrac{4^2}{2}-\\sqrt{4}$의 값을 구하시오.',answer:'6',board:{frames:[{write:['$\\dfrac{4^2}{2}-\\sqrt{4}$=8−2=6'],note:'거듭제곱과 제곱근을 먼저 계산합니다.'}]}},
+    original:{number,unit:'복습 예시',prompt:'3+2의 값을 구하시오.',answer:'5',
+     figure:{kind:'cell_grid',columns:3,rows:2,stages:[{mark:'pair',rectangles:[[0,0,2,1]],label:'두 칸을 표시'}]},
+     board:{frames:[{write:['3+2=5'],note:' 3+2=5 ',mark:['pair']}] }},
+    twin:{prompt:'$\\dfrac{4^2}{2}-\\sqrt{4}$의 값을 구하시오.',answer:'6',
+     figure:{kind:'geometry',label:'보조선이 있는 삼각형',paths:[{points:[[40,180],[160,60],[260,180]],closed:true},{points:[[160,60],[160,180]],mark:'height'}]},
+     board:{frames:[{write:['$\\dfrac{4^2}{2}-\\sqrt{4}$=8−2=6'],note:'거듭제곱과 제곱근을 먼저 계산합니다.',mark:['height']}]}},
     transfer:{prompt:'A=[[6,0],[0,2]]입니다.\\n위쪽 대각 성분에서 아래쪽 대각 성분을 뺀 값을 구하시오.',answer:'4',board:{frames:[{write:['6−2=4'],note:'같은 대각선에 놓인 성분을 비교합니다.'}]}},
    });
    const pack={exams:[family(1),family(2)]};
@@ -56,6 +60,8 @@ test('saved wrong answers and the exam library both open protected study in the 
   await page.getByRole('button',{name:'2번 · 복습 예시',exact:true}).click();
   await page.getByRole('button',{name:'판서 풀이 보기',exact:true}).click();
   await page.getByRole('heading',{name:'판서 풀이',exact:true}).waitFor();
+  assert.equal(await page.locator('.cell-grid-step').count(),1);
+  assert.equal(await page.locator('.ink-frame p').count(),0);
   await page.getByRole('button',{name:'같은 방법으로 풀기',exact:true}).click();
   await page.getByRole('button',{name:'다시 볼래요',exact:true}).click();
   await page.getByText('다시 풀 목록에 담았어요.',{exact:true}).waitFor();
@@ -91,6 +97,7 @@ test('saved wrong answers and the exam library both open protected study in the 
   await page.emulateMedia({media:'print'});
   assert.equal(await page.locator('#study-print .print-question').count(),2);
   assert.equal(await page.locator('#study-print .printed-answer').count(),0);
+  assert.equal(await page.locator('#study-print .geometry-line.is-trace').count(),0);
   assert.equal(await page.locator('#app').isVisible(),false);
   assert.deepEqual(await page.locator('#study-print .math-fraction > span').allTextContents(),['42','2']);
   assert.equal(await page.locator('#study-print .math-fraction sup').innerText(),'2');
@@ -103,6 +110,8 @@ test('saved wrong answers and the exam library both open protected study in the 
   await page.getByRole('button',{name:'정답·해설 인쇄',exact:true}).click();
   await page.emulateMedia({media:'print'});
   assert.equal(await page.locator('#study-print .printed-answer').count(),2);
+  assert.equal(await page.locator('#study-print .geometry-line.is-trace').count(),1);
+  assert.equal(await page.locator('#study-print .printed-steps p').count(),2);
   assert.match(await page.locator('#study-print').innerText(),/6−2=4/);
  } finally {
   await page.close();
