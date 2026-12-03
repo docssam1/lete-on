@@ -12,7 +12,8 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let pack;
   let academy = '';
-  const attempt = new URLSearchParams(location.hash.slice(1)).get('attempt');
+  const route = new URLSearchParams(location.hash.slice(1));
+  const attempt = route.get('attempt');
   const wrongMode = Boolean(attempt);
   const preview = !globalThis.LETE_STUDY_SOURCE;
   const backLink = preview ? '/' : wrongMode ? '../login.html#result=' + encodeURIComponent(attempt) : '../login.html#library';
@@ -478,7 +479,7 @@
           ${family.candidate ? '<p class="muted">검수용 판서</p>' : ''}
         </aside>
         <section class="content">
-          <div class="step-head"><h1 tabindex="-1">${titles[selected.kind]}</h1><span class="step-count">${selected.kind + 1} / 3</span></div>
+          <div class="step-head"><h1 tabindex="-1">${!wrongMode && selected.kind === 0 ? '문제 풀기' : titles[selected.kind]}</h1><span class="step-count">${selected.kind + 1} / 3</span></div>
           <div class="problem"><div class="problem-content"><p>${mathText(item.prompt)}</p>
             ${selected.frame ? '' : figureHtml(item.figure)}
           </div></div>
@@ -534,6 +535,34 @@
     renderItem('question');
   }
 
+  function showStudyStatus(message) {
+    const status = root.querySelector('[data-study-status]');
+    status.hidden = false;
+    status.textContent = message;
+  }
+
+  async function openStudyItem(entry, kind = 0, control) {
+    const request = ++itemRequest;
+    showStudyStatus('문항을 여는 중이에요.');
+    if (control) control.disabled = true;
+    try {
+      const { family } = await loadStudy(entry);
+      if (request !== itemRequest) return;
+      if (!family || family.id !== entry.id || family.version !== entry.version) throw new Error('invalid study item');
+      selected.family = family;
+      showQuestion(questionKinds[kind] ? kind : 0);
+    } catch {
+      if (request !== itemRequest) return;
+      showStudyStatus('문항을 열지 못했어요. 다시 선택해 주세요.');
+      if (control) {
+        control.disabled = false;
+        control.focus();
+      }
+    } finally {
+      if (control) control.disabled = false;
+    }
+  }
+
   root.addEventListener('change', event => {
     if (event.target.id !== 'academy-filter') return;
     academy = event.target.value;
@@ -552,26 +581,7 @@
     }
     if (action.startsWith('open:')) {
       const entry = pack.exams.find(family => family.id === action.slice(5));
-      if (!entry) return;
-      const request = ++itemRequest;
-      const kind = Number(control.dataset.kind || 0);
-      const status = root.querySelector('[data-study-status]');
-      status.hidden = false;
-      status.textContent = '문항을 여는 중이에요.';
-      control.disabled = true;
-      try {
-        const { family } = await loadStudy(entry);
-        if (request !== itemRequest) return;
-        if (!family || family.id !== entry.id || family.version !== entry.version) throw new Error('invalid study item');
-        selected.family = family;
-        showQuestion(questionKinds[kind] ? kind : 0);
-      } catch {
-        if (request !== itemRequest) return;
-        status.textContent = '문항을 열지 못했어요. 다시 선택해 주세요.';
-        control.focus();
-      } finally {
-        control.disabled = false;
-      }
+      if (entry) await openStudyItem(entry, Number(control.dataset.kind || 0), control);
       return;
     }
     if (!selected.family) return;
@@ -668,6 +678,12 @@
     .then(data => {
       pack = data;
       renderHome();
+      if (wrongMode && route.has('number')) {
+        const number = Number(route.get('number'));
+        const entry = pack.exams.find(family => family.original.number === number);
+        if (entry) return openStudyItem(entry);
+        if (pack.review?.unavailable.includes(number)) showStudyStatus(number + '번 판서를 준비 중이에요.');
+      }
     })
     .catch(error => {
       root.innerHTML = `<div class="empty"><strong>${error.code === 'login_required' ? '입장 시간이 지났어요.' : '학습 자료를 열지 못했어요.'}</strong>
