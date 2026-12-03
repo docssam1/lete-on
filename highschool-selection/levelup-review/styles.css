@@ -81,6 +81,15 @@
 .source-figure { text-align: center; }
 .source-figure img { display: block; width: 100%; height: auto; max-height: 240px; object-fit: contain; margin-inline: auto; }
 .source-figure .button { margin-top: 8px; }
+.cell-grid { max-width: 360px; }
+.cell-grid .cell-grid-lines { fill: none; stroke: #64766b; stroke-width: 1; }
+.cell-grid .cell-grid-given { fill: #dce9e0; fill-opacity: .62; stroke: #416b55; stroke-width: 1.4; }
+.cell-grid .cell-grid-step { fill: #dfb36b; fill-opacity: .26; stroke: #854219; stroke-width: 1.65; }
+.geometry-figure { max-width: 390px; }
+.geometry-figure .geometry-line { fill: none; stroke: #33483c; stroke-width: 1.5; }
+.geometry-figure .geometry-line.is-dashed { stroke-dasharray: 4 3; stroke-width: 1.15; }
+.geometry-figure .geometry-line.is-trace { stroke: #8e431c; stroke-width: 2; }
+.geometry-figure text { stroke: white; stroke-width: 3px; paint-order: stroke; }
 #study-figure-dialog { width: min(94vw, 750px); max-height: 90dvh; padding: 10px; border: 1px solid var(--line);
   border-radius: 12px; color: inherit; background: white; }
 #study-figure-dialog::backdrop { background: rgb(16 35 26 / 66%); }
