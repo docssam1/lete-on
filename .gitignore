@@ -70,4 +70,4 @@ clone-ref/
 sm/data/*.local.json
 
 # Protected study metadata is staged outside Git.
-/supabase/functions/highselect-study/study-private.json
+/supabase/functions/highselect-catalog/study-private.json
