@@ -21,7 +21,7 @@ test('saved wrong answers and the exam library both open protected study in the 
     examId:exam.id,version:exam.version,title:exam.title,approved:true,
     original:{number,unit:'복습 예시',prompt:'3+2의 값을 구하시오.',answer:'5',board:{frames:[{write:['3+2=5']}] }},
     twin:{prompt:'$\\dfrac{4^2}{2}-\\sqrt{4}$의 값을 구하시오.',answer:'6',board:{frames:[{write:['$\\dfrac{4^2}{2}-\\sqrt{4}$=8−2=6'],note:'거듭제곱과 제곱근을 먼저 계산합니다.'}]}},
-    transfer:{prompt:'어떤 수에 2를 더하면 6입니다. 그 수를 구하시오.',answer:'4',board:{frames:[{write:['6−2=4'],note:'더한 값을 되돌립니다.'}]}},
+    transfer:{prompt:'A=[[6,0],[0,2]]입니다.\\n위쪽 대각 성분에서 아래쪽 대각 성분을 뺀 값을 구하시오.',answer:'4',board:{frames:[{write:['6−2=4'],note:'같은 대각선에 놓인 성분을 비교합니다.'}]}},
    });
    const pack={exams:[family(1),family(2)]};
    const report=query.has('attempt')?state.attempts[0].report:null;
@@ -45,11 +45,22 @@ test('saved wrong answers and the exam library both open protected study in the 
   await page.getByRole('button',{name:'2번 · 복습 예시',exact:true}).click();
   await page.getByRole('button',{name:'판서 풀이 보기',exact:true}).click();
   await page.getByRole('heading',{name:'판서 풀이',exact:true}).waitFor();
+  await page.getByRole('button',{name:'같은 방법으로 풀기',exact:true}).click();
+  await page.getByRole('button',{name:'다시 볼래요',exact:true}).click();
+  await page.getByText('다시 풀 목록에 담았어요.',{exact:true}).waitFor();
   await page.getByRole('button',{name:'오답 목록',exact:true}).click();
+  await page.getByText('다시 풀 문제 1개',{exact:true}).waitFor();
   await page.getByRole('link',{name:'응시 결과로',exact:true}).click();
   await page.locator('#report-view:not([hidden])').waitFor();
   await page.locator('#report-library').click();
   await page.getByRole('link',{name:'바로 학습',exact:true}).click();
+  await page.getByText('다시 풀 문제 1개',{exact:true}).click();
+  await page.getByRole('button',{name:'같은 방법 문제',exact:true}).click();
+  await page.getByRole('heading',{name:'같은 방법으로 풀기',exact:true}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'다시 볼래요 ✓',exact:true}).getAttribute('aria-pressed'),'true');
+  await page.getByRole('button',{name:'이해했어요',exact:true}).click();
+  await page.getByRole('button',{name:'학습 목록',exact:true}).click();
+  assert.equal(await page.locator('.study-queue').count(),0);
   await page.getByText('문항 2개 보기',{exact:true}).click();
   await page.getByRole('button',{name:'1번 · 복습 예시',exact:true}).waitFor();
   assert.equal(await page.getByRole('button',{name:'2번 · 복습 예시',exact:true}).count(),1);
@@ -63,6 +74,8 @@ test('saved wrong answers and the exam library both open protected study in the 
   assert.deepEqual(await page.locator('#study-print .math-fraction > span').allTextContents(),['42','2']);
   assert.equal(await page.locator('#study-print .math-fraction sup').innerText(),'2');
   assert.equal(await page.locator('#study-print .math-radical > span').innerText(),'4');
+  assert.deepEqual(await page.locator('#study-print .math-matrix .math-inline').allTextContents(),['6','0','0','2']);
+  assert.doesNotMatch(await page.locator('#study-print .printed-prompt').nth(1).innerText(),/\\n|\[\[/);
   assert.doesNotMatch(await page.locator('#study-print').innerText(),/\$|dfrac|sqrt/);
   await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
   await page.emulateMedia({media:'screen'});

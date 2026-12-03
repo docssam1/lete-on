@@ -52,6 +52,7 @@
       }
       if (token === '\\sqrt') return '<span class="math-radical">√<span>' + argument() + '</span></span>';
       if (token === '\\bar' || token === '\\overline') return '<span class="math-overline">' + argument() + '</span>';
+      if (token === '\\mathrm' || token === '\\text') return argument();
       const name = token.slice(1);
       return esc(token.startsWith('\\') && Object.hasOwn(mathSymbols, name) ? mathSymbols[name] : token === '-' ? '−' : token);
     }
@@ -63,22 +64,32 @@
     return '<span class="math-inline">' + sequence() + '</span>';
   }
 
+  function formatMatrix(segment) {
+    const rawRows = segment.startsWith('[')
+      ? [...segment.matchAll(/\[([^\[\]]+)\]/g)].map(match => match[1].split(','))
+      : segment.slice('\\begin{pmatrix}'.length, -'\\end{pmatrix}'.length)
+        .split('\\\\').map(row => row.split('&'));
+    const rows = rawRows.map(row => row.map(cell => cell.trim()));
+    if (!rows.length || rows.length > 5 || rows[0].length > 5 ||
+        rows.some(row => row.length !== rows[0].length || row.some(cell => !cell))) return esc(segment);
+    return `<span class="math-matrix" role="group" aria-label="행렬">
+      ${rows.map(row => `<span class="matrix-row">${row.map(cell => inlineMath(cell)).join('')}</span>`).join('')}
+    </span>`;
+  }
+
   function mathText(value) {
-    const block = /(\\begin\{pmatrix\}[\s\S]+?\\end\{pmatrix\}|\\begin\{aligned\}[\s\S]+?\\end\{aligned\})/;
-    return String(value).split(block).map((segment, index) => {
+    const block = /(\\begin\{pmatrix\}[\s\S]+?\\end\{pmatrix\}|\\begin\{aligned\}[\s\S]+?\\end\{aligned\}|\[\s*\[[^\[\]\n]+\](?:\s*,\s*\[[^\[\]\n]+\])+\s*\])/;
+    return String(value).replace(/\\n(?![a-z])/gi, '\n').split(block).map((segment, index) => {
       if (index % 2) {
         if (segment.startsWith('\\begin{aligned}')) {
           const rows = segment.slice('\\begin{aligned}'.length, -'\\end{aligned}'.length)
             .split(/\\\\(?:\[[\d.]+em\])?/).map(row => row.replace(/^\s*&/, '').trim());
           return `<span class="math-display">${rows.map(inlineMath).join('')}</span>`;
         }
-        const rows = segment.slice('\\begin{pmatrix}'.length, -'\\end{pmatrix}'.length)
-          .split('\\\\').map(row => row.trim().split('&').map(cell => cell.trim()));
-        if (rows.length > 5 || rows[0].length > 5 || rows.some(row =>
-          row.length !== rows[0].length || row.some(cell => !cell))) return esc(segment);
-        return `<span class="math-matrix" role="group" aria-label="행렬">
-          ${rows.map(row => `<span class="matrix-row">${row.map(cell => inlineMath(cell)).join('')}</span>`).join('')}
-        </span>`;
+        return formatMatrix(segment);
+      }
+      if (!segment.includes('$') && /\\(?:dfrac|tfrac|frac|sqrt|mathrm|text)\b/.test(segment)) {
+        return inlineMath(segment);
       }
       return segment.split(/\$([^$\n]+)\$/).map((part, group) => group % 2 ? inlineMath(part) : esc(
         part.replace(/\\bar\s*(?:\{([a-z])\}|([a-z]))/gi, (_, braced, letter) => (braced || letter) + '\u0304')
@@ -89,15 +100,17 @@
   const button = (label, action, style = '', attributes = '') =>
     `<button type="button" class="button ${style}" data-action="${action}" ${attributes}>${label}</button>`;
 
-  function readMarks(id) {
-    try { return JSON.parse(sessionStorage.getItem(`lete-review:${pack.sessionKey || 'preview'}:${id}`) || '{}'); }
+  const markKey = family => JSON.stringify([pack.sessionKey || 'preview', family.id, family.version]);
+
+  function readMarks(family) {
+    try { return JSON.parse(sessionStorage.getItem(`lete-review:${markKey(family)}`) || '{}') || {}; }
     catch { return {}; }
   }
 
-  function saveMark(id, kind, mark) {
+  function saveMark(family, kind, mark) {
     try {
-      const saved = readMarks(id);
-      sessionStorage.setItem(`lete-review:${pack.sessionKey || 'preview'}:${id}`, JSON.stringify({ ...saved, [kind]: mark }));
+      const saved = readMarks(family);
+      sessionStorage.setItem(`lete-review:${markKey(family)}`, JSON.stringify({ ...saved, [kind]: mark }));
     } catch {
       return false;
     }
@@ -360,9 +373,24 @@
       <p>${review.count ? `오답 ${esc(review.count)}문항 · 판서 ${pack.exams.length}문항` : '오답이 없습니다. 바로 학습에서 다른 문항을 풀어 보세요.'}</p>
       ${review.unavailable.length ? `<p>판서 준비 중 · ${review.unavailable.map(number => esc(number) + '번').join(', ')}</p>` : ''}
     </section>` : '';
+    const markedProblems = pack.exams.flatMap(family => {
+      const marks = readMarks(family);
+      return questionKinds.slice(1).flatMap((kind,index) => marks[kind] === 'review'
+        ? [{ family, index: index + 1 }]
+        : []);
+    });
+    const queue = markedProblems.length ? `<details class="study-queue">
+      <summary>다시 풀 문제 ${markedProblems.length}개</summary>
+      <ul>${markedProblems.map(({family,index}) => `<li>
+        <span>${esc(family.title)} · ${esc(family.original.number)}번</span>
+        ${button(index === 1 ? '같은 방법 문제' : '조건을 바꾼 문제', `open:${esc(family.id)}`, 'secondary',
+          `data-kind="${index}"`)}
+      </li>`).join('')}</ul>
+    </details>` : '';
     root.innerHTML = `<h1 class="page-title" tabindex="-1">${wrongMode ? '오답 복습' : '바로 학습'}</h1>
       ${entries}
       ${wrongMode ? summary : '<p class="sub">회차와 문항을 골라 판서로 공부하세요.</p>'}
+      ${queue}
       ${wrongMode ? '' : filters}
       <p data-study-status role="status" hidden></p>
       ${cards ? `<div class="exam-grid">${cards}</div>` : wrongMode ? '' : '<p class="empty">열 수 있는 학습 자료가 아직 없습니다.</p>'}`;
@@ -375,7 +403,7 @@
     const lines = steps.map((frame, index) => `
       <li class="ink-frame${index === steps.length - 1 ? ' latest' : ''}">
         ${frame.write.map((line, row) => `<div class="ink-line" style="--row:${row}">${mathText(line)}</div>`).join('')}
-        ${frame.note ? `<p>${esc(frame.note)}</p>` : ''}
+        ${frame.note ? `<p>${mathText(frame.note)}</p>` : ''}
       </li>`).join('');
     const complete = selected.frame === frames.length;
     return `<section class="lesson-board" aria-labelledby="board-title">
@@ -406,7 +434,7 @@
       const frames = item.board?.frames || [];
       const marks = new Set(withAnswers ? frames.flatMap(frame => frame.mark || []) : []);
       const notes = withAnswers ? `<ol class="printed-steps">${frames.map(frame =>
-        `<li><b>${frame.write.map(mathText).join('<br>')}</b>${frame.note ? `<p>${esc(frame.note)}</p>` : ''}</li>`
+        `<li><b>${frame.write.map(mathText).join('<br>')}</b>${frame.note ? `<p>${mathText(frame.note)}</p>` : ''}</li>`
       ).join('')}</ol><p class="printed-answer"><strong>정답</strong> ${mathText(item.answer)}</p>` : '<div class="work-area"></div>';
       const diagram = figureHtml(item.figure, marks, false);
       return `<article class="print-question">
@@ -435,7 +463,7 @@
     const item = family[kind];
     const hints = item.hints || (item.hint ? [item.hint] : []);
     const frames = item.board?.frames || [];
-    const mark = readMarks(family.id)[kind];
+    const mark = readMarks(family)[kind];
     const markers = selected.kind ? `<div class="status-row" aria-label="복습 표시">
       ${button(mark === 'understood' ? '이해했어요 ✓' : '이해했어요', 'understood', 'secondary', `aria-pressed="${mark === 'understood'}"`)}
       ${button(mark === 'review' ? '다시 볼래요 ✓' : '다시 볼래요', 'review', 'ghost', `aria-pressed="${mark === 'review'}"`)}
@@ -458,7 +486,7 @@
             ${selected.hints < hints.length ? button(selected.hints ? '힌트 하나 더' : '힌트 보기', 'hint', 'ghost') : ''}
             ${!selected.frame && frames.length ? button('판서 풀이 보기', 'board-next', 'secondary') : ''}
           </div>
-          ${selected.hints ? `<ol class="revealed">${hints.slice(0, selected.hints).map(hint => `<li>${esc(hint)}</li>`).join('')}</ol>` : ''}
+          ${selected.hints ? `<ol class="revealed">${hints.slice(0, selected.hints).map(hint => `<li>${mathText(hint)}</li>`).join('')}</ol>` : ''}
           ${selected.frame ? boardMarkup(frames, item) : ''}
           ${markers}
           <div class="footer-actions">
@@ -526,6 +554,7 @@
       const entry = pack.exams.find(family => family.id === action.slice(5));
       if (!entry) return;
       const request = ++itemRequest;
+      const kind = Number(control.dataset.kind || 0);
       const status = root.querySelector('[data-study-status]');
       status.hidden = false;
       status.textContent = '문항을 여는 중이에요.';
@@ -535,7 +564,7 @@
         if (request !== itemRequest) return;
         if (!family || family.id !== entry.id || family.version !== entry.version) throw new Error('invalid study item');
         selected.family = family;
-        showQuestion(0);
+        showQuestion(questionKinds[kind] ? kind : 0);
       } catch {
         if (request !== itemRequest) return;
         status.textContent = '문항을 열지 못했어요. 다시 선택해 주세요.';
@@ -588,9 +617,11 @@
     } else if (action === 'hint') {
       selected.hints += 1;
     } else if (action === 'understood' || action === 'review') {
-      const saved = saveMark(selected.family.id, questionKinds[selected.kind], action);
+      const saved = saveMark(selected.family, questionKinds[selected.kind], action);
       renderItem(action);
-      if (!saved) root.querySelector('[data-review-message]').textContent = '복습 표시를 저장하지 못했어요.';
+      const status = root.querySelector('[data-review-message]');
+      if (!saved) status.textContent = '복습 표시를 저장하지 못했어요.';
+      else if (action === 'review') status.textContent = '다시 풀 목록에 담았어요.';
       return;
     }
     renderItem(action === 'board-next' && !selected.playing ? 'board-next' : action);
