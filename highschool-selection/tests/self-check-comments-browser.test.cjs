@@ -26,7 +26,7 @@ for (const width of [320,390]) test('saved wrong answers and the exam library bo
      figure:{kind:'cell_grid',columns:3,rows:2,stages:[{mark:'pair',rectangles:[[0,0,2,1]],label:'두 칸을 표시'}]},
      board:{frames:[{write:['3+2=5'],note:' 3+2=5 ',mark:['pair']}] }},
     twin:{prompt:'$\\dfrac{4^2}{2}-\\sqrt{4}$의 값을 구하시오.',answer:'6',
-     figure:{kind:'geometry',label:'보조선이 있는 삼각형',paths:[{points:[[40,180],[160,60],[260,180]],closed:true},{points:[[160,60],[160,180]],mark:'height'}]},
+     figure:{kind:'geometry',alt:'색칠한 삼각형',paths:[{points:[[40,180],[160,60],[260,180]],closed:true,shaded:true},{points:[[160,60],[160,180]],mark:'height'}]},
      board:{frames:[{write:['$\\dfrac{4^2}{2}-\\sqrt{4}$=8−2=6'],note:'거듭제곱과 제곱근을 먼저 계산합니다.',mark:['height']}]}},
     transfer:{prompt:'A=[[6,0],[0,2]]입니다.\\n위쪽 대각 성분에서 아래쪽 대각 성분을 뺀 값이 n일 때 $\\binom{n}{2}=\\square$를 구하시오.',answer:'6',
      figure:{kind:'source_image',width:4,height:4,alt:'행렬 참고 그림',
@@ -76,6 +76,8 @@ for (const width of [320,390]) test('saved wrong answers and the exam library bo
   assert.equal(await page.locator('.cell-grid-step').count(),1);
   assert.equal(await page.locator('.ink-frame p').count(),0);
   await page.getByRole('button',{name:'같은 방법으로 풀기',exact:true}).click();
+  const triangle=page.getByRole('img',{name:'색칠한 삼각형'});
+  assert.equal(await triangle.locator('.geometry-line.is-shaded').count(),1);
   await page.getByRole('button',{name:'다시 볼래요',exact:true}).click();
   await page.getByText('다시 풀 목록에 담았어요.',{exact:true}).waitFor();
   await page.getByRole('button',{name:'오답 목록',exact:true}).click();

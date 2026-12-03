@@ -93,6 +93,7 @@
 .cell-grid .cell-grid-step { fill: #dfb36b; fill-opacity: .26; stroke: #854219; stroke-width: 1.65; }
 .geometry-figure { max-width: 390px; }
 .geometry-figure .geometry-line { fill: none; stroke: #33483c; stroke-width: 1.5; }
+.geometry-figure .geometry-line.is-shaded { fill: #d6e2da; print-color-adjust: exact; }
 .geometry-figure .geometry-line.is-dashed { stroke-dasharray: 4 3; stroke-width: 1.15; }
 .geometry-figure .geometry-line.is-trace { stroke: #8e431c; stroke-width: 2; }
 .geometry-figure text { stroke: white; stroke-width: 3px; paint-order: stroke; }
