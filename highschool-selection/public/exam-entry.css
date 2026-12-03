@@ -111,6 +111,23 @@ body{line-height:1.65}button{font-weight:600}input,select{font-size:16px}.entry-
 .diagnostic-reference .diagnostic-comparison { font-size: 13px; font-weight: 650; }
 .diagnostic-reference .diagnostic-reference-note { font-size: 13px; line-height: 1.5; }
 .diagnostic-official { display: inline-flex; align-items: center; min-height: 44px; color: #215b41; font-size: 14px; }
+.diagnostic-curriculum { margin-top: 23px; }
+.diagnostic-curriculum h2 { margin: 0 0 10px; font-size: 22px; }
+.diagnostic-curriculum h3 { margin: 0 0 10px; font-size: 17px; }
+.diagnostic-curriculum-grid { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.25fr); gap: 14px; align-items: start; }
+.diagnostic-curriculum-grid > section {
+  padding: 14px; background: #fff; border: 1px solid var(--diag-rule); border-radius: 7px;
+}
+.diagnostic-unit-breakdown table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.diagnostic-unit-breakdown th, .diagnostic-unit-breakdown td { padding: 6px 5px; border-bottom: 1px solid var(--diag-rule); font-variant-numeric: tabular-nums; }
+.diagnostic-unit-breakdown th { font-weight: 600; text-align: left; }
+.diagnostic-unit-breakdown th:not(:first-child),.diagnostic-unit-breakdown td { text-align: right; white-space: nowrap; }
+.diagnostic-unit-breakdown th small { display: block; color: var(--muted); font-size: 11px; }
+.diagnostic-unit-breakdown th strong { overflow-wrap: anywhere; line-height: 1.35; }
+.diagnostic-unit-breakdown tbody tr:last-child > * { border-bottom: 0; }
+.diagnostic-count-correct { color: #196547; }
+.diagnostic-count-wrong { color: #873b2b; }
+.diagnostic-count-blank { color: #5c685f; }
 .diagnostic-marks, .diagnostic-books { margin: 23px 0 0; }
 .diagnostic-marks h2, .diagnostic-books h2 { margin: 0 0 10px; font-size: 22px; }
 .diagnostic-mark-groups { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,340px),1fr)); gap: 14px; }
@@ -142,7 +159,7 @@ body{line-height:1.65}button{font-weight:600}input,select{font-size:16px}.entry-
 @media (max-width: 700px) {
   #report-view .report-top { align-items: flex-start; flex-direction: column; gap: 10px; margin-bottom: 14px; }
   .diagnostic-actions button { padding-inline: 10px; }
-  .diagnostic-overview,.diagnostic-plan { grid-template-columns: 1fr; gap: 14px; }
+  .diagnostic-overview,.diagnostic-plan,.diagnostic-curriculum-grid { grid-template-columns: 1fr; gap: 14px; }
   .diagnostic-overview { padding: 14px; }
   .diagnostic-plan .learning-comments, .diagnostic-books { margin-top: 12px; }
 }
@@ -169,6 +186,22 @@ body{line-height:1.65}button{font-weight:600}input,select{font-size:16px}.entry-
   .diagnostic-reference .diagnostic-cut-value { font-size: 22pt; }
   .diagnostic-reference .diagnostic-reference-note,.diagnostic-reference .diagnostic-reference-round,.diagnostic-reference .diagnostic-comparison,
   .diagnostic-area-cuts li,.diagnostic-cut-value small { font-size: 8.5pt; }
+  .diagnostic-curriculum { margin-top: 3mm; }
+  .diagnostic-curriculum[data-appendix="true"] { break-before: page; padding-top: 6mm; }
+  .diagnostic-curriculum h2 { margin: 0 0 1mm; font-size: 11pt; }
+  .diagnostic-curriculum-grid { grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 2.5mm; }
+  .diagnostic-curriculum-grid > section { padding: 2mm; }
+  .diagnostic-curriculum-grid h3 { margin: 0 0 1mm; font-size: 10pt; break-after: avoid; }
+  .diagnostic-term-breakdown,.diagnostic-unit-breakdown tr { break-inside: avoid; }
+  .diagnostic-unit-breakdown table { font-size: 8.5pt; }
+  .diagnostic-unit-breakdown th,.diagnostic-unit-breakdown td { padding: .65mm .75mm; }
+  .diagnostic-unit-breakdown th small { font-size: 7.5pt; line-height: 1.15; }
+  .diagnostic-curriculum[data-appendix="true"] .diagnostic-curriculum-grid { display: block; }
+  .diagnostic-curriculum[data-appendix="true"] .diagnostic-term-breakdown { margin-bottom: 2mm; }
+  .diagnostic-curriculum[data-appendix="true"] .diagnostic-term-breakdown .diagnostic-bars { grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 4mm; }
+  .diagnostic-curriculum[data-appendix="true"] .diagnostic-unit-breakdown th small { display: inline; margin-right: 2mm; }
+  .diagnostic-curriculum[data-appendix="true"] .diagnostic-unit-breakdown th,
+  .diagnostic-curriculum[data-appendix="true"] .diagnostic-unit-breakdown td { padding-block: .45mm; line-height: 1.2; }
   .diagnostic-marks { margin-top: 3mm; break-inside: avoid; }
   .diagnostic-mark-groups { grid-template-columns: repeat(auto-fit,minmax(min(100%,80mm),1fr)); gap: 2mm; }
   .diagnostic-mark-groups > div { padding: 1.5mm; }

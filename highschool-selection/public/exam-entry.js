@@ -304,6 +304,29 @@
     }).join('')}</ol></div>`).join('')}</div>
   </section>`;
  }
+ function diagnosticCurriculum(analysis,status){
+  if(!analysis?.semester.length)return '';
+  const columns=['correct','wrong','blank','review'].filter(key=>key!=='review'||analysis.unit.some(row=>row.review>0));
+  const bars=analysis.semester.map(row=>diagnosticBar(row,null,status)).join('');
+  const unitRows=analysis.unit.map(row=>`<tr><th scope="row"><small>${esc(row.term)}</small><strong>${esc(row.label)}</strong></th>
+    ${columns.map(key=>`<td class="diagnostic-count-${key}">${row[key]}</td>`).join('')}<td>${row.total}</td></tr>`).join('');
+  return `<section class="diagnostic-curriculum" aria-labelledby="diagnostic-curriculum-title" data-appendix="${analysis.unit.length>8||analysis.semester.length>4}">
+    <h2 id="diagnostic-curriculum-title">학년·학기·단원 분석</h2>
+    <div class="diagnostic-curriculum-grid">
+      <section class="diagnostic-term-breakdown" aria-labelledby="diagnostic-terms-title">
+        <h3 id="diagnostic-terms-title">학년·학기별 결과</h3>
+        <ul class="diagnostic-bars">${bars}</ul>
+      </section>
+      <section class="diagnostic-unit-breakdown" aria-labelledby="diagnostic-units-title">
+        <h3 id="diagnostic-units-title">단원별 결과</h3>
+        <table aria-labelledby="diagnostic-units-title">
+          <thead><tr><th scope="col">학기·단원</th>${columns.map(key=>`<th scope="col">${esc(status[key])}</th>`).join('')}<th scope="col">전체</th></tr></thead>
+          <tbody>${unitRows}</tbody>
+        </table>
+      </section>
+    </div>
+  </section>`;
+ }
  function recommendedBooks(books,priorities){
   if(!books?.length)return '';
   const units=[...new Set(priorities.map(p=>[p.evidence.semester,p.evidence.majorUnit].filter(Boolean).join(' ').trim()).filter(Boolean))];
@@ -321,7 +344,8 @@
   $('report-reopen').hidden=!r.exam.answerPageCount;
   const domains=Array.isArray(r.domains)?r.domains:[];
   const guideExam=r.exam.questionCount===r.total?r.exam:{...r.exam,questionCount:0};
-  const guide=globalThis.HIGHSELECT_DIAGNOSTIC_GUIDES?.build(guideExam,domains)||{};
+  const diagnostic=globalThis.HIGHSELECT_DIAGNOSTIC_GUIDES;
+  const guide=diagnostic?.build(guideExam,domains)||{};
   const priority=globalThis.HIGHSELECT_SELF_CHECK_COMMENTS?.build(r)?.priorities||[];
   const globalScore={label:'전체',total:r.total,correct:r.correctCount,wrong:r.wrongCount,blank:r.blankCount,review:r.reviewCount};
   const date=Date.parse(createdAt);
@@ -329,13 +353,14 @@
   const source=guide.reference;
   $('report-content').innerHTML=`<header class="diagnostic-heading"><h2>${esc(examTitle(r.exam))}</h2><p>${self?'O/X 자가채점':'자동채점'}${dateLabel?' · '+esc(dateLabel):''}</p>${studyLinks}</header>
     <section class="diagnostic-overview" aria-labelledby="diagnostic-overview-title">
-      <div class="diagnostic-score"><h3 id="diagnostic-overview-title">전체와 영역별 결과</h3>
+      <div class="diagnostic-score"><h3 id="diagnostic-overview-title">전체·영역별 분석</h3>
         <ul class="diagnostic-legend">${['correct','wrong','blank'].map(key=>`<li class="legend-${key}">${esc(status[key])}</li>`).join('')}${source?.minimum?'<li class="legend-cutline">공개 기준</li>':''}</ul>
         <ul class="diagnostic-bars">${diagnosticBar(globalScore,source?.minimum,status)}${domains.filter(d=>d.label!=='통합'||domains.length!==1).map(d=>diagnosticBar(d,source?.sections?.find(s=>s.label===d.label)?.minimum,status)).join('')}</ul>
       </div>${diagnosticReference(source,guide.officialUrl,r)}
     </section>
     ${diagnosticMarks(r.items,reviewUrl,status)}
     <div class="diagnostic-plan">${commentSection(r)}${recommendedBooks(guide.books,priority)}</div>
+    ${diagnosticCurriculum(diagnostic?.curriculum(r.items),status)}
     <section class="diagnostic-detail" aria-labelledby="item-results-title"><h2 id="item-results-title">문항별 결과</h2><div class="result-filters" role="group" aria-label="볼 문항"><button data-result-filter="all" aria-pressed="true">전체</button><button data-result-filter="wrong" aria-pressed="false">${self?'X 문항':'오답'}</button><button data-result-filter="blank" aria-pressed="false">${self?'미확인':'미응시'}</button></div><ol class="result-items">${r.items.map(i=>`<li data-state="${esc(i.state)}"><b>${i.number}번</b><span class="result-state state-${esc(i.state)}">${esc(status[i.state]||'확인 필요')}</span><div><span>${esc(i.majorUnit)}</span><p>${esc(i.detailType)}</p>${reviewItem(i)}</div></li>`).join('')}</ol><p id="result-empty" hidden>해당하는 문항이 없습니다.</p></section>`;
  }
  $('report-content').onclick=async event=>{if(await commentAction(event))return;const button=event.target.closest('[data-result-filter]');if(!button)return;const filter=button.dataset.resultFilter;for(const b of $('report-content').querySelectorAll('[data-result-filter]'))b.setAttribute('aria-pressed',String(b===button));let count=0;for(const row of $('report-content').querySelectorAll('.result-items li')){row.hidden=filter!=='all'&&row.dataset.state!==filter;if(!row.hidden)count++;}$('result-empty').hidden=count>0;};
