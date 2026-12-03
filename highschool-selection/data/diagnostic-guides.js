@@ -106,5 +106,34 @@
     };
   }
 
-  root.HIGHSELECT_DIAGNOSTIC_GUIDES = Object.freeze({ build });
+  function curriculum(items = []) {
+    const semester = new Map();
+    const unit = new Map();
+    const compare = new Intl.Collator('ko-KR', { numeric: true }).compare;
+    const states = new Set(['correct', 'wrong', 'blank', 'review']);
+    const normalize = (value, alternate) => {
+      const label = typeof value === 'string' ? value.trim() : '';
+      return label && label !== '미분류' && label !== '분류 확인 중' ? label : alternate;
+    };
+    const count = (group, key, label, term, state) => {
+      if (!group.has(key)) group.set(key, { label, term, total: 0, correct: 0, wrong: 0, blank: 0, review: 0 });
+      const row = group.get(key);
+      row.total += 1;
+      row[states.has(state) ? state : 'review'] += 1;
+    };
+    for (const item of items) {
+      const term = root.HIGHSELECT_SELF_CHECK_COMMENTS.academicTerm(item, '학기 분류 없음');
+      const name = normalize(item.majorUnit, '단원 분류 없음');
+      count(semester, term, term, term, item.state);
+      count(unit, JSON.stringify([term, name]), name, term, item.state);
+    }
+    const untitled = term => /학기 (?:분류 없음|미분류)$/.test(term);
+    const byTerm = (a,b) => Number(untitled(a.term)) - Number(untitled(b.term)) || compare(a.term,b.term);
+    return {
+      semester: [...semester.values()].sort(byTerm),
+      unit: [...unit.values()].sort((a,b) => byTerm(a,b) || compare(a.label,b.label))
+    };
+  }
+
+  root.HIGHSELECT_DIAGNOSTIC_GUIDES = Object.freeze({ build, curriculum });
 })(typeof window !== 'undefined' ? window : globalThis);
