@@ -2,6 +2,7 @@
   'use strict';
 
   const root = document.querySelector('#app');
+  const printRoot = document.querySelector('#study-print');
   const questionKinds = ['original', 'twin', 'transfer'];
   const titles = ['원래 문제 다시 풀기', '같은 방법으로 풀기', '조건을 바꾼 유사문제'];
   const selected = { family: null, kind: 0, hints: 0, frame: 0, playing: false, answer: false };
@@ -83,9 +84,30 @@
     </figure>`;
   }
 
+  function expressionStackHtml(meta, marks) {
+    const { top, left, right, total, given } = meta;
+    if (!Array.isArray(top) || top.length !== 3 ||
+      ![...top, left, right, total].every(value => typeof value === 'string' && /^[\dx+− -]{1,12}$/.test(value)) ||
+      !Number.isInteger(given)) return '';
+    const cell = (x, y, label, highlighted = false) => `<g>
+      <rect class="expression-cell${highlighted ? ' revealed-cell' : ''}" x="${x}" y="${y}" width="86" height="36" rx="2"/>
+      <text x="${x + 43}" y="${y + 23}">${esc(label)}</text>
+    </g>`;
+    const middleLeft = marks.has('middle-left') ? left : '';
+    const middleRight = marks.has('middle-right') ? right : '';
+    const bottom = marks.has('bottom') ? `${total} = ${given}` : String(given);
+    return `<figure class="review-figure expression-stack"><svg viewBox="0 0 306 148" role="img"
+      aria-label="윗줄 ${top.map(esc).join(', ')}, 가운데 ${esc(middleLeft || '빈칸')}, ${esc(middleRight || '빈칸')}, 맨 아래 ${esc(bottom)}">
+      ${top.map((label, column) => cell(12 + column * 98, 10, label)).join('')}
+      ${cell(61, 56, middleLeft, Boolean(middleLeft))}${cell(159, 56, middleRight, Boolean(middleRight))}
+      ${cell(110, 102, bottom, marks.has('bottom'))}
+    </svg></figure>`;
+  }
+
   function figureHtml(meta, marks = new Set()) {
     if (meta?.kind === 'rectangle_growth') return rectangleGrowthHtml(meta, marks);
     if (meta?.kind === 'row_stack') return rowStackHtml(meta, marks);
+    if (meta?.kind === 'expression_stack') return expressionStackHtml(meta, marks);
     if(!meta||meta.kind!=='axes_rectangle') return '';
     const allowed=['−4','−3','3','4']; if(!allowed.includes(meta.x1)||!allowed.includes(meta.x2)) return '';
     const nx=value=>Number(value.replace('−','-'));
@@ -178,6 +200,37 @@
     </section>`;
   }
 
+  function printPractice(family, withAnswers) {
+    const sheetTitle = withAnswers ? '유사문제 정답·해설' : '유사문제 연습지';
+    const practice = [family.twin, family.transfer];
+    const columns = practice.some(item => item.figure || item.prompt.length > 220) ? ' wide' : '';
+    const sections = practice.map((item, index) => {
+      const frames = item.board?.frames || [];
+      const marks = new Set(withAnswers ? frames.flatMap(frame => frame.mark || []) : []);
+      const notes = withAnswers ? `<ol class="printed-steps">${frames.map(frame =>
+        `<li><b>${frame.write.map(mathText).join('<br>')}</b>${frame.note ? `<p>${esc(frame.note)}</p>` : ''}</li>`
+      ).join('')}</ol><p class="printed-answer"><strong>정답</strong> ${mathText(item.answer)}</p>` : '<div class="work-area"></div>';
+      const diagram = figureHtml(item.figure, marks);
+      return `<article class="print-question">
+        <h2>${index + 1} · ${index === 0 ? '같은 방법으로 풀기' : '조건을 바꾼 문제'}</h2>
+        <p class="printed-prompt">${mathText(item.prompt)}</p>
+        ${withAnswers && diagram ? `<div class="printed-solution">${diagram}<div>${notes}</div></div>` : diagram + notes}
+      </article>`;
+    }).join('');
+    const clear = () => {
+      printRoot.hidden = true;
+      printRoot.replaceChildren();
+    };
+    printRoot.innerHTML = `<header class="printed-heading">
+      <b>LETE-ON${family.candidate ? ' · 검수판' : ''}</b>
+      <h1>${sheetTitle}</h1>
+      <p>${esc(family.title)} · ${esc(family.original.number)}번 · ${esc(family.original.unit)}</p>
+    </header><div class="print-questions${columns}${withAnswers ? ' solutions' : ''}">${sections}</div>`;
+    printRoot.hidden = false;
+    window.addEventListener('afterprint', clear, { once: true });
+    window.print();
+  }
+
   function renderItem(focusAction) {
     const family = selected.family;
     const kind = questionKinds[selected.kind];
@@ -213,6 +266,10 @@
           <div class="footer-actions">
             ${selected.kind ? button('이전 문제', 'prev', 'ghost') : '<span></span>'}
             ${selected.kind < 2 ? button(selected.kind === 0 ? '같은 방법으로 풀기' : '조건을 바꾼 유사문제', 'next') : button(wrongMode ? '복습 마치기' : '학습 마치기', 'home')}
+          </div>
+          <div class="actions study-print-actions" aria-label="학습 자료 인쇄">
+            ${button('유사문제 인쇄', 'print-practice', 'ghost')}
+            ${button('정답·해설 인쇄', 'print-answers', 'ghost')}
           </div>
           <p class="notice" data-review-message role="status"></p>
         </section>
@@ -291,6 +348,12 @@
       return;
     }
     if (!selected.family) return;
+    if (action === 'print-practice' || action === 'print-answers') {
+      stopPlayback();
+      renderItem(action);
+      printPractice(selected.family, action === 'print-answers');
+      return;
+    }
     if (action === 'next' || action === 'prev') {
       showQuestion(selected.kind + (action === 'next' ? 1 : -1));
       return;

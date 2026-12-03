@@ -20,7 +20,8 @@ test('saved wrong answers and the exam library both open protected study in the 
    const family=number=>({
     examId:exam.id,version:exam.version,title:exam.title,approved:true,
     original:{number,unit:'복습 예시',prompt:'3+2의 값을 구하시오.',answer:'5',board:{frames:[{write:['3+2=5']}] }},
-    twin:{prompt:'4+2의 값을 구하시오.'},transfer:{prompt:'어떤 수에 2를 더하면 6이다.'},
+    twin:{prompt:'4+2의 값을 구하시오.',answer:'6',board:{frames:[{write:['4+2=6'],note:'두 수를 더합니다.'}]}},
+    transfer:{prompt:'어떤 수에 2를 더하면 6입니다. 그 수를 구하시오.',answer:'4',board:{frames:[{write:['6−2=4'],note:'더한 값을 되돌립니다.'}]}},
    });
    const pack={exams:[family(1),family(2)]};
    const report=query.has('attempt')?state.attempts[0].report:null;
@@ -52,6 +53,19 @@ test('saved wrong answers and the exam library both open protected study in the 
   await page.getByText('문항 2개 보기',{exact:true}).click();
   await page.getByRole('button',{name:'1번 · 복습 예시',exact:true}).waitFor();
   assert.equal(await page.getByRole('button',{name:'2번 · 복습 예시',exact:true}).count(),1);
+  await page.getByRole('button',{name:'1번 · 복습 예시',exact:true}).click();
+  await page.evaluate(()=>{ window.print=()=>{}; });
+  await page.getByRole('button',{name:'유사문제 인쇄',exact:true}).click();
+  await page.emulateMedia({media:'print'});
+  assert.equal(await page.locator('#study-print .print-question').count(),2);
+  assert.equal(await page.locator('#study-print .printed-answer').count(),0);
+  assert.equal(await page.locator('#app').isVisible(),false);
+  await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
+  await page.emulateMedia({media:'screen'});
+  await page.getByRole('button',{name:'정답·해설 인쇄',exact:true}).click();
+  await page.emulateMedia({media:'print'});
+  assert.equal(await page.locator('#study-print .printed-answer').count(),2);
+  assert.match(await page.locator('#study-print').innerText(),/6−2=4/);
  } finally {
   await page.close();
   await staged.close();
