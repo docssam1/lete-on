@@ -1309,3 +1309,9 @@ Mac의 독립 작업본에서 Codex가 `56f97eb2cd` 기준으로 반영했다. �
 - 내 공부는 첫 방문에 자료 선택, 저장한 목록이 있으면 선택한 공부와 순서를 먼저 표시한다. 단원명을 누르면 자료가 열린다. 교과·경시·주제, 학년, 대회, 연도, 시험형은 키보드로도 고를 수 있다. 과거 연도와 특수 시험형을 보존하고 목록·진도는 기존 저장 형식을 쓴다.
 - 기출은 선택 가능한 회차와 등급을 목록에서, 원본과 답안표를 응시 화면에서, 해당 회차의 기준을 결과 화면에서 볼 수 있다. 학생 전용 기출 원문·정답을 새 파일에 옮기지 않았다.
 - 통합 브라우저 검사 110건 통과. 기출 응시·원본 리더·편집형·인쇄 집중 검사 56건도 통과했다. 일부 검사는 중복이다. 2025 AMC 8 원본 21쪽의 표시와 A4 한 쪽 출력을 확인했다.
+
+## 2026-12-03 · Eight-year AIME solutions complete
+
+- Added original GFIELD Korean, English, and Simplified Chinese explanations for all 240 AIME I/II problems from 2019–2026 (16 forms × 15 problems). Every answer matches the local public answer-key reference; every entry includes a derivation and its year/form LIVE Chinese solutions page as a limited review reference. No LIVE-authored solution prose or PDFs were copied or stored.
+- Corrected the 2025 AIME I review URLs to the solutions page. The review screen reports both overall and selected-form coverage, updates that status on language changes, and renders numerical fractions as stacked inline math. AIME grade-specific distribution is no longer loaded into or shown in the review screen.
+- Verified all entries, answer keys, locales, per-form coverage and review URLs; `node --check` for both changed JavaScript files and `git diff --check` passed. Local browser review confirmed answer comparison, GFIELD explanation display, stacked fractions, and Korean/English/Simplified Chinese coverage labels.
