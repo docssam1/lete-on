@@ -44,15 +44,38 @@ export async function authorizePage(req, {db, signingKey, now = Date.now}, ctx) 
   if (!Array.isArray(a.data.exam_grants) || !a.data.exam_grants.includes(id)) return ctx.fail('exam_not_approved');
   return {id, sub, kind, page, studentId: s.data.student_id};
 }
-export async function downloadPage(db, bank, page) {
-  if (bank.bucket !== 'highselect-private-pages' || !page || !/^[a-f0-9]{64}$/.test(page.sha256) || !Number.isSafeInteger(page.bytes) || page.bytes < 1) throw Error('invalid_manifest');
-  const bucket = await db.storage.getBucket(bank.bucket);
-  if (bucket.error || !bucket.data || bucket.data.id !== bank.bucket || bucket.data.public !== false) throw Error('private_bucket_required');
-  const result = await db.storage.from(bank.bucket).download(page.path);
+const pageBucket = 'highselect-private-pages';
+export const studyBucket = 'highselect-private-study';
+export const studyAssetLimit = 300000;
+
+export function studyAssetPath(examId, sha) {
+  if (typeof examId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,99}$/.test(examId) ||
+      typeof sha !== 'string' || !/^[a-f0-9]{64}$/.test(sha)) throw Error('invalid_manifest');
+  return ['study', examId, sha + '.json'].join('/');
+}
+
+async function downloadVerifiedObject(db, bucketName, item) {
+  if (!item || !/^[a-f0-9]{64}$/.test(item.sha256) || !Number.isSafeInteger(item.bytes) || item.bytes < 1) throw Error('invalid_manifest');
+  const bucket = await db.storage.getBucket(bucketName);
+  if (bucket.error || !bucket.data || bucket.data.id !== bucketName || bucket.data.public !== false) throw Error('private_bucket_required');
+  const result = await db.storage.from(bucketName).download(item.path);
   if (result.error || !result.data) throw Error('page_unavailable');
   const bytes = new Uint8Array(await result.data.arrayBuffer());
-  if (bytes.byteLength !== page.bytes || !equal(await sha256(bytes), page.sha256)) throw Error('page_integrity');
+  if (bytes.byteLength !== item.bytes || !equal(await sha256(bytes), item.sha256)) throw Error('page_integrity');
   return bytes;
+}
+
+export async function downloadPage(db, bank, page) {
+  if (bank.bucket !== pageBucket) throw Error('invalid_manifest');
+  return downloadVerifiedObject(db, pageBucket, page);
+}
+
+export async function downloadStudyAsset(db, examId, file) {
+  if (!file || !Number.isSafeInteger(file.bytes) || file.bytes > studyAssetLimit) throw Error('invalid_manifest');
+  return downloadVerifiedObject(db, studyBucket, {
+    ...file,
+    path: studyAssetPath(examId, file.sha256),
+  });
 }
 export function createAssetHandler(options) {
   return async req => {
