@@ -41,4 +41,57 @@ g.PlannerMathAdvice=(lane,block,m)=>{
  const row=advice[stage(block.stage)||stage(block.title)];
  return row?.[lane.id==='deep'?1:0]||'';
 };
+// Read current study only. A later block, printed unit number or book level
+// cannot establish either current progress or mastery.
+function currentTerm(selected,id,m){
+ if(m.referenceOnly?.includes(id))return;
+ const text=selected.find(v=>v.id===id)?.text||'';
+ if(/마침|마친|완료|예정|확인 전/.test(text))return;
+ const scope=m.mathScopes?.[id];
+ if(!text||scope?.status==='done')return;
+ const prefix=scope?.stage||text.split('·')[0].trim();
+ if(!/^(초|중|고|[1-6]-|공통수학|미적분|대수|기하|확률|확통)/.test(prefix))return;
+ const key=stage(prefix);
+ return advice[key]?key:null;
+}
+function order(key){
+ if(!key)return;
+ const term=key.match(/^(중)?(\d)-(\d)$/);
+ if(term)return (term[1]?12:0)+2*(+term[2]-1)+Number(term[3]);
+ if(key.startsWith('공통수학'))return 18+Number(key.at(-1));
+}
+const name=k=>/^\d/.test(k)?'초'+k:k;
+const observed={
+ independent:'혼자 풀고 이유도 설명한다면, 이미 익숙한 유형의 반복은 줄이고 다음 개념에 시간을 쓰셔도 좋습니다.',
+ conditions:'조건을 자주 놓친다고 하셨으니, 풀이를 고치기 전에 놓친 조건이 답을 어떻게 바꾸는지 아이에게 물어보세요.',
+ concept:'공식의 뜻을 설명하기 어렵다면 심화 분량을 잠시 줄여 주세요. 교과 예제에서 왜 그 식을 썼는지 자기 말로 설명할 수 있을 때 다시 늘리면 됩니다.',
+ approach:'풀이를 시작하기 어렵다면 해설을 보여 주기 전에 “주어진 조건으로 무엇을 먼저 알 수 있을까?”까지만 물어보세요. 첫 줄을 스스로 쓰는 게 중요합니다.',
+ calculation:'풀이 방향이 맞고 계산에서 틀린다면 교과 전체를 다시 풀 필요는 없어요. 처음 틀린 줄을 찾아 같은 계산에서 실수가 반복되는지만 보세요.',
+ help:'힌트로 푼 문제는 다음 날 해설을 덮고 다시 풀어 보세요. 혼자 시작할 수 있는지가 심화 분량을 늘릴 기준입니다.'
+};
+g.PlannerMathAdvice.overview=(m,selected)=>{
+ if(m.fields?.internationalCalendar||m.grade==='pre')return '';
+ const school=currentTerm(selected,'school',m),deep=currentTerm(selected,'deep',m);
+ if(!school&&!deep)return '';
+ const gap=order(school)-order(deep);
+ let opening='';
+ if(school&&deep){
+  if(gap===1)opening=name(school)+' 교과로 새 개념을 배우면서 '+name(deep)+' 심화로 앞서 배운 내용을 다지고 있어요. 두 책의 진도를 맞추려고 심화를 서두르실 필요는 없습니다.';
+  else if(gap>1)opening=name(school)+' 교과와 '+name(deep)+' 심화 사이에 여러 과정이 있어요. 심화 진도를 한꺼번에 따라잡으려 하실 필요는 없어요. 새 교과를 공부하다 앞에서 배운 내용이 헷갈릴 때 그 부분부터 돌아보세요.';
+  else if(gap<0)opening=name(deep)+' 심화가 '+name(school)+' 교과보다 앞서 있어요. 어려운 문제에서 막힐 때는 아직 배우지 않은 개념이 필요한지 먼저 살펴주세요.';
+  else if(school===deep)opening=name(school)+' 교과와 심화를 함께 하고 있어요. 교과 예제를 익혔다면 심화에서는 조건이 달라져도 같은 풀이를 쓸 수 있는지 살펴보세요.';
+  else opening=name(school)+' 교과와 '+name(deep)+' 심화는 과목별로 공부 속도를 정하셔도 됩니다.';
+ }else if(school)opening=name(school)+' 교과에서 새 진도를 나갈 때는 예제와 조금 다른 문제도 혼자 풀 수 있는지 보세요.';
+ else opening=name(deep)+' 심화에서는 해설과 풀이가 달라도 아이가 자기 방법을 끝까지 설명할 수 있는지 들어보세요.';
+ const specific=school==='3-2'&&deep==='3-1'
+  ?'나눗셈 문장제에서는 계산을 맞히고도 나머지를 어떻게 해석할지 헷갈릴 수 있어요. 이때는 계산을 더 시키기보다 문제에서 무엇을 묻는지 아이 말로 들어 보세요.'
+  :school?.startsWith('공통수학')&&deep?.startsWith('중')
+  ?'고등 문제에서 풀이가 길어질 때는 식을 세우는 부분과 식을 정리하는 부분을 나눠 보세요. 식 정리에서만 막힌다면 중등에서 배운 부호와 괄호 처리부터 돌아보면 됩니다.'
+  :'';
+ const lane=m.lanes?.find(l=>l.id==='school');
+ const next=school&&lane?.blocks?.find(b=>!b.completed&&b.start>0&&stage(b.stage||b.title)&&stage(b.stage||b.title)!==school);
+ const transition=next?' '+name(stage(next.stage||next.title))+'로 넘어가기 전에는 아이가 어려워했던 응용 문제를 며칠 뒤에도 혼자 풀고 설명할 수 있는지 보세요.':'';
+ const tip=observed[m.observation?.id]||(specific+transition).trim();
+ return opening+(tip?' '+tip:'');
+};
 })(window);

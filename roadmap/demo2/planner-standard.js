@@ -29,7 +29,7 @@ function fromSource(rows,anchor,id,axis,options={}){
   const transitionReview=axis==='school'&&/^여유.*초등 대수 심화.*선택/.test(title);
   if(!options.all&&!known(title,axis)&&!transitionReview)return[];
   const preparation=axis==='comp'&&/프리미어 학습 집중/.test(title);
-  const block=clipped(transitionReview?'중등 진입 전 점검 · 다음 과정 선택':title,start-anchor,end+1-anchor,b.id||id+'-'+index,id,{source:'level-table',stage:b.stage||G.stage(title,axis),sourceStart:start,sourceEnd:end,...(transitionReview?{phase:'transition-review',instruction:false,method:'중등 시작 전, 배운 초등 교과의 취약 단원과 현재 심화·연산을 점검하는 여유 기간입니다. 초등 계통 대수심화를 추가하려면 별도의 공부 기간이 필요합니다. 현재 풀이와 다른 과목의 부담을 보고 선택해 주세요.'}:{}),...(preparation?{phase:'premier-prep',method:'프리미어 대비에 집중합니다. 사고력 새 진도 대신 배운 문제의 조건·풀이 설명과 발표를 연습하고, 교과·심화·연산은 각 일정대로 병행합니다.'}:{})},options.horizon??LIMIT);
+  const block=clipped(transitionReview?'중등 진입 전 점검 · 다음 과정 선택':preparation?'풀이 설명·복습':title,start-anchor,end+1-anchor,b.id||id+'-'+index,id,{source:'level-table',stage:b.stage||G.stage(title,axis),sourceStart:start,sourceEnd:end,...(transitionReview?{phase:'transition-review',instruction:false,method:'중등 시작 전, 배운 초등 교과의 취약 단원과 현재 심화·연산을 점검하는 여유 기간입니다. 초등 계통 대수심화를 추가하려면 별도의 공부 기간이 필요합니다. 현재 풀이와 다른 과목의 부담을 보고 선택해 주세요.'}:{}),...(preparation?{phase:'thinking-review',stage:'풀이 설명·복습',method:'아이가 어렵게 풀었던 문제를 골라 첫 단서를 어떻게 찾았는지 들어 보세요. 교과·심화·연산은 각자의 진도로 이어갑니다.'}:{})},options.horizon??LIMIT);
   return block?[block]:[];
  });
 }
