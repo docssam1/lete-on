@@ -1,60 +1,56 @@
-name: Deploy edge function
-
-# Supabase 서버 함수를 저장소의 코드 그대로 배포한다. 손으로만 실행한다(푸시로는 돌지 않음).
-# 2026-10-28: weekly-notify 는 개인 계획용 번들(delivery-runtime.mjs, 444KB)과 함께 올라가야 해서
-# 대화창의 배포 도구로는 보낼 수 없다 — 그래서 여기서 Supabase CLI 로 올린다(맥에서 하던 것과 같은 명령).
-# 필요한 GitHub 비밀값: SUPABASE_ACCESS_TOKEN 또는 SUBBASE(원장이 2026-10-28 이 이름으로 넣음) — Supabase 계정 → Access Tokens 의 sbp_ 토큰. 없으면 아무것도 하지 않고 멈춘다.
+name: Approved study helper deployment
 on:
   workflow_dispatch:
     inputs:
-      function:
-        description: "배포할 함수"
+      phase:
+        required: true
         type: choice
-        options: [weekly-notify, nm-membership]
-        default: weekly-notify
-
+        options: [backend, browser]
+      draft_id:
+        required: false
+        type: string
+      asset_id:
+        required: false
+        type: string
+      encrypted_sha:
+        required: false
+        type: string
 permissions:
   contents: read
-
 concurrency:
-  group: deploy-edge-${{ inputs.function }}
+  group: deploy-highselect-exams
   cancel-in-progress: false
-
 jobs:
-  deploy:
+  release:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: 키 확인
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN || secrets.SUBBASE }}
-        run: |
-          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
-            echo "GitHub 비밀값 SUPABASE_ACCESS_TOKEN 이 없어 배포하지 않습니다."
-            exit 1
-          fi
-      - name: 배포 전 검사(번들이 원본과 같은지 · 발송 모의 테스트)
-        if: inputs.function == 'weekly-notify'
-        run: |
-          node scripts/build-nm-delivery-runtime.cjs --check
-          node number_magic/scripts/check-notify-delivery.js
-          node --test supabase/functions/weekly-notify/delivery.test.mjs
-      - name: 배포 전 검사(nm-membership — 회차 한도표가 과정과 같은지 · 처리기 모의 테스트)
-        if: inputs.function == 'nm-membership'
-        run: |
-          node --test supabase/functions/nm-membership/handler.test.mjs
+          node-version: 24
+      - name: Regress student selection and protected storage
+        run: node --test highschool-selection/tests/study-selection.test.mjs highschool-selection/tests/private-storage-assets.test.mjs highschool-selection/tests/launch-exams-core.test.mjs
       - uses: supabase/setup-cli@v1
+        if: inputs.phase == 'backend'
         with:
           version: 2.122.0
-      - name: 배포
+      - name: Deploy only the approved protected study helper
+        if: inputs.phase == 'backend'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN || secrets.SUBBASE }}
+          TRANSPORT_KEY: ${{ secrets.HIGHSELECT_STUDY_TRANSPORT_20261203 }}
+          DRAFT_ID: ${{ inputs.draft_id }}
+          ASSET_ID: ${{ inputs.asset_id }}
+          ENCRYPTED_SHA: ${{ inputs.encrypted_sha }}
+        run: bash highschool-selection/scripts/study-release-ops/deploy.sh
+      - name: Verify student screen in the deployed Pages build
+        if: inputs.phase == 'browser'
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN || secrets.SUBBASE }}
-        # 묶기(bundle)는 이 러너의 Docker 에서 한다. Supabase 서버 쪽 묶기(--use-api)는 2026-10-28 jsr.io 를 10초 안에
-        # 못 받아 두 번 실패했다. Docker 묶기가 안 되면 그때만 서버 묶기로 한 번 더 해 본다.
-        run: |
-          supabase functions deploy "${{ inputs.function }}" --project-ref fgahqumaldheqettmvqg --use-docker \
-            || supabase functions deploy "${{ inputs.function }}" --project-ref fgahqumaldheqettmvqg --use-api
+        run: bash highschool-selection/scripts/study-release-ops/browser.sh
