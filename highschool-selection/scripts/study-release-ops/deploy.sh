@@ -18,7 +18,17 @@ guard_initial() {
   jq -e --arg hash "$base_sha" '.status == "ACTIVE" and .version == 55 and .verify_jwt == false and .ezbr_sha256 == $hash' "$tmp/meta.json" >/dev/null
 }
 public_meta() { curl -fsS --max-time 30 "$public?action=status" | jq -cS .; }
-deploy() { supabase functions deploy highselect-study --project-ref "$project" --workdir "$1" --use-docker --no-verify-jwt; }
+deploy() { supabase functions deploy highselect-catalog --project-ref "$project" --workdir "$1" --use-docker --no-verify-jwt; }
+catalog="https://$project.supabase.co/functions/v1/highselect-catalog"
+catalog_meta() { curl -fsS --max-time 30 -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$endpoint/functions/highselect-catalog" -o "$tmp/catalog-meta.json"; }
+guard_catalog() {
+  catalog_meta
+  jq -e '.status == "ACTIVE" and .version == 5 and .verify_jwt == false and .ezbr_sha256 == "b58f230af3754b63456dc8fd3d30e0546ae69a2375fb8189ba8d42c3f6606fa3"' "$tmp/catalog-meta.json" >/dev/null
+}
+catalog_read() {
+  curl -sS --max-time 30 -o "$tmp/catalog-response.json" -w '%{http_code}' "$catalog?action=status"
+}
+guard_catalog
 guard_initial
 echo "Existing exam function verified at version 55."
 gh api "repos/$GITHUB_REPOSITORY/releases/$DRAFT_ID" | jq -e --argjson asset "$ASSET_ID" '.draft == true and any(.assets[]; .id == $asset and .name == "study-release.enc")' >/dev/null
@@ -36,27 +46,31 @@ public_meta > "$tmp/public-before.json"
 node "$repo/highschool-selection/scripts/build-protected-study-release.mjs" \
   --live "$tmp/public-before.json" --pack "$tmp/pack.json" --approvals "$tmp/approvals.json" --holds "$tmp/holds.json" --dest "$tmp/release"
 node "$ops/check-staged.mjs" "$tmp"
-mkdir -p "$tmp/stage/supabase/functions/highselect-study" "$tmp/stage/supabase/functions/highselect-exams"
-cp "$repo/supabase/functions/highselect-study/"{handler.mjs,index.ts} "$tmp/stage/supabase/functions/highselect-study/"
-cp "$repo/supabase/functions/highselect-exams/"{study.mjs,storage-assets-core.mjs} "$tmp/stage/supabase/functions/highselect-exams/"
-cp "$tmp/release/study-private.json" "$tmp/stage/supabase/functions/highselect-study/study-private.json"
-printf 'project_id = "highselect-study-release"\n[functions.highselect-study]\nverify_jwt = false\n' > "$tmp/stage/supabase/config.toml"
+curl -fsS --max-time 90 -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H 'Accept: multipart/form-data' \
+  -D "$tmp/catalog.headers" -o "$tmp/catalog.body" "$endpoint/functions/highselect-catalog/body"
+python3 "$ops/stage-catalog.py" "$tmp" "$repo"
 source "$ops/load-runner-key.sh"
-echo "Uploading private content-addressed study objects."
-node "$repo/highschool-selection/scripts/upload-protected-study-assets.mjs" --dir "$tmp/release" | tee "$tmp/storage.json"
-jq -e '.verified == 2550' "$tmp/storage.json" >/dev/null
+node "$ops/verify-objects.mjs" "$tmp/release/study-private.json"
+test "$(catalog_read)" = 401
+cp "$tmp/catalog-response.json" "$tmp/catalog-response-before.json"
+guard_catalog
 guard_initial
 cmp "$tmp/public-before.json" <(public_meta)
 deploy "$tmp/stage"
-curl -fsS --max-time 30 -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$endpoint/functions/highselect-study" -o "$tmp/study-meta.json"
-jq -e '.status == "ACTIVE" and .version >= 1 and .verify_jwt == false' "$tmp/study-meta.json" >/dev/null
+catalog_meta
+jq -e '.status == "ACTIVE" and .version > 5 and .verify_jwt == false' "$tmp/catalog-meta.json" >/dev/null
+deployed_sha=$(jq -er .ezbr_sha256 "$tmp/catalog-meta.json")
 for attempt in 1 2 3 4 5; do
-  if cmp -s "$tmp/public-before.json" <(public_meta) && node "$ops/live-smoke.mjs"; then
+  if test "$(catalog_read)" = 401 && cmp -s "$tmp/catalog-response-before.json" "$tmp/catalog-response.json" &&
+      cmp -s "$tmp/public-before.json" <(public_meta) && node "$ops/live-smoke.mjs"; then
     guard_initial
-    jq -c '{version,status}' "$tmp/study-meta.json"
+    jq -c '{version,status}' "$tmp/catalog-meta.json"
     exit 0
   fi
   sleep 3
 done
-echo 'Study verification failed. The existing exam function has not been changed.'
+catalog_meta
+test "$(jq -er .ezbr_sha256 "$tmp/catalog-meta.json")" = "$deployed_sha"
+deploy "$tmp/before"
+echo 'Study verification failed. Restored the previous protected catalog.'
 exit 1
