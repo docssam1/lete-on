@@ -686,8 +686,8 @@
   }
 
   function problemWeight(question) {
-    // The reviewed r02 geometry variants fit a standard four-up cell.
-    if (question.difficultyPool && question.prompt.includes("data-r02-geometry")) return 1;
+    // The tagged difficulty prompts have been checked at half-page print width.
+    if (question.difficultyPool && /data-r02-geometry|data-four-up-balanced/.test(question.prompt)) return 1;
     // These mixed-calculation prompts fit four-up with the compact print style.
     if (["5-1-u1-t1", "5-1-u1-t1-2", "5-1-u1-t1-3", "5-1-u1-t1-4"].includes(question.type?.id)) return 1;
     // These parallel-line diagrams fit a standard four-up cell.
