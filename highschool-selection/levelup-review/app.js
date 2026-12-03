@@ -3,6 +3,9 @@
 
   const root = document.querySelector('#app');
   const printRoot = document.querySelector('#study-print');
+  const figureDialog = document.querySelector('#study-figure-dialog');
+  const dialogImage = figureDialog.querySelector('img');
+  const dialogZoom = figureDialog.querySelector('[data-figure-zoom]');
   const questionKinds = ['original', 'twin', 'transfer'];
   const titles = ['원래 문제 다시 풀기', '같은 방법으로 풀기', '조건을 바꾼 유사문제'];
   const selected = { family: null, kind: 0, hints: 0, frame: 0, playing: false, answer: false };
@@ -61,10 +64,21 @@
   }
 
   function mathText(value) {
-    return String(value).split(/\$([^$\n]+)\$/).map((part, index) => index % 2 ? inlineMath(part) : esc(
-      part.replace(/\\bar\s*(?:\{([a-z])\}|([a-z]))/gi, (_, group, letter) => (group || letter) + '\u0304')
+    return String(value).split(/(\\begin\{pmatrix\}[\s\S]+?\\end\{pmatrix\})/).map((segment, index) => {
+      if (index % 2) {
+        const rows = segment.slice('\\begin{pmatrix}'.length, -'\\end{pmatrix}'.length)
+          .split('\\\\').map(row => row.trim().split('&').map(cell => cell.trim()));
+        if (rows.length > 5 || rows[0].length > 5 || rows.some(row =>
+          row.length !== rows[0].length || row.some(cell => !cell))) return esc(segment);
+        return `<span class="math-matrix" role="group" aria-label="행렬">
+          ${rows.map(row => `<span class="matrix-row">${row.map(cell => inlineMath(cell)).join('')}</span>`).join('')}
+        </span>`;
+      }
+      return segment.split(/\$([^$\n]+)\$/).map((part, group) => group % 2 ? inlineMath(part) : esc(
+        part.replace(/\\bar\s*(?:\{([a-z])\}|([a-z]))/gi, (_, braced, letter) => (braced || letter) + '\u0304')
         .replace(/\\([a-zA-Z]+)/g, (command, name) => Object.hasOwn(mathSymbols, name) ? mathSymbols[name] : command)
-    )).join('');
+      )).join('');
+    }).join('');
   }
   const button = (label, action, style = '', attributes = '') =>
     `<button type="button" class="button ${style}" data-action="${action}" ${attributes}>${label}</button>`;
@@ -175,11 +189,91 @@
     </svg></figure>`;
   }
 
-  function figureHtml(meta, marks = new Set()) {
+  function tripGraphHtml(meta, marks) {
+    const { times, distance } = meta;
+    if (!Array.isArray(times) || times.length !== 3 ||
+        times.some((time, i) => !Number.isInteger(time) || time < (i ? times[i - 1] + 5 : 5) || time > 120) ||
+        !Number.isInteger(distance) || distance < 1 || distance > 10) return '';
+    const left = 47, baseline = 147, height = 108, graphWidth = 214;
+    const tick = times.every(time => time % 10 === 0) ? 10 : 5;
+    const step = times[2] > 60 ? tick * 2 : tick;
+    const span = Math.ceil(times[2] / step) * step;
+    const x = time => left + time * graphWidth / span;
+    const y = d => baseline - d * height / distance;
+    const distances = Array.from({ length: distance }, (_, i) => i + 1)
+      .filter(d => distance < 7 || d % 2 === 0 || d === distance);
+    const ticks = Array.from({length: span / step + 1}, (_, i) => i * step);
+    const timeTicks = [...new Set([...ticks.filter(t => !times.some(value => value !== t && Math.abs(value-t) < step * 0.7)), ...times])]
+      .sort((a,b) => a-b);
+    const point = (time,d) => `${x(time)} ${y(d)}`;
+    const labelsX = timeTicks.map(time => `<path class="axis" d="M${x(time)} ${baseline - 3}v6"/>
+      <text x="${x(time)}" y="${baseline + 18}">${time}</text>`).join('');
+    const labelsY = distances.map(d => `<path class="axis" d="M${left - 3} ${y(d)}h6"/>
+      <text x="${left - 13}" y="${y(d) + 4}">${d}</text>`).join('');
+    const segments = [[0,0,times[0],distance,'going'], [times[0],distance,times[1],distance,'stopped'],
+      [times[1],distance,times[2],0,'returning']];
+    return `<figure class="review-figure study-graph"><svg viewBox="0 0 302 191" role="img"
+      aria-label="시간과 거리 그래프. 0분에 0 km, ${times[0]}분과 ${times[1]}분에 ${distance} km, ${times[2]}분에 0 km">
+      <path class="axis" d="M${left} ${baseline}H285m-6-4 6 4-6 4M${left} ${baseline}V20m-4 6 4-6 4 6"/>
+      <text x="${left + 8}" y="13">거리 (km)</text><text x="260" y="184">시간 (분)</text>
+      ${labelsX}${labelsY}<path class="project" d="M${left} ${y(distance)}H${x(times[0])}
+        M${x(times[0])} ${baseline}V${y(distance)} M${x(times[1])} ${baseline}V${y(distance)}"/>
+      ${segments.map(([a,b,c,d,key]) => `<path class="graph-line${marks.has(key) ? ' graph-highlight' : ''}${key === 'stopped' ? ' trip-stop' : ''}" d="M${point(a,b)}L${point(c,d)}"/>`).join('')}
+      ${[[0,0],[times[0],distance],[times[1],distance],[times[2],0]].map(([time,d]) =>
+        `<circle class="point" cx="${x(time)}" cy="${y(d)}" r="2.8"/>`).join('')}
+    </svg></figure>`;
+  }
+
+  function proportionGraphHtml(meta, marks) {
+    const { slopes, labels, positions } = meta;
+    if (!Array.isArray(slopes) || slopes.length !== 2 || slopes.some(slope =>
+      !Number.isFinite(slope) || slope <= 0 || slope > 4) || slopes[0] <= slopes[1] ||
+      !Array.isArray(labels) || labels.length !== 2 || labels.some(label => typeof label !== 'string' || !/^[()x=y0-9/+ ]{3,16}$/.test(label)) ||
+      !Array.isArray(positions) || positions.length !== 3 || positions[0] !== 'k' ||
+      positions.slice(1).some(position => typeof position !== 'string' || !/^k\+[1-9]\d?$/.test(position))) return '';
+    const left = 37, baseline = 160, unitsX = [85, 120, 155];
+    const scaleY = 112 / (slopes[0] * 180);
+    const y = (slope,x) => baseline - slope * x * scaleY;
+    const ray = (slope,i) => {
+      const end = i ? 205 : 180;
+      return `<path class="graph-line" d="M${left} ${baseline}L${left + end} ${y(slope,end)}"/>
+        <text class="graph-label" x="${left + end + 4}" y="${y(slope,end) + 4}">${esc(labels[i])}</text>`;
+    };
+    const columns = unitsX.map((offset,i) => {
+      const x = left + offset;
+      const upper = y(slopes[0],offset), lower = y(slopes[1],offset);
+      return `<path class="project" d="M${x} ${baseline}V${lower}"/>
+        <path class="graph-line graph-column${marks.has('difference') ? ' graph-highlight' : ''}${i === 1 && marks.has('middle') ? ' graph-highlight-middle' : ''}" d="M${x} ${lower}V${upper}"/>
+        <circle class="point" cx="${x}" cy="${lower}" r="2.5"/><circle class="point" cx="${x}" cy="${upper}" r="2.5"/>
+        <text x="${x}" y="${baseline + 19}">${esc(positions[i])}</text>`;
+    }).join('');
+    return `<figure class="review-figure study-graph"><svg viewBox="0 0 350 193" role="img"
+      aria-label="${labels.map(esc).join(', ')}와 x가 ${positions.map(esc).join(', ')}인 세 직선의 교점">
+      <path class="axis" d="M${left} ${baseline}H329m-6-4 6 4-6 4M${left} ${baseline}V22m-4 6 4-6 4 6"/>
+      ${slopes.map(ray).join('')}${columns}
+      <text x="${left - 8}" y="${baseline + 16}">O</text><text x="335" y="${baseline + 16}">x</text><text x="${left - 10}" y="24">y</text>
+    </svg><figcaption>참고 그림 · 비율 아님</figcaption></figure>`;
+  }
+
+  function sourceFigureHtml(meta, interactive) {
+    const { png, alt, width, height } = meta;
+    if (typeof png !== 'string' || png.length > 500000 || !/^iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$/.test(png) ||
+        typeof alt !== 'string' || !alt.trim() || alt.length > 450 ||
+        ![width,height].every(value => Number.isInteger(value) && value > 0 && value <= 1600)) return '';
+    return `<figure class="review-figure source-figure">
+      <img src="data:image/png;base64,${png}" width="${width}" height="${height}" alt="${esc(alt)}">
+      ${interactive ? button('그림 크게 보기', 'view-figure', 'ghost', 'aria-haspopup="dialog"') : ''}
+    </figure>`;
+  }
+
+  function figureHtml(meta, marks = new Set(), interactive = true) {
     if (meta?.kind === 'rectangle_growth') return rectangleGrowthHtml(meta, marks);
     if (meta?.kind === 'row_stack') return rowStackHtml(meta, marks);
     if (meta?.kind === 'expression_stack') return expressionStackHtml(meta, marks);
     if (meta?.kind === 'rectangle_track') return rectangleTrackHtml(meta, marks);
+    if (meta?.kind === 'trip_graph') return tripGraphHtml(meta, marks);
+    if (meta?.kind === 'proportion_graph') return proportionGraphHtml(meta, marks);
+    if (meta?.kind === 'source_image') return sourceFigureHtml(meta, interactive);
     if(!meta||meta.kind!=='axes_rectangle') return '';
     const allowed=['−4','−3','3','4']; if(!allowed.includes(meta.x1)||!allowed.includes(meta.x2)) return '';
     const nx=value=>Number(value.replace('−','-'));
@@ -282,7 +376,7 @@
       const notes = withAnswers ? `<ol class="printed-steps">${frames.map(frame =>
         `<li><b>${frame.write.map(mathText).join('<br>')}</b>${frame.note ? `<p>${esc(frame.note)}</p>` : ''}</li>`
       ).join('')}</ol><p class="printed-answer"><strong>정답</strong> ${mathText(item.answer)}</p>` : '<div class="work-area"></div>';
-      const diagram = figureHtml(item.figure, marks);
+      const diagram = figureHtml(item.figure, marks, false);
       return `<article class="print-question">
         <h2>${index + 1} · ${index === 0 ? '같은 방법으로 풀기' : '조건을 바꾼 문제'}</h2>
         <p class="printed-prompt">${mathText(item.prompt)}</p>
@@ -420,6 +514,17 @@
       return;
     }
     if (!selected.family) return;
+    if (action === 'view-figure') {
+      const figure = control.closest('figure').querySelector('img');
+      if (selected.playing) {
+        stopPlayback();
+        renderItem(action);
+      }
+      dialogImage.src = figure.src;
+      dialogImage.alt = figure.alt;
+      figureDialog.showModal();
+      return;
+    }
     if (action === 'print-practice' || action === 'print-answers') {
       stopPlayback();
       renderItem(action);
@@ -457,6 +562,19 @@
       return;
     }
     renderItem(action === 'board-next' && !selected.playing ? 'board-next' : action);
+  });
+
+  dialogZoom.addEventListener('click', () => {
+    const zoomed = figureDialog.classList.toggle('zoomed-figure');
+    dialogZoom.setAttribute('aria-pressed', String(zoomed));
+    dialogZoom.textContent = zoomed ? '화면에 맞추기' : '2배 확대';
+  });
+  figureDialog.addEventListener('close', () => {
+    figureDialog.classList.remove('zoomed-figure');
+    dialogZoom.setAttribute('aria-pressed', 'false');
+    dialogZoom.textContent = '2배 확대';
+    dialogImage.removeAttribute('src');
+    dialogImage.alt = '';
   });
 
   document.querySelector('.brand').addEventListener('click', event => {
