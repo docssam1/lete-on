@@ -58,13 +58,13 @@ async function audit(browser, width) {
       };
     }));
   });
-  assert.deepEqual(linked.map(items => [items.length, items.filter(item => item.open).length]), [[22, 22], [29, 29], [27, 27], [15, 15], [10, 10], [29, 29]]);
+  assert.deepEqual(linked.map(items => [items.length, items.filter(item => item.open).length]), [[36, 36], [33, 33], [34, 34], [15, 15], [10, 10], [32, 32]]);
   const allTypes = linked.flat();
   assert.equal(new Set(allTypes.map(type => type.id)).size, allTypes.length);
   assert(allTypes.every(type => type.open && !type.locked && type.results.every(Boolean)));
   const solvedTypes = allTypes.filter(type => type.sourceLocator && !type.addition);
   const additionalTypes = allTypes.filter(type => type.addition);
-  assert.equal(additionalTypes.length, 56);
+  assert.equal(additionalTypes.length, 84);
   assert.equal(solvedTypes.length, 22);
   const expectedPath = process.env.HSE_ILPUM_INDEPENDENT_ANSWERS;
   if (expectedPath) {
@@ -193,7 +193,7 @@ async function audit(browser, width) {
   const browser = await chromium.launch();
   try {
     for (const width of [1280, 375]) await audit(browser, width);
-    console.log("PASS: all six Ilpum units, all 132 unlocked types, desktop/mobile preview, solutions and four-up A4 sheets");
+    console.log("PASS: all six Ilpum units, all 160 unlocked types, desktop/mobile preview, solutions and four-up A4 sheets");
   } finally {
     await browser.close();
   }
