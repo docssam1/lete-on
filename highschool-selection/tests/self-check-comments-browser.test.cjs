@@ -8,21 +8,25 @@ test('teacher sees the same evidence-based parent note on an existing result',as
 
 test('saved wrong answers and the exam library both open protected study in the staged site', async () => {
  const {stagePublicIntro}=require('../scripts/stage-public-intro.cjs');
- const {selectStudy}=await import('../../supabase/functions/highselect-exams/study.mjs');
+ const {selectStudy,selectStudyEntry,studyFamily}=await import('../../supabase/functions/highselect-exams/study.mjs');
  const scratch=await fs.mkdtemp(path.join(require('node:os').tmpdir(),'lete-on-study-test-'));
  const directory=path.join(scratch,'public');
  stagePublicIntro(directory);
  const staged=await startServer({directory});
  const page=await browser.newPage({viewport:{width:390,height:844}});
  try {
-  await installApi(page,{compact:true,study:(samples,state,attempt)=>{
+  await installApi(page,{compact:true,study:(samples,state,query)=>{
    const exam={...samples[0],version:'ui-v1'};
    const family=number=>({
     examId:exam.id,version:exam.version,title:exam.title,approved:true,
     original:{number,unit:'복습 예시',prompt:'3+2의 값을 구하시오.',answer:'5',board:{frames:[{write:['3+2=5']}] }},
-    twin:{},transfer:{},
+    twin:{prompt:'4+2의 값을 구하시오.'},transfer:{prompt:'어떤 수에 2를 더하면 6이다.'},
    });
-   return selectStudy({exams:[family(1),family(2)]},[exam],attempt?state.attempts[0].report:null);
+   const pack={exams:[family(1),family(2)]};
+   const report=query.has('attempt')?state.attempts[0].report:null;
+   if(!query.has('number'))return selectStudy(pack,[exam],report);
+   const selected=selectStudyEntry(pack,[exam],report,{examId:query.get('exam'),number:Number(query.get('number'))});
+   return {family:selected&&studyFamily(selected.item,selected.source)};
   }});
   await page.goto(staged.base+'login.html?exam=ui-workspace');
   await page.locator('#student-name').fill('화면 검수');
@@ -45,6 +49,7 @@ test('saved wrong answers and the exam library both open protected study in the 
   await page.locator('#report-view:not([hidden])').waitFor();
   await page.locator('#report-library').click();
   await page.getByRole('link',{name:'바로 학습',exact:true}).click();
+  await page.getByText('문항 2개 보기',{exact:true}).click();
   await page.getByRole('button',{name:'1번 · 복습 예시',exact:true}).waitFor();
   assert.equal(await page.getByRole('button',{name:'2번 · 복습 예시',exact:true}).count(),1);
  } finally {
