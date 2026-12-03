@@ -23,7 +23,7 @@ catalog="https://$project.supabase.co/functions/v1/highselect-catalog"
 catalog_meta() { curl -fsS --max-time 30 -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$endpoint/functions/highselect-catalog" -o "$tmp/catalog-meta.json"; }
 guard_catalog() {
   catalog_meta
-  jq -e '.status == "ACTIVE" and .version == 5 and .verify_jwt == false and .ezbr_sha256 == "b58f230af3754b63456dc8fd3d30e0546ae69a2375fb8189ba8d42c3f6606fa3"' "$tmp/catalog-meta.json" >/dev/null
+  jq -e '.status == "ACTIVE" and .version == 7 and .verify_jwt == false and .ezbr_sha256 == "d7a5a821f344ec879a1b6e15854423c52e5b54781805f93295ebe9b361e7bdb9"' "$tmp/catalog-meta.json" >/dev/null
 }
 catalog_read() {
   curl -sS --max-time 30 -o "$tmp/catalog-response.json" -w '%{http_code}' "$catalog?action=status"
@@ -58,7 +58,7 @@ guard_initial
 cmp "$tmp/public-before.json" <(public_meta)
 deploy "$tmp/stage"
 catalog_meta
-jq -e '.status == "ACTIVE" and .version > 5 and .verify_jwt == false' "$tmp/catalog-meta.json" >/dev/null
+jq -e '.status == "ACTIVE" and .version > 7 and .verify_jwt == false' "$tmp/catalog-meta.json" >/dev/null
 deployed_sha=$(jq -er .ezbr_sha256 "$tmp/catalog-meta.json")
 for attempt in 1 2 3 4 5; do
   if test "$(catalog_read)" = 401 && cmp -s "$tmp/catalog-response-before.json" "$tmp/catalog-response.json" &&

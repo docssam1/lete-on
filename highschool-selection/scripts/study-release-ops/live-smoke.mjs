@@ -12,7 +12,11 @@ const sha = text => createHash('sha256').update(text).digest('hex');
 async function json(fetchResponse, expected) {
   const result = await fetchResponse;
   assert.equal(result.status, expected, result.url.split('?')[0]);
-  return expected !== 204 ? result.json() : null;
+  if (expected === 204) return null;
+  const responseBody = await result.text();
+  if (expected === 201 && !responseBody && new URL(result.url).pathname.startsWith('/rest/v1/')) return null;
+  if (!responseBody) throw Error('Missing response body: '+new URL(result.url).pathname);
+  return JSON.parse(responseBody);
 }
 
 function service(table, {method = 'POST', payload, filter = ''} = {}) {
@@ -46,11 +50,11 @@ export async function runWithStudents(browserCheck) {
     assert(idPattern.test(id));
     const token = randomBytes(32).toString('hex');
     const expires = new Date(Date.now() + 15*60000).toISOString();
+    students.push(id);
     await json(service('highselect_students',{payload:{
       id, name:'Study release smoke ' + id.slice(0,8), code_hash:sha(randomBytes(32)), code_salt:sha(randomBytes(32)),
       is_test:true, active:true, exam_grants:examGrants, expires_at:expires,
     }}),201);
-    students.push(id);
     await json(service('highselect_sessions',{payload:{token_hash:sha(token),student_id:id,expires_at:expires}}),201);
     return token;
   }
