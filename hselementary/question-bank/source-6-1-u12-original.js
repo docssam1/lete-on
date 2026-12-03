@@ -281,6 +281,77 @@ function e3x32(n,L,tree,lab,ansEdges,names){return {
   `빠진 옆면은 접었을 때 밑면과 붙는 변 1개, 양옆의 옆면과 붙는 옆모서리 2개와 만납니다. 전개도에서 이 세 자리에 해당하는 변은 ${names.map(x=>'선분 '+x).join(', ')}입니다.`,
   `이 세 변 중 어디에 붙여도 다른 면과 겹치지 않으므로, 삼각형을 붙일 수 있는 변은 ${names.map(x=>'선분 '+x).join(', ')}입니다.`])};}
 
+// Difficulty variants: attach the missing face only to an exposed edge
+// whose unfolded triangle does not cover any part of the existing net.
+function interiorsOverlap(a, b) {
+  const separating = [...a.map((q, i) => sub(a[(i + 1) % a.length], q)),
+    ...b.map((q, i) => sub(b[(i + 1) % b.length], q))].some(([x, y]) => {
+    const project = shape => shape.map(q => dot(q, [-y, x]));
+    const pa = project(a), pb = project(b);
+    return Math.max(...pa) <= Math.min(...pb) + 1e-8 || Math.max(...pb) <= Math.min(...pa) + 1e-8;
+  });
+  return !separating;
+}
+
+function missingPyramidFace({ n, length, missing, tree, turn }) {
+  const { P, F } = partPyr(n, length);
+  const positions = unfold(P, F, 0, tree);
+  const known = Object.keys(positions).map(Number);
+  const shapes = known.map(face => F[face].map(v => positions[face][v]));
+  const nameOf = q => q.map(num => (Math.abs(num) < 1e-6 ? 0 : num).toFixed(6)).join(",");
+  const seen = new Set();
+  const labels = known.flatMap(face => F[face].flatMap(v => {
+    const key = nameOf(positions[face][v]);
+    if (seen.has(key)) return [];
+    seen.add(key);
+    return [{ face, v, t: KO[seen.size - 1] }];
+  }));
+  const letter = (face, v) => {
+    const key = nameOf(positions[face][v]);
+    return labels.find(l => nameOf(positions[l.face][l.v]) === key).t;
+  };
+  const valid = known.flatMap(face => {
+    const pair = F[face].filter(v => F[missing].includes(v));
+    if (pair.length !== 2) return [];
+    const attached = unfold(P, F, 0, [...tree, [face, missing]])[missing];
+    if (shapes.some(shape => interiorsOverlap(shape, F[missing].map(v => attached[v])))) return [];
+    return [{ face, pair, name: pair.map(v => letter(face, v)).sort((a, b) => KO.indexOf(a) - KO.indexOf(b)).join("") }];
+  });
+  if (!valid.length) throw new Error("The missing pyramid face has no valid attachment");
+  const names = valid.map(edge => edge.name).sort().map(name => "선분 " + name).join(", ");
+  const makeFigure = show => {
+    const draw = canvas();
+    net(draw, P, F, 0, tree, { align: [0, 0, 1], turn, W: 184, H: 130, fill: face => face === 0 ? "#ebebeb" : "#fff",
+      labels, segs: show ? valid.map(({ face, pair }) => ({
+        face, a: P[pair[0]], b: P[pair[1]], st: "stroke:#222;stroke-width:2.8px"
+      })) : [] });
+    return draw.svg(show ? "빠진 삼각형을 붙일 수 있는 변을 굵게 표시한 정답 그림" : `${PYR[n]}의 전개도의 일부와 꼭짓점 이름`, 214);
+  };
+  return {
+    prompt: `<div data-four-up-balanced>${P_([`그림은 ${PYR[n]}의 전개도의 일부입니다. 삼각형 한 개를 더 붙여 전개도를 완성할 수 있는 변을 모두 쓰세요.`])}${makeFigure(false)}</div>`,
+    answer: names,
+    solution: ol([`밑면과 ${n}개의 옆면이 필요합니다. 그림에서 빠진 옆면의 밑변을 찾습니다.`,
+      "그 삼각형에는 밑변과 이웃한 옆면과 만나는 두 옆모서리가 있습니다. 전개도에서 이 변들을 하나씩 찾아보고, 삼각형을 붙였을 때 기존 면과 겹치는 곳이 있는지 확인합니다.",
+      `그림에서 붙일 수 있는 변은 ${names}입니다.`]),
+    answerVisual: makeFigure(true)
+  };
+}
+
+const pyramidEasy = [
+  { n: 3, length: 1.33, missing: 2, tree: [[0, 1], [0, 3]], turn: 0 },
+  { n: 4, length: 1.26, missing: 3, tree: [[0, 1], [0, 2], [0, 4]], turn: Math.PI / 4 },
+  { n: 5, length: 1.15, missing: 5, tree: [[0, 1], [0, 2], [0, 3], [0, 4]], turn: Math.PI / 7 }
+];
+const pyramidHard = [
+  { n: 4, length: 1.44, missing: 4, tree: [[0, 2], [2, 3], [2, 1]], turn: Math.PI / 2 },
+  { n: 5, length: 1.25, missing: 2, tree: [[0, 4], [4, 3], [4, 5], [5, 1]], turn: 0 },
+  { n: 6, length: 1.41, missing: 2, tree: [[0, 1], [0, 4], [4, 3], [4, 5], [5, 6]], turn: Math.PI / 5 }
+];
+const difficulty = root.HSE_DIFFICULTY_POOLS = root.HSE_DIFFICULTY_POOLS || {};
+difficulty["6-1-u2-e3-example-3-2"] = {
+  easy: pyramidEasy.map(missingPyramidFace), hard: pyramidHard.map(missingPyramidFace)
+};
+
 // 2단원 예제 3-3: 직사각형 밑면 사각뿔 전개도 둘레의 차
 function rectPyrSvg(a,b,L){const hh=Math.sqrt(L*L-(a*a+b*b)/4),{P,F}=pyramid([[-b/2,a/2],[b/2,a/2],[b/2,-a/2],[-b/2,-a/2]],[0,0,hh]),cv=canvas();
  solid(cv,P,F,{az:0.75,el:0.3,W:200,H:140,fill:k=>['#eee','#d4d4d4','#8c8c8c','#a9a9a9','#c4c4c4'][k],dims:[{a:P[3],b:P[2],t:`${a} cm`},{a:P[2],b:P[1],t:`${b} cm`},{a:P[1],b:P[4],t:`${L} cm`}]});
