@@ -149,7 +149,6 @@
   }
   status();expires=Date.parse(data.expiresAt);$('print-paper').textContent=assetLabels[assetKind]+' 전체 인쇄';
   $('view-answers').hidden=!current.exam.answerPageCount;$('view-analysis').hidden=!current.exam.analysisPageCount;
-  for(const kind of ['paper','answers','analysis'])$('view-'+kind).setAttribute('aria-pressed',String(assetKind===kind));
   pages.setAttribute('aria-label',assetLabels[assetKind]);viewport.setAttribute('aria-label',assetLabels[assetKind]+' 페이지, 확대 시 가로로 이동할 수 있습니다');
   $('page-select').innerHTML=data.pages.map((p,i)=>`<option value="${i}">${p.number}쪽</option>`).join('');
   $('exam-spec').textContent=specLabel(current.exam);showPage(reading?.page??pagePositions[assetKind]??0,{scroll:!preserveScroll});
@@ -165,10 +164,8 @@
  function setPane(pane,{focus=false}={}){
   rememberReading();
   document.querySelector('.exam-workspace').dataset.mobilePane=pane;
-  const step=pane==='answers'?'flow-marks':assetKind==='paper'?'flow-paper':assetKind==='answers'?'flow-answers':'';
-  for(const button of document.querySelectorAll('.exam-flow button')){
-   if(button.id===step)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');
-  }
+  const step=pane==='answers'?'flow-marks':'view-'+assetKind;
+  for(const button of document.querySelectorAll('.exam-flow button'))button.setAttribute('aria-pressed',String(button.id===step));
   $('mobile-paper').setAttribute('aria-pressed',String(pane==='paper'));$('mobile-answers').setAttribute('aria-pressed',String(pane==='answers'));
   if(focus){const target=pane==='answers'?$('response-title'):$('paper-viewport');target.focus({preventScroll:true});if(pane==='paper'&&matchMedia('(max-width:800px)').matches)focusReadingArea();else target.scrollIntoView({block:'start',behavior:'instant'});}
   fitViewport();
@@ -206,7 +203,6 @@
   const data=await api('manifest',{query:{exam:id}});if(request!==examRequest)return;
   const savedLoadFailed=await loadSavedMarks(data,request);if(request!==examRequest)return;
   current=data;assetKind='paper';pagePositions={};readingPositions={};const reading=loadReading();readingPositions=reading?.positions||{};mountedVersion='';versionValid=true;documentRequest++;show('exam-view',{record});const e=current.exam;
-  $('flow-answers').hidden=!e.answerPageCount;
   $('exam-title').textContent=examTitle(e);document.title=examTitle(e)+' | LETE-ON';setPane('paper');
   $('exam-mode').textContent=e.mode==='pilot'?'시범 모의고사 · O/X 자가채점':'모의고사 · O/X 자가채점';$('pilot-note').hidden=e.mode!=='pilot';
   setZoom(matchMedia('(max-width:800px)').matches?'200':'100');mountPages(current);
@@ -229,8 +225,6 @@
   if(data.exam.version!==current.exam.version){versionChanged();return;}
   assetKind=kind;mountPages(data);setPane('paper',{focus:matchMedia('(max-width:800px)').matches});scheduleRenew();
  }
- $('flow-paper').onclick=run(async()=>{if(assetKind!=='paper')await showDocument('paper');else setPane('paper',{focus:true});});
- $('flow-answers').onclick=run(async()=>{if(assetKind!=='answers')await showDocument('answers');else setPane('paper',{focus:true});});
  $('flow-marks').onclick=()=>setPane('answers',{focus:true});
  for(const kind of ['paper','answers','analysis'])$('view-'+kind).onclick=run(()=>showDocument(kind));
  $('retry-pages').onclick=run(()=>showDocument(assetKind));
