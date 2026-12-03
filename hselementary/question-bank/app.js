@@ -10,6 +10,20 @@
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>'"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
   const hash = (value) => [...value].reduce((sum, character) => Math.imul(sum ^ character.charCodeAt(0), 16777619), 2166136261) >>> 0;
   const typeDisplayName = type => type.label && type.label !== "핵심 유형" ? type.label : type.name;
+  const searchText = value => String(value ?? "").normalize("NFKC").toLocaleLowerCase("ko").replace(/\s+/g, " ").trim();
+  const sourceNumberPattern = /^(?:(확인\s*학습|개념\s*탐구|예제|mission|미션)\s*)?(\d+(?:\s*[-–]\s*\d+)*)(?:\s*번)?(?:\s*\((\d+)\))?(?=\s|$|[.·])/u;
+  function sourceNumber(value) {
+    const label = searchText(value);
+    const match = sourceNumberPattern.exec(label);
+    if (!match) return null;
+    const section = match[1]?.replace(/\s/g, "");
+    return {
+      section: section === "미션" ? "mission" : section,
+      number: match[2].split(/\s*[-–]\s*/).map(part => String(Number(part))).join("-"),
+      part: match[3],
+      matched: match[0]
+    };
+  }
   const isSingleDifficultyVariant = question => Boolean(question.difficultyPool && question.verifiedVariantCount === 1);
   function shownQuestionLabel(type, question) {
     const label = typeDisplayName(type);
@@ -112,6 +126,7 @@
     subunitId: subunit.id,
     subunitNumber: subunit.number,
     subunitName: subunit.name,
+    sourceNumber: sourceNumber(type.sourceItemLabel),
     generator: generatorApi.generatorKey({ ...type, semesterId: semester.id, unitId: unit.id, unitName: unit.name })
   })))));
   const typeById = new Map(types.map(type => [type.id, type]));
@@ -135,6 +150,10 @@
   }
   let previewPopover = null;
   let previewAnchor = null;
+  let previewPinned = false;
+  let previewOpenTimer;
+  let previewCloseTimer;
+  const inlinePreview = matchMedia("(max-width: 700px)");
 
   const state = {
     grade: 4,
@@ -149,7 +168,8 @@
     mixDifficulty: false,
     difficulties: new Set([0]),
     selected: new Set(),
-    collapsedUnits: new Set(),
+    openUnits: new Set(),
+    closedSearchUnits: new Set(),
     count: 12,
     questions: [],
     view: "problem",
@@ -190,15 +210,24 @@
   }
 
   function visibleTypes() {
-    const search = state.search.trim().toLocaleLowerCase("ko");
+    const search = searchText(state.search);
+    const numberQuery = sourceNumber(search);
+    const exactNumber = numberQuery?.matched === search ? numberQuery : null;
+    const typeNumberQuery = /^유형\s*(\d+)\s*(?:번)?$/u.exec(search);
     return types.filter(type => {
       const primary = type.grade === state.grade && type.term === state.term;
       if (!primary && !state.extraSemesters.has(semesterKey(type.grade, type.term))) return false;
       if (!primary && !bankAccess.canAccess(type.grade, type.term)) return false;
       if (type.book !== state.book) return false;
       if (primary && state.unitId && type.unitId !== state.unitId) return false;
-      if (search && !`${typeDisplayName(type)} ${type.sourceItemLabel || ""} ${type.name} ${type.subunitName} ${type.unitName}`.toLocaleLowerCase("ko").includes(search)) return false;
-      return true;
+      if (exactNumber) {
+        const source = type.sourceNumber;
+        return source?.number === exactNumber.number &&
+          (!exactNumber.section || source.section === exactNumber.section) &&
+          (!exactNumber.part || source.part === exactNumber.part);
+      }
+      if (typeNumberQuery) return Number(type.typeNumber || type.number) === Number(typeNumberQuery[1]);
+      return !search || searchText(`${typeDisplayName(type)} ${type.sourceItemLabel || ""} ${type.name} ${type.subunitName} ${type.unitName}`).includes(search);
     });
   }
 
@@ -228,12 +257,13 @@
     const commonType = commonQuestionType(type);
     const linked = !ready && Boolean(commonType?.generator && !commonType.reviewLocked);
     const selected = isTypeSelected(type);
-    const number = String(type.typeNumber || type.number).padStart(2, "0");
+    const number = type.sourceNumber?.number || String(type.typeNumber || type.number).padStart(2, "0");
+    const numberLabel = type.sourceNumber ? type.sourceItemLabel : `유형 ${number}`;
     const sourceLabel = type.creativePractice ? "창작 연습 · " : type.sourceItemLabel ? (type.book === "silryeok" ? "실력 원문 " : "원문 ") + escapeHtml(type.sourceItemLabel) + " · " : "";
     const alternativeHint = !ready && !linked && availableAlternative(type) ? '<span class="tree-alternative-hint">유사문항 있음 · 눌러서 선택</span>' : '';
-    return '<div class="tree-type ' + (selected ? "is-selected" : "") + (ready || linked ? "" : " is-pending") + (alternativeHint ? " has-alternative" : "") + '" data-preview-type-id="' + type.id + '" role="button" tabindex="0" aria-label="' + escapeHtml(typeDisplayName(type)) + (alternativeHint ? ' 유사문항 있음' : '') + ' 유형 예시 미리보기" aria-controls="typePreviewPopover" aria-expanded="false">' +
-      '<input type="checkbox" data-type-id="' + type.id + '" ' + (selected ? "checked" : "") + (ready ? "" : " disabled") + '>' +
-      '<span class="tree-type-number">' + number + '</span>' +
+    return '<div class="tree-type ' + (selected ? "is-selected" : "") + (ready || linked ? "" : " is-pending") + (alternativeHint ? " has-alternative" : "") + '" data-preview-type-id="' + type.id + '" role="button" tabindex="0" aria-label="' + escapeHtml(numberLabel + ' · ' + typeDisplayName(type)) + (alternativeHint ? ' 유사문항 있음' : '') + ' 유형 예시 미리보기" aria-controls="typePreviewPopover" aria-expanded="false">' +
+      '<input type="checkbox" data-type-id="' + type.id + '" aria-label="' + escapeHtml(numberLabel + ' · ' + typeDisplayName(type) + ' 선택') + '" ' + (selected ? "checked" : "") + (ready ? "" : " disabled") + '>' +
+      '<span class="tree-type-number' + (type.sourceNumber ? '' : ' is-type-index') + '" title="' + escapeHtml(numberLabel) + '">' + (type.sourceNumber ? '' : '유형 ') + escapeHtml(number) + '</span>' +
       '<span class="tree-type-copy"><strong>' + escapeHtml(typeDisplayName(type)) + '</strong><small>' + sourceLabel + type.grade + '학년 ' + type.term + '학기 · <i class="difficulty-band difficulty-band-' + type.difficultyBand + '">' + difficultyBandLabel(type) + '</i>' + (linked ? ' · 공통 유형 연결' : '') + alternativeHint + '</small></span>' +
       '<span class="tree-type-preview-action" aria-hidden="true">미리보기</span>' +
       '<span class="tree-type-state ' + (ready || linked ? "is-ready" : "") + '">' + (ready ? "생성 가능" : linked ? "공통 유형" : "검수 대기") + '</span>' +
@@ -257,7 +287,7 @@
     }).join("");
   }
   function renderCatalog() {
-    hideTypePreview(true);
+    hideTypePreview();
     renderSemesterPicker();
     const visible = visibleTypes();
     const semesters = shownSemesters();
@@ -265,7 +295,7 @@
     const unitMarkup = unit => {
       const unitTypes = visible.filter(type => type.unitId === unit.id);
       if (!unitTypes.length) return "";
-      const isOpen = !state.collapsedUnits.has(unit.id);
+      const isOpen = state.search.trim() ? !state.closedSearchUnits.has(unit.id) : state.openUnits.has(unit.id);
       const readyCount = new Set(unitTypes.flatMap(type => {
         if (type.generator && !type.reviewLocked) return [(sourceQuestionType(type) || type).id];
         const commonType = commonQuestionType(type);
@@ -273,15 +303,15 @@
       })).size;
       return '<section class="tree-unit ' + (isOpen ? "is-open" : "") + '">' +
         '<div class="tree-unit-row">' + groupCheckbox("unit", unit.id, unitTypes, unit.name) +
-        '<button class="tree-unit-toggle" type="button" data-tree-unit="' + unit.id + '" aria-expanded="' + isOpen + '">' +
+        '<button class="tree-unit-toggle" type="button" data-tree-unit="' + unit.id + '" aria-expanded="' + isOpen + '" aria-controls="tree-branch-' + unit.id + '">' +
           '<span class="tree-chevron" aria-hidden="true">›</span><span class="tree-unit-number">' + unit.number + '</span>' +
           '<span class="tree-unit-copy"><strong>' + escapeHtml(unit.name) + '</strong><small>' + readyCount + '개 유형 생성 가능</small></span>' +
         '</button></div>' +
-        '<div class="tree-branch" ' + (isOpen ? "" : "hidden") + '>' + (unit.subunits || []).map(subunit => {
+        '<div class="tree-branch" id="tree-branch-' + unit.id + '"' + (isOpen ? ">" : " hidden>") + (isOpen ? (unit.subunits || []).map(subunit => {
           const subunitTypes = unitTypes.filter(type => type.subunitId === subunit.id);
           if (!subunitTypes.length) return "";
           return '<section class="tree-subunit"><div class="tree-subunit-head">' + groupCheckbox("subunit", subunit.id, subunitTypes, subunit.name) + '<span>소단원 ' + String(subunit.number).padStart(2, "0") + '</span><strong>' + escapeHtml(subunit.name) + '</strong></div>' + subunitTypes.map(typeTreeRow).join("") + '</section>';
-        }).join("") + '</div>' +
+        }).join("") : "") + '</div>' +
       '</section>';
     };
     const markup = semesters.map(semester => {
@@ -303,9 +333,17 @@
     previewPopover.id = "typePreviewPopover";
     previewPopover.className = "type-preview-popover";
     previewPopover.setAttribute("role", "region");
-    previewPopover.setAttribute("aria-label", "선택한 유형 예시 미리보기");
+    previewPopover.setAttribute("aria-label", "유형 예시 미리보기");
     previewPopover.setAttribute("aria-live", "polite");
     previewPopover.hidden = true;
+    previewPopover.addEventListener("pointerenter", event => {
+      if (event.pointerType !== "mouse") return;
+      clearTimeout(previewOpenTimer);
+      clearTimeout(previewCloseTimer);
+    });
+    previewPopover.addEventListener("pointerleave", event => {
+      if (event.pointerType === "mouse") schedulePreviewClose(event.relatedTarget);
+    });
     previewPopover.addEventListener("click", event => {
       const alternativeButton = event.target.closest("button[data-select-alternative-type]");
       if (alternativeButton) {
@@ -315,7 +353,6 @@
             alternative.semesterId === original.semesterId && alternative.unitId === original.unitId &&
             alternative.generator && !alternative.reviewLocked) {
           state.selected.add(alternative.id);
-          hideTypePreview(true);
           renderCatalog();
         }
         return;
@@ -331,36 +368,27 @@
       }
       if (!event.target.closest("[data-close-type-preview]")) return;
       const anchor = previewAnchor;
-      hideTypePreview(true);
-      anchor?.focus();
+      hideTypePreview();
+      anchor?.focus({ preventScroll: true });
     });
     document.querySelector(".selection-metrics").insertAdjacentElement("beforebegin", previewPopover);
     return previewPopover;
   }
 
   function placeTypePreview(anchor, popover) {
-    if (matchMedia("(max-width: 700px)").matches) {
-      anchor.insertAdjacentElement("afterend", popover);
+    if (inlinePreview.matches) {
+      if (anchor.nextElementSibling !== popover) anchor.insertAdjacentElement("afterend", popover);
       return;
     }
-    document.querySelector(".selection-metrics").insertAdjacentElement("beforebegin", popover);
+    const metrics = document.querySelector(".selection-metrics");
+    if (metrics.previousElementSibling !== popover) metrics.insertAdjacentElement("beforebegin", popover);
   }
 
   function showTypePreview(typeId, anchor) {
-    if (previewAnchor === anchor && previewPopover && !previewPopover.hidden) {
-      hideTypePreview(true);
-      return;
-    }
+    if (previewAnchor === anchor) return;
     const type = typeById.get(typeId);
     if (!type) return;
     const popover = ensurePreviewPopover();
-    if (previewAnchor) {
-      previewAnchor.classList.remove("is-previewing");
-      previewAnchor.setAttribute("aria-expanded", "false");
-    }
-    previewAnchor = anchor;
-    previewAnchor.classList.add("is-previewing");
-    previewAnchor.setAttribute("aria-expanded", "true");
     const sourcePage = type.sourcePrintedPage !== undefined && type.sourcePrintedPage !== null && type.sourcePrintedPage !== ""
       ? ` · 교재 ${escapeHtml(type.sourcePrintedPage)}쪽`
       : "";
@@ -395,20 +423,50 @@
         : sourceLine;
       popover.innerHTML = `${header(`<span>${type.grade}학년 ${type.term}학기 · ${escapeHtml(type.unitName)} · ${difficultyBandLabel(type)}</span><strong>${escapeHtml(shownQuestionLabel(type, generated))}</strong>`)}${exampleSource}<div class="type-preview-question">${renderMathNotation(generated.prompt)}</div><footer>${escapeHtml(currentDifficultyLabel())} · 고정된 유형 예시</footer>`;
     }
+    previewAnchor?.classList.remove("is-previewing");
+    previewAnchor?.setAttribute("aria-expanded", "false");
+    previewAnchor = anchor;
+    anchor.classList.add("is-previewing");
+    anchor.setAttribute("aria-expanded", "true");
     placeTypePreview(anchor, popover);
     popover.hidden = false;
     document.body.classList.add("is-type-preview-open");
   }
 
   function hideTypePreview() {
+    clearTimeout(previewOpenTimer);
+    clearTimeout(previewCloseTimer);
     if (previewPopover) previewPopover.hidden = true;
     if (previewAnchor) {
       previewAnchor.classList.remove("is-previewing");
       previewAnchor.setAttribute("aria-expanded", "false");
     }
     previewAnchor = null;
+    previewPinned = false;
     document.body.classList.remove("is-type-preview-open");
   }
+
+  function schedulePreviewClose(nextTarget) {
+    if (previewPinned || !previewAnchor || previewAnchor.contains(nextTarget) || previewPopover.contains(nextTarget)) return;
+    clearTimeout(previewCloseTimer);
+    previewCloseTimer = setTimeout(hideTypePreview, 400);
+  }
+
+  function activateTypePreview(row, fromKeyboard = false) {
+    clearTimeout(previewOpenTimer);
+    clearTimeout(previewCloseTimer);
+    if (previewAnchor === row && previewPinned) {
+      hideTypePreview();
+      return;
+    }
+    showTypePreview(row.dataset.previewTypeId, row);
+    if (previewAnchor !== row) return;
+    previewPinned = true;
+    if (fromKeyboard) previewPopover.querySelector("[data-close-type-preview]")?.focus({ preventScroll: true });
+  }
+  inlinePreview.addEventListener("change", () => {
+    if (previewAnchor) placeTypePreview(previewAnchor, previewPopover);
+  });
 
   function distinctQuestionPools(selected) {
     const pools = new Map();
@@ -1349,8 +1407,19 @@
     renderCatalog();
   });
 
-  $("unitFilter").addEventListener("change", event => { state.unitId = event.target.value; renderCatalog(); });
-  $("typeSearchInput").addEventListener("input", event => { state.search = event.target.value; renderCatalog(); });
+  $("unitFilter").addEventListener("change", event => {
+    state.unitId = event.target.value;
+    if (state.unitId) {
+      state.openUnits.add(state.unitId);
+      state.closedSearchUnits.delete(state.unitId);
+    }
+    renderCatalog();
+  });
+  $("typeSearchInput").addEventListener("input", event => {
+    state.search = event.target.value;
+    state.closedSearchUnits.clear();
+    renderCatalog();
+  });
   $("questionCountInput").addEventListener("input", event => {
     setQuestionCount(Number(event.target.value));
   });
@@ -1366,22 +1435,45 @@
     const button = event.target.closest("button[data-tree-unit]");
     if (!button) return;
     const unitId = button.dataset.treeUnit;
-    if (state.collapsedUnits.has(unitId)) state.collapsedUnits.delete(unitId); else state.collapsedUnits.add(unitId);
+    const overrides = state.search.trim() ? state.closedSearchUnits : state.openUnits;
+    if (overrides.has(unitId)) overrides.delete(unitId); else overrides.add(unitId);
     renderCatalog();
+    $("typeList").querySelector(`[data-tree-unit="${CSS.escape(unitId)}"]`)?.focus({ preventScroll: true });
+  });
+  $("typeList").addEventListener("pointerover", event => {
+    if (event.pointerType !== "mouse" || previewPinned || event.target.closest("#typePreviewPopover")) return;
+    const row = event.target.closest("[data-preview-type-id]");
+    if (!row || row.contains(event.relatedTarget)) return;
+    clearTimeout(previewOpenTimer);
+    if (previewAnchor === row) {
+      clearTimeout(previewCloseTimer);
+      return;
+    }
+    previewOpenTimer = setTimeout(() => {
+      clearTimeout(previewCloseTimer);
+      showTypePreview(row.dataset.previewTypeId, row);
+    }, 140);
+  });
+  $("typeList").addEventListener("pointerout", event => {
+    if (event.pointerType !== "mouse" || event.target.closest("#typePreviewPopover")) return;
+    const row = event.target.closest("[data-preview-type-id]");
+    if (!row || row.contains(event.relatedTarget)) return;
+    clearTimeout(previewOpenTimer);
+    if (previewAnchor === row) schedulePreviewClose(event.relatedTarget);
   });
   $("typeList").addEventListener("click", event => {
     if (event.target.closest("#typePreviewPopover") || event.target.closest("input[data-type-id]")) return;
     const row = event.target.closest("[data-preview-type-id]");
     if (!row) return;
     event.preventDefault();
-    showTypePreview(row.dataset.previewTypeId, row);
+    activateTypePreview(row);
   });
   $("typeList").addEventListener("keydown", event => {
     if (!['Enter', ' '].includes(event.key) || event.target.matches("input[data-type-id]")) return;
     const row = event.target.closest("[data-preview-type-id]");
     if (!row) return;
     event.preventDefault();
-    showTypePreview(row.dataset.previewTypeId, row);
+    activateTypePreview(row, true);
   });
   $("typeList").addEventListener("change", event => {
     const group = event.target.closest("input[data-select-scope]");
@@ -1441,6 +1533,7 @@
   });
   document.addEventListener("click", event => {
     if (!event.target.closest("#printMenu")) setPrintMenu(false);
+    if (!event.target.closest("#typePreviewPopover, [data-preview-type-id]")) hideTypePreview();
   });
   // 브라우저 메뉴로 인쇄해도 화면용 배치가 아닌 A4 인쇄 배치로 나가게 한다.
   addEventListener("beforeprint", () => {
@@ -1487,7 +1580,9 @@
     }
     if (event.key === "Escape") {
       setPrintMenu(false);
-      hideTypePreview(true);
+      const anchor = previewPopover?.contains(document.activeElement) ? previewAnchor : null;
+      hideTypePreview();
+      anchor?.focus({ preventScroll: true });
     }
   });
 
