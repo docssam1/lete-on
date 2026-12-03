@@ -6,8 +6,8 @@
     <title>GFIELD Geometry World</title>
     <link rel="preload" href="./assets/geometry-intro-poster.webp" as="image" fetchpriority="high" />
     <link rel="preload" href="./assets/geometry-world-gateway.webp" as="image" />
-    <link rel="preload" href="./assets/geometry-world-map.webp" as="image" />
-  <link rel="stylesheet" href="./styles.css?v=geometry-village-20260829-path" />
+    <link rel="preload" href="./assets/geometry-village-river.webp?v=1" as="image" />
+    <link rel="stylesheet" href="./styles.css?v=geometry-village-river-2" />
     <link rel="stylesheet" href="../shared/pwa.css?v=2" />
     <script src="../shared/viewport-fit.js?v=1"></script>
     <link rel="manifest" href="/geometry/manifest.webmanifest" />
@@ -17,155 +17,6 @@
     <meta name="apple-mobile-web-app-title" content="Geometry World" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <style>
-      /* Mirror Manor hotspot. The manor is already drawn on the map art between the
-         origami studio and the river; these percentages trace that building only
-         (56.4-69.8% across, 23.2-46.0% down) and start after .origami-studio ends at
-         55.8%, so no existing hotspot is overlapped. The rules mirror
-         .origami-studio in styles.css and live here because this entry ships without
-         touching the shared map stylesheet. */
-      .mirror-manor { left: 56.4%; top: 23.2%; width: 13.4%; height: 22.8%; }
-      .mirror-manor::before {
-        content: "";
-        position: absolute;
-        inset: 2%;
-        border: 4px solid transparent;
-        clip-path: polygon(38% 0, 100% 22%, 100% 74%, 62% 100%, 0 76%, 0 24%);
-        background: transparent;
-        transition: background .2s ease, border-color .2s ease, filter .2s ease;
-      }
-      .mirror-manor span {
-        position: absolute;
-        left: 51%;
-        bottom: 0;
-        transform: translate(-50%, 48%);
-        min-width: 120px;
-        padding: 8px 12px;
-        border: 3px solid var(--navy);
-        border-radius: 6px;
-        background: #fff8ce;
-        color: var(--navy);
-        font-size: clamp(11px, 1.1vw, 17px);
-        line-height: 1.05;
-        font-weight: 950;
-        opacity: 0;
-        transition: opacity .2s ease, transform .2s ease;
-        pointer-events: none;
-      }
-      .mirror-manor:hover::before, .mirror-manor:focus-visible::before, .mirror-manor.attention::before {
-        border-color: rgba(168,214,240,.95);
-        background: rgba(168,214,240,.15);
-        filter: drop-shadow(0 0 15px rgba(168,214,240,.9));
-      }
-      .mirror-manor:hover span, .mirror-manor:focus-visible span, .mirror-manor.attention span { opacity: 1; transform: translate(-50%, 22%); }
-      @media (max-aspect-ratio: 4 / 5) {
-        .mirror-manor span { min-width: 86px; padding: 5px; font-size: 9px; opacity: 1; transform: translate(-50%,26%); }
-      }
-
-      /* Geoboard Home Yard hotspot. The map art already draws the yard on the RIGHT
-         side: an upright peg board with a rubber-band star, the GEOBOARD HOME YARD
-         sign, and a flat geoboard beside it. These percentages trace that yard only
-         (77.0-91.4% across, 29.6-49.2% down). The nearest existing hotspot,
-         .mirror-manor, ends at 69.8% across, so there is a 7.2% gap and no overlap
-         with any of the three. The rules mirror .mirror-manor above and live here
-         because this entry ships without touching the shared map stylesheet. */
-      .geoboard-yard { left: 77%; top: 29.6%; width: 14.4%; height: 19.6%; }
-      .geoboard-yard::before {
-        content: "";
-        position: absolute;
-        inset: 2%;
-        border: 4px solid transparent;
-        clip-path: polygon(20% 0, 96% 10%, 100% 52%, 72% 100%, 26% 96%, 0 46%);
-        background: transparent;
-        transition: background .2s ease, border-color .2s ease, filter .2s ease;
-      }
-      .geoboard-yard span {
-        position: absolute;
-        left: 51%;
-        bottom: 0;
-        transform: translate(-50%, 48%);
-        min-width: 120px;
-        padding: 8px 12px;
-        border: 3px solid var(--navy);
-        border-radius: 6px;
-        background: #fff8ce;
-        color: var(--navy);
-        font-size: clamp(11px, 1.1vw, 17px);
-        line-height: 1.05;
-        font-weight: 950;
-        opacity: 0;
-        transition: opacity .2s ease, transform .2s ease;
-        pointer-events: none;
-      }
-      .geoboard-yard:hover::before, .geoboard-yard:focus-visible::before, .geoboard-yard.attention::before {
-        border-color: rgba(226,87,76,.95);
-        background: rgba(226,87,76,.15);
-        filter: drop-shadow(0 0 15px rgba(226,87,76,.9));
-      }
-      .geoboard-yard:hover span, .geoboard-yard:focus-visible span, .geoboard-yard.attention span { opacity: 1; transform: translate(-50%, 22%); }
-      @media (max-aspect-ratio: 4 / 5) {
-        .geoboard-yard span { min-width: 86px; padding: 5px; font-size: 9px; opacity: 1; transform: translate(-50%,26%); }
-      }
-
-      /* Crystal Plaza hotspot. The map art draws a round lawn of glowing
-         polyhedra on stone pedestals in the middle-left of the village; the
-         plaza ellipse itself runs about 26.3-42.9% across and 41.2-60.0% down.
-         A hotspot is a RECTANGLE, and two neighbours box this one in:
-         .cube-castle spans 13.1-33.8% across and reaches 44.5% down, while
-         .origami-studio spans 38.2-55.8% across and reaches 46.5% down. So
-         claiming the plaza's top row of crystals (from ~41%) or its right edge
-         (out to ~42.9%) would intersect one of those two rects. These
-         percentages (25.6-38.0% across, 44.8-62.3% down) are the largest box
-         that clears BOTH — 0.3% below the castle, 0.2% left of the studio —
-         and they cover the left, centre and bottom pedestals, which is the part
-         of the drawing a child actually aims at. The rules mirror
-         .geoboard-yard above and live here because this entry ships without
-         touching the shared map stylesheet. */
-      .crystal-plaza { left: 25.6%; top: 44.8%; width: 12.4%; height: 17.5%; }
-      .crystal-plaza::before {
-        content: "";
-        position: absolute;
-        inset: 2%;
-        border: 4px solid transparent;
-        /* A rounded octagon instead of the neighbours' angular building
-           silhouettes: what glows here is a circular plaza, not a roofline. */
-        clip-path: polygon(28% 0, 72% 0, 100% 22%, 100% 64%, 74% 94%, 30% 100%, 0 70%, 0 26%);
-        background: transparent;
-        transition: background .2s ease, border-color .2s ease, filter .2s ease;
-      }
-      .crystal-plaza span {
-        position: absolute;
-        left: 51%;
-        bottom: 0;
-        transform: translate(-50%, 48%);
-        min-width: 120px;
-        /* The four game signs are two short hard-wrapped lines ("GFIELD" /
-           "CUBE TOWN"); this one is a single translated sentence whose length
-           differs per language, so it is kept on one line instead of being
-           chopped into three ragged ones by the 120px min-width. */
-        white-space: nowrap;
-        padding: 8px 12px;
-        border: 3px solid var(--navy);
-        border-radius: 6px;
-        background: #fff8ce;
-        color: var(--navy);
-        font-size: clamp(11px, 1.1vw, 17px);
-        line-height: 1.05;
-        font-weight: 950;
-        opacity: 0;
-        transition: opacity .2s ease, transform .2s ease;
-        pointer-events: none;
-      }
-      .crystal-plaza:hover::before, .crystal-plaza:focus-visible::before, .crystal-plaza.attention::before {
-        border-color: rgba(126,206,244,.95);
-        background: rgba(126,206,244,.16);
-        filter: drop-shadow(0 0 15px rgba(126,206,244,.9));
-      }
-      .crystal-plaza:hover span, .crystal-plaza:focus-visible span, .crystal-plaza.attention span { opacity: 1; transform: translate(-50%, 22%); }
-      @media (max-aspect-ratio: 4 / 5) {
-        .crystal-plaza span { min-width: 86px; padding: 5px; font-size: 9px; opacity: 1; transform: translate(-50%,26%); }
-      }
-    </style>
   </head>
   <body>
     <section id="intro" class="intro" aria-label="Geometry World intro">
@@ -187,52 +38,31 @@
     </section>
 
     <main class="world" aria-label="GFIELD Geometry World">
-      <section id="world3d" class="world-3d-viewport" aria-label="3D Geometry World" aria-hidden="true">
-        <div id="world3dLoading" class="world-3d-loading" role="status">
-          <strong>GFIELD GEOMETRY WORLD</strong>
-          <span data-i18n="loading3d">3D 도형 마을을 만드는 중…</span>
-          <i></i>
-        </div>
-      </section>
-
       <section class="map-stage" aria-label="Geometry World map">
-        <img src="./assets/geometry-world-map.webp" alt="Geometry World 마을 지도" fetchpriority="high" />
-
-        <button id="cubeCastle" class="place-hotspot cube-castle" type="button" aria-label="GFIELD Cube Town">
-          <span>GFIELD<br />CUBE TOWN</span>
-        </button>
-
-        <button id="origamiStudio" class="place-hotspot origami-studio" type="button" aria-label="GFIELD Origami Studio">
-          <span>GFIELD<br />ORIGAMI STUDIO</span>
-        </button>
-
-        <button id="mirrorManor" class="place-hotspot mirror-manor" type="button" aria-label="GFIELD Mirror Manor">
-          <span>GFIELD<br />MIRROR MANOR</span>
-        </button>
-
-        <button id="geoboardYard" class="place-hotspot geoboard-yard" type="button" aria-label="GFIELD Geoboard Home Yard">
-          <span>GFIELD<br />GEOBOARD YARD</span>
-        </button>
-
-        <!-- Unlike the four game hotspots, whose signs are fixed English place
-             names painted on the map art, this one leads to a worksheet hub
-             whose name has to be readable in the visitor's own language — so
-             its label goes through the page's data-i18n mechanism (see
-             `crystalPlaza` in app.js's `messages`) instead of being hard-coded. -->
-        <button id="crystalPlaza" class="place-hotspot crystal-plaza" type="button" aria-label="GFIELD Geometry Lab">
-          <span data-i18n="crystalPlaza">크리스털 광장 · 지오메트리 랩</span>
-        </button>
-
-        <button id="shapeGarden" class="place-hotspot shape-garden" type="button" aria-label="GFIELD Shape Garden">
-          <span data-i18n="shapeGarden">도형 조각 정원</span>
-        </button>
-
-        <button id="pathWalk" class="place-hotspot path-walk" type="button" aria-label="GFIELD Path Walk">
-          <span data-i18n="pathWalk">길 잇기 산책로</span>
-        </button>
-
+        <img src="./assets/geometry-village-river.webp?v=1" width="1881" height="836" alt="" fetchpriority="high" />
+        <svg class="village-water" viewBox="0 0 1881 836" aria-hidden="true">
+          <defs>
+            <clipPath id="riverBanks">
+              <path clip-rule="evenodd" d="M1171 64 Q1185 80 1208 98 Q1238 115 1240 163 Q1262 198 1221 238 Q1181 281 1182 316 Q1185 355 1169 386 L1236 401 Q1245 381 1250 354 Q1261 334 1254 307 Q1243 278 1270 237 Q1304 198 1283 157 Q1271 102 1230 89 Q1200 75 1171 64 Z M1151 471 Q1142 514 1171 551 Q1189 591 1215 612 Q1243 646 1251 686 Q1283 715 1292 753 Q1289 794 1324 836 L1353 836 Q1386 786 1365 752 Q1344 717 1318 684 Q1287 662 1284 624 Q1289 586 1265 557 Q1251 524 1230 506 Q1223 488 1228 472 Z M1227 244 L1246 232 L1262 237 L1266 250 L1234 261 Z M1196 333 L1209 327 L1221 338 L1216 350 L1194 349 Z M1224 532 L1236 515 L1251 519 L1261 538 L1245 548 L1221 546 Z M1158 560 L1180 543 L1199 555 L1204 576 L1176 583 Z M1194 576 L1210 565 L1227 575 L1233 595 L1208 601 L1194 591 Z M1325 741 L1338 728 L1355 731 L1370 750 L1356 760 L1326 756 Z M1284 794 L1297 778 L1314 780 L1329 806 L1314 820 L1286 820 Z" />
+            </clipPath>
+          </defs>
+          <g clip-path="url(#riverBanks)">
+            <path class="river-current current-wide" d="M1175 73 C1192 91 1235 102 1248 134 S1295 190 1258 228 S1204 281 1217 323 S1200 367 1192 405 M1176 472 C1159 535 1214 572 1246 617 S1248 676 1291 713 S1336 757 1320 793 Q1313 821 1340 850" />
+            <path class="river-current" d="M1195 77 C1215 105 1248 110 1260 148 S1297 195 1261 239 S1226 292 1236 314 S1223 375 1215 415 M1207 459 C1192 512 1233 545 1251 580 S1266 628 1278 660 S1341 730 1351 770 S1344 824 1340 848" />
+            <path class="river-current current-fine" d="M1185 81 C1205 123 1242 121 1248 167 S1256 206 1239 228 S1190 281 1202 314 S1199 371 1176 406 M1159 462 C1149 508 1174 552 1202 570 S1264 645 1261 671 S1302 710 1314 763 S1311 814 1328 845" />
+          </g>
+        </svg>
+        <div id="mapLandmarks"></div>
         <div id="walkers" class="walkers" aria-hidden="true"></div>
       </section>
+
+      <details id="placeMenu" class="place-menu">
+        <summary class="place-menu-toggle" data-i18n-aria="mapPlaces">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z M9 3v15 M15 6v15"/></svg>
+          <span data-i18n="mapTitle"></span>
+        </summary>
+        <nav id="mapDestinations" class="map-destinations" data-i18n-aria="mapPlaces"></nav>
+      </details>
 
       <div class="map-toolbar">
           <button id="profileButton" class="profile-button" type="button" aria-label="character">
@@ -258,15 +88,6 @@
       </div>
 
       <div id="mapMoveHint" class="map-move-hint" data-i18n="mapMoveHint">가고 싶은 곳을 눌러 걸어가요</div>
-
-      <div id="worldJoystick" class="world-joystick" aria-label="캐릭터 이동"><span></span></div>
-      <div class="world-camera-controls" aria-label="3D camera controls">
-        <button id="worldCameraMode" class="camera-mode-button" type="button" aria-label="카메라 시점 변경" title="카메라 시점 변경">
-          <b aria-hidden="true">↻</b><span class="camera-control-label" data-i18n="cameraView">시점 변경</span>
-        </button>
-        <button id="worldZoomIn" type="button" aria-label="카메라 확대">＋</button>
-        <button id="worldZoomOut" type="button" aria-label="카메라 축소">−</button>
-      </div>
 
       <section id="placePrompt" class="place-prompt" aria-live="polite" hidden>
         <div>
@@ -351,6 +172,7 @@
                 <span data-i18n="itemHint">포인트로 해금하고 장착해요</span>
               </div>
               <nav id="itemCategories" class="item-categories" aria-label="item categories"></nav>
+              <p id="itemFeedback" class="item-feedback" role="status"></p>
               <div id="itemGrid" class="item-grid"></div>
               <button id="saveProfile" class="save-profile" type="button" data-i18n="saveProfile">이 이름으로 시작하기</button>
             </section>
@@ -358,8 +180,7 @@
         </div>
       </section>
     </main>
-    <script type="module" src="./app.js?v=geometry-village-20260829-path"></script>
-  <script type="module" src="./world-3d.js?v=geometry-village-20260829-path"></script>
+    <script type="module" src="./app.js?v=geometry-village-river-2"></script>
     <script src="../shared/pwa.js?v=3" defer></script>
   </body>
 </html>
