@@ -39,7 +39,7 @@ function api(action, params = {}, token, payload) {
   });
 }
 
-export async function runWithStudents(browserCheck) {
+export async function runWithStudents(browserCheck, sampleId='sh-selection-r01') {
   const status = await json(api('status'),200);
   assert.equal(status.exams.length,70);
   const total = status.exams.reduce((sum, e) => sum+e.questionCount, 0);
@@ -58,7 +58,7 @@ export async function runWithStudents(browserCheck) {
     await json(service('highselect_sessions',{payload:{token_hash:sha(token),student_id:id,expires_at:expires}}),201);
     return token;
   }
-  const sample = status.exams.find(e=>e.id==='sh-selection-r01') ?? status.exams[0];
+  const sample = status.exams.find(e=>e.id===sampleId) ?? status.exams[0];
   const outside = status.exams.find(e=>e.id!==sample.id);
   try {
     await json(api('study'),401);
