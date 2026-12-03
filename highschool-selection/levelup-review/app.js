@@ -104,10 +104,37 @@
     </svg></figure>`;
   }
 
+  function rectangleTrackHtml(meta, marks) {
+    const { width, height, distance, edge } = meta;
+    if (![width, height, distance].every(value => Number.isInteger(value) && value > 0 && value <= 100) ||
+      !['AB', 'DA'].includes(edge) || distance >= (edge === 'AB' ? width : height)) return '';
+    const left = 65, right = 248, top = 37;
+    const bottom = top + Math.min(124, Math.max(74, Math.round((right - left) * height / width)));
+    const middleX = (left + right) / 2, middleY = (top + bottom) / 2;
+    const meetX = edge === 'AB' ? left + (right - left) * distance / width : left;
+    const meetY = edge === 'DA' ? top + (bottom - top) * distance / height : top;
+    const path = marks.has('first-gap') ? `<path class="track-route" d="M${left} ${top}H${right}V${bottom}"/>` : '';
+    const meeting = marks.has('meeting') ? `<path class="track-meeting" d="M${left} ${top}L${meetX} ${meetY}"/>
+      <circle class="track-meeting-point" cx="${meetX}" cy="${meetY}" r="4"/>
+      <text class="measure" x="${edge === 'AB' ? (left + meetX) / 2 : left + 27}" y="${edge === 'AB' ? top + 23 : (top + meetY) / 2 + 4}">${distance} m</text>` : '';
+    const description = `직사각형 트랙, 가로 ${width} m, 세로 ${height} m. P는 A에서 B 쪽, Q는 C에서 B 쪽으로 출발${meeting ? `. 두 번째 만남은 ${edge} 위, A에서 ${distance} m` : ''}`;
+    return `<figure class="review-figure track-figure"><svg viewBox="0 0 290 ${bottom + 46}" role="img" aria-label="${description}">
+      <path class="track-outline" d="M${left} ${top}H${right}V${bottom}H${left}Z"/>
+      <path class="project dimensions" d="M${left} ${bottom + 6}Q${middleX} ${bottom + 39} ${right} ${bottom + 6} M${left - 5} ${top}Q${left - 36} ${middleY} ${left - 5} ${bottom}"/>
+      ${path}<path class="track-outline" d="M${middleX - 7} ${top - 6}l6 6-6 6 M${right - 6} ${middleY + 7}l6-6 6 6"/>
+      <text x="${middleX - 22}" y="${top - 11}">P</text><text x="${right - 15}" y="${middleY + 20}">Q</text>
+      <text x="${left - 10}" y="${top - 7}">A</text><text x="${right + 11}" y="${top - 7}">B</text>
+      <text x="${right + 11}" y="${bottom + 13}">C</text><text x="${left - 10}" y="${bottom + 13}">D</text>
+      <text class="measure" x="${middleX}" y="${bottom + 29}">${width} m</text>
+      <text class="measure" x="${left - 24}" y="${middleY + 5}">${height} m</text>${meeting}
+    </svg></figure>`;
+  }
+
   function figureHtml(meta, marks = new Set()) {
     if (meta?.kind === 'rectangle_growth') return rectangleGrowthHtml(meta, marks);
     if (meta?.kind === 'row_stack') return rowStackHtml(meta, marks);
     if (meta?.kind === 'expression_stack') return expressionStackHtml(meta, marks);
+    if (meta?.kind === 'rectangle_track') return rectangleTrackHtml(meta, marks);
     if(!meta||meta.kind!=='axes_rectangle') return '';
     const allowed=['−4','−3','3','4']; if(!allowed.includes(meta.x1)||!allowed.includes(meta.x2)) return '';
     const nx=value=>Number(value.replace('−','-'));
