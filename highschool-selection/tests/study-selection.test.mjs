@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { selectStudy, selectStudyEntry, studyFamily } from '../../supabase/functions/highselect-exams/study.mjs';
+import { downloadStudyAsset, studyAssetLimit, studyAssetPath, studyBucket } from '../../supabase/functions/highselect-exams/storage-assets-core.mjs';
 import { buildRelease, validateStudyFamily } from '../scripts/build-protected-study-release.mjs';
 import { publicExam } from '../../supabase/functions/highselect-exams/core.mjs';
 import { createHash } from 'node:crypto';
@@ -78,4 +79,37 @@ test('protected staging writes only checksum approved families and preserves the
   assert.throws(() => buildRelease(bank, live, pack, [{ ...approval, sha256: '0'.repeat(64) }], []), /checksum/);
   assert.throws(() => buildRelease(bank, live, pack, [approval], [{ examId: exam.id, number: 1 }]), /held/);
   assert.throws(() => buildRelease(bank, { ready: true, exams: [] }, pack, [approval], []), /live exam catalogue/);
+});
+
+
+test('study JSON uses its dedicated private bucket and verifies the downloaded bytes', async () => {
+  const bytes = Buffer.from('{"lesson":true}');
+  const file = { bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
+  let bucket = { id: studyBucket, public: false };
+  let response = new Blob([bytes], { type: 'application/json' });
+  const downloads = [];
+  const db = { storage: {
+    async getBucket(id) {
+      assert.equal(id, 'highselect-private-study');
+      return { data: bucket };
+    },
+    from(id) {
+      assert.equal(id, studyBucket);
+      return { async download(path) {
+        downloads.push(path);
+        return { data: response };
+      } };
+    },
+  } };
+  const data = await downloadStudyAsset(db, exam.id, { ...file, path: 'ignored.json' });
+  assert.deepEqual(Buffer.from(data), bytes);
+  assert.deepEqual(downloads, [studyAssetPath(exam.id, file.sha256)]);
+  bucket = { ...bucket, public: true };
+  await assert.rejects(downloadStudyAsset(db, exam.id, file), /private_bucket_required/);
+  bucket = { ...bucket, public: false };
+  await assert.rejects(downloadStudyAsset(db, '../round-a', file), /invalid_manifest/);
+  await assert.rejects(downloadStudyAsset(db, exam.id, { ...file, bytes: studyAssetLimit + 1 }), /invalid_manifest/);
+  assert.equal(downloads.length, 1);
+  response = new Blob([Buffer.alloc(bytes.length)]);
+  await assert.rejects(downloadStudyAsset(db, exam.id, file), /page_integrity/);
 });
