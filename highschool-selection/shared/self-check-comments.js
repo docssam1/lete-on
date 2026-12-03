@@ -8,12 +8,19 @@
  }
  const clean=(value,fallback)=>typeof value==='string'&&value.trim()?value.trim().slice(0,160):fallback;
  const numbers=values=>values.join('·')+'번';
+ function academicTerm(row,fallback=''){
+  const tag=value=>{const label=clean(value,'');return label==='미분류'||label==='분류 확인 중'?'':label;};
+  const semester=tag(row.semester),grade=tag(row.gradeBand);
+  if(!semester)return grade?grade+' · 학기 미분류':fallback;
+  return grade&&/^[12](?:[·~][12])?학기/.test(semester)?grade+' '+semester:semester;
+ }
  function nextStep(group){
-  const topic=[group.domain,group.majorUnit,group.detailType].join(' ');
+  const topic=group.majorUnit==='단원 확인'&&group.detailType==='단원 확인'?group.domain:
+   [group.majorUnit,group.detailType].join(' ');
   if(/확률|경우의 수|경로의 수/.test(topic))return '가능한 경우를 나누어 적고, 빠뜨리거나 두 번 센 경우가 없는지 확인하세요.';
   if(/함수|그래프|포물선/.test(topic))return '조건을 좌표와 식으로 옮기고, 그래프와 대입한 값이 맞는지 확인하세요.';
   if(/기하|도형|삼각|사각|원의|원주|닮음|각도|넓이|부피|길이/.test(topic))return '주어진 길이·각·평행 조건을 그림에 표시하고, 사용한 성질을 적으며 다시 푸세요.';
-  if(/방정식|부등식/.test(topic))return '조건을 식으로 쓰고, 구한 값을 처음 조건에 대입해 확인하세요.';
+  if(/방정식|부등식|문자와 식/.test(topic))return '조건을 식으로 쓰고, 구한 값을 처음 조건에 대입해 확인하세요.';
   if(/소수|제곱근|유리수|분수|지수|식의 계산|인수분해/.test(topic))return '계산을 한 줄씩 정리하고, 약분·부호·계산 조건을 다시 확인하세요.';
   return '주어진 조건과 사용한 개념을 적고, 풀이 단계마다 근거를 확인하며 다시 푸세요.';
  }
@@ -27,7 +34,7 @@
    if(!row||!Number.isSafeInteger(row.number)||row.number<1||row.number>total||seen.has(row.number)||!Object.hasOwn(counts,row.state))return null;
    seen.add(row.number);counts[row.state]++;
    ({correct:correctNumbers,wrong:wrongNumbers,blank:blankNumbers})[row.state].push(row.number);
-   const domain=clean(row.domain,'통합'),semester=clean(row.semester,''),majorUnit=clean(row.majorUnit,'단원 확인'),detailType=clean(row.detailType,majorUnit),key=JSON.stringify([domain,semester,majorUnit,detailType]);
+   const domain=clean(row.domain,'통합'),semester=academicTerm(row),majorUnit=clean(row.majorUnit,'단원 확인'),detailType=clean(row.detailType,majorUnit),key=JSON.stringify([domain,semester,majorUnit,detailType]);
    if(!groups.has(key))groups.set(key,{domain,semester,majorUnit,detailType,correct:[],wrong:[],blank:[]});
    groups.get(key)[row.state].push(row.number);
   }
@@ -46,6 +53,6 @@
   const parent=checked?`이번 회차는 ${total}문항 중 ${checked}문항을 확인했고, O ${counts.correct}개·X ${counts.wrong}개${counts.blank?`·미확인 ${counts.blank}개`:'로 기록했습니다'}. `+(priorities.length?`먼저 ${priorities[0].label}의 ${numbers(priorities[0].evidence.itemNumbers)}을 다시 풀고, 사용한 조건과 풀이 순서를 학생의 말로 설명하게 해 주세요.`:counts.blank?'남은 문항의 O/X 확인을 마친 뒤 결과를 함께 살펴봐 주세요.':'답을 가린 상태에서도 풀이를 설명할 수 있는지 함께 확인해 주세요.'):'아직 O/X 확인을 시작하지 않았습니다. 풀이와 대조해 표시한 뒤 결과를 함께 살펴봐 주세요.';
   return {version:VERSION,summary,next,confirmed,priorities,parent,source:'저장한 O/X 기록 기준',coverage:counts.blank?`미확인 ${counts.blank}문항은 재풀이 유형 선정에서 제외했습니다.`:'',evidence:{total,checked,correct:counts.correct,wrong:counts.wrong,blank:counts.blank,wrongNumbers,blankNumbers,correctNumbers}};
  }
- const api=Object.freeze({VERSION,build,prepare});root.HIGHSELECT_SELF_CHECK_COMMENTS=api;
+ const api=Object.freeze({VERSION,build,prepare,academicTerm});root.HIGHSELECT_SELF_CHECK_COMMENTS=api;
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
