@@ -1713,7 +1713,16 @@ function resizeViewer(viewer) {
   const width = Math.max(1, rect.width);
   const height = Math.max(1, rect.height);
   viewer.camera.aspect = width / height;
-  viewer.camera.fov = viewer.container.id === "targetCanvas" && width / height < 0.9 ? 50 : 38;
+  // Preserve enough horizontal view in the narrow tablet panels. A fixed
+  // vertical field of view cropped the outer cells of the 4-by-4 board. Keep
+  // those cells clear of the tool rail as well, without changing orbit angles.
+  const rail = document.querySelector(".control-strip")?.getBoundingClientRect();
+  const reserved = rail && rail.left < rect.right && rail.right > rect.left
+    ? Math.min(width * .35, Math.max(0, rect.right - rail.left + 12)) : 0;
+  const horizontalFit = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(20)) / ((width - reserved) / height)));
+  viewer.camera.fov = Math.max(38, Math.min(90, horizontalFit));
+  if (reserved) viewer.camera.setViewOffset(width, height, reserved / 2, 0, width, height);
+  else viewer.camera.clearViewOffset();
   viewer.camera.updateProjectionMatrix();
   viewer.renderer.setSize(width, height, false);
 }
@@ -2256,7 +2265,8 @@ function setRandomGuide(keys, stateKey) {
 }
 
 function handlePlacementFeedback(previousHeight, x, z) {
-  const correct = isPlacedCubeCorrect(x, z, previousHeight);
+  const practicingStack = state.tutorialStep === 2 && previousHeight >= 1;
+  const correct = practicingStack || isPlacedCubeCorrect(x, z, previousHeight);
   showPlacementFlash(x, z, previousHeight, correct);
   if (!correct) {
     state.wrongPlacements += 1;

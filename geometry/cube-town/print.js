@@ -1,6 +1,7 @@
 import { levels as countLevels } from "../games/count-heights/levels.js";
 import { COPY_BUILD_LEVELS } from "../data/copy-build-levels.js";
 import { levels as viewLevels } from "../games/three-views/levels.js";
+import { countLayers, topPlacesVisible } from "./count-print-model.js";
 
 const $ = (selector) => document.querySelector(selector);
 const GAME_COPY_WOOD = "copy-wood";
@@ -68,8 +69,8 @@ const GAME_COPY = {
   [GAME_COUNT]: {
     title: "쌓기나무 개수 세기",
     cover: "쌓기나무<br />개수 세기",
-    subtitle: "쌓기나무 맨 위에 수를 쓰고,<br />쓴 수를 모두 더해 보세요.",
-    instruction: "문제 모양의 각 쌓기나무 맨 위에 들어갈 수를 쓰고, 모두 더하여 전체 개수를 구하세요.",
+    subtitle: "기둥과 층을 나누어 세고,<br />전체 개수를 구해 보세요.",
+    instruction: "기둥 위에 수를 쓰거나 층별 그림의 개수를 세어, 전체 쌓기나무 수를 구하세요.",
     theme: "stack"
   },
   [GAME_VIEWS]: {
@@ -178,11 +179,8 @@ function problemPool() {
 // with no rotate/mirror expansion: transforming the map would leave the
 // pre-baked front/side/top views describing the wrong shape.
 //
-// count-heights problems are ALSO used as-is. The game's pools are curated so
-// that every column's top face is visible from the fixed 3/4 camera (the child
-// writes a number on each top). Rotating or mirroring the heightmap moves tall
-// columns in front of short ones, hiding top faces — the printed circles then
-// sit on occluded cubes and the sheet becomes unsolvable.
+// Count problems retain the exact game heightmaps. Some need layer diagrams:
+// a fixed paper view cannot expose hidden tops by orbiting like the game.
 function pickProblems() {
   const game = $("#gameSelect").value;
   const requested = Number($("#countSelect").value);
@@ -318,16 +316,25 @@ function renderCountQuestion(problem, index, target) {
   const article = document.createElement("article");
   const workedExample = index === 0;
   const exampleEquation = problem.heights.flat().filter(Boolean).join(" + ");
-  article.className = `question count-question${workedExample ? " worked-example" : ""}`;
+  const needsLayers = !topPlacesVisible(problem.heights);
+  const layers = needsLayers ? countLayers(problem.heights) : [];
+  const equation = needsLayers
+    ? layers.map((layer) => layer.flat().filter(Boolean).length).join(" + ")
+    : exampleEquation;
+  article.className = `question count-question${needsLayers ? " count-layer-question" : ""}${workedExample ? " worked-example" : ""}`;
   article.innerHTML = `
     <span class="question-number">${index + 1}</span>
     ${workedExample ? '<span class="example-badge">풀이 예시</span>' : ""}
     <canvas class="cube-canvas"></canvas>
+    ${needsLayers ? `<div class="count-layers" aria-label="같은 모양을 층별로 나눈 그림">${layers.map((layer, floor) => {
+      const count = layer.flat().filter(Boolean).length;
+      return `<figure><figcaption>${floor + 1}층</figcaption><div class="count-layer-grid" style="--cols:${layer[0].length}">${layer.flat().map((filled) => `<span class="${filled ? "filled" : ""}"></span>`).join("")}</div><div class="layer-count"><i>${workedExample ? count : ""}</i>개</div></figure>`;
+    }).join("")}</div>` : ""}
     <div class="answer-line"><span>전체</span><i>${workedExample ? problem.answer.total : ""}</i><span>개</span></div>
-    ${workedExample ? `<p class="example-note">${exampleEquation} = <strong>${problem.answer.total}</strong>개</p>` : ""}
+    ${workedExample ? `<p class="example-note">${equation} = <strong>${problem.answer.total}</strong>개</p>` : ""}
   `;
   target.append(article);
-  drawProblem(article.querySelector("canvas"), problem, { writeOnTop: true, answers: workedExample });
+  drawProblem(article.querySelector("canvas"), problem, { writeOnTop: !needsLayers, answers: workedExample });
 }
 
 function renderCopyQuestion(problem, index, target, colorMode) {
@@ -412,7 +419,7 @@ function renderViewsQuestion(problem, index, target) {
   drawProblem(article.querySelector(".cube-canvas"), { heights: problem.map });
 }
 
-function renderAnswer(problem, index) {
+function renderAnswer(problem, index, target = $("#answers")) {
   const game = $("#gameSelect").value;
   const article = document.createElement("article");
   if (game === GAME_VIEWS) {
@@ -424,14 +431,15 @@ function renderAnswer(problem, index) {
         <div class="views-grids">${viewsFigureMarkup(problem, true)}</div>
       </div>
     `;
-    $("#answers").append(article);
+    target.append(article);
     drawProblem(article.querySelector(".answer-canvas"), { heights: problem.map });
     return;
   }
   article.className = `answer-item ${game !== GAME_COUNT ? "copy-answer-item" : ""}`;
   if (game === GAME_COUNT) {
     const heights = problem.heights.flat().filter(Boolean);
-    article.innerHTML = `<h2>${index + 1}번</h2><div class="answer-heights">${heights.map((height) => `<span>${height}</span>`).join("")}</div><p class="answer-total">전체 <b>${problem.answer.total}</b>개</p>`;
+    const layers = topPlacesVisible(problem.heights) ? "" : `<p class="answer-layers">${countLayers(problem.heights).map((layer, floor) => `${floor + 1}층: ${layer.flat().filter(Boolean).length}개`).join(" · ")}</p>`;
+    article.innerHTML = `<h2>${index + 1}번</h2><div class="answer-heights">${heights.map((height) => `<span>${height}</span>`).join("")}</div>${layers}<p class="answer-total">전체 <b>${problem.answer.total}</b>개</p>`;
   } else {
     const grid = problemGrid(problem);
     const total = grid.flat().reduce((sum, height) => sum + height, 0);
@@ -442,7 +450,7 @@ function renderAnswer(problem, index) {
       <p class="answer-total">사용한 쌓기나무 <b>${total}</b>개</p>
     `;
   }
-  $("#answers").append(article);
+  target.append(article);
   const canvas = article.querySelector(".answer-canvas");
   if (canvas) drawProblem(canvas, problem);
 }
@@ -481,9 +489,10 @@ function generate() {
   pickProblems();
   $("#questionSheets").replaceChildren();
   $("#answers").replaceChildren();
+  $("#answerSheets").querySelectorAll(".answer-continuation").forEach((sheet) => sheet.remove());
   const game = $("#gameSelect").value;
   $("#answers").className = `answer-grid${game === GAME_VIEWS ? " views-answer-grid" : ""}`;
-  const perPage = game === GAME_COUNT ? 5 : game === GAME_VIEWS ? 2 : 4;
+  const perPage = game === GAME_VIEWS ? 2 : 4;
   const pageCount = Math.ceil(selectedProblems.length / perPage);
   for (let page = 0; page < pageCount; page += 1) {
     const target = createQuestionSheet(page, pageCount);
@@ -494,21 +503,36 @@ function generate() {
       else renderCopyQuestion(problem, index, target, copyIsColor(game, problem));
     });
   }
-  selectedProblems.forEach(renderAnswer);
+  // A single overflowing section loses its top padding/header on page two.
+  // Keep counting answers on explicit A4 sheets, including the longest grids.
+  const answersPerPage = game === GAME_COUNT ? 8 : selectedProblems.length;
+  const answerPageCount = Math.ceil(selectedProblems.length / answersPerPage);
+  $("#answerSheet h1").textContent = answerPageCount > 1 ? `정답지 · 1 / ${answerPageCount}` : "정답지";
+  let answerTarget = $("#answers");
+  selectedProblems.forEach((problem, index) => {
+    if (index > 0 && index % answersPerPage === 0) {
+      const sheet = document.createElement("section");
+      sheet.className = "sheet answer-sheet answer-continuation";
+      sheet.innerHTML = `<header class="sheet-header"><div><span>GFIELD CUBE TOWN</span><h1>정답지 · ${index / answersPerPage + 1} / ${answerPageCount}</h1></div></header><div class="answer-grid"></div>`;
+      $("#answerSheets").append(sheet);
+      answerTarget = sheet.querySelector(".answer-grid");
+    }
+    renderAnswer(problem, index, answerTarget);
+  });
   const config = GAME_COPY[game];
   renderCover(config);
   const selectedLevel = $("#levelSelect").value;
   $("#coverLevel").textContent = selectedLevel === "all" ? "전체 혼합" : `레벨 ${selectedLevel}`;
   $("#coverCount").textContent = `${selectedProblems.length} QUESTIONS`;
   $("#coverSheet").hidden = !$("#coverToggle").checked;
-  $("#answerSheet").hidden = !$("#answerToggle").checked;
+  $("#answerSheets").hidden = !$("#answerToggle").checked;
 }
 
 $("#gameSelect").addEventListener("change", generate);
 $("#levelSelect").addEventListener("change", generate);
 $("#countSelect").addEventListener("change", generate);
 $("#coverToggle").addEventListener("change", () => { $("#coverSheet").hidden = !$("#coverToggle").checked; });
-$("#answerToggle").addEventListener("change", () => { $("#answerSheet").hidden = !$("#answerToggle").checked; });
+$("#answerToggle").addEventListener("change", () => { $("#answerSheets").hidden = !$("#answerToggle").checked; });
 $("#generate").addEventListener("click", generate);
 $("#printButton").addEventListener("click", () => window.print());
 
