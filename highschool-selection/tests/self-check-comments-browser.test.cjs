@@ -20,7 +20,7 @@ test('saved wrong answers and the exam library both open protected study in the 
    const family=number=>({
     examId:exam.id,version:exam.version,title:exam.title,approved:true,
     original:{number,unit:'복습 예시',prompt:'3+2의 값을 구하시오.',answer:'5',board:{frames:[{write:['3+2=5']}] }},
-    twin:{prompt:'4+2의 값을 구하시오.',answer:'6',board:{frames:[{write:['4+2=6'],note:'두 수를 더합니다.'}]}},
+    twin:{prompt:'$\\dfrac{4^2}{2}-\\sqrt{4}$의 값을 구하시오.',answer:'6',board:{frames:[{write:['$\\dfrac{4^2}{2}-\\sqrt{4}$=8−2=6'],note:'거듭제곱과 제곱근을 먼저 계산합니다.'}]}},
     transfer:{prompt:'어떤 수에 2를 더하면 6입니다. 그 수를 구하시오.',answer:'4',board:{frames:[{write:['6−2=4'],note:'더한 값을 되돌립니다.'}]}},
    });
    const pack={exams:[family(1),family(2)]};
@@ -60,6 +60,10 @@ test('saved wrong answers and the exam library both open protected study in the 
   assert.equal(await page.locator('#study-print .print-question').count(),2);
   assert.equal(await page.locator('#study-print .printed-answer').count(),0);
   assert.equal(await page.locator('#app').isVisible(),false);
+  assert.deepEqual(await page.locator('#study-print .math-fraction > span').allTextContents(),['42','2']);
+  assert.equal(await page.locator('#study-print .math-fraction sup').innerText(),'2');
+  assert.equal(await page.locator('#study-print .math-radical > span').innerText(),'4');
+  assert.doesNotMatch(await page.locator('#study-print').innerText(),/\$|dfrac|sqrt/);
   await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
   await page.emulateMedia({media:'screen'});
   await page.getByRole('button',{name:'정답·해설 인쇄',exact:true}).click();

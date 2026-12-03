@@ -20,7 +20,52 @@
   const esc = value => String(value).replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[char]));
-  const mathText = value => esc(String(value).replace(/\\bar\s*(?:\{([a-z])\}|([a-z]))/gi, (_, group, letter) => (group || letter) + '\u0304'));
+  const mathSymbols = {
+    le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', times: '×', div: '÷',
+    cdot: '·', angle: '∠', circ: '°', cdots: '⋯', ldots: '…', star: '⋆', parallel: '∥',
+    perp: '⊥', pm: '±', in: '∈', pi: 'π', theta: 'θ', mid: '∣', left: '', right: '',
+  };
+
+  function inlineMath(expression) {
+    if (expression.length > 500) return esc(expression);
+    const tokens = expression.match(/\\[a-zA-Z]+|[\s\S]/g) || [];
+    let position = 0;
+    function argument() {
+      while (tokens[position] === ' ') position += 1;
+      return atom();
+    }
+    function atom() {
+      const token = tokens[position++];
+      if (!token) return '';
+      if (token === '{') {
+        const content = sequence('}');
+        if (tokens[position] === '}') position += 1;
+        return content;
+      }
+      if (token === '^') return '<sup>' + argument() + '</sup>';
+      if (token === '_') return '<sub>' + argument() + '</sub>';
+      if (token === '\\frac' || token === '\\dfrac' || token === '\\tfrac') {
+        return '<span class="math-fraction"><span>' + argument() + '</span><span>' + argument() + '</span></span>';
+      }
+      if (token === '\\sqrt') return '<span class="math-radical">√<span>' + argument() + '</span></span>';
+      if (token === '\\bar' || token === '\\overline') return '<span class="math-overline">' + argument() + '</span>';
+      const name = token.slice(1);
+      return esc(token.startsWith('\\') && Object.hasOwn(mathSymbols, name) ? mathSymbols[name] : token === '-' ? '−' : token);
+    }
+    function sequence(end) {
+      let result = '';
+      while (position < tokens.length && tokens[position] !== end) result += atom();
+      return result;
+    }
+    return '<span class="math-inline">' + sequence() + '</span>';
+  }
+
+  function mathText(value) {
+    return String(value).split(/\$([^$\n]+)\$/).map((part, index) => index % 2 ? inlineMath(part) : esc(
+      part.replace(/\\bar\s*(?:\{([a-z])\}|([a-z]))/gi, (_, group, letter) => (group || letter) + '\u0304')
+        .replace(/\\([a-zA-Z]+)/g, (command, name) => Object.hasOwn(mathSymbols, name) ? mathSymbols[name] : command)
+    )).join('');
+  }
   const button = (label, action, style = '', attributes = '') =>
     `<button type="button" class="button ${style}" data-action="${action}" ${attributes}>${label}</button>`;
 
@@ -203,7 +248,7 @@
     const drawing = figureHtml(item.figure, traces);
     const lines = steps.map((frame, index) => `
       <li class="ink-frame${index === steps.length - 1 ? ' latest' : ''}">
-        ${frame.write.map((line, row) => `<div class="ink-line" style="--row:${row}">${esc(line)}</div>`).join('')}
+        ${frame.write.map((line, row) => `<div class="ink-line" style="--row:${row}">${mathText(line)}</div>`).join('')}
         ${frame.note ? `<p>${esc(frame.note)}</p>` : ''}
       </li>`).join('');
     const complete = selected.frame === frames.length;
@@ -223,7 +268,7 @@
         ${button('처음부터', 'board-reset', 'ghost')}
         ${complete && !selected.answer ? button('정답 확인', 'answer', 'secondary') : ''}
       </div>
-      ${selected.answer ? `<p class="board-answer" role="status"><strong>정답</strong> ${esc(item.answer)}</p>` : ''}
+      ${selected.answer ? `<p class="board-answer" role="status"><strong>정답</strong> ${mathText(item.answer)}</p>` : ''}
     </section>`;
   }
 
