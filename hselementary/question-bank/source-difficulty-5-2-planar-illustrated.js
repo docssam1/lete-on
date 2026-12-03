@@ -218,6 +218,10 @@
     angles([[20, 18], [25, 25], [32, 23], [39, 17]], false),
     angles([[29, 25], [36, 25], [42, 28], [45, 30]], true));
 
+  register("5-2-u3-e4-example-2-original", equilateralAngles,
+    angles([[23, 16]], false),
+    angles([[33, 24]], true));
+
   function trapezoid({ bottom, top, height, inference }) {
     const scale = Math.min(158 / top, 94 / height);
     const g = [51, 123], r = [g[0], g[1] - height * scale];
@@ -260,7 +264,11 @@
     trapezoidRows([[6, 14, 6], [9, 15, 8], [10, 18, 6], [14, 18, 9]], false),
     trapezoidRows([[12, 17, 8], [14, 21, 10], [15, 24, 12], [18, 25, 15]], true));
 
-  function digitPuzzle([multiplierDigit, tail]) {
+  register("5-2-u3-e4-mission-6-original", trapezoid,
+    trapezoidRows([[8, 16, 7]], false),
+    trapezoidRows([[15, 21, 10]], true));
+
+  function digitPuzzle([multiplierDigit, tail, showAnswer = false]) {
     const fill = String(tail).padStart(2, "0");
     const multiplier = 100 + multiplierDigit;
     const digitC = repeat(10, c => c).filter(c => (multiplierDigit * c) % 10 === tail % 10);
@@ -278,6 +286,9 @@
       digits("  ㉠.㉡㉢", 20) + digits(`  10.${multiplierDigit}`, 39) + label([34, 39], "×") +
       line([25, 46], [143, 46]) + digits(`㉠㉠.㉡${fill}`, 67));
     const written = `㉠=${a}, ㉡=${b}, ㉢=${c}`;
+    const answerVisual = showAnswer ? diagram("decimal-digit-answer", written, [0, 0, 170, 79],
+      digits(`  ${a}.${b}${c}`, 20) + digits(`  10.${multiplierDigit}`, 39) + label([34, 39], "×") +
+      line([25, 46], [143, 46]) + digits(`${a}${a}.${b}${fill}`, 67)) : "";
     return item(
       "아래 소수의 곱셈이 성립하도록 ㉠, ㉡, ㉢을 구하세요. 세 기호는 서로 다른 숫자를 나타내며 ㉠은 0이 아닙니다.",
       picture, written, [
@@ -286,10 +297,12 @@
         `㉢의 각 후보와 ㉠에 1부터 9까지를 넣고 오른쪽을 ${digitBWeight}로 나눕니다. ㉡이 한 자리 정수이면서 세 숫자가 서로 다른 경우를 ㉢별로 따지면 ${digitC.map((digit, i) =>
           `${digit}일 때 ${candidates[i].length ? candidates[i].map(([x, y]) => `(㉠, ㉡)=(${x}, ${y})`).join(", ") : "가능한 경우 없음"}`).join(", ")}입니다.`,
         `확인하면 ${a}.${b}${c}×10.${multiplierDigit}=${a}${a}.${b}${fill}이므로 ${written}입니다.`
-      ]);
+      ], answerVisual);
   }
 
   register("5-2-u4-t2-4", digitPuzzle,
     [[1, 9], [1, 49], [7, 26], [7, 75]],
     [[5, 5], [5, 25], [5, 30], [5, 60]]);
+  register("5-2-u4-practice-53-original", digitPuzzle,
+    [[1, 69, true]], [[5, 80, true]]);
 })(typeof window !== "undefined" ? window : globalThis);
