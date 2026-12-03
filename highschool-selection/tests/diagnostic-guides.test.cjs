@@ -8,7 +8,7 @@ const test = require('node:test');
 const sandbox = vm.createContext({});
 for (const file of [
   'promo/course-navigation.js', 'data/public-exam-profiles.js',
-  'data/course-admissions.js', 'shared/self-check-comments.js', 'data/diagnostic-guides.js'
+  'data/course-admissions.js', 'shared/self-check-comments.js', 'data/curriculum-paths.js', 'data/diagnostic-guides.js'
 ]) {
   vm.runInContext(readFileSync(path.join(__dirname, '..', file), 'utf8'), sandbox, { filename: file });
 }
@@ -45,36 +45,33 @@ test('Eden attaches its 21/30 threshold only to the December common-math basic f
   assert.equal(rank.minimum,undefined);
 });
 
-test('the curriculum sheet keeps all saved states and distinguishes identical unit names across terms', () => {
+test('학기와 대단원·소단원을 분리해 문항을 한 번씩 집계한다', () => {
   const result=sandbox.HIGHSELECT_DIAGNOSTIC_GUIDES.curriculum([
-    {semester:'중1-2',majorUnit:'도형',state:'wrong'},
-    {semester:'중2-2',majorUnit:'도형',state:'correct'},
-    {semester:'중2-2',majorUnit:'도형',state:'blank'},
-    {semester:'중3-1',majorUnit:'함수',state:'review'},
+    {semester:'중2-1',majorUnit:'일차함수',minorUnit:'직선의 기울기 비교',detailType:'직선의 기울기 비교',state:'correct'},
+    {semester:'중2-1',majorUnit:'일차함수',detailType:'두 직선의 교점의 좌표',state:'wrong'},
+    {semester:'중3-1',majorUnit:'이차함수',detailType:'꼭짓점 좌표 구하기',state:'review'},
     {state:'blank'}
   ]);
-  assert.deepEqual(Array.from(result.semester, row=>[row.label,row.total]),[
-    ['중1-2',1],['중2-2',2],['중3-1',1],['학기 분류 없음',1]
+  assert.deepEqual(Array.from(result.semester,row=>[row.label,row.total]),[
+    ['중2 1학기',2],['중3 1학기',1],['학년·학기 확인 필요',1]
   ]);
-  assert.deepEqual(Array.from(result.unit,row=>[row.term,row.label,row.correct,row.wrong,row.blank,row.review]),[
-    ['중1-2','도형',0,1,0,0],['중2-2','도형',1,0,1,0],
-    ['중3-1','함수',0,0,0,1],['학기 분류 없음','단원 분류 없음',0,0,1,0]
-  ]);
+  assert(result.unit.some(row=>row.major==='일차함수'&&row.minor==='일차함수의 그래프와 성질'&&row.correct===1));
+  assert(result.unit.some(row=>row.major==='일차함수'&&row.minor==='일차함수와 일차방정식의 관계'&&row.wrong===1));
+  assert.equal(result.unit.reduce((sum,row)=>sum+row.total,0),4);
 });
 
-test('the Hwangso short term label retains the grade, and cross-grade items count once', () => {
-  const phases=sandbox.HIGHSELECT_DIAGNOSTIC_GUIDES.curriculum([
-    {gradeBand:'중1',semester:'1학기',majorUnit:'함수',state:'correct'},
-    {gradeBand:'중2',semester:'1학기',majorUnit:'함수',state:'wrong'},
-    {gradeBand:'중2·중3',semester:'1·2학기 연계',majorUnit:'함수',state:'wrong'},
-    {gradeBand:'중2·중3 누적',semester:'미분류',majorUnit:'미분류',state:'blank'}
-  ]);
-  assert(phases.semester.some(row=>row.label==='중1 1학기'&&row.correct===1));
-  assert(phases.semester.some(row=>row.label==='중2 1학기'&&row.wrong===1));
-  assert(phases.semester.some(row=>row.label==='중2·중3 1·2학기 연계'&&row.total===1));
-  assert.equal(phases.semester.at(-1).label,'중2·중3 누적 · 학기 미분류');
-  assert.equal(phases.unit.at(-1).label,'단원 분류 없음');
-  assert.equal(phases.unit.reduce((sum,row)=>sum+row.total,0),4);
+test('소단원에 중복 기재된 풀이 유형은 교과 소단원 아래 그대로 표시한다', () => {
+  const { pathFor }=sandbox.HIGHSELECT_DIAGNOSTIC_GUIDES;
+  const item={gradeBand:'중2·중3 누적',semester:'미분류',majorUnit:'제곱근과 실수',
+    minorUnit:'분모의 유리화와 세 수의 대소 비교',detailType:'분모의 유리화와 세 수의 대소 비교'};
+  const path=pathFor(item,{id:'dp-common1-r02'});
+  assert.deepEqual([path.term,path.major,path.minor,path.type],['중3 1학기','실수와 그 계산',
+    '근호를 포함한 식의 계산','분모의 유리화와 세 수의 대소 비교']);
+  assert.equal(pathFor({gradeBand:'중등',majorUnit:'기하',detailType:'복합 조건 비교'}).term,'');
+  assert.equal(pathFor({gradeBand:'고1',detailType:'두 행렬의 곱'},{}).term,'고1 1학기 · 공통수학1');
+  const linked=pathFor({gradeBand:'중2',semester:'1학기',majorUnit:'연립일차방정식 인접 확장',
+    detailType:'경우 나누기와 최댓값·최솟값'},{id:'sh-selection-r01'});
+  assert.equal(linked.minor,'연립일차방정식');
 });
 
 test('a Hwangso equation is coached as an equation even when the broad domain includes probability', () => {
@@ -92,18 +89,18 @@ test('the evidence keeps pending marks separate and distinguishes repeated misse
   const { evidence } = sandbox.HIGHSELECT_DIAGNOSTIC_GUIDES;
   const base = { gradeBand:'중2', semester:'1학기', majorUnit:'식의 계산', domain:'대수' };
   const items = [
-    { ...base, number:1, state:'wrong', difficulty:'standard', detailType:'분배법칙' },
-    { ...base, number:2, state:'wrong', difficulty:'lowered', detailType:'분배법칙' },
-    { ...base, number:3, state:'blank', difficulty:'raised', detailType:'분배법칙' },
-    { ...base, number:4, state:'wrong', difficulty:'분류 확인 중', detailType:'약분' },
+    { ...base, number:1, state:'wrong', difficulty:'standard', detailType:'동류항 정리와 분배법칙' },
+    { ...base, number:2, state:'wrong', difficulty:'lowered', detailType:'동류항 정리와 분배법칙' },
+    { ...base, number:3, state:'blank', difficulty:'raised', detailType:'동류항 정리와 분배법칙' },
+    { ...base, number:4, state:'wrong', difficulty:'분류 확인 중', detailType:'복합식 정리' },
     { ...base, number:5, state:'correct', difficulty:'중하', detailType:'동류항 정리' },
     { ...base, number:6, state:'correct', difficulty:'중상', detailType:'동류항 정리' }
   ];
   const result = evidence(items);
-  assert.equal(result.repeated[0].label,'분배법칙');
+  assert.equal(result.repeated[0].label,'동류항 정리와 분배법칙');
   assert.equal(result.repeated[0].wrong.length,2);
   assert.equal(result.repeated[0].items.length,3);
-  assert.equal(result.check[0].label,'약분');
+  assert.equal(result.check[0].label,'복합식 정리');
   assert.equal(result.strengths[0].label,'동류항 정리');
   assert.deepEqual(Array.from(result.recovery, row=>row.number),[2,1,4]);
   assert.equal(result.difficulty.find(row=>row.label==='미분류').total,1);
@@ -124,7 +121,7 @@ test('a cutline practice plan meets section minima even if they require more que
 
 test('only the first result of each matching form enters the trend, with A and S kept apart', () => {
   const { comparableAttempts } = sandbox.HIGHSELECT_DIAGNOSTIC_GUIDES;
-  const items = [{number:1, state:'wrong',domain:'통합',semester:'초6-1',majorUnit:'비율',detailType:'비와 비율'}];
+  const items = [{number:1, state:'wrong',domain:'통합',semester:'초6-1',majorUnit:'비와 비율',detailType:'두 기준량에서 비율 비교'}];
   const attempt = (id,exam,day) => ({ id, created_at:`2026-12-${day}T10:00:00Z`,
     report:{ exam:{ id:exam,programId:'DP', durationMinutes:150 }, total:30,
       gradingMethod:'self-reported', items, domains:[{label:'통합',total:30}] } });
@@ -134,6 +131,6 @@ test('only the first result of each matching form enters the trend, with A and S
   const current = attempt('current','dp-11-a-entry-r02','03');
   const result = comparableAttempts([retry,otherEdition,first,current],current);
   assert.deepEqual(Array.from(result.rows,a=>a.id),['first','current']);
-  assert.deepEqual(Array.from(result.repeated,row=>row.label),['비와 비율']);
+  assert.deepEqual(Array.from(result.repeated,row=>row.label),['두 기준량에서 비율 비교']);
   assert.equal(comparableAttempts([first,retry,otherEdition,current],retry).practice,true);
 });
