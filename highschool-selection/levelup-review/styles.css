@@ -44,7 +44,12 @@
 .track-figure .track-route { fill: none; stroke: #55947b; stroke-width: 2; }
 .track-figure .track-meeting { stroke: #ac542a; stroke-width: 2.4; }
 .track-figure .track-meeting-point { fill: #ac542a; }
-.track-figure .measure { stroke: #fff; stroke-width: 4px; paint-order: stroke; }
+.review-figure .measure { stroke: #fff; stroke-width: 4px; paint-order: stroke; }
+.square-overlap svg { max-height: 215px; }
+.square-overlap .overlap-outline { fill: none; stroke: #314a3d; stroke-width: 1.35; }
+.square-overlap .overlap-fill { fill: #e0ede5; }
+.square-overlap .overlap-fill.overlap-highlight { fill: #a9cfb8; }
+.square-overlap .dimensions { stroke-dasharray: 3 3; }
 .math-inline { font-family: "STIX Two Text", "Times New Roman", serif; }
 .math-fraction { display: inline-grid; grid-template-rows: 1fr 1fr; vertical-align: middle; text-align: center;
   margin: 0 0.14em; line-height: 1.16; font-size: 0.9em; }
@@ -56,6 +61,8 @@
 .math-matrix { display: inline-grid; vertical-align: middle; row-gap: 0.15em; margin: 0.1em 0.12em; padding: 0.16em 0.4em;
   border-inline: 1px solid currentColor; border-radius: 0.4em; font-size: 0.93em; line-height: 1.1; }
 .matrix-row { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; column-gap: 0.6em; text-align: center; }
+.math-display { display: grid; gap: 0.22em; margin-block: 0.45em; }
+.math-display .math-inline { line-height: 1.55; overflow-wrap: anywhere; }
 .study-graph { max-width: 380px; }
 .study-graph text { font-size: 14px; }
 .study-graph .graph-label { text-anchor: start; }

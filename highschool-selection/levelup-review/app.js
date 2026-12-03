@@ -64,8 +64,14 @@
   }
 
   function mathText(value) {
-    return String(value).split(/(\\begin\{pmatrix\}[\s\S]+?\\end\{pmatrix\})/).map((segment, index) => {
+    const block = /(\\begin\{pmatrix\}[\s\S]+?\\end\{pmatrix\}|\\begin\{aligned\}[\s\S]+?\\end\{aligned\})/;
+    return String(value).split(block).map((segment, index) => {
       if (index % 2) {
+        if (segment.startsWith('\\begin{aligned}')) {
+          const rows = segment.slice('\\begin{aligned}'.length, -'\\end{aligned}'.length)
+            .split(/\\\\(?:\[[\d.]+em\])?/).map(row => row.replace(/^\s*&/, '').trim());
+          return `<span class="math-display">${rows.map(inlineMath).join('')}</span>`;
+        }
         const rows = segment.slice('\\begin{pmatrix}'.length, -'\\end{pmatrix}'.length)
           .split('\\\\').map(row => row.trim().split('&').map(cell => cell.trim()));
         if (rows.length > 5 || rows[0].length > 5 || rows.some(row =>
@@ -255,6 +261,31 @@
     </svg><figcaption>참고 그림 · 비율 아님</figcaption></figure>`;
   }
 
+  function squareOverlapHtml(meta, marks) {
+    const { side, overlapWidth, overlapHeight } = meta;
+    if (![side, overlapWidth, overlapHeight].every(value => Number.isInteger(value) && value > 0 && value <= 80) ||
+        overlapWidth >= side || overlapHeight >= side) return '';
+    const size = 110, left = 35, top = 35, scale = size / side;
+    const right = left + size, bottom = top + size;
+    const overlapX = right - overlapWidth * scale, overlapY = bottom - overlapHeight * scale;
+    const midX = (overlapX + right) / 2, midY = (overlapY + bottom) / 2;
+    const secondRight = overlapX + size, secondBottom = overlapY + size;
+    const widthLabel = meta.unknownWidth && !marks.has('width') ? '?' : `${overlapWidth} cm`;
+    return `<figure class="review-figure square-overlap"><svg viewBox="0 0 290 ${secondBottom + 15}" role="img"
+      aria-label="한 변이 ${side} cm인 정사각형 두 개. 겹치는 부분은 가로 ${widthLabel}, 세로 ${overlapHeight} cm">
+      <rect class="overlap-fill${marks.has('overlap') ? ' overlap-highlight' : ''}" x="${overlapX}" y="${overlapY}" width="${right-overlapX}" height="${bottom-overlapY}"/>
+      <path class="overlap-outline" d="M${left} ${top}h${size}v${size}h-${size}Z M${overlapX} ${overlapY}h${size}v${size}h-${size}Z"/>
+      <path class="project dimensions" d="M${left} ${top-4}Q${left+size/2} ${top-35} ${right} ${top-4}
+        M${overlapX} ${bottom+4}Q${midX} ${bottom+30} ${right} ${bottom+4}
+        M${right+5} ${overlapY}Q${right+25} ${midY} ${right+5} ${bottom}
+        M${secondRight+4} ${overlapY}Q${secondRight+31} ${overlapY+size/2} ${secondRight+4} ${secondBottom}"/>
+      <text class="measure" x="${left+size/2}" y="${top-14}">${side} cm</text>
+      <text class="measure" x="${midX}" y="${bottom+25}">${widthLabel}</text>
+      <text class="measure" x="${right+38}" y="${midY+4}">${overlapHeight} cm</text>
+      <text class="measure" x="${secondRight+21}" y="${overlapY+size/2+12}">${side} cm</text>
+    </svg></figure>`;
+  }
+
   function sourceFigureHtml(meta, interactive) {
     const { png, alt, width, height } = meta;
     if (typeof png !== 'string' || png.length > 500000 || !/^iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$/.test(png) ||
@@ -273,6 +304,7 @@
     if (meta?.kind === 'rectangle_track') return rectangleTrackHtml(meta, marks);
     if (meta?.kind === 'trip_graph') return tripGraphHtml(meta, marks);
     if (meta?.kind === 'proportion_graph') return proportionGraphHtml(meta, marks);
+    if (meta?.kind === 'square_overlap') return squareOverlapHtml(meta, marks);
     if (meta?.kind === 'source_image') return sourceFigureHtml(meta, interactive);
     if(!meta||meta.kind!=='axes_rectangle') return '';
     const allowed=['−4','−3','3','4']; if(!allowed.includes(meta.x1)||!allowed.includes(meta.x2)) return '';
