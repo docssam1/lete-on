@@ -453,7 +453,7 @@
     placeTypePreview(anchor, popover);
     popover.hidden = false;
     const previewQuestion = popover.querySelector(".type-preview-question");
-    if (type.book === "ilpum" && previewQuestion && !FIGURE_COLOR_WORDS.test(previewQuestion.textContent)) {
+    if (type.sourceMeta?.figurePalette === "monochrome" && previewQuestion) {
       previewQuestion.classList.add("is-monochrome");
       previewQuestion.querySelectorAll("svg").forEach(thinFigureLines);
     }
@@ -527,7 +527,7 @@
     const remaining = new Map(ready.map(type => [
       type.id,
       type.generationMode === "fixed-verified-pool"
-        ? Math.max(0, Number(type.verifiedVariantCount) || 0) * difficultyList().length
+        ? Math.max(0, Number(type.verifiedVariantCount) || 0) * (type.sameForAllDifficulties ? 1 : difficultyList().length)
         : Infinity
     ]));
     const planned = [];
@@ -610,7 +610,7 @@
     // 2026-11-30: 맨 위 설명과 유형 목록 머리표도 고른 교재 이름을 따른다(실력을 골라도 "심화"로 남던 것).
     const bookName = BOOK_NAMES[state.book] || "심화";
     if ($("bankIntro")) $("bankIntro").textContent = state.book === "ilpum"
-      ? "일품 4학년 1학기 큰 수 단원의 문항을 교재 번호로 골라 보세요."
+      ? "일품 4학년 1학기의 문항을 인쇄 쪽수와 번호로 골라 보세요."
       : `원본 ${bookName} 문제를 한 문제 한 유형으로 나누고, 학년·학기와 단원에 맞춰 정리했습니다.`;
     if ($("treeStandard")) $("treeStandard").textContent = `${bookName} 문제은행`;
   }
@@ -789,6 +789,7 @@
   function problemWeight(question) {
     // The tagged difficulty prompts have been checked at half-page print width.
     if (question.difficultyPool && /data-r02-geometry|data-four-up-balanced/.test(question.prompt)) return 1;
+    if (question.type?.book === "ilpum" && question.prompt.includes("data-four-up-balanced")) return 1;
     // These mixed-calculation prompts fit four-up with the compact print style.
     if (["5-1-u1-t1", "5-1-u1-t1-2", "5-1-u1-t1-3", "5-1-u1-t1-4"].includes(question.type?.id)) return 1;
     // These parallel-line diagrams fit a standard four-up cell.
@@ -981,7 +982,8 @@
     root.querySelectorAll(".question-item").forEach(item => {
       const prompt = item.querySelector(".question-prompt");
       if (!prompt || !prompt.querySelector("svg")) return;
-      if (FIGURE_COLOR_WORDS.test(prompt.textContent)) item.dataset.colorFigure = "true";
+      const palette = typeById.get(item.dataset.typeId)?.sourceMeta?.figurePalette;
+      if (palette !== "monochrome" && FIGURE_COLOR_WORDS.test(prompt.textContent)) item.dataset.colorFigure = "true";
       prompt.querySelectorAll("svg").forEach(thinFigureLines);
     });
   }

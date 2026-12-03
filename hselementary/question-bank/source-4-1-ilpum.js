@@ -1,91 +1,144 @@
 (() => {
   "use strict";
 
-  const { HSE_CURRICULUM: curriculum, HSE_GENERATORS: generators } = window;
+  const { HSE_CURRICULUM: curriculum, HSE_GENERATORS: generators,
+    HSE_ILPUM_41_DATA: source, HSE_ILPUM_41_FIXED: fixed = [] } = window;
   const semester = curriculum?.semesters.find(item => item.id === "4-1");
-  const abilityUnit = semester?.units.find(unit => unit.id === "4-1s-u1");
-  if (!abilityUnit || !generators || semester.units.some(unit => unit.id === "4-1i-u1")) return;
-
-  // 일품과 실력 원문을 대조한 목록. 답지 위치가 확인된 항목만 실력 생성기에 연결한다.
-  // [일품 인쇄 쪽수, 일품 번호, 실력 유형 ID 끝 번호, 답지 교재, 답지 PDF 쪽수]
-  const groups = [
-    ["큰 수 읽고 쓰기", [
-      [6, "예제 2-2", 5],
-      [9, "Mission 1", 6, "ilpum", 6]
-    ]],
-    ["큰 수의 크기 비교", [
-      [10, "예제 4-3", 14],
-      [10, "예제 4-4", 15]
-    ]],
-    ["큰 수의 뛰어 세기", [
-      [12, "예제 5-1", 28, "silryeok", 6],
-      [12, "예제 5-2", 24],
-      [13, "Mission 8", 27, "ilpum", 12]
-    ]],
-    ["조건에 맞는 수와 수 카드", [
-      [15, "Mission 4", 50, "ilpum", 13],
-      [15, "Mission 6", 62, "ilpum", 13],
-      [15, "Mission 8", 63, "ilpum", 13]
-    ]]
-  ];
-  const abilityTypes = new Map(abilityUnit.subunits.flatMap(group => group.types.map(type => [type.id, type])));
+  if (!semester || !generators || !source || semester.units.some(unit => unit.book === "ilpum")) return;
+  const sectionNames = { "개념탐구": "exploration", "예제": "example", "Mission": "mission", "확인학습": "practice" };
+  const locator = (page, label) => `${page}:${label.replace(/ 본문$/u, "")}`;
+  const abilityTypes = new Map(semester.units.filter(unit => unit.book === "silryeok")
+    .flatMap(unit => unit.subunits.flatMap(group => group.types.map(type => [locator(type.sourcePrintedPage, type.sourceItemLabel), type]))));
   const linkedTypes = new Map();
+  const fixedById = new Map();
+  const fixedForSource = new Map(fixed.filter(item => item.label)
+    .map(item => [locator(item.page, item.label), item]));
   const generatorKey = generators.generatorKey.bind(generators);
   const generate = generators.generate.bind(generators);
 
-  const subunits = groups.map(([name, items], groupIndex) => ({
-    id: `4-1i-u1-s${groupIndex + 1}`,
-    number: groupIndex + 1,
-    name,
-    types: items.map(([page, sourceItemLabel, abilityNo, keyBook, keyPdfPage], index) => {
-      const copyOfTypeId = `4-1s-u1-t${abilityNo}`;
-      const original = abilityTypes.get(copyOfTypeId);
-      if (!original?.sourceVerified) throw new Error(`일품 4-1의 실력 출처를 확인할 수 없습니다. ${copyOfTypeId}`);
-      const sourceSection = sourceItemLabel.startsWith("Mission") ? "mission" : "example";
-      const itemNumber = sourceItemLabel.slice(sourceItemLabel.indexOf(" ") + 1);
-      const id = `4-1i-u1-p${page}-${sourceSection}-${itemNumber}`;
-      const key = !original.reviewLocked && generatorKey(original);
-      if (keyPdfPage && key) linkedTypes.set(id, original);
-      const ready = linkedTypes.has(id);
-      return {
-        id,
-        number: index + 1,
-        name: original.name,
-        label: original.label,
-        book: "ilpum",
-        difficultyBand: original.difficultyBand,
-        sourceTier: "ilpum",
-        sourceItemId: id,
-        sourceItemLabel,
-        sourceSection,
-        sourcePrintedPage: page,
-        sourcePdfPage: page - 2,
-        sourceVerified: true,
-        publisherKeyVerified: Boolean(keyPdfPage),
-        sourceMeta: {
-          matchingTypeId: original.id,
-          matchingPrintedPage: original.sourcePrintedPage,
-          matchingItemLabel: original.sourceItemLabel,
-          ...(keyPdfPage ? { keyBook, keyPdfPage } : {})
-        },
-        ...(ready ? { copyOfTypeId, copyRelation: "same" } : {}),
-        reviewLocked: !ready,
-        reviewReason: !keyPdfPage ? "일품과 실력 원문이 일치합니다. 답지에서 이 번호의 답은 확인되지 않았습니다."
-          : ready ? "" : "연결할 실력 문항이 검수 대기 상태입니다.",
-        generationMode: ready ? original.generationMode : "review-locked",
-        verifiedVariantCount: ready ? original.verifiedVariantCount : 0,
-        answerVisualRequired: ready && original.answerVisualRequired,
-        answerVisualStatus: ready ? original.answerVisualStatus : ""
-      };
-    })
-  }));
-  semester.units.push({ id: "4-1i-u1", number: 1, name: "큰 수", book: "ilpum", subunits });
+  function typeSource(unitId, page, sourceItemLabel, matchingPrintedPage, matchingItemLabel, keyPdfPage, keyBook) {
+    const [section, numberLabel] = sourceItemLabel.split(" ");
+    const sourceSection = sectionNames[section];
+    const itemNumber = numberLabel.replace(/번$/u, "");
+    const id = `${unitId}-p${page}-${sourceSection}-${itemNumber}`;
+    return {
+      id,
+      book: "ilpum",
+      sourceTier: "ilpum",
+      sourceItemId: id,
+      sourceItemLabel,
+      sourceSection,
+      sourcePrintedPage: page,
+      sourcePdfPage: page - 2,
+      sourceVerified: true,
+      publisherKeyVerified: Boolean(keyPdfPage),
+      sourceMeta: {
+        matchingPrintedPage,
+        matchingItemLabel,
+        figurePalette: "monochrome",
+        ...(keyPdfPage ? { keyBook, keyPdfPage } : {})
+      }
+    };
+  }
 
-  generators.generatorKey = type => type?.book === "ilpum"
-    ? (linkedTypes.has(type.id) ? generatorKey(linkedTypes.get(type.id)) : "")
-    : generatorKey(type);
+  function buildType(unitId, [page, sourceItemLabel, abilityPage, abilityLabel, keyPdfPage, keyBook = "ilpum", holdReason]) {
+    const original = abilityTypes.get(locator(abilityPage, abilityLabel));
+    if (!original) throw new Error(`일품 4-1의 실력 출처를 찾을 수 없습니다. ${abilityPage}쪽 ${abilityLabel}`);
+    const type = typeSource(unitId, page, sourceItemLabel, abilityPage, original.sourceItemLabel, keyPdfPage, keyBook);
+    const replacement = fixedForSource.get(locator(page, sourceItemLabel));
+    if (replacement && keyPdfPage) {
+      return buildFixedType({ ...type, sourceMeta: { ...type.sourceMeta, matchingTypeId: original.id } }, replacement);
+    }
+    const key = original.sourceVerified && !original.reviewLocked && generatorKey(original);
+    if (keyPdfPage && key && !holdReason) linkedTypes.set(type.id, original);
+    const ready = linkedTypes.has(type.id);
+    return {
+      ...type,
+      name: original.name,
+      label: original.label,
+      difficultyBand: original.difficultyBand,
+      sourceMeta: { ...type.sourceMeta, matchingTypeId: original.id },
+      ...(ready ? { copyOfTypeId: original.id, copyRelation: "same" } : {}),
+      reviewLocked: !ready,
+      reviewReason: holdReason || (!keyPdfPage ? "일품과 실력 원문이 일치합니다. 답지에서 이 번호의 답은 확인되지 않았습니다."
+        : ready ? "" : "연결할 실력 문항이 검수 대기 상태입니다."),
+      generationMode: ready ? original.generationMode : "review-locked",
+      verifiedVariantCount: ready ? original.verifiedVariantCount : 0,
+      answerVisualRequired: ready && original.answerVisualRequired,
+      answerVisualStatus: ready ? original.answerVisualStatus : ""
+    };
+  }
+
+  function buildFixedType(type, item) {
+    fixedById.set(type.id, item);
+    return {
+      ...type,
+      name: item.name,
+      label: item.name,
+      difficultyBand: 0,
+      reviewLocked: false,
+      generationMode: "fixed-verified-pool",
+      verifiedVariantCount: 1,
+      sameForAllDifficulties: true,
+      answerVisualRequired: Boolean(item.answerVisual),
+      answerVisualStatus: item.answerVisual ? "verified" : ""
+    };
+  }
+
+  const units = source.map(({ number, name, groups }) => {
+    const id = `4-1i-u${number}`;
+    const subunitTypes = groups.map(([groupName, items]) => [groupName, items.map(item => buildType(id, item))]);
+    const practiceTypes = fixed.filter(item => item.unit === number && !item.label).map(item =>
+      buildFixedType(typeSource(id, item.page, `확인학습 ${item.number}번`, item.abilityPage, `확인학습 ${item.abilityNumber}번`, item.keyPage, "ilpum"), item));
+    const practiceGroup = subunitTypes.find(([groupName]) => groupName === "확인학습");
+    if (practiceGroup) {
+      practiceGroup[1].push(...practiceTypes);
+      practiceGroup[1].sort((a, b) => a.sourcePrintedPage - b.sourcePrintedPage
+        || parseInt(a.sourceItemLabel.split(" ")[1], 10) - parseInt(b.sourceItemLabel.split(" ")[1], 10));
+    } else if (practiceTypes.length) subunitTypes.push(["확인학습", practiceTypes]);
+
+    return {
+      id, number, name, book: "ilpum",
+      subunits: subunitTypes.map(([groupName, types], index) => ({
+        id: `${id}-s${index + 1}`,
+        number: index + 1,
+        name: groupName,
+        types: types.map((type, order) => ({ ...type, number: order + 1 }))
+      }))
+    };
+  });
+  semester.units.push(...units);
+
+  const fixedGenerator = "source41IlpumFixed";
+  generators.generatorKey = type => {
+    if (type?.book !== "ilpum") return generatorKey(type);
+    if (fixedById.has(type.id)) return fixedGenerator;
+    const original = linkedTypes.get(type.id);
+    return original ? generatorKey(original) : "";
+  };
   generators.generate = (type, ...args) => {
     if (type?.book !== "ilpum") return generate(type, ...args);
+    const item = fixedById.get(type.id);
+    if (item) {
+      return {
+        prompt: item.prompt,
+        answer: item.answer,
+        solution: item.solution,
+        ...(item.answerVisual ? { answerVisual: item.answerVisual, answerKeyVisual: true } : {}),
+        typeId: type.id,
+        sourceItemId: type.sourceItemId,
+        generator: fixedGenerator,
+        generationMode: "fixed-verified-pool",
+        verifiedPoolIndex: 0,
+        verifiedVariantCount: 1,
+        verifiedVariantTarget: 1,
+        difficulty: "일품 기준",
+        sourceStructurePreserved: true,
+        sourceExact: false,
+        publisherAnswerVerified: true,
+        officialAnswerVerified: true
+      };
+    }
     const original = linkedTypes.get(type.id);
     if (!original) return null;
     const question = generate(original, ...args);

@@ -22,26 +22,31 @@ async function audit(browser, width) {
   assert.equal(await page.locator("#typeList [aria-expanded='true']").count(), 0);
   const linked = await page.evaluate(() => {
     const semester = window.HSE_CURRICULUM.semesters.find(item => item.id === "4-1");
-    const ability = semester.units.find(unit => unit.id === "4-1s-u1").subunits.flatMap(group => group.types);
-    const items = semester.units.find(unit => unit.book === "ilpum").subunits.flatMap(group => group.types);
+    const ability = semester.units.filter(unit => unit.book === "silryeok").flatMap(unit => unit.subunits.flatMap(group => group.types));
+    const units = semester.units.filter(unit => unit.book === "ilpum");
     const api = window.HSE_GENERATORS;
-    return items.map(type => {
+    return units.map(unit => unit.subunits.flatMap(group => group.types).map(type => {
       const original = ability.find(item => item.id === type.sourceMeta.matchingTypeId);
+      const practiceItem = window.HSE_ILPUM_41_FIXED.find(item =>
+        item.page === type.sourcePrintedPage && (item.label || `확인학습 ${item.number}번`) === type.sourceItemLabel);
       const results = [-1, 0, 1].flatMap(difficulty => [0, 1, 2].map(variant => {
         const args = [2, difficulty, 123456, variant];
-        const target = api.generate(type, ...args), source = api.generate(original, ...args);
+        const target = api.generate(type, ...args);
+        if (practiceItem) return target?.verifiedVariantCount === 1 && target.publisherAnswerVerified &&
+          target.answer === practiceItem.answer && target.prompt === practiceItem.prompt && Boolean(target.solution) &&
+          target.answerVisual === practiceItem.answerVisual;
+        const source = api.generate(original, ...args);
         return type.reviewLocked ? target === null : Boolean(target && source &&
           target.sourceItemId === type.sourceItemId && target.prompt === source.prompt &&
           target.answer === source.answer && target.solution === source.solution);
       }));
       return { id: type.id, open: Boolean(api.generatorKey(type)), locked: type.reviewLocked, results };
-    });
+    }));
   });
-  assert.equal(linked.length, 10);
-  assert.equal(new Set(linked.map(type => type.id)).size, linked.length);
-  assert.equal(linked.filter(type => type.open).length, 6);
-  assert.equal(linked.filter(type => type.locked).length, 4);
-  assert(linked.every(type => type.results.every(Boolean)));
+  assert.deepEqual(linked.map(items => [items.length, items.filter(item => item.open).length]), [[13, 9], [20, 13], [16, 9], [10, 9], [5, 5], [12, 9]]);
+  const allTypes = linked.flat();
+  assert.equal(new Set(allTypes.map(type => type.id)).size, allTypes.length);
+  assert(allTypes.every(type => type.open !== type.locked && type.results.every(Boolean)));
 
   const search = page.locator("#typeSearchInput");
   await search.fill("예제 5-1, 미션 1, 미션 6, 미션 8");
@@ -58,39 +63,73 @@ async function audit(browser, width) {
   await search.fill("예제 4-4");
   assert(await page.locator('[data-type-id="4-1i-u1-p10-example-4-4"]').isDisabled());
   await search.fill("");
-  await page.locator("#unitFilter").selectOption("4-1i-u1");
-  for (const item of ["p9-mission-1", "p12-example-5-1", "p13-mission-8", "p15-mission-6"]) {
-    await page.locator(`[data-type-id="4-1i-u1-${item}"]`).check();
+  await page.locator("#unitFilter").selectOption("4-1i-u2");
+  const single = page.locator('[data-type-id="4-1i-u2-p125-practice-148"]');
+  await single.check();
+  await page.locator("#difficultyMixToggle").check();
+  await page.locator('#difficultyFilter [data-difficulty="-1"]').click();
+  await page.locator('#difficultyFilter [data-difficulty="1"]').click();
+  assert.equal(await page.locator("#selectedQuestionCount").textContent(), "1");
+  await page.locator("#difficultyMixToggle").uncheck();
+  await page.locator('#difficultyFilter [data-difficulty="0"]').click();
+  await single.uncheck();
+  for (const [unitNumber, item] of [
+    [1, "p12-example-5-1"], [2, "p125-practice-148"], [3, "p47-mission-6"], [4, "p140-practice-20"],
+    [5, "p157-practice-35"], [5, "p158-practice-38"], [6, "p87-mission-2"], [6, "p163-practice-25"],
+    [4, "p142-practice-36"], [5, "p158-practice-40"], [6, "p78-example-3-1"], [6, "p85-mission-3"]
+  ]) {
+    await page.locator("#unitFilter").selectOption(`4-1i-u${unitNumber}`);
+    await page.locator(`[data-type-id="4-1i-u${unitNumber}-${item}"]`).check();
   }
-  await page.locator("#questionCountInput").fill("4");
+  await page.locator("#questionCountInput").fill("12");
   await page.locator("#generateButton").click();
   await page.locator("#worksheet").waitFor();
   await page.locator("#solutionTab").click();
-  assert.equal(await page.locator("#solutionView .solution-item").count(), 4);
+  assert.equal(await page.locator("#solutionView .solution-item").count(), 12);
+  assert.equal(await page.locator("#solutionView [data-flip-outline]").count(), 2);
   await page.locator("#problemTab").click();
   await page.locator("#printMenuButton").click();
   await page.locator("#printMenuList [data-print-mode='problem']").click();
   await page.waitForFunction(() => document.body.dataset.printMode === "problem");
   await page.emulateMedia({ media: "print" });
   await page.setViewportSize({ width: 794, height: 1123 });
-  const items = await page.locator("#problemView .print-page--four-up .question-item").evaluateAll(elements =>
-    elements.map(element => {
-      const item = element.getBoundingClientRect();
-      const prompt = element.querySelector(".question-prompt").getBoundingClientRect();
-      const answer = element.querySelector(".answer-line").getBoundingClientRect();
-      return { x: item.x, y: item.y, bottom: item.bottom, promptBottom: prompt.bottom, answerTop: answer.top, answerBottom: answer.bottom };
-    }));
-  assert.equal(items.length, 4);
-  assert(Math.abs(items[0].y - items[2].y) < 2 && Math.abs(items[1].y - items[3].y) < 2);
-  assert(items[1].y - items[0].y > 400 && items[0].x < items[2].x);
-  assert(items.every(item => item.promptBottom <= item.answerTop + 1 && item.answerBottom <= item.bottom + 1));
+  assert(await page.evaluate(async () => {
+    const loaded = await document.fonts.load('400 14px "HSE Print Serif"', "확인학습");
+    return loaded.length > 0 && loaded.every(font => font.status === "loaded");
+  }));
+  assert.match(await page.locator("#problemView .question-prompt").first().evaluate(prompt =>
+    getComputedStyle(prompt).fontFamily), /HSE Print Serif/);
+  const sheets = page.locator("#problemView .print-page--four-up");
+  assert.equal(await sheets.count(), 3);
+  for (const sheet of await sheets.all()) {
+    const items = await sheet.locator(".question-item").evaluateAll(elements =>
+      elements.map(element => {
+        const item = element.getBoundingClientRect();
+        const promptElement = element.querySelector(".question-prompt");
+        const prompt = promptElement.getBoundingClientRect();
+        const answer = element.querySelector(".answer-line").getBoundingClientRect();
+        const figures = [...promptElement.querySelectorAll("svg")].map(svg => svg.getBoundingClientRect().bottom);
+        return { x: item.x, y: item.y, bottom: item.bottom, promptBottom: Math.max(prompt.bottom, ...figures),
+          answerTop: answer.top, answerBottom: answer.bottom };
+      }));
+    assert.equal(items.length, 4);
+    assert(Math.abs(items[0].y - items[2].y) < 2 && Math.abs(items[1].y - items[3].y) < 2);
+    assert(items[1].y - items[0].y > 400 && items[0].x < items[2].x);
+    assert(items.every(item => item.promptBottom <= item.answerTop + 1 && item.answerBottom <= item.bottom + 1));
+  }
+  const glyphs = page.locator("#problemView svg [data-glyph]");
+  assert.equal(await glyphs.count(), 14);
+  const graphValues = await page.locator("#problemView svg .ilpum-practice-bar").evaluateAll(
+    bars => bars.map(bar => Number(bar.dataset.value)));
+  assert.deepEqual(graphValues, [1800, 2800, 2200, 1600, 5, 10, 6, 3, 10, 11, 9]);
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), "ilpum-a4-audit-"));
   const file = path.join(temp, "worksheet.pdf");
   try {
     await page.pdf({ path: file, format: "A4", printBackground: true, preferCSSPageSize: true });
     const info = execFileSync("pdfinfo", [file], { encoding: "utf8" });
-    assert.match(info, /Pages:\s+1\b/);
+    assert.match(info, /Pages:\s+3\b/);
     assert.match(info, /Page size:.*A4/);
+    if (width === 1280 && process.env.HSE_ILPUM_SAMPLE_PDF) fs.copyFileSync(file, process.env.HSE_ILPUM_SAMPLE_PDF);
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }
@@ -102,7 +141,7 @@ async function audit(browser, width) {
   const browser = await chromium.launch();
   try {
     for (const width of [1280, 375]) await audit(browser, width);
-    console.log("PASS: 6 Ilpum–Silryeok links, 4 pending, desktop/mobile preview, solutions and one four-up A4 sheet");
+    console.log("PASS: all six Ilpum units, verified Silryeok links, pending types, desktop/mobile preview, solutions and three four-up A4 sheets");
   } finally {
     await browser.close();
   }
