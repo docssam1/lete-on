@@ -83,7 +83,21 @@ export async function runWithStudents(browserCheck) {
     assert.equal((await json(api('study',{attempt:result.id,exam:sample.id,number:1},restricted),200)).family.original.number,1);
     await json(api('study',{attempt:result.id,exam:sample.id,number:2},restricted),404);
     await json(api('study',{attempt:result.id,exam:sample.id,number:1},all),404);
-    console.log('Live permission, 70 round lists, detail, and saved wrong-answer review verified.');
+    const storageBase=project+'/storage/v1/object/';
+    const bucket='highselect-private-study';
+    const prefix='study/'+sample.id;
+    const objects=await json(fetch(storageBase+'list/'+bucket,{
+      method:'POST', headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},
+      body:JSON.stringify({prefix,limit:1}), signal:AbortSignal.timeout(25000),
+    }),200);
+    assert(/^[a-f0-9]{64}[.]json$/.test(objects[0]?.name));
+    const path=bucket+'/'+prefix+'/'+objects[0].name;
+    const publicKey='sb_publishable_OsjJG92BLMaZrc2jTClt0g_ecdTtf_I';
+    for(const route of ['public/','authenticated/']){
+      const denied=await fetch(storageBase+route+path,{headers:{apikey:publicKey},signal:AbortSignal.timeout(25000)});
+      assert([400,401,403,404].includes(denied.status),'Private objects must reject direct browser access.');
+    }
+    console.log('Live permission, 70 round lists, protected storage, detail, and saved wrong-answer review verified.');
     if(browserCheck) await browserCheck({origin,token:restricted,id:result.id,sample});
   } finally {
     for (const id of students) {
