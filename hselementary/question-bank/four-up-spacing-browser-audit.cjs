@@ -6,11 +6,16 @@ const os = require("node:os");
 const { execFileSync } = require("node:child_process");
 const { chromium } = require(process.env.HSE_PLAYWRIGHT_PATH || "playwright");
 const origin = process.env.HSE_AUDIT_ORIGIN || "http://127.0.0.1:8918";
-const numbers = [41, 43, 44, 45];
+const cases = [
+  { name: "probability", grade: 5, term: 2, book: "simwha", unit: "5-2-u6", difficulty: 0,
+    ids: [41, 43, 44, 45].map(number => `5-2-u6-practice-${number}-original`) },
+  { name: "mixed-flips", grade: 4, term: 1, book: "silryeok", unit: "4-1s-u4", difficulty: 1,
+    ids: ["4-1s-u4-t38", "4-1s-u4-t12", "4-1s-u4-t17", "4-1s-u4-t26"] }
+];
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {
-    for (const width of [1280, 375]) {
+    for (const test of cases) for (const width of [1280, 375]) {
       const context = await browser.newContext({ viewport: { width, height: 1000 }, serviceWorkers: "block" });
       await context.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
       await context.addInitScript(() => { window.print = () => {}; });
@@ -19,12 +24,13 @@ const numbers = [41, 43, 44, 45];
       page.on("pageerror", error => errors.push(error.message));
       await page.goto(`${origin}/hselementary/question-bank/`);
       await page.waitForFunction(() => window.HSE_GENERATORS);
-      await page.locator("#gradeFilter [data-grade='5']").click();
-      await page.locator("#termFilter [data-term='2']").click();
-      await page.locator("#unitFilter").selectOption("5-2-u6");
-      for (const n of numbers) await page.locator(`#typeList input[data-type-id='5-2-u6-practice-${n}-original']`).check();
+      await page.locator(`#gradeFilter [data-grade='${test.grade}']`).click();
+      await page.locator(`#termFilter [data-term='${test.term}']`).click();
+      if (test.book === "silryeok") await page.locator("#bookFilter [data-book='silryeok']").click();
+      await page.locator("#unitFilter").selectOption(test.unit);
+      for (const id of test.ids) await page.locator(`#typeList input[data-type-id='${id}']`).check();
       await page.locator("#questionCountInput").fill("4");
-      await page.locator("#difficultyFilter [data-difficulty='0']").click();
+      await page.locator(`#difficultyFilter [data-difficulty='${test.difficulty}']`).click();
       await page.locator("#generateButton").click();
       await page.waitForFunction(() => !document.querySelector("#worksheet").hidden);
       await page.locator("#printMenuButton").click();
@@ -54,7 +60,7 @@ const numbers = [41, 43, 44, 45];
         assert(item.answer.bottom <= item.box.bottom + 1, `question ${item.number}: answer must remain inside its cell`);
         if (item.svg) assert(item.svg.bottom <= item.answer.y + 1 && item.svg.right <= item.box.right + 1, `question ${item.number}: diagram must fit`);
       }
-      const file = path.join(process.env.MAC_CHECK_OUTPUT || os.tmpdir(), `hse-four-up-${width}.pdf`);
+      const file = path.join(process.env.MAC_CHECK_OUTPUT || os.tmpdir(), `hse-four-up-${test.name}-${width}.pdf`);
       await page.pdf({ path: file, format: "A4", printBackground: true, preferCSSPageSize: true });
       const info = execFileSync("pdfinfo", [file], { encoding: "utf8" });
       assert.match(info, /Pages:\s+1\b/, "four questions must fit on one physical A4 page");
@@ -64,5 +70,5 @@ const numbers = [41, 43, 44, 45];
       await context.close();
     }
   } finally { await browser.close(); }
-  console.log("PASS: screenshot questions have balanced four-up A4 spacing, including the diagram, from desktop and mobile");
+  console.log("PASS: probability and mixed flip questions fit one balanced four-up A4 page, from desktop and mobile");
 })().catch(error => { console.error(error); process.exitCode = 1; });
