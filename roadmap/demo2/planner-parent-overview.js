@@ -99,7 +99,11 @@ function renderPreparation(answers,preferences,fields,standard){
  const nuteGuidance=reviewComplete?'지금까지 배운 범위부터 점검해 볼 수 있어요. '+nuteScope:
   reviewDate?reviewDate+'쯤 '+reviewStage+' 과정을 마친 뒤 점검해 봐요. '+nuteScope:nuteScope;
  return '<div class="parent-preparation-options">'+
-  preparationCard('hwangso','황소 대비',preferences.enabled.hwangso,guidance,'academy-hwangso','생각하는 황소 준비 안내')+
+  preparationCard('hwangso','황소 대비',preferences.enabled.hwangso,({
+   enrolled:'합격 · 입반을 선택했어요. 첫 달에는 배정반 과제와 겹치는 심화 분량을 조절하세요.',
+   declined:'합격 · 미입반을 선택했어요. 현재 교과와 심화를 이어가며 다음 학기로 넘어갈 시점을 확인하세요.',
+   failed:'불합격 후에도 현재 진도를 이어갑니다. 피드백이 있다면 해당 유형만 보완하고 한 달 뒤 다시 점검하세요.'
+  }[preferences.hwOutcome]||guidance)+' 전체 총평에서 합격·불합격 후 진도를 비교하고 결과를 선택할 수 있어요.','academy-hwangso','생각하는 황소 준비 안내')+
   preparationCard('nute','누테 대비',preferences.enabled.nute,nuteGuidance,middle?'cumulative-middle':'nute','누테 준비 안내')+'</div>';
 }
 

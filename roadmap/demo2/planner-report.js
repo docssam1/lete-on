@@ -197,12 +197,12 @@ function model(context={}){
  return c;
 }
 function render(m,options={}){
- const early=global.PlannerReportEarly?.render(m)||'',bull=global.PlannerReportBull?.render(m)||'';
+ const early=global.PlannerReportEarly?.render(m)||'',bull=global.PlannerReportBull?.render(m,options.editablePreparation)||'';
  const switches=options.editablePreparation&&m.preparation?'<div class="pr-support" role="group" aria-label="보고서에 표시할 준비 과정">'+
   [['hwangso','황소 대비'],['nute','누테 대비']].map(([key,title])=>'<label><input type="checkbox" role="switch" data-parent-support="'+key+'"'+(m.preparation[key]?' checked':'')+'>'+title+'</label>').join('')+'</div>':'';
  const extraSections=[];
  if(early)extraSections.push({id:'early',title:'우리 아이와 학원별 참고 진도'});
- if(bull&&m.preparation?.hwangso)extraSections.push({id:'bull',title:m.preparation.nute?'황소 준비와 누테 점검':'황소 준비 로드맵'});
+ if(bull&&m.preparation?.hwangso)extraSections.push({id:'bull',title:'황소 선발과 결과별 로드맵'});
  if(extraSections.length){
   m={...m,sections:[...m.sections]};
   m.sections.splice(2,0,...extraSections);
@@ -214,7 +214,7 @@ function render(m,options={}){
  const chunks=(rows,size=10)=>Array.from({length:Math.ceil(rows.length/size)},(_,i)=>rows.slice(i*size,(i+1)*size));
  const supportNav=switches?'<div class="pr-reference-nav">'+switches+
    (early?'<a href="#'+id('early')+'">병행 진도 비교 ↓</a>':'')+
-   (bull&&m.preparation.hwangso?'<a href="#'+id('bull')+'">황소 준비 보기 ↓</a>':'')+'</div>':'';
+   (bull&&m.preparation.hwangso?'<a href="#'+id('bull')+'">합격·불합격 후 진도 ↓</a>':'')+'</div>':'';
  const facts=`<dl class="pr-current-grid">${m.current.map(x=>'<div><dt>'+esc(x.label)+'</dt><dd>'+esc(x.text)+'</dd></div>').join('')}</dl>`;
  let html=`<div class="pr-document"><section class="pr-page pr-front" id="${id('overview')}" aria-labelledby="${id('overview')}-title"><header class="pr-masthead"><strong>GFIELD</strong><span>우리 아이의 학습 로드맵</span></header><div class="pr-context"><strong>${esc(m.name)}</strong><span>${esc(m.gradeLabel)} · ${esc(m.dateLabel)} · ${m.mode==='custom'?'맞춤 계획':'표준 계획'}</span></div><div class="pr-counsellor"><span class="pr-docssam-portrait"><img src="../v31/assets/math-docssam/docssam-math-A1-mouth-closed.png" width="1024" height="1536" alt="독쌤"></span><h1 id="${id('overview')}-title">독쌤의 전체 총평</h1></div>${supportNav}<div class="pr-front-prose">${m.front.prose.map(p=>'<p>'+ink(p)+'</p>').join('')}</div><div class="pr-priorities">${m.front.priorities.map((p,i)=>`<article class="pr-priority"><span>${String(i+1).padStart(2,'0')}</span><div><h2>${esc(p.title)}</h2><p>${ink(p.text)}</p>${ref(p)}</div></article>`).join('')}</div><div class="pr-checkpoints">${m.front.checkpoints.map(p=>`<article><small>${esc(p.title)}</small><strong>${esc(p.date)}</strong><p>${esc(p.text)}</p></article>`).join('')}</div>${renderAdmissions(m.admissions||[])}<nav class="pr-contents" aria-label="상세 로드맵 차례"><strong>뒤에서 자세히 살펴보세요</strong>${m.sections.slice(1).map(s=>'<a href="#'+id(s.id)+'">'+esc(s.title)+'</a>').join('')}</nav><div class="pr-signature"><p>지금의 공부를 지키면서, 다음 과정을 함께 그려가겠습니다.</p></div></section>`;
  const preferred=m.grade==='pre'?'thinking':'school',mapLane=m.lanes.find(l=>l.id===preferred&&l.blocks.length)||m.lanes.find(l=>l.blocks.length),stops=list(mapLane?.blocks).filter(b=>!b.completed&&(!finite(b.end)||b.end>0)).slice(0,3);

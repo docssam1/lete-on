@@ -130,3 +130,11 @@
 .pr-document :is(.pr-early,.pr-bull) .pr-table td{text-align:left;vertical-align:top}
 @media print{.pr-reference-nav{display:none}}
 @media print{.pr-document .pr-early .pr-table :is(td,th){padding:4px 5px;line-height:1.4}.pr-document .pr-early td>div+div{margin-top:2px}.pr-document .pr-early p{margin:7px 0}}
+.pr-bull-outcomes{margin-top:24px;scroll-margin-top:120px}
+.pr-document .pr-bull-outcomes .pr-table thead th{width:25%;text-align:left}
+.pr-document .pr-outcome-picked .pr-table thead th:nth-child(2){width:75%}
+.pr-document .pr-bull-outcomes tbody th{background:#ebf6f2;text-align:left;vertical-align:top}
+.pr-bull-outcomes small{display:block;line-height:1.55;margin-top:4px}
+.pr-bull-select{display:flex;gap:8px;align-items:center;font-size:14px}
+.pr-bull-select select{font-size:16px;min-height:44px;max-width:75%;border:1px solid #725887;border-radius:8px;background:#fff;color:#412952}
+@media print{.pr-bull-select{display:none}.pr-bull-outcomes:not(.pr-outcome-picked){break-before:page;margin-top:0}}

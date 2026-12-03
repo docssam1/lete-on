@@ -32,7 +32,9 @@ test('No completion dates from clipped, partial, or academy-only input',()=>{
  const m=example();
  m.lanes[0].blocks[0].endClipped=true;
  m.referenceOnly=['school'];
- assert.doesNotMatch(render(m),/2027년 9월|2028년 2월|&lt;교재/);
+ assert.doesNotMatch(render(m),/2027년 9월|&lt;교재/);
+ // February is also three months after the autumn example, not a book finish.
+ assert.doesNotMatch(render(m).split('누테 ·').at(-1),/2028년 2월/);
  assert.match(render(m),/초6-2를 마친 뒤/);
 });
 test('Selection based on current course even for a young learner',()=>{
@@ -41,4 +43,20 @@ test('Selection based on current course even for a young learner',()=>{
  assert.match(render(m),/지금 · 고등과정 선발/);
  assert.doesNotMatch(render(m),/초2 여름|초5·6/);
  assert.match(render(m),/공통수학1 시작반/);
+});
+test('Compare admission outcomes first; selection shows one path from the plan month without changing books',()=>{
+ const m=example(),initial=structuredClone(m);
+ const all=render(m);
+ for(const label of ['합격 · 입반','합격 · 미입반','불합격','2027년 12월','2028년 2월','피드백이 없으면'])assert.ok(all.includes(label),label);
+ assert.deepEqual(m,initial);
+ for(const outcome of ['enrolled','declined','failed']){
+  m.preparation.outcome=outcome;
+  const one=render(m,true);
+  assert.ok(one.includes('value="'+outcome+'" selected'));
+  assert.doesNotMatch(one,/초2 가을/);
+  assert.match(one,/한 달 뒤/);
+  assert.equal((one.match(/<td data-label=/g)||[]).length,3);
+ }
+ m.preparation.hwangso=false;
+ assert.doesNotMatch(render(m,true),/불합격|data-hw-outcome/);
 });
