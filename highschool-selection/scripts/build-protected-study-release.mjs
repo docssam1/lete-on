@@ -16,11 +16,27 @@ function contentFor(family) {
   return { examId, version, original, twin, transfer };
 }
 
+const hasText = value => typeof value === 'string' && Boolean(value.trim());
+
 function hasBoard(item) {
-  return Boolean(item?.prompt?.trim() && item.answer?.trim() &&
-    (item.hints?.length || item.hint?.trim()) &&
-    item.board?.frames?.length && item.board.frames.every(frame =>
-      frame.note?.trim() && frame.write?.length && frame.write.every(line => line.trim())));
+  if (!hasText(item?.prompt) || !hasText(item?.answer)) return false;
+  const hints = item.hints ?? (hasText(item.hint) ? [item.hint] : []);
+  const frames = item.board?.frames;
+  return Array.isArray(hints) && hints.length > 0 && hints.every(hasText) &&
+    Array.isArray(frames) && frames.length > 0 && frames.every(frame =>
+      Array.isArray(frame?.write) && frame.write.length > 0 && frame.write.every(hasText) &&
+      (frame.note === undefined || hasText(frame.note)));
+}
+
+export function validateStudyFamily(family) {
+  const content = contentFor(family);
+  const blocks = [content.original, content.twin, content.transfer];
+  requireValue(hasText(content.original?.unit) && blocks.every(hasBoard) &&
+    new Set(blocks.map(item => item.prompt.normalize('NFKC').replace(/\s+/g, '').replace(/−/g, '-'))).size === 3,
+    'Approved family must contain three distinct questions with complete boards.');
+  const data = Buffer.from(JSON.stringify(content), 'utf8');
+  requireValue(data.length <= 300000, 'Approved family exceeds the study asset size limit.');
+  return data;
 }
 
 export function buildRelease(bank, live, pack, approvals, holds) {
@@ -51,15 +67,9 @@ export function buildRelease(bank, live, pack, approvals, holds) {
     requireValue(exam?.version === family.version && exam.questions.some(item => item.number === number) &&
       /^[a-z0-9][a-z0-9-]{0,99}$/.test(family.examId) &&
       !blocked.has(JSON.stringify([family.examId, number])), 'Approved entry is held or differs from the live exam.');
-    const content = contentFor(family);
-    const blocks = [content.original, content.twin, content.transfer];
-    requireValue(family.original.unit?.trim() && blocks.every(hasBoard) &&
-      new Set(blocks.map(item => item.prompt.normalize('NFKC').replace(/\s+/g, ''))).size === 3,
-      'Approved family must contain three distinct questions with complete boards.');
-    const data = Buffer.from(JSON.stringify(content), 'utf8');
+    const data = validateStudyFamily(family);
     const digest = sha256(data);
-    requireValue(data.length <= 300000 && digest === approved.get(id),
-      'Approved family checksum or size differs.');
+    requireValue(digest === approved.get(id), 'Approved family checksum differs.');
     const path = `study/${exam.id}/${digest}.json`;
     assets.set(path, data);
     manifest.set(id, {
