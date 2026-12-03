@@ -26,7 +26,7 @@ function service(table, {method = 'POST', payload, filter = ''} = {}) {
 }
 
 function api(action, params = {}, token, payload) {
-  const endpoint=action==='study'?'highselect-study':'highselect-exams';
+  const endpoint=action==='study'?'highselect-catalog':'highselect-exams';
   const url = project + '/functions/v1/' + endpoint + '?' + new URLSearchParams({action,...params});
   return fetch(url, {
     method: payload ? 'POST' : 'GET',
