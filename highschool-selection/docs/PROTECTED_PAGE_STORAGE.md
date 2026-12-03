@@ -31,9 +31,8 @@ node --test highschool-selection/tests/launch-exams-core.test.mjs highschool-sel
 부여하지 않는다. [Supabase 비공개 버킷](https://supabase.com/docs/guides/storage/buckets/fundamentals)
 
 승인한 문항의 체크섬을 입력으로 `build-protected-study-release.mjs`를 실행한다.
-기준 은행은 현재 운영 함수의 보호 번들에서 가져와야 한다. 이 도구는 기준 은행의
-공개 정보가 실제 운영 카탈로그와 다르거나 승인 체크섬이 일치하지 않으면 중단한다.
-현행 시험과 관리자 참고 자료를 보존하고 학습 목록만 추가한다.
+이 도구는 문항의 판본이 운영 시험 카탈로그와 다르거나 승인 체크섬이 일치하지 않으면 중단한다.
+별도 함수가 현행 시험 함수에서 학생의 회차 권한과 오답 결과를 조회한다.
 
 승인 자료로 생성한 디렉터리를 보호 작업 환경에서 다음과 같이 전달한다.
 `HIGHSELECT_STUDY_STORAGE_KEY`는 해당 환경에 등록된 서버용 비밀 키다.
@@ -53,4 +52,4 @@ node highschool-selection/scripts/upload-protected-study-assets.mjs --dir "$STUD
 2026-12-03에는 70회·2,550문항의 시험 ID, 판본과 공개 메타데이터가 검수본 대조표와
 같음을 확인했다. 로컬 모의 배포에서 검수본의 2,550개 JSON을 모두 생성하고 읽어
 체크섬을 확인했다. 이 검사는 운영 공개 정보를 바탕으로 만든 시험 자료를 사용했다.
-실제 운영 보호 번들과 학생 계정 확인은 공개 승인 후에 이어진다.
+실제 학생 계정과 운영 접근 권한은 보호 함수와 학생 화면을 반영한 뒤 확인한다.
