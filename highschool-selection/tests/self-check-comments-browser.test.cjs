@@ -116,11 +116,11 @@ for (const width of [320,390]) test('saved wrong answers and the exam library bo
   assert.equal(await page.locator('#study-print .source-figure img').count(),1);
   assert.equal(await page.locator('#study-print .source-figure-overlay').count(),0);
   assert.equal(await page.locator('#app').isVisible(),false);
-  assert.deepEqual(await page.locator('#study-print .math-fraction > span').allTextContents(),['42','2']);
-  assert.equal(await page.locator('#study-print .math-fraction sup').innerText(),'2');
-  assert.equal(await page.locator('#study-print .math-radical > span').innerText(),'4');
+  assert.deepEqual(await page.locator('#study-print mfrac > *').allTextContents(),['42','2']);
+  assert.equal(await page.locator('#study-print mfrac msup > :last-child').textContent(),'2');
+  assert.equal(await page.locator('#study-print msqrt').textContent(),'4');
   assert.deepEqual(await page.locator('#study-print .math-matrix .math-inline').allTextContents(),['6','0','0','2']);
-  assert.deepEqual(await page.locator('#study-print .printed-prompt sub').allTextContents(),['n','2']);
+  assert.deepEqual(await page.locator('#study-print .printed-prompt msub > :last-child').allTextContents(),['n','2']);
   assert.match(await page.locator('#study-print .printed-prompt').nth(1).innerText(),/□/);
   assert.doesNotMatch(await page.locator('#study-print .printed-prompt').nth(1).innerText(),/\\n|\[\[/);
   assert.doesNotMatch(await page.locator('#study-print').innerText(),/\$|dfrac|sqrt|binom/);
