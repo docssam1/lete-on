@@ -83,11 +83,23 @@ try {
   assert.equal(Number((await count.textContent()).slice(1)), startingColor - 1, "first touch uses exactly one selected color");
   await color.context.close();
 
-  const levelTwo = await open({ level: 2 });
+  const levelTwo = await open({ level: 2, touch: true });
   const start = await stock(levelTwo.page);
-  await levelTwo.page.mouse.click(levelTwo.center.x, levelTwo.center.y);
-  assert.equal(await stock(levelTwo.page), start, "level 2 must still require the tray");
+  assert.equal(start, 6, "level 2 opens with the full wood supply");
+  await levelTwo.page.touchscreen.tap(levelTwo.center.x, levelTwo.center.y);
+  assert.equal(await stock(levelTwo.page), start - 1, "one level 2 tap uses one cube");
+  await levelTwo.page.touchscreen.tap(levelTwo.center.x, levelTwo.center.y);
+  assert.equal(await stock(levelTwo.page), start - 2, "another tap stacks a second cube");
+  assert.equal(await levelTwo.page.locator(".pile-cubes > span:not([hidden])").count(), start - 2);
+  await levelTwo.page.locator("#resetBuild").tap();
+  assert.equal(await stock(levelTwo.page), start, "level 2 reset restores the supply");
   await levelTwo.context.close();
+
+  const levelThree = await open({ level: 3 });
+  const levelThreeStock = await stock(levelThree.page);
+  await levelThree.page.mouse.click(levelThree.center.x, levelThree.center.y);
+  assert.equal(await stock(levelThree.page), levelThreeStock, "level 3 keeps tray-first wood placement");
+  await levelThree.context.close();
 
   const colorDrag = await open({ level: 2, problemIndex: 5 });
   const dragButton = colorDrag.page.locator("#colorTray button:not([hidden])").first();
@@ -104,7 +116,7 @@ try {
   await colorDrag.context.close();
 
   assert.deepEqual(errors, []);
-  console.log("Level 1 wood taps and stock, explicit color selection and touch, color dragging and Level 2 wood guard verified.");
+  console.log("Level 1 and 2 wood taps and stock, explicit color selection and touch, color dragging and Level 3 wood guard verified.");
 } finally {
   await browser.close();
 }
