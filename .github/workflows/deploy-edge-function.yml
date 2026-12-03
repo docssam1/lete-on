@@ -5,7 +5,7 @@ on:
       phase:
         required: true
         type: choice
-        options: [backend, browser]
+        options: [backend, browser, correction]
       draft_id:
         required: false
         type: string
@@ -36,7 +36,7 @@ jobs:
       - name: Regress student selection and protected storage
         run: node --test highschool-selection/tests/study-selection.test.mjs highschool-selection/tests/private-storage-assets.test.mjs highschool-selection/tests/launch-exams-core.test.mjs
       - uses: supabase/setup-cli@v1
-        if: inputs.phase == 'backend'
+        if: inputs.phase == 'backend' || inputs.phase == 'correction'
         with:
           version: 2.122.0
       - name: Deploy only the approved protected study helper
@@ -49,6 +49,16 @@ jobs:
           ASSET_ID: ${{ inputs.asset_id }}
           ENCRYPTED_SHA: ${{ inputs.encrypted_sha }}
         run: bash highschool-selection/scripts/study-release-ops/deploy.sh
+      - name: Correct the two reported study boards
+        if: inputs.phase == 'correction'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN || secrets.SUBBASE }}
+          TRANSPORT_KEY: ${{ secrets.HIGHSELECT_STUDY_CORRECTION_20261203 }}
+          DRAFT_ID: ${{ inputs.draft_id }}
+          ASSET_ID: ${{ inputs.asset_id }}
+          ENCRYPTED_SHA: ${{ inputs.encrypted_sha }}
+        run: bash highschool-selection/scripts/study-release-ops/correction.sh
       - name: Verify student screen in the deployed Pages build
         if: inputs.phase == 'browser'
         env:
