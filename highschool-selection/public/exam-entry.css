@@ -32,6 +32,15 @@ body{line-height:1.65}button{font-weight:600}input,select{font-size:16px}.entry-
 .report-study-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
 .study-link-secondary { background:#fff; color:#16583e; border:1px solid currentColor; }
 .study-link-secondary:hover { background:#eaf5ef; }
+.exam-library-card { min-width:0; background:#fff; border:1px solid var(--line); border-radius:10px; }
+.exam-library-card .exam-link { border:0; }
+.exam-study-entry {
+ display:flex; align-items:center; min-height:44px; padding:8px 24px;
+ border-top:1px solid var(--line); border-radius:0 0 9px 9px;
+ color:#16583e; font-weight:650; text-underline-offset:3px;
+}
+.exam-study-entry:hover { background:#eaf5ef; }
+@media(max-width:800px){.exam-study-entry{padding-inline:20px}}
 .review-item-link {
  display:inline-flex; align-items:center; min-height:44px;
  color:#16583e; font-weight:650; text-underline-offset:3px;

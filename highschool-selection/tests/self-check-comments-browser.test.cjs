@@ -6,14 +6,14 @@ for(const width of [1440,390,320])test('comments cite saved evidence and connect
 test('denied clipboard access leaves the full parent note selectable',async()=>{const {p}=await prepare(390);try{await p.evaluate(()=>navigator.clipboard.writeText=async()=>{throw Error('not allowed');});await p.locator('[data-copy-comment]').click();assert.match(await p.locator('.comment-copy-status').innerText(),/문장을 선택/);assert.equal(await p.evaluate(()=>window.getSelection().toString()),await p.locator('[data-parent-comment]').innerText());}finally{await p.close();}});
 test('teacher sees the same evidence-based parent note on an existing result',async()=>{const {p,api}=await prepare(390);const saved=api.attempts[0].report;const parent=await p.locator('[data-parent-comment]').innerText();await p.close();const teacher=await browser.newPage({viewport:{width:390,height:900}});try{await teacher.addInitScript(()=>sessionStorage.setItem('highselectExamStaff','synthetic-teacher-token'));await teacher.route('https://fgahqumaldheqettmvqg.supabase.co/**',route=>{const action=new URL(route.request().url()).searchParams.get('action');const body=action==='admin-list'?{exams:[saved.exam],students:[]}:action==='admin-attempts'?{attempts:[{id:'fixture-attempt',student:{name:'화면 검수'},report:saved}]}:{id:'fixture-attempt',revision:0,student:{name:'화면 검수'},responses:['O','X',...Array(48).fill('')],report:saved};return route.fulfill({contentType:'application/json',body:JSON.stringify(body)});});await teacher.goto(server.base+'login.html');await teacher.locator('[data-attempt]').click();await teacher.locator('#teacher-comments-title').waitFor();assert.equal(await teacher.locator('#teacher-review [data-parent-comment]').innerText(),parent);assert.equal(await teacher.locator('#teacher-review [data-comment-answers]').count(),0);assert.equal(await teacher.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);if(output)await teacher.screenshot({path:path.join(output,'teacher-comments-390.png')});}finally{await teacher.close();}});
 
-test('saved wrong answers and the exam library both open protected study in the staged site', async () => {
+for (const width of [320,390]) test('saved wrong answers and the exam library both open protected study at '+width, async () => {
  const {stagePublicIntro}=require('../scripts/stage-public-intro.cjs');
  const {selectStudy,selectStudyEntry,studyFamily}=await import('../../supabase/functions/highselect-exams/study.mjs');
  const scratch=await fs.mkdtemp(path.join(require('node:os').tmpdir(),'lete-on-study-test-'));
  const directory=path.join(scratch,'public');
  stagePublicIntro(directory);
  const staged=await startServer({directory});
- const page=await browser.newPage({viewport:{width:320,height:844}});
+ const page=await browser.newPage({viewport:{width,height:844}});
  try {
   const wrongItemRequests=[];
   const api=await installApi(page,{compact:true,study:(samples,state,query)=>{
@@ -39,7 +39,12 @@ test('saved wrong answers and the exam library both open protected study in the 
   await page.locator('#student-name').fill('화면 검수');
   await page.locator('#student-code').fill('fixture-code');
   await page.locator('#student-login button').click();
-  await page.getByRole('link',{name:'바로 학습',exact:true}).click();
+  await page.locator('#exam-list .exam-study-entry').click();
+  await page.getByRole('button',{name:'1번 · 복습 예시',exact:true}).waitFor();
+  assert.equal(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('exam'),'ui-workspace');
+  assert.equal(await page.locator('.exam-card details').getAttribute('open'),'');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+  await page.getByRole('link',{name:'모든 학습 회차 보기',exact:true}).click();
   await page.getByText('문항 2개 보기',{exact:true}).click();
   await page.getByRole('button',{name:'1번 · 복습 예시',exact:true}).click();
   await page.getByRole('heading',{name:'문제 풀기',exact:true}).waitFor();
@@ -81,13 +86,13 @@ test('saved wrong answers and the exam library both open protected study in the 
   await page.locator('#report-view:not([hidden])').waitFor();
   await page.getByRole('link',{name:'바로 학습',exact:true}).click();
   await page.getByText('다시 풀 문제 1개',{exact:true}).click();
+  assert.equal(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('exam'),'ui-workspace');
   await page.getByRole('button',{name:'같은 방법 문제',exact:true}).click();
   await page.getByRole('heading',{name:'같은 방법으로 풀기',exact:true}).waitFor();
   assert.equal(await page.getByRole('button',{name:'다시 볼래요 ✓',exact:true}).getAttribute('aria-pressed'),'true');
   await page.getByRole('button',{name:'이해했어요',exact:true}).click();
   await page.getByRole('button',{name:'학습 목록',exact:true}).click();
   assert.equal(await page.locator('.study-queue').count(),0);
-  await page.getByText('문항 2개 보기',{exact:true}).click();
   await page.getByRole('button',{name:'1번 · 복습 예시',exact:true}).waitFor();
   assert.equal(await page.getByRole('button',{name:'2번 · 복습 예시',exact:true}).count(),1);
   await page.getByRole('button',{name:'1번 · 복습 예시',exact:true}).click();
@@ -113,6 +118,17 @@ test('saved wrong answers and the exam library both open protected study in the 
   assert.equal(await page.locator('#study-print .geometry-line.is-trace').count(),1);
   assert.equal(await page.locator('#study-print .printed-steps p').count(),2);
   assert.match(await page.locator('#study-print').innerText(),/6−2=4/);
+  await page.emulateMedia({media:'screen'});
+  await page.goto(staged.base+'login.html#library');
+  await page.locator('#past-results .exam-study-entry').click();
+  await page.getByRole('heading',{name:'오답 복습',exact:true}).waitFor();
+  await page.getByRole('button',{name:'2번 · 복습 예시',exact:true}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'1번 · 복습 예시',exact:true}).count(),0);
+  await page.goto(staged.base+'study/#exam=unavailable');
+  await page.getByText('이 회차에서 열 수 있는 학습 자료가 아직 없습니다.',{exact:true}).waitFor();
+  assert.equal(await page.locator('.exam-card').count(),0);
+  await page.getByRole('link',{name:'모든 학습 회차 보기',exact:true}).click();
+  await page.getByText('문항 2개 보기',{exact:true}).waitFor();
  } finally {
   await page.close();
   await staged.close();
