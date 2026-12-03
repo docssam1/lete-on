@@ -10,6 +10,14 @@
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>'"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
   const hash = (value) => [...value].reduce((sum, character) => Math.imul(sum ^ character.charCodeAt(0), 16777619), 2166136261) >>> 0;
   const typeDisplayName = type => type.label && type.label !== "핵심 유형" ? type.label : type.name;
+  const isSingleDifficultyVariant = question => Boolean(question.difficultyPool && question.verifiedVariantCount === 1);
+  function shownQuestionLabel(type, question) {
+    const label = typeDisplayName(type);
+    if (!isSingleDifficultyVariant(question) || label.includes("유사문항")) return label;
+    const shortLabel = label.replace(/ · (?:확인학습 )?원문(?: [^·]*)?$/, "");
+    return `${shortLabel} · 유사문항`;
+  }
+
   // 2026-11-29: 교재(심화·실력). 실력 교재 유형은 단원에 book: "silryeok"이 붙는다(source-4-1-silryeok.js).
   const BOOK_NAMES = { simwha: "심화", silryeok: "실력" };
   const difficultyBandLabel = type => type.book === "silryeok" ? "실력 교재" : ({ "-1": "심화 쉬움", "0": "심화 기준", "1": "심화 어려움" })[String(type.difficultyBand)] || "심화 기준";
@@ -382,7 +390,10 @@
     } else {
       const generated = generatorApi.generate(type, currentLevel().rank, state.difficulty, hash(`preview:${type.id}`), type.generationMode === "fixed-verified-pool" ? 0 : type.variant ?? 0);
       if (!generated) return;
-      popover.innerHTML = `${header(`<span>${type.grade}학년 ${type.term}학기 · ${escapeHtml(type.unitName)} · ${difficultyBandLabel(type)}</span><strong>${escapeHtml(typeDisplayName(type))}</strong>`)}${sourceLine}<div class="type-preview-question">${renderMathNotation(generated.prompt)}</div><footer>${escapeHtml(currentDifficultyLabel())} · 고정된 유형 예시</footer>`;
+      const exampleSource = isSingleDifficultyVariant(generated)
+        ? `<div class="type-preview-source"><b>유사문항</b><small>${source}</small></div>`
+        : sourceLine;
+      popover.innerHTML = `${header(`<span>${type.grade}학년 ${type.term}학기 · ${escapeHtml(type.unitName)} · ${difficultyBandLabel(type)}</span><strong>${escapeHtml(shownQuestionLabel(type, generated))}</strong>`)}${exampleSource}<div class="type-preview-question">${renderMathNotation(generated.prompt)}</div><footer>${escapeHtml(currentDifficultyLabel())} · 고정된 유형 예시</footer>`;
     }
     placeTypePreview(anchor, popover);
     popover.hidden = false;
@@ -889,7 +900,7 @@
     $("problemView").innerHTML = paginateProblems(state.questions).map(({ questions: page, paired, fourUp }, pageIndex) => `<section class="print-page${paired ? " print-page--paired" : page.length === 1 ? " print-page--single" : ""}${fourUp ? " print-page--four-up" : ""}${fourUp && page.every(question => question.prompt.includes("data-r04-geometry")) ? " print-page--equal-rows" : ""}">
       <div class="page-label">문제 ${pageIndex + 1}</div>
       <div class="question-grid">${page.map(question => `<article id="question-${question.number}" class="question-item" data-type-id="${escapeHtml(question.type.id)}"${isCompactFractionProblem(question) ? ' data-compact-fraction="true"' : ""}>
-        <header><b>${question.number}</b><span>${question.type.grade}학년 ${question.type.term}학기 · ${escapeHtml(question.type.unitName)} · ${escapeHtml(typeDisplayName(question.type))}</span><em>${escapeHtml(question.difficulty)}</em></header>
+        <header><b>${question.number}</b><span>${question.type.grade}학년 ${question.type.term}학기 · ${escapeHtml(question.type.unitName)} · ${escapeHtml(shownQuestionLabel(question.type, question))}</span><em>${escapeHtml(question.difficulty)}</em></header>
         <div class="question-prompt">${problemPromptHtml(question)}</div>
         ${question.type.id === "5-2-u5-e1-exploration" ? `<div class="answer-line p48ex1-answers" aria-label="각 물음의 답"><span>①</span><span>②</span><span>③</span><span>④</span><span>⑤</span><span>⑥</span></div>` : '<div class="answer-line">답</div>'}
       </article>`).join("")}</div>${watermark()}
@@ -938,7 +949,7 @@
     $("solutionView").innerHTML = solutionPages.map((page, pageIndex) => `<section class="print-page answer-page">
       <div class="page-label">정답·풀이 ${pageIndex + 1}</div>
       <div class="solution-list${twoColumnAnswers(page) ? " solution-list--two-column" : ""}">${page.map(question => `<article class="solution-item">
-        <header><b>${question.number}</b><span>${escapeHtml(typeDisplayName(question.type))}</span><strong>${renderMathNotation(escapeHtml(question.answer))}</strong></header>
+        <header><b>${question.number}</b><span>${escapeHtml(shownQuestionLabel(question.type, question))}</span><strong>${renderMathNotation(escapeHtml(question.answer))}</strong></header>
         ${question.answerVisual ? `<div class="solution-answer-visual" aria-label="정답 그림">${renderMathNotation(question.answerVisual)}</div>` : ""}
         <p>${renderMathNotation(question.solution)}</p>
       </article>`).join("")}</div>${watermark()}
@@ -962,8 +973,8 @@
     $("solutionViewerPosition").textContent = `${question.number} / ${total}`;
     $("solutionViewerPrevious").disabled = state.solutionViewerIndex === 0;
     $("solutionViewerNext").disabled = state.solutionViewerIndex === total - 1;
-    $("solutionViewerJump").innerHTML = state.questions.map((item, index) => `<button type="button" data-solution-index="${index}" class="${index === state.solutionViewerIndex ? "is-active" : ""}" aria-current="${index === state.solutionViewerIndex ? "step" : "false"}"><b>${item.number}</b><span>${escapeHtml(typeDisplayName(item.type))}</span></button>`).join("");
-    $("solutionViewerContent").innerHTML = `<div class="solution-viewer-question-meta"><b>${question.number}</b><span>${escapeHtml(question.type.grade)}학년 ${escapeHtml(question.type.term)}학기 · ${escapeHtml(question.type.unitName)} · ${escapeHtml(typeDisplayName(question.type))}</span><em>${escapeHtml(question.difficulty)}</em></div>
+    $("solutionViewerJump").innerHTML = state.questions.map((item, index) => `<button type="button" data-solution-index="${index}" class="${index === state.solutionViewerIndex ? "is-active" : ""}" aria-current="${index === state.solutionViewerIndex ? "step" : "false"}"><b>${item.number}</b><span>${escapeHtml(shownQuestionLabel(item.type, item))}</span></button>`).join("");
+    $("solutionViewerContent").innerHTML = `<div class="solution-viewer-question-meta"><b>${question.number}</b><span>${escapeHtml(question.type.grade)}학년 ${escapeHtml(question.type.term)}학기 · ${escapeHtml(question.type.unitName)} · ${escapeHtml(shownQuestionLabel(question.type, question))}</span><em>${escapeHtml(question.difficulty)}</em></div>
       <div class="solution-viewer-prompt">${renderMathNotation(question.prompt)}</div>
       <div class="solution-viewer-answer">정답: ${renderMathNotation(escapeHtml(question.answer))}</div>
       ${question.answerVisual ? `<div class="solution-viewer-answer-visual" aria-label="정답 그림">${renderMathNotation(question.answerVisual)}</div>` : ""}
@@ -1068,7 +1079,7 @@
       `<div><strong>${escapeHtml(typeDisplayName(type))}</strong><span>${type.unitNumber}단원 · ${escapeHtml(type.unitName)}</span></div>`
     ).join("");
     $("reviewQuestionList").innerHTML = state.questions.map(question =>
-      `<a href="#question-${question.number}"><b>${question.number}</b><span>${escapeHtml(typeDisplayName(question.type))}</span></a>`
+      `<a href="#question-${question.number}"><b>${question.number}</b><span>${escapeHtml(shownQuestionLabel(question.type, question))}</span></a>`
     ).join("");
     renderProblems();
     renderSolutions();
