@@ -38,7 +38,7 @@
   const button=event.target.closest('[data-result]');
   if(button)return run(async()=>{
    const data=await api('attempt',{query:{id:button.dataset.result}});
-   displayReport(data.report,data.id||button.dataset.result);
+   displayReport(data.report,data.id||button.dataset.result,{createdAt:data.created_at});
   })(event);
  };
  const assetLabels={paper:'시험지',answers:'정답·풀이',analysis:'학습분석지'};
@@ -66,12 +66,12 @@
   $('entry-exam-title').textContent=examTitle(e);$('entry-exam-spec').textContent=e.scope+' · '+e.questionCount+'문항 · '+timeLabel(e);
   const selection=globalThis.HIGHSELECT_PROMO_NAV?.selectionForExam(e.id);$('entry-course-back').href='./promo/'+(selection?'#academy='+encodeURIComponent(selection.program)+'&course='+encodeURIComponent(selection.course):'');
  }
- function displayReport(report,id,{saved=false,record=true}={}){reportAttemptId=id||'';renderReport(report);$('saved-result-status').hidden=!saved;$('saved-result-status').textContent=saved?'O/X 결과를 저장했습니다. 내 시험 목록의 응시 결과에서 다시 볼 수 있습니다.':'';show('report-view',{record});document.title='학습 결과 | LETE-ON';}
+ function displayReport(report,id,{saved=false,record=true,createdAt}={}){reportAttemptId=id||'';renderReport(report,createdAt);$('saved-result-status').hidden=!saved;$('saved-result-status').textContent=saved?'O/X 결과를 저장했습니다.':'';show('report-view',{record});document.title='학습 진단지 | LETE-ON';}
  async function restoreRoute(state){
   $('save-confirm').close();const request=++examRequest;documentRequest++;
   if(!token&&!staff){show('login-view',{record:false});renderEntrySelection();return;}
   if(state?.highselectView==='exam-view'&&state.examId&&token){await openExam(state.examId,{record:false});return;}
-  if(state?.highselectView==='report-view'&&state.attemptId&&token){const data=await api('attempt',{query:{id:state.attemptId}});if(request!==examRequest)return;displayReport(data.report,data.id||state.attemptId,{record:false});return;}
+  if(state?.highselectView==='report-view'&&state.attemptId&&token){const data=await api('attempt',{query:{id:state.attemptId}});if(request!==examRequest)return;displayReport(data.report,data.id||state.attemptId,{record:false,createdAt:data.created_at});return;}
   if(staff){await admin();return;}await library({record:false,preferRequested:false});
  }
  window.addEventListener('popstate',event=>run(()=>restoreRoute(event.state))());
@@ -209,7 +209,7 @@
   try{
    const result=await api('submit',{method:'POST',query:{exam:id},body:{version,method:'self-check',responses:marks}});
    if(token!==session)return;savedMarks.set(savedKey,marks);sessionStorage.removeItem(savedKey);
-   if(request===examRequest&&current?.exam.id===id&&!$('exam-view').hidden){$('save-confirm').close();displayReport(result.report,result.id,{saved:true});}
+   if(request===examRequest&&current?.exam.id===id&&!$('exam-view').hidden){$('save-confirm').close();displayReport(result.report,result.id,{saved:true,createdAt:result.created_at});}
    else if(!$('library-view').hidden)await pastResults();
   }catch(error){if(token===session&&current?.exam.id===id)$('draft-status').textContent='결과를 저장하지 못했습니다. O/X 표시는 유지됩니다.';throw error;}
   finally{saving=false;fields.forEach(f=>f.disabled=false);}
@@ -226,7 +226,7 @@
   const c=globalThis.HIGHSELECT_SELF_CHECK_COMMENTS?.build(report);
   if(!c)return '<section class="learning-comments"><h2>학습 코멘트</h2><p>결과 기록을 확인한 뒤 코멘트를 다시 불러와 주세요.</p></section>';
   const actions=context==='student'?`<div class="comment-actions">${c.evidence.wrong?'<button type="button" data-comment-filter="wrong">X 문항 보기</button>':c.evidence.blank?'<button type="button" data-comment-filter="blank">미확인 문항 보기</button>':''}${report.exam.answerPageCount?'<button type="button" data-comment-answers>정답·풀이 보기</button>':''}</div>`:'';
-  return `<section class="learning-comments" aria-labelledby="${context}-comments-title"><div class="comment-heading"><h2 id="${context}-comments-title">학습 코멘트</h2><span>${esc(c.source)}</span></div><p class="comment-summary">${esc(c.summary)}</p>${c.coverage?`<p class="help">${esc(c.coverage)}</p>`:''}${c.priorities.length?`<h3>먼저 다시 풀 유형</h3><ol class="comment-priorities">${c.priorities.map(p=>`<li><b>${esc(p.label)}</b><p>${esc(p.text)}</p><p>${esc(p.action)}</p></li>`).join('')}</ol>`:''}<p>${esc(c.next)}</p>${c.confirmed?`<p class="help">${esc(c.confirmed)}</p>`:''}${actions}<div class="parent-comment"><h3>학부모 확인용</h3><p data-parent-comment>${esc(c.parent)}</p><button type="button" data-copy-comment>코멘트 복사</button><p class="comment-copy-status" role="status" aria-live="polite"></p></div></section>`;
+  return `<section class="learning-comments" aria-labelledby="${context}-comments-title"><div class="comment-heading"><h2 id="${context}-comments-title">${context==='student'?'다음 공부 순서':'학습 코멘트'}</h2><span>${esc(c.source)}</span></div><p class="comment-summary">${esc(c.summary)}</p>${c.coverage?`<p class="help">${esc(c.coverage)}</p>`:''}${c.priorities.length?`<h3>먼저 다시 풀 유형</h3><ol class="comment-priorities">${c.priorities.map(p=>`<li><b>${esc(p.label)}</b><p>${esc(p.text)}</p><p>${esc(p.action)}</p></li>`).join('')}</ol>`:''}<p>${esc(c.next)}</p>${c.confirmed?`<p class="help">${esc(c.confirmed)}</p>`:''}${actions}<div class="parent-comment"><h3>학부모 코멘트</h3><p data-parent-comment>${esc(c.parent)}</p><button type="button" data-copy-comment>코멘트 복사</button><p class="comment-copy-status" role="status" aria-live="polite"></p></div></section>`;
  }
  async function commentAction(event){
   const button=event.target.closest('[data-copy-comment],[data-comment-filter],[data-comment-answers]');if(!button)return false;
@@ -237,17 +237,110 @@
   else{const filter=$('report-content').querySelector(`.result-filters [data-result-filter="${button.dataset.commentFilter}"]`);filter?.click();const title=$('item-results-title');title.tabIndex=-1;title.focus();title.scrollIntoView({block:'start',behavior:'instant'});}
   return true;
  }
- function renderReport(r){
+ const scoreCount=value=>Number.isSafeInteger(value)&&value>=0?value:0;
+ function diagnosticBar(row,cut,stateLabels){
+  const total=scoreCount(row.total);
+  const values=['correct','wrong','review','blank'];
+  let position=0;
+  const pieces=values.flatMap(key=>{
+   const count=scoreCount(row[key]);
+   if(!count||!total)return [];
+   const width=count/total*100;
+   const segment=`<rect class="graph-${key}" x="${position}" y="3" width="${width}" height="8"/>`;
+   position+=width;
+   return [segment];
+  }).join('');
+  const cutoff=Number.isSafeInteger(cut)&&cut>0&&cut<=total?cut:null;
+  const marker=cutoff===null?'':`<line class="graph-cutline" data-cutline="${cutoff}" x1="${cutoff/total*100}" x2="${cutoff/total*100}" y1="0" y2="14" vector-effect="non-scaling-stroke"/>`;
+  const parts=values.filter(key=>key!=='review'||row.review).map(key=>stateLabels[key]+' '+scoreCount(row[key]));
+  const description=[row.label,parts.join(', '),'전체 '+total+'문항',cutoff===null?'':'공개 기준 '+cutoff+'문항'].filter(Boolean).join('. ');
+  return `<li class="diagnostic-bar-row"><div><strong>${esc(row.label)}</strong><span>${esc(parts.join(' · '))} <small>/ ${total}문항</small></span></div>
+    <svg class="diagnostic-bar" viewBox="0 0 100 14" preserveAspectRatio="none" role="img" aria-label="${esc(description)}"><rect class="graph-background" x="0" y="3" width="100" height="8"/>${pieces}${marker}</svg>
+  </li>`;
+ }
+ function diagnosticReference(reference, officialUrl, result){
+  const event=reference?.round?`대치 ${esc(reference.round.replace('-', '년 '))}월 모집 · ${esc(reference.course)}`:'';
+  const threshold=reference?.minimum?`<p class="diagnostic-cut-value">${reference.minimum}<small> / ${reference.total}문항 이상</small></p>`:'';
+  const areaCuts=reference?.sections?.length?`<ul class="diagnostic-area-cuts">${reference.sections.map(x=>`<li>${esc(x.label)} <b>${x.minimum} / ${x.total}</b> 이상</li>`).join('')}</ul>`:'';
+  let comparison='';
+  if(reference?.minimum){
+   const pending=scoreCount(result.blankCount)+scoreCount(result.reviewCount);
+   if(pending)comparison=`미확인·검토 필요 ${pending}문항${result.gradingMethod==='self-reported'?'의 O/X부터 확인하세요.':'을 확인한 뒤 비교하세요.'}`;
+   else{
+    const gap=(label,count,minimum)=>count<minimum?`${label} ${minimum-count}개 차이`:count===minimum?`${label} 기준과 같음`:`${label} +${count-minimum}개`;
+    comparison=[gap('총점',scoreCount(result.correctCount),reference.minimum),...reference.sections.map(rule=>{
+      const count=result.domains.filter(domain=>domain.label===rule.label).reduce((sum,domain)=>sum+scoreCount(domain.correct),0);
+      return gap(rule.label,count,rule.minimum);
+    })].join(' · ');
+   }
+  }
+  const url=reference?.url||officialUrl;
+  return `<section class="diagnostic-reference" aria-labelledby="diagnostic-cut-title">
+    <h3 id="diagnostic-cut-title">${esc(reference?.heading||'공개 합격 기준')}</h3>
+    ${event?`<p class="diagnostic-reference-round">${event}</p>`:''}
+    ${threshold||(!reference?'<p class="diagnostic-reference-message">이 과정의 공개 수치 기준을 확인해 주세요.</p>':'')}
+    ${areaCuts}${comparison?`<p class="diagnostic-comparison">${esc(comparison)}</p>`:''}
+    ${reference?.note?`<p class="diagnostic-reference-note">${esc(reference.note)}</p>`:''}
+    ${threshold?'<p class="diagnostic-reference-note">그래프의 선은 해당 모집 공지 기준입니다. 입반 결과는 학원에서 안내합니다.</p>':''}
+    ${url?`<a class="diagnostic-official" href="${esc(url)}" target="_blank" rel="noopener noreferrer">모집 공지 보기</a>`:''}
+  </section>`;
+ }
+ function diagnosticMarks(items,reviewUrl,status){
+  const groups=new Map();
+  for(const item of items){
+   const label=item.domain||'통합';
+   if(!groups.has(label))groups.set(label,[]);
+   groups.get(label).push(item);
+  }
+  const pin={correct:'O',wrong:'X',blank:'–',review:'△'};
+  return `<section class="diagnostic-marks" aria-labelledby="diagnostic-marks-title"><h2 id="diagnostic-marks-title">문항별 표시</h2>
+    <div class="diagnostic-mark-groups">${[...groups].map(([group,rows])=>`<div><h3>${esc(group)}</h3><ol>${rows.map(item=>{
+      const kind=Object.hasOwn(pin,item.state)?item.state:'review';
+      const name=esc(item.number+'번 · '+(status[kind]||'확인 필요'));
+      const mark=`<span>${esc(item.number)}</span><b>${pin[kind]}</b>`;
+      return `<li class="diagnostic-mark mark-${kind}">${kind==='wrong'&&reviewUrl
+        ?`<a href="${reviewUrl}&amp;number=${encodeURIComponent(item.number)}" aria-label="${name} · 오답 복습">${mark}</a>`
+        :`<span aria-label="${name}">${mark}</span>`}</li>`;
+    }).join('')}</ol></div>`).join('')}</div>
+  </section>`;
+ }
+ function recommendedBooks(books,priorities){
+  if(!books?.length)return '';
+  const units=[...new Set(priorities.map(p=>[p.evidence.semester,p.evidence.majorUnit].filter(Boolean).join(' ').trim()).filter(Boolean))];
+  return `<section class="diagnostic-books" aria-labelledby="diagnostic-books-title"><h2 id="diagnostic-books-title">추천 교재</h2>
+    <p class="diagnostic-book-scope">${units.length?`<strong>먼저 볼 단원</strong> ${esc(units.join(' · '))}`:'시험 범위와 같은 학기·단원의 교재를 골라 푸세요.'}</p>
+    <ol>${books.map(book=>`<li><strong>${esc(book.title)}</strong><span>${esc(book.use)}</span></li>`).join('')}</ol>
+  </section>`;
+ }
+ function renderReport(r,createdAt){
   r=globalThis.HIGHSELECT_SELF_CHECK_COMMENTS?.prepare(r)||r;
   reportExamId=r.exam.id;const self=r.gradingMethod==='self-reported',status={correct:self?'O':'정답',wrong:self?'X':'오답',blank:self?'미확인':'미응시',review:'풀이 확인 필요'};
   const reviewUrl=reportAttemptId?'./study/#attempt='+encodeURIComponent(reportAttemptId):'';
   const studyLinks=`<nav class="report-study-links" aria-label="학습 방법">${r.wrongCount&&reviewUrl?`<a class="study-link" href="${reviewUrl}">오답 복습</a>`:''}<a class="study-link study-link-secondary" href="./study/#exam=${encodeURIComponent(r.exam.id)}">바로 학습</a></nav>`;
   const reviewItem=i=>i.state==='wrong'&&reviewUrl?`<a class="review-item-link" href="${reviewUrl}&amp;number=${encodeURIComponent(i.number)}" aria-label="${esc(i.number)}번 다시 풀기">다시 풀기</a>`:'';
   $('report-reopen').hidden=!r.exam.answerPageCount;
-  $('report-content').innerHTML=`<section class="score-summary"><p>${esc(examTitle(r.exam))}${r.exam.mode==='pilot'?' · 시범 응시':''}</p><div class="score-counts"><div><span>${self?'O':'정답'}</span><strong>${r.correctCount}<small> / ${r.total}</small></strong></div><div><span>${self?'X':'오답'}</span><strong>${r.wrongCount}</strong></div><div><span>${self?'미확인':'미응시'}</span><strong>${r.blankCount}</strong></div></div>${r.reviewCount?`<p>풀이 확인 필요 ${r.reviewCount}문항</p>`:''}<p class="help">${self?'직접 표시한 O/X 결과입니다.':'기존 자동채점 결과입니다.'}</p>${studyLinks}</section>${commentSection(r)}<section class="domain-summary"><h2>${self?'영역별 O 개수':'영역별 정답 수'}</h2><ul>${r.domains.map(d=>`<li><span>${esc(d.label)}</span><b>${d.correct} / ${d.total}</b></li>`).join('')}</ul></section><section aria-labelledby="item-results-title"><h2 id="item-results-title">문항별 결과</h2><div class="result-filters" role="group" aria-label="볼 문항"><button data-result-filter="all" aria-pressed="true">전체</button><button data-result-filter="wrong" aria-pressed="false">${self?'X 문항':'오답'}</button><button data-result-filter="blank" aria-pressed="false">${self?'미확인':'미응시'}</button></div><ol class="result-items">${r.items.map(i=>`<li data-state="${esc(i.state)}"><b>${i.number}번</b><span class="result-state state-${esc(i.state)}">${esc(status[i.state]||'확인 필요')}</span><div><span>${esc(i.majorUnit)}</span><p>${esc(i.detailType)}</p>${reviewItem(i)}</div></li>`).join('')}</ol><p id="result-empty" hidden>해당하는 문항이 없습니다.</p></section>`;
+  const domains=Array.isArray(r.domains)?r.domains:[];
+  const guideExam=r.exam.questionCount===r.total?r.exam:{...r.exam,questionCount:0};
+  const guide=globalThis.HIGHSELECT_DIAGNOSTIC_GUIDES?.build(guideExam,domains)||{};
+  const priority=globalThis.HIGHSELECT_SELF_CHECK_COMMENTS?.build(r)?.priorities||[];
+  const globalScore={label:'전체',total:r.total,correct:r.correctCount,wrong:r.wrongCount,blank:r.blankCount,review:r.reviewCount};
+  const date=Date.parse(createdAt);
+  const dateLabel=Number.isFinite(date)?new Intl.DateTimeFormat('ko-KR',{dateStyle:'long',timeZone:'Asia/Seoul'}).format(date):'';
+  const source=guide.reference;
+  $('report-content').innerHTML=`<header class="diagnostic-heading"><h2>${esc(examTitle(r.exam))}</h2><p>${self?'O/X 자가채점':'자동채점'}${dateLabel?' · '+esc(dateLabel):''}</p>${studyLinks}</header>
+    <section class="diagnostic-overview" aria-labelledby="diagnostic-overview-title">
+      <div class="diagnostic-score"><h3 id="diagnostic-overview-title">전체와 영역별 결과</h3>
+        <ul class="diagnostic-legend">${['correct','wrong','blank'].map(key=>`<li class="legend-${key}">${esc(status[key])}</li>`).join('')}${source?.minimum?'<li class="legend-cutline">공개 기준</li>':''}</ul>
+        <ul class="diagnostic-bars">${diagnosticBar(globalScore,source?.minimum,status)}${domains.filter(d=>d.label!=='통합'||domains.length!==1).map(d=>diagnosticBar(d,source?.sections?.find(s=>s.label===d.label)?.minimum,status)).join('')}</ul>
+      </div>${diagnosticReference(source,guide.officialUrl,r)}
+    </section>
+    ${diagnosticMarks(r.items,reviewUrl,status)}
+    <div class="diagnostic-plan">${commentSection(r)}${recommendedBooks(guide.books,priority)}</div>
+    <section class="diagnostic-detail" aria-labelledby="item-results-title"><h2 id="item-results-title">문항별 결과</h2><div class="result-filters" role="group" aria-label="볼 문항"><button data-result-filter="all" aria-pressed="true">전체</button><button data-result-filter="wrong" aria-pressed="false">${self?'X 문항':'오답'}</button><button data-result-filter="blank" aria-pressed="false">${self?'미확인':'미응시'}</button></div><ol class="result-items">${r.items.map(i=>`<li data-state="${esc(i.state)}"><b>${i.number}번</b><span class="result-state state-${esc(i.state)}">${esc(status[i.state]||'확인 필요')}</span><div><span>${esc(i.majorUnit)}</span><p>${esc(i.detailType)}</p>${reviewItem(i)}</div></li>`).join('')}</ol><p id="result-empty" hidden>해당하는 문항이 없습니다.</p></section>`;
  }
  $('report-content').onclick=async event=>{if(await commentAction(event))return;const button=event.target.closest('[data-result-filter]');if(!button)return;const filter=button.dataset.resultFilter;for(const b of $('report-content').querySelectorAll('[data-result-filter]'))b.setAttribute('aria-pressed',String(b===button));let count=0;for(const row of $('report-content').querySelectorAll('.result-items li')){row.hidden=filter!=='all'&&row.dataset.state!==filter;if(!row.hidden)count++;}$('result-empty').hidden=count>0;};
  $('report-reopen').onclick=run(async()=>{await openExam(reportExamId);await showDocument('answers');});
+ $('report-print').onclick=()=>window.print();
  $('mobile-answers').onclick=()=>setPane('answers',{focus:true});$('mobile-paper').onclick=()=>setPane('paper',{focus:true});
  $('print-paper').onclick=()=>{if(!$('print-paper').disabled)window.print();};$('back-library').onclick=run(()=>library({preferRequested:false}));$('report-library').onclick=run(()=>library({preferRequested:false}));
  async function admin(){const result=await api('admin-list',{teacher:true});show('admin-view');const names=Object.fromEntries(result.exams.map(e=>[e.id,examTitle(e)]));$('grant-exams').innerHTML=result.exams.map(e=>`<label class="check-label"><input type="checkbox" name="grant-exam" value="${esc(e.id)}" checked><span>${esc(examTitle(e))}${e.mode==='pilot'?' · 시범':''}</span></label>`).join('');if(!$('grant-until').value)$('grant-until').value=new Date(Date.now()+30*86400000).toISOString().slice(0,10);$('student-grants').innerHTML=result.students.map(s=>`<div class="grant-row"><div><b>${esc(s.name)}${s.active?'':' · 중지'}</b><p>${s.exam_grants.map(id=>esc(names[id]||'모의고사')).join(' / ')}</p><p>${new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul'}).format(new Date(s.expires_at))}까지</p></div>${s.active?`<button data-disable="${esc(s.id)}">이용 중지</button>`:''}</div>`).join('')||'<p>아직 승인한 학생이 없습니다.</p>';await teacherAttempts();}
