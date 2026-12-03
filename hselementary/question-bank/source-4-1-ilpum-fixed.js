@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  function barGraph(title, unit, labels, values, max, step, labelStep, tickLabel = value => value) {
+  function barGraph(title, unit, labels, values, max, step, labelStep, tickLabel = value => value, comparison) {
     const left = 38;
     const bottom = 162;
     const height = 132;
@@ -13,15 +13,19 @@
         (major ? `<text x="33" y="${y(value) + 4}" text-anchor="end">${tickLabel(value)}</text>` : "");
     }).join("");
     const bars = labels.map((label, index) => {
-      const value = values[index];
       const slot = (260 - left) / labels.length;
       const x = left + slot * (index + .5);
-      const bar = value === null ? "" : `<rect class="ilpum-practice-bar" data-value="${value}" x="${x - 11}" y="${y(value)}" width="22" height="${bottom - y(value)}" fill="#b5b5b5" stroke="#222"/>`;
-      return `${bar}<text x="${x}" y="180" text-anchor="middle">${label}</text>`;
+      const bar = (value, barX, width, fill) => value === null ? "" :
+        `<rect class="ilpum-practice-bar" data-value="${value}" x="${barX}" y="${y(value)}" width="${width}" height="${bottom - y(value)}" fill="${fill}" stroke="#222"/>`;
+      const plot = comparison
+        ? bar(values[index], x - 16, 14, "#a8a8a8") + bar(comparison.values[index], x + 2, 14, "#fff")
+        : bar(values[index], x - 11, 22, "#b5b5b5");
+      return `${plot}<text x="${x}" y="180" text-anchor="middle">${label}</text>`;
     }).join("");
+    const legend = comparison ? `<p class="graph-scale-note" style="text-align:center;margin:3px 0 0">■ ${comparison.labels[0]}　□ ${comparison.labels[1]}</p>` : "";
     return `<div class="graph-figure" data-four-up-balanced><p class="graph-scale-note graph-title">${title}</p><svg style="display:block;width:min(100%, 250px);margin:auto" viewBox="0 0 270 188" role="img" aria-label="${title} 막대그래프" font-size="10" fill="#222">
       <text x="20" y="18" text-anchor="middle">(${unit})</text>${grid}${bars}<path d="M${left} 30V${bottom}H260" fill="none" stroke="#222"/>
-    </svg></div>`;
+    </svg>${legend}</div>`;
   }
 
   function consonants() {

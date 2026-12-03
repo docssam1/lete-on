@@ -28,6 +28,46 @@
     return `<div data-four-up-balanced><svg data-ilpum-added-figure="${name}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${name}" font-size="9" fill="#222" style="display:block;width:min(100%, 255px);margin:8px auto 0">${groups}</svg></div>`;
   }
 
+  function graphPair(first, second) {
+    return `<div data-four-up-balanced style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end">${first}${second}</div>`;
+  }
+
+  function dateGrid(title, firstWeekday, daysInMonth, {fills = [], outlines = []} = {}) {
+    const weeks = Math.ceil((firstWeekday + daysInMonth) / 7);
+    const cellWidth = 25;
+    const cellHeight = 15;
+    const dateTop = 33;
+    const weekdays = [..."일월화수목금토"].map((day,column) =>
+      `<text x="${2+cellWidth*(column+.5)}" y="28" text-anchor="middle">${day}</text>`).join("");
+    const box = day => {
+      const offset = firstWeekday + day - 1;
+      return [2+cellWidth*(offset%7), dateTop+cellHeight*Math.floor(offset/7), offset%7];
+    };
+    const bottom = dateTop + weeks*cellHeight;
+    const grid = Array.from({length:8}, (_,column) => `M${2+column*cellWidth} 18V${bottom}`).join("") +
+      Array.from({length:weeks+2}, (_,row) => `M2 ${18+row*cellHeight}H177`).join("");
+    const shaded = fills.flatMap(({days, gray}) => days.map(day => {
+      const [x,y] = box(day);
+      return `<rect x="${x}" y="${y}" width="${cellWidth}" height="${cellHeight}" fill="${gray}"/>`;
+    })).join("");
+    const boundaries = outlines.flatMap(group => group.map(day => {
+      const [x,y,column] = box(day);
+      return (group.includes(day-7) ? "" : `M${x} ${y}h${cellWidth}`) +
+        (group.includes(day+7) ? "" : `M${x} ${y+cellHeight}h${cellWidth}`) +
+        (column>0 && group.includes(day-1) ? "" : `M${x} ${y}v${cellHeight}`) +
+        (column<6 && group.includes(day+1) ? "" : `M${x+cellWidth} ${y}v${cellHeight}`);
+    })).join("");
+    const dates = Array.from({length:daysInMonth}, (_,index) => index+1).map(day => {
+      const [x,y] = box(day);
+      return `<text x="${x+cellWidth/2}" y="${y+10.5}" text-anchor="middle">${day}</text>`;
+    }).join("");
+    return `<div data-four-up-balanced><svg data-ilpum-calendar viewBox="0 0 180 ${bottom+2}" style="display:block;width:min(100%, 200px);margin:4px auto" font-size="9" fill="#222" role="img" aria-label="${title || "날짜 배열"} 달력">
+      <rect x="2" y="18" width="175" height="15" fill="#eee"/><text x="90" y="12" text-anchor="middle">${title}</text>
+      ${shaded}<path d="${grid}" fill="none" stroke="#666" stroke-width=".65"/>
+      ${weekdays}${dates}<path d="${boundaries}" fill="none" stroke="#222" stroke-width="1.9"/>
+    </svg></div>`;
+  }
+
   const outlineA = [[1,1],[4,0],[5,5],[1,3]];
   const outlineB = [[1,0],[4,3],[1,4]];
   const blockF = [[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[2,0],[2,1],[2,2],[2,3],[3,0],[3,1],[4,0],[4,1]];
@@ -39,7 +79,7 @@
     return gridFigure(name, firstLabel === "처음 모양" ? [source, target] : [target, source]);
   }
 
-  function clock(h,m,showNumbers) {
+  function clock(h,m,showNumbers,referenceHour=6) {
     const radians = value => Math.PI*value/180;
     const location = (angle,length) => [66+length*Math.sin(radians(angle)), 62-length*Math.cos(radians(angle))];
     const marks = Array.from({length:12}, (_, i) => {
@@ -56,7 +96,8 @@
     const hourAngle=30*h+m/2;
     let given;
     if (showNumbers) {
-      given=hand(hourAngle,30,2)+'<path d="M66 62v39" stroke="#777" stroke-dasharray="2 2"/>';
+      const [x,y]=location(referenceHour*30,39);
+      given=hand(hourAngle,30,2)+`<path d="M66 62L${x} ${y}" stroke="#777" stroke-dasharray="2 2"/>`;
     } else {
       const minuteAngle=6*m;
       const [sx,sy]=location(minuteAngle,17);
@@ -338,7 +379,59 @@
       "7500","같은 수를 두 번 곱한 수가 1×1, 2×2, 3×3, … 순서로 놓입니다. 100번째는 100×100=10000, 50번째는 50×50=2500이므로 차는 7500입니다.", {abilityPage:133,abilityLabel:"확인학습 15번"}],
     [6,164,"확인학습 34번",105,"세 분모가 되풀이되는 배열의 41번째 분수",
       "1/3, 1/2, 1/1, 2/3, 2/2, 2/1, 3/3, 3/2, 3/1, 4/3, 4/2, 4/1, 5/3, …의 규칙에 따라 분수를 늘어놓으면 41번째에 오는 분수는 무엇입니까?",
-      "14/2","분자가 같은 분수가 분모 3, 2, 1 순서로 세 개씩 한 묶음입니다. 41=3×13+2이므로 분자가 14인 묶음의 두 번째인 14/2가 옵니다.", {abilityPage:133,abilityLabel:"확인학습 10번"}]
+      "14/2","분자가 같은 분수가 분모 3, 2, 1 순서로 세 개씩 한 묶음입니다. 41=3×13+2이므로 분자가 14인 묶음의 두 번째인 14/2가 옵니다.", {abilityPage:133,abilityLabel:"확인학습 10번"}],
+    [1,96,"확인학습 1번",3,"59724의 천과 백의 묶음 개수",
+      "59724에서 각 자리의 묶음 개수를 보고, 빈칸에 들어갈 수를 위에서부터 쓰세요."+table("59724의 자리별 묶음",["묶음 크기","개수"],[[10000,5],[1000,"□"],[100,"□"],[10,2],[1,4]]),
+      "9, 7","59724의 자리 숫자는 큰 자리부터 5, 9, 7, 2, 4입니다. 따라서 1000이 9개이고 100이 7개입니다."],
+    [1,96,"확인학습 4번",3,"10000보다 작은 수와 차 채우기",
+      "10000에 관해 □에 들어갈 수를 위에서부터 쓰세요."+rows("□보다 1000 큰 수","□보다 100 큰 수","9990보다 □ 큰 수","9999보다 □ 큰 수"),
+      "9000, 9900, 10, 1","10000에서 1000과 100을 각각 빼면 9000과 9900입니다. 10000에서 9990을 빼면 10, 9999를 빼면 1입니다."],
+    [5,157,"확인학습 31번",96,"일주일간 수확하고 판매한 뒤 남은 과일 수",
+      "영수네 과수원에서는 매일 과일별로 일정한 양을 수확하고 일정한 양을 팝니다. 일주일 동안 쉬는 날 없이 수확하고 팔았다면, 일주일 뒤 남아 있는 과일은 모두 몇 개입니까? 아래 두 그래프를 보고 구하세요."+
+        graphPair(graph("과일별 하루 수확량","개",["사과","배","감"],[60,50,40],70,10,50),graph("과일별 하루 판매량","개",["사과","배","감"],[30,40,20],70,10,50)),
+      "420개","하루에 사과는 60−30=30개, 배는 50−40=10개, 감은 40−20=20개씩 남습니다. 하루에 60개가 남으므로 일주일에는 60×7=420개가 남습니다."],
+    [5,157,"확인학습 32번",96,"마을별 딸기 수확에 참여한 사람과 수확량",
+      "마을별 딸기 수확에 참여한 사람 수를 나타낸 그래프입니다. 어른 한 명이 2kg 상자 15개씩, 어린이 한 명이 1kg 상자 7개씩 수확했습니다. 수확한 딸기는 모두 몇 kg입니까?"+
+        graph("마을별 딸기를 수확한 사람 수","명",["행운","행복","희망","소망"],[12,10,11,8],14,1,5,undefined,{labels:["어른","어린이"],values:[7,9,5,8]}),
+      "1433kg","어른은 12+10+11+8=41명, 어린이는 7+9+5+8=29명입니다. 어른 한 명은 2×15=30kg, 어린이 한 명은 7kg이므로 전체는 41×30+29×7=1433kg입니다."],
+    [2,127,"확인학습 168번",49,"시침과 8 사이의 각으로 돌아온 시각 찾기",
+      "자영이가 학원에서 집에 돌아왔을 때 분침이 없는 시계가 그림과 같았습니다. 시침과 숫자 8이 이루는 각은 130°였습니다. 자영이가 돌아온 시각은 몇 시 몇 분입니까?"+clock(3,40,true,8),
+      "3시 40분","그림에서 짧은바늘은 3과 4 사이에 있습니다. 숫자 3에서 8까지는 5칸이어서 각이 150°입니다. 시침과 8 사이가 130°이므로 시침은 3에서 20° 움직였습니다. 시침이 1분에 0.5°씩 움직이므로 20÷0.5=40분입니다."],
+    [5,157,"확인학습 36번",96,"일주일 동안 들여오고 판매한 물건의 차",
+      "슈퍼마켓에서 라면, 무, 달걀을 매일 일정한 양만큼 들여오고 팝니다. 아래 두 그래프를 보고, 일주일 뒤 남는 라면과 무, 달걀이 모두 몇 개인지 구하세요."+
+        graphPair(graph("물건별 하루에 들이는 양","개",["라면","무","달걀"],[80,30,100],110,10,50),graph("물건별 하루에 판매하는 양","개",["라면","무","달걀"],[60,30,70],110,10,50)),
+      "350개","하루에 라면은 80−60=20개, 무는 30−30=0개, 달걀은 100−70=30개가 남습니다. 일주일 뒤에는 (20+0+30)×7=350개가 남습니다."],
+    [6,164,"확인학습 35번",108,"1월 달력의 십자 안에 놓인 수",
+      "십자 모양으로 둘러싸인 다섯 수 중, 다섯 수를 모두 더하여 5로 나눈 몫과 같은 수를 구하세요."+dateGrid("1월",0,31,{outlines:[[10,16,17,18,24]]}),
+      "17","십자 안의 다섯 수는 10, 16, 17, 18, 24입니다. 합 85를 5로 나누면 17입니다."],
+    [6,164,"확인학습 36번",108,"달력 대각선에서 양끝과 가운데 수의 관계",
+      "달력에서 같은 농도로 칠해진 오른쪽 아래 방향의 수 세 개를 골라 다음 규칙에 맞는 계산식을 쓰세요."+dateGrid("",0,28,{fills:[{days:[3,11,19],gray:"#aaa"},{days:[4,12,20],gray:"#c6c6c6"},{days:[5,13,21],gray:"#e1e1e1"}]})+rows("3+19=11×2","4+20=12×2","□"),
+      "5+21=13×2","오른쪽 아래로 한 칸 갈 때마다 7+1=8씩 커집니다. 가운데 수를 기준으로 한쪽은 8이 작고 다른 쪽은 8이 크므로, 양 끝의 합은 가운데 수의 두 배입니다. 세 번째 줄에서는 5+21=13×2입니다.",{abilityPage:139,abilityLabel:"확인학습 59번"}],
+    [6,164,"확인학습 37번",108,"달력의 칠해진 다섯 수의 평균",
+      "색칠된 다섯 수 중, 다섯 수를 모두 더하여 5로 나눈 몫과 같은 수를 구하세요."+dateGrid("○월",1,31,{fills:[{days:[2,9,16,23,30],gray:"#c6c6c6"}]}),
+      "16","색칠된 수는 2, 9, 16, 23, 30입니다. 다섯 수의 합은 80이므로 80÷5=16입니다."],
+    [6,165,"확인학습 38번",109,"2월 달력에서 테두리 안 아홉 날짜의 평균",
+      "다음은 어느 해 2월 달력입니다. 테두리 안의 아홉 수 중, 아홉 수의 합을 9로 나눈 몫과 같은 수를 구하세요."+dateGrid("2월",0,28,{outlines:[[9,10,11,16,17,18,23,24,25]]}),
+      "17","가로로 나란한 세 수의 합은 가운데 수의 세 배입니다. 세 줄의 가운데 수 10, 17, 24를 더하면 51이므로 아홉 수의 합은 51×3=153입니다. 153÷9=17입니다."],
+    [6,165,"확인학습 39번",109,"달력의 사각형 안 줄과 십자 안 날짜 비교",
+      "달력을 보고 물음에 답하세요."+dateGrid("",0,31,{outlines:[[12,13,14,19,20,21,26,27,28],[9,15,16,17,23]]})+
+        rows("(1) 사각형 안의 수를 보고 □를 채우세요.","12+13+14=19+20+21−□","19+20+21=26+27+28−□","(2) 십자 안의 다섯 수 중, 그 수들의 합을 5로 나눈 몫과 같은 수를 구하세요."),
+      "(1) 21, 21, (2) 16","한 줄 아래로 가면 각 날짜가 7씩 커지므로 세 수의 합이 7×3=21씩 커집니다. 십자 안의 9, 15, 16, 17, 23을 더하여 5로 나누면 80÷5=16입니다.",{abilityPage:139,abilityLabel:"확인학습 60번"}],
+    [6,165,"확인학습 40번",109,"날짜 다섯 개의 합으로 3주 뒤 날짜 찾기",
+      "달력에서 어느 주의 화요일부터 토요일까지 날짜에 적힌 다섯 수의 합이 45입니다. 이 주의 월요일부터 3주 후는 며칠입니까?",
+      "27일","화요일부터 토요일까지 가로로 나란한 다섯 수의 평균은 가운데인 목요일의 날짜입니다. 45÷5=9이므로 목요일은 9일, 월요일은 6일입니다. 3주 뒤는 6+21=27일입니다."],
+    [6,165,"확인학습 41번",109,"달력에서 색칠된 아홉 날짜의 평균",
+      "색칠된 아홉 수 중, 아홉 수의 합을 9로 나눈 몫과 같은 수를 구하세요."+dateGrid("○월",5,30,{fills:[{days:[12,13,14,19,20,21,26,27,28],gray:"#c6c6c6"}]}),
+      "20","색칠된 세 줄의 가운데 수는 13, 20, 27입니다. 각 줄의 합이 가운데 수의 3배이므로 아홉 수의 합은 (13+20+27)×3=180입니다. 180÷9=20입니다."],
+    [6,165,"확인학습 42번",109,"달력의 아홉 날짜 합을 곱셈식으로 나타내기",
+      "달력에서 굵은 테두리 안의 아홉 날짜의 합을 다음 곱셈식으로 나타내세요."+dateGrid("",1,30,{outlines:[[8,9,10,15,16,17,22,23,24]]})+rows("□×9=□"),
+      "16, 144","가운데 수 16에서 같은 거리로 떨어진 두 수를 합하면 16×2가 됩니다. 그림에는 그런 짝 네 쌍과 16이 있으므로 합은 16×9=144입니다."],
+    [6,165,"확인학습 43번",109,"2로 나누는 식 배열의 다음 줄",
+      "나눗셈식의 규칙을 보고 마지막 줄의 빈칸에 들어갈 수를 왼쪽부터 쓰세요."+rows("2÷2=1","4÷2÷2=1","8÷2÷2÷2=1","□÷□÷□÷□÷□=1"),
+      "16, 2, 2, 2, 2","한 줄마다 첫 수는 두 배가 되고 2로 나누는 횟수는 한 번 늘어납니다. 다음 줄에서는 16을 2로 네 번 나누어 16÷2÷2÷2÷2=1입니다."],
+    [6,165,"확인학습 44번",109,"1만으로 이루어진 수의 제곱 규칙",
+      "표의 계산에서 규칙을 찾아 11111×11111의 값을 구하세요."+table("1만으로 이루어진 수의 제곱",["순서","곱셈식"],[["첫째","1×1=1"],["둘째","11×11=121"],["셋째","111×111=12321"],["넷째","1111×1111=1234321"]]),
+      "123454321","1이 다섯 개인 수를 같은 수와 곱하면, 자리별로 더하는 1의 개수는 1, 2, 3, 4, 5, 4, 3, 2, 1입니다. 어느 자리에서도 받아올림이 생기지 않으므로 123454321입니다."]
   ];
 
   window.HSE_ILPUM_41_ADDITIONAL = examples.map(([unit,page,label,keyPage,name,prompt,answer,solution,details]) =>
