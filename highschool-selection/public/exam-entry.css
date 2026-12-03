@@ -298,3 +298,14 @@ body{line-height:1.65}button{font-weight:600}input,select{font-size:16px}.entry-
   #report-view .diagnostic-detail .result-items li p { margin: 0; font-size: 9pt; line-height: 1.24; }
   #report-view .diagnostic-detail .result-items li > div span { font-size: 8pt; }
 }
+
+.result-path-order { color: var(--muted); margin: 0 0 8px; font-size: 14px; }
+.result-curriculum { display: flex; flex-wrap: wrap; gap: 2px 5px; }
+.result-items .result-curriculum span { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.result-curriculum span + span::before { content: '›'; color: var(--control); margin-right: 5px; }
+.result-items li p b { color: #285743; margin-right: 4px; }
+@media print {
+  #report-view .result-path-order { font-size: 9pt; margin: 0 0 2mm; break-after: avoid; }
+  #report-view .result-items .result-curriculum span { font-size: 8pt; }
+  #report-view .diagnostic-unit-breakdown th small { display: block; }
+}
