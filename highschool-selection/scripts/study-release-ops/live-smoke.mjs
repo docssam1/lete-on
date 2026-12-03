@@ -26,10 +26,11 @@ function service(table, {method = 'POST', payload, filter = ''} = {}) {
 }
 
 function api(action, params = {}, token, payload) {
-  const url = project + '/functions/v1/highselect-exams?' + new URLSearchParams({action,...params});
+  const endpoint=action==='study'?'highselect-study':'highselect-exams';
+  const url = project + '/functions/v1/' + endpoint + '?' + new URLSearchParams({action,...params});
   return fetch(url, {
     method: payload ? 'POST' : 'GET',
-    headers:{'Content-Type':'application/json', Origin:origin, ...(token ? {Authorization:'Bearer '+token} : {})},
+    headers:{'Content-Type':'application/json', Origin:origin,apikey:'sb_publishable_OsjJG92BLMaZrc2jTClt0g_ecdTtf_I', ...(token ? {Authorization:'Bearer '+token} : {})},
     body: payload && JSON.stringify(payload), signal:AbortSignal.timeout(25000),
   });
 }
