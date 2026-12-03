@@ -33,8 +33,10 @@
   }
 
   // 2026-11-29: 교재(심화·실력). 실력 교재 유형은 단원에 book: "silryeok"이 붙는다(source-4-1-silryeok.js).
-  const BOOK_NAMES = { simwha: "심화", silryeok: "실력" };
-  const difficultyBandLabel = type => type.book === "silryeok" ? "실력 교재" : ({ "-1": "심화 쉬움", "0": "심화 기준", "1": "심화 어려움" })[String(type.difficultyBand)] || "심화 기준";
+  const BOOK_NAMES = { simwha: "심화", silryeok: "실력", ilpum: "일품" };
+  const difficultyBandLabel = type => type.book !== "simwha" && BOOK_NAMES[type.book]
+    ? `${BOOK_NAMES[type.book]} 교재`
+    : ({ "-1": "심화 쉬움", "0": "심화 기준", "1": "심화 어려움" })[String(type.difficultyBand)] || "심화 기준";
 
   function renderMathNotation(markup) {
     const template = document.createElement("template");
@@ -278,7 +280,8 @@
     const selected = isTypeSelected(type);
     const number = type.sourceNumber?.number || String(type.typeNumber || type.number).padStart(2, "0");
     const numberLabel = type.sourceNumber ? type.sourceItemLabel : `유형 ${number}`;
-    const sourceLabel = type.creativePractice ? "창작 연습 · " : type.sourceItemLabel ? (type.book === "silryeok" ? "실력 원문 " : "원문 ") + escapeHtml(type.sourceItemLabel) + " · " : "";
+    const sourcePrefix = type.book === "ilpum" ? `일품 ${escapeHtml(type.sourcePrintedPage)}쪽 ` : type.book === "silryeok" ? "실력 원문 " : "원문 ";
+    const sourceLabel = type.creativePractice ? "창작 연습 · " : type.sourceItemLabel ? sourcePrefix + escapeHtml(type.sourceItemLabel) + " · " : "";
     const alternativeHint = !ready && !linked && availableAlternative(type) ? '<span class="tree-alternative-hint">유사문항 있음 · 눌러서 선택</span>' : '';
     return '<div class="tree-type ' + (selected ? "is-selected" : "") + (ready || linked ? "" : " is-pending") + (alternativeHint ? " has-alternative" : "") + '" data-preview-type-id="' + type.id + '" role="button" tabindex="0" aria-label="' + escapeHtml(numberLabel + ' · ' + typeDisplayName(type)) + (alternativeHint ? ' 유사문항 있음' : '') + ' 유형 예시 미리보기" aria-controls="typePreviewPopover" aria-expanded="false">' +
       '<input type="checkbox" data-type-id="' + type.id + '" aria-label="' + escapeHtml(numberLabel + ' · ' + typeDisplayName(type) + ' 선택') + '" ' + (selected ? "checked" : "") + (ready ? "" : " disabled") + '>' +
@@ -449,6 +452,11 @@
     anchor.setAttribute("aria-expanded", "true");
     placeTypePreview(anchor, popover);
     popover.hidden = false;
+    const previewQuestion = popover.querySelector(".type-preview-question");
+    if (type.book === "ilpum" && previewQuestion && !FIGURE_COLOR_WORDS.test(previewQuestion.textContent)) {
+      previewQuestion.classList.add("is-monochrome");
+      previewQuestion.querySelectorAll("svg").forEach(thinFigureLines);
+    }
     document.body.classList.add("is-type-preview-open");
   }
 
@@ -490,9 +498,10 @@
   function distinctQuestionPools(selected) {
     const pools = new Map();
     for (const type of selected.map(sourceQuestionType).filter(type => type?.generator && !type.reviewLocked)) {
-      const identity = type.generationMode === "fixed-verified-pool" && type.sourceItemId
-        ? JSON.stringify([type.semesterId, type.sourceItemId, type.generator])
-        : JSON.stringify([type.id]);
+      const canonical = type.book === "ilpum" ? typeById.get(type.copyOfTypeId) || type : type;
+      const identity = canonical.generationMode === "fixed-verified-pool" && canonical.sourceItemId
+        ? JSON.stringify([canonical.semesterId, canonical.sourceItemId, canonical.generator])
+        : JSON.stringify([canonical.id]);
       const existing = pools.get(identity);
       if (!existing || Number(type.verifiedVariantCount) > Number(existing.verifiedVariantCount)) pools.set(identity, type);
     }
@@ -582,7 +591,7 @@
     $("termFilter").querySelectorAll("button[data-term]").forEach(button => {
       button.disabled = !bankAccess.canAccess(state.grade, Number(button.dataset.term));
     });
-    // 교재 고르기: 지금 학기에 실력 교재 단원이 있을 때만 보인다. 없으면 심화로 돌아간다.
+    // 교재 선택에는 현재 학기에 연결된 교재만 표시한다.
     const semester = currentSemester();
     const books = new Set((semester?.units || []).map(unit => unit.book || "simwha"));
     if (!books.has(state.book)) { state.book = "simwha"; state.unitId = ""; }
@@ -590,7 +599,9 @@
     if (bookFilter) {
       bookFilter.hidden = books.size < 2;
       if ($("bookCaption")) $("bookCaption").hidden = books.size < 2;
-      bookFilter.querySelectorAll("button[data-book]").forEach(button => { button.disabled = !books.has(button.dataset.book); });
+      bookFilter.querySelectorAll("button[data-book]").forEach(button => {
+        button.hidden = button.disabled = !books.has(button.dataset.book);
+      });
       refreshSegments("bookFilter", "book", state.book);
     }
     $("difficultyFilter").querySelectorAll("button[data-difficulty]").forEach(button => { button.textContent = difficultyLabel(Number(button.dataset.difficulty)); });
@@ -598,7 +609,9 @@
     if (difficultyField?.classList.contains("field-label")) difficultyField.textContent = `${BOOK_NAMES[state.book] || "심화"} 문제 변형 단계`;
     // 2026-11-30: 맨 위 설명과 유형 목록 머리표도 고른 교재 이름을 따른다(실력을 골라도 "심화"로 남던 것).
     const bookName = BOOK_NAMES[state.book] || "심화";
-    if ($("bankIntro")) $("bankIntro").textContent = `원본 ${bookName} 문제를 한 문제 한 유형으로 나누고, 학년·학기와 단원에 맞춰 정리했습니다.`;
+    if ($("bankIntro")) $("bankIntro").textContent = state.book === "ilpum"
+      ? "일품 4학년 1학기 큰 수 단원의 문항을 교재 번호로 골라 보세요."
+      : `원본 ${bookName} 문제를 한 문제 한 유형으로 나누고, 학년·학기와 단원에 맞춰 정리했습니다.`;
     if ($("treeStandard")) $("treeStandard").textContent = `${bookName} 문제은행`;
   }
 
