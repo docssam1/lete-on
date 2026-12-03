@@ -135,5 +135,109 @@
     };
   }
 
-  root.HIGHSELECT_DIAGNOSTIC_GUIDES = Object.freeze({ build, curriculum });
+  const difficultyLabels = new Map([
+    ['lowered', '기초'], ['standard', '표준'], ['raised', '심화'],
+    ...['기초','기본','표준','심화','최상','상','중상','중','중하','하'].map(label => [label,label])
+  ]);
+  const difficultyRank = ['기초','기본','하','중하','표준','중','중상','상','심화','최상','미분류'];
+  const difficulty = value => difficultyLabels.get(value?.trim?.()) || '미분류';
+  const classified = value => typeof value === 'string' &&
+    !['','미분류','분류 확인 중','단원 확인','단원 분류 없음'].includes(value.trim());
+  const states = new Set(['correct','wrong','blank','review']);
+  const confirmed = item => item.state === 'correct' || item.state === 'wrong';
+  const byNumber = (a,b) => a.number - b.number;
+  const termFor = row => root.HIGHSELECT_SELF_CHECK_COMMENTS.academicTerm(row, '');
+
+  function topicGroups(items) {
+    const groups = new Map();
+    for (const item of items) {
+      const detail = classified(item.detailType) ? item.detailType.trim() : item.minorUnit;
+      const unit = classified(item.majorUnit) ? item.majorUnit.trim() : '';
+      const label = classified(detail) ? detail.trim() : unit;
+      if (!label) continue;
+      const term = termFor(item), domain = item.domain || '통합';
+      const key = JSON.stringify([domain,term,unit,label]);
+      if (!groups.has(key)) groups.set(key, { key,label,term,unit,domain,items:[],wrong:[],correct:[] });
+      const row = groups.get(key);
+      row.items.push(item.number);
+      if (confirmed(item)) row[item.state].push(item.number);
+    }
+    return [...groups.values()];
+  }
+
+  function evidence(items = []) {
+    const counts = new Map();
+    for (const item of items) {
+      const label = difficulty(item.difficulty);
+      if (!counts.has(label)) counts.set(label, {label,total:0,correct:0,wrong:0,blank:0,review:0});
+      const row = counts.get(label);
+      row.total++;
+      row[states.has(item.state) ? item.state : 'review']++;
+    }
+    const topics = topicGroups(items);
+    const recovery = items.filter(i => i.state === 'wrong').sort((a,b) =>
+      difficultyRank.indexOf(difficulty(a.difficulty)) - difficultyRank.indexOf(difficulty(b.difficulty)) || byNumber(a,b));
+    const priority = (a,b) => b.wrong.length-a.wrong.length ||
+      recovery.findIndex(item => a.wrong.includes(item.number)) - recovery.findIndex(item => b.wrong.includes(item.number));
+    return {
+      difficulty: [...counts.values()].sort((a,b) => difficultyRank.indexOf(a.label)-difficultyRank.indexOf(b.label)),
+      repeated: topics.filter(row => row.wrong.length >= 2).sort(priority),
+      check: topics.filter(row => row.wrong.length === 1).sort(priority),
+      strengths: topics.filter(row => row.correct.length >= 2 && row.correct.length === row.items.length)
+        .sort((a,b) => b.correct.length-a.correct.length || a.correct[0]-b.correct[0]),
+      recovery
+    };
+  }
+
+  function cutoffPlan(report, reference, recovery) {
+    if (!reference?.minimum || reference.total !== report.total ||
+        report.blankCount || report.reviewCount) return null;
+    const totalGap = Math.max(0,reference.minimum-report.correctCount);
+    const picks = [];
+    for (const section of reference.sections) {
+      const domain = report.domains.find(row => row.label === section.label);
+      if (!domain) return null;
+      const gap = Math.max(0,section.minimum-domain.correct);
+      const available = recovery.filter(row => row.domain === section.label);
+      if (available.length < gap) return null;
+      picks.push(...available.slice(0,gap));
+    }
+    const remaining = Math.max(0,totalGap-picks.length);
+    picks.push(...recovery.filter(row => !picks.includes(row)).slice(0,remaining));
+    if (picks.length < totalGap) return null;
+    return {picks, after:report.correctCount+picks.length};
+  }
+
+  function formatKey(report) {
+    const exam = report.exam;
+    const selection = root.HIGHSELECT_PROMO_NAV?.selectionForExam(exam.id);
+    if (!selection || !Array.isArray(report.domains)) return '';
+    const sections = Object.entries(exam.sectionMinutes || {}).sort();
+    const domains = report.domains.map(({label,total}) => [label,total]).sort();
+    const edition = exam.id.match(/^dp-11-([as])-/)?.[1] || '';
+    return JSON.stringify([selection.program,selection.course,edition,report.total,exam.durationMinutes,sections,domains,report.gradingMethod]);
+  }
+
+  function comparableAttempts(entries, current) {
+    const key = formatKey(current.report);
+    const targetDate = Date.parse(current.created_at);
+    if (!key || !Number.isFinite(targetDate)) return null;
+    const firstByExam = new Map();
+    for (const row of [...entries,current].filter(row => row.report?.exam && Number.isFinite(Date.parse(row.created_at)))
+      .sort((a,b) => Date.parse(a.created_at)-Date.parse(b.created_at) || String(a.id).localeCompare(String(b.id)))) {
+      if (!firstByExam.has(row.report.exam.id)) firstByExam.set(row.report.exam.id,row);
+    }
+    const first = firstByExam.get(current.report.exam.id);
+    const rows = [...firstByExam.values()].filter(row =>
+      Date.parse(row.created_at) <= targetDate && formatKey(row.report) === key);
+    if (rows.length < 2 && first.id === current.id) return null;
+    const earlierWrong = new Set(rows.filter(row => row.report.exam.id !== current.report.exam.id)
+      .flatMap(row => topicGroups(root.HIGHSELECT_SELF_CHECK_COMMENTS.prepare(row.report).items || [])
+        .filter(topic => topic.wrong.length).map(topic => topic.key)));
+    const repeated = first.id === current.id ? topicGroups(current.report.items || [])
+      .filter(topic => topic.wrong.length && earlierWrong.has(topic.key)) : [];
+    return {rows, practice:first.id !== current.id, repeated, limited: entries.length >= 30};
+  }
+
+  root.HIGHSELECT_DIAGNOSTIC_GUIDES = Object.freeze({ build, curriculum, evidence, difficulty, cutoffPlan, comparableAttempts });
 })(typeof window !== 'undefined' ? window : globalThis);
