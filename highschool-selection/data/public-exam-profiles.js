@@ -353,6 +353,9 @@
         branch: "대치", course: "공통수학1 기본반", round: "2026-12",
         sourceIds: ["ED-CM1-BASIC-OFFICIAL-2026-12"]
       },
+      roundProfiles: [
+        { id: "ED-CM1-BASIC-ENTRY-2026-12", course: "공통수학1 기본반", round: "2026-12", questionCount: 30, durationMinutes: 100, sectionCounts: [20,10], minimum: 21, state: "verified", sourceIds: ["ED-CM1-BASIC-OFFICIAL-2026-12"] }
+      ],
       style: "공통수학1 기본반 대비 2회는 대수 1~20번·기하 21~30번으로 구분하고 풀이 과정도 확인합니다.",
       caveat: "공통수학1 기본반 범위는 2026년 12월 개강 공지에 해당합니다. 대수 기본반·공통수학2 실력반은 FAQ의 범위 예시이며 다른 반에 임의 적용하지 않습니다. 공식 공지의 21문항 이상 기준도 서술 과정과 대수·기하 균형을 검토하므로 자동 판정하지 않습니다. 42점·14점 후기 수치는 입학 커트라인이나 현행 공식 규정으로 사용하지 않습니다."
     },
