@@ -8,6 +8,10 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let pack;
   let academy = '';
+  const attempt = new URLSearchParams(location.hash.slice(1)).get('attempt');
+  const wrongMode = Boolean(attempt);
+  const preview = !globalThis.LETE_STUDY_SOURCE;
+  const backLink = preview ? '/' : wrongMode ? '../login.html#result=' + encodeURIComponent(attempt) : '../login.html#library';
   const academies = { DP: '돌파', SH: '생각하는 황소', WM: '원수학', ED: '이든', DG: '깊은생각', SM: '생각하는수학' };
   let timer;
 
@@ -18,14 +22,14 @@
     `<button type="button" class="button ${style}" data-action="${action}" ${attributes}>${label}</button>`;
 
   function readMarks(id) {
-    try { return JSON.parse(sessionStorage.getItem(`lete-review:${id}`) || '{}'); }
+    try { return JSON.parse(sessionStorage.getItem(`lete-review:${pack.sessionKey || 'preview'}:${id}`) || '{}'); }
     catch { return {}; }
   }
 
   function saveMark(id, kind, mark) {
     try {
       const saved = readMarks(id);
-      sessionStorage.setItem(`lete-review:${id}`, JSON.stringify({ ...saved, [kind]: mark }));
+      sessionStorage.setItem(`lete-review:${pack.sessionKey || 'preview'}:${id}`, JSON.stringify({ ...saved, [kind]: mark }));
     } catch {
       return false;
     }
@@ -97,9 +101,21 @@
     }).join('');
     const filters = pack.catalog ? `<div class="catalog-filter"><label for="academy-filter">학원</label>
       <select id="academy-filter"><option value="">전체 학원</option>${options}</select></div>` : '';
-    root.innerHTML = `<h1 class="page-title" tabindex="-1">모의고사 학습 도우미</h1>
-      <p class="sub">틀린 문제를 다시 풀고, 판서로 풀이를 확인하세요.</p>
-      ${filters}<div class="exam-grid">${cards}</div>`;
+    const review = pack.review;
+    const entries = preview ? `<nav class="study-modes" aria-label="학습 방법">
+      <a href="/" ${!wrongMode ? 'aria-current="page"' : ''}>바로 학습</a>
+      <a href="/#attempt=sample" ${wrongMode ? 'aria-current="page"' : ''}>오답 복습 예시</a>
+    </nav>` : `<nav class="study-modes" aria-label="학습 이동"><a href="${esc(backLink)}">${wrongMode ? '응시 결과로' : '내 모의고사로'}</a>${wrongMode ? '<a href="./">바로 학습</a>' : ''}</nav>`;
+    const summary = review ? `<section class="study-summary" aria-label="오답 목록">
+      <h2>${esc(review.title)}</h2>
+      <p>${review.count ? `오답 ${esc(review.count)}문항 · 판서 ${pack.exams.length}문항` : '오답이 없습니다. 바로 학습에서 다른 문항을 풀어 보세요.'}</p>
+      ${review.unavailable.length ? `<p>판서 준비 중 · ${review.unavailable.map(number => esc(number) + '번').join(', ')}</p>` : ''}
+    </section>` : '';
+    root.innerHTML = `<h1 class="page-title" tabindex="-1">${wrongMode ? '오답 복습' : '바로 학습'}</h1>
+      ${entries}
+      ${wrongMode ? summary : '<p class="sub">회차와 문항을 골라 판서로 공부하세요.</p>'}
+      ${wrongMode ? '' : filters}
+      ${cards ? `<div class="exam-grid">${cards}</div>` : wrongMode ? '' : '<p class="empty">열 수 있는 학습 자료가 아직 없습니다.</p>'}`;
   }
 
   function boardMarkup(frames, item) {
@@ -144,11 +160,11 @@
       ${button(mark === 'review' ? '다시 볼래요 ✓' : '다시 볼래요', 'review', 'ghost', `aria-pressed="${mark === 'review'}"`)}
     </div>` : '';
 
-    root.innerHTML = `<nav class="crumb">${button('시험 목록', 'home', 'ghost')} <span>${esc(family.title)}</span></nav>
+    root.innerHTML = `<nav class="crumb">${button(wrongMode ? '오답 목록' : '학습 목록', 'home', 'ghost')} <span>${esc(family.title)}</span></nav>
       <div class="review-layout">
         <aside class="side">
           <div class="q-number">${esc(family.original.number)}번</div>
-          <span class="pill">오답 복습 예시</span>
+          <span class="pill">${wrongMode ? '오답 복습' : '바로 학습'}</span>
           <div class="q-meta"><span class="tag">${esc(family.original.unit)}</span></div>
           ${family.candidate ? '<p class="muted">검수용 판서</p>' : ''}
         </aside>
@@ -166,7 +182,7 @@
           ${markers}
           <div class="footer-actions">
             ${selected.kind ? button('이전 문제', 'prev', 'ghost') : '<span></span>'}
-            ${selected.kind < 2 ? button(selected.kind === 0 ? '같은 방법으로 풀기' : '조건을 바꾼 유사문제', 'next') : button('복습 마치기', 'home')}
+            ${selected.kind < 2 ? button(selected.kind === 0 ? '같은 방법으로 풀기' : '조건을 바꾼 유사문제', 'next') : button(wrongMode ? '복습 마치기' : '학습 마치기', 'home')}
           </div>
           <p class="notice" data-review-message role="status"></p>
         </section>
@@ -263,19 +279,27 @@
   document.querySelector('.brand').addEventListener('click', event => {
     if (!pack) return;
     event.preventDefault();
+    if (wrongMode) {
+      location.href = location.pathname;
+      return;
+    }
     renderHome();
   });
 
-  fetch('/private-pack')
+  // Preview anchors change the hash on this page. Reload the data for the other entry.
+  window.addEventListener('hashchange', () => location.reload());
+  const load = preview ? fetch('/private-pack' + (wrongMode ? '?attempt=' + encodeURIComponent(attempt) : ''))
     .then(response => {
       if (!response.ok) throw new Error('review pack unavailable');
       return response.json();
-    })
+    }) : globalThis.LETE_STUDY_SOURCE(attempt);
+  load
     .then(data => {
       pack = data;
       renderHome();
     })
-    .catch(() => {
-      root.innerHTML = '<div class="empty"><strong>학습 자료를 열지 못했어요.</strong><p>검수 서버를 확인한 뒤 다시 열어 주세요.</p></div>';
+    .catch(error => {
+      root.innerHTML = `<div class="empty"><strong>${error.code === 'login_required' ? '입장 시간이 지났어요.' : '학습 자료를 열지 못했어요.'}</strong>
+        <p><a href="${esc(backLink)}">${preview ? '바로 학습으로' : error.code === 'login_required' ? '다시 로그인' : wrongMode ? '응시 결과로' : '내 모의고사로'}</a></p></div>`;
     });
 })();
