@@ -58,13 +58,13 @@ async function audit(browser, width) {
       };
     }));
   });
-  assert.deepEqual(linked.map(items => [items.length, items.filter(item => item.open).length]), [[38, 38], [34, 34], [34, 34], [15, 15], [13, 13], [42, 42]]);
+  assert.deepEqual(linked.map(items => [items.length, items.filter(item => item.open).length]), [[38, 38], [34, 34], [34, 34], [15, 15], [13, 13], [43, 43]]);
   const allTypes = linked.flat();
   assert.equal(new Set(allTypes.map(type => type.id)).size, allTypes.length);
   assert(allTypes.every(type => type.open && !type.locked && type.results.every(Boolean)));
   const solvedTypes = allTypes.filter(type => type.sourceLocator && !type.addition);
   const additionalTypes = allTypes.filter(type => type.addition);
-  assert.equal(additionalTypes.length, 100);
+  assert.equal(additionalTypes.length, 101);
   assert.equal(solvedTypes.length, 22);
   const expectedPath = process.env.HSE_ILPUM_INDEPENDENT_ANSWERS;
   if (expectedPath) {
@@ -77,6 +77,19 @@ async function audit(browser, width) {
     const actual = Object.fromEntries(additionalTypes.map(type => [type.sourceLocator, type.answer]));
     assert.deepEqual(actual, JSON.parse(fs.readFileSync(extraExpectedPath, "utf8")));
   }
+
+  const missionFour = await page.evaluate(() => {
+    const unit = window.HSE_CURRICULUM.semesters.find(item => item.id === "4-1").units.find(item => item.id === "4-1i-u6");
+    const type = unit.subunits.flatMap(group => group.types).find(item => item.id === "4-1i-u6-p81-mission-4");
+    const question = window.HSE_GENERATORS.generate(type, 2, 0, 123456, 0);
+    return { ...question, keyVerified: type.publisherKeyVerified };
+  });
+  const allowedDecimals = ["0.13", "0.31", "1.03", "3.01", "10.3", "30.1"];
+  assert.match(missionFour.prompt, /^네 장의 카드를 모두 한 번씩만 사용하여 만들 수 있는 소수는 몇 개입니까\?<div class="number-cards">/);
+  assert.deepEqual(missionFour.solution.match(/\d+\.\d+/g), allowedDecimals);
+  assert.equal(missionFour.answer, `${allowedDecimals.length}개`);
+  assert.equal(missionFour.sourceExact, false);
+  assert(missionFour.keyVerified && missionFour.independentAnswerVerified);
 
   const search = page.locator("#typeSearchInput");
   await search.fill("예제 5-1, 미션 1, 미션 6, 미션 8");
@@ -107,7 +120,7 @@ async function audit(browser, width) {
   const sources = additions ? additionalTypes : solvedTypes;
   const selected = sources.map(type => type.id);
   if (!additions) selected.push("4-1i-u4-p142-practice-36", "4-1i-u5-p158-practice-40");
-  const expectedPages = selected.length / 4;
+  const expectedPages = Math.ceil(selected.length / 4);
   let lastUnit;
   for (const id of selected) {
     const unit = id.split("-p")[0];
@@ -138,7 +151,7 @@ async function audit(browser, width) {
     getComputedStyle(prompt).fontFamily), /HSE Print Serif/);
   const sheets = page.locator("#problemView .print-page--four-up");
   assert.equal(await sheets.count(), expectedPages);
-  for (const sheet of await sheets.all()) {
+  for (const [pageIndex, sheet] of (await sheets.all()).entries()) {
     const items = await sheet.locator(".question-item").evaluateAll(elements =>
       elements.map(element => {
         const item = element.getBoundingClientRect();
@@ -149,9 +162,11 @@ async function audit(browser, width) {
         return { x: item.x, y: item.y, bottom: item.bottom, promptBottom: Math.max(prompt.bottom, ...figures),
           answerTop: answer.top, answerBottom: answer.bottom };
       }));
-    assert.equal(items.length, 4);
-    assert(Math.abs(items[0].y - items[2].y) < 2 && Math.abs(items[1].y - items[3].y) < 2);
-    assert(items[1].y - items[0].y > 400 && items[0].x < items[2].x);
+    assert.equal(items.length, Math.min(4, selected.length - pageIndex * 4));
+    if (items.length === 4) {
+      assert(Math.abs(items[0].y - items[2].y) < 2 && Math.abs(items[1].y - items[3].y) < 2);
+      assert(items[1].y - items[0].y > 400 && items[0].x < items[2].x);
+    }
     assert(items.every(item => item.promptBottom <= item.answerTop + 1 && item.answerBottom <= item.bottom + 1));
   }
   if (additions) assert.equal(await page.locator("#problemView svg[data-ilpum-added-figure]").count(), 7);
@@ -193,7 +208,7 @@ async function audit(browser, width) {
   const browser = await chromium.launch();
   try {
     for (const width of [1280, 375]) await audit(browser, width);
-    console.log("PASS: all six Ilpum units, all 176 unlocked types, desktop/mobile preview, solutions and four-up A4 sheets");
+    console.log("PASS: all six Ilpum units, all 177 unlocked types, desktop/mobile preview, solutions and four-up A4 sheets");
   } finally {
     await browser.close();
   }
