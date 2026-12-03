@@ -2,7 +2,7 @@
   "use strict";
 
   const { HSE_CURRICULUM: curriculum, HSE_GENERATORS: generators,
-    HSE_ILPUM_41_DATA: source, HSE_ILPUM_41_FIXED: fixed = [], HSE_ILPUM_41_SOLVED: solved = [] } = window;
+    HSE_ILPUM_41_DATA: source, HSE_ILPUM_41_FIXED: fixed = [], HSE_ILPUM_41_SOLVED: solved = [], HSE_ILPUM_41_ADDITIONAL: additional = [] } = window;
   const semester = curriculum?.semesters.find(item => item.id === "4-1");
   if (!semester || !generators || !source || semester.units.some(unit => unit.book === "ilpum")) return;
   const sectionNames = { "개념탐구": "exploration", "예제": "example", "Mission": "mission", "확인학습": "practice" };
@@ -34,8 +34,7 @@
       sourceVerified: true,
       publisherKeyVerified: Boolean(keyPdfPage),
       sourceMeta: {
-        matchingPrintedPage,
-        matchingItemLabel,
+        ...(matchingPrintedPage ? { matchingPrintedPage, matchingItemLabel } : {}),
         figurePalette: "monochrome",
         ...(keyPdfPage ? { keyBook, keyPdfPage } : {})
       }
@@ -72,10 +71,12 @@
   }
 
   function buildFixedType(type, item, independentlyVerified = false) {
-    const publisherVerified = type.publisherKeyVerified;
+    const publisherVerified = type.publisherKeyVerified && !item.keyDiscrepancy;
     fixedById.set(type.id, { item, independentlyVerified, publisherVerified });
     return {
       ...type,
+      publisherKeyVerified: publisherVerified,
+      ...(item.keyDiscrepancy ? { sourceMeta: { ...type.sourceMeta, keyDiscrepancy: true } } : {}),
       name: item.name,
       label: item.name,
       difficultyBand: 0,
@@ -94,12 +95,19 @@
     const subunitTypes = groups.map(([groupName, items]) => [groupName, items.map(item => buildType(id, item))]);
     const practiceTypes = fixed.filter(item => item.unit === number && !item.label).map(item =>
       buildFixedType(typeSource(id, item.page, `확인학습 ${item.number}번`, item.abilityPage, `확인학습 ${item.abilityNumber}번`, item.keyPage, "ilpum"), item));
+    const supplemental = additional.filter(item => item.unit === number).map(item =>
+      buildFixedType(typeSource(id, item.page, item.label, item.abilityPage, item.abilityLabel, item.keyPage, "ilpum"), item, true));
     const practiceGroup = subunitTypes.find(([groupName]) => groupName === "확인학습");
-    if (practiceGroup) {
-      practiceGroup[1].push(...practiceTypes);
-      practiceGroup[1].sort((a, b) => a.sourcePrintedPage - b.sourcePrintedPage
+    const additionalPractice = [...practiceTypes, ...supplemental.filter(type => type.sourceSection === "practice")];
+    if (additionalPractice.length) {
+      if (!practiceGroup) subunitTypes.push(["확인학습", additionalPractice]);
+      const practice = practiceGroup ? practiceGroup[1] : additionalPractice;
+      if (practiceGroup) practice.push(...additionalPractice);
+      practice.sort((a, b) => a.sourcePrintedPage - b.sourcePrintedPage
         || parseInt(a.sourceItemLabel.split(" ")[1], 10) - parseInt(b.sourceItemLabel.split(" ")[1], 10));
-    } else if (practiceTypes.length) subunitTypes.push(["확인학습", practiceTypes]);
+    }
+    const extraMain = supplemental.filter(type => type.sourceSection !== "practice");
+    if (extraMain.length) subunitTypes.push(["본책 추가 문항", extraMain]);
 
     return {
       id, number, name, book: "ilpum",

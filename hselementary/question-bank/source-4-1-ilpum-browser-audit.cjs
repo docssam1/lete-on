@@ -30,10 +30,16 @@ async function audit(browser, width) {
       const practiceItem = window.HSE_ILPUM_41_FIXED.find(item =>
         item.page === type.sourcePrintedPage && (item.label || `확인학습 ${item.number}번`) === type.sourceItemLabel);
       const sourceLocator = `${type.sourcePrintedPage}:${type.sourceItemLabel}`;
+      const extra = window.HSE_ILPUM_41_ADDITIONAL.find(item => `${item.page}:${item.label}` === sourceLocator);
       const solved = window.HSE_ILPUM_41_SOLVED.find(item => `${item.page}:${item.label}` === sourceLocator);
       const results = [-1, 0, 1].flatMap(difficulty => [0, 1, 2].map(variant => {
         const args = [2, difficulty, 123456, variant];
         const target = api.generate(type, ...args);
+        if (extra) return type.sourceVerified && type.independentAnswerVerified &&
+          type.publisherKeyVerified === !extra.keyDiscrepancy && target?.verifiedVariantCount === 1 &&
+          target.independentAnswerVerified && target.officialAnswerVerified === !extra.keyDiscrepancy &&
+          target.publisherAnswerVerified === !extra.keyDiscrepancy && Boolean(target.answer && target.prompt && target.solution) &&
+          target.answerVisual === extra.answerVisual && type.sourceMeta.matchingPrintedPage === extra.abilityPage;
         if (solved) return type.sourceVerified && type.independentAnswerVerified && !type.publisherKeyVerified &&
           target?.verifiedVariantCount === 1 && target.independentAnswerVerified &&
           !target.publisherAnswerVerified && !target.officialAnswerVerified && target.sourceItemId === type.sourceItemId &&
@@ -47,20 +53,29 @@ async function audit(browser, width) {
           target.answer === source.answer && target.solution === source.solution);
       }));
       return { id: type.id, open: Boolean(api.generatorKey(type)), locked: type.reviewLocked, results,
-        ...(solved ? { sourceLocator, answer: api.generate(type, 2, 0, 123456, 0)?.answer } : {})
+        ...(solved || extra ? { sourceLocator, answer: api.generate(type, 2, 0, 123456, 0)?.answer } : {}),
+        addition: Boolean(extra)
       };
     }));
   });
-  assert.deepEqual(linked.map(items => [items.length, items.filter(item => item.open).length]), [[13, 13], [20, 20], [16, 16], [10, 10], [5, 5], [12, 12]]);
+  assert.deepEqual(linked.map(items => [items.length, items.filter(item => item.open).length]), [[22, 22], [29, 29], [27, 27], [15, 15], [10, 10], [29, 29]]);
   const allTypes = linked.flat();
   assert.equal(new Set(allTypes.map(type => type.id)).size, allTypes.length);
   assert(allTypes.every(type => type.open && !type.locked && type.results.every(Boolean)));
-  const solvedTypes = allTypes.filter(type => type.sourceLocator);
+  const solvedTypes = allTypes.filter(type => type.sourceLocator && !type.addition);
+  const additionalTypes = allTypes.filter(type => type.addition);
+  assert.equal(additionalTypes.length, 56);
   assert.equal(solvedTypes.length, 22);
   const expectedPath = process.env.HSE_ILPUM_INDEPENDENT_ANSWERS;
   if (expectedPath) {
     const actual = Object.fromEntries(solvedTypes.map(type => [type.sourceLocator, type.answer]));
     assert.deepEqual(actual, JSON.parse(fs.readFileSync(expectedPath, "utf8")));
+  }
+
+  const extraExpectedPath = process.env.HSE_ILPUM_ADDITIONAL_ANSWERS;
+  if (extraExpectedPath) {
+    const actual = Object.fromEntries(additionalTypes.map(type => [type.sourceLocator, type.answer]));
+    assert.deepEqual(actual, JSON.parse(fs.readFileSync(extraExpectedPath, "utf8")));
   }
 
   const search = page.locator("#typeSearchInput");
@@ -88,7 +103,11 @@ async function audit(browser, width) {
   await page.locator("#difficultyMixToggle").uncheck();
   await page.locator('#difficultyFilter [data-difficulty="0"]').click();
   await single.uncheck();
-  const selected = [...solvedTypes.map(type => type.id), "4-1i-u4-p142-practice-36", "4-1i-u5-p158-practice-40"];
+  const additions = process.env.HSE_ILPUM_PRINT_ADDITIONAL === "1";
+  const sources = additions ? additionalTypes : solvedTypes;
+  const selected = sources.map(type => type.id);
+  if (!additions) selected.push("4-1i-u4-p142-practice-36", "4-1i-u5-p158-practice-40");
+  const expectedPages = selected.length / 4;
   let lastUnit;
   for (const id of selected) {
     const unit = id.split("-p")[0];
@@ -96,13 +115,14 @@ async function audit(browser, width) {
     await page.locator(`[data-type-id="${id}"]`).check();
     lastUnit = unit;
   }
-  await page.locator("#questionCountInput").fill("24");
+  await page.locator("#questionCountInput").fill(String(selected.length));
   await page.locator("#generateButton").click();
   await page.locator("#worksheet").waitFor();
   await page.locator("#solutionTab").click();
-  assert.equal(await page.locator("#solutionView .solution-item").count(), 24);
-  assert.equal(await page.locator("#solutionView [data-flip-outline]").count(), 2);
-  assert.equal(await page.locator("#solutionView [data-stamp-answer]").count(), 1);
+  assert.equal(await page.locator("#solutionView .solution-item").count(), selected.length);
+  if (additions) assert.equal(await page.locator("#solutionView [data-ilpum-added-figure]").count(), 3);
+  else assert.equal(await page.locator("#solutionView [data-flip-outline]").count(), 2);
+  assert.equal(await page.locator("#solutionView [data-stamp-answer]").count(), additions ? 0 : 1);
   assert.equal(await page.locator("#problemView [data-stamp-answer]").count(), 0);
   await page.locator("#problemTab").click();
   await page.locator("#printMenuButton").click();
@@ -117,7 +137,7 @@ async function audit(browser, width) {
   assert.match(await page.locator("#problemView .question-prompt").first().evaluate(prompt =>
     getComputedStyle(prompt).fontFamily), /HSE Print Serif/);
   const sheets = page.locator("#problemView .print-page--four-up");
-  assert.equal(await sheets.count(), 6);
+  assert.equal(await sheets.count(), expectedPages);
   for (const sheet of await sheets.all()) {
     const items = await sheet.locator(".question-item").evaluateAll(elements =>
       elements.map(element => {
@@ -134,16 +154,19 @@ async function audit(browser, width) {
     assert(items[1].y - items[0].y > 400 && items[0].x < items[2].x);
     assert(items.every(item => item.promptBottom <= item.answerTop + 1 && item.answerBottom <= item.bottom + 1));
   }
-  assert.equal(await page.locator("#problemView svg[data-ilpum-figure]").count(), 7);
+  if (additions) assert.equal(await page.locator("#problemView svg[data-ilpum-added-figure]").count(), 6);
+  else assert.equal(await page.locator("#problemView svg[data-ilpum-figure]").count(), 7);
   const graphValues = await page.locator("#problemView svg .ilpum-practice-bar").evaluateAll(
     bars => bars.map(bar => Number(bar.dataset.value)));
-  assert.deepEqual(graphValues, [10, 11, 9]);
+  assert.deepEqual(graphValues, additions
+    ? [4, 7, 22, 16, 28, 24, 5, 4, 600, 1800, 2000, 1400, 1000, 16, 24, 22, 28]
+    : [10, 11, 9]);
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), "ilpum-a4-audit-"));
   const file = path.join(temp, "worksheet.pdf");
   try {
     await page.pdf({ path: file, format: "A4", printBackground: true, preferCSSPageSize: true });
     const info = execFileSync("pdfinfo", [file], { encoding: "utf8" });
-    assert.match(info, /Pages:\s+6\b/);
+    assert.match(info, new RegExp(`Pages:\\s+${expectedPages}\\b`));
     assert.match(info, /Page size:.*A4/);
     if (width === 1280 && process.env.HSE_ILPUM_SAMPLE_PDF) fs.copyFileSync(file, process.env.HSE_ILPUM_SAMPLE_PDF);
     if (width === 1280 && process.env.HSE_ILPUM_SOLUTION_PDF) {
@@ -170,7 +193,7 @@ async function audit(browser, width) {
   const browser = await chromium.launch();
   try {
     for (const width of [1280, 375]) await audit(browser, width);
-    console.log("PASS: all six Ilpum units, all 76 unlocked types, desktop/mobile preview, solutions and six four-up A4 sheets");
+    console.log("PASS: all six Ilpum units, all 132 unlocked types, desktop/mobile preview, solutions and four-up A4 sheets");
   } finally {
     await browser.close();
   }
