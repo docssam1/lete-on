@@ -21,6 +21,7 @@ await runWithStudents(async ({origin, token, id, sample}) => {
         await page.goto(base+'login.html');
         await page.locator('#library-view .study-link').click();
         await page.getByRole('heading',{name:'바로 학습',exact:true}).waitFor();
+        await page.locator('.exam-card summary').click();
         const first= '[data-action="open:'+sample.id+':1"]';
         await page.locator(first).click();
         await page.getByRole('heading',{name:'문제 풀기',exact:true}).waitFor();
