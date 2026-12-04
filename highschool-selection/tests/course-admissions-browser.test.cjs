@@ -61,3 +61,52 @@ test('notice filters follow course routes and can be changed on academy and home
     assert.equal(await page.locator('#home-notice-board select').inputValue(),'');
   }finally{await page.close();}
 });
+
+test('annual schedule keeps twelve consecutive months in one table and preserves the mobile month when filtering', async () => {
+  const local = await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  try {
+    await local.clock.setFixedTime(new Date('2026-12-04T09:00:00Z'));
+    await local.goto(server.base + 'promo/');
+    const grid = local.locator('.calendar-grid');
+    const monthHeaders = grid.locator('thead [data-month]');
+    const jump = local.getByRole('combobox',{name:'월 바로가기'});
+    const months = await monthHeaders.evaluateAll(cells=>cells.map(cell=>cell.dataset.month));
+    assert.deepEqual(months, ['2026-11','2026-12','2027-01','2027-02','2027-03','2027-04',
+      '2027-05','2027-06','2027-07','2027-08','2027-09','2027-10']);
+    assert.equal(await jump.locator('option').count(), 12);
+    assert.equal(await grid.locator('thead th').count(), 13);
+    const dk = grid.locator('.calendar-academy-row').filter({hasText:'DK수학학원'});
+    assert.equal(await dk.getByRole('link').getAttribute('href'), 'https://blog.naver.com/dkmath_');
+    assert.equal(await local.locator('#academy-launcher [href="#academy=DK"]').count(), 0);
+    assert.equal(await local.getByRole('link',{name:/카카오톡 문의/}).getAttribute('href'), 'https://open.kakao.com/me/gfield');
+    assert.equal(await grid.getByText('3월 하순 시험 예상',{exact:true}).count() >= 1, true);
+    assert.equal(await grid.getByText('2월 중순 시험 예상',{exact:true}).count(), 1);
+    assert.equal(await grid.getByText('3~4월 개강 예상',{exact:true}).count(), 2);
+    assert.equal(await grid.getByText('8월 하순 시험 예상',{exact:true}).count() >= 1, true);
+    assert.equal(await local.locator('.news-upcoming .calendar-reference').count(), 0);
+    const position = () => grid.evaluate(element => {
+      const fixed = element.querySelector('thead th:first-child').getBoundingClientRect();
+      const month = element.querySelector('[data-month="2027-06"]').getBoundingClientRect();
+      return {left:element.scrollLeft, fixed:fixed.left, month:month.left, edge:fixed.right};
+    });
+    const before = await position();
+    await jump.selectOption('2027-06');
+    const after = await position();
+    assert(after.left > 0);
+    assert(Math.abs(after.fixed - before.fixed) <= 1);
+    assert(Math.abs(after.month - after.edge) <= 2);
+    assert.equal(await grid.locator('.calendar-picked-month').getAttribute('data-month'), '2027-06');
+    await local.getByRole('button', {name:'초6',exact:true}).click();
+    assert.equal(await jump.inputValue(), '2027-06');
+    assert.equal((await position()).left, after.left);
+    assert.equal(await local.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    await local.getByRole('button', {name:'다음 달부터 보기'}).click();
+    assert.equal(await monthHeaders.first().getAttribute('data-month'), '2026-12');
+    assert.equal(await monthHeaders.last().getAttribute('data-month'), '2027-11');
+    assert.equal(await monthHeaders.count(), 12);
+    assert.equal(await local.getByRole('button', {name:'다음 달부터 보기'}).isDisabled(), true);
+    await local.getByRole('button', {name:'초1',exact:true}).click();
+    assert.equal(await monthHeaders.count(), 12);
+    assert.equal(await grid.getByRole('status').innerText(), '이 학년의 공개 일정이 없습니다.');
+  } finally { await local.close(); }
+});

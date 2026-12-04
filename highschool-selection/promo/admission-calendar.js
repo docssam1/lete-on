@@ -4,9 +4,17 @@
   const gradeList = ['초1','초2','초3','초4','초5','초6','중1','중2','중3','고1','고2','고3'];
   const keyFor = (year, month) => `${year}-${String(month).padStart(2, '0')}`;
   const colors = {SH:'#64d5a2', DP:'#f7d447', WM:'#618df3', ED:'#f39bb9', DG:'#b5a0ee', SM:'#fa9a68', DK:'#91cfce'};
-  const pageSize = 3;
+  const monthsInYear = 12;
   const earliestMonth = -3;
-  const latestMonth = 12 - pageSize;
+  const latestMonth = 0;
+  function estimatePeriod(month, records) {
+    const segments = new Set(records.map(record => {
+      const day = Number(record.date.slice(8));
+      return !day ? '' : day <= 10 ? ' 초순' : day <= 20 ? ' 중순' : ' 하순';
+    }));
+    return `${month}월${segments.size === 1 ? [...segments][0] : ''}`;
+  }
+
   const sortedGrades = grades => gradeList.filter(grade => grades.includes(grade));
   const hrefFor = (academy, course = '') => '#' + new URLSearchParams({academy, ...(course ? {course} : {})});
 
@@ -55,10 +63,10 @@
         }
         return {
           id, academy: program.code, label: row.label || knownCourses.get(id), type: row.type || '',
-          url: row.url || config.channels[program.code], course: knownCourses.has(id) ? id : '',
+          url: row.url || config.channels[program.code], course: !program.infoOnly && knownCourses.has(id) ? id : '',
           grades: row.grades || [], walkIn: row.walkIn, months: row.months || [],
           starts: (row.starts || []).map(record => ({...record, url: record.url || row.url || config.channels[program.code]})),
-          feature: row.feature, regular: row.regular,
+          feature: row.feature, regular: row.regular, openingCycles: row.openingCycles || [],
           events: [...records.values()].sort((a, b) => a.date.localeCompare(b.date))
         };
       });
@@ -116,6 +124,7 @@
     const groups = makeRows(programs, config, feed);
     const grid = view.querySelector('.calendar-grid');
     const period = view.querySelector('.calendar-period');
+    const monthJump = view.querySelector('.calendar-month-jump select');
     const previous = view.querySelector('[data-period="-1"]');
     const next = view.querySelector('[data-period="1"]');
     const expand = view.querySelector('.calendar-expand');
@@ -124,6 +133,7 @@
     const gradeButton = (value, label) => `<button type="button" data-grade="${value}" aria-pressed="${!value}">${label}</button>`;
     filters.innerHTML = gradeButton('', '전체 학년') + gradeList.map(grade => gradeButton(grade, grade)).join('');
     let offset = -1;
+    let selectedMonth = '';
     let selectedGrade = '';
     let expanded = false;
 
@@ -156,13 +166,14 @@
       if (cell.state === 'month' && relevant({})) {
         return infoLink(row.url, '<strong>시험이 있었던 달</strong><small>공식 안내</small>', `${fullLabel} 공식 안내`, 'calendar-reference');
       }
+      if (month.key < day.slice(0, 7)) return '';
       if (cell.state === 'regular' && relevant({})) {
-        return infoLink(cell.source, `<strong>${month.month}월 중순</strong><small>정례 시험 · 날짜 확인</small>`,
-          `${fullLabel} 정례 시험 안내`, 'calendar-regular');
+        return infoLink(cell.source, `<strong>${month.month}월 중순 시험 예상</strong><small>학원 정례 일정</small>`,
+          `${fullLabel} 시험 예상 · 학원 정례 일정`, 'calendar-reference');
       }
       if (cell.state === 'reference' && (records.length || !cell.records.length && relevant({}))) {
-        return infoLink(records[0]?.url || row.url, `<strong>${month.month}월경</strong><small>${cell.year}년 참고</small>`,
-          `${fullLabel} 전년 참고 · ${cell.year}년 ${month.month}월 공식 공지`, 'calendar-reference');
+        return infoLink(records[0]?.url || row.url, `<strong>${estimatePeriod(month.month, records)} 시험 예상</strong><small>${cell.year}년 시험 기준</small>`,
+          `${fullLabel} 시험 예상 · ${cell.year}년 시험 공지`, 'calendar-reference');
       }
       return '';
     }
@@ -173,7 +184,14 @@
       const confirmed = eligible.filter(record => record.date.slice(0, 7) === month.key);
       const previous = eligible.filter(record => record.date.slice(0, 7) === keyFor(month.year - 1, month.month));
       const records = confirmed.length ? confirmed : (month.key > day.slice(0, 7) ? previous : []);
-      if (!records.length) return '';
+      if (!records.length) {
+        const cycle = row.openingCycles.find(([first]) => first === month.month);
+        if (!cycle || month.key <= day.slice(0, 7) || selectedGrade && !row.walkIn?.grades.includes(selectedGrade)) return '';
+        const [first, last] = cycle;
+        const lead = `${first}~${last}월 개강 예상`;
+        return infoLink(row.url, `<strong>${lead}</strong><small>학원 정례 일정</small>`,
+          `${row.label} ${lead} · 학원 정례 일정`, 'calendar-reference');
+      }
       const reference = !confirmed.length;
       const groups = new Map();
       for (const record of records) {
@@ -185,8 +203,8 @@
           `${Number(record.date.slice(5, 7))}/${Number(record.date.slice(8))}` : `${month.month}월`))];
         const details = [...new Set(group.map(record => record.detail).filter(Boolean))];
         const gradeLabel = sortedGrades(group.flatMap(recordGrades)).join('·');
-        const summary = reference ? `${month.month}월 개강 사례` : `개강 ${dateLabels.join(' · ')}`;
-        const detail = reference ? [`${month.year - 1}년 참고`, ...details].join(' · ') :
+        const summary = reference ? `${estimatePeriod(month.month, group)} 개강 예상` : `개강 ${dateLabels.join(' · ')}`;
+        const detail = reference ? `${month.year - 1}년 개강 기준` :
           details.join(' · ') || (!selectedGrade ? gradeLabel : '') || '시험일은 학원 확인';
         return infoLink(url, `<strong>${esc(summary)}</strong>${detail ? `<small>${esc(detail)}</small>` : ''}`,
           `${row.label} ${summary} · ${detail}${gradeLabel ? ' · ' + gradeLabel : ''}`,
@@ -195,10 +213,17 @@
     }
 
     function render() {
-      const months = Array.from({length: pageSize}, (_, index) => dates.monthAt(day, offset + index));
-      period.textContent = months[0].year === months[2].year
-        ? `${months[0].year}년 ${months[0].month}–${months[2].month}월`
-        : `${months[0].year}년 ${months[0].month}월–${months[2].year}년 ${months[2].month}월`;
+      const months = Array.from({length: monthsInYear}, (_, index) => dates.monthAt(day, offset + index));
+      const first = months[0];
+      const last = months.at(-1);
+      const cols = months.length + 1;
+      const scrollLeft = grid.scrollLeft;
+      period.textContent = first.year === last.year
+        ? `${first.year}년 ${first.month}–${last.month}월`
+        : `${first.year}년 ${first.month}월–${last.year}년 ${last.month}월`;
+      monthJump.innerHTML = months.map(month =>
+        `<option value="${month.key}">${month.year}년 ${month.month}월</option>`).join('');
+      monthJump.value = selectedMonth || first.key;
       previous.disabled = offset === earliestMonth;
       next.disabled = offset === latestMonth;
       filters.querySelectorAll('[data-grade]').forEach(button =>
@@ -225,17 +250,30 @@
           return `<tr><th scope="row" class="calendar-class"><div>${course}</div><small>${esc(metadata)}</small></th>${cells.map(cell => `<td>${cell || '<span class="calendar-dash" aria-label="표시할 일정 없음">—</span>'}</td>`).join('')}</tr>`;
         });
         if (!rows.length && selectedGrade) return '';
-        const heading = `<tr class="calendar-academy-row"><th scope="rowgroup" colspan="4"><a href="${hrefFor(group.code)}" style="--calendar-academy:${colors[group.code]}">${esc(group.publicName)}</a></th></tr>`;
-        const empty = '<tr><td colspan="4" class="calendar-group-empty">이 기간에 확인된 일정 없음</td></tr>';
+        const headingUrl = group.infoOnly ? dates.officialUrl(config.channels[group.code]) : hrefFor(group.code);
+        const external = group.infoOnly ? ' target="_blank" rel="noopener noreferrer"' : '';
+        const heading = `<tr class="calendar-academy-row"><th scope="rowgroup" colspan="${cols}"><a href="${esc(headingUrl)}"${external} style="--calendar-academy:${colors[group.code]}">${esc(group.publicName)}</a></th></tr>`;
+        const empty = `<tr><td colspan="${cols}" class="calendar-group-empty"><span>이 기간에 확인된 일정 없음</span></td></tr>`;
         return `<tbody>${heading}${rows.length ? rows.join('') : empty}</tbody>`;
       }).join('');
       expand.hidden = !expanded && !hidden;
       expand.setAttribute('aria-expanded', String(expanded));
       expand.textContent = expanded ? '일정 있는 과정만 보기' : (selectedGrade ? '대상 학년이 확인된 다른 과정 보기' : '일정 미정인 과정도 보기');
-      grid.innerHTML = bodies ? `<table><caption class="sr-only">대치 학원별 응시 학년과 시험 일정</caption><thead><tr><th scope="col">학원 · 반 <small>응시 학년</small></th>${months.map(month => `<th scope="col"><small>${month.year}년</small>${month.month}월</th>`).join('')}</tr></thead>${bodies}</table>`
-        : '<p class="calendar-group-empty" role="status">이 기간에 해당 학년의 일정이 공개된 과정이 없습니다.</p>';
-      grid.scrollLeft = 0;
+      const headers = months.map(month => `<th scope="col" data-month="${month.key}"${month.key === selectedMonth ? ' class="calendar-picked-month"' : ''}><small>${month.year}년</small>${month.month}월</th>`).join('');
+      const empty = `<tbody><tr><td colspan="${cols}" class="calendar-group-empty"><span role="status">이 학년의 공개 일정이 없습니다.</span></td></tr></tbody>`;
+      grid.innerHTML = `<table><caption class="sr-only">대치 학원별 응시 학년과 12개월 시험 일정</caption><thead><tr><th scope="col">학원 · 반 <small>응시 학년</small></th>${headers}</tr></thead>${bodies || empty}</table>`;
+      grid.scrollLeft = scrollLeft;
     }
+
+    monthJump.addEventListener('change', () => {
+      selectedMonth = monthJump.value;
+      const headers = grid.querySelectorAll('[data-month]');
+      const target = [...headers].find(header => header.dataset.month === selectedMonth);
+      if (!target) return;
+      const fixed = grid.querySelector('thead th:first-child');
+      grid.scrollLeft += target.getBoundingClientRect().left - fixed.getBoundingClientRect().right;
+      headers.forEach(header => header.classList.toggle('calendar-picked-month', header === target));
+    });
 
     filters.addEventListener('click', event => {
       const button = event.target.closest('[data-grade]');
@@ -248,6 +286,8 @@
       const button = event.target.closest('[data-period]');
       if (!button) return;
       offset = Math.max(earliestMonth, Math.min(latestMonth, offset + Number(button.dataset.period)));
+      selectedMonth = '';
+      grid.scrollLeft = 0;
       render();
       if (button.disabled) (button === previous ? next : previous).focus();
     });
