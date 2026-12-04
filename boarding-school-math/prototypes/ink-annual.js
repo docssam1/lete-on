@@ -136,6 +136,34 @@
   const cleanParts = list => (Array.isArray(list) ? list : [list]).filter(part => part != null)
     .map(part => Array.isArray(part) ? (part.length >= 2 ? [str(part[0]), str(part[1])] : str(part[0])) : str(part))
     .filter(part => Array.isArray(part) ? part[0] || part[1] : part !== '');
+  // Conservative separator: only between two adjacent plain strings where the left one holds a finished equation
+  // (contains '=', balanced parentheses, ends on a letter/digit operand) and the right one opens a new standalone
+  // "LHS =" (a letter-led variable, then '='). Continuations ('=8', operators, '(' pieces) and tuples are never touched.
+  const balanced = text => { let depth = 0; for (const ch of text) { if (ch === '(') depth++; else if (ch === ')' && --depth < 0) return false; } return depth === 0; };
+  const startsEquation = (left, right) => {
+    const a = left.replace(/\s+$/, '');
+    return /=/.test(a) && /[0-9A-Za-z]$/.test(a) && balanced(a) && /^\s*[A-Za-z][A-Za-z0-9]{0,2}\s*=(?![=<>])/.test(right);
+  };
+  // A stacked fraction right after a finished equation whose NEXT token explicitly opens with '=' is the LHS of a new
+  // equation ("16" then 2/16 = 1/8), not a mixed number. Without that following '=' it is left untouched.
+  const fractionStartsEquation = (left, frac, next) => {
+    const a = left.replace(/\s+$/, '');
+    return Array.isArray(frac) && typeof next === 'string' && /=/.test(a) && /[0-9A-Za-z]$/.test(a) && balanced(a) && /^\s*=(?![=<>])/.test(next);
+  };
+  const separateEquations = parts => {
+    const out = [];
+    parts.forEach((part, i) => {
+      const prev = out[out.length - 1];
+      if (typeof part === 'string' && typeof prev === 'string' && startsEquation(prev, part)) {
+        out[out.length - 1] = prev.replace(/\s+$/, '') + ', ';
+        out.push(part.replace(/^\s+/, ''));
+      } else if (Array.isArray(part) && typeof prev === 'string' && fractionStartsEquation(prev, part, parts[i + 1])) {
+        out[out.length - 1] = prev.replace(/\s+$/, '') + ', ';
+        out.push(part);
+      } else out.push(part);
+    });
+    return out;
+  };
 
   // ---------- registration helpers ----------
   const labelBase = l => ['문제 그림', 'Problem figure', '题目图形'][l];
@@ -179,7 +207,9 @@
     const baseShapes = prepareAll(spec.base, BASE_INK, BASE_TEXT);
     const steps = spec.steps.map((raw, i) => {
       const ink = PALETTE[i % PALETTE.length], s = raw && typeof raw === 'object' ? raw : {};
-      return {ink, marks: prepareAll(s.marks, ink, ink), rows: cleanParts(s.math)};
+      const plain = cleanParts(s.math);
+      // sizeUnits measures the authored row (without the injected ', ') so the formula size is unchanged.
+      return {ink, marks: prepareAll(s.marks, ink, ink), rows: separateEquations(plain), sizeUnits: plain.reduce((sum, part) => sum + partUnits(part), 0)};
     });
     const n = steps.length;
     const base = l => {
@@ -187,12 +217,11 @@
       return '<g data-ink="problem-geometry" role="group" aria-label="' + esc(labelBase(li)) + '"><title>' + esc(labelBase(li)) + '</title>' + baseShapes.map(shape => draw(shape, 1, li)).join('') + '</g>';
     };
     const stepBody = (i, p, li) => {
-      const {ink, marks, rows} = steps[i], m = marks.length, markEnd = rows.length ? .55 : 1, mathStart = m ? .5 : 0, slot = m ? markEnd / m : 0;
+      const {ink, marks, rows, sizeUnits} = steps[i], m = marks.length, markEnd = rows.length ? .55 : 1, mathStart = m ? .5 : 0, slot = m ? markEnd / m : 0;
       let out = '';
       marks.forEach((shape, j) => { out += draw(shape, seg(p, j * slot, (j + 1) * slot), li); });
       if (rows.length) {
-        const units = rows.reduce((sum, part) => sum + partUnits(part), 0);
-        out += hand(WIDTH / 2, TOP + ROW / 2 + i * ROW, rows, seg(p, mathStart, 1), fitSize(units, 22, 456, 8), ink);
+        out += hand(WIDTH / 2, TOP + ROW / 2 + i * ROW, rows, seg(p, mathStart, 1), fitSize(sizeUnits, 22, 456, 8), ink);
       }
       return out;
     };
