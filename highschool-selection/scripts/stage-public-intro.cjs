@@ -7,6 +7,7 @@ const source = path.resolve(__dirname, '..');
 const files = [
   ['promo/index.html', 'promo/index.html'],
   ['promo/promo.css', 'promo/promo.css'],
+  ['promo/home-page-turn.js', 'promo/home-page-turn.js'],
   ['promo/notices.js', 'promo/notices.js'],
   ['promo/admission-dates.js', 'promo/admission-dates.js'],
   ['promo/admission-calendar-data.js', 'promo/admission-calendar-data.js'],
