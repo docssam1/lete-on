@@ -3,16 +3,28 @@
   const dates = root.HIGHSELECT_ADMISSION_DATES;
   const gradeList = ['초1','초2','초3','초4','초5','초6','중1','중2','중3','고1','고2','고3'];
   const keyFor = (year, month) => `${year}-${String(month).padStart(2, '0')}`;
-  const colors = {SH:'#64d5a2', DP:'#f7d447', WM:'#618df3', ED:'#f39bb9', DG:'#b5a0ee', SM:'#fa9a68'};
+  const colors = {SH:'#64d5a2', DP:'#f7d447', WM:'#618df3', ED:'#f39bb9', DG:'#b5a0ee', SM:'#fa9a68', DK:'#91cfce'};
   const pageSize = 3;
   const earliestMonth = -3;
   const latestMonth = 12 - pageSize;
   const sortedGrades = grades => gradeList.filter(grade => grades.includes(grade));
   const hrefFor = (academy, course = '') => '#' + new URLSearchParams({academy, ...(course ? {course} : {})});
 
+  function applicantNotice(item, config) {
+    const cycle = config.bookingCycles?.find(record =>
+      record.sourceId === item.sourceId && item.eventDate?.startsWith(record.month));
+    if (!cycle) return item;
+    const grades = item.grades || [];
+    const label = grades.map(grade => cycle.grades[grade] ? '예비 ' + grade : grade).join('·');
+    return {...item, grades: sortedGrades(grades.map(grade => cycle.grades[grade] || grade)),
+      title: label ? label + ' 입학테스트' : item.title};
+  }
+
   function makeRows(programs, config, feed) {
     const unique = new Map([...(feed?.calendarItems || []), ...(feed?.items || [])].map(item => [item.id, item]));
-    const notices = [...unique.values()].filter(item => item.branch === '대치' && item.category === 'test');
+    const notices = [...unique.values()]
+      .filter(item => item.branch === '대치' && item.category === 'test')
+      .map(item => applicantNotice(item, config));
     return programs.map(program => {
       const prefix = program.code + ':';
       const knownCourses = new Map(program.courses.map(course => [course.id, course.label]));
@@ -46,7 +58,7 @@
           url: row.url || config.channels[program.code], course: knownCourses.has(id) ? id : '',
           grades: row.grades || [], walkIn: row.walkIn, months: row.months || [],
           starts: (row.starts || []).map(record => ({...record, url: record.url || row.url || config.channels[program.code]})),
-          feature: row.feature,
+          feature: row.feature, regular: row.regular,
           events: [...records.values()].sort((a, b) => a.date.localeCompare(b.date))
         };
       });
@@ -69,6 +81,7 @@
     const previous = keyFor(month.year - 1, month.month);
     const monthly = (year, numericMonth) => row.months.some(record => record.year === year && record.month === numericMonth);
     if (monthly(month.year, month.month)) return {state: 'month', year: month.year, records: []};
+    if (row.regular?.months.includes(month.month)) return {state: 'regular', source: row.regular.url};
     const past = row.events.filter(event => event.date.startsWith(previous));
     if (past.length || monthly(month.year - 1, month.month)) {
       return {state: 'reference', year: month.year - 1, records: past};
@@ -80,7 +93,7 @@
     const limit = dates.afterMonths(date, 2);
     const indexed = new Map((feed?.items || []).map(notice => [notice.url, notice]));
     return groups.flatMap(group => group.rows.flatMap(row => {
-      if (row.feature === false || row.academy === 'DG' && ['level-entry','elementary-placement'].includes(row.id)) return [];
+      if (row.feature === false || row.academy === 'DG' && ['level-entry','elementary'].includes(row.id)) return [];
       const events = row.events.filter(event => event.date >= date && event.date <= limit);
       if (!events.length) return [];
       return events.map(event => {
@@ -107,6 +120,7 @@
     const next = view.querySelector('[data-period="1"]');
     const expand = view.querySelector('.calendar-expand');
     const filters = view.querySelector('.calendar-grades');
+    view.querySelector('.calendar-academy-count').textContent = `대치 ${groups.length}개 학원`;
     const gradeButton = (value, label) => `<button type="button" data-grade="${value}" aria-pressed="${!value}">${label}</button>`;
     filters.innerHTML = gradeButton('', '전체 학년') + gradeList.map(grade => gradeButton(grade, grade)).join('');
     let offset = -1;
@@ -141,6 +155,10 @@
       }
       if (cell.state === 'month' && relevant({})) {
         return infoLink(row.url, '<strong>시험이 있었던 달</strong><small>공식 안내</small>', `${fullLabel} 공식 안내`, 'calendar-reference');
+      }
+      if (cell.state === 'regular' && relevant({})) {
+        return infoLink(cell.source, `<strong>${month.month}월 중순</strong><small>정례 시험 · 날짜 확인</small>`,
+          `${fullLabel} 정례 시험 안내`, 'calendar-regular');
       }
       if (cell.state === 'reference' && (records.length || !cell.records.length && relevant({}))) {
         return infoLink(records[0]?.url || row.url, `<strong>${month.month}월경</strong><small>${cell.year}년 참고</small>`,
@@ -237,7 +255,7 @@
     render();
   }
 
-  const api = {makeRows, monthCell, upcomingFromCalendar, mount};
+  const api = {makeRows, monthCell, upcomingFromCalendar, applicantNotice, mount};
   root.HIGHSELECT_ADMISSION_CALENDAR_UI = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(globalThis);
