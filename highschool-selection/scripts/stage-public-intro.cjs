@@ -25,7 +25,6 @@ const files = [
   ['promo/assets/logos/wm-transparent-v2.png', 'promo/assets/logos/wm-transparent-v2.png'],
   ['promo/assets/logos/ed-transparent-v2.png', 'promo/assets/logos/ed-transparent-v2.png'],
   ['promo/assets/logos/dg.webp', 'promo/assets/logos/dg.webp'],
-  ['promo/assets/logos/dk.jpg', 'promo/assets/logos/dk.jpg'],
   ['promo/assets/logos/sm-transparent-v2.png', 'promo/assets/logos/sm-transparent-v2.png'],
 
   ['shared/app.css', 'shared/app.css'],
