@@ -82,8 +82,8 @@
     else e.textContent='오답·미응답의 '+(direct?'유사문제':'개념 연습')+' '+size+'개 중 '+count+'개 정답';
   }
   // Verified scene registries are loaded per paper, on demand, from the same origin.
-  const motionBase=['motion-ink.js','motion-handwriting.js?v=20261204-28','study-process-player.js?v=20261204-1'];
-  const amc8Files={2018:['motion-2018.js'],2019:['motion-2019.js?v=20261204-4'],2020:['motion-2020.js?v=20261204-3'],2022:['motion-2022.js'],2023:['motion-2023-first.js','motion-2023-geometry.js?v=20261204-34','motion-2023-middle.js?v=20261204-33','motion-2023-last.js?v=20261204-35']};
+  const motionBase=['motion-ink.js','motion-handwriting.js?v=20261204-28','study-process-player.js?v=20261204-2'];
+  const amc8Files={2018:['motion-2018.js'],2019:['motion-2019.js?v=20261204-4'],2020:['motion-2020.js?v=20261204-3'],2022:['motion-2022.js'],2023:['motion-2023-first.js','motion-2023-geometry.js?v=20261204-34','motion-2023-middle.js?v=20261204-33','motion-2023-last.js?v=20261204-35','ink-2023-core.js?v=20261204-1',...[1,2,3,4,5,6,7,8].map(i=>'ink-2023-set'+i+'.js?v=20261204-1')]};
   const formVersions=Object.fromEntries('amc10-2019-a:24 amc12-2019-a:24 amc10-2019-b:25 amc12-2019-b:25 amc10-2020-a:22 amc12-2020-a:22 amc10-2020-b:23 amc12-2020-b:23 amc10-2021-a:32 amc12-2021-a:20 amc10-2021-b:21 amc12-2021-b:21 amc10-2021-c:18 amc12-2021-c:18 amc10-2021-d:19 amc12-2021-d:19 amc10-2022-a: amc10-2022-b:17 amc12-2022-a:11 amc12-2022-b:17 amc10-2023-a:12 amc10-2023-b:14 amc12-2023-a:13 amc12-2023-b:15 amc10-2024-a:1 amc10-2024-b:9 amc12-2024-a:1 amc12-2024-b:10 amc10-2025-a:26 amc12-2025-a:26 amc10-2025-b:27 amc12-2025-b:27 amc10-2026-a:29 amc12-2026-a:29 amc10-2026-b:30 amc12-2026-b:30'.split(' ').map(s=>s.split(':')));
   const paperLoads=new Map(),scriptLoads=new Map();let baseLoad=null;
   function loadScript(src){
@@ -132,6 +132,8 @@
     const cue=typeof cues?.[no]==='function'?cues[no]:null,li=Math.max(0,['ko','en','zh-Hans'].indexOf(lang));
     const miss={scene:null,registered:true};
     if(!(stepCount>0))return miss;
+    // Renderers that declare stepCount (ink boards) are validated against the authored steps even without cues.
+    if(render.stepCount!==undefined&&render.stepCount!==stepCount)return miss;
     if(cue){
       let count=0;for(let k=1;k<=8;k++){try{if(!cue(k,0,0))break;count=k;}catch{break;}}
       if(count!==stepCount)return miss;
@@ -187,7 +189,7 @@
     host.dataset.stage='0';fig.setAttribute('aria-label',t('fig'));
     box.innerHTML=/^\s*<svg\b/i.test(out)?out:'<svg xmlns="http://www.w3.org/2000/svg">'+out+'</svg>';
     const svg=box.querySelector('svg');if(!svg)return null;
-    svg.setAttribute('viewBox','0 0 500 300');svg.setAttribute('role','img');svg.setAttribute('aria-label',t('fig')+' · '+labelQ(item.number));
+    svg.setAttribute('viewBox',/^0 0 \d+ \d+$/.test(scene.render.viewBox||'')?scene.render.viewBox:'0 0 500 300');svg.setAttribute('role','img');svg.setAttribute('aria-label',t('fig')+' · '+labelQ(item.number));
     host.append(box);fig.append(host);return fig;
   }
   function drawStage(item,v,visual,found,copy){
