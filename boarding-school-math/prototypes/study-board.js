@@ -55,9 +55,9 @@
   screen.tabIndex=-1;layout.append(nav,screen);dlg.append(head,layout,foot);
   function practice(){return index.practice(current,no);}
   const player=window.GFIELDProcessPlayer;
-  const motionByYear={2018:window.GFIELDProcess2018,2019:window.GFIELDProcess2019,2020:window.GFIELDProcess2020,2022:window.GFIELDProcess2022,2023:window.GFIELDProcess2023};
   function motion(){
-    if(current?.program==='amc8'&&!current.form)return motionByYear[current.year]?.[no];
+    // Live lookup: a later annual bundle may replace (or clone) the year's map after this script ran.
+    if(current?.program==='amc8'&&!current.form)return window['GFIELDProcess'+Number(current.year)]?.[no];
     if(current?.year===2026&&current.form==='B'){
       if(current.program==='amc10')return window.GFIELDProcessAMC10B2026?.[no];
       if(current.program==='amc12')return window.GFIELDProcessAMC12B2026?.[no];
