@@ -75,7 +75,7 @@ def category_for(title, body):
         return None
     if re.search('테스트|시험|응시|입학전형|편입전형|입반전형', title):
         return 'test'
-    if re.search('개강|모집|진도표|정규반 진도', title):
+    if re.search('개강|모집|진도표|정규반 (?:진도|안내)', title):
         return 'test' if re.search('테스트|입반시험|편입시험|입학시험', body) else 'admission'
     return None
 
@@ -90,6 +90,69 @@ def schedule_excerpt(body):
     value = re.split(r'예약신청|응시예약|개강일|준비물|시험장소|시험범위|시험문제', match.group(1))[0]
     value = value.strip(' .·-')
     return value if 3 < len(value) <= 140 and not value.endswith('...') else ''
+
+
+# Use only labelled event lines. The year of a month/day without a year is
+# accepted only when its printed weekday identifies a single nearby date.
+DATE_TOKEN = re.compile(
+    r'(?<![\d/:])(?:(?P<year>20\d{2}|\d{2})\s*(?:년\s*|[./-]\s*))?'
+    r'(?P<month>\d{1,2})\s*(?:월\s*|[./-]\s*)(?P<day>\d{1,2})'
+    r'\s*(?:일)?(?:\s*\((?P<weekday>[월화수목금토일])(?:요일)?\))?(?![\d/:])')
+EVENT_LABEL = {
+    'test': r'시험\s*(?:일시|일(?:정)?|날짜)|테스트\s*(?:일시|일(?:정)?|날짜)|(?:입학|입반|편입)\s*(?:테스트|시험)(?:\s*일시)?|응시\s*일시',
+    'seminar': r'(?:사전|학부모)?\s*설명회(?:\s*(?:일시|일정))?|일시',
+}
+
+
+def event_dates(body, published, category):
+    labels = EVENT_LABEL.get(category)
+    if not labels:
+        return []
+    # A correction to booking does not invalidate a separate test date.
+    for line in body.splitlines()[:5]:
+        if re.search(r'변경|정정|→', line) and not re.search(r'예약|접수|신청', line):
+            return []
+    lines = re.findall(r'(?:^|[■★*●◆\n])\s*(?:' + labels + r')\s*[:：]\s*([^■★*●◆\n]+)', body)
+    dates = set()
+    for line in lines:
+        line = re.split(r'예약|접수|신청|발표|개강|장소|범위|준비물', line)[0]
+        if re.search(r'변경|정정|→|취소|미정|추후|부터|까지', line):
+            continue
+        # A multi-day window needs a structured source, not partial endpoints.
+        if re.search(r'\d\s*(?:일|\([월화수목금토일](?:요일)?\))?\s*[~～–]\s*\d{1,2}\s*[./월일]', line):
+            continue
+        for match in DATE_TOKEN.finditer(line):
+            year, month, day, weekday = match.group('year', 'month', 'day', 'weekday')
+            if not year and not weekday:
+                continue
+            years = [int(year) + (2000 if len(year) == 2 else 0)] if year else [published.year, published.year + 1]
+            for candidate in years:
+                try:
+                    date = dt.date(candidate, int(month), int(day))
+                except ValueError:
+                    continue
+                if weekday and '월화수목금토일'[date.weekday()] != weekday:
+                    continue
+                if published <= date <= published + dt.timedelta(days=180):
+                    dates.add(date.isoformat())
+    return sorted(dates)
+
+
+def applicant_grades(title, body):
+    # Only a heading or a line that explicitly describes students who can sit the test.
+    texts = re.findall(r'(?:^|[■★*●◆\n])\s*(?:응시\s*대상(?:\s*학년)?|대상\s*학년)\s*[:：]\s*([^■★*●◆\n]+)', body)
+    texts += re.findall(r'현\s*[초중고](?:등(?:학교)?)?\s*[1-6](?:학년)?', title)
+    grades = set()
+    for text in texts:
+        # A prospective grade without an explicit current grade is not interchangeable.
+        text = text.split('예비', 1)[0].split('응시자격', 1)[0]
+        for match in re.finditer(r'(?<![가-힣])([초중고])(?:등(?:학교)?)?\s*([1-6](?:\s*[,·~～]\s*[1-6])*)\s*(?:학년)?(?![\d-])', text):
+            school, numbers = match.groups()
+            values = [int(n) for n in re.findall(r'\d', numbers)]
+            if len(values) == 2 and re.search(r'[~～]', numbers):
+                values = range(values[0], values[1] + 1)
+            grades.update(school + str(n) for n in values if n <= (6 if school == '초' else 3))
+    return sorted(grades, key=lambda grade: ('초중고'.index(grade[0]), grade[1]))
 
 
 def rss_items(source, config, today, fetch=get):
@@ -120,11 +183,14 @@ def rss_items(source, config, today, fetch=get):
         if published > today or (today - published).days > config['maxPostAgeDays']:
             continue
         url = urllib.parse.urlunsplit(('https', link.hostname, link.path, '', ''))
+        dates = event_dates(body, published, category)
         for branch in branches:
             output.append({'id': source['id'] + '-' + link.path.rsplit('/', 1)[1] + '-' + branch,
                            'sourceId': source['id'], 'academy': source['academy'], 'branch': branch,
                            'category': category, 'title': title, 'url': url, 'publishedAt': published.isoformat(),
-                           'eventDate': None, 'scheduleText': schedule_excerpt(body),
+                           'eventDate': dates[0] if dates else None, 'eventDates': dates,
+                           'grades': applicant_grades(title, body),
+                           'scheduleText': schedule_excerpt(body),
                            'revision': hashlib.sha256((title + '\n' + body).encode()).hexdigest()[:16]})
     return output
 
@@ -170,7 +236,7 @@ def dg_tests(source, today, get_api=api):
         output.append({'id': source['id'] + '-' + hashlib.sha256(key.encode()).hexdigest()[:12],
                        'sourceId': source['id'], 'academy': 'DG', 'branch': source['branch'], 'category': 'test',
                        'title': '·'.join(grades) + ' 입학테스트', 'url': source['url'], 'publishedAt': None,
-                       'eventDate': row['date'], 'scheduleText': row['date'] + ' · ' + ' / '.join(row['times'])})
+                       'eventDate': row['date'], 'grades': grades, 'scheduleText': row['date'] + ' · ' + ' / '.join(row['times'])})
     return output[:12]
 
 
@@ -216,12 +282,24 @@ def build(config, previous, today, collect=None):
         raise RuntimeError('All sources failed; refusing to replace the public feed')
     # Re-check carried-forward items too. A policy change must never preserve a forbidden branch.
     items = [x for x in items if x['branch'] in config['academyBranches'].get(x['academy'], config['branches'])]
-    items = [x for x in items if (not x.get('eventDate') or x['eventDate'] >= today.isoformat()) and
-             (not x.get('publishedAt') or (today - dt.date.fromisoformat(x['publishedAt'])).days <= config['maxPostAgeDays'])]
-    unique = {x['id']: x for x in items}
+    # Retain verified past blog test dates for the year-over-year calendar.
+    # A newer revision of a still-published post replaces its earlier dates.
+    cache = {x['id']: x for x in previous.get('calendarItems', [])}
+    for item in items:
+        if item['id'] in cache or (item.get('category') == 'test' and item.get('revision')):
+            cache[item['id']] = item
+    cutoff = (today - dt.timedelta(days=730)).isoformat()
+    calendar_items = [x for x in cache.values()
+                      if x.get('eventDates') and max(x['eventDates']) >= cutoff
+                      and x['branch'] == '대치' and
+                      x['branch'] in config['academyBranches'].get(x['academy'], config['branches'])]
+    current = [x for x in items if (not x.get('eventDate') or max(x.get('eventDates') or [x['eventDate']]) >= today.isoformat()) and
+               (not x.get('publishedAt') or (today - dt.date.fromisoformat(x['publishedAt'])).days <= config['maxPostAgeDays'])]
+    unique = {x['id']: x for x in current}
     return {'schemaVersion': 1, 'checkedAt': today.isoformat(),
             'policy': {'branches': config['branches'], 'academyBranches': config['academyBranches']},
             'sources': sorted(statuses, key=lambda x: x['id']),
+            'calendarItems': sorted(calendar_items, key=lambda x: x['id']),
             'items': sorted(unique.values(), key=lambda x: (0, x['eventDate'], x['id']) if x.get('eventDate') else (1, -dt.date.fromisoformat(x['publishedAt']).toordinal(), x['id']))}
 
 
