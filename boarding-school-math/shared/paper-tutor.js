@@ -4,9 +4,9 @@
   const dlg = $('paper-tutor'), trigger = $('paper-tutor-open'), nav = $('tutor-list'), board = $('tutor-board');
   if (!dlg || !trigger) return;
   const strings = {
-    ko:['질문 도우미','닫기','문항','전체','오답·미응답','기출문제 보기','어디서 시작할까요?','다음 단계','다시 확인할 점','유사문제','질문을 입력하세요','질문하기','이 문항의 힌트, 풀이 단계, 유사문제에 답할 수 있어요. 아래에서 하나를 골라 보세요.','내 답','정답 확인','답을 입력하세요.','맞았어요.','다시 풀어 보세요.','다시 풀기','힌트','풀이 보기','연습 완료','오답','미응답','풀이 단계','정답','다음 문항','내가 고른 이유','이 문제에서 궁금한 점','처음부터 보기','기출 복습','지필드 연습문제','연습 기록은 기출 점수에 포함되지 않아요.','이유 선택 안 함','개념','풀이 방법','계산','조건 읽기','시간 부족','건너뜀','시작 못 함','취소','문항 목록','이전 단계','먼저 볼 곳','문항 그림과 풀이 표시','이 문항은 준비된 그림 풀이가 없어 글 풀이로 안내해요.','이어서 보기','일시정지','학습 데스크에서 그림 풀이 보기','원문 문제','그림 판서 풀이','단계','시작하기','자세한 원문 풀이','앞에서 본 단계','이 문제에 대해 질문하기','준비된 이 문항의 풀이 단계에서만 찾아 답해요. 외부 AI나 인터넷은 쓰지 않아요.','이 단계의 그림을 불러오지 못했어요. 글 설명을 따라가 보세요.','더 보기','내 답과 정답','위의 현재 설명을 확인하세요.'],
-    en:['Question helper','Close','Question','All','Incorrect or blank','Open original problem','How do I start?','Next step','What should I check?','Similar problem','Enter your question','Ask','I can help with a hint, a worked step or a similar problem for this question. Choose one below.','My answer','Check answer','Enter an answer.','Correct.','Try again.','Try again','Hint','Show solution','Practice complete','Incorrect','Unanswered','Worked step','Answer','Next question','Reason I selected','Ask about this problem','Start over','Past-paper review','GFIELD practice','Practice is recorded separately from your contest score.','No reason selected','Concept','Approach','Calculation','Reading the conditions','Time','Skipped','Could not start','Cancel','Question list','Previous step','Where to look','Question figure and annotation','No prepared figure is available for this question, so the explanation is text only.','Continue','Pause','Open the figure walkthrough on the study desk','Original question','Worked on the board','Step','Begin','Full authored step','Earlier steps','Ask about this problem','Answers come only from this question’s prepared steps. No outside AI or internet is used.','The figure for this step could not load. Follow the written explanation.','More','My answer and the key','See the current explanation above.'],
-    'zh-Hans':['解题小帮手','关闭','题目','全部','错题与未答题','查看原题','从哪里开始？','下一步','该检查什么？','同类题','输入你的问题','提问','可以就本题查看提示、分步解答或同类题。请从下方选择。','我的答案','核对答案','请输入答案。','答对了。','再试一次。','再做一次','提示','查看解答','练习已完成','答错','未作答','解题步骤','答案','下一题','我选的原因','关于这道题，我想问','从头开始','历届试题复习','GFIELD 练习题','练习记录与竞赛成绩分开保存。','未选原因','概念','解法','计算','阅读条件','时间不足','跳过','不知如何开始','取消','题目列表','上一步','先看这里','题图与解题标注','本题没有现成的图示，以下为文字解答。','继续播放','暂停','在学习桌查看图示解答','原题','板书图解','步骤','开始','完整原文步骤','前面的步骤','就本题提问','只会在本题已准备好的解题步骤中查找回答，不使用外部 AI 或网络。','这一步的图没能加载，请看文字说明。','更多','我的答案与答案','请查看上方当前说明。']
+    ko:['질문 도우미','닫기','문항','전체','오답·미응답','기출문제 보기','어디서 시작할까요?','다음 단계','다시 확인할 점','유사문제','질문을 입력하세요','질문하기','이 문항의 힌트, 풀이 단계, 유사문제에 답할 수 있어요. 아래에서 하나를 골라 보세요.','내 답','정답 확인','답을 입력하세요.','맞았어요.','다시 풀어 보세요.','다시 풀기','힌트','풀이 보기','연습 완료','오답','미응답','풀이 단계','정답','다음 문항','내가 고른 이유','이 문제에서 궁금한 점','처음부터 보기','기출 복습','지필드 연습문제','연습 기록은 기출 점수에 포함되지 않아요.','이유 선택 안 함','개념','풀이 방법','계산','조건 읽기','시간 부족','건너뜀','시작 못 함','취소','문항 목록','이전 단계','먼저 볼 곳','문항 그림과 풀이 표시','이 문항은 준비된 그림 풀이가 없어 글 풀이로 안내해요.','이어서 보기','일시정지','학습 데스크에서 그림 풀이 보기','원문 문제','그림 판서 풀이','단계','시작하기','자세한 원문 풀이','앞에서 본 단계','이 문제에 대해 질문하기','준비된 이 문항의 풀이 단계에서만 찾아 답해요. 외부 AI나 인터넷은 쓰지 않아요.','이 단계의 그림을 불러오지 못했어요. 글 설명을 따라가 보세요.','더 보기','내 답과 정답','위의 현재 설명을 확인하세요.','풀이로 돌아가기'],
+    en:['Question helper','Close','Question','All','Incorrect or blank','Open original problem','How do I start?','Next step','What should I check?','Similar problem','Enter your question','Ask','I can help with a hint, a worked step or a similar problem for this question. Choose one below.','My answer','Check answer','Enter an answer.','Correct.','Try again.','Try again','Hint','Show solution','Practice complete','Incorrect','Unanswered','Worked step','Answer','Next question','Reason I selected','Ask about this problem','Start over','Past-paper review','GFIELD practice','Practice is recorded separately from your contest score.','No reason selected','Concept','Approach','Calculation','Reading the conditions','Time','Skipped','Could not start','Cancel','Question list','Previous step','Where to look','Question figure and annotation','No prepared figure is available for this question, so the explanation is text only.','Continue','Pause','Open the figure walkthrough on the study desk','Original question','Worked on the board','Step','Begin','Full authored step','Earlier steps','Ask about this problem','Answers come only from this question’s prepared steps. No outside AI or internet is used.','The figure for this step could not load. Follow the written explanation.','More','My answer and the key','See the current explanation above.','Back to solution'],
+    'zh-Hans':['解题小帮手','关闭','题目','全部','错题与未答题','查看原题','从哪里开始？','下一步','该检查什么？','同类题','输入你的问题','提问','可以就本题查看提示、分步解答或同类题。请从下方选择。','我的答案','核对答案','请输入答案。','答对了。','再试一次。','再做一次','提示','查看解答','练习已完成','答错','未作答','解题步骤','答案','下一题','我选的原因','关于这道题，我想问','从头开始','历届试题复习','GFIELD 练习题','练习记录与竞赛成绩分开保存。','未选原因','概念','解法','计算','阅读条件','时间不足','跳过','不知如何开始','取消','题目列表','上一步','先看这里','题图与解题标注','本题没有现成的图示，以下为文字解答。','继续播放','暂停','在学习桌查看图示解答','原题','板书图解','步骤','开始','完整原文步骤','前面的步骤','就本题提问','只会在本题已准备好的解题步骤中查找回答，不使用外部 AI 或网络。','这一步的图没能加载，请看文字说明。','更多','我的答案与答案','请查看上方当前说明。','返回解析']
   };
   const calculatedResult={ko:'풀이 결과',en:'Mathematical result','zh-Hans':'推导结果'};
   const guides={
@@ -51,7 +51,7 @@
     'tangent-line': ['접점에서 반지름을 그으세요. 접선과 반지름이 만든 직각을 표시하세요.', 'Draw the radius to the point of tangency and mark its right angle with the tangent line.', '连接圆心与切点，标出半径与切线的直角。'],
     'median-data': ['수를 크기순으로 놓으세요. 자료가 겹치거나 개수가 바뀌면 가운데 위치부터 다시 확인하세요.', 'Sort the values. When data sets are combined or resized, work out the middle positions again.', '先排序。合并资料或数据量改变时，重新确定中间位置。']
   };
-  const indices = ['title','close','q','all','miss','original','start','next','check','practice','askLabel','ask','fallback','my','submit','empty','yes','no','retry','hint','worked','done','wrong','blank','step','answer','nextQ','myReason','about','reset','past','own','separate','none','concept','approach','calculation','reading','time','skipped','could-not-start','cancel','list','prev','look','fig','noScene','cont','pause','desk','source','drawScene','stepOf','begin','fullStep','prior','askOpen','limit','noArt','more','answerArea','seeAbove'];
+  const indices = ['title','close','q','all','miss','original','start','next','check','practice','askLabel','ask','fallback','my','submit','empty','yes','no','retry','hint','worked','done','wrong','blank','step','answer','nextQ','myReason','about','reset','past','own','separate','none','concept','approach','calculation','reading','time','skipped','could-not-start','cancel','list','prev','look','fig','noScene','cont','pause','desk','source','drawScene','stepOf','begin','fullStep','prior','askOpen','limit','noArt','more','answerArea','seeAbove','back'];
   let pack=null, bank=null, id='', lang='ko', n=1, missedOnly=false, step=0, tab='ask', response='', showHint=false, showWork=false, feedback='', draft='', records={};
   // Continue-playback state. `animate` asks the next mount to draw the new step; `nonce` makes that mount a fresh player state.
   let playing=false, timer=0, animate=false, nonce=0, sceneShown=false, listExpanded=false;
@@ -72,14 +72,21 @@
   function numbers(rows=evidence()){return pack.items.map(q=>q.number).filter(i=>!missedOnly||rows.has(i));}
   function restore(){try{return JSON.parse(localStorage.getItem('gfield-reviewed-practice-v1:'+id))||{};}catch{return {};}}
   function save(){try{localStorage.setItem('gfield-reviewed-practice-v1:'+id,JSON.stringify(records));}catch{} updateProgress();}
+  // Item-specific practice is real only when the dedicated AMC 8 bank supplies this exact item and it is the entry in use.
+  function isDirect(no,p=pack?.paper){
+    if(!p||p.program!=='amc8'||!bank)return false;
+    const entry=window.GFIELDAMC8ReviewPractice?.forPaper(p.program,p.year,p.form)?.[no];
+    return Boolean(entry)&&bank[no]===entry;
+  }
   function updateProgress(){
     const e=$('tutor-report-progress'), rows=evidence(), language=document.documentElement.lang;
     e.hidden=!id||!rows.size||locked();if(e.hidden){e.textContent='';return;}
     const count=[...rows.keys()].filter(no=>records[no]===true).length;
-    const size=rows.size, direct=Boolean(pack?.paper?.program==='amc8'&&pack.authorship);
-    if(language.startsWith('en')) e.textContent=(direct?'Similar problems solved: ':'Concept practice solved: ')+count+' of '+size;
-    else if(language.startsWith('zh')) e.textContent=(direct?'同类题':'概念练习')+'已答对 '+count+' / '+size+' 道';
-    else e.textContent='오답·미응답의 '+(direct?'유사문제':'개념 연습')+' '+size+'개 중 '+count+'개 정답';
+    const size=rows.size, directCount=[...rows.keys()].filter(no=>isDirect(no)).length;
+    const kind=directCount===size?'direct':directCount===0?'concept':'mixed';
+    if(language.startsWith('en')) e.textContent=({direct:'Similar problems solved: ',concept:'Concept practice solved: ',mixed:'Practice solved: '})[kind]+count+' of '+size;
+    else if(language.startsWith('zh')) e.textContent=({direct:'同类题',concept:'概念练习',mixed:'练习'})[kind]+'已答对 '+count+' / '+size+' 道';
+    else e.textContent='오답·미응답의 '+({direct:'유사문제',concept:'개념 연습',mixed:'연습'})[kind]+' '+size+'개 중 '+count+'개 정답';
   }
   // Verified scene registries are loaded per paper, on demand, from the same origin.
   const motionBase=['motion-ink.js','motion-handwriting.js?v=20261204-28','study-process-player.js?v=20261204-2'];
@@ -195,7 +202,19 @@
     svg.setAttribute('viewBox',/^0 0 \d+ \d+$/.test(scene.render.viewBox||'')?scene.render.viewBox:'0 0 500 300');svg.setAttribute('role','img');svg.setAttribute('aria-label',t('fig')+' · '+labelQ(item.number));
     host.append(box);fig.append(host);return fig;
   }
-  function drawStage(item,v,visual,found,copy){
+  // True while the drawn figure carries the single practice button (the toolbar then omits its own).
+  let figurePractice=false;
+  const practiceText=(no=n)=>isDirect(no)?t('practice'):conceptCopy[lang].practice;
+  // One real button in its own small top-right row above the drawing, never over the strokes.
+  function addFigurePractice(fig,twin){
+    if(!twin||tab==='practice'||!fig.querySelector('.tutor-motion svg'))return false;
+    const row=el('div','tutor-figure-action'),b=button('practice',practiceText());
+    b.className='tutor-figure-practice';row.append(b);
+    fig.insertBefore(row,fig.querySelector('.tutor-motion'));
+    return true;
+  }
+  function drawStage(item,v,visual,found,copy,twin){
+    figurePractice=false;
     if(!stageEl)return false;
     const key=[id,item.number,lang].join(':');
     if(srcKey!==key){srcKey=key;srcHost=el('div','tutor-source-host');srcMounted=false;}
@@ -211,10 +230,10 @@
     }
     const art=el('div','tutor-art');let mounted=false;
     if(found?.scene){
-      if(visual){art.append(figure(found.scene,visual,item));mounted=true;}
+      if(visual){const fig=figure(found.scene,visual,item);art.append(fig);mounted=true;figurePractice=addFigurePractice(fig,twin);}
       else{
         const base=baseFigure(found.scene,item);
-        if(base)art.append(base);
+        if(base){art.append(base);figurePractice=addFigurePractice(base,twin);}
         // No base drawing: the single Begin button lives in the step row beside the explanation, not here.
         else{const empty=el('div','tutor-art-empty');empty.append(el('p','tutor-art-label',t('drawScene')+' · '+t('begin')));art.append(empty);}
       }
@@ -237,6 +256,12 @@
       ensureSource();
     }else if(b.dataset.action==='drawScene'){
       act('next',b);(board.querySelector('[data-action="next"]:not(:disabled)')||board).focus();
+    }else if(b.dataset.action==='practice'){
+      act('practice',b);
+      // Show and focus the practice surface (its return control) right away, also in the stacked portrait layout.
+      const target=board.querySelector('[data-action="askMode"]')||board;
+      target.focus({preventScroll:true});
+      (board.querySelector('.tutor-practice-bar')||target).scrollIntoView({block:'start',inline:'nearest'});
     }
   });
   function deskLink(item){
@@ -374,32 +399,31 @@
     const copy = conceptCopy[lang];
     const languageIndex = ['ko','en','zh-Hans'].indexOf(lang);
     const strategy = conceptHints[item.concept]?.[languageIndex] || copy.hints[item.domain] || copy.check;
-    const direct = pack.paper.program === 'amc8' && Boolean(pack.authorship);
+    const direct = isDirect(n);
     const visual = v ? Math.min(step, v.steps.length) : 0;
     const found = v ? sceneFor(n, v.steps.length) : null;
-    const mounted = drawStage(item, v, visual, found, copy);
+    const mounted = drawStage(item, v, visual, found, copy, twin);
     const practiceLabel = direct ? t('practice') : copy.practice;
     const row=rows.get(n);
     if(row){const proof=[t(row.reviewStatus)];if(row.reviewAnswer)proof.push(t('my')+' '+row.reviewAnswer);if(row.reviewReason&&row.reviewReason!=='none')proof.push(t('myReason')+' · '+t(row.reviewReason));board.append(el('p','tutor-observation',proof.join('  ·  ')));if(Object.hasOwn(guides[lang],row.reviewReason))board.append(el('p','tutor-guidance',guides[lang][row.reviewReason]));}
-    if (twin) {
-      const tabs=el('div','tutor-tabs');
-      for (const [action, label] of [['askMode',t('title')],['practice',practiceLabel]]) {
-        const b=button(action,label);
-        b.setAttribute('aria-pressed',String((tab==='ask')===(action==='askMode')));
-        tabs.append(b);
-      }
-      board.append(tabs);
-    }
-    if (tab==='ask' || !twin) {
-      // Default surface: one step control row and the current explanation only. Everything else sits in quiet disclosures.
-      const stage=v&&step>0?Math.min(step,v.steps.length):0;
+    // One toolbar: step controls plus a single practice entry in the solution, or a single return control in practice.
+    const stage=v&&step>0?Math.min(step,v.steps.length):0;
+    if (twin && tab==='practice') {
+      const moves=el('div','tutor-steps tutor-practice-bar');
+      moves.append(button('askMode',t('back')));
+      board.append(moves);
+    } else if (v || twin) {
+      const moves=el('div','tutor-steps');
       if(v){
-        const moves=el('div','tutor-steps');
         const prevB=button('prev',t('prev')),nextB=button('next',step<=0?t('begin'):t('next'));
         prevB.disabled=step<=0;nextB.disabled=step>=v.steps.length;
         moves.append(prevB,el('span','tutor-step-count',t('stepOf')+' '+stage+' / '+v.steps.length),nextB);
-        board.append(moves);
       }
+      if(twin&&!figurePractice){const p=button('practice',practiceLabel);p.className='tutor-practice-entry';moves.append(p);}
+      board.append(moves);
+    }
+    if (tab==='ask' || !twin) {
+      // Default surface: one step control row and the current explanation only. Everything else sits in quiet disclosures.
       if(stage){
         const card=el('div','tutor-current');
         // A board may carry its own short teacher explanation; the full authored sentence stays one disclosure away.
@@ -571,9 +595,11 @@
     if(e.target.name==='answer')draft=e.target.value;
     if(e.target.name==='originalAnswer')originalDraft=e.target.value;
   });
-  board.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||b.type==='submit')return;const a=b.dataset.action;act(a,b);if(a==='nextQ'){focusProblem();return;}const to=a==='continue'?'pausePlay':a==='pausePlay'?'continue':a,next=board.querySelector('[data-action="'+to+'"]:not(:disabled)')||(a==='continue'||a==='pausePlay'?board.querySelector('[data-action="prev"]:not(:disabled)'):null);(next||board).focus();});
+  board.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||b.type==='submit')return;const a=b.dataset.action;act(a,b);if(a==='nextQ'){focusProblem();return;}
+    if(a==='askMode'){const fp=stageEl?.querySelector('.tutor-figure-practice');if(fp){fp.focus({preventScroll:true});fp.scrollIntoView({block:'center',inline:'nearest'});return;}}
+    const to=a==='continue'?'pausePlay':a==='pausePlay'?'continue':a==='practice'?'askMode':a==='askMode'?'practice':a,next=board.querySelector('[data-action="'+to+'"]:not(:disabled)')||(a==='continue'||a==='pausePlay'?board.querySelector('[data-action="prev"]:not(:disabled)'):null);(next||board).focus();});
   board.addEventListener('submit',e=>{e.preventDefault();if(!pack||locked()){close();return;}
-    if(e.target.hasAttribute('data-ask')){const text=e.target.elements.question.value.trim();if(!text)return;folds.ask=true;act(intent(text));}
+    if(e.target.hasAttribute('data-ask')){const text=e.target.elements.question.value.trim();if(!text)return;folds.ask=true;act(intent(text));if(tab==='practice'){(board.querySelector('[data-action="askMode"]')||board).focus();return;}}
     else if(e.target.hasAttribute('data-original-answer')){
       originalDraft=e.target.elements.originalAnswer.value;
       const value=originalDraft.normalize('NFKC').trim();

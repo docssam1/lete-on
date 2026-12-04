@@ -73,3 +73,51 @@ test('standalone desk has a usable left rail when rotating a phone',async t=>{
   for(const width of [568,844]){await resize(p,{width,height:320});await leftOf(rail,sheet);await fits(p,'#study-board-window');}
   await rail.locator('[data-number="25"]').click();assert.equal(await rail.locator('[aria-current="true"]').getAttribute('data-number'),'25');assert.equal(await sheet.isVisible(),true);
 });
+function expectOnFigure(figure,selector,svg){
+  return figure.evaluate((f,{selector,svg})=>{
+    const button=f.querySelector(selector),drawing=f.querySelector(svg);
+    if(!button||!drawing)return false;
+    const b=button.getBoundingClientRect(),s=drawing.getBoundingClientRect();
+    return b.width>=44&&b.height>=44&&b.bottom<=s.top+2&&b.left>=f.getBoundingClientRect().left-1;
+  },{selector,svg});
+}
+for(const [locale,width,height] of [['ko',844,390],['en',390,844],['zh-Hans',1360,900]]){
+  test('on-board practice opens the matching exercise and restores ink in '+locale,async t=>{
+    const p=await pageFor(t);await resize(p,{width,height});
+    await p.goto(base+'/competition-paper-review.html?grade=7&program=amc8&year=2025&locale='+locale+'#amc8-2025-q6',{waitUntil:'domcontentloaded'});
+    const d=p.locator('#paper-tutor[open]'),f=d.locator('#tutor-stage .tutor-figure'),open=f.locator('[data-action=practice]'),back=d.locator('[data-action=askMode]');
+    await open.waitFor();assert.equal(await d.locator('[data-action=practice]:visible').count(),1);
+    await d.locator('[data-action=next]').click();await f.locator('[data-ink-step="1"]').waitFor();
+    assert.ok(await expectOnFigure(f,'[data-action=practice]','.tutor-motion svg'),'tap target on board, clear of ink');
+    const description=await d.locator('.tutor-current-text').innerText();
+    const exercise=await p.evaluate(l=>{const q=window.GFIELDAMC8ReviewPractice.forPaper('amc8',2025,'')[6];const span=document.createElement('span');window.GFIELDMathText.append(span,q.version[l].prompt,{preserveLanguage:true});return {prompt:span.textContent,answer:String(q.answer)};},locale);
+    await open.click();
+    assert.equal(await d.locator('.tutor-prompt').textContent(),exercise.prompt);
+    await back.waitFor();assert.ok(await back.evaluate(b=>document.activeElement===b));
+    const input=d.locator('.tutor-answer input');await input.fill(exercise.answer);await d.locator('.tutor-answer button[type=submit]').click();assert.equal(await input.isDisabled(),true);
+    await back.click();
+    assert.equal(await f.locator('.tutor-motion').getAttribute('data-stage'),'1');
+    assert.equal(await d.locator('.tutor-current-text').innerText(),description);
+    assert.equal(await d.locator('.tutor-numbers [aria-current=true]').getAttribute('data-number'),'6');
+    assert.ok(await open.evaluate(b=>document.activeElement===b));
+    await open.click();assert.equal(await input.inputValue(),exercise.answer);
+  });
+}
+for(const [year,number] of [[2023,7],[2024,6]]){
+  test('standalone ink has one practice action on the drawing and restores the worked step '+year,async t=>{
+    const p=await pageFor(t);await resize(p,{width:844,height:390});
+    await p.goto(base+'/prototypes/study-desk.html?board=review&program=amc8&year='+year+'&number='+number+'&explain=1&locale=ko',{waitUntil:'domcontentloaded'});
+    const d=p.locator('#study-board-window[open]'),f=d.locator('.sb-problem .sb-figure'),open=f.locator('[data-sb=twin]');
+    await open.waitFor();
+    const next=d.locator('[data-sb=workedNext]:visible,[data-sb=nextStep]:visible');await next.click();
+    const text=await d.locator('.sb-diagram-steps [aria-current=step]').innerText();
+    assert.equal(await d.locator('[data-sb=twin]:visible').count(),1);
+    assert.ok(await expectOnFigure(f,'[data-sb=twin]','svg[viewBox]:not(button svg)'));
+    await open.click();await d.locator('.sb-practice .sb-answer').waitFor();
+    assert.equal(new URL(p.url()).searchParams.get('number'),String(number));
+    assert.equal(new URL(p.url()).searchParams.get('practice'),'1');
+    await d.locator('[data-sb=original]').click();
+    assert.equal(await d.locator('.sb-diagram-steps [aria-current=step]').innerText(),text);
+    assert.equal(await d.locator('[data-sb=twin]:visible').count(),1);
+  });
+}
