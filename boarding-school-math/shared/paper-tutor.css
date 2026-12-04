@@ -1,0 +1,38 @@
+#paper-tutor {
+  --ink:#251c35;--faint:#f7f5f9;--accent:#50347b;--rule:#ddd7e3;
+  box-sizing:border-box;width:min(850px,96vw);max-width:96vw;max-height:90dvh;margin:auto;padding:0;
+  border:1px solid var(--rule);border-radius:14px;background:#fff;color:var(--ink);
+  box-shadow:0 20px 75px #23183233;font:inherit;overflow:auto;overscroll-behavior:contain;
+}
+#paper-tutor::backdrop{background:rgb(28 23 37 / .55)}
+#paper-tutor *{box-sizing:border-box}
+#paper-tutor button{min-height:42px;padding:7px 13px;border:1px solid var(--rule);background:white;color:var(--ink);border-radius:7px;font:inherit;line-height:1.35;cursor:pointer}
+#paper-tutor button:disabled{opacity:.52;cursor:default}
+#paper-tutor button:focus-visible,#paper-tutor input:focus-visible,#paper-tutor a:focus-visible{outline:3px solid #8c66ba;outline-offset:2px}
+#paper-tutor .tutor-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 23px;border-bottom:1px solid var(--rule)}
+.tutor-bar h2{margin:3px 0 0;font-size:1.25rem}.tutor-bar small,.tutor-kicker{font-size:.77rem;letter-spacing:.035em;color:var(--accent);font-weight:700}
+.tutor-layout{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:405px}
+#tutor-list{padding:20px 14px;background:var(--faint);border-right:1px solid var(--rule)}
+.tutor-filters,.tutor-chips,.tutor-tabs,.tutor-question,.tutor-answer{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+#paper-tutor .tutor-filters button{font-size:.78rem;padding:5px 7px}.tutor-numbers{margin-top:15px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#paper-tutor [aria-pressed=true],#paper-tutor [aria-current=true],#paper-tutor button[type=submit]{background:var(--accent);border-color:var(--accent);color:white}
+#paper-tutor .tutor-numbers button{position:relative;padding:0;min-width:0;font-variant-numeric:tabular-nums}
+#paper-tutor [data-done=true]::after{content:'✓';position:absolute;right:2px;top:0;color:#23704e;font-size:.62rem}
+#paper-tutor [data-status]::before{content:'';position:absolute;bottom:3px;left:50%;width:5px;height:5px;border-radius:50%;background:#a46730}
+#paper-tutor [aria-current=true]::after,#paper-tutor [aria-current=true]::before{color:white}
+#tutor-board{min-width:0;padding:23px 25px 27px;overflow-wrap:anywhere}
+#tutor-board h3{margin:4px 0 9px;font-size:clamp(1.2rem,3vw,1.65rem);line-height:1.4}
+#tutor-board p{margin:8px 0;line-height:1.65}.tutor-source{color:var(--accent);font-size:.85rem;text-underline-offset:3px}
+.tutor-observation{color:#714324;font-size:.85rem}.tutor-tabs{margin:20px 0 15px;padding-top:14px;border-top:1px solid var(--rule)}
+#paper-tutor .tutor-chips button,#paper-tutor .tutor-tabs button{font-size:.9rem}
+#paper-tutor input{min-height:44px;padding:8px 10px;border:1px solid #a99eb5;border-radius:6px;min-width:0;color:var(--ink);background:white;font:inherit}
+.tutor-question input{flex:1 1 10em}.tutor-question{margin-bottom:11px}
+.tutor-answer{align-items:flex-end;margin:15px 0 6px}.tutor-answer label{display:grid;gap:4px;font-size:.88rem}.tutor-answer input{width:9em;max-width:100%}
+.tutor-reply{padding:11px 15px;background:#f5f2f8;border-inline-start:3px solid #a68ac2;margin:13px 0;line-height:1.65}.tutor-reply ol{padding-inline-start:1.5em;margin:.3em 0}.tutor-reply li+li{margin-top:7px}.tutor-key{display:block;margin-top:8px}
+#paper-tutor .tutor-text{background:transparent;border:0;text-decoration:underline;color:var(--accent)}
+.tutor-complete{color:#256245;font-weight:700}.tutor-note{display:block;margin-top:12px;color:#554d60}.tutor-next{margin-top:15px}
+@media(max-width:650px){#paper-tutor{width:96vw;max-height:94dvh}.tutor-layout{display:block}.tutor-numbers{grid-template-columns:repeat(auto-fit,minmax(39px,1fr));gap:4px;margin-top:8px}#tutor-list{padding:10px 14px;border-right:0;border-bottom:1px solid var(--rule)}#tutor-board{padding:16px}.tutor-bar h2{font-size:1.1rem}#paper-tutor .tutor-bar{padding:12px 16px}}
+@media print{#paper-tutor,#paper-tutor-open,[data-open-tutor]{display:none!important}}
+
+.tutor-bar-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:flex-end}
+#tutor-language{min-height:42px;max-width:100%;border:1px solid var(--rule);border-radius:7px;padding:6px;color:var(--ink);background:#fff;font:inherit}

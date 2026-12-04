@@ -4259,9 +4259,9 @@ window.GFIELDContentTranslations = {
     "Practice the marked areas with GFIELD practice problems.",
     "通过 GFIELD 练习题练习标记区域。"
   ],
-  "__GFIELD_0__ AMC 8 · __GFIELD_1__. __GFIELD_2__ 원문·정답·해설은 원본 제공처에서 확인해 주세요.": [
-    "__GFIELD_0__ AMC 8 · __GFIELD_1__. __GFIELD_2__ Please check the original text, answer, and explanation at the original source.",
-    "__GFIELD_0__ AMC 8 · __GFIELD_1__。 __GFIELD_2__ 请查看原始来源的原文、答案和解释。"
+  "__GFIELD_0__ AMC 8 · __GFIELD_1__. __GFIELD_2__ 원문·정답·해설은 해당 회차 화면에서 확인해 주세요.": [
+    "__GFIELD_0__ AMC 8 · __GFIELD_1__. __GFIELD_2__ Review the original questions, answers and solutions on the paper page.",
+    "__GFIELD_0__ AMC 8 · __GFIELD_1__。 __GFIELD_2__ 请在对应场次页面查看原题、答案和解析。"
   ],
   "지필드 모의고사 다시 보기: __GFIELD_0__": [
     "Replay GFIELD Mock Test: __GFIELD_0__",
@@ -17271,13 +17271,13 @@ window.GFIELDContentTranslations = {
     "Watch online episode ↗",
     "在线观看剧集 ↗"
   ],
-  "문항과 해설은 MAA 허가를 받은 LIVE 기출 아카이브에서 제공합니다.": [
-    "Questions and explanations are provided by the MAA-licensed LIVE past exam archive.",
-    "问题和解释由 MAA 许可的 LIVE 过去考试档案提供。"
+  "문항과 해설은 해당 회차 화면에서 확인할 수 있어요.": [
+    "Questions and solutions are available on the selected paper page.",
+    "题目和解析可在所选场次页面查看。"
   ],
-  "원문·답안·풀이는 권한을 가진 원본 제공처에서 열립니다. G·MAP은 파일이나 기출 문항을 복사해 배포하지 않습니다.": [
-    "The original text, answers, and explanations are provided by the source with the authority to provide the original text. G·MAP does not copy and distribute files or past questions.",
-    "原文、答案、解释均由有权提供原文的来源提供。 G·MAP 不会复制和分发文件或过去的问题。"
+  "문항·답안·풀이는 해당 회차 화면에서 확인할 수 있어요.": [
+    "Questions, answers and solutions are available on the selected paper page.",
+    "题目、答案和解析可在所选场次页面查看。"
   ],
   "문제지 메모": [
     "question paper notes",
@@ -17771,9 +17771,9 @@ window.GFIELDContentTranslations = {
     "Continuing from this review of the original",
     "继续对原著的评论"
   ],
-  "원본 문항은 표시된 연도 페이지에서 다시 볼 수 있어요. 원문과 해설은 원본 제공처에서 확인해 주세요.": [
-    "The original questions can be viewed again on the indicated year page. Please check the original text and commentary at the original source.",
-    "可以在指定的年份页面上再次查看原始问题。请在原文出处查看原文和评论。"
+  "원문 문항은 해당 연도 회차에서 확인할 수 있어요. 해설을 보며 이어서 연습하세요.": [
+    "Review the original questions for that year, then continue practising with the solutions.",
+    "可查看该年份的原题，再结合解析继续练习。"
   ],
   "원본 결과로 돌아가기 →": [
     "Return to original results →",
@@ -18911,9 +18911,9 @@ window.GFIELDContentTranslations = {
     "Open original file",
     "打开原始文件"
   ],
-  "원본 제공처의 시험지를 그대로 보여 줍니다. 원문 언어와 쪽 구성을 유지하며 파일을 따로 보관하지 않습니다.": [
-    "The paper loads directly from its source, preserving its original language and page layout. We do not keep a separate copy.",
-    "试卷直接从原始来源加载，保留原文语言和页面排版，不另行保存副本。"
+  "시험지는 원문 언어와 쪽 구성을 유지해 표시합니다.": [
+    "The paper keeps its original language and page layout.",
+    "试卷保留原文语言和页面排版。"
   ],
   "시험지를 펼쳐 화면에서 읽거나 인쇄하세요. 답안 입력 후 공개 정답표와 대조하고 해설을 확인할 수 있어요.": [
     "Open the paper to read or print it. After entering your answers, check them against the published key and review the solutions.",
@@ -18959,9 +18959,9 @@ window.GFIELDContentTranslations = {
     "Read paper",
     "阅读试卷"
   ],
-  "원본 제공처에서 열기": [
-    "Open at source",
-    "在原始来源打开"
+  "시험지 새 탭에서 열기": [
+    "Open paper in a new tab",
+    "在新标签页打开试卷"
   ],
   "다시 불러오기": [
     "Reload paper",
@@ -19031,17 +19031,17 @@ window.GFIELDContentTranslations = {
     "Original language and page layout are preserved.",
     "保留原文语言和页面排版。"
   ],
-  "이 쪽을 표시하지 못했어요. 다시 불러오거나 원본 제공처에서 열어 주세요.": [
-    "This page could not be displayed. Reload it or open it at the source.",
-    "无法显示此页。请重新加载，或在原始来源打开。"
+  "이 쪽을 표시하지 못했어요. 다시 불러오거나 새 탭에서 열어 주세요.": [
+    "This page could not be displayed. Reload it or open it in a new tab.",
+    "无法显示此页。请重新加载，或在新标签页打开。"
   ],
   "시험지를 불러오는 중이에요.": [
     "Loading the paper.",
     "正在加载试卷。"
   ],
-  "시험지를 불러오지 못했어요. 다시 시도하거나 원본 제공처에서 열어 주세요.": [
-    "The paper could not be loaded. Try again or open it at the source.",
-    "无法加载试卷。请重试，或在原始来源打开。"
+  "시험지를 불러오지 못했어요. 다시 불러오거나 새 탭에서 열어 주세요.": [
+    "The paper could not be loaded. Reload it or open it in a new tab.",
+    "无法加载试卷。请重新加载，或在新标签页打开。"
   ],
   "쪽 번호를 확인해 주세요. 시험지 범위 안에서 입력하세요.": [
     "Check the page numbers. Use pages within this paper.",
@@ -19055,9 +19055,9 @@ window.GFIELDContentTranslations = {
     "Check the printer and page layout in the print dialog.",
     "请在打印窗口中确认打印机与页面设置。"
   ],
-  "인쇄를 준비하지 못했어요. 다시 시도하거나 원본 제공처에서 인쇄해 주세요.": [
-    "Printing could not be prepared. Try again or print at the source.",
-    "无法准备打印。请重试，或在原始来源打印。"
+  "인쇄를 준비하지 못했어요. 다시 시도해 주세요.": [
+    "Printing could not be prepared. Try again.",
+    "无法准备打印，请重试。"
   ],
   "임시 답안을 지웠어요.": [
     "Temporary answers cleared.",

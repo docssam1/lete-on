@@ -82,3 +82,39 @@ body:is(.page-home, .page-international) {
   .entry-boarding .entry-cover-copy { display: block; }
   .entry-boarding .entry-action { margin-top: 14px; }
 }
+
+/* Contest choices are working shortcuts. Keep them compact, legible and reorderable. */
+.entry-papers ul.entry-paper-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; border: 0; }
+.entry-papers .entry-paper-grid > li { min-width: 0; border: 0; cursor: grab; }
+.entry-program-card { --entry-card-accent: #60418f; position: relative; display: flex; min-height: 174px; flex-direction: column; border: 1px solid #ded7e8; border-top: 3px solid var(--entry-card-accent); border-radius: 11px; background: linear-gradient(155deg,#fff 55%,#fcfaff); box-shadow: 0 1px 2px rgba(39,23,58,.035); transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease; }
+.entry-paper-grid > [data-entry-paper-item="aime"] .entry-program-card { --entry-card-accent: #8062a7; }
+.entry-paper-grid > [data-entry-paper-item="sasmo"] .entry-program-card { --entry-card-accent: #a086bd; }
+.entry-paper-grid > [data-entry-paper-item="kangaroo"] .entry-program-card { --entry-card-accent: #b394c8; }
+.entry-program-card:hover { border-color: #aa98bd; box-shadow: 0 5px 16px rgba(48,33,72,.09); transform: translateY(-1px); }
+.entry-card-grip { position: absolute; top: 8px; right: 10px; display: block; width: 16px; height: 16px; color: #81778c; cursor: grab; user-select: none; }
+.entry-card-grip svg { display: block; width: 16px; height: 16px; fill: currentColor; }
+.entry-paper-grid > li.is-dragging .entry-program-card { border-color: var(--entry-plum); box-shadow: 0 9px 24px rgba(48,33,72,.18); opacity: .72; cursor: grabbing; }
+.program-entry .entry-papers .entry-paper { display: flex; min-height: 0; flex: 1; flex-direction: column; align-items: stretch; gap: 9px; padding: 20px 14px 12px; border-radius: 6px 6px 0 0; }
+.entry-paper-heading { display: flex; min-width: 0; align-items: baseline; gap: 8px; padding-right: 22px; }
+.entry-paper-heading h3 { min-width: 0; font-family: "Iowan Old Style", Georgia, serif; font-size: clamp(18px, 1.5vw, 22px); }
+.entry-paper-heading > span { color: var(--entry-muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.entry-paper p { min-height: 40px; font-size: 13px; }
+.entry-paper .entry-card-action { display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; margin-top: auto; padding: 8px 11px; border: 1px solid #e4d9ef; border-radius: 7px; background: linear-gradient(180deg,#f8f4fc,#f0e9f7); box-shadow: inset 0 1px rgba(255,255,255,.9), 0 1px 2px rgba(43,25,66,.05); color: var(--entry-plum); font-size: 13px; font-weight: 720; transition: background 140ms ease, transform 140ms ease, box-shadow 140ms ease; }
+.entry-paper:hover .entry-card-action { background: linear-gradient(180deg,#f2eafa,#e9def3); box-shadow: inset 0 1px rgba(255,255,255,.85), 0 2px 5px rgba(43,25,66,.09); transform: translateY(-1px); }
+.entry-card-action::after { width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; content: ""; transform: rotate(45deg); }
+.entry-card-controls { display: flex; justify-content: flex-end; gap: 8px; padding: 0 10px 10px; }
+.entry-card-controls button { min-width: 44px; min-height: 44px; flex: 0 0 44px; padding: 4px; border: 1px solid #ded7e8; border-radius: 9px; background: linear-gradient(180deg,#fff,#f7f3fa); box-shadow: inset 0 1px rgba(255,255,255,.95), 0 1px 2px rgba(43,25,66,.05); color: #44345c; font: inherit; font-size: 18px; font-weight: 650; cursor: pointer; transition: background 140ms ease, box-shadow 140ms ease, transform 140ms ease; }
+.entry-card-controls button:hover:not(:disabled) { border-color: #ad98c4; background: linear-gradient(180deg,#faf7fd,#eee7f5); box-shadow: inset 0 1px rgba(255,255,255,.95), 0 2px 5px rgba(43,25,66,.1); transform: translateY(-1px); }
+.entry-card-controls button:disabled { color: #aaa2b2; background: #f7f6f8; cursor: default; }
+.entry-card-controls button:focus-visible { outline: 3px solid #7145a6; outline-offset: 2px; }
+.entry-card-controls button:active:not(:disabled) { transform: translateY(0); box-shadow: inset 0 1px 3px rgba(43,25,66,.12); }
+.entry-paper-order-hint { margin: 8px 0 0; color: var(--entry-muted); font-size: 12px; line-height: 1.5; }
+@media (max-width: 520px) {
+  .entry-papers ul.entry-paper-grid { grid-template-columns: minmax(0,1fr); gap: 9px; }
+  .entry-program-card { min-height: 160px; }
+  .program-entry .entry-papers .entry-paper { padding: 18px 14px 10px; }
+  .entry-paper p { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entry-program-card, .entry-paper .entry-card-action, .entry-card-controls button { transition: none; }
+}

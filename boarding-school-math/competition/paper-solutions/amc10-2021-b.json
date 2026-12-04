@@ -1,0 +1,923 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc10",
+    "year": 2021,
+    "form": "B"
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "D",
+      "result": "19",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/1",
+      "versions": {
+        "ko": {
+          "title": "절댓값 부등식을 수직선에서 해석하기",
+          "steps": [
+            "3π는 9와 10 사이에 있어. 따라서 원점에서 거리가 3π보다 작은 정수는 −9부터 9까지야.",
+            "음의 정수 9개, 양의 정수 9개, 0을 더하면 모두 19개야."
+          ],
+          "check": "부등호를 ≤로 바꿔도 정수의 개수가 같은 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Count the integers on the number line",
+          "steps": [
+            "Since 9 < 3π < 10, the integers within distance 3π of zero run from −9 to 9.",
+            "There are nine negative integers, nine positive integers and zero, for a total of 19."
+          ],
+          "check": "Would changing < to ≤ alter the integer count? Explain."
+        },
+        "zh-Hans": {
+          "title": "在数轴上数出满足绝对值不等式的整数",
+          "steps": [
+            "因为 9 < 3π < 10，到0的距离小于 3π 的整数从 −9 到9。",
+            "负整数9个，正整数9个，再加上0，共19个。"
+          ],
+          "check": "将 < 改为 ≤，整数个数会变化吗？说明理由。"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "D",
+      "result": "4√3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/2",
+      "versions": {
+        "ko": {
+          "title": "제곱의 제곱근을 절댓값으로 나타내기",
+          "steps": [
+            "√(u²) = |u|이므로 각 제곱근 안의 식의 부호를 확인하자.",
+            "(2√3)² = 12 > 9 = 3²이므로 2√3 > 3이야. 따라서 첫째 항은 2√3 − 3, 둘째 항은 3 + 2√3이야.",
+            "두 항을 더하면 3이 서로 없어져 4√3이 돼."
+          ],
+          "check": "첫째 항을 3 − 2√3으로 두면 제곱근의 어떤 성질에 어긋나는지 말해 봐."
+        },
+        "en": {
+          "title": "Turn square roots of squares into absolute values",
+          "steps": [
+            "Use √(u²) = |u| and check the signs of the squared expressions.",
+            "Both 2√3 and 3 are positive, and their squares are 12 and 9. Thus 2√3 > 3. The two terms are 2√3 − 3 and 3 + 2√3.",
+            "Adding cancels the constant terms and leaves 4√3."
+          ],
+          "check": "Why cannot the first square root equal 3 − 2√3?"
+        },
+        "zh-Hans": {
+          "title": "把平方的平方根写成绝对值",
+          "steps": [
+            "由 √(u²) = |u|，先判断括号内两个数的符号。",
+            "2√3 和3都为正，平方分别为12和9，所以 2√3 > 3。两个根式分别化为 2√3 − 3 和 3 + 2√3。",
+            "相加时常数项抵消，结果是 4√3。"
+          ],
+          "check": "说明第一个平方根为什么不能等于 3 − 2√3。"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "C",
+      "result": "8",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/3",
+      "versions": {
+        "ko": {
+          "title": "두 학년의 토론팀 인원수를 같게 놓기",
+          "steps": [
+            "11학년 학생이 j명이라면 12학년 학생은 28 − j명이야. 토론팀에 들어간 11학년은 j/4명이고 12학년은 (28 − j)/10명이야.",
+            "두 수가 같으므로 10j = 4(28 − j), 따라서 14j = 112야.",
+            "따라서 전체 프로그램의 11학년 학생은 8명이야."
+          ],
+          "check": "토론팀에 들어간 두 학년의 인원수를 각각 확인해 봐."
+        },
+        "en": {
+          "title": "Equate the two grades’ debate-team counts",
+          "steps": [
+            "Let j be the number of juniors, so there are 28 − j seniors. The corresponding debate-team counts are j/4 and (28 − j)/10.",
+            "Equating them gives 10j = 4(28 − j), hence 14j = 112.",
+            "Therefore the programme has eight juniors."
+          ],
+          "check": "Check both debate-team counts with eight juniors."
+        },
+        "zh-Hans": {
+          "title": "令两个年级的辩论队人数相等",
+          "steps": [
+            "设十一年级有 j 人，则十二年级有 28 − j 人。两个年级加入辩论队的人数分别是 j/4 和 (28 − j)/10。",
+            "两者相等，所以 10j = 4(28 − j)，得 14j = 112。",
+            "因此项目中有8名十一年级学生。"
+          ],
+          "check": "代入8人，分别求两个年级加入辩论队的人数。"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "B",
+      "result": "32",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/4",
+      "versions": {
+        "ko": {
+          "title": "파란 셔츠끼리 짝지은 뒤 남은 색 세기",
+          "steps": [
+            "파란 셔츠끼리의 23쌍에는 파란 셔츠 46명이 있어. 파란 셔츠 57명 중 남은 11명은 각각 노란 셔츠와 짝을 이뤄.",
+            "노란 셔츠 75명 중 11명을 빼면 64명이 남아. 이들은 둘씩 짝을 이루므로 노란 셔츠끼리의 쌍은 64 ÷ 2 = 32쌍이야."
+          ],
+          "check": "세 종류의 쌍을 더해 전체 66쌍이 되는지 확인해 봐."
+        },
+        "en": {
+          "title": "Count unmatched shirts after the blue-blue pairs",
+          "steps": [
+            "The 23 blue-blue pairs use 46 of the 57 blue shirts. Each of the 11 remaining blue shirts must pair with a yellow shirt.",
+            "That leaves 75 − 11 = 64 yellow shirts for yellow-yellow pairs. They make 64 ÷ 2 = 32 pairs."
+          ],
+          "check": "Add the three types of pairs to check that there are 66 in all."
+        },
+        "zh-Hans": {
+          "title": "先数蓝蓝配对，再数剩下的人",
+          "steps": [
+            "23个蓝蓝组合用掉57名蓝衣学生中的46名，余下11名蓝衣学生必须各与一名黄衣学生配对。",
+            "黄衣学生余下 75 − 11 = 64 名，可组成 64 ÷ 2 = 32 个黄黄组合。"
+          ],
+          "check": "把三类组合相加，检查总数是否为66。"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "B",
+      "result": "22",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/5",
+      "versions": {
+        "ko": {
+          "title": "한 자리인 인수의 쌍 고르기",
+          "steps": [
+            "곱이 30이고 두 수가 모두 한 자리인 쌍은 5와 6뿐이야.",
+            "곱이 24인 한 자리 수의 쌍은 3과 8, 또는 4와 6이야. 모든 나이가 서로 달라야 하므로 이미 사용한 6이 들어 있는 쌍은 제외해.",
+            "네 나이의 합은 5 + 6 + 3 + 8 = 22야."
+          ],
+          "check": "곱이 24인 다른 약수 쌍이 한 자리 조건을 만족하지 않는지 확인해 봐."
+        },
+        "en": {
+          "title": "Choose pairs of one-digit factors",
+          "steps": [
+            "The only pair of one-digit factors with product 30 is 5 and 6.",
+            "The one-digit factor pairs of 24 are 3 and 8, or 4 and 6. All ages are distinct, so the pair using 6 again is excluded.",
+            "The four ages sum to 5 + 6 + 3 + 8 = 22."
+          ],
+          "check": "List all factor pairs of 24 to check the single-digit condition."
+        },
+        "zh-Hans": {
+          "title": "选择两个数都是一位数的因数对",
+          "steps": [
+            "乘积为30且两个因数都是一位数的组合只有5和6。",
+            "24的一位数因数对是3和8，或4和6。四个年龄互不相同，所以不能再用6。",
+            "四个年龄的和为 5 + 6 + 3 + 8 = 22。"
+          ],
+          "check": "列出24的所有因数对，再检查哪些符合一位数条件。"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "C",
+      "result": "76",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/6",
+      "versions": {
+        "ko": {
+          "title": "학생 수의 비를 반영한 평균 구하기",
+          "steps": [
+            "오전 반과 오후 반의 인원수가 3 : 4이므로 오전 반 3명, 오후 반 4명을 한 묶음으로 생각하자.",
+            "묶음당 평균을 계산하는 데 필요한 점수 합은 3 × 84 + 4 × 70 = 532야.",
+            "이 합을 일곱 명으로 나누면 전체 평균은 532 ÷ 7 = 76이야."
+          ],
+          "check": "84와 70의 단순 평균을 쓰면 실제 평균과 달라지는 이유를 말해 봐."
+        },
+        "en": {
+          "title": "Weight each mean by the class size",
+          "steps": [
+            "The class sizes are in the ratio 3 : 4. Use three shares for the morning class and four for the afternoon class.",
+            "The weighted total for those seven shares is 3 × 84 + 4 × 70 = 532.",
+            "Dividing by seven gives a combined mean of 76."
+          ],
+          "check": "Explain why the ordinary average of 84 and 70 gives a different result."
+        },
+        "zh-Hans": {
+          "title": "按班级人数给平均分加权",
+          "steps": [
+            "上午班和下午班的人数比为 3 : 4。将上午班看作三份，下午班看作四份。",
+            "七份对应的加权总分为 3 × 84 + 4 × 70 = 532。",
+            "用总分除以7，得到总平均分76。"
+          ],
+          "check": "说明直接求84与70的平均数为什么不同。"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "D",
+      "result": "65π",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/7",
+      "versions": {
+        "ko": {
+          "title": "같은 쪽에 겹친 원에서 바깥 부분만 계산하기",
+          "steps": [
+            "접선의 같은 쪽에 있는 원은 A에서 만나며 반지름이 큰 원이 작은 원을 포함해. 그 쪽에서 한 원에만 속하는 넓이는 가장 큰 원과 두 번째로 큰 원의 넓이 차야.",
+            "반지름 7과 5인 원이 같은 쪽이면 그 쪽의 넓이는 (49 − 25)π이고, 반대쪽의 넓이는 최대 9π야.",
+            "두 큰 원이 반대쪽에 있으면 49π + 25π에서, 각 쪽의 두 번째 원이 만드는 겹침을 빼야 해. 반지름 3인 원 때문에 최소 9π는 빠져.",
+            "반지름 7인 원을 한쪽에만 두고 나머지를 반대쪽에 두면 9π만 빠져. 최댓값은 65π야."
+          ],
+          "check": "반지름 3과 1인 원을 서로 다른 쪽에 놓으면 얼마를 빼게 되는지 계산해 봐."
+        },
+        "en": {
+          "title": "Keep only the outer part of the nested circles",
+          "steps": [
+            "Circles on one side touch at A and are nested in order of radius. The contribution from that side is the largest area less the second-largest area, if there is a second circle.",
+            "If radii 7 and 5 are on the same side, that side contributes (49 − 25)π, and the other side contributes at most 9π.",
+            "If the two large circles are on opposite sides, start from 49π + 25π and subtract the second-largest area on each side. The circle of radius 3 requires at least 9π to be subtracted.",
+            "Putting the radius-7 circle alone on one side attains that lower deduction. The maximum area is 65π."
+          ],
+          "check": "Find how much is subtracted if radius 3 and radius 1 are on different sides."
+        },
+        "zh-Hans": {
+          "title": "在同侧相互包含的圆中保留最外部分",
+          "steps": [
+            "同侧的圆都在 A 点相切，较大的圆包含较小的圆。该侧恰好落在一圆内的面积是最大圆的面积减去第二大圆的面积。",
+            "若半径7和5的圆同侧，该侧贡献 (49 − 25)π，另一侧最多贡献 9π。",
+            "若两个大圆分在两侧，从 49π + 25π 中扣除各侧第二大圆的面积。半径3的圆使扣除量至少为 9π。",
+            "让半径7的圆单独在一侧，其余在另一侧，就只扣除 9π，最大面积为 65π。"
+          ],
+          "check": "如果半径3与半径1的圆分开两侧，一共要扣除多少面积？"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "A",
+      "result": "367",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/8",
+      "versions": {
+        "ko": {
+          "title": "나선의 마지막 두 겹에서 둘째 줄 읽기",
+          "steps": [
+            "한 겹씩 끝날 때마다 그때까지 만든 정사각형의 오른쪽 위 모서리에 홀수의 제곱이 놓여. 13 × 13 부분은 169에서 끝나고 15 × 15 전체는 225에서 끝나.",
+            "위에서 둘째 줄의 가운데 13칸은 13 × 13 정사각형의 맨 위 줄이야. 오른쪽 끝이 169이고 왼쪽 끝은 169 − 12 = 157이야.",
+            "이 줄의 오른쪽 바깥 한 칸은 169 다음 수 170이야. 왼쪽 바깥 한 칸은 225에서 위쪽 가장자리를 14칸 거슬러 간 뒤 한 칸 아래이므로 225 − 14 − 1 = 210이야.",
+            "가장 작은 157과 가장 큰 210의 합은 367이야."
+          ],
+          "check": "그림 속 5 × 5 정사각형의 맨 위 줄에도 같은 방법을 적용해 봐."
+        },
+        "en": {
+          "title": "Read the second row from the last two turns of the spiral",
+          "steps": [
+            "Each completed square ends at its upper-right corner with an odd square number. The 13 × 13 square ends at 169 and the full 15 × 15 square ends at 225.",
+            "The central 13 entries of the second row make the top of the 13 × 13 square. The right end is 169 and the left end is 169 − 12 = 157.",
+            "The outer right entry follows 169 and is 170. From 225, go back 14 steps along the top edge and one down to reach the outer left entry, 225 − 14 − 1 = 210.",
+            "The least and greatest entries sum to 157 + 210 = 367."
+          ],
+          "check": "Apply the same rule to the top of the 5 × 5 square in the diagram."
+        },
+        "zh-Hans": {
+          "title": "利用螺旋的最后两层找出第二行的数",
+          "steps": [
+            "每一层完成后，正方形右上角是一个奇数的平方。13 × 13 的正方形在169处结束，整个 15 × 15 的正方形在225处结束。",
+            "从上数第二行中间的13个数是 13 × 13 正方形的最上行。最右为169，最左为 169 − 12 = 157。",
+            "外侧最右一格是169的下一个数170。从225沿最上行倒退14格，再向下一格，得到外侧最左一格 225 − 14 − 1 = 210。",
+            "最小数与最大数的和为 157 + 210 = 367。"
+          ],
+          "check": "把同样的方法用于图中 5 × 5 正方形的最上行。"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "D",
+      "result": "7",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/9",
+      "versions": {
+        "ko": {
+          "title": "두 도형 변환을 거꾸로 적용하기",
+          "steps": [
+            "y = −x에 대한 대칭이동은 (x, y)를 (−y, −x)로 보내. 마지막 점 (−6, 3)에 다시 적용하면 회전 직후의 점 (−3, 6)을 얻어.",
+            "회전 중심 (1, 5)에서 보면 이 점의 상대좌표는 (−4, 1)이야. 원래 반시계 방향 90° 회전을 되돌리려면 이 벡터를 시계 방향 90° 돌려 (1, 4)를 얻어.",
+            "중심 좌표를 다시 더하면 P = (2, 9)야. 따라서 b − a = 9 − 2 = 7이야."
+          ],
+          "check": "P에서 출발해 반시계 방향 회전과 대칭이동을 순서대로 적용하여 확인해 봐."
+        },
+        "en": {
+          "title": "Undo the two transformations in reverse order",
+          "steps": [
+            "Reflection in y = −x maps (x, y) to (−y, −x). Reflecting the final point (−6, 3) recovers the point (−3, 6) just after the rotation.",
+            "Its displacement from (1, 5) is (−4, 1). Undo the 90° anticlockwise rotation by rotating that displacement 90° clockwise to (1, 4).",
+            "Adding the rotation centre gives P = (2, 9), so b − a = 9 − 2 = 7."
+          ],
+          "check": "Start from P and check the answer by doing the original rotation and reflection."
+        },
+        "zh-Hans": {
+          "title": "按相反的顺序还原两次变换",
+          "steps": [
+            "关于 y = −x 对称时，(x, y) 变成 (−y, −x)。把最终点 (−6, 3) 再对称一次，得旋转后的点 (−3, 6)。",
+            "它相对于旋转中心 (1, 5) 的位移是 (−4, 1)。顺时针旋转90°来还原原来的逆时针旋转，得到位移 (1, 4)。",
+            "加回旋转中心的坐标，得 P = (2, 9)，所以 b − a = 9 − 2 = 7。"
+          ],
+          "check": "从 P 出发，按题给顺序旋转再对称，检验结果。"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "A",
+      "result": "1.5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/10",
+      "versions": {
+        "ko": {
+          "title": "부피가 같은 원뿔과 원기둥의 물 높이 비교하기",
+          "steps": [
+            "원뿔에 담긴 물의 부피는 π × 12² × 18 ÷ 3이야.",
+            "높이가 h인 원기둥 부분의 부피는 π × 24² × h야. 물의 부피가 같으므로 두 식을 같게 놓자.",
+            "반지름이 두 배일 때 밑면의 넓이는 네 배야. 따라서 h = 18 ÷ (3 × 4) = 1.5 cm야."
+          ],
+          "check": "원기둥 반지름도 12 cm였다면 물의 높이가 얼마인지 구해 봐."
+        },
+        "en": {
+          "title": "Equate the water volumes in the cone and cylinder",
+          "steps": [
+            "The full cone holds volume π × 12² × 18 ÷ 3.",
+            "Water of depth h in the cylinder has volume π × 24² × h. The transferred water has the same volume.",
+            "The cylinder has twice the radius, so its base area is four times as large. Thus h = 18 ÷ (3 × 4) = 1.5 cm."
+          ],
+          "check": "Find the depth if the cylinder radius were 12 cm as well."
+        },
+        "zh-Hans": {
+          "title": "用相同的水体积求圆柱中的水深",
+          "steps": [
+            "圆锥内水的体积是 π × 12² × 18 ÷ 3。",
+            "水深为 h 时，圆柱内水的体积为 π × 24² × h。倒水前后体积相同。",
+            "底面半径变为两倍，底面积变为四倍。因此 h = 18 ÷ (3 × 4) = 1.5 厘米。"
+          ],
+          "check": "若圆柱的半径也是12厘米，水深是多少？"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "D",
+      "result": "60",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/11",
+      "versions": {
+        "ko": {
+          "title": "안쪽 조각 수와 테두리 조각 수를 인수분해로 비교하기",
+          "steps": [
+            "브라우니가 m줄 n칸으로 나뉜다고 하자. 안쪽에는 (m − 2)(n − 2)개가 있고, 전체는 mn개야.",
+            "안쪽과 테두리의 수가 같으므로 안쪽 수의 두 배가 전체 수야. 2(m − 2)(n − 2) = mn을 정리하면 (m − 4)(n − 4) = 8이야.",
+            "m, n은 적어도 3이고 두 인수의 곱이 8이므로 인수는 모두 양수여야 해. 인수의 쌍은 1과 8, 또는 2와 4야.",
+            "따라서 가능한 직사각형은 5 × 12와 6 × 8이야. 가장 많은 조각은 60개야."
+          ],
+          "check": "5 × 12에서 안쪽 조각과 테두리 조각이 각각 30개인지 확인해 봐."
+        },
+        "en": {
+          "title": "Factor the condition that interior and border counts agree",
+          "steps": [
+            "Let the grid have m rows and n columns. The interior has (m − 2)(n − 2) pieces, out of mn pieces in total.",
+            "Equal interior and border counts mean that the total is twice the interior count. Rearranging 2(m − 2)(n − 2) = mn gives (m − 4)(n − 4) = 8.",
+            "Both dimensions are at least 3. The two factors must be positive to have product 8, so their unordered pairs are 1 and 8, or 2 and 4.",
+            "The grids are therefore 5 × 12 and 6 × 8. The larger yield is 60 pieces."
+          ],
+          "check": "Check that the 5 × 12 grid has 30 pieces of each kind."
+        },
+        "zh-Hans": {
+          "title": "因式分解内部块数与边缘块数相等的条件",
+          "steps": [
+            "设蛋糕分成 m 行 n 列。里面有 (m − 2)(n − 2) 块，总共有 mn 块。",
+            "内部与边缘的块数相等，所以总块数是内部块数的两倍。整理 2(m − 2)(n − 2) = mn，得 (m − 4)(n − 4) = 8。",
+            "m、n 都至少为3。要使两个因数的乘积为8，它们必须为正。可取1和8，或2和4。",
+            "因此格子是 5 × 12 或 6 × 8。最多可分成60块。"
+          ],
+          "check": "检查 5 × 12 的分法中，内部和边缘是否各为30块。"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "C",
+      "result": "1 : 14",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/12",
+      "versions": {
+        "ko": {
+          "title": "짝수 약수의 2의 거듭제곱을 분리하기",
+          "steps": [
+            "34 두 개와 270에서 2가 한 번씩 나오고 63은 홀수야. 따라서 N = 2³M으로 쓰면 M은 홀수야.",
+            "M의 약수를 d라 하면 N의 대응하는 네 약수는 d, 2d, 4d, 8d야. d만 홀수이고 나머지 세 짝수 약수의 합은 14d야.",
+            "M의 모든 약수에 대해 더하면 짝수 약수의 합은 홀수 약수의 합의 14배야. 따라서 비는 1 : 14야."
+          ],
+          "check": "N에 2를 한 번 더 곱하면 비가 어떻게 바뀌는지 구해 봐."
+        },
+        "en": {
+          "title": "Separate the powers of two in the even divisors",
+          "steps": [
+            "Each factor 34 and the factor 270 contributes one factor of 2. Thus N = 2³M with M odd.",
+            "For each divisor d of M, the corresponding divisors of N are d, 2d, 4d and 8d. Only d is odd. The other three sum to 14d.",
+            "Summing over the divisors of M makes the total even-divisor sum fourteen times the odd-divisor sum. The ratio is 1 : 14."
+          ],
+          "check": "Find the new ratio if N is multiplied by 2."
+        },
+        "zh-Hans": {
+          "title": "把偶因数中的2的幂分开",
+          "steps": [
+            "两个34和270各贡献一个因子2，所以 N = 2³M，其中 M 为奇数。",
+            "M 的每个因数 d 对应 N 的四个因数 d、2d、4d、8d。只有 d 是奇数，其余三个偶因数之和为 14d。",
+            "对 M 的所有因数求和后，偶因数之和是奇因数之和的14倍。因此比为 1 : 14。"
+          ],
+          "check": "若把 N 再乘2，这个比是多少？"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "B",
+      "result": "11",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/13",
+      "versions": {
+        "ko": {
+          "title": "두 진법의 자리값으로 밑과 숫자 찾기",
+          "steps": [
+            "32d를 n진법에서 풀어 쓰면 3n² + 2n + d = 263이야. d는 6진법에도 쓰이므로 0 ≤ d ≤ 5야.",
+            "따라서 3n² + 2n은 258부터 263 사이야. 이 식은 양의 정수 n에서 증가하고 n = 8, 9, 10일 때 각각 208, 261, 320이야. 따라서 n = 9, d = 2야.",
+            "확인하면 9진법의 324와 6진법의 1121은 각각 3 × 81 + 2 × 9 + 4 = 265와 216 + 36 + 2 × 6 + 1 = 265야. 그러므로 n + d = 11이야."
+          ],
+          "check": "d가 두 진법의 자리에서 모두 허용되는지 확인해 봐."
+        },
+        "en": {
+          "title": "Use place value in both bases to find the base and digit",
+          "steps": [
+            "The first number gives 3n² + 2n + d = 263. The digit d also occurs in base six, so 0 ≤ d ≤ 5.",
+            "Therefore 3n² + 2n lies between 258 and 263. It increases with positive n and has values 208, 261 and 320 at n = 8, 9 and 10. Thus n = 9 and d = 2.",
+            "Check the second condition: base-nine 324 is 3 × 81 + 2 × 9 + 4 = 265, and base-six 1121 is 216 + 36 + 2 × 6 + 1 = 265. Hence n + d = 11."
+          ],
+          "check": "Check that the digit d is allowed in both bases."
+        },
+        "zh-Hans": {
+          "title": "利用两个进制的位值求底数和数码",
+          "steps": [
+            "按 n 进制展开 32d，得 3n² + 2n + d = 263。数码 d 也出现在六进制中，所以 0 ≤ d ≤ 5。",
+            "因此 3n² + 2n 在258和263之间。这个式子随正整数 n 增大而增大，在 n 为8、9、10时分别为208、261、320。所以 n = 9、d = 2。",
+            "检验第二个条件：九进制 324 等于 3 × 81 + 2 × 9 + 4 = 265，六进制 1121 等于 216 + 36 + 2 × 6 + 1 = 265。因此 n + d = 11。"
+          ],
+          "check": "检查数码 d 在两种进制中是否都允许。"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "B",
+      "result": "6",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/14",
+      "versions": {
+        "ko": {
+          "title": "같은 길이인 현의 가운데에 원의 중심 놓기",
+          "steps": [
+            "길이가 같은 두 현은 원의 중심에서 같은 거리에 있어. 길이 38인 두 현이 양 끝 직선에 있다면 가운데 직선이 지름을 지나 더 긴 현이 생겨. 따라서 길이 38인 두 현은 이웃해.",
+            "직선 사이의 거리를 d라 하자. 두 긴 현은 중심에서 d/2, 짧은 현은 중심에서 3d/2만큼 떨어져 있어.",
+            "중심에서 각 현에 내린 수선은 현을 이등분해. 반지름을 빗변으로 두고 피타고라스 정리를 적용하면 19² + (d/2)² = 17² + (3d/2)²야.",
+            "따라서 72 = 2d²이고 d = 6이야."
+          ],
+          "check": "원의 중심과 세 현을 그려 각 수선의 길이를 표시해 봐."
+        },
+        "en": {
+          "title": "Put the centre midway between the equal chords",
+          "steps": [
+            "Equal chords are equally far from the centre. If the two chords of length 38 were on the outer lines, the middle line would be a diameter and its chord would be longer. Thus the two length-38 chords are adjacent.",
+            "Let d be the line spacing. The long chords are d/2 from the centre, and the short chord is 3d/2 from the centre.",
+            "The perpendicular from the centre bisects each chord. Using the radius as the hypotenuse gives 19² + (d/2)² = 17² + (3d/2)².",
+            "Hence 72 = 2d² and d = 6."
+          ],
+          "check": "Draw the centre and the three chords, and label the three perpendicular distances."
+        },
+        "zh-Hans": {
+          "title": "把圆心放在两条等长弦的中间",
+          "steps": [
+            "等长弦与圆心的距离相同。如果长为38的两弦在最外侧，中间直线会经过圆心，其弦长反而更大。因此两条长弦相邻。",
+            "设直线间距为 d。圆心到两条长弦的距离是 d/2，到短弦的距离是 3d/2。",
+            "从圆心向弦作的垂线平分弦。以半径为斜边，勾股定理给出 19² + (d/2)² = 17² + (3d/2)²。",
+            "所以 72 = 2d²，得到 d = 6。"
+          ],
+          "check": "画出圆心与三条弦，并标出三条垂线的长度。"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "B",
+      "result": "0",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/15",
+      "versions": {
+        "ko": {
+          "title": "역수의 합을 제곱해 높은 거듭제곱 정리하기",
+          "steps": [
+            "x + 1/x = √5를 제곱하면 x² + 1/x² = 5 − 2 = 3이야.",
+            "다시 제곱하면 x⁴ + 1/x⁴ = 9 − 2 = 7이야.",
+            "구할 식은 x⁷(x⁴ − 7 + 1/x⁴)이고, 괄호 안이 0이므로 식의 값은 0이야."
+          ],
+          "check": "두 번의 제곱에서 빼는 교차항이 각각 2인 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Square the reciprocal sum to simplify the higher powers",
+          "steps": [
+            "Squaring x + 1/x = √5 gives x² + 1/x² = 5 − 2 = 3.",
+            "Squaring again gives x⁴ + 1/x⁴ = 9 − 2 = 7.",
+            "Factor the requested expression as x⁷(x⁴ − 7 + 1/x⁴). The parentheses equal zero, so the value is zero."
+          ],
+          "check": "Explain why the cross term subtracted in both squaring steps is 2."
+        },
+        "zh-Hans": {
+          "title": "将倒数和平方，化简高次幂",
+          "steps": [
+            "对 x + 1/x = √5 平方，得 x² + 1/x² = 5 − 2 = 3。",
+            "再平方，得 x⁴ + 1/x⁴ = 9 − 2 = 7。",
+            "把所求式子写成 x⁷(x⁴ − 7 + 1/x⁴)。括号内为0，所以原式等于0。"
+          ],
+          "check": "说明两次平方后减去的交叉项为什么都是2。"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "C",
+      "result": "6",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/16",
+      "versions": {
+        "ko": {
+          "title": "끝자리를 5로 고정하고 각 자리의 합 확인하기",
+          "steps": [
+            "15의 배수이므로 끝자리는 0이나 5야. 왼쪽부터 숫자가 꼭 커져야 하므로 양의 정수의 끝에 0은 올 수 없어. 따라서 끝자리는 5야.",
+            "그 앞에 올 수 있는 숫자는 1, 2, 3, 4이며, 골라 놓으면 순서는 작은 것부터 하나로 정해져. 3의 배수가 되려면 고른 숫자의 합이 3으로 나누어 1이 남아야 해.",
+            "한 자리만 고르면 {1}, {4}, 두 자리는 {1, 3}, {3, 4}, 세 자리는 {1, 2, 4}, 네 자리는 {1, 2, 3, 4}가 가능해.",
+            "만들어지는 수는 15, 45, 135, 345, 1245, 12345로 모두 6개야."
+          ],
+          "check": "1과 4를 함께 고르되 2를 고르지 않으면 나머지 조건을 만족할 수 있는지 확인해 봐."
+        },
+        "en": {
+          "title": "Fix the final digit at 5 and check the digit sum",
+          "steps": [
+            "A multiple of 15 ends in 0 or 5. A positive integer with strictly increasing digits cannot end in 0, so it must end in 5.",
+            "Earlier digits form a subset of 1, 2, 3 and 4, with a unique increasing order. For divisibility by 3, their sum must have remainder 1 modulo 3.",
+            "The valid subsets by size are {1}, {4} for one digit, {1, 3}, {3, 4} for two, {1, 2, 4} for three, and {1, 2, 3, 4} for four.",
+            "This gives 15, 45, 135, 345, 1245 and 12345, a total of six."
+          ],
+          "check": "Check whether a selection can include both 1 and 4 but exclude 2."
+        },
+        "zh-Hans": {
+          "title": "固定末位为5，再检查数位和",
+          "steps": [
+            "15的倍数以0或5结尾。正整数的各位若严格递增，末位不能是0，因此只能是5。",
+            "前面的数码从1、2、3、4中选择，选定后按递增顺序只有一种排列。要被3整除，所选数码的和除以3须余1。",
+            "选一位可用 {1}、{4}，选两位可用 {1, 3}、{3, 4}，选三位可用 {1, 2, 4}，选四位可用 {1, 2, 3, 4}。",
+            "所得整数为15、45、135、345、1245、12345，共6个。"
+          ],
+          "check": "检查能否同时选1和4，但不选2。"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "C",
+      "result": "Ravon was given card 4.",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/17",
+      "versions": {
+        "ko": {
+          "title": "합이 작은 두 쌍부터 카드 배정하기",
+          "steps": [
+            "오스카의 합은 4야. 서로 다른 양의 정수 두 개의 합이 4가 되려면 1과 3이어야 해.",
+            "아디티의 합은 7이야. 가능한 쌍 1과 6, 2와 5, 3과 4에서 이미 쓰인 1 또는 3을 포함하는 쌍을 빼면 2와 5만 남아.",
+            "라본의 합은 11이야. 사용하지 않은 4, 6, 7, 8, 9, 10 중 합이 11인 쌍은 4와 7뿐이므로 라본은 카드 4를 받았어."
+          ],
+          "check": "남은 네 장을 타이론과 킴의 점수에 맞게 나누어 봐."
+        },
+        "en": {
+          "title": "Assign the cards with the smallest sums first",
+          "steps": [
+            "Oscar’s score is 4. The only pair of distinct positive card numbers adding to 4 is 1 and 3.",
+            "Aditi’s score is 7. Of the pairs 1 and 6, 2 and 5, and 3 and 4, the only one that avoids Oscar’s cards is 2 and 5.",
+            "Ravon’s score is 11. The only remaining pair with that sum is 4 and 7, so Ravon was given card 4."
+          ],
+          "check": "Use the four remaining cards to complete Tyrone’s and Kim’s scores."
+        },
+        "zh-Hans": {
+          "title": "先分配总分最小的两组牌",
+          "steps": [
+            "奥斯卡得4分。两个不同的正整数之和为4，只能是1和3。",
+            "阿迪蒂得7分。可能的组合为1与6、2与5、3与4。排除奥斯卡的牌后，只剩2和5。",
+            "拉冯得11分。剩余牌中只有4和7之和为11，所以拉冯拿到4号牌。"
+          ],
+          "check": "用最后四张牌配出泰龙和金的分数。"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "C",
+      "result": "1/20",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/18",
+      "versions": {
+        "ko": {
+          "title": "이미 나온 짝수는 넘기고 다음 새 눈을 기다리기",
+          "steps": [
+            "첫 홀수 전에 세 짝수 눈을 모두 보려면 첫 시행이 짝수여야 해. 확률은 3/6이야.",
+            "짝수 눈을 하나 봤다면, 이미 본 눈은 결과에 영향이 없어서 다시 나오면 넘겨. 관심 있는 다섯 눈에는 아직 보지 못한 짝수 두 개와 홀수 세 개가 있어. 이들 중 처음 나온 눈이 새 짝수일 확률은 2/5야.",
+            "짝수 두 개를 모은 뒤에는 남은 새 짝수 하나와 홀수 세 개를 비교해. 새 짝수가 먼저 나올 확률은 1/4이야.",
+            "세 단계를 이어 곱하면 (3/6)(2/5)(1/4) = 1/20이야."
+          ],
+          "check": "처음부터 세 번만 굴리는 문제와 무엇이 달라지는지 확인해 봐."
+        },
+        "en": {
+          "title": "Ignore repeats while waiting for a new even face",
+          "steps": [
+            "The first roll must be even, with probability 3/6.",
+            "After seeing one even face, ignore repetitions of that face. The five relevant faces are two unseen even faces and three odd faces. The chance that the first relevant roll is a new even face is 2/5.",
+            "After seeing two even faces, there is one unseen even face and three odd faces. The chance that the new even face comes first is 1/4.",
+            "Multiplying the three conditional probabilities gives (3/6)(2/5)(1/4) = 1/20."
+          ],
+          "check": "Explain what would change if the die could only be rolled three times."
+        },
+        "zh-Hans": {
+          "title": "跳过已经出现的偶数点，等待新的偶数点",
+          "steps": [
+            "第一掷必须是偶数点，概率是 3/6。",
+            "出现过一种偶数点后，忽略这种点数的重复。需要比较的是两种没出现过的偶数点与三种奇数点。最先出现的这五种点数之一为新偶数点的概率是 2/5。",
+            "收集两种偶数点后，剩下一种新偶数点与三种奇数点。新偶数点先出现的概率为 1/4。",
+            "三步的条件概率相乘，得 (3/6)(2/5)(1/4) = 1/20。"
+          ],
+          "check": "若最多只能掷三次，和本题会有什么区别？"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "D",
+      "result": "36.8",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/19",
+      "versions": {
+        "ko": {
+          "title": "두 끝값을 뺀 뒤 남은 수의 개수 정하기",
+          "steps": [
+            "가장 작은 수와 큰 수를 뺀 뒤 m개가 남는다고 하자. 이들의 합은 35m이야.",
+            "작은 수를 다시 넣으면 m + 1개의 평균이 32이므로 작은 수는 32(m + 1) − 35m = 32 − 3m이야. 큰 수만 넣으면 평균이 40이므로 큰 수는 40(m + 1) − 35m = 40 + 5m이야.",
+            "두 끝값의 차가 72이므로 8 + 8m = 72, 따라서 m = 8이야.",
+            "최솟값은 8, 최댓값은 80이므로 전체 평균은 (35 × 8 + 8 + 80) ÷ 10 = 36.8이야."
+          ],
+          "check": "최솟값과 최댓값을 하나씩 뺐을 때 평균 32와 40을 각각 검산해 봐."
+        },
+        "en": {
+          "title": "Find how many values remain after removing the extremes",
+          "steps": [
+            "Let m be the number of values left after both extremes are removed. Their sum is 35m.",
+            "Restoring the minimum gives m + 1 values with mean 32, so the minimum is 32(m + 1) − 35m = 32 − 3m. Instead restoring the maximum gives mean 40, so the maximum is 40 + 5m.",
+            "Their difference is 72, giving 8 + 8m = 72 and hence m = 8.",
+            "The minimum is 8 and the maximum is 80. The overall mean is (35 × 8 + 8 + 80) ÷ 10 = 36.8."
+          ],
+          "check": "Remove each extreme separately and check the means of 32 and 40."
+        },
+        "zh-Hans": {
+          "title": "找出删除两个极端数后剩下的个数",
+          "steps": [
+            "设删去最小数与最大数后还剩 m 个数。它们的和为 35m。",
+            "只放回最小数时，m + 1 个数的平均值为32，所以最小数是 32(m + 1) − 35m = 32 − 3m。只放回最大数时，平均值为40，所以最大数是 40 + 5m。",
+            "两者相差72，因此 8 + 8m = 72，得到 m = 8。",
+            "最小数为8，最大数为80。所以所有数的平均值是 (35 × 8 + 8 + 80) ÷ 10 = 36.8。"
+          ],
+          "check": "分别删去一个极端数，检查两组平均值是否为32和40。"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "D",
+      "result": "23",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/20",
+      "versions": {
+        "ko": {
+          "title": "안쪽 정삼각형에서 오각형의 넓이 구하기",
+          "steps": [
+            "안쪽 오른쪽 점을 F라 하자. AF, BF, CF와 바깥의 AB, BC가 모두 2이므로 삼각형 ABF와 CBF는 정삼각형이야. BF의 양쪽에 놓이므로 ∠ABC = 120°야.",
+            "따라서 삼각형 ABC의 넓이는 2 × 2 × sin 120° ÷ 2 = √3이야. 반대쪽에서도 같은 방법으로 삼각형 ADE의 넓이가 √3이야.",
+            "코사인법칙으로 AC² = 2² + 2² − 2 × 2 × 2 × cos 120° = 12이고, AD²도 12야. 밑변 CD = 2의 절반이 1이므로 이등변삼각형 ACD의 높이는 √(12 − 1) = √11이야.",
+            "세 삼각형을 합한 오각형 넓이는 2√3 + √11 = √12 + √11이야. 따라서 m + n = 23이야."
+          ],
+          "check": "안쪽 왼쪽 점을 사용해 ∠AED도 120°인지 확인해 봐."
+        },
+        "en": {
+          "title": "Use the inner equilateral triangles to find the pentagon area",
+          "steps": [
+            "Call the inner point connected to A, B and C point F. All five relevant segments have length 2, so triangles ABF and CBF are equilateral. They are on opposite sides of BF, giving ∠ABC = 120°.",
+            "Triangle ABC has area 2 × 2 × sin 120° ÷ 2 = √3. The matching argument on the other side gives area √3 for triangle ADE.",
+            "The cosine rule gives AC² = 2² + 2² − 2 × 2 × 2 × cos 120° = 12, and AD² is the same. Since half the base CD is 1, triangle ACD has height √(12 − 1) = √11.",
+            "The three triangles give total area 2√3 + √11 = √12 + √11. Hence m + n = 23."
+          ],
+          "check": "Use the inner point on the left to verify ∠AED = 120°."
+        },
+        "zh-Hans": {
+          "title": "利用内部等边三角形求五边形面积",
+          "steps": [
+            "设与 A、B、C 相连的内点为 F。AF、BF、CF、AB、BC 的长度都是2，所以三角形 ABF 和 CBF 都是等边三角形。两者在 BF 的两侧，因此 ∠ABC = 120°。",
+            "三角形 ABC 的面积为 2 × 2 × sin 120° ÷ 2 = √3。用相同的方法可得另一侧三角形 ADE 的面积也是 √3。",
+            "余弦定理给出 AC² = 2² + 2² − 2 × 2 × 2 × cos 120° = 12，AD² 同样为12。底边 CD 的一半为1，所以等腰三角形 ACD 的高为 √(12 − 1) = √11。",
+            "三个三角形的总面积为 2√3 + √11 = √12 + √11。因此 m + n = 23。"
+          ],
+          "check": "利用左边的内点验证 ∠AED 也是120°。"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "A",
+      "result": "2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/21",
+      "versions": {
+        "ko": {
+          "title": "접는 선의 기울기로 접힌 변 찾기",
+          "steps": [
+            "A = (0, 1), B = (0, 0), C = (1, 0), D = (1, 1)로 놓자. C′D = 1/3이므로 C′ = (2/3, 1)이야.",
+            "접는 선은 CC′의 수직이등분선이야. CC′의 기울기는 −3이므로 접는 선의 기울기는 1/3이야. 접는 선이 양의 x축과 이루는 각을 θ라 하자.",
+            "수평선 BC를 접는 선에 대칭이동하면 방향각은 2θ야. tan θ = 1/3을 두 배 각의 공식에 넣으면 반사한 직선 C′E의 기울기는 3/4야.",
+            "C′에서 E까지 왼쪽으로 2/3만큼 가면 세로로 (3/4)(2/3) = 1/2 내려가. 따라서 AE = 1/2, AC′ = 2/3이고 피타고라스 정리로 EC′ = 5/6이야.",
+            "둘레는 1/2 + 2/3 + 5/6 = 2야."
+          ],
+          "check": "접는 선을 사이에 두고 원래 변과 접힌 변이 같은 각을 이루는 이유를 그림으로 확인해 봐."
+        },
+        "en": {
+          "title": "Find the folded edge from the slope of the crease",
+          "steps": [
+            "Set A = (0, 1), B = (0, 0), C = (1, 0) and D = (1, 1). Since C′D = 1/3, we have C′ = (2/3, 1).",
+            "The crease is the perpendicular bisector of CC′. As CC′ has slope −3, the crease has slope 1/3. Let θ be its angle above the horizontal.",
+            "Reflecting the horizontal line BC across the crease gives direction angle 2θ. With tan θ = 1/3, the double-angle formula gives slope 3/4 for line C′E.",
+            "Moving 2/3 left from C′ to E drops the height by (3/4)(2/3) = 1/2. Thus AE = 1/2 and AC′ = 2/3. The Pythagorean theorem gives EC′ = 5/6.",
+            "The perimeter is 1/2 + 2/3 + 5/6 = 2."
+          ],
+          "check": "Mark the equal angles on either side of the crease."
+        },
+        "zh-Hans": {
+          "title": "由折痕的斜率求出折后的边",
+          "steps": [
+            "设 A = (0, 1)、B = (0, 0)、C = (1, 0)、D = (1, 1)。由 C′D = 1/3 得 C′ = (2/3, 1)。",
+            "折痕是 CC′ 的垂直平分线。CC′ 的斜率是 −3，所以折痕的斜率是 1/3。设折痕与水平线的夹角为 θ。",
+            "水平线 BC 关于折痕对称后，倾斜角变为 2θ。将 tan θ = 1/3 代入倍角公式，得折后直线 C′E 的斜率 3/4。",
+            "从 C′ 到 E 向左走 2/3，纵坐标下降 (3/4)(2/3) = 1/2。因此 AE = 1/2、AC′ = 2/3，用勾股定理求得 EC′ = 5/6。",
+            "周长为 1/2 + 2/3 + 5/6 = 2。"
+          ],
+          "check": "在折痕两侧标出相等的角。"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "D",
+      "result": "471",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/22",
+      "versions": {
+        "ko": {
+          "title": "상자별 같은 색 사건의 중복 세기",
+          "steps": [
+            "앙이 놓은 다섯 색의 배치를 고정하자. 그러면 벤과 재스민의 배치는 각각 5!가지여서 전체는 120²가지야.",
+            "어떤 k개 상자에서 세 색이 모두 같도록 정해 두면, 벤과 재스민은 남은 5 − k칸만 배열해. 그 경우의 수는 ((5 − k)!)²이야.",
+            "포함배제 원리로 한 상자 이상이 맞는 배치는 5 × 24² − 10 × 6² + 10 × 2² − 5 × 1² + 1 = 2556가지야.",
+            "확률은 2556/14400 = 71/400이므로 m + n = 471이야."
+          ],
+          "check": "맞는 상자가 세 개인 배치가 포함배제 합에서 결국 한 번만 세어지는지 확인해 봐."
+        },
+        "en": {
+          "title": "Correct for overlaps between boxes whose colours agree",
+          "steps": [
+            "Fix Ang’s arrangement. Each of Ben and Jasmin has 5! possible arrangements, giving 120² ordered pairs.",
+            "To make three colours agree in a specified set of k boxes, both people must match Ang in those boxes. They are free to arrange the remaining colours in ((5 − k)!)² ways.",
+            "Inclusion–exclusion counts 5 × 24² − 10 × 6² + 10 × 2² − 5 × 1² + 1 = 2556 pairs with at least one matching box.",
+            "The probability is 2556/14400 = 71/400, so m + n = 471."
+          ],
+          "check": "Check that an arrangement with exactly three matching boxes is counted once in the final sum."
+        },
+        "zh-Hans": {
+          "title": "用容斥原理处理多个盒子同时同色",
+          "steps": [
+            "固定昂放入五个盒子的颜色。其余两人各有 5! 种排列，共有 120² 种配对。",
+            "若指定 k 个盒子里三人的颜色一致，另外两人都必须在这 k 个位置与昂相同。其余位置可各自排列，共 ((5 − k)!)² 种。",
+            "用容斥原理，至少一个盒子三色一致的配对数为 5 × 24² − 10 × 6² + 10 × 2² − 5 × 1² + 1 = 2556。",
+            "概率为 2556/14400 = 71/400，所以 m + n = 471。"
+          ],
+          "check": "检查恰有三个盒子同色的情形最终为什么只被数到一次。"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "C",
+      "result": "68",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/23",
+      "versions": {
+        "ko": {
+          "title": "동전 중심이 놓일 수 있는 영역의 넓이 계산하기",
+          "steps": [
+            "동전의 반지름은 1/2이므로 중심은 바깥 정사각형의 각 변에서 적어도 1/2 떨어져 있어. 중심이 놓일 수 있는 7 × 7 영역의 넓이는 49야.",
+            "왼쪽 아래 검은 삼각형의 빗변을 원래 정사각형에서 x + y = 2로 놓자. 중심이 삼각형에 닿으려면 이 선을 바깥쪽으로 1/2 민 x + y = 2 + √2/2 이하여야 해. 안쪽 정사각형에서는 각 모서리에 두 직각변이 1 + √2/2인 직각삼각형이 생겨 네 넓이의 합은 3 + 2√2야.",
+            "가운데 마름모에 닿는 중심 영역은 마름모의 넓이 8, 네 변 바깥쪽 폭 1/2 띠의 넓이 4√2, 네 꼭짓점에서 이어 붙인 반지름 1/2 원의 넓이 π/4를 더한 값이야.",
+            "이 다섯 영역은 서로 겹치지 않아. 확률은 (11 + 6√2 + π/4)/49 = (44 + 24√2 + π)/196이므로 a + b = 68이야."
+          ],
+          "check": "각 꼭짓점 바깥의 원 부채꼴을 합치면 왜 원 한 개가 되는지 설명해 봐."
+        },
+        "en": {
+          "title": "Find the possible centres of coins that touch black",
+          "steps": [
+            "The coin radius is 1/2, so its centre lies at least 1/2 from every outer edge. The allowed square has side 7 and area 49.",
+            "For the bottom-left black triangle, write the hypotenuse as x + y = 2. Moving this line outward by 1/2 gives x + y = 2 + √2/2. Inside the allowed square, this cuts off a right triangle with both legs 1 + √2/2. The four corners contribute area 3 + 2√2.",
+            "For the centre diamond, add its area 8, the four outside strips of width 1/2 with total area 4√2, and the four sectors which together have area π/4.",
+            "These five regions do not overlap. The probability is (11 + 6√2 + π/4)/49 = (44 + 24√2 + π)/196, giving a + b = 68."
+          ],
+          "check": "Explain why the four corner sectors around the diamond make one full circle when combined."
+        },
+        "zh-Hans": {
+          "title": "求能覆盖黑色部分的硬币圆心区域",
+          "steps": [
+            "硬币半径为 1/2，圆心到外部正方形的每条边至少相距 1/2。因此圆心可在边长为7、面积为49的正方形内活动。",
+            "设左下黑色三角形的斜边为 x + y = 2。向外平移距离 1/2 后为 x + y = 2 + √2/2。在圆心允许的区域内，它切出两直角边都是 1 + √2/2 的三角形。四角的总面积为 3 + 2√2。",
+            "中央菱形对应的区域包括菱形本身的面积8、四条宽 1/2 的窄带总面积 4√2，以及四个圆扇形合成的面积 π/4。",
+            "五块区域互不重叠。概率为 (11 + 6√2 + π/4)/49 = (44 + 24√2 + π)/196，所以 a + b = 68。"
+          ],
+          "check": "说明菱形各顶点外侧的圆扇形为什么恰好合成一个圆。"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "B",
+      "result": "(6, 2, 1)",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/24",
+      "versions": {
+        "ko": {
+          "title": "벽의 길이별 게임 값을 구해 패배하는 배치 찾기",
+          "steps": [
+            "길이가 j인 한 벽의 게임 값을 g(j)라 하자. 빈 벽은 g(0) = 0이야. 벽돌 한 개 또는 이웃한 두 개를 빼고 왼쪽 a개와 오른쪽 b개가 남으면 그 결과의 값은 g(a)와 g(b)의 비트별 배타적 논리합(XOR)이야.",
+            "가능한 결과 값에 없는 가장 작은 음이 아닌 정수를 g(j)로 정해. 길이 0부터 6까지 계산하면 차례로 0, 1, 2, 3, 1, 4, 3이야. 예를 들어 길이 4에서 가능한 결과 값은 0, 2, 3이라 g(4) = 1이야.",
+            "여러 벽의 값을 XOR하여 0이면 움직이는 사람이 지는 배치야. 한 벽을 움직이면 그 값이 달라져 0을 유지할 수 없어. 반대로 합이 0이 아니면 합의 가장 높은 켜진 비트를 가진 벽에서 값이 더 작은 결과를 골라 전체를 0으로 만들 수 있어.",
+            "보기 중 길이 6, 2, 1의 값은 차례로 3, 2, 1이며 이들의 XOR만 0이야. 따라서 베스가 두 번째로 시작하면 이길 수 있어."
+          ],
+          "check": "각 벽에서 처음 얻는 값이 이미 나올 수 있는 결과 값과 같지 않은 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Find the losing arrangement from the game value of each wall",
+          "steps": [
+            "Write g(j) for the game value of a wall of length j, with g(0) = 0. After removing one brick or two adjacent bricks, the leftover lengths a and b have combined value g(a) XOR g(b). Here XOR is bitwise exclusive or.",
+            "Define g(j) as the least nonnegative integer missing among its reachable values. For lengths 0 through 6, the values are 0, 1, 2, 3, 1, 4, 3. For example, length 4 reaches values 0, 2 and 3, so g(4) = 1.",
+            "A zero XOR across the walls is a losing position for the player to move. Any move changes one wall value, breaking zero. If the XOR is nonzero, choose a wall with a set bit at the highest set bit of the XOR. Reducing its value to its XOR with the total is possible by the least-missing rule and makes the total zero.",
+            "Only the option (6, 2, 1) has zero XOR, since its wall values are 3, 2 and 1. Beth can win from that position as the second player."
+          ],
+          "check": "Explain why the value assigned to a wall never equals the value immediately after a move on it."
+        },
+        "zh-Hans": {
+          "title": "求各长度砖墙的游戏值，再找出后手必胜局面",
+          "steps": [
+            "记长度为 j 的砖墙的游戏值为 g(j)，空墙的 g(0) = 0。拿掉一块或相邻两块后，若剩下长度 a 与 b 的两墙，结果值是 g(a) 与 g(b) 的按位异或。",
+            "把达不到的最小非负整数作为 g(j)。从长度0到6，依次得到 0、1、2、3、1、4、3。例如长度4可得到0、2、3，所以 g(4) = 1。",
+            "各墙游戏值的异或为0时，当前行动者必败。走一步会改变一个墙的值，因此无法保持异或为0。若异或非零，选一个在异或最高的非零位上为1的墙，把它的值降到它与总异或的异或值。按最小未出现值的定义，这一步可行，并使总异或变为0。",
+            "选项中只有 (6, 2, 1) 的游戏值 3、2、1 的异或为0，所以后手贝丝可以获胜。"
+          ],
+          "check": "说明一面墙的游戏值为什么与它走一步后得到的任何值都不相同。"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "E",
+      "result": "85",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021B/problem/25",
+      "versions": {
+        "ko": {
+          "title": "300번째 점과 그다음 점이 만드는 기울기 찾기",
+          "steps": [
+            "m = 2/3일 때 가로좌표 x인 열에는 ⌊2x/3⌋개의 점이 선 위나 아래에 있어. x = 3k − 2, 3k − 1, 3k에서 각각 2k − 2, 2k − 1, 2k개야. k = 1부터 10까지 더하면 300개야.",
+            "이 개수는 m이 2/3보다 작아지면 줄어들어. 예를 들어 (3, 2)가 바로 빠져. 위쪽 끝은 2/3보다 큰 가장 작은 y/x를 찾아야 해.",
+            "y/x − 2/3 = (3y − 2x)/(3x)야. 분자가 2 이상이면 차이는 적어도 2/90이야. 분자가 1이면 x를 3으로 나눈 나머지가 1이어야 하며 가장 큰 x는 28이야. 이때 y = 19이고 차이는 1/84로 2/90보다 작아.",
+            "따라서 범위는 2/3 ≤ m < 19/28이고 길이는 1/84야. 그러므로 a + b = 85야."
+          ],
+          "check": "왜 기울기가 19/28인 점 (28, 19)는 구간의 끝에서 이미 포함되는지 설명해 봐."
+        },
+        "en": {
+          "title": "Find the slopes of the 300th point and the next point",
+          "steps": [
+            "At m = 2/3, column x contains ⌊2x/3⌋ points on or below the line. For x = 3k − 2, 3k − 1 and 3k, these counts are 2k − 2, 2k − 1 and 2k. Summing for k from 1 to 10 gives 300.",
+            "Moving below m = 2/3 loses points on that line, including (3, 2). The upper endpoint is the least point slope y/x greater than 2/3.",
+            "Write the gap as (3y − 2x)/(3x). If the numerator is at least 2, the gap is at least 2/90. With numerator 1, x must leave remainder 1 modulo 3, so its maximum is 28. This gives y = 19 and a smaller gap, 1/84.",
+            "Thus 2/3 ≤ m < 19/28. The interval length is 1/84, giving a + b = 85."
+          ],
+          "check": "Explain why (28, 19) is already counted at the upper endpoint."
+        },
+        "zh-Hans": {
+          "title": "找出第300个点与下一个点对应的斜率",
+          "steps": [
+            "当 m = 2/3 时，第 x 列有 ⌊2x/3⌋ 个点在线上或线下。x 为 3k − 2、3k − 1、3k 时，个数依次为 2k − 2、2k − 1、2k。对 k 从1加到10，总计300个点。",
+            "m 小于 2/3 时，线上某些点如 (3, 2) 就不再计入。上端点则是在大于 2/3 的点斜率 y/x 中找最小值。",
+            "两斜率的差为 (3y − 2x)/(3x)。若分子至少是2，差至少为 2/90。若分子为1，x 除以3必须余1，最大为28。此时 y = 19，差是更小的 1/84。",
+            "所以 2/3 ≤ m < 19/28，区间长度为 1/84，得 a + b = 85。"
+          ],
+          "check": "说明斜率等于上端点 19/28 时，为什么点 (28, 19) 已经被计入。"
+        }
+      }
+    }
+  ]
+}

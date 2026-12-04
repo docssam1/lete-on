@@ -110,7 +110,7 @@ test("paper review points to the year-by-year archive without shipping contest c
   assert.match(html, /MAA 허가를 받은 LIVE 기출 아카이브/);
   const reviewScript = fs.readFileSync(path.join(projectRoot, "competition-paper-review.js"), "utf8");
   assert.match(reviewScript, /정수 답\(0–999\)/);
-  assert.match(html, /원문 언어와 쪽 구성을 유지하며 파일을 따로 보관하지 않습니다/);
+  assert.match(html, /시험지는 원문 언어와 쪽 구성을 유지해 표시합니다/);
   assert.doesNotMatch(html, /<(?:iframe|embed|object)\b/iu);
   const files = fs.readdirSync(path.join(projectRoot, "competition"));
   assert.deepEqual(files.filter((name) => /^(?:2022|2023).*amc.*\.pdf$/iu.test(name)), []);

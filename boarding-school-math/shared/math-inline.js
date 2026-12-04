@@ -8,10 +8,13 @@
     const text = i18n ? i18n.text(sourceText) : sourceText;
     const parenthesized = "\\((?:[^()]|\\([^()]*\\))*\\)";
     const absoluteValue = "\\|[^|]+\\|";
-    const algebraicTerm = "(?:\\d+(?:\\.\\d+)?π?[A-Za-z]?|π[A-Za-z]?|[A-Za-z])";
-    const mathToken = `(?:[−-]?(?:${algebraicTerm}|√(?:\\d+(?:\\.\\d+)?|${parenthesized}))|${absoluteValue}|[θΘ]|[가-힣]+)`;
-    const denominator = `(?:\\d+(?:\\.\\d+)?|${parenthesized}|${absoluteValue}|[A-Za-z]\\([^()]*\\)|[A-Za-z](?:_\\d+)?|[θΘπΠ]|[가-힣]+)`;
-    const fraction = new RegExp(`(^|[^\\w./가-힣])(${mathToken}|${parenthesized})\\s*\\/\\s*(${denominator})(?:(?![\\w/]|\\.(?=\\d))|(?<=[0-9)])(?=[A-Za-z]\\b))`, "g");
+    const superscripts = "[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]";
+    const number = "\\d+(?:\\.\\d+)?";
+    const radical = `(?:${number})?[√∛](?:${number}|${parenthesized}|[A-Za-zθΘ])`;
+    const algebraicTerm = `(?:${number}(?:π?[A-Za-z]|π)?|π[A-Za-z]?|[A-Za-z])${superscripts}*`;
+    const mathToken = `(?:[−-]?(?:${radical}|${algebraicTerm})|${absoluteValue}|[θΘ]|[가-힣]+)`;
+    const denominator = `(?:${radical}|${number}|${parenthesized}|${absoluteValue}|[A-Za-z]\\([^()]*\\)|[A-Za-z](?:_\\d+)?${superscripts}*|[θΘπΠ]|[가-힣]+)`;
+    const fraction = new RegExp(`(^|[^\\w./가-힣√∛⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻])(${mathToken}|${parenthesized})\\s*\\/\\s*(${denominator})(?:(?![\\w/⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]|\\.(?=\\d))|(?<=[0-9)])(?=[A-Za-z]\\b))`, "g");
     const unitRates = new Set(["m/s", "km/h", "mi/h", "ft/s", "km/시간", "마일/시간", "달러/회", "달러/km"]);
     let cursor = 0;
     let match;

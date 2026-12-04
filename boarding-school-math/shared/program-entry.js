@@ -21,9 +21,12 @@
         title: "想学习什么？", myStudy: "我的学习", teacher: "教师用", catalogue: "课程资源目录",
         papers: "数学竞赛", directory: "按年级或单元查找资源",
         curriculumDescription: "按年级学习数学概念，完成单元练习",
-        curriculumAction: "选择单元", amcDescription: "AMC 8、10 和 12 历届试题",
-        aimeDescription: "答案为整数的历届试题", sasmoDescription: "按年级查找历届试题和练习",
-        kangarooDescription: "逻辑与几何练习", boardingDescription: "查看各年级的学习内容和后续课程。",
+        curriculumAction: "选择单元", amcDescription: "练习 AMC 8、10 和 12 的历届试题，并查看逐步解答。",
+        aimeDescription: "美国数学邀请赛，凭 AMC 10 或 AMC 12 成绩获邀，题目涉及代数、几何、数论和组合数学。", sasmoDescription: "新加坡与亚洲学校数学奥林匹克竞赛，题目涵盖校内数学、数的规律和逻辑推理。",
+        kangarooDescription: "国际袋鼠数学竞赛，题目要求观察图形的对称性，分析哪些情况符合条件。", amcAction: "做历届试题",
+        aimeAction: "做历届试题", sasmoAction: "做 2019 年小六试题", kangarooAction: "做小五至小六练习题",
+        orderHint: "拖动或用箭头调整顺序",
+        boardingDescription: "查看各年级的学习内容和后续课程。",
         boardingAction: "打开学习路线图"
       };
       document.querySelectorAll("[data-entry-copy]").forEach(function (element) {
@@ -33,6 +36,109 @@
       document.querySelector("[data-entry-nav]").setAttribute("aria-label", "学习菜单");
       document.querySelector("[data-entry-languages]").setAttribute("aria-label", "选择语言");
       document.querySelector("[data-entry-home]").href = "./international.html?locale=zh-Hans";
+    }
+    const list = document.querySelector("[data-entry-paper-list]");
+    if (list) {
+      const orderStatus = document.querySelector("[data-entry-order-status]");
+      const labels = locale === "zh-Hans"
+        ? { up: "上移", down: "下移", moved: function (name, position, total) { return name + "已移至第" + position + "/" + total + "项。"; } }
+        : locale === "ko"
+          ? { up: "위로 이동", down: "아래로 이동", moved: function (name, position, total) { return name + " 카드가 " + total + "개 중 " + position + "번째로 이동했어요."; } }
+          : { up: "Move up", down: "Move down", moved: function (name, position, total) { return name + " moved to position " + position + " of " + total + "."; } };
+      const storageKey = "gfield.gmap.competition-order.v1";
+      const cards = function () { return Array.from(list.querySelectorAll(":scope > [data-entry-paper-item]")); };
+      const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function rememberOrder() {
+        try { localStorage.setItem(storageKey, JSON.stringify(cards().map(function (item) { return item.dataset.entryPaperItem; }))); } catch (_) {}
+      }
+      function positions() {
+        return new Map(cards().map(function (item) { return [item, item.getBoundingClientRect()]; }));
+      }
+      function animatePositions(previous) {
+        if (reducedMotion) return;
+        cards().forEach(function (item) {
+          const first = previous.get(item);
+          const last = item.getBoundingClientRect();
+          if (!first || !item.animate) return;
+          const x = first.left - last.left;
+          const y = first.top - last.top;
+          if (x || y) item.animate([{ transform: "translate(" + x + "px, " + y + "px)" }, { transform: "translate(0, 0)" }], { duration: 180, easing: "ease-out" });
+        });
+      }
+      function refreshControls(movedItem) {
+        const current = cards();
+        current.forEach(function (item, index) {
+          item.setAttribute("aria-posinset", String(index + 1));
+          item.setAttribute("aria-setsize", String(current.length));
+          item.querySelector('[data-entry-move="up"]').disabled = index === 0;
+          item.querySelector('[data-entry-move="down"]').disabled = index === current.length - 1;
+        });
+        if (movedItem && orderStatus) {
+          const index = current.indexOf(movedItem);
+          const name = movedItem.querySelector("h3").textContent.trim();
+          orderStatus.textContent = labels.moved(name, index + 1, current.length);
+        }
+      }
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+        if (Array.isArray(saved)) {
+          const byId = new Map(cards().map(function (item) { return [item.dataset.entryPaperItem, item]; }));
+          saved.forEach(function (id) { if (byId.has(id)) list.appendChild(byId.get(id)); });
+        }
+      } catch (_) {}
+      refreshControls();
+      list.querySelectorAll("[data-entry-move]").forEach(function (button) {
+        const item = button.closest("[data-entry-paper-item]");
+        const name = item.querySelector("h3").textContent.trim();
+        const direction = button.dataset.entryMove;
+        button.textContent = direction === "up" ? "↑" : "↓";
+        button.title = direction === "up" ? labels.up : labels.down;
+        button.setAttribute("aria-label", name + " · " + (direction === "up" ? labels.up : labels.down));
+        button.addEventListener("click", function () {
+          const current = cards();
+          const index = current.indexOf(item);
+          const target = direction === "up" ? current[index - 1] : current[index + 1];
+          if (!target) return;
+          const previous = positions();
+          if (direction === "up") list.insertBefore(item, target);
+          else list.insertBefore(target, item);
+          animatePositions(previous);
+          rememberOrder();
+          refreshControls(item);
+        });
+      });
+      let draggedItem = null;
+      list.addEventListener("dragstart", function (event) {
+        const item = event.target.closest("[data-entry-paper-item]");
+        if (!item || event.target.closest(".entry-card-controls")) { event.preventDefault(); return; }
+        draggedItem = item;
+        item.classList.add("is-dragging");
+        if (event.dataTransfer) {
+          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.setData("text/plain", item.dataset.entryPaperItem);
+        }
+      });
+      list.addEventListener("dragover", function (event) {
+        if (!draggedItem) return;
+        const target = event.target.closest("[data-entry-paper-item]");
+        if (!target || target === draggedItem) return;
+        event.preventDefault();
+        const rect = target.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const horizontal = Math.abs(event.clientX - centerX) > Math.abs(event.clientY - centerY);
+        const before = horizontal ? event.clientX < centerX : event.clientY < centerY;
+        list.insertBefore(draggedItem, before ? target : target.nextElementSibling);
+      });
+      list.addEventListener("drop", function (event) { if (draggedItem) event.preventDefault(); });
+      list.addEventListener("dragend", function () {
+        if (!draggedItem) return;
+        const item = draggedItem;
+        item.classList.remove("is-dragging");
+        draggedItem = null;
+        rememberOrder();
+        refreshControls(item);
+      });
     }
     document.querySelectorAll("[data-program-entry], [data-entry-study]").forEach(function (link) {
       const url = new URL(link.getAttribute("href"), location.href);

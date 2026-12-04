@@ -1,0 +1,893 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc10",
+    "year": 2020,
+    "form": "A"
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "E",
+      "result": "5/6",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/1",
+      "versions": {
+        "ko": {
+          "title": "공통분모로 정리하고 x만 남기기",
+          "steps": [
+            "오른쪽을 분모 12로 통분하면 5/12 − 4/12 = 1/12이야.",
+            "양변에 3/4을 더하면 x = 1/12 + 9/12 = 10/12 = 5/6이야."
+          ],
+          "check": "구한 x를 왼쪽에 넣어 양변이 모두 1/12인지 확인해 봐."
+        },
+        "en": {
+          "title": "Use a common denominator and isolate x",
+          "steps": [
+            "On the right, a common denominator of 12 gives 5/12 − 4/12 = 1/12.",
+            "Adding 3/4 to both sides gives x = 1/12 + 9/12 = 10/12 = 5/6."
+          ],
+          "check": "Substitute this x on the left and check that both sides are 1/12."
+        },
+        "zh-Hans": {
+          "title": "先通分，再把 x 单独留在一边",
+          "steps": [
+            "右边以12为公分母通分，得 5/12 − 4/12 = 1/12。",
+            "等式两边加上 3/4，得到 x = 1/12 + 9/12 = 10/12 = 5/6。"
+          ],
+          "check": "把所得的 x 代入左边，检查等式两边是否都为 1/12。"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "C",
+      "result": "30",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/2",
+      "versions": {
+        "ko": {
+          "title": "전체 합에서 주어진 세 수의 합 빼기",
+          "steps": [
+            "다섯 수의 평균이 15이므로 합은 5 × 15 = 75야.",
+            "3, 5, 7의 합은 15라서 a + b = 75 − 15 = 60이야. 두 수의 평균은 60 ÷ 2 = 30이야."
+          ],
+          "check": "a나 b의 값을 각각 정하지 않아도 평균을 구할 수 있는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Subtract the three known values from the total",
+          "steps": [
+            "The five numbers have mean 15, so their total is 5 × 15 = 75.",
+            "The sum of 3, 5 and 7 is 15. Therefore a + b = 75 − 15 = 60, and their mean is 60 ÷ 2 = 30."
+          ],
+          "check": "Explain why their individual values are unnecessary for finding their mean."
+        },
+        "zh-Hans": {
+          "title": "从总和中减去三个已知数",
+          "steps": [
+            "五个数的平均值是15，所以总和为 5 × 15 = 75。",
+            "3、5、7的和为15。因此 a + b = 75 − 15 = 60，两数的平均值是 60 ÷ 2 = 30。"
+          ],
+          "check": "说明为什么不需要分别求 a 和 b 的值。"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "A",
+      "result": "−1",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/3",
+      "versions": {
+        "ko": {
+          "title": "서로 부호가 반대인 인수끼리 짝짓기",
+          "steps": [
+            "세 분모의 인수 5 − c, 3 − a, 4 − b는 각각 분자의 인수 c − 5, a − 3, b − 4에 −1을 곱한 값이야.",
+            "모든 인수가 0이 아니므로 각각 약분할 수 있고, 세 번의 부호 반전만 남아. 값은 (−1)³ = −1이야."
+          ],
+          "check": "분모가 0이 되지 않는다는 조건이 약분에 왜 필요한지 설명해 봐."
+        },
+        "en": {
+          "title": "Pair each numerator factor with its negative",
+          "steps": [
+            "The denominator factors 5 − c, 3 − a and 4 − b are the negatives of the numerator factors c − 5, a − 3 and b − 4.",
+            "None of these factors is zero, so they cancel and leave three sign changes. The value is (−1)³ = −1."
+          ],
+          "check": "Explain why the restrictions on a, b and c allow the cancellation."
+        },
+        "zh-Hans": {
+          "title": "把分子中各因子与分母中的相反数配对",
+          "steps": [
+            "分母中的 5 − c、3 − a、4 − b 分别是分子中 c − 5、a − 3、b − 4 的相反数。",
+            "各因子均不为0，所以可约去，只留下三个负号。原式等于 (−1)³ = −1。"
+          ],
+          "check": "说明题给的非零条件为什么是约分所必需的。"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "E",
+      "result": "26",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/4",
+      "versions": {
+        "ko": {
+          "title": "한 시간의 수입에서 한 시간의 연료비 빼기",
+          "steps": [
+            "한 시간에 60마일을 달리므로 수입은 60 × 0.50 = 30달러야.",
+            "연비가 1갤런당 30마일이므로 한 시간에 연료를 2갤런 써. 연료비는 2 × 2.00 = 4달러야.",
+            "따라서 한 시간마다 남는 금액은 30 − 4 = 26달러야."
+          ],
+          "check": "2시간 전체를 기준으로 계산한 뒤 2로 나누어 같은 결과를 확인해 봐."
+        },
+        "en": {
+          "title": "Subtract the fuel cost from one hour’s pay",
+          "steps": [
+            "In one hour the driver travels 60 miles, so gross pay is 60 × 0.50 = 30 dollars.",
+            "At 30 miles per gallon, one hour uses two gallons. This fuel costs 2 × 2.00 = 4 dollars.",
+            "The net rate is 30 − 4 = 26 dollars per hour."
+          ],
+          "check": "Check by computing the total for the two-hour trip and dividing by two."
+        },
+        "zh-Hans": {
+          "title": "用每小时的收入减去每小时的油费",
+          "steps": [
+            "每小时行驶60英里，收入为 60 × 0.50 = 30 美元。",
+            "每加仑汽油能行驶30英里，所以一小时用油2加仑。油费为 2 × 2.00 = 4 美元。",
+            "扣除油费后，每小时净收入为 30 − 4 = 26 美元。"
+          ],
+          "check": "先算两小时的总净收入，再除以2，检验结果。"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "C",
+      "result": "18",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/5",
+      "versions": {
+        "ko": {
+          "title": "완전제곱식을 만든 뒤 두 경우의 해 합하기",
+          "steps": [
+            "x² − 12x + 34 = (x − 6)² − 2야. 절댓값이 2가 되려면 안의 값이 2 또는 −2여야 해.",
+            "안의 값이 2이면 (x − 6)² = 4라서 x = 4 또는 8이야. 안의 값이 −2이면 (x − 6)² = 0이라서 x = 6 하나야.",
+            "서로 다른 세 해의 합은 4 + 6 + 8 = 18이야."
+          ],
+          "check": "이차함수의 대칭축과 꼭짓점을 사용해 해의 위치를 설명해 봐."
+        },
+        "en": {
+          "title": "Complete the square, then solve both absolute-value cases",
+          "steps": [
+            "Write x² − 12x + 34 = (x − 6)² − 2. The expression inside the absolute value must be 2 or −2.",
+            "For 2, we get (x − 6)² = 4, so x = 4 or 8. For −2, we get (x − 6)² = 0, giving only x = 6.",
+            "The three distinct solutions sum to 4 + 6 + 8 = 18."
+          ],
+          "check": "Use the symmetry axis and vertex of the quadratic to describe where the three roots occur."
+        },
+        "zh-Hans": {
+          "title": "先配方，再分别讨论绝对值的两种情况",
+          "steps": [
+            "把 x² − 12x + 34 写成 (x − 6)² − 2。绝对值内的式子只能等于2或 −2。",
+            "等于2时，(x − 6)² = 4，所以 x = 4 或8。等于 −2 时，(x − 6)² = 0，只有 x = 6。",
+            "三个不同实数解的和为 4 + 6 + 8 = 18。"
+          ],
+          "check": "利用二次函数的对称轴与顶点，说明三个解的位置。"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "B",
+      "result": "100",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/6",
+      "versions": {
+        "ko": {
+          "title": "일의 자리와 천의 자리를 먼저 정하기",
+          "steps": [
+            "5의 배수는 일의 자리가 0 또는 5야. 각 자리가 짝수라는 조건 때문에 일의 자리는 0으로 정해져.",
+            "천의 자리는 0이 될 수 없으므로 2, 4, 6, 8의 네 가지야. 백의 자리와 십의 자리에는 각각 0, 2, 4, 6, 8의 다섯 가지가 가능해.",
+            "따라서 4 × 5 × 5 = 100개야."
+          ],
+          "check": "천의 자리에만 0을 넣을 수 없는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Fix the units digit and count the leading digits",
+          "steps": [
+            "A multiple of 5 ends in 0 or 5. Since every digit is even, the units digit must be 0.",
+            "The thousands digit cannot be 0, so it has four choices: 2, 4, 6 and 8. Each middle digit has five choices, including 0.",
+            "There are 4 × 5 × 5 = 100 numbers."
+          ],
+          "check": "Explain why 0 is excluded from the thousands digit alone among the first three positions."
+        },
+        "zh-Hans": {
+          "title": "先确定个位，再数千位的选法",
+          "steps": [
+            "5的倍数的个位是0或5。各位都是偶数，所以个位只能是0。",
+            "千位不能为0，只能选2、4、6、8，共四种。百位与十位可以取0、2、4、6、8，各有五种。",
+            "所以共有 4 × 5 × 5 = 100 个数。"
+          ],
+          "check": "说明为什么前三个数位中只有千位不能填0。"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "C",
+      "result": "10",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/7",
+      "versions": {
+        "ko": {
+          "title": "25개 정수의 합을 다섯 줄에 나누기",
+          "steps": [
+            "−10부터 14까지의 25개 정수는 양 끝부터 짝지으면 합이 모두 4이고, 가운데 수는 2야. 따라서 전체 평균은 2이고 합은 25 × 2 = 50이야.",
+            "다섯 행의 합이 같고 모든 수가 한 번씩 들어가므로 공통 합은 50 ÷ 5 = 10이야."
+          ],
+          "check": "열의 합을 기준으로 계산해도 같은 값이 나오는 이유를 확인해 봐."
+        },
+        "en": {
+          "title": "Divide the total of 25 integers among the five rows",
+          "steps": [
+            "The integers from −10 to 14 occur in pairs summing to 4, with 2 in the middle. Their mean is 2, so their total is 25 × 2 = 50.",
+            "Each number is used in exactly one of five rows with equal sums. The common sum is 50 ÷ 5 = 10."
+          ],
+          "check": "Check why counting by columns must give the same answer."
+        },
+        "zh-Hans": {
+          "title": "把25个整数的总和分给五行",
+          "steps": [
+            "从 −10 到14的整数首尾配对时，每对之和都是4，中间是2。因此平均值为2，总和为 25 × 2 = 50。",
+            "五行的和相同，且每个数只出现在其中一行。因此每行的和为 50 ÷ 5 = 10。"
+          ],
+          "check": "说明按列计算为什么也能得到同一个和。"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "B",
+      "result": "9900",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/8",
+      "versions": {
+        "ko": {
+          "title": "4의 배수에서 부호를 바꾼 효과 계산하기",
+          "steps": [
+            "먼저 1부터 200까지 모두 더하면 200 × 201 ÷ 2 = 20100이야.",
+            "4의 배수는 양수에서 음수로 바뀌므로 그 수를 두 번씩 빼야 해. 이 배수들의 합은 4 × (1 + 2 + ⋯ + 50) = 5100이야.",
+            "그러므로 구할 값은 20100 − 2 × 5100 = 9900이야."
+          ],
+          "check": "네 항씩 묶었을 때 새로 생기는 등차수열을 이용해 확인해 봐."
+        },
+        "en": {
+          "title": "Account for the sign change at each multiple of four",
+          "steps": [
+            "First add all numbers from 1 to 200 to get 200 × 201 ÷ 2 = 20100.",
+            "Changing each multiple of 4 from positive to negative subtracts twice that number. The multiples sum to 4 × (1 + 2 + ⋯ + 50) = 5100.",
+            "The requested sum is 20100 − 2 × 5100 = 9900."
+          ],
+          "check": "Verify the answer by grouping the terms in blocks of four."
+        },
+        "zh-Hans": {
+          "title": "计算4的倍数改变符号带来的差值",
+          "steps": [
+            "先把1到200都相加，得到 200 × 201 ÷ 2 = 20100。",
+            "每个4的倍数由正变负，要减去该数的两倍。这些倍数的和是 4 × (1 + 2 + ⋯ + 50) = 5100。",
+            "所以所求和为 20100 − 2 × 5100 = 9900。"
+          ],
+          "check": "每四项分成一组，用所得等差数列核对答案。"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "B",
+      "result": "18",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/9",
+      "versions": {
+        "ko": {
+          "title": "벤치 한 칸을 단위로 앉는 데 필요한 길이 구하기",
+          "steps": [
+            "벤치 한 칸의 길이를 1로 보면 어른 한 명은 1/7, 어린이 한 명은 1/11을 차지해. 한 명씩 짝지었을 때 필요한 길이는 1/7 + 1/11 = 18/77이야.",
+            "각각 k명이라면 벤치 수 N = 18k/77이 정수여야 해. 18과 77은 서로소이므로 k는 77의 배수야.",
+            "가장 작은 k는 77이라서 N의 최솟값은 18이야."
+          ],
+          "check": "어른 77명과 어린이 77명이 각각 벤치 몇 칸을 차지하는지 검산해 봐."
+        },
+        "en": {
+          "title": "Count the space taken by one adult–child pair",
+          "steps": [
+            "Use one bench section as the unit. An adult uses 1/7 of it and a child uses 1/11. Each pair takes 1/7 + 1/11 = 18/77 of a section.",
+            "With k adults and k children, N = 18k/77 must be an integer. Since 18 and 77 are coprime, k is a multiple of 77.",
+            "The smallest positive k is 77, so the least N is 18."
+          ],
+          "check": "Check how many sections are used by the 77 adults and by the 77 children."
+        },
+        "zh-Hans": {
+          "title": "以一段长椅为单位计算一成人与一儿童所占长度",
+          "steps": [
+            "以一段长椅的长度为1。每个成人占 1/7，每个儿童占 1/11。一对共占 1/7 + 1/11 = 18/77 段。",
+            "若成人与儿童各 k 人，总段数 N = 18k/77 必须为整数。18与77互质，所以 k 必须是77的倍数。",
+            "最小的正整数 k 为77，因此最少需要18段。"
+          ],
+          "check": "分别算77名成人和77名儿童各占几段，检验答案。"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "B",
+      "result": "658",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/10",
+      "versions": {
+        "ko": {
+          "title": "옆면과 위아래에서 보이는 면을 따로 세기",
+          "steps": [
+            "일곱 정육면체의 모서리는 아래부터 7, 6, 5, 4, 3, 2, 1이야. 옆면은 모두 드러나므로 넓이 합은 4 × (1² + 2² + ⋯ + 7²) = 560이야.",
+            "맨 아래 바닥의 넓이는 7² = 49야. 위에서 보이는 부분은 아래 정육면체의 윗면에서 바로 위 정육면체의 밑면을 뺀 넓이들이고, 맨 위 1²도 더해.",
+            "이 차들을 합하면 중간 넓이가 소거되어 7²만 남아. 겉넓이는 560 + 49 + 49 = 658이야."
+          ],
+          "check": "위에 놓인 정육면체의 위치를 바꾸어도 겉넓이가 달라지지 않는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Count side faces and exposed horizontal areas",
+          "steps": [
+            "The edge lengths from bottom to top are 7, 6, 5, 4, 3, 2 and 1. All four vertical faces of each cube are exposed, giving 4 × (1² + 2² + ⋯ + 7²) = 560.",
+            "The bottom face of the largest cube has area 7² = 49. On top of each cube below the top, the exposed area is its top area minus the footprint of the next cube. The topmost area is 1².",
+            "The differences telescope to 7². The total exposed area is 560 + 49 + 49 = 658."
+          ],
+          "check": "Explain why sliding one cube on the face below does not change the surface area while its base stays on that face."
+        },
+        "zh-Hans": {
+          "title": "分别统计侧面与露出的水平面",
+          "steps": [
+            "从下到上的棱长为7、6、5、4、3、2、1。每个正方体的四个侧面都露出，所以侧面积之和为 4 × (1² + 2² + ⋯ + 7²) = 560。",
+            "最下方的底面积为 7² = 49。最上方以外，每块露出的上表面面积等于自身的顶面积减去上一块的底面积。还要加上最上方的 1²。",
+            "这些差相加时中间各项抵消，只剩 7²。因此总表面积为 560 + 49 + 49 = 658。"
+          ],
+          "check": "说明上方正方体的底面仍在下一块上面时，为什么平移它不改变总表面积。"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "C",
+      "result": "1976.5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/11",
+      "versions": {
+        "ko": {
+          "title": "두 목록에서 중앙값보다 작거나 같은 항 세기",
+          "steps": [
+            "4040개를 오름차순으로 놓으면 가운데는 2020번째와 2021번째 항이야. 첫 목록에서 2020까지의 정수는 하나씩 나오고, 둘째 목록에서 44² = 1936과 45² = 2025 사이에는 제곱수가 없어.",
+            "1976까지 첫 목록에 1976개, 둘째 목록에 44개가 있어. 따라서 1976이 2020번째야. 다음 정수 1977을 포함하면 한 항만 추가되므로 1977이 2021번째야.",
+            "중앙값은 (1976 + 1977) ÷ 2 = 1976.5야."
+          ],
+          "check": "어떤 제곱수는 두 목록에 한 번씩 나온다는 점이 이 개수에 어떻게 반영되는지 말해 봐."
+        },
+        "en": {
+          "title": "Count the entries at or below each candidate middle value",
+          "steps": [
+            "The middle positions of the sorted list of 4040 entries are 2020 and 2021. The first list has each integer through 2020. The second has no squares strictly between 44² = 1936 and 45² = 2025.",
+            "Through 1976 there are 1976 entries from the first list and 44 from the second, making 1976 the 2020th entry. Including 1977 adds exactly one entry, so 1977 is the 2021st.",
+            "Their mean gives the median (1976 + 1977) ÷ 2 = 1976.5."
+          ],
+          "check": "Explain how this count handles values that occur in both lists."
+        },
+        "zh-Hans": {
+          "title": "分别统计两个列表中不超过候选值的项",
+          "steps": [
+            "4040项从小到大排列，中间是第2020项与第2021项。第一个列表包含1到2020的每个整数；第二个列表在 44² = 1936 与 45² = 2025 之间没有平方数。",
+            "到1976为止，第一个列表有1976项，第二个有44项，所以1976在第2020位。加入1977只多一项，因此1977在第2021位。",
+            "中位数是 (1976 + 1977) ÷ 2 = 1976.5。"
+          ],
+          "check": "说明若同一个数在两个列表都出现，这种计数怎样处理。"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "C",
+      "result": "96",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/12",
+      "versions": {
+        "ko": {
+          "title": "무게중심으로 중앙의 직각삼각형 넓이 이용하기",
+          "steps": [
+            "두 중선의 교점을 P라 하자. 무게중심은 꼭짓점에서 중선 길이의 2/3에 있으므로 MP = CP = 12 × 2/3 = 8이야.",
+            "두 중선이 서로 수직이므로 삼각형 MPC는 P에서 직각이야. 넓이는 8 × 8 ÷ 2 = 32야.",
+            "P에서 밑변 MC까지의 높이는 A에서 MC까지의 높이의 1/3이야. A에서 MC의 중점으로 가는 중선에서 P가 밑변 쪽 1/3 지점에 있기 때문이야. 따라서 삼각형 AMC의 넓이는 3 × 32 = 96이야."
+          ],
+          "check": "MC의 중점과 무게중심을 이은 뒤 두 삼각형의 높이를 그림으로 표시해 봐."
+        },
+        "en": {
+          "title": "Use the right triangle at the centroid",
+          "steps": [
+            "Let P be the intersection of the medians. Along a median, the centroid is two-thirds of the way from the vertex, so MP = CP = 12 × 2/3 = 8.",
+            "The two medians are perpendicular. Triangle MPC is right-angled at P and has area 8 × 8 ÷ 2 = 32.",
+            "P is one-third as high above MC as A, since P lies one-third of the way from the midpoint of MC to A along the third median. Hence triangle AMC has area 3 × 32 = 96."
+          ],
+          "check": "Draw the median to MC and mark the two corresponding heights."
+        },
+        "zh-Hans": {
+          "title": "利用重心处的直角三角形面积",
+          "steps": [
+            "设两中线交于 P。重心到顶点的距离是该中线长度的 2/3，所以 MP = CP = 12 × 2/3 = 8。",
+            "两条中线互相垂直，故三角形 MPC 在 P 处为直角，面积为 8 × 8 ÷ 2 = 32。",
+            "P 在线段 A 到 MC 中点所成的中线上，且从中点起走到 P 只需全长的 1/3。因此 P 到 MC 的高是 A 到 MC 的高的 1/3，三角形 AMC 的面积为 3 × 32 = 96。"
+          ],
+          "check": "画出对 MC 的中线，再标出两个相应的高。"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "B",
+      "result": "5/8",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/13",
+      "versions": {
+        "ko": {
+          "title": "첫 이동 뒤 정사각형의 대칭 이용하기",
+          "steps": [
+            "대각선 위에서 출발하면 대각선에 대한 대칭이 가로변과 세로변을 서로 바꿔. 방향 선택 확률도 그대로이므로 세로변에서 끝날 확률은 1/2이야. 매 세 번의 이동에서 왼쪽으로만 움직일 확률이 일정하게 양수라, 개구리는 확률 1로 결국 변에 도달해.",
+            "(1, 2)에서 왼쪽으로 뛰면 바로 (0, 2)에 닿아. 오른쪽, 아래쪽, 위쪽으로 뛰면 각각 (2, 2), (1, 1), (1, 3)에 가며 이 세 점은 모두 대각선 위에 있어.",
+            "첫 이동이 왼쪽일 확률은 1/4, 나머지 세 방향일 확률은 3/4야. 따라서 세로변에서 끝날 확률은 1/4 + 3/4 × 1/2 = 5/8이야."
+          ],
+          "check": "(2, 2)에서 시작했을 때 위쪽과 오른쪽의 이동을 어느 대각선이 서로 바꾸는지 표시해 봐."
+        },
+        "en": {
+          "title": "Use reflection symmetry after the first jump",
+          "steps": [
+            "Starting on a diagonal, reflection in that diagonal exchanges horizontal and vertical exit sides without changing path probabilities. The frog almost surely reaches a side because any block of three leftward steps forces an exit. Thus the vertical exit probability from a diagonal is 1/2.",
+            "From (1, 2) a left jump lands directly on the vertical side at (0, 2). The other moves lead to (2, 2), (1, 1) and (1, 3), all on diagonals.",
+            "The first jump is left with probability 1/4 and in one of the other directions with probability 3/4. So the vertical exit probability is 1/4 + 3/4 × 1/2 = 5/8."
+          ],
+          "check": "From (2, 2), mark the diagonal that exchanges the first upward and rightward jumps."
+        },
+        "zh-Hans": {
+          "title": "观察第一跳，再利用正方形的对角线对称",
+          "steps": [
+            "若从对角线上出发，关于该对角线的反射会互换水平边与竖直边，并保持路径概率。任意连续三次向左跳都必定触边，所以最终触边的概率为1。因此从对角线出发时，在竖直边结束的概率是 1/2。",
+            "从 (1, 2) 向左就到竖直边上的 (0, 2)。另外三步落在 (2, 2)、(1, 1)、(1, 3)，都在对角线上。",
+            "第一跳向左的概率为 1/4，向其他三个方向的概率为 3/4。因此最终到达竖直边的概率为 1/4 + 3/4 × 1/2 = 5/8。"
+          ],
+          "check": "从 (2, 2) 出发，指出哪条对角线会互换向上与向右的第一跳。"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "D",
+      "result": "440",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/14",
+      "versions": {
+        "ko": {
+          "title": "두 거듭제곱의 합을 차례로 계산하기",
+          "steps": [
+            "x와 y는 t² − 4t − 2 = 0의 근이므로 각각 t² = 4t + 2를 만족해. Sₙ = xⁿ + yⁿ라 두면 Sₙ = 4Sₙ₋₁ + 2Sₙ₋₂야.",
+            "S₀ = 2, S₁ = 4에서 시작하면 S₂, S₃, S₄, S₅는 차례로 20, 88, 392, 1744야.",
+            "두 분수의 분모를 x²y² = 4로 맞추면 분자는 x⁵ + y⁵이야. x + y를 더하면 4 + 1744 ÷ 4 = 440이야."
+          ],
+          "check": "x와 y 각각을 직접 구하지 않고도 다섯제곱의 합을 계산할 수 있는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Compute successive sums of powers",
+          "steps": [
+            "The numbers x and y are roots of t² − 4t − 2 = 0, so each satisfies t² = 4t + 2. Set Sₙ = xⁿ + yⁿ. Then Sₙ = 4Sₙ₋₁ + 2Sₙ₋₂.",
+            "Starting with S₀ = 2 and S₁ = 4 gives the next four values 20, 88, 392 and 1744.",
+            "The two fractions have common denominator x²y² = 4 and combined numerator x⁵ + y⁵. The full expression is 4 + 1744 ÷ 4 = 440."
+          ],
+          "check": "Explain why the recurrence gives the fifth-power sum without solving for x and y separately."
+        },
+        "zh-Hans": {
+          "title": "逐项计算两个数的幂之和",
+          "steps": [
+            "x、y 是方程 t² − 4t − 2 = 0 的根，各自满足 t² = 4t + 2。令 Sₙ = xⁿ + yⁿ，则 Sₙ = 4Sₙ₋₁ + 2Sₙ₋₂。",
+            "从 S₀ = 2、S₁ = 4 开始，接下来的四项是20、88、392、1744。",
+            "两个分式的公分母是 x²y² = 4，分子之和是 x⁵ + y⁵。因此原式为 4 + 1744 ÷ 4 = 440。"
+          ],
+          "check": "说明为何无需分别求出 x、y 就能计算五次幂的和。"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "E",
+      "result": "23",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/15",
+      "versions": {
+        "ko": {
+          "title": "소인수 지수의 짝수 선택 세기",
+          "steps": [
+            "12!을 소인수분해하면 2¹⁰ × 3⁵ × 5² × 7 × 11이야. 예를 들어 2의 지수는 2, 4, 8의 배수 개수인 6 + 3 + 1 = 10이야.",
+            "약수를 만들려면 각 소수의 지수를 0부터 최대 지수까지 골라. 따라서 약수는 11 × 6 × 3 × 2 × 2 = 792개야.",
+            "완전제곱수는 모든 지수가 짝수여야 하므로 6 × 3 × 2 × 1 × 1 = 36개야. 확률은 36/792 = 1/22이므로 m + n = 23이야."
+          ],
+          "check": "12!에서 3의 지수가 5인 이유를 세어 봐."
+        },
+        "en": {
+          "title": "Count the choices of even prime exponents",
+          "steps": [
+            "The prime factorization of 12! is 2¹⁰ × 3⁵ × 5² × 7 × 11. For example, the exponent of 2 counts multiples of 2, 4 and 8, giving 6 + 3 + 1 = 10.",
+            "For a divisor, independently choose each exponent from zero to its maximum. There are 11 × 6 × 3 × 2 × 2 = 792 divisors.",
+            "A square requires all exponents even, giving 6 × 3 × 2 × 1 × 1 = 36 choices. The probability is 36/792 = 1/22, so m + n = 23."
+          ],
+          "check": "Count why the exponent of 3 in 12! is 5."
+        },
+        "zh-Hans": {
+          "title": "数出所有质因数指数为偶数的选法",
+          "steps": [
+            "12! 的质因数分解是 2¹⁰ × 3⁵ × 5² × 7 × 11。例如数出2、4、8的倍数，可得2的指数为 6 + 3 + 1 = 10。",
+            "一个因数的各质因数指数可独立从0选到最大值，所以共有 11 × 6 × 3 × 2 × 2 = 792 个因数。",
+            "完全平方数要求所有指数为偶数，因此有 6 × 3 × 2 × 1 × 1 = 36 种。概率为 36/792 = 1/22，所以 m + n = 23。"
+          ],
+          "check": "数出 12! 中3的指数为什么是5。"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "B",
+      "result": "0.4",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/16",
+      "versions": {
+        "ko": {
+          "title": "한 단위 정사각형에서 네 사분원의 넓이 구하기",
+          "steps": [
+            "큰 정사각형은 같은 단위 정사각형으로 나뉘어. 각 칸 안에서 가장 가까운 격자점은 네 꼭짓점 중 하나야.",
+            "d ≤ 1/2이면 꼭짓점에서 반지름 d인 사분원 네 개가 겹치지 않아. 이들의 넓이 합은 원 하나의 넓이 πd²야.",
+            "d = 1/2일 때 이 값이 π/4 > 1/2이므로 원하는 반지름은 1/2보다 작아. πd² = 1/2에서 d = 1/√(2π) ≈ 0.399, 소수 첫째 자리까지는 0.4야."
+          ],
+          "check": "격자점이 큰 정사각형의 바깥에 있어도 그것이 칸의 꼭짓점보다 가까울 수 없는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Find the area of the four quarter circles in one unit cell",
+          "steps": [
+            "The large square splits into identical unit cells. In each cell a nearest lattice point is one of the four vertices.",
+            "For d ≤ 1/2, the four radius-d quarter circles in a cell have disjoint interiors. Their area is πd², the area of one full circle.",
+            "At d = 1/2 this area is π/4 > 1/2, so the required d is below 1/2. Solving πd² = 1/2 gives d = 1/√(2π) ≈ 0.399, which rounds to 0.4."
+          ],
+          "check": "Explain why a lattice point outside the large square cannot be closer than all four vertices of the cell."
+        },
+        "zh-Hans": {
+          "title": "求一个单位方格内四个四分之一圆的面积",
+          "steps": [
+            "大正方形可分成相同的单位方格。对格内任一点，最近的格点可在该格的四个顶点中找到。",
+            "当 d ≤ 1/2 时，以四个顶点为圆心、半径为 d 的四分之一圆内部互不重叠，总面积等于一个整圆的面积 πd²。",
+            "d = 1/2 时该面积为 π/4 > 1/2，所以所求 d 小于 1/2。由 πd² = 1/2 得 d = 1/√(2π) ≈ 0.399，精确到十分位为0.4。"
+          ],
+          "check": "说明大正方形外的格点为什么不会比该格的四个顶点都近。"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "E",
+      "result": "5100",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/17",
+      "versions": {
+        "ko": {
+          "title": "부호가 음인 구간에 양쪽 끝의 근도 포함하기",
+          "steps": [
+            "근 1²부터 100²까지는 모두 서로 달라. 가장 큰 근 오른쪽에서 모든 인수가 양수이고, 근을 하나 지날 때마다 부호가 바뀌어.",
+            "따라서 P(n) ≤ 0인 범위는 양쪽 끝을 포함하는 [1², 2²], [3², 4²], …, [99², 100²]야.",
+            "홀수 k에 대해 [k², (k + 1)²]에는 (k + 1)² − k² + 1 = 2k + 2개의 정수가 있어. k = 1, 3, …, 99에서 이 수들은 4, 8, …, 200이므로 합은 4 × 50 × 51 ÷ 2 = 5100이야."
+          ],
+          "check": "근 사이에 있는 두 정수를 예로 골라 인수의 부호가 어떻게 달라지는지 확인해 봐."
+        },
+        "en": {
+          "title": "Include both endpoints of the intervals with negative sign",
+          "steps": [
+            "All the roots from 1² to 100² are distinct. To their right every factor is positive, and crossing a root changes the sign.",
+            "Thus P(n) ≤ 0 precisely in the closed intervals [1², 2²], [3², 4²], …, [99², 100²].",
+            "For odd k, the interval [k², (k + 1)²] contains (k + 1)² − k² + 1 = 2k + 2 integers. For k = 1, 3, …, 99, these counts are 4, 8, …, 200. Their sum is 4 × 50 × 51 ÷ 2 = 5100."
+          ],
+          "check": "Choose integers in two adjacent gaps and compare the signs of the polynomial there."
+        },
+        "zh-Hans": {
+          "title": "把多项式为负的区间两端也计入",
+          "steps": [
+            "从 1² 到 100² 的根互不相同。最大根右侧各因子都为正。每跨过一个根，多项式就变号。",
+            "所以 P(n) ≤ 0 的范围是闭区间 [1², 2²]、[3², 4²]、…、[99², 100²]。",
+            "对奇数 k，闭区间 [k², (k + 1)²] 含有 (k + 1)² − k² + 1 = 2k + 2 个整数。当 k 为1、3、…、99时，个数依次为4、8、…、200，总和为 4 × 50 × 51 ÷ 2 = 5100。"
+          ],
+          "check": "从相邻的两个根间区间各取一个整数，比较多项式的符号。"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "C",
+      "result": "96",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/18",
+      "versions": {
+        "ko": {
+          "title": "홀수가 되는 곱과 짝수가 되는 곱 구분하기",
+          "steps": [
+            "차 ad − bc가 홀수이려면 두 곱의 홀짝이 서로 달라야 해.",
+            "순서쌍 하나에는 16가지 선택이 있어. 두 인수가 모두 홀수일 때만 곱이 홀수라서 홀수 곱은 2 × 2 = 4가지, 짝수 곱은 12가지야.",
+            "ad가 홀수이고 bc가 짝수인 경우와 반대인 경우가 있으므로 전체는 4 × 12 + 12 × 4 = 96가지야."
+          ],
+          "check": "곱의 부호가 아니라 나머지만으로 차의 홀짝을 판정할 수 있는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Separate the choices giving odd and even products",
+          "steps": [
+            "The difference ad − bc is odd exactly when the two products have opposite parity.",
+            "There are 16 choices for each ordered factor pair. A product is odd only when both factors are odd, giving 2 × 2 = 4 odd pairs and 12 even pairs.",
+            "We may take ad odd and bc even, or the reverse. The total is 4 × 12 + 12 × 4 = 96."
+          ],
+          "check": "Explain why the parity of the difference depends only on the remainders of the products modulo 2."
+        },
+        "zh-Hans": {
+          "title": "区分乘积为奇数与为偶数的选法",
+          "steps": [
+            "差 ad − bc 为奇数，当且仅当两个乘积一奇一偶。",
+            "每一对因数有16种有序选法。只有两因数都是奇数时乘积才为奇数，所以有 2 × 2 = 4 种奇数乘积选法、12种偶数乘积选法。",
+            "ad 奇、bc 偶与 ad 偶、bc 奇两类相加，共 4 × 12 + 12 × 4 = 96 种。"
+          ],
+          "check": "说明只知道两个乘积除以2的余数为何足以判断差的奇偶性。"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "E",
+      "result": "810",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/19",
+      "versions": {
+        "ko": {
+          "title": "위아래 고리에서 지나갈 면의 순서 세기",
+          "steps": [
+            "꼭대기 면을 나와 위쪽 고리에 처음 들어가는 면은 다섯 가지야. 각 고리 안의 다섯 면은 원형으로 연결되어 있어.",
+            "처음 고리 면에서 바로 다음 층으로 가는 방법이 하나야. 고리를 따라가면 두 방향 중 하나로, 이미 지난 면을 피하며 한 면부터 네 면까지 더 갈 수 있어. 그래서 위쪽에서 나오는 면까지 가는 방법은 1 + 2 × 4 = 9가지야.",
+            "위쪽에서 멈춘 면과 맞닿은 아래쪽 고리의 면이 두 개야. 아래쪽에 진입한 뒤도 같은 방법으로 고리를 지나 마지막 면에 도착하는 방법이 아홉 가지야.",
+            "각 경로는 위쪽 시작, 위쪽 고리, 아래쪽 진입, 아래쪽 고리의 순서로 정해지므로 5 × 9 × 2 × 9 = 810가지야."
+          ],
+          "check": "한 고리 안에서 이동 방향을 도중에 바꾸면 왜 방문한 면을 다시 만나게 되는지 확인해 봐."
+        },
+        "en": {
+          "title": "Count paths through the two rings of faces",
+          "steps": [
+            "There are five choices for the first face after leaving the top. Within each ring, its five faces form a cycle.",
+            "From the entry face, either leave the ring immediately or choose one of two directions and walk one to four more steps without revisiting a face. That gives 1 + 2 × 4 = 9 ways to reach a departure face.",
+            "Each upper departure face meets two lower-ring faces. After entering the lower ring, the same nine choices describe the path through it before moving to the bottom face.",
+            "The full path is specified by these successive choices, giving 5 × 9 × 2 × 9 = 810."
+          ],
+          "check": "Explain why reversing direction inside one ring would revisit a face."
+        },
+        "zh-Hans": {
+          "title": "数出经过上下两圈面的路径",
+          "steps": [
+            "从顶面出来，进入上圈的第一个面有五种选择。每圈的五个面围成一个环。",
+            "从入口面可以直接离开该圈，或选两个方向之一再走一至四步且不重复。所以走到离开该圈的面共有 1 + 2 × 4 = 9 种路径。",
+            "每个上圈离开面与下圈的两个面相邻。进入下圈后，用同样方法得知走到最后一个面再去底面也有九种方式。",
+            "这些选择依次决定整个路径，所以共有 5 × 9 × 2 × 9 = 810 种。"
+          ],
+          "check": "说明为什么在同一圈中改变行进方向会重新经过已经访问的面。"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "D",
+      "result": "360",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/20",
+      "versions": {
+        "ko": {
+          "title": "직각을 이용해 B의 위치와 두 삼각형 넓이 구하기",
+          "steps": [
+            "A = (0, 0), C = (20, 0)으로 놓자. C에서 직각을 이루는 CD의 길이가 30이므로 D = (20, 30)으로 둘 수 있어. E = (5, 0)이므로 직선 BD는 y = 2(x − 5)야.",
+            "∠ABC가 직각이므로 B는 지름이 AC인 원 위에 있어. 따라서 (x − 10)² + y² = 100에 직선식을 넣어 풀면 x = 2 또는 x = 10이야.",
+            "E는 두 대각선의 내부 교점이야. B는 D와 E의 반대쪽이어야 하므로 y < 0인 B = (2, −6)을 택해.",
+            "삼각형 ABC와 ACD는 밑변 AC를 공유해. 두 넓이의 합은 20 × (6 + 30) ÷ 2 = 360이야."
+          ],
+          "check": "다른 원과 직선의 교점 (10, 10)이 E를 두 대각선의 내부 교점으로 만들지 못하는 이유를 그림에서 확인해 봐."
+        },
+        "en": {
+          "title": "Use the two right angles to locate B and add the triangle areas",
+          "steps": [
+            "Put A = (0, 0) and C = (20, 0). Since CD is perpendicular to AC and has length 30, take D = (20, 30). Then E = (5, 0) and line BD is y = 2(x − 5).",
+            "The right angle ABC places B on the circle with diameter AC. Substituting the line into (x − 10)² + y² = 100 gives x = 2 or x = 10.",
+            "E lies between B and D, so B must be on the opposite side of E from D. Choose the negative ordinate, giving B = (2, −6).",
+            "Triangles ABC and ACD share base AC, so their areas add to 20 × (6 + 30) ÷ 2 = 360."
+          ],
+          "check": "Use the diagram to explain why the other intersection (10, 10) does not work."
+        },
+        "zh-Hans": {
+          "title": "利用两个直角确定 B，再求两个三角形的面积和",
+          "steps": [
+            "设 A = (0, 0)、C = (20, 0)。CD 垂直 AC 且长30，所以可取 D = (20, 30)。E = (5, 0)，直线 BD 的方程为 y = 2(x − 5)。",
+            "∠ABC 为直角，所以 B 在以 AC 为直径的圆上。把直线方程代入 (x − 10)² + y² = 100，解得 x = 2 或 x = 10。",
+            "E 在 B 和 D 之间，B 必须在 D 相对于 E 的另一侧，因此选纵坐标为负的 B = (2, −6)。",
+            "三角形 ABC 与 ACD 共用底边 AC，面积和为 20 × (6 + 30) ÷ 2 = 360。"
+          ],
+          "check": "在图上说明为何另一个交点 (10, 10) 不符合条件。"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "C",
+      "result": "137",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/21",
+      "versions": {
+        "ko": {
+          "title": "교대 부호의 항을 이진수에서 연속한 1로 바꾸기",
+          "steps": [
+            "t = 2¹⁷이라 두면 분수는 (t¹⁷ + 1)/(t + 1)이야. 나눗셈을 하면 t¹⁶ − t¹⁵ + t¹⁴ − t¹³ + ⋯ + t² − t + 1이야.",
+            "마지막 1을 제외하면 두 항씩 여덟 쌍이야. 각 쌍은 tᵏ(t − 1)로 쓸 수 있고, 2¹⁷ − 1은 이진수에서 연속한 1이 열일곱 개야.",
+            "서로 다른 쌍에서 나오는 1의 위치는 겹치지 않고, 끝의 1도 따로 남아. 따라서 항의 개수는 8 × 17 + 1 = 137이야."
+          ],
+          "check": "가장 낮은 두 쌍 t⁴ − t³과 t² − t에서 1이 놓이는 지수 구간을 적어 봐."
+        },
+        "en": {
+          "title": "Turn pairs of alternating terms into binary blocks",
+          "steps": [
+            "Set t = 2¹⁷. The quotient (t¹⁷ + 1)/(t + 1) expands as t¹⁶ − t¹⁵ + t¹⁴ − t¹³ + ⋯ + t² − t + 1.",
+            "Leaving the final 1 aside gives eight pairs. Each pair has the form tᵏ(t − 1), and 2¹⁷ − 1 is a block of seventeen 1s in binary.",
+            "None of the shifted blocks overlap each other or the final units bit. The number of powers of 2 is 8 × 17 + 1 = 137."
+          ],
+          "check": "Write the exponent ranges corresponding to t⁴ − t³ and t² − t."
+        },
+        "zh-Hans": {
+          "title": "把交替符号项配对，换成二进制中连续的1",
+          "steps": [
+            "令 t = 2¹⁷。商 (t¹⁷ + 1)/(t + 1) 展开为 t¹⁶ − t¹⁵ + t¹⁴ − t¹³ + ⋯ + t² − t + 1。",
+            "最后的1单独留下，其余可配成八对。每对形如 tᵏ(t − 1)，而 2¹⁷ − 1 的二进制写法是连续十七个1。",
+            "八组移位后的1互不重叠，也不与最后的个位1重叠。所以2的幂共有 8 × 17 + 1 = 137 项。"
+          ],
+          "check": "写出 t⁴ − t³ 与 t² − t 分别对应的指数范围。"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "A",
+      "result": "22",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/22",
+      "versions": {
+        "ko": {
+          "title": "몫이 바뀌는 지점에서 n의 약수 조건 찾기",
+          "steps": [
+            "n ≥ 2에서 1000 = qn + r이라 하자. r ≥ 2이면 998, 999, 1000을 n으로 나눈 몫이 모두 q라서 합은 3q야.",
+            "r = 0이면 세 몫은 q − 1, q − 1, q이고, r = 1이면 q − 1, q, q야. 두 경우 모두 합은 3으로 나누어떨어지지 않아.",
+            "따라서 n은 1000 또는 999의 1이 아닌 약수야. 1000 = 2³ × 5³에는 약수가 16개이고, 999 = 3³ × 37에는 8개가 있어. 공통 약수 1은 두 목록에서 빼야 해.",
+            "n = 1에서는 원래 합이 2997로 3의 배수이므로 세지 않아. 따라서 모두 15 + 7 = 22개야."
+          ],
+          "check": "n = 2의 세 몫을 직접 구해 어느 경우인지 확인해 봐."
+        },
+        "en": {
+          "title": "Find the divisors that make the integer quotients change",
+          "steps": [
+            "For n ≥ 2 write 1000 = qn + r. If r ≥ 2, the integer quotients for 998, 999 and 1000 are all q, giving 3q.",
+            "If r = 0 the quotients are q − 1, q − 1 and q. If r = 1 they are q − 1, q and q. Neither sum is divisible by 3.",
+            "Thus n must be a divisor other than 1 of either 1000 or 999. Their prime factorizations, 2³ × 5³ and 3³ × 37, give 16 and 8 divisors. Only 1 is common to both lists.",
+            "For n = 1 the original sum is 2997, which is divisible by 3. The count is therefore 15 + 7 = 22."
+          ],
+          "check": "Compute the three quotients for n = 2 to see which case it belongs to."
+        },
+        "zh-Hans": {
+          "title": "通过整数商发生变化的情况确定因数",
+          "steps": [
+            "对 n ≥ 2，写成 1000 = qn + r。若 r ≥ 2，998、999、1000 除以 n 的整数商都是 q，总和为 3q。",
+            "r = 0 时，三个商是 q − 1、q − 1、q；r = 1 时是 q − 1、q、q。两种情形的和都不能被3整除。",
+            "所以 n 是1000或999的非1因数。由 1000 = 2³ × 5³ 与 999 = 3³ × 37，两者分别有16和8个因数。共有的因数只有1。",
+            "n = 1 时原式是2997，能被3整除，所以不用计入。所求数量为 15 + 7 = 22。"
+          ],
+          "check": "计算 n = 2 时的三个商，确认属于哪种情形。"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "A",
+      "result": "12",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/23",
+      "versions": {
+        "ko": {
+          "title": "회전과 대칭이동을 합성한 결과 나누어 세기",
+          "steps": [
+            "삼각형의 세 변의 길이가 모두 달라서 처음과 같은 자리에 놓이려면 꼭짓점이 각각 제자리로 돌아와야 해. 즉 세 변환의 합성이 항등변환이어야 해.",
+            "세 번 모두 회전하면 처음 두 회전각의 합이 360°의 배수가 아닌 경우에 한해 세 번째 회전이 하나로 정해져. 처음 두 회전의 아홉 가지 조합 중 합이 360°의 배수인 조합은 세 가지이므로 여섯 가지야.",
+            "대칭이동이 홀수 번이면 방향이 뒤집혀 항등변환이 될 수 없어. 대칭이동이 두 번이면 서로 다른 축을 쓸 때만 합성이 180° 회전이라, 남은 회전은 180°여야 해.",
+            "두 대칭이동의 순서는 두 가지이고 180° 회전이 들어갈 자리는 세 곳이야. 180° 회전은 두 대칭이동과 교환할 수 있어서 이 경우는 여섯 가지, 전체는 열두 가지야."
+          ],
+          "check": "두 대칭축을 같은 것으로 골랐을 때 남은 회전이 왜 허용될 수 없는지 설명해 봐."
+        },
+        "en": {
+          "title": "Count rotations and pairs of reflections separately",
+          "steps": [
+            "The three side lengths are distinct, so returning the triangle means that every vertex returns to itself. The composition must be the identity.",
+            "With three rotations, the third rotation is determined by the first two unless their angles already add to a multiple of 360°. Three of the nine ordered choices for the first two have that excluded sum, leaving six.",
+            "An odd number of reflections reverses orientation. With two reflections, the axes must be distinct to give a half turn rather than the identity. The remaining rotation must also be a half turn.",
+            "The axes have two orders, and the half turn can go in any of three positions because it commutes with both reflections. These six sequences give a total of twelve."
+          ],
+          "check": "Explain why choosing the same axis twice cannot work with any of the allowed rotations."
+        },
+        "zh-Hans": {
+          "title": "分别统计全旋转与两次反射的情况",
+          "steps": [
+            "三角形的三边互不相等。回到原位时，每个顶点都必须回到本身，所以三次变换的合成是恒等变换。",
+            "若三次都是旋转，只要前两次转角的和不是360°的倍数，第三次旋转就唯一确定。前两次的九种有序选法中，有三种的角度和是360°的倍数，所以余下六种。",
+            "反射奇数次会改变方向。反射两次时，两条轴必须不同，合成才会成为半周旋转；剩下的旋转也必须是180°。",
+            "两条轴有两种次序。180°旋转可与这两次反射交换顺序，因此可放在三个位置。这一类也有六种，总数为十二。"
+          ],
+          "check": "说明为什么两次反射若用同一条轴，任何题给旋转都无法使三角形复原。"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "C",
+      "result": "18",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/24",
+      "versions": {
+        "ko": {
+          "title": "공배수 조건으로 후보를 만든 뒤 최대공약수 확인하기",
+          "steps": [
+            "첫 조건에서 n + 120은 21의 배수이므로 n을 21로 나눈 나머지는 6이야. 둘째 조건에서 n + 63은 60의 배수이므로 n = 57 + 60k로 쓸 수 있어.",
+            "이 식을 21로 나누어 나머지를 맞추면 18k는 12와 같은 나머지를 가져야 해. 3으로 나누면 6k ≡ 4 (mod 7), 즉 k ≡ 3 (mod 7)이야. 따라서 n = 237 + 420t야.",
+            "1000을 넘는 후보는 1077, 1497, 1917 순이야. 1077에서는 첫 최대공약수가 63이고, 1497에서는 둘째 최대공약수가 120이라 제외해.",
+            "1917에서는 각각 gcd(63, 2037) = 21, gcd(1980, 120) = 60이야. 각 자리 숫자의 합은 1 + 9 + 1 + 7 = 18이야."
+          ],
+          "check": "21이나 60의 배수라는 조건만으로 최대공약수가 정확히 그 값이라고 할 수 없는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Generate congruence candidates and then check the exact gcds",
+          "steps": [
+            "The first condition makes n + 120 a multiple of 21, so n ≡ 6 (mod 21). The other makes n + 63 a multiple of 60, giving n = 57 + 60k.",
+            "Substitution requires 18k ≡ 12 (mod 21). Dividing by 3 gives 6k ≡ 4 (mod 7), so k ≡ 3 (mod 7). Thus n = 237 + 420t.",
+            "The candidates above 1000 start at 1077, 1497 and 1917. For 1077 the first gcd is 63. For 1497 the second gcd is 120.",
+            "At 1917, gcd(63, 2037) = 21 and gcd(1980, 120) = 60. The digit sum is 1 + 9 + 1 + 7 = 18."
+          ],
+          "check": "Explain why being a multiple of the required gcd is only a necessary condition."
+        },
+        "zh-Hans": {
+          "title": "先用同余得到候选数，再检验最大公因数",
+          "steps": [
+            "第一个条件说明 n + 120 是21的倍数，即 n 除以21余6。第二个条件说明 n + 63 是60的倍数，所以 n = 57 + 60k。",
+            "代入得到 18k ≡ 12 (mod 21)。除以3后得 6k ≡ 4 (mod 7)，所以 k ≡ 3 (mod 7)。因此 n = 237 + 420t。",
+            "大于1000的候选数依次是1077、1497、1917。1077所得第一个最大公因数为63；1497所得第二个最大公因数为120，都要排除。",
+            "当 n = 1917 时，gcd(63, 2037) = 21、gcd(1980, 120) = 60。各位数字之和为 1 + 9 + 1 + 7 = 18。"
+          ],
+          "check": "说明为什么整除条件只能作为最大公因数条件的必要条件。"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "A",
+      "result": "7/36",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020A/problem/25",
+      "versions": {
+        "ko": {
+          "title": "한 개·두 개·세 개를 다시 굴릴 때의 확률 비교하기",
+          "steps": [
+            "처음 합이 7이면 그대로 두어. 그 외에 가장 작은 두 눈의 합이 6 이하이면 그 두 주사위를 고정해 한 개를 다시 굴릴 때 1/6의 확률로 이겨. 두 개를 다시 굴릴 때의 최고 확률 5/36보다 커.",
+            "가장 작은 두 눈의 합이 7 이상이면 하나만 바꾸어 이길 수 없어. 두 개를 다시 굴릴 때에는 가장 작은 눈 u를 남겨. u = 1, 2, 3이면 각각 5/36, 4/36, 3/36이고, u ≥ 4이면 2/36 이하야. 세 개를 다시 굴릴 때는 합이 7인 세 눈의 순서가 15가지라 확률은 15/216이야.",
+            "따라서 두 개를 다시 굴리는 경우는 가장 작은 두 눈의 합이 7 이상이고 u가 1, 2, 3인 경우야. u = 1이면 나머지는 6, 6이라 순서가 3가지야. u = 2이면 다른 두 눈은 5나 6이고 u의 자리까지 세면 3 × 2² = 12가지야. u = 3이면 나머지는 4, 5, 6이 가능해 3 × 3² = 27가지야.",
+            "모두 42가지이므로 확률은 42/216 = 7/36이야."
+          ],
+          "check": "처음 세 눈이 (1, 6, 6)일 때 1을 남겨 두는 것이 왜 최적인지 비교해 봐."
+        },
+        "en": {
+          "title": "Compare the chances from rerolling one, two or three dice",
+          "steps": [
+            "Keep an initial sum of 7. Otherwise, if the two smallest faces sum to at most 6, keeping those two and rerolling one succeeds with probability 1/6. This exceeds the best two-dice reroll probability, 5/36.",
+            "If the two smallest faces sum to at least 7, one reroll cannot win. The best two-dice strategy keeps the smallest face u. Its probabilities for u = 1, 2 and 3 are 5/36, 4/36 and 3/36, and for u ≥ 4 the probability is at most 2/36. Rerolling all three gives 15/216, counting the 15 ordered rolls with sum 7.",
+            "So both conditions are needed: the two smallest sum to at least 7, and u is 1, 2 or 3. If u = 1, the other faces are both 6, giving three orders. If u = 2, the others are 5 or 6, giving 3 × 2² = 12 orders. If u = 3, the others are 4, 5 or 6, giving 3 × 3² = 27.",
+            "Thus 42 of the 216 initial ordered rolls qualify. The probability is 7/36."
+          ],
+          "check": "Starting from (1, 6, 6), compare the win probabilities to check why keeping the 1 is best."
+        },
+        "zh-Hans": {
+          "title": "比较重掷一个、两个或三个骰子的胜率",
+          "steps": [
+            "若初始和就是7，保持不变。否则，如果最小的两个点数和不超过6，保留这两个并重掷一个，胜率为 1/6，比重掷两个的最高胜率 5/36 大。",
+            "若最小的两个点数和至少为7，重掷一个无法获胜。重掷两个时最好保留最小点数 u。u 为1、2、3时，胜率分别为 5/36、4/36、3/36；u 至少为4时胜率最多 2/36。三个都重掷时，和为7的有序三元组有15个，胜率为 15/216。",
+            "因此须同时满足最小两点之和至少为7，且 u 为1、2、3之一。u = 1 时另外两点都是6，有三种次序。u = 2 时另外两点可取5或6，有 3 × 2² = 12 种。u = 3 时另外两点可取4、5或6，有 3 × 3² = 27 种。",
+            "216个有序初始结果中有42个符合，因此概率为 7/36。"
+          ],
+          "check": "初始点数为 (1, 6, 6) 时，比较各策略的胜率并说明保留1的理由。"
+        }
+      }
+    }
+  ]
+}

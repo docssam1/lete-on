@@ -1,0 +1,899 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc10",
+    "year": 2026,
+    "form": "A"
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "B",
+      "result": "54",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/1",
+      "versions": {
+        "ko": {
+          "title": "총 재생 시간을 EP 한 장의 재생 시간으로 비교하기",
+          "steps": [
+            "LP 한 장의 재생 시간은 EP 세 장과 같아. 따라서 LP 33장의 재생 시간은 EP 33 × 3 = 99장의 재생 시간과 같아.",
+            "EP를 이미 45장 가지고 있으므로 99 − 45 = 54장을 더 사야 해."
+          ],
+          "check": "EP 54장을 더한 뒤 두 종류의 총 재생 시간을 같은 단위로 비교해 봐."
+        },
+        "en": {
+          "title": "Compare total playing times in units of one EP",
+          "steps": [
+            "One LP plays for as long as three EPs. Thus 33 LPs play for as long as 33 × 3 = 99 EPs.",
+            "Helena already has 45 EPs, so she needs 99 − 45 = 54 more."
+          ],
+          "check": "After adding 54 EPs, compare the two total playing times in the same units."
+        },
+        "zh-Hans": {
+          "title": "以一张 EP 唱片的播放时间为单位比较",
+          "steps": [
+            "一张 LP 的播放时间等于三张 EP 的播放时间。所以 33 张 LP 相当于 33 × 3 = 99 张 EP 的播放时间。",
+            "已经有 45 张 EP，还需购买 99 − 45 = 54 张。"
+          ],
+          "check": "增加 54 张 EP 后，用同一个单位比较两种唱片的总播放时间。"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "A",
+      "result": "21%",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/2",
+      "versions": {
+        "ko": {
+          "title": "세금을 포함한 지불 금액에서 세금 비율 구하기",
+          "steps": [
+            "세금을 붙이기 전 가격을 100으로 놓으면 세금은 27이고, 실제로 지불하는 금액은 127이야.",
+            "지불 금액에 대한 세금 비율은 27/127이야. 백분율로 바꾸면 약 21.26%이므로 가장 가까운 정수 백분율은 21%야."
+          ],
+          "check": "지불 금액과 세전 가격 중 어느 값을 분모에 쓰는지 조건에서 찾아봐."
+        },
+        "en": {
+          "title": "Find the tax as a share of the amount paid",
+          "steps": [
+            "Use 100 as the price before tax. The tax is 27 and the customer pays 127 in all.",
+            "The share of the amount paid is 27/127, or about 21.26%. To the nearest whole percent, the result is 21%."
+          ],
+          "check": "Identify which quantity the question uses as the denominator."
+        },
+        "zh-Hans": {
+          "title": "求税款占实付金额的百分比",
+          "steps": [
+            "设税前价格为 100，税额为 27，所以实付金额为 127。",
+            "税额占实付金额的比例是 27/127，约为 21.26%。四舍五入到整数百分比，得 21%。"
+          ],
+          "check": "从题意中找出计算这一比例时应使用的分母。"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "D",
+      "result": "48",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/3",
+      "versions": {
+        "ko": {
+          "title": "평행한 두 변에서 높이의 비 구하기",
+          "steps": [
+            "BE는 한 변 BC의 절반인 12이고 AD는 24야. BE와 AD가 평행이므로 삼각형 FBE와 FDA는 닮음이야.",
+            "두 삼각형의 밑변 비가 1 : 2이므로 F에서 두 밑변까지의 높이도 1 : 2야. 두 높이의 합이 정사각형의 한 변인 24이므로 F에서 BE까지의 높이는 8이야.",
+            "삼각형 BEF의 넓이는 12 × 8 ÷ 2 = 48이야."
+          ],
+          "check": "두 닮은 삼각형에서 대응하는 밑변과 두 높이를 표시해 봐."
+        },
+        "en": {
+          "title": "Use the parallel sides to find the ratio of the altitudes",
+          "steps": [
+            "BE is half of BC and has length 12, while AD has length 24. Since BE is parallel to AD, triangles FBE and FDA are similar.",
+            "Their bases have ratio 1 : 2, so their heights from F have the same ratio. The two heights add to the square’s side length 24, so the distance from F to BE is 8.",
+            "The area of triangle BEF is 12 × 8 ÷ 2 = 48."
+          ],
+          "check": "Mark the corresponding bases and altitudes in the two similar triangles."
+        },
+        "zh-Hans": {
+          "title": "利用平行边求两个高的比",
+          "steps": [
+            "BE 是 BC 的一半，长 12；AD 长 24。因为 BE 平行于 AD，所以三角形 FBE 与 FDA 相似。",
+            "底边比是 1 : 2，因此从 F 到两条底边的高之比也是 1 : 2。两高之和等于正方形边长 24，所以 F 到 BE 的高为 8。",
+            "三角形 BEF 的面积为 12 × 8 ÷ 2 = 48。"
+          ],
+          "check": "标出两个相似三角形中对应的底边和高。"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "A",
+      "result": "36",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/4",
+      "versions": {
+        "ko": {
+          "title": "내각의 평균과 다각형의 내각의 합 이용하기",
+          "steps": [
+            "내각의 절반씩이 150°와 190°이므로 내각의 평균은 170°야. 변이 n개인 다각형의 내각의 합은 170n°야.",
+            "다각형의 내각의 합 공식으로 170n = 180(n − 2)야. 정리하면 10n = 360이므로 변은 36개야."
+          ],
+          "check": "다각형 안쪽으로 돌아 들어가는 190°도 내각의 합에 그대로 포함되는지 확인해 봐."
+        },
+        "en": {
+          "title": "Use the mean interior angle and the polygon angle sum",
+          "steps": [
+            "Half the angles are 150° and half are 190°, so their mean is 170°. A polygon with n sides has total angle measure 170n degrees.",
+            "The interior-angle sum formula gives 170n = 180(n − 2). Thus 10n = 360 and the polygon has 36 sides."
+          ],
+          "check": "Explain why the reflex 190° corners still contribute their full interior angle to the sum."
+        },
+        "zh-Hans": {
+          "title": "用内角平均值和多边形内角和列方程",
+          "steps": [
+            "一半内角是 150°，另一半是 190°，所以平均内角为 170°。若有 n 条边，内角和为 170n 度。",
+            "由多边形内角和公式得 170n = 180(n − 2)。整理为 10n = 360，所以共有 36 条边。"
+          ],
+          "check": "说明 190° 的凹角为何也要按完整的内角度数计入。"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "C",
+      "result": "142",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/5",
+      "versions": {
+        "ko": {
+          "title": "평균과 같은 수를 더할 때 평균이 유지되는 이유 찾기",
+          "steps": [
+            "셋째 항은 처음 두 항의 평균인 (94 + 190)/2 = 142야.",
+            "처음 k개 항의 평균이 142라면 합은 142k야. 다음 항 142를 더하면 새 합은 142(k + 1)이므로 새 평균도 142야.",
+            "따라서 셋째 항 이후는 모두 142이며 a₁₀도 142야."
+          ],
+          "check": "처음 세 항의 평균을 직접 구해서 넷째 항과 비교해 봐."
+        },
+        "en": {
+          "title": "Show that appending the current mean keeps the mean unchanged",
+          "steps": [
+            "The third term is the mean of 94 and 190, namely 142.",
+            "If the first k terms have mean 142, their sum is 142k. Adding a term of 142 makes the new sum 142(k + 1), so the mean is still 142.",
+            "Every term from the third on is therefore 142, including a₁₀."
+          ],
+          "check": "Calculate the mean of the first three terms directly and compare it with the fourth term."
+        },
+        "zh-Hans": {
+          "title": "说明加入等于原平均数的项后，平均数不变",
+          "steps": [
+            "第三项是 94 与 190 的平均数，等于 142。",
+            "如果前 k 项的平均数是 142，它们的和就是 142k。加入一项 142 后，新总和为 142(k + 1)，新平均数仍为 142。",
+            "所以从第三项起每项都是 142，a₁₀ 也等于 142。"
+          ],
+          "check": "直接算出前三项的平均数，并与第四项比较。"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "A",
+      "result": "(289π)/2 − 240",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/6",
+      "versions": {
+        "ko": {
+          "title": "직각삼각형의 빗변으로 원을 두 반원으로 나누기",
+          "steps": [
+            "16² + 30² = 34²이므로 이 삼각형은 직각삼각형이야. 원주각이 직각이므로 길이 34인 빗변이 원의 지름이고, 반지름은 17이야.",
+            "빗변의 한쪽에는 삼각형과 두 영역이 있고, 반대쪽에는 삼각형이 없는 반원 하나가 있어. 반원 전체가 세 영역 중 가장 크므로 이 부분이 C야.",
+            "A와 B의 넓이의 합은 나머지 반원에서 삼각형의 넓이를 뺀 (289π)/2 − 16 × 30 ÷ 2 = (289π)/2 − 240이야."
+          ],
+          "check": "빗변의 양쪽에 어떤 영역이 들어가는지 그림으로 확인해 봐."
+        },
+        "en": {
+          "title": "Split the circle into semicircles along the triangle’s hypotenuse",
+          "steps": [
+            "Because 16² + 30² = 34², the triangle is right-angled. The right inscribed angle subtends a diameter, so the hypotenuse of length 34 gives radius 17.",
+            "One semicircle contains the triangle and two other regions. The opposite semicircle is undivided and is larger than either of those regions, so it is C.",
+            "Subtract the triangle’s area from the other half to obtain A + B = (289π)/2 − 16 × 30 ÷ 2 = (289π)/2 − 240."
+          ],
+          "check": "Sketch which regions lie on each side of the hypotenuse."
+        },
+        "zh-Hans": {
+          "title": "用直角三角形的斜边把圆分成两个半圆",
+          "steps": [
+            "由于 16² + 30² = 34²，这个三角形是直角三角形。直角所对的弦是直径，所以斜边长 34，半径为 17。",
+            "斜边一侧的半圆含三角形和另外两块区域，另一侧是完整的半圆。完整半圆比那两块区域都大，因此它是 C。",
+            "用另一侧半圆的面积减去三角形面积，得 A + B = (289π)/2 − 16 × 30 ÷ 2 = (289π)/2 − 240。"
+          ],
+          "check": "画图标出斜边两侧分别包含哪些区域。"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "A",
+      "result": "4",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/7",
+      "versions": {
+        "ko": {
+          "title": "두 식의 차로 고정되는 합 찾기",
+          "steps": [
+            "두 번째 식에서 첫 번째 식을 빼면 2y + 2z = 10이므로 y + z = 5야. 첫 식에 대입하면 x = 26이야.",
+            "y와 z가 모두 양의 정수이므로 y가 1, 2, 3, 4일 때 z가 각각 4, 3, 2, 1로 정해져. 가능한 순서쌍마다 x가 26으로 같으므로 순서 있는 세 수는 네 가지야."
+          ],
+          "check": "y = 0이나 y = 5가 제외되는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Subtract the equations to identify a fixed sum",
+          "steps": [
+            "Subtracting the first equation from the second gives 2y + 2z = 10, so y + z = 5. Substituting into the first gives x = 26.",
+            "Both y and z must be positive. The four values 1, 2, 3 and 4 of y give z = 4, 3, 2 and 1 respectively. With x fixed there are four ordered triples."
+          ],
+          "check": "Explain why y = 0 and y = 5 are excluded."
+        },
+        "zh-Hans": {
+          "title": "两式相减，找出固定的和",
+          "steps": [
+            "第二式减第一式，得 2y + 2z = 10，所以 y + z = 5。代回第一式，得 x = 26。",
+            "y、z 都是正整数。y 依次取 1、2、3、4 时，z 依次为 4、3、2、1。x 固定，所以共有四个有序三元组。"
+          ],
+          "check": "说明 y = 0 和 y = 5 为什么不合条件。"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "C",
+      "result": "75",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/8",
+      "versions": {
+        "ko": {
+          "title": "반올림 전의 거리와 시간 범위로 가능한 속력 찾기",
+          "steps": [
+            "7마일로 반올림된 거리는 적어도 6.5마일이고, 5분으로 반올림된 시간은 5.5분보다 짧아.",
+            "따라서 가능한 속력은 6.5 × 60 ÷ 5.5 = 780/11 mph보다 커야 해. 약 70.91이므로 제한 속도 70 이하에서는 불가능해.",
+            "시속 75마일로 6.5마일을 이동하는 데 5.2분이 걸려. 표시된 거리와 시간에 맞으므로 주어진 선택지 중 가능한 가장 낮은 제한 속도는 75야."
+          ],
+          "check": "거리 6.5마일과 시간 5.2분을 각각 반올림해 표지판의 수와 비교해 봐."
+        },
+        "en": {
+          "title": "Use the unrounded distance and time ranges to bound the speed",
+          "steps": [
+            "A distance that rounds to 7 miles is at least 6.5 miles. A time that rounds to 5 minutes is less than 5.5 minutes.",
+            "Therefore the speed must exceed 6.5 × 60 ÷ 5.5 = 780/11 miles per hour, about 70.91. A limit of 70 or less cannot work.",
+            "At 75 miles per hour, 6.5 miles takes 5.2 minutes. Both values round to the displayed figures, so 75 is the lowest workable choice."
+          ],
+          "check": "Round 6.5 miles and 5.2 minutes and compare them with the sign."
+        },
+        "zh-Hans": {
+          "title": "用取整前的路程与时间范围限制速度",
+          "steps": [
+            "距离四舍五入为 7 英里，因此实际距离至少为 6.5 英里。时间四舍五入为 5 分钟，所以实际时间小于 5.5 分钟。",
+            "因此速度必须大于 6.5 × 60 ÷ 5.5 = 780/11 英里每小时，约为 70.91。限速为 70 或更低时无法满足题意。",
+            "若以每小时 75 英里行驶，走完 6.5 英里用时 5.2 分钟。两数都能四舍五入成标牌读数，所以选项中的最低可行限速为 75。"
+          ],
+          "check": "将 6.5 英里和 5.2 分钟分别取整，与标牌读数比较。"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "D",
+      "result": "16",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/9",
+      "versions": {
+        "ko": {
+          "title": "같은 수로 주어진 두 변의 대응 관계 찾기",
+          "steps": [
+            "작은 삼각형에서 큰 삼각형으로의 닮음비를 k > 1이라 하자. 큰 삼각형의 길이 9인 변에 대응하는 작은 변은 9보다 짧아.",
+            "따라서 작은 삼각형의 세 변은 9/k, 9, 12이고, 큰 삼각형의 세 변은 9, 9k, 12k야. 큰 삼각형에도 길이 12인 변이 있고 12k > 12이므로 9k = 12야.",
+            "k = 4/3이므로 큰 삼각형의 가장 긴 변은 12 × 4/3 = 16이야. 실제로 9 + 12 > 16이어서 이 삼각형을 만들 수 있어."
+          ],
+          "check": "두 삼각형을 규모 순으로 나열하여 작은 삼각형의 9가 큰 삼각형의 어느 변으로 옮겨지는지 확인해 봐."
+        },
+        "en": {
+          "title": "Match the shared side lengths between the two similar triangles",
+          "steps": [
+            "Let k > 1 scale the smaller triangle up to the larger. The side corresponding to the larger triangle’s 9 must be shorter than 9 in the smaller triangle.",
+            "Thus the smaller sides are 9/k, 9 and 12, and the larger sides are 9, 9k and 12k. The larger triangle also has side 12, and 12k > 12, so 9k = 12.",
+            "This gives k = 4/3 and longest larger side 12 × 4/3 = 16. The inequality 9 + 12 > 16 verifies that the triangle exists."
+          ],
+          "check": "List both triangles’ sides in increasing order and match the smaller triangle’s side of length 9."
+        },
+        "zh-Hans": {
+          "title": "确定两个相似三角形中已知边长的对应关系",
+          "steps": [
+            "设小三角形放大到大三角形的倍数为 k > 1。大三角形边长 9 对应的小三角形边必小于 9。",
+            "所以小三角形三边为 9/k、9、12，大三角形三边为 9、9k、12k。大三角形也有一边长 12，而 12k > 12，所以 9k = 12。",
+            "得 k = 4/3，大三角形最长边为 12 × 4/3 = 16。因为 9 + 12 > 16，这个三角形可以构成。"
+          ],
+          "check": "将两组三边从小到大排列，找出小三角形中长为 9 的边对应哪一边。"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "C",
+      "result": "49",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/10",
+      "versions": {
+        "ko": {
+          "title": "제곱수들의 평균과 가운데 항의 비로 n 구하기",
+          "steps": [
+            "처음 n개 제곱수의 합을 n으로 나누면 평균은 ((n + 1)(2n + 1))/6이야. n이 홀수라 가운데는 (n + 1)/2번째 항이고, 중앙값은 그 수를 제곱한 값이야.",
+            "평균을 중앙값으로 나눈 비는 (2(2n + 1))/(3(n + 1))이야. 평균이 중앙값보다 32% 크므로 이 비는 1.32 = 33/25야.",
+            "양변의 분모를 없애면 50(2n + 1) = 99(n + 1)이고, 이를 풀면 n = 49야."
+          ],
+          "check": "n = 49일 때 가운데 항이 25²인지 확인해 봐."
+        },
+        "en": {
+          "title": "Find n from the ratio of the mean of the squares to the middle term",
+          "steps": [
+            "The sum-of-squares formula gives mean ((n + 1)(2n + 1))/6. Because n is odd, the median is the square of the index (n + 1)/2.",
+            "The ratio of mean to median simplifies to (2(2n + 1))/(3(n + 1)). Being 32% greater means the ratio is 1.32 = 33/25.",
+            "Clear denominators to obtain 50(2n + 1) = 99(n + 1), and solve for n = 49."
+          ],
+          "check": "Check that the middle term for n = 49 is 25²."
+        },
+        "zh-Hans": {
+          "title": "利用平方数的平均数与中位数之比求 n",
+          "steps": [
+            "用平方和公式求出平均数 ((n + 1)(2n + 1))/6。n 为奇数，中间一项编号为 (n + 1)/2，中位数就是该编号的平方。",
+            "平均数与中位数之比化简为 (2(2n + 1))/(3(n + 1))。平均数比中位数大 32%，所以这个比为 1.32 = 33/25。",
+            "去分母得 50(2n + 1) = 99(n + 1)，解得 n = 49。"
+          ],
+          "check": "检验 n = 49 时中间一项是否为 25²。"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "D",
+      "result": "2280",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/11",
+      "versions": {
+        "ko": {
+          "title": "최소공배수로 적힌 수가 어느 것인지 나누기",
+          "steps": [
+            "2, 5, 24, 60은 모두 240의 약수야. 여섯 수의 최소공배수는 240 이상이므로, 그 여섯 수 중 하나라면 240이거나 n이어야 해.",
+            "최소공배수가 240이면 n은 240과 다른 세 자리 약수야. 그런 약수는 120뿐이야.",
+            "최소공배수가 n이면 n은 240과 다른 세 자리 배수야. 그런 배수는 480, 720, 960이므로 가능한 모든 n의 합은 120 + 480 + 720 + 960 = 2280이야."
+          ],
+          "check": "240의 약수 중 240과 120 다음으로 큰 약수가 왜 세 자리가 될 수 없는지 설명해 봐."
+        },
+        "en": {
+          "title": "Separate the cases by which listed value is the least common multiple",
+          "steps": [
+            "The numbers 2, 5, 24 and 60 all divide 240. The least common multiple of all six is at least 240, so if it is listed, it must be either 240 or n.",
+            "If the least common multiple is 240, then n is a different three-digit divisor of 240. The only such divisor is 120.",
+            "If the least common multiple is n, then n is a distinct three-digit multiple of 240. These are 480, 720 and 960. The total is 120 + 480 + 720 + 960 = 2280."
+          ],
+          "check": "Explain why the largest proper divisor of 240 below 120 is less than 100."
+        },
+        "zh-Hans": {
+          "title": "按最小公倍数是哪一个已知数分类",
+          "steps": [
+            "2、5、24、60 都能整除 240。六个数的最小公倍数至少为 240，所以它若等于所列的一个数，只可能是 240 或 n。",
+            "如果最小公倍数为 240，n 就是一个不等于 240 的三位因数，只有 120 符合。",
+            "如果最小公倍数为 n，n 就是不等于 240 的三位倍数，可取 480、720、960。各个 n 的和为 120 + 480 + 720 + 960 = 2280。"
+          ],
+          "check": "说明为什么 240 中小于 120 的因数都不是三位数。"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "D",
+      "result": "50/199",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/12",
+      "versions": {
+        "ko": {
+          "title": "무작위 순서의 마지막 세 자리만 확인하기",
+          "steps": [
+            "양말 200개를 끝까지 무작위로 나열하자. 한 색이 먼저 없어질 때 서랍에 남는 것은 순서 맨 끝에 연속해서 놓인 다른 색 양말들이야.",
+            "정확히 두 개가 남으려면 마지막 두 개는 같은 색이고 그 앞 한 개는 다른 색이어야 해.",
+            "맨 끝 색을 하나 확인하면 그 앞이 같은 색일 확률은 99/199야. 두 개를 제외한 198개 중 다른 색이 100개이므로 필요한 확률은 99/199 × 100/198 = 50/199야."
+          ],
+          "check": "끝의 두 양말 가운데 첫 번째로 확인한 양말의 색을 특정할 필요가 없는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Check only the final three positions in the random order",
+          "steps": [
+            "Imagine all 200 socks in a uniformly random order. When the first colour runs out, the socks that remain form the final consecutive run of the other colour.",
+            "Exactly two remain if the last two match and the third-to-last is a different colour.",
+            "Given the last sock’s colour, the preceding sock matches it with probability 99/199. Then 100 of the 198 remaining choices have the other colour. The probability is 99/199 × 100/198 = 50/199."
+          ],
+          "check": "Explain why you can condition on whichever colour appears last without specifying red or blue."
+        },
+        "zh-Hans": {
+          "title": "只检查随机顺序的最后三个位置",
+          "steps": [
+            "想象把 200 只袜子全部随机排成一列。一种颜色最先取完时，剩下的是排列末端连续出现的另一种颜色。",
+            "正好剩两只，要求最后两只同色，倒数第三只颜色不同。",
+            "已知最后一只的颜色，倒数第二只与它同色的概率为 99/199。去掉这两只后，余下 198 只中有 100 只是另一种颜色，因此概率为 99/199 × 100/198 = 50/199。"
+          ],
+          "check": "说明为什么不需要指定最后一只究竟是红色还是蓝色。"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "C",
+      "result": "6",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/13",
+      "versions": {
+        "ko": {
+          "title": "전체 악수 횟수로 참가 인원 구하기",
+          "steps": [
+            "전체 악수는 119 + 112 = 231번이야. 두 사람을 고르는 방법의 수이므로 (n(n − 1))/2 = 231이고, 22 × 21 = 462이므로 n = 22야.",
+            "두 동호회 인원을 a, b라 하면 a + b = 22야. 서로 다른 동호회에서 한 명씩 골라 악수한 경우가 112번이므로 ab = 112야.",
+            "합이 22이고 곱이 112인 두 수는 14와 8이야. 따라서 인원 차는 6명이야."
+          ],
+          "check": "각 동호회 안에서 일어난 악수 횟수의 합이 119인지 확인해 봐."
+        },
+        "en": {
+          "title": "Find the total number of participants from all handshakes",
+          "steps": [
+            "There are 119 + 112 = 231 handshakes. Each selects a pair of people, so (n(n − 1))/2 = 231. Since 22 × 21 = 462, there are 22 people.",
+            "Let a and b be the club sizes. Then a + b = 22. Choosing one person from each club gives ab = 112 cross-club handshakes.",
+            "The two factors of 112 with sum 22 are 14 and 8. Their difference is 6."
+          ],
+          "check": "Check that the handshakes within the two clubs add up to 119."
+        },
+        "zh-Hans": {
+          "title": "用握手总次数求参加人数",
+          "steps": [
+            "握手共有 119 + 112 = 231 次。每次对应从 n 人中选两人，所以 (n(n − 1))/2 = 231。因为 22 × 21 = 462，所以共有 22 人。",
+            "设两家俱乐部的人数分别为 a、b，则 a + b = 22。各选一人组成的握手有 112 次，所以 ab = 112。",
+            "乘积为 112、和为 22 的两个整数是 14 和 8，所以相差 6 人。"
+          ],
+          "check": "检验两家俱乐部各自内部的握手次数相加是否等于 119。"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "B",
+      "result": "7",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/14",
+      "versions": {
+        "ko": {
+          "title": "세 가지 삼각형 부등식 확인하기",
+          "steps": [
+            "변 c가 양수이려면 t > −1이어야 해. t가 정수이므로 t ≥ 0이고, 이 범위에서는 a와 b도 양수야.",
+            "a + b − c = t² + t + 4 > 0이야. 나머지는 a + c − b = (t − 2)(t + 1), b + c − a = (10 − t)(t + 1)이야.",
+            "t + 1이 양수이므로 두 식이 모두 양수이려면 2 < t < 10이어야 해. 따라서 t = 3, 4, …, 9로 7개야."
+          ],
+          "check": "t = 2 또는 t = 10일 때 넓이가 왜 0인지 설명해 봐."
+        },
+        "en": {
+          "title": "Check all three triangle inequalities",
+          "steps": [
+            "Side c must be positive, so t > −1. Since t is an integer, t ≥ 0, which also makes a and b positive.",
+            "Then a + b − c = t² + t + 4 > 0. The other differences are a + c − b = (t − 2)(t + 1) and b + c − a = (10 − t)(t + 1).",
+            "As t + 1 is positive, both differences are positive exactly when 2 < t < 10. This gives the seven integers from 3 through 9."
+          ],
+          "check": "Explain why t = 2 and t = 10 would give triangles of zero area."
+        },
+        "zh-Hans": {
+          "title": "检验三角形的三个不等式",
+          "steps": [
+            "边长 c 为正，所以 t > −1。t 是整数，因此 t ≥ 0，此时 a 和 b 也为正。",
+            "此时 a + b − c = t² + t + 4 > 0。另两个差分别是 a + c − b = (t − 2)(t + 1) 及 b + c − a = (10 − t)(t + 1)。",
+            "因为 t + 1 > 0，另两个差同时为正等价于 2 < t < 10。从 3 到 9 共有 7 个整数。"
+          ],
+          "check": "说明为何 t = 2 或 t = 10 时，三角形面积为零。"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "B",
+      "result": "8",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/15",
+      "versions": {
+        "ko": {
+          "title": "분자와 분모로 윗단계의 분수 찾기",
+          "steps": [
+            "각 분수는 1보다 작은 기약분수야. 서로소인 두 수에서 출발하면 한 수와 두 수의 합도 서로소이기 때문이야.",
+            "아랫단계의 분수가 p/q라면 윗단계의 분자와 분모는 p와 q − p야. 두 수 중 작은 수가 분자야.",
+            "20/27에서 거꾸로 올라가면 7/20 → 7/13 → 6/7 → 1/6 → 1/5 → 1/4 → 1/3 → 1/2야. 0단계까지 8번 올라갔으므로 20/27은 8단계에 있어."
+          ],
+          "check": "1/2부터 경로를 거꾸로 따라가며 각 단계가 문제의 규칙과 맞는지 확인해 봐."
+        },
+        "en": {
+          "title": "Recover the fraction one level above",
+          "steps": [
+            "Every fraction lies below 1 and is in lowest terms. If two numbers are coprime, either one is coprime to their sum.",
+            "If the lower node is p/q, the numerator and denominator of its parent are p and q − p. The smaller of the two is the numerator.",
+            "From 20/27 the ancestors are 7/20 → 7/13 → 6/7 → 1/6 → 1/5 → 1/4 → 1/3 → 1/2. This is eight moves to level zero, so 20/27 is at level 8."
+          ],
+          "check": "Follow the path forward from 1/2 to check each step against the given rule."
+        },
+        "zh-Hans": {
+          "title": "从分子与分母反推上一层的分数",
+          "steps": [
+            "树中各分数都小于 1，且为最简分数。两个数互质时，其中任一个数与两数之和也互质。",
+            "若下一层的分数是 p/q，则上一层的分子与分母是 p 和 q − p，其中较小的是分子。",
+            "从 20/27 往上依次是 7/20 → 7/13 → 6/7 → 1/6 → 1/5 → 1/4 → 1/3 → 1/2。经过八步回到第 0 层，所以 20/27 在第 8 层。"
+          ],
+          "check": "从 1/2 顺着这条路径往下，检验每一步是否符合题目规则。"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "D",
+      "result": "2/429",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/16",
+      "versions": {
+        "ko": {
+          "title": "점수에 포함되지 않는 공의 개수로 경우 나누기",
+          "steps": [
+            "7개를 뽑았으므로 점수를 최소로 만들려면 색깔별 상한을 넘는 공이 가장 많아야 해. 빨간 공 6개를 뽑으면 빨간 공 3개가 점수에 포함되지 않아.",
+            "빨간 공을 4개 또는 5개 뽑으면 점수에 포함되지 않는 공은 두 개 이하야. 빨간 공이 3개 이하일 때에는 검은 공과 흰 공만 상한을 넘을 수 있어. 둘을 4개씩 뽑으려면 8개가 필요하므로 두 색에서 점수에 포함되지 않는 공은 합해서 최대 3개야.",
+            "따라서 최저점은 4점이야. 경우는 빨간 공 6개와 다른 색 1개를 뽑는 8가지, 검은 공 4개와 흰 공 3개를 뽑는 4가지, 반대로 뽑는 4가지야.",
+            "전체는 14개 중 7개를 고르는 3432가지야. 따라서 확률은 16/3432 = 2/429야."
+          ],
+          "check": "검은 공과 흰 공에서 점수에 포함되지 않는 공이 모두 세 개라면 왜 빨간 공을 뽑지 않았는지 설명해 봐."
+        },
+        "en": {
+          "title": "Count balls that exceed the scoring caps",
+          "steps": [
+            "Minimising the score means maximising the number of the seven balls beyond their colour caps. With six red balls, three do not score.",
+            "With four or five reds, at most two balls fail to score. With at most three reds, only black and white balls can exceed their caps. Drawing four of each would take eight balls, so at most three of those balls fail to score.",
+            "The minimum score is therefore 4. Six reds and one other ball give 8 draws. Four blacks and three whites give 4 draws, and the reverse gives 4 more.",
+            "There are 3432 ways to choose seven of the fourteen balls. The probability is 16/3432 = 2/429."
+          ],
+          "check": "Explain why three unscored black and white balls leave no room for a red ball."
+        },
+        "zh-Hans": {
+          "title": "按超出各颜色计分上限的球数分类",
+          "steps": [
+            "共抽七颗球。要使得分最低，就要使超出各颜色计分上限的球最多。若抽到六颗红球，其中三颗不计分。",
+            "若抽到四颗或五颗红球，最多有两颗球不计分。若红球不超过三颗，只有黑球和白球会超出上限。两种颜色各抽四颗需要八颗球，所以这两种颜色最多共有三颗球不计分。",
+            "因此最低得分为 4 分。抽到六红一非红有 8 种选法，四黑三白有 4 种，三黑四白也有 4 种。",
+            "从 14 颗球中选出 7 颗共有 3432 种选法。所求概率为 16/3432 = 2/429。"
+          ],
+          "check": "说明黑球和白球共有三颗不计分时，为何抽到的七颗球中没有红球。"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "C",
+      "result": "18",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/17",
+      "versions": {
+        "ko": {
+          "title": "마주 보는 정사각형이 겹치는 띠 찾기",
+          "steps": [
+            "큰 정육각형의 중심에서 한 변까지의 거리는 √3/2야. 정사각형의 한 변이 1이므로 그 안쪽 변은 중심을 지나 h = 1 − √3/2만큼 더 가 있어.",
+            "마주 보는 두 정사각형의 안쪽 변은 중심에서 양쪽으로 h만큼 떨어져 있어. 세 쌍이 만드는 띠를 겹치면 중심에서 변까지의 거리가 h인 닮은 정육각형이 생겨.",
+            "작은 정육각형의 닮음비는 h ÷ (√3/2) = (2 − √3)/√3이야. 중심에서 꼭짓점까지의 거리도 이 값이며 1/2보다 작아. 따라서 중심에서 1/2 떨어진 정사각형의 옆변은 이 육각형을 더 자르지 않아.",
+            "큰 정육각형의 넓이 (3√3)/2에 닮음비의 제곱을 곱하면 (7√3)/2 − 6이야. 구하는 합은 7 + 3 + 2 + 6 = 18이야."
+          ],
+          "check": "안쪽 변과 옆변 중 어느 변이 작은 육각형의 경계를 만드는지 그림에서 찾아봐."
+        },
+        "en": {
+          "title": "Find the strips shared by opposite squares",
+          "steps": [
+            "The centre of the large hexagon is √3/2 from each edge. A square extends one unit inward, so its far side lies h = 1 − √3/2 beyond the centre.",
+            "Each pair of opposite far sides bounds a strip of points at most h from its centre line. The three strips meet in a similar hexagon with apothem h.",
+            "The linear scale is h ÷ (√3/2) = (2 − √3)/√3. This is also the radius to a vertex, and it is less than 1/2. The squares’ lateral sides, each 1/2 from the centre, leave this hexagon intact.",
+            "Multiply the original area (3√3)/2 by the square of the scale to get (7√3)/2 − 6. The required sum is 7 + 3 + 2 + 6 = 18."
+          ],
+          "check": "Locate the square edges that form the small hexagon’s actual boundary."
+        },
+        "zh-Hans": {
+          "title": "找出相对的正方形共同限制的带形区域",
+          "steps": [
+            "大正六边形的中心到每条边的距离为 √3/2。每个正方形向内延伸一个单位，因此其内侧边越过中心 h = 1 − √3/2。",
+            "每对相对的内侧边限制出一条以中心为对称中心的带形区域。三条带形区域的交集是边心距为 h 的相似正六边形。",
+            "相似比是 h ÷ (√3/2) = (2 − √3)/√3，也等于小正六边形的外接圆半径。这个半径小于 1/2，所以距中心 1/2 的正方形侧边不会再截去任何部分。",
+            "用大正六边形的面积 (3√3)/2 乘相似比的平方，得 (7√3)/2 − 6。所求和为 7 + 3 + 2 + 6 = 18。"
+          ],
+          "check": "在图中找出构成小正六边形边界的正方形边。"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "D",
+      "result": "11",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/18",
+      "versions": {
+        "ko": {
+          "title": "각 항에서 4를 빼서 등비수열 만들기",
+          "steps": [
+            "점화식 양변에서 4를 빼면 aₖ − 4 = (aₖ₋₁ − 4) ÷ 2야. 그러므로 aₖ − 4 = (a₀ − 4) ÷ 2ᵏ이야.",
+            "수열이 감소하려면 a₀ − 4가 양수여야 해. 마지막 항 a₁₀이 정수이려면 a₀ − 4는 2¹⁰의 배수여야 해. 이 조건을 만족하면 앞의 항들도 모두 양의 정수야.",
+            "최소값은 a₀ = 4 + 1024 = 1028이야. 각 자리 숫자의 합은 1 + 0 + 2 + 8 = 11이야."
+          ],
+          "check": "최소값에서 마지막 두 항이 각각 6과 5인지 확인해 봐."
+        },
+        "en": {
+          "title": "Subtract 4 to get a geometric sequence",
+          "steps": [
+            "Subtracting 4 gives aₖ − 4 = (aₖ₋₁ − 4) ÷ 2. Iterating yields aₖ − 4 = (a₀ − 4) ÷ 2ᵏ.",
+            "For strict decrease, a₀ − 4 must be positive. For a₁₀ to be an integer, a₀ − 4 must be divisible by 2¹⁰. These conditions also make every earlier term a positive integer.",
+            "The minimum is a₀ = 4 + 1024 = 1028. Its digit sum is 1 + 0 + 2 + 8 = 11."
+          ],
+          "check": "Check that the final two terms at the minimum are 6 and 5."
+        },
+        "zh-Hans": {
+          "title": "每项减去 4，得到等比数列",
+          "steps": [
+            "递推式两边减去 4，得 aₖ − 4 = (aₖ₋₁ − 4) ÷ 2。继续递推得 aₖ − 4 = (a₀ − 4) ÷ 2ᵏ。",
+            "要使数列严格递减，a₀ − 4 必须为正。末项 a₁₀ 是整数，要求 a₀ − 4 能被 2¹⁰ 整除。这两个条件也使前面各项都是正整数。",
+            "最小的 a₀ 为 4 + 1024 = 1028，各位数字之和为 1 + 0 + 2 + 8 = 11。"
+          ],
+          "check": "用最小的首项检查最后两项是否分别为 6 和 5。"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "C",
+      "result": "√681/8",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/19",
+      "versions": {
+        "ko": {
+          "title": "위에서 본 꼭짓점들을 덮는 최소 원 구하기",
+          "steps": [
+            "반구의 중심은 탁자 위에 있어. 정육면체의 윗면 높이는 모두 2이므로 반구 반지름 R과 윗면 높이에서의 단면 반지름 r 사이에는 R² = r² + 4가 성립해.",
+            "위에서 본 평면에 꼭짓점 (±2, 2), (±2, 0), (±1, 0), (±1, −2)를 표시해. 같은 높이의 좌우 대칭인 두 점을 덮을 때는 중심을 x = 0에 두어야 둘 중 먼 점까지의 거리가 최소가 돼.",
+            "중심을 (0, k)로 놓으면 −2 ≤ k ≤ 2에서 위쪽 점까지의 거리 제곱 4 + (2 − k)²는 감소하고 아래쪽 점까지의 거리 제곱 1 + (k + 2)²는 증가해. 두 값이 같은 k = 3/8에서 더 큰 거리의 최소값을 얻어. 이 구간 밖에서는 중심을 가까운 끝으로 옮기면 두 거리가 줄어.",
+            "이때 나머지 꼭짓점은 원 내부에 있고 r² = 4 + (13/8)² = 425/64야. 따라서 R² = 681/64, R = √681/8이야."
+          ],
+          "check": "x = 0에서 벗어나면 같은 높이의 왼쪽과 오른쪽 모서리 중 어느 쪽이 더 멀어지는지 그림으로 확인해 봐."
+        },
+        "en": {
+          "title": "Find the smallest circle that covers the top view",
+          "steps": [
+            "The hemisphere is centred on the table. All cube tops have height 2, so for the radius r of the cross-section at height 2 and the hemisphere radius R, we have R² = r² + 4.",
+            "In the top view the vertices are (±2, 2), (±2, 0), (±1, 0), and (±1, −2). For each left-right pair, putting the centre on x = 0 minimises the distance to the farther endpoint for any fixed centre height.",
+            "Write the centre as (0, k). Between −2 and 2, the upper squared distance 4 + (2 − k)² falls and the lower one 1 + (k + 2)² rises. Their maximum is least when they coincide, giving k = 3/8. Moving an exterior centre to the nearer endpoint of this interval reduces both distances.",
+            "At this centre the other vertices are inside the circle and r² = 4 + (13/8)² = 425/64. Thus R² = 681/64 and R = √681/8."
+          ],
+          "check": "Show which endpoint of a left-right pair moves farther away when the centre moves off x = 0."
+        },
+        "zh-Hans": {
+          "title": "求覆盖俯视图各顶点的最小圆",
+          "steps": [
+            "半球的球心在桌面上。三个正方体顶面的高度都是 2，所以高度 2 处的截面半径 r 与半球半径 R 满足 R² = r² + 4。",
+            "在俯视图标出顶点 (±2, 2)、(±2, 0)、(±1, 0)、(±1, −2)。对每一对左右对称的点，固定圆心的纵坐标时，把圆心放在 x = 0 可使较远的那个距离最小。",
+            "设圆心为 (0, k)。当 −2 ≤ k ≤ 2 时，上方距离的平方 4 + (2 − k)² 随着 k 增大而减小，下方距离的平方 1 + (k + 2)² 随着 k 增大而增大。两者中较大的值在相等时最小，此时 k = 3/8。若 k 在区间外，把它移到较近的端点会使两个距离都缩短。",
+            "其余顶点都在此圆内，r² = 4 + (13/8)² = 425/64。因此 R² = 681/64，R = √681/8。"
+          ],
+          "check": "在图中说明圆心离开 x = 0 时，一对左右对称的顶点中哪个离圆心更远。"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "C",
+      "result": "301",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/20",
+      "versions": {
+        "ko": {
+          "title": "일곱 소인수를 세 변에 나누기",
+          "steps": [
+            "510510 = 2 × 3 × 5 × 7 × 11 × 13 × 17이야. 각 소인수는 세 변 중 정확히 한 변에 속해. 각 변이 2 이상이므로 소인수를 받지 못한 변이 없어야 해.",
+            "세 변의 순서를 정해 두면 배정은 3⁷가지야. 한 변을 비우는 경우를 각 변마다 2⁷가지씩 빼고, 두 변을 비워 두 번 뺀 배정 3가지를 다시 더하면 3⁷ − 3 × 2⁷ + 3 = 1806이야.",
+            "서로 다른 변에는 서로 겹치지 않는 소인수가 들어가므로 세 길이는 달라. 순서를 바꾸는 여섯 가지는 같은 상자이므로 1806 ÷ 6 = 301개야."
+          ],
+          "check": "소인수가 서로 겹치지 않으면서 같은 길이의 두 변이 생길 수 있는지 생각해 봐."
+        },
+        "en": {
+          "title": "Distribute seven distinct prime factors among three sides",
+          "steps": [
+            "The factorisation is 510510 = 2 × 3 × 5 × 7 × 11 × 13 × 17. Each prime belongs to exactly one side, and each side must receive a prime because each length is at least 2.",
+            "Label the sides for now. The 3⁷ assignments include 2⁷ assignments leaving any fixed side empty. Subtract for the three sides and restore the three assignments that leave two sides empty. This gives 3⁷ − 3 × 2⁷ + 3 = 1806.",
+            "The side lengths are distinct since their sets of primes are disjoint and nonempty. Each box has six orderings, giving 1806 ÷ 6 = 301 boxes."
+          ],
+          "check": "Explain why two sides cannot have the same length when they use disjoint nonempty sets of primes."
+        },
+        "zh-Hans": {
+          "title": "把七个不同的质因数分给三条棱",
+          "steps": [
+            "质因数分解得 510510 = 2 × 3 × 5 × 7 × 11 × 13 × 17。每个质因数只属于一条棱，每条棱长都至少为 2，所以每组至少有一个质因数。",
+            "先区分三条棱的顺序，共有 3⁷ 种分配。每指定一条棱为空，就有 2⁷ 种，要减三次。两条棱为空的三种分配被多减了一次，所以加回三种，得 3⁷ − 3 × 2⁷ + 3 = 1806。",
+            "各组非空且没有共同的质因数，因此三条棱长各不相同。同一个盒子有六种排序，所以共有 1806 ÷ 6 = 301 个盒子。"
+          ],
+          "check": "说明两条棱的质因数集合不相交且都非空时，为何棱长不会相等。"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "C",
+      "result": "2/5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/21",
+      "versions": {
+        "ko": {
+          "title": "전체 분할과 이기는 분할을 각각 세기",
+          "steps": [
+            "세 칸짜리 조각은 직선형이나 ㄱ자형이야. ㄱ자형은 모서리 칸을 한 개만 덮을 수 있고 가운데 줄도 모서리를 덮지 못해. 조각 셋으로 모서리 네 칸을 모두 덮으려면 가장자리의 직선형 조각이 반드시 하나 이상 있어.",
+            "가장자리 한 줄을 빼면 2 × 3 직사각형이 남아. 이 직사각형을 일자 두 조각으로 나누는 방법이 한 가지, ㄱ자 두 조각으로 나누는 방법이 두 가지야. 네 가장자리에서 세고 세 가로줄 분할과 세 세로줄 분할의 중복을 빼면 4 × 3 − 2 = 10가지야.",
+            "X가 네 개뿐이라 이기려면 두 조각에 X가 2개씩 들어가고, 마지막 조각은 O 세 개여야 해. O만 모인 조각은 맨 아래 줄과 오른쪽 아래 ㄱ자 두 가지야.",
+            "아래 줄을 고르면 나머지 두 조각에 X가 2개씩 들어가는 분할이 두 가지야. 오른쪽 아래 ㄱ자를 고르면 나머지는 위쪽 줄 또는 왼쪽 줄과 다른 ㄱ자로 나뉘며 둘 다 이겨. 따라서 4/10 = 2/5야."
+          ],
+          "check": "아래 줄을 뺀 직사각형의 세 분할에서 두 조각에 들어가는 X의 개수를 각각 적어 봐."
+        },
+        "en": {
+          "title": "Count all partitions and winning partitions separately",
+          "steps": [
+            "Each piece of three squares is straight or L-shaped. An L covers at most one board corner, and a middle row or column covers none. To cover four corners with three pieces, some piece must form an entire outer row or column.",
+            "Removing that outer strip leaves a 2 × 3 rectangle. It can split into two straight pieces in one way or two Ls in two ways. The four outer strips give 4 × 3 counts, with the all-row and all-column partitions counted twice, leaving 10.",
+            "There are only four Xs, so a win needs two pieces with two Xs each and one piece with three Os. The only all-O choices are the bottom row and the lower-right L.",
+            "With the bottom row removed, two of the three partitions of the remainder have two Xs in each piece. With the lower-right L removed, the remainder splits into either the top row plus an L or the left column plus an L. Both win. The fraction is 4/10 = 2/5."
+          ],
+          "check": "List the X counts of the two pieces in each tiling after removing the bottom row."
+        },
+        "zh-Hans": {
+          "title": "分别数出全部分法和获胜分法",
+          "steps": [
+            "由三格组成的区域是直条形或 L 形。L 形最多覆盖一处角格，中间一行或一列不会覆盖任何角格。要让三块区域覆盖四处角格，至少有一块是完整的外侧行或列。",
+            "移去这条外侧区域后，剩下一个 2 × 3 长方形。它有一种分成两个直条形的方法，两种分成两个 L 形的方法。从四条边各数三种，减去整行划分和整列划分各一次重复，得到 10 种。",
+            "棋盘上只有四个 X，所以获胜需要两块各含两个 X，最后一块全是 O。全为 O 的区域只有底行和右下的 L 形。",
+            "移去底行后，剩余三种分法中有两种使两块各含两个 X。移去右下 L 形后，其余部分可分成顶行与一个 L 形，或左列与一个 L 形，两种都获胜。所求分数是 4/10 = 2/5。"
+          ],
+          "check": "移去底行后，逐一写出三种分法中两块区域所含的 X 数。"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "A",
+      "result": "6",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/22",
+      "versions": {
+        "ko": {
+          "title": "세로 방향을 축소해 타원을 원으로 바꾸기",
+          "steps": [
+            "같은 줄의 타원 두 개가 접하고 중심 간 거리가 4이므로 타원의 가로 반축은 2야. 세로 반축을 s라 하자.",
+            "그림 전체를 세로 방향으로 2/s배 하면 타원들이 반지름 2인 원이 돼. 접점은 같은 변환을 받으므로 접한 두 타원은 접한 두 원으로 바뀌어.",
+            "접한 O와 A의 중심은 원래 가로로 2, 세로로 9/2 떨어져 있어. 변환 뒤에는 가로로 2, 세로로 9/s 떨어져. 두 원의 중심 거리가 4이므로 4 + (9/s)² = 16이고, s = (3√3)/2야.",
+            "s > 2이므로 세로가 장축 방향이야. 장축 길이는 2s = 3√3이고 m + p = 6이야."
+          ],
+          "check": "세로 방향으로만 축소했을 때 중심과 접점이 어떻게 이동하는지 그림에 표시해 봐."
+        },
+        "en": {
+          "title": "Compress vertically to turn the ellipses into circles",
+          "steps": [
+            "Ellipses in the same row touch and have centres four units apart, so the horizontal semiaxis is 2. Let the vertical semiaxis be s.",
+            "Scale every vertical distance by 2/s. The ellipses become circles of radius 2, and a shared point of tangency remains shared.",
+            "The touching pair O and A originally had horizontal separation 2 and vertical separation 9/2. The new vertical separation is 9/s. Since their centres are 4 apart, 4 + (9/s)² = 16, giving s = (3√3)/2.",
+            "As s > 2, the major axis is vertical. Its length is 2s = 3√3, so m + p = 6."
+          ],
+          "check": "Mark what happens to the centres and the point of contact under the vertical scaling."
+        },
+        "zh-Hans": {
+          "title": "沿竖直方向缩放，把椭圆变成圆",
+          "steps": [
+            "同一行内相邻椭圆相切，中心相距 4，所以水平半轴长为 2。设竖直半轴长为 s。",
+            "将整个图形的竖直距离乘以 2/s。每个椭圆变成半径为 2 的圆，原来相切的椭圆在变换后仍有共同的切点。",
+            "相切的 O 和 A 两中心原来水平相隔 2，竖直相隔 9/2。变换后竖直相隔 9/s。两圆的圆心距是 4，所以 4 + (9/s)² = 16，得 s = (3√3)/2。",
+            "因为 s > 2，长轴沿竖直方向，长为 2s = 3√3。因此 m + p = 6。"
+          ],
+          "check": "在图上标出竖直缩放后，两个中心和切点如何移动。"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "D",
+      "result": "235",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/23",
+      "versions": {
+        "ko": {
+          "title": "연속한 정수의 개수로 배수의 개수 범위 정하기",
+          "steps": [
+            "연속한 정수가 n개라면 2의 배수 개수 p는 n ÷ 2의 올림이나 내림 값이어서 |n − 2p| ≤ 1이야. 같은 이유로 3의 배수 개수 q는 |n − 3q| ≤ 2를 만족해.",
+            "시작 수의 짝홀과 3으로 나눈 나머지를 바꾸면 두 조건의 올림·내림을 각각 정할 수 있어. 연속한 시작 수 여섯 개에는 2와 3의 나머지 조합이 모두 나타나.",
+            "따라서 가능한 순서쌍은 양의 정수 n이 두 범위에 함께 들어가는 경우야. 두 구간의 중심 2p와 3q의 차가 3 이하이면 두 구간이 겹쳐. p, q ≥ 0이므로 겹치는 구간의 오른쪽 끝은 양의 정수야. 따라서 |2p − 3q| ≤ 3이 필요충분조건이야.",
+            "p가 3의 배수일 때는 q가 2p ÷ 3의 양옆 정수와 그 값 자체로 세 가지야. 그 밖에는 q가 두 가지야. p = 0에서 q = −1을 빼면 34 × 3 + 67 × 2 − 1 = 235야. 나머지 q는 모두 100 이하야."
+          ],
+          "check": "시작 수 여섯 개를 적고 각각을 2와 3으로 나눈 나머지를 표로 만들어 봐."
+        },
+        "en": {
+          "title": "Use the length of the list to bound the multiple counts",
+          "steps": [
+            "In a list of length n, the number p of multiples of 2 is n ÷ 2 rounded up or down, so |n − 2p| ≤ 1. Likewise |n − 3q| ≤ 2 for the number q of multiples of 3.",
+            "The parity of the first integer controls the first rounding, and its remainder modulo 3 controls the second. Six consecutive starting points give each pair of remainders once.",
+            "Thus a pair is possible exactly when the two intervals for n contain a common positive integer. Their integer endpoints overlap if |2p − 3q| ≤ 3, and the smaller upper endpoint is positive since p and q are nonnegative.",
+            "If p is a multiple of 3, there are three integers within one unit of 2p ÷ 3. Otherwise there are two. For 0 ≤ p ≤ 100, subtract the single negative value q = −1 at p = 0, giving 34 × 3 + 67 × 2 − 1 = 235. All other values of q are at most 100."
+          ],
+          "check": "List the pairs of remainders modulo 2 and modulo 3 for six consecutive starting integers."
+        },
+        "zh-Hans": {
+          "title": "用连续整数的个数限制倍数个数",
+          "steps": [
+            "若连续整数有 n 个，2 的倍数个数 p 是 n ÷ 2 向上或向下取整的结果，所以 |n − 2p| ≤ 1。同理，3 的倍数个数 q 满足 |n − 3q| ≤ 2。",
+            "起始整数的奇偶决定 2 的倍数取哪个值，除以 3 的余数决定 3 的倍数取哪个值。连续六个起始整数恰好遍历所有余数组合。",
+            "所以一对 (p, q) 可行，当且仅当 n 的两个范围有公共的正整数。两个区间在 |2p − 3q| ≤ 3 时相交。因为 p、q 非负，交集的右端点是正整数。",
+            "若 p 是 3 的倍数，与 2p ÷ 3 相差不超过 1 的整数 q 有三个，否则有两个。p 从 0 到 100，去掉 p = 0 时的 q = −1，得到 34 × 3 + 67 × 2 − 1 = 235。其余 q 都不超过 100。"
+          ],
+          "check": "把连续六个起始整数除以 2 和 3 所得的两组余数列成表。"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "D",
+      "result": "84",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/24",
+      "versions": {
+        "ko": {
+          "title": "두 입력값의 중점 3을 기준으로 식 정리하기",
+          "steps": [
+            "f(x) = x³ + ax² + bx + c에서 x = 3 + t를 대입해. 전개했을 때 t³의 계수는 1이고 t의 계수는 27 + 6a + b야.",
+            "t를 −t로 바꾸면 홀수 차수의 항만 부호가 바뀌어. 따라서 f(3 + t) − f(3 − t) = 2t³ + 2(27 + 6a + b)t야.",
+            "t = √5에서 두 함수값이 같으므로 5 + 27 + 6a + b = 0이야. 따라서 b = −32 − 6a야.",
+            "−10 ≤ b ≤ 10을 만족하는 정수 a는 −7, −6, −5, −4이고 모두 a의 범위에 들어가. c는 21가지이므로 다항식은 4 × 21 = 84개야."
+          ],
+          "check": "두 식을 빼면 상수항 c가 사라지는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Simplify around the midpoint of the two inputs",
+          "steps": [
+            "Substitute x = 3 + t into f(x) = x³ + ax² + bx + c. The coefficient of t³ is 1 and the coefficient of t is 27 + 6a + b.",
+            "Replacing t with −t changes the signs of just the odd powers. Thus f(3 + t) − f(3 − t) = 2t³ + 2(27 + 6a + b)t.",
+            "At t = √5 the difference is zero, so 5 + 27 + 6a + b = 0 and b = −32 − 6a.",
+            "The integers a giving −10 ≤ b ≤ 10 are −7, −6, −5, and −4, all permitted. There are 21 choices for c, giving 4 × 21 = 84 polynomials."
+          ],
+          "check": "Explain why subtracting the evaluations eliminates the constant c."
+        },
+        "zh-Hans": {
+          "title": "以两个自变量的中点 3 为中心整理多项式",
+          "steps": [
+            "在 f(x) = x³ + ax² + bx + c 中代入 x = 3 + t。展开后，t³ 的系数是 1，t 的系数是 27 + 6a + b。",
+            "将 t 换成 −t，只有奇次项变号。所以 f(3 + t) − f(3 − t) = 2t³ + 2(27 + 6a + b)t。",
+            "当 t = √5 时，两个函数值相等，所以 5 + 27 + 6a + b = 0，即 b = −32 − 6a。",
+            "使 −10 ≤ b ≤ 10 的整数 a 是 −7、−6、−5、−4，全都符合 a 的范围。常数 c 有 21 种选法，因此共有 4 × 21 = 84 个多项式。"
+          ],
+          "check": "说明两个函数值相减后，常数 c 为何消去。"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "B",
+      "result": "95",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026A/problem/25",
+      "versions": {
+        "ko": {
+          "title": "필요한 최소 일수를 구하고 실제 배정 만들기",
+          "steps": [
+            "d일 뒤 창고마다 도토리 N개가 있다면 처음 합 210개에 매일 18개씩 더하므로 210 + 18d = 20N이야. 1번 창고에는 하루에 하나씩만 넣을 수 있어 N ≤ 1 + d야.",
+            "따라서 210 + 18d ≤ 20 + 20d이므로 d ≥ 95야. d = 95이면 창고마다 목표는 96개야.",
+            "i번 창고에는 96 − i개를 더 넣어야 하므로 95일 중 i − 1일은 건너뛰어야 해. 창고 번호를 건너뛰는 횟수만큼 순서대로 적으면 번호가 모두 190개야.",
+            "앞 95개를 뒤 95개와 차례로 짝지어 매일 그 두 창고를 건너뛰어. 같은 번호가 연달아 최대 19개뿐이라 한 짝에 같은 번호가 들어갈 수 없어. 따라서 95일에 목표를 달성할 수 있어."
+          ],
+          "check": "건너뛸 창고 번호를 같은 번호끼리 모아 적는 것이 왜 중요한지 설명해 봐."
+        },
+        "en": {
+          "title": "Find the lower bound and build a schedule that attains it",
+          "steps": [
+            "After d days, a common total of N nuts per room requires 210 + 18d = 20N. Room 1 begins with one nut and can receive at most one per day, so N ≤ 1 + d.",
+            "Then 210 + 18d ≤ 20 + 20d, giving d ≥ 95. At d = 95 the common total would be 96.",
+            "Room i needs 96 − i new nuts, so it must be skipped on i − 1 of the 95 days. Write each room number in order, repeated as many times as it must be skipped. This makes a list of 190 entries.",
+            "Pair the first 95 entries with the last 95 in order and skip the two rooms in that pair on one day. Equal entries are in blocks of length at most 19, so entries 95 apart always give different rooms. This achieves the goal in 95 days."
+          ],
+          "check": "Explain why the list keeps all repetitions of a room number consecutive."
+        },
+        "zh-Hans": {
+          "title": "求所需天数的下界，并安排出达到下界的方案",
+          "steps": [
+            "若 d 天后每个房间都有 N 颗坚果，坚果总数满足 210 + 18d = 20N。1 号房间原有一颗，每天最多增加一颗，所以 N ≤ 1 + d。",
+            "由此得 210 + 18d ≤ 20 + 20d，所以 d ≥ 95。若 d = 95，每个房间的目标是 96 颗。",
+            "i 号房间还需 96 − i 颗，所以在 95 天里有 i − 1 天要跳过它。按房间号码依次写下，每个号码重复相应的次数，共 190 项。",
+            "将前 95 项和后 95 项依次配对，每天跳过一对房间。同一个号码连续出现至多 19 次，相隔 95 项的号码必定不同。因此 95 天可以完成。"
+          ],
+          "check": "说明为什么列表中要把相同的房间号码连续写在一起。"
+        }
+      }
+    }
+  ]
+}

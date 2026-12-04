@@ -110,7 +110,7 @@ body { margin: 0; color: #182230; background: #f5f6f8; word-break: keep-all; ove
 .gfield-authored-solution summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; color: #4d3190; font-weight: 850; }
 .gfield-authored-solution .gfield-solution-meta { margin: 2px 0 8px; color: #66578b; font-size: .8rem; font-weight: 750; }
 .gfield-authored-solution ol { margin: 0; padding-left: 1.35rem; display: grid; gap: 7px; font-size: .9rem; line-height: 1.7; }
-.gfield-authored-solution .math-fraction { display: inline-grid; grid-template-rows: auto auto; align-items: center; vertical-align: -.42em; min-width: 1.35em; margin: 0 .08em; text-align: center; font-family: "STIX Two Math", "Cambria Math", serif; font-size: .94em; line-height: 1.05; }
+.gfield-authored-solution .math-fraction { display: inline-grid; grid-template-rows: 1fr 1fr; vertical-align: middle; min-width: 1.35em; margin: 0 .08em; text-align: center; font-family: "STIX Two Math", "Cambria Math", serif; font-size: .94em; line-height: 1.05; }
 .gfield-authored-solution .math-fraction > span:first-child { border-bottom: 1px solid currentColor; padding: 0 .12em .06em; }
 .gfield-authored-solution .math-fraction > span:last-child { padding: .06em .12em 0; }
 .report-reasons p { margin: 6px 0; font-size: .83rem; }

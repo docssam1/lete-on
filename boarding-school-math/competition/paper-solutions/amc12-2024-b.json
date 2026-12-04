@@ -1,0 +1,920 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc12",
+    "year": 2024,
+    "form": "B"
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "B",
+      "result": "2022",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/1",
+      "versions": {
+        "ko": {
+          "title": "기준이 되는 사람의 양옆을 세기",
+          "steps": [
+            "왼쪽에서 1013번째인 사람의 왼편에 1012명이 있어. 오른쪽에서 1010번째이므로 오른편에는 1009명이 있어.",
+            "기준이 되는 사람도 한 번 넣으면 1012 + 1 + 1009 = 2022명이야."
+          ],
+          "check": "1013과 1010을 바로 더하면 누구를 두 번 세게 될까?"
+        },
+        "en": {
+          "title": "Count on both sides of the stated person",
+          "steps": [
+            "There are 1012 people before this person from the left and 1009 before this person from the right.",
+            "Include the stated person once to obtain 1012 + 1 + 1009 = 2022."
+          ],
+          "check": "Who would be counted twice if you simply added 1013 and 1010?"
+        },
+        "zh-Hans": {
+          "title": "数出指定人员左右两侧的人数",
+          "steps": [
+            "这人从左数第1013位，所以他的左边有1012人。从右数第1010位，所以他的右边有1009人。",
+            "把此人也计入一次，得 1012 + 1 + 1009 = 2022 人。"
+          ],
+          "check": "如果直接把1013与1010相加，谁会被数两次？"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "B",
+      "result": "0",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/2",
+      "versions": {
+        "ko": {
+          "title": "공통인수인 7!을 묶기",
+          "steps": [
+            "10!은 7!에 8 × 9 × 10을 곱한 값이므로 10! − 7! × 6!에서 공통인수 7!을 묶을 수 있어.",
+            "괄호 안의 8 × 9 × 10과 6!이 모두 720이라 차가 0이야. 전체 값은 0이야."
+          ],
+          "check": "10!을 계산하지 않고도 두 곱이 같다는 것을 어떻게 보였을까?"
+        },
+        "en": {
+          "title": "Factor out the common 7!",
+          "steps": [
+            "Write 10! as 7! multiplied by 8 × 9 × 10, so the expression becomes 7! times the difference of 8 × 9 × 10 and 6!.",
+            "Both quantities in that difference are 720. The entire expression is 0."
+          ],
+          "check": "How did factoring let you avoid evaluating 10!?"
+        },
+        "zh-Hans": {
+          "title": "提取公因数7!",
+          "steps": [
+            "把10!写成7!乘以 8 × 9 × 10，所以原式可提取公因数7!。",
+            "括号内的 8 × 9 × 10 与 6! 都等于720，差为0，因此原式等于0。"
+          ],
+          "check": "为什么无需求出10!的具体数值？"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "E",
+      "result": "21",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/3",
+      "versions": {
+        "ko": {
+          "title": "절댓값 부등식을 만족하는 정수 세기",
+          "steps": [
+            "3 < π < 3.142를 이용하면 21 < 7π < 22야. 따라서 |2x|는 22보다 작은 짝수만 될 수 있어.",
+            "가능한 x는 −10부터 10까지야. 음의 정수 열 개, 0 하나, 양의 정수 열 개가 있으므로 21개야."
+          ],
+          "check": "x = 11은 왜 부등식을 만족하지 않을까?"
+        },
+        "en": {
+          "title": "Count the integers satisfying the absolute-value bound",
+          "steps": [
+            "Since 3 < π < 3.142, we have 21 < 7π < 22. The even integer |2x| can be at most 20.",
+            "Thus x runs from −10 through 10. There are ten negative integers, zero, and ten positive integers, for a total of 21."
+          ],
+          "check": "Why does x = 11 fail the bound?"
+        },
+        "zh-Hans": {
+          "title": "数出满足绝对值不等式的整数",
+          "steps": [
+            "因为 3 < π < 3.142，可知 21 < 7π < 22。绝对值 |2x| 是偶整数，最大为20。",
+            "所以x可以从−10取到10，共有十个负整数、一个零和十个正整数，合计21个。"
+          ],
+          "check": "为什么 x = 11 不满足不等式？"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "D",
+      "result": "D",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/4",
+      "versions": {
+        "ko": {
+          "title": "누적 개수로 공이 들어가는 차례 찾기",
+          "steps": [
+            "n번째까지 들어간 공은 1 + 2 + … + n = n(n + 1) ÷ 2개야. 63번째까지는 2016개, 64번째까지는 2080개라 2024번 공은 64번째에 들어가.",
+            "통 A, B, C, D, E는 5번마다 반복돼. 64를 5로 나눈 나머지가 4이므로 64번째는 D 통이야."
+          ],
+          "check": "나머지가 0인 차례에는 어느 통에 들어갈까?"
+        },
+        "en": {
+          "title": "Use the cumulative batch sizes to find the bin",
+          "steps": [
+            "After batch n, the total number placed is 1 + 2 + … + n = n(n + 1) ÷ 2. Totals after batches 63 and 64 are 2016 and 2080. Therefore ball 2024 is in batch 64.",
+            "The bin labels repeat every five batches. Since 64 has remainder 4 on division by 5, the ball is deposited in bin D."
+          ],
+          "check": "Which bin corresponds to a batch number divisible by 5?"
+        },
+        "zh-Hans": {
+          "title": "用累计球数确定所在批次和桶",
+          "steps": [
+            "第n批结束时，共放入 1 + 2 + … + n = n(n + 1) ÷ 2 个球。第63批后有2016个，第64批后有2080个，所以2024号球在第64批。",
+            "五个桶的次序每五批重复一次。64除以5余4，因此这一批放入D桶。"
+          ],
+          "check": "如果批次除以5余0，该用哪个桶？"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "B",
+      "result": "15",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/5",
+      "versions": {
+        "ko": {
+          "title": "가장 큰 홀수부터 부호를 바꾸기",
+          "steps": [
+            "처음 50개 홀수의 합은 50² = 2500이야. 같은 개수의 부호를 바꿀 때는 가장 큰 항부터 빼야 결과가 가장 작아져.",
+            "작은 홀수 k개를 양수로 두면 그 합은 k²이고 나머지의 부호를 바꾼 결과는 k² − (2500 − k²) = 2k² − 2500이야.",
+            "음수가 되려면 k² < 1250이야. 35² = 1225, 36² = 1296이므로 남겨 둘 수 있는 가장 큰 k는 35야. 따라서 최소 50 − 35 = 15개의 부호를 바꿔야 해."
+          ],
+          "check": "홀수 하나의 부호를 바꿀 때 전체 합은 왜 그 홀수의 두 배만큼 줄어들까?"
+        },
+        "en": {
+          "title": "Change signs starting with the largest odd terms",
+          "steps": [
+            "The first 50 odd numbers sum to 50² = 2500. For any number of sign changes, changing the largest terms makes the resulting sum as small as possible.",
+            "If the first k terms remain positive, their sum is k². Changing the other signs makes the result k² − (2500 − k²) = 2k² − 2500.",
+            "For a negative result we need k² < 1250. The largest possible k is 35 because 35² = 1225 and 36² = 1296. Thus at least 50 − 35 = 15 signs must change."
+          ],
+          "check": "Why does changing a term’s sign decrease the sum by twice that term?"
+        },
+        "zh-Hans": {
+          "title": "从最大的奇数开始改符号",
+          "steps": [
+            "前50个正奇数的和为 50² = 2500。改同样多个符号时，把最大的几项改为负项，会使结果最小。",
+            "若前k个小的奇数仍为正，它们的和是k²。其余项改成负项后，结果为 k² − (2500 − k²) = 2k² − 2500。",
+            "结果为负要求 k² < 1250。因为 35² = 1225，36² = 1296，所以k最大为35，最少要改 50 − 35 = 15 个符号。"
+          ],
+          "check": "为什么把一项改为负项会使总和减少这一项的两倍？"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "B",
+      "result": "20",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/6",
+      "versions": {
+        "ko": {
+          "title": "연속한 두 5의 거듭제곱 사이에서 자릿수 찾기",
+          "steps": [
+            "N = 5 × 10¹³에서 10 = 2 × 5를 이용하면 N = 5¹⁴ × 2¹³이야.",
+            "5⁵ = 3125, 2¹³ = 8192, 5⁶ = 15625이므로 5⁵ < 2¹³ < 5⁶이야. 양쪽에 5¹⁴을 곱하면 5¹⁹ < N < 5²⁰이 돼.",
+            "가장 높은 자리가 5¹⁹의 자리이고 5⁰의 자리까지 있으므로 5진법으로 20자리야."
+          ],
+          "check": "5²⁰을 5진법으로 쓰면 몇 자리일까?"
+        },
+        "en": {
+          "title": "Locate the leading place between successive powers of five",
+          "steps": [
+            "Write N = 5 × 10¹³ as 5¹⁴ × 2¹³ by splitting 10 into 2 × 5.",
+            "Compare 5⁵ = 3125, 2¹³ = 8192 and 5⁶ = 15625. Multiplication by 5¹⁴ places N strictly between 5¹⁹ and 5²⁰.",
+            "The leading place is 5¹⁹. Counting all places down to 5⁰ gives 20 digits."
+          ],
+          "check": "How many base-five digits does 5²⁰ itself have?"
+        },
+        "zh-Hans": {
+          "title": "利用相邻的5的幂确定最高位",
+          "steps": [
+            "把 10 写成 2 × 5，则 N = 5 × 10¹³ = 5¹⁴ × 2¹³。",
+            "因为 5⁵ = 3125、2¹³ = 8192、5⁶ = 15625，所以 5⁵ < 2¹³ < 5⁶。各项乘以 5¹⁴，得到 5¹⁹ < N < 5²⁰。",
+            "最高位对应 5¹⁹，个位对应 5⁰，所以用五进制表示共有20位。"
+          ],
+          "check": "5²⁰ 本身用五进制表示有几位？"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "C",
+      "result": "15",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/7",
+      "versions": {
+        "ko": {
+          "title": "직각과 같은 넓이를 식으로 나타내기",
+          "steps": [
+            "MX = a, ZA = b라 두자. △WXM과 △WAZ의 넓이가 같으므로 4a ÷ 2 = 8b ÷ 2야. 따라서 a = 2b야.",
+            "직각삼각형 WMA에서 WM² + MA² = WA²야. 직사각형의 가로·세로 차를 쓰면 4² + a² + (8 − a)² + (4 − b)² = 8² + b²이므로 a² − 8a − 4b + 16 = 0이야.",
+            "a = 2b를 대입하면 4(b − 1)(b − 4) = 0이야. b = 4면 A와 M이 모두 Y가 되어 각 WMA가 성립하지 않아. 따라서 b = 1, a = 2야.",
+            "바깥 세 삼각형의 넓이는 4, 4, 9야. 직사각형의 넓이 32에서 빼면 △WMA의 넓이는 15야."
+          ],
+          "check": "b = 4를 대입했을 때 M과 A가 어디에 놓이는지 그림에서 찾아봐."
+        },
+        "en": {
+          "title": "Translate the right angle and the equal areas into equations",
+          "steps": [
+            "Put MX = a and ZA = b. The equal areas of WXM and WAZ give 4a ÷ 2 = 8b ÷ 2, so a = 2b.",
+            "The right angle at M gives WM² + MA² = WA². Use the side differences in the rectangle to write 4² + a² + (8 − a)² + (4 − b)² = 8² + b². This simplifies to a² − 8a − 4b + 16 = 0.",
+            "Substituting a = 2b gives 4(b − 1)(b − 4) = 0. When b = 4, both A and M coincide with Y, so angle WMA is undefined. Thus b = 1 and a = 2.",
+            "The three outside triangles have areas 4, 4 and 9. Subtract them from the rectangle’s area 32 to obtain 15."
+          ],
+          "check": "On the diagram, what happens to A and M when b = 4?"
+        },
+        "zh-Hans": {
+          "title": "把直角和等面积条件写成等式",
+          "steps": [
+            "设 MX = a，ZA = b。三角形WXM与WAZ面积相等，所以 4a ÷ 2 = 8b ÷ 2，得 a = 2b。",
+            "在直角三角形WMA中，WM² + MA² = WA²。用长方形的横向和纵向距离表示各边，得到 4² + a² + (8 − a)² + (4 − b)² = 8² + b²，化简为 a² − 8a − 4b + 16 = 0。",
+            "代入 a = 2b，得到 4(b − 1)(b − 4) = 0。当 b = 4，A、M都与Y重合，∠WMA没有定义，所以 b = 1，a = 2。",
+            "外围三个三角形的面积是4、4、9。从长方形面积32减去这三个面积，得到15。"
+          ],
+          "check": "在图中指出 b = 4 时A和M的位置。"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "C",
+      "result": "36",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/8",
+      "versions": {
+        "ko": {
+          "title": "분수의 역수를 취하고 로그의 밑 바꾸기",
+          "steps": [
+            "로그가 정의되고 분모가 0이 아니려면 x > 0이고 x ≠ 1이어야 해. 원래 식의 양변에 역수를 취하고 분자를 두 항으로 나누면 1/(log₂ x) + 1/(log₃ x) = 1/2이야.",
+            "밑 변환 공식에 따라 1/(log₂ x) = logₓ 2, 1/(log₃ x) = logₓ 3이야. 두 로그를 합치면 logₓ 6 = 1/2이 돼.",
+            "따라서 x의 제곱근이 6이고 x = 36이야. 이 값은 처음 식의 정의 조건도 만족해."
+          ],
+          "check": "왜 x = 1에서는 원래 식을 계산할 수 없을까?"
+        },
+        "en": {
+          "title": "Take the reciprocal and use the change-of-base formula",
+          "steps": [
+            "For the logarithms and the denominator to be defined, require x > 0 and x ≠ 1. Reciprocate the equation and split the two numerator terms to get 1/(log₂ x) + 1/(log₃ x) = 1/2.",
+            "By change of base, the two reciprocals are logₓ 2 and logₓ 3. Their sum is logₓ 6, so logₓ 6 = 1/2.",
+            "This says that the square root of x is 6, hence x = 36. It lies in the original domain."
+          ],
+          "check": "Why is the original expression undefined at x = 1?"
+        },
+        "zh-Hans": {
+          "title": "取倒数并利用对数换底公式",
+          "steps": [
+            "由对数及分母的条件，必须有 x > 0 且 x ≠ 1。等式两边取倒数并拆开分子，得到 1/(log₂ x) + 1/(log₃ x) = 1/2。",
+            "根据换底公式，这两个倒数分别等于 logₓ 2 和 logₓ 3。相加得到 logₓ 6 = 1/2。",
+            "也就是说，x 的算术平方根是6，所以 x = 36。这个数也满足原式的定义条件。"
+          ],
+          "check": "为什么 x = 1 时原式没有定义？"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "B",
+      "result": "71",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/9",
+      "versions": {
+        "ko": {
+          "title": "마름모 모양 표적판과 원환의 넓이 비교하기",
+          "steps": [
+            "|x| + |y| ≤ 8인 영역은 대각선 길이가 둘 다 16인 정사각형이야. 넓이는 16 × 16 ÷ 2 = 128이야.",
+            "표적 조건에서 제곱을 풀면 18 ≤ x² + y² ≤ 32야. 바깥 원의 반지름은 √32이고, 이는 원점에서 정사각형의 변 x + y = 8까지의 거리 8 ÷ √2와 같아. 따라서 원환 전체가 표적판 안에 있어.",
+            "원환의 넓이는 32π − 18π = 14π야. 두 넓이의 비는 14π ÷ 128 = (7/64)π이고, 7 + 64 = 71이야."
+          ],
+          "check": "바깥 원이 정사각형의 네 변에 닿는 점의 좌표를 찾아봐."
+        },
+        "en": {
+          "title": "Compare the area of the ring with the square board",
+          "steps": [
+            "The region |x| + |y| ≤ 8 is a square with both diagonals of length 16. Its area is 16 × 16 ÷ 2 = 128.",
+            "Taking square roots in the target condition gives 18 ≤ x² + y² ≤ 32. The outer radius √32 equals the distance from the origin to x + y = 8, namely 8 ÷ √2. So the entire ring lies on the board.",
+            "The ring area is 32π − 18π = 14π. The probability is (7/64)π, and 7 + 64 = 71."
+          ],
+          "check": "What are the four tangency points of the outer circle on the board?"
+        },
+        "zh-Hans": {
+          "title": "比较圆环与正方形靶盘的面积",
+          "steps": [
+            "区域 |x| + |y| ≤ 8 是一个正方形，两条对角线长都是16，因此面积为 16 × 16 ÷ 2 = 128。",
+            "由目标条件开平方，得 18 ≤ x² + y² ≤ 32。外圆半径为√32，恰等于原点到边 x + y = 8 的距离 8 ÷ √2。因此整个圆环都在靶盘内。",
+            "圆环面积为 32π − 18π = 14π。面积比为 (7/64)π，所以 7 + 64 = 71。"
+          ],
+          "check": "外圆与正方形四条边相切的点分别在哪里？"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "C",
+      "result": "3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/10",
+      "versions": {
+        "ko": {
+          "title": "중앙값마다 범위와 합을 맞추어 세 수 찾기",
+          "steps": [
+            "고정된 여섯 수에 세 수만 더하므로 중앙값은 2.2와 6.2 사이에 있어. 가능한 정수 중앙값은 3, 4, 5, 6이야. 고정된 1과 7이 있으므로 범위가 7이려면 x, y, z는 모두 0 이상 8 이하여야 해.",
+            "고정된 수의 합은 24.8이야. 세 수 중 하나는 중앙값이므로 전체 합은 27.8 이상 46.8 이하야. 전체 합은 9의 배수여야 하므로 36이나 45이고, x + y + z는 11.2나 20.2야.",
+            "중앙값이 3이면 z = 3이고 세 수의 합은 최대 9라서 불가능해. 중앙값이 4나 5이면 각각 그보다 작은 고정 값이 세 개씩이므로 y가 중앙값이야. 이때 세 수의 합은 최대 18이라 11.2만 가능해.",
+            "y = 4일 때 x + z = 7.2야. x = 0이면 z가 7보다 크고 z = 8이면 x가 음수가 돼. 따라서 범위를 7로 만드는 양끝은 x와 z 자체이고, z − x = 7에서 (0.1, 4, 7.1)을 얻어. y = 5이면 x + z = 6.2라 최대값이 7이므로 x = 0이 필요해. 이 경우는 (0, 5, 6.2)야.",
+            "중앙값이 6이면 그보다 작은 고정 값이 네 개이므로 x = 6이야. 세 수의 합은 적어도 18이므로 20.2가 필요해. 최솟값이 1이라 z = 8이고 y = 6.2야. 이 경우 (6, 6.2, 8)까지 모두 세 가지야."
+          ],
+          "check": "중앙값이 4와 6일 때 x, y, z 중 서로 다른 위치에 오는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Use each possible median to combine the range and sum",
+          "steps": [
+            "With six fixed entries and only three added entries, the median lies between 2.2 and 6.2. Its possible integer values are 3, 4, 5 and 6. Since 1 and 7 are in the list, range 7 forces x, y and z to lie in [0, 8].",
+            "The fixed entries total 24.8. One of the other entries is the median, so the full sum is between 27.8 and 46.8. An integer mean requires a multiple of 9, giving sums 36 or 45. Hence x + y + z is 11.2 or 20.2.",
+            "If the median is 3, then z = 3 and the three entries total at most 9, which fails. For median 4 or 5, three fixed entries are smaller, so y is the median. Now x + y + z is at most 18, so it must be 11.2.",
+            "For y = 4 we get x + z = 7.2. The endpoints cannot be 0 and 7 because x = 0 would give z = 7.2. Nor can they be 1 and 8 because z = 8 would give x < 0. Thus z − x = 7, yielding (0.1, 4, 7.1). For y = 5, x + z = 6.2 makes 7 the maximum, so x = 0 and the triple is (0, 5, 6.2).",
+            "For median 6, four fixed entries are smaller, so x = 6. The three entries total at least 18, forcing 20.2. The minimum is 1, so z = 8 and y = 6.2. Including (6, 6.2, 8), there are three triples."
+          ],
+          "check": "Why is the median y in the case 4 but x in the case 6?"
+        },
+        "zh-Hans": {
+          "title": "按可能的中位数分别利用极差与总和",
+          "steps": [
+            "已有六个固定数，只加入三个数，因此中位数在2.2与6.2之间，可能的整数为3、4、5、6。因为数列含1和7，极差为7，所以x、y、z均在[0, 8]内。",
+            "固定数的和为24.8。加入的三个数中有一个是中位数，因此总和在27.8与46.8之间。平均数为整数，总和必为9的倍数，只能是36或45，所以 x + y + z 为11.2或20.2。",
+            "若中位数为3，则 z = 3，三个数的和最多为9，不合条件。若中位数为4或5，则各有三个固定数比它小，所以中位数是y。这时三个数的和至多为18，只能等于11.2。",
+            "y = 4时，x + z = 7.2。若 x = 0 则 z = 7.2，极差大于7；若 z = 8 则 x < 0，也不可能。因此 z − x = 7，得到 (0.1, 4, 7.1)。y = 5时，x + z = 6.2，所以最大值是7，最小值必为0，得到 (0, 5, 6.2)。",
+            "若中位数为6，则四个固定数比它小，因此 x = 6。三个数的和至少为18，只能是20.2。最小值为1，所以 z = 8、y = 6.2。连同 (6, 6.2, 8)，共有三组。"
+          ],
+          "check": "中位数为4和6时，为什么分别对应y与x？"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "E",
+      "result": "91/180",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/11",
+      "versions": {
+        "ko": {
+          "title": "서로 여각인 두 각의 사인 제곱을 묶기",
+          "steps": [
+            "1°부터 44°까지의 각을 각각 89°부터 46°까지의 각과 짝지어 봐. 각 쌍의 합이 90°라 sin² θ + sin²(90° − θ) = sin² θ + cos² θ = 1이야.",
+            "이런 쌍이 44개 있어. 남는 두 항은 sin² 45° = 1/2와 sin² 90° = 1이야. 90개 항의 합은 44 + 1/2 + 1 = 91/2이야.",
+            "90으로 나누면 평균은 91/180이야."
+          ],
+          "check": "45°와 짝을 이룰 45°를 한 번 더 더하면 왜 안 될까?"
+        },
+        "en": {
+          "title": "Pair the squares of sines of complementary angles",
+          "steps": [
+            "Match 1° through 44° with 89° through 46° respectively. Each pair sums to 90°, so its two squared sines add to sin² θ + cos² θ = 1.",
+            "There are 44 such pairs. The unpaired entries are sin² 45° = 1/2 and sin² 90° = 1. The sum of all 90 entries is 44 + 1/2 + 1 = 91/2.",
+            "Divide by 90 to get the mean, 91/180."
+          ],
+          "check": "Why would pairing 45° with another copy of 45° change the sum?"
+        },
+        "zh-Hans": {
+          "title": "把互余两角的正弦平方配对",
+          "steps": [
+            "把 1° 到 44° 依次与 89° 到 46° 配对。每对角的和为 90°，所以对应两项之和是 sin² θ + cos² θ = 1。",
+            "共有44对。剩下 sin² 45° = 1/2 和 sin² 90° = 1。90项的总和为 44 + 1/2 + 1 = 91/2。",
+            "总和除以90，平均值为 91/180。"
+          ],
+          "check": "为什么不能把 45° 的项再算一次，和自己配成一对？"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "D",
+      "result": "3/2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/12",
+      "versions": {
+        "ko": {
+          "title": "복소평면의 사각형을 두 삼각형으로 나누기",
+          "steps": [
+            "원점 O에서 z까지의 방향각을 θ라 두면, |z| = 2이고 실수부분이 1보다 크고 허수부분이 양수이므로 0° < θ < 60°야. z, z², z³의 방향각은 θ, 2θ, 3θ이고 원점과의 거리는 2, 4, 8이야.",
+            "대각선 Oz²를 그으면 z와 z³가 그 양쪽에 놓여 두 삼각형이 생겨. 각 삼각형에서 원점에 모이는 두 변의 끼인각은 모두 θ야.",
+            "두 넓이의 합은 (2 × 4 ÷ 2)sin θ + (4 × 8 ÷ 2)sin θ = 20 sin θ야. 이 값이 15이므로 sin θ = 3/4이야.",
+            "z의 허수부분은 복소평면에서 z의 세로 좌표야. 2 sin θ = 3/2이야."
+          ],
+          "check": "두 삼각형에서 끼인각이 모두 θ인 까닭을 각 방향각으로 설명해 봐."
+        },
+        "en": {
+          "title": "Split the quadrilateral in the complex plane into two triangles",
+          "steps": [
+            "Let θ be the argument of z and O the origin. Since |z| = 2, its real part is greater than 1, and its imaginary part is positive, 0° < θ < 60°. The rays to z, z² and z³ have angles θ, 2θ and 3θ and lengths 2, 4 and 8.",
+            "The diagonal from O to z² separates z from z³. It divides the quadrilateral into two triangles whose angles between their sides at O are both θ.",
+            "Adding their areas gives (2 × 4 ÷ 2)sin θ + (4 × 8 ÷ 2)sin θ = 20 sin θ. Therefore 20 sin θ = 15 and sin θ = 3/4.",
+            "The imaginary part of z is its vertical coordinate, 2 sin θ = 3/2."
+          ],
+          "check": "How can you read both included angles from the arguments of the three powers?"
+        },
+        "zh-Hans": {
+          "title": "用对角线把复平面上的四边形分成两个三角形",
+          "steps": [
+            "设原点为 O，z 的辐角为 θ。因为 |z| = 2、实部大于1且虚部为正，所以 0° < θ < 60°。从 O 指向 z、z²、z³ 的三条射线的方向角分别为 θ、2θ、3θ，对应距离为2、4、8。",
+            "连结 O 与 z²。点 z 和 z³ 分居这条对角线两侧，四边形分成两个三角形。两个三角形在 O 点的夹角都是 θ。",
+            "两三角形的面积和为 (2 × 4 ÷ 2)sin θ + (4 × 8 ÷ 2)sin θ = 20 sin θ。面积和为15，所以 sin θ = 3/4。",
+            "z 的虚部是它在复平面上的纵坐标，等于 2 sin θ = 3/2。"
+          ],
+          "check": "如何由 z、z²、z³ 的方向角分别找出两个夹角？"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "C",
+      "result": "−34",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/13",
+      "versions": {
+        "ko": {
+          "title": "두 식을 더한 뒤 완전제곱식 만들기",
+          "steps": [
+            "좌변끼리 더하면 h + k = 2x² + 2y² − 16x − 4y야. 2를 묶으면 2(x² − 8x + y² − 2y)가 돼.",
+            "x² − 8x에 16을, y² − 2y에 1을 더해 완전제곱식을 만들고 그만큼 빼면 h + k = 2(x − 4)² + 2(y − 1)² − 34야.",
+            "두 제곱항의 최솟값은 동시에 0이 될 수 있어. x = 4, y = 1일 때 h + k의 최솟값은 −34야."
+          ],
+          "check": "각 식을 따로 최소로 만드는 점을 찾아 더하는 방법은 왜 이 문제에 맞지 않을까?"
+        },
+        "en": {
+          "title": "Add the equations before completing the squares",
+          "steps": [
+            "Adding the left sides gives h + k = 2x² + 2y² − 16x − 4y = 2(x² − 8x + y² − 2y).",
+            "Complete the two squares by adding and subtracting 16 in the x expression and 1 in the y expression. This gives h + k = 2(x − 4)² + 2(y − 1)² − 34.",
+            "Both squares can be zero at once, at x = 4 and y = 1. The minimum of h + k is −34."
+          ],
+          "check": "Why can you not minimise h and k independently and add those minima here?"
+        },
+        "zh-Hans": {
+          "title": "先把两个等式相加，再配方",
+          "steps": [
+            "两式左边相加，得 h + k = 2x² + 2y² − 16x − 4y = 2(x² − 8x + y² − 2y)。",
+            "在 x 的部分加上再减去16，在 y 的部分加上再减去1，得到 h + k = 2(x − 4)² + 2(y − 1)² − 34。",
+            "当 x = 4、y = 1 时，两个平方项同时为0，所以 h + k 的最小值为 −34。"
+          ],
+          "check": "为什么不能分别求出 h 和 k 各自的最小值再相加？"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "B",
+      "result": "2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/14",
+      "versions": {
+        "ko": {
+          "title": "5의 배수인지에 따라 백제곱의 나머지 구하기",
+          "steps": [
+            "정수 n이 5의 배수라면 n¹⁰⁰은 125의 배수라서 나머지가 0이야. 5의 배수가 아니면 n²을 5로 나눈 나머지는 1 또는 4이므로 n²을 5k + 1 또는 5k − 1로 쓸 수 있어.",
+            "n¹⁰⁰ = (n²)⁵⁰을 이항전개하자. 5k가 한 번 나오는 항에는 50 × 5가, 두 번 나오는 항에는 1225 × 25가 인수로 들어 있어. 두 값은 모두 125의 배수야. 5k가 세 번 이상 나오는 항도 125의 배수야.",
+            "5k가 없는 항은 1이나 −1의 50제곱이라 1이야. 0과 1은 각각 n = 0, n = 1에서 나오므로 가능한 나머지는 두 가지야."
+          ],
+          "check": "5k가 두 번 나오는 항에서 필요한 세 번째 5는 어디에서 나올까?"
+        },
+        "en": {
+          "title": "Split the hundredth powers by divisibility by 5",
+          "steps": [
+            "If n is a multiple of 5, then n¹⁰⁰ has remainder 0 modulo 125. Otherwise n² has residue 1 or 4 modulo 5, so write it as 5k + 1 or 5k − 1.",
+            "Expand (n²)⁵⁰. The terms using 5k once and twice contain factors 50 × 5 and 1225 × 25 respectively, both divisible by 125. All terms with three or more factors 5k are divisible by 125 as well.",
+            "The constant term of the expansion is 1 because the exponent 50 is even. Both residues occur, at n = 0 and n = 1, so there are exactly two."
+          ],
+          "check": "Where does the third factor of 5 come from in the term containing (5k)²?"
+        },
+        "zh-Hans": {
+          "title": "按是否为5的倍数求一百次幂的余数",
+          "steps": [
+            "若n是5的倍数，n¹⁰⁰能被125整除，余数为0。否则n²除以5余1或4，可以写成 5k + 1 或 5k − 1。",
+            "用二项式定理展开 (n²)⁵⁰。只含一个5k的项有因数 50 × 5，含两个5k的项有因数 1225 × 25，两者都是125的倍数。含至少三个5k的项也都能被125整除。",
+            "不含5k的项是1或−1的50次幂，等于1。取 n = 0 和 n = 1 就能分别得到两个余数，因此共有两种。"
+          ],
+          "check": "含 (5k)² 的项中，第三个因数5来自哪里？"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "B",
+      "result": "log₂ 3 − (log₂ 7)/2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/15",
+      "versions": {
+        "ko": {
+          "title": "좌표의 높이 차와 행렬식으로 넓이 구하기",
+          "steps": [
+            "A = (0, 1), B = (log₂ 3, 2), C = (log₂ 7, 3)이야. A를 원점으로 평행이동하면 B와 C의 좌표는 (log₂ 3, 1)과 (log₂ 7, 2)가 돼.",
+            "이 두 벡터가 만드는 평행사변형의 넓이는 행렬식 2 log₂ 3 − log₂ 7의 절댓값이야. 이 값은 log₂ 9 − log₂ 7이라 양수야.",
+            "삼각형 넓이는 그 절반이야. log₂ 3 − (log₂ 7)/2이고, 한 로그로 합치면 밑이 2이고 진수가 3 ÷ √7이야."
+          ],
+          "check": "삼각형을 평행이동해도 행렬식으로 구하는 넓이가 같은 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Use the coordinate differences and a determinant for area",
+          "steps": [
+            "The points are A = (0, 1), B = (log₂ 3, 2) and C = (log₂ 7, 3). Translate A to the origin, leaving the other two vertices at (log₂ 3, 1) and (log₂ 7, 2).",
+            "The parallelogram spanned by these vectors has area equal to the absolute determinant 2 log₂ 3 − log₂ 7. This expression is positive since it equals log₂ 9 − log₂ 7.",
+            "The triangle has half that area, log₂ 3 − (log₂ 7)/2. As a single base-two logarithm, its argument is 3 ÷ √7."
+          ],
+          "check": "Why does translating the triangle before taking the determinant preserve its area?"
+        },
+        "zh-Hans": {
+          "title": "利用坐标差和行列式求面积",
+          "steps": [
+            "三个点为 A = (0, 1)、B = (log₂ 3, 2)、C = (log₂ 7, 3)。平移使 A 到原点，另外两个点变为 (log₂ 3, 1) 和 (log₂ 7, 2)。",
+            "这两个向量张成的平行四边形面积为行列式 2 log₂ 3 − log₂ 7 的绝对值。它等于 log₂ 9 − log₂ 7，因此为正。",
+            "三角形面积是其中的一半，即 log₂ 3 − (log₂ 7)/2。合成以2为底的一个对数时，真数为 3 ÷ √7。"
+          ],
+          "check": "为什么将三角形平移后再用行列式，得到的面积相同？"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "A",
+      "result": "5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/16",
+      "versions": {
+        "ko": {
+          "title": "위원회를 나누고 역할을 배정한 뒤 3의 지수 세기",
+          "steps": [
+            "16명을 순서대로 놓아 네 명씩 묶으면 16!가지에서 시작해. 위원회 안 네 사람의 순서 네 번과 위원회 네 개의 순서 한 번을 나누면 묶는 방법은 16! ÷ (4!)⁵이야.",
+            "각 위원회마다 위원장을 고르는 4가지와 남은 사람 중 서기를 고르는 3가지가 있으므로 전체 배정 수는 16! × 4⁴ × 3⁴ ÷ (4!)⁵이야.",
+            "16!에는 3의 배수가 다섯 개 있고, 그중 9는 3을 하나 더 포함해 3이 여섯 번 들어가. 분자에는 3⁴도 있으므로 총 열 번이고, 분모에는 4!마다 한 번씩 다섯 번 들어가. 따라서 r = 10 − 5 = 5야."
+          ],
+          "check": "위원회마다 위원장과 서기를 바꿔 맡으면 왜 다른 배정으로 세어야 할까?"
+        },
+        "en": {
+          "title": "Form committees, assign roles, and count powers of 3",
+          "steps": [
+            "Start with 16! ordered lists, each split into four groups of four. Divide by 4! for the order within each of four groups and once more for the order of the committees. This gives 16! ÷ (4!)⁵ committees.",
+            "Each committee offers four choices for chair and three for secretary after that. The number of assignments is 16! × 4⁴ × 3⁴ ÷ (4!)⁵.",
+            "In 16!, the five multiples of 3 supply one factor of 3 each, and 9 supplies one extra. The factor 3⁴ adds four, so the numerator has ten factors of 3. Each 4! supplies one in the denominator, cancelling five. Thus r = 5."
+          ],
+          "check": "Why does exchanging the chair and secretary within one committee count as a different assignment?"
+        },
+        "zh-Hans": {
+          "title": "先分组并选职务，再数因数3",
+          "steps": [
+            "将16人排成一列，每4人一组，先有16!种排列。每组内的次序各除以4!，四组之间的次序再除以4!，得到 16! ÷ (4!)⁵ 种分组。",
+            "每组有4种主席选法，再从其余三人中选秘书。因此所有分配共有 16! × 4⁴ × 3⁴ ÷ (4!)⁵ 种。",
+            "16!中有五个3的倍数，其中9还多提供一个3，因此共有六个因数3。再乘3⁴，分子有十个因数3；分母五个4!各含一个，约掉五个。因此 r = 5。"
+          ],
+          "check": "同一组内若交换主席和秘书，为何算作两种任命方式？"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "C",
+      "result": "1/105",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/17",
+      "versions": {
+        "ko": {
+          "title": "세 정수근의 곱으로 가능한 계수쌍 찾기",
+          "steps": [
+            "서로 다른 정수근을 u, v, w라 하면, 근과 계수의 관계에서 uvw = −6, a = −(u + v + w), b = uv + vw + wu야. 세 근의 절댓값을 작은 순서로 쓰면 (1, 1, 6) 또는 (1, 2, 3)이야.",
+            "(1, 1, 6)에서는 근이 서로 달라야 해서 −1과 1을 택해. 곱이 −6이 되려면 나머지 근은 6이고 (a, b) = (−6, −1)이야.",
+            "(1, 2, 3)에서는 음의 근이 하나인 세 경우에서 (−4, 1), (−2, −5), (0, −7)이 나와. 모두 음수인 경우에는 b = 11이라 범위를 벗어나.",
+            "조건을 만족하는 순서쌍은 네 개야. −10부터 10까지 서로 다른 두 정수를 순서 있게 고르는 경우는 21 × 20이므로 확률은 4 ÷ 420 = 1/105야."
+          ],
+          "check": "a와 b의 순서를 구분해야 하는 까닭을 다항식에서 찾아봐."
+        },
+        "en": {
+          "title": "Use the product of the three integer roots to find the coefficients",
+          "steps": [
+            "Let the distinct integer roots be u, v and w. By Viète’s formulas uvw = −6, a = −(u + v + w) and b = uv + vw + wu. Their absolute values in increasing order are (1, 1, 6) or (1, 2, 3).",
+            "In the first case, the roots of absolute value 1 must be −1 and 1. The remaining root is 6 to make the product −6, giving (a, b) = (−6, −1).",
+            "In the second case, choosing one negative root gives (−4, 1), (−2, −5) or (0, −7). Taking all three roots negative would give b = 11, which is outside the allowed range.",
+            "There are four valid ordered pairs out of 21 × 20, so the probability is 4 ÷ 420 = 1/105."
+          ],
+          "check": "Why does swapping a and b generally give a different polynomial?"
+        },
+        "zh-Hans": {
+          "title": "根据三个整数根的积确定系数",
+          "steps": [
+            "设互不相同的整数根为 u、v、w。根据韦达定理，uvw = −6，a = −(u + v + w)，b = uv + vw + wu。三个根的绝对值按从小到大排列，只可能是 (1, 1, 6) 或 (1, 2, 3)。",
+            "第一种情形中，绝对值是1的两个根必须是 −1 和 1。为使乘积是 −6，第三个根是6，得到 (a, b) = (−6, −1)。",
+            "第二种情形中，只取一个负根，得到 (−4, 1)、(−2, −5)、(0, −7)。若三个根都是负数，则 b = 11，超出取值范围。",
+            "从 −10 到 10 不放回地依次选 a、b，共 21 × 20 种结果，其中四种符合条件，概率为 4 ÷ 420 = 1/105。"
+          ],
+          "check": "从多项式中看，为什么 a、b 的先后顺序不能忽略？"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "B",
+      "result": "319",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/18",
+      "versions": {
+        "ko": {
+          "title": "피보나치 수를 차례로 구해 각 비 계산하기",
+          "steps": [
+            "앞의 두 항 1, 1부터 이웃한 두 항을 더해 20번째 항까지 구해. 예를 들어 F₄ = 3, F₈ = 21, F₁₂ = 144, F₁₆ = 987, F₂₀ = 6765야.",
+            "주어진 분수 열 개는 차례로 1/1, 3/1, 8/2, 21/3, 55/5, 144/8, 377/13, 987/21, 2584/34, 6765/55야.",
+            "각각 나누면 1, 3, 4, 7, 11, 18, 29, 47, 76, 123이야. 이 값을 더하면 319야."
+          ],
+          "check": "첫 다섯 분수의 값을 보면 어떤 규칙이 나타날까?"
+        },
+        "en": {
+          "title": "Build the Fibonacci terms and evaluate the ten ratios",
+          "steps": [
+            "Starting with 1 and 1, add consecutive terms up to the twentieth. For example, F₄ = 3, F₈ = 21, F₁₂ = 144, F₁₆ = 987, and F₂₀ = 6765.",
+            "The successive fractions are 1/1, 3/1, 8/2, 21/3, 55/5, 144/8, 377/13, 987/21, 2584/34, and 6765/55.",
+            "The quotients are 1, 3, 4, 7, 11, 18, 29, 47, 76, and 123. Their sum is 319."
+          ],
+          "check": "What pattern do the first five quotients suggest?"
+        },
+        "zh-Hans": {
+          "title": "逐项算出斐波那契数，再求十个分数",
+          "steps": [
+            "从1、1开始，每次把相邻两项相加，算到第20项。例如 F₄ = 3、F₈ = 21、F₁₂ = 144、F₁₆ = 987、F₂₀ = 6765。",
+            "十个分数依次为1/1、3/1、8/2、21/3、55/5、144/8、377/13、987/21、2584/34、6765/55。",
+            "相除得1、3、4、7、11、18、29、47、76、123。它们的和是319。"
+          ],
+          "check": "前五个商呈现什么规律？"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "B",
+      "result": "(5√3)/11",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/19",
+      "versions": {
+        "ko": {
+          "title": "회전 중심에서 육각형을 여섯 삼각형으로 나누기",
+          "steps": [
+            "두 정삼각형의 공통 중심을 O라 두자. 중심에서 꼭짓점까지의 거리 R은 정삼각형 높이 7√3의 2/3이므로 R = 14/√3이야.",
+            "O와 육각형의 여섯 꼭짓점을 이으면 여섯 삼각형이 생겨. 중심각은 θ와 120° − θ가 세 번씩 번갈아 나와.",
+            "넓이를 더하면 (3R² ÷ 2)[sin θ + sin(120° − θ)] = 98√3 cos(60° − θ)야. 육각형 넓이가 91√3이므로 β = 60° − θ에 대해 cos β = 13/14이야.",
+            "0° < β < 60°라 sin β = 3√3 ÷ 14야. θ = 60° − β에 대한 사인과 코사인에 차의 공식을 적용하면 sin θ = 5√3 ÷ 14, cos θ = 11/14이므로 tan θ = 5√3 ÷ 11이야."
+          ],
+          "check": "정삼각형의 중심에서 본 인접 꼭짓점 사이의 각이 왜 120°인지 설명해 봐."
+        },
+        "en": {
+          "title": "Split the hexagon into six triangles about the centre of rotation",
+          "steps": [
+            "Let O be the common centre. The circumradius R is two thirds of the altitude 7√3 of a side-14 equilateral triangle, so R = 14 ÷ √3.",
+            "Join O to all six vertices. Their successive central angles alternate between θ and 120° − θ, with three of each.",
+            "The sum of the triangle areas is (3R² ÷ 2)[sin θ + sin(120° − θ)] = 98√3 cos(60° − θ). Since the area is 91√3, let β = 60° − θ to obtain cos β = 13/14.",
+            "As β lies between 0° and 60°, sin β = 3√3 ÷ 14. The difference formulas give sin θ = 5√3 ÷ 14 and cos θ = 11/14, so tan θ = 5√3 ÷ 11."
+          ],
+          "check": "Why do adjacent vertices of the original equilateral triangle subtend 120° at its centre?"
+        },
+        "zh-Hans": {
+          "title": "以旋转中心为共同顶点，把六边形分成六个三角形",
+          "steps": [
+            "设两正三角形的共同中心为 O。边长为14的正三角形的高为 7√3，外接圆半径 R 是高的 2/3，所以 R = 14 ÷ √3。",
+            "连结 O 与六边形的六个顶点，得到六个三角形。圆心角交替为 θ 和 120° − θ，各有三个。",
+            "面积和为 (3R² ÷ 2)[sin θ + sin(120° − θ)] = 98√3 cos(60° − θ)。六边形面积为 91√3，令 β = 60° − θ，便有 cos β = 13/14。",
+            "因为 0° < β < 60°，所以 sin β = 3√3 ÷ 14。用差角公式求 θ 的正弦与余弦，得 sin θ = 5√3 ÷ 14，cos θ = 11/14，所以 tan θ = 5√3 ÷ 11。"
+          ],
+          "check": "为什么原正三角形相邻顶点所对的圆心角是 120°？"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "C",
+      "result": "911",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/20",
+      "versions": {
+        "ko": {
+          "title": "중점 거리의 범위와 최대 넓이를 끼인각으로 찾기",
+          "steps": [
+            "BC의 중점을 M, ∠BAC를 θ라 두자. 벡터 AM은 벡터 AB와 AC의 합의 절반이야. 따라서 길이 제곱은 4x² = 40² + 42² + 2 × 40 × 42 cos θ야.",
+            "삼각형이 되려면 0° < θ < 180°야. 이 범위에서 cos θ는 −1과 1 사이를 모두 지나므로 (42 − 40) ÷ 2 < x < (42 + 40) ÷ 2, 즉 1 < x < 41이야.",
+            "넓이는 (40 × 42 ÷ 2)sin θ = 840 sin θ라 θ = 90°에서 최댓값 840을 가져. 이때 4x² = 40² + 42² = 58²이므로 x = 29야.",
+            "따라서 p + q + r + s = 1 + 41 + 840 + 29 = 911이야."
+          ],
+          "check": "거리의 양 끝값을 얻으면 세 점은 어떤 모양으로 놓일까?"
+        },
+        "en": {
+          "title": "Use the included angle to find the median’s range and the maximum area",
+          "steps": [
+            "Let M be the midpoint of BC, and let θ = ∠BAC. The vector AM is half the sum of vectors AB and AC, so 4x² = 40² + 42² + 2 × 40 × 42 cos θ.",
+            "A nondegenerate triangle has 0° < θ < 180°. The cosine takes every value strictly between −1 and 1, giving (42 − 40) ÷ 2 < x < (42 + 40) ÷ 2, or 1 < x < 41.",
+            "The area is (40 × 42 ÷ 2)sin θ = 840 sin θ. It reaches 840 when θ = 90°. Then 4x² = 40² + 42² = 58², so x = 29.",
+            "The requested sum is 1 + 41 + 840 + 29 = 911."
+          ],
+          "check": "How would the three points be arranged at either endpoint of the distance interval?"
+        },
+        "zh-Hans": {
+          "title": "用夹角求出中线长度的范围和面积的最大值",
+          "steps": [
+            "设 M 为 BC 的中点，θ = ∠BAC。向量 AM 为向量 AB 与 AC 之和的一半，所以 4x² = 40² + 42² + 2 × 40 × 42 cos θ。",
+            "在非退化三角形中，0° < θ < 180°，余弦恰好取遍 −1 与 1 之间的值。因此 (42 − 40) ÷ 2 < x < (42 + 40) ÷ 2，即 1 < x < 41。",
+            "面积等于 (40 × 42 ÷ 2)sin θ = 840 sin θ，在 θ = 90° 时取最大值840。此时 4x² = 40² + 42² = 58²，所以 x = 29。",
+            "所求为 1 + 41 + 840 + 29 = 911。"
+          ],
+          "check": "当距离取区间任一端点时，三个点将怎样排列？"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "C",
+      "result": "154",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/21",
+      "versions": {
+        "ko": {
+          "title": "두 각의 탄젠트를 더한 뒤 여각으로 바꾸기",
+          "steps": [
+            "첫 두 직각삼각형의 작은 각을 α, β라 두자. 각의 맞은편은 짧은 직각변이라 tan α = 3/4, tan β = 5/12야.",
+            "덧셈 공식을 쓰면 tan(α + β) = [(3/4) + (5/12)] ÷ [1 − (3/4) × (5/12)] = 56/33이야.",
+            "세 번째 작은 각은 α + β의 여각이므로 탄젠트가 33/56이야. 33과 56이 서로소라 원시 피타고라스 삼쌍의 두 직각변은 33, 56이고 빗변은 √(33² + 56²) = 65야.",
+            "그 삼각형의 둘레는 33 + 56 + 65 = 154야."
+          ],
+          "check": "왜 직각변을 66과 112로 잡으면 원시 피타고라스 삼쌍이 되지 않을까?"
+        },
+        "en": {
+          "title": "Add the first two angles, then take the complementary angle",
+          "steps": [
+            "Let α and β be the smaller angles of the first two right triangles. The shorter leg is opposite the smaller angle, so tan α = 3/4 and tan β = 5/12.",
+            "The tangent addition formula gives tan(α + β) = [(3/4) + (5/12)] ÷ [1 − (3/4) × (5/12)] = 56/33.",
+            "The third angle is complementary to α + β, so its tangent is 33/56. Since 33 and 56 are coprime, the primitive triple uses these two leg lengths, with hypotenuse √(33² + 56²) = 65.",
+            "The perimeter is 33 + 56 + 65 = 154."
+          ],
+          "check": "Why would legs of 66 and 112 fail the primitive-triple condition?"
+        },
+        "zh-Hans": {
+          "title": "先求两个角之和的正切，再求余角的正切",
+          "steps": [
+            "设前两个直角三角形的较小角为 α、β。较短的直角边与较小角相对，因此 tan α = 3/4，tan β = 5/12。",
+            "应用正切和角公式，得到 tan(α + β) = [(3/4) + (5/12)] ÷ [1 − (3/4) × (5/12)] = 56/33。",
+            "第三个角与 α + β 互余，因此正切为 33/56。33 和 56 互质，所以这组原始勾股数的两直角边为33和56，斜边为 √(33² + 56²) = 65。",
+            "周长为 33 + 56 + 65 = 154。"
+          ],
+          "check": "为什么把直角边取为66和112，就不满足原始勾股数的条件？"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "C",
+      "result": "15",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/22",
+      "versions": {
+        "ko": {
+          "title": "두 배 각 조건을 정수 변의 관계로 나타내기",
+          "steps": [
+            "각 A, B, C의 맞은편 변을 a, b, c라 하자. 사인법칙과 sin 2A = 2 sin A cos A를 이용하면 b = 2a cos A야. 코사인법칙에서 2bc cos A = b² + c² − a²이므로 b²(c − a) = a(c − a)(c + a)야.",
+            "c = a라면 A = C이고 B = 2A이므로 A = 45°, B = 90°야. 그때 b ÷ a = √2라 정수 변 조건과 맞지 않아. 따라서 c − a를 약분해 b² = a(a + c)를 얻어.",
+            "b가 a보다 크고, b = 2a cos A에서 b < 2a야. b ÷ a를 기약분수 v/u로 두면 u < v < 2u야. a = du, b = dv를 b² = a(a + c)에 넣으면 u가 dv²의 약수야. u와 v가 서로소이므로 d는 u의 배수야.",
+            "어떤 양의 정수 k에 대해 a = ku², b = kuv, c = k(v² − u²)이므로 둘레는 kv(u + v)야. u < v < 2u를 만족하는 최소 u가 2이고 그때 v = 3이므로 둘레가 적어도 15야.",
+            "a = 4, b = 6, c = 5는 삼각형을 이루고, 코사인법칙으로 cos A = 3/4, cos B = 1/8이야. cos A가 양수라 2A < 180°야. cos 2A = 2(3/4)² − 1 = 1/8 = cos B이므로 B = 2A를 확인할 수 있어."
+          ],
+          "check": "비 v/u를 기약분수로 두어야 d가 u의 배수라는 결론을 얻는 이유는 무엇일까?"
+        },
+        "en": {
+          "title": "Translate the double-angle condition into an equation for integer sides",
+          "steps": [
+            "Write a, b and c for the sides opposite A, B and C. The sine rule and sin 2A = 2 sin A cos A give b = 2a cos A. The cosine rule gives 2bc cos A = b² + c² − a², so b²(c − a) = a(c − a)(c + a).",
+            "If c = a, then A = C and B = 2A imply A = 45° and B = 90°. Then b ÷ a = √2, incompatible with integer sides. Thus cancel c − a to obtain b² = a(a + c).",
+            "We have a < b < 2a, using the side equation and b = 2a cos A. Write b ÷ a in lowest terms as v/u, so u < v < 2u. With a = du and b = dv, the side equation forces u to divide dv², and coprimality forces u to divide d.",
+            "For a positive integer k, we have a = ku², b = kuv and c = k(v² − u²). The perimeter is kv(u + v). The smallest possible u is 2 and then v = 3, giving a lower bound of 15.",
+            "For a = 4, b = 6, c = 5 the triangle inequalities hold. The cosine rule gives cos A = 3/4 and cos B = 1/8. Here A is acute. Since cos 2A = 1/8 and both 2A and B lie between 0° and 180°, B = 2A. The bound is attained."
+          ],
+          "check": "Where is it essential that v/u is in lowest terms?"
+        },
+        "zh-Hans": {
+          "title": "把二倍角条件转化为整数边长的等式",
+          "steps": [
+            "令 a、b、c 分别为角 A、B、C 的对边。由正弦定理及 sin 2A = 2 sin A cos A，得 b = 2a cos A。余弦定理给出 2bc cos A = b² + c² − a²，所以 b²(c − a) = a(c − a)(c + a)。",
+            "若 c = a，则 A = C，而 B = 2A，得到 A = 45°、B = 90°。这时 b ÷ a = √2，与边长为整数矛盾。因此可约去 c − a，得 b² = a(a + c)。",
+            "由边长等式及 b = 2a cos A，可知 a < b < 2a。将 b ÷ a 化为最简分数 v/u，有 u < v < 2u。代入 a = du、b = dv 得知 u 整除 dv²，因 u 与 v 互质，所以 u 整除 d。",
+            "因此 a = ku²，b = kuv，c = k(v² − u²)，其中 k 是正整数。周长为 kv(u + v)。满足 u < v < 2u 的最小 u 是2，这时 v = 3，所以周长至少是15。",
+            "a = 4、b = 6、c = 5 满足三角形不等式。余弦定理给出 cos A = 3/4、cos B = 1/8，A 为锐角，且 cos 2A = 1/8。角 2A 和 B 都在 0° 与 180° 之间，所以 B = 2A，周长15可以达到。"
+          ],
+          "check": "证明中哪一步用到了 v/u 必须是最简分数？"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "B",
+      "result": "(1 + √2)/2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/23",
+      "versions": {
+        "ko": {
+          "title": "밑면에서의 각과 옆모서리의 직각을 내적으로 연결하기",
+          "steps": [
+            "정팔각형의 중심을 O, 꼭짓점까지 거리를 R, 높이를 h라 하자. 인접한 꼭짓점 사이의 중심각이 45°이므로 ∠AOD = 135°야.",
+            "벡터 VA와 VD의 밑면 성분은 각각 OA와 OD이고, 수직 성분은 둘 다 아래로 h야. 두 벡터가 수직이라 내적은 R² cos 135° + h² = 0이야. 따라서 h² = R²√2 ÷ 2야.",
+            "밑면의 변 길이가 1이므로 삼각형 OAB에 코사인법칙을 적용하면 1 = 2R²(1 − cos 45°) = (2 − √2)R²야.",
+            "R²을 대입해 정리하면 h² = (1 + √2) ÷ 2야."
+          ],
+          "check": "두 수직 성분을 곱한 값이 왜 +h²일까?"
+        },
+        "en": {
+          "title": "Relate the base angle to the perpendicular edges using a dot product",
+          "steps": [
+            "Let O be the centre of the octagon, R its circumradius and h the height. Consecutive vertices form central angles of 45°, so ∠AOD = 135°.",
+            "The horizontal components of VA and VD are OA and OD, and both vertical components point down by h. Perpendicularity gives the dot product R² cos 135° + h² = 0, so h² = R²√2 ÷ 2.",
+            "Apply the cosine rule to OAB using AB = 1. This gives 1 = 2R²(1 − cos 45°) = (2 − √2)R².",
+            "Substituting for R² and simplifying gives h² = (1 + √2) ÷ 2."
+          ],
+          "check": "Why do the vertical components contribute +h² to the dot product?"
+        },
+        "zh-Hans": {
+          "title": "用点积把底面上的圆心角与侧棱的垂直条件联系起来",
+          "steps": [
+            "设 O 为正八边形中心，R 为外接圆半径，h 为棱锥的高。相邻顶点对应的圆心角为 45°，所以 ∠AOD = 135°。",
+            "向量 VA 和 VD 的水平分量分别为 OA 和 OD，竖直分量都向下且长度为 h。两向量垂直，点积为 R² cos 135° + h² = 0，故 h² = R²√2 ÷ 2。",
+            "在三角形 OAB 中，AB = 1。根据余弦定理，1 = 2R²(1 − cos 45°) = (2 − √2)R²。",
+            "代入 R² 并化简，得 h² = (1 + √2) ÷ 2。"
+          ],
+          "check": "为什么两个竖直分量在点积中贡献的是 +h²？"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "B",
+      "result": "3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/24",
+      "versions": {
+        "ko": {
+          "title": "세 높이의 역수로 내접원의 반지름 찾기",
+          "steps": [
+            "삼각형 넓이를 K, 내접원의 반지름을 r이라 하자. 세 변의 길이는 2K/a, 2K/b, 2K/c야. 반둘레가 K(1/a + 1/b + 1/c)이고 넓이는 반둘레에 r을 곱한 값이라 1/r = 1/a + 1/b + 1/c야.",
+            "a, b, c가 모두 9 이하라 1/r ≥ 1/3이야. 또 가장 긴 변 2K/a가 나머지 두 변의 합보다 짧아야 해서 1/r > 2/a이고, a가 최소 높이라 1/r ≤ 3/a야. 따라서 r = 1, 2, 3이고 2r < a ≤ 3r이야.",
+            "r = 1이면 a = 3이고, 등호가 성립하려면 b = c = 3이야. r = 3이면 세 역수의 합이 최소인 1/3이라 a = b = c = 9야.",
+            "r = 2에서는 a = 6이면 b = c = 6이야. a = 5이면 1/b + 1/c = 3/10이고 b ≤ c라 b는 5 또는 6이야. 그러면 c = 10 또는 15/2이므로 조건에 맞지 않아.",
+            "높이가 3, 6, 9인 정삼각형은 각각 내접원의 반지름이 1, 2, 3이야. 따라서 세 높이가 모두 같은 경우만 가능하므로 답은 세 가지야."
+          ],
+          "check": "삼각형이 한 직선 위로 납작해지는 경우를 제외하려면 왜 삼각부등식에 등호를 넣을 수 없을까?"
+        },
+        "en": {
+          "title": "Use reciprocals of the altitudes to find the inradius",
+          "steps": [
+            "Let K be the area and r the inradius. The sides have lengths 2K/a, 2K/b and 2K/c. The semiperimeter is K(1/a + 1/b + 1/c). Since the area equals inradius times semiperimeter, 1/r = 1/a + 1/b + 1/c.",
+            "As every altitude is at most 9, 1/r ≥ 1/3. The longest side 2K/a is shorter than the sum of the other two, so 1/r > 2/a. Also 1/r ≤ 3/a because a is the least altitude. Thus r is 1, 2 or 3 and 2r < a ≤ 3r.",
+            "For r = 1, a = 3 and equality in the upper bound forces b = c = 3. For r = 3, the sum of reciprocals reaches its lower bound of 1/3, so every altitude is 9.",
+            "For r = 2, a = 6 forces b = c = 6. If a = 5, then 1/b + 1/c = 3/10 and b ≤ c forces b to be 5 or 6. These give c = 10 or 15/2, both excluded.",
+            "Equilateral triangles of altitude 3, 6 or 9 have inradius 1, 2 or 3 respectively. There are three valid triples."
+          ],
+          "check": "Why do we need a strict triangle inequality for the largest side?"
+        },
+        "zh-Hans": {
+          "title": "用三条高的倒数求内切圆半径",
+          "steps": [
+            "设面积为 K，内切圆半径为 r。三条边长为 2K/a、2K/b、2K/c，半周长为 K(1/a + 1/b + 1/c)。面积等于半周长与内切圆半径的乘积，所以 1/r = 1/a + 1/b + 1/c。",
+            "三条高都不超过9，所以 1/r ≥ 1/3。最长边 2K/a 小于另两边之和，得 1/r > 2/a。又因为 a 是最短的高，所以 1/r ≤ 3/a。于是 r 只能是1、2、3，且 2r < a ≤ 3r。",
+            "r = 1 时，a = 3，要使上界取等号，必须有 b = c = 3。r = 3 时，倒数之和等于下界 1/3，所以三条高都是9。",
+            "r = 2 时，a = 6 要求 b = c = 6。若 a = 5，则 1/b + 1/c = 3/10，由 b ≤ c 可知 b 只能取5或6，分别得到 c = 10 或 c = 15/2，均不合条件。",
+            "高为3、6、9的等边三角形的内切圆半径分别为1、2、3，所以符合条件的三元组共有三个。"
+          ],
+          "check": "为什么最长边必须严格小于其余两边的和？"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "A",
+      "result": "243",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024B/problem/25",
+      "versions": {
+        "ko": {
+          "title": "빨간 공의 수를 고정하고 줄무늬 비율 비교하기",
+          "steps": [
+            "동전을 던진 순서로 공에 번호를 붙이면, 색과 무늬의 전체 결과가 4⁶가지야. 빨간 공이 R개이고 0 < R < 6일 때, 두 사건이 독립이려면 빨간 공과 파란 공의 줄무늬 비율이 같아야 해. 두 비율이 같으면 그 값이 전체 줄무늬 비율이기도 하기 때문이야.",
+            "R이 0 또는 6이면 색이 이미 정해져 자동으로 독립이야. 각 경우의 무늬 배치는 2⁶가지라 합은 128가지야. R이 1 또는 5이면 두 비율이 같으려면 둘 다 0이거나 둘 다 1이어야 해서 2 × 6 × 2 = 24가지야.",
+            "R이 2 또는 4이면 공통 비율은 0, 1/2, 1이야. 절반에 줄무늬를 넣는 방법은 2 × 6 = 12가지라, 빨간 공을 고른 뒤 무늬를 넣는 방법은 14가지야. 두 색 개수의 경우를 합쳐 2 × 15 × 14 = 420가지야.",
+            "R이 3이면 공통 비율이 0, 1/3, 2/3, 1이야. 무늬는 1 + 3² + 3² + 1 = 20가지로 배치할 수 있고, 빨간 공 3개를 고르는 방법도 20가지이므로 400가지야.",
+            "독립인 전체 결과는 128 + 24 + 420 + 400 = 972가지야. 확률은 972/4096 = 243/1024이므로 기약분수의 분자는 243이야."
+          ],
+          "check": "빨간 공 2개와 파란 공 4개에서는 공통 비율로 왜 1/3이 나올 수 없을까?"
+        },
+        "en": {
+          "title": "Fix the number of red balls and compare the two striped proportions",
+          "steps": [
+            "Label the balls by the order of their coin flips. There are 4⁶ equally likely colour-and-pattern assignments. For 0 < R < 6 red balls, independence is equivalent to the share of stripes among red balls equalling the share among blue balls. If the two shares agree, they also equal the overall share.",
+            "When R is 0 or 6, colour is fixed and independence is automatic. There are 2⁶ pattern assignments in each case, for 128 total. When R is 1 or 5, the common share must be 0 or 1, giving 2 × 6 × 2 = 24 assignments.",
+            "When R is 2 or 4, the common share can be 0, 1/2 or 1. For half striped there are 2 × 6 = 12 choices, so there are 14 pattern assignments after choosing the red balls. Both colour counts together give 2 × 15 × 14 = 420.",
+            "When R is 3, the possible shares are 0, 1/3, 2/3 and 1. They give 1 + 3² + 3² + 1 = 20 pattern assignments. There are also 20 ways to choose the red balls, giving 400.",
+            "The favourable count is 128 + 24 + 420 + 400 = 972. Its probability is 972/4096 = 243/1024, so the numerator is 243."
+          ],
+          "check": "Why can the common proportion not equal 1/3 with two red balls and four blue balls?"
+        },
+        "zh-Hans": {
+          "title": "固定红球个数，比较两组球中条纹球所占的比例",
+          "steps": [
+            "按抛硬币的顺序给球编号，共有 4⁶ 种等可能的颜色和花纹安排。设红球有 R 个。当 0 < R < 6 时，两事件独立等价于红球中的条纹球比例与蓝球中的条纹球比例相同。这两个比例若相同，也就等于条纹球在全部球中所占的比例。",
+            "R 为0或6时，颜色已确定，两事件一定独立。每种颜色有 2⁶ 种花纹安排，合计128种。R 为1或5时，共同比例只能是0或1，得到 2 × 6 × 2 = 24 种。",
+            "R 为2或4时，共同比例可以是0、1/2或1。各组取一半为条纹球的安排有 2 × 6 = 12 种，故固定红球后有14种花纹安排。两种红球个数合计 2 × 15 × 14 = 420 种。",
+            "R 为3时，共同比例可以是0、1/3、2/3或1。花纹的安排共有 1 + 3² + 3² + 1 = 20 种。选出3个红球也有20种，得到400种。",
+            "符合独立条件的安排共有 128 + 24 + 420 + 400 = 972 种。概率为 972/4096 = 243/1024，最简分数的分子为243。"
+          ],
+          "check": "如果有两个红球和四个蓝球，为什么共同比例不可能是 1/3？"
+        }
+      }
+    }
+  ]
+}

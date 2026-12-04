@@ -381,7 +381,10 @@
       li.dataset.responseFormat = hasChoiceAnswers ? "choice" : hasIntegerAnswers ? "integer" : "manual";
       li.dataset.choiceEntry = String(hasAnswerEntry);
       li.dataset.state = "unmarked";
-      const concept = itemConceptReference ? itemConceptReference.referenceFor(format.id, selectedYear, selectedForm, index + 1) : null;
+      const adjustedPoints = paperFormat?.scoreAdjustment?.pointsByQuestion[number];
+      const voided = Number.isFinite(adjustedPoints);
+      if (voided) li.dataset.state = "voided";
+      const concept = !voided && itemConceptReference ? itemConceptReference.referenceFor(format.id, selectedYear, selectedForm, number) : null;
       li.dataset.suggestedDomain = concept ? concept.domain : "unclassified";
       li.dataset.domainOrigin = concept ? "source-mapped" : "unclassified";
       const marker = document.createElement("strong");
@@ -409,7 +412,8 @@
           select.placeholder = "0–999";
           select.autocomplete = "off";
         } else (config.values || []).forEach(function (entry) { select.append(option(entry.id, entry.title)); });
-        if (config.field === "reason") select.disabled = true;
+        if (config.field === "reason" || voided) select.disabled = true;
+        if (voided && config.field === "status") select.replaceChildren(option("unmarked", `무효 문항 · ${adjustedPoints}점`));
         if (config.field === "domain" && concept) select.value = concept.domain;
         select.addEventListener("change", function () {
           if (config.field === "status") {
@@ -442,7 +446,7 @@
           select.hidden = true; select.setAttribute("aria-hidden", "true"); select.tabIndex = -1;
           const choices = document.createElement("div"); choices.className = "omr-answer-buttons"; choices.setAttribute("role", "group"); choices.setAttribute("aria-label", `${number}번 내 답`);
           "ABCDE".split("").forEach(function (letter) {
-            const button = document.createElement("button"); button.type = "button"; button.textContent = letter; button.dataset.omrChoice = letter; button.setAttribute("aria-pressed", "false");
+            const button = document.createElement("button"); button.type = "button"; button.textContent = letter; button.dataset.omrChoice = letter; button.setAttribute("aria-pressed", "false"); button.disabled = voided;
             button.addEventListener("click", function () { select.value = select.value === letter ? "" : letter; select.dispatchEvent(new Event("change", { bubbles: true })); }); choices.append(button);
           });
           field.append(choices); select.addEventListener("change", syncChoiceButtons);
@@ -496,8 +500,9 @@
     const format = selectedFormat();
     if (format) {
       const paperFormat = selectedPaperFormat(format);
-      const itemCount = paperFormat ? paperFormat.itemCount : format.itemCount;
-      const answerInputs = $("paper-mark-list").querySelectorAll('[data-field="answer"]');
+      const voidedCount = Object.keys(paperFormat?.scoreAdjustment?.pointsByQuestion || {}).length;
+      const itemCount = (paperFormat ? paperFormat.itemCount : format.itemCount) - voidedCount;
+      const answerInputs = $("paper-mark-list").querySelectorAll('[data-field="answer"]:not(:disabled)');
       if (answerInputs.length) {
         const answered = Array.from(answerInputs).filter(function (node) { return node.value !== ""; }).length;
         setText("mark-progress", `${marked} / ${itemCount}문제 채점 확인 · 답 입력 ${answered}문제`);
@@ -528,17 +533,19 @@
     const rows = Array.from($("paper-mark-list").children);
     if (!formReference || formReference.itemCount !== rows.length) return null;
     const answerInputs = rows.map(function (row) { return row.querySelector('[data-field="answer"]'); });
-    const enteredCount = answerInputs.filter(function (input) { return input && input.value.trim() !== ""; }).length;
+    const enteredCount = answerInputs.filter(function (input) { return input && !input.disabled && input.value.trim() !== ""; }).length;
     if (enteredCount === 0 && !(options && options.allowBlank)) return null;
     let blankCount = 0;
     let correctCount = 0;
     let wrongCount = 0;
+    let voidedCount = 0;
     for (let index = 0; index < rows.length; index += 1) {
       const row = rows[index];
       const answerInput = answerInputs[index];
       const answer = answerInput ? answerInput.value.trim() : "";
       const reference = answerKeyReference.answerFor(format.id, year, form, index + 1);
       if (!reference) return null;
+      if (reference.voided) { voidedCount += 1; continue; }
       const status = answer === "" ? "blank" : answerKeyReference.accepts(reference, answer) ? "correct" : "wrong";
       if (status === "blank") blankCount += 1;
       else if (status === "correct") correctCount += 1;
@@ -553,7 +560,7 @@
       }
     }
     updateProgress();
-    return { enteredCount: enteredCount, correctCount: correctCount, wrongCount: wrongCount, blankCount: blankCount, itemCount: rows.length, sourceUrl: formReference.sourceUrl, sourceLabel: formReference.sourceLabel };
+    return { enteredCount: enteredCount, correctCount: correctCount, wrongCount: wrongCount, blankCount: blankCount, voidedCount: voidedCount, itemCount: rows.length - voidedCount, sourceUrl: formReference.sourceUrl, sourceLabel: formReference.sourceLabel };
   }
 
   function conceptLabelFor(li) {
@@ -734,7 +741,7 @@
     const reportTitle = selectedFormat().id === "amc12" && selectedYear < 2000 ? `AHSME ${selectedYear}` : selectedFormat().title;
     setText("report-title", `${reportTitle} · ${result.complete ? "전체 결과" : "입력한 결과"}`);
     const historicalName = selectedFormat().id === "amc12" && selectedYear < 2000 ? `AHSME ${selectedYear} · ` : "";
-    setText("report-intro", `${label ? `${label} · ` : historicalName}${paperFormat && paperFormat.durationMinutes ? `${paperFormat.durationMinutes}분 · ` : ""}${result.itemCount}문제 중 ${result.counts.unmarked}문제는 표시하지 않았습니다. ${result.attempted < 3 ? "푼 문제가 3개 미만이어서 비율 비교는 보류했습니다." : `정답률은 실제로 푼 ${result.attempted}문제 기준입니다.`}`);
+    setText("report-intro", `${label ? `${label} · ` : historicalName}${paperFormat && paperFormat.durationMinutes ? `${paperFormat.durationMinutes}분 · ` : ""}${result.itemCount - result.voidedCount}문제 중 ${result.counts.unmarked}문제는 표시하지 않았습니다.${result.voidedCount ? ` 무효 ${result.voidedCount}문항은 분석에서 제외했습니다.` : ""} ${result.attempted < 3 ? "푼 문제가 3개 미만이어서 비율 비교는 보류했습니다." : `정답률은 실제로 푼 ${result.attempted}문제 기준입니다.`}`);
     const answerKeyNote = $("answer-key-result-note");
     answerKeyNote.hidden = !autoGradeSummary;
     answerKeyNote.replaceChildren();
@@ -765,7 +772,7 @@
     if (result.scoreEstimate) setText("score-estimate-value", `${result.scoreEstimate.label} · ${result.scoreEstimate.points} / ${result.scoreEstimate.max}`);
     const scoreEstimateDetails = $("score-estimate").querySelector("span");
     if (scoreEstimateDetails) scoreEstimateDetails.textContent = result.scoreEstimate && result.scoreEstimate.adjustmentNote
-      ? `${result.scoreEstimate.adjustmentNote} 공식 총점 보정과 선택 답안의 학습용 문항 분석은 구분됩니다.`
+      ? `${result.scoreEstimate.adjustmentNote}`
       : "선택한 원본 시험지의 답안에 직접 대조해 입력한 참고 집계예요. 공식 성적과 응시 자격은 해당 연도·지역의 MAA 안내를 확인하세요.";
     const scoreAdjustmentSource = $("score-estimate-adjustment-source");
     if (scoreAdjustmentSource) {
@@ -1209,7 +1216,7 @@
     );
     const domainHost = $("report-domains");
     domainHost.replaceChildren();
-    const heading = document.createElement("h3"); heading.textContent = `풀이 영역 · ${result.domainClassified}/${result.itemCount}문항`; domainHost.append(heading);
+    const heading = document.createElement("h3"); heading.textContent = `풀이 영역 · ${result.domainClassified}/${result.itemCount - result.voidedCount}문항`; domainHost.append(heading);
     const domainNote = document.createElement("p"); domainNote.className = "report-evidence-note";
     const mappingNote = result.sourceConceptReferenceCount ? ` LIVE 문항 개념 자료 ${result.sourceConceptReferenceCount}개가 연결되어 있어요. 이 중 ${result.sourceMappedCount}문항은 제안 영역을 사용했고 ${result.manualDomainCount}문항은 직접 분류했어요. 영역은 문항마다 바꿀 수 있습니다.` : " 원본 풀이의 문항별 개념 태그 연결 자료가 없는 회차는 직접 분류한 영역만 사용합니다.";
     domainNote.textContent = `정답률은 표시한 풀이 문항만으로 계산하고, 미응답은 따로 보여 드려요.${mappingNote} 3문제 미만은 비교하지 않습니다.`;
@@ -1251,6 +1258,10 @@
       const row = document.createElement("li");
       const domain = domains.find(function (entry) { return entry.id === item.domain; });
       const reason = reasons.find(function (entry) { return entry.id === item.reason; });
+      row.dataset.reviewQuestion = String(item.number);
+      row.dataset.reviewStatus = item.status;
+      row.dataset.reviewAnswer = item.answer || "";
+      row.dataset.reviewReason = item.reason || "";
       const itemState = item.status === "wrong" ? "오답" : "미응답";
       const blankReason = blankReasons.find(function (entry) { return entry.id === item.reason; });
       const selectedForm = $("archive-form").value || params.get("form") || "";
@@ -1454,6 +1465,7 @@
   function localToday() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
   function collectConceptEvidence(program, year, form) {
     return window.GFIELDPaperLearningProfile.conceptsFromMarks(readMarks(), function (number) {
+      if (answerKeyReference?.answerFor(program, year, form, number)?.voided) return null;
       return itemConceptReference ? itemConceptReference.referenceFor(program, year, form, number) : null;
     });
   }
@@ -1515,7 +1527,7 @@
       paper: paperLibrary && paperLibrary.archiveFor(format.id) ? { year: Number($("archive-year").value), form: $("archive-form").value || "",
         ...(lastDiagnostic.complete && lastDiagnostic.scoreEstimate ? { points: lastDiagnostic.scoreEstimate.points, max: lastDiagnostic.scoreEstimate.max } : {}) } : null,
       officialPercentile: format.id === "kangaroo" && $("official-percentile").value !== "" ? Number($("official-percentile").value) : null,
-      summary: { itemCount: lastDiagnostic.itemCount, correct: lastDiagnostic.counts.correct, wrong: lastDiagnostic.counts.wrong, blank: lastDiagnostic.counts.blank,
+      summary: { itemCount: lastDiagnostic.itemCount, ...(lastDiagnostic.voidedCount ? { voided: lastDiagnostic.voidedCount } : {}), correct: lastDiagnostic.counts.correct, wrong: lastDiagnostic.counts.wrong, blank: lastDiagnostic.counts.blank,
         unmarked: lastDiagnostic.counts.unmarked, attempted: lastDiagnostic.attempted, domainClassified: lastDiagnostic.domainClassified, reasonClassified: lastDiagnostic.reasonClassified },
       domains: lastDiagnostic.domains.map(function (domain) { return { id: domain.id, attempted: domain.attempted, correct: domain.correct, wrong: domain.wrong, blank: domain.blank }; }),
       reasons: lastDiagnostic.reasons.filter(function (reason) { return reason.count > 0; }).map(function (reason) { return { id: reason.id, count: reason.count }; }),

@@ -1,0 +1,899 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc12",
+    "year": 2019,
+    "form": "A"
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "E",
+      "result": "78",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/1",
+      "versions": {
+        "ko": {
+          "title": "원의 넓이 증가량을 처음 넓이로 나누기",
+          "steps": [
+            "반지름이 4와 3인 원의 넓이는 각각 16π와 9π이므로 증가량은 7π야.",
+            "처음 넓이 9π를 기준으로 나누어 백분율로 바꾸면 7/9 × 100 ≈ 77.78이야. 가장 가까운 정수는 78이야."
+          ],
+          "check": "비교할 때 더 작은 원의 넓이를 분모로 쓰는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Divide the increase by the original area",
+          "steps": [
+            "The circles have areas 16π and 9π, so the increase is 7π.",
+            "Relative to the original area 9π, the percentage is 7/9 × 100 ≈ 77.78. The nearest integer is 78."
+          ],
+          "check": "Explain why the smaller area goes in the denominator."
+        },
+        "zh-Hans": {
+          "title": "用增加的面积除以原面积",
+          "steps": [
+            "两个圆的面积分别为 16π 和 9π，增加量为 7π。",
+            "以 9π 为基准，百分数为 7/9 × 100 ≈ 77.78，最接近的整数为78。"
+          ],
+          "check": "说明求增长百分比时为什么用较小的面积作分母。"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "D",
+      "result": "200",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/2",
+      "versions": {
+        "ko": {
+          "title": "150%를 배율로 바꾸어 비교하기",
+          "steps": [
+            "a는 b의 150%이므로 a = (3/2)b야.",
+            "b가 0이 아니므로 3b는 a의 두 배야. 두 배를 백분율로 쓰면 200%이므로 p = 200이야."
+          ],
+          "check": "예를 들어 b = 4일 때 a와 3b의 비를 확인해 봐."
+        },
+        "en": {
+          "title": "Convert 150 percent to a scale factor",
+          "steps": [
+            "Since a is 150% of b, a = (3/2)b.",
+            "As b is nonzero, 3b is twice a. This is 200% of a, so p = 200."
+          ],
+          "check": "Choose b = 4 and check the ratio of 3b to a."
+        },
+        "zh-Hans": {
+          "title": "把150%化成倍数来比较",
+          "steps": [
+            "由题意，a = (3/2)b。",
+            "b 不等于0，所以 3b 恰好是 a 的2倍，即 a 的200%。因此 p = 200。"
+          ],
+          "check": "取 b = 4，核对 3b 与 a 的比。"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "B",
+      "result": "76",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/3",
+      "versions": {
+        "ko": {
+          "title": "어느 색도 15개가 되지 않는 최대 개수 구하기",
+          "steps": [
+            "빨강, 초록, 노랑은 각 14개까지 뽑을 수 있어. 파랑, 하양, 검정은 처음부터 15개보다 적으므로 각각 13, 11, 9개를 모두 뽑아도 돼.",
+            "이렇게 뽑으면 14 + 14 + 14 + 13 + 11 + 9 = 75개인데 어느 색도 15개가 되지 않아.",
+            "그보다 한 개 더 뽑으면 빨강, 초록, 노랑 중 하나는 15개 이상이 돼. 따라서 최소 76개가 필요해."
+          ],
+          "check": "75개로는 보장되지 않는다는 것을 색별 개수로 직접 보여 줘."
+        },
+        "en": {
+          "title": "Maximise the draw while no colour reaches fifteen",
+          "steps": [
+            "The red, green and yellow counts can reach 14 each. Blue, white and black have fewer than 15 to begin with, so all 13, 11 and 9 of these can be drawn.",
+            "This gives 14 + 14 + 14 + 13 + 11 + 9 = 75 draws without getting fifteen of any colour.",
+            "The next draw must bring red, green or yellow to at least 15. Thus 76 draws are necessary and sufficient."
+          ],
+          "check": "Give the six colour counts of a draw showing that 75 is insufficient."
+        },
+        "zh-Hans": {
+          "title": "求各种颜色都未达到15颗时最多能抽多少颗",
+          "steps": [
+            "红、绿、黄各最多抽14颗。蓝、白、黑原有数量都少于15颗，可以分别抽完13、11、9颗。",
+            "这样抽到 14 + 14 + 14 + 13 + 11 + 9 = 75 颗，但任何一种颜色都没有达到15颗。",
+            "再抽一颗，红、绿、黄必有一种达到至少15颗。因此至少要抽76颗。"
+          ],
+          "check": "用每种颜色的具体颗数说明为什么抽75颗不够。"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "D",
+      "result": "90",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/4",
+      "versions": {
+        "ko": {
+          "title": "연속한 정수의 개수와 양 끝 정수로 합 나타내기",
+          "steps": [
+            "연속한 정수가 k개이고 첫 수가 a일 때 합은 (k(2a + k − 1))/2야. 합이 45이면 k(2a + k − 1) = 90이야.",
+            "k는 90의 양의 약수라서 90을 넘을 수 없어.",
+            "k = 90을 넣으면 2a + 89 = 1에서 a = −44야. −44부터 45까지의 합은 45이므로 최댓값은 90이야."
+          ],
+          "check": "−44부터 44까지를 서로 반대인 수끼리 묶어 합을 확인해 봐."
+        },
+        "en": {
+          "title": "Use the sum of an arithmetic sequence of integers",
+          "steps": [
+            "If there are k consecutive integers starting at a, their sum is (k(2a + k − 1))/2. Setting this to 45 gives k(2a + k − 1) = 90.",
+            "The positive integer k divides 90, so k cannot exceed 90.",
+            "For k = 90, 2a + 89 = 1 gives a = −44. The 90 integers from −44 to 45 do sum to 45, so the maximum is 90."
+          ],
+          "check": "Check the sum by pairing each negative term from −44 to −1 with its positive opposite."
+        },
+        "zh-Hans": {
+          "title": "用连续整数的项数和首末项表示总和",
+          "steps": [
+            "设有 k 个连续整数，首项为 a，则和为 (k(2a + k − 1))/2。令和为45，得 k(2a + k − 1) = 90。",
+            "正整数 k 是90的因数，因此不会超过90。",
+            "当 k = 90 时，2a + 89 = 1，得 a = −44。−44 到45的90个整数之和确为45，所以最大值是90。"
+          ],
+          "check": "把 −44 到 −1 的各项与相反数配对，检查总和。"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "C",
+      "result": "6",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/5",
+      "versions": {
+        "ko": {
+          "title": "세 직선의 교점으로 삼각형 넓이 구하기",
+          "steps": [
+            "점 (2, 2)를 지나는 두 직선의 식은 y = (1/2)x + 1과 y = 2x − 2야. 두 식을 각각 x + y = 10에 대입하면 교점은 (6, 4), (4, 6)이야.",
+            "이 두 점 사이의 거리는 2√2야. (2, 2)에서 밑변에 내린 수선은 y = x 위에 있고 밑변과 (5, 5)에서 만나므로 높이는 3√2야.",
+            "따라서 넓이는 2√2 × 3√2 ÷ 2 = 6이야."
+          ],
+          "check": "꼭짓점 세 개를 좌표평면에 표시하고 수선의 발 (5, 5)를 확인해 봐."
+        },
+        "en": {
+          "title": "Find the triangle’s vertices and use base times height",
+          "steps": [
+            "The lines through (2, 2) are y = (1/2)x + 1 and y = 2x − 2. Substituting into x + y = 10 gives the intersections (6, 4) and (4, 6).",
+            "The distance between these points is 2√2. The perpendicular from (2, 2) to the base lies on y = x and meets the base at (5, 5), giving height 3√2.",
+            "The area is 2√2 × 3√2 ÷ 2 = 6."
+          ],
+          "check": "Plot the three vertices and verify the perpendicular foot at (5, 5)."
+        },
+        "zh-Hans": {
+          "title": "用三条直线的交点求三角形的面积",
+          "steps": [
+            "过 (2, 2) 的两条直线为 y = (1/2)x + 1 和 y = 2x − 2。分别代入 x + y = 10，得交点 (6, 4) 和 (4, 6)。",
+            "两点间距离是 2√2。从 (2, 2) 向底边作垂线，垂线在 y = x 上，与底边交于 (5, 5)，所以高为 3√2。",
+            "因此面积为 2√2 × 3√2 ÷ 2 = 6。"
+          ],
+          "check": "在坐标平面上标出三个顶点，并验证垂足是 (5, 5)。"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "C",
+      "result": "2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/6",
+      "versions": {
+        "ko": {
+          "title": "정사각형과 선분의 방향으로 합동변환 확인하기",
+          "steps": [
+            "같은 쪽 정사각형 두 개 사이의 한 주기만큼 ℓ과 평행하게 평행이동하면 무늬 전체가 포개져.",
+            "ℓ 위에서 가장 가까운 위쪽 정사각형과 아래쪽 정사각형의 밑변 중점 사이의 중점을 잡아 180° 회전하면 두 정사각형이 서로 바뀌고 붙은 선분도 포개져.",
+            "ℓ에 대칭이동하면 위아래는 바뀌지만 좌우 방향은 그대로야. ℓ에 수직인 축에 대하여 대칭이동하면 위아래는 그대로이고 좌우가 바뀌어. 두 경우 모두 정사각형에 붙은 선분의 방향이 맞지 않아. 가능한 변환은 두 종류야."
+          ],
+          "check": "위쪽 정사각형에 붙은 선분에 표시하고 네 변환에서 그 선분이 어디로 가는지 확인해 봐."
+        },
+        "en": {
+          "title": "Track both the squares and their attached segments",
+          "steps": [
+            "A translation parallel to ℓ by one period between successive upper squares maps the whole pattern onto itself.",
+            "The midpoint between the base midpoints of a nearest upper and lower square lies on ℓ. A half turn about it exchanges the squares and also matches the attached segments.",
+            "Reflection across ℓ switches above and below but preserves left and right. Reflection in a perpendicular line reverses left and right but preserves above and below. Neither matches the attachment directions, so two types work."
+          ],
+          "check": "Mark a segment attached to an upper square and track where each motion carries it."
+        },
+        "zh-Hans": {
+          "title": "同时追踪正方形与附着的线段",
+          "steps": [
+            "沿平行于 ℓ 的方向平移一个周期，上方相邻正方形之间的距离就是这个周期。整组图案会重合。",
+            "在最近的一对上下正方形中，取两条底边中点的中点。绕这个点旋转180°，上下正方形互换，附着的线段也重合。",
+            "关于 ℓ 反射会互换上下而不改变左右。关于垂直于 ℓ 的直线反射会互换左右而不改变上下。两种反射都使附着线段的方向对不上，所以符合要求的变换有两类。"
+          ],
+          "check": "标记上方某个正方形附着的线段，看四种变换分别把它移到哪里。"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "E",
+      "result": "d < μ < M",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/7",
+      "versions": {
+        "ko": {
+          "title": "최빈값의 중앙값, 평균, 전체 중앙값 비교하기",
+          "steps": [
+            "1일부터 28일까지는 각각 열두 번씩 나와 모두 최빈값이야. 이 28개 값의 가운데 두 수가 14와 15이므로 d = 14.5야.",
+            "전체 365개의 중앙값은 183번째 값이야. 15 이하가 180개이고 16 이하가 192개이므로 M = 16이야.",
+            "날짜 합은 12 × 406 + 11 × (29 + 30) + 7 × 31 = 5738이야. 5738을 365로 나누면 약 15.72이므로 d < μ < M이야."
+          ],
+          "check": "1부터 28까지의 합이 406인 것을 양 끝 수끼리 묶어 확인해 봐."
+        },
+        "en": {
+          "title": "Compare the median of the modes, the mean and the median",
+          "steps": [
+            "Every day number from 1 through 28 occurs 12 times, so these 28 values are all modes. Their two middle values are 14 and 15, giving d = 14.5.",
+            "The median of the 365 values is the 183rd. There are 180 values at most 15 and 192 at most 16, so M = 16.",
+            "The sum is 12 × 406 + 11 × (29 + 30) + 7 × 31 = 5738. Dividing by 365 gives about 15.72, so d < μ < M."
+          ],
+          "check": "Pair terms from opposite ends of 1 through 28 to check the sum of 406."
+        },
+        "zh-Hans": {
+          "title": "比较众数的中位数、平均数和全体数据的中位数",
+          "steps": [
+            "1至28各出现12次，都是众数。这28个值的中间两项为14和15，所以 d = 14.5。",
+            "365个数的中位数是第183项。不超过15的有180项，不超过16的有192项，所以 M = 16。",
+            "日期总和为 12 × 406 + 11 × (29 + 30) + 7 × 31 = 5738。除以365约为15.72，因此 d < μ < M。"
+          ],
+          "check": "用首尾配对验证1到28的和为406。"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "D",
+      "result": "19",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/8",
+      "versions": {
+        "ko": {
+          "title": "한 점에 모이는 직선과 평행한 직선으로 경우 나누기",
+          "steps": [
+            "네 직선이 한 점에 모이면 N = 1이야. 정확히 세 직선이 한 점에 모이면 넷째 직선이 그중 하나와 평행할 때 N = 3, 어느 것과도 평행하지 않을 때 N = 4야.",
+            "세 직선이 한 점에 모이는 경우가 없으면 평행하지 않은 직선 쌍마다 교점 하나가 생겨. 평행한 묶음의 크기가 4, 3과 1, 2와 2, 2와 1과 1, 또는 모두 1일 때 N은 각각 0, 3, 4, 5, 6이야.",
+            "각 경우는 평행 관계와 교점이 겹치지 않도록 직선을 그려 실현할 수 있어. 가능한 값은 0, 1, 3, 4, 5, 6이고 합은 19야."
+          ],
+          "check": "교점이 다섯 개가 되도록 직선 네 개를 그려 봐."
+        },
+        "en": {
+          "title": "Separate concurrent arrangements from parallel families",
+          "steps": [
+            "Four concurrent lines give N = 1. If exactly three pass through one point, the fourth line produces N = 3 when parallel to one of them and N = 4 when parallel to none.",
+            "With no three concurrent, every nonparallel pair contributes a distinct point. Parallel-family sizes of 4; 3 and 1; 2 and 2; 2, 1 and 1; and all 1s give respectively 0, 3, 4, 5 and 6 points.",
+            "Each arrangement can be drawn by choosing the indicated parallel families and avoiding any unintended concurrence. The distinct possibilities are 0, 1, 3, 4, 5 and 6, with sum 19."
+          ],
+          "check": "Draw four lines with precisely five intersections."
+        },
+        "zh-Hans": {
+          "title": "按共点情况与平行组分类",
+          "steps": [
+            "四条直线共点时 N = 1。恰有三条共点时，第四条若与其中一条平行，则 N = 3；若都不平行，则 N = 4。",
+            "若没有三条共点，每对不平行的直线都产生一个不同的交点。平行组大小分别为4；3和1；2和2；2、1和1；以及四组各1时，交点数依次为0、3、4、5、6。",
+            "按这些平行组作图，并避开额外的共点，就能得到各个数值。所有可能值为0、1、3、4、5、6，和为19。"
+          ],
+          "check": "画出恰好有五个不同交点的四条直线。"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "E",
+      "result": "8078",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/9",
+      "versions": {
+        "ko": {
+          "title": "역수로 바꾸어 등차수열 만들기",
+          "steps": [
+            "bₙ = 1/aₙ이라 두고 점화식 양변의 역수를 취하면 bₙ = 2bₙ₋₁ − bₙ₋₂야.",
+            "따라서 연속한 항의 차가 같아. b₁ = 1, b₂ = 7/3이므로 공차는 4/3이야.",
+            "b₂₀₁₉ = 1 + 2018 × 4/3 = 8075/3이므로 a₂₀₁₉ = 3/8075야. 8075는 3으로 나누어떨어지지 않아 p + q = 8078이야."
+          ],
+          "check": "역수 수열에서 세 번째 항을 구하고 원래 점화식으로도 확인해 봐."
+        },
+        "en": {
+          "title": "Take reciprocals to obtain an arithmetic sequence",
+          "steps": [
+            "Set bₙ = 1/aₙ. Taking reciprocals in the recurrence gives bₙ = 2bₙ₋₁ − bₙ₋₂.",
+            "The difference between consecutive terms is therefore constant. As b₁ = 1 and b₂ = 7/3, the common difference is 4/3.",
+            "We have b₂₀₁₉ = 1 + 2018 × 4/3 = 8075/3, so a₂₀₁₉ = 3/8075. Since 8075 is not divisible by 3, p + q = 8078."
+          ],
+          "check": "Find the third term by taking reciprocals, and verify it in the original recurrence."
+        },
+        "zh-Hans": {
+          "title": "取倒数得到等差数列",
+          "steps": [
+            "设 bₙ = 1/aₙ。递推式两边取倒数，得 bₙ = 2bₙ₋₁ − bₙ₋₂。",
+            "因此相邻两项的差为常数。由 b₁ = 1、b₂ = 7/3 得公差为 4/3。",
+            "b₂₀₁₉ = 1 + 2018 × 4/3 = 8075/3，所以 a₂₀₁₉ = 3/8075。8075不能被3整除，因此 p + q = 8078。"
+          ],
+          "check": "用倒数数列求第三项，再代入原递推式检查。"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "A",
+      "result": "4π√3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/10",
+      "versions": {
+        "ko": {
+          "title": "접한 원의 중심을 이어 큰 원의 반지름 구하기",
+          "steps": [
+            "서로 접한 단위원의 중심 사이 거리는 2야. 그림 가운데에서 위·아래 꼭짓점을 잇는 마름모를 그리면 두 옆 꼭짓점도 서로 접하는 원의 중심이야.",
+            "마름모의 짧은 대각선 길이는 2야. 대각선이 수직으로 서로를 이등분하므로 긴 대각선의 절반은 √(2² − 1²) = √3이야. 그림의 위에서 아래까지 단위원 중심 사이에는 이 높이 간격이 네 번 있어.",
+            "큰 원의 세로 지름은 4√3 + 2이므로 반지름은 2√3 + 1이야. 큰 원 넓이에서 단위원 13개의 넓이를 빼면 π(2√3 + 1)² − 13π = 4π√3이야."
+          ],
+          "check": "마름모를 두 정삼각형으로 보고 높이가 같은지 확인해 봐."
+        },
+        "en": {
+          "title": "Join tangent-circle centres to find the outer radius",
+          "steps": [
+            "Tangent unit circles have centres two units apart. Join the centres around the middle gap to form a rhombus; its left and right vertices are also centres of two tangent circles.",
+            "The short diagonal has length 2. The diagonals bisect each other at right angles, so half the long diagonal is √(2² − 1²) = √3. Four of these height intervals separate the top and bottom small-circle centres.",
+            "The large circle’s vertical diameter is 4√3 + 2, so its radius is 2√3 + 1. Subtracting the 13 unit-circle areas gives π(2√3 + 1)² − 13π = 4π√3."
+          ],
+          "check": "Verify the same height by splitting the rhombus into two equilateral triangles."
+        },
+        "zh-Hans": {
+          "title": "连接相切小圆的圆心，求外圆半径",
+          "steps": [
+            "两个相切的单位圆的圆心相距2。把中部空隙四周的小圆圆心连成菱形，左右两顶点所对应的小圆也相切。",
+            "菱形的短对角线长2。两条对角线互相垂直平分，因此长对角线的一半为 √(2² − 1²) = √3。最上与最下的小圆圆心相差四个这样的高度。",
+            "大圆的竖直直径是 4√3 + 2，半径为 2√3 + 1。减去13个单位圆的面积，得 π(2√3 + 1)² − 13π = 4π√3。"
+          ],
+          "check": "把菱形分成两个等边三角形，核对每个三角形的高。"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "D",
+      "result": "16",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/11",
+      "versions": {
+        "ko": {
+          "title": "두 자리만큼 옮겨 반복되는 부분 소거하기",
+          "steps": [
+            "x = 7/51이라고 하자. k진법으로 k²x의 소수점은 x보다 오른쪽으로 두 자리 이동해. 따라서 k²x − x에는 같은 순환 부분이 없어지고 23의 k진법 값인 2k + 3이 남아.",
+            "그러므로 7(k² − 1) = 51(2k + 3)이고, 정리하면 7k² − 102k − 160 = (k − 16)(7k + 10) = 0이야.",
+            "밑 k는 양의 정수이므로 k = 16이야."
+          ],
+          "check": "k = 16을 넣어 정수 2k + 3과 분모 k² − 1의 비가 7/51인지 확인해 봐."
+        },
+        "en": {
+          "title": "Shift two base-k places to cancel the repeating part",
+          "steps": [
+            "Write x = 7/51. Multiplying by k² shifts its base-k point two places right. Subtracting x cancels the identical fractional tail and leaves the base-k value of 23, namely 2k + 3.",
+            "Thus 7(k² − 1) = 51(2k + 3), so 7k² − 102k − 160 = (k − 16)(7k + 10) = 0.",
+            "The base k is a positive integer, hence k = 16."
+          ],
+          "check": "Substitute k = 16 and check that 2k + 3 over k² − 1 reduces to 7/51."
+        },
+        "zh-Hans": {
+          "title": "移动两个 k 进制数位，消去循环部分",
+          "steps": [
+            "设 x = 7/51。乘 k² 使 k 进制小数点向右移两位。再减去 x，相同的循环小数部分抵消，留下 k 进制整数23，即 2k + 3。",
+            "因此 7(k² − 1) = 51(2k + 3)。整理得 7k² − 102k − 160 = (k − 16)(7k + 10) = 0。",
+            "进制的底 k 是正整数，所以 k = 16。"
+          ],
+          "check": "代入 k = 16，验证 2k + 3 与 k² − 1 的比可约为 7/51。"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "B",
+      "result": "20",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/12",
+      "versions": {
+        "ko": {
+          "title": "두 로그의 합과 곱을 이용하기",
+          "steps": [
+            "u = log₂ x, v = log₂ y라고 두자. 밑 변환 공식에 따라 logᵧ 16 = 4/v이므로 uv = 4야.",
+            "xy = 64에서 u + v = log₂ 64 = 6이야. 한편 log₂(x/y) = u − v야.",
+            "따라서 (u − v)² = (u + v)² − 4uv = 36 − 16 = 20이야."
+          ],
+          "check": "두 로그의 값 u와 v를 따로 풀지 않고도 원하는 제곱을 계산할 수 있는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Use the sum and product of the logarithms",
+          "steps": [
+            "Set u = log₂ x and v = log₂ y. Changing the base gives logᵧ 16 = 4/v, hence uv = 4.",
+            "From xy = 64 we get u + v = log₂ 64 = 6. Also log₂(x/y) = u − v.",
+            "Thus (u − v)² = (u + v)² − 4uv = 36 − 16 = 20."
+          ],
+          "check": "Explain why neither logarithm needs to be solved for individually."
+        },
+        "zh-Hans": {
+          "title": "利用两个对数的和与积",
+          "steps": [
+            "设 u = log₂ x、v = log₂ y。换底后 logᵧ 16 = 4/v，所以 uv = 4。",
+            "由 xy = 64 得 u + v = log₂ 64 = 6，并且 log₂(x/y) = u − v。",
+            "因此 (u − v)² = (u + v)² − 4uv = 36 − 16 = 20。"
+          ],
+          "check": "说明为什么不用逐个求出两个对数也能算出所求平方。"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "E",
+      "result": "432",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/13",
+      "versions": {
+        "ko": {
+          "title": "약수 관계에 따라 색의 선택지를 하나씩 세기",
+          "steps": [
+            "2, 4, 8은 서로 약수 관계에 있어서 세 색이 모두 달라야 해. 그 색을 정하는 방법은 3 × 2 × 1 = 6가지야.",
+            "6은 2와 다른 색으로 두 가지, 3은 6과 다른 색으로 두 가지, 9는 3과 다른 색으로 두 가지야. 나머지 5와 7은 목록 안에 색을 비교할 약수나 배수가 없어 각각 세 가지야.",
+            "따라서 6 × 2 × 2 × 2 × 3 × 3 = 432가지야."
+          ],
+          "check": "2부터 9 사이의 약수 관계를 모두 적어 이 순서에서 빠진 제한이 없는지 확인해 봐."
+        },
+        "en": {
+          "title": "Count colour choices in an order that tracks divisibility",
+          "steps": [
+            "The numbers 2, 4 and 8 each divide the larger ones in the group. They must have three different colours, giving 3 × 2 × 1 = 6 choices.",
+            "Now 6 can use either colour other than that of 2. Next 3 has two colours other than that of 6, and 9 has two other than that of 3. Each of 5 and 7 can use any colour, as neither has a divisor or multiple elsewhere in the list.",
+            "The product is 6 × 2 × 2 × 2 × 3 × 3 = 432."
+          ],
+          "check": "List the divisor pairs among 2 through 9 to check that this order accounts for every restriction."
+        },
+        "zh-Hans": {
+          "title": "依照整除关系逐个数颜色选择",
+          "steps": [
+            "2、4、8两两有整除关系，必须使用三个不同的颜色，有 3 × 2 × 1 = 6 种。",
+            "6不能与2同色，有两种；接着3不能与6同色，有两种；9不能与3同色，也有两种。列表中没有与5或7形成整除关系的其他数，所以5和7各有三种。",
+            "总数为 6 × 2 × 2 × 2 × 3 × 3 = 432。"
+          ],
+          "check": "列出2到9之间所有的整除数对，核对这个顺序是否考虑了全部限制。"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "E",
+      "result": "√10",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/14",
+      "versions": {
+        "ko": {
+          "title": "이미 정해진 근 가운데 곱이 4인 두 근 고르기",
+          "steps": [
+            "첫째와 셋째 이차식은 각각 1 ± i와 2 ± 2i를 근으로 가져. 이미 서로 다른 네 근이 있으므로 가운데 이차식의 두 근도 이 네 수에서 나와야 해.",
+            "가운데 이차식의 두 근의 곱은 4야. 두 종류의 근의 절댓값은 √2와 2√2이므로 곱의 절댓값이 4가 되려면 각 종류에서 하나씩 골라야 해.",
+            "곱이 양의 실수 4가 되는 짝은 (1 + i, 2 − 2i) 또는 (1 − i, 2 + 2i)야. 두 근의 합 c는 3 ± i이고 |c| = √10이야."
+          ],
+          "check": "두 근의 허수부 부호가 같은 경우에는 곱이 왜 4가 아닌지 계산해 봐."
+        },
+        "en": {
+          "title": "Select two existing roots whose product is 4",
+          "steps": [
+            "The first and third quadratics have roots 1 ± i and 2 ± 2i respectively. These are already four distinct roots, so both roots of the middle quadratic must belong to this set.",
+            "Their product is 4. The two moduli are √2 and 2√2, so one root from each modulus is needed.",
+            "The pairs with product 4 are (1 + i, 2 − 2i) and (1 − i, 2 + 2i). Their sums are 3 ± i, so |c| = √10."
+          ],
+          "check": "Check the product when the imaginary parts have the same sign."
+        },
+        "zh-Hans": {
+          "title": "从已有的四个根中选出积为4的一对",
+          "steps": [
+            "第一和第三个二次式的根分别为 1 ± i 和 2 ± 2i。这四个根已互不相同，所以中间二次式的两个根必须取自这四个数。",
+            "中间二次式的两根之积是4。两种模长为 √2 和 2√2，因此应从两种模长中各选一个根。",
+            "积为正实数4的配对是 (1 + i, 2 − 2i) 或 (1 − i, 2 + 2i)。两根之和 c 为 3 ± i，因此 |c| = √10。"
+          ],
+          "check": "计算虚部同号的一对根的积，检查它为什么不是4。"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "D",
+      "result": "10¹⁶⁴",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/15",
+      "versions": {
+        "ko": {
+          "title": "로그의 제곱근을 짝수로 놓고 정수 조건 적용하기",
+          "steps": [
+            "u = √(log a), v = √(log b)라고 두면 나머지 두 항은 u²/2, v²/2야. 네 항이 양의 정수이므로 u와 v는 양의 짝수야.",
+            "주어진 식에 2를 곱하고 양쪽에 2를 더하면 (u + 1)² + (v + 1)² = 202야. 두 양의 홀수 중 작은 쪽은 √101 이하이므로 후보가 3, 5, 7, 9야.",
+            "202에서 후보의 제곱을 빼면 193, 177, 153, 121이야. 제곱수는 121 = 11²뿐이므로 u, v는 8과 10이야.",
+            "log(ab) = u² + v² = 64 + 100 = 164이므로 ab = 10¹⁶⁴야."
+          ],
+          "check": "구한 u, v를 써서 왼쪽의 네 항이 모두 양의 정수이고 합이 100인지 확인해 봐."
+        },
+        "en": {
+          "title": "Turn the integer conditions into a sum of two odd squares",
+          "steps": [
+            "Let u = √(log a) and v = √(log b). The remaining terms are u²/2 and v²/2, so u and v must be positive even integers.",
+            "Doubling the equation and adding two gives (u + 1)² + (v + 1)² = 202. The smaller of these two positive odd bases is at most √101, leaving 3, 5, 7 and 9.",
+            "Subtracting their squares from 202 gives 193, 177, 153 and 121. Only 121 is a square, so u and v are 8 and 10 in some order.",
+            "Thus log(ab) = u² + v² = 164, so ab = 10¹⁶⁴."
+          ],
+          "check": "Use u and v to verify that all four terms are positive integers summing to 100."
+        },
+        "zh-Hans": {
+          "title": "将整数条件转化为两个奇数的平方和",
+          "steps": [
+            "令 u = √(log a)、v = √(log b)。另外两项为 u²/2 和 v²/2，四项均为正整数，因此 u 和 v 都是正偶数。",
+            "原式乘2再加2得 (u + 1)² + (v + 1)² = 202。两个正奇数中较小者不超过 √101，只可能是3、5、7、9。",
+            "由202依次减去各候选的平方，得193、177、153、121。只有 121 = 11² 是平方数，所以 u、v 是8和10。",
+            "于是 log(ab) = u² + v² = 164，所以 ab = 10¹⁶⁴。"
+          ],
+          "check": "用求出的 u、v 验证原式四项都是正整数且和为100。"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "B",
+      "result": "1/14",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/16",
+      "versions": {
+        "ko": {
+          "title": "홀수가 놓이는 다섯 칸의 모양 세기",
+          "steps": [
+            "세 수의 합이 홀수이려면 그 줄에 홀수가 1개 또는 3개 있어야 해. 전체 홀수는 다섯 개이므로 행별 홀수 개수는 3, 1, 1이고 열별로도 같아.",
+            "홀수가 세 개인 행과 열을 고르면 그 십자 모양의 다섯 칸이 모두 홀수야. 가능한 모양은 3 × 3 = 9가지야.",
+            "전체 홀수 자리 집합은 아홉 자리 중 다섯 자리를 고르는 126가지이고 모두 같은 확률이야. 따라서 답은 9/126 = 1/14야."
+          ],
+          "check": "십자 바깥의 네 칸에 모두 짝수를 놓으면 여섯 줄의 합이 홀수인지 확인해 봐."
+        },
+        "en": {
+          "title": "Count the position patterns of the five odd numbers",
+          "steps": [
+            "A line of three numbers has odd sum exactly when it contains one or three odd entries. With five odd numbers in total, the row counts must be 3, 1, 1, and the column counts must also be 3, 1, 1.",
+            "Choose the row and column with three odd entries. Their union is a cross of five odd cells, and there are 3 × 3 = 9 such crosses.",
+            "All 126 choices of five from nine cells are equally likely odd-position sets. The probability is 9/126 = 1/14."
+          ],
+          "check": "Fill the remaining four cells with even numbers and check all six line sums by parity."
+        },
+        "zh-Hans": {
+          "title": "数出五个奇数的位置图案",
+          "steps": [
+            "三个数的和为奇数，当且仅当其中有一个或三个奇数。总共只有五个奇数，因此三行的奇数个数必为3、1、1，三列也一样。",
+            "选定填满三个奇数的行与列，它们组成一个有五个奇数格的十字。共有 3 × 3 = 9 种十字图案。",
+            "从九格中选出五格的位置共有126种，且等可能。所以概率为 9/126 = 1/14。"
+          ],
+          "check": "把十字外的四格填成偶数，检查三行与三列的和的奇偶性。"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "D",
+      "result": "10",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/17",
+      "versions": {
+        "ko": {
+          "title": "각 근이 만족하는 세제곱 관계를 더하기",
+          "steps": [
+            "다항식의 근 r은 r³ = 5r² − 8r + 13을 만족해.",
+            "k ≥ 2에서 양변에 r의 k − 2제곱을 곱하면 r의 k + 1제곱은 5r의 k제곱에서 8r의 k − 1제곱을 빼고 13r의 k − 2제곱을 더한 값이야.",
+            "세 근에 대해 더하면 sₖ₊₁ = 5sₖ − 8sₖ₋₁ + 13sₖ₋₂가 돼. 계수의 합은 5 − 8 + 13 = 10이야."
+          ],
+          "check": "처음 세 항을 점화식에 넣어 s₃를 구해 봐."
+        },
+        "en": {
+          "title": "Sum the cubic relation over the three roots",
+          "steps": [
+            "Each root r satisfies r³ = 5r² − 8r + 13.",
+            "For k ≥ 2, multiply this relation by the (k − 2)nd power of r. The powers on the right now have exponents k, k − 1 and k − 2.",
+            "Summing over the three roots gives sₖ₊₁ = 5sₖ − 8sₖ₋₁ + 13sₖ₋₂. The coefficients add to 5 − 8 + 13 = 10."
+          ],
+          "check": "Use the first three supplied sums to find s₃."
+        },
+        "zh-Hans": {
+          "title": "将每个根满足的三次关系相加",
+          "steps": [
+            "每个根 r 都满足 r³ = 5r² − 8r + 13。",
+            "当 k ≥ 2 时，两边乘以 r 的 k − 2 次幂，右边三个幂的指数依次变成 k、k − 1、k − 2。",
+            "对三个根分别写式并相加，得到 sₖ₊₁ = 5sₖ − 8sₖ₋₁ + 13sₖ₋₂。系数和为 5 − 8 + 13 = 10。"
+          ],
+          "check": "用题目给出的前三项求 s₃。"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "D",
+      "result": "2√5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/18",
+      "versions": {
+        "ko": {
+          "title": "구의 평면 단면과 삼각형의 내접원 연결하기",
+          "steps": [
+            "밑변이 24인 이등변삼각형의 높이는 √(15² − 12²) = 9야. 넓이는 108이고 반둘레는 27이야.",
+            "삼각형의 평면으로 구를 자르면 세 변에 접하는 원이 생겨. 이 내접원의 반지름은 넓이를 반둘레로 나눈 108 ÷ 27 = 4야.",
+            "구의 중심에서 평면에 내린 수선의 발은 단면 원의 중심이야. 접점과 두 중심이 만드는 직각삼각형에서 구의 반지름이 6, 단면 반지름이 4이므로 수선의 길이는 √(6² − 4²) = 2√5야."
+          ],
+          "check": "세 꼭짓점에서 내접원 중심을 이어 넓이가 내접원 반지름과 반둘레의 곱이 되는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Use the triangular incircle as the plane section of the sphere",
+          "steps": [
+            "The isosceles triangle has base 24 and altitude √(15² − 12²) = 9. Its area is 108 and its semiperimeter is 27.",
+            "The triangle’s plane cuts the sphere in a circle tangent to the three sides. Its inradius is area divided by semiperimeter, 108 ÷ 27 = 4.",
+            "The perpendicular projection of the sphere centre is the section centre. The contact point and the two centres give a right triangle with sphere radius 6 and section radius 4, so the distance is √(6² − 4²) = 2√5."
+          ],
+          "check": "Join the incenter to the triangle’s vertices and explain why area equals inradius times semiperimeter."
+        },
+        "zh-Hans": {
+          "title": "把球的平面截面与三角形的内切圆联系起来",
+          "steps": [
+            "等腰三角形底边长24，高为 √(15² − 12²) = 9。面积为108，半周长为27。",
+            "三角形所在平面截球得到一个与三边相切的圆。内切圆的半径等于面积除以半周长，为 108 ÷ 27 = 4。",
+            "球心在截面上的垂足是截面圆心。切点与两个圆心形成直角三角形，两段已知半径为6和4。因此球心到平面的距离为 √(6² − 4²) = 2√5。"
+          ],
+          "check": "将内心与三个顶点相连，说明面积为什么等于内切圆半径乘半周长。"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "A",
+      "result": "9",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/19",
+      "versions": {
+        "ko": {
+          "title": "코사인에서 사인을 구해 세 변의 비 정하기",
+          "steps": [
+            "세 각은 모두 0°와 180° 사이이므로 사인값은 양수야. sin²θ = 1 − cos²θ를 이용하면 sin A = 3√15/16, sin B = 2√15/16, sin C = 4√15/16이야.",
+            "사인법칙에 따라 마주 보는 변의 길이 비는 3 : 2 : 4야.",
+            "길이 3, 2, 4는 삼각형을 이루고 이 비에서 가장 작은 정수 길이들이야. 따라서 최소 둘레는 9야."
+          ],
+          "check": "길이가 3, 2, 4인 삼각형에서 코사인법칙으로 cos C를 확인해 봐."
+        },
+        "en": {
+          "title": "Recover the side ratio from the sines",
+          "steps": [
+            "All three angles have positive sines. Using sin²θ = 1 − cos²θ gives sin A = 3√15/16, sin B = 2√15/16 and sin C = 4√15/16.",
+            "By the sine rule the corresponding sides are in the ratio 3 : 2 : 4.",
+            "The lengths 3, 2 and 4 satisfy the triangle inequality and are the smallest integers in that ratio, so the least perimeter is 9."
+          ],
+          "check": "Use the cosine rule to check cos C for side lengths 3, 2 and 4."
+        },
+        "zh-Hans": {
+          "title": "先求正弦，再求三边的比",
+          "steps": [
+            "三个角的正弦都为正。由 sin²θ = 1 − cos²θ 得 sin A = 3√15/16、sin B = 2√15/16、sin C = 4√15/16。",
+            "由正弦定理，三角形对应三边之比为 3 : 2 : 4。",
+            "3、2、4满足三角形不等式，且是符合这个比的最小整数组，所以最小周长为9。"
+          ],
+          "check": "用余弦定理核对三边为3、2、4时的 cos C。"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "B",
+      "result": "7/16",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/20",
+      "versions": {
+        "ko": {
+          "title": "두 수의 선택 방법을 세 경우로 나누기",
+          "steps": [
+            "두 수 모두 끝점 0 또는 1에서 고르는 경우는 확률 1/4로 일어나. 그중 절반은 두 끝점이 달라 조건을 만족하므로 1/8을 더해.",
+            "한 수만 끝점이고 다른 수는 구간에서 균등하게 고르는 경우는 확률 1/2야. 어느 끝점이든 조건을 만족하는 구간 길이는 1/2이므로 1/4을 더해.",
+            "두 수 모두 구간에서 균등하게 고르는 경우는 확률 1/4이야. 단위 정사각형에서 y > x + 1/2 또는 x > y + 1/2인 두 삼각형의 넓이 합이 1/4이므로 1/16을 더해.",
+            "세 확률을 합하면 1/8 + 1/4 + 1/16 = 7/16이야."
+          ],
+          "check": "단위 정사각형에서 두 삼각형의 밑변과 높이를 각각 표시해 봐."
+        },
+        "en": {
+          "title": "Split by how the two values are chosen",
+          "steps": [
+            "Both values are endpoint choices with probability 1/4. Half the time the endpoints differ, giving a contribution of 1/8.",
+            "Exactly one value is an endpoint with probability 1/2. For either endpoint, half the uniform interval is far enough away, contributing 1/4.",
+            "Both values are uniform on the interval with probability 1/4. In the unit square, y > x + 1/2 or x > y + 1/2 forms two triangles of total area 1/4, contributing 1/16.",
+            "Adding the three contributions gives 1/8 + 1/4 + 1/16 = 7/16."
+          ],
+          "check": "Mark the base and height of each favourable triangle in the unit square."
+        },
+        "zh-Hans": {
+          "title": "按两个数的取值方式分三类",
+          "steps": [
+            "两数均从端点0或1中选取的概率为 1/4。其中端点不同的概率为一半，对所求概率的贡献为 1/8。",
+            "恰有一个数是端点的概率为 1/2。无论哪个端点，另一个数都有一半区间足够远，所以贡献为 1/4。",
+            "两数都从区间均匀选取的概率为 1/4。单位正方形中满足 y > x + 1/2 或 x > y + 1/2 的两个三角形总面积为 1/4，所以贡献为 1/16。",
+            "相加得 1/8 + 1/4 + 1/16 = 7/16。"
+          ],
+          "check": "在单位正方形中标出两个有利三角形各自的底与高。"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "C",
+      "result": "36",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/21",
+      "versions": {
+        "ko": {
+          "title": "지수의 나머지와 켤레복소수를 이용하기",
+          "steps": [
+            "z는 절댓값이 1이고 편각이 45°라서 z⁸ = 1이야. 따라서 지수는 8로 나눈 나머지만 알면 돼.",
+            "1부터 12까지 홀수 여섯 개의 제곱은 나머지가 1이야. 4의 배수 세 개의 제곱은 나머지가 0이고, 나머지 짝수 세 개의 제곱은 나머지가 4야.",
+            "첫 괄호는 6z + 3 + 3z⁴인데 z⁴ = −1이므로 6z야. 두 번째 괄호는 첫 괄호의 켤레복소수이므로 곱은 |6z|² = 36이야."
+          ],
+          "check": "홀수의 제곱을 8로 나누면 항상 나머지가 1인 이유를 전개해서 설명해 봐."
+        },
+        "en": {
+          "title": "Reduce the exponents and use complex conjugation",
+          "steps": [
+            "The number z has modulus one and argument 45°, so z⁸ = 1. Only exponent remainders modulo 8 matter.",
+            "The six odd integers from 1 to 12 have square remainder 1. The three multiples of 4 have square remainder 0, and the other three even integers have square remainder 4.",
+            "The first sum is 6z + 3 + 3z⁴ = 6z, since z⁴ = −1. The second sum is its complex conjugate, so the product is |6z|² = 36."
+          ],
+          "check": "Expand the square of an odd integer to explain why its remainder modulo 8 is always 1."
+        },
+        "zh-Hans": {
+          "title": "利用指数的余数和共轭复数",
+          "steps": [
+            "z 的模为1，辐角为45°，所以 z⁸ = 1。只需考虑指数除以8的余数。",
+            "1至12中六个奇数的平方余数为1。三个4的倍数的平方余数为0，其余三个偶数的平方余数为4。",
+            "第一个和是 6z + 3 + 3z⁴ = 6z，因为 z⁴ = −1。第二个和是第一个和的共轭复数，所以乘积是 |6z|² = 36。"
+          ],
+          "check": "展开奇数的平方，说明其除以8为何恒余1。"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "E",
+      "result": "130",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/22",
+      "versions": {
+        "ko": {
+          "title": "접선의 위치와 두 선분의 비로 높이 구하기",
+          "steps": [
+            "O를 원점, 직선 BC를 y = 17로 두고 B가 C의 왼쪽에 오게 하자. 정삼각형 한 변의 길이를 s, P의 x좌표를 t라고 해.",
+            "BP : CP = 3 : 1이므로 BC의 중점은 P보다 왼쪽으로 s/4만큼 떨어져 있어. 정삼각형의 높이는 h = √3 × s/2이므로 A = (t − s/4, 17 + h)야.",
+            "O, P, A가 한 직선에 있으므로 A의 x좌표는 t(17 + h) ÷ 17이기도 해. 두 식을 비교하면 t = −17/(2√3)야.",
+            "따라서 P까지의 거리와 세로 좌표의 비에서 A의 y좌표는 20 × (2√3)/√13이야. 이 좌표에서 17을 빼 높이 h를 구하고 2/√3을 곱하면 s = 80/√13 − 34/√3이야.",
+            "분자와 각각의 근호 안 수는 서로소이므로 합은 80 + 13 + 34 + 3 = 130이야."
+          ],
+          "check": "P를 정한 뒤 높이 h를 구할 때 반지름 17과 20이 각각 어디에 쓰이는지 그림에서 짚어 봐."
+        },
+        "en": {
+          "title": "Find the altitude from the tangent line and segment ratio",
+          "steps": [
+            "Let O be the origin and BC be y = 17, with B to the left of C. Let s be the side length and t the x-coordinate of P.",
+            "Because BP : CP = 3 : 1, the midpoint of BC lies s/4 to the left of P. The altitude is h = √3 × s/2, so A = (t − s/4, 17 + h).",
+            "The points O, P and A are collinear, giving the x-coordinate of A also as t(17 + h) ÷ 17. Equating these expressions gives t = −17/(2√3).",
+            "The vertical coordinate of A is therefore 20 × (2√3)/√13, by scaling along OP to length 20. Subtract 17 to get h and multiply by 2/√3 to get s = 80/√13 − 34/√3.",
+            "Each indicated numerator is coprime to its radicand, so the requested sum is 80 + 13 + 34 + 3 = 130."
+          ],
+          "check": "Identify where the radii 17 and 20 are each used in finding the altitude."
+        },
+        "zh-Hans": {
+          "title": "利用切线的位置与线段比求三角形的高",
+          "steps": [
+            "把 O 设为原点，令 BC 为直线 y = 17，并使 B 在 C 左侧。设边长为 s，P 的横坐标为 t。",
+            "由 BP : CP = 3 : 1，BC 中点在 P 左方 s/4。等边三角形的高为 h = √3 × s/2，因此 A = (t − s/4, 17 + h)。",
+            "O、P、A 共线，所以 A 的横坐标也等于 t(17 + h) ÷ 17。比较两个表达式，得 t = −17/(2√3)。",
+            "沿 OP 方向把距离缩放到20，得 A 的纵坐标为 20 × (2√3)/√13。减去17得 h，再乘 2/√3 得 s = 80/√13 − 34/√3。",
+            "各分子与相应的被开方数互质，所以所求和为 80 + 13 + 34 + 3 = 130。"
+          ],
+          "check": "在图中标出求高时两个半径17和20各用在什么地方。"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "D",
+      "result": "11",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/23",
+      "versions": {
+        "ko": {
+          "title": "로그를 취해 연속 곱의 공통 인수 소거하기",
+          "steps": [
+            "Lₙ = log₇ aₙ이라고 두자. 두 연산의 정의에 따라 L₃ = (log₇ 3)/(log₇ 2)이고, n ≥ 4에서는 Lₙ = ((log₇ n)/(log₇(n − 1))) × Lₙ₋₁이야.",
+            "연속해서 곱하면 중간의 로그값들이 약분되어 Lₙ = (log₇ n)/(log₇ 2) = log₂ n이 남아.",
+            "2019는 2의 10.5제곱보다 크고 2¹¹ = 2048보다 작아. 따라서 log₂ 2019에 가장 가까운 정수는 11이야."
+          ],
+          "check": "n = 4와 5에서 실제로 어떤 로그값이 약분되는지 적어 봐."
+        },
+        "en": {
+          "title": "Take logarithms and cancel the intermediate factors",
+          "steps": [
+            "Set Lₙ = log₇ aₙ. The operation definitions give L₃ = (log₇ 3)/(log₇ 2) and Lₙ = ((log₇ n)/(log₇(n − 1))) × Lₙ₋₁ for n ≥ 4.",
+            "In the product of these consecutive ratios, every intermediate logarithm cancels, leaving Lₙ = (log₇ n)/(log₇ 2) = log₂ n.",
+            "The number 2019 is above 2 raised to 10.5 and below 2¹¹ = 2048. Thus the nearest integer to log₂ 2019 is 11."
+          ],
+          "check": "Write the product through n = 5 and identify what cancels."
+        },
+        "zh-Hans": {
+          "title": "取对数，使连乘中的中间因子约去",
+          "steps": [
+            "设 Lₙ = log₇ aₙ。由运算定义，L₃ = (log₇ 3)/(log₇ 2)，当 n ≥ 4 时，Lₙ = ((log₇ n)/(log₇(n − 1))) × Lₙ₋₁。",
+            "连续相乘后，中间的对数因子都约去，只剩 Lₙ = (log₇ n)/(log₇ 2) = log₂ n。",
+            "2019大于2的10.5次方且小于 2¹¹ = 2048，因此 log₂ 2019 最接近的整数是11。"
+          ],
+          "check": "把连乘写到 n = 5，指出哪些对数因子约去了。"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "D",
+      "result": "34",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/24",
+      "versions": {
+        "ko": {
+          "title": "소인수의 개수와 묶음 분할을 이용해 정수 여부 판단하기",
+          "steps": [
+            "n이 소수이면 분자 (n² − 1)!에 들어 있는 소인수 n은 n − 1개뿐인데 분모에는 n개가 있어. n = 4일 때는 2가 분자에 7 + 3 + 1 = 11개, 분모에 12개 들어 있으므로 이 경우도 제외해.",
+            "n²개의 서로 다른 물건을 n개씩 순서 없는 n묶음으로 나누는 개수는 (n²)!을 (n!)의 n + 1제곱으로 나눈 값이야. 원래 식은 이 정수에 ((n − 1)!)/n을 곱한 것과 같아.",
+            "합성수 n > 4는 서로 다른 두 인수 a, b가 1보다 큰 n = ab로 나타낼 수 있거나 홀수 소수 p의 제곱이야. 첫 경우에는 a와 b, 둘째 경우에는 p와 2p가 (n − 1)!에 들어 있어 두 경우 모두 n으로 나누어떨어져.",
+            "n = 1도 값이 1이라 포함해. 1부터 50까지 소수 15개와 4를 제외하면 50 − 16 = 34개야."
+          ],
+          "check": "n = 9에서는 3과 6이 8! 안에서 9의 배수를 만드는지 확인해 봐."
+        },
+        "en": {
+          "title": "Check prime factors, then use a partition count for composite n",
+          "steps": [
+            "For prime n, the numerator (n² − 1)! contains n − 1 factors of n, while the denominator contains n. For n = 4, the powers of 2 have exponents 7 + 3 + 1 = 11 and 12 respectively, so this case also fails.",
+            "The factorial (n²)! divided by the (n + 1)st power of n! counts partitions of n² distinct objects into n unordered groups of size n. The desired expression is this integer multiplied by ((n − 1)!)/n.",
+            "A composite n > 4 is either a product ab of distinct factors greater than one, or the square of an odd prime p. The factors a and b occur in (n − 1)! in the first case, and p and 2p occur there in the second. Thus n divides (n − 1)! in both cases.",
+            "The expression is also 1 at n = 1. Exclude the 15 primes up to 50 and the number 4, leaving 50 − 16 = 34."
+          ],
+          "check": "Verify the factorial divisibility at n = 9 using the factors 3 and 6."
+        },
+        "zh-Hans": {
+          "title": "用质因数个数和分组计数判断是否为整数",
+          "steps": [
+            "n 为质数时，分子 (n² − 1)! 含 n − 1 个质因数 n，分母却含 n 个。n = 4 时，分子、分母中2的指数分别为 7 + 3 + 1 = 11 和12，因此4也不符合。",
+            "把 n² 个不同物品分成 n 个不计次序、每组 n 个的组，方案数为 (n²)! 除以 n! 的 n + 1 次方。原式等于这个整数乘以 ((n − 1)!)/n。",
+            "对于合数 n > 4，或者 n = ab 且 a、b 是不同的大于1的因数，或者 n 是奇质数 p 的平方。前者有 a、b，后者有 p、2p，都出现在 (n − 1)! 中，因此两种情况下 n 都能整除 (n − 1)!。",
+            "n = 1 时原式为1，也符合。排除不超过50的15个质数和4，剩下 50 − 16 = 34 个。"
+          ],
+          "check": "当 n = 9 时，用8!中的3和6验证整除关系。"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "E",
+      "result": "15",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019A/problem/25",
+      "versions": {
+        "ko": {
+          "title": "수선의 발로 만든 삼각형의 각도 변화 추적하기",
+          "steps": [
+            "예각삼각형에서 한 꼭짓점의 각도가 α라면, 그 꼭짓점에서 내린 수선의 발에 대응하는 새 각은 180° − 2α야. 수심과 두 수선의 발을 포함하는 직각의 원에서 새 각의 두 부분이 각각 90° − α임을 볼 수 있어.",
+            "각도를 60° + d로 쓰면 다음 각도는 60° − 2d야. 주어진 세 각의 편차는 −0.001°, 0°, 0.001°이므로, 앞 단계가 예각인 동안 가장 큰 편차는 단계마다 두 배가 돼.",
+            "14번째의 가장 큰 각은 60° + 16.384° = 76.384°야. 그보다 앞선 각도들도 모두 예각이므로 이 점화 관계를 15번째까지 적용할 수 있어.",
+            "15번째 최대 각은 60° + 32.768° = 92.768°로 처음 90°를 넘어. 따라서 답은 15야."
+          ],
+          "check": "수심과 두 수선의 발을 지나는 원을 그려 대응각 식에서 90° − α가 두 번 나오는 것을 확인해 봐."
+        },
+        "en": {
+          "title": "Track the angles of the triangle formed by the altitude feet",
+          "steps": [
+            "For an acute triangle, the angle at the foot of the altitude from the vertex of angle α is 180° − 2α. The cyclic quadrilaterals formed by the orthocentre and pairs of altitude feet show that this angle is split into two angles of 90° − α.",
+            "Writing an angle as 60° + d gives the next angle 60° − 2d. From the initial deviations −0.001°, 0° and 0.001°, the largest positive deviation doubles as long as the preceding triangle is acute.",
+            "At step 14 the maximum is 60° + 16.384° = 76.384°. All earlier maxima are smaller, so the rule still applies to step 15.",
+            "At step 15 the maximum is 60° + 32.768° = 92.768°, the first above 90°. The answer is 15."
+          ],
+          "check": "Draw the right-angle cyclic quadrilaterals and locate the two angles of 90° − α."
+        },
+        "zh-Hans": {
+          "title": "追踪三条高的垂足所成三角形的角度",
+          "steps": [
+            "对于锐角三角形，若原顶角为 α，从该顶点引出的高的垂足处的新角为 180° − 2α。由垂心与两个垂足组成的直角圆内接四边形，可见新角分成两个 90° − α。",
+            "把原角记为 60° + d，则新角为 60° − 2d。初始偏差是 −0.001°、0°、0.001°；只要上一步仍是锐角三角形，最大的正偏差每次加倍。",
+            "第14步的最大角为 60° + 16.384° = 76.384°。此前的最大角更小，因此这个规律可继续用于第15步。",
+            "第15步的最大角为 60° + 32.768° = 92.768°，首次超过90°，答案是15。"
+          ],
+          "check": "画出含直角的圆内接四边形，指出两个 90° − α 的位置。"
+        }
+      }
+    }
+  ]
+}

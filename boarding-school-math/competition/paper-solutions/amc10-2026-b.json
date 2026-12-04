@@ -1,0 +1,893 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc10",
+    "year": 2026,
+    "form": "B"
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "D",
+      "result": "11",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/1",
+      "versions": {
+        "ko": {
+          "title": "분자와 분모에서 같은 거듭제곱 묶기",
+          "steps": [
+            "분자와 분모의 모든 항에 2²⁰²³이 들어 있어. 이를 묶으면 분자는 2²⁰²³(2³ + 2² − 1), 분모는 2²⁰²³(2 − 1)이야.",
+            "공통인수를 약분하면 (8 + 4 − 1)/(2 − 1) = 11이야."
+          ],
+          "check": "2²⁰²⁶을 2²⁰²³으로 나누었을 때 지수가 왜 3인지 설명해 봐."
+        },
+        "en": {
+          "title": "Factor out the same power of two",
+          "steps": [
+            "Every term in the numerator and denominator has a factor of 2²⁰²³. Factoring gives 2²⁰²³(2³ + 2² − 1) above and 2²⁰²³(2 − 1) below.",
+            "Cancel the common factor to get (8 + 4 − 1)/(2 − 1) = 11."
+          ],
+          "check": "Explain why dividing 2²⁰²⁶ by 2²⁰²³ leaves an exponent of 3."
+        },
+        "zh-Hans": {
+          "title": "从分子和分母提取相同的 2 的幂",
+          "steps": [
+            "分子和分母的每一项都有因数 2²⁰²³。提出它后，分子为 2²⁰²³(2³ + 2² − 1)，分母为 2²⁰²³(2 − 1)。",
+            "约去公因数，得 (8 + 4 − 1)/(2 − 1) = 11。"
+          ],
+          "check": "说明 2²⁰²⁶ 除以 2²⁰²³ 后，指数为何是 3。"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "D",
+      "result": "1152",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/2",
+      "versions": {
+        "ko": {
+          "title": "높이의 비를 부피와 질량의 비로 바꾸기",
+          "steps": [
+            "두 조각상의 높이 비는 8/6 = 4/3이야. 모양이 같으므로 모든 길이가 4/3배가 되어 부피는 (4/3)³배가 돼.",
+            "같은 재료로 만든 속이 찬 조각상이므로 질량도 부피와 같은 비로 늘어나. 큰 조각상의 질량은 486 × 64/27 = 1152그램이야."
+          ],
+          "check": "길이·넓이·부피의 확대 비가 서로 어떻게 다른지 설명해 봐."
+        },
+        "en": {
+          "title": "Convert the height ratio into a mass ratio",
+          "steps": [
+            "The ratio of heights is 8/6 = 4/3. The sculptures have the same shape, so every length scales by 4/3 and volume scales by (4/3)³.",
+            "The sculptures are solid and made of the same material. Their masses therefore have the same ratio as their volumes. The larger mass is 486 × 64/27 = 1152 grams."
+          ],
+          "check": "State the scale factors for length, area and volume."
+        },
+        "zh-Hans": {
+          "title": "把高度比转化为体积比和质量比",
+          "steps": [
+            "高度比为 8/6 = 4/3。两座雕像形状相同，各个方向的长度都扩大到 4/3 倍，所以体积扩大到 (4/3)³ 倍。",
+            "雕像是用相同材料做成的实心物体，质量比等于体积比。大的质量是 486 × 64/27 = 1152 克。"
+          ],
+          "check": "说出长度、面积和体积各自的放大倍数。"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "C",
+      "result": "6 − π/6",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/3",
+      "versions": {
+        "ko": {
+          "title": "여덟 꼭짓점에서 도달할 수 있는 부피 빼기",
+          "steps": [
+            "벌 한 마리가 날 수 있는 곳은 반지름 1/2인 구 중 꼭짓점의 세 직각 면 사이에 있는 부분이야. 이는 구 부피의 1/8이야.",
+            "상자의 가장 짧은 모서리도 길이가 1이므로 도달 영역 내부는 서로 겹치지 않아. 여덟 영역을 합하면 반지름 1/2인 구 하나의 부피인 (4π)/3 × (1/2)³ = π/6이야.",
+            "상자의 부피는 1 × 2 × 3 = 6이므로 벌이 도달하지 못하는 영역의 부피는 6 − π/6이야."
+          ],
+          "check": "한 꼭짓점에서 구를 같은 크기의 여덟 조각으로 나누는 세 평면을 그려 봐."
+        },
+        "en": {
+          "title": "Subtract the volume reached from the eight corners",
+          "steps": [
+            "One bee reaches the part of a sphere of radius 1/2 between the three perpendicular faces through its corner. That part is one eighth of the sphere.",
+            "The shortest edge of the box has length 1, so the interiors of the eight regions do not overlap. Their total is the volume of one sphere of radius 1/2, which is (4π)/3 × (1/2)³ = π/6.",
+            "The box has volume 1 × 2 × 3 = 6, so the unreachable volume is 6 − π/6."
+          ],
+          "check": "Draw the three planes that divide the sphere at one corner into eight equal parts."
+        },
+        "zh-Hans": {
+          "title": "从长方体体积中减去八个角的可达区域",
+          "steps": [
+            "每只蜜蜂可到达以所在顶点为球心、半径为 1/2 的球中的一部分，由经过该顶点的三个互相垂直的面截出，占球体的 1/8。",
+            "长方体最短的棱长是 1，所以八个可达区域的内部互不重叠。合起来的体积等于一个半径为 1/2 的球的体积，即 (4π)/3 × (1/2)³ = π/6。",
+            "长方体体积为 1 × 2 × 3 = 6，不能到达的体积为 6 − π/6。"
+          ],
+          "check": "画出在一个顶点处把球体分成八等份的三个平面。"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "D",
+      "result": "√37",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/4",
+      "versions": {
+        "ko": {
+          "title": "부호가 다른 일차식을 짝지어 통분하기",
+          "steps": [
+            "x는 양수이며 분모가 0이 되는 3과 4는 제외해. 이항하여 x + 4와 x − 4를 분모로 하는 항을 한쪽에, x + 3과 x − 3을 분모로 하는 항을 다른 쪽에 모아.",
+            "양쪽을 각각 통분하면 (6x)/(x² − 16) = (8x)/(x² − 9)야. 2x로 나누고 양변에 두 분모의 곱을 곱하면 3(x² − 9) = 4(x² − 16)이야.",
+            "x² = 37이므로 양의 해는 √37이야. 분모가 0이 되지 않는 값이야."
+          ],
+          "check": "어떤 제한 때문에 분모의 곱을 양변에 안전하게 곱할 수 있는지 확인해 봐."
+        },
+        "en": {
+          "title": "Pair the linear denominators with opposite signs",
+          "steps": [
+            "The domain is positive x with 3 and 4 excluded. Rearrange so terms with denominators x + 4 and x − 4 are on one side, and terms with x + 3 and x − 3 are on the other.",
+            "Combine each pair to get (6x)/(x² − 16) = (8x)/(x² − 9). Divide by 2x and clear the two denominators to get 3(x² − 9) = 4(x² − 16).",
+            "Then x² = 37 and the positive root is √37. It is in the domain."
+          ],
+          "check": "Identify the domain restrictions that allow each simplification."
+        },
+        "zh-Hans": {
+          "title": "把含相反符号的分母配成两组",
+          "steps": [
+            "x 为正数，且不能取使分母为零的 3 或 4。移项后，把分母为 x + 4 和 x − 4 的项放在一边，分母为 x + 3 和 x − 3 的项放在另一边。",
+            "两边分别通分，得到 (6x)/(x² − 16) = (8x)/(x² − 9)。约去 2x，再去分母，得 3(x² − 9) = 4(x² − 16)。",
+            "从而 x² = 37，正数解为 √37，符合原式的定义域。"
+          ],
+          "check": "说明每一次约分或去分母需要哪些取值限制。"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "B",
+      "result": "4053",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/5",
+      "versions": {
+        "ko": {
+          "title": "현을 하나씩 그을 때 늘어나는 영역 세기",
+          "steps": [
+            "원 위의 점에 순서대로 번호를 붙이면 i에서 i + 2로 가는 현이 2026개야. 양 끝점 사이의 짧은 호에 점이 하나만 있으므로, 현과 교차하려면 그 점에서 출발해 짧은 호 바깥으로 나가야 해. 두 방향의 현이 각각 한 번씩 교차해.",
+            "각 현이 다른 현 두 개와 교차하고, 교차하는 현의 두 끝점이 번갈아 놓여 있어. 교점이 세 현에 공통일 수 없어. 모든 현을 포함하는 직선은 원의 중심에서 같은 거리에 있으므로 한 점에서 안쪽 원에 그을 수 있는 접선은 최대 두 개야.",
+            "현 하나를 새로 그으면 이전 현과의 교점 수에 1을 더한 만큼 영역이 늘어. 현은 2026개이고 서로 다른 교점도 2026개이므로, 처음 영역까지 합해 1 + 2026 + 2026 = 4053이야."
+          ],
+          "check": "점이 10개일 때 현 하나를 골라 교차하는 두 현의 양 끝점을 표시해 봐."
+        },
+        "en": {
+          "title": "Count new regions as the chords are drawn",
+          "steps": [
+            "Label the points around the circle. Each chord joins i to i + 2, giving 2026 chords. A crossing chord must join the only point on the short arc between its endpoints to a point on the other arc. The two chords from that point do so.",
+            "Each chord crosses exactly two others. No three meet at one point inside the circle because their supporting lines all touch the same inner circle, and a point can have at most two tangents to that circle.",
+            "A new chord adds one region plus one more for each intersection with a previously drawn chord. There are 2026 chords and 2026 distinct intersections, each counted when the later chord is drawn. The total is 1 + 2026 + 2026 = 4053."
+          ],
+          "check": "In the ten-point example, choose one chord and mark the endpoints of the two chords that cross it."
+        },
+        "zh-Hans": {
+          "title": "逐条画弦，计算增加的区域数",
+          "steps": [
+            "沿圆给各点编号，每条弦连接 i 与 i + 2，共有 2026 条弦。要与其中一条弦相交，另一条弦必须从短弧上唯一的一个点连接到长弧上的点。经过该点的两条弦都符合。",
+            "每条弦与另外两条弦相交。三条弦不可能在圆内交于同一点，因为所有弦所在的直线都与同一个内侧的圆相切，而过一点至多能作这个圆的两条切线。",
+            "每新增一条弦，增加的区域数等于它与已画弦的交点数加 1。共有 2026 条弦和 2026 个不同交点。加上起初的一个区域，得 1 + 2026 + 2026 = 4053。"
+          ],
+          "check": "在十个点的例子中选择一条弦，标出与它相交的两条弦的端点。"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "C",
+      "result": "4",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/6",
+      "versions": {
+        "ko": {
+          "title": "나머지가 3이 되도록 식 나누기",
+          "steps": [
+            "n² − 1 = (n + 2)(n − 2) + 3이므로 주어진 식은 n − 2 + 3/(n + 2)야. n = −2는 분모를 0으로 만들어 제외해.",
+            "n − 2는 정수이므로 분수 부분도 정수여야 해. 따라서 n + 2는 3의 양의 약수 또는 음의 약수인 −3, −1, 1, 3 중 하나야.",
+            "대응하는 n은 −5, −3, −1, 1이므로 총 네 개야."
+          ],
+          "check": "음의 약수도 조건을 만족하는 예를 원래 식에서 확인해 봐."
+        },
+        "en": {
+          "title": "Divide the polynomial and use the remainder",
+          "steps": [
+            "Since n² − 1 = (n + 2)(n − 2) + 3, the expression is n − 2 + 3/(n + 2). The value n = −2 is excluded.",
+            "Because n − 2 is an integer, the fractional term must also be an integer. Thus n + 2 is a positive or negative divisor of 3: −3, −1, 1 or 3.",
+            "The corresponding n are −5, −3, −1 and 1. There are four."
+          ],
+          "check": "Substitute a negative divisor case into the original expression to verify it."
+        },
+        "zh-Hans": {
+          "title": "用除法将原式写成整式与余项的和",
+          "steps": [
+            "n² − 1 = (n + 2)(n − 2) + 3，所以原式为 n − 2 + 3/(n + 2)。n = −2 会使分母为零，必须排除。",
+            "n − 2 是整数，所以分数项也必须是整数。n + 2 是 3 的正或负因数，即 −3、−1、1、3。",
+            "对应的 n 为 −5、−3、−1、1，共有四个。"
+          ],
+          "check": "选一个对应负因数的 n，代入原式检验。"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "A",
+      "result": "−7",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/7",
+      "versions": {
+        "ko": {
+          "title": "원의 방정식에 주어진 세 점 대입하기",
+          "steps": [
+            "(0, 0)을 대입하면 c = 0이야. (3, 0)을 대입하면 9 + 3a = 0이므로 a = −3이야.",
+            "(0, 4)를 대입하면 16 + 4b = 0이므로 b = −4야. 따라서 a + b + c = −7이야."
+          ],
+          "check": "완성한 방정식에 세 좌표를 다시 넣어 모두 성립하는지 확인해 봐."
+        },
+        "en": {
+          "title": "Substitute all three points into the circle equation",
+          "steps": [
+            "Substituting (0, 0) gives c = 0. Substituting (3, 0) gives 9 + 3a = 0, so a = −3.",
+            "Substituting (0, 4) gives 16 + 4b = 0, so b = −4. Thus a + b + c = −7."
+          ],
+          "check": "Check the finished equation at all three given points."
+        },
+        "zh-Hans": {
+          "title": "把三个已知点代入圆的方程",
+          "steps": [
+            "代入 (0, 0)，得 c = 0。代入 (3, 0)，得 9 + 3a = 0，所以 a = −3。",
+            "代入 (0, 4)，得 16 + 4b = 0，所以 b = −4。因此 a + b + c = −7。"
+          ],
+          "check": "用三个已知点分别检验求得的方程。"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "D",
+      "result": "19",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/8",
+      "versions": {
+        "ko": {
+          "title": "등차수열의 첫 수와 마지막 수로 집합 고르기",
+          "steps": [
+            "k번째 집합에는 k부터 시작하여 2씩 커지는 수가 k개 있어. 마지막 수는 k + 2(k − 1) = 3k − 2야.",
+            "2026이 들어가려면 k가 짝수이며 k ≤ 2026 ≤ 3k − 2여야 해. 부등식을 정리하면 676 ≤ k ≤ 2026이야.",
+            "이 범위의 짝수는 (2026 − 676)/2 + 1 = 676개야. 자리 숫자의 합은 6 + 7 + 6 = 19야."
+          ],
+          "check": "k = 676인 집합에서 2026은 몇 번째 수인지 확인해 봐."
+        },
+        "en": {
+          "title": "Use the first and last terms of each arithmetic sequence",
+          "steps": [
+            "Set k has k terms starting at k and increasing by 2. Its last term is k + 2(k − 1) = 3k − 2.",
+            "For it to contain 2026, k must be even and k ≤ 2026 ≤ 3k − 2. This means 676 ≤ k ≤ 2026.",
+            "There are (2026 − 676)/2 + 1 = 676 even integers in this range. Their count has digit sum 6 + 7 + 6 = 19."
+          ],
+          "check": "Identify the position of 2026 in set 676."
+        },
+        "zh-Hans": {
+          "title": "用等差数列的首项和末项筛选集合",
+          "steps": [
+            "第 k 个集合从 k 开始，每次加 2，共有 k 项。末项是 k + 2(k − 1) = 3k − 2。",
+            "要包含 2026，k 必须是偶数，且 k ≤ 2026 ≤ 3k − 2，即 676 ≤ k ≤ 2026。",
+            "这段范围内共有 (2026 − 676)/2 + 1 = 676 个偶数。676 的各位数字之和是 6 + 7 + 6 = 19。"
+          ],
+          "check": "找出 2026 在第 676 个集合对应的等差数列中是第几项。"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "D",
+      "result": "22",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/9",
+      "versions": {
+        "ko": {
+          "title": "앉은 학생 수마다 가능한 자리 배치 세기",
+          "steps": [
+            "자리에 왼쪽부터 1에서 5까지 번호를 붙이자. 한 명이면 5가지, 두 명이면 떨어진 자리의 쌍 13, 14, 15, 24, 25, 35로 6가지야.",
+            "각 쌍에서 옆에 앉은 학생이 가장 적은 빈자리를 골라 세 사람으로 늘려. 중복을 지우면 가능한 자리는 124, 125, 134, 135, 145, 235, 245의 7가지야.",
+            "같은 규칙으로 이어 가면 네 사람은 1235, 1245, 1345의 3가지이고 다섯 사람은 한 가지야. 모두 5 + 6 + 7 + 3 + 1 = 22가지야."
+          ],
+          "check": "1번과 4번 자리가 차 있을 때 세 번째 학생이 앉을 수 있는 자리를 모두 표시해 봐."
+        },
+        "en": {
+          "title": "List the reachable occupied sets for each group size",
+          "steps": [
+            "Label desks 1 through 5. One student gives 5 configurations. Two students can occupy any nonadjacent pair: 13, 14, 15, 24, 25 or 35.",
+            "For each pair, add an empty desk with the fewest occupied neighbours. After removing duplicates, the three-student sets are 124, 125, 134, 135, 145, 235 and 245.",
+            "Applying the rule again gives 1235, 1245 and 1345 for four students. There is one set for five students. In all there are 5 + 6 + 7 + 3 + 1 = 22."
+          ],
+          "check": "When desks 1 and 4 are occupied, identify every allowed choice for the third student."
+        },
+        "zh-Hans": {
+          "title": "按就座人数列出可达到的座位配置",
+          "steps": [
+            "从左到右给五个座位编号。一人就座有 5 种。两人可占用任一对不相邻的座位：13、14、15、24、25、35，共 6 种。",
+            "对每一对座位，再选一个旁边已就座人数最少的空位。去掉重复，三人配置为 124、125、134、135、145、235、245，共 7 种。",
+            "再用同一规则，四人配置为 1235、1245、1345，共 3 种。五人只有一种。因此一共有 5 + 6 + 7 + 3 + 1 = 22 种。"
+          ],
+          "check": "若 1 号和 4 号已被占用，找出第三人可选的所有空位。"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "E",
+      "result": "16",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/10",
+      "versions": {
+        "ko": {
+          "title": "두 부등식을 평행선 사이의 영역으로 나타내기",
+          "steps": [
+            "첫째 부등식은 −4 ≤ x + y ≤ 4야. 둘째 부등식을 정리하면 (x − y)² − 4(x − y) ≤ 0이므로 0 ≤ x − y ≤ 4야.",
+            "x + y가 일정한 직선 두 개와 x − y가 일정한 직선 두 개가 만드는 공통 영역은 직사각형이야. 두 방향의 기울기가 각각 −1과 1이어서 서로 수직이야.",
+            "네 꼭짓점은 (−2, −2), (2, 2), (4, 0), (0, −4)야. 인접한 두 변의 길이는 4√2와 2√2이므로 넓이는 16이야."
+          ],
+          "check": "두 경계 직선의 방정식을 연립해서 꼭짓점 하나의 좌표를 직접 구해 봐."
+        },
+        "en": {
+          "title": "Interpret each inequality as a strip between parallel lines",
+          "steps": [
+            "The first inequality is −4 ≤ x + y ≤ 4. The second can be written as (x − y)² − 4(x − y) ≤ 0, which is equivalent to 0 ≤ x − y ≤ 4.",
+            "Two lines with constant x + y and two with constant x − y bound a rectangle. Their slopes are −1 and 1, so adjacent sides are perpendicular.",
+            "Its vertices are (−2, −2), (2, 2), (4, 0) and (0, −4). Adjacent sides have lengths 4√2 and 2√2, giving area 16."
+          ],
+          "check": "Solve two boundary equations together to check the coordinates of one vertex."
+        },
+        "zh-Hans": {
+          "title": "把两个不等式分别画成平行线之间的带形区域",
+          "steps": [
+            "第一个不等式是 −4 ≤ x + y ≤ 4。第二个整理为 (x − y)² − 4(x − y) ≤ 0，等价于 0 ≤ x − y ≤ 4。",
+            "两条 x + y 为常数的直线和两条 x − y 为常数的直线所围的公共区域是长方形。两个方向的斜率分别为 −1 和 1，所以相邻的边互相垂直。",
+            "四个顶点为 (−2, −2)、(2, 2)、(4, 0)、(0, −4)。相邻的边长为 4√2 和 2√2，因此面积为 16。"
+          ],
+          "check": "联立两条边界直线的方程，检验其中一个顶点的坐标。"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "B",
+      "result": "5/12",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/11",
+      "versions": {
+        "ko": {
+          "title": "세 꼭짓점에 있는 삼각형의 넓이 빼기",
+          "steps": [
+            "삼각형 ADE와 ABC는 꼭짓점 A의 각을 공유해. 둘의 넓이 비는 각을 끼는 두 변의 길이 비를 곱한 1/3 × 4/5 = 4/15야.",
+            "같은 방법으로 꼭짓점 B의 삼각형 BDF는 전체의 2/3 × 1/4 = 1/6이고, 꼭짓점 C의 삼각형 CFE는 전체의 3/4 × 1/5 = 3/20이야.",
+            "전체에서 세 삼각형을 빼면 DFE의 넓이 비는 1 − 4/15 − 1/6 − 3/20 = 5/12야."
+          ],
+          "check": "A에서 E까지의 비가 1/5 대신 4/5인 이유를 그림에서 확인해 봐."
+        },
+        "en": {
+          "title": "Subtract the three corner triangles",
+          "steps": [
+            "Triangles ADE and ABC share the angle at A. The area ratio is the product of the two side ratios around that angle: 1/3 × 4/5 = 4/15.",
+            "Likewise, BDF occupies 2/3 × 1/4 = 1/6 of the whole triangle, and CFE occupies 3/4 × 1/5 = 3/20.",
+            "Subtracting the three corner triangles gives the fraction 1 − 4/15 − 1/6 − 3/20 = 5/12 for DFE."
+          ],
+          "check": "Use the diagram to check why the length from A to E is 4/5 of AC."
+        },
+        "zh-Hans": {
+          "title": "减去三个角上的小三角形的面积",
+          "steps": [
+            "三角形 ADE 与 ABC 有共同的 A 角。面积比等于夹这个角的两边长度之比的乘积，即 1/3 × 4/5 = 4/15。",
+            "同理，BDF 占原三角形的 2/3 × 1/4 = 1/6，CFE 占原三角形的 3/4 × 1/5 = 3/20。",
+            "从整体减去这三块，DFE 的面积比为 1 − 4/15 − 1/6 − 3/20 = 5/12。"
+          ],
+          "check": "结合图形，解释 AE 为什么是 AC 的 4/5。"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "D",
+      "result": "5/16",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/12",
+      "versions": {
+        "ko": {
+          "title": "앞면과 뒷면의 개수 차를 표로 추적하기",
+          "steps": [
+            "앞면 수에서 뒷면 수를 뺀 값을 d라 하자. 처음 d = 1이야. 앞면이면 1이 늘고 뒷면이면 1이 줄어. d가 0에 도달하는 경로는 모두 제외해야 해.",
+            "두 번째부터 살아남는 경로를 세어. 각 단계에서 d가 1 작은 곳과 1 큰 곳으로부터 오는 경로의 수를 더해. 네 번째에는 d = 2, 4에 각각 2, 1가지가 있어.",
+            "다섯 번째에는 d = 1, 3, 5에 각각 2, 3, 1가지, 여섯 번째에는 d = 2, 4, 6에 각각 5, 4, 1가지야.",
+            "조건을 만족하는 결과는 10가지야. 첫 앞면이 고정되어 나머지는 2⁵ = 32가지이므로 확률은 10/32 = 5/16이야."
+          ],
+          "check": "다섯 번째에 d = 1인 경로에서 마지막이 뒷면이면 왜 제외되는지 확인해 봐."
+        },
+        "en": {
+          "title": "Track the lead of heads over tails",
+          "steps": [
+            "Let d be the number of heads minus the number of tails. It starts at 1. Heads adds 1 and tails subtracts 1. Discard any path when it first reaches d = 0.",
+            "Count the surviving routes after each toss by adding the counts at the two preceding values one unit away. After toss four there are 2 routes at d = 2 and 1 at d = 4.",
+            "After toss five the counts at d = 1, 3 and 5 are 2, 3 and 1. After toss six the counts at d = 2, 4 and 6 are 5, 4 and 1.",
+            "There are 10 successful outcomes. The first toss is fixed and the last five have 2⁵ = 32 equally likely outcomes, so the probability is 10/32 = 5/16."
+          ],
+          "check": "Explain why a tail on the last toss is excluded if the earlier lead was d = 1."
+        },
+        "zh-Hans": {
+          "title": "用表格追踪正面数领先反面数多少",
+          "steps": [
+            "设 d 为正面次数减反面次数，初值为 1。掷出正面就加 1，掷出反面就减 1。凡是到达 d = 0 的路径都要排除。",
+            "逐次记录未被排除的路径数。每格把上一次相差 1 的两个位置的路径数相加。第四次后，d = 2、4 处分别有 2、1 条路径。",
+            "第五次后在 d = 1、3、5 处有 2、3、1 条。第六次后在 d = 2、4、6 处有 5、4、1 条。",
+            "合格结果共有 10 种。第一次固定是正面，后五次共有 2⁵ = 32 个等可能结果，因此概率为 10/32 = 5/16。"
+          ],
+          "check": "若第五次后 d = 1，说明为什么最后一次掷出反面会被排除。"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "E",
+      "result": "2/3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/13",
+      "versions": {
+        "ko": {
+          "title": "현이 단위원에 접할 때의 중심각 구하기",
+          "steps": [
+            "P를 고정하고 O를 원의 중심이라 하자. O에서 현 PQ에 내린 수선의 발 T가 현의 중점이므로, 선분에서 O에 가장 가까운 점은 T야.",
+            "OT = 1일 때가 경계야. 직각삼각형 OPT의 빗변은 2이고 OT = 1이므로 ∠POT = 60°야. 따라서 작은 중심각 ∠POQ는 120°야.",
+            "Q가 P에서 양쪽으로 120° 이내에 있으면 현과 O 사이의 거리가 1 이상이야. 허용되는 호의 중심각 합은 240°이고 확률은 240/360 = 2/3이야."
+          ],
+          "check": "Q가 P에서 더 멀어져 작은 중심각이 120°보다 클 때에는 OT가 어떻게 바뀌는지 그려 봐."
+        },
+        "en": {
+          "title": "Find the central angle when the chord is tangent to the unit circle",
+          "steps": [
+            "Fix P and let O be the centre. The perpendicular from O to chord PQ meets it at its midpoint T, the closest point on the segment to O.",
+            "The boundary case has OT = 1. Right triangle OPT has hypotenuse 2 and adjacent side OT = 1, so angle POT is 60°. The smaller central angle POQ is therefore 120°.",
+            "For Q within 120° of P in either direction, the chord stays at least one unit away from O. The allowed arc covers 240°, so its probability is 240/360 = 2/3."
+          ],
+          "check": "Sketch what happens to OT as the smaller central angle increases beyond 120°."
+        },
+        "zh-Hans": {
+          "title": "用弦与单位圆相切的情形确定圆心角",
+          "steps": [
+            "固定 P，以 O 为圆心。从 O 向弦 PQ 作垂线，垂足 T 是弦的中点，也是线段上离 O 最近的点。",
+            "临界情形为 OT = 1。在直角三角形 OPT 中，斜边长 2，邻边 OT 长 1，所以 ∠POT = 60°，较小的圆心角 ∠POQ 为 120°。",
+            "当 Q 在 P 两侧各 120° 范围内时，弦到 O 的距离不少于 1。合格圆弧共占 240°，概率为 240/360 = 2/3。"
+          ],
+          "check": "画图说明较小圆心角超过 120° 时，OT 怎样变化。"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "E",
+      "result": "259",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/14",
+      "versions": {
+        "ko": {
+          "title": "두 거듭제곱의 합과 곱을 이용하기",
+          "steps": [
+            "a = 2ʳ, b = 2ˢ로 놓으면 a + b = 7이고 ab = 2² = 4야. 8은 2³이므로 구하는 식은 a³ + b³이야.",
+            "(a + b)³을 전개하면 a³ + b³ + 3ab(a + b)야. 따라서 a³ + b³ = 7³ − 3 × 4 × 7 = 259야."
+          ],
+          "check": "지수법칙을 써서 ab = 4가 되는 이유를 다시 설명해 봐."
+        },
+        "en": {
+          "title": "Use the sum and product of the two powers",
+          "steps": [
+            "Set a = 2ʳ and b = 2ˢ. Then a + b = 7 and ab = 2² = 4. Since 8 = 2³, the required expression is a³ + b³.",
+            "Expanding (a + b)³ gives a³ + b³ + 3ab(a + b). Thus a³ + b³ = 7³ − 3 × 4 × 7 = 259."
+          ],
+          "check": "Use the exponent rules to explain why ab equals 4."
+        },
+        "zh-Hans": {
+          "title": "利用两个幂的和与积",
+          "steps": [
+            "设 a = 2ʳ、b = 2ˢ，则 a + b = 7、ab = 2² = 4。因为 8 = 2³，所求式为 a³ + b³。",
+            "展开 (a + b)³ 得 a³ + b³ + 3ab(a + b)。所以 a³ + b³ = 7³ − 3 × 4 × 7 = 259。"
+          ],
+          "check": "用指数运算法则说明 ab 为何等于 4。"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "D",
+      "result": "2/3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/15",
+      "versions": {
+        "ko": {
+          "title": "판별식의 조건을 좌표평면의 넓이로 나타내기",
+          "steps": [
+            "이차방정식에 실근이 있으려면 판별식 u² − 4v²가 0 이상이어야 해. u와 v가 음이 아니므로 이는 u ≥ 2v와 같아.",
+            "(u, v)는 가로 30, 세로 10인 직사각형에 균일하게 분포해. 경계 u = 2v는 (0, 0)과 (20, 10)을 지나므로, 조건에 맞지 않는 영역은 두 직각변 길이가 20과 10인 삼각형이야.",
+            "조건에 맞지 않는 넓이 비는 100/300 = 1/3이야. 따라서 구하는 확률은 1 − 1/3 = 2/3이야."
+          ],
+          "check": "u = 2v인 점에서 중근이 나오는지 확인해 봐."
+        },
+        "en": {
+          "title": "Turn the discriminant condition into an area",
+          "steps": [
+            "A real root requires the discriminant u² − 4v² to be nonnegative. Since u and v are nonnegative, this means u ≥ 2v.",
+            "Pairs (u, v) are uniform in a rectangle of width 30 and height 10. The line u = 2v passes through (0, 0) and (20, 10). The excluded region is a right triangle with legs 20 and 10.",
+            "Its area fraction is 100/300 = 1/3. The required probability is 1 − 1/3 = 2/3."
+          ],
+          "check": "Check what kind of root occurs on the line u = 2v."
+        },
+        "zh-Hans": {
+          "title": "把判别式的条件转化为坐标平面上的面积",
+          "steps": [
+            "方程有实根要求判别式 u² − 4v² 非负。由于 u、v 均非负，这等价于 u ≥ 2v。",
+            "(u, v) 在宽 30、高 10 的长方形内均匀分布。边界 u = 2v 经过 (0, 0) 和 (20, 10)，被排除的部分是两直角边长 20 和 10 的三角形。",
+            "它占的面积比例为 100/300 = 1/3，所以所求概率是 1 − 1/3 = 2/3。"
+          ],
+          "check": "检查 u = 2v 时方程的根有什么特点。"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "E",
+      "result": "35",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/16",
+      "versions": {
+        "ko": {
+          "title": "흰색 칸의 개수와 위치로 분류하기",
+          "steps": [
+            "흰 칸이 없으면 변을 따라 이어진 네 칸이 모두 같은 색이어야 하므로 두 가지야. 한 칸만 흰색이면 위치 네 가지마다 나머지 세 칸이 이어져 빨강 또는 파랑으로 같아야 하므로 8가지야.",
+            "흰 칸이 두 개이고 서로 이웃하면 흰 칸의 배치가 네 가지이고 나머지 두 칸은 같은 색이라 8가지야. 흰 칸이 대각선에 있으면 흰 칸의 배치가 두 가지이고 나머지 두 칸은 각자 색을 골라 2 × 2 × 2 = 8가지야.",
+            "흰 칸이 세 개이면 나머지 한 칸의 위치와 색에 따라 4 × 2 = 8가지야. 모두 흰색인 한 가지를 더하면 2 + 8 + 8 + 8 + 8 + 1 = 35가지야."
+          ],
+          "check": "흰 칸 두 개가 같은 줄에 있을 때와 대각선에 있을 때를 그려 차이를 확인해 봐."
+        },
+        "en": {
+          "title": "Classify by the number and positions of the white squares",
+          "steps": [
+            "With no whites, the four squares are connected by edges and all must be red or all blue, giving two. With one white, its four positions leave a connected group of three, which has two colour choices, giving eight.",
+            "With two adjacent whites, there are four choices of the white pair and the remaining pair must match, giving eight. With two diagonal whites, there are two choices of diagonal and each of the other two squares has an independent colour choice, giving 2 × 2 × 2 = 8.",
+            "With three whites there are 4 × 2 = 8 choices for the last square and its colour. All-white adds one. The total is 2 + 8 + 8 + 8 + 8 + 1 = 35."
+          ],
+          "check": "Draw one adjacent white pair and one diagonal white pair to see how the nonwhite squares differ."
+        },
+        "zh-Hans": {
+          "title": "按白格的个数和位置分类",
+          "steps": [
+            "没有白格时四格通过边相连，必须全红或全蓝，共两种。只有一格白色时有四种位置，剩下三格相连，有两种统一的颜色，共八种。",
+            "两格白色相邻时，白格的位置有四种，余下两格必须同色，共八种。白格在对角线上时有两种位置，余下两格各自选色，共 2 × 2 × 2 = 8 种。",
+            "三格白色时，最后一格的位置和颜色共有 4 × 2 = 8 种。全白再加一种，合计 2 + 8 + 8 + 8 + 8 + 1 = 35 种。"
+          ],
+          "check": "各画一种白格相邻和白格在对角线上的情形，比较余下两格是否相邻。"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "B",
+      "result": "513",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/17",
+      "versions": {
+        "ko": {
+          "title": "거짓인 문장의 수를 조건에 다시 넣기",
+          "steps": [
+            "거짓인 문장의 수를 F라고 하자. F ≤ 1000이라면 모든 문장이 거짓이 되어 F = 2026과 모순이야.",
+            "따라서 F > 1000이야. k + 1000 ≤ F인 문장만 참이므로 참인 문장은 첫째부터 F − 1000번째까지야.",
+            "전체 문장의 수가 F + (F − 1000) = 2026이므로 F = 1513이야. 따라서 참인 문장은 513개야."
+          ],
+          "check": "513번째 문장과 514번째 문장의 참과 거짓을 각각 확인해 봐."
+        },
+        "en": {
+          "title": "Use the number of false statements in the stated conditions",
+          "steps": [
+            "Let F be the number of false statements. If F ≤ 1000, every statement is false, giving F = 2026 and contradicting the assumption.",
+            "Thus F > 1000. Statement k is true when k + 1000 ≤ F, so precisely the first F − 1000 statements are true.",
+            "The total gives F + (F − 1000) = 2026, so F = 1513. There are 513 true statements."
+          ],
+          "check": "Check statements 513 and 514 separately against the value of F."
+        },
+        "zh-Hans": {
+          "title": "把假命题的个数代回每条命题的条件",
+          "steps": [
+            "设假命题共有 F 条。如果 F ≤ 1000，每条命题都是假的，于是 F = 2026，产生矛盾。",
+            "所以 F > 1000。第 k 条命题为真恰好要求 k + 1000 ≤ F，因此前 F − 1000 条为真。",
+            "由总数得 F + (F − 1000) = 2026，所以 F = 1513，真命题有 513 条。"
+          ],
+          "check": "把 F 的值分别代入第 513 条和第 514 条的条件检验。"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "C",
+      "result": "253",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/18",
+      "versions": {
+        "ko": {
+          "title": "계승에 포함된 소인수 3과 5의 개수 세기",
+          "steps": [
+            "2025 = 3⁴ × 5²야. 2026!에서 5의 개수는 5의 배수뿐 아니라 25, 125, 625의 배수에서 하나씩 추가하여 405 + 81 + 16 + 3 = 505야.",
+            "같은 방법으로 3의 배수부터 729의 배수까지 세어 더하면 675 + 225 + 75 + 25 + 8 + 2 = 1010이야.",
+            "2025의 n제곱이 2026!을 나누려면 4n ≤ 1010이고 2n ≤ 505여야 해. 가능한 가장 큰 n은 252이므로 처음으로 나누어떨어지지 않는 값은 253이야."
+          ],
+          "check": "625가 5의 개수에 몇 번 포함되는지 각 항에서 찾아봐."
+        },
+        "en": {
+          "title": "Count factors of 3 and 5 in the factorial",
+          "steps": [
+            "We have 2025 = 3⁴ × 5². In 2026!, count multiples of 5 once, then add one more for each multiple of 25, 125 and 625. The exponent of 5 is 405 + 81 + 16 + 3 = 505.",
+            "Likewise, counting multiples of the powers of 3 up to 729 gives 675 + 225 + 75 + 25 + 8 + 2 = 1010 factors of 3.",
+            "For the nth power of 2025 to divide 2026!, both 4n ≤ 1010 and 2n ≤ 505 must hold. The largest passing value is 252, so the first failure is 253."
+          ],
+          "check": "Find how many terms in the count of factors of 5 include the integer 625."
+        },
+        "zh-Hans": {
+          "title": "数出阶乘里质因数 3 和 5 的个数",
+          "steps": [
+            "2025 = 3⁴ × 5²。数 2026! 中的 5 时，每个 5 的倍数计一次，并为每个 25、125、625 的倍数各加一次。5 的指数是 405 + 81 + 16 + 3 = 505。",
+            "同理，数 3 的各个幂的倍数，直到 729，得 675 + 225 + 75 + 25 + 8 + 2 = 1010 个 3。",
+            "要使 2025 的 n 次方整除 2026!，需要 4n ≤ 1010 且 2n ≤ 505。能整除的最大 n 是 252，因此最小的不能整除的 n 是 253。"
+          ],
+          "check": "在数 5 的各项中，找出整数 625 被计入几次。"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "D",
+      "result": "6/19",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/19",
+      "versions": {
+        "ko": {
+          "title": "첫 번째 뽑기 뒤의 상황으로 승리 확률 식 세우기",
+          "steps": [
+            "아니카가 먼저 뽑아 벤이 이기려면 아니카가 빨간 구슬을 뽑아 차례를 넘겨야 해. 이 사건의 확률은 2/5이고 이후에는 벤이 먼저인 상황이므로 A = (2/5)B야.",
+            "벤이 먼저 뽑으면 확률 2/5로 바로 이겨. 확률 3/5로 초록 구슬이 나오면 아니카가 뽑는 상황으로 돌아가. 따라서 B = 2/5 + (3/5)A야.",
+            "첫 식을 둘째 식에 넣으면 B = 2/5 + (6/25)B야. 따라서 B = 10/19, A = 4/19이므로 차는 6/19야."
+          ],
+          "check": "구슬을 뽑은 뒤 다시 넣는 조건이 두 식에서 어떤 역할을 하는지 설명해 봐."
+        },
+        "en": {
+          "title": "Use the first draw to relate the winning probabilities",
+          "steps": [
+            "When Anika starts, Ben can win only if Anika draws red and passes the turn. That happens with probability 2/5 and leaves Ben to start the same game state, so A = (2/5)B.",
+            "When Ben starts, he wins immediately with probability 2/5. He draws green with probability 3/5, leaving Anika to start. Thus B = 2/5 + (3/5)A.",
+            "Substitute to get B = 2/5 + (6/25)B. This gives B = 10/19 and A = 4/19, so the difference is 6/19."
+          ],
+          "check": "Explain where replacement is used when writing the two equations."
+        },
+        "zh-Hans": {
+          "title": "按第一次抽球的结果列出胜率关系式",
+          "steps": [
+            "阿妮卡先抽时，只有她抽到红球，把机会交给本，本才可能获胜。这个概率是 2/5，之后回到本先抽的情形，所以 A = (2/5)B。",
+            "本先抽时，有 2/5 的概率立即获胜；若以 3/5 的概率抽到绿色，就轮到阿妮卡先抽。所以 B = 2/5 + (3/5)A。",
+            "代入得 B = 2/5 + (6/25)B，解得 B = 10/19、A = 4/19，两者之差为 6/19。"
+          ],
+          "check": "说明列这两个式子时，哪里用到了抽后放回的条件。"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "E",
+      "result": "145",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/20",
+      "versions": {
+        "ko": {
+          "title": "8 이상을 받은 사람의 수로 분류하기",
+          "steps": [
+            "1부터 7까지는 7로 나눈 나머지 0부터 6까지가 한 번씩 나와. 두 사람의 수가 정해지면 세 번째 사람에게 줄 1부터 7 사이의 수가 하나로 정해져.",
+            "모두 7 이하이면 7² = 49가지야. 8 이상을 한 명만 받으면 그 사람과 그 수를 고르고, 다른 한 사람의 수를 고른 뒤 마지막 수를 결정해. 경우의 수는 3 × 3 × 7 = 63이야.",
+            "8 이상을 두 명이 받으면 7 이하를 받는 사람을 고르고 나머지 두 사람의 수를 정해 3 × 3² = 27가지야.",
+            "모두 8 이상이면 나머지는 1, 2, 3 중 하나이고, 나머지의 합은 7이어야 해. 가능한 조합 (1, 3, 3)과 (2, 2, 3)은 각각 순서가 3가지야. 합하면 49 + 63 + 27 + 6 = 145야."
+          ],
+          "check": "8, 9, 10을 7로 나눈 나머지로 바꾸어 마지막 경우를 확인해 봐."
+        },
+        "en": {
+          "title": "Classify by the number of people who receive 8, 9 or 10",
+          "steps": [
+            "The numbers 1 through 7 contain each remainder modulo 7 exactly once. After two people’s numbers are given, there is a unique number from 1 through 7 that completes a multiple of 7.",
+            "If nobody receives 8 or above, there are 7² = 49 assignments. If one person does, choose that person, their number and one other person’s number. The count is 3 × 3 × 7 = 63.",
+            "If two people receive at least 8, choose the person receiving at most 7, then the two larger numbers. That gives 3 × 3² = 27.",
+            "If all three receive at least 8, the remainders are 1, 2 or 3 and must sum to 7. The triples (1, 3, 3) and (2, 2, 3) each have three orders. The total is 49 + 63 + 27 + 6 = 145."
+          ],
+          "check": "Reduce 8, 9 and 10 modulo 7 to check the final case."
+        },
+        "zh-Hans": {
+          "title": "按收到 8、9 或 10 的人数分类",
+          "steps": [
+            "1 到 7 除以 7 的余数恰好各出现一次。已知前两个人的数后，1 到 7 中恰有一个数能使总和成为 7 的倍数。",
+            "若无人收到大于 7 的数，共有 7² = 49 种。若只有一人收到大于 7 的数，选此人、其所收的数和另一人的数，第三个数随之确定，共 3 × 3 × 7 = 63 种。",
+            "若有两人收到大于 7 的数，先选收到不大于 7 的数的人，再分别选另两人的数，共 3 × 3² = 27 种。",
+            "若三人都收到大于 7 的数，余数各为 1、2 或 3，且余数和必须为 7。(1, 3, 3) 和 (2, 2, 3) 各有三种排列。总数为 49 + 63 + 27 + 6 = 145。"
+          ],
+          "check": "将 8、9、10 换成除以 7 的余数，检验最后一种情形。"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "C",
+      "result": "15/8",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/21",
+      "versions": {
+        "ko": {
+          "title": "두 반원의 중심을 잇는 직각삼각형 그리기",
+          "steps": [
+            "공통 반지름을 r이라 하자. 두 중심은 각각 AE와 CF의 중점이고 T에서 두 반원이 접하므로 중심 사이 거리는 2r이야.",
+            "두 중심의 가로 거리는 6 − r − r = 6 − 2r, 세로 거리는 3이야. 피타고라스 정리를 적용하면 (6 − 2r)² + 3² = (2r)²야.",
+            "전개하면 양변에서 4r²이 소거되고 45 − 24r = 0이 남아. 따라서 r = 45/24 = 15/8이야."
+          ],
+          "check": "구한 반지름에서 두 지름의 길이가 직사각형의 긴 변보다 짧은지 확인해 봐."
+        },
+        "en": {
+          "title": "Use the right triangle between the centres",
+          "steps": [
+            "Let r be the common radius. The centres are the midpoints of AE and CF. The semicircles touch at T, so the distance between their centres is 2r.",
+            "Their horizontal separation is 6 − r − r = 6 − 2r and their vertical separation is 3. The Pythagorean theorem gives (6 − 2r)² + 3² = (2r)².",
+            "Expanding and cancelling 4r² leaves 45 − 24r = 0. Thus r = 45/24 = 15/8."
+          ],
+          "check": "Check that both diameters fit within the longer sides of the rectangle."
+        },
+        "zh-Hans": {
+          "title": "连接两个半圆的圆心，组成直角三角形",
+          "steps": [
+            "设共同的半径为 r。两个圆心分别是 AE 与 CF 的中点，两半圆在 T 外切，因此圆心距为 2r。",
+            "两个圆心水平相隔 6 − r − r = 6 − 2r，竖直相隔 3。用勾股定理得 (6 − 2r)² + 3² = (2r)²。",
+            "展开后两边抵消 4r²，得 45 − 24r = 0。因此 r = 45/24 = 15/8。"
+          ],
+          "check": "检查所得半径对应的直径是否小于长方形的长边。"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "C",
+      "result": "448",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/22",
+      "versions": {
+        "ko": {
+          "title": "오른쪽으로 움직이는 높이만 골라 경로 세기",
+          "steps": [
+            "오른쪽으로 가는 각 걸음의 높이는 1부터 4까지야. 한 세로줄에서 위아래 방향을 바꾸면 이미 지난 점을 다시 밟으므로 그 줄에서는 다음 높이까지 한 방향으로만 움직여야 해.",
+            "따라서 시작점과 오른쪽 걸음의 높이 목록으로 경로가 하나 정해져. 오른쪽으로 갈 때마다 새 세로줄에 들어가고, 중간 높이는 양수이므로 이 선택으로 만든 경로는 모두 조건을 만족해.",
+            "오른쪽으로 d번 가면 시작 x좌표가 0부터 4 − d까지 5 − d가지야. 각 걸음의 높이는 네 가지이므로 경로는 (5 − d) × 4ᵈ가지야.",
+            "d = 1, 2, 3, 4의 경우를 더하면 16 + 48 + 128 + 256 = 448이야."
+          ],
+          "check": "시작 x좌표가 1이고 오른쪽 걸음의 높이가 2, 3일 때 경로를 직접 그려 봐."
+        },
+        "en": {
+          "title": "Count paths by the heights of the rightward steps",
+          "steps": [
+            "Each rightward step has height from 1 to 4. In a single column, reversing a vertical move revisits a vertex, so the vertical part must move directly to the next height.",
+            "The starting point and the ordered list of rightward heights therefore determine a unique path. It is valid since every rightward move enters a new column and the intermediate heights remain positive.",
+            "With d rightward steps, the starting x-coordinate is from 0 to 4 − d, giving 5 − d choices. The heights give 4ᵈ choices. There are (5 − d) × 4ᵈ paths for this d.",
+            "For d = 1, 2, 3 and 4 the counts sum to 16 + 48 + 128 + 256 = 448."
+          ],
+          "check": "Draw the path starting at x = 1 with rightward moves at heights 2 and 3."
+        },
+        "zh-Hans": {
+          "title": "按向右走的步子所在的高度计数",
+          "steps": [
+            "每次右移的高度可以是 1 至 4。在同一列中，若竖直移动时改变方向，就会重走格点。因此在这一列只能直接走到下一步所需的高度。",
+            "所以起点和每次右移的高度序列决定唯一的路径。每次右移都会进入新的一列，且中途的高度都为正，因而这样构造的路径都符合要求。",
+            "若一共右移 d 步，起点横坐标可从 0 到 4 − d，共 5 − d 种。每步有四种高度，因此该 d 对应 (5 − d) × 4ᵈ 条路径。",
+            "把 d = 1、2、3、4 的情况相加，得 16 + 48 + 128 + 256 = 448。"
+          ],
+          "check": "从 x = 1 出发，依次在高度 2、3 右移，画出这条路径。"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "D",
+      "result": "22/9",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/23",
+      "versions": {
+        "ko": {
+          "title": "각 면에서 조건을 만족할 확률을 구해 더하기",
+          "steps": [
+            "한 면에는 꼭짓점이 네 개야. 파란 꼭짓점이 하나도 없을 확률은 (2/3)⁴이고, 정확히 하나일 확률은 4 × (1/3) × (2/3)³이야.",
+            "따라서 두 개 이상이 파란색일 확률은 1 − (2/3)⁴ − 4 × (1/3) × (2/3)³ = 11/27이야.",
+            "각 면이 조건을 만족하면 그 면에 1을 세어. 기댓값의 합은 각 면이 1을 얻을 확률을 더한 값이므로 6 × 11/27 = 22/9야."
+          ],
+          "check": "서로 이웃한 두 면이 꼭짓점을 공유해도 기댓값을 더할 수 있는지 생각해 봐."
+        },
+        "en": {
+          "title": "Find the probability for one face and add it over all six",
+          "steps": [
+            "One face has four vertices. The probability of no blue vertices is (2/3)⁴. The probability of exactly one blue vertex is 4 × (1/3) × (2/3)³.",
+            "Thus the probability of at least two blues is 1 − (2/3)⁴ − 4 × (1/3) × (2/3)³ = 11/27.",
+            "Count 1 for every face satisfying the condition. Its expectation is that face’s probability of receiving a 1. Adding the six expectations gives 6 × 11/27 = 22/9."
+          ],
+          "check": "Explain why the expectations can be added even though adjacent faces share vertices."
+        },
+        "zh-Hans": {
+          "title": "求一个面的概率，再对六个面求和",
+          "steps": [
+            "一个面有四个顶点。没有蓝色顶点的概率是 (2/3)⁴，恰有一个蓝色顶点的概率是 4 × (1/3) × (2/3)³。",
+            "所以至少有两个蓝色顶点的概率为 1 − (2/3)⁴ − 4 × (1/3) × (2/3)³ = 11/27。",
+            "每个符合条件的面记 1，其期望就是这个面记 1 的概率。把六个面的期望相加，得到 6 × 11/27 = 22/9。"
+          ],
+          "check": "说明相邻面有公共顶点时，为何仍能把各面的期望相加。"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "C",
+      "result": "(3, 4, 8)",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/24",
+      "versions": {
+        "ko": {
+          "title": "두 수열의 차도 같은 평균 규칙을 따르는지 확인하기",
+          "steps": [
+            "C의 처음 세 항은 A와 B의 대응하는 항보다 각각 커. 직전 세 항의 평균을 내면 이 대소 관계는 계속 유지돼.",
+            "C와 D의 차는 처음 세 항이 −1, 0, 1이야. 평균을 차례로 내면 넷째부터 여섯째까지 0, 1/3, 4/9야.",
+            "C와 E의 차는 처음 세 항이 −1, −1, 2이므로 넷째부터 여섯째까지 0, 1/3, 7/9야. 두 경우 모두 일곱째 차가 양수이고, 그 뒤에는 앞의 양수 세 개를 평균 내므로 계속 양수야.",
+            "따라서 2026번째 항이 가장 큰 선택지는 C의 (3, 4, 8)이야."
+          ],
+          "check": "수열 두 개의 평균을 뺀 값이 왜 각 항의 차를 평균 낸 값과 같은지 식으로 써 봐."
+        },
+        "en": {
+          "title": "Compare the sequences by applying the averaging rule to differences",
+          "steps": [
+            "C begins strictly above both A and B in all three positions. Taking the mean of the previous three terms preserves those strict inequalities.",
+            "The first three differences C minus D are −1, 0 and 1. The next three are 0, 1/3 and 4/9.",
+            "The first three differences C minus E are −1, −1 and 2. The next three are 0, 1/3 and 7/9. In both cases the seventh difference is positive, and every later difference averages three positives.",
+            "Therefore choice C, (3, 4, 8), gives the greatest 2026th term."
+          ],
+          "check": "Show algebraically why the difference of the two averages is the average of the three differences."
+        },
+        "zh-Hans": {
+          "title": "利用差数列仍遵循同一平均规则来比较",
+          "steps": [
+            "C 的前三项分别大于 A 和 B 的对应项。每次取前三项的平均数，严格大于的关系会保持下去。",
+            "C 减 D 的前三项为 −1、0、1。由递推规则算得第四至第六项为 0、1/3、4/9。",
+            "C 减 E 的前三项为 −1、−1、2，接下来三项为 0、1/3、7/9。两种情况下第七项都为正，之后每项都是三个正数的平均数，所以一直为正。",
+            "因此选项 C 的 (3, 4, 8) 得到最大的第 2026 项。"
+          ],
+          "check": "用式子说明两个平均数的差为什么等于对应各项差的平均数。"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "A",
+      "result": "20√3 − 24",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2026B/problem/25",
+      "versions": {
+        "ko": {
+          "title": "같은 각도로 나눈 한 부분에서 들어간 부분의 넓이 빼기",
+          "steps": [
+            "직사각형의 변 길이는 1과 √3이므로 대각선 AC와 긴 변 AD가 이루는 각은 30°야. 카드가 30°씩 돌아가므로 A에서 뻗는 대각선들은 평면을 같은 크기의 12부분으로 나눠.",
+            "A = (0, 0), B = (1, 0), C = (1, √3)으로 두면 다음 카드의 맞은편 꼭짓점 F는 (√3, 1)이야. F를 지나는 윗변의 식은 x + √3 y = 2√3이므로 x = 1인 변과 H = (1, 2 − 1/√3)에서 만나.",
+            "AF와 AC 사이에 들어오는 카드는 이 두 장과 첫 카드를 반시계 방향으로 30° 돌린 한 장이야. 그 한 장의 짧은 변과 반직선의 각은 최대 30°이므로 카드에 속한 길이는 1 ÷ cos 30° = 2/√3 이하야. F가 있는 카드에서는 길이 √3인 점의 긴 변·짧은 변 방향 성분이 각각 √3 이하와 1 이하라 그 점까지 닿아. 바깥 경계는 F–H–C야.",
+            "삼각형 AFC는 두 변이 2이고 끼인각이 30°여서 넓이가 1이야. 잘려 나가는 삼각형 FHC의 세로 밑변은 4/√3 − 2이고 가로 높이는 √3 − 1이야.",
+            "한 부분의 넓이는 1 − (4/√3 − 2)(√3 − 1) ÷ 2 = (5√3)/3 − 2야. 열두 부분을 합하면 20√3 − 24야."
+          ],
+          "check": "두 윗변의 교점 H를 그림에 찍고 빠지는 삼각형을 표시해 봐."
+        },
+        "en": {
+          "title": "Subtract the inward notch from one rotational sector",
+          "steps": [
+            "The rectangle sides are 1 and √3, so diagonal AC makes an angle of 30° with the long side AD. The 30° rotations give twelve congruent sectors between successive diagonal rays.",
+            "Set A = (0, 0), B = (1, 0) and C = (1, √3). The next card’s opposite vertex is F = (√3, 1). Its upper edge x + √3 y = 2√3 meets x = 1 at H = (1, 2 − 1/√3).",
+            "Only these two cards and the first card rotated counterclockwise by 30° enter the interior of sector FAC. Each ray makes at most 30° with the third card’s short side, so its reach is at most 1 ÷ cos 30° = 2/√3. On the card through F, the point at distance √3 has projections at most 1 and √3 along the short and long sides respectively, so that card reaches farther. The boundary is therefore F–H–C.",
+            "Triangle AFC has sides AF = AC = 2 with included angle 30°, giving area 1. The missing triangle FHC has vertical base 4/√3 − 2 and horizontal height √3 − 1.",
+            "One sector has area 1 − (4/√3 − 2)(√3 − 1) ÷ 2 = (5√3)/3 − 2. Multiplying by twelve gives 20√3 − 24."
+          ],
+          "check": "Mark the intersection H and shade the triangle to be subtracted."
+        },
+        "zh-Hans": {
+          "title": "从一个旋转扇区的三角形中减去凹口",
+          "steps": [
+            "长方形边长为 1 和 √3，所以对角线 AC 与长边 AD 的夹角为 30°。每次转动 30° 后，相邻对角线射线把平面分成 12 个全等区域。",
+            "取 A = (0, 0)、B = (1, 0)、C = (1, √3)。下一张卡片的对角顶点是 F = (√3, 1)。它的上边所在直线 x + √3 y = 2√3 与 x = 1 相交于 H = (1, 2 − 1/√3)。",
+            "只有这两张卡片以及把第一张逆时针转 30° 的卡片进入 FAC 所在扇区内部。射线与第三张短边的夹角不超过 30°，所以该卡片沿射线最远达到 1 ÷ cos 30° = 2/√3。沿同一射线取距离为 √3 的点，它在 F 所在卡片的短边、长边方向上的投影长度分别不超过 1、√3，故该点在这张卡片内。因此边界为 F–H–C。",
+            "三角形 AFC 的两边 AF、AC 长 2，夹角 30°，面积为 1。要减去的三角形 FHC 的竖直底长 4/√3 − 2，水平高为 √3 − 1。",
+            "每部分面积为 1 − (4/√3 − 2)(√3 − 1) ÷ 2 = (5√3)/3 − 2。乘以 12 得 20√3 − 24。"
+          ],
+          "check": "标出两条边的交点 H，并给需要减去的三角形涂色。"
+        }
+      }
+    }
+  ]
+}
