@@ -447,6 +447,7 @@
 
 /* Admission calendar and imminent tests share the promo page's warm paper accents. */
 .home-quick-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; }
+.selection-promo .home-quick-links .home-application { min-height: 44px; padding-inline: 16px; font-size: 14px; }
 .selection-promo .home-quick-links button {
   min-height: 44px; padding: 0 16px; border: 1px solid #585550; border-radius: 8px;
   background: transparent; color: #f6f3eb; font: inherit; font-size: 14px; font-weight: 650;
