@@ -77,6 +77,28 @@ test('소단원에 중복 기재된 풀이 유형은 교과 소단원 아래 그
   assert.equal(pathFor({...elementary,detailType:'조건에 맞는 배열의 경우의 수'}).major,'');
 });
 
+test('원문에서 확인한 단원과 유형은 같은 시험 판본의 문항에만 적용한다', () => {
+  const { pathFor, curriculum } = sandbox.HIGHSELECT_DIAGNOSTIC_GUIDES;
+  const sh = { id:'sh-selection-r03', version:'sh-selection-r03-reviewed-ox-20261105-3f3bb5142a16' };
+  const item = { number:25, state:'wrong', gradeBand:'중2', majorUnit:'삼각형의 성질',
+    detailType:'중선·내심·무게중심과 넓이' };
+  const path = pathFor(item,sh);
+  assert.deepEqual([path.term,path.major,path.minor,path.status], [
+    '중2 2학기','도형의 닮음과 피타고라스 정리','삼각형의 무게중심','mapped'
+  ]);
+  assert.equal(curriculum([item],sh).unit[0].minor,'삼각형의 무게중심');
+  assert.equal(pathFor(item,{...sh,version:'other-edition'}).major,'');
+  assert.equal(pathFor(item,{...sh,id:'another-exam'}).major,'');
+  assert.equal(pathFor({...item,number:24},sh).major,'');
+
+  const dg = { id:'dg-pre-high1-r03', version:'dg-pre-high1-r03-release1-b91b7d466c02-ed9c26f1afda' };
+  assert.equal(pathFor({number:1,detailType:'다항식의 연산'},dg).type,'곱셈공식으로 식을 정리한 뒤 대입하기');
+  const circle = pathFor({number:20,detailType:'원의 방정식'},dg);
+  assert.deepEqual([circle.term,circle.major,circle.minor,circle.type], [
+    '고1 2학기 · 공통수학2','도형의 방정식','원의 방정식','세 점을 지나는 원의 중심과 반지름 구하기'
+  ]);
+});
+
 test('a Hwangso equation is coached as an equation even when the broad domain includes probability', () => {
   const report={
     exam:{id:'sh-selection-r01'},gradingMethod:'self-reported',total:1,correctCount:0,wrongCount:1,blankCount:0,
