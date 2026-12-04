@@ -54,6 +54,22 @@
   const head=el('header','sb-head'), layout=el('div','sb-layout'), nav=el('nav','sb-nav'), screen=el('section','sb-sheet'), foot=el('footer','sb-foot');
   screen.tabIndex=-1;layout.append(nav,screen);dlg.append(head,layout,foot);
   function practice(){return index.practice(current,no);}
+  // Where the solution would resume after practice (also used to keep deep links consistent).
+  function solutionContext(){return id?stage>0:workedOpen;}
+  // True while the problem panel's drawn figure carries the one practice button. Then the footer does not repeat it.
+  let figureCta=false;
+  // One button in its own row on top of the drawing (top right), outside `.sb-visual` which renderers replace.
+  function addFigureTwin(fig){
+    const exercise=practice();
+    if(!exercise||view==='twin'||inNotebook||!fig.querySelector('.sb-visual svg'))return;
+    const row=el('div','sb-figure-action');
+    row.append(button('twin',t(exercise.direct?'similar':'conceptPractice'),'sb-figure-twin'));
+    fig.prepend(row);figureCta=true;
+  }
+  function syncFoot(){
+    if(!dlg.open||inNotebook||view==='twin'||running(current))return;
+    if(!!foot.querySelector('[data-sb=twin]')!==!figureCta)drawFoot();
+  }
   const player=window.GFIELDProcessPlayer;
   function motion(){
     // Live lookup: a later annual bundle may replace (or clone) the year's map after this script ran.
@@ -133,6 +149,7 @@
     if(!motion()||inNotebook||view==='twin'||running(current))return;
     if(!hasMotion())player.clear();const old=screen.querySelector('.sb-problem');if(old)old.replaceWith(problemPanel());
     dlg.dataset.motion=String(hasMotion());
+    syncFoot();
   }
   function keepStepInView(){
     if(!hasMotion())return;
@@ -147,7 +164,7 @@
   function stop(){clearTimeout(timer);timer=null;}
   function reset(){stop();player?.clear();workedOpen=false;workedStep=1;answerOpen=false;drawNew=false;showOriginal=false;stage=0;view='';draft=verdict=practiceDraft=practiceVerdict='';practiceHint=practiceWork=false;mobileList=false;saveError=false;screen.scrollTop=0;}
   function urlLink(_ignored,replace=false){
-    const u=new URL(location.href);for(const [k,v] of Object.entries({board:'review',program:current.program,year:current.year,form:current.form,number:no,locale:lang,notebook:inNotebook?'1':'',practice:!inNotebook&&view==='twin'?'1':'',explain:!inNotebook&&view!=='twin'&&(view==='walk'||workedOpen)?'1':''}))if(v==='')u.searchParams.delete(k);else u.searchParams.set(k,v);
+    const u=new URL(location.href);for(const [k,v] of Object.entries({board:'review',program:current.program,year:current.year,form:current.form,number:no,locale:lang,notebook:inNotebook?'1':'',practice:!inNotebook&&view==='twin'?'1':'',explain:!inNotebook&&(view==='twin'?solutionContext():(view==='walk'||workedOpen))?'1':''}))if(v==='')u.searchParams.delete(k);else u.searchParams.set(k,v);
     if(u.href!==location.href)history[replace?'replaceState':'pushState']({...history.state,sbOpen:replace?!!history.state?.sbOpen:true},'',u);
   }
   function running(p){
@@ -156,7 +173,8 @@
   function loadInfo(){const token=++session;info=null;if(id)return;
     index.item(current,no,lang).then(row=>{if(token!==session||!dlg.open)return;info=row;
       if(inNotebook||view==='twin')return;
-      const area=screen.querySelector('.sb-local-steps');if(area){fillInfo(area);const svg=screen.querySelector('.sb-motion svg');if(svg&&info?.steps?.[workedStep-1])svg.setAttribute('aria-label',info.steps[workedStep-1]);}});
+      const area=screen.querySelector('.sb-local-steps');if(area){fillInfo(area);const svg=screen.querySelector('.sb-motion svg');if(svg&&info?.steps?.[workedStep-1])svg.setAttribute('aria-label',info.steps[workedStep-1]);}
+      syncFoot();});
   }
   function openBoard(data,updateUrl,replace=false){
     const sel=scenes[data?.id]||data||{}, selected=index?.lookup(sel.program,Number(sel.year),sel.form||'');
@@ -164,7 +182,7 @@
     const n=Number(sel.number||1);if(!Number.isInteger(n)||n<1||n>selected.count)return;
     if(!dlg.open)opener=document.activeElement;
     current=selected;no=n;id=sceneIds.find(k=>scenes[k].program===current.program&&scenes[k].year===current.year&&scenes[k].form===current.form&&scenes[k].number===n)||'';
-    lang=langs.includes(data.lang)?data.lang:'ko';inNotebook=data.notebook===true;fromNotebook=!!data.fromNotebook;reset();if(data.practice&&practice())view='twin';else if(data.explain&&!inNotebook){if(id){view='walk';stage=1;}else workedOpen=true;}if(!running(current))loadInfo();
+    lang=langs.includes(data.lang)?data.lang:'ko';inNotebook=data.notebook===true;fromNotebook=!!data.fromNotebook;reset();if(data.explain&&!inNotebook){if(id){view=data.practice&&practice()?'twin':'walk';stage=1;}else{workedOpen=true;if(data.practice&&practice())view='twin';}}else if(data.practice&&practice())view='twin';if(!running(current))loadInfo();
     window.dispatchEvent(new CustomEvent('study-board-question',{detail:{program:current.program,year:current.year,form:current.form,number:no,lang}}));
     if(updateUrl)urlLink(null,replace);
     draw();if(!dlg.open)dlg.showModal();document.documentElement.classList.add('sb-open');screen.focus({preventScroll:true});
@@ -217,6 +235,7 @@
     const result=isPractice?practiceVerdict:verdict;const msg=el('p','sb-verdict',result?t(result):'');msg.dataset.status=result;msg.setAttribute('role','status');form.append(msg);parent.append(form);
   }
   function problemPanel(){
+    figureCta=false;
     const x=s(),pane=el('article','sb-problem'),leftHead=el('div','sb-question-info');
     leftHead.append(el('span','sb-paper-name',x.year+' '+paper(x)),el('span','sb-printed-no',qno(x.number)));
     pane.append(leftHead);
@@ -231,8 +250,8 @@
         statement.append(paragraph);
         pane.append(statement);
       }
-      pane.append(motionFigure(workedStep,info?.steps?.[workedStep-1]||qno(no)),
-        button('animationOriginal',t('show'),'sb-original-source'));return pane;
+      const fig=motionFigure(workedStep,info?.steps?.[workedStep-1]||qno(no));addFigureTwin(fig);
+      pane.append(fig,button('animationOriginal',t('show'),'sb-original-source'));return pane;
     }
     if(!id||showOriginal){
       const original=el('div','sb-original-host');pane.append(el('h2','sb-question-title',t('originalEnglish')),original);
@@ -243,11 +262,12 @@
     }
     pane.append(el('h2','sb-question-title',l(x.title)));
     if(hasMotion()){
-      pane.append(motionFigure(stage,l(x.steps[stage-1].line)),button('sourceSwap',t('show'),'sb-original-source'));return pane;
+      const fig=motionFigure(stage,l(x.steps[stage-1].line));addFigureTwin(fig);
+      pane.append(fig,button('sourceSwap',t('show'),'sb-original-source'));return pane;
     }
     const figure=el('figure','sb-figure');const visual=el('div','sb-visual');
     // Scene renderers are local, authored functions. No student input or remote markup enters this SVG.
-    visual.innerHTML=x.draw(view==='walk'?stage:0,langs.indexOf(lang));figure.append(visual);
+    visual.innerHTML=x.draw(view==='walk'?stage:0,langs.indexOf(lang));figure.append(visual);addFigureTwin(figure);
     const caption=el('figcaption','sb-caption');caption.append(el('span','',view==='walk'?qstep(stage,x.steps.length):t('problem')),el('span','sb-watermark','GFIELD'));figure.append(caption);pane.append(figure);
     pane.append(button('sourceSwap',t('openQuestion'),'sb-original-source'));
     return pane;
@@ -299,7 +319,7 @@
     d.append(shownSteps(info.steps,workedStep));
     if(workedStep===count&&answerOpen)showAnswer(d,info);
     d.querySelector('.sb-phase').after(stepButtons(workedStep,count,'workedBack','workedNext'));
-    d.addEventListener('toggle',()=>{if(dlg.open&&d.isConnected&&d.open!==workedOpen){stop();workedOpen=d.open;showOriginal=false;urlLink(null,true);if(motion()){updateProblem();if(workedOpen)screen.scrollTop=0;}}});area.append(d);
+    d.addEventListener('toggle',()=>{if(dlg.open&&d.isConnected&&d.open!==workedOpen){stop();workedOpen=d.open;showOriginal=false;urlLink(null,true);if(motion()){updateProblem();if(workedOpen)screen.scrollTop=0;}syncFoot();}});area.append(d);
   }else if(info)area.append(el('small','sb-muted',t('noBoard')));}
   function explainer(){
     const pane=el('aside','sb-explain');pane.setAttribute('aria-label',t('solution'));answers(pane);
@@ -341,15 +361,18 @@
       row.append(title,label,memo,msg,act);pane.append(row);
     }return pane;
   }
-  function draw(){const locked=running(current);if(!hasMotion()||locked)player?.clear();dlg.dataset.motion=String(!locked&&hasMotion());if(locked){stop();dlg.lang=lang;dlg.dataset.view='locked';dlg.dataset.mobileList='false';header();nav.replaceChildren();screen.replaceChildren();foot.replaceChildren();const block=el('article','sb-practice');block.append(el('h2','',longPaper()),el('p','',t('running')));const a=el('a','sb-original-source',t('resume'));a.href=index.paperHref(current,lang,no).split('#')[0];block.append(a);screen.append(block);return;}dlg.lang=lang;dlg.dataset.view=inNotebook?'notes':view;dlg.dataset.mobileList=String(mobileList);header();navigation();screen.replaceChildren();
+  function draw(){figureCta=false;const locked=running(current);if(!hasMotion()||locked)player?.clear();dlg.dataset.motion=String(!locked&&hasMotion());if(locked){stop();dlg.lang=lang;dlg.dataset.view='locked';dlg.dataset.mobileList='false';header();nav.replaceChildren();screen.replaceChildren();foot.replaceChildren();const block=el('article','sb-practice');block.append(el('h2','',longPaper()),el('p','',t('running')));const a=el('a','sb-original-source',t('resume'));a.href=index.paperHref(current,lang,no).split('#')[0];block.append(a);screen.append(block);return;}dlg.lang=lang;dlg.dataset.view=inNotebook?'notes':view;dlg.dataset.mobileList=String(mobileList);header();navigation();screen.replaceChildren();
     const mob=button('mobileList',t('list'),'sb-list-toggle','list');const mini=el('div','sb-mobile-nav');mini.append(mob);if(view==='walk'&&!inNotebook)mini.append(button('showProblem',t('show'),'sb-list-toggle','idea'));screen.append(mini);
     if(inNotebook)screen.append(notePanel());else if(view==='twin')screen.append(twinPanel());else{const grid=el('div','sb-columns');grid.append(problemPanel(),explainer());screen.append(grid);}
+    drawFoot();
+  }
+  function drawFoot(){
     foot.replaceChildren();if(inNotebook){const back=button('again',t('show'),'sb-return','prev');foot.append(back);return;}
     const prev=button('prevQ',t('prevQ'),'sb-prevQ','prev');prev.disabled=no<=1;const next=button('nextQ',t('nextQ'),'sb-nextQ');next.append(glyph(icons.next));next.disabled=no>=current.count;
     const flags=el('div','sb-flags');flags.setAttribute('role','group');flags.setAttribute('aria-label',t('marks'));
     const included=notes.get(current,no);
     const store=button(included?'notebook':'add',t(included?'added':'add'),'',included?'ok':'note');if(included)store.dataset.saved='true';
-    flags.append(store);if(view!=='twin'){const exercise=practice();const dr=button('twin',t(exercise?(exercise.direct?'practiceAction':'conceptPractice'):'unpaired'),exercise?'sb-primary':'');dr.disabled=!exercise;flags.append(dr);}
+    flags.append(store);if(view!=='twin'&&!figureCta){const exercise=practice();const dr=button('twin',t(exercise?(exercise.direct?'practiceAction':'conceptPractice'):'unpaired'),exercise?'sb-primary':'');dr.disabled=!exercise;flags.append(dr);}
     else if(view==='twin'&&fromNotebook)flags.append(button('notebook',t('previousNotebook'),''));
     if(saveError)flags.append(el('span','',t('failed')));
     foot.append(prev,flags,next);
@@ -447,6 +470,8 @@
     if(['walk','twin','original','hint','idea','showProblem'].includes(k))urlLink(null,true);
     refresh(k==='twin'?'original':k==='original'?'twin':k);
     if((k==='walk'||k==='showProblem')&&matchMedia('(max-width: 760px)').matches)screen.scrollTop=0;
+    // Practice opens with its return control in view; returning shows the figure's practice button again, same problem and step.
+    if(k==='twin'||k==='original'){if(k==='twin')screen.scrollTop=0;const f=document.activeElement;if(f&&f!==document.body&&dlg.contains(f))f.scrollIntoView({block:'nearest',inline:'nearest'});}
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer){stop();if(dlg.open)draw();}});
   fromUrl();

@@ -226,6 +226,10 @@ html.sb-open { overflow:hidden; }
 .gf-study-board .sb-nav-notes {margin-top:10px;padding:10px 0;}
 .gf-study-board:is([data-view=walk],[data-motion=true]) .sb-visual>svg {max-height:max(150px,calc(100dvh - 140px));}
 }
+/* Figure practice button: its own row above the drawing, top right, never over strokes. */
+.sb-figure-action {display:flex;justify-content:flex-end;margin:0 0 6px;}
+.gf-study-board .sb-figure-twin {min-height:44px;min-width:44px;max-width:100%;padding:8px 14px;font-size:14px;line-height:1.3;text-align:center;color:var(--blue);border-color:#9fb3d6;background:#fff;}
+.gf-study-board .sb-figure-twin:hover:not(:disabled) {background:#eef3ff;color:#1c469a;}
 @container (max-width:405px){
   .sb-motion-controls {gap:6px;}
   .gf-study-board .sb-motion-replay {min-width:44px;padding-inline:8px;}
