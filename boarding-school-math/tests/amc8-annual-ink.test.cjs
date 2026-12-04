@@ -397,6 +397,61 @@ test('ink-annual separates distinct equations in a math row but leaves continuat
   assert.equal(q19.size, unseparated.size);
 });
 
+// ---------- annual renderer: Unicode vulgar fractions become real tuples (pure Node, ink writer captured) ----------
+test('ink-annual writes vulgar fractions as stacked tuples in labels and math rows, not in localized prose', () => {
+  const vm = require('node:vm');
+  const calls = [];
+  const win = { GFIELDInk2023: { write: (x, y, parts, q, o) => { calls.push({ x, y, parts: JSON.parse(JSON.stringify(parts)), size: o.size }); return '<path d="M0 0L1 1"/>'; } } };
+  win.window = win;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'prototypes', 'ink-annual.js'), 'utf8'), win);
+  const reg = (no, base, math) => win.GFIELDAnnualInk.add(2024, no, { prompt: ['a', 'b', 'c'], base, steps: [{ marks: [['r', 10, 10, 20, 20]], math }] });
+  // Numeric diagram label: one tuple at the authored marker position, same size as the equivalent explicit tuple.
+  const labelCalls = (no, label, x = 100, y = 60) => {
+    const render = reg(no, [['t', x, y, label, 17, '#344b60']], ['1']);
+    assert.ok(render, 'registered');
+    calls.length = 0;
+    const out = render.base(0);
+    assert.equal(calls.length, 1, 'one pen-written label');
+    assert.ok(!/[½¼⅓]/.test(out), 'no vulgar glyph survives in the markup');
+    return calls[0];
+  };
+  const q = labelCalls(1, '¼');
+  assert.deepEqual(q.parts, [['1', '4']]);
+  assert.equal(q.x, 100);
+  assert.equal(q.y, 60);
+  assert.equal(q.size, 17);
+  assert.deepEqual(labelCalls(2, '⅓ AB').parts, [['1', '3'], ' AB']);
+  // A label near the edge is normalized the same way (marker x/size come from the same fit path).
+  const edge = labelCalls(3, '¼', 30, 60), edgeExplicit = (() => { const r = win.GFIELDAnnualInk.add(2024, 4, { prompt: ['a', 'b', 'c'], base: [['t', 30, 60, '¼', 17]], steps: [{ marks: [['r', 10, 10, 20, 20]], math: ['1'] }] }); calls.length = 0; r.base(0); return calls[0]; })();
+  assert.deepEqual(edge.parts, edgeExplicit.parts);
+  // Localized prose keeps ½ as text, drawn as one UI-font run and never pen-written.
+  const prose = reg(5, [['t', 100, 60, ['절반 ½', 'half ½', '一半 ½'], 17]], ['1']);
+  calls.length = 0;
+  const html = prose.base(1);
+  assert.equal(calls.length, 0, 'localized prose is not pen-written');
+  assert.ok(html.includes('half ½'), 'prose keeps the glyph');
+
+  const rowFor = (no, math) => {
+    const render = reg(no, [['r', 10, 10, 20, 20]], math);
+    assert.ok(render, 'registered');
+    calls.length = 0;
+    render(1, 1, 0);
+    assert.equal(calls.length, 1, 'one handwritten row');
+    return calls[0];
+  };
+  const m19 = rowFor(6, ['BE=½BD ⇒ BF=FG']);
+  assert.deepEqual(m19.parts, ['BE=', ['1', '2'], 'BD ⇒ BF=FG']);
+  assert.equal(m19.x, 250);
+  // Adjacent variable stays a separate plain token right next to the tuple.
+  const adj = rowFor(7, ['x=½y']);
+  assert.deepEqual(adj.parts, ['x=', ['1', '2'], 'y']);
+  assert.equal(adj.size, rowFor(8, ['x=', ['1', '2'], 'y']).size, 'same fit as the authored tuple row');
+  assert.deepEqual(rowFor(9, ['½x + ¼']).parts, [['1', '2'], 'x + ', ['1', '4']]);
+  // Explicit tuples and separateEquations still behave: unicode inside a plain part does not block the separator.
+  assert.deepEqual(rowFor(10, ['x = ', ['1', '3'], ' = 0.33']).parts, ['x = ', ['1', '3'], ' = 0.33']);
+  assert.deepEqual(rowFor(11, ['5x = 2 − x', 'x = ⅓']).parts, ['5x = 2 − x, ', 'x = ', ['1', '3']]);
+});
+
 // ---------- standalone study desk (one item / locale) ----------
 function studyEntry(year, locale, n) {
   const tpl = process.env.GFIELD_INK_STUDY_URL;

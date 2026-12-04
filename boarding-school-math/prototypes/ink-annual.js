@@ -54,6 +54,23 @@
   const partUnits = part => Array.isArray(part) ? Math.max(rowUnits(part[0]), rowUnits(part[1])) + 4 : rowUnits(part);
   const fitSize = (units, size, maxWidth, min) => units > 0 ? Math.max(min, Math.min(size, maxWidth * 15 / units)) : size;
 
+  // ---------- Unicode vulgar fractions -> real [numerator, denominator] tuples ----------
+  // Applied only to nonlocalized handwriting (string diagram labels and math rows) before width fitting and rendering;
+  // explicit tuples pass through untouched and localized prose labels never come here.
+  const VULGAR = {'½': ['1', '2'], '⅓': ['1', '3'], '⅔': ['2', '3'], '¼': ['1', '4'], '¾': ['3', '4'], '⅕': ['1', '5'], '⅖': ['2', '5'], '⅗': ['3', '5'], '⅘': ['4', '5'],
+    '⅙': ['1', '6'], '⅚': ['5', '6'], '⅐': ['1', '7'], '⅛': ['1', '8'], '⅜': ['3', '8'], '⅝': ['5', '8'], '⅞': ['7', '8'], '⅑': ['1', '9'], '⅒': ['1', '10']};
+  const splitFractions = text => {
+    const out = [];
+    let buf = '';
+    for (const ch of text) {
+      const f = VULGAR[ch];
+      if (f) { if (buf) { out.push(buf); buf = ''; } out.push([f[0], f[1]]); } else buf += ch;
+    }
+    if (buf) out.push(buf);
+    return out;
+  };
+  const normalizeFractions = parts => parts.flatMap(part => typeof part === 'string' ? splitFractions(part) : [part]);
+
   // ---------- handwriting through the standalone 2023 helper (typeset fallback if it is unavailable) ----------
   function hand(x, y, parts, p, size, ink) {
     const q = unit(p);
@@ -62,7 +79,7 @@
       const helper = window.GFIELDInk2023 && window.GFIELDInk2023.write;
       if (typeof helper === 'function') return String(helper(r2(x), r2(y), parts, q, {size, color: ink}) || '');
     } catch (error) { warn('handwriting failed', error); }
-    const text = parts.map(part => Array.isArray(part) ? part.join(' ') : part).join('');
+    const text = parts.map(part => Array.isArray(part) ? part.join('/') : part).join('');
     return '<text class="ink-annual-text" aria-hidden="true" x="' + r2(x) + '" y="' + r2(y + size * .3) + '" font-size="' + r2(size) + '" text-anchor="middle" fill="' + esc(ink) +
       '" fill-opacity="' + r2(q) + '" font-family="sans-serif">' + esc(text) + '</text>';
   }
@@ -125,7 +142,8 @@
           '" style="transition:fill-opacity .25s linear" font-family="system-ui,-apple-system,\'Segoe UI\',\'Apple SD Gothic Neo\',\'Noto Sans KR\',\'PingFang SC\',\'Noto Sans SC\',sans-serif"' +
           (tooWide ? ' textLength="' + r2(half * 2) + '" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(text) + '</text>';
       }
-      return hand(shape.x, shape.y, [text], q, fitSize(rowUnits(text), shape.size, half * 2, 8), shape.color);
+      const parts = normalizeFractions([text]);
+      return hand(shape.x, shape.y, parts, q, fitSize(parts.reduce((sum, part) => sum + partUnits(part), 0), shape.size, half * 2, 8), shape.color);
     }
     const filled = shape.fill !== 'none';
     return '<path class="ink-annual-stroke" aria-hidden="true" d="' + esc(shape.d) + '" pathLength="1" fill="' + esc(shape.fill) + '"' + (filled && q < 1 ? ' fill-opacity="' + r2(q) + '"' : '') +
@@ -211,7 +229,7 @@
     const baseShapes = prepareAll(spec.base, BASE_INK, BASE_TEXT);
     const steps = spec.steps.map((raw, i) => {
       const ink = PALETTE[i % PALETTE.length], s = raw && typeof raw === 'object' ? raw : {};
-      const plain = cleanParts(s.math);
+      const plain = normalizeFractions(cleanParts(s.math));
       // sizeUnits measures the authored row (without the injected ', ') so the formula size is unchanged.
       return {ink, marks: prepareAll(s.marks, ink, ink), rows: separateEquations(plain), sizeUnits: plain.reduce((sum, part) => sum + partUnits(part), 0)};
     });
