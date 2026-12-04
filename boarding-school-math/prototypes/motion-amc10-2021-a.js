@@ -215,7 +215,7 @@
     };
     let art=mark('centre-chip-corner-choices',board(105,'RGRBRBGBG',step>=2)+
       board(290,'RBGGRBBGR',step>=3)+
-      note(105,70,locale,'같은 변','Same side','同一边')+note(290,70,locale,'대각선','Diagonal')+
+      note(105,70,locale,'같은 변','Same side','同一边')+note(290,70,locale,'대각선','Diagonal','对角线')+
       label(105,240,'4',C.blue,21)+label(290,240,'2',C.blue,21));
     if(step>=2)art+=mark('same-side-chip-completions',note(105,265,locale,'나머지 두 색은 교환 가능','Swap the other two colours','可互换另两色'));
     if(step>=3)art+=mark('diagonal-chip-completions',note(290,265,locale,'이 경우도 두 가지','Two completions here too','也有两种填法'));

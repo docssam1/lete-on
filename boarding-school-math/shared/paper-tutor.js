@@ -4,9 +4,9 @@
   const dlg = $('paper-tutor'), trigger = $('paper-tutor-open'), nav = $('tutor-list'), board = $('tutor-board');
   if (!dlg || !trigger) return;
   const strings = {
-    ko:['질문 도우미','닫기','문항','전체','오답·미응답','기출문제 보기','어디서 시작할까요?','다음 단계','다시 확인할 점','유사문제','질문을 입력하세요','질문하기','이 문항의 힌트, 풀이 단계, 유사문제에 답할 수 있어요. 아래에서 하나를 골라 보세요.','내 답','정답 확인','답을 입력하세요.','맞았어요.','다시 풀어 보세요.','다시 풀기','힌트','풀이 보기','연습 완료','오답','미응답','풀이 단계','정답','다음 문항','내가 고른 이유','이 문제에서 궁금한 점','처음부터 보기','기출 복습','지필드 연습문제','연습 기록은 기출 점수에 포함되지 않아요.','이유 선택 안 함','개념','풀이 방법','계산','조건 읽기','시간 부족','건너뜀','시작 못 함','취소','문항 목록'],
-    en:['Question helper','Close','Question','All','Incorrect or blank','Open original problem','How do I start?','Next step','What should I check?','Similar problem','Enter your question','Ask','I can help with a hint, a worked step or a similar problem for this question. Choose one below.','My answer','Check answer','Enter an answer.','Correct.','Try again.','Try again','Hint','Show solution','Practice complete','Incorrect','Unanswered','Worked step','Answer','Next question','Reason I selected','Ask about this problem','Start over','Past-paper review','GFIELD practice','Practice is recorded separately from your contest score.','No reason selected','Concept','Approach','Calculation','Reading the conditions','Time','Skipped','Could not start','Cancel','Question list'],
-    'zh-Hans':['解题小帮手','关闭','题目','全部','错题与未答题','查看原题','从哪里开始？','下一步','该检查什么？','同类题','输入你的问题','提问','可以就本题查看提示、分步解答或同类题。请从下方选择。','我的答案','核对答案','请输入答案。','答对了。','再试一次。','再做一次','提示','查看解答','练习已完成','答错','未作答','解题步骤','答案','下一题','我选的原因','关于这道题，我想问','从头开始','历届试题复习','GFIELD 练习题','练习记录与竞赛成绩分开保存。','未选原因','概念','解法','计算','阅读条件','时间不足','跳过','不知如何开始','取消','题目列表']
+    ko:['질문 도우미','닫기','문항','전체','오답·미응답','기출문제 보기','어디서 시작할까요?','다음 단계','다시 확인할 점','유사문제','질문을 입력하세요','질문하기','이 문항의 힌트, 풀이 단계, 유사문제에 답할 수 있어요. 아래에서 하나를 골라 보세요.','내 답','정답 확인','답을 입력하세요.','맞았어요.','다시 풀어 보세요.','다시 풀기','힌트','풀이 보기','연습 완료','오답','미응답','풀이 단계','정답','다음 문항','내가 고른 이유','이 문제에서 궁금한 점','처음부터 보기','기출 복습','지필드 연습문제','연습 기록은 기출 점수에 포함되지 않아요.','이유 선택 안 함','개념','풀이 방법','계산','조건 읽기','시간 부족','건너뜀','시작 못 함','취소','문항 목록','이전 단계','먼저 볼 곳','문항 그림과 풀이 표시','이 문항은 준비된 그림 풀이가 없어 글 풀이로 안내해요.','이어서 보기','일시정지','학습 데스크에서 그림 풀이 보기','원문 문제','그림 판서 풀이','단계','시작하기','자세한 원문 풀이','앞에서 본 단계','이 문제에 대해 질문하기','준비된 이 문항의 풀이 단계에서만 찾아 답해요. 외부 AI나 인터넷은 쓰지 않아요.','이 단계의 그림을 불러오지 못했어요. 글 설명을 따라가 보세요.','더 보기','내 답과 정답','위의 현재 설명을 확인하세요.'],
+    en:['Question helper','Close','Question','All','Incorrect or blank','Open original problem','How do I start?','Next step','What should I check?','Similar problem','Enter your question','Ask','I can help with a hint, a worked step or a similar problem for this question. Choose one below.','My answer','Check answer','Enter an answer.','Correct.','Try again.','Try again','Hint','Show solution','Practice complete','Incorrect','Unanswered','Worked step','Answer','Next question','Reason I selected','Ask about this problem','Start over','Past-paper review','GFIELD practice','Practice is recorded separately from your contest score.','No reason selected','Concept','Approach','Calculation','Reading the conditions','Time','Skipped','Could not start','Cancel','Question list','Previous step','Where to look','Question figure and annotation','No prepared figure is available for this question, so the explanation is text only.','Continue','Pause','Open the figure walkthrough on the study desk','Original question','Worked on the board','Step','Begin','Full authored step','Earlier steps','Ask about this problem','Answers come only from this question’s prepared steps. No outside AI or internet is used.','The figure for this step could not load. Follow the written explanation.','More','My answer and the key','See the current explanation above.'],
+    'zh-Hans':['解题小帮手','关闭','题目','全部','错题与未答题','查看原题','从哪里开始？','下一步','该检查什么？','同类题','输入你的问题','提问','可以就本题查看提示、分步解答或同类题。请从下方选择。','我的答案','核对答案','请输入答案。','答对了。','再试一次。','再做一次','提示','查看解答','练习已完成','答错','未作答','解题步骤','答案','下一题','我选的原因','关于这道题，我想问','从头开始','历届试题复习','GFIELD 练习题','练习记录与竞赛成绩分开保存。','未选原因','概念','解法','计算','阅读条件','时间不足','跳过','不知如何开始','取消','题目列表','上一步','先看这里','题图与解题标注','本题没有现成的图示，以下为文字解答。','继续播放','暂停','在学习桌查看图示解答','原题','板书图解','步骤','开始','完整原文步骤','前面的步骤','就本题提问','只会在本题已准备好的解题步骤中查找回答，不使用外部 AI 或网络。','这一步的图没能加载，请看文字说明。','更多','我的答案与答案','请查看上方当前说明。']
   };
   const calculatedResult={ko:'풀이 결과',en:'Mathematical result','zh-Hans':'推导结果'};
   const guides={
@@ -51,8 +51,14 @@
     'tangent-line': ['접점에서 반지름을 그으세요. 접선과 반지름이 만든 직각을 표시하세요.', 'Draw the radius to the point of tangency and mark its right angle with the tangent line.', '连接圆心与切点，标出半径与切线的直角。'],
     'median-data': ['수를 크기순으로 놓으세요. 자료가 겹치거나 개수가 바뀌면 가운데 위치부터 다시 확인하세요.', 'Sort the values. When data sets are combined or resized, work out the middle positions again.', '先排序。合并资料或数据量改变时，重新确定中间位置。']
   };
-  const indices = ['title','close','q','all','miss','original','start','next','check','practice','askLabel','ask','fallback','my','submit','empty','yes','no','retry','hint','worked','done','wrong','blank','step','answer','nextQ','myReason','about','reset','past','own','separate','none','concept','approach','calculation','reading','time','skipped','could-not-start','cancel','list'];
+  const indices = ['title','close','q','all','miss','original','start','next','check','practice','askLabel','ask','fallback','my','submit','empty','yes','no','retry','hint','worked','done','wrong','blank','step','answer','nextQ','myReason','about','reset','past','own','separate','none','concept','approach','calculation','reading','time','skipped','could-not-start','cancel','list','prev','look','fig','noScene','cont','pause','desk','source','drawScene','stepOf','begin','fullStep','prior','askOpen','limit','noArt','more','answerArea','seeAbove'];
   let pack=null, bank=null, id='', lang='ko', n=1, missedOnly=false, step=0, tab='ask', response='', showHint=false, showWork=false, feedback='', draft='', records={};
+  // Continue-playback state. `animate` asks the next mount to draw the new step; `nonce` makes that mount a fresh player state.
+  let playing=false, timer=0, animate=false, nonce=0, sceneShown=false, listExpanded=false;
+  let originalDraft='',originalFeedback='',answerOpen=false;
+  // Open state of the quiet disclosures (data-fold = ask|answer|more|prior|full). Kept across rerenders, cleared per question.
+  let folds={};
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   const t=k=>strings[lang][indices.indexOf(k)] || k;
   const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
   const button=(action,text)=>{const b=el('button','',text);b.type='button';b.dataset.action=action;return b;};
@@ -75,9 +81,208 @@
     else if(language.startsWith('zh')) e.textContent=(direct?'同类题':'概念练习')+'已答对 '+count+' / '+size+' 道';
     else e.textContent='오답·미응답의 '+(direct?'유사문제':'개념 연습')+' '+size+'개 중 '+count+'개 정답';
   }
-  function resetItem(){step=0;tab='ask';response='';showHint=false;showWork=false;feedback='';draft='';}
-  function open(number=1, fromReport=false){if(!pack?.items[number-1]||locked())return;n=number;missedOnly=fromReport&&evidence().has(n);resetItem();records=restore();render();if(!dlg.open)dlg.showModal();board.focus();}
-  function close(){if(dlg.open)dlg.close();}
+  // Verified scene registries are loaded per paper, on demand, from the same origin.
+  const motionBase=['motion-ink.js','motion-handwriting.js?v=20261204-28','study-process-player.js?v=20261204-1'];
+  const amc8Files={2018:['motion-2018.js'],2019:['motion-2019.js?v=20261204-4'],2020:['motion-2020.js?v=20261204-3'],2022:['motion-2022.js'],2023:['motion-2023-first.js','motion-2023-geometry.js?v=20261204-34','motion-2023-middle.js?v=20261204-33','motion-2023-last.js?v=20261204-35']};
+  const formVersions=Object.fromEntries('amc10-2019-a:24 amc12-2019-a:24 amc10-2019-b:25 amc12-2019-b:25 amc10-2020-a:22 amc12-2020-a:22 amc10-2020-b:23 amc12-2020-b:23 amc10-2021-a:32 amc12-2021-a:20 amc10-2021-b:21 amc12-2021-b:21 amc10-2021-c:18 amc12-2021-c:18 amc10-2021-d:19 amc12-2021-d:19 amc10-2022-a: amc10-2022-b:17 amc12-2022-a:11 amc12-2022-b:17 amc10-2023-a:12 amc10-2023-b:14 amc12-2023-a:13 amc12-2023-b:15 amc10-2024-a:1 amc10-2024-b:9 amc12-2024-a:1 amc12-2024-b:10 amc10-2025-a:26 amc12-2025-a:26 amc10-2025-b:27 amc12-2025-b:27 amc10-2026-a:29 amc12-2026-a:29 amc10-2026-b:30 amc12-2026-b:30'.split(' ').map(s=>s.split(':')));
+  const paperLoads=new Map(),scriptLoads=new Map();let baseLoad=null;
+  function loadScript(src){
+    if(!scriptLoads.has(src))scriptLoads.set(src,new Promise(done=>{
+      const script=document.createElement('script');
+      script.src=new URL('prototypes/'+src,document.baseURI).href;
+      script.async=false;
+      script.onload=script.onerror=()=>done();
+      document.head.append(script);
+    }));
+    return scriptLoads.get(src);
+  }
+  const loadAll=async files=>{for(const f of files)await loadScript(f);};
+  const paperKey=p=>[p.program,p.year,p.form].join(':');
+  function motionFiles(p){
+    if(p.program==='amc8'&&!p.form)return amc8Files[p.year];
+    const form=String(p.form||'').toLowerCase();
+    const suffix=p.year+'-'+form;
+    const key=p.program+'-'+suffix;
+    const fileFor=id=>'motion-'+id+'.js'+(formVersions[id]?'?v=20261204-'+formVersions[id]:'');
+    if(!Object.hasOwn(formVersions,key))return null;
+    // Shared artwork uses the same script order as the standalone study desk.
+    const amc12First=suffix==='2024-a';
+    if(p.program==='amc10'&&amc12First)return [fileFor('amc12-'+suffix),fileFor(key)];
+    if(p.program==='amc12'&&!amc12First)return [fileFor('amc10-'+suffix),fileFor(key)];
+    return [fileFor(key)];
+  }
+  function ensureMotion(p){
+    const files=motionFiles(p),key=paperKey(p);if(!files||paperLoads.has(key))return;
+    baseLoad=baseLoad||(window.GFIELDProcessPlayer?Promise.resolve():loadAll(motionBase));
+    paperLoads.set(key,baseLoad.then(()=>loadAll(files)).then(()=>{paperLoads.set(key,true);if(dlg.open&&pack&&paperKey(pack.paper)===key)render();}));
+  }
+  function registries(p){
+    if(p.program==='amc8'&&!p.form)return [window['GFIELDProcess'+p.year],window['GFIELDProcessCues'+p.year]];
+    const s=p.program.toUpperCase()+p.form+p.year;return [window['GFIELDProcess'+s],window['GFIELDProcessCues'+s]];
+  }
+  // Pairing follows the study desk (study-board.js): a registered renderer for the same program/year/form/number is mounted
+  // at the authored text step of that same item (stage k <-> authored step k). Only the 2023 AMC 8 scripts define cues;
+  // when a cue exists its stage count must equal the authored step count. Otherwise each authored step must render non-empty markup.
+  // Returns {scene, registered}; registered without scene means the pairing could not be verified.
+  function sceneFor(no,stepCount){
+    const none={scene:null,registered:false};
+    if(!pack||paperLoads.get(paperKey(pack.paper))!==true||!window.GFIELDProcessPlayer||!window.GFIELDHandwriting)return none;
+    const [reg,cues]=registries(pack.paper),render=reg?.[no];
+    if(typeof render!=='function')return none;
+    const cue=typeof cues?.[no]==='function'?cues[no]:null,li=Math.max(0,['ko','en','zh-Hans'].indexOf(lang));
+    const miss={scene:null,registered:true};
+    if(!(stepCount>0))return miss;
+    if(cue){
+      let count=0;for(let k=1;k<=8;k++){try{if(!cue(k,0,0))break;count=k;}catch{break;}}
+      if(count!==stepCount)return miss;
+    }
+    for(let k=1;k<=stepCount;k++){
+      try{
+        const out=render(k,1,li);
+        if(typeof out!=='string'||!/<(?:g|path|line|rect|circle|polygon|polyline|text)\b/.test(out)||/\b(?:NaN|undefined)\b/.test(out))return miss;
+      }catch{return miss;}
+    }
+    return {scene:{render,cue},registered:true};
+  }
+  const clearMotion=()=>window.GFIELDProcessPlayer?.clear();
+  // Cancels the Continue timer and (unless pausing) the drawing scene.
+  function stopPlay(clear=true){clearTimeout(timer);timer=0;playing=false;if(clear)clearMotion();}
+  function resetItem(){stopPlay();animate=false;step=0;tab='ask';response='';showHint=false;showWork=false;feedback='';draft='';matchedLine=-1;originalDraft='';originalFeedback='';answerOpen=false;sourceOpen=false;folds={};}
+  function disclosure(name,label){
+    const d=el('details','tutor-fold'),s=el('summary','',label);
+    d.dataset.fold=name;d.open=folds[name]===true;d.append(s);
+    return d;
+  }
+  function figure(scene,stage,item){
+    const li=['ko','en','zh-Hans'].indexOf(lang),fig=el('figure','tutor-figure'),host=el('div','tutor-motion');
+    fig.setAttribute('aria-label',t('fig'));
+    window.GFIELDProcessPlayer.mount(host,{key:'tutor:'+id+':'+item.number+':'+stage+':'+lang+':'+nonce,lang:li,stage,render:scene.render,cue:scene.cue||undefined,drawNew:animate,label:t('fig')+' · '+labelQ(item.number),durationMs:5500});
+    // The player's own controls stay intact but sit in a closed native disclosure instead of directly under the drawing.
+    const controls=host.querySelector('.sb-motion-controls');
+    if(controls){
+      const fold=disclosure('playback',['판서 재생 조절','Playback controls','播放控制'][li]);
+      controls.replaceWith(fold);fold.append(controls);
+    }
+    let text='';if(scene.cue){try{text=String(scene.cue(stage,0,li)||'').trim();}catch{}}
+    fig.append(host);
+    if(text){const look=el('p','tutor-look');look.append(el('strong','',t('look')+' · '));math(look.appendChild(el('span')),text);fig.append(look);}
+    return fig;
+  }
+  // Centre pane. The source host is kept per exact paper/question/language so stepping never re-fetches or re-mounts it.
+  const stageEl=$('tutor-stage'),drawable=/<(?:g|path|line|rect|circle|polygon|polyline|text)\b/;
+  let sourceOpen=false,srcHost=null,srcKey='',srcMounted=false,srcItem=0;
+  function ensureSource(){
+    if(!sourceOpen||!srcHost||srcMounted||!pack)return;
+    srcMounted=true;
+    const api=window.GFIELDStudyOriginalQuestion;
+    if(!api)return;
+    try{Promise.resolve(api.mount(srcHost,pack.paper,srcItem,lang)).catch(()=>{});}catch{}
+  }
+  // Fixed base drawing (step 0): only when the validated renderer provides base(locale). Nothing is invented otherwise.
+  function baseFigure(scene,item){
+    if(typeof scene.render.base!=='function')return null;
+    let out;try{out=scene.render.base(['ko','en','zh-Hans'].indexOf(lang));}catch{return null;}
+    if(typeof out!=='string'||!drawable.test(out)||/\b(?:NaN|undefined)\b/.test(out))return null;
+    const fig=el('figure','tutor-figure'),host=el('div','tutor-motion'),box=el('div','sb-visual');
+    host.dataset.stage='0';fig.setAttribute('aria-label',t('fig'));
+    box.innerHTML=/^\s*<svg\b/i.test(out)?out:'<svg xmlns="http://www.w3.org/2000/svg">'+out+'</svg>';
+    const svg=box.querySelector('svg');if(!svg)return null;
+    svg.setAttribute('viewBox','0 0 500 300');svg.setAttribute('role','img');svg.setAttribute('aria-label',t('fig')+' · '+labelQ(item.number));
+    host.append(box);fig.append(host);return fig;
+  }
+  function drawStage(item,v,visual,found,copy){
+    if(!stageEl)return false;
+    const key=[id,item.number,lang].join(':');
+    if(srcKey!==key){srcKey=key;srcHost=el('div','tutor-source-host');srcMounted=false;}
+    srcItem=item.number;
+    stageEl.replaceChildren();
+    const head=el('div','tutor-stage-head'),heading=el('h3','',v?.title||copy.domains[item.domain]||labelQ(n));heading.id='tutor-topic';
+    const prompt=found?.scene?.render.prompt?.[['ko','en','zh-Hans'].indexOf(lang)];
+    head.append(heading);
+    if(!prompt){
+      const link=el('a','tutor-source',(v?t('original'):copy.reference)+' ↗');
+      link.href=item.sourceUrl;link.target='_blank';link.rel='noopener noreferrer';
+      head.append(link);
+    }
+    const art=el('div','tutor-art');let mounted=false;
+    if(found?.scene){
+      if(visual){art.append(figure(found.scene,visual,item));mounted=true;}
+      else{
+        const base=baseFigure(found.scene,item);
+        if(base)art.append(base);
+        // No base drawing: the single Begin button lives in the step row beside the explanation, not here.
+        else{const empty=el('div','tutor-art-empty');empty.append(el('p','tutor-art-label',t('drawScene')+' · '+t('begin')));art.append(empty);}
+      }
+    }
+    const drawer=el('section','tutor-original'),toggle=button('source',t('source'));
+    toggle.className='tutor-original-toggle';toggle.setAttribute('aria-expanded',String(sourceOpen));toggle.setAttribute('aria-controls','tutor-source-body');
+    const body=el('div','tutor-original-body');body.id='tutor-source-body';body.hidden=!sourceOpen;body.append(srcHost);
+    drawer.append(toggle,body);
+    stageEl.append(head);
+    if(prompt)stageEl.append(math(el('p','tutor-stage-prompt'),prompt));
+    stageEl.append(art,drawer);
+    ensureSource();
+    return mounted;
+  }
+  stageEl?.addEventListener('click',e=>{
+    const b=e.target.closest('button[data-action]');if(!b)return;
+    if(b.dataset.action==='source'){
+      sourceOpen=!sourceOpen;b.setAttribute('aria-expanded',String(sourceOpen));
+      const body=$('tutor-source-body');if(body)body.hidden=!sourceOpen;
+      ensureSource();
+    }else if(b.dataset.action==='drawScene'){
+      act('next',b);(board.querySelector('[data-action="next"]:not(:disabled)')||board).focus();
+    }
+  });
+  function deskLink(item){
+    const p=pack.paper,a=el('a','tutor-desk',t('desk')+' ↗'),q=encodeURIComponent;
+    a.href='./prototypes/study-desk.html?board=review&program='+q(p.program)+'&year='+q(p.year)+'&form='+q(p.form||'')+'&number='+q(item.number)+'&locale='+q(lang)+'&explain=1';
+    a.target='_blank';a.rel='noopener noreferrer';return a;
+  }
+  function originalKey(){
+    if(!pack)return null;
+    const {program,year,form}=pack.paper;
+    const ref=window.GFIELDAMCOriginalAnswerKeyReference?.answerFor(program,year,form,n);
+    return ref?.acceptedAnswers.length?ref:null;
+  }
+  function originalAnswerForm(ref){
+    const form=el('form','tutor-original-answer');form.dataset.originalAnswer='';
+    const label=el('label','',t('my')),input=el('input');
+    input.name='originalAnswer';input.inputMode=ref.answerFormat==='integer'?'numeric':'text';
+    input.maxLength=ref.answerFormat==='integer'?3:1;input.autocomplete='off';input.value=originalDraft;
+    label.append(input);
+    const submit=button('originalAnswer',t('submit'));submit.type='submit';
+    form.append(label,submit);
+    if(originalFeedback){
+      const message=el('p','tutor-feedback',t(originalFeedback));message.setAttribute('role','status');form.append(message);
+    }
+    return form;
+  }
+  const solution=()=>pack?.items[n-1]?.versions?.[lang];
+  function stepForward(v){step=Math.min(step+1,v.steps.length);response='steps';animate=true;nonce++;}
+  function schedule(v){
+    const ms=Math.max(1800,Math.min(14000,Array.from(v.steps[step-1]).length*(lang==='en'?45:70)));
+    timer=setTimeout(tick,ms+(sceneShown&&!reducedMotion.matches?850:0));
+  }
+  function tick(){
+    timer=0;const v=solution();
+    if(!playing||!dlg.open||locked()||document.hidden||!v){stopPlay(false);if(dlg.open&&pack&&!locked())render();return;}
+    const had=board.contains(document.activeElement)?document.activeElement.dataset.action:'';
+    stepForward(v);
+    playing=step<v.steps.length;
+    render();
+    if(playing)schedule(v);
+    if(had)(board.querySelector('[data-action="'+had+'"]:not(:disabled)')||board.querySelector('[data-action="prev"]:not(:disabled)')||board).focus();
+  }
+  function focusProblem(){
+    stageEl.focus({preventScroll:true});
+    dlg.querySelector('.tutor-layout').scrollTop=0;
+    stageEl.scrollTop=0;
+    board.scrollTop=0;
+  }
+  function open(number=1, fromReport=false){if(!pack?.items[number-1]||locked())return;n=number;missedOnly=fromReport&&evidence().has(n);listExpanded=false;resetItem();records=restore();render();if(!dlg.open)dlg.showModal();focusProblem();}
+  function close(){stopPlay();if(dlg.open)dlg.close();}
+  dlg.addEventListener('close',()=>{stopPlay();dlg.dataset.art='false';});
   function sync(paper, authored, pref) {
     const current = locked() ? null : window.GFIELDPaperReviewStudy?.paperFor(paper);
     const directPractice = current && window.GFIELDAMC8ReviewPractice?.forPaper(paper.program, paper.year, paper.form);
@@ -87,10 +292,14 @@
     if (nextId !== id) languageOverride = null;
     const nextLang = languageOverride || (pref?.startsWith('en') ? 'en' : pref?.startsWith('zh') ? 'zh-Hans' : 'ko');
     const changed = nextPack !== pack || nextLang !== lang;
+    if (nextLang !== lang) stopPlay();
+    if (nextPack) ensureMotion(paper); else stopPlay();
     if (nextId !== id) {
       close();
       nav.replaceChildren();
       board.replaceChildren();
+      stageEl?.replaceChildren();
+      stageEl?.replaceChildren();srcHost=null;srcKey='';srcMounted=false;sourceOpen=false;
       id = nextId;
       records = id ? restore() : {};
       resetItem();
@@ -120,6 +329,13 @@
   }
   function drawNav(rows){
     nav.replaceChildren();nav.setAttribute('aria-label',t('list'));
+    nav.dataset.expanded=String(listExpanded);
+    const toggle=button('list',t('list')+' · '+labelQ(n));
+    toggle.className='tutor-list-toggle';
+    toggle.setAttribute('aria-expanded',String(listExpanded));
+    toggle.setAttribute('aria-controls','tutor-list-panel');
+    const panel=el('div');
+    panel.id='tutor-list-panel';
     const filters=el('div','tutor-filters');
     for(const [action,text,pressed] of [['all',t('all'),!missedOnly],['miss',t('miss')+' '+rows.size,missedOnly]]){
       const b=button(action,text);b.setAttribute('aria-pressed',String(pressed));if(action==='miss')b.disabled=!rows.size;filters.append(b);
@@ -127,7 +343,8 @@
     const grid=el('div','tutor-numbers');
     for(const no of numbers(rows)){const b=button('pick',String(no));b.dataset.number=no;b.setAttribute('aria-current',no===n?'true':'false');
       const marks=[labelQ(no)];if(rows.has(no)){b.dataset.status=rows.get(no).reviewStatus;marks.push(t(b.dataset.status));}if(records[no]===true){b.dataset.done='true';marks.push(t('done'));}b.setAttribute('aria-label',marks.join(' · '));b.title=marks.join(' · ');grid.append(b);}
-    nav.append(filters,grid);
+    panel.append(filters,grid);
+    nav.append(toggle,panel);
   }
   function drawBoard(rows){
     board.replaceChildren();
@@ -136,15 +353,12 @@
     const languageIndex = ['ko','en','zh-Hans'].indexOf(lang);
     const strategy = conceptHints[item.concept]?.[languageIndex] || copy.hints[item.domain] || copy.check;
     const direct = pack.paper.program === 'amc8' && Boolean(pack.authorship);
+    const visual = v ? Math.min(step, v.steps.length) : 0;
+    const found = v ? sceneFor(n, v.steps.length) : null;
+    const mounted = drawStage(item, v, visual, found, copy);
     const practiceLabel = direct ? t('practice') : copy.practice;
-    const eyebrow=el('p','tutor-kicker',t('past')+'  /  '+labelQ(n)), heading=el('h3','',v?.title || copy.domains[item.domain] || labelQ(n));heading.id='tutor-topic';
-    board.append(eyebrow,heading);const row=rows.get(n);
+    const row=rows.get(n);
     if(row){const proof=[t(row.reviewStatus)];if(row.reviewAnswer)proof.push(t('my')+' '+row.reviewAnswer);if(row.reviewReason&&row.reviewReason!=='none')proof.push(t('myReason')+' · '+t(row.reviewReason));board.append(el('p','tutor-observation',proof.join('  ·  ')));if(Object.hasOwn(guides[lang],row.reviewReason))board.append(el('p','tutor-guidance',guides[lang][row.reviewReason]));}
-    const source=el('a','tutor-source',(v?t('original'):copy.reference)+' ↗');
-    source.href=item.sourceUrl;
-    source.target='_blank';
-    source.rel='noopener noreferrer';
-    board.append(source);
     if (twin) {
       const tabs=el('div','tutor-tabs');
       for (const [action, label] of [['askMode',t('title')],['practice',practiceLabel]]) {
@@ -155,34 +369,82 @@
       board.append(tabs);
     }
     if (tab==='ask' || !twin) {
+      // Default surface: one step control row and the current explanation only. Everything else sits in quiet disclosures.
+      const stage=v&&step>0?Math.min(step,v.steps.length):0;
+      if(v){
+        const moves=el('div','tutor-steps');
+        const prevB=button('prev',t('prev')),nextB=button('next',step<=0?t('begin'):t('next'));
+        prevB.disabled=step<=0;nextB.disabled=step>=v.steps.length;
+        moves.append(prevB,el('span','tutor-step-count',t('stepOf')+' '+stage+' / '+v.steps.length),nextB);
+        board.append(moves);
+      }
+      if(stage){
+        const card=el('div','tutor-current');
+        // A board may carry its own short teacher explanation; the full authored sentence stays one disclosure away.
+        const short=found?.scene?.render.explain?.(stage,languageIndex);
+        const main=math(el('p','tutor-current-text'),short||v.steps[stage-1]);
+        main.setAttribute('aria-current','step');
+        card.append(main);
+        if(!found?.scene&&paperLoads.get(paperKey(pack.paper))===true){
+          card.append(el('p','tutor-note',t('noScene')));
+          if(found?.registered)card.append(deskLink(item));
+        }
+        if(v.grid){const grid=el('table','edited-solution-grid');for(const r of v.grid){const tr=el('tr');for(const cell of r){const td=el('td','',cell);td.dataset.tile=cell;tr.append(td);}grid.append(tr);}card.append(grid);}
+        if(short){const full=disclosure('full',t('fullStep'));full.append(math(el('p','tutor-full-step'),v.steps[stage-1]));card.append(full);}
+        if(stage>1){
+          const prior=disclosure('prior',t('prior')),list=el('ol','tutor-prior');list.start=1;
+          v.steps.slice(0,stage-1).forEach(line=>list.append(math(el('li'),line)));
+          prior.append(list);card.append(prior);
+        }
+        board.append(card);
+      }else if(v&&!mounted&&found?.scene){board.append(el('p','tutor-note',t('noArt')));}
+      // Question disclosure. It uses only this question's prepared steps; no model, no network.
+      const askBox=disclosure('ask',t('askOpen'));
+      askBox.append(el('p','tutor-limit',t('limit')));
       const form=el('form','tutor-question');form.dataset.ask='';
       const input=el('input');input.name='question';input.autocomplete='off';input.maxLength=200;
       input.placeholder=t('about');input.setAttribute('aria-label',t('askLabel'));
-      const send=button('send',t('ask'));send.type='submit';form.append(input,send);board.append(form);
-      const options=el('div','tutor-chips');
-      for (const a of (v ? ['start','next','check'] : ['start','check'])) {
-        const b=button(a,t(a));
-        if (a==='next' && step>=v.steps.length) b.disabled=true;
-        options.append(b);
-      }
-      board.append(options);
-      const talk=el('div','tutor-reply');talk.setAttribute('aria-live','polite');
+      const send=button('send',t('ask'));send.type='submit';form.append(input,send);
+      askBox.append(form);
+      const options=el('div','tutor-chips tutor-help');
+      options.append(button('start',t('hint')),button('idea',lang==='ko'?'핵심 설명':lang==='en'?'Key idea':'关键思路'));
+      askBox.append(options);
+      const talk=el('div','tutor-reply');talk.setAttribute('aria-live',playing?'off':'polite');
       if(response==='fallback')talk.append(el('p','',v?t('fallback'):copy.fallback));
-      if(response==='hint')talk.append(math(el('p'),v?v.steps[0]:strategy));
-      if(response==='check')talk.append(math(el('p'),v?.check || copy.check));
-      if(response==='explain' && v)talk.append(math(el('p'),v.steps[matchedLine]));
-      if(response==='steps' && v){
-        const steps=el('ol');
-        for(const line of v.steps.slice(0,step))steps.append(math(el('li'),line));
-        talk.append(steps);
-        if(v.grid&&step){const grid=el('table','edited-solution-grid');for(const r of v.grid){const tr=el('tr');for(const cell of r){const td=el('td','',cell);td.dataset.tile=cell;tr.append(td);}grid.append(tr);}talk.append(grid);}
-        if(step===v.steps.length){
-          const answer=item.answer===null?calculatedResult[lang]+' '+item.result:t('answer')+' '+item.answer+(item.result!==item.answer?' · '+item.result:'');
-          talk.append(math(el('strong','tutor-key'),answer));
-        }
+      // The first hint never shows an authored step when that step is the only (final-answer) step.
+      if(response==='hint'){
+        const cue=found?.scene?.cue?.(1,0,languageIndex);
+        talk.append(math(el('p'),cue||(v&&v.steps.length>1?v.steps[0]:strategy)));
       }
-      if(response)board.append(talk);
-      if(step||response){const b=button('reset',t('reset'));b.className='tutor-text';board.append(b);}
+      if(response==='idea')talk.append(math(el('p'),strategy));
+      if(response==='check')talk.append(math(el('p'),v?.check || copy.check));
+      if(response==='explain'&&stage)talk.append(el('p','',t('stepOf')+' '+stage+' · '+t('seeAbove')));
+      if(talk.childNodes.length)askBox.append(talk);
+      board.append(askBox);
+      // Answer area: entering my answer and (only after the last step) revealing the key.
+      const key=originalKey(),atEnd=Boolean(v&&stage===v.steps.length);
+      if(key||atEnd){
+        const answerBox=disclosure('answer',t('answerArea'));
+        if(key)answerBox.append(originalAnswerForm(key));
+        if(atEnd&&answerOpen){
+          const answer=item.answer===null?calculatedResult[lang]+' '+item.result:t('answer')+' '+item.answer+(item.result!==item.answer?' · '+item.result:'');
+          answerBox.append(math(el('strong','tutor-key'),answer));
+        }else if(atEnd){
+          const reveal=item.answer===null
+            ? (lang==='ko'?'풀이 결과 보기':lang==='en'?'Show result':'查看推导结果')
+            : (lang==='ko'?'정답 보기':lang==='en'?'Show answer':'查看答案');
+          answerBox.append(button('showAnswer',reveal));
+        }
+        board.append(answerBox);
+      }
+      // Rarely used: automatic playback and start-over.
+      if(v||step||response){
+        const moreBox=disclosure('more',t('more')),row=el('div','tutor-chips');
+        if(v)row.append(button(playing?'pausePlay':'continue',t(playing?'pause':'cont')));
+        if(v)row.lastChild.disabled=step>=v.steps.length&&!playing;
+        if(step||response){const b=button('reset',t('reset'));b.className='tutor-text';row.append(b);}
+        moreBox.append(row);board.append(moreBox);
+      }
     }else{
       board.append(el('p','tutor-kicker',direct?t('own'):copy.tag), math(el('p','tutor-prompt'),twin.prompt));
       const form=el('form','tutor-answer');form.dataset.grade='';const label=el('label','',t('my'));const input=el('input');input.name='answer';input.inputMode=String(bank[n].answer).includes('/')?'text':'numeric';input.autocomplete='off';input.maxLength=20;input.value=draft;input.disabled=feedback==='yes';label.append(input);
@@ -197,31 +459,46 @@
       if(records[n]===true)board.append(el('p','tutor-complete','✓ '+t('done')));
       board.append(el('small','tutor-note',t('separate')));
     }
+    if(!mounted)clearMotion();
+    sceneShown=mounted;animate=false;dlg.dataset.art=String(mounted);
     const order=numbers(rows),index=order.indexOf(n);if(index>=0 && index<order.length-1){const next=button('nextQ',t('nextQ')+'  →');next.className='tutor-next';board.append(next);}
   }
   function render(){if(!pack||locked()){close();return;}const rows=evidence();if(missedOnly&&!rows.size)missedOnly=false;
     dlg.lang=lang;
-    const language=$('tutor-language');language.value=lang;
-    language.setAttribute('aria-label',lang==='ko'?'학습 언어':lang==='en'?'Study language':'学习语言');
+    const languageLabel=lang==='ko'?'학습 언어':lang==='en'?'Study language':'学习语言';
+    const group=$('tutor-language-group');group?.setAttribute('aria-label',languageLabel);
+    group?.querySelectorAll('[data-tutor-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tutorLang===lang)));
     const paper=pack.paper, library=window.GFIELDAMCOriginalPaperLibrary;
     const canonical=window.GFIELDPaperLearningProfileUI?.identityLabel({programId:paper.program,paper});
     const name=canonical||[paper.year,library?.archiveFor(paper.program)?.title||pack.label,paper.form].filter(Boolean).join(' ');
     const seasons={en:{'가을':'Fall','봄':'Spring'},'zh-Hans':{'가을':'秋季','봄':'春季'}};
     $('tutor-paper').textContent=name.replace(/ · (가을|봄)$/,(_,season)=>' · '+(seasons[lang]?.[season]||season));
+    $('tutor-item').textContent=labelQ(n);stageEl?.setAttribute('aria-label',t('fig'));
     $('tutor-heading').textContent=t('title');$('tutor-close').textContent=t('close');drawNav(rows);drawBoard(rows);}
   function act(action,b){
     if(!pack||locked()){close();return;}
+    if(action==='pausePlay'){stopPlay(false);window.GFIELDProcessPlayer?.pause();render();return;}
+    if(action!=='continue')stopPlay();
+    animate=false;
     if(action==='all'||action==='miss'){missedOnly=action==='miss'&&evidence().size>0;if(!numbers().includes(n)){n=numbers()[0];resetItem();}}
     else if(action==='pick'||action==='nextQ'){n=action==='pick'?Number(b.dataset.number):numbers()[numbers().indexOf(n)+1];resetItem();}
     else if(action==='askMode')tab='ask';
     else if(action==='practice'&&bank[n])tab='practice';
     else if(action==='start')response='hint';
-    else if(action==='next'){
-      const solution=pack.items[n-1].versions?.[lang];
-      if(solution){step=Math.min(step+1,solution.steps.length);response='steps';}
-      else response='fallback';
+    else if(action==='idea')response='idea';
+    else if(action==='showAnswer'&&step===solution()?.steps.length)answerOpen=true;
+    else if(action==='drawScene'&&step>0)response='steps';
+    else if(action==='next'||action==='drawScene'){
+      const v=solution();
+      if(v)stepForward(v);else response='fallback';
     }
-    else if(action==='explain')response='explain';
+    else if(action==='continue'){
+      const v=solution();
+      if(!v)response='fallback';
+      else if(step<v.steps.length){stepForward(v);playing=step<v.steps.length;}
+    }
+    else if(action==='prev'){step=Math.max(0,step-1);answerOpen=false;response=step?'steps':'';}
+    else if(action==='explain'&&solution()&&matchedLine>=0){step=Math.min(matchedLine+1,solution().steps.length);response='explain';animate=true;nonce++;}
     else if(action==='check')response='check';
     else if(action==='hint')showHint=!showHint;
     else if(action==='worked')showWork=!showWork;
@@ -229,6 +506,7 @@
     else if(action==='retry'){draft='';feedback='';showWork=false;showHint=false;}
     else response='fallback';
     render();
+    if(action==='continue'&&playing)schedule(solution());
   }
   function intent(text){const s=text.trim().toLowerCase();
     if(/유사|비슷|연습|similar|practice|同类|类似|练习/.test(s))return 'practice';
@@ -248,22 +526,57 @@
     if(/^(풀이|설명|이유|왜|why|explain|解法|为什么)[?？! .]*$/.test(s))return 'next';
     return 'fallback';
   }
-  nav.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;act(b.dataset.action,b);const replacement=b.dataset.number?nav.querySelector('[data-number="'+n+'"]'):nav.querySelector('[data-action="'+b.dataset.action+'"]');replacement?.focus();});
-  board.addEventListener('input',e=>{if(e.target.name==='answer')draft=e.target.value;});
-  board.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||b.type==='submit')return;const a=b.dataset.action;act(a,b);const next=board.querySelector('[data-action="'+a+'"]:not(:disabled)');(a==='nextQ'?board:next||board).focus();});
+  nav.addEventListener('click',e=>{
+    const b=e.target.closest('[data-action]');if(!b)return;
+    if(b.dataset.action==='list'){
+      listExpanded=!listExpanded;
+      drawNav(evidence());
+      nav.querySelector('.tutor-list-toggle').focus();
+      return;
+    }
+    const mobilePick=b.dataset.action==='pick'&&matchMedia('(max-width: 650px)').matches;
+    if(mobilePick)listExpanded=false;
+    act(b.dataset.action,b);
+    const replacement=b.dataset.number?nav.querySelector('[data-number="'+n+'"]'):nav.querySelector('[data-action="'+b.dataset.action+'"]');
+    if(mobilePick)focusProblem();else replacement?.focus();
+  });
+  // `toggle` does not bubble, so listen in the capture phase.
+  board.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details[data-fold]'))folds[d.dataset.fold]=d.open;},true);
+  stageEl?.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details[data-fold="playback"]'))folds.playback=d.open;},true);
+  board.addEventListener('input',e=>{
+    if(e.target.name==='answer')draft=e.target.value;
+    if(e.target.name==='originalAnswer')originalDraft=e.target.value;
+  });
+  board.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||b.type==='submit')return;const a=b.dataset.action;act(a,b);if(a==='nextQ'){focusProblem();return;}const to=a==='continue'?'pausePlay':a==='pausePlay'?'continue':a,next=board.querySelector('[data-action="'+to+'"]:not(:disabled)')||(a==='continue'||a==='pausePlay'?board.querySelector('[data-action="prev"]:not(:disabled)'):null);(next||board).focus();});
   board.addEventListener('submit',e=>{e.preventDefault();if(!pack||locked()){close();return;}
-    if(e.target.hasAttribute('data-ask')){const text=e.target.elements.question.value.trim();if(!text)return;act(intent(text));}
+    if(e.target.hasAttribute('data-ask')){const text=e.target.elements.question.value.trim();if(!text)return;folds.ask=true;act(intent(text));}
+    else if(e.target.hasAttribute('data-original-answer')){
+      originalDraft=e.target.elements.originalAnswer.value;
+      const value=originalDraft.normalize('NFKC').trim();
+      originalFeedback=!value?'empty':window.GFIELDAMCOriginalAnswerKeyReference.accepts(originalKey(),value)?'yes':'no';
+      render();
+      board.querySelector('input[name="originalAnswer"]')?.focus();
+      return;
+    }
     else {draft=e.target.elements.answer.value;const value=draft.normalize('NFKC').trim();feedback=!value?'empty':window.GFIELDPaperReviewStudy.accepts(value,bank[n].answer)?'yes':'no';
       if(feedback==='yes'){records[n]=true;save();showWork=true;}render();}
     (board.querySelector('input:not(:disabled)')||board).focus();
   });
   $('report-review-items-list').addEventListener('click',e=>{const b=e.target.closest('[data-open-tutor]');if(b)open(Number(b.dataset.openTutor),true);});
   $('tutor-report-open').addEventListener('click',()=>{const rows=[...evidence()];const first=rows.find(([,r])=>r.reviewStatus==='wrong')||rows[0];if(first)open(first[0],true);});
-  $('tutor-language').addEventListener('change', event => {
-    languageOverride = event.target.value;
-    lang = languageOverride;
-    if (response === 'explain') response = '';
+  function setLanguage(value){
+    stopPlay();
+    animate = false;
+    languageOverride = value;
+    lang = value;
+    // The current step is kept: the same step is shown statically in the new language.
+    const v = solution();
+    if (v && step > v.steps.length) step = v.steps.length;
     render();
+  }
+  $('tutor-language-group')?.addEventListener('click', event => {
+    const b = event.target.closest('[data-tutor-lang]');
+    if (b && b.dataset.tutorLang !== lang) { setLanguage(b.dataset.tutorLang); b.focus(); }
   });
   trigger.addEventListener('click',()=>open());$('tutor-close').addEventListener('click',close);
   window.GFIELDPaperTutor=Object.freeze({sync});

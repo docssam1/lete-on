@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="./competition-paper-review.css?v=20261203-10">
   <link rel="stylesheet" href="./shared/paper-book-reader.css?v=20261117-1">
   <link rel="stylesheet" href="./shared/math-inline.css?v=20261203-10">
-  <link rel="stylesheet" href="./shared/paper-tutor.css?v=20261203-2">
+  <link rel="stylesheet" href="./shared/paper-tutor.css?v=20261204-9">
   <link rel="stylesheet" href="./shared/paper-editions.css?v=20261203-10">
   <link rel="stylesheet" href="./shared/boarding-content-i18n.css?v=20261114-2">
   <link rel="stylesheet" href="./shared/paper-learning-profile.css?v=20261117-1">
@@ -82,8 +82,8 @@
     <section class="review-related review-shell" hidden><div><h2>관련 자료</h2><p>선택한 대회의 자료와 학년 지도를 확인하세요.</p></div><div><a id="review-amc8-practice" href="./competition-practice.html?program=amc8" hidden>6학년 AMC 8 기초 연습 →</a><a id="review-sasmo-source" href="./sasmo.html" hidden>SASMO 원문 안내 →</a><a id="back-to-roadmap" href="./boarding-roadmap.html?grade=7">학년 지도로 돌아가기 →</a></div></section>
   </main>
   <dialog id="paper-tutor" aria-labelledby="tutor-heading" data-content-original>
-    <header class="tutor-bar"><div><small id="tutor-paper"></small><h2 id="tutor-heading">질문 도우미</h2></div><div class="tutor-bar-actions"><select id="tutor-language" aria-label="학습 언어"><option value="ko">한국어</option><option value="en">English</option><option value="zh-Hans">中文（新加坡）</option></select><button type="button" id="tutor-close">닫기</button></div></header>
-    <div class="tutor-layout"><nav id="tutor-list" aria-label="문항"></nav><section id="tutor-board" aria-labelledby="tutor-topic" tabindex="-1"></section></div>
+    <header class="tutor-bar"><div class="tutor-title"><h2 id="tutor-heading">질문 도우미</h2><p class="tutor-context"><span id="tutor-paper"></span><span id="tutor-item"></span></p></div><div class="tutor-bar-actions"><div id="tutor-language-group" class="tutor-lang" role="group" aria-label="학습 언어"><button type="button" data-tutor-lang="ko" lang="ko" aria-pressed="true">한국어</button><button type="button" data-tutor-lang="en" lang="en" aria-pressed="false">English</button><button type="button" data-tutor-lang="zh-Hans" lang="zh-Hans" aria-pressed="false">中文（新加坡）</button></div><button type="button" id="tutor-close">닫기</button></div></header>
+    <div class="tutor-layout"><nav id="tutor-list" aria-label="문항"></nav><section id="tutor-stage" aria-label="문제와 그림" tabindex="-1"></section><section id="tutor-board" aria-labelledby="tutor-topic" tabindex="-1"></section></div>
   </dialog>
 
 <dialog id="book-print-dialog" class="book-print-dialog" aria-labelledby="book-print-title">
@@ -141,7 +141,8 @@
   <script src="./competition/amc8-review-practice.js?v=20261203-2"></script>
   <script src="./competition/paper-review-concept-practice.js?v=20261203-2"></script>
   <script src="./competition/paper-review-study.js?v=20261204-30"></script>
-  <script src="./shared/paper-tutor.js?v=20261204-26"></script>
+  <script src="./prototypes/study-original-question.js?v=20261204-1"></script>
+  <script src="./shared/paper-tutor.js?v=20261204-34"></script>
   <script src="./shared/original-paper-exam.js?v=20261126-1"></script>
   <script src="./shared/paper-editions.js?v=20261204-31"></script>
 </body>

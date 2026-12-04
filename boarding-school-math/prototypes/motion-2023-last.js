@@ -5,7 +5,7 @@
   const poly = (pts, fill, stroke, width=1.6) =>
     '<polygon points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'" stroke-linejoin="round"/>';
   const kit = l => {
-    const G = window.GFIELDProcessInk, C = G.C;
+    const G = window.GFIELDProcessInk, C = Object.assign({muted:'#5a6572',blue:'#325e93'}, G.C);
     const t=(x,y,v,size=18,color=C.ink,anchor='middle')=>G.text(x,y,v,{size,color,anchor,weight:600});
     const line=(x,y,X,Y,color=C.line,width=2,dash='')=>G.line(x,y,X,Y,{color,width,dash});
     const box=(x,y,w,h,fill='none',stroke=C.line,rx=4,width=1.5)=>G.rect(x,y,w,h,{fill,stroke,rx,width});
@@ -101,37 +101,152 @@
     }
     return h+G.frac(244,251,5,4,{size:18})+t(272,255,'÷ 3 =',18,'#223849','start')+G.frac(346,251,5,12,{size:18})+t(420,255,'5 : 12',20,C.teal);
   }
-  function q20(s,p,l) {
-    const {C,t,line,dot,card,m,P,tr}=kit(l);
-    if(s===1){
-      const start=46, X=n=>start+(n-3)*8.1, end=m(28,53,p);
-      let h=t(250,64,tr('범위를 두 배로 늘리기','Double the range','把极差加倍'),20);
-      h+=line(X(3),186,X(53),186,C.line)+line(X(3),130,X(28),130,C.ink,4)+line(X(3),168,X(end),168,C.teal,5);
-      for(const n of [3,28,53]) h+=line(X(n),181,X(n),193,C.ink)+t(X(n),218,n,17);
-      return h+dot(X(end),168,6)+t((X(3)+X(28))/2,115,'25',18)+t(250,262,'25 × 2 = 50',22,C.teal);
-    }
-    const xs=[76,134,192,250,308,366,424];
-    if(s===2) {
-      const phase=p<.51?0:1, u=phase?P(p,.51,1):P(p,0,.51);
-      // Test x=9, then x=8. The two equal eights exchange no order when x drops to 7.
-      const xVal=phase?(u<.75?8:7):(u<.7?9:8);
-      const xNew=phase?m(xs[3],xs[2],u):m(xs[3]+18,xs[3],u);
-      const xEight=phase?m(xs[2],xs[3],u):xs[2];
-      const lift=phase?-43*Math.sin(Math.PI*u):0;
-      return t(250,54,tr('가운데 넷째 수','The fourth value is the median','第四个数是中位数'),19)+
-        line(xs[3],80,xs[3],191,C.gold,2,'4 4')+
-        [0,1,4,5,6].map((i,j)=>card(xs[i],151,[3,3,11,28,53][j],i===6)).join('')+
-        card(xEight,151,8)+card(xNew,151+lift,xVal,true)+
-        t(250,252,phase?(u>.75?tr('3만 두 번 나와요','Only 3 appears twice','只有 3 出现两次'):tr('8과 3이 모두 두 번','8 and 3 both appear twice','8 和 3 都出现两次')):(xVal===9?tr('넷째 수가 8보다 커요','The fourth value exceeds 8','第四个数大于 8'):tr('8과 3이 모두 두 번','8 and 3 both appear twice','8 和 3 都出现两次')),17,C.teal);
-    }
-    const vals=[3,3,7,8,11,28,53];
-    let h=t(250,50,tr('두 수를 넣고 확인하기','Insert both values','把两个数插入数列'),19);
-    vals.forEach((v,i)=>{
-      const added=i===2||i===6,u=P(p,i===2?0:.25,i===2?.7:1);
-      h+=card(xs[i],added?m(94,164,u):164,v,added);
-    });
-    return h+t(250,211,tr('중앙값 8 · 최빈값 3','Median 8 · Mode 3','中位数 8 · 众数 3'),16)+t(250,259,'7 + 53 = 60',24,C.teal);
+  // Q20 (list 3, 3, 8, 11, 28). The given list is drawn once as `base` and never removed. Every later stage repeats
+  // all earlier ink in full, so the board is a single accumulating blackboard (fixed 500 × 300 space):
+  //   y  22–70   given list (fixed)          y 78–86   bracket over the data being used (step 1)
+  //   y 105–205  left column: range ink (1)  right column: test lists (2)
+  //   y 206–296  new list, labels and sums (3)
+  const q20Cols=Array.from({length:7},(_,i)=>62+i*62), q20Given=[3,3,8,11,28], q20Slots=[0,1,3,4,5], q20Row=50, q20New=232;
+  const q20Rows=[112,146,180];
+  const q20Ink={pen:'#223849',teal:'#006963',red:'#b3261e',gold:'#a34c16',blue:'#325e93',yellow:'#ffd84a',mint:'#7fd8c8',orange:'#ffb067'};
+  const q20r=v=>Math.round(v*10)/10, q20d=pts=>pts.map((q,i)=>(i?'L':'M')+q20r(q[0])+' '+q20r(q[1])).join(' ');
+  // A pen stroke that is revealed along its length; at progress 1 it carries no dash attributes.
+  function q20Stroke(pts,p,color,width=2.4) {
+    if(p<=0)return '';
+    return '<path d="'+q20d(pts)+'" pathLength="1" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round"'+
+      (p<1?' stroke-dasharray="1" stroke-dashoffset="'+Math.round((1-p)*1000)/1000+'"':'')+'/>';
   }
+  const q20Wavy=(x1,y1,x2,y2,k=0)=>Array.from({length:11},(_,i)=>{const u=i/10;return [x1+(x2-x1)*u,y1+(y2-y1)*u+1.2*Math.sin(u*7+k)];});
+  const q20Ring=(cx,cy,rx,ry,k=0)=>Array.from({length:36},(_,i)=>{
+    const a=-2.3+i/35*2*Math.PI*1.08,w=1+.05*Math.sin(a*2+k);
+    return [cx+rx*w*Math.cos(a)+i*.06,cy+ry*w*Math.sin(a)-i*.04];
+  });
+  const q20Bracket=(x1,x2,y)=>[[x1,y-7],[x1+.5,y]].concat(q20Wavy(x1+.5,y+2.5,x2-.5,y+2.5,1),[[x2-.5,y],[x2,y-7]]);
+  // Translucent highlighter swipe. It sits under the pen strokes written later in the same layer.
+  function q20Marker(cx,cy,w,h,p,color,tilt=-1.2) {
+    if(p<=0)return '';
+    const width=Math.max(1,w*p),x=cx-w/2,y=cy-h/2;
+    return '<rect x="'+q20r(x)+'" y="'+q20r(y)+'" width="'+q20r(width)+'" height="'+q20r(h)+'" rx="4" fill="'+color+'" opacity=".5" transform="rotate('+tilt+' '+q20r(cx)+' '+q20r(cy)+')"/>';
+  }
+  function q20Arrow(x1,y1,x2,y2,p,color) {
+    const shaft=q20Stroke(q20Wavy(x1,y1,x2,y2,2),Math.min(1,p/.8),color,2.2),head=Math.max(0,(p-.8)/.2);
+    if(!head)return shaft;
+    const a=Math.atan2(y2-y1,x2-x1),f=Math.PI/7;
+    return shaft+q20Stroke([[x2-9*Math.cos(a-f),y2-9*Math.sin(a-f)],[x2,y2],[x2-9*Math.cos(a+f),y2-9*Math.sin(a+f)]],head,color,2.2);
+  }
+  const q20Cross=(x,y,p,color)=>q20Stroke([[x-7,y-7],[x+7,y+7]],Math.min(1,p*2),color,2.6)+q20Stroke([[x+7,y-7],[x-7,y+7]],Math.max(0,p*2-1),color,2.6);
+  const q20Tick=(x,y,p,color)=>q20Stroke([[x-8,y+1],[x-3,y+8],[x+9,y-9]],p,color,3);
+  // Space-separated number rows are written by the existing handwriting module. This mirrors its advance widths (digit 8, space 3.3)
+  // so rings, underlines and highlights land exactly on the n-th number.
+  function q20Tokens(cx,text,size) {
+    const sc=size/15,words=text.split(' ');
+    let units=0;const starts=words.map(word=>{const at=units;units+=word.length*8+3.3;return at;});
+    units-=3.3;
+    const left=cx-units*sc/2;
+    return words.map((word,i)=>({x:left+(starts[i]+(word.length*8-1.6)/2)*sc,w:(word.length*8-1.6)*sc}));
+  }
+  function q20Base(l) {
+    const {C,box,t,tr,G}=kit(l),{write}=window.GFIELDHandwriting;
+    let art=t(18,23,tr('처음 주어진 자료','Given list','原来的数据'),14,C.muted,'start');
+    q20Given.forEach((v,i)=>{
+      const x=q20Cols[q20Slots[i]];
+      art+=box(x-23,q20Row-19,46,38,C.paper,C.line,6,1.6)+write(x,q20Row,[String(v)],1,{size:26,color:q20Ink.pen});
+    });
+    return G.group(art,'data-ink="given-list"');
+  }
+  // Step 1: range doubles, so the maximum is at most 3 + 50.
+  function q20Range(p,l) {
+    const {G,t,tr,C}=kit(l),{write}=window.GFIELDHandwriting,x0=q20Cols[0],x5=q20Cols[5],cx=175;
+    let art=q20Marker(x0,q20Row,52,34,P01(p,0,.1),q20Ink.yellow)+q20Marker(x5,q20Row,52,34,P01(p,.1,.2),q20Ink.yellow);
+    art+=q20Stroke(q20Bracket(x0,x5,79),P01(p,.2,.36),q20Ink.blue,2.4)+q20Arrow(217,89,196,103,P01(p,.34,.4),q20Ink.blue);
+    const lines=[['28 − 3 = 25',.38,.55,q20Ink.pen],['25 × 2 = 50',.58,.72,q20Ink.teal],['3 + 50 = 53',.78,.93,q20Ink.teal]];
+    lines.forEach(([text,a,b,color],i)=>{art+=write(cx,q20Rows[i],[text],P01(p,a,b),{size:21,color});});
+    const names=[[tr('처음 범위','Old range','原极差'),.38],[tr('새 범위','New range','新极差'),.58],[tr('최댓값 한계','Max at most','最大值至多'),.78]];
+    names.forEach(([name,at],i)=>{if(p>=at+.04)art+=t(122,q20Rows[i]+5,name,12.5,C.muted,'end');});
+    art+=q20Arrow(cx,q20Rows[0]+14,cx,q20Rows[1]-14,P01(p,.52,.6),q20Ink.blue)+q20Arrow(cx,q20Rows[1]+14,cx,q20Rows[2]-14,P01(p,.7,.78),q20Ink.blue);
+    art+=q20Stroke(q20Ring(cx+34,q20Rows[2],19,15,.5),P01(p,.93,1),q20Ink.gold,2.4);
+    return G.group(art,'data-ink="range-bound"');
+  }
+  const P01=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a)));
+  // Step 2: test the smaller number. 9 moves the median, 8 ties the mode, 7 keeps both.
+  function q20Tests(p,l) {
+    const {G,t,tr,C}=kit(l),{write}=window.GFIELDHandwriting,cx=370,size=21,xm=462;
+    const rows=[['3 3 8 9 11 28 53',3,[.08,.28]],['3 3 8 8 11 28 53',3,[.42,.58]],['3 3 7 8 11 28 53',2,[.7,.86]]];
+    let art=q20Marker(q20Cols[3],q20Row,52,34,P01(p,0,.08),q20Ink.mint);
+    rows.forEach(([text,inserted,[a,b]],i)=>{
+      const y=q20Rows[i],tk=q20Tokens(cx,text,size);
+      art+=q20Marker(tk[inserted].x,y,tk[inserted].w+12,22,P01(p,a-.02,a+.04),q20Ink.yellow);
+      art+=write(cx,y,[text],P01(p,a,b),{size,color:q20Ink.pen});
+    });
+    const t0=q20Tokens(cx,rows[0][0],size),t1=q20Tokens(cx,rows[1][0],size),t2=q20Tokens(cx,rows[2][0],size);
+    // Row 1: the fourth number is 9. Row 2: 8 and 3 both appear twice. Row 3: both requirements hold.
+    art+=q20Stroke(q20Ring(t0[3].x,q20Rows[0],14,14,0),P01(p,.28,.36),q20Ink.red,2.4)+q20Cross(xm,q20Rows[0],P01(p,.36,.42),q20Ink.red);
+    art+=q20Stroke(q20Wavy(t1[0].x-8,q20Rows[1]+11,t1[1].x+8,q20Rows[1]+11,0),P01(p,.58,.62),q20Ink.teal,2.4)+
+      q20Stroke(q20Wavy(t1[2].x-8,q20Rows[1]+11,t1[3].x+8,q20Rows[1]+11,1),P01(p,.62,.66),q20Ink.red,2.4)+q20Cross(xm,q20Rows[1],P01(p,.66,.7),q20Ink.red);
+    art+=q20Stroke(q20Ring(t2[3].x,q20Rows[2],14,14,1),P01(p,.86,.92),q20Ink.teal,2.4)+q20Tick(xm,q20Rows[2],P01(p,.92,.97),q20Ink.teal);
+    const notes=[[tr('넷째 수 9 ≠ 8','4th: 9 ≠ 8','第四个数 9 ≠ 8'),.36,q20Ink.red],[tr('8도 3처럼 두 번','8 ties with 3','8 与 3 并列'),.66,q20Ink.red],[tr('7이면 OK','7 works','7 可行'),.92,q20Ink.teal]];
+    notes.forEach(([note,at,color],i)=>{if(p>=at)art+=t(cx,q20Rows[i]+23,note,12.5,color);});
+    return G.group(art,'data-ink="median-mode-tests"');
+  }
+  // Step 3: the new list sits under the fixed given list, in the same columns.
+  function q20Check(p,l) {
+    const {G,C,box,t,tr}=kit(l),{write}=window.GFIELDHandwriting,y=q20New;
+    let art=t(18,206,tr('새 자료','New list','新数据'),14,C.muted,'start');
+    q20Given.forEach((v,i)=>{
+      const x=q20Cols[q20Slots[i]],u=P01(p,i*.05,i*.05+.12);
+      if(u>0)art+=box(x-23,y-19,46,38,C.paper,C.line,6,1.6)+write(x,y,[String(v)],u,{size:26,color:q20Ink.pen});
+    });
+    const added=[[2,'7',.30,.45],[6,'53',.38,.52]];
+    for(const [slot,v,a,b] of added){
+      const x=q20Cols[slot];
+      if(p>=.22)art+='<rect x="'+(x-23)+'" y="'+(y-19)+'" width="46" height="38" rx="6" fill="'+C.paper+'" stroke="'+q20Ink.gold+'" stroke-width="1.6" stroke-dasharray="5 4"/>';
+      art+=q20Marker(x,y,50,34,P01(p,a-.08,a),q20Ink.orange)+write(x,y,[v],P01(p,a,b),{size:26,color:q20Ink.gold});
+    }
+    art+=q20Stroke(q20Ring(q20Cols[3],y,29,25,.2),P01(p,.52,.6),q20Ink.teal,2.4);
+    if(p>=.58)art+=t(q20Cols[3],279,tr('중앙값 8','median 8','中位数 8'),13,C.teal);
+    art+=q20Stroke(q20Bracket(q20Cols[0]-18,q20Cols[1]+18,y+27),P01(p,.62,.72),q20Ink.blue,2.2);
+    if(p>=.7)art+=t((q20Cols[0]+q20Cols[1])/2,279,tr('최빈값 3','mode 3','众数 3'),13,C.blue);
+    art+=q20Marker(q20Cols[0],y,50,34,P01(p,.74,.78),q20Ink.yellow)+q20Marker(q20Cols[6],y,50,34,P01(p,.78,.82),q20Ink.yellow);
+    art+=write(150,292,['53 − 3 = 50'],P01(p,.8,.9),{size:20,color:q20Ink.pen});
+    art+=write(358,292,['7 + 53 = 60'],P01(p,.9,1),{size:20,color:q20Ink.teal});
+    return G.group(art,'data-ink="new-list-check"');
+  }
+  function q20(s,p,l) {
+    return q20Base(l)+q20Range(s===1?p:1,l)+(s>=2?q20Tests(s===2?p:1,l):'')+(s>=3?q20Check(p,l):'');
+  }
+  q20.base=q20Base;
+  // Own short summary of the task, including every constraint. The full original is in the same window's source drawer.
+  q20.prompt=['3, 3, 8, 11, 28에 정수 두 개를 더해 범위(가장 큰 수 − 가장 작은 수)를 두 배로 만들고, 중앙값과 최빈값은 그대로 두려고 해요. 새로 넣는 두 정수의 합이 가장 클 때의 값은?',
+    'Two integers are added to the list 3, 3, 8, 11, 28. The range (largest − smallest) must double, while the median and the mode must stay the same. What is the largest possible sum of the two new integers?',
+    '在数列 3, 3, 8, 11, 28 中再加入两个整数，使极差（最大数 − 最小数）变为原来的两倍，而中位数和众数保持不变。这两个新整数之和最大是多少？'];
+  // Short teacher explanation for each stage. These show the actual reasoning rather than a restatement of the step.
+  const q20Explain=[
+    ['처음 범위는 28 − 3 = 25이므로 새 범위는 50이에요. 3은 그대로 남으니 새 최솟값은 3 이하이고, 그러면 최댓값은 3 + 50 = 53 이하예요.',
+     'The old range is 28 − 3 = 25, so the new range is 50. The 3 stays in the list, so the new minimum is at most 3 and the new maximum is at most 3 + 50 = 53.',
+     '原来的极差是 28 − 3 = 25，所以新极差是 50。数列里仍有 3，新的最小值至多是 3，因此新的最大值至多是 3 + 50 = 53。'],
+    ['새 두 수가 모두 8보다 크면 넷째 수가 8보다 커져 중앙값이 바뀌어요. 9는 그 예일 뿐이에요. 작은 수가 8이면 8도 3처럼 두 번 나와 최빈값이 3 하나가 아니에요. 그래서 작은 수는 7 이하여야 하고, 7이 가능해요.',
+     'If both new numbers are above 8, the fourth value is above 8 and the median changes; 9 is only an example. If the smaller one is 8, then 8 appears twice just like 3, so 3 is no longer the only mode. So the smaller number must be at most 7, and 7 works.',
+     '若两个新数都大于 8，第四个数就大于 8，中位数改变；9 只是一个例子。若较小的数是 8，8 和 3 一样出现两次，3 就不再是唯一的众数。所以较小的数至多是 7，而 7 可行。'],
+    ['7과 53을 넣어 직접 확인해요. 3, 3, 7, 8, 11, 28, 53에서 넷째 수는 8, 두 번 나오는 수는 3뿐, 범위는 53 − 3 = 50이에요. 그래서 7 + 53 = 60이 실제로 가능한 최댓값이에요.',
+     'Check by inserting 7 and 53. In 3, 3, 7, 8, 11, 28, 53 the fourth value is 8, only 3 appears twice, and the range is 53 − 3 = 50. So 7 + 53 = 60 is actually attainable and is the maximum.',
+     '把 7 和 53 放进去验证。在 3, 3, 7, 8, 11, 28, 53 中，第四个数是 8，只有 3 出现两次，极差是 53 − 3 = 50。所以 7 + 53 = 60 确实可以取到，也是最大值。']
+  ];
+  q20.explain=(stage,locale)=>q20Explain[stage-1]?.[locale];
+  const q20Cues=[
+    [[0,'주어진 자료에서 가장 작은 수 3과 가장 큰 수 28에 표시해요.','Mark the smallest value 3 and the largest value 28 in the given list.','在原数据中标出最小的 3 和最大的 28。'],
+     [.2,'큰 수에서 작은 수를 빼면 처음 범위 25, 두 배는 50이에요.','Largest minus smallest is the old range 25. Doubling gives 50.','最大数减最小数得原极差 25，加倍是 50。'],
+     [.78,'3이 남으니 최댓값은 3 + 50 = 53 이하예요.','Since 3 stays, the maximum is at most 3 + 50 = 53.','3 仍在数列中，所以最大值至多是 3 + 50 = 53。']],
+    [[0,'중앙값 8을 지켜야 해요. 새 두 수가 모두 8보다 크면 넷째 수도 8보다 커요. 9는 예시예요.','The median 8 must stay. If both new numbers exceed 8, the fourth value is above 8; 9 is just an example.','必须保持中位数 8。若两个新数都大于 8，第四个数就大于 8；9 只是例子。'],
+     [.42,'작은 수가 8이면 8도 두 번 나와 3이 유일한 최빈값이 아니에요.','If the smaller number is 8, then 8 also appears twice and 3 is not the only mode.','较小的数是 8 时，8 也出现两次，3 不再是唯一的众数。'],
+     [.7,'작은 수가 7이면 넷째 수는 8, 최빈값은 3 하나예요.','With 7 the fourth value is 8 and 3 is the only mode.','取 7 时，第四个数是 8，众数只有 3。']],
+    [[0,'처음 자료의 다섯 수를 그대로 두고 새 칸 두 개를 만들어요.','Keep the five given numbers and make room for two new ones.','保留原来的五个数，再留出两个新数的位置。'],
+     [.3,'새 칸에 7과 53을 넣어요.','Put 7 and 53 in the new spots.','把 7 和 53 放进新位置。'],
+     [.52,'넷째 수 8, 최빈값 3, 범위 53 − 3 = 50이 모두 맞아요.','Fourth value 8, mode 3 and range 53 − 3 = 50 all fit.','第四个数 8、众数 3、极差 53 − 3 = 50 都符合。'],
+     [.9,'두 수의 합은 7 + 53 = 60이에요.','The two numbers sum to 7 + 53 = 60.','两个数之和是 7 + 53 = 60。']]
+  ];
+  window.GFIELDProcessCues2023=Object.assign(window.GFIELDProcessCues2023||{},{
+    20:(stage,progress,locale)=>q20Cues[stage-1]?.findLast(([at])=>progress>=at)?.[locale+1]
+  });
   function q21(stage, progress, locale) {
     const {C,t,card,line,m,P,tr}=kit(locale);
     const xFor=n=>58+(n-1)*48;
@@ -340,11 +455,7 @@
       [0.5, ["안쪽 삼각형의 넓이를 1로 두면 바깥쪽 넓이는 9/4예요.", "An inner area of 1 gives an outer area of 9/4.", "内三角形的面积取 1，外三角形的面积就是 9/4。"], ["안쪽 넓이를 빼면 세 사다리꼴을 합한 넓이가 5/4예요.", "Subtract the inner area. The three trapezoids total 5/4.", "减去内三角形的面积，三个梯形的总面积就是 5/4。"]],
       [0.65, ["합동인 사다리꼴 세 개가 5/4를 똑같이 나눠요.", "The three congruent trapezoids share 5/4 equally.", "三个全等梯形平分 5/4。"], ["사다리꼴 5/12과 안쪽 삼각형 1을 같은 크기의 칸으로 비교해요.", "Compare the trapezoid’s 5/12 with the inner triangle’s 1 using equal parts.", "用同样大小的小格比较梯形的 5/12 和内三角形的 1。"]]
     ],
-    20:[
-      [.55,['원래 자료의 최댓값과 최솟값의 차는 25예요.','The original largest and smallest values differ by 25.','原来最大值与最小值的差是 25。'],['3이 자료에 남으므로 범위가 50이면 최댓값은 53을 넘지 못해요.','Since 3 remains in the list, a range of 50 caps the maximum at 53.','数列中仍有 3。若极差为 50，最大值就不会超过 53。']],
-      [.74,['두 수가 모두 8보다 크면 넷째 수는 어떻게 될까요?','What happens to the fourth value if both additions exceed 8?','若加入的两个数都比 8 大，第四个数会怎样？'],['8을 더 넣으면 8도 두 번 나와요. 넣을 수 있는 가장 큰 정수는 얼마인가요?','Another 8 would tie the mode. What is the greatest smaller integer we can insert?','再放入一个 8，8 也会出现两次。可以放入的整数最大是多少？']],
-      [.57,['7과 53을 크기순으로 끼워 넣으세요.','Place 7 and 53 in ascending order among the original values.','把 7 和 53 按从小到大的顺序插入。'],['넷째 수와 가장 자주 나온 수를 확인해 보세요.','Check the fourth value and the value that appears most often.','找出第四个数，以及出现次数最多的数。']]
-    ],
+    // 20 registers its own phase-timed cues next to its board above.
     21:[
       [0.46, ["합이 15인 묶음에는 홀수가 1개 또는 3개 있어요.", "A group summing to 15 holds one or three odd cards.", "总和为 15 的一组含一个或三个奇数。"], ["홀수가 다섯 개이므로 한 묶음에 홀수 셋을 넣어요. 합이 15가 되는 홀수 셋을 찾아요.", "With five odd cards, one group needs three of them. Find the odd triples that sum to 15.", "五个奇数中有三个要放在同一组。找出和为 15 的三个奇数。"]],
       [0.5, ["1, 5, 9를 먼저 묶어요.", "Group 1, 5 and 9 first.", "先把 1、5、9 分在一组。"], ["홀수 3과 합쳐 15가 되는 짝수 두 장은 4와 8이에요.", "The two even cards completing 15 with 3 are 4 and 8.", "与奇数 3 凑成 15 的两个偶数是 4 和 8。"]],

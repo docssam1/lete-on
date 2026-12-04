@@ -81,6 +81,10 @@
     for (const centre of [x-2*unit,x]) base += circ(centre,y,unit,white,ink,1);
     for (const [cx,cy] of small) base += circ(cx,cy,unit/2,violet,ink,1);
 
+    const problem = '<g data-ink="problem-geometry">' + base + '</g>';
+    if(stage===0)return problem;
+    base=problem;
+
     // Keep the problem drawing fixed and trace marks on the same geometry.
     function penLine(ax,ay,bx,by,amount,color=gold) {
       if(!amount)return '';
@@ -126,6 +130,10 @@
     return base+marks;
   }
   disks.durations = [3200,4200,5200];
+  disks.base=()=>disks(0,0,0);
+  disks.prompt=['색칠한 부분은 큰 원 넓이의 얼마인가요?',
+    'What fraction of the area of the large circle is shaded?',
+    '涂色部分占大圆面积的几分之几？'];
 
   function race(s,p,l) {
     let a='';const x=i=>45+i*408/24,y=151;
