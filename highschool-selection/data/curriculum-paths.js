@@ -194,7 +194,33 @@
     return value && !units.some(unit=>normalized===compact(unit));
   };
 
+  // Assignments verified against the original problem and solution for each edition.
+  const reviewedPaths = new Map([
+    ['sh-selection-r03-reviewed-ox-20261105-3f3bb5142a16', {
+      examId: 'sh-selection-r03',
+      items: new Map([[25, [
+        '중2 2학기', '도형의 닮음과 피타고라스 정리', '삼각형의 무게중심',
+        '삼각형의 무게중심과 각의 이등분선을 이용해 넓이 구하기'
+      ]]])
+    }],
+    ['dg-pre-high1-r03-release1-b91b7d466c02-ed9c26f1afda', {
+      examId: 'dg-pre-high1-r03',
+      items: new Map([
+        [1, ['고1 1학기 · 공통수학1', '다항식', '다항식의 연산',
+          '곱셈공식으로 식을 정리한 뒤 대입하기']],
+        [20, ['고1 2학기 · 공통수학2', '도형의 방정식', '원의 방정식',
+          '세 점을 지나는 원의 중심과 반지름 구하기']]
+      ])
+    }]
+  ]);
+
   function classify(item,exam){
+    const reviewed = reviewedPaths.get(exam?.version);
+    const assignment = reviewed && reviewed.examId === exam.id ? reviewed.items.get(item.number) : undefined;
+    if (assignment) {
+      const [term, major, minor, type] = assignment;
+      return {term, major, minor, type, status: 'mapped'};
+    }
     const supplied=item.curriculumPath;
     if(supplied && table.some(([term,major,minor])=>term===supplied.term&&major===supplied.major&&minor===supplied.minor)){
       return {...supplied,type:useful(supplied.type)||useful(item.detailType)};
