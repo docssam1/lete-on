@@ -22,7 +22,7 @@ const mocks = [
 function promo(hash = "#academy=DG") {
   const nodes = new Map();
   const element = id => {
-    if (!nodes.has(id)) nodes.set(id, { innerHTML: "", textContent: "", dataset: {}, style: { setProperty() {} }, addEventListener() {} });
+    if (!nodes.has(id)) nodes.set(id, { innerHTML: "", textContent: "", dataset: {}, style: { setProperty() {} }, addEventListener() {}, querySelector: () => null });
     return nodes.get(id);
   };
   const context = vm.createContext({
