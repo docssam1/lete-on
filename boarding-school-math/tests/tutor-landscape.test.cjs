@@ -1,0 +1,75 @@
+'use strict';
+const {before,after,test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'), http=require('node:http'), path=require('node:path');
+const {chromium}=require('playwright');
+let browser,server,base=process.env.GFIELD_TUTOR_BASE_URL;
+before(async()=>{
+  if(!base){
+    const root=path.resolve(__dirname,'..');
+    server=http.createServer((req,res)=>{
+      const f=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);
+      if(!f.startsWith(root+path.sep)||!fs.statSync(f,{throwIfNoEntry:false})?.isFile())return res.writeHead(404).end();
+      res.writeHead(200,{'Content-Type':({'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.json':'application/json','.svg':'image/svg+xml'})[path.extname(f)]||'application/octet-stream'});
+      fs.createReadStream(f).pipe(res);
+    });
+    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));base='http://127.0.0.1:'+server.address().port;
+  }
+  browser=await chromium.launch({executablePath:process.env.GFIELD_CHROME_EXECUTABLE});
+});
+after(async()=>{await browser?.close();if(server){server.closeAllConnections();await new Promise(r=>server.close(r));}});
+function pageFor(t){
+  return browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}).then(p=>{t.after(()=>p.close());p.setDefaultTimeout(6500);return p;});
+}
+async function resize(p,size){
+  await p.setViewportSize(size);
+  await p.waitForFunction(([w,h])=>innerWidth===w&&innerHeight===h,[size.width,size.height]);
+  await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+}
+async function leftOf(rail,content){
+  const a=await rail.boundingBox(),b=await content.boundingBox();
+  assert.ok(a&&b&&a.width>0&&b.width>=240,'both columns are usable '+JSON.stringify({a,b,viewport:rail.page().viewportSize()}));
+  assert.ok(a.x+a.width<=b.x+2&&a.y<b.y+b.height&&a.y+a.height>b.y,'question numbers stay to the left of the reading pane');
+}
+async function fits(p,selector){
+  assert.ok(await p.locator(selector).evaluate(el=>el.scrollWidth<=el.clientWidth+2),'no horizontal scrolling '+selector);
+}
+for(const locale of ['ko','en','zh-Hans']){
+  test('review rail, switching and rotation preserve the current ink step in '+locale,async t=>{
+    const p=await pageFor(t);
+    await p.goto(base+'/competition-paper-review.html?grade=7&program=amc8&year=2024&locale='+locale+'#amc8-2024-q6',{waitUntil:'domcontentloaded'});
+    const d=p.locator('#paper-tutor[open]'),panel=d.locator('#tutor-list-panel'),rail=d.locator('#tutor-list'),stage=d.locator('#tutor-stage'),toggle=d.locator('.tutor-list-toggle'),motion=d.locator('.tutor-motion');
+    await motion.locator('svg').waitFor();
+    assert.equal(await d.locator('#tutor-board > .tutor-note').count(),0,'rendered base diagram has no load-failure notice');
+    assert.equal(await panel.isVisible(),false);await toggle.click();assert.equal(await panel.isVisible(),true);
+    for(const [w,h] of [[568,320],[844,390],[768,1024],[1360,900]]){
+      await resize(p,{width:w,height:h});await leftOf(rail,stage);
+      assert.equal(await panel.isVisible(),true);await fits(p,'#paper-tutor');await fits(p,'#tutor-stage');
+      const q=panel.locator('[data-number="25"]');assert.equal(await q.count(),1);
+      if(h<600){const r=await q.boundingBox();assert.ok(r.width>=44&&r.height>=44,'44px question target');}
+    }
+    await resize(p,{width:844,height:390});
+    const art=await motion.locator('svg').boundingBox(),next=await d.locator('[data-action="next"]').boundingBox();
+    assert.ok(art.y<390&&art.y+art.height>80&&next.y>=0&&next.y+next.height<=390,'diagram and Next within landscape viewport '+JSON.stringify({art,next}));
+    await panel.locator('[data-number="25"]').click();
+    assert.equal(await panel.locator('[aria-current="true"]').getAttribute('data-number'),'25');
+    await d.locator('[data-action="next"]').click();
+    await motion.locator('[data-ink-step="1"]').waitFor();
+    const stepText=await d.locator('.tutor-current-text').innerText();
+    for(const [w,h] of [[390,844],[844,390]]){
+      await resize(p,{width:w,height:h});
+      assert.equal(await motion.getAttribute('data-stage'),'1');
+      assert.equal(await d.locator('.tutor-current-text').innerText(),stepText);
+    }
+    await leftOf(rail,stage);await panel.locator('[data-number="1"]').click();
+    assert.equal(await motion.getAttribute('data-stage'),'0');assert.equal(await panel.locator('[aria-current="true"]').getAttribute('data-number'),'1');
+  });
+}
+test('standalone desk has a usable left rail when rotating a phone',async t=>{
+  const p=await pageFor(t);await p.goto(base+'/prototypes/study-desk.html?board=review&program=amc8&year=2024&number=6&explain=1&locale=ko',{waitUntil:'domcontentloaded'});
+  const d=p.locator('#study-board-window[open]'),rail=d.locator('.sb-nav'),sheet=d.locator('.sb-sheet');
+  await sheet.locator('.sb-motion svg').waitFor();
+  await d.locator('[data-sb=mobileList]').click();assert.equal(await sheet.isVisible(),false);
+  for(const width of [568,844]){await resize(p,{width,height:320});await leftOf(rail,sheet);await fits(p,'#study-board-window');}
+  await rail.locator('[data-number="25"]').click();assert.equal(await rail.locator('[aria-current="true"]').getAttribute('data-number'),'25');assert.equal(await sheet.isVisible(),true);
+});

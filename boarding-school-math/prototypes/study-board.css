@@ -209,6 +209,23 @@ html.sb-open { overflow:hidden; }
 .gf-study-board[data-motion=true] .sb-animated-statement .sb-prompt {display:block;font-size:clamp(15px,1.18vw,18px);}
 .sb-animated-statement {padding-block:2px 10px;}
 .gf-study-board .sb-motion-finish {white-space:nowrap;padding-inline:10px;font-size:14px;}
+/* Short landscape phones below 760px keep the question rail visible (also after leaving a portrait-open picker); locked mode still hides it. */
+@media (orientation:landscape) and (min-width:540px) and (max-width:760px) and (max-height:600px){
+.gf-study-board[open] {grid-template-rows:48px minmax(0,1fr) auto;}
+.sb-head {padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));}
+.gf-study-board [data-sb="mobileList"] {display:none;}
+.sb-layout {display:grid;grid-template-columns:calc(108px + env(safe-area-inset-left, 0px)) minmax(0,1fr);grid-template-rows:minmax(0,1fr);}
+.gf-study-board:not([data-view=locked]) .sb-nav {display:block;height:auto;padding:8px 6px 8px max(6px,env(safe-area-inset-left));overscroll-behavior:contain;}
+.gf-study-board:not([data-view=locked]) .sb-sheet {display:block;height:auto;padding:8px max(12px,env(safe-area-inset-right)) 16px 12px;overscroll-behavior:contain;}
+.gf-study-board[data-mobile-list=true]:not([data-view=locked],[data-view=notes]) .sb-foot {display:grid;}
+.gf-study-board[data-mobile-list=true][data-view=notes] .sb-foot {display:flex;}
+.sb-foot {padding:4px max(9px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));}
+.gf-study-board .sb-nav-title {font-size:15px;margin:0 0 8px;}
+.sb-number-grid {grid-template-columns:repeat(2,44px);justify-content:center;gap:6px;max-width:none;}
+.gf-study-board .sb-number {min-width:44px;min-height:44px;padding:0;}
+.gf-study-board .sb-nav-notes {margin-top:10px;padding:10px 0;}
+.gf-study-board:is([data-view=walk],[data-motion=true]) .sb-visual>svg {max-height:max(150px,calc(100dvh - 140px));}
+}
 @container (max-width:405px){
   .sb-motion-controls {gap:6px;}
   .gf-study-board .sb-motion-replay {min-width:44px;padding-inline:8px;}

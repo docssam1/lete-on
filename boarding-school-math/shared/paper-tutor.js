@@ -279,12 +279,26 @@
     if(playing)schedule(v);
     if(had)(board.querySelector('[data-action="'+had+'"]:not(:disabled)')||board.querySelector('[data-action="prev"]:not(:disabled)')||board).focus();
   }
-  function focusProblem(){
-    stageEl.focus({preventScroll:true});
+  // Reading panes restart at the top whenever the question changes; the rail keeps its own scroll position.
+  function resetReading(){
     dlg.querySelector('.tutor-layout').scrollTop=0;
+    const workspace=$('tutor-workspace');if(workspace)workspace.scrollTop=0;
     stageEl.scrollTop=0;
     board.scrollTop=0;
   }
+  function focusProblem(){
+    stageEl.focus({preventScroll:true});
+    resetReading();
+    revealCurrent();
+  }
+  // Keeps the selected number inside the independently scrolling rail without moving any other scroller.
+  function revealCurrent(){
+    const cur=nav.querySelector('[aria-current="true"]');
+    if(!cur||!cur.offsetParent||nav.scrollHeight<=nav.clientHeight)return;
+    const r=cur.getBoundingClientRect(),p=nav.getBoundingClientRect();
+    if(r.top<p.top)nav.scrollTop-=p.top-r.top+8;else if(r.bottom>p.bottom)nav.scrollTop+=r.bottom-p.bottom+8;
+  }
+  window.addEventListener('resize',()=>{if(dlg.open)revealCurrent();});
   function open(number=1, fromReport=false){if(!pack?.items[number-1]||locked())return;n=number;missedOnly=fromReport&&evidence().has(n);listExpanded=false;resetItem();records=restore();render();if(!dlg.open)dlg.showModal();focusProblem();}
   function close(){stopPlay();if(dlg.open)dlg.close();}
   dlg.addEventListener('close',()=>{stopPlay();dlg.dataset.art='false';});
@@ -333,6 +347,7 @@
     }
   }
   function drawNav(rows){
+    const top=nav.scrollTop;
     nav.replaceChildren();nav.setAttribute('aria-label',t('list'));
     nav.dataset.expanded=String(listExpanded);
     const toggle=button('list',t('list')+' · '+labelQ(n));
@@ -350,6 +365,8 @@
       const marks=[labelQ(no)];if(rows.has(no)){b.dataset.status=rows.get(no).reviewStatus;marks.push(t(b.dataset.status));}if(records[no]===true){b.dataset.done='true';marks.push(t('done'));}b.setAttribute('aria-label',marks.join(' · '));b.title=marks.join(' · ');grid.append(b);}
     panel.append(filters,grid);
     nav.append(toggle,panel);
+    nav.scrollTop=top;
+    revealCurrent();
   }
   function drawBoard(rows){
     board.replaceChildren();
@@ -402,7 +419,7 @@
           prior.append(list);card.append(prior);
         }
         board.append(card);
-      }else if(v&&!mounted&&found?.scene){board.append(el('p','tutor-note',t('noArt')));}
+      }else if(v&&!mounted&&found?.scene&&!stageEl?.querySelector('.tutor-motion svg')){board.append(el('p','tutor-note',t('noArt')));}
       // Question disclosure. It uses only this question's prepared steps; no model, no network.
       const askBox=disclosure('ask',t('askOpen'));
       askBox.append(el('p','tutor-limit',t('limit')));
@@ -539,11 +556,13 @@
       nav.querySelector('.tutor-list-toggle').focus();
       return;
     }
-    const mobilePick=b.dataset.action==='pick'&&matchMedia('(max-width: 650px)').matches;
+    // Only the folded portrait picker (its toggle is displayed) collapses and hands focus to the problem; the rail stays put.
+    const toggleButton=nav.querySelector('.tutor-list-toggle');
+    const mobilePick=b.dataset.action==='pick'&&!!toggleButton&&getComputedStyle(toggleButton).display!=='none';
     if(mobilePick)listExpanded=false;
     act(b.dataset.action,b);
     const replacement=b.dataset.number?nav.querySelector('[data-number="'+n+'"]'):nav.querySelector('[data-action="'+b.dataset.action+'"]');
-    if(mobilePick)focusProblem();else replacement?.focus();
+    if(mobilePick)focusProblem();else{if(b.dataset.action==='pick')resetReading();replacement?.focus({preventScroll:true});revealCurrent();}
   });
   // `toggle` does not bubble, so listen in the capture phase.
   board.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details[data-fold]'))folds[d.dataset.fold]=d.open;},true);
