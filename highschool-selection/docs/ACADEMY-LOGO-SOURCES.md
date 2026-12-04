@@ -61,3 +61,5 @@ At the user's request, the white paper background of DP, WM, ED and SM is made t
 The user explicitly requested these three logos to be redrawn rather than display-filtered. Built-in image generation was used in transparent background edit mode with each original logo as its reference. Outputs are saved separately as wm-transparent-v2.png, ed-transparent-v2.png and sm-transparent-v2.png; the original files remain preserved. Source identity and text were retained in the edit prompts. These are cleaned redraws, not claims of unchanged official source pixels.
 
 The three PNGs were checked for RGBA alpha, transparent corner pixels and nonempty opaque logo content. Their card images no longer use the SVG white-removal filter. The DP display filter remains in place because this redraw request named WM, ED and SM only. Public staging references the three replacement PNGs instead of the white-backed files, retaining fifteen public files.
+
+- DK수학학원 `promo/assets/logos/dk.jpg`는 [대치 DK수학 공식 블로그](https://blog.naver.com/dkmath_)의 200×200 프로필 이미지다. [12월 정규반 공지](https://blog.naver.com/dkmath_/224446805669)와 같은 로고임을 확인했다.

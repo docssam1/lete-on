@@ -468,6 +468,8 @@
 }
 .news-upcoming-list a:hover { border-color: #9d7a1f; }
 .news-upcoming-list b { display: block; margin-top: 3px; font-size: 16px; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+.news-applicant { display: block; margin-top: 5px; color: #594e36; font-size: 13px; line-height: 1.45; }
+.news-applicant strong { margin-left: 4px; color: #292419; }
 .news-upcoming-list small { color: #685a3b; font-size: 12px; line-height: 1.45; }
 .news-upcoming-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; color: #685a3b; font-size: 12px; font-weight: 650; }
 .news-dday {
@@ -515,6 +517,7 @@
 .calendar-legend li::before { content: ''; width: 9px; height: 9px; border-radius: 2px; background: #23764c; }
 .calendar-legend li:nth-child(2)::before { background: #94722c; }
 .calendar-legend li:nth-child(3)::before { background: #416990; }
+.calendar-legend li:nth-child(4)::before { background: #6d5c99; }
 .calendar-legend li:last-child::before { background: transparent; border: 1px dashed #74654b; }
 .calendar-grid { overflow-x: auto; border: 1px solid var(--calendar-line); border-radius: 9px; background: var(--calendar-panel); }
 .calendar-grid table { width: 100%; min-width: 515px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
@@ -541,6 +544,7 @@
 }
 .calendar-mark:hover strong { text-decoration: underline; text-underline-offset: 2px; }
 .calendar-mark small { color: inherit; }
+.calendar-regular { color: #4f3e74; background: #f1ebf9; }
 .calendar-opening { color: #294b70; background: #eaf1f8; }
 .calendar-walk-in { color: #604811; background: #fbf2db; }
 .calendar-reference { color: #60533b; background: #fbf9f3; border: 1px dashed #c2b49a; }
@@ -564,3 +568,24 @@
   .calendar-grid thead th:first-child { width: 110px; }
   .calendar-grid .calendar-class, .calendar-mark { font-size: 12px; }
 }
+
+
+/* The admission guide uses a short card and the academy's own mark. */
+.academy-choice.is-info-only {
+  grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0,1fr) auto;
+  align-items: center; gap: 12px 24px; min-height: 0; padding: clamp(18px, 3vw, 28px);
+  border-radius: 18px; --card-angle: 0deg;
+}
+.choice-info p { margin: 0 0 12px; color: #253a3c; font-size: 14px; line-height: 1.5; }
+.choice-info .choice-bottom { width: fit-content; }
+.is-info-only .choice-logo { width: clamp(74px, 15vw, 116px); min-height: 0; margin: 0; }
+.is-info-only .choice-logo img, .academy-mark img[src$="/dk.jpg"] { border-radius: 10%; }
+.academy-elementary-entry {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 76px; margin-bottom: 20px; padding: 14px 20px; border-radius: 10px;
+  background: #e8e0fa; color: #32245a;
+}
+.academy-elementary-entry:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.academy-elementary-entry b { font-size: 23px; }
+.academy-elementary-entry small { display: block; margin-top: 3px; font-size: 13px; }
+.academy-elementary-entry > span:last-child { font-size: 23px; }

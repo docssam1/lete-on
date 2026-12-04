@@ -73,3 +73,30 @@ test('reviewed winter cohorts keep regular exams, starts and rolling placement d
   assert(urgent.some(item => item.academy === 'ED' && item.eventDate === '2026-12-13'));
   assert(!urgent.some(item => item.eventDate === '2026-12-10' || item.eventDate === '2027-01-04'));
 });
+
+test('DK and the Deep Thinking elementary guide are discoverable without becoming mock courses', () => {
+  const config = global.HIGHSELECT_ADMISSION_CALENDAR;
+  const programs = global.HIGHSELECT_PROMO_PROGRAMS;
+  const groups = calendar.makeRows(programs, config, {});
+  assert.equal(groups.length, 7);
+  assert(!global.HIGHSELECT_ACADEMY_ENGAGEMENT.programs.some(program => program.code === 'DK'));
+  assert(!global.HIGHSELECT_ACADEMY_ENGAGEMENT.programs.find(program => program.code === 'DG')
+    .courses.some(course => course.id === 'elementary'));
+  const dk = groups.find(group => group.code === 'DK').rows[0];
+  assert.deepEqual(dk.events.map(event => [event.date, event.grades]), [['2026-11-29',['초6']]]);
+  assert.deepEqual(dk.starts.map(start => start.date), ['2026-12-14','2026-12-16']);
+  const elementary = groups.find(group => group.code === 'DG').rows.find(row => row.id === 'elementary');
+  assert.equal(elementary.course, 'elementary');
+  assert.equal(calendar.monthCell(elementary, dates.monthAt('2026-12-04', 2)).state, 'regular');
+  assert.equal(calendar.monthCell(elementary, dates.monthAt('2026-12-04', -1)).state, 'dated');
+});
+
+test('Deep Thinking December booking labels are matched to current applicant grades only for its verified cycle', () => {
+  const config = global.HIGHSELECT_ADMISSION_CALENDAR;
+  const notice = {sourceId:'dg-daechi-tests',eventDate:'2026-12-12',title:'중2·중3 입학테스트',grades:['중2','중3']};
+  const updated = calendar.applicantNotice(notice, config);
+  assert.deepEqual(updated.grades, ['중1','중2']);
+  assert.equal(updated.title, '예비 중2·예비 중3 입학테스트');
+  const other = {...notice,eventDate:'2027-04-12'};
+  assert.equal(calendar.applicantNotice(other, config), other);
+});
