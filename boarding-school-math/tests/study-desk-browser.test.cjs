@@ -440,40 +440,133 @@ test('continuous explanation advances drawing and text together, pauses, and wai
   assert.equal(await dlg.locator('.sb-key').count(),0);
 });
 
+// ---- GFIELDAnnualInk (new standalone boards) shared helpers -------------------------------------
+const mathNorm=s=>s.replace(/\s+/g,'').replaceAll('/','').replace(/[−–]/g,'-');
+const openQuestion=(page,year,number)=>page.evaluate(([year,number])=>window.dispatchEvent(new CustomEvent('study-board-open',
+  {detail:{program:'amc8',year,form:'',number,explain:true,lang:'ko'}})),[year,number]);
+const LEGACY_MARKS='[data-mark],[data-ring],[data-row],[data-position],[data-grid-point],[data-axis]';
+async function canAdvance(dlg){const b=action(dlg,'workedNext');return await b.count()>0 && await b.isVisible() && await b.isEnabled();}
+// Active only when the pack-level renderer is registered AND the visible final stage carries none of the older data-mark artwork.
+async function annualActive(page,dlg,year,number){
+  if(!await page.evaluate(([y,n])=>Boolean(window['GFIELDProcess'+y]?.[n]?.inkAnnual),[year,number])) return false;
+  await openQuestion(page,year,number);
+  await dlg.locator('.sb-diagram-steps li').first().waitFor();
+  while(await canAdvance(dlg)) await action(dlg,'workedNext').click();
+  const legacy=await dlg.locator('.sb-motion svg').locator(LEGACY_MARKS).count();
+  await openQuestion(page,year,number);
+  await dlg.locator('.sb-diagram-steps li').first().waitFor();
+  return legacy===0;
+}
+// Real renderer: <g data-ink="problem-geometry"> plus cumulative <g data-ink-step="n"> groups.
+// Geometry paths carry .ink-annual-stroke; numeric pen paths sit under .ink2023-part inside .ink2023-write / .sb-handwritten-math.
+// Paths may legitimately repeat (a line drawn in two stages), so nothing here assumes uniqueness or segment counts.
+const inkState=dlg=>dlg.locator('.sb-motion svg').first().evaluate(svg=>{
+  const penPaths=root=>[...root.querySelectorAll('.ink2023-part path')].filter(p=>p.closest('.ink2023-write,.sb-handwritten-math'));
+  const base=svg.querySelector('g[data-ink="problem-geometry"]');
+  return {base:base?base.outerHTML:null,
+    geo:[...svg.querySelectorAll('.ink-annual-stroke')].map(p=>p.getAttribute('d')),
+    groups:[...svg.querySelectorAll('g[data-ink-step]')].map(g=>({step:g.getAttribute('data-ink-step'),html:g.outerHTML,
+      strokes:[...g.querySelectorAll('.ink-annual-stroke')].map(p=>p.getAttribute('d')),
+      pen:penPaths(g).map(p=>p.getAttribute('d'))}))};
+});
+// Walks the real visible board of a new-renderer question: steps, locales, cumulative ink, back, separate answer.
+async function walkAnnual(page,dlg,{year,number,spec}){
+  const item=require('../competition/paper-solutions/amc8-'+year+'.json').items[number-1], tag=year+' Q'+number;
+  const ws=s=>s.replace(/\s+/g,' ').trim();
+  // Expected steps go through the same renderer as the UI so fractions, superscripts and numeric commas normalize identically.
+  const render=(text)=>page.evaluate(s=>{const n=document.createElement('span');window.GFIELDMathText.append(n,s,{preserveLanguage:true});return n.textContent;},text).then(ws);
+  const steps={};
+  for(const lang of ['ko','en','zh-Hans']) steps[lang]=await Promise.all(item.versions[lang].steps.map(render));
+  const total=steps.ko.length;
+  const li=dlg.locator('.sb-diagram-steps li'), active=dlg.locator('.sb-diagram-steps [aria-current=step]'), key=dlg.locator('.sb-key');
+  const settle=()=>page.waitForSelector('.sb-motion[data-playing=false]');
+  const visible=async()=>(await li.allTextContents()).map(ws);
+  assert.ok(item.result!=null&&item.answer!=null,tag+': pack lacks result/answer');
+  assert.equal(mathNorm(String(item.result)),mathNorm(String(spec.result)),tag+' pack result vs verified result');
+  const states=[];   // states[stage][locale]
+  for(let i=0;i<total;i++){
+    if(i){assert.ok(await canAdvance(dlg),tag+' next at '+i);await action(dlg,'workedNext').click();}
+    await settle();
+    const byLocale={};
+    for(const lang of ['ko','en','zh-Hans','ko']){
+      await languageButton(dlg,lang).click();await settle();
+      const where=tag+' step '+(i+1)+' '+lang, expected=steps[lang].slice(0,i+1);
+      assert.deepEqual(await visible(),expected,where);
+      assert.equal(ws(await active.textContent()),expected[i],where);
+      assert.equal(await key.count(),0,where+' answer must stay hidden');
+      const s=await inkState(dlg);
+      byLocale.ko??=s;
+      // Geometry d is language independent; the surrounding outerHTML is localized, so only compare it within a locale.
+      assert.deepEqual(s.geo,byLocale.ko.geo,where+' geometry changed with locale');
+      const group=s.groups.find(g=>g.step===String(i+1));
+      assert.ok(group&&group.html&&group.strokes.length>0&&group.pen.length>0,where+' new ink group needs .ink-annual-stroke and a pen path');
+      assert.ok(s.base,where+' problem-geometry group missing');
+      const prev=i?states[i-1][lang]:null;
+      if(prev){
+        assert.equal(s.base,prev.base,where+' base geometry changed across stages');
+        assert.deepEqual(s.groups.slice(0,i).map(g=>g.html),prev.groups.slice(0,i).map(g=>g.html),where+' earlier stages not cumulative');
+      }
+      byLocale[lang]=s;
+    }
+    states.push(byLocale);
+  }
+  await action(dlg,'answer').click();
+  assert.equal(await key.count(),1,tag);
+  const keyText=await key.textContent();
+  assert.ok(keyText.includes(String(item.answer)),tag+' key answer '+item.answer);
+  assert.ok(mathNorm(keyText).includes(mathNorm(String(item.result))),tag+' key result '+item.result);
+  for(let i=total-2;i>=0;i--){
+    await action(dlg,'workedBack').click();await settle();
+    assert.equal(await key.count(),0,tag+' key must close on back');
+    assert.equal(await li.count(),i+1,tag);
+    const s=await inkState(dlg);
+    assert.deepEqual(s,states[i].ko,tag+' back to step '+(i+1));
+  }
+}
+const annualOrLegacy=async(page,dlg,{year,number,spec},legacy)=>{
+  await openQuestion(page,year,number);
+  if(await annualActive(page,dlg,year,number)) await walkAnnual(page,dlg,{year,number,spec});
+  else await legacy();
+};
+
 test('2018 connects each added area diagram to the right step and opens its answer separately', async t=>{
   const page=await pageFor(t,{program:'amc8',year:2018,locale:'ko',number:4,board:'review',explain:1},{width:390,height:844});
   const dlg=board(page),svg=dlg.locator('.sb-motion svg');
   const active=dlg.locator('.sb-diagram-steps [aria-current=step]');
-  const choose=number=>page.evaluate(number=>window.dispatchEvent(new CustomEvent('study-board-open',
-    {detail:{program:'amc8',year:2018,form:'',number,explain:true,lang:'ko'}})),number);
   const next=()=>action(dlg,'workedNext').click();
-  await active.getByText(/한 변이 3cm/).waitFor();
-  assert.equal(await svg.locator('[data-mark=square]').count(),1);
-  assert.equal(await svg.locator('[data-mark=outer-triangle]').count(),0);
-  await next();
-  assert.equal(await svg.locator('[data-mark=outer-triangle]').count(),4);
-  assert.match(await svg.textContent(),/9 \+ 4 × 1 = 13/);
-  await choose(15);
-  await active.getByText(/큰 원의 반지름/).waitFor();
-  await next();
-  assert.equal(await svg.locator('[data-mark=radii]').count(),1);
-  assert.equal(await svg.locator('[data-mark=shaded-area]').count(),1);
-  await choose(20);
-  await active.getByText(/평행선 때문에/).waitFor();
-  await next();
-  assert.equal(await svg.locator('[data-mark=similar-triangles]').count(),1);
-  assert.equal(await svg.locator('[data-mark=target-area]').count(),1);
-  await choose(22);
-  await active.getByText(/F에서 CE까지/).waitFor();
-  await next();
-  await next();
-  assert.equal(await svg.locator('[data-mark=altitudes]').count(),1);
-  assert.match(await svg.textContent(),/45 ÷ 5\/12 = 108/);
-  assert.equal(await dlg.locator('.sb-key').count(),0);
-  await languageButton(dlg,'zh-Hans').click();
-  await active.getByText(/正方形的面积为108/).waitFor();
-  await action(dlg,'answer').click();
-  assert.match(await dlg.locator('.sb-key').textContent(),/108/);
+  const run=(number,spec,legacy)=>annualOrLegacy(page,dlg,{year:2018,number,spec},legacy);
+  await run(4,{result:'13'},async()=>{
+    await active.getByText(/한 변이 3cm/).waitFor();
+    assert.equal(await svg.locator('[data-mark=square]').count(),1);
+    assert.equal(await svg.locator('[data-mark=outer-triangle]').count(),0);
+    await next();
+    assert.equal(await svg.locator('[data-mark=outer-triangle]').count(),4);
+    assert.match(await svg.textContent(),/9 \+ 4 × 1 = 13/);
+  });
+  await run(15,{result:'1'},async()=>{
+    await active.getByText(/큰 원의 반지름/).waitFor();
+    await next();
+    assert.equal(await svg.locator('[data-mark=radii]').count(),1);
+    assert.equal(await svg.locator('[data-mark=shaded-area]').count(),1);
+  });
+  await run(20,{result:'4/9'},async()=>{
+    await active.getByText(/평행선 때문에/).waitFor();
+    await next();
+    assert.equal(await svg.locator('[data-mark=similar-triangles]').count(),1);
+    assert.equal(await svg.locator('[data-mark=target-area]').count(),1);
+  });
+  await run(22,{result:'108'},async()=>{
+    await active.getByText(/F에서 CE까지/).waitFor();
+    await next();
+    await next();
+    assert.equal(await svg.locator('[data-mark=altitudes]').count(),1);
+    assert.match(await svg.textContent(),/45 ÷ 5\/12 = 108/);
+    assert.equal(await dlg.locator('.sb-key').count(),0);
+    await languageButton(dlg,'zh-Hans').click();
+    await active.getByText(/正方形的面积为108/).waitFor();
+    await action(dlg,'answer').click();
+    assert.match(await dlg.locator('.sb-key').textContent(),/108/);
+  });
 });
 
 test('2024 original opens its exact three-language working and reveals the answer on request', async t => {
@@ -501,47 +594,48 @@ test('2022 diagrams keep the original geometry and advance only the relevant mar
   const dlg=board(page);
   const svg=dlg.locator('.sb-motion svg');
   const active=dlg.locator('.sb-diagram-steps [aria-current=step]');
-  await active.getByText(/온전한 칸/).waitFor();
-  assert.equal(await svg.locator('[data-mark=full-squares] rect').count(),4);
-  assert.equal(await svg.locator('[data-mark=half-squares]').count(),0);
-  await action(dlg,'workedNext').click();
-  assert.equal(await svg.locator('[data-mark=full-squares] rect').count(),4);
-  assert.equal(await svg.locator('[data-mark=half-squares] polygon').count(),12);
-  assert.match(await active.textContent(),/직각삼각형 12개/);
-  const lastStroke=await svg.locator('.sb-handwritten-math').last().locator('path').last().getAttribute('d');
-  const endpoints=lastStroke.match(/[ML][^ML]+/g).map(segment=>segment.slice(1).trim());
-  assert.equal(endpoints[0],endpoints.at(-1),'the zero in 10 has a closed outline');
-  await languageButton(dlg,'en').click();
-  await active.getByText(/twelve pieces/).waitFor();
-  assert.match(await svg.textContent(),/12 half squares/);
-  assert.equal(await dlg.locator('.sb-key').count(),0);
-  await action(dlg,'answer').click();
-  assert.match(await dlg.locator('.sb-key').textContent(),/^Answer A/);
-
-  const jump = async number => page.evaluate(number => window.dispatchEvent(new CustomEvent('study-board-open',
-    {detail:{program:'amc8',year:2022,form:'',number,explain:true,lang:'ko'}})),number);
-  await jump(4);
-  await active.getByText(/대각선 q/).waitFor();
-  assert.equal(await svg.locator('[data-mark=reflection-q]').count(),1);
-  assert.equal(await svg.locator('[data-mark=reflection-p]').count(),0);
-  await action(dlg,'workedNext').click();
-  assert.equal(await svg.locator('[data-mark=reflection-q]').count(),1);
-  assert.equal(await svg.locator('[data-mark=reflection-p]').count(),1);
-  assert.match(await active.textContent(),/p에 대해/);
-
-  await jump(19);
-  await active.getByText(/10번째와 11번째/).waitFor();
-  assert.equal(await svg.locator('[data-position]').count(),20);
-  await action(dlg,'workedNext').click();
-  await action(dlg,'workedNext').click();
-  assert.equal(await svg.locator('[data-mark=raised-score]').count(),4);
-  assert.equal(await svg.locator('[data-position]').count(),20);
-  assert.match(await active.textContent(),/최소 4명/);
-  await languageButton(dlg,'zh-Hans').click();
-  await active.getByText(/最少是4人/).waitFor();
-  assert.equal(await active.evaluate(node=>getComputedStyle(node).wordBreak),'normal');
-  await action(dlg,'workedBack').click();
-  assert.equal(await svg.locator('[data-mark=raised-score]').count(),0);
+  const run=(number,spec,legacy)=>annualOrLegacy(page,dlg,{year:2022,number,spec},legacy);
+  await run(1,{result:'10'},async()=>{
+    await active.getByText(/온전한 칸/).waitFor();
+    assert.equal(await svg.locator('[data-mark=full-squares] rect').count(),4);
+    assert.equal(await svg.locator('[data-mark=half-squares]').count(),0);
+    await action(dlg,'workedNext').click();
+    assert.equal(await svg.locator('[data-mark=full-squares] rect').count(),4);
+    assert.equal(await svg.locator('[data-mark=half-squares] polygon').count(),12);
+    assert.match(await active.textContent(),/직각삼각형 12개/);
+    const lastStroke=await svg.locator('.sb-handwritten-math').last().locator('path').last().getAttribute('d');
+    const endpoints=lastStroke.match(/[ML][^ML]+/g).map(segment=>segment.slice(1).trim());
+    assert.equal(endpoints[0],endpoints.at(-1),'the zero in 10 has a closed outline');
+    await languageButton(dlg,'en').click();
+    await active.getByText(/twelve pieces/).waitFor();
+    assert.match(await svg.textContent(),/12 half squares/);
+    assert.equal(await dlg.locator('.sb-key').count(),0);
+    await action(dlg,'answer').click();
+    assert.match(await dlg.locator('.sb-key').textContent(),/^Answer A/);
+  });
+  await run(4,{result:'E'},async()=>{
+    await active.getByText(/대각선 q/).waitFor();
+    assert.equal(await svg.locator('[data-mark=reflection-q]').count(),1);
+    assert.equal(await svg.locator('[data-mark=reflection-p]').count(),0);
+    await action(dlg,'workedNext').click();
+    assert.equal(await svg.locator('[data-mark=reflection-q]').count(),1);
+    assert.equal(await svg.locator('[data-mark=reflection-p]').count(),1);
+    assert.match(await active.textContent(),/p에 대해/);
+  });
+  await run(19,{result:'4'},async()=>{
+    await active.getByText(/10번째와 11번째/).waitFor();
+    assert.equal(await svg.locator('[data-position]').count(),20);
+    await action(dlg,'workedNext').click();
+    await action(dlg,'workedNext').click();
+    assert.equal(await svg.locator('[data-mark=raised-score]').count(),4);
+    assert.equal(await svg.locator('[data-position]').count(),20);
+    assert.match(await active.textContent(),/최소 4명/);
+    await languageButton(dlg,'zh-Hans').click();
+    await active.getByText(/最少是4人/).waitFor();
+    assert.equal(await active.evaluate(node=>getComputedStyle(node).wordBreak),'normal');
+    await action(dlg,'workedBack').click();
+    assert.equal(await svg.locator('[data-mark=raised-score]').count(),0);
+  });
 });
 
 test('2020 original diagrams show the correct counts, segments and step text after language changes', async t => {
@@ -549,97 +643,99 @@ test('2020 original diagrams show the correct counts, segments and step text aft
   const dlg=board(page);
   const svg=dlg.locator('.sb-motion svg');
   const active=dlg.locator('.sb-diagram-steps [aria-current=step]');
-  const choose = async number => page.evaluate(number => window.dispatchEvent(new CustomEvent('study-board-open',
-    {detail:{program:'amc8',year:2020,form:'',number,explain:true,lang:'ko'}})),number);
+  const run=(number,spec,legacy)=>annualOrLegacy(page,dlg,{year:2020,number,spec},legacy);
 
-  await active.getByText(/넷째 그림/).waitFor();
-  for(const [ring,count] of [1,6,12,18].entries()){
-    assert.equal(await svg.locator('[data-ring="'+ring+'"]').count(),count);
-  }
-  await action(dlg,'workedNext').click();
-  assert.match(await svg.textContent(),/1 \+ 6 \+ 12 \+ 18 = 37/);
-
-  await choose(18);
-  await active.getByText(/중심 O/).waitFor();
-  assert.equal(await svg.locator('[data-mark=radius-to-corner]').count(),0);
-  await action(dlg,'workedNext').click();
-  assert.equal(await svg.locator('[data-mark=centre]').count(),1);
-  assert.equal(await svg.locator('[data-mark=radius-to-corner]').count(),1);
-  await languageButton(dlg,'zh-Hans').click();
-  await active.getByText(/勾股定理/).waitFor();
-  assert.match(await svg.textContent(),/半径17/);
-
-  await choose(21);
-  await active.getByText(/출발 칸 P/).waitFor();
-  assert.equal(await svg.locator('[data-row="1"]').count(),2);
-  await action(dlg,'workedNext').click();
-  assert.equal(await svg.locator('[data-row="6"][data-column="5"]').getAttribute('data-count'),'19');
-  assert.equal(await svg.locator('[data-row="6"][data-column="7"]').getAttribute('data-count'),'9');
-  await action(dlg,'workedNext').click();
-  assert.match(await svg.textContent(),/19 \+ 9 = 28/);
-  assert.equal(await dlg.locator('.sb-key').count(),0);
-
-  await choose(25);
-  await active.getByText(/가로로 나란히/).waitFor();
-  assert.equal(await svg.locator('[data-mark=height]').count(),0);
-  await action(dlg,'workedNext').click();
-  assert.equal(await svg.locator('[data-mark=width]').count(),1);
-  assert.equal(await svg.locator('[data-mark=height]').count(),1);
-  await action(dlg,'workedNext').click();
-  assert.equal(await svg.locator('[data-mark=middle-square]').count(),1);
-  assert.match(await svg.textContent(),/3322 − 2020 = 2 × 651/);
+  await run(4,{result:'37'},async()=>{
+    await active.getByText(/넷째 그림/).waitFor();
+    for(const [ring,count] of [1,6,12,18].entries()){
+      assert.equal(await svg.locator('[data-ring="'+ring+'"]').count(),count);
+    }
+    await action(dlg,'workedNext').click();
+    assert.match(await svg.textContent(),/1 \+ 6 \+ 12 \+ 18 = 37/);
+  });
+  await run(18,{result:'240'},async()=>{
+    await active.getByText(/중심 O/).waitFor();
+    assert.equal(await svg.locator('[data-mark=radius-to-corner]').count(),0);
+    await action(dlg,'workedNext').click();
+    assert.equal(await svg.locator('[data-mark=centre]').count(),1);
+    assert.equal(await svg.locator('[data-mark=radius-to-corner]').count(),1);
+    await languageButton(dlg,'zh-Hans').click();
+    await active.getByText(/勾股定理/).waitFor();
+    assert.match(await svg.textContent(),/半径17/);
+  });
+  await run(21,{result:'28'},async()=>{
+    await active.getByText(/출발 칸 P/).waitFor();
+    assert.equal(await svg.locator('[data-row="1"]').count(),2);
+    await action(dlg,'workedNext').click();
+    assert.equal(await svg.locator('[data-row="6"][data-column="5"]').getAttribute('data-count'),'19');
+    assert.equal(await svg.locator('[data-row="6"][data-column="7"]').getAttribute('data-count'),'9');
+    await action(dlg,'workedNext').click();
+    assert.match(await svg.textContent(),/19 \+ 9 = 28/);
+    assert.equal(await dlg.locator('.sb-key').count(),0);
+  });
+  await run(25,{result:'651'},async()=>{
+    await active.getByText(/가로로 나란히/).waitFor();
+    assert.equal(await svg.locator('[data-mark=height]').count(),0);
+    await action(dlg,'workedNext').click();
+    assert.equal(await svg.locator('[data-mark=width]').count(),1);
+    assert.equal(await svg.locator('[data-mark=height]').count(),1);
+    await action(dlg,'workedNext').click();
+    assert.equal(await svg.locator('[data-mark=middle-square]').count(),1);
+    assert.match(await svg.textContent(),/3322 − 2020 = 2 × 651/);
+  });
 });
 
 test('2019 diagrams keep the base construction across steps and show the matching three-language working', async t => {
   const page=await pageFor(t,{program:'amc8',year:2019,locale:'ko',number:2,board:'review',explain:1},{width:390,height:844});
   const dlg=board(page), svg=dlg.locator('.sb-motion svg');
   const active=dlg.locator('.sb-diagram-steps [aria-current=step]');
-  const choose = async number => page.evaluate(number => window.dispatchEvent(new CustomEvent('study-board-open',
-    {detail:{program:'amc8',year:2019,form:'',number,explain:true,lang:'ko'}})),number);
   const next=()=>action(dlg,'workedNext').click();
+  const run=(number,spec,legacy)=>annualOrLegacy(page,dlg,{year:2019,number,spec},legacy);
 
-  await active.getByText(/5 \+ 5/).waitFor();
-  assert.equal(await svg.locator('[data-mark=width]').count(),0);
-  await next();
-  assert.equal(await svg.locator('[data-mark=width]').count(),1);
-  assert.match(await svg.textContent(),/10 × 15 = 150/);
-
-  await choose(4);
-  await active.getByText(/서로 수직으로/).waitFor();
-  assert.equal(await svg.locator('[data-mark=right-triangle]').count(),0);
-  await next();
-  assert.equal(await svg.locator('[data-mark=diagonals]').count(),1);
-  assert.equal(await svg.locator('[data-mark=right-triangle]').count(),1);
-
-  await choose(6);
-  await active.getByText(/대칭축에는/).waitFor();
-  assert.equal(await svg.locator('[data-grid-point]').count(),81);
-  assert.equal(await svg.locator('[data-axis]').count(),4);
-  await next();
-  assert.equal(await svg.locator('[data-mark=symmetric-point]').count(),32);
-  await languageButton(dlg,'en').click();
-  await active.getByText(/32 distinct choices/).waitFor();
-  assert.match(await svg.textContent(),/Four symmetry axes/);
-
-  await choose(21);
-  await active.getByText(/밑변의 양 끝/).waitFor();
-  assert.equal(await svg.locator('[data-mark=altitude]').count(),0);
-  await next();
-  assert.equal(await svg.locator('[data-mark=altitude]').count(),1);
-  await next();
-  assert.match(await svg.textContent(),/8 × 4 ÷ 2 = 16/);
-
-  await choose(24);
-  await active.getByText(/AF와 평행한 선/).waitFor();
-  assert.equal(await svg.locator('[data-mark=parallel]').count(),1);
-  await next();
-  assert.equal(await svg.locator('[data-mark=base-ratios]').count(),1);
-  assert.equal(await svg.locator('[data-mark=area-segment]').count(),0);
-  await next();
-  assert.equal(await svg.locator('[data-mark=parallel]').count(),1);
-  assert.equal(await svg.locator('[data-mark=area-segment]').count(),1);
-  await languageButton(dlg,'zh-Hans').click();
-  await active.getByText(/面积为60/).waitFor();
-  assert.match(await svg.textContent(),/面积240 → 60 → 30/);
-  assert.equal(await dlg.locator('.sb-key').count(),0);
+  await run(2,{result:'150'},async()=>{
+    await active.getByText(/5 \+ 5/).waitFor();
+    assert.equal(await svg.locator('[data-mark=width]').count(),0);
+    await next();
+    assert.equal(await svg.locator('[data-mark=width]').count(),1);
+    assert.match(await svg.textContent(),/10 × 15 = 150/);
+  });
+  await run(4,{result:'120'},async()=>{
+    await active.getByText(/서로 수직으로/).waitFor();
+    assert.equal(await svg.locator('[data-mark=right-triangle]').count(),0);
+    await next();
+    assert.equal(await svg.locator('[data-mark=diagonals]').count(),1);
+    assert.equal(await svg.locator('[data-mark=right-triangle]').count(),1);
+  });
+  await run(6,{result:'2/5'},async()=>{
+    await active.getByText(/대칭축에는/).waitFor();
+    assert.equal(await svg.locator('[data-grid-point]').count(),81);
+    assert.equal(await svg.locator('[data-axis]').count(),4);
+    await next();
+    assert.equal(await svg.locator('[data-mark=symmetric-point]').count(),32);
+    await languageButton(dlg,'en').click();
+    await active.getByText(/32 distinct choices/).waitFor();
+    assert.match(await svg.textContent(),/Four symmetry axes/);
+  });
+  await run(21,{result:'16'},async()=>{
+    await active.getByText(/밑변의 양 끝/).waitFor();
+    assert.equal(await svg.locator('[data-mark=altitude]').count(),0);
+    await next();
+    assert.equal(await svg.locator('[data-mark=altitude]').count(),1);
+    await next();
+    assert.match(await svg.textContent(),/8 × 4 ÷ 2 = 16/);
+  });
+  await run(24,{result:'30'},async()=>{
+    await active.getByText(/AF와 평행한 선/).waitFor();
+    assert.equal(await svg.locator('[data-mark=parallel]').count(),1);
+    await next();
+    assert.equal(await svg.locator('[data-mark=base-ratios]').count(),1);
+    assert.equal(await svg.locator('[data-mark=area-segment]').count(),0);
+    await next();
+    assert.equal(await svg.locator('[data-mark=parallel]').count(),1);
+    assert.equal(await svg.locator('[data-mark=area-segment]').count(),1);
+    await languageButton(dlg,'zh-Hans').click();
+    await active.getByText(/面积为60/).waitFor();
+    assert.match(await svg.textContent(),/面积240 → 60 → 30/);
+    assert.equal(await dlg.locator('.sb-key').count(),0);
+  });
 });
