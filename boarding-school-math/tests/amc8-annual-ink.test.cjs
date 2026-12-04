@@ -378,6 +378,19 @@ test('ink-annual separates distinct equations in a math row but leaves continuat
     ['4 × 4 = 16', ['2', '16'], '== 1'],
     [['2', '16'], '=', ['1', '8']],
   ].forEach((math, i) => assert.deepEqual(rowsFor(12 + i, math).parts, math, 'unchanged: ' + JSON.stringify(math)));
+  // Digit-led simple arithmetic after a finished equation (superscript or ')' left end) starts a new equation.
+  assert.deepEqual(rowsFor(21, ['2020 = 2²·5·101', '3·2·2 = 12']).parts, ['2020 = 2²·5·101, ', '3·2·2 = 12']);
+  assert.deepEqual(rowsFor(22, ['9 × 3 = 27', '27 + 17 = 44']).parts, ['9 × 3 = 27, ', '27 + 17 = 44']);
+  // Balanced close-parenthesis edge: separates only when the parentheses balance.
+  assert.deepEqual(rowsFor(23, ['f(x) = (2 + 3)', '4 × 5 = 20']).parts, ['f(x) = (2 + 3), ', '4 × 5 = 20']);
+  [
+    ['f(x = (2 + 3)', '4 × 5 = 20'],
+    ['x = 2 + 3)', '4 × 5 = 20'],
+    ['9 × 3 = 27', '+ 17 = 44'],
+    ['9 × 3 =', '27 + 17 = 44'],
+    ['9 × 3 = 27', '27 + = 44'],
+    ['9 × 3 = 27', '12 = '],
+  ].forEach((math, i) => assert.deepEqual(rowsFor(24, math).parts, math, 'unchanged: ' + JSON.stringify(math) + ' #' + i));
   // Final formula size comes from the authored row, so the separator does not shrink it.
   const unseparated = rowsFor(8, ['5x = 2 − x', '3 = ', ['1', '3']]);
   assert.deepEqual(unseparated.parts, ['5x = 2 − x', '3 = ', ['1', '3']]);

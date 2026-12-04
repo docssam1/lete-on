@@ -140,9 +140,13 @@
   // (contains '=', balanced parentheses, ends on a letter/digit operand) and the right one opens a new standalone
   // "LHS =" (a letter-led variable, then '='). Continuations ('=8', operators, '(' pieces) and tuples are never touched.
   const balanced = text => { let depth = 0; for (const ch of text) { if (ch === '(') depth++; else if (ch === ')' && --depth < 0) return false; } return depth === 0; };
+  // A digit-led new equation must be simple arithmetic ("3·2·2 =", "27 + 17 =") with at least one operator, so a bare
+  // "3 = " (the start of a fraction/mixed continuation) is never split. The left end may also be a superscript or ')'.
   const startsEquation = (left, right) => {
     const a = left.replace(/\s+$/, '');
-    return /=/.test(a) && /[0-9A-Za-z]$/.test(a) && balanced(a) && /^\s*[A-Za-z][A-Za-z0-9]{0,2}\s*=(?![=<>])/.test(right);
+    if (!(/=/.test(a) && /[0-9A-Za-z⁰¹²³⁴⁵⁶⁷⁸⁹)]$/.test(a) && balanced(a))) return false;
+    return /^\s*[A-Za-z][A-Za-z0-9]{0,2}\s*=(?![=<>])/.test(right) ||
+      /^\s*\d+(?:\.\d+)?(?:\s*[+\-−–×÷·*\/]\s*\d+(?:\.\d+)?)+\s*=(?![=<>])/.test(right);
   };
   // A stacked fraction right after a finished equation whose NEXT token explicitly opens with '=' is the LHS of a new
   // equation ("16" then 2/16 = 1/8), not a mixed number. Without that following '=' it is left untouched.
