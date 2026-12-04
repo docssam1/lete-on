@@ -514,6 +514,7 @@
 .calendar-legend li { display: flex; align-items: center; gap: 5px; }
 .calendar-legend li::before { content: ''; width: 9px; height: 9px; border-radius: 2px; background: #23764c; }
 .calendar-legend li:nth-child(2)::before { background: #94722c; }
+.calendar-legend li:nth-child(3)::before { background: #416990; }
 .calendar-legend li:last-child::before { background: transparent; border: 1px dashed #74654b; }
 .calendar-grid { overflow-x: auto; border: 1px solid var(--calendar-line); border-radius: 9px; background: var(--calendar-panel); }
 .calendar-grid table { width: 100%; min-width: 515px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
@@ -540,6 +541,7 @@
 }
 .calendar-mark:hover strong { text-decoration: underline; text-underline-offset: 2px; }
 .calendar-mark small { color: inherit; }
+.calendar-opening { color: #294b70; background: #eaf1f8; }
 .calendar-walk-in { color: #604811; background: #fbf2db; }
 .calendar-reference { color: #60533b; background: #fbf9f3; border: 1px dashed #c2b49a; }
 .calendar-dash { display: block; text-align: center; color: #77705d; font-size: 13px; }
