@@ -36,6 +36,7 @@ on:
       - 'reading-world/**'
       - 'roadmap/**'
       - 'scripts/science-lab-legacy-bridge.html'
+      - 'science-lab/audio/docssam/**'
       - 'sm/**'
       - 'vocab-quiz/**'
       - 'w/**'
@@ -163,6 +164,34 @@ jobs:
           mkdir -p _site/science-lab/v2
           cp scripts/science-lab-legacy-bridge.html _site/science-lab/v2/index.html
           cp scripts/science-lab-legacy-bridge.html _site/404.html
+          # Fields still loads these existing public narration assets at the legacy same-origin URL.
+          # Stage only the three Fields families; keep other Science Lab assets on its own site.
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const from = 'science-lab/audio/docssam';
+          const to = '_site/science-lab/audio/docssam';
+          const manifest = JSON.parse(fs.readFileSync(path.join(from, 'manifest.json'), 'utf8'));
+          if (!Array.isArray(manifest.voices) || !manifest.voices.length || !Array.isArray(manifest.files)) {
+            throw new Error('Invalid narration manifest');
+          }
+          const files = manifest.files.filter((name) => typeof name === 'string' && /^fc[bsf]-/.test(name));
+          for (const prefix of ['fcb-', 'fcs-', 'fcf-']) {
+            if (!files.some((name) => name.startsWith(prefix))) throw new Error('Missing Fields voice family: ' + prefix);
+          }
+          if (new Set(files).size !== files.length || files.some((name) => !/^fc[bsf]-[a-z0-9-]+-[a-f0-9]{10}\.mp3$/.test(name))) {
+            throw new Error('Invalid or duplicate Fields audio filename');
+          }
+          fs.mkdirSync(to, { recursive: true });
+          for (const name of files) {
+            const source = path.join(from, name);
+            const stat = fs.lstatSync(source);
+            if (!stat.isFile() || !stat.size) throw new Error('Missing or invalid Fields audio: ' + name);
+            fs.copyFileSync(source, path.join(to, name));
+          }
+          fs.writeFileSync(path.join(to, 'manifest.json'), JSON.stringify({ ...manifest, files }) + '\n');
+          console.log('Staged ' + files.length + ' Fields narration files on the legacy same-origin path.');
+          NODE
           # 소마 레이키즈 학습(원장 2026-11-12 「lete-on 최상위 sm/」) — 원본 스캔·정답·설계 문서는 올리지 않는다
           cp -R sm/. _site/sm/
           find _site/sm -type f \( -name '*.md' -o -name '*.mjs' \) -delete
