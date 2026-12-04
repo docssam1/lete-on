@@ -1626,3 +1626,10 @@ Mac의 독립 작업본에서 Codex가 `56f97eb2cd` 기준으로 반영했다. �
 - Added original GFIELD Korean, English, and Simplified Chinese explanations for all 240 AIME I/II problems from 2019–2026 (16 forms × 15 problems). Every answer matches the local public answer-key reference; every entry includes a derivation and its year/form LIVE Chinese solutions page as a limited review reference. No LIVE-authored solution prose or PDFs were copied or stored.
 - Corrected the 2025 AIME I review URLs to the solutions page. The review screen reports both overall and selected-form coverage, updates that status on language changes, and renders numerical fractions as stacked inline math. AIME grade-specific distribution is no longer loaded into or shown in the review screen.
 - Verified all entries, answer keys, locales, per-form coverage and review URLs; `node --check` for both changed JavaScript files and `git diff --check` passed. Local browser review confirmed answer comparison, GFIELD explanation display, stacked fractions, and Korean/English/Simplified Chinese coverage labels.
+
+### 2026-12-04 · 실제 시험지 번역 원고와 인쇄 검수
+
+- 기준은 프로그램별 최근 개최 8개년이다. AMC 8 8회차, AMC 10 18회차, AMC 12 18회차, AIME 16회차로 총 60회차의 영문 자료 경로와 정답표 식별 정보를 정리했다. 2021년 AMC 8은 미개최, AMC 10·12의 2021년 봄과 가을은 각각 A·B형을 포함한다.
+- 2023 AMC 8 한국어·싱가포르 간체 중국어 원고에서 원문과 달랐던 8번 C 보기, 빠졌던 6번 식과 8번 승패 기록 등을 바로잡았다. MAA 시험지와 공식 풀이의 정답 25개를 대조했고, 그림이 필요한 문항은 보관 시험지의 그림을 사용해 확인했다. 기존 2025 AMC 8 번역 원고를 찾아 두 회차의 세 언어 × 쪽당 최대 2·3문항을 실제 브라우저에서 A4로 출력했다. 검수용 원고와 PDF는 Mac 로컬 검수 폴더에 있다.
+- 영문 편집형에서 큰 그림 보기가 중간에 잘리던 경계와 마지막 문제에 포함되던 해설 QR을 바로잡았다. 2025 AMC 12A 무효 문항은 번역 원고에서 공식 채점 기준에 맞는 null 답안만 받으며, 해설 인쇄에서 null을 정답으로 표시하지 않는다.
+- 공개 발행 조건 안내는 [2023 AMC 8 공식 풀이](https://maa.org/wp-content/uploads/2024/08/2023_AMC8_Solutions_.pdf) 첫 장에 있다. 전체 번역을 공개 저장소와 서비스에서 배포할 수 있는 근거를 확인하기 전까지 공개 원고 목록에 추가하지 않는다. 이번 변경은 시험지 인쇄·검증 코드에 한정한다.

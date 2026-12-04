@@ -65,7 +65,8 @@
     const result={url:image.toDataURL('image/png'),width:image.width,height:image.height,widthMm:fullWidth?180:Math.min(180,image.width/2/region.columnWidth*180)};image.width=0;image.height=0;return result;
   }
   for(const region of regions){
-   const points=region.segments.flatMap(seg=>pages[seg.page-1].items.filter(i=>i.top>=seg.top&&i.top<seg.bottom).map(i=>Object.assign({page:seg.page},i)));
+   const segments=layout.worksheetSegments(region,pages,region===last);
+   const points=segments.flatMap(seg=>pages[seg.page-1].items.filter(i=>i.top>=seg.top&&i.top<seg.bottom).map(i=>Object.assign({page:seg.page},i)));
    // Only a complete vertical A–E column is reflowed. Mathematical content
    // stays rasterised, preserving fractions, radicals and option diagrams.
    const letters=points.filter(i=>/^[A-E]$/.test(i.text.trim())&&i.x>=region.columnLeft-5&&i.x<region.columnLeft+region.columnWidth*.20);let options=[],sequence=[];
@@ -73,8 +74,8 @@
    if(options.length&&Math.max(...options.map(o=>o.x))-Math.min(...options.map(o=>o.x))>4)options=[];
    if(options.length&&options.some((o,i)=>i&&(o.page<options[i-1].page||o.page===options[i-1].page&&o.top-options[i-1].top<15)))options=[];
    const pieces=[],choices=[],start=options[0];
-   for(const original of region.segments){const seg=Object.assign({},original);if(start){if(seg.page>start.page)continue;if(seg.page===start.page)seg.bottom=Math.min(seg.bottom,start.top-12);}const piece=await crop(seg,region,true);if(piece)pieces.push(piece);}
-   for(let i=0;i<options.length;i++){const group=[],from=options[i],next=options[i+1];for(const original of region.segments){if(original.page<from.page||next&&original.page>next.page)continue;const seg=Object.assign({},original);if(seg.page===from.page)seg.top=from.top-12;if(next&&seg.page===next.page)seg.bottom=Math.min(seg.bottom,next.top-12);if(seg.bottom<=seg.top)continue;const piece=await crop(seg,region,false);if(piece)group.push(piece);}if(!group.length)throw Error('unmapped-questions');choices.push(group);}
+   for(const original of segments){const seg=Object.assign({},original);if(start){if(seg.page>start.page)continue;if(seg.page===start.page)seg.bottom=Math.min(seg.bottom,layout.choiceTop(options,0));}const piece=await crop(seg,region,true);if(piece)pieces.push(piece);}
+   for(let i=0;i<options.length;i++){const group=[],from=options[i],next=options[i+1];for(const original of segments){if(original.page<from.page||next&&original.page>next.page)continue;const seg=Object.assign({},original);if(seg.page===from.page)seg.top=Math.max(seg.top,layout.choiceTop(options,i));if(next&&seg.page===next.page)seg.bottom=Math.min(seg.bottom,layout.choiceTop(options,i+1));if(seg.bottom<=seg.top)continue;const piece=await crop(seg,region,false);if(piece)group.push(piece);}if(!group.length)throw Error('unmapped-questions');choices.push(group);}
    if(!pieces.length||options.length&&choices.length!==5)throw Error('unmapped-questions');
    items.push({number:region.number,pieces,choices,accessibleText:points.map(i=>i.text).join(' ')});
   }
@@ -95,7 +96,11 @@
   const stem=node('p','edited-text');math(stem,version.stem);article.append(stem);
   if(version.diagram){const image=node('img','edited-diagram');image.src=version.diagram;image.alt=language==='ko'?'문제의 그림':language==='en'?'Question diagram':'题目图形';article.append(image);}
   if(version.choices){const choices=node('ol','edited-choices');version.choices.forEach((v,i)=>{const li=node('li');math(li,'('+String.fromCharCode(65+i)+') '+v);choices.append(li);});article.append(choices);}
-  if(showSolutions){const answer=node('p','edited-text');math(answer,(language==='ko'?'정답: ':language==='en'?'Answer: ':'答案：')+item.answer);const steps=node('ol','edited-solution-steps');version.steps.forEach(text=>{const li=node('li');math(li,text);steps.append(li);});article.append(answer,steps);}return article;
+  if(showSolutions){
+   if(item.answer!==null){const answer=node('p','edited-text');math(answer,(language==='ko'?'정답: ':language==='en'?'Answer: ':'答案：')+item.answer);article.append(answer);}
+   const steps=node('ol','edited-solution-steps');version.steps.forEach(text=>{const li=node('li');math(li,text);steps.append(li);});article.append(steps);
+  }
+  return article;
  }
  function sourceArticle(item){const article=node('article','edited-question');article.dataset.question=String(item.number);scoringNote(article,item.number);if(item.part>1)article.append(node('div','edited-question-meta',String(item.number).padStart(2,'0')+(language==='ko'?' · 계속':language==='zh-Hans'?' · 续':' · continued')));const transcript=node('p','visually-hidden',item.accessibleText||'');transcript.dataset.contentOriginal='';article.append(transcript);for(const piece of item.pieces){const image=node('img','edited-source-image');image.src=piece.url;image.alt=$('book-identity').textContent+' · '+item.number;image.style.width=(180*(item.scale||1))+'mm';article.append(image);}if(item.choices&&item.choices.length){const choices=node('div','edited-source-choices');for(const group of item.choices){const option=node('div','edited-source-choice');for(const piece of group){const image=node('img');image.src=piece.url;image.alt='';image.style.width=(piece.widthMm*(item.scale||1))+'mm';option.append(image);}choices.append(option);}article.append(choices);}return article;}
  function solutionArticle(item){
