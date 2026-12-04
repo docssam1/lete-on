@@ -19,6 +19,27 @@
   for(const item of items){const content=Number(item.heightMm);if(!(content>0&&content<1000))throw Error('invalid-item-height');const work=Number.isFinite(item.minWorkMm)?Math.max(12,Math.min(minWork,item.minWorkMm)):minWork;const needed=content+9+(kind==='solutions'?3:work);if(needed>room)throw Error('question-too-tall');if(page.length&&(page.length>=perPage||height+needed>room)){pages.push(page);page=[];height=0;}page.push(item);height+=needed;}
   if(page.length)pages.push(page);return pages;
  }
+ function worksheetSegments(region, pages, isLastQuestion){
+  if(!isLastQuestion)return region.segments;
+  const segments=[];
+  for(const segment of region.segments){
+   const metadata=pages[segment.page-1].items.find(item=>
+    item.top>=segment.top&&item.top<segment.bottom&&
+    /^\s*(?:Solutions|Answers):\s*(?:https?:\/\/live\.poshenloh\.com\/past-contests\/|$)/i.test(item.text));
+   if(!metadata){segments.push(segment);continue;}
+   const bottom=metadata.top-4;
+   if(bottom>segment.top)segments.push({...segment,bottom});
+   break;
+  }
+  return segments;
+ }
+ function choiceTop(choices,index){
+  const current=choices[index],previous=choices[index-1],next=choices[index+1];
+  const gap=previous?.page===current.page?current.top-previous.top:
+   next?.page===current.page?next.top-current.top:0;
+  // The letter can be centred vertically next to a large drawing.
+  return current.top-(gap>=52?Math.min(gap/2,48):12);
+ }
  function validatePack(pack,identity,keys){
   if(!pack||pack.schemaVersion!=='gfield-paper-edition-v1'||!pack.paper||!Array.isArray(pack.items))throw Error('invalid-pack');
   const paper=pack.paper;if(paper.program!==identity.program||Number(paper.year)!==identity.year||String(paper.form||'')!==identity.form)throw Error('wrong-paper');
@@ -26,7 +47,8 @@
   const seen=new Set(),languages=['en','ko','zh-Hans'],available=[];
   for(const [i,item]of pack.items.entries()){
    if(!item||item.number!==i+1||seen.has(item.number)||!item.versions)throw Error('incomplete-pack');seen.add(item.number);
-   const answer=keys.answerFor(identity.program,identity.year,identity.form,item.number);if(!keys.accepts(answer,item.answer))throw Error('wrong-answer-key');
+   const answer=keys.answerFor(identity.program,identity.year,identity.form,item.number);
+   if(answer?.voided?item.answer!==null:!keys.accepts(answer,item.answer))throw Error('wrong-answer-key');
    for(const lang of languages){const v=item.versions[lang];if(!v)continue;if(typeof v.stem!=='string'||!v.stem.trim()||v.stem.length>14000)throw Error('invalid-text');if(identity.program!=='aime'&&(!Array.isArray(v.choices)||v.choices.length!==5||v.choices.some(c=>typeof c!=='string'||!c.trim()||c.length>2000)))throw Error('invalid-choices');if(v.steps!==undefined&&(!Array.isArray(v.steps)||!v.steps.length||v.steps.length>30||v.steps.some(s=>typeof s!=='string'||!s.trim()||s.length>6000)))throw Error('invalid-solution');if(v.diagram!==undefined&&(typeof v.diagram!=='string'||v.diagram.length>3000000||!/^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(v.diagram)))throw Error('invalid-diagram');}
   }
   languages.forEach(lang=>{if(pack.items.every(i=>i.versions[lang]))available.push(lang);});if(!available.length)throw Error('incomplete-language');
@@ -53,5 +75,5 @@
   if(!languages.length)throw Error('incomplete-language');
   return {languages};
  }
- return Object.freeze({questionMap,paginate,validatePack,validateSolutions});
+ return Object.freeze({questionMap,paginate,worksheetSegments,choiceTop,validatePack,validateSolutions});
 });
