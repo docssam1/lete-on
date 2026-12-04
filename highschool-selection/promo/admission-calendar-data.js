@@ -18,7 +18,7 @@
   const edenCommon1Test = blog('edenmath', '224459090480');
   const dkBlog = blog('dkmath_', '').replace(/\/$/, '');
   const dkWinter = blog('dkmath_', '224446805669');
-  const dkTimetable = blog('dkmath_', '224471620783');
+  const dkAutumn = blog('dkmath_', '224352374813');
   const deepGuide = 'https://www.dailystudy.com/branches/a_daechi/guide/contents/4';
   const deepElementary = 'https://www.dailystudy.com/branches/a_daechi/curriculum/contents/12';
   const deepRegular = 'https://www.dailystudy.com/branches/a_daechi/notice/board/1/303581';
@@ -92,12 +92,14 @@
     'SH:high-transfer': {type: '편입', url: hwangsoTransfer},
     'DP:elementary-placement': {
       label: '초등관 입반', type: '입반', url: dolpaElementary,
+      openingCycles: [[3,4], [6,7], [9,10], [12,1]],
       starts: [start('2026-12-03', dolpaGrades, '순차 개강 · 11/14부터 응시')],
       walkIn: walkIn('2026-11-14', dolpaGrades, '월~토 14~18시 · 반별 결원 확인', '2026-12')
     },
     'DP:middle1': {type: '신입', url: dolpaElementary},
     'DP:zero-placement': {
       label: '제로관 입반', type: '입반', url: dolpaZero,
+      openingCycles: [[3,4], [6,7], [9,10], [12,1]],
       starts: [start('2026-12-03', dolpaGrades, '순차 개강 · 11/14부터 응시')],
       walkIn: walkIn('2026-11-14', dolpaGrades, '월~토 14~18시 · 반별 결원 확인', '2026-12')
     },
@@ -231,8 +233,8 @@
     },
     'DK:common1-basic': {
       type: '신입', url: dkWinter, grades: ['초6'], match: /공(?:통수학|수)\s*1\s*기본/,
-      events: [entry('2026-11-29', ['초6'], '10:00 / 12:30 / 15:00')],
-      starts: [start('2026-12-14', ['초6'], '월금반 · 시험 11/29'), start('2026-12-16', ['초6'], '수토반')]
+      events: [entry('2026-11-29', ['초6'], '10:00 / 12:30 / 15:00'),
+        {...entry('2026-08-23', ['초6'], '10:00 / 14:00'), url: dkAutumn}]
     }
   };
 
@@ -253,17 +255,7 @@
   const dk = {
     code: 'DK', shortName: 'DK수학', publicName: 'DK수학학원', infoOnly: true,
     channel: {label: 'DK수학학원 공식 블로그', url: dkBlog, status: 'verified'},
-    courses: [{
-      id: 'common1-basic', label: '공통수학1 기본반', scope: '초6 신규반 · 중2·중3 대수·기하 · 30문항 · 120분',
-      admission: {
-        branch: '대치 중등관', checkedAt: '2026-12-04', level: '초6 신규 정규반',
-        entryScope: '중2·중3 대수와 기하', schedule: '11/29 시험 · 12/14(월금반)·12/16(수토반) 개강',
-        links: [
-          {label: '12월 신규반 입반 안내', url: dkWinter, note: '시험일·범위·개강일 확인'},
-          {label: '중등관 정규반 시간표', url: dkTimetable, note: '학년별 정규반 안내'}
-        ]
-      }
-    }]
+    courses: [{id: 'common1-basic', label: '공통수학1 기본반'}]
   };
   const programCatalog = globalThis.HIGHSELECT_ACADEMY_ENGAGEMENT?.programs;
   if (programCatalog) {

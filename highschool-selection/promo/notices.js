@@ -61,6 +61,7 @@
       select.value = state.course;
       const accepts = item => safeUrl(item.url) && programs.some(p=>p.code===item.academy) &&
         item.branch === '대치' && (!academy || item.academy===academy) &&
+        (item.category === 'test' || !programs.find(p=>p.code===item.academy)?.infoOnly) &&
         (!state.category || item.category===state.category) &&
         (!course || (item.courseId ? item.courseId === course :
           guideLinks.some(link=>link.url===item.url) || admissions?.matchesNotice(academy,course,item) ||
@@ -126,7 +127,7 @@
     const course=params.get('course');
     const intro=document.getElementById('academy-notice-board');
     if(intro) intro.replaceWith(intro.cloneNode(false));
-    if(programs.some(p=>p.code===academy)) mount('academy-notice-board',academy,
+    if(programs.some(p=>p.code===academy && !p.infoOnly)) mount('academy-notice-board',academy,
       admissions?.forCourse(academy,course) || config.rows[academy + ':' + course] ? course : '');
   }
   mount('home-notice-board');
