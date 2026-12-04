@@ -18,6 +18,17 @@
 .board-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .board-answer { margin: 12px 0 0; padding: 12px 14px; border-radius: 8px; color: #193a2e; background: #edf5e7; }
 .board-answer strong { margin-right: 7px; }
+.study-tip { margin-block: 12px 16px; }
+.study-tip .button { max-width: 100%; border-color: #accab9; color: var(--deep); text-align: start; }
+.study-tip .button[aria-expanded="true"] { background: #e9f4ed; }
+.study-tip-body {
+  margin-top: 8px; padding: 12px 15px; border-inline-start: 3px solid #82b69b;
+  border-radius: 0 9px 9px 0; background: #f7fbf8; color: #202f27; overflow-wrap: anywhere;
+  font: 700 clamp(20px, 2vw, 23px) / 1.45 Gaegu, system-ui, sans-serif;
+}
+.study-tip-body p { margin: 0; }
+.study-tip-body p + p { margin-top: 7px; }
+.study-tip-body math.mm { font-family: math, "STIX Two Math", serif; font-size: clamp(16px, 2vw, 21px); }
 @keyframes ink-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes draw-trace { from { stroke-dashoffset: 160; } to { stroke-dashoffset: 0; } }
 @media (max-width: 720px) { .lesson-board { padding: 12px; } .board-sheet.with-figure { grid-template-columns: minmax(0, 1fr); } }
