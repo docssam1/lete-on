@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="../shared/app.css">
   <link rel="stylesheet" href="../shared/gaegu.css">
   <link rel="stylesheet" href="../shared/diagnostic-trend.css?v=20261205">
-  <link rel="stylesheet" href="./promo.css?v=diagnostic-trend-20261205">
+  <link rel="stylesheet" href="./promo.css?v=home-page-turn-20261205">
 </head>
 <body class="selection-promo" data-view="home">
   <svg class="logo-display-filters" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false"><defs><filter id="logo-paper-out" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feComponentTransfer in="SourceGraphic" result="white-channels"><feFuncR type="discrete" tableValues="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1"/><feFuncG type="discrete" tableValues="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1"/><feFuncB type="discrete" tableValues="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1"/></feComponentTransfer><feColorMatrix in="white-channels" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 1 1 0 -2" result="white-mask"/><feComposite in="SourceGraphic" in2="white-mask" operator="out"/></filter></defs></svg>
@@ -22,10 +22,10 @@
   <main id="main">
     <section class="academy-home" id="academy-home" aria-labelledby="home-title">
       <div class="shell">
-        <div class="home-intro"><p class="section-kicker">학원별 모의고사 · 대비 수업</p><h1 id="home-title" tabindex="-1">학원을 선택하세요.</h1><div class="home-quick-links"><a class="button accent home-application" href="https://form.naver.com/response/6lCXV32QaBB" target="_blank" rel="noopener noreferrer">모의고사 신청하기 <span class="sr-only">네이버폼 새 창</span></a><button type="button" data-home-jump="notices-title">임박한 시험·공지 ↓</button><button type="button" data-home-jump="admission-calendar-title">학년별 응시 일정 ↓</button></div></div>
-        <div class="academy-launcher" id="academy-launcher" aria-label="대비 과정을 볼 학원 선택"></div>
-        <section class="mock-offer" aria-labelledby="mock-offer-title">
-          <div class="mock-offer-intro">
+        <div class="home-intro" data-home-turn-page data-home-turn-snap><p class="section-kicker">학원별 모의고사 · 대비 수업</p><h1 id="home-title" tabindex="-1">학원을 선택하세요.</h1><div class="home-quick-links"><a class="button accent home-application" href="https://form.naver.com/response/6lCXV32QaBB" target="_blank" rel="noopener noreferrer">모의고사 신청하기 <span class="sr-only">네이버폼 새 창</span></a><button type="button" data-home-jump="notices-title">임박한 시험·공지 ↓</button><button type="button" data-home-jump="admission-calendar-title">학년별 응시 일정 ↓</button></div></div>
+        <div class="academy-launcher" data-home-turn-page data-home-turn-snap id="academy-launcher" aria-label="대비 과정을 볼 학원 선택"></div>
+        <section class="mock-offer" data-home-turn-snap aria-labelledby="mock-offer-title">
+          <div class="mock-offer-intro" data-home-turn-page>
             <h2 id="mock-offer-title">학원 입학·편입 모의고사</h2>
             <p>지원할 학원과 과정에 맞춘 시험지, 정답·해설, 학습 진단지를 제공합니다.</p>
             <div class="mock-offer-basis">
@@ -34,7 +34,7 @@
             </div>
             <a class="button mock-offer-details" href="#mock-offer-pricing" data-home-jump="mock-offer-pricing">구성·가격 보기 <span aria-hidden="true">↓</span></a>
           </div>
-          <div class="mock-offer-demo">
+          <div class="mock-offer-demo" data-home-turn-page>
             <figure>
               <figcaption>
                 <strong>레테온 모의고사 상세 풀이</strong>
@@ -72,7 +72,7 @@
               </div>
             </details>
           </div>
-          <section class="mock-offer-strategy" aria-labelledby="mock-offer-strategy-title">
+          <section class="mock-offer-strategy" data-home-turn-page aria-labelledby="mock-offer-strategy-title">
             <h3 id="mock-offer-strategy-title">레테온 모의고사의 합격 전략</h3>
             <ol class="mock-offer-steps" role="list">
               <li><strong>시험 시간에 맞춰 풀기</strong><p>지원할 반의 시험지를 인쇄해 제한 시간 안에 풀고, 시간이 오래 걸린 문제를 표시하세요.</p></li>
@@ -80,7 +80,7 @@
               <li><strong>취약 단원 다시 풀기</strong><p>진단지로 취약 단원을 찾고, 판서와 유사문제로 복습하세요. 교과 과정 밖 핵심 풀이 팁까지</p></li>
             </ol>
           </section>
-          <section class="mock-offer-diagnosis" aria-labelledby="mock-diagnosis-title">
+          <section class="mock-offer-diagnosis" data-home-turn-page aria-labelledby="mock-diagnosis-title">
             <div class="mock-diagnosis-heading">
               <h3 id="mock-diagnosis-title">합격선부터 다음 공부까지</h3>
               <p>진단지 예시 · 원수학 중2-1 기본반 · 2026년 10월 대치 모집 기준</p>
@@ -94,7 +94,7 @@
               </dl>
             </div>
           </section>
-          <section class="mock-offer-pricing" aria-labelledby="mock-offer-pricing">
+          <section class="mock-offer-pricing" data-home-turn-page aria-labelledby="mock-offer-pricing">
             <div>
               <h3 id="mock-offer-pricing" tabindex="-1">구성과 가격</h3>
               <dl class="mock-offer-rates">
@@ -106,8 +106,8 @@
             <a class="button mock-offer-apply" href="https://form.naver.com/response/6lCXV32QaBB" target="_blank" rel="noopener noreferrer">모의고사 신청하기 <span aria-hidden="true">↗</span><span class="sr-only">네이버폼 새 창</span></a>
           </section>
         </section>
-        <section class="notice-board-section" id="notices" aria-labelledby="notices-title"><div class="small-section-head"><h2 id="notices-title" tabindex="-1">테스트 일정·설명회</h2><span>대치 기준</span></div><div id="home-notice-board"></div></section>
-        <section class="admission-calendar" id="admission-calendar" aria-labelledby="admission-calendar-title">
+        <section class="notice-board-section" data-home-turn-page data-home-turn-snap id="notices" aria-labelledby="notices-title"><div class="small-section-head"><h2 id="notices-title" tabindex="-1">테스트 일정·설명회</h2><span>대치 기준</span></div><div id="home-notice-board"></div></section>
+        <section class="admission-calendar" data-home-turn-page data-home-turn-snap id="admission-calendar" aria-labelledby="admission-calendar-title">
           <div class="calendar-heading"><h2 id="admission-calendar-title" tabindex="-1">학년별 응시 일정</h2><span class="calendar-academy-count">대치 기준</span></div>
           <div class="calendar-grades" role="group" aria-label="시험일 기준 응시 학년"></div>
           <div class="calendar-toolbar">
@@ -370,5 +370,6 @@
   <script src="./admission-dates.js?v=20261204"></script>
   <script src="./admission-calendar.js?v=annual-20261204"></script>
   <script src="./notices.js?v=annual-20261204"></script>
+  <script src="./home-page-turn.js?v=20261205" defer></script>
 </body>
 </html>
