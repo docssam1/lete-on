@@ -16,6 +16,11 @@
   const edenElementary = blog('edenmath', '224494980005');
   const edenMiddle = blog('edenmath', '224477060089');
   const edenCommon1Test = blog('edenmath', '224459090480');
+  const dkBlog = blog('dkmath_', '').replace(/\/$/, '');
+  const dkWinter = blog('dkmath_', '224446805669');
+  const dkTimetable = blog('dkmath_', '224471620783');
+  const deepGuide = 'https://www.dailystudy.com/branches/a_daechi/guide/contents/4';
+  const deepElementary = 'https://www.dailystudy.com/branches/a_daechi/curriculum/contents/12';
   const deepRegular = 'https://www.dailystudy.com/branches/a_daechi/notice/board/1/303581';
   const deepBooking = 'https://apply.dailystudy.com/entrance-test/info/?academy=master';
   const saengsuPlacement = blog('won1934', '224484046937');
@@ -189,12 +194,13 @@
     'ED:calculus2-basic': {starts: edenStarts([['2027-01-06',['중2']], ['2027-01-07',['중2']]])},
     'ED:calculus2-high': {starts: edenStarts([['2026-12-22',['중2']]])},
     'ED:probability-integrated': {starts: edenStarts([['2027-01-01',['중2']]])},
-    'DG:elementary-regular': {
-      label: '초등부 신규 정규반', type: '신입', url: deepRegular,
+    'DG:elementary': {
+      label: '초등관 정규반', type: '신입', url: deepRegular,
+      grades: elementary456, feedGrades: elementary456,
+      regular: {months: [2,5,8,11], url: deepGuide},
       events: [entry('2026-11-14', ['초3','초4','초5']), entry('2026-11-15', ['초3','초4','초5'])],
       starts: [start('2026-11-30', ['초3','초4','초5'])]
     },
-    'DG:elementary-placement': {label: '초등부 입학테스트', type: '입반', url: deepBooking, feedGrades: ['초4','초5','초6']},
     'DG:middle1': {
       type: '신입', grades: ['초6'], url: deepRegular,
       events: [entry('2026-11-01', ['초6'], '13:00'), {...entry('2025-11-02'), url: 'https://www.youtube.com/watch?v=EcR_vnhV8g0'}],
@@ -222,15 +228,62 @@
     'SM:regular-transfer': {
       label: '정규반 입반·편입', type: '편입', url: saengsuPlacement,
       walkIn: walkIn('', [], '수시 응시 · 진도와 결원은 상담실 확인')
+    },
+    'DK:common1-basic': {
+      type: '신입', url: dkWinter, grades: ['초6'], match: /공(?:통수학|수)\s*1\s*기본/,
+      events: [entry('2026-11-29', ['초6'], '10:00 / 12:30 / 15:00')],
+      starts: [start('2026-12-14', ['초6'], '월금반 · 시험 11/29'), start('2026-12-16', ['초6'], '수토반')]
     }
   };
 
+  // Information-only entries stay outside the exam assignment catalog.
+  const elementaryGuide = {
+    id: 'elementary', label: '초등관', scope: '초등수학 입학테스트 · 30문항 · 70분',
+    admission: {
+      branch: '대치', checkedAt: '2026-12-04', level: '학년과 반별 모집 공지 확인',
+      entryScope: '응시 범위는 시기별 공지로 안내',
+      schedule: '2·5·8·11월 중순 · 사전 예약',
+      links: [
+        {label: '초등관 교육과정', url: deepElementary, note: '초등부 수학 수업 안내'},
+        {label: '대치 초등관 시험 안내', url: deepGuide, note: '응시 방법 · 30문항 · 70분'},
+        {label: '초등관 정규 입학 공지', url: deepRegular, note: '2027학년도 대치 정규 모집'}
+      ]
+    }
+  };
+  const dk = {
+    code: 'DK', shortName: 'DK수학', publicName: 'DK수학학원', infoOnly: true,
+    channel: {label: 'DK수학학원 공식 블로그', url: dkBlog, status: 'verified'},
+    courses: [{
+      id: 'common1-basic', label: '공통수학1 기본반', scope: '초6 신규반 · 중2·중3 대수·기하 · 30문항 · 120분',
+      admission: {
+        branch: '대치 중등관', checkedAt: '2026-12-04', level: '초6 신규 정규반',
+        entryScope: '중2·중3 대수와 기하', schedule: '11/29 시험 · 12/14(월금반)·12/16(수토반) 개강',
+        links: [
+          {label: '12월 신규반 입반 안내', url: dkWinter, note: '시험일·범위·개강일 확인'},
+          {label: '중등관 정규반 시간표', url: dkTimetable, note: '학년별 정규반 안내'}
+        ]
+      }
+    }]
+  };
+  const programCatalog = globalThis.HIGHSELECT_ACADEMY_ENGAGEMENT?.programs;
+  if (programCatalog) {
+    globalThis.HIGHSELECT_PROMO_PROGRAMS = [
+      ...programCatalog.map(program => program.code === 'DG' ?
+        {...program, courses: [elementaryGuide, ...program.courses]} : program),
+      dk
+    ];
+  }
+
   globalThis.HIGHSELECT_ADMISSION_CALENDAR = {
     rows,
+    // This recruitment cycle uses the incoming grades in the booking system.
+    bookingCycles: [{sourceId: 'dg-daechi-tests', month: '2026-12', grades: {
+      중2: '중1', 중3: '중2', 고2: '고1', 고3: '고2'
+    }}],
     publicationDates: {[hwangsoTransfer]: '2026-11-24', [wonMiddle21]: '2026-11-27', [edenElementary]: '2026-11-27'},
     channels: {
       SH: blog('sharpedu',''), DP: dolpaMiddle, WM: blog('wonmath563',''),
-      ED: edenMiddle, DG: deepBooking, SM: saengsuPlacement
+      ED: edenMiddle, DG: deepBooking, SM: saengsuPlacement, DK: dkBlog
     },
     additionalNotices: [
       {

@@ -1,9 +1,9 @@
 (function () {
   'use strict';
   const feed = globalThis.HIGHSELECT_ACADEMY_NOTICES;
-  const programs = globalThis.HIGHSELECT_ACADEMY_ENGAGEMENT.programs;
+  const programs = globalThis.HIGHSELECT_PROMO_PROGRAMS || globalThis.HIGHSELECT_ACADEMY_ENGAGEMENT.programs;
   const labels = {test:'테스트',seminar:'설명회',admission:'모집'};
-  const colors = {SH:'#64d5a2',DP:'#f7d447',WM:'#618df3',ED:'#f39bb9',DG:'#b5a0ee',SM:'#fa9a68'};
+  const colors = {SH:'#64d5a2',DP:'#f7d447',WM:'#618df3',ED:'#f39bb9',DG:'#b5a0ee',SM:'#fa9a68',DK:'#91cfce'};
   const dates = globalThis.HIGHSELECT_ADMISSION_DATES;
   const {escape: esc, officialUrl: safeUrl} = dates;
   const config = globalThis.HIGHSELECT_ADMISSION_CALENDAR;
@@ -25,7 +25,8 @@
       const eligible = nextDays(item, day).filter(value => value <= end &&
         (item.courseId || !curatedDays.has(`${item.url}|${value}`)));
       if (!eligible.length) continue;
-      const key = `${item.academy}|${item.url}|${item.courseId || ''}`;
+      const grades = [...(item.grades || [])].sort().join('·');
+      const key = `${item.academy}|${item.url}|${item.courseId || ''}|${grades}|${item.detail || ''}`;
       const previous = matches.get(key);
       const combined = [...new Set([...(previous?.dates || []), ...eligible])].sort();
       const first = previous && previous.eventDate <= eligible[0] ? previous : item;
@@ -51,6 +52,7 @@
       const program = programs.find(p=>p.code===academy);
       if (!program?.courses.some(c=>c.id===state.course)) state.course='';
       const course = selectedCourse || state.course;
+      const guideLinks = program?.courses.find(entry => entry.id === course)?.admission?.links || [];
       const allowedCourses = (program?.courses || []).filter(c => admissions?.forCourse(academy,c.id) || config.rows[academy + ':' + c.id]);
       const filter = root.querySelector('.news-course-filter');
       filter.hidden = !allowedCourses.length || Boolean(selectedCourse);
@@ -61,10 +63,12 @@
         item.branch === '대치' && (!academy || item.academy===academy) &&
         (!state.category || item.category===state.category) &&
         (!course || (item.courseId ? item.courseId === course :
-          admissions?.matchesNotice(academy,course,item) || calendarGroups.find(group=>group.code===academy)?.rows
+          guideLinks.some(link=>link.url===item.url) || admissions?.matchesNotice(academy,course,item) ||
+          calendarGroups.find(group=>group.code===academy)?.rows
             .find(row=>row.id===course)?.events.some(event=>event.url===item.url && dates.eventDates(item).includes(event.date))));
-      const items = [...(feed?.items || []), ...config.additionalNotices].filter(item =>
-        accepts(item) && (!dates.eventDates(item).length || nextDays(item,day).length));
+      const items = [...(feed?.items || []), ...config.additionalNotices]
+        .map(item => calendar.applicantNotice(item, config))
+        .filter(item => accepts(item) && (!dates.eventDates(item).length || nextDays(item,day).length));
       items.sort((a,b) => {
         const recent = Number(dates.isNew(b.publishedAt, day)) - Number(dates.isNew(a.publishedAt, day));
         return recent || (b.publishedAt || '').localeCompare(a.publishedAt || '') ||
@@ -76,9 +80,9 @@
       nearby.hidden = state.category === 'seminar' || state.category === 'admission';
       nearby.innerHTML = nearby.hidden ? '' : `<div class="news-upcoming-head"><h3>두 달 안에 보는 시험</h3><span>시험일 기준</span></div>${urgent.length ? `<ul class="news-upcoming-list">${urgent.slice(0,state.urgentLimit).map(item => {
         const count = dates.daysBetween(day,item.eventDate);
-        const grades = item.grades?.join('·');
-        const metadata = [grades && !item.title.includes(grades) ? grades : '', item.detail].filter(Boolean).join(' · ');
-        return `<li><a href="${esc(safeUrl(item.url))}" target="_blank" rel="noopener noreferrer"><strong class="news-dday${count <= 7 ? ' is-close' : ''}">${count === 0 ? 'D-Day' : `D-${count}`}</strong><div><div class="news-upcoming-meta">${esc(programs.find(p=>p.code===item.academy)?.publicName)} <time datetime="${item.eventDate}">${dateLabel(item.eventDate)}</time>${item.dates.length > 1 ? ` 외 ${item.dates.length - 1}일` : ''} ${markNew(item,day)}</div><b>${esc(item.title)}</b>${metadata ? `<small>${esc(metadata)}</small>` : ''}</div><span class="news-upcoming-arrow" aria-hidden="true">↗</span><span class="sr-only">새 창에서 원문 보기</span></a></li>`;
+        const grades = item.grades?.length ? item.grades.join('·') : '학원에 확인';
+        const metadata = item.detail ? `<small>${esc(item.detail)}</small>` : '';
+        return `<li><a href="${esc(safeUrl(item.url))}" target="_blank" rel="noopener noreferrer"><strong class="news-dday${count <= 7 ? ' is-close' : ''}">${count === 0 ? 'D-Day' : `D-${count}`}</strong><div><div class="news-upcoming-meta">${esc(programs.find(p=>p.code===item.academy)?.publicName)} <time datetime="${item.eventDate}">${dateLabel(item.eventDate)}</time>${item.dates.length > 1 ? ` 외 ${item.dates.length - 1}일` : ''} ${markNew(item,day)}</div><b>${esc(item.title)}</b><span class="news-applicant"><span>응시 학년</span> <strong>${esc(grades)}</strong></span>${metadata}</div><span class="news-upcoming-arrow" aria-hidden="true">↗</span><span class="sr-only">새 창에서 원문 보기</span></a></li>`;
       }).join('')}</ul>${urgent.length>state.urgentLimit ? `<button type="button" class="news-upcoming-more">다가오는 시험 더 보기 · ${urgent.length-state.urgentLimit}건</button>` : ''}` : '<p class="news-upcoming-empty">두 달 안에 시험일이 확인된 공지가 없습니다.</p>'}`;
       root.querySelectorAll('[data-filter]').forEach(button=>button.setAttribute('aria-pressed',String(state[button.dataset.filter]===button.dataset.value)));
       root.querySelector('.news-count').textContent = `전체 공지 ${items.length}건`;

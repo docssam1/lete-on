@@ -10,6 +10,9 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
     "academyBranches": {
       "SH": [
         "대치"
+      ],
+      "DK": [
+        "대치"
       ]
     }
   },
@@ -46,6 +49,15 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=master",
+      "checkedAt": "2026-12-04",
+      "status": "ok",
+      "lastSuccessAt": "2026-12-04"
+    },
+    {
+      "id": "dk-blog",
+      "academy": "DK",
+      "branch": "대치",
+      "url": "https://blog.naver.com/dkmath_",
       "checkedAt": "2026-12-04",
       "status": "ok",
       "lastSuccessAt": "2026-12-04"
@@ -572,6 +584,21 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "revision": "1c06dc44bf1c2312"
     },
     {
+      "id": "dk-blog-224446805669-대치",
+      "sourceId": "dk-blog",
+      "academy": "DK",
+      "branch": "대치",
+      "category": "admission",
+      "title": "DK중등)12월 신규개강",
+      "url": "https://blog.naver.com/dkmath_/224446805669",
+      "publishedAt": "2026-10-19",
+      "eventDate": null,
+      "eventDates": [],
+      "grades": [],
+      "scheduleText": "",
+      "revision": "f0a7b0b479d19e57"
+    },
+    {
       "id": "sh-blog-224446751287-대치",
       "sourceId": "sh-blog",
       "academy": "SH",
@@ -585,6 +612,21 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "grades": [],
       "scheduleText": "",
       "revision": "2bf09fb80eee2ad3"
+    },
+    {
+      "id": "dk-blog-224444019797-대치",
+      "sourceId": "dk-blog",
+      "academy": "DK",
+      "branch": "대치",
+      "category": "seminar",
+      "title": "예비고3)김원태원장님 수리논술 설명회",
+      "url": "https://blog.naver.com/dkmath_/224444019797",
+      "publishedAt": "2026-10-16",
+      "eventDate": null,
+      "eventDates": [],
+      "grades": [],
+      "scheduleText": "",
+      "revision": "3dda93138da6c4a3"
     },
     {
       "id": "dp-blog-224407474293-대치",
