@@ -121,3 +121,53 @@ for(const [year,number] of [[2023,7],[2024,6]]){
     assert.equal(await d.locator('[data-sb=twin]:visible').count(),1);
   });
 }
+
+// A visible element may still be clipped by the independently scrolling drawing or explanation.
+async function coreInView(locator,{minHeight=1}={}){
+  const m=await locator.evaluate(e=>{
+    const r=e.getBoundingClientRect();let left=0,top=0,right=innerWidth,bottom=innerHeight;
+    for(let a=e.parentElement;a;a=a.parentElement){
+      const s=getComputedStyle(a),q=a.getBoundingClientRect();
+      if(/auto|scroll|hidden|clip/.test(s.overflowY)){top=Math.max(top,q.top+a.clientTop);bottom=Math.min(bottom,q.top+a.clientTop+a.clientHeight);}
+      if(/auto|scroll|hidden|clip/.test(s.overflowX)){left=Math.max(left,q.left+a.clientLeft);right=Math.min(right,q.left+a.clientLeft+a.clientWidth);}
+    }
+    return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,height:r.height,width:r.width,left,top,clipRight:right,clipBottom:bottom};
+  });
+  const message=locator.toString()+' '+JSON.stringify(m);
+  assert.ok(m.width>0&&m.height>=minHeight&&m.x>=m.left-2&&m.right<=m.clipRight+2&&m.y>=m.top-2,message);
+  assert.ok(m.bottom<=m.clipBottom+2,message);
+}
+for(const [locale,w,h] of [['ko',768,392],['en',768,392],['zh-Hans',768,392],['ko',568,320],['ko',844,390],['ko',1280,656]]){
+  test('entire Q7 diagram, step text and controls share one landscape viewport '+[locale,w,h],async t=>{
+    const p=await pageFor(t);await resize(p,{width:w,height:h});
+    await p.goto(base+'/competition-paper-review.html?grade=7&program=amc8&year=2023&locale='+locale+'#amc8-2023-q7',{waitUntil:'domcontentloaded'});
+    const d=p.locator('#paper-tutor[open]'),svg=d.locator('#tutor-stage .tutor-motion svg').first(),next=d.locator('#tutor-board [data-action=next]'),practice=d.locator('#tutor-stage .tutor-figure [data-action=practice]');
+    await svg.waitFor();
+    for(let step=0;step<=3;step++){
+      await coreInView(svg,{minHeight:95});await coreInView(practice);
+      for(const ctrl of [next,d.locator('#tutor-board [data-action=prev]'),d.locator('.tutor-step-count')])await coreInView(ctrl);
+      if(step)await coreInView(d.locator('.tutor-current-text'));
+      if(step<3){await next.click();await d.locator('.tutor-motion[data-stage="'+(step+1)+'"]').waitFor();}
+    }
+    assert.equal(await next.isDisabled(),true);
+  });
+}
+test('question disclosure and rotation preserve the Q7 drawing and written step',async t=>{
+  const p=await pageFor(t);await resize(p,{width:768,height:392});
+  await p.goto(base+'/competition-paper-review.html?grade=7&program=amc8&year=2023&locale=en#amc8-2023-q7',{waitUntil:'domcontentloaded'});
+  const d=p.locator('#paper-tutor[open]'),show=d.getByRole('button',{name:'Show question'}),stem=d.locator('.tutor-stage-prompt');
+  await show.waitFor();assert.equal(await stem.isVisible(),false);
+  await show.focus();await p.keyboard.press('Enter');assert.equal(await show.getAttribute('aria-expanded'),'true');assert.equal(await stem.isVisible(),true);
+  await p.keyboard.press('Escape');assert.equal(await stem.isVisible(),false);assert.equal(await d.isVisible(),true);
+  await show.click();
+  await d.locator('[data-action=next]').click();await d.locator('.tutor-motion[data-stage="1"] svg').waitFor();
+  assert.equal(await stem.isVisible(),false,'stepping reveals the ink after reading the question');
+  await resize(p,{width:390,height:844});assert.equal(await stem.isVisible(),true);
+  await resize(p,{width:768,height:392});await show.waitFor();assert.equal(await stem.isVisible(),false);
+  await coreInView(d.locator('.tutor-motion[data-stage="1"] svg').first(),{minHeight:95});
+  await d.locator('[data-fold="ask"] summary').click();
+  await d.locator('input[name="question"]').scrollIntoViewIfNeeded();
+  await d.locator('[data-action=next]').click();
+  await coreInView(d.locator('.tutor-motion[data-stage="2"] svg').first(),{minHeight:95});
+  await coreInView(d.locator('.tutor-current-text'));
+});
