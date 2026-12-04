@@ -1,134 +1,84 @@
-// 2023 AMC 8 #7. Derive the equations before using them to check the rectangle.
+// 2023 AMC 8 #7. The same coordinate plane stays under all three stages of ink.
 (() => {
   'use strict';
-  const {C, line, rect, dot, text, frac, mix, part} = window.GFIELDProcessInk;
-  const label = (x, y, value, size = 20, color = C.ink, anchor = 'middle') =>
-    text(x, y, value, {size, color, anchor});
-  const horizontal = (x1, y, x2, color = C.line) => line(x1, y, x2, y, {color, width: 1});
-  const dotAt = (x, y, color, r = 5) => dot(x, y, r, {fill: color, stroke: C.paper});
-  const ab = x => x / 3;
-  const cd = x => 10 - x / 2;
-
-  function derive(stage, progress, locale) {
-    const rising = stage === 1;
-    const color = rising ? C.teal : C.gold;
-    const intercept = rising ? 0 : 10;
-    const run = rising ? 3 : 2;
-    const rise = rising ? 1 : -1;
-    const yAt = rising ? ab : cd;
-    const names = rising ? ['A', 'B'] : ['C', 'D'];
-    const xPos = x => 58 + 38 * x;
-    const bottom = rising ? -1 : 7;
-    const yPos = y => 244 - 38 * (y - bottom);
-    const slopeLabel = ['기울기', 'Slope', '斜率'][locale];
-    const interceptLabel = ['y절편', 'y-intercept', 'y 轴截距'][locale];
-    const equationLabel = ['직선의 방정식', 'Equation of the line', '直线的方程'][locale];
-    let drawing = label(144, 28, names.join(''), 22, color);
-    for (let x = 0; x <= 5; x++) {
-      drawing += line(xPos(x), 54, xPos(x), 244, {color: C.line, width: 1});
-      drawing += label(xPos(x), 266, x, 15, C.muted);
+  const {C,line,rect,dot,text,mix,part,group}=window.GFIELDProcessInk;
+  const {write}=window.GFIELDHandwriting;
+  const x=u=>39+18*u, y=v=>220-18*v;
+  const label=(a,b,value,color=C.ink,size=16,anchor='middle')=>text(a,b,value,{color,size,anchor});
+  const segment=(a,b,c,d,color,width=2,dash)=>line(x(a),y(b),x(c),y(d),{color,width,dash});
+  const points=[[0,0,'A',-13,-9],[3,1,'B',-10,-7],[0,10,'C',15,-9],[2,9,'D',4,-6]];
+  const tr=(locale,ko,en,zh)=>[ko,en,zh][locale];
+  const ink=(name,body)=>group(body,'data-ink="'+name+'"');
+  function base(){
+    let art='';
+    for(let u=0;u<=18;u++){
+      art+=segment(u,0,u,11,C.line,0.75);
+      if(u%2===0)art+=label(x(u),237,u,C.muted,13);
     }
-    for (let y = bottom; y <= bottom + 5; y++) {
-      drawing += horizontal(58, yPos(y), 248);
-      drawing += label(46, yPos(y) + 5, y, 15, C.muted, 'end');
+    for(let v=0;v<=11;v++){
+      art+=segment(0,v,18,v,C.line,.75);
+      if(v%2===0&&v>0)art+=label(25,y(v)+4,v,C.muted,13);
     }
-    drawing += line(58, 50, 58, 244, {width: 2}) + label(47, 41, 'y', 15) + label(248, 288, 'x', 15);
-    if (rising) drawing += horizontal(58, yPos(0), 250, C.ink);
-    const dx = part(progress, 0, .24);
-    const dy = part(progress, .22, .44);
-    const high = yPos(intercept);
-    const end = yPos(intercept + rise);
-    drawing += line(58, high, xPos(run * dx), high, {color: C.blue, width: 3, dash: '5 4'});
-    if (dx > .2) {
-      drawing += label((58 + xPos(run * dx)) / 2, high + (rising ? 24 : -10), 'Δx = ' + run, 16, C.blue);
+    art+=segment(0,0,18,0,C.ink,1.8)+segment(0,0,0,11,C.ink,1.8);
+    art+=label(28,19,'y')+label(374,224,'x');
+    art+=rect(x(15),y(5),18,36,{fill:'#e3edf7',stroke:C.blue,width:1.8});
+    for(const [u,v,name,dx,dy] of points){
+      art+=dot(x(u),y(v),3.2,{fill:C.ink})+label(x(u)+dx,y(v)+dy,name,C.ink,16);
     }
-    if (dy > 0) {
-      drawing += line(xPos(run), high, xPos(run), mix(high, end, dy), {color, width: 3, dash: '5 4'});
-      drawing += label(xPos(run) + 9, (high + end) / 2 + 5, 'Δy = ' + (rising ? '1' : '−1'), 15, color, 'start');
-    }
-    const extension = part(progress, .69, .94);
-    if (extension > 0) {
-      const x = 5 * extension;
-      drawing += line(58, high, xPos(x), yPos(yAt(x)), {color, width: 2.8});
-    }
-    if (progress >= .53) {
-      drawing += dot(58, high, 10, {fill: C.paper, stroke: color, width: 2});
-    }
-    drawing += dotAt(58, high, color) + dotAt(xPos(run), end, color);
-    drawing += label(66, high + (rising ? -24 : 45), names[0] + '(0, ' + intercept + ')', 17, color, 'start');
-    drawing += label(xPos(run) + 6, end + (rising ? -12 : 22), names[1] + '(' + run + ', ' + (intercept + rise) + ')', 17, color, 'start');
-    drawing += line(269, 42, 269, 266, {color: C.line, width: 1});
-    drawing += label(284, 51, slopeLabel, 19, C.muted, 'start');
-    if (progress >= .27) {
-      drawing += label(315, 88, 'm =', 22);
-      drawing += frac(381, 82, 'Δy', 'Δx', {size: 20, color: C.ink});
-      if (progress >= .44) {
-        drawing += label(425, 88, '=', 22) + frac(462, 82, rising ? '1' : '−1', run, {size: 21, color});
-      }
-    }
-    if (progress >= .53) drawing += label(284, 147, interceptLabel + '  ' + intercept, 19, color, 'start');
-    if (progress >= .69) {
-      drawing += label(284, 198, equationLabel, 19, C.muted, 'start');
-      drawing += label(322, 242, rising ? 'y =' : 'y = 10 −', 24, color);
-      drawing += frac(rising ? 359 : 391, 235, 'x', run, {size: 22, color});
-    }
-    return drawing;
+    return ink('problem-geometry',art);
   }
-
-  function compare(progress, locale) {
-    const xPos = x => 50 + 38 * (x - 13);
-    const yPos = y => 254 - 38 * (y - 1);
-    const font = 18;
-    const x = mix(15, 16, part(progress, .54, .90));
-    const xStart = xPos(15), xEnd = xPos(16);
-    const abAtLeft = ab(15), cdAtLeft = cd(15);
-    let drawing = rect(xStart, 45, xEnd - xStart, 209, {fill: '#edf5f9'});
-    for (let tick = 13; tick <= 18; tick++) {
-      drawing += line(xPos(tick), 45, xPos(tick), 254, {color: C.line, width: 1});
-      drawing += label(xPos(tick), 276, tick, 16, C.muted);
+  function slope(rising,progress){
+    const color=rising?C.teal:C.gold;
+    const dy=rising?1:-1,run=rising?3:2,intercept=rising?0:10;
+    const f=u=>intercept+dy*u/run;
+    let art='';
+    const across=part(progress,0,.25),up=part(progress,.24,.46),extend=part(progress,.55,.95);
+    if(across)art+=segment(0,intercept,run*across,intercept,C.blue,2.4,'4 3');
+    if(across>.2)art+=label(x(run)+15,y(intercept)+(rising?-3:-6),'Δx = '+run,C.blue,14,'start');
+    if(up)art+=segment(run,intercept,run,intercept+dy*up,color,2.7,'4 3');
+    if(up>.1)art+=label(x(run)+34,y(intercept+dy)+(rising?-12:16),'Δy = '+(rising?'1':'−1'),color,14,'start');
+    if(extend)art+=segment(0,intercept,18*extend,f(18*extend),color,2.2);
+    if(progress>=.49)art+=dot(x(0),y(intercept),6,{fill:'none',stroke:color,width:1.8});
+    const formula=part(progress,.69,.99);
+    if(formula){
+      const equation=rising?['y = ',['x','3']]:['y = 10 − ',['x','2']];
+      art+=label(rising?55:268,273,rising?'AB':'CD',color,18);
+      art+=write(rising?134:360,269,equation,formula,{size:22,color});
     }
-    for (let tick = 1; tick <= 6; tick++) {
-      drawing += horizontal(50, yPos(tick), 250);
-      drawing += label(39, yPos(tick) + 5, tick, 16, C.muted, 'end');
-    }
-    drawing += label(40, 40, 'y', 17) + label(245, 295, 'x', 17);
-    drawing += rect(xStart, yPos(5), xEnd - xStart, yPos(3) - yPos(5), {fill: '#dcecf4', stroke: C.ink, width: 2.4});
-    drawing += line(272, 40, 272, 276, {color: C.line, width: 1});
-    drawing += label(284, 57, '15 ≤ x ≤ 16', 21, C.ink, 'start');
-    drawing += label(284, 88, '3 ≤ y ≤ 5', 21, C.ink, 'start');
-    const approach = mix(13, x, part(progress, 0, .24));
-    for (const [fn, color, dash] of [[ab, C.teal, undefined], [cd, C.gold, '5 4']]) {
-      drawing += line(xPos(13), yPos(fn(13)), xPos(approach), yPos(fn(approach)), {color, width: 3, dash});
-    }
-    if (progress >= .24) {
-      drawing += line(xPos(x), 45, xPos(x), 254, {color: C.blue, dash: '3 4', width: 2});
-      drawing += dot(xStart, yPos(abAtLeft), 8, {fill: C.paper, stroke: C.teal, width: 2.4});
-      drawing += label(xStart - 8, yPos(abAtLeft) - 10, '(15, 5)', font, C.teal, 'end');
-      drawing += dotAt(xPos(x), yPos(ab(x)), C.teal);
-      drawing += label(284, 117, 'AB', font, C.teal, 'start');
-      drawing += label(337, 144, 'y =', font, C.teal);
-      drawing += frac(375, 140, '15', '3', {size: 17, color: C.teal});
-      drawing += label(420, 144, '= 5', font, C.teal);
-    }
-    if (progress >= .38) {
-      drawing += dotAt(xStart, yPos(cdAtLeft), C.gold);
-      drawing += dotAt(xPos(x), yPos(cd(x)), C.gold);
-      drawing += label(xStart - 8, yPos(cdAtLeft) + 21, '(15, 2.5)', font, C.gold, 'end');
-      drawing += label(284, 184, 'CD', font, C.gold, 'start');
-      drawing += label(347, 210, 'y = 10 −', font, C.gold);
-      drawing += frac(403, 206, '15', '2', {size: 17, color: C.gold});
-      drawing += label(453, 210, '= 2.5', font, C.gold);
-    }
-    if (progress >= .61) {
-      drawing += label(284, 255, 'AB   y > 5', font, C.teal, 'start');
-      drawing += label(284, 282, 'CD   y ≤ 2.5 < 3', font, C.gold, 'start');
-      drawing += label(482, 255, 'x > 15', 15, C.muted, 'end');
-    }
-    if (progress >= .9) {
-      drawing += label(150, 26, ['교점 (15, 5) 한 개', 'One intersection at (15, 5)', '唯一的交点 (15, 5)'][locale], 17, C.teal);
-    }
-    return drawing;
+    return ink(rising?'line-ab':'line-cd',art);
   }
+  function compare(progress,locale){
+    const top=y(5), low=y(2.5);
+    let art='';
+    const scan=part(progress,0,.26);
+    if(scan>0)art+=segment(15,0,15,11*scan,C.blue,2,'5 4');
+    if(progress>=.24){
+      art+=dot(x(15),top,6.5,{fill:C.paper,stroke:C.teal,width:2.5});
+      art+=label(x(15)+12,top-7,'(15, 5)',C.teal,15,'start');
+      art+=label(420,83,'x = 15',C.blue,19);
+    }
+    if(progress>=.38){
+      art+=dot(x(15),low,4.5,{fill:C.gold,stroke:C.paper});
+      art+=label(x(15)+12,low+18,'(15, 2.5)',C.gold,15,'start');
+    }
+    if(progress>=.61){
+      art+=label(422,44,'15 ≤ x ≤ 16',C.ink,17);
+      art+=label(422,64,'3 ≤ y ≤ 5',C.ink,17);
+      art+=label(422,109,'x > 15: AB  y > 5',C.teal,14);
+      art+=label(421,198,'CD  y ≤ 2.5 < 3',C.gold,16);
+    }
+    if(progress>=.9)art+=label(249,296,tr(locale,'교점 (15, 5) 한 개','One intersection at (15, 5)','唯一的交点 (15, 5)'),C.teal,16);
+    return ink('test-the-rectangle',art);
+  }
+  function board(stage,progress,locale){
+    return base() + (stage>=1?slope(true,stage===1?progress:1):'')
+      + (stage>=2?slope(false,stage===2?progress:1):'')
+      + (stage===3?compare(progress,locale):'');
+  }
+  board.base=base;
+  board.prompt=['두 직선과 직사각형의 둘레가 만나는 점은 몇 개인가요?',
+    'How many points on the rectangle’s boundary lie on either line?',
+    '长方形的边界上，有几个点在这两条直线中的至少一条上？'];
 
   const cues = [
     [
@@ -150,7 +100,7 @@
     ]
   ];
   window.GFIELDProcess2023 = Object.assign(window.GFIELDProcess2023 || {}, {
-    7: (stage, progress, locale) => stage === 3 ? compare(progress, locale) : derive(stage, progress, locale)
+    7: board
   });
   window.GFIELDProcessCues2023 = Object.assign(window.GFIELDProcessCues2023 || {}, {
     7: (stage, progress, locale) => cues[stage - 1].findLast(([start]) => progress >= start)[locale + 1]
