@@ -440,10 +440,19 @@
   const first=attempts.at(0).report,last=attempts.at(-1).report;
   const hasPending=r=>Boolean(r.blankCount||r.reviewCount);
   const diff=last.correctCount-first.correctCount;
-  const trend=!limited&&attempts.length>1&&!attempts.some(a=>hasPending(a.report))
-   ?`첫 회차 대비 최근 회차 O ${diff===0?'변화 없음':diff>0?'+'+diff+'개':diff+'개'}`:'';
+  const completed=attempts.length>1&&attempts.every(({report:r})=>!hasPending(r)&&r.correctCount+r.wrongCount===r.total);
+  const trend=!limited&&completed
+   ?`첫 회차 대비 최근 회차 ${diff===0?'맞힌 문항 수 변화 없음':diff>0?'+'+diff+'문항':diff+'문항'}`:'';
+  const references=completed?attempts.map(({report:r})=>r.exam.questionCount===r.total?guide.build(r.exam,r.domains).reference:null):[];
+  const base=references[0];
+  const cutoff=base&&references.every(r=>r?.sourceId===base.sourceId&&r.minimum===base.minimum)
+    ?base.minimum:undefined;
+  const chart=completed?globalThis.HIGHSELECT_SCORE_TREND?.render(attempts.map(({report:r},index)=>({
+    label:examTitle(r.exam).match(/최종(?:\s*\(마무리\))?|\d+회(?: [AS]판)?(?=\s|$)/)?.[0]?.replace(/\s*\(마무리\)/,'')||`${index+1}번째`,score:r.correctCount,
+  })),report.total,cutoff):'';
   section.innerHTML=`<h2 id="diagnostic-history-title">같은 과정의 회차별 기록</h2>
-   <p>${limited?'최근 30건에서 같은 형식의 회차별 첫 기록을 표시합니다.':practice?'이번 재응시는 복습 기록입니다. 표에는 회차별 최초 저장 결과를 표시합니다.':'형식이 같은 회차의 최초 저장 결과입니다.'}${trend?' '+trend+'.':''}</p>
+   <p>${limited?'최근 30건에서 같은 형식의 회차별 첫 기록을 표시합니다.':practice?'이번 재응시는 복습 기록입니다. 아래는 회차별 최초 저장 결과입니다.':'형식이 같은 회차의 최초 저장 결과입니다.'}${trend?' '+trend+'.':''}</p>
+   ${chart||''}
    <div class="diagnostic-trend-list">${attempts.map(attempt=>`<article>
     <h3>${esc(examTitle(attempt.report.exam))}</h3><p><b>${attempt.report.correctCount} / ${attempt.report.total}</b>${hasPending(attempt.report)?` · 미확정 ${(attempt.report.blankCount||0)+(attempt.report.reviewCount||0)}문항`:''}</p>
     <ul>${domains.map(label=>{const d=attempt.report.domains.find(domain=>domain.label===label);return `<li>${esc(label)} <b>${d.correct}/${d.total}</b></li>`;}).join('')}</ul>
