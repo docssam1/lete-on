@@ -35,11 +35,14 @@ async function audit(browser, width) {
       const results = [-1, 0, 1].flatMap(difficulty => [0, 1, 2].map(variant => {
         const args = [2, difficulty, 123456, variant];
         const target = api.generate(type, ...args);
-        if (extra) return type.sourceVerified && type.independentAnswerVerified &&
-          type.publisherKeyVerified === !extra.keyDiscrepancy && target?.verifiedVariantCount === 1 &&
-          target.independentAnswerVerified && target.officialAnswerVerified === !extra.keyDiscrepancy &&
-          target.publisherAnswerVerified === !extra.keyDiscrepancy && Boolean(target.answer && target.prompt && target.solution) &&
+        if (extra) {
+          const publisherVerified = Boolean(extra.keyPage) && !extra.keyDiscrepancy;
+          return type.sourceVerified && type.independentAnswerVerified &&
+          type.publisherKeyVerified === publisherVerified && target?.verifiedVariantCount === 1 &&
+          target.independentAnswerVerified && target.officialAnswerVerified === publisherVerified &&
+          target.publisherAnswerVerified === publisherVerified && Boolean(target.answer && target.prompt && target.solution) &&
           target.answerVisual === extra.answerVisual && type.sourceMeta.matchingPrintedPage === extra.abilityPage;
+        }
         if (solved) return type.sourceVerified && type.independentAnswerVerified && !type.publisherKeyVerified &&
           target?.verifiedVariantCount === 1 && target.independentAnswerVerified &&
           !target.publisherAnswerVerified && !target.officialAnswerVerified && target.sourceItemId === type.sourceItemId &&
@@ -58,13 +61,13 @@ async function audit(browser, width) {
       };
     }));
   });
-  assert.deepEqual(linked.map(items => [items.length, items.filter(item => item.open).length]), [[46, 46], [34, 34], [34, 34], [15, 15], [13, 13], [43, 43]]);
+  assert.deepEqual(linked.map(items => [items.length, items.filter(item => item.open).length]), [[50, 50], [34, 34], [34, 34], [15, 15], [13, 13], [43, 43]]);
   const allTypes = linked.flat();
   assert.equal(new Set(allTypes.map(type => type.id)).size, allTypes.length);
   assert(allTypes.every(type => type.open && !type.locked && type.results.every(Boolean)));
   const solvedTypes = allTypes.filter(type => type.sourceLocator && !type.addition);
   const additionalTypes = allTypes.filter(type => type.addition);
-  assert.equal(additionalTypes.length, 109);
+  assert.equal(additionalTypes.length, 113);
   assert.equal(solvedTypes.length, 22);
   const expectedPath = process.env.HSE_ILPUM_INDEPENDENT_ANSWERS;
   if (expectedPath) {
@@ -208,7 +211,7 @@ async function audit(browser, width) {
   const browser = await chromium.launch();
   try {
     for (const width of [1280, 375]) await audit(browser, width);
-    console.log("PASS: all six Ilpum units, all 185 unlocked types, desktop/mobile preview, solutions and four-up A4 sheets");
+    console.log("PASS: all six Ilpum units, all 189 unlocked types, desktop/mobile preview, solutions and four-up A4 sheets");
   } finally {
     await browser.close();
   }
