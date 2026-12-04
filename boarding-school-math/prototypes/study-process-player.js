@@ -19,7 +19,7 @@
     const st=state,word=k=>words[k][lang],stageBox=node('div','sb-visual'),controls=node('div','sb-motion-controls');
     host.classList.add('sb-motion');host.dataset.stage=String(stage);host.setAttribute('role','group');host.setAttribute('aria-label',word('name'));
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('viewBox','0 0 500 300');svg.setAttribute('role','img');svg.setAttribute('aria-label',label||word('name'));
+    svg.setAttribute('viewBox',/^0 0 \d+ \d+$/.test(render.viewBox||'')?render.viewBox:'0 0 500 300');svg.setAttribute('role','img');svg.setAttribute('aria-label',label||word('name'));
     stageBox.append(svg);
     const note=node('figcaption','sb-motion-cue');note.lang=['ko','en','zh-Hans'][lang];
     const play=node('button','sb-motion-play'),restart=node('button','sb-motion-replay'),finish=node('button','sb-motion-finish');
