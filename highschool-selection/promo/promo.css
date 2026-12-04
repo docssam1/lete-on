@@ -66,6 +66,142 @@
 .academy-choice:hover .choice-bottom { background: #ffffff40; }
 .academy-choice:active { transform: rotate(0deg) scale(.99); }
 .choice-arrow { font-size: 22px; line-height: 1; }
+.mock-offer {
+  --offer-ink: #192d27;
+  --offer-muted: #425850;
+  --offer-line: #c9dfd4;
+  --offer-green: #17654e;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  grid-template-areas: "intro demo" "strategy strategy" "diagnosis diagnosis" "price price";
+  align-items: start; gap: clamp(20px, 3vw, 36px) clamp(24px, 5vw, 60px);
+  padding: clamp(22px, 4vw, 52px); margin-top: clamp(26px, 5vw, 58px);
+  border: 1px solid #e3ede7; border-radius: 24px; background: #fff; color: var(--offer-ink);
+}
+.mock-offer-intro { grid-area: intro; align-self: center; min-width: 0; }
+.mock-offer-intro h2 {
+  margin: 0; font-size: clamp(29px, 3.65vw, 49px);
+  line-height: 1.17; letter-spacing: -.047em; text-wrap: balance;
+}
+.mock-offer-intro p { margin: 14px 0 16px; color: var(--offer-muted); font-size: 16px; }
+.selection-promo .mock-offer-details {
+  gap: 10px; border-color: #8fb6a6; background: #fff; color: var(--offer-ink);
+}
+.selection-promo .mock-offer-details:hover { background: #edf7ef; }
+.mock-offer-basis {
+  margin-bottom: 16px; padding: 11px 14px; border-inline-start: 3px solid #c49929; border-radius: 0 8px 8px 0;
+  background: #fff6d8;
+}
+.mock-offer-basis strong { display: block; font-size: 15px; }
+.mock-offer-basis p { margin: 4px 0 0; font-size: 15px; }
+.mock-offer-demo {
+  grid-area: demo; align-self: center; min-width: 0; margin: 0; padding: clamp(12px, 2vw, 24px);
+  border: 1px solid var(--offer-line); border-radius: 18px; background: #eaf6ef;
+}
+.mock-offer-demo figure { margin: 0; }
+.mock-offer-demo figcaption {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 2px 12px; margin-bottom: 10px;
+}
+.mock-offer-demo figcaption strong { font-size: clamp(16px, 2vw, 21px); letter-spacing: -.025em; }
+.mock-offer-demo figcaption span { color: var(--offer-muted); font-size: 13px; }
+.mock-offer-demo-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.mock-offer-demo img {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
+  border-radius: 10px; background: #e2eee7; color: var(--offer-ink);
+}
+.selection-promo .mock-offer-motion {
+  min-height: 44px; padding: 0 10px; border-color: #8fb6a6;
+  background: #fff; color: var(--offer-ink); white-space: nowrap; font-size: 13px;
+}
+.selection-promo .mock-offer-motion[hidden] { display: none; }
+.selection-promo .mock-offer-motion:hover { background: #f4faf6; }
+.mock-offer-tip {
+  margin-top: 12px; border: 1px solid #91b7a7; border-radius: 10px; background: #fffefa;
+}
+.mock-offer-tip summary {
+  min-height: 44px; padding: 10px 13px; border-radius: 9px;
+  color: var(--offer-green); font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.mock-offer-tip summary:hover { background: #f4faf6; }
+.mock-offer-tip-body {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 12px 13px 14px; border-top: 1px solid var(--offer-line);
+  color: var(--offer-ink); font: 700 clamp(20px, 2vw, 23px) / 1.45 Gaegu, system-ui, sans-serif;
+}
+.mock-offer-tip-body p { margin: 0; }
+.mock-offer-tip-body .mock-offer-formula {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 6px; color: var(--offer-ink);
+}
+.mock-offer-formula math { font-family: math, "STIX Two Math", serif; font-size: clamp(15px, 2.1vw, 20px); }
+.mock-offer-formula strong { color: var(--offer-green); }
+.mock-offer-strategy {
+  grid-area: strategy; padding: clamp(16px, 3vw, 30px);
+  border-radius: 14px; background: #eef8f1;
+}
+.mock-offer-strategy h3 {
+  margin: 0 0 18px; font-size: clamp(20px, 2.2vw, 29px); line-height: 1.25;
+  letter-spacing: -.035em; text-wrap: balance;
+}
+.mock-offer-steps {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px; margin: 0; padding: 0; list-style-position: inside;
+}
+.mock-offer-steps li { min-width: 0; }
+.mock-offer-steps li + li { padding-inline-start: 16px; border-inline-start: 1px solid var(--offer-line); }
+.mock-offer-steps li::marker { color: var(--offer-green); font-weight: 750; }
+.mock-offer-steps strong { font-size: 17px; }
+.mock-offer-steps p { margin: 5px 0 0; color: var(--offer-muted); font-size: 15px; }
+.mock-offer-diagnosis {
+  grid-area: diagnosis; padding: clamp(16px, 3vw, 30px);
+  border: 1px solid var(--offer-line); border-radius: 14px; background: #fffefa;
+}
+.mock-diagnosis-heading { margin-bottom: 16px; }
+.mock-diagnosis-heading h3 {
+  margin: 0 0 5px; font-size: clamp(20px, 2.2vw, 29px); line-height: 1.25; letter-spacing: -.035em;
+}
+.mock-diagnosis-heading p { margin: 0; color: var(--offer-muted); font-size: 14px; }
+.mock-diagnosis-preview {
+  display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: center; gap: clamp(14px, 3vw, 28px);
+}
+.mock-diagnosis-preview .score-trend { max-width: none; }
+.mock-diagnosis-findings { margin: 0; }
+.mock-diagnosis-findings > div {
+  display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 6px;
+  padding: 9px 0; border-top: 1px solid var(--offer-line);
+}
+.mock-diagnosis-findings dt { font-weight: 700; }
+.mock-diagnosis-findings dd { margin: 0; color: var(--offer-muted); word-break: keep-all; overflow-wrap: anywhere; }
+.mock-diagnosis-findings strong { color: #80551b; font-size: 20px; }
+.mock-diagnosis-findings small { font-size: 13px; }
+.mock-offer-pricing {
+  grid-area: price; display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 18px 24px; padding: 18px clamp(14px, 2.5vw, 30px);
+  border: 1px solid var(--offer-line); border-radius: 14px; background: #f4faf6;
+}
+.mock-offer-pricing h3 { margin: 0 0 8px; font-size: 17px; scroll-margin-top: 88px; }
+.mock-offer-rates { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 0; }
+.mock-offer-rates > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.mock-offer-rates dt { font-size: 15px; font-weight: 650; }
+.mock-offer-rates dd {
+  margin: 0; white-space: nowrap; font-size: clamp(20px, 2vw, 26px);
+  font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.025em;
+}
+.mock-offer-rates small { color: var(--offer-muted); font-size: 13px; font-weight: 500; }
+.mock-offer-pricing p { margin: 5px 0 0; color: var(--offer-muted); font-size: 13px; }
+.selection-promo .mock-offer-apply {
+  justify-content: center; gap: 10px; border-color: var(--offer-green); background: var(--offer-green); color: #fff;
+}
+.selection-promo .mock-offer-apply:hover { background: #104d3b; }
+.selection-promo[data-view="home"] .mock-offer :is(a,button,summary):focus-visible { outline: 3px solid #2456c4; outline-offset: 4px; }
+.mock-offer :is(h2,h3,p,dt,li,figcaption) { word-break: keep-all; overflow-wrap: anywhere; }
+@media (max-width: 780px) {
+  .mock-offer { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "demo" "strategy" "diagnosis" "price"; row-gap: 18px; }
+  .mock-offer-steps { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .mock-diagnosis-preview { grid-template-columns: minmax(0, 1fr); }
+  .mock-offer-steps li + li { padding: 12px 0 0; border-inline-start: 0; border-top: 1px solid var(--offer-line); }
+}
+@media (max-width: 520px) {
+  .selection-promo .mock-offer-apply { width: 100%; }
+}
 .independent-note { margin: 28px 0 0; text-align: center; font-size: 12px; line-height: 1.7; color: #bcbab3; }
 .selection-promo[data-view="home"] .learning-path { background: #0b0b0b; border-color: #333; }
 .selection-promo[data-view="home"] .learning-path :is(p,li > span) { color: #bcbab3; }
