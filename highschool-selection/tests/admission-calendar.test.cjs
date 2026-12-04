@@ -45,3 +45,31 @@ test('all academy courses are represented and a new official date supersedes the
   assert.equal(calendar.upcomingFromCalendar(baseline, '2026-12-13', {}, config)
     .some(item => item.eventDate === '2027-02-13'), true);
 });
+
+test('reviewed winter cohorts keep regular exams, starts and rolling placement distinct', () => {
+  const config = global.HIGHSELECT_ADMISSION_CALENDAR;
+  const groups = calendar.makeRows(global.HIGHSELECT_ACADEMY_ENGAGEMENT.programs, config, {});
+  const find = (academy, id) => groups.find(group => group.code === academy).rows.find(row => row.id === id);
+  const november = dates.monthAt('2026-12-04', -1);
+  const december = dates.monthAt('2026-12-04', 0);
+  const january = dates.monthAt('2026-12-04', 1);
+  const dolpa = find('DP', 'common1-basic');
+  assert.deepEqual(calendar.monthCell(dolpa, november).records.map(event => event.date), ['2026-11-28','2026-11-29']);
+  assert.equal(calendar.monthCell(dolpa, december).from, '2026-12-05');
+  assert.equal(dolpa.starts[0].date, '2026-12-10');
+
+  const wonNew = find('WM', 'middle21-basic');
+  const [wonDecember] = calendar.monthCell(wonNew, december).records;
+  assert.equal(wonDecember.date, '2026-12-23');
+  assert.deepEqual(wonDecember.grades, ['초3','초4','초5']);
+  assert.equal(wonNew.starts.find(record => record.date.startsWith(january.key)).date, '2027-01-04');
+  assert(calendar.monthCell(find('WM','common1-basic'), november).records.every(event => event.grades.includes('초6')));
+  assert.equal(calendar.monthCell(find('WM','common2-basic'), january).state, 'reference');
+
+  const eden = find('ED','middle1');
+  assert.deepEqual(calendar.monthCell(eden, december).records.map(event => [event.date, event.grades]),
+    [['2026-12-13', ['초4']]]);
+  const urgent = calendar.upcomingFromCalendar(groups, '2026-12-04', {}, config);
+  assert(urgent.some(item => item.academy === 'ED' && item.eventDate === '2026-12-13'));
+  assert(!urgent.some(item => item.eventDate === '2026-12-10' || item.eventDate === '2027-01-04'));
+});
