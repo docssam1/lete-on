@@ -44,3 +44,20 @@ test("shared fraction renderer stacks a fraction before sentence punctuation and
   assert.match(plainText, /300원\/개/);
   assert.equal(fractions.some(function (fraction) { return fraction.children[0].textContent === "러" || fraction.children[0].textContent === "원"; }), false);
 });
+
+test("stack whole radical and exponent terms without dropping part of the expression", function () {
+  const document = {
+    createElement: makeElement,
+    createTextNode: text => ({ textContent: text, nodeType: 3 })
+  };
+  const window = {};
+  const sourcePath = path.join(__dirname, "..", "shared", "math-inline.js");
+  vm.runInNewContext(fs.readFileSync(sourcePath, "utf8"), { document, window });
+  const target = makeElement("p");
+  window.GFIELDMathText.append(target, "√(7² − (3√3/2)²) = 13/2. 99√3/20, 8a²/(a² + 1), 4a/√(a² + 1), x²/2, 1/a², 1/2x, (a + 1)/∛(pᵃ).");
+  const parts=target.children.filter(child=>child.className==="math-fraction")
+    .map(fraction=>fraction.children.map(part=>part.textContent));
+  assert.deepEqual(parts,[
+    ["3√3","2"],["13","2"],["99√3","20"],["8a²","a² + 1"],["4a","√(a² + 1)"],["x²","2"],["1","a²"],["1","2"],["a + 1","∛(pᵃ)"]
+  ]);
+});

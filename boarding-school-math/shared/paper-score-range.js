@@ -71,10 +71,15 @@
     let possible = [ordinary];
     if (format.scoreAdjustment) {
       const adjustments = Object.values(format.scoreAdjustment.pointsByQuestion || {});
-      if (adjustments.length !== 1) return null;
-      possible = ["correct", "wrong", "blank"].filter(function (status) { return record.summary[status] > 0; }).map(function (status) {
-        return ordinary + adjustments[0] - (scoring[status] || 0);
-      });
+      if (record.summary.voided === adjustments.length) {
+        possible = [ordinary + adjustments.reduce((sum, value) => sum + value, 0)];
+      } else {
+        if (record.summary.voided || adjustments.length !== 1) return null;
+        // Older records counted the voided item as correct, wrong, or blank.
+        possible = ["correct", "wrong", "blank"].filter(function (status) { return record.summary[status] > 0; }).map(function (status) {
+          return ordinary + adjustments[0] - (scoring[status] || 0);
+        });
+      }
     }
     if (!possible.includes(points)) return null;
     return { programId: record.programId, grade: record.grade, year: paper.year, form: paper.form, points: points, max: max,

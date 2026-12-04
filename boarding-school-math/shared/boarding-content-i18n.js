@@ -223,7 +223,8 @@
       if (!link || link.getAttribute("href").startsWith("#") || link.hasAttribute("download")) return;
       const url = new URL(link.href, location.href);
       if (url.origin !== location.origin || !url.pathname.endsWith(".html")) return;
-      url.searchParams.set("locale", locale);
+      const contentLocale = link.dataset.readingLocale;
+      url.searchParams.set("locale", supported.includes(contentLocale) ? contentLocale : locale);
       const current = new URLSearchParams(location.search);
       if (current.get("study") === "1") {
         url.searchParams.set("study", "1");

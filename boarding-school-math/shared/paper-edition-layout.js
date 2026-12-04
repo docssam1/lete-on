@@ -40,10 +40,11 @@
   const text=v=>typeof v==='string'&&v.trim()&&v.length<=6000;
   for(const [i,item]of pack.items.entries()){
    if(!item||item.number!==i+1||!text(item.result)||!item.versions)throw Error('incomplete-solutions');
-   if(!keys.accepts(keys.answerFor(p.program,p.year,p.form,item.number),item.answer))throw Error('wrong-answer-key');
+   const reference=keys.answerFor(p.program,p.year,p.form,item.number);
+   if(reference?.voided?item.answer!==null:!keys.accepts(reference,item.answer))throw Error('wrong-answer-key');
    if(item.sourceUrl!=='https://live.poshenloh.com/past-contests/'+p.program+'/'+p.year+(p.form||'')+'/problem/'+item.number)throw Error('invalid-source');
    for(const version of Object.values(item.versions)){
-    if(!version||!text(version.title)||!text(version.check)||!Array.isArray(version.steps)||version.steps.length<2||version.steps.length>12||version.steps.some(s=>!text(s)))throw Error('invalid-solution');
+    if(!version||!text(version.title)||(p.program!=='aime'||version.check!==undefined)&&!text(version.check)||!Array.isArray(version.steps)||version.steps.length<2||version.steps.length>12||version.steps.some(s=>!text(s)))throw Error('invalid-solution');
     if(version.stem!==undefined||version.choices!==undefined||version.diagram!==undefined)throw Error('solution-only');
     if(version.grid!==undefined&&(!Array.isArray(version.grid)||version.grid.length>8||!version.grid.length||!version.grid.every(r=>typeof r==='string'&&/^[A-Z]{1,8}$/.test(r)&&r.length===version.grid[0].length)))throw Error('invalid-grid');
    }

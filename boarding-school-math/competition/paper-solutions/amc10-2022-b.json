@@ -1,0 +1,929 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc10",
+    "year": 2022,
+    "form": "B"
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "A",
+      "result": "−2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/1",
+      "versions": {
+        "ko": {
+          "title": "안쪽 괄호부터 두 수의 차의 절댓값 구하기",
+          "steps": [
+            "2와 3의 차의 절댓값은 1이야. 따라서 왼쪽 항은 1과 1의 차의 절댓값인 0이야.",
+            "1과 2의 차의 절댓값은 1이야. 따라서 오른쪽 항은 1과 3의 차의 절댓값인 2야.",
+            "마지막에는 보통 뺄셈을 하므로 0 − 2 = −2야."
+          ],
+          "check": "마지막 연산 기호가 ◇였다면 어떻게 달라질까?"
+        },
+        "en": {
+          "title": "Evaluate the absolute differences from the inside out",
+          "steps": [
+            "The absolute difference of 2 and 3 is 1. The left term is therefore the absolute difference of 1 and 1, which is 0.",
+            "The absolute difference of 1 and 2 is 1. The right term is then the absolute difference of 1 and 3, which is 2.",
+            "The final operation is ordinary subtraction, giving 0 − 2 = −2."
+          ],
+          "check": "How would the value change if the final operation were ◇?"
+        },
+        "zh-Hans": {
+          "title": "从内层括号开始求两数之差的绝对值",
+          "steps": [
+            "2与3之差的绝对值是1，所以左项是1与1之差的绝对值，即0。",
+            "1与2之差的绝对值是1，所以右项是1与3之差的绝对值，即2。",
+            "最后一步是普通减法，因此 0 − 2 = −2。"
+          ],
+          "check": "若最后一步的运算符号是 ◇，结果会怎样？"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "D",
+      "result": "20",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/2",
+      "versions": {
+        "ko": {
+          "title": "마름모의 높이를 피타고라스 정리로 구하기",
+          "steps": [
+            "밑변 AD의 길이는 AP + PD = 3 + 2 = 5야. 마름모의 변은 모두 같으므로 AB도 5야.",
+            "삼각형 ABP는 P가 직각이야. 피타고라스 정리로 높이 BP = √(5² − 3²) = 4가 나와.",
+            "마름모의 넓이는 밑변 × 높이 = 5 × 4 = 20이야."
+          ],
+          "check": "AB와 BP 중 어느 선분이 높이이고, 어떻게 알 수 있을까?"
+        },
+        "en": {
+          "title": "Find the height of the rhombus using the Pythagorean theorem",
+          "steps": [
+            "Base AD measures AP + PD = 3 + 2 = 5. All sides of the rhombus are equal, so AB also measures 5.",
+            "Triangle ABP is right-angled at P. By the Pythagorean theorem, the height BP is √(5² − 3²) = 4.",
+            "The area is base times height, 5 × 4 = 20."
+          ],
+          "check": "Which of AB and BP is the height, and how can you tell?"
+        },
+        "zh-Hans": {
+          "title": "用勾股定理求菱形的高",
+          "steps": [
+            "底边 AD 长为 AP + PD = 3 + 2 = 5。菱形四边相等，所以 AB 也长5。",
+            "三角形 ABP 在 P 处为直角。由勾股定理，高 BP = √(5² − 3²) = 4。",
+            "菱形面积为底乘高，即 5 × 4 = 20。"
+          ],
+          "check": "AB 和 BP 中哪条是高？怎样判断？"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "D",
+      "result": "450",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/3",
+      "versions": {
+        "ko": {
+          "title": "끝 두 자리의 홀짝으로 짝수 숫자가 홀수 개인 수 세기",
+          "steps": [
+            "일의 자리와 십의 자리를 먼저 생각해. 두 자리 모두 같은 홀짝이면 짝수 숫자는 0개나 2개야. 최종 개수가 홀수이려면 백의 자리는 짝수여야 해.",
+            "두 자리의 홀짝이 다르면 짝수 숫자가 1개야. 이때는 백의 자리가 홀수여야 해.",
+            "끝 두 자리에는 짝수와 홀수가 각각 다섯 가지여서 홀짝이 같은 경우와 다른 경우가 각각 50가지야. 백의 자리에는 짝수 4가지, 홀수 5가지가 가능하므로 50 × 4 + 50 × 5 = 450이야."
+          ],
+          "check": "숫자 0은 어느 자리에 올 수 있고, 백의 자리에서는 왜 제외할까?"
+        },
+        "en": {
+          "title": "Use the parity of the last two digits to choose the hundreds digit",
+          "steps": [
+            "When the last two digits have the same parity, they contain zero or two even digits. The hundreds digit must then be even to give an odd total.",
+            "When their parities differ, they contain exactly one even digit. The hundreds digit must then be odd.",
+            "Each of the last two digits has five even and five odd choices. There are 50 endings of each type. The hundreds digit has four even or five odd choices, giving 50 × 4 + 50 × 5 = 450."
+          ],
+          "check": "Where can the digit zero be used, and why is it excluded from the hundreds place?"
+        },
+        "zh-Hans": {
+          "title": "根据末两位的奇偶选择百位数字",
+          "steps": [
+            "个位和十位奇偶相同，则这两位中有0个或2个偶数数字。要使偶数数字总数为奇数，百位必须为偶数。",
+            "个位和十位奇偶不同，则恰有一个偶数数字。此时百位必须为奇数。",
+            "末两位各有五个奇数和五个偶数可选。奇偶相同和不同的末两位各有50种。百位有四个偶数和五个奇数可选，所以共 50 × 4 + 50 × 5 = 450 个。"
+          ],
+          "check": "数字0可以出现在什么位置？为什么不能在百位？"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "A",
+      "result": "4:58:15",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/4",
+      "versions": {
+        "ko": {
+          "title": "첫 번째와 700번째 사이의 간격 세기",
+          "steps": [
+            "첫 번째 딸꾹질은 오후 4시 정각이야. 첫 번째에서 700번째까지 5초 간격은 699번 있어.",
+            "지난 시간은 699 × 5 = 3495초, 즉 58분 15초야.",
+            "따라서 700번째는 오후 4시 58분 15초야."
+          ],
+          "check": "첫 번째에서 두 번째까지 간격이 몇 번인지 확인하고 같은 방법을 700번째에 적용해 봐."
+        },
+        "en": {
+          "title": "Count intervals between the first and 700th hiccups",
+          "steps": [
+            "The first hiccup is at exactly 4:00 p.m. From the first through the 700th there are 699 five-second intervals.",
+            "The elapsed time is 699 × 5 = 3495 seconds, or 58 minutes and 15 seconds.",
+            "The 700th hiccup occurs at 4:58:15 p.m."
+          ],
+          "check": "Check how many intervals separate the first two hiccups and apply the same counting rule."
+        },
+        "zh-Hans": {
+          "title": "数出第1次到第700次之间的时间间隔",
+          "steps": [
+            "第一次打嗝在下午4时整。从第1次到第700次之间，有699个5秒的间隔。",
+            "经过 699 × 5 = 3495 秒，也就是58分15秒。",
+            "第700次打嗝在下午4时58分15秒。"
+          ],
+          "check": "先看第1次与第2次之间有几个间隔，再用同样的方法数到第700次。"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "B",
+      "result": "2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/5",
+      "versions": {
+        "ko": {
+          "title": "제곱한 뒤 약분해 연달아 없어지는 인수 찾기",
+          "steps": [
+            "주어진 식의 값은 양수야. 전체를 제곱하고, 각 n = 3, 5, 7에 대해 분모의 인수를 1 − 1/n² = (1 − 1/n)(1 + 1/n)로 인수분해하자.",
+            "각 n의 몫은 약분하면 (1 + 1/n) ÷ (1 − 1/n) = (n + 1) ÷ (n − 1)이야.",
+            "제곱한 값은 4/2 × 6/4 × 8/6 = 4야. 처음 값은 양수이므로 √4 = 2야."
+          ],
+          "check": "마지막에 음의 제곱근을 제외할 수 있는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Square the expression and cancel neighbouring factors",
+          "steps": [
+            "The expression is positive. Square it and factor each denominator term as 1 − 1/n² = (1 − 1/n)(1 + 1/n) for n = 3, 5 and 7.",
+            "After cancellation, each quotient is (1 + 1/n) ÷ (1 − 1/n) = (n + 1) ÷ (n − 1).",
+            "The square equals 4/2 × 6/4 × 8/6 = 4. The original value is positive, so it is √4 = 2."
+          ],
+          "check": "Why can the negative square root be discarded?"
+        },
+        "zh-Hans": {
+          "title": "先平方再约分，让相邻因数抵消",
+          "steps": [
+            "原式为正。先把它平方，再对 n = 3、5、7 分别作因式分解：1 − 1/n² = (1 − 1/n)(1 + 1/n)。",
+            "各个分式约分后可写成 (1 + 1/n) ÷ (1 − 1/n) = (n + 1) ÷ (n − 1)。",
+            "原式的平方为 4/2 × 6/4 × 8/6 = 4。原式为正，因此等于 √4 = 2。"
+          ],
+          "check": "为什么可以排除负的平方根？"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "A",
+      "result": "0",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/6",
+      "versions": {
+        "ko": {
+          "title": "가운데 2가 생기도록 1이 이어진 두 수 더하기",
+          "steps": [
+            "1이 k + 1개인 수를 R이라 하자. R과 10ᵏR을 더하면 가운데 한 자리에서만 두 1이 겹쳐서 2가 되고 나머지 자리에는 1이 남아.",
+            "따라서 k번째 항은 R(10ᵏ + 1)이야. 예를 들어 121 = 11 × 11이고 11211 = 111 × 101이야.",
+            "k가 1부터 10까지일 때 두 인수는 모두 1보다 커. 따라서 열 항 중 소수는 없어."
+          ],
+          "check": "1112111를 이 방법으로 인수분해해 봐."
+        },
+        "en": {
+          "title": "Split the middle digit into two overlapping strings of ones",
+          "steps": [
+            "Let R be the integer with k + 1 digits all equal to 1. Write out R and 10ᵏR. Exactly one place overlaps, so the addition gives a 2 in the middle and ones elsewhere.",
+            "The kth term is therefore R(10ᵏ + 1). For example, 121 = 11 × 11 and 11211 = 111 × 101.",
+            "Both factors exceed 1 for each k from 1 to 10. None of the ten terms are prime."
+          ],
+          "check": "Factor 1112111 using the same construction."
+        },
+        "zh-Hans": {
+          "title": "把中间的2拆成两串1在同一数位相加",
+          "steps": [
+            "设 R 是由 k + 1 个数字1组成的整数。把 R 与 10ᵏR 对齐相加，恰有一个数位重叠，中间成为2，其余各位是1。",
+            "所以第 k 项等于 R(10ᵏ + 1)。例如 121 = 11 × 11，11211 = 111 × 101。",
+            "当 k 从1到10时，两个因数都大于1。因此这十项中没有质数。"
+          ],
+          "check": "用同样的方法分解 1112111。"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "B",
+      "result": "8",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/7",
+      "versions": {
+        "ko": {
+          "title": "곱이 36인 서로 다른 두 정수근을 짝짓기",
+          "steps": [
+            "두 근의 곱은 36이므로 둘 다 양수이거나 둘 다 음수야. 양의 인수쌍은 (1, 36), (2, 18), (3, 12), (4, 9), (6, 6)이야.",
+            "두 근이 달라야 하므로 (6, 6)을 제외해. 나머지 네 쌍은 둘 다 양수인 경우와 둘 다 음수인 경우를 만들 수 있어.",
+            "네 양의 근의 합은 37, 20, 15, 13으로 모두 다르고, 음의 근의 합은 각각 반대 부호야. k는 근의 합의 반대이므로 8가지야."
+          ],
+          "check": "근이 둘 다 음수이면 k의 부호는 무엇일까?"
+        },
+        "en": {
+          "title": "Pair distinct integer roots whose product is 36",
+          "steps": [
+            "The roots have product 36, so their signs match. The positive factor pairs are (1, 36), (2, 18), (3, 12), (4, 9) and (6, 6).",
+            "Discard (6, 6) because the roots must be distinct. Each remaining pair can give either two positive roots or two negative roots.",
+            "The positive sums 37, 20, 15 and 13 are distinct, and the negative pairs give the opposite sums. Since k is the negative of the sum, there are eight values."
+          ],
+          "check": "What is the sign of k if both roots are negative?"
+        },
+        "zh-Hans": {
+          "title": "列出乘积为36的两个不同整数根",
+          "steps": [
+            "两根之积为36，所以两根同号。正因数对为 (1, 36)、(2, 18)、(3, 12)、(4, 9)、(6, 6)。",
+            "题目要求两根相异，排除 (6, 6)。其余四对各可取两根都为正，或两根都为负。",
+            "四组正根的和为37、20、15、13，互不相同。四组负根的和分别是这些数的相反数。k 为根之和的相反数，所以共有8个值。"
+          ],
+          "check": "如果两个根都是负数，k 的符号是什么？"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "B",
+      "result": "42",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/8",
+      "versions": {
+        "ko": {
+          "title": "전체 7의 배수에서 각 묶음의 첫 배수 하나씩 빼기",
+          "steps": [
+            "연속한 정수 10개에는 7의 배수가 적어도 한 개 있어. 7의 배수 세 개를 포함하려면 첫째와 셋째의 차가 14가 되어야 하므로 한 묶음에는 많아도 두 개야.",
+            "1부터 1000까지 7의 배수는 7 × 142 = 994까지 142개야. 각 묶음에 한 개씩 있다고 먼저 세면 100개야.",
+            "두 번째 배수가 있는 묶음마다 하나씩 더해지므로, 그런 묶음은 142 − 100 = 42개야."
+          ],
+          "check": "한 묶음이 15개 연속된 정수라면 같은 셈을 그대로 쓸 수 있을까?"
+        },
+        "en": {
+          "title": "Subtract one multiple from each block before counting the extras",
+          "steps": [
+            "Every ten consecutive integers contain at least one multiple of 7. Three multiples span at least 14 between the first and last, so any block contains at most two.",
+            "There are 142 multiples from 1 through 1000, since 7 × 142 = 994. Counting one multiple per block accounts for 100 of them.",
+            "Each extra multiple belongs to one block with exactly two. Thus 142 − 100 = 42 blocks contain exactly two."
+          ],
+          "check": "Would the same extra-counting argument work for blocks of fifteen consecutive integers?"
+        },
+        "zh-Hans": {
+          "title": "先从每组扣除一个7的倍数，再数额外的倍数",
+          "steps": [
+            "连续10个整数至少有一个7的倍数。若有三个，首尾至少相差14，所以每组至多有两个。",
+            "从1到1000共有142个7的倍数，因为 7 × 142 = 994。先给每组计一个，共计100个。",
+            "每组若恰有两个，就多出一个。所以恰有两个7的倍数的组数为 142 − 100 = 42。"
+          ],
+          "check": "若改为每组15个连续整数，还能用同样的方法直接数出恰有两个的组数吗？"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "D",
+      "result": "2023",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/9",
+      "versions": {
+        "ko": {
+          "title": "각 항을 두 팩토리얼 분수의 차로 바꾸기",
+          "steps": [
+            "k ÷ (k + 1)!을 [(k + 1) − 1] ÷ (k + 1)!로 써. 첫 부분을 약분하면 각 항은 1/k! − 1/(k + 1)!이야.",
+            "k가 1부터 2021까지 바뀌면서 한 항의 끝 분수와 다음 항의 첫 분수가 서로 없어져.",
+            "첫 값 1/1!과 마지막 값 −1/2022!만 남으므로 a = 1, b = 2022야. 따라서 a + b = 2023이야."
+          ],
+          "check": "처음 세 항을 두 분수의 차로 쓰고, 지워지는 분수를 찾아봐."
+        },
+        "en": {
+          "title": "Rewrite each term as a difference of reciprocal factorials",
+          "steps": [
+            "Write k ÷ (k + 1)! as [(k + 1) − 1] ÷ (k + 1)!. Cancelling the first numerator gives 1/k! − 1/(k + 1)!.",
+            "As k runs from 1 to 2021, the second fraction of one term cancels the first fraction of the next.",
+            "Only 1/1! and −1/2022! remain. Thus a = 1, b = 2022 and a + b = 2023."
+          ],
+          "check": "Write the first three terms as differences and mark the fractions that cancel."
+        },
+        "zh-Hans": {
+          "title": "把每项拆成两个阶乘倒数的差",
+          "steps": [
+            "把 k ÷ (k + 1)! 写成 [(k + 1) − 1] ÷ (k + 1)!。第一部分约分后，每项成为 1/k! − 1/(k + 1)!。",
+            "当 k 从1到2021时，每一项后面的分数与下一项前面的分数互相抵消。",
+            "只剩 1/1! 和 −1/2022!，所以 a = 1、b = 2022，从而 a + b = 2023。"
+          ],
+          "check": "把前三项拆成差，指出哪些分数互相抵消。"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "D",
+      "result": "11",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/10",
+      "versions": {
+        "ko": {
+          "title": "중앙값과 최빈값을 놓고 가장 작은 두 수의 합 구하기",
+          "steps": [
+            "오름차순으로 적었을 때 중앙값을 m이라 하자. 최빈값은 m + 2여서 중앙값보다 커. 최빈값은 적어도 두 번 나와야 하므로 끝 두 자리는 모두 m + 2야.",
+            "앞의 두 수를 a, b라 하면 평균이 m − 2이므로 a + b + m + 2(m + 2) = 5(m − 2)야. 정리하면 a + b = 2m − 14야.",
+            "최빈값이 하나뿐이므로 a와 b는 서로 다른 양의 정수야. a + b ≥ 3에서 정수 m은 9 이상이어야 해.",
+            "1, 3, 9, 11, 11이면 중앙값 9, 평균 7, 유일한 최빈값 11이 조건을 만족해. 따라서 최소 최빈값은 11이야."
+          ],
+          "check": "가장 작은 두 수가 같으면 왜 최빈값 조건을 만족하지 못할까?"
+        },
+        "en": {
+          "title": "Use the median and mode to find the sum of the smallest entries",
+          "steps": [
+            "Put the entries in order with median m. The mode m + 2 is above the median and must occur at least twice. It therefore occupies both of the last positions.",
+            "Let the first two entries be a and b. The mean m − 2 gives a + b + m + 2(m + 2) = 5(m − 2), so a + b = 2m − 14.",
+            "Since the mode is unique, a and b are distinct positive integers. From a + b ≥ 3 the integer m is at least 9.",
+            "The list 1, 3, 9, 11, 11 has median 9, mean 7 and unique mode 11. Therefore the least mode is 11."
+          ],
+          "check": "Why would equal smallest entries break the condition on the mode?"
+        },
+        "zh-Hans": {
+          "title": "用中位数和众数求最小两个数的和",
+          "steps": [
+            "把五个数从小到大排列，设中位数为 m。众数 m + 2 大于中位数，且至少出现两次，所以最后两项都是 m + 2。",
+            "设前两项为 a、b。平均数是 m − 2，所以 a + b + m + 2(m + 2) = 5(m − 2)，化简得 a + b = 2m − 14。",
+            "众数唯一，所以 a、b 是不同的正整数，a + b ≥ 3。因此整数 m 至少为9。",
+            "数列 1、3、9、11、11 的中位数为9、平均数为7、唯一众数为11，满足条件。所以最小的众数为11。"
+          ],
+          "check": "若最小两个数相等，为什么不满足众数唯一的条件？"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "B",
+      "result": "B",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/11",
+      "versions": {
+        "ko": {
+          "title": "학교 규모 조건과 판매량 조건을 맞바꾸어 대우 만들기",
+          "steps": [
+            "학교가 유클리드 고등학교보다 크면 그 학교의 판매량은 유클리드 고등학교의 판매량을 넘지 않아. 두 판매량이 같은 경우도 포함돼.",
+            "이 명제의 대우는 판매량이 유클리드 고등학교보다 많으면 학교 규모가 유클리드 고등학교보다 크지 않다는 말이야.",
+            "따라서 유클리드 고등학교보다 많이 판 학교 중 그 학교보다 규모가 큰 곳은 없다는 B가 원래 명제와 동치야."
+          ],
+          "check": "보기 C에서 원래 명제에 포함된 어떤 경우가 빠졌을까?"
+        },
+        "en": {
+          "title": "Take the contrapositive of the size-and-sales implication",
+          "steps": [
+            "If a school is bigger than Euclid HS, its sales are at most Euclid’s. Equal sales are allowed.",
+            "The contrapositive says that if a school sold more than Euclid, then that school is not bigger than Euclid.",
+            "This is choice B: none of the schools with higher sales is bigger than Euclid."
+          ],
+          "check": "Which case allowed by the original statement is excluded by choice C?"
+        },
+        "zh-Hans": {
+          "title": "把学校规模与销量的蕴含关系改写成逆否命题",
+          "steps": [
+            "如果一所学校的规模比 Euclid 高中大，那么它的销量至多与 Euclid 高中一样多，允许销量相同。",
+            "逆否命题是：如果一所学校的销量比 Euclid 高中多，那么这所学校的规模不比 Euclid 高中大。",
+            "这就是选项 B：销量较高的学校中，没有一所规模更大。"
+          ],
+          "check": "原命题允许的哪种情形被选项 C 排除了？"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "C",
+      "result": "4",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/12",
+      "versions": {
+        "ko": {
+          "title": "한 번도 합이 7이 나오지 않을 확률부터 계산하기",
+          "steps": [
+            "주사위 두 개의 순서 있는 눈 36쌍 중 합이 7인 것은 6쌍이야. 한 번에서 합이 7이 아닐 확률은 5/6이야.",
+            "매번 독립이므로 n번 모두 합이 7이 아닐 확률은 (5/6)ⁿ이야. 적어도 한 번 합이 7일 확률이 1/2보다 크려면 이 값이 1/2보다 작아야 해.",
+            "n = 3에서 125/216은 1/2보다 크고, n = 4에서 625/1296은 1/2보다 작아. 거듭제곱 값이 n이 커질수록 작아지므로 최소는 4야."
+          ],
+          "check": "합이 7이 나온 횟수가 정확히 한 번일 확률을 구하는 문제와 무엇이 다를까?"
+        },
+        "en": {
+          "title": "Count the chance that seven never occurs",
+          "steps": [
+            "Of the 36 ordered dice outcomes, exactly six sum to 7. The chance of missing 7 on one roll is 5/6.",
+            "The rolls are independent, so the chance of missing every time is (5/6)ⁿ. For at least one 7 to have probability greater than 1/2, this power must be less than 1/2.",
+            "At n = 3 we have 125/216 > 1/2, whereas at n = 4 we have 625/1296 < 1/2. The power decreases with n, so the least value is 4."
+          ],
+          "check": "How would the event change if the sum had to be 7 exactly once?"
+        },
+        "zh-Hans": {
+          "title": "先求一次也没有掷出和为7的概率",
+          "steps": [
+            "两枚骰子的36种有序结果中，恰有6种点数和为7。所以一次点数和不为7的概率是 5/6。",
+            "各次投掷独立，连续 n 次和都不为7的概率是 (5/6)ⁿ。至少一次和为7的概率要大于 1/2，这个幂就要小于 1/2。",
+            "n = 3 时 125/216 > 1/2，而 n = 4 时 625/1296 < 1/2。这个幂随 n 增大而减小，因此最小值为4。"
+          ],
+          "check": "若改成点数和恰好一次为7，所求事件有什么不同？"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "E",
+      "result": "16",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/13",
+      "versions": {
+        "ko": {
+          "title": "두 소수의 가운데 수로 세제곱의 차 정리하기",
+          "steps": [
+            "차가 2인 두 소수를 m − 1, m + 1이라 쓰자. 두 세제곱의 차를 전개하면 6m² + 2야.",
+            "6m² + 2 = 31106에서 m² = 5184이므로 양수 m은 72야. 두 소수는 71과 73이야.",
+            "74부터 78까지는 짝수이거나 3 또는 5의 배수야. 79는 √79보다 작은 소수 2, 3, 5, 7로 나누어떨어지지 않아 소수야. 각 자리 숫자의 합은 7 + 9 = 16이야."
+          ],
+          "check": "두 소수를 p와 p + 2로 놓는 방법과 비교해 가운데 수를 쓰면 어느 항이 없어지는지 살펴봐."
+        },
+        "en": {
+          "title": "Use the midpoint to simplify the difference of cubes",
+          "steps": [
+            "Write the primes as m − 1 and m + 1. Expanding the difference of their cubes gives 6m² + 2.",
+            "The equation 6m² + 2 = 31106 gives m² = 5184. The positive midpoint is 72, so the primes are 71 and 73.",
+            "The integers 74 through 78 are even or multiples of 3 or 5. The number 79 is divisible by none of the primes 2, 3, 5 and 7 below √79, so it is prime. Its digits sum to 7 + 9 = 16."
+          ],
+          "check": "Which terms cancel when you write the two primes around their midpoint?"
+        },
+        "zh-Hans": {
+          "title": "用两质数的中点化简立方差",
+          "steps": [
+            "设两个质数为 m − 1 和 m + 1。展开两数的立方差，得到 6m² + 2。",
+            "由 6m² + 2 = 31106 得 m² = 5184，正的中间数是72，所以两质数为71和73。",
+            "74到78都是偶数或3或5的倍数。79不被小于 √79 的质数2、3、5、7整除，所以是质数。各位数字之和为 7 + 9 = 16。"
+          ],
+          "check": "将两质数写成以中点为对称的形式后，展开式的哪些项会抵消？"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "B",
+      "result": "13",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/14",
+      "versions": {
+        "ko": {
+          "title": "가장 작은 원소를 뺀 수들을 따로 세어 상한 구하기",
+          "steps": [
+            "S가 비어 있지 않을 때 가장 작은 원소를 m이라 두자. m 이외의 각 원소 s에 대해 s − m은 1부터 25 사이의 서로 다른 정수야.",
+            "s − m이 S에 속하면 m + (s − m) = s도 S에 속하므로 조건에 어긋나. 따라서 S와 이 차들의 집합은 겹치지 않아.",
+            "S의 원소 수를 k라 하면 두 집합을 합쳐 k + (k − 1) ≤ 25이므로 k ≤ 13이야.",
+            "13부터 25까지의 13개를 고르면 가장 작은 두 수의 합도 13 + 13 = 26이야. 따라서 최대 13개를 실제로 고를 수 있어."
+          ],
+          "check": "s − m = m일 때도 같은 모순이 생기는 이유를 문제의 조건에서 찾아봐."
+        },
+        "en": {
+          "title": "Bound the size using differences from the smallest element",
+          "steps": [
+            "For a nonempty set S, let m be its smallest element. Each other element s produces a distinct integer s − m between 1 and 25.",
+            "If s − m belonged to S, then m + (s − m) = s would be a sum of two elements lying in S. The set of differences is therefore disjoint from S.",
+            "For k elements of S there are k − 1 differences. Thus k + (k − 1) ≤ 25 and k ≤ 13.",
+            "The 13 integers from 13 through 25 work because their smallest possible sum is 26. Hence the largest size is 13."
+          ],
+          "check": "Why does the same contradiction apply when s − m = m?"
+        },
+        "zh-Hans": {
+          "title": "用各元素减去最小元素所得的差求上限",
+          "steps": [
+            "设非空集合 S 的最小元素为 m。每个其余元素 s 都给出一个在1到25之间且互不相同的整数 s − m。",
+            "若 s − m 也在 S 中，则 S 中两个元素之和 m + (s − m) = s 仍在 S 中，违反条件。因此这些差与 S 不相交。",
+            "若 S 有 k 个元素，差有 k − 1 个，所以 k + (k − 1) ≤ 25，得 k ≤ 13。",
+            "选择13到25的13个整数，任意两数和至少为26，满足条件。所以最多13个。"
+          ],
+          "check": "为什么即使 s − m = m，也同样违反题目条件？"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "D",
+      "result": "400",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/15",
+      "versions": {
+        "ko": {
+          "title": "항의 개수가 바뀌어도 일정한 합의 비로 첫째항 구하기",
+          "steps": [
+            "첫째항을 a라 하면 공차가 2이므로 Sₙ = n(a + n − 1)이야. 따라서 비는 3(a + 3n − 1) ÷ (a + n − 1)이야.",
+            "이 비가 일정한 값 c라면 3(a + 3n − 1) = c(a + n − 1)이 모든 n에서 성립해. n의 계수를 비교하면 c = 9야.",
+            "상수항을 비교하면 3(a − 1) = 9(a − 1)이므로 a = 1이야. 따라서 Sₙ = n²이고 S₂₀ = 400이야."
+          ],
+          "check": "첫째항 1과 공차 2가 만드는 수열에서 합이 n²이라는 것을 어떤 수의 합으로 해석할 수 있을까?"
+        },
+        "en": {
+          "title": "Use the constant ratio of partial sums to find the first term",
+          "steps": [
+            "Let a be the first term. The common difference is 2, so Sₙ = n(a + n − 1). The ratio is 3(a + 3n − 1) ÷ (a + n − 1).",
+            "If the ratio is a constant c, then 3(a + 3n − 1) = c(a + n − 1) for every n. The coefficients of n give c = 9.",
+            "The constant terms give 3(a − 1) = 9(a − 1), hence a = 1. Therefore Sₙ = n² and S₂₀ = 400."
+          ],
+          "check": "Which familiar numbers are being summed when the first term is 1 and the difference is 2?"
+        },
+        "zh-Hans": {
+          "title": "利用数列前项和的恒定比值求首项",
+          "steps": [
+            "设首项为 a。公差是2，所以 Sₙ = n(a + n − 1)，比值为 3(a + 3n − 1) ÷ (a + n − 1)。",
+            "若比值为常数 c，则任意 n 都有 3(a + 3n − 1) = c(a + n − 1)。比较 n 的系数得 c = 9。",
+            "再比较常数项，得 3(a − 1) = 9(a − 1)，所以 a = 1。因此 Sₙ = n²，S₂₀ = 400。"
+          ],
+          "check": "首项是1、公差是2时，前 n 项和是哪一类数的和？"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "D",
+      "result": "125/8",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/16",
+      "versions": {
+        "ko": {
+          "title": "피타고라스 정리와 닮음으로 겹치지 않는 삼각형 빼기",
+          "steps": [
+            "정사각형의 아래 꼭짓점 A에서 왼쪽 위 꼭짓점 B까지의 세로 이동은 4야. AB = 5이므로 피타고라스 정리로 가로 이동은 3이야. 이에 수직인 변의 가로·세로 이동 크기는 각각 4와 3이야.",
+            "직사각형의 왼쪽 아래를 원점으로 두자. 오른쪽 경계에서 정사각형의 오른쪽 꼭짓점 D의 x좌표가 8이므로 A는 (4, 0)이야. 따라서 B = (1, 4), 그 위의 꼭짓점 C = (5, 7), D = (8, 3)이야.",
+            "D에서 C 방향으로 높이 4까지는 1만큼 올라가. DC는 4만큼 올라가는 동안 왼쪽으로 3만큼 이동하므로, 위쪽 경계와 만나는 점의 x좌표는 8 − 3/4 = 29/4야. 바깥 삼각형의 밑변은 29/4 − 1 = 25/4이고 높이는 3이야.",
+            "겹치는 넓이는 정사각형의 넓이에서 이 삼각형의 넓이를 빼서 25 − (25/4) × 3 ÷ 2 = 125/8이야."
+          ],
+          "check": "위쪽 경계와 만나는 점에서 오른쪽 끝 D에 이르는 작은 삼각형의 두 직각변 길이를 읽어 봐."
+        },
+        "en": {
+          "title": "Subtract the triangular part outside the rectangle",
+          "steps": [
+            "Let A be the bottom vertex of the square and B its upper-left vertex in the original diagram. AB rises by 4, and AB = 5, so its horizontal displacement has length 3. A perpendicular square side swaps these horizontal and vertical lengths.",
+            "Put the rectangle’s lower-left corner at the origin. The square’s right vertex D has horizontal coordinate 8, so A is (4, 0). This gives B = (1, 4), the upper vertex C = (5, 7), and D = (8, 3).",
+            "From D towards C, the top edge of the rectangle is one unit higher. The full side moves 3 left for 4 up, so at this intersection the x-coordinate is 8 − 3/4 = 29/4. The outer triangle has base 29/4 − 1 = 25/4 and height 3.",
+            "The common area is 25 − (25/4) × 3 ÷ 2 = 125/8."
+          ],
+          "check": "Read the two legs of the small right triangle between the top-edge intersection and D."
+        },
+        "zh-Hans": {
+          "title": "用勾股定理和相似关系，减去长方形外的三角形",
+          "steps": [
+            "如原图，设正方形下顶点为 A，左上顶点为 B。AB 的竖直位移为4，边长为5，所以水平位移长为3。与 AB 垂直的边，其水平与竖直位移的长度交换。",
+            "以长方形左下角为原点。正方形右顶点 D 的横坐标为8，故 A = (4, 0)。于是 B = (1, 4)，上方顶点 C = (5, 7)，D = (8, 3)。",
+            "从 D 沿 DC 到长方形上边，竖直上升1。沿整个 DC 上升4时向左移3，故交点横坐标为 8 − 3/4 = 29/4。外部三角形的底为 29/4 − 1 = 25/4，高为3。",
+            "重叠面积为 25 − (25/4) × 3 ÷ 2 = 125/8。"
+          ],
+          "check": "找出从长方形上边的交点到 D 所构成的小直角三角形的两条直角边。"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "C",
+      "result": "2⁶⁰⁷ − 1",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/17",
+      "versions": {
+        "ko": {
+          "title": "소수 2, 3, 5, 7로 나눈 나머지의 주기 이용하기",
+          "steps": [
+            "10 미만의 소수는 2, 3, 5, 7이야. 2를 거듭제곱한 수는 3으로 나누면 홀수 지수에서 나머지가 2, 짝수 지수에서 1이야. 따라서 2⁶⁰⁶ − 1과 2⁶⁰⁷ + 1은 3의 배수야.",
+            "5를 기준으로 2의 거듭제곱 나머지는 2, 4, 3, 1의 순서로 반복돼. 따라서 2⁶⁰⁶ + 1은 5의 배수야. 3과 2는 합이 5이므로 홀수 지수 607에서도 2⁶⁰⁷ + 3⁶⁰⁷은 5의 배수야.",
+            "2⁶⁰⁷ − 1은 홀수이고, 3과 5로 나눈 나머지는 각각 1과 2야. 7에서는 2³의 나머지가 1이고 607을 3으로 나눈 나머지가 1이므로, 이 수를 7로 나눈 나머지도 1이야.",
+            "따라서 2, 3, 5, 7 중 어느 것으로도 나누어떨어지지 않는 보기는 2⁶⁰⁷ − 1이야."
+          ],
+          "check": "2⁶⁰⁷ − 1이 소수인지까지 판단할 필요가 있을까?"
+        },
+        "en": {
+          "title": "Use the remainder cycles modulo 2, 3, 5 and 7",
+          "steps": [
+            "The primes below 10 are 2, 3, 5 and 7. Powers of 2 have remainders 2 at odd exponents and 1 at even exponents modulo 3. Thus 2⁶⁰⁶ − 1 and 2⁶⁰⁷ + 1 are divisible by 3.",
+            "Modulo 5, the powers cycle through 2, 4, 3 and 1. Hence 2⁶⁰⁶ + 1 is a multiple of 5. Also 3 is congruent to −2, so the odd exponent makes 2⁶⁰⁷ + 3⁶⁰⁷ divisible by 5.",
+            "The number 2⁶⁰⁷ − 1 is odd and leaves remainders 1 and 2 modulo 3 and 5. Since 2³ leaves remainder 1 modulo 7 and 607 has remainder 1 modulo 3, the number also leaves remainder 1 modulo 7.",
+            "Thus 2⁶⁰⁷ − 1 is the choice not divisible by 2, 3, 5 or 7."
+          ],
+          "check": "Is it necessary to determine whether 2⁶⁰⁷ − 1 is itself prime?"
+        },
+        "zh-Hans": {
+          "title": "利用除以2、3、5、7的余数规律",
+          "steps": [
+            "小于10的质数为2、3、5、7。2的奇数次幂除以3余2，偶数次幂余1。因此 2⁶⁰⁶ − 1 与 2⁶⁰⁷ + 1 都能被3整除。",
+            "2的幂除以5的余数按2、4、3、1循环，所以 2⁶⁰⁶ + 1 能被5整除。又因为3与 −2 除以5同余，而607是奇数，所以 2⁶⁰⁷ + 3⁶⁰⁷ 也能被5整除。",
+            "2⁶⁰⁷ − 1 是奇数，除以3、5分别余1、2。2³除以7余1，607除以3余1，所以这个数除以7也余1。",
+            "故答案为 2⁶⁰⁷ − 1，它不被2、3、5、7中任何一个整除。"
+          ],
+          "check": "是否需要进一步判断 2⁶⁰⁷ − 1 本身是不是质数？"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "B",
+      "result": "338",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/18",
+      "versions": {
+        "ko": {
+          "title": "세 계수행으로 영이 아닌 해가 생기는 경우 세기",
+          "steps": [
+            "아홉 계수가 각각 0 또는 1이라 계수행렬은 2⁹ = 512개야. 영벡터 이외의 해가 없는 것은 세 행벡터가 일차독립인 경우야.",
+            "일차독립이려면 세 행이 모두 영벡터가 아니고 서로 달라야 해. 이러한 순서 있는 행 선택은 7 × 6 × 5 = 210가지야.",
+            "서로 다른 세 행이 일차종속이면 관계식의 한쪽에 두 행의 양의 배수의 합, 다른 쪽에 나머지 행의 양의 배수를 놓을 수 있어. 한쪽의 두 행에 1이 겹치면, 한쪽에만 1이 있는 위치와 비교할 때 합의 양수 성분이 서로 달라져. 그러므로 두 행의 1은 겹치지 않고, 세 번째 행은 두 행의 합이야.",
+            "합인 행에 1이 두 개라면 그 자리 선택이 3가지야. 1이 세 개라면 홀로 1을 갖는 행의 자리 선택이 3가지야. 이런 종속인 세 행은 순서 없이 6가지, 순서를 세면 6 × 6 = 36가지야.",
+            "일차독립 계수행렬은 210 − 36 = 174개야. 따라서 영이 아닌 해를 갖는 연립방정식은 512 − 174 = 338개야."
+          ],
+          "check": "같은 영이 아닌 행이 두 번 나오는 경우는 어느 단계에서 일차독립 후보에서 빠졌을까?"
+        },
+        "en": {
+          "title": "Count the coefficient matrices that have a nonzero solution",
+          "steps": [
+            "Each of nine entries is 0 or 1, giving 2⁹ = 512 coefficient matrices. The system has only the zero solution exactly when the three rows are linearly independent.",
+            "Independent rows must be distinct and nonzero. There are 7 × 6 × 5 = 210 ordered selections of that kind.",
+            "If three such rows are dependent, a positive multiple of one row is the sum of positive multiples of the other two. If the two summands had a shared 1, the resulting entry there would exceed an entry where just one has a 1. A multiple of a binary row cannot have unequal positive entries. Thus the 1s in the two summands are disjoint, and the third row is their sum.",
+            "For a sum row with two 1s, there are three choices of the two positions. For a sum row with three 1s, there are three choices of which position belongs to the singleton summand. The six dependent triples have 6 × 6 = 36 row orders.",
+            "There are 210 − 36 = 174 independent matrices, so 512 − 174 = 338 systems have a nonzero solution."
+          ],
+          "check": "At which stage did rows with a repeated nonzero vector drop out of the independent candidates?"
+        },
+        "zh-Hans": {
+          "title": "数出有非零解的系数矩阵",
+          "steps": [
+            "九个系数各取0或1，有 2⁹ = 512 个系数矩阵。方程组只有零解，当且仅当三个行向量线性无关。",
+            "线性无关的三行必须非零且互不相同，共有 7 × 6 × 5 = 210 种有序选择。",
+            "若这样的三行线性相关，可把一行的正倍数写成另两行的正倍数之和。若相加的两行在某处都有1，该处的和会大于只有一行取1处的和。但一个只含0和1的行向量取正倍数后，所有正分量必须相等。因此相加的两行取1的位置不重叠，第三行就是两行之和。",
+            "和向量有两个1时，选这两个位置有3种。和向量有三个1时，选出只含一个1的加数所在位置有3种。这6组相关的三行共有 6 × 6 = 36 种排列。",
+            "所以线性无关的矩阵有 210 − 36 = 174 个，有非零解的方程组有 512 − 174 = 338 个。"
+          ],
+          "check": "含有两个相同非零行向量的矩阵在哪一步从线性无关的候选中排除了？"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "C",
+      "result": "22",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/19",
+      "versions": {
+        "ko": {
+          "title": "색칠한 세 칸의 바깥 경계로 다음 격자 판단하기",
+          "steps": [
+            "변환 후 중앙이 색칠되려면 처음에 총 세 칸이 색칠되었거나, 중앙을 포함해 네 칸이 색칠되어야 해.",
+            "세 칸이면 그 세 칸이 모두 자신의 3 × 3 이웃 영역에 들어오는 칸만 색칠돼. 영역에 자기 자신도 넣으면, 처음에 색칠한 칸은 다른 두 칸을 보아야 하고 빈 칸은 세 칸을 모두 보아야 하기 때문이야.",
+            "따라서 중앙만 남으려면 세 칸이 안쪽 격자의 맨 윗줄, 맨 아랫줄, 맨 왼쪽 열, 맨 오른쪽 열에 모두 걸쳐야 해. 한쪽이라도 비면 그 반대 방향으로 중앙에서 한 칸 옮겨도 세 칸을 모두 볼 수 있어.",
+            "안쪽 아홉 칸에서 세 칸을 고르는 경우는 84가지야. 바깥 줄이나 열 하나를 뺀 경우 4 × 20을 빼고, 이웃한 두 경계를 함께 뺀 경우 4 × 4와 마주 보는 두 경계를 뺀 경우 2 × 1을 더해. 세 경계를 빼면 남은 칸이 두 개 이하여서 84 − 80 + 16 + 2 = 22가지야.",
+            "네 칸이면 중앙 둘레의 세 칸은 서로 이웃하면 안 돼. 이미 중앙과 이웃하므로 서로 이웃하면 색칠이 남아. 변의 가운데 칸 두 개를 고르면 서로 마주 보아야 하고, 그러면 모든 꼭짓점 칸이 둘 중 하나와 이웃해. 따라서 꼭짓점 칸이 적어도 둘이고, 마주 보는 꼭짓점 두 칸은 모든 변의 가운데 칸과 이웃하므로 같은 변 양 끝의 꼭짓점 칸이 포함돼. 그 사이 칸은 양 끝과 중앙을 보아 새로 색칠되므로 네 칸인 경우는 없어."
+          ],
+          "check": "처음 세 칸 중 하나가 중앙이라면 어떤 두 칸을 함께 골라야 네 경계에 모두 걸칠까?"
+        },
+        "en": {
+          "title": "Count three-cell patterns that reach all four sides of the inner grid",
+          "steps": [
+            "For the centre to be filled afterwards, the initial grid has either three filled cells in all or four filled cells including the centre.",
+            "With three filled cells, a cell is filled after the change exactly when its 3 × 3 neighbourhood, including itself, contains all three. A filled cell then sees the other two, while an empty cell sees all three.",
+            "Only the centre has this property exactly when the three cells reach the top, bottom, left and right sides of the inner grid. If a side is missed, moving one cell away from that side still leaves all three within the neighbourhood.",
+            "There are 84 ways to choose three of the nine cells. Subtract 4 × 20 ways that miss a specified side. Restore 4 × 4 for missing two adjacent sides and 2 × 1 for missing two opposite sides. Missing three leaves fewer than three cells. The count is 84 − 80 + 16 + 2 = 22.",
+            "With four filled cells the three neighbours of the centre must be pairwise nonadjacent: each already sees the centre. Two selected edge-middle cells would have to be opposite, leaving no possible corner. Hence there are at least two corners. Opposite corners would exclude all edge-middle cells, so some selected corners share a side. The intervening cell sees those two corners and the centre, so it also fills. No four-cell pattern works."
+          ],
+          "check": "If the centre is one of the original three cells, which pairs of other cells reach all four sides?"
+        },
+        "zh-Hans": {
+          "title": "数出同时到达内方格四边的三个涂色格",
+          "steps": [
+            "要让中心格变成涂色格，初始图案共有三个涂色格，或共有四个且中心格已涂色。",
+            "初始有三个涂色格时，一个格子变换后涂色，当且仅当以它为中心、包含自身的 3 × 3 区域涵盖全部三个涂色格。原来有色就看到另外两个，原来无色就看到三个。",
+            "要使只有中心满足条件，三个涂色格必须分别到达内方格的上、下、左、右四条边。若没到达某条边，从中心向那条边的反方向移一格，仍能看到三个格。",
+            "九格选三格有84种。减去漏掉某一边的 4 × 20 种。漏掉相邻两边的 4 × 4 种及漏掉相对两边的 2 × 1 种各被多减一次，因此加回。漏掉三边不足三格。共 84 − 80 + 16 + 2 = 22 种。",
+            "初始有四个涂色格时，中心外的三个必须互不相邻，否则某格既与中心相邻，也与另一个涂色格相邻，便会保留。若选两个边中格，它们必须相对，却会排除每个角格，所以至少选了两个角格。相对的角格会排除所有边中格，因此必有同一边的两个角格，中间格看到两个角格及中心，便会涂色。因此四格情形没有解。"
+          ],
+          "check": "若起初的三个格中有中心格，另外哪两格能使图案到达四条边？"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "D",
+      "result": "113°",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/20",
+      "versions": {
+        "ko": {
+          "title": "연장선과 원주각으로 각 BFC 구하기",
+          "steps": [
+            "직선 BE를 D 너머에서 직선 AD와 만나도록 연장하고 교점을 G라 하자. E는 CD의 중점이고 AD와 BC는 평행해. 맞꼭지각과 엇각, DE = EC를 쓰면 삼각형 GDE와 BCE가 합동이야.",
+            "따라서 DG = BC = AD이므로 D는 AG의 중점이야. AF와 FG가 수직이어서 F는 AG를 지름으로 하는 원 위에 있어. DC = DA이므로 C도 이 원 위에 있어.",
+            "중심각 GDC는 180° − 46° = 134°야. F와 A는 직선 CD의 같은 쪽에 있으므로 F는 C와 G 사이의 작은 호 바깥에 있어. 따라서 같은 호를 보는 원주각 GFC는 134° ÷ 2 = 67°야.",
+            "FB와 FG는 서로 반대 방향이므로 ∠BFC = 180° − 67° = 113°야."
+          ],
+          "check": "AF가 BE에 수직이라는 조건이 F를 원 위에 놓는 데 어떻게 쓰였을까?"
+        },
+        "en": {
+          "title": "Extend BE and use an inscribed angle to find angle BFC",
+          "steps": [
+            "Extend BE to meet line AD beyond D at G. Since E is the midpoint of CD and AD is parallel to BC, the vertical angles at E, the alternate angles at D and C, and DE = EC give congruent triangles GDE and BCE.",
+            "We have DG = BC = AD, so D is the midpoint of AG. The right angle AFG puts F on the circle with diameter AG. Since DC = DA, point C is on the circle too.",
+            "The central angle GDC is 180° − 46° = 134°. F is on the same side of line CD as A and therefore outside the minor arc GC, so the inscribed angle GFC subtending that arc is 134° ÷ 2 = 67°.",
+            "Rays FB and FG are opposite. Therefore ∠BFC = 180° − 67° = 113°."
+          ],
+          "check": "How does AF perpendicular to BE place F on the circle?"
+        },
+        "zh-Hans": {
+          "title": "延长 BE 并利用圆周角求 ∠BFC",
+          "steps": [
+            "延长 BE，使其与直线 AD 在 D 的外侧交于 G。E 是 CD 的中点，且 AD 与 BC 平行。利用 E 处的对顶角、D 与 C 处的内错角及 DE = EC，可得三角形 GDE 与 BCE 全等。",
+            "于是 DG = BC = AD，D 为 AG 的中点。由于 ∠AFG 为直角，F 在以 AG 为直径的圆上。又因 DC = DA，C 也在这个圆上。",
+            "圆心角 GDC 为 180° − 46° = 134°。F 与 A 在直线 CD 的同侧，因此 F 不在劣弧 GC 上，所以对应的圆周角 GFC 为 134° ÷ 2 = 67°。",
+            "射线 FB 与 FG 方向相反，因此 ∠BFC = 180° − 67° = 113°。"
+          ],
+          "check": "AF 与 BE 垂直这一条件怎样说明 F 在这个圆上？"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "E",
+      "result": "23",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/21",
+      "versions": {
+        "ko": {
+          "title": "한 나머지 조건을 먼저 만족하는 식을 세우기",
+          "steps": [
+            "첫 번째 나머지 조건을 만족하는 3차 이하의 식을 P(x) = x + 2 + (x² + x + 1)(ux + v)로 놓자.",
+            "x² + 1로 나눈 나머지를 구할 때 x²를 −1로 바꿀 수 있어. x² + x + 1은 x로 바뀌므로 전체 나머지는 (v + 1)x + 2 − u야.",
+            "이를 2x + 1과 비교하면 u = v = 1이야. 따라서 P(x) = x³ + 2x² + 3x + 3이고, 같은 형태에서 u가 0이어야 하는 2차 이하의 해는 없어.",
+            "계수 제곱의 합은 1² + 2² + 3² + 3² = 23이야."
+          ],
+          "check": "첫 번째 나머지 조건이 왜 식의 처음부터 만족되는지 확인해 봐."
+        },
+        "en": {
+          "title": "Build the first remainder into the polynomial",
+          "steps": [
+            "A polynomial of degree at most three with the first remainder has the form P(x) = x + 2 + (x² + x + 1)(ux + v).",
+            "For the remainder on division by x² + 1, replace x² with −1. The factor x² + x + 1 reduces to x, and the full remainder becomes (v + 1)x + 2 − u.",
+            "Comparing with 2x + 1 gives u = v = 1. Hence P(x) = x³ + 2x² + 3x + 3. A polynomial of degree two or less would need u = 0, so none has both remainders.",
+            "The sum of the squared coefficients is 1² + 2² + 3² + 3² = 23."
+          ],
+          "check": "Why does the chosen form satisfy the first remainder condition immediately?"
+        },
+        "zh-Hans": {
+          "title": "先构造满足第一个余式条件的多项式",
+          "steps": [
+            "次数不超过3且满足第一个余式条件的多项式可设为 P(x) = x + 2 + (x² + x + 1)(ux + v)。",
+            "求除以 x² + 1 的余式时，可把 x² 换成 −1。因式 x² + x + 1 化成 x，整个余式化为 (v + 1)x + 2 − u。",
+            "与 2x + 1 比较得 u = v = 1。所以 P(x) = x³ + 2x² + 3x + 3。若次数至多为2，则必须有 u = 0，不能同时满足两个条件。",
+            "所求平方和为 1² + 2² + 3² + 3² = 23。"
+          ],
+          "check": "为什么一开始设出的形式就已经满足第一个余式条件？"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "E",
+      "result": "136π",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/22",
+      "versions": {
+        "ko": {
+          "title": "두 동심원과의 접촉 조건으로 가능한 원의 반지름 구하기",
+          "steps": [
+            "구하는 원의 중심에서 원점까지의 거리를 d, 반지름을 r이라 하자. 반지름 2인 원에 접하면 d = r + 2 또는 d = |r − 2|이고, 반지름 8인 원에 접하면 d = r + 8 또는 d = |r − 8|이야.",
+            "두 조건을 함께 만족하는 쌍은 (r, d) = (3, 5), (5, 3)이야. 첫 쌍은 r + 2 = 8 − r, 둘째는 |r − 2| = |r − 8|에서 나와. r + 8은 작은 원이 허용하는 거리보다 항상 커.",
+            "세 번째 원의 중심은 (5, 0), 반지름은 √3이야. 그 중심에서 구하는 원의 중심까지의 거리는 r + √3 또는 r − √3이야.",
+            "중심 후보는 원점에서 거리 d인 원과 (5, 0)에서 해당 거리인 원의 교점이야. r = 3일 때 두 거리 모두 0과 10 사이, r = 5일 때는 2와 8 사이야. 따라서 각 거리마다 교점이 두 개씩 있어서 반지름마다 원이 네 개야.",
+            "모든 넓이의 합은 4 × 3²π + 4 × 5²π = 136π야."
+          ],
+          "check": "두 거리의 합 또는 차가 중심 사이 거리 5와 같았다면 중심 후보가 어떻게 달라졌을까?"
+        },
+        "en": {
+          "title": "Use the concentric tangencies to find the possible radii",
+          "steps": [
+            "Let r be a candidate radius and d its centre’s distance from the origin. Tangency to radius 2 requires d = r + 2 or d = |r − 2|. Tangency to radius 8 requires d = r + 8 or d = |r − 8|.",
+            "The compatible pairs (r, d) are (3, 5) from r + 2 = 8 − r, and (5, 3) from |r − 2| = |r − 8|. The option r + 8 is larger than either distance allowed by the small circle.",
+            "The third circle has centre (5, 0) and radius √3. For either candidate radius the distance to this centre is r + √3 or r − √3.",
+            "The possible centres are intersections of the circle of radius d about the origin with a circle of one of those distances about (5, 0). Both distances lie strictly between 0 and 10 for r = 3 and between 2 and 8 for r = 5. Thus each distance gives two intersections, or four circles per radius.",
+            "The sum of the areas is 4 × 3²π + 4 × 5²π = 136π."
+          ],
+          "check": "What would happen to the count if the radii of the centre-location circles added to or differed by 5?"
+        },
+        "zh-Hans": {
+          "title": "先用两个同心圆的相切条件确定可能的半径",
+          "steps": [
+            "设所求圆的半径为 r，圆心到原点的距离为 d。与半径2的圆相切要求 d = r + 2 或 d = |r − 2|；与半径8的圆相切要求 d = r + 8 或 d = |r − 8|。",
+            "可行的 (r, d) 有 (3, 5) 和 (5, 3)，分别来自 r + 2 = 8 − r 与 |r − 2| = |r − 8|。r + 8 大于小圆相切所允许的任何距离。",
+            "第三个圆的圆心为 (5, 0)，半径为 √3。所求圆的圆心到这个圆心的距离为 r + √3 或 r − √3。",
+            "圆心必须是以原点为圆心、半径 d 的圆与以 (5, 0) 为圆心、半径取上述距离的圆的交点。r = 3 时两个距离都在0与10之间；r = 5 时都在2与8之间。每个距离各有两个交点，所以每种半径有四个圆。",
+            "面积总和为 4 × 3²π + 4 × 5²π = 136π。"
+          ],
+          "check": "若用于定位圆心的两个圆的半径之和或之差等于5，交点数会怎样变化？"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "C",
+      "result": "2/3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/23",
+      "versions": {
+        "ko": {
+          "title": "두 번 만에 멈추는 경우와 세 번 이동하는 경우 나누기",
+          "steps": [
+            "첫 시간은 1보다 작으므로 두 번째까지는 반드시 이동해. 시간 합 t₁ + t₂가 1보다 크면 두 번째에서 멈추고, 작으면 세 번째 이동을 해. 단위 정사각형을 대각선으로 나누면 두 경우의 확률은 각각 1/2이야.",
+            "시간과 이동거리는 독립이야. 두 번 이동했을 때 거리가 1을 넘을 확률은 단위 정사각형에서 x₁ + x₂ > 1인 삼각형의 넓이 1/2이야.",
+            "세 번 이동했을 때 거리 합이 1 이하인 부분은 단위 정육면체에서 세 모서리의 절편이 1인 삼각뿔이야. 밑면 넓이 1/2, 높이 1로 부피가 1/6이므로, 거리가 1을 넘을 확률은 5/6이야.",
+            "두 경우를 합치면 (1/2) × (1/2) + (1/2) × (5/6) = 2/3이야."
+          ],
+          "check": "두 번째에 멈췄다는 정보가 x₁이나 x₂의 분포를 바꾸지 않는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Split the calculation by whether Amelia takes two or three steps",
+          "steps": [
+            "The first duration is less than 1, so she always takes a second step. She stops there if t₁ + t₂ > 1 and takes a third step if t₁ + t₂ < 1. The diagonal of the unit square gives probability 1/2 for each.",
+            "The durations are independent of the distances. With two steps, the region x₁ + x₂ > 1 is half of a unit square, giving probability 1/2.",
+            "With three steps, the points with distance sum at most 1 form a tetrahedron in the unit cube whose three intercepts are 1. Its base area is 1/2 and height is 1, giving volume 1/6. The chance of exceeding 1 is 5/6.",
+            "Combining the cases gives (1/2) × (1/2) + (1/2) × (5/6) = 2/3."
+          ],
+          "check": "Why does knowing that she stops after step two leave the distributions of x₁ and x₂ unchanged?"
+        },
+        "zh-Hans": {
+          "title": "按走两步或三步分别计算",
+          "steps": [
+            "第一步的时间小于1，所以一定走第二步。若 t₁ + t₂ > 1，就走完第二步后停止；若 t₁ + t₂ < 1，就走第三步。单位正方形的对角线将这两种情形等分，概率各为 1/2。",
+            "每步的时间与距离独立。走两步且距离和大于1的区域是单位正方形的一半，所以概率为 1/2。",
+            "走三步时，距离和不超过1的区域是单位正方体内的一个三棱锥，三个轴截距均为1。它的底面积为 1/2、高为1，体积为 1/6。所以距离和超过1的概率为 5/6。",
+            "合计概率为 (1/2) × (1/2) + (1/2) × (5/6) = 2/3。"
+          ],
+          "check": "为什么知道第二步后停止，并不会改变 x₁、x₂ 的分布？"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "B",
+      "result": "50",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/24",
+      "versions": {
+        "ko": {
+          "title": "거리 조건으로 상한을 구하고 꺾은선 함수로 달성하기",
+          "steps": [
+            "f(300) = f(900)이라서 |f(800) − f(400)|은 |f(800) − f(900)| + |f(300) − f(400)| 이하야. 두 입력 차가 모두 100이므로 이 합은 100 이하야.",
+            "거리 조건을 한 번 더 쓰면 |f(f(800)) − f(f(400))| ≤ 100 ÷ 2 = 50이야.",
+            "점 (0, 0), (100, 50), (300, 50), (400, 0), (800, 100), (900, 50)을 직선으로 차례로 잇고 양 끝 바깥으로는 상수로 연장하자. 각 구간의 기울기의 절댓값이 1/2 이하라 전체 함수도 거리 조건을 만족해.",
+            "이 함수는 f(300) = f(900) = 50이고 f(400) = 0, f(800) = 100이야. 따라서 합성한 두 값의 차는 f(100) − f(0) = 50이어서 상한에 도달해."
+          ],
+          "check": "구간마다 기울기의 절댓값이 1/2 이하이면 서로 다른 구간의 두 점에서도 왜 같은 거리 조건이 성립할까?"
+        },
+        "en": {
+          "title": "Bound the change, then attain it with a piecewise linear function",
+          "steps": [
+            "Since f(300) = f(900), the gap |f(800) − f(400)| is at most |f(800) − f(900)| + |f(300) − f(400)|. Both input gaps are 100, so the bound is 100.",
+            "Apply the condition again to get |f(f(800)) − f(f(400))| ≤ 100 ÷ 2 = 50.",
+            "Join (0, 0), (100, 50), (300, 50), (400, 0), (800, 100) and (900, 50) by line segments and extend constantly outside. Every segment’s slope has magnitude at most 1/2, so the whole function satisfies the distance condition.",
+            "This function has f(300) = f(900) = 50, f(400) = 0 and f(800) = 100. The requested difference is f(100) − f(0) = 50, attaining the bound."
+          ],
+          "check": "Why does a bound on every segment’s slope also control points in different segments?"
+        },
+        "zh-Hans": {
+          "title": "先求差的上限，再用分段线性函数达到上限",
+          "steps": [
+            "因为 f(300) = f(900)，所以 |f(800) − f(400)| 至多为 |f(800) − f(900)| + |f(300) − f(400)|。两个自变量之差都为100，因此和不超过100。",
+            "再用一次距离条件，得 |f(f(800)) − f(f(400))| ≤ 100 ÷ 2 = 50。",
+            "用线段依次连接 (0, 0)、(100, 50)、(300, 50)、(400, 0)、(800, 100)、(900, 50)，并在两端分别作常值延伸。每段斜率的绝对值不超过 1/2，所以整个函数符合距离条件。",
+            "该函数满足 f(300) = f(900) = 50、f(400) = 0、f(800) = 100。所求差为 f(100) − f(0) = 50，恰达上限。"
+          ],
+          "check": "为什么每段斜率都受限时，不同线段上的两点也满足距离条件？"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "A",
+      "result": "6",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2022B/problem/25",
+      "versions": {
+        "ko": {
+          "title": "8진수로 바꾸어 2진수 세 자리씩 읽기",
+          "steps": [
+            "n = 3m일 때 2ⁿ = 8ᵐ이야. 조건을 만족하는 0 이상 8ᵐ 미만의 정수는 S₃ₘ = 1 + 6(1 + 8 + … + 8ᵐ⁻¹)이야. 여기에 7을 곱하면 1 + 6 × 8ᵐ이 되고, 7과 8ᵐ이 서로소라 이 범위에서 해는 하나야.",
+            "8진법으로 쓰면 맨 오른쪽 숫자는 7이고, 그보다 높은 자리의 숫자는 모두 6이야. 각 6은 2진법의 세 자리 110에 해당하므로 자리 번호가 작은 쪽부터 0, 1, 1이 반복돼.",
+            "2019 = 3 × 673이므로 x₂₀₁₉, x₂₀₂₀, x₂₀₂₁은 0, 1, 1이고 다음 묶음 첫 자리 x₂₀₂₂는 0이야. 원하는 값은 0 + 2 + 4 + 0 = 6이야."
+          ],
+          "check": "8진법의 숫자 한 자리가 왜 2진법의 세 자리와 대응하는지 설명해 봐."
+        },
+        "en": {
+          "title": "Read the binary digits in groups of three using base eight",
+          "steps": [
+            "When n = 3m, the modulus is 8ᵐ. The value S₃ₘ = 1 + 6(1 + 8 + … + 8ᵐ⁻¹) lies between 0 and 8ᵐ and gives 7S₃ₘ = 1 + 6 × 8ᵐ. Because 7 and 8ᵐ are coprime, it is the unique representative in the range.",
+            "Its base-eight digits are 7 on the right and 6 in every higher place. Each 6 is the binary block 110, or 0, 1, 1 read from the lowest place.",
+            "Since 2019 = 3 × 673, the requested four bits in increasing index order are 0, 1, 1, 0. The weighted sum is 0 + 2 + 4 + 0 = 6."
+          ],
+          "check": "Why does one base-eight digit correspond to exactly three binary places?"
+        },
+        "zh-Hans": {
+          "title": "用八进制每位对应三位二进制数",
+          "steps": [
+            "取 n = 3m，则模为 8ᵐ。S₃ₘ = 1 + 6(1 + 8 + … + 8ᵐ⁻¹) 在0与 8ᵐ 之间，且 7S₃ₘ = 1 + 6 × 8ᵐ。因为7与 8ᵐ 互质，规定范围内的解唯一。",
+            "写成八进制，最低位是7，其余各位都是6。八进制6对应二进制块110，从低位开始读是0、1、1。",
+            "由于 2019 = 3 × 673，按下标从小到大所求四位为0、1、1、0。加权和为 0 + 2 + 4 + 0 = 6。"
+          ],
+          "check": "为什么一位八进制数恰好对应三位二进制数？"
+        }
+      }
+    }
+  ]
+}

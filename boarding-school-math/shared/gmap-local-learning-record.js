@@ -404,7 +404,9 @@
     const summary = value.summary;
     if (value.officialPercentile != null && (value.programId !== "kangaroo" || !Number.isFinite(value.officialPercentile) || value.officialPercentile < 0 || value.officialPercentile > 100)) return null;
     if (!["itemCount", "correct", "wrong", "blank", "unmarked", "attempted", "domainClassified", "reasonClassified"].every(function (key) { return Number.isInteger(summary[key]) && summary[key] >= 0; })) return null;
-    if (summary.itemCount < 1 || summary.itemCount > 30 || summary.correct + summary.wrong + summary.blank + summary.unmarked !== summary.itemCount || summary.attempted !== summary.correct + summary.wrong || summary.domainClassified > summary.itemCount || summary.reasonClassified > summary.wrong) return null;
+    const voided = summary.voided ?? 0;
+    if (voided !== 0 && (voided !== 1 || value.programId !== "amc12" || value.paper?.year !== 2025 || value.paper.form !== "A")) return null;
+    if (summary.itemCount < 1 || summary.itemCount > 30 || summary.correct + summary.wrong + summary.blank + summary.unmarked + voided !== summary.itemCount || summary.attempted !== summary.correct + summary.wrong || summary.domainClassified > summary.itemCount || summary.reasonClassified > summary.wrong) return null;
     const legacyAmc8Domains = value.programId === "amc8" && value.domains.length === 4;
     const domains = value.domains.slice(0, 6).map(function (domain) {
       if (!object(domain) || !Object.prototype.hasOwnProperty.call(COMPETITION_DOMAIN_LABELS, domain.id) || !["attempted", "correct", "wrong", "blank"].every(function (key) { return Number.isInteger(domain[key]) && domain[key] >= 0; }) || domain.attempted !== domain.correct + domain.wrong || domain.attempted + domain.blank > summary.itemCount) return null;
@@ -440,7 +442,7 @@
             ? { points: value.paper.points, max: value.paper.max } : {}) } } : {}),
       examDate: typeof value.examDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.examDate) && !Number.isNaN(Date.parse(`${value.examDate}T00:00:00Z`)) && new Date(`${value.examDate}T00:00:00Z`).toISOString().slice(0, 10) === value.examDate ? value.examDate : null,
       officialPercentile: value.programId === "kangaroo" && Number.isFinite(value.officialPercentile) ? value.officialPercentile : null,
-      summary: { itemCount: summary.itemCount, correct: summary.correct, wrong: summary.wrong, blank: summary.blank, unmarked: summary.unmarked, attempted: summary.attempted, domainClassified: summary.domainClassified, reasonClassified: summary.reasonClassified, accuracy: summary.attempted >= 3 ? Math.round(summary.correct / summary.attempted * 100) : null },
+      summary: { itemCount: summary.itemCount, ...(voided ? { voided } : {}), correct: summary.correct, wrong: summary.wrong, blank: summary.blank, unmarked: summary.unmarked, attempted: summary.attempted, domainClassified: summary.domainClassified, reasonClassified: summary.reasonClassified, accuracy: summary.attempted >= 3 ? Math.round(summary.correct / summary.attempted * 100) : null },
       domains: domains,
       reasons: reasons,
       ...(Array.isArray(value.concepts) && value.concepts.length <= 200 && new Set(value.concepts.map(function (row) { return row && row.id; })).size === value.concepts.length

@@ -957,9 +957,9 @@
       domainByLocale: Object.freeze({ "zh-Hans": "等差数列", ko: "등차수열", en: "Arithmetic sequences" }),
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["首末项关系", "数列求和"]), ko: Object.freeze(["첫째항과 끝항의 관계", "수열의 합"]), en: Object.freeze(["first and last terms", "sequence sums"]) }),
       explanation: Object.freeze({
-        "zh-Hans": Object.freeze(["设六棵树的苹果数为a,a+d,…,a+5d。最多是最少的两倍，所以a+5d=2a，即a=5d。六项和为6a+15d=45d=990，故d=22，最多的一棵有a+5d=10d=220个苹果。"]),
-        ko: Object.freeze(["여섯 나무의 사과 수를 a,a+d,…,a+5d라 둡니다. 가장 많은 수가 가장 적은 수의 두 배이므로 a+5d=2a, 즉 a=5d입니다. 여섯 항의 합은 6a+15d=45d=990이어서 d=22이고, 최댓값 a+5d=10d=220입니다."]),
-        en: Object.freeze(["Write the six counts as a,a+d,…,a+5d. The largest is twice the smallest, so a+5d=2a and a=5d. Their sum is 6a+15d=45d=990, giving d=22. The largest count is a+5d=10d=220."])
+        "zh-Hans": Object.freeze(["设六棵树的苹果数为 a, a + d, …, a + 5d。最多是最少的两倍，所以 a + 5d = 2a，即 a = 5d。", "六项和为 6a + 15d = 45d = 990，故 d = 22。最多的一棵有 a + 5d = 10d = 220 个苹果。"]),
+        ko: Object.freeze(["여섯 나무의 사과 수를 a, a + d, …, a + 5d라고 놓아요. 가장 많은 수가 가장 적은 수의 두 배이므로 a + 5d = 2a, 즉 a = 5d예요.", "여섯 항의 합은 6a + 15d = 45d = 990이므로 d = 22예요. 따라서 가장 많은 사과의 수는 a + 5d = 10d = 220개예요."]),
+        en: Object.freeze(["Write the six counts as a, a + d, …, a + 5d. The largest is twice the smallest, so a + 5d = 2a and a = 5d.", "The total is 6a + 15d = 45d = 990, giving d = 22. The largest count is a + 5d = 10d = 220."])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023II/solutions", reviewedOn: "2026-12-03" })
     }),
@@ -968,9 +968,9 @@
       domainByLocale: Object.freeze({ "zh-Hans": "进制与回文数", ko: "진법과 회문수", en: "Bases and palindromes" }),
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["八进制表示", "位数界限", "有限检查"]), ko: Object.freeze(["8진법 표현", "자릿수 범위", "유한한 후보 점검"]), en: Object.freeze(["base-eight notation", "digit-length bounds", "finite checking"]) }),
       explanation: Object.freeze({
-        "zh-Hans": Object.freeze(["要找最大值，先看四位八进制回文数；三位八进制数不超过511。小于1000的四位八进制数首尾只能是1，故形如1bb1₈=513+72b，其中0≤b≤6。候选十进制数从大到小为945,873,801,729,657,585,513；其中585是十进制回文数，且585=1111₈。因此它是所求最大值。"]),
-        ko: Object.freeze(["최댓값을 찾으므로 먼저 4자리 8진 회문수를 봅니다. 3자리 8진수는 최대 511입니다. 1000보다 작은 4자리 8진수의 첫째·끝 자리는 1이므로 1bb1₈=513+72b (0≤b≤6) 꼴입니다. 십진 후보를 큰 순서로 보면 945,873,801,729,657,585,513이고, 585가 십진 회문수이며 585=1111₈입니다. 따라서 최댓값은 585입니다."]),
-        en: Object.freeze(["To maximize the value, first consider four-digit base-eight palindromes; every three-digit one is at most 511. A four-digit palindrome below 1000 must start and end with 1, so it is 1bb1₈=513+72b for 0≤b≤6. The decimal candidates in descending order are 945, 873, 801, 729, 657, 585, 513. The first decimal palindrome is 585, and 585=1111₈, so it is the greatest qualifying integer."])
+        "zh-Hans": Object.freeze(["三位八进制数不超过 511。小于 1000 的四位八进制回文数首尾只能是 1，故形如 1bb1₈ = 513 + 72b，其中 0 ≤ b ≤ 6。", "候选数按十进制从大到小是 945、873、801、729、657、585、513。第一个十进制回文数是 585，且 585 = 1111₈。"]),
+        ko: Object.freeze(["세 자리 8진수의 최댓값은 511이에요. 1000보다 작은 네 자리 8진 회문수는 맨 앞과 뒤가 1이어야 하므로 1bb1₈ = 513 + 72b 꼴이며 0 ≤ b ≤ 6이에요.", "십진수 후보를 큰 순서로 쓰면 945, 873, 801, 729, 657, 585, 513이에요. 처음으로 십진 회문수가 되는 585는 8진법으로 1111₈이에요."]),
+        en: Object.freeze(["Every three-digit octal number is at most 511. A four-digit octal palindrome below 1000 begins and ends with 1, so it is 1bb1₈ = 513 + 72b for 0 ≤ b ≤ 6.", "Descending decimal candidates are 945, 873, 801, 729, 657, 585, and 513. The first decimal palindrome is 585, and 585 = 1111₈."])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023II/solutions", reviewedOn: "2026-12-03" })
     }),
@@ -979,7 +979,7 @@
       domainByLocale: Object.freeze({ "zh-Hans": "角追与正弦定理", ko: "각도 추적과 사인 법칙", en: "Angle chasing and the law of sines" }),
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["等腰直角三角形", "三角形内角和", "正弦定理"]), ko: Object.freeze(["직각 이등변삼각형", "삼각형 내각의 합", "사인 법칙"]), en: Object.freeze(["isosceles right triangle", "angle sums", "law of sines"]) }),
       explanation: Object.freeze({
-        "zh-Hans": Object.freeze(["令公共角为ω，并设AB=AC=L。由∠A=90°及∠PAB=∠PCA=ω，得∠PAC=90°−ω；在△APC中于是∠APC=90°，所以L=AP/sinω=10/sinω。", "在△ABP中，∠A=ω、∠B=45°−ω，故∠APB=135°。正弦定理给出10/sin(45°−ω)=L/sin135°。代入L=10/sinω并用sin(45°−ω)=(cosω−sinω)/√2，得tanω=1/2，故sin²ω=1/5。面积为L²/2=50/(2/5)=250。"]),
+        "zh-Hans": Object.freeze(["令公共角为ω，并设AB=AC=L。由∠A=90°及∠PAB=∠PCA=ω，得∠PAC=90°−ω；在△APC中于是∠APC=90°，所以L=AP/sinω=10/sinω。", "在△ABP中，∠A=ω、∠B=45°−ω，故∠APB=135°。正弦定理给出10/sin(45°−ω)=L/sin135°。代入L=10/sinω并用sin(45°−ω)=(cosω−sinω)/√2，得tanω=1/2，故sin²ω=1/5。面积为 L²/2 = 50 ÷ (1/5) = 250。"]),
         ko: Object.freeze(["공통각을 ω, AB=AC=L이라 둡니다. ∠A=90°이고 ∠PAB=∠PCA=ω이므로 ∠PAC=90°−ω입니다. △APC에서 ∠APC=90°가 되어 L=AP/sinω=10/sinω입니다.", "△ABP에서 ∠A=ω, ∠B=45°−ω이므로 ∠APB=135°입니다. 사인 법칙 10/sin(45°−ω)=L/sin135°에 L=10/sinω를 대입하고 sin(45°−ω)=(cosω−sinω)/√2를 쓰면 tanω=1/2입니다. 따라서 sin²ω=1/5, L²=500이고 삼각형의 넓이는 L²/2=250입니다."]),
         en: Object.freeze(["Let ω be the common angle and let AB=AC=L. Since ∠A=90° and ∠PAB=∠PCA=ω, ∠PAC=90°−ω. Thus ∠APC=90° in △APC, giving L=AP/sinω=10/sinω.", "In △ABP, the angles at A and B are ω and 45°−ω, so ∠APB=135°. The law of sines gives 10/sin(45°−ω)=L/sin135°. Substituting L and using sin(45°−ω)=(cosω−sinω)/√2 yields tanω=1/2. Hence sin²ω=1/5, L²=500, and the area L²/2 is 250."])
       }),
@@ -990,9 +990,9 @@
       domainByLocale: Object.freeze({ "zh-Hans": "非线性方程组", ko: "비선형 연립방정식", en: "Nonlinear systems" }),
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["两两相减", "对称分支", "三次方程"]), ko: Object.freeze(["두 식의 차", "대칭인 경우 분류", "삼차방정식"]), en: Object.freeze(["subtracting equations", "symmetric cases", "cubic equations"]) }),
       explanation: Object.freeze({
-        "zh-Hans": Object.freeze(["第一式减第二式得(y−4)(x−z)=0，因此y=4或x=z。若y=4，则x+z=15且xz=44，于是x只能为4或11。若x=z，则由x(y+4)=60得y=60/x−4；代入x²+4y=60得(x−4)(x−6)(x+10)=0，所以x为4、6或−10。两类合并，x的可能值为−10,4,6,11，平方和为100+16+36+121=273。"]),
-        ko: Object.freeze(["첫째 식에서 둘째 식을 빼면 (y−4)(x−z)=0이므로 y=4 또는 x=z입니다. y=4이면 x+z=15, xz=44여서 x는 4 또는11입니다. x=z이면 x(y+4)=60에서 y=60/x−4이고, 이를 x²+4y=60에 넣으면 (x−4)(x−6)(x+10)=0입니다. 따라서 x는 4,6,−10입니다. 가능한 값 전체는 −10,4,6,11이고 제곱의 합은100+16+36+121=273입니다."]),
-        en: Object.freeze(["Subtract the second equation from the first: (y−4)(x−z)=0, so y=4 or x=z. If y=4, then x+z=15 and xz=44, making x either 4 or 11. If x=z, the first equation gives y=60/x−4; substituting into x²+4y=60 yields (x−4)(x−6)(x+10)=0. Thus x∈{4,6,−10}. Altogether the possible x-values are −10,4,6,11, and their squared sum is 100+16+36+121=273."])
+        "zh-Hans": Object.freeze(["第一式减第二式得 (y − 4)(x − z) = 0，因此 y = 4 或 x = z。", "若 y = 4，则 x + z = 15、xz = 44，于是 x 为 4 或 11。", "若 x = z，则 y = 60/x − 4。代入 x² + 4y = 60，整理为 (x − 4)(x − 6)(x + 10) = 0，得到 x 为 4、6 或 −10。", "合并得 x 的可能值为 −10、4、6、11，平方和为 100 + 16 + 36 + 121 = 273。"]),
+        ko: Object.freeze(["첫째 식에서 둘째 식을 빼면 (y − 4)(x − z) = 0이므로 y = 4 또는 x = z예요.", "y = 4이면 x + z = 15, xz = 44이므로 x는 4 또는 11이에요.", "x = z이면 y = 60/x − 4예요. 이를 x² + 4y = 60에 대입해 정리하면 (x − 4)(x − 6)(x + 10) = 0이므로 x는 4, 6, −10이에요.", "가능한 값 전체는 −10, 4, 6, 11이고, 제곱의 합은 100 + 16 + 36 + 121 = 273이에요."]),
+        en: Object.freeze(["Subtract the second equation from the first to get (y − 4)(x − z) = 0. Hence y = 4 or x = z.", "For y = 4, the equations reduce to x + z = 15 and xz = 44, so x is 4 or 11.", "For x = z, substitute y = 60/x − 4 into x² + 4y = 60. Simplifying gives (x − 4)(x − 6)(x + 10) = 0, so x is 4, 6, or −10.", "The distinct values are −10, 4, 6 and 11, with squared sum 100 + 16 + 36 + 121 = 273."])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023II/solutions", reviewedOn: "2026-12-03" })
     }),

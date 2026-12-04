@@ -1,0 +1,836 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc8",
+    "year": 2019,
+    "form": ""
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "D",
+      "result": "9",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/1",
+      "versions": {
+        "ko": {
+          "title": "샌드위치를 먼저 사고 남은 돈 쓰기",
+          "steps": [
+            "샌드위치 6개에는 27달러가 필요하고, 7개에는 31.50달러가 필요해. 30달러로 가장 많이 살 수 있는 샌드위치는 6개야.",
+            "남은 3달러로 1달러짜리 음료를 3개 사면, 산 물건은 6 + 3 = 9개야."
+          ],
+          "check": "음료부터 샀다면 문제에서 정한 구매 순서를 따른 것일까?"
+        },
+        "en": {
+          "title": "Find the most sandwiches, then use the balance",
+          "steps": [
+            "Six sandwiches cost 27 dollars, while seven cost 31.50 dollars. The 30-dollar budget can therefore buy at most six sandwiches.",
+            "The remaining three dollars buy three one-dollar drinks. The total number of items is 6 + 3 = 9."
+          ],
+          "check": "Why must we decide how many sandwiches to buy before counting the drinks?"
+        },
+        "zh-Hans": {
+          "title": "先买最多的三明治，再用余款",
+          "steps": [
+            "6份三明治要27美元，7份要31.50美元。预算为30美元，因此最多买6份。",
+            "剩下3美元，可买3杯单价1美元的饮料。食品和饮料合计6 + 3 = 9份。"
+          ],
+          "check": "为什么要先确定买几份三明治？"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "E",
+      "result": "150",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/2",
+      "versions": {
+        "ko": {
+          "title": "맞닿은 변의 길이로 직사각형 넓이 구하기",
+          "steps": [
+            "왼쪽에서 두 작은 직사각형의 짧은 변이 위아래로 이어져. 큰 직사각형의 세로는 5 + 5 = 10피트야.",
+            "오른쪽 작은 직사각형의 긴 변도 같은 10피트야. 큰 직사각형의 가로는 작은 직사각형의 긴 변 10과 짧은 변 5를 더한 15피트이므로 넓이는 10 × 15 = 150제곱피트야."
+          ],
+          "check": "작은 직사각형 하나의 넓이를 먼저 구해도 같은 결과가 나올까?"
+        },
+        "en": {
+          "title": "Use the matching sides to get the area",
+          "steps": [
+            "On the left, the two short sides stack to give the large rectangle a height of 5 + 5 = 10 feet.",
+            "The right-hand piece spans that height, so its long side is 10 feet. The overall width is one long side plus one short side, or 15 feet. Thus the area is 150 square feet."
+          ],
+          "check": "Can you confirm the result by adding the areas of the three small rectangles?"
+        },
+        "zh-Hans": {
+          "title": "由拼接的边长求面积",
+          "steps": [
+            "左边两个小长方形的短边上下相接，所以大长方形的高为5 + 5 = 10英尺。",
+            "右边小长方形的长边也等于10英尺。大长方形的宽是一条长边加一条短边，等于15英尺，所以面积为150平方英尺。"
+          ],
+          "check": "把三个小长方形的面积相加，会得到同样的结果吗？"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "E",
+      "result": "19/15 < 17/13 < 15/11",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/3",
+      "versions": {
+        "ko": {
+          "title": "분수에서 1을 빼고 비교하기",
+          "steps": [
+            "세 분수의 분자는 각각 분모보다 4씩 커. 각각에서 1을 빼면 15/11은 4/11, 19/15는 4/15, 17/13은 4/13이 돼.",
+            "분자가 같으면 분모가 클수록 분수가 작아. 4/15 < 4/13 < 4/11이고 각 분수에 1을 다시 더해도 이 순서는 그대로야."
+          ],
+          "check": "분자가 모두 4일 때 분모가 큰 분수가 왜 더 작을까?"
+        },
+        "en": {
+          "title": "Compare the amount above one",
+          "steps": [
+            "Each numerator exceeds its denominator by four. Subtracting one from 15/11, 19/15 and 17/13 gives 4/11, 4/15 and 4/13 respectively.",
+            "With the same numerator, the larger denominator gives the smaller fraction. Thus 4/15 < 4/13 < 4/11. Adding one back to each preserves that order."
+          ],
+          "check": "Why is the fraction with the larger denominator smaller when all numerators equal four?"
+        },
+        "zh-Hans": {
+          "title": "分别减去1后比较",
+          "steps": [
+            "三个分数的分子都比分母大4。15/11、19/15、17/13分别减去1，得到4/11、4/15、4/13。",
+            "分子相同时，分母越大分数越小，所以4/15 < 4/13 < 4/11。各加回1后，大小顺序不变。"
+          ],
+          "check": "分子都为4时，为什么分母越大，分数越小？"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "D",
+      "result": "120",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/4",
+      "versions": {
+        "ko": {
+          "title": "마름모의 대각선과 직각삼각형",
+          "steps": [
+            "마름모의 한 변은 52 ÷ 4 = 13m야. 두 대각선이 만나는 점을 M이라 하면 서로 수직으로 이등분하므로 AM = 12m야.",
+            "직각삼각형 ABM에서 빗변 AB가 13m이고 AM이 12m야. BM² = 13² − 12² = 25이므로 BM = 5m, BD = 10m야.",
+            "대각선 길이의 곱을 2로 나누면 마름모의 넓이는 24 × 10 ÷ 2 = 120제곱미터야."
+          ],
+          "check": "직각삼각형 네 개의 넓이를 더하는 방법으로도 확인해 볼까?"
+        },
+        "en": {
+          "title": "Use the right triangle inside the rhombus",
+          "steps": [
+            "Each side is 52 ÷ 4 = 13 metres. The diagonals bisect one another at right angles. At their intersection M, the length AM is 12 metres.",
+            "In right triangle ABM the hypotenuse AB is 13 and the leg AM is 12. Thus BM² = 13² − 12² = 25, so BM is 5 and the diagonal BD is 10 metres.",
+            "Half the product of the diagonals gives 24 × 10 ÷ 2 = 120 square metres."
+          ],
+          "check": "Check the same area by adding the four right triangles."
+        },
+        "zh-Hans": {
+          "title": "利用菱形内的直角三角形",
+          "steps": [
+            "菱形边长为52 ÷ 4 = 13米。两条对角线互相垂直平分，交点为M，所以AM = 12米。",
+            "在直角三角形ABM中，斜边AB长13米，直角边AM长12米。BM² = 13² − 12² = 25，所以BM = 5米，对角线BD长10米。",
+            "两条对角线长度的乘积除以2，面积为24 × 10 ÷ 2 = 120平方米。"
+          ],
+          "check": "可以用四个直角三角形的面积之和验证吗？"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "B",
+      "result": "B",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/5",
+      "versions": {
+        "ko": {
+          "title": "움직임을 거리 그래프의 기울기로 읽기",
+          "steps": [
+            "거북이는 일정한 속력으로 움직이므로 출발부터 결승점까지 같은 기울기의 직선으로 나타나.",
+            "토끼가 달릴 때의 선은 더 가파르고, 잠자는 동안에는 이동 거리가 그대로여서 수평이야. 다시 달리면 선이 가팔라져.",
+            "결승점까지의 거리에 두 그래프가 닿는 시각을 비교해. 거북이가 먼저 도착하고 토끼가 그 뒤에 도착하는 그래프를 고르면 돼."
+          ],
+          "check": "거리 그래프에서 수평선은 움직임의 어떤 상태를 나타낼까?"
+        },
+        "en": {
+          "title": "Match the slopes to how each animal moves",
+          "steps": [
+            "The tortoise moves at a steady speed, so its graph has a constant slope up to the finish.",
+            "The hare runs faster, rests at a constant distance from the start, then runs again. Look for two steep sections separated by a horizontal one.",
+            "Now compare the times at which the two graphs reach the finishing distance. The tortoise must get there first."
+          ],
+          "check": "What does a horizontal section tell you about the runner’s movement?"
+        },
+        "zh-Hans": {
+          "title": "用路程图的斜率判断运动状态",
+          "steps": [
+            "乌龟以恒定速度前进，因此到达终点前的图线斜率不变。",
+            "兔子跑得更快，睡觉时离起点的距离不变，醒来后继续奔跑。图线上应有两段较陡的线段，中间夹着水平线段。",
+            "再比较两条图线达到终点路程的时刻。乌龟到达的时刻要早于兔子。"
+          ],
+          "check": "路程图上的水平线段说明运动状态怎样？"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "C",
+      "result": "2/5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/6",
+      "versions": {
+        "ko": {
+          "title": "정사각형의 네 대칭축 위 점 세기",
+          "steps": [
+            "정사각형의 대칭축은 가로와 세로의 가운데 선, 그리고 대각선 두 개야. 각 대칭축에는 중심 P를 제외하면 점이 8개 있어.",
+            "네 대칭축은 P에서만 만나므로 조건에 맞는 점 Q는 4 × 8 = 32개야. 전체 후보는 80개라 확률은 32/80 = 2/5야."
+          ],
+          "check": "중심점을 빼면 네 대칭축 위의 점을 중복해서 세지 않는 까닭은 무엇일까?"
+        },
+        "en": {
+          "title": "Count the points on the four symmetry axes",
+          "steps": [
+            "The square has horizontal, vertical and two diagonal axes of symmetry. Each axis contains eight grid points other than P.",
+            "The axes meet only at P, so their remaining points contribute 4 × 8 = 32 distinct choices. The probability is 32/80 = 2/5."
+          ],
+          "check": "Why does leaving P out eliminate all double counting?"
+        },
+        "zh-Hans": {
+          "title": "数正方形四条对称轴上的点",
+          "steps": [
+            "正方形有水平、竖直及两条对角线共四条对称轴。每条轴上除中心P外还有8个格点。",
+            "四条轴只在P相交，所以合计有4 × 8 = 32个不同的合格点。候选点有80个，概率是32/80 = 2/5。"
+          ],
+          "check": "去掉P以后，为什么不会重复数点？"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "A",
+      "result": "48",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/7",
+      "versions": {
+        "ko": {
+          "title": "필요한 총점에서 한 시험의 최고점 빼기",
+          "steps": [
+            "다섯 시험의 평균이 81점이 되려면 총 405점이 필요해. 처음 세 점수의 합이 257점이므로 나머지 두 시험에서 합계 148점을 받아야 해.",
+            "한 시험에서 받을 수 있는 점수는 최대 100점이야. 따라서 다른 시험에서의 최저점은 148 − 100 = 48점이야."
+          ],
+          "check": "한 시험에서 99점을 받으면 다른 시험에서는 몇 점을 받아야 할까?"
+        },
+        "en": {
+          "title": "Subtract the largest possible score from the required sum",
+          "steps": [
+            "An average of 81 across five tests requires 405 points. The first three give 257, leaving 148 points for two tests.",
+            "One test can contribute at most 100 points. The lowest possible score on the other is therefore 148 − 100 = 48."
+          ],
+          "check": "What would the last score have to be if one of the two scores were 99?"
+        },
+        "zh-Hans": {
+          "title": "从所需的两次总分中减去满分",
+          "steps": [
+            "五次平均分为81，总分必须是405。前三次共得257分，剩下两次要共得148分。",
+            "一次最高只能得100分，因此另一次最低可以是148 − 100 = 48分。"
+          ],
+          "check": "如果剩下两次中有一次得99分，另一次要得几分？"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "E",
+      "result": "54%",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/8",
+      "versions": {
+        "ko": {
+          "title": "나눠 줄 때마다 기준이 되는 양 바꾸기",
+          "steps": [
+            "처음 구슬을 100개라고 생각해. 처음 20%를 주고 나면 80개가 남고, 그 80개의 10%인 8개를 주면 72개가 남아.",
+            "마지막에는 72개의 25%인 18개를 줘. 남은 54개는 처음 100개의 54%야."
+          ],
+          "check": "두 번째에 주는 10%를 처음 구슬에서 바로 계산하면 왜 틀릴까?"
+        },
+        "en": {
+          "title": "Update the base before each percentage",
+          "steps": [
+            "Start with a model of 100 marbles. The first gift leaves 80, and the second takes 10% of those 80, leaving 72.",
+            "The final gift is 25% of 72, or 18. There are 54 left from the original 100, so the remaining percentage is 54%."
+          ],
+          "check": "Why would using 100 as the base for the second gift give a different answer?"
+        },
+        "zh-Hans": {
+          "title": "每给一次就更新百分比的基数",
+          "steps": [
+            "把原来的弹珠数看作100颗。第一次给走20%，剩80颗。第二次给走80颗的10%，即8颗，剩72颗。",
+            "最后给走72颗的25%，即18颗，剩54颗。因此剩下原来的54%。"
+          ],
+          "check": "为什么第二次不能以原来的100颗为基数？"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "B",
+      "result": "1 : 2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/9",
+      "versions": {
+        "ko": {
+          "title": "원기둥의 반지름과 높이로 부피 비교하기",
+          "steps": [
+            "지름을 반으로 나누면 알렉스와 펠리시아의 통은 반지름이 각각 3cm, 6cm야. 높이는 각각 12cm, 6cm야.",
+            "원기둥 부피는 밑면의 넓이와 높이의 곱이야. 두 통의 부피는 108π와 216π 세제곱센티미터이므로 그 비는 1 : 2야."
+          ],
+          "check": "높이가 그대로일 때 반지름만 2배가 되면 부피는 몇 배가 될까?"
+        },
+        "en": {
+          "title": "Compare cylinder volumes by radius and height",
+          "steps": [
+            "Halve the diameters to get radii of three and six centimetres. The corresponding heights are twelve and six centimetres.",
+            "A cylinder’s volume is its base area times its height. The two volumes are 108π and 216π cubic centimetres, so their ratio is 1 : 2."
+          ],
+          "check": "What happens to volume if the radius doubles but the height does not change?"
+        },
+        "zh-Hans": {
+          "title": "用圆柱的半径和高比较体积",
+          "steps": [
+            "将直径减半，两种罐子的半径分别为3厘米和6厘米，高分别为12厘米和6厘米。",
+            "圆柱的体积是底面积乘高。两个体积分别为108π和216π立方厘米，所以比为1 : 2。"
+          ],
+          "check": "高不变，半径加倍，体积会变成原来的几倍？"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "B",
+      "result": "(+1, +1)",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/10",
+      "versions": {
+        "ko": {
+          "title": "수정한 값이 평균과 중앙값에 미치는 영향",
+          "steps": [
+            "처음 데이터를 작은 것부터 쓰면 16, 16, 20, 22, 26으로 중앙값은 20이야. 수요일의 16을 21로 고쳐 다시 정렬하면 16, 20, 21, 22, 26이 되어 중앙값은 21로 1만큼 늘어.",
+            "전체 합은 5만큼 늘고 자료 수는 5개 그대로야. 따라서 평균도 5 ÷ 5 = 1만큼 늘어."
+          ],
+          "check": "한 값을 고친 뒤 중앙값을 구할 때 왜 다시 정렬할까?"
+        },
+        "en": {
+          "title": "Track how the correction changes the mean and median",
+          "steps": [
+            "The original sorted counts are 16, 16, 20, 22 and 26, with median 20. Replacing Wednesday’s 16 by 21 changes the sorted list to 16, 20, 21, 22 and 26. The median rises by one.",
+            "The sum increases by five while the number of days stays five. The mean also increases by 5 ÷ 5 = 1."
+          ],
+          "check": "Why do we sort the data again before locating the new median?"
+        },
+        "zh-Hans": {
+          "title": "比较更正前后的平均数和中位数",
+          "steps": [
+            "原数据从小到大为16、16、20、22、26，中位数为20。把星期三的16改成21后，重新排列为16、20、21、22、26，中位数增加1。",
+            "总和增加5，天数仍是5天，所以平均数也增加5 ÷ 5 = 1。"
+          ],
+          "check": "更正数据后，为什么要重新排序才能找中位数？"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "D",
+      "result": "39",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/11",
+      "versions": {
+        "ko": {
+          "title": "두 과목을 모두 듣는 학생부터 세기",
+          "steps": [
+            "수학 70명과 외국어 54명을 더하면 124명이야. 전체 학생은 93명이므로 두 과목을 모두 들어 두 번 센 학생이 31명이야.",
+            "수학을 듣는 70명에서 그 31명을 빼면 수학만 듣는 학생이 39명이야."
+          ],
+          "check": "외국어만 듣는 학생이 몇 명인지 같은 방법으로 구해 볼까?"
+        },
+        "en": {
+          "title": "Find the students counted twice",
+          "steps": [
+            "Adding the two enrolments gives 70 + 54 = 124. Since the class has 93 students and everyone is counted at least once, the extra 31 are taking both subjects.",
+            "Subtract those 31 from the 70 maths students. Thirty-nine take maths only."
+          ],
+          "check": "Use the same counts to find how many take a foreign language only."
+        },
+        "zh-Hans": {
+          "title": "先找出重复计算的学生",
+          "steps": [
+            "两科报名人数相加为70 + 54 = 124。所有93人至少选了一科，差出的31人是两科都选、被数了两次的人。",
+            "从70名选数学的学生中减去这31人，得只选数学的有39人。"
+          ],
+          "check": "用同样的方法求只选外语的人数。"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "A",
+      "result": "R",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/12",
+      "versions": {
+        "ko": {
+          "title": "빨간 면에 닿는 네 면 찾기",
+          "steps": [
+            "각 그림에서 빨간 면과 모서리를 공유하는 면을 확인해. 세 그림을 합치면 갈색, 초록색, 흰색, 보라색이 빨간 면과 이웃해.",
+            "정육면체에서 한 면은 네 면과 이웃하고 한 면과 마주 봐. 남은 색은 청록색이므로 빨간색과 청록색이 서로 마주 봐."
+          ],
+          "check": "빨간 면과 마주 보는 청록색 면은 빨간 면과 모서리를 공유할 수 있을까?"
+        },
+        "en": {
+          "title": "Find the four faces adjacent to red",
+          "steps": [
+            "In each view, identify the faces that share an edge with red. Across the three views you find brown, green, white and purple.",
+            "A cube face has four adjacent faces and just one opposite face. Aqua is the remaining colour, so the faces opposite one another are red and aqua."
+          ],
+          "check": "Can the face opposite red share an edge with red?"
+        },
+        "zh-Hans": {
+          "title": "找出与红色面相邻的四个面",
+          "steps": [
+            "在每个视图中，找出与红色面共用一条棱的面。合并三个视图可知，棕、绿、白、紫都与红色面相邻。",
+            "一个面有四个相邻面和一个相对面。唯一剩下的水绿色面与红色面相对。"
+          ],
+          "check": "红色面与它的相对面能否共用一条棱？"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "A",
+      "result": "2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/13",
+      "versions": {
+        "ko": {
+          "title": "두 자리 회문수의 공통 배수 이용하기",
+          "steps": [
+            "두 자리 회문수는 11, 22, …, 99라서 모두 11의 배수야. 세 수의 합도 11의 배수이므로 가장 작은 세 자리 후보는 110이야.",
+            "110은 회문수가 아니며 서로 다른 22, 33, 55의 합으로 만들 수 있어. 각 자리 숫자의 합은 1 + 1 + 0 = 2야."
+          ],
+          "check": "세 수가 서로 달라야 한다는 조건을 어떤 식으로 확인했을까?"
+        },
+        "en": {
+          "title": "Use the common multiple of all two-digit palindromes",
+          "steps": [
+            "A two-digit palindrome repeats a single digit, so it is a multiple of 11. The sum must also be a multiple of 11, with 110 as the smallest three-digit candidate.",
+            "The number 110 is not palindromic and can be written as 22 + 33 + 55, using distinct terms. Its digits add to two."
+          ],
+          "check": "How does the displayed sum verify the distinctness condition?"
+        },
+        "zh-Hans": {
+          "title": "利用两位回文数都是11的倍数",
+          "steps": [
+            "两位回文数的两位数字相同，所以都是11的倍数。三个这样的数相加仍是11的倍数，最小的三位候选数是110。",
+            "110不是回文数，而且110 = 22 + 33 + 55，三项各不相同。各位数字和为2。"
+          ],
+          "check": "写出的加法算式怎样验证了三个数互不相同？"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "C",
+      "result": "C",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/14",
+      "versions": {
+        "ko": {
+          "title": "10일 간격을 요일의 이동으로 바꾸기",
+          "steps": [
+            "10일은 1주와 3일이야. 첫날을 0이라고 놓으면 쿠폰 여섯 장을 쓰는 요일은 7로 나눈 나머지로 0, 3, 6, 2, 5, 1이야.",
+            "나오지 않는 요일은 첫날보다 4일 뒤야. 그날이 일요일이므로 첫 쿠폰은 일요일의 4일 전인 수요일에 써."
+          ],
+          "check": "수요일에 첫 쿠폰을 쓰면 다음번은 무슨 요일일까?"
+        },
+        "en": {
+          "title": "Reduce each ten-day gap to a weekday shift",
+          "steps": [
+            "Ten days are a week plus three days. Relative to the first weekday, the six coupon days have offsets 0, 3, 6, 2, 5 and 1 modulo seven.",
+            "The missing offset is four, and the one unused weekday is Sunday. Four days before Sunday is Wednesday, the first coupon day."
+          ],
+          "check": "If the first coupon is used on Wednesday, which weekday is next?"
+        },
+        "zh-Hans": {
+          "title": "把相隔10天换成星期的变化",
+          "steps": [
+            "10天等于一周再加3天。把第一天记为0，六次使用日相对第一天的天数除以7，余数依次为0、3、6、2、5、1。",
+            "未出现的余数是4，也就是第一天之后第4天的星期。那一天是星期日，因此第一次使用是星期三。"
+          ],
+          "check": "如果第一次在星期三，第二次是星期几？"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "B",
+      "result": "7/25",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/15",
+      "versions": {
+        "ko": {
+          "title": "같은 교집합에서 기준 인원만 바꾸기",
+          "steps": [
+            "모자를 쓴 35명 중 2/5가 선글라스도 썼으므로 두 가지를 모두 쓴 사람은 35 × 2/5 = 14명이야.",
+            "이번에는 선글라스를 쓴 50명 중에서 뽑아. 그중 모자도 쓴 사람은 같은 14명이므로 확률은 14/50 = 7/25야."
+          ],
+          "check": "두 확률에서 분자는 같은 14인데 분모가 다른 까닭은 무엇일까?"
+        },
+        "en": {
+          "title": "Keep the overlap and change the reference group",
+          "steps": [
+            "Of the 35 people wearing caps, two fifths also have sunglasses. The overlap is therefore 14 people.",
+            "Now choose among the 50 wearing sunglasses. The favourable group is still those same 14 people, giving probability 14/50 = 7/25."
+          ],
+          "check": "Why do the two probabilities have the same numerator but different denominators?"
+        },
+        "zh-Hans": {
+          "title": "保留交集并改变抽选范围",
+          "steps": [
+            "35名戴帽子的人中有2/5也戴墨镜，所以两样都戴的有14人。",
+            "改为从50名戴墨镜的人中选，合格的仍是同样的14人，因此概率为14/50 = 7/25。"
+          ],
+          "check": "为什么前后两次的分子相同，分母却不同？"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "D",
+      "result": "110",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/16",
+      "versions": {
+        "ko": {
+          "title": "목표 속력보다 부족한 거리를 채우기",
+          "steps": [
+            "처음 15마일을 시속 30마일로 가는 데 30분이 걸려. 목표 속력인 시속 50마일로 30분을 갔다면 25마일이므로 처음 구간에서 10마일이 부족해.",
+            "둘째 구간에서는 목표 속력보다 한 시간에 5마일씩 더 가. 10마일을 채우는 데 2시간이 필요하고, 시속 55마일로 2시간 가면 110마일이야."
+          ],
+          "check": "전체 거리 125마일을 전체 시간으로 나눠 목표 속력을 확인해 볼까?"
+        },
+        "en": {
+          "title": "Make up the distance lost against the target pace",
+          "steps": [
+            "Travelling 15 miles at 30 miles per hour takes half an hour. At the target pace of 50, that time would cover 25 miles, so the first leg is 10 miles short.",
+            "At 55 miles per hour, each hour gains five miles against the target. Recovering ten miles takes two hours, during which the driver covers 110 miles."
+          ],
+          "check": "Check the resulting average using the full distance and time."
+        },
+        "zh-Hans": {
+          "title": "补足比目标速度少走的路程",
+          "steps": [
+            "以每小时30英里走15英里需要半小时。按目标速度每小时50英里，半小时可走25英里，因此第一段少走10英里。",
+            "之后每小时比目标多走5英里，补足10英里需要2小时。以每小时55英里走2小时就是110英里。"
+          ],
+          "check": "用全程路程除以全程时间，检查平均速度。"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "B",
+      "result": "50/99",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/17",
+      "versions": {
+        "ko": {
+          "title": "두 연속 분수의 곱으로 나누어 약분하기",
+          "steps": [
+            "분모에 같은 수가 두 번 곱해져 있으므로 각 항을 두 분수의 곱으로 나눠. 예를 들어 첫 항은 1/2 × 3/2, 마지막 항은 98/99 × 100/99야.",
+            "앞쪽 분수끼리 곱하면 1/2 × 2/3 × … × 98/99에서 중간 인수가 약분되어 1/99가 남아. 뒤쪽 분수끼리는 3/2 × 4/3 × … × 100/99라서 100/2가 남아.",
+            "두 결과를 곱하면 1/99 × 100/2 = 50/99야."
+          ],
+          "check": "앞쪽 곱에서 분자 1과 분모 99가 남는 까닭은 무엇일까?"
+        },
+        "en": {
+          "title": "Split into two telescoping products",
+          "steps": [
+            "Split each factor into two quotients with the same denominator. For instance, the first is 1/2 × 3/2 and the last is 98/99 × 100/99.",
+            "Multiplying the first quotients together cancels the intermediate factors and leaves 1/99. Multiplying the second quotients from 3/2 through 100/99 leaves 100/2.",
+            "Multiplying the two remainders gives 50/99."
+          ],
+          "check": "Which factors in the first product have no partners to cancel?"
+        },
+        "zh-Hans": {
+          "title": "拆成两串可以连锁约分的乘积",
+          "steps": [
+            "把每项拆成两个分母相同的分数相乘。例如，首项是1/2 × 3/2，末项是98/99 × 100/99。",
+            "所有第一部分相乘，中间因数约去，剩1/99；所有第二部分从3/2乘到100/99，约分后剩100/2。",
+            "将两部分相乘，得50/99。"
+          ],
+          "check": "第一串乘积中哪些因数没有可与之约掉的因数？"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "C",
+      "result": "5/9",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/18",
+      "versions": {
+        "ko": {
+          "title": "두 주사위의 홀짝이 같을 때 세기",
+          "steps": [
+            "합이 짝수가 되려면 두 눈이 모두 홀수이거나 모두 짝수여야 해. 주사위마다 홀수 눈은 4개, 짝수 눈은 2개야.",
+            "순서를 구분한 전체 36가지 중 홀수끼리 16가지, 짝수끼리 4가지야. 확률은 20/36 = 5/9야."
+          ],
+          "check": "같은 주사위로 합이 홀수가 나올 확률도 구해 볼까?"
+        },
+        "en": {
+          "title": "Match the parity of the two dice",
+          "steps": [
+            "An even sum requires two odd faces or two even faces. Each die has four odd faces and two even faces.",
+            "Among 36 ordered outcomes, 16 have two odd faces and four have two even faces. The probability is 20/36 = 5/9."
+          ],
+          "check": "What is the probability of an odd sum with the same dice?"
+        },
+        "zh-Hans": {
+          "title": "数两个骰子奇偶性相同的结果",
+          "steps": [
+            "和为偶数时，两个骰子必须同为奇数或同为偶数。每个骰子有4个奇数面和2个偶数面。",
+            "36种有序结果中，两个都是奇数有16种，两个都是偶数有4种。概率是20/36 = 5/9。"
+          ],
+          "check": "用同样的骰子，和为奇数的概率是多少？"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "C",
+      "result": "24",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/19",
+      "versions": {
+        "ko": {
+          "title": "상위 세 팀이 얻을 수 있는 점수의 합 제한하기",
+          "steps": [
+            "상위 세 팀끼리 한 경기는 6경기야. 한 경기에서 두 팀이 합해 최대 3점을 얻을 수 있으므로 이 경기들에서는 최대 18점을 얻어.",
+            "상위팀과 나머지 팀 사이에는 18경기가 열려. 상위팀이 여기서 얻는 점수는 최대 54점이야. 상위 세 팀이 동점이면 각각 최대 (18 + 54) ÷ 3 = 24점이야.",
+            "상위팀끼리는 각 상대와 한 번씩 이기고 지며, 나머지 팀에는 모두 이기게 하면 24점을 실제로 얻을 수 있어."
+          ],
+          "check": "상위팀끼리 무승부가 나오면 그 경기에서 나오는 점수의 합은 얼마일까?"
+        },
+        "en": {
+          "title": "Bound the combined points of the top three teams",
+          "steps": [
+            "The top three teams play six matches against each other. Together they can collect at most three points per match, hence at most 18.",
+            "There are 18 matches between the top and bottom groups. The top group can earn at most 54 from them. A three-way tie therefore gives at most 24 points per top team.",
+            "This bound is attained if each top pair splits its two matches and each top team wins all six matches against the other group."
+          ],
+          "check": "How many total points are awarded in a draw between two top teams?"
+        },
+        "zh-Hans": {
+          "title": "确定前三名的总积分上限",
+          "steps": [
+            "前三名之间共进行6场比赛。每场两队的积分之和最多是3，因此最多获得18分。",
+            "前三名与其余队伍之间有18场比赛，前三名从中最多获得54分。三队同分时，每队最多得(18 + 54) ÷ 3 = 24分。",
+            "安排前三名中每两队各胜一场，并让前三名全胜其余队伍，就能达到24分。"
+          ],
+          "check": "若两支前列队伍打平，该场两队一共得到多少分？"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "D",
+      "result": "4",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/20",
+      "versions": {
+        "ko": {
+          "title": "두 제곱 관계를 차례로 풀기",
+          "steps": [
+            "제곱해서 16이 되는 실수는 4와 −4야. 따라서 x² − 5는 4 또는 −4일 수 있어.",
+            "각 식에서 x²는 9 또는 1이야. 가능한 x는 −3, −1, 1, 3으로 서로 다른 네 개야."
+          ],
+          "check": "각 후보를 처음 식에 대입해 16이 되는지 확인해 볼까?"
+        },
+        "en": {
+          "title": "Undo the two squared relationships in turn",
+          "steps": [
+            "The real numbers whose square is 16 are 4 and −4. Therefore x² − 5 can equal either 4 or −4.",
+            "The two resulting values of x² are 9 and 1. These give the four distinct solutions −3, −1, 1 and 3."
+          ],
+          "check": "Substitute the four candidates to check the original equation."
+        },
+        "zh-Hans": {
+          "title": "依次解开两个平方关系",
+          "steps": [
+            "平方等于16的实数是4与−4，所以x² − 5可以等于4或−4。",
+            "两种情况下x²分别为9或1，得到四个不同实数解：−3、−1、1、3。"
+          ],
+          "check": "把这些数代回原式验证。"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "E",
+      "result": "16",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/21",
+      "versions": {
+        "ko": {
+          "title": "세 직선의 교점에서 밑변과 높이 구하기",
+          "steps": [
+            "y = 5를 y = 1 + x와 y = 1 − x에 각각 대입하면 밑변의 양 끝은 (4, 5), (−4, 5)야. 밑변 길이는 8이야.",
+            "두 빗변은 1 + x = 1 − x일 때 만나므로 셋째 꼭짓점은 (0, 1)이야. 수평선 y = 5까지의 높이는 5 − 1 = 4야.",
+            "넓이는 밑변과 높이의 곱을 2로 나눈 8 × 4 ÷ 2 = 16이야."
+          ],
+          "check": "(0, 1)에서 밑변에 그은 수선의 발은 어떤 점일까?"
+        },
+        "en": {
+          "title": "Use the intersections to find the base and height",
+          "steps": [
+            "Set y equal to five in each sloping line. The resulting endpoints are (4, 5) and (−4, 5), so the horizontal base measures eight.",
+            "The sloping lines meet where 1 + x = 1 − x, namely at (0, 1). The perpendicular distance to y = 5 is four.",
+            "The triangle’s area is half the product of its base and height: 8 × 4 ÷ 2 = 16."
+          ],
+          "check": "At which point does the altitude from (0, 1) meet the base?"
+        },
+        "zh-Hans": {
+          "title": "由三条直线的交点求底和高",
+          "steps": [
+            "把y = 5分别代入两条斜线的方程，得底边端点(4, 5)与(−4, 5)，底长为8。",
+            "两条斜线在1 + x = 1 − x时相交，交点是(0, 1)。到水平线y = 5的垂直距离为4。",
+            "三角形面积是8 × 4 ÷ 2 = 16。"
+          ],
+          "check": "从(0, 1)向底边作垂线，垂足在哪里？"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "E",
+      "result": "40%",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/22",
+      "versions": {
+        "ko": {
+          "title": "증가율과 감소율을 연속 곱셈으로 쓰기",
+          "steps": [
+            "처음 값을 1, 증가율을 소수 r로 놓아. 처음에는 1 + r배가 되고, 새 가격을 r만큼의 비율로 내리면 다시 1 − r배가 돼.",
+            "최종 가격은 (1 + r)(1 − r) = 1 − r²이고 이 값이 0.84야. 따라서 r² = 0.16이고 양의 증가율은 r = 0.4, 즉 40%야."
+          ],
+          "check": "100원에 40%를 올리고 다시 40%를 내려 84원이 되는지 확인해 볼까?"
+        },
+        "en": {
+          "title": "Multiply the two successive price factors",
+          "steps": [
+            "Set the initial price to one and write the increase as a positive decimal r. The first change multiplies by 1 + r and the second by 1 − r.",
+            "The product is 1 − r². Setting it equal to 0.84 gives r² = 0.16, hence r = 0.4, or 40%."
+          ],
+          "check": "Check the result by applying both changes to a price of 100 dollars."
+        },
+        "zh-Hans": {
+          "title": "把涨价和降价写成连续的乘法",
+          "steps": [
+            "把原价看成1，把上涨率用小数r表示。先乘1 + r，再把新价乘1 − r。",
+            "两个因数的积是1 − r²。它等于0.84，所以r² = 0.16。取正数r = 0.4，即40%。"
+          ],
+          "check": "用100元的原价依次涨价、降价40%，验证结果。"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "B",
+      "result": "11",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/23",
+      "versions": {
+        "ko": {
+          "title": "득점 범위와 배수 조건 함께 쓰기",
+          "steps": [
+            "알렉사와 브리트니가 전체의 1/4과 2/7을 득점했으므로 팀 전체 점수는 28의 배수야. 둘을 뺀 나머지 선수들의 득점 비율은 13/28이므로 이들의 득점 합은 13의 배수야.",
+            "첼시가 15점을 냈고 다른 일곱 명은 각각 최대 2점이므로, 두 선수를 뺀 합은 15점 이상 29점 이하야. 이 범위의 13의 배수는 26뿐이야.",
+            "26점에서 첼시의 15점을 빼면 다른 일곱 명의 합은 11점이야."
+          ],
+          "check": "득점 합이 39점일 수 없는 까닭을 점수 상한으로 설명해 볼까?"
+        },
+        "en": {
+          "title": "Combine a multiple with the score bounds",
+          "steps": [
+            "Alexa and Brittany scored 1/4 and 2/7 of the team points. Since their point totals are integers, the team total is a multiple of 28. The remaining fraction is 13/28, so the remaining players together scored a multiple of 13.",
+            "Chelsea scored 15 and the other seven added at most two each. The remaining total lies between 15 and 29, with 26 the only multiple of 13 in that interval.",
+            "Remove Chelsea’s 15 from 26. The seven other players scored 11 points altogether."
+          ],
+          "check": "Why is 39 impossible for the total excluding Alexa and Brittany?"
+        },
+        "zh-Hans": {
+          "title": "同时使用得分范围与倍数条件",
+          "steps": [
+            "亚历克莎与布列塔尼各得全队的1/4和2/7。两人的得分都是整数，所以全队总分是28的倍数。其余人占总分的13/28，因此其余人的得分之和是13的倍数。",
+            "切尔西得15分，另外七人每人最多2分，所以除前两人外共得15到29分。此范围内13的倍数只有26。",
+            "从26分中减去切尔西的15分，七人的得分之和是11。"
+          ],
+          "check": "根据七人的得分上限，说明为什么39分不可能。"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "B",
+      "result": "30",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/24",
+      "versions": {
+        "ko": {
+          "title": "평행한 보조선을 그려 밑변의 비 찾기",
+          "steps": [
+            "D에서 AF와 평행한 선을 그어 BC와 만나는 점을 G라 해. 삼각형 BEF와 BDG가 닮았고 BE = ED이므로 BF = FG야.",
+            "삼각형 ACF와 DCG도 닮았고 DC = 2AD여서 GC = 2FG야. 따라서 BC는 BF의 4배야.",
+            "삼각형 BDC의 넓이는 ABC의 2/3인 240이야. BC의 1/4을 밑변으로 하는 BDF의 넓이는 60이고, E가 BD의 중점이라 EBF의 넓이는 그 절반인 30이야."
+          ],
+          "check": "삼각형 BDF와 BEF는 어떤 직선에 대한 높이가 같을까?"
+        },
+        "en": {
+          "title": "Draw a parallel line to compare base lengths",
+          "steps": [
+            "Through D draw a line parallel to AF, meeting BC at G. The similar triangles BEF and BDG have BE equal to half of BD, so BF equals FG.",
+            "Triangles ACF and DCG are also similar. Since DC is twice AD, GC is twice FG. Therefore BC is four times BF.",
+            "Triangle BDC has two thirds of the full area, or 240. Its subtriangle BDF uses one quarter of the base, giving area 60. Because E is the midpoint of BD, EBF has half that area, or 30."
+          ],
+          "check": "Which line can be used as a common baseline to compare the areas of BDF and BEF?"
+        },
+        "zh-Hans": {
+          "title": "作平行辅助线求底边之比",
+          "steps": [
+            "过D作AF的平行线，与BC交于G。三角形BEF与BDG相似，并且BE是BD的一半，所以BF = FG。",
+            "三角形ACF与DCG也相似。因为DC是AD的2倍，GC就是FG的2倍。因此BC是BF的4倍。",
+            "三角形BDC的面积是整个ABC的2/3，即240。BDF使用四分之一的底边，面积为60。由于E是BD的中点，EBF的面积是60的一半，即30。"
+          ],
+          "check": "比较三角形BDF和BEF时，可以用哪条直线作它们共同的底边所在直线？"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "C",
+      "result": "190",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2019/problem/25",
+      "versions": {
+        "ko": {
+          "title": "두 개씩 먼저 주고 남은 사과 나누기",
+          "steps": [
+            "세 사람에게 먼저 두 개씩 주면 남은 사과는 18개야. 이제 각 사람이 더 받는 양은 0개여도 돼.",
+            "남은 사과 18개를 한 줄로 놓고 구분 막대 두 개를 넣으면 세 몫이 정해져. 막대가 이웃하거나 맨 끝에 있어도 빈 몫을 나타낼 수 있어.",
+            "사과와 막대를 합한 20자리 중 막대 두 자리를 고르는 방법은 20 × 19 ÷ 2 = 190가지야."
+          ],
+          "check": "구분 막대 두 개가 서로 붙어 있으면 어느 사람이 사과를 더 받지 못할까?"
+        },
+        "en": {
+          "title": "Give the minimum first, then divide the rest",
+          "steps": [
+            "Set aside two apples for each person. This leaves 18 apples, and everyone may now receive zero additional apples.",
+            "Represent a distribution by two dividers in a row of 18 apples. Touching dividers or dividers at the ends represent an empty additional share.",
+            "Choose the two divider positions among the 20 positions occupied by apples and dividers. There are 20 × 19 ÷ 2 = 190 distributions."
+          ],
+          "check": "Whose additional share is empty when the dividers are next to each other?"
+        },
+        "zh-Hans": {
+          "title": "先分最低数量，再分剩下的苹果",
+          "steps": [
+            "先给三人各2个苹果，还剩18个。此时每个人额外分到的苹果可以是0个。",
+            "把18个苹果排成一行，插入两根分隔棒，把它们分成三份。棒相邻或放在端点，可以表示某份为空。",
+            "20个位置中选两处放分隔棒，共20 × 19 ÷ 2 = 190种分法。"
+          ],
+          "check": "两根分隔棒相邻时，谁没有额外分到苹果？"
+        }
+      }
+    }
+  ]
+}

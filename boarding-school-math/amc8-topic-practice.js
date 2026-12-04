@@ -216,7 +216,7 @@
       : practiceConcepts.length
         ? "이 개념과 직접 연결된 연습 문항은 아직 없습니다. 원본 해설을 먼저 확인하세요."
         : "표시한 영역을 지필드 창작 문항으로 연습합니다.";
-    $("topic-source-summary").textContent = `${sourceYear} AMC 8 · ${mockWrongQuestions.length ? `지필드 모의고사 다시 보기: ${questionLabel(mockWrongQuestions)}` : sourceQuestions.length ? `원본 다시 보기: ${questionLabel(sourceQuestions)}` : "원본 시험 복습에서 이어진 연습"}. ${conceptSummary} 원문·정답·해설은 원본 제공처에서 확인해 주세요.`;
+    $("topic-source-summary").textContent = `${sourceYear} AMC 8 · ${mockWrongQuestions.length ? `지필드 모의고사 다시 보기: ${questionLabel(mockWrongQuestions)}` : sourceQuestions.length ? `원본 다시 보기: ${questionLabel(sourceQuestions)}` : "원본 시험 복습에서 이어진 연습"}. ${conceptSummary} 원문·정답·해설은 해당 회차 화면에서 확인해 주세요.`;
   }
   const chosenNames = requestedDomains.map(function (id) { return domainNames[id]; });
   if (chosenNames.length || requestedConcepts.length) {

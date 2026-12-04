@@ -1,0 +1,818 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc8",
+    "year": 2018,
+    "form": ""
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "A",
+      "result": "14",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/1",
+      "versions": {
+        "ko": {
+          "title": "축척으로 모형의 높이 구하기",
+          "steps": [
+            "축척이 1 : 20이므로 모형의 높이는 실제 높이의 1/20이야.",
+            "289 ÷ 20 = 14.45피트야. 가장 가까운 정수로 반올림하면 14피트야."
+          ],
+          "check": "14.45를 반올림할 때 일의 자리 다음에 오는 숫자는 무엇일까?"
+        },
+        "en": {
+          "title": "Use the scale to find the model height",
+          "steps": [
+            "A 1 to 20 scale makes the model height one twentieth of the actual height.",
+            "Divide 289 by 20 to get 14.45 feet. Rounding to the nearest whole foot gives 14."
+          ],
+          "check": "Which digit decides whether 14.45 rounds up to 15?"
+        },
+        "zh-Hans": {
+          "title": "按比例求模型的高度",
+          "steps": [
+            "比例尺为1 : 20，所以模型高度是实际高度的1/20。",
+            "289 ÷ 20 = 14.45英尺。四舍五入到整数，得14英尺。"
+          ],
+          "check": "将14.45四舍五入到整数时，要看哪一位？"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "D",
+      "result": "7",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/2",
+      "versions": {
+        "ko": {
+          "title": "이웃한 분수의 공통인수 약분하기",
+          "steps": [
+            "각 항을 분수로 쓰면 1 + 1/2 = 3/2처럼 분자가 분모보다 1 커. 처음부터 차례로 2/1, 3/2, …, 7/6이야.",
+            "전체 곱에서 2부터 6까지는 분자와 분모에 모두 나오므로 약분돼. 남는 7 ÷ 1의 값은 7이야."
+          ],
+          "check": "(1 + 1/7)까지 곱하면 마지막 결과는 어떻게 바뀔까?"
+        },
+        "en": {
+          "title": "Cancel neighbouring factors",
+          "steps": [
+            "Writing each sum as a single fraction gives 2/1, 3/2 and so on up to 7/6. In each factor the numerator is one more than the denominator.",
+            "Every integer from two through six occurs on both sides of the overall fraction. After cancelling, 7 ÷ 1 remains."
+          ],
+          "check": "What would happen if the product also included (1 + 1/7)?"
+        },
+        "zh-Hans": {
+          "title": "约去相邻项的公因数",
+          "steps": [
+            "每个和写成一个分数后，依次是2/1、3/2、…、7/6。每项的分子比分母大1。",
+            "把各项相乘后，2到6在分子和分母中各出现一次，可以全部约去，剩下7 ÷ 1 = 7。"
+          ],
+          "check": "若再乘上(1 + 1/7)，结果会变成多少？"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "D",
+      "result": "Dan",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/3",
+      "versions": {
+        "ko": {
+          "title": "빠지는 사람 다음 자리부터 계속 세기",
+          "steps": [
+            "7의 배수이거나 숫자 7을 포함한 처음 탈락 번호는 7, 14, 17, 21, 27이야. 7에서 아른이 빠지고 다음 자리의 밥부터 8을 이어서 세어.",
+            "같은 방식으로 14에서 시드, 17에서 폰, 21에서 밥, 27에서 이브가 차례로 빠져. 마지막으로 남는 사람은 댄이야."
+          ],
+          "check": "17은 7의 배수가 아닌데도 탈락 번호가 되는 까닭은 무엇일까?"
+        },
+        "en": {
+          "title": "Continue around the circle after each removal",
+          "steps": [
+            "The first removal numbers are 7, 14, 17, 21 and 27, because a number must be a multiple of seven or contain the digit 7. Arn goes out at 7, and Bob says 8 next.",
+            "Continue with the remaining people. Cyd goes out at 14, Fon at 17, Bob at 21 and Eve at 27. Dan remains."
+          ],
+          "check": "Why does 17 cause a removal even though it is not a multiple of seven?"
+        },
+        "zh-Hans": {
+          "title": "每淘汰一人就从下一位继续报数",
+          "steps": [
+            "报到7的倍数或含数字7时淘汰。最先的淘汰数是7、14、17、21、27。阿恩报7被淘汰，鲍勃接着报8。",
+            "沿剩下的人继续数，14淘汰西德，17淘汰丰，21淘汰鲍勃，27淘汰伊芙。最后留下丹。"
+          ],
+          "check": "17不是7的倍数，为什么仍会淘汰一人？"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "C",
+      "result": "13",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/4",
+      "versions": {
+        "ko": {
+          "title": "안쪽 정사각형과 네 삼각형으로 나누기",
+          "steps": [
+            "격자에 맞춰 가운데에 한 변이 3cm인 정사각형을 잡으면 넓이는 9제곱센티미터야.",
+            "정사각형 바깥의 네 삼각형은 각각 밑변 2cm, 높이 1cm라 넓이가 1제곱센티미터야. 합하면 9 + 4 = 13제곱센티미터야."
+          ],
+          "check": "네 삼각형의 밑변과 높이를 각각 격자에서 확인해 볼까?"
+        },
+        "en": {
+          "title": "Split the figure into a square and four triangles",
+          "steps": [
+            "Draw the central square along the grid. Its side is three centimetres, giving area nine square centimetres.",
+            "The four outer triangles each have base two and height one, hence area one. The full area is 9 + 4 = 13 square centimetres."
+          ],
+          "check": "Can you verify each outer triangle’s base and height directly on the grid?"
+        },
+        "zh-Hans": {
+          "title": "分成中央正方形和四个三角形",
+          "steps": [
+            "沿网格画出中央的正方形，边长为3厘米，面积是9平方厘米。",
+            "外围四个三角形的底都是2厘米，高都是1厘米，每个面积为1平方厘米。因此总面积为9 + 4 = 13平方厘米。"
+          ],
+          "check": "在网格中分别找出四个三角形的底和高。"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "E",
+      "result": "1010",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/5",
+      "versions": {
+        "ko": {
+          "title": "홀수와 바로 앞의 짝수를 짝짓기",
+          "steps": [
+            "맨 앞의 1은 남겨 두고 (3 − 2), (5 − 4), …, (2019 − 2018)을 만들어. 각 괄호의 값은 1이야.",
+            "2부터 2018까지 짝수가 1009개이므로 이런 짝이 1009개야. 맨 앞의 1까지 더하면 1010이야."
+          ],
+          "check": "짝을 만들고 나서 짝이 없는 항은 어느 것일까?"
+        },
+        "en": {
+          "title": "Pair each odd number with the preceding even number",
+          "steps": [
+            "Set the leading 1 aside. The remaining terms form pairs (3 − 2), (5 − 4) and so on through (2019 − 2018), each worth one.",
+            "There are 1009 even numbers from 2 to 2018, hence 1009 pairs. Add the unpaired one to get 1010."
+          ],
+          "check": "Which term is left outside the pairs?"
+        },
+        "zh-Hans": {
+          "title": "把每个奇数和前一个偶数配对",
+          "steps": [
+            "先留下开头的1。其余项配成(3 − 2)、(5 − 4)、…、(2019 − 2018)，每对都等于1。",
+            "从2到2018有1009个偶数，所以有1009对。加上开头的1，结果是1010。"
+          ],
+          "check": "哪一项没有参与配对？"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "C",
+      "result": "80",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/6",
+      "versions": {
+        "ko": {
+          "title": "같은 거리에서 걸리는 시간 비교하기",
+          "steps": [
+            "해안도로에서 10마일을 가는 데 30분이 걸렸어. 고속도로에서는 속력이 3배이므로 같은 10마일에 10분 걸려.",
+            "고속도로에서 50마일을 가는 데 50분이 걸려. 해안도로에서의 30분을 더하면 전체는 80분이야."
+          ],
+          "check": "속력이 3배일 때 같은 거리에 걸리는 시간이 왜 1/3일까?"
+        },
+        "en": {
+          "title": "Compare the times for the same distance",
+          "steps": [
+            "Ten miles on the coastal road take thirty minutes. At three times that speed, ten highway miles take ten minutes.",
+            "Fifty highway miles take fifty minutes. Adding the thirty coastal minutes gives a total of eighty."
+          ],
+          "check": "Why does tripling speed cut the time for a fixed distance to one third?"
+        },
+        "zh-Hans": {
+          "title": "比较相同路程所需的时间",
+          "steps": [
+            "海滨道路的10英里用了30分钟。高速公路上的速度是它的3倍，所以同样10英里用10分钟。",
+            "高速公路上的50英里用50分钟。加上海滨道路的30分钟，全程用时80分钟。"
+          ],
+          "check": "路程相同时，速度变成3倍为什么用时变成1/3？"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "B",
+      "result": "3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/7",
+      "versions": {
+        "ko": {
+          "title": "9의 배수 조건으로 빈 자리 숫자 찾기",
+          "steps": [
+            "9로 나누어떨어지려면 각 자리 숫자의 합 11 + U가 9의 배수여야 해. U는 한 자리 숫자라 18만 가능하므로 U = 7이야.",
+            "20187을 8로 나누면 8 × 2523 + 3이므로 나머지는 3이야."
+          ],
+          "check": "천의 자리 이상을 뺀 뒤 마지막 세 자리만으로도 8의 나머지를 알 수 있을까?"
+        },
+        "en": {
+          "title": "Find the missing digit from divisibility by nine",
+          "steps": [
+            "The digit sum is 11 + U and must be divisible by nine. Since U is a digit, the only possible sum is 18, so U is 7.",
+            "The number 20187 equals 8 × 2523 + 3. Its remainder on division by eight is three."
+          ],
+          "check": "Could the last three digits alone determine the remainder modulo eight?"
+        },
+        "zh-Hans": {
+          "title": "用9的整除条件求未知数字",
+          "steps": [
+            "各位数字和为11 + U，必须是9的倍数。U是一位数字，所以这个和只能是18，得到U = 7。",
+            "20187 = 8 × 2523 + 3，所以除以8的余数是3。"
+          ],
+          "check": "只用最后三位数字，能确定除以8的余数吗？"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "C",
+      "result": "4.36",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/8",
+      "versions": {
+        "ko": {
+          "title": "막대그래프의 인원수를 곱해 운동 일수의 합 구하기",
+          "steps": [
+            "각 막대의 높이를 더하면 학생은 1 + 3 + 2 + 6 + 8 + 3 + 2 = 25명이야.",
+            "운동한 날 수에 그만큼 운동한 학생 수를 곱해 더하면 1 × 1 + 2 × 3 + 3 × 2 + 4 × 6 + 5 × 8 + 6 × 3 + 7 × 2 = 109일이야. 25명으로 나누면 평균은 4.36일이야."
+          ],
+          "check": "막대 하나가 나타내는 두 가지 값은 무엇일까?"
+        },
+        "en": {
+          "title": "Use the bar heights to weight the days",
+          "steps": [
+            "Adding the bar heights gives 25 students in total.",
+            "Multiply each number of days by its frequency, then add. This gives 109 reported days. Dividing by 25 gives a mean of 4.36 days."
+          ],
+          "check": "What do a bar’s horizontal position and its height each represent?"
+        },
+        "zh-Hans": {
+          "title": "用柱高对运动天数加权",
+          "steps": [
+            "把各柱对应的人数相加，全班共有25人。",
+            "每种运动天数乘相应人数，再求和，得到109天。除以25，平均运动天数为4.36。"
+          ],
+          "check": "柱子的横坐标和柱高各表示什么？"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "B",
+      "result": "87",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/9",
+      "versions": {
+        "ko": {
+          "title": "테두리와 안쪽에 필요한 타일 나눠 세기",
+          "steps": [
+            "한 칸 폭으로 테두리를 두르면 안쪽은 10피트 × 14피트가 돼. 테두리 넓이는 12 × 16 − 10 × 14 = 52제곱피트라 한 변이 1피트인 타일 52장이 필요해.",
+            "안쪽 타일의 넓이는 한 장당 4제곱피트야. 140 ÷ 4 = 35장을 써서 전체는 52 + 35 = 87장이야."
+          ],
+          "check": "테두리를 두르면 가로와 세로가 각각 왜 2피트씩 줄어들까?"
+        },
+        "en": {
+          "title": "Count border tiles and interior tiles separately",
+          "steps": [
+            "A one-foot border leaves an inner rectangle of 10 by 14 feet. The border area is 192 − 140 = 52 square feet, so it takes 52 small tiles.",
+            "The larger tiles cover four square feet each. The interior needs 140 ÷ 4 = 35 of them, giving 52 + 35 = 87 tiles."
+          ],
+          "check": "Why does a one-foot border reduce each inside dimension by two feet?"
+        },
+        "zh-Hans": {
+          "title": "分别计算边框和内部的地砖",
+          "steps": [
+            "铺一英尺宽的边框后，内部为10英尺 × 14英尺。边框面积为192 − 140 = 52平方英尺，需要52块小方砖。",
+            "每块大方砖盖4平方英尺，内部需要140 ÷ 4 = 35块。所以共52 + 35 = 87块。"
+          ],
+          "check": "为什么铺了一英尺宽的边框后，内部的长和宽各少了2英尺？"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "C",
+      "result": "12/7",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/10",
+      "versions": {
+        "ko": {
+          "title": "역수의 평균에서 다시 역수 구하기",
+          "steps": [
+            "1, 2, 4의 역수는 1, 1/2, 1/4이야. 합은 7/4이고 세 수의 평균은 7/12야.",
+            "조화평균은 이 평균의 역수이므로 12/7이야."
+          ],
+          "check": "원래 세 수의 산술평균과 조화평균을 계산하는 순서는 어떻게 다를까?"
+        },
+        "en": {
+          "title": "Take the reciprocal of the mean of the reciprocals",
+          "steps": [
+            "The reciprocals of 1, 2 and 4 are 1, 1/2 and 1/4. Their sum is 7/4, so their mean is 7/12.",
+            "The harmonic mean is the reciprocal of that mean, or 12/7."
+          ],
+          "check": "How do the steps differ from calculating the ordinary arithmetic mean?"
+        },
+        "zh-Hans": {
+          "title": "对倒数的平均数再取倒数",
+          "steps": [
+            "1、2、4的倒数分别为1、1/2、1/4。其和为7/4，所以平均数为7/12。",
+            "调和平均数是这个平均数的倒数，因此为12/7。"
+          ],
+          "check": "这和计算算术平均数的步骤有何不同？"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "C",
+      "result": "7/15",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/11",
+      "versions": {
+        "ko": {
+          "title": "이웃하는 자리 쌍 세기",
+          "steps": [
+            "두 사람의 순서를 구분하지 않고 여섯 자리 중 두 자리를 고르면 6 × 5 ÷ 2 = 15쌍이야.",
+            "가로로 이웃한 쌍은 두 줄에 2쌍씩이고, 세로는 열마다 1쌍씩이야. 확률은 (4 + 3) ÷ 15 = 7/15야."
+          ],
+          "check": "대각선 위치를 이웃한 쌍에 넣어도 될까?"
+        },
+        "en": {
+          "title": "Count the adjacent seat pairs",
+          "steps": [
+            "Ignore which of the two students takes which seat. Choosing two from six gives 6 × 5 ÷ 2 = 15 equally likely pairs.",
+            "Each row has two adjacent pairs, and each of the three columns has one. The probability is seven out of fifteen, or 7/15."
+          ],
+          "check": "Why are diagonal pairs excluded?"
+        },
+        "zh-Hans": {
+          "title": "数相邻的座位对",
+          "steps": [
+            "不区分两人各坐哪一个，从6个位置选2个，共6 × 5 ÷ 2 = 15对。",
+            "每行有2对横向相邻座位，两行共4对；三列共3对竖向相邻座位，因此概率为7/15。"
+          ],
+          "check": "为什么斜对角的两个座位不算相邻？"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "B",
+      "result": "6:00",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/12",
+      "versions": {
+        "ko": {
+          "title": "자동차 시계와 실제 경과 시간 비교하기",
+          "steps": [
+            "실제 30분 동안 자동차 시계는 35분 갔어. 따라서 시계에 표시된 경과 시간과 실제 경과 시간의 비는 35 : 30 = 7 : 6이야.",
+            "정오 이후 자동차 시계에 7시간이 지났다면 실제로는 6시간이 지난 오후 6시야."
+          ],
+          "check": "시계가 5분 빠르다는 것을 하루 종일 그대로 적용할 수 있을까?"
+        },
+        "en": {
+          "title": "Compare elapsed clock time with elapsed real time",
+          "steps": [
+            "The car clock advances 35 minutes in 30 actual minutes. The ratio of its reading change to real elapsed time is 35 : 30 = 7 : 6.",
+            "Seven indicated hours after noon correspond to six real hours, giving 6:00 p.m."
+          ],
+          "check": "Why is the gap between the clocks not always five minutes?"
+        },
+        "zh-Hans": {
+          "title": "比较汽车时钟与实际经过的时间",
+          "steps": [
+            "实际经过30分钟时，汽车时钟走了35分钟。因此显示的经过时间与实际经过时间之比为35 : 30 = 7 : 6。",
+            "汽车时钟显示正午后过了7小时，实际只过了6小时，所以是下午6时。"
+          ],
+          "check": "为什么两个时钟的时间差不总是5分钟？"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "A",
+      "result": "4",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/13",
+      "versions": {
+        "ko": {
+          "title": "평균보다 낮은 점수의 부족분 채우기",
+          "steps": [
+            "마지막 점수가 처음 네 점수보다 높으므로 처음 네 점수는 각각 평균 82보다 낮아. 그 점수를 82보다 k점 낮다고 놓으면, 마지막은 82 + 4k점이어야 해.",
+            "마지막 점수가 100 이하이고 k는 양의 정수이므로 k는 1, 2, 3, 4만 가능해. 마지막 점수는 86, 90, 94, 98로 네 가지야."
+          ],
+          "check": "첫 네 시험이 각각 77점이면 마지막에 필요한 점수는 몇 점일까?"
+        },
+        "en": {
+          "title": "Make up the four equal shortfalls",
+          "steps": [
+            "Since the last score is higher than the first four, their common score is below the mean of 82. Being k points below on each requires the final score to be 82 + 4k.",
+            "The final score cannot exceed 100, and k is a positive integer. The four possibilities give final scores of 86, 90, 94 and 98."
+          ],
+          "check": "What final score would be needed if the first four were all 77?"
+        },
+        "zh-Hans": {
+          "title": "用最后一次补足前四次少的分数",
+          "steps": [
+            "末次分数高于前四次，因此前四次的相同分数低于平均分82。若每次少k分，末次就要得82 + 4k分。",
+            "末次最多100分，k为正整数，所以k只能是1、2、3、4。末次得分有86、90、94、98四种。"
+          ],
+          "check": "若前四次都是77分，最后一次需要多少分？"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "D",
+      "result": "18",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/14",
+      "versions": {
+        "ko": {
+          "title": "큰 자리 숫자부터 약수 고르기",
+          "steps": [
+            "각 자리 숫자는 120의 약수여야 해. 9는 약수가 아니고 8은 약수야. 8을 쓰고 남은 곱 15는 5 × 3 × 1 × 1로 채울 수 있어.",
+            "15의 한 자리 약수 중 가장 큰 것이 5야. 그 뒤의 곱 3은 3, 1, 1로 채우면 가장 큰 수 85311을 얻어. 각 자리 숫자의 합은 18이야."
+          ],
+          "check": "왜 8 다음에 6이나 7을 쓸 수 없을까?"
+        },
+        "en": {
+          "title": "Choose the largest possible digit at each place",
+          "steps": [
+            "Every digit divides 120. Nine does not, whereas eight does and leaves a product of 15 that can be formed by 5 × 3 × 1 × 1.",
+            "The largest single-digit divisor of the remaining 15 is five. Taking three next and filling with ones gives 85311, whose digits sum to 18."
+          ],
+          "check": "Why cannot a six or seven follow the eight?"
+        },
+        "zh-Hans": {
+          "title": "从高位开始选择最大的可行因数",
+          "steps": [
+            "每一位数字都必须是120的因数。9不是，8是；选8后剩下的乘积15可以写成5 × 3 × 1 × 1。",
+            "15的最大一位数因数是5。再取3，最后两位填1，得到最大数85311，其各位数字之和为18。"
+          ],
+          "check": "为什么8后面不能接6或7？"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "D",
+      "result": "1",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/15",
+      "versions": {
+        "ko": {
+          "title": "반지름 비를 넓이 비로 바꾸기",
+          "steps": [
+            "큰 원의 반지름은 작은 원 지름과 같아서 작은 원의 반지름의 2배야. 그러므로 큰 원의 넓이는 작은 원 하나의 4배야.",
+            "작은 원 두 개의 넓이가 합해 1이므로 큰 원의 넓이는 2야. 작은 원을 빼고 남은 색칠한 넓이는 2 − 1 = 1이야."
+          ],
+          "check": "큰 원의 반지름이 작은 원 반지름의 3배라면 넓이는 몇 배일까?"
+        },
+        "en": {
+          "title": "Convert a radius ratio into an area ratio",
+          "steps": [
+            "The large radius equals a small diameter, so it is twice a small radius. Therefore the large disk has four times the area of one small disk.",
+            "The two small disks together occupy one square unit. The large disk has area two, and subtracting those disks gives shaded area one."
+          ],
+          "check": "If the radius ratio were three instead of two, what would the area ratio be?"
+        },
+        "zh-Hans": {
+          "title": "由半径比求面积比",
+          "steps": [
+            "大圆的半径等于小圆的直径，所以是小圆半径的2倍。大圆面积因此是一个小圆的4倍。",
+            "两个小圆共占1平方单位，大圆面积是2。减去两小圆，阴影面积是2 − 1 = 1。"
+          ],
+          "check": "若半径比为3，面积比是多少？"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "C",
+      "result": "5760",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/16",
+      "versions": {
+        "ko": {
+          "title": "같이 놓아야 하는 책을 묶음으로 세기",
+          "steps": [
+            "아랍어 책 두 권을 한 묶음, 스페인어 네 권을 한 묶음으로 보면 독일어 책 세 권과 합해 다섯 개를 배열해. 배열은 5! = 120가지야.",
+            "묶음 안에서도 책은 서로 달라. 아랍어 묶음의 순서는 2가지, 스페인어 묶음은 4! = 24가지여서 120 × 2 × 24 = 5760가지야."
+          ],
+          "check": "독일어 책 세 권은 왜 한 묶음으로 놓지 않아도 될까?"
+        },
+        "en": {
+          "title": "Treat the required neighbouring books as blocks",
+          "steps": [
+            "Group the Arabic books into one block and the Spanish books into another. With the three individual German books, arrange five objects in 5! = 120 ways.",
+            "The two Arabic books can be ordered in two ways and the four Spanish books in 4! = 24 ways. Thus there are 120 × 2 × 24 = 5760 arrangements."
+          ],
+          "check": "Why are the German books still three separate objects?"
+        },
+        "zh-Hans": {
+          "title": "把必须放在一起的书当作整体",
+          "steps": [
+            "两本阿拉伯语书作一组，四本西班牙语书作另一组。加上三本各自独立的德语书，共5个对象，有5! = 120种排列。",
+            "每组内部的书仍各不相同。两组内部各有2和4! = 24种排列，故总数为120 × 2 × 24 = 5760。"
+          ],
+          "check": "为什么三本德语书可以分开排列？"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "A",
+      "result": "704",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/17",
+      "versions": {
+        "ko": {
+          "title": "같은 시간에 움직인 거리의 비 구하기",
+          "steps": [
+            "두 사람이 같은 시간 동안 움직이고 엘라의 속력이 5배이므로 벨라와 엘라의 거리 비는 1 : 5야. 벨라는 전체의 1/6인 1760피트를 걸어.",
+            "한 걸음에 2.5피트를 가므로 걸음 수는 1760 ÷ 2.5 = 704야."
+          ],
+          "check": "벨라가 한 걸음 갈 때 엘라는 몇 피트를 갈까?"
+        },
+        "en": {
+          "title": "Use the distance ratio over the same time",
+          "steps": [
+            "Ella travels five times as far in the same time, so Bella covers one sixth of the 10560 feet, or 1760 feet.",
+            "At 2.5 feet per step, the number of steps is 1760 ÷ 2.5 = 704."
+          ],
+          "check": "How far does Ella travel during one of Bella’s steps?"
+        },
+        "zh-Hans": {
+          "title": "用相同时间内的路程比",
+          "steps": [
+            "相遇前运动时间相同，埃拉的速度是贝拉的5倍，所以路程比为1 : 5。贝拉走了全程10560英尺的1/6，即1760英尺。",
+            "贝拉每步走2.5英尺，因此走了1760 ÷ 2.5 = 704步。"
+          ],
+          "check": "贝拉走一步时，埃拉行进多少英尺？"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "E",
+      "result": "42",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/18",
+      "versions": {
+        "ko": {
+          "title": "소인수의 지수를 골라 약수 만들기",
+          "steps": [
+            "23232를 소인수분해하면 2⁶ × 3 × 11²야. 약수에서 2의 지수는 0부터 6까지, 3의 지수는 0 또는 1, 11의 지수는 0부터 2까지 가능해.",
+            "세 지수를 독립적으로 고르므로 양의 약수는 7 × 2 × 3 = 42개야."
+          ],
+          "check": "세 소인수의 지수가 모두 0인 경우도 약수에 포함될까?"
+        },
+        "en": {
+          "title": "Count the allowed exponents in a divisor",
+          "steps": [
+            "The prime factorisation is 2⁶ × 3 × 11². For a divisor, the exponent of 2 has seven choices, the exponent of 3 has two, and the exponent of 11 has three.",
+            "The choices are independent and determine a unique divisor, giving 7 × 2 × 3 = 42 positive divisors."
+          ],
+          "check": "Does choosing zero for all three exponents give a valid divisor?"
+        },
+        "zh-Hans": {
+          "title": "按可选指数计算因数个数",
+          "steps": [
+            "将23232分解为2⁶ × 3 × 11²。一个因数中，2的指数有7种，3的指数有2种，11的指数有3种。",
+            "三个指数可以独立选择，且每个组合确定一个因数，因此有7 × 2 × 3 = 42个正因数。"
+          ],
+          "check": "三个指数全选0时，是否也得到一个因数？"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "C",
+      "result": "8",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/19",
+      "versions": {
+        "ko": {
+          "title": "피라미드의 기호를 곱셈으로 바꾸기",
+          "steps": [
+            "기호 +를 1, −를 −1로 보면 윗칸은 바로 아래 두 수의 곱이야. 아랫줄이 a, b, c, d이면 위로 ab, bc, cd가 되고 그다음은 ac, bd가 돼.",
+            "맨 위는 abcd야. 음수가 0개 또는 4개인 두 경우와 음수 자리를 네 자리 중 두 개 고르는 여섯 경우를 합하면 8가지야."
+          ],
+          "check": "가운데의 b와 c가 각각 제곱되면 왜 없어지는 것처럼 보일까?"
+        },
+        "en": {
+          "title": "Model the signs as multiplication",
+          "steps": [
+            "Use 1 for plus and −1 for minus. Each cell is the product of the two below it. From a, b, c, d, the next row is ab, bc, cd and the row after is ac, bd.",
+            "The top is abcd. It is positive with zero, two or four negative entries. The counts are one, six and one respectively, giving eight."
+          ],
+          "check": "Why do the repeated factors b and c in the middle row contribute only a factor of one?"
+        },
+        "zh-Hans": {
+          "title": "把符号规则写成乘法",
+          "steps": [
+            "用1表示正号，用−1表示负号。上格是下方两格的积。底行是a、b、c、d时，往上两层分别为ab、bc、cd和ac、bd。",
+            "顶格等于abcd。负号有0、2或4个时乘积为正，分别有1、6、1种，共8种。"
+          ],
+          "check": "重复出现的b和c相乘时，为什么只贡献因数1？"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "A",
+      "result": "4/9",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/20",
+      "versions": {
+        "ko": {
+          "title": "닮은 삼각형 두 개의 넓이 빼기",
+          "steps": [
+            "평행선 때문에 AED와 EBF는 ABC와 닮았어. 밑변의 길이 AE, EB, AB는 1 : 2 : 3이야.",
+            "따라서 세 넓이는 1 : 4 : 9야. ABC에서 두 작은 삼각형을 빼면 사각형 CDEF는 전체의 (9 − 1 − 4) ÷ 9 = 4/9야."
+          ],
+          "check": "길이의 비 1 : 2가 넓이의 비에서는 왜 1 : 4가 될까?"
+        },
+        "en": {
+          "title": "Subtract the two similar triangles",
+          "steps": [
+            "The parallel lines make AED and EBF similar to ABC. The corresponding lengths AE, EB and AB are in the ratio 1 : 2 : 3.",
+            "Their areas are therefore in the ratio 1 : 4 : 9. Subtract the two small triangles from ABC to find that CDEF occupies 4/9 of the whole."
+          ],
+          "check": "Why does a length ratio of 1 : 2 give an area ratio of 1 : 4?"
+        },
+        "zh-Hans": {
+          "title": "减去两个相似三角形的面积",
+          "steps": [
+            "由平行线可知三角形AED、EBF都与ABC相似。对应边AE、EB、AB的长度比是1 : 2 : 3。",
+            "面积比为1 : 4 : 9。从ABC减去两个小三角形，CDEF占整体的(9 − 1 − 4) ÷ 9 = 4/9。"
+          ],
+          "check": "边长比为1 : 2时，为什么面积比为1 : 4？"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "E",
+      "result": "5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/21",
+      "versions": {
+        "ko": {
+          "title": "세 나머지 모두에서 4를 더해 공배수 만들기",
+          "steps": [
+            "나머지 2, 5, 7은 나누는 수 6, 9, 11보다 각각 4씩 작아. 따라서 원래 수 n에 4를 더하면 6, 9, 11 모두로 나누어떨어져.",
+            "최소공배수는 198이야. n이 세 자리이면 n + 4는 104부터 1003까지여서 198의 1배부터 5배까지만 가능해. 따라서 다섯 개야."
+          ],
+          "check": "198에 4를 빼 얻은 194의 세 나머지를 직접 확인해 볼까?"
+        },
+        "en": {
+          "title": "Add four to obtain a common multiple",
+          "steps": [
+            "Each remainder is four less than its divisor: 2 is four less than 6, 5 than 9, and 7 than 11. Thus n + 4 is a common multiple.",
+            "The least common multiple is 198. Since n + 4 lies from 104 through 1003, the possible multiples are the first five positive multiples of 198. There are five solutions."
+          ],
+          "check": "Check the three remainders of 194 directly."
+        },
+        "zh-Hans": {
+          "title": "都加4后变成公倍数",
+          "steps": [
+            "余数2、5、7分别比除数6、9、11小4。所以n + 4能同时被6、9、11整除。",
+            "最小公倍数是198。n为三位数，n + 4在104到1003之间，只能是198的正整数倍中的前5个。因此有5个答案。"
+          ],
+          "check": "验证194分别除以6、9、11所得的余数。"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "B",
+      "result": "108",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/22",
+      "versions": {
+        "ko": {
+          "title": "정사각형의 절반에서 작은 삼각형 빼기",
+          "steps": [
+            "AB와 CE는 평행이고 길이의 비는 2 : 1이어서 삼각형 ABF와 CEF는 닮았어. F에서 AB까지의 높이는 F에서 CE까지의 높이의 2배야. 따라서 F에서 CE까지의 높이는 정사각형 변의 1/3이야.",
+            "CE는 한 변의 1/2이므로 CEF의 넓이는 전체의 1/12이야. 대각선 아래 삼각형 ADC에서 CEF를 빼면 사각형 AFED의 넓이는 전체의 5/12야.",
+            "45가 전체의 5/12이므로 정사각형의 넓이는 45 ÷ 5/12 = 108이야."
+          ],
+          "check": "F에서 위아래 두 평행한 변까지의 거리 합이 변의 길이와 같은 까닭은 무엇일까?"
+        },
+        "en": {
+          "title": "Subtract a small triangle from half the square",
+          "steps": [
+            "Parallel bases AB and CE have lengths in the ratio 2 : 1, making triangles ABF and CEF similar. Their altitudes from F are also in the ratio 2 : 1, so the distance from F to CE is one third of a square side.",
+            "The base CE is half a square side. Triangle CEF therefore has area one twelfth of the square. Subtract it from triangle ADC, half the square, to find that AFED occupies five twelfths.",
+            "Because five twelfths of the full area equals 45, the square’s area is 108."
+          ],
+          "check": "Why do the distances from F to the two parallel bases add to one side length?"
+        },
+        "zh-Hans": {
+          "title": "从半个正方形减去小三角形",
+          "steps": [
+            "AB与CE平行，长度比为2 : 1，所以三角形ABF与CEF相似。从F到两条底的高之比也是2 : 1，因此到CE的高是正方形边长的1/3。",
+            "CE是边长的一半，所以CEF占正方形面积的1/12。从半个正方形ADC中减去CEF，AFED占整体的5/12。",
+            "整体的5/12等于45，所以正方形的面积为108。"
+          ],
+          "check": "为什么从F到上下两条平行边的距离和等于正方形边长？"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "D",
+      "result": "5/7",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/23",
+      "versions": {
+        "ko": {
+          "title": "팔각형의 변을 기준으로 세고 중복 빼기",
+          "steps": [
+            "팔각형의 한 변을 고정하면 다른 꼭짓점 6개 중 하나를 골라 삼각형을 만들 수 있어. 여덟 변에 대해 8 × 6 = 48번 세게 돼.",
+            "팔각형의 이웃한 두 변을 모두 포함하는 삼각형은 두 번 세었어. 연속한 세 꼭짓점은 여덟 묶음이므로 48 − 8 = 40가지야.",
+            "세 꼭짓점을 고르는 전체 경우는 8 × 7 × 6 ÷ 6 = 56가지야. 확률은 40/56 = 5/7이야."
+          ],
+          "check": "팔각형의 세 변이 한 삼각형의 세 변이 될 수 있을까?"
+        },
+        "en": {
+          "title": "Count by octagon edges and remove duplicates",
+          "steps": [
+            "Fix one octagon edge. Each of the other six vertices completes a triangle. The eight edges give 48 counts before correcting for double counting.",
+            "A triangle made of three consecutive vertices uses two octagon edges and is counted twice. There are eight such triangles, so the distinct favourable count is 40.",
+            "There are 56 ways to choose three vertices from eight. The probability is 40/56 = 5/7."
+          ],
+          "check": "Can a triangle use three edges of the octagon?"
+        },
+        "zh-Hans": {
+          "title": "按八边形的边计数并减去重复",
+          "steps": [
+            "固定八边形的一条边，另6个顶点各可组成一个三角形。8条边共计8 × 6 = 48次。",
+            "三个连续顶点组成的三角形用到八边形的两条边，因此被重复数了一次。这种三角形有8个，故符合条件的有40个。",
+            "从8个顶点选3个共有56种，所求概率是40/56 = 5/7。"
+          ],
+          "check": "一个三角形能同时使用八边形的三条边吗？"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "C",
+      "result": "3/2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/24",
+      "versions": {
+        "ko": {
+          "title": "단면 마름모의 두 대각선으로 넓이 구하기",
+          "steps": [
+            "정육면체의 모서리 길이를 s라 하자. 마름모 EJCI의 대각선 JI는 정사각형 면의 대각선과 같은 길이 s√2이고, EC는 정육면체의 대각선이어서 s√3이야.",
+            "단면의 넓이는 두 대각선의 곱의 절반인 s²√6 ÷ 2야. 한 면의 넓이 s²로 나눈 R은 √6 ÷ 2이며, 문제에서 묻는 R²은 3/2야."
+          ],
+          "check": "모서리 길이를 2배로 하면 단면과 한 면의 넓이 비 R은 어떻게 변할까?"
+        },
+        "en": {
+          "title": "Use the two diagonals of the rhombus cross-section",
+          "steps": [
+            "Let the cube edge be s. Diagonal JI is as long as a face diagonal, s√2, while EC is a body diagonal of length s√3.",
+            "Half their product gives cross-section area s²√6 ÷ 2. Dividing by the face area s² gives R = √6 ÷ 2, so the requested R² is 3/2."
+          ],
+          "check": "Does doubling the cube edge change R?"
+        },
+        "zh-Hans": {
+          "title": "利用截面菱形的两条对角线",
+          "steps": [
+            "设正方体的棱长为s。菱形EJCI的对角线JI与面对角线等长，为s√2。EC是体对角线，长s√3。",
+            "截面积为两条对角线乘积的一半，即s²√6 ÷ 2。除以一个面的面积s²，得到R = √6 ÷ 2，所以R² = 3/2。"
+          ],
+          "check": "棱长加倍后，面积比R会改变吗？"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "E",
+      "result": "58",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2018/problem/25",
+      "versions": {
+        "ko": {
+          "title": "범위 안의 첫 세제곱수와 끝 세제곱수 찾기",
+          "steps": [
+            "아래 끝 2⁸ + 1은 257이야. 6³ = 216 < 257 < 7³ = 343이므로 범위에 처음 들어오는 세제곱수는 7³이야.",
+            "2¹⁸ = (2⁶)³ = 64³이므로 위 끝은 64³보다 1 커. 다음 세제곱수 65³은 범위를 넘어서, 7부터 64까지 모두 64 − 7 + 1 = 58개야."
+          ],
+          "check": "64 − 7만 계산하면 어떤 항 하나를 빠뜨리게 될까?"
+        },
+        "en": {
+          "title": "Find the first and last cubes in the interval",
+          "steps": [
+            "The lower bound is 2⁸ + 1 = 257. This lies between 6³ and 7³, so the first cube in the interval is 7³.",
+            "Since 2¹⁸ equals 64³, the upper bound is one above that cube and below 65³. Counting the bases from 7 through 64 inclusive gives 58 cubes."
+          ],
+          "check": "Why must you add one to the difference between 64 and 7?"
+        },
+        "zh-Hans": {
+          "title": "找出区间内最小和最大的立方数",
+          "steps": [
+            "下界2⁸ + 1 = 257介于6³和7³之间，所以最小的合格立方数是7³。",
+            "2¹⁸ = 64³，所以上界比64³大1，比65³小。底数从7到64，两端都算，共64 − 7 + 1 = 58个。"
+          ],
+          "check": "为什么直接算64 − 7会少算一个？"
+        }
+      }
+    }
+  ]
+}

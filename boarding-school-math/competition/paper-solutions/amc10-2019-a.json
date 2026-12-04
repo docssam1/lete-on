@@ -1,0 +1,887 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc10",
+    "year": 2019,
+    "form": "A"
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "C",
+      "result": "2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/1",
+      "versions": {
+        "ko": {
+          "title": "거듭제곱의 괄호를 안쪽부터 계산하기",
+          "steps": [
+            "첫 항은 지수 안의 1⁹ = 1부터 계산해. 그러면 0¹ = 0이므로 첫 항은 2⁰ = 1이야.",
+            "둘째 항은 밑의 2⁰ = 1부터 계산해. 그 뒤 일제곱과 아홉제곱을 해도 1이므로 합은 2야."
+          ],
+          "check": "두 항에서 밑이 2인 거듭제곱의 지수가 각각 왜 0인지 설명해 봐."
+        },
+        "en": {
+          "title": "Evaluate the nested powers from the innermost brackets",
+          "steps": [
+            "For the first term, 1⁹ = 1 and then 0¹ = 0. The term is therefore 2⁰ = 1.",
+            "For the second term start with 2⁰ = 1. Raising 1 to the first power and then the ninth power still gives 1, so the sum is 2."
+          ],
+          "check": "Identify where each exponent of zero is used."
+        },
+        "zh-Hans": {
+          "title": "从最内层的括号开始算乘方",
+          "steps": [
+            "第一项先算 1⁹ = 1，再算 0¹ = 0，所以这一项为 2⁰ = 1。",
+            "第二项从 2⁰ = 1 开始，再求一次方和九次方，仍然为1。两项相加得2。"
+          ],
+          "check": "指出两项中各在什么地方用到了零次方。"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "A",
+      "result": "0",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/2",
+      "versions": {
+        "ko": {
+          "title": "계승이 1000의 배수인지 확인하기",
+          "steps": [
+            "15!에는 5, 10, 15가 있어 소인수 5가 적어도 세 개야. 2의 인수도 적어도 세 개 있어 1000 = 2³ × 5³으로 나누어떨어져.",
+            "20!은 15!의 배수이므로 역시 1000의 배수야. 두 수의 차도 1000의 배수여서 백의 자리 숫자는 0이야."
+          ],
+          "check": "15!에서 1000을 이루는 데 필요한 2와 5를 각각 표시해 봐."
+        },
+        "en": {
+          "title": "Check divisibility by 1000",
+          "steps": [
+            "The factors 5, 10 and 15 in 15! contribute at least three copies of 5. There are also at least three factors of 2, so 15! is divisible by 1000 = 2³ × 5³.",
+            "Since 20! is a multiple of 15!, their difference is a multiple of 1000. Its hundreds digit is 0."
+          ],
+          "check": "Identify three copies of both prime factors in 15!."
+        },
+        "zh-Hans": {
+          "title": "判断阶乘能否被1000整除",
+          "steps": [
+            "15! 的因数5、10、15提供了至少三个质因数5，也有至少三个质因数2，所以 15! 能被 1000 = 2³ × 5³ 整除。",
+            "20! 是 15! 的倍数，两数的差也是1000的倍数，因此百位数字是0。"
+          ],
+          "check": "在 15! 中分别找出组成1000所需的三个2和三个5。"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "D",
+      "result": "12",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/3",
+      "versions": {
+        "ko": {
+          "title": "지난해와 올해의 나이를 같은 문자로 나타내기",
+          "steps": [
+            "지난해 보니타의 나이를 b세라고 하면 아나는 5b세였어. 올해는 각각 b + 1세와 5b + 1세야.",
+            "올해 나이 관계에 따라 (b + 1)² = 5b + 1이므로 b(b − 3) = 0이야.",
+            "출생 연도가 서로 다르므로 두 나이가 같은 b = 0은 제외해. b = 3일 때 지난해의 나이 차는 15 − 3 = 12세야."
+          ],
+          "check": "올해 나이 4세와 16세가 처음 조건을 만족하는지 확인해 봐."
+        },
+        "en": {
+          "title": "Use one variable for the ages in both years",
+          "steps": [
+            "Let Bonita’s age last year be b. Ana was 5b. This year their ages are b + 1 and 5b + 1.",
+            "The square condition gives (b + 1)² = 5b + 1, which simplifies to b(b − 3) = 0.",
+            "They were born in different years, so exclude b = 0, which would give equal ages. With b = 3 the age difference is 15 − 3 = 12 years."
+          ],
+          "check": "Check that this year’s ages 4 and 16 satisfy the condition."
+        },
+        "zh-Hans": {
+          "title": "用同一个未知数表示两年的年龄",
+          "steps": [
+            "设博妮塔去年 b 岁，安娜去年 5b 岁。今年两人的年龄分别为 b + 1 和 5b + 1。",
+            "按今年的年龄条件列出 (b + 1)² = 5b + 1，化简为 b(b − 3) = 0。",
+            "两人出生年份不同，所以排除年龄相同的 b = 0。当 b = 3 时，年龄差为 15 − 3 = 12 岁。"
+          ],
+          "check": "核对今年的4岁和16岁是否满足题意。"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "B",
+      "result": "76",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/4",
+      "versions": {
+        "ko": {
+          "title": "어느 색도 15개가 되지 않는 최대 개수 구하기",
+          "steps": [
+            "빨강, 초록, 노랑은 각 14개까지 뽑을 수 있어. 파랑, 하양, 검정은 처음부터 15개보다 적으므로 각각 13, 11, 9개를 모두 뽑아도 돼.",
+            "이렇게 뽑으면 14 + 14 + 14 + 13 + 11 + 9 = 75개인데 어느 색도 15개가 되지 않아.",
+            "그보다 한 개 더 뽑으면 빨강, 초록, 노랑 중 하나는 15개 이상이 돼. 따라서 최소 76개가 필요해."
+          ],
+          "check": "75개로는 보장되지 않는다는 것을 색별 개수로 직접 보여 줘."
+        },
+        "en": {
+          "title": "Maximise the draw while no colour reaches fifteen",
+          "steps": [
+            "The red, green and yellow counts can reach 14 each. Blue, white and black have fewer than 15 to begin with, so all 13, 11 and 9 of these can be drawn.",
+            "This gives 14 + 14 + 14 + 13 + 11 + 9 = 75 draws without getting fifteen of any colour.",
+            "The next draw must bring red, green or yellow to at least 15. Thus 76 draws are necessary and sufficient."
+          ],
+          "check": "Give the six colour counts of a draw showing that 75 is insufficient."
+        },
+        "zh-Hans": {
+          "title": "求各种颜色都未达到15颗时最多能抽多少颗",
+          "steps": [
+            "红、绿、黄各最多抽14颗。蓝、白、黑原有数量都少于15颗，可以分别抽完13、11、9颗。",
+            "这样抽到 14 + 14 + 14 + 13 + 11 + 9 = 75 颗，但任何一种颜色都没有达到15颗。",
+            "再抽一颗，红、绿、黄必有一种达到至少15颗。因此至少要抽76颗。"
+          ],
+          "check": "用每种颜色的具体颗数说明为什么抽75颗不够。"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "D",
+      "result": "90",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/5",
+      "versions": {
+        "ko": {
+          "title": "연속한 정수의 개수와 양 끝 정수로 합 나타내기",
+          "steps": [
+            "연속한 정수가 k개이고 첫 수가 a일 때 합은 (k(2a + k − 1))/2야. 합이 45이면 k(2a + k − 1) = 90이야.",
+            "k는 90의 양의 약수라서 90을 넘을 수 없어.",
+            "k = 90을 넣으면 2a + 89 = 1에서 a = −44야. −44부터 45까지의 합은 45이므로 최댓값은 90이야."
+          ],
+          "check": "−44부터 44까지를 서로 반대인 수끼리 묶어 합을 확인해 봐."
+        },
+        "en": {
+          "title": "Use the sum of an arithmetic sequence of integers",
+          "steps": [
+            "If there are k consecutive integers starting at a, their sum is (k(2a + k − 1))/2. Setting this to 45 gives k(2a + k − 1) = 90.",
+            "The positive integer k divides 90, so k cannot exceed 90.",
+            "For k = 90, 2a + 89 = 1 gives a = −44. The 90 integers from −44 to 45 do sum to 45, so the maximum is 90."
+          ],
+          "check": "Check the sum by pairing each negative term from −44 to −1 with its positive opposite."
+        },
+        "zh-Hans": {
+          "title": "用连续整数的项数和首末项表示总和",
+          "steps": [
+            "设有 k 个连续整数，首项为 a，则和为 (k(2a + k − 1))/2。令和为45，得 k(2a + k − 1) = 90。",
+            "正整数 k 是90的因数，因此不会超过90。",
+            "当 k = 90 时，2a + 89 = 1，得 a = −44。−44 到45的90个整数之和确为45，所以最大值是90。"
+          ],
+          "check": "把 −44 到 −1 的各项与相反数配对，检查总和。"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "C",
+      "result": "3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/6",
+      "versions": {
+        "ko": {
+          "title": "외접원의 조건으로 사각형 분류하기",
+          "steps": [
+            "네 꼭짓점에서 같은 거리에 있는 점이 있다면 그 점을 중심으로 한 원 위에 네 꼭짓점이 있어. 한 원에 내접하는 사각형의 마주 보는 내각 합은 180°야.",
+            "마주 보는 각이 같은 평행사변형에서 이 조건이 성립하려면 각이 모두 직각이어야 해. 따라서 정사각형과 직사각형은 가능하고, 나머지 마름모와 평행사변형은 불가능해.",
+            "등변사다리꼴은 한 밑변에 붙은 두 내각이 같아. 평행한 밑변 사이 한 다리의 두 내각의 합이 180°이므로 마주 보는 내각도 그 합이 180°야. 따라서 등변사다리꼴까지 세 종류가 가능해."
+          ],
+          "check": "정사각형과 직사각형에서는 네 꼭짓점까지 같은 거리에 있는 점을 그림에 표시해 봐."
+        },
+        "en": {
+          "title": "Classify the quadrilaterals by the circumcircle condition",
+          "steps": [
+            "A point equidistant from all four vertices is the centre of a circle through them. The opposite angles of a cyclic quadrilateral add to 180°.",
+            "A parallelogram has equal opposite angles, so it satisfies this condition only if all angles are right angles. Squares and rectangles qualify, but the other rhombi and parallelograms listed do not.",
+            "In an isosceles trapezium, the angles along either base are equal. The angles at the ends of one leg add to 180° because the bases are parallel, so the opposite angles also add to 180°. This gives a third cyclic type."
+          ],
+          "check": "Mark the point equidistant from all vertices of a square or rectangle."
+        },
+        "zh-Hans": {
+          "title": "根据外接圆条件判断四边形",
+          "steps": [
+            "若某点到四个顶点的距离都相同，以这个点为圆心就能画一个经过四个顶点的圆。圆内接四边形的对角和为180°。",
+            "平行四边形的对角相等，若又互补，每个角就都是直角。因此正方形和长方形符合条件，其余所列的菱形和平行四边形不符合。",
+            "等腰梯形在同一底边上的两个角相等。两底平行，所以同一条腰两端的内角之和为180°，从而对角也互补。等腰梯形是第三种符合条件的图形。"
+          ],
+          "check": "找出正方形或长方形中与四个顶点等距的点，并在图上标出。"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "C",
+      "result": "6",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/7",
+      "versions": {
+        "ko": {
+          "title": "세 직선의 교점으로 삼각형 넓이 구하기",
+          "steps": [
+            "점 (2, 2)를 지나는 두 직선의 식은 y = (1/2)x + 1과 y = 2x − 2야. 두 식을 각각 x + y = 10에 대입하면 교점은 (6, 4), (4, 6)이야.",
+            "이 두 점 사이의 거리는 2√2야. (2, 2)에서 밑변에 내린 수선은 y = x 위에 있고 밑변과 (5, 5)에서 만나므로 높이는 3√2야.",
+            "따라서 넓이는 2√2 × 3√2 ÷ 2 = 6이야."
+          ],
+          "check": "꼭짓점 세 개를 좌표평면에 표시하고 수선의 발 (5, 5)를 확인해 봐."
+        },
+        "en": {
+          "title": "Find the triangle’s vertices and use base times height",
+          "steps": [
+            "The lines through (2, 2) are y = (1/2)x + 1 and y = 2x − 2. Substituting into x + y = 10 gives the intersections (6, 4) and (4, 6).",
+            "The distance between these points is 2√2. The perpendicular from (2, 2) to the base lies on y = x and meets the base at (5, 5), giving height 3√2.",
+            "The area is 2√2 × 3√2 ÷ 2 = 6."
+          ],
+          "check": "Plot the three vertices and verify the perpendicular foot at (5, 5)."
+        },
+        "zh-Hans": {
+          "title": "用三条直线的交点求三角形的面积",
+          "steps": [
+            "过 (2, 2) 的两条直线为 y = (1/2)x + 1 和 y = 2x − 2。分别代入 x + y = 10，得交点 (6, 4) 和 (4, 6)。",
+            "两点间距离是 2√2。从 (2, 2) 向底边作垂线，垂线在 y = x 上，与底边交于 (5, 5)，所以高为 3√2。",
+            "因此面积为 2√2 × 3√2 ÷ 2 = 6。"
+          ],
+          "check": "在坐标平面上标出三个顶点，并验证垂足是 (5, 5)。"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "C",
+      "result": "2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/8",
+      "versions": {
+        "ko": {
+          "title": "정사각형과 선분의 방향으로 합동변환 확인하기",
+          "steps": [
+            "같은 쪽 정사각형 두 개 사이의 한 주기만큼 ℓ과 평행하게 평행이동하면 무늬 전체가 포개져.",
+            "ℓ 위에서 가장 가까운 위쪽 정사각형과 아래쪽 정사각형의 밑변 중점 사이의 중점을 잡아 180° 회전하면 두 정사각형이 서로 바뀌고 붙은 선분도 포개져.",
+            "ℓ에 대칭이동하면 위아래는 바뀌지만 좌우 방향은 그대로야. ℓ에 수직인 축에 대하여 대칭이동하면 위아래는 그대로이고 좌우가 바뀌어. 두 경우 모두 정사각형에 붙은 선분의 방향이 맞지 않아. 가능한 변환은 두 종류야."
+          ],
+          "check": "위쪽 정사각형에 붙은 선분에 표시하고 네 변환에서 그 선분이 어디로 가는지 확인해 봐."
+        },
+        "en": {
+          "title": "Track both the squares and their attached segments",
+          "steps": [
+            "A translation parallel to ℓ by one period between successive upper squares maps the whole pattern onto itself.",
+            "The midpoint between the base midpoints of a nearest upper and lower square lies on ℓ. A half turn about it exchanges the squares and also matches the attached segments.",
+            "Reflection across ℓ switches above and below but preserves left and right. Reflection in a perpendicular line reverses left and right but preserves above and below. Neither matches the attachment directions, so two types work."
+          ],
+          "check": "Mark a segment attached to an upper square and track where each motion carries it."
+        },
+        "zh-Hans": {
+          "title": "同时追踪正方形与附着的线段",
+          "steps": [
+            "沿平行于 ℓ 的方向平移一个周期，上方相邻正方形之间的距离就是这个周期。整组图案会重合。",
+            "在最近的一对上下正方形中，取两条底边中点的中点。绕这个点旋转180°，上下正方形互换，附着的线段也重合。",
+            "关于 ℓ 反射会互换上下而不改变左右。关于垂直于 ℓ 的直线反射会互换左右而不改变上下。两种反射都使附着线段的方向对不上，所以符合要求的变换有两类。"
+          ],
+          "check": "标记上方某个正方形附着的线段，看四种变换分别把它移到哪里。"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "B",
+      "result": "996",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/9",
+      "versions": {
+        "ko": {
+          "title": "합과 곱의 공통 인수를 약분해 큰 값부터 확인하기",
+          "steps": [
+            "첫 n개 양의 정수의 합은 (n(n + 1))/2, 곱은 n!이야. 곱을 합으로 나눈 값은 (2(n − 1)!)/(n + 1)이야.",
+            "n = 999 또는 997이면 n + 1의 절반인 500 또는 499가 (n − 1)!의 인수야. n = 998일 때도 999 = 27 × 37이고 두 수가 997!에 각각 포함돼서 몫은 정수야.",
+            "n = 996이면 분모는 소수 997이야. 995!의 인수들과 2 중 997의 배수가 없으므로 몫은 정수가 아니야. 따라서 가장 큰 n은 996이야."
+          ],
+          "check": "997이 소수인지 31 이하의 소수만 확인하면 되는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Cancel the common factor and check the largest candidates",
+          "steps": [
+            "The sum is (n(n + 1))/2 and the product is n!. Their product-to-sum quotient is (2(n − 1)!)/(n + 1).",
+            "For n = 999 and n = 997, half the denominator is 500 and 499 respectively, present in (n − 1)!. For n = 998, the denominator 999 is 27 × 37, and both factors occur in 997!. These quotients are integers.",
+            "For n = 996, the denominator is the prime 997. Neither 2 nor any factor of 995! is divisible by 997, so this quotient is not an integer. The largest n is 996."
+          ],
+          "check": "Explain why prime trial divisors up to 31 suffice to check that 997 is prime."
+        },
+        "zh-Hans": {
+          "title": "约去公因数，从最大的候选数查起",
+          "steps": [
+            "前 n 个正整数的和为 (n(n + 1))/2，积为 n!。积除以和得到 (2(n − 1)!)/(n + 1)。",
+            "n = 999 或997时，分母的一半分别为500、499，都在 (n − 1)! 的因数中。n = 998 时，分母 999 = 27 × 37，两个因数也都在 997! 中。因此这些商都是整数。",
+            "n = 996 时，分母为质数997。2和 995! 的各因数都不被997整除，所以商不是整数。符合条件的最大 n 为996。"
+          ],
+          "check": "解释为什么验证997是质数时，只需检查不超过31的质数。"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "C",
+      "result": "26",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/10",
+      "versions": {
+        "ko": {
+          "title": "대각선이 내부 격자선을 지나는 횟수 세기",
+          "steps": [
+            "직사각형 한 모서리를 (0, 0), 반대 모서리를 (17, 10)으로 놓자. 대각선의 기울기는 10/17이야. 10과 17은 서로소이므로 대각선 위의 격자 꼭짓점은 양 끝점뿐이야.",
+            "내부의 세로 격자선 16개와 가로 격자선 9개를 각각 한 번씩 지나. 격자 꼭짓점에서 두 선을 동시에 지나지 않으므로 모두 25번 새 타일로 들어가.",
+            "처음 밟은 타일까지 포함하면 1 + 16 + 9 = 26장이야."
+          ],
+          "check": "가로와 세로가 6과 4라면 대각선이 내부 격자 꼭짓점을 지나는지 비교해 봐."
+        },
+        "en": {
+          "title": "Count interior grid-line crossings along the diagonal",
+          "steps": [
+            "Place the corners at (0, 0) and (17, 10). The slope is 10/17, and coprimality of 10 and 17 means no interior lattice vertex lies on the diagonal.",
+            "The path crosses 16 interior vertical grid lines and 9 interior horizontal grid lines. No two crossings coincide, so it enters a new tile 25 times.",
+            "Including the starting tile gives 1 + 16 + 9 = 26 tiles."
+          ],
+          "check": "Compare with the diagonal of a 6-by-4 grid, where an interior lattice vertex can lie on the path."
+        },
+        "zh-Hans": {
+          "title": "数对角线穿过内部格线的次数",
+          "steps": [
+            "把对角的两个顶点设为 (0, 0) 和 (17, 10)。对角线斜率为 10/17。10和17互质，所以对角线上没有内部格点。",
+            "对角线穿过16条内部竖线和9条内部横线。竖线和横线不会在同一次穿越中同时遇到，因此共进入新方格25次。",
+            "加上起始方格，共有 1 + 16 + 9 = 26 格。"
+          ],
+          "check": "与长6宽4的格子比较，看看它的对角线是否经过内部格点。"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "C",
+      "result": "37",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/11",
+      "versions": {
+        "ko": {
+          "title": "약수의 소인수 지수에서 제곱수와 세제곱수 세기",
+          "steps": [
+            "201 = 3 × 67이므로 201⁹의 약수는 3과 67의 지수를 각각 0부터 9까지 골라 만들 수 있어.",
+            "완전제곱수의 각 지수는 0, 2, 4, 6, 8 중 하나라서 25개야. 완전세제곱수의 각 지수는 0, 3, 6, 9 중 하나라서 16개야.",
+            "두 조건을 모두 만족하려면 각 지수가 6의 배수인 0 또는 6이어야 해. 겹치는 네 개를 한 번만 세면 25 + 16 − 4 = 37개야."
+          ],
+          "check": "완전제곱수이면서 완전세제곱수인 약수 네 개를 찾아 봐."
+        },
+        "en": {
+          "title": "Count square and cube divisors using their prime exponents",
+          "steps": [
+            "Since 201 = 3 × 67, a divisor of 201⁹ is determined by the exponents of 3 and 67, chosen independently from 0 through 9.",
+            "A square uses only exponents 0, 2, 4, 6 and 8, giving 25 divisors. A cube uses only 0, 3, 6 and 9, giving 16 divisors.",
+            "A divisor counted in both groups uses only 0 and 6 as exponents. Subtracting the four double-counted divisors gives 25 + 16 − 4 = 37."
+          ],
+          "check": "List the four divisors that are both squares and cubes."
+        },
+        "zh-Hans": {
+          "title": "根据质因数指数数出平方数和立方数",
+          "steps": [
+            "因为 201 = 3 × 67，201⁹ 的因数由3和67的指数决定，两者都能独立取0到9。",
+            "完全平方数的指数只能是0、2、4、6、8，有25个。完全立方数的指数只能是0、3、6、9，有16个。",
+            "同时满足两个条件时，每个指数只能取0或6。减去重复计算的4个，得 25 + 16 − 4 = 37。"
+          ],
+          "check": "列出既是完全平方数又是完全立方数的四个因数。"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "E",
+      "result": "d < μ < M",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/12",
+      "versions": {
+        "ko": {
+          "title": "최빈값의 중앙값, 평균, 전체 중앙값 비교하기",
+          "steps": [
+            "1일부터 28일까지는 각각 열두 번씩 나와 모두 최빈값이야. 이 28개 값의 가운데 두 수가 14와 15이므로 d = 14.5야.",
+            "전체 365개의 중앙값은 183번째 값이야. 15 이하가 180개이고 16 이하가 192개이므로 M = 16이야.",
+            "날짜 합은 12 × 406 + 11 × (29 + 30) + 7 × 31 = 5738이야. 5738을 365로 나누면 약 15.72이므로 d < μ < M이야."
+          ],
+          "check": "1부터 28까지의 합이 406인 것을 양 끝 수끼리 묶어 확인해 봐."
+        },
+        "en": {
+          "title": "Compare the median of the modes, the mean and the median",
+          "steps": [
+            "Every day number from 1 through 28 occurs 12 times, so these 28 values are all modes. Their two middle values are 14 and 15, giving d = 14.5.",
+            "The median of the 365 values is the 183rd. There are 180 values at most 15 and 192 at most 16, so M = 16.",
+            "The sum is 12 × 406 + 11 × (29 + 30) + 7 × 31 = 5738. Dividing by 365 gives about 15.72, so d < μ < M."
+          ],
+          "check": "Pair terms from opposite ends of 1 through 28 to check the sum of 406."
+        },
+        "zh-Hans": {
+          "title": "比较众数的中位数、平均数和全体数据的中位数",
+          "steps": [
+            "1至28各出现12次，都是众数。这28个值的中间两项为14和15，所以 d = 14.5。",
+            "365个数的中位数是第183项。不超过15的有180项，不超过16的有192项，所以 M = 16。",
+            "日期总和为 12 × 406 + 11 × (29 + 30) + 7 × 31 = 5738。除以365约为15.72，因此 d < μ < M。"
+          ],
+          "check": "用首尾配对验证1到28的和为406。"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "D",
+      "result": "110°",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/13",
+      "versions": {
+        "ko": {
+          "title": "지름이 만드는 두 직각으로 교차각 구하기",
+          "steps": [
+            "AC = BC이고 꼭짓각이 40°이므로 ∠BAC = ∠ABC = 70°야.",
+            "BC가 원의 지름이므로 ∠BDC와 ∠BEC가 각각 90°야. F는 BD와 CE 위에 있으므로 ∠ADF와 ∠AEF도 각각 90°야.",
+            "사각형 ADFE의 내각 합에서 두 직각과 70°를 빼면 ∠DFE = 110°야. ∠BFC는 그 맞꼭지각이므로 역시 110°야."
+          ],
+          "check": "그림에서 D, F, B와 E, F, C가 각각 한 직선 위에 있음을 확인해 봐."
+        },
+        "en": {
+          "title": "Use the right angles subtended by the diameter",
+          "steps": [
+            "Since AC = BC and the vertex angle is 40°, the base angles ∠BAC and ∠ABC are 70°.",
+            "Diameter BC subtends right angles at D and E. As F lies on BD and CE, both ∠ADF and ∠AEF are right angles.",
+            "In quadrilateral ADFE, subtract 90°, 90° and 70° from 360° to get ∠DFE = 110°. The vertically opposite angle ∠BFC is also 110°."
+          ],
+          "check": "Check the collinear triples D, F, B and E, F, C in the diagram."
+        },
+        "zh-Hans": {
+          "title": "利用直径所对的两个直角求交角",
+          "steps": [
+            "因为 AC = BC 且顶角为40°，所以底角 ∠BAC 和 ∠ABC 都是70°。",
+            "BC 是直径，所以 ∠BDC 和 ∠BEC 都是直角。F 在 BD 和 CE 上，因此 ∠ADF 和 ∠AEF 也都是直角。",
+            "从四边形 ADFE 的内角和360°减去90°、90°和70°，得 ∠DFE = 110°。它的对顶角 ∠BFC 也为110°。"
+          ],
+          "check": "在图中找出 D、F、B 和 E、F、C 这两组三点共线的位置。"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "D",
+      "result": "19",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/14",
+      "versions": {
+        "ko": {
+          "title": "한 점에 모이는 직선과 평행한 직선으로 경우 나누기",
+          "steps": [
+            "네 직선이 한 점에 모이면 N = 1이야. 정확히 세 직선이 한 점에 모이면 넷째 직선이 그중 하나와 평행할 때 N = 3, 어느 것과도 평행하지 않을 때 N = 4야.",
+            "세 직선이 한 점에 모이는 경우가 없으면 평행하지 않은 직선 쌍마다 교점 하나가 생겨. 평행한 묶음의 크기가 4, 3과 1, 2와 2, 2와 1과 1, 또는 모두 1일 때 N은 각각 0, 3, 4, 5, 6이야.",
+            "각 경우는 평행 관계와 교점이 겹치지 않도록 직선을 그려 실현할 수 있어. 가능한 값은 0, 1, 3, 4, 5, 6이고 합은 19야."
+          ],
+          "check": "교점이 다섯 개가 되도록 직선 네 개를 그려 봐."
+        },
+        "en": {
+          "title": "Separate concurrent arrangements from parallel families",
+          "steps": [
+            "Four concurrent lines give N = 1. If exactly three pass through one point, the fourth line produces N = 3 when parallel to one of them and N = 4 when parallel to none.",
+            "With no three concurrent, every nonparallel pair contributes a distinct point. Parallel-family sizes of 4; 3 and 1; 2 and 2; 2, 1 and 1; and all 1s give respectively 0, 3, 4, 5 and 6 points.",
+            "Each arrangement can be drawn by choosing the indicated parallel families and avoiding any unintended concurrence. The distinct possibilities are 0, 1, 3, 4, 5 and 6, with sum 19."
+          ],
+          "check": "Draw four lines with precisely five intersections."
+        },
+        "zh-Hans": {
+          "title": "按共点情况与平行组分类",
+          "steps": [
+            "四条直线共点时 N = 1。恰有三条共点时，第四条若与其中一条平行，则 N = 3；若都不平行，则 N = 4。",
+            "若没有三条共点，每对不平行的直线都产生一个不同的交点。平行组大小分别为4；3和1；2和2；2、1和1；以及四组各1时，交点数依次为0、3、4、5、6。",
+            "按这些平行组作图，并避开额外的共点，就能得到各个数值。所有可能值为0、1、3、4、5、6，和为19。"
+          ],
+          "check": "画出恰好有五个不同交点的四条直线。"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "E",
+      "result": "8078",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/15",
+      "versions": {
+        "ko": {
+          "title": "역수로 바꾸어 등차수열 만들기",
+          "steps": [
+            "bₙ = 1/aₙ이라 두고 점화식 양변의 역수를 취하면 bₙ = 2bₙ₋₁ − bₙ₋₂야.",
+            "따라서 연속한 항의 차가 같아. b₁ = 1, b₂ = 7/3이므로 공차는 4/3이야.",
+            "b₂₀₁₉ = 1 + 2018 × 4/3 = 8075/3이므로 a₂₀₁₉ = 3/8075야. 8075는 3으로 나누어떨어지지 않아 p + q = 8078이야."
+          ],
+          "check": "역수 수열에서 세 번째 항을 구하고 원래 점화식으로도 확인해 봐."
+        },
+        "en": {
+          "title": "Take reciprocals to obtain an arithmetic sequence",
+          "steps": [
+            "Set bₙ = 1/aₙ. Taking reciprocals in the recurrence gives bₙ = 2bₙ₋₁ − bₙ₋₂.",
+            "The difference between consecutive terms is therefore constant. As b₁ = 1 and b₂ = 7/3, the common difference is 4/3.",
+            "We have b₂₀₁₉ = 1 + 2018 × 4/3 = 8075/3, so a₂₀₁₉ = 3/8075. Since 8075 is not divisible by 3, p + q = 8078."
+          ],
+          "check": "Find the third term by taking reciprocals, and verify it in the original recurrence."
+        },
+        "zh-Hans": {
+          "title": "取倒数得到等差数列",
+          "steps": [
+            "设 bₙ = 1/aₙ。递推式两边取倒数，得 bₙ = 2bₙ₋₁ − bₙ₋₂。",
+            "因此相邻两项的差为常数。由 b₁ = 1、b₂ = 7/3 得公差为 4/3。",
+            "b₂₀₁₉ = 1 + 2018 × 4/3 = 8075/3，所以 a₂₀₁₉ = 3/8075。8075不能被3整除，因此 p + q = 8078。"
+          ],
+          "check": "用倒数数列求第三项，再代入原递推式检查。"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "A",
+      "result": "4π√3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/16",
+      "versions": {
+        "ko": {
+          "title": "접한 원의 중심을 이어 큰 원의 반지름 구하기",
+          "steps": [
+            "서로 접한 단위원의 중심 사이 거리는 2야. 그림 가운데에서 위·아래 꼭짓점을 잇는 마름모를 그리면 두 옆 꼭짓점도 서로 접하는 원의 중심이야.",
+            "마름모의 짧은 대각선 길이는 2야. 대각선이 수직으로 서로를 이등분하므로 긴 대각선의 절반은 √(2² − 1²) = √3이야. 그림의 위에서 아래까지 단위원 중심 사이에는 이 높이 간격이 네 번 있어.",
+            "큰 원의 세로 지름은 4√3 + 2이므로 반지름은 2√3 + 1이야. 큰 원 넓이에서 단위원 13개의 넓이를 빼면 π(2√3 + 1)² − 13π = 4π√3이야."
+          ],
+          "check": "마름모를 두 정삼각형으로 보고 높이가 같은지 확인해 봐."
+        },
+        "en": {
+          "title": "Join tangent-circle centres to find the outer radius",
+          "steps": [
+            "Tangent unit circles have centres two units apart. Join the centres around the middle gap to form a rhombus; its left and right vertices are also centres of two tangent circles.",
+            "The short diagonal has length 2. The diagonals bisect each other at right angles, so half the long diagonal is √(2² − 1²) = √3. Four of these height intervals separate the top and bottom small-circle centres.",
+            "The large circle’s vertical diameter is 4√3 + 2, so its radius is 2√3 + 1. Subtracting the 13 unit-circle areas gives π(2√3 + 1)² − 13π = 4π√3."
+          ],
+          "check": "Verify the same height by splitting the rhombus into two equilateral triangles."
+        },
+        "zh-Hans": {
+          "title": "连接相切小圆的圆心，求外圆半径",
+          "steps": [
+            "两个相切的单位圆的圆心相距2。把中部空隙四周的小圆圆心连成菱形，左右两顶点所对应的小圆也相切。",
+            "菱形的短对角线长2。两条对角线互相垂直平分，因此长对角线的一半为 √(2² − 1²) = √3。最上与最下的小圆圆心相差四个这样的高度。",
+            "大圆的竖直直径是 4√3 + 2，半径为 2√3 + 1。减去13个单位圆的面积，得 π(2√3 + 1)² − 13π = 4π√3。"
+          ],
+          "check": "把菱形分成两个等边三角形，核对每个三角形的高。"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "D",
+      "result": "1260",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/17",
+      "versions": {
+        "ko": {
+          "title": "남은 블록 하나를 맨 위에 놓아 배열 세기",
+          "steps": [
+            "높이 8의 탑에는 사용하지 않은 블록이 하나 있어. 그 블록을 맨 위에 놓으면 빨강 2개, 파랑 3개, 초록 4개를 모두 쓴 높이 9의 탑이 돼.",
+            "높이 9의 탑에서 맨 위 블록을 빼면 높이 8의 탑으로 돌아와. 따라서 두 탑의 경우의 수는 같아.",
+            "빨강 2자리를 9자리에서 고르는 방법은 36가지, 파랑 3자리를 남은 7자리에서 고르는 방법은 35가지야. 나머지는 초록이므로 36 × 35 = 1260가지야."
+          ],
+          "check": "높이 8의 탑을 하나 그려서 남는 블록의 색이 하나로 정해지는지 확인해 봐."
+        },
+        "en": {
+          "title": "Place the unused cube on top and count full towers",
+          "steps": [
+            "A tower of height 8 has one unused cube. Put it on top to make a height-9 tower with two red, three blue and four green cubes.",
+            "Removing the top cube reverses this construction. Thus the two tower sets have the same size.",
+            "Choose the two red positions from nine in 36 ways, then the three blue positions from the remaining seven in 35 ways. The remaining positions are green, so the count is 36 × 35 = 1260."
+          ],
+          "check": "Draw a height-8 tower and check that the colour of the unused cube is uniquely determined."
+        },
+        "zh-Hans": {
+          "title": "把未用的方块放到顶部，转化为全排列",
+          "steps": [
+            "八层塔有一块未用。把它放在顶部，就得到用完两红、三蓝、四绿方块的九层塔。",
+            "从九层塔取下顶块正好逆转这个过程，所以两类塔的数量相等。",
+            "从九个位置选两个放红色，有36种选法。从剩余七个选三个放蓝色，有35种选法。剩下的位置为绿色，共 36 × 35 = 1260 种。"
+          ],
+          "check": "画一座八层塔，确认未用方块的颜色能唯一确定。"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "D",
+      "result": "16",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/18",
+      "versions": {
+        "ko": {
+          "title": "두 자리만큼 옮겨 반복되는 부분 소거하기",
+          "steps": [
+            "x = 7/51이라고 하자. k진법으로 k²x의 소수점은 x보다 오른쪽으로 두 자리 이동해. 따라서 k²x − x에는 같은 순환 부분이 없어지고 23의 k진법 값인 2k + 3이 남아.",
+            "그러므로 7(k² − 1) = 51(2k + 3)이고, 정리하면 7k² − 102k − 160 = (k − 16)(7k + 10) = 0이야.",
+            "밑 k는 양의 정수이므로 k = 16이야."
+          ],
+          "check": "k = 16을 넣어 정수 2k + 3과 분모 k² − 1의 비가 7/51인지 확인해 봐."
+        },
+        "en": {
+          "title": "Shift two base-k places to cancel the repeating part",
+          "steps": [
+            "Write x = 7/51. Multiplying by k² shifts its base-k point two places right. Subtracting x cancels the identical fractional tail and leaves the base-k value of 23, namely 2k + 3.",
+            "Thus 7(k² − 1) = 51(2k + 3), so 7k² − 102k − 160 = (k − 16)(7k + 10) = 0.",
+            "The base k is a positive integer, hence k = 16."
+          ],
+          "check": "Substitute k = 16 and check that 2k + 3 over k² − 1 reduces to 7/51."
+        },
+        "zh-Hans": {
+          "title": "移动两个 k 进制数位，消去循环部分",
+          "steps": [
+            "设 x = 7/51。乘 k² 使 k 进制小数点向右移两位。再减去 x，相同的循环小数部分抵消，留下 k 进制整数23，即 2k + 3。",
+            "因此 7(k² − 1) = 51(2k + 3)。整理得 7k² − 102k − 160 = (k − 16)(7k + 10) = 0。",
+            "进制的底 k 是正整数，所以 k = 16。"
+          ],
+          "check": "代入 k = 16，验证 2k + 3 与 k² − 1 的比可约为 7/51。"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "B",
+      "result": "2018",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/19",
+      "versions": {
+        "ko": {
+          "title": "대칭인 인수끼리 묶어 완전제곱식 만들기",
+          "steps": [
+            "(x + 1)(x + 4) = x² + 5x + 4, (x + 2)(x + 3) = x² + 5x + 6이야.",
+            "u = x² + 5x + 5로 놓으면 전체 식은 (u − 1)(u + 1) + 2019 = u² + 2018이야.",
+            "u = 0을 만드는 실수 x가 있어. x² + 5x + 5 = 0의 판별식은 5이므로 실제 최솟값은 2018이야."
+          ],
+          "check": "완전제곱의 최솟값을 구할 때 u가 실제로 0이 될 수 있는지 확인하는 이유를 말해 봐."
+        },
+        "en": {
+          "title": "Pair symmetric factors to obtain a square",
+          "steps": [
+            "The outer factors multiply to x² + 5x + 4 and the inner factors to x² + 5x + 6.",
+            "Set u = x² + 5x + 5. Then the expression is (u − 1)(u + 1) + 2019 = u² + 2018.",
+            "The discriminant of x² + 5x + 5 is 5, so a real x makes u = 0. The minimum is therefore 2018."
+          ],
+          "check": "Explain why attaining u = 0 matters in addition to obtaining a lower bound."
+        },
+        "zh-Hans": {
+          "title": "将对称因式相乘，化成完全平方式",
+          "steps": [
+            "外侧两因式的积是 x² + 5x + 4，内侧两因式的积是 x² + 5x + 6。",
+            "设 u = x² + 5x + 5，则原式为 (u − 1)(u + 1) + 2019 = u² + 2018。",
+            "方程 x² + 5x + 5 = 0 的判别式是5，确有实数 x 使 u = 0，所以最小值是2018。"
+          ],
+          "check": "说明为什么除了找到下界，还要验证 u 可以取到0。"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "B",
+      "result": "1/14",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/20",
+      "versions": {
+        "ko": {
+          "title": "홀수가 놓이는 다섯 칸의 모양 세기",
+          "steps": [
+            "세 수의 합이 홀수이려면 그 줄에 홀수가 1개 또는 3개 있어야 해. 전체 홀수는 다섯 개이므로 행별 홀수 개수는 3, 1, 1이고 열별로도 같아.",
+            "홀수가 세 개인 행과 열을 고르면 그 십자 모양의 다섯 칸이 모두 홀수야. 가능한 모양은 3 × 3 = 9가지야.",
+            "전체 홀수 자리 집합은 아홉 자리 중 다섯 자리를 고르는 126가지이고 모두 같은 확률이야. 따라서 답은 9/126 = 1/14야."
+          ],
+          "check": "십자 바깥의 네 칸에 모두 짝수를 놓으면 여섯 줄의 합이 홀수인지 확인해 봐."
+        },
+        "en": {
+          "title": "Count the position patterns of the five odd numbers",
+          "steps": [
+            "A line of three numbers has odd sum exactly when it contains one or three odd entries. With five odd numbers in total, the row counts must be 3, 1, 1, and the column counts must also be 3, 1, 1.",
+            "Choose the row and column with three odd entries. Their union is a cross of five odd cells, and there are 3 × 3 = 9 such crosses.",
+            "All 126 choices of five from nine cells are equally likely odd-position sets. The probability is 9/126 = 1/14."
+          ],
+          "check": "Fill the remaining four cells with even numbers and check all six line sums by parity."
+        },
+        "zh-Hans": {
+          "title": "数出五个奇数的位置图案",
+          "steps": [
+            "三个数的和为奇数，当且仅当其中有一个或三个奇数。总共只有五个奇数，因此三行的奇数个数必为3、1、1，三列也一样。",
+            "选定填满三个奇数的行与列，它们组成一个有五个奇数格的十字。共有 3 × 3 = 9 种十字图案。",
+            "从九格中选出五格的位置共有126种，且等可能。所以概率为 9/126 = 1/14。"
+          ],
+          "check": "把十字外的四格填成偶数，检查三行与三列的和的奇偶性。"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "D",
+      "result": "2√5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/21",
+      "versions": {
+        "ko": {
+          "title": "구의 평면 단면과 삼각형의 내접원 연결하기",
+          "steps": [
+            "밑변이 24인 이등변삼각형의 높이는 √(15² − 12²) = 9야. 넓이는 108이고 반둘레는 27이야.",
+            "삼각형의 평면으로 구를 자르면 세 변에 접하는 원이 생겨. 이 내접원의 반지름은 넓이를 반둘레로 나눈 108 ÷ 27 = 4야.",
+            "구의 중심에서 평면에 내린 수선의 발은 단면 원의 중심이야. 접점과 두 중심이 만드는 직각삼각형에서 구의 반지름이 6, 단면 반지름이 4이므로 수선의 길이는 √(6² − 4²) = 2√5야."
+          ],
+          "check": "세 꼭짓점에서 내접원 중심을 이어 넓이가 내접원 반지름과 반둘레의 곱이 되는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Use the triangular incircle as the plane section of the sphere",
+          "steps": [
+            "The isosceles triangle has base 24 and altitude √(15² − 12²) = 9. Its area is 108 and its semiperimeter is 27.",
+            "The triangle’s plane cuts the sphere in a circle tangent to the three sides. Its inradius is area divided by semiperimeter, 108 ÷ 27 = 4.",
+            "The perpendicular projection of the sphere centre is the section centre. The contact point and the two centres give a right triangle with sphere radius 6 and section radius 4, so the distance is √(6² − 4²) = 2√5."
+          ],
+          "check": "Join the incenter to the triangle’s vertices and explain why area equals inradius times semiperimeter."
+        },
+        "zh-Hans": {
+          "title": "把球的平面截面与三角形的内切圆联系起来",
+          "steps": [
+            "等腰三角形底边长24，高为 √(15² − 12²) = 9。面积为108，半周长为27。",
+            "三角形所在平面截球得到一个与三边相切的圆。内切圆的半径等于面积除以半周长，为 108 ÷ 27 = 4。",
+            "球心在截面上的垂足是截面圆心。切点与两个圆心形成直角三角形，两段已知半径为6和4。因此球心到平面的距离为 √(6² − 4²) = 2√5。"
+          ],
+          "check": "将内心与三个顶点相连，说明面积为什么等于内切圆半径乘半周长。"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "B",
+      "result": "7/16",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/22",
+      "versions": {
+        "ko": {
+          "title": "두 수의 선택 방법을 세 경우로 나누기",
+          "steps": [
+            "두 수 모두 끝점 0 또는 1에서 고르는 경우는 확률 1/4로 일어나. 그중 절반은 두 끝점이 달라 조건을 만족하므로 1/8을 더해.",
+            "한 수만 끝점이고 다른 수는 구간에서 균등하게 고르는 경우는 확률 1/2야. 어느 끝점이든 조건을 만족하는 구간 길이는 1/2이므로 1/4을 더해.",
+            "두 수 모두 구간에서 균등하게 고르는 경우는 확률 1/4이야. 단위 정사각형에서 y > x + 1/2 또는 x > y + 1/2인 두 삼각형의 넓이 합이 1/4이므로 1/16을 더해.",
+            "세 확률을 합하면 1/8 + 1/4 + 1/16 = 7/16이야."
+          ],
+          "check": "단위 정사각형에서 두 삼각형의 밑변과 높이를 각각 표시해 봐."
+        },
+        "en": {
+          "title": "Split by how the two values are chosen",
+          "steps": [
+            "Both values are endpoint choices with probability 1/4. Half the time the endpoints differ, giving a contribution of 1/8.",
+            "Exactly one value is an endpoint with probability 1/2. For either endpoint, half the uniform interval is far enough away, contributing 1/4.",
+            "Both values are uniform on the interval with probability 1/4. In the unit square, y > x + 1/2 or x > y + 1/2 forms two triangles of total area 1/4, contributing 1/16.",
+            "Adding the three contributions gives 1/8 + 1/4 + 1/16 = 7/16."
+          ],
+          "check": "Mark the base and height of each favourable triangle in the unit square."
+        },
+        "zh-Hans": {
+          "title": "按两个数的取值方式分三类",
+          "steps": [
+            "两数均从端点0或1中选取的概率为 1/4。其中端点不同的概率为一半，对所求概率的贡献为 1/8。",
+            "恰有一个数是端点的概率为 1/2。无论哪个端点，另一个数都有一半区间足够远，所以贡献为 1/4。",
+            "两数都从区间均匀选取的概率为 1/4。单位正方形中满足 y > x + 1/2 或 x > y + 1/2 的两个三角形总面积为 1/4，所以贡献为 1/16。",
+            "相加得 1/8 + 1/4 + 1/16 = 7/16。"
+          ],
+          "check": "在单位正方形中标出两个有利三角形各自的底与高。"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "C",
+      "result": "5979",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/23",
+      "versions": {
+        "ko": {
+          "title": "세 사람의 발화를 한 묶음으로 세어 순번 찾기",
+          "steps": [
+            "셋이 차례로 한 번씩 말하면 한 묶음이야. k번째 묶음에서 태드는 3k − 2개, 세 사람을 합하면 9k − 3개의 수를 말해.",
+            "첫 k묶음까지 태드가 말한 수의 개수는 (k(3k − 1))/2야. k = 36이면 1926개, k = 37이면 2035개이므로 2019번째 수는 37번째 묶음에서 말해.",
+            "36번째 묶음까지 세 사람이 말한 수는 6 + 15 + ⋯ + 321 = 5886개야. 37번째 묶음에서 태드가 시작한 뒤 2019 − 1926 = 93번째 수는 5886 + 93 = 5979야."
+          ],
+          "check": "첫 두 묶음에서 태드와 세 사람 전체가 말한 수의 개수를 각각 직접 세어 봐."
+        },
+        "en": {
+          "title": "Count one turn from each child as a round",
+          "steps": [
+            "In round k, Tadd says 3k − 2 numbers and the three children say 9k − 3 numbers in total.",
+            "After k rounds, Tadd’s count is (k(3k − 1))/2. The counts after 36 and 37 rounds are 1926 and 2035, so his 2019th number is in round 37.",
+            "The children have said 6 + 15 + ⋯ + 321 = 5886 numbers after round 36. The required number is the 2019 − 1926 = 93rd number in Tadd’s next turn, namely 5886 + 93 = 5979."
+          ],
+          "check": "List the first two rounds to verify both counting formulas at the beginning."
+        },
+        "zh-Hans": {
+          "title": "把三人各说一次看作一轮，再找目标顺位",
+          "steps": [
+            "第 k 轮，塔德说 3k − 2 个数，三人一共说 9k − 3 个数。",
+            "前 k 轮塔德共说 (k(3k − 1))/2 个数。前36轮和37轮分别为1926个和2035个，所以他的第2019个数出现在第37轮。",
+            "前36轮三人一共说了 6 + 15 + ⋯ + 321 = 5886 个数。塔德接下来该说的第 2019 − 1926 = 93 个数就是 5886 + 93 = 5979。"
+          ],
+          "check": "列出最初两轮，分别核对塔德和三人的累计个数。"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "B",
+      "result": "244",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/24",
+      "versions": {
+        "ko": {
+          "title": "분모를 없앤 뒤 세 근을 차례로 대입하기",
+          "steps": [
+            "분모를 없애면 1 = A(s − q)(s − r) + B(s − p)(s − r) + C(s − p)(s − q)야. 다항식의 항등식이므로 세 근도 s에 대입할 수 있어.",
+            "s = p를 대입하면 1/A = (p − q)(p − r)이야. 같은 방식으로 1/B = (q − p)(q − r), 1/C = (r − p)(r − q)야.",
+            "세 식을 더하면 (p + q + r)² − 3(pq + qr + rp)야. 근과 계수의 관계에서 두 합은 각각 22와 80이므로 값은 22² − 3 × 80 = 244야."
+          ],
+          "check": "세 근을 직접 구하지 않아도 되는 이유를 항등식과 계수의 관계로 설명해 봐."
+        },
+        "en": {
+          "title": "Clear the denominators and substitute the roots",
+          "steps": [
+            "Clearing denominators gives 1 = A(s − q)(s − r) + B(s − p)(s − r) + C(s − p)(s − q). As a polynomial identity it holds even at the three roots.",
+            "Putting s = p gives 1/A = (p − q)(p − r). Similarly, 1/B = (q − p)(q − r) and 1/C = (r − p)(r − q).",
+            "Adding yields (p + q + r)² − 3(pq + qr + rp). The coefficient relations give 22 and 80 for the two sums, so the value is 22² − 3 × 80 = 244."
+          ],
+          "check": "Explain why the polynomial identity and coefficient relations avoid finding the individual roots."
+        },
+        "zh-Hans": {
+          "title": "去分母后依次代入三个根",
+          "steps": [
+            "去分母得 1 = A(s − q)(s − r) + B(s − p)(s − r) + C(s − p)(s − q)。这是多项式恒等式，因此三个根也可代入 s。",
+            "代入 s = p，得 1/A = (p − q)(p − r)。同理，1/B = (q − p)(q − r)，1/C = (r − p)(r − q)。",
+            "相加得 (p + q + r)² − 3(pq + qr + rp)。根据根与系数的关系，两项中的和分别为22和80，所以结果是 22² − 3 × 80 = 244。"
+          ],
+          "check": "说明利用恒等式与根和系数的关系为何无需逐个求根。"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "D",
+      "result": "34",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2019A/problem/25",
+      "versions": {
+        "ko": {
+          "title": "소인수의 개수와 묶음 분할을 이용해 정수 여부 판단하기",
+          "steps": [
+            "n이 소수이면 분자 (n² − 1)!에 들어 있는 소인수 n은 n − 1개뿐인데 분모에는 n개가 있어. n = 4일 때는 2가 분자에 7 + 3 + 1 = 11개, 분모에 12개 들어 있으므로 이 경우도 제외해.",
+            "n²개의 서로 다른 물건을 n개씩 순서 없는 n묶음으로 나누는 개수는 (n²)!을 (n!)의 n + 1제곱으로 나눈 값이야. 원래 식은 이 정수에 ((n − 1)!)/n을 곱한 것과 같아.",
+            "합성수 n > 4는 서로 다른 두 인수 a, b가 1보다 큰 n = ab로 나타낼 수 있거나 홀수 소수 p의 제곱이야. 첫 경우에는 a와 b, 둘째 경우에는 p와 2p가 (n − 1)!에 들어 있어 두 경우 모두 n으로 나누어떨어져.",
+            "n = 1도 값이 1이라 포함해. 1부터 50까지 소수 15개와 4를 제외하면 50 − 16 = 34개야."
+          ],
+          "check": "n = 9에서는 3과 6이 8! 안에서 9의 배수를 만드는지 확인해 봐."
+        },
+        "en": {
+          "title": "Check prime factors, then use a partition count for composite n",
+          "steps": [
+            "For prime n, the numerator (n² − 1)! contains n − 1 factors of n, while the denominator contains n. For n = 4, the powers of 2 have exponents 7 + 3 + 1 = 11 and 12 respectively, so this case also fails.",
+            "The factorial (n²)! divided by the (n + 1)st power of n! counts partitions of n² distinct objects into n unordered groups of size n. The desired expression is this integer multiplied by ((n − 1)!)/n.",
+            "A composite n > 4 is either a product ab of distinct factors greater than one, or the square of an odd prime p. The factors a and b occur in (n − 1)! in the first case, and p and 2p occur there in the second. Thus n divides (n − 1)! in both cases.",
+            "The expression is also 1 at n = 1. Exclude the 15 primes up to 50 and the number 4, leaving 50 − 16 = 34."
+          ],
+          "check": "Verify the factorial divisibility at n = 9 using the factors 3 and 6."
+        },
+        "zh-Hans": {
+          "title": "用质因数个数和分组计数判断是否为整数",
+          "steps": [
+            "n 为质数时，分子 (n² − 1)! 含 n − 1 个质因数 n，分母却含 n 个。n = 4 时，分子、分母中2的指数分别为 7 + 3 + 1 = 11 和12，因此4也不符合。",
+            "把 n² 个不同物品分成 n 个不计次序、每组 n 个的组，方案数为 (n²)! 除以 n! 的 n + 1 次方。原式等于这个整数乘以 ((n − 1)!)/n。",
+            "对于合数 n > 4，或者 n = ab 且 a、b 是不同的大于1的因数，或者 n 是奇质数 p 的平方。前者有 a、b，后者有 p、2p，都出现在 (n − 1)! 中，因此两种情况下 n 都能整除 (n − 1)!。",
+            "n = 1 时原式为1，也符合。排除不超过50的15个质数和4，剩下 50 − 16 = 34 个。"
+          ],
+          "check": "当 n = 9 时，用8!中的3和6验证整除关系。"
+        }
+      }
+    }
+  ]
+}

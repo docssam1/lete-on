@@ -1,0 +1,49 @@
+// Free-text study notes for this browser. Kept separate from exam sessions, grading and self-check marks.
+(function (root) {
+  'use strict';
+  const prefix = 'gfield-study-notebook:v1:';
+  const clean = () => Object.create(null);
+  const limit = 4000;
+  const validNote = text => typeof text === 'string' && text.length <= limit && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text);
+  function identity(p) {
+    if (!p || typeof p !== 'object' || typeof p.program !== 'string') return null;
+    const program = p.program.toLowerCase();
+    if (!['amc8','amc10','amc12','aime'].includes(program)) return null;
+    const y = p.year;
+    if ((typeof y !== 'string' && typeof y !== 'number') || !/^\d{4}$/.test(String(y)) || Number(y)<1900 || Number(y)>2199) return null;
+    const f = p.form == null ? '' : p.form;
+    if(typeof f !== 'string') return null;
+    const form = f.toUpperCase(), forms = program === 'aime' ? ['I','II'] : program === 'amc8' ? [''] : ['A','B','C','D'];
+    return forms.includes(form) ? {key:prefix+program+':'+y+':'+form,max:program==='aime'?15:25} : null;
+  }
+  const validNo = (n, max) => (typeof n==='number'||typeof n==='string') && /^[1-9]\d?$/.test(String(n)) && Number(n)<=max;
+  function read(id) {
+    const text = root.localStorage.getItem(id.key);
+    if (text === null) return clean();
+    const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw Error('Invalid notebook');
+    const out=clean();
+    for(const [n,value] of Object.entries(parsed)) {
+      if(!validNo(n,id.max) || !value || typeof value !== 'object' || !validNote(value.note) || typeof value.practice !== 'boolean' || !Number.isSafeInteger(value.addedAt) || value.addedAt<=0) throw Error('Invalid notebook entry');
+      out[n]={note:value.note,practice:value.practice,addedAt:value.addedAt};
+    }
+    return out;
+  }
+  function entries(p) { const id=identity(p); try { return id ? read(id) : clean(); } catch {return clean();} }
+  function get(p,n) {const id=identity(p); return id&&validNo(n,id.max)?entries(p)[n]||null:null;}
+  function change(p,n,update) {
+    const id=identity(p);
+    if(!id || !validNo(n,id.max))return false;
+    try {
+      const rows=read(id);
+      if(!update(rows,String(n)))return false;
+      if(Object.keys(rows).length) root.localStorage.setItem(id.key,JSON.stringify(rows)); else root.localStorage.removeItem(id.key);
+      return true;
+    }catch {return false;}
+  }
+  function add(p,n){return change(p,n,(rows,k)=>{if(!rows[k])rows[k]={note:'',practice:false,addedAt:Date.now()};return true;});}
+  function remove(p,n){return change(p,n,(rows,k)=>{delete rows[k];return true;});}
+  function write(p,n,text){if(!validNote(text))return false;return change(p,n,(rows,k)=>{if(!rows[k])return false;rows[k].note=text;return true;});}
+  function markPractice(p,n,correct){if(typeof correct!=='boolean')return false;return change(p,n,(rows,k)=>{if(!rows[k])return false;rows[k].practice=correct;return true;});}
+  root.GFIELDStudyNotebook=Object.freeze({entries,get,add,remove,write,markPractice});
+})(typeof window==='undefined'?globalThis:window);

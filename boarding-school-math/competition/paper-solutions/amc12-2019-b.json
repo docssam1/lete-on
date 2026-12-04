@@ -1,0 +1,902 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc12",
+    "year": 2019,
+    "form": "B"
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "D",
+      "result": "9/10",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/1",
+      "versions": {
+        "ko": {
+          "title": "옮겨 담은 물의 부피가 같다는 식 세우기",
+          "steps": [
+            "첫째와 둘째 용기의 용량을 각각 V₁, V₂라 하자. 물을 모두 옮겼으므로 (5/6)V₁ = (3/4)V₂야.",
+            "V₁과 V₂의 비는 (3/4) ÷ (5/6) = 9/10이야. 1보다 작으므로 첫째가 더 작은 용기이고 구하는 비도 9/10이야."
+          ],
+          "check": "용량을 각각 9와 10으로 놓고 실제로 든 물의 부피가 같은지 확인해 봐."
+        },
+        "en": {
+          "title": "Equate the volumes of water before and after pouring",
+          "steps": [
+            "Let the first and second container capacities be V₁ and V₂. The same water fills part of each, so (5/6)V₁ = (3/4)V₂.",
+            "The first-to-second capacity ratio is (3/4) ÷ (5/6) = 9/10. This is less than one, so the first container is the smaller one."
+          ],
+          "check": "Assign capacities of 9 and 10 and check that the water volumes agree."
+        },
+        "zh-Hans": {
+          "title": "根据倒水前后水量不变列式",
+          "steps": [
+            "设第一个和第二个容器的容量分别为 V₁ 和 V₂。水全部倒入第二个容器，因此 (5/6)V₁ = (3/4)V₂。",
+            "第一个容器与第二个容器的容量之比为 (3/4) ÷ (5/6) = 9/10。此比小于1，所以第一个容器较小。"
+          ],
+          "check": "取容量分别为9和10，核对两个容器中水的体积是否相同。"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "E",
+      "result": "27",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/2",
+      "versions": {
+        "ko": {
+          "title": "가정은 참이고 결론은 거짓인 수 찾기",
+          "steps": [
+            "반례가 되려면 n이 소수가 아니면서 동시에 n − 2도 소수가 아니어야 해.",
+            "n = 27일 때 27 = 3³과 25 = 5²는 모두 합성수야. 따라서 가정은 참이고 결론은 거짓이어서 27이 반례야."
+          ],
+          "check": "처음부터 소수인 n은 왜 이 명제의 반례가 될 수 없는지 설명해 봐."
+        },
+        "en": {
+          "title": "Find a true hypothesis with a false conclusion",
+          "steps": [
+            "A counterexample must make the hypothesis true and the conclusion false. Both n and n − 2 must therefore be nonprime.",
+            "For n = 27, the numbers 27 = 3³ and 25 = 5² are both composite, so 27 is a counterexample."
+          ],
+          "check": "Explain why choosing a prime value of n cannot give a counterexample to this implication."
+        },
+        "zh-Hans": {
+          "title": "找出前提成立但结论不成立的数",
+          "steps": [
+            "反例必须满足前提而不满足结论。所以 n 和 n − 2 都不能是质数。",
+            "当 n = 27 时，27 = 3³ 和 25 = 5² 都是合数，因此27是反例。"
+          ],
+          "check": "说明为什么取质数 n 不能成为这个命题的反例。"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "E",
+      "result": "E",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/3",
+      "versions": {
+        "ko": {
+          "title": "두 점의 좌표가 모두 부호만 바뀌는 변환 찾기",
+          "steps": [
+            "A에서 A′로 갈 때 x와 y의 부호가 모두 바뀌어. B에서 B′로 갈 때도 (−1, 4)가 (1, −4)가 되어 두 부호가 바뀌어.",
+            "원점을 중심으로 180° 회전하면 (x, y)는 (−x, −y)로 가므로 두 대응을 모두 만족해. 따라서 시계 방향 180° 회전이 답이야."
+          ],
+          "check": "AA′와 BB′의 중점이 모두 원점인지 직접 계산해 봐."
+        },
+        "en": {
+          "title": "Identify the motion that changes both coordinate signs",
+          "steps": [
+            "From A to A′ both signs change. The same happens from B = (−1, 4) to B′ = (1, −4).",
+            "A half-turn about the origin sends (x, y) to (−x, −y), giving both specified images. The answer is the clockwise rotation by 180°."
+          ],
+          "check": "Compute the midpoints of AA′ and BB′ and check that both are the origin."
+        },
+        "zh-Hans": {
+          "title": "找出使两个坐标都变号的变换",
+          "steps": [
+            "从 A 到 A′，两个坐标都变号。从 B = (−1, 4) 到 B′ = (1, −4) 也是如此。",
+            "绕原点旋转180°把 (x, y) 变成 (−x, −y)，两个对应关系都成立，因此选择顺时针旋转180°。"
+          ],
+          "check": "分别求 AA′ 与 BB′ 的中点，核对是否都是原点。"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "C",
+      "result": "10",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/4",
+      "versions": {
+        "ko": {
+          "title": "n!로 나누고 완전제곱식 만들기",
+          "steps": [
+            "양변을 n!로 나누면 (n + 1) + (n + 1)(n + 2) = 440이야. 왼쪽을 묶으면 (n + 1)(n + 3)이야.",
+            "양변에 1을 더하면 (n + 2)² = 441 = 21²이야. n이 양의 정수이므로 n + 2 = 21, n = 19야.",
+            "각 자리 숫자의 합은 1 + 9 = 10이야."
+          ],
+          "check": "n = 19를 약분한 식에 넣어 왼쪽이 440인지 확인해 봐."
+        },
+        "en": {
+          "title": "Divide by n! and complete the square",
+          "steps": [
+            "Dividing by n! gives (n + 1) + (n + 1)(n + 2) = 440, or (n + 1)(n + 3) = 440.",
+            "Adding one gives (n + 2)² = 441 = 21². Since n is a positive integer, n + 2 = 21 and n = 19.",
+            "The digit sum is 1 + 9 = 10."
+          ],
+          "check": "Substitute n = 19 into the cancelled equation to verify 440."
+        },
+        "zh-Hans": {
+          "title": "除以 n!，再配成完全平方",
+          "steps": [
+            "两边除以 n!，得 (n + 1) + (n + 1)(n + 2) = 440，即 (n + 1)(n + 3) = 440。",
+            "两边加1，得 (n + 2)² = 441 = 21²。n 为正整数，所以 n + 2 = 21，n = 19。",
+            "各位数字之和是 1 + 9 = 10。"
+          ],
+          "check": "将 n = 19 代入约分后的方程，核对左边是否等于440。"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "B",
+      "result": "21",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/5",
+      "versions": {
+        "ko": {
+          "title": "네 가격 조건을 만족하는 가장 적은 금액 구하기",
+          "steps": [
+            "사탕 한 개의 가격이 정수 센트이므로 가진 돈은 12, 14, 15로 모두 나누어떨어져야 해. 보라색 사탕이 한 개에 20센트이므로 20으로도 나누어떨어져야 해.",
+            "12, 14, 15, 20의 최소공배수는 2² × 3 × 5 × 7 = 420이야. 420센트는 네 조건을 모두 만족해.",
+            "따라서 보라색 사탕은 최소 420 ÷ 20 = 21개야."
+          ],
+          "check": "420센트일 때 빨강, 초록, 파랑 사탕의 개당 가격을 구해 모두 정수인지 확인해 봐."
+        },
+        "en": {
+          "title": "Find the least amount satisfying all four price conditions",
+          "steps": [
+            "Since each piece has a whole-cent price, the amount of money must be divisible by 12, 14 and 15. Purple pieces cost 20 cents each, so it must also be divisible by 20.",
+            "The least common multiple of 12, 14, 15 and 20 is 2² × 3 × 5 × 7 = 420. That amount is possible for all four colours.",
+            "The least number of purple pieces is 420 ÷ 20 = 21."
+          ],
+          "check": "At 420 cents, verify that the unit prices of the red, green and blue pieces are whole numbers."
+        },
+        "zh-Hans": {
+          "title": "求同时满足四种价格条件的最小金额",
+          "steps": [
+            "每颗糖的价格都是整数分，所以总金额必须同时被12、14、15整除。每颗紫色糖卖20分，金额还必须被20整除。",
+            "12、14、15、20的最小公倍数是 2² × 3 × 5 × 7 = 420。420分同时满足四种条件。",
+            "因此紫色糖至少能买 420 ÷ 20 = 21 颗。"
+          ],
+          "check": "总金额为420分时，检查红、绿、蓝糖的单价是否都是整数分。"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "A",
+      "result": "0",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/6",
+      "versions": {
+        "ko": {
+          "title": "넓이로 구한 높이와 둘레 조건 비교하기",
+          "steps": [
+            "밑변 AB = 10이고 넓이가 100이면 C에서 직선 AB까지의 거리는 100 × 2 ÷ 10 = 20이야.",
+            "따라서 AC와 BC는 각각 적어도 20이야. 각각 길이가 20이 되려면 그 선분이 직선 AB에 수직이어야 하는데, 끝점 A와 B가 다르므로 둘 다 수직일 수는 없어.",
+            "그래서 AC + BC > 40, 즉 삼각형의 둘레는 50보다 커. 조건을 만족하는 점 C는 0개야."
+          ],
+          "check": "AB와 평행하고 거리가 20인 직선 위에 C를 놓고 AC와 BC가 동시에 수직일 수 없는 이유를 그려 봐."
+        },
+        "en": {
+          "title": "Compare the required altitude with the perimeter",
+          "steps": [
+            "Base AB has length 10 and the area is 100. Thus C is at perpendicular distance 100 × 2 ÷ 10 = 20 from line AB.",
+            "Both AC and BC are at least 20. Equality for either distance requires that side to be perpendicular to AB, and both sides cannot be perpendicular because A and B are distinct.",
+            "Consequently AC + BC > 40 and the perimeter exceeds 50. There are no possible points C."
+          ],
+          "check": "Place C on a parallel line at distance 20 and draw why both sides cannot be perpendicular."
+        },
+        "zh-Hans": {
+          "title": "比较面积确定的高与周长条件",
+          "steps": [
+            "底边 AB 长10，面积为100，所以 C 到直线 AB 的距离为 100 × 2 ÷ 10 = 20。",
+            "AC、BC 各至少为20。任一条恰好为20时，这条边必须垂直于 AB。由于 A、B 不同，两条边不可能同时垂直。",
+            "因此 AC + BC > 40，周长大于50，所以没有符合条件的点 C。"
+          ],
+          "check": "在距 AB 为20的平行线上取点 C，画图说明两边为何不能同时垂直。"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "A",
+      "result": "−5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/7",
+      "versions": {
+        "ko": {
+          "title": "x가 어느 구간에 있는지에 따라 중앙값 나누기",
+          "steps": [
+            "다섯 수의 평균은 (35 + x)/5야. x ≤ 6이면 중앙값이 6이어서 두 값이 같으려면 x = −5야. 이 값은 x ≤ 6을 만족해.",
+            "6 ≤ x ≤ 8에서는 중앙값이 x야. (35 + x)/5 = x에서 x = 35/4가 나오지만 8보다 커서 제외해.",
+            "x ≥ 8이면 중앙값은 8이야. (35 + x)/5 = 8에서 x = 5가 나오지만 8보다 작아. 따라서 조건을 만족하는 수의 합은 −5야."
+          ],
+          "check": "x = −5일 때 다섯 수를 작은 것부터 놓아 평균과 중앙값이 같은지 확인해 봐."
+        },
+        "en": {
+          "title": "Split into intervals according to the median",
+          "steps": [
+            "The mean is (35 + x)/5. When x ≤ 6 the median is 6, and equality gives x = −5, which satisfies the bound.",
+            "When 6 ≤ x ≤ 8 the median is x. Equality gives x = 35/4, which is greater than 8 and cannot be used.",
+            "When x ≥ 8 the median is 8. Equality gives x = 5, which is less than 8. Thus the only solution and the required sum is −5."
+          ],
+          "check": "Put the five numbers in order for x = −5 and verify both statistics."
+        },
+        "zh-Hans": {
+          "title": "按中位数的变化划分 x 的范围",
+          "steps": [
+            "平均数为 (35 + x)/5。当 x ≤ 6 时，中位数为6。两者相等得 x = −5，符合范围。",
+            "当 6 ≤ x ≤ 8 时，中位数为 x。由两者相等得 x = 35/4，但它大于8，需舍去。",
+            "当 x ≥ 8 时，中位数为8。由两者相等得 x = 5，小于8，也需舍去。唯一解与所求和均为 −5。"
+          ],
+          "check": "当 x = −5 时，把五个数从小到大排列，再核对中位数与平均数。"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "A",
+      "result": "0",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/8",
+      "versions": {
+        "ko": {
+          "title": "인수의 대칭을 이용해 양수 항과 음수 항 짝짓기",
+          "steps": [
+            "f(1 − x) = (1 − x)²x² = f(x)이므로 k번째 입력 k/2019와 (2019 − k)/2019의 함수값이 같아.",
+            "2019가 홀수라서 k와 2019 − k는 홀짝이 서로 달라. 그러므로 합에서 두 함수값 앞의 부호가 반대야. 같은 인덱스로 짝지어지는 항도 없어.",
+            "모든 항을 이렇게 짝지으면 한 쌍씩 소거되므로 합은 0이야."
+          ],
+          "check": "처음 두 항에 각각 대응하는 항을 원래 식에서 찾아 봐."
+        },
+        "en": {
+          "title": "Pair equal values that occur with opposite signs",
+          "steps": [
+            "The identity f(1 − x) = (1 − x)²x² = f(x) shows that the inputs k/2019 and (2019 − k)/2019 give equal values.",
+            "Because 2019 is odd, k and 2019 − k have opposite parity. Their terms have opposite signs in the sum, and no index is paired with itself.",
+            "Every pair cancels, so the sum is zero."
+          ],
+          "check": "Locate the partner of each of the first two terms in the original sum."
+        },
+        "zh-Hans": {
+          "title": "按对称性把值相同而符号相反的项配对",
+          "steps": [
+            "因为 f(1 − x) = (1 − x)²x² = f(x)，输入 k/2019 与 (2019 − k)/2019 得到相同的函数值。",
+            "2019是奇数，所以 k 与 2019 − k 的奇偶性不同，两项在和式中符号相反，且不会有一项与自身配对。",
+            "每对都相消，因此总和为0。"
+          ],
+          "check": "在原和式中找出开头两项各自的配对项。"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "B",
+      "result": "59",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/9",
+      "versions": {
+        "ko": {
+          "title": "로그의 밑을 같게 한 뒤 삼각형 부등식 적용하기",
+          "steps": [
+            "t = log₂ x라고 두면 log₄ x = t/2야. 변의 길이가 양수여야 하므로 t > 0이야.",
+            "양의 넓이를 가지려면 두 변의 길이 합이 나머지 변보다 커야 해. t + t/2 > 3과 3 + t/2 > t에서 2 < t < 6을 얻어. 다른 하나는 t > 0일 때 성립해.",
+            "따라서 4 < x < 64이므로 가능한 정수는 5부터 63까지 59개야."
+          ],
+          "check": "x = 4와 x = 64일 때 왜 넓이가 양수인 삼각형이 생기지 않는지 확인해 봐."
+        },
+        "en": {
+          "title": "Write both logarithms in one base and apply the triangle inequalities",
+          "steps": [
+            "Let t = log₂ x, so log₄ x = t/2. Positive side lengths require t > 0.",
+            "For positive area, the sum of any two sides must exceed the third. The inequalities t + t/2 > 3 and 3 + t/2 > t give 2 < t < 6. The third inequality follows from t > 0.",
+            "Thus 4 < x < 64, so the integers 5 through 63 give 59 choices."
+          ],
+          "check": "Check why x = 4 and x = 64 do not form triangles of positive area."
+        },
+        "zh-Hans": {
+          "title": "将对数化成同底，再应用三角形不等式",
+          "steps": [
+            "设 t = log₂ x，则 log₄ x = t/2。边长必须为正，因此 t > 0。",
+            "面积为正要求任意两边之和严格大于第三边。由 t + t/2 > 3 和 3 + t/2 > t 得 2 < t < 6。第三个不等式在 t > 0 时成立。",
+            "所以 4 < x < 64，符合条件的整数是5到63，共59个。"
+          ],
+          "check": "检查为什么 x = 4 和 x = 64 都不能得到面积为正的三角形。"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "E",
+      "result": "4",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/10",
+      "versions": {
+        "ko": {
+          "title": "사용하지 않는 도로를 먼저 정하고 두 순환의 방향 세기",
+          "steps": [
+            "지도의 도시를 윗줄부터 왼쪽에서 오른쪽으로 A부터 L까지 이름 붙이자. 출발점과 도착점의 사용 도로 수는 홀수, 나머지 도시에서는 들어오고 나가는 도로가 짝을 이루어 짝수야.",
+            "따라서 A와 L, 연결 도로가 세 개인 B, C, E, H, J, K는 각각 적어도 한 도로가 빠져야 해. 빠지는 도로는 네 개뿐이므로 그 여덟 도시가 빠진 도로의 끝점으로 한 번씩 쓰여야 해.",
+            "그 여덟 도시 안에서 E와 H가 이을 수 있는 곳은 각각 A와 L뿐이야. AE와 HL이 빠지면 나머지는 BC와 JK로 정해져.",
+            "남은 13개 도로는 A–B–F–G–K–L 경로와 F–E–I–J–F, G–C–D–H–G 두 순환을 이뤄. 각 순환은 연결된 도시를 떠나기 전에 돌아와야 하고 방향은 각각 두 가지라서 2 × 2 = 4가지야."
+          ],
+          "check": "AE, HL, BC, JK를 지운 지도에 기본 경로와 두 순환을 서로 다른 색으로 표시해 봐."
+        },
+        "en": {
+          "title": "Identify the unused roads, then orient the two loops",
+          "steps": [
+            "Label the cities A through L row by row from the top left. The number of used roads at the start and finish is odd. At any other city it is even, since each arrival is paired with a departure.",
+            "A and L, together with the degree-three cities B, C, E, H, J and K, must each lose at least one road. Only four roads are unused, so these eight cities are exactly their endpoints, one each.",
+            "Among these eight cities E can only pair with A and H only with L, forcing AE and HL. The remaining unused roads must be BC and JK.",
+            "The 13 retained roads form the path A–B–F–G–K–L and the loops F–E–I–J–F and G–C–D–H–G. Each loop must be completed before leaving its junction and has two possible directions, giving 2 × 2 = 4 routes."
+          ],
+          "check": "Erase AE, HL, BC and JK on the grid and trace the path and two loops in different colours."
+        },
+        "zh-Hans": {
+          "title": "先确定不用的道路，再数两个回路的方向",
+          "steps": [
+            "按从上到下、每行从左到右给城市依次标上 A 至 L。起点和终点使用的道路数为奇数，其他城市的每次进入与离开成对，因此使用的道路数为偶数。",
+            "A、L 以及道路数为三的 B、C、E、H、J、K 都必须至少去掉一条道路。总共只去掉四条，所以这八个城市必须恰好各当一次被去掉道路的端点。",
+            "这八个城市当中，E 只能和 A 配对，H 只能和 L 配对，所以必去掉 AE、HL。其余两条只能是 BC、JK。",
+            "剩下13条道路构成主路 A–B–F–G–K–L，以及回路 F–E–I–J–F、G–C–D–H–G。每个回路须在离开交会城市前走完，并各有两个方向。因此路线共有 2 × 2 = 4 条。"
+          ],
+          "check": "在地图上擦掉 AE、HL、BC、JK，再用不同颜色描出主路与两个回路。"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "D",
+      "result": "42",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/11",
+      "versions": {
+        "ko": {
+          "title": "평행한 모서리 쌍과 만나는 모서리 쌍 세기",
+          "steps": [
+            "서로 다른 두 직선이 한 평면에 있으려면 만나거나 평행해야 해. 정육면체 모서리가 놓인 서로 다른 방향의 두 직선이 만나면 그 점은 두 모서리의 공통 꼭짓점이야.",
+            "각 꼭짓점에는 모서리 세 개가 만난다. 두 모서리를 고르는 방법이 세 가지씩이므로 만나는 쌍은 8 × 3 = 24가지야.",
+            "평행한 방향은 세 가지이고 각 방향의 모서리는 네 개야. 네 개 중 두 개를 고르면 여섯 쌍이므로 평행한 쌍은 3 × 6 = 18가지야. 따라서 전체는 42가지야."
+          ],
+          "check": "서로 만나지도 평행하지도 않은 모서리 쌍을 한 가지 표시하고 왜 한 평면에 있지 않은지 설명해 봐."
+        },
+        "en": {
+          "title": "Count parallel edge pairs and pairs sharing a vertex",
+          "steps": [
+            "Two distinct lines in a plane either intersect or are parallel. If two differently directed supporting lines of cube edges intersect, the fixed cube coordinates put the intersection at a shared vertex.",
+            "At each of eight vertices, choose two of the three incident edges in three ways. This counts 8 × 3 = 24 intersecting pairs.",
+            "There are three parallel directions with four edges each. Each direction gives six pairs, adding 3 × 6 = 18 pairs. The total is 42."
+          ],
+          "check": "Mark two edges that are neither parallel nor intersecting and explain why no plane contains both."
+        },
+        "zh-Hans": {
+          "title": "分别计算平行棱对与相交棱对",
+          "steps": [
+            "同一平面内两条不同直线必须相交或平行。正方体中方向不同的两条棱所在直线若相交，由各坐标固定的位置可知交点是公共顶点。",
+            "八个顶点各有三条棱相交。从三条中选两条有三种，因此相交的棱对有 8 × 3 = 24 对。",
+            "平行方向有三种，每个方向有四条棱，选四条中的两条共有六对。因此平行棱对有 3 × 6 = 18 对，总共42对。"
+          ],
+          "check": "标出一对既不相交也不平行的棱，再说明为何没有平面包含它们。"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "D",
+      "result": "7/9",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/12",
+      "versions": {
+        "ko": {
+          "title": "같은 둘레에서 새 빗변과 직각변을 구한 뒤 배각 계산하기",
+          "steps": [
+            "AC = √2야. 두 삼각형의 둘레가 같으므로 AD + CD = AB + BC = 2야.",
+            "피타고라스 정리에서 AD² − CD² = AC² = 2이므로 (AD − CD) × 2 = 2야. 이를 더하면 AD = 3/2, 빼면 CD = 1/2이야.",
+            "θ = ∠CAD라 하면 sin θ = CD ÷ AD = 1/3이야. 두 삼각형이 AC의 반대쪽에 있으므로 ∠BAD = 45° + θ야.",
+            "따라서 sin(2∠BAD) = sin(90° + 2θ) = cos(2θ) = 1 − 2(1/3)² = 7/9야."
+          ],
+          "check": "그림에서 45°와 θ가 AC의 서로 다른 쪽에 있음을 확인해 봐."
+        },
+        "en": {
+          "title": "Find the new side lengths from equal perimeters and use a double angle",
+          "steps": [
+            "The shared side is AC = √2. Equal perimeters give AD + CD = AB + BC = 2.",
+            "Pythagoras gives AD² − CD² = AC² = 2, so (AD − CD) × 2 = 2. Solving the sum and difference gives AD = 3/2 and CD = 1/2.",
+            "Write θ = ∠CAD. Then sin θ = CD ÷ AD = 1/3. Since the triangles lie on opposite sides of AC, ∠BAD = 45° + θ.",
+            "Thus sin(2∠BAD) = sin(90° + 2θ) = cos(2θ) = 1 − 2(1/3)² = 7/9."
+          ],
+          "check": "Use the diagram to see why 45° and θ lie on opposite sides of AC."
+        },
+        "zh-Hans": {
+          "title": "用相等的周长求新三角形边长，再用二倍角",
+          "steps": [
+            "公共边 AC = √2。两三角形周长相等，所以 AD + CD = AB + BC = 2。",
+            "由勾股定理，AD² − CD² = AC² = 2，因此 (AD − CD) × 2 = 2。由和与差解得 AD = 3/2、CD = 1/2。",
+            "设 θ = ∠CAD，则 sin θ = CD ÷ AD = 1/3。两个三角形在 AC 的两侧，所以 ∠BAD = 45° + θ。",
+            "因此 sin(2∠BAD) = sin(90° + 2θ) = cos(2θ) = 1 − 2(1/3)² = 7/9。"
+          ],
+          "check": "在图中找出分别位于 AC 两侧的45°与 θ。"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "C",
+      "result": "1/3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/13",
+      "versions": {
+        "ko": {
+          "title": "같은 통에 들어갈 확률을 빼고 대칭 이용하기",
+          "steps": [
+            "두 공이 모두 k번 통에 들어갈 확률은 독립이므로 4의 −k제곱이야. 같은 통에 들어갈 전체 확률은 1/4 + 1/16 + ⋯ = 1/3이야.",
+            "서로 다른 통에 들어갈 확률은 2/3이야. 두 색의 역할을 바꾸어도 확률이 같으므로 빨간 공의 번호가 더 높을 확률은 그 절반인 1/3이야."
+          ],
+          "check": "같은 통 확률을 구한 등비급수의 공비가 1/4인지 확인해 봐."
+        },
+        "en": {
+          "title": "Remove ties and use the symmetry of the colours",
+          "steps": [
+            "The probability that both balls enter bin k is the product of their individual probabilities, which is 4 to the power −k. The tie probability is the geometric sum 1/4 + 1/16 + ⋯ = 1/3.",
+            "The bins therefore differ with probability 2/3. Swapping colours leaves the probabilities unchanged, so the red ball is higher with half this probability, 1/3."
+          ],
+          "check": "Check the common ratio of the geometric series used for ties."
+        },
+        "zh-Hans": {
+          "title": "排除同一箱，再利用两种颜色的对称性",
+          "steps": [
+            "两个球独立投入，所以同时进入第 k 个箱子的概率是4的 −k 次方。进入同一箱的概率为 1/4 + 1/16 + ⋯ = 1/3。",
+            "因此进入不同箱的概率为 2/3。交换两种颜色不改变概率，所以红球箱号较大的概率为其一半，即 1/3。"
+          ],
+          "check": "检查计算同箱概率的等比级数为何公比是 1/4。"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "C",
+      "result": "117",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/14",
+      "versions": {
+        "ko": {
+          "title": "소인수 지수의 합으로 서로 다른 약수의 곱 세기",
+          "steps": [
+            "100000 = 2⁵ × 5⁵이므로 약수는 2와 5의 지수가 각각 0부터 5까지야. 두 약수의 곱에서는 각 지수의 합이 0부터 10까지야.",
+            "어떤 지수 합이 1부터 9 사이면 서로 다른 두 지수로 합을 만들 수 있어. 다른 지수도 0부터 5 사이의 두 수로 나누면 서로 다른 두 약수가 만들어져.",
+            "두 지수 합이 모두 0 또는 10이면 각 지수를 0 + 0 또는 5 + 5로만 만들 수 있어 두 약수가 같아져. 따라서 가능한 곱은 11 × 11 − 4 = 117개야."
+          ],
+          "check": "지수 합이 10과 3인 곱을 서로 다른 두 약수의 곱으로 나타내 봐."
+        },
+        "en": {
+          "title": "Count products by adding the prime exponents",
+          "steps": [
+            "Since 100000 = 2⁵ × 5⁵, a divisor has independent exponents from 0 to 5 on 2 and 5. Each summed exponent in a product can run from 0 to 10.",
+            "If at least one summed exponent lies between 1 and 9, it can be formed by two different exponents from 0 through 5. Split the other exponent into two allowed values as well, producing distinct divisors.",
+            "If both sums are endpoints, 0 or 10, they can only split as 0 + 0 or 5 + 5. The two divisors are then identical. Exclude those four pairs, giving 11 × 11 − 4 = 117 products."
+          ],
+          "check": "Find distinct divisors whose product has exponents 10 on 2 and 3 on 5."
+        },
+        "zh-Hans": {
+          "title": "用质因数指数的和数不同因数的乘积",
+          "steps": [
+            "因为 100000 = 2⁵ × 5⁵，每个因数中2和5的指数都可独立取0至5。两个因数相乘时，每个指数和在0至10之间。",
+            "若至少一个指数和在1至9之间，就能把它拆成0至5内两个不同的数。另一个指数和也可拆成两个允许的数，所得两个因数不同。",
+            "只有两个指数和均为0或10时，每个只能拆成 0 + 0 或 5 + 5，两个因数必相同。排除这四组，得到 11 × 11 − 4 = 117 个乘积。"
+          ],
+          "check": "找出两个不同因数，使乘积中2的指数为10、5的指数为3。"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "E",
+      "result": "17",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/15",
+      "versions": {
+        "ko": {
+          "title": "접선 위, 두 평행선 사이, 현 아래로 나누어 넓이 구하기",
+          "steps": [
+            "반지름 2인 원의 중심 F를 지나는 직선 EG 위쪽 영역은 반원 전체이므로 넓이는 2π야.",
+            "EG와 AD 사이에서는 가로 4, 세로 1인 직사각형에서 단위 사분원 네 개를 빼면 돼. 큰 원 밖의 부분은 양쪽 모서리의 직각이등변삼각형 안에 있어. 그 삼각형들은 각각 단위 사분원 안에 들어가므로 넓이는 4 − π야.",
+            "AD 아래는 원에서 중심까지의 거리가 1인 현으로 잘린 영역이야. 중심각은 120°이므로 그 넓이는 반지름 2인 부채꼴에서 삼각형을 뺀 4π/3 − √3이야.",
+            "세 영역을 더하면 7π/3 − √3 + 4이므로 a + b + c + d = 7 + 3 + 3 + 4 = 17이야."
+          ],
+          "check": "가운데 직사각형의 각 아래 모서리에서 가로·세로가 1인 직각이등변삼각형을 그려 원 밖의 부분이 사분원 안에 있음을 확인해 봐."
+        },
+        "en": {
+          "title": "Split the area above the tangent, in the strip and below the chord",
+          "steps": [
+            "Above line EG, the radius-2 circle centred at F contributes an entire semicircle of area 2π.",
+            "Between EG and AD, use a rectangle of width 4 and height 1 and subtract four unit quarter circles. Each part outside the large circle lies in a corner right isosceles triangle, itself contained in a unit quarter circle. The area is 4 − π.",
+            "Below AD, the chord is one unit from the centre. The circular segment has central angle 120°, so subtracting the triangle from the radius-2 sector gives 4π/3 − √3.",
+            "The total is 7π/3 − √3 + 4. Thus a + b + c + d = 7 + 3 + 3 + 4 = 17."
+          ],
+          "check": "Draw a unit-leg right isosceles triangle at each lower corner of the strip to check why the exterior pieces are covered by the quarter circles."
+        },
+        "zh-Hans": {
+          "title": "按切线上方、两平行线之间与弦下方分区求面积",
+          "steps": [
+            "过 F 的直线 EG 上方是半径为2的大圆的上半圆，面积为 2π。",
+            "在 EG 与 AD 之间，用宽4、高1的长方形减去四个单位四分之一圆。大圆外的部分位于两侧的等腰直角三角形内，而这两个三角形各自包含在一个单位四分之一圆内，所以面积为 4 − π。",
+            "AD 下方是大圆被距圆心1的弦切出的弓形，圆心角是120°。用半径为2的扇形减去三角形，得 4π/3 − √3。",
+            "三部分相加为 7π/3 − √3 + 4，因此 a + b + c + d = 7 + 3 + 3 + 4 = 17。"
+          ],
+          "check": "在带状长方形的两个下角分别画直角边长为1的等腰直角三角形，核对大圆外的边角为什么会被四分之一圆覆盖。"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "A",
+      "result": "15/256",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/16",
+      "versions": {
+        "ko": {
+          "title": "안전하게 각 연잎에 도착할 확률을 차례로 구하기",
+          "steps": [
+            "연잎 k에 안전하게 닿을 확률을 pₖ라 하자. 출발 연잎에서 p₀ = 1이고 포식자가 있는 3과 6에서는 p₃ = p₆ = 0으로 두어 그 뒤 계산에서 세지 않아.",
+            "안전한 연잎 k에는 k − 1이나 k − 2에서 각각 확률 1/2로 뛰어올 수 있어. 두 경우를 더하면 pₖ = (pₖ₋₁ + pₖ₋₂)/2야. p₁ = 1/2, p₂ = 3/4, p₄ = 3/8, p₅ = 3/16이야.",
+            "같은 방식으로 p₇ = 3/32, p₈ = 3/64, p₉ = 9/128이고, 목표 연잎에서 p₁₀ = 15/256이야."
+          ],
+          "check": "7번 연잎에 안전하게 도착하는 마지막 점프가 왜 5번에서만 올 수 있는지 설명해 봐."
+        },
+        "en": {
+          "title": "Compute safe arrival probabilities pad by pad",
+          "steps": [
+            "Let pₖ be the probability of reaching pad k safely. Use p₀ = 1, and set p₃ = p₆ = 0 so that a route reaching a predator cannot contribute later.",
+            "A safe pad k can be reached from k − 1 or k − 2, each by a jump with probability 1/2. Thus pₖ = (pₖ₋₁ + pₖ₋₂)/2. This gives p₁ = 1/2, p₂ = 3/4, p₄ = 3/8 and p₅ = 3/16.",
+            "Continuing gives p₇ = 3/32, p₈ = 3/64, p₉ = 9/128 and the desired p₁₀ = 15/256."
+          ],
+          "check": "Explain why a safe arrival on pad 7 can only come from pad 5."
+        },
+        "zh-Hans": {
+          "title": "逐片求安全跳到睡莲叶的概率",
+          "steps": [
+            "设 pₖ 为安全到达第 k 片叶的概率。起点 p₀ = 1，并令 p₃ = p₆ = 0，使遇到捕食者的路线不能再贡献概率。",
+            "安全的第 k 片可由第 k − 1 或第 k − 2 片分别以 1/2 的概率跳到。因此 pₖ = (pₖ₋₁ + pₖ₋₂)/2。先得 p₁ = 1/2、p₂ = 3/4、p₄ = 3/8、p₅ = 3/16。",
+            "继续得 p₇ = 3/32、p₈ = 3/64、p₉ = 9/128，所求为 p₁₀ = 15/256。"
+          ],
+          "check": "说明为什么安全到达第7片的最后一跳只能来自第5片。"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "D",
+      "result": "4",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/17",
+      "versions": {
+        "ko": {
+          "title": "정삼각형의 두 변 길이와 끼인각으로 복소수 구하기",
+          "steps": [
+            "0에서 z와 z³까지의 거리가 같으므로 |z| = |z|³이야. z가 0이 아니므로 |z| = 1이야.",
+            "두 벡터 z와 z³ 사이의 각은 60°야. z³을 z로 나눈 z²는 단위원에서 편각이 60° 또는 −60°인 두 점 중 하나야.",
+            "각각의 z²에 서로 다른 제곱근이 두 개씩 있어. 두 경우의 제곱근은 겹치지 않고, 모두 원점과 함께 정삼각형을 이루므로 z는 네 개야."
+          ],
+          "check": "가능한 네 z의 편각 30°, 210°, −30°, 150°를 확인해 봐."
+        },
+        "en": {
+          "title": "Use the equal radii and included angle of an equilateral triangle",
+          "steps": [
+            "The distances from 0 to z and to z³ are equal, so |z| = |z|³. Since z is nonzero, |z| = 1.",
+            "The angle between z and z³ is 60°. The quotient z³ ÷ z = z² therefore has modulus one and argument 60° or −60°.",
+            "Each of these two distinct values of z² has two distinct square roots. Both values produce an equilateral triangle with three distinct vertices, giving four values of z."
+          ],
+          "check": "Check that the four arguments for z can be taken as 30°, 210°, −30° and 150°."
+        },
+        "zh-Hans": {
+          "title": "利用等边三角形的等边与夹角求复数",
+          "steps": [
+            "原点到 z 和 z³ 的距离相等，所以 |z| = |z|³。由于 z 不为0，必有 |z| = 1。",
+            "z 与 z³ 的夹角为60°，所以 z³ ÷ z = z² 的模为1，辐角是60°或 −60°。",
+            "两个不同的 z² 值各有两个不同的平方根，且都能与原点形成三个不同顶点的等边三角形，所以共有四个 z。"
+          ],
+          "check": "核对 z 的四个辐角可取30°、210°、−30°和150°。"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "C",
+      "result": "2√2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/18",
+      "versions": {
+        "ko": {
+          "title": "밑면 좌표를 잡아 삼각형의 밑변과 높이 찾기",
+          "steps": [
+            "A = (0, 0, 0), B = (3, 0, 0), D = (0, 3, 0)으로 놓으면 C = (3, 3, 0), E = (0, 0, 6)이야.",
+            "주어진 비율로 선분 위 위치를 계산하면 P = (2, 0, 2), Q = (0, 2, 2), R = (1, 1, 4)야.",
+            "PQ의 길이는 2√2이고 그 중점은 (1, 1, 2)야. 중점에서 R로 가는 선분은 PQ에 수직이고 길이는 2야. 삼각형의 넓이는 2√2 × 2 ÷ 2 = 2√2야."
+          ],
+          "check": "점 R의 바로 아래에 PQ의 중점이 놓이는 것을 x, y 좌표로 확인해 봐."
+        },
+        "en": {
+          "title": "Use base coordinates to find a convenient base and altitude",
+          "steps": [
+            "Take A = (0, 0, 0), B = (3, 0, 0) and D = (0, 3, 0), so C = (3, 3, 0) and E = (0, 0, 6).",
+            "Using the specified fractions of the segments gives P = (2, 0, 2), Q = (0, 2, 2) and R = (1, 1, 4).",
+            "The length PQ is 2√2 and its midpoint is (1, 1, 2). The segment from that midpoint to R is perpendicular to PQ and has length 2. The area is 2√2 × 2 ÷ 2 = 2√2."
+          ],
+          "check": "Use the x- and y-coordinates to confirm that R is directly above the midpoint of PQ."
+        },
+        "zh-Hans": {
+          "title": "用底面坐标求三角形方便的底与高",
+          "steps": [
+            "取 A = (0, 0, 0)、B = (3, 0, 0)、D = (0, 3, 0)，则 C = (3, 3, 0)、E = (0, 0, 6)。",
+            "按题给的线段比例得 P = (2, 0, 2)、Q = (0, 2, 2)、R = (1, 1, 4)。",
+            "PQ 长为 2√2，中点为 (1, 1, 2)。中点至 R 的线段垂直于 PQ，长为2。因此面积为 2√2 × 2 ÷ 2 = 2√2。"
+          ],
+          "check": "比较横、纵坐标，核对 R 在 PQ 中点的正上方。"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "B",
+      "result": "1/4",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/19",
+      "versions": {
+        "ko": {
+          "title": "돈 분포에 따라 다음 차례의 확률 비교하기",
+          "steps": [
+            "돈이 있는 사람은 한 단위씩 주고, 다른 두 사람에게서만 받을 수 있어. 한 사람이 두 단위를 이미 가지고 있으면 받는 쪽으로 보낼 수 있는 다른 사람은 최대 한 명이야. 따라서 각 차례 뒤 분포는 1, 1, 1 또는 2, 1, 0의 순열이야.",
+            "1, 1, 1에서 모두 한 단위씩 받는 경우는 세 사람이 한 방향으로 돌아가며 주는 두 순환뿐이야. 전체 2³ = 8가지 중 두 가지라 확률은 1/4이야.",
+            "2, 1, 0에서 모두 한 단위가 되려면 두 단위를 가진 사람은 한 단위를 가진 사람에게, 그 사람은 없는 사람에게 주어야 해. 네 선택 조합 중 하나이므로 역시 확률은 1/4이야.",
+            "따라서 2019번째 종 직전의 분포가 어느 쪽이든 그 차례가 끝나면 모두 한 단위를 가지게 될 확률은 1/4이야."
+          ],
+          "check": "분포 2, 1, 0에서 두 사람이 고르는 네 경우를 하나씩 적어 봐."
+        },
+        "en": {
+          "title": "Compare the next-round probability from both possible money distributions",
+          "steps": [
+            "An active player gives one dollar and can receive only from the other players. If a player starts with two dollars, at most one other player can pay them. Thus the attainable holdings after a round are permutations of 1, 1, 1 or 2, 1, 0.",
+            "From 1, 1, 1, everyone ends with one dollar only for one of the two directed cycles of gifts. There are eight equally likely choices, giving 1/4.",
+            "From 2, 1, 0, the two-dollar player must pay the one-dollar player, who must pay the player with nothing. This is one of four equally likely choices, also giving 1/4.",
+            "Both possible starting types give probability 1/4 in the next round, so it is 1/4 on the 2019th round as well."
+          ],
+          "check": "List all four pairs of choices in the 2, 1, 0 case."
+        },
+        "zh-Hans": {
+          "title": "按两种可能的钱数分布比较下一轮的概率",
+          "steps": [
+            "有钱的人付出一元，只能从另外的人处收钱。若某人有两元，至多还有一人能给他钱。因此每轮结束的分布只能是 1、1、1 或 2、1、0 的排列。",
+            "若开始为 1、1、1，每人都恰好收到一元，必须形成三个玩家的赠送循环。两个循环占八种等可能选择中的两种，所以概率为 1/4。",
+            "若开始为 2、1、0，有两元的人必须给只有一元的人，而后者必须给没钱的人。四种等可能选择中只有这一种，概率也是 1/4。",
+            "最后一轮无论由哪一种分布开始，三人各有一元的概率均为 1/4。"
+          ],
+          "check": "列出由 2、1、0 开始时两人选择的四种组合。"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "C",
+      "result": "85π/8",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/20",
+      "versions": {
+        "ko": {
+          "title": "현의 수직이등분선과 접선에 수직인 반지름 이용하기",
+          "steps": [
+            "두 접선의 교점을 T, 원의 중심을 O, AB의 중점을 M이라고 하자. 두 접선분 TA와 TB는 같은 길이이므로 T와 O 모두 AB의 수직이등분선 위에 있어.",
+            "M = (9, 12)이고 AB의 기울기는 −1/3이므로 수직이등분선은 y − 12 = 3(x − 9)야. y = 0을 넣으면 T = (5, 0)이야.",
+            "AT의 기울기는 13이므로 OA의 기울기는 −1/13이야. A를 지나는 이 수직선과 AB의 수직이등분선을 풀면 O = (37/4, 51/4)야.",
+            "OA의 길이 제곱은 (13/4)² + (1/4)² = 85/8이므로 원의 넓이는 85π/8이야."
+          ],
+          "check": "O에서 A와 B까지 각각의 거리를 구해 서로 같은지 확인해 봐."
+        },
+        "en": {
+          "title": "Use the chord bisector and the perpendicular radius",
+          "steps": [
+            "Let T be the tangent intersection, O the centre and M the midpoint of AB. Equal tangent lengths TA and TB put T on the perpendicular bisector of AB, which also contains O.",
+            "The midpoint is (9, 12), and AB has slope −1/3, so the bisector is y − 12 = 3(x − 9). At y = 0 this gives T = (5, 0).",
+            "The slope of AT is 13, so OA has slope −1/13. Intersect the line of that slope through A with the chord bisector to get O = (37/4, 51/4).",
+            "Then OA squared is (13/4)² + (1/4)² = 85/8. The circle area is 85π/8."
+          ],
+          "check": "Verify that O is the same distance from A and B."
+        },
+        "zh-Hans": {
+          "title": "利用弦的垂直平分线与垂直于切线的半径",
+          "steps": [
+            "设两切线的交点为 T，圆心为 O，AB 的中点为 M。两条切线段 TA、TB 等长，所以 T 与 O 都在 AB 的垂直平分线上。",
+            "中点是 (9, 12)，AB 斜率为 −1/3，所以垂直平分线为 y − 12 = 3(x − 9)。令 y = 0 得 T = (5, 0)。",
+            "AT 的斜率为13，所以 OA 的斜率为 −1/13。过 A 作该斜率的直线，与弦的垂直平分线相交，解得 O = (37/4, 51/4)。",
+            "OA 的平方为 (13/4)² + (1/4)² = 85/8，所以圆面积为 85π/8。"
+          ],
+          "check": "分别求 O 到 A 与 B 的距离，核对它们是否相等。"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "B",
+      "result": "4",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/21",
+      "versions": {
+        "ko": {
+          "title": "같은 계수의 위치를 나누고 근과 계수의 관계 쓰기",
+          "steps": [
+            "계수의 집합이 근의 집합과 같으므로 서로 다른 계수는 많아야 두 개야. 세 계수가 모두 같다면 0이 아닌 그 수로 나눈 식은 x² + x + 1이라 실근이 없어. 따라서 계수는 두 종류이고 근도 두 종류야.",
+            "a = b라면 근은 a와 c야. 합이 −1이므로 c = −1 − a이고, 곱 조건 ac = c/a에서 c(a² − 1) = 0이야. 따라서 (a, c) = (−1, 0), (1, −2) 두 경우가 나와.",
+            "a = c라면 근은 a와 b야. 곱이 1이라 b = 1/a이고, 합 조건은 a³ + a + 1 = 0이야. 왼쪽은 실수 전체에서 증가하고 −1과 0 사이에서 부호가 바뀌므로 한 경우가 있어.",
+            "b = c라면 같은 곱 조건에서 b(a² − 1) = 0이야. b = 0은 합 조건에서 a = 0을 만들어 불가능해. a = ±1을 비교하면 a = 1, b = c = −1/2만 성립해.",
+            "각각 두 종류의 근과 계수를 실제로 갖고 경우들이 겹치지 않으므로 2 + 1 + 1 = 4개야."
+          ],
+          "check": "a = b = 1일 때 다항식을 인수분해하여 두 근이 계수의 두 값과 같은지 확인해 봐."
+        },
+        "en": {
+          "title": "Split according to the repeated coefficient and use the root relations",
+          "steps": [
+            "The coefficient set has at most two elements. If all three coefficients were equal, division by the nonzero leading coefficient would give x² + x + 1, with no real roots. Thus there are exactly two coefficient values and two distinct roots.",
+            "For a = b, the roots are a and c. Their sum is −1, giving c = −1 − a. Their product condition ac = c/a gives c(a² − 1) = 0. The pairs (a, c) are (−1, 0) and (1, −2).",
+            "For a = c, the product of roots a and b is one, so b = 1/a. The sum condition becomes a³ + a + 1 = 0. The left side is strictly increasing and changes sign between −1 and 0, giving one case.",
+            "For b = c, the product condition gives b(a² − 1) = 0. The sum condition excludes b = 0 because it forces a = 0. Trying a = ±1 leaves only a = 1 and b = c = −1/2.",
+            "Each solution has two distinct values, so the cases are disjoint. There are 2 + 1 + 1 = 4 polynomials."
+          ],
+          "check": "Factor the polynomial when a = b = 1 and verify its root and coefficient sets."
+        },
+        "zh-Hans": {
+          "title": "按重复系数的位置分类，利用根与系数的关系",
+          "steps": [
+            "系数集合至多有两个元素。若三个系数相同，除以非零的首项系数得到 x² + x + 1，没有实根。因此系数恰有两个不同的值，两根也不同。",
+            "若 a = b，两根是 a 和 c。根的和为 −1，所以 c = −1 − a。根的积满足 ac = c/a，因此 c(a² − 1) = 0。得到 (a, c) = (−1, 0) 或 (1, −2)。",
+            "若 a = c，两根 a、b 的积为1，所以 b = 1/a。根的和给出 a³ + a + 1 = 0。左边严格递增，并在 −1 与0之间变号，所以有一种。",
+            "若 b = c，根的积给出 b(a² − 1) = 0。若 b = 0，由根的和又有 a = 0，不合题意。检验 a = ±1，只有 a = 1、b = c = −1/2 成立。",
+            "各个解中只有两个不同的系数值，所以三类互不重叠。共有 2 + 1 + 1 = 4 个。"
+          ],
+          "check": "当 a = b = 1 时，把所得多项式因式分解，核对两根的集合与系数集合。"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "C",
+      "result": "[81, 242]",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/22",
+      "versions": {
+        "ko": {
+          "title": "4와의 차를 등비수열의 상한과 하한으로 좁히기",
+          "steps": [
+            "yₙ = xₙ − 4라고 두면 y₀ = 1이고 yₙ₊₁ = yₙ × (yₙ + 9)/(yₙ + 10)이야. 비율은 1보다 작고 양수이므로 0 < yₙ ≤ 1이야.",
+            "비율은 9/10와 10/11 사이에 있어. 따라서 (9/10)의 n제곱 이상, (10/11)의 n제곱 이하가 yₙ이야.",
+            "(9/10)⁴ > 1/2이므로 y₈₀ > 1/(2²⁰)이야. 또 (11/10)¹⁰ > 1 + 10 × 1/10 = 2이므로 (10/11)¹⁰ < 1/2, 따라서 y₂₀₀ < 1/(2²⁰)이야.",
+            "처음 목표에 도달하는 m은 80보다 크고 200 이하야. 조건에 맞는 보기의 구간은 [81, 242]야."
+          ],
+          "check": "정확한 m을 계산하지 않아도 답의 구간 하나를 고를 수 있는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Bound the gap from 4 by geometric sequences",
+          "steps": [
+            "Let yₙ = xₙ − 4. Then y₀ = 1 and yₙ₊₁ = yₙ × (yₙ + 9)/(yₙ + 10). The factor is positive and below one, so 0 < yₙ ≤ 1.",
+            "The factor lies between 9/10 and 10/11, giving lower and upper bounds of their respective nth powers.",
+            "Since (9/10)⁴ > 1/2, we have y₈₀ > 1/(2²⁰). Also (11/10)¹⁰ > 1 + 10 × 1/10 = 2, so (10/11)¹⁰ < 1/2 and y₂₀₀ < 1/(2²⁰).",
+            "The first qualifying m is above 80 and at most 200. The listed interval containing it is [81, 242]."
+          ],
+          "check": "Explain why the choice can be identified without computing the exact value of m."
+        },
+        "zh-Hans": {
+          "title": "用等比数列的上下界夹住与4的差",
+          "steps": [
+            "令 yₙ = xₙ − 4。则 y₀ = 1，且 yₙ₊₁ = yₙ × (yₙ + 9)/(yₙ + 10)。这个因子为正且小于1，因此 0 < yₙ ≤ 1。",
+            "这个因子介于 9/10 与 10/11 之间，所以这两个数的 n 次方给出 yₙ 的下界与上界。",
+            "因为 (9/10)⁴ > 1/2，所以 y₈₀ > 1/(2²⁰)。又 (11/10)¹⁰ > 1 + 10 × 1/10 = 2，故 (10/11)¹⁰ < 1/2，从而 y₂₀₀ < 1/(2²⁰)。",
+            "首次符合条件的 m 大于80且不超过200，因此题给区间中应选 [81, 242]。"
+          ],
+          "check": "说明为何不必算出 m 的准确值就能确定所选区间。"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "C",
+      "result": "65",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/23",
+      "versions": {
+        "ko": {
+          "title": "두 0 사이에 오는 1의 개수로 배열 세기",
+          "steps": [
+            "양 끝이 0이고 0이 연속할 수 없으므로, 이웃한 두 0 사이에는 1이 한 개 또는 두 개 있어. 맨 처음 0 뒤에는 길이가 2인 10 또는 길이가 3인 110 묶음이 이어져.",
+            "묶음이 k개, 그중 길이 3인 묶음이 j개라면 전체 길이가 19이므로 2k + j = 18이야. 0 ≤ j ≤ k를 만족하는 짝은 (6, 6), (7, 4), (8, 2), (9, 0)이야.",
+            "각각 길이 3인 묶음의 자리를 고르면 1, 35, 28, 1가지야. 합하면 65가지야."
+          ],
+          "check": "순서가 110, 10, 110인 세 묶음을 처음 0 뒤에 붙여 조건이 어떻게 유지되는지 살펴봐."
+        },
+        "en": {
+          "title": "Count by the number of ones between successive zeros",
+          "steps": [
+            "The sequence starts and ends with 0. Each gap between zeros has either one or two ones, so after the first zero the blocks are 10 (length 2) or 110 (length 3).",
+            "With k blocks, of which j have length 3, the total length gives 2k + j = 18. The pairs with 0 ≤ j ≤ k are (6, 6), (7, 4), (8, 2) and (9, 0).",
+            "Choose the positions of the longer blocks in each case. The counts are 1, 35, 28 and 1, for a total of 65."
+          ],
+          "check": "Append blocks 110, 10, 110 to an initial zero and check that the rules are preserved."
+        },
+        "zh-Hans": {
+          "title": "按相邻两个0之间的1的个数计数",
+          "steps": [
+            "数列首尾均为0。每两个相邻的0之间有一个或两个1，所以首个0之后依次接长度为2的10或长度为3的110。",
+            "若有 k 个块，其中 j 个长度为3，则总长条件为 2k + j = 18。满足 0 ≤ j ≤ k 的数对为 (6, 6)、(7, 4)、(8, 2)、(9, 0)。",
+            "分别选择长块的位置，种数为1、35、28、1，总和为65。"
+          ],
+          "check": "从第一个0开始，顺次接上110、10、110，核对限制是否都满足。"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "C",
+      "result": "3√3/2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/24",
+      "versions": {
+        "ko": {
+          "title": "정육면체의 꼭짓점을 복소평면에 옮겨 영역 구하기",
+          "steps": [
+            "(a, b, c)의 집합은 단위 정육면체야. a + bω + cω²는 선형식이므로 그 결과의 영역은 정육면체의 여덟 꼭짓점을 옮긴 점들의 볼록껍질이야.",
+            "1 + ω + ω² = 0이므로 두 꼭짓점은 원점으로 가고 나머지는 1, ω, ω², −1, −ω, −ω²로 가. 이 여섯 점은 단위원 위에서 60°씩 떨어져 있어.",
+            "영역은 한 변이 1인 정육각형이고, 정삼각형 여섯 개로 나누면 넓이는 6 × √3/4 = 3√3/2야."
+          ],
+          "check": "계수 (1, 1, 0)과 (1, 0, 1)이 각각 어느 꼭짓점으로 가는지 표시해 봐."
+        },
+        "en": {
+          "title": "Map the vertices of the unit cube into the complex plane",
+          "steps": [
+            "The triples (a, b, c) form the unit cube. As a + bω + cω² is a linear map, the resulting region is the convex hull of the images of the eight cube vertices.",
+            "Since 1 + ω + ω² = 0, two vertices map to the origin and the others map to 1, ω, ω², −1, −ω and −ω². The six nonzero points are 60° apart on the unit circle.",
+            "The region is a regular hexagon of side length 1. Splitting it into six equilateral triangles gives area 6 × √3/4 = 3√3/2."
+          ],
+          "check": "Locate the images of the vertices (1, 1, 0) and (1, 0, 1)."
+        },
+        "zh-Hans": {
+          "title": "把单位正方体的顶点映到复平面上",
+          "steps": [
+            "(a, b, c) 的取值形成单位正方体。因为 a + bω + cω² 为线性映射，所得区域是八个顶点的像的凸包。",
+            "由 1 + ω + ω² = 0，两个顶点映到原点，其他顶点映到 1、ω、ω²、−1、−ω、−ω²。六个非零点在单位圆上每隔60°排列。",
+            "所得区域是边长为1的正六边形。分成六个等边三角形，面积为 6 × √3/4 = 3√3/2。"
+          ],
+          "check": "在图中标出 (1, 1, 0) 与 (1, 0, 1) 的像。"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "C",
+      "result": "12 + 10√3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2019B/problem/25",
+      "versions": {
+        "ko": {
+          "title": "무게중심의 거리에서 정삼각형을 찾고 넓이 최대화하기",
+          "steps": [
+            "세 무게중심의 위치벡터는 각 삼각형 꼭짓점 벡터의 평균이야. 서로 빼면 무게중심을 이은 세 변의 길이는 (AD)/3, (AB)/3, (BD)/3야. 따라서 삼각형 ABD는 정삼각형이야.",
+            "θ = ∠BCD라 하자. 코사인법칙에서 BD² = 2² + 6² − 2 × 2 × 6 cos θ = 40 − 24 cos θ야.",
+            "사각형은 대각선 BD를 기준으로 두 삼각형으로 나뉘어. 넓이 합은 √3 ÷ 4 × (40 − 24 cos θ) + 6 sin θ = 10√3 + 12 sin(θ − 60°)야.",
+            "θ = 150°일 때 이 넓이는 12 + 10√3이야. 이때 삼각형 BCD의 B와 D 각은 각각 30°보다 작아서, 정삼각형 ABD를 BD의 반대쪽에 붙여도 각 꼭짓점의 내각이 180°보다 작아. 따라서 최대 넓이는 볼록사각형에서 실제로 나와."
+          ],
+          "check": "무게중심 두 개를 골라 위치벡터의 차가 어떤 변의 벡터의 1/3인지 확인해 봐."
+        },
+        "en": {
+          "title": "Use the centroids to find an equilateral triangle and maximise the area",
+          "steps": [
+            "Each centroid vector is the average of its three vertex vectors. Subtracting the centroid vectors gives side lengths (AD)/3, (AB)/3 and (BD)/3. Thus ABD is equilateral.",
+            "Let θ = ∠BCD. The cosine rule gives BD² = 2² + 6² − 2 × 2 × 6 cos θ = 40 − 24 cos θ.",
+            "Diagonal BD splits the quadrilateral into two triangles. Their combined area is √3 ÷ 4 × (40 − 24 cos θ) + 6 sin θ = 10√3 + 12 sin(θ − 60°).",
+            "At θ = 150° this gives 12 + 10√3. Then both base angles of BCD are below 30°. Attaching equilateral ABD on the opposite side of BD keeps the quadrilateral convex, so the maximum is attained."
+          ],
+          "check": "Subtract any two centroid vectors and identify the original side that is three times as long."
+        },
+        "zh-Hans": {
+          "title": "从重心的距离找出等边三角形，再求面积最大值",
+          "steps": [
+            "每个三角形重心的位置向量是三个顶点向量的平均。将三个重心向量两两相减，所得三边长为 (AD)/3、(AB)/3、(BD)/3。所以 ABD 为等边三角形。",
+            "设 θ = ∠BCD。由余弦定理得 BD² = 2² + 6² − 2 × 2 × 6 cos θ = 40 − 24 cos θ。",
+            "对角线 BD 把四边形分成两个三角形。总面积为 √3 ÷ 4 × (40 − 24 cos θ) + 6 sin θ = 10√3 + 12 sin(θ − 60°)。",
+            "当 θ = 150° 时，面积为 12 + 10√3。此时 BCD 的两个底角都小于30°，在 BD 另一侧拼上等边三角形 ABD，所得四边形仍为凸四边形，所以最大值可以取到。"
+          ],
+          "check": "任取两个重心的位置向量相减，找出长度为所得线段三倍的原四边形边或对角线。"
+        }
+      }
+    }
+  ]
+}

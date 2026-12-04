@@ -132,7 +132,7 @@
       setControls(true);
     } catch (error) {
       if (version !== renderVersion || sourceGeneration !== generation || error.name === "RenderingCancelledException") return;
-      say("book-render-error", "이 쪽을 표시하지 못했어요. 다시 불러오거나 원본 제공처에서 열어 주세요.");
+      say("book-render-error", "이 쪽을 표시하지 못했어요. 다시 불러오거나 새 탭에서 열어 주세요.");
       $("book-render-error").hidden = false; $("book-retry").hidden = false;
     }
   }
@@ -162,7 +162,7 @@
     } catch (_) {
       if (currentGeneration !== generation) return;
       host.dataset.renderState = "error";
-      say("book-status", "시험지를 불러오지 못했어요. 다시 시도하거나 원본 제공처에서 열어 주세요.");
+      say("book-status", "시험지를 불러오지 못했어요. 다시 불러오거나 새 탭에서 열어 주세요.");
       $("book-retry").hidden = false;
     } finally {
       clearTimeout(timeout);
@@ -292,7 +292,7 @@
       say("book-print-status", "인쇄 창에서 프린터와 쪽 구성을 확인하세요.");
       frame.contentWindow.focus(); frame.contentWindow.print();
     } catch (error) {
-      if (currentGeneration === generation && currentPrint === printVersion) say("book-print-error", error.message === "no-review-marks" ? "먼저 채점하거나 오답·미응답 문항을 표시해 주세요." : error.message === "unmapped-review-pages" ? "이 시험지는 문항별 쪽을 자동으로 구분할 수 없어요. 쪽 선택으로 인쇄해 주세요." : "인쇄를 준비하지 못했어요. 다시 시도하거나 원본 제공처에서 인쇄해 주세요.");
+      if (currentGeneration === generation && currentPrint === printVersion) say("book-print-error", error.message === "no-review-marks" ? "먼저 채점하거나 오답·미응답 문항을 표시해 주세요." : error.message === "unmapped-review-pages" ? "이 시험지는 문항별 쪽을 자동으로 구분할 수 없어요. 쪽 선택으로 인쇄해 주세요." : "인쇄를 준비하지 못했어요. 다시 시도해 주세요.");
     } finally {
       if (currentGeneration === generation && currentPrint === printVersion) { printing = false; $("book-print-confirm").disabled = false; }
     }

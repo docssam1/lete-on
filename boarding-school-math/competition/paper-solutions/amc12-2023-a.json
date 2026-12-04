@@ -1,0 +1,905 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc12",
+    "year": 2023,
+    "form": "A"
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "E",
+      "result": "27",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/1",
+      "versions": {
+        "ko": {
+          "title": "두 사람이 가까워지는 속력으로 만나는 시각 찾기",
+          "steps": [
+            "두 사람이 서로를 향해 달리므로 사이의 거리는 한 시간에 18 + 12 = 30마일씩 줄어들어.",
+            "처음 거리가 45마일이므로 45 ÷ 30 = 3/2시간 뒤에 만나. 도시 A에서 출발한 알리시아가 이동한 거리는 18 × (3/2) = 27마일이야."
+          ],
+          "check": "베스가 이동한 거리를 구해 두 거리의 합이 45마일인지 확인해 봐."
+        },
+        "en": {
+          "title": "Use the closing speed to find the meeting point",
+          "steps": [
+            "The cyclists ride toward each other, so their separation shrinks at 18 + 12 = 30 miles per hour.",
+            "They meet after 45 ÷ 30 = 3/2 hours. Alicia starts at City A and travels 18 × (3/2) = 27 miles."
+          ],
+          "check": "How far does Beth ride, and how do the two distances check the answer?"
+        },
+        "zh-Hans": {
+          "title": "用两人接近的速度求相遇地点",
+          "steps": [
+            "两人相向而行，相距的路程每小时减少 18 + 12 = 30 英里。",
+            "两人在 45 ÷ 30 = 3/2 小时后相遇。艾丽西亚从 A 城出发，骑了 18 × (3/2) = 27 英里。"
+          ],
+          "check": "算出另一人骑的路程，检查两段路程的和是否为45英里。"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "A",
+      "result": "9/5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/2",
+      "versions": {
+        "ko": {
+          "title": "피자와 오렌지의 무게 차가 같다는 식 세우기",
+          "steps": [
+            "두 접시 중 한쪽은 피자가 3/4, 다른 쪽은 1/3만큼 있어. 피자의 양 차이는 3/4 − 1/3 = 5/12야.",
+            "피자가 적은 쪽의 오렌지가 3컵 더 많아. 한 컵이 1/4파운드이므로 더 들어간 오렌지의 무게는 3/4파운드야.",
+            "두 접시의 전체 무게가 같으므로 피자 5/12판의 무게가 3/4파운드야. 피자 한 판은 (3/4) ÷ (5/12) = 9/5파운드, 즉 1과 4/5파운드야."
+          ],
+          "check": "피자가 적은 쪽에 오렌지가 더 많다는 사실을 등식으로 어떻게 표현할 수 있을까?"
+        },
+        "en": {
+          "title": "Balance the extra pizza with the extra orange slices",
+          "steps": [
+            "One plate has 3/4 of the pizza and the other has 1/3, a difference of 5/12 of a pizza.",
+            "The plate with less pizza has three extra cups of orange slices. Each cup weighs 1/4 pound, so those extra slices weigh 3/4 pound.",
+            "Equal total weights mean that 5/12 of a pizza weighs 3/4 pound. One pizza weighs (3/4) ÷ (5/12) = 9/5 pounds, or 1 and 4/5 pounds."
+          ],
+          "check": "How does the equality of the two plates tell you which weight differences to set equal?"
+        },
+        "zh-Hans": {
+          "title": "让多出的披萨与多出的橙片重量相等",
+          "steps": [
+            "两份披萨分别为整张的 3/4 和 1/3，相差 5/12 张。",
+            "披萨较少的一盘多了3杯橙片。每杯重 1/4 磅，多出的橙片重 3/4 磅。",
+            "两盘总重量相等，所以 5/12 张披萨重 3/4 磅。一整张重 (3/4) ÷ (5/12) = 9/5 磅，即 1 又 4/5 磅。"
+          ],
+          "check": "两盘总重量相等，怎样说明多出的披萨与多出的橙片一样重？"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "A",
+      "result": "8",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/3",
+      "versions": {
+        "ko": {
+          "title": "제곱근이 5의 배수인 경우만 세기",
+          "steps": [
+            "5는 소수이므로 n²이 5로 나누어떨어지면 n도 5로 나누어떨어져. 반대로 n이 5의 배수라면 n²도 5의 배수야.",
+            "40² = 1600 < 2023 < 2025 = 45²이므로 양의 제곱근 중 가능한 5의 배수는 5, 10, …, 40이야. 모두 여덟 개야."
+          ],
+          "check": "45는 5의 배수인데 왜 이 문제에서는 셀 수 없을까?"
+        },
+        "en": {
+          "title": "Count only squares with roots that are multiples of five",
+          "steps": [
+            "Because 5 is prime, if 5 divides n² then 5 divides n. The converse is also true.",
+            "Since 40² = 1600 < 2023 < 2025 = 45², the possible positive roots are 5, 10, …, 40. There are eight."
+          ],
+          "check": "Why does the next multiple, 45, fail even though it is divisible by 5?"
+        },
+        "zh-Hans": {
+          "title": "只数平方根为5的倍数的完全平方数",
+          "steps": [
+            "5 是质数，所以 5 整除 n² 时也整除 n。反过来，若 n 是5的倍数，n² 也是5的倍数。",
+            "因为 40² = 1600 < 2023 < 2025 = 45²，可以作为正平方根的数为 5、10、…、40，共八个。"
+          ],
+          "check": "45 虽然是5的倍数，为什么不能计入？"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "E",
+      "result": "18",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/4",
+      "versions": {
+        "ko": {
+          "title": "2와 5를 짝지어 생기는 0의 개수 세기",
+          "steps": [
+            "8⁵ = 2¹⁵이고 15⁵ = 3⁵ × 5⁵야. 여기에 5¹⁰을 곱하면 2¹⁵ × 5¹⁵ × 3⁵이 돼.",
+            "2와 5를 짝지으면 10¹⁵이므로 전체 곱은 243 × 10¹⁵이야. 세 자리 수인 243 뒤에 0이 15개 붙어 18자리야."
+          ],
+          "check": "2와 5를 각각 하나씩 묶을 때 끝자리 0이 하나 생기는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Pair twos and fives to count trailing zeros",
+          "steps": [
+            "Rewrite 8⁵ as 2¹⁵ and 15⁵ as 3⁵ × 5⁵. Including the factor 5¹⁰ gives 2¹⁵ × 5¹⁵ × 3⁵.",
+            "Pair every 2 with a 5. The product is 243 × 10¹⁵, so the three digits of 243 are followed by 15 zeros, giving 18 digits."
+          ],
+          "check": "Why does combining one factor of 2 with one factor of 5 produce a trailing zero?"
+        },
+        "zh-Hans": {
+          "title": "把因数2和5配对，数出末尾的零",
+          "steps": [
+            "由于 8⁵ = 2¹⁵、15⁵ = 3⁵ × 5⁵，再乘上 5¹⁰，原式成为 2¹⁵ × 5¹⁵ × 3⁵。",
+            "将2和5配对可得 243 × 10¹⁵。243 有三位，后面再接15个零，所以一共有18位。"
+          ],
+          "check": "为什么一对因数2与5会产生一个末尾的零？"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "B",
+      "result": "49/216",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/5",
+      "versions": {
+        "ko": {
+          "title": "누적 합이 3이 되는 첫 순간을 나누어 세기",
+          "steps": [
+            "주사위 눈은 한 번 던질 때마다 적어도 1이라 누적 합은 계속 커져. 네 번째에는 합이 적어도 4이므로 처음 세 번만 보면 돼.",
+            "한 번 만에 3이 되는 방법은 (3)뿐이야. 두 번 만에는 (1, 2), (2, 1)이고 세 번 만에는 (1, 1, 1)이야. 뒤의 주사위 눈은 무엇이든 상관없어.",
+            "세 경우가 겹치지 않으므로 확률은 1/6 + 2/36 + 1/216 = 49/216이야."
+          ],
+          "check": "같은 시행에서 누적 합이 3이 되는 순간이 두 번 생길 수 없는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Separate the ways the running total first reaches three",
+          "steps": [
+            "Each roll adds at least 1, so the running total strictly increases. By the fourth roll it is at least 4, so a total of 3 can occur only among the first three rolls.",
+            "The possible prefixes that reach 3 are (3), (1, 2), (2, 1) and (1, 1, 1). Later rolls are unrestricted.",
+            "These events are disjoint. The probability is 1/6 + 2/36 + 1/216 = 49/216."
+          ],
+          "check": "Why can one sequence of rolls reach the total 3 at most once?"
+        },
+        "zh-Hans": {
+          "title": "按累计和首次达到3的时刻分类",
+          "steps": [
+            "每次至少增加1，累计和严格递增。掷到第四次时累计和至少是4，所以只需看前三次。",
+            "首次达到3的开头序列只有 (3)、(1, 2)、(2, 1) 和 (1, 1, 1)。之后掷出什么都不影响。",
+            "这些事件互不相交，所以概率为 1/6 + 2/36 + 1/216 = 49/216。"
+          ],
+          "check": "为什么同一串掷骰结果中，累计和不可能两次等于3？"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "D",
+      "result": "4√5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/6",
+      "versions": {
+        "ko": {
+          "title": "중점의 두 좌표로 합과 곱 구하기",
+          "steps": [
+            "두 점의 x좌표를 a, b라 두자. 중점의 x좌표가 6이므로 a + b = 12야. 중점의 y좌표가 2이므로 log₂ a + log₂ b = 4야.",
+            "로그의 합이 log₂(ab)라서 ab = 2⁴ = 16이야. 따라서 (a − b)² = (a + b)² − 4ab = 144 − 64 = 80이야.",
+            "두 x좌표의 차의 절댓값은 √80 = 4√5야."
+          ],
+          "check": "두 좌표를 각각 구하지 않고도 차를 구할 수 있는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Get the sum and product from the midpoint coordinates",
+          "steps": [
+            "Let the two x-coordinates be a and b. The midpoint gives a + b = 12 and log₂ a + log₂ b = 4.",
+            "The sum of the logarithms is log₂(ab), so ab = 2⁴ = 16. The squared difference is (a − b)² = (a + b)² − 4ab = 144 − 64 = 80.",
+            "The positive difference is √80 = 4√5."
+          ],
+          "check": "Why is it possible to obtain the difference without solving separately for a and b?"
+        },
+        "zh-Hans": {
+          "title": "由中点的两个坐标求出横坐标之和与积",
+          "steps": [
+            "设两个横坐标为 a、b。中点横坐标是6，所以 a + b = 12；中点纵坐标是2，所以 log₂ a + log₂ b = 4。",
+            "对数之和等于 log₂(ab)，所以 ab = 2⁴ = 16。于是 (a − b)² = (a + b)² − 4ab = 144 − 64 = 80。",
+            "两个横坐标的正差是 √80 = 4√5。"
+          ],
+          "check": "为什么不必分别求出 a 与 b，也能得到它们的差？"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "E",
+      "result": "9",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/7",
+      "versions": {
+        "ko": {
+          "title": "월과 일에서 홀수 번 나오는 숫자를 맞추기",
+          "steps": [
+            "연도 2023에서 2는 두 번, 0과 3은 한 번씩 나와. 따라서 월과 일 네 자리에서는 0과 3만 홀수 번 나와야 해.",
+            "01월과 10월에는 일의 두 자리가 1과 3이어야 해서 13일과 31일이 가능해. 02월은 23일만 되고, 03월에는 일의 두 자리가 같아야 해서 11일과 22일이 가능해.",
+            "04월부터 09월까지는 일의 두 자리 중 하나가 4부터 9여야 하고 다른 하나는 3이어야 해. 어느 순서로 놓아도 31을 넘으므로 불가능해.",
+            "11월에는 03일과 30일이 가능해. 12월에는 일의 두 자리로 0, 1, 2, 3의 홀짝을 모두 바꿔야 해서 불가능해. 따라서 2 + 1 + 2 + 2 + 2 = 9일이야."
+          ],
+          "check": "왜 03월에는 일의 두 숫자가 서로 같아야 할까?"
+        },
+        "en": {
+          "title": "Track which digits occur an odd number of times in the month and day",
+          "steps": [
+            "In 2023, the digit 2 occurs twice and 0 and 3 occur once each. In the four month and day positions, exactly 0 and 3 must occur an odd number of times.",
+            "For January and October the day must use 1 and 3, allowing both 13 and 31. February allows 23 only. In March the day digits must match, allowing 11 and 22.",
+            "From April through September, the day must use 3 and the nonzero month digit. Both orders exceed 31, so these months give no dates.",
+            "November allows 03 and 30. December needs the parity of four different digits to change using just two day positions, so it is impossible. The count is 2 + 1 + 2 + 2 + 2 = 9."
+          ],
+          "check": "Why must the two day digits in March be identical?"
+        },
+        "zh-Hans": {
+          "title": "比较月份和日期中出现奇数次的数字",
+          "steps": [
+            "年份 2023 中，2 出现两次，0 和 3 各出现一次。因此月日四个数位中，只有 0 和 3 必须出现奇数次。",
+            "一月和十月需要日期的两个数字为 1 和 3，所以各可取13日、31日。二月只可取23日。三月要求日期的两个数字相同，所以可取11日、22日。",
+            "四月至九月需要用月份的非零数字与 3 拼成日期。两种排列都超过31，因此没有符合条件的日期。",
+            "十一月可取03日、30日。十二月需要改变四个不同数字的奇偶性，日期只有两个数位，无法做到。共有 2 + 1 + 2 + 2 + 2 = 9 天。"
+          ],
+          "check": "为什么三月的日期必须由两个相同的数字组成？"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "D",
+      "result": "7",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/8",
+      "versions": {
+        "ko": {
+          "title": "평균이 오르는 양으로 두 식 세우기",
+          "steps": [
+            "지금까지 퀴즈를 n번 보고 평균이 m이라고 하자. 다음 한 번에서 11점을 받으면 총점이 nm + 11, 평균이 m + 1이야. 따라서 nm + 11 = (n + 1)(m + 1), 즉 n = 10 − m이야.",
+            "11점을 세 번 받는 경우에는 nm + 33 = (n + 3)(m + 2)야. 전개해 정리하면 2n = 27 − 3m이 돼.",
+            "n을 대신 넣으면 20 − 2m = 27 − 3m, 따라서 m = 7이야. 이때 n = 3이고 새 평균은 각각 8과 9가 돼."
+          ],
+          "check": "지금 평균이 7일 때 11점 한 번이 전체 평균을 1만큼 올리는 과정을 총점으로 확인해 봐."
+        },
+        "en": {
+          "title": "Use the two changes in mean to find the original mean",
+          "steps": [
+            "Let n be the number of past quizzes and m the current mean. Adding an 11 gives nm + 11 = (n + 1)(m + 1), so n = 10 − m.",
+            "Adding three scores of 11 gives nm + 33 = (n + 3)(m + 2), or 2n = 27 − 3m.",
+            "Substitute to obtain 20 − 2m = 27 − 3m, hence m = 7. This gives n = 3, with new means 8 and 9 as required."
+          ],
+          "check": "Check the one-point increase after a single score of 11 using the actual totals."
+        },
+        "zh-Hans": {
+          "title": "用两次平均分的变化求原来的平均分",
+          "steps": [
+            "设此前有 n 次小测，平均分为 m。增加一次11分，则 nm + 11 = (n + 1)(m + 1)，化简得 n = 10 − m。",
+            "增加三次11分时，nm + 33 = (n + 3)(m + 2)，即 2n = 27 − 3m。",
+            "代入得到 20 − 2m = 27 − 3m，所以 m = 7。这时 n = 3，两种新平均分分别为8和9。"
+          ],
+          "check": "用实际总分检查，为什么增加一次11分会让平均分提高1分？"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "C",
+      "result": "2 − √3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/9",
+      "versions": {
+        "ko": {
+          "title": "직각변의 합과 넓이로 두 변의 비 구하기",
+          "steps": [
+            "짧은 직각변을 a, 긴 직각변을 b라 하자. 바깥 정사각형의 한 변은 √3이고 그 변이 길이 a와 b로 나뉘므로 a + b = √3이야.",
+            "직각삼각형 네 개의 넓이 합은 3 − 2 = 1이야. 한 삼각형의 넓이는 1/4이므로 ab = 1/2야.",
+            "(b − a)² = (a + b)² − 4ab = 3 − 2 = 1이므로 b − a = 1이야. 합과 차로 각 변을 구해 비를 쓰면 (√3 − 1) ÷ (√3 + 1) = 2 − √3이야."
+          ],
+          "check": "두 직각변의 합이 바깥 정사각형 한 변과 같은 이유를 그림에서 찾아봐."
+        },
+        "en": {
+          "title": "Find the leg ratio from their sum and the triangle area",
+          "steps": [
+            "Let a and b be the shorter and longer legs. Each outer side is split into one leg of each length, so a + b = √3.",
+            "The four right triangles have total area 3 − 2 = 1. Each has area 1/4, so ab = 1/2.",
+            "Then (b − a)² = (a + b)² − 4ab = 3 − 2 = 1, giving b − a = 1. Using the sum and difference gives the ratio (√3 − 1) ÷ (√3 + 1) = 2 − √3."
+          ],
+          "check": "Where do you see one copy of each leg along a side of the large square?"
+        },
+        "zh-Hans": {
+          "title": "由两直角边之和与三角形面积求边长比",
+          "steps": [
+            "设较短、较长的直角边分别为 a、b。大正方形每边由一条短直角边和一条长直角边拼成，所以 a + b = √3。",
+            "四个全等直角三角形的面积和是 3 − 2 = 1，所以每个面积为 1/4，从而 ab = 1/2。",
+            "(b − a)² = (a + b)² − 4ab = 3 − 2 = 1，因此 b − a = 1。由和与差可得所求的比 (√3 − 1) ÷ (√3 + 1) = 2 − √3。"
+          ],
+          "check": "在图中指出大正方形一边上的短直角边和长直角边。"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "D",
+      "result": "36",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/10",
+      "versions": {
+        "ko": {
+          "title": "제곱식을 먼저 풀어 양수 조건에 맞는 비 찾기",
+          "steps": [
+            "(y − x)² = 4y²이므로 y − x = 2y 또는 y − x = −2y야. 첫째 경우에는 x = −y라 양수 조건과 맞지 않아.",
+            "둘째 경우에는 x = 3y야. y³ = x²에 대입하면 y³ = 9y²이므로 양수 y에 대해 y = 9야.",
+            "x = 27이므로 x + y = 36이야."
+          ],
+          "check": "왜 y²으로 나누어도 가능한 해를 잃지 않을까?"
+        },
+        "en": {
+          "title": "Use positivity to pick the valid ratio from the squared equation",
+          "steps": [
+            "From (y − x)² = 4y², we obtain y − x = 2y or y − x = −2y. The first gives x = −y, inconsistent with both being positive.",
+            "The second gives x = 3y. Substitution in y³ = x² yields y³ = 9y², hence y = 9.",
+            "Then x = 27 and x + y = 36."
+          ],
+          "check": "Why does dividing by y² preserve every solution allowed in this problem?"
+        },
+        "zh-Hans": {
+          "title": "从平方等式中选出满足正数条件的比例",
+          "steps": [
+            "由 (y − x)² = 4y²，可得 y − x = 2y 或 y − x = −2y。第一种给出 x = −y，不符合两数均为正数的条件。",
+            "第二种给出 x = 3y。代入 y³ = x²，得 y³ = 9y²，所以 y = 9。",
+            "因此 x = 27，x + y = 36。"
+          ],
+          "check": "为什么把等式两边除以 y² 不会漏掉符合条件的解？"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "C",
+      "result": "45",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/11",
+      "versions": {
+        "ko": {
+          "title": "기울기를 탄젠트로 보고 두 각의 차 구하기",
+          "steps": [
+            "두 직선이 x축의 양의 방향과 이루는 각을 α, β라고 두면 tan α = 2, tan β = 1/3이야. 두 각이 모두 예각이고 α가 더 커.",
+            "차의 탄젠트는 (2 − 1/3) ÷ (1 + 2 × 1/3) = (5/3) ÷ (5/3) = 1이야. 따라서 두 직선 사이의 예각은 45°야."
+          ],
+          "check": "기울기 2와 1/3을 바로 빼는 것은 왜 각의 탄젠트와 같지 않을까?"
+        },
+        "en": {
+          "title": "Use the slopes as tangents and subtract the direction angles",
+          "steps": [
+            "Let α and β be the angles measured from the positive x-axis. Then tan α = 2 and tan β = 1/3. Both angles are acute and α is larger.",
+            "The tangent of the difference is (2 − 1/3) ÷ (1 + 2 × 1/3) = (5/3) ÷ (5/3) = 1. The acute angle between the lines is therefore 45°."
+          ],
+          "check": "Why is the difference of the slopes alone not the tangent of the angle between the lines?"
+        },
+        "zh-Hans": {
+          "title": "把斜率写成正切，求两条直线方向角之差",
+          "steps": [
+            "设两条直线与 x 轴正方向的夹角分别为 α、β，则 tan α = 2、tan β = 1/3。两角都是锐角，且 α 较大。",
+            "根据正切差角公式，tan(α − β) = (2 − 1/3) ÷ (1 + 2 × 1/3) = 1。所以两条直线所成的锐角为 45°。"
+          ],
+          "check": "为什么两个斜率直接相减，得不到两直线夹角的正切？"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "D",
+      "result": "3159",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/12",
+      "versions": {
+        "ko": {
+          "title": "이웃한 두 세제곱의 차를 묶어 더하기",
+          "steps": [
+            "k번째 묶음은 (2k)³ − (2k − 1)³이야. 전개하면 12k² − 6k + 1이고, k는 1부터 9까지야.",
+            "1부터 9까지의 제곱의 합은 285, 자연수의 합은 45야. 따라서 원래 합은 12 × 285 − 6 × 45 + 9 = 3159야."
+          ],
+          "check": "전개식에서 상수 1을 왜 아홉 번 더해야 할까?"
+        },
+        "en": {
+          "title": "Group the difference of adjacent cubes",
+          "steps": [
+            "The kth pair is (2k)³ − (2k − 1)³ = 12k² − 6k + 1, with k running from 1 to 9.",
+            "The squares sum to 285 and the integers sum to 45. Thus the total is 12 × 285 − 6 × 45 + 9 = 3159."
+          ],
+          "check": "Why is the constant term 1 added nine times?"
+        },
+        "zh-Hans": {
+          "title": "把相邻两个数的立方差分组求和",
+          "steps": [
+            "第 k 组为 (2k)³ − (2k − 1)³，展开得 12k² − 6k + 1，其中 k 从1取到9。",
+            "1 至 9 的平方和是285，整数和是45。因此原式等于 12 × 285 − 6 × 45 + 9 = 3159。"
+          ],
+          "check": "为什么展开式中的常数1要加九次？"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "B",
+      "result": "36",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/13",
+      "versions": {
+        "ko": {
+          "title": "오른손잡이끼리의 경기로 참가자 수 제한하기",
+          "steps": [
+            "왼손잡이를 n명, 오른손잡이를 2n명이라 하자. 왼손잡이와 오른손잡이의 승수 비는 1.4 : 1 = 7 : 5야. 전체 경기 수 T = 3n(3n − 1) ÷ 2 중 오른손잡이 승수는 5T ÷ 12야.",
+            "오른손잡이끼리만 치른 경기에서도 오른손잡이 승수가 n(2n − 1)만큼 생겨. 따라서 5T ÷ 12 ≥ n(2n − 1)이야. T를 대입하고 정리하면 5(3n − 1) ≥ 8(2n − 1), 즉 n ≤ 3이야.",
+            "승수 비가 7 : 5라 T는 12의 배수여야 해. n = 1, 2, 3에서 T는 3, 15, 36이므로 36만 가능해.",
+            "n = 3이면 오른손잡이끼리의 15경기는 오른손잡이가 이기고, 나머지 21경기는 모두 왼손잡이가 이길 수 있어서 비도 성립해."
+          ],
+          "check": "오른손잡이끼리의 경기에서 왜 오른손잡이 승수가 꼭 한 번 생길까?"
+        },
+        "en": {
+          "title": "Bound the field size using games between right-handed players",
+          "steps": [
+            "Let n and 2n be the numbers of left- and right-handed players. Their win totals are in the ratio 7 to 5, so right-handed players win 5T ÷ 12 of the T = 3n(3n − 1) ÷ 2 games.",
+            "Right-handed players must win every game played between two of them. There are n(2n − 1) such games, so 5T ÷ 12 ≥ n(2n − 1). Substituting T gives 5(3n − 1) ≥ 8(2n − 1), or n ≤ 3.",
+            "The ratio requires T to be a multiple of 12. For n = 1, 2 and 3, the totals are 3, 15 and 36, so only 36 qualifies.",
+            "With n = 3, the six right-handed players win their 15 mutual games. Left-handed players can win every other game, giving the required 21 wins."
+          ],
+          "check": "Why does a game between two right-handed players contribute exactly one right-handed win?"
+        },
+        "zh-Hans": {
+          "title": "用右手选手之间的场次限制参赛人数",
+          "steps": [
+            "设左手选手有 n 人，右手选手有 2n 人。两组胜场数之比为 7 : 5，所以全部 T = 3n(3n − 1) ÷ 2 场中，右手选手赢了 5T ÷ 12 场。",
+            "右手选手之间的 n(2n − 1) 场，每场都产生一个右手选手的胜场，所以 5T ÷ 12 ≥ n(2n − 1)。代入 T 得 5(3n − 1) ≥ 8(2n − 1)，即 n ≤ 3。",
+            "按胜场比例，T 必须是12的倍数。n = 1、2、3 时分别有 3、15、36 场，所以只能是36场。",
+            "n = 3 时，右手选手赢下同组间的15场，其余21场都可以由左手选手获胜，比例正好满足条件。"
+          ],
+          "check": "为什么两名右手选手之间的一场比赛恰好贡献一个右手选手的胜场？"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "E",
+      "result": "7",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/14",
+      "versions": {
+        "ko": {
+          "title": "복소수의 절댓값으로 단위원 위의 해 찾기",
+          "steps": [
+            "z = 0은 식을 만족해. z ≠ 0이라고 두고 z⁵ = z̄의 양변에 z를 곱하면 z⁶ = |z|²이야.",
+            "양변의 절댓값을 취하면 |z|⁶ = |z|²이므로 |z| = 1이야. 따라서 z⁶ = 1이어야 해.",
+            "복소평면에서 단위원 위에 60° 간격으로 놓인 여섯 점이 z⁶ = 1의 해이자 원래 식의 해야. z = 0과 함께 총 일곱 개야."
+          ],
+          "check": "z⁶ = 1인 해가 원래 식도 만족한다는 것을 z ≠ 0으로 설명해 봐."
+        },
+        "en": {
+          "title": "Use the modulus to find all nonzero solutions on the unit circle",
+          "steps": [
+            "Zero solves the equation. For z ≠ 0, multiply both sides of the equation relating z⁵ and the conjugate of z by z. The result is z⁶ = |z|².",
+            "Taking absolute values gives |z|⁶ = |z|², so |z| = 1. Hence z⁶ = 1.",
+            "There are six sixth roots of unity, spaced every 60° on the unit circle. Each satisfies the original equation by reversing the multiplication by z. Including zero gives seven solutions."
+          ],
+          "check": "How does z ≠ 0 let you check that every sixth root of unity satisfies the original equation?"
+        },
+        "zh-Hans": {
+          "title": "用复数的模确定单位圆上的非零解",
+          "steps": [
+            "0 是一个解。若 z ≠ 0，把 z 的五次幂等于其共轭复数的等式两边乘以 z，得 z⁶ = |z|²。",
+            "取模，得到 |z|⁶ = |z|²，所以 |z| = 1，从而 z⁶ = 1。",
+            "六个六次单位根在单位圆上每隔 60° 分布。将 z⁶ = |z|² 两边除以 z，便知这六个根均满足原式。再计入 0，共有七个解。"
+          ],
+          "check": "为什么验证六次单位根满足原式时，需要用到 z ≠ 0？"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "A",
+      "result": "arccos(5/6)",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/15",
+      "versions": {
+        "ko": {
+          "title": "지그재그 경로의 가로 이동거리를 합하기",
+          "steps": [
+            "걸은 경로를 여러 선분으로 나누면 각 선분은 밑변과 각 θ를 이뤄. 길이가 ℓ인 선분에서 오른쪽으로 이동한 거리는 ℓ cos θ야. 위쪽으로 걷든 아래쪽으로 걷든 가로 이동거리는 같은 방식으로 구해.",
+            "마지막 선분도 같은 각으로 진행하므로 모든 선분의 가로 이동거리를 더하면 120 cos θ가 돼. A에서 맞은편 변 BC까지의 가로 거리는 100m야.",
+            "120 cos θ = 100이므로 cos θ = 5/6, 따라서 θ = arccos(5/6)이야."
+          ],
+          "check": "마지막 선분이 맞은편 모서리까지 이어지지 않아도 전체 가로 거리가 100m인 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Add the horizontal components of the zigzag path",
+          "steps": [
+            "Every segment makes angle θ with a horizontal edge of the field. A segment of length ℓ advances horizontally by ℓ cos θ, whether the walker heads upwards or downwards on the diagram.",
+            "This applies to the final segment as well. Adding the projections gives 120 cos θ. The horizontal displacement from A to side BC is 100 metres.",
+            "Thus 120 cos θ = 100, so cos θ = 5/6 and θ = arccos(5/6)."
+          ],
+          "check": "Why is the total horizontal displacement still 100 metres if the last leg ends between the corners?"
+        },
+        "zh-Hans": {
+          "title": "把折线路径的水平位移相加",
+          "steps": [
+            "每一段路径都与场地的水平边成角 θ。无论斜向上走还是斜向下走，长度为 ℓ 的一段都向右移动 ℓ cos θ。",
+            "最后一段也适用。因此所有水平位移的和为 120 cos θ。起点 A 到对边 BC 的水平距离是100米。",
+            "所以 120 cos θ = 100，得到 cos θ = 5/6，即 θ = arccos(5/6)。"
+          ],
+          "check": "即使最后一段到达的是边上的一点而非角点，总水平位移为什么仍为100米？"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "B",
+      "result": "21",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/16",
+      "versions": {
+        "ko": {
+          "title": "복소수 식을 완전제곱으로 바꾸어 허수부분의 범위 찾기",
+          "steps": [
+            "복소수 w = z + 1/2로 두면 1 + z + z² = w² + 3/4이야. w = u + vi로 쓰면 실수만 더했으므로 z의 허수부분도 v야.",
+            "절댓값을 제곱하면 16 = (u² − v² + 3/4)² + 4u²v²이야. 전개해 같은 항끼리 정리하면 16 = (v² − 3/4)² + u²(u² + 2v² + 3/2)야.",
+            "두 번째 항은 0 이상이므로 (v² − 3/4)² ≤ 16이야. 따라서 v² ≤ 19/4이고 v ≤ √19 ÷ 2야.",
+            "u = 0, v = √19 ÷ 2를 넣으면 두 번째 항이 0이고 첫째 항은 16이 되므로 최댓값이 실제로 나와. m = 19, n = 2라서 m + n = 21이야."
+          ],
+          "check": "실수부분에 1/2를 더해 새 변수를 잡아도 허수부분의 범위가 바뀌지 않는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Complete a square in the complex expression to bound the imaginary part",
+          "steps": [
+            "Set w = z + 1/2 so that 1 + z + z² = w² + 3/4. Write w = u + vi. The translation is real, so the imaginary part of z is still v.",
+            "Squaring the modulus gives 16 = (u² − v² + 3/4)² + 4u²v². Expanding and collecting terms gives 16 = (v² − 3/4)² + u²(u² + 2v² + 3/2).",
+            "The second term is nonnegative, so (v² − 3/4)² ≤ 16. This implies v² ≤ 19/4 and hence v ≤ √19 ÷ 2.",
+            "Choose u = 0 and v = √19 ÷ 2. The second term is zero and the first is 16, so the bound is attained. The requested sum is 19 + 2 = 21."
+          ],
+          "check": "Why does translating by 1/2 along the real axis preserve every imaginary part?"
+        },
+        "zh-Hans": {
+          "title": "将复数式配成平方，求虚部的最大值",
+          "steps": [
+            "令 w = z + 1/2，则 1 + z + z² = w² + 3/4。写成 w = u + vi。这个平移量是实数，所以 z 的虚部仍为 v。",
+            "等式两边平方，得到 16 = (u² − v² + 3/4)² + 4u²v²。展开并合并，得 16 = (v² − 3/4)² + u²(u² + 2v² + 3/2)。",
+            "第二项非负，所以 (v² − 3/4)² ≤ 16。于是 v² ≤ 19/4，从而 v ≤ √19 ÷ 2。",
+            "取 u = 0、v = √19 ÷ 2，第二项为0，第一项为16，因此确实取得最大值。所求为 19 + 2 = 21。"
+          ],
+          "check": "为什么沿实轴平移 1/2 不会改变任何虚部？"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "E",
+      "result": "1/2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/17",
+      "versions": {
+        "ko": {
+          "title": "10칸을 끊는 방법으로 모든 도착 경로 세기",
+          "steps": [
+            "개구리가 10에 도착하는 경로에서는 점프 길이가 양의 정수이고 합이 10이야. 모든 점프가 오른쪽이므로 한 경로가 10에 두 번 도착할 수는 없어.",
+            "점프 길이가 m이면 확률이 2의 m제곱의 역수야. 독립인 점프들의 확률을 곱하면 길이의 합이 10이므로 어느 도착 경로든 확률은 1/1024로 같아.",
+            "한 칸씩 놓인 10개의 칸 사이에는 아홉 곳의 경계가 있어. 각 경계에서 점프를 끊을지 말지를 정하면 경로가 한 개 정해져. 따라서 경로는 2⁹ = 512개야.",
+            "도착 경로들은 서로 겹치지 않으므로 전체 확률은 512/1024 = 1/2이야."
+          ],
+          "check": "점프 길이가 차례로 3, 2, 5인 경로는 어느 경계에서 끊어야 만들 수 있을까?"
+        },
+        "en": {
+          "title": "Count landing paths by choosing breaks among ten unit lengths",
+          "steps": [
+            "Every path landing at 10 is an ordered list of positive jump lengths summing to 10. All jumps are to the right, so it lands at 10 only once.",
+            "A jump of length m has probability one over 2 raised to m. Multiplying independent jump probabilities gives the same probability 1/1024 for every landing path, because the exponents sum to 10.",
+            "Arrange ten unit lengths in a row. Each of the nine internal gaps is either a stopping point or lies inside a jump. These choices specify the path, giving 2⁹ = 512 paths.",
+            "The paths are mutually exclusive, so the probability is 512/1024 = 1/2."
+          ],
+          "check": "Where would you put the two stopping points for the jump lengths 3, 2 and 5?"
+        },
+        "zh-Hans": {
+          "title": "在十个单位长度之间选择停点，统计到达路线",
+          "steps": [
+            "每条到达10的路线都由一些依次发生的、和为10的正整数跳跃距离组成。每次都向右跳，所以一条路线只会到达10一次。",
+            "跳 m 格的概率是 2 的 m 次幂的倒数。各次独立，将概率相乘，指数之和为10，所以每条到达路线的概率都是 1/1024。",
+            "把十个单位长度排成一行。九个内部间隔各可选择是否为停点。每组选择确定一条路线，因此共有 2⁹ = 512 条。",
+            "这些路线互斥，概率相加得 512/1024 = 1/2。"
+          ],
+          "check": "若三次分别跳3、2、5格，应标出哪两个停点？"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "D",
+      "result": "3/28",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/18",
+      "versions": {
+        "ko": {
+          "title": "두 바깥 원의 중심을 이은 선분의 수직이등분선 이용하기",
+          "steps": [
+            "큰 두 원의 중심을 A, B라 하고 중점을 M이라 하자. 두 원에 모두 내접하는 원의 중심은 A, B에서 거리가 같으므로 AB의 수직이등분선 위에 있어.",
+            "중심이 M일 때 A, B까지의 거리가 각각 1/4로 가장 짧아. 이때 안쪽 원 C₃의 반지름이 최대이고 1 − 1/4 = 3/4야.",
+            "C₄의 반지름을 r, 중심을 P라 두면 C₃과 외접하므로 MP = 3/4 + r이야. C₁에 내접하므로 AP = 1 − r이야. 직각삼각형 AMP에서 (1/4)² + (3/4 + r)² = (1 − r)²이야.",
+            "양변을 전개해 r²을 지우면 (7/2)r = 3/8이야. 따라서 r = 3/28이야."
+          ],
+          "check": "C₄의 중심을 M 아래쪽에 두어도 같은 반지름이 나오는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Locate the centres and radii on the perpendicular bisector",
+          "steps": [
+            "Let A and B be the large circle centres and M their midpoint. A circle internally tangent to both has its centre equidistant from A and B, on their perpendicular bisector.",
+            "The distances to A and B are smallest at M, equalling 1/4 there. Thus the largest possible circle C₃ has radius 1 − 1/4 = 3/4.",
+            "Let r and P be the radius and centre of C₄. External tangency to C₃ gives MP = 3/4 + r, while internal tangency to C₁ gives AP = 1 − r. Applying Pythagoras to AMP gives (1/4)² + (3/4 + r)² = (1 − r)².",
+            "Expand and cancel r² to get (7/2)r = 3/8. Thus r = 3/28."
+          ],
+          "check": "Why would putting the centre of C₄ below M give the same radius?"
+        },
+        "zh-Hans": {
+          "title": "在垂直平分线上确定圆心与半径",
+          "steps": [
+            "设两个大圆的圆心为 A 和 B，中点为 M。一个圆若与两个大圆都内切，它的圆心到 A 与 B 等距，因此在 AB 的垂直平分线上。",
+            "在 M 处，到 A 与 B 的距离最小，都等于 1/4。因此最大内切圆 C₃ 的半径是 1 − 1/4 = 3/4。",
+            "设 C₄ 的半径为 r，圆心为 P。与 C₃ 外切，所以 MP = 3/4 + r。与 C₁ 内切，所以 AP = 1 − r。直角三角形 AMP 给出 (1/4)² + (3/4 + r)² = (1 − r)²。",
+            "把等式展开，消去 r² 后得到 (7/2)r = 3/8，所以 r = 3/28。"
+          ],
+          "check": "若把 C₄ 的圆心放到 M 的下方，为什么半径相同？"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "C",
+      "result": "1",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/19",
+      "versions": {
+        "ko": {
+          "title": "로그 밑을 바꾸고 두 해의 곱 구하기",
+          "steps": [
+            "원래 로그의 밑은 7x, 289x, 2023x야. 따라서 x > 0이며 세 밑 모두 1이 아니어야 해. t = log₂₀₂₃ x, a = log₂₀₂₃ 7, b = log₂₀₂₃ 289라 두면 7 × 289 = 2023이므로 a + b = 1이야.",
+            "밑 변환 공식으로 각 로그는 각각 1/(t + a), 1/(t + b), 1/(t + 1)이야. 분모를 없애면 t + 1 = (t + a)(t + b)이고, a + b = 1을 넣으면 t² = 1 − ab가 돼.",
+            "0 < a, b < 1이라 t는 부호가 반대인 두 값을 가져. t = −a, −b, −1은 정리하기 전 등식 t + 1 = (t + a)(t + b)를 만족하지 않으므로 두 해 모두 로그의 조건에 맞아.",
+            "두 해의 로그를 더하면 0이므로 두 x의 곱은 2023⁰ = 1이야."
+          ],
+          "check": "로그 밑의 조건 때문에 t = −1을 제외해야 하는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Change the logarithm bases and use the sum of the transformed solutions",
+          "steps": [
+            "The bases are 7x, 289x and 2023x. They must be positive and different from 1. Let t = log₂₀₂₃ x, a = log₂₀₂₃ 7 and b = log₂₀₂₃ 289. Since 7 × 289 = 2023, we have a + b = 1.",
+            "Changing bases makes the three logarithms 1/(t + a), 1/(t + b) and 1/(t + 1). Clearing denominators gives t + 1 = (t + a)(t + b), which reduces to t² = 1 − ab.",
+            "Because 0 < a, b < 1, there are two opposite values of t. None of −a, −b or −1 satisfies t + 1 = (t + a)(t + b), so both solutions satisfy the base restrictions.",
+            "The two logarithms of x add to zero. Therefore the product of the two x-values is 2023⁰ = 1."
+          ],
+          "check": "Why does the restriction on the logarithm base exclude t = −1?"
+        },
+        "zh-Hans": {
+          "title": "换底后利用两个对数解的和求原方程两解的积",
+          "steps": [
+            "三个对数的底是 7x、289x 和 2023x，均须为正且不等于1。设 t = log₂₀₂₃ x、a = log₂₀₂₃ 7、b = log₂₀₂₃ 289。因为 7 × 289 = 2023，所以 a + b = 1。",
+            "换底后，这三个对数分别为 1/(t + a)、1/(t + b)、1/(t + 1)。去分母得 t + 1 = (t + a)(t + b)，化简为 t² = 1 − ab。",
+            "由 0 < a, b < 1，t 有两个互为相反数的解。−a、−b、−1 都不满足 t + 1 = (t + a)(t + b)，所以两解均符合对数底的限制。",
+            "两个 x 的对数相加为0，所以两个 x 的乘积为 2023⁰ = 1。"
+          ],
+          "check": "为什么 t = −1 不符合原方程的底数条件？"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "C",
+      "result": "5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/20",
+      "versions": {
+        "ko": {
+          "title": "이전 행의 각 항이 몇 번 들어가는지 세기",
+          "steps": [
+            "n번째 행의 합을 Sₙ이라 하자. n ≥ 3이면 이전 행의 가운데 항들은 두 번씩, 양 끝의 1은 한 번씩 새 행의 내부 항에 들어가. 새 행의 양 끝에 1을 하나씩 쓰므로 빠진 두 번도 채워져.",
+            "내부 항 n − 2개에 각각 1을 더해 주므로 Sₙ = 2Sₙ₋₁ + n − 2야. n = 2에서도 S₂ = 2, S₁ = 1이어서 같은 식이 맞아.",
+            "Tₙ = Sₙ + n이라 두면 Tₙ = 2Tₙ₋₁이고 T₁ = 2야. 따라서 Tₙ = 2ⁿ, Sₙ = 2ⁿ − n이야.",
+            "2의 거듭제곱의 일의 자리는 2, 4, 8, 6이 반복돼. 2023을 4로 나눈 나머지가 3이라 2의 2023제곱의 일의 자리는 8이야. S₂₀₂₃의 일의 자리는 8 − 3 = 5야."
+          ],
+          "check": "Sₙ에 n을 더하면 점화식의 덧셈 항이 어떻게 없어질까?"
+        },
+        "en": {
+          "title": "Count how often each entry of the previous row is used",
+          "steps": [
+            "Let Sₙ be the sum of row n. For n ≥ 3, the interior entries of the previous row occur twice in the sums for the new interior entries. Its two end entries, both 1, occur once each. The two new end entries supply the missing copies.",
+            "Each of the n − 2 new interior entries contributes one extra unit, so Sₙ = 2Sₙ₋₁ + n − 2. This also holds for row 2, since S₁ = 1 and S₂ = 2.",
+            "Set Tₙ = Sₙ + n. Then Tₙ = 2Tₙ₋₁ with T₁ = 2. Thus Tₙ = 2ⁿ and Sₙ = 2ⁿ − n.",
+            "The units digits of powers of 2 repeat 2, 4, 8, 6. Since 2023 has remainder 3 on division by 4, the power ends in 8. Subtracting 2023 gives units digit 5."
+          ],
+          "check": "How does adding n to Sₙ remove the extra term in the recurrence?"
+        },
+        "zh-Hans": {
+          "title": "统计上一行每个数在新一行中出现几次",
+          "steps": [
+            "设第 n 行的和为 Sₙ。n ≥ 3 时，上一行的内部项在新一行的内部项中各用两次，两端的 1 各用一次。新一行的两个端点都是1，补上了少算的两次。",
+            "新一行的 n − 2 个内部项还各增加1，因此 Sₙ = 2Sₙ₋₁ + n − 2。n = 2 时 S₁ = 1、S₂ = 2，同样符合这个关系。",
+            "令 Tₙ = Sₙ + n，则 Tₙ = 2Tₙ₋₁，且 T₁ = 2。因此 Tₙ = 2ⁿ，Sₙ = 2ⁿ − n。",
+            "2 的幂的个位按 2、4、8、6 循环。2023 除以4余3，所以 2 的2023次幂的个位为8。减去2023后，个位为5。"
+          ],
+          "check": "为什么给 Sₙ 加上 n 就能消去递推式中的额外加项？"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "A",
+      "result": "7/22",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/21",
+      "versions": {
+        "ko": {
+          "title": "정이십면체의 꼭짓점을 가장 짧은 경로별로 세기",
+          "steps": [
+            "R을 위 꼭짓점으로 두고, 마주 보는 꼭짓점을 아래에 놓아 생각하자. 그 사이에 오각형 모양의 꼭짓점 띠가 두 줄 있어. R은 위쪽 띠의 다섯 점과만 직접 연결되어 있어.",
+            "아래쪽 띠의 다섯 점은 위쪽 띠를 거치면 각각 두 모서리로 갈 수 있어. 맨 아래 꼭짓점은 아래쪽 띠를 한 번 더 거쳐야 해서 거리가 3이야. 따라서 거리 1, 2, 3에 각각 5, 5, 1개의 점이 있어.",
+            "남은 11개 점 중 두 점을 고르면 55쌍이야. 두 거리가 같은 쌍은 거리 1의 층에서 10쌍, 거리 2의 층에서 10쌍으로 모두 20쌍이야.",
+            "거리가 다른 35쌍은 두 점 중 어느 쪽을 Q로 정하느냐에 따라 절반만 조건을 만족해. 확률은 (35/55) ÷ 2 = 7/22야."
+          ],
+          "check": "거리가 3인 꼭짓점은 왜 같은 거리를 갖는 쌍을 만들 수 없을까?"
+        },
+        "en": {
+          "title": "Group the icosahedron vertices by shortest edge distance",
+          "steps": [
+            "Place R at the top and its opposite vertex at the bottom. The other vertices form two staggered pentagonal rings. R is adjacent to precisely the five vertices of the upper ring.",
+            "Each vertex in the lower ring can be reached in two edges through the upper ring. Reaching the bottom vertex takes another edge, so the numbers of vertices at distances 1, 2 and 3 are 5, 5 and 1.",
+            "There are 55 unordered pairs from the 11 available vertices. Equal distances occur in 10 pairs within the first ring and 10 within the second, giving 20 ties.",
+            "For each of the 35 unequal-distance pairs, precisely one ordering puts the more distant vertex at Q. The probability is (35/55) ÷ 2 = 7/22."
+          ],
+          "check": "Why can the bottom vertex not produce an equal-distance pair?"
+        },
+        "zh-Hans": {
+          "title": "按最短棱路径的长度给正二十面体顶点分层",
+          "steps": [
+            "把 R 放在顶部，相对的顶点放在底部。其他顶点排成两圈交错的五边形。恰好有上面一圈的五个顶点与 R 直接相连。",
+            "下面一圈的每个顶点都可以经上面一圈走两条棱到达。走到底部顶点还要多一条棱。所以距离为1、2、3的点数分别为5、5、1。",
+            "剩余11个顶点可选出55个无序对。两点距离相同的情形为在上面一圈选两点或在下面一圈选两点，各10对，共20对。",
+            "距离不等的35对各有两种次序，其中仅一种把距离较远的顶点作为 Q。因此概率为 (35/55) ÷ 2 = 7/22。"
+          ],
+          "check": "为什么底部的顶点不可能参与距离相等的配对？"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "B",
+      "result": "96",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/22",
+      "versions": {
+        "ko": {
+          "title": "소수의 거듭제곱부터 함수값을 만들기",
+          "steps": [
+            "합에서 d = 1인 항은 f(n)이야. d > 1인 나머지 항에는 n보다 작은 입력값에서의 함수값이 들어가므로 f(1) = 1부터 차례로 함수값이 정해져.",
+            "소수 p의 양의 거듭제곱에 g(pᵉ) = 1 − p를 배정하고 g(1) = 1로 두자. n = pᵉ일 때 약수의 합 조건을 계산하면 pᵉ + (1 − p)(1 + p + … + pᵉ⁻¹) = 1이야.",
+            "n이 여러 소수의 거듭제곱의 곱이면 각 소수 거듭제곱에서의 g값을 곱해 g(n)을 만들자. 약수 d의 각 소수 지수는 독립적으로 고를 수 있으므로 전체 합은 소수마다 앞에서 계산한 합 1의 곱이야.",
+            "g가 주어진 조건을 만족하고 그 함수는 유일하므로 f = g야. 2023 = 7 × 17²이므로 f(2023) = (1 − 7)(1 − 17) = 96이야."
+          ],
+          "check": "17의 지수가 1이 아니라 2인데도 (1 − 17)을 한 번만 곱하는 이유는 무엇일까?"
+        },
+        "en": {
+          "title": "Build the function from the prime-power cases",
+          "steps": [
+            "The d = 1 term is f(n), and each term with d > 1 uses a smaller argument n ÷ d. Starting from f(1) = 1, the condition determines each value uniquely.",
+            "For a prime p, try g(pᵉ) = 1 − p for every positive exponent e, with g(1) = 1. The divisor sum for pᵉ becomes pᵉ + (1 − p)(1 + p + … + pᵉ⁻¹) = 1.",
+            "For a number with several prime factors, define g(n) as the product of those prime-power values. The exponents of the individual primes in d can be chosen independently, so the full divisor sum factors into the prime-power sums, all equal to 1.",
+            "Thus g satisfies the condition and equals f by uniqueness. Since 2023 = 7 × 17², we get f(2023) = (1 − 7)(1 − 17) = 96."
+          ],
+          "check": "Why is the factor 1 − 17 included once even though the exponent of 17 is two?"
+        },
+        "zh-Hans": {
+          "title": "从质数幂的情形构造函数",
+          "steps": [
+            "当 d = 1 时，对应的项是 f(n)。其余各项使用比 n 小的自变量 n ÷ d。因此从 f(1) = 1 开始，每个函数值可依次唯一确定。",
+            "对任一质数 p 及正整数 e，设 g(pᵉ) = 1 − p，并令 g(1) = 1。对于 pᵉ，所要求的约数求和为 pᵉ + (1 − p)(1 + p + … + pᵉ⁻¹) = 1。",
+            "若 n 含有多个不同的质因数，就以各质数幂的 g 值之积作为 g(n)。约数 d 中各质数的指数可以独立选择，因此整个求和可以分解为各质数幂对应的和之积，每个和都等于1。",
+            "g 满足题设条件，由唯一性可知 f = g。因为 2023 = 7 × 17²，所以 f(2023) = (1 − 7)(1 − 17) = 96。"
+          ],
+          "check": "为什么 17 的指数是2，计算时却只乘一次 1 − 17？"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "B",
+      "result": "1",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/23",
+      "versions": {
+        "ko": {
+          "title": "세 부등식의 등호가 동시에 성립하는지 확인하기",
+          "steps": [
+            "양수 a, b에 대해 산술평균과 기하평균의 관계를 세 괄호에 각각 적용해. 1 + 2a ≥ 2√(2a), 2 + 2b ≥ 4√b, 2a + b ≥ 2√(2ab)이야.",
+            "세 식을 곱하면 오른쪽이 32ab야. 모두 양수이므로 원래 식이 성립하려면 세 부등식이 모두 등호여야 해.",
+            "등호 조건은 1 = 2a, 2 = 2b, 2a = b야. a = 1/2, b = 1이 세 조건을 모두 만족하므로 가능한 순서쌍은 한 개야."
+          ],
+          "check": "부등식 하나에서만 등호가 성립하지 않으면 세 식의 곱은 어떻게 될까?"
+        },
+        "en": {
+          "title": "Check when equality holds in three inequalities at once",
+          "steps": [
+            "Apply the arithmetic–geometric mean inequality to each positive factor. We have 1 + 2a ≥ 2√(2a), 2 + 2b ≥ 4√b and 2a + b ≥ 2√(2ab).",
+            "The product of the lower bounds is 32ab. All factors are positive, so the original equality requires equality in all three of these inequalities.",
+            "The equality conditions are 1 = 2a, 2 = 2b and 2a = b. The pair a = 1/2, b = 1 satisfies all of them. There is exactly one ordered pair."
+          ],
+          "check": "What happens to the product if just one of the three inequalities is strict?"
+        },
+        "zh-Hans": {
+          "title": "检查三个不等式能否同时取等号",
+          "steps": [
+            "对三个正的因式分别使用算术平均数与几何平均数不等式，得 1 + 2a ≥ 2√(2a)、2 + 2b ≥ 4√b、2a + b ≥ 2√(2ab)。",
+            "三个下界的乘积为 32ab。因为各项都为正数，原方程成立要求三个不等式同时取等号。",
+            "等号条件为 1 = 2a、2 = 2b、2a = b。a = 1/2、b = 1 同时满足三个条件，所以恰有一个有序数对。"
+          ],
+          "check": "如果恰有一个不等式严格大于，三个因式的乘积会怎样？"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "C",
+      "result": "5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/24",
+      "versions": {
+        "ko": {
+          "title": "각 원소가 처음 들어가는 시점으로 부분집합 수열 세기",
+          "steps": [
+            "길이 n인 수열을 생각하자. 원소 하나는 A₁부터 Aₙ 중 어느 집합에 처음 들어갈지, 또는 끝까지 들어가지 않을지를 고를 수 있어. 한 번 들어간 뒤에는 계속 남아.",
+            "원소 10개가 각각 n + 1가지를 독립적으로 고르므로 길이 n의 수열은 (n + 1)¹⁰개야. 따라서 K = 2¹⁰ + 3¹⁰ + … + 11¹⁰이야.",
+            "밑 2부터 11까지에는 일의 자리 0부터 9가 한 번씩 나와. 일의 자리 1, 2, 3, 4의 열제곱은 각각 1, 4, 9, 6으로 끝나. 9, 8, 7, 6은 각각 1, 2, 3, 4와 10으로 나눈 나머지가 부호만 반대라 열제곱의 끝자리가 같아.",
+            "0의 열제곱은 0, 5의 열제곱은 5로 끝나. 끝자리 합은 2(1 + 4 + 9 + 6) + 5 = 45이므로 K를 10으로 나눈 나머지는 5야."
+          ],
+          "check": "서로 이어지는 두 부분집합이 같은 경우는 처음 들어가는 시점으로 어떻게 나타낼 수 있을까?"
+        },
+        "en": {
+          "title": "Use each element’s first appearance to count nested sequences",
+          "steps": [
+            "Fix the length n. For each element there are n possible first sets containing it, plus the option of never entering. Once it enters, it stays in all subsequent sets.",
+            "The ten elements make their choices independently, so there are (n + 1)¹⁰ sequences of length n. Thus K = 2¹⁰ + 3¹⁰ + … + 11¹⁰.",
+            "The bases 2 through 11 use each units digit once. The tenth powers of 1, 2, 3 and 4 end in 1, 4, 9 and 6 respectively. The bases 9, 8, 7 and 6 are their negatives modulo 10, so the even exponent gives the same respective endings.",
+            "The tenth powers of 0 and 5 end in 0 and 5. The sum of the last digits is 2(1 + 4 + 9 + 6) + 5 = 45, so the remainder is 5."
+          ],
+          "check": "How is a pair of equal consecutive sets represented by these first-appearance choices?"
+        },
+        "zh-Hans": {
+          "title": "根据每个元素首次出现的位置数递增的集合序列",
+          "steps": [
+            "固定长度 n。每个元素可以选择在 A₁ 至 Aₙ 中的哪一个集合首次出现，也可以始终不出现。一旦出现，此后各集合都包含它。",
+            "十个元素各自独立地从 n + 1 个选项中选择，所以长度为 n 的序列有 (n + 1)¹⁰ 个。因此 K = 2¹⁰ + 3¹⁰ + … + 11¹⁰。",
+            "底数从2到11，个位0到9各出现一次。1、2、3、4 的十次幂个位依次为 1、4、9、6。因为 9、8、7、6 模10分别与 1、2、3、4 互为相反数，而指数10为偶数，所以对应的幂有相同的个位。",
+            "0 与 5 的十次幂个位仍是 0 与 5。个位相加得 2(1 + 4 + 9 + 6) + 5 = 45，因此 K 除以10的余数为5。"
+          ],
+          "check": "如果相邻的两个集合相等，在首次出现位置的选法中会怎样体现？"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "C",
+      "result": "−1",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023A/problem/25",
+      "versions": {
+        "ko": {
+          "title": "복소수 거듭제곱에서 탄젠트 분자의 최고차항 찾기",
+          "steps": [
+            "t = tan x라 두자. tan 2023x가 정의될 때 cos x도 0이 아니야. cos x = 0이면 2023이 홀수라 cos 2023x도 0이 되기 때문이야.",
+            "1 + it = (cos x + i sin x) ÷ cos x야. 드무아브르 정리로 (1 + it)²⁰²³의 허수부분과 실수부분의 비는 sin 2023x ÷ cos 2023x = tan 2023x가 돼.",
+            "이항정리로 전개하면 허수부분은 홀수 차수의 항만, 실수부분은 상수항 1과 짝수 차수의 항만 가져. 따라서 이 비는 문제에 제시된 식의 형태와 같아.",
+            "가장 높은 홀수 차수의 항은 (it)²⁰²³ = −it²⁰²³이야. 2023을 4로 나눈 나머지가 3이라 i²⁰²³ = −i이므로 허수부분에서 t의 2023제곱의 계수는 −1이야."
+          ],
+          "check": "분모로 쓰인 실수부분의 상수항은 왜 1일까?"
+        },
+        "en": {
+          "title": "Read the highest numerator coefficient from a complex power",
+          "steps": [
+            "Let t = tan x. Whenever tan 2023x is defined, cos x is nonzero. Indeed, when cos x is zero, multiplying the angle by the odd integer 2023 also makes cos 2023x zero.",
+            "We have 1 + it = (cos x + i sin x) ÷ cos x. By de Moivre’s formula, the ratio of the imaginary and real parts of (1 + it)²⁰²³ is sin 2023x ÷ cos 2023x = tan 2023x.",
+            "In the binomial expansion, the imaginary part has only odd powers, and the real part contains the constant 1 and the even powers. Their ratio has the specified form.",
+            "The highest odd-degree term is (it)²⁰²³ = −it²⁰²³. In fact 2023 has remainder 3 modulo 4, so i²⁰²³ = −i. The coefficient in the imaginary part is −1."
+          ],
+          "check": "Why is the constant term of the real part exactly 1?"
+        },
+        "zh-Hans": {
+          "title": "从复数幂的展开式读出正切分子的最高次项系数",
+          "steps": [
+            "令 t = tan x。当 tan 2023x 有定义时，cos x 不为0。因为 2023 是奇数，若 cos x = 0，则 cos 2023x 也等于0。",
+            "有 1 + it = (cos x + i sin x) ÷ cos x。由棣莫弗公式，(1 + it)²⁰²³ 的虚部除以实部等于 sin 2023x ÷ cos 2023x，也就是 tan 2023x。",
+            "用二项式定理展开，虚部只含奇次项，实部含常数1和偶次项。两者之比就是题目给出的形式。",
+            "次数最高的奇次项是 (it)²⁰²³ = −it²⁰²³。因为 2023 除以4余3，所以 i²⁰²³ = −i，虚部的最高次项系数是 −1。"
+          ],
+          "check": "为什么作为分母的实部的常数项恰好是1？"
+        }
+      }
+    }
+  ]
+}

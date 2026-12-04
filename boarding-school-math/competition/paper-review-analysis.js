@@ -24,6 +24,9 @@
       return { valid: false, error: "선택한 문제지의 문항 수를 확인하세요." };
     }
     const counts = { correct: 0, wrong: 0, blank: 0, unmarked: 0 };
+    const scoreAdjustment = paperFormat?.scoreAdjustment;
+    const voidedPoints = scoreAdjustment?.pointsByQuestion || {};
+    const voidedCount = Object.keys(voidedPoints).length;
     const selectedDomainNames = domainNames;
     const domains = Object.keys(selectedDomainNames).map(function (id) { return { id: id, name: selectedDomainNames[id], attempted: 0, correct: 0, wrong: 0, blank: 0, rate: null, evidence: "미측정" }; });
     const byDomain = new Map(domains.map(function (domain) { return [domain.id, domain]; }));
@@ -42,6 +45,7 @@
     const blankReasons = Object.keys(blankReasonNames).map(function (id) { return { id: id, name: blankReasonNames[id], count: 0 }; });
     const byBlankReason = new Map(blankReasons.map(function (reason) { return [reason.id, reason]; }));
     for (let index = 0; index < entries.length; index += 1) {
+      if (Object.hasOwn(voidedPoints, index + 1)) continue;
       const entry = entries[index];
       const validAnswer = entry && (entry.answer == null || answerChoiceIds.includes(entry.answer) || (program === "aime" && /^(?:[0-9]|[1-9][0-9]{1,2})$/.test(entry.answer)));
       if (!entry || !statusIds.includes(entry.status) || !validAnswer || !(entry.domain === "unclassified" || Object.prototype.hasOwnProperty.call(selectedDomainNames, entry.domain)) || !reasonIds.includes(entry.reason)
@@ -83,13 +87,18 @@
         byBlankReason.get(entry.reason).count += 1;
       }
     }
-    if (counts.unmarked === itemCount) return { valid: false, error: "표시한 문제가 없습니다. 채점한 문제부터 표시하세요." };
+    if (counts.unmarked === itemCount - voidedCount) return { valid: false, error: "표시한 문제가 없습니다. 채점한 문제부터 표시하세요." };
     const attempted = counts.correct + counts.wrong;
     const questionBands = itemCount === 25 && ["amc8", "amc10", "amc12"].includes(program)
       ? [[1, 10], [11, 15], [16, 20], [21, 25]].map(function (range) {
         const bandCounts = { correct: 0, wrong: 0, blank: 0, unmarked: 0 };
-        entries.slice(range[0] - 1, range[1]).forEach(function (entry) { bandCounts[entry.status] += 1; });
-        return Object.freeze({ start: range[0], end: range[1], ...bandCounts, total: range[1] - range[0] + 1 });
+        let total = 0;
+        for (let question = range[0]; question <= range[1]; question += 1) {
+          if (Object.hasOwn(voidedPoints, question)) continue;
+          bandCounts[entries[question - 1].status] += 1;
+          total += 1;
+        }
+        return Object.freeze({ start: range[0], end: range[1], ...bandCounts, total });
       })
       : [];
     domains.forEach(function (domain) {
@@ -112,15 +121,7 @@
     } else if (counts.unmarked === 0 && (program === "amc10" || program === "amc12") && paperFormat && paperFormat.scoring) {
       const scoring = paperFormat.scoring;
       let points = (scoring.base || 0) + counts.correct * scoring.correct + counts.wrong * (scoring.wrong || 0) + counts.blank * scoring.blank;
-      const scoreAdjustment = paperFormat.scoreAdjustment;
-      if (scoreAdjustment && scoreAdjustment.pointsByQuestion) {
-        Object.keys(scoreAdjustment.pointsByQuestion).forEach(function (question) {
-          const entry = entries[Number(question) - 1];
-          if (!entry) return;
-          const ordinaryPoints = entry.status === "correct" ? scoring.correct : entry.status === "blank" ? scoring.blank : scoring.wrong || 0;
-          points += scoreAdjustment.pointsByQuestion[question] - ordinaryPoints;
-        });
-      }
+      points += Object.values(voidedPoints).reduce((sum, value) => sum + value, 0);
       scoreEstimate = Object.freeze({ points: points, max: scoring.max, label: scoring.label, adjustmentNote: scoreAdjustment ? scoreAdjustment.note : "", adjustmentSourceUrl: scoreAdjustment ? scoreAdjustment.sourceUrl : "" });
     } else if (counts.unmarked === 0 && itemCount === 25 && (program === "amc10" || program === "amc12")) {
       scoreEstimate = Object.freeze({ points: counts.correct * 6 + counts.blank * 1.5, max: itemCount * 6, label: `${program === "amc10" ? "AMC 10" : "AMC 12"} 참고 원점수` });
@@ -130,6 +131,7 @@
     return {
       valid: true,
       itemCount: itemCount,
+      voidedCount: voidedCount,
       counts: counts,
       attempted: attempted,
       accuracy: attempted >= 3 ? Math.round(counts.correct / attempted * 100) : null,

@@ -1,0 +1,917 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc12",
+    "year": 2023,
+    "form": "B"
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "C",
+      "result": "1/6",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/1",
+      "versions": {
+        "ko": {
+          "title": "네 잔에 나누어 담을 양부터 구하기",
+          "steps": [
+            "컵 하나를 1로 보면 주스가 3 + 1/3만큼 있어. 네 잔에 같은 양을 담으면 각 잔에 (3 + 1/3) ÷ 4 = 5/6만큼 들어가.",
+            "가득 찬 잔에서는 각각 1 − 5/6 = 1/6만큼 덜어 내면 돼."
+          ],
+          "check": "넷째 잔의 처음 양에 첫 세 잔에서 받은 양을 더해 5/6이 되는지 확인해 봐."
+        },
+        "en": {
+          "title": "Find the equal share before moving any juice",
+          "steps": [
+            "Measuring in glassfuls, there are 3 + 1/3 in total. Dividing by four gives (3 + 1/3) ÷ 4 = 5/6 of a glass per person.",
+            "Each full glass must give up 1 − 5/6 = 1/6 of a glass."
+          ],
+          "check": "Check the amount in the fourth glass after adding the three transfers."
+        },
+        "zh-Hans": {
+          "title": "先算出均分后每杯装多少",
+          "steps": [
+            "以一满杯为单位，总量为 3 + 1/3。平均分给四杯，每杯为 (3 + 1/3) ÷ 4 = 5/6。",
+            "因此，前三个满杯各倒出 1 − 5/6 = 1/6 杯。"
+          ],
+          "check": "把前三杯倒出的果汁加到第四杯，检查是否刚好达到 5/6 杯。"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "B",
+      "result": "50",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/2",
+      "versions": {
+        "ko": {
+          "title": "할인 후 가격에 세금을 붙여 정가 거꾸로 구하기",
+          "steps": [
+            "정가를 x달러라 하자. 20% 할인하면 0.8x달러이고 그 할인된 가격에 세금 7.5%를 더하면 1.075 × 0.8x = 0.86x달러야.",
+            "낼 수 있는 돈이 43달러이므로 0.86x ≤ 43이야. 0.86으로 나누면 x ≤ 50이어서 가능한 가장 높은 정가는 50달러야."
+          ],
+          "check": "할인 뒤 세금을 붙일 때 세금의 기준 금액은 무엇일까?"
+        },
+        "en": {
+          "title": "Work backwards from the sale price with tax",
+          "steps": [
+            "Let x be the original price in dollars. The 20% discount gives 0.8x, and applying the 7.5% tax to that price gives 1.075 × 0.8x = 0.86x.",
+            "The budget gives 0.86x ≤ 43. Hence x ≤ 50, and the most expensive affordable pair has an original price of 50 dollars."
+          ],
+          "check": "Which price is the tax calculated on?"
+        },
+        "zh-Hans": {
+          "title": "由折后含税价反推原价",
+          "steps": [
+            "设原价为 x 美元。打八折后是 0.8x，再按折后价加 7.5% 的税，实付为 1.075 × 0.8x = 0.86x。",
+            "预算为43美元，所以 0.86x ≤ 43，得到 x ≤ 50。能买到的最高原价为50美元。"
+          ],
+          "check": "算税时应以哪个价格为基数？"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "D",
+      "result": "25/169",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/3",
+      "versions": {
+        "ko": {
+          "title": "직각삼각형의 빗변에서 두 원의 지름 알아내기",
+          "steps": [
+            "원에 내접한 직각삼각형에서 직각이 바라보는 빗변은 원의 지름이야. 따라서 두 원의 지름은 각각 5와 13이야.",
+            "원의 넓이는 지름의 제곱에 비례하므로 A와 B의 넓이 비는 5² ÷ 13² = 25/169야."
+          ],
+          "check": "반지름을 직접 구해 넓이 비를 계산해도 값이 같을까?"
+        },
+        "en": {
+          "title": "Read the two diameters from the hypotenuses",
+          "steps": [
+            "For an inscribed right triangle, the side opposite the right angle is a diameter. The two diameters are therefore 5 and 13.",
+            "Circle areas scale as the squares of the diameters, so the ratio A to B is 5² ÷ 13² = 25/169."
+          ],
+          "check": "How does computing the two radii lead to the same ratio?"
+        },
+        "zh-Hans": {
+          "title": "从内接直角三角形的斜边读出两个圆的直径",
+          "steps": [
+            "内接于圆的直角三角形中，直角所对的斜边是直径。所以两个圆的直径分别为5和13。",
+            "圆的面积与直径的平方成正比，因此 A 与 B 的面积比为 5² ÷ 13² = 25/169。"
+          ],
+          "check": "分别算出两个半径，再求面积比，结果会一样吗？"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "C",
+      "result": "1625",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/4",
+      "versions": {
+        "ko": {
+          "title": "가로와 세로의 단위를 센티미터로 맞추어 넓이 구하기",
+          "steps": [
+            "칠한 띠는 직사각형이야. 두 변을 센티미터로 바꾸면 25m는 2500cm, 6.5mm는 0.65cm야.",
+            "길이와 폭을 곱하면 2500 × 0.65 = 1625이므로 넓이는 1625제곱센티미터야."
+          ],
+          "check": "두 변의 단위를 맞추지 않고 곱하면 왜 제곱센티미터를 얻을 수 없을까?"
+        },
+        "en": {
+          "title": "Convert both dimensions to centimetres before finding the area",
+          "steps": [
+            "The painted strip is a rectangle. Its length is 25 m = 2500 cm and its width is 6.5 mm = 0.65 cm.",
+            "Multiplying gives 2500 × 0.65 = 1625 square centimetres."
+          ],
+          "check": "Why must the two dimensions be expressed in consistent units before multiplying?"
+        },
+        "zh-Hans": {
+          "title": "把两边都换算成厘米再求面积",
+          "steps": [
+            "刷出的长条是长方形。长度 25 米等于 2500 厘米，宽度 6.5 毫米等于 0.65 厘米。",
+            "面积为 2500 × 0.65 = 1625 平方厘米。"
+          ],
+          "check": "为什么相乘前要先把长度和宽度统一成同一种单位？"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "C",
+      "result": "4",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/5",
+      "versions": {
+        "ko": {
+          "title": "서로 겹치지 않는 네 배치와 체스판 색칠로 확인하기",
+          "steps": [
+            "격자에 서로 겹치지 않는 2 × 1 직사각형 네 개를 놓을 수 있어. 위 두 줄을 세로 직사각형 세 개로 채우고, 맨 아래 줄의 두 칸에 가로 직사각형 한 개를 놓으면 돼.",
+            "세 칸을 고르는 동안 모두 빗나간다고 하면 네 배치 중 많아야 세 개만 지울 수 있어. 그래서 세 번으로는 성공을 보장할 수 없어.",
+            "격자를 체스판처럼 번갈아 칠하면 모서리와 중심의 다섯 칸이 같은 색이고, 변의 가운데 네 칸은 다른 색이야. 이웃한 두 칸은 항상 색이 다르므로 가운데 네 칸 중 하나는 반드시 덮여 있어.",
+            "변의 가운데 칸 네 곳을 고르면 성공이 보장되므로 필요한 최소 횟수는 네 번이야."
+          ],
+          "check": "정사각형의 네 모서리만 고르면 어디에 놓인 직사각형을 놓칠 수 있을까?"
+        },
+        "en": {
+          "title": "Prove the lower bound with disjoint placements and attain it by checkerboard colouring",
+          "steps": [
+            "Place four disjoint dominoes in the grid: three vertical ones covering the top two rows, plus one horizontal one in the bottom row.",
+            "After three misses, at most three of these four placements could have been ruled out. Thus three guesses cannot guarantee success.",
+            "Colour the board like a checkerboard. The four side-middle cells have one colour, while the corners and centre have the other. Every possible domino covers one cell of each colour.",
+            "Guessing the four side-middle cells therefore guarantees a hit. The minimum is four turns."
+          ],
+          "check": "Give a domino placement that misses all four corner cells."
+        },
+        "zh-Hans": {
+          "title": "先摆出四块互不重叠的骨牌，再用棋盘染色保证命中",
+          "steps": [
+            "可以摆出四块互不重叠的骨牌：用三块竖放的骨牌铺满上面两行，再在最后一行横放一块。",
+            "若前三次都猜不中，最多排除这四种摆法中的三种，所以猜三次无法保证命中。",
+            "把方格按棋盘染色。四个角格和中心格同色，四个边中格是另一色。骨牌覆盖的是两个相邻格，必然各遮一种颜色。",
+            "依次猜四个边中格就能保证命中。因此最少需要四次。"
+          ],
+          "check": "试举出一种不会遮住任何角格的骨牌摆法。"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "C",
+      "result": "6",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/6",
+      "versions": {
+        "ko": {
+          "title": "근의 중복도가 홀수인 곳에서 부호 바꾸기",
+          "steps": [
+            "x > 10에서는 모든 인수가 양수라 P(x)가 양수야. 근 k를 오른쪽에서 왼쪽으로 지나면 인수 (x − k)ᵏ의 밑이 양수에서 음수로 바뀌어.",
+            "k가 짝수이면 그 인수의 부호는 그대로이고, k가 홀수이면 P(x)의 부호가 바뀌어. 10부터 1까지 차례로 점검하면 양수인 구간은 (10, ∞), (9, 10), (6, 7), (5, 6), (2, 3), (1, 2)야.",
+            "따라서 P(x)가 양수인 구간은 여섯 개야."
+          ],
+          "check": "x = 8을 지날 때 (x − 8)⁸의 부호가 왜 바뀌지 않을까?"
+        },
+        "en": {
+          "title": "Flip the sign only at roots of odd multiplicity",
+          "steps": [
+            "For x > 10 every factor is positive, so P(x) is positive. Crossing root k from right to left changes the sign of the base x − k in (x − k)ᵏ.",
+            "Even k leaves that factor positive, while odd k flips the sign of P. Traverse the roots from 10 down to 1 to find the positive intervals (10, ∞), (9, 10), (6, 7), (5, 6), (2, 3) and (1, 2).",
+            "There are six positive intervals."
+          ],
+          "check": "Why does crossing x = 8 leave the sign of (x − 8)⁸ unchanged?"
+        },
+        "zh-Hans": {
+          "title": "只在经过奇数重根时改变符号",
+          "steps": [
+            "x > 10 时所有因式为正，故 P(x) 为正。从右向左经过根 k 时，(x − k)ᵏ 的底数 x − k 从正变负。",
+            "若 k 为偶数，该因式仍为正；若 k 为奇数，P(x) 改变符号。从10到1逐个经过各根，正值区间为 (10, ∞)、(9, 10)、(6, 7)、(5, 6)、(2, 3)、(1, 2)。",
+            "因此共有六个区间上的 P(x) 为正。"
+          ],
+          "check": "经过 x = 8 时，为什么 (x − 8)⁸ 的符号不变？"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "E",
+      "result": "901",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/7",
+      "versions": {
+        "ko": {
+          "title": "로그를 한 문자로 놓고 분수식의 부호 조사하기",
+          "steps": [
+            "로그의 진수 조건에 따라 n은 양의 정수야. t = log n이라 두면 t ≥ 0이고, 제곱근 안의 식은 t(2 − t) ÷ (t − 3)이야.",
+            "t = 3에서는 분모가 0이야. 나머지에서 분자와 분모의 부호를 비교하면 식이 0 이상인 곳은 t = 0 또는 2 ≤ t < 3이야.",
+            "밑이 10인 로그는 증가하므로 n = 1 또는 100 ≤ n < 1000이야. 따라서 정수 n은 1 + 900 = 901개야."
+          ],
+          "check": "분자가 0인 t = 2는 포함되고 분모가 0인 t = 3은 제외되는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Substitute for the logarithm and check where the radicand is nonnegative",
+          "steps": [
+            "The logarithm requires n to be a positive integer. Set t = log n, so t ≥ 0. The radicand becomes t(2 − t) ÷ (t − 3).",
+            "At t = 3 the denominator is zero. Elsewhere, compare the signs of the numerator and denominator. The quotient is nonnegative when t = 0 or 2 ≤ t < 3.",
+            "The base-ten logarithm is increasing, so n = 1 or 100 ≤ n < 1000. This gives 1 + 900 = 901 integers."
+          ],
+          "check": "Why is t = 2 allowed while t = 3 is excluded?"
+        },
+        "zh-Hans": {
+          "title": "换元后判断被开方的分式在哪些区间非负",
+          "steps": [
+            "对数要求 n 为正整数。令 t = log n，则 t ≥ 0，被开方的式子成为 t(2 − t) ÷ (t − 3)。",
+            "t = 3 时分母为0。比较其余各段上分子和分母的符号，得到分式在 t = 0 或 2 ≤ t < 3 时非负。",
+            "常用对数是增函数，所以 n = 1 或 100 ≤ n < 1000。因此有 1 + 900 = 901 个整数。"
+          ],
+          "check": "为什么 t = 2 可以取，而 t = 3 不可以取？"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "D",
+      "result": "144",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/8",
+      "versions": {
+        "ko": {
+          "title": "가장 작은 원소를 정한 뒤 나머지 원소 고르기",
+          "steps": [
+            "가장 작은 원소를 k라 두자. 부분집합은 원소가 k개이고 k를 포함해. 나머지 k − 1개를 k보다 큰 12 − k개의 수에서 골라야 해.",
+            "집합이 비어 있지 않아 k ≥ 1이고, 고를 수 있으려면 k − 1 ≤ 12 − k여야 해. 따라서 k는 1부터 6까지야.",
+            "k마다 선택의 수는 1, 10, 36, 56, 35, 6이야. 최솟값이 다른 집합은 겹치지 않으므로 합은 144야."
+          ],
+          "check": "최솟값이 4일 때 5부터 12까지의 수 중 몇 개를 골라야 할까?"
+        },
+        "en": {
+          "title": "Choose the remaining elements after fixing the minimum",
+          "steps": [
+            "Let k be the least element. The set contains k and must have k elements, so select k − 1 more from the 12 − k elements larger than k.",
+            "The set is nonempty, so k ≥ 1. There must be enough remaining elements: k − 1 ≤ 12 − k. Thus k ranges from 1 to 6.",
+            "The six binomial counts are 1, 10, 36, 56, 35 and 6. They are disjoint by their minima, and their sum is 144."
+          ],
+          "check": "If the least element is 4, how many elements must be selected from 5 through 12?"
+        },
+        "zh-Hans": {
+          "title": "先固定最小元素，再选其余元素",
+          "steps": [
+            "设最小元素为 k。集合含有 k，且一共有 k 个元素，所以还要从大于 k 的 12 − k 个数中选 k − 1 个。",
+            "集合非空，所以 k ≥ 1。要有足够的数可选，需 k − 1 ≤ 12 − k。因此 k 为1到6。",
+            "分别用组合数计得 1、10、36、56、35、6 种。最小值不同的集合互不重复，相加得到144。"
+          ],
+          "check": "最小元素是4时，应从5到12中再选几个数？"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "B",
+      "result": "8",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/9",
+      "versions": {
+        "ko": {
+          "title": "한 사분면의 정사각형 넓이를 대칭으로 확장하기",
+          "steps": [
+            "제1사분면에서는 |x| = x, |y| = y이므로 |x − 1| + |y − 1| ≤ 1이야. 중심이 (1, 1)이고 꼭짓점이 (0, 1), (1, 0), (2, 1), (1, 2)인 정사각형을 채워.",
+            "두 대각선 길이가 2이므로 넓이는 2 × 2 ÷ 2 = 2야. 원래 식은 x나 y의 부호를 바꿔도 같으므로 다른 세 사분면에도 같은 영역이 있어.",
+            "각 영역은 서로 축의 점에서만 닿아. 따라서 넓이는 4 × 2 = 8이야."
+          ],
+          "check": "두 좌표축을 차례로 대칭이동하면 (1, 1)의 대응점은 어디일까?"
+        },
+        "en": {
+          "title": "Use symmetry to repeat the square from one quadrant",
+          "steps": [
+            "In the first quadrant the condition becomes |x − 1| + |y − 1| ≤ 1. This fills the square with centre (1, 1) and vertices (0, 1), (1, 0), (2, 1) and (1, 2).",
+            "The two diagonals each have length 2, giving area 2 × 2 ÷ 2 = 2. Changing the sign of either coordinate preserves the original inequality, so the other quadrants contain reflected copies.",
+            "The copies meet only at points on the axes, giving total area 4 × 2 = 8."
+          ],
+          "check": "Where does (1, 1) go when reflected across both axes?"
+        },
+        "zh-Hans": {
+          "title": "先求一个象限内的正方形面积，再利用对称性",
+          "steps": [
+            "在第一象限，条件化为 |x − 1| + |y − 1| ≤ 1，对应以 (1, 1) 为中心、顶点为 (0, 1)、(1, 0)、(2, 1)、(1, 2) 的正方形。",
+            "两条对角线都长2，面积为 2 × 2 ÷ 2 = 2。改变任一坐标的符号，原不等式不变，所以其余三个象限各有一个对称的区域。",
+            "这些区域只在坐标轴上的点相接，因此总面积为 4 × 2 = 8。"
+          ],
+          "check": "依次关于两条坐标轴对称后，点 (1, 1) 到了哪里？"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "E",
+      "result": "2/5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/10",
+      "versions": {
+        "ko": {
+          "title": "두 원의 방정식을 빼서 교점을 잇는 직선 구하기",
+          "steps": [
+            "접점은 원점이고 각 중심은 양의 좌표축 위에 있으므로 중심이 (4, 0)과 (0, 10)이야.",
+            "두 원의 방정식을 전개하면 x² + y² = 8x와 x² + y² = 20y야. 두 교점은 두 식을 모두 만족하므로 8x = 20y도 만족해.",
+            "두 교점을 지나는 직선은 y = (2/5)x야. 따라서 기울기는 2/5야."
+          ],
+          "check": "두 식에서 x² + y²가 같은 이유를 원 위의 한 교점으로 설명해 봐."
+        },
+        "en": {
+          "title": "Subtract the circle equations to find their common chord",
+          "steps": [
+            "Both tangencies are at the origin, so the centres on the positive axes are (4, 0) and (0, 10).",
+            "Expanding gives x² + y² = 8x for the first circle and x² + y² = 20y for the second. Each common point satisfies both, so it also satisfies 8x = 20y.",
+            "The line through the two intersection points is y = (2/5)x. Its slope is 2/5."
+          ],
+          "check": "Why do the two equations have the same x² + y² at a common point?"
+        },
+        "zh-Hans": {
+          "title": "两圆方程相减，求公共弦所在直线",
+          "steps": [
+            "两个圆分别在原点与相应的坐标轴相切，且圆心在坐标轴的正半轴上，所以圆心分别是 (4, 0) 和 (0, 10)。",
+            "展开圆的方程，得到 x² + y² = 8x 和 x² + y² = 20y。两个交点都满足这两个式子，因此都满足 8x = 20y。",
+            "所以过两交点的直线为 y = (2/5)x，斜率为 2/5。"
+          ],
+          "check": "为什么在任意一个交点处，两条方程中的 x² + y² 都相同？"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "D",
+      "result": "3/2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/11",
+      "versions": {
+        "ko": {
+          "title": "직각삼각형에서 높이와 가로 길이의 곱 최대화하기",
+          "steps": [
+            "등변사다리꼴의 짧은 밑변 양 끝에서 긴 밑변에 수선을 내려. 양쪽 직각삼각형의 가로 길이를 x, 높이를 h라 하면 두 밑변의 길이 차는 2x야.",
+            "긴 밑변이 짧은 밑변의 두 배이므로 두 밑변은 2x와 4x야. 넓이는 3xh이고, 각 빗변의 길이가 1이므로 x² + h² = 1이야.",
+            "(x − h)² ≥ 0에서 2xh ≤ x² + h² = 1이 나와. x = h = 1/√2일 때 등호가 성립하므로 최대 넓이는 3/2야."
+          ],
+          "check": "최대 넓이일 때 양쪽 직각삼각형은 어떤 모양이야?"
+        },
+        "en": {
+          "title": "Maximise the product of the height and the horizontal offset",
+          "steps": [
+            "Drop perpendiculars from the ends of the shorter base to the longer one. Let x be the horizontal leg and h the height in either side triangle. The bases differ by 2x.",
+            "Since the longer base is twice the shorter, they measure 2x and 4x. The area is 3xh, and the hypotenuse of length 1 gives x² + h² = 1.",
+            "The inequality (x − h)² ≥ 0 gives 2xh ≤ x² + h² = 1. Equality is possible at x = h = 1/√2, giving maximum area 3/2."
+          ],
+          "check": "What type of right triangle appears on each side at the maximum?"
+        },
+        "zh-Hans": {
+          "title": "利用直角三角形，求高与水平长度之积的最大值",
+          "steps": [
+            "从等腰梯形上底两端向下底作垂线。设两边直角三角形的水平直角边为 x、高为 h，则两底相差 2x。",
+            "长底是短底的两倍，所以两底长分别为 2x 和 4x，面积为 3xh。斜边长为1，故 x² + h² = 1。",
+            "由 (x − h)² ≥ 0 可得 2xh ≤ x² + h² = 1。当 x = h = 1/√2 时取等号，最大面积为 3/2。"
+          ],
+          "check": "面积最大时，两侧分别是什么样的直角三角形？"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "E",
+      "result": "5√2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/12",
+      "versions": {
+        "ko": {
+          "title": "실수부와 허수부를 각각 비교하기",
+          "steps": [
+            "z = a + bi로 놓으면 정의에 따라 z ⊗ z = a² + b²i야. 보통 곱셈으로는 z² + 40 = (a² − b² + 40) + 2abi야.",
+            "실수부를 비교하면 b² = 40이야. 허수부를 비교하면 b² = 2ab이고, b ≠ 0이므로 b = 2a야.",
+            "따라서 a² = 10이고, |z|² = a² + b² = 50이므로 |z| = 5√2야."
+          ],
+          "check": "b의 부호를 바꿔도 복소수의 절댓값은 왜 그대로일까?"
+        },
+        "en": {
+          "title": "Compare the real and imaginary parts separately",
+          "steps": [
+            "Write z = a + bi. The given operation makes z ⊗ z = a² + b²i, while ordinary multiplication gives z² + 40 = (a² − b² + 40) + 2abi.",
+            "The real parts give b² = 40. The imaginary parts give b² = 2ab. Since b is nonzero, b = 2a.",
+            "It follows that a² = 10 and |z|² = a² + b² = 50. Thus |z| = 5√2."
+          ],
+          "check": "Why does changing the sign of b leave the modulus unchanged?"
+        },
+        "zh-Hans": {
+          "title": "分别比较实部与虚部",
+          "steps": [
+            "设 z = a + bi。按新运算定义，z ⊗ z = a² + b²i；按通常的乘法，z² + 40 = (a² − b² + 40) + 2abi。",
+            "实部相等得到 b² = 40，虚部相等得到 b² = 2ab。由于 b ≠ 0，可得 b = 2a。",
+            "所以 a² = 10，且 |z|² = a² + b² = 50，故 |z| = 5√2。"
+          ],
+          "check": "改变 b 的符号时，为什么复数的模不变？"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "D",
+      "result": "9/4",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/13",
+      "versions": {
+        "ko": {
+          "title": "모서리 합과 겉넓이로 공간대각선 구하기",
+          "steps": [
+            "모서리 길이 a, b, c가 각각 네 개라 a + b + c = 13/4야. 겉넓이는 2(ab + bc + ca) = 11/2이므로 ab + bc + ca = 11/4야.",
+            "피타고라스 정리를 두 번 적용하면 공간대각선 길이의 제곱은 a² + b² + c²야.",
+            "(a + b + c)²에서 2(ab + bc + ca)를 빼면 169/16 − 11/2 = 81/16이야. 따라서 대각선 길이는 9/4야."
+          ],
+          "check": "이 문제에서 부피를 사용하지 않아도 대각선 길이가 정해지는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Find the space diagonal from the edge sum and surface area",
+          "steps": [
+            "There are four edges of each length, so a + b + c = 13/4. The surface area gives 2(ab + bc + ca) = 11/2, hence ab + bc + ca = 11/4.",
+            "Applying Pythagoras twice gives the squared length of the space diagonal as a² + b² + c².",
+            "Subtract 2(ab + bc + ca) from (a + b + c)² to get 169/16 − 11/2 = 81/16. The diagonal has length 9/4."
+          ],
+          "check": "Why do the edge sum and surface area already fix the diagonal without using the volume?"
+        },
+        "zh-Hans": {
+          "title": "由棱长之和与表面积求体对角线",
+          "steps": [
+            "每种棱长各有四条棱，所以 a + b + c = 13/4。表面积为 2(ab + bc + ca) = 11/2，因此 ab + bc + ca = 11/4。",
+            "应用两次勾股定理，体对角线长度的平方为 a² + b² + c²。",
+            "用 (a + b + c)² 减去 2(ab + bc + ca)，得到 169/16 − 11/2 = 81/16。所以对角线长为 9/4。"
+          ],
+          "check": "为什么由棱长之和与表面积就可以确定对角线，无需使用体积？"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "A",
+      "result": "5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/14",
+      "versions": {
+        "ko": {
+          "title": "근의 곱과 서로 다른 근 조건으로 가능한 세 수 고르기",
+          "steps": [
+            "세 정수근의 곱은 상수항 6의 반대인 −6이야. 순서 없는 세 절댓값의 곱이 6이려면 (1, 1, 6) 또는 (1, 2, 3)이어야 해.",
+            "(1, 1, 6)에서는 두 1의 부호가 서로 달라야 근이 달라져. 곱이 음수이므로 6에는 양의 부호를 붙여, {−1, 1, 6} 한 가지가 나와.",
+            "(1, 2, 3)에서는 음수가 한 개 또는 세 개면 돼. 한 개를 고르는 세 가지와 모두 음수인 한 가지가 있어.",
+            "각 근의 집합은 최고차항 계수가 1인 다항식 하나를 결정하므로 (a, b)는 1 + 4 = 5쌍이야."
+          ],
+          "check": "근의 순서만 바꿔도 a와 b가 달라지는지 인수의 곱에서 확인해 봐."
+        },
+        "en": {
+          "title": "Use the product of the roots to list the distinct root sets",
+          "steps": [
+            "The three integer roots have product −6, the negative of the constant term. Their unordered absolute values can only be (1, 1, 6) or (1, 2, 3).",
+            "In the first case the roots of absolute value 1 must have opposite signs. The product is negative, so 6 is positive, giving only {−1, 1, 6}.",
+            "In the second case either one root or all three are negative. There are three choices with one negative root and one choice with all three negative.",
+            "Each set determines a unique monic polynomial. There are 1 + 4 = 5 coefficient pairs (a, b)."
+          ],
+          "check": "Check from the factored form whether changing the order of the roots changes either coefficient."
+        },
+        "zh-Hans": {
+          "title": "利用根的积找出三个互不相同的整数根",
+          "steps": [
+            "三个整数根的积为常数项6的相反数，即 −6。不计顺序，三个绝对值只能是 (1, 1, 6) 或 (1, 2, 3)。",
+            "第一种情形中，两个绝对值为1的根必须异号。积为负，所以绝对值为6的根是正数，只得到 {−1, 1, 6}。",
+            "第二种情形中，恰有一个负根或三个都是负根。恰有一个负根有三种取法，三个都为负有一种。",
+            "每组根唯一确定一个首项系数为1的多项式，所以有 1 + 4 = 5 对系数 (a, b)。"
+          ],
+          "check": "从因式相乘来看，仅改变根的顺序会改变系数吗？"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "E",
+      "result": "Ⅱ·Ⅲ",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/15",
+      "versions": {
+        "ko": {
+          "title": "공통분모를 없애고 서로소 조건을 두 부분으로 나누기",
+          "steps": [
+            "등식에 210을 곱하면 c = 15a + 14b야. 14로 나눈 나머지에서 15a는 a와 같고 14b는 0이므로 gcd(c, 14) = gcd(a, 14)야.",
+            "15로 나눈 나머지에서 15a는 0이고 14b는 −b와 같으므로 gcd(c, 15) = gcd(b, 15)야. 따라서 c가 210과 서로소일 필요충분조건은 a가 14와 서로소이고 b가 15와 서로소인 것이야.",
+            "이로써 Ⅲ이 참이고, 두 조건이 모두 참이면 적어도 하나는 참이라서 Ⅱ도 참이야. Ⅰ은 a = 1, b = 3, c = 57에서 반례가 생겨. a와 14는 서로소지만 c와 210은 3을 공약수로 가져."
+          ],
+          "check": "같은 방법이 14와 15처럼 서로소인 분모에서 어떻게 작동하는지 설명해 봐."
+        },
+        "en": {
+          "title": "Clear the denominators and separate the two coprimality tests",
+          "steps": [
+            "Multiplying by 210 gives c = 15a + 14b. Modulo 14 the expression is congruent to a, so gcd(c, 14) = gcd(a, 14).",
+            "Modulo 15 the expression is congruent to −b, so gcd(c, 15) = gcd(b, 15). Thus c is coprime to 210 exactly when a is coprime to 14 and b is coprime to 15.",
+            "This proves III and implies II. For a counterexample to I take a = 1, b = 3 and c = 57. Here a is coprime to 14, but 3 divides both c and 210."
+          ],
+          "check": "How does this argument depend on 14 and 15 being coprime denominators?"
+        },
+        "zh-Hans": {
+          "title": "消去分母，把互质条件拆成两部分",
+          "steps": [
+            "等式两边乘以210，得到 c = 15a + 14b。模14时右边与 a 同余，所以 gcd(c, 14) = gcd(a, 14)。",
+            "模15时右边与 −b 同余，所以 gcd(c, 15) = gcd(b, 15)。因此 c 与210互质，当且仅当 a 与14互质且 b 与15互质。",
+            "这证明了Ⅲ，也推出Ⅱ。对Ⅰ可取 a = 1、b = 3、c = 57。a 与14互质，但3同时整除 c 与210，所以Ⅰ不成立。"
+          ],
+          "check": "这个论证在哪一步使用了14和15是互质的分母？"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "D",
+      "result": "11",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/16",
+      "versions": {
+        "ko": {
+          "title": "만들 수 있는 연속한 여섯 금액으로 최댓값 확인하기",
+          "steps": [
+            "29는 홀수라서 15짜리 동전이 홀수 개 필요해. 29 이하에서는 한 개만 쓸 수 있어. 남은 14는 6과 10으로 만들 수 없어.",
+            "30부터 35까지는 30 = 5 × 6, 31 = 15 + 10 + 6, 32 = 2 × 10 + 2 × 6, 33 = 15 + 3 × 6, 34 = 10 + 4 × 6, 35 = 15 + 2 × 10으로 만들 수 있어.",
+            "연속한 여섯 금액은 6으로 나눈 나머지가 모두 달라. 6짜리 동전을 더하면 30 이상의 모든 금액을 만들 수 있으므로, 만들 수 없는 최대 금액은 29야.",
+            "자리 숫자의 합은 2 + 9 = 11이야."
+          ],
+          "check": "30부터 다섯 금액만 확인하면 어떤 나머지를 놓치게 될까?"
+        },
+        "en": {
+          "title": "Use six consecutive attainable amounts to prove the maximum",
+          "steps": [
+            "To make the odd amount 29 one needs an odd number of 15-value coins. Only one can fit. The remaining 14 cannot be made with the 6- and 10-value coins.",
+            "The next six amounts are attainable: 30 = 5 × 6, 31 = 15 + 10 + 6, 32 = 2 × 10 + 2 × 6, 33 = 15 + 3 × 6, 34 = 10 + 4 × 6 and 35 = 15 + 2 × 10.",
+            "These six consecutive amounts cover every remainder modulo 6. Adding enough 6-value coins gives every amount from 30 onward. The largest unattainable amount is 29.",
+            "The sum of its digits is 2 + 9 = 11."
+          ],
+          "check": "Which remainder would be left out if you checked only the first five amounts starting at 30?"
+        },
+        "zh-Hans": {
+          "title": "用连续六个可凑出的金额确定最大值",
+          "steps": [
+            "29是奇数，需要奇数枚面值15的硬币。这个金额最多用一枚15，余下的14不能用面值6和10凑出。",
+            "接下来六个金额都能凑出：30 = 5 × 6，31 = 15 + 10 + 6，32 = 2 × 10 + 2 × 6，33 = 15 + 3 × 6，34 = 10 + 4 × 6，35 = 15 + 2 × 10。",
+            "连续这六个数除以6的余数各不相同。不断加入面值6的硬币，就能凑出30及以上的每个整数金额。最大凑不出的金额是29。",
+            "它的各位数字之和为 2 + 9 = 11。"
+          ],
+          "check": "如果从30起只检验五个金额，会漏掉哪个余数？"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "E",
+      "result": "15√3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/17",
+      "versions": {
+        "ko": {
+          "title": "코사인법칙으로 공차를 구하고 넓이 계산하기",
+          "steps": [
+            "세 변은 6, 6 + d, 6 + 2d야. 120°는 가장 큰 각이므로 맞은편 변은 6 + 2d야.",
+            "cos 120° = −1/2를 코사인법칙에 대입하면 (6 + 2d)² = 6² + (6 + d)² + 6(6 + d)야.",
+            "정리하면 d² + 2d − 24 = (d − 4)(d + 6) = 0이야. d > 0이므로 d = 4이고 끼인각 120°를 만드는 두 변은 6과 10이야.",
+            "넓이는 6 × 10 × sin 120° ÷ 2 = 15√3이야."
+          ],
+          "check": "120° 맞은편 변이 가장 길다는 사실을 식을 세울 때 어디에 썼을까?"
+        },
+        "en": {
+          "title": "Find the common difference by the cosine rule, then compute the area",
+          "steps": [
+            "The sides are 6, 6 + d and 6 + 2d. The 120° angle is the largest, so it lies opposite 6 + 2d.",
+            "Using cos 120° = −1/2 in the cosine rule gives (6 + 2d)² = 6² + (6 + d)² + 6(6 + d).",
+            "Simplifying gives d² + 2d − 24 = (d − 4)(d + 6) = 0. Since d > 0, d = 4. The two sides forming the 120° angle are 6 and 10.",
+            "The area is 6 × 10 × sin 120° ÷ 2 = 15√3."
+          ],
+          "check": "Where does the fact that the 120° angle is opposite the longest side enter the calculation?"
+        },
+        "zh-Hans": {
+          "title": "用余弦定理求公差，再求三角形面积",
+          "steps": [
+            "三边长为 6、6 + d、6 + 2d。120°是最大角，所以它所对的是最长边 6 + 2d。",
+            "把 cos 120° = −1/2 代入余弦定理，得到 (6 + 2d)² = 6² + (6 + d)² + 6(6 + d)。",
+            "整理得 d² + 2d − 24 = (d − 4)(d + 6) = 0。因 d > 0，故 d = 4，夹成120°角的两边长为6和10。",
+            "面积为 6 × 10 × sin 120° ÷ 2 = 15√3。"
+          ],
+          "check": "列式的哪一步用到了120°角所对的边最长？"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "A",
+      "result": "22",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/18",
+      "versions": {
+        "ko": {
+          "title": "퀴즈 수에 따른 가중평균 차이의 범위 구하기",
+          "steps": [
+            "젤다의 1학기 평균을 z라 놓으면 젤다의 2학기 평균은 z + 18이고, 욜란다는 각각 z + 3, z + 21이야.",
+            "각자가 치른 전체 퀴즈 가운데 2학기의 비율을 욜란다는 u, 젤다는 v라 두면 연간 평균은 각각 z + 3 + 18u, z + 18v야.",
+            "욜란다에서 젤다를 뺀 연간 차이는 3 + 18(u − v)야. 두 비율이 모두 0과 1 사이이므로 차이는 −15보다 크고 21보다 작아. 따라서 22점 차이는 불가능해.",
+            "u = v이면 정확히 3점 차이야. u = 1/3, v = 1/2이면 같은 평균이고, u = 1/4, v = 3/4이면 젤다의 평균이 더 높아."
+          ],
+          "check": "각자가 1·2학기에 퀴즈를 한 번 이상 봤다는 점이 범위에서 어떻게 드러날까?"
+        },
+        "en": {
+          "title": "Bound the difference of the weighted annual averages",
+          "steps": [
+            "Let Zelda’s first-semester mean be z. Her second-semester mean is z + 18, and Yolanda’s semester means are z + 3 and z + 21.",
+            "Let u and v be the fractions of all quizzes that Yolanda and Zelda respectively took in semester two. Their annual means are z + 3 + 18u and z + 18v.",
+            "The difference is 3 + 18(u − v). Each fraction is strictly between 0 and 1, so the difference is strictly between −15 and 21. A 22-point difference is impossible.",
+            "Equal fractions give a 3-point difference. For u = 1/3 and v = 1/2 the means are equal. For u = 1/4 and v = 3/4 Zelda’s mean is higher."
+          ],
+          "check": "How does taking at least one quiz in each semester affect the endpoints of the range?"
+        },
+        "zh-Hans": {
+          "title": "用加权平均求两人全年平均分之差的范围",
+          "steps": [
+            "设 Zelda 第一学期的平均分为 z，则她第二学期的平均分为 z + 18。Yolanda 两学期的平均分分别为 z + 3 和 z + 21。",
+            "设第二学期的测验次数占各自全年次数的比例，Yolanda 为 u，Zelda 为 v。她们的全年平均分分别为 z + 3 + 18u 和 z + 18v。",
+            "Yolanda 减去 Zelda 的全年平均分为 3 + 18(u − v)。两比例都在0与1之间，所以这个差严格介于 −15 与21之间，22分的差不可能出现。",
+            "u = v 时恰好相差3分。u = 1/3、v = 1/2 时两人分数相同。u = 1/4、v = 3/4 时 Zelda 的全年平均分较高。"
+          ],
+          "check": "每人每学期都至少参加一次测验，在这个范围的端点上有什么影响？"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "E",
+      "result": "1/4",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/19",
+      "versions": {
+        "ko": {
+          "title": "공 두 개씩 추가해 홀수 칸의 변화를 세기",
+          "steps": [
+            "공이 홀수 개인 시점에는 공이 홀수 개 든 통이 하나 또는 세 개야. 공이 n개일 때 세 통이 모두 홀수일 확률을 pₙ이라 두자.",
+            "세 통이 이미 모두 홀수이면 다음 두 공을 같은 통에 넣을 때만 그대로 유지돼. 확률은 1/3이야. 한 통만 홀수이면 나머지 두 통에 한 개씩 넣어야 하므로 확률은 2/9야.",
+            "따라서 pₙ₊₂ = (1/3)pₙ + (2/9)(1 − pₙ) = 2/9 + pₙ ÷ 9야. 이 관계에서 1/4 − pₙ₊₂ = (1/4 − pₙ) ÷ 9가 돼.",
+            "p₁ = 0이라 p₂₀₂₃은 1/4보다 조금 작아. 다른 보기는 모두 1/4보다 크므로 가장 가까운 값은 1/4이야."
+          ],
+          "check": "홀수 통이 하나인 상태에서 다음 두 공을 같은 통에 넣으면 세 통 모두 홀수가 될 수 있을까?"
+        },
+        "en": {
+          "title": "Add two balls at a time and track the parity states",
+          "steps": [
+            "After an odd number n of balls, either one bin or three bins have odd counts. Let pₙ be the probability that all three are odd.",
+            "From three odd bins, the next two balls must enter the same bin to preserve all three odd counts, with probability 1/3. From one odd bin, the two even bins must receive one each, with probability 2/9.",
+            "Thus pₙ₊₂ = (1/3)pₙ + (2/9)(1 − pₙ) = 2/9 + pₙ ÷ 9. Equivalently, 1/4 − pₙ₊₂ = (1/4 − pₙ) ÷ 9.",
+            "Since p₁ = 0, p₂₀₂₃ is just below 1/4. All the other options are above 1/4, so 1/4 is closest."
+          ],
+          "check": "Can putting both new balls into a single bin change one odd bin into three?"
+        },
+        "zh-Hans": {
+          "title": "每次增加两个球，跟踪三个箱子内的奇偶变化",
+          "steps": [
+            "放入奇数个球后，球数为奇数的箱子只能有一个或三个。设放入 n 个球时三个箱子球数均为奇数的概率为 pₙ。",
+            "若三个箱子都是奇数，接下来两个球要放进同一箱才能保持全奇，概率是 1/3。若只有一个奇数箱，两个偶数箱必须各进一个球，概率为 2/9。",
+            "因此 pₙ₊₂ = (1/3)pₙ + (2/9)(1 − pₙ) = 2/9 + pₙ ÷ 9。也就是 1/4 − pₙ₊₂ = (1/4 − pₙ) ÷ 9。",
+            "因为 p₁ = 0，p₂₀₂₃ 略小于 1/4。其余选项都大于 1/4，所以最接近的是 1/4。"
+          ],
+          "check": "若开始只有一个奇数箱，两个新球同放一箱会使三个箱子都变成奇数吗？"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "E",
+      "result": "2 arcsin(1/4) ÷ π",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/20",
+      "versions": {
+        "ko": {
+          "title": "두 번째 도약이 착지할 수 있는 원호 길이 비교하기",
+          "steps": [
+            "첫 도약 뒤 도착한 점을 A, 출발점을 O라 하자. 두 번째 도약의 착지점 B는 A를 중심으로 하는 반지름 2인 원 위에 균일하게 분포해. O도 이 원 위에 있어.",
+            "각 OAB를 θ라 하면 현 OB의 길이는 4 sin(θ ÷ 2)야. 따라서 OB < 1이 되려면 θ < 2 arcsin(1/4)여야 해.",
+            "O에서 원 양쪽으로 같은 각만큼 허용되므로 전체 중심각은 4 arcsin(1/4)야. 이를 한 바퀴 2π로 나누면 확률은 2 arcsin(1/4) ÷ π야."
+          ],
+          "check": "허용 범위를 그림으로 나타낼 때 원호가 O의 양쪽에 있는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Compare the arc of allowable second landing points with the full circle",
+          "steps": [
+            "Let A be the first landing point and O the start. The second landing point B is uniform on the circle of radius 2 centred at A. The start O is also on that circle.",
+            "Let θ be angle OAB. Chord OB has length 4 sin(θ ÷ 2). To have OB < 1, we need θ < 2 arcsin(1/4).",
+            "The allowable arc extends equally far in both directions from O, so it subtends 4 arcsin(1/4). Dividing by the full turn 2π gives probability 2 arcsin(1/4) ÷ π."
+          ],
+          "check": "On a sketch, why does the allowable arc extend to both sides of O?"
+        },
+        "zh-Hans": {
+          "title": "比较第二次落点所在的允许圆弧与整圆",
+          "steps": [
+            "设第一次落点为 A，起点为 O。第二次落点 B 在以 A 为圆心、半径为2的圆周上均匀分布。O 也在这条圆周上。",
+            "设 ∠OAB = θ，则弦 OB 长为 4 sin(θ ÷ 2)。要使 OB < 1，需 θ < 2 arcsin(1/4)。",
+            "从 O 沿圆周向两个方向的允许范围相同，故总圆心角为 4 arcsin(1/4)。除以周角 2π，概率为 2 arcsin(1/4) ÷ π。"
+          ],
+          "check": "把允许范围画出来，并说明弧为什么位于 O 的两侧。"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "E",
+      "result": "6√3 + π",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/21",
+      "versions": {
+        "ko": {
+          "title": "전개도에서 접선과 안쪽 원호를 잇는 최단 경로 구하기",
+          "steps": [
+            "원뿔대의 두 밑면 반지름은 3, 6이고 높이는 3√3이야. 모선의 길이는 √(3² + (3√3)²) = 6이야. 원뿔을 꼭짓점까지 연장하면 닮음에 의해 전개도의 안쪽 반지름은 6, 바깥쪽은 12야.",
+            "밑면의 둘레 12π가 펼친 바깥 원호의 길이이므로 전체 중심각은 π야. 벌레와 꿀은 원뿔대에서 서로 반대에 있으므로 전개도에서는 중심각이 π/2만큼 떨어져 있어.",
+            "벌레에서 반지름 6인 안쪽 원에 그은 접선의 길이는 √(12² − 6²) = 6√3이야. 접점에서 벌레 쪽 반지름까지의 각은 cos⁻¹(6/12) = π/3이므로 꿀까지 남은 각은 π/6이야.",
+            "벌레에서 꿀로 가는 길은 접점이 있는 방향의 반직선을 지나야 해. 반대쪽으로 돌아가면 대칭인 반직선을 지나. 그 반직선까지 가장 짧은 거리가 접선의 길이야. 이후 반지름 6 이상에서 적어도 π/6만큼 돌아야 하므로 길이가 6 × π/6 이상이야.",
+            "접선 다음에 안쪽 원호를 따라가면 두 길이의 하한을 모두 얻어. 최단 거리는 6√3 + π야."
+          ],
+          "check": "펼친 전개도에서 두 지점을 직선으로 이으면 왜 원뿔대의 옆면을 벗어날까?"
+        },
+        "en": {
+          "title": "Use a tangent and an inner arc on the unfolded lampshade",
+          "steps": [
+            "The rim radii are 3 and 6 and the vertical height is 3√3, so the wall has slant length √(3² + (3√3)²) = 6. Similarity in the extended cone gives inner and outer radii 6 and 12 in the net.",
+            "The outer arc has length 12π, so the sector angle is π. The bug and honey are opposite around the lampshade, which puts them π/2 apart in the unfolded angle coordinate.",
+            "The tangent from the bug to the inner circle has length √(12² − 6²) = 6√3. Its contact radius makes angle arccos(6/12) = π/3 with the bug’s radius, leaving angle π/6 to the honey.",
+            "Any path towards the honey must cross the ray through that contact point, taking the symmetric ray if it winds the other way. The tangent has the shortest length to that ray. Beyond it, at least π/6 of angular travel at radius at least 6 costs at least 6 × π/6.",
+            "The tangent followed by the inner arc attains both lower bounds. The shortest length is 6√3 + π."
+          ],
+          "check": "Why does the straight segment to the honey leave the unfolded surface?"
+        },
+        "zh-Hans": {
+          "title": "在展开图中用切线与内圆弧求最短路径",
+          "steps": [
+            "圆台上下底半径为3和6，高为 3√3，故母线长为 √(3² + (3√3)²) = 6。延长成完整圆锥后，由相似可知展开图的内、外半径分别为6和12。",
+            "外圆弧长为下底圆周长 12π，所以扇形圆心角为 π。虫和蜂蜜在灯罩的相对两侧，在展开图中相隔 π/2。",
+            "从虫的位置向内圆作切线，切线段长为 √(12² − 6²) = 6√3。切点半径与虫所在半径的夹角为 arccos(6/12) = π/3，到蜂蜜还需转过 π/6。",
+            "到蜂蜜的路径必须穿过切点方向的射线。若从另一侧绕行，就穿过其对称的射线。到该射线的最短距离为切线段长；之后在半径不小于6的区域内还需转过至少 π/6，长度至少为 6 × π/6。",
+            "先走切线段，再沿内圆弧走，恰好分别达到这两个下限。最短路径长为 6√3 + π。"
+          ],
+          "check": "在展开图中直接连两点，为什么线段会走出圆台的侧面？"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "E",
+      "result": "−2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/22",
+      "versions": {
+        "ko": {
+          "title": "입력값을 절반으로 놓아 f(1)의 하한 구하기",
+          "steps": [
+            "b = 0을 넣으면 2f(a) = 2f(a)f(0)이야. 따라서 f가 항상 0이거나, 어떤 f(a)가 0이 아니어서 f(0) = 1이야.",
+            "항상 0인 경우에는 f(1) = 0이야. 그 밖의 경우 a = b = 1/2을 넣으면 f(1) + 1 = 2f(1/2)²이므로 f(1) ≥ −1이야. 그래서 −2는 될 수 없어.",
+            "0과 1은 상수함수에서 가능하고, −1은 f(x) = cos(πx)에서 가능해. 2는 f(x) = (rˣ + r⁻ˣ) ÷ 2에 r = 2 + √3을 넣으면 얻어. 덧셈 공식을 적용하거나 지수식의 곱을 전개하면 두 함수가 조건을 만족해."
+          ],
+          "check": "정의역이 실수여서 a = b = 1/2을 선택할 수 있다는 점을 확인해 봐."
+        },
+        "en": {
+          "title": "Use the half-input in the functional equation to bound f(1)",
+          "steps": [
+            "Setting b = 0 gives 2f(a) = 2f(a)f(0). Either f is identically zero or some f(a) is nonzero and f(0) = 1.",
+            "The zero function gives f(1) = 0. Otherwise, putting a = b = 1/2 gives f(1) + 1 = 2f(1/2)². Hence f(1) ≥ −1, ruling out −2.",
+            "The constants 0 and 1 are possible. The function f(x) = cos(πx) gives −1, and f(x) = (rˣ + r⁻ˣ) ÷ 2 with r = 2 + √3 gives 2. The cosine addition identity and expansion of the exponential products verify the equation."
+          ],
+          "check": "Why does having real inputs matter when choosing a = b = 1/2?"
+        },
+        "zh-Hans": {
+          "title": "利用自变量的一半，求 f(1) 的下限",
+          "steps": [
+            "令 b = 0，得到 2f(a) = 2f(a)f(0)。因此 f 恒为0，或存在 f(a) ≠ 0 且 f(0) = 1。",
+            "恒为0时 f(1) = 0。其余情况下，令 a = b = 1/2，得到 f(1) + 1 = 2f(1/2)²。所以 f(1) ≥ −1，排除 −2。",
+            "常函数可得到0和1，f(x) = cos(πx) 可得到 −1。取 r = 2 + √3，函数 f(x) = (rˣ + r⁻ˣ) ÷ 2 可得到2。用余弦加法公式和展开指数式的乘积可验证。"
+          ],
+          "check": "为什么定义域是实数使我们能选 a = b = 1/2？"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "A",
+      "result": "11",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/23",
+      "versions": {
+        "ko": {
+          "title": "소인수의 지수 세 개로 서로 다른 곱 세기",
+          "steps": [
+            "곱은 소인수 2, 3, 5의 지수로 정해져. 5의 지수를 먼저 고정하고, 5가 나오지 않은 주사위 수를 m이라 놓자.",
+            "3의 지수를 b라 하면 0 ≤ b ≤ m이야. 3이나 6이 나온 b개의 주사위에서 2의 지수는 0부터 b까지, 1이나 2나 4가 나온 나머지 m − b개에서는 0부터 2(m − b)까지 가능해.",
+            "따라서 2의 지수는 0부터 2m − b까지 2m − b + 1가지야. 이를 b가 0일 때부터 m일 때까지 더하면 (m + 1)(3m + 2) ÷ 2가지야.",
+            "m을 0부터 n까지 바꾸면서 합을 구하자. 각 항을 [(m + 1)²(m + 2) − m²(m + 1)] ÷ 2로 쓰면 이웃한 항끼리 지워져 (n + 1)²(n + 2) ÷ 2가 남아.",
+            "n = 11이면 12² × 13 ÷ 2 = 936이야. 곱의 종류는 n이 커질수록 늘어나므로 n = 11만 가능해."
+          ],
+          "check": "5의 지수가 주사위에서 5가 나온 횟수와 같은 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Count products by their three prime exponents",
+          "steps": [
+            "A product is uniquely determined by its exponents of 2, 3 and 5. Fix the exponent of 5 and let m be the number of dice not showing 5.",
+            "Let b be the exponent of 3, with 0 ≤ b ≤ m. The b rolls of 3 or 6 contribute any exponent of 2 from 0 to b. The other m − b rolls of 1, 2 or 4 contribute any integer from 0 to 2(m − b).",
+            "So the exponent of 2 takes every value from 0 to 2m − b. Summing 2m − b + 1 over b = 0 through m gives (m + 1)(3m + 2) ÷ 2 distinct products for this fixed m.",
+            "Sum over m from 0 through n. The summand equals [(m + 1)²(m + 2) − m²(m + 1)] ÷ 2. Consecutive terms cancel to leave (n + 1)²(n + 2) ÷ 2.",
+            "At n = 11 we get 12² × 13 ÷ 2 = 936. The count is strictly increasing in n, so n = 11."
+          ],
+          "check": "Why does fixing the exponent of 5 fix the number of dice showing 5?"
+        },
+        "zh-Hans": {
+          "title": "按乘积中三个质因数的指数分类计数",
+          "steps": [
+            "一个乘积由质因数2、3、5的指数唯一确定。固定5的指数，设没有掷出5的骰子共有 m 枚。",
+            "设3的指数为 b，则 0 ≤ b ≤ m。恰有 b 枚掷出3或6，对2的指数可贡献0到 b；其余 m − b 枚掷出1、2或4，可贡献0到 2(m − b) 之间所有整数。",
+            "因此2的指数可取0到 2m − b，共 2m − b + 1 个值。将 b 从0加到 m，得到 (m + 1)(3m + 2) ÷ 2 种乘积。",
+            "再对 m = 0 到 n 求和。每一项等于 [(m + 1)²(m + 2) − m²(m + 1)] ÷ 2，相邻项互相抵消，和为 (n + 1)²(n + 2) ÷ 2。",
+            "取 n = 11 得 12² × 13 ÷ 2 = 936。乘积个数随 n 严格增加，所以 n = 11。"
+          ],
+          "check": "为什么固定5的指数就等于固定掷出5的骰子数？"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "C",
+      "result": "3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/24",
+      "versions": {
+        "ko": {
+          "title": "최소공배수의 지수에서 최대공약수의 지수 구하기",
+          "steps": [
+            "한 소수에 대해 네 수의 지수를 크기순으로 x₁ ≤ x₂ ≤ x₃ ≤ x₄라 하자. 두 수의 최소공배수에는 두 지수 중 큰 값이 들어가.",
+            "여섯 쌍을 모두 만들면 큰 값은 x₂가 한 번, x₃가 두 번, x₄가 세 번 나와. 지수가 같아도 여섯 값을 정렬한 순서는 x₂, x₃, x₃, x₄, x₄, x₄야.",
+            "2의 지수 목록은 1, 2, 2, 3, 3, 3이고 곱의 지수 합은 6이야. 따라서 x₁ = 6 − (1 + 2 + 3) = 0이야.",
+            "3은 목록 2, 3, 3, 3, 3, 3과 지수 합 9에서 x₁ = 1이야. 5는 목록 2, 2, 2, 3, 3, 3과 지수 합 7에서 x₁ = 0이야.",
+            "최대공약수는 각 소수의 가장 작은 지수를 쓰므로 2⁰ × 3¹ × 5⁰ = 3이야."
+          ],
+          "check": "가장 큰 지수가 여섯 쌍 중 적어도 세 쌍에 나타나는 이유를 짝을 그려 설명해 봐."
+        },
+        "en": {
+          "title": "Recover the gcd exponents from the six lcm exponents",
+          "steps": [
+            "For one prime, put the four exponents in increasing order x₁ ≤ x₂ ≤ x₃ ≤ x₄. In a pairwise lcm the exponent is the larger of the two.",
+            "Across all six pairs the maxima are x₂ once, x₃ twice and x₄ three times. Even with ties the sorted list is x₂, x₃, x₃, x₄, x₄, x₄.",
+            "For 2 the sorted list is 1, 2, 2, 3, 3, 3, and the sum from the product is 6. Hence x₁ = 6 − (1 + 2 + 3) = 0.",
+            "For 3 the list is 2, 3, 3, 3, 3, 3 with sum 9, giving x₁ = 1. For 5 the list is 2, 2, 2, 3, 3, 3 with sum 7, giving x₁ = 0.",
+            "The gcd takes the lowest exponent of each prime. It is 2⁰ × 3¹ × 5⁰ = 3."
+          ],
+          "check": "By listing the pairs, explain why the greatest exponent appears at least three times."
+        },
+        "zh-Hans": {
+          "title": "由两两最小公倍数的指数求最大公因数的指数",
+          "steps": [
+            "固定一个质数，将四数的指数从小到大记作 x₁ ≤ x₂ ≤ x₃ ≤ x₄。两数最小公倍数的指数取两者中较大的一个。",
+            "六个数对中，较大的指数分别为一次 x₂、两次 x₃、三次 x₄。即使有相同指数，排序结果仍为 x₂、x₃、x₃、x₄、x₄、x₄。",
+            "对质数2，排序为 1、2、2、3、3、3，总指数为6，故 x₁ = 6 − (1 + 2 + 3) = 0。",
+            "对质数3，排序为 2、3、3、3、3、3，总指数为9，所以 x₁ = 1。对质数5，排序为 2、2、2、3、3、3，总指数为7，所以 x₁ = 0。",
+            "最大公因数取各质数的最小指数，所以等于 2⁰ × 3¹ × 5⁰ = 3。"
+          ],
+          "check": "列出数对，说明最大的指数为什么至少出现三次。"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "B",
+      "result": "√5 − 1",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2023B/problem/25",
+      "versions": {
+        "ko": {
+          "title": "접는 선의 위치로 두 정오각형의 넓이비 구하기",
+          "steps": [
+            "정오각형의 중심에서 꼭짓점까지의 거리를 R이라 하자. 꼭짓점을 중심에 포개면 접는 선은 두 점을 잇는 선분의 수직이등분선이야. 따라서 새 정오각형의 중심에서 변까지의 거리는 R ÷ 2야.",
+            "원래 정오각형에서 이웃한 두 꼭짓점을 중심과 이으면 중심각이 72°야. 그 각을 반으로 나눈 직각삼각형을 보면 원래 중심에서 변까지의 거리는 R cos 36°야.",
+            "cos 36°의 값을 구하려면 원래 오각형의 한 변을 s, 대각선을 d라 두자. 연속한 네 꼭짓점의 내접사각형에 프톨레마이오스 정리를 적용하면 d² = s² + sd야. 또한 연속한 세 꼭짓점의 이등변삼각형에서 d = 2s cos 36°야.",
+            "d ÷ s의 양의 해는 (1 + √5) ÷ 2라 cos 36° = (1 + √5) ÷ 4야. 두 정오각형은 닮았으므로 넓이비는 중심에서 변까지 거리의 비를 제곱한 1 ÷ (4 cos² 36°)야.",
+            "원래 넓이 1 + √5를 곱하면 새 넓이는 4 ÷ (1 + √5) = √5 − 1이야."
+          ],
+          "check": "접는 선 위의 점이 꼭짓점과 중심에서 같은 거리에 있는 이유를 접기 동작으로 설명해 봐."
+        },
+        "en": {
+          "title": "Use the crease positions to compare the areas of the two regular pentagons",
+          "steps": [
+            "Let R be the original circumradius. Folding a vertex onto the centre puts the crease on the perpendicular bisector of that radius. The new pentagon therefore has distance R ÷ 2 from its centre to each side.",
+            "Two adjacent original vertices subtend 72° at the centre. Bisecting this angle in the corresponding triangle shows that the original centre-to-side distance is R cos 36°.",
+            "To evaluate cos 36°, let s be a side and d a diagonal. Apply Ptolemy’s theorem to four consecutive vertices to get d² = s² + sd. The isosceles triangle formed by three consecutive vertices also gives d = 2s cos 36°.",
+            "The positive value of d ÷ s is (1 + √5) ÷ 2, giving cos 36° = (1 + √5) ÷ 4. The regular pentagons are similar, so their area ratio is the square of the distance ratio, 1 ÷ (4 cos² 36°).",
+            "Multiplying by the original area 1 + √5 gives 4 ÷ (1 + √5) = √5 − 1."
+          ],
+          "check": "Use the fold to explain why a point on the crease is equally distant from the vertex and the centre."
+        },
+        "zh-Hans": {
+          "title": "利用折痕的位置求两个正五边形的面积比",
+          "steps": [
+            "设原正五边形的外接圆半径为 R。把一个顶点折到中心，折痕为这条半径线段的垂直平分线。因此新正五边形中心到各边的距离为 R ÷ 2。",
+            "原来相邻两顶点所对的圆心角为 72°。将这个角平分，所得直角三角形说明原中心到边的距离为 R cos 36°。",
+            "设原正五边形边长为 s、对角线长为 d。对连续四个顶点组成的圆内接四边形使用托勒密定理，得 d² = s² + sd。连续三个顶点组成的等腰三角形还给出 d = 2s cos 36°。",
+            "d ÷ s 的正值为 (1 + √5) ÷ 2，所以 cos 36° = (1 + √5) ÷ 4。两个正五边形相似，面积比等于中心到边的距离之比的平方，即 1 ÷ (4 cos² 36°)。",
+            "乘上原面积 1 + √5，新面积为 4 ÷ (1 + √5) = √5 − 1。"
+          ],
+          "check": "用折叠过程说明，为什么折痕上的点到原顶点和中心的距离相等？"
+        }
+      }
+    }
+  ]
+}
