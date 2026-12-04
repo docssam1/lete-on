@@ -341,6 +341,49 @@ for (const year of YEARS) {
   }
 }
 
+// ---------- annual renderer: equation separator (pure Node, ink writer intercepted) ----------
+test('ink-annual separates distinct equations in a math row but leaves continuations alone', () => {
+  const vm = require('node:vm');
+  const calls = [];
+  const win = { GFIELDInk2023: { write: (x, y, parts, q, o) => { calls.push({ parts, size: o.size }); return '<path d="M0 0L1 1"/>'; } } };
+  win.window = win;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'prototypes', 'ink-annual.js'), 'utf8'), win);
+  const rowsFor = (no, math) => {
+    const render = win.GFIELDAnnualInk.add(2024, no, { prompt: ['a', 'b', 'c'], base: [['r', 10, 10, 20, 20]], steps: [{ marks: [['r', 10, 10, 20, 20]], math }] });
+    assert.ok(render, 'registered');    calls.length = 0;
+    render(1, 1, 0);
+    assert.equal(calls.length, 1, 'one handwritten row');
+    // node:vm arrays belong to another realm (different Array.prototype), which deepStrictEqual rejects; JSON roundtrip re-creates them locally.
+    return { parts: JSON.parse(JSON.stringify(calls[0].parts)), size: calls[0].size };
+  };
+  const q19 = rowsFor(19, ['5x = 2 − x', 'x = ', ['1', '3']]);
+  assert.deepEqual(q19.parts, ['5x = 2 − x, ', 'x = ', ['1', '3']]);
+  const same = [['x = 2', '=8'], ['y = 2 +', 'x'], ['f(x) = (x', '+ 1)'], ['x = ', ['1', '3'], '+ 2'], ['2x + 1', 'y = 3']];
+  same.forEach((math, i) => assert.deepEqual(rowsFor(i + 1, math).parts, math, 'unchanged: ' + JSON.stringify(math)));
+  const frac = rowsFor(7, ['x = ', ['1', '3'], ' = 0.33']);
+  assert.deepEqual(frac.parts, ['x = ', ['1', '3'], ' = 0.33']);
+  // Stacked fraction after a finished equation whose next token starts with '=': separate it.
+  assert.deepEqual(rowsFor(9, ['4 × 4 = 16', ['2', '16'], '=', ['1', '8']]).parts, ['4 × 4 = 16, ', ['2', '16'], '=', ['1', '8']]);
+  assert.deepEqual(rowsFor(10, ['40+60=4m', ['100', '4'], '=25']).parts, ['40+60=4m, ', ['100', '4'], '=25']);
+  assert.deepEqual(rowsFor(11, ['4 × 4 = 16 ', ['2', '16'], ' = 1']).parts, ['4 × 4 = 16, ', ['2', '16'], ' = 1']);
+  // Negative: no following '=', no finished equation, open operator/paren, or '==' stay unchanged.
+  [
+    ['4 × 4 = 16', ['2', '16']],
+    ['4 × 4 = 16', ['2', '16'], '+ 1'],
+    ['4 × 4 = 16', ['2', '16'], ['1', '8'], '=8'],
+    ['16', ['2', '16'], '=', ['1', '8']],
+    ['x = 2 +', ['1', '3'], '= 5'],
+    ['f(x = 2', ['1', '3'], '= 5'],
+    ['x = ', ['1', '3'], '= 5'],
+    ['4 × 4 = 16', ['2', '16'], '== 1'],
+    [['2', '16'], '=', ['1', '8']],
+  ].forEach((math, i) => assert.deepEqual(rowsFor(12 + i, math).parts, math, 'unchanged: ' + JSON.stringify(math)));
+  // Final formula size comes from the authored row, so the separator does not shrink it.
+  const unseparated = rowsFor(8, ['5x = 2 − x', '3 = ', ['1', '3']]);
+  assert.deepEqual(unseparated.parts, ['5x = 2 − x', '3 = ', ['1', '3']]);
+  assert.equal(q19.size, unseparated.size);
+});
+
 // ---------- standalone study desk (one item / locale) ----------
 function studyEntry(year, locale, n) {
   const tpl = process.env.GFIELD_INK_STUDY_URL;
