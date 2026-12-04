@@ -83,8 +83,10 @@ test('DK and the Deep Thinking elementary guide are discoverable without becomin
   assert(!global.HIGHSELECT_ACADEMY_ENGAGEMENT.programs.find(program => program.code === 'DG')
     .courses.some(course => course.id === 'elementary'));
   const dk = groups.find(group => group.code === 'DK').rows[0];
-  assert.deepEqual(dk.events.map(event => [event.date, event.grades]), [['2026-11-29',['초6']]]);
-  assert.deepEqual(dk.starts.map(start => start.date), ['2026-12-14','2026-12-16']);
+  assert.deepEqual(dk.events.map(event => [event.date, event.grades]), [['2026-08-23',['초6']], ['2026-11-29',['초6']]]);
+  assert.equal(calendar.monthCell(dk, dates.monthAt('2026-12-04', 8)).state, 'reference');
+  assert.deepEqual(dk.starts, []);
+  assert.equal(dk.course, '');
   const elementary = groups.find(group => group.code === 'DG').rows.find(row => row.id === 'elementary');
   assert.equal(elementary.course, 'elementary');
   assert.equal(calendar.monthCell(elementary, dates.monthAt('2026-12-04', 2)).state, 'regular');
