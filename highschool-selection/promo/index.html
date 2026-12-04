@@ -8,7 +8,9 @@
   <meta name="description" content="생각하는황소·돌파·원수학·이든·깊은생각·생수수학의 과정별 모의고사와 대치 학원 입학테스트 일정을 확인하세요.">
   <link rel="preload" href="./assets/fonts/pretendard-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../shared/app.css">
-  <link rel="stylesheet" href="./promo.css?v=mock-application-20261204">
+  <link rel="stylesheet" href="../shared/gaegu.css">
+  <link rel="stylesheet" href="../shared/diagnostic-trend.css?v=20261205">
+  <link rel="stylesheet" href="./promo.css?v=diagnostic-trend-20261205">
 </head>
 <body class="selection-promo" data-view="home">
   <svg class="logo-display-filters" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false"><defs><filter id="logo-paper-out" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feComponentTransfer in="SourceGraphic" result="white-channels"><feFuncR type="discrete" tableValues="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1"/><feFuncG type="discrete" tableValues="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1"/><feFuncB type="discrete" tableValues="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1"/></feComponentTransfer><feColorMatrix in="white-channels" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 1 1 0 -2" result="white-mask"/><feComposite in="SourceGraphic" in2="white-mask" operator="out"/></filter></defs></svg>
@@ -22,6 +24,88 @@
       <div class="shell">
         <div class="home-intro"><p class="section-kicker">학원별 모의고사 · 대비 수업</p><h1 id="home-title" tabindex="-1">학원을 선택하세요.</h1><div class="home-quick-links"><a class="button accent home-application" href="https://form.naver.com/response/6lCXV32QaBB" target="_blank" rel="noopener noreferrer">모의고사 신청하기 <span class="sr-only">네이버폼 새 창</span></a><button type="button" data-home-jump="notices-title">임박한 시험·공지 ↓</button><button type="button" data-home-jump="admission-calendar-title">학년별 응시 일정 ↓</button></div></div>
         <div class="academy-launcher" id="academy-launcher" aria-label="대비 과정을 볼 학원 선택"></div>
+        <section class="mock-offer" aria-labelledby="mock-offer-title">
+          <div class="mock-offer-intro">
+            <h2 id="mock-offer-title">학원 입학·편입 모의고사</h2>
+            <p>지원할 학원과 과정에 맞춘 시험지, 정답·해설, 학습 진단지를 제공합니다.</p>
+            <div class="mock-offer-basis">
+              <strong>실제 시험 기반</strong>
+              <p>레테온 모의고사는 실제 입학·편입 시험에 출제된 문항을 바탕으로 구성했습니다.</p>
+            </div>
+            <a class="button mock-offer-details" href="#mock-offer-pricing" data-home-jump="mock-offer-pricing">구성·가격 보기 <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="mock-offer-demo">
+            <figure>
+              <figcaption>
+                <strong>레테온 모의고사 상세 풀이</strong>
+                <div class="mock-offer-demo-controls">
+                  <button class="button mock-offer-motion" id="mock-demo-motion" type="button" aria-controls="mock-demo-image" hidden>판서 재생</button>
+                </div>
+              </figcaption>
+              <img id="mock-demo-image" src="./assets/demo/geometry-board-still.webp" data-animation="./assets/demo/geometry-board-8s.gif" width="768" height="432" loading="lazy" decoding="async" alt="수선을 그어 만든 두 직각삼각형에서 높이 12 cm와 넓이 84 cm²를 구하는 판서">
+            </figure>
+            <details class="mock-offer-tip">
+              <summary>풀이 팁 · 헤론의 공식</summary>
+              <div class="mock-offer-tip-body">
+                <p>세 변의 길이가 <var>a</var>, <var>b</var>, <var>c</var>일 때 둘레의 절반을 <var>s</var>라고 하면 넓이는 다음과 같습니다.</p>
+                <p class="mock-offer-formula">
+                  <span>넓이 =</span>
+                  <math>
+                    <msqrt>
+                      <mi>s</mi><mo>&#x2062;</mo><mo>(</mo><mi>s</mi><mo>−</mo><mi>a</mi><mo>)</mo>
+                      <mo>&#x2062;</mo><mo>(</mo><mi>s</mi><mo>−</mo><mi>b</mi><mo>)</mo>
+                      <mo>&#x2062;</mo><mo>(</mo><mi>s</mi><mo>−</mo><mi>c</mi><mo>)</mo>
+                    </msqrt>
+                  </math>
+                </p>
+                <p class="mock-offer-formula">
+                  <math>
+                    <mi>s</mi><mo>=</mo>
+                    <mfrac><mrow><mn>13</mn><mo>+</mo><mn>14</mn><mo>+</mo><mn>15</mn></mrow><mn>2</mn></mfrac>
+                    <mo>=</mo><mn>21</mn><mtext>&#x202F;cm</mtext>
+                  </math>
+                </p>
+                <p class="mock-offer-formula">
+                  <math><msqrt><mn>21</mn><mo>×</mo><mn>8</mn><mo>×</mo><mn>7</mn><mo>×</mo><mn>6</mn></msqrt></math>
+                  <strong>= 84 cm<sup>2</sup></strong>
+                </p>
+              </div>
+            </details>
+          </div>
+          <section class="mock-offer-strategy" aria-labelledby="mock-offer-strategy-title">
+            <h3 id="mock-offer-strategy-title">레테온 모의고사의 합격 전략</h3>
+            <ol class="mock-offer-steps" role="list">
+              <li><strong>시험 시간에 맞춰 풀기</strong><p>지원할 반의 시험지를 인쇄해 제한 시간 안에 풀고, 시간이 오래 걸린 문제를 표시하세요.</p></li>
+              <li><strong>합격권 점검하기</strong><p>회차별 점수 변화와 합격선 차이. 합격선 비교는 기준이 확인된 과정에 적용.</p></li>
+              <li><strong>취약 단원 다시 풀기</strong><p>진단지로 취약 단원을 찾고, 판서와 유사문제로 복습하세요. 교과 과정 밖 핵심 풀이 팁까지</p></li>
+            </ol>
+          </section>
+          <section class="mock-offer-diagnosis" aria-labelledby="mock-diagnosis-title">
+            <div class="mock-diagnosis-heading">
+              <h3 id="mock-diagnosis-title">합격선부터 다음 공부까지</h3>
+              <p>진단지 예시 · 원수학 중2-1 기본반 · 2026년 10월 대치 모집 기준</p>
+            </div>
+            <div class="mock-diagnosis-preview">
+              <div id="mock-diagnosis-chart"><p>맞힌 문항 수 · 1회 28 · 2회 30 · 3회 32 / 50문항</p></div>
+              <dl class="mock-diagnosis-findings">
+                <div><dt>합격선까지</dt><dd><strong>3문항</strong> · 32문항 정답 / 합격선 35문항<br><small>대수 16/25 · 최소 기준까지 1문항</small></dd></div>
+                <div><dt>약점 단원·유형</dt><dd><small>중1 1학기 · 문자와 식</small><br>일차방정식의 활용 · 거리·속력·시간</dd></div>
+                <div><dt>보완 전략</dt><dd>거리·속력·시간을 표에 정리해 식을 세우고, 유사문제로 다시 확인.</dd></div>
+              </dl>
+            </div>
+          </section>
+          <section class="mock-offer-pricing" aria-labelledby="mock-offer-pricing">
+            <div>
+              <h3 id="mock-offer-pricing" tabindex="-1">구성과 가격</h3>
+              <dl class="mock-offer-rates">
+                <div><dt>1회</dt><dd>50,000원</dd></div>
+                <div><dt>5회 전체 세트 <small>회당 40,000원</small></dt><dd>200,000원</dd></div>
+              </dl>
+              <p>5회 세트는 1~4회와 최종회가 있는 과정에서 신청할 수 있어요.</p>
+            </div>
+            <a class="button mock-offer-apply" href="https://form.naver.com/response/6lCXV32QaBB" target="_blank" rel="noopener noreferrer">모의고사 신청하기 <span aria-hidden="true">↗</span><span class="sr-only">네이버폼 새 창</span></a>
+          </section>
+        </section>
         <section class="notice-board-section" id="notices" aria-labelledby="notices-title"><div class="small-section-head"><h2 id="notices-title" tabindex="-1">테스트 일정·설명회</h2><span>대치 기준</span></div><div id="home-notice-board"></div></section>
         <section class="admission-calendar" id="admission-calendar" aria-labelledby="admission-calendar-title">
           <div class="calendar-heading"><h2 id="admission-calendar-title" tabindex="-1">학년별 응시 일정</h2><span class="calendar-academy-count">대치 기준</span></div>
@@ -61,9 +145,18 @@
   <script src="../data/official-exam-specs.js?v=dp-as-labels-20261203-v4"></script>
   <script src="../data/course-admissions.js?v=wm-prep-strategy-timer-20261202"></script>
   <script src="./course-navigation.js?v=dp-as-labels-20261203-v4"></script>
+  <script src="../shared/diagnostic-trend.js?v=20261205"></script>
   <script>
     'use strict';
     const data=HIGHSELECT_PUBLIC_PROFILES;
+    const diagnosticSample=data.profiles.find(profile=>profile.code==='WM')?.roundProfiles?.find(
+      profile=>profile.id==='WM-M21-BASIC-ENTRY-2026-10'&&profile.state==='verified');
+    if(diagnosticSample&&globalThis.HIGHSELECT_SCORE_TREND){
+      const scores=[28,30,32].map((score,index)=>({label:`${index+1}회`,score}));
+      document.getElementById('mock-diagnosis-chart').innerHTML=
+        HIGHSELECT_SCORE_TREND.render(scores,diagnosticSample.questionCount,diagnosticSample.minimum);
+    }
+
     const engagement=HIGHSELECT_ACADEMY_ENGAGEMENT;
     const programs=(globalThis.HIGHSELECT_PROMO_PROGRAMS || engagement.programs).filter(program=>!program.infoOnly);
     const admissionFor=(program,course)=>course.admission || HIGHSELECT_COURSE_ADMISSIONS.forCourse(program.code,course.id);
@@ -73,10 +166,27 @@
     document.getElementById('academy-home').addEventListener('click',event=>{
       const id=event.target.closest('[data-home-jump]')?.dataset.homeJump;
       if(!id) return;
+      event.preventDefault();
       const heading=document.getElementById(id);
       heading.scrollIntoView({block:'start'});
       heading.focus({preventScroll:true});
     });
+    const motionPreference=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if(motionPreference){
+      const demoImage=document.getElementById('mock-demo-image');
+      const motionButton=document.getElementById('mock-demo-motion');
+      const still=demoImage.getAttribute('src');
+      let playing=false;
+      function setDemoMotion(enabled){
+        playing=enabled;
+        demoImage.src=playing?demoImage.dataset.animation:still;
+        motionButton.textContent=playing?'판서 멈추기':'판서 재생';
+      }
+      setDemoMotion(!motionPreference.matches);
+      motionPreference.addEventListener?.('change',event=>setDemoMotion(!event.matches));
+      motionButton.addEventListener('click',()=>setDemoMotion(!playing));
+      motionButton.hidden=false;
+    }
     let selectedProgram='';
     if(window.history && 'scrollRestoration' in window.history)window.history.scrollRestoration='manual';
     const route=(code,course='')=>'#'+new URLSearchParams({academy:code,...(course?{course}:{})}).toString();
@@ -220,7 +330,7 @@
       const scope=course.id==='middle11-transfer'?'중1-1 · 회차별 연습 범위 확인':first?.scope||course.scope;
       const basis=official?`<p class="scope-note">${esc(official.note)} <a href="${esc(safeUrl(official.sourceUrl))}" target="_blank" rel="noopener noreferrer">공식 안내 <span class="sr-only">새 창</span></a></p>`:'';
       const timeLabel=official?.durationState==='practice'?'연습시간':'시험시간';
-      return `<section class="course-detail" aria-labelledby="selected-course-title"><div class="course-detail-main"><div class="course-detail-toolbar">${first&&guide?'<button class="admission-jump" type="button" data-admission-jump>모집·레벨 확인 ↓</button>':`<span>${first?'모의고사 응시 가능':guide?'모집·레벨 안내':'모의고사 준비 중'}</span>`}<a href="${route(program.code)}">과정 바꾸기</a></div><h1 id="selected-course-title" tabindex="-1">${esc(course.label)}</h1><p class="course-scope">${esc(scope)}</p>${first?`<dl class="course-specs${first.sectionMinutes?' has-section-time':''}"><div><dt>문항</dt><dd>${first.questionCount}문항</dd></div><div><dt>${timeLabel}</dt><dd>${esc(new Set(exams.map(mockTime)).size>1?'회차별로 다름':mockTime(first))}</dd></div><div><dt>공개 회차</dt><dd>${exams.length}회</dd></div></dl>`:''}</div>${first?'':renderAdmission(program,course)}${first?`<div class="round-picker" aria-labelledby="round-list-title"><div class="small-section-head"><h2 id="round-list-title">회차를 선택하세요.</h2><span>O/X 자가채점</span></div>${roundCards(exams)}</div>`:course.admission?'':`<div class="course-empty"><h2>이 과정의 모의고사는 준비 중입니다.</h2><a class="button" href="${route(program.code)}">다른 과정 보기</a></div>`}${first?renderAdmission(program,course):''}${basis}</section>`;
+      return `<section class="course-detail" aria-labelledby="selected-course-title"><div class="course-detail-main"><div class="course-detail-toolbar">${first&&guide?'<button class="admission-jump" type="button" data-admission-jump>모집·레벨 확인 ↓</button>':`<span>${first?'모의고사 응시 가능':guide?'모집·레벨 안내':'모의고사 준비 중'}</span>`}<a href="${route(program.code)}">과정 바꾸기</a></div><h1 id="selected-course-title" tabindex="-1">${esc(course.label)}</h1><p class="course-scope">${esc(scope)}</p>${first?`<dl class="course-specs${first.sectionMinutes?' has-section-time':''}"><div><dt>문항</dt><dd>${first.questionCount}문항</dd></div><div><dt>${timeLabel}</dt><dd>${esc(new Set(exams.map(mockTime)).size>1?'회차별로 다름':mockTime(first))}</dd></div><div><dt>공개 회차</dt><dd>${exams.length}회</dd></div></dl>`:''}</div>${first?'':renderAdmission(program,course)}${first?`<div class="round-picker" aria-labelledby="round-list-title"><div class="small-section-head"><h2 id="round-list-title">회차를 선택하세요.</h2><span>시험지·정답·해설</span></div>${roundCards(exams)}</div>`:course.admission?'':`<div class="course-empty"><h2>이 과정의 모의고사는 준비 중입니다.</h2><a class="button" href="${route(program.code)}">다른 과정 보기</a></div>`}${first?renderAdmission(program,course):''}${basis}</section>`;
     }
     function render(){
       cleanupPrepTimer();cleanupPrepTimer=()=>{};

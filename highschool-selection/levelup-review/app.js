@@ -8,7 +8,7 @@
   const dialogZoom = figureDialog.querySelector('[data-figure-zoom]');
   const questionKinds = ['original', 'twin', 'transfer'];
   const titles = ['원래 문제 다시 풀기', '같은 방법으로 풀기', '조건을 바꾼 유사문제'];
-  const selected = { family: null, kind: 0, hints: 0, frame: 0, playing: false, answer: false };
+  const selected = { family: null, kind: 0, hints: 0, frame: 0, playing: false, answer: false, tipOpen: false };
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let pack;
   let academy = '';
@@ -675,6 +675,7 @@
     const item = family[kind];
     const hints = item.hints || (item.hint ? [item.hint] : []);
     const frames = item.board?.frames || [];
+    const tip = selected.kind === 0 && selected.frame > 0 ? globalThis.LETE_PROBLEM_TIPS?.forItem(item) : null;
     const mark = readMarks(family)[kind];
     const markers = selected.kind ? `<div class="status-row" aria-label="복습 표시">
       ${button(mark === 'understood' ? '이해했어요 ✓' : '이해했어요', 'understood', 'secondary', `aria-pressed="${mark === 'understood'}"`)}
@@ -700,6 +701,13 @@
           </div>
           ${selected.hints ? `<ol class="revealed">${hints.slice(0, selected.hints).map(hint => `<li>${mathText(hint)}</li>`).join('')}</ol>` : ''}
           ${selected.frame ? boardMarkup(frames, item) : ''}
+          ${tip ? `<div class="study-tip">
+            ${button('풀이 팁 · ' + esc(tip.title), 'tip', 'ghost', `aria-expanded="${selected.tipOpen}" aria-controls="study-tip-content"`)}
+            <div class="study-tip-body" id="study-tip-content"${selected.tipOpen ? '' : ' hidden'}>
+              <p>${mathText(tip.text)}</p>
+              ${tip.formula ? `<p>${mathText(tip.formula)}</p>` : ''}
+            </div>
+          </div>` : ''}
           ${markers}
           <div class="footer-actions">
             ${selected.kind ? button('이전 문제', 'prev', 'ghost') : '<span></span>'}
@@ -742,7 +750,7 @@
 
   function showQuestion(kind) {
     stopPlayback();
-    Object.assign(selected, { kind, hints: 0, frame: 0, answer: false });
+    Object.assign(selected, { kind, hints: 0, frame: 0, answer: false, tipOpen: false });
     renderItem('question');
   }
 
@@ -838,6 +846,9 @@
       selected.answer = true;
     } else if (action === 'hint') {
       selected.hints += 1;
+    } else if (action === 'tip') {
+      stopPlayback();
+      selected.tipOpen = !selected.tipOpen;
     } else if (action === 'understood' || action === 'review') {
       const saved = saveMark(selected.family, questionKinds[selected.kind], action);
       renderItem(action);

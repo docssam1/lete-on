@@ -20,6 +20,8 @@ const files = [
   ['data/official-exam-specs.js', 'data/official-exam-specs.js'],
   ['promo/assets/fonts/pretendard-var.woff2', 'promo/assets/fonts/pretendard-var.woff2'],
   ['promo/assets/fonts/OFL-Pretendard.txt', 'promo/assets/fonts/OFL-Pretendard.txt'],
+  ['promo/assets/demo/geometry-board-8s.gif', 'promo/assets/demo/geometry-board-8s.gif'],
+  ['promo/assets/demo/geometry-board-still.webp', 'promo/assets/demo/geometry-board-still.webp'],
   ['promo/assets/logos/sh.png', 'promo/assets/logos/sh.png'],
   ['promo/assets/logos/dp.png', 'promo/assets/logos/dp.png'],
   ['promo/assets/logos/wm-transparent-v2.png', 'promo/assets/logos/wm-transparent-v2.png'],
@@ -28,6 +30,11 @@ const files = [
   ['promo/assets/logos/sm-transparent-v2.png', 'promo/assets/logos/sm-transparent-v2.png'],
 
   ['shared/app.css', 'shared/app.css'],
+  ['shared/diagnostic-trend.css', 'shared/diagnostic-trend.css'],
+  ['shared/diagnostic-trend.js', 'shared/diagnostic-trend.js'],
+  ['shared/gaegu.css', 'shared/gaegu.css'],
+  ['shared/fonts/gaegu-700.woff2', 'shared/fonts/gaegu-700.woff2'],
+  ['shared/fonts/OFL-Gaegu.txt', 'shared/fonts/OFL-Gaegu.txt'],
   ['shared/self-check-comments.js', 'shared/self-check-comments.js'],
   ['data/public-exam-profiles.js', 'data/public-exam-profiles.js'],
   ['data/catalog.js', 'data/catalog.js'],
@@ -38,6 +45,7 @@ const files = [
   ['public/exam-entry.css', 'exams/app.css'],
   ['levelup-review/index.html', 'study/index.html'],
   ['levelup-review/app.js', 'study/app.js'],
+  ['levelup-review/problem-tips.js', 'study/problem-tips.js'],
   ['levelup-review/styles.css', 'study/styles.css'],
   ['../fields-classic/question-bank/math-markup.css', 'study/math-markup.css'],
   ['levelup-review/student-source.js', 'study/student-source.js'],
@@ -57,7 +65,7 @@ function stagePublicIntro(dest) {
   const html = entries.get(studyIndex).toString('utf8')
     .replace('<span class="prototype">검수판</span>', '')
     .replace('<script src="./app.js"></script>', '<script src="./student-source.js"></script><script src="./app.js"></script>')
-    .replace(/\.\/(math-markup\.css|styles\.css|student-source\.js|app\.js)(?=")/g, (url, name) => {
+    .replace(/\.\/(math-markup\.css|styles\.css|student-source\.js|problem-tips\.js|app\.js)(?=")/g, (url, name) => {
       const hash = createHash('sha256').update(entries.get('study/' + name)).digest('hex').slice(0, 12);
       return url + '?v=' + hash;
     });
