@@ -5,6 +5,140 @@
   const rows = (...items) => items.map(item => `<div>${item}</div>`).join("");
   const steps = (...items) => items.join("<br>");
   const cards = (...values) => `<div class="number-cards">${values.map(value => `<span class="number-card">${value}</span>`).join(" ")}</div>`;
+  function digitCards(values) {
+    const width = values.length * 38;
+    const marks = values.map((value, index) => `<g transform="translate(${index*38+3} 3)"><rect width="32" height="32" fill="white" stroke="#222" stroke-width="1.2"/><text x="16" y="22" text-anchor="middle" font-size="16" fill="#222">${value}</text></g>`).join("");
+    return `<div data-four-up-balanced><svg viewBox="0 0 ${width} 38" role="img" aria-label="숫자 카드 ${values.join(", ")}" style="display:block;width:min(100%,400px);height:auto;margin:8px auto">${marks}</svg></div>`;
+  }
+  function ilpumMissionProtractor() {
+    const cx=170,cy=146,r=112;
+    const ticks=Array.from({length:19},(_,i)=>{const a=i*10*Math.PI/180,x1=cx+r*Math.cos(a),y1=cy-r*Math.sin(a),x2=cx+(r-(i%3===0?12:6))*Math.cos(a),y2=cy-(r-(i%3===0?12:6))*Math.sin(a);return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="#222" stroke-width=".8"/>`}).join("");
+    const labels=[0,30,60,90,120,150,180].map(d=>{const a=d*Math.PI/180,x=cx+(r-23)*Math.cos(a),y=cy-(r-23)*Math.sin(a);return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="9" fill="#222">${d}</text>`}).join("");
+    const rays=[[180,"ㄱ"],[160,"ㄴ"],[130,"ㄷ"],[70,"ㄹ"]].map(([d,label])=>{const a=Number(d)*Math.PI/180,x=cx+85*Math.cos(a),y=cy-85*Math.sin(a),tx=cx+98*Math.cos(a),ty=cy-98*Math.sin(a);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="11" fill="#222">${label}</text>`}).join("");
+    return `<div data-four-up-balanced><svg viewBox="0 0 340 170" role="img" aria-label="각도기 위에서 각 ㄴㅇㄷ과 ㄷㅇㄹ을 읽는 그림" style="display:block;width:min(100%,330px);margin:8px auto"><path d="M${cx-r} ${cy}A${r} ${r} 0 0 1 ${cx+r} ${cy}M${cx-r} ${cy}H${cx+r}" fill="none" stroke="#555" stroke-width=".9"/>${ticks}${labels}${rays}<circle cx="${cx}" cy="${cy}" r="2.4" fill="#222"/><text x="${cx}" y="${cy+15}" text-anchor="middle" font-size="10" fill="#222">ㅇ</text></svg></div>`;
+  }
+  function ilpumMissionCopyAngle(answer=false) {
+    const source=`<path d="M48 104L68 28M48 104L128 142"/><path d="M55 84A22 22 0 0 1 68 112" stroke-width="1"/>`;
+    const target=answer?`<path d="M248 140L174 103M248 140L309 60"/><path d="M222 129A28 28 0 0 1 263 116" stroke-width="1"/><text x="258" y="112" font-size="10" fill="#222">100°</text>`:`<path d="M184 108L274 145"/>`;
+    return `<div data-four-up-balanced><svg viewBox="0 0 330 175" role="img" aria-label="왼쪽의 100도 각을 오른쪽 선분 끝점에서 같은 크기로 작도하는 그림" style="display:block;width:min(100%,310px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.6"><g>${source}</g><text x="145" y="96" font-size="20" fill="#222">→</text>${target}${answer?`<text x="145" y="18" font-size="11" fill="#222">100° 작도 예</text><text x="165" y="101" font-size="11" fill="#222">ㄱ</text><text x="280" y="154" font-size="11" fill="#222">ㄴ</text><text x="305" y="55" font-size="11" fill="#222">ㄷ</text>`:`<text x="168" y="100" font-size="11" fill="#222">ㄱ</text><text x="278" y="151" font-size="11" fill="#222">ㄴ</text><text x="304" y="77" font-size="11" fill="#222">ㄷ</text>`}</svg></div>`;
+  }
+  function ilpumMissionFourShapes() {
+    return `<div data-four-up-balanced><svg viewBox="0 0 390 150" role="img" aria-label="각의 개수를 비교하는 다섯 도형 보기" style="display:block;width:min(100%,360px);margin:8px auto" fill="#ddd" stroke="#222" stroke-width="1.4"><path d="M32 34H65Q70 34 70 40Q70 46 78 46H80V77H78Q70 77 70 83Q70 90 64 90H32Q25 90 25 83Q25 77 18 77V46Q25 46 25 40Q25 34 32 34Z"/><path d="M107 90V50Q107 32 125 32H155Q173 32 173 50V90Z"/><path d="M205 73L257 34L257 68L225 91Z"/><path d="M30 132V104H95V124Q72 127 54 132Z"/><path d="M123 132V114L135 101H155L168 114V132Z"/><g fill="#222" stroke="none" font-size="11"><text x="8" y="25">①</text><text x="98" y="25">②</text><text x="196" y="25">③</text><text x="8" y="101">④</text><text x="115" y="98">⑤</text></g></svg></div>`;
+  }
+  function ilpumMissionSixRays() {
+    const cx=190,cy=100,len=74;
+    const rays=[[180,"ㄱ"],[0,"ㄴ"],[143,"ㄹ"],[105,"ㅁ"],[60,"ㅂ"],[300,"ㅅ"],[215,"ㅇ"]].map(([d,label])=>{const a=Number(d)*Math.PI/180,x=cx+len*Math.cos(a),y=cy-len*Math.sin(a),tx=cx+(len+15)*Math.cos(a),ty=cy-(len+15)*Math.sin(a);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222" stroke-width="1.4"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="12" fill="#222">${label}</text>`}).join("");
+    return `<div data-four-up-balanced><svg viewBox="0 0 390 205" role="img" aria-label="선분 ㄱㄴ 위의 점 ㄷ에서 다섯 반직선 ㄷㄹ, ㄷㅁ, ㄷㅂ, ㄷㅅ, ㄷㅇ을 그은 그림">${rays}<circle cx="${cx}" cy="${cy}" r="2.5" fill="#222"/><text x="198" y="117" font-size="12" fill="#222">ㄷ</text></svg></div>`;
+  }
+
+  function ilpumMissionEightAngles() {
+    return `<div data-four-up-balanced><svg viewBox="0 0 440 300" role="img" aria-label="둥근 사각형 안에 세 선이 한 점에서 만나고, 두 선분이 다른 세 교점에서 만나는 그림" style="display:block;width:min(100%,420px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round"><rect x="10" y="10" width="420" height="280" rx="42"/><path d="M90 48L400 237.647 M150 20L235 292 M215 20L95 260 M30 130L200.711 182.275 M45 270L400 70"/></svg></div>`;
+  }
+  function ilpumMissionTriangleAngles() {
+    return `<div data-four-up-balanced><svg viewBox="0 0 210 185" role="img" aria-label="삼각형 안의 세 바깥 꼭짓점에서 내부 두 점으로 이어진 선분과 교차점" style="display:block;width:min(100%,220px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"><path d="M86 12L20 166L190 166Z M86 12L86 80L20 166 M86 80L190 166 M86 12L119 92 M20 166L119 92 M119 92L190 166"/><text x="86" y="7" text-anchor="middle" font-size="11" fill="#222">ㄱ</text><text x="12" y="174" font-size="11" fill="#222">ㄴ</text><text x="194" y="170" font-size="11" fill="#222">ㄷ</text></svg></div>`;
+  }
+  function ilpumExampleAngleSource() {
+    return `<div data-four-up-balanced><svg viewBox="0 0 360 185" role="img" aria-label="꼭짓점에서 벌어진 두 반직선의 각을 재는 그림과 135도 각을 그릴 선분" style="display:block;width:min(100%,340px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.7"><text x="20" y="20" font-size="12" fill="#222">(1)</text><path d="M45 92L185 18M45 92L176 166"/><text x="215" y="20" font-size="12" fill="#222">(2) 135°</text><path d="M220 124H340"/></svg></div>`;
+  }
+  function ilpumExampleAngleAnswer() {
+    return `<div data-four-up-balanced><svg viewBox="0 0 390 205" role="img" aria-label="첫째 각은 약 55도이며 둘째는 선분 끝점에서 135도로 그린 예시" style="display:block;width:min(100%,370px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.7"><text x="10" y="18" font-size="12" fill="#222">(1) 약 55°</text><path d="M35 91L160 25M35 91L147 159"/><path d="M58 79A27 27 0 0 1 58 102" stroke-width="1.2"/><text x="74" y="95" font-size="11" fill="#222">55°</text><text x="205" y="18" font-size="12" fill="#222">(2) 135° 작도 예</text><path d="M220 148H365M220 148L118 46"/><path d="M250 148A30 30 0 0 0 198.8 126.8" stroke-width="1.2"/><text x="239" y="111" font-size="11" fill="#222">135°</text><circle cx="220" cy="148" r="2.4" fill="#222"/></svg></div>`;
+  }
+  function ilpumExampleRayDiagram() {
+    const cx=190,cy=100,len=72;
+    const rays=[[180,"ㄱ"],[0,"ㄴ"],[145,"ㄹ"],[58,"ㅁ"],[300,"ㅂ"],[235,"ㅅ"]].map(([degree,label])=>{
+      const rad=Number(degree)*Math.PI/180,x=cx+len*Math.cos(rad),y=cy-len*Math.sin(rad),tx=cx+(len+16)*Math.cos(rad),ty=cy-(len+16)*Math.sin(rad);
+      return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222" stroke-width="1.5"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="13" fill="#222">${label}</text>`;
+    }).join("");
+    return `<div data-four-up-balanced><svg viewBox="0 0 390 205" role="img" aria-label="선분 ㄱㄴ 위의 점 ㄷ에서 네 반직선 ㄷㄹ, ㄷㅁ, ㄷㅂ, ㄷㅅ을 그은 그림" style="display:block;width:min(100%,360px);margin:8px auto">${rays}<circle cx="190" cy="100" r="2.5" fill="#222"/><text x="198" y="117" font-size="12" fill="#222">ㄷ</text></svg></div>`;
+  }
+
+  function angleRaysFigure() {
+    const cx=220,cy=150,len=175, angles=[180,157,137,115,80], labels=["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ"];
+    const rays=angles.map((angle,index)=>{const radians=angle*Math.PI/180,x=cx+len*Math.cos(radians),y=cy-len*Math.sin(radians),lx=cx+(len+18)*Math.cos(radians),ly=cy-(len+18)*Math.sin(radians);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222" stroke-width="1.5"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="14">${labels[index]}</text>`}).join("");
+    return `<div data-four-up-balanced><svg viewBox="0 0 450 190" role="img" aria-label="한 점에서 왼쪽으로 퍼지는 다섯 반직선" style="display:block;width:min(100%,330px);margin:8px auto" fill="#222">${rays}<circle cx="${cx}" cy="${cy}" r="2.5"/><text x="${cx+10}" y="${cy+17}" font-size="12">O</text></svg></div>`;
+  }
+  function diagonalPolygonFigure() {
+    return `<div data-four-up-balanced><svg viewBox="0 0 420 170" role="img" aria-label="사각형 안에 꼭짓점 두 개를 잇는 대각선이 그어진 도형" style="display:block;width:min(100%,360px);margin:8px auto"><path d="M35 25H385L325 140H35Z M35 25L325 140" fill="none" stroke="#222" stroke-width="1.6"/></svg></div>`;
+  }
+  function dotGridFigure(withAngles=false) {
+    const dots=[];
+    for(let row=0;row<5;row++)for(let col=0;col<13;col++)dots.push(`<circle cx="${18+col*28}" cy="${18+row*28}" r="2.5" fill="#222"/>`);
+    const angles=withAngles?`<path d="M74 130H158 M74 130L133 71 M242 130H326 M242 130L183 71" fill="none" stroke="#222" stroke-width="2"/><path d="M94 130A20 20 0 0 0 88 116 M262 130A20 20 0 0 0 228 116" fill="none" stroke="#222" stroke-width="1.3"/><text x="105" y="155" text-anchor="middle" font-size="11">예각</text><text x="284" y="155" text-anchor="middle" font-size="11">둔각</text>`:"";
+    return `<div data-four-up-balanced><svg viewBox="0 0 380 160" role="img" aria-label="${withAngles?"예각과 둔각을 그린 점판 예시":"각을 그릴 수 있는 점판"}" style="display:block;width:min(100%,420px);margin:8px auto"><rect x="5" y="5" width="370" height="145" fill="white" stroke="#222"/>${dots.join("")}${angles}</svg></div>`;
+  }
+  function rightAnglePartitionFigure(labels) {
+    const ox=35,oy=145,len=125;
+    const rays=labels.map((label,index)=>{const angle=index*90/(labels.length-1),radians=angle*Math.PI/180,x=ox+len*Math.cos(radians),y=oy-len*Math.sin(radians),tx=ox+(len+15)*Math.cos(radians),ty=oy-(len+15)*Math.sin(radians);return `<path d="M${ox} ${oy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="12" fill="#222">${label}</text>`}).join("");
+    return `<div data-four-up-balanced><svg viewBox="0 0 185 165" role="img" aria-label="직각을 같은 크기로 나눈 각" style="display:block;width:min(100%,230px);margin:8px auto">${rays}<path d="M${ox} ${oy-10}H${ox+10}V${oy}" fill="none" stroke="#222"/></svg></div>`;
+  }
+  function ferrisWheelFigure() {
+    const cx=110,cy=110,r=72;
+    const labels=[5,6,7,8,1,2,3,4];
+    const seats=labels.map((label,index)=>{const angle=(index*45-90)*Math.PI/180,x=cx+r*Math.cos(angle),y=cy+r*Math.sin(angle);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="white" stroke="#222"/><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="11">${label}</text>`}).join("");
+    return `<div data-four-up-balanced><svg viewBox="0 0 220 220" role="img" aria-label="8개의 관람차 칸이 같은 간격으로 놓인 원" style="display:block;width:min(100%,220px);margin:8px auto"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#222"/>${seats}<circle cx="${cx}" cy="${cy}" r="5" fill="#222"/></svg></div>`;
+  }
+  function wheelRotationFigure() {
+    return `<div data-four-up-balanced><svg viewBox="0 0 140 115" role="img" aria-label="바늘이 중심에 고정된 원판" style="display:block;width:min(100%,160px);margin:8px auto"><circle cx="65" cy="58" r="48" fill="white" stroke="#222" stroke-width="1.4"/><path d="M65 58V12" stroke="#222" stroke-width="2"/><circle cx="65" cy="58" r="3" fill="#222"/><path d="M114 45A51 51 0 0 1 96 96" fill="none" stroke="#222"/><path d="M91 90L96 96L103 92" fill="none" stroke="#222"/></svg></div>`;
+  }
+  function angleClassificationFigure() {
+    const degrees=[36,58,90,125,80,90,120,70,110,90,65,45],labels=["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩","⑪","⑫"];
+    const cells=degrees.map((degree,index)=>{const col=index%4,row=Math.floor(index/4),x=col*108+18,y=row*82+63,r=35,rad=degree*Math.PI/180,ex=x+r*Math.cos(rad),ey=y-r*Math.sin(rad);return `<g><path d="M${x} ${y}h${r} M${x} ${y}L${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="#222" stroke-width="1.4"/><path d="M${x+15} ${y}A15 15 0 0 0 ${(x+15*Math.cos(rad)).toFixed(1)} ${(y-15*Math.sin(rad)).toFixed(1)}" fill="none" stroke="#222"/><text x="${col*108+5}" y="${row*82+18}" font-size="12" fill="#222">${labels[index]}</text></g>`}).join("");
+    return `<div data-four-up-balanced><svg viewBox="0 0 440 255" role="img" aria-label="예각, 직각, 둔각 그림 12개" style="display:block;width:min(100%,420px);margin:8px auto">${cells}</svg></div>`;
+  }
+  function semicircleRaysFigure() {
+    const cx=165,cy=130,r=100,labels=["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ","ㅂ","ㅅ","ㅈ","ㅊ","ㅋ"];
+    const rays=labels.map((label,index)=>{const angle=(180-index*20)*Math.PI/180,x=cx+r*Math.cos(angle),y=cy-r*Math.sin(angle),tx=cx+(r+18)*Math.cos(angle),ty=cy-(r+18)*Math.sin(angle);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="12" fill="#222">${label}</text>`}).join("");
+    return `<div data-four-up-balanced><svg viewBox="0 0 350 165" role="img" aria-label="180도를 같은 크기로 나눈 반원 각도" style="display:block;width:min(100%,360px);margin:8px auto">${rays}<text x="${cx}" y="${cy+23}" text-anchor="middle" font-size="12" fill="#222">O</text></svg></div>`;
+  }
+  function measuredTriangleFigure() {
+    return `<div data-four-up-balanced><svg viewBox="0 0 450 290" role="img" aria-label="회색으로 칠한 삼각형의 세 내각" style="display:block;width:min(100%,300px);margin:8px auto"><path d="M20 270L260 25L420 200Z" fill="#eee" stroke="#222" stroke-width="1.5"/><text x="8" y="285" font-size="13">ㄴ</text><text x="254" y="18" font-size="13">ㄱ</text><text x="425" y="205" font-size="13">ㄷ</text></svg></div>`;
+  }
+  function angleFan(degrees, labels, {equalParts=false,rightPair=null}={}) {
+    const cx=190,cy=155,len=125;
+    const rays=degrees.map((angle,index)=>{const radians=angle*Math.PI/180,x=cx+len*Math.cos(radians),y=cy-len*Math.sin(radians),lx=cx+(len+17)*Math.cos(radians),ly=cy-(len+17)*Math.sin(radians);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222" stroke-width="1.5"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="12" fill="#222">${labels[index]||""}</text>`}).join("");
+    const marks=equalParts?degrees.slice(0,-1).map((angle,index)=>{const next=degrees[index+1],r=19,x1=cx+r*Math.cos(angle*Math.PI/180),y1=cy-r*Math.sin(angle*Math.PI/180),x2=cx+r*Math.cos(next*Math.PI/180),y2=cy-r*Math.sin(next*Math.PI/180);return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="#222" stroke-width="1"/>`}).join(""):"";
+    const right=rightPair?(()=>{const [a,b]=rightPair,r=13,u=degrees[a]*Math.PI/180,v=degrees[b]*Math.PI/180,p1=[cx+r*Math.cos(u),cy-r*Math.sin(u)],p2=[p1[0]+r*Math.cos(v),p1[1]-r*Math.sin(v)],p3=[cx+r*Math.cos(v),cy-r*Math.sin(v)];return `<path d="M${p1[0].toFixed(1)} ${p1[1].toFixed(1)}L${p2[0].toFixed(1)} ${p2[1].toFixed(1)}L${p3[0].toFixed(1)} ${p3[1].toFixed(1)}" fill="none" stroke="#222"/>`})():"";
+    return `<div data-four-up-balanced><svg viewBox="0 0 390 195" role="img" aria-label="한 점에서 여러 방향으로 뻗은 반직선" style="display:block;width:min(100%,330px);margin:8px auto">${rays}${marks}${right}<circle cx="${cx}" cy="${cy}" r="2.5" fill="#222"/></svg></div>`;
+  }
+  function obtusePentagon() {
+    return `<div data-four-up-balanced><svg viewBox="0 0 300 185" role="img" aria-label="밑변이 수평이고 윗부분이 솟은 오각형" style="display:block;width:min(100%,280px);margin:8px auto"><path d="M25 160L65 65L150 20L235 65L275 160Z" fill="white" stroke="#222" stroke-width="1.6"/></svg></div>`;
+  }
+  function ilpumU2RayFan(degrees, labels = [], { baseline = true, rightPair = null } = {}) {
+    const cx = 200, cy = 145, length = 112;
+    const rays = degrees.map((degree, index) => {
+      const radians = degree * Math.PI / 180;
+      const x = cx + length * Math.cos(radians), y = cy - length * Math.sin(radians);
+      const tx = cx + (length + 15) * Math.cos(radians), ty = cy - (length + 15) * Math.sin(radians);
+      return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222" stroke-width="1.5"/>${labels[index] ? `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="12" fill="#222">${labels[index]}</text>` : ""}`;
+    }).join("");
+    const mark = rightPair ? (() => {
+      const [first, second] = rightPair, radius = 12;
+      const a = degrees[first] * Math.PI / 180, b = degrees[second] * Math.PI / 180;
+      const p1 = [cx + radius * Math.cos(a), cy - radius * Math.sin(a)];
+      const p2 = [p1[0] + radius * Math.cos(b), p1[1] - radius * Math.sin(b)];
+      const p3 = [cx + radius * Math.cos(b), cy - radius * Math.sin(b)];
+      return `<path d="M${p1.map(value => value.toFixed(1)).join(" ")}L${p2.map(value => value.toFixed(1)).join(" ")}L${p3.map(value => value.toFixed(1)).join(" ")}" fill="none" stroke="#222" stroke-width="1"/>`;
+    })() : "";
+    return `<div data-four-up-balanced><svg viewBox="0 0 400 180" role="img" aria-label="한 점에서 여러 방향으로 뻗은 반직선 각도 그림" style="display:block;width:min(100%,360px);height:auto;margin:8px auto">${baseline ? `<path d="M20 ${cy}H380" stroke="#222" stroke-width="1.5"/>` : ""}${rays}${mark}<circle cx="${cx}" cy="${cy}" r="2.4" fill="#222"/><text x="${cx + 7}" y="${cy + 15}" font-size="11" fill="#222">ㅇ</text></svg></div>`;
+  }
+  function ilpumU2Example24Figure() {
+    return `<div data-four-up-balanced><svg viewBox="0 0 320 190" role="img" aria-label="사다리꼴 안의 가로선과 여러 대각선이 만든 각 그림" style="display:block;width:min(100%,320px);height:auto;margin:8px auto" fill="none" stroke="#222" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 164L62 28H248L296 164Z M62 28L116 164 M42 96L89 96 M116 164L248 28 M176 164L248 28 M176 164L272 96"/></svg></div>`;
+  }
+  function measuredAngleFan() {
+    const cx=45,cy=140,len=110,angles=[90,65,45,35,20,0],labels=["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ","ㅂ"],measures=[25,20,10,15,20];
+    const rays=angles.map((angle,index)=>{const a=angle*Math.PI/180,x=cx+len*Math.cos(a),y=cy-len*Math.sin(a),lx=cx+(len+16)*Math.cos(a),ly=cy-(len+16)*Math.sin(a);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222" stroke-width="1.5"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="12" fill="#222">${labels[index]}</text>`}).join("");
+    const values=measures.map((measure,index)=>{const a=(angles[index]+angles[index+1])*Math.PI/360,x=cx+36*Math.cos(a),y=cy-36*Math.sin(a);return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="10" fill="#222">${measure}°</text>`}).join("");
+    return `<div data-four-up-balanced><svg viewBox="0 0 210 175" role="img" aria-label="직각을 25도, 20도, 10도, 15도, 20도로 나눈 그림" style="display:block;width:min(100%,220px);margin:8px auto">${rays}${values}<path d="M${cx} ${cy-10}H${cx+10}V${cy}" fill="none" stroke="#222"/></svg></div>`;
+  }
+  function equallySpacedCircle() {
+    const cx=100,cy=100,r=75;
+    const points=Array.from({length:8},(_,i)=>{const a=(i*45-90)*Math.PI/180,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="#222"/>`}).join("");
+    const a1=(-90)*Math.PI/180,a2=(45-90)*Math.PI/180;
+    return `<div data-four-up-balanced><svg viewBox="0 0 200 205" role="img" aria-label="원 위에 같은 간격으로 놓인 점 8개와 중심 O" style="display:block;width:min(100%,210px);margin:8px auto"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#222"/><path d="M${cx} ${cy}L${(cx+r*Math.cos(a1)).toFixed(1)} ${(cy+r*Math.sin(a1)).toFixed(1)}M${cx} ${cy}L${(cx+r*Math.cos(a2)).toFixed(1)} ${(cy+r*Math.sin(a2)).toFixed(1)}" stroke="#222"/>${points}<circle cx="${cx}" cy="${cy}" r="3" fill="#222"/><text x="${cx-8}" y="${cy+18}" font-size="12">O</text></svg></div>`;
+  }
+  function eightLineNetwork() {
+    return `<div data-four-up-balanced><svg viewBox="0 0 330 190" role="img" aria-label="두 곳에 직각 표시가 있는 직선 8개의 그림" style="display:block;width:min(100%,320px);margin:8px auto"><path d="M20 36H310M20 148H310M154 15V175M25 18L85 178M30 35L310 170M24 122L305 64M226 18L247 175M285 18L218 175" fill="none" stroke="#222" stroke-width="1.5"/><path d="M146 36H154V44M146 140H154V148" fill="none" stroke="#222" stroke-width="1.2"/></svg></div>`;
+  }
   function table(title, headings, values) {
     return `<table style="border-collapse:collapse;margin:8px auto;text-align:center" aria-label="${title}">` +
       (headings ? `<thead><tr>${headings.map(value => `<th scope="col" style="padding:2px 6px;border:1px solid #777">${value}</th>`).join("")}</tr></thead>` : "") +
@@ -108,6 +242,34 @@
     return `<div data-four-up-balanced><svg data-ilpum-added-figure="시계" viewBox="0 0 132 122" style="display:block;width:min(100%,150px);margin:auto" role="img" aria-label="${showNumbers ? "분침 없이 짧은바늘만 있는 시계" : "숫자 없이 시침과 분침이 그려진 시계"}" fill="#222"><circle cx="66" cy="62" r="47" fill="none" stroke="#222" stroke-width="1.3"/>${marks}${given}<circle cx="66" cy="62" r="1.7"/></svg></div>`;
   }
 
+  function numberLineFigure() {
+    const marks = [];
+    for (let index = 0; index <= 30; index++) marks.push(`<path d="M${10+index*20} 8V18"/>`);
+    return `<div data-four-up-balanced><svg viewBox="0 0 620 85" role="img" aria-label="300억과 500억이 표시된 수직선" style="display:block;width:min(100%,420px);margin:4px auto"><path d="M10 12H610" stroke="#222"/>${marks.join("")}<path d="M110 15V28M210 15V28M310 15V28M430 15V28" stroke="#222"/><text x="110" y="46" text-anchor="middle">300억</text><text x="310" y="46" text-anchor="middle">500억</text><rect x="178" y="52" width="62" height="25" fill="white" stroke="#222"/><rect x="398" y="52" width="62" height="25" fill="white" stroke="#222"/></svg></div>`;
+  }
+
+  function numberLineQuestion(name, tickCount, callouts) {
+    const x0 = 22, step = 38, y = 28, width = x0 * 2 + step * tickCount;
+    const ticks = Array.from({length: tickCount + 1}, (_, index) => {
+      const x = x0 + step * index;
+      return `<path d="M${x} ${y-6}V${y+6}"/>`;
+    }).join("");
+    const labels = callouts.map(({tick, text, value}) => {
+      const x = x0 + step * tick;
+      return `<path d="M${x} ${y+7}V${y+16}"/><text x="${x}" y="${y+30}" text-anchor="middle">${text || value}</text>`;
+    }).join("");
+    return `<div data-four-up-balanced><svg viewBox="0 0 ${width} 74" role="img" aria-label="${name} 수직선" style="display:block;width:min(100%,440px);margin:8px auto" fill="#222" font-size="11"><path d="M8 ${y}H${width-8}" stroke="#222"/>${ticks}${labels}</svg></div>`;
+  }
+
+  function cloudSequence(values) {
+    const width = values.length * 104;
+    const cells = values.map((value, index) => {
+      const x = index * 104 + 52;
+      return `<g transform="translate(${x} 34)"><path d="M-38 9C-49 9-51-7-40-11C-40-25-22-30-12-20C-4-34 16-29 18-16C33-21 46-9 41 4C50 17 38 25 27 23H-32C-45 22-49 14-38 9Z" fill="white" stroke="#222" stroke-width="1.2"/><text x="0" y="7" text-anchor="middle" font-size="10">${value}</text></g>`;
+    }).join("");
+    return `<div data-four-up-balanced><svg viewBox="0 0 ${width} 72" role="img" aria-label="일정하게 줄어드는 수 배열" style="display:block;width:min(100%,460px);margin:8px auto" fill="#222">${cells}</svg></div>`;
+  }
+
   const examples = [
     [1,5,"Mission 1",1,"자리값을 모아 수로 나타내기",
       "□ 안에 알맞은 수를 써넣으세요."+rows("10000이 3개, 1000이 5개, 100이 1개, 10이 4개, 1이 7개인 수"),
@@ -147,6 +309,198 @@
     [1,6,"예제 2-4",0,"성금으로 모은 여러 화폐의 전체 금액",
       "학교에서 모은 성금은 모두 얼마입니까?"+rows("만 원짜리 102장, 천 원짜리 273장, 백 원짜리 520개, 십 원짜리 206개"),
       "1347060원","각 화폐의 금액은 1020000원, 273000원, 52000원, 2060원입니다. 이를 더하면 1020000+273000+52000+2060=1347060원입니다."],
+    [1,7,"Mission 1",2,"만과 일의 묶음으로 나타낸 수",
+      "□ 안에 알맞은 수를 써넣으세요."+rows("50478016은", "만이 □개", "일이 □개"),
+      "5047, 8016","50478016=5047×10000+8016입니다. 따라서 만은 5047개이고, 남는 일은 8016개입니다."],
+    [1,7,"Mission 2",2,"두 자리 숫자의 자리값 비교",
+      "70800125에서 숫자 8이 나타내는 값은 숫자 2가 나타내는 값의 몇 배인가?",
+      "40000배","70800125에서 8은 십만의 자리이므로 800000을 나타내고, 2는 십의 자리이므로 20을 나타냅니다. 800000÷20=40000이므로 40000배입니다."],
+    [1,7,"Mission 4",2,"십만의 자리 숫자로 세 수의 순서 정하기",
+      "십만의 자리 수가 큰 순서대로 기호를 써라."+rows("㉠ 오백팔만 육십구", "㉡ 만이 3641개, 일이 43개인 수", "㉢ 94700을 1000배 한 수"),
+      "㉢, ㉡, ㉠","㉠=5080069로 십만의 자리 숫자는 0입니다. ㉡=36410043으로 십만의 자리 숫자는 4입니다. ㉢=94700000으로 십만의 자리 숫자는 7입니다. 따라서 큰 순서는 ㉢, ㉡, ㉠입니다."],
+    [1,7,"Mission 5",2,"수표 장수를 가장 적게 바꾸기",
+      "38400000원을 100만원짜리 수표와 10만원짜리 수표로 바꾸려고 한다. 수표의 수를 가장 적게 하여 바꾸면 수표는 모두 몇 장인가?",
+      "42장","수표 장수를 줄이려면 100만원짜리를 최대한 많이 씁니다. 38400000원은 100만원짜리 38장과 40만원이므로, 남은 40만원은 10만원짜리 4장입니다. 모두 38+4=42장입니다."],
+    [1,7,"Mission 6",2,"공장에서 생산한 물건의 전체 가격",
+      "어느 공장에서 10만원짜리 물건 680개, 만원짜리 물건 400개, 1000원짜리 물건 5900개를 생산하였다. 이 공장에서 생산한 물건의 가격은 모두 얼마인가?",
+      "7790만원","10만원짜리 물건은 680×100000=68000000원, 만원짜리 물건은 400×10000=4000000원, 1000원짜리 물건은 5900×1000=5900000원입니다. 합계는 68000000+4000000+5900000=77900000원, 즉 7790만원입니다."],
+    [1,7,"Mission 7",2,"수 카드로 만든 두 번째 큰 수와 작은 수의 차",
+      "다음 수 카드들을 두 번씩 사용하여 만들 수 있는 여덟 자리 수 중에서 두 번째 큰 수와 두 번째 작은 수의 차는 얼마인가?"+cards(5,1,9,0),
+      "89535051","숫자를 두 번씩 쓰면 가장 큰 수는 99551100이고 두 번째 큰 수는 99551010입니다. 가장 작은 수는 10015599이고 두 번째 작은 수는 10015959입니다. 따라서 차는 99551010−10015959=89535051입니다."],
+    [1,7,"Mission 8",2,"하루 동안 할인 행사로 번 돈",
+      "★Jump★ 초저가 마트에서 하루 동안 할인 행사를 열고 번 돈을 세어 보았더니 다음과 같았다. 모두 얼마를 벌었는가?"+rows("만원짜리 59장", "오천원짜리 80장", "천원짜리 5483장", "오백원짜리 200개", "백원짜리 54860개"),
+      "12059000원","각 금액은 590000원, 400000원, 5483000원, 100000원, 5486000원입니다. 합계는 590000+400000+5483000+100000+5486000=12059000원입니다."],
+    [1,8,"개념탐구 3",0,"빛이 한 시간 동안 나아가는 거리",
+      "빛은 1초에 약 30만 km를 나아간다고 한다. 그렇다면 빛이 1시간 동안 나아가는 거리는 몇 km인가? 또, 이것은 몇 m라고 할 수 있겠는가?",
+      "1080000000km, 1080000000000m","1시간은 3600초입니다. 빛이 한 시간 동안 나아가는 거리는 300000×3600=1080000000km입니다. 1km=1000m이므로 1080000000×1000=1080000000000m입니다."],
+    [1,8,"예제 3-1",0,"큰 수를 읽고 우리말 수를 숫자로 나타내기",
+      "다음 각 물음에 답하여라."+rows("(1) 다음 수를 읽어 보아라. 20700806001004", "(2) 다음을 수로 나타내어라. 팔천삼십조 사만 육백칠"),
+      "(1) 이십조 칠천팔억 육백만 천사, (2) 8030000000040607","(1) 20700806001004=20조 7008억 600만 1004이므로 ‘이십조 칠천팔억 육백만 천사’입니다. (2) 팔천삼십조 사만 육백칠은 8030조+4만+607=8030000000040607입니다."],
+    [1,8,"예제 3-2",0,"십조 자리와 백억 자리 숫자의 합",
+      "6053899526420552에서 십조의 자리 숫자와 백억의 자리 숫자의 합을 구하여라.",
+      "14","6053899526420552=6053조 8995억 2642만 552입니다. 십조 자리 숫자는 5이고 백억 자리 숫자는 9입니다. 두 숫자의 합은 5+9=14입니다."],
+    [1,8,"예제 3-3",0,"우리나라 연간 예산을 만 원 지폐로 바꾸기",
+      "나라에서 한 해 동안 쓸 돈을 정한 계획을 예산이라고 한다. 어느 해의 우리나라 예산이 428조 7000억 원이었다. 만약 이 돈을 모두 만 원짜리 지폐로 바꾼다면 모두 몇 장이 되겠는가?",
+      "42870000000장","428조 7000억 원은 428700000000000원입니다. 만 원짜리 지폐 수는 428700000000000÷10000=42870000000장이 됩니다."],
+    [1,8,"예제 3-4",0,"수표 발행 금액에서 십만 원 수표 장수 구하기",
+      "어느 날 은행에서 발행한 수표의 금액은 모두 28억 3300만 원이었고, 이 중에서 1000만 원짜리 수표는 203장, 100만 원짜리 수표는 374장이었다. 나머지 금액은 모두 10만 원짜리 수표일 때, 이날 은행에서 발행한 10만 원짜리 수표는 모두 몇 장인가?",
+      "4290장","전체 금액은 2833000000원입니다. 1000만원짜리 금액은 203×10000000=2030000000원이고 100만원짜리 금액은 374×1000000=374000000원입니다. 남은 금액은 2833000000−2030000000−374000000=429000000원입니다. 10만원짜리 수표는 429000000÷100000=4290장이 필요합니다."],
+    [1,10,"예제 4-1",0,"부등식을 만족하는 숫자 찾기",
+      "0부터 9까지 숫자 중에서 □ 안에 들어갈 수 있는 숫자는 모두 몇 개인가?"+rows("2705462839 > 270□958124"),
+      "5개","왼쪽과 오른쪽 수의 앞 세 자리 270은 같습니다. 네 번째 자리에서 왼쪽은 5이므로 오른쪽 빈칸에는 5보다 작은 숫자가 와야 합니다. 가능한 숫자는 0, 1, 2, 3, 4로 모두 5개입니다. 5를 넣으면 다음 자리에서 4<9이므로 부등식이 성립하지 않습니다."],
+    [1,10,"예제 4-2",0,"큰 수부터 차례로 기호 쓰기",
+      "큰 수부터 차례대로 기호를 쓰세요."+rows("㉠ 38조 700억", "㉡ 369017654827691", "㉢ 삼십팔조 이천육백억 구백만"),
+      "㉡, ㉢, ㉠","㉠은 38070000000000이고, ㉡은 369017654827691입니다. ㉢은 38조+2600억+900만=38260009000000입니다. ㉡은 369조가량으로 가장 크고, ㉢은 38조 2600억 900만, ㉠은 38조 700억이므로 큰 순서는 ㉡, ㉢, ㉠입니다."],
+    [1,12,"개념탐구 5",0,"큰 수에서 여러 번 뛰어 센 수의 시작 값",
+      "어떤 수에서 큰 수로 5000만씩 5번 뛰어 센 수가 6억 7750만이었습니다. 어떤 수를 구하세요.",
+      "4억 2750만","5000만씩 5번 뛰어 센 것은 모두 5000만×5=2억 5000만만큼 커졌다는 뜻입니다. 처음 수는 6억 7750만−2억 5000만=4억 2750만입니다."],
+    [1,12,"예제 5-3",0,"뛰어 세기 전의 수 구하기",
+      "어떤 수에서 큰 수로 4000억씩 8번 뛰어서 센 수가 5조 1000억이었습니다. 어떤 수를 구하세요.",
+      "1조 9000억","4000억씩 8번 뛰어 센 양은 4000억×8=3조 2000억입니다. 처음 수는 5조 1000억−3조 2000억=1조 9000억입니다."],
+    [1,12,"예제 5-4",0,"수 배열 규칙에서 100번째 수 구하기",
+      "다음과 같은 규칙으로 뛰어 세기를 할 때 100번째 수는 얼마입니까?"+rows("6700만, 8000만, 9300만, 1억 600만, 1억 1900만, …"),
+      "13억 5400만","수는 한 번에 1300만씩 커집니다. 첫째 수 6700만에서 100번째까지 99번 더 커지므로 6700만+(1300만×99)=13억 5400만입니다."],
+    [1,13,"Mission 1",0,"네 번 뛰어 센 수에서 한 번의 뛰어 세기 값 구하기",
+      "487만에서 몇씩 4번 뛰어서 세었더니 2억 487만이 되었습니다. 얼마씩 뛰어서 세었습니까?",
+      "5000만씩","2억 487만은 20487만입니다. 처음 수 487만에서 네 번 뛰어 센 전체 양은 20487만−487만=20000만입니다. 한 번에 뛴 양은 20000만÷4=5000만입니다."],
+    [1,13,"Mission 2",0,"수직선에서 눈금 간격과 표시된 수 구하기",
+      "다음 수직선의 □ 안에 알맞은 수를 쓰세요."+numberLineFigure(),
+      "400억, 620억","300억에서 500억까지 눈금 10칸이므로 한 칸은 20억입니다. 첫 번째 빈칸은 300억에서 5칸 오른쪽이므로 400억입니다. 두 번째 빈칸은 500억에서 6칸 오른쪽이므로 620억입니다."],
+    [1,13,"Mission 3",0,"일정한 수만큼 뛰어 세어 다음 수 구하기",
+      "규칙에 따라 뛰어 세었습니다. ㉠에 알맞은 수를 구하세요."+rows("2374560 → 3374560 → 4374560 → □ → □ → ㉠"),
+      "7374560","수는 한 번에 1000000씩 커집니다. 4374560 다음 세 수는 5374560, 6374560, 7374560이므로 ㉠은 7374560입니다."],
+    [1,13,"Mission 4",0,"연결된 수의 차로 뛰어 센 양 구하기",
+      "다음과 같이 뛰어 세기를 하였습니다. 얼마씩 뛰어 세었습니까?"+rows("8912조 → 9012조 → 9112조 → 9212조"),
+      "100조씩","9012조−8912조=100조입니다. 다음 차이도 9112조−9012조=100조, 9212조−9112조=100조이므로 100조씩 뛰어 세었습니다."],
+    [1,13,"Mission 5",0,"뛰어 세기에서 특정 자리 숫자 구하기",
+      "수를 뛰어서 센 것입니다. ㉠에 알맞은 수의 십만의 자리 숫자를 구하세요."+rows("169825265 → 169925265 → 170025265 → □ → □ → ㉠"),
+      "3","주어진 수는 100000씩 커집니다. 세 번 더 뛰어 센 값은 170025265+300000=170325265입니다. 이 수의 십만의 자리 숫자는 3입니다."],
+    [1,13,"Mission 6",0,"뛰어 센 수와 횟수로 시작 수 구하기",
+      "어떤 수에서 3000억씩 커지도록 3번 뛰어서 센 수가 2조 4000억입니다. 처음 수는 얼마입니까?",
+      "1조 5000억","3000억씩 3번 뛰어 센 양은 9000억입니다. 처음 수는 2조 4000억−9000억=1조 5000억입니다."],
+    [1,13,"Mission 7",0,"규칙적인 수 배열에서 100번째 수 구하기",
+      "다음 규칙으로 뛰어 세기를 할 때 100번째 수는 얼마입니까?"+rows("780만, 900만, 1020만, 1140만, …"),
+      "1억 2660만","수는 한 번에 120만씩 커집니다. 100번째 수는 780만+(100−1)×120만=12660만=1억 2660만입니다."],
+    [1,14,"개념탐구 6",0,"조건에 맞는 가장 큰 수 만들기",
+      "조건을 모두 만족하는 수 중에서 가장 큰 수를 구하세요."+rows("㉠ 11자리 수", "㉡ 숫자 4가 3개, 숫자 3이 2개인 수", "㉢ 천만의 자리 숫자는 5, 만의 자리 숫자는 7, 천의 자리 숫자는 8인 수"),
+      "44453378999","11자리 수의 가장 높은 세 자리에 4를 놓고, 그다음 높은 두 자리에 3을 놓으면 주어진 숫자의 위치를 가장 크게 만듭니다. 천만·만·천의 자리는 각각 5, 7, 8로 고정하고, 나머지 세 자리에는 가장 큰 숫자 9를 놓습니다. 따라서 가장 큰 수는 44453378999입니다."],
+    [1,14,"예제 6-1",0,"자리 관계를 만족하는 가장 큰 13자리 수",
+      "다음 조건을 모두 만족하는 가장 큰 13자리 수를 구하세요."+rows("천억의 자리 숫자는 십억의 자리 숫자의 7배이다.", "십억의 자리 숫자가 나타내는 값은 십만의 자리 숫자가 나타내는 값의 30000배이다.", "조의 자리 숫자와 천의 자리 숫자의 합은 14이다."),
+      "9090999095999","조의 자리 숫자를 가장 크게 9로 정하면 천의 자리 숫자는 5입니다. 십억 자리 숫자를 d, 십만 자리 숫자를 e라 하면 10억×d=30000×10만×e이므로 d=3e입니다. 천억 자리 숫자는 7d이며 한 자리 숫자여야 합니다. 이를 함께 만족하는 가장 큰 수에서는 d=e=0이고 천억 자리도 0입니다. 나머지 제한되지 않은 자리에 9를 놓으면 9090999095999가 됩니다."],
+    [1,14,"예제 6-2",0,"수 카드로 만든 수 중 기준값에 가장 가까운 수",
+      "다음 수 카드를 각각 두 번씩 사용하여 만든 12자리 수 중에서 4000억에 가장 가까운 수를 구하세요."+cards(8,4,0,9,6,3),
+      "400334668899","4000억은 400000000000입니다. 400으로 시작하는 수 중에는 남은 숫자를 작은 순서로 놓은 400334668899가 가장 작고, 4000억과의 차는 334668899입니다. 399로 시작하는 수 중 가장 큰 수는 399999999999로 차가 1000000001이고, 401 이상으로 시작하면 차가 10억보다 큽니다. 따라서 400334668899가 가장 가깝습니다."],
+    [1,14,"예제 6-3",0,"범위와 일의 자리 조건에 맞는 자연수 찾기",
+      "다음 조건을 만족하는 자연수를 모두 구하세요."+rows("7259990보다 크다.", "칠백이십육만보다 작다.", "일의 자리 숫자는 6보다 크다."),
+      "7259997, 7259998, 7259999","칠백이십육만은 7260000입니다. 이보다 작으면서 7259990보다 큰 자연수는 7259991부터 7259999까지입니다. 일의 자리 숫자가 6보다 큰 경우는 7, 8, 9이므로 7259997, 7259998, 7259999입니다."],
+    [1,14,"예제 6-4",0,"자릿수 조건을 만족하는 두 번째로 작은 수 구하기",
+      "조건을 모두 만족하는 수 중에서 두 번째로 작은 수를 구하세요."+rows("10자리 수이다.", "억의 자리, 만의 자리, 일의 자리 숫자는 3, 5, 7 중 하나이다.", "각 자리의 숫자는 모두 다르다."),
+      "1302456987","억·만·일의 자리에 3, 5, 7을 서로 다르게 놓고 나머지 자리에는 중복 없이 다른 숫자를 놓습니다. 조건을 만족하는 후보를 자릿수 순서대로 비교하면 가장 작은 수는 1302456897이고, 두 번째로 작은 수는 백의 자리에 9, 십의 자리에 8을 놓은 1302456987입니다."],
+    [1,15,"Mission 1",0,"수 카드로 자릿수 조건을 만족하는 가장 작은 수 만들기",
+      "다음 수 카드를 한 번씩만 사용하여 십만의 자리 숫자가 7인 가장 작은 8자리 수를 구하세요."+cards(1,5,7,4,0,6,3,8),
+      "10374568","8자리 수를 가장 작게 하려면 가장 작은 0이 아닌 숫자 1을 맨 앞에 놓습니다. 다음에는 0과 3을 놓고, 십만의 자리는 조건에 따라 7로 고정합니다. 남은 숫자 4, 5, 6, 8을 작은 순서로 놓으면 10374568입니다."],
+    [1,15,"Mission 2",0,"서로 다른 숫자와 자리값 관계를 만족하는 수 구하기",
+      "7□□4□□5인 수 중에서 다음 조건을 모두 만족하는 수를 구하세요."+rows("각 자리 숫자는 모두 다르다.", "만의 자리 숫자는 백의 자리 숫자의 2배이다.", "십만의 자리 숫자는 십의 자리 숫자의 3배이다."),
+      "7924135","수의 자리는 7, □, □, 4, □, □, 5입니다. 만의 자리 숫자는 2이고 백의 자리 숫자는 1이면 두 배 관계가 성립합니다. 십만의 자리 숫자는 9, 십의 자리 숫자는 3이면 세 배 관계가 성립하고, 모든 숫자가 서로 다릅니다. 따라서 수는 7924135입니다."],
+    [1,15,"Mission 3",0,"수 카드로 기준 수에 가장 가까운 수 만들기",
+      "수 카드 6, 0, 3, 9, 5를 각각 두 번씩 사용하여 만든 10자리 수 중에서 60억에 가장 가까운 수를 구하세요."+cards(6,0,3,9,5),
+      "5996653300","60억은 6000000000입니다. 6으로 시작하는 가장 작은 수는 6003355699로 차가 3355699입니다. 5로 시작하는 수 중 가장 큰 수는 5996653300으로 차가 3346700입니다. 7 이상으로 시작하는 수는 차가 10억 이상이므로, 두 차를 비교하면 5996653300이 60억에 더 가깝습니다."],
+    [1,15,"Mission 5",0,"자리 사이 관계를 만족하는 가장 작은 수 만들기",
+      "숫자 5, 3, 0, 2, 8, 1, 6을 각각 2번까지 사용하여 만들 수 있는 10자리 수 중에서 백만 자리 숫자가 십억 자리 숫자의 2배이고, 천만 자리 숫자가 0인 가장 작은 수를 구하세요."+cards(5,3,0,2,8,1,6),
+      "1002123355","십억 자리 숫자는 1 또는 3이어야 백만 자리 숫자를 그 두 배인 2 또는 6으로 만들 수 있습니다. 가장 작은 수를 위해 십억 자리에 1, 백만 자리에 2를 놓고 천만 자리는 조건대로 0으로 둡니다. 남은 숫자는 각 숫자를 두 번 넘게 쓰지 않도록 작은 순서로 배열해 1002123355를 얻습니다."],
+    [1,15,"Mission 7",0,"자리 조건과 수 카드 사용 횟수를 만족하는 가장 큰 수",
+      "다음 조건을 모두 만족하는 수 중에서 가장 큰 14자리 수를 구하세요."+rows("숫자 2부터 8까지의 수 카드를 두 번씩 사용한다.", "백억의 자리 숫자는 7, 천만의 자리 숫자는 6이다.", "십만의 자리 숫자는 일의 자리 숫자의 2배이다."),
+      "87675564833224","십만 자리와 일의 자리 숫자는 두 배 관계인 2~8의 숫자 쌍입니다. 가장 큰 수를 만들려면 십만 자리에 8, 일의 자리에 4를 둡니다. 백억 자리에는 7, 천만 자리에는 6을 고정하고 남은 숫자를 높은 자리부터 큰 순서로 놓으면 87675564833224입니다."],
+    [1,97,"확인학습 11번",0,"큰 상자와 작은 상자의 최소 개수 구하기",
+      "귤이 75600개 있습니다. 큰 상자 1개에는 1000개씩, 작은 상자 1개에는 100개씩 나누어 담으려고 합니다. 귤을 모두 담으려면 상자는 적어도 몇 개 필요한가요?",
+      "81개","상자 수를 가장 적게 하려면 먼저 큰 상자를 최대한 씁니다. 75600÷1000=75 나머지 600이므로 큰 상자 75개와 작은 상자 6개가 필요합니다. 모두 75+6=81개입니다."],
+    [1,97,"확인학습 12번",0,"화폐별 개수로 판매 금액 합 구하기",
+      "어느 떡 가게에서 어제 하루 동안 떡을 판매하고 받은 돈은 만 원짜리 지폐 4장, 천 원짜리 지폐 27장, 백 원짜리 동전 42개입니다. 이 떡 가게에서 어제 하루 동안 떡을 판매하고 받은 금액은 모두 얼마인가요?",
+      "71200원","만 원짜리 4장은 40000원, 천 원짜리 27장은 27000원, 백 원짜리 42개는 4200원입니다. 모두 더하면 40000+27000+4200=71200원입니다."],
+    [1,97,"확인학습 13번",0,"전체 수에서 만 단위 묶음의 개수 구하기",
+      "□ 안에 알맞은 수를 구하세요."+rows("천만이 12개, 백만이 58개, 십만이 27개, 만이 □개, 백이 350개, 일이 500개인 수는 183295500입니다."),
+      "256개","이미 나타낸 값은 12×10000000+58×1000000+27×100000+350×100+500=180735500입니다. 남은 값은 183295500−180735500=2560000입니다. 만이 256개이므로 □=256입니다."],
+    [1,97,"확인학습 14번",0,"만과 일의 묶음으로 나타낸 수 읽고 쓰기",
+      "□ 안에 알맞은 수나 말을 쓰세요."+rows("만이 5931, 일이 3216인 수는 □이라 쓰고, □이라고 읽습니다."),
+      "59313216, 오천구백삼십일만 삼천이백십육","5931만은 59310000이고, 여기에 3216을 더하면 59313216입니다. 수를 네 자리씩 끊어 읽으면 오천구백삼십일만 삼천이백십육입니다."],
+    [1,97,"확인학습 15번",0,"자릿값 묶음으로 수 나타내기",
+      "다음 수를 쓰세요."+rows("10000이 6개, 1000이 9개, 100이 3개, 10이 1개, 1이 8개인 수"),
+      "69318","각 자리의 값은 60000, 9000, 300, 10, 8입니다. 모두 더하면 69318입니다."],
+    [1,97,"확인학습 16번",0,"만과 일의 묶음으로 수 나타내기",
+      "다음 수를 쓰세요."+rows("만이 1302개, 일이 639개인 수"),
+      "13020639","1302만은 13020000입니다. 여기에 639를 더하면 13020639입니다."],
+    [1,97,"확인학습 17번",0,"수에서 숫자 7이 나타내는 값 구하기",
+      "다음 수에서 숫자 7이 나타내는 값을 각각 쓰세요."+rows("(1) 607536", "(2) 57409428"),
+      "(1) 7000, (2) 7000000","(1) 607536에서 숫자 7은 천의 자리에 있으므로 7000을 나타냅니다. (2) 57409428에서 숫자 7은 백만의 자리에 있으므로 7000000을 나타냅니다."],
+    [1,99,"확인학습 26번",0,"우리말 큰 수를 숫자로 나타내기",
+      "다음을 수로 나타내세요."+rows("(1) 삼백오조 육십만 칠천팔", "(2) 칠십조 십이억 육천이만 구천칠백이"),
+      "(1) 305000000607008, (2) 70001260029702","(1) 삼백오조는 305조, 육십만은 60만, 칠천팔은 7008이므로 305000000607008입니다. (2) 칠십조, 십이억, 육천이만, 구천칠백이를 네 자리씩 맞추어 쓰면 70001260029702입니다."],
+    [1,99,"확인학습 27번",0,"큰 수를 조·억·만·일의 묶음으로 나타내기",
+      "□ 안에 알맞은 수를 써넣으세요."+rows("283106517540051은 조가 □개, 억이 □개, 만이 □개, 일이 □개인 수이다."),
+      "283, 1065, 1754, 51","수의 네 자리씩 끊으면 283조 1065억 1754만 0051입니다. 따라서 조는 283개, 억은 1065개, 만은 1754개, 일은 51개입니다."],
+    [1,99,"확인학습 28번",0,"큰 수에서 두 숫자의 자리값 비교",
+      "다음에서 ㉠이 나타내는 값은 ㉡이 나타내는 값의 몇 배인가요?"+rows("2105156575601", "㉠은 십억 자리 숫자, ㉡은 천 자리 숫자입니다."),
+      "100만배","2조 1051억 5657만 5601에서 ㉠은 십억 자리의 5이므로 5000000000입니다. ㉡은 천 자리의 5이므로 5000입니다. 5000000000÷5000=1000000이므로 100만 배입니다."],
+    [1,99,"확인학습 29번",0,"주어진 자리 묶음으로 빠진 만의 개수 구하기",
+      "□ 안에 알맞은 수를 써넣으세요."+rows("15217032545는 10억이 12개, 1억이 32개, 10만이 □개, 1만이 452개, 100이 125개, 1이 45개인 수이다."),
+      "125개","이미 나타낸 값은 12×1000000000+32×100000000+452×10000+125×100+45=15204532545입니다. 전체 수와의 차는 15217032545−15204532545=12500000입니다. 10만이 125개이므로 □=125입니다."],
+    [1,99,"확인학습 30번",0,"수로 나타낸 두 수의 0 개수 세기",
+      "다음을 각각 수로 나타낼 때 0은 모두 몇 개인가요?"+rows("㉠ 삼억 오천육백만", "㉡ 백억이 37개, 억이 55개, 십만이 52개인 수"),
+      "12개","㉠은 356000000으로 0이 6개입니다. ㉡은 37×100억+55×1억+52×10만=375505200000으로 0이 6개입니다. 모두 6+6=12개입니다."],
+    [1,99,"확인학습 31번",0,"자리 묶음으로 만든 수의 두 자리 숫자 합 구하기",
+      "다음 수에서 억의 자리 숫자와 백만의 자리 숫자의 합을 구하세요."+rows("억이 96, 1000만이 327, 10만이 47, 만이 52인 수"),
+      "13","수는 96×100000000+327×10000000+47×100000+52×10000=12875220000입니다. 억의 자리 숫자는 8, 백만의 자리 숫자는 5이므로 합은 8+5=13입니다."],
+    [1,99,"확인학습 32번",0,"큰 수에 100을 곱한 뒤 십억 자리 숫자 구하기",
+      "다음 수를 100배 한 수에서 십억의 자리 숫자를 구하세요."+rows("억이 39, 1000만이 27, 만이 527인 수"),
+      "7","처음 수는 39×100000000+27×10000000+527×10000=4175270000입니다. 100배 하면 417527000000이고 십억 자리 숫자는 7입니다."],
+    [1,99,"확인학습 33번",0,"곱한 두 수에서 백억 자리 숫자의 합 구하기",
+      "다음 두 수를 각각 곱한 수에서 백억 자리 숫자의 합을 구하세요."+rows("2356900412590을 100배 한 수", "985212020020을 10000배 한 수"),
+      "11","2356900412590×100=235690041259000에서 백억 자리 숫자는 9입니다. 985212020020×10000=9852120200200000에서 백억 자리 숫자는 2입니다. 합은 9+2=11입니다."],
+    [1,100,"확인학습 34번",0,"억 자리 숫자가 정해진 9자리 자연수의 개수",
+      "억의 자리 숫자가 8인 9자리 자연수는 모두 몇 개인가요?",
+      "100000000개","억의 자리는 9자리 수의 맨 앞자리입니다. 이 자리가 8로 고정되고 나머지 여덟 자리에는 0부터 9까지 어떤 숫자든 올 수 있으므로 10×10×…×10=100000000개입니다."],
+    [1,100,"확인학습 35번",0,"수 카드로 만든 가장 작은 수의 자리 숫자 곱",
+      "운수네 아버지의 승용차 번호판에 있는 숫자를 각각 두 번씩 사용하여 12자리 수를 만들었습니다. 만들 수 있는 가장 작은 수의 억 자리 숫자와 백만 자리 숫자의 곱을 구하세요."+rows("번호판 숫자: 2, 8, 7, 0, 5, 3"),
+      "6","0, 2, 3, 5, 7, 8을 두 번씩 써서 만들 수 있는 가장 작은 12자리 수는 200233557788입니다. 억 자리 숫자는 2, 백만 자리 숫자는 3이므로 곱은 2×3=6입니다."],
+    [1,100,"확인학습 36번",0,"수술비를 지원받을 수 있는 어린이 수",
+      "심장병 어린이를 돕기 위한 자선행사에서 성금이 73400000000원 모였습니다. 한 명에게 천만 원씩 수술비를 지원해 줄 때, 지원해 줄 수 있는 어린이는 모두 몇 명인가요?",
+      "7340명","한 명에게 지원하는 금액은 10000000원입니다. 73400000000÷10000000=7340이므로 7340명에게 지원할 수 있습니다."],
+    [1,100,"확인학습 37번",0,"통장 잔액을 만 원 지폐로 바꾸기",
+      "주연이 어머니께서 통장에 예금한 돈의 총액은 2억 816만 원입니다. 이 돈을 만 원짜리 지폐로 모두 찾는다면 몇 장을 찾을 수 있나요?",
+      "20816장","2억 816만 원은 20000만 원+816만 원=20816만 원입니다. 만 원짜리 지폐로 바꾸면 20816장이 됩니다."],
+    [1,100,"확인학습 38번",0,"여러 종류의 땅값 수표 금액 합 구하기",
+      "어느 회사에서 공장을 짓기 위해 땅을 사는 데 1억 원짜리 수표 18장, 1000만 원짜리 수표 29장, 100만 원짜리 수표 45장, 10만 원짜리 수표 15장을 썼습니다. 땅을 사는 데 낸 금액은 모두 얼마인가요?",
+      "2136500000원","수표 금액은 각각 1800000000원, 290000000원, 45000000원, 1500000원입니다. 모두 더하면 2136500000원입니다."],
+    [1,100,"확인학습 39번",0,"저축 목표액을 모으는 데 걸리는 날짜 수",
+      "한 명이 매일 10원씩 저금하여 5000만 명이 300억 원을 모으려고 합니다. 오늘부터 저금을 시작한다면 300억 원을 모으는 데 며칠이 걸리나요?",
+      "60일","하루에 모으는 돈은 10원×50000000명=500000000원, 즉 5억 원입니다. 300억 원을 모으려면 300억÷5억=60일이 걸립니다."],
+    [1,100,"확인학습 40번",0,"남은 금액을 10만 원 수표 장수로 바꾸기",
+      "어느 회사의 월 매출액은 3억 2759만 원입니다. 이 중에서 백만 원짜리 수표가 273장이고 만 원짜리가 279장입니다. 나머지 금액은 모두 10만 원짜리 수표라고 할 때, 10만 원짜리 수표는 몇 장인가요?",
+      "518장","전체 금액은 327590000원입니다. 백만 원 수표는 273000000원, 만 원 수표는 2790000원입니다. 남은 금액은 327590000−273000000−2790000=51800000원이며, 이는 10만 원 수표 518장입니다."],
+    [1,100,"확인학습 41번",0,"소리의 하루 이동 거리를 km로 바꾸기",
+      "소리는 1초에 약 340m를 나아간다고 합니다. 그렇다면 소리가 하루 동안 나아가는 거리는 약 몇 km인가요?",
+      "29376km","하루는 24×60×60=86400초입니다. 이동 거리는 340×86400=29376000m입니다. 1000m는 1km이므로 29376000÷1000=29376km입니다."],
+    [1,9,"Mission 2",6,"우리말 수를 숫자로 나타내기",
+      "다음을 수로 나타내어라."+rows("칠십구조 오백육십억 사십이만 사천칠백삼십"),
+      "79056000424730","조·억·만·일의 네 자리씩 끊어 쓰면 79조 0560억 0042만 4730입니다. 이를 숫자로 쓰면 79056000424730입니다."],
+    [1,9,"Mission 3",6,"큰 수의 배 관계에서 옳지 않은 문장 찾기",
+      "다음 중 옳지 않은 것을 골라라."+rows("① 1억의 10000배는 1조이다.", "② 1조의 100배는 100조이다.", "③ 1000이 100이면 10만이다.", "④ 10억의 100배는 1000억이다.", "⑤ 1만의 10000배는 10억이다."),
+      "⑤","① 100000000×10000=1000000000000으로 1조입니다. ② 1조×100=100조입니다. ③ 1000×100=100000입니다. ④ 10억×100=1000억입니다. ⑤ 10000×10000=100000000으로 1억이지 10억이 아닙니다. 따라서 옳지 않은 것은 ⑤입니다."],
+    [1,9,"Mission 4",6,"큰 수에서 숫자의 자리값 구하기",
+      "752046839113에서 숫자 2가 나타내는 값은 얼마인가?",
+      "20억","752046839113=7520억 4683만 9113입니다. 숫자 2는 십억의 자리이므로 나타내는 값은 20억입니다."],
+    [1,9,"Mission 5",6,"조와 십억 자리 숫자의 합",
+      "30929000392087에서 조의 자리 수와 십억의 자리 수의 합을 구하여라.",
+      "9","30929000392087을 자리별로 보면 조의 자리 숫자는 0이고, 십억의 자리 숫자는 9입니다. 두 수의 합은 0+9=9입니다."],
+    [1,9,"Mission 6",6,"광년 거리로 100광년 계산하기",
+      "빛이 1년 동안 나아갈 수 있는 거리를 1광년이라 한다. 1광년이 약 9조 4600억 km일 때 100광년은 약 몇 km인가?",
+      "946조 km","1광년은 9조 4600억 km입니다. 100광년은 100배이므로 946조 km입니다."],
+    [1,9,"Mission 7",6,"두 마을 성금으로 도울 가족 수",
+      "불우 이웃 돕기 성금으로 ㉮ 마을에서는 27억 6000만 원을 모았고 ㉯ 마을에서는 5300000000원을 모았다. ㉮, ㉯ 두 마을에서 모은 성금을 불우 이웃 한 가족에게 100만 원씩 지원해 주기로 했다면 몇 가족에게 지원해 줄 수 있겠는가?",
+      "8060가족","27억 6000만 원은 2760000000원입니다. 두 마을 성금은 2760000000+5300000000=8060000000원입니다. 한 가족에게 1000000원씩 지원하면 8060000000÷1000000=8060가족에게 지원할 수 있습니다."],
+    [1,9,"Mission 8",6,"지폐를 쌓은 높이로 100억원 만들기",
+      "★Jump★ 만 원짜리 지폐 1000장의 두께는 약 10cm이다. 만 원짜리 지폐로 100억 원을 쌓는다면 높이는 약 몇 m가 되겠는가?",
+      "100m","100억원을 만원짜리 지폐로 바꾸면 1000000장입니다. 1000000장은 1000장의 1000배이므로 두께는 10cm×1000=10000cm입니다. 10000cm=100m입니다."],
     [1,11,"Mission 1",7,"큰 수를 비교하여 부등호 넣기",
       "○에 알맞은 부등호를 쓰세요."+rows("(1) 63701234 ○ 63590123","(2) 15053797600000 ○ 15100600000000"),
       "(1) >, (2) <", steps("(1) 두 수의 맨 앞은 6으로 같고 다음 자리에서 3이 3으로 같습니다. 이어지는 십만 자리의 7이 5보다 크므로 왼쪽 수가 큽니다.","(2) 앞의 15 다음 자리에서 왼쪽은 0, 오른쪽은 1입니다. 왼쪽 수가 더 작습니다."), {keyDiscrepancy:true}],
@@ -474,7 +828,214 @@
       "16, 2, 2, 2, 2","한 줄마다 첫 수는 두 배가 되고 2로 나누는 횟수는 한 번 늘어납니다. 다음 줄에서는 16을 2로 네 번 나누어 16÷2÷2÷2÷2=1입니다."],
     [6,165,"확인학습 44번",109,"1만으로 이루어진 수의 제곱 규칙",
       "표의 계산에서 규칙을 찾아 11111×11111의 값을 구하세요."+table("1만으로 이루어진 수의 제곱",["순서","곱셈식"],[["첫째","1×1=1"],["둘째","11×11=121"],["셋째","111×111=12321"],["넷째","1111×1111=1234321"]]),
-      "123454321","1이 다섯 개인 수를 같은 수와 곱하면, 자리별로 더하는 1의 개수는 1, 2, 3, 4, 5, 4, 3, 2, 1입니다. 어느 자리에서도 받아올림이 생기지 않으므로 123454321입니다."]
+      "123454321","1이 다섯 개인 수를 같은 수와 곱하면, 자리별로 더하는 1의 개수는 1, 2, 3, 4, 5, 4, 3, 2, 1입니다. 어느 자리에서도 받아올림이 생기지 않으므로 123454321입니다."],
+    [1,101,"확인학습 42번",0,"자동차 가격을 비싼 순서로 나열하기",
+      "세 자동차의 가격을 비싼 순서대로 기호로 나타내세요."+table("자동차 가격",["기호","가격"],[["(가)","9400000원"],["(나)","12750000원"],["(다)","11950000원"]]),
+      "(나), (다), (가)","12750000원은 11950000원보다 크고, 두 금액은 모두 9400000원보다 큽니다. 따라서 비싼 순서는 (나), (다), (가)입니다."],
+    [1,101,"확인학습 44번",0,"부등식을 만족하는 숫자 찾기",
+      "□ 안에 들어갈 수 있는 숫자를 모두 구하세요."+rows("731058 > 7□4800"),
+      "0, 1, 2","□에 0, 1, 2를 넣으면 오른쪽 수는 각각 704800, 714800, 724800으로 모두 731058보다 작습니다. 3을 넣으면 734800이 되어 더 크고, 그보다 큰 숫자도 부등식을 만족하지 않습니다."],
+    [1,101,"확인학습 45번",0,"네 수를 큰 순서로 나열하기",
+      "다음 네 수를 큰 수부터 차례로 기호로 나타내세요."+rows("㉠ 53403607040", "㉡ 71543000000", "㉢ 10조 2506억 7300만", "㉣ 700조 9200억"),
+      "㉣, ㉢, ㉡, ㉠","㉠은 534억 3607만 40, ㉡은 715억 4300만입니다. ㉢은 10조 2506억 7300만이고 ㉣은 700조 9200억입니다. 조 단위 수인 ㉣과 ㉢이 억 단위 수보다 크며, ㉣>㉢>㉡>㉠입니다."],
+    [1,101,"확인학습 46번",0,"수의 표현을 작은 순서로 나열하기",
+      "다음 수를 작은 수부터 차례로 번호로 나타내세요."+rows("① 10조가 39인 수", "② 100억이 200인 수", "③ 50조보다 20조 작은 수", "④ 38조보다 10조 큰 수", "⑤ 3000억을 10배 한 수"),
+      "②, ⑤, ③, ④, ①","각 수를 조 단위로 나타내면 ① 390조, ② 2조, ③ 30조, ④ 48조, ⑤ 3조입니다. 작은 수부터 쓰면 ②, ⑤, ③, ④, ①입니다."],
+    [1,101,"확인학습 47번",0,"조건을 만족하는 자연수 찾기",
+      "다음 조건을 모두 만족하는 자연수를 쓰세요."+rows("10399990보다 큰 수", "천사십만보다 작은 수", "일의 자리 숫자는 8보다 큰 수"),
+      "10399999","천사십만은 10400000입니다. 10399990보다 크고 10400000보다 작은 자연수는 10399991부터 10399999까지입니다. 이 중 일의 자리 숫자가 8보다 큰 수는 10399999뿐입니다."],
+    [1,101,"확인학습 48번",0,"네 수를 큰 순서로 나열하기",
+      "다음 수를 큰 수부터 차례로 기호로 나타내세요."+rows("㉠ 700만보다 20만 작은 수", "㉡ 64만을 10배 한 수", "㉢ 육백오십만보다 사십만 큰 수", "㉣ 만이 642개, 일이 92개인 수"),
+      "㉢, ㉠, ㉣, ㉡","각 수는 ㉠ 6800000, ㉡ 6400000, ㉢ 6900000, ㉣ 6420092입니다. 따라서 큰 순서는 ㉢, ㉠, ㉣, ㉡입니다."],
+    [1,101,"확인학습 49번",0,"일부 숫자가 가려진 두 수 비교하기",
+      "찢어져 보이지 않는 숫자가 있는 두 수의 크기를 비교하여 알맞은 기호를 쓰세요."+rows("□38□579 ○ 939□43□"),
+      "<","왼쪽 수의 첫 자리가 9보다 작으면 왼쪽 수가 바로 작습니다. 첫 자리가 9라면 다음 자리의 3은 오른쪽 수의 3과 같고, 그다음 자리의 8은 오른쪽 수의 9보다 작습니다. 따라서 가려진 숫자와 관계없이 □38□579 < 939□43□입니다."],
+    [1,102,"확인학습 50번",0,"두 부등식에서 공통으로 쓸 수 있는 숫자의 합",
+      "㉠과 ㉡의 □에 공통으로 넣을 수 있는 숫자를 모두 더하세요."+rows("㉠ 432076531 > 4320□3531", "㉡ 육천이백십만 칠천구십 < 62□05786"),
+      "27","㉠에서 □가 0부터 7까지이면 부등식이 참입니다. ㉡의 왼쪽 수는 62107090이므로 오른쪽 수 62□05786이 더 크려면 □는 2부터 9까지입니다. 공통 숫자는 2, 3, 4, 5, 6, 7이고 합은 27입니다."],
+    [1,102,"확인학습 51번",0,"같은 숫자를 넣은 네 수의 크기 비교",
+      "□ 안에는 0부터 9까지 어떤 숫자든 들어갈 수 있습니다. 네 수를 큰 수부터 차례로 기호로 쓰세요."+rows("㉠ 5901□996□□2", "㉡ 598□63□0□□", "㉢ 59□38□1007□", "㉣ 5□010□□0000"),
+      "㉢, ㉠, ㉣, ㉡","㉡은 10자리 수이고 나머지는 11자리 수이므로 ㉡이 가장 작습니다. ㉢과 ㉠은 앞의 두 자리가 59이고, ㉢의 셋째 자리는 0부터 9까지 어떤 숫자여도 ㉠의 셋째 자리 0보다 작지 않습니다. 같을 때도 넷째 자리에서 3이 1보다 커 ㉢>㉠입니다. ㉣의 둘째 자리가 9보다 작으면 ㉠이 바로 더 큽니다. 둘째 자리가 9이면 앞의 네 자리가 5901로 같고, 다섯째 자리에서 ㉠은 0~9, ㉣은 0입니다. 이 자리도 같을 때는 뒤의 자리에서 ㉠이 더 크므로 항상 ㉠>㉣입니다."],
+    [1,102,"확인학습 52번",0,"가려진 숫자가 있는 세 수를 작은 순서로 비교하기",
+      "각 수에서 한 자리 숫자가 가려져 있습니다. 작은 수부터 기호로 쓰세요."+rows("㉠ 74593□8475835", "㉡ 745939985□945", "㉢ 745□175835734"),
+      "㉢, ㉠, ㉡","㉢은 처음 세 자리가 745이고, 네 번째 자리는 어떤 숫자여도 ㉠·㉡의 네 번째 자리 9보다 작거나 같으며, 9일 때도 다음 자리 1이 3보다 작습니다. 따라서 ㉢이 가장 작습니다. ㉠과 ㉡은 74593까지 같고, ㉠의 다음 숫자는 가려졌지만 그다음 숫자 8이 ㉡의 9보다 작습니다. 그러므로 ㉠<㉡입니다."],
+    [1,102,"확인학습 53번",0,"두 부등식을 만족하는 숫자 쌍의 수",
+      "□와 ○에 알맞은 숫자를 써넣는 방법은 모두 몇 가지입니까?"+rows("742□2516 < 74232516 < 742○2516"),
+      "18가지","왼쪽 부등식이 참이려면 □는 3보다 작은 0, 1, 2 중 하나입니다. 오른쪽 부등식이 참이려면 ○는 3보다 큰 4, 5, 6, 7, 8, 9 중 하나입니다. 서로 독립적으로 고르므로 3×6=18가지입니다."],
+    [1,102,"확인학습 54번",0,"수직선에서 ㉠의 수 찾기",
+      "수직선에서 ㉠이 나타내는 수는 얼마입니까?"+numberLineQuestion("600억과 900억이 표시된 수직선",10,[{tick:0,text:"600억"},{tick:6,text:"900억"},{tick:9,text:"㉠"}]),
+      "1050억","600억부터 900억까지 눈금 6칸이므로 한 칸은 (900−600)÷6=50억입니다. ㉠은 600억에서 오른쪽으로 9칸 떨어져 있어 600+50×9=1050억입니다."],
+    [1,102,"확인학습 55번",0,"수직선에서 두 수 찾기",
+      "수직선에서 (가)와 (나)에 해당하는 수를 각각 구하세요."+numberLineQuestion("105억과 145억이 표시된 수직선",13,[{tick:1,text:"105억"},{tick:5,text:"145억"},{tick:7,text:"(가)"},{tick:11,text:"(나)"}]),
+      "(가) 165억, (나) 205억","105억에서 145억까지 눈금 4칸이므로 한 칸은 10억입니다. (가)는 145억에서 오른쪽으로 2칸, (나)는 6칸이므로 각각 165억, 205억입니다."],
+    [1,102,"확인학습 56번",0,"수직선에서 두 수 찾기",
+      "수직선에서 (가)와 (나)에 해당하는 수를 각각 구하세요."+numberLineQuestion("113억과 133억이 표시된 수직선",12,[{tick:1,text:"113억"},{tick:6,text:"133억"},{tick:3,text:"(가)"},{tick:11,text:"(나)"}]),
+      "(가) 121억, (나) 153억","113억부터 133억까지 눈금 5칸이므로 한 칸은 4억입니다. (가)는 113억에서 오른쪽으로 2칸, (나)는 10칸이므로 각각 121억, 153억입니다."],
+    [1,102,"확인학습 57번",0,"일정하게 줄어드는 수 배열 완성하기",
+      "빈칸에 알맞은 수를 써넣으세요."+cloudSequence(["300조 3억","250조 3억","□","150조 3억","□"]),
+      "200조 3억, 100조 3억","앞의 수에서 뒤의 수로 갈 때 50조씩 줄어듭니다. 따라서 200조 3억 다음은 150조 3억, 그다음은 100조 3억입니다."],
+    [1,103,"확인학습 58번",0,"규칙에 따라 뛴 수의 천만 자리 숫자",
+      "다음 규칙에 따라 수를 뛰어 세었습니다. ㉠에 알맞은 수의 천만 자리 숫자를 구하세요."+rows("43743126 → 53743126 → 63743126 → □ → □ → ㉠"),
+      "9","수는 10000000씩 커집니다. 세 번 더 뛰면 73743126, 83743126, ㉠은 93743126입니다. 이 수의 천만 자리 숫자는 9입니다."],
+    [1,103,"확인학습 59번",0,"100억씩 6번 뛴 수",
+      "다음과 같은 규칙으로 1875억에서 6번 뛰어서 센 수를 구하세요."+rows("652억, 752억, 852억, 952억, …"),
+      "2475억","제시된 수는 100억씩 커집니다. 1875억에서 6번 뛰면 1875억+100억×6=2475억입니다."],
+    [1,103,"확인학습 60번",0,"30조씩 5번 뛰어 센 수",
+      "960조에서 30조씩 5번 뛰어서 센 수를 구하세요.",
+      "1110조","30조씩 다섯 번 뛰면 30조×5=150조만큼 커집니다. 960조+150조=1110조입니다."],
+    [1,103,"확인학습 61번",0,"뛰어 세기 전의 수 구하기",
+      "어떤 수에서 1300억씩 10번 뛰어서 센 수가 5조 2000억이었습니다. 처음 수를 구하세요.",
+      "3조 9000억","10번 뛰어 센 증가량은 1300억×10=1조 3000억입니다. 5조 2000억에서 빼면 처음 수는 3조 9000억입니다."],
+    [1,103,"확인학습 62번",0,"일정한 금액으로 저축한 횟수",
+      "80만 원에서 80000원씩 저축하여 200만 원이 되었습니다. 몇 번 저축했습니까?",
+      "15번","늘어난 금액은 200만−80만=120만 원입니다. 한 번에 80000원씩 저축했으므로 1200000÷80000=15번입니다."],
+    [1,103,"확인학습 63번",0,"매출이 일정하게 증가할 때의 예상액",
+      "어느 전자 회사의 2007년도 매출액은 9억 6730만 원이었습니다. 해마다 3000만 원씩 매출액이 증가한다면 2012년에 예상되는 매출액은 얼마입니까?",
+      "11억 1730만 원","2007년에서 2012년까지 5년 동안 매년 3000만 원씩 증가합니다. 증가액은 3000만×5=1억 5000만 원이므로 예상 매출액은 9억 6730만+1억 5000만=11억 1730만 원입니다."],
+    [1,103,"확인학습 64번",0,"매달 저축하여 목표액 모으는 기간",
+      "한 달에 100000원씩 저축하여 2000000원을 모으려면 몇 년 몇 개월이 걸립니까?",
+      "1년 8개월","2000000÷100000=20개월입니다. 20개월은 12개월과 8개월이므로 1년 8개월입니다."],
+    [1,103,"확인학습 65번",0,"네 수를 작은 순서로 나열하기",
+      "다음 수를 작은 수부터 차례로 기호로 나타내세요."+rows("㉠ 120억에서 50억씩 10번 뛰어서 센 수", "㉡ 800억에서 70억씩 거꾸로 3번 뛰어서 센 수", "㉢ 550억에서 10억씩 8번 뛰어서 센 수", "㉣ 700억에서 30억씩 거꾸로 4번 뛰어서 센 수"),
+      "㉣, ㉡, ㉠, ㉢","각 수는 ㉠ 620억, ㉡ 590억, ㉢ 630억, ㉣ 580억입니다. 작은 수부터 쓰면 ㉣, ㉡, ㉠, ㉢입니다."],
+    [1,103,"확인학습 66번",0,"네 수를 큰 순서로 나열하기",
+      "다음 수를 큰 수부터 차례로 기호로 나타내세요."+rows("㉠ 5600억을 1000배 한 수", "㉡ 470조에서 10조씩 10번 뛰어서 센 수", "㉢ 470조보다 80조 큰 수", "㉣ 조가 525개, 억이 6349개인 수"),
+      "㉡, ㉠, ㉢, ㉣","각 수를 조 단위로 나타내면 ㉠ 560조, ㉡ 570조, ㉢ 550조, ㉣ 525조 6349억입니다. 큰 수부터 쓰면 ㉡, ㉠, ㉢, ㉣입니다."],
+    [1,104,"확인학습 67번",0,"자리 조건을 만족하는 큰 수 고르기",
+      "다음 여섯 수 중 조건을 모두 만족하는 수를 쓰세요."+table("비교할 수",null,[["451345","10625436","21565080"],["61282300","6167234","65231458"]])+rows("① 8자리 수", "② 20000000보다 큰 수", "③ 백만의 자리 숫자가 1", "④ 십만의 자리 숫자가 나타내는 값은 200000"),
+      "61282300","조건 ①과 ②를 만족하는 수는 21565080, 61282300, 65231458입니다. 이 중 백만의 자리 숫자가 1인 수는 21565080과 61282300입니다. 십만의 자리 숫자가 2인 61282300만 네 조건을 모두 만족합니다."],
+    [1,104,"확인학습 68번",0,"숫자 카드를 한 번씩 쓴 가장 큰 수",
+      "숫자 3부터 9까지를 한 번씩 사용하여 만든 7자리 자연수 중 조건에 맞는 가장 큰 수를 구하세요."+digitCards([3,4,5,6,7,8,9])+rows("(1) 백만의 자리 숫자가 3", "(2) 만의 자리 숫자가 8"),
+      "(1) 3987654, (2) 9786543","(1) 백만의 자리는 7자리 수의 첫째 자리입니다. 여기에 3을 놓고 남은 숫자를 큰 순서로 놓으면 3987654입니다. (2) 만의 자리는 셋째 자리이므로 여기에 8을 놓고, 앞에서부터 남은 숫자를 큰 순서로 놓으면 9786543입니다."],
+    [1,104,"확인학습 69번",0,"숫자 카드를 두 번씩 써 만든 수의 둘째 값",
+      "숫자 4, 7, 9, 0을 두 번씩 사용하여 만든 8자리 자연수 중 두 번째로 큰 수와 두 번째로 작은 수를 각각 구하세요."+digitCards([4,7,9,0,4,7,9,0]),
+      "두 번째로 큰 수 99774040, 두 번째로 작은 수 40047979","가장 큰 수는 99774400이고, 그다음으로 큰 수는 99774040입니다. 가장 작은 수는 40047799이고, 그다음으로 작은 수는 40047979입니다. 첫 자리에 0을 놓을 수 없으며, 숫자 카드의 개수도 각각 두 장씩 사용했습니다."],
+    [1,104,"확인학습 70번",0,"숫자 카드로 목표 수에 가장 가까운 수 만들기",
+      "다음 수 카드를 한 번씩 사용하여 8자리 자연수를 만들 때, 백만의 자리 숫자가 4이면서 8000만에 가장 가까운 수를 구하세요."+digitCards([7,0,8,9,4,5,1,2]),
+      "84012579","백만의 자리(왼쪽에서 둘째)에 4를 놓습니다. 8000만에 가장 가까우려면 천만의 자리는 8로 두어 8400만대로 만듭니다. 남은 숫자를 작은 순서로 놓은 84012579가 가장 가깝습니다. 7400만대로 시작하는 수는 8000만과의 차가 500만보다 커서 더 멉니다."],
+    [1,104,"확인학습 71번",0,"두 자리 조건을 만족하는 가장 큰 수 카드 배열",
+      "다음 수 카드를 두 번씩 사용하여 만들 수 있는 12자리 자연수 중 천의 자리와 백만의 자리 숫자가 모두 9인 가장 큰 수를 구하세요."+digitCards([3,0,9,1,7,8,3,0,9,1,7,8]),
+      "887739319100","백만의 자리와 천의 자리에 9를 놓습니다. 남은 숫자는 8, 8, 7, 7, 3, 3, 1, 1, 0, 0입니다. 이 숫자를 남은 자리 중 큰 자리부터 내림차순으로 놓으면 887739319100이 됩니다."],
+    [1,104,"확인학습 72번",0,"자리값 비와 숫자 합으로 수 구하기",
+      "다음 조건을 모두 만족하는 자연수를 구하세요."+rows("㉠08㉡53이고, 각 자리의 숫자가 모두 다릅니다.", "㉠이 나타내는 값은 ㉡이 나타내는 값의 3000배입니다.", "㉠과 ㉡의 합은 8입니다."),
+      "1608253","㉠은 십만의 자리, ㉡은 백의 자리이므로 두 숫자를 a, b라 하면 100000a=3000×100b에서 a=3b입니다. a+b=8이므로 b=2, a=6입니다. 이를 수에 넣으면 1608253이고, 모든 자리 숫자가 서로 다릅니다."],
+    [1,105,"확인학습 73번",0,"숫자를 한 번씩 써서 목표 수에 가장 가까운 수",
+      "0부터 9까지의 숫자를 한 번씩 모두 사용하여 만든 자연수 중 30억에 가장 가까운 수를 구하세요."+digitCards([0,1,2,3,4,5,6,7,8,9]),
+      "2987654310","30억보다 작은 쪽에서 가장 가까운 수는 맨 앞에 2를 놓고 나머지 숫자를 크게 배열한 2987654310입니다. 차는 3000000000−2987654310=12345690입니다. 30억보다 큰 쪽에서 가장 가까운 수는 3012456789이며 차는 12456789입니다. 작은 쪽의 차가 더 작으므로 2987654310이 가장 가깝습니다."],
+    [1,105,"확인학습 74번",0,"자리 조건을 만족하는 가장 큰 8자리 수",
+      "다음 조건을 모두 만족하는 가장 큰 자연수를 구하세요."+rows("각 자리 숫자가 서로 다른 8자리 수", "천만의 자리 숫자는 9, 천의 자리 숫자는 6", "일의 자리 숫자와 천의 자리 숫자의 합은 10", "백만의 자리 숫자는 만의 자리 숫자의 3배"),
+      "93816754","천만의 자리는 9, 천의 자리는 6이고 일의 자리는 4입니다. 백만 자리 숫자를 a, 만 자리 숫자를 b라 하면 a=3b입니다. 9와 6은 이미 사용했으므로 가능한 가장 큰 조합은 b=1, a=3입니다. 남은 큰 숫자 8과 7을 높은 자유 자리부터 놓고, 그다음 5를 놓으면 93816754가 가장 큽니다."],
+    [1,105,"확인학습 75번",0,"모든 자리 숫자가 같은 수 찾기",
+      "다음 조건을 모두 만족하는 자연수를 구하세요."+rows("각 자리 숫자의 합은 8×9와 같습니다.", "800000000보다 큰 수입니다.", "900000000보다 작은 수입니다.", "각 자리 숫자는 모두 같습니다."),
+      "888888888","800000000보다 크고 900000000보다 작은 수는 9자리입니다. 같은 숫자 9개의 합이 8×9=72이므로 각 자리 숫자는 8입니다. 따라서 수는 888888888입니다."],
+    [1,105,"확인학습 76번",0,"조건을 만족하는 가장 큰 16자리 수",
+      "다음 조건을 모두 만족하는 가장 큰 수를 구하세요."+rows("열여섯 자리 자연수", "2527조 8700억보다 작다"),
+      "2527869999999999","2527조 8700억은 2527870000000000입니다. 이보다 작은 가장 큰 16자리 수는 1을 빼서 얻는 2527869999999999입니다."],
+    [1,105,"확인학습 77번",0,"수를 1000배 한 뒤 특정 숫자의 값",
+      "다음 숫자를 모두 한 번씩 사용하여 만들 수 있는 가장 큰 자연수를 1000배 했을 때, 숫자 5가 나타내는 값은 얼마입니까?"+digitCards([6,8,3,0,5,2,1,4]),
+      "500000000","가장 큰 수는 숫자를 큰 순서로 놓은 86543210입니다. 1000배 하면 86543210000이 되고, 이때 5는 억의 자리에서 500000000을 나타냅니다."],
+    [1,105,"확인학습 78번",0,"두 수의 배수에서 특정 자리 숫자의 값 비교",
+      "숫자 5, 2, 1, 0, 7, 9를 한 번씩 사용해 만드는 가장 작은 여섯 자리 수를 ㉠, 가장 큰 수를 ㉡이라 합니다. ㉠을 10000배 한 수에서 숫자 2가 나타내는 값은 ㉡을 100배 한 수에서 숫자 2가 나타내는 값의 몇 배입니까?"+digitCards([5,2,1,0,7,9]),
+      "1000배","㉠=102579, ㉡=975210입니다. ㉠×10000=1025790000에서 숫자 2의 값은 20000000이고, ㉡×100=97521000에서 숫자 2의 값은 20000입니다. 20000000÷20000=1000입니다."],
+    [1,105,"확인학습 79번",0,"카드 차이를 이용해 가장 큰 수 구하기",
+      "서로 다른 숫자 카드를 각각 두 번 사용해 만든 8자리 자연수 중 가장 큰 수와 가장 작은 수의 차가 89317701입니다. 다음 카드의 ?에 들어갈 숫자를 찾아 가장 큰 수를 구하세요."+digitCards([0,3,9,"?"]),
+      "?=1, 가장 큰 수 99331100","?가 1일 때 카드 0, 1, 3, 9를 두 번씩 사용합니다. 가장 큰 수는 99331100, 가장 작은 수는 10013399이고 차는 89317701입니다. 다른 숫자를 넣으면 이 차가 되지 않으므로 ?=1이고 가장 큰 수는 99331100입니다."],
+    [2,18,"예제 1-1",0,"각도기 눈금으로 각의 크기를 재고 135도 작도하기",
+      "각도기를 사용해 각에서 작은 쪽의 크기를 구하고, 주어진 각을 선분의 끝점에서 그려 보세요."+ilpumExampleAngleSource(),
+      "(1) 약 55° (2) 정답 그림 참고","(1) 각도기의 중심을 꼭짓점에 맞추고 한 변을 0° 눈금에 맞추어 다른 변이 가리키는 눈금을 읽으면 약 55°입니다. 그림은 재는 방식에 따라 1~2° 정도 차이가 날 수 있습니다. (2) 선분의 한 끝점을 꼭짓점으로 잡고 기준 변에서 135°가 되는 방향으로 다른 변을 그립니다. 예시 그림은 기준 선분의 오른쪽 방향에서 반시계 방향으로 135°를 만든 것입니다.",{answerVisual:ilpumExampleAngleAnswer()}],
+    [2,18,"예제 1-2",0,"직선 위 네 반직선이 만드는 180도 미만 각의 개수",
+      "선분 ㄱㄴ 위의 한 점 ㄷ에서 네 선분 ㄷㄹ, ㄷㅁ, ㄷㅂ, ㄷㅅ을 그었습니다. 그림에서 180°보다 작은 각은 모두 몇 개인가요?"+ilpumExampleRayDiagram(),
+      "14개","ㄷ에서 뻗은 반직선은 ㄱ, ㄹ, ㅁ, ㄴ, ㅂ, ㅅ의 6개입니다. 반직선 두 개를 고르는 경우는 6×5÷2=15쌍입니다. 이 가운데 ㄱㄷㄴ이 이루는 한 각만 180°이고, 나머지 14쌍은 모두 180°보다 작습니다. 따라서 답은 14개입니다."],
+    [2,20,"개념탐구 2",0,"같은 크기로 나눈 평각에서 예각과 둔각의 개수",
+      "오른쪽 그림은 직선을 크기가 같은 10개의 각으로 나눈 것입니다. 그림에서 찾을 수 있는 예각과 둔각은 각각 몇 개인가요?"+ilpumU2RayFan([180,162,144,126,108,90,72,54,36,18,0]),
+      "예각 34개, 둔각 14개","평각 180°를 10등분했으므로 한 칸은 18°입니다. 두 반직선을 골랐을 때 사이가 1~4칸이면 예각이고, 경우의 수는 10+9+8+7=34개입니다. 6~9칸이면 둔각이고, 경우의 수는 5+4+3+2=14개입니다. 5칸은 직각이며 10칸은 평각이므로 세지 않습니다."],
+    [2,20,"예제 2-1",0,"5등분한 각에서 예각의 개수와 같은 크기의 각",
+      "오른쪽 그림은 각 ㄱㅇㅂ을 5등분한 것입니다. 그림에서 찾을 수 있는 예각의 개수를 구하고, 각 ㄱㅇㄹ과 크기가 같은 각을 모두 찾아 쓰세요."+ilpumU2RayFan([52,40,28,16,4,-8],["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ","ㅂ"],{baseline:false}),
+      "예각 15개; 각 ㄴㅇㅁ, 각 ㄷㅇㅂ","각 ㄱㅇㅂ은 예각이고 그 안의 모든 작은 각도 예각입니다. 6개의 반직선 중 2개를 고르는 수는 6×5÷2=15이므로 예각은 15개입니다. ㄱ에서 ㄹ까지는 세 칸입니다. 같은 세 칸을 이루는 다른 각은 ㄴㅇㅁ과 ㄷㅇㅂ입니다."],
+    [2,20,"예제 2-2",0,"그림에서 예각과 둔각 수의 차",
+      "오른쪽 그림에서 찾을 수 있는 예각의 수와 둔각의 수의 차를 구하세요. (단, 어떤 각도 직각이 아닙니다.)"+ilpumU2RayFan([180,160,125,102,54,20,0]),
+      "4개","그림의 반직선은 7개이며 두 반직선을 고르는 쌍은 21개입니다. 양 끝 반직선이 이루는 평각 한 쌍을 빼면 20개의 각이 남습니다. 방향을 비교해 세면 예각은 12개, 둔각은 8개입니다. 차는 12−8=4개입니다."],
+    [2,20,"예제 2-3",0,"직각 안팎의 반직선으로 만들 수 있는 둔각의 개수",
+      "오른쪽 그림에서 찾을 수 있는 크고 작은 둔각은 모두 몇 개인가요?"+ilpumU2RayFan([180,170,147,90,49,20,0],[],{rightPair:[3,6]}),
+      "8개","그림의 반직선은 수평선의 두 방향, 수직선, 왼쪽 두 사선, 오른쪽 두 사선으로 모두 7개입니다. 두 반직선씩 짝지어 작은 쪽 각의 크기를 살펴 90°보다 크고 180°보다 작은 경우를 세면 8개입니다. 표시된 직각과 그 맞은편의 직각은 둔각에서 제외합니다."],
+    [2,20,"예제 2-4",0,"도형 안에 만들어진 예각과 둔각의 개수",
+      "다음 그림에서 찾을 수 있는 크고 작은 예각과 둔각은 각각 몇 개인가요?"+ilpumU2Example24Figure(),
+      "예각 16개, 둔각 13개","각이 생기는 꼭짓점과 교점을 나누어 셉니다. 바깥 왼쪽 아래·오른쪽 아래 꼭짓점, 위쪽 왼쪽 꼭짓점, 왼쪽 변과 가로선의 교점, 사선과 가로선의 교점, 안쪽 아래 꼭짓점과 오른쪽 부채꼴의 시작점, 오른쪽 위 꼭짓점과 오른쪽 변의 교점을 빠짐없이 봅니다. 각 점에서 만나는 두 반직선씩 짝지어 180°보다 작은 각을 분류하면 예각 16개, 둔각 13개입니다."],
+    [2,19,"Mission 1",18,"각도기에서 두 각의 크기 읽기",
+      "다음 그림에서 각 ㄴㅇㄷ과 각 ㄷㅇㄹ의 크기는 각각 몇 도인가요?"+ilpumMissionProtractor(),
+      "30°, 60°","각도기의 중심 ㅇ과 각의 꼭짓점을 맞추고 기준선의 눈금을 읽습니다. ㄴ에서 ㄷ까지는 3칸이므로 30°, ㄷ에서 ㄹ까지는 6칸이므로 60°입니다."],
+    [2,19,"Mission 2",18,"주어진 각과 같은 크기의 각 작도하기",
+      "왼쪽 각의 크기를 재어 오른쪽에 똑같은 크기의 각 ㄱㄴㄷ을 그려 보세요."+ilpumMissionCopyAngle(),
+      "100° (작도 그림 예시)","왼쪽 각의 두 변 사이 크기는 약 100°입니다. 오른쪽에 주어진 선분을 각 ㄱㄴ의 한 변으로 두고, 각도기의 중심을 ㄴ에 맞춘 뒤 100° 눈금에 ㄷ을 표시해 다른 변을 그립니다. 답지는 100°를 기준으로 합니다.",{answerVisual:ilpumMissionCopyAngle(true)}],
+    [2,19,"Mission 4",18,"각의 개수가 가장 많은 도형 찾기",
+      "다음 중 각의 개수가 가장 많은 도형을 찾아보세요."+ilpumMissionFourShapes(),
+      "⑤","①·②·④의 둥근 부분은 꼭짓점이 아니며, 꺾이는 곳의 개수만 셉니다. ③은 네 각, ⑤는 여덟 각이므로 ⑤의 각의 개수가 가장 많습니다."],
+    [2,19,"Mission 5",18,"같은 크기로 나눈 평각에서 각도 구하기",
+      "다음 그림은 180°를 똑같은 크기의 다섯 각으로 나눈 것입니다. 각 ㄴㅇㅂ의 크기를 구하세요."+angleFan([180,144,108,72,36,0],["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ","ㅂ"]),
+      "144°","평각 180°를 다섯 등분하면 한 부분은 180°÷5=36°입니다. ㄴㅇㅂ는 네 부분이므로 36°×4=144°입니다."],
+    [2,19,"Mission 7",18,"삼각형 안에 생기는 180도 미만 각의 개수",
+      "삼각형 ㄱㄴㄷ 안에 180°보다 작은 각은 모두 몇 개 있나요?"+ilpumMissionTriangleAngles(),
+      "28개","ㄱ·ㄴ·ㄷ의 세 꼭짓점에는 각각 반직선 4개가 모여 6개씩 각을 만듭니다. 내부의 두 꼭짓점에는 각각 반직선 3개가 모여 3개씩 만듭니다. 내부 교차점에는 두 직선이 만나 180° 미만 각 4개가 생깁니다. 따라서 6×3+3×2+4=28개입니다."],
+    [2,19,"Mission 8",18,"여러 선분의 교점에서 180도 미만 각의 개수",
+      "다음 그림에서 180°보다 작은 각은 모두 몇 개인지 구하세요?"+ilpumMissionEightAngles(),
+      "32개","세 선이 한 점에서 만나는 곳은 반직선 6개에서 15쌍을 고르고, 그중 서로 반대인 직선 3쌍(180°)을 빼 12개입니다. 다른 한 교점에는 반직선 5개가 모여 10쌍이며, 두 직선이 만드는 180°인 반대 방향 쌍 2개를 빼 8개입니다. 나머지 세 교점은 두 직선이 만나는 곳이므로 각각 4개씩, 12개입니다. 모두 12+8+12=32개입니다."],
+    [2,106,"확인학습 5번",0,"각의 크기 관계에서 옳지 않은 문장 고르기",
+      "다음 중 옳지 않은 것을 모두 고르세요."+rows("① 예각+예각+예각+둔각 > 180°", "② 둔각−직각=예각", "③ 둔각의 2배는 직각의 3배보다 크다.", "④ 예각을 100배 한 각은 직각보다 크다.", "⑤ 예각+예각=둔각"),
+      "①, ③, ⑤","① 세 예각이 아주 작으면 둔각과 더해도 180°보다 작을 수 있습니다. ③ 둔각이 135°보다 작으면 두 배가 270°보다 작습니다. ⑤ 두 예각의 합은 예각일 수도 있으므로 항상 둔각이라고 할 수 없습니다. ②는 둔각에서 직각을 빼면 예각이고, ④는 1°보다 큰 예각을 100배 하면 90°보다 큽니다."],
+    [2,106,"확인학습 6번",0,"여러 반직선으로 만들 수 있는 예각의 수",
+      "다음 그림에서 직각보다 작은 각은 모두 몇 개입니까?"+angleRaysFigure(),
+      "9개","O에서 뻗은 다섯 반직선 중 두 개씩 고르면 각은 10개입니다. ㄱ·ㄴ·ㄷ·ㄹ끼리 만드는 6개와 ㄴ·ㄷ·ㄹ과 ㅁ이 만드는 3개는 예각입니다. ㄱ과 ㅁ이 만드는 각은 직각보다 크므로 예각은 모두 6+3=9개입니다."],
+    [2,106,"확인학습 7번",0,"사각형과 대각선에서 찾는 작은 각의 수",
+      "다음 도형에서 찾을 수 있는 180°보다 작은 각은 모두 몇 개입니까?"+diagonalPolygonFigure(),
+      "8개","대각선이 그어진 두 꼭짓점에서는 각각 세 개의 반직선이 만나 세 각씩, 나머지 두 꼭짓점에서는 두 반직선이 만나 한 각씩 찾을 수 있습니다. 모두 3+3+1+1=8개이고 각각 180°보다 작습니다."],
+    [2,106,"확인학습 8번",0,"점판에 예각과 둔각 그리기",
+      "다음 점판 위에 직각보다 작은 각과 큰 각을 각각 한 개씩 그려 보세요."+dotGridFigure(),
+      "그림 예시 참고","점판에서 한 점을 꼭짓점으로 정하고, 한 변을 수평으로 그은 뒤 다른 변을 그립니다. 예시는 45°인 예각과 135°인 둔각입니다.",{answerVisual:dotGridFigure(true)}],
+    [2,107,"확인학습 10번",0,"세 예각의 합으로 만들 수 있는 각의 종류",
+      "예각 세 개의 합이 될 수 있는 것을 모두 고르세요."+rows("① 예각", "② 직각", "③ 둔각", "④ 평각", "⑤ 직각의 3배"),
+      "①, ②, ③, ④","예각 세 개의 합은 270°보다 작으므로 직각의 3배인 270°는 될 수 없습니다. 30°+30°+30°=90°로 직각, 60°+60°+60°=180°로 평각을 만들 수 있습니다. 예를 들어 20°씩 더하면 예각, 50°씩 더하면 둔각이므로 ①부터 ④까지 가능합니다."],
+    [2,107,"확인학습 11번",0,"같은 크기로 나눈 직각의 일부 각도",
+      "다음 그림은 직각을 똑같은 크기로 나눈 것입니다. 각 ㄴㅅㅁ의 크기는 몇 도입니까?"+rightAnglePartitionFigure(["ㅂ","ㅁ","ㄹ","ㄷ","ㄴ","ㄱ"]),
+      "54°","직각 90°를 다섯 부분으로 똑같이 나누었으므로 한 부분은 90°÷5=18°입니다. ㄴ과 ㅁ 사이에는 세 부분이 있으므로 18°×3=54°입니다."],
+    [2,107,"확인학습 12번",0,"관람차에서 두 칸이 이루는 작은 각",
+      "관람차에서 서로 이웃하는 두 관람차가 이루는 작은 쪽의 각도가 45°입니다. 2번 관람차와 7번 관람차가 이루는 작은 쪽의 각도를 구하세요."+ferrisWheelFigure(),
+      "135°","관람차 칸은 8개이고 서로 이웃한 칸 사이의 각은 45°입니다. 2번과 7번 사이의 작은 쪽에는 세 간격이 있으므로 45°×3=135°입니다."],
+    [2,107,"확인학습 13번",0,"원판을 한 바퀴 도는 데 남은 회전각",
+      "바늘이 중심에 고정된 원판이 한 바퀴 도는 동안 첫 번째에는 110°, 두 번째에는 175°를 돌았습니다. 세 번째에는 몇 도를 돌아야 한 바퀴가 됩니까?"+wheelRotationFigure(),
+      "75°","한 바퀴는 360°입니다. 앞의 두 번 동안 돈 각은 110°+175°=285°이므로 남은 회전각은 360°−285°=75°입니다."],
+    [2,107,"확인학습 16번",0,"같은 크기로 나눈 직각에서 각도 구하기",
+      "다음 그림은 직각을 똑같은 크기의 각 6개로 나눈 것입니다. 각 ㄴㅇㅂ의 크기는 몇 도입니까?"+rightAnglePartitionFigure(["ㅅ","ㅂ","ㅁ","ㄹ","ㄷ","ㄴ","ㄱ"]),
+      "60°","직각 90°를 여섯 부분으로 나누었으므로 한 부분은 90°÷6=15°입니다. ㄴ에서 ㅂ까지 네 부분이므로 15°×4=60°입니다."],
+    [2,107,"확인학습 9번",0,"각 12개를 예각·직각·둔각으로 분류하기",
+      "다음 보기에서 직각, 예각, 둔각을 골라 각각 번호로 답하세요."+angleClassificationFigure(),
+      "직각: ③, ⑥, ⑩; 예각: ①, ②, ⑤, ⑧, ⑪, ⑫; 둔각: ④, ⑦, ⑨","각을 표시한 두 변 사이의 작은 각을 분류합니다. 90°보다 작은 예각은 ①, ②, ⑤, ⑧, ⑪, ⑫이고, 직각은 ③, ⑥, ⑩입니다. 90°보다 크고 180°보다 작은 둔각은 ④, ⑦, ⑨입니다."],
+    [2,107,"확인학습 14번",0,"같은 크기로 나눈 평각에서 각의 배수 비교하기",
+      "다음 그림은 180°를 똑같은 크기로 나눈 것입니다. 각 ㄷㅇㅊ의 크기는 각 ㄴㅇㄹ의 크기의 몇 배입니까?"+semicircleRaysFigure(),
+      "3배","반원은 왼쪽 끝 ㄱ부터 오른쪽 끝 ㅋ까지 아홉 구간으로 나뉘므로 한 구간은 180°÷9=20°입니다. ㄷㅇㅊ는 여섯 구간으로 120°, ㄴㅇㄹ은 두 구간으로 40°입니다. 120°÷40°=3이므로 3배입니다."],
+    [2,107,"확인학습 15번",0,"삼각형에서 가장 작은 내각 재기",
+      "다음 도형에서 각도기를 사용해 내각의 크기를 재었을 때, 가장 작은 각의 크기는 몇 도입니까?"+measuredTriangleFigure(),
+      "약 36°","세 꼭짓점에서 각도기로 재면 왼쪽 아래 각은 약 36°, 윗각은 약 87°, 오른쪽 각은 약 57°입니다. 가장 작은 각은 왼쪽 아래의 약 36°입니다."],
+    [2,108,"확인학습 17번",0,"오각형에서 둔각의 개수",
+      "도형에서 찾을 수 있는 둔각은 모두 몇 개입니까?"+obtusePentagon(),
+      "3개","오각형의 두 밑각은 예각이고, 위쪽 양옆의 각과 맨 위의 각은 90°보다 크고 180°보다 작습니다. 따라서 둔각은 3개입니다."],
+    [2,108,"확인학습 18번",0,"여러 반직선으로 만들 수 있는 예각의 수",
+      "오른쪽 그림에서 찾을 수 있는 크고 작은 예각은 모두 몇 개입니까?"+angleFan([180,150,110,60,30,0],["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ","ㅂ"],{rightPair:[1,3]}),
+      "8개","그림의 반직선 방향은 왼쪽부터 180°, 150°, 110°, 60°, 30°, 0°입니다. 두 반직선을 골라 만드는 각 중 예각은 이웃한 다섯 쌍과 두 칸 떨어진 쌍 세 개(70°, 80°, 60°)로 모두 8개입니다. 150°와 60° 사이의 90°는 세지 않습니다."],
+    [2,108,"확인학습 19번",0,"같은 크기로 나눈 평각에서 예각과 둔각 수의 차",
+      "오른쪽 그림에서 표시한 각의 크기는 모두 같습니다. 찾을 수 있는 예각 개수와 둔각 개수의 차를 구하세요."+angleFan([180,150,120,90,60,30,0],["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ","ㅂ","ㅅ"],{equalParts:true}),
+      "6개","평각 180°를 여섯 등분했으므로 한 칸은 30°입니다. 예각은 한 칸 또는 두 칸인 9개(6+5), 둔각은 네 칸 또는 다섯 칸인 3개(2+1)입니다. 차는 9−3=6개입니다."],
+    [2,108,"확인학습 20번",0,"직각을 여러 부분으로 나눈 그림에서 예각의 수",
+      "각 ㄱㅅㅂ의 크기가 90°일 때, 오른쪽 그림에서 찾을 수 있는 예각은 모두 몇 개입니까?"+measuredAngleFan(),
+      "14개","직각을 이루는 여섯 반직선에서 두 개씩 고르면 15개의 각이 생깁니다. 양 끝 반직선이 이루는 전체 각 하나는 90°이고, 그 밖의 모든 쌍은 90°보다 작습니다. 따라서 예각은 15−1=14개입니다."],
+    [2,108,"확인학습 21번",0,"원 위의 점과 중심으로 만드는 둔각의 수",
+      "원 위에 일정한 간격으로 점이 8개 있습니다. 원 위의 두 점과 원의 중심 O를 각의 꼭짓점으로 하여 각을 만들 때, 만들 수 있는 각 중 둔각은 모두 몇 개입니까?"+equallySpacedCircle(),
+      "8개","점 사이 한 간격의 중심각은 360°÷8=45°입니다. 작은 쪽 중심각이 둔각인 두 점은 원을 따라 세 칸 떨어진 쌍이며, 각 쌍이 만드는 각은 135°입니다. 시작점을 8곳으로 세면 서로 다른 쌍이 8개이므로 답은 8개입니다."],
+    [2,108,"확인학습 22번",0,"여러 직선의 교점에서 예각과 둔각 수 비교",
+      "그림과 같이 직선 8개를 그렸습니다. 그림에서 찾을 수 있는 예각의 개수는 둔각의 개수보다 몇 개 더 많은가요? 표시된 각 외에는 직각이 아닙니다."+eightLineNetwork(),
+      "0개","두 직선이 만나면 마주 보는 각은 크기가 같습니다. 한 쌍이 예각이면 마주 보는 예각이 하나 더 있고, 둔각도 같은 방식으로 두 개가 생깁니다. 표시된 직각 교점에서는 예각과 둔각이 모두 생기지 않습니다. 따라서 전체 예각 수와 둔각 수는 같아 차는 0개입니다."] ,
+    [2,108,"확인학습 23번",0,"평각을 같은 크기로 나눈 그림에서 예각·둔각 수",
+      "다음 그림은 직선을 크기가 같은 5개의 각으로 나눈 것입니다. 이 그림에서 찾을 수 있는 크고 작은 예각과 둔각의 개수는 각각 몇 개입니까?"+angleFan([180,144,108,72,36,0],["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ","ㅂ"]),
+      "예각 9개, 둔각 3개","평각 180°를 다섯 등분하면 한 칸은 36°입니다. 예각은 한 칸 또는 두 칸인 9개(5+4)이고, 둔각은 세 칸 또는 네 칸인 3개(2+1)입니다."]
   ];
 
   window.HSE_ILPUM_41_ADDITIONAL = examples.map(([unit,page,label,keyPage,name,prompt,answer,solution,details]) =>

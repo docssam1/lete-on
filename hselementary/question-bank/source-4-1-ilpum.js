@@ -95,23 +95,54 @@
     const subunitTypes = groups.map(([groupName, items]) => [groupName, items.map(item => buildType(id, item))]);
     const practiceTypes = fixed.filter(item => item.unit === number && !item.label).map(item =>
       buildFixedType(typeSource(id, item.page, `확인학습 ${item.number}번`, item.abilityPage, `확인학습 ${item.abilityNumber}번`, item.keyPage, "ilpum"), item));
-    const supplemental = additional.filter(item => item.unit === number).map(item =>
+    const supplemental = additional.filter(item => item.unit === number)
+      .sort((a, b) => a.page - b.page || a.label.localeCompare(b.label, "ko", { numeric: true }))
+      .map(item =>
       buildFixedType(typeSource(id, item.page, item.label, item.abilityPage, item.abilityLabel, item.keyPage, "ilpum"), item, true));
-    const practiceGroup = subunitTypes.find(([groupName]) => groupName === "확인학습");
-    const additionalPractice = [...practiceTypes, ...supplemental.filter(type => type.sourceSection === "practice")];
-    if (additionalPractice.length) {
-      if (!practiceGroup) subunitTypes.push(["확인학습", additionalPractice]);
-      const practice = practiceGroup ? practiceGroup[1] : additionalPractice;
-      if (practiceGroup) practice.push(...additionalPractice);
-      practice.sort((a, b) => a.sourcePrintedPage - b.sourcePrintedPage
-        || parseInt(a.sourceItemLabel.split(" ")[1], 10) - parseInt(b.sourceItemLabel.split(" ")[1], 10));
+    const allTypes = [
+      ...subunitTypes.flatMap(([, types]) => types),
+      ...practiceTypes,
+      ...supplemental
+    ];
+    const orderedSections = [];
+    const compareItemNumber = (a, b) => a.sourceItemLabel.localeCompare(b.sourceItemLabel, "ko", { numeric: true });
+    const missions = allTypes.filter(type => type.sourceSection === "mission").sort(compareItemNumber);
+    const firstMission = missions.filter(type => Number(type.sourceItemLabel.match(/\d+/u)?.[0]) === 1);
+    const hasLessonOneStart = allTypes.some(type =>
+      (type.sourceSection === "exploration" && Number(type.sourceItemLabel.match(/\d+/u)?.[0]) === 1)
+      || (type.sourceSection === "example" && /^예제 1-1$/u.test(type.sourceItemLabel)));
+    const missionOneFirst = firstMission.length > 0 && !hasLessonOneStart;
+    if (missionOneFirst) orderedSections.push(["Mission 1", firstMission]);
+    const lessonNumbers = [...new Set(allTypes
+      .filter(type => type.sourceSection === "exploration" || type.sourceSection === "example")
+      .map(type => Number(type.sourceItemLabel.match(/\d+/u)?.[0]))
+      .filter(Number.isFinite))].sort((a, b) => a - b);
+    for (const lessonNumber of lessonNumbers) {
+      const concepts = allTypes.filter(type => type.sourceSection === "exploration"
+        && Number(type.sourceItemLabel.match(/\d+/u)?.[0]) === lessonNumber)
+        .sort(compareItemNumber);
+      const examples = allTypes.filter(type => type.sourceSection === "example"
+        && Number(type.sourceItemLabel.match(/\d+/u)?.[0]) === lessonNumber)
+        .sort(compareItemNumber);
+      const exampleRange = examples.length
+        ? `${examples[0].sourceItemLabel}${examples.length > 1 ? `~${examples[examples.length - 1].sourceItemLabel.replace(/^예제\s*/u, "")}` : ""}`
+        : "";
+      const sectionLabel = concepts.length
+        ? `개념탐구 ${lessonNumber}${exampleRange ? ` · ${exampleRange}` : ""}`
+        : exampleRange;
+      orderedSections.push([sectionLabel, [...concepts, ...examples]]);
     }
-    const extraMain = supplemental.filter(type => type.sourceSection !== "practice");
-    if (extraMain.length) subunitTypes.push(["본책 추가 문항", extraMain]);
+    const remainingMissions = missions.filter(type => !missionOneFirst || Number(type.sourceItemLabel.match(/\d+/u)?.[0]) !== 1);
+    if (remainingMissions.length) orderedSections.push(["Mission", remainingMissions]);
+    const practiceTypesInSource = allTypes.filter(type => type.sourceSection === "practice").sort(compareItemNumber);
+    if (practiceTypesInSource.length) orderedSections.push(["확인학습", practiceTypesInSource]);
+    const otherTypes = allTypes.filter(type => !["exploration", "example", "mission", "practice"].includes(type.sourceSection))
+      .sort((a, b) => a.sourceItemLabel.localeCompare(b.sourceItemLabel, "ko", { numeric: true }));
+    if (otherTypes.length) orderedSections.push(["추가 문항", otherTypes]);
 
     return {
       id, number, name, book: "ilpum",
-      subunits: subunitTypes.map(([groupName, types], index) => ({
+      subunits: orderedSections.map(([groupName, types], index) => ({
         id: `${id}-s${index + 1}`,
         number: index + 1,
         name: groupName,
