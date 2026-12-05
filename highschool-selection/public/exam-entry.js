@@ -11,9 +11,22 @@
  const errors={login_failed:'이름과 승인번호를 확인해 주세요.',try_later:'로그인 시도가 많습니다. 15분 후 다시 입장해 주세요.',login_required:'입장 시간이 지났습니다. 다시 로그인해 주세요.',exam_not_approved:'이 시험의 응시 승인이 필요합니다.',admin_required:'선생님 계정을 확인해 주세요.',storage_unavailable:'저장하지 못했습니다. 잠시 후 다시 시도해 주세요.',exam_version_changed:'시험지가 변경되었습니다. 시험 목록에서 다시 열어 주세요.',response_invalid:'O/X 표시를 확인해 주세요.',self_check_required:'화면을 새로고침한 뒤 O/X로 표시해 주세요.'};
  const message=text=>{$('message').textContent=text||'';};
  function show(id,{record=true,replace=false}={}){if(document.body.dataset.view==='exam-view'&&id!=='exam-view')rememberReading();for(const v of ['login-view','library-view','exam-view','report-view','admin-view'])$(v).hidden=v!==id;document.body.dataset.view=id;$('logout').hidden=id==='login-view';message('');if(id!=='exam-view')clearTimeout(refreshTimer);window.scrollTo({top:0,behavior:'instant'});const heading=$(id).querySelector('h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}if(record)recordRoute(id,replace);}
+ const transferEndpoint=BASE+'/functions/v1/highselect-pages-dpm22-r31116-a';
+ const isNewTransfer=id=>/^dp-11-[as]-transfer-(?:r04|final)$/.test(id||'');
+ const hasNewTransfers=(globalThis.HIGHSELECT_AVAILABLE_MOCKS||[]).some(e=>isNewTransfer(e.id));
  async function api(action,{method='GET',body,query={},teacher=false}={}){
-  const q=new URLSearchParams({action,...query}),headers={apikey:KEY};if(teacher?staff:token)headers.Authorization='Bearer '+(teacher?staff:token);if(body)headers['Content-Type']='application/json';
-  const response=await fetch(ENDPOINT+'?'+q,{method,headers,body:body?JSON.stringify(body):undefined,cache:'no-store'});const data=await response.json();if(!response.ok)throw Object.assign(new Error(errors[data.error]||'연결하지 못했습니다. 잠시 후 다시 시도해 주세요.'),{code:data.error});return data;
+  const request=async(endpoint,route=action,signal)=>{
+   const q=new URLSearchParams({action:route,...query}),headers={apikey:KEY};if(teacher?staff:token)headers.Authorization='Bearer '+(teacher?staff:token);if(body)headers['Content-Type']='application/json';
+   const response=await fetch(endpoint+'?'+q,{method,headers,body:body?JSON.stringify(body):undefined,cache:'no-store',signal});const data=await response.json();if(!response.ok)throw Object.assign(new Error(errors[data.error]||'연결하지 못했습니다. 잠시 후 다시 시도해 주세요.'),{code:data.error,status:response.status});return data;
+  };
+  if(isNewTransfer(query.exam)||(action==='admin-grant'&&body?.exams?.some(isNewTransfer)))return request(transferEndpoint);
+  if(hasNewTransfers&&(action==='exams'||action==='admin-list')){
+   const [primary,additional]=await Promise.all([request(ENDPOINT),request(transferEndpoint,action==='admin-list'?'status':action,AbortSignal.timeout(5000)).catch(()=>null)]);
+   if(!Array.isArray(additional?.exams))return primary;
+   const existing=new Set(primary.exams.map(e=>e.id));
+   return {...primary,exams:[...primary.exams,...additional.exams.filter(e=>isNewTransfer(e.id)&&!existing.has(e.id))]};
+  }
+  return request(ENDPOINT);
  }
  function run(fn){return async event=>{event?.preventDefault();const button=event?.submitter||(event?.type==='click'?event.target.closest?.('button'):null);try{if(button){button.disabled=true;button.setAttribute('aria-busy','true');}message('');await fn(event);}catch(error){if(error.code==='login_required')logout(false);if(error.code==='exam_version_changed')versionChanged();message(error.message||'연결을 확인해 주세요.');if($('save-confirm').open)$('save-error').textContent=error.message;}finally{if(button){button.disabled=(!versionValid&&['submit-responses','confirm-save'].includes(button.id))||($('exam-view').getAttribute('aria-busy')==='true'&&['view-paper','view-answers','view-analysis'].includes(button.id));button.removeAttribute('aria-busy');}}};}
  function logout(server=true){if(server&&token)api('logout',{method:'POST'}).catch(()=>{});token='';staff='';sessionStorage.removeItem('highselectExamToken');sessionStorage.removeItem('highselectExamStaff');for(const key of Object.keys(sessionStorage))if(key.startsWith('highselectDraft:')||key.startsWith('highselectReading:'))sessionStorage.removeItem(key);requestedExam=(document.body.dataset.view==='report-view'&&reportExamId)||current?.exam?.id||requestedExam||new URLSearchParams(location.search).get('exam');current=null;reportExamId='';reportAttemptId='';savedMarks.clear();mountedVersion='';documentRequest++;examRequest++;pageGeneration++;pagePositions={};$('paper-pages').replaceChildren();$('response-fields').replaceChildren();$('report-content').replaceChildren();$('exam-list').replaceChildren();$('past-results').replaceChildren();$('save-confirm').close();if(requestedExam){const url=new URL(location.href);url.searchParams.set('exam',requestedExam);history.replaceState(null,'',url.pathname+url.search);}show('login-view',{replace:true});document.title='모의고사 | LETE-ON';renderEntrySelection();}

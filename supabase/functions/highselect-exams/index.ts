@@ -23,6 +23,20 @@ function checked(result:any){if(result.error)fail('storage_unavailable',503);ret
 async function session(hash:string){const s=checked(await db.from('highselect_sessions').select('student_id,expires_at').eq('token_hash',hash).maybeSingle());if(!s||Date.parse(s.expires_at)<=Date.now())fail('login_required',401);const student=checked(await db.from('highselect_students').select('id,name,active,exam_grants,expires_at').eq('id',s.student_id).maybeSingle());if(!student?.active||Date.parse(student.expires_at)<=Date.now())fail('login_required',401);return student;}
 async function student(req:Request){const token=req.headers.get('authorization')?.replace(/^Bearer /,'')||'';if(!/^[a-f0-9]{64}$/.test(token))fail('login_required',401);return {account:await session(await digest(token)),hash:await digest(token)};}
 async function admin(req:Request){const token=req.headers.get('authorization')?.replace(/^Bearer /,'')||'';const {data,error}=await db.auth.getUser(token);if(error||!data.user||data.user.is_anonymous)fail('admin_required',403);const role=data.user.app_metadata?.role||data.user.app_metadata?.gfield_role;if(!['admin','teacher'].includes(role))fail('admin_required',403);const account=checked(await db.from('hs_accounts').select('role,active').eq('user_id',data.user.id).maybeSingle());if(!account?.active||!['admin','teacher'].includes(account.role))fail('admin_required',403);return data.user.id;}
+// The rollout bank leaves the primary function in place and can issue a single code
+// for a mix of its editions and editions served by the primary catalog.
+async function grantable(grants:unknown[]) {
+ const others=grants.filter(id=>!bank.exams.some(e=>e.id===id));
+ if(!others.length)return true;
+ if(!(bank as {includePrimaryGrants?:boolean}).includePrimaryGrants||others.some(id=>typeof id!=='string'))return false;
+ const base=(Deno.env.get('SUPABASE_URL')||'').replace(/\/$/,'');
+ const response=await fetch(base+'/functions/v1/highselect-exams?action=status',{signal:AbortSignal.timeout(5000)});
+ if(!response.ok)fail('storage_unavailable',503);
+ const catalog=await response.json();
+ if(!Array.isArray(catalog.exams))fail('storage_unavailable',503);
+ const ids=new Set(catalog.exams.map((e:{id:string})=>e.id));
+ return others.every(id=>ids.has(id));
+}
 function exam(id:string){const e=bank.exams.find((x:any)=>x.id===id);if(!e)fail('exam_not_found',404);return e;}
 Deno.serve(async req=>{
  try{
@@ -45,7 +59,7 @@ Deno.serve(async req=>{
   if(action==='admin-list'&&req.method==='GET'){await admin(req);const students=checked(await db.from('highselect_students').select('id,name,active,exam_grants,expires_at,created_at').eq('is_test',false).order('created_at',{ascending:false}).limit(200));return json(req,{exams:bank.exams.map(publicExam),students,referenceMaterials:bank.adminReferences||[]});}
   if(action==='admin-grant'&&req.method==='POST'){
    const by=await admin(req),b=await body(req),name=String(b.name||'').normalize('NFC').trim();
-   const grants=Array.isArray(b.exams)?[...new Set(b.exams)]:[];if(!name||name.length>80||grants.length<1||grants.some(x=>!bank.exams.some(e=>e.id===x)))fail('grant_invalid');
+   const grants=Array.isArray(b.exams)?[...new Set(b.exams)]:[];if(!name||name.length>80||grants.length<1||!await grantable(grants))fail('grant_invalid');
    const expires=Date.parse(String(b.expiresAt));if(!Number.isFinite(expires)||expires<Date.now()||expires>Date.now()+366*86400000)fail('expiry_invalid');
    const code=random().slice(0,12).toUpperCase(),salt=random();
    const row=checked(await db.from('highselect_students').insert({name,code_hash:await codeHash(code,salt),code_salt:salt,exam_grants:grants,expires_at:new Date(expires).toISOString(),created_by:by}).select('id,name,exam_grants,expires_at').single());
