@@ -98,7 +98,7 @@ test('a marked original opens its own no-API tutor, checks a similar problem off
   await modal.locator('#tutor-close').click();assert.equal(await page.locator('#report-metrics').innerText(),grade);assert.match(await page.locator('#tutor-report-progress').innerText(),/24개 중 1개/);
   await page.reload();await page.locator('#paper-tutor-open').click();assert.equal(await modal.locator('[data-number="1"]').getAttribute('data-done'),'true');await page.keyboard.press('Escape');
   await page.locator('#archive-year').selectOption('2025',{force:true});await page.locator('#paper-tutor-open').click();assert.equal(await modal.locator('[data-number="1"]').getAttribute('data-done'),null);await page.keyboard.press('Escape');
-  await page.locator('#archive-year').selectOption('2024',{force:true});assert.equal(await page.locator('#paper-tutor-open').isVisible(),true);
+  await page.locator('#archive-year').selectOption('2024',{force:true});await page.waitForFunction(()=>document.querySelector('#paper-tutor-open')?.hidden===false);assert.equal(await page.locator('#paper-tutor-open').isVisible(),true);
  }finally{await page.close();}
 });
 test('local helper is multilingual, usable on a phone, and locked during a timed paper',async()=>{

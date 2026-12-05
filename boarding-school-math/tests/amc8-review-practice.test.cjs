@@ -1,5 +1,6 @@
 const {test}=require('node:test'), assert=require('node:assert/strict');
 const bank=require('../competition/amc8-review-practice.js');
+const accepts=require('../competition/paper-review-study.js').accepts;
 const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 const oddRuns=sum=>range(1,sum).filter(i=>i%2).flatMap(i=>range(i+2,sum).filter(j=>j%2&&(i+j)*((j-i)/2+1)/2===sum)).length;
 function permutations(seq){return seq.length?seq.flatMap((v,i)=>permutations(seq.filter((_,j)=>j!==i)).map(t=>[v,...t])):[[]];}
@@ -15,4 +16,10 @@ for(const year of [2025,2026])test(year+' has an independently checked practice 
  const expected=independent[year]();for(const q of orig.items){const i=p[q.number];assert.equal(i.answer,expected[q.number-1],'Q'+q.number);
  for(const [lang,v] of Object.entries(i.version)){assert.ok(v.prompt&&v.hint&&v.working);assert.notEqual(v.prompt,v.hint);assert.ok(lang==='en'?/[a-z]/i.test(v.prompt):lang==='ko'?/[가-힣]/.test(v.prompt):/[\u3400-\u9fff]/.test(v.prompt));}}
 });
-test('no unrelated paper or form gets a practice set',()=>{for(const args of [['amc8',2024,''],['amc8',2026,'A'],['aime',2026,''],['amc10',2026,'']])assert.equal(bank.forPaper(...args),null);});
+test('no unrelated paper or form gets a practice set',()=>{for(const args of [['amc8',2017,''],['amc8',2026,'A'],['aime',2026,''],['amc10',2026,'']])assert.equal(bank.forPaper(...args),null);});
+
+for(const year of [2018,2019,2020,2022,2023,2024,2025,2026])test(year+' provides 25 direct three-language practice items for the whole paper',()=>{
+ const set=bank.forPaper('amc8',year,'');assert.ok(set);assert.deepEqual(Object.keys(set).map(Number).sort((a,b)=>a-b),Array.from({length:25},(_,i)=>i+1));
+ const source=require('../competition/paper-solutions/amc8-'+year+'.json');assert.equal(source.items.length,25);
+ for(const q of source.items){const item=set[q.number];assert.equal(accepts(item.answer,item.answer),true,'answer must be gradeable: q'+q.number+' '+item.answer);for(const lang of ['ko','en','zh-Hans']){const v=item?.version?.[lang];assert.ok(v?.prompt?.trim()&&v?.hint?.trim()&&v?.working?.trim(),'q'+q.number+' '+lang);assert.notEqual(v.prompt.trim(),v.working.trim());}}
+});
