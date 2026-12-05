@@ -171,3 +171,21 @@ test('question disclosure and rotation preserve the Q7 drawing and written step'
   await coreInView(d.locator('.tutor-motion[data-stage="2"] svg').first(),{minHeight:95});
   await coreInView(d.locator('.tutor-current-text'));
 });
+
+
+test('all eight AMC 8 years open their own multilingual practice and return to the same written step',async t=>{
+  const p=await pageFor(t);
+  for(const year of [2018,2019,2020,2022,2023,2024,2025,2026])for(const locale of ['ko','en','zh-Hans']){
+    await p.goto(base+'/competition-paper-review.html?grade=7&program=amc8&year='+year+'&locale='+locale+'#amc8-'+year+'-q1',{waitUntil:'domcontentloaded'});
+    const d=p.locator('#paper-tutor[open]'),f=d.locator('#tutor-stage .tutor-figure'),practice=f.locator('[data-action=practice]');
+    await practice.waitFor();
+    const expected=await p.evaluate(([y,l])=>{const item=window.GFIELDAMC8ReviewPractice.forPaper('amc8',y,'')[1];return {prompt:item.version[l].prompt,answer:String(item.answer)}},[year,locale]);
+    assert.equal(await d.locator('.tutor-practice-entry').count(),0,'practice button belongs on its drawing in '+year+' '+locale);
+    await d.locator('[data-action=next]').click();await f.locator('.tutor-motion[data-stage="1"] svg').waitFor();
+    const step=await d.locator('.tutor-current-text[aria-current=step]').innerText();
+    await practice.click();assert.equal(await d.locator('.tutor-prompt').textContent(),expected.prompt);
+    const input=d.locator('.tutor-answer input');await input.fill(expected.answer);await d.locator('.tutor-answer button[type=submit]').click();assert.equal(await input.isDisabled(),true);
+    await d.locator('[data-action=askMode]').click();assert.equal(await f.locator('.tutor-motion').getAttribute('data-stage'),'1');
+    assert.equal(await d.locator('.tutor-current-text[aria-current=step]').innerText(),step,year+' '+locale+' returns to the same step');
+  }
+});
