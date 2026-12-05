@@ -1,7 +1,7 @@
 // Generated from approved public channels. Do not add post bodies or personal data.
 globalThis.HIGHSELECT_ACADEMY_NOTICES = {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-05",
+  "checkedAt": "2026-12-06",
   "policy": {
     "branches": [
       "대치",
@@ -22,90 +22,90 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "academy": "DG",
       "branch": "분당",
       "url": "https://apply.dailystudy.com/parent-seminar/",
-      "checkedAt": "2026-12-05",
+      "checkedAt": "2026-12-06",
       "status": "ok",
-      "lastSuccessAt": "2026-12-05"
+      "lastSuccessAt": "2026-12-06"
     },
     {
       "id": "dg-bundang-tests",
       "academy": "DG",
       "branch": "분당",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=bundang",
-      "checkedAt": "2026-12-05",
+      "checkedAt": "2026-12-06",
       "status": "ok",
-      "lastSuccessAt": "2026-12-05"
+      "lastSuccessAt": "2026-12-06"
     },
     {
       "id": "dg-daechi-seminars",
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/parent-seminar/",
-      "checkedAt": "2026-12-05",
+      "checkedAt": "2026-12-06",
       "status": "ok",
-      "lastSuccessAt": "2026-12-05"
+      "lastSuccessAt": "2026-12-06"
     },
     {
       "id": "dg-daechi-tests",
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=master",
-      "checkedAt": "2026-12-05",
+      "checkedAt": "2026-12-06",
       "status": "ok",
-      "lastSuccessAt": "2026-12-05"
+      "lastSuccessAt": "2026-12-06"
     },
     {
       "id": "dk-blog",
       "academy": "DK",
       "branch": "대치",
       "url": "https://blog.naver.com/dkmath_",
-      "checkedAt": "2026-12-05",
+      "checkedAt": "2026-12-06",
       "status": "ok",
-      "lastSuccessAt": "2026-12-05"
+      "lastSuccessAt": "2026-12-06"
     },
     {
       "id": "dp-blog",
       "academy": "DP",
       "branch": "title",
       "url": "https://blog.naver.com/dpmath",
-      "checkedAt": "2026-12-05",
+      "checkedAt": "2026-12-06",
       "status": "ok",
-      "lastSuccessAt": "2026-12-05"
+      "lastSuccessAt": "2026-12-06"
     },
     {
       "id": "ed-blog",
       "academy": "ED",
       "branch": "대치",
       "url": "https://blog.naver.com/edenmath",
-      "checkedAt": "2026-12-05",
+      "checkedAt": "2026-12-06",
       "status": "ok",
-      "lastSuccessAt": "2026-12-05"
+      "lastSuccessAt": "2026-12-06"
     },
     {
       "id": "sh-blog",
       "academy": "SH",
       "branch": "대치",
       "url": "https://blog.naver.com/sharpedu",
-      "checkedAt": "2026-12-05",
+      "checkedAt": "2026-12-06",
       "status": "ok",
-      "lastSuccessAt": "2026-12-05"
+      "lastSuccessAt": "2026-12-06"
     },
     {
       "id": "sm-blog",
       "academy": "SM",
       "branch": "대치",
       "url": "https://blog.naver.com/won1934",
-      "checkedAt": "2026-12-05",
+      "checkedAt": "2026-12-06",
       "status": "ok",
-      "lastSuccessAt": "2026-12-05"
+      "lastSuccessAt": "2026-12-06"
     },
     {
       "id": "wm-blog",
       "academy": "WM",
       "branch": "대치",
       "url": "https://blog.naver.com/wonmath563",
-      "checkedAt": "2026-12-05",
+      "checkedAt": "2026-12-06",
       "status": "ok",
-      "lastSuccessAt": "2026-12-05"
+      "lastSuccessAt": "2026-12-06"
     }
   ],
   "calendarItems": [
@@ -229,6 +229,23 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "grades": [],
       "scheduleText": "26. 12/23(수) 오후 4:00 ~ 6:40",
       "revision": "cf68376341185fe4"
+    },
+    {
+      "id": "wm-blog-224505581266-대치",
+      "sourceId": "wm-blog",
+      "academy": "WM",
+      "branch": "대치",
+      "category": "test",
+      "title": "[고등/정규반] 27. 1월, '공수2기본' 편입시험 안내",
+      "url": "https://blog.naver.com/wonmath563/224505581266",
+      "publishedAt": "2026-12-06",
+      "eventDate": "2027-01-12",
+      "eventDates": [
+        "2027-01-12"
+      ],
+      "grades": [],
+      "scheduleText": "1/12(화) 오전 11:30~16:00",
+      "revision": "ca0bb9976b048265"
     }
   ],
   "items": [
@@ -359,6 +376,113 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "scheduleText": "2026-12-27 · 13:00 / 15:30"
     },
     {
+      "id": "wm-blog-224505581266-대치",
+      "sourceId": "wm-blog",
+      "academy": "WM",
+      "branch": "대치",
+      "category": "test",
+      "title": "[고등/정규반] 27. 1월, '공수2기본' 편입시험 안내",
+      "url": "https://blog.naver.com/wonmath563/224505581266",
+      "publishedAt": "2026-12-06",
+      "eventDate": "2027-01-12",
+      "eventDates": [
+        "2027-01-12"
+      ],
+      "grades": [],
+      "scheduleText": "1/12(화) 오전 11:30~16:00",
+      "revision": "ca0bb9976b048265"
+    },
+    {
+      "id": "sm-blog-224505554189-대치",
+      "sourceId": "sm-blog",
+      "academy": "SM",
+      "branch": "대치",
+      "category": "admission",
+      "title": "생크(생각이 크는 수학) 27년 1월 개강",
+      "url": "https://blog.naver.com/won1934/224505554189",
+      "publishedAt": "2026-12-06",
+      "eventDate": null,
+      "eventDates": [],
+      "grades": [],
+      "scheduleText": "",
+      "revision": "ef69623938eae7f9"
+    },
+    {
+      "id": "sm-blog-224505558673-대치",
+      "sourceId": "sm-blog",
+      "academy": "SM",
+      "branch": "대치",
+      "category": "admission",
+      "title": "생수S 고등수학 개강(27년 1월)",
+      "url": "https://blog.naver.com/won1934/224505558673",
+      "publishedAt": "2026-12-06",
+      "eventDate": null,
+      "eventDates": [],
+      "grades": [],
+      "scheduleText": "",
+      "revision": "731953bf61601f2f"
+    },
+    {
+      "id": "sm-blog-224505560892-대치",
+      "sourceId": "sm-blog",
+      "academy": "SM",
+      "branch": "대치",
+      "category": "admission",
+      "title": "생수(생각하는 수학) 예비 중1 공통수학1 개강(27년 1월)",
+      "url": "https://blog.naver.com/won1934/224505560892",
+      "publishedAt": "2026-12-06",
+      "eventDate": null,
+      "eventDates": [],
+      "grades": [],
+      "scheduleText": "",
+      "revision": "66a73384e936222f"
+    },
+    {
+      "id": "wm-blog-224505583966-대치",
+      "sourceId": "wm-blog",
+      "academy": "WM",
+      "branch": "대치",
+      "category": "test",
+      "title": "[고등/정규반] 27. 1월, '공수1,2-실력듀얼반' 편입시험",
+      "url": "https://blog.naver.com/wonmath563/224505583966",
+      "publishedAt": "2026-12-06",
+      "eventDate": null,
+      "eventDates": [],
+      "grades": [],
+      "scheduleText": "1/11(월) 오전 11:30 ~ 16:00",
+      "revision": "f38766be308ff892"
+    },
+    {
+      "id": "dp-blog-224490361876-대치",
+      "sourceId": "dp-blog",
+      "academy": "DP",
+      "branch": "대치",
+      "category": "test",
+      "title": "[대치 초등관]1월 개강시간표 안내",
+      "url": "https://blog.naver.com/dpmath/224490361876",
+      "publishedAt": "2026-12-05",
+      "eventDate": null,
+      "eventDates": [],
+      "grades": [],
+      "scheduleText": "",
+      "revision": "4e06b93f05b94b19"
+    },
+    {
+      "id": "dp-blog-224490365184-대치",
+      "sourceId": "dp-blog",
+      "academy": "DP",
+      "branch": "대치",
+      "category": "test",
+      "title": "[대치 제로관]1월 개강시간표 안내",
+      "url": "https://blog.naver.com/dpmath/224490365184",
+      "publishedAt": "2026-12-05",
+      "eventDate": null,
+      "eventDates": [],
+      "grades": [],
+      "scheduleText": "",
+      "revision": "b7da69257d2303a9"
+    },
+    {
       "id": "ed-blog-224494980005-대치",
       "sourceId": "ed-blog",
       "academy": "ED",
@@ -477,21 +601,6 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "grades": [],
       "scheduleText": "",
       "revision": "80010baa07165a1a"
-    },
-    {
-      "id": "sm-blog-224469466415-대치",
-      "sourceId": "sm-blog",
-      "academy": "SM",
-      "branch": "대치",
-      "category": "admission",
-      "title": "생수 초6(예비 중1) 공통수학1 - 12월 개강",
-      "url": "https://blog.naver.com/won1934/224469466415",
-      "publishedAt": "2026-11-08",
-      "eventDate": null,
-      "eventDates": [],
-      "grades": [],
-      "scheduleText": "",
-      "revision": "9e1ced08cd102886"
     },
     {
       "id": "dp-blog-224426268104-대치",
@@ -672,21 +781,6 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "grades": [],
       "scheduleText": "",
       "revision": "74f79cd9193cb08f"
-    },
-    {
-      "id": "sm-blog-224405758064-대치",
-      "sourceId": "sm-blog",
-      "academy": "SM",
-      "branch": "대치",
-      "category": "admission",
-      "title": "생크(생각이 크는 수학) 10월 개강",
-      "url": "https://blog.naver.com/won1934/224405758064",
-      "publishedAt": "2026-09-09",
-      "eventDate": null,
-      "eventDates": [],
-      "grades": [],
-      "scheduleText": "",
-      "revision": "d1c8ed3fc0af47a5"
     },
     {
       "id": "wm-blog-224397883830-대치",
