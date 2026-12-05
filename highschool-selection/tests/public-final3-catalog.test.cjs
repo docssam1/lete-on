@@ -5,12 +5,12 @@ const nav=require("../promo/course-navigation.js");
 const snapshot=require("./fixtures/public57-final3-baseline-v1.json");
 const rows=globalThis.HIGHSELECT_AVAILABLE_MOCKS,root=path.join(__dirname,"..");
 const read=rel=>fs.readFileSync(path.join(root,rel),"utf8");
-const additions=["dg-pre-high1-r04","dg-pre-high1-final","sm-pre-middle-common1-final","dp-11-a-entry-r01","dp-11-s-entry-r01","dp-11-a-transfer-r02","dp-11-s-transfer-r02","dp-11-a-transfer-r03","dp-11-s-transfer-r03","dp-11-a-entry-r02","dp-11-s-entry-r02","dp-11-a-entry-r03","dp-11-s-entry-r03"];
+const additions=["dg-pre-high1-r04","dg-pre-high1-final","sm-pre-middle-common1-final","dp-11-a-entry-r01","dp-11-s-entry-r01","dp-11-a-transfer-r02","dp-11-s-transfer-r02","dp-11-a-transfer-r03","dp-11-s-transfer-r03","dp-11-a-entry-r02","dp-11-s-entry-r02","dp-11-a-entry-r03","dp-11-s-entry-r03","dp-11-a-transfer-r04","dp-11-s-transfer-r04","dp-11-a-transfer-final","dp-11-s-transfer-final"];
 test("all added editions preserve the original 57 rows and their public metadata schema",()=>{
  assert.equal(snapshot.catalog.length,57);
  assert.deepEqual(rows.slice(0,57),snapshot.catalog);
  assert.deepEqual(rows.slice(57).map(x=>x.id),additions);
- assert.deepEqual(rows.map(x=>Object.keys(x).sort()),[...snapshot.catalog.map(x=>Object.keys(x).sort()),...Array(13).fill(Object.keys(snapshot.catalog[0]).sort())]);
+ assert.deepEqual(rows.map(x=>Object.keys(x).sort()),[...snapshot.catalog.map(x=>Object.keys(x).sort()),...Array(additions.length).fill(Object.keys(snapshot.catalog[0]).sort())]);
 });
 test("the locked prior57 snapshot records the former shared HTML cache tag",()=>{
  assert.equal(snapshot.htmlCacheTag,"dg-next3-20261126-v2-329e1630-498e5f09");
