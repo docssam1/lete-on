@@ -23,11 +23,13 @@ async function installApi(page,{compact=false,study}={}){
   const u=new URL(route.request().url());const action=u.searchParams.get('action');
   const json=(body,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
   if(u.pathname.includes('/ui-fixture/')){if(state.failImage){state.failImage=false;return route.fulfill({status:503,body:'fixture image failure'});}const m=u.pathname.match(/(paper|answers|analysis)\/(\d+)/);return route.fulfill({contentType:'image/svg+xml',body:svg(m[1],m[2])});}
-  if(!u.pathname.endsWith(action==='study'?'/highselect-catalog':'/highselect-exams'))throw Error('Unexpected external API');state.requests.push(action);
+  const isTransfer=id=>/^dp-11-[as]-transfer-(?:r04|final)$/.test(id||'');
+  const transfer=u.pathname.endsWith('/highselect-pages-dpm22-r31116-a');
+  if(!transfer&&!u.pathname.endsWith(action==='study'?'/highselect-catalog':'/highselect-exams'))throw Error('Unexpected external API');state.requests.push(action);
   if(action==='login')return json({token:'ui-fixture-session-token'});
   if(action==='logout')return json({ok:true});
   if(state.expired)return json({error:'login_required'},401);
-  if(action==='exams')return json({name:'화면 검수',exams:samples});
+  if(action==='exams')return json({name:'화면 검수',exams:samples.filter(e=>isTransfer(e.id)===transfer)});
   if(action==='attempts')return json({attempts:state.attempts});
   if(action==='attempt')return json({report:state.attempts[0].report});
   if(action==='study'&&study)return json(study(samples,state,u.searchParams));
