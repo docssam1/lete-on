@@ -67,7 +67,7 @@ async function audit(browser, width) {
   assert(allTypes.every(type => type.open && !type.locked && type.results.every(Boolean)));
   const solvedTypes = allTypes.filter(type => type.sourceLocator && !type.addition);
   const additionalTypes = allTypes.filter(type => type.addition);
-  assert.equal(additionalTypes.length, 113);
+  assert.equal(additionalTypes.length, 120);
   assert.equal(solvedTypes.length, 22);
   const expectedPath = process.env.HSE_ILPUM_INDEPENDENT_ANSWERS;
   if (expectedPath) {

@@ -280,7 +280,7 @@
     const selected = isTypeSelected(type);
     const number = type.sourceNumber?.number || String(type.typeNumber || type.number).padStart(2, "0");
     const numberLabel = type.sourceNumber ? type.sourceItemLabel : `유형 ${number}`;
-    const sourcePrefix = type.book === "ilpum" ? `일품 ${escapeHtml(type.sourcePrintedPage)}쪽 ` : type.book === "silryeok" ? "실력 원문 " : "원문 ";
+    const sourcePrefix = type.book === "ilpum" ? "일품 " : type.book === "silryeok" ? "실력 원문 " : "원문 ";
     const sourceLabel = type.creativePractice ? "창작 연습 · " : type.sourceItemLabel ? sourcePrefix + escapeHtml(type.sourceItemLabel) + " · " : "";
     const alternativeHint = !ready && !linked && availableAlternative(type) ? '<span class="tree-alternative-hint">유사문항 있음 · 눌러서 선택</span>' : '';
     return '<div class="tree-type ' + (selected ? "is-selected" : "") + (ready || linked ? "" : " is-pending") + (alternativeHint ? " has-alternative" : "") + '" data-preview-type-id="' + type.id + '" role="button" tabindex="0" aria-label="' + escapeHtml(numberLabel + ' · ' + typeDisplayName(type)) + (alternativeHint ? ' 유사문항 있음' : '') + ' 유형 예시 미리보기" aria-controls="typePreviewPopover" aria-expanded="false">' +
@@ -411,7 +411,7 @@
     const type = typeById.get(typeId);
     if (!type) return;
     const popover = ensurePreviewPopover();
-    const sourcePage = type.sourcePrintedPage !== undefined && type.sourcePrintedPage !== null && type.sourcePrintedPage !== ""
+    const sourcePage = type.book !== "ilpum" && type.sourcePrintedPage !== undefined && type.sourcePrintedPage !== null && type.sourcePrintedPage !== ""
       ? ` · 교재 ${escapeHtml(type.sourcePrintedPage)}쪽`
       : "";
     const source = type.creativePractice
@@ -610,7 +610,7 @@
     // 2026-11-30: 맨 위 설명과 유형 목록 머리표도 고른 교재 이름을 따른다(실력을 골라도 "심화"로 남던 것).
     const bookName = BOOK_NAMES[state.book] || "심화";
     if ($("bankIntro")) $("bankIntro").textContent = state.book === "ilpum"
-      ? "일품 4학년 1학기의 문항을 인쇄 쪽수와 번호로 골라 보세요."
+      ? "일품 문항을 개념탐구, 예제, Mission, 확인학습 순서로 보고 문항 번호로 골라 보세요."
       : `원본 ${bookName} 문제를 한 문제 한 유형으로 나누고, 학년·학기와 단원에 맞춰 정리했습니다.`;
     if ($("treeStandard")) $("treeStandard").textContent = `${bookName} 문제은행`;
   }
