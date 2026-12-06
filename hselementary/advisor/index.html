@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f7f7f7">
   <title>HS 어드바이저 학습도우미</title>
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./board.css"><link rel="stylesheet" href="./vivid.css">
+  <link rel="stylesheet" href="./board.css"><link rel="stylesheet" href="./vivid.css"><link rel="stylesheet" href="./stage.css">
   <script defer src="./figure-marks.js"></script><script defer src="./boards-u2.js"></script><script defer src="./board.js"></script>
   <script defer src="./splash.js"></script>
   <script defer src="./app.js"></script>
@@ -51,11 +51,11 @@
           <div class="filter-group"><span>학기</span><div id="termFilter" class="choice-buttons" role="group" aria-label="학기 선택"></div></div>
         </div>
         <div class="bank-notice" id="bankNotice">문제은행에서 검증된 문항을 불러옵니다.</div>
+        <div class="bank-loading" id="bankLoading" role="status" aria-live="polite"><span class="bl-spin" aria-hidden="true"></span><b>데이터 다운로드 중</b><span class="bl-bar" aria-hidden="true"><i id="bankBar"></i></span><small id="bankPct">0%</small></div>
         <div class="unit-list" id="unitList" aria-live="polite"></div>
       </aside>
 
       <section class="lesson-pane" id="lessonPane" aria-live="polite">
-        <button id="mobileBack" class="mobile-back" type="button" hidden>← 문항 목록</button>
         <div class="empty-lesson" id="emptyLesson">
           <div class="empty-doodle" aria-hidden="true"><span>?</span><i></i></div>
           <p class="eyebrow">첫 수업 준비 완료</p>
@@ -63,10 +63,35 @@
           <p>개념탐구와 예제부터 차례로 살펴볼 수 있어요.</p>
         </div>
         <div class="active-lesson" id="activeLesson" hidden>
-          <div class="lesson-title"><div><p class="eyebrow" id="lessonBreadcrumb"></p><h2 id="lessonName"></h2></div><button class="quiet-button" id="similarButton" type="button">비슷한 문제 풀기 <span aria-hidden="true">↗</span></button></div>
+          <header class="stage-head">
+            <button id="mobileBack" class="stage-back" type="button" aria-label="문항 목록으로" hidden><span aria-hidden="true">←</span><span class="stage-back-text">목록</span></button>
+            <div class="stage-title"><p class="eyebrow" id="lessonBreadcrumb"></p><h2 id="lessonName"></h2></div>
+            <button class="quiet-button" id="similarButton" type="button">유사문제 풀기</button>
+          </header>
           <div class="lesson-columns">
-            <article class="question-card"><div class="card-label"><span>오늘의 문제</span><span id="sourceBadge" class="source-badge">검증 문항</span></div><div id="questionPrompt" class="question-prompt"></div><div class="prompt-note" id="promptNote" hidden></div><div class="answer-input-wrap" id="answerInputWrap" hidden><label for="answerInput">내 답</label><input id="answerInput" type="text" autocomplete="off" placeholder="답을 입력해 보세요"><button id="checkAnswer" class="primary-button" type="button">답 확인</button><p id="answerFeedback" class="answer-feedback" aria-live="polite"></p></div><button id="returnOriginal" class="text-button return-original" type="button" hidden>처음 문제로 돌아가기</button><div class="answer-wrap" id="answerWrap" hidden><b>답</b><span id="questionAnswer"></span></div></article>
-            <article class="board-card"><div class="board-top"><div><span class="board-kicker">HANDWRITTEN LESSON</span><h3>선생님 풀이</h3></div><span class="chalk-icon" aria-hidden="true">✎</span></div><div class="board-surface" id="boardSurface"><p class="board-hint">문제를 먼저 생각해 보고<br>풀이 시작을 눌러 보세요.</p></div><div class="board-controls"><span id="boardStatus">검증된 답과 풀이를 바탕으로 진행합니다.</span><button id="startLesson" class="primary-button" type="button">풀이 시작 <span aria-hidden="true">→</span></button></div></article>
+            <article class="question-card">
+              <div class="card-label"><span id="sourceBadge" class="source-badge">교재 문제</span><button id="returnOriginal" class="text-button return-original" type="button" hidden>원래 문제로 돌아가기</button></div>
+              <div class="question-scroll">
+                <div id="questionPrompt" class="question-prompt"></div>
+                <div class="prompt-note" id="promptNote" hidden></div>
+                <div class="answer-input-wrap" id="answerInputWrap" hidden><label for="answerInput">내 답</label><input id="answerInput" type="text" autocomplete="off" placeholder="답을 입력해 보세요"><button id="checkAnswer" class="primary-button" type="button">답 확인</button><p id="answerFeedback" class="answer-feedback" aria-live="polite"></p></div>
+                <div class="answer-wrap" id="answerWrap" hidden><b>답</b><span id="questionAnswer"></span></div>
+              </div>
+            </article>
+            <article class="board-card">
+              <div class="stage-tabs" role="tablist" aria-label="도움 보기">
+                <button type="button" role="tab" id="tabHint" data-tab="hint" aria-selected="true">힌트</button>
+                <button type="button" role="tab" id="tabSolve" data-tab="solve" aria-selected="false">풀이</button>
+              </div>
+              <div class="stage-panel" id="hintPanel">
+                <div class="hint-scroll" id="hintList" aria-live="polite"></div>
+                <div class="stage-actions"><span id="hintCount" class="stage-count"></span><button id="moreHint" class="primary-button" type="button">힌트 보기</button></div>
+              </div>
+              <div class="stage-panel" id="solvePanel" hidden>
+                <div class="board-surface" id="boardSurface"><p class="board-hint">문제를 먼저 생각해 보고<br>풀이 시작을 눌러 보세요.</p></div>
+                <div class="board-controls"><span id="boardStatus">검증된 답과 풀이를 바탕으로 진행합니다.</span><button id="startLesson" class="primary-button" type="button">풀이 시작 <span aria-hidden="true">→</span></button></div>
+              </div>
+            </article>
           </div>
         </div>
       </section>

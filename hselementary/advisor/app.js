@@ -105,10 +105,11 @@
     document.querySelectorAll(".type-row").forEach(row => row.classList.toggle("is-selected", row.dataset.typeId === type.id));
     $("emptyLesson").hidden = true; $("activeLesson").hidden = false;
     $("lessonBreadcrumb").textContent = `${type.grade}학년 ${type.term}학기 · ${type.unitName} · ${type.sourceItemLabel || sectionLabel(type)}`;
-    $("lessonName").textContent = type.label || type.name; $("sourceBadge").textContent = practice ? "유사문제" : "교재 문제";
+    $("lessonName").textContent = type.label || type.name; $("sourceBadge").textContent = practice ? "유사문제" : "교재 문제"; $("sourceBadge").classList.toggle("is-practice", practice);
+    $("similarButton").textContent = practice ? "다른 유사문제" : "유사문제 풀기";
     $("questionPrompt").innerHTML = question.prompt || "문제 내용을 불러오지 못했습니다.";
     $("questionPrompt").querySelectorAll("script,iframe,object,embed").forEach(node => node.remove());
-    renderNote();
+    renderNote(); resetHints(practice);
     document.querySelector(".lesson-columns")?.classList.toggle("has-figure", Boolean($("questionPrompt").querySelector("svg")));
     $("answerWrap").hidden = true; $("questionAnswer").textContent = normalized(question.answer);
     if (question.answerVisual) {
@@ -120,7 +121,8 @@
     $("boardSurface").innerHTML = '<p class="board-hint">문제를 먼저 생각해 보고<br>풀이 시작을 눌러 보세요.</p>';
     $("mobileBack").hidden = false; document.body.classList.add("lesson-open");
     $("boardStatus").textContent = "한 단계씩 풀이를 따라가 보세요."; $("startLesson").disabled = false; $("startLesson").textContent = "풀이 시작 →";
-    if (window.matchMedia("(max-width: 700px)").matches) $("lessonPane").scrollIntoView({ behavior: "smooth", block: "start" });
+    document.querySelector(".question-scroll").scrollTop = 0;
+    if (practice) { announce("숫자가 바뀐 유사문제예요. 답을 써 보세요."); const card = document.querySelector(".question-card"); card.classList.remove("is-swapped"); void card.offsetWidth; card.classList.add("is-swapped"); }
   }
   function canonicalSteps(solution) {
     const fragment = document.createElement("div"); fragment.innerHTML = String(solution || "").replace(/<br\s*\/?\s*>/gi, "\n").replace(/<\/div\s*>/gi, "\n");
@@ -135,10 +137,66 @@
   function renderNote(spec) {
     const box = $("promptNote"), info = spec ? { ask: spec.ask, given: spec.given } : (window.FigureMarks ? window.FigureMarks.autoNote($("questionPrompt")) : null);
     if (!info || (!info.ask && !(info.given || []).length)) { box.hidden = true; return; }
-    box.innerHTML = `${info.ask ? `<span class="pn-item"><b>구하는 것</b> ${escapeText(info.ask)}</span>` : ""}${(info.given || []).length ? `<span class="pn-item"><b>주어진 것</b> ${escapeText(info.given.join(", "))}</span>` : ""}<span class="pn-item pn-step" hidden><b>쓰는 성질</b> <span id="promptNoteStep"></span></span>`;
-    box.hidden = false;
+    box.innerHTML = `${info.ask ? `<span class="pn-item pn-ask"><b>구하는 것</b> ${escapeText(info.ask)}</span>` : ""}${(info.given || []).length ? `<span class="pn-item pn-given"><b>주어진 것</b> ${escapeText(info.given.join(", "))}</span>` : ""}<span class="pn-item pn-step" hidden><b>쓰는 성질</b> <span id="promptNoteStep"></span></span>`;
+    syncNote();
   }
+  /* ---------- 힌트 먼저 보기 (레벨업처럼 하나씩 연다) ---------- */
+  let hintItems = [], hintShown = 0, solveStarted = false;
+  const askSentence = text => { const parts = String(text || "").replace(/\s+/gu, " ").split(/(?<=[.?!])\s+/u).map(t => t.trim()).filter(Boolean); return [...parts].reverse().find(t => /구하|몇|얼마|무엇|어느|어떤|쓰세요|쓰시오|찾아|나타내|그리|고르|설명/u.test(t)) || ""; };
+  function buildHints() {
+    const prompt = $("questionPrompt"), spec = window.AdvisorBoards?.build(selectedType.id, currentQuestion, prompt) || null;
+    const auto = window.FigureMarks ? window.FigureMarks.autoNote(prompt) : { ask: "", given: [] };
+    const plain = (() => { const box = prompt.cloneNode(true); box.querySelectorAll("svg,.ad-question-marks").forEach(n => n.remove()); return box.textContent || ""; })();
+    const ask = spec?.ask || auto.ask || askSentence(plain), given = spec?.given || auto.given || [];
+    const steps = spec ? spec.steps.map(st => String(st.t).split("\n")[0]) : canonicalSteps(currentQuestion.solution);
+    const notes = spec ? [...new Set(spec.steps.map(st => st.note).filter(Boolean))] : [];
+    const items = [];
+    if (ask) items.push({ title: "무엇을 구하나요?", text: ask, mark: [ask] });
+    if (given.length) items.push({ title: "문제에서 준 것", text: given.join(", "), mark: given });
+    if (notes.length) items.push({ title: "떠올릴 성질", text: notes.join(" · ") });
+    if (steps.length >= 2) items.push({ title: "첫 단계", text: steps[0] });
+    if (!items.length) items.push({ title: "힌트", text: "문제를 한 번 더 천천히 읽고, 묻는 것에 밑줄을 그어 보세요." });
+    return items;
+  }
+  function syncNote() {
+    const box = $("promptNote"); if (!box.innerHTML) { box.hidden = true; return; }
+    const showAsk = solveStarted || hintShown >= 1, showGiven = solveStarted || hintShown >= 2;
+    const askEl = box.querySelector(".pn-ask"), givenEl = box.querySelector(".pn-given");
+    if (askEl) askEl.hidden = !showAsk; if (givenEl) givenEl.hidden = !showGiven;
+    box.hidden = !((askEl && showAsk) || (givenEl && showGiven) || solveStarted);
+  }
+  function markHints() {
+    if (solveStarted || !window.FigureMarks) return;
+    const prompt = $("questionPrompt"); prompt.querySelectorAll(".ad-question-marks").forEach(n => n.remove());
+    const tokens = hintItems.slice(0, hintShown).flatMap(h => h.mark || []).filter(t => t && t.length <= 120); if (!tokens.length) return;
+    const overlay = document.createElementNS("http://www.w3.org/2000/svg", "svg"); overlay.setAttribute("class", "ad-question-marks"); overlay.setAttribute("aria-hidden", "true");
+    overlay.style.width = prompt.scrollWidth + "px"; overlay.style.height = prompt.scrollHeight + "px"; overlay.setAttribute("viewBox", `0 0 ${prompt.scrollWidth} ${prompt.scrollHeight}`);
+    prompt.append(overlay); window.FigureMarks.highlight(prompt, overlay, tokens, true);
+  }
+  function renderHints() {
+    const list = $("hintList");
+    if (!hintShown) list.innerHTML = '<div class="hint-wait"><b>먼저 스스로 풀어 보세요.</b><span>막히면 힌트를 하나씩 열어 보세요.</span></div>';
+    else list.innerHTML = hintItems.slice(0, hintShown).map((h, i) => `<div class="hint-item${i === hintShown - 1 ? " is-new" : ""}"><b class="hint-no">${i + 1}</b><div><strong>${escapeText(h.title)}</strong><p>${escapeText(h.text)}</p></div></div>`).join("");
+    const left = hintItems.length - hintShown;
+    $("hintCount").textContent = hintShown ? `힌트 ${hintShown} / ${hintItems.length}` : "";
+    $("moreHint").textContent = !hintShown ? "힌트 보기" : left > 0 ? "힌트 하나 더" : "풀이 보기 →";
+    list.scrollTop = list.scrollHeight; syncNote(); markHints();
+  }
+  function setTab(name) {
+    $("tabHint").setAttribute("aria-selected", String(name === "hint")); $("tabSolve").setAttribute("aria-selected", String(name === "solve"));
+    $("hintPanel").hidden = name !== "hint"; $("solvePanel").hidden = name !== "solve";
+    if (name === "solve") window.dispatchEvent(new Event("resize"));
+  }
+  function resetHints() { hintItems = []; hintShown = 0; solveStarted = false; $("hintList").innerHTML = ""; setTab("hint"); if (selectedType || true) queueMicrotask(() => { if (currentQuestion && selectedType) { hintItems = buildHints(); renderHints(); } }); }
+  $("moreHint").addEventListener("click", () => {
+    if (!hintItems.length) return;
+    if (hintShown >= hintItems.length) { setTab("solve"); return; }
+    hintShown++; renderHints();
+  });
+  $("tabHint").addEventListener("click", () => setTab("hint"));
+  $("tabSolve").addEventListener("click", () => setTab("solve"));
   function paintSteps(steps, finalAnswer, label, spec) {
+    solveStarted = true; syncNote();
     $("startLesson").hidden = Boolean(window.AdvisorBoard);
     window.AdvisorBoard?.show?.({ steps, answer: finalAnswer, spec, onFinish: () => { $("answerWrap").hidden = false; } });
     if (!window.AdvisorBoard) $("boardSurface").innerHTML = `${steps.map(step => `<p class="board-step">${escapeText(step)}</p>`).join("")}<button class="board-reveal" id="revealAnswer" type="button">풀이를 다 읽었어요 · 답 보기</button>`;
@@ -165,6 +223,10 @@
     document.querySelectorAll(".teacher-card").forEach(card => { const active = card.dataset.book === book; card.classList.toggle("is-active", active); card.setAttribute("aria-pressed", String(active)); });
     $("welcome").hidden = true; $("studyShell").hidden = false; if (bank) renderUnits();
   }
+  function setLoading(ratio) {
+    const box = $("bankLoading"), pct = Math.round(Math.min(1, Math.max(0, ratio)) * 100);
+    $("bankBar").style.width = pct + "%"; $("bankPct").textContent = pct + "%"; box.hidden = ratio >= 1;
+  }
   async function loadBank() {
     if (bank) return bank;
     if (bankLoadPromise) return bankLoadPromise;
@@ -176,17 +238,21 @@
       const doc = new DOMParser().parseFromString(html, "text/html");
       const sources = [...doc.querySelectorAll("script[src]")].map(script => script.getAttribute("src"))
         .filter(src => src && !new URL(src, bankIndexUrl).pathname.endsWith("/app.js"));
-      for (const src of sources) {
+      /* 파일은 한꺼번에 내려받고(async=false) 실행 순서만 문제은행과 같게 지킨다 */
+      let loaded = 0; setLoading(0);
+      await Promise.all(sources.map(src => new Promise((resolve, reject) => {
         const script = document.createElement("script");
-        script.src = new URL(src, bankIndexUrl).href;
-        await new Promise((resolve, reject) => { script.onload = resolve; script.onerror = () => reject(new Error(`문제은행 자료를 불러오지 못했습니다: ${src}`)); document.head.append(script); });
-      }
+        script.async = false; script.src = new URL(src, bankIndexUrl).href;
+        script.onload = () => { setLoading(++loaded / sources.length); resolve(); };
+        script.onerror = () => reject(new Error(`문제은행 자료를 불러오지 못했습니다: ${src}`));
+        document.head.append(script);
+      })));
       if (!window.HSE_CURRICULUM || !window.HSE_GENERATORS || !window.HSE_BANK_ACCESS) throw new Error("문제은행 생성기 연결이 준비되지 않았습니다.");
       bank = { curriculum: window.HSE_CURRICULUM, generators: window.HSE_GENERATORS, access: window.HSE_BANK_ACCESS };
-      renderFilters(); if (!$("studyShell").hidden) renderUnits(); checkApi();
+      setLoading(1); renderFilters(); if (!$("studyShell").hidden) renderUnits(); checkApi();
       return bank;
     })().catch(error => {
-      bankLoadPromise = null;
+      bankLoadPromise = null; $("bankLoading").hidden = true;
       $("bankNotice").textContent = "문제은행 연결 중입니다. 잠시 뒤 다시 시도해 주세요.";
       setApiStatus(false, "문제은행 연결을 확인해 주세요"); console.warn("advisor bank bridge:", error.message); throw error;
     });

@@ -130,6 +130,7 @@
       u.prev.disabled = index <= 0;
       u.next.textContent = isAnswer ? '처음부터 다시 ↻' : (index === s.steps.length - 1 ? '정답 확인 →' : '다음 단계 →');
       u.shell.classList.toggle('is-answer', isAnswer);
+      u.paper.scrollTop = u.paper.scrollHeight;   // 새로 쓴 줄이 늘 보이게
     },
     _drawHint() {
       const s = this._state, u = s.ui;

@@ -1,0 +1,119 @@
+/* 풀이 화면(스테이지): 문항을 열면 한 화면에 고정된다. 페이지는 스크롤하지 않고 문제 칸·도움 칸 안에서만 스크롤한다.
+   세로 화면: 위 문제 / 아래 힌트·풀이.  가로 화면: 왼쪽 문제 / 오른쪽 힌트·풀이.  넓은 PC(1280px 이상): 문항 목록도 왼쪽에 함께.
+   마지막에 불러와 styles.css · board.css · vivid.css 의 배치를 덮어쓴다. */
+
+/* ---------- 데이터 다운로드 중 ---------- */
+.bank-loading { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 14px 16px; border-radius: 16px; background: #f7f7f7; color: var(--ink2); font-size: 14px; }
+.bank-loading[hidden] { display: none; }
+.bank-loading b { font-weight: 800; white-space: nowrap; }
+.bank-loading small { min-width: 34px; text-align: right; color: var(--muted2); font-variant-numeric: tabular-nums; }
+.bl-spin { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid #e2e2e2; border-top-color: var(--ac); animation: bl-spin .8s linear infinite; }
+.bl-bar { flex: 1; height: 6px; border-radius: 99px; background: #e6e6e6; overflow: hidden; }
+.bl-bar i { display: block; width: 0; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ffa24a, #e8481f 60%, #ffd9b8 80%, #e8481f); background-size: 200% 100%; transition: width .25s ease; animation: bl-sheen 1.2s linear infinite; }
+@keyframes bl-spin { to { transform: rotate(360deg); } }
+@keyframes bl-sheen { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.bank-loading:not([hidden]) ~ .bank-notice { display: none; }
+
+/* ---------- 한 화면 고정 ---------- */
+body.lesson-open { overflow: hidden; }
+body.lesson-open .topbar, body.lesson-open .footer-note { display: none; }
+body.lesson-open main { max-width: none; height: 100dvh; margin: 0; padding: 0; }
+body.lesson-open .study-shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; height: 100%; min-height: 0; border: 0;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+body.lesson-open .library-pane { display: none; }
+body.lesson-open .lesson-pane { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 10px 12px 12px; overflow: hidden; }
+@media (min-width: 1280px) {
+  body.lesson-open .study-shell { grid-template-columns: 340px minmax(0, 1fr); padding: 14px; }
+  body.lesson-open .library-pane { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  body.lesson-open .unit-list { flex: 1; min-height: 0; max-height: none; }
+  body.lesson-open .stage-back { display: none; }
+}
+
+.active-lesson { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.active-lesson[hidden] { display: none; }
+
+/* 머리줄: 목록으로 · 제목 · 유사문제 */
+.stage-head { flex: none; display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.stage-back { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: #f1f1f1; color: var(--ink2); font-weight: 800; cursor: pointer; }
+.stage-back[hidden] { display: none; }
+.stage-title { flex: 1; min-width: 0; }
+.stage-title .eyebrow { margin: 0 0 2px; font-size: 11px; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage-title h2 { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: -.04em; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#similarButton { flex: none; min-height: 44px; padding: 0 16px; white-space: nowrap; background: #111; color: #fff; }
+#similarButton:hover { background: #333; }
+#similarButton[hidden] { display: none; }
+
+/* 문제 칸 · 도움 칸 */
+.lesson-columns, .lesson-columns.has-figure { flex: 1; min-height: 0; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: stretch; }
+.question-card, .board-card { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding: 12px 14px; }
+.question-card { max-height: 46dvh; }
+@media (orientation: landscape) and (min-width: 700px) {
+  .lesson-columns, .lesson-columns.has-figure { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .question-card { max-height: none; }
+}
+
+.card-label { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 0 8px; border-bottom: 1px solid #e6e6e6; }
+.source-badge { font-size: 12px; padding: 5px 12px; }
+.source-badge.is-practice { background: var(--ac); color: #fff; }
+.card-label .return-original { min-height: 32px; padding: 4px 12px; border-radius: 999px; background: #fff; color: var(--ink2); font-size: 13px; font-weight: 700; text-decoration: none; }
+.card-label .return-original[hidden] { display: none; }
+.question-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.question-prompt { padding: 10px 0 6px; font-size: 16px; line-height: 1.75; }
+.question-prompt svg:not(.ad-question-marks) { width: auto; max-width: 100%; max-height: 27dvh; }
+.question-prompt .ad-question-marks { max-width: none; max-height: none; }
+@media (orientation: landscape) and (min-width: 700px) { .question-prompt svg:not(.ad-question-marks) { max-height: 50dvh; } }
+.prompt-note { margin: 6px 0 4px; }
+.prompt-note [hidden] { display: none; }
+.question-card.is-swapped { animation: stage-swap .7s ease; }
+@keyframes stage-swap { 0% { box-shadow: 0 0 0 3px var(--ac); transform: scale(.985); } 100% { box-shadow: 0 0 0 0 transparent; transform: none; } }
+
+/* 힌트 | 풀이 */
+.stage-tabs { flex: none; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: #f1f1f1; }
+.stage-tabs button { min-height: 40px; border: 0; border-radius: 999px; background: transparent; color: #777; font-size: 15px; font-weight: 800; cursor: pointer; }
+.stage-tabs button[aria-selected="true"] { background: #fff; color: #111; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.stage-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
+.stage-panel[hidden] { display: none; }
+.stage-actions { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 2px 6px; }
+.stage-count { color: var(--muted2); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stage-actions .primary-button { margin-left: auto; min-height: 46px; font-size: 15px; }
+
+.hint-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: 8px; }
+.hint-wait { align-self: center; display: grid; gap: 6px; padding: 22px 10px; text-align: center; color: var(--muted2); font-size: 14px; }
+.hint-wait b { color: var(--ink2); font-size: 17px; letter-spacing: -.03em; }
+.hint-scroll:has(.hint-wait) { align-content: center; }
+.hint-item { display: flex; gap: 10px; padding: 12px 14px; border-radius: 16px; background: #f7f7f7; }
+.hint-item.is-new { background: var(--acsoft); animation: hint-in .3s ease; }
+.hint-no { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #111; color: #fff; font-size: 12px; font-weight: 800; }
+.hint-item strong { display: block; color: var(--ac); font-size: 12px; font-weight: 800; letter-spacing: .02em; }
+.hint-item p { margin: 2px 0 0; font-size: 16px; line-height: 1.55; color: var(--ink2); word-break: keep-all; overflow-wrap: anywhere; }
+@keyframes hint-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* 풀이 판: 판서는 안에서 스크롤, 이전·다음 버튼은 늘 아래에 고정 */
+#solvePanel .board-surface { flex: 1; min-height: 0; margin: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; background: transparent; border-radius: 0; }
+#solvePanel .board-surface > .board-hint { margin: auto; font-size: 16px; line-height: 1.7; }
+#solvePanel .ad-board { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#solvePanel .ad-board-paper { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 12px 14px; background: #fafafa; border-radius: 16px; }
+#solvePanel .ad-board-caption { display: none; }
+#solvePanel .ad-board-nav { flex: none; padding: 8px 2px 6px; }
+.board-controls { flex: none; }
+.board-card:has(.ad-board) .board-controls { display: none; }
+#boardStatus { color: var(--muted2); }
+
+/* 작은 화면 다듬기 */
+@media (max-width: 480px) {
+  .stage-back-text { display: none; }
+  .stage-back { width: 44px; padding: 0; justify-content: center; }
+  .stage-title h2 { font-size: 16px; }
+  #similarButton { padding: 0 12px; font-size: 13px; }
+  .question-card, .board-card { padding: 10px 12px; border-radius: 18px; }
+  .question-prompt { font-size: 15px; }
+  .hint-item p { font-size: 15px; }
+}
+@media (max-height: 520px) {
+  .stage-head { min-height: 40px; } .stage-back, #similarButton { height: 38px; min-height: 38px; }
+  .stage-tabs button { min-height: 34px; }
+  .stage-actions .primary-button, .ad-board .ad-board-button { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .bl-spin, .bl-bar i, .hint-item.is-new, .question-card.is-swapped { animation: none; } }
+/* 지금 단계의 설명 문장은 판서가 길어져도 위에 붙어 있게 */
+#solvePanel .ad-board-ink .ad-say { position: sticky; top: -12px; z-index: 1; margin: -12px -14px 6px; padding: 12px 14px 6px; background: #fafafa; }
