@@ -22,7 +22,7 @@ sudo nano /etc/advisor-photo.env                                  # 아래 4줄�
 ```
 OPENAI_API_KEY=여기에_본인_키
 OPENAI_MODEL=사용할_모델_이름
-ALLOWED_ORIGINS=https://hs.gfieldacademy.net
+ALLOWED_ORIGINS=https://lete-on.gfieldacademy.net
 IP_SALT=아무_긴_임의_문자열
 ```
 `/etc/systemd/system/advisor-photo.service`:
@@ -59,7 +59,7 @@ DNS 에 `advisor-api` A 레코드를 서버 IP 로 추가한 뒤 Caddy 를 다�
 ## 점검
 ```bash
 curl -s -X POST https://advisor-api.gfieldacademy.net/read -H "Content-Type: application/json" \
-     -H "Origin: https://hs.gfieldacademy.net" -d '{"image":"data:image/jpeg;base64,..."}'
+     -H "Origin: https://lete-on.gfieldacademy.net" -d '{"image":"data:image/jpeg;base64,..."}'
 ```
 정상이면 `{"text":"..."}`, 출처가 다르면 403, 한도 초과는 429.
 

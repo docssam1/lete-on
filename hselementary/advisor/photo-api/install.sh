@@ -26,7 +26,7 @@ if [ ! -f /etc/advisor-photo.env ]; then
   cat > /etc/advisor-photo.env <<EOF
 OPENAI_API_KEY=$KEY
 OPENAI_MODEL=$MODEL
-ALLOWED_ORIGINS=https://hs.gfieldacademy.net
+ALLOWED_ORIGINS=https://lete-on.gfieldacademy.net
 IP_SALT=$SALT
 EOF
   chmod 600 /etc/advisor-photo.env; chown root:root /etc/advisor-photo.env
