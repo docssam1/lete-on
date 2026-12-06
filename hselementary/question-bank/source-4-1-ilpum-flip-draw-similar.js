@@ -24,7 +24,7 @@
       fills += `<g transform="${move}">${shaded.map(([row, column]) => `<rect data-role="cell" data-board="${role}" x="${column * CELL}" y="${row * CELL}" width="${CELL}" height="${CELL}"/>`).join("")}</g>`;
       lines += `<g transform="${move}"><path d="${Array.from({ length: SIZE + 1 }, (_, i) => `M0 ${i * CELL}H${SIZE * CELL}M${i * CELL} 0V${SIZE * CELL}`).join("")}"/></g>`;
       if (outline) edges += `<g transform="${move}"><polygon data-role="outline" data-board="${role}" points="${outline.map(([x, y]) => `${x * CELL},${y * CELL}`).join(" ")}"/></g>`;
-      labels += `<g transform="${move}"><text x="${SIZE * CELL / 2}" y="${SIZE * CELL + 14}" text-anchor="middle" font-size="9">${label}</text></g>`;
+      labels += `<g transform="${move}"><text x="${SIZE * CELL / 2}" y="${SIZE * CELL + 14}" text-anchor="middle" font-size="9" stroke="none">${label}</text></g>`;
     });
     return wrap(`0 0 ${width} ${height}`, name, 255,
       `<g fill="#b5b5b5" stroke="none">${fills}</g><g fill="none" stroke="#666" stroke-width=".65">${lines}</g>`
@@ -101,7 +101,7 @@
       return {
         lines: `<g transform="translate(${x} 8)"><path d="${lines}"/></g>`,
         edge: points ? `<g transform="translate(${x} 8)"><polygon data-role="outline" data-board="${role}" points="${points.map(([px, py]) => `${px * step},${py * step}`).join(" ")}"/></g>` : "",
-        label: `<g transform="translate(${x} 8)"><text x="45" y="106" text-anchor="middle" font-size="10">${label}</text></g>`
+        label: `<g transform="translate(${x} 8)"><text x="45" y="106" text-anchor="middle" font-size="10" stroke="none">${label}</text></g>`
       };
     };
     const left = grid(5, given, "given", "잘못 움직인 도형"), right = grid(128, answer, "answer", "바르게 움직인 도형");
@@ -138,7 +138,7 @@
     const stamp = answer ? `<g data-role="stamp" data-stamp-answer transform="translate(${mirrorShift} 6) scale(-1 1)">${print}</g>` : "";
     const body = `<g fill="none" stroke="#222" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="8" width="87" height="57" stroke-width="1"/><rect x="117" y="8" width="87" height="57" stroke-width="1"/>`
       + `<g transform="translate(${printedX} 6)">${print}</g>${stamp}</g>`
-      + `<g fill="#222" stroke="none" font-weight="400" font-size="11" text-anchor="middle"><text x="${stampBoxX + 43.5}" y="81">도장에 새긴 모양</text><text x="${printedX + 43.5}" y="81">찍은 모양</text></g>`;
+      + `<g fill="#222" stroke="none" font-weight="400" font-size="11" text-anchor="middle"><text x="${stampBoxX + 43.5}" y="81" stroke="none">도장에 새긴 모양</text><text x="${printedX + 43.5}" y="81" stroke="none">찍은 모양</text></g>`;
     return wrap("0 0 210 92", answer ? `${printOnRight ? "왼쪽" : "오른쪽"} 칸에 찍힌 ${word} 글자를 통째로 좌우 반사한 모양` : `${printOnRight ? "왼쪽에는 빈 도장 칸, 오른쪽에는" : "오른쪽에는 빈 도장 칸, 왼쪽에는"} 찍힌 ${word} 글자가 있다.`, 260, body);
   }
   const stampCases = [

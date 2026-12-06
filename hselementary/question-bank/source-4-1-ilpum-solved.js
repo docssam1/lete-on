@@ -13,7 +13,7 @@
 
   const line = (start, end) => `<path d="M${format(start)}L${format(end)}" fill="none" stroke="#222"/>`;
   const polygon = (points, fill = "none") => `<polygon points="${points.map(format).join(" ")}" fill="${fill}" stroke="#222"/>`;
-  const text = (position, label) => `<text x="${position[0]}" y="${position[1]}" text-anchor="middle" dominant-baseline="central">${label}</text>`;
+  const text = (position, label) => `<text x="${position[0]}" y="${position[1]}" text-anchor="middle" dominant-baseline="central" stroke="none">${label}</text>`;
   const arc = (center, from, to, radius) =>
     `<path d="M${format(point(center, from, radius))}A${radius},${radius} 0 0 0 ${format(point(center, to, radius))}" fill="none" stroke="#555" stroke-width=".85"/>`;
 
@@ -32,7 +32,7 @@
     const strokes = angles.map((angle, index) =>
       line(center, point(center, angle, radius)) + text(point(center, angle, radius + 10), names[index]));
     return figure(name, 190, center[1] + (name === "vertical-pairs" ? 86 : 20),
-      strokes.join("") + details + text([center[0] + (name === "vertical-pairs" ? 10 : 0), center[1] + 11], name === "vertical-pairs" ? "ㅈ" : "ㅇ"), label);
+      strokes.join("") + details + text(name === "vertical-pairs" ? [center[0] + 8, center[1] + 15] : [center[0], center[1] + 11], name === "vertical-pairs" ? "ㅈ" : "ㅇ"), label);
   }
 
   function overlappingTriangles() {
@@ -81,13 +81,13 @@
   const rows = (...values) => values.map(value => `<div>${value}</div>`).join("");
 
   function p23Mission2Figure(given = 130) {
-    const point = (angle, radius) => [150 + radius * Math.cos(angle * Math.PI / 180), 100 - radius * Math.sin(angle * Math.PI / 180)];
-    const ray = (angle, label, labelX, labelY, radius = 65) => {
-      const [x, y] = point(angle, radius);
-      return `<path d="M150 100L${x.toFixed(1)} ${y.toFixed(1)}"/><text x="${labelX}" y="${labelY}" text-anchor="middle" font-size="14">${label}</text>`;
+    const kit = window.HSE_FIGURE_KIT, v = [150, 100];
+    const ray = (angle, label, radius = 68) => {
+      const end = kit.point(v, radius, angle);
+      return `<path d="M150 100L${end[0].toFixed(1)} ${end[1].toFixed(1)}" fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round"/>${kit.pointLabel(end, angle, label, { off: 12, font: 13 })}`;
     };
-    const end = point(180 + given, 26);
-    return `<div data-four-up-balanced><svg viewBox="0 0 300 200" role="img" aria-label="수평선과 일직선인 두 반직선, 그리고 아래쪽 반직선이 이루는 ${given}도 각" style="display:block;width:min(100%,280px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.5">${ray(180,"ㄴ",25,105,115)}${ray(0,"ㅁ",276,105,115)}${ray(105,"ㄱ",76,28)}${ray(285,"ㄷ",174,181)}${ray(180+given,"ㄹ",216,165)}<path d="M124 100 A26 26 0 0 1 ${end[0].toFixed(1)} ${end[1].toFixed(1)}" stroke-width="1"/><text x="119" y="137" font-size="12" fill="#222">${given}°</text><circle cx="150" cy="100" r="2.5" fill="#222"/><text x="158" y="115" font-size="12" fill="#222">ㅇ</text></svg></div>`;
+    /* 원본: 직선 ㄴㅁ과 직선 ㄱㄷ이 점 ㅇ에서 만나고, 각 ㄴㅇㄹ(아래쪽으로 돈 각)에 호와 숫자 */
+    return `<div data-four-up-balanced><svg viewBox="0 0 300 200" role="img" aria-label="직선 ㄴㅁ과 직선 ㄱㄷ이 점 ㅇ에서 만나고 반직선 ㅇㄹ이 있는 그림. 각 ㄴㅇㄹ은 ${given}도" style="display:block;width:min(100%,280px);margin:8px auto">${ray(180,"ㄴ",112)}${ray(0,"ㅁ",112)}${ray(105,"ㄱ")}${ray(285,"ㄷ")}${ray(180+given,"ㄹ")}${kit.angleMark({ v, from: 180, to: 180 + given, label: `${given}°`, font: 12, r: 22, within: [180, 285] })}${kit.pointLabel(v, 50, "ㅇ", { off: 13, font: 12 })}</svg></div>`;
   }
 
   function p23Mission4ReplacementFigure() {
@@ -119,10 +119,10 @@
 
   function p24TriangleInteriorSumFigure() {
     const shapes = [
-      `<path d="M18 80L49 15L80 80Z"/>`,
-      `<path d="M112 80L112 25L193 80Z"/>`,
-      `<path d="M232 34L254 80L317 79Z"/>`
-    ].map((shape, index) => `<text x="${index * 104 + 49}" y="10" text-anchor="middle">${["①", "②", "③"][index]}</text>${shape}`).join("");
+      `<path d="M18 80L49 15L80 80Z" fill="none" stroke="#222" stroke-width="1.3"/>`,
+      `<path d="M112 80L112 25L193 80Z" fill="none" stroke="#222" stroke-width="1.3"/>`,
+      `<path d="M232 34L254 80L317 79Z" fill="none" stroke="#222" stroke-width="1.3"/>`
+    ].map((shape, index) => `<text x="${index * 104 + 49}" y="10" text-anchor="middle" stroke="none">${["①", "②", "③"][index]}</text>${shape}`).join("");
     return figure("triangle-interior-sum", 340, 100, shapes,
       "모양이 서로 다른 삼각형 세 개, ①은 뾰족하고 긴 삼각형, ②는 직각삼각형, ③은 둔각삼각형");
   }

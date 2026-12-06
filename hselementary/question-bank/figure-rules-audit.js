@@ -6,6 +6,7 @@
      O  글자-선 겹침: 글자 상자 안으로 선·호가 지나간다
      S  빗금 분수: 그림 글자에 3/4 처럼 쓴 분수 (쌓은 분수만 허용)
      H  빗금 분수(본문): 렌더 뒤에도 본문에 3/4 가 남았다
+     R  뒤집힌 각호: 호의 중심이 꼭짓점이 아니라 현 너머에 있다(호가 꼭짓점 쪽으로 휜다)
      A  각 표시: data-angle이 있는 그림에서 숫자가 그 각의 부채꼴 안이 아님
    사용(문제은행 화면 콘솔 또는 javascript_tool):
      await (await fetch('./figure-rules-audit.js')).text() 를 eval 한 뒤
@@ -25,6 +26,54 @@
     return a === 0 ? 1 : (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
   }
   function shapeBox(element) { const r = element.getBoundingClientRect(); return { w: r.width, h: r.height }; }
+
+  /* svg 안의 곧은 선분과 원호를 좌표로 읽는다(transform 없는 그림 기준) */
+  function readGeometry(svg) {
+    const segments = [], arcs = [];
+    const seg = (a, b) => { if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.01) segments.push({ a, b }); };
+    svg.querySelectorAll("line").forEach(el => seg([+el.getAttribute("x1"), +el.getAttribute("y1")], [+el.getAttribute("x2"), +el.getAttribute("y2")]));
+    svg.querySelectorAll("polygon,polyline").forEach(el => {
+      const n = (el.getAttribute("points") || "").trim().split(/[\s,]+/).map(Number), pts = [];
+      for (let i = 0; i + 1 < n.length; i += 2) pts.push([n[i], n[i + 1]]);
+      pts.forEach((p, i) => { if (i) seg(pts[i - 1], p); });
+      if (el.tagName.toLowerCase() === "polygon" && pts.length > 2) seg(pts[pts.length - 1], pts[0]);
+    });
+    svg.querySelectorAll("rect").forEach(el => {
+      const x = +el.getAttribute("x") || 0, y = +el.getAttribute("y") || 0, w = +el.getAttribute("width"), h = +el.getAttribute("height");
+      if (w > 0 && h > 0) { seg([x, y], [x + w, y]); seg([x + w, y], [x + w, y + h]); seg([x + w, y + h], [x, y + h]); seg([x, y + h], [x, y]); }
+    });
+    svg.querySelectorAll("path").forEach(el => {
+      if (el.closest("defs,clipPath,mask,pattern")) return;
+      const tokens = (el.getAttribute("d") || "").match(/[a-zA-Z]|-?\d*\.?\d+(?:e-?\d+)?/g) || [];
+      let i = 0, cur = [0, 0], start = [0, 0], cmd = "";
+      const num = () => Number(tokens[i++]);
+      while (i < tokens.length) {
+        if (/[a-zA-Z]/.test(tokens[i])) cmd = tokens[i++];
+        const rel = cmd === cmd.toLowerCase(), C = cmd.toUpperCase();
+        if (C === "M") { const p = [num(), num()]; cur = rel ? [cur[0] + p[0], cur[1] + p[1]] : p; start = cur; cmd = rel ? "l" : "L"; }
+        else if (C === "L") { const p = [num(), num()], to = rel ? [cur[0] + p[0], cur[1] + p[1]] : p; seg(cur, to); cur = to; }
+        else if (C === "H") { const v = num(), to = [rel ? cur[0] + v : v, cur[1]]; seg(cur, to); cur = to; }
+        else if (C === "V") { const v = num(), to = [cur[0], rel ? cur[1] + v : v]; seg(cur, to); cur = to; }
+        else if (C === "Z") { seg(cur, start); cur = start; }
+        else if (C === "A") {
+          const rx = num(), ry = num(); num(); const large = num(), sweep = num(), p = [num(), num()], to = rel ? [cur[0] + p[0], cur[1] + p[1]] : p;
+          if (Math.abs(rx - ry) < 0.01) arcs.push({ p1: cur, p2: to, r: rx, large, sweep });
+          cur = to;
+        } else if (C === "Q") { num(); num(); const p = [num(), num()]; cur = rel ? [cur[0] + p[0], cur[1] + p[1]] : p; }
+        else if (C === "C") { num(); num(); num(); num(); const p = [num(), num()]; cur = rel ? [cur[0] + p[0], cur[1] + p[1]] : p; }
+        else { i += 1; }
+      }
+    });
+    return { segments, arcs };
+  }
+  function arcCenter(arc, sweep) {
+    const [x1, y1] = arc.p1, [x2, y2] = arc.p2, d = Math.hypot(x2 - x1, y2 - y1);
+    if (!d) return null;
+    const r = Math.max(arc.r, d / 2), h = Math.sqrt(Math.max(0, r * r - d * d / 4));
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, ux = -(y2 - y1) / d, uy = (x2 - x1) / d;
+    const sign = (arc.large ? 1 : 0) === (sweep ? 1 : 0) ? -1 : 1;
+    return [mx + sign * h * ux, my + sign * h * uy];
+  }
 
   function checkSvg(svg) {
     const found = [];
@@ -91,12 +140,35 @@
       if (hits >= 2) overlaps.push(text.textContent.trim());
     });
     if (overlaps.length) found.push({ code: "O", detail: `글자와 선 겹침: ${[...new Set(overlaps)].slice(0, 4).join(", ")}` });
+    /* R: 뒤집힌 각호 — 호의 중심이 꼭짓점이 아니라 반대쪽(현 너머)에 있다 */
+    try {
+      const { segments, arcs } = readGeometry(svg);
+      const near = (p, s) => {
+        const dx = s.b[0] - s.a[0], dy = s.b[1] - s.a[1], len2 = dx * dx + dy * dy;
+        const t = len2 ? Math.max(0, Math.min(1, ((p[0] - s.a[0]) * dx + (p[1] - s.a[1]) * dy) / len2)) : 0;
+        return Math.hypot(p[0] - s.a[0] - t * dx, p[1] - s.a[1] - t * dy);
+      };
+      const isVertex = (c, arc) => {
+        const through = segments.filter(s => near(c, s) <= 1.6);
+        if (!through.length) return false;
+        return [arc.p1, arc.p2].every(p => through.some(s => near(p, s) <= 1.6));
+      };
+      let reversed = 0;
+      arcs.forEach(arc => {
+        if (arc.r > 70) return;
+        const real = arcCenter(arc, arc.sweep), mirror = arcCenter(arc, arc.sweep ? 0 : 1);
+        if (!real || !mirror) return;
+        if (Math.hypot(real[0] - mirror[0], real[1] - mirror[1]) < 3) return; /* 반원은 구분할 수 없다 */
+        if (!isVertex(real, arc) && isVertex(mirror, arc)) reversed += 1;
+      });
+      if (reversed) found.push({ code: "R", detail: `뒤집힌 각호 ${reversed}개` });
+    } catch { /* 경로를 못 읽으면 건너뜀 */ }
     /* A: 각 표시(data-angle) */
     svg.querySelectorAll("[data-angle]").forEach(mark => {
       try {
         const spec = JSON.parse(mark.getAttribute("data-angle"));
         const label = svg.querySelector(`[data-angle-label="${spec.id}"]`);
-        if (!label) return;
+        if (!label || spec.out) return; /* out: 원본처럼 각 밖에 쓰고 이음선으로 이은 숫자 */
         const lr = label.getBoundingClientRect(), vr = svg.getBoundingClientRect();
         const scale = vr.width / (svg.viewBox.baseVal.width || vr.width);
         const cx = (lr.left + lr.width / 2 - vr.left) / scale - spec.vx, cy = (lr.top + lr.height / 2 - vr.top) / scale - spec.vy;

@@ -17,7 +17,7 @@
     return `<path data-role="arc" d="M${xy(at(v, start, radius))}A${radius} ${radius} 0 0 0 ${xy(at(v, end, radius))}" stroke-width="1"/>`;
   }
   const text = (point, value, options = {}) =>
-    `<text x="${num(point[0])}" y="${num(point[1] + (options.dy ?? 4))}" text-anchor="${options.anchor || "middle"}" font-size="${options.size || 13}"${options.fill ? ` fill="${options.fill}"` : ""}>${value}</text>`;
+    `<text x="${num(point[0])}" y="${num(point[1] + (options.dy ?? 4))}" text-anchor="${options.anchor || "middle"}" font-size="${options.size || 13}"${options.fill ? ` fill="${options.fill}"` : ""} stroke="none">${value}</text>`;
   const bisector = (base, size, side) => base + side * size / 2;
   const sizeLabel = (v, base, size, side, radius, value) =>
     text(at(v, bisector(base, size, side), size < 50 ? radius + 30 : radius + 18), `${value}°`, { size: 13 });
@@ -65,8 +65,9 @@
     if (box) {
       lines += `<rect x="${box.left[0]}" y="${box.left[1]}" width="${box.left[2]}" height="${box.left[3]}" rx="10" stroke-width="1.2"/>`
         + `<rect x="${box.right[0]}" y="${box.right[1]}" width="${box.right[2]}" height="${box.right[3]}" rx="10" stroke-width="1.2"/>`;
-      labels += `<rect x="${box.left[0] + 2}" y="${box.left[1] - 13}" width="38" height="17" rx="4"/>`
-        + text([box.left[0] + 21, box.left[1] + 3], "보기", { size: 11, fill: "#fff", dy: 0 });
+      /* 보기 꼬리표: 흰 바탕에 테두리만(짙은 채움 금지), 상자 안 왼쪽 위 */
+      lines += `<rect x="${box.left[0] + 7}" y="${box.left[1] + 6}" width="36" height="17" rx="4" stroke-width="1"/>`;
+      labels += text([box.left[0] + 25, box.left[1] + 14.5], "보기", { size: 11 });
     }
     lines += path(src, at(src, srcA, srcLen), "src-a") + path(src, at(src, srcB, srcLen), "src-b")
       + arc(src, srcB, size, 1, 14);
@@ -88,7 +89,7 @@
   const practice4Cases = [
     { tilt: 15, size: 65, n: [270, 100], dir: 50, len: 72, side: -1, ray: 70 },
     { tilt: -20, size: 115, n: [330, 125], dir: 170, len: 80, side: -1, ray: 65 },
-    { tilt: 0, size: 50, n: [300, 130], dir: 90, len: 80, side: 1, ray: 70 }
+    { tilt: 0, size: 50, n: [300, 116], dir: 90, len: 72, side: 1, ray: 70 }
   ].map(item => ({ ...practice4Base, ...item }));
   const practice4 = practice4Cases.map(spec => ({
     prompt: `[보기]와 각의 크기가 같은 각 ㄱㄴㄷ을 그려 보세요.${copyAngle(spec, false)}`,

@@ -530,7 +530,12 @@
     const frame = $("notePrintFrame"), run = $("notePrintRun");
     $("notePrintInfo").textContent = `${cells.length}문제 · 6칸씩 ${Math.ceil(cells.length / 6)}쪽${$("npAnswers").checked ? " + 정답" : ""} · 준비 중…`;
     run.disabled = true; $("notePrint").hidden = false;
-    frame.onload = () => { fitNotePrint(frame); run.disabled = false; $("notePrintInfo").textContent = $("notePrintInfo").textContent.replace(" · 준비 중…", ""); };
+    /* 명조 글꼴이 다 실린 뒤에 인쇄를 연다. 글꼴이 오기 전에 찍으면 폭이 넓은 대체 글꼴로 나가 그림의 숫자가 선에 닿는다. */
+    frame.onload = async () => {
+      const fonts = frame.contentDocument?.fonts;
+      if (fonts) try { await Promise.race([Promise.all([fonts.load('400 11px "Noto Serif KR"', "가1°"), fonts.load('700 11px "Noto Serif KR"', "가1")]).then(() => fonts.ready), new Promise(done => setTimeout(done, 8000))]); } catch { /* 글꼴을 못 불러와도 인쇄는 열어 준다 */ }
+      fitNotePrint(frame); run.disabled = false; $("notePrintInfo").textContent = $("notePrintInfo").textContent.replace(" · 준비 중…", "");
+    };
     frame.srcdoc = notePrintMarkup(cells, $("npAnswers").checked);
   }
   $("notePrintOpen").addEventListener("click", openNotePrint);

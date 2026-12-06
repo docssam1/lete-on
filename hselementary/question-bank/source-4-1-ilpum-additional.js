@@ -1,13 +1,15 @@
 (() => {
   "use strict";
   const graph = window.HSE_ILPUM_41_BAR_GRAPH;
+  const kit = window.HSE_FIGURE_KIT;
+  if (!kit) throw new Error("figure-kit.js를 먼저 불러와야 합니다.");
 
   const rows = (...items) => items.map(item => `<div>${item}</div>`).join("");
   const steps = (...items) => items.join("<br>");
   const cards = (...values) => `<div class="number-cards">${values.map(value => `<span class="number-card">${value}</span>`).join(" ")}</div>`;
   function digitCards(values) {
     const width = values.length * 38;
-    const marks = values.map((value, index) => `<g transform="translate(${index*38+3} 3)"><rect width="32" height="32" fill="white" stroke="#222" stroke-width="1.2"/><text x="16" y="22" text-anchor="middle" font-size="16" fill="#222">${value}</text></g>`).join("");
+    const marks = values.map((value, index) => `<g transform="translate(${index*38+3} 3)"><rect width="32" height="32" fill="white" stroke="#222" stroke-width="1.2"/><text x="16" y="22" text-anchor="middle" font-size="16" fill="#222" stroke="none">${value}</text></g>`).join("");
     return `<div data-four-up-balanced><svg viewBox="0 0 ${width} 38" role="img" aria-label="숫자 카드 ${values.join(", ")}" style="display:block;width:min(100%,400px);height:auto;margin:8px auto">${marks}</svg></div>`;
   }
   function p24Intersection(p, a, q, b) {
@@ -18,19 +20,25 @@
     return [p[0] + t * u[0], p[1] + t * u[1]];
   }
   function p24Point([x, y], offsetX = 24, baseY = 210) { return [x + offsetX, baseY - y]; }
-  function p24Arc(point, start, end, radius = 12, offsetX = 24, baseY = 210) {
+  /* 각 표시: start → end 중 작은 쪽 각에 호를 그리고(반시계 순서로 맞춰) 숫자는 kit이 두 변 사이에 놓는다 */
+  function p24Mark(point, start, end, label = "", options = {}, offsetX = 24, baseY = 210) {
     const delta = ((end - start + 540) % 360) - 180;
-    const at = degrees => p24Point([point[0] + radius * Math.cos(degrees * Math.PI / 180),
-      point[1] + radius * Math.sin(degrees * Math.PI / 180)], offsetX, baseY);
-    const a = at(start), b = at(start + delta), sweep = delta > 0 ? 0 : 1;
-    return `<path d="M${a[0]} ${a[1]}A${radius} ${radius} 0 0 ${sweep} ${b[0]} ${b[1]}"/>`;
+    const from = delta > 0 ? start : start + delta;
+    return kit.angleMark({ v: p24Point(point, offsetX, baseY), from, to: from + Math.abs(delta), label, font: 12, ...options });
+  }
+  function p24Arc(point, start, end, radius = 12, offsetX = 24, baseY = 210) {
+    return p24Mark(point, start, end, "", { r: radius }, offsetX, baseY);
   }
   function p24TriangleSum({ apex = 105, right = 25, inner = 50 } = {}) {
     const left = 180 - apex - right, base = 260, L = [0, 0], D = [base, 0];
     const G = p24Intersection(L, left, D, 180 - right), F = [base * .66, 0];
     const N = p24Intersection(F, 180 - inner, D, 180 - right);
-    const [gx, gy] = p24Point(G), [lx, ly] = p24Point(L), [dx, dy] = p24Point(D), [fx, fy] = p24Point(F), [nx, ny] = p24Point(N);
-    return `<div data-four-up-balanced><svg viewBox="0 0 320 238" role="img" aria-label="큰 삼각형에 꼭짓각 ${apex}도, 오른쪽 밑각 ${right}도, 안쪽 선분과 밑변이 이루는 각 ${inner}도를 표시한 그림" style="display:block;width:min(100%,320px);height:auto;margin:6px auto" fill="none" stroke="#222" stroke-width="1.5"><path d="M${gx} ${gy}L${lx} ${ly}L${dx} ${dy}Z M${fx} ${fy}L${nx} ${ny}"/>${p24Arc(G,180+left,360-right)}${p24Arc(D,180-right,180)}${p24Arc(F,180-inner,180)}<text x="${gx-13}" y="${gy-9}" fill="#222" font-size="12">ㄱ</text><text x="${nx+4}" y="${ny-3}" fill="#222" font-size="12">ㄴ</text><text x="${dx+3}" y="${dy+15}" fill="#222" font-size="12">ㄷ</text><text x="${lx-15}" y="${ly+15}" fill="#222" font-size="12">ㄹ</text><text x="${fx-2}" y="${fy+17}" fill="#222" font-size="12">ㅁ</text><text x="${gx+19}" y="${gy+34}" fill="#222" font-size="12">${apex}°</text><text x="${dx-33}" y="${dy-10}" fill="#222" font-size="12">${right}°</text><text x="${fx-38}" y="${fy-13}" fill="#222" font-size="12">${inner}°</text></svg></div>`;
+    const g = p24Point(G), l = p24Point(L), d = p24Point(D), f = p24Point(F), n = p24Point(N);
+    const marks = p24Mark(G, 180 + left, 360 - right, `${apex}°`, { r: 13 }) + p24Mark(D, 180 - right, 180, `${right}°`)
+      + p24Mark(F, 180 - inner, 180, `${inner}°`, { r: 13 }) + p24Mark(N, 180 - right, 360 - inner, "", { r: 11 });
+    const names = kit.pointLabel(g, 100, "ㄱ") + kit.pointLabel(l, 205, "ㄴ") + kit.pointLabel(d, -25, "ㄷ")
+      + kit.pointLabel(n, 90 - right, "ㄹ") + kit.pointLabel(f, 270, "ㅁ");
+    return `<div data-four-up-balanced><svg viewBox="0 0 320 238" role="img" aria-label="삼각형 ㄱㄴㄷ의 변 ㄱㄷ 위의 점 ㄹ과 밑변 위의 점 ㅁ을 이은 그림. 각 ㄱ ${apex}도, 각 ㄷ ${right}도, 각 ㄴㅁㄹ ${inner}도" style="display:block;width:min(100%,320px);height:auto;margin:6px auto"><path d="M${g[0]} ${g[1]}L${l[0]} ${l[1]}L${d[0]} ${d[1]}Z M${f[0]} ${f[1]}L${n[0]} ${n[1]}" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>${marks}${names}</svg></div>`;
   }
   function p24CrossingAngles({ outer = 100, left = 25, right = 50, top = 30 } = {}) {
     const innerLeft = 180 - outer - right, outerLeft = innerLeft + left;
@@ -38,40 +46,56 @@
     const G = p24Intersection(N, outerLeft, D, 180 - right);
     const M = p24Intersection(N, innerLeft, D, 180 - right);
     const R = p24Intersection(G, 360 - right - top, [0, 0], 0);
-    const pts = { G, N, D, M, R };
-    const q = Object.fromEntries(Object.entries(pts).map(([key, pt]) => [key, p24Point(pt)]));
-    return `<div data-four-up-balanced><svg viewBox="0 0 320 238" role="img" aria-label="삼각형 안에서 선분 ㄴㅁ과 ㄱㄹ이 그어진 그림, 각 표시는 ${left}도, ${outer}도, ${right}도, ${top}도" style="display:block;width:min(100%,320px);height:auto;margin:6px auto" fill="none" stroke="#222" stroke-width="1.5"><path d="M${q.G.join(' ')}L${q.N.join(' ')}L${q.D.join(' ')}Z M${q.N.join(' ')}L${q.M.join(' ')} M${q.G.join(' ')}L${q.R.join(' ')}"/>${p24Arc(N,innerLeft,outerLeft)}${p24Arc(M,180+innerLeft,360-right)}${p24Arc(D,180-right,180)}${p24Arc(G,360-right-top,360-right)}<text x="${q.G[0]-12}" y="${q.G[1]-9}" fill="#222" font-size="12">ㄱ</text><text x="${q.N[0]-15}" y="${q.N[1]+16}" fill="#222" font-size="12">ㄴ</text><text x="${q.D[0]+3}" y="${q.D[1]+15}" fill="#222" font-size="12">ㄷ</text><text x="${q.R[0]-2}" y="${q.R[1]+17}" fill="#222" font-size="12">ㄹ</text><text x="${q.M[0]+6}" y="${q.M[1]-4}" fill="#222" font-size="12">ㅁ</text><text x="${q.N[0]+20}" y="${q.N[1]-31}" fill="#222" font-size="12">${left}°</text><text x="${q.M[0]+14}" y="${q.M[1]+2}" fill="#222" font-size="12">${outer}°</text><text x="${q.D[0]-35}" y="${q.D[1]-11}" fill="#222" font-size="12">${right}°</text><text x="${q.G[0]+18}" y="${q.G[1]+33}" fill="#222" font-size="12">${top}°</text></svg></div>`;
+    const B = p24Intersection(N, innerLeft, G, 360 - right - top);
+    const q = Object.fromEntries(Object.entries({ G, N, D, M, R, B }).map(([key, pt]) => [key, p24Point(pt)]));
+    const marks = p24Mark(N, innerLeft, outerLeft, `${left}°`) + p24Mark(M, 180 + innerLeft, 360 - right, `${outer}°`, { r: 13 })
+      + p24Mark(D, 180 - right, 180, `${right}°`, { r: 14 }) + p24Mark(G, 360 - right - top, 360 - right, `${top}°`)
+      + p24Mark(G, 180 + outerLeft, 360 - right - top, "", { r: 17 });
+    const names = kit.pointLabel(q.G, 95, "ㄱ") + kit.pointLabel(q.N, 205, "ㄴ") + kit.pointLabel(q.D, -25, "ㄷ")
+      + kit.pointLabel(q.R, 270, "ㄹ") + kit.pointLabel(q.M, 90 - right, "ㅁ") + kit.pointLabel(q.B, 150, "ㅂ", { off: 12 });
+    return `<div data-four-up-balanced><svg viewBox="0 0 320 238" role="img" aria-label="삼각형 ㄱㄴㄷ 안에서 선분 ㄴㅁ과 ㄱㄹ이 점 ㅂ에서 만나는 그림, 각 표시는 ${left}도, ${outer}도, ${right}도, ${top}도" style="display:block;width:min(100%,320px);height:auto;margin:6px auto"><path d="M${q.G.join(' ')}L${q.N.join(' ')}L${q.D.join(' ')}Z M${q.N.join(' ')}L${q.M.join(' ')} M${q.G.join(' ')}L${q.R.join(' ')}" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>${marks}${names}</svg></div>`;
   }
   function p24NestedTriangles({ outer = 80, inner = 95 } = {}) {
     const half = 125, h1 = half / Math.tan(outer * Math.PI / 360), h2 = half / Math.tan(inner * Math.PI / 360), base = 195;
     const yOuter = base - h1, yInner = base - h2;
-    return `<div data-four-up-balanced><svg viewBox="0 0 310 220" role="img" aria-label="같은 밑변을 가진 큰 삼각형과 안쪽 삼각형, 꼭짓각은 각각 ${outer}도와 ${inner}도" style="display:block;width:min(100%,310px);height:auto;margin:6px auto" fill="none" stroke="#222" stroke-width="1.5"><path d="M30 ${base}L155 ${yOuter}L280 ${base}Z M30 ${base}L155 ${yInner}L280 ${base}"/>${p24Arc([155,h1],180+(180-outer)/2,360-(180-outer)/2,10,0,base)}${p24Arc([155,h2],180+(180-inner)/2,360-(180-inner)/2,10,0,base)}${p24Arc([30,0],(180-inner)/2,(180-outer)/2,14,0,base)}${p24Arc([280,0],180-(180-outer)/2,180-(180-inner)/2,14,0,base)}<text x="146" y="${yOuter-7}" fill="#222" font-size="12">${outer}°</text><text x="146" y="${yInner+22}" fill="#222" font-size="12">${inner}°</text><text x="10" y="${base-14}" fill="#222" font-size="13">㉠</text><text x="284" y="${base-14}" fill="#222" font-size="13">㉡</text></svg></div>`;
+    const outerBase = (180 - outer) / 2, innerBase = (180 - inner) / 2, side = Math.hypot(half, h2), r = side * .52;
+    const leftAt = kit.point(kit.point([30, base], r, outerBase), 16, outerBase + 90);
+    const rightAt = kit.point(kit.point([280, base], r, 180 - outerBase), 16, 90 - outerBase);
+    const marks = kit.angleMark({ v: [155, yOuter], from: 180 + outerBase, to: 360 - outerBase, label: `${outer}°`, font: 12, r: 10, labelAt: [155 + 31, yOuter + 3], leader: true })
+      + kit.angleMark({ v: [155, yInner], from: 180 + innerBase, to: 360 - innerBase, label: `${inner}°`, font: 12, r: 12 })
+      + kit.angleMark({ v: [30, base], from: innerBase, to: outerBase, label: "㉠", font: 13, r, labelAt: leftAt, leader: true })
+      + kit.angleMark({ v: [280, base], from: 180 - outerBase, to: 180 - innerBase, label: "㉡", font: 13, r, labelAt: rightAt, leader: true });
+    const names = kit.pointLabel([155, yOuter], 115, "ㄱ") + kit.pointLabel([30, base], 205, "ㄴ") + kit.pointLabel([280, base], -25, "ㄷ") + kit.pointLabel([155, yInner], 90, "ㄹ", { off: 9, font: 11 });
+    return `<div data-four-up-balanced><svg viewBox="0 0 310 220" role="img" aria-label="같은 밑변을 가진 큰 삼각형과 안쪽 삼각형, 꼭짓각은 각각 ${outer}도와 ${inner}도" style="display:block;width:min(100%,310px);height:auto;margin:6px auto"><path d="M30 ${base}L155 ${yOuter}L280 ${base}Z M30 ${base}L155 ${yInner}L280 ${base}" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>${marks}${names}</svg></div>`;
   }
   function p24AngleBisectors({ apex = 90 } = {}) {
     const halfBase = 112, height = halfBase / Math.tan(apex * Math.PI / 360), base = 214;
     const side = Math.hypot(halfBase, height), radius = halfBase * height / (halfBase + side), rY = base - radius;
-    const top = base - height;
-    return `<div data-four-up-balanced><svg viewBox="0 0 300 245" role="img" aria-label="꼭짓각 ${apex}도인 삼각형의 밑각 두 개를 각각 이등분한 선분이 안쪽 점 ㄹ에서 만나는 그림" style="display:block;width:min(100%,300px);height:auto;margin:6px auto" fill="none" stroke="#222" stroke-width="1.5"><path d="M38 ${base}L150 ${top}L262 ${base}Z M38 ${base}L150 ${rY}L262 ${base}"/>${p24Arc([150,height],180+apex/2,360-apex/2,14,0,base)}${p24Arc([150,radius],180+Math.atan2(radius,halfBase)*180/Math.PI,360-Math.atan2(radius,halfBase)*180/Math.PI,18,0,base)}<text x="143" y="${top-8}" fill="#222" font-size="12">ㄱ</text><text x="22" y="${base+15}" fill="#222" font-size="12">ㄴ</text><text x="265" y="${base+15}" fill="#222" font-size="12">ㄷ</text><text x="157" y="${rY+32}" fill="#222" font-size="12">ㄹ</text>${apex === 90 ? `<path d="M143 ${top+10}L153 ${top+6}L157 ${top+16}L147 ${top+20}Z"/>` : `<text x="153" y="${top+25}" fill="#222" font-size="11">${apex}°</text>`}</svg></div>`;
+    const top = base - height, baseAngle = (180 - apex) / 2, inner = Math.atan2(radius, halfBase) * 180 / Math.PI;
+    const apexMark = apex === 90 ? kit.rightMark({ v: [150, top], a: 180 + baseAngle, b: 360 - baseAngle, size: 9 })
+      : kit.angleMark({ v: [150, top], from: 180 + baseAngle, to: 360 - baseAngle, label: `${apex}°`, font: 12, r: 13 });
+    const names = kit.pointLabel([150, top], 90, "ㄱ") + kit.pointLabel([38, base], 205, "ㄴ") + kit.pointLabel([262, base], -25, "ㄷ") + kit.pointLabel([150, rY], 90, "ㄹ", { off: 10 });
+    return `<div data-four-up-balanced><svg viewBox="0 0 300 245" role="img" aria-label="꼭짓각 ${apex}도인 삼각형의 밑각 두 개를 각각 이등분한 선분이 안쪽 점 ㄹ에서 만나는 그림" style="display:block;width:min(100%,300px);height:auto;margin:6px auto"><path d="M38 ${base}L150 ${top}L262 ${base}Z M38 ${base}L150 ${rY}L262 ${base}" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>${apexMark}${kit.angleMark({ v: [150, rY], from: 180 + inner, to: 360 - inner, r: 16 })}${names}</svg></div>`;
   }
   function ilpumMissionProtractor() {
     const cx=170,cy=146,r=112;
     const ticks=Array.from({length:19},(_,i)=>{const a=i*10*Math.PI/180,x1=cx+r*Math.cos(a),y1=cy-r*Math.sin(a),x2=cx+(r-(i%3===0?12:6))*Math.cos(a),y2=cy-(r-(i%3===0?12:6))*Math.sin(a);return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="#222" stroke-width=".8"/>`}).join("");
-    const labels=[0,30,60,90,120,150,180].map(d=>{const a=d*Math.PI/180,x=cx+(r-23)*Math.cos(a),y=cy-(r-23)*Math.sin(a);return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="9" fill="#222">${d}</text>`}).join("");
-    const rays=[[180,"ㄱ"],[160,"ㄴ"],[130,"ㄷ"],[70,"ㄹ"]].map(([d,label])=>{const a=Number(d)*Math.PI/180,x=cx+85*Math.cos(a),y=cy-85*Math.sin(a),tx=cx+98*Math.cos(a),ty=cy-98*Math.sin(a);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="11" fill="#222">${label}</text>`}).join("");
-    return `<div data-four-up-balanced><svg viewBox="0 0 340 170" role="img" aria-label="각도기 위에서 각 ㄴㅇㄷ과 ㄷㅇㄹ을 읽는 그림" style="display:block;width:min(100%,330px);margin:8px auto"><path d="M${cx-r} ${cy}A${r} ${r} 0 0 1 ${cx+r} ${cy}M${cx-r} ${cy}H${cx+r}" fill="none" stroke="#555" stroke-width=".9"/>${ticks}${labels}${rays}<circle cx="${cx}" cy="${cy}" r="2.4" fill="#222"/><text x="${cx}" y="${cy+15}" text-anchor="middle" font-size="10" fill="#222">ㅇ</text></svg></div>`;
+    const labels=[0,30,60,90,120,150,180].map(d=>{const a=d*Math.PI/180,x=cx+(r-23)*Math.cos(a),y=cy-(r-23)*Math.sin(a);return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="9" fill="#222" stroke="none">${d}</text>`}).join("");
+    const rays=[[180,"ㄱ"],[160,"ㄴ"],[130,"ㄷ"],[70,"ㄹ"]].map(([d,label])=>{const a=Number(d)*Math.PI/180,x=cx+85*Math.cos(a),y=cy-85*Math.sin(a),tx=cx+98*Math.cos(a),ty=cy-98*Math.sin(a);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="11" fill="#222" stroke="none">${label}</text>`}).join("");
+    return `<div data-four-up-balanced><svg viewBox="0 0 340 170" role="img" aria-label="각도기 위에서 각 ㄴㅇㄷ과 ㄷㅇㄹ을 읽는 그림" style="display:block;width:min(100%,330px);margin:8px auto"><path d="M${cx-r} ${cy}A${r} ${r} 0 0 1 ${cx+r} ${cy}M${cx-r} ${cy}H${cx+r}" fill="none" stroke="#555" stroke-width=".9"/>${ticks}${labels}${rays}<circle cx="${cx}" cy="${cy}" r="2.4" fill="#222"/><text x="${cx}" y="${cy+15}" text-anchor="middle" font-size="10" fill="#222" stroke="none">ㅇ</text></svg></div>`;
   }
   function ilpumMissionCopyAngle(answer=false) {
     const source=`<path d="M48 104L68 28M48 104L128 142"/><path d="M55 84A22 22 0 0 1 68 112" stroke-width="1"/>`;
-    const target=answer?`<path d="M248 140L174 103M248 140L309 60"/><path d="M222 129A28 28 0 0 1 263 116" stroke-width="1"/><text x="258" y="112" font-size="10" fill="#222">100°</text>`:`<path d="M184 108L274 145"/>`;
-    return `<div data-four-up-balanced><svg viewBox="0 0 330 175" role="img" aria-label="왼쪽의 100도 각을 오른쪽 선분 끝점에서 같은 크기로 작도하는 그림" style="display:block;width:min(100%,310px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.6"><g>${source}</g><text x="145" y="96" font-size="20" fill="#222">→</text>${target}${answer?`<text x="145" y="18" font-size="11" fill="#222">100° 작도 예</text><text x="165" y="101" font-size="11" fill="#222">ㄱ</text><text x="280" y="154" font-size="11" fill="#222">ㄴ</text><text x="305" y="55" font-size="11" fill="#222">ㄷ</text>`:`<text x="168" y="100" font-size="11" fill="#222">ㄱ</text><text x="278" y="151" font-size="11" fill="#222">ㄴ</text><text x="304" y="77" font-size="11" fill="#222">ㄷ</text>`}</svg></div>`;
+    const target=answer?`<path d="M248 140L174 103M248 140L309 60"/><path d="M222 129A28 28 0 0 1 263 116" stroke-width="1"/>${kit.text(240, 104, "100°", { font: 11 })}`:`<path d="M184 108L274 145"/>`;
+    return `<div data-four-up-balanced><svg viewBox="0 0 330 175" role="img" aria-label="왼쪽의 100도 각을 오른쪽 선분 끝점에서 같은 크기로 작도하는 그림" style="display:block;width:min(100%,310px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.6"><g>${source}</g><text x="145" y="96" font-size="20" fill="#222" stroke="none">→</text>${target}${answer?`<text x="145" y="18" font-size="11" fill="#222" stroke="none">100° 작도 예</text><text x="165" y="101" font-size="11" fill="#222" stroke="none">ㄱ</text><text x="280" y="154" font-size="11" fill="#222" stroke="none">ㄴ</text><text x="305" y="55" font-size="11" fill="#222" stroke="none">ㄷ</text>`:`<text x="168" y="100" font-size="11" fill="#222" stroke="none">ㄱ</text><text x="278" y="151" font-size="11" fill="#222" stroke="none">ㄴ</text><text x="304" y="77" font-size="11" fill="#222" stroke="none">ㄷ</text>`}</svg></div>`;
   }
   function ilpumMissionFourShapes() {
-    return `<div data-four-up-balanced><svg viewBox="0 0 390 150" role="img" aria-label="각의 개수를 비교하는 다섯 도형 보기" style="display:block;width:min(100%,360px);margin:8px auto" fill="#ddd" stroke="#222" stroke-width="1.4"><path d="M32 34H65Q70 34 70 40Q70 46 78 46H80V77H78Q70 77 70 83Q70 90 64 90H32Q25 90 25 83Q25 77 18 77V46Q25 46 25 40Q25 34 32 34Z"/><path d="M107 90V50Q107 32 125 32H155Q173 32 173 50V90Z"/><path d="M205 73L257 34L257 68L225 91Z"/><path d="M30 132V104H95V124Q72 127 54 132Z"/><path d="M123 132V114L135 101H155L168 114V132Z"/><g fill="#222" stroke="none" font-size="11"><text x="8" y="25">①</text><text x="98" y="25">②</text><text x="196" y="25">③</text><text x="8" y="101">④</text><text x="115" y="98">⑤</text></g></svg></div>`;
+    return `<div data-four-up-balanced><svg viewBox="0 0 390 150" role="img" aria-label="각의 개수를 비교하는 다섯 도형 보기" style="display:block;width:min(100%,360px);margin:8px auto" fill="#ddd" stroke="#222" stroke-width="1.4"><path d="M32 34H65Q70 34 70 40Q70 46 78 46H80V77H78Q70 77 70 83Q70 90 64 90H32Q25 90 25 83Q25 77 18 77V46Q25 46 25 40Q25 34 32 34Z"/><path d="M107 90V50Q107 32 125 32H155Q173 32 173 50V90Z"/><path d="M205 73L257 34L257 68L225 91Z"/><path d="M30 132V104H95V124Q72 127 54 132Z"/><path d="M123 132V114L135 101H155L168 114V132Z"/><g fill="#222" stroke="none" font-size="11"><text x="8" y="25" stroke="none">①</text><text x="98" y="25" stroke="none">②</text><text x="196" y="25" stroke="none">③</text><text x="8" y="101" stroke="none">④</text><text x="113.5" y="99.3" stroke="none">⑤</text></g></svg></div>`;
   }
   function ilpumMissionSixRays() {
     const cx=190,cy=100,len=74;
-    const rays=[[180,"ㄱ"],[0,"ㄴ"],[143,"ㄹ"],[105,"ㅁ"],[60,"ㅂ"],[300,"ㅅ"],[215,"ㅇ"]].map(([d,label])=>{const a=Number(d)*Math.PI/180,x=cx+len*Math.cos(a),y=cy-len*Math.sin(a),tx=cx+(len+15)*Math.cos(a),ty=cy-(len+15)*Math.sin(a);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222" stroke-width="1.4"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="12" fill="#222">${label}</text>`}).join("");
-    return `<div data-four-up-balanced><svg viewBox="0 0 390 205" role="img" aria-label="선분 ㄱㄴ 위의 점 ㄷ에서 다섯 반직선 ㄷㄹ, ㄷㅁ, ㄷㅂ, ㄷㅅ, ㄷㅇ을 그은 그림">${rays}<circle cx="${cx}" cy="${cy}" r="2.5" fill="#222"/><text x="198" y="117" font-size="12" fill="#222">ㄷ</text></svg></div>`;
+    const rays=[[180,"ㄱ"],[0,"ㄴ"],[143,"ㄹ"],[105,"ㅁ"],[60,"ㅂ"],[300,"ㅅ"],[215,"ㅇ"]].map(([d,label])=>{const a=Number(d)*Math.PI/180,x=cx+len*Math.cos(a),y=cy-len*Math.sin(a),tx=cx+(len+15)*Math.cos(a),ty=cy-(len+15)*Math.sin(a);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222" stroke-width="1.4"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="12" fill="#222" stroke="none">${label}</text>`}).join("");
+    return `<div data-four-up-balanced><svg viewBox="0 0 390 205" role="img" aria-label="선분 ㄱㄴ 위의 점 ㄷ에서 다섯 반직선 ㄷㄹ, ㄷㅁ, ㄷㅂ, ㄷㅅ, ㄷㅇ을 그은 그림">${rays}<circle cx="${cx}" cy="${cy}" r="2.5" fill="#222"/>${kit.pointLabel([cx, cy], 257, "ㄷ", { off: 15 })}</svg></div>`;
   }
 
   function ilpumMissionEightAngles() {
@@ -90,53 +114,57 @@
     const p = p23Point(cx, cy, radius, degrees);
     return `M${cx} ${cy}L${p[0].toFixed(2)} ${p[1].toFixed(2)}`;
   }
-  function p23AngleMark(cx, cy, radius, from, to, label, tx, ty) {
-    const a = p23Point(cx, cy, radius, from), b = p23Point(cx, cy, radius, to);
-    const signedDelta = ((to - from + 540) % 360) - 180;
-    const sweep = signedDelta > 0 ? 0 : 1;
-    return `<path d="M${a[0].toFixed(2)} ${a[1].toFixed(2)}A${radius} ${radius} 0 0 ${sweep} ${b[0].toFixed(2)} ${b[1].toFixed(2)}"/><text x="${tx}" y="${ty}" text-anchor="middle" font-size="13" fill="#222">${label}</text>`;
+  function p23AngleMark(cx, cy, radius, from, to, label, options = {}) {
+    const delta = ((to - from + 540) % 360) - 180;
+    const start = delta > 0 ? from : from + delta;
+    return kit.angleMark({ v: [cx, cy], from: start, to: start + Math.abs(delta), label, font: 13, r: radius, ...options });
   }
   function ilpumP23Mission1(given = 115) {
-    const cx=180,cy=105, upper=180-given, lower=upper+180, target=lower-270;
-    return `<div data-four-up-balanced><svg viewBox="0 0 360 235" role="img" aria-label="수평선과 비스듬한 직선, 수평선에 수직인 아래쪽 반직선이 만나는 그림"><g fill="none" stroke="#222" stroke-width="1.6" stroke-linecap="round"><path d="M35 ${cy}H325"/><path d="${p23Line(cx,cy,96,upper)}"/><path d="${p23Ray(cx,cy,100,270)}"/><path d="M${cx} ${cy}h16v16h-16" stroke-width="1.1"/>${p23AngleMark(cx,cy,27,180,upper,`${given}°`,cx-42,cy-42)}${p23AngleMark(cx,cy,23,lower,270,"㉠",cx+37,cy+47)}<circle cx="${cx}" cy="${cy}" r="2.5" fill="#222"/></g></svg></div>`;
+    const cx=180,cy=105, upper=180-given, lower=upper+180;
+    return `<div data-four-up-balanced><svg viewBox="0 0 360 235" role="img" aria-label="수평선과 비스듬한 직선, 수평선에 수직인 아래쪽 반직선이 만나는 그림. 왼쪽 위 각 ${given}도, 비스듬한 직선과 수직 반직선 사이의 각 ㉠"><g fill="none" stroke="#222" stroke-width="1.6" stroke-linecap="round"><path d="M35 ${cy}H325"/><path d="${p23Line(cx,cy,100,upper)}"/><path d="${p23Ray(cx,cy,112,270)}"/></g>${kit.rightMark({ v: [cx, cy], a: 270, b: 0, size: 10 })}${p23AngleMark(cx,cy,null,upper,180,`${given}°`)}${p23AngleMark(cx,cy,null,lower,270,"㉠")}</svg></div>`;
   }
   function ilpumP23Mission3(left = 30, right = 40) {
-    const northwest=180-left, northeast=90-right, cx=190, cy=135, radius=100;
-    const reflexStart=p23Point(cx,cy,42,northeast), reflexEnd=p23Point(cx,cy,42,180);
-    return `<div data-four-up-balanced><svg viewBox="0 0 380 220" role="img" aria-label="수평선과 수직선, 왼쪽 수평선과 ${left}도인 사선, 수직선과 ${right}도인 오른쪽 사선. 표시된 세 각 중 하나는 큰 쪽 각"><g fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round"><path d="M25 ${cy}H355"/><path d="${p23Ray(cx,cy,radius,90)}"/><path d="${p23Ray(cx,cy,radius,northwest)}"/><path d="${p23Ray(cx,cy,radius,northeast)}"/><path d="M${cx} ${cy}h15v15h-15" stroke-width="1.1"/><circle cx="${cx}" cy="${cy}" r="2.5" fill="#222"/>${p23AngleMark(cx,cy,28,180,northwest,`${left}°`,cx-51,cy-24)}${p23AngleMark(cx,cy,28,90,northeast,`${right}°`,cx+34,cy-48)}${p23AngleMark(cx,cy,39,northwest,northeast,"㉠",cx-5,cy-63)}${p23AngleMark(cx,cy,51,northwest,0,"㉡",cx+60,cy-40)}<path d="M${reflexStart[0].toFixed(1)} ${reflexStart[1].toFixed(1)}A42 42 0 1 1 ${reflexEnd[0].toFixed(1)} ${reflexEnd[1].toFixed(1)}"/><text x="${cx+13}" y="${cy+54}" font-size="13" fill="#222">㉢</text></g></svg></div>`;
+    const northwest=180-left, northeast=90-right, cx=190, cy=128, radius=100, v=[cx,cy];
+    const marks = kit.rightMark({ v, a: 0, b: 90, size: 7 })
+      + kit.angleMark({ v, from: northwest, to: 180, label: `${left}°`, font: 13 })
+      + kit.angleMark({ v, from: northeast, to: 90, label: `${right}°`, font: 13, r: 13, minD: 40 })
+      + kit.angleMark({ v, from: northeast, to: northwest, label: "㉠", font: 13, r: 21, within: [90, northwest], minD: 40 })
+      + kit.angleMark({ v, from: 0, to: northwest, label: "㉡", font: 13, r: 28, within: [0, northeast] })
+      + kit.angleMark({ v, from: 180, to: 360 + northeast, label: "㉢", font: 13, r: 16, within: [205, 335] });
+    return `<div data-four-up-balanced><svg viewBox="0 0 380 220" role="img" aria-label="수평선과 수직선, 왼쪽 수평선과 ${left}도인 사선, 수직선과 ${right}도인 오른쪽 사선. 표시된 세 각 중 하나는 큰 쪽 각"><g fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round"><path d="M25 ${cy}H355"/><path d="${p23Ray(cx,cy,radius,90)}"/><path d="${p23Ray(cx,cy,radius,northwest)}"/><path d="${p23Ray(cx,cy,radius,northeast)}"/></g>${marks}</svg></div>`;
   }
   function ilpumP23Mission5(left = 70, right = 26, ratio = 3) {
     const x=(180-left-right)/(ratio+1), northwest=180-left, vertical=northwest-x, northeast=vertical-ratio*x;
-    const cx=190,cy=135, ray=(angle,label)=>{const p=p23Point(cx,cy,100,angle),t=p23Point(cx,cy,118,angle);return `<path d="M${cx} ${cy}L${p[0].toFixed(1)} ${p[1].toFixed(1)}"/><text x="${t[0].toFixed(1)}" y="${t[1].toFixed(1)}" text-anchor="middle" font-size="12" fill="#222">${label}</text>`;};
-    return `<div data-four-up-balanced><svg viewBox="0 0 380 220" role="img" aria-label="평각에서 왼쪽 70도, 왼쪽 위의 각, 그 세 배인 위쪽 오른쪽 각, 오른쪽 26도를 이루는 그림"><g fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round"><path d="M25 ${cy}H355"/>${ray(northwest,"ㄱ")}${ray(vertical,"ㄴ")}${ray(northeast,"ㄷ")}<circle cx="${cx}" cy="${cy}" r="2.5" fill="#222"/>${p23AngleMark(cx,cy,30,180,northwest,`${left}°`,cx-50,cy-26)}${p23AngleMark(cx,cy,25,northwest,vertical,"x",cx-15,cy-53)}${p23AngleMark(cx,cy,26,vertical,northeast,`${ratio}x`,cx+21,cy-54)}${p23AngleMark(cx,cy,32,northeast,0,`${right}°`,cx+57,cy-23)}</g><text x="${cx+6}" y="${cy+18}" font-size="12" fill="#222">ㄹ</text></svg></div>`;
+    const cx=190,cy=135, v=[cx,cy], ray=(angle,label)=>{const p=p23Point(cx,cy,100,angle);return `<path d="M${cx} ${cy}L${p[0].toFixed(1)} ${p[1].toFixed(1)}" fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round"/>${kit.pointLabel(p, angle, label)}`;};
+    return `<div data-four-up-balanced><svg viewBox="0 0 380 220" role="img" aria-label="직선 위의 점 ㄹ에서 반직선 ㄹㄱ, ㄹㄴ, ㄹㄷ을 그은 그림. 왼쪽 각 ${left}도, 오른쪽 각 ${right}도"><path d="M25 ${cy}H355" fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round"/>${ray(northwest,"ㄱ")}${ray(vertical,"ㄴ")}${ray(northeast,"ㄷ")}${kit.angleMark({ v, from: northwest, to: 180, label: `${left}°`, font: 13, r: 14 })}${kit.angleMark({ v, from: 0, to: northeast, label: `${right}°`, font: 13 })}${kit.pointLabel(v, 270, "ㄹ", { off: 13 })}</svg></div>`;
   }
   function ilpumP23Mission7(firstRatio = 3, lastRatio = 4) {
     const y=90/(lastRatio-1), x=(90-y)/(firstRatio+1), n=180-firstRatio*x, d=n-x;
-    const cx=190,cy=150, ray=(angle,label)=>{const p=p23Point(cx,cy,100,angle);return `<path d="M${cx} ${cy}L${p[0].toFixed(1)} ${p[1].toFixed(1)}"/><text x="${p23Point(cx,cy,115,angle)[0].toFixed(1)}" y="${p23Point(cx,cy,115,angle)[1].toFixed(1)}" text-anchor="middle" font-size="12" fill="#222">${label}</text>`;};
-    return `<div data-four-up-balanced><svg viewBox="0 0 380 215" role="img" aria-label="평각을 두 사선과 위쪽 수직 반직선이 나누며, 수직 반직선과 오른쪽 수평선은 직각인 그림"><g fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round">${ray(180,"ㄱ")}${ray(n,"ㄴ")}${ray(d,"ㄷ")}${ray(90,"ㄹ")}${ray(0,"ㅁ")}<path d="M${cx} ${cy}h15v15h-15" stroke-width="1.1"/>${p23AngleMark(cx,cy,32,180,n,`${firstRatio}x`,cx-57,cy-25)}${p23AngleMark(cx,cy,25,n,d,"x",cx-24,cy-54)}${p23AngleMark(cx,cy,25,d,90,"y",cx+18,cy-49)}${p23AngleMark(cx,cy,37,d,0,`${lastRatio}y`,cx+63,cy-24)}<circle cx="${cx}" cy="${cy}" r="2.5" fill="#222"/></g><text x="${cx+4}" y="${cy+19}" font-size="12" fill="#222">ㅂ</text></svg></div>`;
+    const cx=190,cy=150, v=[cx,cy], ray=(angle,label)=>{const p=p23Point(cx,cy,100,angle);return `<path d="M${cx} ${cy}L${p[0].toFixed(1)} ${p[1].toFixed(1)}" fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round"/>${kit.pointLabel(p, angle, label, { off: 13 })}`;};
+    return `<div data-four-up-balanced><svg viewBox="0 0 380 215" role="img" aria-label="직선 ㄱㅁ 위의 점 ㅂ에서 반직선 ㅂㄴ, ㅂㄷ, ㅂㄹ을 그은 그림. 각 ㄹㅂㅁ은 직각">${ray(180,"ㄱ")}${ray(n,"ㄴ")}${ray(d,"ㄷ")}${ray(90,"ㄹ")}${ray(0,"ㅁ")}${kit.rightMark({ v, a: 0, b: 90, size: 10 })}${kit.pointLabel(v, 270, "ㅂ", { off: 13 })}</svg></div>`;
   }
   function ilpumMissionTriangleAngles() {
-    return `<div data-four-up-balanced><svg viewBox="0 0 210 185" role="img" aria-label="삼각형 안의 세 바깥 꼭짓점에서 내부 두 점으로 이어진 선분과 교차점" style="display:block;width:min(100%,220px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"><path d="M86 12L20 166L190 166Z M86 12L86 80L20 166 M86 80L190 166 M86 12L119 92 M20 166L119 92 M119 92L190 166"/><text x="86" y="7" text-anchor="middle" font-size="11" fill="#222">ㄱ</text><text x="12" y="174" font-size="11" fill="#222">ㄴ</text><text x="194" y="170" font-size="11" fill="#222">ㄷ</text></svg></div>`;
+    return `<div data-four-up-balanced><svg viewBox="0 0 210 185" role="img" aria-label="삼각형 안의 세 바깥 꼭짓점에서 내부 두 점으로 이어진 선분과 교차점" style="display:block;width:min(100%,220px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"><path d="M86 12L20 166L190 166Z M86 12L86 80L20 166 M86 80L190 166 M86 12L119 92 M20 166L119 92 M119 92L190 166"/><text x="86" y="7" text-anchor="middle" font-size="11" fill="#222" stroke="none">ㄱ</text><text x="12" y="174" font-size="11" fill="#222" stroke="none">ㄴ</text><text x="194" y="170" font-size="11" fill="#222" stroke="none">ㄷ</text></svg></div>`;
   }
   function ilpumExampleAngleSource() {
-    return `<div data-four-up-balanced><svg viewBox="0 0 360 185" role="img" aria-label="꼭짓점에서 벌어진 두 반직선의 각을 재는 그림과 135도 각을 그릴 선분" style="display:block;width:min(100%,340px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.7"><text x="20" y="20" font-size="12" fill="#222">(1)</text><path d="M45 92L185 18M45 92L176 166"/><text x="215" y="20" font-size="12" fill="#222">(2) 135°</text><path d="M220 124H340"/></svg></div>`;
+    return `<div data-four-up-balanced><svg viewBox="0 0 360 185" role="img" aria-label="꼭짓점에서 벌어진 두 반직선의 각을 재는 그림과 135도 각을 그릴 선분" style="display:block;width:min(100%,340px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.7"><text x="20" y="20" font-size="12" fill="#222" stroke="none">(1)</text><path d="M45 92L185 18M45 92L176 166"/><text x="215" y="20" font-size="12" fill="#222" stroke="none">(2) 135°</text><path d="M220 124H340"/></svg></div>`;
   }
   function ilpumExampleAngleAnswer() {
-    return `<div data-four-up-balanced><svg viewBox="0 0 390 205" role="img" aria-label="첫째 각은 약 55도이며 둘째는 선분 끝점에서 135도로 그린 예시" style="display:block;width:min(100%,370px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.7"><text x="10" y="18" font-size="12" fill="#222">(1) 약 55°</text><path d="M35 91L160 25M35 91L147 159"/><path d="M58 79A27 27 0 0 1 58 102" stroke-width="1.2"/><text x="74" y="95" font-size="11" fill="#222">55°</text><text x="205" y="18" font-size="12" fill="#222">(2) 135° 작도 예</text><path d="M220 148H365M220 148L118 46"/><path d="M250 148A30 30 0 0 0 198.8 126.8" stroke-width="1.2"/><text x="239" y="111" font-size="11" fill="#222">135°</text><circle cx="220" cy="148" r="2.4" fill="#222"/></svg></div>`;
+    return `<div data-four-up-balanced><svg viewBox="0 0 390 205" role="img" aria-label="첫째 각은 약 55도이며 둘째는 선분 끝점에서 135도로 그린 예시" style="display:block;width:min(100%,370px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.7"><text x="10" y="18" font-size="12" fill="#222" stroke="none">(1) 약 55°</text><path d="M35 91L160 25M35 91L147 159"/><path d="M58 79A27 27 0 0 1 58 102" stroke-width="1.2"/><text x="74" y="95" font-size="11" fill="#222" stroke="none">55°</text><text x="205" y="18" font-size="12" fill="#222" stroke="none">(2) 135° 작도 예</text><path d="M220 148H365M220 148L118 46"/><path d="M250 148A30 30 0 0 0 198.8 126.8" stroke-width="1.2"/><text x="239" y="111" font-size="11" fill="#222" stroke="none">135°</text><circle cx="220" cy="148" r="2.4" fill="#222"/></svg></div>`;
   }
   function ilpumExampleRayDiagram() {
     const cx=190,cy=100,len=72;
     const rays=[[180,"ㄱ"],[0,"ㄴ"],[145,"ㄹ"],[58,"ㅁ"],[300,"ㅂ"],[235,"ㅅ"]].map(([degree,label])=>{
       const rad=Number(degree)*Math.PI/180,x=cx+len*Math.cos(rad),y=cy-len*Math.sin(rad),tx=cx+(len+16)*Math.cos(rad),ty=cy-(len+16)*Math.sin(rad);
-      return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222" stroke-width="1.5"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="13" fill="#222">${label}</text>`;
+      return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222" stroke-width="1.5"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="13" fill="#222" stroke="none">${label}</text>`;
     }).join("");
-    return `<div data-four-up-balanced><svg viewBox="0 0 390 205" role="img" aria-label="선분 ㄱㄴ 위의 점 ㄷ에서 네 반직선 ㄷㄹ, ㄷㅁ, ㄷㅂ, ㄷㅅ을 그은 그림" style="display:block;width:min(100%,360px);margin:8px auto">${rays}<circle cx="190" cy="100" r="2.5" fill="#222"/><text x="198" y="117" font-size="12" fill="#222">ㄷ</text></svg></div>`;
+    return `<div data-four-up-balanced><svg viewBox="0 0 390 205" role="img" aria-label="선분 ㄱㄴ 위의 점 ㄷ에서 네 반직선 ㄷㄹ, ㄷㅁ, ㄷㅂ, ㄷㅅ을 그은 그림" style="display:block;width:min(100%,360px);margin:8px auto">${rays}<circle cx="190" cy="100" r="2.5" fill="#222"/>${kit.pointLabel([190, 100], 267, "ㄷ", { off: 15 })}</svg></div>`;
   }
 
   function angleRaysFigure() {
     const cx=220,cy=150,len=175, angles=[180,157,137,115,80], labels=["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ"];
-    const rays=angles.map((angle,index)=>{const radians=angle*Math.PI/180,x=cx+len*Math.cos(radians),y=cy-len*Math.sin(radians),lx=cx+(len+18)*Math.cos(radians),ly=cy-(len+18)*Math.sin(radians);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222" stroke-width="1.5"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="14">${labels[index]}</text>`}).join("");
-    return `<div data-four-up-balanced><svg viewBox="0 0 450 190" role="img" aria-label="한 점에서 왼쪽으로 퍼지는 다섯 반직선" style="display:block;width:min(100%,330px);margin:8px auto" fill="#222">${rays}<circle cx="${cx}" cy="${cy}" r="2.5"/><text x="${cx+10}" y="${cy+17}" font-size="12">O</text></svg></div>`;
+    const rays=angles.map((angle,index)=>{const radians=angle*Math.PI/180,x=cx+len*Math.cos(radians),y=cy-len*Math.sin(radians),lx=cx+(len+18)*Math.cos(radians),ly=cy-(len+18)*Math.sin(radians);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222" stroke-width="1.5"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="14" stroke="none">${labels[index]}</text>`}).join("");
+    return `<div data-four-up-balanced><svg viewBox="0 0 450 190" role="img" aria-label="한 점에서 왼쪽으로 퍼지는 다섯 반직선" style="display:block;width:min(100%,330px);margin:8px auto" fill="#222">${rays}<circle cx="${cx}" cy="${cy}" r="2.5"/><text x="${cx+10}" y="${cy+17}" font-size="12" stroke="none">O</text></svg></div>`;
   }
   function diagonalPolygonFigure() {
     return `<div data-four-up-balanced><svg viewBox="0 0 420 170" role="img" aria-label="사각형 안에 꼭짓점 두 개를 잇는 대각선이 그어진 도형" style="display:block;width:min(100%,360px);margin:8px auto"><path d="M35 25H385L325 140H35Z M35 25L325 140" fill="none" stroke="#222" stroke-width="1.6"/></svg></div>`;
@@ -144,18 +172,18 @@
   function dotGridFigure(withAngles=false) {
     const dots=[];
     for(let row=0;row<5;row++)for(let col=0;col<13;col++)dots.push(`<circle cx="${18+col*28}" cy="${18+row*28}" r="2.5" fill="#222"/>`);
-    const angles=withAngles?`<path d="M74 130H158 M74 130L133 71 M242 130H326 M242 130L183 71" fill="none" stroke="#222" stroke-width="2"/><path d="M94 130A20 20 0 0 0 88 116 M262 130A20 20 0 0 0 228 116" fill="none" stroke="#222" stroke-width="1.3"/><text x="105" y="155" text-anchor="middle" font-size="11">예각</text><text x="284" y="155" text-anchor="middle" font-size="11">둔각</text>`:"";
-    return `<div data-four-up-balanced><svg viewBox="0 0 380 160" role="img" aria-label="${withAngles?"예각과 둔각을 그린 점판 예시":"각을 그릴 수 있는 점판"}" style="display:block;width:min(100%,420px);margin:8px auto"><rect x="5" y="5" width="370" height="145" fill="white" stroke="#222"/>${dots.join("")}${angles}</svg></div>`;
+    const angles=withAngles?`<path d="M74 130H158 M74 130L133 71 M242 130H326 M242 130L183 71" fill="none" stroke="#222" stroke-width="2"/><path d="M94 130A20 20 0 0 0 88 116 M262 130A20 20 0 0 0 228 116" fill="none" stroke="#222" stroke-width="1.3"/><text x="105" y="166" text-anchor="middle" font-size="11" fill="#222" stroke="none">예각</text><text x="284" y="166" text-anchor="middle" font-size="11" fill="#222" stroke="none">둔각</text>`:"";
+    return `<div data-four-up-balanced><svg viewBox="0 0 380 ${withAngles?172:160}" role="img" aria-label="${withAngles?"예각과 둔각을 그린 점판 예시":"각을 그릴 수 있는 점판"}" style="display:block;width:min(100%,420px);margin:8px auto"><rect x="5" y="5" width="370" height="145" fill="white" stroke="#222"/>${dots.join("")}${angles}</svg></div>`;
   }
   function rightAnglePartitionFigure(labels) {
     const ox=35,oy=145,len=125;
-    const rays=labels.map((label,index)=>{const angle=index*90/(labels.length-1),radians=angle*Math.PI/180,x=ox+len*Math.cos(radians),y=oy-len*Math.sin(radians),tx=ox+(len+15)*Math.cos(radians),ty=oy-(len+15)*Math.sin(radians);return `<path d="M${ox} ${oy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="12" fill="#222">${label}</text>`}).join("");
+    const rays=labels.map((label,index)=>{const angle=index*90/(labels.length-1),radians=angle*Math.PI/180,x=ox+len*Math.cos(radians),y=oy-len*Math.sin(radians),tx=ox+(len+15)*Math.cos(radians),ty=oy-(len+15)*Math.sin(radians);return `<path d="M${ox} ${oy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="12" fill="#222" stroke="none">${label}</text>`}).join("");
     return `<div data-four-up-balanced><svg viewBox="0 0 185 165" role="img" aria-label="직각을 같은 크기로 나눈 각" style="display:block;width:min(100%,230px);margin:8px auto">${rays}<path d="M${ox} ${oy-10}H${ox+10}V${oy}" fill="none" stroke="#222"/></svg></div>`;
   }
   function ferrisWheelFigure() {
     const cx=110,cy=110,r=72;
     const labels=[5,6,7,8,1,2,3,4];
-    const seats=labels.map((label,index)=>{const angle=(index*45-90)*Math.PI/180,x=cx+r*Math.cos(angle),y=cy+r*Math.sin(angle);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="white" stroke="#222"/><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="11">${label}</text>`}).join("");
+    const seats=labels.map((label,index)=>{const angle=(index*45-90)*Math.PI/180,x=cx+r*Math.cos(angle),y=cy+r*Math.sin(angle);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="white" stroke="#222"/><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="11" stroke="none">${label}</text>`}).join("");
     return `<div data-four-up-balanced><svg viewBox="0 0 220 220" role="img" aria-label="8개의 관람차 칸이 같은 간격으로 놓인 원" style="display:block;width:min(100%,220px);margin:8px auto"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#222"/>${seats}<circle cx="${cx}" cy="${cy}" r="5" fill="#222"/></svg></div>`;
   }
   function wheelRotationFigure() {
@@ -163,31 +191,30 @@
   }
   function angleClassificationFigure() {
     const degrees=[36,58,90,125,80,90,120,70,110,90,65,45],labels=["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩","⑪","⑫"];
-    const cells=degrees.map((degree,index)=>{const col=index%4,row=Math.floor(index/4),x=col*108+18,y=row*82+63,r=35,rad=degree*Math.PI/180,ex=x+r*Math.cos(rad),ey=y-r*Math.sin(rad);return `<g><path d="M${x} ${y}h${r} M${x} ${y}L${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="#222" stroke-width="1.4"/><path d="M${x+15} ${y}A15 15 0 0 0 ${(x+15*Math.cos(rad)).toFixed(1)} ${(y-15*Math.sin(rad)).toFixed(1)}" fill="none" stroke="#222"/><text x="${col*108+5}" y="${row*82+18}" font-size="12" fill="#222">${labels[index]}</text></g>`}).join("");
+    const cells=degrees.map((degree,index)=>{const col=index%4,row=Math.floor(index/4),x=col*108+18,y=row*82+63,r=35,rad=degree*Math.PI/180,ex=x+r*Math.cos(rad),ey=y-r*Math.sin(rad);return `<g><path d="M${x} ${y}h${r} M${x} ${y}L${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="#222" stroke-width="1.4"/><path d="M${x+15} ${y}A15 15 0 0 0 ${(x+15*Math.cos(rad)).toFixed(1)} ${(y-15*Math.sin(rad)).toFixed(1)}" fill="none" stroke="#222"/><text x="${col*108+5}" y="${row*82+18}" font-size="12" fill="#222" stroke="none">${labels[index]}</text></g>`}).join("");
     return `<div data-four-up-balanced><svg viewBox="0 0 440 255" role="img" aria-label="예각, 직각, 둔각 그림 12개" style="display:block;width:min(100%,420px);margin:8px auto">${cells}</svg></div>`;
   }
   function semicircleRaysFigure() {
     const cx=165,cy=130,r=100,labels=["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ","ㅂ","ㅅ","ㅈ","ㅊ","ㅋ"];
-    const rays=labels.map((label,index)=>{const angle=(180-index*20)*Math.PI/180,x=cx+r*Math.cos(angle),y=cy-r*Math.sin(angle),tx=cx+(r+18)*Math.cos(angle),ty=cy-(r+18)*Math.sin(angle);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="12" fill="#222">${label}</text>`}).join("");
-    return `<div data-four-up-balanced><svg viewBox="0 0 350 165" role="img" aria-label="180도를 같은 크기로 나눈 반원 각도" style="display:block;width:min(100%,360px);margin:8px auto">${rays}<text x="${cx}" y="${cy+23}" text-anchor="middle" font-size="12" fill="#222">O</text></svg></div>`;
+    const rays=labels.map((label,index)=>{const angle=(180-index*20)*Math.PI/180,x=cx+r*Math.cos(angle),y=cy-r*Math.sin(angle),tx=cx+(r+18)*Math.cos(angle),ty=cy-(r+18)*Math.sin(angle);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="12" fill="#222" stroke="none">${label}</text>`}).join("");
+    return `<div data-four-up-balanced><svg viewBox="0 0 350 165" role="img" aria-label="180도를 같은 크기로 나눈 반원 각도" style="display:block;width:min(100%,360px);margin:8px auto">${rays}<text x="${cx}" y="${cy+23}" text-anchor="middle" font-size="12" fill="#222" stroke="none">O</text></svg></div>`;
   }
   function measuredTriangleFigure() {
-    return `<div data-four-up-balanced><svg viewBox="0 0 450 290" role="img" aria-label="회색으로 칠한 삼각형의 세 내각" style="display:block;width:min(100%,300px);margin:8px auto"><path d="M20 270L260 25L420 200Z" fill="#eee" stroke="#222" stroke-width="1.5"/><text x="8" y="285" font-size="13">ㄴ</text><text x="254" y="18" font-size="13">ㄱ</text><text x="425" y="205" font-size="13">ㄷ</text></svg></div>`;
+    return `<div data-four-up-balanced><svg viewBox="0 0 450 290" role="img" aria-label="회색으로 칠한 삼각형의 세 내각" style="display:block;width:min(100%,300px);margin:8px auto"><path d="M20 270L260 25L420 200Z" fill="#eee" stroke="#222" stroke-width="1.5"/><text x="8" y="285" font-size="13" stroke="none">ㄴ</text><text x="254" y="18" font-size="13" stroke="none">ㄱ</text><text x="425" y="205" font-size="13" stroke="none">ㄷ</text></svg></div>`;
   }
   function angleFan(degrees, labels, {equalParts=false,rightPair=null}={}) {
     const cx=190,cy=155,len=125;
-    const rays=degrees.map((angle,index)=>{const radians=angle*Math.PI/180,x=cx+len*Math.cos(radians),y=cy-len*Math.sin(radians),lx=cx+(len+17)*Math.cos(radians),ly=cy-(len+17)*Math.sin(radians);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222" stroke-width="1.5"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="12" fill="#222">${labels[index]||""}</text>`}).join("");
+    const rays=degrees.map((angle,index)=>{const radians=angle*Math.PI/180,x=cx+len*Math.cos(radians),y=cy-len*Math.sin(radians),lx=cx+(len+17)*Math.cos(radians),ly=cy-(len+17)*Math.sin(radians);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222" stroke-width="1.5"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="12" fill="#222" stroke="none">${labels[index]||""}</text>`}).join("");
     const marks=equalParts?degrees.slice(0,-1).map((angle,index)=>{const next=degrees[index+1],r=19,x1=cx+r*Math.cos(angle*Math.PI/180),y1=cy-r*Math.sin(angle*Math.PI/180),x2=cx+r*Math.cos(next*Math.PI/180),y2=cy-r*Math.sin(next*Math.PI/180);return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="#222" stroke-width="1"/>`}).join(""):"";
     const right=rightPair?(()=>{const [a,b]=rightPair,r=13,u=degrees[a]*Math.PI/180,v=degrees[b]*Math.PI/180,p1=[cx+r*Math.cos(u),cy-r*Math.sin(u)],p2=[p1[0]+r*Math.cos(v),p1[1]-r*Math.sin(v)],p3=[cx+r*Math.cos(v),cy-r*Math.sin(v)];return `<path d="M${p1[0].toFixed(1)} ${p1[1].toFixed(1)}L${p2[0].toFixed(1)} ${p2[1].toFixed(1)}L${p3[0].toFixed(1)} ${p3[1].toFixed(1)}" fill="none" stroke="#222"/>`})():"";
     return `<div data-four-up-balanced><svg viewBox="0 0 390 195" role="img" aria-label="한 점에서 여러 방향으로 뻗은 반직선" style="display:block;width:min(100%,330px);margin:8px auto">${rays}${marks}${right}<circle cx="${cx}" cy="${cy}" r="2.5" fill="#222"/></svg></div>`;
   }
   function ilpumU2Mission21Q5Fan() {
-    const cx=190,cy=157,len=125,labelRadius=47;
-    const degrees=[180,155,90,60,30,0];
-    const rays=degrees.map(angle=>{const rad=angle*Math.PI/180,x=cx+len*Math.cos(rad),y=cy-len*Math.sin(rad);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}"/>`;}).join("");
-    const values=["25°","65°","30°","30°","30°"];
-    const labels=values.map((value,index)=>{const mid=(degrees[index]+degrees[index+1])/2* Math.PI/180,x=cx+labelRadius*Math.cos(mid),y=cy-labelRadius*Math.sin(mid);return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="11" fill="#222">${value}</text>`;}).join("");
-    return `<div data-four-up-balanced><svg viewBox="0 0 390 195" role="img" aria-label="평각을 25도, 65도, 30도, 30도, 30도로 나눈 반직선 그림" style="display:block;width:min(100%,330px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.5">${rays}<circle cx="${cx}" cy="${cy}" r="2.5" fill="#222"/>${labels}</svg></div>`;
+    const cx=190,cy=160,len=130,v=[cx,cy];
+    const degrees=[180,155,90,60,30,0], values=["25°","65°","30°","30°","30°"];
+    const rays=degrees.map(angle=>{const p=kit.point(v,len,angle);return `M${cx} ${cy}L${p[0].toFixed(1)} ${p[1].toFixed(1)}`;}).join("");
+    const marks=values.map((value,index)=>kit.angleMark({ v, from: degrees[index+1], to: degrees[index], label: value, font: 12, r: index===1 ? 20 : null })).join("");
+    return `<div data-four-up-balanced><svg viewBox="0 0 390 195" role="img" aria-label="평각을 25도, 65도, 30도, 30도, 30도로 나눈 반직선 그림" style="display:block;width:min(100%,330px);margin:8px auto"><path d="${rays}" fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round"/>${marks}</svg></div>`;
   }
   function ilpumU2Mission21Shape() {
     return `<div data-four-up-balanced><svg viewBox="0 0 350 190" role="img" aria-label="사각형 안의 꼭짓점에서 왼쪽 변과 밑변으로 여러 선분이 뻗은 그림" style="display:block;width:min(100%,340px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.5"><path d="M35 28H280L320 150H96Z M65 88L280 28 M96 150L280 28 M192 150L280 28 M250 150L280 28"/></svg></div>`;
@@ -201,7 +228,7 @@
       const radians = degree * Math.PI / 180;
       const x = cx + length * Math.cos(radians), y = cy - length * Math.sin(radians);
       const tx = cx + (length + 15) * Math.cos(radians), ty = cy - (length + 15) * Math.sin(radians);
-      return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222" stroke-width="1.5"/>${labels[index] ? `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="12" fill="#222">${labels[index]}</text>` : ""}`;
+      return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222" stroke-width="1.5"/>${labels[index] ? `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="12" fill="#222" stroke="none">${labels[index]}</text>` : ""}`;
     }).join("");
     const mark = rightPair ? (() => {
       const [first, second] = rightPair, radius = 12;
@@ -211,22 +238,23 @@
       const p3 = [cx + radius * Math.cos(b), cy - radius * Math.sin(b)];
       return `<path d="M${p1.map(value => value.toFixed(1)).join(" ")}L${p2.map(value => value.toFixed(1)).join(" ")}L${p3.map(value => value.toFixed(1)).join(" ")}" fill="none" stroke="#222" stroke-width="1"/>`;
     })() : "";
-    return `<div data-four-up-balanced><svg viewBox="0 0 400 180" role="img" aria-label="한 점에서 여러 방향으로 뻗은 반직선 각도 그림" style="display:block;width:min(100%,360px);height:auto;margin:8px auto">${baseline ? `<path d="M20 ${cy}H380" stroke="#222" stroke-width="1.5"/>` : ""}${rays}${mark}<circle cx="${cx}" cy="${cy}" r="2.4" fill="#222"/><text x="${cx + 7}" y="${cy + 15}" font-size="11" fill="#222">ㅇ</text></svg></div>`;
+    return `<div data-four-up-balanced><svg viewBox="0 0 400 180" role="img" aria-label="한 점에서 여러 방향으로 뻗은 반직선 각도 그림" style="display:block;width:min(100%,360px);height:auto;margin:8px auto">${baseline ? `<path d="M20 ${cy}H380" stroke="#222" stroke-width="1.5"/>` : ""}${rays}${mark}<circle cx="${cx}" cy="${cy}" r="2.4" fill="#222"/><text x="${cx + 7}" y="${cy + 15}" font-size="11" fill="#222" stroke="none">ㅇ</text></svg></div>`;
   }
   function ilpumU2Example24Figure() {
     return `<div data-four-up-balanced><svg viewBox="0 0 320 190" role="img" aria-label="사다리꼴 안의 가로선과 여러 대각선이 만든 각 그림" style="display:block;width:min(100%,320px);height:auto;margin:8px auto" fill="none" stroke="#222" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 164L62 28H248L296 164Z M62 28L116 164 M42 96L89 96 M116 164L248 28 M176 164L248 28 M176 164L272 96"/></svg></div>`;
   }
   function measuredAngleFan() {
-    const cx=45,cy=140,len=110,angles=[90,65,45,35,20,0],labels=["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ","ㅂ"],measures=[25,20,10,15,20];
-    const rays=angles.map((angle,index)=>{const a=angle*Math.PI/180,x=cx+len*Math.cos(a),y=cy-len*Math.sin(a),lx=cx+(len+16)*Math.cos(a),ly=cy-(len+16)*Math.sin(a);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222" stroke-width="1.5"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="12" fill="#222">${labels[index]}</text>`}).join("");
-    const values=measures.map((measure,index)=>{const a=(angles[index]+angles[index+1])*Math.PI/360,x=cx+36*Math.cos(a),y=cy-36*Math.sin(a);return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="10" fill="#222">${measure}°</text>`}).join("");
-    return `<div data-four-up-balanced><svg viewBox="0 0 210 175" role="img" aria-label="직각을 25도, 20도, 10도, 15도, 20도로 나눈 그림" style="display:block;width:min(100%,220px);margin:8px auto">${rays}${values}<path d="M${cx} ${cy-10}H${cx+10}V${cy}" fill="none" stroke="#222"/></svg></div>`;
+    const cx=42,cy=196,len=172,v=[cx,cy],angles=[90,65,45,35,20,0],labels=["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ","ㅂ"],measures=[25,20,10,15,20];
+    const rays=angles.map(angle=>{const p=kit.point(v,len,angle);return `M${cx} ${cy}L${p[0].toFixed(1)} ${p[1].toFixed(1)}`;}).join("");
+    const names=angles.map((angle,index)=>kit.pointLabel(kit.point(v,len,angle),angle,labels[index],{off:12})).join("")+kit.pointLabel(v,225,"ㅅ",{off:13});
+    const marks=measures.map((measure,index)=>kit.angleMark({ v, from: angles[index+1], to: angles[index], label: `${measure}°`, font: 11 })).join("");
+    return `<div data-four-up-balanced><svg viewBox="0 0 250 225" role="img" aria-label="직각을 25도, 20도, 10도, 15도, 20도로 나눈 그림" style="display:block;width:min(100%,250px);margin:8px auto"><path d="${rays}" fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round"/>${marks}${names}</svg></div>`;
   }
   function equallySpacedCircle() {
     const cx=100,cy=100,r=75;
     const points=Array.from({length:8},(_,i)=>{const a=(i*45-90)*Math.PI/180,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="#222"/>`}).join("");
     const a1=(-90)*Math.PI/180,a2=(45-90)*Math.PI/180;
-    return `<div data-four-up-balanced><svg viewBox="0 0 200 205" role="img" aria-label="원 위에 같은 간격으로 놓인 점 8개와 중심 O" style="display:block;width:min(100%,210px);margin:8px auto"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#222"/><path d="M${cx} ${cy}L${(cx+r*Math.cos(a1)).toFixed(1)} ${(cy+r*Math.sin(a1)).toFixed(1)}M${cx} ${cy}L${(cx+r*Math.cos(a2)).toFixed(1)} ${(cy+r*Math.sin(a2)).toFixed(1)}" stroke="#222"/>${points}<circle cx="${cx}" cy="${cy}" r="3" fill="#222"/><text x="${cx-8}" y="${cy+18}" font-size="12">O</text></svg></div>`;
+    return `<div data-four-up-balanced><svg viewBox="0 0 200 205" role="img" aria-label="원 위에 같은 간격으로 놓인 점 8개와 중심 O" style="display:block;width:min(100%,210px);margin:8px auto"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#222"/><path d="M${cx} ${cy}L${(cx+r*Math.cos(a1)).toFixed(1)} ${(cy+r*Math.sin(a1)).toFixed(1)}M${cx} ${cy}L${(cx+r*Math.cos(a2)).toFixed(1)} ${(cy+r*Math.sin(a2)).toFixed(1)}" stroke="#222"/>${points}<circle cx="${cx}" cy="${cy}" r="3" fill="#222"/><text x="${cx-8}" y="${cy+18}" font-size="12" stroke="none">O</text></svg></div>`;
   }
   function eightLineNetwork() {
     return `<div data-four-up-balanced><svg viewBox="0 0 330 190" role="img" aria-label="두 곳에 직각 표시가 있는 직선 8개의 그림" style="display:block;width:min(100%,320px);margin:8px auto"><path d="M20 36H310M20 148H310M154 15V175M25 18L85 178M30 35L310 170M24 122L305 64M226 18L247 175M285 18L218 175" fill="none" stroke="#222" stroke-width="1.5"/><path d="M146 36H154V44M146 140H154V148" fill="none" stroke="#222" stroke-width="1.2"/></svg></div>`;
@@ -249,7 +277,7 @@
         Array.from({length:columns+1}, (_, index) => `M${index*cell} 0V${rows*cell}`).join("");
       const fills = shaded.map(([row,column]) => `<rect x="${column*cell}" y="${row*cell}" width="${cell}" height="${cell}" fill="#b5b5b5"/>`).join("");
       const edge = outline ? `<polygon fill="none" stroke="#222" stroke-width="1.35" points="${outline.map(([x,y]) => `${x*cell},${y*cell}`).join(" ")}"/>` : "";
-      return `<g transform="translate(${x} 4)">${fills}<path d="${lines}" fill="none" stroke="#666" stroke-width=".65"/>${edge}<text x="${columns*cell/2}" y="${rows*cell+14}" text-anchor="middle">${label}</text></g>`;
+      return `<g transform="translate(${x} 4)">${fills}<path d="${lines}" fill="none" stroke="#666" stroke-width=".65"/>${edge}<text x="${columns*cell/2}" y="${rows*cell+14}" text-anchor="middle" stroke="none">${label}</text></g>`;
     }).join("");
     return `<div data-four-up-balanced><svg data-ilpum-added-figure="${name}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${name}" font-size="9" fill="#222" style="display:block;width:min(100%, 255px);margin:8px auto 0">${groups}</svg></div>`;
   }
@@ -264,7 +292,7 @@
     const cellHeight = 15;
     const dateTop = 33;
     const weekdays = [..."일월화수목금토"].map((day,column) =>
-      `<text x="${2+cellWidth*(column+.5)}" y="28" text-anchor="middle">${day}</text>`).join("");
+      `<text x="${2+cellWidth*(column+.5)}" y="28" text-anchor="middle" stroke="none">${day}</text>`).join("");
     const box = day => {
       const offset = firstWeekday + day - 1;
       return [2+cellWidth*(offset%7), dateTop+cellHeight*Math.floor(offset/7), offset%7];
@@ -285,10 +313,10 @@
     })).join("");
     const dates = Array.from({length:daysInMonth}, (_,index) => index+1).map(day => {
       const [x,y] = box(day);
-      return `<text x="${x+cellWidth/2}" y="${y+10.5}" text-anchor="middle">${day}</text>`;
+      return `<text x="${x+cellWidth/2}" y="${y+10.5}" text-anchor="middle" stroke="none">${day}</text>`;
     }).join("");
     return `<div data-four-up-balanced><svg data-ilpum-calendar viewBox="0 0 180 ${bottom+2}" style="display:block;width:min(100%, 200px);margin:4px auto" font-size="9" fill="#222" role="img" aria-label="${title || "날짜 배열"} 달력">
-      <rect x="2" y="18" width="175" height="15" fill="#eee"/><text x="90" y="12" text-anchor="middle">${title}</text>
+      <rect x="2" y="18" width="175" height="15" fill="#eee"/><text x="90" y="12" text-anchor="middle" stroke="none">${title}</text>
       ${shaded}<path d="${grid}" fill="none" stroke="#666" stroke-width=".65"/>
       ${weekdays}${dates}<path d="${boundaries}" fill="none" stroke="#222" stroke-width="1.9"/>
     </svg></div>`;
@@ -312,7 +340,7 @@
       const angle = 30*i;
       const [x,y] = location(angle,42);
       const [tx,ty] = location(angle,36);
-      return showNumbers ? `<text x="${tx}" y="${ty}" dy=".34em" text-anchor="middle" font-size="8">${i || 12}</text>`
+      return showNumbers ? `<text x="${tx}" y="${ty}" dy=".34em" text-anchor="middle" font-size="8" stroke="none">${i || 12}</text>`
         : `<circle cx="${x}" cy="${y}" r="1" fill="#555"/>`;
     }).join("");
     const hand = (angle,length,width) => {
@@ -329,7 +357,7 @@
       const [sx,sy]=location(minuteAngle,17);
       const [ex,ey]=location(hourAngle,17);
       given=hand(hourAngle,28,2)+hand(minuteAngle,38,1.5)+
-        `<path d="M${sx} ${sy}A17 17 0 0 1 ${ex} ${ey}" stroke="#777" fill="none"/><text x="60" y="91" text-anchor="middle" font-size="10">149°</text>`;
+        `<path d="M${sx} ${sy}A17 17 0 0 1 ${ex} ${ey}" stroke="#777" fill="none"/><text x="60" y="91" text-anchor="middle" font-size="10" stroke="none">149°</text>`;
     }
     return `<div data-four-up-balanced><svg data-ilpum-added-figure="시계" viewBox="0 0 132 122" style="display:block;width:min(100%,150px);margin:auto" role="img" aria-label="${showNumbers ? "분침 없이 짧은바늘만 있는 시계" : "숫자 없이 시침과 분침이 그려진 시계"}" fill="#222"><circle cx="66" cy="62" r="47" fill="none" stroke="#222" stroke-width="1.3"/>${marks}${given}<circle cx="66" cy="62" r="1.7"/></svg></div>`;
   }
@@ -337,7 +365,7 @@
   function numberLineFigure() {
     const marks = [];
     for (let index = 0; index <= 30; index++) marks.push(`<path d="M${10+index*20} 8V18"/>`);
-    return `<div data-four-up-balanced><svg viewBox="0 0 620 85" role="img" aria-label="300억과 500억이 표시된 수직선" style="display:block;width:min(100%,420px);margin:4px auto"><path d="M10 12H610" stroke="#222"/>${marks.join("")}<path d="M110 15V28M210 15V28M310 15V28M430 15V28" stroke="#222"/><text x="110" y="46" text-anchor="middle">300억</text><text x="310" y="46" text-anchor="middle">500억</text><rect x="178" y="52" width="62" height="25" fill="white" stroke="#222"/><rect x="398" y="52" width="62" height="25" fill="white" stroke="#222"/></svg></div>`;
+    return `<div data-four-up-balanced><svg viewBox="0 0 620 85" role="img" aria-label="300억과 500억이 표시된 수직선" style="display:block;width:min(100%,420px);margin:4px auto"><path d="M10 12H610" stroke="#222"/>${marks.join("")}<path d="M110 15V28M210 15V28M310 15V28M430 15V28" stroke="#222"/><text x="110" y="46" text-anchor="middle" stroke="none">300억</text><text x="310" y="46" text-anchor="middle" stroke="none">500억</text><rect x="178" y="52" width="62" height="25" fill="white" stroke="#222"/><rect x="398" y="52" width="62" height="25" fill="white" stroke="#222"/></svg></div>`;
   }
 
   function numberLineQuestion(name, tickCount, callouts) {
@@ -348,7 +376,7 @@
     }).join("");
     const labels = callouts.map(({tick, text, value}) => {
       const x = x0 + step * tick;
-      return `<path d="M${x} ${y+7}V${y+16}"/><text x="${x}" y="${y+30}" text-anchor="middle">${text || value}</text>`;
+      return `<path d="M${x} ${y+7}V${y+16}"/><text x="${x}" y="${y+30}" text-anchor="middle" stroke="none">${text || value}</text>`;
     }).join("");
     return `<div data-four-up-balanced><svg viewBox="0 0 ${width} 74" role="img" aria-label="${name} 수직선" style="display:block;width:min(100%,440px);margin:8px auto" fill="#222" font-size="11"><path d="M8 ${y}H${width-8}" stroke="#222"/>${ticks}${labels}</svg></div>`;
   }
@@ -357,30 +385,27 @@
     const width = values.length * 104;
     const cells = values.map((value, index) => {
       const x = index * 104 + 52;
-      return `<g transform="translate(${x} 34)"><path d="M-38 9C-49 9-51-7-40-11C-40-25-22-30-12-20C-4-34 16-29 18-16C33-21 46-9 41 4C50 17 38 25 27 23H-32C-45 22-49 14-38 9Z" fill="white" stroke="#222" stroke-width="1.2"/><text x="0" y="7" text-anchor="middle" font-size="10">${value}</text></g>`;
+      return `<g transform="translate(${x} 34)"><path d="M-38 9C-49 9-51-7-40-11C-40-25-22-30-12-20C-4-34 16-29 18-16C33-21 46-9 41 4C50 17 38 25 27 23H-32C-45 22-49 14-38 9Z" fill="white" stroke="#222" stroke-width="1.2"/><text x="0" y="7" text-anchor="middle" font-size="10" stroke="none">${value}</text></g>`;
     }).join("");
     return `<div data-four-up-balanced><svg viewBox="0 0 ${width} 72" role="img" aria-label="일정하게 줄어드는 수 배열" style="display:block;width:min(100%,460px);margin:8px auto" fill="#222">${cells}</svg></div>`;
   }
 
   function ilpumAngleExample31(degree=55) {
-    const cx=60, cy=95, ray=72;
-    const point=(d,r)=>{const a=d*Math.PI/180;return [cx+r*Math.cos(a),cy-r*Math.sin(a)];};
-    const fmt=p=>p.map(v=>v.toFixed(1)).join(" ");
-    const p=point(degree,ray), a=point(90,21), b=point(degree,21), c=point(degree,29), d=point(0,29);
-    const label1=point((90+degree)/2,30), label2=point(degree/2,37);
-    return `<div data-four-up-balanced><svg viewBox="0 0 150 135" role="img" aria-label="직각 안의 반직선이 수직선과 ${degree}도, 수평선과 ㉠을 이룬다" style="display:block;width:min(100%,260px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.4" stroke-linecap="round"><path d="M${cx} ${cy-72}L${fmt([cx,cy])}L${fmt(p)}M${cx} ${cy}H${cx+64}"/><path d="M${cx} ${cy-12}h12v12" stroke="#555" stroke-width=".9"/><path d="M${fmt(a)}A21 21 0 0 0 ${fmt(b)}M${fmt(c)}A29 29 0 0 0 ${fmt(d)}" stroke="#555" stroke-width=".9"/><text x="${label1[0].toFixed(1)}" y="${label1[1].toFixed(1)}" fill="#222" stroke="none" font-size="10">${degree}°</text><text x="${label2[0].toFixed(1)}" y="${label2[1].toFixed(1)}" fill="#222" stroke="none" font-size="10">㉠</text></svg></div>`;
+    const cx=82, cy=104, v=[cx,cy], rayAngle=90-degree;
+    const tip=kit.point(v,78,rayAngle);
+    return `<div data-four-up-balanced><svg viewBox="0 0 175 122" role="img" aria-label="밑변 위의 한 점에서 수직으로 세운 선분과 오른쪽 위로 뻗은 반직선. 수직 선분과 반직선 사이의 각 ${degree}도, 반직선과 밑변 사이의 각 ㉠" style="display:block;width:min(100%,260px);margin:8px auto"><path d="M${cx-68} ${cy}H${cx+84}M${cx} ${cy}V${cy-76}L${cx-68} ${cy}M${cx} ${cy}L${tip[0].toFixed(1)} ${tip[1].toFixed(1)}" fill="none" stroke="#222" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>${kit.rightMark({ v, a: 90, b: 180, size: 8 })}${kit.angleMark({ v, from: rayAngle, to: 90, label: `${degree}°`, font: 11 })}${kit.angleMark({ v, from: 0, to: rayAngle, label: "㉠", font: 11, r: 13 })}</svg></div>`;
   }
 
   function ilpumAngleExample34({a=53,b=52,c=35,d=40}={}) {
-    const cx=140, cy=100, r=72;
-    const point=deg=>{const t=deg*Math.PI/180;return [cx+r*Math.cos(t),cy-r*Math.sin(t)];};
-    const fmt=p=>p.map(v=>v.toFixed(1)).join(" ");
-    const arc=(from,to,rad)=>{const p=deg=>[cx+rad*Math.cos(deg*Math.PI/180),cy-rad*Math.sin(deg*Math.PI/180)];return `<path d="M${fmt(p(from))}A${rad} ${rad} 0 0 0 ${fmt(p(to))}" stroke="#555" stroke-width=".9"/>`;};
+    const cx=140, cy=104, v=[cx,cy], r=88;
     const leftUpper=180-a, middle=leftUpper-b, rightUpper=d;
-    const angles=[180,leftUpper,middle,rightUpper,0,(rightUpper+180)%360,(middle+180)%360,(leftUpper+180)%360];
-    const lines=angles.map(deg=>{const p=point(deg);return `<path d="M${cx} ${cy}L${fmt(p)}"/>`;}).join("");
+    const lines=[0,rightUpper,middle,leftUpper].map(deg=>{const p=kit.point(v,r,deg),q=kit.point(v,r,deg+180);return `M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}`;}).join("");
     const alpha=180-d, beta=b+c+d;
-    return `<div data-four-up-balanced><svg viewBox="0 0 280 205" role="img" aria-label="한 점에서 네 직선이 만나고 ${alpha}도, ${beta}도, ${c}도, 각 가가 표시된 그림" style="display:block;width:min(100%,300px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.3" stroke-linecap="round">${lines}${arc(180,rightUpper,25)}${arc(leftUpper,0,37)}${arc(rightUpper+180,middle+180,19)}${arc(middle+180,leftUpper+180,25)}<circle cx="${cx}" cy="${cy}" r="1.8" fill="#222"/><g fill="#222" stroke="none" font-size="10"><text x="100" y="55">${alpha}°</text><text x="174" y="43">${beta}°</text><text x="98" y="150">${c}°</text><text x="174" y="154">가</text></g></svg></div>`;
+    const marks=kit.angleMark({ v, from: rightUpper, to: 180, label: `${alpha}°`, font: 11, r: 20, within: [leftUpper, 180], arrows: true })
+      + kit.angleMark({ v, from: 0, to: leftUpper, label: `${beta}°`, font: 11, r: 40, within: [rightUpper, middle], arrows: true })
+      + kit.angleMark({ v, from: rightUpper+180, to: middle+180, label: `${c}°`, font: 11, r: 22, arrows: true })
+      + kit.angleMark({ v, from: middle+180, to: leftUpper+180, label: "가", font: 12, r: 15 });
+    return `<div data-four-up-balanced><svg viewBox="0 0 280 208" role="img" aria-label="한 점에서 네 직선이 만나고 ${alpha}도, ${beta}도, ${c}도, 각 가가 표시된 그림" style="display:block;width:min(100%,300px);margin:8px auto"><path d="${lines}" fill="none" stroke="#222" stroke-width="1.3" stroke-linecap="round"/>${marks}</svg></div>`;
   }
 
   const examples = [
@@ -1227,12 +1252,12 @@
   );
 
   examples.push(
-    [2,24,"예제 4-1",0,"삼각형의 내각의 합으로 밑각 구하기",
+    [2,24,"예제 4-1",0,"삼각형의 내각의 합으로 꺾인 곳의 각 구하기",
       "오른쪽 그림에서 각 ㄱㄹㅁ의 크기를 구하여라."+p24TriangleSum(),
-      "50°","삼각형 ㄱㄹㄷ의 세 내각의 합은 180°입니다. 따라서 각 ㄱㄹㄷ=180°−105°−25°=50°입니다. 점 ㄹ, ㅁ, ㄷ은 한 직선 위에 있고 ㄹㅁ과 ㄹㄷ은 같은 방향의 반직선이므로 각 ㄱㄹㅁ도 50°입니다.",{similarVariants:[
-        {prompt:"오른쪽 그림에서 각 ㄱㄹㅁ의 크기를 구하세요."+p24TriangleSum({apex:100,right:35,inner:55}),answer:"45°",solution:"각 ㄱㄹㄷ=180°−100°−35°=45°입니다. ㄹㅁ과 ㄹㄷ은 같은 방향의 반직선이므로 구하는 각은 45°입니다."},
-        {prompt:"오른쪽 그림에서 각 ㄱㄹㅁ의 크기를 구하세요."+p24TriangleSum({apex:110,right:30,inner:40}),answer:"40°",solution:"각 ㄱㄹㄷ=180°−110°−30°=40°입니다. ㄹㅁ과 ㄹㄷ은 같은 방향의 반직선이므로 각 ㄱㄹㅁ=40°입니다."},
-        {prompt:"오른쪽 그림에서 각 ㄱㄹㅁ의 크기를 구하세요."+p24TriangleSum({apex:95,right:20,inner:55}),answer:"65°",solution:"각 ㄱㄹㄷ=180°−95°−20°=65°입니다. ㄹㅁ과 ㄹㄷ은 같은 방향의 반직선이므로 답은 65°입니다."}
+      "155°","각 ㄴㅁㄹ이 50°이므로 각 ㄹㅁㄷ=180°−50°=130°입니다. 삼각형 ㄹㅁㄷ의 세 내각의 합은 180°이므로 각 ㅁㄹㄷ=180°−130°−25°=25°입니다. 점 ㄱ, ㄹ, ㄷ은 한 직선 위에 있으므로 각 ㄱㄹㅁ=180°−25°=155°입니다.",{similarVariants:[
+        {prompt:"오른쪽 그림에서 각 ㄱㄹㅁ의 크기를 구하세요."+p24TriangleSum({apex:100,right:35,inner:70}),answer:"145°",solution:"각 ㄴㅁㄹ이 70°이므로 각 ㄹㅁㄷ=180°−70°=110°입니다. 삼각형 ㄹㅁㄷ에서 각 ㅁㄹㄷ=180°−110°−35°=35°입니다. 따라서 각 ㄱㄹㅁ=180°−35°=145°입니다."},
+        {prompt:"오른쪽 그림에서 각 ㄱㄹㅁ의 크기를 구하세요."+p24TriangleSum({apex:110,right:30,inner:60}),answer:"150°",solution:"각 ㄴㅁㄹ이 60°이므로 각 ㄹㅁㄷ=180°−60°=120°입니다. 삼각형 ㄹㅁㄷ에서 각 ㅁㄹㄷ=180°−120°−30°=30°입니다. 따라서 각 ㄱㄹㅁ=180°−30°=150°입니다."},
+        {prompt:"오른쪽 그림에서 각 ㄱㄹㅁ의 크기를 구하세요."+p24TriangleSum({apex:95,right:20,inner:40}),answer:"160°",solution:"각 ㄴㅁㄹ이 40°이므로 각 ㄹㅁㄷ=180°−40°=140°입니다. 삼각형 ㄹㅁㄷ에서 각 ㅁㄹㄷ=180°−140°−20°=20°입니다. 따라서 각 ㄱㄹㅁ=180°−20°=160°입니다."}
       ]}],
     [2,24,"예제 4-2",0,"삼각형 안의 여러 각을 이용해 각 구하기",
       "삼각형 ㄱㄴㄷ에서 각 ㄴㄱㄹ의 크기를 구하여라."+p24CrossingAngles(),
