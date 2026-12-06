@@ -53,7 +53,7 @@
     const remR=2+p.pr.length;
     if(p.pr.length){put(p.pm,p.rem,last,remR);}
     const rows=p.pr.length?3+p.pr.length:2;
-    return sheet({cols:ld+ln,rows,items,lines,gapAt:ld,gap,label,paths:[(X,Y)=>{const xb=X(ld)-CW/2-5,yt=PY+RH,yb=PY+2*RH;return `<path d='M${xb+3} ${yt+3}Q${xb-4} ${(yt+yb)/2} ${xb+3} ${yb-3}' fill='none' stroke='${INK}' stroke-width='1.4'/><line x1='${xb+3}' y1='${yt}' x2='${X(last)+CW/2}' y2='${yt}' stroke='${INK}' stroke-width='1.4'/>`;}]},ans);
+    return sheet({cols:ld+ln,rows,items,lines,gapAt:ld,gap,label,paths:[(X,Y)=>{const xb=X(ld)-CW/2-9,yt=PY+RH,yb=PY+2*RH;return `<path d='M${xb} ${yt}Q${xb+11} ${(yt+yb)/2} ${xb} ${yb}' fill='none' stroke='${INK}' stroke-width='1.4'/><line x1='${xb}' y1='${yt}' x2='${X(last)+CW/2}' y2='${yt}' stroke='${INK}' stroke-width='1.4'/>`;}]},ans);
   };
   // 두 소문항 나란히(87)
   const twoSvg=(p1,p2,label,ans)=>{
