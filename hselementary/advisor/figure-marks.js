@@ -65,10 +65,10 @@
     const fill = mk('path', { d: `M${r1(c[0])} ${r1(c[1])}L${r1(p0[0])} ${r1(p0[1])}A${r} ${r} 0 ${large} 0 ${r1(p1[0])} ${r1(p1[1])}Z`, fill: col, 'fill-opacity': o.fill ?? .2, stroke: 'none', class: 'ad-fade' + cls }, g);
     const arc = mk('path', { d: `M${r1(p0[0])} ${r1(p0[1])}A${r} ${r} 0 ${large} 0 ${r1(p1[0])} ${r1(p1[1])}`, fill: 'none', stroke: col, 'stroke-width': 2.4, 'stroke-linecap': 'round', pathLength: 1, class: 'ad-pen' + cls }, g);
     fill.style.animationDelay = arc.style.animationDelay = delay;
-    if (lab) text(g, { c: pt(c, o.lr || r + 13, o.la ?? (start + span / 2)), s: lab, col, size: o.size || 16, fresh, i: i + .5 });
+    if (lab) text(g, { c: pt(c, o.lr || r + 13, o.la ?? (start + span / 2)), s: lab, col, size: o.size || 22, fresh, i: i + .5 });
   }
   function text(g, o) {
-    const t = mk('text', { x: r1(o.c[0]), y: r1(o.c[1] + (o.size || 16) * .34), 'text-anchor': 'middle', 'font-size': o.size || 16, fill: o.col || COL.ink, stroke: '#fffdf6', 'stroke-width': 3.2, 'paint-order': 'stroke', class: 'ad-hand' + (o.fresh ? ' ad-fade' : ' is-static'), 'font-weight': 700 }, g);
+    const t = mk('text', { x: r1(o.c[0]), y: r1(o.c[1] + (o.size || 22) * .34), 'text-anchor': 'middle', 'font-size': o.size || 22, fill: o.col || COL.ink, stroke: '#fffdf6', 'stroke-width': 3.2, 'paint-order': 'stroke', class: 'ad-hand' + (o.fresh ? ' ad-fade' : ' is-static'), 'font-weight': 700 }, g);
     t.textContent = o.s;
     if (o.fresh) t.style.animationDelay = `${((o.i || 0) * .45).toFixed(2)}s`;
     return t;

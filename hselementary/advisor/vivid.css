@@ -1,0 +1,92 @@
+/* 화려한 톤: 선생님마다 색을 입히고, 일품 선생님은 황소 캐릭터가 함께한다.
+   basic 스타일(styles.css)·판서(board.css) 위에 덮어쓰는 파일이라 마지막에 불러온다. */
+:root, body { --ac: #ff7a1a; --ac2: #ff4f8b; --acsoft: #fff1df; --acline: #ffc58f; --acdeep: #c2410c; }
+body[data-book="silryeok"] { --ac: #0ea47a; --ac2: #2f9bff; --acsoft: #e3fbf2; --acline: #8fe3c6; --acdeep: #0b7a5b; }
+body[data-book="simwha"] { --ac: #7c4dff; --ac2: #d946ef; --acsoft: #f0eaff; --acline: #c9b6ff; --acdeep: #5b34d1; }
+
+body { background-color: #fff8ee; background-image: radial-gradient(circle at 12% 0%, rgba(255,122,26,.16), transparent 34%), radial-gradient(circle at 92% 6%, rgba(124,77,255,.15), transparent 32%), radial-gradient(rgba(120,90,60,.06) .7px, transparent .7px); background-size: auto, auto, 9px 9px; }
+
+/* 상단 */
+.topbar { border-bottom: 0; color: #fff; background: linear-gradient(90deg, var(--ac) 0%, var(--ac2) 58%, #7c4dff 100%); box-shadow: 0 8px 24px rgba(255,79,139,.22); }
+.topbar .brand, .topbar .brand b, .topbar .brand small, .topbar-tools { color: #fff; }
+.topbar .brand small, .topbar-tools { opacity: .92; }
+.brand-mark { background: #fff; color: var(--acdeep); box-shadow: 0 3px 0 rgba(0,0,0,.14); }
+
+/* 첫 화면 */
+.eyebrow { color: var(--ac2); }
+.welcome h1 em { background: linear-gradient(90deg, var(--ac), var(--ac2) 55%, #7c4dff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.welcome-copy .intro { color: #6a5a4d; }
+.teacher-card { border-width: 2px; border-radius: 22px; box-shadow: 0 10px 26px rgba(80,50,20,.10); overflow: hidden; transition: transform .2s, box-shadow .2s; }
+.teacher-card:hover { transform: translateY(-5px) rotate(-.5deg); box-shadow: 0 18px 34px rgba(80,50,20,.18); }
+.teacher-card.is-active { box-shadow: 0 0 0 4px rgba(255,255,255,.9), 0 0 0 7px var(--acline), 0 18px 34px rgba(80,50,20,.18); }
+.teacher-card b { font-size: 17px; letter-spacing: -.03em; }
+.teacher-ilpum { background: radial-gradient(circle at 88% 8%, #fff7c2 0 14%, transparent 15%), linear-gradient(155deg, #fff2d8 0%, #ffd59f 52%, #ffb089 100%); border-color: #ff9a4d; }
+.teacher-silryeok { background: linear-gradient(155deg, #e8fcf4 0%, #b9f0dd 58%, #8fdcf0 100%); border-color: #2fc7a0; }
+.teacher-simhwa { background: linear-gradient(155deg, #f3ecff 0%, #d8c8ff 58%, #f3b6ee 100%); border-color: #9b6cff; }
+.teacher-card .teacher-arrow { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; color: var(--acdeep); box-shadow: 0 3px 8px rgba(0,0,0,.12); }
+.teacher-ilpum .teacher-art { width: 128px; height: 128px; margin: -6px 0 -2px -6px; animation: ad-bob 2.8s ease-in-out infinite; filter: drop-shadow(0 8px 10px rgba(194,65,12,.25)); }
+.teacher-ilpum .teacher-art svg { width: 100%; height: 100%; }
+.teacher-bubble { position: absolute; top: 14px; right: 14px; padding: 6px 11px; border-radius: 16px 16px 4px 16px; background: #fff; color: #c2410c; font: 800 12px/1.2 Pretendard, system-ui, sans-serif; box-shadow: 0 4px 10px rgba(194,65,12,.18); transform: rotate(3deg); }
+@keyframes ad-bob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-6px) rotate(1.5deg); } }
+
+/* 학습 화면 */
+.library-pane { border: 2px solid var(--acline); border-radius: 22px; background: linear-gradient(180deg, var(--acsoft) 0%, #fffdf8 62%); box-shadow: 0 12px 28px rgba(80,50,20,.08); }
+.library-heading { align-items: center; justify-content: flex-start; gap: 12px; flex-wrap: wrap; }
+.library-heading > div { flex: 1; min-width: 0; }
+.library-heading h2 { color: var(--acdeep); }
+.library-heading .text-button { margin-left: auto; color: var(--acdeep); }
+.book-mascot, .board-mascot { display: none; flex: none; }
+body[data-book="ilpum"] .book-mascot { display: block; width: 74px; height: 74px; margin: -8px 0 -6px; animation: ad-bob 3s ease-in-out infinite; }
+body[data-book="ilpum"] .board-mascot { display: block; width: 52px; height: 52px; margin: -4px 10px -6px 0; }
+.book-mascot svg, .board-mascot svg { width: 100%; height: 100%; }
+.choice-button { border-radius: 12px; }
+.choice-button.is-active, .choice-button[aria-pressed="true"] { background: linear-gradient(135deg, var(--ac), var(--ac2)); border-color: transparent; color: #fff; box-shadow: 0 5px 12px rgba(255,79,139,.25); }
+.bank-notice { background: #fff; border: 1px dashed var(--acline); border-radius: 12px; color: #6a5a4d; }
+.unit-block, .unit-list > section, .type-row { border-radius: 14px; }
+.unit-toggle { border: 2px solid var(--acline); background: #fff; box-shadow: 0 3px 0 var(--acline); transition: transform .15s; }
+.unit-toggle:hover { transform: translateY(-2px); }
+.unit-num { background: linear-gradient(135deg, var(--ac), var(--ac2)); color: #fff !important; border-radius: 8px; padding: 3px 8px; font-weight: 800; text-shadow: 0 1px 0 rgba(0,0,0,.18); }
+.type-row { border: 1.5px solid #f0e3d3; background: #fff; transition: transform .15s, box-shadow .15s, border-color .15s; }
+.type-row:hover { transform: translateX(3px); border-color: var(--ac); box-shadow: 0 6px 14px rgba(80,50,20,.10); }
+.type-row.is-selected { border-color: var(--ac); background: var(--acsoft); box-shadow: 0 0 0 3px var(--acline); }
+.type-number { color: var(--acdeep); }
+
+.lesson-pane { border: 2px solid var(--acline); border-radius: 22px; background: rgba(255,255,255,.82); box-shadow: 0 12px 28px rgba(80,50,20,.08); }
+.lesson-title h2 { color: #2b2237; }
+.lesson-title .eyebrow { color: var(--ac2); }
+.quiet-button { border: 2px solid var(--ac); border-radius: 999px; background: #fff; color: var(--acdeep); font-weight: 800; box-shadow: 0 3px 0 var(--acline); }
+.quiet-button:hover { background: var(--acsoft); }
+.question-card { border: 2px solid var(--acline); border-top: 6px solid var(--ac); border-radius: 18px; background: #fff; box-shadow: 0 8px 18px rgba(80,50,20,.07); }
+.source-badge { background: var(--acsoft); color: var(--acdeep); border-radius: 999px; font-weight: 800; }
+.card-label { color: #6a5a4d; }
+.board-card { border: 2px solid #b9c9ff; border-top: 6px solid #2f5bff; border-radius: 18px; background: linear-gradient(180deg, #eef3ff 0%, #fff 70%); box-shadow: 0 8px 18px rgba(47,91,255,.10); }
+.board-top { display: flex; align-items: center; }
+.board-top > div { flex: 1; min-width: 0; }
+.board-kicker { color: #2f5bff; letter-spacing: .14em; }
+.board-card h3 { color: #1f2a44; }
+.chalk-icon { color: var(--ac2); }
+.primary-button, .ad-board .ad-board-next { border: 0; border-radius: 999px; background: linear-gradient(135deg, var(--ac), var(--ac2)); color: #fff; font-weight: 800; box-shadow: 0 5px 0 rgba(150,40,80,.28), 0 10px 18px rgba(255,79,139,.25); transition: transform .12s, box-shadow .12s; }
+.primary-button:hover, .ad-board .ad-board-next:hover { transform: translateY(-2px); }
+.primary-button:active, .ad-board .ad-board-next:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(150,40,80,.28); }
+.ad-board .ad-board-button { border-radius: 999px; }
+.ad-board-paper { background: #fff repeating-linear-gradient(180deg, transparent 0 33px, rgba(80,120,255,.13) 33px 34px); border: 2px solid #c9d6ff; border-radius: 14px; }
+.ad-board-caption { color: #6f86d6; }
+.ad-board-count { color: #6f86d6; }
+.prompt-note { border-left-color: var(--ac); background: var(--acsoft); border-radius: 0 12px 12px 0; }
+.prompt-note .pn-item b { color: var(--acdeep); }
+.answer-wrap { background: #fff7d6; border: 2px solid #ffd24d; border-radius: 12px; }
+.footer-note { color: #8a7a6d; }
+
+/* 그림 있는 문항은 판서 칸이 좁아지지 않게 위·아래로 쌓고, 아주 넓을 때만 나란히 */
+.lesson-columns.has-figure { grid-template-columns: 1fr; }
+@media (min-width: 1180px) { .lesson-columns.has-figure { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); } }
+.ad-board-nav { flex-wrap: wrap; justify-content: center; }
+.ad-board .ad-board-button { white-space: nowrap; padding-inline: 14px; }
+
+@media (max-width: 700px) {
+  .teacher-ilpum .teacher-art { width: 78px; height: 78px; margin: 0; }
+  .teacher-bubble { top: 8px; right: 10px; font-size: 11px; padding: 4px 9px; }
+  .teacher-card { border-radius: 18px; }
+  .library-pane, .lesson-pane { border-radius: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .teacher-ilpum .teacher-art, body[data-book="ilpum"] .book-mascot { animation: none; } }

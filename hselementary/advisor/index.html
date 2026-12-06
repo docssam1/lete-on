@@ -6,11 +6,36 @@
   <meta name="theme-color" content="#fdfbf5">
   <title>HS 어드바이저 학습도우미</title>
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./board.css">
+  <link rel="stylesheet" href="./board.css"><link rel="stylesheet" href="./vivid.css">
   <script defer src="./figure-marks.js"></script><script defer src="./boards-u2.js"></script><script defer src="./board.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="mf-fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd694"/><stop offset="1" stop-color="#f4993f"/></linearGradient>
+<linearGradient id="mf-vest" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a5c"/><stop offset="1" stop-color="#e9403f"/></linearGradient>
+<linearGradient id="mf-horn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe8"/><stop offset="1" stop-color="#ffd24d"/></linearGradient>
+</defs>
+<symbol id="mascot-ilpum" viewBox="0 0 160 160">
+<path d="M25 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffd23f"/><path d="M140 22l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#ff6fa5"/><path d="M143 88l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill="#ffd23f"/><circle cx="14" cy="76" r="3.2" fill="#7c4dff"/><circle cx="148" cy="56" r="2.6" fill="#2fc7a0"/>
+<path d="M118 146L150 98" stroke="#8b5a2b" stroke-width="4.5" stroke-linecap="round"/><path d="M152 88l2.6 5.2 5.7.9-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.9z" fill="#ffc933" stroke="#e59a00" stroke-width="1"/>
+<path d="M36 160C38 124 56 114 80 114s42 10 44 46z" fill="url(#mf-vest)"/>
+<path d="M64 116L80 138 96 116z" fill="#fff"/><path d="M80 130L62 121V139z" fill="#2f5bff"/><path d="M80 130L98 121V139z" fill="#2f5bff"/><circle cx="80" cy="130" r="4.6" fill="#1b3fc9"/>
+<circle cx="119" cy="144" r="8" fill="url(#mf-fur)"/>
+<ellipse cx="33" cy="70" rx="14" ry="9.5" transform="rotate(-22 33 70)" fill="url(#mf-fur)"/><ellipse cx="34" cy="70" rx="7.5" ry="4.5" transform="rotate(-22 34 70)" fill="#ffa7a0"/>
+<ellipse cx="127" cy="70" rx="14" ry="9.5" transform="rotate(22 127 70)" fill="url(#mf-fur)"/><ellipse cx="126" cy="70" rx="7.5" ry="4.5" transform="rotate(22 126 70)" fill="#ffa7a0"/>
+<path d="M45 54C24 52 15 32 26 17 30 31 40 39 54 42z" fill="url(#mf-horn)" stroke="#e0a43a" stroke-width="2" stroke-linejoin="round"/>
+<path d="M115 54C136 52 145 32 134 17 130 31 120 39 106 42z" fill="url(#mf-horn)" stroke="#e0a43a" stroke-width="2" stroke-linejoin="round"/>
+<ellipse cx="80" cy="74" rx="43" ry="40" fill="url(#mf-fur)"/>
+<ellipse cx="80" cy="94" rx="27" ry="18.5" fill="#ffe9cc"/><ellipse cx="70.5" cy="95" rx="3.4" ry="4.4" fill="#b4602a"/><ellipse cx="89.5" cy="95" rx="3.4" ry="4.4" fill="#b4602a"/>
+<path d="M69 103Q80 112 91 103" fill="none" stroke="#7a3a14" stroke-width="2.8" stroke-linecap="round"/>
+<ellipse cx="49" cy="88" rx="7.5" ry="4.4" fill="#ff6f8a" opacity=".5"/><ellipse cx="111" cy="88" rx="7.5" ry="4.4" fill="#ff6f8a" opacity=".5"/>
+<circle cx="62" cy="68" r="10.5" fill="#fff"/><circle cx="98" cy="68" r="10.5" fill="#fff"/><circle cx="63.5" cy="69" r="5.8" fill="#2a1a12"/><circle cx="99.5" cy="69" r="5.8" fill="#2a1a12"/><circle cx="65.5" cy="66.6" r="2.1" fill="#fff"/><circle cx="101.5" cy="66.6" r="2.1" fill="#fff"/>
+<circle cx="62" cy="68" r="13" fill="#bfe0ff" fill-opacity=".22" stroke="#2f5bff" stroke-width="3.2"/><circle cx="98" cy="68" r="13" fill="#bfe0ff" fill-opacity=".22" stroke="#2f5bff" stroke-width="3.2"/><path d="M74.6 66Q80 62 85.4 66" fill="none" stroke="#2f5bff" stroke-width="3"/><path d="M49 66L40 63M111 66L120 63" stroke="#2f5bff" stroke-width="3" stroke-linecap="round"/>
+<path d="M51 51Q62 44 73 51M87 51Q98 44 109 51" fill="none" stroke="#8a4515" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M60 24L80 13l20 11-20 11z" fill="#2a3f9e"/><path d="M69 29v8q11 6 22 0v-8" fill="#1d2d73"/><path d="M98 24l3 13" stroke="#ffc933" stroke-width="2.4" stroke-linecap="round"/><circle cx="101.4" cy="39" r="3" fill="#ffc933"/>
+</symbol></svg>
+
   <header class="topbar">
     <a class="brand" href="./" aria-label="HS 어드바이저 홈">
       <span class="brand-mark" aria-hidden="true">HS</span>
@@ -28,7 +53,7 @@
       </div>
       <div class="teacher-grid" role="group" aria-label="선생님 선택">
         <button class="teacher-card teacher-ilpum is-active" data-book="ilpum" type="button" aria-pressed="true">
-          <span class="teacher-art" aria-hidden="true"><svg viewBox="0 0 112 112"><circle cx="56" cy="56" r="49" fill="#eee4ca"/><path d="M26 101c2-22 13-32 30-32s28 10 30 32" fill="#75613b"/><path d="M35 46c0-21 9-31 22-31 15 0 23 12 21 34-1 15-9 25-22 25S35 62 35 46Z" fill="#f2c9a6"/><path d="M34 45c-4-23 7-36 24-36 19 0 27 16 21 39l-6-14-11-10-21 6-1 17Z" fill="#3e3027"/><circle cx="48" cy="49" r="2" fill="#392b25"/><circle cx="65" cy="49" r="2" fill="#392b25"/><path d="M50 60c4 3 8 3 12 0" fill="none" stroke="#9b5d4b" stroke-width="2" stroke-linecap="round"/><path d="M40 83h31v24H40z" fill="#fff9e8"/><path d="m48 94 6 6 12-15" fill="none" stroke="#527047" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="teacher-art mascot-art" aria-hidden="true"><svg viewBox="0 0 160 160"><use href="#mascot-ilpum"/></svg></span><span class="teacher-bubble" aria-hidden="true">같이 풀어요!</span>
           <span class="teacher-meta"><b>일품 선생님</b><small>차근차근, 답까지 정확하게</small></span><span class="teacher-arrow" aria-hidden="true">↗</span>
         </button>
         <button class="teacher-card teacher-silryeok" data-book="silryeok" type="button" aria-pressed="false">
@@ -44,7 +69,7 @@
 
     <section class="study-shell" id="studyShell" hidden>
       <aside class="library-pane">
-        <div class="library-heading"><div><p class="eyebrow">선생님과 공부할 문항</p><h2 id="bookHeading">일품 선생님</h2></div><button id="backHome" class="text-button" type="button">선생님 바꾸기</button></div>
+        <div class="library-heading"><span class="book-mascot" aria-hidden="true"><svg viewBox="0 0 160 160"><use href="#mascot-ilpum"/></svg></span><div><p class="eyebrow">선생님과 공부할 문항</p><h2 id="bookHeading">일품 선생님</h2></div><button id="backHome" class="text-button" type="button">선생님 바꾸기</button></div>
         <div class="filters">
           <div class="filter-group"><span>학년</span><div id="gradeFilter" class="choice-buttons" role="group" aria-label="학년 선택"></div></div>
           <div class="filter-group"><span>학기</span><div id="termFilter" class="choice-buttons" role="group" aria-label="학기 선택"></div></div>
@@ -65,7 +90,7 @@
           <div class="lesson-title"><div><p class="eyebrow" id="lessonBreadcrumb"></p><h2 id="lessonName"></h2></div><button class="quiet-button" id="similarButton" type="button">비슷한 문제 풀기 <span aria-hidden="true">↗</span></button></div>
           <div class="lesson-columns">
             <article class="question-card"><div class="card-label"><span>오늘의 문제</span><span id="sourceBadge" class="source-badge">검증 문항</span></div><div id="questionPrompt" class="question-prompt"></div><div class="prompt-note" id="promptNote" hidden></div><div class="answer-input-wrap" id="answerInputWrap" hidden><label for="answerInput">내 답</label><input id="answerInput" type="text" autocomplete="off" placeholder="답을 입력해 보세요"><button id="checkAnswer" class="primary-button" type="button">답 확인</button><p id="answerFeedback" class="answer-feedback" aria-live="polite"></p></div><button id="returnOriginal" class="text-button return-original" type="button" hidden>처음 문제로 돌아가기</button><div class="answer-wrap" id="answerWrap" hidden><b>답</b><span id="questionAnswer"></span></div></article>
-            <article class="board-card"><div class="board-top"><div><span class="board-kicker">HANDWRITTEN LESSON</span><h3>선생님 풀이</h3></div><span class="chalk-icon" aria-hidden="true">✎</span></div><div class="board-surface" id="boardSurface"><p class="board-hint">문제를 먼저 생각해 보고<br>풀이 시작을 눌러 보세요.</p></div><div class="board-controls"><span id="boardStatus">검증된 답과 풀이를 바탕으로 진행합니다.</span><button id="startLesson" class="primary-button" type="button">풀이 시작 <span aria-hidden="true">→</span></button></div></article>
+            <article class="board-card"><div class="board-top"><span class="board-mascot" aria-hidden="true"><svg viewBox="0 0 160 160"><use href="#mascot-ilpum"/></svg></span><div><span class="board-kicker">HANDWRITTEN LESSON</span><h3>선생님 풀이</h3></div><span class="chalk-icon" aria-hidden="true">✎</span></div><div class="board-surface" id="boardSurface"><p class="board-hint">문제를 먼저 생각해 보고<br>풀이 시작을 눌러 보세요.</p></div><div class="board-controls"><span id="boardStatus">검증된 답과 풀이를 바탕으로 진행합니다.</span><button id="startLesson" class="primary-button" type="button">풀이 시작 <span aria-hidden="true">→</span></button></div></article>
           </div>
         </div>
       </section>

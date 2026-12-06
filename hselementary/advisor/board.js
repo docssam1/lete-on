@@ -63,7 +63,7 @@
       this._state = { steps: Array.isArray(steps) ? steps.map(x => (x && typeof x === 'object') ? { ...x, t: String(x.t) } : { t: String(x) }) : [], answer: String(answer), onFinish, spec, index: -1, done: false };
       const shell = html('div', 'ad-board', this._host);
       const paper = html('div', 'ad-board-paper', shell);
-      const svg = el('svg', { class: 'ad-board-ink', role: 'img', 'aria-label': '손글씨 풀이 판서', viewBox: '0 0 700 220' }, paper);
+      const svg = html('div', 'ad-board-ink', paper); svg.setAttribute('role', 'group'); svg.setAttribute('aria-label', '손글씨 풀이 판서');
       const caption = html('p', 'ad-board-caption', paper, '풀이 시작을 누르면 한 단계씩 써 내려갑니다.');
       const nav = html('div', 'ad-board-nav', shell);
       const prev = html('button', 'ad-board-button ad-board-prev', nav, '← 이전');
@@ -89,48 +89,42 @@
     _draw() {
       const s = this._state, u = s.ui, index = s.index;
       if (index < 0) return;
+      const fresh = this._fresh !== false;
       const isAnswer = index === s.steps.length;
       const relationAnswer = s.answer.match(/^\(1\)\s*[><=],\s*\(2\)\s*[><=],\s*\(3\)\s*[><=],\s*\(4\)\s*[><=]$/u);
       const answerText = relationAnswer ? `답: ${s.answer.replace(/\(\d\)\s*/gu, '').replace(/,\s*/gu, ' ')}` : `답: ${s.answer}`;
-      const text = isAnswer ? (s.answer ? answerText : '풀이를 마쳤어요.') : s.steps[index].t;
+      const cur = isAnswer ? null : s.steps[index];
       u.svg.replaceChildren();
       this._markQuestion();
       document.getElementById('answerWrap').hidden = !isAnswer;
-      const width = Math.max(170, u.svg.clientWidth);
-      const g = el('g', { transform: 'translate(4 8)' }, u.svg);
-      let x = 0, y = 0, delay = 0;
-      const fontSize = 25;
-      const advance = ch => /[.,: ]/.test(ch) ? 8 : glyphs[ch] ? 15 : 23;
-      for (const [lineNo, lineText] of text.split('\n').entries()) {
-      if (lineNo) { x = 0; y += 42; }
-      for (const word of lineText.match(/=?\d+(?:[.,]\d+)*°?(?:[×÷+−]\d+(?:[.,]\d+)*°?)*|[^\d\s=]+|=|\s/g) || []) {
-        const length = [...word].reduce((sum,c) => sum + advance(c),0);
-        if (x && length <= width-12 && x+length > width-12) { x=0; y+=34; }
-        if (/^\s+$/u.test(word)) { x += length; continue; }
-        if (![...word].every(ch => glyphs[ch])) {
-          const t = el('text', { x, y: y + 21, class: 'ad-hand-text', 'font-size': fontSize, fill: isAnswer ? RUST : INK, stroke: isAnswer ? RUST : INK, 'stroke-width': '.65', 'paint-order': 'stroke fill', 'stroke-linejoin': 'round' }, g);
-          t.textContent = word;
-          t.style.animationDelay = `${delay}ms`;
-          delay += 90;
-          x += length;
-          continue;
-        }
-        for (const ch of word) {
-          if (ch === '\n') { x=0; y+=34; continue; }
-          if (x+advance(ch)>width-12) { x=0; y+=34; }
-          const paths = glyphs[ch];
-          paths.forEach((d, i) => {
-            const p = el('path', { d, transform: `translate(${x} ${y}) scale(14 20)`, fill: 'none', stroke: isAnswer ? RUST : (/[=+−×÷]/.test(ch) ? GREEN : INK), 'stroke-width': '.103', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: '1', class: 'ad-pen-stroke' }, g);
-            p.style.animationDelay = `${delay + i * 100}ms`;
+      let delay = 0;
+      /* 레벨업 판서와 같은 글씨: 설명 문장은 고딕, 식과 정답은 손글씨(나눔 펜) */
+      const write = (cls, text, animate) => {
+        const line = html('div', 'ad-line ' + cls, u.svg);
+        [...text].forEach(ch => {
+          const c = html('span', animate && fresh ? 'ad-ch' : 'ad-ch is-static', line, ch);
+          if (animate && fresh) { c.style.animationDelay = `${delay}ms`; delay += /\s/u.test(ch) ? 0 : 38; }
+        });
+        return line;
+      };
+      if (isAnswer) {
+        write('ad-hand ad-answer-line', s.answer ? answerText : '풀이를 마쳤어요.', true);
+      } else {
+        const spec = cur.t.includes('\n');
+        if (spec) {
+          const say = html('div', 'ad-say', u.svg);
+          html('b', 'ad-say-no', say, String(index + 1));
+          const sp = html('span', '', say);
+          [...cur.t.split('\n')[0]].forEach(ch => { const c = html('span', fresh ? 'ad-ch' : 'ad-ch is-static', sp, ch); if (fresh) { c.style.animationDelay = `${delay}ms`; delay += /\s/u.test(ch) ? 0 : 22; } });
+          s.steps.slice(0, index + 1).forEach((st, k) => {
+            const eq = st.t.split('\n').slice(1).join(' ');
+            if (eq) write('ad-hand ad-eq' + (k < index ? ' is-old' : ''), eq, k === index);
           });
-          delay += 90;
-          x += advance(ch);
+        } else {
+          write('ad-hand ad-eq', cur.t, true);
         }
       }
-      }
-      u.svg.setAttribute('viewBox', '0 0 '+width+' '+(y+60));
-      u.svg.style.height = (y+60)+'px';
-      u.svg.setAttribute('aria-label', text);
+      u.svg.setAttribute('aria-label', isAnswer ? answerText : cur.t.replace(/\n/g, ' '));
       u.caption.textContent = isAnswer ? '마지막 단계 · 정답' : `풀이 ${index + 1}단계`;
       u.counter.textContent = `${index + 1} / ${s.steps.length + 1}`;
       u.prev.disabled = index <= 0;

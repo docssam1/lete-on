@@ -47,7 +47,7 @@
       given: [P.label, Q.label], ask: '㉠, ㉡, ㉢의 각도의 합',
       steps: [
         st('㉠이 있는 작은 삼각형부터 봐요.', `㉠ = 180° − ${p}° − ${q}° = ${k1}°`, [{ k: 'poly', pts: tri, col: B }, { k: 'by', of: P, col: B }, { k: 'by', of: Q, col: B }, { k: 'by', of: K1, col: R, lab: `${k1}°`, lr: K1.r + 16 }], [P.label, Q.label, '㉠'], '삼각형의 세 각의 합은 180°'),
-        st(`㉡, ㉢이 있는 삼각형은 한 각이 ${p}°예요.`, `㉡ + ㉢ = 180° − ${p}° = ${k23}°`, [{ k: 'poly', pts: [line[0], tri[0], line[1]], col: G }, { k: 'by', of: K2, col: G }, { k: 'by', of: K3, col: G }, { k: 't', c: [line[0][0] + (line[1][0] - line[0][0]) * .62, line[0][1] + (line[1][1] - line[0][1]) * .62 + 17], s: `㉡+㉢ = ${k23}°`, col: G, size: 15 }], [P.label, '㉡', '㉢'], '삼각형의 세 각의 합은 180°'),
+        st(`㉡, ㉢이 있는 삼각형은 한 각이 ${p}°예요.`, `㉡ + ㉢ = 180° − ${p}° = ${k23}°`, [{ k: 'poly', pts: [line[0], tri[0], line[1]], col: G }, { k: 'by', of: K2, col: G }, { k: 'by', of: K3, col: G }, { k: 't', c: [line[0][0] + (line[1][0] - line[0][0]) * .62, line[0][1] + (line[1][1] - line[0][1]) * .62 + 17], s: `㉡+㉢ = ${k23}°`, col: G, size: 21 }], [P.label, '㉡', '㉢'], '삼각형의 세 각의 합은 180°'),
         st('세 각을 모두 더해요.', `㉠ + ㉡ + ㉢ = ${k1}° + ${k23}° = ${ans}°`, [], ['㉠', '㉡', '㉢'], '')
       ],
       answerStep: { ops: [{ k: 'ring', text: '㉠', col: R }, { k: 'ring', text: '㉡', col: R }, { k: 'ring', text: '㉢', col: R }], hl: ['㉠', '㉡', '㉢'] }

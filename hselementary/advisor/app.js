@@ -161,7 +161,7 @@
     finally { if (thisRequest === requestId) $("startLesson").disabled = false; }
   }
   function setBook(nextBook) {
-    if (!BOOKS[nextBook]) return; window.AdvisorBoard?.reset?.(); requestId++; document.body.classList.remove("lesson-open"); book = nextBook; $("bookHeading").textContent = BOOKS[book].title;
+    if (!BOOKS[nextBook]) return; window.AdvisorBoard?.reset?.(); requestId++; document.body.classList.remove("lesson-open"); book = nextBook; document.body.dataset.book = nextBook; $("bookHeading").textContent = BOOKS[book].title;
     document.querySelectorAll(".teacher-card").forEach(card => { const active = card.dataset.book === book; card.classList.toggle("is-active", active); card.setAttribute("aria-pressed", String(active)); });
     $("welcome").hidden = true; $("studyShell").hidden = false; if (bank) renderUnits();
   }
