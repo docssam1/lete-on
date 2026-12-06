@@ -150,7 +150,7 @@
         const overlay = el('svg', { class: 'ad-question-marks', 'aria-hidden': 'true' }, prompt);
         overlay.style.width = `${prompt.scrollWidth}px`; overlay.style.height = `${prompt.scrollHeight}px`;
         overlay.setAttribute('viewBox', `0 0 ${prompt.scrollWidth} ${prompt.scrollHeight}`);
-        root.FigureMarks.highlight(prompt, overlay, cur.hl || [], fresh);
+        root.FigureMarks.highlight(prompt, overlay, (cur.hl || []).concat(s.index === 0 && s.spec && s.spec.ask ? [s.spec.ask] : []), fresh);
         const noteEl = document.getElementById('promptNoteStep');
         if (noteEl) { noteEl.textContent = cur.note || ''; noteEl.parentElement.hidden = !cur.note; }
         return;

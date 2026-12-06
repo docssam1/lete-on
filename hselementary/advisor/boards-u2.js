@@ -19,7 +19,7 @@
         st('남은 □를 구해요.', `□ = 180° − ${a}° − ${b}° = ${ans}°`, [{ k: 'opp', of: K, col: R, lab: `${ans}°`, lr: K.r + 18 }], ['㉠'], ''),
         st('㉠과 □는 마주 보는 각이에요.', `㉠ = □ = ${ans}°`, [{ k: 'by', of: K, col: R, lab: `${ans}°`, lr: K.r + 14 }], ['㉠'], '마주 보는 각은 크기가 같아요')
       ],
-      answerStep: { ops: [{ k: 'ring', text: '㉠', col: R }], hl: ['㉠'] }
+      answerStep: { ops: [], hl: ['㉠'] }
     };
   };
 
@@ -33,7 +33,7 @@
         st(`90° 안에 ${a}°와 ㉠이 들어 있어요.`, `${a}° + ㉠ = 90°`, [{ k: 'by', of: A, col: G, dr: 2 }, { k: 'by', of: K, col: R, dr: 2 }], [A.label, '㉠'], ''),
         st('㉠을 구해요.', `㉠ = 90° − ${a}° = ${ans}°`, [{ k: 'by', of: K, col: R, lab: `${ans}°`, lr: K.r + 16, dr: 2 }], ['㉠'], '')
       ],
-      answerStep: { ops: [{ k: 'ring', text: '㉠', col: R }], hl: ['㉠'] }
+      answerStep: { ops: [], hl: ['㉠'] }
     };
   };
 
@@ -50,7 +50,7 @@
         st(`㉡, ㉢이 있는 삼각형은 한 각이 ${p}°예요.`, `㉡ + ㉢ = 180° − ${p}° = ${k23}°`, [{ k: 'poly', pts: [line[0], tri[0], line[1]], col: G }, { k: 'by', of: K2, col: G }, { k: 'by', of: K3, col: G }, { k: 't', c: [line[0][0] + (line[1][0] - line[0][0]) * .62, line[0][1] + (line[1][1] - line[0][1]) * .62 + 17], s: `㉡+㉢ = ${k23}°`, col: G, size: 21 }], [P.label, '㉡', '㉢'], '삼각형의 세 각의 합은 180°'),
         st('세 각을 모두 더해요.', `㉠ + ㉡ + ㉢ = ${k1}° + ${k23}° = ${ans}°`, [], ['㉠', '㉡', '㉢'], '')
       ],
-      answerStep: { ops: [{ k: 'ring', text: '㉠', col: R }, { k: 'ring', text: '㉡', col: R }, { k: 'ring', text: '㉢', col: R }], hl: ['㉠', '㉡', '㉢'] }
+      answerStep: { ops: [], hl: ['㉠', '㉡', '㉢'] }
     };
   };
 
@@ -71,7 +71,7 @@
         st('㉠을 뺀 나머지 다섯 각을 모두 더해요.', `${labs.join(' + ')} + ${inner}° = ${sum}°`, rest.map(x => ({ k: 'by', of: x, col: G })), rest.map(x => x.label), ''),
         st('전체 720°에서 빼면 ㉠이에요.', `㉠ = 720° − ${sum}° = ${ans}°`, [{ k: 'by', of: K, col: R, lab: `${ans}°`, lr: K.r + 16 }], ['㉠'], '')
       ],
-      answerStep: { ops: [{ k: 'ring', text: '㉠', col: R }], hl: ['㉠'] }
+      answerStep: { ops: [], hl: ['㉠'] }
     };
   };
 
@@ -93,7 +93,7 @@
         st('작은 삼각자는 45°가 있는 직각삼각형이에요.', '왼쪽 아래 각 = 45°', [{ k: 'by', of: a45, col: B }, { k: 'w', c: Q, a0: FM.ang(Q, Rp), a1: FM.ang(Q, Sx), r: 52, col: G, lab: '45°', lr: 70 }], ['45°'], '같은 삼각자의 각은 같아요'),
         st('㉠이 있는 삼각형의 세 각의 합은 180°예요.', `㉠ = 180° − 45° − ${sq}° = ${ans}°`, [{ k: 'poly', pts: [Q, X, Y], col: R, fill: .1 }, { k: 'by', of: K, col: R, lab: `${ans}°`, lr: K.r + 16 }], ['㉠'], '삼각형의 세 각의 합은 180°')
       ],
-      answerStep: { ops: [{ k: 'ring', text: '㉠', col: R }], hl: ['㉠'] }
+      answerStep: { ops: [], hl: ['㉠'] }
     };
   };
 

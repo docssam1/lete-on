@@ -63,7 +63,7 @@
     const delay = fresh ? `${(i * .45).toFixed(2)}s` : '0s';
     const cls = fresh ? '' : ' is-static';
     const fill = mk('path', { d: `M${r1(c[0])} ${r1(c[1])}L${r1(p0[0])} ${r1(p0[1])}A${r} ${r} 0 ${large} 0 ${r1(p1[0])} ${r1(p1[1])}Z`, fill: col, 'fill-opacity': o.fill ?? .2, stroke: 'none', class: 'ad-fade' + cls }, g);
-    const arc = mk('path', { d: `M${r1(p0[0])} ${r1(p0[1])}A${r} ${r} 0 ${large} 0 ${r1(p1[0])} ${r1(p1[1])}`, fill: 'none', stroke: col, 'stroke-width': 2.4, 'stroke-linecap': 'round', pathLength: 1, class: 'ad-pen' + cls }, g);
+    const arc = mk('path', { d: `M${r1(p0[0])} ${r1(p0[1])}A${r} ${r} 0 ${large} 0 ${r1(p1[0])} ${r1(p1[1])}`, fill: 'none', stroke: col, 'stroke-width': 3, 'stroke-linecap': 'round', pathLength: 1, class: 'ad-pen' + cls }, g);
     fill.style.animationDelay = arc.style.animationDelay = delay;
     if (lab) text(g, { c: pt(c, o.lr || r + 13, o.la ?? (start + span / 2)), s: lab, col, size: o.size || 22, fresh, i: i + .5 });
   }
@@ -83,7 +83,7 @@
         const s = op.k === 'by' ? a.start : op.k === 'opp' ? a.start + 180 : a.end, e = op.k === 'comp' ? a.start + 360 : s + a.span;
         let lr = op.lr;
         if (op.lab && a.text && UNK.test(a.label)) lr = Math.hypot(a.text.x - a.c[0], a.text.y - a.c[1]) + 22;   // 원래 ㉠ 글자와 겹치지 않게 한 칸 밖에 쓴다
-        wedge(g, { c: a.c, r: a.r + (op.dr ?? 4), start: s, end: e, col, lab: op.lab, la: op.la, lr, size: op.size, fill: op.fill, fresh, i });
+        wedge(g, { c: a.c, r: a.r + (op.dr ?? 9), start: s, end: e, col, lab: op.lab, la: op.la, lr, size: op.size, fill: op.fill, fresh, i });
       } else if (op.k === 'w') {
         const c = op.c || arcOf().c;
         wedge(g, { c, r: op.r || 46, start: op.a0, end: op.a1, col, lab: op.lab, la: op.la, lr: op.lr, size: op.size, fill: op.fill, fresh, i });
@@ -125,7 +125,7 @@
   function highlight(prompt, overlay, tokens, fresh) {
     if (!tokens || !tokens.length) return;
     const base = prompt.getBoundingClientRect();
-    const walker = document.createTreeWalker(prompt, NodeFilter.SHOW_TEXT, { acceptNode(n) { return n.parentElement && !n.parentElement.closest('.ad-question-marks,script,style') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
+    const walker = document.createTreeWalker(prompt, NodeFilter.SHOW_TEXT, { acceptNode(n) { return n.parentElement && !n.parentElement.closest('.ad-question-marks,script,style,svg') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
     const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
     let k = 0;
     [...new Set(tokens)].forEach(token => {
@@ -135,7 +135,8 @@
         while ((m = re.exec(node.nodeValue))) {
           const range = document.createRange(); range.setStart(node, m.index); range.setEnd(node, m.index + token.length);
           [...range.getClientRects()].forEach(rc => {
-            const rect = mk('rect', { x: r1(rc.left - base.left - 2), y: r1(rc.top - base.top), width: r1(rc.width + 4), height: r1(rc.height), rx: 3, class: 'ad-hl' + (fresh ? '' : ' is-static') }, overlay);
+            const y = rc.bottom - base.top - 2, x0 = rc.left - base.left - 1, x1 = rc.right - base.left + 1;
+            const rect = mk('path', { d: `M${r1(x0)} ${r1(y)}Q${r1((x0 + x1) / 2)} ${r1(y + 3)} ${r1(x1)} ${r1(y - .5)}`, pathLength: 1, class: 'ad-ul' + (fresh ? '' : ' is-static') }, overlay);
             if (fresh) rect.style.animationDelay = `${(k * .12).toFixed(2)}s`; k++;
           });
         }

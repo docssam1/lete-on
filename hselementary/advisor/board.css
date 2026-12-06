@@ -45,14 +45,13 @@
 .ad-layer .ad-fade { opacity: 0; animation: ad-text-reveal .55s ease forwards; }
 .ad-layer .is-static { animation: none !important; stroke-dasharray: none; stroke-dashoffset: 0; opacity: 1; }
 .ad-layer .is-old { opacity: .5; }
-.ad-question-marks .ad-hl { fill: #ffd84d; fill-opacity: .55; mix-blend-mode: multiply; transform-box: fill-box; transform-origin: left center; animation: ad-hl-sweep .45s ease-out both; }
-.ad-question-marks .ad-hl.is-static { animation: none; }
-@keyframes ad-hl-sweep { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.ad-question-marks .ad-ul { fill: none; stroke: #d4452f; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ad-pen-write .5s ease-out forwards; }
+.ad-question-marks .ad-ul.is-static { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
 .prompt-note { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 2px; padding: 8px 11px; border-left: 3px solid #a85f48; background: #fbf6ea; font-size: 14px; line-height: 1.5; color: #3b473d; }
 .prompt-note .pn-item b { margin-right: 4px; color: #a85f48; font-size: 12px; letter-spacing: .02em; }
 .prompt-note .pn-step { flex-basis: 100%; }
 .prompt-note .pn-step b { color: #2f6fb0; }
-@media (prefers-reduced-motion: reduce) { .ad-layer .ad-pen, .ad-layer .ad-fade, .ad-question-marks .ad-hl { animation-duration: .01ms !important; animation-delay: 0ms !important; } }
+@media (prefers-reduced-motion: reduce) { .ad-layer .ad-pen, .ad-layer .ad-fade, .ad-question-marks .ad-ul { animation-duration: .01ms !important; animation-delay: 0ms !important; } }
 @media (min-width: 701px) { .lesson-columns.has-figure { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } }
 
 /* 선생님 풀이 글씨체: 레벨업 판서 기준 (설명 = 고딕, 식·정답·그림 위 글씨 = 나눔 펜 손글씨) */
