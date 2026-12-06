@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f7f7f7">
   <title>HS 어드바이저 학습도우미</title>
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./board.css"><link rel="stylesheet" href="./vivid.css"><link rel="stylesheet" href="./stage.css"><link rel="stylesheet" href="./paper.css?v=20261207">
+  <link rel="stylesheet" href="./board.css"><link rel="stylesheet" href="./vivid.css"><link rel="stylesheet" href="./stage.css"><link rel="stylesheet" href="./paper.css?v=20261207"><link rel="stylesheet" href="./note.css?v=20261207">
   <script defer src="./figure-marks.js"></script><script defer src="./boards-u2.js"></script><script defer src="./board.js"></script>
   <script defer src="./splash.js"></script>
   <script defer src="./app.js"></script>
@@ -41,11 +41,12 @@
           <span class="lv-no">LEVEL 03</span><span class="lv-name">심화</span><span class="lv-desc">조건을 나눠 깊이 있게 탐구</span><span class="teacher-arrow" aria-hidden="true">→</span>
         </button>
       </div>
+      <button class="note-open note-open-home" type="button" data-note-open hidden><span class="note-star" aria-hidden="true">★</span><span>오답노트</span><b data-note-count>0</b></button>
     </section>
 
     <section class="study-shell" id="studyShell" hidden>
       <aside class="library-pane">
-        <div class="library-heading"><div><p class="eyebrow">공부할 문항</p><h2 id="bookHeading">일품</h2></div><button id="backHome" class="text-button" type="button">레벨 바꾸기</button></div>
+        <div class="library-heading"><div><p class="eyebrow">공부할 문항</p><h2 id="bookHeading">일품</h2></div><button class="note-open" type="button" data-note-open><span class="note-star" aria-hidden="true">★</span><span>오답노트</span><b data-note-count>0</b></button><button id="backHome" class="text-button" type="button">레벨 바꾸기</button></div>
         <div class="filters">
           <div class="filter-group"><span>학년</span><div id="gradeFilter" class="choice-buttons" role="group" aria-label="학년 선택"></div></div>
           <div class="filter-group"><span>학기</span><div id="termFilter" class="choice-buttons" role="group" aria-label="학기 선택"></div></div>
@@ -66,6 +67,7 @@
           <header class="stage-head">
             <button id="mobileBack" class="stage-back" type="button" aria-label="문항 목록으로" hidden><span aria-hidden="true">←</span><span class="stage-back-text">목록</span></button>
             <div class="stage-title"><p class="eyebrow" id="lessonBreadcrumb"></p><h2 id="lessonName"></h2></div>
+            <button class="note-save" id="noteSave" type="button" aria-pressed="false" aria-label="오답노트에 담기"><span class="note-star" aria-hidden="true">☆</span><span class="note-save-text">노트</span></button>
             <button class="quiet-button" id="similarButton" type="button">유사문제 풀기</button>
           </header>
           <div class="lesson-columns">
@@ -98,6 +100,21 @@
     </section>
   </main>
   <footer class="footer-note"><span>HS 어드바이저 학습도우미</span><span>문제·정답은 문제은행 검증 상태를 따릅니다.</span></footer>
+
+  <section class="note-sheet" id="noteSheet" role="dialog" aria-modal="true" aria-labelledby="noteTitle" hidden>
+    <div class="note-panel">
+      <header class="note-head">
+        <div><p class="eyebrow">다시 볼 문제</p><h2 id="noteTitle">오답노트</h2></div>
+        <button class="text-button" id="noteClose" type="button">닫기</button>
+      </header>
+      <div class="note-tabs" role="group" aria-label="보기 고르기">
+        <button class="choice-button is-active" type="button" data-note-filter="todo" aria-pressed="true">다시 풀 문제</button>
+        <button class="choice-button" type="button" data-note-filter="done" aria-pressed="false">맞힌 문제</button>
+      </div>
+      <div class="note-list" id="noteList" aria-live="polite"></div>
+      <p class="note-foot">틀린 문제는 자동으로 담겨요. 이 기기의 브라우저에만 저장됩니다.</p>
+    </div>
+  </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>

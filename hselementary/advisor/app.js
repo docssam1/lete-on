@@ -88,16 +88,17 @@
   }
   function enrichType(typeId) { const grade = choiceValue("gradeFilter"), term = choiceValue("termFilter"); return listTypes(grade, term).find(entry => entry.type.id === typeId)?.type || null; }
   function generate(type, seed) { return bank?.generators.generate(type, 1, 0, seed, type.variant ?? 0) || null; }
-  function chooseType(typeId, seed = null, supplied = null, practice = false) {
+  function chooseType(typeId, seed = null, supplied = null, practice = false, poolIndex = null) {
     const type = enrichType(typeId); if (!type) return announce("현재 승인된 검증 문항만 열 수 있어요.");
     const nextSeed = seed ?? seedFrom(`${type.id}:${Date.now()}`), question = supplied || generate(type, nextSeed);
     if (!question) return announce("이 문항의 문제를 불러오지 못했습니다.");
     requestId++;
     window.AdvisorBoard.reset();
-    if (!practice) originalQuestion = question;
+    if (!practice) { originalQuestion = question; originalSeed = nextSeed; }
+    currentPractice = practice; currentPoolIndex = practice ? poolIndex : null;
     $("similarButton").hidden = type.id !== "4-1i-u1-p6-exploration-2" && question.verifiedVariantCount === 1;
     $("returnOriginal").hidden = !practice;
-    $("answerInputWrap").hidden = !practice;
+    $("answerInputWrap").hidden = false;   // 교재 문제도 답을 써 보고 확인한다(틀리면 오답노트에 담긴다)
     $("answerInput").value = "";
     $("answerFeedback").textContent = "";
     $("startLesson").hidden = false;
@@ -123,6 +124,7 @@
     $("boardStatus").textContent = "한 단계씩 풀이를 따라가 보세요."; $("startLesson").disabled = false; $("startLesson").textContent = "풀이 시작 →";
     document.querySelector(".question-scroll").scrollTop = 0;
     if (practice) { announce("숫자가 바뀐 유사문제예요. 답을 써 보세요."); const card = document.querySelector(".question-card"); card.classList.remove("is-swapped"); void card.offsetWidth; card.classList.add("is-swapped"); }
+    syncNoteUi();
   }
   function canonicalSteps(solution) {
     const fragment = document.createElement("div"); fragment.innerHTML = String(solution || "").replace(/<br\s*\/?\s*>/gi, "\n").replace(/<\/div\s*>/gi, "\n");
@@ -272,7 +274,7 @@
     const row = event.target.closest("[data-type-id]"); if (row) chooseType(row.dataset.typeId);
   });
   $("startLesson").addEventListener("click", startLesson);
-  let originalQuestion = null;
+  let originalQuestion = null, originalSeed = 0, currentPractice = false, currentPoolIndex = null;
   $("similarButton").addEventListener("click", () => {
     if (!selectedType) return;
     if (selectedType.id === "4-1i-u1-p6-exploration-2") {
@@ -281,7 +283,7 @@
       const [bundles, loose] = pairs[index], bills = bundles*100 + loose;
       const q = {practiceIndex:index, prompt:originalQuestion.prompt.replace("628묶음", bundles+"묶음").replace("54장", loose+"장"),
         answer:bills*1000+"원", solution:`지폐 수는 ${bundles}×100+${loose}=${bills}장입니다.<br>한 장이 1000원이므로 전체 금액은 ${bills}×1000=${bills*1000}원입니다.`};
-      chooseType(selectedType.id,currentSeed,q,true);
+      chooseType(selectedType.id,currentSeed,q,true,index);
       return;
     }
     const count = Number(currentQuestion.verifiedVariantCount || selectedType.verifiedVariantCount || 9);
@@ -291,7 +293,7 @@
       const seed = seedFrom(selectedType.id + ":" + currentSeed + ":" + offset);
       const q = bank.generators.generate(selectedType, 1, 0, seed, index);
       if (!q || [currentQuestion, originalQuestion].some(prev => signature(prev) === signature(q))) continue;
-      chooseType(selectedType.id, seed, q, true);
+      chooseType(selectedType.id, seed, q, true, index);
       return;
     }
     announce("이 유형에는 더 풀 수 있는 다른 문제가 없어요.");
@@ -299,15 +301,19 @@
   $("checkAnswer").addEventListener("click", () => {
     const clean = v => normalized(v).normalize("NFC").replace(/\s/g, "").replace(/(\d),(?=\d{3}(?:\D|$))/g,"$1");
     const entered = clean($("answerInput").value), answer = clean(currentQuestion.answer);
-    const numeric = answer.match(/^(-?\d+(?:\.\d+)?)(원|개|명|장|도|°|cm|km|m|번)?$/);
+    /* 값 하나짜리 답(수·분수 + 단위)은 단위를 빼고 써도 맞는 것으로 본다. 이런 답만 틀림을 확실히 가릴 수 있다 */
+    const numeric = answer.match(/^(-?\d+(?:\.\d+)?(?:\/\d+)?)([^\d\/.,()]*)$/u);
     const expectedRelations = answer.match(/[><=]/g)?.join("") || "";
     const enteredRelations = entered.match(/[><=]/g)?.join("") || "";
     const relationAnswer = expectedRelations.length >= 2 && /^[><=,()\d]+$/u.test(answer) && enteredRelations === expectedRelations;
     const correct = entered && (entered === answer || entered === numeric?.[1] || relationAnswer);
-    $("answerFeedback").textContent = !entered ? "답을 먼저 써 보세요." : correct ? "맞았어요! 풀이도 확인해 보세요." : numeric ? "다시 계산해 보세요." : "표현이 다를 수 있어요. 풀이의 답과 비교해 보세요.";
+    $("answerFeedback").textContent = !entered ? "답을 먼저 써 보세요." : correct ? "맞았어요! 풀이도 확인해 보세요." : numeric ? "다시 계산해 보세요." : "표현이 다를 수 있어요. 풀이의 답과 비교해 보고, 틀렸으면 ☆ 노트에 담아 두세요.";
     $("answerFeedback").classList.toggle("is-correct", Boolean(correct));
+    if (!entered) return;
+    if (correct) { if (noteSolved()) $("answerFeedback").textContent = "맞았어요! 오답노트에서 맞힌 문제로 옮겼어요."; }
+    else if (numeric) { noteAdd("wrong", $("answerInput").value.trim()); $("answerFeedback").textContent = "다시 계산해 보세요. 오답노트에 담아 두었어요."; }
   });
-  $("returnOriginal").addEventListener("click", () => chooseType(selectedType.id, currentSeed, originalQuestion));
+  $("returnOriginal").addEventListener("click", () => chooseType(selectedType.id, originalSeed || currentSeed, originalQuestion));
   /* 질문하기(사진·글) 검색: 문제 글과 문제은행 원문 문항의 글자 쌍(bigram) 일치도 + 숫자 일치도 */
   const matchCache = new Map();
   const squash = text => String(text ?? "").replace(/[^0-9A-Za-z\u3131-\u318e\uac00-\ud7a3\u3260-\u327f°%]/gu, "");
@@ -345,6 +351,89 @@
     if (book !== bookName || $("studyShell").hidden) setBook(bookName);
     chooseType(typeId);
   }
+
+  /* ---------- 오답노트: 틀린 문제는 자동으로, 별표로 직접 담기. 이 기기 브라우저(localStorage)에만 저장 ---------- */
+  const NOTE_KEY = "hsAdvisor.note.v1";
+  let noteFilter = "todo", noteShown = [];
+  function readNote() { try { const list = JSON.parse(localStorage.getItem(NOTE_KEY) || "[]"); return Array.isArray(list) ? list.filter(item => item && item.key && item.typeId) : []; } catch { return []; } }
+  function writeNote(list) { try { localStorage.setItem(NOTE_KEY, JSON.stringify(list.slice(0, 300))); } catch { announce("저장 공간이 부족해 노트를 저장하지 못했어요."); } syncNoteUi(); }
+  function noteKey() { return selectedType && currentQuestion ? `${book}:${selectedType.id}:${currentPractice ? `s${currentPoolIndex ?? currentSeed}` : "o"}` : ""; }
+  function noteEntryNow(reason, myAnswer) {
+    const box = document.createElement("div"); box.innerHTML = render(currentQuestion.prompt || ""); box.querySelectorAll("svg,script,style").forEach(node => node.remove());
+    const text = (window.FigureMarks ? window.FigureMarks.plainOf(box) : box.textContent || "").replace(/\s+/gu, " ").trim();
+    const entry = { key: noteKey(), book, grade: selectedType.grade, term: selectedType.term, typeId: selectedType.id, seed: currentSeed, baseSeed: originalSeed,
+      practice: currentPractice, index: currentPoolIndex, unit: selectedType.unitName, label: selectedType.sourceItemLabel || sectionLabel(selectedType), name: selectedType.label || selectedType.name,
+      text: text.slice(0, 90), reason, myAnswer: myAnswer || "", wrong: reason === "wrong" ? 1 : 0, addedAt: Date.now(), solvedAt: null };
+    /* 문제은행 생성기로 다시 만들 수 없는 유사문제(직접 만든 것)는 글을 함께 저장한다 */
+    if (currentPractice && currentQuestion.practiceIndex != null) entry.snap = { prompt: currentQuestion.prompt, answer: currentQuestion.answer, solution: currentQuestion.solution };
+    return entry;
+  }
+  function noteAdd(reason, myAnswer) {
+    const key = noteKey(); if (!key) return;
+    const list = readNote(), at = list.findIndex(item => item.key === key);
+    if (at < 0) list.unshift(noteEntryNow(reason, myAnswer));
+    else { const item = list[at]; if (reason === "wrong") { item.wrong = (item.wrong || 0) + 1; item.reason = "wrong"; item.myAnswer = myAnswer || item.myAnswer; } item.solvedAt = null; list.splice(at, 1); list.unshift(item); }
+    writeNote(list);
+  }
+  function noteSolved() {
+    const list = readNote(), item = list.find(entry => entry.key === noteKey()); if (!item || item.solvedAt) return false;
+    item.solvedAt = Date.now(); writeNote(list); return true;
+  }
+  function noteRemove(key) { writeNote(readNote().filter(item => item.key !== key)); }
+  function syncNoteUi() {
+    const list = readNote(), todo = list.filter(item => !item.solvedAt).length, saved = list.find(item => item.key === noteKey());
+    document.querySelectorAll("[data-note-count]").forEach(node => { node.textContent = String(todo); node.hidden = !todo; });
+    document.querySelectorAll(".note-open-home").forEach(node => { node.hidden = !list.length; });
+    const button = $("noteSave"), on = Boolean(saved && !saved.solvedAt);
+    button.setAttribute("aria-pressed", String(on)); button.setAttribute("aria-label", on ? "오답노트에서 빼기" : "오답노트에 담기");
+    button.querySelector(".note-star").textContent = on ? "★" : "☆";
+    if (!$("noteSheet").hidden) renderNoteList();
+  }
+  const noteDate = time => { const d = new Date(time); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
+  function renderNoteList() {
+    const list = readNote();
+    noteShown = list.filter(item => noteFilter === "done" ? item.solvedAt : !item.solvedAt);
+    document.querySelectorAll("[data-note-filter]").forEach(button => { const active = button.dataset.noteFilter === noteFilter; button.classList.toggle("is-active", active); button.setAttribute("aria-pressed", String(active)); });
+    $("noteList").innerHTML = noteShown.length ? noteShown.map((item, i) => {
+      const tag = item.solvedAt ? '<em class="note-tag is-done">맞힘</em>' : item.wrong ? `<em class="note-tag is-wrong">틀림 ${item.wrong}번</em>` : '<em class="note-tag">담아 둠</em>';
+      const where = `${BOOKS[item.book]?.title || ""} ${item.grade}-${item.term} · ${item.unit || ""} · ${item.label || ""}${item.practice ? " · 유사문제" : ""}`;
+      const meta = `${noteDate(item.solvedAt || item.addedAt)}${item.myAnswer && !item.solvedAt ? ` · 내 답 ${item.myAnswer}` : ""}`;
+      return `<article class="note-row"><button class="note-row-main" type="button" data-note-go="${i}"><span class="note-row-top"><b>${escapeText(where)}</b>${tag}</span><strong>${richText(item.name || "")}</strong><span class="note-row-text">${richText(item.text || "")}</span><small>${escapeText(meta)}</small></button><button class="note-row-del" type="button" data-note-del="${i}" aria-label="오답노트에서 빼기">×</button></article>`;
+    }).join("") : `<div class="note-empty"><b>${noteFilter === "done" ? "아직 다시 풀어 맞힌 문제가 없어요." : list.length ? "다시 풀 문제를 모두 맞혔어요!" : "아직 담긴 문제가 없어요."}</b><span>${noteFilter === "done" ? "노트의 문제를 다시 풀어 맞히면 여기로 옮겨져요." : "답을 틀리면 자동으로 담기고, 문제 위의 ☆ 노트를 눌러 직접 담을 수도 있어요."}</span></div>`;
+  }
+  function openNoteSheet() { $("noteSheet").hidden = false; renderNoteList(); $("noteClose").focus(); }
+  function closeNoteSheet() { $("noteSheet").hidden = true; }
+  async function openNoteEntry(item) {
+    closeNoteSheet();
+    try { await loadBank(); } catch { return announce("문제은행을 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요."); }
+    if (!BOOKS[item.book]) return;
+    if (book !== item.book || $("studyShell").hidden) setBook(item.book);
+    if (!accessFor(item.grade, item.term)) return announce("이 학기 문항은 지금 열 수 없어요.");
+    if (choiceValue("gradeFilter") !== Number(item.grade)) { setChoice("gradeFilter", item.grade); renderTerms(item.grade, item.term); }
+    else if (choiceValue("termFilter") !== Number(item.term)) { setChoice("termFilter", item.term); renderUnits(); }
+    const type = enrichType(item.typeId); if (!type) return announce("이 문제는 문제은행에서 바뀌어 지금은 열 수 없어요.");
+    if (!item.practice) return chooseType(item.typeId, item.seed);
+    const base = generate(type, item.baseSeed || item.seed), again = item.snap ? { ...item.snap, practiceIndex: item.index } : bank.generators.generate(type, 1, 0, item.seed, item.index ?? 0);
+    if (!base || !again) return announce("이 유사문제를 다시 만들지 못했어요.");
+    originalQuestion = base; originalSeed = item.baseSeed || item.seed;
+    chooseType(item.typeId, item.seed, again, true, item.index);
+  }
+  $("noteSave").addEventListener("click", () => {
+    const key = noteKey(); if (!key) return;
+    const saved = readNote().find(item => item.key === key);
+    if (saved && !saved.solvedAt) { noteRemove(key); announce("오답노트에서 뺐어요."); } else { noteAdd("saved", ""); announce("오답노트에 담았어요."); }
+  });
+  document.querySelectorAll("[data-note-open]").forEach(button => button.addEventListener("click", openNoteSheet));
+  $("noteClose").addEventListener("click", closeNoteSheet);
+  $("noteSheet").addEventListener("click", event => {
+    if (event.target === $("noteSheet")) return closeNoteSheet();
+    const filter = event.target.closest("[data-note-filter]"); if (filter) { noteFilter = filter.dataset.noteFilter; return renderNoteList(); }
+    const remove = event.target.closest("[data-note-del]"); if (remove) { const item = noteShown[Number(remove.dataset.noteDel)]; if (item) noteRemove(item.key); return; }
+    const go = event.target.closest("[data-note-go]"); if (go) { const item = noteShown[Number(go.dataset.noteGo)]; if (item) openNoteEntry(item); }
+  });
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("noteSheet").hidden) closeNoteSheet(); });
+  window.addEventListener("storage", event => { if (event.key === NOTE_KEY) syncNoteUi(); });
   window.AdvisorApp = { find: findByText, open: openFromSearch };
+  syncNoteUi();
   checkApi(); loadBank();
 })();
