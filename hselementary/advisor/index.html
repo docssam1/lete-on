@@ -7,7 +7,7 @@
   <title>HS 어드바이저 학습도우미</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./board.css"><link rel="stylesheet" href="./vivid.css">
-  <script defer src="./photo-config.js"></script><script defer src="./photo.js"></script><script defer src="./figure-marks.js"></script><script defer src="./boards-u2.js"></script><script defer src="./board.js"></script>
+  <script defer src="./figure-marks.js"></script><script defer src="./boards-u2.js"></script><script defer src="./board.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -64,7 +64,6 @@
           <span class="teacher-meta"><b>심화 선생님</b><small>조건을 나눠 깊이 있게 탐구</small></span><span class="teacher-arrow" aria-hidden="true">↗</span>
         </button>
       </div>
-          <button class="ask-banner" type="button" data-ask-photo><span class="ask-banner-ico" aria-hidden="true">?</span><span><b>질문하기</b><small>문제를 사진으로 찍어 올리면 같은 문제를 찾아 줘요</small></span></button>
     </section>
 
     <section class="study-shell" id="studyShell" hidden>
@@ -74,7 +73,7 @@
           <div class="filter-group"><span>학년</span><div id="gradeFilter" class="choice-buttons" role="group" aria-label="학년 선택"></div></div>
           <div class="filter-group"><span>학기</span><div id="termFilter" class="choice-buttons" role="group" aria-label="학기 선택"></div></div>
         </div>
-        <button class="ask-chip" type="button" data-ask-photo>사진으로 문제 찾기</button><div class="bank-notice" id="bankNotice">문제은행에서 검증된 문항을 불러옵니다.</div>
+        <div class="bank-notice" id="bankNotice">문제은행에서 검증된 문항을 불러옵니다.</div>
         <div class="unit-list" id="unitList" aria-live="polite"></div>
       </aside>
 

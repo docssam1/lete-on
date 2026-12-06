@@ -62,3 +62,7 @@ curl -s -X POST https://advisor-api.gfieldacademy.net/read -H "Content-Type: app
      -H "Origin: https://hs.gfieldacademy.net" -d '{"image":"data:image/jpeg;base64,..."}'
 ```
 정상이면 `{"text":"..."}`, 출처가 다르면 403, 한도 초과는 429.
+
+## 현재 상태 (2026-12-07)
+사용자 결정으로 **질문하기(사진) 기능은 화면에서 뺐다.** `index.html` 에서 배너·버튼·`photo.js`/`photo-config.js` 로드만 제거했고 코드와 서버는 그대로 남겨 두었다.
+다시 켤 때: 커밋 `eabf0649f` 이후 `index.html` 의 해당 변경을 되돌리고(또는 배너 버튼 `data-ask-photo` 와 두 스크립트 줄을 복원), 위 서버 설치를 진행한다.
