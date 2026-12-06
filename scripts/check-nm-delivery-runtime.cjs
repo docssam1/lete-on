@@ -14,7 +14,7 @@ async function main(){
   const before=names.map(k=>Object.getOwnPropertyDescriptor(globalThis,k));
   const runtime=await import(pathToFileURL(path.join(ROOT,BUILD.OUTPUT)).href);
   check(()=>assert.deepEqual(names.map(k=>Object.getOwnPropertyDescriptor(globalThis,k)),before,'the generated ESM keeps every browser namespace private'));
-  check(()=>assert.deepEqual(Object.keys(runtime),['personalDeliveryState']));
+  check(()=>assert.deepEqual(Object.keys(runtime),['courseTable','personalDeliveryState']));
   const built=BUILD.buildRuntime(),disk=fs.readFileSync(path.join(ROOT,BUILD.OUTPUT),'utf8');
   check(()=>assert.equal(disk,built,'generated source bytes, source hashes and course metadata must be current'));
   for(const file of BUILD.MODULES)check(()=>assert(disk.includes(fs.readFileSync(path.join(ROOT,'number_magic',file),'utf8')),'exact module text is reused: '+file));

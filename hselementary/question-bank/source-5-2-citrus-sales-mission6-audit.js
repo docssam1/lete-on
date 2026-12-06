@@ -54,7 +54,10 @@ assert.equal(sourceQuestion.answerModel.total,12274);
 assert.equal(sourceQuestion.answerModel.fullBoxes,24);
 assert.equal(sourceQuestion.answerModel.unpacked,274);
 assert.equal(sourceQuestion.answerModel.revenue,3600000);
-assert.equal(sourceQuestion.verifiedVariantCount,1);
-assert.equal(api.getOriginal(1,0),null);
+// 2026-12-02: 원문 유형에 변형 pool 1·2를 더해 3문항이 되었다(pool 0 원문 출력은 그대로).
+assert.equal(sourceQuestion.verifiedVariantCount,3); // 1→3: 원문 유형의 고정 문항 수
+assert.equal(api.getOriginal(3,0),null); // pool은 0·1·2까지만 있다
+assert.deepEqual([1,2].map(v=>api.getOriginal(v,0).answer),["3,380,000원","3,220,000원"]); // 변형 pool 1·2의 답(작업 폴더 독립 Python 검산 값)
+assert.ok([1,2].every(v=>api.getOriginal(v,0).verifiedPoolIndex===v&&api.getOriginal(v,0).verifiedVariantCount===3)); // 변형 pool 번호와 문항 수
 assert.equal(api.getOriginal(0,-1).answer,sourceQuestion.answer);
 console.log(JSON.stringify({ status: "passed", sourceItemId, independentSourceAnswer: "3,600,000원", sourceTotal: originalTotal, fullSourceBoxes: 24, unpackedSourceCount: 274, configurations: tested.length, originalValuesExcludedFromPools: true, publisherKeyVerified: false }));

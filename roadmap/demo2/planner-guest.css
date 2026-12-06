@@ -16,3 +16,43 @@
 html.guest-tour :is(.unit-checklist>:not(.uc-route),.uc-progress,#plannerWeeklyCheck,.learning-evidence,.learning-evidence-access,.book-check-access){display:none!important}
 html.guest-tour :is(#workspace-panel-graph,#workspace-panel-table,#workspace-panel-records,#vplan,#vrep){display:none!important}
 html.guest-tour .nav :is([data-v="vplan"],[data-v="vrep"])::after{content:" · 가입 후";font-size:.82em;font-weight:500;opacity:.8}
+
+/* An introduction visitor stays in the same green entry palette through the two questions and the draft. */
+html.guest-tour body.questioning{
+ --entry-ink:#263b37;--entry-muted:#52665f;--entry-accent:#285c49;--entry-line:#cfe0da;--entry-tint:#edf7f5;
+}
+html.guest-tour body.questioning:has(.parent-quick,.parent-draft-view){background:#f4f8f6!important;color:var(--entry-ink)
+}
+html.guest-tour body.questioning :is(.parent-quick .parent-slide-layout,.parent-math-draft){border:1px solid var(--entry-line);border-radius:10px;background:white;box-shadow:none}
+html.guest-tour body.questioning .parent-quick-steps{color:var(--entry-muted)}
+html.guest-tour body.questioning .parent-quick-steps li[aria-current=step]{color:var(--entry-accent)}
+html.guest-tour body.questioning .parent-quick .parent-slide-question::before{display:none}
+html.guest-tour body.questioning :is(.parent-quick .parent-slide-question,.parent-math-draft h2){color:var(--entry-ink);word-break:keep-all}
+html.guest-tour body.questioning :is(.parent-quick .parent-slide-hint,.parent-plan-overview h3,.parent-math-draft>.parent-draft-grade){color:var(--entry-muted)}
+html.guest-tour body.questioning #questionOptions :is(.parent-quick,.parent-draft-view) button.parent-primary{background:var(--entry-accent);color:white}
+html.guest-tour body.questioning :is(.parent-quick,.parent-draft-view) :is(input,select,[data-slide-back],.parent-advanced){border-color:var(--entry-line);color:var(--entry-ink)}
+html.guest-tour body.questioning :is(.parent-quick,.parent-draft-view) :focus-visible{outline-color:var(--entry-accent)}
+html.guest-tour body.questioning .parent-plan-next{border-color:var(--entry-line);background:var(--entry-tint)}
+html.guest-tour body.questioning main:has(#questionOptions>.parent-draft-view) #questionOptions>.parent-draft-view{background:white}
+html.guest-tour body.questioning .parent-plan-options{--lg-ink:var(--entry-ink);--lg-muted:var(--entry-muted)}
+@media (min-width:701px){html.guest-tour body.questioning main:has(.parent-quick) .parent-current-form.parent-quick{height:auto}}
+
+/* The two-question tour needs one visible save notice and one account link. */
+.guest-tour .guest-short-label{display:none}
+@media screen {
+ html.guest-tour body.questioning:has(.parent-quick,.parent-draft-view) .guest-watermark{display:none}
+ html.guest-tour body.questioning:has(.parent-quick,.parent-draft-view) .top .customer-counsel-open{display:none!important}
+ html.guest-tour body.questioning:has(.parent-quick,.parent-draft-view) .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:12px;height:auto;min-height:52px;padding:6px 16px;position:relative;inset:auto;background:#fff;border-bottom:1px solid #cfe0da;box-sizing:border-box}
+ html.guest-tour body.questioning:has(.parent-quick,.parent-draft-view) .top .logo .brand-mark{width:clamp(76px,17vw,106px);height:auto}
+ html.guest-tour body.questioning:has(.parent-quick,.parent-draft-view) .top .guest-note{display:block;position:static;overflow:visible;clip-path:none;white-space:normal;width:auto;height:auto;margin:0;padding:0;max-width:13em;font-size:12px;line-height:1.4;color:#52665f;text-align:center}
+ html.guest-tour body.questioning:has(.parent-quick,.parent-draft-view) .guest-start .guest-full-label{display:none}
+ html.guest-tour body.questioning:has(.parent-quick,.parent-draft-view) .guest-start .guest-short-label{display:inline}
+ html.guest-tour body.questioning:has(.parent-quick,.parent-draft-view) .top .guest-start{flex:none;min-height:40px;min-width:44px;width:auto;margin:0;padding:8px 12px;border:1px solid #cfe0da;border-radius:6px;background:white;color:#285c49;font-family:inherit;font-weight:700;font-size:14px;line-height:1.3;text-decoration:none;box-sizing:border-box}
+}
+
+@media screen and (max-width:700px){
+ html.guest-tour body.questioning:has(.parent-quick,.parent-draft-view) .top{gap:6px;padding-inline:10px}
+ html.guest-tour body.questioning:has(.parent-quick,.parent-draft-view) .top .guest-note{flex:1;margin:0 auto;max-width:12em;font-size:11px}
+ html.guest-tour body.questioning:has(.parent-quick,.parent-draft-view) .top .docssam-contact-link{display:inline-flex!important;align-items:center;justify-content:center;width:44px;min-width:44px;min-height:44px;margin:0;padding:0}
+ html.guest-tour body.questioning:has(.parent-quick,.parent-draft-view) .top .docssam-contact-link span{display:none}
+}

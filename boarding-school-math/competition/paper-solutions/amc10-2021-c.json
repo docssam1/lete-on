@@ -1,0 +1,902 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc10",
+    "year": 2021,
+    "form": "C"
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "C",
+      "result": "49",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/1",
+      "versions": {
+        "ko": {
+          "title": "분모를 제곱으로 보고 나눈 뒤 제곱하기",
+          "steps": [
+            "괄호 안을 계산하면 2112 − 2021 = 91이야. 분모 169는 13²이야.",
+            "따라서 식은 (91 ÷ 13)²이야. 91 ÷ 13 = 7이므로 값은 49야."
+          ],
+          "check": "91²을 직접 계산할 때와 비교해 어떤 계산을 줄였는지 확인해 봐."
+        },
+        "en": {
+          "title": "Recognise a square in the denominator and divide before squaring",
+          "steps": [
+            "The difference in parentheses is 2112 − 2021 = 91. The denominator is 169 = 13².",
+            "The quotient is therefore (91 ÷ 13)² = 7² = 49."
+          ],
+          "check": "What arithmetic is saved by dividing before finding the square?"
+        },
+        "zh-Hans": {
+          "title": "认出分母是平方数，先除再平方",
+          "steps": [
+            "括号中的差为 2112 − 2021 = 91，分母 169 = 13²。",
+            "所以原式为 (91 ÷ 13)² = 7² = 49。"
+          ],
+          "check": "与先算 91² 相比，这样做省掉了哪一步计算？"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "E",
+      "result": "20",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/2",
+      "versions": {
+        "ko": {
+          "title": "줄어든 넓이로 어느 변을 줄였는지 확인하기",
+          "steps": [
+            "처음 넓이는 4 × 6 = 24야. 18이 되려면 넓이가 6 줄어야 해. 한쪽 길이를 1만큼 줄일 때 빼는 띠의 넓이는 1 × 나머지 변의 길이야.",
+            "따라서 18이 된 경우에는 길이 4인 변을 줄였어. 반대로 길이 6인 변을 5로 줄이면 넓이는 4 × 5 = 20이야."
+          ],
+          "check": "두 가지 경우에 잘려 나가는 폭 1인 띠를 각각 그려 봐."
+        },
+        "en": {
+          "title": "Use the lost area to identify which dimension changed",
+          "steps": [
+            "The original area is 4 × 6 = 24. To reach 18, six square inches must be removed. A one-inch reduction removes a strip whose other dimension is the side that stays fixed.",
+            "The reduction to 18 therefore shortened the side of length 4. Shortening the other side from 6 to 5 instead gives area 4 × 5 = 20."
+          ],
+          "check": "Sketch the one-inch strip that is removed in each case."
+        },
+        "zh-Hans": {
+          "title": "由减少的面积确定缩短了哪一边",
+          "steps": [
+            "原面积是 4 × 6 = 24。若变成18，面积减少6。缩短一边1英寸，切掉的长条面积等于1乘以保持不变的边长。",
+            "所以面积变成18时缩短的是长4的边。若改为把长6的边缩成5，面积为 4 × 5 = 20。"
+          ],
+          "check": "分别画出两种裁剪方式切掉的宽1英寸的长条。"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "D",
+      "result": "6",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/3",
+      "versions": {
+        "ko": {
+          "title": "모양을 바꿔도 보존되는 부피 비교하기",
+          "steps": [
+            "찰흙은 모양을 바꿀 수 있지만 부피는 그대로야. 반지름 2인 한 덩이의 부피는 32π/3이고, 한 변이 6인 정육면체의 부피는 216이야.",
+            "두 부피의 비는 216 ÷ (32π/3) = 81 ÷ (4π)로 6과 7 사이야. 따라서 일곱 덩이의 부피는 정육면체보다 크고 여섯 덩이의 부피는 더 작아.",
+            "찰흙을 모양에 맞게 바꿀 수 있으므로 여섯 덩이를 부피가 같은 층으로 쌓아 넣을 수 있어. 최대는 6이야."
+          ],
+          "check": "찰흙을 구 모양 그대로 두어야 한다면 부피 비교만으로 실제 배치까지 설명할 수 있을까?"
+        },
+        "en": {
+          "title": "Compare volumes, which reshaping preserves",
+          "steps": [
+            "Reshaping the clay preserves its volume. A ball of radius 2 has volume 32π/3, while the cube of side length 6 has volume 216.",
+            "The ratio 216 ÷ (32π/3) = 81 ÷ (4π) is between 6 and 7. Seven have too much volume, while six use less than the cube has.",
+            "Because reshaping is allowed, six can be formed into equal-volume layers and stacked inside the cube. The maximum is six."
+          ],
+          "check": "If the balls had to remain spherical, would the volume comparison alone exhibit a packing?"
+        },
+        "zh-Hans": {
+          "title": "比较改形前后保持不变的体积",
+          "steps": [
+            "黏土可以变形，但体积不变。半径为2的一团黏土体积为 32π/3；边长为6的正方体体积为216。",
+            "体积比为 216 ÷ (32π/3) = 81 ÷ (4π)，在6与7之间。七团的体积过大，六团的体积小于正方体体积。",
+            "因为可以改变形状，六团可分别压成等体积的平层并叠在正方体内。因此最多放6团。"
+          ],
+          "check": "如果黏土必须保持球形，只比较体积能否说明实际怎样放进去？"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "B",
+      "result": "15/4",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/4",
+      "versions": {
+        "ko": {
+          "title": "속력이 다른 두 구간의 시간을 따로 더하기",
+          "steps": [
+            "A 경로의 시간은 6 ÷ 30 = 1/5시간이야.",
+            "B 경로에서는 일반 구간 9/2마일을 시속 40마일로, 어린이 보호 구간 1/2마일을 시속 20마일로 가. 시간의 합은 9/80 + 1/40 = 11/80시간이야.",
+            "차이는 1/5 − 11/80 = 1/16시간이야. 분으로 바꾸면 60 ÷ 16 = 15/4분이야."
+          ],
+          "check": "B 경로 전체의 거리를 한 속력으로 나누면 왜 두 구간의 시간을 정확히 얻을 수 없을까?"
+        },
+        "en": {
+          "title": "Add travel times for the two speed zones separately",
+          "steps": [
+            "Route A takes 6 ÷ 30 = 1/5 hour.",
+            "Route B has 9/2 miles at 40 mph and 1/2 mile at 20 mph. Their times add to 9/80 + 1/40 = 11/80 hour.",
+            "The difference is 1/5 − 11/80 = 1/16 hour. Multiplying by 60 gives 15/4 minutes."
+          ],
+          "check": "Why would dividing the entire distance of Route B by 40 give a different time?"
+        },
+        "zh-Hans": {
+          "title": "分开计算不同速度的路段，再求时间差",
+          "steps": [
+            "A 路线用时 6 ÷ 30 = 1/5 小时。",
+            "B 路线中，9/2 英里以每小时40英里行驶，1/2 英里以每小时20英里行驶。总时间为 9/80 + 1/40 = 11/80 小时。",
+            "时间差为 1/5 − 11/80 = 1/16 小时。乘以60，得到 15/4 分钟。"
+          ],
+          "check": "如果用 B 路线总路程除以40，为什么会得到不同的时间？"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "E",
+      "result": "9",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/5",
+      "versions": {
+        "ko": {
+          "title": "소수의 일의 자리 후보를 배수 판정법으로 좁히기",
+          "steps": [
+            "이 수는 5보다 큰 소수여야 하므로 일의 자리가 짝수이거나 5일 수 없어. 남는 후보는 1, 3, 7, 9야.",
+            "일의 자리가 1이나 7이면 자리 숫자의 합이 각각 6, 12라서 3의 배수야. 일의 자리가 3이면 자리 숫자를 번갈아 더하고 뺀 값이 2 − 0 + 2 − 1 + 0 − 3 = 0이어서 11의 배수야.",
+            "문제에서 가능한 숫자가 하나라고 했으므로 남은 후보 9가 답이야."
+          ],
+          "check": "문제에서 유일하다고 알려 주지 않았다면 마지막 후보에 대해 어떤 확인이 더 필요할까?"
+        },
+        "en": {
+          "title": "Filter the possible units digits using divisibility tests",
+          "steps": [
+            "A prime larger than 5 cannot end in an even digit or in 5. This leaves 1, 3, 7 and 9.",
+            "Ending in 1 or 7 gives digit sums 6 or 12, so those numbers are divisible by 3. Ending in 3 gives alternating digit sum 2 − 0 + 2 − 1 + 0 − 3 = 0, so that number is divisible by 11.",
+            "The problem guarantees one digit works. The only remaining candidate is 9."
+          ],
+          "check": "Without the uniqueness statement, what else would you need to check about the remaining candidate?"
+        },
+        "zh-Hans": {
+          "title": "用整除判别缩小个位数字的范围",
+          "steps": [
+            "大于5的质数不能以偶数数字或5结尾，所以只需考虑1、3、7、9。",
+            "个位为1或7时，各位数字和为6或12，因此能被3整除。个位为3时，各位数字交错加减得到 2 − 0 + 2 − 1 + 0 − 3 = 0，所以能被11整除。",
+            "题目保证只有一个数字可行，最后剩下的9就是答案。"
+          ],
+          "check": "如果题目没有保证解唯一，还要怎样检验最后剩下的候选数字？"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "B",
+      "result": "8",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/6",
+      "versions": {
+        "ko": {
+          "title": "전봇대 사이 간격과 한 번 이동한 거리 구하기",
+          "steps": [
+            "첫째 전봇대부터 41번째까지는 간격이 40개야. 모두 같으므로 한 간격은 5280 ÷ 40 = 132피트야.",
+            "에뮤의 한 걸음은 132 ÷ 44 = 3피트, 타조의 한 번 뛰기는 132 ÷ 12 = 11피트야.",
+            "차이는 11 − 3 = 8피트야."
+          ],
+          "check": "첫째 전봇대에서 둘째 전봇대까지의 간격을 생각하면 40이라는 수를 어떻게 확인할 수 있을까?"
+        },
+        "en": {
+          "title": "Find the spacing between poles and the distance of one stride or leap",
+          "steps": [
+            "There are 40 gaps from the first pole to the 41st. They are equal, so a gap is 5280 ÷ 40 = 132 feet.",
+            "An emu stride covers 132 ÷ 44 = 3 feet. An ostrich leap covers 132 ÷ 12 = 11 feet.",
+            "The leap is 11 − 3 = 8 feet longer."
+          ],
+          "check": "Use the first and second poles to explain how the number of gaps is counted."
+        },
+        "zh-Hans": {
+          "title": "求相邻电线杆的距离，再求一步或一跳的长度",
+          "steps": [
+            "第1根到第41根电线杆之间有40段相等的间隔。每段为 5280 ÷ 40 = 132 英尺。",
+            "鸸鹋每步长 132 ÷ 44 = 3 英尺，鸵鸟每跳长 132 ÷ 12 = 11 英尺。",
+            "因此鸵鸟一跳比鸸鹋一步长 11 − 3 = 8 英尺。"
+          ],
+          "check": "用第1根到第2根之间的情况说明，为什么要数40段间隔？"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "D",
+      "result": "170°",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/7",
+      "versions": {
+        "ko": {
+          "title": "D에서 각을 구하고 이등변삼각형의 밑각 이용하기",
+          "steps": [
+            "정사각형에서 ∠FDC = 90°야. E와 F는 직선 CD의 서로 반대쪽에 있고 ∠CDE = 110°이므로 나머지 각 ∠EDF는 360° − 90° − 110° = 160°야.",
+            "DE = DF이므로 삼각형 EDF의 두 밑각은 같아. ∠DFE는 (180° − 160°) ÷ 2 = 10°야.",
+            "F에서 FA와 FD는 서로 반대 방향이므로 ∠AFE = 180° − 10° = 170°야."
+          ],
+          "check": "이등변삼각형의 두 밑각과 그 바깥각 ∠AFE를 그림에서 가리켜 봐."
+        },
+        "en": {
+          "title": "Find the angle at D and use the equal base angles",
+          "steps": [
+            "In the square, ∠FDC = 90°. Since E and F are on opposite sides of CD and ∠CDE = 110°, the remaining angle ∠EDF is 360° − 90° − 110° = 160°.",
+            "As DE = DF, triangle EDF is isosceles. Its base angle ∠DFE is (180° − 160°) ÷ 2 = 10°.",
+            "At F, rays FA and FD are opposite, so ∠AFE = 180° − 10° = 170°."
+          ],
+          "check": "Point out both base angles and the exterior angle ∠AFE on the diagram."
+        },
+        "zh-Hans": {
+          "title": "先求 D 处的角，再用等腰三角形的底角",
+          "steps": [
+            "在正方形中，∠FDC = 90°。E 和 F 在直线 CD 的两侧，且 ∠CDE = 110°，所以余下的角 ∠EDF 为 360° − 90° − 110° = 160°。",
+            "由于 DE = DF，三角形 EDF 是等腰三角形。底角 ∠DFE = (180° − 160°) ÷ 2 = 10°。",
+            "在 F 处，射线 FA 和 FD 方向相反，所以 ∠AFE = 180° − 10° = 170°。"
+          ],
+          "check": "在图上指出两个底角和外角 ∠AFE。"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "B",
+      "result": "1",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/8",
+      "versions": {
+        "ko": {
+          "title": "두 자리 수의 뜻을 식으로 쓰고 9의 배수 조건 확인하기",
+          "steps": [
+            "십의 자리 숫자를 a, 일의 자리 숫자를 b라 하면 원래 수는 10a + b야. 조건은 10a + b = a + b²이므로 9a = b(b − 1)이야.",
+            "b와 b − 1은 연속한 정수라 둘 다 3의 배수일 수 없어. 곱이 9의 배수이려면 둘 중 하나가 9의 배수여야 해.",
+            "b는 0부터 9까지라 가능한 값은 0, 1, 9야. 0과 1은 a = 0이 되어 두 자리 수가 아니고, 9는 a = 8이 되어 89를 만들므로 가능한 수는 하나야."
+          ],
+          "check": "89를 자리 숫자의 합 조건에 직접 대입해 확인해 봐."
+        },
+        "en": {
+          "title": "Write the two-digit number algebraically and use divisibility by nine",
+          "steps": [
+            "Let a be the tens digit and b the units digit. The condition is 10a + b = a + b², or 9a = b(b − 1).",
+            "The consecutive integers b and b − 1 cannot both be multiples of 3. For their product to be divisible by 9, one of them must be divisible by 9.",
+            "In the digit range, b can only be 0, 1 or 9. The first two give a = 0, which is not a two-digit number. The last gives a = 8 and the single number 89."
+          ],
+          "check": "Check 89 directly in the original digit condition."
+        },
+        "zh-Hans": {
+          "title": "列出两位数的式子，再用9的整除条件",
+          "steps": [
+            "设十位数字为 a，个位数字为 b。条件为 10a + b = a + b²，即 9a = b(b − 1)。",
+            "b 与 b − 1 是连续整数，不会同时被3整除。积要被9整除，其中一个因数必须能被9整除。",
+            "个位数字范围内，b 只能取0、1、9。前两种给出 a = 0，原数不是两位数；最后一种给出 a = 8，得到唯一的89。"
+          ],
+          "check": "将89代回原来的数字条件验证。"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "E",
+      "result": "5/8",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/9",
+      "versions": {
+        "ko": {
+          "title": "같은 홀짝 두 경우의 확률 더하기",
+          "steps": [
+            "홀수가 나올 확률을 p라 하면 짝수가 나올 확률은 3p야. 따라서 p + 3p = 1에서 각각 1/4와 3/4를 얻어.",
+            "두 눈의 합이 짝수이려면 둘 다 홀수이거나 둘 다 짝수여야 해. 두 번의 결과는 독립이므로 해당 확률은 각각 (1/4)²과 (3/4)²이야.",
+            "서로 겹치지 않는 두 확률의 합은 1/16 + 9/16 = 5/8이야."
+          ],
+          "check": "한 번은 홀수, 한 번은 짝수라면 합의 홀짝은 어떻게 될까?"
+        },
+        "en": {
+          "title": "Add the two cases in which the parities agree",
+          "steps": [
+            "Let an odd result have probability p. An even result has probability 3p, so p + 3p = 1 gives odd and even probabilities 1/4 and 3/4.",
+            "The sum is even if both rolls are odd or both are even. Independence gives probabilities (1/4)² and (3/4)².",
+            "The two disjoint probabilities sum to 1/16 + 9/16 = 5/8."
+          ],
+          "check": "What is the parity of the sum if one roll is odd and the other is even?"
+        },
+        "zh-Hans": {
+          "title": "把两次奇偶性相同的两种概率相加",
+          "steps": [
+            "设掷出奇数的概率为 p，则掷出偶数的概率为 3p。由 p + 3p = 1 得奇数与偶数的概率分别为 1/4、3/4。",
+            "两个数同为奇数或同为偶数时，和为偶数。两次投掷独立，所以两个情况的概率分别是 (1/4)² 与 (3/4)²。",
+            "两个情况不相交，概率之和为 1/16 + 9/16 = 5/8。"
+          ],
+          "check": "若两次恰好一奇一偶，和的奇偶性如何？"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "B",
+      "result": "−13.5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/10",
+      "versions": {
+        "ko": {
+          "title": "교사와 학생을 뽑을 때 평균의 가중치 비교하기",
+          "steps": [
+            "교사를 뽑으면 다섯 반이 모두 같은 확률로 선택돼. 따라서 t = 100 ÷ 5 = 20이야.",
+            "학생을 뽑으면 반에 학생이 k명 있을 때 그 반이 선택될 확률은 k ÷ 100이고, 적는 값도 k야. 그 반이 s에 보태는 값은 k² ÷ 100이야.",
+            "s = (50² + 20² + 20² + 5² + 5²) ÷ 100 = 33.5이므로 t − s = −13.5야."
+          ],
+          "check": "학생이 50명인 반을 고를 확률은 교사를 뽑을 때와 학생을 뽑을 때 각각 얼마야?"
+        },
+        "en": {
+          "title": "Compare the weights when choosing a teacher and a student",
+          "steps": [
+            "Choosing a teacher makes each of the five classes equally likely. Therefore t = 100 ÷ 5 = 20.",
+            "Choosing a student selects a class of size k with probability k ÷ 100 and records the value k. That class contributes k² ÷ 100 to s.",
+            "Thus s = (50² + 20² + 20² + 5² + 5²) ÷ 100 = 33.5, and t − s = −13.5."
+          ],
+          "check": "How likely is the class of size 50 under each selection method?"
+        },
+        "zh-Hans": {
+          "title": "比较随机抽教师与随机抽学生时的权重",
+          "steps": [
+            "随机抽一位教师，五个班被选中的概率相等，所以 t = 100 ÷ 5 = 20。",
+            "随机抽学生时，人数为 k 的班被选中的概率为 k ÷ 100，记录的值也是 k。因此该班对 s 的贡献为 k² ÷ 100。",
+            "所以 s = (50² + 20² + 20² + 5² + 5²) ÷ 100 = 33.5，从而 t − s = −13.5。"
+          ],
+          "check": "两种抽样方式下，选中50人班的概率分别是多少？"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "A",
+      "result": "70",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/11",
+      "versions": {
+        "ko": {
+          "title": "같은 방향과 반대 방향의 상대 속력으로 배의 길이 구하기",
+          "steps": [
+            "에밀리가 한 걸음 걷는 동안 배가 걸음 길이 단위로 r만큼 이동한다고 하자. 같은 방향으로 210걸음 갈 때 배에 대한 이동 거리는 210(1 − r)이야.",
+            "반대 방향으로 42걸음 갈 때는 서로 가까워지는 거리가 42(1 + r)이야. 두 거리는 모두 배의 길이여서 210(1 − r) = 42(1 + r)이야.",
+            "정리하면 5 − 5r = 1 + r에서 r = 2/3이고, 배의 길이는 210 × (1/3) = 70걸음 길이야."
+          ],
+          "check": "배가 움직이지 않는다면 두 방향에서 센 걸음 수에 어떤 관계가 있을까?"
+        },
+        "en": {
+          "title": "Use relative speed in the two walking directions",
+          "steps": [
+            "Let r be the ship’s distance in units of one step during the time Emily takes a step. In the same direction, 210 steps cover a relative distance of 210(1 − r).",
+            "In the opposite direction, 42 steps cover a relative distance of 42(1 + r). Each relative distance equals the ship’s length, so 210(1 − r) = 42(1 + r).",
+            "Simplifying gives 5 − 5r = 1 + r, hence r = 2/3. The ship’s length is 210 × (1/3) = 70 step lengths."
+          ],
+          "check": "How would the two step counts compare if the ship were stationary?"
+        },
+        "zh-Hans": {
+          "title": "用同向与反向行走时的相对速度求船长",
+          "steps": [
+            "设 Emily 走一步的时间内，船移动的距离为 r 个步长。同向行走210步时，相对于船移动了 210(1 − r) 个步长。",
+            "反向走42步时，相对于船移动了 42(1 + r) 个步长。两段相对距离都等于船长，所以 210(1 − r) = 42(1 + r)。",
+            "化简得 5 − 5r = 1 + r，故 r = 2/3，船长为 210 × (1/3) = 70 个步长。"
+          ],
+          "check": "如果船不动，两个方向数出的步数会有什么关系？"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "D",
+      "result": "3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/12",
+      "versions": {
+        "ko": {
+          "title": "9를 −1로 바꿔 자리 숫자를 번갈아 더하고 빼기",
+          "steps": [
+            "9를 5로 나누었을 때 나머지는 4이므로, 나머지를 구할 때 9 대신 −1을 넣을 수 있어. 오른쪽부터 세어 지수가 짝수인 자리는 더하고 홀수인 자리는 빼면 돼.",
+            "0이 아닌 숫자는 오른쪽에서 지수 0, 1, 6, 9, 10 자리에 놓여. 따라서 2 − 5 + 6 − 7 + 2 = −2가 나와.",
+            "−2와 3의 차는 5이므로 N을 5로 나눈 나머지는 3이야."
+          ],
+          "check": "오른쪽 끝 자리부터 시작해 부호를 번갈아 붙여 봐."
+        },
+        "en": {
+          "title": "Replace nine by minus one to take an alternating digit sum",
+          "steps": [
+            "Since 9 leaves the same remainder modulo 5 as −1, the powers of 9 can be replaced by alternating signs, starting with plus at the units place.",
+            "The nonzero digits occupy powers 0, 1, 6, 9 and 10 from the right. Their alternating sum is 2 − 5 + 6 − 7 + 2 = −2.",
+            "The values −2 and 3 differ by 5, so the requested remainder is 3."
+          ],
+          "check": "Label each digit with its sign, starting from the right."
+        },
+        "zh-Hans": {
+          "title": "用 −1 替代9，交替加减各位数字",
+          "steps": [
+            "9与 −1 除以5同余，所以9的各次幂可用正负交替的符号替换，从最低位的正号开始。",
+            "非零数字自右向左位于幂次0、1、6、9、10处。交替和为 2 − 5 + 6 − 7 + 2 = −2。",
+            "−2 与3相差5，所以 N 除以5的余数为3。"
+          ],
+          "check": "从最右一位开始，依次标出每位数字前的符号。"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "D",
+      "result": "5/16",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/13",
+      "versions": {
+        "ko": {
+          "title": "두 색이 나뉘는 개수부터 정해 확률 구하기",
+          "steps": [
+            "다른 다섯 공의 절반보다 많은 공이 다른 색이려면, 각 공에서 보아 다른 색이 적어도 세 개여야 해. 한 색만 나오면 조건을 만족하지 못해.",
+            "검은 공에서 보면 흰 공이 적어도 세 개, 흰 공에서 보면 검은 공이 적어도 세 개여야 해. 공이 여섯 개이므로 세 개씩 나뉘는 경우만 가능해.",
+            "검은 공 세 개를 고르는 방법은 20가지이고, 여섯 공의 색칠은 모두 2⁶ = 64가지로 같은 확률이야. 따라서 확률은 20/64 = 5/16이야."
+          ],
+          "check": "검은 공이 네 개라면 어느 색의 공이 조건을 만족하지 못할까?"
+        },
+        "en": {
+          "title": "Determine the colour counts before calculating the probability",
+          "steps": [
+            "More than half of five other balls means at least three must have the opposite colour. A one-colour outcome cannot work.",
+            "Each black ball requires at least three white balls, and each white ball requires at least three black balls. With six balls, the counts must be three and three.",
+            "There are 20 ways to choose the three black balls out of 2⁶ = 64 equally likely colourings. The probability is 20/64 = 5/16."
+          ],
+          "check": "If four balls are black, which colour fails to see enough balls of the opposite colour?"
+        },
+        "zh-Hans": {
+          "title": "先确定两种颜色的个数，再算概率",
+          "steps": [
+            "另外五个球中，异色球要超过一半，也就是至少三个。只有一种颜色时不满足条件。",
+            "每个黑球要求至少三个白球，每个白球要求至少三个黑球。六个球只能黑白各三个。",
+            "选三个黑球有20种方法，而六个球共有 2⁶ = 64 种等可能涂色。因此概率为 20/64 = 5/16。"
+          ],
+          "check": "若有四个黑球，哪种颜色的球看到的异色球不足三个？"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "D",
+      "result": "5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/14",
+      "versions": {
+        "ko": {
+          "title": "포물선에서 절댓값 합이 3 또는 5가 되는 점 세기",
+          "steps": [
+            "첫 식은 y = 3 − x²/3이고, 둘째 식은 |x| + |y| = 3 또는 5야. 두 조건은 x의 부호를 바꿔도 같으므로 x ≥ 0부터 살펴보자.",
+            "0 ≤ x ≤ 3에서는 y ≥ 0이고 x + |y| = 3 + x − x²/3이야. 값이 3이 되는 것은 x = 0, 3이야. 꼭짓점 x = 3/2에서의 최댓값이 15/4라 이 구간에서 5가 되는 곳은 없어.",
+            "x ≥ 3에서는 y ≤ 0이고 x + |y| = x + x²/3 − 3이야. x = 3에서 3이고 이후 계속 커져서 5가 되는 x가 하나 있어.",
+            "x = 0은 그대로 한 점이고, 두 양의 x는 각각 음의 x를 하나씩 더 만들어. y는 x마다 하나로 정해지므로 전체는 1 + 2 + 2 = 5쌍이야."
+          ],
+          "check": "x = 3을 두 구간에서 모두 만나는 이유와 한 번만 세야 하는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Count where the parabola meets the two absolute-value boundaries",
+          "steps": [
+            "The first equation gives y = 3 − x²/3. The second gives |x| + |y| = 3 or 5. Both are symmetric under x changing sign, so start with x ≥ 0.",
+            "For 0 ≤ x ≤ 3, we have y ≥ 0 and x + |y| = 3 + x − x²/3. It equals 3 at x = 0 and x = 3. Its maximum, at x = 3/2, is 15/4, so it never reaches 5 here.",
+            "For x ≥ 3, we have y ≤ 0 and x + |y| = x + x²/3 − 3. This is 3 at x = 3 and then strictly increases, crossing 5 exactly once.",
+            "The value x = 0 gives one point and each of the two positive x-values gives a mirrored negative one. Each x determines one y, so there are 1 + 2 + 2 = 5 pairs."
+          ],
+          "check": "Why is x = 3 found in both intervals but counted only once?"
+        },
+        "zh-Hans": {
+          "title": "数出抛物线上绝对值之和为3或5的点",
+          "steps": [
+            "第一式给出 y = 3 − x²/3，第二式给出 |x| + |y| = 3 或5。两式都关于 y 轴对称，先看 x ≥ 0。",
+            "当 0 ≤ x ≤ 3 时，y ≥ 0，故 x + |y| = 3 + x − x²/3。在 x = 0、3 时等于3；在 x = 3/2 时取得最大值 15/4，所以这一段没有等于5的点。",
+            "当 x ≥ 3 时，y ≤ 0，故 x + |y| = x + x²/3 − 3。它在 x = 3 时等于3，此后严格递增，恰有一次达到5。",
+            "x = 0 给出一个点，两个正 x 值各有一个对称的负 x 值。每个 x 唯一决定 y，共有 1 + 2 + 2 = 5 对。"
+          ],
+          "check": "为什么两段中都出现 x = 3，但只计一次？"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "C",
+      "result": "26π",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/15",
+      "versions": {
+        "ko": {
+          "title": "두 접점의 직각으로 외접원의 지름 찾기",
+          "steps": [
+            "접하는 원의 중심을 O라 하자. 접점으로 향하는 반지름은 접선에 수직이므로 ∠ABO와 ∠ACO는 모두 90°야.",
+            "따라서 B와 C는 모두 AO를 지름으로 하는 원 위에 있어. 이 원이 A, B, C를 지나는 원이야.",
+            "직각삼각형 ABO에서 AO² = (3√6)² + (5√2)² = 104야. 구하는 원의 반지름 제곱은 AO² ÷ 4 = 26이므로 넓이는 26π야."
+          ],
+          "check": "접하는 원과 A, B, C를 지나는 원의 중심이 어떻게 다른지 그림에 표시해 봐."
+        },
+        "en": {
+          "title": "Use the right angles at tangency to find the circumcircle’s diameter",
+          "steps": [
+            "Let O be the centre of the tangent circle. Its radii to the contact points are perpendicular to the tangent lines, so ∠ABO and ∠ACO are both 90°.",
+            "Therefore B and C lie on the circle with diameter AO. This is the circle through A, B and C.",
+            "In right triangle ABO, AO² = (3√6)² + (5√2)² = 104. The desired radius squared is AO² ÷ 4 = 26, giving area 26π."
+          ],
+          "check": "Mark the centres of the tangent circle and of the circle through A, B and C on a sketch."
+        },
+        "zh-Hans": {
+          "title": "利用两个切点处的直角找出外接圆的直径",
+          "steps": [
+            "设与两直线相切的圆的圆心为 O。切点处的半径垂直于切线，所以 ∠ABO 与 ∠ACO 都是90°。",
+            "因此 B、C 都在以 AO 为直径的圆上。这个圆也经过 A，所以它就是所求圆。",
+            "在直角三角形 ABO 中，AO² = (3√6)² + (5√2)² = 104。所求圆半径的平方为 AO² ÷ 4 = 26，所以面积为 26π。"
+          ],
+          "check": "在图上分别标出相切的圆与经过 A、B、C 的圆的圆心。"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "D",
+      "result": "(1/2, 0)",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/16",
+      "versions": {
+        "ko": {
+          "title": "입력을 1에서 빼면 함수값의 부호가 바뀌는지 확인하기",
+          "steps": [
+            "f(1 − x)의 식에 1 − (1 − x) = x를 대입하면, f(x)에서 더하고 빼던 두 절댓값 항이 서로 바뀌어.",
+            "따라서 f(1 − x) = −f(x)야. 그래프 위의 점 (x, f(x))에 대해 (1 − x, −f(x))도 그래프 위의 점이야.",
+            "두 점의 중점은 항상 (1/2, 0)이므로 그래프는 이 점을 중심으로 점대칭이야."
+          ],
+          "check": "바닥 함수에서 x가 정수일 때도 두 항을 맞바꾸는 논리가 그대로 성립하는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Check what happens to the function value under x replaced by one minus x",
+          "steps": [
+            "In the formula for f(1 − x), the second argument is 1 − (1 − x) = x. The two absolute-value terms exchange places.",
+            "Thus f(1 − x) = −f(x). For every point (x, f(x)) on the graph, the point (1 − x, −f(x)) is also on the graph.",
+            "The midpoint of the two points is always (1/2, 0), so that point is the centre of symmetry."
+          ],
+          "check": "Why does the interchange of the two floor expressions also work when x is an integer?"
+        },
+        "zh-Hans": {
+          "title": "把 x 换成 1 − x，检查函数值如何变化",
+          "steps": [
+            "在 f(1 − x) 的式子中，第二个取整式的自变量变为 1 − (1 − x) = x。因此两个绝对值项交换了位置。",
+            "所以 f(1 − x) = −f(x)。图像上有点 (x, f(x)) 时，也必有点 (1 − x, −f(x))。",
+            "这两点的中点始终是 (1/2, 0)，所以该点是对称中心。"
+          ],
+          "check": "为什么 x 为整数时，交换这两个向下取整式的推理也成立？"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "D",
+      "result": "17",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/17",
+      "versions": {
+        "ko": {
+          "title": "정육각형의 중점과 평면 위 높이의 비 이용하기",
+          "steps": [
+            "AC의 중점을 M이라 하자. 평평한 패널에서 M 바로 위의 점은 A와 C 위의 점을 잇는 선분의 중점이므로 높이는 (12 + 10) ÷ 2 = 11 m야.",
+            "정육각형의 한 변을 a라 하면 이등변삼각형 ABC의 꼭짓각은 120°야. 각을 반으로 나누는 BM의 길이는 a cos 60° = a/2이야. B와 E는 마주 보는 꼭짓점이라 BE = 2a이고 M은 BE 위에 있어.",
+            "B에서 M까지 높이가 9 m에서 11 m로 2 m 늘어. BE는 BM의 네 배이고 같은 직선 위에서 패널의 높이는 일정하게 변하므로 E의 높이는 9 + 4 × 2 = 17 m야."
+          ],
+          "check": "패널이 휘어 있다면 중점의 높이를 같은 방법으로 구할 수 있을까?"
+        },
+        "en": {
+          "title": "Use a midpoint and the linear change in height on a plane",
+          "steps": [
+            "Let M be the midpoint of AC. On the flat panel, the point above M is halfway between the tops of the pillars at A and C, so its height is (12 + 10) ÷ 2 = 11 metres.",
+            "If the hexagon has side a, the vertex angle of isosceles triangle ABC is 120°. Its bisector BM has length a cos 60° = a/2. Opposite vertices B and E are 2a apart, and M lies on BE.",
+            "The height rises from 9 to 11 metres along BM. BE is four times BM, and the height varies linearly along that line. Thus the height at E is 9 + 4 × 2 = 17 metres."
+          ],
+          "check": "Would the same midpoint argument apply to a curved panel?"
+        },
+        "zh-Hans": {
+          "title": "利用中点与平面上高度的变化比例",
+          "steps": [
+            "设 M 为 AC 的中点。面板是平的，M 正上方在 A、C 柱顶连线的中点，所以高度为 (12 + 10) ÷ 2 = 11 米。",
+            "设正六边形边长为 a。等腰三角形 ABC 的顶角为120°，平分顶角的 BM 长 a cos 60° = a/2。B、E 是相对的顶点，BE = 2a，且 M 在 BE 上。",
+            "从 B 到 M，高度由9米增到11米。BE 是 BM 的四倍，又因高度沿这条直线均匀变化，E 处高度为 9 + 4 × 2 = 17 米。"
+          ],
+          "check": "如果面板是弯曲的，还能这样求中点的高度吗？"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "C",
+      "result": "84",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/18",
+      "versions": {
+        "ko": {
+          "title": "대각선에 놓인 두 구역을 먼저 정하기",
+          "steps": [
+            "왼쪽 위 구역의 작물을 먼저 고르면 네 가지야. 그 구역과 오른쪽 아래 구역은 변을 공유하지 않아. 나머지 두 구역은 각각 이 두 구역과 변을 공유하되 서로는 공유하지 않아.",
+            "대각선 두 구역에 같은 작물을 심으면 나머지 각 구역은 그 작물과 변을 공유할 수 없는 한 종류만 피하면 돼. 이 경우는 4 × 3² = 36가지야.",
+            "대각선 두 구역의 작물이 다르면 피해야 할 작물도 두 종류로 달라져. 오른쪽 아래 작물이 세 가지이고 나머지 구역은 각각 두 가지라서 4 × 3 × 2² = 48가지야.",
+            "합은 36 + 48 = 84가지야."
+          ],
+          "check": "같은 작물끼리 변을 공유할 수 있다는 점이 어느 경우에 쓰였을까?"
+        },
+        "en": {
+          "title": "Choose the two diagonal sections first",
+          "steps": [
+            "There are four choices for the upper-left crop. That section and the lower-right one share no border. Each remaining section borders both of these, but the remaining sections do not border one another.",
+            "If the two diagonal crops agree, each remaining section need avoid only the one crop incompatible with it. This gives 4 × 3² = 36 plantings.",
+            "If the diagonal crops differ, their incompatible partners also differ. There are three choices for the lower-right crop, then two choices for each remaining section, giving 4 × 3 × 2² = 48.",
+            "Adding gives 36 + 48 = 84."
+          ],
+          "check": "Where does the argument use that two adjacent sections may grow the same crop?"
+        },
+        "zh-Hans": {
+          "title": "先决定对角线上两块地的作物",
+          "steps": [
+            "左上角有四种作物可选。左上与右下不共边，另两块分别与这两块共边，但彼此不共边。",
+            "若对角两块种同一种作物，每块剩下的地只须避开与其不相容的一种。共有 4 × 3² = 36 种种法。",
+            "若对角两块作物不同，它们各自不相容的作物也不同。右下有三种选择，其余两块各有两种，所以有 4 × 3 × 2² = 48 种。",
+            "两种情况合计 36 + 48 = 84 种。"
+          ],
+          "check": "哪一步用到了相邻两块可以栽种同一种作物？"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "A",
+      "result": "10",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/19",
+      "versions": {
+        "ko": {
+          "title": "안쪽과 바깥쪽에서 원판이 지나간 넓이 비교하기",
+          "steps": [
+            "안쪽에서는 변으로부터 2 이상 떨어진 가운데 정사각형의 내부를 원판이 지나가지 않아. 또 네 꼭짓점의 1 × 1 정사각형에서는 반지름 1인 사분원만 지나가. 따라서 A = s² − (s − 4)² − 4 + π = 8s − 20 + π야.",
+            "바깥쪽에서는 네 변 옆의 가로 s, 폭 2인 직사각형 네 개와, 꼭짓점마다 반지름 2인 사분원 네 개를 지나가. 넓이는 8s + 4π야.",
+            "바깥쪽 넓이가 2A이므로 8s + 4π = 2(8s − 20 + π)야. 풀면 s = 5 + π/4이므로 a + b + c = 10이야."
+          ],
+          "check": "안쪽 모서리의 사분원과 바깥쪽 모서리의 사분원은 왜 반지름이 다를까?"
+        },
+        "en": {
+          "title": "Compare the regions swept inside and outside the square",
+          "steps": [
+            "Inside, the disk misses the interior of the middle square of side s − 4. In each 1-by-1 corner square it sweeps only a quarter-circle of radius 1. Thus A = s² − (s − 4)² − 4 + π = 8s − 20 + π.",
+            "Outside, the disk sweeps four rectangles of length s and width 2, and four quarter-circles of radius 2 at the corners. That area is 8s + 4π.",
+            "Equating the outer area to 2A gives 8s + 4π = 2(8s − 20 + π). Hence s = 5 + π/4 and a + b + c = 10."
+          ],
+          "check": "Why are the radii of the inner and outer corner regions different?"
+        },
+        "zh-Hans": {
+          "title": "比较圆盘从内侧和外侧扫过的面积",
+          "steps": [
+            "在内侧，圆盘不会扫过边长 s − 4 的中间正方形的内部。四个角的 1 × 1 小正方形中，各只扫过半径为1的四分之一圆。因此 A = s² − (s − 4)² − 4 + π = 8s − 20 + π。",
+            "在外侧，圆盘扫过四个长 s、宽2的长方形，以及四个角处半径为2的四分之一圆，总面积为 8s + 4π。",
+            "外侧面积是 2A，所以 8s + 4π = 2(8s − 20 + π)。解得 s = 5 + π/4，故 a + b + c = 10。"
+          ],
+          "check": "为什么内侧和外侧的角部区域采用的圆弧半径不同？"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "B",
+      "result": "6",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/20",
+      "versions": {
+        "ko": {
+          "title": "두 판별식을 이용해 양의 정수쌍의 범위 줄이기",
+          "steps": [
+            "서로 다른 두 실근이 없으려면 두 판별식이 모두 0 이하여야 해. 즉 b² ≤ 4c이고 c² ≤ 4b야.",
+            "첫 부등식을 제곱한 다음 두 번째 부등식을 쓰면 b⁴ ≤ 16c² ≤ 64b야. b > 0이므로 b ≤ 4야. b와 c를 바꾸어도 조건이 같으므로 c ≤ 4야.",
+            "b = 1, 2이면 각각 c = 1, 2가 가능해. b = 3이면 c = 3만, b = 4이면 c = 4만 가능하므로 순서쌍은 여섯 개야."
+          ],
+          "check": "판별식이 0일 때를 포함하기 때문에 남는 순서쌍을 찾아봐."
+        },
+        "en": {
+          "title": "Use both discriminants to restrict the positive integer pairs",
+          "steps": [
+            "Neither equation has two distinct real roots exactly when both discriminants are nonpositive. This means b² ≤ 4c and c² ≤ 4b.",
+            "Squaring the first inequality and using the second gives b⁴ ≤ 16c² ≤ 64b. Since b is positive, b ≤ 4. By symmetry c ≤ 4 as well.",
+            "For each of b = 1 and b = 2, c can be 1 or 2. For b = 3, only c = 3 works. For b = 4, only c = 4 works. The total is six ordered pairs."
+          ],
+          "check": "Which pair is included because the discriminants may be zero?"
+        },
+        "zh-Hans": {
+          "title": "用两个判别式限制正整数数对的范围",
+          "steps": [
+            "两个方程都没有两个不同的实根，当且仅当两个判别式都不大于0，即 b² ≤ 4c 且 c² ≤ 4b。",
+            "平方第一个不等式，再用第二个不等式，得 b⁴ ≤ 16c² ≤ 64b。因 b 为正，故 b ≤ 4。由对称性，也有 c ≤ 4。",
+            "b 为1或2时，c 各可取1或2。b = 3 时只能取 c = 3，b = 4 时只能取 c = 4。所以共有六个有序数对。"
+          ],
+          "check": "哪个数对是因为允许判别式为0才被计入的？"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "E",
+      "result": "16",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/21",
+      "versions": {
+        "ko": {
+          "title": "공의 배치 수를 세고 공통 인수를 약분하기",
+          "steps": [
+            "공들을 구별하면 각 배치의 확률은 같아. 다섯 통이 모두 네 개씩 받는 배치 수는 20!을 (4!)⁵로 나눈 값이야.",
+            "세 개 받는 통과 다섯 개 받는 통을 순서 있게 고르는 방법은 5 × 4가지야. 통이 정해지면 배치 수는 20!을 3! × 5! × (4!)³으로 나눈 값이야.",
+            "따라서 p/q = 20 × (4!)² ÷ (3! × 5!) = 20 × 4 ÷ 5 = 16이야."
+          ],
+          "check": "세 개 받는 통과 다섯 개 받는 통의 선택을 순서 없이 세면 무엇을 놓칠까?"
+        },
+        "en": {
+          "title": "Count placements and cancel the common factors",
+          "steps": [
+            "Label the balls so that all assignments are equally likely. The count when all five bins receive four balls is 20! divided by (4!)⁵.",
+            "Choose in order the bin receiving three and the bin receiving five, in 5 × 4 ways. Once those two bins are fixed, the assignment count is 20! divided by 3! × 5! × (4!)³.",
+            "Thus p/q = 20 × (4!)² ÷ (3! × 5!) = 20 × 4 ÷ 5 = 16."
+          ],
+          "check": "What would be missed if the two exceptional bins were chosen without order?"
+        },
+        "zh-Hans": {
+          "title": "计数小球的分配方式，再约去公共因子",
+          "steps": [
+            "区分每个球后，各种分配等可能。五个箱各有四个球时，分配数为 20! 除以 (4!)⁵。",
+            "依次选出装三个球和装五个球的箱，共 5 × 4 种。箱确定后，分配数为 20! 除以 3! × 5! × (4!)³。",
+            "所以 p/q = 20 × (4!)² ÷ (3! × 5!) = 20 × 4 ÷ 5 = 16。"
+          ],
+          "check": "若不计顺序地选两个特殊箱，会少数些什么？"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "B",
+      "result": "(90 − 40√3)/11",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/22",
+      "versions": {
+        "ko": {
+          "title": "구의 중심이 이루는 정삼각형과 원뿔의 단면 연결하기",
+          "steps": [
+            "세 구는 밑면과 접하므로 중심의 높이는 모두 r이야. 세 중심은 한 변이 2r인 정삼각형을 이루고, 원뿔의 축은 그 정삼각형의 중심을 지나. 따라서 구의 중심에서 축까지의 거리는 2r/√3이야.",
+            "원뿔의 축과 구의 중심을 포함하는 단면에서 축으로부터의 거리를 u, 높이를 z라 두자. 원뿔의 옆선은 (5, 0)과 (0, 12)를 지나므로 12u + 5z = 60이야.",
+            "중심 (2r/√3, r)에서 옆선까지의 거리가 r이므로 60 − 12 × (2r/√3) − 5r = 13r이야. 여기서 13은 √(12² + 5²)야.",
+            "따라서 r = 60 ÷ (18 + 8√3)이고 분모를 유리화하면 (90 − 40√3)/11이야."
+          ],
+          "check": "정삼각형 한 변의 길이가 왜 r이 아니라 2r인지 설명해 봐."
+        },
+        "en": {
+          "title": "Connect the triangle of centres to an axial cross-section",
+          "steps": [
+            "The spheres touch the base, so their centres are at height r. The three centres form an equilateral triangle of side 2r. The cone’s axis meets its centre, so each sphere centre is 2r/√3 away from the axis.",
+            "In the cross-section through the axis and one sphere centre, use radial coordinate u and height z. The sloping side passes through (5, 0) and (0, 12), so its equation is 12u + 5z = 60.",
+            "The distance from the centre (2r/√3, r) to this line equals r, giving 60 − 12 × (2r/√3) − 5r = 13r, where 13 = √(12² + 5²).",
+            "Thus r = 60 ÷ (18 + 8√3). Rationalising gives (90 − 40√3)/11."
+          ],
+          "check": "Why is the side of the triangle of centres 2r?"
+        },
+        "zh-Hans": {
+          "title": "联系三个球心组成的等边三角形与圆锥的轴截面",
+          "steps": [
+            "三个球都与底面相切，所以球心高度都是 r。三个球心构成边长 2r 的等边三角形。圆锥轴经过这个等边三角形的中心，因此球心到轴的距离为 2r/√3。",
+            "在经过圆锥轴和一个球心的截面内，以 u 表示到轴的距离，z 表示高度。侧边经过 (5, 0) 与 (0, 12)，方程为 12u + 5z = 60。",
+            "球心 (2r/√3, r) 到侧边的距离等于 r，所以 60 − 12 × (2r/√3) − 5r = 13r，其中 13 = √(12² + 5²)。",
+            "因此 r = 60 ÷ (18 + 8√3)。分母有理化得 (90 − 40√3)/11。"
+          ],
+          "check": "为什么球心所成三角形的每条边长为 2r？"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "D",
+      "result": "10",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/23",
+      "versions": {
+        "ko": {
+          "title": "약수의 개수에서 시작해 12에 이르는 경로 찾기",
+          "steps": [
+            "약수의 개수를 d(n)이라 하자. n의 소인수 지수가 e₁, e₂, …라면 d(n) = (e₁ + 1)(e₂ + 1)⋯이야. n ≤ 50에서는 가능한 d(n)이 1, 2, 3, 4, 5, 6, 8, 9, 10이야.",
+            "처음 적용한 값 2d(n) 중 12는 그대로 12에 머물고, 18과 20은 다음에 12가 돼. 나머지 값 2, 4, 6, 8, 10, 16은 늦어도 네 번 더 적용하면 모두 8이 되어 머물러. 따라서 d(n)이 6, 9, 10인 경우만 세면 돼.",
+            "약수가 6개인 수는 서로 다른 소수 p, q에 대해 p²q 또는 p⁵야. 50 이하의 전자는 12, 18, 20, 28, 44, 45, 50이고 후자는 32야.",
+            "약수가 9개이면 p²q² 또는 p⁸이므로 36만 가능해. 약수가 10개이면 p⁴q 또는 p⁹이므로 48만 가능해. 합계는 7 + 1 + 1 + 1 = 10개야."
+          ],
+          "check": "12와 8이 각각 다음에도 같은 값이 되는지 직접 약수의 개수로 확인해 봐."
+        },
+        "en": {
+          "title": "Track which divisor counts reach the fixed value 12",
+          "steps": [
+            "Write d(n) for the divisor count. The prime exponents e₁, e₂, … give d(n) = (e₁ + 1)(e₂ + 1)⋯. Listing the exponent patterns for n ≤ 50 gives divisor counts 1, 2, 3, 4, 5, 6, 8, 9 and 10.",
+            "Among the first values 2d(n), the value 12 is fixed and 18 and 20 go to 12. The other values 2, 4, 6, 8, 10 and 16 reach the fixed value 8 in at most four further steps. So exactly the divisor counts 6, 9 and 10 work.",
+            "Six divisors means p²q or p⁵ for distinct primes p and q. Within the limit the first type gives 12, 18, 20, 28, 44, 45 and 50, and the second gives 32.",
+            "Nine divisors means p²q² or p⁸, giving only 36. Ten means p⁴q or p⁹, giving only 48. The total is 7 + 1 + 1 + 1 = 10."
+          ],
+          "check": "Check directly that 8 and 12 each map back to themselves."
+        },
+        "zh-Hans": {
+          "title": "追踪哪些因数个数会达到不动值12",
+          "steps": [
+            "设 d(n) 为正因数个数。若质因数的指数为 e₁、e₂、…，则 d(n) = (e₁ + 1)(e₂ + 1)⋯。列出 n ≤ 50 的指数组合，因数个数可为1、2、3、4、5、6、8、9、10。",
+            "第一次得到 2d(n)。其中12保持为12，18和20下一次变成12。其他值2、4、6、8、10、16至多再应用四次便固定在8。因此只需数因数个数为6、9、10的整数。",
+            "六个因数对应 p²q 或 p⁵，其中 p、q 是不同质数。前一种在范围内有12、18、20、28、44、45、50，后一种只有32。",
+            "九个因数对应 p²q² 或 p⁸，只有36符合。十个因数对应 p⁴q 或 p⁹，只有48符合。共 7 + 1 + 1 + 1 = 10 个。"
+          ],
+          "check": "直接数8和12的因数，验证它们各自保持不变。"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "E",
+      "result": "20",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/24",
+      "versions": {
+        "ko": {
+          "title": "아랫면과 세로 모서리의 표시로 윗면 결정하기",
+          "steps": [
+            "아랫면과 윗면에는 각각 1이 두 개야. 옆면 네 개의 표시를 합하면 8이고, 아랫면과 윗면의 1은 각각 한 번, 세로 모서리의 1은 각각 두 번 세어. 따라서 세로 모서리에도 1이 두 개야.",
+            "각 옆면에서 아래 표시와 양쪽 세로 표시를 알면 위 표시가 정해져. 아래가 1이면 양쪽 세로가 모두 1일 수 없고, 아래가 0이면 양쪽 세로가 모두 0일 수 없어.",
+            "아랫면에서 1과 0이 번갈아 나오면, 세로의 두 1이 이웃하는 네 선택은 모두 금지돼. 1 아래의 양쪽을 채우거나, 0 아래의 양쪽을 비우기 때문이야. 따라서 마주 보는 두 선택이 가능하고, 아랫면의 배치가 두 가지라 4개야.",
+            "아랫면의 두 1이 이웃하면 금지되는 세로 선택은 1인 두 아래 모서리의 양 끝을 각각 채우는 두 선택이야. 아래가 0인 두 모서리를 양쪽 모두 비우는 경우도 같은 두 선택이야. 여섯 선택에서 두 개를 빼면 네 개이고, 아랫면의 배치가 네 가지라 16개야.",
+            "따라서 전체는 4 + 16 = 20개야."
+          ],
+          "check": "각 옆면의 합으로 윗면의 표시를 정했을 때 윗면 합이 자동으로 2가 되는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Determine the top labels from the bottom and the vertical edges",
+          "steps": [
+            "The bottom and top faces each contain two ones. The four side-face sums total 8, counting a horizontal edge once and a vertical edge twice. Therefore the vertical edges also contain two ones.",
+            "On a side face, its bottom label and two vertical labels determine the top label. A bottom one cannot have two vertical ones beside it, and a bottom zero cannot have two vertical zeros beside it.",
+            "When the bottom labels alternate, all four adjacent pairs of vertical ones are forbidden: each either straddles a bottom one or leaves both ends of a bottom zero empty. The two opposite pairs work. With two alternating bottoms this gives four labelings.",
+            "When the bottom ones are adjacent, the forbidden vertical choices are the pairs at the ends of either bottom one. The conditions on the bottom zeros forbid exactly the same pairs. Four of the six vertical choices work, and there are four adjacent bottoms, giving 16 labelings.",
+            "The total is 4 + 16 = 20."
+          ],
+          "check": "Why does the top face automatically sum to 2 after the side faces determine its labels?"
+        },
+        "zh-Hans": {
+          "title": "用底面的标记与竖棱标记确定顶面",
+          "steps": [
+            "底面与顶面各有两个1。四个侧面的和合计为8，其中水平棱各计一次，竖棱各计两次。因此四条竖棱上也恰有两个1。",
+            "在每个侧面，底棱和两条竖棱的标记决定顶棱。若底棱为1，两条竖棱不能都为1；若底棱为0，两条竖棱不能都为0。",
+            "若底面0与1交替，竖棱相邻的四种选法都不行，因为会让某条底棱1两端都是1，或让某条底棱0两端都是0。竖棱相对的两种可行。底面交替方式有两种，共4种。",
+            "若底面两个1相邻，禁止的竖棱选法是把任一条底棱1的两端都标为1。两条底棱0的限制恰好排除同样两种。六种竖棱选法剩四种，底面相邻的排法也有四种，共16种。",
+            "因此共有 4 + 16 = 20 种。"
+          ],
+          "check": "顶棱由侧面确定后，为什么顶面的标记之和一定是2？"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "A",
+      "result": "5/16",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2021C/problem/25",
+      "versions": {
+        "ko": {
+          "title": "두 근과 포물선의 최솟값을 비교해 근의 합 최대화하기",
+          "steps": [
+            "p(x) = (x − h)² + k라 하자. p(p(x)) = 0의 해가 세 개이려면 p의 서로 다른 두 실근을 출력값으로 했을 때 한 높이에서는 교점이 하나, 다른 높이에서는 두 개여야 해. 따라서 작은 근이 꼭짓점의 높이 k야.",
+            "p(k) = 0이므로 (k − h)² = −k야. u = √(−k)라 두면 h = −u² ± u ≤ −u² + u = 1/4 − (u − 1/2)² ≤ 1/4야.",
+            "근의 합은 2h이므로 최댓값은 h = 1/4, u = 1/2일 때 얻어. 이때 k = −1/4이고 두 근은 −1/4과 3/4이야. 작은 근은 꼭짓점 높이이고 큰 근은 그보다 높아서 실제로 합성식의 해가 세 개야.",
+            "따라서 p(1) = (1 + 1/4)(1 − 3/4) = 5/16이야."
+          ],
+          "check": "큰 근을 꼭짓점 높이로 놓으면 합성식이 실근을 세 개 가질 수 없는 이유는 무엇일까?"
+        },
+        "en": {
+          "title": "Compare the roots with the vertex height to maximise their sum",
+          "steps": [
+            "Write p(x) = (x − h)² + k. To obtain three real solutions of p(p(x)) = 0, the two distinct real roots of p must be output levels having one and two preimages, respectively. Thus the smaller root equals the minimum value k.",
+            "Since p(k) = 0, we have (k − h)² = −k. Put u = √(−k). Then h = −u² ± u ≤ −u² + u = 1/4 − (u − 1/2)² ≤ 1/4.",
+            "The root sum is 2h. The maximum is attained at h = 1/4 and u = 1/2, giving roots −1/4 and 3/4. The smaller root is the vertex height and the larger is above it, so the composition indeed has three real roots.",
+            "It follows that p(1) = (1 + 1/4)(1 − 3/4) = 5/16."
+          ],
+          "check": "Why would placing the larger root at the vertex height fail to give three real solutions?"
+        },
+        "zh-Hans": {
+          "title": "比较根与抛物线的最小值，求根之和的最大值",
+          "steps": [
+            "写成 p(x) = (x − h)² + k。要使 p(p(x)) = 0 恰有三个实数解，p 的两个不同实根需要分别作为有一个原像和有两个原像的函数值。所以较小的根等于最小值 k。",
+            "由 p(k) = 0 得 (k − h)² = −k。令 u = √(−k)，则 h = −u² ± u ≤ −u² + u = 1/4 − (u − 1/2)² ≤ 1/4。",
+            "两根之和是 2h。h = 1/4、u = 1/2 时取最大值，根为 −1/4 与 3/4。较小根是顶点的高度，较大根在其上方，复合方程确有三个实数解。",
+            "所以 p(1) = (1 + 1/4)(1 − 3/4) = 5/16。"
+          ],
+          "check": "如果较大的根等于顶点的高度，为什么不会得到三个实数解？"
+        }
+      }
+    }
+  ]
+}

@@ -13,7 +13,7 @@ const type = window.HSE_CURRICULUM.semesters.find(x => x.id === "5-2")?.units.fi
 assert(type, "source type exists in dice-arrangement subunit");
 assert.equal(type.reviewLocked, false, "source is unlocked after screen and A4 review");
 assert.equal(type.generationMode, "fixed-verified-pool");
-assert.equal(type.verifiedVariantCount, 1);
+assert.equal(type.verifiedVariantCount, 3);
 assert.equal(window.HSE_GENERATORS.generatorKey(type), source.definition.generatorKey, "verified source uses its dedicated generator");
 const model = source.verifyModel();
 assert.deepEqual(model.reverseSteps.map(x => x.value), [5, 3, 4, 4]);
@@ -37,8 +37,9 @@ assert.doesNotMatch(generated.solution, /source52-p55m1-contact-labels/, "hidden
 assert.match(generated.solution, /맞닿은 면은 그림 안쪽에 가려져 있습니다/);
 const runtimeQuestion = window.HSE_GENERATORS.generate(type, 2, 0, 51, 0);
 assert.equal(runtimeQuestion.answer, "4", "unlocked runtime generates the verified source question");
-assert.equal(window.HSE_GENERATORS.generate(type, 2, 0, 51, 1), null, "unverified variant remains unavailable");
+assert.equal(window.HSE_GENERATORS.generate(type, 2, 0, 51, 3), null, "unverified variant remains unavailable");
 const review = JSON.parse(fs.readFileSync(path.join(__dirname, "source-inventory/5-2-u5-readiness-review.json"), "utf8")).items.find(row => row.sourceItemId === source.definition.sourceItemId);
 assert.match(review.originalStructure, /꺾이는 주사위의 윗면은 2/);
 assert.doesNotMatch(review.originalStructure, /한쪽 끝 주사위의 윗면은 2/);
 console.log(JSON.stringify({ status: "passed", sourceItemId: source.definition.sourceItemId, sourceAnswer: generated.answer, verifiedVariants: 1, reviewLocked: false }));
+// 2026-12-02 원문 유형에 변형 문항(pool 1·2)을 더해 3문항이 되었으므로, "없는 변형" 확인은 variant 3(네 번째)으로 하고 검증 문항 수는 3으로 본다.

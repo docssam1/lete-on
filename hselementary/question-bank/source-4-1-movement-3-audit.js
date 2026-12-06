@@ -73,7 +73,7 @@ function audit(variant, generated, data) {
     assert(kind === "repeat-counterclockwise-quarter-turn-twentieth-tile" && payload.requested === 20 && payload.answerDirection === "right" && payload.answerRotation === 90 && payload.answerMode === "draw" && expected === "처음 모양을 시계 방향으로 90° 돌린 모습", "20번째 회전 무늬의 방향이나 직접 그리기 형식이 다릅니다.");
     const blankPositions = [...generated.prompt.matchAll(/data-source41-e3-kind="e3-mission-2-(?:blank|target)" data-position="(\d+)" data-blank-tile="true"/g)].map(match => Number(match[1]));
     const solution = e3Svg(generated.solution, "e3-mission-2-solution");
-    assert(blankPositions.join(",") === "2,3,4,17,18,19,20" && !/e3-mission-2-choice/.test(generated.prompt) && attr(solution, "data-rotation") === "90" && /<path d="M55 55 L95 15 V95 H15 Z"/.test(solution) && /M55 55 L95 15 M55 55 L95 95/.test(solution) && (solution.match(/stroke="#174866"/g) || []).length >= 2, "직접 그리는 20번째 빈칸이나 풀이 SVG의 회전이 다릅니다.");
+    assert(blankPositions.join(",") === "2,3,4,17,18,19,20" && !/e3-mission-2-choice/.test(generated.prompt) && attr(solution, "data-rotation") === "90" && /<path d="M55 55 L95 15 V95 H15 Z"/.test(solution) && /M55 55 L95 15 M55 55 L95 95/.test(solution) && (solution.match(/stroke="#3f3f3f"/g) || []).length >= 2, "직접 그리는 20번째 빈칸이나 풀이 SVG의 회전이 다릅니다.");
   } else if (variant === 7) {
     const expectedTiles = { A: [[1, 0], [2, 0], [2, 1], [2, 2]], B: [[0, 0], [1, 0], [0, 1], [0, 2]], C: [[0, 0], [1, 0], [2, 0], [2, 1]], D: [[0, 0], [1, 0], [2, 0], [0, 1]], E: [[2, 0], [2, 1], [1, 2], [2, 2]], F: [[0, 0], [0, 1], [0, 2], [1, 2]] };
     // 2026-11-28: 정답 글이 문제에 없는 기호 B~F 대신 칸 번호를 쓰도록 바뀌었다.
@@ -121,6 +121,6 @@ for (const [sourceItemId, reason] of lockedItems) {
 }
 
 check(generatedCount >= 13500, `생성 횟수는 13,500회 이상이어야 하나 ${generatedCount}회입니다.`);
-check(/\.geometry-diagram \.source41-e3-fill\{fill:#2e709e/.test(styles) && /\.geometry-diagram \.source41-e3-corner-fill\{fill:#78b4d6/.test(styles) && /\.geometry-diagram \.source41-e3-leaf\{fill:#dceffd/.test(styles), "공통 SVG 규칙보다 강한 색칠 스타일이 없어 그림이 선만 보일 수 있습니다.");
+check(/\.geometry-diagram \.source41-e3-fill\{fill:#656565/.test(styles) && /\.geometry-diagram \.source41-e3-corner-fill\{fill:#a9a9a9/.test(styles) && /\.geometry-diagram \.source41-e3-leaf\{fill:#ebebeb/.test(styles), "공통 SVG 규칙보다 강한 색칠 스타일이 없어 그림이 선만 보일 수 있습니다.");
 if (failures.length) { console.error(`4-1 평면도형 이동 개념탐구 3 감사 실패: ${failures.length}건`); console.error(failures.slice(0, 40).join("\n")); process.exit(1); }
 console.log(`4-1 평면도형 이동 개념탐구 3 감사 통과: 공개 9유형 · 잠금 2유형 · ${generatedCount.toLocaleString()}회 독립 생성 · 실제 SVG 역검사`);

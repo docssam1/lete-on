@@ -9,31 +9,34 @@ const programs = globalThis.HIGHSELECT_ACADEMY_ENGAGEMENT.programs;
 
 test('all released editions remain reachable in exactly one advertised course', () => {
   const visible = programs.flatMap(p => p.courses.flatMap(c => nav.examsFor(p.code,c.id,mocks).map(e => e.id)));
-  assert.equal(visible.length,60);
+  assert.equal(visible.length,70);
   assert.equal(new Set(visible).size,visible.length);
   assert.deepEqual([...visible].sort(),mocks.map(e => e.id).sort());
 });
 
 test('Dolpa keeps common1 and middle transfer papers in their own available courses', () => {
   const dp = nav.coursesFor(programs.find(p => p.code === 'DP'),mocks);
-  assert.equal(dp[0].id,'common1-basic');
-  assert.equal(dp[0].exams.length,5);
-  assert.deepEqual(dp[0].exams.map(e=>e.id),['dp-common1-v14-pilot','dp-common1-r02','dp-common1-r03','dp-common1-r04','dp-common1-final']);
-  assert.deepEqual(dp[0].exams.map(e=>nav.roundLabel(e)),['1회','2회','3회','4회','최종(마무리)']);
-  const r03=dp[0].exams[2];
+  const start = nav.examsFor('DP','middle1',mocks);
+  assert.deepEqual(start.map(e=>nav.roundLabel(e)),['1회 A판 · 쉬운 단계','1회 S판','2회 A판 · 쉬운 단계','2회 S판','3회 A판 · 쉬운 단계','3회 S판']);
+  const common1=dp.find(c=>c.id==='common1-basic');
+  assert.equal(common1.id,'common1-basic');
+  assert.equal(common1.exams.length,5);
+  assert.deepEqual(common1.exams.map(e=>e.id),['dp-common1-v14-pilot','dp-common1-r02','dp-common1-r03','dp-common1-r04','dp-common1-final']);
+  assert.deepEqual(common1.exams.map(e=>nav.roundLabel(e)),['1회','2회','3회','4회','최종(마무리)']);
+  const r03=common1.exams[2];
   assert.deepEqual(nav.selectionForExam(r03.id),{program:'DP',course:'common1-basic'});
   assert.match(r03.scope,/중2-1~중3-2/);
   assert.deepEqual([r03.questionCount,r03.durationMinutes,r03.pageCount,r03.answerPageCount,r03.analysisPageCount],[30,150,16,15,4]);
-  const r04=dp[0].exams[3];
+  const r04=common1.exams[3];
   assert.deepEqual(nav.selectionForExam(r04.id),{program:'DP',course:'common1-basic'});
   assert.match(r04.scope,/중2-1~중3-2/);
   assert.deepEqual([r04.questionCount,r04.durationMinutes,r04.pageCount,r04.answerPageCount,r04.analysisPageCount],[30,150,16,15,4]);
-  const final=dp[0].exams[4];
+  const final=common1.exams[4];
   assert.equal(final.id,'dp-common1-final');
   assert.deepEqual(nav.selectionForExam(final.id),{program:'DP',course:'common1-basic'});
   assert.match(final.scope,/중2-1~중3-2/);
   assert.deepEqual([final.questionCount,final.durationMinutes,final.pageCount,final.answerPageCount,final.analysisPageCount],[30,150,17,16,4]);
-  assert.ok(dp.filter(c => !['common1-basic','middle-transfer'].includes(c.id)).every(c => c.exams.length === 0));
+  assert.ok(dp.filter(c => !['common1-basic','middle-transfer','middle11-transfer','middle1'].includes(c.id)).every(c => c.exams.length === 0));
   assert.equal(nav.examsFor('DP','common2-basic',mocks).length,0);
   const transfer=nav.examsFor('DP','middle-transfer',mocks);
   assert.deepEqual(transfer.map(e=>e.id),['dp-middle22-transfer-r01','dp-middle22-transfer-r02','dp-middle22-transfer-r03','dp-middle22-transfer-r04','dp-middle22-transfer-final']);
@@ -41,6 +44,11 @@ test('Dolpa keeps common1 and middle transfer papers in their own available cour
   assert.deepEqual(transfer.map(e=>nav.roundLabel(e)),['1회','2회','3회','4회','최종(마무리)']);
   assert.ok(transfer.every(e=>e.questionCount===30&&e.durationMinutes===150));
   assert.deepEqual(nav.selectionForExam(transfer[0].id),{program:'DP',course:'middle-transfer'});
+  const middle11=nav.examsFor('DP','middle11-transfer',mocks);
+  assert.deepEqual(middle11.map(e=>e.id),['dp-11-a-transfer-r02','dp-11-s-transfer-r02','dp-11-a-transfer-r03','dp-11-s-transfer-r03']);
+  assert.deepEqual(middle11.map(e=>nav.roundLabel(e)),['2회 A판 · 쉬운 단계','2회 S판','3회 A판 · 쉬운 단계','3회 S판']);
+  assert.ok(middle11.every(e=>e.scope.startsWith('중1-1 ·')&&e.questionCount===30&&e.durationMinutes===150));
+  assert.deepEqual(nav.selectionForExam(middle11[0].id),{program:'DP',course:'middle11-transfer'});
 });
 
 test('Deepthink starting and prehigh editions never cross course boundaries', () => {
@@ -164,4 +172,13 @@ test('SM common1 exposes all five mapped editions and avoids claiming an officia
  assert.deepEqual(nav.selectionForExam(r03.id),{program:'SM',course:'common1-basic'});
  assert.deepEqual([r03.questionCount,r03.durationMinutes,r03.pageCount,r03.answerPageCount,r03.analysisPageCount],[30,180,15,16,4]);
  assert.match(r03.scope,/기존 중2-2·중3-1·중3-2 대비 연속성/);
+});
+
+test("Dolpa elementary entry and middle1-1 transfer editions stay in distinct, scope-accurate courses",()=>{
+ const entry=nav.examsFor("DP","middle1",mocks);
+ assert.deepEqual(entry.map(e=>e.id).filter(id=>id.includes("dp-11-")),["dp-11-a-entry-r01","dp-11-s-entry-r01","dp-11-a-entry-r02","dp-11-s-entry-r02","dp-11-a-entry-r03","dp-11-s-entry-r03"]);
+ assert.ok(entry.filter(e=>e.id.includes("dp-11-")).every(e=>e.scope==="초등 5·6학년 누적"&&e.questionCount===30));
+ assert.equal(nav.selectionForExam("dp-11-a-entry-r03").course,"middle1");
+ assert.equal(nav.selectionForExam("dp-11-a-transfer-r03").course,"middle11-transfer");
+ assert.equal(nav.examsFor("DP","middle-transfer",mocks).some(e=>e.id.startsWith("dp-11-")),false);
 });

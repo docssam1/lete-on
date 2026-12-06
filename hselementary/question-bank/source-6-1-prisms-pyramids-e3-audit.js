@@ -234,9 +234,10 @@ function checkVariant(variant, generated, evidence) {
     check(countClass(answer, "source61-e3-mark") === innerMarks, "답 그림의 한 모서리 안쪽 점 수가 pool과 다릅니다.");
     check(!new RegExp(`(?<!\\d)${innerMarks}(?!\\d)`).test(visibleText(prompt)) && !new RegExp(`(?<!\\d)${result}(?!\\d)`).test(visibleText(prompt)), "문제 화면에 안쪽 점 수 또는 전체 답이 노출되었습니다.");
     check(countClass(prompt, "source61-e3-pyramid-vertex") === 0 && countClass(answer, "source61-e3-pyramid-vertex") === 5, "답 그림에만 사각뿔 꼭짓점 5개가 표시되어야 합니다.");
-    for (const markup of [prompt, answer]) check(countClass(markup, "source61-e3-vertex-mark") === 2, "확대선 양끝 점 표시가 2개가 아닙니다.");
+    // 원본 Mission 5 문제 그림은 음영 있는 사각뿔 하나뿐이다. '한 모서리 확대' 선·간격 표시는 답 그림에만 둔다.
+    check(countClass(prompt, "source61-e3-vertex-mark") === 0 && countClass(answer, "source61-e3-vertex-mark") === 2, "확대선 양끝 점 표시는 답 그림에만 2개 있어야 합니다.");
     check(countAttribute(prompt, "data-solid-edge", "pyramid") === 0 && countAttribute(answer, "data-solid-edge", "pyramid") === 8, "사각뿔의 실제 모서리 구조가 문제/답에 잘못 노출되었습니다.");
-    check(prompt.includes('data-interval-mark="one"') && !prompt.includes('data-mark="inner-'), "문제의 확대선에는 15cm 한 구간 표시만 있어야 합니다.");
+    check(!prompt.includes('data-interval-mark') && !prompt.includes('한 모서리 확대') && !prompt.includes('data-mark="inner-'), "원본에 없는 확대선·간격 표시가 문제 그림에 있습니다.");
     check(answer.includes(`data-result-highlight="${result}"`), "사각뿔 점 개수 결과 강조값이 없습니다.");
     return;
   }

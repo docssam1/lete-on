@@ -1,6 +1,8 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path'),{chromium}=require('playwright'),pdfFixture=require('./paper-edition-pdf-fixture.cjs'),keys=require('../competition/amc-original-answer-key-reference.js');
 let server,browser,base;test.before(async()=>{const root=path.resolve(__dirname,'..');server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end();return;}res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.wasm':'application/wasm'})[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);});await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port;browser=await chromium.launch({headless:true,executablePath:process.env.GFIELD_CHROME_EXECUTABLE});});test.after(async()=>{await browser.close();await new Promise(r=>server.close(r));});
-async function open(extra='',count=25,programme='amc8',published=false){const page=await browser.newPage({viewport:{width:1440,height:1000}});if(!published)await page.route('**/competition/paper-edition-catalog.js*',r=>r.fulfill({contentType:'text/javascript',body:'window.GFIELDPublicPaperEditions={entryFor:()=>null,solutionEntryFor:()=>null};'}));await page.route('**/images/past-contests/pdf/**',r=>r.fulfill({contentType:'application/pdf',headers:{'access-control-allow-origin':'*'},body:pdfFixture(count)}));await page.goto(base+'/competition-paper-review.html?program='+programme+'&grade=7&year=2025'+extra,{waitUntil:'networkidle'});return page;}
+async function open(extra='',count=25,programme='amc8',published=false,year=2025){const page=await browser.newPage({viewport:{width:1440,height:1000}});if(!published)await page.route('**/competition/paper-edition-catalog.js*',r=>r.fulfill({contentType:'text/javascript',body:'window.GFIELDPublicPaperEditions={entryFor:()=>null,solutionEntryFor:()=>null};'}));await page.route('**/images/past-contests/pdf/**',r=>r.fulfill({contentType:'application/pdf',headers:{'access-control-allow-origin':'*'},body:pdfFixture(count)}));await page.goto(base+'/competition-paper-review.html?program='+programme+'&grade=7&year='+year+extra,{waitUntil:'networkidle'});return page;}
+// Quiet disclosures in the helper: open one only when it is closed, then return it.
+async function fold(modal,name){const d=modal.locator('details[data-fold="'+name+'"]');await d.waitFor({state:'visible'});if(!await d.evaluate(n=>n.open))await d.locator('summary').first().click();assert.equal(await d.evaluate(n=>n.open),true);return d;}
 async function ready(page,count){await page.waitForFunction(n=>document.querySelectorAll('.edited-sheet').length===n&&document.querySelector('#edited-print').disabled===false,count);}
 function manuscript(){return {schemaVersion:'gfield-paper-edition-v1',paper:{program:'amc8',year:2025,form:''},items:Array.from({length:25},(_,i)=>({number:i+1,answer:keys.answerFor('amc8',2025,'',i+1).correctAnswer,versions:{en:{stem:'Synthetic QA content: evaluate 1/2 + 1/2.',choices:['1','2','3','4','5'],steps:['Add the fractions with equal denominators.','The numerator sum equals the denominator.']},ko:{stem:'검수용 자체 문항: 1/2 + 1/2의 값을 구하시오.',choices:['1','2','3','4','5'],steps:['분모가 같은 분수의 분자를 더한다.','분자와 분모가 같으므로 1이다.']},'zh-Hans':{stem:'独立编写的测试题：求1/2 + 1/2的值。',choices:['1','2','3','4','5'],steps:['同分母分数相加，分子相加。','分子与分母相等，所以结果为1。']}}}))};}
 test('original and 2/3-question worksheet editions share answers and source identity, with no answer hints during a timed attempt',async()=>{
@@ -29,7 +31,945 @@ test('ordinary AMC 10/12 questions never receive a null scoring-adjustment notic
 test('the published full AMC8 solution set has three independent explanation languages without claiming translated questions',async()=>{
  const page=await open('&view=solutions&locale=ko',25,'amc8',true),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.waitForFunction(()=>document.querySelectorAll('.edited-own-solution').length===25&&!document.querySelector('#edited-print').disabled);assert.match(await page.locator('.edited-solution-title').first().textContent(),/단위 넓이/);assert.equal(await page.locator('[data-paper-language="ko"]').isDisabled(),true);assert.equal(await page.locator('[data-paper-language="zh-Hans"]').isDisabled(),true);assert.equal(await page.locator('.edited-source-image').count(),0);assert.equal(await page.locator('.edited-workspace').count(),0);assert.equal(await page.locator('.edited-solution-check').count(),25);assert.equal(await page.locator('.edited-solution-grid td').count(),12);assert.ok(await page.locator('.math-fraction').count()>20);assert.match(await page.locator('#edited-paper-status').textContent(),/시험지 번역본은 아닙니다/);
  for(const [language,title,forbidden]of [['en','Count unit areas',/[가-힣]/],['zh-Hans','按单位面积计数',/[가-힣]/],['ko','단위 넓이로 나누기',/[\u4e00-\u9fff]/]]){await page.locator('[data-solution-language="'+language+'"]').click();await page.waitForFunction(t=>document.querySelector('.edited-solution-title')?.textContent===t&&!document.querySelector('#edited-print').disabled,title);assert.doesNotMatch(await page.locator('#edited-paper-pages').innerText(),forbidden);assert.equal(await page.evaluate(()=>GFIELDPaperEditions.currentLanguage()),'en');assert.equal(await page.locator('.edited-sheet').first().getAttribute('lang'),language);await page.locator('#edited-print').click();await page.waitForFunction(()=>document.querySelector('.edited-paper-print-frame')?.dataset.kind==='solutions');assert.equal(await page.locator('.edited-paper-print-frame').evaluate(frame=>Array.from(frame.contentDocument.querySelectorAll('.edited-sheet-items')).every(n=>n.scrollHeight<=n.clientHeight+2)),true);}
- await page.locator('#edited-questions').click();await page.waitForFunction(()=>document.querySelectorAll('.edited-source-image').length>=25&&!document.querySelector('#edited-print').disabled);assert.equal(await page.locator('#edited-solution-languages').isVisible(),false);assert.equal(await page.locator('.edited-paper-print-frame').count(),0);await page.locator('#edited-solutions').click();await page.waitForFunction(()=>document.querySelectorAll('.edited-own-solution').length===25&&!document.querySelector('#edited-print').disabled);await page.locator('#original-exam-start').click();await page.waitForFunction(()=>document.querySelectorAll('.edited-own-solution').length===0&&!document.querySelector('#edited-print').disabled);assert.equal(await page.locator('#edited-solutions').isVisible(),false);assert.equal(await page.locator('#edited-solution-languages').isVisible(),false);assert.equal(await page.locator('.edited-solution-answer').count(),0);await page.locator('.review-form-actions button[type=submit]').click();assert.equal(await page.locator('#edited-solutions').isEnabled(),true);assert.equal(await page.locator('[data-solution-question]').count(),25);await page.locator('[data-solution-question="21"]').click();await page.waitForFunction(()=>document.activeElement?.matches('.edited-own-solution[data-question="21"]'));assert.equal(await page.locator('.edited-own-solution[data-question="21"]').isVisible(),true);
+ await page.locator('#edited-questions').click();await page.waitForFunction(()=>document.querySelectorAll('.edited-source-image').length>=25&&!document.querySelector('#edited-print').disabled);assert.equal(await page.locator('#edited-solution-languages').isVisible(),false);assert.equal(await page.locator('.edited-paper-print-frame').count(),0);await page.locator('#edited-solutions').click();await page.waitForFunction(()=>document.querySelectorAll('.edited-own-solution').length===25&&!document.querySelector('#edited-print').disabled);await page.locator('#original-exam-start').click();await page.waitForFunction(()=>document.querySelectorAll('.edited-own-solution').length===0&&!document.querySelector('#edited-print').disabled);assert.equal(await page.locator('#edition-solutions').isVisible(),false);assert.equal(await page.locator('#edited-solutions').isVisible(),false);assert.equal(await page.locator('#edited-solution-languages').isVisible(),false);assert.equal(await page.locator('.edited-solution-answer').count(),0);await page.locator('.review-form-actions button[type=submit]').click();assert.equal(await page.locator('#edited-solutions').isEnabled(),true);assert.equal(await page.locator('[data-solution-question]').count(),25);await page.locator('[data-solution-question="21"]').click();await page.waitForFunction(()=>document.activeElement?.matches('.edited-own-solution[data-question="21"]'));assert.equal(await page.locator('.edited-own-solution[data-question="21"]').isVisible(),true);
  for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);}assert.deepEqual(errors,[]);await page.close();
 });
-test('solutions are tied to their exact year and do not follow a switch to another paper',async()=>{const page=await open('&view=solutions',25,'amc8',true);await page.waitForFunction(()=>document.querySelectorAll('.edited-own-solution').length===25&&!document.querySelector('#edited-print').disabled);await page.locator('#archive-year').selectOption('2024',{force:true});await page.locator('#edition-edited').click();await page.waitForFunction(()=>document.querySelectorAll('.edited-source-image').length>=25&&!document.querySelector('#edited-print').disabled);assert.equal(await page.locator('.edited-own-solution').count(),0);assert.equal(await page.locator('#edited-solutions').isDisabled(),true);assert.equal(await page.locator('#edited-solution-languages').isVisible(),false);await page.close();});
+test('the solution book keeps the exact paper identity when switching between complete AMC 8 years',async()=>{
+ const page=await open('&view=solutions',25,'amc8',true);
+ try{
+  await page.waitForFunction(()=>document.querySelectorAll('.edited-own-solution').length===25&&!document.querySelector('#edited-print').disabled);
+  const first=page.locator('.edited-own-solution[data-question="1"] h3');
+  const initial=await first.innerText();
+  await page.locator('#archive-year').selectOption('2018',{force:true});
+  await page.locator('#edition-edited').click();
+  await page.locator('#edited-solutions').click();
+  await first.getByText('축척으로 모형의 높이 구하기',{exact:true}).waitFor();
+  assert.notEqual(await first.innerText(),initial);
+  assert.equal(await page.locator('.edited-own-solution').count(),25);
+  assert.match(await page.locator('.edited-own-solution[data-question="1"] .edited-animation-link').getAttribute('href'),/year=2018/);
+ }finally{await page.close();}
+});
+test('2026 AMC 8 opens its own explanations from the paper, independently of the source PDF', async () => {
+ const page = await open('&locale=ko',25,'amc8',true,2026);
+ try {
+  await page.route('**/images/past-contests/pdf/**', route => route.abort());
+  await page.reload();
+  const shortcut=page.locator('#edition-solutions'), manuscript=require('../competition/paper-solutions/amc8-2026.json');
+  await shortcut.click();
+  for (const lang of ['ko','en','zh-Hans']) {
+   await page.locator('[data-solution-language="'+lang+'"]').click();
+   await page.waitForFunction(lang=>document.querySelector('.edited-sheet')?.lang===lang && !document.querySelector('#edited-print').disabled,lang);
+   assert.deepEqual(await page.locator('.edited-solution-title').allTextContents(),manuscript.items.map(q=>q.versions[lang].title));
+   assert.equal(await page.locator('.edited-sheet-items').evaluateAll(nodes=>nodes.every(n=>n.scrollHeight<=n.clientHeight+2)),true);
+  }
+  await page.locator('#archive-year').selectOption('2024',{force:true});
+  assert.equal(await shortcut.isVisible(),false);
+  assert.equal(await page.locator('.edited-own-solution').count(),0);
+  await page.locator('#archive-year').selectOption('2026',{force:true});
+  await shortcut.click();
+  await page.waitForFunction(()=>document.querySelectorAll('.edited-own-solution').length===25);
+  assert.equal(await page.locator('.edited-sheet').first().getAttribute('lang'),'ko');
+ } finally {await page.close();}
+});
+
+test('a marked original opens its own no-API tutor, checks a similar problem offline, and leaves the paper grade alone',async()=>{
+ const page=await open('&locale=ko',25,'amc8',true,2026);
+ try {
+  await page.locator('.paper-mark-row:has([data-question="1"]) [data-omr-choice="B"]').click();
+  await page.locator('.paper-mark-row:has([data-question="2"]) [data-omr-choice="C"]').click();
+  await page.locator('#apply-answer-key').click();
+  await page.locator('.review-form-actions button[type=submit]').click();
+  const grade=await page.locator('#report-metrics').innerText();
+  assert.equal(await page.locator('[data-open-tutor="1"]').isVisible(),true);
+  await page.locator('#tutor-report-open').click();
+  const modal=page.locator('#paper-tutor'),act=k=>modal.locator('[data-action="'+k+'"]');
+  assert.equal(await modal.isVisible(),true);assert.match(await modal.locator('.tutor-observation').innerText(),/오답.*내 답 B/);
+  assert.equal(await act('pick').count(),24);assert.equal(await modal.locator('[data-number="2"]').count(),0);
+  await page.context().setOffline(true);const requests=[];page.on('request',r=>requests.push(r.url()));
+  await fold(modal,'ask');
+  await modal.locator('input[name=question]').fill('힌트 주세요');await act('send').click();await fold(modal,'ask');assert.match(await modal.locator('.tutor-reply').innerText(),/부호/);
+  await act('next').click();assert.equal(await modal.locator('.tutor-current-text[aria-current="step"]').count(),1);assert.equal(await modal.locator('.tutor-reply li').count(),0);assert.equal(await modal.locator('.tutor-current-text').isVisible(),true);
+  await fold(modal,'ask');
+  await modal.locator('input[name=question]').fill('오늘 날씨');await act('send').click();await fold(modal,'ask');assert.match(await modal.locator('.tutor-reply').innerText(),/이 문항의/);
+  await modal.locator('input[name=question]').fill('유사문제');await act('send').click();
+  await modal.locator('input[name=answer]').fill('9');await act('grade').click();assert.match(await modal.locator('[role=status]').innerText(),/다시/);
+  await modal.locator('input[name=answer]').fill('12');await act('grade').click();assert.match(await modal.locator('.tutor-complete').innerText(),/완료/);assert.match(await modal.locator('.tutor-reply').innerText(),/12/);
+  assert.deepEqual(requests,[]);await page.context().setOffline(false);
+  await modal.locator('#tutor-close').click();assert.equal(await page.locator('#report-metrics').innerText(),grade);assert.match(await page.locator('#tutor-report-progress').innerText(),/24개 중 1개/);
+  await page.reload();await page.locator('#paper-tutor-open').click();assert.equal(await modal.locator('[data-number="1"]').getAttribute('data-done'),'true');await page.keyboard.press('Escape');
+  await page.locator('#archive-year').selectOption('2025',{force:true});await page.locator('#paper-tutor-open').click();assert.equal(await modal.locator('[data-number="1"]').getAttribute('data-done'),null);await page.keyboard.press('Escape');
+  await page.locator('#archive-year').selectOption('2024',{force:true});await page.waitForFunction(()=>document.querySelector('#paper-tutor-open')?.hidden===false);assert.equal(await page.locator('#paper-tutor-open').isVisible(),true);
+ }finally{await page.close();}
+});
+test('local helper is multilingual, usable on a phone, and locked during a timed paper',async()=>{
+ for(const [locale,expected] of [['en','Question helper'],['zh-Hans','解题小帮手']]){
+  const page=await open('&locale='+locale,25,'amc8',true,2025);
+  try{await page.setViewportSize({width:360,height:800});await page.locator('#paper-tutor-open').click();
+   const modal=page.locator('#paper-tutor');assert.equal(await modal.locator('h2').innerText(),expected);
+   await modal.locator('[data-action="list"]').click();
+   await modal.locator('[data-number="11"]').click();await modal.locator('[data-action="next"]').click();assert.equal(await modal.locator('td').count(),12);
+   await modal.locator('[data-action="practice"]').click();assert.doesNotMatch(await modal.locator('.tutor-prompt').innerText(),/[가-힣]/);
+   assert.ok(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth));await page.keyboard.press('Escape');
+   await page.locator('#book-open').click();await page.locator('#original-exam-start').click();assert.equal(await page.locator('#paper-tutor-open').isVisible(),false);assert.equal(await modal.isVisible(),false);
+  }finally{await page.close();}
+ }
+});
+test('paper-specific link opens Q22 and a typed content question retrieves that question’s reasoning',async()=>{
+ const page=await open('&locale=ko#amc8-2026-q22',25,'amc8',true,2026);
+ try{const modal=page.locator('#paper-tutor');await modal.waitFor({state:'visible'});assert.match(await modal.locator('#tutor-topic').innerText(),/가운데 값/);
+  await fold(modal,'ask');
+  await modal.locator('input[name=question]').fill('다섯 중앙값 중 적어도 세 개는 왜 M 이하인가요?');await modal.locator('[data-action="send"]').click();
+  // A matched typed question moves the single current step to the matching line instead of filling the reply area.
+  assert.equal(await modal.locator('.tutor-current-text[aria-current="step"]').count(),1);assert.match(await modal.locator('.tutor-current-text').innerText(),/적어도/);
+  await modal.locator('[data-action="practice"]').click();assert.match(await modal.locator('.tutor-prompt').innerText(),/1부터 9까지/);
+ }finally{await page.close();}
+});
+
+test('the 2023 AMC 8 helper keeps the equations, diagrams, language and active question in sync',async()=>{
+ const page=await open('&locale=ko#amc8-2023-q7',25,'amc8',true,2023);
+ await page.setViewportSize({width:1360,height:900});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ try{
+  const modal=page.locator('#paper-tutor'), figure=modal.locator('.tutor-motion'), active=modal.locator('.tutor-current-text[aria-current="step"]');
+  const go=key=>modal.locator('[data-action="'+key+'"]').click();
+  await modal.waitFor();
+  await figure.locator('[data-ink="problem-geometry"]').waitFor();
+  assert.equal(await figure.getAttribute('data-stage'),'0');
+  assert.equal(await figure.locator('[data-ink="line-ab"]').count(),0);
+  assert.equal(await modal.locator('.tutor-key').count(),0);
+  const [rail,stage,explanationPane]=await Promise.all(['#tutor-list','#tutor-stage','#tutor-board'].map(id=>modal.locator(id).boundingBox()));
+  assert.ok(rail.x<stage.x&&stage.x<explanationPane.x);
+  const original=modal.locator('#tutor-source-body');
+  assert.equal(await original.isVisible(),false);
+  await go('source');
+  await original.locator('canvas[role=img]').first().waitFor();
+  const canvas=await original.locator('canvas').first().elementHandle();
+  const mark=modal.locator('input[name="originalAnswer"]');
+  assert.equal(await modal.locator('details[data-fold="answer"]').evaluate(n=>n.open),false);
+  await fold(modal,'answer');
+  await mark.fill('A');
+  await go('originalAnswer');
+  await fold(modal,'answer');
+  assert.match(await modal.locator('.tutor-original-answer [role=status]').innerText(),/다시/);
+  await mark.fill('B');
+  await go('originalAnswer');
+  await fold(modal,'answer');
+  assert.match(await modal.locator('.tutor-original-answer [role=status]').innerText(),/맞았어요/);
+  await go('next');
+  assert.equal(await active.count(),1);
+  assert.equal(await modal.locator('.tutor-reply li').count(),0);
+  await figure.locator('svg').waitFor();
+  assert.equal(await original.locator('canvas').first().evaluate((node,before)=>node===before,canvas),true);
+  await go('source');
+  const first=await figure.locator('svg').innerHTML();
+  assert.equal(await figure.getAttribute('data-stage'),'1');
+  assert.match(await active.innerText(),/직선 AB/);
+  await go('next');
+  assert.equal(await figure.getAttribute('data-stage'),'2');
+  assert.notEqual(await figure.locator('svg').innerHTML(),first);
+  assert.equal(await figure.locator('[data-ink="line-ab"]').count(),1);
+  assert.match(await active.innerText(),/직선 CD/);
+  await modal.locator('[data-tutor-lang="en"]').click();
+  assert.equal(await figure.getAttribute('data-stage'),'2');
+  assert.match(await active.innerText(),/line CD/);
+  await modal.locator('[data-tutor-lang="zh-Hans"]').click();
+  assert.equal(await modal.getAttribute('lang'),'zh-Hans');
+  assert.match(await active.innerText(),/直线 CD/);
+  assert.equal(await modal.locator('[data-tutor-lang="zh-Hans"]').getAttribute('aria-pressed'),'true');
+  await go('prev');
+  assert.equal(await figure.getAttribute('data-stage'),'1');
+  assert.equal(await modal.locator('.tutor-key').count(),0);
+  await modal.locator('[data-number="12"]').click();
+  assert.equal(await figure.getAttribute('data-stage'),'0');
+  assert.equal(await figure.locator('[data-ink="outer-radius"]').count(),0);
+  await page.setViewportSize({width:390,height:844});
+  await go('next');
+  assert.equal(await figure.getAttribute('data-stage'),'1');
+  assert.ok(await figure.locator('circle').count()>0);
+  assert.equal(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
+  const [drawing, explanation]=await Promise.all([figure.boundingBox(),active.boundingBox()]);
+  assert.ok(drawing&&explanation&&drawing.y<explanation.y);
+  await page.clock.install();
+  await fold(modal,'more');
+  await go('continue');
+  assert.equal(await figure.getAttribute('data-stage'),'2');
+  await fold(modal,'more');
+  await go('pausePlay');
+  await page.clock.runFor(15000);
+  assert.equal(await figure.getAttribute('data-stage'),'2');
+  assert.equal(await modal.locator('.tutor-key').count(),0);
+  await go('next');
+  assert.equal(await figure.getAttribute('data-stage'),'3');
+  assert.equal(await modal.locator('.tutor-key').count(),0);
+  await fold(modal,'answer');
+  await go('showAnswer');
+  await fold(modal,'answer');
+  assert.match(await modal.locator('.tutor-key').innerText(),/11\s*36/);
+  await page.keyboard.press('Escape');
+  assert.equal(await modal.isVisible(),false);
+ }finally{await page.close();}
+});
+
+test('2023 AMC 8 question 20 keeps its given list, then adds range, test-list and new-list ink at the right steps in every language',async()=>{
+ const page=await open('&locale=ko#amc8-2023-q20',25,'amc8',true,2023),requests=[];
+ page.on('request',r=>requests.push(r.url()));
+ await page.emulateMedia({reducedMotion:'reduce'});
+ try{
+  const modal=page.locator('#paper-tutor'),figure=modal.locator('.tutor-motion'),active=modal.locator('.tutor-current-text[aria-current="step"]');
+  const ink=name=>figure.locator('[data-ink="'+name+'"]'),groups=['range-bound','median-mode-tests','new-list-check'];
+  const expectInk=async stage=>{
+   await figure.locator('svg').waitFor();
+   assert.equal(await figure.getAttribute('data-stage'),String(stage));
+   assert.equal(await ink('given-list').count(),1,'given list is kept at stage '+stage);
+   for(let i=0;i<groups.length;i++)assert.equal(await ink(groups[i]).count(),i<stage?1:0,groups[i]+' at stage '+stage);
+  };
+  await modal.waitFor({state:'visible'});
+  await ink('given-list').waitFor();
+  await expectInk(0);
+  assert.equal(await active.count(),0);
+  assert.equal(await modal.locator('.tutor-key').count(),0);
+  // Check only readable text (text nodes, <title>/<desc> and the accessible name), never raw markup with coordinates.
+  const readable=await figure.locator('svg').first().evaluate(n=>[n.textContent,n.getAttribute('aria-label')||''].join(' '));
+  assert.doesNotMatch(readable,/(?<![\d.])60(?![\d.])/,'the final result is not shown before step 3');
+  assert.doesNotMatch(readable,/53\s*[−-]\s*3|7\s*\+\s*53/,'the solution arithmetic is not shown before it is drawn');
+  // Question disclosure is closed by default, keyboard-operable and named; the default surface only has prev/next.
+  const ask=modal.locator('details[data-fold="ask"]'),summary=ask.locator('summary').first();
+  assert.equal(await ask.evaluate(n=>n.open),false);
+  assert.ok((await summary.innerText()).trim().length>0);
+  assert.equal(await modal.locator('input[name=question]').isVisible(),false);
+  for(const hidden of ['send','start','idea','continue','pausePlay','reset','showAnswer','originalAnswer'])assert.equal(await modal.locator('[data-action="'+hidden+'"]').isVisible(),false,hidden+' stays hidden by default');
+  assert.equal(await modal.locator('[data-action="prev"]').isVisible(),true);assert.equal(await modal.locator('[data-action="next"]').isVisible(),true);
+  assert.equal(await modal.locator('[data-action="prev"]').isDisabled(),true);
+  await summary.focus();await page.keyboard.press('Enter');
+  assert.equal(await ask.evaluate(n=>n.open),true);
+  assert.equal(await modal.locator('input[name=question]').isVisible(),true);
+  assert.ok((await modal.locator('input[name=question]').getAttribute('aria-label')).length>0);
+  await summary.focus();await page.keyboard.press('Space');
+  assert.equal(await ask.evaluate(n=>n.open),false);
+  const go=key=>modal.locator('[data-action="'+key+'"]').click();
+  await go('next');await expectInk(1);
+  assert.equal(await active.count(),1);assert.match(await active.innerText(),/25/);assert.match(await active.innerText(),/53/);
+  assert.equal(await modal.locator('.tutor-reply li').count(),0);
+  await go('next');await expectInk(2);
+  assert.equal(await active.count(),1);assert.match(await active.innerText(),/9/);assert.match(await active.innerText(),/7/);
+  await modal.locator('[data-tutor-lang="en"]').click();await expectInk(2);assert.match(await active.innerText(),/smaller number/);
+  await modal.locator('[data-tutor-lang="zh-Hans"]').click();await expectInk(2);assert.match(await active.innerText(),/较小的数/);
+  await go('next');await expectInk(3);
+  assert.match(await active.innerText(),/7/);assert.match(await active.innerText(),/53/);assert.match(await active.innerText(),/60/);
+  assert.equal(await modal.locator('[data-action="next"]').isDisabled(),true);
+  await modal.locator('[data-tutor-lang="en"]').click();await expectInk(3);assert.match(await active.innerText(),/7 \+ 53 = 60/);
+  await go('prev');await expectInk(2);
+  await go('next');await expectInk(3);
+  // The full authored step stays available behind its own disclosure while the short explanation leads.
+  const full=modal.locator('details[data-fold="full"]');
+  if(await full.count()){assert.equal(await full.evaluate(n=>n.open),false);await fold(modal,'full');assert.match(await full.innerText(),/60/);}
+  // A typed local question never contacts a model or the network.
+  await page.context().setOffline(true);
+  await fold(modal,'ask');
+  await modal.locator('input[name=question]').fill('Why is the new range 50?');
+  await modal.locator('[data-action="send"]').click();
+  assert.equal(await active.count(),1);
+  assert.match(await active.innerText(),/50/);
+  assert.equal(await modal.locator('.tutor-reply li').count(),0);
+  await fold(modal,'ask');
+  await modal.locator('input[name=question]').fill('weather today');
+  await modal.locator('[data-action="send"]').click();
+  await fold(modal,'ask');
+  assert.ok((await modal.locator('.tutor-reply').innerText()).trim().length>0);
+  await page.context().setOffline(false);
+  const origin=new URL(page.url()).origin;
+  assert.deepEqual(requests.filter(u=>!u.startsWith(origin)&&!u.startsWith('data:')&&!u.startsWith('blob:')),[]);
+  assert.deepEqual(requests.filter(u=>/openai|anthropic|api\.|\/chat|completion/i.test(u)),[]);
+  assert.equal(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
+ }finally{await page.close();}
+});
+
+test('the 2024 AMC 10 A helper reuses the authored cube board for question 24',async()=>{
+ const page=await open('&locale=en&form=A#amc10-2024A-q24',25,'amc10',true,2024);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ try{
+  const modal=page.locator('#paper-tutor');
+  await modal.waitFor();
+  assert.match(await modal.locator('#tutor-paper').innerText(),/2024 AMC 10 A/);
+  await modal.locator('[data-action="next"]').click();
+  await modal.locator('.tutor-motion svg').waitFor();
+  await modal.locator('[data-action="next"]').click();
+  await modal.locator('.tutor-motion [data-mark="one-face-path"]').waitFor();
+  assert.equal(await modal.locator('.tutor-motion').getAttribute('data-stage'),'2');
+  assert.equal(await modal.locator('.tutor-current-text[aria-current="step"]').count(),1);
+  assert.equal(await modal.locator('.tutor-reply li').count(),0);
+ }finally{await page.close();}
+});
+
+test('AMC 10 and AMC 12 without authored solutions open matched concept practice and a source solution link', async()=>{
+ for(const [program, year, form] of [['amc10',2026,'B'],['amc12',2021,'C']]){
+  const page=await open('&locale=ko&form='+form,25,program,false,year);
+  try{
+   await page.locator('#paper-tutor-open').click();
+   const modal=page.locator('#paper-tutor');
+   assert.match(await modal.locator('#tutor-paper').innerText(),new RegExp(String(year)));
+   assert.match(await modal.getByRole('link',{name:/기출문제·해설 보기/}).getAttribute('href'),new RegExp(program+'/'+year+form+'/problem/1'));
+   assert.equal(await modal.locator('[data-action="next"]').count(),0);
+   assert.equal(await modal.locator('[data-action="prev"]').count(),0);
+   await modal.locator('[data-tutor-lang="zh-Hans"]').click();
+   await modal.getByRole('button',{name:'概念练习',exact:true}).click();
+   assert.match(await modal.locator('.tutor-prompt').innerText(),/[\u3400-\u9fff]/);
+   assert.equal(await modal.locator('[data-action="pick"]').count(),25);
+  }finally{await page.close();}
+ }
+});
+test('AIME II opens the original tri-lingual worked steps and matched practice in its own paper',async()=>{
+ const page=await open('&locale=en&form=II#aime-2026II-q1',15,'aime',true,2026);
+ try{
+  const modal=page.locator('#paper-tutor');
+  await modal.waitFor({state:'visible'});
+  assert.equal(await modal.locator('#tutor-paper').innerText(),'2026 AIME II');
+  assert.equal(await modal.locator('[data-action="pick"]').count(),15);
+  await modal.getByRole('button',{name:'Begin',exact:true}).click();
+  assert.equal(await modal.locator('.tutor-current-text[aria-current="step"]').count(),1);
+  assert.equal(await modal.locator('.tutor-reply li').count(),0);
+  assert.equal(await modal.getByRole('button',{name:'Next step',exact:true}).count(),1);
+  await modal.getByRole('button',{name:'Concept practice',exact:true}).click();
+  const model=await modal.locator('.tutor-prompt').innerText();
+  assert.match(model,/[a-z]/i);
+ }finally{await page.close();}
+});
+
+test('an active AIME timer suppresses a bookmarked question helper after reload', async()=>{
+ const page=await open('&locale=en&form=I',15,'aime',true,2026);
+ try{
+  await page.locator('#book-open').click();
+  await page.locator('#original-exam-start').click();
+  await page.goto(page.url()+'#aime-2026I-q1');
+  await page.reload({waitUntil:'networkidle'});
+  assert.equal(await page.locator('#paper-tutor').isVisible(),false);
+  assert.equal(await page.locator('#paper-tutor-open').isVisible(),false);
+  assert.equal(await page.locator('#tutor-board').innerText(),'');
+ }finally{await page.close();}
+});
+
+test('AIME II opens and prints GFIELD’s three language solution sheets with integer answers',async()=>{
+ const page=await open('&locale=ko&form=II&view=solutions',15,'aime',true,2023);
+ try{
+  const articles=page.locator('.edited-own-solution');
+  await articles.nth(14).waitFor();
+  for(const locale of ['en','zh-Hans','ko']){
+   await page.locator('[data-solution-language="'+locale+'"]').click();
+   await page.waitForFunction(lang=>document.querySelector('.edited-sheet')?.lang===lang&&!document.querySelector('#edited-print').disabled,locale);
+   assert.equal(await articles.count(),15);
+   assert.equal(await articles.first().locator('.edited-solution-steps li').count(),2);
+   assert.match(await articles.first().locator('.edited-solution-answer').innerText(),/220$/);
+   assert.equal(await page.locator('.edited-sheet-items').evaluateAll(sheets=>sheets.every(n=>n.scrollHeight<=n.clientHeight+2)),true);
+  }
+  await page.locator('#edited-print').click();
+  const frame=page.frameLocator('.edited-paper-print-frame');
+  await frame.locator('.edited-own-solution').nth(14).waitFor({state:'attached'});
+  assert.deepEqual(await frame.locator('.edited-scoring td').allTextContents().then(values=>values.slice(0,3)),['1','0','0']);
+  assert.match(await frame.locator('.edited-sheet h2').first().innerText(),/2023 AIME II/);
+  assert.equal(await frame.locator('.edited-animation-link').count(),0);
+ }finally{await page.close();}
+});
+
+test('2023 printed solutions stay on paper; the on-screen link opens that very question in the chosen animation language',async()=>{
+ const page=await open('&view=solutions&locale=ko',25,'amc8',true,2023);
+ try{
+  for(const lang of ['ko','en','zh-Hans']){
+    await page.locator('[data-solution-language="'+lang+'"]').click();
+    await page.waitForFunction(lang=>document.querySelector('.edited-sheet')?.lang===lang&&!document.querySelector('#edited-print').disabled,lang);
+    const links=await page.locator('.edited-own-solution .edited-animation-link').evaluateAll(items=>items.map(a=>a.href));
+    assert.equal(links.length,25);links.forEach((href,i)=>{const u=new URL(href);assert.equal(u.searchParams.get('number'),String(i+1));assert.equal(u.searchParams.get('locale'),lang);assert.equal(u.searchParams.get('year'),'2023');});
+  }
+  await page.evaluate(()=>{window.print=()=>{};window.focus=()=>{};});
+  await page.locator('#edited-print').click();
+  await page.waitForFunction(()=>document.querySelector('.edited-paper-print-frame')?.contentDocument?.querySelectorAll('.edited-own-solution').length===25);
+  assert.equal(await page.frameLocator('.edited-paper-print-frame').locator('.edited-animation-link').count(),0);
+  await page.locator('.edited-own-solution[data-question="7"] .edited-animation-link').click();
+  await page.locator('#study-board-window .sb-motion svg').waitFor();
+  await page.locator('#study-board-window [aria-current="step"]').waitFor();
+  assert.equal(await page.locator('#study-board-window').getAttribute('lang'),'zh-Hans');
+ }finally{await page.close();}
+});
+
+test('AMC 10 A uses its specific worked solutions in the tutor and links to the same form in the study desk',async()=>{
+ const page=await open('&form=A&view=solutions&locale=ko',25,'amc10',true,2022);
+ try{
+  const articles=page.locator('.edited-own-solution');
+  await articles.nth(24).waitFor();
+  assert.equal(await articles.count(),25);
+  await page.locator('#paper-tutor-open').click();
+  const tutor=page.locator('#paper-tutor');
+  await tutor.locator('[data-action="next"]').click();
+  assert.match(await tutor.locator('.tutor-current-text[aria-current="step"]').innerText(),/가장 안쪽 분모/);
+  await tutor.locator('#tutor-close').click();
+  await page.locator('[data-solution-language="zh-Hans"]').click();
+  const chosen=articles.filter({has:page.getByRole('heading',{name:'用距离的平方差求两底之比'})});
+  await chosen.locator('.edited-animation-link').click();
+  const dialog=page.locator('#study-board-window');
+  assert.equal(new URL(page.url()).searchParams.get('form'),'A');
+  await dialog.getByText(/把等腰梯形的对称轴设为y轴/).waitFor();
+  await dialog.locator('[data-sb="workedNext"]').click();
+  await dialog.locator('[data-mark="bottom-distances"]').waitFor();
+  assert.equal(await dialog.locator('[data-mark="top-distances"]').count(),0);
+  await dialog.locator('[data-sb="workedNext"]').click();
+  await dialog.locator('[data-mark="top-distances"]').waitFor();
+  assert.equal(await dialog.getAttribute('lang'),'zh-Hans');
+ }finally{await page.close();}
+});
+
+test('2024 AMC 12 A opens the administered question numbers in all three languages',async()=>{
+ const page=await open('&form=A&view=solutions&locale=ko',25,'amc12',true,2024);
+ try{
+  const articles=page.locator('.edited-own-solution');
+  await articles.nth(24).waitFor();
+  const pack=require('../competition/paper-solutions/amc12-2024-a.json');
+  for(const locale of ['en','zh-Hans','ko']){
+   await page.locator('[data-solution-language="'+locale+'"]').click();
+   await page.waitForFunction(lang=>document.querySelector('.edited-sheet')?.lang===lang&&!document.querySelector('#edited-print').disabled,locale);
+   assert.deepEqual(await page.locator('.edited-solution-title').allTextContents(),pack.items.map(item=>item.versions[locale].title));
+  }
+  await page.evaluate(()=>{window.print=()=>{};window.focus=()=>{};});
+  await page.locator('#edited-print').click();
+  const frame=page.frameLocator('.edited-paper-print-frame');
+  await frame.locator('.edited-own-solution').nth(24).waitFor({state:'attached'});
+  assert.equal(await frame.locator('.edited-own-solution').count(),25);
+  assert.equal(await frame.locator('.edited-sheet-items').evaluateAll(pages=>pages.every(sheet=>sheet.scrollHeight<=sheet.clientHeight+2)),true);
+  await articles.nth(21).locator('.edited-animation-link').click();
+  const dialog=page.locator('#study-board-window');
+  const params=new URL(page.url()).searchParams;
+  assert.deepEqual(['program','year','form','number'].map(key=>params.get(key)),['amc12','2024','A','22']);
+  await dialog.locator('[data-mark="upper-loop"]').waitFor();
+  await dialog.locator('[data-sb="workedNext"]').click();
+  await dialog.locator('[data-mark="full-height-crossings"] line').waitFor({state:'attached'});
+  assert.equal(await dialog.locator('[data-mark="sample-choice-paths"]').count(),0);
+  await dialog.locator('[data-sb="workedNext"]').click();
+  await dialog.locator('[data-sb="workedNext"]').click();
+  await dialog.locator('[data-mark="sample-choice-paths"]').waitFor();
+  assert.match(await dialog.locator('[aria-current="step"]').innerText(),/146/);
+ }finally{await page.close();}
+});
+
+test('2024 AMC 10 A routes shared geometry to the AMC 10 question number and switches to its own cube explanation',async()=>{
+ const page=await open('&form=A&view=solutions&locale=ko',25,'amc10',true,2024);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ try{
+  const articles=page.locator('.edited-own-solution');
+  await articles.nth(24).waitFor();
+  const pack=require('../competition/paper-solutions/amc10-2024-a.json');
+  for(const locale of ['ko','en','zh-Hans']){
+   await page.locator('[data-solution-language="'+locale+'"]').click();
+   await page.waitForFunction(lang=>document.querySelector('.edited-sheet')?.lang===lang&&!document.querySelector('#edited-print').disabled,locale);
+   assert.deepEqual(await page.locator('.edited-solution-title').allTextContents(),pack.items.map(item=>item.versions[locale].title));
+  }
+  await articles.nth(24).locator('.edited-animation-link').click();
+  const dialog=page.locator('#study-board-window');
+  const params=new URL(page.url()).searchParams;
+  assert.deepEqual(['program','year','form','number'].map(key=>params.get(key)),['amc10','2024','A','25']);
+  await dialog.locator('[data-mark="upper-loop"]').waitFor();
+  await dialog.locator('[data-sb="workedNext"]').click();
+  await dialog.locator('[data-mark="full-height-crossings"] line').waitFor({state:'attached'});
+  await dialog.locator('.sb-number').filter({hasText:/^24$/}).click();
+  await dialog.locator('[data-sb="openAnimation"]').click();
+  await dialog.locator('[data-sb="workedNext"]').click();
+  await dialog.locator('[data-mark="one-face-path"]').waitFor();
+  await dialog.locator('[data-sb="workedNext"]').click();
+  await dialog.locator('[data-mark="three-axis-path"]').waitFor();
+  await dialog.locator('[data-sb="workedNext"]').click();
+  await dialog.locator('[data-mark="cube-probability"]').waitFor();
+  assert.equal(await dialog.getAttribute('lang'),'zh-Hans');
+  assert.match(await dialog.locator('[aria-current="step"]').innerText(),/1296/);
+ }finally{await page.close();}
+});
+
+test('2024 AMC 10 B opens its pipe radii solution and preserves the B form in the study desk',async()=>{
+ const page=await open('&form=B&view=solutions&locale=ko',25,'amc10',true,2024);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ try{
+  const articles=page.locator('.edited-own-solution');
+  await articles.nth(24).waitFor();
+  const pack=require('../competition/paper-solutions/amc10-2024-b.json');
+  for(const locale of ['en','zh-Hans','ko']){
+   await page.locator('[data-solution-language="'+locale+'"]').click();
+   await page.waitForFunction(lang=>document.querySelector('.edited-sheet')?.lang===lang&&!document.querySelector('#edited-print').disabled,locale);
+   assert.deepEqual(await page.locator('.edited-solution-title').allTextContents(),pack.items.map(item=>item.versions[locale].title));
+  }
+  await page.evaluate(()=>{window.print=()=>{};window.focus=()=>{};});
+  await page.locator('#edited-print').click();
+  const frame=page.frameLocator('.edited-paper-print-frame');
+  await frame.locator('.edited-own-solution').nth(24).waitFor({state:'attached'});
+  assert.equal(await frame.locator('.edited-sheet-items').evaluateAll(sheets=>sheets.every(n=>n.scrollHeight<=n.clientHeight+2)),true);
+  await articles.nth(20).locator('.edited-animation-link').click();
+  const dialog=page.locator('#study-board-window');
+  const params=new URL(page.url()).searchParams;
+  assert.deepEqual(['program','year','form','number'].map(key=>params.get(key)),['amc10','2024','B','21']);
+  await dialog.locator('[data-mark="centre-triangle"]').waitFor();
+  assert.match(await dialog.locator('[aria-current="step"]').innerText(),/피타고라스/);
+  await dialog.locator('[data-sb="workedNext"]').click();
+  await dialog.locator('[data-mark="distance-of-one"]').waitFor();
+  assert.equal(await dialog.locator('[data-mark="two-radii"]').count(),0);
+  await dialog.locator('[data-sb="workedNext"]').click();
+  await dialog.locator('[data-mark="two-radii"]').waitFor();
+  await dialog.locator('[data-sb="workedNext"]').click();
+  await dialog.locator('[data-mark="radii-sum"]').waitFor();
+  assert.match(await dialog.locator('[aria-current="step"]').innerText(),/10/);
+ }finally{await page.close();}
+});
+
+test('2024 AMC 12 B displays the 25 own solutions and advances its rotation diagram in every language',async()=>{
+ const page=await open('&form=B&view=solutions&locale=ko',25,'amc12',true,2024);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ try{
+  const articles=page.locator('.edited-own-solution');
+  await articles.nth(24).waitFor();
+  const pack=require('../competition/paper-solutions/amc12-2024-b.json');
+  for(const locale of ['en','zh-Hans','ko']){
+   await page.locator('[data-solution-language="'+locale+'"]').click();
+   await page.waitForFunction(lang=>document.querySelector('.edited-sheet')?.lang===lang&&!document.querySelector('#edited-print').disabled,locale);
+   assert.deepEqual(await page.locator('.edited-solution-title').allTextContents(),pack.items.map(item=>item.versions[locale].title));
+   const fits=await page.locator('.edited-sheet-items').evaluateAll(sheets=>sheets.every(n=>n.scrollHeight<=n.clientHeight+2));
+   assert.equal(fits,true,locale);
+  }
+  await page.evaluate(()=>{window.print=()=>{};window.focus=()=>{};});
+  await page.locator('#edited-print').click();
+  const frame=page.frameLocator('.edited-paper-print-frame');
+  await frame.locator('.edited-own-solution').nth(24).waitFor({state:'attached'});
+  assert.equal(await frame.locator('.edited-sheet-items').evaluateAll(sheets=>sheets.every(n=>n.scrollHeight<=n.clientHeight+2)),true);
+  await articles.nth(18).locator('.edited-animation-link').click();
+  const dialog=page.locator('#study-board-window');
+  const params=new URL(page.url()).searchParams;
+  assert.deepEqual(['program','year','form','number'].map(key=>params.get(key)),['amc12','2024','B','19']);
+  await dialog.locator('[data-mark="hexagon-radius"]').waitFor();
+  assert.equal(await dialog.locator('[data-mark="six-wedges"]').count(),0);
+  await dialog.locator('[data-sb="workedNext"]').click();
+  await dialog.locator('[data-mark="six-wedges"]').waitFor();
+  await dialog.locator('button[data-locale="zh-Hans"]').click();
+  assert.equal(await dialog.getAttribute('lang'),'zh-Hans');
+  assert.match(await dialog.locator('[aria-current=step]').innerText(),/圆心角/);
+  await dialog.locator('[data-sb="workedNext"]').click();
+  await dialog.locator('[data-mark="hexagon-area"]').waitFor();
+  await dialog.locator('[data-sb="workedNext"]').click();
+  await dialog.locator('[data-mark="hexagon-tangent"]').waitFor();
+  assert.equal(await dialog.locator('.sb-answer-key').count(),0);
+  await dialog.locator('[data-sb="workedBack"]').click();
+  assert.equal(await dialog.locator('[data-mark="hexagon-tangent"]').count(),0);
+  await dialog.locator('[data-mark="hexagon-area"]').waitFor();
+ }finally{await page.close();}
+});
+
+test('2022 AMC 12 A keeps its 25 solutions printable and synchronizes the final tangent problem',async()=>{
+ const page=await open('&form=A&view=solutions&locale=ko',25,'amc12',true,2022);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ try{
+  const articles=page.locator('.edited-own-solution');
+  await articles.nth(24).waitFor();
+  const pack=require('../competition/paper-solutions/amc12-2022-a.json');
+  for(const locale of ['en','zh-Hans','ko']){
+   await page.locator('[data-solution-language="'+locale+'"]').click();
+   await page.waitForFunction(lang=>document.querySelector('.edited-sheet')?.lang===lang&&!document.querySelector('#edited-print').disabled,locale);
+   assert.deepEqual(await page.locator('.edited-solution-title').allTextContents(),pack.items.map(item=>item.versions[locale].title));
+   assert.equal(await page.locator('.edited-sheet-items').evaluateAll(sheets=>sheets.every(n=>n.scrollHeight<=n.clientHeight+2)),true,locale);
+  }
+  await page.evaluate(()=>{window.print=()=>{};window.focus=()=>{};});
+  await page.locator('#edited-print').click();
+  const frame=page.frameLocator('.edited-paper-print-frame');
+  await frame.locator('.edited-own-solution').nth(24).waitFor({state:'attached'});
+  assert.equal(await frame.locator('.edited-sheet-items').evaluateAll(sheets=>sheets.every(n=>n.scrollHeight<=n.clientHeight+2)),true);
+  await articles.nth(24).locator('.edited-animation-link').click();
+  const dialog=page.locator('#study-board-window');
+  const params=new URL(page.url()).searchParams;
+  assert.deepEqual(['program','year','form','number'].map(key=>params.get(key)),['amc12','2022','A','25']);
+  for(const mark of ['tangent-distance','large-intercepts','small-intercepts','count-factor-pairs','minimum-radius']){
+   await dialog.locator('[data-mark="'+mark+'"]').waitFor();
+   await dialog.locator('[data-sb="workedNext"]').click();
+  }
+  await dialog.locator('button[data-locale="zh-Hans"]').click();
+  assert.equal(await dialog.getAttribute('lang'),'zh-Hans');
+  await dialog.locator('[data-mark="length-ratio"]').waitFor();
+  assert.match(await dialog.locator('[aria-current=step]').innerText(),/85/);
+  assert.equal(await dialog.locator('.sb-answer-key').count(),0);
+ }finally{await page.close();}
+});
+
+test('2023 AMC 10 A stays on the correct paper and keeps its hexagon explanation separate from the AMC 8 cues',async()=>{
+ const page=await open('&form=A&view=solutions&locale=ko',25,'amc10',true,2023);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ try{
+  const articles=page.locator('.edited-own-solution');
+  await articles.nth(24).waitFor();
+  const pack=require('../competition/paper-solutions/amc10-2023-a.json');
+  for(const locale of ['en','zh-Hans','ko']){
+   await page.locator('[data-solution-language="'+locale+'"]').click();
+   await page.waitForFunction(lang=>document.querySelector('.edited-sheet')?.lang===lang&&!document.querySelector('#edited-print').disabled,locale);
+   assert.deepEqual(await page.locator('.edited-solution-title').allTextContents(),pack.items.map(item=>item.versions[locale].title));
+   assert.equal(await page.locator('.edited-sheet-items').evaluateAll(sheets=>sheets.every(n=>n.scrollHeight<=n.clientHeight+2)),true,locale);
+  }
+  await page.evaluate(()=>{window.print=()=>{};window.focus=()=>{};});
+  await page.locator('#edited-print').click();
+  const frame=page.frameLocator('.edited-paper-print-frame');
+  await frame.locator('.edited-own-solution').nth(24).waitFor({state:'attached'});
+  assert.equal(await frame.locator('.edited-sheet-items').evaluateAll(sheets=>sheets.every(n=>n.scrollHeight<=n.clientHeight+2)),true);
+  await articles.nth(23).locator('.edited-animation-link').click();
+  const dialog=page.locator('#study-board-window');
+  const params=new URL(page.url()).searchParams;
+  assert.deepEqual(['program','year','form','number'].map(key=>params.get(key)),['amc10','2023','A','24']);
+  for(const mark of ['frame-offset','shared-edge-extension','second-intersection','frame-length']){
+   await dialog.locator('[data-mark="'+mark+'"]').waitFor();
+   assert.equal(await dialog.locator('.sb-motion-cue').textContent(),'');
+   await dialog.locator('[data-sb="workedNext"]').click();
+  }
+  await dialog.locator('button[data-locale="zh-Hans"]').click();
+  assert.equal(await dialog.getAttribute('lang'),'zh-Hans');
+  await dialog.locator('[data-mark="unoccupied-area"]').waitFor();
+  assert.match(await dialog.locator('[aria-current=step]').innerText(),/六边形/);
+  assert.equal(await dialog.locator('.sb-answer-key').count(),0);
+ }finally{await page.close();}
+});
+
+test('2023 AMC 12 A prints the intended solutions and shows its own complex maximum diagram',async()=>{
+ const page=await open('&form=A&view=solutions&locale=ko',25,'amc12',true,2023);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ try{
+  const articles=page.locator('.edited-own-solution');
+  await articles.nth(24).waitFor();
+  const pack=require('../competition/paper-solutions/amc12-2023-a.json');
+  for(const locale of ['en','zh-Hans','ko']){
+   await page.locator('[data-solution-language="'+locale+'"]').click();
+   await page.waitForFunction(lang=>document.querySelector('.edited-sheet')?.lang===lang&&!document.querySelector('#edited-print').disabled,locale);
+   assert.deepEqual(await page.locator('.edited-solution-title').allTextContents(),pack.items.map(item=>item.versions[locale].title));
+   assert.equal(await page.locator('.edited-sheet-items').evaluateAll(sheets=>sheets.every(n=>n.scrollHeight<=n.clientHeight+2)),true,locale);
+  }
+  await page.evaluate(()=>{window.print=()=>{};window.focus=()=>{};});
+  await page.locator('#edited-print').click();
+  const frame=page.frameLocator('.edited-paper-print-frame');
+  await frame.locator('.edited-own-solution').nth(24).waitFor({state:'attached'});
+  assert.equal(await frame.locator('.edited-sheet-items').evaluateAll(sheets=>sheets.every(n=>n.scrollHeight<=n.clientHeight+2)),true);
+  await articles.nth(15).locator('.edited-animation-link').click();
+  const dialog=page.locator('#study-board-window');
+  const params=new URL(page.url()).searchParams;
+  assert.deepEqual(['program','year','form','number'].map(key=>params.get(key)),['amc12','2023','A','16']);
+  for(const mark of ['complex-translation','fixed-imaginary-part','imaginary-upper-tangent']){
+   await dialog.locator('[data-mark="'+mark+'"]').waitFor();
+   assert.equal(await dialog.locator('.sb-motion-cue').textContent(),'');
+   await dialog.locator('[data-sb="workedNext"]').click();
+  }
+  await dialog.locator('button[data-locale="zh-Hans"]').click();
+  await dialog.locator('[data-mark="imaginary-maximum-reached"]').waitFor();
+  assert.match(await dialog.locator('[aria-current=step]').innerText(),/最大值/);
+  assert.equal(await dialog.locator('.sb-answer-key').count(),0);
+  await dialog.locator('[data-sb="workedBack"]').click();
+  await dialog.locator('[data-mark="imaginary-upper-tangent"]').waitFor();
+  assert.equal(await dialog.locator('[data-mark="imaginary-maximum-reached"]').count(),0);
+ }finally{await page.close();}
+});
+
+test('2023 AMC 10 B opens its own pentagon board and prints all three localized solution books',async()=>{
+ const page=await open('&form=B&view=solutions&locale=ko',25,'amc10',true,2023);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ try{
+  const articles=page.locator('.edited-own-solution');
+  await articles.nth(24).waitFor();
+  const pack=require('../competition/paper-solutions/amc10-2023-b.json');
+  for(const locale of ['en','ko','zh-Hans']){
+   await page.locator('[data-solution-language="'+locale+'"]').click();
+   await page.waitForFunction(lang=>document.querySelector('.edited-sheet')?.lang===lang&&!document.querySelector('#edited-print').disabled,locale);
+   assert.deepEqual(await page.locator('.edited-solution-title').allTextContents(),pack.items.map(item=>item.versions[locale].title));
+   assert.equal(await page.locator('.edited-sheet-items').evaluateAll(sheets=>sheets.every(n=>n.scrollHeight<=n.clientHeight+2)),true,locale);
+  }
+  await page.evaluate(()=>{window.print=()=>{};window.focus=()=>{};});
+  await page.locator('#edited-print').click();
+  const frame=page.frameLocator('.edited-paper-print-frame');
+  await frame.locator('.edited-own-solution').nth(24).waitFor({state:'attached'});
+  assert.equal(await frame.locator('.edited-sheet-items').evaluateAll(sheets=>sheets.every(n=>n.scrollHeight<=n.clientHeight+2)),true);
+  await articles.nth(24).locator('.edited-animation-link').click();
+  const dialog=page.locator('#study-board-window');
+  const params=new URL(page.url()).searchParams;
+  assert.deepEqual(['program','year','form','number'].map(key=>params.get(key)),['amc10','2023','B','25']);
+  for(const mark of ['single-fold','fold-crease-pentagon','pentagon-diagonals','folded-area-ratio']){
+   await dialog.locator('[data-mark="'+mark+'"]').waitFor();
+   assert.equal(await dialog.locator('.sb-motion-cue').textContent(),'');
+   await dialog.locator('[data-sb="workedNext"]').click();
+  }
+  await dialog.locator('button[data-locale="zh-Hans"]').click();
+  await dialog.locator('[data-mark="folded-pentagon-area"]').waitFor();
+  assert.match(await dialog.locator('[aria-current=step]').innerText(),/新面积/);
+  assert.equal(await dialog.locator('.sb-answer-key').count(),0);
+  await dialog.locator('[data-sb="workedBack"]').click();
+  await dialog.locator('[data-mark="folded-area-ratio"]').waitFor();
+  assert.equal(await dialog.locator('[data-mark="folded-pentagon-area"]').count(),0);
+ }finally{await page.close();}
+});
+
+test('2023 AMC 12 B prints in three languages and shows the tangent, then the arc on the cone net',async()=>{
+ const page=await open('&form=B&view=solutions&locale=ko',25,'amc12',true,2023);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ try{
+  const articles=page.locator('.edited-own-solution');
+  await articles.nth(24).waitFor();
+  const pack=require('../competition/paper-solutions/amc12-2023-b.json');
+  for(const locale of ['en','ko','zh-Hans']){
+   await page.locator('[data-solution-language="'+locale+'"]').click();
+   await page.waitForFunction(lang=>document.querySelector('.edited-sheet')?.lang===lang&&!document.querySelector('#edited-print').disabled,locale);
+   assert.deepEqual(await page.locator('.edited-solution-title').allTextContents(),pack.items.map(item=>item.versions[locale].title));
+   assert.equal(await page.locator('.edited-sheet-items').evaluateAll(sheets=>sheets.every(n=>n.scrollHeight<=n.clientHeight+2)),true,locale);
+  }
+  await page.evaluate(()=>{window.print=()=>{};window.focus=()=>{};});
+  await page.locator('#edited-print').click();
+  const frame=page.frameLocator('.edited-paper-print-frame');
+  await frame.locator('.edited-own-solution').nth(24).waitFor({state:'attached'});
+  assert.equal(await frame.locator('.edited-sheet-items').evaluateAll(sheets=>sheets.every(n=>n.scrollHeight<=n.clientHeight+2)),true);
+  await articles.nth(20).locator('.edited-animation-link').click();
+  const dialog=page.locator('#study-board-window');
+  const params=new URL(page.url()).searchParams;
+  assert.deepEqual(['program','year','form','number'].map(key=>params.get(key)),['amc12','2023','B','21']);
+  for(const mark of ['frustum-cross-section','frustum-net','frustum-inner-tangent','frustum-inner-arc']){
+   await dialog.locator('[data-mark="'+mark+'"]').waitFor();
+   assert.equal(await dialog.locator('.sb-motion-cue').textContent(),'');
+   await dialog.locator('[data-sb="workedNext"]').click();
+  }
+  await dialog.locator('button[data-locale="ko"]').click();
+  await dialog.locator('[data-mark="frustum-shortest-path"]').waitFor();
+  assert.match(await dialog.locator('[aria-current=step]').innerText(),/최단 거리/);
+  assert.equal(await dialog.locator('.sb-answer-key').count(),0);
+  await dialog.locator('[data-sb="workedBack"]').click();
+  await dialog.locator('[data-mark="frustum-inner-arc"]').waitFor();
+  assert.equal(await dialog.locator('[data-mark="frustum-shortest-path"]').count(),0);
+ }finally{await page.close();}
+});
+
+test('2022 AMC 10 B prints the correct solutions and shows the removed triangle before the common area',async()=>{
+ const page=await open('&form=B&view=solutions&locale=ko',25,'amc10',true,2022);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ try{
+  const articles=page.locator('.edited-own-solution');
+  await articles.nth(24).waitFor();
+  const pack=require('../competition/paper-solutions/amc10-2022-b.json');
+  for(const locale of ['en','zh-Hans','ko']){
+   await page.locator('[data-solution-language="'+locale+'"]').click();
+   await page.waitForFunction(lang=>document.querySelector('.edited-sheet')?.lang===lang&&!document.querySelector('#edited-print').disabled,locale);
+   assert.deepEqual(await page.locator('.edited-solution-title').allTextContents(),pack.items.map(item=>item.versions[locale].title));
+   assert.equal(await page.locator('.edited-sheet-items').evaluateAll(sheets=>sheets.every(n=>n.scrollHeight<=n.clientHeight+2)),true,locale);
+  }
+  await page.evaluate(()=>{window.print=()=>{};window.focus=()=>{};});
+  await page.locator('#edited-print').click();
+  const frame=page.frameLocator('.edited-paper-print-frame');
+  await frame.locator('.edited-own-solution').nth(24).waitFor({state:'attached'});
+  assert.equal(await frame.locator('.edited-sheet-items').evaluateAll(sheets=>sheets.every(n=>n.scrollHeight<=n.clientHeight+2)),true);
+  await articles.nth(15).locator('.edited-animation-link').click();
+  const dialog=page.locator('#study-board-window');
+  const params=new URL(page.url()).searchParams;
+  assert.deepEqual(['program','year','form','number'].map(key=>params.get(key)),['amc10','2022','B','16']);
+  for(const mark of ['tilted-square-legs','tilted-square-vertices','excluded-triangle']){
+   await dialog.locator('[data-mark="'+mark+'"]').waitFor();
+   await dialog.locator('[data-sb="workedNext"]').click();
+  }
+  await dialog.locator('button[data-locale="zh-Hans"]').click();
+  await dialog.locator('[data-mark="tilted-square-overlap"]').waitFor();
+  assert.match(await dialog.locator('[aria-current=step]').innerText(),/重叠面积/);
+  assert.equal(await dialog.locator('.sb-answer-key').count(),0);
+  await dialog.locator('[data-sb="workedBack"]').click();
+  await dialog.locator('[data-mark="excluded-triangle"]').waitFor();
+  assert.equal(await dialog.locator('[data-mark="tilted-square-overlap"]').count(),0);
+ }finally{await page.close();}
+});
+
+test('2022 AMC 12 B prints localized solutions and draws the four removed corners in order',async()=>{
+ const page=await open('&form=B&view=solutions&locale=ko',25,'amc12',true,2022);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ try{
+  const articles=page.locator('.edited-own-solution');
+  await articles.nth(24).waitFor();
+  const pack=require('../competition/paper-solutions/amc12-2022-b.json');
+  for(const locale of ['en','zh-Hans','ko']){
+   await page.locator('[data-solution-language="'+locale+'"]').click();
+   await page.waitForFunction(lang=>document.querySelector('.edited-sheet')?.lang===lang&&!document.querySelector('#edited-print').disabled,locale);
+   assert.deepEqual(await page.locator('.edited-solution-title').allTextContents(),pack.items.map(item=>item.versions[locale].title));
+   assert.equal(await page.locator('.edited-sheet-items').evaluateAll(sheets=>sheets.every(n=>n.scrollHeight<=n.clientHeight+2)),true,locale);
+  }
+  await page.evaluate(()=>{window.print=()=>{};window.focus=()=>{};});
+  await page.locator('#edited-print').click();
+  const frame=page.frameLocator('.edited-paper-print-frame');
+  await frame.locator('.edited-own-solution').nth(24).waitFor({state:'attached'});
+  assert.equal(await frame.locator('.edited-sheet-items').evaluateAll(sheets=>sheets.every(n=>n.scrollHeight<=n.clientHeight+2)),true);
+  await articles.nth(24).locator('.edited-animation-link').click();
+  const dialog=page.locator('#study-board-window');
+  const params=new URL(page.url()).searchParams;
+  assert.deepEqual(['program','year','form','number'].map(key=>params.get(key)),['amc12','2022','B','25']);
+  for(const mark of ['outer-hexagon-height','hexagon-notch-intersection','four-corner-cutouts']){
+   await dialog.locator('[data-mark="'+mark+'"]').waitFor();
+   await dialog.locator('[data-sb="workedNext"]').click();
+  }
+  await dialog.locator('button[data-locale="zh-Hans"]').click();
+  await dialog.locator('[data-mark="concave-polygon-area"]').waitFor();
+  assert.match(await dialog.locator('[aria-current=step]').innerText(),/面积为/);
+  assert.equal(await dialog.locator('.sb-answer-key').count(),0);
+  await dialog.locator('[data-sb="workedBack"]').click();
+  await dialog.locator('[data-mark="four-corner-cutouts"]').waitFor();
+  assert.equal(await dialog.locator('[data-mark="concave-polygon-area"]').count(),0);
+ }finally{await page.close();}
+});
+
+for(const [year,form,label,papers] of [
+ [2019,'A','A',[
+  ['amc10',16,['circles-centre-rhombus','circles-height-interval','circles-shaded-area']],
+  ['amc12',25,['orthic-altitudes','orthic-deviation-rule','orthic-fourteenth-acute','orthic-fifteenth-obtuse']]
+ ]],
+ [2019,'B','B',[
+  ['amc10',20,['semicircle-upper-half','semicircle-middle-strip','semicircle-chord-sector','semicircle-area-coefficients']],
+  ['amc12',10,['road-route-degree-parity','road-route-eight-endpoints','road-route-four-omissions','road-route-two-loop-directions']]
+ ]],
+ [2026,'A','A',[
+  ['amc10',21,['triples-corner-constraint','triples-total-count','triples-all-o','triples-four-winning-partitions']],
+  ['amc12',24,['trapezoid-two-tangent-circles','trapezoid-vertex-tangents','trapezoid-equal-common-tangents','trapezoid-equations','trapezoid-centre-distance']]
+ ]],
+ [2026,'B','B',[
+  ['amc10',25,['fan-twelve-rotations','fan-intersection-h','fan-sector-boundary','fan-subtract-notch','fan-total-area']],
+  ['amc12',18,['ribbon-unroll-equal-strips','ribbon-unrolled-right-triangle','ribbon-height']]
+ ]],
+ [2025,'B','B',[
+  ['amc10',25,['billiard-initial-direction','billiard-unfolded-grid','billiard-first-corner','billiard-folded-final-vertex']],
+  ['amc12',24,['sine-log-solution-range','sine-log-ten-negative-waves','sine-log-positive-waves','sine-log-chord-on-increase','sine-log-chord-outruns-log','sine-log-total-intersections']]
+ ]],
+ [2025,'A','A',[
+  ['amc10',6,['trisector-twenty-degree-rays','trisector-forty-degree-rays','trisector-smallest-hexagon-angle']],
+  ['amc12',25,['domain-closed-zeros','domain-open-poles','domain-cancelled-formula','domain-repeated-pole-five-functions','domain-extra-hole-three-positions','domain-eight-functions']]
+ ]],
+ [2020,'A','A',[
+  ['amc10',13,['frog-square-diagonals','frog-four-first-moves','frog-weighted-probability']],
+  ['amc12',24,['rotation-point-prime','rotation-right-triangle','rotation-two-possible-angles','rotation-side-length']]
+ ]],
+ [2020,'B','B',[
+  ['amc10',21,['equal-regions-square-side','square-extend-diagonal','square-two-isosceles-areas','square-fi-squared']],
+  ['amc12',25,['sine-height-profile','sine-left-triangle','sine-right-triangle','sine-probability-maximum']]
+ ]],
+ [2021,'A','A',[
+  ['amc10',12,['equal-cone-volumes','same-cone-volume-scale','cone-rise-ratio']],
+  ['amc12',24,['common-chord-central-angle','common-chord-midpoint-centres','common-chord-perpendicular-height','common-chord-area']]
+ ]],
+ [2021,'B','B',[
+  ['amc10',23,['coin-centre-allowed-square','coin-expanded-corners','coin-expanded-diamond','coin-region-probability']],
+  ['amc12',24,['projections-to-diagonals','diagonal-area-sine','diagonal-square-equation','diagonal-longer-square']]
+ ]],
+ [2021,'C','A',[
+  ['amc10',25,['quadratic-two-preimage-levels','quadratic-vertex-bound','quadratic-extremal-roots','quadratic-p-one']],
+  ['amc12',21,['trapezoid-diagonal-axis','trapezoid-parallel-slopes','trapezoid-leg-equality','trapezoid-area-heights']]
+ ]],
+ [2021,'D','B',[
+  ['amc10',25,['outer-square-projections','outer-square-equal-width-height','unknown-rectangle-components','two-inscribed-rectangles','inscribed-rectangles-area-total']],
+  ['amc12',24,['angle-bisector-equal-products','second-circle-power','triangle-cosine','circle-chord-distance']]
+ ]]
+]){
+ const spring=form==='A'||form==='B';
+ const season=year===2021?(spring?'spring ':'fall '):'';
+ test(year+' '+season+label+' prints both localized papers and advances each paper’s own board',async()=>{
+  for(const [program,question,marks] of papers){
+   const page=await open('&form='+form+'&view=solutions&locale=ko',25,program,true,year);
+   await page.emulateMedia({reducedMotion:'reduce'});
+   try{
+    const articles=page.locator('.edited-own-solution');
+    await articles.nth(24).waitFor();
+    const pack=require('../competition/paper-solutions/'+program+'-'+year+'-'+form.toLowerCase()+'.json');
+    const titleLocale=locale=>({en:spring?'Spring':'Fall','zh-Hans':spring?'春季':'秋季',ko:spring?'봄':'가을'})[locale];
+    const paperTitle=locale=>new RegExp(season?titleLocale(locale):year+' AMC '+program.slice(3)+' '+form);
+    const dialogTitle=locale=>new RegExp(season?titleLocale(locale)+' '+label:'AMC '+program.slice(3)+' '+form);
+    for(const locale of ['en','zh-Hans','ko']){
+     await page.locator('[data-solution-language="'+locale+'"]').click();
+     await page.waitForFunction(lang=>document.querySelector('.edited-sheet')?.lang===lang&&!document.querySelector('#edited-print').disabled,locale);
+     assert.deepEqual(await page.locator('.edited-solution-title').allTextContents(),pack.items.map(item=>item.versions[locale].title));
+     if(year<=2020){
+      const working=await page.locator('.edited-solution-steps').allTextContents();
+      assert.equal(working.length,25);
+      assert.ok(working.every(text=>!text.includes('/')),locale);
+     }
+     assert.match(await page.locator('.edited-sheet-header h2').first().textContent(),paperTitle(locale));
+     assert.match(await page.locator('.edited-sheet-footer').last().textContent(),paperTitle(locale));
+     assert.equal(await page.locator('.edited-sheet-items').evaluateAll(sheets=>sheets.every(n=>n.scrollHeight<=n.clientHeight+2)),true,locale);
+    }
+    await page.evaluate(()=>{window.print=()=>{};window.focus=()=>{};});
+    await page.locator('#edited-print').click();
+    const frame=page.frameLocator('.edited-paper-print-frame');
+    await frame.locator('.edited-own-solution').nth(24).waitFor({state:'attached'});
+    assert.match(await frame.locator('.edited-sheet-header h2').first().textContent(),paperTitle('ko'));
+    assert.equal(await frame.locator('.edited-sheet-items').evaluateAll(sheets=>sheets.every(n=>n.scrollHeight<=n.clientHeight+2)),true);
+    await articles.nth(question-1).locator('.edited-animation-link').click();
+    const dialog=page.locator('#study-board-window');
+    const params=new URL(page.url()).searchParams;
+    assert.deepEqual(['program','year','form','number'].map(key=>params.get(key)),[program,String(year),form,String(question)]);
+    assert.match(await dialog.innerText(),dialogTitle('ko'));
+    const steps=dialog.locator('.sb-diagram-steps li');
+    const manuscript=pack.items[question-1].versions;
+    const count=manuscript.ko.steps.length;
+    for(let stage=0;stage<count-1;stage++){
+     await dialog.locator('[data-mark="'+marks[stage]+'"]').waitFor();
+     await dialog.locator('[data-sb="workedNext"]').click();
+     assert.equal(await steps.count(),stage+2);
+    }
+    await dialog.locator('button[data-locale="zh-Hans"]').click();
+    await dialog.locator('[data-mark="'+marks.at(-1)+'"]').waitFor();
+    assert.match(await dialog.innerText(),dialogTitle('zh-Hans'));
+    await dialog.locator('.sb-work-details h3').getByText(manuscript['zh-Hans'].title,{exact:true}).waitFor();
+    assert.equal(await dialog.locator('.sb-key, .sb-answer-key').count(),0);
+    await dialog.locator('[data-sb="workedBack"]').click();
+    assert.equal(await steps.count(),count-1);
+    await dialog.locator('[data-mark="'+marks.at(-2)+'"]').waitFor();
+    assert.equal(await dialog.locator('[data-mark="'+marks.at(-1)+'"]').count(),0);
+   }finally{await page.close();}
+  }
+ });
+}
+
+test('2021 fall A authored solution opens in the helper and keeps the matched concept practice',async()=>{
+ const page=await open('&form=C&locale=ko#amc12-2021C-q1',25,'amc12',true,2021);
+ try{
+  const modal=page.locator('#paper-tutor');
+  await modal.waitFor({state:'visible'});
+  assert.match(await modal.locator('#tutor-paper').innerText(),/2021.*가을/);
+  assert.match(await modal.getByRole('link',{name:/기출문제 보기/}).getAttribute('href'),/amc12\/2021C\/problem\/1$/);
+  await modal.locator('[data-action="next"]').click();
+  assert.equal(await modal.locator('.tutor-reply li').count(),0);
+  assert.equal(await modal.locator('.tutor-current-text[aria-current="step"]').count(),1);
+  // The short explanation may lead; the full authored step is then one disclosure away.
+  const full=modal.locator('details[data-fold="full"]');
+  if(await full.count()){await fold(modal,'full');assert.match(await full.innerText(),/2112.*2021.*91/);}
+  else assert.match(await modal.locator('.tutor-current-text').innerText(),/2112.*2021.*91/);
+  await modal.locator('[data-tutor-lang="zh-Hans"]').click();
+  await modal.getByRole('button',{name:'概念练习',exact:true}).click();
+  assert.match(await modal.locator('.tutor-prompt').innerText(),/[\u3400-\u9fff]/);
+ }finally{await page.close();}
+});
+
+test('2025 AMC 12 A offers the mathematical result for the voided item in print, the helper, and the study board',async()=>{
+ const page=await open('&form=A&view=solutions&locale=ko',25,'amc12',true,2025);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ try{
+  const reviewUrl=page.url();
+  const article=page.locator('.edited-own-solution[data-question="25"]');
+  await article.waitFor();
+  const labels=[['en','Mathematical result: 8','Show result','Mathematical result 8'],
+    ['zh-Hans','推导结果: 8','查看推导结果','推导结果 8'],['ko','풀이 결과: 8','풀이 결과 보기','풀이 결과 8']];
+  for(const [language,label] of labels){
+   await page.locator('[data-solution-language="'+language+'"]').click();
+   await page.waitForFunction(locale=>document.querySelector('.edited-sheet')?.lang===locale,language);
+   assert.equal(await article.locator('.edited-solution-answer').textContent(),label);
+   assert.match(await article.locator('.edited-score-note').textContent(),/6/);
+  }
+  await article.locator('.edited-animation-link').click();
+  const dialog=page.locator('#study-board-window');
+  assert.equal(await dialog.locator('.sb-answer').count(),0);
+  assert.match(await dialog.locator('.sb-explain').innerText(),/무효 문항 · 응답에 관계없이 6점/);
+  for(let i=1;i<6;i++)await dialog.locator('[data-sb="workedNext"]').click();
+  for(const [language,,buttonLabel,resultLabel] of labels){
+   await dialog.locator('button[data-locale="'+language+'"]').click();
+   await dialog.getByRole('button',{name:buttonLabel,exact:true}).click();
+   assert.equal(await dialog.locator('.sb-key').textContent(),resultLabel);
+   await dialog.locator('[data-sb="answer"]').click();
+  }
+  await page.goto(reviewUrl.replace("&view=solutions","")+"#amc12-2025A-q25",{waitUntil:"networkidle"});
+  const tutor=page.locator('#paper-tutor');
+  await tutor.waitFor({state:'visible'});
+  assert.equal(await tutor.locator('[data-action="pick"][aria-current="true"]').getAttribute('data-number'),'25');
+  for(let i=0;i<6;i++)await tutor.locator('[data-action="next"]').click();
+  await fold(tutor,'answer');
+  await tutor.locator('[data-action="showAnswer"]').click();
+  await fold(tutor,'answer');
+  assert.equal(await tutor.locator('.tutor-key').textContent(),'풀이 결과 8');
+ }finally{await page.close();}
+});

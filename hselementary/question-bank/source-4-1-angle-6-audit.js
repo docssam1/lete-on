@@ -169,7 +169,7 @@ function auditClockSvg(svg, variant) {
     const end = [Number(attribute(hand, "x2")), Number(attribute(hand, "y2"))];
     const radians = (90 - normalize(clockAngle + rotation)) * Math.PI / 180;
     const expectedEnd = [110 + length * Math.cos(radians), 110 - length * Math.sin(radians)];
-    assert(role === "hour" ? length === 48 : length === 72, `분기 ${variant}: 시침·분침 길이가 뒤바뀌었습니다.`);
+    assert(role === "hour" ? length === (numerals ? 40 : 48) : length === (numerals ? 56 : 72), `분기 ${variant}: 시침·분침 길이가 뒤바뀌었습니다.`);
     assert(Math.abs(pointDistance(start, end) - length) < 0.15, `분기 ${variant}: ${role} 바늘 길이가 자료와 다릅니다.`);
     assert(pointDistance(end, expectedEnd) < 0.2, `분기 ${variant}: ${role} 바늘이 회전값과 다른 방향입니다.`);
   }
@@ -318,8 +318,8 @@ for (const variant of safeVariants) {
 }
 
 const styles = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
-check(styles.includes(".source41-clock .hour-hand{stroke:#d18b08;stroke-width:5"), "시침의 굵기 스타일이 없습니다.");
-check(styles.includes(".source41-clock .minute-hand{stroke:#1d6fb8;stroke-width:3.2"), "분침의 굵기 스타일이 없습니다.");
+check(styles.includes(".source41-clock .hour-hand{stroke:#222222;stroke-width:5"), "시침의 굵기 스타일이 없습니다.");
+check(styles.includes(".source41-clock .minute-hand{stroke:#222222;stroke-width:3.2"), "분침의 굵기 스타일이 없습니다.");
 check(styles.includes('font-family:Pretendard,"Malgun Gothic",Arial,sans-serif'), "시계 숫자와 각도 글자의 공통 글꼴이 없습니다.");
 
 if (failures.length) {

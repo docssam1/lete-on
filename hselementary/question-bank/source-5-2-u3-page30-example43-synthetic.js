@@ -45,6 +45,7 @@
     });
   }
 
+  // 2026-11-30 원본 p.30 예제 4-3처럼 사다리꼴 안을 회색으로 칠하고, 구할 길이 자리에 "?"는 쓰지 않는다.
   function diagram(shape, { solution = false, target = 0 } = {}) {
     const width = 600, height = 360, pad = 58;
     const { L, G, N, D, B, M, V } = shape.points;
@@ -74,11 +75,11 @@
     const mid=(a,b)=>({x:(p[a].x+p[b].x)/2,y:(p[a].y+p[b].y)/2});
     const answerValue=target===0?2*shape.topBase:target===1?shape.topBase:shape.base;
     const top=mid("G","N"),bot=mid("L","D"),ext=mid("D","M");
-    const marker=(x,y,value)=>`<text class="${solution?"source52-p30e43-answer-label":"source52-p30e43-target-label"}" x="${round(x)}" y="${round(y)}">${value}</text>`;
+    const marker=(x,y,value)=>value==="?"?"":`<text class="${solution?"source52-p30e43-answer-label":"source52-p30e43-target-label"}" x="${round(x)}" y="${round(y)}">${value}</text>`;
     const result=target===0?marker(top.x,top.y-13,solution?`${fmt(shape.topBase)} cm`:"?")+marker(ext.x,ext.y+27,solution?`${fmt(shape.topBase)} cm`:"?"):target===1?marker(top.x,top.y-13,solution?`${fmt(shape.topBase)} cm`:"?"):marker(bot.x,bot.y+57,solution?`${fmt(shape.base)} cm`:"?");
     const baseLabel=target===2?marker(top.x,top.y-13,`${fmt(shape.topBase)} cm`):marker(bot.x,bot.y+57,`${fmt(shape.base)} cm`);
     const aria = `사다리꼴 ㄱㄴㄷㄹ의 두 밑각은 60도, ㄱㄴ은 ${fmt(shape.leg)}센티미터, ${target===2?`ㄱㄹ은 ${fmt(shape.topBase)}`:`ㄴㄷ은 ${fmt(shape.base)}`}센티미터이고 ㄹㅂ=ㅂㄷ입니다.${solution?` 구한 값은 ${fmt(answerValue)}센티미터입니다.`:""}`;
-    return `<svg class="source52-p30e43-diagram" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(aria)}" xmlns="http://www.w3.org/2000/svg"><g class="source52-p30e43-figure">${line("L", "G")}${line("G", "N")}${line("N", "D")}${line("D", "L")}${line("D", "M")}${line("G", "B")}${line("B", "M")}</g>${construction}<g class="source52-p30e43-marks">${equalTicks}${angleArc("L", "G", "D", 25, "source52-p30e43-sixty-arc")}${angleArc("D", "N", "L", 25, "source52-p30e43-sixty-arc")}</g>${angleLabels}${result}${target===2?baseLabel:""}${label("L", "ㄴ", -24, 14)}${label("G", "ㄱ", -18, -12)}${label("N", "ㄹ", 10, -10)}${label("D", "ㄷ", 10, 18)}${label("B", "ㅂ", 9, 1)}${label("M", "ㅁ", 10, 12)}<text class="source52-p30e43-dimension" x="${round((p.L.x + p.D.x) / 2 - 20)}" y="${round(p.D.y + 57)}">${target===2?"":fmt(shape.base)+" cm"}</text><text class="source52-p30e43-dimension" x="${round((p.L.x + p.G.x) / 2 - 40)}" y="${round((p.L.y + p.G.y) / 2)}">${fmt(shape.leg)} cm</text></svg>`;
+    return `<svg class="source52-p30e43-diagram" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(aria)}" xmlns="http://www.w3.org/2000/svg"><polygon class="source52-p30e43-shade" points="${["L","G","N","D"].map(k=>`${p[k].x},${p[k].y}`).join(" ")}" style="fill:#dcdcdc;stroke:none"/><g class="source52-p30e43-figure">${line("L", "G")}${line("G", "N")}${line("N", "D")}${line("D", "L")}${line("D", "M")}${line("G", "B")}${line("B", "M")}</g>${construction}<g class="source52-p30e43-marks">${equalTicks}${angleArc("L", "G", "D", 25, "source52-p30e43-sixty-arc")}${angleArc("D", "N", "L", 25, "source52-p30e43-sixty-arc")}</g>${angleLabels}${result}${target===2?baseLabel:""}${label("L", "ㄴ", -24, 14)}${label("G", "ㄱ", -18, -12)}${label("N", "ㄹ", 10, -10)}${label("D", "ㄷ", 10, 18)}${label("B", "ㅂ", 9, 1)}${label("M", "ㅁ", 10, 12)}<text class="source52-p30e43-dimension" x="${round((p.L.x + p.D.x) / 2 - 20)}" y="${round(p.D.y + 57)}">${target===2?"":fmt(shape.base)+" cm"}</text><text class="source52-p30e43-dimension" x="${round((p.L.x + p.G.x) / 2 - 40)}" y="${round((p.L.y + p.G.y) / 2)}">${fmt(shape.leg)} cm</text></svg>`;
   }
 
   function makeQuestion(variant=0,difficultyOffset=0,reviewLocked=false){

@@ -6,6 +6,20 @@
     'sh-selection-r01':'SH:high-selection', 'sh-selection-r02':'SH:high-selection',
     'sh-selection-r03':'SH:high-selection', 'sh-selection-r04':'SH:high-selection',
     'sh-selection-r05':'SH:high-selection',
+    'dp-11-a-entry-r01':'DP:middle1',
+    'dp-11-s-entry-r01':'DP:middle1',
+    'dp-11-a-entry-r02':'DP:middle1',
+    'dp-11-s-entry-r02':'DP:middle1',
+    'dp-11-a-entry-r03':'DP:middle1',
+    'dp-11-s-entry-r03':'DP:middle1',
+    'dp-11-a-transfer-r02':'DP:middle11-transfer',
+    'dp-11-s-transfer-r02':'DP:middle11-transfer',
+    'dp-11-a-transfer-r03':'DP:middle11-transfer',
+    'dp-11-s-transfer-r03':'DP:middle11-transfer',
+    'dp-11-a-transfer-r04':'DP:middle11-transfer',
+    'dp-11-s-transfer-r04':'DP:middle11-transfer',
+    'dp-11-a-transfer-final':'DP:middle11-transfer',
+    'dp-11-s-transfer-final':'DP:middle11-transfer',
     'dp-middle22-transfer-r01':'DP:middle-transfer',
     'dp-middle22-transfer-r02':'DP:middle-transfer',
     'dp-middle22-transfer-r03':'DP:middle-transfer',
@@ -36,7 +50,10 @@
       .sort((a,b) => Number(b.exams.length > 0) - Number(a.exams.length > 0));
   }
   function roundLabel(exam) {
-    return exam.title.includes('최종') ? '최종(마무리)' : exam.title.match(/\d+회$/)?.[0] || exam.title;
+    const round = exam.title.includes('최종') ? '최종(마무리)' : exam.title.match(/\d+회$/)?.[0] || exam.title;
+    const edition = exam.id.match(/^dp-11-([as])-(?:entry|transfer)-/i)?.[1];
+    if (edition === 'a') return `${round} A판 · 쉬운 단계`;
+    return edition ? `${round} ${edition.toUpperCase()}판` : round;
   }
   function selectionForExam(id){const value=courseByExam[id];if(!value)return null;const [program,course]=value.split(':');return {program,course};}
   root.HIGHSELECT_PROMO_NAV = Object.freeze({examsFor,coursesFor,roundLabel,selectionForExam});

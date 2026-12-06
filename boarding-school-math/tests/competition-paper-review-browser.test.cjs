@@ -598,7 +598,7 @@ test("Grade 7 paper marks yield partial learning review and no score estimate", 
   await page.close();
 });
 
-test("2010 AIME review compares a completed paper with the matching historical grade distribution", async function () {
+test("2010 AIME shows the answer count without a grade distribution or an unsupported paper distribution", async function () {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -608,10 +608,9 @@ test("2010 AIME review compares a completed paper with the matching historical g
   }
   await page.getByRole("button", { name: "결과 보기" }).click();
   assert.match(await page.locator("#score-estimate-value").innerText(), /8 \/ 15/);
-  assert.equal(await page.locator("#aime-historical-grade-reference").isVisible(), true);
-  assert.match(await page.locator("#aime-historical-grade-summary").innerText(), /2010 AIME I · Grade 8 · 학년 표본 136명 · 8\/15점/);
-  assert.match(await page.locator("#aime-historical-grade-result").innerText(), /104명 \/ 136명 · 76\.47% · 같은 점수 15명/);
-  assert.equal(await page.locator("#aime-historical-grade-source").getAttribute("href"), "https://www.scribd.com/document/51428451/2010-HS-summary");
+  assert.equal(await page.locator("#aime-historical-grade-reference").isVisible(), false);
+  assert.equal(await page.locator("#aime-cohort-reference").isVisible(), false);
+  assert.match(await page.locator("#report-roadmap-note").innerText(), /학년별 순위·등급/);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -649,7 +648,7 @@ test("AIME review opens year/form archive, captures integer answers, and stays s
   await page.getByRole("button", { name: "결과 보기" }).click();
   assert.equal(await page.locator(".review-report").isVisible(), true, await page.locator("#paper-error").innerText());
   assert.match(await page.locator("#score-estimate-value").innerText(), /AIME 원본 정답 수 · 13 \/ 15/);
-  assert.equal(await page.locator("#report-review-items-list li").count(), 2);
+  assert.equal(await page.locator("#report-review-items-list > li[data-review-question]").count(), 2);
   assert.match(await page.locator("#report-roadmap-note").innerText(), /학년별 순위·등급이나 AIME 자격 판단은 제공하지 않아요/);
   assert.match(await page.locator("#report-follow-up-link").getAttribute("href"), /aime-practice\.html.*domains=algebra%2Cnumber.*sourceYear=2026.*sourceForm=II/s);
   await page.locator("#save-diagnostic").click();
@@ -1133,4 +1132,24 @@ test('a submitted blank original test receives the real blank score, while ordin
  await page.locator('.review-form-actions button[type=submit]').click();assert.equal(await page.evaluate(()=>GFIELDOriginalPaperExam.isSubmitted()),true);
  const paper=page.locator('[data-paper-year="2026"][data-paper-form="B"]');assert.match(await paper.textContent(),/37\.5 \/ 150/);assert.match(await paper.textContent(),/자료 준비 중/);assert.equal(await paper.getAttribute('data-study-state'),'complete');assert.equal(await page.locator('.saved-diagnostic-entry').count(),1);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.close();
+});
+
+test("a void AMC question stays out of answer and concept results while its six points are saved", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(`${url}?grade=9&program=amc12&year=2025&form=A`, { waitUntil: "networkidle" });
+    const voided = page.locator('.paper-mark-row[data-state="voided"]');
+    assert.match(await voided.innerText(), /Q25.*무효 문항.*6점/s);
+    assert.equal(await voided.locator('[data-omr-choice="E"]').isDisabled(), true);
+    await page.locator('[data-question="1"][data-field="answer"]').selectOption("E", { force: true });
+    await page.locator("#apply-answer-key").click();
+    assert.match(await page.locator("#answer-key-action-status").innerText(), /정답 1 · 오답 0 · 미응답 23/);
+    await page.getByRole("button", { name: "결과 보기" }).click();
+    assert.match(await page.locator("#score-estimate-value").textContent(), /46.5 \/ 150/);
+    assert.equal(await page.locator('[data-review-question="25"]').count(), 0);
+    assert.match(await page.locator("#paper-question-bands .paper-question-band").last().innerText(), /0 \/ 4 정답/);
+    await page.locator("#save-diagnostic").click();
+    assert.match(await page.locator("#diagnostic-save-status").innerText(), /복습 요약을 이 기기에 저장/);
+    assert.match(await page.locator("#saved-diagnostic-list").innerText(), /AMC 12/);
+  } finally { await page.close(); }
 });

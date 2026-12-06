@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f3f5f4">
   <title>LETE-ON | 황소 초등 문제은행</title>
-  <link rel="stylesheet" href="./styles.css?v=20261128-hw45">
+  <link rel="stylesheet" href="./styles.css?v=20261207-gray3">
   <link rel="stylesheet" href="./worksheet-tools.css?v=bank-20261015j">
   <link rel="stylesheet" href="./typography.css?v=bank-20260924a">
   <link rel="stylesheet" href="./source-5-2-u3-page25-mission2-copy-synthetic.css?v=grade52-u3-mission23-copy-20261030">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="./source-5-2-u3-page29-mission5-synthetic.css?v=grade52-u3-p29-mission5-20261030">
   <link rel="stylesheet" href="./source-5-2-u3-page29-mission6-synthetic.css?v=grade52-u3-p29-mission6-20261030">
   <link rel="stylesheet" href="./source-5-2-u3-page38-print.css?v=grade52-u3-mixed-four-20261101">
-  <link rel="stylesheet" href="./four-up-print.css?v=20261128-hw45">
+  <link rel="stylesheet" href="./four-up-print.css?v=20261203-fixed">
   <link rel="stylesheet" href="./source-5-2-u3-page39-print.css?v=grade52-u3-dot-cut-20261101">
   <link rel="stylesheet" href="./source-5-2-u3-page37-print.css?v=grade52-u3-p37-print-20261101">
   <link rel="stylesheet" href="./source-5-2-u3-page36-print.css?v=grade52-u3-p36-print-20261101">
@@ -172,11 +172,11 @@
   <link rel="stylesheet" href="./source-6-2-tape-count.css?v=bank-20260930a">
   <link rel="stylesheet" href="./source-6-2-overlap-triangles.css?v=bank-20260930a">
   <link rel="stylesheet" href="./source-6-2-e2-geometry.css?v=bank-20261003a">
-  <link rel="stylesheet" href="./source-6-2-height-views.css?v=bank-20261003d">
+  <link rel="stylesheet" href="./source-6-2-height-views.css?v=20261130-fig62">
   <link rel="stylesheet" href="./source-6-2-stack-questions.css?v=20261123-a4fit">
   <link rel="stylesheet" href="./source-6-2-stack-observation.css?v=bank-20261012a">
   <link rel="stylesheet" href="./source-6-2-stack-operation-questions.css?v=bank-20261012a">
-  <link rel="stylesheet" href="./source-6-2-stack-count-questions.css?v=bank-20261012a">
+  <link rel="stylesheet" href="./source-6-2-stack-count-questions.css?v=20261130-fig62">
   <link rel="stylesheet" href="./source-6-2-stack-hidden-example3-questions.css?v=bank-20261012d">
   <link rel="stylesheet" href="./source-6-2-stack-color-example4-questions.css?v=bank-20261012e">
   <link rel="stylesheet" href="./source-6-2-painted-stacks-questions.css?v=bank-20261012n">
@@ -218,7 +218,7 @@
             <span class="panel-kicker">STEP 1</span>
             <h2>학습지 종류와 범위 선택</h2>
           </div>
-          <p>원본 심화 문제를 한 문제 한 유형으로 나누고, 학년·학기와 단원에 맞춰 정리했습니다.</p>
+          <p id="bankIntro">원본 심화 문제를 한 문제 한 유형으로 나누고, 학년·학기와 단원에 맞춰 정리했습니다.</p>
         </header>
 
         <div class="semester-filter">
@@ -237,6 +237,7 @@
           <div class="segmented book-segments" id="bookFilter" role="group" aria-label="교재 고르기" hidden>
             <button type="button" class="segment is-active" data-book="simwha">심화</button>
             <button type="button" class="segment" data-book="silryeok">실력</button>
+            <button type="button" class="segment" data-book="ilpum" hidden>일품</button>
           </div>
           <div class="filter-caption">함께 고르기</div>
           <div class="semester-chips" id="semesterPicker" role="group" aria-label="여러 학년·학기를 함께 보기"></div>
@@ -249,8 +250,8 @@
                 <h3>단원과 세부 유형</h3>
               </div>
               <label class="tree-search" for="typeSearchInput">
-                <span class="sr-only">소단원과 유형 검색</span>
-                <input id="typeSearchInput" class="input-text" type="search" placeholder="소단원·유형 검색">
+                <span class="sr-only">문항 번호 또는 유형명 검색. 여러 번호는 쉼표로 구분</span>
+                <input id="typeSearchInput" class="input-text" type="search" placeholder="번호·유형명 (예 7, 12, 18)">
               </label>
             </header>
             <div class="tree-tools">
@@ -260,7 +261,7 @@
                   <option value="">전체 대단원</option>
                 </select>
               </label>
-              <span class="tree-standard">심화 문제은행</span>
+              <span class="tree-standard" id="treeStandard">심화 문제은행</span>
             </div>
             <div class="type-tree" id="typeList" aria-live="polite"></div>
             <div class="catalog-empty" id="catalogEmpty" hidden>조건에 맞는 유형이 없습니다.</div>
@@ -395,21 +396,21 @@
 
   <script defer src="./source-inventory-4-1.js?v=bank-20260913f"></script>
   <script defer src="./source-inventory-4-2-quadrilateral.js?v=bank-20260922d"></script>
-  <script defer src="./source-inventory-grade6.js?v=20261124-e4-m45-svg"></script>
+  <script defer src="./source-inventory-grade6.js?v=20261203-r06-labels"></script>
   <script defer src="./source-grade6-release-20261122-registry.js?v=20261123-u3-source"></script>
   <script defer src="./source-grade6-release-20261122.js?v=20261122b"></script>
-  <script defer src="./curriculum.js?v=20261128-hw45"></script>
+  <script defer src="./curriculum.js?v=20261203-parallel"></script>
   <script defer src="./source-lower-release-20261122-registry.js?v=20261122b"></script>
   <script defer src="./source-lower-release-20261122.js?v=20261122b"></script>
   <script defer src="./source-lock-reasons-20261122.js?v=20261122b"></script>
-  <script defer src="./generators.js?v=20261129-jo-range"></script>
+  <script defer src="./generators.js?v=20261207-silgray"></script>
   <script defer src="./source-5-2-u5-page53-mission3-synthetic.js?v=grade52-u5-m3-practice-20261030"></script>
   <script defer src="./source-5-2-u5-page48-example14-practice.js?v=grade52-u5-string-four-20261102"></script>
   <script defer src="./source-5-2-u5-cuboid-grid-practice.js?v=grade52-u5-grid-nine-20261106"></script>
   <script defer src="./source-5-2-u5-unit-cube-count-practice.js?v=20261106-u5-unit-cubes-practice"></script>
   <script defer src="./source-5-2-u5-check108-packing-practice.js?v=grade52-u5-packing-practice-20261102"></script>
   <link rel="stylesheet" href="./source-5-2-u5-page108-practice.css?v=20261104-u5-p112-q39-layout">
-  <script defer src="./source-5-2-u5-page108-practice.js?v=20261121-label-fit"></script>
+  <script defer src="./source-5-2-u5-page108-practice.js?v=20261202-v52u5"></script>
   <script defer src="./source-5-2-u5-roll-top-similar.js?v=20261108-2"></script>
   <script defer src="./source-5-2-u5-multiple-roll-paths-similar.js?v=20261108-1"></script>
   <script defer src="./source-5-2-u5-roll-opposite-similar.js?v=20261108-1"></script>
@@ -426,9 +427,9 @@
   <script defer src="./source-5-2-u5-cube-cut-similar.js?v=20261106-u5-cube-cut-nine"></script>
   <script defer src="./source-5-2-u5-mixed-packing-similar.js?v=20261103-u5-mixed-packing-similar"></script>
   <script defer src="./source-5-2-u5-check113-arrow-practice.js?v=grade52-u5-arrow-practice-20261102"></script>
-  <script defer src="./source-5-2-u5-p48-example11-original.js?v=20261121-1"></script>
-  <script defer src="./source-5-2-u5-p49-mission1-original.js?v=20261121-1"></script>
-  <script defer src="./source-5-2-u5-p50-exploration2-original.js?v=20261121-2"></script>
+  <script defer src="./source-5-2-u5-p48-example11-original.js?v=20261202-v52u5"></script>
+  <script defer src="./source-5-2-u5-p49-mission1-original.js?v=20261202-v52u5"></script>
+  <script defer src="./source-5-2-u5-p50-exploration2-original.js?v=20261202-v52u5"></script>
   <script defer src="./source-5-2-u5-p52-exploration3-original.js?v=20261121-2"></script>
   <script defer src="./source-5-2-u3-rotated-number-synthetic.js?v=grade52-u3-rotated-number-20261030"></script>
   <script defer src="./source-5-2-u3-double-symmetry-overlap-synthetic.js?v=grade52-u3-overlap-print-size-20261103"></script>
@@ -441,10 +442,10 @@
   <script defer src="./source-5-2-u3-slanted-reflection-synthetic.js?v=grade52-u3-reflection-20261030"></script>
   <script defer src="./source-5-2-u3-mirror-path-synthetic.js?v=grade52-u3-mirror-20261030"></script>
   <script defer src="./source-5-2-u3-palindrome-synthetic.js?v=grade52-u3-palindrome-20261030"></script>
-  <script defer src="./source-5-2-u3-symmetry-grid-synthetic.js?v=grade52-u3-sym-grid-original-20261103"></script>
-  <script defer src="./source-5-2-u3-symmetry-kite-angle-synthetic.js?v=grade52-u3-e5-axis-angle-20261101"></script>
+  <script defer src="./source-5-2-u3-symmetry-grid-synthetic.js?v=20261130-fig52c"></script>
+  <script defer src="./source-5-2-u3-symmetry-kite-angle-synthetic.js?v=20261130-fig52c"></script>
   <script defer src="./source-5-2-u3-p32-example52-original.js?v=20261104-1"></script>
-  <script defer src="./source-5-2-u3-double-reflection-synthetic.js?v=20261109-p32-angle-labels"></script>
+  <script defer src="./source-5-2-u3-double-reflection-synthetic.js?v=20261130-fig52c"></script>
   <script defer src="./source-5-2-u3-circle-axis-synthetic.js?v=grade52-u3-circle-axis-20261030"></script>
   <script defer src="./source-5-2-u3-p32-example51-original.js?v=20261104-1"></script>
   <script defer src="./source-5-2-u3-p32-example54-original.js?v=20261104-1"></script>
@@ -453,7 +454,7 @@
   <script defer src="./source-5-2-u3-p33-mission3-original.js?v=20261104-1"></script>
   <script defer src="./source-5-2-u3-p33-mission4-original.js?v=20261104-1"></script>
   <script defer src="./source-5-2-u3-p33-mission2-original.js?v=20261104-1"></script>
-  <script defer src="./source-5-2-u3-p34-originals.js?v=20261104-1"></script>
+  <script defer src="./source-5-2-u3-p34-originals.js?v=20261130-fig52c"></script>
   <script defer src="./source-5-2-u3-p34-example61-original.js?v=20261104-1"></script>
   <script defer src="./source-5-2-u3-p34-example62-original.js?v=20261104-1"></script>
   <script defer src="./source-5-2-u3-p34-example64-original.js?v=20261104-1"></script>
@@ -464,7 +465,7 @@
   <script defer src="./source-5-2-u3-p36-example71-original.js?v=20261104-1"></script>
   <script defer src="./source-5-2-u3-p36-example72-original.js?v=20261122i"></script>
   <script defer src="./source-5-2-u3-p36-example73-original.js?v=20261104-1"></script>
-  <script defer src="./source-5-2-u3-p36-example74-original.js?v=20261104-1"></script>
+  <script defer src="./source-5-2-u3-p36-example74-original.js?v=20261130-fig52c"></script>
   <script defer src="./source-5-2-u3-p37-mission1-original.js?v=20261104-1"></script>
   <script defer src="./source-5-2-u3-p38-exploration8-original.js?v=20261104-1"></script>
   <script defer src="./source-5-2-u3-p38-example81-original.js?v=20261104-1"></script>
@@ -472,7 +473,7 @@
   <script defer src="./source-5-2-u3-p38-example83-original.js?v=20261108-label-padding"></script>
   <script defer src="./source-5-2-u3-p38-example84-original.js?v=20261104-1"></script>
   <script defer src="./source-5-2-u3-p39-mission1-original.js?v=20261104-1"></script>
-  <script defer src="./source-5-2-u3-p39-mission2-original.js?v=20261104-1"></script>
+  <script defer src="./source-5-2-u3-p39-mission2-original.js?v=20261130-fig52c"></script>
   <script defer src="./source-5-2-u3-p39-mission3-original.js?v=20261104-1"></script>
   <script defer src="./source-5-2-u3-p39-mission4-original.js?v=20261104-1"></script>
   <script defer src="./source-5-2-u3-p39-mission5-original.js?v=20261104-1"></script>
@@ -480,8 +481,8 @@
   <script defer src="./source-5-2-u3-p93-q67-q69-clarified-similar.js?v=20261122i"></script>
   <script defer src="./source-5-2-u3-p92-q64-clarified-similar.js?v=20261108-answer-padding"></script>
   <script defer src="./source-5-2-u3-p91-q53-clarified-similar.js?v=20261104-1"></script>
-  <script defer src="./source-5-2-u3-p91-q54-clarified-similar.js?v=20261105-1"></script>
-  <script defer src="./source-5-2-u3-p89-q39-clarified-similar.js?v=20261105-1"></script>
+  <script defer src="./source-5-2-u3-p91-q54-clarified-similar.js?v=20261130-fig52c"></script>
+  <script defer src="./source-5-2-u3-p89-q39-clarified-similar.js?v=20261130-fig52a"></script>
   <script defer src="./source-5-2-u3-p86-q16-clarified-similar.js?v=20261128-hw45"></script>
   <script defer src="./source-5-2-u3-p97-q98-clarified-similar.js?v=20261105-1"></script>
   <script defer src="./source-5-2-u3-p99-q111-clarified-similar.js?v=20261105-1"></script>
@@ -490,15 +491,15 @@
   <script defer src="./source-5-2-u3-reflection-area-synthetic.js?v=grade52-u3-reflection-area-20261030"></script>
   <script defer src="./source-5-2-u3-hexagon-reflection-synthetic.js?v=grade52-u3-hexagon-reflection-20261030"></script>
   <script defer src="./source-5-2-u3-triple-reflection-synthetic.js?v=grade52-u3-triple-reflection-20261030"></script>
-  <script defer src="./source-5-2-u3-symmetric-square-perimeter-synthetic.js?v=grade52-u3-square-perimeter-20261030"></script>
-  <script defer src="./source-5-2-u3-isosceles-axis-angle-synthetic.js?v=grade52-u3-isosceles-axis-20261030"></script>
-  <script defer src="./source-5-2-u3-p33-mission56-originals.js?v=20261104-1"></script>
+  <script defer src="./source-5-2-u3-symmetric-square-perimeter-synthetic.js?v=20261130-fig52c"></script>
+  <script defer src="./source-5-2-u3-isosceles-axis-angle-synthetic.js?v=20261130-fig52c"></script>
+  <script defer src="./source-5-2-u3-p33-mission56-originals.js?v=20261130-fig52c"></script>
   <script defer src="./source-5-2-u3-fold-cut-count-synthetic.js?v=grade52-u3-fold-cut-count-20261030"></script>
   <script defer src="./source-5-2-u3-fold-rectangle-area-synthetic.js?v=grade52-u3-fold-rectangle-labels-20261103"></script>
-  <script defer src="./source-5-2-u3-two-mirror-bounces-synthetic.js?v=grade52-u3-two-mirror-bounces-20261030b"></script>
+  <script defer src="./source-5-2-u3-two-mirror-bounces-synthetic.js?v=20261130-fig52c"></script>
   <script defer src="./source-5-2-u3-fold-fourths-area-synthetic.js?v=grade52-u3-fold-fourths-20261030"></script>
   <script defer src="./source-5-2-u3-clock-palindrome-synthetic.js?v=grade52-u3-clock-palindrome-20261030"></script>
-  <script defer src="./source-5-2-u3-wedge-ball-return-synthetic.js?v=grade52-u3-wedge-ball-20261030"></script>
+  <script defer src="./source-5-2-u3-wedge-ball-return-synthetic.js?v=20261130-fig52c"></script>
   <script defer src="./source-5-2-u3-folded-triangle-pieces-synthetic.js?v=grade52-u3-fold-triangle-20261030"></script>
   <script defer src="./source-5-2-u3-palindrome-included-digit-synthetic.js?v=grade52-u3-palindrome-digit-20261030"></script>
   <script defer src="./source-5-2-u3-laser-corner-synthetic.js?v=grade52-u3-laser-corner-20261030"></script>
@@ -518,7 +519,7 @@
   <script defer src="./source-5-2-u3-page24-example11-synthetic.js?v=grade52-u3-p24-print-20261101"></script>
   <script defer src="./source-5-2-u3-page27-mission5-synthetic.js?v=grade52-u3-p27-print-20261101"></script>
   <script defer src="./source-5-2-u3-page26-example23-synthetic.js?v=grade52-u3-p26-print-20261101"></script>
-  <script defer src="./source-5-2-u3-page26-example24-synthetic.js?v=grade52-u3-p26-print-20261101"></script>
+  <script defer src="./source-5-2-u3-page26-example24-synthetic.js?v=20261130-fig52a"></script>
   <script defer src="./source-5-2-u3-page26-exploration2-synthetic.js?v=grade52-u3-p26-print-20261101"></script>
   <script defer src="./source-5-2-u3-page25-mission2-copy-synthetic.js?v=grade52-u3-p25-print-20261101"></script>
   <script defer src="./source-5-2-u3-page25-mission3-copy-synthetic.js?v=grade52-u3-p25-print-20261101"></script>
@@ -531,21 +532,21 @@
   <script defer src="./source-5-2-u3-page26-example22-synthetic.js?v=grade52-u3-p26-print-20261101"></script>
   <script defer src="./source-5-2-u3-page27-mission6-synthetic.js?v=grade52-u3-p27-print-20261101"></script>
   <script defer src="./source-5-2-u3-page27-mission1-synthetic.js?v=grade52-u3-p27-print-20261101"></script>
-  <script defer src="./source-5-2-u3-page28-exploration-synthetic.js?v=grade52-p28exp-linked-20261103"></script>
-  <script defer src="./source-5-2-u3-page28-example34-synthetic.js?v=grade52-p28e34-20261030"></script>
-  <script defer src="./source-5-2-u3-page28-example33-synthetic.js?v=grade52-p28e33-20261030"></script>
-  <script defer src="./source-5-2-u3-page28-example32-synthetic.js?v=grade52-u3-p28-example32-20261030"></script>
-  <script defer src="./source-5-2-u3-page28-example31-synthetic.js?v=grade52-u3-p28-example31-linked-20261103"></script>
-  <script defer src="./source-5-2-u3-page29-mission2-corrected.js?v=grade52-u3-p29-mission2-20261030"></script>
+  <script defer src="./source-5-2-u3-page28-exploration-synthetic.js?v=20261130-fig52a"></script>
+  <script defer src="./source-5-2-u3-page28-example34-synthetic.js?v=20261130-fig52a"></script>
+  <script defer src="./source-5-2-u3-page28-example33-synthetic.js?v=20261130-fig52a"></script>
+  <script defer src="./source-5-2-u3-page28-example32-synthetic.js?v=20261130-fig52a"></script>
+  <script defer src="./source-5-2-u3-page28-example31-synthetic.js?v=20261130-fig52a"></script>
+  <script defer src="./source-5-2-u3-page29-mission2-corrected.js?v=20261130-fig52a"></script>
   <script defer src="./source-5-2-u3-page29-mission1-synthetic.js?v=grade52-p29m1-equal-sides-20261030"></script>
-  <script defer src="./source-5-2-u3-page29-mission3-synthetic.js?v=grade52-u3-p29-mission3-20261030"></script>
-  <script defer src="./source-5-2-u3-page29-mission4-synthetic.js?v=grade52-p29m4-point-label-20261030"></script>
-  <script defer src="./source-5-2-u3-page29-mission5-synthetic.js?v=grade52-u3-p29-mission5-20261030"></script>
-  <script defer src="./source-5-2-u3-page29-mission6-synthetic.js?v=grade52-u3-p29-mission6-20261030"></script>
-  <script defer src="./source-5-2-u3-page30-example41-synthetic.js?v=grade52-u3-p30-print-20261101"></script>
-  <script defer src="./source-5-2-u3-page30-example43-synthetic.js?v=grade52-u3-p30-print-20261101"></script>
-  <script defer src="./source-5-2-u3-page30-example44-synthetic.js?v=grade52-u3-p30-print-20261101"></script>
-  <script defer src="./source-5-2-u3-page30-exploration4-synthetic.js?v=grade52-u3-p30-print-20261101"></script>
+  <script defer src="./source-5-2-u3-page29-mission3-synthetic.js?v=20261130-fig52a"></script>
+  <script defer src="./source-5-2-u3-page29-mission4-synthetic.js?v=20261130-fig52a"></script>
+  <script defer src="./source-5-2-u3-page29-mission5-synthetic.js?v=20261130-fig52a"></script>
+  <script defer src="./source-5-2-u3-page29-mission6-synthetic.js?v=20261130-fig52a"></script>
+  <script defer src="./source-5-2-u3-page30-example41-synthetic.js?v=20261130-fig52a"></script>
+  <script defer src="./source-5-2-u3-page30-example43-synthetic.js?v=20261130-fig52a"></script>
+  <script defer src="./source-5-2-u3-page30-example44-synthetic.js?v=20261130-fig52a"></script>
+  <script defer src="./source-5-2-u3-page30-exploration4-synthetic.js?v=20261130-fig52a"></script>
   <script defer src="./source-5-2-u3-page27-mission2-synthetic.js?v=grade52-u3-p27-print-20261101"></script>
   <script defer src="./source-5-2-u3-page27-mission4-synthetic.js?v=grade52-u3-p27-print-20261101"></script>
   <script defer src="./source-5-2-u3-page25-mission1-synthetic.js?v=20261121-dimension-arc"></script>
@@ -564,7 +565,7 @@
   <script defer src="./source-5-2-u4-page44-example21.js?v=grade52-u4-p44-example21-20261030"></script>
   <script defer src="./source-5-2-u4-page44-exploration2.js?v=grade52-u4-p44-exploration-20261030"></script>
   <script defer src="./source-5-2-u4-page43-mission6.js?v=grade52-u4-p43-40-20261106"></script>
-  <script defer src="./source-5-2-u4-page43-mission5.js?v=grade52-u4-p43-quality-20261101"></script>
+  <script defer src="./source-5-2-u4-page43-mission5.js?v=20261130-fig52d"></script>
   <script defer src="./source-5-2-u4-page43-mission4.js?v=grade52-u4-p43-quality-20261101"></script>
   <script defer src="./source-5-2-u4-page43-mission3.js?v=grade52-u4-p43-m3-40-20261106"></script>
   <script defer src="./source-5-2-u4-page43-mission2.js?v=grade52-u4-p43-m2-40-20261106"></script>
@@ -574,31 +575,31 @@
   <script defer src="./source-5-2-u4-page42-example12.js?v=grade52-u4-p42-no-hints-20261101"></script>
   <script defer src="./source-5-2-u4-page42-example11.js?v=grade52-u4-p42-no-hints-20261101"></script>
   <script defer src="./source-5-2-u4-page42-exploration1.js?v=20261122i"></script>
-  <script defer src="./source-5-2-u4-page42-originals.js?v=20261105-p42-originals"></script>
-  <script defer src="./source-5-2-u4-page43-originals.js?v=20261105-p43-originals"></script>
-  <script defer src="./source-5-2-u4-page44-originals.js?v=20261105-p44-originals"></script>
-  <script defer src="./source-5-2-u4-page45-originals.js?v=20261105-p45-originals"></script>
-  <script defer src="./source-5-2-range-e1.js?v=grade52-self-solved-20261018"></script>
-  <script defer src="./source-5-2-range-page04-originals.js?v=20261102-1"></script>
-  <script defer src="./source-5-2-range-page05-originals.js?v=20261123-decimal-places"></script>
-  <script defer src="./source-5-2-rounding-page06-originals.js?v=20261102-1"></script>
-  <script defer src="./source-5-2-u1-p6-example24-original.js?v=20261121-1"></script>
-  <script defer src="./source-5-2-rounding-page07-originals.js?v=20261102-1"></script>
-  <script defer src="./source-5-2-unit1-remaining-originals.js?v=20261102-1"></script>
-  <script defer src="./source-5-2-application-page08-originals.js?v=20261102-1"></script>
-  <script defer src="./source-5-2-u1-p8-example33-original.js?v=20261121-1"></script>
-  <script defer src="./source-5-2-u1-p8-example34-original.js?v=20261121-1"></script>
-  <script defer src="./source-5-2-range-page68-practice.js?v=20261104-p72-stair-label"></script>
+  <script defer src="./source-5-2-u4-page42-originals.js?v=20261202-v52u4"></script>
+  <script defer src="./source-5-2-u4-page43-originals.js?v=20261202-v52u4"></script>
+  <script defer src="./source-5-2-u4-page44-originals.js?v=20261202-v52u4"></script>
+  <script defer src="./source-5-2-u4-page45-originals.js?v=20261202-v52u4"></script>
+  <script defer src="./source-5-2-range-e1.js?v=20261130-fig52a"></script>
+  <script defer src="./source-5-2-range-page04-originals.js?v=20261202-v52u1"></script>
+  <script defer src="./source-5-2-range-page05-originals.js?v=20261202-v52u1"></script>
+  <script defer src="./source-5-2-rounding-page06-originals.js?v=20261202-v52u1"></script>
+  <script defer src="./source-5-2-u1-p6-example24-original.js?v=20261202-v52u1"></script>
+  <script defer src="./source-5-2-rounding-page07-originals.js?v=20261202-v52u1"></script>
+  <script defer src="./source-5-2-unit1-remaining-originals.js?v=20261202-v52u1"></script>
+  <script defer src="./source-5-2-application-page08-originals.js?v=20261202-v52u1"></script>
+  <script defer src="./source-5-2-u1-p8-example33-original.js?v=20261202-v52u1"></script>
+  <script defer src="./source-5-2-u1-p8-example34-original.js?v=20261202-v52u1"></script>
+  <script defer src="./source-5-2-range-page68-practice.js?v=20261202-v52u1"></script>
   <script defer src="./source-5-2-u1-p68-q8-similar.js?v=20261106-nine"></script>
   <script defer src="./source-5-2-u1-p72-q37-similar.js?v=20261106-nine"></script>
-  <script defer src="./source-5-2-u1-p72-q34-similar.js?v=20261109-nine"></script>
-  <script defer src="./source-5-2-u1-linked-practice.js?v=20261102-u1-linked-packing-rounding"></script>
+  <script defer src="./source-5-2-u1-p72-q34-similar.js?v=20261130-fig52a"></script>
+  <script defer src="./source-5-2-u1-linked-practice.js?v=20261202-v52u1"></script>
   <script defer src="./source-5-2-u1-p73-q44-similar.js?v=20261109-nine"></script>
   <script defer src="./source-5-2-u1-p74-q55-similar.js?v=20261109-nine"></script>
-  <script defer src="./source-5-2-u2-p75-q3-similar.js?v=20261109-nine"></script>
+  <script defer src="./source-5-2-u2-p75-q3-similar.js?v=20261130-fig52a"></script>
   <script defer src="./source-5-2-u2-p76-q9-similar.js?v=20261109-nine"></script>
-  <script defer src="./source-5-2-fraction-page76-practice.js?v=20261105-p80-q42-rate"></script>
-  <script defer src="./source-5-2-u2-linked-practice.js?v=20261121-creative-practice"></script>
+  <script defer src="./source-5-2-fraction-page76-practice.js?v=20261202-v52u2"></script>
+  <script defer src="./source-5-2-u2-linked-practice.js?v=20261202-v52u2"></script>
   <script defer src="./source-5-2-u2-p77-q24-similar.js?v=20261109-nine"></script>
   <script defer src="./source-5-2-u2-p78-q25-similar.js?v=20261109-nine"></script>
   <script defer src="./source-5-2-u2-p79-q35-similar.js?v=20261109-nine"></script>
@@ -621,23 +622,23 @@
   <script defer src="./source-5-2-u1-taxi-linked.js?v=20261103-u1-taxi-linked"></script>
   <script defer src="./source-5-2-u3-triangle-linked-practice.js?v=20261103-u3-triangle-four"></script>
   <script defer src="./source-5-2-u3-symmetry-linked-practice.js?v=20261103-u3-reflection-linked"></script>
-  <script defer src="./source-5-2-decimal-page101-practice.js?v=20261122i"></script>
+  <script defer src="./source-5-2-decimal-page101-practice.js?v=20261202-v52u4"></script>
   <script defer src="./source-5-2-u4-decimal-digits-similar.js?v=20261123-digit-figure"></script>
   <script defer src="./source-5-2-u4-area-difference-similar.js?v=20261103-u4-area-difference-similar"></script>
   <link rel="stylesheet" href="./source-5-2-u4-p104-q29-part2-similar.css?v=20261104-u4-p104-q29p2-similar">
   <script defer src="./source-5-2-u4-p104-q29-part2-similar.js?v=20261104-u4-p104-q29p2-similar"></script>
-  <script defer src="./source-5-2-u4-p104-q29-part1-original.js?v=20261104-u4-p104-q29p2-similar"></script>
-  <script defer src="./source-5-2-u4-l-shape-original.js?v=20261103-u4-l-shape-original"></script>
+  <script defer src="./source-5-2-u4-p104-q29-part1-original.js?v=20261202-v52u4"></script>
+  <script defer src="./source-5-2-u4-l-shape-original.js?v=20261202-v52u4"></script>
   <script defer src="./source-5-2-u4-common-factor-similar.js?v=20261103-u4-common-factor-similar"></script>
   <script defer src="./source-5-2-u4-decimal-distribution-similar.js?v=20261103-u4-decimal-distribution-similar"></script>
   <script defer src="./source-5-2-u4-tunnel-time-similar.js?v=20261103-u4-tunnel-time-similar"></script>
   <script defer src="./source-5-2-u3-p94-q80-similar.js?v=20261104-u3-p94-q80-similar"></script>
-  <script defer src="./source-5-2-congruence-page87-practice.js?v=20261128-hw45"></script>
+  <script defer src="./source-5-2-congruence-page87-practice.js?v=20261130-fig52c"></script>
   <script defer src="./source-5-2-u3-page86-q14-similar.js?v=20261104-p86-q14-similar"></script>
-  <script defer src="./source-5-2-u2-page14-exploration-originals.js?v=20261104-1"></script>
-  <script defer src="./source-5-2-u3-page30-originals.js?v=20261104-2"></script>
-  <script defer src="./source-5-2-u3-page29-scope14.js?v=20261104-1"></script>
-  <script defer src="./source-5-2-u3-page29-originals.js?v=20261104-2"></script>
+  <script defer src="./source-5-2-u2-page14-exploration-originals.js?v=20261202-v52u2"></script>
+  <script defer src="./source-5-2-u3-page30-originals.js?v=20261130-fig52a"></script>
+  <script defer src="./source-5-2-u3-page29-scope14.js?v=20261130-fig52a"></script>
+  <script defer src="./source-5-2-u3-page29-originals.js?v=20261130-fig52a"></script>
   <script defer src="./source-5-2-u3-page28-exploration-scope.js?v=20261104-1"></script>
   <script defer src="./source-5-2-u3-p28-exploration3-original.js?v=20261121-1"></script>
   <script defer src="./source-5-2-u3-page28-originals.js?v=20261105-angle-position"></script>
@@ -649,14 +650,14 @@
   <script defer src="./source-5-2-u3-page24-exploration-original.js?v=20261105-linebreak"></script>
   <script defer src="./source-5-2-u3-page24-example13-original.js?v=20261109-u3p24e13-original"></script>
   <script defer src="./source-5-2-u3-page24-example14-original.js?v=20261128-hw45"></script>
-  <script defer src="./source-5-2-u2-page21-originals.js?v=20261105-accessibility"></script>
-  <script defer src="./source-5-2-u2-page20-originals.js?v=20261108-stacked-1"></script>
-  <script defer src="./source-5-2-u2-page19-originals.js?v=20261105-mixed"></script>
-  <script defer src="./source-5-2-u2-page18-originals.js?v=20261104-1"></script>
-  <script defer src="./source-5-2-u2-page17-originals.js?v=20261104-1"></script>
-  <script defer src="./source-5-2-u2-page16-originals.js?v=20261108-labels-1"></script>
-  <script defer src="./source-5-2-u2-page14-originals.js?v=20261104-1"></script>
-  <script defer src="./source-5-2-u2-page15-originals.js?v=20261104-2"></script>
+  <script defer src="./source-5-2-u2-page21-originals.js?v=20261202-v52u2"></script>
+  <script defer src="./source-5-2-u2-page20-originals.js?v=20261202-v52u2"></script>
+  <script defer src="./source-5-2-u2-page19-originals.js?v=20261202-v52u2"></script>
+  <script defer src="./source-5-2-u2-page18-originals.js?v=20261202-v52u2"></script>
+  <script defer src="./source-5-2-u2-page17-originals.js?v=20261202-v52u2"></script>
+  <script defer src="./source-5-2-u2-page16-originals.js?v=20261202-v52u2"></script>
+  <script defer src="./source-5-2-u2-page14-originals.js?v=20261202-v52u2"></script>
+  <script defer src="./source-5-2-u2-page15-originals.js?v=20261202-v52u2"></script>
   <script defer src="./source-5-2-rounded-page11-originals.js?v=20261102-1"></script>
   <script defer src="./source-5-2-u1-p11-mission6-original.js?v=20261121-1"></script>
   <script defer src="./source-5-2-range-missions.js?v=20261123-decimal-places"></script>
@@ -664,100 +665,100 @@
   <script defer src="./source-5-2-rounding-missions.js?v=grade52-u1-p7-place-20261101"></script>
   <script defer src="./source-5-2-rounding-application-e3.js?v=grade52-rounding-application-e3-20261023"></script>
   <script defer src="./source-5-2-packing-mission1.js?v=grade52-application-e3-mission1-20261023"></script>
-  <script defer src="./source-5-2-perimeter-mission2.js?v=grade52-u1p9m2-original-20261104"></script>
+  <script defer src="./source-5-2-perimeter-mission2.js?v=20261202-v52u1"></script>
   <script defer src="./source-5-2-cube-box-mission3.js?v=grade52-u1p9-given-units-20261108"></script>
-  <script defer src="./source-5-2-supply-cost-mission4.js?v=grade52-u1p9m4-original-20261104"></script>
-  <script defer src="./source-5-2-population-bar-length.js?v=grade52-u1p9m5-original-20261104"></script>
-  <script defer src="./source-5-2-citrus-sales-mission6.js?v=grade52-u1p9m6-original-20261104"></script>
-  <script defer src="./source-5-2-u1-p9-missions-original.js?v=20261121-1"></script>
-  <script defer src="./source-5-2-rounded-range-e4.js?v=grade52-u1p10-original-20261104"></script>
-  <script defer src="./source-5-2-rounded-range-e42.js?v=grade52-u1p10e42-original-20261104"></script>
-  <script defer src="./source-5-2-rounded-range-e43.js?v=grade52-u1p10e43-original-20261104"></script>
-  <script defer src="./source-5-2-rounded-range-e44.js?v=grade52-u1p10e44-original-20261104"></script>
+  <script defer src="./source-5-2-supply-cost-mission4.js?v=20261202-v52u1"></script>
+  <script defer src="./source-5-2-population-bar-length.js?v=20261202-v52u1"></script>
+  <script defer src="./source-5-2-citrus-sales-mission6.js?v=20261202-v52u1"></script>
+  <script defer src="./source-5-2-u1-p9-missions-original.js?v=20261202-v52u1"></script>
+  <script defer src="./source-5-2-rounded-range-e4.js?v=20261202-v52u1"></script>
+  <script defer src="./source-5-2-rounded-range-e42.js?v=20261202-v52u1"></script>
+  <script defer src="./source-5-2-rounded-range-e43.js?v=20261202-v52u1"></script>
+  <script defer src="./source-5-2-rounded-range-e44.js?v=20261202-v52u1"></script>
   <script defer src="./source-5-2-rounded-count-mission6.js?v=grade52-u1p11m6-four-20261109"></script>
   <script defer src="./source-5-2-rounded-range-mission4.js?v=grade52-u1p11m45-20261030"></script>
   <script defer src="./source-5-2-quotient-range-sum-mission5.js?v=grade52-u1p11m45-20261030"></script>
   <script defer src="./source-5-2-rounded-range-mission2.js?v=grade52-u1p11-20261030"></script>
   <script defer src="./source-5-2-notebook-range-mission3.js?v=grade52-u1p11-20261030"></script>
-  <script defer src="./source-5-2-rounded-count-mission1.js?v=grade52-u1p11m1-original-20261104"></script>
-  <script defer src="./source-5-2-congruence-page31.js?v=20261109-u3p30e42-original"></script>
-  <script defer src="./source-5-2-cuboid-page49-mission4.js?v=grade52-p49-m4-edge-20261102"></script>
-  <script defer src="./source-5-2-cuboid-page49-mission2.js?v=grade52-p49-m2-views-20261102"></script>
-  <script defer src="./source-5-2-cuboid-page49-mission3.js?v=grade52-p49-m3-figure-20261102"></script>
-  <script defer src="./source-5-2-cuboid-page49-mission6.js?v=grade52-p49-m6-visual-20261102"></script>
-  <script defer src="./source-5-2-cuboid-page48-example12.js?v=grade52-u5-e12e13m5-20261029"></script>
-  <script defer src="./source-5-2-cuboid-page48-exploration1.js?v=20261106-1"></script>
-  <script defer src="./source-5-2-cuboid-page48-example14.js?v=20261102-1"></script>
+  <script defer src="./source-5-2-rounded-count-mission1.js?v=20261202-v52u1"></script>
+  <script defer src="./source-5-2-congruence-page31.js?v=20261130-fig52a"></script>
+  <script defer src="./source-5-2-cuboid-page49-mission4.js?v=20261202-v52u5"></script>
+  <script defer src="./source-5-2-cuboid-page49-mission2.js?v=20261202-v52u5"></script>
+  <script defer src="./source-5-2-cuboid-page49-mission3.js?v=20261202-v52u5"></script>
+  <script defer src="./source-5-2-cuboid-page49-mission6.js?v=20261202-v52u5"></script>
+  <script defer src="./source-5-2-cuboid-page48-example12.js?v=20261202-v52u5"></script>
+  <script defer src="./source-5-2-cuboid-page48-exploration1.js?v=20261130-fig52b"></script>
+  <script defer src="./source-5-2-cuboid-page48-example14.js?v=20261202-v52u5"></script>
   <script defer src="./source-5-2-u5-three-rope-shortest-similar.js?v=20261108-1"></script>
-  <script defer src="./source-5-2-cuboid-page48-example13.js?v=20261103-u5-four-cut-edges-linked"></script>
-  <script defer src="./source-5-2-cuboid-page49-mission5.js?v=20261121-label-fit"></script>
-  <script defer src="./source-5-2-cuboid-page50-example21.js?v=grade52-p50-e21-labels-20261102"></script>
-  <script defer src="./source-5-2-cuboid-page50-example22.js?v=20261121-dimension-label"></script>
-  <script defer src="./source-5-2-cuboid-page50-example23.js?v=grade52-p50-e23-visual-20261102"></script>
-  <script defer src="./source-5-2-cuboid-page50-example24.js?v=grade52-u5-page50-examples-20261029"></script>
-  <script defer src="./source-5-2-cuboid-page51-mission1.js?v=grade52-u5-page51-missions-20261029"></script>
-  <script defer src="./source-5-2-cuboid-page51-mission2.js?v=grade52-u5-page51-missions-20261029"></script>
-  <script defer src="./source-5-2-cuboid-page51-mission3.js?v=grade52-u5-page51-missions-20261029"></script>
+  <script defer src="./source-5-2-cuboid-page48-example13.js?v=20261202-v52u5"></script>
+  <script defer src="./source-5-2-cuboid-page49-mission5.js?v=20261202-v52u5"></script>
+  <script defer src="./source-5-2-cuboid-page50-example21.js?v=20261202-v52u5"></script>
+  <script defer src="./source-5-2-cuboid-page50-example22.js?v=20261202-v52u5"></script>
+  <script defer src="./source-5-2-cuboid-page50-example23.js?v=20261202-v52u5"></script>
+  <script defer src="./source-5-2-cuboid-page50-example24.js?v=20261202-v52u5"></script>
+  <script defer src="./source-5-2-cuboid-page51-mission1.js?v=20261202-v52u5"></script>
+  <script defer src="./source-5-2-cuboid-page51-mission2.js?v=20261202-v52u5"></script>
+  <script defer src="./source-5-2-cuboid-page51-mission3.js?v=20261202-v52u5"></script>
   <script defer src="./source-5-2-cuboid-page51-mission4.js?v=grade52-u5-page51-missions456-20261029"></script>
   <script defer src="./source-5-2-cuboid-page53-mission5.js?v=20261102-1"></script>
   <script defer src="./source-5-2-cuboid-page53-mission2.js?v=20261102-1"></script>
   <script defer src="./source-5-2-cuboid-page53-mission6.js?v=20261102-1"></script>
   <script defer src="./source-5-2-cuboid-page53-mission4.js?v=20261102-1"></script>
   <script defer src="./source-5-2-cuboid-page53-mission1.js?v=20261102-1"></script>
-  <script defer src="./source-5-2-cuboid-page53-mission3.js?v=20261102-1"></script>
+  <script defer src="./source-5-2-cuboid-page53-mission3.js?v=20261202-v52u5"></script>
   <script defer src="./source-5-2-cuboid-page52-example32.js?v=20261102-1"></script>
   <script defer src="./source-5-2-cuboid-page52-example31.js?v=20261108-p52-e31-label-padding"></script>
   <script defer src="./source-5-2-cuboid-page52-example33.js?v=20261108-net-label-padding"></script>
   <script defer src="./source-5-2-cuboid-page52-example34.js?v=20261102-1"></script>
-  <script defer src="./source-5-2-cuboid-page51-mission5.js?v=grade52-u5-page51-missions456-20261029"></script>
-  <script defer src="./source-5-2-cuboid-page51-mission6.js?v=grade52-u5-page51-missions456-20261029"></script>
+  <script defer src="./source-5-2-cuboid-page51-mission5.js?v=20261202-v52u5"></script>
+  <script defer src="./source-5-2-cuboid-page51-mission6.js?v=20261202-v52u5"></script>
   <script defer src="./source-5-2-cuboid-page54-example41.js?v=grade52-u5-page54-dice-20261029"></script>
-  <script defer src="./source-5-2-cuboid-page54-example42.js?v=grade52-u5-page54-dice-20261029"></script>
+  <script defer src="./source-5-2-cuboid-page54-example42.js?v=20261202-v52u5"></script>
   <script defer src="./source-5-2-cuboid-page54-example43.js?v=grade52-u5-page54-dice34-20261029"></script>
   <script defer src="./source-5-2-cuboid-page54-example44.js?v=grade52-u5-page54-dice34-20261029"></script>
-  <script defer src="./source-5-2-cuboid-page54-exploration4.js?v=grade52-u5-p54-roll-20261102"></script>
-  <script defer src="./source-5-2-cuboid-page55-mission1.js?v=grade52-u5-page55-missions12-20261029"></script>
-  <script defer src="./source-5-2-cuboid-page55-mission2.js?v=grade52-u5-page55-missions12-20261029"></script>
-  <script defer src="./source-5-2-cuboid-page55-mission3.js?v=grade52-u5-page55-missions34-20261029"></script>
-  <script defer src="./source-5-2-cuboid-page55-mission4.js?v=grade52-u5-page55-missions34-20261029"></script>
-  <script defer src="./source-5-2-cuboid-page55-mission5.js?v=grade52-u5-page55-missions56-20261029"></script>
-  <script defer src="./source-5-2-cuboid-page55-mission6.js?v=grade52-u5-page55-missions56-20261029"></script>
+  <script defer src="./source-5-2-cuboid-page54-exploration4.js?v=20261130-fig52b"></script>
+  <script defer src="./source-5-2-cuboid-page55-mission1.js?v=20261202-v52u5"></script>
+  <script defer src="./source-5-2-cuboid-page55-mission2.js?v=20261202-v52u5"></script>
+  <script defer src="./source-5-2-cuboid-page55-mission3.js?v=20261202-v52u5"></script>
+  <script defer src="./source-5-2-cuboid-page55-mission4.js?v=20261130-fig52b"></script>
+  <script defer src="./source-5-2-cuboid-page55-mission5.js?v=20261130-fig52b"></script>
+  <script defer src="./source-5-2-cuboid-page55-mission6.js?v=20261130-fig52b"></script>
   <link rel="stylesheet" href="./source-5-2-u6-page116-practice.css?v=20261102-u6-linked-average-more">
-  <script defer src="./source-5-2-u6-page116-practice.js?v=20261102-u6-probability59616263"></script>
+  <script defer src="./source-5-2-u6-page116-practice.js?v=20261202-v52u6"></script>
   <link rel="stylesheet" href="./source-5-2-u6-grid-route-linked.css?v=20261103-u6-grid-route">
-  <script defer src="./source-5-2-u6-grid-route-linked.js?v=20261103-u6-grid-route"></script>
+  <script defer src="./source-5-2-u6-grid-route-linked.js?v=20261130-fig52d"></script>
   <script defer src="./source-5-2-u6-harvest-average-linked.js?v=20261103-u6-harvest-average"></script>
   <script defer src="./source-5-2-u6-equal-step-average-linked.js?v=20261103-u6-equal-step-average"></script>
   <script defer src="./source-5-2-u6-group-average-linked.js?v=20261103-u6-group-average"></script>
   <script defer src="./source-5-2-u6-p117-q15-clarified-similar.js?v=20261105-1"></script>
-  <script defer src="./source-5-2-u6-p118-q24-clarified-similar.js?v=20261105-1"></script>
-  <script defer src="./source-5-2-u5-p113-q44-clarified-similar.js?v=20261105-1"></script>
-  <script defer src="./source-5-2-u6-p120-q37-clarified-similar.js?v=20261105-1"></script>
-  <script defer src="./source-5-2-u6-p123-q64-clarified-similar.js?v=20261105-1"></script>
-  <script defer src="./source-5-2-u6-p122-q51-clarified-similar.js?v=20261105-1"></script>
-  <script defer src="./source-5-2-u6-p122-q56-clarified-similar.js?v=20261105-1"></script>
-  <script defer src="./source-5-2-u6-p123-q60-clarified-similar.js?v=20261105-1"></script>
+  <script defer src="./source-5-2-u6-p118-q24-clarified-similar.js?v=20261202-v52u6"></script>
+  <script defer src="./source-5-2-u5-p113-q44-clarified-similar.js?v=20261130-fig52b"></script>
+  <script defer src="./source-5-2-u6-p120-q37-clarified-similar.js?v=20261202-v52u6"></script>
+  <script defer src="./source-5-2-u6-p123-q64-clarified-similar.js?v=20261202-v52u6"></script>
+  <script defer src="./source-5-2-u6-p122-q51-clarified-similar.js?v=20261202-v52u6"></script>
+  <script defer src="./source-5-2-u6-p122-q56-clarified-similar.js?v=20261202-v52u6"></script>
+  <script defer src="./source-5-2-u6-p123-q60-clarified-similar.js?v=20261202-v52u6"></script>
   <script defer src="./source-5-2-u1-p69-q11-clarified-similar.js?v=20261106-nine"></script>
   <script defer src="./source-5-2-u1-p69-q13-clarified-similar.js?v=20261106-nine"></script>
   <script defer src="./source-5-2-u1-p71-q32-clarified-similar.js?v=20261106-nine"></script>
-  <script defer src="./source-5-2-u5-p50-paper-choice-practice.js?v=20261108-print-ink"></script>
+  <script defer src="./source-5-2-u5-p50-paper-choice-practice.js?v=20261202-v52u5"></script>
   <script defer src="./source-5-2-u5-p112-q40-midpoint-practice.js?v=20261105-1"></script>
   <script defer src="./source-5-2-u5-p109-q13-aligned-practice.js?v=20261105-1"></script>
   <script defer src="./source-5-2-u2-p75-q6-distance-practice.js?v=20261106-nine"></script>
-  <script defer src="./source-5-2-u2-p79-q39-clarified-similar.js?v=20261105-1"></script>
-  <script defer src="./source-5-2-u2-p79-q36-clarified-similar.js?v=20261105-1"></script>
+  <script defer src="./source-5-2-u2-p79-q39-clarified-similar.js?v=20261202-v52u2"></script>
+  <script defer src="./source-5-2-u2-p79-q36-clarified-similar.js?v=20261202-v52u2"></script>
   <script defer src="./source-5-2-u6-daily-average-linked.js?v=20261103-u6-daily-average"></script>
   <script defer src="./source-5-2-u6-score-frequency-linked.js?v=20261103-u6-score-frequency"></script>
-  <script defer src="./source-5-2-u6-probability-linked-practice.js?v=20261102-u6-linked-average-more"></script>
+  <script defer src="./source-5-2-u6-probability-linked-practice.js?v=20261202-v52u6"></script>
   <script defer src="./source-5-2-average-page58-original-exploration1.js?v=grade52-u6-average-synthetic-20261029"></script>
   <script defer src="./source-5-2-average-page58-original-example11.js?v=grade52-u6-average-visual-synthetic-20261029"></script>
   <script defer src="./source-5-2-average-page58-original-example12.js?v=grade52-u6-average-examples-synthetic-20261029"></script>
-  <script defer src="./source-5-2-average-page58-original-example13.js?v=grade52-u6-average-visual-synthetic-20261029"></script>
+  <script defer src="./source-5-2-average-page58-original-example13.js?v=20261130-fig52d"></script>
   <script defer src="./source-5-2-average-page58-original-example14.js?v=grade52-u6-average-examples-synthetic-20261029"></script>
-  <script defer src="./source-5-2-u6-page58-originals.js?v=20261122i"></script>
-  <script defer src="./source-5-2-u6-page59-originals.js?v=20261105-p59-originals"></script>
-  <script defer src="./source-5-2-u6-page60-originals.js?v=20261105-p60-originals"></script>
-  <script defer src="./source-5-2-u6-page61-originals.js?v=20261105-p61-originals"></script>
+  <script defer src="./source-5-2-u6-page58-originals.js?v=20261202-v52u6"></script>
+  <script defer src="./source-5-2-u6-page59-originals.js?v=20261202-v52u6"></script>
+  <script defer src="./source-5-2-u6-page60-originals.js?v=20261202-v52u6"></script>
+  <script defer src="./source-5-2-u6-page61-originals.js?v=20261202-v52u6"></script>
   <script defer src="./source-5-2-average-page59-original-missions12.js?v=grade52-u6-p59-missions12-20261102"></script>
   <script defer src="./source-5-2-average-page59-original-missions34.js?v=grade52-u6-average-missions34-synthetic-20261029"></script>
   <script defer src="./source-5-2-average-page59-original-missions56.js?v=grade52-u6-average-missions56-synthetic-20261029"></script>
@@ -768,34 +769,34 @@
   <script defer src="./source-5-2-average-page61-original-missions12.js?v=grade52-u6-average-p61-missions12-synthetic-20261029"></script>
   <script defer src="./source-5-2-average-page61-original-mission3.js?v=grade52-u6-average-p61-mission3-synthetic-20261029"></script>
   <script defer src="./source-5-2-average-page61-original-missions56.js?v=grade52-u6-average-p61-missions56-synthetic-20261029"></script>
-  <script defer src="./source-5-2-count-page62-original.js?v=20261109-u6p62-four-practices"></script>
+  <script defer src="./source-5-2-count-page62-original.js?v=20261130-fig52d"></script>
   <script defer src="./source-5-2-u6-dice-difference-similar.js?v=20261108-2"></script>
-  <script defer src="./source-5-2-u6-page62-originals.js?v=20261108-p62-exploration-original"></script>
+  <script defer src="./source-5-2-u6-page62-originals.js?v=20261202-v52u6"></script>
   <script defer src="./source-5-2-count-page63-original.js?v=20261109-u6p63-four-practice"></script>
-  <script defer src="./source-5-2-u6-page63-originals.js?v=20261105-p63-originals"></script>
-  <script defer src="./source-5-2-u6-page64-originals.js?v=20261105-p64-originals"></script>
-  <script defer src="./source-5-2-u6-p60-example23-original.js?v=20261121-1"></script>
-  <script defer src="./source-5-2-u6-p61-mission4-original.js?v=20261121-1"></script>
-  <script defer src="./source-5-2-u6-p63-mission5-original.js?v=20261121-1"></script>
-  <script defer src="./source-5-2-u6-p64-example43-original.js?v=20261121-1"></script>
-  <script defer src="./source-5-2-u6-page65-originals.js?v=20261105-p65-originals"></script>
-  <script defer src="./source-5-2-u6-roundtrip-routes-synthetic.js?v=20261108-roundtrip-nine"></script>
+  <script defer src="./source-5-2-u6-page63-originals.js?v=20261202-v52u6"></script>
+  <script defer src="./source-5-2-u6-page64-originals.js?v=20261202-v52u6"></script>
+  <script defer src="./source-5-2-u6-p60-example23-original.js?v=20261202-v52u6"></script>
+  <script defer src="./source-5-2-u6-p61-mission4-original.js?v=20261202-v52u6"></script>
+  <script defer src="./source-5-2-u6-p63-mission5-original.js?v=20261202-v52u6"></script>
+  <script defer src="./source-5-2-u6-p64-example43-original.js?v=20261202-v52u6"></script>
+  <script defer src="./source-5-2-u6-page65-originals.js?v=20261202-v52u6"></script>
+  <script defer src="./source-5-2-u6-roundtrip-routes-synthetic.js?v=20261130-fig52d"></script>
   <script defer src="./source-5-2-probability-page64-original.js?v=20261109-u6p64-prob-four"></script>
-  <script defer src="./source-5-2-u6-route-probability-synthetic.js?v=grade52-u6-route-20261030"></script>
+  <script defer src="./source-5-2-u6-route-probability-synthetic.js?v=20261130-fig52d"></script>
   <script defer src="./source-5-2-probability-page65-original.js?v=20261109-u6p65-prob-four"></script>
   <script defer src="./source-5-2-u6-same-choice-similar.js?v=20261108-1"></script>
   <script defer src="./source-5-2-rounding-page8-examples12.js?v=grade52-u1p8-method-explanation-20261101"></script>
   <script defer src="./source-5-2-u1-rounding-life-synthetic.js?v=grade52-u1-life-20261030"></script>
   <script defer src="./source-5-2-u1-decimal-rounding-synthetic.js?v=grade52-u1-decimal-nine-20261106"></script>
-  <script defer src="./source-5-2-u1-rounding-all-digits-practice.js?v=20261105-1"></script>
+  <script defer src="./source-5-2-u1-rounding-all-digits-practice.js?v=20261202-v52u1"></script>
   <script defer src="./source-5-2-u2-positive-order-synthetic.js?v=grade52-u2-positive-order-20261101"></script>
-  <script defer src="./source-5-2-u2-p15-mission4-original.js?v=20261121-1"></script>
+  <script defer src="./source-5-2-u2-p15-mission4-original.js?v=20261202-v52u2"></script>
   <script defer src="./source-5-2-u1-page8-examples34-synthetic.js?v=20261109-apple-taxi-four-up"></script>
-  <script defer src="./source-5-2-u2-page14-examples12-synthetic.js?v=grade52-u2-page14-examples12-20261029"></script>
-  <script defer src="./source-5-2-u2-page14-examples34-synthetic.js?v=grade52-u2-page14-examples34-20261029"></script>
-  <script defer src="./source-5-2-u2-concept1-missions12-synthetic.js?v=grade52-u2-concept-missions12-20261029"></script>
+  <script defer src="./source-5-2-u2-page14-examples12-synthetic.js?v=20261202-v52u2"></script>
+  <script defer src="./source-5-2-u2-page14-examples34-synthetic.js?v=20261202-v52u2"></script>
+  <script defer src="./source-5-2-u2-concept1-missions12-synthetic.js?v=20261202-v52u2"></script>
   <script defer src="./source-5-2-u2-page14-exploration1-explanation-synthetic.js?v=grade52-u2-explanation-20261030"></script>
-  <script defer src="./source-5-2-u2-page15-missions356-synthetic.js?v=grade52-u2-page15-missions356-20261029"></script>
+  <script defer src="./source-5-2-u2-page15-missions356-synthetic.js?v=20261202-v52u2"></script>
   <script defer src="./source-5-2-u2-page16-exploration21-synthetic.js?v=grade52-u2-page16-exploration21-tiers-20261108"></script>
   <script defer src="./source-5-2-u2-page16-exploration22-synthetic.js?v=grade52-u2-page16-exploration22-tiers-20261108"></script>
   <script defer src="./source-5-2-u2-page16-example21-synthetic.js?v=grade52-u2-page16-example21-tiers-20261108"></script>
@@ -807,8 +808,8 @@
   <script defer src="./source-5-2-u2-page17-mission3-synthetic.js?v=grade52-u2-page17-mission3-tiers-20261108"></script>
   <script defer src="./source-5-2-u2-page17-mission4-synthetic.js?v=grade52-u2-page17-mission4-tiers-20261108"></script>
   <script defer src="./source-5-2-u2-page17-mission5-synthetic.js?v=grade52-u2-page17-mission5-tiers-20261108"></script>
-  <script defer src="./source-5-2-u2-page17-mission6-spacing-synthetic.js?v=grade52-u2-page17-mission6-spacing-tiers-20261108"></script>
-  <script defer src="./source-5-2-u2-p17-mission6-original.js?v=20261121-1"></script>
+  <script defer src="./source-5-2-u2-page17-mission6-spacing-synthetic.js?v=20261130-fig52a"></script>
+  <script defer src="./source-5-2-u2-p17-mission6-original.js?v=20261202-v52u2"></script>
   <script defer src="./source-5-2-u2-page18-exploration3-synthetic.js?v=grade52-u2-page18-exploration3-tiers-20261108"></script>
   <script defer src="./source-5-2-u2-page18-example31-synthetic.js?v=grade52-u2-page18-example31-tiers-20261108"></script>
   <script defer src="./source-5-2-u2-page18-example32-synthetic.js?v=grade52-u2-page18-concept-examples12-20261029"></script>
@@ -822,32 +823,32 @@
   <script defer src="./source-5-2-u2-page19-mission6-synthetic.js?v=grade52-u2-page19-missions456-20261029"></script>
   <script defer src="./source-5-2-u2-page20-exploration4-synthetic.js?v=20261029"></script>
   <script defer src="./source-5-2-u2-page20-example41-synthetic.js?v=20261029"></script>
-  <script defer src="./source-5-2-u2-page20-example42-synthetic.js?v=grade52-u2-p20-grid-direction-20261101"></script>
+  <script defer src="./source-5-2-u2-page20-example42-synthetic.js?v=20261130-fig52a"></script>
   <script defer src="./source-5-2-u2-page20-example43-synthetic.js?v=20261029"></script>
   <script defer src="./source-5-2-u2-page20-example44-synthetic.js?v=20261029"></script>
   <script defer src="./source-5-2-u2-page21-mission1-synthetic.js?v=20261029"></script>
   <script defer src="./source-5-2-u2-page21-mission2-synthetic.js?v=20261029"></script>
   <script defer src="./source-5-2-u2-page21-mission3-synthetic.js?v=20261029"></script>
   <script defer src="./source-5-2-u2-page21-mission4-synthetic.js?v=grade52-u2-p21-m4-divisibility-20261101"></script>
-  <script defer src="./source-5-2-u2-page21-mission5-synthetic.js?v=20261029"></script>
+  <script defer src="./source-5-2-u2-page21-mission5-synthetic.js?v=20261130-fig52a"></script>
   <script defer src="./source-5-2-u2-page21-mission6-synthetic.js?v=20261029"></script>
-  <script defer src="./source-4-2-perpendicular-parallel.js?v=20261104-parallel-labels"></script>
+  <script defer src="./source-4-2-perpendicular-parallel.js?v=20261130-fig42"></script>
   <script defer src="./source-4-2-parallel-angle.js?v=bank-20260924a"></script>
   <script defer src="./source-4-2-parallel-angle-chain-one.js?v=20261124-label-clear"></script>
   <script defer src="./source-4-2-parallel-angle-chain-two-mission3.js?v=bank-20260924a"></script>
-  <script defer src="./source-grade6-volume-e2.js?v=20261124-easy-question"></script>
+  <script defer src="./source-grade6-volume-e2.js?v=20261130-fig61c"></script>
   <script defer src="./source-grade6-volume-e3-mission3.js?v=20261123-restore-e"></script>
   <script defer src="./source-grade6-decimal-e1-mission4.js?v=20261124-unique-variants"></script>
-  <script defer src="./source-grade6-decimal-e1-mission3.js?v=bank-20260909a"></script>
-  <script defer src="./source-grade6-decimal-e2-example2.js?v=bank-20260909a"></script>
-  <script defer src="./source-grade6-decimal-e2-example4.js?v=bank-20260909a"></script>
-  <script defer src="./source-grade6-decimal-e2-mission6.js?v=bank-20260909a"></script>
-  <script defer src="./source-grade6-decimal-e4-example1.js?v=20261123-three-rows"></script>
-  <script defer src="./source-grade6-decimal-e4-mission4.js?v=20261124-book-figure"></script>
+  <script defer src="./source-grade6-decimal-e1-mission3.js?v=20261130-fig61b"></script>
+  <script defer src="./source-grade6-decimal-e2-example2.js?v=20261130-fig61b"></script>
+  <script defer src="./source-grade6-decimal-e2-example4.js?v=20261130-fig61b"></script>
+  <script defer src="./source-grade6-decimal-e2-mission6.js?v=20261130-fig61b"></script>
+  <script defer src="./source-grade6-decimal-e4-example1.js?v=20261130-fig61b"></script>
+  <script defer src="./source-grade6-decimal-e4-mission4.js?v=20261130-fig61b"></script>
   <script defer src="./source-6-2-decimal-e6-text.js?v=20261124-app-endings"></script>
   <script defer src="./source-6-2-decimal-e3.js?v=bank-20261003a"></script>
   <script defer src="./source-6-2-decimal-e4.js?v=bank-20261003a"></script>
-  <script defer src="./source-6-2-e2-geometry.js?v=bank-20261003a"></script>
+  <script defer src="./source-6-2-e2-geometry.js?v=20261130-fig62"></script>
   <script defer src="./source-6-2-height-views.js?v=20261125-no-prefill"></script>
   <script defer src="./source-6-2-stack-models.js?v=bank-20261010a"></script>
   <script defer src="./source-6-2-stack-questions.js?v=20261123-u3-source"></script>
@@ -988,18 +989,20 @@
   <link rel="stylesheet" href="./source-6-2-ratio-e1-questions.css?v=bank-20261015j">
   <script defer src="./source-6-2-ratio-e1-models.js?v=bank-20261015j"></script>
   <script defer src="./source-6-2-ratio-e1-contracts.js?v=bank-20261015j"></script>
-  <script defer src="./source-6-2-ratio-e1-figures.js?v=bank-20261015j"></script>
+  <script defer src="./source-6-2-ratio-e1-figures.js?v=20261130-fig62"></script>
   <script defer src="./source-6-2-ratio-e1-presentation.js?v=bank-20261015j"></script>
   <script defer src="./source-6-2-ratio-e1-questions.js?v=bank-20261015j"></script>
   <link rel="stylesheet" href="./source-6-2-ratio-e2-questions.css?v=bank-20261015k">
+  <link rel="stylesheet" href="./source-difficulty-r06.css?v=20261202-r06">
+  <link rel="stylesheet" href="./source-difficulty-r02.css?v=20261203-r02-geometry">
   <link rel="stylesheet" href="./print-typography.css?v=20261126-print-serif4">
   <script defer src="./source-6-2-ratio-e2-models.js?v=20261125-integer-variants"></script>
   <script defer src="./source-6-2-ratio-e2-contracts.js?v=20261123-restore-f"></script>
   <script defer src="./source-6-2-ratio-e2-presentation.js?v=bank-20261015k"></script>
   <script defer src="./source-6-2-ratio-e2-questions.js?v=bank-20261015k"></script>
-  <script defer src="./source-6-2-decimal-e6-geometry.js?v=bank-20261003a"></script>
-  <script defer src="./source-grade6-volume-e4.js?v=20261123-verify"></script>
-  <script defer src="./source-grade6-surface-e1.js?v=20261124-g6-source-variants"></script>
+  <script defer src="./source-6-2-decimal-e6-geometry.js?v=20261130-fig62"></script>
+  <script defer src="./source-grade6-volume-e4.js?v=20261130-fig61c"></script>
+  <script defer src="./source-grade6-surface-e1.js?v=20261130-fig61c"></script>
   <script defer src="./source-4-2-u3-original.js?v=20261122i"></script>
   <script defer src="./source-6-2-u4-e3-original.js?v=20261122b"></script>
   <script defer src="./source-6-2-u4-e4-original.js?v=20261122b"></script>
@@ -1007,55 +1010,205 @@
   <script defer src="./source-6-2-u4-e6-original.js?v=20261123-restore-f"></script>
   <script defer src="./source-6-2-u5-e1-original.js?v=20261123-restore-f"></script>
   <script defer src="./source-6-2-u5-e2-original.js?v=20261123-restore-f"></script>
-  <script defer src="./source-6-2-u5-e3-original.js?v=20261123-restore-f"></script>
-  <script defer src="./source-6-2-u5-e5-original.js?v=20261123-restore-f"></script>
-  <script defer src="./source-6-2-u5-e4-original.js?v=20261123-restore-f"></script>
+  <script defer src="./source-6-2-u5-e3-original.js?v=20261130-fig62"></script>
+  <script defer src="./source-6-2-u5-e5-original.js?v=20261130-fig62"></script>
+  <script defer src="./source-6-2-u5-e4-original.js?v=20261130-fig62"></script>
   <script defer src="./source-6-2-u1-original.js?v=20261122b"></script>
   <script defer src="./source-6-2-u5-e6-original.js?v=20261123-restore-f"></script>
   <script defer src="./source-6-2-u6-e1-original.js?v=20261122b"></script>
   <script defer src="./source-6-2-u6-e2-original.js?v=20261123-restore-f2"></script>
   <script defer src="./source-6-2-u6-e4-original.js?v=20261123-restore-f"></script>
-  <script defer src="./source-5-1-a-original.js?v=20261122b"></script>
-  <script defer src="./source-6-2-u6-e3-original.js?v=20261122b"></script>
+  <script defer src="./source-5-1-a-original.js?v=20261130-fig51"></script>
+  <script defer src="./source-6-2-u6-e3-original.js?v=20261130-fig62"></script>
   <script defer src="./source-6-2-u23-original.js?v=20261123-restore-d"></script>
   <script defer src="./source-5-1-u6-b-original.js?v=20261122b"></script>
-  <script defer src="./source-5-1-u6-a-original.js?v=20261122b"></script>
-  <script defer src="./source-4-2-u4-b-original.js?v=20261128-hw45"></script>
+  <script defer src="./source-5-1-u6-a-original.js?v=20261130-fig51"></script>
+  <script defer src="./source-4-2-u4-b-original.js?v=20261130-fig42"></script>
   <script defer src="./source-4-1-original.js?v=20261122b"></script>
   <script defer src="./source-5-1-u6-c-original.js?v=20261122b"></script>
-  <script defer src="./source-4-2-u4-c-original.js?v=20261122b"></script>
+  <script defer src="./source-4-2-u4-c-original.js?v=20261130-fig42"></script>
   <script defer src="./source-4-2-u4-a-original.js?v=20261122b"></script>
-  <script defer src="./source-6-1-u456-original.js?v=20261123-restore-all"></script>
-  <script defer src="./source-6-1-u12-original.js?v=20261123-restore-all"></script>
-  <script defer src="./source-4-2-a-original.js?v=20261122h"></script>
+  <script defer src="./source-6-1-u456-original.js?v=20261201-fig61-graphs"></script>
+  <script defer src="./source-6-1-u12-original.js?v=20261203-pyramid-difficulty"></script>
+  <script defer src="./source-4-2-a-original.js?v=20261130-fig42"></script>
   <script defer src="./source-6-last-original.js?v=20261123-u3-source"></script>
   <script defer src="./source-45-last-original.js?v=20261122b"></script>
+  <script defer src="./source-5-2-u3a-variants-core.js?v=20261202-u3a"></script>
+  <script defer src="./source-5-2-u3a-variants-cons.js?v=20261202-u3a"></script>
+  <script defer src="./source-5-2-u3a-variants-copy.js?v=20261202-u3a"></script>
+  <script defer src="./source-5-2-u3a-variants-count.js?v=20261202-u3a"></script>
+  <script defer src="./source-5-2-u3a-variants-f2.js?v=20261202-u3a"></script>
+  <script defer src="./source-5-2-u3a-variants-geo1.js?v=20261202-u3a"></script>
+  <script defer src="./source-5-2-u3a-variants-geo2.js?v=20261202-u3a"></script>
+  <script defer src="./source-5-2-u3a-variants-rot.js?v=20261202-u3a"></script>
+  <script defer src="./source-5-2-u3a-variants-text.js?v=20261202-u3a"></script>
+  <script defer src="./source-5-2-u3b-variants-core.js?v=20261202-u3b"></script>
+  <script defer src="./source-5-2-u3b-variants-e5.js?v=20261202-u3b"></script>
+  <script defer src="./source-5-2-u3b-variants-e6.js?v=20261202-u3b"></script>
+  <script defer src="./source-5-2-u3b-variants-e7.js?v=20261202-u3b"></script>
+  <script defer src="./source-5-2-u3b-variants-e8.js?v=20261202-u3b"></script>
+  <script defer src="./source-5-2-u3b-variants-geom.js?v=20261202-u3b"></script>
+  <script defer src="./source-5-2-u3b-variants-play.js?v=20261202-u3b"></script>
+  <script defer src="./source-5-2-u3b-variants-practice.js?v=20261202-u3b"></script>
+  <script defer src="./source-5-2-u3b-variants-text.js?v=20261202-u3b"></script>
   <script defer src="./figure-dimension-arcs.js?v=20261121-2"></script>
   <script defer src="./source-original-answer-text-20261122.js?v=20261122b"></script>
   <script defer src="./source-grade6-answer-exception.js?v=20261124"></script>
-  <script defer src="./problem-hint-policy.js?v=20261125-list-hints"></script>
+  <script defer src="./problem-hint-policy.js?v=20261201-fig61-graphs"></script>
   <script defer src="../../config.js?v=20261117-grade-term-approval"></script>
   <script defer src="./bank-access.js?v=20261117-grade-term-approval-a11y"></script>
   <script defer src="./math-notation.js?v=20261129-list-separator"></script>
+  <script defer src="./math-render.js?v=20261207-shared"></script>
+  <script defer src="./figure-kit.js?v=20261207-angle-marks"></script>
   <script defer src="./identity.js?v=identity-20260824a"></script>
-  <script defer src="./source-4-1-silryeok-pool-u1.js?v=20261129-silryeok42"></script>
-  <script defer src="./source-4-1-silryeok-pool-u2a.js?v=20261129-silryeok1"></script>
-  <script defer src="./source-4-1-silryeok-pool-u2b.js?v=20261129-silryeok1"></script>
-  <script defer src="./source-4-1-silryeok-pool-u3.js?v=20261129-silryeok1"></script>
-  <script defer src="./source-4-1-silryeok-pool-u4.js?v=20261129-silryeok1"></script>
-  <script defer src="./source-4-1-silryeok-pool-u5.js?v=20261129-silryeok1"></script>
-  <script defer src="./source-4-1-silryeok-pool-u6.js?v=20261129-silryeok1"></script>
+  <script defer src="./source-4-1-silryeok-pool-u1.js?v=20261207-silgray"></script>
+  <script defer src="./source-4-1-silryeok-pool-u2a.js?v=20261207-silgray"></script>
+  <script defer src="./source-4-1-silryeok-pool-u2b.js?v=20261207-silgray"></script>
+  <script defer src="./source-4-1-silryeok-pool-u3.js?v=20261207-silgray"></script>
+  <script defer src="./source-4-1-silryeok-pool-u4.js?v=20261207-silgray"></script>
+  <script defer src="./source-4-1-silryeok-pool-u5.js?v=20261207-silgray"></script>
+  <script defer src="./source-4-1-silryeok-pool-u6.js?v=20261207-silgray"></script>
   <script defer src="./source-4-2-silryeok-pool-u1.js?v=20261129-silryeok42"></script>
-  <script defer src="./source-4-2-silryeok-pool-u2.js?v=20261129-silryeok42"></script>
+  <script defer src="./source-4-2-silryeok-pool-u2.js?v=20261130-fig42r"></script>
   <script defer src="./source-4-2-silryeok-pool-u3.js?v=20261129-silryeok42"></script>
   <script defer src="./source-4-2-silryeok-pool-u4.js?v=20261129-silryeok42"></script>
-  <script defer src="./source-4-2-silryeok-pool-u4b.js?v=20261129-silryeok42"></script>
+  <script defer src="./source-4-2-silryeok-pool-u4b.js?v=20261130-fig42r"></script>
   <script defer src="./source-4-2-silryeok-pool-u5.js?v=20261129-silryeok42"></script>
-  <script defer src="./source-4-2-silryeok-pool-u6.js?v=20261129-silryeok42"></script>
+  <script defer src="./source-4-2-silryeok-pool-u6.js?v=20261130-fig42r"></script>
   <script defer src="./source-4-2-silryeok-data.js?v=20261129-silryeok42"></script>
+  <script defer src="./source-5-1-silryeok-pool-u1.js?v=20261129-silryeok51"></script>
+  <script defer src="./source-5-1-silryeok-pool-u2.js?v=20261129-silryeok51"></script>
+  <script defer src="./source-5-1-silryeok-pool-u3.js?v=20261129-silryeok51"></script>
+  <script defer src="./source-5-1-silryeok-pool-u4.js?v=20261129-silryeok51"></script>
+  <script defer src="./source-5-1-silryeok-pool-u5.js?v=20261129-silryeok51"></script>
+  <script defer src="./source-5-1-silryeok-pool-u6.js?v=20261129-silryeok51"></script>
+  <script defer src="./source-5-1-silryeok-pool-u6b.js?v=20261129-silryeok51"></script>
+  <script defer src="./source-5-1-silryeok-data.js?v=20261129-silryeok51"></script>
+  <script defer src="./source-5-2-silryeok-pool-u1.js?v=20261130-clean52"></script>
+  <script defer src="./source-5-2-silryeok-pool-u24.js?v=20261130-fig-sil"></script>
+  <script defer src="./source-5-2-silryeok-pool-u3a.js?v=20261130-fig-sil"></script>
+  <script defer src="./source-5-2-silryeok-pool-u3b.js?v=20261130-fig-sil"></script>
+  <script defer src="./source-5-2-silryeok-pool-u5.js?v=20261130-fig-sil"></script>
+  <script defer src="./source-5-2-silryeok-pool-u6.js?v=20261130-clean52"></script>
+  <script defer src="./source-5-2-silryeok-pool-u3c.js?v=20261130-clean52"></script>
+  <script defer src="./source-5-2-silryeok-pool-u5b.js?v=20261130-clean52"></script>
+  <script defer src="./source-5-2-silryeok-data.js?v=20261129-silryeok52"></script>
+  <script defer src="./source-6-1-silryeok-pool-u13a.js?v=20261129-silryeok61"></script>
+  <script defer src="./source-6-1-silryeok-pool-u13b.js?v=20261129-silryeok61"></script>
+  <script defer src="./source-6-1-silryeok-pool-u2.js?v=20261130-fig-sil"></script>
+  <script defer src="./source-6-1-silryeok-pool-u4a.js?v=20261129-silryeok61"></script>
+  <script defer src="./source-6-1-silryeok-pool-u4b.js?v=20261129-silryeok61"></script>
+  <script defer src="./source-6-1-silryeok-pool-u5.js?v=20261130-fig-sil"></script>
+  <script defer src="./source-6-1-silryeok-pool-u6.js?v=20261130-fig-sil"></script>
+  <script defer src="./source-6-1-silryeok-data.js?v=20261203-r06-labels"></script>
   <script defer src="./source-4-1-silryeok-data.js?v=20261129-silryeok1"></script>
-  <script defer src="./source-4-1-silryeok.js?v=20261129-silryeok42"></script>
+  <script defer src="./source-silryeok-pool-confirmed.js?v=20261130-confirmed2"></script>
+  <script defer src="./source-silryeok-pool-reconstructed-b.js?v=20261130-confirmed2"></script>
+  <script defer src="./source-4-1-silryeok.js?v=20261130-reconstructed"></script>
+  <script defer src="./source-4-1-u6-simhwa-pool-e3.js?v=20261130-simhwa41u6"></script>
+  <script defer src="./source-4-1-u6-simhwa-pool-e5.js?v=20261130-simhwa41u6"></script>
+  <script defer src="./source-4-1-u6-simhwa.js?v=20261130-simhwa41u6"></script>
   <script defer src="./number-josa.js?v=20261128-josa3"></script>
-  <script defer src="./app.js?v=20261129-book"></script>
+  <!-- 난이도별 쉬움·어려움 묶음: 데이터 파일(source-difficulty-*.js)은 이 줄 위에, 장치는 그림 변형보다 먼저 -->
+  <script defer src="./source-difficulty-job30.js?v=20261202-j30"></script>
+  <script defer src="./source-difficulty-job32.js?v=20261202-j32"></script>
+  <script defer src="./source-difficulty-job01.js?v=20261202-j01"></script>
+  <script defer src="./source-difficulty-job33.js?v=20261202-d33"></script>
+  <script defer src="./source-difficulty-job02.js?v=20261202-d02"></script>
+  <script defer src="./source-difficulty-job04.js?v=20261202-d04"></script>
+  <script defer src="./source-difficulty-job35.js?v=20261202-j35"></script>
+  <script defer src="./source-difficulty-job03.js?v=20261202-j03"></script>
+  <script defer src="./source-difficulty-job05.js?v=20261202-j05"></script>
+  <script defer src="./source-difficulty-job06.js?v=20261202-j06"></script>
+  <script defer src="./source-difficulty-job07.js?v=20261202-j07"></script>
+  <script defer src="./source-difficulty-job08.js?v=20261202-j08"></script>
+  <script defer src="./source-difficulty-job34.js?v=20261202-j34"></script>
+  <script defer src="./source-difficulty-job09.js?v=20261202-j09"></script>
+  <script defer src="./source-difficulty-job10.js?v=20261202-j10"></script>
+  <script defer src="./source-difficulty-job12.js?v=20261202-j12"></script>
+  <script defer src="./source-difficulty-job13.js?v=20261202-j13"></script>
+  <script defer src="./source-difficulty-job11.js?v=20261202-j11"></script>
+  <script defer src="./source-difficulty-job16.js?v=20261202-j16"></script>
+  <script defer src="./source-difficulty-job15.js?v=20261202-j15"></script>
+  <script defer src="./source-difficulty-job14.js?v=20261202-j14"></script>
+  <script defer src="./source-difficulty-job20.js?v=20261202-j20"></script>
+  <script defer src="./source-difficulty-job17.js?v=20261202-j17"></script>
+  <script defer src="./source-difficulty-job18.js?v=20261202-j18"></script>
+  <script defer src="./source-difficulty-job36.js?v=20261202-j36"></script>
+  <script defer src="./source-difficulty-job19.js?v=20261202-j19"></script>
+  <script defer src="./source-difficulty-job22.js?v=20261202-j22"></script>
+  <script defer src="./source-difficulty-job21.js?v=20261202-j21"></script>
+  <script defer src="./source-difficulty-job23.js?v=20261202-j23"></script>
+  <script defer src="./source-difficulty-job26.js?v=20261202-j26"></script>
+  <script defer src="./source-difficulty-job24.js?v=20261202-j24"></script>
+  <script defer src="./source-difficulty-job29.js?v=20261202-j29"></script>
+  <script defer src="./source-difficulty-job28.js?v=20261202-j28"></script>
+  <script defer src="./source-difficulty-job27.js?v=20261202-j27"></script>
+  <script defer src="./source-difficulty-r05.js?v=20261202-r05"></script>
+  <script defer src="./source-difficulty-r06.js?v=20261202-r06"></script>
+  <script defer src="./source-difficulty-r01.js?v=20261203-r01"></script>
+  <script defer src="./source-difficulty-r02.js?v=20261203-r02-graphs"></script>
+  <script defer src="./source-difficulty-r02-geometry.js?v=20261203-r02-geometry"></script>
+  <script defer src="./source-difficulty-r03-parallel.js?v=20261203-r03-parallel"></script>
+  <script defer src="./source-difficulty-r03-quadrilaterals.js?v=20261203-r03-quadrilaterals"></script>
+  <script defer src="./source-difficulty-r03-area.js?v=20261203-r03-area"></script>
+  <script defer src="./source-difficulty-r04.js?v=20261203-r04"></script>
+  <script defer src="./source-difficulty-r07.js?v=20261203-r07"></script>
+  <script defer src="./source-difficulty-5-2-fixed-count.js?v=20261203-fixed"></script>
+  <script defer src="./source-difficulty-5-2-u2-fixed-count.js?v=20261203-parallel"></script>
+  <script defer src="./source-difficulty-5-2-u2-fixed-count-extra.js?v=20261203-parallel"></script>
+  <script defer src="./source-difficulty-5-2-u2-more-fixed-count.js?v=20261203-parallel"></script>
+  <script defer src="./source-difficulty-5-2-u3-u5-fixed-count.js?v=20261203-parallel"></script>
+  <script defer src="./source-difficulty-5-2-u4-fixed-count.js?v=20261203-parallel"></script>
+  <script defer src="./source-difficulty-5-2-u6-fixed-count.js?v=20261203-parallel"></script>
+  <script defer src="./source-difficulty-5-2-cuboid-illustrated.js?v=20261203-illustrated"></script>
+  <script defer src="./source-difficulty-5-2-planar-illustrated.js?v=20261203-single"></script>
+  <script defer src="./source-difficulty-5-2-paths-illustrated.js?v=20261203-illustrated"></script>
+  <script defer src="./source-difficulty-5-2-nets-illustrated.js?v=20261203-illustrated"></script>
+  <script defer src="./source-difficulty-5-2-single-math.js?v=20261203-single"></script>
+  <script defer src="./source-difficulty-5-2-single-congruence.js?v=20261203-single"></script>
+  <script defer src="./source-difficulty-5-2-single-nets.js?v=20261203-single"></script>
+  <script defer src="./source-difficulty-5-2-single-dice.js?v=20261203-single"></script>
+  <script defer src="./source-difficulty-5-2-complete-reflection.js?v=20261203-complete"></script>
+  <script defer src="./source-difficulty-5-2-complete-folding.js?v=20261203-complete"></script>
+  <script defer src="./source-difficulty-5-2-complete-cuboid.js?v=20261203-complete"></script>
+  <script defer src="./source-difficulty-5-2-complete-congruence-siblings.js?v=20261203-complete"></script>
+  <script defer src="./source-difficulty-5-2-complete-congruence-geometry.js?v=20261203-complete"></script>
+  <script defer src="./source-difficulty-5-2-complete-point.js?v=20261203-complete"></script>
+  <script defer src="./source-difficulty-5-2-complete-point-area.js?v=20261203-complete"></script>
+  <script defer src="./source-difficulty-5-2-complete-point-count.js?v=20261203-complete"></script>
+  <script defer src="./source-difficulty-pools.js?v=20261203-single"></script>
+  <script defer src="./source-figure-variety.js?v=20261202-tight2"></script>
+  <script defer src="./source-difficulty-job31.js?v=20261202-j31"></script>
+  <script defer src="./source-4-1-ilpum-data.js?v=20261206-ilpum41-answer-fix-v2"></script>
+  <script defer src="./source-4-1-ilpum-fixed.js?v=20261204-ilpum41-3"></script>
+  <script defer src="./source-4-1-ilpum-solved.js?v=20261207-angle-marks"></script>
+  <script defer src="./source-4-1-ilpum-additional.js?v=20261207-clock"></script>
+  <script defer src="./source-4-1-ilpum-practice-u2.js?v=20261207-angle-marks"></script>
+  <script defer src="./source-4-1-ilpum-practice-u2-w1.js?v=20261207-angle-marks"></script>
+  <script defer src="./source-4-1-ilpum-practice-u2-w2.js?v=20261207-angle-marks"></script>
+  <script defer src="./source-4-1-ilpum-practice-u2-w3.js?v=20261207-angle-marks"></script>
+  <script defer src="./source-4-1-ilpum-practice-u2-w4.js?v=20261207-angle-marks"></script>
+  <script defer src="./source-4-1-ilpum-practice-u2-w5.js?v=20261207-angle-marks"></script>
+  <script defer src="./source-4-1-ilpum-practice-u2-w6.js?v=20261207-clock"></script>
+  <script defer src="./source-4-1-ilpum-practice-u2-hold.js?v=20261207-angle-marks"></script>
+  <script defer src="./source-4-1-ilpum-angle-draw-similar.js?v=20261207-angle-draw"></script>
+  <script defer src="./source-4-1-ilpum-flip-draw-similar.js?v=20261207-flip-draw"></script>
+  <script defer src="./source-4-1-ilpum.js?v=20261207-flip-draw"></script>
+  <script defer src="./source-4-1-silryeok-practice.js?v=20261206-silryeok-u1-practice-1-88"></script>
+  <script defer src="./source-4-1-silryeok-u2-practice.js?v=20261207-silgray"></script>
+  <script defer src="./source-4-1-silryeok-u3-practice.js?v=20261207-silgray"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice.js?v=20261207-silgray"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q66.js?v=20261207-silgray"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q67.js?v=20261206-silryeok-u4-confirmation-q67"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q69.js?v=20261207-silgray"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q75.js?v=20261206-silryeok-u4-confirmation-q75"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q78.js?v=20261207-silgray"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q79.js?v=20261206-silryeok-u4-confirmation-q79"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q80.js?v=20261207-silgray"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q70.js?v=20261207-silgray"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q71.js?v=20261207-silgray"></script>
+  <script defer src="./source-4-1-silryeok-u4-practice-q77.js?v=20261207-silgray"></script>
+  <script defer src="./app.js?v=20261207-math-render"></script>
 </body>
 </html>

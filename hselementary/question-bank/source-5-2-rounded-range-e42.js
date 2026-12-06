@@ -12,13 +12,15 @@
   const originalKey = "source52RoundedRangeExample42Original";
   // Synthetic target quotients intentionally differ from the source targets 50 and 70.
   const pools = Object.freeze([[40, 60], [80, 120], [100, 150]]);
+  // 2026-12-02: 원문 유형도 pool 0(원문 50·70)에 같은 조건 구조의 변형 pool 1·2를 더한다(유사문항 값과 겹치지 않게 고름, 독립 Python 검산).
+  const originalPools = Object.freeze([[50, 70], [30, 40], [70, 100]]);
   const format = value => Number(value).toLocaleString("en-US");
 
   function getQuestion(variant = 0, difficultyOffset = 0, original = false) {
-    if (!Number.isSafeInteger(variant) || variant < 0 || variant >= (original ? 1 : pools.length) || ![-1, 0, 1].includes(difficultyOffset)) return null;
+    if (!Number.isSafeInteger(variant) || variant < 0 || variant >= (original ? originalPools.length : pools.length) || ![-1, 0, 1].includes(difficultyOffset)) return null;
     if (original) difficultyOffset=0;
     const itemId=original ? originalId : sourceItemId;
-    const [firstTargetBase, secondTargetBase] = original ? [50,70] : pools[variant];
+    const [firstTargetBase, secondTargetBase] = original ? originalPools[variant] : pools[variant];
     const firstTarget = firstTargetBase + difficultyOffset * 20;
     const secondTarget = secondTargetBase + difficultyOffset * 20;
     const firstRange = [6 * (firstTarget - 5), 6 * (firstTarget + 5)];
@@ -29,11 +31,11 @@
     const prompt = `어떤 자연수를 6으로 나눈 몫을 반올림하여 십의 자리까지 나타내었더니 ${format(firstTarget)}이 되었다. 또 이 자연수를 4로 나눈 몫을 반올림하여 십의 자리까지 나타내었더니 ${format(secondTarget)}이 되었다. 이 자연수의 범위를 이상과 미만을 사용하여 나타내어라.`;
     const solution = `<ol><li>6으로 나눈 몫이 ${format(firstTarget)}으로 반올림되려면 몫은 ${format(firstTarget - 5)} 이상 ${format(firstTarget + 5)} 미만입니다. 자연수 n은 ${format(firstRange[0])} 이상 ${format(firstRange[1])} 미만입니다.</li><li>4로 나눈 몫이 ${format(secondTarget)}으로 반올림되려면 몫은 ${format(secondTarget - 5)} 이상 ${format(secondTarget + 5)} 미만입니다. 자연수 n은 ${format(secondRange[0])} 이상 ${format(secondRange[1])} 미만입니다.</li><li>두 범위의 공통 부분은 ${format(minimum)} 이상 ${format(upperExclusive)} 미만입니다.</li></ol>`;
     return Object.freeze({
-      prompt: `<div data-source-item="${itemId}" data-source-item-id="${itemId}" data-pool-index="${variant}" data-variant="${variant}" data-difficulty-offset="${difficultyOffset}" data-level="${difficultyOffset + 1}"><p>${prompt}</p></div>`,
+      prompt: `<div data-source-item="${itemId}" data-source-item-id="${itemId}" data-pool-index="${variant}" data-variant="${variant}" data-difficulty-offset="${difficultyOffset}" data-level="${difficultyOffset + 1}"><p>${original && variant ? prompt.replace("이 되었다. 또", "이 되었습니다. 또").replace("나타내어라.", "나타내세요.") : prompt}</p></div>`,
       answer: `${format(minimum)} 이상 ${format(upperExclusive)} 미만`,
       solution: `<div data-source-answer="${itemId}">${solution}</div>`,
       sourceItemId: itemId, generator: original ? originalKey : generatorKey, generationMode: "fixed-verified-pool",
-      verifiedPoolIndex: variant, verifiedVariantCount: original ? 1 : 3, verifiedVariantTarget: original ? 1 : 3,
+      verifiedPoolIndex: variant, verifiedVariantCount: 3, verifiedVariantTarget: 3,
       verifiedVariantId: `${itemId}:v${variant}`, difficultyOffset,
       difficultyLevel: difficultyOffset + 1, difficultyRank: difficultyOffset + 1,
       sourceStructurePreserved: true, answerVisualRequired: false,

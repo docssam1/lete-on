@@ -1,0 +1,884 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc12",
+    "year": 2024,
+    "form": "A"
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "A",
+      "result": "2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/1",
+      "versions": {
+        "ko": {
+          "title": "세제곱의 합과 차로 곱 간단히 하기",
+          "steps": [
+            "x = 100으로 두면 9901은 x² − x + 1, 10101은 x² + x + 1이야.",
+            "첫 곱 (x + 1)(x² − x + 1)은 x³ + 1이고, 둘째 곱 (x − 1)(x² + x + 1)은 x³ − 1이야. 두 값을 빼면 2만 남아."
+          ],
+          "check": "첫 곱을 전개할 때 x²항과 x항은 각각 어떻게 없어질까?"
+        },
+        "en": {
+          "title": "Simplify the products as a sum and difference of cubes",
+          "steps": [
+            "Put x = 100. Then 9901 is x² − x + 1, and 10101 is x² + x + 1.",
+            "The first product (x + 1)(x² − x + 1) becomes x³ + 1. The second product (x − 1)(x² + x + 1) becomes x³ − 1. The difference is 2."
+          ],
+          "check": "Which terms cancel when you expand the first product?"
+        },
+        "zh-Hans": {
+          "title": "用立方和与立方差简化乘积",
+          "steps": [
+            "令 x = 100，则9901等于 x² − x + 1，10101等于 x² + x + 1。",
+            "第一个乘积 (x + 1)(x² − x + 1) 等于 x³ + 1，第二个乘积 (x − 1)(x² + x + 1) 等于 x³ − 1。两者的差是2。"
+          ],
+          "check": "展开第一个乘积，哪些项会抵消？"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "B",
+      "result": "246",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/2",
+      "versions": {
+        "ko": {
+          "title": "두 기록으로 산행 시간의 식 구하기",
+          "steps": [
+            "두 산행 기록을 시간 식에 넣으면 1.5a + 800b = 69이고 1.2a + 1100b = 69야.",
+            "두 식을 빼면 0.3a = 300b이므로 a = 1000b야. 첫 식에 대입하면 2300b = 69에서 b = 0.03, a = 30이야.",
+            "새 산행에는 30 × 4.2 + 0.03 × 4000 = 246분이 걸려."
+          ],
+          "check": "길이가 0.3마일 짧고 고도 상승이 300피트 더 큰 두 산행이 같은 시간이 걸린 이유를 식으로 설명해 봐."
+        },
+        "en": {
+          "title": "Find the hiking model from two trips",
+          "steps": [
+            "The two records give 1.5a + 800b = 69 and 1.2a + 1100b = 69.",
+            "Subtract to get 0.3a = 300b, so a = 1000b. Substitute into the first equation to get 2300b = 69. Thus b = 0.03 and a = 30.",
+            "The new trip takes 30 × 4.2 + 0.03 × 4000 = 246 minutes."
+          ],
+          "check": "Explain why 0.3 fewer miles and 300 more feet of climbing leave the time unchanged in this model."
+        },
+        "zh-Hans": {
+          "title": "用两次徒步记录确定时间模型",
+          "steps": [
+            "把两次记录代入，得 1.5a + 800b = 69 和 1.2a + 1100b = 69。",
+            "两式相减得 0.3a = 300b，所以 a = 1000b。代入第一式得 2300b = 69，解得 b = 0.03，a = 30。",
+            "新路线的预计用时是 30 × 4.2 + 0.03 × 4000 = 246 分钟。"
+          ],
+          "check": "怎样用这个模型解释少走0.3英里与多爬升300英尺恰好抵消？"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "B",
+      "result": "21",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/3",
+      "versions": {
+        "ko": {
+          "title": "가장 큰 두 자리 수로 항의 개수 제한하기",
+          "steps": [
+            "두 자리 수의 최댓값은 99야. 20개를 더해도 합이 최대 20 × 99 = 1980이므로 적어도 21개가 필요해.",
+            "2024 − 1980 = 44도 두 자리 수야. 99를 20번 더하고 44를 더하면 21개로 2024를 만들 수 있어."
+          ],
+          "check": "최소가 21이라는 결론을 내리려면 왜 21개로 가능한 예도 보여야 할까?"
+        },
+        "en": {
+          "title": "Bound the number of terms using 99",
+          "steps": [
+            "Each two-digit term is at most 99. Twenty terms can reach only 20 × 99 = 1980, so at least 21 terms are needed.",
+            "The difference 2024 − 1980 = 44 is also two-digit. Twenty copies of 99 and one 44 therefore achieve the sum."
+          ],
+          "check": "Why does the lower bound alone leave a separate step to prove?"
+        },
+        "zh-Hans": {
+          "title": "用最大的两位数确定项数下限",
+          "steps": [
+            "每个两位数至多是99，20个数的和至多是 20 × 99 = 1980，因此至少要21项。",
+            "因为 2024 − 1980 = 44 也是两位数，所以20个99加上一个44正好得到2024。"
+          ],
+          "check": "为什么证明至少需要21项后，还要举出恰好21项的例子？"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "D",
+      "result": "23",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/4",
+      "versions": {
+        "ko": {
+          "title": "팩토리얼에 필요한 소인수 찾기",
+          "steps": [
+            "2024를 소인수분해하면 2024 = 2³ × 11 × 23이야. 23은 소수라서 n이 23 미만이면 n!에 23이 인수로 들어 있지 않아.",
+            "23!에는 11과 23이 모두 들어 있고, 2, 4, 8만으로도 2³을 인수로 만들 수 있어. 처음 가능한 n은 23이야."
+          ],
+          "check": "2024 대신 23²이 주어진다면 23!로 충분할까?"
+        },
+        "en": {
+          "title": "Check the prime factors required in the factorial",
+          "steps": [
+            "Factor 2024 as 2³ × 11 × 23. Because 23 is prime, none of the terms in a factorial below 23 supplies a factor of 23.",
+            "In 23!, the factors 11 and 23 are present, and the even factors supply at least three twos. Thus 23 is the least possible n."
+          ],
+          "check": "Would 23! still be enough if the required multiple were 23²?"
+        },
+        "zh-Hans": {
+          "title": "检查阶乘是否含有所需质因数",
+          "steps": [
+            "分解质因数，得 2024 = 2³ × 11 × 23。23是质数，若n小于23，n!就不含因数23。",
+            "23!含因数11和23，其中的偶数也提供至少三个因数2。所以最小的n是23。"
+          ],
+          "check": "如果改成要求阶乘是23²的倍数，23!还够吗？"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "D",
+      "result": "7",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/5",
+      "versions": {
+        "ko": {
+          "title": "평균으로 지운 수의 개수 구하기",
+          "steps": [
+            "처음 합계는 20 × 45 = 900이야. 6이 k개라면 지운 뒤 합계는 900 − 6k, 자료의 개수는 20 − k야.",
+            "새 평균이 66이므로 900 − 6k = 66(20 − k)야. 정리하면 60k = 420이므로 6은 7개야."
+          ],
+          "check": "7개를 지우고 남은 13개의 합과 평균을 직접 계산해 봐."
+        },
+        "en": {
+          "title": "Use both means to count the entries removed",
+          "steps": [
+            "The original sum is 20 × 45 = 900. Removing k sixes leaves 20 − k entries with a sum of 900 − 6k.",
+            "Their mean is 66, so 900 − 6k = 66(20 − k). This reduces to 60k = 420, giving 7 sixes."
+          ],
+          "check": "Check the mean of the 13 remaining entries using k = 7."
+        },
+        "zh-Hans": {
+          "title": "根据两个平均数求删去的个数",
+          "steps": [
+            "原来20个数的总和是 20 × 45 = 900。若删去k个6，剩余 20 − k 个数，总和为 900 − 6k。",
+            "新平均数为66，所以 900 − 6k = 66(20 − k)。化简得 60k = 420，因此原来有7个6。"
+          ],
+          "check": "代入 k = 7，算出剩余13个数的总和和平均数。"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "B",
+      "result": "3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/6",
+      "versions": {
+        "ko": {
+          "title": "곱이 양수인 정수의 부호 나누기",
+          "steps": [
+            "세 수가 모두 양수면 합은 적어도 3이야. 음수가 있다면 양수 p와 두 음수 −u, −v로 쓸 수 있고 uv = 60 ÷ p야.",
+            "p는 60의 약수라 10보다 작으면 p ≤ 6이야. 이때 uv ≥ 10이라서 u + v ≥ 2√10 > 6이므로 합 p − u − v는 음수야.",
+            "p ≥ 10이면 uv ≤ 6이야. (u − 1)(v − 1) ≥ 0에서 u + v ≤ uv + 1 ≤ 7이므로 합은 적어도 3이야. 실제로 10, −1, −6의 합이 3이야."
+          ],
+          "check": "곱이 60일 때 음수가 정확히 한 개일 수 있을까?"
+        },
+        "en": {
+          "title": "Separate the possible sign patterns",
+          "steps": [
+            "If all three factors are positive, their sum is at least 3. Otherwise write them as p, −u, −v with positive integers p, u, v and uv = 60 ÷ p.",
+            "Since p divides 60, p < 10 implies p ≤ 6. Then uv ≥ 10 and u + v ≥ 2√10 > 6, giving a negative sum.",
+            "If p ≥ 10, then uv ≤ 6. Since (u − 1)(v − 1) ≥ 0, we get u + v ≤ uv + 1 ≤ 7. The sum is at least 3, attained by 10, −1, and −6."
+          ],
+          "check": "Why can there be no case with one negative factor?"
+        },
+        "zh-Hans": {
+          "title": "按三个整数的正负分类",
+          "steps": [
+            "若三个数都是正数，它们的和至少为3。否则可写成 p、−u、−v，其中p、u、v为正整数，且 uv = 60 ÷ p。",
+            "p是60的因数，若 p < 10，必有 p ≤ 6。这时 uv ≥ 10，所以 u + v ≥ 2√10 > 6，总和为负。",
+            "若 p ≥ 10，则 uv ≤ 6。由 (u − 1)(v − 1) ≥ 0 得 u + v ≤ uv + 1 ≤ 7，总和至少为3。取10、−1、−6时恰好为3。"
+          ],
+          "check": "为什么三个数中不可能只有一个负数？"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "D",
+      "result": "2024",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/7",
+      "versions": {
+        "ko": {
+          "title": "대칭인 두 벡터의 합 먼저 구하기",
+          "steps": [
+            "빗변 AC의 중점을 M으로 두자. Pᵢ와 P₂₀₂₅₋ᵢ는 M에서 같은 거리만큼 서로 반대 방향에 있으므로 두 벡터의 빗변 방향 성분이 없어지고 합은 2·BM 벡터가 돼.",
+            "직각이등변삼각형에서 피타고라스 정리로 AC = 2야. 직각 꼭짓점 B에서 빗변의 중점까지의 거리 BM은 AC ÷ 2 = 1이야. 그러므로 한 쌍의 합은 길이가 2야.",
+            "2024개 점을 1012쌍으로 짝지을 수 있어. 모든 합벡터의 방향이 같으므로 전체 길이는 2 × 1012 = 2024야."
+          ],
+          "check": "P₁은 어느 점과 짝이 될까?"
+        },
+        "en": {
+          "title": "Pair vectors at symmetric positions",
+          "steps": [
+            "Let M be the midpoint of AC. Points Pᵢ and P₂₀₂₅₋ᵢ are equally far from M on opposite sides. Their displacements along AC cancel, leaving twice the vector BM.",
+            "The isosceles right triangle has hypotenuse AC = 2. The midpoint of the hypotenuse is one unit from B, so each pair contributes a vector of length 2.",
+            "There are 1012 pairs and their sums point in the same direction. The resultant has length 2 × 1012 = 2024."
+          ],
+          "check": "Which point pairs with P₁?"
+        },
+        "zh-Hans": {
+          "title": "先求对称位置上两个向量的和",
+          "steps": [
+            "设M为AC的中点。Pᵢ和P₂₀₂₅₋ᵢ在M的两侧，离M同样远。它们沿AC的分量相互抵消，两向量之和是向量BM的两倍。",
+            "等腰直角三角形的斜边 AC = 2，斜边中点到B的距离为 AC ÷ 2 = 1。因此每对向量的和长为2。",
+            "2024个点可分成1012对。每对的和都指向同一方向，所以总向量的长度为 2 × 1012 = 2024。"
+          ],
+          "check": "P₁与哪个点配对？"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "A",
+      "result": "0",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/8",
+      "versions": {
+        "ko": {
+          "title": "로그의 진수 조건부터 확인하기",
+          "steps": [
+            "두 로그가 정의되려면 sin(3θ)와 cos(2θ)가 모두 양수여야 해. 로그의 성질로 두 진수의 곱은 1이야.",
+            "두 값은 각각 1 이하이므로 곱이 1이 되려면 둘 다 1이어야 해.",
+            "cos(2θ) = 1이면 주어진 범위에서 θ는 0, π 또는 2π야. 각각 sin(3θ) = 0이므로 조건을 만족하는 각은 없어."
+          ],
+          "check": "두 진수가 모두 −1이면 왜 원래 로그식의 해가 될 수 없을까?"
+        },
+        "en": {
+          "title": "Check the domain before combining logarithms",
+          "steps": [
+            "Both sin(3θ) and cos(2θ) must be positive for the two logarithms to exist. Using the sum law for logarithms, their product must be 1.",
+            "Each factor is at most 1, so both must equal 1.",
+            "When cos(2θ) = 1, the possible values of θ in the interval are 0, π, and 2π. In each case sin(3θ) = 0, so there are no solutions."
+          ],
+          "check": "Why would two factors equal to −1 fail to solve the original equation?"
+        },
+        "zh-Hans": {
+          "title": "合并对数前先检查定义域",
+          "steps": [
+            "两个对数都有定义，要求 sin(3θ) 和 cos(2θ) 都大于0。利用对数的运算性质可知，两者之积等于1。",
+            "这两个正数都不超过1，所以只有两者都等于1时，乘积才等于1。",
+            "当 cos(2θ) = 1 时，给定范围内θ只能是0、π或2π。代入后 sin(3θ) 都等于0，因此没有解。"
+          ],
+          "check": "如果两个因数都等于−1，为什么仍不能满足原对数方程？"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "E",
+      "result": "8",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/9",
+      "versions": {
+        "ko": {
+          "title": "제곱의 차를 인수분해해 가장 큰 제곱수 찾기",
+          "steps": [
+            "M + 3773 = k², M + 1213 = j²이라 두면 (k − j)(k + j) = 2560이야. 두 인수의 홀짝이 같고 곱이 짝수라서 양의 짝수 두 개야.",
+            "두 인수를 u, v라고 하면 (u − 2)(v − 2) ≥ 0이므로 u + v ≤ (2560 + 4) ÷ 2 = 1282야. (u, v) = (2, 1280)일 때 등호가 성립해 k가 최대인 641이 돼.",
+            "641²의 일의 자리는 1이야. M = 641² − 3773에서 3을 빼려면 십의 자리에서 빌려오므로 M의 일의 자리는 8이야."
+          ],
+          "check": "두 인수가 하나는 홀수, 하나는 짝수가 될 수 없는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Maximise the square using its difference from the other square",
+          "steps": [
+            "Write M + 3773 = k² and M + 1213 = j². Their difference factors as (k − j)(k + j) = 2560. The two factors have the same parity, so both are positive even integers.",
+            "Call the factors u and v. Since (u − 2)(v − 2) ≥ 0, their sum is at most (2560 + 4) ÷ 2 = 1282. The pair (2, 1280) attains this sum, giving the largest k, namely 641.",
+            "The units digit of 641² is 1. Subtracting 3773 gives a units digit of 8."
+          ],
+          "check": "Why do k − j and k + j necessarily have the same parity?"
+        },
+        "zh-Hans": {
+          "title": "用平方差的因式分解找到最大的平方数",
+          "steps": [
+            "设 M + 3773 = k²，M + 1213 = j²，则 (k − j)(k + j) = 2560。两因数奇偶性相同，乘积是偶数，所以两者都是正偶数。",
+            "记这两个因数为u、v。因为 (u − 2)(v − 2) ≥ 0，所以 u + v ≤ (2560 + 4) ÷ 2 = 1282。取 (u, v) = (2, 1280) 可取等号，所以最大的k是641。",
+            "641²的个位是1，减去3773后，所得M的个位是8。"
+          ],
+          "check": "为什么 k − j 与 k + j 的奇偶性一定相同？"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "C",
+      "result": "π/2 − 2α",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/10",
+      "versions": {
+        "ko": {
+          "title": "배각과 여각의 삼각비 연결하기",
+          "steps": [
+            "3, 4, 5인 직각삼각형에서 가장 작은 각 α의 사인과 코사인은 3/5와 4/5야. 따라서 sin(2α) = 2 × 3/5 × 4/5 = 24/25야.",
+            "7, 24, 25인 직각삼각형의 가장 작은 각 β에서는 cos β = 24/25야. 그러므로 sin(2α) = sin(π/2 − β)야.",
+            "α는 π/4보다 작으므로 2α와 π/2 − β는 둘 다 예각이야. 두 각은 같고 β = π/2 − 2α야."
+          ],
+          "check": "사인값이 같을 때 두 각이 같다고 결론 내려면 여기서 왜 예각 조건이 필요할까?"
+        },
+        "en": {
+          "title": "Relate a double angle to a complementary angle",
+          "steps": [
+            "From the 3–4–5 triangle, sin α = 3/5 and cos α = 4/5. Hence sin(2α) = 2 × 3/5 × 4/5 = 24/25.",
+            "The smaller angle β in the 7–24–25 triangle has cos β = 24/25. Therefore sin(2α) = sin(π/2 − β).",
+            "Since α < π/4, both 2α and π/2 − β are acute. Equal sines on that interval give β = π/2 − 2α."
+          ],
+          "check": "Why does the interval matter when inferring equal angles from equal sine values?"
+        },
+        "zh-Hans": {
+          "title": "用二倍角公式与余角关系连接两个角",
+          "steps": [
+            "在边长为3、4、5的直角三角形中，较小锐角α满足 sin α = 3/5，cos α = 4/5。因此 sin(2α) = 2 × 3/5 × 4/5 = 24/25。",
+            "在边长为7、24、25的直角三角形中，较小锐角β满足 cos β = 24/25。所以 sin(2α) = sin(π/2 − β)。",
+            "由于 α < π/4，2α和 π/2 − β 都是锐角，正弦值相等就说明两角相等。因此 β = π/2 − 2α。"
+          ],
+          "check": "从正弦值相等推出两角相等时，为什么要检查角的范围？"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "D",
+      "result": "20",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/11",
+      "versions": {
+        "ko": {
+          "title": "b진법 수를 나타낸 다항식의 나머지 구하기",
+          "steps": [
+            "b진법의 2024는 2b³ + 2b + 4 = 2(b + 1)(b² − b + 2)야. 따라서 16으로 나누어떨어지려면 (b + 1)(b² − b + 2)가 8의 배수여야 해.",
+            "b를 8로 나눈 나머지가 0부터 7까지일 때, 이 곱의 나머지는 차례로 2, 4, 4, 0, 6, 4, 0, 0이야. 따라서 b의 나머지는 3, 6, 7만 가능해.",
+            "1부터 2024까지 길이 8인 묶음이 253개야. 2024는 나머지가 0이라 후보가 아니야. 각 묶음에 3개씩 있고 5보다 작은 후보 b = 3을 빼면 K = 253 × 3 − 1 = 758이야. 각 자리 숫자의 합은 20이야."
+          ],
+          "check": "예를 들어 b의 나머지가 6이면 어느 인수가 8의 배수가 될까?"
+        },
+        "en": {
+          "title": "Check residues of the base-b value",
+          "steps": [
+            "The base-b numeral represents 2b³ + 2b + 4 = 2(b + 1)(b² − b + 2). Divisibility by 16 requires the product without the leading 2 to be divisible by 8.",
+            "For b with residues 0 through 7 modulo 8, the product has residues 2, 4, 4, 0, 6, 4, 0, 0. Thus only residues 3, 6, and 7 work.",
+            "There are 253 blocks of eight from 1 to 2024, with three candidates per block. The upper endpoint 2024 has residue 0, so it contributes none. Excluding b = 3 leaves K = 253 × 3 − 1 = 758. The digit sum is 20."
+          ],
+          "check": "For residue 6, which factor supplies divisibility by 8?"
+        },
+        "zh-Hans": {
+          "title": "把b进制数写成多项式，再求余数",
+          "steps": [
+            "b进制的2024表示 2b³ + 2b + 4 = 2(b + 1)(b² − b + 2)。要被16整除，去掉因数2之后的乘积必须被8整除。",
+            "当b除以8的余数依次为0至7时，这个乘积的余数依次为2、4、4、0、6、4、0、0。因此只有余数3、6、7符合要求。",
+            "从1到2024可分成253组，每组8个连续整数，其中各有3个候选值。上端点2024除以8余0，本身不符合条件。去掉小于5的 b = 3，得 K = 253 × 3 − 1 = 758，数字和是20。"
+          ],
+          "check": "若b除以8余6，哪个因数能被8整除？"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "E",
+      "result": "21",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/12",
+      "versions": {
+        "ko": {
+          "title": "가장 작은 공비를 이루는 기약분수 찾기",
+          "steps": [
+            "공비를 서로소인 양의 정수 m, n을 써서 m/n으로 두자. 720m/n과 720n/m이 모두 정수여야 하므로 m과 n은 각각 720 = 2⁴ × 3² × 5의 약수야.",
+            "공비 16/15는 675, 720, 768을 만들어. 그보다 작은 공비를 가지려면 n ≤ 15는 불가능해. 이때 m/n ≥ (n + 1)/n ≥ 16/15이기 때문이야. n = 16은 다음 분자 17이 약수가 아니고, n = 17도 불가능해.",
+            "m과 n이 모두 17보다 크면 가장 큰 소수 거듭제곱 약수인 16보다 크므로 각각 서로 다른 소인수가 두 종류 이상 필요해. 서로소라 최소 네 종류가 필요하지만 720에는 세 종류뿐이야. 그러므로 최소의 b는 768이고 자리 수의 합은 21이야."
+          ],
+          "check": "공비를 기약분수로 썼을 때 분자와 분모가 모두 720의 약수인 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Find the smallest reduced common ratio above 1",
+          "steps": [
+            "Write the ratio as m/n in lowest terms. Both 720m/n and 720n/m are integers, so m and n each divide 720 = 2⁴ × 3² × 5.",
+            "The ratio 16/15 gives 675, 720, 768. If n ≤ 15, the next numerator gives a ratio at least (n + 1)/n ≥ 16/15. For n = 16, the only nearer numerator would be 17, which is not a divisor. Also n cannot be 17.",
+            "If m and n both exceed 17, each needs at least two distinct primes because the largest prime-power divisor is 16. Coprimality would require four distinct primes, but 720 has only three. Thus the smallest b is 768 and its digit sum is 21."
+          ],
+          "check": "Why must both parts of the reduced ratio divide 720?"
+        },
+        "zh-Hans": {
+          "title": "找出大于1的最小最简公比",
+          "steps": [
+            "把公比写成最简分数 m/n。因为 720m/n 与 720n/m 都是整数，m和n都必须是 720 = 2⁴ × 3² × 5 的因数。",
+            "公比取16/15时，前三项为675、720、768。若 n ≤ 15，则 m/n ≥ (n + 1)/n ≥ 16/15。若 n = 16，唯一可能得到更小公比的分子17不是720的因数。n也不能等于17。",
+            "若m和n都超过17，则两者各至少含两种不同的质因数，因为720最大的质数幂因数是16。m与n互质，总共至少要有四种，但720只有三种。因此b最小为768，数字和是21。"
+          ],
+          "check": "为什么化为最简分数后，分子和分母都必须是720的因数？"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "D",
+      "result": "(0, 1/2)",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/13",
+      "versions": {
+        "ko": {
+          "title": "지수항이 서로 바뀌는 대칭축 찾기",
+          "steps": [
+            "x를 −1 − x로 바꾸면 두 지수 x + 1과 −x가 서로 바뀌어. 따라서 함수값은 그대로야.",
+            "x와 −1 − x의 중점은 항상 −1/2이므로 대칭축은 x = −1/2야.",
+            "−1과 0이 이 직선의 양쪽으로 같은 거리에 있으므로 (−1, 1/2)의 대칭점은 (0, 1/2)이야."
+          ],
+          "check": "수직 대칭축에 대해 반사할 때 어느 좌표가 그대로일까?"
+        },
+        "en": {
+          "title": "Find the axis by exchanging the exponents",
+          "steps": [
+            "Replacing x by −1 − x interchanges the two exponents x + 1 and −x. Their exponential terms swap, leaving the function value unchanged.",
+            "The midpoint of x and −1 − x is always −1/2. This gives the vertical axis x = −1/2.",
+            "The x-coordinates −1 and 0 are equally far from the axis on opposite sides. The reflected point is (0, 1/2)."
+          ],
+          "check": "Which coordinate is unchanged by reflection in a vertical line?"
+        },
+        "zh-Hans": {
+          "title": "交换两个指数，找到对称轴",
+          "steps": [
+            "将x换成 −1 − x 后，指数 x + 1 和 −x 互换。两个指数项交换位置，函数值不变。",
+            "x与 −1 − x 的中点总是−1/2，所以对称轴是 x = −1/2。",
+            "−1与0在对称轴两侧且到轴的距离相等，因此 (−1, 1/2) 的对称点是 (0, 1/2)。"
+          ],
+          "check": "关于竖直直线反射时，哪个坐标保持不变？"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "C",
+      "result": "29",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/14",
+      "versions": {
+        "ko": {
+          "title": "가로와 세로의 등차 관계를 번갈아 이용하기",
+          "steps": [
+            "5행 4열을 d라 두면 5행은 4d, 3d, 2d, d, 0이야. 1열에서 4행 값은 3행과 5행 값의 평균이므로 6 + 2d야.",
+            "4열의 4행 값은 48에서 d까지 세 등간격 중 두 번 이동한 값이라 16 + (2d)/3이야. 이제 4행에서 3열 값 16은 1열 값에서 4열 값으로 세 칸 중 두 칸 이동한 값이야. 그래서 48 = (6 + 2d) + 2(16 + (2d)/3)에서 d = 3이야.",
+            "1열의 3행과 5행이 모두 12여서 1행도 12야. 3열의 4행은 16, 5행은 6이라 1행의 3열은 46이야. 1행 2열은 12와 46의 평균인 29야."
+          ],
+          "check": "5행 4열에 d를 놓았을 때 5행의 공차는 무엇일까?"
+        },
+        "en": {
+          "title": "Alternate between row and column progressions",
+          "steps": [
+            "Set the entry in row 5, column 4 to d. Row 5 is then 4d, 3d, 2d, d, 0. In column 1, the row 4 entry is halfway between rows 3 and 5, so it is 6 + 2d.",
+            "In column 4, row 4 is two thirds of the way from 48 to d and equals 16 + (2d)/3. In row 4 the value 16 lies two thirds of the way from column 1 to column 4. Thus 48 = (6 + 2d) + 2(16 + (2d)/3), which gives d = 3.",
+            "Column 1 has equal entries 12 in rows 3 and 5, so its row 1 entry is 12. In column 3 the last two entries are 16 and 6, giving 46 at row 1. The requested entry is the midpoint of 12 and 46, which is 29."
+          ],
+          "check": "What is the common difference in row 5 in terms of d?"
+        },
+        "zh-Hans": {
+          "title": "交替使用行与列中的等差关系",
+          "steps": [
+            "令第5行第4列为d。第5行依次为 4d、3d、2d、d、0。第1列中，第4行的值是第3行和第5行两数的平均数，为 6 + 2d。",
+            "第4列从48到d分成三个相等的间隔，第4行是其中第二步的值，即 16 + (2d)/3。在第4行，从第1列到第4列也有三个等距间隔，第3列的16位于第二步。因此 48 = (6 + 2d) + 2(16 + (2d)/3)，解得 d = 3。",
+            "第1列的第3行与第5行都等于12，所以第1行也是12。第3列最后两项是16和6，向上推得第1行是46。所求的数是12和46的平均数29。"
+          ],
+          "check": "用d表示第5行数列的公差。"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "D",
+      "result": "125",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/15",
+      "versions": {
+        "ko": {
+          "title": "다항식에 켤레복소수 대입하기",
+          "steps": [
+            "주어진 다항식을 f(x)라 하면 f(x) = (x − p)(x − q)(x − r)이야. f(2i)와 f(−2i)를 곱해 p에 해당하는 두 인수를 모으면 (2i − p)(−2i − p) = p² + 4야.",
+            "q와 r에도 같은 방식이 적용되므로 구하는 곱은 f(2i)f(−2i)야. 대입하면 f(2i) = −5 − 10i이고 f(−2i) = −5 + 10i야.",
+            "두 값은 켤레복소수이므로 곱은 25 + 100 = 125야."
+          ],
+          "check": "다른 상수 9가 각 근의 제곱에 더해졌다면 어떤 두 값을 대입할까?"
+        },
+        "en": {
+          "title": "Evaluate the polynomial at conjugate inputs",
+          "steps": [
+            "Write f(x) = (x − p)(x − q)(x − r). When multiplying f(2i) by f(−2i), the two factors involving p give (2i − p)(−2i − p) = p² + 4.",
+            "Grouping the factors involving q and r in the same way gives the desired product. The two polynomial values are f(2i) = −5 − 10i and f(−2i) = −5 + 10i.",
+            "They are complex conjugates, whose product is 25 + 100 = 125."
+          ],
+          "check": "What two inputs would work if 9 replaced each 4?"
+        },
+        "zh-Hans": {
+          "title": "把一对共轭复数代入多项式",
+          "steps": [
+            "把原多项式写成 f(x) = (x − p)(x − q)(x − r)。计算 f(2i)f(−2i) 时，将含p的两个因式配对，得 (2i − p)(−2i − p) = p² + 4。",
+            "用同样方法整理含q和r的因式，便得到所求乘积。代入得 f(2i) = −5 − 10i，f(−2i) = −5 + 10i。",
+            "这两个值互为共轭复数，乘积为 25 + 100 = 125。"
+          ],
+          "check": "如果每个4都换成9，应将哪两个数代入多项式？"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "C",
+      "result": "389",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/16",
+      "versions": {
+        "ko": {
+          "title": "색깔별로 들어갈 네 자리를 세기",
+          "steps": [
+            "12자리를 세 사람 몫으로 네 자리씩 나누자. 빨강 세 개, 흰색 두 개, 파랑 하나의 자리를 고르면 나머지는 검정이야. 전체 배치는 220 × 36 × 7가지야.",
+            "어떤 사람이 빨강, 흰색, 파랑을 맡을지는 6가지야. 그 배정 하나마다 빨강 자리를 고르는 방법은 4가지, 흰색은 6가지, 파랑은 4가지야.",
+            "확률은 (6 × 4 × 6 × 4) ÷ (220 × 36 × 7) = 4/385야. 분자와 분모를 더하면 389야."
+          ],
+          "check": "전체 배치의 두 번째 인수 36은 어떤 자리에서 어떤 색을 골랐을 때 나올까?"
+        },
+        "en": {
+          "title": "Choose the positions of the coloured tokens",
+          "steps": [
+            "Split 12 positions into three groups of four. Choose positions for three red, two white and one blue token in that order, giving 220 × 36 × 7 placements. All remaining positions are black.",
+            "There are six assignments of the red, white and blue roles to the three players. With the roles fixed, the three colours have 4, 6, and 4 position choices respectively.",
+            "Divide the favourable count by the total to get (6 × 4 × 6 × 4) ÷ (220 × 36 × 7) = 4/385. Thus 4 + 385 = 389."
+          ],
+          "check": "What positions and colour account for the factor 36 in the total count?"
+        },
+        "zh-Hans": {
+          "title": "按颜色选择筹码的位置",
+          "steps": [
+            "把12个位置分成三组，每组4个位置。依次选3个红色、2个白色和1个蓝色筹码的位置，共有 220 × 36 × 7 种排法。其余位置都放黑色筹码。",
+            "把红、白、蓝三种角色分给三位玩家共有6种方式。每种分配下，红、白、蓝筹码的位置分别有4、6、4种选法。",
+            "所求概率为 (6 × 4 × 6 × 4) ÷ (220 × 36 × 7) = 4/385。分子分母之和为389。"
+          ],
+          "check": "所有排法中的因数36来自为哪种颜色选择位置？"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "D",
+      "result": "276",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/17",
+      "versions": {
+        "ko": {
+          "title": "두 식의 차를 소수의 곱으로 나타내기",
+          "steps": [
+            "첫째 식에서 둘째 식을 빼면 (b − 1)(a − c) = 13이야. 정수 인수의 경우를 나누면 b는 0, 2, 14, −12 중 하나야.",
+            "b = 0이면 a = 87, c = 100이라 ca + b = 60을 만족하지 않아. b = 2이면 ac = 58이고 a − c = 13이지만 58의 같은 부호 인수쌍에는 차가 13인 것이 없어. b = 14이면 ac = 46이고 a − c = 1이지만 역시 해당 인수쌍이 없어.",
+            "b = −12이면 ac = 72, a − c = −1이야. 가능한 (a, c)는 (8, 9)와 (−9, −8)인데 원래 식을 모두 만족하는 것은 (−9, −8)이야. 따라서 ab + bc + ca = 108 + 96 + 72 = 276이야."
+          ],
+          "check": "13이 소수라는 사실은 가능한 b의 개수를 어떻게 줄여 줄까?"
+        },
+        "en": {
+          "title": "Factor the difference into a product equal to a prime",
+          "steps": [
+            "Subtract the second equation from the first to get (b − 1)(a − c) = 13. The signed factor pairs give b equal to 0, 2, 14, or −12.",
+            "For b = 0 the first two equations force a = 87 and c = 100, which do not fit the third. For b = 2 we need ac = 58 and a − c = 13, but no same-sign factor pair works. For b = 14 we similarly need ac = 46 and a − c = 1, which is impossible.",
+            "For b = −12 we get ac = 72 and a − c = −1. The pairs (8, 9) and (−9, −8) fit these constraints, and only the latter fits all original equations. The requested sum is 108 + 96 + 72 = 276."
+          ],
+          "check": "How does the primality of 13 restrict the values of b?"
+        },
+        "zh-Hans": {
+          "title": "将两式的差分解成乘积等于质数",
+          "steps": [
+            "第一式减第二式，得 (b − 1)(a − c) = 13。列出带正负号的因数对，得b只能是0、2、14或−12。",
+            "当 b = 0，前两式给出 a = 87、c = 100，不满足第三式。当 b = 2，需满足 ac = 58 且 a − c = 13，没有符合的同号因数对。当 b = 14 时，ac = 46 且 a − c = 1，也没有符合的因数对。",
+            "当 b = −12，ac = 72 且 a − c = −1，得到 (a, c) 为 (8, 9) 或 (−9, −8)。只有后者满足原来三个方程。因此 ab + bc + ca = 108 + 96 + 72 = 276。"
+          ],
+          "check": "13是质数，怎样利用这一点缩小b的范围？"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "A",
+      "result": "6",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/18",
+      "versions": {
+        "ko": {
+          "title": "겹치는 대각선을 지름으로 보고 회전각 구하기",
+          "steps": [
+            "카드들이 겹쳐 놓이는 대각선은 같은 원의 지름이야. ∠ACB를 θ라 두면 tan θ = 1 ÷ (2 + √3) = 2 − √3이므로 θ = 15°야. 따라서 짧은 변 AB를 보는 중심각은 30°야.",
+            "각 카드의 두 대각선은 방향이 30°씩 달라. 첫 카드의 두 지름 방향을 30°와 0°라 두면 다음 카드는 0°와 −30°, 그다음은 −30°와 −60°를 차례로 써. 각 지름의 두 끝이 카드의 꼭짓점이야.",
+            "지름의 방향은 180° 차이면 같아. B가 있는 지름의 방향 30°를 처음 다시 만나려면 −150°까지 가야 해. 첫 카드까지 세면 여섯 번째 카드에서 도착해."
+          ],
+          "check": "중심각을 구할 때 왜 원주각 θ의 두 배를 써야 할까?"
+        },
+        "en": {
+          "title": "Track the angle between successive shared diameters",
+          "steps": [
+            "A shared rectangle diagonal is a diameter of the circle through the card vertices. Put θ = angle ACB. Then tan θ = 1 ÷ (2 + √3) = 2 − √3, so θ = 15°. The central angle subtending the short side AB is 30°.",
+            "The two diameters for the first card have directions 30° and 0°, after choosing a reference direction. Those for the second have directions 0° and −30°, and those for the third are −30° and −60°. Each step introduces a diameter 30° farther clockwise.",
+            "A diameter direction repeats after 180° because both of its ends are vertices. The first repetition of B’s 30° direction is at −150°, reached with the sixth card counting the first one."
+          ],
+          "check": "Why is the central angle twice the angle at C?"
+        },
+        "zh-Hans": {
+          "title": "把重合的对角线看作直径，跟踪旋转角",
+          "steps": [
+            "相邻卡片重合的对角线是各顶点所在圆的直径。令 θ = ∠ACB，则 tan θ = 1 ÷ (2 + √3) = 2 − √3，所以 θ = 15°。短边AB对应的圆心角是30°。",
+            "选定参考方向后，第一张卡片的两条直径方向为30°和0°，第二张为0°和−30°，第三张为−30°和−60°。每次加入一条沿顺时针方向多转30°的新直径。",
+            "同一直径的两个端点都是顶点，所以方向相差180°表示同一直径。与B所在的30°方向第一次重合的是−150°，数上第一张，共用6张卡片。"
+          ],
+          "check": "为什么短边AB对应的圆心角是θ的两倍？"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "D",
+      "result": "39/7",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/19",
+      "versions": {
+        "ko": {
+          "title": "코사인 법칙과 프톨레마이오스 정리로 대각선 구하기",
+          "steps": [
+            "△CDA에서 코사인 법칙을 쓰면 AC² = 3² + 5² − 2 × 3 × 5 × cos 120° = 49야. 따라서 AC = 7이야.",
+            "원에 내접하는 사각형이므로 ∠ABC = 180° − 120° = 60°야. AB를 x라 두고 △ABC에 코사인 법칙을 쓰면 x² − 3x − 40 = 0이야. 양의 해는 8이야.",
+            "프톨레마이오스 정리에 따라 AC와 BD의 곱은 AB와 CD의 곱에 BC와 AD의 곱을 더한 값이야. 7 × BD = 8 × 3 + 3 × 5이므로 더 짧은 대각선은 BD = 39/7이야."
+          ],
+          "check": "두 대각선의 곱을 구할 때 어떤 변끼리 짝지어 곱할까?"
+        },
+        "en": {
+          "title": "Use the cosine rule and Ptolemy’s theorem to compare diagonals",
+          "steps": [
+            "In triangle CDA, the cosine rule gives AC² = 3² + 5² − 2 × 3 × 5 × cos 120° = 49, hence AC = 7.",
+            "Since ABCD is cyclic, angle ABC is 60°. Write AB = x and apply the cosine rule in triangle ABC to get x² − 3x − 40 = 0. The positive root is 8.",
+            "By Ptolemy’s theorem, the product of the diagonals is the sum of the two products of opposite sides. Thus 7 × BD = 8 × 3 + 3 × 5, giving BD = 39/7, which is shorter than AC."
+          ],
+          "check": "Which two pairs of sides appear in Ptolemy’s theorem here?"
+        },
+        "zh-Hans": {
+          "title": "用余弦定理和托勒密定理比较两条对角线",
+          "steps": [
+            "在三角形CDA中，由余弦定理得 AC² = 3² + 5² − 2 × 3 × 5 × cos 120° = 49，所以 AC = 7。",
+            "因为ABCD内接于圆，所以 ∠ABC = 180° − 120° = 60°。设 AB = x，在三角形ABC中应用余弦定理，得 x² − 3x − 40 = 0，正根为8。",
+            "由托勒密定理，两条对角线的乘积等于两组对边乘积的和。所以 7 × BD = 8 × 3 + 3 × 5，解得较短的对角线 BD = 39/7。"
+          ],
+          "check": "使用托勒密定理时，哪两组对边要相乘？"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "D",
+      "result": "(3/4, 7/8]",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/20",
+      "versions": {
+        "ko": {
+          "title": "넓이의 비를 단위 정사각형의 확률로 바꾸기",
+          "steps": [
+            "큰 삼각형의 한 변을 1로 두고 x = AP, y = AQ라 하자. 두 삼각형의 끼인각이 같아 넓이의 비는 xy야. x와 y를 각각 균등하고 독립적으로 고르므로 확률은 단위 정사각형에서 xy < 1/2인 부분의 넓이야.",
+            "반대 사건을 보자. xy > 1/2인 영역은 오른쪽 위의 1/2 × 1/2 정사각형 안에서 곡선 y = 1 ÷ (2x) 위에 있어. 곡선의 두 끝을 잇는 선분 위의 직각삼각형을 포함해.",
+            "따라서 반대 영역의 넓이는 1/8보다 크고 1/4보다 작아. 1에서 빼면 구하는 확률은 3/4보다 크고 7/8보다 작으므로 보기 (3/4, 7/8]에 들어가."
+          ],
+          "check": "x가 1/2보다 작을 때 왜 y가 어떤 값이어도 xy < 1/2일까?"
+        },
+        "en": {
+          "title": "Turn the area ratio into probability on a unit square",
+          "steps": [
+            "Set the original side length to 1 and let x = AP and y = AQ. The triangles have the same included angle, so their area ratio is xy. Uniform independent choices for x and y make the required probability the area where xy < 1/2 in the unit square.",
+            "The complementary region lies above y = 1 ÷ (2x) inside the upper-right square of side 1/2. Because the curve is convex, that region contains the right triangle above the chord joining the two endpoints.",
+            "Its area is strictly between 1/8 and 1/4. Subtract from 1 to place the requested probability strictly between 3/4 and 7/8, in the listed interval (3/4, 7/8]."
+          ],
+          "check": "Why is the whole region with x < 1/2 included in the event of interest?"
+        },
+        "zh-Hans": {
+          "title": "把三角形面积比转化成单位正方形内的概率",
+          "steps": [
+            "设大三角形的边长为1，令 x = AP，y = AQ。两个三角形的夹角相同，所以面积比为xy。x和y独立且均匀地取值，所求概率就是单位正方形内 xy < 1/2 的面积。",
+            "看相反事件。xy > 1/2 的区域位于右上方边长为1/2的小正方形内，在曲线 y = 1 ÷ (2x) 的上方。曲线是凸的，因此该区域包含连接两端点的线段上方那个直角三角形。",
+            "该区域的面积大于1/8且小于1/4。用1减去它，得到所求概率在3/4和7/8之间，属于选项 (3/4, 7/8]。"
+          ],
+          "check": "为什么 x < 1/2 时，无论y如何取值都有 xy < 1/2？"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "B",
+      "result": "338551",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/21",
+      "versions": {
+        "ko": {
+          "title": "수열의 일반항을 찾아 제곱합의 범위 구하기",
+          "steps": [
+            "a₁ = 2, a₂ = 5/2, a₃ = 10/3을 보면 aₙ = n + 1/n을 생각할 수 있어. aₙ₋₁ = (n − 1) + 1/(n − 1)을 점화식의 오른쪽에 넣으면 1 + 1/(n(n − 1))이야. 양변에 n − 1을 곱하고 1을 더하면 aₙ = n + 1/n이므로 귀납적으로 성립해.",
+            "제곱하면 aₙ² = n² + 2 + 1/(n²)이야. 처음 100개 제곱수의 합은 (100 × 101 × 201) ÷ 6 = 338350이므로 제곱합은 338550 + R이야. 여기서 R = 1 + 1/4 + … + 1/10000이야.",
+            "n ≥ 2일 때 1/(n²) < 1/(n(n − 1)) = 1/(n − 1) − 1/n이야. 처음 항을 제외한 나머지를 비교해 더하면 1 < R < 2 − 1/100 < 2가 돼. 따라서 구하는 정수는 338551이야."
+          ],
+          "check": "왜 양옆 분수가 연달아 나오는 합에서 중간 항들이 서로 없어질까?"
+        },
+        "en": {
+          "title": "Find the nth term and bound the sum of its squares",
+          "steps": [
+            "The first terms 2, 5/2 and 10/3 suggest aₙ = n + 1/n. Substituting aₙ₋₁ = (n − 1) + 1/(n − 1) into the right side gives 1 + 1/(n(n − 1)). Multiply by n − 1 and add 1 to obtain the proposed formula, proving it by induction.",
+            "Squaring gives aₙ² = n² + 2 + 1/(n²). The first 100 square integers sum to (100 × 101 × 201) ÷ 6 = 338350, so the required sum is 338550 + R, where R = 1 + 1/4 + … + 1/10000.",
+            "For n ≥ 2, compare 1/(n²) with the larger 1/(n(n − 1)) = 1/(n − 1) − 1/n. These upper estimates telescope, so 1 < R < 2 − 1/100 < 2. The greatest integer at most the sum is 338551."
+          ],
+          "check": "Which terms cancel in the sum of the upper estimates?"
+        },
+        "zh-Hans": {
+          "title": "先找通项，再估计平方和的范围",
+          "steps": [
+            "前几项为2、5/2、10/3，可猜想 aₙ = n + 1/n。在递推关系右边代入 aₙ₋₁ = (n − 1) + 1/(n − 1)，得到 1 + 1/(n(n − 1))。两边乘 n − 1 再加1，得到所猜的通项，因此由数学归纳法可证。",
+            "将通项平方，得 aₙ² = n² + 2 + 1/(n²)。前100个正整数的平方和为 (100 × 101 × 201) ÷ 6 = 338350。因此所求平方和为 338550 + R，其中 R = 1 + 1/4 + … + 1/10000。",
+            "当 n ≥ 2 时，1/(n²) < 1/(n(n − 1)) = 1/(n − 1) − 1/n。加起这些上界，中间项相消，得到 1 < R < 2 − 1/100 < 2。故不超过平方和的最大整数是338551。"
+          ],
+          "check": "把这些上界相加时，哪些项会相消？"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "C",
+      "result": "146",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/22",
+      "versions": {
+        "ko": {
+          "title": "가운데 줄을 가로지르는 위치부터 세기",
+          "steps": [
+            "가운데 줄에 세로 선분이 없으면 고리는 숫자 1의 위쪽이나 아래쪽에만 놓여. 여덟 칸을 모두 만족시키는 방법은 윗줄이나 아랫줄을 한 바퀴 도는 두 가지야.",
+            "가운데 줄을 지나는 세로 선분을 하나 놓으면 옆 칸들의 변이 이미 하나씩 채워져. 위아래 끝에서 가로로 꺾을 수 없어 그 세로선은 격자 맨 위와 맨 아래까지 이어져.",
+            "이렇게 격자를 나누는 세로선의 양 끝은 같은 쪽으로만 이어져야 한 고리가 돼. 고리 바깥쪽에 숫자 칸이 두 개 이상 남으면 그 칸을 채울 수 없으므로 왼쪽 두 위치 중 하나와 오른쪽 두 위치 중 하나를 골라야 해.",
+            "두 세로선 가운데 남은 숫자 칸은 6개, 5개, 5개, 4개야. 각 칸에서 윗변과 아랫변 중 하나를 독립적으로 고르면 위아래 연결 경로가 하나씩 정해져. 합은 2 + 2⁶ + 2 × 2⁵ + 2⁴ = 146이야."
+          ],
+          "check": "가운데 줄에 세로 선분을 놓은 뒤 바로 옆 칸의 윗변까지 놓으면 어떤 조건을 어길까?"
+        },
+        "en": {
+          "title": "Choose the two crossings of the numbered row",
+          "steps": [
+            "If no vertical edge crosses the numbered row, the loop stays on one side of it. To give all eight marked cells one edge, it must enclose exactly the full upper row or the full lower row.",
+            "A crossing already supplies the required edge to the numbered cells touching it. This forbids horizontal turns at both ends of the crossing, so it continues straight to the top and bottom of the grid.",
+            "The rest of a single loop stays on one side of such a full-height crossing. Only one numbered cell on the unused side can get its edge from the crossing itself. It follows that the left crossing uses one of the leftmost two grid lines and the right crossing uses one of the rightmost two.",
+            "The four choices leave 6, 5, 5 and 4 numbered cells between the crossing edges with no edge yet assigned. For each of these cells choose its top or bottom independently. The two paths along the strips above and below are then fixed. Including the noncrossing loops gives 2 + 2⁶ + 2 × 2⁵ + 2⁴ = 146."
+          ],
+          "check": "Why is a horizontal turn forbidden immediately after crossing the numbered row?"
+        },
+        "zh-Hans": {
+          "title": "先确定穿过数字行的两处位置",
+          "steps": [
+            "如果没有竖边穿过数字行，闭合曲线就只能在数字行的一侧。为了让八个标有1的方格各有一条边，闭合曲线只能绕完整的上排或完整的下排，共两种。",
+            "一条穿过数字行的竖边，已经满足紧邻的数字格。这条边两端都不能转弯，只能分别向上和向下延伸到网格边界。",
+            "贯穿格子的竖线两端必须在同一侧连接，才能形成一条简单闭合曲线。未使用的一侧最多只可有一个数字格，由穿越边为它提供所需的一条边。所以左边只能选最左两条竖线之一，右边只能选最右两条之一。",
+            "四种选法分别留下6、5、5、4个尚未选边的数字格。对每格可独立选择上边或下边，上下两条连接路径随之确定。加上不穿过的两种，得 2 + 2⁶ + 2 × 2⁵ + 2⁴ = 146。"
+          ],
+          "check": "为什么穿过数字行后，不能立即转向一条横边？"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "B",
+      "result": "68",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/23",
+      "versions": {
+        "ko": {
+          "title": "탄젠트 제곱을 다항식의 근으로 나타내기",
+          "steps": [
+            "u를 π/16, 3π/16, 5π/16, 7π/16 중 하나라 하자. 드무아브르 정리에 의해 (cos u + i sin u)⁸의 실수부는 cos(8u) = 0이야.",
+            "이항정리로 실수부만 남기고 cos⁸u로 나누면 1 − 28T + 70T² − 28T³ + T⁴ = 0이 돼. 여기서 T = tan²u야. 따라서 서로 다른 네 탄젠트 제곱이 이 사차식의 근이야.",
+            "근과 계수의 관계로 서로 다른 두 근의 곱 여섯 개를 더하면 70이야. 문제에 없는 두 곱은 각각 여각인 두 탄젠트의 제곱을 곱한 값이라 둘 다 1이야. 남는 네 곱의 합은 68이야."
+          ],
+          "check": "π/16의 여각은 네 각 중 어느 것일까?"
+        },
+        "en": {
+          "title": "Find the tangent squares as roots of a polynomial",
+          "steps": [
+            "Take u to be any of π/16, 3π/16, 5π/16 and 7π/16. By De Moivre’s formula, the real part of (cos u + i sin u)⁸ is cos(8u) = 0.",
+            "Expand by the binomial theorem and divide the real part by cos⁸u. With T = tan²u this gives 1 − 28T + 70T² − 28T³ + T⁴ = 0. Thus the four distinct tangent squares are the four roots.",
+            "The coefficient of T² is the sum of all six pair products, which is 70. The problem omits two products, each formed from complementary angles, so each equals 1. The four remaining products add to 68."
+          ],
+          "check": "Which of the four angles is complementary to π/16?"
+        },
+        "zh-Hans": {
+          "title": "把四个正切平方看作同一个多项式的根",
+          "steps": [
+            "设u取 π/16、3π/16、5π/16 或 7π/16。由棣莫弗公式，(cos u + i sin u)⁸ 的实部为 cos(8u) = 0。",
+            "用二项式定理展开，把实部除以 cos⁸u。令 T = tan²u，得 1 − 28T + 70T² − 28T³ + T⁴ = 0。因此四个互不相同的正切平方正是它的四个根。",
+            "由根与系数的关系，两两相乘的六个乘积之和为70。题目少了两项，都是互余两角的正切平方之积，各等于1。因此剩下四项之和为68。"
+          ],
+          "check": "四个角中，哪个角与 π/16 互余？"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "D",
+      "result": "15√7",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/24",
+      "versions": {
+        "ko": {
+          "title": "네 면이 합동인 사면체의 최소 겉넓이",
+          "steps": [
+            "각 면의 변을 a < b < c라 하자. 서로 맞은편에 있는 모서리는 길이가 같아. 길이 c인 모서리를 공유하는 두 면에서 길이 a인 변이 같은 끝점에 닿으면, 그 두 변이 이루는 다른 면이 이등변삼각형이 돼. 따라서 두 변은 서로 다른 끝점에 닿아야 해. 두 면을 펼치면 한 대각선이 c인 평행사변형이 돼.",
+            "다른 대각선의 제곱은 2a² + 2b² − c²이야. 접었을 때 이 대각선의 양 끝이 가까워지는데 완성된 사면체에서 이 거리도 c여야 하므로, 펼쳤을 때의 길이는 c보다 커야 해. 따라서 a² + b² > c²이고 각 면은 예각삼각형이야.",
+            "정수 변에서 c ≥ b + 1이므로 a² > c² − b² ≥ 2b + 1이야. a ≤ 3이면 이 조건을 만족할 수 없어. a = 4, b = 5일 때는 가능한 c가 6뿐이야. 가장 큰 각 γ는 60° 이상 90° 미만이므로 b ≥ 6인 다른 후보의 한 면 넓이는 ab sin γ ÷ 2 ≥ 6√3이고, 이는 4, 5, 6인 면의 넓이보다 커.",
+            "4, 5, 6인 경우 실제로 만들 수 있어. 직육면체의 변을 √(45/2), √(27/2), √(5/2)로 하고 서로 이웃하지 않는 꼭짓점 네 개를 고르면 각 면의 변이 4, 5, 6이 돼. 헤론의 공식으로 한 면 넓이는 15√7 ÷ 4이므로 겉넓이는 15√7이야."
+          ],
+          "check": "가장 긴 변의 맞은편 각이 직각이면 접기만 해도 어떤 길이가 짧아질까?"
+        },
+        "en": {
+          "title": "Minimise the surface area of four congruent faces",
+          "steps": [
+            "Let a < b < c be the side lengths of a face. Opposite edges of the tetrahedron have equal lengths, since at each shared edge the other two sides cannot match in the same endpoint order without forcing an isosceles face. Unfold the pair sharing an edge of length c to get a parallelogram with that edge as one diagonal.",
+            "The other diagonal has square 2a² + 2b² − c². Folding brings its ends closer, so to make the opposite edge of length c, the unfolded diagonal must be longer than c. Thus a² + b² > c², making the face acute.",
+            "Since c ≥ b + 1, acuteness requires a² > c² − b² ≥ 2b + 1. This rules out a ≤ 3. If a = 4 and b = 5, the only possible c is 6. The largest angle γ is between 60° and 90°, so any remaining candidate, with a ≥ 4 and b ≥ 6, has area ab sin γ ÷ 2 ≥ 6√3, larger than that of the 4–5–6 face.",
+            "The 4–5–6 faces really can close: choose four pairwise nonadjacent vertices of a box with edges √(45/2), √(27/2), and √(5/2). The chosen edges are face diagonals of lengths 4, 5 and 6. Heron’s formula gives 15√7 ÷ 4 for one face, so the total is 15√7."
+          ],
+          "check": "If the largest angle were right, why would folding make the opposite edge too short?"
+        },
+        "zh-Hans": {
+          "title": "求四个全等三角形面的最小总面积",
+          "steps": [
+            "设每个面的三边为 a < b < c。四面体的对棱等长，因为沿每条公共棱，如果其余两边按相同的端点顺序排列，另一个面就会是等腰三角形。沿长度为c的公共棱展开两个面，得到以该棱为一条对角线的平行四边形。",
+            "另一条对角线的平方是 2a² + 2b² − c²。折叠后两端靠近，形成的对棱长为c，因此展开时另一条对角线必须长于c。于是 a² + b² > c²，面是锐角三角形。",
+            "由 c ≥ b + 1 得 a² > c² − b² ≥ 2b + 1，因此 a ≤ 3 不可能。当 a = 4、b = 5 时，只能取 c = 6。最大角γ介于60°和90°之间，其余候选都满足 a ≥ 4、b ≥ 6，单面面积 ab sin γ ÷ 2 ≥ 6√3，比4、5、6三角形更大。",
+            "边长4、5、6的面确实能组成这样的立体。取棱长为 √(45/2)、√(27/2)、√(5/2) 的长方体上四个两两不相邻的顶点，连出的棱是长方体各面的对角线，长为4、5、6。由海伦公式得每个面面积为 15√7 ÷ 4，总面积为15√7。"
+          ],
+          "check": "若最大的角是直角，为什么折叠会使对棱过短？"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "B",
+      "result": "1292",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2024A/problem/25",
+      "versions": {
+        "ko": {
+          "title": "x와 y를 바꾸어도 같은 그래프인지 확인하기",
+          "steps": [
+            "직선 y = x에 대해 대칭이면 x와 y를 바꾸어도 그래프가 같아. c = 0이면 d는 0이 아니고 그래프는 직선이야. y = x 자체인 경우 a = d, b = 0에서 10가지, 기울기가 −1인 경우 a = −d에서 110가지야.",
+            "c가 0이 아니고 ad = bc이면 한 점이 빠진 수평선이라 조건을 만족하지 않아. 나머지는 분모를 곱해 cxy + dy − ax − b = 0으로 써도 같은 그래프야. 바꾼 식과의 차는 (a + d)(y − x)야. 그래프에 x와 y가 다른 점이 있으므로 대칭의 필요충분조건은 d = −a야.",
+            "c ≠ 0, d = −a를 만족하는 경우는 10 × 11 × 11 = 1210가지야. 여기에서 bc = −a²를 빼야 해. a = 0이면 b = 0인 10가지야. |a|가 1, 2, 3, 4, 5일 때는 두 부호를 포함해 각각 4, 12, 4, 4, 4가지야. 예를 들어 |a| = 2이면 (|b|, |c|)가 (1, 4), (2, 2), (4, 1)이야.",
+            "따라서 120 + 1210 − 10 − 28 = 1292야."
+          ],
+          "check": "기울기가 1인 직선은 원점을 지나는 경우에만 왜 조건을 만족할까?"
+        },
+        "en": {
+          "title": "Swap the coordinates and require the same graph",
+          "steps": [
+            "Reflection in y = x swaps x and y. If c = 0, the graph is a line with d nonzero. The line y = x gives 10 choices with a = d and b = 0. Perpendicular lines of slope −1 give 110 choices with a = −d.",
+            "If c is nonzero and ad = bc, the graph is a horizontal line with a point missing and cannot be symmetric. Otherwise, clearing the denominator gives exactly the same curve cxy + dy − ax − b = 0. Subtracting its swapped equation gives (a + d)(y − x). Since the curve has points off the mirror, symmetry holds exactly when d = −a.",
+            "There are 10 × 11 × 11 = 1210 choices with nonzero c and d = −a, before removing the cases bc = −a². When a = 0, b must be zero, giving 10 excluded choices. For |a| equal to 1, 2, 3, 4 and 5, the excluded counts are 4, 12, 4, 4 and 4, including signs. For instance, |a| = 2 allows absolute pairs (1, 4), (2, 2), (4, 1).",
+            "The total is 120 + 1210 − 10 − 28 = 1292."
+          ],
+          "check": "Why must a line of slope 1 pass through the origin to qualify?"
+        },
+        "zh-Hans": {
+          "title": "交换横纵坐标，判断图像是否保持不变",
+          "steps": [
+            "关于 y = x 反射会交换x与y。若 c = 0，d不为0，图像是直线。若直线就是 y = x，则 a = d、b = 0，有10种。若斜率是−1，则 a = −d，有110种。",
+            "若 c ≠ 0 但 ad = bc，图像是一条缺一个点的水平线，不能关于 y = x 对称。其余情况下，去掉分母得到同一曲线 cxy + dy − ax − b = 0。交换x与y再相减，得到 (a + d)(y − x)。曲线上有不在对称轴上的点，因此对称的充要条件是 d = −a。",
+            "c不为0且 d = −a 时，初步有 10 × 11 × 11 = 1210 种，再排除 bc = −a²。若 a = 0，则 b = 0，有10种须去掉。若 |a| 分别为1、2、3、4、5，计入符号后分别须去掉4、12、4、4、4种。例如 |a| = 2 时，(|b|, |c|) 可以是 (1, 4)、(2, 2)、(4, 1)。",
+            "共有 120 + 1210 − 10 − 28 = 1292 种。"
+          ],
+          "check": "斜率为1的直线，为什么必须经过原点才符合条件？"
+        }
+      }
+    }
+  ]
+}

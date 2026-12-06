@@ -15,8 +15,8 @@
         { id: "high-transfer", label: "고등과정 편입", scope: "현재 반 진도와 배정 과정별 확인", status: "guide" }
       ],
       relatedPrograms: [
-        { label: "생각하는 황소 중등대비", url: "https://lete-on.gfieldacademy.net/hsmiddle/" },
-        { label: "생각하는 황소 초등대비", url: "https://hs.gfieldacademy.net/promo/" }
+        { level: "초등", label: "생각하는 황소 초등대비", url: "https://hs.gfieldacademy.net/promo/" },
+        { level: "중등", label: "생각하는 황소 중등대비", url: "https://lete-on.gfieldacademy.net/hsmiddle/" }
       ],
       channel: { label: "공식 홈페이지 공지", url: "https://www.thinking-bull.com/notice", status: "official" },
       updates: [
@@ -37,6 +37,7 @@
         { id: "common1-skill", label: "공통수학1 실력", scope: "회차별 공식 범위", status: "guide" },
         { id: "common2-skill", label: "공통수학2 실력", scope: "회차별 공식 범위", status: "guide" },
         { id: "algebra-basic", label: "대수 기본", scope: "회차별 공식 범위", status: "guide" },
+        { id: "middle11-transfer", label: "중1-1 중간 편입 연습", scope: "중1-1 · 회차별 연습 범위 확인", status: "guide" },
         { id: "middle-transfer", label: "중간 편입", scope: "현재 반 진도와 종료 단원", status: "guide" }
       ],
       channel: { label: "돌파수학 공식 블로그", url: "https://blog.naver.com/dpmath", status: "official" },

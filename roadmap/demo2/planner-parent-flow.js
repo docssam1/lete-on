@@ -6,7 +6,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const names={korean:'국어',science:'과학',gifted:'영재원',hwangso:'황소',nute:'누테'};
 const studyLabels={thinking:'사고력 수학',calc:'연산',school:'교과 선행',deep:'교과 심화'};
 const preschoolFoundation='언어·수감각 키우기';
-function preferences(value){const p=value?.version===1?value:{};return {version:1,quickDraft:p.quickDraft===true,notStarted:p.notStarted===true,thinkingStage:p.thinkingStage===preschoolFoundation?preschoolFoundation:'',currentAge:/^(?:[3-9]|1[0-9])$/.test(String(p.currentAge||''))?String(p.currentAge):'',initialized:p.initialized===true,enabled:Object.fromEntries(Object.keys(names).map(id=>[id,typeof p.enabled?.[id]==='boolean'?p.enabled[id]:true])),ranges:{...p.ranges},bookLevels:{...p.bookLevels},independentRanges:{...p.independentRanges},actualBooks:{...p.actualBooks},statuses:{...p.statuses},stages:{...p.stages},academyReports:{...p.academyReports},bookSources:{...p.bookSources},solo:String(p.solo||'').slice(0,600)};}
+function preferences(value){const p=value?.version===1?value:{};const actualBooks={...p.actualBooks};if(actualBooks.thinking)actualBooks.thinking=g.PlannerIntake.thinkingName(actualBooks.thinking);return {version:1,hwOutcome:['enrolled','declined','failed'].includes(p.hwOutcome)?p.hwOutcome:'',quickDraft:p.quickDraft===true,notStarted:p.notStarted===true,thinkingStage:p.thinkingStage===preschoolFoundation?preschoolFoundation:'',currentAge:/^(?:[3-9]|1[0-9])$/.test(String(p.currentAge||''))?String(p.currentAge):'',initialized:p.initialized===true,enabled:Object.fromEntries(Object.keys(names).map(id=>[id,typeof p.enabled?.[id]==='boolean'?p.enabled[id]:id!=='hwangso'])),ranges:{...p.ranges},bookLevels:{...p.bookLevels},independentRanges:{...p.independentRanges},actualBooks,statuses:{...p.statuses},stages:{...p.stages},academyReports:{...p.academyReports},bookSources:{...p.bookSources},solo:String(p.solo||'').slice(0,600)};}
 function ageCopy(age,grade){
  const n=Number(grade),hasGrade=n>=1&&n<=12,years=Number(age);
  const young=grade==='pre'||!hasGrade&&years>=3&&years<=7;
@@ -25,11 +25,11 @@ function ageCopy(age,grade){
 function memberGrade(member){const n=Number(member?.grade);return member?.school==='preschool'?'pre':member?.school==='middle'&&n>=1&&n<=3?String(n+6):member?.school==='high'&&n>=1&&n<=3?String(n+9):n>=1&&n<=12?String(n):'';}
 function stageValue(a,axis){const course=a[axis+'Course'];if(['none','unknown'].includes(course))return course;if(course==='high'||course==='foreign')return 'h:'+(axis==='school'?a.schoolHigh:a.deepStage);if(course==='mid')return 'm:'+(axis==='school'?a.schoolExact:a.deepStage);return /^\d-[12]$/.test(axis==='school'?a.school:a.deepStage)?'e:'+(axis==='school'?a.school:a.deepStage):'unknown';}
 function stages(){return [['unknown','현재 범위를 모르겠어요'],['none','지금은 공부하지 않아요'],...Array.from({length:12},(_,i)=>['e:'+g.Planner.SEM(i+1),'초등 '+g.Planner.SEM(i+1)]),...g.Planner.MID.map((v,i)=>['m:'+(14+i),v]),...g.PlannerIntake.highSubjects.map(v=>['h:'+v,v])];}
-function thinkingBooks(){return [['unknown','지금 하는 교재가 없거나 확인 전'],['none','아직 시작 전'],...g.PlannerIntake.thinking.map(v=>[v,v]),...g.Planner.COMP.map((b,i)=>['x:'+i,b[0]])];}
+function thinkingBooks(){return [['unknown','지금 하는 교재가 없거나 확인 전'],['none','아직 시작 전'],...g.PlannerIntake.thinking.map(v=>[v,g.PlannerIntake.thinkingName(v)]),...g.Planner.COMP.map((b,i)=>['x:'+i,b[0]])];}
 // Keep legacy identifiers for resolution; de-duplicate names only in the picker.
 function thinkingChoices(age,grade,all=false,current=''){
  const seen=new Set(),list=thinkingBooks().filter(([id,title])=>!['none','unknown'].includes(id)&&!seen.has(compact(title))&&seen.add(compact(title)));
- const young=ageCopy(age,grade).tier==='preschool',short=new Set(['킨더팩토','키즈팩토','초등팩토','PRE 1031']);
+ const young=ageCopy(age,grade).tier==='preschool',short=new Set(['킨더팩토','키즈팩토','초등팩토1','PRE 1031']);
  const selected=resolveBook('thinking',current).actual;
  const books=young&&!all?list.filter(([,title])=>short.has(title)||title===selected):list;
  return young||current===preschoolFoundation?[[preschoolFoundation,preschoolFoundation],...books]:books;
@@ -86,6 +86,7 @@ function build(input,previous={}){
   const status=axis+'Status';if(a[axis+'Book']!==previous[axis+'Book']||stageValue(a,axis)!==stageValue(previous,axis)||a[status]!==previous[status])delete a[I.progressKey(status)];
   p.ranges[axis]=String(row.range||'').trim().slice(0,160);
  }
+ if(!Object.hasOwn(previous.parentFlow?.enabled||{},'hwangso'))p.enabled.hwangso=previous.hw==='1';
  const thinking=input.thinking||{};
  p.thinkingStage=thinking.book===preschoolFoundation?preschoolFoundation:'';
  const tr=resolveBook('thinking',p.thinkingStage?'unknown':thinking.book),tb=tr.stored;
@@ -162,7 +163,7 @@ function slidePlan(age,grade,quick=false){
 }
 /* One stable viewport: native inputs stay mounted so back/next never drops an answer.
  * Graphics represent input steps, not learning attainment. No image or motion library. */
-function mountSlides(form,quick,startAtReview){
+function mountSlides(form,quick,startAtReview,startAtCurrent){
  const doc=g.document,f=form.elements,age=form.querySelector('.parent-age-intake'),study=form.querySelector('[data-parent-study-section]'),error=form.querySelector('[role=alert]');
  const shell=doc.createElement('div');shell.className='parent-slide-layout';
  const boot=form.closest('#parentBoot'),details=form.closest('details');
@@ -174,8 +175,10 @@ function mountSlides(form,quick,startAtReview){
   const workspace=doc.createElement('div');workspace.className='parent-slide-workspace';
   const panel=doc.createElement('div');panel.className='parent-slide-viewport';
   const heading=doc.createElement('h2');heading.className='parent-slide-question';heading.tabIndex=-1;
-  const hint=doc.createElement('p');hint.className='parent-slide-hint';hint.textContent='지금 공부하는 항목만 입력해 주세요.';
-  panel.append(heading,hint,age,study);
+  const stepsList=doc.createElement('ol');stepsList.className='parent-quick-steps';stepsList.setAttribute('aria-label','로드맵 입력 순서');
+  stepsList.innerHTML='<li>나이·학년</li><li>현재 공부</li>';
+  const hint=doc.createElement('p');hint.className='parent-slide-hint';
+  panel.append(stepsList,heading,hint,age,study);
   const foot=doc.createElement('footer');foot.className='parent-slide-footer';
   foot.innerHTML='<nav aria-label="질문 이동"><button type="button" data-slide-back>이전</button><button type="button" data-quick-next class="parent-primary">다음</button></nav>';
   const nav=foot.querySelector('nav'),back=foot.querySelector('[data-slide-back]'),next=foot.querySelector('[data-quick-next]');
@@ -192,6 +195,8 @@ function mountSlides(form,quick,startAtReview){
    const stage=f[key+'Stage'];
    const waiting=stage.value==='unknown'&&!f[key+'Book'].value.trim();
    stage.prepend(new Option('학기·과목 선택',''));
+   const unknown=Array.from(stage.options).find(option=>option.value==='unknown');
+   if(unknown)unknown.textContent='교재명만 입력할게요';
    if(waiting){stage.value='';stage.dispatchEvent(new Event('change'));}
    stage.closest('label').firstChild.textContent='배우는 학기·과목';
   }
@@ -203,8 +208,12 @@ function mountSlides(form,quick,startAtReview){
   const steps=slidePlan(f.age.value,f.grade.value,true);
   const show=(current,focus=false)=>{
    form.dataset.slide=current?'current':'learner';
-   heading.textContent=steps[Number(current)].title;
-   age.hidden=current;study.hidden=!current;hint.hidden=!current;
+   const step=Number(current);
+   heading.textContent=steps[step].title;
+   stepsList.firstElementChild.textContent=current?f.learner.selectedOptions[0].textContent:'나이·학년';
+   Array.from(stepsList.children).forEach((item,index)=>{if(index===step)item.setAttribute('aria-current','step');else item.removeAttribute('aria-current');});
+   hint.textContent=current?(f.grade.value==='pre'?'지금 하는 활동이나 쓰는 교재 중 하나만 알려 주세요.':'지금 배우는 학기·과목이나 교재 중 하나만 알려 주세요.'):'미취학은 나이, 학교에 다니면 학년을 선택해 주세요.';
+   age.hidden=current;study.hidden=!current;
    back.hidden=!current;submit.hidden=!current;next.hidden=current;
    foot.hidden=!current&&!f.learner.value;
    error.textContent='';
@@ -224,7 +233,7 @@ function mountSlides(form,quick,startAtReview){
   f.learner.addEventListener('change',update);
   f.learner.addEventListener('change',()=>show(!!f.learner.value&&!keyboardSelecting,!!f.learner.value&&!keyboardSelecting));
   update();
-  show(false);
+  show(startAtCurrent&&!!f.learner.value,startAtCurrent);
   return;
  }
  const graphic=doc.createElement('aside');graphic.className='parent-slide-graphic';graphic.setAttribute('aria-label','로드맵 입력 과정');
@@ -289,7 +298,7 @@ function mountSlides(form,quick,startAtReview){
  form._parentSlides={next,isReview:()=>!detail&&current==='review'};show(false,false);
 }
 let formSequence=0;
-function mount(host,{answers={},member={},onSubmit,onAdvanced,mode}={}){
+function mount(host,{answers={},member={},onSubmit,onAdvanced,mode,startAtCurrent=false}={}){
  const quick=mode==='quick'||mode!=='detail'&&!answers.parentFlow;
  const formId='parent-current-'+(++formSequence),booksId=axis=>formId+'-books-'+axis;
  const doc=g.document,m=inputModel(answers,member),select=(label,key,options,value)=>`<label>${label}<select name="${key}">${options.map(([id,title])=>`<option value="${esc(id)}"${String(id)===String(value)?' selected':''}>${esc(title)}</option>`).join('')}</select></label>`;
@@ -329,7 +338,7 @@ function mount(host,{answers={},member={},onSubmit,onAdvanced,mode}={}){
   return input;
  };
  const updateBalance=()=>{let html='';try{if(f.learner.value)html=balanceNotice(build(readCurrent(),answers));}catch{}const box=form.querySelector('[data-parent-balance]');if(box.innerHTML!==html)box.innerHTML=html;};
- const books=axis=>{const course={e:'elem',m:'mid',h:'high'}[f[axis+'Stage'].value.split(':')[0]],book=f[axis+'Book'];form.querySelector('#'+booksId(axis)).innerHTML=(course?g.PlannerIntake.bookList(course,axis==='school'?'school':'deep').filter(v=>!/^개념응용 ·/.test(v)).map(v=>g.PlannerIntake.bookName(v)):[]).map(title=>`<option value="${esc(title)}"></option>`).join('');book.disabled=!course&&f[axis+'Stage'].value!=='unknown';};
+ const books=axis=>{const course={e:'elem',m:'mid',h:'high'}[f[axis+'Stage'].value.split(':')[0]],book=f[axis+'Book'];form.querySelector('#'+booksId(axis)).innerHTML=(course?g.PlannerIntake.bookList(course,axis==='school'?'school':'deep').filter(v=>!/^개념응용 ·/.test(v)).map(v=>g.PlannerIntake.bookName(v)):[]).map(title=>`<option value="${esc(title)}"></option>`).join('');book.disabled=!course&&(!quick||f[axis+'Stage'].value==='none');};
  for(const axis of ['school','deep']){books(axis);f[axis+'Stage'].addEventListener('change',()=>books(axis));}
  let allThinking=false;
  const initialThinking=resolveBook('thinking',f.thinkingBook.value);
@@ -375,7 +384,7 @@ function mount(host,{answers={},member={},onSubmit,onAdvanced,mode}={}){
  form.querySelector('.parent-advanced')?.addEventListener('click',()=>onAdvanced(f.learner.value.replace(/^grade:/,'')));
  form.addEventListener('change',updateBalance);form.addEventListener('input',updateBalance);updateBalance();
  form.onsubmit=async event=>{event.preventDefault();if(form.dataset.busy)return;if(quick&&form.dataset.slide==='learner'){form.querySelector('[data-quick-next]').click();return;}if(form._parentSlides&&!form._parentSlides.isReview()){form._parentSlides.next();return;}const input=readSubmission();const error=form.querySelector('[role=alert]');try{if(!f.learner.value)throw Error('나이 또는 학년을 골라 주세요.');if(ageCopy(input.age,input.grade).order.includes('thinking')&&['__custom','__activity'].includes(thinkingMode)&&!f.thinkingBook.value.trim())throw Error('사고력 교재 이름이나 하고 있는 활동을 적어 주세요.');const next=build(input,answers);form.dataset.busy='1';const locks=[...form.querySelectorAll('button,input,select,textarea')].map(n=>[n,n.disabled]);form._parentLocks=locks;for(const [n]of locks)n.disabled=true;error.textContent='입력한 공부에서 이어지는 계획을 준비하고 있어요.';await onSubmit(next,input);}catch(e){delete form.dataset.busy;for(const [n,disabled]of form._parentLocks||[])n.disabled=disabled;error.textContent=e.message||'입력한 범위를 다시 확인해 주세요.';error.focus();}};
- mountSlides(form,quick,!!answers.parentFlow&&!!learner);
+ mountSlides(form,quick,!!answers.parentFlow&&!!learner,startAtCurrent);
  return form;
 }
 // Keep the first draft anchored to the family's reported starting point.
@@ -394,7 +403,7 @@ function draftMarkup(a,overview=''){
  const grade=a.grade==='pre'?p.currentAge+'세':a.grade<=6?'초등 '+a.grade+'학년':a.grade<=9?'중학교 '+(a.grade-6)+'학년':'고등학교 '+(a.grade-9)+'학년';
  const current=rows.length?'<dl>'+rows.join('')+'</dl>':'<p>'+(p.notStarted?'아직 수학 공부를 시작하기 전이에요.':'현재 공부를 입력해 주세요.')+'</p>';
  const next=a.grade==='pre'&&p.thinkingStage===preschoolFoundation?'<p>다음 과정 · 킨더팩토</p>':'';
- return '<section class="parent-math-draft" aria-label="우리 아이 수학 로드맵 초안"><h2>우리 아이 수학 로드맵 초안</h2><p class="parent-draft-grade">'+esc(grade)+'</p>'+(overview||'<h3>현재 학습</h3>'+current+next)+balanceNotice(a)+'</section>';
+ return '<section class="parent-math-draft" aria-label="우리 아이 수학 로드맵 초안"><h2>'+esc(grade)+' 수학 로드맵 초안</h2>'+(overview||'<h3>현재 학습</h3>'+current+next)+balanceNotice(a)+'</section>';
 }
 function automatic(a,fields,standard,{language,science}={}){
  const I=g.PlannerIntake,p=preferences(a.parentFlow),grade=I.gradeChoice(a,fields),n=Number(grade),now=standard.now,context={grade,age:Number(a.age)||null,year:fields.year,mon:fields.mon};
@@ -402,11 +411,8 @@ function automatic(a,fields,standard,{language,science}={}){
  const korean=lang&&l.model(lang,'korean',context);
  const s=g.PlannerScience,sc=s?.normalContext(standard,null,fields),sci=s?.restore(science);if(sci)sci.enabled=p.enabled.science;
  const scienceModel=sci&&s.model(sci,{...sc,grade});
- const scope=a.schoolCourse==='high'?'high':a.schoolCourse==='mid'?'middle':/^6-[12]$/.test(a.school||'')?'upper':'elementary';
- const hwangso={title:'황소 · 학습 범위 점검',text:scope==='middle'||scope==='high'?'중등·고등과정 선발은 중등 대수·함수·기하의 누적 풀이를 확인하는 참고 조건입니다.':grade==='pre'||n<=4?'초등 선발의 사고력·조건 해석을 중간 점검으로 참고합니다. 지금 공부는 현재 교재에서 이어갑니다.':'초등 선발과 중등과정 편입은 범위를 나누어 봅니다. 현재 학기의 응용·심화를 먼저 확인합니다.',stage:scope};
- const nute={title:'누테 · 누적 범위 점검',text:scope==='middle'||scope==='high'?'공통수학 시작반의 참고 조건인 중등 대수·함수·기하 누적 범위를 확인합니다.':'중등 시작반을 살펴볼 때 초5·6 교과 개념·응용·연산의 누적 범위를 확인합니다.',stage:scope};
  const gifted={title:'영재원 · 탐구 경험 연결',text:grade==='pre'||n<=2?'지금은 읽기·조건 설명·관찰 기록을 쌓는 시기입니다. 지원 가능한 학년이 되면 지역 교육청·대학부설 과정을 비교합니다.':n<=6?'현재 교과·사고력과 함께 지역 교육청·대학부설 영재원의 지원 학년·분야·평가 방식을 확인합니다. 이수와 합격을 대학 진학의 필수 조건으로 삼지 않습니다.':'중등 영재원은 영재학교·과학고 방향과 맞을 때 검토합니다. 현재 수학·과학 이수와 대학 진학 준비를 중심에 둡니다.',eligibleNow:grade!=='pre'&&n>=3&&n<=6,candidates:grade==='pre'||n<=2?[]:n<=6?['교육청 영재원 · 교과 적용·서술','대학부설 영재원 · 탐구·설명']:[]};
- return {answers:a,preferences:p,language:lang,science:sci,korean,scienceModel,context:{...context,now},references:{gifted,hwangso,nute}};
+ return {answers:a,preferences:p,language:lang,science:sci,korean,scienceModel,context:{...context,now},references:{gifted}};
 }
 function renderResult(m){const on=(id)=>m.preferences.enabled[id],toggle=id=>`<label class="parent-support-toggle"><input type="checkbox" data-parent-support="${id}"${on(id)?' checked':''}>${on(id)?'포함':'꺼짐'}</label>`;
  const korean=m.korean?.tracks?.filter(t=>['vocabulary',m.korean?.course?.young?'foundation':'evidence','writing'].includes(t.id)).slice(0,3)||[],science=m.scienceModel,first= science?.blocks?.find(b=>!b.completed&&Number.isFinite(b.start));

@@ -1,0 +1,839 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc8",
+    "year": 2020,
+    "form": ""
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "E",
+      "result": "24",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/1",
+      "versions": {
+        "ko": {
+          "title": "재료의 양을 차례로 구하기",
+          "steps": [
+            "레몬즙이 3컵이고 설탕의 양은 레몬즙의 2배이므로 설탕은 6컵이야.",
+            "물의 양은 설탕의 4배야. 따라서 물은 6 × 4 = 24컵 필요해."
+          ],
+          "check": "물의 양은 레몬즙 양의 몇 배일까?"
+        },
+        "en": {
+          "title": "Find each ingredient in turn",
+          "steps": [
+            "The recipe uses twice as much sugar as lemon juice. With three cups of lemon juice, that means six cups of sugar.",
+            "The water is four times the sugar, so the recipe needs 6 × 4 = 24 cups of water."
+          ],
+          "check": "How many times the quantity of lemon juice is the quantity of water?"
+        },
+        "zh-Hans": {
+          "title": "依次计算各材料的用量",
+          "steps": [
+            "糖是柠檬汁的2倍。用了3杯柠檬汁，就需要6杯糖。",
+            "水是糖的4倍，所以需要6 × 4 = 24杯水。"
+          ],
+          "check": "水的用量是柠檬汁的多少倍？"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "C",
+      "result": "15",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/2",
+      "versions": {
+        "ko": {
+          "title": "똑같이 나눈 금액과 처음 번 금액 비교",
+          "steps": [
+            "네 사람이 번 돈을 더하면 15 + 20 + 25 + 40 = 100달러야. 똑같이 나누면 한 사람당 25달러야.",
+            "40달러를 번 친구가 자기 몫 25달러를 남기면 다른 사람에게 주는 금액은 40 − 25 = 15달러야."
+          ],
+          "check": "처음에 25달러를 번 친구의 돈은 어떻게 바뀔까?"
+        },
+        "en": {
+          "title": "Compare the equal share with the amount earned",
+          "steps": [
+            "The four friends earned a total of 15 + 20 + 25 + 40 = 100 dollars. Each equal share is 25 dollars.",
+            "The friend who earned 40 dollars keeps a 25-dollar share and gives away the remaining 40 − 25 = 15 dollars."
+          ],
+          "check": "Does the friend who earned 25 dollars need to give or receive anything?"
+        },
+        "zh-Hans": {
+          "title": "比较平均分得的金额与原来的收入",
+          "steps": [
+            "四人总共赚了15 + 20 + 25 + 40 = 100美元。平均分，每人得25美元。",
+            "赚了40美元的朋友留下自己的25美元，给其他人的金额是40 − 25 = 15美元。"
+          ],
+          "check": "本来就赚了25美元的朋友需要给钱或收钱吗？"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "D",
+      "result": "1920",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/3",
+      "versions": {
+        "ko": {
+          "title": "밭 넓이에서 수확량으로",
+          "steps": [
+            "직사각형 밭의 넓이는 6 × 8 = 48제곱피트야. 1제곱피트에 딸기 모종을 4개씩 심으니 48 × 4 = 192개를 심을 수 있어.",
+            "모종 한 개에서 평균 10개씩 열리므로 예상 수확량은 192 × 10 = 1920개야."
+          ],
+          "check": "1제곱피트에서 기대할 수 있는 딸기는 몇 개일까?"
+        },
+        "en": {
+          "title": "Use the garden area to estimate the harvest",
+          "steps": [
+            "The rectangular garden covers 6 × 8 = 48 square feet. At four plants per square foot, it holds 48 × 4 = 192 plants.",
+            "Each plant yields ten strawberries on average, giving an expected harvest of 192 × 10 = 1920 strawberries."
+          ],
+          "check": "How many strawberries would you expect from one square foot?"
+        },
+        "zh-Hans": {
+          "title": "由菜园的面积求预期产量",
+          "steps": [
+            "长方形园地的面积是6 × 8 = 48平方英尺。每平方英尺种4株，一共可以种48 × 4 = 192株。",
+            "每株平均收10颗草莓，预计总共能收192 × 10 = 1920颗。"
+          ],
+          "check": "每平方英尺预计能收多少颗草莓？"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "B",
+      "result": "37",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/4",
+      "versions": {
+        "ko": {
+          "title": "중심에서부터 육각형 띠를 세기",
+          "steps": [
+            "넷째 그림에는 중심점 하나를 두른 띠가 세 겹 있어. 각 띠에서 꼭짓점이 겹치지 않게 세면 한 변을 따라 각각 1개, 2개, 3개씩 셀 수 있어.",
+            "육각형에는 변이 6개이므로 세 띠의 점은 6개, 12개, 18개야. 중심점까지 더해 1 + 6 + 12 + 18 = 37개야."
+          ],
+          "check": "같은 규칙을 한 겹 더 이어가면 새 띠에 점이 몇 개 생길까?"
+        },
+        "en": {
+          "title": "Count the hexagonal rings from the centre",
+          "steps": [
+            "The fourth figure has three rings around a central dot. Assign each corner dot to just one side: the rings have one, two and three dots per side respectively.",
+            "There are six sides, so the rings contribute 6, 12 and 18 dots. Adding the centre gives 1 + 6 + 12 + 18 = 37 dots."
+          ],
+          "check": "If the pattern grows by one more ring, how many dots will be in that new ring?"
+        },
+        "zh-Hans": {
+          "title": "从中心向外数六边形的点圈",
+          "steps": [
+            "第四个图形有一个中心点和三层点圈。每个角上的点只归到一条边，三层沿每条边分别数1、2、3个点。",
+            "六边形有6条边，因此三层分别有6、12、18个点。加上中心点，总数为1 + 6 + 12 + 18 = 37。"
+          ],
+          "check": "再加一层时，新的一层有多少个点？"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "C",
+      "result": "15%",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/5",
+      "versions": {
+        "ko": {
+          "title": "주스가 차 있던 비율을 다섯 컵으로 나누기",
+          "steps": [
+            "물병 전체의 3/4가 주스야. 물병 전체를 100%로 보면 들어 있던 주스는 75%야.",
+            "똑같이 다섯 컵에 나누므로 한 컵에 담긴 양은 물병 전체 용량의 75% ÷ 5 = 15%야."
+          ],
+          "check": "다섯 컵의 양을 합하면 물병 전체 용량의 몇 퍼센트가 될까?"
+        },
+        "en": {
+          "title": "Split the filled portion into five equal shares",
+          "steps": [
+            "Juice fills 3/4 of the jug, which is 75% of its full capacity.",
+            "Five equal cups share that 75%, so each cup gets 75% ÷ 5 = 15% of the full capacity."
+          ],
+          "check": "What percentage of the jug’s capacity is in the five cups altogether?"
+        },
+        "zh-Hans": {
+          "title": "把已装的果汁平均分成五份",
+          "steps": [
+            "果汁占整个壶容量的3/4，也就是75%。",
+            "把这75%平均分到5个杯子里，每杯得到全壶容量的75% ÷ 5 = 15%。"
+          ],
+          "check": "把五杯的果汁合在一起，占全壶容量的百分之几？"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "A",
+      "result": "Aaron",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/6",
+      "versions": {
+        "ko": {
+          "title": "붙어 앉는 두 사람의 자리부터 정하기",
+          "steps": [
+            "매런은 5번 칸에 있고, 대런은 에런보다 앞에 있어. 섀런 바로 뒤에 에런이 앉으므로 두 사람은 2·3번 칸 또는 3·4번 칸에 앉아야 해.",
+            "섀런과 에런이 3·4번 칸이면 대런과 캐런은 1·2번 칸에서 이웃하게 돼. 따라서 섀런과 에런은 2·3번 칸이고, 대런은 1번, 캐런은 4번이야. 가운데는 에런이야."
+          ],
+          "check": "섀런이 1번 칸에 앉을 수 없는 까닭은 무엇일까?"
+        },
+        "en": {
+          "title": "Place the consecutive pair first",
+          "steps": [
+            "Maren is in car 5. Sharon and Aaron must occupy consecutive cars in that order, with Darren somewhere ahead of Aaron. That leaves cars 2 and 3 or cars 3 and 4 for the pair.",
+            "Cars 3 and 4 would leave Darren and Karen in adjacent cars 1 and 2. So Sharon and Aaron take cars 2 and 3, Darren takes car 1 and Karen takes car 4. Aaron is in the middle."
+          ],
+          "check": "Why would placing Sharon in the first car leave no place for Darren?"
+        },
+        "zh-Hans": {
+          "title": "先安排相邻的两节车厢",
+          "steps": [
+            "马伦在第5节。莎伦紧挨着坐在艾伦前面，达伦也要在艾伦前面。因此莎伦和艾伦只能坐第2、3节，或第3、4节。",
+            "若他们坐第3、4节，达伦和卡伦就会相邻。因而莎伦和艾伦坐第2、3节，达伦在第1节，卡伦在第4节。艾伦坐在中间。"
+          ],
+          "check": "为什么莎伦不能坐第1节？"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "C",
+      "result": "15",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/7",
+      "versions": {
+        "ko": {
+          "title": "앞의 두 자리부터 정하고 나머지 두 자리 고르기",
+          "steps": [
+            "범위에 있는 네 자리 수의 천의 자리 숫자는 2야. 숫자가 차례로 증가하므로 백의 자리는 2보다 크고, 2400보다 작아야 하므로 4보다 작아. 따라서 앞 두 자리는 23이야.",
+            "남은 두 숫자는 4부터 9까지 중에서 골라 작은 숫자를 먼저 써. 십의 자리가 4, 5, 6, 7, 8일 때 일의 자리 선택은 차례로 5, 4, 3, 2, 1가지라 총 15가지야."
+          ],
+          "check": "십의 자리에 9가 오면 어떤 문제가 생길까?"
+        },
+        "en": {
+          "title": "Fix the first two digits before choosing the last two",
+          "steps": [
+            "All four-digit numbers in range start with 2. The next digit must be greater than 2 and less than 4, so the first two digits are 23.",
+            "Choose two digits from 4 through 9 and put the smaller one first. For tens digits 4, 5, 6, 7 and 8, there are respectively 5, 4, 3, 2 and 1 choices of ones digit, giving 15."
+          ],
+          "check": "Why does 9 not work as the tens digit?"
+        },
+        "zh-Hans": {
+          "title": "先确定前两位再选后两位",
+          "steps": [
+            "范围内的四位数千位都是2。百位要比2大，又要保证这个递增的四位数小于2400，所以百位只能是3。",
+            "从4到9选两个不同的数字，较小的写在前面。十位为4、5、6、7、8时，个位各有5、4、3、2、1种，共15种。"
+          ],
+          "check": "为什么十位不能是9？"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "C",
+      "result": "8072",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/8",
+      "versions": {
+        "ko": {
+          "title": "고정한 두 동전을 빼고 차이 비교",
+          "steps": [
+            "1센트와 5센트 동전이 각각 적어도 하나 있으므로 두 경우에 한 개씩 따로 두면 비교할 동전이 2018개 남아.",
+            "가장 큰 금액은 나머지가 모두 5센트일 때, 가장 작은 금액은 모두 1센트일 때야. 동전마다 4센트 차이이므로 전체 차이는 2018 × 4 = 8072센트야."
+          ],
+          "check": "따로 둔 두 동전은 왜 금액 차이에 영향을 주지 않을까?"
+        },
+        "en": {
+          "title": "Compare the coins that are free to change",
+          "steps": [
+            "Keep one penny and one nickel aside in each case to satisfy the condition. That leaves 2018 coins whose types can change.",
+            "All nickels give the greatest value for those coins, and all pennies give the least. Each replacement changes the value by four cents, so the range is 2018 × 4 = 8072 cents."
+          ],
+          "check": "Why do the two coins set aside make no difference to the range?"
+        },
+        "zh-Hans": {
+          "title": "先固定两枚硬币，再比较差额",
+          "steps": [
+            "1美分和5美分的硬币都至少有一枚。两种情况都各留出一枚，剩下2018枚可以改变面值。",
+            "这些硬币全为5美分时总额最大，全为1美分时总额最小。每枚相差4美分，因此总共相差2018 × 4 = 8072美分。"
+          ],
+          "check": "为什么先留出的两枚硬币不会影响差额？"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "D",
+      "result": "20",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/9",
+      "versions": {
+        "ko": {
+          "title": "케이크를 층별로 나눠 세기",
+          "steps": [
+            "맨 위층의 네 모퉁이 조각은 세 면에 아이싱이 있어. 둘레에서 네 꼭짓점을 빼면 한 변마다 2개씩, 모두 8개에 정확히 두 면의 아이싱이 있어.",
+            "아래 세 층에는 윗면 아이싱이 없어. 각 층의 네 꼭짓점 조각만 옆면 두 곳에 아이싱이 있어. 전체는 8 + 3 × 4 = 20개야."
+          ],
+          "check": "맨 아래층의 모퉁이 조각에도 두 면에 아이싱이 있는 까닭은 무엇일까?"
+        },
+        "en": {
+          "title": "Count the cake pieces layer by layer",
+          "steps": [
+            "In the top layer the corner pieces have three iced faces. Each edge has two other pieces touching the top and one side, giving eight pieces with exactly two iced faces.",
+            "In each of the three lower layers, only the four corner pieces touch two iced side faces. The total is 8 + 3 × 4 = 20."
+          ],
+          "check": "Why does a corner piece in the bottom layer still have two iced faces?"
+        },
+        "zh-Hans": {
+          "title": "按层数蛋糕块",
+          "steps": [
+            "最上层的四个角块有三个面涂了糖霜。每条边上除去两个角块，还剩两块同时接触顶面和一个侧面，共8块。",
+            "下面三层没有顶面的糖霜。每层只有四个角块同时接触两个有糖霜的侧面。因此一共有8 + 3 × 4 = 20块。"
+          ],
+          "check": "为什么底层的角块也有两个面涂了糖霜？"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "C",
+      "result": "12",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/10",
+      "versions": {
+        "ko": {
+          "title": "이웃한 두 구슬을 한 묶음으로 세기",
+          "steps": [
+            "네 구슬은 모두 다르므로 아무 제한 없이 놓는 순서는 4 × 3 × 2 × 1 = 24가지야.",
+            "스틸리와 타이거가 붙어 있을 때 두 구슬을 한 묶음으로 보면 세 물건을 6가지로 놓을 수 있어. 묶음 안 순서도 2가지라 붙어 있는 배열은 12가지야.",
+            "전체에서 붙어 있는 경우를 빼면 24 − 12 = 12가지야."
+          ],
+          "check": "묶음 안 순서를 세지 않으면 몇 가지를 빠뜨리게 될까?"
+        },
+        "en": {
+          "title": "Treat the adjacent marbles as one block",
+          "steps": [
+            "All four marbles are distinct, so there are 4 × 3 × 2 × 1 = 24 unrestricted orders.",
+            "If Steelie and Tiger are adjacent, consider them one block. Arrange the three objects in six ways, then choose either internal order for the block. That gives twelve adjacent orders.",
+            "Subtract those twelve from the full set. There are twelve permissible orders."
+          ],
+          "check": "How many adjacent orders would you miss by using only one order within the block?"
+        },
+        "zh-Hans": {
+          "title": "把相邻的两颗弹珠看作一个整体",
+          "steps": [
+            "四颗弹珠都不同。没有限制时，排列数是4 × 3 × 2 × 1 = 24。",
+            "若钢珠与虎纹珠相邻，就把它们作为一个整体。三个整体的排列有6种，这一对内部有2种顺序，共12种相邻的排列。",
+            "从全部排列中减去相邻的排列，得24 − 12 = 12种。"
+          ],
+          "check": "如果不考虑这一对内部的两种顺序，会少算几种相邻的排列？"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "E",
+      "result": "24",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/11",
+      "versions": {
+        "ko": {
+          "title": "같은 거리에 걸린 시간을 속력으로 바꾸기",
+          "steps": [
+            "거리 그래프의 끝점을 읽으면 두 사람은 모두 6마일을 이동했어. 마야는 30분, 나오미는 10분이 걸렸어.",
+            "30분은 1/2시간이라 마야의 평균 속력은 시속 12마일이야. 10분은 1/6시간이라 나오미의 평균 속력은 시속 36마일이야.",
+            "두 평균 속력의 차는 시간당 36 − 12 = 24마일이야."
+          ],
+          "check": "그래프에 잠시 멈춘 구간이 있더라도 평균 속력에 어떤 시간을 써야 할까?"
+        },
+        "en": {
+          "title": "Convert the travel times to average speeds",
+          "steps": [
+            "Read the endpoints of the journeys. Both travellers cover six miles, Maya in thirty minutes and Naomi in ten.",
+            "Thirty minutes is 1/2 hour, so Maya averages twelve miles per hour. Ten minutes is 1/6 hour, so Naomi averages thirty-six miles per hour.",
+            "The difference is 36 − 12 = 24 miles per hour."
+          ],
+          "check": "Which time should you use for the average speed if one traveller stops along the way?"
+        },
+        "zh-Hans": {
+          "title": "用各自的全程时间求平均速度",
+          "steps": [
+            "读图中两段路程的终点，两人都走了6英里。玛雅用了30分钟，娜奥米用了10分钟。",
+            "30分钟是1/2小时，所以玛雅的平均速度是每小时12英里。10分钟是1/6小时，所以娜奥米的平均速度是每小时36英里。",
+            "两人的平均速度相差36 − 12 = 24英里每小时。"
+          ],
+          "check": "如果某人途中停了一会儿，计算平均速度时应该使用哪段时间？"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "A",
+      "result": "10",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/12",
+      "versions": {
+        "ko": {
+          "title": "계승 사이의 한 인수 찾기",
+          "steps": [
+            "양변을 12로 나누면 N! = (5! ÷ 12) × 9!이야. 5! = 120이므로 괄호 안은 10이 돼.",
+            "9!에 10을 곱한 값은 10!이야. 보기의 계승들은 값이 서로 다르므로 N은 10이야."
+          ],
+          "check": "11!을 만들려면 9!에 무엇을 더 곱해야 할까?"
+        },
+        "en": {
+          "title": "Find the extra factorial factor",
+          "steps": [
+            "Divide both sides by 12. Since 5! = 120, this gives N! = (120 ÷ 12) × 9! = 10 × 9!.",
+            "Multiplying 9! by the next integer gives 10!, so the matching value of N is 10."
+          ],
+          "check": "What must you multiply 9! by to obtain 11!?"
+        },
+        "zh-Hans": {
+          "title": "找出阶乘多乘的因数",
+          "steps": [
+            "两边同除以12。因为5! = 120，所以N! = (120 ÷ 12) × 9! = 10 × 9!。",
+            "9!乘上下一个整数10就得到10!，所以N = 10。"
+          ],
+          "check": "要从9!得到11!，还需要乘哪些因数？"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "B",
+      "result": "9",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/13",
+      "versions": {
+        "ko": {
+          "title": "개수가 바뀌지 않은 색부터 전체 구하기",
+          "steps": [
+            "초록색 양말 6개와 주황색 양말 12개는 보라색을 더 넣은 뒤에도 합계 18개로 그대로야.",
+            "보라색이 전체의 60%이므로 다른 색 18개는 40%야. 20%가 9개이므로 보라색 60%는 27개야. 처음 보라색은 18개였으니 9개를 더했어."
+          ],
+          "check": "더한 뒤 양말 45개 중 보라색 27개가 몇 퍼센트인지 확인해 볼까?"
+        },
+        "en": {
+          "title": "Use the unchanged number of non-purple socks",
+          "steps": [
+            "There are still 6 green and 12 orange socks, making 18 non-purple socks after the change.",
+            "Those 18 are 40% of the new total. Since 20% corresponds to nine socks, the purple share of 60% corresponds to 27 socks. Subtract the original 18 purple socks to find that nine were added."
+          ],
+          "check": "What percentage of 45 is 27?"
+        },
+        "zh-Hans": {
+          "title": "用数量不变的非紫色袜子求总数",
+          "steps": [
+            "加入紫袜子以后，绿袜子仍有6只，橙袜子仍有12只，合计18只非紫色袜子。",
+            "这18只占新总数的40%，所以20%对应9只，紫袜子的60%对应27只。原有18只紫袜子，因此加了9只。"
+          ],
+          "check": "新总数为45只，验证27只占百分之几。"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "D",
+      "result": "95000",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/14",
+      "versions": {
+        "ko": {
+          "title": "도시 개수에 평균 인구를 곱하기",
+          "steps": [
+            "점선으로 표시한 평균 인구는 4500명과 5000명 사이에 있어. 20개 도시의 총인구는 평균 인구의 20배야.",
+            "총인구는 90000명과 100000명 사이에 있어. 이 범위에서는 실제 값과 가장 가까운 보기가 항상 95000명이야."
+          ],
+          "check": "평균이 4750명이면 총인구가 정확히 몇 명일까?"
+        },
+        "en": {
+          "title": "Estimate the total from the mean",
+          "steps": [
+            "The dashed mean line is strictly between 4500 and 5000 people per city. The total is twenty times the mean.",
+            "The total is strictly between 90000 and 100000. Of the available estimates, 95000 is closest throughout that interval."
+          ],
+          "check": "What total would a mean of 4750 give exactly?"
+        },
+        "zh-Hans": {
+          "title": "用平均人口估计总人口",
+          "steps": [
+            "虚线表示的平均人口严格在4500与5000之间。20个城市的总人口是平均人口的20倍。",
+            "总人口严格在90000与100000之间。在这个范围内，选项中最接近的是95000。"
+          ],
+          "check": "如果平均每个城市4750人，总人口是多少？"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "C",
+      "result": "75%",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/15",
+      "versions": {
+        "ko": {
+          "title": "등식에서 y와 x의 비율 구하기",
+          "steps": [
+            "15%에 해당하는 0.15와 20%에 해당하는 0.20을 쓰면 조건은 0.15x = 0.20y야.",
+            "양변을 0.20으로 나누면 y = 0.75x야. 따라서 y는 x의 75%야."
+          ],
+          "check": "x가 100일 때 y의 20%와 x의 15%가 같은지 확인해 볼까?"
+        },
+        "en": {
+          "title": "Find y as a percentage of x",
+          "steps": [
+            "Write the relationship as 0.15x = 0.20y, using the decimal forms of the two percentages.",
+            "Divide by 0.20 to get y = 0.75x. Thus y is 75% of x."
+          ],
+          "check": "With x set to 100, check that 20% of y equals 15% of x."
+        },
+        "zh-Hans": {
+          "title": "求y是x的百分之几",
+          "steps": [
+            "把两个百分率化成小数，等式就是0.15x = 0.20y。",
+            "两边同除以0.20得到y = 0.75x，因此y是x的75%。"
+          ],
+          "check": "令x = 100，检验y的20%与x的15%是否相等。"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "E",
+      "result": "5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/16",
+      "versions": {
+        "ko": {
+          "title": "각 점을 지나는 선의 수 세기",
+          "steps": [
+            "다섯 선을 따라 더하면 B를 제외한 점은 각각 두 번, B는 세 번 더해져. 따라서 전체는 여섯 숫자의 합을 두 배 한 뒤 B를 한 번 더한 값이야.",
+            "1부터 6까지의 합은 21이므로 전체는 2 × 21 + B = 47이야. 따라서 B = 47 − 42 = 5야."
+          ],
+          "check": "B를 지나는 선 세 개를 그림에서 각각 찾아볼까?"
+        },
+        "en": {
+          "title": "Count how many times each point is used",
+          "steps": [
+            "Each point other than B lies on two of the five lines, and B lies on three. Thus adding the line totals counts twice the sum of all six digits, plus B once more.",
+            "The digits 1 through 6 sum to 21. Since 2 × 21 + B = 47, B equals 47 − 42 = 5."
+          ],
+          "check": "Find the three lines through B in the figure."
+        },
+        "zh-Hans": {
+          "title": "数每个点被几条线经过",
+          "steps": [
+            "除了B以外，每个点都在两条线上，B在三条线上。因此五条线的总和是六个数字之和的两倍，再加一次B。",
+            "1到6的总和为21。由2 × 21 + B = 47，得B = 47 − 42 = 5。"
+          ],
+          "check": "在图上找出经过B的三条线。"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "B",
+      "result": "7",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/17",
+      "versions": {
+        "ko": {
+          "title": "약수가 셋 이하인 수부터 제외하기",
+          "steps": [
+            "2020 = 2² × 5 × 101이므로 약수는 3 × 2 × 2 = 12개야. 약수를 만들 때 2의 지수는 세 가지, 5와 101의 지수는 각각 두 가지야.",
+            "서로 다른 두 소인수 p, q가 있으면 1, p, q, pq가 모두 약수라 적어도 네 개야. 소인수가 하나 이하인 수는 1, 2, 4, 5, 101이고 모두 약수가 셋 이하여서, 조건을 만족하는 것은 12 − 5 = 7개야."
+          ],
+          "check": "4의 약수를 쓰고, 10에는 왜 약수가 더 많은지 비교해 볼까?"
+        },
+        "en": {
+          "title": "Exclude the divisors with at most three factors",
+          "steps": [
+            "Factor 2020 as 2² × 5 × 101. Choosing the exponents of the three primes independently gives 3 × 2 × 2 = 12 divisors.",
+            "A number with distinct prime factors p and q already has the four divisors 1, p, q and pq. Only 1, 2, 4, 5 and 101 lack two distinct prime factors, and each of them has at most three divisors. That leaves seven."
+          ],
+          "check": "List the divisors of 4 and compare with those of 10."
+        },
+        "zh-Hans": {
+          "title": "排除因数个数不超过3的数",
+          "steps": [
+            "将2020分解为2² × 5 × 101。三个质因数的指数分别有3、2、2种选择，所以2020有12个因数。",
+            "若一个数含两个不同的质因数p和q，它至少有1、p、q、pq这4个因数。只有1、2、4、5、101不含两个不同的质因数，且它们的因数都不超过3个，因此余下7个符合条件。"
+          ],
+          "check": "列出4和10各自的因数，比较它们的个数。"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "A",
+      "result": "240",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/18",
+      "versions": {
+        "ko": {
+          "title": "반지름을 빗변으로 하는 직각삼각형",
+          "steps": [
+            "지름은 9 + 16 + 9 = 34이므로 반지름은 17이야. 중심 O는 밑변 DA의 중점이어서 OA = 8이야.",
+            "반지름 OB를 그으면 직각삼각형 OAB가 생겨. 빗변이 17, 밑변이 8이므로 피타고라스 정리로 AB² = 17² − 8² = 225야.",
+            "AB는 길이이므로 15야. 따라서 직사각형 넓이는 16 × 15 = 240이야."
+          ],
+          "check": "반지름과 직사각형의 높이는 그림에서 각각 어떤 선분일까?"
+        },
+        "en": {
+          "title": "Use the radius as a right triangle’s hypotenuse",
+          "steps": [
+            "The diameter is 9 + 16 + 9 = 34, so the radius is 17. The equal end segments place the centre O halfway along DA, making OA equal to eight.",
+            "Join O to B. Right triangle OAB has hypotenuse 17 and horizontal leg 8. The Pythagorean theorem gives AB² = 17² − 8² = 225.",
+            "The positive length AB is 15, so the rectangle has area 16 × 15 = 240."
+          ],
+          "check": "Identify one radius and the rectangle’s height in the diagram."
+        },
+        "zh-Hans": {
+          "title": "以半径为直角三角形的斜边",
+          "steps": [
+            "直径为9 + 16 + 9 = 34，所以半径为17。两端的外侧线段等长，圆心O是DA的中点，OA = 8。",
+            "连接OB。在直角三角形OAB中，斜边为17，水平直角边为8。由勾股定理得AB² = 17² − 8² = 225。",
+            "边长为正，所以AB = 15，长方形的面积为16 × 15 = 240。"
+          ],
+          "check": "在图中分别指出一条半径和长方形的高。"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "B",
+      "result": "4",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/19",
+      "versions": {
+        "ko": {
+          "title": "5와 3의 배수 조건을 차례로 쓰기",
+          "steps": [
+            "두 숫자가 번갈아 나오는 다섯 자리 수에서는 맨 앞 숫자와 일의 자리 숫자가 같아. 5의 배수이고 맨 앞에 0이 올 수 없으므로 형태는 5B5B5야.",
+            "각 자리 숫자의 합은 15 + 2B야. 3의 배수가 되려면 B가 3의 배수여야 해. 가능한 숫자는 0, 3, 6, 9로 네 개야."
+          ],
+          "check": "B에 0은 쓸 수 있는데 맨 앞 자리에는 왜 쓸 수 없을까?"
+        },
+        "en": {
+          "title": "Apply divisibility by five and by three",
+          "steps": [
+            "With five alternating digits, the first and last digits are the same. The number is divisible by five and cannot start with zero, so its form is 5B5B5.",
+            "The digit sum is 15 + 2B. This is divisible by three exactly when B is divisible by three, giving the four choices 0, 3, 6 and 9."
+          ],
+          "check": "Why can B be zero even though the first digit cannot be zero?"
+        },
+        "zh-Hans": {
+          "title": "依次使用5和3的整除条件",
+          "steps": [
+            "五位数由两个不同的数字交替组成，首位和末位相同。它要被5整除，且首位不能为0，所以形式是5B5B5。",
+            "各位数字之和为15 + 2B。要被3整除，B就必须是3的倍数。B可取0、3、6、9，共4个。"
+          ],
+          "check": "为什么B可以是0，而首位数字不能是0？"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "B",
+      "result": "24.2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/20",
+      "versions": {
+        "ko": {
+          "title": "마지막 두 나무의 높이를 후보별로 비교하기",
+          "steps": [
+            "둘째 나무가 11m이므로 양쪽 이웃인 첫째와 셋째는 각각 22m야. 11의 절반인 5.5는 정수가 아니야. 처음 세 나무의 높이 합은 55m야.",
+            "셋째 나무가 22m일 때 넷째와 다섯째 높이의 쌍은 (11, 22), (44, 22), (44, 88)이야. 11 다음에 5.5는 올 수 없어.",
+            "각 쌍을 넣어 평균을 내면 17.6m, 24.2m, 37.4m야. 소수 부분이 0.2인 값은 24.2m뿐이야."
+          ],
+          "check": "둘째 나무가 12m였다면 첫째와 셋째는 각각 어떤 높이가 가능했을까?"
+        },
+        "en": {
+          "title": "Try the possible heights of the last two trees",
+          "steps": [
+            "The second tree is 11 metres. Its two neighbours must be 22 metres because half of 11 is not an integer. The first three heights sum to 55 metres.",
+            "Starting from tree three at 22, the possible last pairs are (11, 22), (44, 22) and (44, 88). A height of 5.5 metres after 11 is excluded.",
+            "These give averages of 17.6, 24.2 and 37.4 metres. Only 24.2 has fractional part 0.2."
+          ],
+          "check": "If the second tree had been 12 metres, what could the first and third heights have been?"
+        },
+        "zh-Hans": {
+          "title": "比较最后两棵树的不同高度",
+          "steps": [
+            "第二棵高11米。11的一半不是整数，所以第一棵和第三棵都高22米。前三棵的高度和是55米。",
+            "从第三棵的22米往后推，最后两棵的高度可能是(11, 22)、(44, 22)、(44, 88)。11米之后不能接5.5米。",
+            "三种平均高度分别为17.6、24.2、37.4米。只有24.2的小数部分是0.2。"
+          ],
+          "check": "若第二棵高12米，第一棵和第三棵分别可能有多高？"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "A",
+      "result": "28",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/21",
+      "versions": {
+        "ko": {
+          "title": "아래 두 칸의 경로 수를 위 칸에 더하기",
+          "steps": [
+            "출발 칸 P에 1을 적어. 그 위에서 한 번에 갈 수 있는 두 칸에는 각각 1을 적어.",
+            "칸에 도착하기 직전에는 바로 아래 왼쪽 또는 오른쪽의 흰 칸에 있어야 해. 그 두 칸에 이르는 경로 수를 더해서 위 칸으로 옮겨 적고, 보드 바깥은 0으로 세어.",
+            "같은 방법으로 맨 위 줄 바로 아래까지 채우면 Q 아래의 두 칸에 19와 9가 나와. 따라서 Q에 이르는 경로는 28개야."
+          ],
+          "check": "서로 다른 두 칸에서 Q로 들어오는 경로를 겹쳐 세지 않는 까닭은 무엇일까?"
+        },
+        "en": {
+          "title": "Build the path counts one row at a time",
+          "steps": [
+            "Write 1 in the start square P. The two reachable squares one row above also get 1 each.",
+            "Every route into a new white square arrives from one of the two diagonal neighbours below it. Add their path counts, treating any position off the board as zero.",
+            "Working up to the row before Q gives counts of 19 and 9 in the two squares that lead into Q. Their sum gives 28 paths."
+          ],
+          "check": "Why do the paths arriving from the two different predecessor squares never overlap in the count?"
+        },
+        "zh-Hans": {
+          "title": "逐行把下方两个格子的路径数相加",
+          "steps": [
+            "在起点P写1。它上一行中一步可以到达的两个白格也各写1。",
+            "进入上方一个白格前，只可能在它左下方或右下方的白格。把这两个格子的路径数相加，棋盘外的位置记为0。",
+            "逐行算到Q的下一行，能通到Q的两个格子分别有19和9条路径，因此到Q共有28条。"
+          ],
+          "check": "为什么从两个不同的前一格进入Q的路径不会重复计算？"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "E",
+      "result": "83",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/22",
+      "versions": {
+        "ko": {
+          "title": "기계가 낸 결과에서 입력으로 거슬러 가기",
+          "steps": [
+            "출력값이 y이면 짝수 입력 2y가 항상 가능해. 홀수 입력은 (y − 1) ÷ 3이 양의 홀수일 때만 가능해.",
+            "1에서 역으로 가면 단계별 후보는 2, 이어서 4, 이어서 8과 1이야. 한 번 더 가면 16과 2, 그다음은 32, 5, 4가 돼.",
+            "여섯째 역단계에서 입력 후보는 64, 10, 8, 1이므로 그 합은 83이야."
+          ],
+          "check": "마지막 후보 10을 실제로 여섯 번 넣어 1이 되는지 확인해 볼까?"
+        },
+        "en": {
+          "title": "Reverse the machine one step at a time",
+          "steps": [
+            "An output y always has the even predecessor 2y. Its odd predecessor exists only when (y − 1) ÷ 3 is a positive odd integer.",
+            "Starting at 1 and reversing successive steps gives 2, then 4, then the pair 8 and 1. The next levels give 16 and 2, then 32, 5 and 4.",
+            "One final reversal gives 64, 10, 8 and 1. These starting inputs sum to 83."
+          ],
+          "check": "Run the machine forward six times from 10 to check the result."
+        },
+        "zh-Hans": {
+          "title": "按规则从输出逆推输入",
+          "steps": [
+            "若输出为y，一定可以由偶数2y得到。只有当(y − 1) ÷ 3为正奇数时，才有一个奇数输入可选。",
+            "从1逐步逆推，前三层依次为2、4、以及8和1。接下来两层是16和2，以及32、5、4。",
+            "再逆推一层，可能的起始数是64、10、8、1，和为83。"
+          ],
+          "check": "把10正向代入机器六次，检验最后是否得到1。"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "B",
+      "result": "150",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/23",
+      "versions": {
+        "ko": {
+          "title": "학생별로 받은 상의 수에 따라 세기",
+          "steps": [
+            "세 학생이 모두 상을 받아야 하므로 상 개수의 구성은 2·2·1과 3·1·1 두 가지야.",
+            "2·2·1에서는 한 개 받는 학생을 3가지, 그 상을 5가지, 남은 학생 중 정해 둔 한 사람의 두 상을 6가지로 고를 수 있어. 모두 90가지야.",
+            "3·1·1에서는 세 개 받는 학생을 3가지, 그 상 세 개를 10가지, 나머지 두 상의 배정을 2가지로 고를 수 있어. 60가지이므로 전체는 150가지야."
+          ],
+          "check": "2·2·1에서 두 개씩 받는 학생 중 한 사람을 먼저 정해 두는 이유는 무엇일까?"
+        },
+        "en": {
+          "title": "Split by the numbers of awards received",
+          "steps": [
+            "With everyone receiving at least one award, the only unordered splits are 2, 2, 1 and 3, 1, 1.",
+            "For the first split, choose the single-award student and that award in 3 × 5 ways. Fix one of the remaining students and choose two of the four remaining awards for that student in six ways. This gives 90.",
+            "For the second split, choose the three-award student in three ways, choose those awards in ten ways, and allocate the two singles in two ways. That gives 60, for 150 in total."
+          ],
+          "check": "Why can you fix which of the two remaining students gets considered first in the 2, 2, 1 split?"
+        },
+        "zh-Hans": {
+          "title": "按每名学生收到的奖项数分类",
+          "steps": [
+            "三人都至少得到一项奖，因此不计顺序的数量分配只有2、2、1和3、1、1两类。",
+            "第一类，选只得一项的学生及其奖项有3 × 5种。固定另两人中的一人，从剩下四项选两项给此人有6种，因此共90种。",
+            "第二类，选得三项的人有3种，选这三项有10种，分配剩余两项有2种。于是有60种，总共150种。"
+          ],
+          "check": "在2、2、1这一类中，为什么可以固定先考虑剩下两人中的一人？"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "A",
+      "result": "6/25",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/24",
+      "versions": {
+        "ko": {
+          "title": "정사각형 넓이의 비를 한 변의 비로 바꾸기",
+          "steps": [
+            "큰 정사각형의 한 변에는 회색 타일 폭 24개와 테두리 폭 25개가 있어. 따라서 변의 길이는 24s + 25d야.",
+            "회색 타일의 넓이 합은 (24s)²이야. 큰 정사각형 넓이의 64%이므로 양의 길이의 비 24s ÷ (24s + 25d)는 0.8이야.",
+            "따라서 큰 정사각형 한 변에서 테두리 폭의 합 25d는 24s의 1/4인 6s야. 즉 d/s = 6/25야."
+          ],
+          "check": "타일이 한 줄에 24개인데 테두리 폭은 왜 25번 더할까?"
+        },
+        "en": {
+          "title": "Convert an area ratio to a length ratio",
+          "steps": [
+            "A side of the large square contains 24 tiles and 25 strips of border, making its length 24s + 25d.",
+            "The grey tiles have total area (24s)². Since this is 64% of the large square, the positive ratio of the lengths 24s to 24s + 25d is 0.8.",
+            "The border contribution 25d must therefore be one quarter of 24s, or 6s. Hence d/s = 6/25."
+          ],
+          "check": "Why are there 25 border widths along a side with only 24 tiles?"
+        },
+        "zh-Hans": {
+          "title": "由面积比求边长比",
+          "steps": [
+            "大正方形每边经过24块灰砖和25段边框，所以边长为24s + 25d。",
+            "灰砖总面积是(24s)²，占大正方形面积的64%。两段正长度24s与24s + 25d的比为0.8。",
+            "所以边框的总宽度25d是24s的1/4，即6s。故d/s = 6/25。"
+          ],
+          "check": "一边有24块灰砖，为什么要计入25段边框？"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "A",
+      "result": "651",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2020/problem/25",
+      "versions": {
+        "ko": {
+          "title": "큰 직사각형의 가로와 세로를 식으로 비교하기",
+          "steps": [
+            "S₁, S₂, S₃의 한 변 길이를 각각 a, b, c라고 놓아. 그림에서 가로로 나란히 놓인 세 폭을 더하면 a + b + c = 3322야.",
+            "오른쪽 위 R₂의 높이는 왼쪽 S₁의 높이 a에서 S₂의 높이 b를 뺀 값이야. 그 아래 S₃의 높이 c를 더하면 전체 세로는 a − b + c = 2020이야.",
+            "가로 길이에서 세로 길이를 빼면 a와 c가 사라져 2b = 3322 − 2020 = 1302야. 따라서 S₂의 한 변은 651이야."
+          ],
+          "check": "그림에서 R₂의 높이 a − b를 나타내는 구간을 찾아볼까?"
+        },
+        "en": {
+          "title": "Subtract the overall height from the overall width",
+          "steps": [
+            "Let the side lengths of S₁, S₂ and S₃ be a, b and c. Their horizontal spans add to a + b + c = 3322.",
+            "The height of the upper-right rectangle R₂ is the height of S₁ minus the height of S₂. Adding the height of S₃ underneath gives the overall height a − b + c = 2020.",
+            "Subtract the height equation from the width equation. The a and c terms cancel, leaving 2b = 1302, so the side of S₂ is 651 units."
+          ],
+          "check": "Which vertical segment in the figure has length a − b?"
+        },
+        "zh-Hans": {
+          "title": "用整体的宽减去高",
+          "steps": [
+            "设正方形S₁、S₂、S₃的边长分别为a、b、c。三段水平宽度相加，得到a + b + c = 3322。",
+            "右上角长方形R₂的高是S₁的边长减去S₂的边长。加上下方S₃的高，整体的高为a − b + c = 2020。",
+            "宽减高后a和c抵消，得到2b = 1302，所以S₂的边长是651。"
+          ],
+          "check": "在图上指出长度为a − b的竖直线段。"
+        }
+      }
+    }
+  ]
+}

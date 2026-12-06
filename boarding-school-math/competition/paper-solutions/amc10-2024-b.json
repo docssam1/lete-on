@@ -1,0 +1,893 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc10",
+    "year": 2024,
+    "form": "B"
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "B",
+      "result": "2022",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/1",
+      "versions": {
+        "ko": {
+          "title": "기준이 되는 사람의 양옆을 세기",
+          "steps": [
+            "왼쪽에서 1013번째인 사람의 왼편에 1012명이 있어. 오른쪽에서 1010번째이므로 오른편에는 1009명이 있어.",
+            "기준이 되는 사람도 한 번 넣으면 1012 + 1 + 1009 = 2022명이야."
+          ],
+          "check": "1013과 1010을 바로 더하면 누구를 두 번 세게 될까?"
+        },
+        "en": {
+          "title": "Count on both sides of the stated person",
+          "steps": [
+            "There are 1012 people before this person from the left and 1009 before this person from the right.",
+            "Include the stated person once to obtain 1012 + 1 + 1009 = 2022."
+          ],
+          "check": "Who would be counted twice if you simply added 1013 and 1010?"
+        },
+        "zh-Hans": {
+          "title": "数出指定人员左右两侧的人数",
+          "steps": [
+            "这人从左数第1013位，所以他的左边有1012人。从右数第1010位，所以他的右边有1009人。",
+            "把此人也计入一次，得 1012 + 1 + 1009 = 2022 人。"
+          ],
+          "check": "如果直接把1013与1010相加，谁会被数两次？"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "B",
+      "result": "0",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/2",
+      "versions": {
+        "ko": {
+          "title": "공통인수인 7!을 묶기",
+          "steps": [
+            "10!은 7!에 8 × 9 × 10을 곱한 값이므로 10! − 7! × 6!에서 공통인수 7!을 묶을 수 있어.",
+            "괄호 안의 8 × 9 × 10과 6!이 모두 720이라 차가 0이야. 전체 값은 0이야."
+          ],
+          "check": "10!을 계산하지 않고도 두 곱이 같다는 것을 어떻게 보였을까?"
+        },
+        "en": {
+          "title": "Factor out the common 7!",
+          "steps": [
+            "Write 10! as 7! multiplied by 8 × 9 × 10, so the expression becomes 7! times the difference of 8 × 9 × 10 and 6!.",
+            "Both quantities in that difference are 720. The entire expression is 0."
+          ],
+          "check": "How did factoring let you avoid evaluating 10!?"
+        },
+        "zh-Hans": {
+          "title": "提取公因数7!",
+          "steps": [
+            "把10!写成7!乘以 8 × 9 × 10，所以原式可提取公因数7!。",
+            "括号内的 8 × 9 × 10 与 6! 都等于720，差为0，因此原式等于0。"
+          ],
+          "check": "为什么无需求出10!的具体数值？"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "E",
+      "result": "21",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/3",
+      "versions": {
+        "ko": {
+          "title": "절댓값 부등식을 만족하는 정수 세기",
+          "steps": [
+            "3 < π < 3.142를 이용하면 21 < 7π < 22야. 따라서 |2x|는 22보다 작은 짝수만 될 수 있어.",
+            "가능한 x는 −10부터 10까지야. 음의 정수 열 개, 0 하나, 양의 정수 열 개가 있으므로 21개야."
+          ],
+          "check": "x = 11은 왜 부등식을 만족하지 않을까?"
+        },
+        "en": {
+          "title": "Count the integers satisfying the absolute-value bound",
+          "steps": [
+            "Since 3 < π < 3.142, we have 21 < 7π < 22. The even integer |2x| can be at most 20.",
+            "Thus x runs from −10 through 10. There are ten negative integers, zero, and ten positive integers, for a total of 21."
+          ],
+          "check": "Why does x = 11 fail the bound?"
+        },
+        "zh-Hans": {
+          "title": "数出满足绝对值不等式的整数",
+          "steps": [
+            "因为 3 < π < 3.142，可知 21 < 7π < 22。绝对值 |2x| 是偶整数，最大为20。",
+            "所以x可以从−10取到10，共有十个负整数、一个零和十个正整数，合计21个。"
+          ],
+          "check": "为什么 x = 11 不满足不等式？"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "D",
+      "result": "D",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/4",
+      "versions": {
+        "ko": {
+          "title": "누적 개수로 공이 들어가는 차례 찾기",
+          "steps": [
+            "n번째까지 들어간 공은 1 + 2 + … + n = n(n + 1) ÷ 2개야. 63번째까지는 2016개, 64번째까지는 2080개라 2024번 공은 64번째에 들어가.",
+            "통 A, B, C, D, E는 5번마다 반복돼. 64를 5로 나눈 나머지가 4이므로 64번째는 D 통이야."
+          ],
+          "check": "나머지가 0인 차례에는 어느 통에 들어갈까?"
+        },
+        "en": {
+          "title": "Use the cumulative batch sizes to find the bin",
+          "steps": [
+            "After batch n, the total number placed is 1 + 2 + … + n = n(n + 1) ÷ 2. Totals after batches 63 and 64 are 2016 and 2080. Therefore ball 2024 is in batch 64.",
+            "The bin labels repeat every five batches. Since 64 has remainder 4 on division by 5, the ball is deposited in bin D."
+          ],
+          "check": "Which bin corresponds to a batch number divisible by 5?"
+        },
+        "zh-Hans": {
+          "title": "用累计球数确定所在批次和桶",
+          "steps": [
+            "第n批结束时，共放入 1 + 2 + … + n = n(n + 1) ÷ 2 个球。第63批后有2016个，第64批后有2080个，所以2024号球在第64批。",
+            "五个桶的次序每五批重复一次。64除以5余4，因此这一批放入D桶。"
+          ],
+          "check": "如果批次除以5余0，该用哪个桶？"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "B",
+      "result": "15",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/5",
+      "versions": {
+        "ko": {
+          "title": "가장 큰 홀수부터 부호를 바꾸기",
+          "steps": [
+            "처음 50개 홀수의 합은 50² = 2500이야. 같은 개수의 부호를 바꿀 때는 가장 큰 항부터 빼야 결과가 가장 작아져.",
+            "작은 홀수 k개를 양수로 두면 그 합은 k²이고 나머지의 부호를 바꾼 결과는 k² − (2500 − k²) = 2k² − 2500이야.",
+            "음수가 되려면 k² < 1250이야. 35² = 1225, 36² = 1296이므로 남겨 둘 수 있는 가장 큰 k는 35야. 따라서 최소 50 − 35 = 15개의 부호를 바꿔야 해."
+          ],
+          "check": "홀수 하나의 부호를 바꿀 때 전체 합은 왜 그 홀수의 두 배만큼 줄어들까?"
+        },
+        "en": {
+          "title": "Change signs starting with the largest odd terms",
+          "steps": [
+            "The first 50 odd numbers sum to 50² = 2500. For any number of sign changes, changing the largest terms makes the resulting sum as small as possible.",
+            "If the first k terms remain positive, their sum is k². Changing the other signs makes the result k² − (2500 − k²) = 2k² − 2500.",
+            "For a negative result we need k² < 1250. The largest possible k is 35 because 35² = 1225 and 36² = 1296. Thus at least 50 − 35 = 15 signs must change."
+          ],
+          "check": "Why does changing a term’s sign decrease the sum by twice that term?"
+        },
+        "zh-Hans": {
+          "title": "从最大的奇数开始改符号",
+          "steps": [
+            "前50个正奇数的和为 50² = 2500。改同样多个符号时，把最大的几项改为负项，会使结果最小。",
+            "若前k个小的奇数仍为正，它们的和是k²。其余项改成负项后，结果为 k² − (2500 − k²) = 2k² − 2500。",
+            "结果为负要求 k² < 1250。因为 35² = 1225，36² = 1296，所以k最大为35，最少要改 50 − 35 = 15 个符号。"
+          ],
+          "check": "为什么把一项改为负项会使总和减少这一项的两倍？"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "B",
+      "result": "180",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/6",
+      "versions": {
+        "ko": {
+          "title": "넓이를 유지하며 두 변의 길이 차 줄이기",
+          "steps": [
+            "정수 변의 길이 a와 b는 ab = 2024를 만족해. a ≤ b라 하면 a ≤ √2024 < 45야. 44 × 46 = 2024이므로 가능한 가장 큰 a는 44야.",
+            "두 변의 합의 제곱은 (a + b)² = (b − a)² + 4 × 2024야. 넓이가 같을 때 작은 변을 크게 하면 큰 변이 작아져 두 변의 차와 둘레가 함께 줄어.",
+            "따라서 44와 46이 가장 알맞고 둘레는 2(44 + 46) = 180이야."
+          ],
+          "check": "넓이가 같은 22 × 92의 직사각형이 더 긴 둘레를 갖는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Bring the integer side lengths as close together as possible",
+          "steps": [
+            "The integer sides satisfy ab = 2024. With a ≤ b, we have a ≤ √2024 < 45. Since 44 × 46 = 2024, the largest possible smaller side is 44.",
+            "The identity (a + b)² = (b − a)² + 4 × 2024 shows that minimising the perimeter is equivalent to minimising the difference of the sides. Increasing a while keeping the area fixed decreases b and brings the sides closer.",
+            "The dimensions 44 and 46 give the least perimeter, 2(44 + 46) = 180."
+          ],
+          "check": "Why does the 22-by-92 rectangle have a larger perimeter despite the same area?"
+        },
+        "zh-Hans": {
+          "title": "让面积固定的两条整数边尽量接近",
+          "steps": [
+            "两边满足 ab = 2024。设 a ≤ b，则 a ≤ √2024 < 45。因为 44 × 46 = 2024，较短的一边最大可取44。",
+            "由 (a + b)² = (b − a)² + 4 × 2024 可知，边长的差越小，周长越小。面积一定时，a增大，b减小，所以两边更接近。",
+            "因此边长44、46使周长最小，为 2(44 + 46) = 180。"
+          ],
+          "check": "为什么22乘92的长方形面积相同，周长却更大？"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "A",
+      "result": "0",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/7",
+      "versions": {
+        "ko": {
+          "title": "가장 작은 거듭제곱을 공통인수로 묶기",
+          "steps": [
+            "세 항에서 공통인수 7²⁰²⁴를 묶으면 괄호 안에 1 + 7 + 7²가 남아.",
+            "1 + 7 + 49 = 57 = 3 × 19야. 전체 합은 19의 배수이므로 나머지는 0이야."
+          ],
+          "check": "지수를 각각 하나씩 크게 바꾸면 나머지가 어떻게 될까?"
+        },
+        "en": {
+          "title": "Factor out the smallest power",
+          "steps": [
+            "Each term is a multiple of the 2024th power of 7. Factoring it out leaves 1 + 7 + 7².",
+            "The remaining factor is 57 = 3 × 19. The original sum is divisible by 19, so its remainder is 0."
+          ],
+          "check": "What happens to the remainder if every exponent increases by one?"
+        },
+        "zh-Hans": {
+          "title": "提取三个幂的公因数",
+          "steps": [
+            "三个加数都含因数7的2024次幂。把这个公因数提出来，括号内剩下 1 + 7 + 7²。",
+            "括号内的和是57，等于 3 × 19。原来的和能被19整除，余数为0。"
+          ],
+          "check": "若三个指数都加1，余数会怎样变化？"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "D",
+      "result": "6",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/8",
+      "versions": {
+        "ko": {
+          "title": "약수를 쌍으로 묶어 일의 자리 구하기",
+          "steps": [
+            "42의 양의 약수는 1, 2, 3, 6, 7, 14, 21, 42야. 작은 수와 큰 수를 짝짓자.",
+            "1과 42, 2와 21, 3과 14, 6과 7을 곱하면 모두 42야. 약수 전체의 곱은 42⁴이야.",
+            "42⁴의 일의 자리는 2⁴ = 16의 일의 자리와 같으므로 6이야."
+          ],
+          "check": "제곱수의 약수를 이런 방식으로 짝지으면 어느 약수가 자기 자신과 짝이 될까?"
+        },
+        "en": {
+          "title": "Pair the divisors before finding the units digit",
+          "steps": [
+            "The positive divisors of 42 are 1, 2, 3, 6, 7, 14, 21 and 42. Pair small divisors with large ones.",
+            "The products 1 × 42, 2 × 21, 3 × 14 and 6 × 7 all equal 42. Thus the complete product is 42⁴.",
+            "The units digit is that of 2⁴ = 16, which is 6."
+          ],
+          "check": "Which divisor is paired with itself when the original number is a perfect square?"
+        },
+        "zh-Hans": {
+          "title": "把因数配对后求个位数字",
+          "steps": [
+            "42的正因数是1、2、3、6、7、14、21、42。把较小的因数与较大的因数配成对。",
+            "1 × 42、2 × 21、3 × 14、6 × 7 都等于42，因此所有因数的乘积等于42⁴。",
+            "它的个位数字与 2⁴ = 16 的个位相同，都是6。"
+          ],
+          "check": "若原数是完全平方数，哪个因数会与自己配对？"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "A",
+      "result": "−5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/9",
+      "versions": {
+        "ko": {
+          "title": "합을 제곱해 두 수씩 곱한 항을 모으기",
+          "steps": [
+            "세 수의 평균이 0이므로 a + b + c = 0이야. 세 제곱의 평균이 10이므로 a² + b² + c² = 30이야.",
+            "(a + b + c)²을 전개하면 0 = 30 + 2(ab + ac + bc)야. 그러므로 ab + ac + bc = −15이고 평균은 −15 ÷ 3 = −5야."
+          ],
+          "check": "제곱을 전개할 때 ab에 붙는 계수가 왜 2일까?"
+        },
+        "en": {
+          "title": "Square the sum to collect the pairwise products",
+          "steps": [
+            "The given means yield a + b + c = 0 and a² + b² + c² = 30.",
+            "Expanding the square of the sum gives 0 = 30 + 2(ab + ac + bc). Thus ab + ac + bc = −15, so their mean is −5."
+          ],
+          "check": "Why does the term ab appear with coefficient 2 in the expansion?"
+        },
+        "zh-Hans": {
+          "title": "展开和的平方，合并两两乘积",
+          "steps": [
+            "由两个平均数可得 a + b + c = 0，且 a² + b² + c² = 30。",
+            "展开 (a + b + c)²，得 0 = 30 + 2(ab + ac + bc)。所以 ab + ac + bc = −15，平均数为−5。"
+          ],
+          "check": "为什么展开后ab的系数是2？"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "A",
+      "result": "5 : 4",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/10",
+      "versions": {
+        "ko": {
+          "title": "닮음과 같은 높이로 평행사변형의 넓이 나누기",
+          "steps": [
+            "AE는 BC의 절반이야. 평행한 두 변과 F에서 만나는 두 직선의 각을 비교하면 △AFE와 △CFB는 닮았고 닮음비는 1 : 2야. △AFE의 넓이를 1로 놓으면 △CFB의 넓이는 4야.",
+            "닮음에서 FE와 FB의 길이 비는 1 : 2야. △AFE와 △AFB는 직선 EB를 기준으로 높이가 같으므로 △AFB의 넓이는 2야.",
+            "△ABE는 △ABD와 같은 높이에서 밑변 AE가 AD의 절반이므로 전체의 1/4이야. △ABE의 넓이 1 + 2 = 3에서 전체 넓이는 12야.",
+            "사각형 CDEF의 넓이는 12 − (1 + 2 + 4) = 5야. 따라서 △CFB와의 넓이 비는 5 : 4야."
+          ],
+          "check": "FE와 FB의 길이 비를 △AFE와 △AFB의 넓이 비로 그대로 쓸 수 있는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Use similarity and equal heights to split the parallelogram",
+          "steps": [
+            "Because AE is half of BC, angle–angle similarity gives triangles AFE and CFB a side ratio of 1 : 2. Give triangle AFE area 1, so triangle CFB has area 4.",
+            "The same similarity gives FE : FB = 1 : 2. Triangles AFE and AFB have the same height to line EB, so triangle AFB has area 2.",
+            "Triangle ABE has half the area of ABD because the bases AE and AD have ratio 1 : 2 and share a height. Since ABD is half the parallelogram, ABE is one quarter. Its area is 1 + 2 = 3, so the whole parallelogram has area 12.",
+            "Subtract 1, 2 and 4 to leave area 5 for CDEF. The ratio to CFB is 5 : 4."
+          ],
+          "check": "Why does the ratio FE : FB give the area ratio of AFE to AFB directly?"
+        },
+        "zh-Hans": {
+          "title": "利用相似和等高分割平行四边形",
+          "steps": [
+            "AE是BC的一半。利用平行线所成的角和F处的对顶角，可知三角形AFE与CFB相似，相似比为 1 : 2。若AFE的面积记为1，则CFB的面积为4。",
+            "由相似可得 FE : FB = 1 : 2。三角形AFE和AFB到直线EB的高相同，所以AFB的面积是2。",
+            "三角形ABE与ABD以AE和AD为底且等高，前者的面积是后者的一半。ABD占平行四边形的一半，所以ABE占整体的1/4。ABE的面积为 1 + 2 = 3，故整体面积为12。",
+            "减去1、2、4，得四边形CDEF面积为5，与CFB的面积比为 5 : 4。"
+          ],
+          "check": "为什么 FE : FB 就是三角形AFE与AFB的面积比？"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "C",
+      "result": "15",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/11",
+      "versions": {
+        "ko": {
+          "title": "직각과 같은 넓이를 식으로 나타내기",
+          "steps": [
+            "MX = a, ZA = b라 두자. △WXM과 △WAZ의 넓이가 같으므로 4a ÷ 2 = 8b ÷ 2야. 따라서 a = 2b야.",
+            "직각삼각형 WMA에서 WM² + MA² = WA²야. 직사각형의 가로·세로 차를 쓰면 4² + a² + (8 − a)² + (4 − b)² = 8² + b²이므로 a² − 8a − 4b + 16 = 0이야.",
+            "a = 2b를 대입하면 4(b − 1)(b − 4) = 0이야. b = 4면 A와 M이 모두 Y가 되어 각 WMA가 성립하지 않아. 따라서 b = 1, a = 2야.",
+            "바깥 세 삼각형의 넓이는 4, 4, 9야. 직사각형의 넓이 32에서 빼면 △WMA의 넓이는 15야."
+          ],
+          "check": "b = 4를 대입했을 때 M과 A가 어디에 놓이는지 그림에서 찾아봐."
+        },
+        "en": {
+          "title": "Translate the right angle and the equal areas into equations",
+          "steps": [
+            "Put MX = a and ZA = b. The equal areas of WXM and WAZ give 4a ÷ 2 = 8b ÷ 2, so a = 2b.",
+            "The right angle at M gives WM² + MA² = WA². Use the side differences in the rectangle to write 4² + a² + (8 − a)² + (4 − b)² = 8² + b². This simplifies to a² − 8a − 4b + 16 = 0.",
+            "Substituting a = 2b gives 4(b − 1)(b − 4) = 0. When b = 4, both A and M coincide with Y, so angle WMA is undefined. Thus b = 1 and a = 2.",
+            "The three outside triangles have areas 4, 4 and 9. Subtract them from the rectangle’s area 32 to obtain 15."
+          ],
+          "check": "On the diagram, what happens to A and M when b = 4?"
+        },
+        "zh-Hans": {
+          "title": "把直角和等面积条件写成等式",
+          "steps": [
+            "设 MX = a，ZA = b。三角形WXM与WAZ面积相等，所以 4a ÷ 2 = 8b ÷ 2，得 a = 2b。",
+            "在直角三角形WMA中，WM² + MA² = WA²。用长方形的横向和纵向距离表示各边，得到 4² + a² + (8 − a)² + (4 − b)² = 8² + b²，化简为 a² − 8a − 4b + 16 = 0。",
+            "代入 a = 2b，得到 4(b − 1)(b − 4) = 0。当 b = 4，A、M都与Y重合，∠WMA没有定义，所以 b = 1，a = 2。",
+            "外围三个三角形的面积是4、4、9。从长方形面积32减去这三个面积，得到15。"
+          ],
+          "check": "在图中指出 b = 4 时A和M的位置。"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "A",
+      "result": "9",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/12",
+      "versions": {
+        "ko": {
+          "title": "학생이 사용하는 언어를 같은 크기의 집합으로 세기",
+          "steps": [
+            "언어가 n개이고 학생마다 r개를 사용하면 각 학생을 크기가 r인 언어 집합으로 나타낼 수 있어. 두 학생의 집합은 서로 달라야 하고, 크기가 같은 두 집합이 다르면 각각에만 들어 있는 언어가 있어.",
+            "n개 중 r개를 고르는 경우는 r이 n의 절반에 가까울수록 많아. 실제로 r개와 r + 1개를 고르는 경우의 수의 비는 뒤가 앞의 (n − r) ÷ (r + 1)배야.",
+            "8개 언어로 가장 많은 선택은 4개를 고르는 70가지야. 9개 언어에서 4개를 고르면 126가지라서 100명에게 서로 다른 집합을 줄 수 있어. 따라서 최소는 9개야."
+          ],
+          "check": "서로 다른 두 집합의 크기가 같을 때 한 집합이 다른 집합에 완전히 포함될 수 있을까?"
+        },
+        "en": {
+          "title": "Count equal-sized sets of languages",
+          "steps": [
+            "If there are n languages and each student speaks r of them, identify the student by a set of r languages. Those sets must be distinct. Two distinct sets of the same size each have at least one element absent from the other.",
+            "The number of choices is greatest when r is near half of n. As r increases by one, the count is multiplied by (n − r) ÷ (r + 1), which first exceeds and then falls below 1.",
+            "With eight languages the largest count is 70 sets of size four. Nine languages give 126 sets of size four, so 100 students can use distinct sets. The minimum is nine."
+          ],
+          "check": "Can one of two distinct equally sized sets be contained in the other?"
+        },
+        "zh-Hans": {
+          "title": "把每位学生所说的语言看成等大的集合",
+          "steps": [
+            "设共有n种语言，每人会r种，把每位学生表示成一个大小为r的语言集合。集合不能相同，且不同的等大集合各自至少有一项不在对方集合中。",
+            "从n种语言中选r种，当r最接近n的一半时选法最多。由选r种增加到选 r + 1 种，选法数乘以 (n − r) ÷ (r + 1)，这个比值先大于1，后小于1。",
+            "8种语言最有利时是选4种，也只有70个集合。9种语言中选4种有126个集合，可给100人各一个不同的集合。因此最少需要9种语言。"
+          ],
+          "check": "两个大小相同而又不同的集合，能否一个包含在另一个里面？"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "B",
+      "result": "595",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/13",
+      "versions": {
+        "ko": {
+          "title": "근호 안에서 같은 제곱 없는 인수 찾기",
+          "steps": [
+            "양변을 제곱하면 x + y + 2√(xy) = 1183이므로 √(xy)는 유리수야. xy가 정수이므로 xy는 완전제곱수야. 따라서 x와 y에서 제곱인 인수를 모두 꺼내고 남는 제곱 없는 인수는 같아.",
+            "1183 = 7 × 13²이므로 공통 인수는 7이야. x = 7a², y = 7b²인 양의 정수 a, b를 쓰면 a + b = 13이야.",
+            "합이 일정하면 a² + b²는 두 수가 가장 가까울 때 작아져. a와 b를 6과 7로 고르면 x + y = 7(36 + 49) = 595야."
+          ],
+          "check": "a + b가 13으로 고정되어 있을 때 (a − b)²을 작게 하면 왜 a² + b²도 작아질까?"
+        },
+        "en": {
+          "title": "Find the common square-free factor",
+          "steps": [
+            "Squaring gives x + y + 2√(xy) = 1183, so √(xy) is rational. Since xy is an integer, it is a perfect square. Thus x and y have the same square-free part.",
+            "As 1183 = 7 × 13², that part must be 7. Write x = 7a² and y = 7b² with positive integers a, b. Then a + b = 13.",
+            "For a fixed sum, a² + b² is least when the two integers are closest. Use 6 and 7 to get x + y = 7(36 + 49) = 595."
+          ],
+          "check": "Why does minimising (a − b)² also minimise a² + b² when a + b is fixed?"
+        },
+        "zh-Hans": {
+          "title": "找出相同的无平方因数部分",
+          "steps": [
+            "两边平方得 x + y + 2√(xy) = 1183，因此 √(xy) 是有理数。因为xy是整数，它必为完全平方数，所以x与y去除平方因数后剩下的部分相同。",
+            "1183 = 7 × 13²，故这个共同部分为7。设 x = 7a²，y = 7b²，其中a、b是正整数，得到 a + b = 13。",
+            "两数之和固定时，两数最接近就能使平方和最小。取6、7，得 x + y = 7(36 + 49) = 595。"
+          ],
+          "check": "当 a + b 固定时，为什么 (a − b)² 越小，a² + b² 也越小？"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "B",
+      "result": "71",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/14",
+      "versions": {
+        "ko": {
+          "title": "마름모 모양 표적판과 원환의 넓이 비교하기",
+          "steps": [
+            "|x| + |y| ≤ 8인 영역은 대각선 길이가 둘 다 16인 정사각형이야. 넓이는 16 × 16 ÷ 2 = 128이야.",
+            "표적 조건에서 제곱을 풀면 18 ≤ x² + y² ≤ 32야. 바깥 원의 반지름은 √32이고, 이는 원점에서 정사각형의 변 x + y = 8까지의 거리 8 ÷ √2와 같아. 따라서 원환 전체가 표적판 안에 있어.",
+            "원환의 넓이는 32π − 18π = 14π야. 두 넓이의 비는 14π ÷ 128 = (7/64)π이고, 7 + 64 = 71이야."
+          ],
+          "check": "바깥 원이 정사각형의 네 변에 닿는 점의 좌표를 찾아봐."
+        },
+        "en": {
+          "title": "Compare the area of the ring with the square board",
+          "steps": [
+            "The region |x| + |y| ≤ 8 is a square with both diagonals of length 16. Its area is 16 × 16 ÷ 2 = 128.",
+            "Taking square roots in the target condition gives 18 ≤ x² + y² ≤ 32. The outer radius √32 equals the distance from the origin to x + y = 8, namely 8 ÷ √2. So the entire ring lies on the board.",
+            "The ring area is 32π − 18π = 14π. The probability is (7/64)π, and 7 + 64 = 71."
+          ],
+          "check": "What are the four tangency points of the outer circle on the board?"
+        },
+        "zh-Hans": {
+          "title": "比较圆环与正方形靶盘的面积",
+          "steps": [
+            "区域 |x| + |y| ≤ 8 是一个正方形，两条对角线长都是16，因此面积为 16 × 16 ÷ 2 = 128。",
+            "由目标条件开平方，得 18 ≤ x² + y² ≤ 32。外圆半径为√32，恰等于原点到边 x + y = 8 的距离 8 ÷ √2。因此整个圆环都在靶盘内。",
+            "圆环面积为 32π − 18π = 14π。面积比为 (7/64)π，所以 7 + 64 = 71。"
+          ],
+          "check": "外圆与正方形四条边相切的点分别在哪里？"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "C",
+      "result": "3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/15",
+      "versions": {
+        "ko": {
+          "title": "중앙값마다 범위와 합을 맞추어 세 수 찾기",
+          "steps": [
+            "고정된 여섯 수에 세 수만 더하므로 중앙값은 2.2와 6.2 사이에 있어. 가능한 정수 중앙값은 3, 4, 5, 6이야. 고정된 1과 7이 있으므로 범위가 7이려면 x, y, z는 모두 0 이상 8 이하여야 해.",
+            "고정된 수의 합은 24.8이야. 세 수 중 하나는 중앙값이므로 전체 합은 27.8 이상 46.8 이하야. 전체 합은 9의 배수여야 하므로 36이나 45이고, x + y + z는 11.2나 20.2야.",
+            "중앙값이 3이면 z = 3이고 세 수의 합은 최대 9라서 불가능해. 중앙값이 4나 5이면 각각 그보다 작은 고정 값이 세 개씩이므로 y가 중앙값이야. 이때 세 수의 합은 최대 18이라 11.2만 가능해.",
+            "y = 4일 때 x + z = 7.2야. x = 0이면 z가 7보다 크고 z = 8이면 x가 음수가 돼. 따라서 범위를 7로 만드는 양끝은 x와 z 자체이고, z − x = 7에서 (0.1, 4, 7.1)을 얻어. y = 5이면 x + z = 6.2라 최대값이 7이므로 x = 0이 필요해. 이 경우는 (0, 5, 6.2)야.",
+            "중앙값이 6이면 그보다 작은 고정 값이 네 개이므로 x = 6이야. 세 수의 합은 적어도 18이므로 20.2가 필요해. 최솟값이 1이라 z = 8이고 y = 6.2야. 이 경우 (6, 6.2, 8)까지 모두 세 가지야."
+          ],
+          "check": "중앙값이 4와 6일 때 x, y, z 중 서로 다른 위치에 오는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Use each possible median to combine the range and sum",
+          "steps": [
+            "With six fixed entries and only three added entries, the median lies between 2.2 and 6.2. Its possible integer values are 3, 4, 5 and 6. Since 1 and 7 are in the list, range 7 forces x, y and z to lie in [0, 8].",
+            "The fixed entries total 24.8. One of the other entries is the median, so the full sum is between 27.8 and 46.8. An integer mean requires a multiple of 9, giving sums 36 or 45. Hence x + y + z is 11.2 or 20.2.",
+            "If the median is 3, then z = 3 and the three entries total at most 9, which fails. For median 4 or 5, three fixed entries are smaller, so y is the median. Now x + y + z is at most 18, so it must be 11.2.",
+            "For y = 4 we get x + z = 7.2. The endpoints cannot be 0 and 7 because x = 0 would give z = 7.2. Nor can they be 1 and 8 because z = 8 would give x < 0. Thus z − x = 7, yielding (0.1, 4, 7.1). For y = 5, x + z = 6.2 makes 7 the maximum, so x = 0 and the triple is (0, 5, 6.2).",
+            "For median 6, four fixed entries are smaller, so x = 6. The three entries total at least 18, forcing 20.2. The minimum is 1, so z = 8 and y = 6.2. Including (6, 6.2, 8), there are three triples."
+          ],
+          "check": "Why is the median y in the case 4 but x in the case 6?"
+        },
+        "zh-Hans": {
+          "title": "按可能的中位数分别利用极差与总和",
+          "steps": [
+            "已有六个固定数，只加入三个数，因此中位数在2.2与6.2之间，可能的整数为3、4、5、6。因为数列含1和7，极差为7，所以x、y、z均在[0, 8]内。",
+            "固定数的和为24.8。加入的三个数中有一个是中位数，因此总和在27.8与46.8之间。平均数为整数，总和必为9的倍数，只能是36或45，所以 x + y + z 为11.2或20.2。",
+            "若中位数为3，则 z = 3，三个数的和最多为9，不合条件。若中位数为4或5，则各有三个固定数比它小，所以中位数是y。这时三个数的和至多为18，只能等于11.2。",
+            "y = 4时，x + z = 7.2。若 x = 0 则 z = 7.2，极差大于7；若 z = 8 则 x < 0，也不可能。因此 z − x = 7，得到 (0.1, 4, 7.1)。y = 5时，x + z = 6.2，所以最大值是7，最小值必为0，得到 (0, 5, 6.2)。",
+            "若中位数为6，则四个固定数比它小，因此 x = 6。三个数的和至少为18，只能是20.2。最小值为1，所以 z = 8、y = 6.2。连同 (6, 6.2, 8)，共有三组。"
+          ],
+          "check": "中位数为4和6时，为什么分别对应y与x？"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "A",
+      "result": "1010",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/16",
+      "versions": {
+        "ko": {
+          "title": "한 번에 없앨 수 있는 짝수의 개수로 횟수 제한하기",
+          "steps": [
+            "처음 짝수는 1012개야. 한 번에 짝수를 네 개 고르면 결과도 짝수라서 짝수는 최대 세 개만 줄어. 짝수를 세 개 이하 고른 경우에도 그보다 많이 줄일 수 없어.",
+            "1012를 없애려면 최소 338번이 필요해. 한 번에 수의 개수가 세 개씩 줄므로 마지막 수의 개수는 최대 2024 − 3 × 338 = 1010이야.",
+            "짝수 1012개 중 1011개를 셋씩 묶고 각 묶음에 홀수를 하나씩 넣어 더하면 337개의 홀수가 돼. 마지막 짝수 하나는 남은 홀수 세 개와 더해 홀수 하나로 바꿀 수 있어. 따라서 338번에 1010개를 남길 수 있어."
+          ],
+          "check": "네 수를 고를 때 짝수 세 개와 홀수 한 개를 곱하면 왜 짝수 제거에 덜 도움이 될까?"
+        },
+        "en": {
+          "title": "Bound how many even entries one operation can remove",
+          "steps": [
+            "There are 1012 even entries. Choosing four evens produces one even whether you add or multiply, so at most three evens disappear. Selecting at most three even entries cannot do better.",
+            "Removing all evens requires at least 338 operations. Each operation reduces the total count by three, so at most 2024 − 3 × 338 = 1010 entries remain.",
+            "Split 1011 evens into groups of three, and add one odd to each group. The 337 sums are odd. Add the last even to three unused odds for the final operation. This leaves 1010 odd entries."
+          ],
+          "check": "If you multiply three evens and one odd, why do fewer even entries disappear?"
+        },
+        "zh-Hans": {
+          "title": "用每次最多消去的偶数个数限制操作次数",
+          "steps": [
+            "起初有1012个偶数。若选出四个偶数，相加或相乘都得到一个偶数，偶数最多净减少三个。若选出的偶数少于四个，也不可能净减少更多。",
+            "消去全部偶数至少需338次操作。每次使总数减少三个，所以最后最多剩 2024 − 3 × 338 = 1010 个数。",
+            "把1011个偶数每三个分一组，每组加一个奇数求和，337次都得到奇数。把最后一个偶数与三个尚未用过的奇数相加。这样恰好338次，留下1010个奇数。"
+          ],
+          "check": "三个偶数和一个奇数相乘时，为什么消去的偶数较少？"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "D",
+      "result": "431",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/17",
+      "versions": {
+        "ko": {
+          "title": "공동 순위의 달팽이들을 한 묶음으로 세기",
+          "steps": [
+            "공동 순위가 없다면 5마리를 한 줄로 세우는 5! = 120가지가 있어.",
+            "k마리가 공동 순위라면 먼저 그 k마리를 고르고 한 묶음으로 생각해. 나머지 5 − k마리까지 합쳐 6 − k개의 순서를 정하면 결과가 하나로 정해져.",
+            "k = 2, 3, 4, 5일 때 각각 10 × 24 = 240, 10 × 6 = 60, 5 × 2 = 10, 1가지야. 모두 합하면 120 + 240 + 60 + 10 + 1 = 431이야."
+          ],
+          "check": "공동 순위인 묶음 안의 순서를 따로 곱하지 않는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Treat the snails that tie as one block",
+          "steps": [
+            "With no tie, there are 5! = 120 finishing orders.",
+            "For a tie of k snails, choose those k and treat them as one block. Ordering that block and the remaining 5 − k snails uniquely determines the result.",
+            "For k = 2, 3, 4 and 5 the counts are 10 × 24 = 240, 10 × 6 = 60, 5 × 2 = 10 and 1. Add the no-tie case to get 431."
+          ],
+          "check": "Why is there no additional factor for ordering snails within the tied block?"
+        },
+        "zh-Hans": {
+          "title": "把并列的蜗牛看作一个整体",
+          "steps": [
+            "没有并列时，有 5! = 120 种完赛顺序。",
+            "若有k只并列，先选出这k只，再合成一组。这组与其余 5 − k 只共形成 6 − k 个单位，排定它们的顺序后，比赛结果便确定。",
+            "k为2、3、4、5时，分别有 10 × 24 = 240、10 × 6 = 60、5 × 2 = 10、1 种。加上没有并列的情况，共431种。"
+          ],
+          "check": "为什么不用再考虑并列组内的顺序？"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "B",
+      "result": "2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/18",
+      "versions": {
+        "ko": {
+          "title": "5의 배수인지에 따라 백제곱의 나머지 구하기",
+          "steps": [
+            "정수 n이 5의 배수라면 n¹⁰⁰은 125의 배수라서 나머지가 0이야. 5의 배수가 아니면 n²을 5로 나눈 나머지는 1 또는 4이므로 n²을 5k + 1 또는 5k − 1로 쓸 수 있어.",
+            "n¹⁰⁰ = (n²)⁵⁰을 이항전개하자. 5k가 한 번 나오는 항에는 50 × 5가, 두 번 나오는 항에는 1225 × 25가 인수로 들어 있어. 두 값은 모두 125의 배수야. 5k가 세 번 이상 나오는 항도 125의 배수야.",
+            "5k가 없는 항은 1이나 −1의 50제곱이라 1이야. 0과 1은 각각 n = 0, n = 1에서 나오므로 가능한 나머지는 두 가지야."
+          ],
+          "check": "5k가 두 번 나오는 항에서 필요한 세 번째 5는 어디에서 나올까?"
+        },
+        "en": {
+          "title": "Split the hundredth powers by divisibility by 5",
+          "steps": [
+            "If n is a multiple of 5, then n¹⁰⁰ has remainder 0 modulo 125. Otherwise n² has residue 1 or 4 modulo 5, so write it as 5k + 1 or 5k − 1.",
+            "Expand (n²)⁵⁰. The terms using 5k once and twice contain factors 50 × 5 and 1225 × 25 respectively, both divisible by 125. All terms with three or more factors 5k are divisible by 125 as well.",
+            "The constant term of the expansion is 1 because the exponent 50 is even. Both residues occur, at n = 0 and n = 1, so there are exactly two."
+          ],
+          "check": "Where does the third factor of 5 come from in the term containing (5k)²?"
+        },
+        "zh-Hans": {
+          "title": "按是否为5的倍数求一百次幂的余数",
+          "steps": [
+            "若n是5的倍数，n¹⁰⁰能被125整除，余数为0。否则n²除以5余1或4，可以写成 5k + 1 或 5k − 1。",
+            "用二项式定理展开 (n²)⁵⁰。只含一个5k的项有因数 50 × 5，含两个5k的项有因数 1225 × 25，两者都是125的倍数。含至少三个5k的项也都能被125整除。",
+            "不含5k的项是1或−1的50次幂，等于1。取 n = 0 和 n = 1 就能分别得到两个余数，因此共有两种。"
+          ],
+          "check": "含 (5k)² 的项中，第三个因数5来自哪里？"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "C",
+      "result": "6",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/19",
+      "versions": {
+        "ko": {
+          "title": "기울기에 따라 직선 위 격자점의 개수 판단하기",
+          "steps": [
+            "수평선 y = b는 b가 정수면 격자점이 무한히 많고, 정수가 아니면 하나도 없어. 이 행에서 가능한 칸은 두 개야.",
+            "0이 아닌 유리수 기울기를 p/q라 하자. 격자점 하나를 지나면 x에 q, y에 p를 더할 때마다 새 격자점이 생겨. 따라서 무한히 많은 경우가 가능하고, y = x + 1/2처럼 하나도 없는 경우도 가능해.",
+            "무리수 기울기의 직선에 격자점 두 개가 있다면 두 점의 좌표 차를 나눈 기울기가 유리수여야 하므로 모순이야. y = √2x는 격자점 하나를, y = √2x + 1/2는 격자점을 하나도 지나지 않는 예야.",
+            "세 행에서 각각 두 칸이 가능하므로 전체에서 가능한 칸은 6개야."
+          ],
+          "check": "유리수 기울기의 직선이 격자점을 정확히 두 개만 지날 수 없는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Use the slope to decide how many lattice points are possible",
+          "steps": [
+            "For the horizontal line y = b, an integer b gives infinitely many lattice points and any other b gives none. That makes two possible entries.",
+            "For a nonzero rational slope p/q, any lattice point generates infinitely many more by adding q to x and p to y. None is also possible, as in y = x + 1/2.",
+            "A line with irrational slope cannot contain two lattice points, because the ratio of their coordinate differences would be rational. The line y = √2x has one lattice point, and y = √2x + 1/2 has none.",
+            "There are two possible entries in each of the three rows, for a total of six."
+          ],
+          "check": "Why can a line of rational slope never have exactly two lattice points?"
+        },
+        "zh-Hans": {
+          "title": "按斜率判断直线上的格点数",
+          "steps": [
+            "水平线 y = b 中，若b是整数，则有无数个格点；若b不是整数，就没有格点。这一行有两项可能。",
+            "若斜率为非零有理数 p/q，且直线经过一个格点，则横坐标每加q、纵坐标每加p，就得到另一个格点。因此可能有无数个格点，也可能一个都没有，例如 y = x + 1/2。",
+            "斜率为无理数的直线不能经过两个格点，否则纵横坐标差的比是有理数。y = √2x 恰有一个格点，而 y = √2x + 1/2 没有格点。",
+            "三行各有两项可能，因此共有六项。"
+          ],
+          "check": "斜率为有理数的直线，为什么不可能恰好经过两个格点？"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "A",
+      "result": "60",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/20",
+      "versions": {
+        "ko": {
+          "title": "왼쪽 신발과 오른쪽 신발이 맞닿는 곳부터 세기",
+          "steps": [
+            "왼쪽 신발을 L, 오른쪽 신발을 R로 적자. LRL이나 RLR이 있으면 가운데 신발이 양옆 두 신발과 모두 같은 짝이어야 하므로 불가능해. 맨 앞뒤를 제외한 같은 글자의 묶음은 길이가 적어도 2여야 해.",
+            "L로 시작하면 글자가 한 번 바뀌는 배열은 LLLRRR이야. 두 번 바뀌면 LRRRLL, LLRRRL이고, 세 번 바뀌면 LRRLLR이야. R로 시작하는 배열은 L과 R을 바꾼 네 가지야.",
+            "글자가 바뀌는 곳에는 같은 짝의 신발이 와야 해. 한 번 바뀌는 배열에는 짝 하나를 셋 중 골라 놓고 나머지 L 두 개와 R 두 개를 각각 배열해서 12가지가 돼. 두 번이나 세 번 바뀌면 맞닿는 짝의 순서를 정할 때 각각 6가지이고 나머지는 자동으로 정해져.",
+            "전체는 2 × 12 + 4 × 6 + 2 × 6 = 60가지야."
+          ],
+          "check": "가운데에 L 하나만 있고 양옆이 R인 배열에서 왜 두 R이 모두 같은 짝일 수 없을까?"
+        },
+        "en": {
+          "title": "Count the boundaries between left and right shoes",
+          "steps": [
+            "Write L for a left shoe and R for a right shoe. A pattern LRL or RLR cannot occur: the middle shoe would have to match two neighbours. Every interior run of equal letters must therefore have length at least two.",
+            "Starting with L, the patterns with one, two and three changes are LLLRRR; LRRRLL and LLRRRL; and LRRLLR, respectively. Swapping L and R gives the four starting with R.",
+            "Every change requires a matched pair. For one change, choose its pair in three ways and permute each of the remaining two left and two right shoes, giving 12. For two or three changes there are six ways to assign different pairs to the boundaries, and any remaining shoes are then fixed.",
+            "The total is 2 × 12 + 4 × 6 + 2 × 6 = 60."
+          ],
+          "check": "In an RLR pattern, why can the two right shoes not both match the left shoe?"
+        },
+        "zh-Hans": {
+          "title": "先数左右鞋相接的位置",
+          "steps": [
+            "用L表示左鞋、R表示右鞋。不能出现LRL或RLR，因为中间的一只鞋得与两侧的鞋都配成一双。因此除了最前和最后的连续同类鞋外，中间每一组至少有两只。",
+            "以L开头时，变换一次的排列是LLLRRR，变换两次的是LRRRLL和LLRRRL，变换三次的是LRRLLR。把L和R互换，又有四种以R开头的排列。",
+            "每次变换处必须是一双鞋。只变换一次时，先从三双鞋中选出这一双，再分别排列余下的两只左鞋与两只右鞋，共12种。变换两次或三次时，为相接位置分配不同的鞋对，各有6种分法，其余鞋的位置随之确定。",
+            "因此总数为 2 × 12 + 4 × 6 + 2 × 6 = 60。"
+          ],
+          "check": "为什么在RLR中，两只右鞋不可能都与中间的左鞋配成一双？"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "C",
+      "result": "10/9",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/21",
+      "versions": {
+        "ko": {
+          "title": "바닥에 닿는 원들의 중심 사이 가로 거리 구하기",
+          "steps": [
+            "반지름이 R과 r인 두 원이 같은 바닥 위에서 바깥으로 접하면 중심 사이 거리는 R + r, 높이 차는 |R − r|이야. 피타고라스 정리로 가로 거리는 √((R + r)² − (R − r)²) = 2√(Rr)이야.",
+            "반지름 1과 1/4인 두 원의 중심은 가로로 1만큼 떨어져 있어. 가로좌표를 각각 0과 1로 두면 세 번째 원의 중심은 첫째에서 2√r, 둘째에서 √r만큼 가로로 떨어져야 해.",
+            "두 원 사이에 끼는 경우에는 가로 거리의 합이 1이어서 3√r = 1, r = 1/9이야. 바깥에 있는 경우에는 두 가로 거리의 차가 1이므로 √r = 1, r = 1이야. 큰 원의 왼쪽에서는 더 먼 중심이 작은 원의 중심이어야 하는데 √r < 2√r라 불가능해.",
+            "따라서 가능한 반지름의 합은 1 + 1/9 = 10/9야."
+          ],
+          "check": "세 번째 원이 두 중심 사이에 있으면 왜 두 가로 거리를 더할까?"
+        },
+        "en": {
+          "title": "Find the horizontal distance between centres of tangent circles",
+          "steps": [
+            "For two externally tangent circles on the same floor with radii R and r, their centres are R + r apart and their heights differ by |R − r|. The horizontal separation is √((R + r)² − (R − r)²) = 2√(Rr).",
+            "The given circles of radius 1 and 1/4 have horizontal centre coordinates 0 and 1. The third centre must be 2√r from the first and √r from the second horizontally.",
+            "Between the given centres, the two distances add to 1, so 3√r = 1 and r = 1/9. Outside the centres, the distances differ by 1, so √r = 1 and r = 1. Only the right side works, since the third centre must be farther from the larger circle’s centre.",
+            "The sum of the possible radii is 1 + 1/9 = 10/9."
+          ],
+          "check": "Why do the two horizontal distances add when the third centre lies between the first two?"
+        },
+        "zh-Hans": {
+          "title": "求与同一地面相切的圆心之间的水平距离",
+          "steps": [
+            "半径为R和r的两圆在同一地面上外切时，圆心距离为 R + r，高度差为 |R − r|。由勾股定理，圆心的水平距离为 √((R + r)² − (R − r)²) = 2√(Rr)。",
+            "半径1和1/4的两圆圆心水平距离为1。设它们的横坐标分别为0和1，第三个圆心到它们的水平距离分别为2√r和√r。",
+            "若第三个圆心在中间，两段距离相加得1，所以 3√r = 1，r = 1/9。若在外侧，两段距离相差1，于是 √r = 1，r = 1。第三个圆心离大圆圆心更远，因此只能位于右侧。",
+            "两种半径之和为 1 + 1/9 = 10/9。"
+          ],
+          "check": "第三个圆心位于两圆之间时，为什么要把两个水平距离相加？"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "A",
+      "result": "5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/22",
+      "versions": {
+        "ko": {
+          "title": "위원회를 나누고 역할을 배정한 뒤 3의 지수 세기",
+          "steps": [
+            "16명을 순서대로 놓아 네 명씩 묶으면 16!가지에서 시작해. 위원회 안 네 사람의 순서 네 번과 위원회 네 개의 순서 한 번을 나누면 묶는 방법은 16! ÷ (4!)⁵이야.",
+            "각 위원회마다 위원장을 고르는 4가지와 남은 사람 중 서기를 고르는 3가지가 있으므로 전체 배정 수는 16! × 4⁴ × 3⁴ ÷ (4!)⁵이야.",
+            "16!에는 3의 배수가 다섯 개 있고, 그중 9는 3을 하나 더 포함해 3이 여섯 번 들어가. 분자에는 3⁴도 있으므로 총 열 번이고, 분모에는 4!마다 한 번씩 다섯 번 들어가. 따라서 r = 10 − 5 = 5야."
+          ],
+          "check": "위원회마다 위원장과 서기를 바꿔 맡으면 왜 다른 배정으로 세어야 할까?"
+        },
+        "en": {
+          "title": "Form committees, assign roles, and count powers of 3",
+          "steps": [
+            "Start with 16! ordered lists, each split into four groups of four. Divide by 4! for the order within each of four groups and once more for the order of the committees. This gives 16! ÷ (4!)⁵ committees.",
+            "Each committee offers four choices for chair and three for secretary after that. The number of assignments is 16! × 4⁴ × 3⁴ ÷ (4!)⁵.",
+            "In 16!, the five multiples of 3 supply one factor of 3 each, and 9 supplies one extra. The factor 3⁴ adds four, so the numerator has ten factors of 3. Each 4! supplies one in the denominator, cancelling five. Thus r = 5."
+          ],
+          "check": "Why does exchanging the chair and secretary within one committee count as a different assignment?"
+        },
+        "zh-Hans": {
+          "title": "先分组并选职务，再数因数3",
+          "steps": [
+            "将16人排成一列，每4人一组，先有16!种排列。每组内的次序各除以4!，四组之间的次序再除以4!，得到 16! ÷ (4!)⁵ 种分组。",
+            "每组有4种主席选法，再从其余三人中选秘书。因此所有分配共有 16! × 4⁴ × 3⁴ ÷ (4!)⁵ 种。",
+            "16!中有五个3的倍数，其中9还多提供一个3，因此共有六个因数3。再乘3⁴，分子有十个因数3；分母五个4!各含一个，约掉五个。因此 r = 5。"
+          ],
+          "check": "同一组内若交换主席和秘书，为何算作两种任命方式？"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "B",
+      "result": "319",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/23",
+      "versions": {
+        "ko": {
+          "title": "피보나치 수를 차례로 구해 각 비 계산하기",
+          "steps": [
+            "앞의 두 항 1, 1부터 이웃한 두 항을 더해 20번째 항까지 구해. 예를 들어 F₄ = 3, F₈ = 21, F₁₂ = 144, F₁₆ = 987, F₂₀ = 6765야.",
+            "주어진 분수 열 개는 차례로 1/1, 3/1, 8/2, 21/3, 55/5, 144/8, 377/13, 987/21, 2584/34, 6765/55야.",
+            "각각 나누면 1, 3, 4, 7, 11, 18, 29, 47, 76, 123이야. 이 값을 더하면 319야."
+          ],
+          "check": "첫 다섯 분수의 값을 보면 어떤 규칙이 나타날까?"
+        },
+        "en": {
+          "title": "Build the Fibonacci terms and evaluate the ten ratios",
+          "steps": [
+            "Starting with 1 and 1, add consecutive terms up to the twentieth. For example, F₄ = 3, F₈ = 21, F₁₂ = 144, F₁₆ = 987, and F₂₀ = 6765.",
+            "The successive fractions are 1/1, 3/1, 8/2, 21/3, 55/5, 144/8, 377/13, 987/21, 2584/34, and 6765/55.",
+            "The quotients are 1, 3, 4, 7, 11, 18, 29, 47, 76, and 123. Their sum is 319."
+          ],
+          "check": "What pattern do the first five quotients suggest?"
+        },
+        "zh-Hans": {
+          "title": "逐项算出斐波那契数，再求十个分数",
+          "steps": [
+            "从1、1开始，每次把相邻两项相加，算到第20项。例如 F₄ = 3、F₈ = 21、F₁₂ = 144、F₁₆ = 987、F₂₀ = 6765。",
+            "十个分数依次为1/1、3/1、8/2、21/3、55/5、144/8、377/13、987/21、2584/34、6765/55。",
+            "相除得1、3、4、7、11、18、29、47、76、123。它们的和是319。"
+          ],
+          "check": "前五个商呈现什么规律？"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "E",
+      "result": "4",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/24",
+      "versions": {
+        "ko": {
+          "title": "곱한 뒤 8로 나눈 나머지 살펴보기",
+          "steps": [
+            "분모를 모두 8로 맞추면 Q(m) = 8P(m) = 4m + 2m² + m⁴ + m⁸이야. P(m)이 정수인지 확인하려면 Q(m)이 8의 배수인지만 보면 돼.",
+            "m이 짝수이면 각 항이 8의 배수야. m이 홀수이면 연속한 두 짝수 m − 1과 m + 1 중 하나가 4의 배수이므로 m² − 1은 8의 배수야. 따라서 m², m⁴, m⁸은 모두 8로 나눈 나머지가 1이고, 4m의 나머지는 4야.",
+            "홀수일 때 Q(m)의 나머지도 4 + 2 + 1 + 1 = 8에서 0이야. 모든 정수 m에서 성립하므로 주어진 네 값은 모두 정수야."
+          ],
+          "check": "홀수의 제곱이 8로 나누어 1이 남는다는 사실을 (m − 1)(m + 1)로 설명해 봐."
+        },
+        "en": {
+          "title": "Clear the denominators and work modulo 8",
+          "steps": [
+            "Define Q(m) = 8P(m) = 4m + 2m² + m⁴ + m⁸. The value P(m) is an integer exactly when Q(m) is divisible by 8.",
+            "If m is even, every term of Q(m) is divisible by 8. If m is odd, the consecutive even numbers m − 1 and m + 1 include one multiple of 4, so m² − 1 is divisible by 8. Thus m², m⁴ and m⁸ all have residue 1, and 4m has residue 4.",
+            "For odd m the residues add to 4 + 2 + 1 + 1 = 8, giving remainder 0 again. Therefore all four values given are integers."
+          ],
+          "check": "Use (m − 1)(m + 1) to explain why odd squares have residue 1 modulo 8."
+        },
+        "zh-Hans": {
+          "title": "通分后检查除以8的余数",
+          "steps": [
+            "令 Q(m) = 8P(m) = 4m + 2m² + m⁴ + m⁸。P(m)为整数，当且仅当Q(m)能被8整除。",
+            "m为偶数时，每一项都能被8整除。m为奇数时，m − 1 和 m + 1 是相邻的两个偶数，其中一个是4的倍数，所以 m² − 1 能被8整除。因此m²、m⁴、m⁸的余数都是1，4m的余数是4。",
+            "奇数情形的余数之和为 4 + 2 + 1 + 1 = 8，仍然余0。因此给出的四个函数值都是整数。"
+          ],
+          "check": "用 (m − 1)(m + 1) 解释为什么奇数平方除以8余1。"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "E",
+      "result": "92",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2024B/problem/25",
+      "versions": {
+        "ko": {
+          "title": "벽돌의 방향을 바꾸기 전후의 길이 비교하기",
+          "steps": [
+            "직육면체 벽돌의 세 변을 작거나 같은 순서로 a, b, c라 두자. 처음 큰 직육면체의 길이는 3a, 3b, 3c이고 재배치 뒤에는 3a + 1, 3b + 1, 3c + 1이야.",
+            "2a는 새 직육면체의 가장 짧은 변 3a + 1보다도 작으므로 a인 방향을 일곱 번 써야 해. 그다음 2b는 3b + 1보다 작아 가장 짧은 길이에만 대응할 수 있어. 마찬가지로 2c가 가운데 길이, 7a가 가장 긴 길이가 돼.",
+            "따라서 3a + 1 = 2b, 3b + 1 = 2c, 3c + 1 = 7a야. 앞 두 식에서 a = (2b − 1)/3, c = (3b + 1)/2를 얻어 셋째 식에 대입하면 27b + 15 = 28b − 14야.",
+            "b = 29이므로 a = 19, c = 44야. 세 수는 두 수씩 서로소이고 세 방향의 조건을 만족해. 합은 92야."
+          ],
+          "check": "왜 2a는 재배치 뒤의 어느 변에도 대응할 수 없을까?"
+        },
+        "en": {
+          "title": "Match the dimensions before and after rotating the bricks",
+          "steps": [
+            "Order the dimensions of one brick as a ≤ b ≤ c. The first block has side lengths 3a, 3b and 3c, so the new block has side lengths 3a + 1, 3b + 1 and 3c + 1.",
+            "Since 2a is smaller than the shortest new side 3a + 1, the dimension a has to be repeated seven times. Then 2b is smaller than 3b + 1, so it has to match the first length. Likewise 2c takes the middle length and 7a takes the longest.",
+            "Thus 3a + 1 = 2b, 3b + 1 = 2c, and 3c + 1 = 7a. Use a = (2b − 1)/3 and c = (3b + 1)/2 in the third equation. This reduces to 27b + 15 = 28b − 14.",
+            "Hence b = 29, a = 19 and c = 44. These dimensions are pairwise coprime and satisfy the three required length changes. They sum to 92."
+          ],
+          "check": "Why is 2a too short to be any of the new block’s dimensions?"
+        },
+        "zh-Hans": {
+          "title": "比较砖块改变方向前后的三个长度",
+          "steps": [
+            "将每块砖的三边按 a ≤ b ≤ c 排列。原来的大长方体三边为3a、3b、3c，重排后的三边为 3a + 1、3b + 1、3c + 1。",
+            "2a比新长方体最短的边 3a + 1 还短，所以a所对应的方向必须排七块。又因为 2b < 3b + 1，2b只能对应最短边。同理，2c对应中间长度，7a对应最长边。",
+            "于是 3a + 1 = 2b、3b + 1 = 2c、3c + 1 = 7a。由前两式求得 a = (2b − 1)/3、c = (3b + 1)/2，代入第三式，化简得 27b + 15 = 28b − 14。",
+            "所以 b = 29、a = 19、c = 44。三数两两互质，且满足三个方向各增加1的条件。三边之和为92。"
+          ],
+          "check": "为什么2a不可能是重排后长方体的任意一条边？"
+        }
+      }
+    }
+  ]
+}

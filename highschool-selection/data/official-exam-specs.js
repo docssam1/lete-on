@@ -13,12 +13,26 @@
         sourceUrl: "https://blog.naver.com/sharpedu/224086447021",
         note: "대치 고등 시작반 · 110분"
       },
+      "DP:middle-entry": {
+        branch: "대치 초등관", cohort: "중1 시작 대비 연습 세트",
+        scope: "초등 5·6학년 누적", scopeState: "practice",
+        durationMinutes: null, mockDurationMinutes: 150, questionCount: null,
+        durationState: "practice", sourceUrl: "https://blog.naver.com/dpmath/224426273445",
+        checkedAt: "2026-12-03", note: "150분은 연습용 타이머이며 공식 시험 시간이 아닙니다."
+      },
+      "DP:middle11-transfer": {
+        branch: "대치 중등관", cohort: "중1-1 중간 편입 연습 세트",
+        scope: "중1-1 · 회차별 연습 범위 확인", scopeState: "practice",
+        durationMinutes: null, mockDurationMinutes: 150, questionCount: 30,
+        durationState: "practice", sourceUrl: "https://blog.naver.com/dpmath/224408399028",
+        checkedAt: "2026-12-03", note: "150분은 연습용 타이머입니다. 실제 반의 모집 범위·시험 시간은 지원 시점의 대치 공지에서 확인하세요."
+      },
       "DP:middle-transfer": {
         branch: "대치 중등관", cohort: "중2-2 편입 대비 보유 원본 재구성",
         scope: "중1-1~중2-1 전 범위(일차함수까지)", scopeState: "source-paper",
-        durationMinutes: 150, questionCount: 30, durationState: "official",
+        durationMinutes: null, mockDurationMinutes: 150, questionCount: 30, durationState: "practice",
         sourceUrl: "https://blog.naver.com/dpmath/224408399028",
-        note: "중등관 대수까지 150분 · 실제 입반 범위는 지원 반 진도별 확인"
+        note: "이 원본 재구성 시험의 150분은 연습용 시간입니다. 공식 시험 시간과 실제 입반 범위는 지원 시점의 대치 공지에서 확인하세요."
       },
       "DP:common1-basic": {
         branch: "대치 중등관", cohort: "현 초6 · 2026년 12월 10일 개강",

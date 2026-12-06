@@ -560,17 +560,17 @@
   "answerVisualRequired": false,
   "pool": [
    {
-    "prompt": "<p>서로 다른 3장의 수 카드 중에서 한 장이 뒤집혀 있어 그 숫자를 알 수 없다. 이 수 카드를 최대 3번까지 사용하여 여덟 자리 자연수를 만들었을 때, 가장 큰 수와 가장 작은 수의 차가 38849912이다. 가장 큰 수는 얼마인가요?</p><div class=\"source41-card-row\" role=\"img\" aria-label=\"수 카드 5, 뒤집힌 카드, 0\"><span class=\"source41-number-card\">5</span><span class=\"source41-number-card\" style=\"background:#9aa7b1;border-color:#6b7b88\" aria-label=\"뒤집힌 카드\"></span><span class=\"source41-number-card\">0</span></div>",
+    "prompt": "<p>서로 다른 3장의 수 카드 중에서 한 장이 뒤집혀 있어 그 숫자를 알 수 없다. 이 수 카드를 최대 3번까지 사용하여 여덟 자리 자연수를 만들었을 때, 가장 큰 수와 가장 작은 수의 차가 38849912이다. 가장 큰 수는 얼마인가요?</p><div class=\"source41-card-row\" role=\"img\" aria-label=\"수 카드 5, 뒤집힌 카드, 0\"><span class=\"source41-number-card\">5</span><span class=\"source41-number-card\" style=\"background:#a4a4a4;border-color:#787878\" aria-label=\"뒤집힌 카드\"></span><span class=\"source41-number-card\">0</span></div>",
     "answer": "88855500",
     "solution": "<ol><li>뒤집힌 카드의 숫자를 □라 하고 □에 1부터 9까지(5 제외) 넣어 가장 큰 수와 가장 작은 수를 만들어 차를 구해 봅니다.</li><li>□=8일 때 가장 큰 수는 88855500, 가장 작은 수는 50005588이고 차는 88855500-50005588=38849912입니다.</li><li>다른 숫자는 차가 38849912가 되지 않으므로 가장 큰 수는 88855500입니다.</li></ol>"
    },
    {
-    "prompt": "<p>서로 다른 3장의 수 카드 중에서 한 장이 뒤집혀 있어 그 숫자를 알 수 없다. 이 수 카드를 최대 3번까지 사용하여 여덟 자리 자연수를 만들었을 때, 가장 큰 수와 가장 작은 수의 차가 47729923이다. 가장 큰 수는 얼마인가요?</p><div class=\"source41-card-row\" role=\"img\" aria-label=\"수 카드 3, 뒤집힌 카드, 0\"><span class=\"source41-number-card\">3</span><span class=\"source41-number-card\" style=\"background:#9aa7b1;border-color:#6b7b88\" aria-label=\"뒤집힌 카드\"></span><span class=\"source41-number-card\">0</span></div>",
+    "prompt": "<p>서로 다른 3장의 수 카드 중에서 한 장이 뒤집혀 있어 그 숫자를 알 수 없다. 이 수 카드를 최대 3번까지 사용하여 여덟 자리 자연수를 만들었을 때, 가장 큰 수와 가장 작은 수의 차가 47729923이다. 가장 큰 수는 얼마인가요?</p><div class=\"source41-card-row\" role=\"img\" aria-label=\"수 카드 3, 뒤집힌 카드, 0\"><span class=\"source41-number-card\">3</span><span class=\"source41-number-card\" style=\"background:#a4a4a4;border-color:#787878\" aria-label=\"뒤집힌 카드\"></span><span class=\"source41-number-card\">0</span></div>",
     "answer": "77733300",
     "solution": "<ol><li>뒤집힌 카드의 숫자를 □라 하고 □에 1부터 9까지(3 제외) 넣어 가장 큰 수와 가장 작은 수를 만들어 차를 구해 봅니다.</li><li>□=7일 때 가장 큰 수는 77733300, 가장 작은 수는 30003377이고 차는 77733300-30003377=47729923입니다.</li><li>다른 숫자는 차가 47729923이 되지 않으므로 가장 큰 수는 77733300입니다.</li></ol>"
    },
    {
-    "prompt": "<p>서로 다른 3장의 수 카드 중에서 한 장이 뒤집혀 있어 그 숫자를 알 수 없다. 이 수 카드를 최대 3번까지 사용하여 여덟 자리 자연수를 만들었을 때, 가장 큰 수와 가장 작은 수의 차가 59939901이다. 가장 큰 수는 얼마인가요?</p><div class=\"source41-card-row\" role=\"img\" aria-label=\"수 카드 9, 뒤집힌 카드, 0\"><span class=\"source41-number-card\">9</span><span class=\"source41-number-card\" style=\"background:#9aa7b1;border-color:#6b7b88\" aria-label=\"뒤집힌 카드\"></span><span class=\"source41-number-card\">0</span></div>",
+    "prompt": "<p>서로 다른 3장의 수 카드 중에서 한 장이 뒤집혀 있어 그 숫자를 알 수 없다. 이 수 카드를 최대 3번까지 사용하여 여덟 자리 자연수를 만들었을 때, 가장 큰 수와 가장 작은 수의 차가 59939901이다. 가장 큰 수는 얼마인가요?</p><div class=\"source41-card-row\" role=\"img\" aria-label=\"수 카드 9, 뒤집힌 카드, 0\"><span class=\"source41-number-card\">9</span><span class=\"source41-number-card\" style=\"background:#a4a4a4;border-color:#787878\" aria-label=\"뒤집힌 카드\"></span><span class=\"source41-number-card\">0</span></div>",
     "answer": "99944400",
     "solution": "<ol><li>뒤집힌 카드의 숫자를 □라 하고 □에 1부터 9까지(9 제외) 넣어 가장 큰 수와 가장 작은 수를 만들어 차를 구해 봅니다.</li><li>□=4일 때 가장 큰 수는 99944400, 가장 작은 수는 40004499이고 차는 99944400-40004499=59939901입니다.</li><li>다른 숫자는 차가 59939901이 되지 않으므로 가장 큰 수는 99944400입니다.</li></ol>"
    }

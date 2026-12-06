@@ -49,3 +49,13 @@
 .level-guide-next li { min-width: 0; }
 .level-guide-next a { display: inline-flex; align-items: center; min-height: 44px; color: var(--guide-text); font-size: 14px; font-weight: 700; text-underline-offset: 3px; }
 .level-guide-next span { display: block; color: var(--guide-muted); font-size: 12px; }
+
+.level-guide-across { margin: 14px 16px 0; }
+.level-guide-across h4 { margin: 0 0 8px; font-size: 16px; line-height: 1.45; }
+.level-guide-across label { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 14px; font-weight: 650; }
+.level-guide-across select { min-width: 72px; min-height: 44px; font: inherit; color: var(--guide-text); }
+.level-guide-across ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
+.level-guide-across li { min-width: 0; display: grid; gap: 4px; align-content: start; padding: 9px; border: 1px solid var(--guide-line); border-radius: 7px; }
+.level-guide-across strong, .level-guide-across span { font-size: 12px; line-height: 1.45; color: var(--guide-muted); }
+.level-guide-across b { font-size: 14px; line-height: 1.45; }
+@media(max-width:520px){.level-guide-across ol{grid-template-columns:minmax(0,1fr)}}

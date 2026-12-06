@@ -1,0 +1,72 @@
+"use strict";
+const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
+const graph = require("../learning/boarding-concept-paths.js");
+const root = path.resolve(__dirname, "..");
+const courses = { prealgebra: require("../curriculum/prealgebra-course.js"), algebra1: require("../curriculum/algebra-1-course.js"), geometry: require("../curriculum/geometry-course.js") };
+const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "grade6-ns-c", "6.RP.A": "grade6-rp-a", "6.EE.A": "grade6-ee-a", "6.EE.B": "grade6-ee-b", "6.G.A": "grade6-g-a", "7.NS.A": "grade7-ns-a", "7.RP.A": "grade7-rp-a" };
+const animation = require("../learning/animated-math-lessons.js");
+
+test("five paths reference unique public nodes and original trilingual explanation criteria", () => {
+  assert.equal(graph.paths.length, 5); assert.equal(graph.nodes.length, 14);
+  const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
+  assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
+  for (const node of graph.nodes) {
+    for (const locale of ["ko", "en", "zh-Hans"]) {
+      assert.ok(node.title[locale]); assert.ok(node.evidence[locale]);
+      if (locale !== "ko") assert.doesNotMatch(node.title[locale] + node.evidence[locale], /[가-힣]/);
+    }
+    assert.equal(Object.isFrozen(node), true);
+    assert.ok(node.href.startsWith("./"));
+    const url = new URL(node.href, "https://local.test/");
+    assert.ok(fs.existsSync(path.join(root, url.pathname)));
+    assert.notEqual(url.searchParams.get("edition"), "teacher"); assert.notEqual(url.searchParams.get("audience"), "teacher");
+    if (node.cluster) {
+      const source = require("../learning/" + files[node.cluster] + "-unit-workbook.js");
+      assert.equal(source.pack.clusterId, node.cluster);
+      const standards = source.pack.workbookItems.flatMap(i => i.standardIds || []);
+      for (const standard of node.standards) assert.ok(standards.some(id => id === standard || id.startsWith(standard) && /^[a-z]$/.test(id.slice(standard.length))), standard);
+    } else if (node.standards.length) {
+      const name = url.pathname.match(/^\/(.*)-workbook.html$/)[1];
+      const unit = courses[name].units.find(u => u.id === url.searchParams.get("unit")); assert.ok(unit);
+      node.standards.forEach(s => assert.ok(unit.standards.includes(s)));
+    }
+    if (node.animation) assert.ok(animation.lessons.some(l => l.id === node.animation));
+  }
+});
+
+test("prerequisites are acyclic, typed, explained and never learner mastery claims", () => {
+  const seen = new Set(), active = new Set();
+  function visit(id) {
+    assert.ok(!active.has(id), "cycle at " + id); if (seen.has(id)) return;
+    active.add(id); graph.edges.filter(e => e.from === id).forEach(e => visit(e.to)); active.delete(id); seen.add(id);
+  }
+  for (const e of graph.edges) {
+    assert.ok(graph.nodes.some(n => n.id === e.from)); assert.ok(graph.nodes.some(n => n.id === e.to));
+    assert.ok(["required", "recommended"].includes(e.kind));
+    assert.equal(e.status, "gfield-instructional-connection");
+    for (const locale of ["ko", "en", "zh-Hans"]) assert.ok(e.reason[locale]);
+  }
+  graph.nodes.forEach(n => visit(n.id));
+  assert.equal(graph.edges.some(e => e.from === "fractions" && e.to === "signed-numbers"), false, "parallel prerequisites must not get an invented arrow");
+});
+
+test("exact source tags and selected course choose relevant connections without invented matches", () => {
+  assert.equal(graph.forItem({ id: "7.RP.A" }).id, "ratio");
+  assert.equal(graph.forItem({ id: "7.NS.A" }).id, "number");
+  assert.equal(graph.forItem({ id: "geometry" }).id, "geometry");
+  assert.equal(graph.forItem({ id: "amc10-counting" }).id, "counting");
+  assert.deepEqual(graph.forTags(["unknown-tag"]), []);
+  assert.equal(graph.forTags(["ratio-and-proportion"])[0].id, "ratio");
+  assert.ok(graph.forTags(["parity"]).some(p => p.id === "counting"));
+});
+
+test("practice availability exactly matches existing authored banks; no empty tag routes", () => {
+  for (const file of ["amc8-grade7-mock-bank", "amc8-concept-practice-bank", "amc8-concept-practice-extension", "competition/amc10-concept-practice-bank", "competition/amc12-concept-practice-bank", "competition/aime-concept-practice-bank", "competition/aime-concept-practice-extension"]) require("../" + file + ".js");
+  const banks = { amc8: [...GFIELDGrade7UnitMock.items, ...GFIELDAMC8ConceptPractice.items, ...GFIELDAMC8ConceptPracticeExtension.items], amc10: GFIELDAMC10ConceptPractice.items, amc12: GFIELDAMC12ConceptPractice.items, aime: [...GFIELDAimeConceptPractice.items, ...GFIELDAimeConceptPracticeExtension.items] };
+  for (const node of graph.nodes) {
+    for (const [program, items] of Object.entries(banks)) {
+      const count = items.filter(item => node.tags.some(t => (item.sourceConcepts || []).includes(t))).length;
+      assert.equal(graph.practiceCounts[node.id][program] || 0, count, node.id + ":" + program);
+    }
+  }
+});

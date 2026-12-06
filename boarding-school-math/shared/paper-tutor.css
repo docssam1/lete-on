@@ -1,0 +1,284 @@
+/* Study desk: navy canvas, white problem pane, quiet grey explanation pane. */
+#paper-tutor {
+  --ink:#1d2433;--faint:#f1f3f6;--accent:#2b5fb4;--rule:#d5dae3;--navy:#14213d;
+  box-sizing:border-box;width:min(1480px,98vw);max-width:98vw;height:min(94dvh,960px);max-height:96dvh;margin:auto;padding:0;
+  border:4px solid var(--navy);border-radius:6px;background:#fff;color:var(--ink);
+  box-shadow:0 20px 75px #0a122633;font:inherit;overflow:hidden;overscroll-behavior:contain;
+}
+#paper-tutor[open]{display:flex;flex-direction:column}
+#paper-tutor::backdrop{background:rgb(10 18 38 / .6)}
+#paper-tutor *{box-sizing:border-box}
+#paper-tutor [hidden]{display:none!important}
+#paper-tutor button{min-height:40px;padding:6px 13px;border:1px solid #9fb3d6;background:white;color:var(--accent);border-radius:4px;font:inherit;line-height:1.35;cursor:pointer}
+#paper-tutor button:disabled{opacity:.45;cursor:default}
+#paper-tutor button:focus-visible,#paper-tutor input:focus-visible,#paper-tutor a:focus-visible{outline:3px solid #7fa6e8;outline-offset:2px}
+#paper-tutor .tutor-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;background:var(--navy);color:#fff}
+.tutor-title{min-width:0}.tutor-bar h2{margin:0;font-size:1.05rem;line-height:1.3}
+.tutor-context{margin:2px 0 0;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.9rem;color:#d6def0}.tutor-context span+span:not(:empty)::before{content:'· ';}
+#paper-tutor .tutor-bar button{background:transparent;color:#fff;border-color:#7f93bd}
+#paper-tutor .tutor-bar button[aria-pressed=true]{background:#fff;color:var(--navy);border-color:#fff}
+.tutor-layout{flex:1;min-height:0;display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.tutor-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);grid-template-rows:minmax(0,1fr)}
+.tutor-layout>*,.tutor-workspace>*{min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.tutor-layout>.tutor-workspace{overflow:hidden}
+#tutor-list{padding:14px 12px;background:var(--faint);border-right:1px solid var(--rule)}
+#tutor-stage{padding:16px 22px;background:#fff}
+.tutor-stage-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+#tutor-stage h3{margin:0;font-size:1.15rem;line-height:1.4}
+.tutor-stage-prompt{margin:12px 0 6px;font-size:1rem;line-height:1.6}
+.tutor-art{margin:12px 0}.tutor-art .tutor-figure{margin:0}
+.tutor-art-empty{display:flex;align-items:center;justify-content:center;padding:28px 12px;border:1px dashed #9fb3d6;border-radius:4px;background:#fafbfd}
+.tutor-original{margin-top:12px;border-top:1px solid var(--rule);padding-top:10px}
+#paper-tutor .tutor-original-toggle{width:100%;text-align:left;display:flex;justify-content:space-between}
+.tutor-original-toggle::after{content:'▾'}.tutor-original-toggle[aria-expanded=true]::after{content:'▴'}
+.tutor-original-body{margin-top:8px}
+.tutor-source-host{min-width:0}
+.tutor-source-host .sb-original-sheet{max-height:60vh;overflow:auto;border:1px solid var(--rule);background:#fff}
+.tutor-source-host img,.tutor-source-host canvas{max-width:100%}
+.tutor-source-host p{margin:4px 0;font-size:.9rem}
+.tutor-source-host .sb-original-link{font-size:.88rem;color:var(--accent)}
+.tutor-filters,.tutor-chips,.tutor-tabs,.tutor-question,.tutor-answer{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+#paper-tutor .tutor-filters button{font-size:.78rem;padding:5px 7px}.tutor-numbers{margin-top:15px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#paper-tutor .tutor-layout [aria-pressed=true],#paper-tutor [aria-current=true],#paper-tutor .tutor-layout button[type=submit]{background:var(--accent);border-color:var(--accent);color:white}
+#paper-tutor .tutor-numbers button{position:relative;padding:0;min-width:0;font-variant-numeric:tabular-nums}
+#paper-tutor [data-done=true]::after{content:'✓';position:absolute;right:2px;top:0;color:#23704e;font-size:.62rem}
+#paper-tutor [data-status]::before{content:'';position:absolute;bottom:3px;left:50%;width:5px;height:5px;border-radius:50%;background:#a46730}
+#paper-tutor [aria-current=true]::after,#paper-tutor [aria-current=true]::before{color:white}
+#tutor-board{min-width:0;padding:16px 18px 22px;overflow-wrap:anywhere;background:var(--faint);border-left:1px solid var(--rule)}
+#tutor-board p{margin:8px 0;line-height:1.65}
+.tutor-intro{color:#4a5365;font-size:.92rem}.tutor-steps{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule)}
+.tutor-step-count{font-size:.85rem;color:#4a5365;font-variant-numeric:tabular-nums;margin-inline-end:auto}
+.tutor-question.tutor-secondary{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--rule)}
+.tutor-question.tutor-secondary input{min-height:38px}.tutor-source{color:var(--accent);font-size:.85rem;text-underline-offset:3px}
+.tutor-observation{color:#714324;font-size:.85rem}.tutor-tabs{margin:20px 0 15px;padding-top:14px;border-top:1px solid var(--rule)}
+#paper-tutor .tutor-chips button,#paper-tutor .tutor-tabs button{font-size:.9rem}
+#paper-tutor input{min-height:44px;padding:8px 10px;border:1px solid #a99eb5;border-radius:6px;min-width:0;color:var(--ink);background:white;font:inherit}
+.tutor-question input{flex:1 1 10em}.tutor-question{margin-bottom:11px}
+.tutor-answer{align-items:flex-end;margin:15px 0 6px}.tutor-answer label{display:grid;gap:4px;font-size:.88rem}.tutor-answer input{width:9em;max-width:100%}
+.tutor-reply{padding:10px 14px;background:#fff;border:1px solid var(--rule);border-inline-start:3px solid var(--accent);margin:12px 0;line-height:1.65}.tutor-reply ol{padding-inline-start:1.5em;margin:.3em 0}.tutor-reply li+li{margin-top:7px}.tutor-key{display:block;margin-top:8px}
+#paper-tutor .tutor-text{background:transparent;border:0;text-decoration:underline;color:var(--accent)}
+.tutor-complete{color:#256245;font-weight:700}.tutor-note{display:block;margin-top:12px;color:#554d60}.tutor-next{margin-top:15px}
+@media(max-width:999px){
+  .tutor-layout{display:block;overflow-y:auto;overflow-x:hidden}.tutor-layout>*,.tutor-workspace>*{overflow:visible}.tutor-workspace{display:contents}
+  .tutor-numbers{grid-template-columns:repeat(auto-fill,minmax(39px,1fr));gap:4px;margin-top:8px}
+  #tutor-list{padding:10px 14px;border-right:0;border-bottom:1px solid var(--rule)}
+  #tutor-stage{padding:14px 16px}#tutor-board{padding:14px 16px;border-left:0;border-top:1px solid var(--rule)}
+}
+@media(max-width:650px){#paper-tutor{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-width:3px}#paper-tutor .tutor-bar{padding:8px 12px}}
+@media print{#paper-tutor,#paper-tutor-open,[data-open-tutor]{display:none!important}}
+
+.tutor-lang{display:flex;flex-wrap:wrap;gap:4px}
+#paper-tutor .tutor-lang button{font-size:.85rem;padding:5px 9px}
+.tutor-figure{margin:12px 0;padding:0;min-width:0}
+.tutor-motion{min-width:0;max-width:100%}
+.tutor-motion .sb-visual{border:1px solid var(--rule,#ddd7e3);border-radius:8px;background:#fff;overflow:hidden}
+.tutor-motion .sb-visual svg{display:block;width:100%;height:auto;max-height:66vh}
+.tutor-motion .sb-motion-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.tutor-motion .sb-motion-range{flex:1 1 7em;min-width:0}
+.tutor-motion .sb-motion-cue{margin:6px 0;font-size:.9rem}
+.tutor-look{padding:8px 12px;background:var(--faint);border-inline-start:3px solid var(--accent);margin:8px 0;overflow-wrap:anywhere}
+.tutor-reply li[aria-current=step]{font-weight:600}
+.tutor-original-answer{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.tutor-original-answer label{display:flex;align-items:center;gap:8px;flex:1;min-width:0;white-space:nowrap}
+.tutor-original-answer input{width:100%;max-width:12rem}
+.tutor-original-answer .tutor-feedback{width:100%}
+#paper-tutor .tutor-help [data-action=drawScene],
+#paper-tutor .tutor-steps [data-action=next]:not(:disabled){
+  color:white;background:var(--accent);border-color:var(--accent)
+}
+@media(prefers-reduced-motion:reduce){.tutor-motion *{scroll-behavior:auto;transition:none!important}}
+.tutor-bar-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:flex-end}
+#paper-tutor .tutor-list-toggle{display:none}
+@media(max-width:650px){
+  #paper-tutor .tutor-bar{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;
+  }
+  #paper-tutor .tutor-bar-actions{display:contents}
+  #tutor-close{grid-column:2;grid-row:1}
+  #tutor-language-group{grid-column:1/-1;grid-row:2}
+  #paper-tutor .tutor-list-toggle{display:inline-flex;align-items:center}
+  #tutor-list[data-expanded=false] #tutor-list-panel{display:none}
+}
+.tutor-explain{min-width:0}
+.tutor-desk{display:inline-block;margin-top:8px;color:var(--accent);font-size:.88rem;text-underline-offset:3px}
+.tutor-reply.has-art{min-width:0}
+.tutor-reply.has-art .tutor-figure{margin:0 0 12px}
+.tutor-motion .sb-visual svg{max-width:100%}
+.tutor-explain>:first-child{margin-top:0}
+
+/* Polish: one clear primary action, quiet secondary controls, a reading pane that sits beside the drawing. */
+.tutor-current{margin:10px 0 12px;padding:12px 14px;background:#fff;border:1px solid var(--rule);border-inline-start:4px solid var(--accent);border-radius:4px}
+.tutor-current-text{margin:0;max-width:62ch;font-size:1.05rem;line-height:1.75;color:var(--ink);overflow-wrap:anywhere;word-break:keep-all;user-select:text}
+.tutor-current-text+.tutor-current-text{margin-top:.6em}
+.tutor-fold{margin:10px 0;border:1px solid var(--rule);border-radius:4px;background:transparent}
+.tutor-fold>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;list-style:none;cursor:pointer;color:#4a5365;font-size:.9rem;line-height:1.4;-webkit-tap-highlight-color:transparent}
+.tutor-fold>summary::-webkit-details-marker{display:none}
+.tutor-fold>summary::before{content:'▸';flex:none;font-size:.8em;color:#6b7487}
+.tutor-fold[open]>summary::before{content:'▾'}
+.tutor-fold[open]>summary{border-bottom:1px solid var(--rule);color:var(--ink)}
+.tutor-fold>summary:hover{background:#e8ecf3}
+.tutor-fold>summary:focus-visible{outline:3px solid #7fa6e8;outline-offset:-3px}
+.tutor-fold>:not(summary){margin-inline:12px}
+.tutor-fold>:last-child{margin-bottom:12px}
+.tutor-limit{margin:10px 0;padding:8px 12px;border:1px dashed #c3a98f;border-radius:4px;background:#fbf6f0;color:#714324;font-size:.88rem;line-height:1.55}
+#tutor-board .tutor-steps{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin-top:12px;padding-top:12px}
+#paper-tutor .tutor-steps button{min-height:44px;min-width:44px;padding:8px 14px;color:#4a5365;border-color:#c5cddb;background:transparent;font-size:.92rem}
+#paper-tutor .tutor-steps button:not(:disabled):hover{background:#e8ecf3}
+#paper-tutor .tutor-steps [data-action=next]{flex:1 1 9em;order:2;min-height:48px;padding:10px 20px;font-size:1rem;font-weight:700}
+#paper-tutor .tutor-steps [data-action=next]:not(:disabled){box-shadow:0 1px 0 #1d4488}
+#paper-tutor .tutor-steps [data-action=next]:not(:disabled):hover{background:#244f98}
+#paper-tutor [data-action=next]:disabled{background:transparent;color:#6b7487;border-color:#c5cddb;font-weight:400}
+.tutor-steps .tutor-step-count{order:1}
+.tutor-question{margin:12px 0 0;gap:8px}
+.tutor-question input{min-height:44px;font-size:1rem}
+#paper-tutor .tutor-question button{min-height:44px;padding:8px 14px;color:#4a5365;border-color:#c5cddb;background:transparent;font-size:.9rem}
+#paper-tutor .tutor-question button[type=submit]{background:transparent;border-color:#9fb3d6;color:var(--accent)}
+@media(min-width:1000px){.tutor-current-text{font-size:1.08rem}}
+@media(max-width:650px){
+  .tutor-current{padding:10px 12px}.tutor-current-text{font-size:1rem;line-height:1.7;max-width:none}
+  #tutor-board .tutor-steps{position:sticky;bottom:0;z-index:1;margin-inline:-16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--faint);box-shadow:0 -6px 10px -8px #0a122655}
+  #paper-tutor .tutor-steps [data-action=next]{flex-basis:100%;order:3}
+  .tutor-question{flex-direction:column;align-items:stretch}.tutor-question input{flex:none;width:100%}
+  #paper-tutor .tutor-question button{width:100%}
+}
+/* Rail topology: question rail on the left, reading workspace (figure, explanation, Next) on the right. Portrait phones keep the folded picker. */
+@media(min-width:651px) and (max-width:999px){
+  .tutor-layout{display:grid;grid-template-columns:168px minmax(0,1fr);overflow:hidden}
+  .tutor-layout>.tutor-workspace{display:block;overflow-x:hidden;overflow-y:auto}
+  #tutor-list{overflow-x:hidden;overflow-y:auto;padding:12px 10px;border-right:1px solid var(--rule);border-bottom:0}
+  #paper-tutor .tutor-filters{flex-direction:column;align-items:stretch}
+  .tutor-numbers{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #paper-tutor .tutor-numbers button{min-height:44px}
+}
+/* Short landscape phones (incl. 568x320): compact two-column rail, figure beside the explanation, Next pinned at the top of the explanation. */
+@media(orientation:landscape) and (min-width:540px) and (max-height:600px){
+  #paper-tutor{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-width:3px}
+  #paper-tutor .tutor-bar{display:flex;gap:8px;padding:max(4px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 4px max(10px,env(safe-area-inset-left))}
+  #paper-tutor .tutor-bar-actions{display:flex;flex:none;flex-wrap:nowrap;gap:4px}
+  .tutor-bar h2{font-size:.95rem;line-height:1.2}
+  .tutor-context{display:block;margin:0;font-size:.8rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #paper-tutor .tutor-bar button{min-height:40px;padding:4px 9px}
+  #paper-tutor .tutor-lang button{font-size:.8rem;padding:4px 7px}
+  .tutor-layout{display:grid;grid-template-columns:calc(108px + env(safe-area-inset-left, 0px)) minmax(0,1fr);overflow:hidden;padding-bottom:env(safe-area-inset-bottom)}
+  .tutor-layout>.tutor-workspace{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);overflow:hidden}
+  .tutor-workspace>*{overflow-x:hidden;overflow-y:auto}
+  #tutor-list{overflow-x:hidden;overflow-y:auto;padding:8px 6px 8px max(6px,env(safe-area-inset-left));border-right:1px solid var(--rule);border-bottom:0}
+  #paper-tutor .tutor-list-toggle{display:none}
+  #tutor-list[data-expanded] #tutor-list-panel{display:block}
+  #paper-tutor .tutor-filters{flex-direction:column;align-items:stretch;gap:4px}
+  #paper-tutor .tutor-filters button{min-height:40px;padding:4px 6px;overflow-wrap:anywhere}
+  .tutor-numbers{margin-top:8px;grid-template-columns:repeat(2,44px);gap:6px;justify-content:center}
+  #paper-tutor .tutor-numbers button{min-width:44px;min-height:44px}
+  #tutor-stage{padding:8px 12px}
+  #tutor-stage h3{font-size:1rem}
+  .tutor-art{margin:8px 0}
+  #tutor-board{padding:0 max(12px,env(safe-area-inset-right)) 12px 12px;border-top:0;border-left:1px solid var(--rule)}
+  #tutor-board .tutor-steps{position:sticky;top:0;bottom:auto;z-index:1;margin:0 -12px 8px;padding:6px 12px;background:var(--faint);border-top:0;border-bottom:1px solid var(--rule);box-shadow:none}
+  /* Compact overrides apply only to fallback rows that contain the practice CTA; the step count stays visible everywhere. */
+  #paper-tutor .tutor-steps:has(.tutor-practice-entry) button{padding:6px 10px;min-height:40px;font-size:.88rem}
+  #paper-tutor .tutor-steps:has(.tutor-practice-entry) [data-action=next]{flex:1 1 5em;order:2;min-height:44px}
+  #tutor-board .tutor-steps:has(.tutor-practice-entry){gap:6px 8px}
+  #paper-tutor .tutor-steps .tutor-practice-entry{flex:0 1 auto}
+}
+/* Figure practice CTA: its own small row above the drawing, top right, never over strokes. */
+.tutor-figure-action{display:flex;justify-content:flex-end;margin:0 0 6px}
+#paper-tutor .tutor-figure-action button{min-height:44px;min-width:44px;max-width:100%;padding:8px 14px;font-size:.9rem;overflow-wrap:anywhere;color:var(--accent);border-color:#9fb3d6;background:#fff}
+#paper-tutor .tutor-figure-action button:hover{background:#e8ecf3}
+/* Practice entry sits in the step row; Next stays the only filled primary there. */
+#paper-tutor .tutor-steps .tutor-practice-entry{order:3;flex:0 1 auto;margin-inline-start:auto;color:var(--accent);border-color:#9fb3d6;overflow-wrap:anywhere}
+#paper-tutor .tutor-practice-bar{justify-content:flex-start}
+#paper-tutor .tutor-practice-bar [data-action=askMode]{color:#fff;background:var(--accent);border-color:var(--accent);font-weight:700}
+#paper-tutor .tutor-practice-bar [data-action=askMode]:hover{background:#244f98}
+@media(max-width:650px) and (not ((orientation:landscape) and (min-width:540px) and (max-height:600px))){
+  #paper-tutor .tutor-steps .tutor-practice-entry{order:4;flex:1 1 100%;margin-inline-start:0}
+  #paper-tutor .tutor-practice-bar [data-action=askMode]{flex:1 1 100%}
+}
+/* Taller short-landscape dialogs (tablet 1280x656): use the viewport and a compact header. */
+@media(orientation:landscape) and (min-width:1000px) and (max-height:700px){
+  #paper-tutor{height:min(98dvh,960px);max-height:98dvh}
+  #paper-tutor .tutor-bar{padding:4px 14px}
+  .tutor-bar h2{font-size:.95rem;line-height:1.2}
+  .tutor-context{display:block;margin:0;font-size:.8rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #paper-tutor .tutor-bar button{min-height:40px;padding:4px 10px}
+}
+/* SHORT landscape (the same condition as compactMQ in paper-tutor.js): the core (title bar, full drawing, practice button,
+   step controls with the current explanation) fits without scrolling; supplements follow below and scroll. */
+@media(orientation:landscape) and (min-width:540px) and (max-height:600px),(orientation:landscape) and (min-width:1000px) and (max-height:700px){
+  #paper-tutor .tutor-layout>.tutor-workspace{display:grid;grid-template-rows:minmax(0,1fr);overflow:hidden}
+  #tutor-stage{container-type:size;position:relative;display:block;padding:6px 10px;overflow-x:hidden;overflow-y:auto;
+    --act:0px;--ptop:54px}
+  #tutor-stage:has(.tutor-figure-action){--act:48px;--ptop:102px}
+  .tutor-stage-head{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;height:48px;padding:0 0 4px}
+  #tutor-stage h3{flex:1 1 auto;min-width:0;margin:0;font-size:1rem;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tutor-stage-head .tutor-source{flex:none;white-space:nowrap}
+  #paper-tutor .tutor-prompt-toggle{flex:none;min-height:40px;padding:4px 10px;font-size:.88rem;white-space:nowrap}
+  #paper-tutor .tutor-prompt-toggle::after{content:' ▾'}
+  #paper-tutor .tutor-prompt-toggle[aria-expanded=true]{background:#e8ecf3;color:var(--navy);border-color:var(--accent)}
+  #paper-tutor .tutor-prompt-toggle[aria-expanded=true]::after{content:' ▴'}
+  /* Full stem on demand: an overlay under the top bar, so the drawing underneath never reflows. */
+  .tutor-stage-prompt{position:absolute;z-index:3;left:10px;right:10px;top:var(--ptop);margin:0;max-height:calc(100cqh + 12px - var(--ptop) - 6px);overflow-y:auto;
+    padding:10px 12px;background:#fff;border:1px solid var(--accent);border-radius:6px;box-shadow:0 6px 18px #0a122633;font-size:.95rem;line-height:1.55;overscroll-behavior:contain}
+  .tutor-art{margin:0}.tutor-art .tutor-figure{margin:0}
+  .tutor-figure-action{height:44px;margin:0 0 4px}
+  #paper-tutor .tutor-figure-action button{min-height:44px;padding:6px 12px}
+  .tutor-motion{display:block}
+  /* The drawing takes exactly what is left of the stage; cue, playback and original paper sit below it. */
+  .tutor-motion .sb-visual,.tutor-art>.tutor-figure .sb-visual{height:max(110px,calc(100cqh - 52px - var(--act)));display:flex}
+  .tutor-motion .sb-visual svg{flex:1 1 auto;width:100%;height:100%;max-height:none;min-height:0}
+  .tutor-art-empty{padding:12px}
+  .tutor-original{margin-top:10px}
+  /* Reading pane: step controls and the current explanation come first; guidance, ask, answer and the rest follow. */
+  #tutor-board{display:flex;flex-direction:column;padding:0 12px 10px}
+  #tutor-board>*{flex:none}
+  #tutor-board .tutor-steps{order:-2;position:sticky;top:0;bottom:auto;z-index:2;flex-wrap:wrap;gap:6px 8px;margin:0 -12px 6px;padding:6px 12px;background:var(--faint);border-top:0;border-bottom:1px solid var(--rule);box-shadow:none}
+  #paper-tutor #tutor-board .tutor-steps button{min-height:44px;padding:6px 10px;font-size:.88rem}
+  #paper-tutor #tutor-board .tutor-steps [data-action=next]{flex:1 1 auto;order:2;min-height:44px;padding:6px 12px;font-size:.92rem}
+  #paper-tutor #tutor-board .tutor-steps [data-action=prev]{flex:0 0 auto}
+  #tutor-board .tutor-steps .tutor-step-count{order:1;flex:1 1 auto;margin:0;text-align:center;white-space:nowrap;font-size:.8rem}
+  #tutor-board .tutor-current{order:-1;margin:6px 0 8px;padding:10px 12px}
+  .tutor-current-text{max-width:none;font-size:1rem;line-height:1.6}
+  #tutor-board .tutor-practice-bar{flex-wrap:nowrap}
+}
+@media(orientation:landscape) and (min-width:540px) and (max-height:600px) and (max-width:900px){
+  .tutor-layout>.tutor-workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+/* Very short, narrow phones (568x320): ~58px single-column rail, stage >=240px, wider explanation, one-line icon navigation. */
+@media(orientation:landscape) and (min-width:540px) and (max-width:640px) and (max-height:600px){
+  .tutor-layout{grid-template-columns:calc(58px + env(safe-area-inset-left, 0px)) minmax(0,1fr)}
+  .tutor-layout>.tutor-workspace{grid-template-columns:minmax(240px,.97fr) minmax(0,1.03fr)}
+  #tutor-list{padding:4px 3px 4px max(3px,env(safe-area-inset-left))}
+  #paper-tutor .tutor-filters{gap:3px}
+  #paper-tutor .tutor-filters button{min-height:32px;padding:2px 2px;font-size:.68rem;line-height:1.15}
+  .tutor-numbers{margin-top:5px;grid-template-columns:44px;gap:4px}
+  #paper-tutor .tutor-numbers button{min-width:44px;width:44px;min-height:44px}
+  #tutor-stage{padding:4px 6px}
+  #tutor-board{padding:0 max(8px,env(safe-area-inset-right)) 8px 8px}
+  #tutor-board .tutor-current{margin:4px 0 6px;padding:8px 9px}
+  #tutor-board .tutor-current-text{font-size:15px;line-height:1.42}
+  #tutor-board p{margin:5px 0}
+  #tutor-board .tutor-steps,#paper-tutor #tutor-board .tutor-steps{flex-wrap:nowrap;gap:4px;margin:0 -8px 4px;padding:3px 8px}
+  #paper-tutor #tutor-board .tutor-steps button[data-action=prev],
+  #paper-tutor #tutor-board .tutor-steps button[data-action=next]{
+    flex:0 0 44px;width:44px;min-width:44px;min-height:44px;padding:0;font-size:0;line-height:1;
+    display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
+  #paper-tutor #tutor-board .tutor-steps button[data-action=prev]{order:0}
+  #paper-tutor #tutor-board .tutor-steps button[data-action=prev]::before,
+  #paper-tutor #tutor-board .tutor-steps button[data-action=next]::before{font-size:26px;font-weight:700;line-height:1}
+  #paper-tutor #tutor-board .tutor-steps button[data-action=prev]::before{content:'‹'}
+  #paper-tutor #tutor-board .tutor-steps button[data-action=next]::before{content:'›'}
+  #paper-tutor #tutor-board .tutor-steps [data-action=next]{order:2}
+  #tutor-board .tutor-steps .tutor-step-count{order:1;flex:1 1 auto;min-width:0;text-align:center;white-space:nowrap;font-size:.78rem}
+  #paper-tutor #tutor-board .tutor-steps .tutor-practice-entry{flex:0 1 auto;min-width:0;order:3;margin:0;font-size:.75rem;padding:2px 6px;min-height:44px}
+  .tutor-reply,.tutor-look{margin:6px 0;padding:6px 9px}
+  .tutor-question.tutor-secondary{margin-top:8px;padding-top:8px}
+}
+/* Long authored steps are written in parts (prototypes/motion-authored-steps.js): small part controls share the row above
+   the drawing with the practice button. The note "practice not ready" replaces the button when no exercise is linked. */
+.tutor-figure-action.has-pager{justify-content:space-between;align-items:center;gap:8px}
+.tutor-board-pager{display:flex;align-items:center;gap:2px;flex:none}
+#paper-tutor .tutor-board-pager button{min-width:44px;min-height:44px;padding:0 10px;font-size:1.3rem;line-height:1}
+.tutor-board-pager-count{min-width:2.8em;text-align:center;font-size:.85rem;font-variant-numeric:tabular-nums;color:var(--navy)}
+.tutor-practice-pending{display:inline-block;max-width:100%;font-size:.85rem;line-height:1.3;color:#4a5568;overflow-wrap:anywhere}
+.tutor-figure-action .tutor-practice-pending{margin-inline-start:auto;text-align:end}
+#paper-tutor .tutor-figure-action.has-pager .tutor-figure-practice{flex:1 1 0;min-width:0;padding:4px 8px;font-size:.8rem;line-height:1.15}
+.tutor-practice-basis{margin:2px 0 8px;font-size:.88rem;line-height:1.5;color:#3d4a60}

@@ -1,0 +1,11 @@
+@font-face {
+  font-family: Gaegu;
+  src: url("./Gaegu-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "LV Hand";
+  src: url("./nm-lesson-hand.woff2") format("woff2");
+  font-display: swap;
+}

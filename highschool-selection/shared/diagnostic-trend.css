@@ -1,0 +1,23 @@
+.score-trend {
+  max-width: 540px; margin: 0; padding: 13px 15px 4px;
+  border: 1px solid #cfe1d5; border-radius: 12px; background: #fff;
+  color: #192d27; break-inside: avoid;
+}
+.score-trend figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 3px 12px; }
+.score-cut-key { color: #80551b; font-size: .875em; font-weight: 650; }
+.score-cut-key::before {
+  display: inline-block; width: 15px; margin-inline-end: 5px; border-top: 2px dashed #986020;
+  vertical-align: .25em; content: '';
+}
+.score-trend svg { display: block; width: 100%; height: auto; }
+.score-trend :is(.trend-grid,.trend-cut,.trend-score,.trend-point) { vector-effect: non-scaling-stroke; }
+.trend-grid { stroke: #d9e4dd; }
+.trend-cut { stroke: #986020; stroke-width: 1.5; stroke-dasharray: 4 4; }
+.trend-score { fill: none; stroke: #17654e; stroke-width: 2.5; stroke-linejoin: round; }
+.trend-point { fill: #fff; stroke: #17654e; stroke-width: 2; }
+.trend-tick { fill: #425850; font: 500 12px system-ui, sans-serif; }
+.trend-value { fill: #17654e; stroke: #fff; stroke-width: 3px; paint-order: stroke; font: 700 14px system-ui, sans-serif; }
+.diagnostic-history .score-trend { margin: 10px 0 14px; }
+@media print {
+  .score-trend { max-width: 105mm; padding: 2mm 3mm 0; font-size: 9pt; }
+}

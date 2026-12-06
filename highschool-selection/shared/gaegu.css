@@ -1,0 +1,7 @@
+@font-face {
+  font-family: Gaegu;
+  src: url("./fonts/gaegu-700.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}

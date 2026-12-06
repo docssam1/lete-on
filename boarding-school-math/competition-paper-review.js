@@ -162,6 +162,7 @@
         syncArchiveRouteNote();
         syncArchivePaperLabel();
         updateReviewSourceNote(format);
+        updateAimeSolutionCoverage();
         updateUrl();
       };
       yearSelect.onchange = function () { renderArchiveRoute(); renderMarks(); };
@@ -175,6 +176,7 @@
       formSelect.onchange = function () {
         syncResponsePopulation();
         syncArchiveActions();
+        updateAimeSolutionCoverage();
         syncArchiveRouteNote();
         syncArchivePaperLabel();
         updateUrl();
@@ -212,7 +214,9 @@
       else url.searchParams.delete("population");
     } else { url.searchParams.delete("year"); url.searchParams.delete("form"); url.searchParams.delete("population"); }
     history.replaceState(null, "", url);
-    $("back-to-roadmap").href = `./boarding-roadmap.html?grade=${grade}${programId ? `&program=${encodeURIComponent(programId)}` : ""}`;
+    const gradeMap = `./boarding-roadmap.html?grade=${grade}${programId ? `&program=${encodeURIComponent(programId)}` : ""}#grade-map`;
+    $("review-grade-map-link").href = gradeMap;
+    $("back-to-roadmap").href = gradeMap;
   }
   function resetReport(message) {
     clearAlert("paper-error");
@@ -262,6 +266,55 @@
         : `${format.title} · ${format.itemCount}문항. 공개 정답표를 확인한 뒤 맞힘·오답·미응답을 표시하세요. 풀이 영역을 모르면 비워 두세요.`
       : "먼저 대회를 선택하세요.");
   }
+  function updateAimeSolutionCoverage() {
+    const coverageNote = $("aime-solution-coverage");
+    coverageNote.hidden = programId !== "aime";
+    if (programId !== "aime" || !window.GFIELDAIMEChineseSolutions) return;
+    const year = Number($("archive-year").value || params.get("year"));
+    const form = $("archive-form").value || params.get("form") || "";
+    const coverage = window.GFIELDAIMEChineseSolutions.coverageForPaper(year, form);
+    const overall = window.GFIELDAIMEChineseSolutions.coverageSummary();
+    const locale = window.GFIELDContentI18n ? window.GFIELDContentI18n.current() : "ko";
+    if (locale === "en" || locale === "en-SG") {
+      coverageNote.textContent = `2019–2026 AIME I and II: ${overall.reviewed}/${overall.total} GFIELD solutions reviewed. ${year} AIME ${form} has ${coverage.reviewed}/${coverage.total}. Reviewed explanations are available in Korean, English, and Simplified Chinese.`;
+    } else if (locale === "zh-Hans") {
+      coverageNote.textContent = `2019–2026年 AIME I、II：GFIELD自编解答已核对 ${overall.reviewed}/${overall.total} 题。${year} AIME ${form} 为 ${coverage.reviewed}/${coverage.total} 题。已核对解答提供韩语、英语和简体中文。`;
+    } else {
+      coverageNote.textContent = `2019–2026 AIME I·II 지필드 풀이 ${overall.reviewed}/${overall.total}문항을 검수했습니다. ${year} AIME ${form}은 ${coverage.reviewed}/${coverage.total}문항입니다. 검수한 풀이는 한국어·영어·중국어로 볼 수 있어요.`;
+    }
+  }
+  document.addEventListener("change", function (event) {
+    if (event.target.matches("[data-boarding-content-locale], #locale-select")) {
+      queueMicrotask(updateAimeSolutionCoverage);
+    }
+  });
+  function appendSolutionMath(node, text, locale) {
+    const parts = String(text).split(/([-−]?\d+\/\d+)/g);
+    parts.forEach(function (part) {
+      const match = part.match(/^([-−]?\d+)\/(\d+)$/);
+      if (!match) {
+        node.append(document.createTextNode(part));
+        return;
+      }
+      const fraction = document.createElement("span");
+      fraction.className = "math-fraction";
+      fraction.setAttribute("role", "math");
+      const spokenFraction = locale === "ko"
+        ? `${match[2]}분의 ${match[1]}`
+        : locale === "zh-Hans"
+          ? `${match[2]}分之${match[1]}`
+          : `${match[1]} over ${match[2]}`;
+      fraction.setAttribute("aria-label", spokenFraction);
+      const numerator = document.createElement("span");
+      numerator.setAttribute("aria-hidden", "true");
+      numerator.textContent = match[1];
+      const denominator = document.createElement("span");
+      denominator.setAttribute("aria-hidden", "true");
+      denominator.textContent = match[2];
+      fraction.append(numerator, denominator);
+      node.append(fraction);
+    });
+  }
   function renderSettings() {
     const gradeSelect = $("review-grade");
     if (!gradeSelect.childElementCount) roadmap.grades.forEach(function (entry) { gradeSelect.append(option(String(entry.grade), `Grade ${entry.grade}`)); });
@@ -292,6 +345,7 @@
     $("review-sasmo-source").hidden = programId !== "sasmo";
     document.querySelector(".review-related").hidden = !format;
     updateReviewSourceNote(format);
+    updateAimeSolutionCoverage();
     updateUrl();
     renderSavedDiagnosticHistory();
   }
@@ -327,7 +381,10 @@
       li.dataset.responseFormat = hasChoiceAnswers ? "choice" : hasIntegerAnswers ? "integer" : "manual";
       li.dataset.choiceEntry = String(hasAnswerEntry);
       li.dataset.state = "unmarked";
-      const concept = itemConceptReference ? itemConceptReference.referenceFor(format.id, selectedYear, selectedForm, index + 1) : null;
+      const adjustedPoints = paperFormat?.scoreAdjustment?.pointsByQuestion[number];
+      const voided = Number.isFinite(adjustedPoints);
+      if (voided) li.dataset.state = "voided";
+      const concept = !voided && itemConceptReference ? itemConceptReference.referenceFor(format.id, selectedYear, selectedForm, number) : null;
       li.dataset.suggestedDomain = concept ? concept.domain : "unclassified";
       li.dataset.domainOrigin = concept ? "source-mapped" : "unclassified";
       const marker = document.createElement("strong");
@@ -355,7 +412,8 @@
           select.placeholder = "0–999";
           select.autocomplete = "off";
         } else (config.values || []).forEach(function (entry) { select.append(option(entry.id, entry.title)); });
-        if (config.field === "reason") select.disabled = true;
+        if (config.field === "reason" || voided) select.disabled = true;
+        if (voided && config.field === "status") select.replaceChildren(option("unmarked", `무효 문항 · ${adjustedPoints}점`));
         if (config.field === "domain" && concept) select.value = concept.domain;
         select.addEventListener("change", function () {
           if (config.field === "status") {
@@ -388,7 +446,7 @@
           select.hidden = true; select.setAttribute("aria-hidden", "true"); select.tabIndex = -1;
           const choices = document.createElement("div"); choices.className = "omr-answer-buttons"; choices.setAttribute("role", "group"); choices.setAttribute("aria-label", `${number}번 내 답`);
           "ABCDE".split("").forEach(function (letter) {
-            const button = document.createElement("button"); button.type = "button"; button.textContent = letter; button.dataset.omrChoice = letter; button.setAttribute("aria-pressed", "false");
+            const button = document.createElement("button"); button.type = "button"; button.textContent = letter; button.dataset.omrChoice = letter; button.setAttribute("aria-pressed", "false"); button.disabled = voided;
             button.addEventListener("click", function () { select.value = select.value === letter ? "" : letter; select.dispatchEvent(new Event("change", { bubbles: true })); }); choices.append(button);
           });
           field.append(choices); select.addEventListener("change", syncChoiceButtons);
@@ -442,8 +500,9 @@
     const format = selectedFormat();
     if (format) {
       const paperFormat = selectedPaperFormat(format);
-      const itemCount = paperFormat ? paperFormat.itemCount : format.itemCount;
-      const answerInputs = $("paper-mark-list").querySelectorAll('[data-field="answer"]');
+      const voidedCount = Object.keys(paperFormat?.scoreAdjustment?.pointsByQuestion || {}).length;
+      const itemCount = (paperFormat ? paperFormat.itemCount : format.itemCount) - voidedCount;
+      const answerInputs = $("paper-mark-list").querySelectorAll('[data-field="answer"]:not(:disabled)');
       if (answerInputs.length) {
         const answered = Array.from(answerInputs).filter(function (node) { return node.value !== ""; }).length;
         setText("mark-progress", `${marked} / ${itemCount}문제 채점 확인 · 답 입력 ${answered}문제`);
@@ -474,17 +533,19 @@
     const rows = Array.from($("paper-mark-list").children);
     if (!formReference || formReference.itemCount !== rows.length) return null;
     const answerInputs = rows.map(function (row) { return row.querySelector('[data-field="answer"]'); });
-    const enteredCount = answerInputs.filter(function (input) { return input && input.value.trim() !== ""; }).length;
+    const enteredCount = answerInputs.filter(function (input) { return input && !input.disabled && input.value.trim() !== ""; }).length;
     if (enteredCount === 0 && !(options && options.allowBlank)) return null;
     let blankCount = 0;
     let correctCount = 0;
     let wrongCount = 0;
+    let voidedCount = 0;
     for (let index = 0; index < rows.length; index += 1) {
       const row = rows[index];
       const answerInput = answerInputs[index];
       const answer = answerInput ? answerInput.value.trim() : "";
       const reference = answerKeyReference.answerFor(format.id, year, form, index + 1);
       if (!reference) return null;
+      if (reference.voided) { voidedCount += 1; continue; }
       const status = answer === "" ? "blank" : answerKeyReference.accepts(reference, answer) ? "correct" : "wrong";
       if (status === "blank") blankCount += 1;
       else if (status === "correct") correctCount += 1;
@@ -499,7 +560,7 @@
       }
     }
     updateProgress();
-    return { enteredCount: enteredCount, correctCount: correctCount, wrongCount: wrongCount, blankCount: blankCount, itemCount: rows.length, sourceUrl: formReference.sourceUrl, sourceLabel: formReference.sourceLabel };
+    return { enteredCount: enteredCount, correctCount: correctCount, wrongCount: wrongCount, blankCount: blankCount, voidedCount: voidedCount, itemCount: rows.length - voidedCount, sourceUrl: formReference.sourceUrl, sourceLabel: formReference.sourceLabel };
   }
 
   function conceptLabelFor(li) {
@@ -666,6 +727,43 @@
   } else {
     document.querySelector(".score-history").hidden = true;
   }
+  // Closing sentence of the review-list note. It must say only what exists for this paper's marked questions:
+  //   amc8                 item-level similar problems (GFIELDAMC8ReviewPractice, one entry per question)
+  //   amc10 / amc12 / aime concept practice picked by shared concepts (GFIELDContestPracticeMatch), NOT a same-type problem
+  // The text is Korean source copy; ko/en/zh-Hans display strings come from shared/boarding-content-translations.js.
+  const reviewLead = "각 문항의 원본 개념·힌트·해설을 확인하세요.";
+  const conceptScope = "연습은 문항과 겹치는 개념으로 고른 것이며, 같은 유형의 문제는 아니에요.";
+  const reviewPracticeCopy = {
+    legacy: "각 문항의 원본 개념·힌트·해설을 확인한 뒤 지필드 유사 유형으로 이어갈 수 있어요.",
+    "direct-all": "각 문항의 원본 개념·힌트·해설을 확인한 뒤 지필드 유사 유형으로 이어갈 수 있어요.",
+    "direct-some": reviewLead + " 문항별 유사문제는 준비된 일부 문항에서만 이어서 풀 수 있어요.",
+    "direct-none": reviewLead + " 이 시험지에는 문항별 유사문제가 아직 없어요.",
+    "concept-all": "각 문항의 원본 개념·힌트·해설을 확인한 뒤 문항에 연결된 개념 연습으로 이어갈 수 있어요. " + conceptScope,
+    "concept-some": "각 문항의 원본 개념·힌트·해설을 확인한 뒤 개념 연습이 연결된 문항에서 이어갈 수 있어요. " + conceptScope,
+    "concept-none": reviewLead + " 이 시험지에는 연결된 개념 연습이 아직 없어요."
+  };
+  // numbers: the marked review questions (or every question of the paper when none are marked).
+  // Returns null for programs this note does not describe (legacy SASMO/Kangaroo keep their own wording).
+  function reviewPracticeTail(program, year, form, numbers) {
+    let kind;
+    let linked;
+    if (program === "amc8") {
+      const pairs = window.GFIELDAMC8ReviewPractice && window.GFIELDAMC8ReviewPractice.forPaper("amc8", year, "");
+      kind = "direct";
+      linked = numbers.filter(function (number) { return Boolean(pairs && pairs[number]); }).length;
+    } else if (["amc10", "amc12", "aime"].includes(program)) {
+      // Same availability the question helper uses: a study pack must exist, then the matcher's linked exercise.
+      const paper = { program: program, year: year, form: form };
+      const study = window.GFIELDPaperReviewStudy ? window.GFIELDPaperReviewStudy.paperFor(paper) : null;
+      const matcher = study && window.GFIELDContestPracticeMatch ? window.GFIELDContestPracticeMatch.bankFor(paper, study) : null;
+      const bank = study ? (matcher ? matcher.bank : study.bank) || {} : {};
+      kind = "concept";
+      linked = numbers.filter(function (number) { return Boolean(bank[number]); }).length;
+    } else {
+      return null;
+    }
+    return reviewPracticeCopy[`${kind}-${linked === 0 ? "none" : linked === numbers.length ? "all" : "some"}`];
+  }
   function renderResult(result, autoGradeSummary) {
     const label = $("review-paper-label").value.trim();
     const domains = [{ id: "unclassified", title: "영역 미분류" }].concat(analyzer.domainsFor(selectedFormat().id));
@@ -680,7 +778,7 @@
     const reportTitle = selectedFormat().id === "amc12" && selectedYear < 2000 ? `AHSME ${selectedYear}` : selectedFormat().title;
     setText("report-title", `${reportTitle} · ${result.complete ? "전체 결과" : "입력한 결과"}`);
     const historicalName = selectedFormat().id === "amc12" && selectedYear < 2000 ? `AHSME ${selectedYear} · ` : "";
-    setText("report-intro", `${label ? `${label} · ` : historicalName}${paperFormat && paperFormat.durationMinutes ? `${paperFormat.durationMinutes}분 · ` : ""}${result.itemCount}문제 중 ${result.counts.unmarked}문제는 표시하지 않았습니다. ${result.attempted < 3 ? "푼 문제가 3개 미만이어서 비율 비교는 보류했습니다." : `정답률은 실제로 푼 ${result.attempted}문제 기준입니다.`}`);
+    setText("report-intro", `${label ? `${label} · ` : historicalName}${paperFormat && paperFormat.durationMinutes ? `${paperFormat.durationMinutes}분 · ` : ""}${result.itemCount - result.voidedCount}문제 중 ${result.counts.unmarked}문제는 표시하지 않았습니다.${result.voidedCount ? ` 무효 ${result.voidedCount}문항은 분석에서 제외했습니다.` : ""} ${result.attempted < 3 ? "푼 문제가 3개 미만이어서 비율 비교는 보류했습니다." : `정답률은 실제로 푼 ${result.attempted}문제 기준입니다.`}`);
     const answerKeyNote = $("answer-key-result-note");
     answerKeyNote.hidden = !autoGradeSummary;
     answerKeyNote.replaceChildren();
@@ -711,7 +809,7 @@
     if (result.scoreEstimate) setText("score-estimate-value", `${result.scoreEstimate.label} · ${result.scoreEstimate.points} / ${result.scoreEstimate.max}`);
     const scoreEstimateDetails = $("score-estimate").querySelector("span");
     if (scoreEstimateDetails) scoreEstimateDetails.textContent = result.scoreEstimate && result.scoreEstimate.adjustmentNote
-      ? `${result.scoreEstimate.adjustmentNote} 공식 총점 보정과 선택 답안의 학습용 문항 분석은 구분됩니다.`
+      ? `${result.scoreEstimate.adjustmentNote}`
       : "선택한 원본 시험지의 답안에 직접 대조해 입력한 참고 집계예요. 공식 성적과 응시 자격은 해당 연도·지역의 MAA 안내를 확인하세요.";
     const scoreAdjustmentSource = $("score-estimate-adjustment-source");
     if (scoreAdjustmentSource) {
@@ -1081,19 +1179,6 @@
       });
       setText("aime-cohort-stats", `참가자 ${cohort.students.toLocaleString("en-US")}명 · 학교 ${cohort.schools.toLocaleString("en-US")}곳 · 평균 ${cohort.average.toFixed(2)} · 표준편차 ${cohort.standardDeviation.toFixed(2)}. MAA 공개 분포 보고서의 해당 연도·회차 값입니다.`);
     }
-    const aimeGradeReference = window.GFIELDAIMEHistoricalGradeDistributionReference;
-    const aimeGradeSection = $("aime-historical-grade-reference");
-    const aimeGradeResult = selectedFormat().id === "aime" && result.complete && result.scoreEstimate && aimeGradeReference
-      ? aimeGradeReference.referenceFor(aimeKeyYear, aimeKeyForm, grade, result.scoreEstimate.points)
-      : null;
-    aimeGradeSection.hidden = !aimeGradeResult;
-    if (aimeGradeResult) {
-      setText("aime-historical-grade-summary", `${aimeGradeResult.year} AIME ${aimeGradeResult.form} · Grade ${aimeGradeResult.grade} · 학년 표본 ${aimeGradeResult.participants.toLocaleString("en-US")}명 · ${aimeGradeResult.score}/15점`);
-      setText("aime-historical-grade-result", `이 점수보다 낮은 응시자 ${aimeGradeResult.studentsBelowScore.toLocaleString("en-US")}명 / ${aimeGradeResult.participants.toLocaleString("en-US")}명 · ${aimeGradeResult.lowerScorePercent.toFixed(2)}% · 같은 점수 ${aimeGradeResult.studentsAtScore.toLocaleString("en-US")}명`);
-      const aimeGradeSource = $("aime-historical-grade-source");
-      aimeGradeSource.href = aimeGradeResult.sourceUrl;
-      aimeGradeSource.textContent = `MAA 작성 ${aimeGradeResult.year} 연례 보고서 · AIME ${aimeGradeResult.form} 학년별 분포 표 ↗`;
-    }
     const paperPerformance = $("paper-performance");
     paperPerformance.hidden = !result.level || !result.questionBands.length;
     if (!paperPerformance.hidden) {
@@ -1168,7 +1253,7 @@
     );
     const domainHost = $("report-domains");
     domainHost.replaceChildren();
-    const heading = document.createElement("h3"); heading.textContent = `풀이 영역 · ${result.domainClassified}/${result.itemCount}문항`; domainHost.append(heading);
+    const heading = document.createElement("h3"); heading.textContent = `풀이 영역 · ${result.domainClassified}/${result.itemCount - result.voidedCount}문항`; domainHost.append(heading);
     const domainNote = document.createElement("p"); domainNote.className = "report-evidence-note";
     const mappingNote = result.sourceConceptReferenceCount ? ` LIVE 문항 개념 자료 ${result.sourceConceptReferenceCount}개가 연결되어 있어요. 이 중 ${result.sourceMappedCount}문항은 제안 영역을 사용했고 ${result.manualDomainCount}문항은 직접 분류했어요. 영역은 문항마다 바꿀 수 있습니다.` : " 원본 풀이의 문항별 개념 태그 연결 자료가 없는 회차는 직접 분류한 영역만 사용합니다.";
     domainNote.textContent = `정답률은 표시한 풀이 문항만으로 계산하고, 미응답은 따로 보여 드려요.${mappingNote} 3문제 미만은 비교하지 않습니다.`;
@@ -1202,14 +1287,22 @@
     const responseCohortQualityNote = cohortForYear && cohortForYear.sourceStatus.includes("Source reconciliation warning")
       ? " 원본 보고서의 문항 정답률로 계산한 평균과 요약 평균이 일치하지 않아, 이 비율은 문항별 응답 참고용으로만 표시합니다."
       : "";
+    const noteNumbers = result.reviewItems.length
+      ? result.reviewItems.map(function (item) { return item.number; })
+      : Array.from({ length: (paperFormat && paperFormat.itemCount) || 25 }, function (_, index) { return index + 1; });
+    const practiceTail = reviewPracticeTail(selectedFormat().id, selectedYear, selectedForm, noteNumbers) || reviewPracticeCopy.legacy;
     $("report-review-items-note").textContent = showItemResponses
       ? `직접 표시한 오답과 미응답입니다. ${responseCohortLabel}${cohortForYear.respondentCount == null ? " (응답자 수·지역 범위 미공개)" : ` ${cohortForYear.respondentCount.toLocaleString("en-US")}명`}의 문항별 응답 비율을 참고로 보여 줍니다. ${cohortForYear.availableQuestionCount < 25 ? `공개된 문항별 비율은 25문항 중 ${cohortForYear.availableQuestionCount}문항입니다. ` : ""}${selectedYear === 2009 && cohortForYear.respondentCount === 151367 ? "MAA 보고서 Table 8은 151,367명, 같은 보고서 Table 1은 150,733명으로 서로 다르게 적습니다. 셀 추출이 불완전한 5문항은 표시하지 않습니다." : isSchoolCohort ? "특정 학교 응시집단 표본이며 전국 학년 기준이 아닙니다." : "과거 응답 자료이며 학년별 비교나 현재 기준은 아닙니다."}${responseCohortQualityNote}`
-      : `직접 표시한 오답과 미응답입니다. ${["amc8", "amc10", "amc12"].includes(selectedFormat().id) ? "이 연도·시험지의 공개 문항별 응답 통계가 없어 집단 정답률 비교는 표시하지 않습니다. " : ""}각 문항의 원본 개념·힌트·해설을 확인한 뒤 지필드 유사 유형으로 이어갈 수 있어요.`;
+      : `직접 표시한 오답과 미응답입니다. ${["amc8", "amc10", "amc12"].includes(selectedFormat().id) ? "이 연도·시험지의 공개 문항별 응답 통계가 없어 집단 정답률 비교는 표시하지 않습니다. " : ""}${practiceTail}`;
     result.reviewItems.forEach(function (item) {
       const itemReference = showItemResponses ? responseForItem(item.number, item.answer) : null;
       const row = document.createElement("li");
       const domain = domains.find(function (entry) { return entry.id === item.domain; });
       const reason = reasons.find(function (entry) { return entry.id === item.reason; });
+      row.dataset.reviewQuestion = String(item.number);
+      row.dataset.reviewStatus = item.status;
+      row.dataset.reviewAnswer = item.answer || "";
+      row.dataset.reviewReason = item.reason || "";
       const itemState = item.status === "wrong" ? "오답" : "미응답";
       const blankReason = blankReasons.find(function (entry) { return entry.id === item.reason; });
       const selectedForm = $("archive-form").value || params.get("form") || "";
@@ -1219,6 +1312,27 @@
       const summary = document.createElement("span");
       summary.textContent = `${item.number}번 · ${itemState} · ${details.join(" · ")}`;
       row.append(summary);
+      const aimeSolutions = window.GFIELDAIMEChineseSolutions;
+      const aimeSolution = selectedFormat().id === "aime" && aimeSolutions
+        ? aimeSolutions.solutionFor(selectedYear, selectedForm, item.number)
+        : null;
+      if (aimeSolution) {
+        const locale = window.GFIELDContentI18n ? window.GFIELDContentI18n.current() : "zh-Hans";
+        const displayLocale = locale === "en-SG" ? "en" : locale;
+        const explanation = aimeSolution.explanation[displayLocale] || aimeSolution.explanation["zh-Hans"];
+        const localSolution = document.createElement("details");
+        localSolution.className = "gfield-authored-solution";
+        const localHeading = document.createElement("summary");
+        localHeading.textContent = locale === "ko" ? "지필드 풀이 보기" : locale === "en" || locale === "en-SG" ? "View GFIELD solution" : "查看 GFIELD 解答";
+        const solutionLabel = document.createElement("p");
+        solutionLabel.className = "gfield-solution-meta";
+        const answerLabel = locale === "ko" ? "정답" : locale === "en" || locale === "en-SG" ? "Answer" : "答案";
+        solutionLabel.textContent = `${aimeSolution.domainByLocale[displayLocale] || aimeSolution.domainByLocale["zh-Hans"]} · ${aimeSolution.conceptsByLocale[displayLocale].join(" · ")} · ${answerLabel} ${aimeSolution.answer}`;
+        const steps = document.createElement("ol");
+        explanation.forEach(function (step) { const line = document.createElement("li"); appendSolutionMath(line, step, displayLocale); steps.append(line); });
+        localSolution.append(localHeading, solutionLabel, steps);
+        row.append(localSolution);
+      }
       if (itemReference) {
         const population = document.createElement("small");
         population.className = "report-item-response-reference";
@@ -1296,6 +1410,21 @@
         return reference ? reference.sourceConcepts : [];
       })));
       if (sourceConcepts.length) practiceParams.set("sourceConcepts", sourceConcepts.join(","));
+    }
+    const conceptGraph = window.GFIELDConceptPaths;
+    const sourceTags = (practiceParams.get("sourceConcepts") || "").split(",").filter(Boolean);
+    const conceptPaths = conceptGraph ? conceptGraph.forTags(sourceTags) : [];
+    const conceptLink = $("report-concept-path-link");
+    if (conceptLink) {
+      conceptLink.hidden = conceptPaths.length === 0;
+      conceptLink.removeAttribute("href");
+      if (conceptPaths.length) {
+        const path = conceptPaths[0];
+        const node = conceptGraph.nodes.find(candidate => path.nodes.includes(candidate.id) && candidate.tags.some(tag => sourceTags.includes(tag)));
+        const query = new URLSearchParams({ grade: String(grade), locale: params.get("locale") || "ko", conceptPath: path.id, conceptNode: node.id,
+          sourceProgram: selectedFormat().id, sourceYear: practiceParams.get("sourceYear") || "", sourceForm: practiceParams.get("sourceForm") || "", sourceQuestions: practiceParams.get("sourceQuestions") || "" });
+        conceptLink.href = "./boarding-roadmap.html?" + query.toString() + "#my-study";
+      }
     }
     const followUpRoutes = {
       amc8: { href: `./amc8-grade7-mock-exam.html?${new URLSearchParams({ grade: String(grade), domains: practiceDomains.join(","), sourceYear: practiceParams.get("sourceYear") || "", sourceForm: practiceParams.get("sourceForm") || "", sourceQuestions: practiceParams.get("sourceQuestions") || "", sourceConcepts: practiceParams.get("sourceConcepts") || "" }).toString()}`, title: "지필드 AMC 8 범위 모의고사", copy: "원본에서 표시한 개념을 지필드 자체 모의고사와 후속 창작 연습으로 연결합니다. 원본 결과와 모의고사 결과는 별도로 확인해요." },
@@ -1377,6 +1506,7 @@
   function localToday() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
   function collectConceptEvidence(program, year, form) {
     return window.GFIELDPaperLearningProfile.conceptsFromMarks(readMarks(), function (number) {
+      if (answerKeyReference?.answerFor(program, year, form, number)?.voided) return null;
       return itemConceptReference ? itemConceptReference.referenceFor(program, year, form, number) : null;
     });
   }
@@ -1438,7 +1568,7 @@
       paper: paperLibrary && paperLibrary.archiveFor(format.id) ? { year: Number($("archive-year").value), form: $("archive-form").value || "",
         ...(lastDiagnostic.complete && lastDiagnostic.scoreEstimate ? { points: lastDiagnostic.scoreEstimate.points, max: lastDiagnostic.scoreEstimate.max } : {}) } : null,
       officialPercentile: format.id === "kangaroo" && $("official-percentile").value !== "" ? Number($("official-percentile").value) : null,
-      summary: { itemCount: lastDiagnostic.itemCount, correct: lastDiagnostic.counts.correct, wrong: lastDiagnostic.counts.wrong, blank: lastDiagnostic.counts.blank,
+      summary: { itemCount: lastDiagnostic.itemCount, ...(lastDiagnostic.voidedCount ? { voided: lastDiagnostic.voidedCount } : {}), correct: lastDiagnostic.counts.correct, wrong: lastDiagnostic.counts.wrong, blank: lastDiagnostic.counts.blank,
         unmarked: lastDiagnostic.counts.unmarked, attempted: lastDiagnostic.attempted, domainClassified: lastDiagnostic.domainClassified, reasonClassified: lastDiagnostic.reasonClassified },
       domains: lastDiagnostic.domains.map(function (domain) { return { id: domain.id, attempted: domain.attempted, correct: domain.correct, wrong: domain.wrong, blank: domain.blank }; }),
       reasons: lastDiagnostic.reasons.filter(function (reason) { return reason.count > 0; }).map(function (reason) { return { id: reason.id, count: reason.count }; }),

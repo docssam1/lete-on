@@ -4,7 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>GFIELD Cube Town - Print Study</title>
-    <link rel="stylesheet" href="./print.css?v=lab-one-1" />
+    <link rel="stylesheet" href="./print.css?v=minmax-print-20261203b" />
+    <link rel="stylesheet" href="./minmax-print.css?v=minmax-print-20261203b" />
   </head>
   <body>
     <header class="print-toolbar">
@@ -22,6 +23,7 @@
           <option value="copy-wood">똑같이 쌓기 · 원목 관찰</option>
           <option value="copy-color">똑같이 쌓기 · 컬러 색칠</option>
           <option value="count-heights">쌓기나무 개수 세기</option>
+          <option value="minmax">최대·최소 큐브 챌린지</option>
           <option value="three-views">여러 방향에서 본 모양</option>
         </select>
       </div>
@@ -34,8 +36,10 @@
       </div>
       <div class="tool-field">
         <label for="countSelect">문제 수</label>
-        <select id="countSelect"><option value="5">5문제</option><option value="10" selected>10문제</option><option value="20">20문제</option></select>
+        <select id="countSelect"><option value="5">5문제</option><option value="10" selected>10문제</option><option value="20">20문제</option><option value="50" hidden disabled>50문제</option></select>
       </div>
+      <div id="minmaxScopeField" class="tool-field" hidden><label for="minmaxScope">인쇄 범위</label><select id="minmaxScope"><option value="all">문제와 풀이</option><option value="questions">문제만</option><option value="answers">답안·풀이만</option><option value="quick">빠른 정답만</option></select></div>
+      <span id="poolNotice" hidden></span>
       <label class="answer-toggle"><input id="coverToggle" type="checkbox" checked /> 표지 포함</label>
       <label class="answer-toggle"><input id="answerToggle" type="checkbox" checked /> 정답지 포함</label>
       <button id="generate" type="button">새 문제</button>
@@ -65,13 +69,16 @@
 
       <div id="questionSheets"></div>
 
-      <section id="answerSheet" class="sheet answer-sheet">
-        <header class="sheet-header">
-          <div><span>GFIELD CUBE TOWN</span><h1>정답지</h1></div>
-        </header>
-        <div id="answers" class="answer-grid"></div>
-      </section>
+      <section id="duplexBlank" class="sheet duplex-blank" hidden></section>
+      <div id="answerSheets">
+        <section id="answerSheet" class="sheet answer-sheet">
+          <header class="sheet-header">
+            <div><span>GFIELD CUBE TOWN</span><h1>정답지</h1></div>
+          </header>
+          <div id="answers" class="answer-grid"></div>
+        </section>
+      </div>
     </main>
-    <script type="module" src="./print.js?v=lab-one-1"></script>
+    <script type="module" src="./print.js?v=minmax-print-20261203b"></script>
   </body>
 </html>

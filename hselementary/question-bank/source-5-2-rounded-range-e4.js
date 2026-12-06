@@ -17,15 +17,18 @@
   // Synthetic targets deliberately exclude the source values 4400, 4500, and 7000.
   const explorationTargets = [3200, 6800, 9200];
   const thousandTargets = [9000, 13000, 17000];
+  // 2026-12-02: 원문 두 유형도 pool 0(원문 4500·7000)에 같은 조건 구조의 변형 pool 1·2를 더한다(유사문항 값과 겹치지 않게 고름, 독립 Python 검산).
+  const originalExplorationTargets = [4500, 5300, 2700];
+  const originalThousandTargets = [7000, 4000, 25000];
   const fmt = value => Number(value).toLocaleString("en-US");
 
   function getQuestion(sourceItemId, variant = 0, difficultyOffset = 0) {
     const original = sourceItemId === explorationOriginalId || sourceItemId === exampleOriginalId;
-    if (!Number.isSafeInteger(variant) || variant < 0 || variant > (original ? 0 : 2) || ![-1, 0, 1].includes(difficultyOffset)) return null;
+    if (!Number.isSafeInteger(variant) || variant < 0 || variant > 2 || ![-1, 0, 1].includes(difficultyOffset)) return null;
     const exploration = sourceItemId === explorationId || sourceItemId === explorationOriginalId;
     if (!exploration && sourceItemId !== exampleId && sourceItemId !== exampleOriginalId) return null;
     const key = original ? (exploration ? explorationOriginalKey : exampleOriginalKey) : (exploration ? explorationKey : exampleKey);
-    const data = original ? (exploration ? 4500 : 7000) : (exploration ? explorationTargets[variant] : thousandTargets[variant]);
+    const data = original ? (exploration ? originalExplorationTargets[variant] : originalThousandTargets[variant]) : (exploration ? explorationTargets[variant] : thousandTargets[variant]);
     if (original) difficultyOffset = 0;
     const value = data + (difficultyOffset * (exploration ? 100 : 1000));
     let prompt;
@@ -54,10 +57,11 @@
     const promptContent = original && !exploration
       ? `<p>다음 조건을 모두 만족하는 가장 작은 자연수를 구하여라.</p><ul><li>반올림하여 천의 자리까지 나타내면 ${fmt(value)}이 된다.</li><li>버림하거나 반올림하여 백의 자리까지 나타낸 어림수는 같다.</li><li>올림하거나 반올림하여 십의 자리까지 나타낸 어림수는 같다.</li></ul>`
       : `<p>${prompt}</p>`;
+    const tonedContent = original && variant ? promptContent.replace("구하여라.", "구하세요.").replace("이 된다.", "이 됩니다.").replace("어림수는 같다.</li><li>", "어림수는 같습니다.</li><li>").replace("어림수는 같다.</li></ul>", "어림수는 같습니다.</li></ul>").replace("이다. 어떤 수가 될 수 있는 수는 모두 몇 개인가?", "입니다. 어떤 수가 될 수 있는 수는 모두 몇 개인가요?") : promptContent;
     return Object.freeze({
-      prompt: `<div data-source-item="${sourceItemId}" data-source-item-id="${sourceItemId}" data-pool-index="${variant}" data-variant="${variant}" data-difficulty-offset="${difficultyOffset}" data-level="${difficultyOffset + 1}">${promptContent}</div>`,
+      prompt: `<div data-source-item="${sourceItemId}" data-source-item-id="${sourceItemId}" data-pool-index="${variant}" data-variant="${variant}" data-difficulty-offset="${difficultyOffset}" data-level="${difficultyOffset + 1}">${tonedContent}</div>`,
       answer, solution: `<div data-source-answer="${sourceItemId}">${solution}</div>`, sourceItemId, generator: key,
-      generationMode: "fixed-verified-pool", verifiedPoolIndex: variant, verifiedVariantCount: original ? 1 : 3, verifiedVariantTarget: original ? 1 : 3,
+      generationMode: "fixed-verified-pool", verifiedPoolIndex: variant, verifiedVariantCount: 3, verifiedVariantTarget: 3,
       verifiedVariantId: `${sourceItemId}:v${variant}`, difficultyOffset, difficultyLevel: difficultyOffset + 1,
       difficultyRank: difficultyOffset + 1, sourceStructurePreserved: true, answerVisualRequired: false, answerVisualStatus: "not-required",
       publisherKeyVerified: false, publisherAnswerVerified: false, handwrittenAnswerVerified: false,

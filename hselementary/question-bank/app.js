@@ -2,94 +2,44 @@
   const curriculum = window.HSE_CURRICULUM;
   const generatorApi = window.HSE_GENERATORS;
   const mathNotation = window.HSE_MATH_NOTATION;
+  const mathRender = window.HSE_MATH_RENDER;
   const identityApi = window.HSE_IDENTITY;
   const bankAccess = window.HSE_BANK_ACCESS;
-  if (!curriculum || !generatorApi || !mathNotation || !identityApi || !bankAccess) throw new Error("초등 문제은행 데이터를 불러오지 못했습니다.");
+  if (!curriculum || !generatorApi || !mathNotation || !mathRender || !identityApi || !bankAccess) throw new Error("초등 문제은행 데이터를 불러오지 못했습니다.");
 
   const $ = (id) => document.getElementById(id);
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>'"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
   const hash = (value) => [...value].reduce((sum, character) => Math.imul(sum ^ character.charCodeAt(0), 16777619), 2166136261) >>> 0;
   const typeDisplayName = type => type.label && type.label !== "핵심 유형" ? type.label : type.name;
-  // 2026-11-29: 교재(심화·실력). 실력 교재 유형은 단원에 book: "silryeok"이 붙는다(source-4-1-silryeok.js).
-  const BOOK_NAMES = { simwha: "심화", silryeok: "실력" };
-  const difficultyBandLabel = type => type.book === "silryeok" ? "실력 교재" : ({ "-1": "심화 쉬움", "0": "심화 기준", "1": "심화 어려움" })[String(type.difficultyBand)] || "심화 기준";
-
-  function renderMathNotation(markup) {
-    const template = document.createElement("template");
-    template.innerHTML = String(markup ?? "");
-    function appendMathTokens(target, tokens) {
-      tokens.forEach(token => {
-        if (token.type === "text") {
-          target.append(token.value);
-        } else if (token.type === "fraction") {
-          const fraction = document.createElement("span");
-          fraction.className = "math-fraction";
-          fraction.setAttribute("role", "img");
-          fraction.setAttribute("aria-label", mathNotation.fractionAria(token));
-          const numerator = document.createElement("span");
-          const denominator = document.createElement("span");
-          appendMathTokens(numerator, token.numerator);
-          appendMathTokens(denominator, token.denominator);
-          fraction.append(numerator, denominator);
-          target.append(fraction);
-        } else if (token.type === "mixed") {
-          const mixed = document.createElement("span");
-          mixed.className = "math-mixed-number";
-          mixed.setAttribute("role", "img");
-          mixed.setAttribute("aria-label", mathNotation.mixedAria(token));
-          const whole = document.createElement("span");
-          whole.textContent = token.whole;
-          mixed.append(whole);
-          appendMathTokens(mixed, [token.fraction]);
-          target.append(mixed);
-        } else {
-          const unit = document.createElement("span");
-          unit.className = "math-unit";
-          unit.setAttribute("aria-label", `${token.base} ${token.power === "2" ? "제곱" : "세제곱"}`);
-          unit.append(token.base);
-          const power = document.createElement("sup");
-          power.textContent = token.power;
-          unit.append(power);
-          target.append(unit);
-        }
-      });
-    }
-
-    const walker = document.createTreeWalker(template.content, NodeFilter.SHOW_TEXT);
-    const textNodes = [];
-    while (walker.nextNode()) textNodes.push(walker.currentNode);
-
-    textNodes.forEach(node => {
-      const parent = node.parentElement;
-      if (parent?.closest("svg, script, style, code, .math-fraction, .math-unit, [data-math-raw]")) return;
-      const tokens = mathNotation.tokenize(node.nodeValue);
-      if (tokens.length === 1 && tokens[0].type === "text" && tokens[0].value === node.nodeValue) return;
-      const fragment = document.createDocumentFragment();
-      appendMathTokens(fragment, tokens);
-      node.replaceWith(fragment);
-    });
-
-    template.content.querySelectorAll("svg text").forEach(text => {
-      if (text.children.length) return;
-      const normalized = mathNotation.normalizeMathText(text.textContent).replace(/(km|cm|mm|m)\^([23])/g, "$1$2");
-      const matches = [...normalized.matchAll(/(km|cm|mm|m)([²³]|[23])(?!\d)/g)];
-      if (!matches.length) return;
-      const fragment = document.createDocumentFragment();
-      let cursor = 0;
-      matches.forEach(match => {
-        fragment.append(normalized.slice(cursor, match.index), match[1]);
-        const power = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
-        power.setAttribute("baseline-shift", "super");
-        power.setAttribute("font-size", "70%");
-        power.textContent = match[2] === "²" || match[2] === "2" ? "2" : "3";
-        fragment.append(power);
-        cursor = match.index + match[0].length;
-      });
-      fragment.append(normalized.slice(cursor));
-      text.replaceChildren(fragment);
-    });
-    return template.innerHTML;
+  const searchText = value => String(value ?? "").normalize("NFKC").toLocaleLowerCase("ko").replace(/\s+/g, " ").trim();
+  const sourceNumberPattern = /^(?:(확인\s*학습|개념\s*탐구|예제|mission|미션)\s*)?(\d+(?:\s*[-–]\s*\d+)*)(?:\s*번)?(?:\s*\((\d+)\))?(?=\s|$|[.·])/u;
+  function sourceNumber(value) {
+    const label = searchText(value);
+    const match = sourceNumberPattern.exec(label);
+    if (!match) return null;
+    const section = match[1]?.replace(/\s/g, "");
+    return {
+      section: section === "미션" ? "mission" : section,
+      number: match[2].split(/\s*[-–]\s*/).map(part => String(Number(part))).join("-"),
+      part: match[3],
+      matched: match[0]
+    };
   }
+  const isSingleDifficultyVariant = question => Boolean(question.difficultyPool && question.verifiedVariantCount === 1);
+  function shownQuestionLabel(type, question) {
+    const label = typeDisplayName(type);
+    if (!isSingleDifficultyVariant(question) || label.includes("유사문항")) return label;
+    const shortLabel = label.replace(/ · (?:확인학습 )?원문(?: [^·]*)?$/, "");
+    return `${shortLabel} · 유사문항`;
+  }
+
+  // 2026-11-29: 교재(심화·실력). 실력 교재 유형은 단원에 book: "silryeok"이 붙는다(source-4-1-silryeok.js).
+  const BOOK_NAMES = { simwha: "심화", silryeok: "실력", ilpum: "일품" };
+  const difficultyBandLabel = type => type.book !== "simwha" && BOOK_NAMES[type.book]
+    ? `${BOOK_NAMES[type.book]} 교재`
+    : ({ "-1": "심화 쉬움", "0": "심화 기준", "1": "심화 어려움" })[String(type.difficultyBand)] || "심화 기준";
+
+  const renderMathNotation = markup => window.HSE_MATH_RENDER.render(markup);
 
   const types = curriculum.semesters.flatMap(semester => semester.units.flatMap(unit => unit.subunits.flatMap(subunit => subunit.types.map(type => ({
     ...type,
@@ -104,6 +54,7 @@
     subunitId: subunit.id,
     subunitNumber: subunit.number,
     subunitName: subunit.name,
+    sourceNumber: sourceNumber(type.sourceItemLabel),
     generator: generatorApi.generatorKey({ ...type, semesterId: semester.id, unitId: unit.id, unitName: unit.name })
   })))));
   const typeById = new Map(types.map(type => [type.id, type]));
@@ -127,6 +78,10 @@
   }
   let previewPopover = null;
   let previewAnchor = null;
+  let previewPinned = false;
+  let previewOpenTimer;
+  let previewCloseTimer;
+  const inlinePreview = matchMedia("(max-width: 700px)");
 
   const state = {
     grade: 4,
@@ -141,7 +96,8 @@
     mixDifficulty: false,
     difficulties: new Set([0]),
     selected: new Set(),
-    collapsedUnits: new Set(),
+    openUnits: new Set(),
+    closedSearchUnits: new Set(),
     count: 12,
     questions: [],
     view: "problem",
@@ -181,16 +137,44 @@
     return Boolean(type?.generator) && !type.reviewLocked && bankAccess.canAccess(type.grade, type.term);
   }
 
+  function questionNumberFilter(text) {
+    const query = sourceNumber(text);
+    if (query?.matched === text) {
+      return type => {
+        const source = type.sourceNumber;
+        return source?.number === query.number &&
+          (!query.section || source.section === query.section) &&
+          (!query.part || source.part === query.part);
+      };
+    }
+    const typeNumberMatch = /^유형\s*(\d+)\s*(?:번)?$/u.exec(text);
+    if (!typeNumberMatch) return null;
+    const typeNumber = Number(typeNumberMatch[1]);
+    return type => Number(type.typeNumber || type.number) === typeNumber;
+  }
+
+  function catalogSearchFilter(value) {
+    const search = searchText(value);
+    if (!search) return () => true;
+    const terms = /^\d+(?:번)?(?: \d+(?:번)?)+$/u.test(search)
+      ? search.split(" ")
+      : search.split(/[,、]/u).map(term => term.trim()).filter(Boolean);
+    const numberFilters = [...new Set(terms)].map(questionNumberFilter);
+    if (numberFilters.length && numberFilters.every(Boolean)) {
+      return type => numberFilters.some(matches => matches(type));
+    }
+    return type => searchText(`${typeDisplayName(type)} ${type.sourceItemLabel || ""} ${type.name} ${type.subunitName} ${type.unitName}`).includes(search);
+  }
+
   function visibleTypes() {
-    const search = state.search.trim().toLocaleLowerCase("ko");
+    const matchesSearch = catalogSearchFilter(state.search);
     return types.filter(type => {
       const primary = type.grade === state.grade && type.term === state.term;
       if (!primary && !state.extraSemesters.has(semesterKey(type.grade, type.term))) return false;
       if (!primary && !bankAccess.canAccess(type.grade, type.term)) return false;
       if (type.book !== state.book) return false;
       if (primary && state.unitId && type.unitId !== state.unitId) return false;
-      if (search && !`${typeDisplayName(type)} ${type.sourceItemLabel || ""} ${type.name} ${type.subunitName} ${type.unitName}`.toLocaleLowerCase("ko").includes(search)) return false;
-      return true;
+      return matchesSearch(type);
     });
   }
 
@@ -220,12 +204,14 @@
     const commonType = commonQuestionType(type);
     const linked = !ready && Boolean(commonType?.generator && !commonType.reviewLocked);
     const selected = isTypeSelected(type);
-    const number = String(type.typeNumber || type.number).padStart(2, "0");
-    const sourceLabel = type.creativePractice ? "창작 연습 · " : type.sourceItemLabel ? (type.book === "silryeok" ? "실력 원문 " : "원문 ") + escapeHtml(type.sourceItemLabel) + " · " : "";
+    const number = type.sourceNumber?.number || String(type.typeNumber || type.number).padStart(2, "0");
+    const numberLabel = type.sourceNumber ? type.sourceItemLabel : `유형 ${number}`;
+    const sourcePrefix = type.book === "ilpum" ? "일품 " : type.book === "silryeok" ? "실력 원문 " : "원문 ";
+    const sourceLabel = type.creativePractice ? "창작 연습 · " : type.sourceItemLabel ? sourcePrefix + escapeHtml(type.sourceItemLabel) + " · " : "";
     const alternativeHint = !ready && !linked && availableAlternative(type) ? '<span class="tree-alternative-hint">유사문항 있음 · 눌러서 선택</span>' : '';
-    return '<div class="tree-type ' + (selected ? "is-selected" : "") + (ready || linked ? "" : " is-pending") + (alternativeHint ? " has-alternative" : "") + '" data-preview-type-id="' + type.id + '" role="button" tabindex="0" aria-label="' + escapeHtml(typeDisplayName(type)) + (alternativeHint ? ' 유사문항 있음' : '') + ' 유형 예시 미리보기" aria-controls="typePreviewPopover" aria-expanded="false">' +
-      '<input type="checkbox" data-type-id="' + type.id + '" ' + (selected ? "checked" : "") + (ready ? "" : " disabled") + '>' +
-      '<span class="tree-type-number">' + number + '</span>' +
+    return '<div class="tree-type ' + (selected ? "is-selected" : "") + (ready || linked ? "" : " is-pending") + (alternativeHint ? " has-alternative" : "") + '" data-preview-type-id="' + type.id + '" role="button" tabindex="0" aria-label="' + escapeHtml(numberLabel + ' · ' + typeDisplayName(type)) + (alternativeHint ? ' 유사문항 있음' : '') + ' 유형 예시 미리보기" aria-controls="typePreviewPopover" aria-expanded="false">' +
+      '<input type="checkbox" data-type-id="' + type.id + '" aria-label="' + escapeHtml(numberLabel + ' · ' + typeDisplayName(type) + ' 선택') + '" ' + (selected ? "checked" : "") + (ready ? "" : " disabled") + '>' +
+      '<span class="tree-type-number' + (type.sourceNumber ? '' : ' is-type-index') + '" title="' + escapeHtml(numberLabel) + '">' + (type.sourceNumber ? '' : '유형 ') + escapeHtml(number) + '</span>' +
       '<span class="tree-type-copy"><strong>' + escapeHtml(typeDisplayName(type)) + '</strong><small>' + sourceLabel + type.grade + '학년 ' + type.term + '학기 · <i class="difficulty-band difficulty-band-' + type.difficultyBand + '">' + difficultyBandLabel(type) + '</i>' + (linked ? ' · 공통 유형 연결' : '') + alternativeHint + '</small></span>' +
       '<span class="tree-type-preview-action" aria-hidden="true">미리보기</span>' +
       '<span class="tree-type-state ' + (ready || linked ? "is-ready" : "") + '">' + (ready ? "생성 가능" : linked ? "공통 유형" : "검수 대기") + '</span>' +
@@ -249,7 +235,7 @@
     }).join("");
   }
   function renderCatalog() {
-    hideTypePreview(true);
+    hideTypePreview();
     renderSemesterPicker();
     const visible = visibleTypes();
     const semesters = shownSemesters();
@@ -257,7 +243,7 @@
     const unitMarkup = unit => {
       const unitTypes = visible.filter(type => type.unitId === unit.id);
       if (!unitTypes.length) return "";
-      const isOpen = !state.collapsedUnits.has(unit.id);
+      const isOpen = state.search.trim() ? !state.closedSearchUnits.has(unit.id) : state.openUnits.has(unit.id);
       const readyCount = new Set(unitTypes.flatMap(type => {
         if (type.generator && !type.reviewLocked) return [(sourceQuestionType(type) || type).id];
         const commonType = commonQuestionType(type);
@@ -265,15 +251,15 @@
       })).size;
       return '<section class="tree-unit ' + (isOpen ? "is-open" : "") + '">' +
         '<div class="tree-unit-row">' + groupCheckbox("unit", unit.id, unitTypes, unit.name) +
-        '<button class="tree-unit-toggle" type="button" data-tree-unit="' + unit.id + '" aria-expanded="' + isOpen + '">' +
+        '<button class="tree-unit-toggle" type="button" data-tree-unit="' + unit.id + '" aria-expanded="' + isOpen + '" aria-controls="tree-branch-' + unit.id + '">' +
           '<span class="tree-chevron" aria-hidden="true">›</span><span class="tree-unit-number">' + unit.number + '</span>' +
           '<span class="tree-unit-copy"><strong>' + escapeHtml(unit.name) + '</strong><small>' + readyCount + '개 유형 생성 가능</small></span>' +
         '</button></div>' +
-        '<div class="tree-branch" ' + (isOpen ? "" : "hidden") + '>' + (unit.subunits || []).map(subunit => {
+        '<div class="tree-branch" id="tree-branch-' + unit.id + '"' + (isOpen ? ">" : " hidden>") + (isOpen ? (unit.subunits || []).map(subunit => {
           const subunitTypes = unitTypes.filter(type => type.subunitId === subunit.id);
           if (!subunitTypes.length) return "";
           return '<section class="tree-subunit"><div class="tree-subunit-head">' + groupCheckbox("subunit", subunit.id, subunitTypes, subunit.name) + '<span>소단원 ' + String(subunit.number).padStart(2, "0") + '</span><strong>' + escapeHtml(subunit.name) + '</strong></div>' + subunitTypes.map(typeTreeRow).join("") + '</section>';
-        }).join("") + '</div>' +
+        }).join("") : "") + '</div>' +
       '</section>';
     };
     const markup = semesters.map(semester => {
@@ -295,9 +281,17 @@
     previewPopover.id = "typePreviewPopover";
     previewPopover.className = "type-preview-popover";
     previewPopover.setAttribute("role", "region");
-    previewPopover.setAttribute("aria-label", "선택한 유형 예시 미리보기");
+    previewPopover.setAttribute("aria-label", "유형 예시 미리보기");
     previewPopover.setAttribute("aria-live", "polite");
     previewPopover.hidden = true;
+    previewPopover.addEventListener("pointerenter", event => {
+      if (event.pointerType !== "mouse") return;
+      clearTimeout(previewOpenTimer);
+      clearTimeout(previewCloseTimer);
+    });
+    previewPopover.addEventListener("pointerleave", event => {
+      if (event.pointerType === "mouse") schedulePreviewClose(event.relatedTarget);
+    });
     previewPopover.addEventListener("click", event => {
       const alternativeButton = event.target.closest("button[data-select-alternative-type]");
       if (alternativeButton) {
@@ -307,7 +301,6 @@
             alternative.semesterId === original.semesterId && alternative.unitId === original.unitId &&
             alternative.generator && !alternative.reviewLocked) {
           state.selected.add(alternative.id);
-          hideTypePreview(true);
           renderCatalog();
         }
         return;
@@ -323,37 +316,28 @@
       }
       if (!event.target.closest("[data-close-type-preview]")) return;
       const anchor = previewAnchor;
-      hideTypePreview(true);
-      anchor?.focus();
+      hideTypePreview();
+      anchor?.focus({ preventScroll: true });
     });
     document.querySelector(".selection-metrics").insertAdjacentElement("beforebegin", previewPopover);
     return previewPopover;
   }
 
   function placeTypePreview(anchor, popover) {
-    if (matchMedia("(max-width: 700px)").matches) {
-      anchor.insertAdjacentElement("afterend", popover);
+    if (inlinePreview.matches) {
+      if (anchor.nextElementSibling !== popover) anchor.insertAdjacentElement("afterend", popover);
       return;
     }
-    document.querySelector(".selection-metrics").insertAdjacentElement("beforebegin", popover);
+    const metrics = document.querySelector(".selection-metrics");
+    if (metrics.previousElementSibling !== popover) metrics.insertAdjacentElement("beforebegin", popover);
   }
 
   function showTypePreview(typeId, anchor) {
-    if (previewAnchor === anchor && previewPopover && !previewPopover.hidden) {
-      hideTypePreview(true);
-      return;
-    }
+    if (previewAnchor === anchor) return;
     const type = typeById.get(typeId);
     if (!type) return;
     const popover = ensurePreviewPopover();
-    if (previewAnchor) {
-      previewAnchor.classList.remove("is-previewing");
-      previewAnchor.setAttribute("aria-expanded", "false");
-    }
-    previewAnchor = anchor;
-    previewAnchor.classList.add("is-previewing");
-    previewAnchor.setAttribute("aria-expanded", "true");
-    const sourcePage = type.sourcePrintedPage !== undefined && type.sourcePrintedPage !== null && type.sourcePrintedPage !== ""
+    const sourcePage = type.book !== "ilpum" && type.sourcePrintedPage !== undefined && type.sourcePrintedPage !== null && type.sourcePrintedPage !== ""
       ? ` · 교재 ${escapeHtml(type.sourcePrintedPage)}쪽`
       : "";
     const source = type.creativePractice
@@ -363,7 +347,7 @@
       : `${type.grade}학년 ${type.term}학기 분류`;
     const sourceLine = type.sourceRelationship === "downstream-number-corrected-adaptation"
       ? `<div class="type-preview-source"><b>조건 보정 유사문항</b><small>원문 ${escapeHtml(type.sourceItemLabel)}의 풀이 구조 · 하류 방향 명시, 물살 수치 보정</small></div>`
-      : `<div class="type-preview-source"><b>유형 예시</b><small>대표 문제 · ${source}</small></div>`;
+      : `<div class="type-preview-source"><b>유형 예시</b><small>대표 문제 · ${source}</small></div>${type.sourceMeta?.publisherKeyNote ? `<div class="type-preview-source-note">${escapeHtml(type.sourceMeta.publisherKeyNote)}</div>` : ""}`;
     const header = title => `<header><div>${title}</div><button type="button" class="type-preview-close" data-close-type-preview aria-label="미리보기 닫기">×</button></header>`;
     const commonType = commonQuestionType(type);
     if (commonType?.generator && !commonType.reviewLocked) {
@@ -382,29 +366,68 @@
     } else {
       const generated = generatorApi.generate(type, currentLevel().rank, state.difficulty, hash(`preview:${type.id}`), type.generationMode === "fixed-verified-pool" ? 0 : type.variant ?? 0);
       if (!generated) return;
-      popover.innerHTML = `${header(`<span>${type.grade}학년 ${type.term}학기 · ${escapeHtml(type.unitName)} · ${difficultyBandLabel(type)}</span><strong>${escapeHtml(typeDisplayName(type))}</strong>`)}${sourceLine}<div class="type-preview-question">${renderMathNotation(generated.prompt)}</div><footer>${escapeHtml(currentDifficultyLabel())} · 고정된 유형 예시</footer>`;
+      const exampleSource = isSingleDifficultyVariant(generated)
+        ? `<div class="type-preview-source"><b>유사문항</b><small>${source}</small></div>`
+        : sourceLine;
+      popover.innerHTML = `${header(`<span>${type.grade}학년 ${type.term}학기 · ${escapeHtml(type.unitName)} · ${difficultyBandLabel(type)}</span><strong>${escapeHtml(shownQuestionLabel(type, generated))}</strong>`)}${exampleSource}<div class="type-preview-question">${renderMathNotation(generated.prompt)}</div><footer>${escapeHtml(currentDifficultyLabel())} · 고정된 유형 예시</footer>`;
     }
+    previewAnchor?.classList.remove("is-previewing");
+    previewAnchor?.setAttribute("aria-expanded", "false");
+    previewAnchor = anchor;
+    anchor.classList.add("is-previewing");
+    anchor.setAttribute("aria-expanded", "true");
     placeTypePreview(anchor, popover);
     popover.hidden = false;
+    const previewQuestion = popover.querySelector(".type-preview-question");
+    if (type.sourceMeta?.figurePalette === "monochrome" && previewQuestion) {
+      previewQuestion.classList.add("is-monochrome");
+      previewQuestion.querySelectorAll("svg").forEach(thinFigureLines);
+    }
     document.body.classList.add("is-type-preview-open");
   }
 
   function hideTypePreview() {
+    clearTimeout(previewOpenTimer);
+    clearTimeout(previewCloseTimer);
     if (previewPopover) previewPopover.hidden = true;
     if (previewAnchor) {
       previewAnchor.classList.remove("is-previewing");
       previewAnchor.setAttribute("aria-expanded", "false");
     }
     previewAnchor = null;
+    previewPinned = false;
     document.body.classList.remove("is-type-preview-open");
   }
+
+  function schedulePreviewClose(nextTarget) {
+    if (previewPinned || !previewAnchor || previewAnchor.contains(nextTarget) || previewPopover.contains(nextTarget)) return;
+    clearTimeout(previewCloseTimer);
+    previewCloseTimer = setTimeout(hideTypePreview, 400);
+  }
+
+  function activateTypePreview(row, fromKeyboard = false) {
+    clearTimeout(previewOpenTimer);
+    clearTimeout(previewCloseTimer);
+    if (previewAnchor === row && previewPinned) {
+      hideTypePreview();
+      return;
+    }
+    showTypePreview(row.dataset.previewTypeId, row);
+    if (previewAnchor !== row) return;
+    previewPinned = true;
+    if (fromKeyboard) previewPopover.querySelector("[data-close-type-preview]")?.focus({ preventScroll: true });
+  }
+  inlinePreview.addEventListener("change", () => {
+    if (previewAnchor) placeTypePreview(previewAnchor, previewPopover);
+  });
 
   function distinctQuestionPools(selected) {
     const pools = new Map();
     for (const type of selected.map(sourceQuestionType).filter(type => type?.generator && !type.reviewLocked)) {
-      const identity = type.generationMode === "fixed-verified-pool" && type.sourceItemId
-        ? JSON.stringify([type.semesterId, type.sourceItemId, type.generator])
-        : JSON.stringify([type.id]);
+      const canonical = type.book === "ilpum" ? typeById.get(type.copyOfTypeId) || type : type;
+      const identity = canonical.generationMode === "fixed-verified-pool" && canonical.sourceItemId
+        ? JSON.stringify([canonical.semesterId, canonical.sourceItemId, canonical.generator])
+        : JSON.stringify([canonical.id]);
       const existing = pools.get(identity);
       if (!existing || Number(type.verifiedVariantCount) > Number(existing.verifiedVariantCount)) pools.set(identity, type);
     }
@@ -430,7 +453,7 @@
     const remaining = new Map(ready.map(type => [
       type.id,
       type.generationMode === "fixed-verified-pool"
-        ? Math.max(0, Number(type.verifiedVariantCount) || 0) * difficultyList().length
+        ? Math.max(0, Number(type.verifiedVariantCount) || 0) * (type.sameForAllDifficulties ? 1 : difficultyList().length)
         : Infinity
     ]));
     const planned = [];
@@ -494,7 +517,7 @@
     $("termFilter").querySelectorAll("button[data-term]").forEach(button => {
       button.disabled = !bankAccess.canAccess(state.grade, Number(button.dataset.term));
     });
-    // 교재 고르기: 지금 학기에 실력 교재 단원이 있을 때만 보인다. 없으면 심화로 돌아간다.
+    // 교재 선택에는 현재 학기에 연결된 교재만 표시한다.
     const semester = currentSemester();
     const books = new Set((semester?.units || []).map(unit => unit.book || "simwha"));
     if (!books.has(state.book)) { state.book = "simwha"; state.unitId = ""; }
@@ -502,12 +525,20 @@
     if (bookFilter) {
       bookFilter.hidden = books.size < 2;
       if ($("bookCaption")) $("bookCaption").hidden = books.size < 2;
-      bookFilter.querySelectorAll("button[data-book]").forEach(button => { button.disabled = !books.has(button.dataset.book); });
+      bookFilter.querySelectorAll("button[data-book]").forEach(button => {
+        button.hidden = button.disabled = !books.has(button.dataset.book);
+      });
       refreshSegments("bookFilter", "book", state.book);
     }
     $("difficultyFilter").querySelectorAll("button[data-difficulty]").forEach(button => { button.textContent = difficultyLabel(Number(button.dataset.difficulty)); });
     const difficultyField = $("difficultyFilter").previousElementSibling;
     if (difficultyField?.classList.contains("field-label")) difficultyField.textContent = `${BOOK_NAMES[state.book] || "심화"} 문제 변형 단계`;
+    // 2026-11-30: 맨 위 설명과 유형 목록 머리표도 고른 교재 이름을 따른다(실력을 골라도 "심화"로 남던 것).
+    const bookName = BOOK_NAMES[state.book] || "심화";
+    if ($("bankIntro")) $("bankIntro").textContent = state.book === "ilpum"
+      ? "일품 문항을 개념탐구, 예제, Mission, 확인학습 순서로 보고 문항 번호로 골라 보세요."
+      : `원본 ${bookName} 문제를 한 문제 한 유형으로 나누고, 학년·학기와 단원에 맞춰 정리했습니다.`;
+    if ($("treeStandard")) $("treeStandard").textContent = `${bookName} 문제은행`;
   }
 
   function bindSegment(containerId, dataKey, stateKey, transform = value => value) {
@@ -624,7 +655,9 @@
       seenPrompts.add(generated.prompt);
       typeAnswers.add(String(generated.answer));
       seenAnswersByType.set(type.id, typeAnswers);
-      return { number: index + 1, type, level, difficulty: difficultyLabel(difficulty), difficultyValue: difficulty, ...generated };
+      const requestedDifficulty = difficultyLabel(difficulty);
+      const questionDifficulty = generated.difficultyPool ? requestedDifficulty : generated.difficulty ?? requestedDifficulty;
+      return { number: index + 1, type, level, difficultyValue: difficulty, ...generated, difficulty: questionDifficulty };
     }); } catch (error) {
       alert(error?.message || "검증 문항을 구성하지 못했습니다. 이전 문제는 그대로 유지됩니다.");
       return;
@@ -680,6 +713,9 @@
   }
 
   function problemWeight(question) {
+    // The tagged difficulty prompts have been checked at half-page print width.
+    if (question.difficultyPool && /data-r02-geometry|data-four-up-balanced/.test(question.prompt)) return 1;
+    if (question.type?.book === "ilpum" && question.prompt.includes("data-four-up-balanced")) return 1;
     // These mixed-calculation prompts fit four-up with the compact print style.
     if (["5-1-u1-t1", "5-1-u1-t1-2", "5-1-u1-t1-3", "5-1-u1-t1-4"].includes(question.type?.id)) return 1;
     // These parallel-line diagrams fit a standard four-up cell.
@@ -723,12 +759,18 @@
           : 1;
   }
 
+  // 2026-11-30 원장님 기준: 문제 묶음은 언제나 다단. 무거운 문제도 한 쪽을 혼자 차지하지 않고
+  // 반쪽(한 단)에 놓이도록 쪽 나누기에서는 무게를 3(한 쪽에 두 문제)까지만 센다.
+  function layoutWeight(question) {
+    return Math.min(3, problemWeight(question));
+  }
+
   function paginateWeightedProblems(questions) {
     const pages = [];
     let page = [];
     let weight = 0;
     questions.forEach(question => {
-      const questionWeight = problemWeight(question);
+      const questionWeight = layoutWeight(question);
       if (page.length && weight + questionWeight > 6) {
         pages.push(page);
         page = [];
@@ -742,16 +784,16 @@
   }
 
   function paginateProblems(questions) {
-    if (questions.length && questions.every(question => problemWeight(question) < 3)) {
+    if (questions.length && questions.every(question => layoutWeight(question) < 3)) {
       return chunk(questions, 4).map(page => ({ questions: page, paired: true, fourUp: true }));
     }
     // A large question must not disable four-up layout for every other page.
     // Keep the existing larger-question layout, while grouping adjacent short
     // questions into their own four-up pages in the original order.
-    if (questions.some(question => problemWeight(question) < 3)) {
+    if (questions.some(question => layoutWeight(question) < 3)) {
       const runs = [];
       for (const question of questions) {
-        const short = problemWeight(question) < 3;
+        const short = layoutWeight(question) < 3;
         if (!runs.length || runs[runs.length - 1].short !== short) runs.push({ short, questions: [] });
         runs[runs.length - 1].questions.push(question);
       }
@@ -773,7 +815,7 @@
 
     for (let index = 0; index < questions.length;) {
       const question = questions[index];
-      if (problemWeight(question) >= 6) {
+      if (layoutWeight(question) >= 6) {
         flushPage();
         pages.push({ questions: [question], paired: false });
         index += 1;
@@ -782,9 +824,9 @@
 
       const row = [question];
       const next = questions[index + 1];
-      if (next && problemWeight(next) < 6) row.push(next);
+      if (next && layoutWeight(next) < 6) row.push(next);
       const rowHeight = row.every(item => item.prompt.includes("source42-pac2m3")) ? 1.5
-        : row.some(item => problemWeight(item) >= 3) ? 2 : 1;
+        : row.some(item => layoutWeight(item) >= 3) ? 2 : 1;
       if (page.length && height + rowHeight > 3) flushPage();
       page.push(...row);
       height += rowHeight;
@@ -833,15 +875,55 @@
     return container.innerHTML;
   }
 
+  // 2026-11-30 원장님 기준: 문제 그림은 책처럼 흑백·가는 선. 그림마다 가장 많이 쓴 선 굵기를 1.2로 맞추고
+  // 나머지 선은 같은 비율로 줄인다(강조된 굵은 선은 2.6 이상 유지). 문제 글에 색 이름이 나오면 색을 그대로 둔다.
+  const FIGURE_COLOR_WORDS = /(빨간|빨강|파란|파랑|노란|노랑|초록|녹색|주황|보라|분홍|하늘색)/;
+  function thinFigureLines(svg) {
+    if (svg.parentElement?.closest("svg")) return;
+    const shapes = [...svg.querySelectorAll("line,path,polyline,polygon,rect,circle,ellipse")];
+    const widths = shapes.map(shape => {
+      const style = getComputedStyle(shape);
+      return style.stroke === "none" ? 0 : parseFloat(style.strokeWidth) || 0;
+    });
+    const counts = new Map();
+    widths.forEach(width => {
+      if (width <= 0) return;
+      const key = Math.round(width * 10) / 10;
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+    if (!counts.size) return;
+    const base = [...counts].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0];
+    if (base <= 1.3) return;
+    const factor = 1.2 / base;
+    shapes.forEach((shape, index) => {
+      const width = widths[index];
+      if (width <= 0) return;
+      // 기본 선보다 눈에 띄게 굵은 선은 문제의 "굵은 선"·외곽 강조이므로 2.6 이상으로 남긴다.
+      const next = width > base * 1.4 ? Math.max(width * factor, Math.min(width, 2.6)) : width * factor;
+      shape.style.setProperty("stroke-width", next.toFixed(2), "important");
+    });
+  }
+
+  function bookStyleProblemFigures(root) {
+    root.querySelectorAll(".question-item").forEach(item => {
+      const prompt = item.querySelector(".question-prompt");
+      if (!prompt || !prompt.querySelector("svg")) return;
+      const palette = typeById.get(item.dataset.typeId)?.sourceMeta?.figurePalette;
+      if (palette !== "monochrome" && FIGURE_COLOR_WORDS.test(prompt.textContent)) item.dataset.colorFigure = "true";
+      prompt.querySelectorAll("svg").forEach(thinFigureLines);
+    });
+  }
+
   function renderProblems() {
-    $("problemView").innerHTML = paginateProblems(state.questions).map(({ questions: page, paired, fourUp }, pageIndex) => `<section class="print-page${paired ? " print-page--paired" : page.length === 1 ? " print-page--single" : ""}${fourUp ? " print-page--four-up" : ""}">
+    $("problemView").innerHTML = paginateProblems(state.questions).map(({ questions: page, paired, fourUp }, pageIndex) => `<section class="print-page${paired ? " print-page--paired" : page.length === 1 ? " print-page--single" : ""}${fourUp ? " print-page--four-up" : ""}${fourUp && page.every(question => question.prompt.includes("data-r04-geometry")) ? " print-page--equal-rows" : ""}">
       <div class="page-label">문제 ${pageIndex + 1}</div>
       <div class="question-grid">${page.map(question => `<article id="question-${question.number}" class="question-item" data-type-id="${escapeHtml(question.type.id)}"${isCompactFractionProblem(question) ? ' data-compact-fraction="true"' : ""}>
-        <header><b>${question.number}</b><span>${question.type.grade}학년 ${question.type.term}학기 · ${escapeHtml(question.type.unitName)} · ${escapeHtml(typeDisplayName(question.type))}</span><em>${escapeHtml(question.difficulty)}</em></header>
+        <header><b>${question.number}</b><span>${question.type.grade}학년 ${question.type.term}학기 · ${escapeHtml(question.type.unitName)} · ${escapeHtml(shownQuestionLabel(question.type, question))}</span><em>${escapeHtml(question.difficulty)}</em></header>
         <div class="question-prompt">${problemPromptHtml(question)}</div>
         ${question.type.id === "5-2-u5-e1-exploration" ? `<div class="answer-line p48ex1-answers" aria-label="각 물음의 답"><span>①</span><span>②</span><span>③</span><span>④</span><span>⑤</span><span>⑥</span></div>` : '<div class="answer-line">답</div>'}
       </article>`).join("")}</div>${watermark()}
     </section>`).join("");
+    bookStyleProblemFigures($("problemView"));
   }
 
   function renderSolutions() {
@@ -885,7 +967,7 @@
     $("solutionView").innerHTML = solutionPages.map((page, pageIndex) => `<section class="print-page answer-page">
       <div class="page-label">정답·풀이 ${pageIndex + 1}</div>
       <div class="solution-list${twoColumnAnswers(page) ? " solution-list--two-column" : ""}">${page.map(question => `<article class="solution-item">
-        <header><b>${question.number}</b><span>${escapeHtml(typeDisplayName(question.type))}</span><strong>${renderMathNotation(escapeHtml(question.answer))}</strong></header>
+        <header><b>${question.number}</b><span>${escapeHtml(shownQuestionLabel(question.type, question))}</span><strong>${renderMathNotation(escapeHtml(question.answer))}</strong></header>
         ${question.answerVisual ? `<div class="solution-answer-visual" aria-label="정답 그림">${renderMathNotation(question.answerVisual)}</div>` : ""}
         <p>${renderMathNotation(question.solution)}</p>
       </article>`).join("")}</div>${watermark()}
@@ -909,8 +991,8 @@
     $("solutionViewerPosition").textContent = `${question.number} / ${total}`;
     $("solutionViewerPrevious").disabled = state.solutionViewerIndex === 0;
     $("solutionViewerNext").disabled = state.solutionViewerIndex === total - 1;
-    $("solutionViewerJump").innerHTML = state.questions.map((item, index) => `<button type="button" data-solution-index="${index}" class="${index === state.solutionViewerIndex ? "is-active" : ""}" aria-current="${index === state.solutionViewerIndex ? "step" : "false"}"><b>${item.number}</b><span>${escapeHtml(typeDisplayName(item.type))}</span></button>`).join("");
-    $("solutionViewerContent").innerHTML = `<div class="solution-viewer-question-meta"><b>${question.number}</b><span>${escapeHtml(question.type.grade)}학년 ${escapeHtml(question.type.term)}학기 · ${escapeHtml(question.type.unitName)} · ${escapeHtml(typeDisplayName(question.type))}</span><em>${escapeHtml(question.difficulty)}</em></div>
+    $("solutionViewerJump").innerHTML = state.questions.map((item, index) => `<button type="button" data-solution-index="${index}" class="${index === state.solutionViewerIndex ? "is-active" : ""}" aria-current="${index === state.solutionViewerIndex ? "step" : "false"}"><b>${item.number}</b><span>${escapeHtml(shownQuestionLabel(item.type, item))}</span></button>`).join("");
+    $("solutionViewerContent").innerHTML = `<div class="solution-viewer-question-meta"><b>${question.number}</b><span>${escapeHtml(question.type.grade)}학년 ${escapeHtml(question.type.term)}학기 · ${escapeHtml(question.type.unitName)} · ${escapeHtml(shownQuestionLabel(question.type, question))}</span><em>${escapeHtml(question.difficulty)}</em></div>
       <div class="solution-viewer-prompt">${renderMathNotation(question.prompt)}</div>
       <div class="solution-viewer-answer">정답: ${renderMathNotation(escapeHtml(question.answer))}</div>
       ${question.answerVisual ? `<div class="solution-viewer-answer-visual" aria-label="정답 그림">${renderMathNotation(question.answerVisual)}</div>` : ""}
@@ -1015,7 +1097,7 @@
       `<div><strong>${escapeHtml(typeDisplayName(type))}</strong><span>${type.unitNumber}단원 · ${escapeHtml(type.unitName)}</span></div>`
     ).join("");
     $("reviewQuestionList").innerHTML = state.questions.map(question =>
-      `<a href="#question-${question.number}"><b>${question.number}</b><span>${escapeHtml(typeDisplayName(question.type))}</span></a>`
+      `<a href="#question-${question.number}"><b>${question.number}</b><span>${escapeHtml(shownQuestionLabel(question.type, question))}</span></a>`
     ).join("");
     renderProblems();
     renderSolutions();
@@ -1285,8 +1367,19 @@
     renderCatalog();
   });
 
-  $("unitFilter").addEventListener("change", event => { state.unitId = event.target.value; renderCatalog(); });
-  $("typeSearchInput").addEventListener("input", event => { state.search = event.target.value; renderCatalog(); });
+  $("unitFilter").addEventListener("change", event => {
+    state.unitId = event.target.value;
+    if (state.unitId) {
+      state.openUnits.add(state.unitId);
+      state.closedSearchUnits.delete(state.unitId);
+    }
+    renderCatalog();
+  });
+  $("typeSearchInput").addEventListener("input", event => {
+    state.search = event.target.value;
+    state.closedSearchUnits.clear();
+    renderCatalog();
+  });
   $("questionCountInput").addEventListener("input", event => {
     setQuestionCount(Number(event.target.value));
   });
@@ -1302,22 +1395,45 @@
     const button = event.target.closest("button[data-tree-unit]");
     if (!button) return;
     const unitId = button.dataset.treeUnit;
-    if (state.collapsedUnits.has(unitId)) state.collapsedUnits.delete(unitId); else state.collapsedUnits.add(unitId);
+    const overrides = state.search.trim() ? state.closedSearchUnits : state.openUnits;
+    if (overrides.has(unitId)) overrides.delete(unitId); else overrides.add(unitId);
     renderCatalog();
+    $("typeList").querySelector(`[data-tree-unit="${CSS.escape(unitId)}"]`)?.focus({ preventScroll: true });
+  });
+  $("typeList").addEventListener("pointerover", event => {
+    if (event.pointerType !== "mouse" || previewPinned || event.target.closest("#typePreviewPopover")) return;
+    const row = event.target.closest("[data-preview-type-id]");
+    if (!row || row.contains(event.relatedTarget)) return;
+    clearTimeout(previewOpenTimer);
+    if (previewAnchor === row) {
+      clearTimeout(previewCloseTimer);
+      return;
+    }
+    previewOpenTimer = setTimeout(() => {
+      clearTimeout(previewCloseTimer);
+      showTypePreview(row.dataset.previewTypeId, row);
+    }, 140);
+  });
+  $("typeList").addEventListener("pointerout", event => {
+    if (event.pointerType !== "mouse" || event.target.closest("#typePreviewPopover")) return;
+    const row = event.target.closest("[data-preview-type-id]");
+    if (!row || row.contains(event.relatedTarget)) return;
+    clearTimeout(previewOpenTimer);
+    if (previewAnchor === row) schedulePreviewClose(event.relatedTarget);
   });
   $("typeList").addEventListener("click", event => {
     if (event.target.closest("#typePreviewPopover") || event.target.closest("input[data-type-id]")) return;
     const row = event.target.closest("[data-preview-type-id]");
     if (!row) return;
     event.preventDefault();
-    showTypePreview(row.dataset.previewTypeId, row);
+    activateTypePreview(row);
   });
   $("typeList").addEventListener("keydown", event => {
     if (!['Enter', ' '].includes(event.key) || event.target.matches("input[data-type-id]")) return;
     const row = event.target.closest("[data-preview-type-id]");
     if (!row) return;
     event.preventDefault();
-    showTypePreview(row.dataset.previewTypeId, row);
+    activateTypePreview(row, true);
   });
   $("typeList").addEventListener("change", event => {
     const group = event.target.closest("input[data-select-scope]");
@@ -1377,6 +1493,7 @@
   });
   document.addEventListener("click", event => {
     if (!event.target.closest("#printMenu")) setPrintMenu(false);
+    if (!event.target.closest("#typePreviewPopover, [data-preview-type-id]")) hideTypePreview();
   });
   // 브라우저 메뉴로 인쇄해도 화면용 배치가 아닌 A4 인쇄 배치로 나가게 한다.
   addEventListener("beforeprint", () => {
@@ -1423,7 +1540,9 @@
     }
     if (event.key === "Escape") {
       setPrintMenu(false);
-      hideTypePreview(true);
+      const anchor = previewPopover?.contains(document.activeElement) ? previewAnchor : null;
+      hideTypePreview();
+      anchor?.focus({ preventScroll: true });
     }
   });
 

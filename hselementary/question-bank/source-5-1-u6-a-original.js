@@ -118,7 +118,8 @@ function e23(A,k){const a=4.6,b=3.5,m=(k-1),pts={ㄱ:[0,0],ㄴ:[0,b],ㄷ:[a,b],�
 
 // ── 예제 2-4: 두 선분으로 나눈 직사각형에서 ㉠의 넓이
 function e24(w1,w2,h1,h2){const TL=w1*h1,TR=w2*h1,BR=w2*h2,BL=w1*h2,W=w1+w2,H=h1+h2,sc=Math.min(200/W,280/H),ox=78,oy=16,X=t=>ox+t*sc,Y=t=>oy+t*sc;
- let s=RC(X(0),Y(0),W*sc,H*sc,SH)+DL(X(w1),Y(0),X(w1),Y(H))+DL(X(0),Y(h1),X(W),Y(h1));
+ // 2026-11-30 원본(5-1 심화 64쪽 예제 2-4)처럼 나눈 두 선분은 실선.
+ let s=RC(X(0),Y(0),W*sc,H*sc,SH)+LN(X(w1),Y(0),X(w1),Y(H))+LN(X(0),Y(h1),X(W),Y(h1));
  s+=TX(X(0)-42,Y(0)+6,`${TL} cm²`)+AR(X(0)-26,Y(0)+16,X(w1/2),Y(h1/2));
  s+=TX(X(w1+w2/2),Y(h1/2),`${TR} cm²`)+TX(X(w1+w2/2),Y(h1+h2/2),`${BR} cm²`)+TX(X(w1/2),Y(h1+h2/2),'㉠',15);
  const svg=SV(ox+W*sc+20,oy*2+H*sc,s,'두 선분으로 네 부분으로 나눈 직사각형');

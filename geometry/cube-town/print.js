@@ -1,6 +1,9 @@
 import { levels as countLevels } from "../games/count-heights/levels.js";
 import { COPY_BUILD_LEVELS } from "../data/copy-build-levels.js";
 import { levels as viewLevels } from "../games/three-views/levels.js";
+import { countLayers, topPlacesVisible } from "./count-print-model.js";
+import { levels as minmaxLevels } from "../games/minmax/levels.js?v=minmax-1";
+import { renderMinmaxPages } from "./minmax-print.js?v=minmax-print-20261203b";
 
 const $ = (selector) => document.querySelector(selector);
 const GAME_COPY_WOOD = "copy-wood";
@@ -13,6 +16,7 @@ const GAME_COPY_COLOR = "copy-color";
 const GAME_COPY_MIXED = "copy-mixed";
 const GAME_COUNT = "count-heights";
 const GAME_VIEWS = "three-views";
+const GAME_MINMAX = "minmax";
 
 // 섞기 모드에서 한 문제를 컬러로 낼지 원목으로 낼지는 문제 자신이 들고 다닌다.
 // 인쇄 직전에 다시 정하면 같은 화면에서 인쇄를 두 번 눌렀을 때 색/원목 배치가
@@ -44,6 +48,7 @@ const COVER_THEMES = {
 };
 
 const GAME_COPY = {
+  [GAME_MINMAX]: { title: "세 방향으로 찾는 최대·최소", cover: "세 방향으로 찾는<br />최대·최소", subtitle: "세 방향 그림을 살펴보고,<br />가능한 쌓기나무 개수를 찾아보세요.", instruction: "세 방향 모양이 같아지도록 기둥 높이를 정해 보세요.", theme: "stack" },
   [GAME_COPY_WOOD]: {
     title: "똑같이 쌓기 · 원목 관찰",
     cover: "똑같이 쌓기<br />원목 관찰",
@@ -68,8 +73,8 @@ const GAME_COPY = {
   [GAME_COUNT]: {
     title: "쌓기나무 개수 세기",
     cover: "쌓기나무<br />개수 세기",
-    subtitle: "쌓기나무 맨 위에 수를 쓰고,<br />쓴 수를 모두 더해 보세요.",
-    instruction: "문제 모양의 각 쌓기나무 맨 위에 들어갈 수를 쓰고, 모두 더하여 전체 개수를 구하세요.",
+    subtitle: "기둥과 층을 나누어 세고,<br />전체 개수를 구해 보세요.",
+    instruction: "기둥 위에 수를 쓰거나 층별 그림의 개수를 세어, 전체 쌓기나무 수를 구하세요.",
     theme: "stack"
   },
   [GAME_VIEWS]: {
@@ -148,6 +153,9 @@ function expandVariants(pool, isCopy) {
 function problemPool() {
   const game = $("#gameSelect").value;
   const level = $("#levelSelect").value;
+  if (game === GAME_MINMAX) {
+    return level === "all" ? minmaxLevels.flatMap((entry) => entry.pool) : minmaxLevels[Number(level) - 1].pool;
+  }
   if (game === GAME_VIEWS) {
     if (level === "all") return viewLevels.flatMap((entry) => entry.pool);
     return viewLevels[Number(level) - 1].pool;
@@ -178,17 +186,16 @@ function problemPool() {
 // with no rotate/mirror expansion: transforming the map would leave the
 // pre-baked front/side/top views describing the wrong shape.
 //
-// count-heights problems are ALSO used as-is. The game's pools are curated so
-// that every column's top face is visible from the fixed 3/4 camera (the child
-// writes a number on each top). Rotating or mirroring the heightmap moves tall
-// columns in front of short ones, hiding top faces — the printed circles then
-// sit on occluded cubes and the sheet becomes unsolvable.
+// Count problems retain the exact game heightmaps. Some need layer diagrams:
+// a fixed paper view cannot expose hidden tops by orbiting like the game.
 function pickProblems() {
   const game = $("#gameSelect").value;
   const requested = Number($("#countSelect").value);
   const pool = problemPool();
-  const useAsIs = game === GAME_VIEWS || game === GAME_COUNT;
+  const useAsIs = game === GAME_VIEWS || game === GAME_COUNT || game === GAME_MINMAX;
   const expanded = useAsIs ? shuffled(pool) : shuffled(expandVariants(pool, true));
+  if (game === GAME_MINMAX) expanded.sort((a, b) => a.level - b.level
+    || (requested >= pool.length ? a.id.localeCompare(b.id) : 0));
   selectedProblems = Array.from({ length: requested }, (_, index) => expanded[index % expanded.length]);
 }
 
@@ -318,16 +325,25 @@ function renderCountQuestion(problem, index, target) {
   const article = document.createElement("article");
   const workedExample = index === 0;
   const exampleEquation = problem.heights.flat().filter(Boolean).join(" + ");
-  article.className = `question count-question${workedExample ? " worked-example" : ""}`;
+  const needsLayers = !topPlacesVisible(problem.heights);
+  const layers = needsLayers ? countLayers(problem.heights) : [];
+  const equation = needsLayers
+    ? layers.map((layer) => layer.flat().filter(Boolean).length).join(" + ")
+    : exampleEquation;
+  article.className = `question count-question${needsLayers ? " count-layer-question" : ""}${workedExample ? " worked-example" : ""}`;
   article.innerHTML = `
     <span class="question-number">${index + 1}</span>
     ${workedExample ? '<span class="example-badge">풀이 예시</span>' : ""}
     <canvas class="cube-canvas"></canvas>
+    ${needsLayers ? `<div class="count-layers" aria-label="같은 모양을 층별로 나눈 그림">${layers.map((layer, floor) => {
+      const count = layer.flat().filter(Boolean).length;
+      return `<figure><figcaption>${floor + 1}층</figcaption><div class="count-layer-grid" style="--cols:${layer[0].length}">${layer.flat().map((filled) => `<span class="${filled ? "filled" : ""}"></span>`).join("")}</div><div class="layer-count"><i>${workedExample ? count : ""}</i>개</div></figure>`;
+    }).join("")}</div>` : ""}
     <div class="answer-line"><span>전체</span><i>${workedExample ? problem.answer.total : ""}</i><span>개</span></div>
-    ${workedExample ? `<p class="example-note">${exampleEquation} = <strong>${problem.answer.total}</strong>개</p>` : ""}
+    ${workedExample ? `<p class="example-note">${equation} = <strong>${problem.answer.total}</strong>개</p>` : ""}
   `;
   target.append(article);
-  drawProblem(article.querySelector("canvas"), problem, { writeOnTop: true, answers: workedExample });
+  drawProblem(article.querySelector("canvas"), problem, { writeOnTop: !needsLayers, answers: workedExample });
 }
 
 function renderCopyQuestion(problem, index, target, colorMode) {
@@ -412,7 +428,7 @@ function renderViewsQuestion(problem, index, target) {
   drawProblem(article.querySelector(".cube-canvas"), { heights: problem.map });
 }
 
-function renderAnswer(problem, index) {
+function renderAnswer(problem, index, target = $("#answers")) {
   const game = $("#gameSelect").value;
   const article = document.createElement("article");
   if (game === GAME_VIEWS) {
@@ -424,14 +440,15 @@ function renderAnswer(problem, index) {
         <div class="views-grids">${viewsFigureMarkup(problem, true)}</div>
       </div>
     `;
-    $("#answers").append(article);
+    target.append(article);
     drawProblem(article.querySelector(".answer-canvas"), { heights: problem.map });
     return;
   }
   article.className = `answer-item ${game !== GAME_COUNT ? "copy-answer-item" : ""}`;
   if (game === GAME_COUNT) {
     const heights = problem.heights.flat().filter(Boolean);
-    article.innerHTML = `<h2>${index + 1}번</h2><div class="answer-heights">${heights.map((height) => `<span>${height}</span>`).join("")}</div><p class="answer-total">전체 <b>${problem.answer.total}</b>개</p>`;
+    const layers = topPlacesVisible(problem.heights) ? "" : `<p class="answer-layers">${countLayers(problem.heights).map((layer, floor) => `${floor + 1}층: ${layer.flat().filter(Boolean).length}개`).join(" · ")}</p>`;
+    article.innerHTML = `<h2>${index + 1}번</h2><div class="answer-heights">${heights.map((height) => `<span>${height}</span>`).join("")}</div>${layers}<p class="answer-total">전체 <b>${problem.answer.total}</b>개</p>`;
   } else {
     const grid = problemGrid(problem);
     const total = grid.flat().reduce((sum, height) => sum + height, 0);
@@ -442,7 +459,7 @@ function renderAnswer(problem, index) {
       <p class="answer-total">사용한 쌓기나무 <b>${total}</b>개</p>
     `;
   }
-  $("#answers").append(article);
+  target.append(article);
   const canvas = article.querySelector(".answer-canvas");
   if (canvas) drawProblem(canvas, problem);
 }
@@ -478,12 +495,44 @@ function renderCover(config) {
 
 function generate() {
   updateLevelOptions();
+  const minmax = $("#gameSelect").value === GAME_MINMAX;
+  document.body.classList.toggle("minmax-print", minmax);
+  $("#minmaxScopeField").hidden = !minmax;
+  $("#answerToggle").parentElement.hidden = minmax;
+  const capacity = minmax ? problemPool().length : 20;
+  $("#countSelect").querySelectorAll("option").forEach((option) => {
+    option.disabled = minmax ? Number(option.value) > capacity : Number(option.value) === 50;
+    option.hidden = !minmax && Number(option.value) === 50;
+  });
+  if ($("#countSelect").selectedOptions[0]?.disabled) $("#countSelect").value = String(minmax ? capacity : 20);
+  $("#poolNotice").hidden = !minmax;
+  $("#poolNotice").textContent = minmax ? `같은 게임 문제 ${capacity}가지 · 중복 없이 출력해요.` : "";
   pickProblems();
   $("#questionSheets").replaceChildren();
+  if (!$("#answerSheet")) $("#answerSheets").innerHTML = '<section id="answerSheet" class="sheet answer-sheet"><header class="sheet-header"><div><span>GFIELD CUBE TOWN</span><h1>정답지</h1></div></header><div id="answers" class="answer-grid"></div></section>';
   $("#answers").replaceChildren();
+  $("#answerSheets").querySelectorAll(".answer-continuation").forEach((sheet) => sheet.remove());
   const game = $("#gameSelect").value;
+  $("#duplexBlank").hidden = true;
+  $("#questionSheets").hidden = false;
+  if (game === GAME_MINMAX) {
+    const scope = $("#minmaxScope").value;
+    const questions = scope === "all" || scope === "questions";
+    const answers = scope === "all" || scope === "answers";
+    const quick = scope === "quick";
+    renderMinmaxPages(selectedProblems, $("#questionSheets"));
+    renderMinmaxPages(selectedProblems, $("#answerSheets"), { answers: true, quick });
+    $("#questionSheets").hidden = !questions;
+    $("#answerSheets").hidden = !(answers || quick);
+    renderCover(GAME_COPY[game]);
+    $("#coverLevel").textContent = $("#levelSelect").value === "all" ? "전체 혼합" : `레벨 ${$("#levelSelect").value}`;
+    $("#coverCount").textContent = `${selectedProblems.length} QUESTIONS`;
+    $("#coverSheet").hidden = !questions || !$("#coverToggle").checked;
+    $("#duplexBlank").hidden = scope !== "all" || (Math.ceil(selectedProblems.length / 2) + Number(!$("#coverSheet").hidden)) % 2 === 0;
+    return;
+  }
   $("#answers").className = `answer-grid${game === GAME_VIEWS ? " views-answer-grid" : ""}`;
-  const perPage = game === GAME_COUNT ? 5 : game === GAME_VIEWS ? 2 : 4;
+  const perPage = game === GAME_VIEWS ? 2 : 4;
   const pageCount = Math.ceil(selectedProblems.length / perPage);
   for (let page = 0; page < pageCount; page += 1) {
     const target = createQuestionSheet(page, pageCount);
@@ -494,21 +543,46 @@ function generate() {
       else renderCopyQuestion(problem, index, target, copyIsColor(game, problem));
     });
   }
-  selectedProblems.forEach(renderAnswer);
+  // A single overflowing section loses its top padding/header on page two.
+  // Keep counting answers on explicit A4 sheets, including the longest grids.
+  const answersPerPage = game === GAME_COUNT ? 8 : selectedProblems.length;
+  const answerPageCount = Math.ceil(selectedProblems.length / answersPerPage);
+  $("#answerSheet h1").textContent = answerPageCount > 1 ? `정답지 · 1 / ${answerPageCount}` : "정답지";
+  let answerTarget = $("#answers");
+  selectedProblems.forEach((problem, index) => {
+    if (index > 0 && index % answersPerPage === 0) {
+      const sheet = document.createElement("section");
+      sheet.className = "sheet answer-sheet answer-continuation";
+      sheet.innerHTML = `<header class="sheet-header"><div><span>GFIELD CUBE TOWN</span><h1>정답지 · ${index / answersPerPage + 1} / ${answerPageCount}</h1></div></header><div class="answer-grid"></div>`;
+      $("#answerSheets").append(sheet);
+      answerTarget = sheet.querySelector(".answer-grid");
+    }
+    renderAnswer(problem, index, answerTarget);
+  });
   const config = GAME_COPY[game];
   renderCover(config);
   const selectedLevel = $("#levelSelect").value;
   $("#coverLevel").textContent = selectedLevel === "all" ? "전체 혼합" : `레벨 ${selectedLevel}`;
   $("#coverCount").textContent = `${selectedProblems.length} QUESTIONS`;
   $("#coverSheet").hidden = !$("#coverToggle").checked;
-  $("#answerSheet").hidden = !$("#answerToggle").checked;
+  $("#answerSheets").hidden = !$("#answerToggle").checked;
 }
 
+function renderMinmaxVisibility() {
+  const scope = $("#minmaxScope").value;
+  const questions = scope === "all" || scope === "questions";
+  $("#questionSheets").hidden = !questions;
+  $("#coverSheet").hidden = !questions || !$("#coverToggle").checked;
+  renderMinmaxPages(selectedProblems, $("#answerSheets"), { answers: true, quick: scope === "quick" });
+  $("#answerSheets").hidden = scope === "questions";
+  $("#duplexBlank").hidden = scope !== "all" || (Math.ceil(selectedProblems.length / 2) + Number(!$("#coverSheet").hidden)) % 2 === 0;
+}
+$("#minmaxScope").addEventListener("change", renderMinmaxVisibility);
 $("#gameSelect").addEventListener("change", generate);
 $("#levelSelect").addEventListener("change", generate);
 $("#countSelect").addEventListener("change", generate);
-$("#coverToggle").addEventListener("change", () => { $("#coverSheet").hidden = !$("#coverToggle").checked; });
-$("#answerToggle").addEventListener("change", () => { $("#answerSheet").hidden = !$("#answerToggle").checked; });
+$("#coverToggle").addEventListener("change", () => { if ($("#gameSelect").value === GAME_MINMAX) renderMinmaxVisibility(); else $("#coverSheet").hidden = !$("#coverToggle").checked; });
+$("#answerToggle").addEventListener("change", () => { $("#answerSheets").hidden = !$("#answerToggle").checked; });
 $("#generate").addEventListener("click", generate);
 $("#printButton").addEventListener("click", () => window.print());
 

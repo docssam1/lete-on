@@ -449,16 +449,21 @@ const pairedLineArraysTriangleCount = (rayCount, horizontalCount, descendingCoun
 check(pairedLineArraysTriangleCount(7, 3, 3, 2) === "63, 12", "예제 1-3 원문 구조의 답은 (1) 63개, (2) 12개여야 합니다.");
 check(joinedFansTriangleCount(6, 7) === 37, "Mission 4 원문 고정 구조의 삼각형 수는 37개여야 합니다.");
 const crossingSegmentTriangleCount = (templateIndex, level) => {
+  // 2026-11-30 원본(21쪽 Mission 5) 대조: 왼쪽 위 점에서 그은 선은 오른쪽 끝까지 가지 않고, 꼭짓점-아래 점 선과
+  // 오른쪽 끝-위 점 선이 만나는 점에서 끝나며 왼쪽 위 점-꼭짓점 선은 없습니다(원본 그림에 학생이 쓴 답 19개와 일치).
   const templates = [
-    { top: [210, 18], right: [236, 150], upperLeft: [72, 58], ratio: 0.64 },
-    { top: [202, 22], right: [236, 150], upperLeft: [64, 50], ratio: 0.61 },
-    { top: [216, 24], right: [238, 150], upperLeft: [86, 50], ratio: 0.66 }
+    { top: [222, 14], right: [236, 150], upperLeft: [89, 52], ratio: 0.73 },
+    { top: [216, 18], right: [236, 150], upperLeft: [82, 48], ratio: 0.7 },
+    { top: [226, 20], right: [238, 150], upperLeft: [96, 56], ratio: 0.74 }
   ];
   const source = templates[templateIndex];
   const left = [18, 150];
   const upperMiddle = [left[0] + (source.top[0] - left[0]) * source.ratio, left[1] + (source.top[1] - left[1]) * source.ratio];
-  const points = [left, source.top, source.right, [upperMiddle[0], 150], source.upperLeft, upperMiddle];
-  const segments = [[0, 2], [0, 1], [1, 3], [4, 3], [4, 2], [5, 2], ...(level >= 0 ? [[5, 3]] : []), ...(level > 0 ? [[4, 1]] : [])];
+  const lowerMiddle = [upperMiddle[0], 150];
+  const crossAt = (a, b, c, d) => { const r = [b[0] - a[0], b[1] - a[1]]; const q = [d[0] - c[0], d[1] - c[1]]; const t = ((c[0] - a[0]) * q[1] - (c[1] - a[1]) * q[0]) / (r[0] * q[1] - r[1] * q[0]); return [a[0] + r[0] * t, a[1] + r[1] * t]; };
+  const meet = crossAt(source.top, lowerMiddle, source.right, upperMiddle);
+  const points = [left, source.top, source.right, lowerMiddle, source.upperLeft, upperMiddle, meet];
+  const segments = [[0, 2], [0, 1], [1, 3], [4, 3], [4, 6], [5, 2], [5, 3]];
   const epsilon = 1e-7;
   const cross = (first, second, third) => (second[0] - first[0]) * (third[1] - first[1]) - (second[1] - first[1]) * (third[0] - first[0]);
   const within = (point, first, second) => point[0] >= Math.min(first[0], second[0]) - epsilon && point[0] <= Math.max(first[0], second[0]) + epsilon && point[1] >= Math.min(first[1], second[1]) - epsilon && point[1] <= Math.max(first[1], second[1]) + epsilon;
@@ -484,9 +489,7 @@ const crossingSegmentTriangleCount = (templateIndex, level) => {
   }
   return count;
 };
-check(crossingSegmentTriangleCount(0, -1) === 14, "Mission 5 쉬움 구조의 삼각형 수는 14개여야 합니다.");
-check(crossingSegmentTriangleCount(0, 0) === 24, "Mission 5 원문 고정 구조의 삼각형 수는 24개여야 합니다.");
-check(crossingSegmentTriangleCount(0, 1) === 28, "Mission 5 어려움 구조의 삼각형 수는 28개여야 합니다.");
+for (let templateIndex = 0; templateIndex < 3; templateIndex += 1) check(crossingSegmentTriangleCount(templateIndex, 0) === 19, `Mission 5 원본 구조(배치 ${templateIndex})의 삼각형 수는 19개여야 합니다.`);
 const irregularSourceTriangleCount = (points, segments, requiredIndex = -1, excludedIndex = -1) => {
   const epsilon = 1e-7;
   const cross = (first, second, third) => (second[0] - first[0]) * (third[1] - first[1]) - (second[1] - first[1]) * (third[0] - first[0]);

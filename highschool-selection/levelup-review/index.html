@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>모의고사 학습 도우미 | LETE-ON</title>
+  <link rel="stylesheet" href="./math-markup.css">
+  <link rel="stylesheet" href="../shared/gaegu.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="#home">LETE-ON <span>학습 도우미</span></a><span class="prototype">검수판</span></header>
+  <main id="app"></main>
+  <dialog id="study-figure-dialog" aria-label="그림 확대">
+    <form method="dialog" class="figure-dialog-controls">
+      <button type="button" class="button secondary" data-figure-zoom aria-pressed="false">2배 확대</button>
+      <button class="button ghost" autofocus>닫기</button>
+    </form>
+    <div class="figure-dialog-image" tabindex="0" aria-label="확대된 그림"></div>
+  </dialog>
+  <section id="study-print" hidden></section>
+  <script src="./problem-tips.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

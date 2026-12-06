@@ -27,8 +27,10 @@ withServer(async base => {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.route(/cdn\.jsdelivr\.net/, route => route.abort());
-  await page.goto(base, { waitUntil: "load" });
-  await page.waitForFunction(() => window.HSE_CURRICULUM && window.HSE_GENERATORS && (window.HSE_SILRYEOK_41_DATA || window.HSE_SILRYEOK_DATA) && document.querySelector("#typeList .tree-type"));
+  await page.goto(base, { waitUntil: "domcontentloaded", timeout: 90000 });
+  // 유형 행(.tree-type)은 단원을 펼친 뒤에만 생긴다. 첫 렌더의 접힌 상태에서
+  // 준비 조건으로 기다리면 데이터가 모두 로드돼도 영원히 나타나지 않는다.
+  await page.waitForFunction(() => window.HSE_CURRICULUM && window.HSE_GENERATORS && (window.HSE_SILRYEOK_41_DATA || window.HSE_SILRYEOK_DATA) && document.querySelector("#typeList .tree-unit"), { timeout: 90000 });
 
   const model = await page.evaluate(() => {
     const G = window.HSE_GENERATORS, datasets = [window.HSE_SILRYEOK_41_DATA, ...(window.HSE_SILRYEOK_DATA || [])].filter(Boolean), curriculum = window.HSE_CURRICULUM;
@@ -39,14 +41,32 @@ withServer(async base => {
     const dataTypes = datasets.flatMap(data => data.units.flatMap(u => u.subunits.flatMap(g => g.types)));
     const dataSemesters = datasets.map(data => data.semesterId);
     const sil = all.filter(x => x.u.book === "silryeok").map(x => x.t);
+    const dataIds = new Set(dataTypes.map(type => type.id));
+    const runtimePractice = sil.filter(type => !dataIds.has(type.id));
     const strip = html => { const d = document.createElement("div"); d.innerHTML = String(html ?? ""); return d.textContent.replace(/\s+/g, " ").trim(); };
-    const copy = [], locked = [], pooled = [], problems = [];
+    const copy = [], locked = [], pooled = [], practice = [], problems = [];
     for (const type of sil) {
       if (type.book !== "silryeok") problems.push(`${type.id}: book`);
       if (type.reviewLocked) {
         locked.push(type.id);
         if (G.generatorKey(type)) problems.push(`${type.id}: locked type has a generator key`);
         if (G.generate(type, 3, 0, 1, 0)) problems.push(`${type.id}: locked type generated`);
+        continue;
+      }
+      if (!dataIds.has(type.id)) {
+        practice.push(type.id);
+        if (!/^4-1s-u[1-4]-practice-\d+-original$/.test(type.id) || type.sourceSection !== "practice" || type.sourceVerified !== true || type.generationMode !== "fixed-verified-pool") {
+          problems.push(`${type.id}: unsupported runtime practice type`);
+          continue;
+        }
+        if (!Number.isInteger(type.verifiedVariantCount) || type.verifiedVariantCount < 1) problems.push(`${type.id}: invalid verified variant count`);
+        if (!G.generatorKey(type) || G.generatorKey(type) !== type.generatorKey) problems.push(`${type.id}: runtime practice generator key`);
+        for (let variant = 0; variant < (type.verifiedVariantCount || 0); variant++) {
+          const q = G.generate(type, 3, 0, 5, variant), x = Array.isArray(q) ? q[0] : q;
+          if (!x || !strip(x.prompt) || !strip(x.answer) || !strip(x.solution)) { problems.push(`${type.id}/v${variant}: empty`); continue; }
+          if (/undefined|NaN|\$\{|\[object/.test(strip(x.prompt) + strip(x.answer) + strip(x.solution))) problems.push(`${type.id}/v${variant}: broken text`);
+          if (x.sourceExact !== (variant === 0)) problems.push(`${type.id}/v${variant}: sourceExact`);
+        }
         continue;
       }
       if (type.silryeokPoolKey) {
@@ -57,7 +77,8 @@ withServer(async base => {
           const q = G.generate(type, 3, 0, 5, variant), x = Array.isArray(q) ? q[0] : q;
           if (!x || !strip(x.prompt) || !strip(x.answer) || !strip(x.solution)) { problems.push(`${type.id}/v${variant}: empty`); continue; }
           if (/undefined|NaN|\$\{|\[object/.test(strip(x.prompt) + strip(x.answer) + strip(x.solution))) problems.push(`${type.id}/v${variant}: broken text`);
-          if (x.sourceExact !== (variant === 0)) problems.push(`${type.id}/v${variant}: sourceExact`);
+          if (x.sourceExact !== (variant === 0 && !x.sourceReconstructed)) problems.push(`${type.id}/v${variant}: sourceExact`);
+          if (x.sourceReconstructed && !x.sourceReconstructionNote) problems.push(`${type.id}/v${variant}: 재구성 사유 없음`);
           seen.add(String(x.prompt).replace(/data-pool-index="\d+"/g, "")); // 그림만 다른 문항도 서로 다른 문항으로 본다
         }
         if (seen.size !== 3) problems.push(`${type.id}: three pool prompts must differ`);
@@ -65,6 +86,19 @@ withServer(async base => {
       }
       const source = byId.get(type.copyOfTypeId);
       if (!source || source.reviewLocked || source.book === "silryeok") { problems.push(`${type.id}: bad copy source ${type.copyOfTypeId}`); continue; }
+      // 2026-11-30: 심화 4-1 6단원 개념탐구 3·5 중 심화 원문으로 바뀐 유형(source-4-1-u6-simhwa.js)은 실력 쪽이 옛(실력 원문) 생성기를 계속 쓴다.
+      //   그 경우 심화 유형과 같은 문제가 아니라 "심화의 새 3문항과 다른 문제"를 내는지 본다.
+      const replacedSimhwa = (window.HSE_SIMHWA41_U6_REPLACED || []).includes(source.id);
+      if (replacedSimhwa) {
+        copy.push(type.id);
+        for (const seed of [11, 29]) {
+          const a = G.generate(type, 3, 0, seed, source.variant ?? 0), b = G.generate(source, 3, 0, seed, 0);
+          const x = Array.isArray(a) ? a[0] : a, y = Array.isArray(b) ? b[0] : b;
+          if (!x || !strip(x.prompt) || x.answer === undefined || x.answer === "") problems.push(`${type.id}/${seed}: empty`);
+          else if (y && strip(x.prompt) === strip(y.prompt)) problems.push(`${type.id}/${seed}: 실력 복사가 바뀐 심화 문제를 냄`);
+        }
+        continue;
+      }
       if (G.generatorKey(type) !== G.generatorKey(source)) problems.push(`${type.id}: generator key differs from ${source.id}`);
       copy.push(type.id);
       for (const offset of [-1, 0, 1]) for (const seed of [11, 29]) {
@@ -78,16 +112,18 @@ withServer(async base => {
     }
     return {
       duplicateIds: ids.length - new Set(ids).size, silUnits, dataSemesters, dataTypes: dataTypes.length, silTypes: sil.length,
-      dataCopy: dataTypes.filter(t => t.copyOfTypeId).length, copy: copy.length, locked: locked.length, pooled: pooled.length,
-      on41: { total: sil.filter(t => t.id.startsWith("4-1s-")).length, ready: [...copy, ...pooled].filter(id => id.startsWith("4-1s-")).length, locked: locked.filter(id => id.startsWith("4-1s-")).length }, problems: problems.slice(0, 20), problemCount: problems.length,
-      simhwa41: all.filter(x => x.s.id === "4-1" && x.u.book !== "silryeok" && x.t.sourceItemId).length
+      dataCopy: dataTypes.filter(t => t.copyOfTypeId).length, copy: copy.length, locked: locked.length, pooled: pooled.length, practice: practice.length,
+      runtimePractice: runtimePractice.length, invalidRuntimePractice: runtimePractice.filter(type => !/^4-1s-u[1-4]-practice-\d+-original$/.test(type.id) || type.sourceSection !== "practice" || type.sourceVerified !== true || type.generationMode !== "fixed-verified-pool").map(type => type.id),
+      on41: { total: sil.filter(t => t.id.startsWith("4-1s-")).length, ready: [...copy, ...pooled, ...practice].filter(id => id.startsWith("4-1s-")).length, locked: locked.filter(id => id.startsWith("4-1s-")).length }, problems: problems.slice(0, 20), problemCount: problems.length,
+      simhwa41: all.filter(x => x.s.id === "4-1" && !x.u.book && x.t.sourceItemId).length
     };
   });
   assert.equal(model.duplicateIds, 0, "type ids must be unique");
   assert(model.silUnits.length >= 1 && model.silUnits.every(u => model.dataSemesters.includes(u.semester)), "실력 단원은 실력 데이터가 있는 학기에만 있다");
-  assert.equal(model.silTypes, model.dataTypes, "화면 실력 유형 수 = 데이터 유형 수");
+  assert.equal(model.silTypes, model.dataTypes + model.runtimePractice, "실력 화면 유형 수 = 실력 데이터 파일 + 원문 확인학습 런타임 유형");
+  assert.deepEqual(model.invalidRuntimePractice, [], "데이터 파일 밖에서 추가하는 유형은 검증된 4-1 확인학습이어야 한다");
   assert.equal(model.copy, model.dataCopy, "데이터에서 복사로 표시한 유형은 모두 생성 가능해야 한다");
-  assert.equal(model.copy + model.pooled + model.locked, model.silTypes);
+  assert.equal(model.copy + model.pooled + model.practice + model.locked, model.silTypes);
   assert.equal(model.simhwa41, 329, "심화 4-1 원문 유형 329개는 그대로");
   assert.deepEqual(model.problems, [], `${model.problemCount} problems`);
 
@@ -97,6 +133,7 @@ withServer(async base => {
   assert.deepEqual(ui.simhwaLabels, ["심화 쉬움", "심화 기준", "심화 어려움"]);
   await page.click('#bookFilter [data-book="silryeok"]');
   await page.waitForTimeout(300);
+  for (const toggle of await page.locator("#typeList .tree-unit-toggle").all()) await toggle.click();
   const sil = await page.evaluate(() => {
     const rows = [...document.querySelectorAll("#typeList .tree-type")];
     return {
@@ -121,14 +158,15 @@ withServer(async base => {
   assert(sheet.items > 0 && sheet.broken === 0);
   // 다른 학기: 교재 고르기 숨김, 심화로 돌아감
   await page.click("#backButton");
-  await page.click('#gradeFilter [data-grade="5"]');
-  await page.click('#termFilter [data-term="1"]');
+  // 실력 교재는 4-1~6-1까지 만든다. 실력이 없는 학기로 6-2를 본다.
+  await page.click('#gradeFilter [data-grade="6"]');
+  await page.click('#termFilter [data-term="2"]');
   await page.waitForTimeout(300);
   const other = await page.evaluate(() => ({ hidden: document.getElementById("bookFilter").hidden, firstLabel: document.querySelector("#difficultyFilter button").textContent, rows: [...document.querySelectorAll("#typeList .tree-type")].filter(r => /^\d-\ds-/.test(r.dataset.previewTypeId)).length }));
   assert.equal(other.hidden, true, "실력 교재가 없는 학기에서는 숨김");
   assert.equal(other.firstLabel, "심화 쉬움");
   assert.equal(other.rows, 0);
   assert.deepEqual(errors, []);
-  console.log(`4-1 실력 교재 감사 통과: 실력 유형 ${model.silTypes}개(심화 복사 ${model.copy} · 실력 검증 3문항 ${model.pooled} · 검수 대기 ${model.locked}) · 복사 유형 세 난이도 × 시드 2 위임 일치 · 교재 고르기·문제지 머리글 확인`);
+  console.log(`4-1 실력 교재 감사 통과: 실력 유형 ${model.silTypes}개(심화 복사 ${model.copy} · 실력 검증 풀 ${model.pooled} · 런타임 확인학습 ${model.practice} · 검수 대기 ${model.locked}) · 복사 유형 세 난이도 × 시드 2 위임 일치 · 교재 고르기·문제지 머리글 확인`);
   } finally { await browser.close(); }
 }).catch(error => { console.error(error); process.exitCode = 1; });

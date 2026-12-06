@@ -20,11 +20,13 @@
   function answerFor(program, year, form, question) {
     const source = formReference(program, year, form);
     const number = Number(question);
-    const correctAnswer = source && Number.isInteger(number) && number > 0 ? source.answers[number - 1] : null;
-    const correction = correctAnswer === undefined || correctAnswer === null ? null : errata[`${source.program}|${source.year}|${source.form}|${number}`] || null;
-    return correctAnswer === undefined || correctAnswer === null ? null : Object.freeze({
+    const listedAnswer = source && Number.isInteger(number) && number > 0 ? source.answers[number - 1] : null;
+    const voided = source?.program === "amc12" && source.year === 2025 && source.form === "A" && number === 25;
+    const correction = listedAnswer == null ? null : errata[`${source.program}|${source.year}|${source.form}|${number}`] || null;
+    return listedAnswer == null ? null : Object.freeze({
       program: source.program, year: source.year, form: source.form, question: number,
-      correctAnswer: correctAnswer, acceptedAnswers: Object.freeze(correction ? correction.acceptedAnswers : [correctAnswer]),
+      correctAnswer: voided ? null : listedAnswer, acceptedAnswers: Object.freeze(voided ? [] : correction ? correction.acceptedAnswers : [listedAnswer]),
+      ...(voided ? { voided: true } : {}),
       erratum: correction, answerFormat: source.answerFormat, sourceUrl: source.sourceUrl, sourceLabel: sourceLabel,
     });
   }

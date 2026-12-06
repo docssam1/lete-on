@@ -82,6 +82,8 @@
     const dimX = project({ x: shape.side * 1.12, y: 0 }).x;
     const topY = project(q0).y, bottomY = project(q3).y;
     const center = project(O);
+    // 2026-11-30 원본 p.28 예제 3-1처럼 오른쪽 변 길이는 바깥으로 부푼 점선 호와 그 옆 글자로 나타낸다.
+    const arcX = project(q1).x, arcBulge = round((bottomY - topY) * 0.13);
     const answerFill = solution ? `<polygon class="source52-p28e31-overlap" points="${points(shape.overlap)}"/>` : "";
     const overlapCenter = shape.overlap.reduce((sum, point) => ({ x: sum.x + point.x / shape.overlap.length, y: sum.y + point.y / shape.overlap.length }), { x: 0, y: 0 });
     const overlapLabel = project(overlapCenter);
@@ -91,8 +93,8 @@
       <polygon class="source52-p28e31-tilted" points="${points([t0, t1, t2, t3])}"/>
       <rect class="source52-p28e31-upright" x="${project(q0).x}" y="${project(q0).y}" width="${shape.side * scale}" height="${shape.side * scale}"/>
       ${line(q0, q2, "source52-p28e31-diagonal")}${line(q1, q3, "source52-p28e31-diagonal")}
-      <path class="source52-p28e31-dimension" d="M${dimX - 8} ${topY} h8 M${dimX - 8} ${bottomY} h8 M${dimX} ${topY} v${bottomY - topY}"/>
-      <text class="source52-p28e31-measure" x="${dimX + 10}" y="${round((topY + bottomY) / 2 + 6)}">${shape.side}cm</text>
+      <path class="source52-p28e31-dimension" d="M${arcX} ${topY} Q${round(arcX + 2 * arcBulge)} ${round((topY + bottomY) / 2)} ${arcX} ${bottomY}" style="fill:none;stroke:#222;stroke-width:1.2;stroke-dasharray:5 4"/>
+      <text class="source52-p28e31-measure" x="${round(arcX + arcBulge + 6)}" y="${round((topY + bottomY) / 2 + 8)}">${shape.side}cm</text>
       ${areaLabel}
     </svg>`;
   }

@@ -57,8 +57,11 @@ function dimArc(cv,a,b,g,t,o){o=o||{};const m=mul(add(a,b),0.5),d=sub(b,a),L=len
 // ---------- 입체 그림 (정사영, 볼록 입체) ----------
 // o: az(방위), el(올려본 각), W,H(그림 크기), fill(k), segs[{a,b,face|vis,st}], polys[{pts,st}], labels[{p,t,d}], dims[{a,b,t,flip}], dots[p]
 function solid(cv,P,F,o){const az=o.az||0,el=o.el===undefined?0.35:o.el,ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
- const rot=p=>[p[0]*ca+p[1]*sa,-p[0]*sa+p[1]*ca,p[2]];const pr0=p=>{const r=rot(p);return [r[0],-(r[2]*ce+r[1]*se)];};
- const C=avg(P),t=[0,-ce,se],vis=F.map(f=>dot(rot(outN(P,f,C)),t)>1e-9);
+ let rot=p=>[p[0]*ca+p[1]*sa,-p[0]*sa+p[1]*ca,p[2]];let pr0=p=>{const r=rot(p);return [r[0],-(r[2]*ce+r[1]*se)];};
+ let t=[0,-ce,se];
+ // o.oblique={k,ang}: 교재식 사투영(앞면은 제 모양, 깊이(y)는 ang 방향으로 k배)
+ if(o.oblique){const k=o.oblique.k,oc=Math.cos(o.oblique.ang),os=Math.sin(o.oblique.ang);rot=p=>p;pr0=p=>[p[0]+k*p[1]*oc,-(p[2]+k*p[1]*os)];t=[k*oc,-1,k*os];}
+ const C=avg(P),vis=F.map(f=>dot(rot(outN(P,f,C)),t)>1e-9);
  const fit=fitter(P.map(pr0),o.W||220,o.H||220),pr=p=>add(fit(pr0(p)),o.off||[0,0]);
  const E={};F.forEach((fc,k)=>fc.forEach((a,i)=>{const b=fc[(i+1)%fc.length],key=Math.min(a,b)+'-'+Math.max(a,b);(E[key]=E[key]||{a,b,fs:[]}).fs.push(k);}));
  F.forEach((fc,k)=>{if(vis[k])cv.poly(fc.map(i=>pr(P[i])),`fill:${o.fill?o.fill(k):'#f4f4f4'};stroke:none`);});
@@ -142,7 +145,7 @@ function cutBox(dk,lt){const w=3,dp=2.4,h=7,B=prism([[0,dp],[w,dp],[w,0],[0,0]],
  // 앞면(진한 조각)과 왼쪽 면(옅은 조각) 칠하기
  solid(cv,P,F,{az:-0.62,el:0.42,W:150,H:250,fill:k=>{const fc=F[k];const ys=fc.map(i=>P[i][1]),xs=fc.map(i=>P[i][0]);
    if(ys.every(y=>y===0))return '#9c9c9c';if(xs.every(x=>x===0))return '#dcdcdc';return '#ffffff';},segs:segs.map(s=>Object.assign({st:s.vis?'stroke:#111;stroke-width:1.8px':'stroke:#111;stroke-width:1.6px;stroke-dasharray:5 3'},s))});
- return cv.svg('윗면에 대각선을 긋고 옆면에 가로선을 그은 사각기둥 모양 나무 도막',240);}
+ return cv.svg('윗면에 대각선을 긋고 옆면에 가로선을 그은 사각기둥 모양 나무 도막',150);}
 function ex12(dk,lt){const n=2+dk.length+lt.length;return {
  prompt:P_([`그림과 같이 사각기둥 모양의 나무 도막에 선을 긋고, 그은 선을 따라 잘랐습니다. 잘라서 생긴 입체도형들의 면의 수, 모서리의 수, 꼭짓점의 수를 모두 더하면 몇 개입니까?`])+cutBox(dk,lt),
  answer:`${20*n}개`,
@@ -226,11 +229,12 @@ function trapPrism(t,b,h,L){// 앞 밑면 y=0, 뒤 밑면 y=L. 0:ㄴ(앞 위왼)
  const F=[[0,1,5,4],[0,1,2,3],[4,5,6,7],[1,2,6,5],[0,3,7,4],[3,2,6,7]];// 0 윗면,1 앞 밑면,2 뒤 밑면,3 기운 옆면,4 왼쪽 옆면,5 바닥 옆면
  return {P,F};}
 function trapSolidSvg(t,b,h,L,sl){const {P,F}=trapPrism(t,b,h,L),cv=canvas();
- solid(cv,P,F,{az:0.55,el:0.3,W:200,H:170,fill:k=>k===1?'#bdbdbd':k===3?'#8d8d8d':'#e3e3e3',
+ // 원본 Mission 3: 앞 밑면(사다리꼴)을 정면으로, 깊이는 오른쪽 위 45°로 그린 작은 겨냥도
+ solid(cv,P,F,{oblique:{k:0.95,ang:Math.PI/4},W:150,H:150,fill:k=>k===1?'#bdbdbd':k===3?'#8d8d8d':'#e3e3e3',
   segs:[{face:0,a:P[0],b:P[5]},{face:2,a:P[5],b:P[7]},{face:4,a:P[7],b:P[0]}],
   labels:[{p:P[4],t:'ㄱ',d:[-10,-8]},{p:P[0],t:'ㄴ',d:[-14,0]},{p:P[1],t:'ㄷ',d:[9,15]},{p:P[5],t:'ㄹ',d:[8,-10]}],
   dims:[{a:P[0],b:P[4],t:`${L} cm`},{a:P[4],b:P[5],t:`${t} cm`},{a:P[5],b:P[6],t:`${sl} cm`},{a:P[3],b:P[0],t:`${h} cm`},{a:P[3],b:P[2],t:`${b} cm`}]});
- return cv.svg('선을 그은 사다리꼴 밑면의 사각기둥',300);}
+ return cv.svg('선을 그은 사다리꼴 밑면의 사각기둥',220);}
 function trapNet(t,b,h,L,ans){const {P,F}=trapPrism(t,b,h,L),cv=canvas();
  const tree=[[0,2],[0,3],[2,4],[4,5],[5,1]];
  net(cv,P,F,0,tree,{W:300,H:280,fill:()=>'#dedede',segs:[{face:0,a:P[0],b:P[5],st:PEN}].concat(ans?[{face:2,a:P[5],b:P[7]},{face:4,a:P[7],b:P[0]}]:[]),
@@ -276,6 +280,77 @@ function e3x32(n,L,tree,lab,ansEdges,names){return {
   `밑면의 변 중 옆면이 붙지 않은 변을 접어 보면, 이웃한 옆면의 밑변과 만나는 변은 이미 옆면이 있는 자리이고, 어느 옆면과도 만나지 않는 변 선분 ${lab.baseName}이 빠진 옆면의 밑변입니다.`,
   `빠진 옆면은 접었을 때 밑면과 붙는 변 1개, 양옆의 옆면과 붙는 옆모서리 2개와 만납니다. 전개도에서 이 세 자리에 해당하는 변은 ${names.map(x=>'선분 '+x).join(', ')}입니다.`,
   `이 세 변 중 어디에 붙여도 다른 면과 겹치지 않으므로, 삼각형을 붙일 수 있는 변은 ${names.map(x=>'선분 '+x).join(', ')}입니다.`])};}
+
+// Difficulty variants: attach the missing face only to an exposed edge
+// whose unfolded triangle does not cover any part of the existing net.
+function interiorsOverlap(a, b) {
+  const separating = [...a.map((q, i) => sub(a[(i + 1) % a.length], q)),
+    ...b.map((q, i) => sub(b[(i + 1) % b.length], q))].some(([x, y]) => {
+    const project = shape => shape.map(q => dot(q, [-y, x]));
+    const pa = project(a), pb = project(b);
+    return Math.max(...pa) <= Math.min(...pb) + 1e-8 || Math.max(...pb) <= Math.min(...pa) + 1e-8;
+  });
+  return !separating;
+}
+
+function missingPyramidFace({ n, length, missing, tree, turn }) {
+  const { P, F } = partPyr(n, length);
+  const positions = unfold(P, F, 0, tree);
+  const known = Object.keys(positions).map(Number);
+  const shapes = known.map(face => F[face].map(v => positions[face][v]));
+  const nameOf = q => q.map(num => (Math.abs(num) < 1e-6 ? 0 : num).toFixed(6)).join(",");
+  const seen = new Set();
+  const labels = known.flatMap(face => F[face].flatMap(v => {
+    const key = nameOf(positions[face][v]);
+    if (seen.has(key)) return [];
+    seen.add(key);
+    return [{ face, v, t: KO[seen.size - 1] }];
+  }));
+  const letter = (face, v) => {
+    const key = nameOf(positions[face][v]);
+    return labels.find(l => nameOf(positions[l.face][l.v]) === key).t;
+  };
+  const valid = known.flatMap(face => {
+    const pair = F[face].filter(v => F[missing].includes(v));
+    if (pair.length !== 2) return [];
+    const attached = unfold(P, F, 0, [...tree, [face, missing]])[missing];
+    if (shapes.some(shape => interiorsOverlap(shape, F[missing].map(v => attached[v])))) return [];
+    return [{ face, pair, name: pair.map(v => letter(face, v)).sort((a, b) => KO.indexOf(a) - KO.indexOf(b)).join("") }];
+  });
+  if (!valid.length) throw new Error("The missing pyramid face has no valid attachment");
+  const names = valid.map(edge => edge.name).sort().map(name => "선분 " + name).join(", ");
+  const makeFigure = show => {
+    const draw = canvas();
+    net(draw, P, F, 0, tree, { align: [0, 0, 1], turn, W: 184, H: 130, fill: face => face === 0 ? "#ebebeb" : "#fff",
+      labels, segs: show ? valid.map(({ face, pair }) => ({
+        face, a: P[pair[0]], b: P[pair[1]], st: "stroke:#222;stroke-width:2.8px"
+      })) : [] });
+    return draw.svg(show ? "빠진 삼각형을 붙일 수 있는 변을 굵게 표시한 정답 그림" : `${PYR[n]}의 전개도의 일부와 꼭짓점 이름`, 214);
+  };
+  return {
+    prompt: `<div data-four-up-balanced>${P_([`그림은 ${PYR[n]}의 전개도의 일부입니다. 삼각형 한 개를 더 붙여 전개도를 완성할 수 있는 변을 모두 쓰세요.`])}${makeFigure(false)}</div>`,
+    answer: names,
+    solution: ol([`밑면과 ${n}개의 옆면이 필요합니다. 그림에서 빠진 옆면의 밑변을 찾습니다.`,
+      "그 삼각형에는 밑변과 이웃한 옆면과 만나는 두 옆모서리가 있습니다. 전개도에서 이 변들을 하나씩 찾아보고, 삼각형을 붙였을 때 기존 면과 겹치는 곳이 있는지 확인합니다.",
+      `그림에서 붙일 수 있는 변은 ${names}입니다.`]),
+    answerVisual: makeFigure(true)
+  };
+}
+
+const pyramidEasy = [
+  { n: 3, length: 1.33, missing: 2, tree: [[0, 1], [0, 3]], turn: 0 },
+  { n: 4, length: 1.26, missing: 3, tree: [[0, 1], [0, 2], [0, 4]], turn: Math.PI / 4 },
+  { n: 5, length: 1.15, missing: 5, tree: [[0, 1], [0, 2], [0, 3], [0, 4]], turn: Math.PI / 7 }
+];
+const pyramidHard = [
+  { n: 4, length: 1.44, missing: 4, tree: [[0, 2], [2, 3], [2, 1]], turn: Math.PI / 2 },
+  { n: 5, length: 1.25, missing: 2, tree: [[0, 4], [4, 3], [4, 5], [5, 1]], turn: 0 },
+  { n: 6, length: 1.41, missing: 2, tree: [[0, 1], [0, 4], [4, 3], [4, 5], [5, 6]], turn: Math.PI / 5 }
+];
+const difficulty = root.HSE_DIFFICULTY_POOLS = root.HSE_DIFFICULTY_POOLS || {};
+difficulty["6-1-u2-e3-example-3-2"] = {
+  easy: pyramidEasy.map(missingPyramidFace), hard: pyramidHard.map(missingPyramidFace)
+};
 
 // 2단원 예제 3-3: 직사각형 밑면 사각뿔 전개도 둘레의 차
 function rectPyrSvg(a,b,L){const hh=Math.sqrt(L*L-(a*a+b*b)/4),{P,F}=pyramid([[-b/2,a/2],[b/2,a/2],[b/2,-a/2],[-b/2,-a/2]],[0,0,hh]),cv=canvas();

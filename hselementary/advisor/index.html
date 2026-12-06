@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f7f7">
+  <title>HS 어드바이저 학습도우미</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./board.css"><link rel="stylesheet" href="./vivid.css"><link rel="stylesheet" href="./stage.css"><link rel="stylesheet" href="./paper.css?v=20261207"><link rel="stylesheet" href="./note.css?v=20261207c">
+  <script defer src="./figure-marks.js"></script><script defer src="./boards-u2.js"></script><script defer src="./board.js"></script>
+  <script defer src="./splash.js"></script>
+  <script defer src="./app.js?v=20261207c"></script>
+</head>
+<body>
+  <div class="splash" id="splash" aria-hidden="true">
+  <div class="sp-logo"><img src="./gfield-logo.png" alt="" width="357" height="122"><i class="sp-beam"></i></div>
+  <div class="sp-word"><span>HS</span> Advisor</div>
+</div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="HS Advisor 홈">
+      <span class="brand-mark" aria-hidden="true">HS</span>
+      <span><b>HS Advisor</b><small>황소 초등 학습도우미</small></span>
+    </a>
+    <div class="topbar-tools"><span class="connection-dot" id="apiDot"></span><span id="apiStatus">Hermes 연결 확인 중</span></div>
+  </header>
+
+  <main>
+    <section class="welcome" id="welcome">
+      <div class="welcome-copy">
+        <p class="eyebrow">HS ADVISOR</p>
+        <h1>공부할 레벨을 선택하세요</h1>
+      </div>
+      <div class="teacher-grid" role="group" aria-label="레벨 선택">
+        <button class="teacher-card teacher-ilpum" data-book="ilpum" type="button" aria-pressed="false">
+          <span class="lv-no">LEVEL 01</span><span class="lv-name">일품</span><span class="lv-desc">차근차근, 답까지 정확하게</span><span class="teacher-arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="teacher-card teacher-silryeok" data-book="silryeok" type="button" aria-pressed="false">
+          <span class="lv-no">LEVEL 02</span><span class="lv-name">실력</span><span class="lv-desc">개념을 연결해 스스로 풀기</span><span class="teacher-arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="teacher-card teacher-simhwa" data-book="simwha" type="button" aria-pressed="false">
+          <span class="lv-no">LEVEL 03</span><span class="lv-name">심화</span><span class="lv-desc">조건을 나눠 깊이 있게 탐구</span><span class="teacher-arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+      <button class="note-open note-open-home" type="button" data-note-open hidden><span class="note-star" aria-hidden="true">★</span><span>오답노트</span><b data-note-count>0</b></button>
+    </section>
+
+    <section class="study-shell" id="studyShell" hidden>
+      <aside class="library-pane">
+        <div class="library-heading"><div><p class="eyebrow">공부할 문항</p><h2 id="bookHeading">일품</h2></div><button class="note-open" type="button" data-note-open><span class="note-star" aria-hidden="true">★</span><span>오답노트</span><b data-note-count>0</b></button><button id="backHome" class="text-button" type="button">레벨 바꾸기</button></div>
+        <div class="filters">
+          <div class="filter-group"><span>학년</span><div id="gradeFilter" class="choice-buttons" role="group" aria-label="학년 선택"></div></div>
+          <div class="filter-group"><span>학기</span><div id="termFilter" class="choice-buttons" role="group" aria-label="학기 선택"></div></div>
+        </div>
+        <div class="bank-notice" id="bankNotice">문제은행에서 검증된 문항을 불러옵니다.</div>
+        <div class="bank-loading" id="bankLoading" role="status" aria-live="polite"><span class="bl-spin" aria-hidden="true"></span><b>데이터 다운로드 중</b><span class="bl-bar" aria-hidden="true"><i id="bankBar"></i></span><small id="bankPct">0%</small></div>
+        <div class="unit-list" id="unitList" aria-live="polite"></div>
+      </aside>
+
+      <section class="lesson-pane" id="lessonPane" aria-live="polite">
+        <div class="empty-lesson" id="emptyLesson">
+          <div class="empty-doodle" aria-hidden="true"><span>?</span><i></i></div>
+          <p class="eyebrow">첫 수업 준비 완료</p>
+          <h2>왼쪽에서 배우고 싶은<br>문제를 골라 주세요</h2>
+          <p>개념탐구와 예제부터 차례로 살펴볼 수 있어요.</p>
+        </div>
+        <div class="active-lesson" id="activeLesson" hidden>
+          <header class="stage-head">
+            <button id="mobileBack" class="stage-back" type="button" aria-label="문항 목록으로" hidden><span aria-hidden="true">←</span><span class="stage-back-text">목록</span></button>
+            <div class="stage-title"><p class="eyebrow" id="lessonBreadcrumb"></p><h2 id="lessonName"></h2></div>
+            <button class="note-save" id="noteSave" type="button" aria-pressed="false" aria-label="오답노트에 담기"><span class="note-star" aria-hidden="true">☆</span><span class="note-save-text">노트</span></button>
+            <button class="quiet-button" id="similarButton" type="button">유사문제 풀기</button>
+          </header>
+          <div class="lesson-columns">
+            <article class="question-card">
+              <div class="card-label"><span id="sourceBadge" class="source-badge">교재 문제</span><button id="returnOriginal" class="text-button return-original" type="button" hidden>원래 문제로 돌아가기</button></div>
+              <div class="question-scroll">
+                <div id="questionPrompt" class="question-prompt"></div>
+                <div class="prompt-note" id="promptNote" hidden></div>
+                <div class="answer-input-wrap" id="answerInputWrap" hidden><label for="answerInput">내 답</label><input id="answerInput" type="text" autocomplete="off" placeholder="답을 입력해 보세요"><button id="checkAnswer" class="primary-button" type="button">답 확인</button><p id="answerFeedback" class="answer-feedback" aria-live="polite"></p></div>
+                <div class="answer-wrap" id="answerWrap" hidden><b>답</b><span id="questionAnswer"></span></div>
+              </div>
+            </article>
+            <article class="board-card">
+              <div class="stage-tabs" role="tablist" aria-label="도움 보기">
+                <button type="button" role="tab" id="tabHint" data-tab="hint" aria-selected="true">힌트</button>
+                <button type="button" role="tab" id="tabSolve" data-tab="solve" aria-selected="false">풀이</button>
+              </div>
+              <div class="stage-panel" id="hintPanel">
+                <div class="hint-scroll" id="hintList" aria-live="polite"></div>
+                <div class="stage-actions"><span id="hintCount" class="stage-count"></span><button id="moreHint" class="primary-button" type="button">힌트 보기</button></div>
+              </div>
+              <div class="stage-panel" id="solvePanel" hidden>
+                <div class="board-surface" id="boardSurface"><p class="board-hint">문제를 먼저 생각해 보고<br>풀이 시작을 눌러 보세요.</p></div>
+                <div class="board-controls"><span id="boardStatus">검증된 답과 풀이를 바탕으로 진행합니다.</span><button id="startLesson" class="primary-button" type="button">풀이 시작 <span aria-hidden="true">→</span></button></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+  <footer class="footer-note"><span>HS 어드바이저 학습도우미</span><span>문제·정답은 문제은행 검증 상태를 따릅니다.</span></footer>
+
+  <section class="note-sheet" id="noteSheet" role="dialog" aria-modal="true" aria-labelledby="noteTitle" hidden>
+    <div class="note-panel">
+      <header class="note-head">
+        <div><p class="eyebrow">다시 볼 문제</p><h2 id="noteTitle">오답노트</h2></div>
+        <button class="text-button" id="noteClose" type="button">닫기</button>
+      </header>
+      <div class="note-tabs" role="group" aria-label="보기 고르기">
+        <button class="choice-button is-active" type="button" data-note-filter="todo" aria-pressed="true">다시 풀 문제</button>
+        <button class="choice-button" type="button" data-note-filter="done" aria-pressed="false">맞힌 문제</button>
+        <button class="choice-button" type="button" data-note-filter="saved" aria-pressed="false">저장한 오답노트</button>
+      </div>
+      <div class="note-pick-bar" id="notePickBar"><button class="text-button" id="notePickAll" type="button">모두 고르기</button><span id="notePickCount">0개 골랐어요</span></div>
+      <div class="note-list" id="noteList" aria-live="polite"></div>
+      <div class="note-print-row" id="noteMaker">
+        <div class="np-line"><label><input type="checkbox" id="npOriginal" checked> 틀린 문제</label><label>유사문제 <select id="npSimilarCount"><option value="0">0개 (틀린 문제만)</option><option value="3" selected>3개씩</option><option value="4">4개씩</option></select></label><label><input type="checkbox" id="npAnswers" checked> 정답 쪽</label></div>
+        <div class="np-line"><label class="np-name">파일 이름 <input type="text" id="npName" maxlength="40" autocomplete="off" placeholder="오답노트 이름"></label><button class="primary-button" id="notePrintOpen" type="button" disabled>오답노트 만들기</button></div>
+        <p class="np-local">만들면 이 이름으로 <b>이 기기(이 브라우저)에만</b> 저장돼요. 다른 기기로는 옮겨지지 않아요.</p>
+      </div>
+      <p class="note-foot">A4 한 장에 6문제. 점선을 따라 잘라 공책에 붙여 쓰세요.</p>
+    </div>
+  </section>
+  <section class="note-print" id="notePrint" role="dialog" aria-modal="true" aria-label="오답노트 인쇄 미리보기" hidden>
+    <header class="note-print-head"><b>오답노트 인쇄</b><span id="notePrintInfo"></span><button class="primary-button" id="notePrintRun" type="button">인쇄</button><button class="text-button" id="notePrintClose" type="button">닫기</button></header>
+    <iframe id="notePrintFrame" title="오답노트 인쇄 면"></iframe>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -3,54 +3,67 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="G·MAP — GFIELD Math Assessment & Pathway: a multilingual entry to diagnosis, analysis, learning prescription, concepts, practice, and SASMO source links.">
+  <meta name="description" content="Study US maths by grade, work on contest problems, and plan your next course with the boarding school roadmap.">
   <title>G·MAP · GFIELD Math Assessment &amp; Pathway</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./international.css">
   <link rel="stylesheet" href="./academy-ui.css">
-  <link rel="stylesheet" href="./shared/program-entry.css?v=20261123-2">
+  <link rel="stylesheet" href="./shared/boarding-brand.css?v=20261202-1">
+  <link rel="stylesheet" href="./shared/program-entry.css?v=20261203-3">
+  <script src="./shared/program-entry.js?v=20261204-31"></script>
 </head>
 <body class="academy-page page-international">
-  <a class="skip-link" href="#main" data-copy="skip"></a>
-  <header class="site-header shell">
-    <a class="brand" href="./index.html" aria-label="G·MAP home"><span class="brand-mark" aria-hidden="true">G</span><span>G·<strong>MAP</strong></span></a>
-    <nav class="locale-nav" aria-label="Language selection">
-      <a class="curriculum-nav" href="#us-curriculum" data-copy="curriculumNav"></a>
-      <a href="./international.html?locale=en" data-locale-link="en" lang="en">English</a>
-      <a href="./international.html?locale=zh-Hans" data-locale-link="zh-Hans" lang="zh-Hans">简体中文（新加坡）</a>
-      <a href="./index.html" lang="ko">한국어</a>
-    </nav>
+  <a class="skip-link" href="#main" data-copy="skip">Skip to main content</a>
+  <header class="entry-header">
+    <div class="entry-header-inner">
+      <a class="entry-brand" href="./international.html?locale=en" data-entry-home aria-label="G·MAP"><span class="entry-brand-sign" aria-hidden="true"></span>G·MAP</a>
+      <nav class="entry-languages" aria-label="Language" data-entry-languages>
+        <a href="./index.html" lang="ko" aria-label="한국어">한국어</a>
+        <a href="./international.html?locale=en" lang="en" data-locale-link="en" aria-label="English">EN</a>
+        <a href="./international.html?locale=zh-Hans" lang="zh-Hans" data-locale-link="zh-Hans" aria-label="简体中文（新加坡）">中文</a>
+      </nav>
+      <nav class="entry-tools" aria-label="Study navigation" data-entry-nav>
+        <a href="./boarding-roadmap.html?grade=7&amp;locale=en#my-study" data-entry-study data-entry-copy="myStudy">My study</a>
+        <a href="./catalog.html?locale=en&amp;role=teacher" data-route="teacher" data-entry-copy="teacher">For teachers</a>
+      </nav>
+    </div>
   </header>
 
   <main id="main" tabindex="-1">
-    <section class="program-entry shell" id="top" aria-labelledby="program-choice-title">
-      <h1 id="program-choice-title">무엇을 공부할까요?</h1>
-      <p class="program-entry-intro">교과와 경시를 공부하고, 보딩 로드맵에서 순서를 정하세요.</p>
-      <nav aria-label="학습 과정 선택"><ul class="program-entry-list">
-        <li><a class="program-entry-link" data-program-entry="curriculum" href="./us-math.html?locale=ko"><span class="program-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/></svg></span><span class="program-entry-copy"><h2>U.S. Math Curriculum</h2><p>학년별 개념과 단원 학습</p></span><span class="program-entry-arrow" aria-hidden="true">›</span></a></li>
-        <li><a class="program-entry-link" data-program-entry="amc" href="./competition-paper-review.html?grade=7&amp;program=amc8"><span class="program-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v7a4 4 0 0 1-8 0zM8 6H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4M12 15v5m-4 0h8"/></svg></span><span class="program-entry-copy"><h2>AMC</h2><p>AMC 8 · 10 · 12 기출과 연습</p></span><span class="program-entry-arrow" aria-hidden="true">›</span></a></li>
-        <li><a class="program-entry-link" data-program-entry="aime" href="./competition-paper-review.html?grade=9&amp;program=aime"><span class="program-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 4v16m6-16v16M4 9h16M4 15h16"/></svg></span><span class="program-entry-copy"><h2>AIME</h2><p>정수형 기출과 풀이 연습</p></span><span class="program-entry-arrow" aria-hidden="true">›</span></a></li>
-        <li><a class="program-entry-link" data-program-entry="sasmo" href="./sasmo.html"><span class="program-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 3 6 6 1-4.5 4.5 1 6.5-5.5-3-5.5 3 1-6.5L3 10l6-1z"/></svg></span><span class="program-entry-copy"><h2>SASMO</h2><p>학년별 기출과 준비 학습</p></span><span class="program-entry-arrow" aria-hidden="true">›</span></a></li>
-        <li><a class="program-entry-link" data-program-entry="kangaroo" href="./competition-practice.html?program=kangaroo"><span class="program-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm13-1 4 4-4 4-4-4z"/></svg></span><span class="program-entry-copy"><h2>Math Kangaroo</h2><p>논리·도형·유형 연습</p></span><span class="program-entry-arrow" aria-hidden="true">›</span></a></li>
-        <li><a class="program-entry-link" data-program-entry="boarding" href="./boarding-roadmap.html?grade=7#grade-map"><span class="program-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="3"/><circle cx="19" cy="6" r="3"/><path d="M8 18h7a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h5"/></svg></span><span class="program-entry-copy"><h2>보딩 로드맵</h2><p>지나온 공부와 앞으로의 과정</p></span><span class="program-entry-arrow" aria-hidden="true">›</span></a></li>
-      </ul></nav>
-    </section>
-
-    <section class="hero shell" aria-labelledby="page-title">
-      <div>
-        <p class="eyebrow">G·MAP · GFIELD MATH ASSESSMENT &amp; PATHWAY</p>
-        <h2 id="page-title" data-copy="title"></h2>
-        <p class="lede" data-copy="lede"></p>
+    <section class="program-entry" id="top" aria-labelledby="program-choice-title">
+      <h1 id="program-choice-title" data-entry-copy="title">What would you like to study?</h1>
+      <div class="entry-layout">
+        <div class="entry-index">
+          <a class="entry-curriculum" data-program-entry="curriculum" href="./us-math.html?locale=en"><div class="entry-cover-copy"><h2>U.S. Math Curriculum</h2><p data-entry-copy="curriculumDescription">Concept lessons and practice by grade</p><span class="entry-action" data-entry-copy="curriculumAction">Choose a unit</span></div></a>
+          <section class="entry-papers" aria-labelledby="entry-papers-title">
+            <h2 id="entry-papers-title" data-entry-copy="papers">Math competitions</h2>
+            <ul class="entry-paper-grid" data-entry-paper-list aria-describedby="entry-paper-order-hint">
+              <li data-entry-paper-item="amc" draggable="true"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="amc" href="./competition-paper-review.html?program=amc8"><span class="entry-paper-heading"><h3>AMC</h3></span><p data-entry-copy="amcDescription">Practise AMC 8, 10 and 12 past papers and review the worked solutions.</p><span class="entry-card-action" data-entry-copy="amcAction">Solve past papers</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="Move AMC up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move AMC down" title="Move down">↓</button></div></article></li>
+              <li data-entry-paper-item="aime" draggable="true"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="aime" href="./competition-paper-review.html?program=aime"><span class="entry-paper-heading"><h3>AIME</h3></span><p data-entry-copy="aimeDescription">An invitational competition in algebra, geometry, number theory and combinatorics for students who qualify through the AMC 10 or 12.</p><span class="entry-card-action" data-entry-copy="aimeAction">Solve past papers</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="Move AIME up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move AIME down" title="Move down">↓</button></div></article></li>
+              <li data-entry-paper-item="sasmo" draggable="true"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="sasmo" href="./sasmo.html"><span class="entry-paper-heading"><h3>SASMO</h3></span><p data-entry-copy="sasmoDescription">A Singapore-based maths olympiad combining school maths with number patterns and logical reasoning.</p><span class="entry-card-action" data-entry-copy="sasmoAction">Solve the 2019 Grade 6 paper</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="Move SASMO up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move SASMO down" title="Move down">↓</button></div></article></li>
+              <li data-entry-paper-item="kangaroo" draggable="true"><article class="entry-program-card"><span class="entry-card-grip" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.25"/><circle cx="12" cy="4" r="1.25"/><circle cx="4" cy="8" r="1.25"/><circle cx="12" cy="8" r="1.25"/><circle cx="4" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/></svg></span><a class="entry-paper" data-program-entry="kangaroo" href="./competition-practice.html?program=kangaroo"><span class="entry-paper-heading"><h3>Math Kangaroo</h3></span><p data-entry-copy="kangarooDescription">An international maths competition with problems about symmetry and finding which cases meet a set of conditions.</p><span class="entry-card-action" data-entry-copy="kangarooAction">Solve Grade 5–6 practice problems</span></a><div class="entry-card-controls"><button type="button" data-entry-move="up" aria-label="Move Math Kangaroo up" title="Move up">↑</button><button type="button" data-entry-move="down" aria-label="Move Math Kangaroo down" title="Move down">↓</button></div></article></li>
+            </ul>
+            <p class="entry-paper-order-hint" id="entry-paper-order-hint" data-entry-copy="orderHint">Drag or use arrows to reorder</p>
+            <p class="visually-hidden" data-entry-order-status role="status" aria-live="polite" aria-atomic="true"></p>
+          </section>
+        </div>
+        <a class="entry-boarding" data-program-entry="boarding" href="./boarding-roadmap.html?grade=7#grade-map"><img class="entry-world" src="./assets/roadmap/mathematics-learning-world-gmap-v2.webp" width="1983" height="793" alt=""><div class="entry-cover-copy"><h2>Boarding roadmap</h2><p data-entry-copy="boardingDescription">Explore the topics and courses that come next in each grade.</p><span class="entry-action" data-entry-copy="boardingAction">Explore the map</span></div></a>
       </div>
-      <aside class="hero-note">
-        <p class="micro-label" data-copy="noteLabel"></p>
-        <strong data-copy="noteTitle"></strong>
-        <p data-copy="noteCopy"></p>
-      </aside>
     </section>
 
-    <section class="shell start-section" aria-labelledby="start-title">
-      <div class="section-heading"><div><p class="eyebrow">01 · START HERE</p><h2 id="start-title" data-copy="startTitle"></h2></div><p data-copy="startCopy"></p></div>
+    <details class="entry-directory" id="directory-details">
+      <summary id="page-title"><span data-entry-copy="directory">Browse the curriculum directory</span><span class="directory-expand" aria-hidden="true"></span></summary>
+    <section class="shell us-section" id="us-curriculum" aria-labelledby="us-title">
+      <div class="section-heading"><div><h2 id="us-title" data-copy="usTitle"></h2></div><p data-copy="usCopy"></p></div>
+      <div class="course-rail" id="course-rail"></div>
+      <div class="domain-cycle"><strong data-copy="cycleTitle"></strong><span data-copy="cycleCopy"></span></div>
+      <div class="domain-grid" id="domain-grid"></div>
+      <p class="availability-note" data-copy="availability"></p>
+      <a class="curriculum-action" data-route="student" href="./catalog.html?locale=en&amp;role=student" data-copy="curriculumAction"></a>
+    </section>
+
+    <section class="shell start-section" id="start" aria-labelledby="start-title">
+      <div class="section-heading"><div><h2 id="start-title" data-copy="startTitle"></h2></div><p data-copy="startCopy"></p></div>
       <div class="start-grid">
         <article class="start-card student"><span>01</span><h3 data-copy="studentTitle"></h3><p data-copy="studentCopy"></p><a class="card-link" data-route="student" href="./catalog.html?locale=en&amp;role=student" data-copy="studentAction"></a></article>
         <article class="start-card teacher"><span>02</span><h3 data-copy="teacherTitle"></h3><p data-copy="teacherCopy"></p><a class="card-link" data-route="teacher" href="./catalog.html?locale=en&amp;role=teacher" data-copy="teacherAction"></a></article>
@@ -59,29 +72,20 @@
     </section>
 
     <section class="shell method-section" aria-labelledby="method-title">
-      <div class="section-heading"><div><p class="eyebrow">02 · THE GFIELD METHOD</p><h2 id="method-title" data-copy="methodTitle"></h2></div><p data-copy="methodCopy"></p></div>
+      <div class="section-heading"><div><h2 id="method-title" data-copy="methodTitle"></h2></div><p data-copy="methodCopy"></p></div>
       <ol class="method-grid" id="method-grid"></ol>
     </section>
 
-    <section class="shell us-section" id="us-curriculum" aria-labelledby="us-title">
-      <div class="section-heading"><div><p class="eyebrow">03 · US CURRICULUM</p><h2 id="us-title" data-copy="usTitle"></h2></div><p data-copy="usCopy"></p></div>
-      <div class="course-rail" id="course-rail"></div>
-      <div class="domain-cycle"><strong data-copy="cycleTitle"></strong><span data-copy="cycleCopy"></span></div>
-      <div class="domain-grid" id="domain-grid"></div>
-      <p class="availability-note" data-copy="availability"></p>
-      <a class="curriculum-action" data-route="student" href="./catalog.html?locale=en&amp;role=student" data-copy="curriculumAction"></a>
-    </section>
-
-    <section class="shell scope-section" aria-labelledby="scope-title">
-      <div><p class="eyebrow">04 · COMPETITION PATHWAY</p><h2 id="scope-title" data-copy="scopeTitle"></h2></div>
+    <section class="shell scope-section" id="goals" aria-labelledby="scope-title">
+      <div><h2 id="scope-title" data-copy="scopeTitle"></h2></div>
       <div class="scope-list" id="scope-list"></div>
     </section>
 
     <aside class="shell source-note" role="note"><strong data-copy="sourceTitle"></strong><p data-copy="sourceCopy"></p><a href="https://www.k12mathcontests.com/contest/sasmo" target="_blank" rel="noopener noreferrer" data-copy="sourceAction"></a></aside>
+    </details>
   </main>
 
-  <footer class="site-footer shell"><span>G·MAP · GFIELD Math Assessment &amp; Pathway</span><a href="./index.html" data-copy="koreanHome"></a></footer>
+  <footer class="entry-footer"><span>G·MAP</span><a href="./catalog.html?locale=en&amp;role=student" data-route="student" data-entry-copy="catalogue">Curriculum catalogue</a></footer>
   <script src="./international.js"></script>
-  <script src="./shared/program-entry.js?v=20261123-1"></script>
 </body>
 </html>

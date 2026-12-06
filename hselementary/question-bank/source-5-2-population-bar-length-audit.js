@@ -56,7 +56,10 @@ assert.deepEqual(sourceQuestion.questionModel.cities.map(c=>c.population),source
 assert.deepEqual(sourceQuestion.answerModel.cities.map(c=>c.lengthCm),sourceLengthsCm);
 assert.deepEqual(sourceQuestion.questionModel.cities.map(c=>c.city),["부산광역시","인천광역시","대전광역시"]);
 assert.doesNotMatch(sourceQuestion.prompt,/<svg|<table/);
-assert.equal(sourceQuestion.verifiedVariantCount,1);
-assert.equal(api.getOriginal(1,0),null);
+// 2026-12-02: 원문 유형에 변형 pool 1·2를 더해 3문항이 되었다(pool 0 원문 출력은 그대로).
+assert.equal(sourceQuestion.verifiedVariantCount,3); // 1→3: 원문 유형의 고정 문항 수
+assert.equal(api.getOriginal(3,0),null); // pool은 0·1·2까지만 있다
+assert.deepEqual([1,2].map(v=>api.getOriginal(v,0).answer),["㉮ 시 13cm, ㉯ 시 9cm, ㉰ 시 20cm","㉮ 시 6.5cm, ㉯ 시 21.5cm, ㉰ 시 10.5cm"]); // 변형 pool 1·2의 답(작업 폴더 독립 Python 검산 값)
+assert.ok([1,2].every(v=>api.getOriginal(v,0).verifiedPoolIndex===v&&api.getOriginal(v,0).verifiedVariantCount===3)); // 변형 pool 번호와 문항 수
 assert.equal(api.getOriginal(0,-1).answer,sourceQuestion.answer);
 console.log(JSON.stringify({ status: "passed", sourceItemId, originalRounded: sourceRounded, originalLengthsCm: sourceLengthsCm, configurations: cases.length, distinctConfigurations: new Set(cases.map(item => item.populations.join(","))).size, sourceValuesExcludedFromPools: true, publisherKeyVerified: false }));

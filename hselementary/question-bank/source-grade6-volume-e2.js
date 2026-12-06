@@ -328,11 +328,11 @@
       line(left, widthDimensionY, right, widthDimensionY, "source61-volume-e2-dimension", "paper-width-dimension"),
       line(left, top, left, widthDimensionY, "source61-volume-e2-extension", "paper-width-start"),
       line(right, top, right, widthDimensionY, "source61-volume-e2-extension", "paper-width-end"),
-      text(left + sheetWidth / 2, widthDimensionY - 6, showPaperNumbers ? `전체 가로 ${data.width}cm` : "전체 가로: 먼저 구하기", "source61-volume-e2-measure"),
+      text(left + sheetWidth / 2, widthDimensionY - 6, showPaperNumbers ? (solved ? `전체 가로 ${data.width}cm` : `${data.width}cm`) : "전체 가로: 먼저 구하기", "source61-volume-e2-measure"),
       line(heightDimensionX, top, heightDimensionX, bottom, "source61-volume-e2-dimension", "paper-height-dimension"),
       line(heightDimensionX, top, left, top, "source61-volume-e2-extension", "paper-height-start"),
       line(heightDimensionX, bottom, left, bottom, "source61-volume-e2-extension", "paper-height-end"),
-      text(18, top + sheetHeight / 2, showPaperNumbers ? `전체 세로 ${data.height}cm` : "전체 세로: 먼저 구하기", "source61-volume-e2-measure", "start"),
+      text(18, top + sheetHeight / 2, showPaperNumbers ? (solved ? `전체 세로 ${data.height}cm` : `${data.height}cm`) : "전체 세로: 먼저 구하기", "source61-volume-e2-measure", "start"),
       line(left, cutDimensionY, left + cut, cutDimensionY, "source61-volume-e2-cut-dimension", "cut-width-dimension"),
       line(left, top, left, cutDimensionY, "source61-volume-e2-extension", "cut-width-start"),
       line(left + cut, top, left + cut, cutDimensionY, "source61-volume-e2-extension", "cut-width-end"),
@@ -341,7 +341,7 @@
       line(left, top, cutDimensionX, top, "source61-volume-e2-extension", "cut-height-start"),
       line(left, top + cut, cutDimensionX, top + cut, "source61-volume-e2-extension", "cut-height-end"),
       text(left + cut + 8, top + cut / 2 + 4, `${data.cut}cm`, "source61-volume-e2-note", "start"),
-      text(left + sheetWidth / 2, bottom + 22, solved ? `밑면 ${data.baseWidth}cm × ${data.baseHeight}cm` : problemSummary, "source61-volume-e2-note")
+      text(left + sheetWidth / 2, bottom + 22, solved ? `밑면 ${data.baseWidth}cm × ${data.baseHeight}cm` : data.level === 1 ? "" : problemSummary, "source61-volume-e2-note")
     ];
     const solvedLabels = solved ? [
       text(430, 74, `높이 ${data.cut}cm`, "source61-volume-e2-answer-label", "start"),
@@ -350,8 +350,10 @@
       text(430, 176, `1cm³ 정육면체 ${data.blockCount}개`, "source61-volume-e2-answer-label", "start"),
       text(430, 220, "밑면 격자 = 1cm 간격", "source61-volume-e2-note", "start")
     ] : [];
-    const content = `${polygon(outline, `source61-volume-e2-sheet${solved ? " is-solved" : ""}`, "paper-net")}${line(baseLeft, top, baseLeft, bottom, "source61-volume-e2-fold", "fold-line")}${line(right - cut, top, right - cut, bottom, "source61-volume-e2-fold", "fold-line")}${line(left, baseTop, right, baseTop, "source61-volume-e2-fold", "fold-line")}${line(left, bottom - cut, right, bottom - cut, "source61-volume-e2-fold", "fold-line")}${grid.join("")}${dimensions.join("")}${solvedLabels.join("")}`;
-    return svg("cut-corners-box", { values: [data.width, data.height, data.cut, data.blockCount], level: data.level }, poolIndex, solved, content, ["paper-net", "fold-line", "paper-width-dimension", "paper-width-start", "paper-width-end", "paper-height-dimension", "paper-height-start", "paper-height-end", "cut-width-dimension", "cut-width-start", "cut-width-end", "cut-height-dimension", "cut-height-start", "cut-height-end", ...(solved ? ["base-grid"] : [])], 640, 320);
+    // 2026-11-30 원본 대조: 원본 개념탐구 2 그림은 자르기 전 도화지(회색 직사각형)에 접는 선을 점선으로 긋고 30cm·24cm·6cm만 적는다.
+    const sheetOutline = solved ? outline : [[left, top], [right, top], [right, bottom], [left, bottom]];
+    const content = `${solved ? polygon(sheetOutline, "source61-volume-e2-sheet is-solved", "paper-net") : `<polygon class="source61-volume-e2-sheet" points="${sheetOutline.map(point => point.join(",")).join(" ")}" style="fill:#cfcfcf;stroke:#222;stroke-width:1.4" data-visual-element="paper-net"/>`}${line(baseLeft, top, baseLeft, bottom, "source61-volume-e2-fold", "fold-line")}${line(right - cut, top, right - cut, bottom, "source61-volume-e2-fold", "fold-line")}${line(left, baseTop, right, baseTop, "source61-volume-e2-fold", "fold-line")}${line(left, bottom - cut, right, bottom - cut, "source61-volume-e2-fold", "fold-line")}${grid.join("")}${dimensions.join("")}${solvedLabels.join("")}`;
+    return svg("cut-corners-box", { values: [data.width, data.height, data.cut, data.blockCount], level: data.level }, poolIndex, solved, content, ["paper-net", "fold-line", "paper-width-dimension", "paper-width-start", "paper-width-end", "paper-height-dimension", "paper-height-start", "paper-height-end", "cut-width-dimension", "cut-width-start", "cut-width-end", "cut-height-dimension", "cut-height-start", "cut-height-end", ...(solved ? ["base-grid"] : [])], solved ? 640 : 380, 320);
   };
 
   const factorSvg = (data, poolIndex, solved) => {
@@ -407,14 +409,17 @@
     const ropePath = ropePoints.map((point, index) => `${index ? "L" : "M"}${point[0]} ${point[1]}`).join(" ");
     const continuousRope = `<path class="source61-volume-e2-rope${solved ? " is-solved" : ""}" d="${ropePath}" data-visual-element="${role}-continuous-rope" data-rope-join="${joinX},${joinY}" data-rope-style="surface-cross" data-rope-loop-count="2"/>`;
     const knot = circle(joinX, joinY, 5, `source61-volume-e2-rope-knot${solved ? " is-solved" : ""}`, `${role}-rope-knot`);
-    const knotLabel = text(joinX + 9, joinY - 8, "매듭", "source61-volume-e2-note", "start");
+    // 원본 Mission 2 그림에는 "매듭" 글자가 없으므로 답 그림에만 적는다.
+    const knotLabel = solved ? text(joinX + 9, joinY - 8, "매듭", "source61-volume-e2-note", "start") : "";
     const dimensions = solved && dimensionText ? text(x + width / 2, y + height + 25, dimensionText, "source61-volume-e2-answer-label") : "";
     return `${polygon(front, `source61-volume-e2-box${solved ? " is-solved" : ""}`, `${role}-front`)}${polygon(top, "source61-volume-e2-box-top", `${role}-top`)}${polygon(side, "source61-volume-e2-box-side", `${role}-side`)}${continuousRope}${knot}${knotLabel}${dimensions}`;
   };
 
   const ropeSvg = (data, poolIndex, solved) => {
-    const cube = { side: data.side * 4.1, x: 66, y: 92 };
-    const cuboid = { s: data.side * 3.1, h: data.height * 3.1, x: 355, y: 60 };
+    // 2026-11-30 원본 대조: 원본 Mission 2의 두 상자는 단 너비의 절반 가까이 되게 크게 그려져 있어 비율을 유지한 채 키운다.
+    const boxScale = 118 / Math.max(data.side, data.height);
+    const cube = { side: data.side * boxScale, x: 80, y: 62 + (data.height - data.side) * boxScale };
+    const cuboid = { s: data.side * boxScale, h: data.height * boxScale, x: 380, y: 62 };
     const cubeMeasure = solved ? `밑면 한 변 ${data.side}cm · 높이 ${data.side}cm` : "";
     const cuboidMeasure = solved ? `밑면 한 변 ${data.side}cm · 높이 ${data.height}cm` : "";
     const cubeBase = solved ? `가로 둘레 4×${data.side}cm=${4 * data.side}cm` : "";
@@ -425,9 +430,9 @@
       ? `${text(170, 226, `가에서 사용한 끈 ${data.cubeUsed}cm`, "source61-volume-e2-note")}${text(470, 226, `나에서 사용한 끈 ${data.cuboidUsed}cm`, "source61-volume-e2-note")}`
       : data.level === 2
         ? `${text(170, 226, `전체 끈 ${data.rope}cm · 가에서 남은 끈 ${data.cubeLeft}cm`, "source61-volume-e2-note")}${text(470, 226, `나는 가보다 사용한 끈이 ${data.usedDifference}cm 더 김`, "source61-volume-e2-note")}`
-        : `${text(170, 226, `전체 끈 ${data.rope}cm · 남은 끈 ${data.cubeLeft}cm`, "source61-volume-e2-note")}${text(470, 226, `전체 끈 ${data.rope}cm · 남은 끈 ${data.cuboidLeft}cm`, "source61-volume-e2-note")}`;
+        : "";
     const answerDetails = `${text(170, 226, cubeMeasure, "source61-volume-e2-answer-label")}${text(170, 248, cubeBase, "source61-volume-e2-answer-label")}${text(170, 270, cubeVertical, "source61-volume-e2-answer-label")}${text(470, 226, cuboidMeasure, "source61-volume-e2-answer-label")}${text(470, 248, cuboidBase, "source61-volume-e2-answer-label")}${text(470, 270, cuboidVertical, "source61-volume-e2-answer-label")}${text(170, 304, `가 전체 끈 길이 8×${data.side}cm=${8 * data.side}cm`, "source61-volume-e2-answer-label")}${text(470, 304, `나 전체 끈 길이 6×${data.side}cm+2×${data.height}cm=${6 * data.side + 2 * data.height}cm`, "source61-volume-e2-answer-label")}`;
-    const content = `${text(170, 24, "가: 정육면체 상자", "source61-volume-e2-title")}${text(470, 24, "나: 밑면이 정사각형인 직육면체", "source61-volume-e2-title")}${cuboidBody(cube.x, cube.y, cube.side, cube.side, 34, solved, "cube", cubeMeasure)}${cuboidBody(cuboid.x, cuboid.y, cuboid.s, cuboid.h, 34, solved, "cuboid", cuboidMeasure)}${solved ? answerDetails : problemLengths}`;
+    const content = `${text(170, 24, solved ? "가: 정육면체 상자" : "가", "source61-volume-e2-title")}${text(470, 24, solved ? "나: 밑면이 정사각형인 직육면체" : "나", "source61-volume-e2-title")}${cuboidBody(cube.x, cube.y, cube.side, cube.side, 34, solved, "cube", cubeMeasure)}${cuboidBody(cuboid.x, cuboid.y, cuboid.s, cuboid.h, 34, solved, "cuboid", cuboidMeasure)}${solved ? answerDetails : problemLengths}`;
     return svg("rope-wrapped-box", { values: [data.rope, data.cubeLeft, data.cuboidLeft, data.side, data.height, data.volume], level: data.level }, poolIndex, solved, content, ["cube-continuous-rope", "cuboid-continuous-rope", "cube-rope-knot", "cuboid-rope-knot", "cube-front", "cuboid-front"], 640, 345);
   };
 
@@ -473,10 +478,11 @@
       const dimensions = solved && role === "box-c" ? `${line(frontBottomLeft[0], frontBottomLeft[1] + 13, frontBottomRight[0], frontBottomRight[1] + 13, "source61-volume-e2-dimension", "two-loop-width-dimension")}${text(x + width / 2, y + height + 30, `가로 ${data.width}cm`, "source61-volume-e2-answer-label")}${line(x - 13, y, x - 13, y + height, "source61-volume-e2-dimension", "two-loop-height-dimension")}${text(x - 18, y + height / 2 + 4, `높이 ${data.height}cm`, "source61-volume-e2-answer-label", "end")}${path([[frontTopRight, backTopRight]], "source61-volume-e2-dimension", "two-loop-depth-dimension", "dimension")}${text(x + width + dx / 2, y + dy - 8, `깊이 ${data.depth}cm`, "source61-volume-e2-answer-label")}` : "";
       return `${faces}${ropeMarkup}${dimensions}`;
     };
-    const caption = (x, title, first = "", second = "") => `${text(x, 26, title, "source61-volume-e2-title")}${first ? text(x, 202, first, solved ? "source61-volume-e2-answer-label" : "source61-volume-e2-note") : ""}${second ? text(x, 232, second, solved ? "source61-volume-e2-answer-label" : "source61-volume-e2-note") : ""}`;
-    const aCaption = solved ? [`깊이+높이 = ${data.depthHeight}cm`, `2배 = ${data.ropeA}cm`] : [`끈 ${data.ropeA}cm`];
-    const bCaption = solved ? [`가로+높이 = ${data.widthHeight}cm`, `2배 = ${data.ropeB}cm`] : [`끈 ${data.ropeB}cm`];
-    const cCaption = solved ? [] : [`끈 ${data.ropeC}cm`];
+    // 원본 예제 2-4는 세 상자 아래에 끈 길이(28cm 등)만 적고 가·나·다 이름이 없다.
+    const caption = (x, title, first = "", second = "") => `${solved ? text(x, 26, title, "source61-volume-e2-title") : ""}${first ? text(x, 202, first, solved ? "source61-volume-e2-answer-label" : "source61-volume-e2-note") : ""}${second ? text(x, 232, second, solved ? "source61-volume-e2-answer-label" : "source61-volume-e2-note") : ""}`;
+    const aCaption = solved ? [`깊이+높이 = ${data.depthHeight}cm`, `2배 = ${data.ropeA}cm`] : [`${data.ropeA}cm`];
+    const bCaption = solved ? [`가로+높이 = ${data.widthHeight}cm`, `2배 = ${data.ropeB}cm`] : [`${data.ropeB}cm`];
+    const cCaption = solved ? [] : [`${data.ropeC}cm`];
     const answerSummary = solved ? `${rect(56, 252, 528, 96, "source61-volume-e2-card-solved", "two-loop-answer-card")}${text(320, 278, `나의 고리 ${data.ropeB}cm + 수평 고리 ${data.horizontalRope}cm = 다의 끈 ${data.ropeC}cm`, "source61-volume-e2-answer-label")}${text(320, 308, `가로 ${data.width}cm · 깊이 ${data.depth}cm · 높이 ${data.height}cm`, "source61-volume-e2-answer-label")}${text(320, 338, `부피 ${data.width}×${data.depth}×${data.height}=${num(data.volume)}cm³`, "source61-volume-e2-answer-label")}` : "";
     const twoLoopType = `<style>.source61-volume-e2-diagram[data-model-key="two-loop-rope-box"] .source61-volume-e2-title{font-size:24px}.source61-volume-e2-diagram[data-model-key="two-loop-rope-box"] .source61-volume-e2-note{font-size:22px}.source61-volume-e2-diagram[data-model-key="two-loop-rope-box"] .source61-volume-e2-answer-label{font-size:22px}</style>`;
     const content = `${twoLoopType}${box(20, 90, "box-a", ["depth-height"])}${box(240, 90, "box-b", ["width-height"])}${box(460, 90, "box-c", ["width-height", "width-depth"])}${caption(100, "가", ...aCaption)}${caption(305, "나", ...bCaption)}${caption(525, "다", ...cCaption)}${answerSummary}`;
@@ -535,9 +541,9 @@
     const easy = data.level === 0;
     const hard = data.level === 2;
     const caption = (x, title, first, second = "") => `${text(x, 30, title, "source61-volume-e2-title")}${text(x, 214, first, solved ? "source61-volume-e2-answer-label" : "source61-volume-e2-note")}${second ? text(x, 244, second, solved ? "source61-volume-e2-answer-label" : "source61-volume-e2-note") : ""}`;
-    const aCaption = solved ? [`세로+높이=${data.ropeA / 2}cm`, `2배=${data.ropeA}cm`] : easy ? [`끈 ${data.ropeA}cm`, "세로+높이의 2배"] : [`사용한 끈 ${data.ropeA}cm`, ""];
-    const bCaption = solved ? [`가로+높이=${data.ropeB / 2}cm`, `2배=${data.ropeB}cm`] : easy ? [`끈 ${data.ropeB}cm`, "가로+높이의 2배"] : [`사용한 끈 ${data.ropeB}cm`, ""];
-    const cCaption = solved ? [`세 변의 합=${data.sideSum}cm`, `4배=${data.ropeC}cm`] : hard ? ["가·나의 합보다", `${data.hardDifference}cm 더 김`] : easy ? [`끈 ${data.ropeC}cm`, "세 변의 합의 4배"] : [`사용한 끈 ${data.ropeC}cm`, ""];
+    const aCaption = solved ? [`세로+높이=${data.ropeA / 2}cm`, `2배=${data.ropeA}cm`] : easy ? [`끈 ${data.ropeA}cm`, "세로+높이의 2배"] : [`${data.ropeA}cm`, ""];
+    const bCaption = solved ? [`가로+높이=${data.ropeB / 2}cm`, `2배=${data.ropeB}cm`] : easy ? [`끈 ${data.ropeB}cm`, "가로+높이의 2배"] : [`${data.ropeB}cm`, ""];
+    const cCaption = solved ? [`세 변의 합=${data.sideSum}cm`, `4배=${data.ropeC}cm`] : hard ? ["가·나의 합보다", `${data.hardDifference}cm 더 김`] : easy ? [`끈 ${data.ropeC}cm`, "세 변의 합의 4배"] : [`${data.ropeC}cm`, ""];
     const answerSummary = solved ? `${text(320, 284, `가로 ${data.width}cm · 세로 ${data.depth}cm · 높이 ${data.height}cm`, "source61-volume-e2-answer-label")}${text(320, 314, `부피 ${data.width}×${data.depth}×${data.height}=${num(data.volume)}cm³`, "source61-volume-e2-answer-label")}` : "";
     const content = `${box(35, 88, "box-a", ["depth-height"])}${box(250, 88, "box-b", ["width-height"])}${box(465, 88, "box-c", ["depth-height", "width-height", "width-depth"])}${caption(100, "가", ...aCaption)}${caption(315, "나", ...bCaption)}${caption(530, "다", ...cCaption)}${answerSummary}`;
     const required = [
@@ -620,7 +626,7 @@
     const levelLabels = solved ? heights.map((height, column) => text(baseX + (column + 0.5) * cellWidth, baseY - height * cellHeight - 12, `${height}층`, "source61-volume-e2-answer-label")).join("") : "";
     const answerCard = solved ? `${rect(20, 320, 380, 270, "source61-volume-e2-card-solved", "congruent-stair-answer-card")}${text(40, 350, "그림의 칸과 실제 길이로 확인", "source61-volume-e2-title", "start")}${text(40, 380, `앞면 ${heights.join("+")}=${data.profileCells}칸`, "source61-volume-e2-answer-label", "start")}${text(40, 406, `깊이 ${data.depthRows}줄 → 조각 ${data.blockCount}개`, "source61-volume-e2-answer-label", "start")}${text(40, 432, `가득 채우면 ${data.columnCount}×${data.depthRows}×${data.maxLayers}=${data.boundingCellCount}칸`, "source61-volume-e2-note", "start")}${text(40, 458, `한 조각 부피 ${num(data.totalLength * data.totalDepth * data.totalHeight)}÷${data.boundingCellCount}=${num(data.blockVolume)}cm³`, "source61-volume-e2-note", "start")}${text(40, 484, `부피 ${data.blockCount}×${num(data.blockVolume)}=${num(data.volume)}cm³`, "source61-volume-e2-answer-label", "start")}${line(38, 502, 382, 502, "source61-volume-e2-fold", "congruent-stair-answer-rule")}${text(40, 528, `앞·뒤 ${num(data.frontBackArea)}cm² · 위·아래 ${num(data.topBottomArea)}cm²`, "source61-volume-e2-note", "start")}${text(40, 554, `양 끝과 계단 면 ${num(data.stepEndArea)}cm²`, "source61-volume-e2-note", "start")}${text(40, 580, `겉넓이 ${num(data.surface)}cm²`, "source61-volume-e2-answer-label", "start")}` : "";
     const guide = !solved && data.level === 0 ? text(canvasWidth / 2, 324, `앞면 ${heights.join("+")}칸 · 깊이 ${data.depthRows}줄`, "source61-volume-e2-note") : "";
-    const content = `${text(canvasWidth / 2, 24, "같은 직육면체로 쌓은 계단", "source61-volume-e2-title")}${backFace}${topFaces}${riserFaces}${depthGrid}${riserGrid}${frontCells}${profileOutline}${lengthDimension}${heightDimension}${depthDimension}${levelLabels}${answerCard}${guide}`;
+    const content = `${solved ? text(canvasWidth / 2, 24, "같은 직육면체로 쌓은 계단", "source61-volume-e2-title") : ""}${backFace}${topFaces}${riserFaces}${depthGrid}${riserGrid}${frontCells}${profileOutline}${lengthDimension}${heightDimension}${depthDimension}${levelLabels}${answerCard}${guide}`;
     const required = [
       "congruent-stair-back-profile", "congruent-stair-top-face", "congruent-stair-riser-face",
       "congruent-stair-depth-grid", "congruent-stair-riser-grid", "congruent-stair-front-cell",
@@ -715,7 +721,7 @@
     const flat = board(flatOriginX, 244, flatScale, 11, true);
     const cube = initial.solid(facts.cubeX, facts.cubeY, facts.cubeSide, facts.cubeSide, facts.cubeSide, "soil-cube", "가");
     const cuboid = initial.solid(facts.cuboidX, facts.cuboidY, data.cuboidLength, data.cuboidDepth, facts.doubledHeight / 2, "soil-cuboid", "나");
-    const flatSolid = flat.solid(0, 0, data.boardLength, data.boardDepth, data.flatHeight, "flattened-soil", "고르게 편 흙");
+    const flatSolid = flat.solid(0, 0, data.boardLength, data.boardDepth, data.flatHeight, "flattened-soil", solved ? "고르게 편 흙" : "");
     const initialLengthY = 326;
     const initialDepthStart = initial.point(data.boardLength, 0);
     const initialDepthEnd = initial.point(data.boardLength, data.boardDepth);
@@ -750,7 +756,8 @@
     ].join("");
     const mixedFraction = solved ? `<g data-visual-element="cuboid-height-mixed-fraction" class="is-solved"><text class="source61-volume-e2-answer-label" x="500" y="474" text-anchor="middle" data-visual-element="cuboid-height-whole">${facts.heightWhole}</text><text class="source61-volume-e2-answer-label" x="528" y="455" text-anchor="middle" data-visual-element="cuboid-height-numerator">1</text><line class="source61-volume-e2-line is-solved" x1="518" y1="465" x2="538" y2="465" data-visual-element="cuboid-height-fraction-bar"/><text class="source61-volume-e2-answer-label" x="528" y="487" text-anchor="middle" data-visual-element="cuboid-height-denominator">2</text><text class="source61-volume-e2-answer-label" x="560" y="474" text-anchor="start" data-visual-element="cuboid-height-unit">cm</text></g>` : "";
     const answerCard = solved ? `${rect(26, 350, 588, 150, "source61-volume-e2-card-solved", "soil-volume-answer-card")}${text(48, 377, "흙의 양은 그대로", "source61-volume-e2-title", "start")}${text(48, 404, `전체 흙 ${data.boardLength}×${data.boardDepth}×${data.flatHeight}=${facts.totalVolume}cm³`, "source61-volume-e2-answer-label", "start", "soil-total-volume-calc")}${text(48, 431, `가의 한 변 ${data.boardDepth}-${data.cuboidDepth}=${facts.cubeSide}cm`, "source61-volume-e2-answer-label", "start", "soil-cube-side-calc")}${text(48, 458, `가의 부피 ${facts.cubeSide}×${facts.cubeSide}×${facts.cubeSide}=${facts.cubeVolume}cm³`, "source61-volume-e2-answer-label", "start", "soil-cube-volume-calc")}${text(322, 404, `나의 밑면 ${data.cuboidLength}×${data.cuboidDepth}=${facts.cuboidBaseArea}cm²`, "source61-volume-e2-answer-label", "start", "soil-cuboid-base-area-calc")}${text(322, 431, `나의 부피 ${facts.totalVolume}-${facts.cubeVolume}=${facts.cuboidVolume}cm³`, "source61-volume-e2-answer-label", "start", "soil-cuboid-volume-calc")}${text(322, 474, `나의 높이 ${facts.cuboidVolume}÷${facts.cuboidBaseArea}=`, "source61-volume-e2-answer-label", "start", "soil-cuboid-height-calc")}${mixedFraction}` : "";
-    const content = `${text(170, 25, "처음 쌓은 흙", "source61-volume-e2-title")}${text(490, 25, "모두 고르게 편 흙", "source61-volume-e2-title")}${initial.boardFace}${cube}${cuboid}${flat.boardFace}${flatSolid}${dimensions}${answerCard}`;
+    // 원본 Mission 4는 두 그림 아래에 [그림1]·[그림2]만 적는다(제목 글귀 없음).
+    const content = `${solved ? `${text(170, 25, "처음 쌓은 흙", "source61-volume-e2-title")}${text(490, 25, "모두 고르게 편 흙", "source61-volume-e2-title")}` : `${text(170, 384, "[그림 1]", "source61-volume-e2-title")}${text(490, 384, "[그림 2]", "source61-volume-e2-title")}`}${initial.boardFace}${cube}${cuboid}${flat.boardFace}${flatSolid}${dimensions}${answerCard}`;
     const required = [
       "initial-board-plan", "initial-board-front", "initial-board-hidden", "soil-cube-front-face", "soil-cube-side-face", "soil-cube-top-face", "soil-cube-hidden-base", "soil-cube-hidden-edge",
       "soil-cuboid-front-face", "soil-cuboid-side-face", "soil-cuboid-top-face", "soil-cuboid-hidden-base", "soil-cuboid-hidden-edge", "initial-board-length-dimension", "initial-board-depth-dimension", "cuboid-length-dimension", "cuboid-depth-dimension", "right-gap-dimension",
@@ -758,7 +765,7 @@
       "flattened-board-plan", "flattened-board-front", "flattened-board-hidden", "flattened-soil-front-face", "flattened-soil-side-face", "flattened-soil-top-face", "flattened-height-dimension", "flattened-length-dimension", "flattened-depth-dimension", "flattened-length-label", "flattened-depth-label", "flattened-height-label"
     ];
     if (solved) required.push("soil-volume-answer-card", "soil-total-volume-calc", "soil-cube-side-calc", "soil-cube-volume-calc", "soil-cuboid-base-area-calc", "soil-cuboid-volume-calc", "soil-cuboid-height-calc", "cuboid-height-mixed-fraction", "cuboid-height-whole", "cuboid-height-numerator", "cuboid-height-fraction-bar", "cuboid-height-denominator", "cuboid-height-unit");
-    return svg("soil-solids-flattened-volume", { values: [data.boardLength, data.boardDepth, data.flatHeight, data.cuboidLength, data.cuboidDepth, data.rightGap, facts.cubeSide, facts.doubledHeight], level: data.level }, poolIndex, solved, content, required, 640, solved ? 520 : 365);
+    return svg("soil-solids-flattened-volume", { values: [data.boardLength, data.boardDepth, data.flatHeight, data.cuboidLength, data.cuboidDepth, data.rightGap, facts.cubeSide, facts.doubledHeight], level: data.level }, poolIndex, solved, content, required, 640, solved ? 520 : 395);
   };
 
   const wrappedTriangleSvg = (data, poolIndex, solved) => {
@@ -787,7 +794,9 @@
       [frontBottomRight, "ㅅ", 10, 19, "vertex-s"], [backTopLeft, "ㄱ", -15, -5, "vertex-g"], [backTopRight, "ㄹ", 10, -7, "vertex-r"],
       [backBottomRight, "ㅇ", 13, 8, "vertex-o"], [apex, "ㅈ", 0, -12, "vertex-j"]
     ].map(([point, label, dx, dy, role]) => text(point[0] + dx, point[1] + dy, label, "source61-volume-e2-label", "middle", role)).join("");
-    const relationLabels = `${text(258, 250, "ㄴㄷ = ㄷㅅ의 4배", "source61-volume-e2-measure", "middle", "width-ratio-label")}${text(622, 124, "ㄷㄹ = ㄷㅅ의 3배", "source61-volume-e2-measure", "end", "depth-ratio-label")}${text(258, 184, `종이 넓이 ${facts.paperArea}cm²`, "source61-volume-e2-title", "middle", "paper-area-label")}`;
+    // 원본 Mission 6 그림은 꼭짓점 이름(ㄱ~ㅈ, 종이가 모서리 ㄴㄷ과 만나는 점 ㅁ)만 적는다. 길이 관계·종이 넓이는 문제 글에 있으므로 답 그림에만 둔다.
+    const pointM = solved ? "" : text(foldLeft[0] + 4, foldLeft[1] + 18, "ㅁ", "source61-volume-e2-label", "middle", "vertex-m");
+    const relationLabels = !solved ? "" : `${text(258, 250, "ㄴㄷ = ㄷㅅ의 4배", "source61-volume-e2-measure", "middle", "width-ratio-label")}${text(622, 124, "ㄷㄹ = ㄷㅅ의 3배", "source61-volume-e2-measure", "end", "depth-ratio-label")}${text(258, 184, `종이 넓이 ${facts.paperArea}cm²`, "source61-volume-e2-title", "middle", "paper-area-label")}`;
     let answerPanel = "";
     if (solved) {
       const netBaseLeft = [78, 424];
@@ -796,8 +805,8 @@
       const foot = [202, 424];
       answerPanel = `${rect(24, 268, 592, 258, "source61-volume-e2-card-solved", "wrapped-answer-card")}${text(44, 298, "종이를 한 평면에 펼쳐 보기", "source61-volume-e2-title", "start")}${polygon([netBaseLeft, netBaseRight, netApex], "wrapped-paper-top is-solved", "unfolded-paper-triangle")}${line(...netApex, ...foot, "source61-volume-e2-fold is-solved", "unfolded-paper-height")}${line(foot[0], foot[1], foot[0] + 15, foot[1], "source61-volume-e2-line is-solved", "unfolded-right-angle-horizontal")}${line(foot[0] + 15, foot[1], foot[0] + 15, foot[1] - 15, "source61-volume-e2-line is-solved", "unfolded-right-angle-vertical")}${text(202, 450, `밑변 ${facts.width}cm`, "source61-volume-e2-answer-label", "middle", "unfolded-base-label")}${text(218, 352, `높이 ${facts.height}+${facts.depth}=${facts.unfoldedHeight}cm`, "source61-volume-e2-answer-label", "start", "unfolded-height-label")}${text(356, 326, `${facts.paperArea}÷8=${facts.squareArea}`, "source61-volume-e2-answer-label", "start", "unit-square-area-calc")}${text(356, 358, `${data.unit}×${data.unit}=${facts.squareArea}`, "source61-volume-e2-answer-label", "start", "unit-length-calc")}${text(356, 398, `가로 ${facts.width}cm · 세로 ${facts.depth}cm`, "source61-volume-e2-answer-label", "start", "box-width-depth-calc")}${text(356, 430, `높이 ${facts.height}cm`, "source61-volume-e2-answer-label", "start", "box-height-calc")}${text(356, 474, `부피 ${facts.width}×${facts.depth}×${facts.height}`, "source61-volume-e2-answer-label", "start", "box-volume-expression")}${text(356, 504, `= ${num(facts.volume)}cm³`, "source61-volume-e2-answer-label", "start", "box-volume-answer")}`;
     }
-    const content = `${localStyle}${text(320, 28, solved ? "직육면체와 펼친 종이로 답 확인" : "겉면에 붙인 삼각형 종이 한 장", "source61-volume-e2-title")}${faces}${paper}${vertexLabels}${relationLabels}${answerPanel}`;
-    const required = ["wrapped-box-front-face", "wrapped-box-top-face", "wrapped-box-right-face", "wrapped-paper-front-part", "wrapped-paper-top-part", "wrapped-paper-left-edge", "wrapped-paper-left-top-edge", "wrapped-paper-right-top-edge", "wrapped-paper-right-edge", "wrapped-paper-base-edge", "vertex-n", "vertex-d", "vertex-b", "vertex-s", "vertex-g", "vertex-r", "vertex-o", "vertex-j", "width-ratio-label", "depth-ratio-label", "paper-area-label"];
+    const content = `${localStyle}${solved ? text(320, 28, "직육면체와 펼친 종이로 답 확인", "source61-volume-e2-title") : ""}${faces}${paper}${vertexLabels}${pointM}${relationLabels}${answerPanel}`;
+    const required = ["wrapped-box-front-face", "wrapped-box-top-face", "wrapped-box-right-face", "wrapped-paper-front-part", "wrapped-paper-top-part", "wrapped-paper-left-edge", "wrapped-paper-left-top-edge", "wrapped-paper-right-top-edge", "wrapped-paper-right-edge", "wrapped-paper-base-edge", "vertex-n", "vertex-d", "vertex-b", "vertex-s", "vertex-g", "vertex-r", "vertex-o", "vertex-j", ...(solved ? ["width-ratio-label", "depth-ratio-label", "paper-area-label"] : [])];
     if (solved) required.push("wrapped-answer-card", "unfolded-paper-triangle", "unfolded-paper-height", "unfolded-right-angle-horizontal", "unfolded-right-angle-vertical", "unfolded-base-label", "unfolded-height-label", "unit-square-area-calc", "unit-length-calc", "box-width-depth-calc", "box-height-calc", "box-volume-expression", "box-volume-answer");
     return svg("cuboid-wrapped-triangle-paper-volume", { values: [data.unit, facts.paperArea, facts.width, facts.depth, facts.height, facts.volume], level: data.level }, poolIndex, solved, content, required, 640, solved ? 548 : 282);
   };

@@ -185,6 +185,9 @@ body.parent-slide-open #parentBoot{grid-template-columns:minmax(0,1fr)!important
 
 /* Two short questions share one canvas and keep the existing answer controls mounted. */
 .parent-quick.parent-slides .parent-slide-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);max-width:680px;margin-inline:auto}
+.parent-quick-steps{display:flex;gap:18px;list-style:none;margin:0 0 18px;padding:0;color:#766980;font-size:13px}
+.parent-quick-steps li{padding:4px 0;border-bottom:2px solid transparent}
+.parent-quick-steps li[aria-current=step]{color:#573865;border-color:currentColor;font-weight:750}
 .parent-quick .parent-age-intake{margin-bottom:16px}
 .parent-quick .parent-current-row>label:has(select[name$="Source"]),.parent-quick .parent-current-row>label:has(select[name$="Status"]),.parent-quick .parent-current-row>label:has([name^="thinkingLevel"]),.parent-quick .parent-thinking-note{display:none!important}
 .parent-quick[data-slide-detail=false] [data-active=true][data-progress-open=true] .parent-current-row>label:not([hidden]):is(.parent-range,:has(select[name$="Status"]),:has([name^="thinkingLevel"])){display:flex!important}
@@ -243,6 +246,48 @@ body.questioning #conversation:has(#questionOptions>.parent-draft-view){grid-col
 .parent-plan-row small{color:#685574;font-size:12px;line-height:1.45}
 .parent-plan-row strong{font-size:15px;line-height:1.45;color:#3d2b48}
 .parent-plan-row span{font-size:13px;line-height:1.5;color:#60516a}
+.parent-outlook{padding:clamp(12px,3vw,22px);margin-bottom:20px;border:1px solid #c9d9d1;border-radius:12px;background:#f1f7f3}
+.parent-plan-overview .parent-outlook h3{color:#204b3d}
+.parent-outlook p,.parent-math-draft .parent-outlook p{margin:5px 0 13px;color:#456255;font-size:13px;line-height:1.5}
+.parent-outlook ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;margin:0;list-style:none}
+.parent-outlook li{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:8px 9px;border-radius:7px;border-top:3px solid #8aaa99;background:#fff;overflow-wrap:anywhere}
+.parent-outlook li[data-outlook-step="current"]{background:#dceee4;border-top-color:#37735c}
+.parent-outlook li[data-outlook-step="next"]{border-top-color:#528674}
+.parent-outlook strong{font-size:14px;line-height:1.45;color:#203f34}
+.parent-outlook span,.parent-outlook small{font-size:12px;line-height:1.45;color:#52665c}
+.parent-outlook li>small:first-child,.parent-outlook .parent-outlook-date{font-weight:700;color:#2e6b56}
+.parent-preparation-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 20px}
+.parent-preparation{min-width:0;padding:5px 12px 8px;border:1px solid #d4e2da;border-radius:8px}
+.parent-preparation header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.parent-plan-overview .parent-preparation h3{font-size:15px;color:#244b3c}
+.parent-preparation label{min-height:44px;cursor:pointer;color:#244b3c}
+.parent-preparation p,.parent-math-draft .parent-preparation p{margin:0;font-size:13px;color:#456255}
+.parent-preparation a{display:inline-flex;align-items:center;min-height:44px;font-size:13px;text-underline-offset:3px;color:#2c6853}
+
+@media(max-width:520px){.parent-preparation-options{grid-template-columns:minmax(0,1fr)}}
+.parent-plan-overview .parent-course-summary-title{margin:0 0 8px}
+@media(max-width:600px){.parent-outlook ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.parent-months{margin-top:clamp(20px,4vw,30px)}
+.parent-months h4{margin:0;color:#4f345e;font-size:17px;line-height:1.45}
+.parent-months p,.parent-math-draft .parent-months p{margin:4px 0 10px;color:#60516a;font-size:13px;line-height:1.55}
+.parent-months ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.parent-months ol>li{padding:10px 11px;min-width:0;border:1px solid #ddd2e4;border-radius:10px;background:#faf8fc}
+.parent-month-date{display:block;margin-bottom:5px;color:#493055;font-size:15px}
+.parent-month-date small{margin-inline-start:4px;color:#685574;font-size:11px}
+.parent-months ol>li:first-child:has(.parent-month-date small){border-color:#a087b2}
+.parent-months dl{margin:0}
+.parent-months dl>div,.parent-math-draft .parent-months dl>div{display:grid;grid-template-columns:1fr;gap:1px;margin:0;padding:6px 0;border:0;border-top:1px solid #e7dfee;background:none}
+.parent-months dt{font-size:11px;font-weight:700;color:#5a4567}
+.parent-months dd,.parent-math-draft .parent-months dd{margin:0;font-size:13px;font-weight:650;line-height:1.5;color:#35283e;overflow-wrap:anywhere}
+.parent-months dd span{display:block}
+.parent-months dd small{font-size:11px;color:#685574;white-space:nowrap}
+.parent-months details summary{box-sizing:border-box;min-height:44px;padding:10px 0;color:#573865;font-size:14px;font-weight:700;cursor:pointer}
+@media(max-width:600px){
+ .parent-months ol{grid-template-columns:1fr;gap:8px}
+ .parent-months dl>div,.parent-math-draft .parent-months dl>div{grid-template-columns:5.1em minmax(0,1fr);gap:6px;align-items:baseline}
+}
+
 .parent-plan-options{margin-block:14px}
 .parent-draft-view .parent-plan-options{max-width:680px;margin-inline:auto}
 .parent-plan-options details,#parentBoot .parent-plan-options details{margin:8px 0;min-width:0}

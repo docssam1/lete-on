@@ -32,3 +32,21 @@ test('a course with no end date is not projected as still studying the same book
  const m=R.model(sample({lanes:[{id:'school',label:'교과',blocks:[{title:'기간을 고르지 않은 책',start:0,end:null}]}]}));
  assert.ok(m.admissions.every(e=>e.rows.length===0));
 });
+
+test('monthly spread preserves fractional overlap, empty gaps, learner scope and escaped book titles',()=>{
+ const model=R.model(sample({referenceOnly:['thinking'],lanes:[
+  {id:'school',label:'교과',blocks:[{title:'<기본>',start:-1,end:1.5},{title:'응용',start:1.5,end:3},{title:'응용',start:5,end:7},{title:'미정',start:1,end:null}]},
+  {id:'thinking',label:'사고력',blocks:[{title:'학원 참고',start:0,end:12}]}
+ ]}));
+ assert.deepEqual(Array.from(model.months.rows,row=>[row.start,row.end,[...row.cells[0]]]),[[0,0,['<기본>']],[1,1,['<기본>','응용']],[2,2,['응용']],[5,6,['응용']]]);
+ const html=R.render(model);
+ assert.match(html,/&lt;기본&gt;/);
+ assert.match(html,/2027년 4월 ~ 2027년 5월/);
+ assert.match(model.admissions.at(-1).summary,/다음 범위를 정합니다/);
+});
+test('curriculum switches at March in the cohort year and is omitted for international calendars',()=>{
+ const html=(year,mon,extra={})=>R.render(R.model(sample({grade:9,fields:{year,mon,...extra}})));
+ assert.match(html(2027,2),/2026학년도 중3의 학교 수업은 2015/);
+ assert.match(html(2027,3),/2027학년도 중3의 학교 수업은 2022/);
+ assert.doesNotMatch(html(2027,3,{internationalCalendar:true}),/교육과정 적용 시기/);
+});

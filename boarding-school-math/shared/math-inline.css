@@ -1,9 +1,10 @@
 .math-fraction {
   display: inline-grid;
-  grid-template-rows: auto auto;
+  grid-template-rows: 1fr 1fr;
   min-width: 1.1em;
   margin: 0 .12em;
-  vertical-align: -.42em;
+  /* The bar sits between equal rows, at the surrounding text's math axis. */
+  vertical-align: middle;
   font-family: Cambria Math, "Times New Roman", serif;
   font-size: .94em;
   line-height: 1.02;

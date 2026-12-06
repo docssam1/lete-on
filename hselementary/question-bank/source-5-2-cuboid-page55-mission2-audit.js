@@ -11,7 +11,7 @@ const type = window.HSE_CURRICULUM.semesters.find(x => x.id === "5-2")?.units.fi
 assert(type, "source type exists in the dice-arrangement subunit");
 assert.equal(type.reviewLocked, false, "source is unlocked after responsive and A4 review");
 assert.equal(type.generationMode, "fixed-verified-pool");
-assert.equal(type.verifiedVariantCount, 1);
+assert.equal(type.verifiedVariantCount, 3);
 assert.equal(window.HSE_GENERATORS.generatorKey(type), source.definition.generatorKey, "verified source uses its dedicated generator");
 const model = source.verifyModel();
 assert.deepEqual(model.observedViews, [["라", "나", "바"], ["다", "라", "마"], ["가", "나", "다"]]);
@@ -34,5 +34,6 @@ assert.match(generated.solution, /가–라, 나–마, 다–바/);
 assert.equal((generated.solution.match(/class="source52-p55m2-cube"/g) || []).length, 3, "solution-only print retains its three reference views");
 const runtimeQuestion = window.HSE_GENERATORS.generate(type, 2, 0, 52, 0);
 assert.equal(runtimeQuestion.answer, "가→라, 나→마, 다→바", "unlocked runtime generates the fixed source question");
-assert.equal(window.HSE_GENERATORS.generate(type, 2, 0, 52, 1), null, "unverified variants stay unavailable");
+assert.equal(window.HSE_GENERATORS.generate(type, 2, 0, 52, 3), null, "unverified variants stay unavailable");
 console.log(JSON.stringify({ status: "passed", sourceItemId: source.definition.sourceItemId, answers: generated.answer, properCubeRotations: 24, uniqueAssignments: 1, reviewLocked: false }));
+// 2026-12-02 원문 유형에 변형 문항(pool 1·2)을 더해 3문항이 되었으므로, "없는 변형" 확인은 variant 3(네 번째)으로 하고 검증 문항 수는 3으로 본다.
