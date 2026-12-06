@@ -239,5 +239,43 @@
     $("answerFeedback").classList.toggle("is-correct", Boolean(correct));
   });
   $("returnOriginal").addEventListener("click", () => chooseType(selectedType.id, currentSeed, originalQuestion));
+  /* 질문하기(사진·글) 검색: 문제 글과 문제은행 원문 문항의 글자 쌍(bigram) 일치도 + 숫자 일치도 */
+  const matchCache = new Map();
+  const squash = text => String(text ?? "").replace(/[^0-9A-Za-z\u3131-\u318e\uac00-\ud7a3\u3260-\u327f°%]/gu, "");
+  const bigrams = text => { const set = new Map(); for (let i = 0; i < text.length - 1; i++) { const g = text.slice(i, i + 2); set.set(g, (set.get(g) || 0) + 1); } return set; };
+  const dice = (a, b) => { let hit = 0, total = 0; for (const n of a.values()) total += n; for (const n of b.values()) total += n; for (const [g, n] of a) hit += Math.min(n, b.get(g) || 0); return total ? 2 * hit / total : 0; };
+  const numbersOf = text => String(text ?? "").match(/\d+(?:\.\d+)?/gu) || [];
+  function questionPlain(type) {
+    const q = bank.generators.generate(type, 1, 0, seedFrom(type.id), 0); if (!q) return "";
+    const box = document.createElement("div"); box.innerHTML = q.prompt || "";
+    box.querySelectorAll("script,iframe,object,embed,style").forEach(n => n.remove());
+    return box.textContent || "";
+  }
+  async function findByText(text) {
+    await loadBank();
+    const grade = Number(choiceValue("gradeFilter") || 4), term = Number(choiceValue("termFilter") || 1);
+    const query = squash(text); if (query.length < 4) return [];
+    const qGrams = bigrams(query), qNums = numbersOf(text), saved = book, out = [];
+    try {
+      for (const b of Object.keys(BOOKS)) {
+        book = b;
+        for (const { type, unit } of listTypes(grade, term)) {
+          const key = `${b}:${type.id}`; let item = matchCache.get(key);
+          if (!item) { const plain = questionPlain(type); item = { grams: bigrams(squash(plain)), nums: numbersOf(plain) }; matchCache.set(key, item); }
+          if (!item.grams.size) continue;
+          const nums = qNums.length ? qNums.filter(n => item.nums.includes(n)).length / qNums.length : 0;
+          const score = 0.65 * dice(qGrams, item.grams) + 0.35 * nums;
+          out.push({ id: type.id, book: b, score, title: `${type.sourceItemLabel ? type.sourceItemLabel + " · " : ""}${type.label || type.name}`, where: `${BOOKS[b].title} · ${unit.name}` });
+        }
+      }
+    } finally { book = saved; }
+    return out.filter(x => x.score >= 0.3).sort((x, y) => y.score - x.score).slice(0, 4);
+  }
+  function openFromSearch(typeId, bookName) {
+    if (!BOOKS[bookName]) return;
+    if (book !== bookName || $("studyShell").hidden) setBook(bookName);
+    chooseType(typeId);
+  }
+  window.AdvisorApp = { find: findByText, open: openFromSearch };
   checkApi(); loadBank();
 })();
