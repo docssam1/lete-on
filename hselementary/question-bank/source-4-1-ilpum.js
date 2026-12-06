@@ -186,7 +186,7 @@
         prompt: selected.prompt,
         answer: selected.answer,
         solution: selected.solution,
-        ...(item.answerVisual ? { answerVisual: item.answerVisual, answerKeyVisual: true, automaticGrading: false } : {}),
+        ...((variant ? variant.answerVisual : item.answerVisual) ? { answerVisual: variant ? variant.answerVisual : item.answerVisual, answerKeyVisual: true, automaticGrading: false } : {}),
         typeId: type.id,
         sourceItemId: type.sourceItemId,
         generator: fixedGenerator,
