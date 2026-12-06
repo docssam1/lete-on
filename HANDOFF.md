@@ -1,3 +1,8 @@
+### 2026-12-07 · Boarding School Math continuation handoff
+
+- End-to-end project status, 2019–2026 item-practice coverage breakdown (680/1,040), remaining original-paper/translation/handwriting scope, verification workflow, and next sequence are consolidated in [`boarding-school-math/docs/CONTINUATION_HANDOFF_2026-12-07.md`](boarding-school-math/docs/CONTINUATION_HANDOFF_2026-12-07.md).
+- First next item-practice target: 2020 AIME I. Code baseline was `8756ff73`, clean and synced with `origin/main`; 2021 AIME II commit `d64f7560` is in the successful Pages deployment.
+
 ### 2026-12-06 · 2021 AIME II 문항별 유사 연습팩
 
 - Claude Code Sonnet으로 15개의 새 문항별 유사 문제·힌트·풀이를 한국어·영어·싱가포르 중국어로 만들었다. 원문 복제 대신 연도별 개념 인벤토리 태그를 각 문항과 연결하고, 학습 도우미의 문항 직접 경로에 등록했다.
