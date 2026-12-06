@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#f7f7f7">
   <title>HS 어드바이저 학습도우미</title>
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./board.css"><link rel="stylesheet" href="./vivid.css"><link rel="stylesheet" href="./stage.css"><link rel="stylesheet" href="./paper.css?v=20261207"><link rel="stylesheet" href="./note.css?v=20261207b">
+  <link rel="stylesheet" href="./board.css"><link rel="stylesheet" href="./vivid.css"><link rel="stylesheet" href="./stage.css"><link rel="stylesheet" href="./paper.css?v=20261207"><link rel="stylesheet" href="./note.css?v=20261207c">
   <script defer src="./figure-marks.js"></script><script defer src="./boards-u2.js"></script><script defer src="./board.js"></script>
   <script defer src="./splash.js"></script>
-  <script defer src="./app.js?v=20261207b"></script>
+  <script defer src="./app.js?v=20261207c"></script>
 </head>
 <body>
   <div class="splash" id="splash" aria-hidden="true">
@@ -115,7 +115,7 @@
       <div class="note-pick-bar" id="notePickBar"><button class="text-button" id="notePickAll" type="button">모두 고르기</button><span id="notePickCount">0개 골랐어요</span></div>
       <div class="note-list" id="noteList" aria-live="polite"></div>
       <div class="note-print-row" id="noteMaker">
-        <div class="np-line"><label><input type="checkbox" id="npOriginal" checked> 틀린 문제</label><label>유사문제 <select id="npSimilarCount"><option value="0">넣지 않기</option><option value="3" selected>3개씩</option><option value="4">4개씩</option></select></label><label><input type="checkbox" id="npAnswers" checked> 정답 쪽</label></div>
+        <div class="np-line"><label><input type="checkbox" id="npOriginal" checked> 틀린 문제</label><label>유사문제 <select id="npSimilarCount"><option value="0">0개 (틀린 문제만)</option><option value="3" selected>3개씩</option><option value="4">4개씩</option></select></label><label><input type="checkbox" id="npAnswers" checked> 정답 쪽</label></div>
         <div class="np-line"><label class="np-name">파일 이름 <input type="text" id="npName" maxlength="40" autocomplete="off" placeholder="오답노트 이름"></label><button class="primary-button" id="notePrintOpen" type="button" disabled>오답노트 만들기</button></div>
         <p class="np-local">만들면 이 이름으로 <b>이 기기(이 브라우저)에만</b> 저장돼요. 다른 기기로는 옮겨지지 않아요.</p>
       </div>
