@@ -1,7 +1,7 @@
 // Generated from approved public channels. Do not add post bodies or personal data.
 globalThis.HIGHSELECT_ACADEMY_NOTICES = {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-06",
+  "checkedAt": "2026-12-07",
   "policy": {
     "branches": [
       "대치",
@@ -22,90 +22,90 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "academy": "DG",
       "branch": "분당",
       "url": "https://apply.dailystudy.com/parent-seminar/",
-      "checkedAt": "2026-12-06",
+      "checkedAt": "2026-12-07",
       "status": "ok",
-      "lastSuccessAt": "2026-12-06"
+      "lastSuccessAt": "2026-12-07"
     },
     {
       "id": "dg-bundang-tests",
       "academy": "DG",
       "branch": "분당",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=bundang",
-      "checkedAt": "2026-12-06",
+      "checkedAt": "2026-12-07",
       "status": "ok",
-      "lastSuccessAt": "2026-12-06"
+      "lastSuccessAt": "2026-12-07"
     },
     {
       "id": "dg-daechi-seminars",
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/parent-seminar/",
-      "checkedAt": "2026-12-06",
+      "checkedAt": "2026-12-07",
       "status": "ok",
-      "lastSuccessAt": "2026-12-06"
+      "lastSuccessAt": "2026-12-07"
     },
     {
       "id": "dg-daechi-tests",
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=master",
-      "checkedAt": "2026-12-06",
+      "checkedAt": "2026-12-07",
       "status": "ok",
-      "lastSuccessAt": "2026-12-06"
+      "lastSuccessAt": "2026-12-07"
     },
     {
       "id": "dk-blog",
       "academy": "DK",
       "branch": "대치",
       "url": "https://blog.naver.com/dkmath_",
-      "checkedAt": "2026-12-06",
+      "checkedAt": "2026-12-07",
       "status": "ok",
-      "lastSuccessAt": "2026-12-06"
+      "lastSuccessAt": "2026-12-07"
     },
     {
       "id": "dp-blog",
       "academy": "DP",
       "branch": "title",
       "url": "https://blog.naver.com/dpmath",
-      "checkedAt": "2026-12-06",
+      "checkedAt": "2026-12-07",
       "status": "ok",
-      "lastSuccessAt": "2026-12-06"
+      "lastSuccessAt": "2026-12-07"
     },
     {
       "id": "ed-blog",
       "academy": "ED",
       "branch": "대치",
       "url": "https://blog.naver.com/edenmath",
-      "checkedAt": "2026-12-06",
+      "checkedAt": "2026-12-07",
       "status": "ok",
-      "lastSuccessAt": "2026-12-06"
+      "lastSuccessAt": "2026-12-07"
     },
     {
       "id": "sh-blog",
       "academy": "SH",
       "branch": "대치",
       "url": "https://blog.naver.com/sharpedu",
-      "checkedAt": "2026-12-06",
+      "checkedAt": "2026-12-07",
       "status": "ok",
-      "lastSuccessAt": "2026-12-06"
+      "lastSuccessAt": "2026-12-07"
     },
     {
       "id": "sm-blog",
       "academy": "SM",
       "branch": "대치",
       "url": "https://blog.naver.com/won1934",
-      "checkedAt": "2026-12-06",
+      "checkedAt": "2026-12-07",
       "status": "ok",
-      "lastSuccessAt": "2026-12-06"
+      "lastSuccessAt": "2026-12-07"
     },
     {
       "id": "wm-blog",
       "academy": "WM",
       "branch": "대치",
       "url": "https://blog.naver.com/wonmath563",
-      "checkedAt": "2026-12-06",
+      "checkedAt": "2026-12-07",
       "status": "ok",
-      "lastSuccessAt": "2026-12-06"
+      "lastSuccessAt": "2026-12-07"
     }
   ],
   "calendarItems": [
@@ -393,6 +393,21 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "revision": "ca0bb9976b048265"
     },
     {
+      "id": "ed-blog-224506503542-대치",
+      "sourceId": "ed-blog",
+      "academy": "ED",
+      "branch": "대치",
+      "category": "test",
+      "title": "[초등관] 중1-1과정 테스트 예약 안내 (12/7)",
+      "url": "https://blog.naver.com/edenmath/224506503542",
+      "publishedAt": "2026-12-06",
+      "eventDate": null,
+      "eventDates": [],
+      "grades": [],
+      "scheduleText": "",
+      "revision": "8c7d1f1b0bcb08bc"
+    },
+    {
       "id": "sm-blog-224505554189-대치",
       "sourceId": "sm-blog",
       "academy": "SM",
@@ -601,36 +616,6 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "grades": [],
       "scheduleText": "",
       "revision": "80010baa07165a1a"
-    },
-    {
-      "id": "dp-blog-224426268104-대치",
-      "sourceId": "dp-blog",
-      "academy": "DP",
-      "branch": "대치",
-      "category": "test",
-      "title": "[대치 제로관]12월 개강시간표 안내",
-      "url": "https://blog.naver.com/dpmath/224426268104",
-      "publishedAt": "2026-11-07",
-      "eventDate": null,
-      "eventDates": [],
-      "grades": [],
-      "scheduleText": "",
-      "revision": "853bccd82c741de5"
-    },
-    {
-      "id": "dp-blog-224426273445-대치",
-      "sourceId": "dp-blog",
-      "academy": "DP",
-      "branch": "대치",
-      "category": "test",
-      "title": "[대치 초등관]12월 개강시간표 안내",
-      "url": "https://blog.naver.com/dpmath/224426273445",
-      "publishedAt": "2026-11-07",
-      "eventDate": null,
-      "eventDates": [],
-      "grades": [],
-      "scheduleText": "",
-      "revision": "81e9604903bb750a"
     },
     {
       "id": "ed-blog-224459090480-대치",
