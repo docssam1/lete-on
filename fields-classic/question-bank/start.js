@@ -328,6 +328,12 @@ if (view.mode === "class" && !((await checkSession()) && canTeach())) {
   lockPage("teach", { here: `start.html${location.search}` });
   await new Promise(() => {});
 }
+// 과정 탭: 1과정 · 2과정 · 3과정(만든 과정만). 누르면 같은 화면을 그 과정으로 다시 연다(학생·수업용 표시는 그대로)
+{
+  const courses = [1, 2, ...(COURSE3_CURRICULUM.length ? [3] : [])];
+  const href = (c) => { const q = new URLSearchParams({ student }); if (view.mode === "class") q.set("as", "class"); if (c > 1) q.set("course", String(c)); return `./start.html?${q}`; };
+  $("courseTabs").innerHTML = courses.map((c) => `<a href="${href(c)}"${c === COURSE ? ' aria-current="page"' : ""}>${c}과정</a>`).join("");
+}
 if (COURSE > 1) {
   document.querySelector(".st-brand > span").textContent = `GIFTED MATH BANK · ${COURSE}과정`;
   $("todayHeading").textContent = `${COURSE}과정 어느 권을 공부할까요?`;
