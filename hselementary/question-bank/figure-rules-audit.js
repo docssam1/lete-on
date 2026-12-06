@@ -7,6 +7,8 @@
      S  빗금 분수: 그림 글자에 3/4 처럼 쓴 분수 (쌓은 분수만 허용)
      H  빗금 분수(본문): 렌더 뒤에도 본문에 3/4 가 남았다
      R  뒤집힌 각호: 호의 중심이 꼭짓점이 아니라 현 너머에 있다(호가 꼭짓점 쪽으로 휜다)
+     N  호 끝이 변에서 떨어지거나 변 밖으로 나감(각호는 꼭짓점에서 두 변을 정확히 잇는다)
+     C  같은 꼭짓점에 반지름이 거의 같은 호가 겹쳐 그려짐
      A  각 표시: data-angle이 있는 그림에서 숫자가 그 각의 부채꼴 안이 아님
    사용(문제은행 화면 콘솔 또는 javascript_tool):
      await (await fetch('./figure-rules-audit.js')).text() 를 eval 한 뒤
@@ -17,6 +19,8 @@
   const SVG_NS = "http://www.w3.org/2000/svg";
   const EXCEPTIONS = {
     /* "유형 id": { O: "이유" } 처럼 적는다 */
+    "4-1i-u2-p107-practice-13": { N: "시계 바늘이 도는 방향을 나타내는 원호 화살표(각호가 아님)" },
+    "4-1i-u4-p140-practice-20": { N: "글자 표의 둥근 모서리 테두리(각호가 아님)" }
   };
 
   function luminance(color) {
@@ -162,6 +166,32 @@
         if (!isVertex(real, arc) && isVertex(mirror, arc)) reversed += 1;
       });
       if (reversed) found.push({ code: "R", detail: `뒤집힌 각호 ${reversed}개` });
+      /* N: 호 끝이 변에서 떨어졌거나 변 밖으로 나감 — 호는 꼭짓점에서 두 변 사이를 정확히 잇는다 */
+      let detached = 0;
+      const vertexArcs = [];
+      arcs.forEach(arc => {
+        if (arc.r > 70) return;
+        const c = arcCenter(arc, arc.sweep); if (!c) return;
+        const through = segments.filter(s => near(c, s) <= 1.6);
+        if (!through.length) return; /* 중심이 선 위가 아니면 각호가 아닌 호(원·이음선 호) */
+        const chord = Math.hypot(arc.p1[0] - arc.p2[0], arc.p1[1] - arc.p2[1]);
+        if (chord < 0.2 * arc.r) return; /* 12° 안팎의 아주 짧은 호는 「같은 각」 표시 눈금 */
+        const ang = p => Math.atan2(p[1] - c[1], p[0] - c[0]) * 180 / Math.PI;
+        const a1 = ang(arc.p1), a2 = ang(arc.p2), turn = (x, y) => ((y - x) % 360 + 360) % 360;
+        const start = arc.sweep ? a1 : a2, span = arc.sweep ? turn(a1, a2) : turn(a2, a1);
+        vertexArcs.push({ c, r: arc.r, start: ((start % 360) + 360) % 360, span, arc });
+        if ([arc.p1, arc.p2].some(p => !through.some(s => near(p, s) <= 3))) detached += 1;
+      });
+      if (detached) found.push({ code: "N", detail: `호 끝이 변에 닿지 않음 ${detached}개` });
+      /* C: 같은 꼭짓점에서 반지름이 거의 같은 호가 겹쳐 그려짐 */
+      let stacked = 0;
+      vertexArcs.forEach((a, i) => vertexArcs.slice(i + 1).forEach(b => {
+        if (Math.hypot(a.c[0] - b.c[0], a.c[1] - b.c[1]) >= 1.2 || Math.abs(a.r - b.r) >= 3.2) return;
+        const gap = ((b.start - a.start) % 360 + 360) % 360; /* b가 a보다 시계 방향으로 얼마 뒤에서 시작하나 */
+        const overlap = (gap < a.span - 2) || (((a.start - b.start) % 360 + 360) % 360 < b.span - 2);
+        if (overlap) stacked += 1;
+      }));
+      if (stacked) found.push({ code: "C", detail: `겹쳐 그린 호 ${stacked}쌍` });
     } catch { /* 경로를 못 읽으면 건너뜀 */ }
     /* A: 각 표시(data-angle) */
     svg.querySelectorAll("[data-angle]").forEach(mark => {

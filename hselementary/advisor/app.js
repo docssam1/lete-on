@@ -356,7 +356,11 @@
 
   /* ---------- 오답노트: 틀린 문제는 자동으로, 별표로 직접 담기. 이 기기 브라우저(localStorage)에만 저장 ---------- */
   const NOTE_KEY = "hsAdvisor.note.v1";
-  let noteFilter = "todo", noteShown = [];
+  const NOTEBOOK_KEY = "hsAdvisor.notebooks.v1"; /* 이름 붙여 저장한 오답노트(이 기기 브라우저에만) */
+  let noteFilter = "todo", noteShown = [], notePicked = new Set(), notebooksShown = [];
+  function readNotebooks() { try { const list = JSON.parse(localStorage.getItem(NOTEBOOK_KEY) || "[]"); return Array.isArray(list) ? list.filter(book => book && book.id && Array.isArray(book.items)) : []; } catch { return []; } }
+  function writeNotebooks(list) { try { localStorage.setItem(NOTEBOOK_KEY, JSON.stringify(list.slice(0, 60))); return true; } catch { announce("저장 공간이 부족해 오답노트를 저장하지 못했어요."); return false; } }
+  const defaultNoteName = () => { const d = new Date(); return `오답노트 ${d.getMonth() + 1}월 ${d.getDate()}일`; };
   function readNote() { try { const list = JSON.parse(localStorage.getItem(NOTE_KEY) || "[]"); return Array.isArray(list) ? list.filter(item => item && item.key && item.typeId) : []; } catch { return []; } }
   function writeNote(list) { try { localStorage.setItem(NOTE_KEY, JSON.stringify(list.slice(0, 300))); } catch { announce("저장 공간이 부족해 노트를 저장하지 못했어요."); } syncNoteUi(); }
   function noteKey() { return selectedType && currentQuestion ? `${book}:${selectedType.id}:${currentPractice ? `s${currentPoolIndex ?? currentSeed}` : "o"}` : ""; }
@@ -394,16 +398,33 @@
   const noteDate = time => { const d = new Date(time); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
   function renderNoteList() {
     const list = readNote();
-    noteShown = list.filter(item => noteFilter === "done" ? item.solvedAt : !item.solvedAt);
     document.querySelectorAll("[data-note-filter]").forEach(button => { const active = button.dataset.noteFilter === noteFilter; button.classList.toggle("is-active", active); button.setAttribute("aria-pressed", String(active)); });
+    $("noteSheet").dataset.view = noteFilter;
+    if (noteFilter === "saved") return renderNotebooks();
+    noteShown = list.filter(item => noteFilter === "done" ? item.solvedAt : !item.solvedAt);
+    const alive = new Set(list.map(item => item.key)); notePicked.forEach(key => { if (!alive.has(key)) notePicked.delete(key); });
+    const picked = noteShown.filter(item => notePicked.has(item.key)).length;
+    $("notePickBar").hidden = !noteShown.length;
+    $("notePickCount").textContent = `${picked}개 골랐어요`;
+    $("notePickAll").textContent = picked === noteShown.length && picked ? "모두 풀기" : "모두 고르기";
+    $("notePrintOpen").disabled = !picked;
     $("noteList").innerHTML = noteShown.length ? noteShown.map((item, i) => {
       const tag = item.solvedAt ? '<em class="note-tag is-done">맞힘</em>' : item.wrong ? `<em class="note-tag is-wrong">틀림 ${item.wrong}번</em>` : '<em class="note-tag">담아 둠</em>';
       const where = `${BOOKS[item.book]?.title || ""} ${item.grade}-${item.term} · ${item.unit || ""} · ${item.label || ""}${item.practice ? " · 유사문제" : ""}`;
       const meta = `${noteDate(item.solvedAt || item.addedAt)}${item.myAnswer && !item.solvedAt ? ` · 내 답 ${item.myAnswer}` : ""}`;
-      return `<article class="note-row"><button class="note-row-main" type="button" data-note-go="${i}"><span class="note-row-top"><b>${escapeText(where)}</b>${tag}</span><strong>${richText(item.name || "")}</strong><span class="note-row-text">${richText(item.text || "")}</span><small>${escapeText(meta)}</small></button><button class="note-row-del" type="button" data-note-del="${i}" aria-label="오답노트에서 빼기">×</button></article>`;
+      return `<article class="note-row"><label class="note-pick" aria-label="오답노트에 넣을 문제로 고르기"><input type="checkbox" data-note-pick="${i}"${notePicked.has(item.key) ? " checked" : ""}></label><button class="note-row-main" type="button" data-note-go="${i}"><span class="note-row-top"><b>${escapeText(where)}</b>${tag}</span><strong>${richText(item.name || "")}</strong><span class="note-row-text">${richText(item.text || "")}</span><small>${escapeText(meta)}</small></button><button class="note-row-del" type="button" data-note-del="${i}" aria-label="오답노트에서 빼기">×</button></article>`;
     }).join("") : `<div class="note-empty"><b>${noteFilter === "done" ? "아직 다시 풀어 맞힌 문제가 없어요." : list.length ? "다시 풀 문제를 모두 맞혔어요!" : "아직 담긴 문제가 없어요."}</b><span>${noteFilter === "done" ? "노트의 문제를 다시 풀어 맞히면 여기로 옮겨져요." : "문제 위의 ☆ 노트를 눌러 담으세요. 유사문제에서 답을 틀려도 담겨요."}</span></div>`;
   }
-  function openNoteSheet() { $("noteSheet").hidden = false; renderNoteList(); $("noteClose").focus(); }
+  function renderNotebooks() {
+    notebooksShown = readNotebooks();
+    $("notePickBar").hidden = true;
+    $("noteList").innerHTML = notebooksShown.length ? notebooksShown.map((nb, i) => {
+      const o = nb.options || {};
+      const detail = `${nb.items.length}문제${o.similar ? ` · 유사문제 ${o.similar}개씩` : ""}${o.answers ? " · 정답 쪽" : ""} · ${noteDate(nb.createdAt)}`;
+      return `<article class="note-row note-book"><div class="note-row-main"><span class="note-row-top"><b>${escapeText(nb.name)}</b><em class="note-tag is-local">이 기기에 저장됨</em></span><small>${escapeText(detail)}</small></div><button class="note-book-print" type="button" data-notebook-print="${i}">인쇄</button><button class="note-row-del" type="button" data-notebook-del="${i}" aria-label="저장한 오답노트 지우기">×</button></article>`;
+    }).join("") : '<div class="note-empty"><b>아직 저장한 오답노트가 없어요.</b><span>「다시 풀 문제」에서 문제를 고르고 이름을 붙여 「오답노트 만들기」를 누르면 여기에 저장돼요. 저장은 이 기기(이 브라우저)에만 돼요.</span></div>';
+  }
+  function openNoteSheet() { $("noteSheet").hidden = false; $("npName").placeholder = defaultNoteName(); renderNoteList(); $("noteClose").focus(); }
   function closeNoteSheet() { $("noteSheet").hidden = true; }
   async function openNoteEntry(item) {
     closeNoteSheet();
@@ -430,8 +451,17 @@
   $("noteSheet").addEventListener("click", event => {
     if (event.target === $("noteSheet")) return closeNoteSheet();
     const filter = event.target.closest("[data-note-filter]"); if (filter) { noteFilter = filter.dataset.noteFilter; return renderNoteList(); }
+    const book = event.target.closest("[data-notebook-print]"); if (book) { const nb = notebooksShown[Number(book.dataset.notebookPrint)]; if (nb) showNotePrint(nb.items, nb.options || {}, nb.name); return; }
+    const bookDel = event.target.closest("[data-notebook-del]"); if (bookDel) { const nb = notebooksShown[Number(bookDel.dataset.notebookDel)]; if (nb && confirm(`「${nb.name}」을(를) 이 기기에서 지울까요?`)) { writeNotebooks(readNotebooks().filter(entry => entry.id !== nb.id)); renderNotebooks(); } return; }
+    if (event.target.closest("#notePickAll")) { const all = noteShown.length && noteShown.every(item => notePicked.has(item.key)); noteShown.forEach(item => all ? notePicked.delete(item.key) : notePicked.add(item.key)); return renderNoteList(); }
     const remove = event.target.closest("[data-note-del]"); if (remove) { const item = noteShown[Number(remove.dataset.noteDel)]; if (item) noteRemove(item.key); return; }
     const go = event.target.closest("[data-note-go]"); if (go) { const item = noteShown[Number(go.dataset.noteGo)]; if (item) openNoteEntry(item); }
+  });
+  $("noteSheet").addEventListener("change", event => {
+    const pick = event.target.closest("[data-note-pick]"); if (!pick) return;
+    const item = noteShown[Number(pick.dataset.notePick)]; if (!item) return;
+    if (pick.checked) notePicked.add(item.key); else notePicked.delete(item.key);
+    renderNoteList();
   });
   document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("noteSheet").hidden) closeNoteSheet(); });
   window.addEventListener("storage", event => { if (event.key === NOTE_KEY) syncNoteUi(); });
@@ -445,23 +475,28 @@
     if (item.snap) return { ...item.snap };
     return bank.generators.generate(type, 1, 0, item.seed, item.index ?? 0);
   }
-  function similarForNote(item, type, base) {
-    const count = Number(base.verifiedVariantCount || type.verifiedVariantCount || 1); if (count <= 1) return null;
-    for (let offset = 1; offset <= Math.min(count, 16); offset++) {
+  /* 같은 문제를 바꿔 낸 유사문제 n개(서로 다르게). 유형에 만들어 둔 것이 n개보다 적으면 있는 만큼만. */
+  function similarsForNote(item, type, base, n) {
+    const out = [], count = Number(base.verifiedVariantCount || type.verifiedVariantCount || 1);
+    if (count <= 1 || n < 1) return out;
+    const seen = new Set([signatureOf(base)]);
+    for (let offset = 1; offset <= Math.min(count * 2, 32) && out.length < n; offset++) {
       const index = ((item.practice ? item.index ?? 0 : 0) + offset) % count;
       const q = bank.generators.generate(type, 1, 0, seedFrom(`${type.id}:print:${offset}`), index);
-      if (q && signatureOf(q) !== signatureOf(base)) return q;
+      if (!q) continue;
+      const sig = signatureOf(q); if (seen.has(sig)) continue;
+      seen.add(sig); out.push(q);
     }
-    return null;
+    return out;
   }
-  function notePrintCells(items, withOriginal, withSimilar) {
+  function notePrintCells(items, withOriginal, similarCount) {
     const cells = [];
     items.forEach(item => {
       const type = typeForNote(item); if (!type) return;
       const base = questionForNote(item, type); if (!base) return;
       const where = `${BOOKS[item.book]?.title || ""} ${item.grade}-${item.term} · ${item.unit || ""} · ${item.label || ""}`;
       if (withOriginal) cells.push({ where: where + (item.practice ? " · 유사문제" : ""), q: base });
-      if (withSimilar) { const similar = similarForNote(item, type, base); if (similar) cells.push({ where: `${where} · 유사문제`, q: similar }); }
+      similarsForNote(item, type, base, similarCount).forEach((q, k) => cells.push({ where: `${where} · 유사문제 ${k + 1}`, q }));
     });
     return cells;
   }
@@ -498,13 +533,13 @@
       .np-page { width: 210mm; height: 297mm; padding: 8mm; margin: 0 auto 10px; background: #fff; box-shadow: 0 2px 12px rgba(0, 0, 0, .3); }
       .np-answers { height: auto; min-height: 60mm; }
     }`;
-  function notePrintMarkup(cells, withAnswers) {
+  function notePrintMarkup(cells, withAnswers, title) {
     const pages = []; for (let i = 0; i < cells.length; i += 6) pages.push(cells.slice(i, i + 6));
     const cellHtml = (cell, number) => cell ? `<article class="np-cell"><header class="np-meta"><b>${number}</b><span>${escapeText(cell.where)}</span></header><div class="np-body"><div class="np-fit"><div class="question-item"><div class="question-prompt">${render(cell.q.prompt || "")}</div></div></div></div></article>` : '<article class="np-cell"></article>';
     const grid = pages.map((page, p) => `<section class="np-page"><div class="np-cut">✂ 점선을 따라 잘라 공책에 붙이고, 아래에 다시 풀어 보세요.</div><div class="np-grid">${Array.from({ length: 6 }, (_, k) => cellHtml(page[k], p * 6 + k + 1)).join("")}</div></section>`).join("");
     const answers = withAnswers ? `<section class="np-page np-answers"><h1>정답</h1><div class="np-answer-list">${cells.map((cell, i) => `<div class="np-answer"><b>${i + 1}</b><div>${richText(normalized(cell.q.answer))}${cell.q.answerVisual ? `<div class="question-item"><div class="question-prompt">${render(cell.q.answerVisual)}</div></div>` : ""}</div></div>`).join("")}</div></section>` : "";
     const links = bankStyles.map(href => `<link rel="stylesheet" href="${escapeText(href)}">`).join("");
-    return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><base href="${escapeText(bankBase)}"><title>오답노트</title>${links}<style>${NOTE_PRINT_CSS}</style></head><body class="np">${grid}${answers}</body></html>`.replace(/<script[\s\S]*?<\/script>/giu, "");
+    return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><base href="${escapeText(bankBase)}"><title>${escapeText(title || "오답노트")}</title>${links}<style>${NOTE_PRINT_CSS}</style></head><body class="np">${grid}${answers}</body></html>`.replace(/<script[\s\S]*?<\/script>/giu, "");
   }
   function fitNotePrint(frame) {
     const doc = frame.contentDocument; if (!doc) return;
@@ -520,27 +555,43 @@
     const px = doc.querySelector(".np-page")?.getBoundingClientRect().width || 794, current = Number(doc.documentElement.style.getPropertyValue("--np-zoom")) || 1;
     doc.documentElement.style.setProperty("--np-zoom", String(Math.min(1, (frame.clientWidth - 24) / (px / current))));
   }
-  async function openNotePrint() {
-    const items = noteShown.slice(); if (!items.length) return announce("인쇄할 문제가 없어요.");
-    const withOriginal = $("npOriginal").checked, withSimilar = $("npSimilar").checked;
-    if (!withOriginal && !withSimilar) return announce("틀린 문제나 유사문제 중 하나는 골라 주세요.");
+  let notePrintName = "오답노트";
+  /* 「오답노트 만들기」: 고른 문제를 이름 붙여 이 기기에 저장하고, 인쇄 미리보기를 연다 */
+  async function makeNotebook() {
+    const items = noteShown.filter(item => notePicked.has(item.key));
+    if (!items.length) return announce("오답노트에 넣을 문제를 먼저 골라 주세요.");
+    const options = { original: $("npOriginal").checked, similar: Number($("npSimilarCount").value) || 0, answers: $("npAnswers").checked };
+    if (!options.original && !options.similar) return announce("틀린 문제나 유사문제 중 하나는 골라 주세요.");
+    const name = ($("npName").value || "").replace(/[\\/:*?"<>|]+/gu, " ").trim().slice(0, 40) || defaultNoteName();
+    const list = readNotebooks(), same = list.findIndex(entry => entry.name === name);
+    const entry = { id: same >= 0 ? list[same].id : `nb${Date.now().toString(36)}`, name, createdAt: Date.now(), items: items.map(item => ({ ...item })), options };
+    if (same >= 0) list.splice(same, 1);
+    list.unshift(entry);
+    if (writeNotebooks(list)) announce(`「${name}」을(를) 이 기기에 저장했어요.`);
+    showNotePrint(entry.items, options, name);
+  }
+  async function showNotePrint(items, options, name) {
+    const withOriginal = options.original !== false, similarCount = Number(options.similar) || 0, withAnswers = options.answers !== false;
     try { await loadBank(); } catch { return announce("문제은행을 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요."); }
-    const cells = notePrintCells(items, withOriginal, withSimilar);
+    const cells = notePrintCells(items, withOriginal, similarCount);
     if (!cells.length) return announce(withOriginal ? "지금 열 수 있는 문제가 없어요." : "담긴 문제에 인쇄할 유사문제가 없어요.");
+    notePrintName = name || "오답노트";
     const frame = $("notePrintFrame"), run = $("notePrintRun");
-    $("notePrintInfo").textContent = `${cells.length}문제 · 6칸씩 ${Math.ceil(cells.length / 6)}쪽${$("npAnswers").checked ? " + 정답" : ""} · 준비 중…`;
+    const info = `${notePrintName} · ${cells.length}문제 · 6칸씩 ${Math.ceil(cells.length / 6)}쪽${withAnswers ? " + 정답" : ""}`;
+    $("notePrintInfo").textContent = `${info} · 준비 중…`;
     run.disabled = true; $("notePrint").hidden = false;
     /* 명조 글꼴이 다 실린 뒤에 인쇄를 연다. 글꼴이 오기 전에 찍으면 폭이 넓은 대체 글꼴로 나가 그림의 숫자가 선에 닿는다. */
     frame.onload = async () => {
       const fonts = frame.contentDocument?.fonts;
       if (fonts) try { await Promise.race([Promise.all([fonts.load('400 11px "Noto Serif KR"', "가1°"), fonts.load('700 11px "Noto Serif KR"', "가1")]).then(() => fonts.ready), new Promise(done => setTimeout(done, 8000))]); } catch { /* 글꼴을 못 불러와도 인쇄는 열어 준다 */ }
-      fitNotePrint(frame); run.disabled = false; $("notePrintInfo").textContent = $("notePrintInfo").textContent.replace(" · 준비 중…", "");
+      fitNotePrint(frame); run.disabled = false; $("notePrintInfo").textContent = info;
     };
-    frame.srcdoc = notePrintMarkup(cells, $("npAnswers").checked);
+    frame.srcdoc = notePrintMarkup(cells, withAnswers, notePrintName);
   }
-  $("notePrintOpen").addEventListener("click", openNotePrint);
+  $("notePrintOpen").addEventListener("click", makeNotebook);
+  $("noteSheet").addEventListener("click", event => { if (event.target.closest("[data-note-filter]")) $("npName").placeholder = defaultNoteName(); });
   $("notePrintClose").addEventListener("click", () => { $("notePrint").hidden = true; $("notePrintFrame").srcdoc = ""; });
-  $("notePrintRun").addEventListener("click", () => { const view = $("notePrintFrame").contentWindow; if (!view) return; view.focus(); view.print(); });
+  $("notePrintRun").addEventListener("click", () => { const view = $("notePrintFrame").contentWindow; if (!view) return; const before = document.title; document.title = notePrintName; view.focus(); view.print(); setTimeout(() => { document.title = before; }, 1500); });
   window.addEventListener("resize", () => { if (!$("notePrint").hidden) fitNotePrint($("notePrintFrame")); });
   window.AdvisorApp = { find: findByText, open: openFromSearch };
   syncNoteUi();

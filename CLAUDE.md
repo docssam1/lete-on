@@ -60,6 +60,7 @@ GitHub Pages 배포: `docssam1/lete-on` 저장소 → `/reading-world/` 경로.
 - **새 화면을 디자인할 때는 `.claude/skills/frontend-design/SKILL.md`(Anthropic 공개 스킬, 2026-11-01 들여옴)도 참고한다** — 단, 원장 결정과 우리 스킬(아래 gfield-textbook-design 등)이 먼저다. 구성 계획을 먼저 세우고 화면을 찍어 보며 고치는 방법·글씨 크기 단계·움직임 절제에 쓴다.
 - **화면에 움직임·숫자 애니메이션·그래프·3D·유리/그라데이션 효과를 넣거나 새 웹 UI 라이브러리를 들이자는 말이 나오면 `.claude/skills/web-ui-library-picks/SKILL.md`부터 읽는다**(원장이 보낸 7개 판정: Anime.js·Motion은 씀(vendor에 넣음) · Bklit UI는 React 전용이라 생각만 · react-three-fiber·liquid-glass-js·shadergradient·liquid-logo는 안 씀, 2026-11-04). 디자인 스킬 taste-skill·impeccable·hallmark도 같은 스킬에 판정(2026-11-05: 들이지 않음, hallmark 검사기만 임시로 받아 대비·이모지 확인용).
 - **교육 공공 API(NEIS 학교·학사일정·학원교습소 · KCI 논문 · OpenAlex 논문)는 `node scripts/edu-api.mjs`로 부른다(학교 방학은 진도표에 넣지 않는다 — 원장 2026-11-05) — 쓰는 법·열쇠(환경 변수 `NEIS_API_KEY`·`KCI_API_KEY`·`OPENALEX_API_KEY`, 저장소에 쓰지 않음)·컨테이너에서 막혔을 때는 `.claude/skills/edu-open-apis/SKILL.md`**(2026-11-05).
+- **각도·삼각형·평행선 그림의 각 표시(각호·숫자·직각 표시)를 그리거나 고칠 때는 스킬 `.claude/skills/gfield-angle-marks/SKILL.md`와 `hselementary/question-bank/GEOMETRY_VALIDATION.md` 「각호 절대 규칙」부터 읽는다**(원장 2026-12-07 「호도 똑바로 · 절대 규칙으로」: 호는 꼭짓점 중심·두 변 위·안쪽 한 방향, 숫자는 선에 닿지 않게, 겹침 금지, 원본에 있는 것만. 공용 도구 `question-bank/figure-kit.js`로 그리고 검사기 T·R·N·C 0). 스킬 지도(`docssam1/agent-skill-atlas`)에 올림(2026-12-07).
 - **교재 표지·단원 내지·시험지/학습지·문제은행 화면을 만들거나 고칠 때는 스킬 `.claude/skills/gfield-textbook-design/SKILL.md`부터 읽는다.** 파랑 배색·두꺼운 글씨·그림책 장면 표지는 원장이 거른 것(2026-10-23). 시안은 `fields-classic/question-bank/design-draft/`.
 
 ---
