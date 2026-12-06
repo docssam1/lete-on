@@ -104,26 +104,26 @@
       for (const word of text.match(/=?\d+(?:[.,]\d+)*(?:[×÷+−]\d+)*|[^\d\s=]+|=|\s/g) || []) {
         const length = [...word].reduce((sum,c) => sum + advance(c),0);
         if (x && length <= width-12 && x+length > width-12) { x=0; y+=34; }
+        if (/^\s+$/u.test(word)) { x += length; continue; }
+        if (![...word].every(ch => glyphs[ch])) {
+          const t = el('text', { x, y: y + 21, class: 'ad-hand-text', 'font-size': fontSize, fill: isAnswer ? RUST : INK, stroke: isAnswer ? RUST : INK, 'stroke-width': '.65', 'paint-order': 'stroke fill', 'stroke-linejoin': 'round' }, g);
+          t.textContent = word;
+          t.style.animationDelay = `${delay}ms`;
+          delay += 90;
+          x += length;
+          continue;
+        }
         for (const ch of word) {
-        if (ch === '\n') { x=0; y+=34; continue; }
-        if (x+advance(ch)>width-12) { x=0; y+=34; }
-        if (!x && ch === ' ') continue;
-        const paths = glyphs[ch];
-        if (paths) {
+          if (ch === '\n') { x=0; y+=34; continue; }
+          if (x+advance(ch)>width-12) { x=0; y+=34; }
+          const paths = glyphs[ch];
           paths.forEach((d, i) => {
             const p = el('path', { d, transform: `translate(${x} ${y}) scale(14 20)`, fill: 'none', stroke: isAnswer ? RUST : (/[=+−×÷]/.test(ch) ? GREEN : INK), 'stroke-width': '.103', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: '1', class: 'ad-pen-stroke' }, g);
             p.style.animationDelay = `${delay + i * 100}ms`;
           });
           delay += 90;
           x += advance(ch);
-        } else {
-          const t = el('text', { x, y: y + 19, class: 'ad-hand-text', 'font-size': fontSize, fill: isAnswer ? RUST : INK }, g);
-          t.textContent = ch;
-          t.style.animationDelay = `${delay}ms`;
-          delay += ch.trim() ? 38 : 0;
-          x += advance(ch);
         }
-      }
       }
       u.svg.setAttribute('viewBox', '0 0 '+width+' '+(y+60));
       u.svg.style.height = (y+60)+'px';

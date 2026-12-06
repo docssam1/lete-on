@@ -10,6 +10,49 @@
     const marks = values.map((value, index) => `<g transform="translate(${index*38+3} 3)"><rect width="32" height="32" fill="white" stroke="#222" stroke-width="1.2"/><text x="16" y="22" text-anchor="middle" font-size="16" fill="#222">${value}</text></g>`).join("");
     return `<div data-four-up-balanced><svg viewBox="0 0 ${width} 38" role="img" aria-label="숫자 카드 ${values.join(", ")}" style="display:block;width:min(100%,400px);height:auto;margin:8px auto">${marks}</svg></div>`;
   }
+  function p24Intersection(p, a, q, b) {
+    const radA = a * Math.PI / 180, radB = b * Math.PI / 180;
+    const u = [Math.cos(radA), Math.sin(radA)], v = [Math.cos(radB), Math.sin(radB)];
+    const cross = (x, y) => x[0] * y[1] - x[1] * y[0];
+    const delta = [q[0] - p[0], q[1] - p[1]], t = cross(delta, v) / cross(u, v);
+    return [p[0] + t * u[0], p[1] + t * u[1]];
+  }
+  function p24Point([x, y], offsetX = 24, baseY = 210) { return [x + offsetX, baseY - y]; }
+  function p24Arc(point, start, end, radius = 12, offsetX = 24, baseY = 210) {
+    const delta = ((end - start + 540) % 360) - 180;
+    const at = degrees => p24Point([point[0] + radius * Math.cos(degrees * Math.PI / 180),
+      point[1] + radius * Math.sin(degrees * Math.PI / 180)], offsetX, baseY);
+    const a = at(start), b = at(start + delta), sweep = delta > 0 ? 0 : 1;
+    return `<path d="M${a[0]} ${a[1]}A${radius} ${radius} 0 0 ${sweep} ${b[0]} ${b[1]}"/>`;
+  }
+  function p24TriangleSum({ apex = 105, right = 25, inner = 50 } = {}) {
+    const left = 180 - apex - right, base = 260, L = [0, 0], D = [base, 0];
+    const G = p24Intersection(L, left, D, 180 - right), F = [base * .66, 0];
+    const N = p24Intersection(F, 180 - inner, D, 180 - right);
+    const [gx, gy] = p24Point(G), [lx, ly] = p24Point(L), [dx, dy] = p24Point(D), [fx, fy] = p24Point(F), [nx, ny] = p24Point(N);
+    return `<div data-four-up-balanced><svg viewBox="0 0 320 238" role="img" aria-label="큰 삼각형에 꼭짓각 ${apex}도, 오른쪽 밑각 ${right}도, 안쪽 선분과 밑변이 이루는 각 ${inner}도를 표시한 그림" style="display:block;width:min(100%,320px);height:auto;margin:6px auto" fill="none" stroke="#222" stroke-width="1.5"><path d="M${gx} ${gy}L${lx} ${ly}L${dx} ${dy}Z M${fx} ${fy}L${nx} ${ny}"/>${p24Arc(G,180+left,360-right)}${p24Arc(D,180-right,180)}${p24Arc(F,180-inner,180)}<text x="${gx-13}" y="${gy-9}" fill="#222" font-size="12">ㄱ</text><text x="${nx+4}" y="${ny-3}" fill="#222" font-size="12">ㄴ</text><text x="${dx+3}" y="${dy+15}" fill="#222" font-size="12">ㄷ</text><text x="${lx-15}" y="${ly+15}" fill="#222" font-size="12">ㄹ</text><text x="${fx-2}" y="${fy+17}" fill="#222" font-size="12">ㅁ</text><text x="${gx+19}" y="${gy+34}" fill="#222" font-size="12">${apex}°</text><text x="${dx-33}" y="${dy-10}" fill="#222" font-size="12">${right}°</text><text x="${fx-38}" y="${fy-13}" fill="#222" font-size="12">${inner}°</text></svg></div>`;
+  }
+  function p24CrossingAngles({ outer = 100, left = 25, right = 50, top = 30 } = {}) {
+    const innerLeft = 180 - outer - right, outerLeft = innerLeft + left;
+    const base = 260, N = [0, 0], D = [base, 0];
+    const G = p24Intersection(N, outerLeft, D, 180 - right);
+    const M = p24Intersection(N, innerLeft, D, 180 - right);
+    const R = p24Intersection(G, 360 - right - top, [0, 0], 0);
+    const pts = { G, N, D, M, R };
+    const q = Object.fromEntries(Object.entries(pts).map(([key, pt]) => [key, p24Point(pt)]));
+    return `<div data-four-up-balanced><svg viewBox="0 0 320 238" role="img" aria-label="삼각형 안에서 선분 ㄴㅁ과 ㄱㄹ이 그어진 그림, 각 표시는 ${left}도, ${outer}도, ${right}도, ${top}도" style="display:block;width:min(100%,320px);height:auto;margin:6px auto" fill="none" stroke="#222" stroke-width="1.5"><path d="M${q.G.join(' ')}L${q.N.join(' ')}L${q.D.join(' ')}Z M${q.N.join(' ')}L${q.M.join(' ')} M${q.G.join(' ')}L${q.R.join(' ')}"/>${p24Arc(N,innerLeft,outerLeft)}${p24Arc(M,180+innerLeft,360-right)}${p24Arc(D,180-right,180)}${p24Arc(G,360-right-top,360-right)}<text x="${q.G[0]-12}" y="${q.G[1]-9}" fill="#222" font-size="12">ㄱ</text><text x="${q.N[0]-15}" y="${q.N[1]+16}" fill="#222" font-size="12">ㄴ</text><text x="${q.D[0]+3}" y="${q.D[1]+15}" fill="#222" font-size="12">ㄷ</text><text x="${q.R[0]-2}" y="${q.R[1]+17}" fill="#222" font-size="12">ㄹ</text><text x="${q.M[0]+6}" y="${q.M[1]-4}" fill="#222" font-size="12">ㅁ</text><text x="${q.N[0]+20}" y="${q.N[1]-31}" fill="#222" font-size="12">${left}°</text><text x="${q.M[0]+14}" y="${q.M[1]+2}" fill="#222" font-size="12">${outer}°</text><text x="${q.D[0]-35}" y="${q.D[1]-11}" fill="#222" font-size="12">${right}°</text><text x="${q.G[0]+18}" y="${q.G[1]+33}" fill="#222" font-size="12">${top}°</text></svg></div>`;
+  }
+  function p24NestedTriangles({ outer = 80, inner = 95 } = {}) {
+    const half = 125, h1 = half / Math.tan(outer * Math.PI / 360), h2 = half / Math.tan(inner * Math.PI / 360), base = 195;
+    const yOuter = base - h1, yInner = base - h2;
+    return `<div data-four-up-balanced><svg viewBox="0 0 310 220" role="img" aria-label="같은 밑변을 가진 큰 삼각형과 안쪽 삼각형, 꼭짓각은 각각 ${outer}도와 ${inner}도" style="display:block;width:min(100%,310px);height:auto;margin:6px auto" fill="none" stroke="#222" stroke-width="1.5"><path d="M30 ${base}L155 ${yOuter}L280 ${base}Z M30 ${base}L155 ${yInner}L280 ${base}"/>${p24Arc([155,h1],180+(180-outer)/2,360-(180-outer)/2,10,0,base)}${p24Arc([155,h2],180+(180-inner)/2,360-(180-inner)/2,10,0,base)}${p24Arc([30,0],(180-inner)/2,(180-outer)/2,14,0,base)}${p24Arc([280,0],180-(180-outer)/2,180-(180-inner)/2,14,0,base)}<text x="146" y="${yOuter-7}" fill="#222" font-size="12">${outer}°</text><text x="146" y="${yInner+22}" fill="#222" font-size="12">${inner}°</text><text x="10" y="${base-14}" fill="#222" font-size="13">㉠</text><text x="284" y="${base-14}" fill="#222" font-size="13">㉡</text></svg></div>`;
+  }
+  function p24AngleBisectors({ apex = 90 } = {}) {
+    const halfBase = 112, height = halfBase / Math.tan(apex * Math.PI / 360), base = 214;
+    const side = Math.hypot(halfBase, height), radius = halfBase * height / (halfBase + side), rY = base - radius;
+    const top = base - height;
+    return `<div data-four-up-balanced><svg viewBox="0 0 300 245" role="img" aria-label="꼭짓각 ${apex}도인 삼각형의 밑각 두 개를 각각 이등분한 선분이 안쪽 점 ㄹ에서 만나는 그림" style="display:block;width:min(100%,300px);height:auto;margin:6px auto" fill="none" stroke="#222" stroke-width="1.5"><path d="M38 ${base}L150 ${top}L262 ${base}Z M38 ${base}L150 ${rY}L262 ${base}"/>${p24Arc([150,height],180+apex/2,360-apex/2,14,0,base)}${p24Arc([150,radius],180+Math.atan2(radius,halfBase)*180/Math.PI,360-Math.atan2(radius,halfBase)*180/Math.PI,18,0,base)}<text x="143" y="${top-8}" fill="#222" font-size="12">ㄱ</text><text x="22" y="${base+15}" fill="#222" font-size="12">ㄴ</text><text x="265" y="${base+15}" fill="#222" font-size="12">ㄷ</text><text x="157" y="${rY+32}" fill="#222" font-size="12">ㄹ</text>${apex === 90 ? `<path d="M143 ${top+10}L153 ${top+6}L157 ${top+16}L147 ${top+20}Z"/>` : `<text x="153" y="${top+25}" fill="#222" font-size="11">${apex}°</text>`}</svg></div>`;
+  }
   function ilpumMissionProtractor() {
     const cx=170,cy=146,r=112;
     const ticks=Array.from({length:19},(_,i)=>{const a=i*10*Math.PI/180,x1=cx+r*Math.cos(a),y1=cy-r*Math.sin(a),x2=cx+(r-(i%3===0?12:6))*Math.cos(a),y2=cy-(r-(i%3===0?12:6))*Math.sin(a);return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="#222" stroke-width=".8"/>`}).join("");
@@ -33,6 +76,44 @@
 
   function ilpumMissionEightAngles() {
     return `<div data-four-up-balanced><svg viewBox="0 0 440 300" role="img" aria-label="둥근 사각형 안에 세 선이 한 점에서 만나고, 두 선분이 다른 세 교점에서 만나는 그림" style="display:block;width:min(100%,420px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round"><rect x="10" y="10" width="420" height="280" rx="42"/><path d="M90 48L400 237.647 M150 20L235 292 M215 20L95 260 M30 130L200.711 182.275 M45 270L400 70"/></svg></div>`;
+  }
+
+  function p23Point(cx, cy, radius, degrees) {
+    const rad = degrees * Math.PI / 180;
+    return [cx + radius * Math.cos(rad), cy - radius * Math.sin(rad)];
+  }
+  function p23Line(cx, cy, radius, degrees) {
+    const a = p23Point(cx, cy, radius, degrees), b = p23Point(cx, cy, radius, degrees + 180);
+    return `M${a[0].toFixed(2)} ${a[1].toFixed(2)}L${b[0].toFixed(2)} ${b[1].toFixed(2)}`;
+  }
+  function p23Ray(cx, cy, radius, degrees) {
+    const p = p23Point(cx, cy, radius, degrees);
+    return `M${cx} ${cy}L${p[0].toFixed(2)} ${p[1].toFixed(2)}`;
+  }
+  function p23AngleMark(cx, cy, radius, from, to, label, tx, ty) {
+    const a = p23Point(cx, cy, radius, from), b = p23Point(cx, cy, radius, to);
+    const signedDelta = ((to - from + 540) % 360) - 180;
+    const sweep = signedDelta > 0 ? 0 : 1;
+    return `<path d="M${a[0].toFixed(2)} ${a[1].toFixed(2)}A${radius} ${radius} 0 0 ${sweep} ${b[0].toFixed(2)} ${b[1].toFixed(2)}"/><text x="${tx}" y="${ty}" text-anchor="middle" font-size="13" fill="#222">${label}</text>`;
+  }
+  function ilpumP23Mission1(given = 115) {
+    const cx=180,cy=105, upper=180-given, lower=upper+180, target=lower-270;
+    return `<div data-four-up-balanced><svg viewBox="0 0 360 235" role="img" aria-label="수평선과 비스듬한 직선, 수평선에 수직인 아래쪽 반직선이 만나는 그림"><g fill="none" stroke="#222" stroke-width="1.6" stroke-linecap="round"><path d="M35 ${cy}H325"/><path d="${p23Line(cx,cy,96,upper)}"/><path d="${p23Ray(cx,cy,100,270)}"/><path d="M${cx} ${cy}h16v16h-16" stroke-width="1.1"/>${p23AngleMark(cx,cy,27,180,upper,`${given}°`,cx-42,cy-42)}${p23AngleMark(cx,cy,23,lower,270,"㉠",cx+37,cy+47)}<circle cx="${cx}" cy="${cy}" r="2.5" fill="#222"/></g></svg></div>`;
+  }
+  function ilpumP23Mission3(left = 30, right = 40) {
+    const northwest=180-left, northeast=90-right, cx=190, cy=135, radius=100;
+    const reflexStart=p23Point(cx,cy,42,northeast), reflexEnd=p23Point(cx,cy,42,180);
+    return `<div data-four-up-balanced><svg viewBox="0 0 380 220" role="img" aria-label="수평선과 수직선, 왼쪽 수평선과 ${left}도인 사선, 수직선과 ${right}도인 오른쪽 사선. 표시된 세 각 중 하나는 큰 쪽 각"><g fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round"><path d="M25 ${cy}H355"/><path d="${p23Ray(cx,cy,radius,90)}"/><path d="${p23Ray(cx,cy,radius,northwest)}"/><path d="${p23Ray(cx,cy,radius,northeast)}"/><path d="M${cx} ${cy}h15v15h-15" stroke-width="1.1"/><circle cx="${cx}" cy="${cy}" r="2.5" fill="#222"/>${p23AngleMark(cx,cy,28,180,northwest,`${left}°`,cx-51,cy-24)}${p23AngleMark(cx,cy,28,90,northeast,`${right}°`,cx+34,cy-48)}${p23AngleMark(cx,cy,39,northwest,northeast,"㉠",cx-5,cy-63)}${p23AngleMark(cx,cy,51,northwest,0,"㉡",cx+60,cy-40)}<path d="M${reflexStart[0].toFixed(1)} ${reflexStart[1].toFixed(1)}A42 42 0 1 1 ${reflexEnd[0].toFixed(1)} ${reflexEnd[1].toFixed(1)}"/><text x="${cx+13}" y="${cy+54}" font-size="13" fill="#222">㉢</text></g></svg></div>`;
+  }
+  function ilpumP23Mission5(left = 70, right = 26, ratio = 3) {
+    const x=(180-left-right)/(ratio+1), northwest=180-left, vertical=northwest-x, northeast=vertical-ratio*x;
+    const cx=190,cy=135, ray=(angle,label)=>{const p=p23Point(cx,cy,100,angle),t=p23Point(cx,cy,118,angle);return `<path d="M${cx} ${cy}L${p[0].toFixed(1)} ${p[1].toFixed(1)}"/><text x="${t[0].toFixed(1)}" y="${t[1].toFixed(1)}" text-anchor="middle" font-size="12" fill="#222">${label}</text>`;};
+    return `<div data-four-up-balanced><svg viewBox="0 0 380 220" role="img" aria-label="평각에서 왼쪽 70도, 왼쪽 위의 각, 그 세 배인 위쪽 오른쪽 각, 오른쪽 26도를 이루는 그림"><g fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round"><path d="M25 ${cy}H355"/>${ray(northwest,"ㄱ")}${ray(vertical,"ㄴ")}${ray(northeast,"ㄷ")}<circle cx="${cx}" cy="${cy}" r="2.5" fill="#222"/>${p23AngleMark(cx,cy,30,180,northwest,`${left}°`,cx-50,cy-26)}${p23AngleMark(cx,cy,25,northwest,vertical,"x",cx-15,cy-53)}${p23AngleMark(cx,cy,26,vertical,northeast,`${ratio}x`,cx+21,cy-54)}${p23AngleMark(cx,cy,32,northeast,0,`${right}°`,cx+57,cy-23)}</g><text x="${cx+6}" y="${cy+18}" font-size="12" fill="#222">ㄹ</text></svg></div>`;
+  }
+  function ilpumP23Mission7(firstRatio = 3, lastRatio = 4) {
+    const y=90/(lastRatio-1), x=(90-y)/(firstRatio+1), n=180-firstRatio*x, d=n-x;
+    const cx=190,cy=150, ray=(angle,label)=>{const p=p23Point(cx,cy,100,angle);return `<path d="M${cx} ${cy}L${p[0].toFixed(1)} ${p[1].toFixed(1)}"/><text x="${p23Point(cx,cy,115,angle)[0].toFixed(1)}" y="${p23Point(cx,cy,115,angle)[1].toFixed(1)}" text-anchor="middle" font-size="12" fill="#222">${label}</text>`;};
+    return `<div data-four-up-balanced><svg viewBox="0 0 380 215" role="img" aria-label="평각을 두 사선과 위쪽 수직 반직선이 나누며, 수직 반직선과 오른쪽 수평선은 직각인 그림"><g fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round">${ray(180,"ㄱ")}${ray(n,"ㄴ")}${ray(d,"ㄷ")}${ray(90,"ㄹ")}${ray(0,"ㅁ")}<path d="M${cx} ${cy}h15v15h-15" stroke-width="1.1"/>${p23AngleMark(cx,cy,32,180,n,`${firstRatio}x`,cx-57,cy-25)}${p23AngleMark(cx,cy,25,n,d,"x",cx-24,cy-54)}${p23AngleMark(cx,cy,25,d,90,"y",cx+18,cy-49)}${p23AngleMark(cx,cy,37,d,0,`${lastRatio}y`,cx+63,cy-24)}<circle cx="${cx}" cy="${cy}" r="2.5" fill="#222"/></g><text x="${cx+4}" y="${cy+19}" font-size="12" fill="#222">ㅂ</text></svg></div>`;
   }
   function ilpumMissionTriangleAngles() {
     return `<div data-four-up-balanced><svg viewBox="0 0 210 185" role="img" aria-label="삼각형 안의 세 바깥 꼭짓점에서 내부 두 점으로 이어진 선분과 교차점" style="display:block;width:min(100%,220px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"><path d="M86 12L20 166L190 166Z M86 12L86 80L20 166 M86 80L190 166 M86 12L119 92 M20 166L119 92 M119 92L190 166"/><text x="86" y="7" text-anchor="middle" font-size="11" fill="#222">ㄱ</text><text x="12" y="174" font-size="11" fill="#222">ㄴ</text><text x="194" y="170" font-size="11" fill="#222">ㄷ</text></svg></div>`;
@@ -1113,6 +1194,68 @@
       "다음 그림은 직선을 크기가 같은 5개의 각으로 나눈 것입니다. 이 그림에서 찾을 수 있는 크고 작은 예각과 둔각의 개수는 각각 몇 개입니까?"+angleFan([180,144,108,72,36,0],["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ","ㅂ"]),
       "예각 9개, 둔각 3개","평각 180°를 다섯 등분하면 한 칸은 36°입니다. 예각은 한 칸 또는 두 칸인 9개(5+4)이고, 둔각은 세 칸 또는 네 칸인 3개(2+1)입니다."]
   ];
+
+  examples.push(
+    [2,23,"Mission 1",0,"직선과 수직선을 이용한 각의 크기",
+      "다음 그림에서 각 ㉠의 크기를 구하여라."+ilpumP23Mission1(),
+      "25°","오른쪽 수평선과 아래쪽 수직 반직선이 이루는 각은 90°입니다. 오른쪽 수평선에서 비스듬한 직선까지의 각은 맞꼭지각으로 115°이므로, ㉠=115°−90°=25°입니다.",{similarVariants:[
+        {prompt:"다음 그림에서 각 ㉠의 크기를 구하세요."+ilpumP23Mission1(102),answer:"12°",solution:"수평선과 수직 반직선이 만드는 각은 90°입니다. 주어진 둔각 102°에서 직각을 빼면 102°−90°=12°입니다."},
+        {prompt:"다음 그림에서 각 ㉠의 크기를 구하세요."+ilpumP23Mission1(118),answer:"28°",solution:"주어진 둔각 118°와 직각 90°의 차가 ㉠입니다. 118°−90°=28°입니다."},
+        {prompt:"다음 그림에서 각 ㉠의 크기를 구하세요."+ilpumP23Mission1(137),answer:"47°",solution:"주어진 둔각 137°와 직각 90°의 차가 ㉠입니다. 137°−90°=47°입니다."}
+      ]}],
+    [2,23,"Mission 3",24,"수직선과 평각을 이용해 표시된 각 구하기",
+      "다음 그림에서 표시된 각 ㉠, 각 ㉡, 각 ㉢(큰 쪽)의 크기를 각각 구하여라."+ilpumP23Mission3(),
+      "㉠ 100°, ㉡ 150°, ㉢ 230°","수직선과 수평선이 이루는 각은 90°입니다. 왼쪽 사선과 수평선 사이가 30°이므로 왼쪽 사선과 수직선 사이의 각은 90°−30°=60°입니다. 오른쪽 사선과 수직선 사이의 각은 40°입니다. 따라서 ㉠=60°+40°=100°, ㉡=60°+90°=150°입니다. ㉢은 오른쪽 사선과 왼쪽 수평선 사이의 큰 쪽 각이므로 360°−(40°+90°+30°)=230°입니다.",{similarVariants:[
+        {prompt:"그림에서 표시된 각 ㉠, 각 ㉡, 각 ㉢(큰 쪽)의 크기를 각각 구하세요."+ilpumP23Mission3(25,35),answer:"㉠ 100°, ㉡ 155°, ㉢ 235°",solution:"수직선과 수평선 사이의 각은 90°입니다. 왼쪽 사선과 수직선 사이의 각은 90°−25°=65°입니다. 따라서 ㉠=65°+35°=100°, ㉡=65°+90°=155°입니다. ㉢은 오른쪽 사선과 왼쪽 수평선 사이의 큰 쪽 각이므로 360°−(90°+35°)=235°입니다."},
+        {prompt:"그림에서 표시된 각 ㉠, 각 ㉡, 각 ㉢(큰 쪽)의 크기를 각각 구하세요."+ilpumP23Mission3(35,45),answer:"㉠ 100°, ㉡ 145°, ㉢ 225°",solution:"수직선과 수평선 사이의 각은 90°입니다. 왼쪽 사선과 수직선 사이의 각은 90°−35°=55°입니다. 따라서 ㉠=55°+45°=100°, ㉡=55°+90°=145°입니다. ㉢은 오른쪽 사선과 왼쪽 수평선 사이의 큰 쪽 각이므로 360°−(90°+45°)=225°입니다."},
+        {prompt:"그림에서 표시된 각 ㉠, 각 ㉡, 각 ㉢(큰 쪽)의 크기를 각각 구하세요."+ilpumP23Mission3(40,50),answer:"㉠ 100°, ㉡ 140°, ㉢ 220°",solution:"수직선과 수평선 사이의 각은 90°입니다. 왼쪽 사선과 수직선 사이의 각은 90°−40°=50°입니다. 따라서 ㉠=50°+50°=100°, ㉡=50°+90°=140°입니다. ㉢은 오른쪽 사선과 왼쪽 수평선 사이의 큰 쪽 각이므로 360°−(90°+50°)=220°입니다."}
+      ]}],
+    [2,23,"Mission 5",24,"평각과 각의 배수 조건으로 미지각 구하기",
+      "다음 그림에서 각 ㄴㄹㄷ의 크기는 각 ㄱㄹㄴ의 크기의 3배이다. 각 ㄱㄹㄴ의 크기를 구하여라."+ilpumP23Mission5(),
+      "21°","평각을 이루는 네 각의 합은 180°입니다. 각 ㄱㄹㄴ을 x라 하면 각 ㄴㄹㄷ은 3x이므로 70°+x+3x+26°=180°입니다. 4x=84°에서 x=21°입니다.",{similarVariants:[
+        {prompt:"그림에서 각 ㄴㄹㄷ의 크기는 각 ㄱㄹㄴ의 크기의 3배입니다. 각 ㄱㄹㄴ을 구하세요."+ilpumP23Mission5(75,33,3),answer:"18°",solution:"평각에서 75°+x+3x+33°=180°입니다. 4x=72°이므로 x=18°입니다."},
+        {prompt:"그림에서 각 ㄴㄹㄷ의 크기는 각 ㄱㄹㄴ의 크기의 3배입니다. 각 ㄱㄹㄴ을 구하세요."+ilpumP23Mission5(60,24,3),answer:"24°",solution:"평각에서 60°+x+3x+24°=180°입니다. 4x=96°이므로 x=24°입니다."},
+        {prompt:"그림에서 각 ㄴㄹㄷ의 크기는 각 ㄱㄹㄴ의 크기의 3배입니다. 각 ㄱㄹㄴ을 구하세요."+ilpumP23Mission5(80,40,3),answer:"15°",solution:"평각에서 80°+x+3x+40°=180°입니다. 4x=60°이므로 x=15°입니다."}
+      ]}],
+    [2,23,"Mission 7",0,"각의 배수 조건으로 각의 크기 구하기",
+      "다음 그림에서 각 ㄹㅂㅁ은 직각, 각 ㄱㅂㄴ의 크기는 각 ㄴㅂㄷ 크기의 3배, 각 ㄷㅂㅁ의 크기는 각 ㄷㅂㄹ 크기의 4배일 때, 각 ㄴㅂㄹ의 크기는 몇 도인가?"+ilpumP23Mission7(),
+      "45°","각 ㄷㅂㄹ을 y라 하면 각 ㄷㅂㅁ은 y+90°이면서 4y입니다. 따라서 3y=90°, y=30°입니다. 각 ㄱㅂㄴ을 3x, 각 ㄴㅂㄷ을 x라 하면 직선의 각에서 3x+x+30°+90°=180°이므로 x=15°입니다. 구하는 각 ㄴㅂㄹ은 x+30°=45°입니다.",{similarVariants:[
+        {prompt:"그림에서 각 ㄹㅂㅁ은 직각입니다. 각 ㄱㅂㄴ은 각 ㄴㅂㄷ의 2배, 각 ㄷㅂㅁ은 각 ㄷㅂㄹ의 4배일 때 각 ㄴㅂㄹ을 구하세요."+ilpumP23Mission7(2,4),answer:"50°",solution:"각 ㄷㅂㄹ은 30°입니다. 직선에서 왼쪽 세 부분은 2x+x이고 나머지 부분은 30°+90°이므로 3x+120°=180°, x=20°입니다. 따라서 각 ㄴㅂㄹ=20°+30°=50°입니다."},
+        {prompt:"그림에서 각 ㄹㅂㅁ은 직각입니다. 각 ㄱㅂㄴ은 각 ㄴㅂㄷ의 4배, 각 ㄷㅂㅁ은 각 ㄷㅂㄹ의 4배일 때 각 ㄴㅂㄹ을 구하세요."+ilpumP23Mission7(4,4),answer:"42°",solution:"각 ㄷㅂㄹ은 30°입니다. 직선에서 4x+x+30°+90°=180°이므로 x=12°입니다. 따라서 각 ㄴㅂㄹ=12°+30°=42°입니다."},
+        {prompt:"그림에서 각 ㄹㅂㅁ은 직각입니다. 각 ㄱㅂㄴ은 각 ㄴㅂㄷ의 2배, 각 ㄷㅂㅁ은 각 ㄷㅂㄹ의 3배일 때 각 ㄴㅂㄹ을 구하세요."+ilpumP23Mission7(2,3),answer:"60°",solution:"각 ㄷㅂㄹ은 45°입니다. 직선에서 2x+x+45°+90°=180°이므로 x=15°입니다. 따라서 각 ㄴㅂㄹ=15°+45°=60°입니다."}
+      ]}]
+  );
+
+  examples.push(
+    [2,24,"예제 4-1",0,"삼각형의 내각의 합으로 밑각 구하기",
+      "오른쪽 그림에서 각 ㄱㄹㅁ의 크기를 구하여라."+p24TriangleSum(),
+      "50°","삼각형 ㄱㄹㄷ의 세 내각의 합은 180°입니다. 따라서 각 ㄱㄹㄷ=180°−105°−25°=50°입니다. 점 ㄹ, ㅁ, ㄷ은 한 직선 위에 있고 ㄹㅁ과 ㄹㄷ은 같은 방향의 반직선이므로 각 ㄱㄹㅁ도 50°입니다.",{similarVariants:[
+        {prompt:"오른쪽 그림에서 각 ㄱㄹㅁ의 크기를 구하세요."+p24TriangleSum({apex:100,right:35,inner:55}),answer:"45°",solution:"각 ㄱㄹㄷ=180°−100°−35°=45°입니다. ㄹㅁ과 ㄹㄷ은 같은 방향의 반직선이므로 구하는 각은 45°입니다."},
+        {prompt:"오른쪽 그림에서 각 ㄱㄹㅁ의 크기를 구하세요."+p24TriangleSum({apex:110,right:30,inner:40}),answer:"40°",solution:"각 ㄱㄹㄷ=180°−110°−30°=40°입니다. ㄹㅁ과 ㄹㄷ은 같은 방향의 반직선이므로 각 ㄱㄹㅁ=40°입니다."},
+        {prompt:"오른쪽 그림에서 각 ㄱㄹㅁ의 크기를 구하세요."+p24TriangleSum({apex:95,right:20,inner:55}),answer:"65°",solution:"각 ㄱㄹㄷ=180°−95°−20°=65°입니다. ㄹㅁ과 ㄹㄷ은 같은 방향의 반직선이므로 답은 65°입니다."}
+      ]}],
+    [2,24,"예제 4-2",0,"삼각형 안의 여러 각을 이용해 각 구하기",
+      "삼각형 ㄱㄴㄷ에서 각 ㄴㄱㄹ의 크기를 구하여라."+p24CrossingAngles(),
+      "45°","삼각형 ㄴㅁㄷ에서 각 ㅁㄴㄷ=180°−100°−50°=30°입니다. 큰 삼각형의 각 ㄱㄴㄷ=25°+30°=55°이고 각 ㄱㄷㄴ=50°이므로 각 ㄴㄱㄷ=180°−55°−50°=75°입니다. 주어진 각 ㄹㄱㄷ=30°를 빼면 각 ㄴㄱㄹ=75°−30°=45°입니다.",{similarVariants:[
+        {prompt:"삼각형 ㄱㄴㄷ에서 각 ㄴㄱㄹ의 크기를 구하세요."+p24CrossingAngles({outer:110,left:20,right:45,top:35}),answer:"55°",solution:"삼각형 ㄴㅁㄷ에서 각 ㅁㄴㄷ=180°−110°−45°=25°입니다. 큰 삼각형의 각 ㄱㄴㄷ=20°+25°=45°이므로 각 ㄴㄱㄷ=180°−45°−45°=90°입니다. 각 ㄴㄱㄹ=90°−35°=55°입니다."},
+        {prompt:"삼각형 ㄱㄴㄷ에서 각 ㄴㄱㄹ의 크기를 구하세요."+p24CrossingAngles({outer:105,left:30,right:40,top:25}),answer:"50°",solution:"삼각형 ㄴㅁㄷ에서 각 ㅁㄴㄷ=180°−105°−40°=35°입니다. 큰 삼각형의 각 ㄱㄴㄷ=30°+35°=65°, 따라서 각 ㄴㄱㄷ=180°−65°−40°=75°입니다. 각 ㄴㄱㄹ=75°−25°=50°입니다."},
+        {prompt:"삼각형 ㄱㄴㄷ에서 각 ㄴㄱㄹ의 크기를 구하세요."+p24CrossingAngles({outer:115,left:20,right:40,top:30}),answer:"65°",solution:"삼각형 ㄴㅁㄷ에서 각 ㅁㄴㄷ=180°−115°−40°=25°입니다. 큰 삼각형의 각 ㄱㄴㄷ=20°+25°=45°, 따라서 각 ㄴㄱㄷ=180°−45°−40°=95°입니다. 각 ㄴㄱㄹ=95°−30°=65°입니다."}
+      ]}],
+    [2,24,"예제 4-3",0,"큰 삼각형과 안쪽 삼각형의 밑각 차 구하기",
+      "오른쪽 그림에서 ㉠과 ㉡의 합을 구하여라."+p24NestedTriangles(),
+      "15°","큰 삼각형의 밑각의 합은 180°−80°=100°이고, 안쪽 삼각형의 밑각의 합은 180°−95°=85°입니다. ㉠과 ㉡은 큰 삼각형의 두 밑각에서 안쪽 삼각형의 밑각을 각각 뺀 각이므로 합은 100°−85°=15°입니다.",{similarVariants:[
+        {prompt:"오른쪽 그림에서 ㉠과 ㉡의 합을 구하세요."+p24NestedTriangles({outer:70,inner:110}),answer:"40°",solution:"큰 삼각형 밑각 합은 180°−70°=110°이고 안쪽 삼각형 밑각 합은 180°−110°=70°입니다. 차는 40°입니다."},
+        {prompt:"오른쪽 그림에서 ㉠과 ㉡의 합을 구하세요."+p24NestedTriangles({outer:90,inner:115}),answer:"25°",solution:"두 밑각의 합 차는 (180°−90°)−(180°−115°)=90°−65°=25°입니다."},
+        {prompt:"오른쪽 그림에서 ㉠과 ㉡의 합을 구하세요."+p24NestedTriangles({outer:75,inner:105}),answer:"30°",solution:"큰 삼각형 밑각 합은 105°, 안쪽 삼각형 밑각 합은 75°입니다. ㉠+㉡=105°−75°=30°입니다."}
+      ]}],
+    [2,24,"예제 4-4",0,"각의 이등분선이 만든 삼각형의 꼭짓각",
+      "오른쪽 삼각형에서 각 ㄱㄴㄹ과 각 ㄹㄴㄷ의 크기가 같고, 각 ㄱㄷㄹ과 각 ㄹㄷㄴ의 크기도 같다. 각 ㄴㄹㄷ의 크기를 구하여라."+p24AngleBisectors(),
+      "135°","큰 삼각형의 꼭짓각 ㄱ은 직각이므로 밑각 ㄱㄴㄷ의 합은 90°입니다. ㄴ과 ㄷ에서 그은 선이 각각 밑각을 이등분하므로 삼각형 ㄴㄹㄷ의 두 밑각 합은 90°÷2=45°입니다. 따라서 각 ㄴㄹㄷ=180°−45°=135°입니다.",{similarVariants:[
+        {prompt:"오른쪽 삼각형의 꼭짓각은 70°입니다. 각 ㄱㄴㄹ과 각 ㄹㄴㄷ의 크기가 같고, 각 ㄱㄷㄹ과 각 ㄹㄷㄴ의 크기도 같을 때 각 ㄴㄹㄷ을 구하세요."+p24AngleBisectors({apex:70}),answer:"125°",solution:"큰 삼각형의 두 밑각 합은 180°−70°=110°입니다. 이를 각각 이등분한 두 각의 합은 55°이므로 각 ㄴㄹㄷ=180°−55°=125°입니다."},
+        {prompt:"오른쪽 삼각형의 꼭짓각은 110°입니다. 각 ㄱㄴㄹ과 각 ㄹㄴㄷ의 크기가 같고, 각 ㄱㄷㄹ과 각 ㄹㄷㄴ의 크기도 같을 때 각 ㄴㄹㄷ을 구하세요."+p24AngleBisectors({apex:110}),answer:"145°",solution:"큰 삼각형의 두 밑각 합은 180°−110°=70°입니다. 이등분한 두 각의 합은 35°이므로 각 ㄴㄹㄷ=180°−35°=145°입니다."},
+        {prompt:"오른쪽 삼각형의 꼭짓각은 80°입니다. 각 ㄱㄴㄹ과 각 ㄹㄴㄷ의 크기가 같고, 각 ㄱㄷㄹ과 각 ㄹㄷㄴ의 크기도 같을 때 각 ㄴㄹㄷ을 구하세요."+p24AngleBisectors({apex:80}),answer:"130°",solution:"큰 삼각형의 두 밑각 합은 180°−80°=100°입니다. 이등분한 두 각의 합은 50°이므로 각 ㄴㄹㄷ=180°−50°=130°입니다."}
+      ]}]
+  );
 
   window.HSE_ILPUM_41_ADDITIONAL = examples.map(([unit,page,label,keyPage,name,prompt,answer,solution,details]) =>
     ({unit,page,label,keyPage,name,prompt,answer,solution,...details}));

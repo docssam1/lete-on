@@ -32,45 +32,127 @@ async function audit(browser, width) {
       const sourceLocator = `${type.sourcePrintedPage}:${type.sourceItemLabel}`;
       const extra = window.HSE_ILPUM_41_ADDITIONAL.find(item => `${item.page}:${item.label}` === sourceLocator);
       const solved = window.HSE_ILPUM_41_SOLVED.find(item => `${item.page}:${item.label}` === sourceLocator);
-      const results = [-1, 0, 1].flatMap(difficulty => [0, 1, 2, 3].map(variant => {
+      const results = [-1, 0, 1].flatMap(difficulty => Array.from({ length: type.verifiedVariantCount || 1 }, (_, variant) => {
         const args = [2, difficulty, 123456, variant];
         const target = api.generate(type, ...args);
         if (extra) {
           const publisherVerified = Boolean(extra.keyPage) && !extra.keyDiscrepancy;
           return type.sourceVerified && type.independentAnswerVerified &&
           type.publisherKeyVerified === publisherVerified && target?.verifiedVariantCount === (extra.similarVariants ? extra.similarVariants.length + 1 : 1) &&
-          target.independentAnswerVerified && target.officialAnswerVerified === publisherVerified &&
-          target.publisherAnswerVerified === publisherVerified && Boolean(target.answer && target.prompt && target.solution) &&
+          target.independentAnswerVerified && target.officialAnswerVerified === (publisherVerified && !variant) &&
+          target.publisherAnswerVerified === (publisherVerified && !variant) && Boolean(target.answer && target.prompt && target.solution) &&
           target.answerVisual === extra.answerVisual && type.sourceMeta.matchingPrintedPage === extra.abilityPage;
         }
-        if (solved) return type.sourceVerified && type.independentAnswerVerified && !type.publisherKeyVerified &&
-          target?.verifiedVariantCount === 1 && target.independentAnswerVerified &&
-          !target.publisherAnswerVerified && !target.officialAnswerVerified && target.sourceItemId === type.sourceItemId &&
+        if (solved) {
+          const publisherVerified = Boolean(type.publisherKeyVerified) && !solved.keyDiscrepancy;
+          return type.sourceVerified && type.independentAnswerVerified &&
+          target?.verifiedVariantCount === (solved.similarVariants ? solved.similarVariants.length + 1 : 1) && target.independentAnswerVerified &&
+          target.publisherAnswerVerified === (publisherVerified && !variant) && target.officialAnswerVerified === (publisherVerified && !variant) && target.sourceItemId === type.sourceItemId &&
           Boolean(target.prompt && target.solution) && target.answerVisual === solved.answerVisual;
+        }
         if (practiceItem) return target?.verifiedVariantCount === 1 && target.publisherAnswerVerified &&
           target.answer === practiceItem.answer && target.prompt === practiceItem.prompt && Boolean(target.solution) &&
           target.answerVisual === practiceItem.answerVisual;
+        if (type.reviewLocked) return target === null;
         const source = api.generate(original, ...args);
-        return type.reviewLocked ? target === null : Boolean(target && source &&
+        return Boolean(target && source &&
           target.sourceItemId === type.sourceItemId && target.prompt === source.prompt &&
           target.answer === source.answer && target.solution === source.solution);
       }));
-      return { id: type.id, open: Boolean(api.generatorKey(type)), locked: type.reviewLocked, results,
-        ...(solved || extra || type.id === "4-1i-u2-p21-mission-8" ? { sourceLocator, answer: api.generate(type, 2, 0, 123456, 0)?.answer } : {}),
+      return { id: type.id, sourcePrintedPage: type.sourcePrintedPage, sourceItemLabel: type.sourceItemLabel, answer: api.generate(type, 2, 0, 123456, 0)?.answer, sourcePdfPage: type.sourcePdfPage, sourceVerified: type.sourceVerified, independentAnswerVerified: type.independentAnswerVerified, publisherKeyVerified: type.publisherKeyVerified, sourceMeta: type.sourceMeta, open: Boolean(api.generatorKey(type)), locked: type.reviewLocked, results,
+        ...(solved || extra || type.id === "4-1i-u2-p21-mission-8" || type.id === "4-1i-u2-p23-mission-8" ? { sourceLocator } : {}),
         addition: Boolean(extra)
       };
     }));
   });
-  assert.deepEqual(linked.map(items => [items.length, items.filter(item => item.open).length]), [[152, 152], [75, 75], [34, 34], [15, 15], [13, 13], [43, 43]]);
+  assert.deepEqual(linked.map(items => [items.length, items.filter(item => item.open).length]), [[157, 157], [86, 86], [34, 34], [15, 15], [13, 13], [43, 43]]);
   const allTypes = linked.flat();
   assert.equal(new Set(allTypes.map(type => type.id)).size, allTypes.length);
-  const failedTypes = allTypes.filter(type => !type.open || type.locked || !type.results.every(Boolean))
+  const expectedP23Holds = new Set(["4-1i-u2-p23-mission-3", "4-1i-u2-p23-mission-4", "4-1i-u2-p23-mission-5", "4-1i-u2-p23-mission-6"]);
+  const failedTypes = allTypes.filter(type => (!type.open || type.locked) && !expectedP23Holds.has(type.id) || !type.results.every(Boolean))
     .map(type => ({ id: type.id, open: type.open, locked: type.locked, failedCases: type.results.map((ok, i) => ok ? null : i).filter(i => i !== null) }));
   assert.deepEqual(failedTypes, []);
   const solvedTypes = allTypes.filter(type => type.sourceLocator && !type.addition);
   const additionalTypes = allTypes.filter(type => type.addition);
-  assert.equal(additionalTypes.length, 129);
-  assert.equal(solvedTypes.length, 22);
+  assert.equal(additionalTypes.length, await page.evaluate(() => window.HSE_ILPUM_41_ADDITIONAL.length));
+  assert.equal(solvedTypes.length, await page.evaluate(() => window.HSE_ILPUM_41_SOLVED.length + 2));
+  assert.deepEqual(await page.evaluate(() => {
+    const types = window.HSE_CURRICULUM.semesters.find(item => item.id === "4-1").units
+      .filter(unit => unit.book === "ilpum").flatMap(unit => unit.subunits.flatMap(group => group.types));
+    const locators = new Set(types.map(type => `${type.sourcePrintedPage}:${type.sourceItemLabel}`));
+    return window.HSE_ILPUM_41_SOLVED.filter(item => !locators.has(`${item.page}:${item.label}`)).map(item => `${item.page}:${item.label}`);
+  }), []);
+  const firstPageAnswers = Object.fromEntries(solvedTypes.filter(type => type.sourceLocator?.startsWith("4:")).map(type => [type.sourceLocator, type.answer]));
+  assert.deepEqual(firstPageAnswers, {
+    "4:개념탐구 1": "동생이 28,600원 더 저금했고, 합은 76,000원입니다.",
+    "4:예제 1-1": "가장 큰 수 85,630, 가장 작은 수 30,568",
+    "4:예제 1-2": "1,000배",
+    "4:예제 1-3": "20,800원",
+    "4:예제 1-4": "90개"
+  });
+  const firstPageTypes = allTypes.filter(type => type.sourcePrintedPage === 4);
+  assert.equal(firstPageTypes.length, 5);
+  assert(firstPageTypes.every(type => type.sourceVerified && type.independentAnswerVerified && !type.publisherKeyVerified));
+  assert(firstPageTypes.every(type => type.sourcePdfPage === null && type.sourceMeta.sourceEvidence === "user-provided-photo"));
+  const firstPageVariantAnswers = await page.evaluate(() => {
+    const types = window.HSE_CURRICULUM.semesters.find(item => item.id === "4-1").units
+      .filter(unit => unit.book === "ilpum").flatMap(unit => unit.subunits.flatMap(group => group.types))
+      .filter(type => type.sourcePrintedPage === 4);
+    return Object.fromEntries(types.map(type => [type.sourceItemLabel, [0, 1, 2, 3].map(index => {
+      const item = window.HSE_GENERATORS.generate(type, 2, 0, 123456, index);
+      return { answer: item?.answer, sourceExact: item?.sourceExact, independent: item?.independentAnswerVerified, publisher: item?.publisherAnswerVerified };
+    })]));
+  });
+  assert.deepEqual(firstPageVariantAnswers, {
+    "개념탐구 1": [
+      { answer: "동생이 28,600원 더 저금했고, 합은 76,000원입니다.", sourceExact: true, independent: true, publisher: false },
+      { answer: "동생이 23,000원 더 저금했고, 합은 74,000원입니다.", sourceExact: false, independent: true, publisher: false },
+      { answer: "동생이 19,000원 더 저금했고, 합은 74,400원입니다.", sourceExact: false, independent: true, publisher: false },
+      { answer: "동생이 23,200원 더 저금했고, 합은 82,000원입니다.", sourceExact: false, independent: true, publisher: false }
+    ],
+    "예제 1-1": [
+      { answer: "가장 큰 수 85,630, 가장 작은 수 30,568", sourceExact: true, independent: true, publisher: false },
+      { answer: "가장 큰 수 97,420, 가장 작은 수 27,049", sourceExact: false, independent: true, publisher: false },
+      { answer: "가장 큰 수 84,610, 가장 작은 수 14,068", sourceExact: false, independent: true, publisher: false },
+      { answer: "가장 큰 수 96,520, 가장 작은 수 26,059", sourceExact: false, independent: true, publisher: false }
+    ],
+    "예제 1-2": [
+      { answer: "1,000배", sourceExact: true, independent: true, publisher: false },
+      { answer: "100배", sourceExact: false, independent: true, publisher: false },
+      { answer: "100배", sourceExact: false, independent: true, publisher: false },
+      { answer: "10배", sourceExact: false, independent: true, publisher: false }
+    ],
+    "예제 1-3": [
+      { answer: "20,800원", sourceExact: true, independent: true, publisher: false },
+      { answer: "26,500원", sourceExact: false, independent: true, publisher: false },
+      { answer: "41,300원", sourceExact: false, independent: true, publisher: false },
+      { answer: "24,500원", sourceExact: false, independent: true, publisher: false }
+    ],
+    "예제 1-4": [
+      { answer: "90개", sourceExact: true, independent: true, publisher: false },
+      { answer: "90개", sourceExact: false, independent: true, publisher: false },
+      { answer: "90개", sourceExact: false, independent: true, publisher: false },
+      { answer: "90개", sourceExact: false, independent: true, publisher: false }
+    ]
+  });
+  const triangleSum = allTypes.find(type => type.sourceLocator === "24:개념탐구 4");
+  assert.equal(triangleSum?.answer, "①, ②, ③ 모두 같습니다.");
+  assert(triangleSum?.sourceVerified && triangleSum.independentAnswerVerified && !triangleSum.publisherKeyVerified);
+  assert.equal(triangleSum?.sourcePdfPage, 22);
+  assert.equal(triangleSum?.sourceMeta.sourceEvidence, "source-pdf");
+  const firstMissionAnswers = Object.fromEntries(additionalTypes
+    .filter(type => type.sourceLocator && /^5:Mission [1-8]$/u.test(type.sourceLocator))
+    .map(type => [type.sourceLocator, type.answer]));
+  assert.deepEqual(firstMissionAnswers, {
+    "5:Mission 1": "35147",
+    "5:Mission 2": "73",
+    "5:Mission 3": "29800원",
+    "5:Mission 4": "10원짜리 9000개, 100원짜리 900개, 1000원짜리 90장, 10000원짜리 9장",
+    "5:Mission 5": "100배",
+    "5:Mission 6": "50개",
+    "5:Mission 7": "어머니의 돈이 26900원 더 많습니다.",
+    "5:Mission 8": "78542"
+  });
   const expectedPath = process.env.HSE_ILPUM_INDEPENDENT_ANSWERS;
   if (expectedPath) {
     const actual = Object.fromEntries(solvedTypes.map(type => [type.sourceLocator, type.answer]));
@@ -101,6 +183,96 @@ async function audit(browser, width) {
     .map(type => [type.sourceLocator, type.answer]));
   assert.deepEqual(page22ExampleAnswers, { "22:예제 3-1": "35°", "22:예제 3-4": "52°" });
 
+  const page24ExampleAnswers = Object.fromEntries(allTypes
+    .filter(type => type.sourcePrintedPage === 24 && /^예제 4-[1-4]$/u.test(type.sourceItemLabel))
+    .map(type => [type.sourceItemLabel, type.answer]));
+  assert.deepEqual(page24ExampleAnswers, {
+    "예제 4-1": "50°",
+    "예제 4-2": "45°",
+    "예제 4-3": "15°",
+    "예제 4-4": "135°"
+  });
+  const page24Examples = allTypes.filter(type => type.sourcePrintedPage === 24 && /^예제 4-[1-4]$/u.test(type.sourceItemLabel));
+  assert.equal(page24Examples.length, 4);
+  assert(page24Examples.every(type => type.sourceVerified && type.independentAnswerVerified && !type.publisherKeyVerified));
+  assert(page24Examples.every(type => type.sourcePdfPage === 22 && type.sourceMeta.sourceEvidence === "source-pdf" && !type.reviewLocked));
+  assert(page24Examples.every(type => type.results.length === 12 && type.results.every(Boolean)));
+  const page24VariantAnswers = await page.evaluate(() => {
+    const unit = window.HSE_CURRICULUM.semesters.find(item => item.id === "4-1").units.find(item => item.id === "4-1i-u2");
+    const types = unit.subunits.flatMap(group => group.types).filter(type => type.sourcePrintedPage === 24 && /^예제 4-[1-4]$/u.test(type.sourceItemLabel));
+    return Object.fromEntries(types.map(type => [type.sourceItemLabel, [0,1,2,3].map(index =>
+      window.HSE_GENERATORS.generate(type, 2, 0, 123456, index).answer)]));
+  });
+  assert.deepEqual(page24VariantAnswers, {
+    "예제 4-1": ["50°", "45°", "40°", "65°"],
+    "예제 4-2": ["45°", "55°", "50°", "65°"],
+    "예제 4-3": ["15°", "40°", "25°", "30°"],
+    "예제 4-4": ["135°", "125°", "145°", "130°"]
+  });
+
+  const page23MissionAnswers = Object.fromEntries(allTypes
+    .filter(type => type.sourcePrintedPage === 23 && /^Mission (1|2|3|4|5|6|7|8)$/u.test(type.sourceItemLabel))
+    .map(type => [type.sourceItemLabel, type.answer]));
+  assert.deepEqual(page23MissionAnswers, {
+    "Mission 1": "25°",
+    "Mission 2": "50°",
+    "Mission 3": "㉠ 100°, ㉡ 150°, ㉢ 230°",
+    "Mission 4": "45°",
+    "Mission 5": "21°",
+    "Mission 6": "㉮ 50°, ㉯ 28°",
+    "Mission 7": "45°",
+    "Mission 8": "30쌍"
+  });
+  const heldPage23Missions = allTypes.filter(type => type.id.startsWith("4-1i-u2-p23-mission-") && type.locked).map(type => type.sourceItemLabel).sort();
+  assert.deepEqual(heldPage23Missions, []);
+  for (const [id, answer, evidence, solutionPart] of [
+    ["4-1i-u2-p23-mission-4", "45°", "p23-mission-4-key-replacement", "90°−45°=45°"],
+    ["4-1i-u2-p23-mission-6", "㉮ 50°, ㉯ 28°", "p23-mission-6-key-replacement", "180°−78°−52°=50°"]
+  ]) {
+    const type = allTypes.find(item => item.id === id);
+    assert.equal(type?.answer, answer);
+    assert(type?.sourceVerified && type.independentAnswerVerified && type.publisherKeyVerified && !type.locked);
+    assert.equal(type.sourceMeta.sourceEvidence, "answer-key-replacement");
+    assert.equal(type.sourceMeta.keyPdfPage, 24);
+    assert.equal(type.sourcePdfPage, 21);
+    const question = await page.evaluate(typeId => {
+      const type = window.HSE_CURRICULUM.semesters.find(item => item.id === "4-1").units
+        .find(unit => unit.id === "4-1i-u2").subunits.flatMap(group => group.types).find(item => item.id === typeId);
+      return window.HSE_GENERATORS.generate(type, 2, 0, 123456, 0);
+    }, id);
+    assert.equal(question.sourceExact, false);
+    assert.equal(question.sourceStructurePreserved, false);
+    assert.match(question.prompt, new RegExp(evidence));
+    assert(question.solution.includes(solutionPart));
+  }
+  const missionThree = allTypes.find(type => type.id === "4-1i-u2-p23-mission-3");
+  assert.equal(missionThree?.answer, "㉠ 100°, ㉡ 150°, ㉢ 230°");
+  assert(missionThree?.sourceVerified && missionThree.independentAnswerVerified && missionThree.publisherKeyVerified && !missionThree.locked);
+  assert.equal(missionThree?.sourceMeta.keyPdfPage, 24);
+  assert.equal(missionThree?.results.length, 12);
+  assert(missionThree.results.every(Boolean));
+  const missionThreeVariants = await page.evaluate(() => {
+    const type = window.HSE_CURRICULUM.semesters.find(item => item.id === "4-1").units.find(item => item.id === "4-1i-u2").subunits.flatMap(group => group.types).find(item => item.id === "4-1i-u2-p23-mission-3");
+    return [0, 1, 2, 3].map(index => window.HSE_GENERATORS.generate(type, 2, 0, 123456, index).answer);
+  });
+  assert.deepEqual(missionThreeVariants, [
+    "㉠ 100°, ㉡ 150°, ㉢ 230°",
+    "㉠ 100°, ㉡ 155°, ㉢ 235°",
+    "㉠ 100°, ㉡ 145°, ㉢ 225°",
+    "㉠ 100°, ㉡ 140°, ㉢ 220°"
+  ]);
+  const missionFive = allTypes.find(type => type.id === "4-1i-u2-p23-mission-5");
+  assert.equal(missionFive?.answer, "21°");
+  assert(missionFive?.sourceVerified && missionFive.independentAnswerVerified && missionFive.publisherKeyVerified && !missionFive.locked);
+  assert.equal(missionFive?.sourceMeta.keyPdfPage, 24);
+  assert.equal(missionFive?.results.length, 12);
+  assert(missionFive.results.every(Boolean));
+  const missionFiveVariants = await page.evaluate(() => {
+    const type = window.HSE_CURRICULUM.semesters.find(item => item.id === "4-1").units.find(item => item.id === "4-1i-u2").subunits.flatMap(group => group.types).find(item => item.id === "4-1i-u2-p23-mission-5");
+    return [0, 1, 2, 3].map(index => window.HSE_GENERATORS.generate(type, 2, 0, 123456, index).answer);
+  });
+  assert.deepEqual(missionFiveVariants, ["21°", "18°", "24°", "15°"]);
+
   const missionFour = await page.evaluate(() => {
     const unit = window.HSE_CURRICULUM.semesters.find(item => item.id === "4-1").units.find(item => item.id === "4-1i-u6");
     const type = unit.subunits.flatMap(group => group.types).find(item => item.id === "4-1i-u6-p81-mission-4");
@@ -111,14 +283,14 @@ async function audit(browser, width) {
   assert.match(missionFour.prompt, /^네 장의 카드를 모두 한 번씩만 사용하여 만들 수 있는 소수는 몇 개입니까\?<div class="number-cards">/);
   assert.deepEqual(missionFour.solution.match(/\d+\.\d+/g), allowedDecimals);
   assert.equal(missionFour.answer, `${allowedDecimals.length}개`);
-  assert.equal(missionFour.sourceExact, false);
+  assert.equal(missionFour.sourceExact, true);
   assert(missionFour.keyVerified && missionFour.independentAnswerVerified);
 
   const search = page.locator("#typeSearchInput");
   await search.fill("예제 5-1, 미션 1, 미션 6, 미션 8");
   const id = "4-1i-u1-p12-example-5-1";
   const row = page.locator(`[data-preview-type-id="${id}"]`);
-  await row.getByText("일품 12쪽 예제 5-1", { exact: false }).waitFor();
+  await row.getByText("일품 예제 5-1", { exact: false }).waitFor();
   if (width < 700) await row.tap(); else await row.hover();
   const preview = page.locator("#typePreviewPopover");
   await preview.waitFor();
@@ -140,9 +312,15 @@ async function audit(browser, width) {
   await page.locator('#difficultyFilter [data-difficulty="0"]').click();
   await single.uncheck();
   const additions = process.env.HSE_ILPUM_PRINT_ADDITIONAL === "1";
+  const page24Only = process.env.HSE_ILPUM_PRINT_PAGE24 === "1";
+  const replacementOnly = process.env.HSE_ILPUM_PRINT_REPLACEMENTS === "1";
   const sources = additions ? additionalTypes : solvedTypes;
-  const selected = sources.map(type => type.id);
-  if (!additions) selected.push("4-1i-u4-p142-practice-36", "4-1i-u5-p158-practice-40");
+  const selected = page24Only
+    ? allTypes.filter(type => type.sourcePrintedPage === 24 && /^예제 4-[1-4]$/u.test(type.sourceItemLabel)).map(type => type.id)
+    : replacementOnly
+      ? allTypes.filter(type => type.sourcePrintedPage === 23 && /^Mission (4|6)$/u.test(type.sourceItemLabel)).map(type => type.id)
+      : sources.map(type => type.id);
+  if (!additions && !page24Only && !replacementOnly) selected.push("4-1i-u4-p142-practice-36", "4-1i-u5-p158-practice-40");
   const expectedPages = Math.ceil(selected.length / 4);
   let lastUnit;
   for (const id of selected) {
@@ -154,11 +332,25 @@ async function audit(browser, width) {
   await page.locator("#questionCountInput").fill(String(selected.length));
   await page.locator("#generateButton").click();
   await page.locator("#worksheet").waitFor();
+  if (page24Only) assert.equal(await page.locator("#problemView .question-prompt svg").count(), 4);
+  if (replacementOnly) assert.equal(await page.locator("#problemView .question-prompt svg[data-ilpum-figure^='p23-mission-']").count(), 2);
+  if (width < 700) {
+    const dimensions = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+    assert(dimensions.scroll <= dimensions.width, JSON.stringify(dimensions));
+  }
+  if (width === 1280 && process.env.HSE_ILPUM_PAGE24_SCREENSHOT) {
+    await page.screenshot({ path: process.env.HSE_ILPUM_PAGE24_SCREENSHOT, fullPage: true });
+  }
+  if (width === 375 && process.env.HSE_ILPUM_PAGE24_MOBILE_SCREENSHOT) {
+    await page.screenshot({ path: process.env.HSE_ILPUM_PAGE24_MOBILE_SCREENSHOT, fullPage: true });
+  }
   await page.locator("#solutionTab").click();
   assert.equal(await page.locator("#solutionView .solution-item").count(), selected.length);
-  if (additions) assert.equal(await page.locator("#solutionView [data-ilpum-added-figure]").count(), 3);
-  else assert.equal(await page.locator("#solutionView [data-flip-outline]").count(), 2);
-  assert.equal(await page.locator("#solutionView [data-stamp-answer]").count(), additions ? 0 : 1);
+  if (!page24Only && !replacementOnly) {
+    if (additions) assert.equal(await page.locator("#solutionView [data-ilpum-added-figure]").count(), 3);
+    else assert.equal(await page.locator("#solutionView [data-flip-outline]").count(), 2);
+  }
+  if (!page24Only && !replacementOnly) assert.equal(await page.locator("#solutionView [data-stamp-answer]").count(), additions ? 0 : 1);
   assert.equal(await page.locator("#problemView [data-stamp-answer]").count(), 0);
   await page.locator("#problemTab").click();
   await page.locator("#printMenuButton").click();
@@ -192,13 +384,17 @@ async function audit(browser, width) {
     }
     assert(items.every(item => item.promptBottom <= item.answerTop + 1 && item.answerBottom <= item.bottom + 1));
   }
-  if (additions) assert.equal(await page.locator("#problemView svg[data-ilpum-added-figure]").count(), 7);
-  else assert.equal(await page.locator("#problemView svg[data-ilpum-figure]").count(), 7);
-  const graphValues = await page.locator("#problemView svg .ilpum-practice-bar").evaluateAll(
-    bars => bars.map(bar => Number(bar.dataset.value)));
-  assert.deepEqual(graphValues, additions
-    ? [60, 50, 40, 30, 40, 20, 12, 7, 10, 9, 11, 5, 8, 8, 4, 7, 22, 16, 28, 24, 80, 30, 100, 60, 30, 70, 5, 4, 600, 1800, 2000, 1400, 1000, 16, 24, 22, 28]
-    : [10, 11, 9]);
+  if (page24Only) {
+    assert.equal(await page.locator("#problemView .question-prompt svg").count(), 4);
+  } else if (!replacementOnly) {
+    if (additions) assert.equal(await page.locator("#problemView svg[data-ilpum-added-figure]").count(), 7);
+    else assert.equal(await page.locator("#problemView svg[data-ilpum-figure]").count(), 8);
+    const graphValues = await page.locator("#problemView svg .ilpum-practice-bar").evaluateAll(
+      bars => bars.map(bar => Number(bar.dataset.value)));
+    assert.deepEqual(graphValues, additions
+      ? [60, 50, 40, 30, 40, 20, 12, 7, 10, 9, 11, 5, 8, 8, 4, 7, 22, 16, 28, 24, 80, 30, 100, 60, 30, 70, 5, 4, 600, 1800, 2000, 1400, 1000, 16, 24, 22, 28]
+      : [10, 11, 9]);
+  }
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), "ilpum-a4-audit-"));
   const file = path.join(temp, "worksheet.pdf");
   try {
@@ -231,7 +427,7 @@ async function audit(browser, width) {
   const browser = await chromium.launch();
   try {
     for (const width of [1280, 375]) await audit(browser, width);
-    console.log("PASS: all six Ilpum units, all 189 unlocked types, desktop/mobile preview, solutions and four-up A4 sheets");
+    console.log("PASS: all six Ilpum units, desktop/mobile preview, solutions and four-up A4 sheets");
   } finally {
     await browser.close();
   }

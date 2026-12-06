@@ -9,7 +9,7 @@
 .ad-board-paper { position: relative; min-height: 150px; padding: 10px 8px 7px; overflow: hidden; border: 1px solid rgba(91,111,87,.12); background: rgba(255,254,248,.38); }
 .ad-board-ink { display: block; width: 100%; max-width: 100%; overflow: visible; }
 .ad-board-ink .ad-pen-stroke { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ad-pen-write .44s ease-out forwards; }
-.ad-board-ink .ad-hand-text { font-family: "Gaegu", "Comic Sans MS", cursive; opacity: 0; animation: ad-text-reveal .22s ease-out forwards; }
+.ad-board-ink .ad-hand-text { font-family: "Gaegu", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-weight: 400; paint-order: stroke fill; stroke: currentColor; stroke-width: .2px; stroke-linejoin: round; opacity: 0; animation: ad-text-reveal .22s ease-out forwards; }
 .ad-board-caption { position: absolute; right: 10px; bottom: 5px; margin: 0; color: #83897d; font: 14px/1.2 "Gaegu", "Comic Sans MS", cursive; }
 .ad-board-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; }
 .ad-board-count { flex: 1; text-align: center; color: #7d8479; font-size: 11px; font-variant-numeric: tabular-nums; }

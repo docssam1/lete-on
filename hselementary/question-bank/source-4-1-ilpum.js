@@ -17,7 +17,7 @@
   const generatorKey = generators.generatorKey.bind(generators);
   const generate = generators.generate.bind(generators);
 
-  function typeSource(unitId, page, sourceItemLabel, matchingPrintedPage, matchingItemLabel, keyPdfPage, keyBook) {
+  function typeSource(unitId, page, sourceItemLabel, matchingPrintedPage, matchingItemLabel, keyPdfPage, keyBook, sourceNote, sourcePdfPageOverride, sourceEvidence) {
     const [section, numberLabel] = sourceItemLabel.split(" ");
     const sourceSection = sectionNames[section];
     const itemNumber = numberLabel.replace(/번$/u, "");
@@ -30,27 +30,42 @@
       sourceItemLabel,
       sourceSection,
       sourcePrintedPage: page,
-      sourcePdfPage: page - 2,
+      sourcePdfPage: sourcePdfPageOverride === undefined ? page - 2 : sourcePdfPageOverride,
       sourceVerified: true,
       publisherKeyVerified: Boolean(keyPdfPage),
       sourceMeta: {
         ...(matchingPrintedPage ? { matchingPrintedPage, matchingItemLabel } : {}),
         figurePalette: "monochrome",
-        ...(keyPdfPage ? { keyBook, keyPdfPage } : {})
+        ...(keyPdfPage ? { keyBook, keyPdfPage } : {}),
+        ...(sourceNote ? { sourceNote } : {}),
+        ...(sourceEvidence ? { sourceEvidence } : {})
       }
     };
   }
 
-  function buildType(unitId, [page, sourceItemLabel, abilityPage, abilityLabel, keyPdfPage, keyBook = "ilpum", holdReason]) {
-    const original = abilityTypes.get(locator(abilityPage, abilityLabel));
-    if (!original) throw new Error(`일품 4-1의 실력 출처를 찾을 수 없습니다. ${abilityPage}쪽 ${abilityLabel}`);
-    const type = typeSource(unitId, page, sourceItemLabel, abilityPage, original.sourceItemLabel, keyPdfPage, keyBook);
-    type.sourceMeta.matchingTypeId = original.id;
+  function buildType(unitId, [page, sourceItemLabel, abilityPage, abilityLabel, keyPdfPage, keyBook = "ilpum", holdReason, sourcePdfPageOverride, sourceEvidence]) {
+    const original = abilityPage && abilityLabel ? abilityTypes.get(locator(abilityPage, abilityLabel)) : null;
     const sourceLocator = locator(page, sourceItemLabel);
     const independentlySolved = solvedForSource.get(sourceLocator);
+    if (!original && !holdReason && !independentlySolved) throw new Error(`일품 4-1의 실력 출처를 찾을 수 없습니다. ${abilityPage}쪽 ${abilityLabel}`);
+    const type = typeSource(unitId, page, sourceItemLabel, original ? abilityPage : null,
+      original ? original.sourceItemLabel : "", keyPdfPage, keyBook, holdReason, sourcePdfPageOverride, sourceEvidence);
+    if (original) type.sourceMeta.matchingTypeId = original.id;
     if (independentlySolved) return buildFixedType(type, independentlySolved, true);
     const replacement = fixedForSource.get(sourceLocator);
     if (replacement && keyPdfPage) return buildFixedType(type, replacement);
+    if (!original) return {
+      ...type,
+      name: sourceItemLabel,
+      label: sourceItemLabel,
+      difficultyBand: 0,
+      reviewLocked: true,
+      reviewReason: holdReason,
+      generationMode: "review-locked",
+      verifiedVariantCount: 0,
+      answerVisualRequired: false,
+      answerVisualStatus: ""
+    };
     const key = original.sourceVerified && !original.reviewLocked && generatorKey(original);
     if (keyPdfPage && key && !holdReason) linkedTypes.set(type.id, original);
     const ready = linkedTypes.has(type.id);
@@ -98,7 +113,7 @@
     const supplemental = additional.filter(item => item.unit === number)
       .sort((a, b) => a.page - b.page || a.label.localeCompare(b.label, "ko", { numeric: true }))
       .map(item =>
-      buildFixedType(typeSource(id, item.page, item.label, item.abilityPage, item.abilityLabel, item.keyPage, "ilpum"), item, true));
+      buildFixedType(typeSource(id, item.page, item.label, item.abilityPage, item.abilityLabel, item.keyPage, "ilpum", undefined, undefined, "source-pdf"), item, true));
     const allTypes = [
       ...subunitTypes.flatMap(([, types]) => types),
       ...practiceTypes,
@@ -180,10 +195,10 @@
         verifiedVariantCount: item.similarVariants ? item.similarVariants.length + 1 : 1,
         verifiedVariantTarget: item.similarVariants ? item.similarVariants.length + 1 : 1,
         difficulty: "일품 기준",
-        sourceStructurePreserved: true,
-        sourceExact: !variant,
-        publisherAnswerVerified: publisherVerified,
-        officialAnswerVerified: publisherVerified,
+        sourceStructurePreserved: item.sourceStructurePreserved !== false,
+        sourceExact: item.sourceExact === false ? false : !variant,
+        publisherAnswerVerified: publisherVerified && !variant,
+        officialAnswerVerified: publisherVerified && !variant,
         ...(independentlyVerified ? { independentAnswerVerified: true } : {})
       };
     }
