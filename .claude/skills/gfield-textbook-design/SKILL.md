@@ -25,6 +25,7 @@ Claude Design 캔버스 「지필드 교재 디자인 시안」(https://claude.a
 - **인쇄 본문·문항·단원 제목**: 명조 = Noto Serif KR 400/600/700(본명조와 같은 글꼴). `fields-classic/question-bank/assets/fonts/`에 자체 탑재(OFL, `OFL-NotoSerifKR.txt`). 구글 폰트 CDN에 기대지 않는다 — 인쇄 PC·클라우드 환경에서 막힐 수 있다.
 - **표지 제목**: Pretendard 700, 자간 −0.03em, 행간 1.22. (명조 표지는 「촌스럽다」 쪽으로 기운다.)
 - 수식은 그 수식 엔진의 전용 글꼴을 그대로 둔다.
+- **차시 교재(데일리·공부하기·과제·단원 평가) 문제 글도 명조**(2026-11-29): 예전엔 저장소에 없는 `Noto Sans KR` 800으로 찍혀 PC마다 다른 고딕이 굵게 나왔다 → `golden-bell-print-layout.css` 맨 끝 `.tb-session-page .gold-print-source-item>p`. 문제은행 시험지(`print-templates.css .question-prompt`)는 원래 명조였다. 글꼴 이름이 저장소에 실려 있는지(`@font-face`)도 확인한다 — 없으면 인쇄하는 PC의 아무 글꼴로 떨어진다.
 - 확인: 렌더 캡처에서 제목을 확대해 실제로 명조/고딕이 나왔는지 본다. `fc-list`에 한글 명조가 없어 조용히 고딕으로 떨어진 전례가 있다.
 
 ## 3. 색 (토큰으로만)
@@ -155,3 +156,5 @@ Tabler·IBM Carbon 목록 설계를 참고한 3칸: **왼쪽 단원 필터**(과
 - **검수 순서**(매번): ①검수 페이지 「자동 점검」(아래로 넘침·빈 쪽) ②한 회차 안 같은 문제(HTML이 같은 문항) ③영어·중국어로 전 회차를 그려 남은 한글(이름 칸 제외)·수식 오류(`.katex-error`)·「undefined」 — 「tan 90°는 undefined」 같은 진짜 수학 문장은 오류가 아니다 ④문제 수 ≠ 답 수인 회차 — 그래프 그리기 쪽은 답이 그림이라 6개씩 차이 나는 것이 맞다 ⑤`check-c0-cognitive.js`·`check-tex-hygiene.js`·`check-worksheet-series.js`. 앱 파일을 고치면 html의 캐시 꼬리표를 올리고 `node number_magic/scripts/build-offline-list.js`, 엔진·index.html 꼬리표가 바뀌면 `node scripts/build-nm-delivery-runtime.cjs`(`--check`가 CURRENT여야 올린다).
 
 - **태블릿 펜으로 풀기**(2026-11-16, `app/pen-sheet.js`): 학습지 화면에서 펜으로 쓰고 정수 답을 읽어 채점한다. 학습지 모양(칸·네모·답 줄)은 그대로 두고 그 위에 투명 종이를 얹는다 — 칸 배치를 바꾸면 `node number_magic/scripts/check-pen-sheet-browser.js`로 답 네모(`.fbox`)·「답:」 줄·세로셈 답 줄을 여전히 읽는지 본다. 인쇄·PDF에는 펜 글씨가 나오지 않는다. 새 문항 꼴을 만들 때 정답이 정수인데 네모·답 줄이 없으면 문항 칸의 맨 아랫줄을 답으로 읽으므로, 답 자리를 칸 맨 아래에 둔다.
+
+- **수의 마법 종이 교구 양면 인쇄(2026-12-02 원장 지시)**: 자르는 교구는 홀수 쪽 앞면에, 바로 다음 짝수 쪽은 실제 백지로 둔다. 쪽번호·머리말·워터마크·빈 쪽 안내도 찍지 않는다. 백지는 물리적 총쪽수와 목차 범위에 포함하며, 검사에서는 `data-intentional-blank="cutout-reverse"`만 예외로 인정한다. 두 쪽 모아 인쇄하면 앞뒷면이 같은 종이 면에 놓이므로 교구 포함 학습지는 한 장에 한 쪽으로 출력한다. 본문은 로컬 Noto Serif KR, 표지·메타정보·교구 표지는 Pretendard, 수식은 KaTeX를 유지한다.

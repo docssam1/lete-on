@@ -9,9 +9,15 @@
   let locale = supported.includes(params.get("locale")) ? params.get("locale") : supported.includes(saved) ? saved : "ko";
   const dictionary = {
     "내 공부": ["My study", "我的学习"],
+    "보딩 로드맵": ["Boarding roadmap", "寄宿学校学习路线"],
     "교과": ["School maths", "校内数学"],
     "경시": ["Competitions", "数学竞赛"],
     "교과와 경시, 내가 고른 순서대로 공부해요.": ["Study school maths and competitions in your chosen order.", "按自己安排的顺序学习校内数学和竞赛数学。"],
+    "교과 단원과 경시 기출을 담고, 공부할 순서를 정하세요.": ["Choose units and past papers, then put them in the order you want to study.", "选好单元和竞赛真题，再安排学习顺序。"],
+    "공부할 자료": ["Study materials", "学习资料"],
+    "이전 연도": ["Earlier years", "更早年份"],
+    "회차 목록": ["Paper archive", "历年试卷"],
+    "과목별 교재": ["Course books", "分科教材"],
     "공부 담기": ["Add study", "添加学习内容"],
     "열어 본 공부": ["Recently opened", "最近打开"],
     "목록과 순서는 이 브라우저에 저장돼요.": ["Your list and order are saved in this browser.", "学习清单和顺序保存在当前浏览器中。"],
@@ -132,7 +138,8 @@
     document.title = locale === "ko" ? "보딩스쿨 수학 성장 지도 | G·MAP" : locale === "en" ? "My study | G·MAP Boarding Maths" : "我的学习 | G·MAP 寄宿学校数学";
     nodes.forEach(function (entry) { entry[0].textContent = text(entry[1]); });
     document.querySelector(".boarding-header nav").setAttribute("aria-label", text("주요 탐색"));
-    document.querySelector(".boarding-header .brand").setAttribute("aria-label", text("내 공부 홈"));
+    const home = locale === "ko" ? "./index.html" : "./international.html?locale=" + locale;
+    document.querySelectorAll(".boarding-header .entry-brand, [data-study-site-home]").forEach(link => { link.href = home; });
     document.getElementById("study-language-label").textContent = text("언어");
     document.getElementById("study-locale").value = locale;
   }

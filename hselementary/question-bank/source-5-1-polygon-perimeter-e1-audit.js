@@ -93,7 +93,8 @@ const verifySvg = svg => {
     const actualLength = Math.hypot(points[segment.b][0] - points[segment.a][0], points[segment.b][1] - points[segment.a][1]);
     check(near(actualLength, segment.length, 2e-3), `SVG ${index}번 선분 길이가 좌표 길이와 다릅니다.`);
   });
-  const labels = [...svg.body.matchAll(/<text([^>]*)>([^<]*)<\/text>/g)].map(match => ({ markup: match[1], text: match[2] }));
+  // 2026-11-30: 원본처럼 꼭짓점 이름(ㄱ, ㄴ, …)을 붙인 그림이 있어, 길이 라벨이 아닌 꼭짓점 이름(perimeter-e1-vertex)은 대상 검사에서 뺀다.
+  const labels = [...svg.body.matchAll(/<text([^>]*)>([^<]*)<\/text>/g)].map(match => ({ markup: match[1], text: match[2] })).filter(label => !/perimeter-e1-vertex/.test(label.markup));
   labels.forEach(label => {
     const segmentIndex = attr(label.markup, "data-label-segment");
     const cell = attr(label.markup, "data-label-cell");
@@ -140,16 +141,39 @@ const verifySpecialGeometry = (variant, models, evidence) => {
     const normalized = rectangles => rectangles.map(normalizedSides).sort().join(";");
     const firstPieceKinds = new Set(smallRectangles[0].map(normalizedSides));
     check(firstPieceKinds.size === 1 && normalized(smallRectangles[0]) === normalized(smallRectangles[1]), "①·②의 작은 직사각형 네 개가 서로 합동이 아닙니다.");
-    check(Number([...firstPieceKinds][0].split("x")[0]) === 6, "작은 직사각형의 짧은 변이 큰 직사각형의 가로와 세로의 차 6cm가 아닙니다.");
+    // 2026-11-28 책 대조: 원문 ①은 오른쪽 열과 아랫부분이 이어진 ㄱ자 색칠이라 둘레 차가 2×(가로-세로)=12로 조건만으로 정해집니다.
+    // 예전 그림(① 띠 모양)은 짧은 변이 6일 때만 12가 되어 이 검사가 짧은 변 6을 고정했으나, 이제는 ㄱ자 구조와 가로-세로=6을 확인합니다.
+    const [, outerWidth, outerHeight] = evidence.values;
+    check(outerWidth - outerHeight === 6, "큰 직사각형의 가로와 세로의 차가 6cm가 아닙니다.");
+    const firstColored = (attr(models[0].open, "data-colored-rects") || "").split(";").map(rectangle => rectangle.split(",").map(Number));
+    check(firstColored.some(([x, y, w, h]) => y === 0 && h === outerHeight && x + w === outerWidth && w > 0) && firstColored.some(([x, y, w, h]) => x === 0 && y + h === outerHeight && w > 0 && h > 0), "①의 색칠이 원문처럼 오른쪽 열과 아랫부분이 이어진 ㄱ자가 아닙니다.");
+    check(rectangleUnionPerimeter(firstColored) === 2 * (outerWidth + outerHeight), "①의 ㄱ자 색칠 둘레가 큰 직사각형 둘레와 다릅니다.");
     const colored = models.map(model => (attr(model.open, "data-colored-rects") || "").split(";").map(rectangle => rectangle.split(",").map(Number)));
     check(Math.abs(rectangleUnionPerimeter(colored[0]) - rectangleUnionPerimeter(colored[1])) === 12, "①·②의 실제 색칠 경계 둘레 차가 12cm가 아닙니다.");
   }
   if (variant === 1) {
     const model = models[0];
     check(model.segments.length === 12, "예제 1-1의 폐곡선은 12개 선분이어야 합니다.");
-    check(near(model.segments[11].length, 14), "예제 1-1의 12번째 닫는 선분이 14m가 아닙니다.");
+    // 2026-11-28 책 대조: 원문 그림 배치(아래 42m·오른쪽 24m·왼쪽 18m, 숨은 변은 왼쪽 윗변과 오른쪽 홈 오른쪽 벽)로 다시 그렸습니다.
+    const hidden = (attr(model.open, "data-hidden-segments") || "").split(";").map(Number);
+    check(hidden.length === 2 && hidden.join(";") === "3;10", "예제 1-1의 숨은 두 변 위치가 원문 배치와 다릅니다.");
     check(model.labels.filter(label => attr(label.markup, "data-label-segment") !== undefined).length === 10, "예제 1-1에는 알려진 길이 10개만 표시해야 합니다.");
-    check(!model.labels.some(label => ["9", "10"].includes(attr(label.markup, "data-label-segment"))), "예제 1-1의 숨은 11m·12m 선분이 표시되었습니다.");
+    check(!model.labels.some(label => hidden.map(String).includes(attr(label.markup, "data-label-segment"))), "예제 1-1의 숨은 두 선분이 표시되었습니다.");
+    const p = model.points;
+    const ys = p.map(point => point[1]);
+    const bottomY = Math.max(...ys);
+    check(near(p[0][1], bottomY) && near(p[1][1], bottomY) && near(model.segments[0].length, Math.max(...model.segments.filter(segment => near(p[segment.a][1], p[segment.b][1])).map(segment => segment.length))), "예제 1-1의 가장 긴 가로가 원문처럼 아래 변이 아닙니다.");
+    // 자기 교차 없음: 서로 이웃하지 않은 두 선분이 만나지 않아야 합니다.
+    const crosses = (s1, s2) => {
+      const [a, b, c, d] = [p[s1.a], p[s1.b], p[s2.a], p[s2.b]];
+      const horizontal1 = near(a[1], b[1]), horizontal2 = near(c[1], d[1]);
+      if (horizontal1 === horizontal2) return false;
+      const [h0, h1, v0, v1] = horizontal1 ? [a, b, c, d] : [c, d, a, b];
+      const x = v0[0], y = h0[1];
+      return x > Math.min(h0[0], h1[0]) + 1e-6 && x < Math.max(h0[0], h1[0]) - 1e-6 && y > Math.min(v0[1], v1[1]) + 1e-6 && y < Math.max(v0[1], v1[1]) - 1e-6;
+    };
+    const n = model.segments.length;
+    for (let i = 0; i < n; i += 1) for (let j = i + 2; j < n; j += 1) if (!(i === 0 && j === n - 1)) check(!crosses(model.segments[i], model.segments[j]), `예제 1-1 그림의 ${i}번·${j}번 선분이 서로 엇갈립니다.`);
     check(near(Number(attr(model.open, "data-closed-perimeter")), model.segments.reduce((sum, segment) => sum + segment.length, 0), 2e-3), "예제 1-1의 SVG 폐곡선 둘레가 선분 합과 다릅니다.");
   }
   if (variant === 2) {
@@ -211,13 +235,19 @@ check(new Set(allTypes.map(type => type.sourceItemId)).size === 75, "5-1 6단원
 check(inventoryItems.length === 75 && new Set(inventoryItems.map(item => item.sourceItemId)).size === 75, "원본 분류표의 75개 ID가 완전하지 않습니다.");
 check(allTypes.every(type => type.sourceItemId && inventoryItems.some(item => item.sourceItemId === type.sourceItemId)), "화면 유형 중 원본 분류표에 없는 항목이 있습니다.");
 check(inventoryItems.every(item => allTypes.some(type => type.sourceItemId === item.sourceItemId)), "원본 분류표 항목 중 화면에서 빠진 유형이 있습니다.");
-check(allTypes.filter(type => !type.reviewLocked).length === 15, "원본 대조가 끝난 15개 외 유형이 공개되었습니다.");
+// 2026-11 이후 E3·E4 원문 생성기 5개(평행사변형 겹침·타일, 사다리꼴 색칠 비·마름모 겹침·움직이는 점)가 더 공개되어 20개다.
+check(allTypes.filter(type => !type.reviewLocked).length === 20, "원본 대조가 끝난 20개 외 유형이 공개되었습니다.");
 const newlyReadyGenerators = new Map([
   ["5-1-u6-e2-example-2-1", "source51RectangleTriangleAreaE2"],
   ["5-1-u6-e3-exploration-3", "source51TriangleAreaInteriorE3"],
   ["5-1-u6-e3-exploration-4", "source51TriangleAreaExteriorE3"],
   ["5-1-u6-e4-exploration-trapezoid", "source51TrapezoidAreaE4"],
-  ["5-1-u6-e4-exploration-rhombus", "source51RhombusAreaE4"]
+  ["5-1-u6-e4-exploration-rhombus", "source51RhombusAreaE4"],
+  ["5-1-u6-e3-example-3-1", "source51OverlappingParallelogramsE3"],
+  ["5-1-u6-e3-mission-2", "source51ParallelogramTileArrayE3"],
+  ["5-1-u6-e4-example-4-1", "source51TrapezoidShadedRatioHeightE4"],
+  ["5-1-u6-e4-example-4-3", "source51RhombusRectangleOverlapE4"],
+  ["5-1-u6-e4-example-4-4", "source51MovingPointTrapezoidE4"]
 ]);
 check(allTypes.slice(11).every(type => newlyReadyGenerators.has(type.sourceItemId)
   ? !type.reviewLocked && type.generatorKey === newlyReadyGenerators.get(type.sourceItemId)

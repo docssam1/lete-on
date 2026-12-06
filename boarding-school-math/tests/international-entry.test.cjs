@@ -46,10 +46,12 @@ test("English entry makes the G·MAP student, teacher, US Curriculum, and SASMO-
   const response = await page.goto(`${baseUrl}international.html?locale=en`, { waitUntil: "networkidle" });
   assert.equal(response.status(), 200);
   assert.equal(await page.locator("html").getAttribute("lang"), "en");
-  assert.equal(await page.locator("h1").innerText(), "From Foundations to Competition.");
-  assert.match(await page.locator(".brand").innerText(), /G·MAP/);
+  assert.equal(await page.locator("h1").innerText(), "What would you like to study?");
+  assert.match(await page.locator(".entry-brand").innerText(), /G·MAP/);
   assert.equal(await page.locator('[data-route="student"]').first().getAttribute("href"), "./catalog.html?locale=en&role=student");
   assert.equal(await page.locator('[data-route="teacher"]').first().getAttribute("href"), "./catalog.html?locale=en&role=teacher");
+  await page.goto(baseUrl + "international.html?locale=en#us-curriculum");
+  assert.ok(await page.locator("#us-title").isVisible());
   assert.equal(await page.locator("#course-rail span").count(), 7);
   assert.deepEqual(await page.locator("#course-rail span").allTextContents(), ["K", "G1–G8", "Pre-Algebra", "Algebra 1", "Geometry", "Algebra 2", "Precalculus"]);
   assert.deepEqual(await page.locator("#domain-grid b").allTextContents(), ["Number & Operations", "Ratios", "Algebraic Thinking", "Geometry", "Measurement", "Data & Probability"]);
@@ -67,8 +69,10 @@ test("Singapore Simplified Chinese entry uses natural student-teacher and learni
   const errors = errorsFor(page);
   await page.goto(`${baseUrl}international.html?locale=zh-Hans`, { waitUntil: "networkidle" });
   assert.equal(await page.locator("html").getAttribute("lang"), "zh-Hans");
-  assert.equal(await page.locator("h1").innerText(), "从基础概念到数学竞赛");
-  assert.match(await page.locator("body").innerText(), /诊断 · 学习 · 进阶。[\s\S]*学生版[\s\S]*教师版[\s\S]*SASMO 历届试题/);
+  assert.equal(await page.locator("h1").innerText(), "想学习什么？");
+  assert.equal(await page.locator("[data-entry-study]").innerText(), "我的学习");
+  await page.locator("#directory-details > summary").click();
+  assert.match(await page.locator("body").innerText(), /学生版[\s\S]*教师版[\s\S]*SASMO 历届试题/);
   assert.match(await page.locator(".domain-cycle").innerText(), /概念学习 → 学习诊断 → 专项补强 → 个性化练习册 → 成效检验/);
   assert.deepEqual(await page.locator("#domain-grid b").allTextContents(), ["数与运算", "比与比例", "代数思维", "几何", "测量", "数据与概率"]);
   assert.equal(await page.locator('[data-route="student"]').first().getAttribute("href"), "./catalog.html?locale=zh-Hans&role=student");
@@ -88,5 +92,32 @@ test("catalog accepts the locale route and retains the student-teacher boundary 
   assert.equal(await page.locator('[data-role="teacher"]').innerText(), "教师版");
   assert.match(await page.locator("h1").innerText(), /K–12 全路径/);
   assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("English and Singapore Chinese retain the same six study programmes and locale-specific destinations",async function(){
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ for(const locale of ['en','zh-Hans']){
+  await page.goto(baseUrl+'international.html?locale='+locale,{waitUntil:'networkidle'});
+  const links=page.locator('[data-program-entry]');assert.equal(await links.count(),6);assert.deepEqual((await links.all()).length,6);
+  assert.equal(await links.nth(0).locator('h2').textContent(),'U.S. Math Curriculum');assert.equal(await links.nth(2).locator('h3').textContent(),'AIME');
+  assert.doesNotMatch(await page.locator('.program-entry').innerText(),/[가-힣]/);
+  for(const link of await links.all())assert.equal(new URL(await link.getAttribute('href'),baseUrl).searchParams.get('locale'),locale);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ }
+ await page.close();
+});
+
+test("return links open the requested home language and retain directory bookmarks", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  for (const [requested, expected] of [["en", "en"], ["en-SG", "en"], ["zh-Hans", "zh-Hans"]]) {
+    await page.goto(baseUrl + "index.html?grade=8&locale=" + requested + "#map");
+    await page.waitForURL("**/international.html?grade=8&locale=" + expected + "#map");
+    assert.equal(await page.locator("html").getAttribute("lang"), expected);
+    assert.equal(await page.locator("#us-curriculum").isVisible(), true);
+  }
+  await page.locator('.entry-languages a[lang="ko"]').click();
+  await page.waitForURL("**/index.html?grade=8#map");
+  assert.equal(await page.locator("#map").isVisible(), true);
   await page.close();
 });

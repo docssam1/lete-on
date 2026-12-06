@@ -19,7 +19,7 @@
     } catch (_) { return null; }
   }
   function saveDraft() {
-    if (!selected || !opened) return;
+    if (!selected) return;
     const answers = {};
     document.querySelectorAll('#paper-mark-list [data-field="answer"]').forEach(function (input) {
       if (/^(?:[A-E]|[0-9]{1,3})$/.test(input.value)) answers[input.dataset.question] = input.value;
@@ -27,7 +27,7 @@
     try {
       const keys = Object.keys(sessionStorage).filter(function (key) { return key.startsWith(draftPrefix); });
       if (keys.length >= 20 && !keys.includes(draftKey())) sessionStorage.removeItem(keys[0]);
-      sessionStorage.setItem(draftKey(), JSON.stringify({ version: 1, page: pageNumber, answers: answers }));
+      sessionStorage.setItem(draftKey(), JSON.stringify({ version: 1, page: pageNumber, opened: opened, answers: answers }));
       say("book-draft-status", "이 탭에 답안을 임시 저장했어요.");
     } catch (_) { say("book-draft-status", "임시 저장을 사용할 수 없어요. 이 화면을 닫기 전에 채점해 주세요."); }
   }
@@ -63,7 +63,7 @@
     $("book-tab-paper").setAttribute("aria-pressed", String(pane === "paper"));
     $("book-tab-answers").setAttribute("aria-pressed", String(pane === "answers"));
     if (focus) {
-      const target = pane === "answers" ? document.querySelector('#paper-mark-list [data-field="answer"]') : $("book-viewport");
+      const target = pane === "answers" ? document.querySelector('#paper-mark-list .omr-answer-buttons button, #paper-mark-list input[data-field="answer"]') : $("book-viewport");
       if (target) { target.focus(); target.scrollIntoView({ block: "nearest" }); }
     }
     if (pane === "paper" && pdf) queueMicrotask(renderPage);
@@ -132,7 +132,7 @@
       setControls(true);
     } catch (error) {
       if (version !== renderVersion || sourceGeneration !== generation || error.name === "RenderingCancelledException") return;
-      say("book-render-error", "이 쪽을 표시하지 못했어요. 다시 불러오거나 원본 제공처에서 열어 주세요.");
+      say("book-render-error", "이 쪽을 표시하지 못했어요. 다시 불러오거나 새 탭에서 열어 주세요.");
       $("book-render-error").hidden = false; $("book-retry").hidden = false;
     }
   }
@@ -162,17 +162,29 @@
     } catch (_) {
       if (currentGeneration !== generation) return;
       host.dataset.renderState = "error";
-      say("book-status", "시험지를 불러오지 못했어요. 다시 시도하거나 원본 제공처에서 열어 주세요.");
+      say("book-status", "시험지를 불러오지 못했어요. 다시 불러오거나 새 탭에서 열어 주세요.");
       $("book-retry").hidden = false;
     } finally {
       clearTimeout(timeout);
       if (currentGeneration === generation) { loadingTask = null; $("book-open").disabled = false; }
     }
   }
+  async function sourceForEditing() {
+    if (!selected) throw new Error("no-paper");
+    const identity = selected;
+    if (!pdf) await openBook();
+    if (!pdf || selected !== identity) throw new Error("changed-paper");
+    host.dataset.renderState = "ready";
+    return { document: pdf, title: selected.title, program: selected.programId, year: selected.year, form: selected.form, language: selected.language || "en", url: selected.url };
+  }
   function selectPaper(config) {
     const library = window.GFIELDAMCOriginalPaperLibrary;
     const valid = config && library && library.formsFor(config.programId, config.year).includes(config.form);
-    const key = valid ? [config.grade, config.programId, config.year, config.form].join(":") : "";
+    const requestedLanguage = config && config.language || "en";
+    const requestedVersion = valid && window.GFIELDPaperLanguages && window.GFIELDPaperLanguages.versionFor(config.programId, config.year, config.form, requestedLanguage, library);
+    const language = requestedVersion && requestedVersion.status === "available" && requestedVersion.format !== "editable" ? requestedLanguage : "en";
+    const version = valid && window.GFIELDPaperLanguages && window.GFIELDPaperLanguages.versionFor(config.programId, config.year, config.form, language, library);
+    const key = valid ? [config.grade, config.programId, config.year, config.form, language].join(":") : "";
     if (selected && selected.key === key) return;
     generation += 1; renderVersion += 1;
     if (renderTask) renderTask.cancel(); renderTask = null;
@@ -187,7 +199,7 @@
     $("book-open").disabled = false; $("book-retry").hidden = true; $("book-render-error").hidden = true;
     say("book-draft-status", ""); say("book-print-error", ""); say("book-print-status", "");
     host.hidden = !valid; workspace.classList.toggle("has-paper-book", Boolean(valid));
-    selected = valid ? Object.assign({}, config, { key: key, url: library.printRoute(config.programId, config.year, config.form) }) : null;
+    selected = valid ? Object.assign({}, config, { key: key, language: language, url: version && version.url || library.printRoute(config.programId, config.year, config.form) }) : null;
     setControls(false); mobilePane("paper");
     if (!selected) return;
     say("book-identity", config.title); say("book-print-identity", config.title);
@@ -195,10 +207,23 @@
     host.dataset.renderState = "closed";
     say("book-status", "시험지를 펼치면 이곳에서 읽을 수 있어요.");
   }
+  function setGradeContext(grade) {
+    if (!selected || !Number.isInteger(grade) || grade < 3 || grade > 12) return;
+    selected = Object.assign({}, selected, { grade: grade, key: [grade, selected.programId, selected.year, selected.form, selected.language || "en"].join(":") });
+    saveDraft();
+  }
+  function selectLanguage(language) {
+    if (!selected) return false;
+    const version = window.GFIELDPaperLanguages && window.GFIELDPaperLanguages.versionFor(selected.programId, selected.year, selected.form, language, window.GFIELDAMCOriginalPaperLibrary);
+    if (!version || version.status !== "available" || version.format === "editable") return false;
+    if (selected.language === language) return true;
+    saveDraft(); selectPaper(Object.assign({}, selected, { language: language })); marksReady(); if (!opened) openBook();
+    return true;
+  }
   function marksReady() {
     if (!selected) return;
     const draft = readDraft();
-    if (draft) { restoreAnswers(); if (!opened) openBook(); }
+    if (draft) { restoreAnswers(); if (!opened && draft.opened !== false) openBook(); }
   }
   function goTo(number) {
     if (!pdf || !Number.isInteger(number) || number < 1 || number > pdf.numPages) { $("book-page").value = String(pageNumber); return; }
@@ -267,7 +292,7 @@
       say("book-print-status", "인쇄 창에서 프린터와 쪽 구성을 확인하세요.");
       frame.contentWindow.focus(); frame.contentWindow.print();
     } catch (error) {
-      if (currentGeneration === generation && currentPrint === printVersion) say("book-print-error", error.message === "no-review-marks" ? "먼저 채점하거나 오답·미응답 문항을 표시해 주세요." : error.message === "unmapped-review-pages" ? "이 시험지는 문항별 쪽을 자동으로 구분할 수 없어요. 쪽 선택으로 인쇄해 주세요." : "인쇄를 준비하지 못했어요. 다시 시도하거나 원본 제공처에서 인쇄해 주세요.");
+      if (currentGeneration === generation && currentPrint === printVersion) say("book-print-error", error.message === "no-review-marks" ? "먼저 채점하거나 오답·미응답 문항을 표시해 주세요." : error.message === "unmapped-review-pages" ? "이 시험지는 문항별 쪽을 자동으로 구분할 수 없어요. 쪽 선택으로 인쇄해 주세요." : "인쇄를 준비하지 못했어요. 다시 시도해 주세요.");
     } finally {
       if (currentGeneration === generation && currentPrint === printVersion) { printing = false; $("book-print-confirm").disabled = false; }
     }
@@ -298,5 +323,5 @@
   $("book-print-form").addEventListener("submit", printPages);
   document.addEventListener("gfield:paper-marks-ready", marksReady);
   window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { if (pdf && $("book-zoom").value === "fit") renderPage(); }, 150); });
-  window.GFIELDPaperBookReader = Object.freeze({ selectPaper: selectPaper, parsePages: parsePages });
+  window.GFIELDPaperBookReader = Object.freeze({ refreshView: function () { if (pdf) renderPage(); }, sourceForEditing: sourceForEditing, selectPaper: selectPaper, selectLanguage: selectLanguage, currentLanguage: function () { return selected && selected.language || "en"; }, setGradeContext: setGradeContext, parsePages: parsePages });
 })();

@@ -54,6 +54,7 @@ import { ACTIVITIES as DICE_ACTIVITIES } from "../worksheet/dice-roll/workbook-c
   const DOMAIN_OBSERVE = "observe";
   const DOMAIN_SOLID = "solid";
   const DOMAIN_FOLD = "fold";
+  const cubeOnly = new URLSearchParams(location.search).get("scope") === DOMAIN_CUBE;
 
   const DOMAINS = [
     { code: DOMAIN_CUBE, label: "쌓기나무", note: "입체를 보고 세고, 옮겨 그리고, 규칙을 찾는 유형." },
@@ -101,6 +102,10 @@ import { ACTIVITIES as DICE_ACTIVITIES } from "../worksheet/dice-roll/workbook-c
       games: { 1: "copy-wood", 2: "copy-mixed", 3: "copy-color" },
       gameNote: { 1: "원목 관찰만", 2: "원목 + 컬러 섞기", 3: "컬러 색칠만" }
     },
+    ...(cubeOnly ? [{
+      code: "CH", game: "count-heights", label: "쌓기나무 개수 세기 · 게임 문제",
+      levels: GEN.typeInfo("IC").levels
+    }] : []),
     { code: "TV", game: "three-views", label: "여러 방향에서 본 모양", levels: ["L2", "L3"] }
   ];
 
@@ -455,6 +460,7 @@ import { ACTIVITIES as DICE_ACTIVITIES } from "../worksheet/dice-roll/workbook-c
 
   // 영역 탭은 수학 행동을 먼저 고르게 하고, 그 아래에 해당 학습지만 보여 준다.
   function renderDomains() {
+    if (cubeOnly) return;
     const row = $("domainRow");
     if (!row) return;
     row.replaceChildren();
@@ -1358,6 +1364,16 @@ import { ACTIVITIES as DICE_ACTIVITIES } from "../worksheet/dice-roll/workbook-c
   }
 
   function init() {
+    if (cubeOnly) {
+      document.title = "GFIELD 쌓기나무 학습지";
+      $("labTitle").textContent = "쌓기나무 학습지";
+      $("labSubtitle").hidden = true;
+      $("labFooterNote").textContent = "쌓기나무 학습지";
+      $("labBack").href = "../cube-town/";
+      $("labBack").textContent = "← 쌓기나무 성";
+      $("domainField").hidden = true;
+      $("builderNote").hidden = true;
+    }
     setLevel(state.level);
     renderAll();
     $("buildBtn").addEventListener("click", (event) => {

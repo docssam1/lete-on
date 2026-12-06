@@ -80,7 +80,8 @@ function startServer() {
         await page.emulateMedia({ media: "print" });
         const printColors = await problem.locator("svg").evaluate(svg => ({
           cut: [...svg.querySelectorAll(".source52-p50e22-cut")].map(node => getComputedStyle(node).fill),
-          paper: getComputedStyle(svg.querySelector(".source52-p50e22-net")).fill
+          // 2026-11-30 원본 문제 그림에는 면 경계(net) 사각형이 없어 바탕 종이(outline)와 비교한다.
+          paper: getComputedStyle(svg.querySelector(".source52-p50e22-outline")).fill
         }));
         assert.equal(printColors.cut.length, 3, "all three cut regions remain visible");
         assert(printColors.cut.every(color => color !== printColors.paper && color !== "rgb(255, 255, 255)"), "cut regions must remain shaded in print");

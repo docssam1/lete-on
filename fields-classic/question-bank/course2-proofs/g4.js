@@ -4,6 +4,7 @@
 // 「다른 …으로」를 눌러 크기·방향·모양이 달라도 같은 논증이 통한다는 것(일반화)을 본다. 그림 도구는 proof-board.js.
 // 엇각은 G4 전체에서 같은 몸짓으로 보인다: 각을 가로지르는 선을 따라 밀어 올리고(동위각) 반 바퀴 돌린다(맞꼭지각).
 import { C, P, add, sub, mul, lerp, mid, dist, dirDeg, polar, rot, fold, angleAt, clamp, phase } from "../proof-board.js";
+import { dimArc } from "../length-dim.js?v=20261124h";
 
 const U1 = "1단원 · 특수각과 도형의 복원";
 const U2 = "2단원 · 평행선과 색종이 접기";
@@ -11,6 +12,22 @@ const U3 = "3단원 · 평면도형의 넓이";
 const U4 = "4단원 · 평면도형의 둘레";
 const RAD = Math.PI / 180;
 const pick = (list, seed) => list[seed % list.length];
+// 길이 = 두 끝을 짚는 바깥 곡선 점선 + 그 가운데 끊은 자리에 손글씨(스킬 gfield-textbook-design 4-3,
+// 원장 2026-11-24 「도형의 변의 길이를 점선 호를 사용하여 길이를 써야지 기준이잖아」). 곡선·끊는 자리 계산은 length-dim.js dimArc.
+//   away: 도형 안쪽 점 — 그 반대쪽(바깥)으로 휜다 · side: +1/−1로 직접(a→b 진행 방향의 오른쪽이 +) · off: 곡선 꼭대기와 선분 사이
+const HAND = "'FC Hand','Nanum Pen Script',cursive";
+function dimLen(f, a, b, text, { away, side, off = 18, size = 16, color = C.ink, opacity = 1 } = {}) {
+  const l = Math.hypot(b.x - a.x, b.y - a.y);
+  if (opacity <= 0 || text == null || text === "" || l < 2) return f;
+  const nx = -(b.y - a.y) / l, ny = (b.x - a.x) / l, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  const sg = side ?? ((mx - away.x) * nx + (my - away.y) * ny >= 0 ? 1 : -1);
+  // 글자 상자가 선분에 걸리지 않을 만큼은 띄운다(세로 변의 긴 글자). 글자가 구간보다 길면 dimArc가 곡선 바깥에 둔다
+  const fs = size * 1.3, w = [...String(text)].reduce((t, ch) => t + (/[0-9.]/.test(ch) ? 0.56 : /[a-z]/i.test(ch) ? 0.58 : /\s/.test(ch) ? 0.3 : 0.95) * fs, 0);
+  const bend = w + 6 > l * 0.6 ? off : Math.max(off, Math.abs(nx) * w / 2 + Math.abs(ny) * fs * 0.55 + 4);
+  const svg = dimArc(a.x, a.y, b.x, b.y, sg * bend, text, { size: size * 1.3, font: HAND, ink: color, color, width: 1.5, dash: "5 4", gap: 3 })
+    .replace("<text ", `<text stroke="${C.paper}" stroke-width="5" paint-order="stroke" `);   // 다른 글자처럼 종이색 테두리
+  return f.raw(`<g class="pf-dim"${opacity < 1 ? ` opacity="${Math.round(opacity * 100) / 100}"` : ""}>${svg}</g>`);
+}
 const bottomNote = (f, text, o = {}) => f.note(P(320, 414), text, o);
 // 두 방향 사이의 작은 쪽 부채꼴(시작 방향과 벌어진 각)
 function minorArc(d1, d2) {
@@ -52,7 +69,7 @@ const squareFold = {
     { say: "ㄴ을 지나는 선으로 접어서, 꼭짓점 ㄱ이 가운데 접는 선에 닿게 해요. 닿은 점을 ㅁ이라고 해요.", line: "ㄴㅁ = ㄴㄱ = 정사각형의 한 변", why: "접어서 포개진 변은 길이가 같다", ms: 2600 },
     { say: "다시 펴고 ㅁ을 ㄴ, ㄷ과 이어요. 세 변의 길이를 따져 봐요.", line: "ㅁㄴ = ㅁㄷ = ㄴㄷ", why: "ㅁ은 가운데 접는 선 위 → ㅁㄴ = ㅁㄷ, ㄴㄷ도 한 변", ms: 2400 },
     { say: "세 변이 모두 같으니 삼각형 ㅁㄴㄷ은 정삼각형이에요. 세 각도 모두 같아요.", line: "㉠ = 180° ÷ 3 = 60°", why: "정삼각형은 세 각이 같다 · 세 각의 합은 180°", ms: 2000 },
-    { say: "ㄴ의 직각에서 60°를 빼면 ㉡이에요. 삼각형 ㄱㄴㅁ은 ㄴㄱ = ㄴㅁ인 이등변삼각형이라 두 밑각이 같아요.", line: "㉡ = 90° − 60° = 30°, ㉢ = (180° − 30°) ÷ 2 = 75°", why: "ㄴㄱ = ㄴㅁ(장면 2) → 이등변삼각형의 두 밑각은 같다", ms: 2600 },
+    { say: "ㄴ의 직각에서 60°를 빼면 ㉡이에요. 삼각형 ㄱㄴㅁ은 ㄴㄱ과 ㄴㅁ의 길이가 같은 이등변삼각형이라 두 밑각이 같아요.", line: "㉡ = 90° − 60° = 30°, ㉢ = (180° − 30°) ÷ 2 = 75°", why: "ㄴㄱ = ㄴㅁ(장면 2) → 이등변삼각형의 두 밑각은 같다", ms: 2600 },
     { say: "ㄱ의 직각에서 ㉢을 빼면 ㉣이에요. 「다른 크기·방향으로」를 눌러 보세요. 각은 늘 그대로예요.", line: "㉣ = 90° − 75° = 15° — 크기·방향이 달라도 늘 같다", why: "길이 값은 하나도 쓰지 않고 「같은 길이」와 직각만 썼다", ms: 1800 },
   ],
   draw(f, k, p) {
@@ -136,9 +153,8 @@ const setSquare = {
     }
     f.ticks(A, Cc, { opacity: s4, color: C.orange }).ticks(Cc, A2, { opacity: s4, color: C.orange });
     // 길이
-    const m = mid(A, B), out = sub(m, Cc), ol = Math.hypot(out.x, out.y);
-    f.label(add(m, mul(out, 36 / ol)), `${p.L}cm`, { size: 18 });
-    f.label(P(Cc.x + sg * 34, (A.y + Cc.y) / 2), s4 > 0.5 ? `${p.L / 2}cm` : "?", { size: 18, color: s4 > 0.5 ? "#b35f00" : C.ink });
+    dimLen(f, A, B, `${p.L}cm`, { away: Cc, off: 24, size: 18 });
+    dimLen(f, A, Cc, s4 > 0.5 ? `${p.L / 2}cm` : "?", { away: B, off: 34, size: 18, color: s4 > 0.5 ? "#b35f00" : C.ink });
     f.label(add(A, P(0, -20)), "ㄱ").label(add(B, P(-sg * 20, 0)), "ㄴ").label(add(Cc, P(sg * 16, 16)), "ㄷ");
     f.label(add(A2, P(0, 22)), "ㄹ", { opacity: clamp(s1 * 4 - 3) });
     if (s5 > 0) bottomNote(f, "30°를 마주 보는 변 = 빗변 ÷ 2", { opacity: s5 });
@@ -163,7 +179,7 @@ const parallelSum = {
     { say: "㉡을 변 ㄴㄱ을 따라 ㄱ까지 그대로 밀어 올려요. ㉢도 변 ㄷㄱ을 따라 올려요. 두 평행선에 꼭 맞아요.", line: "밀어 올린 ㉡, ㉢은 ㄱ에서의 동위각", why: "평행한 두 직선을 한 직선이 지나가면 동위각은 같다", ms: 2800 },
     { say: "올린 각을 ㄱ을 중심으로 반 바퀴 돌려요. 마주 보는 각이라 크기가 그대로예요.", line: "㉡, ㉢이 삼각형 바로 옆(엇각 자리)으로 온다", why: "맞꼭지각은 같다 → 엇각 = 동위각", ms: 2600 },
     { say: "직선 가 위에 ㉡, ㉠, ㉢이 빈틈도 겹침도 없이 나란히 놓였어요.", line: "㉡ + ㉠ + ㉢ = 곧은 선 = 180°", why: "한 점에서 곧은 선을 이루는 각은 반 바퀴", ms: 2000 },
-    { say: (p) => `이 삼각형은 ${p.b}° + ${p.a}° + ${p.c}° = 180°. 「다른 삼각형으로」를 눌러 보세요. 같은 까닭으로 늘 180°예요.`, line: "어떤 삼각형도 세 각의 합은 180°", why: "어느 삼각형이든 꼭짓점을 지나는 평행선을 그을 수 있다", ms: 1400 },
+    { say: (p) => `이 삼각형에서는 ${p.b}° + ${p.a}° + ${p.c}° = 180°. 「다른 삼각형으로」를 눌러 보세요. 같은 까닭으로 늘 180°예요.`, line: "어떤 삼각형도 세 각의 합은 180°", why: "어느 삼각형이든 꼭짓점을 지나는 평행선을 그을 수 있다", ms: 1400 },
   ],
   draw(f, k, p) {
     const { A, B, bR, cR } = p, Cc = p.C;
@@ -219,7 +235,7 @@ const zigzag = {
     { say: "두 직선 가와 나는 평행해요. 그 사이에서 꺾인 선의 각 ㉢은 ㉠, ㉡과 어떤 사이일까요?", line: (p) => `가 ∥ 나, ㉠ = ${p.a}°, ㉡ = ${p.b}°, ㉢ = ?`, ms: 1800 },
     { say: "꺾인 점을 지나고 가, 나와 평행한 직선 다를 그어요. ㉢이 위아래 두 조각으로 나뉘어요.", line: "보조선 다 ∥ 가 ∥ 나", why: "평행선을 하나 더 그으면 꺾인 각이 둘로 나뉜다", ms: 2000 },
     { say: "㉠을 꺾인 선을 따라 꺾인 점까지 밀고, 반 바퀴 돌려요. 위쪽 조각에 꼭 맞아요.", line: "㉢의 위쪽 조각 = ㉠", why: "가 ∥ 다 → 엇각은 같다(밀면 동위각, 반 바퀴 돌리면 맞꼭지각)", ms: 2800 },
-    { say: "㉡도 같은 방법으로 옮기면 아래쪽 조각에 꼭 맞아요.", line: "㉢의 아래쪽 조각 = ㉡", why: "나 ∥ 다 → 엇각은 같다", ms: 2800 },
+    { say: "㉡도 같은 방법으로 옮기면 아래쪽 조각을 채워요.", line: "㉢의 아래쪽 조각 = ㉡", why: "나 ∥ 다 → 엇각은 같다", ms: 2800 },
     { say: (p) => `두 조각을 합하면 ㉢. ${p.a}° + ${p.b}° = ${p.c}°예요.`, line: (p) => `㉢ = ㉠ + ㉡ = ${p.a}° + ${p.b}° = ${p.c}°`, why: "㉢은 두 조각으로 빈틈없이 나뉘었다", ms: 1800 },
     { say: "「다른 꺾임으로」를 눌러 보세요. 꺾인 곳이 어디여도 보조선 하나로 같은 까닭이 통해요.", line: "평행선 사이에서 꺾인 각 = 양쪽 각의 합", why: "꺾인 점마다 평행한 보조선 → 엇각 두 번", ms: 1400 },
   ],
@@ -271,7 +287,7 @@ const tapeFold = {
   scenes: [
     { say: (p) => `긴 직사각형 종이 테이프예요. 위아래 두 변은 평행해요. 접는 선 ㄱㄴ이 아랫변과 ${p.t}°를 이루도록 접으려고 해요.`, line: (p) => `위 변 ∥ 아래 변, 접는 선과 아랫변 사이 ${p.t}°`, ms: 2000 },
     { say: "접는 선을 따라 오른쪽을 접어 올려요. 접기는 뒤집기라, 접는 선 양쪽의 각이 꼭 포개져요.", line: (p) => `각 ㄷㄴㄱ = ${p.t}° (접은 각)`, why: "접기 전 각과 접은 뒤 각은 포개지므로 같다", ms: 2600 },
-    { say: "아랫변의 그 각을 접는 선을 따라 ㄱ까지 밀어 올리고 반 바퀴 돌려요. 위 변과 접는 선 사이에 꼭 맞아요.", line: (p) => `각 ㄷㄱㄴ = ${p.t}° (엇각)`, why: "위 변 ∥ 아래 변 → 엇각은 같다", ms: 2800 },
+    { say: "아랫변의 그 각을 접는 선을 따라 ㄱ까지 밀어 올리고 반 바퀴 돌려요. 위 변과 접는 선 사이에 들어맞아요.", line: (p) => `각 ㄷㄱㄴ = ${p.t}° (엇각)`, why: "위 변 ∥ 아래 변 → 엇각은 같다", ms: 2800 },
     { say: "겹쳐진 삼각형 ㄱㄴㄷ은 두 각이 같아요. 그래서 두 변 ㄷㄱ과 ㄷㄴ의 길이도 같아요.", line: "삼각형 ㄱㄴㄷ은 이등변삼각형 (ㄷㄱ = ㄷㄴ)", why: "두 각이 같은 삼각형은 반으로 접으면 포개져 두 변이 같다", ms: 2200 },
     { say: (p) => `그래서 ㉠ = 180° − ${p.t}° × 2 = ${p.g}°. 「다른 각으로」를 눌러 보세요. 어떻게 접어도 이등변삼각형이 생겨요.`, line: (p) => `㉠ = 180° − ${p.t}° × 2 = ${p.g}°`, why: "세 각의 합은 180°", ms: 1800 },
   ],
@@ -321,8 +337,8 @@ const triArea = {
     { say: (p) => `삼각형 ㄱㄴㄷ의 밑변은 ${p.b}cm, 높이는 ${p.h}cm예요. 넓이는 왜 밑변 × 높이 ÷ 2일까요?`, line: (p) => `밑변 ㄴㄷ = ${p.b}cm, 높이 ㄱㅁ = ${p.h}cm`, why: "높이는 꼭짓점에서 밑변에 수직으로 그은 길이", ms: 1800 },
     { say: "똑같은 삼각형을 변 ㄱㄷ의 가운데를 중심으로 반 바퀴 돌려 붙여요.", line: "똑같은 삼각형 두 개 = 평행사변형 ㄱㄴㄷㄹ", why: "반 바퀴 돌리면 마주 보는 변끼리 평행하고 길이가 같다", ms: 2400 },
     { say: "높이 선을 따라 왼쪽 조각을 잘라 오른쪽 끝으로 옮겨요. 직사각형이 돼요.", line: (p) => `평행사변형 = ${p.b} × ${p.h} = ${p.area}㎠`, why: "잘라 옮겨도 넓이는 그대로 · 직사각형은 가로 × 세로", ms: 2600 },
-    { say: "처음 삼각형은 이 평행사변형의 꼭 절반이에요.", line: (p) => `삼각형 = ${p.b} × ${p.h} ÷ 2 = ${p.area / 2}㎠`, why: "똑같은 삼각형 두 개로 평행사변형을 만들었다", ms: 2200 },
-    { say: "꼭짓점 ㄱ을 밑변과 평행한 선을 따라 옮겨 보세요. 모양은 달라져도 밑변과 높이가 그대로라 넓이도 그대로예요.", line: "꼭짓점을 밑변과 평행하게 옮겨도 넓이는 같다", why: "밑변 × 높이 ÷ 2에서 밑변도 높이도 바뀌지 않는다", ms: 3000 },
+    { say: "처음 삼각형은 이 직사각형의 꼭 절반이에요.", line: (p) => `삼각형 = ${p.b} × ${p.h} ÷ 2 = ${p.area / 2}㎠`, why: "똑같은 삼각형 두 개로 평행사변형을 만들었다", ms: 2200 },
+    { say: "꼭짓점 ㄱ을 밑변과 평행한 선을 따라 옮겨 봐요. 모양은 달라져도 밑변과 높이가 그대로라 넓이도 그대로예요.", line: "꼭짓점을 밑변과 평행하게 옮겨도 넓이는 같다", why: "밑변 × 높이 ÷ 2에서 밑변도 높이도 바뀌지 않는다", ms: 3000 },
   ],
   draw(f, k, p) {
     const { A, B, D, H, A2 } = p, Cc = p.C;
@@ -348,8 +364,12 @@ const triArea = {
     const Hk = P(Ak.x, B.y);
     f.seg(Ak, Hk, { stroke: C.purple, w: 2.2, dash: "7 6", grow: clamp(s0 * 2 - 1), opacity: s0 > 0 ? 1 : 0 });
     f.right(Hk, Ak, Hk.x < Cc.x - 1 ? Cc : B, { color: C.purple, opacity: clamp(s0 * 2 - 1) });
-    f.label(P(Hk.x + (Hk.x > Cc.x ? -30 : 30), (Ak.y + Hk.y) / 2), `${p.h}cm`, { color: C.purple, size: 17, opacity: clamp(s0 * 2 - 1) });
-    f.label(P((B.x + Cc.x) / 2, B.y + 46), `밑변 ${p.b}cm`, { size: 17 });
+    // 높이의 호는 가운데 높이에서 변까지 자리가 더 넓은 쪽으로(꼭짓점이 움직이면 부드럽게 넘어간다)
+    const ax = (Ak.x - B.x) / (Cc.x - B.x), roomL = ax > 0 ? ax / 2 : 99, roomR = ax < 1 ? (1 - ax) / 2 : 99;
+    dimLen(f, Ak, Hk, `${p.h}cm`, { side: -clamp((roomR - roomL) * 8, -1, 1), off: 16, color: C.purple, size: 17, opacity: clamp(s0 * 2 - 1) });
+    // 조각을 옮겨 직사각형이 된 동안은 밑변도 그 아랫변(ㅁ부터)으로 함께 옮겨 간다. 아래의 ㅁ 이름보다 더 아래로
+    const slide = mul(sub(H, B), s2 * back);
+    dimLen(f, add(B, slide), add(Cc, slide), `밑변 ${p.b}cm`, { side: 1, off: 38, size: 17 });
     f.label(add(Ak, P(0, -20)), "ㄱ").label(add(B, P(-16, 10)), "ㄴ").label(add(Cc, P(14, 14)), "ㄷ");
     f.label(add(Hk, P(0, 22)), "ㅁ", { color: C.purple, opacity: s2 > 0 && back > 0 ? 0 : 1 });
     f.label(add(D, P(14, -12)), "ㄹ", { opacity: clamp(s1 * 4 - 3) * back });
@@ -375,7 +395,7 @@ const trapArea = {
     { say: "똑같은 사다리꼴을 오른쪽 변의 가운데 점을 중심으로 반 바퀴 돌려 붙여요.", line: "돌린 사다리꼴의 아랫변은 위로, 윗변은 아래로 간다", why: "반 바퀴 돌리면 평행한 두 변이 자리를 바꾸고, 두 평행선 위에 그대로 이어진다", ms: 2600 },
     { say: (p) => `두 조각이 빈틈없이 맞물려 평행사변형이 됐어요. 밑변은 아랫변과 윗변을 이은 ${p.a + p.b}cm, 높이는 그대로 ${p.h}cm예요.`, line: (p) => `평행사변형 = (${p.b} + ${p.a}) × ${p.h} = ${(p.a + p.b) * p.h}㎠`, why: "평행사변형의 넓이 = 밑변 × 높이", ms: 2400 },
     { say: "처음 사다리꼴은 이 평행사변형의 꼭 절반이에요.", line: (p) => `사다리꼴 = (${p.a} + ${p.b}) × ${p.h} ÷ 2 = ${p.area}㎠`, why: "똑같은 사다리꼴 두 개로 평행사변형을 만들었다", ms: 2000 },
-    { say: "윗변을 점점 줄여 0으로 만들면 사다리꼴이 삼각형이 돼요. 그래도 같은 식이 맞아요: (0 + 아랫변) × 높이 ÷ 2.", line: "윗변이 0이면 삼각형: (0 + 밑변) × 높이 ÷ 2", why: "삼각형의 넓이 공식과 같다 — 사다리꼴 식이 더 넓은 경우를 다 덮는다", ms: 2800 },
+    { say: "윗변을 점점 줄여 0으로 만들면 사다리꼴이 삼각형이 돼요. 그래도 (0 + 아랫변) × 높이 ÷ 2, 같은 식이 맞아요.", line: "윗변이 0이면 삼각형: (0 + 밑변) × 높이 ÷ 2", why: "삼각형의 넓이 공식과 같다 — 사다리꼴 식이 더 넓은 경우를 다 덮는다", ms: 2800 },
   ],
   draw(f, k, p) {
     const { A, B, D, M } = p, Cc = p.C;
@@ -386,8 +406,9 @@ const trapArea = {
       const cp = [A, B, Cc, D].map((q) => rot(q, M, 180 * s1));
       f.poly(cp, { fill: C.blueSoft, stroke: C.blue, w: 2.4, opacity: copyOp });
       if (s1 > 0.95) {
-        f.label(P((Cc.x + cp[0].x) / 2, B.y + 22), `${p.a}cm`, { color: C.blue, size: 16, opacity: copyOp });
-        f.label(P((D.x + cp[1].x) / 2, A.y - 18), `${p.b}cm`, { color: C.blue, size: 16, opacity: copyOp });
+        // 아래 이어진 밑변 전체(b + a)의 호가 나오면 그 안에 a가 들어 있으니 이 호는 걷는다(두 호가 끝에서 겹치지 않게)
+        dimLen(f, Cc, cp[0], `${p.a}cm`, { side: 1, off: 18, color: C.blue, opacity: copyOp * (1 - s2) });
+        dimLen(f, D, cp[1], `${p.b}cm`, { side: -1, off: 18, color: C.blue, opacity: copyOp });
       }
     }
     f.poly([A4, B, Cc, D4], { draw: s0, fill: s3 > 0 ? C.orangeSoft : C.paper });
@@ -398,17 +419,16 @@ const trapArea = {
     const H = P(A4.x, B.y);
     f.seg(A4, H, { stroke: C.purple, w: 2.2, dash: "7 6", grow: clamp(s0 * 2 - 1), opacity: s0 > 0 ? 1 : 0 });
     f.right(H, A4, Cc, { color: C.purple, opacity: clamp(s0 * 2 - 1) });
-    f.label(P(H.x - 30, (A4.y + H.y) / 2), `${p.h}cm`, { color: C.purple, size: 16, opacity: clamp(s0 * 2 - 1) });
-    if (s4 < 1) f.label(P(top.x, A.y - 18), s4 > 0 ? `윗변 ${Math.round(p.a * (1 - s4) * 10) / 10}cm` : `윗변 ${p.a}cm`, { size: 16, opacity: s1 > 0.95 && s4 === 0 ? 0 : 1 });
+    dimLen(f, A4, H, `${p.h}cm`, { side: 1, off: 18, color: C.purple, opacity: clamp(s0 * 2 - 1) });   // 높이(왼쪽으로 휜 호)
+    // 윗변: 줄어드는 동안 호도 함께 줄고, 0이 되면 꼭짓점 위에 「윗변 0」 글자만
+    if (s4 < 1) dimLen(f, A4, D4, s4 > 0 ? `윗변 ${Math.round(p.a * (1 - s4) * 10) / 10}cm` : `윗변 ${p.a}cm`, { side: -1, off: 18, opacity: s1 > 0.95 && s4 === 0 ? 0 : 1 });
     else f.label(P(top.x, A.y - 18), "윗변 0", { size: 16 });
-    f.label(P((B.x + Cc.x) / 2, B.y + 22), `아랫변 ${p.b}cm`, { size: 16 });
+    dimLen(f, B, Cc, `아랫변 ${p.b}cm`, { side: 1, off: 18 });
     // 이어진 밑변
     if (s2 > 0 && s4 === 0) {
+      // 이어진 밑변 전체 = 아랫변 호보다 더 바깥의 큰 호(전체와 부분은 호 간격으로 가른다)
       const end = P(Cc.x + p.a * p.u, B.y);
-      f.seg(P(B.x, B.y + 48), P(end.x, B.y + 48), { stroke: C.orange, w: 3, grow: s2 });
-      f.seg(P(B.x, B.y + 40), P(B.x, B.y + 56), { stroke: C.orange, w: 3, opacity: s2 });
-      f.seg(P(end.x, B.y + 40), P(end.x, B.y + 56), { stroke: C.orange, w: 3, opacity: s2 });
-      f.label(P((B.x + end.x) / 2, B.y + 68), `${p.b} + ${p.a} = ${p.a + p.b}cm`, { color: "#b35f00", size: 16, opacity: s2 });
+      dimLen(f, B, end, `${p.b} + ${p.a} = ${p.a + p.b}cm`, { side: 1, off: 50, color: "#b35f00", opacity: s2 });
     }
     f.note(P(320, 390), `평행사변형 = (${p.b} + ${p.a}) × ${p.h} = ${(p.a + p.b) * p.h}㎠`, { opacity: s2 * (1 - s4), size: 18 });
     f.note(P(320, 414), `사다리꼴 = (${p.a} + ${p.b}) × ${p.h} ÷ 2 = ${p.area}㎠`, { opacity: s3 * (1 - s4), size: 18, color: "#b35f00" });
@@ -451,9 +471,11 @@ const rhombusArea = {
     f.right(add(O, up), add(R, up), add(T, up), { color: C.purple, opacity: clamp(s0 * 2 - 1) });
     if (!p.kite) [[T, R, up], [R, Bt, dn], [Bt, L, dn], [L, T, up]].forEach(([a, b, d]) => f.ticks(add(a, d), add(b, d), { opacity: s0 * (1 - s1) }));
     // 길이 이름
-    f.label(P(R.x + 14, O.y - gap), `가로 ${p.p}cm`, { color: C.purple, size: 16, opacity: clamp(s0 * 2 - 1), anchor: "start" });
-    f.label(P(O.x + 24, (T.y + O.y) / 2 - gap), `${p.q1}cm`, { color: C.purple, size: 16, opacity: clamp(s0 * 2 - 1), anchor: "start" });
-    f.label(P(O.x + 24, (O.y + Bt.y) / 2 + gap), `${p.q2}cm`, { color: C.purple, size: 16, opacity: clamp(s0 * 2 - 1), anchor: "start" });
+    // 세로 대각선 두 토막(= 두 삼각형의 높이)은 오른쪽으로 휜 호. 가로 대각선은 위 꼭짓점 ㄱ보다 높이 크게 휜 호(원장 2026-11-24 — 예전 「가로 p cm」 글자 대신):
+    // 낮게 휘면 글자가 세로 대각선·직각 표시에 걸린다. 크게 휜 호는 위 삼각형의 두 변보다 늘 바깥(위)에 있다.
+    dimLen(f, add(L, up), add(R, up), `${p.p}cm`, { side: -1, off: O.y - T.y + 26, color: C.purple, opacity: clamp(s0 * 2 - 1) });
+    dimLen(f, add(T, up), add(O, up), `${p.q1}cm`, { side: -1, off: 18, color: C.purple, opacity: clamp(s0 * 2 - 1) });
+    dimLen(f, add(O, dn), add(Bt, dn), `${p.q2}cm`, { side: -1, off: 18, color: C.purple, opacity: clamp(s0 * 2 - 1) });
     f.note(P(320, 380), `위 ${p.top}㎠ + 아래 ${p.bot}㎠`, { opacity: s2 * (1 - s3), size: 18 });
     f.note(P(320, 380), `${p.p} × ${p.q} = ${p.p * p.q}㎠ (둘러싼 직사각형)`, { opacity: s3, size: 17, color: C.orange });
     f.note(P(320, 410), `넓이 = ${p.p} × ${p.q} ÷ 2 = ${p.area}㎠`, { opacity: s3, size: 19, color: "#b35f00" });
@@ -489,7 +511,7 @@ const stairs = {
     { say: (p) => `직각으로만 꺾인 계단 모양이에요. 아랫변 ${p.W}cm와 옆변 ${p.H}cm만 알아요. 꺾인 변들의 길이를 몰라도 둘레를 구할 수 있을까요?`, line: (p) => `가로 ${p.W}cm, 세로 ${p.H}cm인 계단 모양의 둘레 = ?`, ms: 2000 },
     { say: "도형을 꼭 맞게 둘러싸는 직사각형을 그려요.", line: (p) => `둘러싼 직사각형: 가로 ${p.W}cm, 세로 ${p.H}cm`, why: "가로는 아랫변, 세로는 옆변과 같다", ms: 1800 },
     { say: "가로로 누운 빨간 변들을 모두 위로 밀어 올려요. 윗변에 빈틈도 겹침도 없이 이어져요.", line: (p) => `빨간 변(위쪽 가로 변)을 모두 더하면 아랫변과 같은 ${p.W}cm`, why: "계단은 한쪽 끝에서 다른 끝까지 한 칸씩 이어져 있다", ms: 2600 },
-    { say: "세로로 선 파란 변들을 모두 옆으로 밀어요. 옆변을 꼭 채워요.", line: (p) => `파란 변(꺾인 쪽 세로 변)을 모두 더하면 옆변과 같은 ${p.H}cm`, why: "위에서 아래까지 한 칸씩 이어져 있다", ms: 2600 },
+    { say: "세로로 선 파란 변들을 모두 옆으로 밀어요. 옆변을 빈틈없이 채워요.", line: (p) => `파란 변(꺾인 쪽 세로 변)을 모두 더하면 옆변과 같은 ${p.H}cm`, why: "위에서 아래까지 한 칸씩 이어져 있다", ms: 2600 },
     { say: (p) => `그러니 둘레는 둘러싼 직사각형의 둘레와 같아요. (${p.W} + ${p.H}) × 2 = ${2 * (p.W + p.H)}cm.`, line: (p) => `둘레 = (${p.W} + ${p.H}) × 2 = ${2 * (p.W + p.H)}cm`, why: "직각으로만 꺾인(계단) 도형은 변을 밀어 직사각형 둘레로 바꿀 수 있다", ms: 1800 },
   ],
   draw(f, k, p) {
@@ -504,8 +526,9 @@ const stairs = {
       f.seg(add(a, d), add(b, d), { stroke: kind === "h" ? C.red : C.blue, w: 4.5, opacity: clamp(s0 * 2 - 1) });
     });
     if (s4 > 0) f.poly(box, { fill: "none", stroke: C.purple, w: 5, opacity: s4 * 0.7 });
-    f.label(P(x0 + (p.W * u) / 2, y0 + p.H * u + 24), `${p.W}cm`, { size: 18 });
-    f.label(P(p.m ? x0 + p.W * u + 34 : x0 - 34, y0 + (p.H * u) / 2), `${p.H}cm`, { size: 18 });
+    const ctr = P(x0 + (p.W * u) / 2, y0 + (p.H * u) / 2);
+    dimLen(f, box[3], box[2], `${p.W}cm`, { away: ctr, off: 20, size: 18 });
+    dimLen(f, p.m ? box[1] : box[0], p.m ? box[2] : box[3], `${p.H}cm`, { away: ctr, off: 20, size: 18 });
     const nx = x0 + p.W * u + (p.m ? 78 : 46);
     f.note(P(nx, 130), `빨간 변 모두 = ${p.W}cm`, { anchor: "start", color: C.red, opacity: s2, size: 19 });
     f.note(P(nx, 175), `파란 변 모두 = ${p.H}cm`, { anchor: "start", color: C.blue, opacity: s3, size: 19 });
@@ -570,8 +593,9 @@ const diagRect = {
     f.label(add(A, P(-16, -14)), "ㄱ").label(add(B, P(-16, 14)), "ㄴ").label(add(Cc, P(16, 14)), "ㄷ").label(add(D, P(16, -14)), "ㄹ");
     f.label(add(Pp, P(-15, -15)), "ㅁ", { color: C.purple, opacity: op });
     // 길이(마지막 장면)
-    f.label(P((A.x + G.x) / 2, A.y - 18), `${p.w1}`, { size: 16, opacity: s5 }).label(P((G.x + D.x) / 2, A.y - 18), `${p.w2}`, { size: 16, opacity: s5 });
-    f.label(P(A.x - 26, (A.y + E.y) / 2), `${p.h1}`, { size: 16, opacity: s5 }).label(P(A.x - 26, (E.y + B.y) / 2), `${p.h2}`, { size: 16, opacity: s5 });
+    const ctr = mid(A, Cc);
+    dimLen(f, A, G, `${p.w1}`, { away: ctr, off: 18, opacity: s5 }); dimLen(f, G, D, `${p.w2}`, { away: ctr, off: 18, opacity: s5 });
+    dimLen(f, A, E, `${p.h1}`, { away: ctr, off: 18, opacity: s5 }); dimLen(f, E, B, `${p.h2}`, { away: ctr, off: 18, opacity: s5 });
     const nx = 470;
     f.note(P(nx, 150), "㉠ = ㉡", { anchor: "start", size: 26, opacity: s4 });
     f.note(P(nx, 200), `${p.area}㎠`, { anchor: "start", size: 22, opacity: s5, color: C.purple });
@@ -583,7 +607,8 @@ const diagRect = {
 // 언제는 그릴 수 없는지(짧은 두 변의 합이 긴 변보다 짧으면 두 호가 만나지 않는다)까지 장면으로 따진다.
 const SSS = [[7, 5, 6], [8, 6, 4], [6, 6, 6], [7, 4, 5], [6, 4, 4]];
 function sssGeo(a, b, c, u = 34) {
-  const B = P(320 - (a * u) / 2, 292), Cc = P(B.x + a * u, B.y);
+  // 밑변을 조금 내려 둔다 — 정삼각형처럼 높은 삼각형에서 위 호가 막대 글자를 지나지 않고, 아래 교점도 틀 안에 들도록
+  const B = P(320 - (a * u) / 2, 330), Cc = P(B.x + a * u, B.y);
   const x = (a * a + c * c - b * b) / (2 * a), y = Math.sqrt(Math.max(c * c - x * x, 0));
   return { B, C: Cc, A: P(B.x + x * u, B.y - y * u), A2: P(B.x + x * u, B.y + y * u) };
 }
@@ -593,7 +618,7 @@ const sssTri = {
   title: "세 변의 길이로 삼각형 작도하기",
   vary: "다른 세 길이로",
   width: 640,
-  height: 470,
+  height: 540,
   params(seed) {
     const [a, b, c] = pick(SSS, seed), u = 34;
     const g = sssGeo(a, b, c, u);
@@ -609,7 +634,7 @@ const sssTri = {
     { say: (p) => `컴퍼스를 빨간 막대 길이(${p.a}cm)만큼 벌려 B에 꽂고, 직선과 만나는 곳에 표시해요. 그 점이 C예요.`, line: (p) => `선분 BC = ${p.a}cm`, why: "컴퍼스는 벌린 길이를 그대로 옮긴다", ms: 3600 },
     { say: (p) => `이번엔 초록 막대 길이(${p.c}cm)로 벌려 B에 꽂고 위쪽에 호를 그어요. 남은 꼭짓점 A는 B에서 ${p.c}cm 떨어져 있어야 하니까, 이 호 위 어딘가에 있어요.`, line: (p) => `A는 B에서 ${p.c}cm인 호 위에 있다`, why: "원 위의 점은 모두 중심에서 같은 거리", ms: 3600 },
     { say: (p) => `파란 막대 길이(${p.b}cm)로 벌려 C에 꽂고 호를 그어요. A는 C에서도 ${p.b}cm 떨어져 있어야 해요.`, line: (p) => `A는 C에서 ${p.b}cm인 호 위에도 있다`, why: "같은 까닭 — 원 위의 점은 중심에서 같은 거리", ms: 3600 },
-    { say: "두 호가 만나는 점이 바로 A예요. 두 조건을 한꺼번에 만족하는 점은 여기뿐이에요. A와 B, A와 C를 이으면 삼각형 완성!", line: (p) => `두 호의 교점 A → 세 변이 ${p.a}·${p.b}·${p.c}cm인 삼각형 ABC`, why: "두 조건을 함께 만족하는 점은 두 호의 교점", ms: 2600 },
+    { say: "직선 위쪽에서 두 호가 만나는 점이 바로 A예요. 위쪽에서 두 조건을 한꺼번에 만족하는 점은 여기 하나뿐이에요. A와 B, A와 C를 이으면 삼각형 완성!", line: (p) => `두 호의 교점 A → 세 변이 ${p.a}·${p.b}·${p.c}cm인 삼각형 ABC`, why: "두 조건을 함께 만족하는 점은 두 호의 교점(직선 위쪽에는 하나)", ms: 2600 },
     { say: "직선 아래쪽에도 두 호가 만나는 점이 있어요. 그 점으로 그린 삼각형을 직선 BC를 따라 접어 올리면 처음 삼각형에 꼭 겹쳐요.", line: "아래 교점으로 그려도 뒤집으면 꼭 겹친다", why: "세 변의 길이가 정해지면 삼각형의 모양과 크기는 하나뿐", ms: 3600 },
     { say: (p) => `그런데 늘 그릴 수 있을까요? 두 막대를 ${p.bad.b}cm, ${p.bad.c}cm로 줄여 보면, 두 호가 서로 닿지 않아요. 짧은 두 변을 더해도 ${p.a}cm에 못 미치기 때문이에요.`, line: (p) => `${p.bad.b} + ${p.bad.c} < ${p.a} 이면 두 호가 만나지 않는다 → 삼각형이 안 된다`, why: "삼각형이 되려면 짧은 두 변의 합이 가장 긴 변보다 길어야 한다", ms: 3800 },
   ],

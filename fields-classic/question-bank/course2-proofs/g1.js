@@ -2,8 +2,25 @@
 // 본책은 「잘라서 맞춰 보니 일직선」으로 확인한다. 여기서는 한 걸음 더: 접는 까닭·같은 길이의 까닭을 근거로 쌓고,
 // 「다른 모양으로」를 눌러 어떤 모양이어도 같은 논증이 통한다는 것(일반화)을 본다. 그림 도구는 proof-board.js.
 import { C, P, add, sub, mul, lerp, mid, dist, dirDeg, polar, rot, fold, angleAt, clamp, ease, phase } from "../proof-board.js";
+import { dimArc } from "../length-dim.js?v=20261124h";
 
 const pick = (list, seed) => list[seed % list.length];
+// 길이 = 두 끝을 짚는 바깥 곡선 점선 + 그 가운데 끊은 자리에 손글씨(스킬 gfield-textbook-design 4-3,
+// 원장 2026-11-24 「도형의 변의 길이를 점선 호를 사용하여 길이를 써야지 기준이잖아」). 곡선·끊는 자리 계산은 length-dim.js dimArc.
+//   away: 도형 안쪽 점 — 그 반대쪽(바깥)으로 휜다 · side: +1/−1로 직접(a→b 진행 방향의 오른쪽이 +) · off: 곡선 꼭대기와 선분 사이
+const HAND = "'FC Hand','Nanum Pen Script',cursive";
+function dimLen(f, a, b, text, { away, side, off = 18, size = 16, color = C.ink, opacity = 1 } = {}) {
+  const l = Math.hypot(b.x - a.x, b.y - a.y);
+  if (opacity <= 0 || text == null || text === "" || l < 2) return f;
+  const nx = -(b.y - a.y) / l, ny = (b.x - a.x) / l, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  const sg = side ?? ((mx - away.x) * nx + (my - away.y) * ny >= 0 ? 1 : -1);
+  // 글자 상자가 선분에 걸리지 않을 만큼은 띄운다(세로 변의 긴 글자). 글자가 구간보다 길면 dimArc가 곡선 바깥에 둔다
+  const fs = size * 1.3, w = [...String(text)].reduce((t, ch) => t + (/[0-9.]/.test(ch) ? 0.56 : /[a-z]/i.test(ch) ? 0.58 : /\s/.test(ch) ? 0.3 : 0.95) * fs, 0);
+  const bend = w + 6 > l * 0.6 ? off : Math.max(off, Math.abs(nx) * w / 2 + Math.abs(ny) * fs * 0.55 + 4);
+  const svg = dimArc(a.x, a.y, b.x, b.y, sg * bend, text, { size: size * 1.3, font: HAND, ink: color, color, width: 1.5, dash: "5 4", gap: 3 })
+    .replace("<text ", `<text stroke="${C.paper}" stroke-width="5" paint-order="stroke" `);   // 다른 글자처럼 종이색 테두리
+  return f.raw(`<g class="pf-dim"${opacity < 1 ? ` opacity="${Math.round(opacity * 100) / 100}"` : ""}>${svg}</g>`);
+}
 const r0 = (v) => Math.round(v);
 const bottomNote = (f, text, o = {}) => f.note(P(320, 412), text, o);
 
@@ -25,7 +42,7 @@ const triSum = {
     { say: "위쪽을 접는 선을 따라 내려 접어요. 꼭짓점 ㄱ이 어디에 닿나요?", line: "꼭짓점 ㄱ(각 ㉠)이 밑변 위 ㄹ에 닿는다", why: "접는 선이 높이의 가운데라 위쪽 반이 아래쪽 반에 딱 포개진다", ms: 2400 },
     { say: "양쪽 모서리도 가운데 점에서 내린 선을 따라 접어요. ㄴ과 ㄷ도 ㄹ에 닿아요.", line: "꼭짓점 ㄴ(㉡)과 ㄷ(㉢)도 ㄹ에 닿는다", why: "ㄴ과 ㄹ 사이, ㄷ과 ㄹ 사이의 가운데에서 접었으니", ms: 2600 },
     { say: "세 각이 한 점 ㄹ에서 겹치지 않고 빈틈없이 모였고, 바깥 두 변은 곧은 밑변 위에 놓였어요.", line: "㉡ + ㉠ + ㉢ = 곧은 선 = 반 바퀴 = 180°", why: "한 점에서 곧은 선을 이루는 각은 반 바퀴", ms: 2000 },
-    { say: (p) => `이 삼각형은 ${p.a}° + ${p.b}° + ${p.c}° = 180°. 「다른 삼각형으로」를 눌러 보세요. 모양이 달라도 같은 까닭으로 접혀요.`, line: "어떤 삼각형도 세 각의 합은 180°", why: "가장 긴 변을 밑변으로 잡으면 ㄹ이 늘 밑변 위에 있어 똑같이 접을 수 있다", ms: 1400 },
+    { say: (p) => `이 삼각형에서는 ${p.a}° + ${p.b}° + ${p.c}° = 180°. 「다른 삼각형으로」를 눌러 보세요. 모양이 달라도 같은 까닭으로 접혀요.`, line: "어떤 삼각형도 세 각의 합은 180°", why: "가장 긴 변을 밑변으로 잡으면 ㄹ이 늘 밑변 위에 있어 똑같이 접을 수 있다", ms: 1400 },
   ],
   draw(f, k, p) {
     const { A, B, H, M1, M2 } = p, Cc = p.C;
@@ -230,7 +247,7 @@ const exterior = {
 const clock = {
   id: "clock-angle",
   unit: "3단원 · 360도와 정다각형",
-  title: "시계 두 바늘 사이의 각 따지기",
+  title: "시계 두 바늘 사이의 각은 어떻게 구할까",
   vary: "다른 시각으로",
   params(seed) {
     const [h, m] = pick([[4, 30], [2, 30], [7, 20], [8, 30], [1, 20], [10, 30]], seed);
@@ -240,7 +257,7 @@ const clock = {
   scenes: [
     { say: (p) => `${p.h}시 ${p.m}분, 시침과 분침 사이의 작은 쪽 각은 몇 도일까요? 두 바늘이 12에서 몇 도 돌았는지부터 따져요.`, line: (p) => `${p.h}시 ${p.m}분: 12에서 각 바늘이 돈 각을 구한다`, ms: 1600 },
     { say: (p) => `분침은 60분에 한 바퀴, 그러니 1분에 6°씩. ${p.m}분이면 ${p.M}°를 돌아요.`, line: (p) => `분침 = 6° × ${p.m} = ${p.M}°`, why: "360° ÷ 60분 = 1분에 6°", ms: 2600 },
-    { say: (p) => `시침은 1시간에 큰 눈금 한 칸(30°). ${p.h}시까지 ${p.h * 30}°, 그리고 ${p.m}분 동안 한 칸의 일부를 더 가요.`, line: (p) => `시침 = 30° × ${p.h} + ${p.m} ÷ 2 = ${p.Hh}°`, why: "60분에 30° → 1분에 30° ÷ 60 = 반 도(2분에 1°)", ms: 3000 },
+    { say: (p) => `시침은 1시간에 큰 눈금 한 칸(30°). ${p.h}시까지 ${p.h * 30}°, 그리고 ${p.m}분 동안 조금 더 가요. 1분에 반 도씩이에요.`, line: (p) => `시침 = 30° × ${p.h} + ${p.m} ÷ 2 = ${p.Hh}°`, why: "60분에 30° → 1분에 30° ÷ 60 = 반 도(2분에 1°)", ms: 3000 },
     { say: "두 바늘이 돈 각의 차가 두 바늘 사이의 각이에요. 180°보다 크면 반대쪽(작은 쪽)을 봐요.", line: (p) => (p.d > 180 ? `사이의 각 = 360° − ${p.d}° = ${p.small}°` : `사이의 각 = ${Math.max(p.M, p.Hh)}° − ${Math.min(p.M, p.Hh)}° = ${p.small}°`), why: "두 바늘 모두 12에서 같은 쪽(시계 방향)으로 잰 각", ms: 2200 },
   ],
   draw(f, k, p) {
@@ -287,9 +304,9 @@ const midSquare = {
   },
   scenes: [
     { say: (p) => `반지름이 ${p.r}cm인 원 안에 ${p.outer}을 그리고, 네 변의 가운데 점을 이어 ${p.inner}을 그렸어요. 색칠한 ${p.inner}의 한 변은 몇 cm일까요?`, line: (p) => `원의 반지름 ${p.r}cm, 색칠한 ${p.inner}의 한 변 = ?`, ms: 2000 },
-    { say: (p) => `원의 중심 ㅇ에서 위·오른쪽 변의 가운데 점으로 선을 그으면 ${p.outer}이 똑같이 4조각 나요. 그중 한 조각을 봐요.`, line: (p) => `ㅇ, 두 가운데 점, 꼭짓점 ㄱ이 ${p.quarter}을 이룬다`, why: (p) => `${p.outer}을 가로·세로 가운데 선으로 나눈 한 조각`, ms: 2200 },
+    { say: (p) => `원의 중심 ㅇ에서 위·오른쪽 변의 가운데 점으로 선을 그으면 ${p.outer}이 똑같이 4조각으로 나뉘어요. 그중 한 조각을 봐요.`, line: (p) => `ㅇ, 두 가운데 점, 꼭짓점 ㄱ이 ${p.quarter}을 이룬다`, why: (p) => `${p.outer}을 가로·세로 가운데 선으로 나눈 한 조각`, ms: 2200 },
     { say: (p) => `${p.quarter}의 두 대각선을 그어요. 하나는 중심에서 원 위의 꼭짓점까지(반지름), 다른 하나는 색칠한 ${p.inner}의 한 변이에요.`, line: "대각선 ㅇㄱ = 반지름", why: "꼭짓점 ㄱ이 원 위에 있다", ms: 2200 },
-    { say: "보라색 대각선을 돌려 빨간 대각선에 겹쳐 보면 길이가 꼭 같아요.", line: (p) => `색칠한 ${p.inner}의 한 변 = ㅇㄱ = ${p.r}cm`, why: "직사각형(정사각형)의 두 대각선은 길이가 같다", ms: 2600 },
+    { say: "보라색 대각선을 돌려 빨간 대각선에 겹쳐 보면 길이가 같아요.", line: (p) => `색칠한 ${p.inner}의 한 변 = ㅇㄱ = ${p.r}cm`, why: "직사각형(정사각형)의 두 대각선은 길이가 같다", ms: 2600 },
     { say: (p) => `네 조각 모두 같으니 네 변이 모두 ${p.r}cm. 둘레는 ${p.r} × 4 = ${p.r * 4}cm예요.`, line: (p) => `둘레 = ${p.r}cm × 4 = ${p.r * 4}cm`, why: "네 조각이 모두 같은 모양", ms: 1800 },
   ],
   draw(f, k, p) {
@@ -300,7 +317,7 @@ const midSquare = {
     f.poly([T, Lm, Bm, Rm], { fill: C.purpleSoft, stroke: C.purple, w: 2.4, opacity: clamp(s0 * 2 - 1) });
     f.dot(O, { opacity: s0 });
     f.seg(O, polar(O, Rr, 205), { stroke: C.soft, w: 2, dash: "5 5", opacity: s0 * (1 - s2) });
-    f.label(polar(O, Rr * 0.55, 212), `${p.r}cm`, { size: 16, color: C.ink, opacity: s0 * (1 - s2) });
+    dimLen(f, O, polar(O, Rr, 205), `${p.r}cm`, { side: -1, off: 18, color: C.ink, opacity: s0 * (1 - s2) });
     // 4등분과 한 조각
     f.seg(T, Bm, { stroke: C.soft, w: 1.6, dash: "5 5", grow: s1, opacity: s1 * 0.8 });
     f.seg(Lm, Rm, { stroke: C.soft, w: 1.6, dash: "5 5", grow: s1, opacity: s1 * 0.8 });
@@ -312,7 +329,8 @@ const midSquare = {
     let turn = ((want - ang) % 360 + 540) % 360 - 180;
     const a1 = rot(T, Q, turn * s3), a2 = rot(Rm, Q, turn * s3);
     if (s3 > 0) f.seg(a1, a2, { stroke: C.purple, w: 4, dash: s3 > 0.98 ? "10 7" : null, opacity: 0.95 });
-    f.label(add(polar(Q, 0, 0), P(18, 22)), s3 > 0.9 ? `${p.r}cm` : "", { size: 17, color: C.red });
+    // 길이는 색칠한 도형의 한 변(대각선이 서로 가로지르는 ㅇㄱ·ㄴㄹ 둘레를 피해, 아래 오른쪽 변 바깥에 호)
+    dimLen(f, Rm, Bm, `${p.r}cm`, { away: O, off: 18, color: C.red, opacity: clamp((s3 - 0.9) * 10) });
     // 네 변 같음
     [[T, Lm], [Lm, Bm], [Bm, Rm], [Rm, T]].forEach(([a, b]) => f.ticks(a, b, { opacity: s4, color: C.purple }));
     f.label(add(O, P(-14, 14)), "ㅇ").label(add(V[0], P(14, -12)), "ㄱ", { opacity: s1 });
@@ -374,7 +392,7 @@ const tilted = {
   scenes: [
     { say: "점과 점을 이어 기울어진 사각형을 그렸어요. 이것은 정사각형일까요? 넓이는 몇 칸일까요?", line: "기울어진 사각형: 정사각형인가? 넓이는?", ms: 1600 },
     { say: "바깥을 둘러싸는 큰 정사각형을 그리면, 귀퉁이에 직각삼각형 4개가 생겨요.", line: (p) => `귀퉁이 직각삼각형 4개(가로 ${p.a}, 세로 ${p.b})`, why: "점판의 가로줄·세로줄로 둘러쌌다", ms: 2000 },
-    { say: "그림 전체를 가운데를 중심으로 직각(반의 반 바퀴)만큼 돌려요. 삼각형들이 서로의 자리에 꼭 들어가요.", line: "돌려도 그대로 → 네 변의 길이가 같고 네 각이 같다", why: "직각만큼 돌리면 한 변이 다음 변 자리로 간다 → 정사각형", ms: 3000 },
+    { say: "그림 전체를 가운데를 중심으로 직각(반의 반 바퀴)만큼 돌려요. 삼각형들이 서로의 자리에 들어맞아요.", line: "돌려도 그대로 → 네 변의 길이가 같고 네 각이 같다", why: "직각만큼 돌리면 한 변이 다음 변 자리로 간다 → 정사각형", ms: 3000 },
     { say: "넓이는 큰 정사각형에서 귀퉁이 삼각형 4개를 빼면 돼요.", line: (p) => `넓이 = ${p.s} × ${p.s} − ${p.a} × ${p.b} ÷ 2 × 4 = ${p.s * p.s} − ${2 * p.a * p.b} = ${p.area}칸`, why: "직각삼각형 = 직사각형의 반", ms: 2400 },
   ],
   draw(f, k, p) {
@@ -424,7 +442,7 @@ const foldCut = {
     { say: "정사각형 색종이를 반으로 두 번 접으면 4장이 겹쳐요. 겹친 채로 구멍을 하나 오려 봐요.", line: "4장이 겹친 채로 한 번에 잘린다", why: "겹친 종이는 가위에 함께 잘린다", ms: 2200 },
     { say: "세로 접는 선을 따라 한 번 펼쳐요. 구멍이 어디에 생기나요?", line: "펼친 쪽 구멍 = 세로 접는 선에 비친 모양", why: "접혀 있던 종이가 접는 선을 축으로 넘어간다(뒤집기)", ms: 2200 },
     { say: "가로 접는 선을 따라 한 번 더 펼쳐요.", line: "아래 두 구멍 = 가로 접는 선에 비친 모양", why: "같은 까닭: 가로 접는 선을 축으로 뒤집혔다", ms: 2200 },
-    { say: (p) => (p.touch ? "접는 선에 걸친 구멍은 펼치면 거울 모양과 이어져 하나가 돼요. 그래서 구멍 수가 줄어요." : "펼친 모양은 세로선·가로선 모두에 대해 거울처럼 같아요. 구멍은 겹친 장 수만큼 4개."),
+    { say: (p) => (p.touch ? "접는 선에 걸친 구멍은 펼치면 거울 모양과 이어져 하나가 돼요. 그래서 구멍 수가 줄어요." : "펼친 모양은 세로선·가로선 모두에 대해 거울처럼 같아요. 구멍은 겹친 장 수만큼, 4개가 생겨요."),
       line: (p) => (p.touch ? "접는 선에 걸친 구멍은 둘이 이어져 하나로 → 구멍 2개" : "접는 선에 닿지 않은 구멍 하나 → 4개"), why: "한 번 펼칠 때마다 거울 모양이 하나씩 더 생긴다", ms: 1600 },
   ],
   draw(f, k, p) {
@@ -518,8 +536,8 @@ const twoFlips = {
     return { pts: pick(shapes, seed) };
   },
   scenes: [
-    { say: "오른쪽 위에 모양이 있어요. 빨간 점 하나를 따라가 봐요. 먼저 세로선을 축으로 뒤집어요(왼쪽과 오른쪽이 바뀜).", line: "1번 뒤집기: 왼쪽 ↔ 오른쪽", why: "세로선에 대한 거울", ms: 2400 },
-    { say: "이번에는 가로선을 축으로 뒤집어요(위와 아래가 바뀜).", line: "2번 뒤집기: 위 ↔ 아래", why: "가로선에 대한 거울", ms: 2400 },
+    { say: "오른쪽 위에 모양이 있어요. 빨간 점 하나를 따라가 봐요. 먼저 세로선을 축으로 뒤집어요. 왼쪽과 오른쪽이 바뀌어요.", line: "1번 뒤집기: 왼쪽 ↔ 오른쪽", why: "세로선에 대한 거울", ms: 2400 },
+    { say: "이번에는 가로선을 축으로 뒤집어요. 위와 아래가 바뀌어요.", line: "2번 뒤집기: 위 ↔ 아래", why: "가로선에 대한 거울", ms: 2400 },
     { say: "처음 모양을 두 선이 만나는 점을 중심으로 반 바퀴 돌려 봐요. 두 번 뒤집은 모양에 꼭 겹쳐요.", line: "뒤집기 2번 = 반 바퀴(180°) 돌리기", why: "두 번 뒤집으면 왼쪽↔오른쪽, 위↔아래가 모두 바뀐다 = 반 바퀴", ms: 2800 },
     { say: "그래서 숫자판이나 카드를 반 바퀴 돌리면, 좌우로 뒤집고 다시 위아래로 뒤집은 것과 같아요.", line: "반 바퀴 돌리기는 두 번 뒤집기로 바꿔 생각할 수 있다", why: "모든 점이 같은 자리로 간다", ms: 1600 },
   ],

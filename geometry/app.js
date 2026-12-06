@@ -244,6 +244,10 @@ const fixedCopy = {
     guideSuccess3: "대단해! 숨은 쌓기나무까지 잘 찾았어.",
     guideSuccess4: "끝까지 차근차근 잘 만들었어!",
     tutorialTake: "반짝이는 쌓기나무를 더미에서 끌어 와 볼까?",
+    tutorialTap: "판에서 표시된 칸을 눌러 쌓기나무를 하나 놓아 봐요.",
+    directHand: "판을 눌러 쌓아요",
+    chooseColor: "보관함에서 색을 먼저 골라요",
+    dragFromTray: "보관함에서 큐브를 끌어다 놓아요",
     tutorialPlace: "빨간 자리에 천천히 내려놓아 볼까?",
     tutorialStack: "잘했어! 방금 놓은 쌓기나무 위로 하나 더 올려 볼까?",
     tutorialReturn: "이제 맨 위 쌓기나무를 더미로 옮겨서 없애 보자.",
@@ -299,6 +303,10 @@ const fixedCopy = {
     guideSuccess3: "太厉害了！隐藏的积木也找到了。",
     guideSuccess4: "你一步一步坚持完成了！",
     tutorialTake: "把闪闪发光的积木从盒子里拖出来吧。",
+    tutorialTap: "点一下板上标出的格子，放一块积木。",
+    directHand: "点击棋盘搭积木",
+    chooseColor: "先在盒子里选择颜色",
+    dragFromTray: "从盒子里把积木拖到棋盘上",
     tutorialPlace: "慢慢放到红色位置上吧。",
     tutorialStack: "很好！再往刚才的积木上放一个吧。",
     tutorialReturn: "现在把最上面的积木拖回盒子里吧。",
@@ -355,6 +363,10 @@ const fixedCopy = {
     guideSuccess3: "すごい！隠れた積み木も見つけたね。",
     guideSuccess4: "最後までていねいに作れたね！",
     tutorialTake: "光っている積み木をトレイから動かしてみよう。",
+    tutorialTap: "板のしるしがあるマスを押して、つみきを一つ置こう。",
+    directHand: "板を押して積もう",
+    chooseColor: "トレイで色を先に選ぼう",
+    dragFromTray: "トレイからつみきを板へドラッグしよう",
     tutorialPlace: "赤い場所にゆっくり置いてみよう。",
     tutorialStack: "できた！今の積み木の上にもう一つ置こう。",
     tutorialReturn: "いちばん上の積み木をトレイへ戻してみよう。",
@@ -413,6 +425,10 @@ const fixedCopy = {
     guideSuccess3: "Amazing! You found the hidden cubes too.",
     guideSuccess4: "You built it carefully all the way through!",
     tutorialTake: "Drag the sparkling cube from the tray.",
+    tutorialTap: "Tap the marked square to place one cube.",
+    directHand: "Tap the board to build",
+    chooseColor: "Choose a color from the tray first",
+    dragFromTray: "Drag a cube from the tray to the board",
     tutorialPlace: "Lower it slowly onto the red guide.",
     tutorialStack: "Great! Place another cube on top of it.",
     tutorialReturn: "Now drag the top cube back to the tray.",
@@ -698,6 +714,7 @@ const state = {
   grid: emptyGrid(),
   colorGrid: emptyColorGrid(),
   selectedColor: "cube",
+  tapColor: null,
   countMode: false,
   counted: 0,
   holdingCube: false,
@@ -801,7 +818,11 @@ function createViewer(container, interactive) {
 
   if (interactive) {
     renderer.domElement.addEventListener("pointerdown", onPointerDown, { capture: true });
+    renderer.domElement.addEventListener("pointermove", onPointerMove);
     renderer.domElement.addEventListener("pointerup", onPointerUp);
+    renderer.domElement.addEventListener("pointercancel", (event) => {
+      if (downPoint?.id === event.pointerId) downPoint = null;
+    });
   }
 
   const viewer = { scene, camera, renderer, controls, container, frontIndicator, sun, grid };
@@ -1019,6 +1040,7 @@ function loadProblem() {
   state.grid = emptyGrid(boardSize);
   state.colorGrid = emptyColorGrid(boardSize);
   state.selectedColor = "cube";
+  state.tapColor = null;
   state.falling = [];
   state.wrongPlacements = 0;
   state.transitioning = false;
@@ -1153,8 +1175,21 @@ function createDropMarker() {
   return marker;
 }
 
+function usesDirectPlacement() {
+  return state.levelIndex === 0;
+}
+
+function requiresTrayDrag() {
+  return state.levelIndex === 1;
+}
+
+function usesTapPlacement() {
+  return !requiresTrayDrag() && (usesDirectPlacement() || isColorProblem());
+}
+
 function onPointerDown(event) {
-  downPoint = { x: event.clientX, y: event.clientY };
+  if (!event.isPrimary || event.button !== 0) return;
+  downPoint = { x: event.clientX, y: event.clientY, id: event.pointerId, moved: false };
   if (state.countMode || state.draggingCube || state.successPending) return;
   if (state.holdingCube) {
     event.preventDefault();
@@ -1167,16 +1202,34 @@ function onPointerDown(event) {
   event.preventDefault();
   event.stopPropagation();
   event.stopImmediatePropagation();
+  if (usesTapPlacement() || requiresTrayDrag()) {
+    downPoint.cube = cube.userData;
+    buildScene.renderer.domElement.setPointerCapture?.(event.pointerId);
+    return;
+  }
   startBuildCubeDrag(event, cube.userData.x, cube.userData.z);
 }
 
-function onPointerUp(event) {
-  if (!downPoint) return;
-  const moved = Math.hypot(event.clientX - downPoint.x, event.clientY - downPoint.y);
-  downPoint = null;
-  if (moved > 8) return;
+function onPointerMove(event) {
+  if (downPoint?.id !== event.pointerId || (!usesTapPlacement() && !requiresTrayDrag())) return;
+  if (Math.hypot(event.clientX - downPoint.x, event.clientY - downPoint.y) <= 8) return;
+  downPoint.moved = true;
+  if (downPoint.cube && !state.draggingCube) {
+    const { x, z } = downPoint.cube;
+    downPoint = null;
+    startBuildCubeDrag(event, x, z);
+  }
+}
 
-  if (state.holdingCube && !state.draggingCube && !state.draggingFromBoard) {
+function onPointerUp(event) {
+  if (downPoint?.id !== event.pointerId) return;
+  const start = downPoint;
+  downPoint = null;
+  if (start.moved || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) return;
+  if (state.draggingCube || state.draggingFromBoard) return;
+  if (requiresTrayDrag() && !state.countMode) return;
+
+  if (state.holdingCube && !usesTapPlacement()) {
     const cell = getCellFromCanvasPoint(event.clientX, event.clientY);
     if (!cell) return;
     placeAt(cell.x, cell.z);
@@ -1195,6 +1248,18 @@ function onPointerUp(event) {
   if (state.countMode) {
     countCube(object);
     return;
+  }
+  if (usesTapPlacement()) {
+    const cell = start.cube || getCellFromHit(object, hit.point);
+    if (!cell) return;
+    if (isColorProblem()) {
+      if (!state.tapColor) {
+        showToast(t("chooseColor"));
+        return;
+      }
+      state.selectedColor = state.tapColor;
+    }
+    placeAt(cell.x, cell.z);
   }
 }
 
@@ -1221,8 +1286,10 @@ function placeAt(x, z) {
   }
   const colorName = isColorProblem() ? state.selectedColor : "cube";
   const remaining = getRemainingInventory();
-  if (isColorProblem() && (remaining[colorName] || 0) <= 0) {
+  if ((usesDirectPlacement() || requiresTrayDrag() || isColorProblem()) && (remaining[colorName] || 0) <= 0) {
     showToast(t("pileFirst"));
+    state.holdingCube = false;
+    updateBuilderControls();
     return;
   }
   const previousHeight = state.grid[z][x];
@@ -1302,6 +1369,7 @@ function resetBuild() {
   state.grid = emptyGrid(boardSize);
   state.colorGrid = emptyColorGrid(boardSize);
   state.selectedColor = "cube";
+  state.tapColor = null;
   state.countMode = false;
   state.counted = 0;
   state.holdingCube = false;
@@ -1645,7 +1713,16 @@ function resizeViewer(viewer) {
   const width = Math.max(1, rect.width);
   const height = Math.max(1, rect.height);
   viewer.camera.aspect = width / height;
-  viewer.camera.fov = viewer.container.id === "targetCanvas" && width / height < 0.9 ? 50 : 38;
+  // Preserve enough horizontal view in the narrow tablet panels. A fixed
+  // vertical field of view cropped the outer cells of the 4-by-4 board. Keep
+  // those cells clear of the tool rail as well, without changing orbit angles.
+  const rail = document.querySelector(".control-strip")?.getBoundingClientRect();
+  const reserved = rail && rail.left < rect.right && rail.right > rect.left
+    ? Math.min(width * .35, Math.max(0, rect.right - rail.left + 12)) : 0;
+  const horizontalFit = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(20)) / ((width - reserved) / height)));
+  viewer.camera.fov = Math.max(38, Math.min(90, horizontalFit));
+  if (reserved) viewer.camera.setViewOffset(width, height, reserved / 2, 0, width, height);
+  else viewer.camera.clearViewOffset();
   viewer.camera.updateProjectionMatrix();
   viewer.renderer.setSize(width, height, false);
 }
@@ -1747,6 +1824,16 @@ function takeFromPile(event) {
     showToast(t("buildFirst"));
     return;
   }
+  if (requiresTrayDrag()) return;
+  if (isColorProblem()) {
+    const color = event.target.closest("[data-cube-color]")?.dataset.cubeColor;
+    if (color && getRemainingInventory()[color] > 0) {
+      state.tapColor = color;
+      state.selectedColor = color;
+      updateBuilderControls();
+    }
+    return;
+  }
   selectPileColorFromEvent(event);
   state.holdingCube = true;
   updateBuilderControls();
@@ -1792,16 +1879,28 @@ function startBuildCubeDrag(event, x, z) {
   document.addEventListener("pointercancel", cancel);
 }
 
-function startPileDrag(event) {
+function startPileDrag(event, trayColor = null, confirmed = false) {
+  if (!event.isPrimary || (event.type === "pointerdown" && event.button !== 0)) return;
   if (state.successPending) return;
   if (state.countMode) {
     showToast(t("buildFirst"));
     return;
   }
+  const colored = isColorProblem();
+  if (!confirmed && (colored || requiresTrayDrag())) {
+    const color = colored ? event.target.closest("[data-cube-color]")?.dataset.cubeColor : null;
+    if (!colored || (color && getRemainingInventory()[color] > 0)) awaitPileDrag(event, color);
+    return;
+  }
   event.preventDefault();
-  selectPileColorFromEvent(event);
+  if (trayColor) {
+    state.tapColor = requiresTrayDrag() ? null : trayColor;
+    state.selectedColor = trayColor;
+  } else {
+    selectPileColorFromEvent(event);
+  }
   const remaining = getRemainingInventory();
-  if (isColorProblem() && (remaining[state.selectedColor] || 0) <= 0) {
+  if ((usesTapPlacement() || requiresTrayDrag()) && (remaining[state.selectedColor] || 0) <= 0) {
     showToast(t("pileFirst"));
     updateBuilderControls();
     return;
@@ -1839,6 +1938,26 @@ function startPileDrag(event) {
   document.addEventListener("pointermove", move);
   document.addEventListener("pointerup", end);
   document.addEventListener("pointercancel", cancel);
+}
+
+function awaitPileDrag(event, color) {
+  const pointerId = event.pointerId;
+  const x = event.clientX;
+  const y = event.clientY;
+  const clear = (end) => {
+    if (end.pointerId !== pointerId) return;
+    document.removeEventListener("pointermove", move);
+    document.removeEventListener("pointerup", clear);
+    document.removeEventListener("pointercancel", clear);
+  };
+  const move = (next) => {
+    if (next.pointerId !== pointerId || Math.hypot(next.clientX - x, next.clientY - y) <= 8) return;
+    clear(next);
+    startPileDrag(next, color, true);
+  };
+  document.addEventListener("pointermove", move);
+  document.addEventListener("pointerup", clear);
+  document.addEventListener("pointercancel", clear);
 }
 
 function selectPileColorFromEvent(event) {
@@ -2058,9 +2177,12 @@ function updateBuilderControls() {
   const colorProblem = isColorProblem();
   pile.classList.toggle("color-problem", colorProblem);
   pile.classList.toggle("holding", state.holdingCube);
-  hand.textContent = state.holdingCube ? t("inHand") : t("emptyHand");
   updateWoodPile();
   updateColorTray();
+  const handKey = requiresTrayDrag() ? "dragFromTray"
+    : colorProblem ? (state.tapColor ? "directHand" : "chooseColor")
+      : (usesDirectPlacement() ? "directHand" : "emptyHand");
+  hand.textContent = t(state.holdingCube ? "inHand" : handKey);
   updateDragGhostColor();
 }
 
@@ -2080,12 +2202,15 @@ function updateColorTray() {
   const tray = document.querySelector("#colorTray");
   if (!tray) return;
   const remaining = getRemainingInventory();
+  if (state.tapColor && !remaining[state.tapColor]) state.tapColor = null;
+  const activeColor = state.draggingCube ? state.selectedColor : state.tapColor;
   tray.querySelectorAll("[data-cube-color]").forEach((button) => {
     const colorName = button.dataset.cubeColor;
     const count = remaining[colorName] || 0;
     button.hidden = !isColorProblem() || count <= 0;
     button.disabled = count <= 0;
-    button.classList.toggle("active", colorName === state.selectedColor);
+    button.classList.toggle("active", colorName === activeColor);
+    button.setAttribute("aria-pressed", String(colorName === activeColor));
     const label = button.querySelector("strong");
     if (label) label.textContent = `x${count}`;
   });
@@ -2140,7 +2265,8 @@ function setRandomGuide(keys, stateKey) {
 }
 
 function handlePlacementFeedback(previousHeight, x, z) {
-  const correct = isPlacedCubeCorrect(x, z, previousHeight);
+  const practicingStack = state.tutorialStep === 2 && previousHeight >= 1;
+  const correct = practicingStack || isPlacedCubeCorrect(x, z, previousHeight);
   showPlacementFlash(x, z, previousHeight, correct);
   if (!correct) {
     state.wrongPlacements += 1;
@@ -2152,7 +2278,7 @@ function handlePlacementFeedback(previousHeight, x, z) {
   }
 
   playPlacementSound();
-  if (state.tutorialStep === 1) {
+  if (state.tutorialStep === 0 || state.tutorialStep === 1) {
     setTutorialStep(2, "tutorialStack");
     showTutorialStackMarker(x, z, previousHeight + 1);
     return true;
@@ -2263,10 +2389,7 @@ function maybeStartTutorial() {
     return false;
   }
   state.tutorialStep = 0;
-  document.body.classList.add("tutorial-active");
-  setTutorialStep(0, "tutorialTake");
-  const tutorialButton = document.querySelector("#tutorialAction");
-  if (tutorialButton) tutorialButton.hidden = false;
+  setTutorialStep(0, "tutorialTap");
   return true;
 }
 
@@ -2286,8 +2409,8 @@ function setTutorialStep(step, guideKey) {
   dropMarker.visible = false;
   const pile = document.querySelector("#cubePile");
   const build = document.querySelector(".build-view");
-  if (step === 0 || step === 3) pile?.classList.add("tutorial-highlight");
-  if (step === 1 || step === 2) build?.classList.add("tutorial-highlight");
+  if (step === 3) pile?.classList.add("tutorial-highlight");
+  if (step <= 2) build?.classList.add("tutorial-highlight");
   if (step === 0) showTutorialMarker();
   setGuide(guideKey, true);
 }

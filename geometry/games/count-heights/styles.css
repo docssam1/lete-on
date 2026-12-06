@@ -730,7 +730,6 @@ body {
     padding: 0 5px;
   }
   .number-pad button { height: auto; min-height: 31px; border-radius: 5px; font-size: 16px; }
-  .number-pad .clear-key { display: none; }
 
   .action-bar {
     position: fixed;
@@ -1196,7 +1195,25 @@ body {
 .number-prompt { display: none; }
 .number-pad { grid-row: 4; align-content: stretch; padding: 0 10px; }
 .number-pad button { height: auto; min-height: 42px; }
-.number-pad .clear-key { display: none; }
+
+.sum-work.total-only { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 6px; }
+.clear-answer {
+  min-width: 0;
+  min-height: 48px;
+  height: 48px;
+  padding: 4px 6px;
+  border: 1px solid #ad8960;
+  border-radius: 6px;
+  background: #fff8eb;
+  color: #573c26;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.clear-answer:disabled { opacity: .4; cursor: default; }
+.clear-answer:focus-visible { outline: 3px solid #278958; outline-offset: 2px; }
 
 .action-bar {
   position: fixed;
@@ -1223,15 +1240,15 @@ body {
 .docssam {
   position: fixed;
   z-index: 24;
-  left: auto;
-  right: calc(62px + env(safe-area-inset-right));
+  left: max(16px, env(safe-area-inset-left));
+  right: auto;
   bottom: 12px;
   transform: none !important;
 }
 .speech-bubble { display: none; }
 .cubi-sprite {
-  width: 204px;
-  height: 204px;
+  width: 64px;
+  height: 64px;
   opacity: 1;
   filter: drop-shadow(0 10px 8px rgba(31, 18, 9, .28));
   transform-origin: 50% 100%;
@@ -1247,11 +1264,16 @@ body {
      landscape (it's the last-declared equal-specificity match), so the
      top-board row weight here is what determines the real cell size. */
   .answer-panel {
-    grid-template-rows: 31px minmax(100px, 1.6fr) 38px minmax(66px, .7fr);
+    grid-template-rows: 38px minmax(100px, 1.6fr) 50px minmax(88px, .7fr);
   }
   .answer-panel:has(#topBoard:not([hidden])) {
-    grid-template-rows: 31px minmax(100px, 1.6fr) 38px minmax(66px, .7fr);
+    grid-template-rows: 38px minmax(100px, 1.6fr) 50px minmax(88px, .7fr);
   }
+  .answer-panel > header { height: 38px; }
+  .answer-panel .view-switch { height: 30px; }
+  .sum-work .total-display { min-height: 44px; height: 44px; }
+  .sum-work.total-only { grid-template-columns: minmax(0, 1fr) 56px; gap: 4px; }
+  .clear-answer { min-height: 44px; height: 44px; font-size: 12px; }
   /* This grid has 4 rows (the number-prompt row is gone — the prompt itself
      is display:none in the focused shell), so the pad belongs in row 4.
      Leaving it at 5 parked it in an implicit row and left a dead gap
@@ -1259,7 +1281,7 @@ body {
   .number-pad { grid-row: 4; }
   .answer-panel:has(#topBoard:not([hidden])) .number-pad { grid-row: 4; }
   .action-bar { top: 5px; right: max(4px, env(safe-area-inset-right)); bottom: 5px; width: 46px; gap: 2px; padding: 3px; }
-  .docssam { right: calc(50px + env(safe-area-inset-right)); bottom: 4px; }
+  .docssam { left: max(10px, env(safe-area-inset-left)); right: auto; bottom: 4px; }
   .cubi-sprite { width: 38px; height: 38px; }
 }
 

@@ -53,26 +53,29 @@
     return `<path class="${className}" d="M${round(s.x)} ${round(s.y)} A${radius} ${radius} 0 0 ${delta >= 0 ? 1 : 0} ${round(e.x)} ${round(e.y)}"/>`;
   }
 
-  function diagram(shape, solution = false) {
-    const basePoints = Object.values(shape.points).map(p=>rotate(p,-120));
+  // 2026-11-30 원본 p.30 예제 4-4처럼 밑변 ㄴㄷ을 가로(ㄴ 왼쪽)로 두고, 원본에 없는 같은 길이 표시와 "?"는 그리지 않는다.
+  function baseTurn(shape) { const N = shape.points.N, D = shape.points.D; return -Math.atan2(D.y - N.y, D.x - N.x) * 180 / Math.PI; }
+  function diagram(shape, solution = false, targetLabel = "") {
+    const turn = baseTurn(shape);
+    const basePoints = Object.values(shape.points).map(p=>rotate(p,turn));
     const minX=Math.min(...basePoints.map(p=>p.x)), maxX=Math.max(...basePoints.map(p=>p.x));
     const minY=Math.min(...basePoints.map(p=>p.y)), maxY=Math.max(...basePoints.map(p=>p.y));
     const width=500,height=330,pad=60;
     const scale=Math.min((width-2*pad)/(maxX-minX),(height-2*pad)/(maxY-minY));
     const project=p=>({x:round(pad+(p.x-minX)*scale+(width-2*pad-(maxX-minX)*scale)/2), y:round(height-pad-(p.y-minY)*scale-(height-2*pad-(maxY-minY)*scale)/2)});
-    const p=Object.fromEntries(Object.entries(shape.points).map(([k,v])=>[k,project(rotate(v,-120))]));
+    const p=Object.fromEntries(Object.entries(shape.points).map(([k,v])=>[k,project(rotate(v,turn))]));
     const line=(a,b,cls="")=>`<line${cls?` class="${cls}"`:""} x1="${p[a].x}" y1="${p[a].y}" x2="${p[b].x}" y2="${p[b].y}"/>`;
     const label=(key,text,dx,dy,cls="")=>`<text class="source52-p30e44-label${cls?` ${cls}`:""}" x="${round(p[key].x+dx)}" y="${round(p[key].y+dy)}">${text}</text>`;
     const centerLabel=(v,a,b,dist,text,cls)=>{const u={x:p[a].x-p[v].x,y:p[a].y-p[v].y},w={x:p[b].x-p[v].x,y:p[b].y-p[v].y},un=Math.hypot(u.x,u.y),wn=Math.hypot(w.x,w.y),dx=u.x/un+w.x/wn,dy=u.y/un+w.y/wn,n=Math.hypot(dx,dy);return `<text class="${cls}" x="${round(p[v].x+dx/n*dist-8)}" y="${round(p[v].y+dy/n*dist+5)}">${text}</text>`};
     const given=`${arc(p,"G","N","D",19,"source52-p30e44-angle")}${centerLabel("G","N","D",42,`${shape.given}°`,"source52-p30e44-given")}`;
     const [v,a,b]=[["D","M","N"],["N","G","D"],["R","N","D"]][shape.index];
     const result=[shape.answer1,180-2*shape.given,30][shape.index];
-    const targets=`${arc(p,v,a,b,20,solution?"source52-p30e44-answer-arc":"source52-p30e44-target-arc")}${centerLabel(v,a,b,43,solution?`${result}°`:"?",solution?"source52-p30e44-answer":"source52-p30e44-target")}`;
+    const targets=`${arc(p,v,a,b,20,solution?"source52-p30e44-answer-arc":"source52-p30e44-target-arc")}${centerLabel(v,a,b,43,solution?`${result}°`:targetLabel,solution?"source52-p30e44-answer":"source52-p30e44-target")}`;
     const tick=(a,b)=>{const dx=p[b].x-p[a].x,dy=p[b].y-p[a].y,len=Math.hypot(dx,dy),mx=(p[a].x+p[b].x)/2,my=(p[a].y+p[b].y)/2,nx=-dy/len*6,ny=dx/len*6;return `<line class="source52-p30e44-equal" x1="${round(mx-nx)}" y1="${round(my-ny)}" x2="${round(mx+nx)}" y2="${round(my+ny)}"/>`};
     const equalSideMark=`${tick("G","N")}${tick("N","D")}`;
     const labelSet=`${label("G","ㄱ",-18,-12)}${label("N","ㄴ",-18,19)}${label("D","ㄷ",-8,20)}${label("M","ㅁ",-17,-10)}${label("R","ㄹ",12,5)}`;
     const aria=`이등변삼각형과 두 정삼각형, ㄱㄴ과 ㄴㄷ이 같고 ∠ㄴㄱㄷ은 ${shape.given}도${solution?`, 표시한 각은 ${result}도`:`, 표시한 각을 구함`}`;
-    return `<svg class="source52-p30e44-diagram" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(aria)}" xmlns="http://www.w3.org/2000/svg"><g class="source52-p30e44-lines">${line("G","N")}${line("N","D")}${line("G","D")}${line("G","M")}${line("M","N")}${line("G","R")}${line("D","R")}${line("N","R")}${line("M","D")}</g>${given}${equalSideMark}${targets}${labelSet}</svg>`;
+    return `<svg class="source52-p30e44-diagram" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(aria)}" xmlns="http://www.w3.org/2000/svg"><g class="source52-p30e44-lines">${line("G","N")}${line("N","D")}${line("G","D")}${line("G","M")}${line("M","N")}${line("G","R")}${line("D","R")}${line("N","R")}${line("M","D")}</g>${given}${targets}${labelSet}</svg>`;
   }
 
   function makeQuestion(variant=0,difficultyOffset=0,reviewLocked=false) {

@@ -112,11 +112,11 @@ test("English and Chinese exam entry, submission, feedback and saved aggregates 
   assert.match(await page.locator(".mock-score").textContent(), /25\s*\/\s*25/);
   assert.deepEqual(await untranslated(page), []);
   await page.goto(base + "/competition-paper-review.html?grade=7&program=amc8&year=2023&locale=en");
-  await page.locator('[data-question="1"][data-field="answer"]').selectOption("E");
+  await page.locator('[data-question="1"][data-field="answer"]').selectOption("E", { force: true });
   await page.locator('[data-question="1"][data-field="status"]').selectOption("wrong");
   await page.locator('[data-question="1"][data-field="domain"]').selectOption("number");
   await page.locator('[data-question="1"][data-field="reason"]').selectOption("approach");
-  await page.locator("#review-exam-date").fill("2026-11-14");
+  await openReviewOptions(page);await page.locator("#review-exam-date").fill("2026-11-14");
   await page.locator("[data-boarding-content-locale]").selectOption("zh-Hans");
   await page.locator(".review-form-actions button[type=submit]").click();
   await settled(page);
@@ -177,3 +177,7 @@ test("AIME integer entry survives a language switch and uses the same answer and
   assert.deepEqual(errors, []);
   await page.close();
 });
+
+async function openReviewOptions(page) {
+  if (await page.locator("#review-extra-options").getAttribute("open") === null) await page.locator("#review-extra-options > summary").click();
+}

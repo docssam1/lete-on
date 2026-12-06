@@ -113,15 +113,9 @@
     target.replaceChildren();
     const currentId = plan.items.includes(plan.active) ? plan.active : plan.items[0];
     const item = catalog.get(currentId);
-    if (!item) {
-      const empty = element("div", "", "study-empty");
-      empty.append(element("h2", "무엇을 공부할까요?"), element("p", "교과 단원이나 관심 있는 대회부터 골라 보세요.", "study-muted"));
-      const actions = element("div", "", "study-actions");
-      actions.append(link("교과 고르기", "#study-add", true), link("경시 고르기", "#study-contests"));
-      empty.append(actions);
-      target.append(empty);
-      return;
-    }
+    target.hidden = !item;
+    $("study-jump-add").hidden = !item;
+    if (!item) return;
     const scene = element("article", "", "study-scene");
     scene.append(element("span", item.label, "study-item-kind"), element("h2", item.title), element("p", item.description), openLink(item, plan.opened[item.id] ? "이어서 공부하기" : "공부 시작하기", true));
     if (["7.NS.A", "7.RP.A"].includes(item.id)) {
@@ -142,18 +136,19 @@
       stop.append(element("strong", entry[1]));
       stops.append(stop);
     });
-    target.append(stops, link("학년별 보딩 로드맵 보기", "#grade-map"));
+    target.append(stops);
   }
   function renderQueue() {
     const queue = $("study-queue");
     queue.replaceChildren();
-    $("study-queue-empty").hidden = plan.items.length > 0;
+    $("study-queue-panel").hidden = !plan.items.length;
     plan.items.forEach(function (id, index) {
       const item = catalog.get(id);
       const row = element("li");
       row.append(element("span", item.label, "study-item-kind"));
       const choose = button(item.title, function () { save(function (state) { state.active = id; }, item.title + "을 골랐어요.", choose.id); }, "study-item-title");
       choose.id = "study-item-" + id;
+      if (id === (plan.active || plan.items[0])) choose.setAttribute("aria-current", "true");
       row.append(choose);
       const controls = element("div", "", "study-controls");
       const up = button("위로", function () {
@@ -175,7 +170,7 @@
       first.disabled = index === 0 || !storageAvailable;
       const remove = button("빼기", function () {
         const nextFocus = plan.items[index + 1] || plan.items[index - 1];
-        save(function (state) { state.items = state.items.filter(function (value) { return value !== id; }); }, item.title + "을 목록에서 뺐어요.", nextFocus ? "study-item-" + nextFocus : "study-kind");
+        save(function (state) { state.items = state.items.filter(function (value) { return value !== id; }); }, item.title + "을 목록에서 뺐어요.", nextFocus ? "study-item-" + nextFocus : "study-filter-kind-" + filters.kind);
       });
       remove.setAttribute("aria-label", t(item.title + " 목록에서 빼기"));
       remove.disabled = !storageAvailable;
@@ -190,27 +185,32 @@
       row.append(openLink(catalog.get(entry[0]), catalog.get(entry[0]).title));
       history.append(row);
     });
-    if (!history.children.length) history.append(element("li", "학습 자료를 열면 여기에 남아요."));
+    $("study-recent").hidden = !history.children.length;
   }
   function renderCatalog() {
-    const kind = $("study-kind").value;
-    const program = $("study-program").value;
+    const { kind, grade, program, year, form } = filters;
     const archive = library.archiveFor(program);
     $("study-grade-field").hidden = kind !== "curriculum";
     $("study-program-field").hidden = kind === "curriculum";
     $("study-year-field").hidden = kind !== "contest" || !archive;
-    $("study-form-field").hidden = kind !== "contest" || !archive || !$("study-form").value;
-    let items = Array.from(catalog.values()).filter(function (item) {
-      if (kind === "curriculum") return item.kind === kind && String(item.grade) === $("study-grade").value;
-      if (kind === "topic") return item.kind === kind && item.program === program;
-      return item.kind === kind && item.program === program && (!archive || !$("study-year").value ? !item.year : item.year === Number($("study-year").value) && item.form === $("study-form").value);
+    $("study-form-field").hidden = kind !== "contest" || !year || !form;
+    const items = Array.from(catalog.values()).filter(function (item) {
+      if (kind === "curriculum") return item.kind === kind && String(item.grade) === grade;
+      if (item.kind !== kind || item.program !== program) return false;
+      if (kind === "topic") return true;
+      return year ? item.year === Number(year) && item.form === form : !item.year;
     });
     const target = $("study-catalog");
     target.replaceChildren();
     items.forEach(function (item) {
       const row = element("li");
-      const copy = element("div");
-      copy.append(element("strong", item.title), element("p", item.description, "study-muted"));
+      const copy = element("div", "", "study-resource-name");
+      if (item.kind === "curriculum" && typeof item.grade === "number") copy.append(element("small", item.id));
+      const titleLink = openLink(item, item.title);
+      titleLink.className = "study-resource-link";
+      titleLink.id = "study-resource-" + item.id;
+      copy.append(titleLink);
+      if (item.kind === "contest") copy.append(element("p", item.description, "study-muted"));
       const languageNote = materialLanguage(item);
       if (languageNote) copy.append(languageNote);
       const actions = element("div", "", "study-actions");
@@ -218,11 +218,14 @@
       const addButton = button(inPlan ? "담았어요 · 목록 보기" : "내 공부에 담기", function () {
         if (!inPlan) { add(item.id); return; }
         location.hash = "#my-study";
+        showView();
         $("study-item-" + item.id).focus();
       });
       addButton.id = "study-add-" + item.id;
+      addButton.classList.toggle("is-added", inPlan);
       addButton.disabled = !storageAvailable;
-      actions.append(openLink(item, "열기"), addButton);
+      addButton.setAttribute("aria-labelledby", addButton.id + " " + titleLink.id);
+      actions.append(addButton);
       row.append(copy, actions);
       target.append(row);
     });
@@ -232,25 +235,88 @@
       target.append(empty);
     }
   }
-  function updateForms() {
-    const program = $("study-program").value;
-    const forms = library.formsFor(program, Number($("study-year").value));
-    $("study-form").replaceChildren();
-    forms.forEach(function (form) { $("study-form").append(new Option(form || t("단일 회차"), form)); });
+  const filters = {
+    kind: programNames[params.get("program")] ? "contest" : "curriculum",
+    grade: String(grade), program: programNames[params.get("program")] ? params.get("program") : "amc8",
+    year: "", form: ""
+  };
+  function radio(name, value, label) {
+    const wrap = element("label");
+    const input = element("input");
+    input.type = "radio";
+    input.name = "study-filter-" + name;
+    input.id = input.name + "-" + value;
+    input.value = value;
+    input.checked = value === filters[name];
+    wrap.append(input, element("span", label));
+    return wrap;
   }
-  function updateYears() {
-    const archive = library.archiveFor($("study-program").value);
-    $("study-year").replaceChildren(new Option(t("연도는 나중에 고르기"), ""));
-    if (archive) archive.years.forEach(function (year) { $("study-year").append(new Option(language.current() === "ko" ? year + "년" : language.current() === "en" ? String(year) : year + "年", year)); });
-    updateForms();
+  function setOptions(name, entries) {
+    $("study-" + name).replaceChildren(...entries.map(([value, label]) => radio(name, value, label)));
   }
-  function render() { renderCurrent(); renderQueue(); renderCatalog(); }
+  function drawForms() {
+    const forms = filters.year ? library.formsFor(filters.program, Number(filters.year)) : [];
+    if (!forms.includes(filters.form)) filters.form = forms[0] || "";
+    setOptions("form", forms.filter(Boolean).map(value => [value, value]));
+  }
+  function drawYears() {
+    const holder = $("study-year");
+    const wasOpen = holder.querySelector("details[open]");
+    const archive = library.archiveFor(filters.program);
+    holder.replaceChildren();
+    if (!archive) return;
+    holder.append(radio("year", "", "회차 목록"));
+    const older = element("details", "", "study-earlier-years");
+    older.append(element("summary", "이전 연도"));
+    const group = element("div", "", "study-options");
+    archive.years.forEach(function (year, index) {
+      const value = String(year);
+      const choice = radio("year", value, value);
+      if (index < 8) holder.append(choice);
+      else group.append(choice);
+    });
+    if (group.childElementCount) {
+      older.open = Boolean(wasOpen) || Boolean(group.querySelector("input:checked"));
+      older.append(group);
+      holder.append(older);
+    }
+  }
+  function drawKinds(contests) {
+    const kinds = [["contest", "경시 기출"], ["topic", "경시 주제"]];
+    if (!contests) kinds.unshift(["curriculum", "교과 단원"]);
+    setOptions("kind", kinds);
+  }
+  function drawFilters() {
+    drawKinds(location.hash === "#study-contests");
+    setOptions("grade", [["6", "Grade 6"], ["7", "Grade 7"], ["course", "과목별 교재"]]);
+    setOptions("program", Object.entries(programNames));
+    drawYears();
+    drawForms();
+  }
+  function render() {
+    renderCurrent(); renderQueue(); renderCatalog();
+    if (window.GFIELDConceptPathView) window.GFIELDConceptPathView.render({
+      item: catalog.get(plan.items.includes(plan.active) ? plan.active : plan.items[0]),
+      plan: plan, catalog: catalog, storage: storageAvailable ? localStorage : null, storageAvailable: storageAvailable, add: add
+    });
+  }
 
   const main = $("main");
   const curriculumSections = Array.from(main.children).filter(function (node) {
     return node.id !== "my-study" && node.id !== "study-contests";
   });
   const picker = $("study-add");
+  const compact = matchMedia("(max-width: 760px)");
+  function placeQueue() {
+    const panel = $("study-queue-panel");
+    const parent = compact.matches ? $("study-mobile-queue") : document.querySelector(".study-side");
+    if (panel.parentElement === parent) return;
+    const focused = panel.contains(document.activeElement) ? document.activeElement : null;
+    parent.prepend(panel);
+    if (focused) focused.focus({ preventScroll: true });
+  }
+  compact.addEventListener("change", placeQueue);
+  placeQueue();
   function showView() {
     const hash = location.hash;
     const home = !hash || ["#my-study", "#study-add"].includes(hash);
@@ -261,47 +327,48 @@
       node.toggleAttribute("data-study-hidden", home || contests);
 
     });
-    if (contests) {
-      $("study-contest-picker").append(picker);
-      if ($("study-kind").value === "curriculum") {
-        $("study-kind").value = "contest";
-        renderCatalog();
-      }
-    } else {
-      $("my-study").append(picker);
-    }
+    const parent = $(contests ? "study-contest-picker" : "study-home-picker");
+    if (picker.parentElement !== parent) parent.append(picker);
+    const status = $("study-status");
+    if (contests && status.parentElement !== parent) picker.before(status);
+    if (!contests && status.parentElement !== $("my-study")) document.querySelector(".study-layout").before(status);
+    if (contests && filters.kind === "curriculum") filters.kind = "contest";
+    drawKinds(contests);
+    renderCatalog();
     document.querySelectorAll("[data-study-view]").forEach(function (node) {
       const active = node.dataset.studyView === (home ? "home" : contests ? "contests" : "curriculum");
       if (active) node.setAttribute("aria-current", "page");
       else node.removeAttribute("aria-current");
     });
   }
-  $("study-grade").value = String(grade);
-  if (programNames[params.get("program")]) {
-    $("study-program").value = params.get("program");
-    $("study-kind").value = "contest";
-  }
-  $("study-kind").addEventListener("change", renderCatalog);
-  $("study-grade").addEventListener("change", renderCatalog);
-  $("study-program").addEventListener("change", function () { updateYears(); renderCatalog(); });
-  $("study-year").addEventListener("change", function () { updateForms(); renderCatalog(); });
-  $("study-form").addEventListener("change", renderCatalog);
+  picker.addEventListener("change", function (event) {
+    const input = event.target;
+    if (!input.matches('input[type="radio"]')) return;
+    const name = input.name.slice("study-filter-".length);
+    filters[name] = input.value;
+    if (name === "program") {
+      filters.year = "";
+      filters.form = "";
+      drawYears();
+    }
+    if (name === "program" || name === "year") drawForms();
+    renderCatalog();
+  });
   window.addEventListener("hashchange", showView);
   window.addEventListener("gfield-study-locale", function () {
-    for (const option of $("study-year").options) {
-      option.textContent = option.value ? language.current() === "ko" ? option.value + "년" : language.current() === "en" ? option.value : option.value + "年" : t("연도는 나중에 고르기");
-    }
-    if ($("study-form").options.length === 1 && !$("study-form").value) $("study-form").options[0].textContent = t("단일 회차");
+    drawFilters();
     $("study-status").textContent = "";
     render();
     showView();
   });
   window.addEventListener("storage", function (event) {
+    if (event.key && event.key.startsWith("gfield-unit-workbook:")) { render(); return; }
     if (event.key !== model.key && event.key !== null) return;
     try { plan = model.load(localStorage, catalog); render(); }
     catch (_error) { $("study-status").textContent = t("목록을 다시 읽지 못했어요. 새로고침해 주세요."); }
   });
-  updateYears();
+  window.addEventListener("pageshow", render);
+  drawFilters();
   render();
   showView();
 })();

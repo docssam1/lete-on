@@ -21,46 +21,36 @@ const domainSummary = new Map(DOMAINS.map((domain) => [domain.id, (middle) => {
   return templates[domain.id];
 }]));
 
-assert(curriculumTypeIds.size === 444, `expected 444 unique curriculum types, got ${curriculumTypeIds.size}`);
-assert(typePlacements.length === 491, `expected 491 curriculum placements, got ${typePlacements.length}`);
+assert(curriculumTypeIds.size === 922, `expected 922 unique curriculum types, got ${curriculumTypeIds.size}`);
+assert(typePlacements.length === 992, `expected 992 curriculum placements, got ${typePlacements.length}`);
 assert(CONCEPT_DEFINITIONS.length === 65, `expected 65 explicit concept definitions, got ${CONCEPT_DEFINITIONS.length}`);
-assert(Object.keys(TYPE_CONCEPT_LESSONS).length === 86, `expected 86 concept links, got ${Object.keys(TYPE_CONCEPT_LESSONS).length}`);
+assert(Object.keys(TYPE_CONCEPT_LESSONS).length === 79, `expected 79 concept links, got ${Object.keys(TYPE_CONCEPT_LESSONS).length}`);
 assert(new Set(CONCEPT_DEFINITIONS.map((definition) => definition.id)).size === CONCEPT_DEFINITIONS.length, "duplicate concept definition id");
 
 const expectedPilot = Object.freeze({
-  "shape-quarter-half-turn": Object.freeze({
-    conceptId: "concept:geometry:rotation-center-turn",
-    placementBooks: Object.freeze(["book-01", "book-04"])
-  }),
-  "tetromino-family-choice": Object.freeze({
+  "polyomino-all-draw-b4": Object.freeze({
     conceptId: "concept:geometry:tetromino-connectivity-fit",
     sourceBookId: "book-04",
     placementBooks: Object.freeze(["book-04"])
   }),
-  "tetromino-square-composition": Object.freeze({
+  "same-piece-rect-tiling-b4": Object.freeze({
     conceptId: "concept:geometry:tetromino-connectivity-fit",
     sourceBookId: "book-04",
     placementBooks: Object.freeze(["book-04"])
-  }),
-  "rotational-partition-two": Object.freeze({
-    conceptId: "concept:geometry:rotational-congruent-partition",
-    sourceBookId: "book-04",
-    placementBooks: Object.freeze(["book-01", "book-04", "book-09"])
   }),
   "rotational-partition-four": Object.freeze({
     conceptId: "concept:geometry:rotational-congruent-partition",
     sourceBookId: "book-04",
     placementBooks: Object.freeze(["book-01", "book-04", "book-09"])
   }),
-  "digital-grid-transform": Object.freeze({
+  "number-board-three-moves-2x2-b4": Object.freeze({
     conceptId: "concept:geometry:sequential-rigid-transforms",
     sourceBookId: "book-04",
     placementBooks: Object.freeze(["book-04"])
   }),
   "fold-cut-unfold-one-draw": Object.freeze({
     conceptId: "concept:geometry:fold-reflection-unfold",
-    sourceBookId: "book-04",
-    placementBooks: Object.freeze(["book-04"])
+    placementBooks: Object.freeze(["book-01", "book-04"])
   }),
   "fold-number-grid-one": Object.freeze({
     conceptId: "concept:geometry:folded-number-cut-sum",
@@ -75,7 +65,7 @@ const expectedPilot = Object.freeze({
   "fold-number-grid-two-diagonal": Object.freeze({
     conceptId: "concept:geometry:folded-number-cut-sum",
     sourceBookId: "book-04",
-    placementBooks: Object.freeze(["book-04"])
+    placementBooks: Object.freeze(["book-01", "book-04"])
   }),
   "cube-count-solid": Object.freeze({
     conceptId: "concept:geometry:cube-column-total-count",
@@ -85,33 +75,29 @@ const expectedPilot = Object.freeze({
   "cube-minimum-from-solid": Object.freeze({
     conceptId: "concept:geometry:cube-minimum-visible-support",
     sourceBookId: "book-04",
-    placementBooks: Object.freeze(["book-04"])
-  }),
-  "cube-step-sequence": Object.freeze({
-    conceptId: "concept:pattern:triangular-stair-cumulative-growth",
-    sourceBookId: "book-04",
-    placementBooks: Object.freeze(["book-04"])
-  }),
-  "shape-difference-chain": Object.freeze({
-    conceptId: "concept:number:chained-difference-addition",
-    sourceBookId: "book-04",
     placementBooks: Object.freeze(["book-04", "book-09"])
   }),
-  "balance-unit-ratio": Object.freeze({
+  "cube-triangular-wall-growth": Object.freeze({
+    conceptId: "concept:pattern:triangular-stair-cumulative-growth",
+    sourceBookId: "book-04",
+    placementBooks: Object.freeze(["book-04", "book-05"])
+  }),
+  "shape-difference-tree-b4": Object.freeze({
+    conceptId: "concept:number:chained-difference-addition",
+    sourceBookId: "book-04",
+    placementBooks: Object.freeze(["book-04"])
+  }),
+  "mixed-pan-balance-two-b4": Object.freeze({
     conceptId: "concept:number:balance-equivalence-multiplicative-chain",
     sourceBookId: "book-04",
     placementBooks: Object.freeze(["book-04"])
   }),
-  "directional-seat-placement": Object.freeze({
+  "round-table-four-b4": Object.freeze({
     conceptId: "concept:logic:relative-direction-placement",
     sourceBookId: "book-04",
     placementBooks: Object.freeze(["book-04"])
   }),
-  "fold-cut-shape-choice": Object.freeze({
-    conceptId: "concept:geometry:fold-reflection-unfold",
-    placementBooks: Object.freeze(["book-01"])
-  }),
-  "fold-cut-shape-choice-one": Object.freeze({
+  "fold-diagonal-twice-unfold-draw-b1": Object.freeze({
     conceptId: "concept:geometry:fold-reflection-unfold",
     placementBooks: Object.freeze(["book-01"])
   }),
@@ -127,9 +113,9 @@ const expectedPilot = Object.freeze({
     conceptId: "concept:logic:one-to-one-elimination",
     placementBooks: Object.freeze(["book-01", "book-04"])
   }),
-  "shape-mirror-direction": Object.freeze({
+  "line-letter-flip-four-b1": Object.freeze({
     conceptId: "concept:geometry:mirror-line-reflection",
-    placementBooks: Object.freeze(["book-01", "book-04"])
+    placementBooks: Object.freeze(["book-01"])
   }),
   "cross-shape-magic-sum": Object.freeze({
     conceptId: "concept:number:cross-center-equal-sum",
@@ -139,36 +125,28 @@ const expectedPilot = Object.freeze({
     conceptId: "concept:number:two-digit-place-conditions",
     placementBooks: Object.freeze(["book-01"])
   }),
-  "shape-flip-composition": Object.freeze({
+  "line-letter-two-flips-half-b1": Object.freeze({
     conceptId: "concept:geometry:sequential-rigid-transforms",
     placementBooks: Object.freeze(["book-01"])
-  }),
-  "digital-digit-transform": Object.freeze({
-    conceptId: "concept:pattern:seven-segment-transform",
-    placementBooks: Object.freeze(["book-01", "book-04"])
   }),
   "digital-two-digit-transform": Object.freeze({
     conceptId: "concept:pattern:seven-segment-transform",
     placementBooks: Object.freeze(["book-01"])
   }),
-  "t-shape-magic-sum": Object.freeze({
+  "t-magic-three-ways-b1": Object.freeze({
     conceptId: "concept:number:shared-junction-equal-sum",
     placementBooks: Object.freeze(["book-01"])
   }),
-  "gakuro-card-rectangle-placement": Object.freeze({
+  "gakuro-card-irregular-placement": Object.freeze({
     conceptId: "concept:number:row-column-sum-constraints",
     placementBooks: Object.freeze(["book-01"])
   }),
-  "gakuro-grid-sum": Object.freeze({
+  "gakuro-grid-irregular-sum": Object.freeze({
     conceptId: "concept:number:row-column-sum-constraints",
     placementBooks: Object.freeze(["book-01"])
   }),
   "gakuro-grid-nine-sum": Object.freeze({
     conceptId: "concept:number:row-column-sum-constraints",
-    placementBooks: Object.freeze(["book-01"])
-  }),
-  "three-digit-step-sequence": Object.freeze({
-    conceptId: "concept:pattern:constant-step-sequence",
     placementBooks: Object.freeze(["book-01"])
   }),
   "two-digit-even-ones-greater-gap": Object.freeze({
@@ -190,10 +168,15 @@ const expectedPilot = Object.freeze({
     sourceBookId: "book-02",
     placementBooks: Object.freeze(["book-02"])
   }),
-  "shape-sum-table": Object.freeze({
+  "shape-matrix-2x2-set": Object.freeze({
     conceptId: "concept:number:shape-sum-matrix-elimination",
     sourceBookId: "book-02",
     placementBooks: Object.freeze(["book-02"])
+  }),
+  "shape-matrix-3x3-pair": Object.freeze({
+    conceptId: "concept:number:shape-sum-matrix-elimination",
+    sourceBookId: "book-02",
+    placementBooks: Object.freeze(["book-02", "book-08"])
   }),
   "equalize-transfer": Object.freeze({
     conceptId: "concept:number:transfer-equalization",
@@ -210,38 +193,28 @@ const expectedPilot = Object.freeze({
     sourceBookId: "book-02",
     placementBooks: Object.freeze(["book-02"])
   }),
-  "distinct-shape-value-equation": Object.freeze({
+  "shape-value-chain-cards-b2": Object.freeze({
     conceptId: "concept:number:distinct-symbol-equation-chain",
     sourceBookId: "book-02",
     placementBooks: Object.freeze(["book-02"])
   }),
-  "repeating-number-sequence": Object.freeze({
+  "repeating-sequence-three-parts-b2": Object.freeze({
     conceptId: "concept:pattern:shortest-number-repeat-unit",
     sourceBookId: "book-02",
     placementBooks: Object.freeze(["book-02"])
   }),
-  "repeating-symbol-sequence": Object.freeze({
-    conceptId: "concept:pattern:multi-attribute-repeat-unit",
+  "stone-run-pattern-b2": Object.freeze({
+    conceptId: "concept:pattern:shortest-number-repeat-unit",
     sourceBookId: "book-02",
     placementBooks: Object.freeze(["book-02"])
   }),
-  "matchstick-shared-polygon-growth": Object.freeze({
+  "matchstick-growth-table-b2": Object.freeze({
     conceptId: "concept:pattern:shared-edge-linear-growth",
     sourceBookId: "book-02",
     placementBooks: Object.freeze(["book-02"])
   }),
-  "triangular-stone-growth": Object.freeze({
-    conceptId: "concept:pattern:triangular-two-color-count",
-    sourceBookId: "book-02",
-    placementBooks: Object.freeze(["book-02", "book-05"])
-  }),
-  "square-border-stone-growth": Object.freeze({
+  "stone-overtake-table-b2": Object.freeze({
     conceptId: "concept:pattern:square-border-interior-count",
-    sourceBookId: "book-02",
-    placementBooks: Object.freeze(["book-02", "book-05"])
-  }),
-  "four-number-center-rule": Object.freeze({
-    conceptId: "concept:number:four-outer-center-operation",
     sourceBookId: "book-02",
     placementBooks: Object.freeze(["book-02"])
   }),
@@ -250,17 +223,17 @@ const expectedPilot = Object.freeze({
     sourceBookId: "book-02",
     placementBooks: Object.freeze(["book-02"])
   }),
-  "two-digit-compose-rule": Object.freeze({
+  "compose-two-figures-b2": Object.freeze({
     conceptId: "concept:number:compose-two-digit-operation",
     sourceBookId: "book-02",
     placementBooks: Object.freeze(["book-02"])
   }),
-  "sudoku-three-row-column": Object.freeze({
+  "sudoku-fill-three-row-column-b2": Object.freeze({
     conceptId: "concept:logic:latin-row-column-three",
     sourceBookId: "book-02",
     placementBooks: Object.freeze(["book-02"])
   }),
-  "sudoku-four-square-region": Object.freeze({
+  "sudoku-fill-four-square-pair-b2": Object.freeze({
     conceptId: "concept:logic:latin-row-column-region-four",
     sourceBookId: "book-02",
     placementBooks: Object.freeze(["book-02"])
@@ -283,9 +256,9 @@ const expectedPilot = Object.freeze({
   "equal-partition-drawing": Object.freeze({
     conceptId: "concept:geometry:equal-partition-construction",
     sourceBookId: "book-03",
-    placementBooks: Object.freeze(["book-03"])
+    placementBooks: Object.freeze(["book-03", "book-09"])
   }),
-  "folded-strip-length": Object.freeze({
+  "folded-tape-one-fold-b3": Object.freeze({
     conceptId: "concept:geometry:folded-strip-total-length",
     sourceBookId: "book-03",
     placementBooks: Object.freeze(["book-03"])
@@ -320,12 +293,12 @@ const expectedPilot = Object.freeze({
     sourceBookId: "book-03",
     placementBooks: Object.freeze(["book-03"])
   }),
-  "cryptarithm-fixed-digit-addition": Object.freeze({
+  "crypt-shape-digit-sum-b3": Object.freeze({
     conceptId: "concept:number:fixed-digit-cryptarithm",
     sourceBookId: "book-03",
     placementBooks: Object.freeze(["book-03"])
   }),
-  "cryptarithm-multi-symbol-carry": Object.freeze({
+  "crypt-ab-double-b3": Object.freeze({
     conceptId: "concept:number:multi-symbol-carry",
     sourceBookId: "book-03",
     placementBooks: Object.freeze(["book-03"])
@@ -340,27 +313,27 @@ const expectedPilot = Object.freeze({
     sourceBookId: "book-03",
     placementBooks: Object.freeze(["book-03"])
   }),
-  "magic-square-three-target": Object.freeze({
+  "magic-sum-then-fill-b3": Object.freeze({
     conceptId: "concept:number:magic-square-target",
     sourceBookId: "book-03",
-    placementBooks: Object.freeze(["book-03", "book-09"])
+    placementBooks: Object.freeze(["book-03"])
   }),
-  "sequential-path-number-grid": Object.freeze({
+  "wide-snake-number-grid-b5": Object.freeze({
     conceptId: "concept:pattern:path-indexed-number-grid",
     sourceBookId: "book-05",
     placementBooks: Object.freeze(["book-05"])
   }),
-  "diagonal-fill-number-grid": Object.freeze({
+  "diagonal-one-way-b5": Object.freeze({
     conceptId: "concept:pattern:path-indexed-number-grid",
     sourceBookId: "book-05",
     placementBooks: Object.freeze(["book-05"])
   }),
-  "calendar-month-position": Object.freeze({
+  "calendar-three-questions-b5": Object.freeze({
     conceptId: "concept:pattern:calendar-seven-day-cycle",
     sourceBookId: "book-05",
     placementBooks: Object.freeze(["book-05"])
   }),
-  "calendar-cross-month-weekday": Object.freeze({
+  "calendar-special-date-offset-book5": Object.freeze({
     conceptId: "concept:pattern:calendar-seven-day-cycle",
     sourceBookId: "book-05",
     placementBooks: Object.freeze(["book-05"])
@@ -370,12 +343,7 @@ const expectedPilot = Object.freeze({
     sourceBookId: "book-05",
     placementBooks: Object.freeze(["book-05"])
   }),
-  "shortest-path-irregular-grid": Object.freeze({
-    conceptId: "concept:logic:shortest-path-branch-count",
-    sourceBookId: "book-05",
-    placementBooks: Object.freeze(["book-05"])
-  }),
-  "digit-card-number-enumeration": Object.freeze({
+  "digit-cards-list-all-b10": Object.freeze({
     conceptId: "concept:number:digit-card-enumerate-rank",
     sourceBookId: "book-05",
     placementBooks: Object.freeze(["book-05", "book-10"])
@@ -385,27 +353,27 @@ const expectedPilot = Object.freeze({
     sourceBookId: "book-05",
     placementBooks: Object.freeze(["book-05"])
   }),
-  "multiplication-table-pattern": Object.freeze({
+  "times-table-window-b5": Object.freeze({
     conceptId: "concept:number:multiplication-head-table",
     sourceBookId: "book-05",
     placementBooks: Object.freeze(["book-05"])
   }),
-  "product-cycle-completion": Object.freeze({
+  "product-cycle-fill-triangles-b5": Object.freeze({
     conceptId: "concept:number:adjacent-product-cycle",
     sourceBookId: "book-05",
     placementBooks: Object.freeze(["book-05"])
   }),
-  "symbol-product-pair": Object.freeze({
+  "symbol-product-sum-diff-set-b5": Object.freeze({
     conceptId: "concept:number:symbol-product-equation-chain",
     sourceBookId: "book-05",
     placementBooks: Object.freeze(["book-05"])
   }),
-  "symbol-multiplication-chain": Object.freeze({
+  "symbol-zero-one-network-book5": Object.freeze({
     conceptId: "concept:number:symbol-product-equation-chain",
     sourceBookId: "book-05",
     placementBooks: Object.freeze(["book-05"])
   }),
-  "symbol-mixed-operation-grid": Object.freeze({
+  "symbol-card-cross-pair-sum-b5": Object.freeze({
     conceptId: "concept:number:symbol-product-equation-chain",
     sourceBookId: "book-05",
     placementBooks: Object.freeze(["book-05"])
@@ -435,8 +403,8 @@ const expectedPilot = Object.freeze({
     sourceBookId: "book-05",
     placementBooks: Object.freeze(["book-05"])
   }),
-  "pascal-row-sum": Object.freeze({
-    conceptId: "concept:pattern:adjacent-sum-triangle",
+  "mountain-row-sum-b5": Object.freeze({
+    conceptId: "concept:pattern:figurative-number-growth",
     sourceBookId: "book-05",
     placementBooks: Object.freeze(["book-05"])
   })
@@ -444,12 +412,12 @@ const expectedPilot = Object.freeze({
 assert(Object.keys(TYPE_CONCEPT_LESSONS).sort().join(",") === Object.keys(expectedPilot).sort().join(","), "pilot type set changed");
 
 const expectedBook04ConceptTypes = Object.freeze([
-  "tetromino-family-choice", "tetromino-square-composition", "rotational-partition-two",
-  "rotational-partition-four", "shape-quarter-half-turn", "digital-digit-transform",
-  "digital-grid-transform", "fold-cut-unfold-one-draw", "fold-number-grid-one",
-  "fold-number-grid-two-orthogonal", "fold-number-grid-two-diagonal", "cube-count-solid",
-  "cube-minimum-from-solid", "cube-step-sequence", "shape-difference-chain", "balance-unit-ratio",
-  "person-item-logic", "directional-seat-placement"
+  "circular-seat-blank-book4", "cube-count-solid", "cube-minimum-from-solid", "cube-triangular-wall-growth",
+  "digital-flip-turn-set-b4", "digital-grid-upright-after-moves", "digital-transform-board-sum", "directional-landmark-placement-book4",
+  "fold-cut-two-corner-unfold-b4", "fold-number-grid-one", "fold-number-grid-two-diagonal",
+  "fold-number-grid-two-orthogonal", "mixed-pan-balance-two-b4", "number-board-three-moves-2x2-b4", "pentomino-split-two-b4",
+  "person-item-logic", "polyline-turn-four-b4", "polyomino-all-draw-b4", "rotational-partition-four", "round-table-four-b4",
+  "row-left-right-placement-b4", "same-piece-rect-tiling-b4", "shape-difference-tree-b4"
 ].sort());
 const actualBook04ConceptTypes = CURRICULUM.find((book) => book.id === "book-04").units.flatMap((unit) =>
   Object.entries(unit.typeStudyRefs || {})
@@ -459,12 +427,13 @@ const actualBook04ConceptTypes = CURRICULUM.find((book) => book.id === "book-04"
 assert(JSON.stringify(actualBook04ConceptTypes) === JSON.stringify(expectedBook04ConceptTypes),
   `Book 4 concept typeStudyRefs changed: expected ${expectedBook04ConceptTypes.join(",")}, got ${actualBook04ConceptTypes.join(",")}`);
 const expectedBook05ConceptTypes = Object.freeze([
-  "sequential-path-number-grid", "diagonal-fill-number-grid", "calendar-month-position",
-  "calendar-cross-month-weekday", "shortest-path-rectangle", "shortest-path-irregular-grid",
-  "digit-card-number-enumeration", "digit-card-ranked-number", "multiplication-table-pattern",
-  "product-cycle-completion", "symbol-product-pair", "symbol-multiplication-chain",
-  "symbol-mixed-operation-grid", "handshake-pair-count", "pair-selection-count",
-  "complete-graph-segment-count", "inverse-pair-count", "square-number-odd-sum", "pascal-row-sum"
+  "calendar-special-date-offset-book5", "calendar-three-questions-b5", "calendar-weekday-list-ordinal-book5", "complete-graph-segment-count",
+  "diagonal-one-way-b5", "digit-card-ranked-mix-b5", "digit-card-ranked-number", "digit-cards-list-all-b10",
+  "handshake-pair-count", "inverse-pair-count", "mountain-row-sum-b5", "pair-selection-count",
+  "product-cycle-fill-polygon-b5", "product-cycle-fill-triangles-b5", "route-strip-set-b5", "row-major-grid-two-target-sum-book5",
+  "shortest-path-rectangle", "square-layer-number-grid-b5", "square-number-odd-sum", "square-product-cycle-fill-book5",
+  "symbol-card-cross-pair-sum-b5", "symbol-cross-network-book5", "symbol-product-sum-diff-set-b5", "symbol-square-product-network-book5",
+  "symbol-zero-one-network-book5", "times-table-window-b5", "triangular-number-table-b5", "wide-snake-number-grid-b5"
 ].sort());
 const actualBook05ConceptTypes = CURRICULUM.find((book) => book.id === "book-05").units.flatMap((unit) =>
   Object.entries(unit.typeStudyRefs || {})
@@ -582,8 +551,8 @@ for (const typeId of curriculumTypeIds) {
   conceptFanout.set(concept.id, (conceptFanout.get(concept.id) || 0) + 1);
 }
 
-assert(sourceBackedCount === 86, `expected 86 source-backed types, got ${sourceBackedCount}`);
-assert(principleOnlyCount === 358, `expected 358 principle-only types, got ${principleOnlyCount}`);
+assert(sourceBackedCount === 79, `expected 79 source-backed types, got ${sourceBackedCount}`);
+assert(principleOnlyCount === 843, `expected 843 principle-only types, got ${principleOnlyCount}`);
 assert(REPRESENTATIVE_CONCEPTS.length >= 142, `expected at least 142 actual concept nodes, got ${REPRESENTATIVE_CONCEPTS.length}`);
 const maxFanout = Math.max(...conceptFanout.values());
 

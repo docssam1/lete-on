@@ -1,0 +1,914 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc12",
+    "year": 2021,
+    "form": "A"
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "B",
+      "result": "50",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/1",
+      "versions": {
+        "ko": {
+          "title": "지수의 합과 거듭제곱의 합 구분하기",
+          "steps": [
+            "첫 항의 지수는 1 + 2 + 3 = 6이므로 첫 항은 2⁶ = 64야.",
+            "괄호 안은 2¹ + 2² + 2³ = 2 + 4 + 8 = 14야. 따라서 전체 값은 64 − 14 = 50이야."
+          ],
+          "check": "2의 지수를 더하면 거듭제곱끼리 더하는 대신 어떤 연산에 해당할까?"
+        },
+        "en": {
+          "title": "Distinguish a sum of exponents from a sum of powers",
+          "steps": [
+            "The exponent of the first term is 1 + 2 + 3 = 6, so that term is 2⁶ = 64.",
+            "The parentheses give 2¹ + 2² + 2³ = 2 + 4 + 8 = 14. The difference is 64 − 14 = 50."
+          ],
+          "check": "Adding the exponents of powers of 2 corresponds to which operation on those powers?"
+        },
+        "zh-Hans": {
+          "title": "区分指数的和与幂的和",
+          "steps": [
+            "第一项的指数是 1 + 2 + 3 = 6，所以第一项为 2⁶ = 64。",
+            "括号内为 2¹ + 2² + 2³ = 2 + 4 + 8 = 14。所以原式为 64 − 14 = 50。"
+          ],
+          "check": "把底数为2的幂的指数相加，对应于这些幂的哪种运算？"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "D",
+      "result": "ab = 0 and a + b ≥ 0",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/2",
+      "versions": {
+        "ko": {
+          "title": "제곱하기 전에 양변의 부호 확인하기",
+          "steps": [
+            "제곱근 √(a² + b²)는 항상 0 이상이므로, 등식이 성립하려면 a + b ≥ 0이 필요해.",
+            "양변을 제곱하면 a² + b² = a² + 2ab + b²야. 공통항을 빼면 ab = 0이야.",
+            "반대로 ab = 0이고 a + b ≥ 0이면 제곱한 값이 같고 두 변이 모두 0 이상이라 원래 식도 성립해."
+          ],
+          "check": "a = −2, b = 0을 넣어 부호 조건이 필요한 이유를 확인해 봐."
+        },
+        "en": {
+          "title": "Check signs before squaring both sides",
+          "steps": [
+            "The square root √(a² + b²) is nonnegative, so any equality requires a + b ≥ 0.",
+            "Squaring gives a² + b² = a² + 2ab + b². Cancelling the shared terms gives ab = 0.",
+            "Conversely, ab = 0 gives equal squares. If also a + b ≥ 0, the two sides are nonnegative and therefore equal."
+          ],
+          "check": "Use a = −2 and b = 0 to check why the sign condition is necessary."
+        },
+        "zh-Hans": {
+          "title": "平方前确认等式两边的符号",
+          "steps": [
+            "平方根 √(a² + b²) 总是非负，因此原等式成立需要 a + b ≥ 0。",
+            "两边平方得 a² + b² = a² + 2ab + b²。消去相同的项，得 ab = 0。",
+            "反过来，若 ab = 0，两边的平方相等。若再有 a + b ≥ 0，则两边都是非负数，因此原等式成立。"
+          ],
+          "check": "代入 a = −2、b = 0，检验为什么符号条件必不可少。"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "D",
+      "result": "14238",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/3",
+      "versions": {
+        "ko": {
+          "title": "일의 자리와 10배의 관계 이용하기",
+          "steps": [
+            "10의 배수의 일의 자리는 0이야. 이 0을 지워 얻는 작은 수를 x라 하면 큰 수는 10x야.",
+            "두 수의 합이 17402이므로 11x = 17402, x = 1582야.",
+            "두 수의 차는 10x − x = 9x = 14238이야."
+          ],
+          "check": "큰 수의 일의 자리 0을 지워 1582가 되는지 확인해 봐."
+        },
+        "en": {
+          "title": "Use the factor of ten from the units digit",
+          "steps": [
+            "The multiple of 10 ends in zero. If x is the smaller number obtained by deleting that zero, the larger number is 10x.",
+            "Their sum is 17402, so 11x = 17402 and x = 1582.",
+            "Their difference is 10x − x = 9x = 14238."
+          ],
+          "check": "Check that deleting the final zero of the larger number gives 1582."
+        },
+        "zh-Hans": {
+          "title": "利用个位与十倍的关系",
+          "steps": [
+            "10的倍数的个位是0。把删掉这个0后得到的较小的数记为 x，则较大的数是 10x。",
+            "两数之和为17402，所以 11x = 17402，得 x = 1582。",
+            "两数之差为 10x − x = 9x = 14238。"
+          ],
+          "check": "检查删掉较大数末尾的0后是否得到1582。"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "D",
+      "result": "Happy snakes are not purple.",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/4",
+      "versions": {
+        "ko": {
+          "title": "세 조건에서 공통으로 성립하는 결론 찾기",
+          "steps": [
+            "보라색 뱀은 뺄셈을 못 하고, 뺄셈을 못 하는 뱀은 덧셈도 못 해. 따라서 보라색 뱀은 모두 덧셈을 못 해.",
+            "행복한 뱀은 모두 덧셈을 할 수 있어. 한 뱀이 덧셈을 할 수 있으면서 동시에 못 할 수는 없어.",
+            "따라서 행복한 뱀 중 보라색 뱀은 없어."
+          ],
+          "check": "보라색이 아닌 뱀은 모두 행복하다고 결론 내릴 수 있을까?"
+        },
+        "en": {
+          "title": "Follow the three implications",
+          "steps": [
+            "Purple snakes cannot subtract, and any snake that cannot subtract cannot add. So every purple snake is unable to add.",
+            "All happy snakes can add. A snake cannot both be able and unable to add.",
+            "Therefore no happy snake is purple."
+          ],
+          "check": "Can we conclude that every snake that is not purple is happy?"
+        },
+        "zh-Hans": {
+          "title": "根据三个条件推理",
+          "steps": [
+            "紫色的蛇不会做减法，不会做减法的蛇也不会做加法。因此所有紫色的蛇都不会做加法。",
+            "快乐的蛇都会做加法。一条蛇不可能既会又不会做加法。",
+            "所以快乐的蛇都不是紫色的。"
+          ],
+          "check": "能否推断所有非紫色的蛇都是快乐的？"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "E",
+      "result": "75",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/5",
+      "versions": {
+        "ko": {
+          "title": "순환소수와 유한소수의 차 구하기",
+          "steps": [
+            "두 자리 정수 ab를 N이라 하자. 같은 두 자리가 반복되는 수는 1 + N/99이고, 학생이 사용한 수는 1 + N/100이야.",
+            "곱의 차는 66 × N × (1/99 − 1/100) = N/150이야.",
+            "이 차가 0.5이므로 N = 150 × 0.5 = 75야."
+          ],
+          "check": "두 자리가 반복될 때 분모가 99가 되는 이유를 소수점 이동으로 설명해 봐."
+        },
+        "en": {
+          "title": "Compare the repeating and terminating decimals",
+          "steps": [
+            "Let N be the two-digit integer. The repeating factor is 1 + N/99, while the factor the student used is 1 + N/100.",
+            "The two products differ by 66 × N × (1/99 − 1/100) = N/150.",
+            "The difference is 0.5, so N = 150 × 0.5 = 75."
+          ],
+          "check": "Use a decimal-point shift to explain why the repeating denominator is 99."
+        },
+        "zh-Hans": {
+          "title": "比较循环小数和有限小数",
+          "steps": [
+            "设两位整数为 N。循环小数是 1 + N/99，而学生使用的有限小数是 1 + N/100。",
+            "两个乘积之差为 66 × N × (1/99 − 1/100) = N/150。",
+            "这个差是0.5，所以 N = 150 × 0.5 = 75。"
+          ],
+          "check": "用小数点移位说明循环部分的分母为什么是99。"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "C",
+      "result": "12",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/6",
+      "versions": {
+        "ko": {
+          "title": "두 확률에서 같은 빨간 카드 수 비교하기",
+          "steps": [
+            "처음 카드가 n장이라면 빨간 카드는 n/3장이야. 검은 카드 네 장을 더해도 빨간 카드 수는 그대로야.",
+            "카드가 n + 4장이 되었을 때 빨간 카드가 전체의 1/4이므로 n/3 = (n + 4)/4야.",
+            "양변에 12를 곱하면 4n = 3n + 12야. 따라서 처음 카드 수는 n = 12야."
+          ],
+          "check": "빨간 카드 수가 4장일 때 카드 추가 전과 후의 확률을 확인해 봐."
+        },
+        "en": {
+          "title": "Equate the unchanged number of red cards",
+          "steps": [
+            "If there are n cards at first, n/3 are red. Adding four black cards leaves this number unchanged.",
+            "There are now n + 4 cards, so the new one-quarter probability gives n/3 = (n + 4)/4.",
+            "Multiplying by 12 gives 4n = 3n + 12. The original deck has n = 12 cards."
+          ],
+          "check": "Check both probabilities with four red cards."
+        },
+        "zh-Hans": {
+          "title": "把两次计算得到的红牌张数相等",
+          "steps": [
+            "设最初有 n 张牌，则红牌有 n/3 张。加入四张黑牌，红牌张数不变。",
+            "现在共有 n + 4 张牌，红牌占 1/4，所以 n/3 = (n + 4)/4。",
+            "两边乘12，得 4n = 3n + 12。因此最初有 n = 12 张牌。"
+          ],
+          "check": "用四张红牌检验加入黑牌前后的两个概率。"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "D",
+      "result": "1",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/7",
+      "versions": {
+        "ko": {
+          "title": "교차항을 소거하여 최솟값 구하기",
+          "steps": [
+            "두 제곱을 전개하면 (xy − 1)² + (x + y)² = x²y² − 2xy + 1 + x² + 2xy + y²야.",
+            "−2xy와 2xy를 소거하면 1 + x² + y² + x²y²가 남아. 제곱으로 된 세 항은 모두 0 이상이야.",
+            "x = y = 0일 때 세 항이 모두 0이 되므로 최솟값은 1이야."
+          ],
+          "check": "최솟값 1을 만드는 다른 실수 x, y가 있는지 살펴봐."
+        },
+        "en": {
+          "title": "Cancel the cross terms to find the minimum",
+          "steps": [
+            "Expanding gives (xy − 1)² + (x + y)² = x²y² − 2xy + 1 + x² + 2xy + y².",
+            "The terms −2xy and 2xy cancel, leaving 1 + x² + y² + x²y². The last three terms are nonnegative.",
+            "All three vanish at x = y = 0, so the minimum is 1."
+          ],
+          "check": "Check whether any other real pair x, y achieves the same minimum."
+        },
+        "zh-Hans": {
+          "title": "消去交叉项，求最小值",
+          "steps": [
+            "展开得 (xy − 1)² + (x + y)² = x²y² − 2xy + 1 + x² + 2xy + y²。",
+            "−2xy 和 2xy 抵消，剩下 1 + x² + y² + x²y²。后三项都不小于0。",
+            "当 x = y = 0 时，后三项都是0，所以最小值是1。"
+          ],
+          "check": "检查是否还有其他实数 x、y 能使原式等于最小值。"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "C",
+      "result": "(E, O, E)",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/8",
+      "versions": {
+        "ko": {
+          "title": "연속 세 항의 짝홀 패턴에서 주기 찾기",
+          "steps": [
+            "점화식은 덧셈만 포함하므로 짝수는 0, 홀수는 1로 놓고 2로 나눈 나머지만 기록해도 돼.",
+            "D₀부터 나머지는 0, 0, 1, 1, 1, 0, 1, 0, 0, 1이야. 아래첨자가 7인 항부터 같은 세 항 0, 0, 1이 나와. 직전 세 항이 뒤의 항을 정하므로 이후에도 주기 7로 반복돼.",
+            "2021, 2022, 2023을 7로 나눈 나머지는 5, 6, 0이야. 해당 항은 짝수, 홀수, 짝수이므로 (E, O, E)야."
+          ],
+          "check": "D₇ 하나만 D₀와 같다는 사실로 주기를 확정할 수 없는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Find the parity period by tracking triples",
+          "steps": [
+            "The recurrence uses only addition. Track remainders modulo 2, with 0 for even and 1 for odd.",
+            "Starting at D₀, the remainders are 0, 0, 1, 1, 1, 0, 1, 0, 0, 1. The starting triple 0, 0, 1 returns at index 7. Since the previous three terms determine the next, the pattern repeats every seven indices.",
+            "The remainders of 2021, 2022 and 2023 modulo 7 are 5, 6 and 0. The corresponding terms have parity (E, O, E)."
+          ],
+          "check": "Why is the equality of the parities of D₇ and D₀ alone insufficient to confirm a period?"
+        },
+        "zh-Hans": {
+          "title": "由连续三项的奇偶性找周期",
+          "steps": [
+            "递推式只含加法，所以只需记下各项除以2的余数，偶数记为0，奇数记为1。",
+            "从 D₀ 起，余数依次为 0、0、1、1、1、0、1、0、0、1。下标7处再次出现起始三项 0、0、1。前三项决定下一项，所以以后每隔七项重复。",
+            "2021、2022、2023 除以7的余数分别为5、6、0。对应的奇偶性为 (E, O, E)。"
+          ],
+          "check": "说明为什么只知道 D₇ 与 D₀ 奇偶性相同还不能确认周期。"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "C",
+      "result": "3¹²⁸ − 2¹²⁸",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/9",
+      "versions": {
+        "ko": {
+          "title": "제곱의 차를 반복해서 만들기",
+          "steps": [
+            "원래 곱에 3 − 2 = 1을 곱해도 값은 같아. 첫 인수와 묶으면 (3 − 2)(3 + 2) = 3² − 2²야.",
+            "다음 인수 3² + 2²를 곱하면 3⁴ − 2⁴가 돼. 이어서 같은 지수의 합과 곱할 때마다 지수가 두 배가 돼.",
+            "마지막 인수가 3⁶⁴ + 2⁶⁴이므로 결과는 3¹²⁸ − 2¹²⁸이야."
+          ],
+          "check": "(a − b)(a + b) = a² − b²가 다음 인수와 이어지는 과정을 설명해 봐."
+        },
+        "en": {
+          "title": "Apply the difference of squares repeatedly",
+          "steps": [
+            "Multiplying the given product by 3 − 2 = 1 leaves it unchanged. Combining the first two factors gives (3 − 2)(3 + 2) = 3² − 2².",
+            "Multiplying this by 3² + 2² gives 3⁴ − 2⁴. Each next sum of like powers doubles the exponent in the difference.",
+            "The last factor is 3⁶⁴ + 2⁶⁴, so the final result is 3¹²⁸ − 2¹²⁸."
+          ],
+          "check": "Explain how (a − b)(a + b) = a² − b² sets up the next pair of factors."
+        },
+        "zh-Hans": {
+          "title": "连续使用平方差公式",
+          "steps": [
+            "给原式乘上 3 − 2 = 1，原式的值不变。前两个因数的乘积为 (3 − 2)(3 + 2) = 3² − 2²。",
+            "再乘以 3² + 2²，得 3⁴ − 2⁴。每次和同指数的幂之和相乘，差式中的指数都翻倍。",
+            "最后一个因数为 3⁶⁴ + 2⁶⁴，所以结果为 3¹²⁸ − 2¹²⁸。"
+          ],
+          "check": "说明平方差公式怎样使每一步的结果与下一个因数相配。"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "E",
+      "result": "4 : 1",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/10",
+      "versions": {
+        "ko": {
+          "title": "같은 부피만큼 늘어난 두 원뿔의 높이 비교하기",
+          "steps": [
+            "처음 두 액체의 부피는 같아. 액체 표면의 반지름 비는 1 : 2이므로 V = πr²h/3에서 좁은 쪽의 높이는 넓은 쪽의 4배야.",
+            "구슬을 넣으면 두 원뿔에서 수면 아래 부피가 같은 양만큼 늘어나. 각 원뿔에서 수면이 만드는 원뿔은 처음 것과 닮았으므로, 같은 부피 증가율에 대해 두 높이는 같은 배율로 커져.",
+            "따라서 구슬을 넣은 뒤의 높이 비도 4 : 1이야. 처음 높이를 각각 빼면 수면이 올라간 높이의 비도 4 : 1이야."
+          ],
+          "check": "반지름 비가 1 : 3이면 두 수면이 올라간 높이의 비는 어떻게 될까?"
+        },
+        "en": {
+          "title": "Compare the heights after equal volume displacements",
+          "steps": [
+            "The liquid volumes are initially equal. The surface radii are in the ratio 1 : 2, so V = πr²h/3 makes the initial height in the narrow cone four times the other height.",
+            "The two marbles add the same amount to the volume below the surface. In each cone, the filled cones before and after are similar. Equal volume scale factors therefore give equal height scale factors.",
+            "The final heights are still in the ratio 4 : 1. Subtracting the two original heights from their corresponding final heights gives the same ratio, 4 : 1, for the rises."
+          ],
+          "check": "What ratio of rises would result if the original surface radii were in the ratio 1 : 3?"
+        },
+        "zh-Hans": {
+          "title": "比较等量排水后两个圆锥的液面高度",
+          "steps": [
+            "开始时液体的体积相等。液面半径之比为 1 : 2，由 V = πr²h/3 知窄圆锥内液体的初始高度是宽圆锥的4倍。",
+            "两颗小球使各自液面以下的总体积增加相同的量。对每个容器，液面升高前后形成的两个圆锥相似。两边体积放大的倍数相同，所以高度放大的倍数也相同。",
+            "放入小球后的高度比仍为 4 : 1。各自减去初始高度，液面上升高度之比仍是 4 : 1。"
+          ],
+          "check": "如果初始液面半径之比为 1 : 3，液面上升高度之比是多少？"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "C",
+      "result": "10√2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/11",
+      "versions": {
+        "ko": {
+          "title": "도착점을 두 번 대칭이동해 반사 경로 펴기",
+          "steps": [
+            "도착점 (7, 5)를 마지막 반사축인 x축에 대칭이동하면 (7, −5)야. 이 점을 첫 반사축인 y축에 다시 대칭이동하면 (−7, −5)야.",
+            "반사축으로 접어서 생각하면 같은 길이의 경로가 출발점 (3, 5)에서 (−7, −5)로 가는 한 직선이 돼. 이 직선은 y축의 (0, 2), x축의 (−2, 0)을 차례로 지나.",
+            "가로와 세로 변화량의 크기가 모두 10이므로 경로의 길이는 √(10² + 10²) = 10√2야."
+          ],
+          "check": "(−2, 0)을 다시 y축에 대칭이동해 실제 두 번째 반사점을 찾아봐."
+        },
+        "en": {
+          "title": "Unfold the reflection path using two images of the target",
+          "steps": [
+            "Reflect (7, 5) across the last mirror, the x-axis, to get (7, −5). Reflect that point across the first mirror, the y-axis, to get (−7, −5).",
+            "Unfolding across the mirrors preserves length and makes the path one straight segment from (3, 5) to (−7, −5). It crosses the y-axis at (0, 2) and then the x-axis at (−2, 0).",
+            "The horizontal and vertical differences both have magnitude 10, so the path length is √(10² + 10²) = 10√2."
+          ],
+          "check": "Reflect (−2, 0) back across the y-axis to locate the actual second bounce."
+        },
+        "zh-Hans": {
+          "title": "把终点连续对称两次，将反射路径展开",
+          "steps": [
+            "先把终点 (7, 5) 关于最后一条反射轴，即 x 轴对称，得到 (7, −5)。再关于第一条反射轴 y 轴对称，得到 (−7, −5)。",
+            "展开后路程不变，成为一条从 (3, 5) 到 (−7, −5) 的直线段。它先经过 y 轴上的 (0, 2)，再经过 x 轴上的 (−2, 0)。",
+            "横向与纵向的距离都是10，因此路径长度为 √(10² + 10²) = 10√2。"
+          ],
+          "check": "把 (−2, 0) 关于 y 轴对称回去，找出实际的第二个反射点。"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "A",
+      "result": "−88",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/12",
+      "versions": {
+        "ko": {
+          "title": "근과 계수의 관계로 삼차항의 계수 찾기",
+          "steps": [
+            "여섯 근의 합은 10, 곱은 16이야. 따라서 모든 근은 2의 거듭제곱이고, 여섯 지수의 합은 4야.",
+            "여섯 근이 모두 1이라고 놓으면 합은 6이야. 곱이 16이 되도록 네 번 두 배로 만들 때마다 합이 적어도 1씩 커져. 합이 정확히 10이 되려면 네 번 모두 1을 2로 바꿔야 해.",
+            "따라서 식은 (z − 1)²(z − 2)⁴이야. (z − 2)⁴에서 z, z², z³의 계수는 차례로 −32, 24, −8이야.",
+            "이를 z² − 2z + 1과 곱하면 z³의 계수는 −32 − 2 × 24 − 8 = −88이야."
+          ],
+          "check": "한 근을 4로 만들면 합이 10을 넘는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Find the cubic coefficient from the sum and product of the roots",
+          "steps": [
+            "The six roots sum to 10 and have product 16. They are all powers of 2, and their six exponents add to 4.",
+            "Start with six ones. Reaching product 16 takes four doublings, each of which increases the sum by at least one. The sum increases from 6 to exactly 10, so all four doublings must change a one into a two.",
+            "The polynomial is (z − 1)²(z − 2)⁴. In (z − 2)⁴, the coefficients of z, z² and z³ are −32, 24 and −8 respectively.",
+            "Multiplying by z² − 2z + 1 gives cubic coefficient −32 − 2 × 24 − 8 = −88."
+          ],
+          "check": "Explain why making even one root equal to 4 would force the sum above 10."
+        },
+        "zh-Hans": {
+          "title": "利用根与系数的关系求三次项系数",
+          "steps": [
+            "六个根的和为10、积为16。因此各根都是2的幂，六个指数之和为4。",
+            "从六个1开始，为使乘积达到16，需要把某个数翻倍四次。每次使总和增加至少1。总和恰好从6增至10，所以四次都只能把1变成2。",
+            "原多项式为 (z − 1)²(z − 2)⁴。在 (z − 2)⁴ 中，z、z² 和 z³ 的系数依次为 −32、24、−8。",
+            "乘以 z² − 2z + 1 后，z³ 的系数为 −32 − 2 × 24 − 8 = −88。"
+          ],
+          "check": "说明若有一个根为4，六个根的和为什么会超过10。"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "B",
+      "result": "−√3 + i",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/13",
+      "versions": {
+        "ko": {
+          "title": "편각을 다섯 배하여 실수 부분 비교하기",
+          "steps": [
+            "모든 보기의 복소수는 절댓값이 2야. 편각을 도 단위로 쓰면 순서대로 180°, 150°, 135°, 120°, 90°야.",
+            "다섯 제곱의 절댓값은 모두 32이고 편각은 다섯 배가 돼. 한 바퀴씩 빼서 −180°와 180° 사이로 쓰면 180°, 30°, −45°, −120°, 90°야.",
+            "실수 부분은 32에 각의 코사인을 곱한 값이야. 편각이 0°에 가장 가까운 30°에서 가장 크므로 z = −√3 + i야."
+          ],
+          "check": "복소평면에서 각 다섯 제곱의 위치를 표시해 어느 점이 가장 오른쪽인지 확인해 봐."
+        },
+        "en": {
+          "title": "Multiply each argument by five and compare real parts",
+          "steps": [
+            "All five choices have modulus 2. Their arguments in degrees, in order, are 180°, 150°, 135°, 120° and 90°.",
+            "Their fifth powers all have modulus 32 and arguments five times as large. Reducing by whole turns into the range from −180° to 180° gives 180°, 30°, −45°, −120° and 90°.",
+            "The real part is 32 times the cosine of the argument. This is largest for the argument closest to 0°, namely 30°. The original number is −√3 + i."
+          ],
+          "check": "Plot the fifth powers in the complex plane and see which lies farthest to the right."
+        },
+        "zh-Hans": {
+          "title": "把辐角乘以五，再比较实部",
+          "steps": [
+            "五个选项的复数模长都是2，辐角按顺序为 180°、150°、135°、120° 和 90°。",
+            "它们的五次方的模长都是32，辐角各乘5。按整周化到 −180° 与 180° 之间，依次得到 180°、30°、−45°、−120° 和 90°。",
+            "实部是32乘以辐角的余弦。在这里辐角最接近 0° 的 30° 使实部最大，对应原复数 −√3 + i。"
+          ],
+          "check": "在复平面上画出五次方的位置，查看哪一点最靠右。"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "E",
+      "result": "21000",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/14",
+      "versions": {
+        "ko": {
+          "title": "밑을 바꾸어 두 로그 합 정리하기",
+          "steps": [
+            "첫째 합의 k번째 항은 밑이 5ᵏ이고 진수가 3의 k²제곱인 로그야. 밑을 5로 바꾸면 k × log₅3이야.",
+            "둘째 합에서는 밑 9와 진수 25에 같은 지수 k가 붙어 있어. 밑을 바꾸면 k가 약분되고 log₉25 = log₃5야.",
+            "따라서 두 합은 210 × log₅3과 100 × log₃5야. 두 로그는 서로 역수이므로 곱은 210 × 100 = 21000이야."
+          ],
+          "check": "첫째 합에서 210이 나오는 이유와 둘째 합에서 100이 나오는 이유를 각각 설명해 봐."
+        },
+        "en": {
+          "title": "Simplify the two logarithmic sums by changing base",
+          "steps": [
+            "Changing the base in the first sum gives log base 5ᵏ of 3 raised to k² as k × log₅3.",
+            "In the second sum, log base 9ᵏ of 25ᵏ is log₉25 = log₃5, because the equal exponents cancel under change of base.",
+            "The sums are therefore 210 × log₅3 and 100 × log₃5. The logarithms are reciprocals, giving the product 210 × 100 = 21000."
+          ],
+          "check": "Explain why the first coefficient is 210 and the second coefficient is 100."
+        },
+        "zh-Hans": {
+          "title": "用换底公式化简两个对数和",
+          "steps": [
+            "第一个和的第 k 项是以 5ᵏ 为底、以 3 的 k² 次方为真数的对数。换底后等于 k × log₅3。",
+            "第二个和的第 k 项是以 9ᵏ 为底的 25ᵏ 的对数。换底时相同的指数约去，得到 log₉25 = log₃5。",
+            "两和分别为 210 × log₅3 和 100 × log₃5。两个对数互为倒数，所以乘积是 210 × 100 = 21000。"
+          ],
+          "check": "分别说明第一个系数为什么是210，第二个系数为什么是100。"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "D",
+      "result": "95",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/15",
+      "versions": {
+        "ko": {
+          "title": "선택할 베이스 대신 선택하지 않을 베이스 세기",
+          "steps": [
+            "선택할 테너 수를 t, 베이스 수를 b라 하면 t − b는 4의 배수야. 베이스를 고르는 대신 고르지 않을 베이스 8 − b명을 기록하면, 기록되는 인원은 t + 8 − b로 역시 4의 배수야.",
+            "이 기록은 14명 중 0명, 4명, 8명, 12명을 고르는 것과 일대일로 대응해.",
+            "각각 1, 1001, 3003, 91가지야. 실제로 아무도 노래하지 않는 경우 한 가지를 빼면 4095가지야.",
+            "4095를 100으로 나눈 나머지는 95야."
+          ],
+          "check": "아무도 노래하지 않는 경우가 새로운 기록에서 어느 인원수에 포함되는지 찾아봐."
+        },
+        "en": {
+          "title": "Record basses who do not sing instead of those who do",
+          "steps": [
+            "If t tenors and b basses sing, t − b must be a multiple of 4. Record the t singing tenors and the 8 − b basses who do not sing. The recorded group has size t + 8 − b, a multiple of 4.",
+            "This gives a one-to-one correspondence with subsets of the 14 singers of size 0, 4, 8 or 12.",
+            "The counts are 1, 1001, 3003 and 91. Exclude the single record in which nobody actually sings, leaving 4095 groups.",
+            "The remainder upon division by 100 is 95."
+          ],
+          "check": "Which recorded group size includes the case where nobody sings?"
+        },
+        "zh-Hans": {
+          "title": "用不唱歌的低音歌手替换唱歌的低音歌手",
+          "steps": [
+            "设入选的男高音有 t 人、男低音有 b 人，则 t − b 是4的倍数。改为记录入选的男高音和未入选的 8 − b 名男低音，记录的人数 t + 8 − b 也是4的倍数。",
+            "这样就与从14人中选出0、4、8或12人的方法一一对应。",
+            "四种人数分别有1、1001、3003和91种选法。去掉实际无人唱歌的一种，余下4095种。",
+            "4095除以100的余数是95。"
+          ],
+          "check": "实际无人唱歌时，记录在名单上的有多少人？"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "C",
+      "result": "142",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/16",
+      "versions": {
+        "ko": {
+          "title": "누적 개수로 가운데 두 항 찾기",
+          "steps": [
+            "전체 항의 개수는 1 + 2 + ⋯ + 200 = 20100이야. 따라서 가운데 두 항은 10050번째와 10051번째야.",
+            "141까지 적은 항의 개수는 141 × 142 ÷ 2 = 10011이고, 142까지 적은 항의 개수는 142 × 143 ÷ 2 = 10153이야.",
+            "가운데 두 순번이 모두 그 사이에 있으므로 두 항은 모두 142야. 따라서 중앙값은 142야."
+          ],
+          "check": "10011번째 항과 10012번째 항은 각각 어떤 수인지 확인해 봐."
+        },
+        "en": {
+          "title": "Locate the middle entries using cumulative counts",
+          "steps": [
+            "There are 1 + 2 + ⋯ + 200 = 20100 entries. The middle entries are the 10050th and 10051st.",
+            "The cumulative count through 141 is 141 × 142 ÷ 2 = 10011, and through 142 it is 142 × 143 ÷ 2 = 10153.",
+            "Both middle positions lie after 10011 and at or before 10153, so both entries are 142. The median is 142."
+          ],
+          "check": "Identify the values at positions 10011 and 10012."
+        },
+        "zh-Hans": {
+          "title": "由累计项数找出中间两项",
+          "steps": [
+            "总项数为 1 + 2 + ⋯ + 200 = 20100。中间两项是第10050项和第10051项。",
+            "到141为止有 141 × 142 ÷ 2 = 10011 项，到142为止有 142 × 143 ÷ 2 = 10153 项。",
+            "两个中间位置都在第10011项之后、第10153项或之前。因此这两项都是142，中位数为142。"
+          ],
+          "check": "分别说出第10011项和第10012项的数值。"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "D",
+      "result": "194",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/17",
+      "versions": {
+        "ko": {
+          "title": "평행선과 닮음으로 사다리꼴의 길이 구하기",
+          "steps": [
+            "삼각형 BCD에서 BC = CD이고 P는 밑변 BD의 중점이야. 따라서 CP는 BD에 수직이고 AD와 평행해.",
+            "∠PBC = ∠CDB = ∠DBA이고 두 삼각형 PBC와 DBA는 직각삼각형이야. 대응하는 변의 비에서 AD : CP = DB : PB = 2 : 1이고, AB : BC도 2 : 1이라 AB = 86이야.",
+            "직각삼각형 AOD와 CPO도 닮았으므로 DO : OP = AD : CP = 2 : 1이야. 따라서 DO = 22야. 평행한 두 밑변으로 삼각형 CDO와 ABO가 닮아 OB : DO = AB : CD = 2 : 1이므로 BD = 22 + 44 = 66이야.",
+            "직각삼각형 ABD에서 AD = √(86² − 66²) = 4√190이므로 m + n = 194야."
+          ],
+          "check": "직각 표시와 대응하는 각부터 적어서 두 닮음의 변 순서를 확인해 봐."
+        },
+        "en": {
+          "title": "Use parallel lines and similarity to find the trapezoid length",
+          "steps": [
+            "In triangle BCD, BC = CD and P is the midpoint of its base BD. Therefore CP is perpendicular to BD and parallel to AD.",
+            "The right triangles PBC and DBA have matching angles since ∠PBC = ∠CDB = ∠DBA. Thus AD : CP = DB : PB = 2 : 1. The same similarity gives AB : BC = 2 : 1, so AB = 86.",
+            "Right triangles AOD and CPO are also similar. Thus DO : OP = AD : CP = 2 : 1 and DO = 22. By the parallel bases, triangles CDO and ABO are similar, so OB : DO = AB : CD = 2 : 1. Hence BD = 22 + 44 = 66.",
+            "In right triangle ABD, AD = √(86² − 66²) = 4√190. Therefore m + n = 194."
+          ],
+          "check": "Mark corresponding right and acute angles to check the order in both similarity statements."
+        },
+        "zh-Hans": {
+          "title": "利用平行线与相似三角形求梯形的边长",
+          "steps": [
+            "在三角形 BCD 中，BC = CD，P 是底边 BD 的中点。因此 CP 垂直于 BD，并且平行于 AD。",
+            "由 ∠PBC = ∠CDB = ∠DBA，直角三角形 PBC 和 DBA 相似。因此 AD : CP = DB : PB = 2 : 1，且 AB : BC = 2 : 1，得 AB = 86。",
+            "直角三角形 AOD 和 CPO 也相似，所以 DO : OP = AD : CP = 2 : 1，得 DO = 22。两底平行又得三角形 CDO 和 ABO 相似，因此 OB : DO = AB : CD = 2 : 1，得 BD = 22 + 44 = 66。",
+            "在直角三角形 ABD 中，AD = √(86² − 66²) = 4√190，所以 m + n = 194。"
+          ],
+          "check": "先标出对应的直角和锐角，再检查两组直角三角形的对应边。"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "E",
+      "result": "25/11",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/18",
+      "versions": {
+        "ko": {
+          "title": "분자와 분모의 소인수를 비교하기",
+          "steps": [
+            "f(ab) = f(a) + f(b)이므로 자연수의 함숫값은 소인수를 중복까지 포함하여 모두 더한 값이야.",
+            "f(1) = 0이고 a = (a/b)b이므로 f(a/b) = f(a) − f(b)야.",
+            "보기 순서대로 f(17/32) = 17 − 10 = 7, f(11/16) = 11 − 8 = 3, f(7/9) = 7 − 6 = 1, f(7/6) = 7 − 5 = 2, f(25/11) = 10 − 11 = −1이야. 마지막 수의 함숫값만 음수야."
+          ],
+          "check": "11/25의 함숫값도 구해 봐."
+        },
+        "en": {
+          "title": "Compare the prime factors of the numerator and denominator",
+          "steps": [
+            "By f(ab) = f(a) + f(b), the value on a whole number is the sum of its prime factors, counted with repetition.",
+            "We have f(1) = 0. Since a = (a/b)b, it follows that f(a/b) = f(a) − f(b).",
+            "In order, the five values are f(17/32) = 17 − 10 = 7, f(11/16) = 11 − 8 = 3, f(7/9) = 7 − 6 = 1, f(7/6) = 7 − 5 = 2 and f(25/11) = 10 − 11 = −1. Only the last value is negative."
+          ],
+          "check": "Find the value at the reciprocal, 11/25."
+        },
+        "zh-Hans": {
+          "title": "比较分子与分母的质因数",
+          "steps": [
+            "由 f(ab) = f(a) + f(b)，一个正整数的函数值等于它的全部质因数之和，重复的质因数也要计入。",
+            "f(1) = 0。由 a = (a/b)b 得 f(a/b) = f(a) − f(b)。",
+            "按选项顺序，f(17/32) = 17 − 10 = 7，f(11/16) = 11 − 8 = 3，f(7/9) = 7 − 6 = 1，f(7/6) = 7 − 5 = 2，f(25/11) = 10 − 11 = −1。只有最后一个函数值为负。"
+          ],
+          "check": "再求其倒数 11/25 的函数值。"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "C",
+      "result": "2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/19",
+      "versions": {
+        "ko": {
+          "title": "사인함수의 증가 구간을 이용하여 방정식 풀기",
+          "steps": [
+            "0 ≤ x ≤ π에서 오른쪽 코사인값은 0 이상이야. 따라서 왼쪽 사인값도 0 이상이고, 사인의 입력값이 −π/2와 π/2 사이이므로 cos x ≥ 0이야. 이제 0 ≤ x ≤ π/2만 보면 돼.",
+            "오른쪽을 sin((π/2)(1 − sin x))로 바꿔. 두 사인함수의 입력값이 모두 0과 π/2 사이이고 이 구간에서 사인은 증가하므로, cos x = 1 − sin x야.",
+            "두 변을 제곱하고 cos²x = 1 − sin²x를 이용하면 sin x(1 − sin x) = 0이야. 이 구간에서는 x = 0과 x = π/2만 가능해.",
+            "두 값을 원래 식에서 확인하면 모두 해이므로 해는 2개야."
+          ],
+          "check": "처음부터 양변을 제곱하면 x = π가 후보로 섞이는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Use the increasing interval of sine to equate its inputs",
+          "steps": [
+            "On [0, π], the cosine on the right is nonnegative. The input to sine on the left belongs to [−π/2, π/2], so its nonnegative output requires cos x ≥ 0. Thus 0 ≤ x ≤ π/2.",
+            "Rewrite the right side as sin((π/2)(1 − sin x)). Both sine inputs lie in [0, π/2], where sine is increasing. Equating the inputs gives cos x = 1 − sin x.",
+            "Squaring and using cos²x = 1 − sin²x gives sin x(1 − sin x) = 0. Only x = 0 and x = π/2 fit the interval.",
+            "Substitution verifies both values in the original equation, so there are two solutions."
+          ],
+          "check": "Explain how squaring without restricting the interval could introduce x = π as a candidate."
+        },
+        "zh-Hans": {
+          "title": "利用正弦函数的递增区间确定自变量",
+          "steps": [
+            "当 0 ≤ x ≤ π 时，右边的余弦值非负。左边正弦的自变量在 [−π/2, π/2] 内，所以要使正弦非负，必须有 cos x ≥ 0。只需考虑 0 ≤ x ≤ π/2。",
+            "右边可写成 sin((π/2)(1 − sin x))。两个正弦的自变量都在 [0, π/2] 内，正弦函数在此区间递增，因此 cos x = 1 − sin x。",
+            "平方并用 cos²x = 1 − sin²x，得 sin x(1 − sin x) = 0。该区间只可能有 x = 0 或 x = π/2。",
+            "代回原方程，两者都成立，所以共有两个解。"
+          ],
+          "check": "说明若平方前没有缩小取值区间，为什么 x = π 可能混入候选值。"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "B",
+      "result": "40/3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/20",
+      "versions": {
+        "ko": {
+          "title": "포물선의 초점과 준선까지의 거리로 이차방정식 세우기",
+          "steps": [
+            "꼭짓점을 원점, 초점을 (0, d)로 놓으면 준선은 y = −d이고 포물선은 x² = 4dy야. 점 A의 좌표를 (x, y)라 하자.",
+            "A에서 준선까지의 거리는 초점까지의 거리 20과 같아. 따라서 y + d = 20, 즉 y = 20 − d야. 꼭짓점까지의 거리는 21이므로 x² + y² = 441이야.",
+            "두 식을 합쳐 4d(20 − d) + (20 − d)² = 441, 즉 3d² − 40d + 41 = 0을 얻어.",
+            "이 다항식의 값은 d = 0과 20에서 양수이고 d = 2에서 음수야. 따라서 두 근 모두 0과 20 사이에 있어서 포물선 위의 점을 만들 수 있어. 근의 합은 40/3이야."
+          ],
+          "check": "각 근에서 y = 20 − d가 양수인지, x² = 4dy가 양수인지 확인해 봐."
+        },
+        "en": {
+          "title": "Make a quadratic using the focus and directrix distances",
+          "steps": [
+            "Put the vertex at the origin and the focus at (0, d). The directrix is y = −d and the parabola is x² = 4dy. Write A = (x, y).",
+            "The distance from A to the directrix equals its distance 20 to the focus. Hence y + d = 20 and y = 20 − d. The vertex distance gives x² + y² = 441.",
+            "Substitution gives 4d(20 − d) + (20 − d)² = 441, or 3d² − 40d + 41 = 0.",
+            "This quadratic is positive at d = 0 and 20, and negative at d = 2, so both roots lie between 0 and 20 and give points on a parabola. Their sum is 40/3."
+          ],
+          "check": "For either root, check that y = 20 − d and x² = 4dy are positive."
+        },
+        "zh-Hans": {
+          "title": "利用焦点与准线距离列二次方程",
+          "steps": [
+            "以顶点为原点，焦点为 (0, d)。准线是 y = −d，抛物线为 x² = 4dy。设 A = (x, y)。",
+            "A 到准线的距离等于到焦点的距离20。因此 y + d = 20，即 y = 20 − d。A 到顶点的距离为21，所以 x² + y² = 441。",
+            "代入得 4d(20 − d) + (20 − d)² = 441，整理为 3d² − 40d + 41 = 0。",
+            "二次多项式在 d = 0 和20处为正，在 d = 2处为负，所以两根都在0与20之间，均能得到抛物线上的点。两根之和为 40/3。"
+          ],
+          "check": "对每个根检查 y = 20 − d 与 x² = 4dy 是否都为正。"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "A",
+      "result": "7",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/21",
+      "versions": {
+        "ko": {
+          "title": "켤레복소수의 대칭으로 타원의 방정식 구하기",
+          "steps": [
+            "세 인수를 풀면 다섯 점은 (1, 0), (−1, ±√3), (−2, ±√2)야. 점들이 x축에 대칭이고 타원이 유일하므로 타원도 x축에 대칭이야.",
+            "따라서 타원을 x² + ux + vy² + w = 0으로 쓸 수 있어. (1, 0)을 대입하면 w = −1 − u야. 나머지 두 쌍에서 3v = 2u와 3 − 3u + 2v = 0을 얻어.",
+            "두 연립방정식을 풀면 u = 9/5, v = 6/5야. x를 완전제곱식으로 정리한 뒤 보면 가로 반축의 제곱에 대한 세로 반축 제곱의 비는 1/v = 5/6이야.",
+            "가로가 장축이므로 타원의 이심률의 제곱은 1 − 5/6 = 1/6이야. 따라서 m + n = 7이야."
+          ],
+          "check": "세로 반축의 제곱에 6/5를 곱하면 왜 가로 반축의 제곱이 되는지 표준형에서 확인해 봐."
+        },
+        "en": {
+          "title": "Find the ellipse from symmetry of the conjugate roots",
+          "steps": [
+            "The factors give the five points (1, 0), (−1, ±√3) and (−2, ±√2). The points are symmetric about the x-axis, so the unique ellipse through them is also symmetric about that axis.",
+            "Write the ellipse as x² + ux + vy² + w = 0. Substituting (1, 0) gives w = −1 − u. The other points give 3v = 2u and 3 − 3u + 2v = 0.",
+            "Solving yields u = 9/5 and v = 6/5. Completing the square in x shows that the squared vertical semiaxis divided by the squared horizontal semiaxis is 1/v = 5/6.",
+            "The horizontal axis is longer. The squared eccentricity is 1 − 5/6 = 1/6, so m + n = 7."
+          ],
+          "check": "Use the standard equation to check why multiplying the squared vertical semiaxis by 6/5 gives the squared horizontal semiaxis."
+        },
+        "zh-Hans": {
+          "title": "利用共轭复根的对称性求椭圆方程",
+          "steps": [
+            "由三个因式得到五点 (1, 0)、(−1, ±√3) 和 (−2, ±√2)。五点关于 x 轴对称，所以通过它们的唯一椭圆也关于 x 轴对称。",
+            "设椭圆为 x² + ux + vy² + w = 0。代入 (1, 0)，得 w = −1 − u。由其余各点得到 3v = 2u 和 3 − 3u + 2v = 0。",
+            "联立得 u = 9/5、v = 6/5。对 x 配方可见，竖直半轴的平方除以水平半轴的平方为 1/v = 5/6。",
+            "长轴沿水平方向，离心率的平方为 1 − 5/6 = 1/6。所以 m + n = 7。"
+          ],
+          "check": "用标准方程说明竖直半轴的平方乘以 6/5 为什么等于水平半轴的平方。"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "D",
+      "result": "1/32",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/22",
+      "versions": {
+        "ko": {
+          "title": "7제곱근을 켤레끼리 묶어 코사인 다항식 만들기",
+          "steps": [
+            "θ를 2π/7, 4π/7, 6π/7 중 하나라 하고 ζ = cos θ + i sin θ로 놓자. ζ⁷ = 1이고 ζ ≠ 1이므로 1 + ζ + ⋯ + ζ⁶ = 0이야.",
+            "이 식을 ζ³으로 나누어 켤레를 묶으면 1 + (ζ + ζ⁻¹) + (ζ² + ζ⁻²) + (ζ³ + ζ⁻³) = 0이야.",
+            "t = ζ + ζ⁻¹ = 2 cos θ라 하면 두 묶음은 t² − 2와 t³ − 3t야. 따라서 t³ + t² − 2t − 1 = 0이야.",
+            "x = t/2를 대입해 최고차항의 계수를 1로 맞추면 P(x) = x³ + x²/2 − x/2 − 1/8이야. 따라서 abc = 1/32야."
+          ],
+          "check": "세 코사인값이 서로 다르므로 구한 삼차식의 근이 더 있을 수 없는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Pair seventh roots of unity to form the cosine polynomial",
+          "steps": [
+            "Take θ to be one of 2π/7, 4π/7 and 6π/7, and set ζ = cos θ + i sin θ. Since ζ⁷ = 1 and ζ ≠ 1, we have 1 + ζ + ⋯ + ζ⁶ = 0.",
+            "Divide by ζ³ and group conjugate terms: 1 + (ζ + ζ⁻¹) + (ζ² + ζ⁻²) + (ζ³ + ζ⁻³) = 0.",
+            "For t = ζ + ζ⁻¹ = 2 cos θ, the last two groups are t² − 2 and t³ − 3t. Thus t³ + t² − 2t − 1 = 0.",
+            "With t = 2x and leading coefficient scaled to one, the polynomial is P(x) = x³ + x²/2 − x/2 − 1/8. Hence abc = 1/32."
+          ],
+          "check": "Explain why the three distinct cosine values determine all roots of the cubic."
+        },
+        "zh-Hans": {
+          "title": "把七次单位根按共轭配对，构造余弦多项式",
+          "steps": [
+            "令 θ 依次取 2π/7、4π/7 和 6π/7，设 ζ = cos θ + i sin θ。因为 ζ⁷ = 1 且 ζ ≠ 1，所以 1 + ζ + ⋯ + ζ⁶ = 0。",
+            "除以 ζ³，再配对共轭项，得 1 + (ζ + ζ⁻¹) + (ζ² + ζ⁻²) + (ζ³ + ζ⁻³) = 0。",
+            "令 t = ζ + ζ⁻¹ = 2 cos θ，后两组分别等于 t² − 2 和 t³ − 3t，所以 t³ + t² − 2t − 1 = 0。",
+            "代入 t = 2x，再把首项系数化为1，得到 P(x) = x³ + x²/2 − x/2 − 1/8。因此 abc = 1/32。"
+          ],
+          "check": "说明为什么三个不同的余弦值就是这个三次方程的全部根。"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "D",
+      "result": "25/32",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/23",
+      "versions": {
+        "ko": {
+          "title": "모서리에 처음 도착한 횟수별로 세기",
+          "steps": [
+            "1번 뛰면 가운데에서 변의 가운데 칸으로 가. 그 칸에서는 네 방향 중 두 방향이 모서리로, 한 방향이 원래 가운데로, 한 방향이 반대편 변의 가운데 칸으로 이어져.",
+            "2번째에 처음 도착하는 경로는 4 × 2 = 8개야. 2번째까지 모서리에 가지 않은 경로는 전체 가운데에서 끝난 4개와 변의 가운데에서 끝난 4개야.",
+            "3번째에 처음 도착하는 경로는 변의 가운데에서 끝난 4개에 두 방향씩을 곱한 8개야. 3번째까지 변의 가운데에 끝난 경로는 전체 가운데에서 4 × 4개, 반대편 변에서 4개가 와서 총 20개야.",
+            "4번째에 처음 도착하는 경로는 20 × 2 = 40개야. 각 회차의 확률을 더하면 8/16 + 8/64 + 40/256 = 25/32야."
+          ],
+          "check": "모서리에 이미 도착한 경로를 이후 횟수에서 빼야 하는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Count paths by the jump on which they first reach a corner",
+          "steps": [
+            "The first hop goes from the centre to an edge midpoint. From there two directions lead to corners, one to the centre and one to the opposite edge midpoint.",
+            "There are 4 × 2 = 8 first arrivals on hop two. Among paths that have avoided corners after two hops, four end at the centre and four at edge midpoints.",
+            "There are 4 × 2 = 8 first arrivals on hop three. Among paths still avoiding corners, 4 × 4 from the centre and 4 from opposite edge midpoints end at edge midpoints on hop three, for a total of 20.",
+            "There are 20 × 2 = 40 first arrivals on hop four. The probability is 8/16 + 8/64 + 40/256 = 25/32."
+          ],
+          "check": "Explain why paths that have already reached a corner are removed from the later counts."
+        },
+        "zh-Hans": {
+          "title": "按第一次到达角格的步数计数",
+          "steps": [
+            "第一跳从中心格到边的中间格。此处有两个方向通到角格，一个回到中心，另一个绕到对边的中间格。",
+            "第二跳首次到达角格的路径有 4 × 2 = 8 条。两跳后仍未到角格的路径中，有4条停在中心，4条停在边的中间格。",
+            "第三跳首次到角格的有 4 × 2 = 8 条。仍未到角格并停在边的中间格的路径，从中心来的有 4 × 4 条，从对边来的有4条，共20条。",
+            "第四跳首次到角格的有 20 × 2 = 40 条。所求概率为 8/16 + 8/64 + 40/256 = 25/32。"
+          ],
+          "check": "说明为什么已到角格的路径要从后续计数中去掉。"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "D",
+      "result": "122",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/24",
+      "versions": {
+        "ko": {
+          "title": "공통현에 내린 수선을 이용하여 삼각형의 높이 구하기",
+          "steps": [
+            "작은 원의 중심 O₂에서 현 QR을 바라보는 중심각은 120°야. 따라서 QR = 3√3에서 작은 원의 반지름은 3이야. 현의 중점을 M이라 하면 O₂M = 3/2야.",
+            "큰 원의 중심 O₁에서 M까지는 피타고라스 정리로 √(7² − (3√3/2)²) = 13/2야. 두 중심과 M은 일직선에 있으므로 중심 사이 거리는 5 또는 8이야. P가 지름 위에 있고 O₂P = 3이므로 거리는 최대 √(7² + 3²) < 8이야.",
+            "O₁ = (0, 0), P = (−4, 0), O₂ = (−4, 3)으로 놓자. O₁O₂ 방향의 단위벡터는 (−4/5, 3/5)이므로 그 방향에 정사영한 O₁P의 길이는 16/5야.",
+            "현은 그 방향에 수직이므로 P에서 현까지의 높이는 13/2 − 16/5 = 33/10이야. 넓이는 (3√3)(33/10) ÷ 2 = 99√3/20이고, 99 + 3 + 20 = 122야."
+          ],
+          "check": "지름이 아니라 지름을 포함하는 직선 전체에 접해도 된다면 중심 사이 거리 8을 제외할 수 있는지 생각해 봐."
+        },
+        "en": {
+          "title": "Use the common chord to find the triangle’s perpendicular height",
+          "steps": [
+            "At the small circle’s centre O₂, chord QR subtends an angle of 120°. Its length 3√3 gives small radius 3. At the chord midpoint M, O₂M = 3/2.",
+            "By the Pythagorean theorem the large circle’s centre O₁ is √(7² − (3√3/2)²) = 13/2 from M. Both centres lie on the perpendicular bisector, so their separation is 5 or 8. Since P is on the diameter and O₂P = 3, the separation is at most √(7² + 3²) < 8.",
+            "Place O₁ = (0, 0), P = (−4, 0), and O₂ = (−4, 3). Projecting O₁P onto the unit direction (−4/5, 3/5) of O₁O₂ gives length 16/5.",
+            "The chord is perpendicular to that direction, so the height from P is 13/2 − 16/5 = 33/10. The area is (3√3)(33/10) ÷ 2 = 99√3/20, giving 99 + 3 + 20 = 122."
+          ],
+          "check": "Consider whether the centre separation 8 could still be ruled out if tangency were allowed anywhere on the line containing the diameter."
+        },
+        "zh-Hans": {
+          "title": "利用公共弦求三角形的高",
+          "steps": [
+            "在小圆圆心 O₂，弦 QR 所对的圆心角为120°。由弦长 3√3 得小圆半径为3。设弦的中点为 M，则 O₂M = 3/2。",
+            "用勾股定理得大圆圆心 O₁ 到 M 的距离为 √(7² − (3√3/2)²) = 13/2。两圆心都在弦的垂直平分线上，所以圆心距为5或8。因为 P 在线段 AB 上且 O₂P = 3，圆心距不超过 √(7² + 3²) < 8。",
+            "设 O₁ = (0, 0)、P = (−4, 0)、O₂ = (−4, 3)。O₁O₂ 方向的单位向量为 (−4/5, 3/5)，O₁P 在此方向的投影长度为 16/5。",
+            "弦与此方向垂直，所以从 P 到弦的高为 13/2 − 16/5 = 33/10。面积为 (3√3)(33/10) ÷ 2 = 99√3/20，所以 99 + 3 + 20 = 122。"
+          ],
+          "check": "若允许切点在直径所在直线的任意位置，还能否排除圆心距为8？"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "E",
+      "result": "9",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021A/problem/25",
+      "versions": {
+        "ko": {
+          "title": "소인수별로 약수 개수의 증가율 비교하기",
+          "steps": [
+            "n에서 소수 p의 지수가 a라면 약수 개수에 a + 1이 곱해지고, 세제곱근에는 ∛(pᵃ)가 곱해져. 따라서 각 소수에 대해 (a + 1)/∛(pᵃ)가 가장 커지는 지수를 따로 고르면 돼.",
+            "지수를 a에서 a + 1로 높였을 때 이 인수가 증가할 조건은 ((a + 2)/(a + 1))³ > p야. 왼쪽 값은 a가 커질수록 작아져.",
+            "a = 0, 1, 2, 3일 때 비교 기준은 차례로 8, 27/8, 64/27, 125/64야. 따라서 p = 2의 지수는 3, p = 3의 지수는 2, p = 5와 7의 지수는 1이고, 더 큰 소수의 지수는 0이야.",
+            "N = 2³ × 3² × 5 × 7 = 2520이므로 각 자리 숫자의 합은 9야."
+          ],
+          "check": "2520에 2나 11을 한 번 더 곱하면 왜 f값이 줄어드는지 비교해 봐."
+        },
+        "en": {
+          "title": "Compare the divisor-count gain from increasing each prime exponent",
+          "steps": [
+            "If prime p has exponent a in n, it contributes a + 1 to the divisor count and ∛(pᵃ) to the cube root. Maximise each factor (a + 1)/∛(pᵃ) independently.",
+            "Increasing the exponent from a to a + 1 raises the factor exactly when ((a + 2)/(a + 1))³ > p. The left side decreases as a grows.",
+            "For a = 0, 1, 2 and 3, the thresholds are 8, 27/8, 64/27 and 125/64. The best exponents are 3 for 2, 2 for 3, 1 for 5 and 7, and 0 for larger primes.",
+            "Thus N = 2³ × 3² × 5 × 7 = 2520, and its digits sum to 9."
+          ],
+          "check": "Use the thresholds to explain why multiplying 2520 by either 2 or 11 lowers f."
+        },
+        "zh-Hans": {
+          "title": "比较各质因数提高指数时带来的增长",
+          "steps": [
+            "若质数 p 在 n 中的指数为 a，它给因数个数贡献因子 a + 1，给立方根贡献因子 ∛(pᵃ)。因此可对每个质数分别使 (a + 1)/∛(pᵃ) 最大。",
+            "把指数从 a 提高到 a + 1，此因子增大的充要条件是 ((a + 2)/(a + 1))³ > p。左边随 a 增大而减小。",
+            "a 为0、1、2、3时，比较值依次是8、27/8、64/27和125/64。因此2的最佳指数为3，3的为2，5和7的为1，更大质数的为0。",
+            "所以 N = 2³ × 3² × 5 × 7 = 2520，各数位数字之和为9。"
+          ],
+          "check": "用这些比较值说明，把2520再乘2或11时 f 为什么都会变小。"
+        }
+      }
+    }
+  ]
+}

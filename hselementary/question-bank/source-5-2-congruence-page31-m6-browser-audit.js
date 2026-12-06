@@ -55,7 +55,8 @@ async function prepare(page, width) {
       height: Number(svg.dataset.height), top: Number(svg.dataset.top), bottom: Number(svg.dataset.bottom),
       points: Object.fromEntries(["g", "n", "d", "r", "m", "p"].map(key => [key, svg.dataset[key].split(",").map(Number)])),
       label: svg.getAttribute("aria-label"), box: svg.getBoundingClientRect().toJSON(),
-      points: svg.querySelector("polygon").getAttribute("points")
+      // 2026-12-01: 원본처럼 문제 그림의 색칠(삼각형 polygon)을 뺐으므로(#1572) 없을 수 있다.
+      targetPoints: svg.querySelector("polygon")?.getAttribute("points") || ""
     }));
     assert(facts.label.includes("사다리꼴") && facts.label.includes("넓이"));
     assert(facts.box.width <= width - 20, `Diagram must fit ${width}px viewport`);

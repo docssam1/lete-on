@@ -15,7 +15,7 @@ test.before(async function () {
     const pathname = new URL(request.url, "http://127.0.0.1").pathname;
     const file = path.resolve(root, `.${decodeURIComponent(pathname)}`);
     if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { response.writeHead(404); response.end("Not found"); return; }
-    const type = file.endsWith(".html") ? "text/html" : file.endsWith(".css") ? "text/css" : file.endsWith(".js") ? "text/javascript" : "application/octet-stream";
+    const type = file.endsWith(".html") ? "text/html" : file.endsWith(".css") ? "text/css" : (file.endsWith(".js") || file.endsWith(".mjs")) ? "text/javascript" : "application/octet-stream";
     response.writeHead(200, { "content-type": `${type}; charset=utf-8` });
     fs.createReadStream(file).pipe(response);
   });
@@ -35,9 +35,9 @@ test("AMC original answer-key comparison is explicit, source-linked, and preserv
   const button = page.locator("#apply-answer-key");
   assert.equal(await button.isVisible(), true);
   assert.equal(await button.isDisabled(), false);
-  await page.locator('[data-question="1"][data-field="answer"]').selectOption("E");
-  await page.locator('[data-question="2"][data-field="answer"]').selectOption("B");
-  await page.locator('[data-question="3"][data-field="answer"]').selectOption("A");
+  await page.locator('[data-question="1"][data-field="answer"]').selectOption("E", { force: true });
+  await page.locator('[data-question="2"][data-field="answer"]').selectOption("B", { force: true });
+  await page.locator('[data-question="3"][data-field="answer"]').selectOption("A", { force: true });
   await button.click();
   assert.match(await page.locator("#answer-key-action-status").innerText(), /정답 2 · 오답 1 · 미응답 22/);
   assert.equal(await page.locator('[data-question="1"][data-field="status"]').inputValue(), "correct");
@@ -51,7 +51,7 @@ test("AMC original answer-key comparison is explicit, source-linked, and preserv
 
   const manualPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await manualPage.goto(`${url}?grade=7&program=amc8&year=2023`, { waitUntil: "networkidle" });
-  await manualPage.locator('[data-question="1"][data-field="answer"]').selectOption("E");
+  await manualPage.locator('[data-question="1"][data-field="answer"]').selectOption("E", { force: true });
   await manualPage.locator('[data-question="1"][data-field="status"]').selectOption("wrong");
   await manualPage.getByRole("button", { name: "결과 보기" }).click();
   assert.equal(await manualPage.locator("#answer-key-result-note").isVisible(), false);
@@ -80,7 +80,7 @@ test("2004 AMC 8 historical response reference skips the bad first row and shows
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(`${url}?grade=7&program=amc8&year=2004`, { waitUntil: "networkidle" });
-  await page.locator('[data-question="2"][data-field="answer"]').selectOption("A");
+  await page.locator('[data-question="2"][data-field="answer"]').selectOption("A", { force: true });
   await page.locator('[data-question="2"][data-field="status"]').selectOption("wrong");
   await page.getByRole("button", { name: "결과 보기" }).click();
   assert.match(await page.locator("#report-review-items-note").innerText(), /MAA 보고서 응답 집단 154,590명/);
@@ -103,14 +103,14 @@ test("yearly AMC originals expose print, answer entry, and local self-marking", 
   assert.equal(await page.locator("#archive-print-link").getAttribute("href"), "https://live.poshenloh.com/images/past-contests/pdf/amc8-2023-exam.pdf");
   assert.equal(await page.locator("#archive-answer-link").getAttribute("href"), "https://live.poshenloh.com/past-contests/amc8/2023/answers");
   assert.equal(await page.locator("#archive-solutions-link").getAttribute("href"), "https://live.poshenloh.com/past-contests/amc8/2023/solutions");
-  assert.match(await page.locator("#archive-route-note").innerText(), /시험지를 펼쳐 화면에서 읽거나 인쇄/);
+  assert.match(await page.locator("#archive-route-note").textContent(), /시험지를 펼쳐 화면에서 읽거나 인쇄/);
   assert.equal(await page.locator(".paper-mark-row:first-child .mark-source-link").getAttribute("href"), "https://live.poshenloh.com/past-contests/amc8/2023/problem/1");
   assert.equal(await page.locator(".paper-mark-row:first-child .mark-source-link").getAttribute("target"), "_blank");
-  await page.locator('[data-question="1"][data-field="answer"]').selectOption("E");
+  await page.locator('[data-question="1"][data-field="answer"]').selectOption("E", { force: true });
   await page.locator('[data-question="1"][data-field="status"]').selectOption("wrong");
   await page.locator('[data-question="1"][data-field="domain"]').selectOption("number");
   await page.locator('[data-question="1"][data-field="reason"]').selectOption("approach");
-  await page.locator("#review-exam-date").fill("2026-11-04");
+  await openReviewOptions(page);await page.locator("#review-exam-date").fill("2026-11-04");
   await page.getByRole("button", { name: "결과 보기" }).click();
   assert.match(await page.locator("#report-review-items-list").innerText(), /1번 · 오답 · 내 답 E/);
   assert.equal(await page.locator("#report-review-items-list .report-review-source-link").getAttribute("href"), "https://live.poshenloh.com/past-contests/amc8/2023/problem/1");
@@ -118,10 +118,10 @@ test("yearly AMC originals expose print, answer entry, and local self-marking", 
   await page.locator("#save-diagnostic").click();
   const saved = await page.evaluate(() => localStorage.getItem("gmap-local-learning-record-v1:competition-diagnostic-history-v1"));
   assert.doesNotMatch(saved, /answer|responses|questionNumber/i);
-  await page.locator("#review-program").selectOption("amc10");
-  await page.locator("#archive-year").selectOption("2021");
+  await page.locator("#review-program").selectOption("amc10", { force: true });
+  await page.locator("#archive-year").selectOption("2021", { force: true });
   assert.deepEqual(await page.locator("#archive-form option").allTextContents(), ["A형 · 봄 (자료 코드 A)", "B형 · 봄 (자료 코드 B)", "A형 · 가을 (자료 코드 C)", "B형 · 가을 (자료 코드 D)"]);
-  await page.locator("#archive-form").selectOption("D");
+  await page.locator("#archive-form").selectOption("D", { force: true });
   assert.equal(await page.locator("#archive-open-link").getAttribute("href"), "https://live.poshenloh.com/past-contests/amc10/2021D");
   assert.equal(await page.locator("#archive-print-link").getAttribute("href"), "https://live.poshenloh.com/images/past-contests/pdf/amc10-2021D-exam.pdf");
   assert.equal(await page.locator("#archive-answer-link").getAttribute("href"), "https://live.poshenloh.com/past-contests/amc10/2021D/answers");
@@ -185,15 +185,15 @@ test("AMC 12 archive picker reaches the earliest listed year", async function ()
   assert.equal(await page.locator(".paper-mark-row:last-child .mark-source-link").getAttribute("href"), "https://live.poshenloh.com/past-contests/amc12/1950/problem/50");
   assert.match(await page.locator("#review-source-note").innerText(), /AHSME 1950 · 50문항/);
   assert.match(await page.locator("#review-source-note").innerText(), /초기 회차는 문항별 배점이 달라/);
-  await page.locator("#archive-year").selectOption("1975");
+  await page.locator("#archive-year").selectOption("1975", { force: true });
   assert.equal(await page.locator(".paper-mark-row").count(), 30);
   assert.match(await page.locator("#review-source-note").innerText(), /AHSME 1975 · 30문항 · 80분/);
-  await page.locator("#archive-year").selectOption("1977");
+  await page.locator("#archive-year").selectOption("1977", { force: true });
   assert.match(await page.locator("#review-source-note").innerText(), /AHSME 1977 · 30문항 · 90분/);
-  await page.locator("#archive-year").selectOption("2001");
+  await page.locator("#archive-year").selectOption("2001", { force: true });
   assert.equal(await page.locator(".paper-mark-row").count(), 25);
   assert.equal(await page.locator("#archive-form-field").isHidden(), true);
-  await page.locator("#archive-year").selectOption("2021");
+  await page.locator("#archive-year").selectOption("2021", { force: true });
   assert.deepEqual(await page.locator("#archive-form option").allTextContents(), ["A형 · 봄 (자료 코드 A)", "B형 · 봄 (자료 코드 B)", "A형 · 가을 (자료 코드 C)", "B형 · 가을 (자료 코드 D)"]);
   await page.close();
 });
@@ -256,7 +256,7 @@ test("AMC result explains when grade comparison is unavailable and hides the not
   assert.match(await page.locator("#amc-cohort-summary").innerText(), /2026 AMC 8 · Grade 7로 입력한 점수 25 \/ 25/);
   assert.equal(await page.locator("#amc-grade-comparison-unavailable").isVisible(), true);
   assert.match(await page.locator("#amc-grade-comparison-unavailable").innerText(), /학년별 비교 자료는 이 화면에 연결되어 있지 않습니다/);
-  await page.locator("#archive-year").selectOption("2022");
+  await page.locator("#archive-year").selectOption("2022", { force: true });
   for (let question = 1; question <= 25; question += 1) {
     await page.locator(`[data-question="${question}"][data-field="status"]`).selectOption("correct");
   }
@@ -274,12 +274,12 @@ test("AMC 12 original review routes into the complete GFIELD mock and then match
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`${url}?grade=10&program=amc12&year=2025&form=A`, { waitUntil: "networkidle" });
   assert.equal(await page.locator('[data-question="1"][data-field="domain"] option[value="functions"]').count(), 1);
-  await page.locator('[data-question="5"][data-field="answer"]').selectOption("C");
+  await page.locator('[data-question="5"][data-field="answer"]').selectOption("C", { force: true });
   await page.locator('[data-question="5"][data-field="status"]').selectOption("wrong");
   await page.locator('[data-question="5"][data-field="domain"]').selectOption("functions");
   await page.locator('[data-question="5"][data-field="reason"]').selectOption("concept");
   await page.getByRole("button", { name: "결과 보기" }).click();
-  const href = await page.locator("#report-follow-up-link").getAttribute("href");
+  const href = await page.locator("#report-mock-link").getAttribute("href");
   assert.equal(href, "./amc12-gfield-mock-exam.html?grade=10&domains=functions&sourceYear=2025&sourceForm=A&sourceQuestions=5&sourceConcepts=geometric-sequence%2Carea-ratio");
   await page.goto(new URL(href, url).toString(), { waitUntil: "networkidle" });
   assert.match(await page.locator("#amc12-source-paper-note").innerText(), /2025 AMC 12 A형 원본 다음/);
@@ -336,7 +336,7 @@ test("AMC 8 yearly original review flows through a full mock into diagnosed GFIE
   await page.locator('[data-question="7"][data-field="status"]').selectOption("blank");
   await page.locator('[data-question="7"][data-field="domain"]').selectOption("data");
   await page.getByRole("button", { name: "결과 보기" }).click();
-  const href = await page.locator("#report-follow-up-link").getAttribute("href");
+  const href = await page.locator("#report-mock-link").getAttribute("href");
   assert.match(href, /^\.\/amc8-grade7-mock-exam\.html\?/);
   const target = new URL(href, "http://127.0.0.1");
   assert.equal(target.searchParams.get("grade"), "7");
@@ -394,7 +394,7 @@ test("AMC 10 original review leads to a full mock and mock practice uses its ind
   await page.locator('[data-question="8"][data-field="status"]').selectOption("wrong");
   await page.locator('[data-question="8"][data-field="domain"]').selectOption("algebra");
   await page.getByRole("button", { name: "결과 보기" }).click();
-  const href = await page.locator("#report-follow-up-link").getAttribute("href");
+  const href = await page.locator("#report-mock-link").getAttribute("href");
   assert.match(href, /^\.\/amc10-gfield-mock-exam\.html\?/);
   const target = new URL(href, "http://127.0.0.1");
   assert.equal(target.searchParams.get("domains"), "number,algebra");
@@ -469,14 +469,14 @@ test("users can save an answer-free AMC review summary without turning it into r
   assert.equal(await page.locator("#official-paper-sources").isVisible(), true);
   assert.equal(await page.locator("#archive-year option").count(), 41);
   assert.equal(await page.locator("#archive-year").inputValue(), "2026");
-  await page.locator("#archive-year").selectOption("2023");
+  await page.locator("#archive-year").selectOption("2023", { force: true });
   assert.equal(await page.locator("#archive-open-link").getAttribute("href"), "https://live.poshenloh.com/past-contests/amc8/2023");
   assert.match(await page.locator("#archive-open-link").textContent(), /2023 AMC 8.*온라인 회차/);
   assert.equal(await page.locator("#review-paper-label").inputValue(), "2023 AMC 8");
   assert.deepEqual(await page.locator('[data-question="1"][data-field="domain"] option').allTextContents(), ["영역 선택", "식과 대수 관계", "수와 정수의 성질", "기하 도형과 측정", "경우의 수와 확률", "자료와 통계", "함수와 그래프"]);
-  await page.locator("#review-exam-date").fill("2026-10-29");
-  await page.locator("#review-paper-label").fill("Practice A");
-  await page.locator('[data-question="1"][data-field="answer"]').selectOption("C");
+  await openReviewOptions(page);await page.locator("#review-exam-date").fill("2026-10-29");
+  await openReviewOptions(page);await page.locator("#review-paper-label").fill("Practice A");
+  await page.locator('[data-question="1"][data-field="answer"]').selectOption("C", { force: true });
   assert.match(await page.locator("#mark-progress").innerText(), /답 입력 1문제/);
   await page.locator('[data-question="1"][data-field="status"]').selectOption("wrong");
   await page.locator('[data-question="1"][data-field="domain"]').selectOption("algebra");
@@ -518,8 +518,8 @@ test("users can save an answer-free AMC review summary without turning it into r
   const raw = await page.evaluate(function () { return localStorage.getItem("gmap-local-learning-record-v1:competition-diagnostic-history-v1"); });
   assert.doesNotMatch(raw, /responses|answer|correct-answer/);
   assert.deepEqual(JSON.parse(raw).records[0].blankReasons, [{ id: "skipped", count: 1 }]);
-  await page.locator("#review-exam-date").fill("2026-10-30");
-  await page.locator("#review-paper-label").fill(`Practice B-${"X".repeat(69)}`);
+  await openReviewOptions(page);await page.locator("#review-exam-date").fill("2026-10-30");
+  await openReviewOptions(page);await page.locator("#review-paper-label").fill(`Practice B-${"X".repeat(69)}`);
   await page.locator('[data-question="1"][data-field="status"]').selectOption("wrong");
   await page.locator('[data-question="1"][data-field="domain"]').selectOption("algebra");
   await page.locator('[data-question="1"][data-field="reason"]').selectOption("concept");
@@ -570,7 +570,7 @@ test("Grade 7 paper marks yield partial learning review and no score estimate", 
   await page.locator('[data-question="1"][data-field="domain"]').selectOption("algebra");
   await page.locator('[data-question="1"][data-field="status"]').selectOption("correct");
   await page.locator('[data-question="2"][data-field="status"]').selectOption("wrong");
-  await page.locator('[data-question="2"][data-field="answer"]').selectOption("D");
+  await page.locator('[data-question="2"][data-field="answer"]').selectOption("D", { force: true });
   await page.locator('[data-question="2"][data-field="domain"]').selectOption("algebra");
   await page.locator('[data-question="2"][data-field="reason"]').selectOption("reading");
   await page.locator('[data-question="3"][data-field="status"]').selectOption("blank");
@@ -593,12 +593,12 @@ test("Grade 7 paper marks yield partial learning review and no score estimate", 
   assert.match(await page.locator("#report-review-items-list").innerText(), /2번 · 오답 · 내 답 D/);
   assert.match(await page.locator(".report-boundary").innerText(), /수상·AIME 진출.*판단하지 않습니다/);
   assert.equal(await page.locator("#score-estimate").isHidden(), true, "partial responses do not produce a score estimate");
-  assert.equal(await page.evaluate(() => localStorage.length), 0);
+  assert.equal(await page.evaluate(() => GFIELDLocalLearningRecord.storage.loadCompetitionDiagnosticHistory().length), 0);
   assert.deepEqual(errors, []);
   await page.close();
 });
 
-test("2010 AIME review compares a completed paper with the matching historical grade distribution", async function () {
+test("2010 AIME shows the answer count without a grade distribution or an unsupported paper distribution", async function () {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -608,10 +608,9 @@ test("2010 AIME review compares a completed paper with the matching historical g
   }
   await page.getByRole("button", { name: "결과 보기" }).click();
   assert.match(await page.locator("#score-estimate-value").innerText(), /8 \/ 15/);
-  assert.equal(await page.locator("#aime-historical-grade-reference").isVisible(), true);
-  assert.match(await page.locator("#aime-historical-grade-summary").innerText(), /2010 AIME I · Grade 8 · 학년 표본 136명 · 8\/15점/);
-  assert.match(await page.locator("#aime-historical-grade-result").innerText(), /104명 \/ 136명 · 76\.47% · 같은 점수 15명/);
-  assert.equal(await page.locator("#aime-historical-grade-source").getAttribute("href"), "https://www.scribd.com/document/51428451/2010-HS-summary");
+  assert.equal(await page.locator("#aime-historical-grade-reference").isVisible(), false);
+  assert.equal(await page.locator("#aime-cohort-reference").isVisible(), false);
+  assert.match(await page.locator("#report-roadmap-note").innerText(), /학년별 순위·등급/);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -633,8 +632,8 @@ test("AIME review opens year/form archive, captures integer answers, and stays s
   assert.equal(await page.locator("#aime-review-note").isVisible(), true);
   assert.match(await page.locator("#aime-review-note").innerText(), /초대·응시 자격·선발을 판단하지 않습니다/);
   assert.equal(await page.locator('#aime-review-note a').getAttribute("href"), "https://maa.org/maa-invitational-competitions/");
-  await page.locator("#review-paper-label").fill("2026 AIME II");
-  await page.locator("#review-exam-date").fill("2026-11-03");
+  await openReviewOptions(page);await page.locator("#review-paper-label").fill("2026 AIME II");
+  await openReviewOptions(page);await page.locator("#review-exam-date").fill("2026-11-03");
   for (let question = 1; question <= 15; question += 1) {
     await page.locator(`[data-question="${question}"][data-field="status"]`).selectOption("wrong");
     await page.locator(`[data-question="${question}"][data-field="domain"]`).selectOption("algebra");
@@ -649,7 +648,7 @@ test("AIME review opens year/form archive, captures integer answers, and stays s
   await page.getByRole("button", { name: "결과 보기" }).click();
   assert.equal(await page.locator(".review-report").isVisible(), true, await page.locator("#paper-error").innerText());
   assert.match(await page.locator("#score-estimate-value").innerText(), /AIME 원본 정답 수 · 13 \/ 15/);
-  assert.equal(await page.locator("#report-review-items-list li").count(), 2);
+  assert.equal(await page.locator("#report-review-items-list > li[data-review-question]").count(), 2);
   assert.match(await page.locator("#report-roadmap-note").innerText(), /학년별 순위·등급이나 AIME 자격 판단은 제공하지 않아요/);
   assert.match(await page.locator("#report-follow-up-link").getAttribute("href"), /aime-practice\.html.*domains=algebra%2Cnumber.*sourceYear=2026.*sourceForm=II/s);
   await page.locator("#save-diagnostic").click();
@@ -664,8 +663,8 @@ test("AIME review opens year/form archive, captures integer answers, and stays s
   assert.equal(await page.locator(".problem-card").count(), 8);
   assert.equal(await page.locator("#practice-count").innerText(), "8문항");
   await page.goto(`${url}?grade=9&program=aime`, { waitUntil: "networkidle" });
-  await page.locator("#review-paper-label").fill("2026 개인 연습 세트");
-  await page.locator("#review-exam-date").fill("2026-11-03");
+  await openReviewOptions(page);await page.locator("#review-paper-label").fill("2026 개인 연습 세트");
+  await openReviewOptions(page);await page.locator("#review-exam-date").fill("2026-11-03");
   await page.locator('[data-question="1"][data-field="status"]').selectOption("wrong");
   await page.locator('[data-question="1"][data-field="domain"]').selectOption("algebra");
   await page.locator('[data-question="1"][data-field="status"]').selectOption("correct");
@@ -762,11 +761,11 @@ test("complete AMC 10 marks show the raw-score estimate without a qualification 
   assert.match(await page.locator(".paper-question-band").nth(1).innerText(), /11–15번[\s\S]*0 \/ 5 정답/);
   assert.equal(await page.locator("#report-follow-up").isVisible(), true);
   const followupUrl = new URL(await page.locator("#report-follow-up-link").getAttribute("href"), "https://gfield.test");
-  assert.equal(followupUrl.pathname, "/amc10-gfield-mock-exam.html");
+  assert.equal(followupUrl.pathname, "/amc10-practice.html");
   assert.equal(followupUrl.searchParams.get("grade"), "9");
   assert.equal(followupUrl.searchParams.get("sourceYear"), "2025");
   assert.equal(followupUrl.searchParams.get("sourceForm"), "A");
-  await page.locator("#review-exam-date").fill("2026-10-30");
+  await openReviewOptions(page);await page.locator("#review-exam-date").fill("2026-10-30");
   await page.locator("#save-diagnostic").click();
   assert.match(await page.locator("#diagnostic-save-status").innerText(), /AMC 10 참고 원점수는 저장된 응답 수로 다시 계산할 수 있어요/);
   assert.equal(await page.locator("#report-roadmap-link").getAttribute("href"), "./boarding-roadmap.html?grade=9&program=amc10#grade-map");
@@ -778,8 +777,9 @@ test("complete AMC 10 marks show the raw-score estimate without a qualification 
   assert.equal(await page.locator("#score-estimate a:not([hidden])").innerText(), "MAA 2026–27 공식 채점 안내 ↗");
   assert.match(await page.locator("#score-estimate").innerText(), /해당 연도·지역의 MAA 안내/);
   assert.match(await page.locator(".report-boundary").innerText(), /수상·AIME 진출.*판단하지 않습니다/);
-  await page.locator("#review-grade").selectOption("8");
-  assert.equal(await page.locator(".review-report").isHidden(), true, "a grade change clears the prior result and its roadmap link");
+  await openReviewOptions(page);await page.locator("#review-grade").selectOption("8");
+  assert.equal(await page.locator(".review-report").isVisible(), true, "changing grade comparison preserves the graded paper");
+  assert.match(await page.locator("#report-roadmap-link").getAttribute("href"), /grade=8/);
   await page.close();
 });
 
@@ -801,19 +801,19 @@ test("deleting an unrelated saved contest record keeps the current result marked
   await page.goto(`${url}?grade=7&program=amc8`, { waitUntil: "networkidle" });
   const resultButton = page.getByRole("button", { name: "결과 보기" });
   const saveButton = page.locator("#save-diagnostic");
-  await page.locator("#review-exam-date").fill("2026-10-28");
-  await page.locator("#review-paper-label").fill("Earlier practice");
+  await openReviewOptions(page);await page.locator("#review-exam-date").fill("2026-10-28");
+  await openReviewOptions(page);await page.locator("#review-paper-label").fill("Earlier practice");
   await page.locator('[data-question="1"][data-field="status"]').selectOption("correct");
   await resultButton.click();
   await saveButton.click();
-  await page.locator("#review-exam-date").fill("2026-10-27");
-  await page.locator("#review-paper-label").fill("Oldest practice");
+  await openReviewOptions(page);await page.locator("#review-exam-date").fill("2026-10-27");
+  await openReviewOptions(page);await page.locator("#review-paper-label").fill("Oldest practice");
   await page.locator('[data-question="1"][data-field="status"]').selectOption("blank");
   await page.locator('[data-question="1"][data-field="reason"]').selectOption("skipped");
   await resultButton.click();
   await saveButton.click();
-  await page.locator("#review-exam-date").fill("2026-10-29");
-  await page.locator("#review-paper-label").fill("Current practice");
+  await openReviewOptions(page);await page.locator("#review-exam-date").fill("2026-10-29");
+  await openReviewOptions(page);await page.locator("#review-paper-label").fill("Current practice");
   await page.locator('[data-question="1"][data-field="status"]').selectOption("wrong");
   await page.locator('[data-question="1"][data-field="reason"]').selectOption("concept");
   await resultButton.click();
@@ -838,22 +838,22 @@ test("deleting an unrelated saved contest record keeps the current result marked
   assert.equal(await saveButton.isDisabled(), false);
   await page.waitForFunction(() => document.querySelector("#diagnostic-save-status").textContent.includes("현재 결과를 다시 저장할 수 있어요"));
   assert.match(await page.locator("#diagnostic-save-status").innerText(), /현재 결과를 다시 저장할 수 있어요/);
-  assert.equal(await page.evaluate(function () { return document.activeElement.id; }), "review-program");
+  assert.equal(await page.evaluate(function () { return document.activeElement.id; }), "review-program-buttons");
   await page.close();
 });
 
 test("deleting the last saved contest summary without an open result returns focus to contest selection", async function () {
   const page = await browser.newPage();
   await page.goto(`${url}?grade=7&program=amc8`, { waitUntil: "networkidle" });
-  await page.locator("#review-exam-date").fill("2026-10-29");
-  await page.locator("#review-paper-label").fill("Saved practice");
+  await openReviewOptions(page);await page.locator("#review-exam-date").fill("2026-10-29");
+  await openReviewOptions(page);await page.locator("#review-paper-label").fill("Saved practice");
   await page.locator('[data-question="1"][data-field="status"]').selectOption("correct");
   await page.getByRole("button", { name: "결과 보기" }).click();
   await page.locator("#save-diagnostic").click();
   await page.reload({ waitUntil: "networkidle" });
   await page.locator(".saved-diagnostic-remove").click();
   assert.equal(await page.locator("#saved-diagnostic-history").isHidden(), true);
-  assert.equal(await page.evaluate(function () { return document.activeElement.id; }), "review-program");
+  assert.equal(await page.evaluate(function () { return document.activeElement.id; }), "review-program-buttons");
   await page.waitForFunction(function () { return document.getElementById("saved-diagnostic-announcement").textContent === "저장된 복습 요약을 삭제했어요."; });
   await page.close();
 });
@@ -887,123 +887,39 @@ test("browser back restores the selected grade and competition", async function 
   await page.close();
 });
 
-test("AMC score records stay separated by contest, export/import as a local file, and show the current-cycle reference", async function () {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await page.goto(url, { waitUntil: "networkidle" });
-  await page.locator("#history-program").selectOption("amc10");
-  await page.locator("#history-cycle").fill("2026-27");
-  assert.match(await page.locator("#score-history-context").innerText(), /실제 응시 프로그램을 선택/);
-  await page.locator("#history-region").selectOption("maa-us-canada");
-  assert.match(await page.locator("#score-history-context").innerText(), /100 \/ 150/);
-  assert.match(await page.locator("#score-history-context").innerText(), /만 13세 이상/);
-  assert.match(await page.locator("#score-history-context").innerText(), /2027 USAJMO·USAMO 선발은 AIME 점수를 주로 보며 AMC 점수는 선발 요소가 아니지만/);
-  assert.match(await page.locator("#score-history-context").innerText(), /어느 대회의 진출 여부도 판정하지 않습니다/);
-  assert.equal(await page.getByRole("link", { name: "MAA 2027 AIME 공식 공지 ↗" }).getAttribute("href"), "https://maa.org/news/maa-announces-official-testing-centers-for-the-2027-american-invitational-mathematics-examination/");
-  assert.equal(await page.getByRole("link", { name: "MAA AIME 자격 조건 ↗" }).getAttribute("href"), "https://maa.org/maa-invitational-competitions/");
-  assert.equal(await page.locator("#history-score").getAttribute("max"), "150");
-  assert.equal(await page.locator("#history-score").getAttribute("step"), "0.5");
-  assert.equal(await page.locator("#history-score").getAttribute("inputmode"), "decimal");
-  await page.locator("#history-form").selectOption("B");
-  await page.locator("#history-grade").selectOption("7");
-  await page.locator("#history-date").fill("2026-11-13");
-  await page.locator("#history-score").fill("100");
-  await page.getByRole("button", { name: "비교 기록에 추가" }).click();
-  await page.waitForFunction(() => document.querySelector("#score-history-status").textContent.includes("추가했어요"));
-  assert.equal(await page.locator(".score-history-group").count(), 1);
-  assert.match(await page.locator(".score-history-table").innerText(), /점수 기준 이상 · 나이와 기타 자격 확인/);
-  assert.doesNotMatch(await page.locator(".score-history-table").innerText(), /MAA 전체 응시자 기준/, "unpublished future forms do not receive cohort references");
-  assert.match(await page.locator(".score-history-table").innerText(), /Grade 7/);
-  assert.equal(await page.locator("#history-program").inputValue(), "amc10", "the contest selection stays ready for the next entry");
-  assert.equal(await page.locator("#history-cycle").inputValue(), "2026-27");
-  assert.equal(await page.locator("#history-form").inputValue(), "B");
-  assert.equal(await page.locator("#history-score").inputValue(), "");
-  assert.match(await page.locator("#score-history-context").innerText(), /2026–27 미국·캐나다 MAA AIME 점수 기준 · 100 \/ 150/);
-  assert.match(await page.locator("#score-history-context").innerText(), /만 13세 이상/);
-
-  await page.locator("#history-region").selectOption("international");
-  assert.match(await page.locator("#score-history-context").innerText(), /International Group Leader/);
-  assert.doesNotMatch(await page.locator("#score-history-context").innerText(), /100 \/ 150/);
-
-  await page.locator("#history-program").selectOption("amc8");
-  assert.equal(await page.locator("#history-score").getAttribute("inputmode"), "numeric");
-  await page.locator("#history-cycle").fill("2026-27");
-  await page.locator("#history-date").fill("2027-01-24");
-  await page.locator("#history-score").fill("20");
-  await page.getByRole("button", { name: "비교 기록에 추가" }).click();
-  assert.equal(await page.locator(".score-history-group").count(), 2, "AMC 8 and AMC 10 are kept in separate comparison groups");
-  assert.equal(await page.evaluate(() => localStorage.length), 0, "no learner history is persisted by the page");
-
-  const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: "JSON 파일로 저장" }).click();
-  const download = await downloadPromise;
-  assert.equal(download.suggestedFilename(), "gfield-amc-score-history.json");
-  const exported = JSON.parse(await fs.promises.readFile(await download.path(), "utf8"));
-  assert.equal(exported.schemaVersion, "gfield-amc-score-history-v3");
-  assert.equal(exported.records[0].studentGrade, 7);
-  assert.equal(exported.records.length, 2);
-  assert.equal(exported.records.find((record) => record.programId === "amc10").regionId, "maa-us-canada");
-  assert.equal(exported.records.find((record) => record.programId === "amc8").regionId, "international");
-  assert.equal(Object.hasOwn(exported.records[0], "answers"), false);
-  assert.equal(Object.hasOwn(exported.records[0], "studentName"), false);
-  page.once("dialog", (dialog) => dialog.dismiss());
-  await page.locator("#history-clear").click();
-  assert.equal(await page.locator(".score-history-group").count(), 2, "cancelling keeps existing score-history rows");
-  page.once("dialog", (dialog) => dialog.accept());
-  await page.locator("#history-clear").click();
-  assert.equal(await page.locator(".score-history-group").count(), 0);
-  assert.equal(await page.locator("#history-clear").isDisabled(), true);
-  await page.waitForFunction(() => document.querySelector("#score-history-status").textContent.includes("화면 기록을 비웠어요"));
-
-  const archive = { schemaVersion: "gfield-amc-score-history-v1", records: [{ id: "imported-attempt", programId: "amc8", cycle: "2025-26", form: "AMC 8", examDate: "2026-01-23", rawScore: 21, maxScore: 25 }] };
-  await page.locator("#history-import").setInputFiles({ name: "history.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(archive)) });
-  await page.waitForFunction(() => document.querySelector("#score-history-status").textContent.includes("가져왔어요"));
-  assert.match(await page.locator("#score-history-status").innerText(), /1개 기록을 가져왔어요/);
-  assert.equal(await page.locator(".score-history-group").count(), 1);
-  assert.match(await page.locator(".score-history-table").innerText(), /21 \/ 25/);
-  await page.locator("#history-import").setInputFiles({ name: "history-again.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(archive)) });
-  await page.waitForFunction(() => document.querySelector("#score-history-error").textContent.includes("이미 있는 기록과 겹치거나"));
-  assert.match(await page.locator("#score-history-error").innerText(), /이미 있는 기록과 겹치거나/);
-  assert.equal(await page.locator(".score-history-group").count(), 1, "duplicate imports do not append a second copy");
-  const unsafeArchive = { schemaVersion: "gfield-amc-score-history-v1", records: [{ ...archive.records[0], id: "unsafe-attempt", answers: ["A"] }] };
-  await page.locator("#history-import").setInputFiles({ name: "unsafe.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(unsafeArchive)) });
-  await page.waitForFunction(() => document.querySelector("#score-history-error").textContent.includes("기록 파일을 읽지 못했어요"));
-  assert.match(await page.locator("#score-history-error").innerText(), /기록 파일을 읽지 못했어요/);
-  assert.equal(await page.locator(".score-history-group").count(), 1, "invalid imports do not alter the in-memory records");
-  await page.reload({ waitUntil: "networkidle" });
-  assert.equal(await page.locator(".score-history-group").count(), 0, "records are session-only until exported and imported");
-  assert.equal(await page.evaluate(() => localStorage.length), 0);
-  await page.close();
+test("legacy score files import and export without requesting a region or manual score", async function () {
+  const page=await browser.newPage({viewport:{width:390,height:844}});await page.goto(url,{waitUntil:"networkidle"});
+  assert.equal(await page.locator('#history-region, #history-grade, #history-score, #score-history-form').count(),0);
+  assert.equal(await page.locator('.score-history').getAttribute('open'),null);
+  await importScores(page,[{id:'amc10-record',programId:'amc10',cycle:'2026-27',form:'B',examDate:'2026-11-13',rawScore:100,maxScore:150,studentGrade:7,regionId:'maa-us-canada'}, {id:'amc8-record',programId:'amc8',cycle:'2026-27',form:'AMC 8',examDate:'2027-01-24',rawScore:20,maxScore:25,studentGrade:7,regionId:'international'}]);
+  assert.equal(await page.locator('.score-history-group').count(),2);
+  const pending=page.waitForEvent('download');await page.locator('#history-export').click();const download=await pending;const exported=JSON.parse(await fs.promises.readFile(await download.path(),'utf8'));
+  assert.equal(exported.records.length,2);assert.equal(exported.records[0].studentGrade,7);assert.equal(exported.records[0].regionId,'maa-us-canada');assert.equal(Object.hasOwn(exported.records[0],'answers'),false);
+  page.once('dialog',d=>d.dismiss());await page.locator('#history-clear').click();assert.equal(await page.locator('.score-history-group').count(),2);
+  page.once('dialog',d=>d.accept());await page.locator('#history-clear').click();assert.equal(await page.locator('.score-history-group').count(),0);
+  await importScores(page,[{id:'legacy',programId:'amc8',cycle:'2025-26',form:'AMC 8',examDate:'2026-01-23',rawScore:21,maxScore:25}]);
+  assert.match(await page.locator('.score-history-table').innerText(),/21 \/ 25/);
+  await importScores(page,[{id:'legacy',programId:'amc8',cycle:'2025-26',form:'AMC 8',examDate:'2026-01-23',rawScore:21,maxScore:25}],false);
+  await page.waitForFunction(()=>document.querySelector('#score-history-error').textContent.includes('이미 있는 기록과 겹치거나'));
+  await importScores(page,[{id:'unsafe',programId:'amc8',cycle:'2025-26',form:'AMC 8',examDate:'2026-01-23',rawScore:21,maxScore:25,answers:['A']}],false);
+  await page.waitForFunction(()=>document.querySelector('#score-history-error').textContent.includes('기록 파일을 읽지 못했어요'));
+  assert.equal(await page.locator('.score-history-group').count(),1);await page.reload({waitUntil:'networkidle'});assert.equal(await page.locator('.score-history-group').count(),0);await page.close();
 });
 
 test("score history uses only the matching year and AMC form cohort reference", async function () {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.goto(url, { waitUntil: "networkidle" });
-  await page.locator("#history-program").selectOption("amc10");
-  await page.locator("#history-cycle").fill("2025-26");
-  await page.locator("#history-grade").selectOption("7");
-  await page.locator("#history-form").selectOption("A");
-  await page.locator("#history-date").fill("2025-11-05");
-  await page.locator("#history-score").fill("100");
-  await page.getByRole("button", { name: "비교 기록에 추가" }).click();
-  await page.locator("#history-form").selectOption("B");
-  await page.locator("#history-date").fill("2025-11-13");
-  await page.locator("#history-score").fill("100");
-  await page.getByRole("button", { name: "비교 기록에 추가" }).click();
+  await importScores(page,[{id:'a',programId:'amc10',cycle:'2025-26',form:'A',examDate:'2025-11-05',rawScore:100,maxScore:150,studentGrade:7},{id:'b',programId:'amc10',cycle:'2025-26',form:'B',examDate:'2025-11-13',rawScore:100,maxScore:150,studentGrade:7}]);
   const rows = page.locator(".score-history-table tbody tr");
   assert.equal(await rows.count(), 2);
   assert.match(await rows.nth(0).innerText(), /Grade 7[\s\S]*MAA 전체 응시자 기준 · 상위 10% 기준 · 94\.5 \/ 150점 이상/);
   assert.match(await rows.nth(1).innerText(), /Grade 7[\s\S]*MAA 전체 응시자 기준 · 상위 10% 기준 · 87 \/ 150점 이상/);
   assert.equal(await page.getByRole("link", { name: "2025 AMC 10 A MAA 전체 응시자 점수 분포 보기" }).getAttribute("href"), "https://maa.edvistas.com/eduview/report.aspx?mode=6&r500=&view=1561&schoolyear=2026&amccomp=81054&viewClicked=true");
-  await page.locator("#history-program").selectOption("amc8");
-  await page.locator("#history-cycle").fill("2025-26");
-  await page.locator("#history-form").selectOption("AMC 8");
-  await page.locator("#history-date").fill("2026-01-22");
-  await page.locator("#history-score").fill("19");
-  await page.getByRole("button", { name: "비교 기록에 추가" }).click();
+  await importScores(page,[{id:'eight',programId:'amc8',cycle:'2025-26',form:'AMC 8',examDate:'2026-01-22',rawScore:19,maxScore:25,studentGrade:7}]);
   const amc8Row = page.locator(".score-history-table").first().locator("tbody tr").first();
   assert.match(await amc8Row.innerText(), /Grade 7[\s\S]*MAA 전체 응시자 기준 · 상위 10% 기준 · 19 \/ 25점 이상/);
   assert.equal(await page.getByRole("link", { name: "2026 AMC 8 MAA 전체 응시자 점수 분포 보기" }).getAttribute("href"), "https://maa.edvistas.com/eduview/report.aspx?mode=6&r500=&view=1561&schoolyear=2026&amccomp=81060&viewClicked=true");
-  assert.match(await page.locator(".score-history-boundary").innerText(), /동학년 순위나 학년별 AMC 능력 등급이 아닙니다/);
+  assert.match(await page.locator(".score-history-boundary").innerText(), /동학년 순위·등급으로 환산하지 않습니다/);
   assert.deepEqual(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]), [390, 390]);
   await page.close();
 });
@@ -1018,7 +934,7 @@ test("direct entry waits for a contest and keeps empty results out of view", asy
   assert.equal(await page.locator("#review-paper-label-field").isHidden(), true);
   assert.equal(await page.locator("#review-amc8-practice").isHidden(), true);
   assert.equal(await page.locator(".review-related").isHidden(), true);
-  await page.locator("#review-program").selectOption("amc8");
+  await page.locator("#review-program").selectOption("amc8", { force: true });
   assert.equal(await page.locator(".paper-mark-row").count(), 25);
   assert.equal(await page.locator(".review-related").isVisible(), true);
   assert.equal(await page.locator(".review-report").isHidden(), true);
@@ -1074,14 +990,14 @@ test("contest format changes question count and clears old marks", async functio
   const page = await browser.newPage();
   await page.goto(`${url}?grade=7&program=amc8`, { waitUntil: "networkidle" });
   await page.locator('[data-question="1"][data-field="status"]').selectOption("correct");
-  await page.locator("#review-program").selectOption("kangaroo");
+  await page.goto(`${url}?grade=7&program=kangaroo`, { waitUntil: "networkidle" });
   assert.equal(await page.locator(".paper-mark-row").count(), 30);
   assert.equal(await page.locator('[data-question="1"][data-field="status"]').inputValue(), "unmarked");
   assert.match(page.url(), /program=kangaroo/);
-  await page.locator("#review-grade").selectOption("3");
+  await openReviewOptions(page);await page.locator("#review-grade").selectOption("3");
   assert.equal(await page.locator("#review-program").inputValue(), "kangaroo");
   assert.equal(await page.locator(".paper-mark-row").count(), 24);
-  await page.locator("#review-program").selectOption("sasmo");
+  await page.goto(`${url}?grade=3&program=sasmo`, { waitUntil: "networkidle" });
   assert.equal(await page.locator(".paper-mark-row").count(), 25);
   await page.close();
 });
@@ -1091,13 +1007,7 @@ test("paper review and score history reflow without horizontal overflow", async 
     const page = await browser.newPage({ viewport: size });
     await page.goto(`${url}?grade=7&program=amc8`, { waitUntil: "networkidle" });
     if (size.width === 320) {
-      await page.locator("#history-program").selectOption("amc10");
-      await page.locator("#history-cycle").fill("2026-27");
-      await page.locator("#history-region").selectOption("maa-us-canada");
-      await page.locator("#history-form").selectOption("A");
-      await page.locator("#history-date").fill("2026-11-05");
-      await page.locator("#history-score").fill("100");
-      await page.getByRole("button", { name: "비교 기록에 추가" }).click();
+      await importScores(page,[{id:'narrow',programId:'amc10',cycle:'2026-27',form:'A',examDate:'2026-11-05',rawScore:100,maxScore:150}]);
       assert.equal(await page.locator(".score-history-group").count(), 1);
     }
     const dimensions = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
@@ -1109,19 +1019,9 @@ test("paper review and score history reflow without horizontal overflow", async 
 test("history announcements and delete focus support keyboard and assistive technology", async function () {
   const page = await browser.newPage({ viewport: { width: 900, height: 900 } });
   await page.goto(`${url}?grade=7&program=amc8`, { waitUntil: "networkidle" });
-  await page.locator("#history-program").selectOption("amc10");
-  await page.locator("#history-cycle").fill("2026-27");
-  await page.locator("#history-region").selectOption("maa-us-canada");
-  await page.locator("#history-form").selectOption("A");
-  await page.locator("#history-date").fill("2026-11-05");
-  await page.locator("#history-score").fill("100");
-  await page.getByRole("button", { name: "비교 기록에 추가" }).click();
-  await page.waitForFunction(() => document.querySelector("#score-history-status").textContent.includes("추가했어요"));
+  await importScores(page,[{id:'focus',programId:'amc10',cycle:'2026-27',form:'A',examDate:'2026-11-05',rawScore:100,maxScore:150}]);
   assert.equal(await page.locator("#score-history-status").getAttribute("role"), "status");
   assert.equal(await page.locator("#score-history-error").getAttribute("role"), "alert");
-  assert.match(await page.locator("#score-history-status").innerText(), /추가했어요/);
-  await page.locator("#history-score").fill("99.5");
-  assert.equal(await page.locator("#score-history-context").locator("article").count(), 1, "keystrokes do not rebuild unchanged live context");
   await page.locator(".history-remove").click();
   assert.equal(await page.locator("#score-history-title").evaluate((node) => node === document.activeElement), true, "after removing the last record, focus returns to the section title");
   await page.waitForFunction(() => document.querySelector("#score-history-status").textContent.includes("삭제했어요"));
@@ -1142,4 +1042,114 @@ test("the paper review still works if optional score history is unavailable", as
   assert.equal(await page.locator(".score-history").evaluate((node) => getComputedStyle(node).display), "none");
   assert.equal(await page.locator(".review-report").evaluate((node) => getComputedStyle(node).display), "block");
   await page.close();
+});
+
+test("2009 four-form response tables retain the MAA official-student cohort and original source",async function(){
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ for(const [program,form,count] of [['amc10','A',72528],['amc10','B',31395],['amc12','A',82802],['amc12','B',34228]]){
+  await page.goto(`${url}?grade=9&program=${program}&year=2009&form=${form}`,{waitUntil:'networkidle'});
+  await page.locator('[data-question="1"][data-field="answer"]').selectOption('A', { force: true });await page.locator('#apply-answer-key').click();await page.locator('.review-form-actions button[type=submit]').click();
+  const summary=await page.locator('#item-response-summary').textContent();assert.match(summary,new RegExp(`2009 AMC ${program==='amc10'?'10':'12'}${form}`));assert.match(summary,/MAA 공식 응시자 표본/);assert.match(summary,new RegExp(count.toLocaleString('ko-KR')));assert.doesNotMatch(summary,/세계 응시자/);
+  assert.ok(await page.locator('#item-response-rows tr').count()>=24);assert.match(await page.locator('#item-response-source').getAttribute('href'),/2009_HS_summary\.pdf/);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ }
+ await page.close();
+});
+
+async function openReviewOptions(page) {
+  if (await page.locator("#review-extra-options").getAttribute("open") === null) await page.locator("#review-extra-options > summary").click();
+}
+
+async function importScores(page,records,success=true) {
+ if(await page.locator('.score-history').getAttribute('open')===null)await page.locator('.score-history > summary').click();
+ await page.locator('#history-import').setInputFiles({name:'scores.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({schemaVersion:'gfield-amc-score-history-v1',records}))});
+ if(success)await page.waitForFunction(()=>document.querySelector('#score-history-status').textContent.includes('가져왔어요'));
+}
+
+test("AMC entry uses contest identity rather than school grades and grades without personal setup", async function () {
+ const page=await browser.newPage({viewport:{width:390,height:844}});await page.goto(`${url}?grade=8&program=amc8&year=2025`,{waitUntil:'networkidle'});
+ assert.deepEqual(await page.locator('#review-program option').allTextContents(),['대회를 선택해 주세요','AMC 8','AMC 10','AMC 12','AIME']);
+ assert.equal(await page.locator('#review-grade').isVisible(),false);assert.equal(await page.locator('#review-paper-label').isVisible(),false);assert.equal(await page.locator('#history-region, #score-history-form').count(),0);
+ await page.locator('[data-question="1"][data-field="answer"]').selectOption('A', { force: true });await page.locator('#apply-answer-key').click();await page.locator('.review-form-actions button[type=submit]').click();await page.locator('#save-diagnostic').click();
+ assert.equal(await page.locator('.saved-diagnostic-entry').count(),1);assert.equal(await page.locator('#review-extra-options').getAttribute('open'),null);
+ const date=await page.locator('#review-exam-date').inputValue();assert.match(date,/^\d{4}-\d{2}-\d{2}$/);
+ await openReviewOptions(page);await page.locator('#review-grade').selectOption('11');assert.equal(await page.locator('#review-program').inputValue(),'amc8');assert.equal(await page.locator('[data-question="1"][data-field="answer"]').inputValue(),'A');assert.equal(await page.locator('.review-report').isVisible(),true);
+ await page.route('**/images/past-contests/pdf/**',route=>route.abort());await page.reload({waitUntil:'networkidle'});assert.equal(await page.locator('[data-question="1"][data-field="answer"]').inputValue(),'A');
+ await page.locator('#review-program').selectOption('amc12', { force: true });assert.equal(await page.locator('.paper-mark-row').count(),25);assert.equal(await page.locator('[data-question="1"][data-field="answer"]').inputValue(),'');
+ await page.close();
+});
+
+test("available paper buttons open learning and retain started/completed colours after reload", async function () {
+ const page=await browser.newPage({viewport:{width:390,height:844}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const pdf=require('./paper-pdf-fixture.cjs')(3);await page.route('**/images/past-contests/pdf/**',route=>route.fulfill({contentType:'application/pdf',headers:{'access-control-allow-origin':'*'},body:pdf}));
+ await page.goto(`${url}?grade=8&program=amc8`,{waitUntil:'networkidle'});
+ assert.equal(await page.locator('#review-program-buttons button').count(),4);assert.equal(await page.locator('.paper-choice').count(),8);assert.equal(await page.locator('#review-program, #archive-year, #archive-form').evaluateAll(nodes=>nodes.every(n=>!n.getBoundingClientRect().height)),true);
+ const paper=()=>page.locator('[data-paper-year="2025"][data-paper-form=""]');assert.equal(await paper().getAttribute('data-study-state'),'new');await paper().click();
+ await page.waitForFunction(()=>document.querySelector('#paper-book').dataset.renderState==='ready');assert.equal(await paper().getAttribute('data-study-state'),'started');
+ await page.locator('#book-tab-answers').click();await page.locator('[data-question="1"][data-field="answer"]').selectOption('A', { force: true });await page.locator('#apply-answer-key').click();await page.locator('.review-form-actions button[type=submit]').click();assert.equal(await paper().getAttribute('data-study-state'),'complete');const completeColour=await paper().evaluate(el=>getComputedStyle(el).backgroundColor);
+ await page.reload({waitUntil:'networkidle'});assert.equal(await paper().getAttribute('data-study-state'),'complete');assert.equal(await paper().evaluate(el=>getComputedStyle(el).backgroundColor),completeColour);assert.equal(await page.locator('[data-question="1"][data-field="answer"]').inputValue(),'A');
+ await page.locator('[data-review-program="amc10"]').click();assert.equal(await page.locator('.paper-choice').count(),18);assert.equal(await page.locator('[data-paper-year="2026"][data-paper-form="B"]').count(),1);await page.locator('[data-paper-year="2026"][data-paper-form="B"]').click();assert.equal(await page.locator('#archive-form').inputValue(),'B');assert.equal(await page.locator('.paper-mark-row').count(),25);
+ for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);}
+ assert.deepEqual(errors,[]);await page.close();
+});
+
+test("unmatched source concepts do not silently turn into unrelated similar problems",async function(){
+ const page=await browser.newPage();for(const route of ['amc8-topic-practice','amc10-practice','amc12-practice']){await page.goto(`${url.replace('competition-paper-review.html',route+'.html')}?grade=8&domains=number&sourceConcepts=unavailable-source-concept&sourceYear=2025&sourceQuestions=1`,{waitUntil:'networkidle'});assert.equal(await page.locator('.problem-card').count(),0,route);assert.match(await page.locator('main').textContent(),/직접 연결된 연습 문항은 아직 없습니다/);}
+ await page.close();
+});
+
+test('original-paper test preserves the deadline and answers on reload, grades automatically on expiry, and displays the matching paper band',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const pdf=require('./paper-pdf-fixture.cjs')(3);await page.route('**/images/past-contests/pdf/**',r=>r.fulfill({contentType:'application/pdf',headers:{'access-control-allow-origin':'*'},body:pdf}));
+ await page.goto(`${url}?grade=7&program=amc8&year=2025`,{waitUntil:'networkidle'});
+ assert.equal(await page.locator('[data-paper-language="en"]').isEnabled(),true);
+ for(const lang of ['ko','zh-Hans'])assert.equal(await page.locator(`[data-paper-language="${lang}"]`).isDisabled(),true);
+ assert.equal(await page.locator('#original-exam-start').isDisabled(),true);
+ await page.locator('[data-paper-year="2025"]').click();await page.waitForFunction(()=>document.querySelector('#paper-book').dataset.renderState==='ready');
+ await page.locator('#original-exam-start').click();assert.equal(await page.evaluate(()=>GFIELDOriginalPaperExam.isRunning()),true);
+ assert.equal(await page.locator('[data-review-program="amc10"]').isDisabled(),true);assert.equal(await page.locator('#apply-answer-key').isVisible(),false);
+ await page.locator('#book-tab-answers').click();const answers=await page.evaluate(()=>Array.from({length:25},(_,i)=>GFIELDAMCOriginalAnswerKeyReference.answerFor('amc8',2025,'',i+1).correctAnswer));
+ for(let i=0;i<answers.length;i++)await page.locator(`.paper-mark-row:has([data-question="${i+1}"]) [data-omr-choice="${answers[i]}"]`).click();
+ const clockKey='gfield-original-exam-clock-v1:amc8:2025:';const deadline=await page.evaluate(k=>JSON.parse(sessionStorage.getItem(k)).deadline,clockKey);
+ await page.reload({waitUntil:'networkidle'});await page.waitForFunction(()=>document.querySelector('#paper-book').dataset.renderState==='ready');
+ assert.equal(await page.evaluate(k=>JSON.parse(sessionStorage.getItem(k)).deadline,clockKey),deadline);
+ assert.equal(await page.evaluate(()=>GFIELDOriginalPaperExam.isRunning()),true);assert.equal(await page.locator('[data-question="1"][data-field="answer"]').inputValue(),answers[0]);
+ assert.equal(await page.locator(`.paper-mark-row:has([data-question="1"]) [data-omr-choice="${answers[0]}"]`).getAttribute('aria-pressed'),'true');
+ // Move the persisted practice clock to its boundary; the production deadline path must submit without a click.
+ await page.evaluate(k=>{const row=JSON.parse(sessionStorage.getItem(k));row.deadline=Date.now()+1200;row.startedAt=row.deadline-40*60000;sessionStorage.setItem(k,JSON.stringify(row));},clockKey);
+ await page.reload({waitUntil:'networkidle'});await page.waitForFunction(()=>GFIELDOriginalPaperExam.isSubmitted());
+ assert.equal(await page.locator('.review-report').isVisible(),true);assert.equal(await page.locator('.saved-diagnostic-entry').count(),1);
+ const paper=page.locator('[data-paper-year="2025"]');assert.match(await paper.textContent(),/25 \/ 25/);assert.match(await paper.textContent(),/상위 1% 점수 구간/);assert.match(await paper.textContent(),/✓ 완료/);
+ assert.equal(await paper.getAttribute('data-study-state'),'complete');assert.equal(await page.locator('[data-review-program="amc10"]').isEnabled(),true);
+ await page.reload({waitUntil:'networkidle'});assert.match(await page.locator('[data-paper-year="2025"]').textContent(),/25 \/ 25/);await page.waitForFunction(()=>document.querySelector('#paper-book').dataset.renderState==='ready');await page.locator('#original-exam-start').click();assert.equal(await page.locator('[data-question="1"][data-field="answer"]').inputValue(),'');assert.equal(await page.evaluate(()=>GFIELDOriginalPaperExam.isRunning()),true);assert.equal(await page.locator('.review-report').isVisible(),false);assert.deepEqual(errors,[]);await page.close();
+});
+
+test('a submitted blank original test receives the real blank score, while ordinary empty answer comparison remains blocked',async()=>{
+ const page=await browser.newPage({viewport:{width:320,height:800}}),pdf=require('./paper-pdf-fixture.cjs')(3);
+ await page.route('**/images/past-contests/pdf/**',r=>r.fulfill({contentType:'application/pdf',headers:{'access-control-allow-origin':'*'},body:pdf}));
+ await page.goto(`${url}?program=amc10&year=2026&form=B`,{waitUntil:'networkidle'});await page.locator('#apply-answer-key').click();assert.match(await page.locator('#answer-key-action-status').textContent(),/먼저 답을 하나 이상/);
+ await page.locator('[data-paper-year="2026"][data-paper-form="B"]').click();await page.waitForFunction(()=>document.querySelector('#paper-book').dataset.renderState==='ready');await page.locator('#original-exam-start').click();await page.locator('#book-tab-answers').click();
+ await page.locator('.review-form-actions button[type=submit]').click();assert.equal(await page.evaluate(()=>GFIELDOriginalPaperExam.isSubmitted()),true);
+ const paper=page.locator('[data-paper-year="2026"][data-paper-form="B"]');assert.match(await paper.textContent(),/37\.5 \/ 150/);assert.match(await paper.textContent(),/자료 준비 중/);assert.equal(await paper.getAttribute('data-study-state'),'complete');assert.equal(await page.locator('.saved-diagnostic-entry').count(),1);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.close();
+});
+
+test("a void AMC question stays out of answer and concept results while its six points are saved", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(`${url}?grade=9&program=amc12&year=2025&form=A`, { waitUntil: "networkidle" });
+    const voided = page.locator('.paper-mark-row[data-state="voided"]');
+    assert.match(await voided.innerText(), /Q25.*무효 문항.*6점/s);
+    assert.equal(await voided.locator('[data-omr-choice="E"]').isDisabled(), true);
+    await page.locator('[data-question="1"][data-field="answer"]').selectOption("E", { force: true });
+    await page.locator("#apply-answer-key").click();
+    assert.match(await page.locator("#answer-key-action-status").innerText(), /정답 1 · 오답 0 · 미응답 23/);
+    await page.getByRole("button", { name: "결과 보기" }).click();
+    assert.match(await page.locator("#score-estimate-value").textContent(), /46.5 \/ 150/);
+    assert.equal(await page.locator('[data-review-question="25"]').count(), 0);
+    assert.match(await page.locator("#paper-question-bands .paper-question-band").last().innerText(), /0 \/ 4 정답/);
+    await page.locator("#save-diagnostic").click();
+    assert.match(await page.locator("#diagnostic-save-status").innerText(), /복습 요약을 이 기기에 저장/);
+    assert.match(await page.locator("#saved-diagnostic-list").innerText(), /AMC 12/);
+  } finally { await page.close(); }
 });

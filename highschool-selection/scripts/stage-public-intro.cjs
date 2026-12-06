@@ -2,18 +2,27 @@
 // Explicit public allowlist: never copy the whole program, server, bank or tests.
 const fs = require('node:fs');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const source = path.resolve(__dirname, '..');
 const files = [
   ['promo/index.html', 'promo/index.html'],
   ['promo/promo.css', 'promo/promo.css'],
+  ['promo/home-page-turn.js', 'promo/home-page-turn.js'],
   ['promo/notices.js', 'promo/notices.js'],
+  ['promo/admission-dates.js', 'promo/admission-dates.js'],
+  ['promo/admission-calendar-data.js', 'promo/admission-calendar-data.js'],
+  ['promo/admission-calendar.js', 'promo/admission-calendar.js'],
   ['promo/course-navigation.js', 'promo/course-navigation.js'],
   ['data/academy-notices.js', 'data/academy-notices.js'],
   ['data/course-admissions.js', 'data/course-admissions.js'],
+  ['data/diagnostic-guides.js', 'data/diagnostic-guides.js'],
+  ['data/curriculum-paths.js', 'data/curriculum-paths.js'],
   ['data/available-mocks.js', 'data/available-mocks.js'],
   ['data/official-exam-specs.js', 'data/official-exam-specs.js'],
   ['promo/assets/fonts/pretendard-var.woff2', 'promo/assets/fonts/pretendard-var.woff2'],
   ['promo/assets/fonts/OFL-Pretendard.txt', 'promo/assets/fonts/OFL-Pretendard.txt'],
+  ['promo/assets/demo/geometry-board-8s.gif', 'promo/assets/demo/geometry-board-8s.gif'],
+  ['promo/assets/demo/geometry-board-still.webp', 'promo/assets/demo/geometry-board-still.webp'],
   ['promo/assets/logos/sh.png', 'promo/assets/logos/sh.png'],
   ['promo/assets/logos/dp.png', 'promo/assets/logos/dp.png'],
   ['promo/assets/logos/wm-transparent-v2.png', 'promo/assets/logos/wm-transparent-v2.png'],
@@ -22,6 +31,11 @@ const files = [
   ['promo/assets/logos/sm-transparent-v2.png', 'promo/assets/logos/sm-transparent-v2.png'],
 
   ['shared/app.css', 'shared/app.css'],
+  ['shared/diagnostic-trend.css', 'shared/diagnostic-trend.css'],
+  ['shared/diagnostic-trend.js', 'shared/diagnostic-trend.js'],
+  ['shared/gaegu.css', 'shared/gaegu.css'],
+  ['shared/fonts/gaegu-700.woff2', 'shared/fonts/gaegu-700.woff2'],
+  ['shared/fonts/OFL-Gaegu.txt', 'shared/fonts/OFL-Gaegu.txt'],
   ['shared/self-check-comments.js', 'shared/self-check-comments.js'],
   ['data/public-exam-profiles.js', 'data/public-exam-profiles.js'],
   ['data/catalog.js', 'data/catalog.js'],
@@ -30,6 +44,12 @@ const files = [
   ['public/exam-entry.html', 'login.html'],
   ['public/exam-entry.js', 'exams/app.js'],
   ['public/exam-entry.css', 'exams/app.css'],
+  ['levelup-review/index.html', 'study/index.html'],
+  ['levelup-review/app.js', 'study/app.js'],
+  ['levelup-review/problem-tips.js', 'study/problem-tips.js'],
+  ['levelup-review/styles.css', 'study/styles.css'],
+  ['../fields-classic/question-bank/math-markup.css', 'study/math-markup.css'],
+  ['levelup-review/student-source.js', 'study/student-source.js'],
   ['public/index.html', 'index.html']
 ];
 function stagePublicIntro(dest) {
@@ -37,18 +57,27 @@ function stagePublicIntro(dest) {
   const target = path.resolve(dest);
   if (fs.existsSync(target)) throw new Error('Destination must not exist; refusing to overwrite');
   // Read and validate all inputs before creating the destination.
-  const entries = files.map(([from,to]) => {
+  const entries = new Map(files.map(([from,to]) => {
     const filename=path.join(source,from);
     if (fs.lstatSync(filename).isSymbolicLink()) throw new Error('Symlink source rejected');
-    return [to,fs.readFileSync(filename)];
-  });
+    return [to, fs.readFileSync(filename)];
+  }));
+  const studyIndex = 'study/index.html';
+  const html = entries.get(studyIndex).toString('utf8')
+    .replace('<span class="prototype">검수판</span>', '')
+    .replace('<script src="./app.js"></script>', '<script src="./student-source.js"></script><script src="./app.js"></script>')
+    .replace(/\.\/(math-markup\.css|styles\.css|student-source\.js|problem-tips\.js|app\.js)(?=")/g, (url, name) => {
+      const hash = createHash('sha256').update(entries.get('study/' + name)).digest('hex').slice(0, 12);
+      return url + '?v=' + hash;
+    });
+  entries.set(studyIndex, html);
   fs.mkdirSync(target,{recursive:true});
   for (const [to,bytes] of entries) {
     const filename=path.join(target,to);
     fs.mkdirSync(path.dirname(filename),{recursive:true});
     fs.writeFileSync(filename,bytes,{flag:'wx'});
   }
-  return entries.map(([to])=>to);
+  return [...entries.keys()];
 }
 if (require.main===module) {
   const i=process.argv.indexOf('--dest');

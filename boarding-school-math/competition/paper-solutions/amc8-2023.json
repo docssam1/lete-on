@@ -1,0 +1,875 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc8",
+    "year": 2023,
+    "form": ""
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "D",
+      "result": "18",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/1",
+      "versions": {
+        "ko": {
+          "title": "두 괄호를 따로 계산하기",
+          "steps": [
+            "첫 번째 괄호에서는 8과 4를 먼저 곱한다. 8 × 4 + 2 = 32 + 2 = 34이다.",
+            "두 번째 괄호에서는 4와 2를 먼저 곱한다. 8 + 4 × 2 = 8 + 8 = 16이므로, 두 괄호의 차는 34 − 16 = 18이다."
+          ],
+          "check": "두 번째 괄호에서 8과 4를 먼저 더하면 안 되는 까닭은 무엇일까?"
+        },
+        "en": {
+          "title": "Evaluate each parenthesis",
+          "steps": [
+            "In the first parenthesis, multiply 8 by 4 before adding 2. This gives 32 + 2 = 34.",
+            "In the second, multiply 4 by 2 before adding 8. Its value is 8 + 8 = 16. Subtracting the second value from the first gives 34 − 16 = 18."
+          ],
+          "check": "Which operation must come first inside the second parenthesis?"
+        },
+        "zh-Hans": {
+          "title": "分别计算两个括号",
+          "steps": [
+            "第一个括号里先算 8 × 4，再加 2，得 32 + 2 = 34。",
+            "第二个括号里先算 4 × 2，再加 8，得 8 + 8 = 16。两者的差是 34 − 16 = 18。"
+          ],
+          "check": "第二个括号中，为什么不能先算 8 + 4？"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "E",
+      "result": "◇",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/2",
+      "versions": {
+        "ko": {
+          "title": "접힌 선을 따라 자른 모양 되짚기",
+          "steps": [
+            "맨 오른쪽 그림에서 점선이 만나는 두 변은 접힌 선이다. 두 접힌 선이 만나는 꼭짓점은 종이를 모두 펴면 원래 정사각형의 중심으로 돌아간다.",
+            "잘려 나간 조각은 이 꼭짓점에 붙은 직각이등변삼각형이다. 한 번 펴면 삼각형 두 개의 자리가 이어지고, 다시 펴면 네 개의 자리가 중심에 모인다.",
+            "네 빗변이 구멍의 네 변이 된다. 종이의 바깥 테두리는 그대로이고 가운데에 비스듬한 정사각형 구멍이 생기므로 E이다."
+          ],
+          "check": "접힌 종이에서 자른 꼭짓점이 원래 종이의 어디에 있었는지 짚어 볼 수 있을까?"
+        },
+        "en": {
+          "title": "Reflect the cut across both folds",
+          "steps": [
+            "In the diagram the dashed cut joins two folded edges. Their common corner goes back to the centre of the original sheet when the paper is opened.",
+            "The removed corner is an isosceles right triangle. Opening one fold reflects the missing triangle into a pair. Opening the second gives four missing triangles meeting at the centre.",
+            "The four hypotenuses bound a square hole with its vertices pointing up, down, left and right. The outside edges remain intact, as in E."
+          ],
+          "check": "Which point on the unfolded sheet corresponds to the cut corner?"
+        },
+        "zh-Hans": {
+          "title": "沿两条折痕还原剪口",
+          "steps": [
+            "观察最右边的图，虚线的两端分别落在两条折边上。这两条折边相交的顶点，展开后就是原纸的中心。",
+            "剪去的是这个顶点处的等腰直角三角形。展开第一条折痕，缺口变成两个对称的三角形；再展开另一条折痕，四个三角形在中心相接。",
+            "四条斜边围成一个顶点朝上、下、左、右的正方形孔，纸的外边完整。因此选 E。"
+          ],
+          "check": "折好时被剪去的顶点对应原纸上的哪一点？"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "B",
+      "result": "23 °F",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/3",
+      "versions": {
+        "ko": {
+          "title": "체감 온도 식에 값 대입하기",
+          "steps": [
+            "기온 T에는 36을, 풍속 S에는 18을 대입하면 W = 36 − 0.7 × 18이다.",
+            "0.7 × 18 = 12.6이므로 체감 온도는 36 − 12.6 = 23.4 °F로 어림할 수 있다. 보기 중 가장 가까운 온도는 23 °F이다."
+          ],
+          "check": "23.4와 23의 차이는 얼마이며, 다른 보기와의 차이보다 작은가?"
+        },
+        "en": {
+          "title": "Substitute the temperature and wind speed",
+          "steps": [
+            "Insert T = 36 and S = 18 into the given model to get W = 36 − 0.7 × 18.",
+            "The wind adjustment is 12.6, so the estimate is 23.4 °F. The closest choice is 23 °F, only 0.4 °F away."
+          ],
+          "check": "How far is the estimate from 23 °F compared with the next closest choice?"
+        },
+        "zh-Hans": {
+          "title": "把气温和风速代入算式",
+          "steps": [
+            "将气温 T = 36 和风速 S = 18 代入题中的算式，得到 W = 36 − 0.7 × 18。",
+            "0.7 × 18 = 12.6，所以估算的体感温度为 36 − 12.6 = 23.4 °F。选项中最接近的是 23 °F。"
+          ],
+          "check": "23.4 与 23 相差多少？与其他选项相比呢？"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "D",
+      "result": "3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/4",
+      "versions": {
+        "ko": {
+          "title": "나선 격자의 대각선에서 소수 찾기",
+          "steps": [
+            "7 다음에는 오른쪽으로 가서 8, 9를 쓴다. 같은 방향으로 격자를 한 겹씩 채우면 가운데 5 × 5 격자의 왼쪽 변 가운데에 19, 아래쪽 변 가운데에 23이 놓인다.",
+            "바깥 겹까지 채우면 맨 윗줄의 왼쪽 끝은 37, 그 아래로 38, 39가 이어진다. 맨 아랫줄은 왼쪽부터 43, 44, 45, 46, 47, 48, 49이다. 7을 제외하고 색칠한 네 칸을 위에서 아래로 읽으면 39, 19, 23, 47이다.",
+            "39는 3 × 13이다. 19, 23, 47은 각각 제곱근 이하의 소수로 나누어떨어지지 않으므로 소수는 세 개이다."
+          ],
+          "check": "색칠하지 않은 7까지 세면 왜 답이 달라질까?"
+        },
+        "en": {
+          "title": "Find the primes on the marked diagonal",
+          "steps": [
+            "Continue right from 7 to 8 and 9, then keep tracing the rings. In the central 5 by 5 square, the middle of the left edge is 19 and the middle of the bottom edge is 23.",
+            "On the outer ring the top-left corner is 37 and the next two entries down the left edge are 38 and 39. The bottom row runs from 43 to 49 from left to right. Reading just the four shaded cells gives 39, 19, 23 and 47.",
+            "Since 39 = 3 × 13, it is composite. Testing prime divisors up to the square root of each of 19, 23 and 47 shows that all three are prime."
+          ],
+          "check": "Does the cell containing 7 belong to the four shaded cells?"
+        },
+        "zh-Hans": {
+          "title": "在螺旋方格的对角线上找质数",
+          "steps": [
+            "从 7 向右继续填 8、9，再顺着螺旋一圈一圈填。中间五行五列的方格中，左边中间是 19，底边中间是 23。",
+            "再填最外圈，左上角是 37，沿左边向下依次是 38、39。最下面一行从左到右是 43 到 49。只读涂色的四格，从上到下得到 39、19、23、47。",
+            "39 = 3 × 13，是合数。分别检验不超过各数平方根的质数，19、23、47 都没有这样的因数，所以共有三个质数。"
+          ],
+          "check": "写着 7 的格子算在四个涂色格里吗？"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "B",
+      "result": "1500",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/5",
+      "versions": {
+        "ko": {
+          "title": "표본의 송어 비율로 전체 수 구하기",
+          "steps": [
+            "잡은 물고기 180마리 중 송어가 30마리이므로 송어 수와 전체 물고기 수의 비는 30 : 180 = 1 : 6이다.",
+            "호수 전체에서도 같은 비가 성립한다. 송어가 250마리이므로 전체 물고기는 250 × 6 = 1500마리이다."
+          ],
+          "check": "여기서 6은 송어 한 마리당 다른 물고기 수일까, 송어를 포함한 전체 물고기 수일까?"
+        },
+        "en": {
+          "title": "Use the sample ratio to recover the total",
+          "steps": [
+            "There are 30 trout among 180 fish in the sample. The ratio of trout to all fish reduces from 30 to 180 to 1 to 6.",
+            "The same ratio is assumed for the lake. There are six fish in total for every trout, so 250 trout correspond to 6 × 250 = 1500 fish."
+          ],
+          "check": "Does the group of six include the trout itself?"
+        },
+        "zh-Hans": {
+          "title": "用样本的比例求总数",
+          "steps": [
+            "样本中 180 条鱼有 30 条鳟鱼，鳟鱼数与鱼的总数之比为 30 : 180 = 1 : 6。",
+            "题设假定整个湖中也有相同的比例。因此湖中鱼的总数是鳟鱼数的 6 倍，即 250 × 6 = 1500 条。"
+          ],
+          "check": "每 6 条鱼中包括那 1 条鳟鱼吗？"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "C",
+      "result": "9",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/6",
+      "versions": {
+        "ko": {
+          "title": "0을 지수에 놓고 나머지 거듭제곱 비교하기",
+          "steps": [
+            "0을 어느 한 거듭제곱의 밑으로 정하면 그 지수는 양수이므로 곱이 0이 된다. 0을 지수로 정하면 그 거듭제곱은 1이다.",
+            "남은 한 거듭제곱의 밑과 지수에 2, 2, 3 중 두 개를 쓴다. 가능한 값은 2² = 4, 2³ = 8, 3² = 9이다. 가장 큰 값은 2⁰ × 3² = 9이다."
+          ],
+          "check": "3을 지수에 놓았을 때와 밑에 놓았을 때 어느 쪽이 더 클까?"
+        },
+        "en": {
+          "title": "Decide where the zero belongs",
+          "steps": [
+            "A zero base has a positive exponent here, making the product zero. Put zero in an exponent instead and that factor equals 1.",
+            "The other power can use two of the remaining digits 2, 2 and 3. Its possible values are 2² = 4, 2³ = 8 and 3² = 9. The maximum is attained by 2⁰ × 3² = 9."
+          ],
+          "check": "What changes when 2 and 3 exchange places as base and exponent?"
+        },
+        "zh-Hans": {
+          "title": "先决定 0 放在哪里",
+          "steps": [
+            "若 0 是其中一项的底数，这一项的指数一定为正，乘积就是 0。若 0 作指数，这一项就等于 1。",
+            "另一项可用剩下的 2、2、3 中的两个数字。可能的值为 2² = 4、2³ = 8、3² = 9。因此最大乘积为 2⁰ × 3² = 9。"
+          ],
+          "check": "2 和 3 交换底数与指数的位置后，所得的值相同吗？"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "B",
+      "result": "1",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/7",
+      "versions": {
+        "ko": {
+          "title": "직사각형의 둘레와 직선의 교점",
+          "steps": [
+            "기울기는 y의 증가량을 x의 증가량으로 나눈 값이에요. A(0, 0)에서 B(3, 1)까지는 y가 1, x가 3만큼 증가하므로 기울기는 1/3이에요. A의 좌표에서 y절편이 0이므로 직선 AB의 방정식은 y = x/3이에요.",
+            "C(0, 10)에서 D(2, 9)까지는 y가 1만큼 감소하고 x가 2만큼 증가해요. 따라서 기울기는 −1/2이에요. C의 좌표에서 y절편이 10이므로 직선 CD의 방정식은 y = 10 − x/2이에요.",
+            "직사각형의 둘레에서는 15 ≤ x ≤ 16이고 3 ≤ y ≤ 5예요. x = 15를 대입하면 AB는 y = 5라서 왼쪽 위 꼭짓점 (15, 5)에 닿고, x > 15이면 y > 5라서 윗변보다 높아요. CD는 x = 15에서 y = 2.5이고, 오른쪽으로 갈수록 낮아져 15 ≤ x ≤ 16에서 항상 y < 3이에요. 따라서 둘레와 만나는 점은 (15, 5) 한 개예요."
+          ],
+          "check": "직선 AB에서 x = 16일 때 y는 얼마인가요? 왜 그 점은 오른쪽 변 위에 있지 않나요?"
+        },
+        "en": {
+          "title": "Check both lines over the rectangle’s width",
+          "steps": [
+            "From A(0, 0) to B(3, 1), y increases by 1 and x increases by 3. The slope, change in y divided by change in x, is 1/3. Point A gives a y-intercept of 0, so line AB has equation y = x/3.",
+            "From C(0, 10) to D(2, 9), y decreases by 1 and x increases by 2, so the slope is −1/2. Point C gives a y-intercept of 10, so line CD has equation y = 10 − x/2.",
+            "Every point on the rectangle has 15 ≤ x ≤ 16 and 3 ≤ y ≤ 5. Substituting x = 15 gives y = 5 on AB, the upper-left corner (15, 5). For x > 15, AB has y > 5. On CD, substituting x = 15 gives y = 2.5. CD decreases as x increases, so y < 3 throughout 15 ≤ x ≤ 16. The only intersection is therefore (15, 5)."
+          ],
+          "check": "On AB, what is y when x = 16? Why does that point lie outside the right edge?"
+        },
+        "zh-Hans": {
+          "title": "在长方形的宽度范围内检查两条直线",
+          "steps": [
+            "从 A(0, 0) 到 B(3, 1)，纵坐标增加 1，横坐标增加 3。斜率是纵坐标的变化量除以横坐标的变化量，得到 1/3。由 A 点得 y 轴截距是 0，所以直线 AB 的方程是 y = x/3。",
+            "从 C(0, 10) 到 D(2, 9)，纵坐标减少 1，横坐标增加 2，所以斜率是 −1/2。由 C 点得 y 轴截距是 10，因此直线 CD 的方程是 y = 10 − x/2。",
+            "长方形边界上的点都满足 15 ≤ x ≤ 16 和 3 ≤ y ≤ 5。代入 x = 15，直线 AB 上的 y = 5，正好经过左上顶点 (15, 5)。当 x > 15 时，AB 上的 y > 5。把 x = 15 代入 CD，得 y = 2.5。因为 CD 随 x 增大而下降，所以在 15 ≤ x ≤ 16 内始终有 y < 3。因此唯一的交点是 (15, 5)。"
+          ],
+          "check": "在直线 AB 上，x = 16 时 y 是多少？为什么这个点不在长方形的右边上？"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "A",
+      "result": "000101",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/8",
+      "versions": {
+        "ko": {
+          "title": "라운드별 승자 수로 빈 기록 채우기",
+          "steps": [
+            "기록의 같은 자리를 세로로 읽는다. 한 라운드에는 네 선수가 두 경기로 나뉘고 경기마다 승자가 한 명이므로, 각 열에는 1이 두 개 있어야 한다.",
+            "먼저 나온 세 선수의 1을 열마다 세면 2, 2, 2, 1, 2, 1개이다. 앞의 세 열과 다섯째 열에는 승자가 이미 두 명씩이다.",
+            "따라서 티요는 넷째, 여섯째 라운드에서 이겼다. 순서대로 쓴 승패 기록은 000101이다."
+          ],
+          "check": "여섯 열에 티요의 기록까지 넣으면 각 열에 0과 1이 몇 개씩 있을까?"
+        },
+        "en": {
+          "title": "Count winners one round at a time",
+          "steps": [
+            "Read down a column for a single round. Four players make two matches, each with one winner, so exactly two entries in each column must be 1.",
+            "The three known records supply 2, 2, 2, 1, 2 and 1 wins in the six columns. The first three columns and the fifth have both winners already.",
+            "Tiyo supplies the missing wins in rounds four and six. Reading the six entries in order gives 000101."
+          ],
+          "check": "After filling in Tiyo’s row, does every column show two wins and two losses?"
+        },
+        "zh-Hans": {
+          "title": "逐轮数出胜者",
+          "steps": [
+            "每一列对应一轮。四名选手分成两场比赛，每场有一位胜者，因此每列都恰好有两个 1。",
+            "逐列数前三名选手的 1，得到 2、2、2、1、2、1。前三列和第五列都已经有两位胜者。",
+            "所以 Tiyo 在第四轮和第六轮获胜。依次写下六轮记录，得到 000101。"
+          ],
+          "check": "补完第四行后，每一列是否都有两个 1 和两个 0？"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "B",
+      "result": "8 s",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/9",
+      "versions": {
+        "ko": {
+          "title": "높이 4 m와 7 m 사이에 있는 시간 더하기",
+          "steps": [
+            "그래프에서 높이 4 m와 7 m인 두 가로선 사이에 있는 부분만 따라간다. 처음 내려올 때는 2초에 7 m를 지나 4초에 4 m에 닿으므로 2초이다.",
+            "다시 올라갈 때는 6초에 4 m에서 시작해 10초에 7 m에 닿으므로 4초이다. 그다음에는 한동안 7 m보다 높다.",
+            "마지막으로 내려올 때는 12초에 7 m, 14초에 4 m를 지난다. 세 구간의 시간을 더하면 2 + 4 + 2 = 8초이다."
+          ],
+          "check": "4초와 6초 사이, 10초와 12초 사이의 시간은 각각 왜 제외할까?"
+        },
+        "en": {
+          "title": "Add the time between the 4 m and 7 m lines",
+          "steps": [
+            "Follow only the portions of the graph between the horizontal lines at 4 m and 7 m. On the first descent the curve goes from 7 m at 2 seconds to 4 m at 4 seconds, a span of 2 seconds.",
+            "On the climb it returns to 4 m at 6 seconds and reaches 7 m at 10 seconds. This contributes 4 seconds. The curve then rises above 7 m.",
+            "On the final descent the curve crosses 7 m at 12 seconds and 4 m at 14 seconds. The combined time is 2 + 4 + 2 = 8 seconds."
+          ],
+          "check": "Why do the time intervals from 4 to 6 seconds and from 10 to 12 seconds contribute nothing?"
+        },
+        "zh-Hans": {
+          "title": "把高度介于 4 米和 7 米之间的时间相加",
+          "steps": [
+            "沿着图中高度为 4 m 和 7 m 的两条水平线之间的曲线读图。第一次下降时，第 2 秒经过 7 m，第 4 秒到达 4 m，经过 2 秒。",
+            "上升时，第 6 秒回到 4 m，第 10 秒到达 7 m，经过 4 秒。之后曲线一度高于 7 m。",
+            "最后下降时，第 12 秒经过 7 m，第 14 秒经过 4 m，又经过 2 秒。总时间为 2 + 4 + 2 = 8 秒。"
+          ],
+          "check": "为什么第 4 至第 6 秒，以及第 10 至第 12 秒的时间都不用计入？"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "D",
+      "result": "1/3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/10",
+      "versions": {
+        "ko": {
+          "title": "파이를 12조각으로 나누어 남은 양 세기",
+          "steps": [
+            "파이 한 판을 같은 크기의 12조각으로 나누어요. 해럴드가 전체의 1/4인 3조각을 먹어서 9조각이 남아요.",
+            "무스는 남은 9조각의 1/3인 3조각을 먹어요. 6조각이 남아 처음 한 판의 6/12 = 1/2이에요.",
+            "호저는 남은 6조각의 1/3인 2조각을 먹어요. 마지막에 남은 4조각은 처음 한 판의 4/12 = 1/3이에요."
+          ],
+          "check": "무스와 호저가 먹은 양은 둘 다 1/3인데 조각 수가 왜 다를까요?"
+        },
+        "en": {
+          "title": "Count the pieces left out of twelve",
+          "steps": [
+            "Divide the pie into 12 equal pieces. Harold eats one quarter of the whole pie, or 3 pieces. That leaves 9.",
+            "The moose eats one third of the 9 remaining pieces, or 3 pieces. The 6 left are 6/12 = 1/2 of the whole pie.",
+            "The porcupine eats one third of the 6 remaining pieces, or 2 pieces. The 4 left are 4/12 = 1/3 of the whole pie."
+          ],
+          "check": "Why do the moose and the porcupine eat different numbers of pieces when each eats one third?"
+        },
+        "zh-Hans": {
+          "title": "把馅饼分成十二块再数剩下多少",
+          "steps": [
+            "把整个馅饼平均切成 12 块。哈罗德吃了整个馅饼的 1/4，也就是 3 块，还剩 9 块。",
+            "驼鹿吃了剩下 9 块的 1/3，也就是 3 块。剩下 6 块，占整个馅饼的 6/12 = 1/2。",
+            "豪猪吃了剩下 6 块的 1/3，也就是 2 块。最后剩下 4 块，占整个馅饼的 4/12 = 1/3。"
+          ],
+          "check": "驼鹿和豪猪都吃了 1/3，为什么吃的块数不同？"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "C",
+      "result": "60000",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/11",
+      "versions": {
+        "ko": {
+          "title": "거리와 시간을 어림해 평균 속력 구하기",
+          "steps": [
+            "평균 속력은 이동 거리를 걸린 시간으로 나눈 값이에요. 한 달을 약 30일로 보면 6.5개월은 약 195일이므로 200일로 어림할 수 있어요.",
+            "약 200일에 하루 24시간을 곱하면 약 4,800시간이에요. 보기를 빠르게 비교하기 위해 약 5,000시간으로 어림해요.",
+            "이동 거리 292,526,838마일은 약 300,000,000마일이에요. 300,000,000 ÷ 5,000 = 60,000이므로 보기는 시속 60,000마일이에요."
+          ],
+          "check": "어림할 때 왜 걸린 시간을 먼저 시간 단위로 바꿔야 하나요?"
+        },
+        "en": {
+          "title": "Estimate average speed from distance and time",
+          "steps": [
+            "Average speed is distance divided by elapsed time. At about 30 days per month, 6.5 months is about 195 days, close to 200 days.",
+            "About 200 days at 24 hours per day gives about 4,800 hours. Round this to about 5,000 hours to estimate the answer.",
+            "The distance of 292,526,838 miles is close to 300,000,000 miles. Dividing 300,000,000 by 5,000 gives 60,000 miles per hour."
+          ],
+          "check": "Why do we convert elapsed time to hours before dividing?"
+        },
+        "zh-Hans": {
+          "title": "用距离和时间的近似值求平均速度",
+          "steps": [
+            "平均速度等于路程除以所用时间。按每月约 30 天计算，6.5 个月约是 195 天，可取约 200 天。",
+            "约 200 天乘以每天 24 小时，得约 4,800 小时。为估算答案，可取约 5,000 小时。",
+            "路程 292,526,838 英里约为 300,000,000 英里。用 300,000,000 除以 5,000，得每小时 60,000 英里。"
+          ],
+          "check": "为什么相除前要先把时间换算成小时？"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "B",
+      "result": "11/36",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/12",
+      "versions": {
+        "ko": {
+          "title": "반지름으로 색칠한 원의 넓이 구하기",
+          "steps": [
+            "격자 한 칸의 한 변을 1로 두면 바깥 원의 반지름은 3이에요. 바깥 원의 넓이는 π × 3² = 9π예요.",
+            "오른쪽의 색칠한 원 세 개는 반지름이 각각 1/2이에요. 하나의 넓이가 (1/2)² × π = π/4이므로 셋의 넓이는 3π/4예요.",
+            "왼쪽의 큰 원은 반지름이 2, 그 안의 흰 원 두 개는 반지름이 각각 1이에요. 왼쪽의 색칠한 넓이는 4π − 2π = 2π예요. 두 쪽을 더하면 2π + 3π/4 = 11π/4이고, 이를 바깥 원의 넓이 9π로 나누면 11/36이에요."
+          ],
+          "check": "오른쪽 작은 원의 지름이 한 칸이면, 넓이를 구할 때 어떤 반지름을 써야 하나요?"
+        },
+        "en": {
+          "title": "Use radii to find the shaded area",
+          "steps": [
+            "Take a grid spacing as one unit. The outside circle has radius 3 and area π × 3² = 9π.",
+            "Each of the three shaded circles on the right has radius 1/2. Their individual areas are (1/2)² × π = π/4, giving 3π/4 in all.",
+            "The large circle on the left has radius 2 and its two white circles each have radius 1. The shading on the left is 4π − 2π = 2π. Add 3π/4 to get 11π/4, then divide by the outside area 9π to obtain 11/36."
+          ],
+          "check": "If the diameter of a small circle is one grid unit, what radius goes into the area formula?"
+        },
+        "zh-Hans": {
+          "title": "用半径求阴影面积",
+          "steps": [
+            "以一个方格的边长为单位。外圆的半径是 3，面积是 π × 3² = 9π。",
+            "右侧三个阴影小圆的半径都是 1/2。每个面积为 (1/2)² × π = π/4，合计 3π/4。",
+            "左侧大圆的半径是 2，内部两个白色圆的半径各为 1。左侧阴影面积是 4π − 2π = 2π。加上右侧的 3π/4 得 11π/4，再除以外圆面积 9π，结果是 11/36。"
+          ],
+          "check": "若小圆的直径为一格，求面积时应代入多大的半径？"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "D",
+      "result": "48",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/13",
+      "versions": {
+        "ko": {
+          "title": "보급소 위치를 전체 거리의 분수로 나타내기",
+          "steps": [
+            "정비소 두 곳은 출발점부터 결승선까지를 3등분해요. 첫 정비소는 전체 거리의 1/3 지점에 있어요.",
+            "급수소 일곱 곳은 같은 길을 8등분하므로 셋째 급수소는 3/8 지점에 있어요. 두 위치의 간격은 3/8 − 1/3 = 9/24 − 8/24 = 1/24이에요.",
+            "전체 거리의 1/24이 2마일이므로 전체 거리는 2 × 24 = 48마일이에요."
+          ],
+          "check": "급수소가 7곳일 때 출발점에서 결승선까지의 간격이 8개인 까닭은 무엇인가요?"
+        },
+        "en": {
+          "title": "Locate the stations as fractions of the route",
+          "steps": [
+            "The two repair stations split the course into thirds, so the first repair station is 1/3 of the way from the start.",
+            "The seven water stations split the same course into eighths, so the third water station is 3/8 along. The gap is 3/8 − 1/3 = 9/24 − 8/24 = 1/24 of the course.",
+            "This gap is 2 miles. The entire race is 24 × 2 = 48 miles long."
+          ],
+          "check": "Why do seven interior water stations create eight sections?"
+        },
+        "zh-Hans": {
+          "title": "用全程的分率表示站点位置",
+          "steps": [
+            "两个维修站把全程平均分成三段，所以第一维修站在全程的 1/3 处。",
+            "七个饮水站把同一路程平均分成八段，第三饮水站在全程的 3/8 处。两站相差全程的 3/8 − 1/3 = 9/24 − 8/24 = 1/24。",
+            "全程的 1/24 是 2 英里，因此全程为 24 × 2 = 48 英里。"
+          ],
+          "check": "起点和终点之间有七个供水站，为什么会形成八段路程？"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "E",
+      "result": "55",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/14",
+      "versions": {
+        "ko": {
+          "title": "쓰지 않을 우표의 수를 최소로 하기",
+          "steps": [
+            "세 종류의 우표가 20장씩이므로 모두 60장이에요. 전체 금액은 20 × (5 + 10 + 25) = 800센트이고, 710센트를 내려면 90센트어치를 남겨야 해요.",
+            "세 장 이하로는 최대 75센트예요. 네 장이 모두 25센트면 100센트이고, 한 장이라도 10센트나 5센트이면 합은 85센트 이하예요. 따라서 네 장 이하로는 90센트를 만들 수 없어요.",
+            "25센트 우표 3장, 10센트 우표 1장, 5센트 우표 1장을 남기면 75 + 10 + 5 = 90센트예요. 남길 수 있는 최소 장수가 5장이므로 붙일 수 있는 최대 장수는 60 − 5 = 55장이에요."
+          ],
+          "check": "다섯 장을 남기는 예만으로 충분한가요? 네 장 이하로는 안 된다는 것을 어떻게 알 수 있나요?"
+        },
+        "en": {
+          "title": "Leave out as few stamps as possible",
+          "steps": [
+            "All 60 stamps together are worth 20 × (5 + 10 + 25) = 800 cents. To pay 710 cents, leave out stamps worth 90 cents.",
+            "Three or fewer stamps can total at most 75 cents. Four quarters total 100 cents. Replacing even one quarter with a 10- or 5-cent stamp brings this down to at most 85 cents. Thus four or fewer stamps cannot total 90 cents.",
+            "Leave out three 25-cent stamps, one 10-cent stamp and one 5-cent stamp. They total 75 + 10 + 5 = 90 cents. Five is the fewest that can be left out, so at most 60 − 5 = 55 stamps can be used."
+          ],
+          "check": "Why must an argument for the maximum also rule out leaving just four stamps unused?"
+        },
+        "zh-Hans": {
+          "title": "让剩下的邮票张数最少",
+          "steps": [
+            "三种邮票各有 20 张，共有 60 张，总面值是 20 × (5 + 10 + 25) = 800 美分。要付 710 美分，须留下总面值为 90 美分的邮票。",
+            "三张或更少的邮票最多值 75 美分。四张 25 美分邮票值 100 美分，其中只要有一张改为 10 或 5 美分，总面值就不超过 85 美分。因此四张或更少都不能凑成 90 美分。",
+            "留下三张 25 美分、一张 10 美分和一张 5 美分的邮票，总值正好是 90 美分。最少留下 5 张，最多可用 60 − 5 = 55 张。"
+          ],
+          "check": "除了举出留下五张邮票的例子，为什么还要说明不可能只留下四张？"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "B",
+      "result": "4.2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/15",
+      "versions": {
+        "ko": {
+          "title": "우회한 뒤의 거리와 남은 시간 구하기",
+          "steps": [
+            "평소에는 10구간을 걸어 0.5마일을 가므로 한 구간의 길이는 0.05마일이에요. 한 구간에 1분씩 걸리니 5구간을 지난 뒤 남은 시간은 5분이에요.",
+            "원래 남은 5구간에서 1구간 대신 3구간을 걸으므로 이제 5 − 1 + 3 = 7구간을 걸어야 해요. 거리는 7 × 0.05 = 0.35마일이에요.",
+            "5분은 1/12시간이에요. 필요한 평균 속력은 0.35 ÷ (1/12) = 4.2마일/시간이에요."
+          ],
+          "check": "우회로 때문에 전체 거리는 늘어나지만, 남은 시간이 그대로 5분인 까닭은 무엇인가요?"
+        },
+        "en": {
+          "title": "Use the distance and time remaining",
+          "steps": [
+            "Ten blocks cover 0.5 mile, so each block is 0.05 mile long. At one minute per block, the usual trip takes ten minutes. Five minutes remain after the first five blocks.",
+            "Of the five blocks still to go, one is replaced by three. The remaining distance becomes 5 − 1 + 3 = 7 blocks, or 7 × 0.05 = 0.35 mile.",
+            "Five minutes is 1/12 of an hour. The required speed is 0.35 ÷ (1/12) = 4.2 miles per hour."
+          ],
+          "check": "Which part of the trip supplies the distance in this speed calculation?"
+        },
+        "zh-Hans": {
+          "title": "用剩余路程和剩余时间计算速度",
+          "steps": [
+            "十个街区长 0.5 英里，每个街区长 0.05 英里。平时走一个街区用 1 分钟，走完前五个街区后，还剩 5 分钟。",
+            "原来剩下五个街区，现在其中一个街区要用三个街区替代，因此还要走 5 − 1 + 3 = 7 个街区，共 7 × 0.05 = 0.35 英里。",
+            "5 分钟等于 1/12 小时，所需的平均速度是 0.35 ÷ (1/12) = 4.2 英里每小时。"
+          ],
+          "check": "绕道后剩余路程变长了，为什么可用的时间仍是 5 分钟？"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "C",
+      "result": "P = 133, Q = 134, R = 133",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/16",
+      "versions": {
+        "ko": {
+          "title": "한 열을 덧붙여 반복되는 글자 세기",
+          "steps": [
+            "각 행에서 P, Q, R은 세 칸마다 반복돼요. 셋째 열을 복사해 오른쪽 끝에 붙이면 21열이 되고, 각 행에 P, Q, R이 7개씩 들어가요.",
+            "20행 모두 합하면 각 글자가 20 × 7 = 140개예요. 새로 붙인 열만 아래부터 세면 R, P, Q가 여섯 번 반복되고 R, P가 남아요. 이 열에는 P 7개, Q 6개, R 7개가 있어요.",
+            "각 글자의 개수에서 새 열에 있는 개수를 빼요. P는 140 − 7 = 133개, Q는 140 − 6 = 134개, R은 140 − 7 = 133개예요."
+          ],
+          "check": "셋째 열을 붙이는 이유는 무엇인가요?"
+        },
+        "en": {
+          "title": "Add a column to complete the letter pattern",
+          "steps": [
+            "Each row repeats P, Q and R in groups of three. Copy column 3 to the right of column 20. With 21 entries, each row now has seven of each letter.",
+            "Across 20 rows there are now 20 × 7 = 140 of each letter. From bottom to top the extra column has six full R, P, Q cycles followed by R and P. It contains 7 Ps, 6 Qs and 7 Rs.",
+            "Remove the extra column from the totals: P has 140 − 7 = 133, Q has 140 − 6 = 134, and R has 140 − 7 = 133."
+          ],
+          "check": "Why does copying column 3 complete the pattern?"
+        },
+        "zh-Hans": {
+          "title": "添一列凑成完整的字母循环",
+          "steps": [
+            "每行的 P、Q、R 每三格循环一次。把第 3 列复制到第 20 列右侧，凑成 21 列后，每行的三种字母各有 7 个。",
+            "20 行中每种字母共有 20 × 7 = 140 个。新增的一列从下往上有六组 R、P、Q，最后还有 R、P，所以有 7 个 P、6 个 Q 和 7 个 R。",
+            "从每种字母的总数中扣掉新增列。P 有 140 − 7 = 133 个，Q 有 140 − 6 = 134 个，R 有 140 − 7 = 133 个。"
+          ],
+          "check": "为什么复制第 3 列能补全循环？"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "A",
+      "result": "1",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/17",
+      "versions": {
+        "ko": {
+          "title": "한 꼭짓점에 모이는 네 면 따라가기",
+          "steps": [
+            "전개도에서 4, 5, 6, 7번 면이 한 꼭짓점에 모여요. 접으면 이 네 면이 그 꼭짓점을 한 바퀴 둘러싸므로 7번 면의 왼쪽 변이 4번 면의 위쪽 변과 만나요.",
+            "그 결과 7번 면의 맨 위 꼭짓점이 1, 3, 4번 면이 모인 꼭짓점과 겹쳐요. 여기에도 네 면이 모이므로 7번 면의 남은 변이 1번 면의 위쪽 변과 만나요.",
+            "이제 Q의 위 꼭짓점에는 Q, 6, 7, 1번 면이 차례로 모여요. Q는 왼쪽 변에서 6번 면과 만나고, 오른쪽 변에서 1번 면과 만나요. 따라서 물음표는 1번이에요."
+          ],
+          "check": "전개도에서 Q의 왼쪽 변에는 어떤 면이 이미 붙어 있나요? 오른쪽 변과 구별해 보세요."
+        },
+        "en": {
+          "title": "Follow the four faces at each vertex",
+          "steps": [
+            "In the net, faces 4, 5, 6 and 7 meet at one vertex. Folding closes this ring of four, so the left edge of face 7 meets the top edge of face 4.",
+            "The top tip of face 7 now lands at the vertex shared by faces 1, 3 and 4. Four faces must close around this vertex too, so the remaining free edge of face 7 meets the top edge of face 1.",
+            "At the top corner of Q the faces now run Q, 6, 7, 1 in a ring. Face 6 already shares the left edge of Q, and face 1 closes the ring at its right edge. The missing label is 1."
+          ],
+          "check": "Which face already shares the left edge of Q in the flat net? Which edge must still be matched?"
+        },
+        "zh-Hans": {
+          "title": "沿每个顶点周围的四个面追踪",
+          "steps": [
+            "在展开图中，4、5、6、7 号面围着同一个顶点。折起后，这四个面正好围成一圈，因此 7 号面的左边与 4 号面的上边重合。",
+            "这样一来，7 号面最上方的顶点便与 1、3、4 号面的公共顶点重合。那里也要有四个面围成一圈，因此 7 号面余下的边与 1 号面的上边重合。",
+            "此时围绕 Q 的上方顶点的四个面依次为 Q、6、7、1。Q 的左边已经与 6 号面相连，右边则与 1 号面相连，所以问号处是 1 号面。"
+          ],
+          "check": "在展开图中，Q 左边的边已经和哪个面相连？还需要找出哪一条边的相邻面？"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "D",
+      "result": "411",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/18",
+      "versions": {
+        "ko": {
+          "title": "5의 배수에서 3씩 돌아오기",
+          "steps": [
+            "오른쪽 점프는 5칸, 왼쪽 점프는 3칸이에요. 점프 순서가 달라도 두 방향의 횟수가 같으면 도착점도 같아요. 오른쪽으로 먼저 뛴다고 하면 2023 이상의 5의 배수에 도착해야 해요.",
+            "2025와 2030은 목표보다 각각 2칸, 7칸 앞서 있어 3칸씩 돌아올 수 없어요. 다음 수 2035는 목표보다 12칸 앞이어서 왼쪽으로 네 번 뛰면 돌아와요.",
+            "2035 ÷ 5 = 407번 오른쪽으로 뛰고, 12 ÷ 3 = 4번 왼쪽으로 뛰어요. 2035보다 멀리 가면 양쪽 점프가 모두 늘어나므로 최소 횟수는 407 + 4 = 411번이에요."
+          ],
+          "check": "2030까지 간 뒤에는 왜 왼쪽 점프만으로 2023에 갈 수 없나요?"
+        },
+        "en": {
+          "title": "Jump to a multiple of five and backtrack by threes",
+          "steps": [
+            "A right jump moves 5 pads and a left jump moves 3. The order does not change the destination for fixed jump counts. Take the right jumps first to reach a multiple of 5 at or beyond 2023.",
+            "Pads 2025 and 2030 are 2 and 7 pads beyond the target, so neither gap can be covered by jumps of 3. Pad 2035 is 12 past the target, allowing four left jumps.",
+            "Reaching 2035 takes 2035 ÷ 5 = 407 right jumps. Returning takes 12 ÷ 3 = 4 left jumps. Any farther reachable turning point takes more jumps in both directions, so the minimum is 411."
+          ],
+          "check": "Why can’t left jumps alone get you from 2030 to 2023?"
+        },
+        "zh-Hans": {
+          "title": "先跳到 5 的倍数，再每次退 3 格",
+          "steps": [
+            "向右一次跳 5 格，向左一次跳 3 格。两个方向的次数相同时，改变顺序不改变终点。先向右跳，就会到达不小于 2023 的某个 5 的倍数。",
+            "2025 和 2030 分别超过目标 2 格和 7 格，不能每次退 3 格恰好回来。下一个数 2035 超过目标 12 格，向左跳四次就能到达。",
+            "到 2035 需要向右跳 2035 ÷ 5 = 407 次，回来要向左跳 12 ÷ 3 = 4 次。若折返点更远，两种跳跃都要增加，所以最少跳 411 次。"
+          ],
+          "check": "为什么从 2030 出发，只向左跳无法到达 2023？"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "C",
+      "result": "5:12",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/19",
+      "versions": {
+        "ko": {
+          "title": "넓이 비로 사다리꼴 한 개의 넓이 구하기",
+          "steps": [
+            "두 정삼각형의 대응하는 변의 길이 비는 2 : 3이에요. 닮은 도형의 넓이 비는 길이 비를 제곱한 4 : 9예요.",
+            "안쪽 삼각형의 넓이를 1로 두면 바깥 삼각형의 넓이는 9/4예요. 두 삼각형 사이의 넓이는 9/4 − 1 = 5/4예요.",
+            "바깥 부분을 합동인 사다리꼴 세 개가 나누므로 한 개의 넓이는 5/4 ÷ 3 = 5/12예요. 안쪽 삼각형의 넓이 1과 비교하면 5 : 12예요."
+          ],
+          "check": "두 삼각형의 넓이 차를 왜 3으로 나누나요?"
+        },
+        "en": {
+          "title": "Find one trapezoid’s area from the area ratio",
+          "steps": [
+            "The matching sides of the equilateral triangles are in the ratio 2 : 3. Squaring the length ratio gives the area ratio 4 : 9.",
+            "Take the inside triangle’s area to be 1. Then the outside triangle has area 9/4, leaving 9/4 − 1 = 5/4 between the triangles.",
+            "The three congruent trapezoids divide that area equally. One has area 5/4 ÷ 3 = 5/12. Compared with the inside triangle’s area of 1, the ratio is 5 : 12."
+          ],
+          "check": "Why do we divide the difference of the triangles’ areas by 3?"
+        },
+        "zh-Hans": {
+          "title": "通过面积比求一个梯形的面积",
+          "steps": [
+            "两个等边三角形的对应边长之比为 2 : 3。边长比的平方就是面积比，所以面积比为 4 : 9。",
+            "把内三角形的面积设为 1。外三角形的面积就是 9/4，两个三角形之间的面积为 9/4 − 1 = 5/4。",
+            "三个全等的梯形平分这部分面积。一个梯形的面积为 5/4 ÷ 3 = 5/12，与面积为 1 的内三角形相比，得 5 : 12。"
+          ],
+          "check": "为什么要把两个三角形的面积差除以 3？"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "D",
+      "result": "60",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/20",
+      "versions": {
+        "ko": {
+          "title": "중앙값과 최빈값으로 두 수 제한하기",
+          "steps": [
+            "처음 범위는 28 − 3 = 25이므로 새 범위는 50이다. 3이 그대로 남아 새 최솟값은 3 이하이다. 따라서 새 최댓값은 3 + 50 = 53 이하이다.",
+            "추가한 수가 둘 다 8보다 크면, 정렬한 일곱 수의 네 번째 수가 8보다 커져 중앙값이 달라진다. 따라서 둘 중 작은 수는 8 이하이다. 작은 수가 8이면 8도 적어도 두 번 나오고 3은 두 번뿐이라서 3이 유일한 최빈값으로 남을 수 없다.",
+            "결국 작은 수는 7 이하, 큰 수는 53 이하이므로 합은 60 이하이다. 실제로 7과 53을 넣으면 3, 3, 7, 8, 11, 28, 53이 된다. 중앙값 8과 유일한 최빈값 3이 유지되고 범위는 50이므로 최댓값 60이 가능하다."
+          ],
+          "check": "8과 53을 넣으면 범위와 중앙값은 맞는다. 원래와 달라지는 것은 무엇일까?"
+        },
+        "en": {
+          "title": "Use the median and the mode to bound both numbers",
+          "steps": [
+            "The original range is 28 − 3 = 25, so the new range is 50. The value 3 remains in the list, so the new minimum is at most 3 and the new maximum is at most 3 + 50 = 53.",
+            "If both added values exceed 8, the fourth value in the sorted list of seven exceeds 8. To keep the median, the smaller addition is at most 8. It cannot be 8, since then 8 occurs at least twice while 3 still occurs only twice. The original unique mode would be lost.",
+            "The two additions sum to at most 7 + 53 = 60. Adding 7 and 53 gives 3, 3, 7, 8, 11, 28, 53. Its median is 8, its only mode is 3, and its range is 50. The maximum sum is therefore 60."
+          ],
+          "check": "Adding 8 and 53 gives the desired range and median. Which original property changes?"
+        },
+        "zh-Hans": {
+          "title": "用中位数和众数限制两个新数",
+          "steps": [
+            "原来的极差为 28 − 3 = 25，所以新极差为 50。由于原来的 3 仍在数列中，新的最小值至多是 3，因此最大值至多是 3 + 50 = 53。",
+            "若加入的两个数都大于 8，七个数从小到大排列后的第四个数便大于 8，中位数就会改变。因此较小的新增数至多是 8。它也不能是 8，否则 8 至少出现两次，而 3 仍只出现两次，3 就不再是唯一的众数。",
+            "两个新增数之和至多为 7 + 53 = 60。加入 7 和 53 后，排列得到 3、3、7、8、11、28、53。中位数仍为 8，唯一的众数仍为 3，极差为 50，故最大和为 60。"
+          ],
+          "check": "加入 8 和 53 后，极差和中位数都符合要求。哪一个条件不再成立？"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "C",
+      "result": "2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/21",
+      "versions": {
+        "ko": {
+          "title": "홀수가 세 개인 묶음 찾기",
+          "steps": [
+            "1부터 9까지의 합은 45이므로 한 묶음의 합은 15예요. 합이 홀수이려면 각 묶음에 홀수가 1개 또는 3개 있어야 해요. 홀수가 모두 5개이므로 한 묶음에 셋, 나머지 두 묶음에 하나씩 있어요. 합이 15인 홀수 세 수는 (1, 5, 9)와 (3, 5, 7)뿐이에요.",
+            "(1, 5, 9)를 묶으면 남은 홀수 3에 합이 12인 두 짝수를 붙여야 해요. 가능한 두 짝수는 4와 8뿐이에요. 마지막 묶음은 (2, 6, 7)이에요.",
+            "(3, 5, 7)을 묶으면 남은 홀수 1에 합이 14인 두 짝수를 붙여야 해요. 가능한 두 짝수는 6과 8뿐이고 마지막 묶음은 (2, 4, 9)예요. 따라서 두 가지예요."
+          ],
+          "check": "세 묶음에 홀수를 한 개씩만 넣으면 왜 조건을 만족할 수 없나요?"
+        },
+        "en": {
+          "title": "Start with the group of three odd numbers",
+          "steps": [
+            "The nine cards total 45, so each group sums to 15. An odd total needs one or three odd cards. With five odd cards altogether, one group must have three and the other groups must have one apiece. The only odd triples that sum to 15 are (1, 5, 9) and (3, 5, 7).",
+            "After grouping (1, 5, 9), the odd card 3 needs two even cards summing to 12. Only 4 and 8 work. The last group is (2, 6, 7).",
+            "After grouping (3, 5, 7), the odd card 1 needs two even cards summing to 14. Only 6 and 8 work, leaving (2, 4, 9). There are two groupings in all."
+          ],
+          "check": "Why can there not be exactly one odd card in every group?"
+        },
+        "zh-Hans": {
+          "title": "先找含三个奇数的一组",
+          "steps": [
+            "九张牌的总和为 45，所以每组和为 15。和是奇数，每组就有一个或三个奇数。一共有五个奇数，所以一组有三个，另外两组各有一个。和为 15 的三个奇数只有 (1, 5, 9) 和 (3, 5, 7) 两种。",
+            "先取 (1, 5, 9)，剩下的奇数 3 需要配两个和为 12 的偶数。只有 4 和 8 符合。最后一组是 (2, 6, 7)。",
+            "先取 (3, 5, 7)，剩下的奇数 1 需要配两个和为 14 的偶数。只有 6 和 8 符合，最后一组是 (2, 4, 9)。总共有两种分法。"
+          ],
+          "check": "为什么不可能每组恰好都有一个奇数？"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "D",
+      "result": "5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/22",
+      "versions": {
+        "ko": {
+          "title": "여섯째 항의 소인수로 첫째 항 찾기",
+          "steps": [
+            "첫째 항을 a, 둘째 항을 b라고 하면 차례로 a, b, ab, ab², a²b³, a³b⁵이다. 따라서 a³b⁵ = 4000이다.",
+            "4000 = 2⁵ × 5³이다. a와 b에는 2와 5 이외의 소인수가 없다. b에 5가 한 번만 들어가도 b⁵에는 5가 다섯 번 들어가므로 불가능하다. 5³은 모두 a³에서 오므로 a에는 5가 한 번 들어간다.",
+            "2가 모두 a³에서 왔다면 2의 지수는 3의 배수여야 하는데 5는 그렇지 않다. 따라서 b에 2가 들어가고 b⁵가 2⁵을 모두 차지한다. a에는 2가 없으므로 첫째 항은 5이다."
+          ],
+          "check": "첫 두 항을 5와 2로 두고 여섯째 항까지 직접 만들면 어떤 수가 나올까?"
+        },
+        "en": {
+          "title": "Recover the first term from the prime factors of the sixth",
+          "steps": [
+            "Write a and b for the first two terms. The first six terms are a, b, ab, ab², a²b³ and a³b⁵. Thus a³b⁵ = 4000.",
+            "Factor 4000 as 2⁵ × 5³. Neither a nor b can have any other prime factor. If b contained a factor of 5, b⁵ would contain at least five copies of 5. There are only three, so all three come from a³ and a contains one factor of 5.",
+            "If all five factors of 2 came from a³, their number would have to be a multiple of 3. It is not, so b contains a factor of 2. Then b⁵ uses all five factors of 2, leaving none for a. The first term a is 5."
+          ],
+          "check": "Starting with 5 and 2, what do you get when you build the sequence up to the sixth term?"
+        },
+        "zh-Hans": {
+          "title": "从第六项的质因数找出第一项",
+          "steps": [
+            "设前两项为 a 和 b。前六项依次是 a、b、ab、ab²、a²b³ 和 a³b⁵，所以 a³b⁵ = 4000。",
+            "由于 4000 = 2⁵ × 5³，a 和 b 不含其他质因数。若 b 含有因数 5，则 b⁵ 至少有五个因数 5，可是 4000 只有三个。因此三个因数 5 都来自 a³，a 恰含一个因数 5。",
+            "若五个因数 2 全来自 a³，指数就应是 3 的倍数，但 5 不是 3 的倍数。因此 b 含有因数 2，而 b⁵ 正好用去全部五个因数 2，a 不含因数 2。故第一项 a 为 5。"
+          ],
+          "check": "以 5、2 为前两项，逐项算到第六项，会得到什么数？"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "C",
+      "result": "1/64",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/23",
+      "versions": {
+        "ko": {
+          "title": "마름모가 생기는 타일 배치 세기",
+          "steps": [
+            "아홉 칸에 각각 네 가지 타일 방향이 있어 전체 배치는 4⁹가지예요. 큰 마름모의 중심은 가운데 칸의 네 꼭짓점 중 하나에 있어요.",
+            "중심 하나를 고르면 그 주위 네 칸의 타일 방향이 각각 하나로 정해져요. 나머지 다섯 칸에는 방향 제한이 없어서, 그 중심에 마름모가 생기는 배치는 4⁵가지예요.",
+            "가운데 타일에는 색칠된 직각이 하나뿐이므로 두 위치에 큰 마름모가 동시에 생기지 않아요. 성공한 배치는 4 × 4⁵ = 4⁶가지예요. 확률은 4⁶ ÷ 4⁹ = 1/64예요."
+          ],
+          "check": "마름모 중심을 정한 뒤에도 자유롭게 놓을 수 있는 타일은 몇 개인가요?"
+        },
+        "en": {
+          "title": "Count the tilings that create a diamond",
+          "steps": [
+            "Each of the nine tiles can face four ways, giving 4⁹ tilings. The centre of a large diamond must be one of the four corners of the middle tile.",
+            "Fixing the centre determines the orientation of its four neighbouring tiles. The other five can face any way, giving 4⁵ tilings for that centre.",
+            "The middle tile has just one shaded right angle, so two different centres cannot occur together. There are 4 × 4⁵ = 4⁶ successful tilings. The probability is 4⁶ ÷ 4⁹ = 1/64."
+          ],
+          "check": "After choosing the diamond’s centre, how many tiles still have a free orientation?"
+        },
+        "zh-Hans": {
+          "title": "数出能形成菱形的铺法",
+          "steps": [
+            "九格各有四个方向，共有 4⁹ 种铺法。大菱形的中心必须在中间一格的四个顶点之一。",
+            "选定一个中心后，围绕它的四块砖只有一种摆法。其余五格各有四个方向，所以该中心对应 4⁵ 种铺法。",
+            "中央砖只有一个阴影直角，所以两个不同的中心不能同时形成大菱形。符合的铺法共有 4 × 4⁵ = 4⁶ 种，概率是 4⁶ ÷ 4⁹ = 1/64。"
+          ],
+          "check": "选定菱形中心后，还有几块砖的方向可以任意选？"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "A",
+      "result": "14.6",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/24",
+      "versions": {
+        "ko": {
+          "title": "두 색칠한 부분을 높이의 제곱으로 비교하기",
+          "steps": [
+            "두 그림의 가로 선분은 밑변 AC와 평행하므로 각 위쪽 삼각형은 큰 삼각형 ABC와 닮음이다. 닮은 삼각형의 넓이는 높이의 제곱에 비례한다.",
+            "전체 높이는 h예요. 왼쪽은 전체에서 높이 11인 위쪽 삼각형을 뺀 부분이라 전체 넓이의 1 − (11/h)²예요. 오른쪽에서 색칠한 위쪽 삼각형의 높이는 h − 5라서 전체 넓이의 ((h − 5)/h)²예요.",
+            "두 비율이 같으므로 양변에 h²을 곱하면 h² − 11² = (h − 5)²이에요. 오른쪽을 전개하면 h² − 121 = h² − 10h + 25예요. 두 변에서 h²을 빼고 정리하면 10h = 146, 따라서 높이는 14.6이에요."
+          ],
+          "check": "오른쪽 그림의 5는 어느 부분의 높이일까? 색칠한 삼각형의 높이는 어떻게 구할까?"
+        },
+        "en": {
+          "title": "Compare the shaded areas using squared heights",
+          "steps": [
+            "Both segments are parallel to base AC, so each small top triangle is similar to the full triangle ABC. For these similar triangles, area is proportional to the square of the height.",
+            "The full height is h. On the left the unshaded triangle has height 11, so the shaded fraction of the whole is 1 − (11/h)². The shaded triangle on the right has height h − 5, giving the fraction ((h − 5)/h)².",
+            "These fractions are equal. Multiplying by h² gives h² − 11² = (h − 5)². Expanding the right side gives h² − 121 = h² − 10h + 25. Subtract h² on both sides and rearrange to obtain 10h = 146. The height is 14.6."
+          ],
+          "check": "In the right-hand diagram, which part has height 5, and how does that determine the shaded triangle’s height?"
+        },
+        "zh-Hans": {
+          "title": "用高的平方比较两块涂色面积",
+          "steps": [
+            "两图中的线段都平行于底边 AC，因此每个上方的小三角形都与整个三角形 ABC 相似。这些三角形的面积与各自高的平方成正比。",
+            "整个三角形的高为 h。左图未涂色三角形的高为 11，所以阴影占整体面积的 1 − (11/h)²。右图阴影三角形的高为 h − 5，所以阴影占整体面积的 ((h − 5)/h)²。",
+            "这两个比值相等。等式两边乘以 h²，得 h² − 11² = (h − 5)²。展开右边得 h² − 121 = h² − 10h + 25。两边减去 h²，再整理得到 10h = 146，因此高为 14.6。"
+          ],
+          "check": "右图的 5 是哪一部分的高？由此怎样求出涂色三角形的高？"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "A",
+      "result": "8",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2023/problem/25",
+      "versions": {
+        "ko": {
+          "title": "양 끝의 수로 한 칸의 간격 찾기",
+          "steps": [
+            "이웃한 두 수의 간격을 d라 하면 첫째 수부터 열다섯째 수까지는 간격이 14개이다. 두 끝 수의 차 14d는 241 − 10 = 231 이상, 250 − 1 = 249 이하이다.",
+            "231 이상 249 이하인 14의 배수는 238뿐이다. 따라서 d = 17이다. 열다섯째 수가 241 이상이므로 첫째 수는 241 − 238 = 3 이상이다. 한편 둘째 수가 20 이하이므로 첫째 수는 20 − 17 = 3 이하이다. 따라서 첫째 수는 3이다.",
+            "열넷째 수까지는 간격이 13개이므로 열넷째 수는 3 + 13 × 17 = 224이다. 각 자리 숫자의 합은 2 + 2 + 4 = 8이다."
+          ],
+          "check": "처음부터 열넷째 수까지 간격이 왜 14개가 아니라 13개일까?"
+        },
+        "en": {
+          "title": "Use the two ends to find the common gap",
+          "steps": [
+            "Let d be the gap between consecutive integers. From the first number to the fifteenth there are 14 gaps. The difference 14d is at least 241 − 10 = 231 and at most 250 − 1 = 249.",
+            "The only multiple of 14 from 231 through 249 is 238, so d = 17. Since the fifteenth number is at least 241, the first is at least 241 − 238 = 3. Since the second is at most 20, the first is at most 20 − 17 = 3. Thus the first number is 3.",
+            "There are 13 gaps to the fourteenth number, so it equals 3 + 13 × 17 = 224. The requested digit sum is 2 + 2 + 4 = 8."
+          ],
+          "check": "Why are there only 13 gaps from the first number to the fourteenth?"
+        },
+        "zh-Hans": {
+          "title": "利用首尾两数确定相邻间距",
+          "steps": [
+            "设相邻两数的间距是 d。从第一个数到第十五个数共有 14 个间隔，因此首尾之差是 14d。它至少为 241 − 10 = 231，至多为 250 − 1 = 249。",
+            "从 231 到 249 只有一个 14 的倍数，即 238，所以 d = 17。第十五个数至少为 241，因此第一个数至少为 241 − 238 = 3。第二个数至多为 20，因此第一个数至多为 20 − 17 = 3。所以第一个数是 3。",
+            "从第一个数到第十四个数有 13 个间隔，因此第十四个数是 3 + 13 × 17 = 224。所求各位数字之和为 2 + 2 + 4 = 8。"
+          ],
+          "check": "从第一个数到第十四个数，为什么只有 13 个间隔？"
+        }
+      }
+    }
+  ]
+}

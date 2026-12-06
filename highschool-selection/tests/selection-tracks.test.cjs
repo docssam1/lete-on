@@ -20,6 +20,7 @@ test("neutral selection tracks cover high selection, middle entry/transfer, comm
     "high-selection",
     "middle-entry",
     "middle-transfer",
+    "middle11-transfer",
     "common-math-entry",
     "high-advance",
     "high-transfer"
@@ -64,6 +65,7 @@ test("the model supports non-high tracks without treating the whole product as h
   assert.ok(data.getTrack("middle-transfer"));
   assert.equal(data.getTrack("middle-entry").targetStage, "middle");
   assert.equal(data.getTrack("middle-transfer").targetStage, "middle");
+  assert.equal(data.getTrack("middle11-transfer").targetStage, "middle");
 });
 
 test("non-cumulative program groups are not generically named cumulative diagnostics", () => {
@@ -132,6 +134,10 @@ test("program-track scopes preserve their evidence status instead of inferring a
   assert.equal(transfer.terminalUnit.unit, "일차함수");
   assert.deepEqual(Array.from(transfer.evidenceRefs), ["USER:DP-MIDDLE-CLASS-SCOPE-2026-08-27"]);
   assert.equal(data.programTrackBindings.some(item => item.trackId === "high-transfer"), false);
+  const middle11 = data.programTrackBindings.find(item => item.id === "DP:middle11-transfer");
+  assert.equal(middle11.scopeKey, "middle1-1-practice");
+  assert.equal(middle11.evidenceStatus, "verified");
+  assert.match(middle11.scopeLabel, /소인수분해~일차방정식 활용/);
 });
 
 test("DP middle2-2 entry is rebuilt from originals through the full middle2-1 range", () => {

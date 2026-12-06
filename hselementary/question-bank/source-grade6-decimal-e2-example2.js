@@ -53,7 +53,8 @@
     ].map(([label, x, y]) => `<text class="source61-e2ex2-point-label" x="${x}" y="${y}">${label}</text>`).join("");
     const topDimensions = [0, 1, 2].map(index => {
       const left = m.x0 + index * m.side;
-      return `<path class="source61-e2ex2-dimension" d="M${left},52 H${left + m.side} M${left},47 V57 M${left + m.side},47 V57"/><text class="source61-e2ex2-measure" x="${left + m.side / 2}" y="34">${fmt(data.side)}cm</text>`;
+      // 원본 예제 2-2: 길이는 변 바깥쪽 점선 호
+      return `<path class="source61-e2ex2-dimension" d="M${left},${m.y0} Q${left + m.side / 2},${m.y0 - 30} ${left + m.side},${m.y0}" style="stroke:#333;stroke-width:1;stroke-dasharray:3 3"/><text class="source61-e2ex2-measure" x="${left + m.side / 2}" y="${m.y0 - 24}">${fmt(data.side)}cm</text>`;
     }).join("");
     const answerLayer = solved
       ? `<text class="source61-e2ex2-result" x="250" y="238">사각형 ㄱㄴㄷㄹ의 넓이 ${fmt(f.areaByTrapezoid)}cm²</text>`
@@ -61,11 +62,11 @@
     return `<svg class="geometry-diagram source61-e2ex2-diagram ${solved ? "is-solved" : ""}" viewBox="0 0 500 260" role="img" aria-label="정사각형 세 개와 두 선분으로 만든 사각형 ㄱㄴㄷㄹ" data-source61-e2ex2-model="three-joined-squares-two-segments" data-source61-e2ex2-phase="${solved ? "answer" : "problem"}" data-source61-e2ex2-points="${points}" data-target-order="G-N-D-R" data-source61-e2ex2-side="${data.side}" data-source61-e2ex2-area="${f.areaByTrapezoid}" data-pool="${poolIndex}">
       <rect class="source61-e2ex2-square-strip" x="${m.x0}" y="${m.y0}" width="${m.side * 3}" height="${m.side}"/>
       <path class="source61-e2ex2-divider" d="M${m.x0 + m.side},${m.y0} V${m.y0 + m.side} M${m.x0 + m.side * 2},${m.y0} V${m.y0 + m.side}"/>
-      <polygon class="source61-e2ex2-target ${solved ? "is-solved" : ""}" points="${targetPoints}"/>
+      <polygon class="source61-e2ex2-target ${solved ? "is-solved" : ""}" points="${targetPoints}"${solved ? "" : ' style="fill:#d4d4d4;fill-opacity:1"'}/>
       <path class="source61-e2ex2-segment" d="M${pointText(m.A)} L${pointText(m.upperEnd)} M${pointText(m.A)} L${pointText(m.lowerEnd)}"/>
       ${topDimensions}
-      <path class="source61-e2ex2-dimension" d="M62,${m.y0} V${m.y0 + m.side} M57,${m.y0} H67 M57,${m.y0 + m.side} H67"/>
-      <text class="source61-e2ex2-measure" x="35" y="${m.y0 + m.side / 2}">${fmt(data.side)}cm</text>
+      <path class="source61-e2ex2-dimension" d="M${m.x0},${m.y0} Q${m.x0 - 30},${m.y0 + m.side / 2} ${m.x0},${m.y0 + m.side}" style="stroke:#333;stroke-width:1;stroke-dasharray:3 3"/>
+      <text class="source61-e2ex2-measure" x="38" y="${m.y0 + m.side / 2}">${fmt(data.side)}cm</text>
       ${labels}${answerLayer}
     </svg>`;
   };

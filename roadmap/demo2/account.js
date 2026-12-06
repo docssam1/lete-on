@@ -9,7 +9,18 @@
  const field=(name,label,type='text',attr='')=>`<label class="member-field">${label}<input name="${name}" type="${type}" ${attr} required></label>`;
  const pinFields=()=>field('pin','로그인 번호','password','inputmode="numeric" pattern="[0-9]{8,12}" minlength="8" maxlength="12" autocomplete="new-password" aria-describedby="pinHelp"')+field('pinAgain','로그인 번호 확인','password','inputmode="numeric" pattern="[0-9]{8,12}" minlength="8" maxlength="12" autocomplete="new-password"')+'<p class="member-note" id="pinHelp">숫자 8~12자리입니다. 다른 서비스에서 쓰는 번호나 생년월일은 피해주세요.</p>';
  function announce(text='',error=false){$('memberStatus').textContent=text;$('memberStatus').classList.toggle('is-error',error);}
- function screen(title,body){root.innerHTML=`<h2 id="memberTitle" tabindex="-1">${title}</h2>${body}`;announce();$('memberTitle').focus({preventScroll:true});}
+ function screen(title,body){
+  const focusForm=root.contains(document.activeElement)||location.hash==='#accountEntry'||(!location.hash&&new URLSearchParams(location.search).has('next'));
+  root.innerHTML=`<h2 id="memberTitle" tabindex="-1">${title}</h2>${body}`;
+  announce();
+  if(focusForm)$('memberTitle').focus({preventScroll:true});
+  for(const link of document.querySelectorAll('[data-plan-entry]')){
+   link.href=member?'planner.html':'planner.html?guest=1';
+   link.textContent=member?'내 로드맵 열기':'우리 아이 로드맵 만들기';
+  }
+  $('accountCreateHint').textContent=member?'로그인한 계정으로 이어서 볼 수 있어요.':'가입 없이 초안을 볼 수 있어요.';
+  document.querySelector('[data-account-entry="login"]').textContent=member?'내 계정':'로그인';
+ }
  async function run(fn){if(busy)return;busy=true;root.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn();}catch(e){announce(A.message(e),true);}finally{busy=false;root.querySelectorAll('button').forEach(b=>b.disabled=false);updateCooldown();}}
  function entryTabs(active){return `<div class="account-entry-tabs" role="group" aria-label="신규 가입 또는 기존 로그인 선택"><button type="button" data-action="signup" aria-pressed="${active==='signup'}">처음이에요 · 무료 시작</button><button type="button" data-action="login" aria-pressed="${active==='login'}">기존 회원 로그인</button></div>`;}
  function login(){
@@ -31,7 +42,7 @@
   });};
  }
  function reviewProfile(){
-  screen('내 계정',`<p class="member-lead">${esc(member.username)}</p><a class="member-primary" href="${esc(next)}">학습 로드맵 이어보기 →</a><p class="member-note">컨설팅 모드 계정입니다. 학생별 설계와 상담 코멘트는 이 기기에만 보관됩니다.</p><button class="member-link" data-action="logout">로그아웃</button>`);
+  screen('내 계정',`<p class="member-lead">${esc(member.username)}</p><a class="member-primary" href="${esc(next)}">학습 로드맵 이어보기 →</a><p class="member-note">컨설팅 모드 계정입니다. 학생별 로드맵과 상담 기록을 서버에 자동 저장합니다. 같은 컨설팅 계정으로 다른 기기에서 이어볼 수 있습니다.</p><button class="member-link" data-action="logout">로그아웃</button>`);
  }
  function emailScreen(intent='signup'){
   mode=intent;if(intent==='signup')entryIntent='signup';
@@ -54,15 +65,25 @@
   updateCooldown();
  }
  function updateCooldown(){const b=$('sendCode'),left=Math.max(0,Math.ceil((cooldown-Date.now())/1000));if(!left){clearInterval(timer);timer=null;}if(!b)return;b.disabled=busy||left>0;b.textContent=left?`다시 받기 · ${left}초 후`:$('codeForm')?.hidden?'이메일 인증번호 받기':'인증번호 다시 받기';}
- function schoolFields(m){
-  return field('studentName','학생 이름','text','autocomplete="off" maxlength="30"')+field('guardianPhone','보호자 휴대폰 번호','tel','autocomplete="tel-national" maxlength="15"')+`<div class="member-row"><label class="member-field">학교 단계<select name="school" required><option value="preschool">유치</option><option value="elementary">초등</option><option value="middle">중등</option><option value="high">고등</option></select></label><label class="member-field"><span id="levelLabel">나이</span><select name="level" required></select></label></div>`;
+ function schoolFields(member){
+  const ages=member?.school==='preschool'&&Number(member.age)===3?[3,4,5,6,7]:[4,5,6,7];
+  const options=ages.map(n=>['preschool:'+n,n+'세']);
+  for(const [school,title,count] of [['elementary','초',6],['middle','중',3],['high','고',3]]){
+   for(let n=1;n<=count;n++)options.push([school+':'+n,title+n]);
+  }
+  const selected=member?member.school+':'+(member.school==='preschool'?member.age:member.grade):'';
+  const levels=options.map(([value,label])=>`<option value="${value}"${value===selected?' selected':''}>${label}</option>`).join('');
+  return field('studentName','학생 이름','text','autocomplete="off" maxlength="30"')+field('guardianPhone','보호자 휴대폰 번호','tel','autocomplete="tel-national" maxlength="15"')+`<label class="member-field">현재 나이 또는 학년<select name="learner" required><option value="">선택해 주세요</option>${levels}</select></label>`;
  }
- function fillSchool(m){const form=$('profileForm'),school=form.elements.school,level=form.elements.level;
-  form.elements.studentName.value=m?.student_name||'';form.elements.guardianPhone.value=m?.guardian_phone||'';school.value=m?.school||'elementary';
-  function options(){const pre=school.value==='preschool';$('levelLabel').textContent=pre?'유치 나이':'현재 학년';level.innerHTML='<option value="">선택해 주세요</option>'+Array.from({length:pre?5:school.value==='elementary'?6:3},(_,i)=>{const n=pre?i+3:i+1;return `<option value="${n}">${n}${pre?'세':'학년'}</option>`;}).join('');}
-  school.onchange=options;options();if(m)level.value=m.school==='preschool'?m.age:m.grade;
+ function fillSchool(m){
+  const form=$('profileForm');
+  form.elements.studentName.value=m?.student_name||'';
+  form.elements.guardianPhone.value=m?.guardian_phone||'';
  }
- const readProfile=f=>({studentName:f.get('studentName'),guardianPhone:f.get('guardianPhone'),school:f.get('school'),age:f.get('school')==='preschool'?Number(f.get('level')):null,grade:f.get('school')!=='preschool'?Number(f.get('level')):null});
+ function readProfile(f){
+  const [school,level]=String(f.get('learner')||'').split(':');
+  return {studentName:f.get('studentName'),guardianPhone:f.get('guardianPhone'),school,age:school==='preschool'?Number(level):null,grade:school==='preschool'?null:Number(level)};
+ }
  function checkPin(f){if(f.get('pin')!==f.get('pinAgain')){const e=new Error('로그인 번호가 서로 다릅니다.');e.local=true;throw e;}const pin=f.get('pin');if(typeof pin!=='string'||!/^\d{8,12}$/.test(pin)||/^(\d)\1+$/.test(pin)||['12345678','87654321','01234567'].includes(pin))throw Object.assign(new Error('숫자 8~12자리로 정하고, 같은 숫자 반복이나 단순한 연속 번호는 피해주세요.'),{local:true});return pin;}
  function registration(){
   screen('학생의 현재 정보를 알려주세요.',`<p class="member-lead">${esc(email)} · 이메일 인증 완료</p><form id="profileForm">${schoolFields()}${pinFields()}${P.checks()}<button class="member-primary">무료로 로드맵 시작하기</button></form>`);fillSchool();

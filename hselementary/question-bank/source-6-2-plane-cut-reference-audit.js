@@ -4,7 +4,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const vm = require("node:vm");
-const evidenceRoot = "E:/Codex/visualizations/2026/08/21/01a0242e-3982-7661-8225-b287285e6742/source-6-2-u3-e4-review-20261014";
+// 2026-11-29: 증거 폴더는 공용 도우미로 고른다(HSE_PLANE_CUT_EVIDENCE_DIR → HSE_EVIDENCE_ROOT/plane-cut → 예전 Windows 기본값).
+const { evidenceDir, xmlParserPath } = require("./audit-evidence-path.js");
+const evidenceRoot = evidenceDir("HSE_PLANE_CUT_EVIDENCE_DIR", "plane-cut", "E:/Codex/visualizations/2026/08/21/01a0242e-3982-7661-8225-b287285e6742/source-6-2-u3-e4-review-20261014");
 const sourceDir = path.join(evidenceRoot, "concept-source-review");
 const apiFile = path.join(__dirname, "source-6-2-plane-cut-reference.js");
 const numberedCells = [[1, [0, 1, 0]], [2, [1, 1, 0]], [3, [1, 1, 1]], [4, [1, 0, 0]]];
@@ -158,8 +160,7 @@ function xmlParser() {
   if (!xml) {
     try { xml = require("xml-js"); } catch (error) {
       if (error.code !== "MODULE_NOT_FOUND") throw error;
-      xml = require(process.env.HSE_XML_PARSER_PATH || path.join(process.env.USERPROFILE || "",
-        ".cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/xml-js"));
+      xml = require(xmlParserPath());
     }
   }
   return xml;

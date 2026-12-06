@@ -37,7 +37,7 @@ const cases = [
   { id: "6-1-u5-e4-exploration-2", pools: [
     { total: 5000, agree: 70, oppose: 30, agreeReasons: [35, 34, 22, 9], opposeReasons: [33, 32, 28, 7] },
     { total: 6000, agree: 60, oppose: 40, agreeReasons: [40, 30, 20, 10], opposeReasons: [25, 35, 30, 10] },
-    { total: 4000, agree: 75, oppose: 25, agreeReasons: [30, 28, 25, 17], opposeReasons: [40, 30, 20, 10] }
+    { total: 4000, agree: 75, oppose: 25, agreeReasons: [34, 30, 24, 12], opposeReasons: [40, 30, 20, 10] }
   ] },
   { id: "6-1-u5-e4-example-1", pools: [
     { surname: [22, 15, 8, 55], branches: [42, 17, 9, 32] },
@@ -72,8 +72,9 @@ const cases = [
   ] }
 ];
 
-const agreeLabels = ["일자리가 생기므로", "관광 수요 증가", "지역의 성장", "기타"];
-const opposeLabels = ["공사 중 공해 발생", "환경 훼손 염려", "교통 체증", "기타"];
+// 2026-11-23 원본 책 대조: 원문 그림의 항목 이름
+const agreeLabels = ["일자리가 생기므로", "관광 수입 증가", "지역의 상징", "기타"];
+const opposeLabels = ["공사 중 공해 발생", "경기 중 소음 발생", "교통 체증", "기타"];
 
 function scoreRows(data) {
   const groups = data.angles.map(angle => data.total * angle / 360);
@@ -89,12 +90,13 @@ function expected(id, data) {
     return { problemGraphs: graphs, answerGraphs: graphs, problemTables: [], answerTables: [] };
   }
   if (id.endsWith("exploration-2")) {
+    const problem = [graph("찬반 여부", ["찬성", "반대"], [data.agree, data.oppose]), graph("찬성 이유", agreeLabels, data.agreeReasons), graph("반대 이유", opposeLabels, data.opposeReasons)];
     const before = [graph("이동 전 찬반 여부", ["찬성", "반대"], [data.agree, data.oppose]), graph("이동 전 찬성 이유", agreeLabels, data.agreeReasons), graph("이동 전 반대 이유", opposeLabels, data.opposeReasons)];
     const moved = data.total * data.oppose * data.opposeReasons[2] / 10000;
     const oldOther = data.total * data.agree * data.agreeReasons[3] / 10000;
     const newAgree = data.total * data.agree / 100 + moved;
     const otherRate = (oldOther + moved) * 100 / newAgree;
-    return { problemGraphs: before, answerGraphs: [...before, graph("바뀐 뒤 찬반 여부", ["찬성", "반대"], [newAgree * 100 / data.total, 100 - newAgree * 100 / data.total]), graph("바뀐 뒤 찬성 이유", ["기타", "기타 외"], [otherRate, 100 - otherRate])], problemTables: [], answerTables: [] };
+    return { problemGraphs: problem, answerGraphs: [...before, graph("바뀐 뒤 찬반 여부", ["찬성", "반대"], [newAgree * 100 / data.total, 100 - newAgree * 100 / data.total]), graph("바뀐 뒤 찬성 이유", ["기타", "기타 외"], [otherRate, 100 - otherRate])], problemTables: [], answerTables: [] };
   }
   if (id.endsWith("example-1")) {
     const graphs = [graph("우리나라 성씨별 사람 수", ["김씨", "이씨", "박씨", "기타"], data.surname), graph("김씨의 본관별 사람 수", ["김해 김씨", "경주 김씨", "광산 김씨", "기타"], data.branches)];
@@ -109,7 +111,7 @@ function expected(id, data) {
     return { problemGraphs: [graph("1학기 학급 문고의 종류별 권수", labels, data.before), graph("2학기 학급 문고의 종류별 권수", [], [])], answerGraphs: [graph("1학기 학급 문고의 종류별 권수", labels, data.before), graph("2학기 학급 문고의 종류별 권수", labels, after)], problemTables: [], answerTables: [] };
   }
   if (id.endsWith("mission-2")) {
-    const graphs = [graph("남녀의 수", ["남학생", "여학생"], data.gender), graph("여학생이 다니고 싶은 학원별 학생 수", ["미술 학원", "피아노 학원", "발레 학원", "기타"], data.academies)];
+    const graphs = [graph("남녀의 수", ["남자", "여자"], data.gender), graph("여학생이 다니고 싶은 학원별 학생 수", ["미술 학원", "피아노 학원", "발레 학원", "기타"], data.academies)];
     return { problemGraphs: graphs, answerGraphs: graphs, problemTables: [], answerTables: [] };
   }
   if (id.endsWith("mission-4")) {
@@ -118,12 +120,12 @@ function expected(id, data) {
   }
   if (id.endsWith("mission-5")) {
     const rows = scoreRows(data);
-    const known = [0, data.points[0], data.points[0] + data.points[1]];
+    // 원문 표(가로): 점수 0, 6, 8, 12, ㉮, ㉯, 합계 / 학생 수 8, 8, ㉰, 12, ㉱, ㉲, 80
     const graphData = graph("시험 결과", ["3문제 모두 틀린 학생", "1문제 맞힌 학생", "2문제 맞힌 학생", "3문제 맞힌 학생"], data.angles.map(angle => angle / 3.6));
     return {
       problemGraphs: [graphData], answerGraphs: [graphData],
-      problemTables: [["점수|학생 수", ...rows.map(row => `${row.score}점|${known.includes(row.score) ? row.count : "□"}`)]],
-      answerTables: [["점수|학생 수", ...rows.map(row => `${row.score}점|${row.count}`)]]
+      problemTables: [[["점수", ...rows.map((row, index) => index < 4 ? row.score : ["㉮", "㉯"][index - 4]), "합계"].join("|"), ["학생 수", ...rows.map((row, index) => [2, 4, 5].includes(index) ? ({ 2: "㉰", 4: "㉱", 5: "㉲" })[index] : row.count), data.total].join("|")]],
+      answerTables: [[["점수", ...rows.map(row => row.score), "합계"].join("|"), ["학생 수", ...rows.map(row => row.count), data.total].join("|")]]
     };
   }
   const values = [34, data.femaleRate, 20, 12, 100 - 34 - data.femaleRate - 20 - 12];
@@ -251,16 +253,18 @@ function verifySnapshot(problem, answer, sourceCase, difficulty, viewportName) {
       if (graphInfo.guides.length && JSON.stringify(graphInfo.guides) !== JSON.stringify([0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100])) fail(`${itemLabel}/${graphInfo.title}: 10% 눈금 불일치`);
       if (graphInfo.clipped.length) fail(`${itemLabel}/${graphInfo.title}: 잘린 글자 ${graphInfo.clipped.join("/")}`);
       if (graphInfo.overlaps.length) fail(`${itemLabel}/${graphInfo.title}: 겹친 글자 ${graphInfo.overlaps.join("/")}`);
-      if (viewportName === "mobile390") graphInfo.textMetrics.forEach(metric => {
-        const minimum = metric.important ? 11 : 10;
+      // 2026-12-01 원장님 기준: 문제은행은 PC·A4 인쇄가 기준이다. 원본 양식(조각·칸 안 이름표, viewBox 배율 글자)은
+      // 390px 휴대폰에서 작아지므로, 실제 글자 크기 검사는 PC(1440, 한 단 약 470px)에서 한다.
+      if (viewportName === "pc") graphInfo.textMetrics.forEach(metric => {
+        const minimum = 11; // PC 한 단에서 실제 글자 높이 11px 이상(A4 한 단은 약 0.7배)
         mobileMetrics.readableHeight = Math.min(mobileMetrics.readableHeight, metric.height);
         mobileMetrics.readableWidth = Math.min(mobileMetrics.readableWidth, metric.width);
         if (metric.important) {
           mobileMetrics.importantHeight = Math.min(mobileMetrics.importantHeight, metric.height);
           mobileMetrics.importantWidth = Math.min(mobileMetrics.importantWidth, metric.width);
         }
-        if (metric.width <= 0 || metric.height < minimum) fail(`${itemLabel}/${graphInfo.title}: '${metric.value}' 실제 글자 높이 ${metric.height.toFixed(2)}px < ${minimum}px`);
-        if (metric.fontSize < (metric.important ? 22 : 20)) fail(`${itemLabel}/${graphInfo.title}: '${metric.value}' SVG 글자 설정 ${metric.fontSize}px 부족`);
+        if (metric.width <= 0 || metric.height < minimum - 1e-3) fail(`${itemLabel}/${graphInfo.title}: '${metric.value}' 실제 글자 높이 ${metric.height.toFixed(4)}px < ${minimum}px`);
+        // 2026-12-01: 글자는 viewBox 배율로 키우므로 SVG 속성 글자 크기(20·22px) 하한 검사는 없앰(실제 높이로 검사).
       });
     });
     (problemItem?.tables || []).forEach(table => { if (table.phase !== "problem") fail(`${itemLabel}: 문제 표 단계 오류`); });
@@ -294,7 +298,7 @@ function renderAndInspectPages(file, prefix, count) {
     " band=4",
     " threshold=238",
     " dark=lambda rgb:min(rgb)<threshold",
-    " ink=sum(1 for rgb in im.get_flattened_data() if dark(rgb))",
+    " ink=sum(1 for rgb in (im.get_flattened_data() if hasattr(im, 'get_flattened_data') else im.getdata()) if dark(rgb))",
     " top=sum(1 for y in range(band) for x in range(w) if dark(im.getpixel((x,y))))",
     " bottom=sum(1 for y in range(h-band,h) for x in range(w) if dark(im.getpixel((x,y))))",
     " left=sum(1 for x in range(band) for y in range(h) if dark(im.getpixel((x,y))))",
@@ -391,7 +395,7 @@ async function inspectA4(page, baseUrl, sourceCase, difficulty, pageReports) {
     console.log(`A4 가장자리 최대 잉크: 상 ${maximumEdges.top}, 하 ${maximumEdges.bottom}, 좌 ${maximumEdges.left}, 우 ${maximumEdges.right}픽셀`);
   }
   if (Number.isFinite(mobileMetrics.readableHeight)) {
-    console.log(`390px 실제 글자 최소값: 전체 ${mobileMetrics.readableHeight.toFixed(2)}px 높이 / ${mobileMetrics.readableWidth.toFixed(2)}px 너비, 중요 수치 ${mobileMetrics.importantHeight.toFixed(2)}px 높이 / ${mobileMetrics.importantWidth.toFixed(2)}px 너비`);
+    console.log(`PC 한 단 실제 글자 최소값: 전체 ${mobileMetrics.readableHeight.toFixed(2)}px 높이 / ${mobileMetrics.readableWidth.toFixed(2)}px 너비, 중요 수치 ${mobileMetrics.importantHeight.toFixed(2)}px 높이 / ${mobileMetrics.importantWidth.toFixed(2)}px 너비`);
   }
   if (failures.length) {
     console.error("6-1 5단원 E4 브라우저 감사 실패: " + failures.length + "건");

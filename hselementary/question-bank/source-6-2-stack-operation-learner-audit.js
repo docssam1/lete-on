@@ -10,7 +10,7 @@ const read = file => fs.readFileSync(path.join(__dirname, file), "utf8");
 const SOURCES = [
   { sourceItemId: "6-2-u3-e1-example-2", key: "sourceGrade6SecondSpaceE1StackRemovalLabels",
     pools: [[[2,3,1],[0,2,2],[0,2,1]], [[3,3,1],[0,2,2],[0,2,1]], [[2,3,1],[0,2,2],[0,3,1]]],
-    columns: [[1,0],[2,0],[0,0],[1,1],[1,2],[2,1],[2,2]] },
+    columns: [[1,0],[0,0],[1,1],[2,1],[1,2],[2,0],[2,2]] },
   { sourceItemId: "6-2-u3-e1-mission-5", key: "sourceGrade6SecondSpaceE1StackAddViews",
     pools: [[[0,0,2],[3,2,1],[1,0,0]], [[0,0,3],[3,2,1],[1,0,0]], [[0,0,2],[4,2,1],[1,0,0]]],
     add: [[0,2,2],[1,1,1]], columns: [[0,2],[1,1]] },
@@ -147,9 +147,9 @@ function selfTest() {
     cases++;
   }
   const original = oracle(SOURCES[0],0);
-  assert.deepEqual(original.primary,[label(1),label(3),label(6)]); assert.deepEqual(original.secondary,[label(1),label(6)]);
+  assert.deepEqual(original.primary,[label(2),label(5),label(6)]); assert.deepEqual(original.secondary,[label(5),label(6)]);
   const topFiltered = original.trials.filter(trial => trial.qualifies && !trial.changesTop).map(trial => trial.label);
-  assert.deepEqual(topFiltered,[label(3)]); assert.throws(() => assert.deepEqual(topFiltered,original.primary));
+  assert.deepEqual(topFiltered,[label(2)]); assert.throws(() => assert.deepEqual(topFiltered,original.primary));
   assert.deepEqual(SOURCES[2].pools.map((_,v) => oracle(SOURCES[2],v).total),[11,12,12]);
   const context = {window:{HSE_GENERATORS:{names:[],generatorKey:()=>"",generate:()=>null}}};
   for (const file of ["source-6-2-stack-models.js","source-6-2-stack-operations.js","source-6-2-stack-operation-question-contracts.js","source-6-2-stack-operation-questions.js"]) vm.runInNewContext(read(file),context,{filename:file});
@@ -157,12 +157,51 @@ function selfTest() {
   const rejected = wrapperChecks(context.window.HSE_GENERATORS);
   console.log(`SELF-TEST PASS: ${cases} independent contracts; full-cell/moved-cell and TOP-misuse controls; ${rejected} wrapper rejections. No files written.`);
 }
+// 2026-11-29: manifest가 가리키는 내보내기 페이지(sha256 6e4af94e…)는 Windows 작업본에만 있었고 사라졌다(저장소·Drive·Windows 모두 없음).
+// 같은 이름으로 다시 만든 페이지의 해시는 다르므로, 그 페이지로 15장을 다시 내보낸 증거(audit-evidence/stack-operation/build.cjs)를 대신 확인한다.
+//  - 다시 만든 페이지·렌더러·모델·연산 파일과 manifest가 증거를 만든 때와 같을 것(해시)
+//  - 다시 내보낸 PNG 15장을 저장소 PNG와 이 감사가 직접 다시 비교해(compare.cjs) 허용 기준 안일 것: 글자 칸 밖 선 잉크 불일치 ≤100화소,
+//    면 색 불일치 ≤200화소, 글자 잉크 무게중심 이동 ≤6화소(1280×1040 기준), 글자 잉크 양 비율 0.5~2. 근거는 audit-evidence/stack-operation/README.md.
+//  - 기호가 붙은 칸(glyphPixels 열쇠)이 manifest와 같고, 다시 내보낸 기호 잉크도 100화소 이상일 것
+// 저장소 그림·manifest는 바꾸지 않는다. 예전 페이지를 찾아 해시가 맞으면 원래대로 해시만 확인한다.
+const lostExportPage = "source-6-2-stack-operation-review.html";
+function reexportProof(manifest) {
+  const { evidenceDir } = require("./audit-evidence-path.js");
+  const { compareImages, decodePng, TOLERANCE } = require("./audit-evidence/stack-operation/compare.cjs");
+  const root = evidenceDir("HSE_STACK_OPERATION_EVIDENCE_DIR", "stack-operation");
+  const result = JSON.parse(fs.readFileSync(path.join(root, "reexport-result.json"), "utf8"));
+  const text = file => sha(read(file).replaceAll("\r\n","\n"));
+  assert.equal(result.status, "passed", "Re-export evidence did not pass; run audit-evidence/stack-operation/build.cjs");
+  assert.equal(result.lostPage.file, lostExportPage); assert.equal(result.lostPage.manifestSha256, manifest.runtimeHashes[lostExportPage]);
+  assert.equal(result.rebuiltPageSha256, text(lostExportPage), "Rebuilt export page changed after the re-export evidence");
+  for (const file of Object.keys(manifest.runtimeHashes)) assert.equal(result.runtimeHashes[file], text(file), `Re-export evidence is stale: ${file}`);
+  assert.equal(result.manifestSha256, sha(fs.readFileSync(path.join(__dirname, assetRoot, "manifest.json"))), "Manifest changed after the re-export evidence");
+  assert.deepEqual(result.exportSettings, manifest.exportSettings); assert.deepEqual(result.cameraDirection, manifest.cameraDirection);
+  assert.deepEqual(result.tolerance, TOLERANCE, "Tolerance changed after the re-export evidence");
+  assert.deepEqual(result.rows.map(row => row.file), manifest.assets.map(asset => asset.file));
+  for (const [index, asset] of manifest.assets.entries()) {
+    const row = result.rows[index], repo = fs.readFileSync(path.join(__dirname, assetRoot, asset.file)), again = fs.readFileSync(path.join(root, "rerendered", asset.file));
+    assert.equal(row.repoSha256, asset.sha256); assert.equal(sha(again), row.rerenderedSha256, `Re-exported PNG changed: ${asset.file}`);
+    assert.equal(again.subarray(0,8).toString("hex"),"89504e470d0a1a0a"); assert.equal(again.readUInt32BE(16),1280); assert.equal(again.readUInt32BE(20),1040);
+    assert.equal(row.byteIdentical, again.equals(repo));
+    const comparison = compareImages(decodePng(repo), decodePng(again), row.textBoxes);
+    assert(comparison.withinTolerance, `Re-exported ${asset.file} differs from the repository PNG beyond tolerance`);
+    assert.deepEqual(comparison.geometry, row.geometry); assert.equal(comparison.diffPixels, row.diffPixels); assert.equal(comparison.maxChannelDiff, row.maxChannelDiff);
+    assert.deepEqual(row.textBoxes.filter(t => t.kind === "annotation").map(t => t.cell).sort(), Object.keys(asset.glyphPixels).sort(), `Annotated cubes differ: ${asset.file}`);
+    assert.deepEqual(Object.keys(row.glyphPixels.rerendered).sort(), Object.keys(asset.glyphPixels).sort());
+    assert(Object.values(row.glyphPixels.rerendered).every(n => n >= 100));
+  }
+  return result;
+}
 function preflight() {
   const manifest = JSON.parse(read(`${assetRoot}/manifest.json`));
   assert.equal(manifest.assets.length,15); assert.equal(manifest.exportSettings.width,640); assert.equal(manifest.exportSettings.height,520);
   assert.equal(manifest.exportSettings.pixelRatio,2);
   assert(manifest.exportSettings.annotationFontSize >= 28 && manifest.exportSettings.directionFontSize >= 28);
-  for (const [file,hash] of Object.entries(manifest.runtimeHashes)) assert.equal(sha(read(file).replaceAll("\r\n","\n")),hash,`Stale V3 asset provenance: ${file}`);
+  for (const [file,hash] of Object.entries(manifest.runtimeHashes)) {
+    if (file === lostExportPage && sha(read(file).replaceAll("\r\n","\n")) !== hash) { reexportProof(manifest); continue; }
+    assert.equal(sha(read(file).replaceAll("\r\n","\n")),hash,`Stale V3 asset provenance: ${file}`);
+  }
   const assets = new Map();
   for (const source of SOURCES) for (let variant=0;variant<3;variant++) for (const phase of source.add || source.marked ? ["before","after"] : ["before"]) {
     const file = `${source.sourceItemId}-v${variant}-${phase}.png`, entry = manifest.assets.find(asset => asset.file === file);
@@ -211,7 +250,12 @@ async function checkItem(item, source, variant, level, phase, assets) {
     if (source.add) { assert(prompt.includes("㉠ 위에 쌓기나무 2개, ㉡ 위에 쌓기나무 1개")); }
     if (!source.add && !source.marked) {
       assert(!/13개|14개|위.*변하지/.test(prompt)); assert(/각각 한 개씩 따로/.test(prompt));
-      assert(!prompt.includes(expected.model.primary.join(", ")) && !prompt.includes(expected.model.secondary.join(", ")));
+      // 2026-11-29: 문제는 기호 전체(㉠, ㉡, …, ㉦)를 한 번 나열한다. 11-23 기호를 원문 자리로 고친 뒤 답 (2) "㉥, ㉦"이
+      // 그 나열의 끝과 같은 글자열이 되어 거짓 누출로 잡혔다. 나열이 정확히 한 번인지 확인하고, 나열을 뺀 나머지 문장에서 답 누출을 본다.
+      const roster = source.columns.map((_, index) => label(index)).join(", ");
+      assert.equal(prompt.split(roster).length - 1, 1, "The full label roster must appear exactly once");
+      const rest = prompt.split(roster).join(" ");
+      assert(!rest.includes(expected.model.primary.join(", ")) && !rest.includes(expected.model.secondary.join(", ")), "Answer leak outside the label roster");
     }
   } else {
     const answer = item.locator(".source62-operation-answer"); assert.equal(await answer.count(),1);
@@ -381,7 +425,7 @@ async function runBrowser() {
   const runtimeFiles=["index.html","app.js","curriculum.js","generators.js","source-inventory-grade6.js","source-6-2-stack-operation-questions.js","source-6-2-stack-operation-questions.css","source-6-2-stack-operation-question-contracts.js","styles.css","worksheet-tools.css"];
   const runtimeHashes=()=>Object.fromEntries(runtimeFiles.map(file=>[file,sha(read(file).replaceAll("\r\n","\n"))]));
   const learnerRuntimeHashes=runtimeHashes();
-  const output=process.env.HSE_SCREENSHOT_DIR;assert(output&&/^E:[/\\]/i.test(output),"Set HSE_SCREENSHOT_DIR to an absolute E: evidence folder");
+  const output=require("./audit-evidence-path.js").outputDir("HSE_SCREENSHOT_DIR","stack-operation-learner");
   assert(!path.resolve(output).toLowerCase().startsWith(__dirname.toLowerCase()+path.sep),"Evidence must not be written into the question bank");
   const base=new URL(process.env.HSE_BASE_URL||"http://127.0.0.1:8898/hselementary/question-bank/");
   assert(["127.0.0.1","localhost","[::1]"].includes(base.hostname)&&["http:","https:"].includes(base.protocol),"Only a local learner server is allowed");

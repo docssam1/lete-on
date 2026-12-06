@@ -7,11 +7,11 @@ require("../data/public-exam-profiles.js");
 const policy = require("../data/standard-exam-policy.js");
 const specs = globalThis.HIGHSELECT_OFFICIAL_EXAM_SPECS;
 const mocks = globalThis.HIGHSELECT_AVAILABLE_MOCKS;
-const keyFor = e => e.id.startsWith("wm-middle31-basic-") ? "WM:middle31-basic" : e.id === "wm-middle22-basic-r01" ? "WM:middle22-basic" : e.id === "ed-middle1-authored-r01" ? "ED:middle1" : e.id.startsWith("dp-middle22-transfer-") ? "DP:middle-transfer" : e.id.startsWith("wm-common1-basic-") ? "WM:common1-basic" : ({SH:"SH:high-selection",DP:"DP:common1-basic",WM:"WM:middle21-basic",ED:"ED:high-advance",SM:"SM:common1-basic"}[e.programId] || (e.id.startsWith("dg-middle1-") ? "DG:middle1" : "DG:pre-high1"));
+const keyFor = e => /^dp-11-[as]-transfer-/.test(e.id) ? "DP:middle11-transfer" : e.id.startsWith("dp-11-") ? "DP:middle-entry" : e.id.startsWith("wm-middle31-basic-") ? "WM:middle31-basic" : e.id === "wm-middle22-basic-r01" ? "WM:middle22-basic" : e.id.startsWith("ed-middle1-authored-") ? "ED:middle1" : e.id.startsWith("dp-middle22-transfer-") ? "DP:middle-transfer" : e.id.startsWith("wm-common1-basic-") ? "WM:common1-basic" : ({SH:"SH:high-selection",DP:"DP:common1-basic",WM:"WM:middle21-basic",ED:"ED:high-advance",SM:"SM:common1-basic"}[e.programId] || (e.id.startsWith("dg-middle1-") ? "DG:middle1" : "DG:pre-high1"));
 
 test("every released mock agrees with its own branch/course time and count", () => {
-  assert.equal(mocks.length, 42);
-  assert.equal(mocks.reduce((n,e) => n + e.questionCount, 0), 1690);
+  assert.equal(mocks.length, 74);
+  assert.equal(mocks.reduce((n,e) => n + e.questionCount, 0), 2670);
   mocks.forEach(e => {
     const s = specs.editions?.[e.id] || specs.courses[keyFor(e)];
     assert.ok(s, e.id);
@@ -78,8 +78,10 @@ test("Won transfer levels keep their different geometry scopes and breaks", () =
   assert.equal(m31.scopeRevisedAt,'2026-09-03');assert.notEqual(m22.sourceUrl,m31.sourceUrl);
 });
 
-test("Deepthink current prehigh scope excludes the old extra middle3 range", () => {
-  assert.equal(specs.courses["DG:pre-high1"].scope, "공통수학1 + 공통수학2 도형의 방정식");
+test("Deepthink current prehigh scope covers common1/common2 and preserves the legacy first edition", () => {
+  assert.equal(specs.courses["DG:pre-high1"].scope, "공통수학1 + 공통수학2 전 범위");
+  assert.equal(specs.editions["dg-pre-high1-r01"].scopeState,"source-paper");
+  assert.equal(specs.editions["dg-pre-high1-r01"].scope,"공통수학1 + 공통수학2 도형의 방정식");
   const dg = globalThis.HIGHSELECT_PUBLIC_PROFILES.profiles.find(p => p.code === "DG");
   const fact = dg.facts.find(f => f.label === "대치 2027 예비고1 범위");
   assert.equal(fact.value, specs.courses["DG:pre-high1"].scope);
@@ -87,10 +89,11 @@ test("Deepthink current prehigh scope excludes the old extra middle3 range", () 
   assert.match(specs.courses["DG:middle1"].note, /A·B형과 구분/);
 });
 
- test("Dolpa middle transfer uses middle-branch timing without treating its source range as every class range",()=>{
+ test("Dolpa middle transfer retains its source range and labels the mock timer as practice only",()=>{
  const transfer=specs.courses["DP:middle-transfer"];
- assert.equal(transfer.branch,"대치 중등관");assert.equal(transfer.durationMinutes,150);
- assert.equal(transfer.scopeState,"source-paper");assert.match(transfer.note,/진도별 확인/);
+ assert.equal(transfer.branch,"대치 중등관");assert.equal(transfer.durationState,"practice");
+ assert.equal(transfer.durationMinutes,null);assert.equal(transfer.mockDurationMinutes,150);
+ assert.equal(transfer.scopeState,"source-paper");assert.match(transfer.note,/공식 시험 시간/);
  assert.notEqual(transfer.scope,specs.courses["DP:common1-basic"].scope);
  });
 
@@ -106,4 +109,17 @@ test('Dolpa common1 basic timing is bound to the middle campus rather than Zero 
 test('Eden middle1 entry uses elementary scope and its own official source',()=>{
  const m=specs.courses['ED:middle1'],c=specs.courses['ED:high-advance'];assert.match(m.scope,/초5.*초6/);assert.match(m.branch,/초등관/);
  assert.equal(m.durationMinutes,100);assert.equal(m.questionCount,30);assert.notEqual(m.sourceUrl,c.sourceUrl);
+});
+
+test("Dolpa elementary sets stay separate from transfer and show 150 minutes as practice only",()=>{
+ const entry=mocks.filter(e=>e.id.startsWith("dp-11-")&&e.id.includes("entry"));
+ assert.equal(entry.length,6);assert.ok(entry.every(e=>e.durationMinutes===150&&e.questionCount===30));
+ const spec=specs.courses["DP:middle-entry"];assert.equal(spec.durationState,"practice");assert.equal(spec.durationMinutes,null);assert.equal(spec.mockDurationMinutes,150);
+ assert.match(spec.note,/공식 시험 시간이 아닙니다/);
+});
+
+test("Dolpa middle1-1 transfer sets use a separate practice scope and do not claim official time",()=>{
+ const practice=specs.courses["DP:middle11-transfer"];
+ assert.equal(practice.durationState,"practice");assert.equal(practice.durationMinutes,null);assert.equal(practice.mockDurationMinutes,150);
+ assert.match(practice.note,/실제 반의 모집 범위·시험 시간/);
 });

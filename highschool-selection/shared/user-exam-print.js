@@ -82,6 +82,7 @@
       grid.style.setProperty("--exam-columns", String(model.layout.columns));
       grid.style.setProperty("--exam-rows", String(rows));
       grid.style.setProperty("--exam-font-scale", String(Math.min(1.4, Math.max(.8, model.layout.fontScale))));
+      grid.dataset.columns = String(model.layout.columns);
       pageItems.forEach(function (item) {
         const cell = questionCell(item);
         images.push(cell.image);

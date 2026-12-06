@@ -1,7 +1,9 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");
 const models=require("./source-6-2-layer-cut-mission3-models.js"),contracts=require("./source-6-2-layer-cut-mission3-contracts.js"),presentation=require("./source-6-2-layer-cut-mission3-presentation.js"),assets=require("./source-6-2-plane-cut-assets.js");
-const root="E:/Codex/visualizations/2026/08/21/01a0242e-3982-7661-8225-b287285e6742/source-6-2-u3-e4-review-20261014",independent=JSON.parse(fs.readFileSync(path.join(root,"mission-4-3-independent/variant-result.json"))),out=path.resolve(process.argv[2]||path.join(root,"mission-4-3-contracts"));
+// 2026-11-29: 증거 폴더는 audit-evidence-path.js로 찾는다(HSE_LAYER_CUT_EVIDENCE_DIR → HSE_EVIDENCE_ROOT/cut-missions → 예전 Windows 경로). 증거는 audit-evidence/cut-missions/build.cjs로 만든다.
+const {evidenceDir}=require("./audit-evidence-path.js");
+const root=evidenceDir("HSE_LAYER_CUT_EVIDENCE_DIR","cut-missions","E:/Codex/visualizations/2026/08/21/01a0242e-3982-7661-8225-b287285e6742/source-6-2-u3-e4-review-20261014"),independent=JSON.parse(fs.readFileSync(path.join(root,"mission-4-3-independent/variant-result.json"))),out=path.resolve(process.argv[2]||path.join(root,"mission-4-3-contracts"));
 const keys=rows=>rows.map(p=>p.map(v=>Number(v)).join(",")).sort(),area=polygon=>Math.abs(polygon.reduce((sum,p,i)=>{const q=polygon[(i+1)%polygon.length];return sum+p[0]*q[1]-p[1]*q[0];},0))/2;
 const rational=s=>{const [a,b="1"]=String(s).split("/");assert(/^-?\d+$/.test(a)&&/^\d+$/.test(b));return Number(a)/Number(b);};
 let checks=0;function eq(a,b){assert.deepEqual(a,b);checks++;}

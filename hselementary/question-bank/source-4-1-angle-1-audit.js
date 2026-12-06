@@ -291,7 +291,10 @@ for (let variant = 0; variant < 11; variant += 1) {
 
 for (let variant = 0; variant < 11; variant += 1) {
   for (let difficultyIndex = 0; difficultyIndex < difficulties.length; difficultyIndex += 1) {
-    check(promptSets[variant][difficultyIndex].size >= 10, `variant ${variant} / 난이도 ${difficulties[difficultyIndex]}: 문제 다양성이 ${promptSets[variant][difficultyIndex].size}개뿐입니다.`);
+    // 2026-11-30: 평각을 같은 크기로 나눈 그림(variant 1·5)은 원본처럼 직선을 수평으로 그려 기울기로 늘리던 겉모양 다양성이 없어졌다.
+    // 이 두 분기는 나누는 칸 수(난이도별 2~3가지)만큼만 서로 다르면 된다.
+    const minimumDistinct = variant === 1 || variant === 5 ? (difficultyIndex === 0 ? 2 : 3) : 10;
+    check(promptSets[variant][difficultyIndex].size >= minimumDistinct, `variant ${variant} / 난이도 ${difficulties[difficultyIndex]}: 문제 다양성이 ${promptSets[variant][difficultyIndex].size}개뿐입니다.`);
   }
   const averages = complexitySums[variant].map(sum => sum / seedsPerDifficulty);
   check(averages[0] < averages[1] && averages[1] < averages[2], `variant ${variant}: 난이도별 조건 수가 커지지 않습니다 (${averages.map(value => value.toFixed(1)).join(", ")}).`);

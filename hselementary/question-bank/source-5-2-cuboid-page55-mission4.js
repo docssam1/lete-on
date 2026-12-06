@@ -44,7 +44,7 @@
 
   function diagram() {
     const cubes = [dice[2], dice[0], dice[1]].map(dieSvg).join("");
-    return `<svg class="source52-p55m4-diagram" viewBox="0 0 270 335" role="img" aria-label="벽과 바닥 모서리에 네 주사위를 쌓았습니다. 세 주사위의 윗면, 앞면, 오른쪽 면에 보이는 눈은 각각 1·3·5, 1·2·3, 6·2·4이며 한 주사위는 완전히 가려져 있습니다." xmlns="http://www.w3.org/2000/svg"><path class="source52-p55m4-wall" d="M96 20v82"/><path class="source52-p55m4-floor" d="M42 294L12 324M248 254h19"/>${cubes}<text class="source52-p55m4-caption" x="135" y="330" text-anchor="middle">보이는 면의 눈</text></svg>`;
+    return `<svg class="source52-p55m4-diagram" viewBox="0 0 270 335" role="img" aria-label="벽과 바닥 모서리에 네 주사위를 쌓았습니다. 세 주사위의 윗면, 앞면, 오른쪽 면에 보이는 눈은 각각 1·3·5, 1·2·3, 6·2·4이며 한 주사위는 완전히 가려져 있습니다." xmlns="http://www.w3.org/2000/svg"><path class="source52-p55m4-wall" d="M96 20v82"/><path class="source52-p55m4-floor" d="M42 294L12 324M248 254h19"/>${cubes}</svg>`;
   }
 
   function verifyModel() {

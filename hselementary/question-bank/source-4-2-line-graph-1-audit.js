@@ -51,15 +51,33 @@ for (const type of locked) {
   }
 }
 
+// 2026-12-02: 늘 같은 문제를 내던 5유형(예제 1-3·1-4, Mission 1·4·6)은 고정 3문항(fixed-verified-pool)이 되었다.
+// 고정 3문항은 넘겨준 variant로 문항(pool)을 고르므로 pool 0(원문)은 0을 넘겨 지금까지의 원문 검산을 그대로 하고,
+// pool 1·2는 같은 구조 검산(답은 자료에서 다시 계산)과 함께 scratchpad var-v42/verify.py의 독립 계산값과 대조한다.
+const poolAnswers = new Map([
+  ["4-2-u5-e1-example-1-3", ["20500", "16000"]],
+  ["4-2-u5-e1-example-1-4", ["가 2000만원, 나 2000만원, 다 1000만원", "가 1000만원, 나 1000만원, 다 3000만원"]],
+  ["4-2-u5-e1-mission-1", ["48, 54, 58", "62, 70, 72"]],
+  ["4-2-u5-e1-mission-4", ["60", "80"]],
+  ["4-2-u5-e1-mission-6", ["131000", "56000"]]
+]);
 for (const type of ready) {
+  const pooled = type.generationMode === "fixed-verified-pool";
+  check(!pooled || (type.verifiedVariantCount === 3 && poolAnswers.has(type.sourceItemId)), `${type.sourceItemId}: 고정 3문항 표시와 독립 계산값이 맞지 않습니다.`);
+  for (const pool of pooled ? [0, 1, 2] : [null]) {
+  const original = pool === null || pool === 0;
   for (const difficulty of [-1, 0, 1]) {
-    for (let seed = 1; seed <= 500; seed += 1) {
+    for (let seed = 1; seed <= (original ? 500 : 60); seed += 1) {
       let output;
       try {
-        output = api.generate(type, 0, difficulty, 520000 + seed, type.variant);
+        output = api.generate(type, 0, difficulty, 520000 + seed, pooled ? pool : type.variant);
       } catch (error) {
         failures.push(`${type.sourceItemId} / 난이도 ${difficulty} / 시드 ${seed}: ${error.message}`);
         continue;
+      }
+      if (pooled) {
+        check(output.generationMode === "fixed-verified-pool" && output.verifiedPoolIndex === pool && output.verifiedVariantCount === 3, `${type.sourceItemId} / pool ${pool}: 고정 3문항 표시가 다릅니다.`);
+        if (!original) check(output.answer === poolAnswers.get(type.sourceItemId)?.[pool - 1], `${type.sourceItemId} / pool ${pool}: 답 ${output.answer}이 독립 계산값과 다릅니다.`);
       }
       generatedCount += 1;
       const evidence = output.prompt.match(/<span hidden data-source42-line-item="[^"]+"[^>]*>/)?.[0] || "";
@@ -110,8 +128,8 @@ for (const type of ready) {
         const revenue = values.slice(5);
         const candidates = tourists.map((_, index) => index).filter(index => index > 0 && tourists[index] > tourists[index - 1] && revenue[index] < revenue[index - 1]);
         check(candidates.length === 1 && candidates[0] === target, `${type.sourceItemId}: 조건을 만족하는 해가 하나가 아닙니다.`);
-        check(targetLabel === "2016", `${type.sourceItemId}: 원문에서 조건을 만족하는 2016년과 다릅니다.`);
-        check(Number(output.answer) === 40, `${type.sourceItemId}: 원문 감소액 40만 달러와 다릅니다.`);
+        if (original) check(targetLabel === "2016", `${type.sourceItemId}: 원문에서 조건을 만족하는 2016년과 다릅니다.`);
+        if (original) check(Number(output.answer) === 40, `${type.sourceItemId}: 원문 감소액 40만 달러와 다릅니다.`);
         check(Number(output.answer) === revenue[target - 1] - revenue[target], `${type.sourceItemId}: 관광 수입 감소액이 다릅니다.`);
       } else if (type.variant === 8) {
         check(Number(output.answer) === 2 + Number(attr(evidence, "data-source42-slower-days")), `${type.sourceItemId}: 연습 시간이 다릅니다.`);
@@ -120,15 +138,18 @@ for (const type of ready) {
         const september = numbers(attr(evidence, "data-source42-september"));
         const prices = numbers(attr(evidence, "data-source42-prices"));
         check(xValues.join(",") === "6,8,10,12", `${type.sourceItemId}: 실제 월 눈금이 다릅니다.`);
-        check(september.join(",") === "320,230", `${type.sourceItemId}: 9월 보간값이 다릅니다.`);
-        check(prices.join(",") === "700,600", `${type.sourceItemId}: 가격이 다릅니다.`);
-        check(Number(output.answer) === september[0] * prices[0] - september[1] * prices[1] && Number(output.answer) === 86000, `${type.sourceItemId}: 9월 판매 금액 차가 다릅니다.`);
+        // 9월은 8월·10월의 정확한 중간(자료 2·3번째 값의 평균). 원문 값(320, 230, 700·600원, 86000원)은 pool 0에서만 비교한다.
+        check(september.join(",") === `${(values[1] + values[2]) / 2},${(values[5] + values[6]) / 2}`, `${type.sourceItemId}: 9월 보간값이 자료의 중간이 아닙니다.`);
+        if (original) check(september.join(",") === "320,230", `${type.sourceItemId}: 9월 보간값이 다릅니다.`);
+        if (original) check(prices.join(",") === "700,600", `${type.sourceItemId}: 가격이 다릅니다.`);
+        check(Number(output.answer) === september[0] * prices[0] - september[1] * prices[1] && (!original || Number(output.answer) === 86000), `${type.sourceItemId}: 9월 판매 금액 차가 다릅니다.`);
         check(attr(evidence, "data-source42-line-weights") === "thick,thin", `${type.sourceItemId}: 굵은선·얇은선 구분이 없습니다.`);
         const svg = charts(output.prompt)[0] || "";
         check(attr(svg, "data-chart-x-values") === "6,8,10,12", `${type.sourceItemId}: SVG 실제 가로 눈금이 없습니다.`);
         check(attr(svg, "data-chart-line-weights") === "thick,thin", `${type.sourceItemId}: SVG 선 굵기 정보가 없습니다.`);
       }
     }
+  }
   }
 }
 

@@ -6,7 +6,9 @@ const vm = require("node:vm");
 const crypto = require("node:crypto");
 const id = "6-2-u3-e4-exploration", key = "sourceGrade6SecondSpaceE4PrismCut";
 const missionIds = ["6-2-u3-e4-mission-3", "6-2-u3-e4-mission-3-1", "6-2-u3-e4-mission-3-2"];
-const evidenceRoot = "E:/Codex/visualizations/2026/08/21/01a0242e-3982-7661-8225-b287285e6742/source-6-2-u3-e4-review-20261014";
+// 2026-11-29: 증거 폴더는 공용 도우미로 고른다(HSE_PLANE_CUT_EVIDENCE_DIR → HSE_EVIDENCE_ROOT/plane-cut → 예전 Windows 기본값).
+const { evidenceDir, xmlParserPath } = require("./audit-evidence-path.js");
+const evidenceRoot = evidenceDir("HSE_PLANE_CUT_EVIDENCE_DIR", "plane-cut", "E:/Codex/visualizations/2026/08/21/01a0242e-3982-7661-8225-b287285e6742/source-6-2-u3-e4-review-20261014");
 const sourceDir = path.join(evidenceRoot, "concept-source-review");
 const files = ["models", "reference", "assets", "contracts", "presentation", "questions"].map(name => `source-6-2-plane-cut-${name}.js`);
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -62,7 +64,7 @@ function parseMarkup(markup) {
   if (!xml) {
     try { xml = require("xml-js"); } catch (error) {
       if (error.code !== "MODULE_NOT_FOUND") throw error;
-      xml = require(process.env.HSE_XML_PARSER_PATH || path.join(process.env.USERPROFILE || "", ".cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/xml-js"));
+      xml = require(xmlParserPath());
     }
   }
   // Generated bank markup uses HTML void img elements; normalize only that syntax for XML parsing.
@@ -214,7 +216,10 @@ function run() {
         const catalog = { window: {} }; vm.runInNewContext(code("source-inventory-grade6.js"), catalog);
         for (const sourceItemId of missionIds.slice(1)) {
           const item = catalog.window.HSE_SOURCE_INVENTORY_GRADE6.items.find(t => t.sourceItemId === sourceItemId);
-          assert(item); assert.equal(item.reviewLocked, true); assert.equal(item.generatorKey, "");
+          assert(item);
+          // 2026-11-25: Mission 3-1은 2026-10-15에 층별 단면 생성기(layer-cut)로 공개되었다. plane-cut 생성기에는 여전히 등록되지 않아야 한다.
+          if (sourceItemId === "6-2-u3-e4-mission-3-1") { assert.equal(item.reviewLocked, false); assert.equal(item.generatorKey, "sourceGrade6SecondSpaceE4LayerSectionAndCount"); }
+          else { assert.equal(item.reviewLocked, true); assert.equal(item.generatorKey, ""); }
         }
       });
       for (const value of [-1, 1.5, "0", NaN, Infinity, null, Number.MAX_SAFE_INTEGER + 1]) {

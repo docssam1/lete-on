@@ -11,6 +11,7 @@
   const WM_ALGEBRA = blog('wonmath563', '224440523829');
   const records = {
     'DP:middle1': { pattern: '중1.*(?:입학|시작|신규)|중1-1', links: [] },
+    'DP:middle11-transfer': { pattern: '중1-1.*편입', branch: '대치 중등관', entryScope: '연습 범위 · 중1-1 소인수분해부터 일차방정식 활용까지 (S형 3회는 정비례·반비례 포함)', links: [{ label: '중등관 진도·입반 안내', url: blog('dpmath', '224408399028'), note: '대치 중등관 · 실제 반의 진도와 결원은 공지에서 확인' }] },
     'DP:common1-basic': { pattern: '공(?:통수학|수)\\s*1\\s*기본', branch: '대치 중등관', checkedAt: '2026-11-16', level: '현 초6 · 12월 개강반', entryScope: '중2·중3 전 과정', links: [
       { label: '중등관 모집·입반 안내', url: DP_MIDDLE, note: '대치 중등관 · 현 초6 · 시험 150분' },
       { label: '제로관 별도 모집 안내', url: DP_ZERO, note: '대치 제로관 · 별도 모집 · 기본과정 시험 120분' }
@@ -20,7 +21,30 @@
     'DP:common2-skill': { pattern: '공(?:통수학|수)\\s*2\\s*실력', links: [{ label: '제로관 모집·입반 안내', url: DP_ZERO, note: '대치 제로관 · 실력과정 시험 150분' }] },
     'DP:algebra-basic': { pattern: '대수\\s*기본', links: [{ label: '제로관 모집·입반 안내', url: DP_ZERO, note: '대치 제로관 · 대수 기본 시험 150분' }] },
     'DP:middle-transfer': { pattern: '중등관.*진도|중[123].*편입', links: [{ label: '중등관 진도·입반 안내', url: blog('dpmath', '224408399028'), note: '대치 중등관 · 지원 반의 진도·결원 확인' }] },
-    'WM:middle21-basic': { pattern: '중2\\s*[-·]\\s*1\\s*기본', entryScope: '중1 대수·기하 · 통계 제외', links: [{ label: '모집·입반 안내', url: blog('wonmath563', '224393421982'), note: '대치 · 2026년 10월 개강 공지' }] },
+    'WM:middle21-basic': { pattern: '중2\\s*[-·]\\s*1\\s*기본', entryScope: '중1 대수·기하 · 통계 제외', links: [{ label: '모집·입반 안내', url: blog('wonmath563', '224393421982'), note: '대치 · 2026년 10월 개강 공지' }], prepGuide: {
+      sourceTitle: '원수학 중2-1 기본반 입학테스트 준비 안내',
+      sourceType: '준비 안내 자료',
+      testVersions: [
+        { label: '최신 기준 · 2026년 10월 개강', questions: '50문항 · 대수 25 + 기하 25', timing: '대수 70분 · 기하 70분 · 휴식 20분', cutoff: '합격 기준: 총 35개 이상, 대수 17개 이상, 기하 15개 이상. 총 32개 이상은 풀이 검토' },
+        { label: '이전 기준 · 2026년 7월 개강', questions: '40문항 · 대수 20 + 기하 20', timing: '대수 50분 · 기하 50분', cutoff: '합격 기준: 총 28개 이상, 대수 13개 이상, 기하 12개 이상' }
+      ],
+      strategy: [
+        { title: '기본서·RPM', action: '중1 대수와 기하의 개념을 빠짐없이 확인하고, 계산 실수를 정리하세요.' },
+        { title: '에이급 B스텝', action: '단원별 심화 문제를 풀며 핵심 유형의 풀이 순서를 익히세요.' },
+        { title: '블랙라벨 2스텝·최상위', action: '조건을 연결해 푸는 문제로 70분 시간 배분을 연습하세요.' },
+        { title: '에이급 A스텝', action: '틀린 단원의 문제를 다시 풀어 약점을 줄이세요.' }
+      ],
+      algebra: ['소인수분해', '정수와 유리수', '문자와 식', '일차방정식', '좌표와 그래프', '정비례와 반비례'],
+      geometry: ['기본도형', '작도와 합동', '평면도형', '입체도형', '겉넓이와 부피'],
+      practice: ['50문항을 대수·기하 각 70분으로 풀기', '틀린 단원 표시하기', '개념 복습 뒤 어려운 문제 다시 풀기', '대수·기하 시간을 나눠 실전 연습'],
+      testDay: ['확실한 문제부터 풀고, 막히면 표시한 뒤 이동', '남은 시간에 표시한 문제와 조건 다시 확인', '마지막에 부호·분수·단위 점검'],
+      courseProgression: [
+        { title: '중2-1 기본', duration: '2개월' },
+        { title: '중2-2 기본', duration: '2개월' },
+        { title: '중2-1·2 심화듀얼', duration: '2.5개월' }
+      ],
+      progressionNote: '중2-1 기본반에서 시작해 중2-2 기본, 중2-1·2 심화듀얼 순으로 이어집니다. 이후 과정은 편입 공지로 모집합니다.'
+    } },
     'WM:common1-basic': { pattern: '공(?:통수학|수)\\s*1\\s*기본', entryScope: '중2·중3 대수·기하 · 확률 포함', links: [{ label: '모집·입반 안내', url: blog('wonmath563', '224443076138'), note: '대치 · 2026년 12월 개강 공지' }] },
     'WM:middle22-basic': { pattern: '중2\\s*[-·]\\s*2\\s*기본', entryScope: '중2-1 대수 기본형 / 중1-2 기하 심화형 · 통계 제외', checkedAt: '2026-11-15', links: [{ label: '편입 안내', url: blog('wonmath563', '224364373777'), note: '대치 · 2026년 9월 편입 기준 · 25+25문항 · 각70분 · 휴식10분' }] },
     'WM:middle31-basic': { pattern: '중3\\s*[-·]\\s*1\\s*기본', entryScope: '중2-1 대수 심화형 / 중2-2 기하 심화형 · 확률 포함', checkedAt: '2026-11-15', links: [{ label: '편입 안내', url: blog('wonmath563', '224397883830'), note: '대치 · 2026년 10월 편입 기준 · 9월3일 범위 수정 · 각70분 · 휴식20분' }] },

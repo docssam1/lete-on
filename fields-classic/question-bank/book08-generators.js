@@ -275,7 +275,7 @@ function allDigitsOnceCryptarithmBook8({ difficulty = 2 }) {
     const answer = `${solutions[0][0]}+${solutions[0][1]}=${target}`;
     return book8Problem({
       prompt: "네 숫자 카드를 한 번씩 써서 큰 수를 위에 놓는 덧셈식을 완성하세요.",
-      subtype: "cards", visual: { cards, layout: "□□ + □□", target, note: "가장 큰 카드는 위 수의 십의 자리, 가장 작은 카드는 위 수의 일의 자리" }, answer,
+      subtype: "cards", visual: { cards, layout: "□□ + □□", target }, answer,
       solution: `가장 큰 카드 ${numberAnd(largest)} 가장 작은 카드 ${numberObject(smallest)} 위 수에 놓고 남은 카드를 한 번씩 쓰면 가능한 식은 ${answer} 한 가지입니다.`,
       family: "all-digits-once-b8", meta: { cards, target, solutions, result: answer }
     });
@@ -446,7 +446,7 @@ function equalizeTransferBook8({ difficulty = 2 }) {
     ? `두 사람의 수 차이는 ${larger - smaller}개입니다. 많은 쪽에서 적은 쪽으로 몇 개를 옮기면 같아지나요?`
     : difficulty === 3
       ? `두 사람이 가진 수는 모두 ${larger + smaller}개이고, 많은 쪽은 ${larger}개입니다. 많은 쪽에서 적은 쪽으로 몇 개를 옮기면 같아지나요?`
-      : "많은 쪽에서 적은 쪽으로 몇 개를 옮기면 두 사람의 수가 같아지나요?";
+      : `가는 ${larger}개, 나는 ${smaller}개를 가지고 있습니다. 가가 나에게 몇 개를 주면 두 사람의 수가 같아지나요?`;
   const bars = difficulty === 3
     ? [{ label: "가", value: larger }, { label: "나", value: "?" }]
     : [{ label: "가", value: larger }, { label: "나", value: smaller }];
@@ -700,17 +700,22 @@ function reverseTransferEventsBook8({ difficulty = 2 }) {
 }
 
 function reverseMultiplyDivideBook8({ difficulty = 2 }) {
-  const multiplier = randomInt(2, difficulty === 3 ? 6 : 4);
-  const divisor = randomInt(2, difficulty === 3 ? 5 : 4);
+  // 가운데 단계는 더하기(연습)와 빼기(활동)를 섞는다 — 교재 꼴 「×, ±, ÷」.
+  const multiplier = randomInt(2, difficulty === 3 ? 6 : 5);
+  const divisor = randomInt(2, difficulty === 3 ? 9 : 5);
   const start = randomInt(3, difficulty === 3 ? 20 : 12) * divisor;
-  const added = randomInt(2, difficulty === 3 ? 15 : 9) * divisor;
-  const final = (start * multiplier + added) / divisor;
-  if ([multiplier, added, divisor, final].includes(start)) return reverseMultiplyDivideBook8({ difficulty });
+  const minus = Math.random() < 0.5;
+  const amount = randomInt(1, difficulty === 3 ? 15 : 9) * divisor;
+  const added = minus ? -amount : amount;
+  const middle = start * multiplier + added;
+  const final = middle / divisor;
+  if (middle <= 0 || [multiplier, amount, divisor, final].includes(start)) return reverseMultiplyDivideBook8({ difficulty });
+  const stepText = minus ? `${numberObject(amount)} 뺀 뒤` : `${numberObject(amount)} 더한 뒤`;
   return book8Problem({
-    prompt: `어떤 수에 ${numberObject(multiplier)} 곱하고 ${numberObject(added)} 더한 뒤 ${divisor}로 나누었더니 ${numberSubject(final)} 되었습니다. 처음 수를 구하세요.`,
-    subtype: "process", visual: { layoutRole: "support", compactPolicy: "omit", start: "?", steps: [`× ${multiplier}`, `+ ${added}`, `÷ ${divisor}`], result: final },
+    prompt: `어떤 수에 ${numberObject(multiplier)} 곱하고 ${stepText} ${divisor}${[0, 3, 6].includes(divisor % 10) ? "으로" : "로"} 나누었더니 ${numberSubject(final)} 되었습니다. 처음 수를 구하세요.`,
+    subtype: "process", visual: { layoutRole: "support", compactPolicy: "omit", start: "?", steps: [`× ${multiplier}`, `${minus ? "−" : "+"} ${amount}`, `÷ ${divisor}`], result: final },
     answer: start,
-    solution: `${final}×${divisor}-${added}=${start * multiplier}, ${start * multiplier}÷${multiplier}=${start}입니다.`,
+    solution: `거꾸로 계산합니다. ${final}×${divisor}=${middle}, ${middle}${minus ? "+" : "-"}${amount}=${start * multiplier}, ${start * multiplier}÷${multiplier}=${start}입니다.`,
     family: "reverse-multiply-divide-b8", meta: { start, multiplier, added, divisor, final, result: start }
   });
 }

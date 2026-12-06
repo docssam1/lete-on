@@ -12,9 +12,10 @@ const outputDir = process.env.HSE_SCREENSHOT_DIR || path.join(__dirname, "tmp", 
 const sourceItemId = "6-1-u3-e4-example-1";
 const generatorKey = "sourceGrade6DecimalDivisionE4Example1";
 const expectedPools = [
-  [4, 1, 3, 15.2, 2.5, 7, 66.5, 19, 3.5],
-  [5, 1, 4, 17.5, 2.4, 9, 75.6, 21, 3.6],
-  [5, 2, 4, 18, 2.2, 8, 63.36, 19.8, 3.2]
+  // 원문 그림 3줄(아래 두 줄 전체 + 맨 윗줄 일부), 삼각형 높이 2칸.
+  [4, 1, 3, 15.2, 2.5, 11, 104.5, 38, 2.75],
+  [5, 1, 4, 17.5, 2.4, 14, 117.6, 42, 2.8],
+  [5, 2, 4, 18, 2.2, 13, 102.96, 39.6, 2.6]
 ];
 const failures = [];
 let screenshots = 0;
@@ -202,9 +203,9 @@ async function inspectActualRoute(browser, baseUrl, viewportName, viewport) {
       };
     }, view);
     const problem = await check("problem");
-    if (problem.itemCount !== 3 || problem.pageCount !== 3 || problem.diagramCount !== 3 || problem.sourceCount !== 3 || problem.solvedCount || problem.activeHidden || problem.inactiveHidden || problem.overflow || problem.clipped) fail(`실제 앱 / ${viewportName} / 문제: 3문항·3쪽·경계 또는 답 분리가 다릅니다 (${JSON.stringify(problem)}).`);
+    if (problem.itemCount !== 3 || problem.pageCount !== 2 || problem.diagramCount !== 3 || problem.sourceCount !== 3 || problem.solvedCount || problem.activeHidden || problem.inactiveHidden || problem.overflow || problem.clipped) fail(`실제 앱 / ${viewportName} / 문제: 3문항·2쪽·경계 또는 답 분리가 다릅니다 (${JSON.stringify(problem)}).`);
     await capture(page, `actual-${viewportName}-problem.png`, `실제 앱 / ${viewportName} / 문제`);
-    if (viewportName === "desktop") await captureA4(page, "actual-problem-a4.pdf", "실제 앱 / 문제 A4", 3);
+    if (viewportName === "desktop") await captureA4(page, "actual-problem-a4.pdf", "실제 앱 / 문제 A4", 2);
     await page.click("#solutionTab");
     await page.waitForTimeout(80);
     const answer = await check("answer");
@@ -252,7 +253,8 @@ async function inspectActualRoute(browser, baseUrl, viewportName, viewport) {
     await new Promise(resolve => server.close(resolve));
   }
   if (screenshots !== 40) fail(`화면 캡처가 ${screenshots}장입니다. 40장이어야 합니다.`);
-  if (pdfs !== 8 || renderedPdfPages !== 12) fail(`A4 PDF/렌더가 ${pdfs}/${renderedPdfPages}개입니다. 8/12이어야 합니다.`);
+  // 2026-11-30 원장님 기준: 문제는 언제나 다단 — 그림 문제 3개는 한 쪽에 2개씩 2쪽(예전 한 쪽에 1개씩 3쪽).
+  if (pdfs !== 8 || renderedPdfPages !== 11) fail(`A4 PDF/렌더가 ${pdfs}/${renderedPdfPages}개입니다. 8/11이어야 합니다.`);
   const summary = `${failures.length ? "실패" : "통과"}: 6-1-u3-e4-example-1 3문항×3난이도×PC1440/mobile390 문제·답, 격자 칸·삼각형 ㄱㄴㄷ·문제/답 좌표 동일·15px 글꼴·겹침/잘림·실제 앱 3문항 3쪽·A4 검사; 화면 ${screenshots}장, A4 ${pdfs}개, 렌더 ${renderedPdfPages}쪽\n${failures.join("\n")}\n`;
   fs.writeFileSync(path.join(outputDir, "audit-result.txt"), summary, "utf8");
   console.log(`결과 폴더: ${outputDir}`);

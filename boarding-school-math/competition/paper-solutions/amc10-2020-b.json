@@ -1,0 +1,890 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc10",
+    "year": 2020,
+    "form": "B"
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "D",
+      "result": "5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/1",
+      "versions": {
+        "ko": {
+          "title": "음수를 빼는 계산을 덧셈으로 바꾸기",
+          "steps": [
+            "−(−2), −(−4), −(−6)을 각각 +2, +4, +6으로 바꾸자.",
+            "양수를 더하면 1 + 2 + 4 + 6 = 13이고, 빼는 두 수의 합은 3 + 5 = 8이야. 전체는 13 − 8 = 5야."
+          ],
+          "check": "−(−4)가 +4가 되는 이유를 수직선으로 설명해 봐."
+        },
+        "en": {
+          "title": "Rewrite subtraction of negative numbers",
+          "steps": [
+            "Subtracting −2, −4 and −6 is the same as adding 2, 4 and 6.",
+            "The positive terms total 1 + 2 + 4 + 6 = 13. Subtract 3 + 5 = 8 to obtain 5."
+          ],
+          "check": "Use a number line to explain why subtracting −4 adds 4."
+        },
+        "zh-Hans": {
+          "title": "把减负数改写成加法",
+          "steps": [
+            "减去 −2、−4 和 −6 分别相当于加上2、4和6。",
+            "正项之和是 1 + 2 + 4 + 6 = 13。再减去 3 + 5 = 8，得5。"
+          ],
+          "check": "用数轴说明为什么减去 −4 相当于加4。"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "E",
+      "result": "45",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/2",
+      "versions": {
+        "ko": {
+          "title": "모서리 길이를 세제곱하여 부피 더하기",
+          "steps": [
+            "모서리 길이가 1인 정육면체의 부피는 1³ = 1이므로 다섯 개의 부피는 5야.",
+            "모서리 길이가 2인 다섯 개의 부피는 5 × 2³ = 40이야. 총부피는 5 + 40 = 45야."
+          ],
+          "check": "모서리 길이가 두 배일 때 부피가 몇 배인지 작은 정육면체로 나타내 봐."
+        },
+        "en": {
+          "title": "Cube each side length, then add the volumes",
+          "steps": [
+            "Each of the five unit cubes has volume 1³ = 1, so their total is 5.",
+            "The other five have combined volume 5 × 2³ = 40. The total volume is 5 + 40 = 45."
+          ],
+          "check": "Use unit cubes to show the change in volume when the side length doubles."
+        },
+        "zh-Hans": {
+          "title": "先把棱长立方，再把体积相加",
+          "steps": [
+            "棱长为1的正方体体积是 1³ = 1，五个的体积为5。",
+            "另外五个的总体积是 5 × 2³ = 40。因此总体积为 5 + 40 = 45。"
+          ],
+          "check": "用单位正方体说明棱长加倍时体积会变成多少倍。"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "E",
+      "result": "16 : 3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/3",
+      "versions": {
+        "ko": {
+          "title": "공통 항을 기준으로 비의 네 값 구하기",
+          "steps": [
+            "y : z = 3 : 2에 맞추어 y = 3, z = 2로 놓자. z : x = 1 : 6이므로 x = 12야.",
+            "w : x = 4 : 3에서 x를 12로 맞추면 w = 16이야. 따라서 기약비는 w : y = 16 : 3이야."
+          ],
+          "check": "네 값을 같은 수로 곱해도 마지막 비가 같은지 확인해 봐."
+        },
+        "en": {
+          "title": "Match the shared terms in the ratios",
+          "steps": [
+            "Set y = 3 and z = 2 using y : z = 3 : 2. Since x is six times z, x = 12.",
+            "Scale w : x = 4 : 3 to a second term of 12. This gives w = 16, so w : y = 16 : 3 in lowest terms."
+          ],
+          "check": "Check what happens to the final ratio if you scale all four values by the same factor."
+        },
+        "zh-Hans": {
+          "title": "利用共同项统一各个比",
+          "steps": [
+            "根据 y : z = 3 : 2，令 y = 3、z = 2。由 z : x = 1 : 6 得 x = 12。",
+            "把 w : x = 4 : 3 的后项配成12，得 w = 16。因此最简整数比是 w : y = 16 : 3。"
+          ],
+          "check": "把四个数都乘同一个数，看看所求的比是否改变。"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "D",
+      "result": "7",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/4",
+      "versions": {
+        "ko": {
+          "title": "작은 소수부터 두 예각의 합 확인하기",
+          "steps": [
+            "직각삼각형의 두 예각의 합은 90°이므로 a = 90 − b야.",
+            "작은 소수 b = 2, 3, 5에 대응하는 a는 88, 87, 85이고 모두 합성수야.",
+            "b = 7이면 a = 83이야. 83은 √83 이하의 소수 2, 3, 5, 7로 나누어떨어지지 않으므로 소수야. 따라서 가장 작은 b는 7이야."
+          ],
+          "check": "83의 소수 여부를 판정할 때 왜 √83보다 큰 수까지 확인할 필요가 없는지 설명해 봐."
+        },
+        "en": {
+          "title": "Test the small prime values for the smaller acute angle",
+          "steps": [
+            "The two acute angles sum to 90°, so a = 90 − b.",
+            "For the first three prime candidates b = 2, 3 and 5, the corresponding values 88, 87 and 85 are composite.",
+            "For b = 7, a = 83. None of the primes at most √83, namely 2, 3, 5 or 7, divides 83. Thus 83 is prime and the least possible b is 7."
+          ],
+          "check": "Explain why testing primes larger than √83 is unnecessary."
+        },
+        "zh-Hans": {
+          "title": "从小到大检验较小锐角对应的质数",
+          "steps": [
+            "直角三角形的两个锐角之和是90°，所以 a = 90 − b。",
+            "依次取最小的三个质数 b = 2、3、5，对应的 a 为88、87、85，都是合数。",
+            "取 b = 7 得 a = 83。不超过 √83 的质数只有2、3、5、7，都不能整除83，所以83是质数。故 b 的最小值是7。"
+          ],
+          "check": "说明为什么判断83是否为质数时，无须检验比 √83 更大的质数。"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "B",
+      "result": "420",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/5",
+      "versions": {
+        "ko": {
+          "title": "같은 색의 타일에 놓일 자리 고르기",
+          "steps": [
+            "일곱 자리에서 노란 타일 세 개의 자리를 고르는 방법은 7 × 6 × 5 ÷ 6 = 35가지야.",
+            "남은 네 자리에서 초록 타일 두 개의 자리를 고르는 방법은 4 × 3 ÷ 2 = 6가지야. 마지막 두 자리에 갈색과 보라색을 놓는 방법은 두 가지야.",
+            "따라서 서로 다른 배열은 35 × 6 × 2 = 420가지야."
+          ],
+          "check": "색마다 타일을 구별할 수 있는 경우와 비교해 봐."
+        },
+        "en": {
+          "title": "Choose the positions for tiles of each colour",
+          "steps": [
+            "Choose the three yellow positions from seven. There are 7 × 6 × 5 ÷ 6 = 35 choices.",
+            "Choose the two green positions from the remaining four in 4 × 3 ÷ 2 = 6 ways. The brown and purple tiles can fill the final two positions in either order.",
+            "There are 35 × 6 × 2 = 420 arrangements."
+          ],
+          "check": "Compare with the count you would obtain if every tile were distinguishable."
+        },
+        "zh-Hans": {
+          "title": "为每种颜色的瓷砖选择位置",
+          "steps": [
+            "从七个位置中选三个放黄色瓷砖，有 7 × 6 × 5 ÷ 6 = 35 种选法。",
+            "从剩下四个位置中选两个放绿色瓷砖，有 4 × 3 ÷ 2 = 6 种选法。最后两格放棕色和紫色瓷砖，有两种顺序。",
+            "因此共有 35 × 6 × 2 = 420 种不同排法。"
+          ],
+          "check": "比较每块瓷砖都可以区分时的排法数量。"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "B",
+      "result": "55",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/6",
+      "versions": {
+        "ko": {
+          "title": "다음 회문을 찾아 평균 속력 구하기",
+          "steps": [
+            "다섯 자리 회문은 앞의 세 자리로 정해져. 159 다음의 세 자리는 160이므로 다음 회문은 16061이야.",
+            "이동 거리는 16061 − 15951 = 110마일이야. 2시간 동안 달렸으므로 평균 속력은 시간당 55마일이야."
+          ],
+          "check": "159와 160이 첫 세 자리인 두 회문 사이에 다른 회문이 없는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Find the next palindrome and calculate the average speed",
+          "steps": [
+            "A five-digit palindrome is determined by its first three digits. The next prefix after 159 is 160, which gives 16061.",
+            "The distance is 16061 − 15951 = 110 miles. Over two hours this gives 55 miles per hour."
+          ],
+          "check": "Explain why no palindrome lies strictly between 15951 and 16061."
+        },
+        "zh-Hans": {
+          "title": "找下一个回文数，求平均速度",
+          "steps": [
+            "五位回文数由前三位确定。159 后面的前三位是160，所以得到的下一个回文数是16061。",
+            "两小时共行驶 16061 − 15951 = 110 英里，因此平均速度是每小时55英里。"
+          ],
+          "check": "说明15951和16061之间为何没有其他回文数。"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "A",
+      "result": "7",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/7",
+      "versions": {
+        "ko": {
+          "title": "제곱수가 6의 배수일 때 제곱근 찾기",
+          "steps": [
+            "3의 배수이면서 짝수인 수는 6의 배수야. 제곱수가 2와 3으로 모두 나누어떨어지면 양의 제곱근도 2와 3으로 모두 나누어떨어져.",
+            "양의 제곱근 후보는 6, 12, 18, …이야. 42² = 1764 < 2020 < 2304 = 48²이므로 마지막은 42야.",
+            "6부터 42까지 6의 배수는 일곱 개이므로 조건에 맞는 제곱수도 일곱 개야."
+          ],
+          "check": "제곱근이 6의 배수여야 한다는 조건을 소인수로 설명해 봐."
+        },
+        "en": {
+          "title": "Count the square roots that are multiples of 6",
+          "steps": [
+            "An even multiple of 3 is divisible by 6. If both primes 2 and 3 divide a square, both must divide its positive square root.",
+            "The candidate roots are 6, 12, 18 and so on. Since 42² = 1764 < 2020 < 2304 = 48², the last candidate is 42.",
+            "There are seven multiples of 6 from 6 to 42, giving seven squares."
+          ],
+          "check": "Explain using prime factors why the root itself must be a multiple of 6."
+        },
+        "zh-Hans": {
+          "title": "数出平方根是6的倍数的平方数",
+          "steps": [
+            "3的偶数倍就是6的倍数。若质数2和3都整除一个完全平方数，它们也都整除该数的正平方根。",
+            "候选平方根为6、12、18等。由于 42² = 1764 < 2020 < 2304 = 48²，最后一个候选数是42。",
+            "从6到42共有七个6的倍数，因此符合条件的平方数有七个。"
+          ],
+          "check": "用质因数说明为什么平方根本身也必须是6的倍数。"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "D",
+      "result": "8",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/8",
+      "versions": {
+        "ko": {
+          "title": "직각이 생기는 꼭짓점마다 R의 위치 세기",
+          "steps": [
+            "PQ를 밑변으로 보면 높이가 12 × 2 ÷ 8 = 3이야. 그러므로 R은 PQ에서 위나 아래로 3만큼 떨어진 평행선 위에 있어.",
+            "P에서 직각이 생기면 R은 P를 지나는 수선 위에 있으므로 각 평행선마다 하나씩 두 점이 있어. Q에서도 두 점이 나와.",
+            "R에서 직각이 생기면 R은 지름이 PQ인 원 위에 있어. 원의 반지름 4가 각 평행선까지의 거리 3보다 크므로 두 평행선이 원과 두 점씩 만나. 모두 2 + 2 + 4 = 8곳이야."
+          ],
+          "check": "직각이 R에 있는 네 점이 P 또는 Q에서 직각을 만드는 점과 겹치지 않는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Count the positions of R by the location of the right angle",
+          "steps": [
+            "Using PQ as base gives height 12 × 2 ÷ 8 = 3. So R lies on one of the two lines parallel to PQ at distance 3.",
+            "For a right angle at P, the perpendicular through P meets each of those two lines once. There are two more positions for a right angle at Q.",
+            "For a right angle at R, R lies on the circle with diameter PQ. Its radius 4 exceeds the distance 3 to each parallel, so each line cuts the circle in two points. The total is 2 + 2 + 4 = 8."
+          ],
+          "check": "Explain why no point from the circle case was already counted in the P or Q cases."
+        },
+        "zh-Hans": {
+          "title": "按直角所在的顶点数出 R 的位置",
+          "steps": [
+            "以 PQ 为底，高为 12 × 2 ÷ 8 = 3。因此 R 在与 PQ 平行且相距3的两条直线之一上。",
+            "若直角在 P，过 P 的垂线和两条平行线各交于一点，得到两个位置。直角在 Q 同样有两个位置。",
+            "若直角在 R，R 在以 PQ 为直径的圆上。半径4大于平行线到圆心的距离3，两条平行线各与圆交于两点。共 2 + 2 + 4 = 8 个位置。"
+          ],
+          "check": "说明圆上的四个交点为何与前两种情况得到的位置互不重合。"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "D",
+      "result": "4",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/9",
+      "versions": {
+        "ko": {
+          "title": "완전제곱식으로 바꾸어 정수해 세기",
+          "steps": [
+            "식을 정리하면 x²⁰²⁰ + (y − 1)² = 1이야. 두 항 모두 음이 아닌 정수이므로 하나는 0, 다른 하나는 1이야.",
+            "x = 0이면 y = 0 또는 2야. x²⁰²⁰ = 1이면 x = −1 또는 1이고 y = 1이야. 따라서 순서쌍은 네 개야."
+          ],
+          "check": "네 순서쌍을 처음 식에 넣어 확인해 봐."
+        },
+        "en": {
+          "title": "Complete the square and count the integer solutions",
+          "steps": [
+            "Rearrange to x²⁰²⁰ + (y − 1)² = 1. Both terms are nonnegative integers, so one term is 0 and the other is 1.",
+            "If x = 0, then y = 0 or 2. If x²⁰²⁰ = 1, then x = −1 or 1 and y = 1. There are four ordered pairs."
+          ],
+          "check": "Substitute all four pairs into the original equation."
+        },
+        "zh-Hans": {
+          "title": "配方后数出整数解",
+          "steps": [
+            "整理得 x²⁰²⁰ + (y − 1)² = 1。两项都是非负整数，因此一项是0，另一项是1。",
+            "若 x = 0，则 y = 0 或2。若 x²⁰²⁰ = 1，则 x = −1 或1，同时 y = 1。因此有四个有序数对。"
+          ],
+          "check": "把四个有序数对代回原方程检验。"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "C",
+      "result": "3π√7",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/10",
+      "versions": {
+        "ko": {
+          "title": "부채꼴의 호의 길이와 원뿔의 높이 구하기",
+          "steps": [
+            "부채꼴 호의 길이는 3/4 × 2π × 4 = 6π야. 이 호가 원뿔 밑면의 둘레가 되므로 밑면의 반지름은 3이야.",
+            "부채꼴의 반지름 4는 원뿔의 모선 길이야. 밑면 반지름과 높이와 모선이 만드는 직각삼각형에서 높이는 √(4² − 3²) = √7이야.",
+            "원뿔의 부피는 1/3 × π × 3² × √7 = 3π√7 세제곱인치야."
+          ],
+          "check": "원뿔을 펼치기 전과 후에 길이가 같은 부분을 각각 표시해 봐."
+        },
+        "en": {
+          "title": "Use the sector arc to find the cone’s radius and height",
+          "steps": [
+            "The arc is 3/4 × 2π × 4 = 6π inches. This becomes the circumference of the cone’s base, so the base radius is 3.",
+            "The sector radius 4 becomes the slant height. The right triangle containing the base radius, height and slant height gives height √(4² − 3²) = √7.",
+            "The cone’s volume is 1/3 × π × 3² × √7 = 3π√7 cubic inches."
+          ],
+          "check": "Mark the equal lengths on the sector and on the cone formed from it."
+        },
+        "zh-Hans": {
+          "title": "用扇形的弧长求圆锥的底面半径和高",
+          "steps": [
+            "扇形的弧长为 3/4 × 2π × 4 = 6π 英寸。这条弧成为圆锥的底面周长，所以底面半径是3。",
+            "扇形的半径4成为圆锥的母线长。底面半径、高与母线构成直角三角形，所以高为 √(4² − 3²) = √7。",
+            "圆锥的体积是 1/3 × π × 3² × √7 = 3π√7 立方英寸。"
+          ],
+          "check": "在展开的扇形和卷起的圆锥上标出长度相等的部分。"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "D",
+      "result": "25/63",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/11",
+      "versions": {
+        "ko": {
+          "title": "두 학생이 공통으로 고른 책 두 권 세기",
+          "steps": [
+            "해럴드가 고른 다섯 권을 먼저 정해 두자. 베티는 그중 두 권을 고르고, 고르지 않은 나머지 다섯 권 중에서 세 권을 골라야 해.",
+            "각 경우의 수는 5 × 4 ÷ 2 = 10, 5 × 4 × 3 ÷ 6 = 10이야. 조건을 만족하는 선택은 100가지야.",
+            "베티의 전체 선택은 10 × 9 × 8 × 7 × 6 ÷ 120 = 252가지야. 따라서 확률은 100/252 = 25/63이야."
+          ],
+          "check": "해럴드가 어떤 다섯 권을 골랐는지 따로 셀 필요가 없는 이유를 설명해 봐."
+        },
+        "en": {
+          "title": "Count selections with exactly two titles in common",
+          "steps": [
+            "Fix Harold’s five titles. Betty must choose two of those and three of the other five.",
+            "There are 5 × 4 ÷ 2 = 10 ways to choose the two and 5 × 4 × 3 ÷ 6 = 10 ways to choose the three, giving 100 selections.",
+            "Betty has 10 × 9 × 8 × 7 × 6 ÷ 120 = 252 possible selections in all. The probability is 100/252 = 25/63."
+          ],
+          "check": "Explain why the count is the same no matter which five titles Harold picked."
+        },
+        "zh-Hans": {
+          "title": "数出恰好有两本书相同的选法",
+          "steps": [
+            "先固定哈罗德选的五本书。贝蒂要从这五本选两本，从其余五本选三本。",
+            "选两本有 5 × 4 ÷ 2 = 10 种，选三本有 5 × 4 × 3 ÷ 6 = 10 种，共有100种符合条件的选法。",
+            "贝蒂一共有 10 × 9 × 8 × 7 × 6 ÷ 120 = 252 种选法，所以概率是 100/252 = 25/63。"
+          ],
+          "check": "解释为什么哈罗德换选五本书也不会改变这个计数。"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "D",
+      "result": "26",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/12",
+      "versions": {
+        "ko": {
+          "title": "분모를 10의 거듭제곱으로 만들어 소수 자리 세기",
+          "steps": [
+            "20²⁰ × 5²⁰ = 100²⁰ = 10⁴⁰이므로 분수는 5²⁰/(10⁴⁰)으로 바꿀 수 있어.",
+            "5²⁰ = 95367431640625는 14자리야. 분모가 10⁴⁰이므로 소수점을 왼쪽으로 40자리 옮기면 첫 숫자 9 앞에 40 − 14 = 26개의 0이 와."
+          ],
+          "check": "계산값이 10⁻²⁷과 10⁻²⁶ 사이에 있다는 점으로도 첫 0의 개수를 확인해 봐."
+        },
+        "en": {
+          "title": "Use a power of 10 as denominator to locate the first digit",
+          "steps": [
+            "Since 20²⁰ × 5²⁰ = 100²⁰ = 10⁴⁰, the fraction equals 5²⁰/(10⁴⁰).",
+            "The integer 5²⁰ = 95367431640625 has 14 digits. Moving the decimal point 40 places left puts 40 − 14 = 26 zeros before the first digit, 9."
+          ],
+          "check": "Use the two bounds 10⁻²⁷ and 10⁻²⁶ to check the number of leading zeros."
+        },
+        "zh-Hans": {
+          "title": "把分母化成10的幂，确定首个非零数位",
+          "steps": [
+            "因为 20²⁰ × 5²⁰ = 100²⁰ = 10⁴⁰，所以原分数等于 5²⁰/(10⁴⁰)。",
+            "整数 5²⁰ = 95367431640625 有14位。小数点向左移40位后，第一个数字9前有 40 − 14 = 26 个0。"
+          ],
+          "check": "利用原值在 10⁻²⁷ 和 10⁻²⁶ 之间，再检查一遍前导0的个数。"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "B",
+      "result": "(−1030, −990)",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/13",
+      "versions": {
+        "ko": {
+          "title": "네 번 이동할 때마다 좌표 변화 더하기",
+          "steps": [
+            "동, 북, 서, 남의 순서로 네 번 움직여야 처음과 같은 방향을 바라봐. 처음 동쪽으로 m만큼 가면 서쪽으로 m + 2만큼 돌아오므로 x좌표는 2 줄어.",
+            "마찬가지로 북쪽으로 m + 1, 남쪽으로 m + 3만큼 움직이므로 y좌표도 2 줄어.",
+            "2020번은 네 번씩 505묶음이야. 처음 좌표 (−20, 20)의 두 성분에서 각각 1010을 빼면 (−1030, −990)이야."
+          ],
+          "check": "처음 네 번의 이동을 좌표평면에 그리고 두 성분의 변화를 확인해 봐."
+        },
+        "en": {
+          "title": "Add the displacement for each block of four moves",
+          "steps": [
+            "In four moves the ant travels east, north, west and south, then faces east again. If the first distance is m, the westward distance is m + 2, so x decreases by 2.",
+            "The northward and southward distances are m + 1 and m + 3, so y also decreases by 2.",
+            "The 2020 moves form 505 blocks. Subtract 1010 from each coordinate of (−20, 20) to reach (−1030, −990)."
+          ],
+          "check": "Plot the first four moves and verify the net displacement."
+        },
+        "zh-Hans": {
+          "title": "每四步一组，累计坐标变化",
+          "steps": [
+            "蚂蚁依次向东、北、西、南走四步后，再次面向东。若向东走 m，向西就走 m + 2，因此横坐标减少2。",
+            "向北走 m + 1，向南走 m + 3，所以纵坐标也减少2。",
+            "2020步分成505组。起点 (−20, 20) 的两个坐标都减去1010，得到 (−1030, −990)。"
+          ],
+          "check": "在坐标平面上画出前四步，核对两个坐标的变化。"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "D",
+      "result": "3√3 − π",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/14",
+      "versions": {
+        "ko": {
+          "title": "이웃한 반원의 겹친 넓이를 되돌려 더하기",
+          "steps": [
+            "정육각형을 한 변이 2인 정삼각형 여섯 개로 나누면 넓이는 6√3이야. 반지름이 1인 반원 여섯 개의 넓이 합은 3π야.",
+            "이웃한 반원 둘의 중심과 두 교점이 마름모를 이루어 각 원의 중심에서 두 교점 사이의 각은 60°야. 겹치는 부분은 각 원에서 60° 부채꼴 하나의 넓이에서 삼각형 넓이를 뺀 것을 두 번 더한 값, π/3 − √3/2야.",
+            "이웃하지 않은 반원들은 중심 사이 거리가 2보다 커 서로 겹치지 않아. 이웃한 여섯 쌍의 겹친 부분을 다시 더하면 6√3 − 3π + 6(π/3 − √3/2) = 3√3 − π야."
+          ],
+          "check": "이웃한 두 변의 중점과 공통 꼭짓점으로 이루어진 삼각형의 각을 확인해 봐."
+        },
+        "en": {
+          "title": "Subtract the semicircles and restore the overlaps",
+          "steps": [
+            "Six equilateral triangles of side 2 make the hexagon, so its area is 6√3. The six unit semicircles have a total area of 3π.",
+            "For neighbouring semicircles, their two centres and two intersections form a rhombus. The angle subtended by the common chord at each centre is 60°. Each overlap is two copies of a 60° sector minus its triangle, giving π/3 − √3/2.",
+            "Non-neighbouring centres are more than two units apart, so their semicircles are disjoint. Restoring the six neighbour overlaps gives 6√3 − 3π + 6(π/3 − √3/2) = 3√3 − π."
+          ],
+          "check": "Find the angles in the triangle formed by the midpoints of two adjacent sides and their shared vertex."
+        },
+        "zh-Hans": {
+          "title": "减去半圆面积，再把重复减去的部分加回来",
+          "steps": [
+            "正六边形可分成六个边长为2的等边三角形，面积为 6√3。六个半径为1的半圆面积之和是 3π。",
+            "相邻半圆的两个圆心和两个交点构成菱形，公共弦在每个圆心处所对的角是60°。重叠部分由两个相同的弓形组成，每个是60°扇形减去相应三角形，总面积为 π/3 − √3/2。",
+            "不相邻的两个半圆圆心间距大于2，因此没有重叠。补回六组相邻半圆的重叠面积，得 6√3 − 3π + 6(π/3 − √3/2) = 3√3 − π。"
+          ],
+          "check": "求由相邻两边中点与公共顶点构成的三角形各角的度数。"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "D",
+      "result": "11",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/15",
+      "versions": {
+        "ko": {
+          "title": "지운 순서를 거꾸로 따라 원래 자리 찾기",
+          "steps": [
+            "m번째마다 지우면 원래 목록의 m개짜리 묶음에서 앞의 m − 1개가 남아. 남은 목록의 k번째보다 앞에 완전히 지난 묶음 수는 ⌊(k − 1)/(m − 1)⌋야. 그 수만큼 k에 더하면 지우기 전 순번이 돼.",
+            "5번째, 4번째, 3번째를 지운 역순으로 돌아가면 순번은 차례로 2019 → 2523 → 3363 → 5044, 2020 → 2524 → 3365 → 5047, 2021 → 2526 → 3367 → 5050이야.",
+            "원래 숫자 1, 2, 3, 4, 5가 반복되므로 세 위치의 숫자는 4, 2, 5야. 합은 11이야."
+          ],
+          "check": "매 세 번째를 지웠을 때 남은 목록의 다섯 번째가 원래 몇 번째인지 직접 적어 확인해 봐."
+        },
+        "en": {
+          "title": "Undo the deletions to recover the original positions",
+          "steps": [
+            "Deleting every mth digit keeps the first m − 1 entries in each original block of m. Before the kth survivor there are ⌊(k − 1)/(m − 1)⌋ complete blocks. Add that many positions to k to undo that deletion.",
+            "Undo the deletions in order m = 5, 4, 3. The positions become 2019 → 2523 → 3363 → 5044, 2020 → 2524 → 3365 → 5047, and 2021 → 2526 → 3367 → 5050.",
+            "The original digits 1, 2, 3, 4, 5 repeat, so these positions hold 4, 2 and 5. Their sum is 11."
+          ],
+          "check": "Write out a short example to check the original position of the fifth survivor after deleting every third digit."
+        },
+        "zh-Hans": {
+          "title": "逆推删除过程，找出原来的位置",
+          "steps": [
+            "每第 m 个数位删掉时，原列表每 m 个为一组，留下每组的前 m − 1 个。第 k 个留下的数字之前有 ⌊(k − 1)/(m − 1)⌋ 个完整组。把这个数加到 k 上，就得到删除前的位置。",
+            "按 m 取5、4、3的顺序倒推，三条位置变化是 2019 → 2523 → 3363 → 5044、2020 → 2524 → 3365 → 5047 和 2021 → 2526 → 3367 → 5050。",
+            "原列表按1、2、3、4、5循环，这三个位置的数字是4、2、5，和为11。"
+          ],
+          "check": "写一个短例子，验证每删去第三个数字后，保留下来的第五个数字原来在哪一位。"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "A",
+      "result": "Bela",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/16",
+      "versions": {
+        "ko": {
+          "title": "중점을 먼저 고르고 상대의 선택을 대칭이동하기",
+          "steps": [
+            "벨라가 처음에 중점 n/2를 골라. 이후 젠이 x를 고르면 벨라는 n − x를 골라.",
+            "벨라 차례 전까지 x를 제외한 기존 선택은 중점 대칭을 이루므로, x가 모든 기존 선택과 1보다 멀다면 n − x도 그 점들과 1보다 멀어.",
+            "x는 중점에서 1보다 멀어야 하므로 x와 n − x 사이 거리는 2보다 커. 따라서 벨라는 매번 대칭인 점을 고를 수 있어.",
+            "길이가 한정된 구간에는 서로 1보다 멀리 떨어진 점을 무한히 고를 수 없어. 젠이 먼저 움직일 수 없게 되므로 벨라가 이겨."
+          ],
+          "check": "젠이 n/2 + 2를 골랐을 때 벨라가 고를 점을 수직선에 표시해 봐."
+        },
+        "en": {
+          "title": "Start at the midpoint and reflect each reply",
+          "steps": [
+            "Bela first selects the midpoint n/2. Whenever Jenn chooses x, Bela replies with n − x.",
+            "Before Jenn’s move, all the selected points are symmetric about the midpoint. Thus if x is more than one unit from each existing point, its reflection n − x is also more than one unit from each.",
+            "Since x is more than one unit from the midpoint, it is more than two units from n − x. Bela’s reply is therefore legal.",
+            "A bounded interval cannot contain infinitely many points separated by more than one unit. As Bela always has a reply, Jenn is the first to run out of moves."
+          ],
+          "check": "If Jenn chooses n/2 + 2, mark Bela’s reply on the number line."
+        },
+        "zh-Hans": {
+          "title": "先选中点，再取对手所选点的对称点",
+          "steps": [
+            "贝拉先选择中点 n/2。珍每次选 x，贝拉就选 n − x。",
+            "在珍选择之前，已选点关于中点对称。若 x 与每个已选点的距离都大于1，那么对称点 n − x 与每个已选点的距离也都大于1。",
+            "点 x 与中点的距离必须大于1，所以 x 与 n − x 的距离大于2。贝拉的选择符合规则。",
+            "有限区间不可能容纳无限多个两两相距大于1的点。贝拉总能回应，因此珍会先无点可选，贝拉获胜。"
+          ],
+          "check": "若珍选择 n/2 + 2，在数轴上标出贝拉应选择的点。"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "C",
+      "result": "13",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/17",
+      "versions": {
+        "ko": {
+          "title": "마주 보는 쌍 사이에 남은 사람 수 확인하기",
+          "steps": [
+            "마주 보는 쌍이 하나도 없으면 원을 따라 이웃끼리 짝을 지어야 해. 한 사람의 짝을 왼쪽이나 오른쪽 중에서 고르면 나머지가 정해지므로 두 가지야.",
+            "마주 보는 쌍을 하나 이상 고르면 그 쌍들의 끝점 사이에서 이웃끼리 짝을 지어야 해. 연속한 끝점 사이의 간격은 홀수여야 사이에 짝수 명이 남아. 반원 다섯 자리에서 고른 자리 사이의 간격도 이 조건을 만족해야 해.",
+            "간격의 합이 5이므로 마주 보는 쌍의 수는 홀수야. 하나 고르면 5가지, 세 개 고르면 간격이 1, 1, 3이라 길이 3인 간격의 시작점에 따라 5가지, 다섯 개 고르면 1가지야.",
+            "서로 다른 짝짓기는 2 + 5 + 5 + 1 = 13가지야."
+          ],
+          "check": "마주 보는 쌍을 세 개 사용한 예에서 양쪽 반원의 남은 사람들을 짝지어 봐."
+        },
+        "en": {
+          "title": "Check the gaps between the endpoints of opposite pairs",
+          "steps": [
+            "If no one pairs across the circle, use neighbours only. One person can pair to the left or right, and that fixes all the remaining pairs, giving two choices.",
+            "Otherwise mark the endpoints of the opposite pairs. Every gap between consecutive endpoints must have an even number of unmarked people, so its length in positions is odd. On the five positions of a half-circle these gaps repeat.",
+            "Their lengths sum to 5, so there are an odd number of opposite pairs. One pair gives 5 choices, three pairs give gap lengths 1, 1, 3 and hence 5 possible starts of the gap of length 3, and five pairs give 1 choice.",
+            "The total is 2 + 5 + 5 + 1 = 13 pairings."
+          ],
+          "check": "Try three opposite pairs and pair off the remaining neighbours in both halves."
+        },
+        "zh-Hans": {
+          "title": "检查相对配对的端点之间留下多少人",
+          "steps": [
+            "若没有人和正对面的人配对，只能和邻居配对。任取一人，他可以和左邻或右邻配对，一旦确定，其他配对随之确定，得到两种方法。",
+            "若选了相对的配对，就标出这些配对的两端。相邻端点之间必须留下偶数个人，所以从一个端点到下一个端点的步数是奇数。这些间隔每半圈五个位置重复一次。",
+            "半圈的间隔长度和是5，所以相对配对的数量是奇数。选一对有5种，选三对的间隔为1、1、3，长为3的间隔起点有5种，选五对有1种。",
+            "因此共有 2 + 5 + 5 + 1 = 13 种配对。"
+          ],
+          "check": "试选三对相对的人，再把左右两个半圈剩下的邻居配成对。"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "B",
+      "result": "1/5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/18",
+      "versions": {
+        "ko": {
+          "title": "빨간 공과 파란 공이 두 번씩 나오는 순서 세기",
+          "steps": [
+            "처음에 두 색이 한 개씩 있으므로 마지막에 각각 세 개가 되려면 두 색을 각각 두 번씩 뽑아야 해.",
+            "어떤 순서든 빨간 공을 두 번 뽑을 때 분자에 들어가는 개수는 1, 2이고 파란 공도 같아. 분모는 차례로 2, 3, 4, 5이므로 각 순서의 확률은 (1 × 2 × 1 × 2)/(2 × 3 × 4 × 5) = 1/30이야.",
+            "네 번 중 빨간 공을 뽑을 두 번을 고르는 방법이 여섯 가지이므로 확률은 6 × 1/30 = 1/5야."
+          ],
+          "check": "빨강·빨강·파랑·파랑과 빨강·파랑·빨강·파랑의 확률을 각각 곱해 비교해 봐."
+        },
+        "en": {
+          "title": "Count orders with two draws of each colour",
+          "steps": [
+            "There is initially one ball of each colour, so ending with three of each requires drawing each colour twice.",
+            "In any such order the red draws contribute numerators 1 and 2, as do the blue draws. The denominators are 2, 3, 4 and 5. Each order therefore has probability (1 × 2 × 1 × 2)/(2 × 3 × 4 × 5) = 1/30.",
+            "Choose two of the four positions for red in six ways. The probability is 6 × 1/30 = 1/5."
+          ],
+          "check": "Compare the products for red-red-blue-blue and red-blue-red-blue."
+        },
+        "zh-Hans": {
+          "title": "数出两种颜色各抽到两次的顺序",
+          "steps": [
+            "开始时两种颜色各有一颗，因此最后要各有三颗，就要把两种颜色各抽到两次。",
+            "无论顺序如何，抽到红球的两次，概率的分子分别是1、2。抽到蓝球也一样。分母依次为2、3、4、5，所以每一种顺序的概率为 (1 × 2 × 1 × 2)/(2 × 3 × 4 × 5) = 1/30。",
+            "在四次抽取中选择两次抽到红球有六种选法，因此所求概率是 6 × 1/30 = 1/5。"
+          ],
+          "check": "分别相乘，比较红红蓝蓝与红蓝红蓝的概率。"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "A",
+      "result": "2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/19",
+      "versions": {
+        "ko": {
+          "title": "카드 열 장을 고르는 조합 계산하기",
+          "steps": [
+            "52장에서 열 장을 고르는 수는 앞에서 아홉 장을 먼저 고른 뒤 한 장을 더하는 방법을 열 번씩 센 것과 같아.",
+            "k장까지 고른 경우의 수를 Cₖ라 두면 C₀ = 1, Cₖ = Cₖ₋₁ × (53 − k) ÷ k야. 앞의 k − 1장에 남은 카드를 하나 더한 뒤, 마지막에 무엇을 더했는지에 따른 k번의 중복을 나눈 식이야.",
+            "이 식으로 계산하면 C₈ = 752538150, C₉ = 3679075400, C₁₀ = 15820024220이야. 따라서 A = 2야."
+          ],
+          "check": "C₁₀을 구할 때 곱하는 43과 나누는 10이 어디에서 나오는지 설명해 봐."
+        },
+        "en": {
+          "title": "Calculate the number of unordered ten-card hands",
+          "steps": [
+            "A ten-card hand can be produced by choosing nine cards, then adding one, in ten ways according to which card is added last.",
+            "Write Cₖ for the number of k-card hands. Starting from C₀ = 1, use Cₖ = Cₖ₋₁ × (53 − k) ÷ k. The numerator adds one unused card and division by k removes the choices of the last card.",
+            "The results are C₈ = 752538150, C₉ = 3679075400 and C₁₀ = 15820024220. The repeated digit is A = 2."
+          ],
+          "check": "Explain the factors 43 and 10 in the final recurrence step."
+        },
+        "zh-Hans": {
+          "title": "计算从52张牌中选10张的组合数",
+          "steps": [
+            "先选九张再添一张，可以得到同一手十张牌十次，因为十张中的任一张都可以最后添入。",
+            "设选 k 张的组合数为 Cₖ。由 C₀ = 1 开始，使用 Cₖ = Cₖ₋₁ × (53 − k) ÷ k。先添一张未选的牌，再除以重复计数的次数 k。",
+            "逐步算得 C₈ = 752538150、C₉ = 3679075400、C₁₀ = 15820024220。因此 A = 2。"
+          ],
+          "check": "解释最后一步为什么乘43再除以10。"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "B",
+      "result": "19",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/20",
+      "versions": {
+        "ko": {
+          "title": "상자에 덧붙는 부분을 면·모서리·꼭짓점으로 나누기",
+          "steps": [
+            "상자 안의 부피는 d = 1 × 3 × 4 = 12야. 상자의 각 면 바깥에 붙는 두께 r의 직육면체들은 겉넓이 2(3 + 4 + 12) = 38에 r을 곱한 부피를 가져서 c = 38이야.",
+            "모서리마다 단면이 반지름 r인 사분원인 기둥이 붙어. 모서리 길이의 합은 4(1 + 3 + 4) = 32이므로 b = (π/4) × 32 = 8π야.",
+            "꼭짓점에 붙는 부분은 반지름 r인 구의 1/8씩이고, 여덟 부분의 합은 구 하나야. 따라서 a = 4π/3이야.",
+            "계수들을 넣으면 bc ÷ ad = (8π × 38)/(4π × 4) = 19야."
+          ],
+          "check": "면에서 나온 부분과 모서리에서 나온 부분의 경계를 상자 그림에 표시해 봐."
+        },
+        "en": {
+          "title": "Split the added volume by faces, edges and vertices",
+          "steps": [
+            "The box has volume d = 1 × 3 × 4 = 12. The face slabs have thickness r and total base area 2(3 + 4 + 12) = 38. Thus c = 38.",
+            "Each edge contributes a quarter cylinder of radius r. The total edge length is 4(1 + 3 + 4) = 32, so b = (π/4) × 32 = 8π.",
+            "The eight corners contribute eight eighth-spheres of radius r, making one sphere. Thus a = 4π/3.",
+            "Substituting gives bc ÷ ad = (8π × 38)/(4π × 4) = 19."
+          ],
+          "check": "On a sketch, mark the boundary between a face slab and an edge quarter cylinder."
+        },
+        "zh-Hans": {
+          "title": "按面、棱和顶点分解长方体外增加的体积",
+          "steps": [
+            "长方体体积为 d = 1 × 3 × 4 = 12。每个面外接一层厚度为 r 的长方体，底面积总和是 2(3 + 4 + 12) = 38，因此 c = 38。",
+            "每条棱外接一个四分之一圆柱，半径为 r。棱长总和为 4(1 + 3 + 4) = 32，所以 b = (π/4) × 32 = 8π。",
+            "每个顶点外有半径为 r 的八分之一球体，八部分合成一个完整的球。因此 a = 4π/3。",
+            "代入得 bc ÷ ad = (8π × 38)/(4π × 4) = 19。"
+          ],
+          "check": "用图标出平面外的长方体和棱外的四分之一圆柱的分界。"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "B",
+      "result": "8 − 4√2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/21",
+      "versions": {
+        "ko": {
+          "title": "직각이등변삼각형 두 개의 넓이 차 이용하기",
+          "steps": [
+            "넓이가 1인 네 부분으로 나뉘므로 정사각형의 넓이는 4, 한 변은 2야. 직각이등변삼각형 AEH의 넓이가 1이므로 AE = AH = √2야.",
+            "EH를 연장하여 직선 BC와 만나는 점을 X라고 하자. 삼각형 XBE는 직각이등변삼각형이므로 XB = BE = 2 − √2야.",
+            "FI는 EH와 수직이므로 삼각형 XFI도 직각이등변삼각형이고, 넓이는 FI² ÷ 2야. 여기서 삼각형 XBE의 넓이를 빼면 사각형 BFIE의 넓이 1이 돼.",
+            "따라서 FI² = 2 + (2 − √2)² = 8 − 4√2야."
+          ],
+          "check": "그림에서 X가 B의 어느 쪽에 있어야 하는지, 두 삼각형이 어떻게 포개지는지 표시해 봐."
+        },
+        "en": {
+          "title": "Subtract two isosceles right triangle areas",
+          "steps": [
+            "The square is partitioned into four unit-area pieces, so its side is 2. Right isosceles triangle AEH has area 1, making AE = AH = √2.",
+            "Extend EH to meet line BC at X. Triangle XBE is right isosceles, so XB = BE = 2 − √2.",
+            "Since FI is perpendicular to EH, triangle XFI is also right isosceles and has area FI² ÷ 2. Subtracting triangle XBE leaves quadrilateral BFIE, of area 1.",
+            "Therefore FI² = 2 + (2 − √2)² = 8 − 4√2."
+          ],
+          "check": "Locate X relative to B and show how the two triangles overlap."
+        },
+        "zh-Hans": {
+          "title": "用两个等腰直角三角形的面积差",
+          "steps": [
+            "正方形被分成四块面积为1的区域，所以边长是2。等腰直角三角形 AEH 的面积是1，因此 AE = AH = √2。",
+            "延长 EH，与直线 BC 交于 X。三角形 XBE 是等腰直角三角形，所以 XB = BE = 2 − √2。",
+            "因为 FI 垂直于 EH，三角形 XFI 也是等腰直角三角形，面积是 FI² ÷ 2。减去三角形 XBE，就剩面积为1的四边形 BFIE。",
+            "所以 FI² = 2 + (2 − √2)² = 8 − 4√2。"
+          ],
+          "check": "在图上标出 X 在 B 的哪一侧，以及两个三角形怎样重叠。"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "D",
+      "result": "201",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/22",
+      "versions": {
+        "ko": {
+          "title": "합차 공식을 이용해 나누어떨어지는 식 만들기",
+          "steps": [
+            "나누는 수는 (2¹⁰¹ + 1) + 2⁵¹이야. 짝이 되는 식 (2¹⁰¹ + 1) − 2⁵¹을 곱하자.",
+            "두 식의 곱은 (2¹⁰¹ + 1)² − (2⁵¹)² = 2²⁰² + 2¹⁰² + 1 − 2¹⁰² = 2²⁰² + 1이야.",
+            "따라서 2²⁰² + 202에서 나누어떨어지는 부분을 빼면 201이 남아. 이 값이 나누는 수보다 작으므로 나머지는 201이야."
+          ],
+          "check": "차례로 두 식을 전개하고 2¹⁰² 항이 소거되는 이유를 확인해 봐."
+        },
+        "en": {
+          "title": "Form a multiple of the divisor using a difference of squares",
+          "steps": [
+            "Write the divisor as (2¹⁰¹ + 1) + 2⁵¹ and multiply it by (2¹⁰¹ + 1) − 2⁵¹.",
+            "The product is (2¹⁰¹ + 1)² − (2⁵¹)² = 2²⁰² + 2¹⁰² + 1 − 2¹⁰² = 2²⁰² + 1.",
+            "This product is a multiple of the divisor and lies 201 below 2²⁰² + 202. Since 201 is less than the divisor, the remainder is 201."
+          ],
+          "check": "Expand the two squares and verify why the powers 2¹⁰² cancel."
+        },
+        "zh-Hans": {
+          "title": "用平方差公式构造除数的倍数",
+          "steps": [
+            "把除数写成 (2¹⁰¹ + 1) + 2⁵¹，再与 (2¹⁰¹ + 1) − 2⁵¹ 相乘。",
+            "积为 (2¹⁰¹ + 1)² − (2⁵¹)² = 2²⁰² + 2¹⁰² + 1 − 2¹⁰² = 2²⁰² + 1。",
+            "这个积是除数的倍数，比 2²⁰² + 202 小201。因为201小于除数，所以余数是201。"
+          ],
+          "check": "展开两个平方，核对为什么 2¹⁰² 两项相消。"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "C",
+      "result": "2³⁸",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/23",
+      "versions": {
+        "ko": {
+          "title": "변환을 두 번씩 묶어 마지막 두 번의 역할 정하기",
+          "steps": [
+            "한 번의 변환은 좌표를 맞바꾸거나 그대로 두면서 한 성분의 부호를 바꿔. 두 번 합성하면 두 성분을 모두 그대로 두거나 두 부호를 모두 바꾸고, 좌표 교환 여부만 따로 정해져.",
+            "따라서 두 번의 결과는 (x, y), (−x, −y), (y, x), (−y, −x)의 네 종류야. 첫 변환을 고정하면 서로 다른 네 두 번째 변환이 서로 다른 결과를 주므로 각 결과를 만드는 두 번의 순서는 네 가지야.",
+            "처음 18번을 자유롭게 정하면 같은 네 종류 중 하나가 나와. 마지막 두 번의 합성은 그 변환을 되돌리는 한 종류여야 하므로 이를 만드는 순서는 네 가지야.",
+            "따라서 4¹⁸ × 4 = 4¹⁹ = 2³⁸가지야."
+          ],
+          "check": "처음 두 변환이 L, H인 경우, 어떤 합성이 이를 되돌리는지 좌표로 확인해 봐."
+        },
+        "en": {
+          "title": "Group the transformations into pairs and count the last pair",
+          "steps": [
+            "Each allowed move swaps or keeps the coordinate positions and changes exactly one sign. A pair of moves therefore changes either neither sign or both signs, with or without swapping coordinates.",
+            "The four pair outputs are (x, y), (−x, −y), (y, x) and (−y, −x). Once the first move is fixed, the four second moves give distinct outputs. Each pair output is realised by four ordered pairs.",
+            "Choose the first 18 moves freely. The resulting map still has one of the four forms above. To restore the labels, the last pair must give the inverse of that map, and four ordered pairs do so.",
+            "The number of sequences is 4¹⁸ × 4 = 4¹⁹ = 2³⁸."
+          ],
+          "check": "Find the inverse of the pair L followed by H using coordinates."
+        },
+        "zh-Hans": {
+          "title": "两次变换一组，确定最后一组的作用",
+          "steps": [
+            "每种变换都恰好改变一个坐标的符号，并且可能交换两个坐标的位置。两次合成后，两个符号都不变或都改变，坐标可能交换也可能不交换。",
+            "所以两个变换的结果只有 (x, y)、(−x, −y)、(y, x)、(−y, −x) 四类。固定第一个变换，四种第二个变换给出不同的结果。每种结果对应四个有序的变换对。",
+            "前18次可以任意选，其合成仍是上述四类之一。最后一组必须给出其逆变换，共有四种有序的选法。",
+            "所以序列总数为 4¹⁸ × 4 = 4¹⁹ = 2³⁸。"
+          ],
+          "check": "用坐标求先做 L 再做 H 的逆变换。"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "C",
+      "result": "6",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/24",
+      "versions": {
+        "ko": {
+          "title": "제곱근의 정수 부분을 놓고 두 부등식 풀기",
+          "steps": [
+            "k = ⌊√n⌋이라 두면 n = 70k − 1000이고, k² ≤ n < (k + 1)²이어야 해.",
+            "첫 부등식은 k² ≤ 70k − 1000이므로 (k − 35)² ≤ 225, 즉 20 ≤ k ≤ 50이야.",
+            "둘째 부등식은 70k − 1000 < (k + 1)²이므로 (k − 34)² > 155야. 12² < 155 < 13²이어서 정수 k는 k ≤ 21 또는 k ≥ 47이야.",
+            "두 조건을 함께 만족하는 값은 20, 21, 47, 48, 49, 50이야. 서로 다른 양의 n이 하나씩 대응하므로 해는 여섯 개야."
+          ],
+          "check": "k = 21과 k = 22를 원래 조건에 각각 넣어 경계를 확인해 봐."
+        },
+        "en": {
+          "title": "Convert the integer part of the square root to two inequalities",
+          "steps": [
+            "Let k = ⌊√n⌋. Then n = 70k − 1000 and the floor condition requires k² ≤ n < (k + 1)².",
+            "The lower bound k² ≤ 70k − 1000 becomes (k − 35)² ≤ 225, so 20 ≤ k ≤ 50.",
+            "The upper bound 70k − 1000 < (k + 1)² becomes (k − 34)² > 155. Because 12² < 155 < 13², any integer solution has k ≤ 21 or k ≥ 47.",
+            "Satisfying both gives 20, 21, 47, 48, 49 and 50. Each produces a distinct positive n, so there are six solutions."
+          ],
+          "check": "Substitute k = 21 and k = 22 and check the boundary directly."
+        },
+        "zh-Hans": {
+          "title": "把平方根的整数部分化为两个不等式",
+          "steps": [
+            "令 k = ⌊√n⌋，则 n = 70k − 1000，且必须满足 k² ≤ n < (k + 1)²。",
+            "下界 k² ≤ 70k − 1000 等价于 (k − 35)² ≤ 225，所以 20 ≤ k ≤ 50。",
+            "上界 70k − 1000 < (k + 1)² 等价于 (k − 34)² > 155。因为 12² < 155 < 13²，整数 k 满足 k ≤ 21 或 k ≥ 47。",
+            "同时满足两个条件的 k 有20、21、47、48、49、50，各对应一个不同的正整数 n，共六个解。"
+          ],
+          "check": "分别代入 k = 21 和 k = 22，检查这个边界。"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "A",
+      "result": "112",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2020B/problem/25",
+      "versions": {
+        "ko": {
+          "title": "3이 들어가는 위치와 2의 지수 배분 세기",
+          "steps": [
+            "96 = 3 × 2⁵이므로 소인수 3은 인수 하나에만 들어가. 인수가 k개라면 그 인수의 위치가 k가지야.",
+            "나머지 k − 1개는 1보다 커야 하므로 모두 2를 하나 이상 받아야 해. 먼저 하나씩 주고 남은 6 − k개의 2를 k곳에 나눠 줘. 여기서는 어떤 곳에 0개를 주어도 돼.",
+            "별 6 − k개와 칸막이 k − 1개를 배열하면 다섯 자리에서 칸막이 자리를 고르는 것과 같아. 따라서 k별 경우의 수는 k × C(5, k − 1)이야.",
+            "k = 1부터 6까지 더하면 1 + 10 + 30 + 40 + 25 + 6 = 112야."
+          ],
+          "check": "인수 여섯 개인 경우에는 왜 3의 위치만 골라 주면 되는지 설명해 봐."
+        },
+        "en": {
+          "title": "Choose the factor containing 3, then distribute the powers of 2",
+          "steps": [
+            "Since 96 = 3 × 2⁵, exactly one factor contains the prime 3. For k factors, choose its position in k ways.",
+            "Every other factor needs at least one 2 to exceed 1. Give each of those k − 1 factors one 2, then distribute the remaining 6 − k copies of 2 across all k positions, allowing zero in any position.",
+            "Represent this distribution by 6 − k stars and k − 1 bars. There are five symbols, so choose the bar positions in C(5, k − 1) ways. The count is k × C(5, k − 1).",
+            "Adding over k = 1 through 6 gives 1 + 10 + 30 + 40 + 25 + 6 = 112."
+          ],
+          "check": "Explain why the only choice when k = 6 is the position of the factor containing 3."
+        },
+        "zh-Hans": {
+          "title": "先选含3的因数的位置，再分配因数2",
+          "steps": [
+            "因为 96 = 3 × 2⁵，恰有一个因数含质因数3。若乘积中有 k 个因数，这个因数的位置有 k 种选法。",
+            "其他 k − 1 个因数必须大于1，因此各自先分到一个2。把剩下的 6 − k 个2分给全部 k 个位置，每处可以分到0个。",
+            "用 6 − k 个星号和 k − 1 个隔板表示分配。共有五个符号，从中选隔板的位置有 C(5, k − 1) 种，所以计数是 k × C(5, k − 1)。",
+            "把 k 从1到6的情况相加，得到 1 + 10 + 30 + 40 + 25 + 6 = 112。"
+          ],
+          "check": "说明 k = 6 时为什么只需要选择含3的因数的位置。"
+        }
+      }
+    }
+  ]
+}

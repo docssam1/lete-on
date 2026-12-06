@@ -43,6 +43,39 @@ class NoticeMonitorTests(unittest.TestCase):
         self.assertEqual(monitor.category_for('중등 입학시험 성적분포',''), None)
         self.assertEqual(monitor.category_for('학부모 설명회 안내',''), 'seminar')
 
+    def test_event_dates_use_test_day_not_booking_or_start_day(self):
+        text = ("응시예약일 변경공지 합니다. 기존 12/14~16 => 변경 "
+                "12/11~13 ■ 개강일: 27년 1/4 (월금반) * 입학테스트: 26. 12/23(수) 오후 4:00 ~ 6:40")
+        published = dt.date(2026, 11, 27)
+        self.assertEqual(monitor.event_dates(text, published, 'test'), ['2026-12-23'])
+        self.assertEqual(monitor.event_dates('시험일: 1/23(토) 16시', published, 'test'), ['2027-01-23'])
+        self.assertEqual(monitor.event_dates('시험일: 1/23 16시', published, 'test'), [])
+        self.assertEqual(monitor.event_dates('시험일: 1/23(금) 16시', published, 'test'), [])
+        self.assertEqual(monitor.event_dates('시험일: 12/23(수) ~ 12/25(금)', published, 'test'), [])
+        self.assertEqual(monitor.event_dates('시험 일정 변경 공지 * 시험일: 12/23(수) 16시', published, 'test'), [])
+        self.assertEqual(monitor.event_dates('시험일: 12/2(수) 14시 12/5(토) 15시', published, 'test'),
+                         ['2026-12-02','2026-12-05'])
+
+    def test_grades_are_limited_to_explicit_applicant_fields(self):
+        self.assertEqual(monitor.applicant_grades('현 초6 입반', '시험 범위: 중1~3'), ['초6'])
+        self.assertEqual(monitor.applicant_grades('', '■ 응시대상: 초등 4~6학년'), ['초4','초5','초6'])
+        self.assertEqual(monitor.applicant_grades('', '대상 학년: 예비 중1'), [])
+        self.assertEqual(monitor.applicant_grades('', '시험 범위: 초3'), [])
+
+    def test_past_dates_are_retained_for_calendar_and_replaced_by_same_post(self):
+        config = {**CONFIG, 'sources': [SOURCES['wm-blog']]}
+        sample = {'id':'notice','sourceId':'wm-blog','academy':'WM','branch':'대치','category':'test',
+                  'revision':'first','eventDates':['2026-10-28'],'eventDate':'2026-10-28',
+                  'publishedAt':'2026-10-12'}
+        result = monitor.build(config, {}, TODAY, lambda _: [sample])
+        self.assertFalse(result['items'])
+        self.assertEqual(result['calendarItems'], [sample])
+        carried = monitor.build(config, result, TODAY, lambda _: [])
+        self.assertEqual(carried['calendarItems'], [sample])
+        cancelled = dict(sample, revision='cancelled', eventDates=[], eventDate=None)
+        result = monitor.build(config, carried, TODAY, lambda _: [cancelled])
+        self.assertFalse(result['calendarItems'])
+
     def test_partial_outage_preserves_only_allowed_previous_items(self):
         config={**CONFIG,'sources':[SOURCES['sh-blog'],SOURCES['dp-blog']]}
         previous={'items':[{'id':'old','sourceId':'sh-blog','academy':'SH','branch':'대치','publishedAt':'2026-10-30'},

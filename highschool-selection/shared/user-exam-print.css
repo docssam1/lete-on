@@ -11,8 +11,9 @@
 .exam-sheet__header p { margin: 3px 0 0; color: #615b6c; font-size: clamp(7px, 1vw, 10px); }
 .exam-sheet__student { display: grid; grid-template-columns: repeat(2, minmax(52px, 1fr)); gap: 8px; min-width: 32%; color: #57515f; font-size: clamp(7px, 1vw, 10px); }
 .exam-sheet__student span { padding-bottom: 4px; border-bottom: 1px solid #6b6470; }
-.exam-sheet__grid { --exam-columns: 2; --exam-rows: 2; --exam-font-scale: 1; display: grid; grid-template-columns: repeat(var(--exam-columns), minmax(0, 1fr)); grid-template-rows: repeat(var(--exam-rows), minmax(0, 1fr)); grid-auto-flow: column; flex: 1 1 auto; min-height: 0; margin-top: 1.2%; border-top: 1px solid #cbc6d0; border-left: 1px solid #cbc6d0; }
-.exam-question { box-sizing: border-box; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 2.5%; overflow: hidden; border-right: 1px solid #cbc6d0; border-bottom: 1px solid #cbc6d0; }
+.exam-sheet__grid { --exam-columns: 2; --exam-rows: 2; --exam-font-scale: 1; display: grid; grid-template-columns: repeat(var(--exam-columns), minmax(0, 1fr)); grid-template-rows: repeat(var(--exam-rows), minmax(0, 1fr)); grid-auto-flow: column; flex: 1 1 auto; min-height: 0; margin-top: 1.2%; column-gap: 8mm; row-gap: 10mm; }
+.exam-sheet__grid[data-columns="2"] { background: linear-gradient(to right, transparent calc(50% - .25px), #d8d4dc calc(50% - .25px) calc(50% + .25px), transparent calc(50% + .25px)); }
+.exam-question { box-sizing: border-box; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 2.5% 1.5%; overflow: hidden; }
 .exam-question__head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex: 0 0 auto; color: #25154f; font-size: calc(clamp(9px, 1.2vw, 13px) * var(--exam-font-scale)); font-weight: 900; }
 .exam-question__score { color: #716a78; font-size: .75em; font-weight: 600; }
 .exam-question__body { display: flex; align-items: flex-start; justify-content: center; flex: 1 1 auto; min-height: 0; padding: 2% 0; }

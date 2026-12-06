@@ -4,6 +4,10 @@ global.window = {};
 const polygonInventory = require("./source-inventory/4-2-unit-6-polygon.json");
 require("./curriculum.js");
 require("./generators.js");
+// 2026-11-22 공개 목록(#1491, 장부 대조·독립 검산 통과)에 오른 유형은 앱에서 잠금이 풀린다.
+// 그 유형의 정답은 source-<묶음>-original-audit.py가 검산하므로 이 감사의 잠금 검사에서 뺀다.
+require("./source-lower-release-20261122-registry.js");
+const laterReleased = new Set(Object.keys(window.HSE_LOWER_RELEASE_20261122 || {}));
 
 const api = window.HSE_GENERATORS;
 const semester = window.HSE_CURRICULUM.semesters.find(item => item.id === "4-2");
@@ -65,7 +69,8 @@ function auditReady(type, expectedAnswer, sourceAttribute, seedLimit) {
     for (let seed = 1; seed <= seedLimit; seed += 1) {
       let generated;
       try {
-        generated = api.generate(type, 0, difficulty, seed, type.variant);
+        // 2026-12-02: 고정 3문항 유형은 넘겨준 variant로 문항을 고르므로 원문(pool 0) 계약은 0을 넘겨 확인한다(pool 1·2는 auditPolygonPools).
+        generated = api.generate(type, 0, difficulty, seed, type.generationMode === "fixed-verified-pool" ? 0 : type.variant);
         generatedCount += 1;
       } catch (error) {
         fail(`${type.id} / 난이도 ${difficulty} / 시드 ${seed}: ${error.message}`);
@@ -83,9 +88,42 @@ function auditReady(type, expectedAnswer, sourceAttribute, seedLimit) {
   }
 }
 
-function auditRegularPolygonAngleMetadata(type, output, label) {
+// 2026-12-02: 늘 같은 문제를 내던 다각형 10유형은 고정 3문항이 되었다. pool 1·2의 답은 scratchpad var-v42/verify.py의
+// 독립 계산(완전 탐색·좌표 계산)값이고, 정팔각형 Mission 1(변형 5)의 pool 1·2 그림 계약은 각각 112.5°·67.5°다.
+const expectedPolygonPoolAnswers = new Map([
+  ["polygonDiagonals:4", ["정7각형, 정9각형", "정13각형, 정15각형"]],
+  ["polygonDiagonals:5", ["18", "15"]],
+  ["polygonDiagonals:6", ["54", "35"]],
+  ["polygonDiagonals:8", ["96", "108"]],
+  ["polygonDiagonals:9", ["정11각형, 정14각형", "정9각형, 정13각형"]],
+  ["regularPolygonApplication:5", ["112.5", "67.5"]],
+  ["tessellationCover:4", ["4", "3"]],
+  ["tessellationCover:8", ["18", "20"]],
+  ["tessellationCover:9", ["24", "8"]],
+  ["tessellationCover:10", ["13", "7"]]
+]);
+const regularPolygonPoolAngleContracts = new Map([
+  ["5:1", { angle: "112.5", adjacentAngle: "67.5", angleRays: "V6-X,V2-X", markedVertex: true, intersectionSegments: "V6-V0;V7-V2" }],
+  ["5:2", { angle: "67.5", adjacentAngle: "112.5", angleRays: "V5-X,V7-X", markedVertex: true, intersectionSegments: "V5-V0;V7-V1" }]
+]);
+function auditPolygonPools(type) {
+  const answers = expectedPolygonPoolAnswers.get(`${type.generatorKey}:${type.variant}`);
+  if (!answers || type.verifiedVariantCount !== 3) { fail(`${type.id}: 고정 3문항 표시와 독립 계산값이 맞지 않습니다.`); return; }
+  for (const pool of [1, 2]) for (const difficulty of [-1, 0, 1]) for (let seed = 1; seed <= 40; seed += 1) {
+    let generated;
+    try { generated = api.generate(type, 0, difficulty, seed, pool); generatedCount += 1; }
+    catch (error) { fail(`${type.id} / pool ${pool} / 난이도 ${difficulty} / 시드 ${seed}: ${error.message}`); continue; }
+    auditCommonOutput(type, generated, seed);
+    if (generated.generationMode !== "fixed-verified-pool" || generated.verifiedPoolIndex !== pool || generated.verifiedVariantCount !== 3) fail(`${type.id} / pool ${pool}: 고정 3문항 표시가 다릅니다.`);
+    if (String(generated.answer) !== answers[pool - 1]) fail(`${type.id} / pool ${pool}: 정답 ${JSON.stringify(generated.answer)}가 독립 계산값 ${answers[pool - 1]}과 다릅니다.`);
+    if (!generated.prompt.includes(`data-source42-polygon-item="${type.sourceItemId}"`)) fail(`${type.id} / pool ${pool}: 원문 문항 ID 표식이 없습니다.`);
+    auditRegularPolygonAngleMetadata(type, generated.prompt, `${type.id} / pool ${pool}`, regularPolygonPoolAngleContracts.get(`${type.variant}:${pool}`));
+  }
+}
+
+function auditRegularPolygonAngleMetadata(type, output, label, poolContract) {
   if (type.generatorKey !== "regularPolygonApplication") return;
-  const contract = regularPolygonAngleContracts.get(type.variant);
+  const contract = poolContract || regularPolygonAngleContracts.get(type.variant);
   if (!contract) return;
   const values = name => [...output.matchAll(new RegExp(`\\b${name}\\s*=\\s*["']([^"']+)["']`, "g"))].map(match => match[1]);
   const compact = value => String(value).replace(/[\s,\/]/g, "");
@@ -130,6 +168,7 @@ function auditLineGraphUnit() {
   for (const type of types) {
     if (!type.sourceVerified || !type.sourceEvidence.includes(type.label)) fail(`${type.id}: 유형별 원본 근거가 없습니다.`);
     if (![-1, 0, 1].includes(type.difficultyBand)) fail(`${type.id}: 심화 난이도 층이 없습니다.`);
+    if (laterReleased.has(type.id)) continue;
     if (type.reviewLocked) {
       auditLocked(type);
       continue;
@@ -223,12 +262,15 @@ function auditPolygonInventoryContract() {
   for (const type of types) {
     const answerMap = expectedPolygonAnswers.get(type.generatorKey);
     const expectedAnswer = answerMap?.get(type.variant);
-    if (type.reviewLocked) {
+    if (laterReleased.has(type.id)) {
+      // 공개 목록으로 열린 유형: 원문 묶음 감사가 검산한다.
+    } else if (type.reviewLocked) {
       auditLocked(type);
     } else if (!answerMap || !answerMap.has(type.variant)) {
       fail(`${type.id}: 공개 유형의 원문 정답 계약이 없습니다.`);
     } else {
       auditReady(type, expectedAnswer, "polygon-item", 200);
+      if (type.generationMode === "fixed-verified-pool") auditPolygonPools(type);
     }
   }
 }

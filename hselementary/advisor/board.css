@@ -1,0 +1,40 @@
+@import url("./handwriting.css");
+
+#questionPrompt { position: relative; }
+.ad-question-marks { position: absolute; inset: 0 auto auto 0; overflow: visible; pointer-events: none; z-index: 2; }
+.ad-mark-underline { fill: none; stroke: #a85f48; stroke-width: 2.25; stroke-linecap: round; opacity: .88; }
+.ad-mark-ring { fill: none; stroke: #416448; stroke-width: 2.1; stroke-linecap: round; opacity: .88; transform: rotate(-4deg); transform-origin: center; }
+
+.ad-board { position: relative; z-index: 1; width: 100%; color: #35483b; }
+.ad-board-paper { position: relative; min-height: 150px; padding: 10px 8px 7px; overflow: hidden; border: 1px solid rgba(91,111,87,.12); background: rgba(255,254,248,.38); }
+.ad-board-ink { display: block; width: 100%; max-width: 100%; overflow: visible; }
+.ad-board-ink .ad-pen-stroke { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ad-pen-write .44s ease-out forwards; }
+.ad-board-ink .ad-hand-text { font-family: "Gaegu", "Comic Sans MS", cursive; opacity: 0; animation: ad-text-reveal .22s ease-out forwards; }
+.ad-board-caption { position: absolute; right: 10px; bottom: 5px; margin: 0; color: #83897d; font: 14px/1.2 "Gaegu", "Comic Sans MS", cursive; }
+.ad-board-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; }
+.ad-board-count { flex: 1; text-align: center; color: #7d8479; font-size: 11px; font-variant-numeric: tabular-nums; }
+.ad-board-button { min-height: 36px; padding: 7px 11px; border: 1px solid #c9cec2; border-radius: 3px; background: #fffdf6; color: #46604a; font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.2; cursor: pointer; }
+.ad-board-button:hover:not(:disabled) { border-color: #758b70; background: #f0f3eb; }
+.ad-board-button:disabled { opacity: .42; cursor: default; }
+.ad-board-button:focus-visible { outline: 2px solid #a85f48; outline-offset: 2px; }
+.ad-board.is-answer .ad-board-caption { color: #a85f48; }
+@keyframes ad-pen-write { 99% { stroke-dashoffset: 0; } to { stroke-dashoffset: 0; stroke-dasharray: none; } }
+@keyframes ad-text-reveal { to { opacity: 1; } }
+
+@media (max-width: 420px) {
+  .ad-board-paper { min-height: 132px; padding: 7px 5px; }
+  .ad-board-button { min-height: 38px; padding-inline: 9px; font-size: 12px; }
+  .ad-board-caption { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad-board-ink .ad-pen-stroke, .ad-board-ink .ad-hand-text { animation-duration: .01ms !important; animation-delay: 0ms !important; }
+}
+
+.ad-board .ad-board-button {min-height:44px;font:700 14px system-ui}
+.ad-board .ad-board-count {font:600 13px system-ui}
+.ad-board .ad-board-next {background:#2f6b4a;color:white}
+#boardSurface {min-height:0;flex:none;padding:10px}
+.board-card:has(.ad-board) {min-height:0}
+#boardStatus {max-width:100%;font-size:12px}
+#questionPrompt {word-break:keep-all}
+#answerInput {font-size:16px;min-width:0}

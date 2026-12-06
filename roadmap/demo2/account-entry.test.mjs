@@ -6,10 +6,11 @@ const read=n=>readFileSync(new URL(n,import.meta.url),'utf8');
 const tick=()=>new Promise(r=>setImmediate(r));
 async function setup(member=null,options={}){
  const nodes=new Map(),listeners={},calls=[];
- const node=id=>{if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',hidden:true,value:'',classList:{toggle(){}},focus(){},querySelector:selector=>node(id+selector),querySelectorAll:()=>[],addEventListener:(type,fn)=>{listeners[id+type]=fn;}});return nodes.get(id);};
- const document={getElementById:node,addEventListener:(type,fn)=>{listeners['doc'+type]=fn;}};
+ const node=id=>{if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',hidden:true,value:'',classList:{toggle(){}},focus(){calls.push(['focus',id]);},contains(){return false;},querySelector:selector=>node(id+selector),querySelectorAll:()=>[],addEventListener:(type,fn)=>{listeners[id+type]=fn;}});return nodes.get(id);};
+ node('profileForm').elements=Object.fromEntries(['studentName','guardianPhone','marketing_email','marketing_sms'].map(name=>[name,{}]));
+ const document={getElementById:node,querySelectorAll:()=>[node('accountCreate')],querySelector:()=>node('loginLink'),addEventListener:(type,fn)=>{listeners['doc'+type]=fn;}};
  const A={destination:x=>{calls.push(['destination',x]);return 'planner.html?books=math';},status:async()=>member,message:()=> '연결을 확인해 주세요.',call:async(...a)=>{calls.push(a);return {member:{}};},accept:r=>r.member};
- const location={search:options.query||'?next=planner.html%3Fbooks%3Dmath',assign:x=>calls.push(['assign',x])};
+ const location={search:options.query??'?next=planner.html%3Fbooks%3Dmath',assign:x=>calls.push(['assign',x])};
  const admin={signIn:async(...args)=>{calls.push(['admin-login',...args]);if(options.adminReject)throw Object.assign(new Error('admin_required'),{status:401});},getSession:async()=>options.adminSession||null};
  vm.runInNewContext(read('account.js'),{document,location,GFIELD_FIELDS_ADMIN_AUTH:admin,RoadmapMembership:A,RoadmapPolicy:{},URLSearchParams,Date,clearInterval(){},FormData:class{constructor(t){this.data=t.data;}get(k){return this.data[k];}}});await tick();
  return {node,calls,click:action=>listeners.memberContentclick({target:{closest:()=>({dataset:{action}})}}),external:entry=>listeners.docclick({target:{closest:()=>({dataset:{accountEntry:entry}})}})};
@@ -28,8 +29,8 @@ test('existing username/approval and email/pin submissions retain APIs and next 
 test('authenticated review member stays on existing account screen even from free-start link',async()=>{
  const h=await setup({review:true,username:'synthetic'});assert.match(h.node('memberContent').innerHTML,/내 계정/);h.external('signup');assert.match(h.node('memberContent').innerHTML,/내 계정/);assert.doesNotMatch(h.node('memberContent').innerHTML,/emailForm/);
 });
-test('first-screen CTA precedes video and makes no instant verification promise',()=>{
- const html=read('account.html');assert.ok(html.indexOf('이메일로 무료 시작하기')<html.indexOf('account-stage'));assert.match(html,/data-account-entry="login"/);assert.doesNotMatch(html+read('account.js'),/1초.*인증|인증.*1초|즉시 인증/);
+test('first-screen CTA opens guest planning before the video and keeps sign-in available',()=>{
+ const html=read('account.html');assert.match(html.slice(0,html.indexOf('account-stage')),/href="planner\.html\?guest=1">우리 아이 로드맵 만들기/);assert.match(html,/data-account-entry="login"/);assert.doesNotMatch(html+read('account.js'),/1초.*인증|인증.*1초|즉시 인증/);
 });
 
 test('the same login form routes DOCSSAM through verified admin authentication, never review fallback',async()=>{
@@ -54,5 +55,29 @@ test('email login rejects short numbers before the API while existing review num
   const h=await setup();h.click('login');h.node('loginForm').onsubmit({preventDefault(){},target:{data:{identifier,code:'1234'},reset(){}}});await tick();
   assert.equal(h.calls.some(x=>x[0]==='login'),false);
   assert.equal(h.calls.some(x=>x[0]==='review-login'),identifier==='review-user');
+ }
+});
+
+test('the single age or grade choice preserves the stored member profile format',async()=>{
+ for(const [school,level] of [['preschool',5],['elementary',3],['middle',1],['high',3],['preschool',3]]){
+  const age=school==='preschool'?level:null,grade=school==='preschool'?null:level;
+  const h=await setup({school,grade,age,email:'family@example.invalid'});
+  const html=h.node('memberContent').innerHTML;
+  assert.match(html,/name="learner"/);assert.doesNotMatch(html,/name="(?:school|level)"/);
+  assert.ok(html.includes('value="'+school+':'+level+'" selected'));
+  assert.equal(html.includes('value="preschool:3"'),age===3);
+  h.node('profileForm').onsubmit({preventDefault(){},target:{data:{studentName:'검수',guardianPhone:'',learner:school+':'+level}}});
+  await tick();
+  const payload=h.calls.find(([method])=>method==='update')[1].profile;
+  assert.equal(payload.school,school);assert.equal(payload.age,age);assert.equal(payload.grade,grade);
+ }
+});
+
+test('opening the introduction keeps keyboard navigation at the top and routes each visitor to their plan',async()=>{
+ for(const member of [null,{review:true,username:'synthetic'}]){
+  const h=await setup(member,{query:''});
+  assert.equal(h.calls.some(([type])=>type==='focus'),false);
+  assert.equal(h.node('accountCreate').href,member?'planner.html':'planner.html?guest=1');
+  assert.equal(h.node('loginLink').textContent,member?'내 계정':'로그인');
  }
 });

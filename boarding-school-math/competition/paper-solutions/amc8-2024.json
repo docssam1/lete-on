@@ -1,0 +1,848 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc8",
+    "year": 2024,
+    "form": ""
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "B",
+      "result": "2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/1",
+      "versions": {
+        "ko": {
+          "title": "일의 자리 추적",
+          "steps": [
+            "빼는 다섯 수의 일의 자리는 모두 2야. 각 수에서 십의 자리 이상을 빼는 부분은 일의 자리에 영향을 주지 않아.",
+            "일의 자리만 생각하면 2에서 2를 다섯 번 빼는 셈이야. 다섯 번 뺀 양은 10이므로 일의 자리는 2로 돌아와."
+          ],
+          "check": "빼는 수의 십의 자리 숫자가 달라져도 일의 자리 결과가 같은 까닭은 무엇일까?"
+        },
+        "en": {
+          "title": "Track the ones digit",
+          "steps": [
+            "Each of the five numbers being subtracted ends in 2. Their remaining place values contribute only multiples of 10.",
+            "The total change in the ones place is the same as subtracting 5 × 2 = 10. Subtracting 10 leaves the ones digit at 2."
+          ],
+          "check": "Why would changing a tens digit leave the answer unchanged?"
+        },
+        "zh-Hans": {
+          "title": "追踪个位数字",
+          "steps": [
+            "被减去的五个数都以2结尾。其余数位表示10的倍数，对个位没有影响。",
+            "个位上的变化相当于减去5 × 2 = 10。减去10后，个位仍然是2。"
+          ],
+          "check": "改变被减去的数的十位数字，为什么不影响结果的个位？"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "C",
+      "result": "6.54",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/2",
+      "versions": {
+        "ko": {
+          "title": "분수를 소수로 나타내기",
+          "steps": [
+            "44 ÷ 11 = 4이고, 110 ÷ 44는 5/2로 약분되므로 2.5야.",
+            "1100은 11의 100배이므로 44 ÷ 1100은 4의 1/100인 0.04야. 세 값을 더하면 4 + 2.5 + 0.04 = 6.54야."
+          ],
+          "check": "마지막 몫이 0.4가 되려면 분모가 얼마여야 할까?"
+        },
+        "en": {
+          "title": "Write each quotient as a decimal",
+          "steps": [
+            "The first quotient is 4. In the second, dividing the numerator and denominator by 22 gives 5/2, or 2.5.",
+            "The last denominator is 100 times 11, so the last quotient is 0.04. Adding the three gives 4 + 2.5 + 0.04 = 6.54."
+          ],
+          "check": "What denominator would make the last quotient 0.4?"
+        },
+        "zh-Hans": {
+          "title": "把分数化成小数",
+          "steps": [
+            "第一项等于4。第二项的分子和分母同除以22，得5/2，也就是2.5。",
+            "最后一项的分母是11的100倍，所以这一项是0.04。三项相加得4 + 2.5 + 0.04 = 6.54。"
+          ],
+          "check": "要使最后一项等于0.4，分母应该是多少？"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "E",
+      "result": "52",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/3",
+      "versions": {
+        "ko": {
+          "title": "겹친 정사각형에서 넓이 빼기",
+          "steps": [
+            "한 변이 10인 정사각형에서 한 변이 9인 부분을 빼면 바깥 회색 부분의 넓이 10² − 9² = 19가 남아.",
+            "안쪽 회색 부분의 넓이는 7² − 4² = 33이야. 서로 겹치지 않는 두 회색 부분을 더하면 19 + 33 = 52야."
+          ],
+          "check": "바깥 회색 부분에 10 × 1을 두 번 더하면 어느 칸을 두 번 세게 될까?"
+        },
+        "en": {
+          "title": "Subtract areas of nested squares",
+          "steps": [
+            "The square with side length 9 covers part of the square with side length 10. The outer grey strip therefore has area 10² − 9² = 19.",
+            "The same subtraction for the inner grey strip gives 7² − 4² = 33. Together the strips have area 19 + 33 = 52."
+          ],
+          "check": "Which cell gets counted twice if you use two 10 by 1 strips for the outer grey region?"
+        },
+        "zh-Hans": {
+          "title": "相减求可见的正方形面积",
+          "steps": [
+            "边长为9的正方形盖住了边长为10的正方形的一部分。外层灰色部分的面积是10² − 9² = 19。",
+            "内层灰色部分的面积是7² − 4² = 33。两部分没有重叠，面积和是19 + 33 = 52。"
+          ],
+          "check": "若把外层灰色部分算成两个10 × 1的长条，哪一格被重复计算？"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "E",
+      "result": "9",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/4",
+      "versions": {
+        "ko": {
+          "title": "빠진 수와 제곱수의 범위",
+          "steps": [
+            "1과 9, 2와 8, 3과 7, 4와 6을 짝지으면 각각 10이 돼. 가운데 수 5까지 더한 전체 합은 45야.",
+            "1부터 9 사이의 수 하나를 빼면 남은 합은 36 이상 44 이하야. 이 범위의 제곱수는 36뿐이므로 빠진 수는 45 − 36 = 9야."
+          ],
+          "check": "25가 후보가 될 수 없는 까닭은 무엇일까?"
+        },
+        "en": {
+          "title": "Locate the only possible square",
+          "steps": [
+            "Pair the numbers from the two ends: 1 and 9, 2 and 8, 3 and 7, and 4 and 6. Including the middle number 5, the sum is 45.",
+            "Leaving out one number from 1 to 9 puts the remaining sum between 36 and 44 inclusive. The only square there is 36, so the missing number is 45 − 36 = 9."
+          ],
+          "check": "Why cannot 25 be the sum she obtained?"
+        },
+        "zh-Hans": {
+          "title": "确定唯一可能的平方数",
+          "steps": [
+            "把两端的数配对：1与9、2与8、3与7、4与6。加上中间的5，总和为45。",
+            "漏掉1到9中的一个数，剩下的和在36到44之间。这一范围内只有36是平方数，所以漏掉的是45 − 36 = 9。"
+          ],
+          "check": "为什么她算出的和不可能是25？"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "B",
+      "result": "6",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/5",
+      "versions": {
+        "ko": {
+          "title": "곱이 6의 배수인 주사위 눈",
+          "steps": [
+            "6이 나오면 다른 눈은 1부터 6까지 모두 가능해. 이때 두 눈의 합은 7부터 12까지야.",
+            "6이 없으면 한 눈은 3이고 다른 눈은 짝수 2 또는 4여야 해. 합 5와 7이 나오므로 보기 중 불가능한 합은 6이야."
+          ],
+          "check": "첫 번째 눈이 3이고 둘째 눈이 5이면 곱이 왜 6의 배수가 아닐까?"
+        },
+        "en": {
+          "title": "List the ways to get a multiple of 6",
+          "steps": [
+            "If one die shows 6, the other die can show any face. The resulting sums are 7 through 12.",
+            "Without a 6, the factor 3 must come from a 3, and the other die must show 2 or 4. These give sums of 5 and 7, leaving 6 as the impossible choice."
+          ],
+          "check": "Why do a 3 and a 5 fail the product condition?"
+        },
+        "zh-Hans": {
+          "title": "列出乘积是6的倍数的情况",
+          "steps": [
+            "如果一个骰子掷出6，另一个骰子可以是1到6，所得的和是7到12。",
+            "两个骰子都不是6时，一个必须是3，另一个必须是偶数2或4。和为5或7，所以选项中只有6不可能。"
+          ],
+          "check": "掷出3和5时，为什么乘积不是6的倍数？"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "D",
+      "result": "R, P, S, Q",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/6",
+      "versions": {
+        "ko": {
+          "title": "같은 구간을 빼고 경로 비교하기",
+          "steps": [
+            "R과 P는 양옆의 직선 구간이 같아. R이 위아래에서 지나는 직선은 P의 원호보다 짧으므로 R이 더 짧아.",
+            "P와 S는 위아래 원호가 같고, S가 가운데에서 지나는 대각선은 P의 세로 변보다 길어.",
+            "S와 Q는 원호가 같아. 가운데에서 Q의 꺾인 길은 S의 곧은 대각선보다 길므로 순서는 R, P, S, Q야."
+          ],
+          "check": "P와 S를 비교할 때 빼고 봐도 되는 부분은 어디일까?"
+        },
+        "en": {
+          "title": "Compare only the parts that differ",
+          "steps": [
+            "R and P share the straight sides. At the ends, R takes straight shortcuts where P follows arcs, so R is shorter.",
+            "P and S share the arcs at the ends. In the middle, each of S’s diagonals is longer than the corresponding vertical side of P.",
+            "For S and Q, cancel the same end arcs again. The bent crossings of Q are longer than the straight crossings in S, giving R, P, S, Q."
+          ],
+          "check": "Which parts can be ignored when comparing P and S?"
+        },
+        "zh-Hans": {
+          "title": "比较路线中不同的部分",
+          "steps": [
+            "R和P的两侧直线相同。在两端，R走直线，P走圆弧，所以R较短。",
+            "P和S的两端圆弧相同。在中间，S走的对角线比P走的竖直边长。",
+            "比较S和Q时，也可以略去共同的圆弧。Q中间的折线路径比S的直线对角路径长，因此顺序是R、P、S、Q。"
+          ],
+          "check": "比较P和S时，哪些相同部分可以略去？"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "E",
+      "result": "5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/7",
+      "versions": {
+        "ko": {
+          "title": "한 칸짜리 타일의 최소 개수",
+          "steps": [
+            "큰 타일은 모두 넓이가 4야. 전체 21칸을 덮으므로 한 칸짜리 개수의 후보는 1, 5, 9처럼 4로 나누면 나머지가 1인 수야.",
+            "길이가 7인 각 가로줄에서 큰 타일이 덮는 칸 수는 2 또는 4의 합이야. 따라서 세 줄 모두 한 칸짜리 타일이 적어도 하나 필요해서 1개는 불가능해.",
+            "위 두 줄의 왼쪽 6칸은 2 × 2 타일 세 장, 아래 줄의 왼쪽 4칸은 1 × 4 타일 한 장으로 덮어. 남는 5칸을 채울 수 있으므로 5개가 최소야."
+          ],
+          "check": "1 × 4 타일을 세로로 놓을 수 있을까?"
+        },
+        "en": {
+          "title": "Find the minimum number of single tiles",
+          "steps": [
+            "All the larger tiles cover four cells. As the board has 21 cells, the number of single tiles must be one more than a multiple of four.",
+            "In each seven-cell row, the larger tiles cover cells in groups of two or four. Every row therefore needs a single tile, ruling out one single tile in total.",
+            "Place three 2 × 2 tiles across the left six columns of the top two rows. Put one 1 × 4 tile in the bottom row. The five cells left over show that five singles are enough."
+          ],
+          "check": "Can the 1 by 4 tile be placed vertically on this board?"
+        },
+        "zh-Hans": {
+          "title": "求单位方砖的最少块数",
+          "steps": [
+            "两种大砖每块都盖住4格。整个长方形有21格，所以单位方砖的块数除以4余1。",
+            "每行有7格，大砖在同一行每次盖住2格或4格。因此三行各至少要有一块单位方砖，不能只用一块。",
+            "上面两行左侧的6列放三块2 × 2方砖，底行放一块1 × 4长砖。正好剩下5格，所以最少用5块单位方砖。"
+          ],
+          "check": "1 × 4长砖能在这个长方形中竖放吗？"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "D",
+      "result": "6",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/8",
+      "versions": {
+        "ko": {
+          "title": "날마다 가능한 금액 모으기",
+          "steps": [
+            "월요일의 2달러에 3을 더하거나 2배 하면 화요일 금액은 5, 4달러야.",
+            "4와 5 각각에 두 연산을 적용하고 중복된 8을 한 번만 세면 수요일에는 7, 8, 10달러가 가능해.",
+            "같은 방법으로 목요일에는 10, 11, 13, 14, 16, 20달러가 가능해. 서로 다른 금액은 6가지야."
+          ],
+          "check": "수요일의 8달러에 이르는 두 가지 연산 순서를 써 볼까?"
+        },
+        "en": {
+          "title": "Keep a list of possible amounts each day",
+          "steps": [
+            "From 2 dollars on Monday, the two operations give 4 and 5 on Tuesday.",
+            "Apply both operations to 4 and to 5. After merging the two ways to get 8, Wednesday’s amounts are 7, 8 and 10.",
+            "Doing the same once more gives 10, 11, 13, 14, 16 and 20 on Thursday, so there are six distinct amounts."
+          ],
+          "check": "Which two operation sequences give 8 dollars on Wednesday?"
+        },
+        "zh-Hans": {
+          "title": "逐日列出可能的金额",
+          "steps": [
+            "星期一有2美元，执行加3或乘2，星期二可能有4美元或5美元。",
+            "对4和5分别执行两种运算。把重复出现的8只记一次，星期三得到7、8、10。",
+            "再做一天，星期四可能有10、11、13、14、16、20美元，共6种。"
+          ],
+          "check": "哪两种运算顺序可以在星期三得到8元？"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "E",
+      "result": "28",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/9",
+      "versions": {
+        "ko": {
+          "title": "구슬을 같은 비율의 묶음으로 나누기",
+          "steps": [
+            "빨간 구슬을 1개로 보면 초록 구슬은 2개야. 파란 구슬은 초록 구슬의 두 배이므로 4개야.",
+            "한 묶음에는 1 + 2 + 4 = 7개가 있어. 전체는 7의 배수여야 하므로 보기에서는 28개가 가능해."
+          ],
+          "check": "빨간 구슬이 5개라면 전체 구슬은 몇 개일까?"
+        },
+        "en": {
+          "title": "Group the marbles using the same ratio",
+          "steps": [
+            "For each red marble there are two green ones. Doubling those two gives four blue marbles.",
+            "Each group has 1 + 2 + 4 = 7 marbles, so the whole collection must have a multiple of seven. Of the choices, 28 works."
+          ],
+          "check": "How many marbles would there be with five red ones?"
+        },
+        "zh-Hans": {
+          "title": "按同一个比把弹珠分组",
+          "steps": [
+            "每有1颗红弹珠，就有2颗绿弹珠。蓝弹珠又是绿弹珠的两倍，所以有4颗。",
+            "每组共有1 + 2 + 4 = 7颗，总数必须是7的倍数。选项中只有28满足条件。"
+          ],
+          "check": "如果有5颗红弹珠，弹珠总数是多少？"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "B",
+      "result": "414",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/10",
+      "versions": {
+        "ko": {
+          "title": "해마다 늘어나는 양 더하기",
+          "steps": [
+            "1980년 1월에서 2030년 1월까지는 50년이야. 매년 1.515 ppm씩 늘면 증가한 양은 50 × 1.515 = 75.75 ppm이야.",
+            "처음의 338 ppm에 더하면 413.75 ppm이야. 일의 자리까지 반올림하면 414 ppm이 돼."
+          ],
+          "check": "연평균 증가량이 1.5 ppm이면 50년간 몇 ppm 늘어날까?"
+        },
+        "en": {
+          "title": "Add the increase over fifty years",
+          "steps": [
+            "There are 50 years between the two January readings. The expected increase is 50 × 1.515 = 75.75 ppm.",
+            "Adding this to the 1980 reading gives 413.75 ppm. Rounding to the nearest whole ppm gives 414."
+          ],
+          "check": "What would the increase be if the annual increase were 1.5 ppm?"
+        },
+        "zh-Hans": {
+          "title": "计算五十年的总增量",
+          "steps": [
+            "从1980年1月到2030年1月共50年。按每年增加1.515 ppm计算，总增量为50 × 1.515 = 75.75 ppm。",
+            "加上原来的338 ppm，得413.75 ppm。四舍五入到整数是414 ppm。"
+          ],
+          "check": "如果每年增加1.5 ppm，50年会增加多少？"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "D",
+      "result": "11",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/11",
+      "versions": {
+        "ko": {
+          "title": "좌표에서 삼각형의 높이 구하기",
+          "steps": [
+            "A와 B의 y좌표가 모두 7이야. 수평인 밑변 AB의 길이는 11 − 5 = 6이야.",
+            "넓이가 12이므로 높이는 12 × 2 ÷ 6 = 4야. C가 직선 y = 7 위쪽에 있으므로 C의 y좌표는 7 + 4 = 11이야."
+          ],
+          "check": "C의 x좌표를 바꾸고 y좌표를 그대로 두면 높이도 바뀔까?"
+        },
+        "en": {
+          "title": "Use the height above a horizontal base",
+          "steps": [
+            "A and B both have y-coordinate 7. Their horizontal separation, and hence the base length, is 11 − 5 = 6.",
+            "An area of 12 requires height 12 × 2 ÷ 6 = 4. Since C is above the line y = 7, its y-coordinate is 7 + 4 = 11."
+          ],
+          "check": "Does changing only C’s x-coordinate change the height?"
+        },
+        "zh-Hans": {
+          "title": "利用水平底边求三角形的高",
+          "steps": [
+            "A和B的纵坐标都是7，底边AB是一条水平线段，长11 − 5 = 6。",
+            "面积是12，所以高为12 × 2 ÷ 6 = 4。C在直线y = 7上方，纵坐标是7 + 4 = 11。"
+          ],
+          "check": "只改变C的横坐标会改变三角形的高吗？"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "E",
+      "result": "26",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/12",
+      "versions": {
+        "ko": {
+          "title": "수조마다 더 들어 있는 수부터 세기",
+          "steps": [
+            "첫 수조에 0마리가 있다고 잠시 생각하면, 조건에 따라 다음 세 수조에는 1, 3, 6마리가 들어 있어. 차이를 만드는 데 10마리가 쓰였어.",
+            "남은 80마리는 네 수조에 똑같이 20마리씩 넣어야 차이가 유지돼. 따라서 넷째 수조에는 20 + 6 = 26마리가 있어."
+          ],
+          "check": "네 수조의 최종 마릿수가 모두 합하여 90이 되는지 확인해 볼까?"
+        },
+        "en": {
+          "title": "Account for the differences first",
+          "steps": [
+            "Temporarily start the first tank at zero. The given differences then require 1, 3 and 6 in the next three tanks, accounting for ten fish.",
+            "To preserve those differences, share the other 80 equally among all four tanks. The fourth tank receives 20 more, for a total of 26."
+          ],
+          "check": "Can you list the four final counts and check their total?"
+        },
+        "zh-Hans": {
+          "title": "先分配各缸之间的差额",
+          "steps": [
+            "暂把第一缸设为0条，按题目的差额，后三缸依次有1、3、6条，共10条。",
+            "剩下80条平均分到四缸，每缸加20条，缸与缸之间的差额不变。第四缸有20 + 6 = 26条。"
+          ],
+          "check": "写出四个水缸最后的条数，核对总数是否是90。"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "B",
+      "result": "5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/13",
+      "versions": {
+        "ko": {
+          "title": "계단을 오르내리는 순서 세기",
+          "steps": [
+            "제자리로 돌아오려면 위로 세 번, 아래로 세 번 뛰어야 해. 첫 번은 위로, 마지막은 아래로 고정해.",
+            "가운데 네 자리 중 위로 뛸 두 자리를 고르는 방법은 6가지야. 가운데의 처음 두 자리가 모두 아래인 경우만 지면 밑으로 내려가므로 빼면 5가지야."
+          ],
+          "check": "가운데에서 어느 두 자리가 아래로 고정되면 땅 밑으로 내려갈까?"
+        },
+        "en": {
+          "title": "Count the hop sequences",
+          "steps": [
+            "Returning to the ground requires three up hops and three down hops. The first hop is up and the last hop is down.",
+            "There are six ways to place the two remaining up hops in the four middle slots. Just one is invalid: it starts the middle section with two down hops and goes below ground. Five sequences remain."
+          ],
+          "check": "Which two middle positions would go below ground if both were down hops?"
+        },
+        "zh-Hans": {
+          "title": "数出上下跳的顺序",
+          "steps": [
+            "回到地面需要向上跳三次、向下跳三次。第一次一定向上，最后一次一定向下。",
+            "中间四次中选两次向上，共6种。只有中间一开始连续向下两次会跳到地面以下，因此剩5种。"
+          ],
+          "check": "中间哪两个位置都向下跳时会低于地面？"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "A",
+      "result": "28",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/14",
+      "versions": {
+        "ko": {
+          "title": "지나는 마을까지의 최단 거리",
+          "steps": [
+            "A에서 X까지 5 km야. M까지는 바로 가는 8 km와 X를 거치는 7 km 중 7 km가 짧아.",
+            "Y까지는 X를 거치면 15 km, M을 거치면 13 km야. C까지는 M을 거치면 21 km, Y를 거치면 18 km야.",
+            "Z로 들어오는 길을 M, Y, C에서 비교하면 32, 30, 28 km야. 가장 짧은 A → X → M → Y → C → Z는 28 km야."
+          ],
+          "check": "M에서 Y로 가는 길이 없다면 Y의 최단 거리는 얼마일까?"
+        },
+        "en": {
+          "title": "Build the shortest route one town at a time",
+          "steps": [
+            "X is 5 km from A. The best route to M is through X in 7 km rather than the direct 8 km.",
+            "The shortest distances to Y and C are 13 km through M and 18 km through Y. Compare all incoming routes before keeping a distance.",
+            "Entering Z from M, Y or C gives totals of 32, 30 or 28 km. The minimum is 28 km, along A → X → M → Y → C → Z."
+          ],
+          "check": "What would be the shortest distance to Y without the road from M to Y?"
+        },
+        "zh-Hans": {
+          "title": "逐个求到各城镇的最短路程",
+          "steps": [
+            "从A到X是5千米。到M可以直接走8千米，也可以经X走7千米，所以取7千米。",
+            "到Y经X是15千米，经M是13千米。到C经M是21千米，经Y是18千米。",
+            "分别从M、Y、C进入Z，总路程为32、30、28千米。最短路线A → X → M → Y → C → Z长28千米。"
+          ],
+          "check": "如果没有M到Y这条路，到Y的最短路程是多少？"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "C",
+      "result": "1107",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/15",
+      "versions": {
+        "ko": {
+          "title": "세 자리씩 반복된 수 간단히 보기",
+          "steps": [
+            "세 자리 수를 두 번 이어 쓰면 그 수의 1001배야. 양쪽에서 1001을 약분하면 FLY의 8배가 BUG야.",
+            "125의 8배는 네 자리 수이므로 124부터 내려가며 확인해. 124 × 8 = 992는 9가 반복돼서 조건에 맞지 않아.",
+            "123 × 8 = 984에는 여섯 자리가 모두 달라. 따라서 123 + 984 = 1107이야."
+          ],
+          "check": "123과 984를 각각 두 번 이어 쓴 뒤 8배 관계를 확인해 볼까?"
+        },
+        "en": {
+          "title": "Reduce the repeated three-digit blocks",
+          "steps": [
+            "A three-digit block repeated twice equals 1001 times the block. Cancelling 1001 leaves eight times FLY equal to BUG.",
+            "Eight times 125 has four digits, so start at 124. Its product 992 uses 9 twice and fails the distinct-digit condition.",
+            "The next product, 123 × 8 = 984, uses six different digits across the two blocks. Their sum is 123 + 984 = 1107."
+          ],
+          "check": "Can you verify the original six-digit equation using the two blocks?"
+        },
+        "zh-Hans": {
+          "title": "把重复的三位数化简",
+          "steps": [
+            "把同一个三位数连写两次，相当于乘1001。两边同除以1001，得到FLY的8倍等于BUG。",
+            "125的8倍已经是四位数，所以从124往下试。124 × 8 = 992中9重复了。",
+            "123 × 8 = 984，两组三位数的六个数字互不相同，所以和为123 + 984 = 1107。"
+          ],
+          "check": "把123和984分别连写两次，核对它们是否满足原来的8倍关系。"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "D",
+      "result": "11",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/16",
+      "versions": {
+        "ko": {
+          "title": "3의 배수를 담는 행과 열의 수",
+          "steps": [
+            "1부터 81까지 3의 배수는 27개야. 3의 배수가 있는 행이 r개, 열이 c개라면 이 수들은 r × c개의 칸 안에 모두 들어가야 해.",
+            "r + c가 10 이하라면 두 수가 가장 비슷한 5와 5일 때도 칸은 최대 25개야. 따라서 행과 열을 합쳐 적어도 11개가 필요해.",
+            "5행 6열에 27개를 넣을 수 있어. 예를 들어 네 행에 6개씩, 다섯째 행에 3개를 넣으면 정확히 11개야."
+          ],
+          "check": "3의 배수 27개를 4행 7열에도 모두 넣을 수 있을까?"
+        },
+        "en": {
+          "title": "Pack the multiples of three",
+          "steps": [
+            "The 27 multiples of three must lie in intersections of the rows and columns with products divisible by three. If there are r such rows and c such columns, they need r × c cells.",
+            "With r + c at most 10, the largest possible product is 5 × 5 = 25, too small for all 27 numbers.",
+            "A 5 by 6 block works: use six cells in each of four rows and three in the fifth. It gives 5 + 6 = 11 rows and columns."
+          ],
+          "check": "Can all 27 multiples fit in four rows and seven columns as well?"
+        },
+        "zh-Hans": {
+          "title": "集中放置3的倍数",
+          "steps": [
+            "1到81有27个3的倍数。若有r行、c列含有3的倍数，这27个数都必须放在这r行和c列交叉的格子里。",
+            "若r + c不超过10，乘积最多是5 × 5 = 25，放不下27个数。",
+            "用5行6列可放下：前4行各放6个，第5行放3个。这样恰有5 + 6 = 11行和列。"
+          ],
+          "check": "用4行7列也能放下全部27个倍数吗？"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "E",
+      "result": "32",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/17",
+      "versions": {
+        "ko": {
+          "title": "체스의 두 왕을 두는 경우",
+          "steps": [
+            "흰 왕을 가운데 두면 모든 다른 칸을 공격해. 모서리 칸에 두는 네 가지 경우에는 검은 왕을 둘 수 있는 칸이 각각 5개야.",
+            "흰 왕을 모서리가 아닌 가장자리 칸에 두는 네 가지 경우에는 각각 3개야. 두 왕은 색으로 구별하므로 4 × 5 + 4 × 3 = 32가지야."
+          ],
+          "check": "흰 왕이 가장자리에 있을 때 검은 왕이 안전한 세 칸을 표시해 볼까?"
+        },
+        "en": {
+          "title": "Count by the white king’s position",
+          "steps": [
+            "A white king in the centre reaches all other squares. At a corner it leaves five safe squares for the black king, and there are four corners.",
+            "At each of the four non-corner edge squares, it leaves three safe squares. The colours distinguish the kings, so the total is 4 × 5 + 4 × 3 = 32."
+          ],
+          "check": "Mark the three safe squares for one non-corner edge placement."
+        },
+        "zh-Hans": {
+          "title": "按白王的位置分类",
+          "steps": [
+            "白王放在中心会攻击其余各格。放在任一角格时，黑王有5个安全格，角格有4个。",
+            "放在不含角的边格时，每个位置留下3个安全格，这样的边格有4个。两王颜色不同，共4 × 5 + 4 × 3 = 32种。"
+          ],
+          "check": "白王放在一个非角的边格时，标出黑王的三个安全格。"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "A",
+      "result": "108°",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/18",
+      "versions": {
+        "ko": {
+          "title": "고리에서 색칠한 비율을 중심각으로 바꾸기",
+          "steps": [
+            "반지름이 1, 2, 3인 원의 넓이는 각각 π, 4π, 9π야. 가운데 고리의 넓이는 3π, 바깥 고리의 넓이는 5π야.",
+            "전체의 절반인 9π/2가 색칠되어 있어. 가운데 고리의 3π를 빼면 바깥 고리에서 색칠된 넓이는 3π/2야.",
+            "바깥 고리 중 색칠한 부분의 비율은 3/10이야. 그 부분을 만드는 중심각은 360° × 3/10 = 108°야."
+          ],
+          "check": "중심각이 180°이면 바깥 고리에서 색칠한 부분이 차지하는 비율은 얼마일까?"
+        },
+        "en": {
+          "title": "Convert an annular area fraction into an angle",
+          "steps": [
+            "The disks of radii 1, 2 and 3 have areas π, 4π and 9π. The middle ring has area 3π and the outer ring has area 5π.",
+            "Half the entire disk is shaded. Subtracting the shaded middle ring from 9π/2 leaves 3π/2 of shading in the outer ring.",
+            "That area is 3/10 of the outer ring. The corresponding central angle is 3/10 of a full turn, or 108°."
+          ],
+          "check": "What fraction of the outer ring would a 180° angle shade?"
+        },
+        "zh-Hans": {
+          "title": "用圆环面积的比求圆心角",
+          "steps": [
+            "半径为1、2、3的圆面积分别是π、4π、9π。中间圆环面积为3π，外层圆环面积为5π。",
+            "阴影占整个大圆的一半，面积为9π/2。减去中间圆环的3π，外层的阴影面积为3π/2。",
+            "它占外层圆环的3/10，对应的圆心角是360°的3/10，即108°。"
+          ],
+          "check": "圆心角为180°时，阴影占外层圆环的几分之几？"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "C",
+      "result": "4/15",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/19",
+      "versions": {
+        "ko": {
+          "title": "빨간 하이톱의 최소 비율",
+          "steps": [
+            "빨간 운동화는 15 × 3/5 = 9켤레야. 하이톱이 10켤레이므로 로우톱은 5켤레야.",
+            "로우톱 5켤레를 전부 빨간색으로 놓아도 빨간 하이톱은 4켤레 남아. 나머지 하이톱 6켤레를 흰색으로 채우면 실제로 가능하므로 최소 비율은 4/15야."
+          ],
+          "check": "흰 로우톱이 하나 있으면 빨간 하이톱의 수가 어떻게 바뀔까?"
+        },
+        "en": {
+          "title": "Minimise the red high-tops",
+          "steps": [
+            "There are nine red pairs. Since ten of the fifteen pairs are high-tops, only five can be low-tops.",
+            "Putting all five low-top pairs among the reds leaves four red high-top pairs. The other six high-top pairs can all be white, so the attainable minimum is 4/15."
+          ],
+          "check": "How does the number of red high-tops change if one low-top is white?"
+        },
+        "zh-Hans": {
+          "title": "求红色高帮鞋的最小占比",
+          "steps": [
+            "红鞋有9双。15双中有10双高帮鞋，因此低帮鞋有5双。",
+            "即使5双低帮鞋都是红色，仍有4双红色高帮鞋。其余6双高帮鞋可以都是白色，所以最小占比是4/15。"
+          ],
+          "check": "如果有1双白色低帮鞋，红色高帮鞋的数量会怎样变？"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "D",
+      "result": "3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/20",
+      "versions": {
+        "ko": {
+          "title": "정육면체에서 같은 길이의 변 찾기",
+          "steps": [
+            "꼭짓점 사이의 거리는 모서리, 면의 대각선, 정육면체의 대각선 세 가지야. 길이가 서로 다르므로 정삼각형의 세 변은 같은 종류여야 해.",
+            "모서리끼리는 직각을 이루고, 한 꼭짓점에서 정육면체의 대각선은 하나뿐이야. 그러므로 면의 대각선만 쓸 수 있어.",
+            "P에서 면의 대각선으로 닿는 R, T, V도 서로 면의 대각선으로 연결돼. 이 셋 중 두 점을 고르면 3개의 정삼각형이 생겨."
+          ],
+          "check": "P와 맞은편 꼭짓점을 모두 지나는 정삼각형을 만들 수 없는 까닭은 무엇일까?"
+        },
+        "en": {
+          "title": "Find equal sides among cube vertices",
+          "steps": [
+            "Distances between cube vertices are edge lengths, face diagonals or body diagonals. These are distinct, so all three sides must use the same type.",
+            "Two edges at one vertex meet at right angles, and only one body diagonal leaves any vertex. Thus only face diagonals can form the equilateral triangle.",
+            "The face diagonals from P end at R, T and V. Their pairwise connections are also face diagonals, giving three choices of a pair."
+          ],
+          "check": "Why cannot an equilateral triangle contain P and the vertex opposite P?"
+        },
+        "zh-Hans": {
+          "title": "在正方体中找等长的边",
+          "steps": [
+            "顶点之间的线段可以是棱、面的对角线或体对角线，三类长度不同。等边三角形的三条边必须同类。",
+            "同一顶点的棱互相垂直，每个顶点也只有一条体对角线。因此只能用面的对角线。",
+            "与P通过面对角线相连的点是R、T、V。这三点两两之间也是面对角线，所以任选两点有3种。"
+          ],
+          "check": "为什么等边三角形不能同时包含P及与P相对的顶点？"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "E",
+      "result": "24",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/21",
+      "versions": {
+        "ko": {
+          "title": "개구리의 수는 그대로 두고 비율 비교하기",
+          "steps": [
+            "노란 개구리는 처음 전체의 1/4, 나중에는 1/5이야. 서로 자리를 바꾼 뒤 노란 개구리 수는 5 − 3 = 2만큼 줄었어.",
+            "전체의 1/4 − 1/5 = 1/20이 2마리이므로 전체는 40마리야.",
+            "나중에 노란 개구리는 40의 1/5인 8마리, 초록 개구리는 32마리야. 차이는 24마리야."
+          ],
+          "check": "전체가 40마리일 때, 자리를 바꾸기 전과 후의 색깔별 마릿수를 각각 확인해 볼까?"
+        },
+        "en": {
+          "title": "Compare fractions of the same frog total",
+          "steps": [
+            "The yellow share drops from 1/4 to 1/5. Five yellow frogs leave and three arrive, so their number drops by two.",
+            "The change of 1/20 of the total corresponds to two frogs. There are therefore 40 frogs.",
+            "The final number of yellow frogs is 8 and the other 32 are green. Their difference is 24."
+          ],
+          "check": "With 40 frogs in the tree, verify the two counts before and after the exchange."
+        },
+        "zh-Hans": {
+          "title": "比较总数相同时的青蛙占比",
+          "steps": [
+            "黄色青蛙的占比从1/4降到1/5。换位置后，黄色青蛙少了5 − 3 = 2只。",
+            "少掉的2只占总数的1/4 − 1/5 = 1/20，因此一共有40只。",
+            "现在黄色青蛙有8只，绿色青蛙有32只，相差24只。"
+          ],
+          "check": "一共有40只青蛙时，核对互换位置前后两种颜色各有多少只。"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "B",
+      "result": "600",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/22",
+      "versions": {
+        "ko": {
+          "title": "테이프를 폈을 때의 단면 넓이",
+          "steps": [
+            "두 지름을 반으로 나누면 바깥 반지름은 2인치, 안쪽 반지름은 1인치야. 테이프 단면인 원 모양의 띠 넓이는 π × (2² − 1²) = 3π 제곱인치야.",
+            "펼친 단면은 두께 0.015인치인 긴 직사각형이야. 길이는 3π ÷ 0.015 = 200π인치, 약 628인치이므로 백의 자리까지 반올림하면 600인치야."
+          ],
+          "check": "두께가 절반이었다면 같은 단면에서 길이는 어떻게 달라질까?"
+        },
+        "en": {
+          "title": "Use the unchanged cross-sectional area",
+          "steps": [
+            "The radii are 2 and 1 inches. The tape’s ring-shaped cross section therefore has area π × (2² − 1²) = 3π square inches.",
+            "When unrolled, that area forms a rectangle 0.015 inches thick. The length is 3π ÷ 0.015 = 200π inches, about 628, which rounds to 600 inches to the nearest hundred."
+          ],
+          "check": "How would halving the thickness affect the length for the same area?"
+        },
+        "zh-Hans": {
+          "title": "利用不变的横截面面积",
+          "steps": [
+            "内外半径分别是1英寸和2英寸，胶带的圆环形横截面面积是π × (2² − 1²) = 3π平方英寸。",
+            "展开后，横截面成为厚0.015英寸的长方形。长度为3π ÷ 0.015 = 200π英寸，约628英寸，四舍五入到百位是600英寸。"
+          ],
+          "check": "横截面面积不变时，厚度减半会使长度怎样变化？"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "C",
+      "result": "7000",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/23",
+      "versions": {
+        "ko": {
+          "title": "격자 선분을 같은 조각으로 나누기",
+          "steps": [
+            "두 끝점 사이에서 가로로 3000칸, 세로로 5000칸 이동해. 이를 가로 3칸, 세로 5칸인 같은 조각 1000개로 나눌 수 있어.",
+            "한 조각은 내부에서 세로 격자선 두 개와 가로 격자선 네 개를 지나. 3과 5가 서로소라 내부 격자점에서는 만나지 않으므로 첫 칸을 더해 1 + 2 + 4 = 7칸을 지나.",
+            "이웃한 조각은 격자점에서만 이어지므로 지나가는 칸의 내부가 겹치지 않아. 전체는 1000 × 7 = 7000칸이야."
+          ],
+          "check": "한 조각이 내부 격자점을 지나면 두 격자선의 교차를 따로 세어도 될까?"
+        },
+        "en": {
+          "title": "Split the line into identical grid pieces",
+          "steps": [
+            "The total displacement is 3000 across and 5000 up. Split it into 1000 copies of a segment that goes 3 across and 5 up.",
+            "Inside one copy, the line crosses two vertical and four horizontal grid lines. No two crossings coincide because 3 and 5 are coprime. Including the starting cell, it visits seven interiors.",
+            "Successive pieces meet only at their grid-vertex endpoints. Their cell interiors are distinct, giving 1000 × 7 = 7000 cells."
+          ],
+          "check": "If a piece hit an interior grid corner, could the two line crossings be counted separately?"
+        },
+        "zh-Hans": {
+          "title": "把线段分成相同的网格小段",
+          "steps": [
+            "整条线段横向前进3000格、纵向上升5000格，可以分成1000小段，每段横移3格、上升5格。",
+            "每小段在两端之间跨过2条竖线和4条横线。3与5互质，所以内部不会经过网格顶点。加上起始方格，共经过7格的内部。",
+            "相邻小段只在网格顶点相接，不重复经过方格内部，所以共1000 × 7 = 7000格。"
+          ],
+          "check": "若小段经过内部网格顶点，能把横竖两条边界的交点分开数吗？"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "B",
+      "result": "5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/24",
+      "versions": {
+        "ko": {
+          "title": "겹친 직각이등변삼각형의 넓이",
+          "steps": [
+            "골짜기를 이루는 두 변을 밑변까지 연장해 높이가 8, 12인 직각이등변삼각형 두 개를 만들어. 두 삼각형이 겹치는 부분도 높이가 h인 직각이등변삼각형이야.",
+            "직각 꼭짓점에서 빗변에 그은 높이를 h라 하면 빗변은 2h라서 넓이는 h²이야. 같은 방법으로 큰 삼각형 두 개의 넓이는 64, 144야.",
+            "겹친 넓이는 한 번만 세야 하므로 183 = 64 + 144 − h²이야. h² = 25이고 높이는 양수여서 h = 5피트야."
+          ],
+          "check": "겹친 삼각형의 넓이 25가 전체 넓이와 맞는지 확인해 볼까?"
+        },
+        "en": {
+          "title": "Subtract an overlap of right isosceles triangles",
+          "steps": [
+            "Extend the sides that meet in the valley to the baseline. The two completed right isosceles triangles have heights 8 and 12, and their overlap is another such triangle of height h.",
+            "The altitude to the hypotenuse in a right isosceles triangle is half that base. The corresponding areas are therefore 64, 144 and h².",
+            "Count the overlap once by subtracting it: 183 = 64 + 144 − h². This gives h² = 25 and the positive height is 5 feet."
+          ],
+          "check": "Check that an overlap of area 25 yields the given union area."
+        },
+        "zh-Hans": {
+          "title": "扣除重叠的等腰直角三角形",
+          "steps": [
+            "把谷底处的两条斜边延长到底线，得到高为8和12的两个等腰直角三角形。重叠部分也是等腰直角三角形，高为h。",
+            "从直角顶点到斜边的高是斜边的一半。三个三角形的面积分别是64、144和h²。",
+            "相加时重叠部分算了两次，所以183 = 64 + 144 − h²，得h² = 25。高度为正，所以h = 5英尺。"
+          ],
+          "check": "把重叠面积25代回去，检查合并后的面积是否符合题意。"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "C",
+      "result": "20/33",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc8/2024/problem/25",
+      "versions": {
+        "ko": {
+          "title": "붙은 빈자리가 없는 경우부터 세기",
+          "steps": [
+            "빈자리 4개를 정하면 착석 상태가 정해져. 12자리 중 4자리를 고르는 방법은 495가지야.",
+            "붙은 빈자리가 없으려면 한 줄에 빈자리가 두 개일 때 양 끝이어야 하고, 세 개는 안 돼. 빈자리 수를 줄별로 나누면 1·1·1·1, 2·1·1·0, 2·2·0·0만 가능해.",
+            "세 경우는 각각 3⁴ = 81, 4 × 3 × 3² = 108, 두 줄을 고르는 6가지야. 붙은 빈자리가 있을 확률은 1 − (81 + 108 + 6)/495 = 20/33이야."
+          ],
+          "check": "빈자리가 한 줄에 세 개면 왜 여사건에 넣을 수 없을까?"
+        },
+        "en": {
+          "title": "Count vacant-seat patterns with no adjacent pair",
+          "steps": [
+            "Choosing the four empty seats determines the occupancy pattern. There are 495 equally likely ways to choose four of the twelve seats.",
+            "To avoid an adjacent pair, a row with two empty seats must have both end seats empty. No row can have three empty seats. The counts per row must therefore be 1, 1, 1, 1 or 2, 1, 1, 0 or 2, 2, 0, 0, in some order.",
+            "The three cases have 81, 108 and 6 arrangements respectively. The required probability is 1 − (81 + 108 + 6)/495 = 20/33."
+          ],
+          "check": "Why is a row with three vacancies excluded from the complementary event?"
+        },
+        "zh-Hans": {
+          "title": "先数没有相邻空位的情况",
+          "steps": [
+            "从12个座位中选4个空位，共495种等可能的占座方式。",
+            "同一排若有两个空位，要互不相邻只能都在两端；一排不能有三个空位。因此各排空位数只可能是1、1、1、1，或2、1、1、0，或2、2、0、0（顺序可变）。",
+            "三种情况分别有81、108、6种，所以至少有一对相邻空位的概率是1 − (81 + 108 + 6)/495 = 20/33。"
+          ],
+          "check": "为什么一排有三个空位不属于所数的反面情况？"
+        }
+      }
+    }
+  ]
+}

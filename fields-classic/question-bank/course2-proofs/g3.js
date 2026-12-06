@@ -3,8 +3,29 @@
 // 「다른 …으로」를 눌러 모양·수가 달라도 같은 논증이 통한다는 것(일반화)을 본다. 그림 도구는 proof-board.js.
 // 정육면체·전개도는 이 파일 안의 작은 3D 도구(돌리기·투영·앞뒤 순서)로 그린다 — 진행값 k의 순수 함수 그대로.
 import { C, P, add, sub, mul, lerp, mid, dist, dirDeg, polar, rot, fold, angleAt, clamp, ease, phase } from "../proof-board.js";
+import { dimArc } from "../length-dim.js?v=20261124h";
 
+// 숫자·낱말 뒤 조사(받침 있으면 「이」·「이에요」): 숫자는 읽는 소리의 끝으로(1·3·6·7·8·0은 받침)
+const hasB = (w) => { const t = String(w).trim(), c = t.charCodeAt(t.length - 1); return c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 > 0 : /[013678]$/.test(t); };
+const yeyo = (w) => `${w}${hasB(w) ? "이에요" : "예요"}`;
+const iga = (w) => `${w}${hasB(w) ? "이" : "가"}`;
 const pick = (list, seed) => list[seed % list.length];
+// 길이 = 두 끝을 짚는 바깥 곡선 점선 + 그 가운데 끊은 자리에 손글씨(스킬 gfield-textbook-design 4-3,
+// 원장 2026-11-24 「도형의 변의 길이를 점선 호를 사용하여 길이를 써야지 기준이잖아」). 곡선·끊는 자리 계산은 length-dim.js dimArc.
+//   away: 도형 안쪽 점 — 그 반대쪽(바깥)으로 휜다 · side: +1/−1로 직접(a→b 진행 방향의 오른쪽이 +) · off: 곡선 꼭대기와 선분 사이
+const HAND = "'FC Hand','Nanum Pen Script',cursive";
+function dimLen(f, a, b, text, { away, side, off = 18, size = 16, color = C.ink, opacity = 1 } = {}) {
+  const l = Math.hypot(b.x - a.x, b.y - a.y);
+  if (opacity <= 0 || text == null || text === "" || l < 2) return f;
+  const nx = -(b.y - a.y) / l, ny = (b.x - a.x) / l, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  const sg = side ?? ((mx - away.x) * nx + (my - away.y) * ny >= 0 ? 1 : -1);
+  // 글자 상자가 선분에 걸리지 않을 만큼은 띄운다(세로 변의 긴 글자). 글자가 구간보다 길면 dimArc가 곡선 바깥에 둔다
+  const fs = size * 1.3, w = [...String(text)].reduce((t, ch) => t + (/[0-9.]/.test(ch) ? 0.56 : /[a-z]/i.test(ch) ? 0.58 : /\s/.test(ch) ? 0.3 : 0.95) * fs, 0);
+  const bend = w + 6 > l * 0.6 ? off : Math.max(off, Math.abs(nx) * w / 2 + Math.abs(ny) * fs * 0.55 + 4);
+  const svg = dimArc(a.x, a.y, b.x, b.y, sg * bend, text, { size: size * 1.3, font: HAND, ink: color, color, width: 1.5, dash: "5 4", gap: 3 })
+    .replace("<text ", `<text stroke="${C.paper}" stroke-width="5" paint-order="stroke" `);   // 다른 글자처럼 종이색 테두리
+  return f.raw(`<g class="pf-dim"${opacity < 1 ? ` opacity="${Math.round(opacity * 100) / 100}"` : ""}>${svg}</g>`);
+}
 const r0 = (v) => Math.round(v);
 const nf = (v) => (Number.isInteger(v) ? String(v) : String(Math.round(v * 10) / 10));
 const bottomNote = (f, text, o = {}) => f.note(P(320, 412), text, o);
@@ -297,10 +318,10 @@ const painted = {
   scenes: [
     { say: (p) => `작은 정육면체를 ${p.n}개씩 ${p.n}줄 ${p.n}층으로 쌓아 큰 정육면체를 만들고, 바닥까지 겉면을 모두 칠했어요. 작은 정육면체는 몇 면씩 칠해졌을까요?`, line: (p) => `작은 정육면체 ${p.n} × ${p.n} × ${p.n} = ${p.n ** 3}개`, ms: 2000 },
     { say: "세 면이 칠해진 것은 세 겉면이 만나는 곳, 바로 큰 정육면체의 꼭짓점에 있어요. 뒤쪽·바닥 꼭짓점은 안 보여도 있어요.", line: "세 면 칠함 = 꼭짓점마다 1개 = 8개", why: "정육면체의 꼭짓점은 8개", ms: 2800 },
-    { say: (p) => `두 면이 칠해진 것은 모서리 위에 있어요. 한 모서리의 ${p.n}개 중 양 끝 2개는 꼭짓점 것이니 빼요.`, line: (p) => `두 면 칠함 = (${p.n} − 2) × 12 = ${p.e}개`, why: (p) => `모서리마다 ${p.m}개, 정육면체의 모서리는 12개`, ms: 2800 },
-    { say: (p) => `한 면만 칠해진 것은 겉면의 가운데에 있어요. 한 면에서 테두리 한 줄씩을 빼면 ${p.m} × ${p.m}개가 남아요.`, line: (p) => `한 면 칠함 = ${p.m} × ${p.m} × 6 = ${p.fc}개`, why: (p) => `면마다 ${p.m} × ${p.m}개, 정육면체의 면은 6개`, ms: 2800 },
+    { say: (p) => `두 면이 칠해진 것은 모서리 위에 있어요. 한 모서리의 ${p.n}개 중 양 끝 2개는 꼭짓점에 있는 것이니 빼요.`, line: (p) => `두 면 칠함 = (${p.n} − 2) × 12 = ${p.e}개`, why: (p) => `모서리마다 ${p.m}개, 정육면체의 모서리는 12개`, ms: 2800 },
+    { say: (p) => `한 면만 칠해진 것은 겉면의 가운데에 있어요. 한 면에서 테두리 한 줄씩을 빼면 ${p.m}개씩 ${p.m}줄, ${p.m * p.m}개가 남아요.`, line: (p) => `한 면 칠함 = ${p.m} × ${p.m} × 6 = ${p.fc}개`, why: (p) => `면마다 ${p.m} × ${p.m}개, 정육면체의 면은 6개`, ms: 2800 },
     { say: "칠해진 겉 한 겹을 걷어 내면, 하나도 칠해지지 않은 속의 정육면체가 나와요.", line: (p) => `안 칠함 = ${p.m} × ${p.m} × ${p.m} = ${p.in}개`, why: (p) => `겉 한 겹을 걷으면 가로·세로·높이가 모두 2씩 줄어 ${p.m}`, ms: 2800 },
-    { say: (p) => `모두 더하면 처음 개수 ${p.n ** 3}개와 꼭 맞아요. 「다른 크기로」를 눌러 보세요. 크기가 달라도 같은 까닭으로 셀 수 있어요.`, line: (p) => `8 + ${p.e} + ${p.fc} + ${p.in} = ${p.n ** 3} (빠짐도 겹침도 없다)`, why: "어떤 작은 정육면체든 칠해진 면 수가 꼭 하나로 정해진다", ms: 1800 },
+    { say: (p) => `모두 더하면 처음 개수 ${p.n ** 3}개와 같아요. 「다른 크기로」를 눌러 보세요. 크기가 달라도 같은 까닭으로 셀 수 있어요.`, line: (p) => `8 + ${p.e} + ${p.fc} + ${p.in} = ${p.n ** 3} (빠짐도 겹침도 없다)`, why: "어떤 작은 정육면체든 칠해진 면 수가 꼭 하나로 정해진다", ms: 1800 },
   ],
   draw(f, k, p) {
     const { n, g, O } = p;
@@ -373,10 +394,10 @@ const parallel = {
   },
   scenes: [
     { say: "두 직선 가와 나는 평행해요(같은 방향으로 끝없이 나란히 가요). 비스듬한 직선이 둘을 지나며 각을 만들어요. 위의 ㉠과 아래의 각들은 어떤 사이일까요?", line: (p) => `가와 나는 평행, ㉠ = ${p.a}°`, ms: 2000 },
-    { say: "위쪽 만난 자리를 그대로 비스듬한 선을 따라 미끄러뜨려 아래로 내려 봐요. 가는 나에, 비스듬한 선은 제자리에 꼭 겹쳐요.", line: (p) => `동위각 ㉡ = ㉠ = ${p.a}°`, why: "가와 나의 방향이 같아서, 미끄러뜨리면 ㉠이 ㉡에 꼭 포개진다", ms: 3000 },
-    { say: "아래쪽 만난 자리에서 ㉡을 반 바퀴 돌려요. 마주 보는 자리 ㉢에 꼭 겹쳐요.", line: (p) => `맞꼭지각 ㉢ = ㉡ = ${p.a}°`, why: "두 곧은 선은 반 바퀴 돌려도 제자리 → 마주 보는 각이 포개진다", ms: 2600 },
+    { say: "위쪽 만난 자리를 그대로 비스듬한 선을 따라 미끄러뜨려 아래로 내려 봐요. 직선 가는 직선 나에, 비스듬한 선은 제자리에 꼭 겹쳐요.", line: (p) => `동위각 ㉡ = ㉠ = ${p.a}°`, why: "가와 나의 방향이 같아서, 미끄러뜨리면 ㉠이 ㉡에 꼭 포개진다", ms: 3000 },
+    { say: "아래쪽 만난 자리에서 ㉡을 반 바퀴 돌려요. 마주 보는 자리 ㉢에 그대로 겹쳐요.", line: (p) => `맞꼭지각 ㉢ = ㉡ = ${p.a}°`, why: "두 곧은 선은 반 바퀴 돌려도 제자리 → 마주 보는 각이 포개진다", ms: 2600 },
     { say: "그러면 ㉠과 ㉢은 Z자 모양의 양쪽에서 엇갈려 있는 각(엇각)이에요.", line: "엇각 ㉢ = ㉠", why: "㉠ = ㉡ 이고 ㉡ = ㉢ 이니까", ms: 2400 },
-    { say: "㉣은 ㉠과 같은 쪽 안쪽에 있어요(동측내각). ㉡과 ㉣을 붙이면 비스듬한 선 위의 곧은 선이 돼요.", line: (p) => `동측내각 ㉠ + ㉣ = ${p.a}° + ${p.d}° = 180°`, why: "㉡ + ㉣ = 곧은 선 = 180° 이고, ㉡ = ㉠", ms: 2600 },
+    { say: "㉣은 ㉠과 같은 쪽 안쪽에 있어요. 이런 두 각을 동측내각이라고 해요. 「동측」은 비스듬한 선의 같은 쪽, 「내각」은 두 평행선 사이의 안쪽이라는 뜻이에요. ㉡과 ㉣을 붙이면 곧은 선이 되고 ㉡은 ㉠과 같으니, 동측내각 ㉠과 ㉣을 더하면 180°예요.", line: (p) => `동측내각 ㉠ + ㉣ = ${p.a}° + ${p.d}° = 180°`, why: "㉡ + ㉣ = 곧은 선 = 180° 이고, ㉡ = ㉠", ms: 3600 },
     { say: "「다른 기울기로」를 눌러 보세요. 비스듬한 선이 어떻게 기울어도 같은 까닭이 통해요.", line: "평행선: 동위각·엇각은 같고, 동측내각의 합은 180°", why: "모두 「미끄러뜨리면 포개진다」와 「곧은 선 = 180°」에서 나온다", ms: 1600 },
   ],
   draw(f, k, p) {
@@ -437,7 +458,7 @@ const exteriorTri = {
     { say: "삼각형 안의 세 각을 모두 더하면 180°예요.", line: "㉠ + ㉡ + ㉢ = 180°", why: "삼각형 세 각의 합은 180°", ms: 2000 },
     { say: "두 식 모두 180°에서 ㉢을 빼면 남는 것을 말하고 있어요.", line: "㉣ = ㉠ + ㉡", why: "㉣도, ㉠ + ㉡도 똑같이 180° − ㉢", ms: 2200 },
     { say: "그림으로도 확인해요. ㄷ에서 ㄱㄴ과 평행한 선을 긋고, ㉡은 밑변을 따라 미끄러뜨리고, ㉠은 ㄱㄷ의 가운데 점을 중심으로 반 바퀴 돌려요.", line: "㉡(동위각)과 ㉠(엇각)이 ㉣을 빈틈없이 채운다", why: "평행선의 동위각·엇각은 같다", ms: 4000 },
-    { say: (p) => `이 삼각형은 ㉣ = ${p.a}° + ${p.b}° = ${p.d}°. 「다른 삼각형으로」를 눌러도 같은 까닭이 통해요.`, line: (p) => `삼각형의 외각 = 이웃하지 않은 두 내각의 합 (${p.d}° = ${p.a}° + ${p.b}°)`, why: "어떤 삼각형이든 ㉢ + ㉣과 세 각의 합이 모두 180°", ms: 1600 },
+    { say: (p) => `이 삼각형에서는 ㉣ = ${p.a}° + ${p.b}° = ${p.d}°. 「다른 삼각형으로」를 눌러도 같은 까닭이 통해요.`, line: (p) => `삼각형의 외각 = 이웃하지 않은 두 내각의 합 (${p.d}° = ${p.a}° + ${p.b}°)`, why: "어떤 삼각형이든 ㉢ + ㉣과 세 각의 합이 모두 180°", ms: 1600 },
   ],
   draw(f, k, p) {
     const { A, B, E } = p, Cc = p.C;
@@ -495,7 +516,7 @@ const parallelogram = {
     { say: (p) => `밑변이 ${p.b}cm인 평행사변형이에요. 넓이를 구하려면 무엇을 알아야 할까요?`, line: (p) => `평행사변형 ㄱㄴㄷㄹ, 밑변 ${p.b}cm`, ms: 1600 },
     { say: "ㄱ에서 밑변에 수직인 선을 그어요. 이 길이가 높이예요.", line: (p) => `높이 ㄱㅁ = ${p.h}cm`, why: "높이는 두 밑변 사이의 거리 = 밑변에 수직인 선분의 길이", ms: 2200 },
     { say: "높이를 따라 잘라 왼쪽 삼각형 조각을 떼어 내요.", line: "높이를 따라 자르면 직각삼각형 조각 하나", why: "높이가 밑변과 수직이라 자른 자리가 직각", ms: 1800 },
-    { say: "조각을 밑변을 따라 오른쪽으로 밀어요. 비스듬한 변이 반대쪽 비스듬한 변에 꼭 맞아요.", line: "조각이 오른쪽 빈자리에 빈틈없이 맞는다", why: "ㄱㄴ과 ㄹㄷ은 마주 보는 변이라 평행하고 길이가 같다", ms: 2800 },
+    { say: "조각을 밑변을 따라 오른쪽으로 밀어요. 비스듬한 변이 반대쪽 비스듬한 변과 맞붙어요.", line: "조각이 오른쪽 빈자리에 빈틈없이 맞는다", why: "ㄱㄴ과 ㄹㄷ은 마주 보는 변이라 평행하고 길이가 같다", ms: 2800 },
     { say: (p) => `직사각형이 됐어요. 가로는 밑변 ${p.b}cm, 세로는 높이 ${p.h}cm 그대로예요.`, line: (p) => `넓이 = ${p.b} × ${p.h} = ${nf(p.area)}㎠`, why: "자르고 옮겨도 넓이는 그대로, 직사각형 넓이 = 가로 × 세로", ms: 2200 },
     { say: "「다른 평행사변형으로」를 눌러 보세요. 얼마나 기울어졌든 같은 방법이 통해요.", line: "평행사변형의 넓이 = 밑변 × 높이", why: "어느 평행사변형도 높이를 따라 잘라 옮기면 밑변·높이가 같은 직사각형", ms: 1600 },
   ],
@@ -517,13 +538,15 @@ const parallelogram = {
     // 높이
     f.seg(A, H, { stroke: C.purple, w: 2.6, dash: "7 6", grow: s1, opacity: s1 });
     f.right(H, A, Cc, { opacity: s1, color: C.purple });
-    f.label(add(mid(A, H), P(18, 0)), `${nf(p.h)}cm`, { size: 16, color: C.purple, opacity: s1 * (1 - s4), anchor: "start" });
+    dimLen(f, A, H, `${nf(p.h)}cm`, { side: -1, off: 18, color: C.purple, opacity: s1 * (1 - s4) });   // 높이(오른쪽으로 휜 호)
     // 밑변 길이
-    f.label(add(mid(H, Cc), P(0, 26)), `밑변 ${nf(p.b)}cm`, { size: 16, opacity: clamp(s0 * 2 - 1) * (1 - phase(k, 4, 0, 0.3)) });
+    // 조각을 밀면 밑변도 ㅁ에서 시작하는 직사각형 아랫변으로 함께 옮겨 간다(길이는 그대로). 아래의 ㅁ·ㄷ 이름보다 더 아래로
+    const slide = P(p.s * u * s3, 0);
+    dimLen(f, add(B, slide), add(Cc, slide), `밑변 ${nf(p.b)}cm`, { side: 1, off: 38, opacity: clamp(s0 * 2 - 1) * (1 - phase(k, 4, 0, 0.3)) });
     if (s4 > 0) {
       const R1 = H, R2 = add(H, P(p.b * u, 0));
-      f.label(add(mid(R1, R2), P(0, 36)), `가로 ${nf(p.b)}cm`, { size: 16, opacity: phase(k, 4, 0.3, 1) });
-      f.label(add(P(R2.x, (R2.y + A.y) / 2), P(14, 0)), `세로 ${nf(p.h)}cm`, { size: 16, opacity: s4, anchor: "start" });
+      dimLen(f, R1, R2, `가로 ${nf(p.b)}cm`, { side: 1, off: 38, opacity: phase(k, 4, 0.3, 1) });
+      dimLen(f, R2, P(R2.x, A.y), `세로 ${nf(p.h)}cm`, { side: 1, off: 22, opacity: s4 });
     }
     // 같은 변 표시(장면 4)
     f.ticks(piece[0], piece[1], { n: 2, opacity: s3 * (1 - s4), color: C.orange }).ticks(D, Cc, { n: 2, opacity: s3 * (1 - s4), color: C.orange });
@@ -575,8 +598,10 @@ const triArea = {
     const foot = at(ax, 0);
     f.seg(A, foot, { stroke: C.purple, w: 2.4, dash: "7 6", opacity: clamp(s0 * 2 - 1) });
     f.right(foot, A, ax <= b - 0.6 ? Cc : B, { color: C.purple, opacity: clamp(s0 * 2 - 1) });
-    f.label(add(mid(A, foot), P(12, 0)), `${nf(h)}cm`, { size: 16, color: C.purple, anchor: "start", opacity: clamp(s0 * 2 - 1) });
-    f.label(add(mid(B, Cc), P(0, 22)), `${nf(b)}cm`, { size: 16, opacity: clamp(s0 * 2 - 1) });
+    // 높이의 호는 가운데 높이에서 변까지 자리가 더 넓은 쪽으로(꼭짓점이 움직이면 부드럽게 넘어간다)
+    const roomL = ax > 0 ? ax / 2 : 99, roomR = ax < b ? (b - ax) / 2 : 99;
+    dimLen(f, A, foot, `${nf(h)}cm`, { side: -clamp((roomR - roomL) * 2, -1, 1), off: 14, color: C.purple, opacity: clamp(s0 * 2 - 1) });
+    dimLen(f, B, Cc, `${nf(b)}cm`, { side: 1, off: 20, opacity: clamp(s0 * 2 - 1) });
     f.label(add(A, P(0, -18)), "ㄱ").label(add(B, P(-14, 12)), "ㄴ").label(add(Cc, P(12, 14)), "ㄷ");
     if (s1 > 0 && s1 < 1) f.dot(M, { r: 4.5, fill: C.orange });
     bottomNote(f, `평행사변형 ${nf(b)} × ${nf(h)} = ${nf(b * h)} → 삼각형 ${nf(b * h)} ÷ 2 = ${nf(p.area)}㎠`, { opacity: swap(k, 2, 3), size: 19 });
@@ -606,11 +631,11 @@ const perpDiag = {
     return { ...s, u, O, U, D, L, R, w, hh, area: (w * hh) / 2 };
   },
   scenes: [
-    { say: (p) => `두 대각선이 서로 수직으로 만나는 ${p.name}이에요. 대각선의 길이는 ${p.w}cm와 ${p.hh}cm예요. 넓이를 구해 봐요.`, line: (p) => `대각선 ㄴㄹ = ${p.w}cm, ㄱㄷ = ${p.hh}cm, 서로 수직`, ms: 1800 },
+    { say: (p) => `두 대각선이 서로 수직으로 만나는 ${yeyo(p.name)}. 대각선의 길이는 ${p.w}cm와 ${p.hh}cm예요. 넓이를 구해 봐요.`, line: (p) => `대각선 ㄴㄹ = ${p.w}cm, ㄱㄷ = ${p.hh}cm, 서로 수직`, ms: 1800 },
     { say: "네 꼭짓점을 지나면서 대각선과 나란한 선을 그어, 사각형을 감싸는 직사각형을 만들어요.", line: (p) => `감싼 직사각형: 가로 ${p.w}cm, 세로 ${p.hh}cm`, why: "가로는 대각선 ㄴㄹ, 세로는 대각선 ㄱㄷ과 길이가 같다", ms: 2200 },
     { say: "두 대각선이 직사각형을 작은 직사각형 4개로 나눠요. 작은 직사각형마다 사각형의 한 변이 대각선이 되어 둘로 나눠요.", line: "작은 직사각형마다 안쪽 삼각형 하나 + 바깥 삼각형 하나", why: "대각선이 수직이라 네 조각이 모두 직사각형", ms: 2400 },
     { say: "바깥 삼각형을 그 변의 가운데 점을 중심으로 반 바퀴 돌려 봐요. 안쪽 삼각형에 꼭 겹쳐요.", line: "바깥 4조각 = 안쪽 4조각", why: "직사각형을 대각선으로 자른 두 삼각형은 똑같다", ms: 3400 },
-    { say: "그러니 사각형은 감싼 직사각형의 꼭 절반이에요.", line: (p) => `넓이 = ${p.w} × ${p.hh} ÷ 2 = ${nf(p.area)}㎠`, why: "안쪽(사각형) = 바깥, 둘을 합치면 직사각형", ms: 2000 },
+    { say: "그러니 사각형은 감싼 직사각형의 절반이에요.", line: (p) => `넓이 = ${p.w} × ${p.hh} ÷ 2 = ${nf(p.area)}㎠`, why: "안쪽(사각형) = 바깥, 둘을 합치면 직사각형", ms: 2000 },
     { say: "「다른 사각형으로」를 눌러 보세요. 대각선이 수직이기만 하면 마름모·정사각형·연 모양 모두 같은 까닭이에요.", line: "대각선이 수직인 사각형의 넓이 = 두 대각선의 곱 ÷ 2", why: "대각선이 만나는 자리가 어디든 네 조각이 직사각형", ms: 1600 },
   ],
   draw(f, k, p) {
@@ -630,11 +655,8 @@ const perpDiag = {
     f.seg(U, D, { stroke: C.ink, w: 2, dash: "6 5", opacity: clamp(s0 * 2 - 1) });
     f.right(O, R, U, { opacity: clamp(s0 * 2 - 1) * (1 - s2) });
     // 길이 표시
-    const by = K.dl.y + 46, rx = K.dr.x + 60;
-    f.seg(P(K.dl.x, by), P(K.dr.x, by), { stroke: C.orange, w: 1.6, opacity: s1 }).seg(P(K.dl.x, by - 6), P(K.dl.x, by + 6), { stroke: C.orange, w: 1.6, opacity: s1 }).seg(P(K.dr.x, by - 6), P(K.dr.x, by + 6), { stroke: C.orange, w: 1.6, opacity: s1 });
-    f.seg(P(rx, K.ur.y), P(rx, K.dr.y), { stroke: C.orange, w: 1.6, opacity: s1 }).seg(P(rx - 6, K.ur.y), P(rx + 6, K.ur.y), { stroke: C.orange, w: 1.6, opacity: s1 }).seg(P(rx - 6, K.dr.y), P(rx + 6, K.dr.y), { stroke: C.orange, w: 1.6, opacity: s1 });
-    f.label(P((K.dl.x + K.dr.x) / 2, by), `${p.w}cm`, { size: 16, opacity: s1, color: "#b35f00" });
-    f.label(P(rx, (K.ur.y + K.dr.y) / 2), `${p.hh}cm`, { size: 16, opacity: s1, color: "#b35f00" });
+    dimLen(f, K.dl, K.dr, `${p.w}cm`, { away: O, off: 24, opacity: s1, color: "#b35f00" });
+    dimLen(f, K.ur, K.dr, `${p.hh}cm`, { away: O, off: 24, opacity: s1, color: "#b35f00" });
     f.label(add(U, P(0, -18)), "ㄱ").label(add(L, P(-16, 0)), "ㄴ").label(add(D, P(0, 18)), "ㄷ").label(add(R, P(16, 0)), "ㄹ");
     const x = 628;
     if (s4 > 0) {

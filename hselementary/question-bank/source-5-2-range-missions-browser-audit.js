@@ -25,6 +25,8 @@ async function isolatedPage(browser, width) {
   result.freshContexts++;
   await context.route("**/*", route => {
     const url = new URL(route.request().url());
+    // 2026-11-24: 등록 생성기 출력과 화면 문항을 그대로 비교하는 계약 감사이므로 problem-hint-policy.js를 끈다. HSE_KEEP_HINT_POLICY=1이면 켬.
+    if (process.env.HSE_KEEP_HINT_POLICY !== "1" && /\/problem-hint-policy\.js$/.test(url.pathname)) return route.fulfill({ status: 200, contentType: "application/javascript", body: "/* problem hint policy disabled for the generator contract audit */" });
     if (url.origin !== origin) { result.externalBlocked[url.origin] = (result.externalBlocked[url.origin] || 0) + 1; return route.fulfill({ status: 200, contentType: "text/plain", body: "" }); }
     const file = path.resolve(repo, `.${decodeURIComponent(url.pathname)}${url.pathname.endsWith("/") ? "index.html" : ""}`);
     const relative = path.relative(repo, file);
@@ -53,7 +55,8 @@ async function rendered(page, expected, difficulty) {
       const marker = item.querySelector(".source52-mission-question");
       if (!marker) return { error: "missing marker" };
       const id = marker.dataset.sourceItem, variant = Number(marker.dataset.poolIndex);
-      const q = window.HSE_SOURCE_52_RANGE_MISSIONS.getQuestion(id, variant, args.difficulty);
+      // 2026-11-28: 화면 문항은 number-josa.js가 숫자 뒤 조사를 보정한 결과이므로 같은 보정을 거친 문항과 비교한다.
+      const q = window.HSE_NUMBER_JOSA.fixQuestion(window.HSE_SOURCE_52_RANGE_MISSIONS.getQuestion(id, variant, args.difficulty));
       const type = window.HSE_CURRICULUM.semesters.flatMap(s => s.units.flatMap(u => u.subunits.flatMap(g => g.types))).find(t => t.id === id);
       const registered = window.HSE_GENERATORS.generate(type, 1, args.difficulty, 1, variant);
       return { id, variant, offset: Number(marker.dataset.difficultyOffset), answer: norm(q.answer), solution: plain(q.solution),

@@ -1,7 +1,10 @@
+import { TEXTBOOK_REMAPS } from "./textbook-remaps.js";
+const REMAPPED = new Set(TEXTBOOK_REMAPS.filter((row) => row[0] === "book-08").map((row) => row[5]));
 import { CURRICULUM, TEXTBOOK_STAGES, textbookGuideForType, typeById } from "./source-data.js";
 import { GENERATORS } from "./generators.js";
 import { BOOK08_UNIT_TEST_GENERATORS } from "./book08-generators.js";
 import { book08Markup } from "./book08-renderers.js";
+import { BOOK08_STRUCTURE_TYPE_ROWS } from "./book08-structure-generators.js";
 
 const iterations = Number(process.env.BOOK08_ITERATIONS || 1000);
 const book = CURRICULUM.find((item) => item.id === "book-08");
@@ -441,7 +444,7 @@ function referenceKeys(stage, references) {
 
 if (!book) throw new Error("book-08 missing");
 if (units.length !== 4) throw new Error(`book-08 unit count ${units.length}`);
-if (typeIds.length !== 51) throw new Error(`book-08 type count ${typeIds.length}`);
+if (typeIds.length !== 122) throw new Error(`book-08 type count ${typeIds.length}`);
 
 let sourceQuestionCount = 0;
 units.forEach((unit, unitIndex) => {
@@ -468,6 +471,429 @@ units.forEach((unit, unitIndex) => {
 });
 if (sourceQuestionCount !== 164) throw new Error(`book-08 source count ${sourceQuestionCount}`);
 
+
+// ── 교재 번호 꼴 새 유형(book08-structure-generators.js) — 생성기 풀이기와 따로 다시 센다.
+const STRUCTURE_HEAVY = new Set(["seven-letter-relations-b8", "all-shape-cryptarithm-b8", "symbol-network-b8", "square-frame-b8", "product-matrix-hidden-b8"]);
+const evalExpr = (side, val) => {
+  // ×·÷ 먼저, 그다음 +·− (음수·나누어떨어지지 않음은 null)
+  const terms = [];
+  const ops = [];
+  let cur = val(side[0]);
+  for (let i = 1; i < side.length; i += 2) {
+    const op = side[i];
+    const v = val(side[i + 1]);
+    if (cur === null || v === null) return null;
+    if (op === "×") cur *= v;
+    else if (op === "÷") cur = v === 0 || cur % v ? null : cur / v;
+    else { terms.push(cur); ops.push(op); cur = v; }
+  }
+  if (cur === null) return null;
+  terms.push(cur);
+  let acc = terms[0];
+  for (let i = 0; i < ops.length; i += 1) { acc = ops[i] === "+" ? acc + terms[i + 1] : acc - terms[i + 1]; if (acc < 0) return null; }
+  return acc;
+};
+function injectiveSolutions(k, pool, ok) {
+  const sols = [];
+  const vals = new Array(k);
+  const used = new Set();
+  const visit = (i) => {
+    if (i === k) { if (ok(vals)) sols.push([...vals]); return; }
+    for (const v of pool) { if (used.has(v)) continue; used.add(v); vals[i] = v; visit(i + 1); used.delete(v); }
+  };
+  visit(0);
+  return sols;
+}
+const wordValue = (word, vals) => Number(word.map((t) => (typeof t === "number" ? vals[t] : t)).join(""));
+function cryptCount(addends, result, k, { distinct = true, reserve = [] } = {}) {
+  const pool = range10.filter((d) => !(distinct && reserve.includes(d)));
+  const leadBad = (vals) => [...addends, result].some((w) => w.length > 1 && typeof w[0] === "number" && vals[w[0]] === 0);
+  const ok = (vals) => !leadBad(vals) && addends.reduce((s, w) => s + wordValue(w, vals), 0) === wordValue(result, vals);
+  if (distinct) return injectiveSolutions(k, pool, ok);
+  const sols = [];
+  const vals = new Array(k);
+  const visit = (i) => { if (i === k) { if (ok(vals)) sols.push([...vals]); return; } for (const d of range10) { vals[i] = d; visit(i + 1); } };
+  visit(0);
+  return sols;
+}
+const range10 = Array.from({ length: 10 }, (_, i) => i);
+const product = (list) => list.reduce((a, b) => a * b, 1);
+
+function validateStructure(problem, id, difficulty) {
+  const meta = problem.meta;
+  const numeric = numericAnswer(problem);
+  // 거꾸로 생각하기는 흐름 그림 없이 글로만 낸다(원장 2026-11-27 「그림빼」).
+  if (!["reverse-give-receive-split-b8", "sequential-fraction-chain-b8", "product-chain-digit-sum-b8", "three-share-two-moves-b8"].includes(meta.family)) assert(problem.visual?.kind === "fig" && /<svg/.test(problem.visual.html), id, difficulty, "그림 없음");
+  assert(!/\d\/\d/.test(problem.prompt), id, difficulty, "빗금 분수");
+  assert(!hasWrongNumberParticle(problem.prompt) && !hasWrongNumberParticle(problem.solution), id, difficulty, "수 뒤 조사 오류");
+  switch (meta.family) {
+    case "reverse-give-receive-split-b8": {
+      const forward = meta.order === "trade-then-split" ? (meta.start - meta.give + meta.get) / 2 : meta.start / 2 + meta.get - meta.give;
+      assert(forward === meta.left && Number.isInteger(forward) && parseInt(problem.answer, 10) === meta.start, id, difficulty, "주고받기·나누기 거꾸로 오류"); return;
+    }
+    case "circle-fraction-marbles-b8":
+      assert(meta.parts.length === 4 && meta.parts.every((q) => q.shaded.length === q.k && q.k >= 1 && q.k < q.n && q.count * q.n === meta.total * q.k), id, difficulty, "원 분수 구슬 오류");
+      assert(((problem.visual?.html || "").match(/<path /g) || []).length === meta.parts.reduce((a, q) => a + q.n, 0), id, difficulty, "원 칸 수 그림 오류"); return;
+    case "sequential-fraction-chain-b8": {
+      let v = meta.start;
+      meta.dens.forEach((d) => { assert(v % d === 0, id, difficulty, "분수만큼 먹기 나누어떨어짐"); v -= v / d; });
+      assert(v === meta.left && meta.dens.length === meta.steps && parseInt(problem.answer, 10) === meta.start, id, difficulty, "분수 차례로 먹기 오류"); return;
+    }
+    case "symbol-network-b8": {
+      const eqs = meta.equations;
+      const sols = injectiveSolutions(meta.values.length, meta.pool, (vals) => eqs.every((eq) => {
+        const val = (t) => (typeof t === "number" ? vals[t] : Number(t));
+        const l = evalExpr(eq.L, val);
+        return l !== null && l === evalExpr(eq.R, val);
+      }));
+      assert(sols.length === 1 && same(sols[0], meta.values), id, difficulty, `도형 식 답 ${sols.length}개`);
+      assert(numeric === meta.ask.reduce((s, a) => s + meta.values[a], 0), id, difficulty, "도형 식 답 값 오류");
+      return;
+    }
+    case "square-frame-b8": {
+      const lines = [[0, 1, 2], [0, 3, 5], [2, 4, 7], [5, 6, 7]];
+      const k = meta.values.length;
+      const sols = injectiveSolutions(k, meta.pool, (vals) => lines.every(([a, b, c], i) => {
+        const x = vals[meta.pos[a]];
+        const y = vals[meta.pos[b]];
+        const op = meta.ops[i];
+        const r = op === "+" ? x + y : op === "−" ? (x >= y ? x - y : null) : op === "×" ? x * y : (y && x % y === 0 ? x / y : null);
+        return r === vals[meta.pos[c]];
+      }));
+      const kept = meta.order ? sols.filter((v) => v[meta.order.big] > v[meta.order.small]) : sols;
+      const answers = [...new Set(kept.map((v) => meta.ask.reduce((s, a) => s + v[a], 0)))].sort((a, b) => a - b);
+      if (meta.mode === "two") assert(answers.length === 2, id, difficulty, `두 가지 경우가 아님: ${answers}`);
+      else assert(answers.length === 1, id, difficulty, `답이 하나가 아님: ${answers}`);
+      assert(String(problem.answer) === answers.join(", "), id, difficulty, "사각 틀 답 오류");
+      return;
+    }
+    case "product-matrix-fill-b8":
+      meta.parts.forEach((part) => {
+        assert(part.cells.every((row) => row.filter((v) => v !== "").length === 2), id, difficulty, "줄마다 두 칸이 아님");
+        [0, 1, 2, 3].forEach((c) => assert(part.cells.filter((row) => row[c] !== "").length === 2, id, difficulty, "세로줄 두 칸 아님"));
+        assert(same(part.rows, part.cells.map((row) => product(row.filter((v) => v !== "")))), id, difficulty, "가로 곱 오류");
+        assert(same(part.cols, [0, 1, 2, 3].map((c) => product(part.cells.map((row) => row[c]).filter((v) => v !== "")))), id, difficulty, "세로 곱 오류");
+      });
+      return;
+    case "product-matrix-hidden-b8":
+      meta.parts.forEach((part) => {
+        // 숫자마다 (가로줄, 세로줄)을 고르는 모든 방법을 센다
+        const digits = [2, 3, 4, 5, 6, 7, 8, 9];
+        let count = 0;
+        const rowOf = {};
+        const rowUse = [0, 0, 0, 0];
+        const visit = (i) => {
+          if (count > 1) return;
+          if (i === digits.length) {
+            const rowsOk = [0, 1, 2, 3].every((r) => product(digits.filter((d) => rowOf[d] === r)) === part.rows[r]);
+            if (!rowsOk) return;
+            const colOf = {};
+            const colUse = [0, 0, 0, 0];
+            const taken = new Set();
+            const visitCol = (j) => {
+              if (count > 1) return;
+              if (j === digits.length) {
+                if ([0, 1, 2, 3].every((c) => product(digits.filter((d) => colOf[d] === c)) === part.cols[c])) count += 1;
+                return;
+              }
+              const d = digits[j];
+              for (let c = 0; c < 4; c += 1) {
+                const key = `${rowOf[d]},${c}`;
+                if (colUse[c] === 2 || taken.has(key)) continue;
+                colUse[c] += 1; taken.add(key); colOf[d] = c;
+                visitCol(j + 1);
+                colUse[c] -= 1; taken.delete(key);
+              }
+            };
+            visitCol(0);
+            return;
+          }
+          const d = digits[i];
+          for (let r = 0; r < 4; r += 1) {
+            if (rowUse[r] === 2 || part.rows[r] % d) continue;
+            rowUse[r] += 1; rowOf[d] = r;
+            visit(i + 1);
+            rowUse[r] -= 1;
+          }
+        };
+        visit(0);
+        assert(count === 1, id, difficulty, `숨은 곱셈 매트릭스 답 ${count}개`);
+      });
+      return;
+    case "shape-pyramid-b8":
+    case "shape-result-cryptarithm-b8":
+    case "multi-row-shape-b8":
+    case "all-shape-cryptarithm-b8":
+      meta.parts.forEach((part) => {
+        const sols = cryptCount(part.addends, part.result, part.k);
+        assert(sols.length === 1 && same(sols[0], part.vals), id, difficulty, `복면산 답 ${sols.length}개`);
+      });
+      return;
+    case "blank-digit-sum-both-b8":
+      meta.parts.forEach((part) => {
+        const sols = cryptCount(part.addends, part.result, 4, { distinct: false });
+        const sums = new Set(sols.map((v) => v.reduce((a, b) => a + b, 0)));
+        assert(sols.length > 0 && sums.size === 1 && [...sums][0] === part.digitSum, id, difficulty, "빈칸 숫자 합이 하나가 아님");
+      });
+      return;
+    case "cards-cryptarithm-b8": {
+      const t = meta.truth;
+      assert(same([...t].sort(), [1, 2, 3, 4, 5, 6, 7, 8]) && 100 * t[0] + 10 * t[1] + t[2] + 10 * t[3] + t[4] === 100 * t[5] + 10 * t[6] + t[7], id, difficulty, "카드 덧셈식 오류");
+      const hidden = [0, 1, 2, 3, 4, 5, 6, 7].filter((i) => !meta.shown.includes(i));
+      const rest = hidden.map((i) => t[i]);
+      const marks = new Set();
+      injectiveSolutions(hidden.length, rest, (vals) => {
+        const full = [...t];
+        hidden.forEach((i, j) => { full[i] = vals[j]; });
+        const ok = 100 * full[0] + 10 * full[1] + full[2] + 10 * full[3] + full[4] === 100 * full[5] + 10 * full[6] + full[7];
+        if (ok) marks.add(full[meta.mark]);
+        return ok;
+      });
+      assert(marks.size === 1 && numeric === t[meta.mark], id, difficulty, "㉠ 값이 하나가 아님");
+      return;
+    }
+    case "ordered-shape-two-digit-b8": {
+      const sols = cryptCount(meta.addends, meta.result, 3, { reserve: meta.reserve }).filter((v) => v[meta.small] < v[meta.big]);
+      assert(sols.length === 1 && same(sols[0], meta.truth), id, difficulty, `크기 조건 복면산 답 ${sols.length}개`);
+      return;
+    }
+    case "repeated-addend-all-b8": {
+      const sols = cryptCount(meta.addends, meta.result, meta.k);
+      const values = [...new Set(sols.map((v) => v[meta.ask]))].sort((a, b) => a - b);
+      assert(sols.length >= 2 && values.length === sols.length && String(problem.answer) === values.join(", "), id, difficulty, "여러 번 더한 복면산 답 모두 오류");
+      return;
+    }
+    case "reverse-steps-b8": {
+      const end = meta.steps.reduce((v, [op, x]) => (op === "+" ? v + x : v - x), meta.start);
+      assert(end === meta.final && numeric === meta.start, id, difficulty, "거꾸로 풀기 오류");
+      return;
+    }
+    case "give-as-much-equal-b8": {
+      let a = meta.first;
+      let b = meta.second;
+      a -= b; b *= 2;
+      a += meta.returned; b -= meta.returned;
+      assert(a === meta.n && b === meta.n, id, difficulty, "가진 만큼 주기 결과가 같지 않음");
+      assert(numeric === meta.first, id, difficulty, "가진 만큼 주기 답 오류");
+      return;
+    }
+    case "chained-difference-equalize-b8": {
+      // 다를 0으로 두고 가 = p+q, 다 = 0 → give개를 주면 같아지는지
+      const a = meta.p + meta.q;
+      assert(a - meta.give === meta.give && numeric === meta.give, id, difficulty, "이어진 차 같게 만들기 오류");
+      return;
+    }
+    case "age-sum-after-years-b8":
+      assert(meta.o + meta.n + meta.y + meta.n === meta.sum && problem.answer.includes(`${meta.o + meta.n}살`) && problem.answer.includes(`${meta.y + meta.n}살`), id, difficulty, "몇 년 뒤 나이 오류");
+      return;
+    case "total-give-equal-b8": {
+      const b = meta.half - meta.g;
+      const a = meta.total - b;
+      assert(a - meta.g === b + meta.g && numeric === (meta.askA ? a : b), id, difficulty, "합과 준 수 오류");
+      return;
+    }
+    case "three-total-give-equal-b8":
+      assert(meta.known + meta.xv + meta.yv === meta.total && meta.xv - meta.g === meta.yv + meta.g && numeric === meta.xv, id, difficulty, "세 사람 표 오류");
+      return;
+    case "transfer-for-multiple-b8":
+      assert((meta.bStart + meta.moved) === meta.k * (meta.aStart - meta.moved) && meta.aStart - meta.moved > 0 && numeric === meta.moved, id, difficulty, "몇 배가 되게 주기 오류");
+      return;
+    case "shape-sum-difference-b8":
+      meta.parts.forEach((m, i) => {
+        assert(m.big + m.small === m.sum && m.big - m.small === m.diff && m.small > 0, id, difficulty, "합과 차 식 오류");
+        assert(String(problem.answer).includes(`(${i + 1}) `) && String(problem.answer).includes(`=${m.big}, `), id, difficulty, "합과 차 답 오류");
+      });
+      return;
+    case "mutual-give-as-much-b8": {
+      let [x, y] = meta.start;
+      for (let r = 0; r < meta.rounds; r += 1) { if (r % 2 === 0) { x -= y; y *= 2; } else { y -= x; x *= 2; } assert(x > 0 && y > 0, id, difficulty, "옮기는 중 0 이하"); }
+      assert(x === meta.n && y === meta.n, id, difficulty, "서로 가진 만큼 옮기기 결과 오류");
+      return;
+    }
+    case "symbol-chain-four-b8": {
+      // 네 미지수 연립식을 1~40 범위 완전 탐색으로 다시 푼다
+      let count = 0, hit = null;
+      const v = [0, 0, 0, 0];
+      const rec = (k) => {
+        if (count > 1) return;
+        if (k === 4) { if (meta.eqs.every((e) => e.terms.reduce((s, x) => s + v[x], 0) === e.total)) { count += 1; hit = v.slice(); } return; }
+        for (let x = 1; x <= 40; x += 1) { v[k] = x; if (meta.eqs.slice(0, k + 1).every((e) => e.terms.every((y) => y <= k) ? e.terms.reduce((s, y) => s + v[y], 0) === e.total : true)) rec(k + 1); }
+      };
+      rec(0);
+      assert(count === 1 && String(hit[meta.ask]) === String(problem.answer), id, difficulty, "네 식 사슬 답 오류");
+      return;
+    }
+    case "row-sums-only-matrix-b8": {
+      let count = 0, hit = null;
+      const lim = 15;
+      for (let a = 1; a <= lim; a += 1) for (let b = 1; b <= lim; b += 1) for (let c = 1; c <= lim; c += 1) for (let d = 1; d <= lim; d += 1) {
+        const v = [a, b, c, d];
+        if (meta.grid.every((row, r) => row.reduce((s, x) => s + v[x], 0) === meta.sums[r])) { count += 1; hit = v; }
+      }
+      assert(count === 1, id, difficulty, `가로합 표 답 ${count}개`);
+      assert(String(problem.answer) === String(meta.askAll ? hit.reduce((s, x) => s + x, 0) : hit[meta.ask]), id, difficulty, "가로합 표 답 오류");
+      return;
+    }
+    case "digit-swap-add-b8":
+      assert(meta.fits.length === 1 && meta.fits[0][0] === meta.A && meta.fits[0][1] === meta.B && meta.fits[0][2] === 9, id, difficulty, `자리 바뀐 수 답 ${meta.fits.length}개`);
+      assert(problem.answer === `${10 * meta.A + meta.B} + 9 = ${10 * meta.B + meta.A}`, id, difficulty, "자리 바뀐 수 식 오류");
+      return;
+    case "card-sum-all-b8": {
+      const s = new Set();
+      const c = meta.cards;
+      for (let i = 0; i < 4; i += 1) for (let j = 0; j < 4; j += 1) for (let k = 0; k < 4; k += 1) for (let l = 0; l < 4; l += 1) {
+        if (new Set([i, j, k, l]).size !== 4 || c[i] === 0 || c[k] === 0) continue;
+        s.add(10 * c[i] + c[j] + 10 * c[k] + c[l]);
+      }
+      assert([...s].sort((x, y) => x - y).join(", ") === String(problem.answer), id, difficulty, "카드 합 모두 오류");
+      return;
+    }
+    // ── (4차) 1~3단원 남은 번호 ──
+    case "two-shape-scales-b8": {
+      const hits = [];
+      for (let a = 1; a <= 60; a += 1) for (let b = 1; b <= 60; b += 1) {
+        if (a !== b && meta.scales.every((s) => s.counts[0] * a + s.counts[1] * b === s.total)) hits.push([a, b]);
+      }
+      assert(hits.length === 1 && same(hits[0], meta.vals), id, difficulty, `두 모양 저울 답 ${hits.length}개`);
+      assert(problem.answer === `${meta.vals[meta.ask]}g`, id, difficulty, "두 모양 저울 답 오류");
+      assert((problem.visual.html.match(/<svg /g) || []).length === 2, id, difficulty, "저울 둘이 아님");
+      return;
+    }
+    case "pair-scales-weights-b8": {
+      const hits = [];
+      for (let a = 1; a <= 40; a += 1) for (let b = 1; b <= 40; b += 1) for (let c = 1; c <= 40; c += 1) {
+        const v = [a, b, c];
+        if (new Set(v).size === 3 && meta.pairs.every((p) => v[p.a] + v[p.b] === p.total)) hits.push(v);
+      }
+      assert(hits.length === 1 && same(hits[0], meta.vals) && sum(hits[0]) === meta.all, id, difficulty, `짝 저울 답 ${hits.length}개`);
+      assert(problem.answer.startsWith(`세 모양 ${meta.all}g`) && meta.vals.every((v) => problem.answer.includes(` ${v}g`)), id, difficulty, "짝 저울 답 글 오류");
+      assert((problem.visual.html.match(/<svg /g) || []).length === 7, id, difficulty, "저울 일곱 개가 아님");
+      return;
+    }
+    case "venn-shapes-sum-b8": {
+      const L = [meta.left[0] + meta.mid[0], meta.left[1] + meta.mid[1]];
+      const R = [meta.right[0] + meta.mid[0], meta.right[1] + meta.mid[1]];
+      const hits = [];
+      for (let a = 1; a <= 60; a += 1) for (let b = 1; b <= 60; b += 1) {
+        if (a !== b && L[0] * a + L[1] * b === meta.sums[0] && R[0] * a + R[1] * b === meta.sums[1]) hits.push([a, b]);
+      }
+      assert(hits.length === 1 && same(hits[0], meta.vals) && numeric === meta.vals[meta.ask], id, difficulty, `겹친 원 모양 답 ${hits.length}개`);
+      const glyphs = (problem.visual.html.match(/<(circle|polygon|path) /g) || []).length - 2;
+      assert(glyphs === sum([...meta.left, ...meta.mid, ...meta.right]), id, difficulty, "겹친 원 안 모양 수 그림 오류");
+      return;
+    }
+    case "seven-letter-relations-b8": {
+      // 7자리 1~9 서로 다른 수를 모두 넣어 본다
+      const sols = [];
+      const v = new Array(7);
+      const used = new Set();
+      const holds = (r) => (r.kind === "+" ? v[r.a] + v[r.b] === v[r.c] && v[r.a] > v[r.b] : v[r.a] * r.m === v[r.c]);
+      const visit = (i) => {
+        if (i === 7) { if (v[meta.given] === meta.gv && meta.rels.every(holds)) sols.push([...v]); return; }
+        for (let d = 1; d <= 9; d += 1) { if (used.has(d)) continue; used.add(d); v[i] = d; visit(i + 1); used.delete(d); }
+      };
+      visit(0);
+      const vals = sols.map((s) => s[meta.clue]);
+      const best = meta.kind === "max" ? Math.max(...vals) : Math.min(...vals);
+      const kept = sols.filter((s) => s[meta.clue] === best);
+      assert(sols.length === meta.count && kept.length === 1 && same(kept[0], meta.answer), id, difficulty, `일곱 문자 답 ${kept.length}개`);
+      assert(problem.answer === ["㉠", "㉡", "㉢", "㉣", "㉤", "㉥", "㉦"].map((L, i) => `${L}=${kept[0][i]}`).join(", "), id, difficulty, "일곱 문자 답 글 오류");
+      return;
+    }
+    case "product-chain-digit-sum-b8": {
+      const first = [(o) => o * o, (o) => 2 * o, (o) => 3 * o][meta.firstKind];
+      const found = [];
+      for (let o = 0; o <= 9; o += 1) {
+        const sq = first(o);
+        if (sq < 0 || sq > 9 || sq === o) continue;
+        const st = sq * meta.b * meta.a;
+        if (String(st).length === meta.len && String(st).split("").reduce((s, d) => s + Number(d), 0) === meta.ds) found.push(st);
+      }
+      const list = [...new Set(found)].sort((x, y) => x - y);
+      assert(list.length >= 1 && problem.answer === list.join(", "), id, difficulty, `곱 사슬 답 오류 ${list}`);
+      // 그림은 없다 — 조건만 번호 줄로(book9 condition-list) 늘어놓는다
+      assert(problem.visual?.kind === "book9" && problem.visual.subtype === "condition-list" && problem.visual.conditions.length === 5 && !/조건:/.test(problem.prompt), id, difficulty, "조건 줄 없음");
+      return;
+    }
+    case "masked-crypt-b8":
+      meta.parts.forEach((part) => {
+        const sols = cryptCount(part.addends, part.result, part.k);
+        assert(sols.length === 1 && same(sols[0], part.vals), id, difficulty, `섞인 복면산 답 ${sols.length}개`);
+      });
+      if (meta.variant === "repdigit-result") meta.parts.forEach((p) => assert(p.addends.length === 2 && p.result.length === 3 && p.result[0] === p.result[1] && p.vals[p.result[0]] === 1, id, difficulty, "11□ 꼴 아님"));
+      if (meta.variant === "three-two") meta.parts.forEach((p) => assert(p.addends[0].length === 3 && p.addends[1].length === 2 && p.result.length === 3, id, difficulty, "세 자리 + 두 자리 꼴 아님"));
+      if (meta.variant === "repeated-and-mixed") assert(meta.parts[0].addends.every((w) => same(w, [0, 1])) && meta.parts[1].addends.every((w) => w.length === 3), id, difficulty, "거듭 더하기 + 세 자리 꼴 아님");
+      return;
+    case "repeated-addend-relation-b8": {
+      const rels = [(o, d) => d === 2 * o, (o, d) => d === 3 * o, (o, d) => d - o === meta.c, (o, d) => o - d === meta.c];
+      const hits = [];
+      for (let o = 1; o <= 9; o += 1) for (let d = 0; d <= 9; d += 1) for (let s = 0; s <= 9; s += 1) {
+        if (new Set([o, d, s]).size !== 3 || !rels[meta.relIndex](o, d)) continue;
+        const word = meta.pattern.map((p) => [o, d, s][p]);
+        if (word[0] === 0) continue;
+        if (meta.m * (10 * o + d) === 10 * word[0] + word[1]) hits.push([o, d, s]);
+      }
+      assert(hits.length === 1 && same(hits[0], [meta.o, meta.d, meta.s]) && numeric === meta.s, id, difficulty, `관계식 거듭 더하기 답 ${hits.length}개`);
+      return;
+    }
+    case "three-row-repdigit-b8": {
+      const sols = cryptCount(meta.addends, meta.result, 3);
+      assert(sols.length === 1 && same(sols[0], meta.vals) && same(meta.result, [2, 2, 2]), id, difficulty, `세 줄 같은 숫자 답 ${sols.length}개`);
+      return;
+    }
+    case "zero-to-eight-once-b8": {
+      const t = meta.truth;
+      const num = (a, b, c) => 100 * a + 10 * b + c;
+      assert(same([...t].sort((x, y) => x - y), [0, 1, 2, 3, 4, 5, 6, 7, 8]) && num(t[0], t[1], t[2]) + num(t[3], t[4], t[5]) === num(t[6], t[7], t[8]), id, difficulty, "0~8 덧셈식 오류");
+      const hidden = range10.slice(0, 9).filter((i) => !meta.shown.includes(i));
+      const marks = new Set();
+      injectiveSolutions(hidden.length, hidden.map((i) => t[i]), (vals) => {
+        const f = [...t];
+        hidden.forEach((i, j) => { f[i] = vals[j]; });
+        if ([0, 3, 6].some((i) => f[i] === 0)) return false;
+        if (num(f[0], f[1], f[2]) + num(f[3], f[4], f[5]) === num(f[6], f[7], f[8])) marks.add(f[meta.mark]);
+        return true;
+      });
+      assert(marks.size === 1 && numeric === t[meta.mark], id, difficulty, "㉠ 값이 하나가 아님");
+      return;
+    }
+    case "linked-add-subtract-b8": {
+      const val = (w, v) => Number(w.map((x) => (typeof x === "number" ? v[x] : x)).join(""));
+      const lead = (w, v) => !(w.length > 1 && typeof w[0] === "number" && v[w[0]] === 0);
+      const ok = (e, v) => [...e.rows, e.res].every((w) => lead(w, v)) && (e.op === "+" ? e.rows.reduce((s, w) => s + val(w, v), 0) : val(e.rows[0], v) - val(e.rows[1], v)) === val(e.res, v);
+      const sols = injectiveSolutions(3, range10, (v) => meta.eqs.every((e) => ok(e, v)));
+      assert(sols.length === 1 && same(sols[0], meta.vals) && numeric === meta.vals[meta.ask], id, difficulty, `두 복면산 답 ${sols.length}개`);
+      meta.eqs.forEach((e) => assert(new Set(injectiveSolutions(3, range10, (v) => ok(e, v)).map((v) => v[meta.ask])).size >= 2, id, difficulty, "한 식만으로 정해짐"));
+      assert(meta.eqs[1].op === "−" && /−/.test(problem.visual.html), id, difficulty, "뺄셈 복면산 아님");
+      return;
+    }
+    case "subtract-to-repdigit-b8": {
+      const reach = new Set();
+      const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+      injectiveSolutions(meta.k, digits, (v) => { const r = meta.N - sum(v); if (r >= 10 && r <= 99 && r % 11 === 0) reach.add(r); return false; });
+      assert(reach.size === 1 && [...reach][0] === meta.R && numeric === meta.R, id, difficulty, `반복수 뺄셈 답 ${[...reach]}`);
+      return;
+    }
+    case "three-share-two-moves-b8": {
+      const { T, c1, c2 } = meta;
+      const hits = [];
+      for (let a = 1; a < T; a += 1) for (let b = 1; a + b < T; b += 1) {
+        const w = [a, b, T - a - b];
+        const first = c1.kind === "times" ? w[c1.y] + w[c1.x] === c1.k * w[c1.z] : w[c1.y] + w[c1.x] === w[c1.z] + c1.m;
+        if (first && w[c2.p] - c2.d === w[c2.q] + c2.d) hits.push(w);
+      }
+      assert(hits.length === 1 && same(hits[0], meta.values), id, difficulty, `세 사람 두 조건 답 ${hits.length}개`);
+      assert(meta.values.every((v) => problem.answer.includes(` ${v}`)), id, difficulty, "세 사람 답 글 오류");
+      assert(!problem.visual, id, difficulty, "글로 다 주어진 문제에 그림");
+      return;
+    }
+    default:
+      fail(id, difficulty, "새 유형 검산 분기 없음: " + meta.family);
+  }
+}
+
+const STRUCTURE_TYPES = new Set(BOOK08_STRUCTURE_TYPE_ROWS.map((row) => row.id));
+let structureChecked = 0;
 let generated = 0;
 for (const typeId of typeIds) {
   const type = typeById(typeId);
@@ -476,7 +902,9 @@ for (const typeId of typeIds) {
     for (let index = 0; index < iterations; index += 1) {
       const problem = generator({ difficulty });
       // 5권에서 이미 검산된 공용 곱셈 매트릭스 두 유형은 해당 권 감사에서 확인한다.
-      if (problem.visual?.kind === "book8") validate(problem, typeId, difficulty);
+      // 권별 테스트용 유형을 교재 번호에 빌려 쓴 것(textbook-remaps.js)은 아래 권별 테스트 검산이 맡는다.
+      if (problem.visual?.kind === "book8" && !(REMAPPED.has(typeId) && typeId.startsWith("unit-test-book08-"))) validate(problem, typeId, difficulty);
+      if (STRUCTURE_TYPES.has(typeId) && (!STRUCTURE_HEAVY.has(problem.meta?.family) || index < 6)) { validateStructure(problem, typeId, difficulty); structureChecked += 1; }
       generated += 1;
     }
   }
@@ -532,4 +960,4 @@ for (const questionNumber of unitQuestionNumbers) {
 }
 Math.random = originalRandom;
 
-console.log(`book-08 audit passed: ${sourceQuestionCount} source questions, ${typeIds.length} types, ${generated.toLocaleString("en-US")} regression checks, ${unitGenerated.toLocaleString("en-US")} unit-test checks`);
+console.log(`book-08 audit passed: ${sourceQuestionCount} source questions, ${typeIds.length} types, ${generated.toLocaleString("en-US")} regression checks, ${structureChecked.toLocaleString("en-US")} structure re-checks, ${unitGenerated.toLocaleString("en-US")} unit-test checks`);

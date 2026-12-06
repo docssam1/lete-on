@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fdfbf5">
+  <title>HS 어드바이저 학습도우미</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./board.css">
+  <script defer src="./board.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="HS 어드바이저 홈">
+      <span class="brand-mark" aria-hidden="true">HS</span>
+      <span><b>HS 어드바이저</b><small>황소 초등 학습도우미</small></span>
+    </a>
+    <div class="topbar-tools"><span class="connection-dot" id="apiDot"></span><span id="apiStatus">Hermes 연결 확인 중</span></div>
+  </header>
+
+  <main>
+    <section class="welcome" id="welcome">
+      <div class="welcome-copy">
+        <p class="eyebrow">오늘의 수학, 선생님과 한 문제씩</p>
+        <h1>막힌 한 문제를<br><em>끝까지 이해하는 시간</em></h1>
+        <p class="intro">황소 초등 문제은행의 검증된 문항으로 배우고, 손글씨 판서로 풀이 흐름을 따라가요.</p>
+      </div>
+      <div class="teacher-grid" role="group" aria-label="선생님 선택">
+        <button class="teacher-card teacher-ilpum is-active" data-book="ilpum" type="button" aria-pressed="true">
+          <span class="teacher-art" aria-hidden="true"><svg viewBox="0 0 112 112"><circle cx="56" cy="56" r="49" fill="#eee4ca"/><path d="M26 101c2-22 13-32 30-32s28 10 30 32" fill="#75613b"/><path d="M35 46c0-21 9-31 22-31 15 0 23 12 21 34-1 15-9 25-22 25S35 62 35 46Z" fill="#f2c9a6"/><path d="M34 45c-4-23 7-36 24-36 19 0 27 16 21 39l-6-14-11-10-21 6-1 17Z" fill="#3e3027"/><circle cx="48" cy="49" r="2" fill="#392b25"/><circle cx="65" cy="49" r="2" fill="#392b25"/><path d="M50 60c4 3 8 3 12 0" fill="none" stroke="#9b5d4b" stroke-width="2" stroke-linecap="round"/><path d="M40 83h31v24H40z" fill="#fff9e8"/><path d="m48 94 6 6 12-15" fill="none" stroke="#527047" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="teacher-meta"><b>일품 선생님</b><small>차근차근, 답까지 정확하게</small></span><span class="teacher-arrow" aria-hidden="true">↗</span>
+        </button>
+        <button class="teacher-card teacher-silryeok" data-book="silryeok" type="button" aria-pressed="false">
+          <span class="teacher-art" aria-hidden="true"><svg viewBox="0 0 112 112"><circle cx="56" cy="56" r="49" fill="#e5ebe1"/><path d="M25 102c3-22 14-33 31-33s28 11 31 33" fill="#365d4b"/><path d="M34 45c0-20 9-30 22-30 15 0 23 12 21 34-1 15-9 25-22 25S34 62 34 45Z" fill="#d99a68"/><path d="M31 45c0-27 13-36 27-34 16 2 23 16 20 31-8-2-14-8-18-16-7 9-17 14-29 14Z" fill="#302923"/><circle cx="48" cy="50" r="2" fill="#2f2924"/><circle cx="65" cy="50" r="2" fill="#2f2924"/><path d="m49 61 7 4 7-4" fill="none" stroke="#824d3d" stroke-width="2" stroke-linecap="round"/><path d="m45 85 11 8 11-8 6 22H39z" fill="#fdfbf5"/><path d="M56 92v13" stroke="#b65d43" stroke-width="3"/></svg></span>
+          <span class="teacher-meta"><b>실력 선생님</b><small>개념을 연결해 스스로 풀기</small></span><span class="teacher-arrow" aria-hidden="true">↗</span>
+        </button>
+        <button class="teacher-card teacher-simhwa" data-book="simwha" type="button" aria-pressed="false">
+          <span class="teacher-art" aria-hidden="true"><svg viewBox="0 0 112 112"><circle cx="56" cy="56" r="49" fill="#efe2d9"/><path d="M25 102c3-22 14-33 31-33s28 11 31 33" fill="#60473f"/><path d="M34 45c0-20 9-30 22-30 15 0 23 12 21 34-1 15-9 25-22 25S34 62 34 45Z" fill="#e9ba97"/><path d="M32 46c-3-25 8-37 24-37 15 0 26 13 23 35-7-8-11-17-14-26-6 13-17 20-33 28Z" fill="#4b3c35"/><circle cx="48" cy="50" r="2" fill="#332923"/><circle cx="65" cy="50" r="2" fill="#332923"/><path d="M49 60c4 4 10 4 14 0" fill="none" stroke="#9a594e" stroke-width="2" stroke-linecap="round"/><path d="m44 86 12 8 12-8 7 21H37z" fill="#f7f0e8"/><path d="m56 90 4 6-4 7-4-7z" fill="#ba775c"/></svg></span>
+          <span class="teacher-meta"><b>심화 선생님</b><small>조건을 나눠 깊이 있게 탐구</small></span><span class="teacher-arrow" aria-hidden="true">↗</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="study-shell" id="studyShell" hidden>
+      <aside class="library-pane">
+        <div class="library-heading"><div><p class="eyebrow">선생님과 공부할 문항</p><h2 id="bookHeading">일품 선생님</h2></div><button id="backHome" class="text-button" type="button">선생님 바꾸기</button></div>
+        <div class="filters">
+          <div class="filter-group"><span>학년</span><div id="gradeFilter" class="choice-buttons" role="group" aria-label="학년 선택"></div></div>
+          <div class="filter-group"><span>학기</span><div id="termFilter" class="choice-buttons" role="group" aria-label="학기 선택"></div></div>
+        </div>
+        <div class="bank-notice" id="bankNotice">문제은행에서 검증된 문항을 불러옵니다.</div>
+        <div class="unit-list" id="unitList" aria-live="polite"></div>
+      </aside>
+
+      <section class="lesson-pane" id="lessonPane" aria-live="polite">
+        <button id="mobileBack" class="mobile-back" type="button" hidden>← 문항 목록</button>
+        <div class="empty-lesson" id="emptyLesson">
+          <div class="empty-doodle" aria-hidden="true"><span>?</span><i></i></div>
+          <p class="eyebrow">첫 수업 준비 완료</p>
+          <h2>왼쪽에서 배우고 싶은<br>문제를 골라 주세요</h2>
+          <p>개념탐구와 예제부터 차례로 살펴볼 수 있어요.</p>
+        </div>
+        <div class="active-lesson" id="activeLesson" hidden>
+          <div class="lesson-title"><div><p class="eyebrow" id="lessonBreadcrumb"></p><h2 id="lessonName"></h2></div><button class="quiet-button" id="similarButton" type="button">비슷한 문제 풀기 <span aria-hidden="true">↗</span></button></div>
+          <div class="lesson-columns">
+            <article class="question-card"><div class="card-label"><span>오늘의 문제</span><span id="sourceBadge" class="source-badge">검증 문항</span></div><div id="questionPrompt" class="question-prompt"></div><div class="answer-input-wrap" id="answerInputWrap" hidden><label for="answerInput">내 답</label><input id="answerInput" type="text" autocomplete="off" placeholder="답을 입력해 보세요"><button id="checkAnswer" class="primary-button" type="button">답 확인</button><p id="answerFeedback" class="answer-feedback" aria-live="polite"></p></div><button id="returnOriginal" class="text-button return-original" type="button" hidden>처음 문제로 돌아가기</button><div class="answer-wrap" id="answerWrap" hidden><b>답</b><span id="questionAnswer"></span></div></article>
+            <article class="board-card"><div class="board-top"><div><span class="board-kicker">HANDWRITTEN LESSON</span><h3>선생님 풀이</h3></div><span class="chalk-icon" aria-hidden="true">✎</span></div><div class="board-surface" id="boardSurface"><p class="board-hint">문제를 먼저 생각해 보고<br>풀이 시작을 눌러 보세요.</p></div><div class="board-controls"><span id="boardStatus">검증된 답과 풀이를 바탕으로 진행합니다.</span><button id="startLesson" class="primary-button" type="button">풀이 시작 <span aria-hidden="true">→</span></button></div></article>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+  <footer class="footer-note"><span>HS 어드바이저 학습도우미</span><span>문제·정답은 문제은행 검증 상태를 따릅니다.</span></footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

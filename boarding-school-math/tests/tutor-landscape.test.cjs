@@ -1,0 +1,191 @@
+'use strict';
+const {before,after,test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'), http=require('node:http'), path=require('node:path');
+const {chromium}=require('playwright');
+let browser,server,base=process.env.GFIELD_TUTOR_BASE_URL;
+before(async()=>{
+  if(!base){
+    const root=path.resolve(__dirname,'..');
+    server=http.createServer((req,res)=>{
+      const f=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);
+      if(!f.startsWith(root+path.sep)||!fs.statSync(f,{throwIfNoEntry:false})?.isFile())return res.writeHead(404).end();
+      res.writeHead(200,{'Content-Type':({'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.json':'application/json','.svg':'image/svg+xml'})[path.extname(f)]||'application/octet-stream'});
+      fs.createReadStream(f).pipe(res);
+    });
+    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));base='http://127.0.0.1:'+server.address().port;
+  }
+  browser=await chromium.launch({executablePath:process.env.GFIELD_CHROME_EXECUTABLE});
+});
+after(async()=>{await browser?.close();if(server){server.closeAllConnections();await new Promise(r=>server.close(r));}});
+function pageFor(t){
+  return browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}).then(p=>{t.after(()=>p.close());p.setDefaultTimeout(6500);return p;});
+}
+async function resize(p,size){
+  await p.setViewportSize(size);
+  await p.waitForFunction(([w,h])=>innerWidth===w&&innerHeight===h,[size.width,size.height]);
+  await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+}
+async function leftOf(rail,content){
+  const a=await rail.boundingBox(),b=await content.boundingBox();
+  assert.ok(a&&b&&a.width>0&&b.width>=240,'both columns are usable '+JSON.stringify({a,b,viewport:rail.page().viewportSize()}));
+  assert.ok(a.x+a.width<=b.x+2&&a.y<b.y+b.height&&a.y+a.height>b.y,'question numbers stay to the left of the reading pane');
+}
+async function fits(p,selector){
+  assert.ok(await p.locator(selector).evaluate(el=>el.scrollWidth<=el.clientWidth+2),'no horizontal scrolling '+selector);
+}
+for(const locale of ['ko','en','zh-Hans']){
+  test('review rail, switching and rotation preserve the current ink step in '+locale,async t=>{
+    const p=await pageFor(t);
+    await p.goto(base+'/competition-paper-review.html?grade=7&program=amc8&year=2024&locale='+locale+'#amc8-2024-q6',{waitUntil:'domcontentloaded'});
+    const d=p.locator('#paper-tutor[open]'),panel=d.locator('#tutor-list-panel'),rail=d.locator('#tutor-list'),stage=d.locator('#tutor-stage'),toggle=d.locator('.tutor-list-toggle'),motion=d.locator('.tutor-motion');
+    await motion.locator('svg').waitFor();
+    assert.equal(await d.locator('#tutor-board > .tutor-note').count(),0,'rendered base diagram has no load-failure notice');
+    assert.equal(await panel.isVisible(),false);await toggle.click();assert.equal(await panel.isVisible(),true);
+    for(const [w,h] of [[568,320],[844,390],[768,1024],[1360,900]]){
+      await resize(p,{width:w,height:h});await leftOf(rail,stage);
+      assert.equal(await panel.isVisible(),true);await fits(p,'#paper-tutor');await fits(p,'#tutor-stage');
+      const q=panel.locator('[data-number="25"]');assert.equal(await q.count(),1);
+      if(h<600){const r=await q.boundingBox();assert.ok(r.width>=44&&r.height>=44,'44px question target');}
+    }
+    await resize(p,{width:844,height:390});
+    const art=await motion.locator('svg').boundingBox(),next=await d.locator('[data-action="next"]').boundingBox();
+    assert.ok(art.y<390&&art.y+art.height>80&&next.y>=0&&next.y+next.height<=390,'diagram and Next within landscape viewport '+JSON.stringify({art,next}));
+    await panel.locator('[data-number="25"]').click();
+    assert.equal(await panel.locator('[aria-current="true"]').getAttribute('data-number'),'25');
+    await d.locator('[data-action="next"]').click();
+    await motion.locator('[data-ink-step="1"]').waitFor();
+    const stepText=await d.locator('.tutor-current-text').innerText();
+    for(const [w,h] of [[390,844],[844,390]]){
+      await resize(p,{width:w,height:h});
+      assert.equal(await motion.getAttribute('data-stage'),'1');
+      assert.equal(await d.locator('.tutor-current-text').innerText(),stepText);
+    }
+    await leftOf(rail,stage);await panel.locator('[data-number="1"]').click();
+    assert.equal(await motion.getAttribute('data-stage'),'0');assert.equal(await panel.locator('[aria-current="true"]').getAttribute('data-number'),'1');
+  });
+}
+test('standalone desk has a usable left rail when rotating a phone',async t=>{
+  const p=await pageFor(t);await p.goto(base+'/prototypes/study-desk.html?board=review&program=amc8&year=2024&number=6&explain=1&locale=ko',{waitUntil:'domcontentloaded'});
+  const d=p.locator('#study-board-window[open]'),rail=d.locator('.sb-nav'),sheet=d.locator('.sb-sheet');
+  await sheet.locator('.sb-motion svg').waitFor();
+  await d.locator('[data-sb=mobileList]').click();assert.equal(await sheet.isVisible(),false);
+  for(const width of [568,844]){await resize(p,{width,height:320});await leftOf(rail,sheet);await fits(p,'#study-board-window');}
+  await rail.locator('[data-number="25"]').click();assert.equal(await rail.locator('[aria-current="true"]').getAttribute('data-number'),'25');assert.equal(await sheet.isVisible(),true);
+});
+function expectOnFigure(figure,selector,svg){
+  return figure.evaluate((f,{selector,svg})=>{
+    const button=f.querySelector(selector),drawing=f.querySelector(svg);
+    if(!button||!drawing)return false;
+    const b=button.getBoundingClientRect(),s=drawing.getBoundingClientRect();
+    return b.width>=44&&b.height>=44&&b.bottom<=s.top+2&&b.left>=f.getBoundingClientRect().left-1;
+  },{selector,svg});
+}
+for(const [locale,width,height] of [['ko',844,390],['en',390,844],['zh-Hans',1360,900]]){
+  test('on-board practice opens the matching exercise and restores ink in '+locale,async t=>{
+    const p=await pageFor(t);await resize(p,{width,height});
+    await p.goto(base+'/competition-paper-review.html?grade=7&program=amc8&year=2025&locale='+locale+'#amc8-2025-q6',{waitUntil:'domcontentloaded'});
+    const d=p.locator('#paper-tutor[open]'),f=d.locator('#tutor-stage .tutor-figure'),open=f.locator('[data-action=practice]'),back=d.locator('[data-action=askMode]');
+    await open.waitFor();assert.equal(await d.locator('[data-action=practice]:visible').count(),1);
+    await d.locator('[data-action=next]').click();await f.locator('[data-ink-step="1"]').waitFor();
+    assert.ok(await expectOnFigure(f,'[data-action=practice]','.tutor-motion svg'),'tap target on board, clear of ink');
+    const description=await d.locator('.tutor-current-text').innerText();
+    const exercise=await p.evaluate(l=>{const q=window.GFIELDAMC8ReviewPractice.forPaper('amc8',2025,'')[6];const span=document.createElement('span');window.GFIELDMathText.append(span,q.version[l].prompt,{preserveLanguage:true});return {prompt:span.textContent,answer:String(q.answer)};},locale);
+    await open.click();
+    assert.equal(await d.locator('.tutor-prompt').textContent(),exercise.prompt);
+    await back.waitFor();assert.ok(await back.evaluate(b=>document.activeElement===b));
+    const input=d.locator('.tutor-answer input');await input.fill(exercise.answer);await d.locator('.tutor-answer button[type=submit]').click();assert.equal(await input.isDisabled(),true);
+    await back.click();
+    assert.equal(await f.locator('.tutor-motion').getAttribute('data-stage'),'1');
+    assert.equal(await d.locator('.tutor-current-text').innerText(),description);
+    assert.equal(await d.locator('.tutor-numbers [aria-current=true]').getAttribute('data-number'),'6');
+    assert.ok(await open.evaluate(b=>document.activeElement===b));
+    await open.click();assert.equal(await input.inputValue(),exercise.answer);
+  });
+}
+for(const [year,number] of [[2023,7],[2024,6]]){
+  test('standalone ink has one practice action on the drawing and restores the worked step '+year,async t=>{
+    const p=await pageFor(t);await resize(p,{width:844,height:390});
+    await p.goto(base+'/prototypes/study-desk.html?board=review&program=amc8&year='+year+'&number='+number+'&explain=1&locale=ko',{waitUntil:'domcontentloaded'});
+    const d=p.locator('#study-board-window[open]'),f=d.locator('.sb-problem .sb-figure'),open=f.locator('[data-sb=twin]');
+    await open.waitFor();
+    const next=d.locator('[data-sb=workedNext]:visible,[data-sb=nextStep]:visible');await next.click();
+    const text=await d.locator('.sb-diagram-steps [aria-current=step]').innerText();
+    assert.equal(await d.locator('[data-sb=twin]:visible').count(),1);
+    assert.ok(await expectOnFigure(f,'[data-sb=twin]','svg[viewBox]:not(button svg)'));
+    await open.click();await d.locator('.sb-practice .sb-answer').waitFor();
+    assert.equal(new URL(p.url()).searchParams.get('number'),String(number));
+    assert.equal(new URL(p.url()).searchParams.get('practice'),'1');
+    await d.locator('[data-sb=original]').click();
+    assert.equal(await d.locator('.sb-diagram-steps [aria-current=step]').innerText(),text);
+    assert.equal(await d.locator('[data-sb=twin]:visible').count(),1);
+  });
+}
+
+// A visible element may still be clipped by the independently scrolling drawing or explanation.
+async function coreInView(locator,{minHeight=1}={}){
+  const m=await locator.evaluate(e=>{
+    const r=e.getBoundingClientRect();let left=0,top=0,right=innerWidth,bottom=innerHeight;
+    for(let a=e.parentElement;a;a=a.parentElement){
+      const s=getComputedStyle(a),q=a.getBoundingClientRect();
+      if(/auto|scroll|hidden|clip/.test(s.overflowY)){top=Math.max(top,q.top+a.clientTop);bottom=Math.min(bottom,q.top+a.clientTop+a.clientHeight);}
+      if(/auto|scroll|hidden|clip/.test(s.overflowX)){left=Math.max(left,q.left+a.clientLeft);right=Math.min(right,q.left+a.clientLeft+a.clientWidth);}
+    }
+    return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,height:r.height,width:r.width,left,top,clipRight:right,clipBottom:bottom};
+  });
+  const message=locator.toString()+' '+JSON.stringify(m);
+  assert.ok(m.width>0&&m.height>=minHeight&&m.x>=m.left-2&&m.right<=m.clipRight+2&&m.y>=m.top-2,message);
+  assert.ok(m.bottom<=m.clipBottom+2,message);
+}
+for(const [locale,w,h] of [['ko',768,392],['en',768,392],['zh-Hans',768,392],['ko',568,320],['ko',844,390],['ko',1280,656]]){
+  test('entire Q7 diagram, step text and controls share one landscape viewport '+[locale,w,h],async t=>{
+    const p=await pageFor(t);await resize(p,{width:w,height:h});
+    await p.goto(base+'/competition-paper-review.html?grade=7&program=amc8&year=2023&locale='+locale+'#amc8-2023-q7',{waitUntil:'domcontentloaded'});
+    const d=p.locator('#paper-tutor[open]'),svg=d.locator('#tutor-stage .tutor-motion svg').first(),next=d.locator('#tutor-board [data-action=next]'),practice=d.locator('#tutor-stage .tutor-figure [data-action=practice]');
+    await svg.waitFor();
+    for(let step=0;step<=3;step++){
+      await coreInView(svg,{minHeight:95});await coreInView(practice);
+      for(const ctrl of [next,d.locator('#tutor-board [data-action=prev]'),d.locator('.tutor-step-count')])await coreInView(ctrl);
+      if(step)await coreInView(d.locator('.tutor-current-text'));
+      if(step<3){await next.click();await d.locator('.tutor-motion[data-stage="'+(step+1)+'"]').waitFor();}
+    }
+    assert.equal(await next.isDisabled(),true);
+  });
+}
+test('question disclosure and rotation preserve the Q7 drawing and written step',async t=>{
+  const p=await pageFor(t);await resize(p,{width:768,height:392});
+  await p.goto(base+'/competition-paper-review.html?grade=7&program=amc8&year=2023&locale=en#amc8-2023-q7',{waitUntil:'domcontentloaded'});
+  const d=p.locator('#paper-tutor[open]'),show=d.getByRole('button',{name:'Show question'}),stem=d.locator('.tutor-stage-prompt');
+  await show.waitFor();assert.equal(await stem.isVisible(),false);
+  await show.focus();await p.keyboard.press('Enter');assert.equal(await show.getAttribute('aria-expanded'),'true');assert.equal(await stem.isVisible(),true);
+  await p.keyboard.press('Escape');assert.equal(await stem.isVisible(),false);assert.equal(await d.isVisible(),true);
+  await show.click();
+  await d.locator('[data-action=next]').click();await d.locator('.tutor-motion[data-stage="1"] svg').waitFor();
+  assert.equal(await stem.isVisible(),false,'stepping reveals the ink after reading the question');
+  await resize(p,{width:390,height:844});assert.equal(await stem.isVisible(),true);
+  await resize(p,{width:768,height:392});await show.waitFor();assert.equal(await stem.isVisible(),false);
+  await coreInView(d.locator('.tutor-motion[data-stage="1"] svg').first(),{minHeight:95});
+  await d.locator('[data-fold="ask"] summary').click();
+  await d.locator('input[name="question"]').scrollIntoViewIfNeeded();
+  await d.locator('[data-action=next]').click();
+  await coreInView(d.locator('.tutor-motion[data-stage="2"] svg').first(),{minHeight:95});
+  await coreInView(d.locator('.tutor-current-text'));
+});
+
+
+test('all eight AMC 8 years open their own multilingual practice and return to the same written step',async t=>{
+  const p=await pageFor(t);
+  for(const year of [2018,2019,2020,2022,2023,2024,2025,2026])for(const locale of ['ko','en','zh-Hans']){
+    await p.goto(base+'/competition-paper-review.html?grade=7&program=amc8&year='+year+'&locale='+locale+'#amc8-'+year+'-q1',{waitUntil:'domcontentloaded'});
+    const d=p.locator('#paper-tutor[open]'),f=d.locator('#tutor-stage .tutor-figure'),practice=f.locator('[data-action=practice]');
+    await practice.waitFor();
+    const expected=await p.evaluate(([y,l])=>{const item=window.GFIELDAMC8ReviewPractice.forPaper('amc8',y,'')[1];return {prompt:item.version[l].prompt,answer:String(item.answer)}},[year,locale]);
+    assert.equal(await d.locator('.tutor-practice-entry').count(),0,'practice button belongs on its drawing in '+year+' '+locale);
+    await d.locator('[data-action=next]').click();await f.locator('.tutor-motion[data-stage="1"] svg').waitFor();
+    const step=await d.locator('.tutor-current-text[aria-current=step]').innerText();
+    await practice.click();assert.equal(await d.locator('.tutor-prompt').textContent(),expected.prompt);
+    const input=d.locator('.tutor-answer input');await input.fill(expected.answer);await d.locator('.tutor-answer button[type=submit]').click();assert.equal(await input.isDisabled(),true);
+    await d.locator('[data-action=askMode]').click();assert.equal(await f.locator('.tutor-motion').getAttribute('data-stage'),'1');
+    assert.equal(await d.locator('.tutor-current-text[aria-current=step]').innerText(),step,year+' '+locale+' returns to the same step');
+  }
+});

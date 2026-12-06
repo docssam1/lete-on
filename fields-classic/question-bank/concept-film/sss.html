@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../guard.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세 변으로 삼각형 작도 · 개념 영상</title>
+<link rel="preload" href="../../../number_magic/assets/fonts/pretendard-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="film.css?v=20261128u">
+</head>
+<body>
+<div id="stage" class="film-stage">
+  <!-- 3D 그림은 film-engine.js가 맨 앞에 끼운다 -->
+  <div class="film-grade" aria-hidden="true"></div>
+
+  <header class="film-head" id="head">
+    <div class="film-kicker"><span>2과정 기하</span><i></i><span>작도</span></div>
+    <h1 class="film-title" id="title" data-shrink="5.6"><span>세 변의 길이로</span><span>삼각형 그리기</span></h1>
+  </header>
+
+  <aside class="film-card film-history" id="history" data-show="6.6,15.2">
+    <div class="film-card-kicker">기원전 300년 무렵 · 알렉산드리아</div>
+    <div class="film-card-title">유클리드 『원론』 1권</div>
+    <div class="film-prop"><b>명제 22</b><span>주어진 세 선분과 같은 세 변으로 삼각형을 만들어라.</span></div>
+    <div class="film-prop film-prop-soft"><b>단,</b><span>어느 두 선분을 더해도 나머지 하나보다 길어야 한다.</span></div>
+    <svg class="film-history-fig" viewBox="0 0 300 150" aria-hidden="true">
+      <path class="hf-base" d="M40 120 H260" data-draw="7.4,8.4"/>
+      <path class="hf-arc hf-arc-c" d="M80 120 A110 110 0 0 1 177 66" data-fadein="8.4,9.6"/>
+      <path class="hf-arc hf-arc-b" d="M230 120 A80 80 0 0 0 160 52" data-fadein="9.4,10.6"/>
+      <path class="hf-tri" d="M60 120 L170 46 L250 120 Z" data-draw="10.6,12.4"/>
+    </svg>
+  </aside>
+
+  <aside class="film-chip" id="tipGrip" data-show="26.0,34.4"><em>강의 꿀팁</em><span>컴퍼스는 <b>손잡이만</b> 잡아요. 다리를 잡으면 벌린 폭이 바뀌어요.</span></aside>
+  <aside class="film-chip" id="tipArc" data-show="41.0,54.2"><em>강의 꿀팁</em><span>호는 <b>만날 곳 근처만</b> 짧게. 종이가 깨끗해야 교점이 또렷해요.</span></aside>
+  <aside class="film-chip film-chip-gold" id="tipEuclid8" data-show="64.6,68.2"><em>수학사</em><span>유클리드는 <b>명제 8</b>에서 이렇게 포개어 보며 세 변이 같으면 겹친다는 것을 보였어요.</span></aside>
+
+  <aside class="film-card film-rule" id="rule" data-show="83.4,92.6">
+    <div class="film-card-kicker">강의 꿀팁 · 한 번만 비교하기</div>
+    <div class="film-card-title">가장 긴 막대를 밑변으로</div>
+    <div class="film-ineq" id="ineqOk" data-show="85.0,93.6"><span class="c-g">6</span><span>+</span><span class="c-b">5</span><span>=</span><span>11</span><span class="gt">&gt;</span><span class="c-r">7</span><em>만나요</em></div>
+    <div class="film-ineq film-ineq-no" id="ineqNo" data-show="86.8,93.6"><span class="c-g">2</span><span>+</span><span class="c-b">3</span><span>=</span><span>5</span><span class="gt">&lt;</span><span class="c-r">7</span><em>안 만나요</em></div>
+    <p class="film-rule-note">짧은 두 막대의 합이 가장 긴 막대보다 <b>길어야</b> 해요. 똑같으면 두 호가 선 위 한 점에서 닿아 납작해져요. 유클리드는 이것을 <b>명제 20</b>에서 먼저 증명해 두었어요.</p>
+  </aside>
+
+  <aside class="film-card film-outro" id="outro" data-show="93.2,103">
+    <div class="film-card-kicker">오늘의 작도</div>
+    <div class="film-outro-big">세 변이 정해지면<br>삼각형은 <b>하나</b></div>
+    <ol class="film-steps">
+      <li data-in="94.6"><i class="d-r"></i>가장 긴 변을 밑변으로 옮긴다</li>
+      <li data-in="95.05"><i class="d-g"></i>한 끝에서 둘째 변으로 호</li>
+      <li data-in="95.5"><i class="d-b"></i>다른 끝에서 셋째 변으로 호</li>
+      <li data-in="95.95"><i class="d-k"></i>교점과 두 끝을 잇는다</li>
+    </ol>
+  </aside>
+
+  <div class="film-sub" id="sub"><p id="subText"></p></div>
+  <div class="film-progress"><i id="bar"></i></div>
+  <button type="button" class="film-gate" id="startGate"><span>▶</span><b>독쌤 설명 듣기</b></button>
+</div>
+<nav class="film-controls" id="controls" aria-label="재생">
+  <button type="button" data-c="back" aria-label="10초 뒤로">↺</button>
+  <button type="button" data-c="play" aria-label="재생/멈춤">❚❚</button>
+  <button type="button" data-c="speed" aria-label="빠르기">1×</button>
+</nav>
+<script type="module" src="sss.js?v=20261128u"></script>
+</body>
+</html>

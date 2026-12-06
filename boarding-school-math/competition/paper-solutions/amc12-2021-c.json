@@ -1,0 +1,905 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc12",
+    "year": 2021,
+    "form": "C"
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "C",
+      "result": "49",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/1",
+      "versions": {
+        "ko": {
+          "title": "분모를 제곱으로 보고 나눈 뒤 제곱하기",
+          "steps": [
+            "괄호 안을 계산하면 2112 − 2021 = 91이야. 분모 169는 13²이야.",
+            "따라서 식은 (91 ÷ 13)²이야. 91 ÷ 13 = 7이므로 값은 49야."
+          ],
+          "check": "91²을 직접 계산할 때와 비교해 어떤 계산을 줄였는지 확인해 봐."
+        },
+        "en": {
+          "title": "Recognise a square in the denominator and divide before squaring",
+          "steps": [
+            "The difference in parentheses is 2112 − 2021 = 91. The denominator is 169 = 13².",
+            "The quotient is therefore (91 ÷ 13)² = 7² = 49."
+          ],
+          "check": "What arithmetic is saved by dividing before finding the square?"
+        },
+        "zh-Hans": {
+          "title": "认出分母是平方数，先除再平方",
+          "steps": [
+            "括号中的差为 2112 − 2021 = 91，分母 169 = 13²。",
+            "所以原式为 (91 ÷ 13)² = 7² = 49。"
+          ],
+          "check": "与先算 91² 相比，这样做省掉了哪一步计算？"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "E",
+      "result": "20",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/2",
+      "versions": {
+        "ko": {
+          "title": "줄어든 넓이로 어느 변을 줄였는지 확인하기",
+          "steps": [
+            "처음 넓이는 4 × 6 = 24야. 18이 되려면 넓이가 6 줄어야 해. 한쪽 길이를 1만큼 줄일 때 빼는 띠의 넓이는 1 × 나머지 변의 길이야.",
+            "따라서 18이 된 경우에는 길이 4인 변을 줄였어. 반대로 길이 6인 변을 5로 줄이면 넓이는 4 × 5 = 20이야."
+          ],
+          "check": "두 가지 경우에 잘려 나가는 폭 1인 띠를 각각 그려 봐."
+        },
+        "en": {
+          "title": "Use the lost area to identify which dimension changed",
+          "steps": [
+            "The original area is 4 × 6 = 24. To reach 18, six square inches must be removed. A one-inch reduction removes a strip whose other dimension is the side that stays fixed.",
+            "The reduction to 18 therefore shortened the side of length 4. Shortening the other side from 6 to 5 instead gives area 4 × 5 = 20."
+          ],
+          "check": "Sketch the one-inch strip that is removed in each case."
+        },
+        "zh-Hans": {
+          "title": "由减少的面积确定缩短了哪一边",
+          "steps": [
+            "原面积是 4 × 6 = 24。若变成18，面积减少6。缩短一边1英寸，切掉的长条面积等于1乘以保持不变的边长。",
+            "所以面积变成18时缩短的是长4的边。若改为把长6的边缩成5，面积为 4 × 5 = 20。"
+          ],
+          "check": "分别画出两种裁剪方式切掉的宽1英寸的长条。"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "B",
+      "result": "15/4",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/3",
+      "versions": {
+        "ko": {
+          "title": "속력이 다른 두 구간의 시간을 따로 더하기",
+          "steps": [
+            "A 경로의 시간은 6 ÷ 30 = 1/5시간이야.",
+            "B 경로에서는 일반 구간 9/2마일을 시속 40마일로, 어린이 보호 구간 1/2마일을 시속 20마일로 가. 시간의 합은 9/80 + 1/40 = 11/80시간이야.",
+            "차이는 1/5 − 11/80 = 1/16시간이야. 분으로 바꾸면 60 ÷ 16 = 15/4분이야."
+          ],
+          "check": "B 경로 전체의 거리를 한 속력으로 나누면 왜 두 구간의 시간을 정확히 얻을 수 없을까?"
+        },
+        "en": {
+          "title": "Add travel times for the two speed zones separately",
+          "steps": [
+            "Route A takes 6 ÷ 30 = 1/5 hour.",
+            "Route B has 9/2 miles at 40 mph and 1/2 mile at 20 mph. Their times add to 9/80 + 1/40 = 11/80 hour.",
+            "The difference is 1/5 − 11/80 = 1/16 hour. Multiplying by 60 gives 15/4 minutes."
+          ],
+          "check": "Why would dividing the entire distance of Route B by 40 give a different time?"
+        },
+        "zh-Hans": {
+          "title": "分开计算不同速度的路段，再求时间差",
+          "steps": [
+            "A 路线用时 6 ÷ 30 = 1/5 小时。",
+            "B 路线中，9/2 英里以每小时40英里行驶，1/2 英里以每小时20英里行驶。总时间为 9/80 + 1/40 = 11/80 小时。",
+            "时间差为 1/5 − 11/80 = 1/16 小时。乘以60，得到 15/4 分钟。"
+          ],
+          "check": "如果用 B 路线总路程除以40，为什么会得到不同的时间？"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "E",
+      "result": "9",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/4",
+      "versions": {
+        "ko": {
+          "title": "소수의 일의 자리 후보를 배수 판정법으로 좁히기",
+          "steps": [
+            "이 수는 5보다 큰 소수여야 하므로 일의 자리가 짝수이거나 5일 수 없어. 남는 후보는 1, 3, 7, 9야.",
+            "일의 자리가 1이나 7이면 자리 숫자의 합이 각각 6, 12라서 3의 배수야. 일의 자리가 3이면 자리 숫자를 번갈아 더하고 뺀 값이 2 − 0 + 2 − 1 + 0 − 3 = 0이어서 11의 배수야.",
+            "문제에서 가능한 숫자가 하나라고 했으므로 남은 후보 9가 답이야."
+          ],
+          "check": "문제에서 유일하다고 알려 주지 않았다면 마지막 후보에 대해 어떤 확인이 더 필요할까?"
+        },
+        "en": {
+          "title": "Filter the possible units digits using divisibility tests",
+          "steps": [
+            "A prime larger than 5 cannot end in an even digit or in 5. This leaves 1, 3, 7 and 9.",
+            "Ending in 1 or 7 gives digit sums 6 or 12, so those numbers are divisible by 3. Ending in 3 gives alternating digit sum 2 − 0 + 2 − 1 + 0 − 3 = 0, so that number is divisible by 11.",
+            "The problem guarantees one digit works. The only remaining candidate is 9."
+          ],
+          "check": "Without the uniqueness statement, what else would you need to check about the remaining candidate?"
+        },
+        "zh-Hans": {
+          "title": "用整除判别缩小个位数字的范围",
+          "steps": [
+            "大于5的质数不能以偶数数字或5结尾，所以只需考虑1、3、7、9。",
+            "个位为1或7时，各位数字和为6或12，因此能被3整除。个位为3时，各位数字交错加减得到 2 − 0 + 2 − 1 + 0 − 3 = 0，所以能被11整除。",
+            "题目保证只有一个数字可行，最后剩下的9就是答案。"
+          ],
+          "check": "如果题目没有保证解唯一，还要怎样检验最后剩下的候选数字？"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "B",
+      "result": "8",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/5",
+      "versions": {
+        "ko": {
+          "title": "전봇대 사이 간격과 한 번 이동한 거리 구하기",
+          "steps": [
+            "첫째 전봇대부터 41번째까지는 간격이 40개야. 모두 같으므로 한 간격은 5280 ÷ 40 = 132피트야.",
+            "에뮤의 한 걸음은 132 ÷ 44 = 3피트, 타조의 한 번 뛰기는 132 ÷ 12 = 11피트야.",
+            "차이는 11 − 3 = 8피트야."
+          ],
+          "check": "첫째 전봇대에서 둘째 전봇대까지의 간격을 생각하면 40이라는 수를 어떻게 확인할 수 있을까?"
+        },
+        "en": {
+          "title": "Find the spacing between poles and the distance of one stride or leap",
+          "steps": [
+            "There are 40 gaps from the first pole to the 41st. They are equal, so a gap is 5280 ÷ 40 = 132 feet.",
+            "An emu stride covers 132 ÷ 44 = 3 feet. An ostrich leap covers 132 ÷ 12 = 11 feet.",
+            "The leap is 11 − 3 = 8 feet longer."
+          ],
+          "check": "Use the first and second poles to explain how the number of gaps is counted."
+        },
+        "zh-Hans": {
+          "title": "求相邻电线杆的距离，再求一步或一跳的长度",
+          "steps": [
+            "第1根到第41根电线杆之间有40段相等的间隔。每段为 5280 ÷ 40 = 132 英尺。",
+            "鸸鹋每步长 132 ÷ 44 = 3 英尺，鸵鸟每跳长 132 ÷ 12 = 11 英尺。",
+            "因此鸵鸟一跳比鸸鹋一步长 11 − 3 = 8 英尺。"
+          ],
+          "check": "用第1根到第2根之间的情况说明，为什么要数40段间隔？"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "D",
+      "result": "170°",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/6",
+      "versions": {
+        "ko": {
+          "title": "D에서 각을 구하고 이등변삼각형의 밑각 이용하기",
+          "steps": [
+            "정사각형에서 ∠FDC = 90°야. E와 F는 직선 CD의 서로 반대쪽에 있고 ∠CDE = 110°이므로 나머지 각 ∠EDF는 360° − 90° − 110° = 160°야.",
+            "DE = DF이므로 삼각형 EDF의 두 밑각은 같아. ∠DFE는 (180° − 160°) ÷ 2 = 10°야.",
+            "F에서 FA와 FD는 서로 반대 방향이므로 ∠AFE = 180° − 10° = 170°야."
+          ],
+          "check": "이등변삼각형의 두 밑각과 그 바깥각 ∠AFE를 그림에서 가리켜 봐."
+        },
+        "en": {
+          "title": "Find the angle at D and use the equal base angles",
+          "steps": [
+            "In the square, ∠FDC = 90°. Since E and F are on opposite sides of CD and ∠CDE = 110°, the remaining angle ∠EDF is 360° − 90° − 110° = 160°.",
+            "As DE = DF, triangle EDF is isosceles. Its base angle ∠DFE is (180° − 160°) ÷ 2 = 10°.",
+            "At F, rays FA and FD are opposite, so ∠AFE = 180° − 10° = 170°."
+          ],
+          "check": "Point out both base angles and the exterior angle ∠AFE on the diagram."
+        },
+        "zh-Hans": {
+          "title": "先求 D 处的角，再用等腰三角形的底角",
+          "steps": [
+            "在正方形中，∠FDC = 90°。E 和 F 在直线 CD 的两侧，且 ∠CDE = 110°，所以余下的角 ∠EDF 为 360° − 90° − 110° = 160°。",
+            "由于 DE = DF，三角形 EDF 是等腰三角形。底角 ∠DFE = (180° − 160°) ÷ 2 = 10°。",
+            "在 F 处，射线 FA 和 FD 方向相反，所以 ∠AFE = 180° − 10° = 170°。"
+          ],
+          "check": "在图上指出两个底角和外角 ∠AFE。"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "B",
+      "result": "−13.5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/7",
+      "versions": {
+        "ko": {
+          "title": "교사와 학생을 뽑을 때 평균의 가중치 비교하기",
+          "steps": [
+            "교사를 뽑으면 다섯 반이 모두 같은 확률로 선택돼. 따라서 t = 100 ÷ 5 = 20이야.",
+            "학생을 뽑으면 반에 학생이 k명 있을 때 그 반이 선택될 확률은 k ÷ 100이고, 적는 값도 k야. 그 반이 s에 보태는 값은 k² ÷ 100이야.",
+            "s = (50² + 20² + 20² + 5² + 5²) ÷ 100 = 33.5이므로 t − s = −13.5야."
+          ],
+          "check": "학생이 50명인 반을 고를 확률은 교사를 뽑을 때와 학생을 뽑을 때 각각 얼마야?"
+        },
+        "en": {
+          "title": "Compare the weights when choosing a teacher and a student",
+          "steps": [
+            "Choosing a teacher makes each of the five classes equally likely. Therefore t = 100 ÷ 5 = 20.",
+            "Choosing a student selects a class of size k with probability k ÷ 100 and records the value k. That class contributes k² ÷ 100 to s.",
+            "Thus s = (50² + 20² + 20² + 5² + 5²) ÷ 100 = 33.5, and t − s = −13.5."
+          ],
+          "check": "How likely is the class of size 50 under each selection method?"
+        },
+        "zh-Hans": {
+          "title": "比较随机抽教师与随机抽学生时的权重",
+          "steps": [
+            "随机抽一位教师，五个班被选中的概率相等，所以 t = 100 ÷ 5 = 20。",
+            "随机抽学生时，人数为 k 的班被选中的概率为 k ÷ 100，记录的值也是 k。因此该班对 s 的贡献为 k² ÷ 100。",
+            "所以 s = (50² + 20² + 20² + 5² + 5²) ÷ 100 = 33.5，从而 t − s = −13.5。"
+          ],
+          "check": "两种抽样方式下，选中50人班的概率分别是多少？"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "D",
+      "result": "74",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/8",
+      "versions": {
+        "ko": {
+          "title": "최소공배수에서 더 커지는 소인수의 지수만 찾기",
+          "steps": [
+            "최소공배수는 각 소수의 거듭제곱을 필요한 만큼 포함해. 10부터 30까지에는 2⁴인 16과 3³인 27이 있고, 5, 7, 11, 13, 17, 19도 모두 소인수로 들어 있어.",
+            "새로 추가하는 수에서 32 = 2⁵는 2를 한 번 더 필요로 하고, 37은 새 소수야. 나머지 33, 34, 35, 36, 38, 39, 40의 소인수 지수는 이미 M에 들어 있는 지수를 넘지 않아.",
+            "따라서 M에 새로 곱해야 하는 인수는 2와 37뿐이어서 N/M = 74야."
+          ],
+          "check": "36의 소인수분해를 써서 왜 2나 3이 더 필요하지 않은지 확인해 봐."
+        },
+        "en": {
+          "title": "Find only the prime exponents that increase in the lcm",
+          "steps": [
+            "The lcm includes each prime to its highest required exponent. The integers from 10 through 30 include 16 = 2⁴ and 27 = 3³, and already supply the primes 5, 7, 11, 13, 17 and 19.",
+            "Among the added numbers, 32 = 2⁵ requires one more factor of 2 and 37 is a new prime. None of 33, 34, 35, 36, 38, 39 or 40 requires a higher exponent than M already contains.",
+            "The new factors are therefore 2 and 37, so N/M = 74."
+          ],
+          "check": "Use the factorisation of 36 to explain why it adds neither a factor of 2 nor one of 3."
+        },
+        "zh-Hans": {
+          "title": "只找最小公倍数中需要增加的质因数幂",
+          "steps": [
+            "最小公倍数取每个质因数所需的最高次幂。10到30中已有 16 = 2⁴ 和 27 = 3³，也已含有质因数5、7、11、13、17、19。",
+            "加入的数中，32 = 2⁵ 多需要一个因数2，37是新的质数。33、34、35、36、38、39、40都不需要增加 M 中已有的指数。",
+            "因此只需再乘2和37，故 N/M = 74。"
+          ],
+          "check": "分解36，说明为什么不需要增加因数2或3。"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "E",
+      "result": "576",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/9",
+      "versions": {
+        "ko": {
+          "title": "겉넓이와 부피의 등식에서 로그의 밑 바꾸기",
+          "steps": [
+            "세 모서리 길이를 a, b, c라 하면 겉넓이는 2(ab + bc + ca), 부피는 abc야. 세 길이가 양수이므로 abc로 나누어 2(1/a + 1/b + 1/c) = 1을 얻어.",
+            "로그의 밑을 바꾸면 1/a = logₓ 2, 1/b = logₓ 3, 1/c = logₓ 4야. 따라서 logₓ 24 = 1/2이야.",
+            "x의 제곱근이 24이므로 x = 576이야."
+          ],
+          "check": "이 x에서 세 로그가 모두 양수인지 확인해 봐."
+        },
+        "en": {
+          "title": "Divide the surface-area equation by the volume, then switch logarithm bases",
+          "steps": [
+            "Let the sides be a, b and c. Their surface area and volume are 2(ab + bc + ca) and abc. Dividing their equality by abc gives 2(1/a + 1/b + 1/c) = 1.",
+            "Changing logarithm bases gives 1/a = logₓ 2, 1/b = logₓ 3 and 1/c = logₓ 4. Their sum is logₓ 24 = 1/2.",
+            "Thus the square root of x is 24, so x = 576."
+          ],
+          "check": "Check that this value of x makes all three edge lengths positive."
+        },
+        "zh-Hans": {
+          "title": "将表面积等式除以体积，再利用对数换底",
+          "steps": [
+            "设三条棱长为 a、b、c。表面积为 2(ab + bc + ca)，体积为 abc。等式两边除以 abc，得 2(1/a + 1/b + 1/c) = 1。",
+            "对数换底给出 1/a = logₓ 2、1/b = logₓ 3、1/c = logₓ 4。所以三者之和为 logₓ 24 = 1/2。",
+            "x 的平方根为24，因此 x = 576。"
+          ],
+          "check": "验证所得 x 使三条棱长都为正。"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "D",
+      "result": "3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/10",
+      "versions": {
+        "ko": {
+          "title": "9를 −1로 바꿔 자리 숫자를 번갈아 더하고 빼기",
+          "steps": [
+            "9를 5로 나누었을 때 나머지는 4이므로, 나머지를 구할 때 9 대신 −1을 넣을 수 있어. 오른쪽부터 세어 지수가 짝수인 자리는 더하고 홀수인 자리는 빼면 돼.",
+            "0이 아닌 숫자는 오른쪽에서 지수 0, 1, 6, 9, 10 자리에 놓여. 따라서 2 − 5 + 6 − 7 + 2 = −2가 나와.",
+            "−2와 3의 차는 5이므로 N을 5로 나눈 나머지는 3이야."
+          ],
+          "check": "오른쪽 끝 자리부터 시작해 부호를 번갈아 붙여 봐."
+        },
+        "en": {
+          "title": "Replace nine by minus one to take an alternating digit sum",
+          "steps": [
+            "Since 9 leaves the same remainder modulo 5 as −1, the powers of 9 can be replaced by alternating signs, starting with plus at the units place.",
+            "The nonzero digits occupy powers 0, 1, 6, 9 and 10 from the right. Their alternating sum is 2 − 5 + 6 − 7 + 2 = −2.",
+            "The values −2 and 3 differ by 5, so the requested remainder is 3."
+          ],
+          "check": "Label each digit with its sign, starting from the right."
+        },
+        "zh-Hans": {
+          "title": "用 −1 替代9，交替加减各位数字",
+          "steps": [
+            "9与 −1 除以5同余，所以9的各次幂可用正负交替的符号替换，从最低位的正号开始。",
+            "非零数字自右向左位于幂次0、1、6、9、10处。交替和为 2 − 5 + 6 − 7 + 2 = −2。",
+            "−2 与3相差5，所以 N 除以5的余数为3。"
+          ],
+          "check": "从最右一位开始，依次标出每位数字前的符号。"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "E",
+      "result": "8√6",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/11",
+      "versions": {
+        "ko": {
+          "title": "두 현의 중점이 같다는 점으로 피타고라스 정리 적용하기",
+          "steps": [
+            "공통 중심에서 현에 수선을 내리면 두 원 안의 현을 모두 이등분해. 큰 원의 반현 길이를 u, 중심에서 현까지의 거리를 d라 하자. 작은 원 안에 있는 부분은 전체 현의 절반이므로 작은 원의 반현 길이는 u/2야.",
+            "두 직각삼각형에서 u² + d² = 19², (u/2)² + d² = 17²이야.",
+            "두 식을 빼면 3u²/4 = 19² − 17² = 72라서 u = 4√6이야. 전체 현의 길이는 2u = 8√6이야."
+          ],
+          "check": "두 직각삼각형에서 공통인 변을 그림으로 표시해 봐."
+        },
+        "en": {
+          "title": "Use the common chord midpoint and subtract two Pythagorean equations",
+          "steps": [
+            "The perpendicular from the common centre bisects both chord segments. Let the outer half-chord have length u, and let d be the distance to the chord. Since half the full chord lies in the smaller circle, its inner half-chord has length u/2.",
+            "The two right triangles give u² + d² = 19² and (u/2)² + d² = 17².",
+            "Subtracting gives 3u²/4 = 19² − 17² = 72, so u = 4√6. The full chord is 2u = 8√6."
+          ],
+          "check": "On a diagram, mark the side shared by the two right triangles."
+        },
+        "zh-Hans": {
+          "title": "利用弦的公共中点，联立两个勾股关系式",
+          "steps": [
+            "从共同圆心向弦作垂线，垂足同时平分两圆内的弦。设大圆的半弦长为 u，圆心到弦的距离为 d。小圆内的部分占整条弦的一半，所以小圆的半弦长为 u/2。",
+            "两个直角三角形给出 u² + d² = 19²、(u/2)² + d² = 17²。",
+            "两式相减，得 3u²/4 = 19² − 17² = 72，所以 u = 4√6，整条弦长 2u = 8√6。"
+          ],
+          "check": "在图上指出两个直角三角形共有的直角边。"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "C",
+      "result": "167",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/12",
+      "versions": {
+        "ko": {
+          "title": "근호가 사라지는 지수의 조건 세기",
+          "steps": [
+            "x가 k번 선택된 항의 계수는 이항계수와 2의 k/3제곱, 3의 (1000 − k)/2제곱의 곱이야. 이항계수는 0이 아닌 정수이므로 두 소수의 지수에서 유리수 여부가 결정돼.",
+            "이항계수를 제외한 두 인수의 곱을 여섯제곱하면 소인수 지수가 2에는 2k, 3에는 3(1000 − k)야. 원래 인수가 유리수라면 여섯제곱의 두 소인수 지수가 모두 6의 배수여야 하고, 그 조건이면 원래 인수는 정수야.",
+            "따라서 k는 3의 배수이면서 짝수여야 해. 0부터 1000까지 6의 배수는 0, 6, …, 996이므로 167개야."
+          ],
+          "check": "서로 다른 소수 2와 3의 근호가 서로 약분되지 않는 이유를 소인수 지수로 설명해 봐."
+        },
+        "en": {
+          "title": "Count exponents for which both radicals give rational factors",
+          "steps": [
+            "For the term with x chosen k times, the coefficient is a nonzero binomial coefficient times 2 to the power k/3 and 3 to the power (1000 − k)/2. Only the latter factors affect rationality.",
+            "The sixth power of their product has prime exponents 2k at 2 and 3(1000 − k) at 3. A rational sixth root requires both exponents to be divisible by 6, which is also sufficient.",
+            "Thus k must be divisible by 3 and even. The multiples of 6 from 0 to 1000 are 0, 6, …, 996, giving 167 terms."
+          ],
+          "check": "Why can radical factors involving the distinct primes 2 and 3 not cancel one another?"
+        },
+        "zh-Hans": {
+          "title": "数出使两个根式因子都成为有理数的指数",
+          "steps": [
+            "x 被选 k 次的项，其系数是非零二项式系数乘以2的 k/3 次幂以及3的 (1000 − k)/2 次幂。有理性只取决于后两个因子。",
+            "将后两个因子的乘积取六次幂，质因数2的指数为 2k，质因数3的指数为 3(1000 − k)。该乘积为有理数，当且仅当两个指数都能被6整除。",
+            "因此 k 必须是3的倍数且为偶数。0到1000内6的倍数为0、6、…、996，共167项。"
+          ],
+          "check": "用质因数的指数说明，为什么来自不同质数2和3的根式不能互相消去。"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "A",
+      "result": "(1 + √5)/2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/13",
+      "versions": {
+        "ko": {
+          "title": "두 반직선에서 같은 거리에 있는 점의 중점 구하기",
+          "steps": [
+            "원점에서 거리 1인 점을 두 양의 반직선 위에서 각각 고르면 P = (1/√2, 1/√2), Q = (1/√10, 3/√10)이야.",
+            "삼각형 OPQ는 이등변삼각형이라 원점에서 PQ의 중점을 지나는 직선이 각을 이등분해. 그 직선의 기울기는 중점의 y좌표를 x좌표로 나눈 값이야.",
+            "기울기는 (1/√2 + 3/√10) ÷ (1/√2 + 1/√10) = (√5 + 3) ÷ (√5 + 1) = (1 + √5)/2야."
+          ],
+          "check": "두 반직선에서 거리가 다른 점을 고르면 중점을 잇는 직선이 항상 각을 이등분할까?"
+        },
+        "en": {
+          "title": "Join the origin to the midpoint of equally distant points on the rays",
+          "steps": [
+            "The points one unit from the origin on the two positive rays are P = (1/√2, 1/√2) and Q = (1/√10, 3/√10).",
+            "Triangle OPQ is isosceles, so the line through the origin and the midpoint of PQ bisects its angle. Its slope is the midpoint’s vertical coordinate divided by its horizontal coordinate.",
+            "The ratio simplifies to (1/√2 + 3/√10) ÷ (1/√2 + 1/√10) = (√5 + 3) ÷ (√5 + 1) = (1 + √5)/2."
+          ],
+          "check": "Would joining to the midpoint always bisect the angle if the two selected points were different distances from the origin?"
+        },
+        "zh-Hans": {
+          "title": "连接原点与两条射线上等距点的中点",
+          "steps": [
+            "在两条正向射线上各取离原点1个单位的点，分别为 P = (1/√2, 1/√2)、Q = (1/√10, 3/√10)。",
+            "三角形 OPQ 为等腰三角形，所以原点到 PQ 中点的直线平分这个角。直线斜率是中点的纵坐标除以横坐标。",
+            "斜率为 (1/√2 + 3/√10) ÷ (1/√2 + 1/√10) = (√5 + 3) ÷ (√5 + 1) = (1 + √5)/2。"
+          ],
+          "check": "若两点到原点的距离不同，原点到中点的直线仍一定平分角吗？"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "E",
+      "result": "12√3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/14",
+      "versions": {
+        "ko": {
+          "title": "오목한 꼭짓점을 이어 세 이등변삼각형과 정삼각형 나누기",
+          "steps": [
+            "육각형의 한 변을 s라 하고 안으로 들어간 세 꼭짓점을 잇자. 바깥의 세 조각은 길이 s인 두 변이 30°를 이루는 이등변삼각형이야. 각각의 넓이는 s² sin 30° ÷ 2 = s²/4야.",
+            "이등변삼각형의 밑변이 서로 같으므로 안쪽 삼각형은 정삼각형이야. 코사인법칙에 따라 한 변의 제곱은 2s² − 2s² cos 30° = (2 − √3)s²야.",
+            "전체 넓이는 바깥쪽 3s²/4와 정삼각형 넓이 √3(2 − √3)s²/4의 합인 √3s²/2야. 이 값이 6√3이므로 s² = 12야.",
+            "따라서 s = 2√3이고 둘레는 6s = 12√3이야."
+          ],
+          "check": "안쪽 삼각형이 정삼각형임을 바깥 세 조각의 합동으로 설명해 봐."
+        },
+        "en": {
+          "title": "Join the inward vertices to separate the outer triangles",
+          "steps": [
+            "Let each hexagon side be s. Join the three inward vertices. The outer pieces are three isosceles triangles, each with sides s around a 30° angle, so each has area s² sin 30° ÷ 2 = s²/4.",
+            "The three outer triangles have equal bases, so the inner triangle is equilateral. The cosine rule gives its side squared as 2s² − 2s² cos 30° = (2 − √3)s².",
+            "The total area is 3s²/4 + √3(2 − √3)s²/4 = √3s²/2. Since this is 6√3, we obtain s² = 12.",
+            "Thus s = 2√3 and the perimeter is 6s = 12√3."
+          ],
+          "check": "How does the congruence of the outer triangles show that the inner one is equilateral?"
+        },
+        "zh-Hans": {
+          "title": "连接三个凹顶点，把图形分成三个等腰三角形和一个等边三角形",
+          "steps": [
+            "设六边形边长为 s，连接三个凹顶点。外侧三块都是两腰长 s、夹角30°的等腰三角形，每块面积是 s² sin 30° ÷ 2 = s²/4。",
+            "三个外侧三角形的底相同，因此内部是等边三角形。由余弦定理，内三角形边长的平方为 2s² − 2s² cos 30° = (2 − √3)s²。",
+            "总面积为 3s²/4 + √3(2 − √3)s²/4 = √3s²/2。它等于 6√3，所以 s² = 12。",
+            "因此 s = 2√3，周长为 6s = 12√3。"
+          ],
+          "check": "怎样利用三个外侧三角形全等，说明内部三角形是等边三角形？"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "D",
+      "result": "208",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/15",
+      "versions": {
+        "ko": {
+          "title": "근을 모두 구하지 않고 근의 곱으로 두 계수 계산하기",
+          "steps": [
+            "근과 계수의 관계로 P의 근 두 개씩 곱한 값의 합은 3이고, 네 근의 곱은 1이야. 둘 다 실수라 켤레를 취해도 그대로야.",
+            "Q의 근은 각각 켤레를 취한 다음 4i를 곱한 값이야. 두 근을 곱한 값의 합 B는 (4i)² × 3 = −48이야.",
+            "네 근을 곱한 값 D는 (4i)⁴ × 1 = 256이야. 따라서 B + D = −48 + 256 = 208이야."
+          ],
+          "check": "세 근씩 곱한 값의 합은 4i를 몇 번 곱해 바뀔까?"
+        },
+        "en": {
+          "title": "Use products of roots without solving the quartic",
+          "steps": [
+            "By the coefficient relations, the sum of products of pairs of roots of P is 3, and the product of all four roots is 1. These real values stay the same under conjugation.",
+            "Each root of Q is a conjugated root times 4i. Its pairwise-product sum, B, is (4i)² × 3 = −48.",
+            "The product of all four roots, D, is (4i)⁴ × 1 = 256. Thus B + D = −48 + 256 = 208."
+          ],
+          "check": "How many factors of 4i would the sum of triple products acquire?"
+        },
+        "zh-Hans": {
+          "title": "用根的乘积关系求系数，无需求出四个根",
+          "steps": [
+            "由根与系数的关系，P 的根两两相乘的和为3，四根乘积为1。它们都是实数，取共轭后不变。",
+            "Q 的每个根是 P 的对应根取共轭后再乘 4i。因此两两乘积之和 B = (4i)² × 3 = −48。",
+            "四根乘积 D = (4i)⁴ × 1 = 256。因此 B + D = −48 + 256 = 208。"
+          ],
+          "check": "任取三个根相乘再求和时，会多乘几个 4i？"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "B",
+      "result": "191",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/16",
+      "versions": {
+        "ko": {
+          "title": "마지막 연결 직전의 연결 수에 상한 세우기",
+          "steps": [
+            "A형과 B형 사이에 가능한 연결은 20 × 10 = 200개야. 마지막 연결 직전에는 전체가 연결되어 있지 않아.",
+            "모든 B형이 한 연결 집단에 있다면, 바깥의 A형 하나는 B형 열 대 어디에도 연결되지 않아 최소 10개가 빠져.",
+            "B형이 여러 집단에 나뉘어 있다면, 각 A형마다 자기 집단 밖에 B형이 적어도 한 대 있어 최소 20개가 빠져. 따라서 마지막 직전에는 많아야 190개야.",
+            "A형 한 대만 빼고 나머지 A형 19대와 B형 열 대 사이를 모두 연결하면 190개야. 그 한 대를 마지막에 연결하면 전체가 처음으로 연결되므로 최대는 191개야."
+          ],
+          "check": "B형 한 대를 마지막까지 따로 두면 최대 연결 수가 어떻게 달라질까?"
+        },
+        "en": {
+          "title": "Bound the number of cables immediately before the final connection",
+          "steps": [
+            "There are 20 × 10 = 200 possible cross-brand cables. Just before the last cable is installed, the network is still disconnected.",
+            "If all B computers are in one connected group, an A computer outside it has no cable to any of the ten B computers. At least ten cables are missing.",
+            "If the B computers are split across groups, each A computer has at least one B computer outside its own group. At least twenty cables are missing. Thus at most 190 cables can be present before the final one.",
+            "Connect all 19 A computers other than one to all ten B computers, giving 190. Then connect the remaining A computer with the final cable. The maximum is 191."
+          ],
+          "check": "How would the maximum change if a B computer were the one deliberately left isolated?"
+        },
+        "zh-Hans": {
+          "title": "先限制最后一根线接入之前的连接数",
+          "steps": [
+            "A 型与 B 型之间共有 20 × 10 = 200 条可能的连接。接入最后一根线之前，网络仍不连通。",
+            "若所有 B 型电脑都在一个连通组内，组外某台 A 型与十台 B 型都没有直连，至少缺少十根线。",
+            "若 B 型电脑分在不同组内，每台 A 型在自己组之外至少有一台 B 型，至少缺少二十根线。因此倒数一步最多有190根线。",
+            "先将除一台外的19台 A 型与十台 B 型全部连接，得到190根。最后再接通那台 A 型，网络首次连通，最大值为191。"
+          ],
+          "check": "如果故意把一台 B 型留到最后接通，最大值会怎样变化？"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "B",
+      "result": "6",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/17",
+      "versions": {
+        "ko": {
+          "title": "두 판별식을 이용해 양의 정수쌍의 범위 줄이기",
+          "steps": [
+            "서로 다른 두 실근이 없으려면 두 판별식이 모두 0 이하여야 해. 즉 b² ≤ 4c이고 c² ≤ 4b야.",
+            "첫 부등식을 제곱한 다음 두 번째 부등식을 쓰면 b⁴ ≤ 16c² ≤ 64b야. b > 0이므로 b ≤ 4야. b와 c를 바꾸어도 조건이 같으므로 c ≤ 4야.",
+            "b = 1, 2이면 각각 c = 1, 2가 가능해. b = 3이면 c = 3만, b = 4이면 c = 4만 가능하므로 순서쌍은 여섯 개야."
+          ],
+          "check": "판별식이 0일 때를 포함하기 때문에 남는 순서쌍을 찾아봐."
+        },
+        "en": {
+          "title": "Use both discriminants to restrict the positive integer pairs",
+          "steps": [
+            "Neither equation has two distinct real roots exactly when both discriminants are nonpositive. This means b² ≤ 4c and c² ≤ 4b.",
+            "Squaring the first inequality and using the second gives b⁴ ≤ 16c² ≤ 64b. Since b is positive, b ≤ 4. By symmetry c ≤ 4 as well.",
+            "For each of b = 1 and b = 2, c can be 1 or 2. For b = 3, only c = 3 works. For b = 4, only c = 4 works. The total is six ordered pairs."
+          ],
+          "check": "Which pair is included because the discriminants may be zero?"
+        },
+        "zh-Hans": {
+          "title": "用两个判别式限制正整数数对的范围",
+          "steps": [
+            "两个方程都没有两个不同的实根，当且仅当两个判别式都不大于0，即 b² ≤ 4c 且 c² ≤ 4b。",
+            "平方第一个不等式，再用第二个不等式，得 b⁴ ≤ 16c² ≤ 64b。因 b 为正，故 b ≤ 4。由对称性，也有 c ≤ 4。",
+            "b 为1或2时，c 各可取1或2。b = 3 时只能取 c = 3，b = 4 时只能取 c = 4。所以共有六个有序数对。"
+          ],
+          "check": "哪个数对是因为允许判别式为0才被计入的？"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "E",
+      "result": "16",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/18",
+      "versions": {
+        "ko": {
+          "title": "공의 배치 수를 세고 공통 인수를 약분하기",
+          "steps": [
+            "공들을 구별하면 각 배치의 확률은 같아. 다섯 통이 모두 네 개씩 받는 배치 수는 20!을 (4!)⁵로 나눈 값이야.",
+            "세 개 받는 통과 다섯 개 받는 통을 순서 있게 고르는 방법은 5 × 4가지야. 통이 정해지면 배치 수는 20!을 3! × 5! × (4!)³으로 나눈 값이야.",
+            "따라서 p/q = 20 × (4!)² ÷ (3! × 5!) = 20 × 4 ÷ 5 = 16이야."
+          ],
+          "check": "세 개 받는 통과 다섯 개 받는 통의 선택을 순서 없이 세면 무엇을 놓칠까?"
+        },
+        "en": {
+          "title": "Count placements and cancel the common factors",
+          "steps": [
+            "Label the balls so that all assignments are equally likely. The count when all five bins receive four balls is 20! divided by (4!)⁵.",
+            "Choose in order the bin receiving three and the bin receiving five, in 5 × 4 ways. Once those two bins are fixed, the assignment count is 20! divided by 3! × 5! × (4!)³.",
+            "Thus p/q = 20 × (4!)² ÷ (3! × 5!) = 20 × 4 ÷ 5 = 16."
+          ],
+          "check": "What would be missed if the two exceptional bins were chosen without order?"
+        },
+        "zh-Hans": {
+          "title": "计数小球的分配方式，再约去公共因子",
+          "steps": [
+            "区分每个球后，各种分配等可能。五个箱各有四个球时，分配数为 20! 除以 (4!)⁵。",
+            "依次选出装三个球和装五个球的箱，共 5 × 4 种。箱确定后，分配数为 20! 除以 3! × 5! × (4!)³。",
+            "所以 p/q = 20 × (4!)² ÷ (3! × 5!) = 20 × 4 ÷ 5 = 16。"
+          ],
+          "check": "若不计顺序地选两个特殊箱，会少数些什么？"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "B",
+      "result": "13",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/19",
+      "versions": {
+        "ko": {
+          "title": "사인값이 같아지는 두 가지 각의 관계 비교하기",
+          "steps": [
+            "각을 도 단위로 잴 때 사인값이 같으면 두 각이 360°의 정수배만큼 다르거나, 두 각의 합이 180°에 360°의 정수배를 더한 값이야.",
+            "1 < x ≤ 13에서 0 < x² − x ≤ 156이므로 첫 조건은 성립하지 않아. x² + x는 이 구간에서 증가하고, x = 12에서 156, x = 13에서 182야.",
+            "따라서 두 번째 조건이 처음 성립하는 곳은 12와 13 사이에서 x² + x = 180일 때야. 올림한 정수는 13이야."
+          ],
+          "check": "두 각이 서로 보각인 두 위치는 단위원에서 어떤 대칭 관계에 있을까?"
+        },
+        "en": {
+          "title": "Compare the two ways for the sine values to agree",
+          "steps": [
+            "In degrees, equal sines occur when the angles differ by a multiple of 360°, or when their sum is 180° plus a multiple of 360°.",
+            "For 1 < x ≤ 13, we have 0 < x² − x ≤ 156, so the first condition never holds there. The sum x² + x increases, with value 156 at x = 12 and 182 at x = 13.",
+            "The first solution is therefore between 12 and 13, where x² + x = 180. Rounding up gives 13."
+          ],
+          "check": "How are two supplementary angles reflected on the unit circle?"
+        },
+        "zh-Hans": {
+          "title": "比较正弦值相等的两种角度关系",
+          "steps": [
+            "用度数表示时，正弦值相等，要么角度之差是360°的整数倍，要么角度之和等于180°加360°的整数倍。",
+            "当 1 < x ≤ 13 时，0 < x² − x ≤ 156，所以第一种情况在这段内不会发生。x² + x 递增，在 x = 12 时为156，在 x = 13 时为182。",
+            "因此最小解位于12和13之间，满足 x² + x = 180。向上取整得13。"
+          ],
+          "check": "两个互补的角在单位圆上有什么对称关系？"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "D",
+      "result": "10",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/20",
+      "versions": {
+        "ko": {
+          "title": "약수의 개수에서 시작해 12에 이르는 경로 찾기",
+          "steps": [
+            "약수의 개수를 d(n)이라 하자. n의 소인수 지수가 e₁, e₂, …라면 d(n) = (e₁ + 1)(e₂ + 1)⋯이야. n ≤ 50에서는 가능한 d(n)이 1, 2, 3, 4, 5, 6, 8, 9, 10이야.",
+            "처음 적용한 값 2d(n) 중 12는 그대로 12에 머물고, 18과 20은 다음에 12가 돼. 나머지 값 2, 4, 6, 8, 10, 16은 늦어도 네 번 더 적용하면 모두 8이 되어 머물러. 따라서 d(n)이 6, 9, 10인 경우만 세면 돼.",
+            "약수가 6개인 수는 서로 다른 소수 p, q에 대해 p²q 또는 p⁵야. 50 이하의 전자는 12, 18, 20, 28, 44, 45, 50이고 후자는 32야.",
+            "약수가 9개이면 p²q² 또는 p⁸이므로 36만 가능해. 약수가 10개이면 p⁴q 또는 p⁹이므로 48만 가능해. 합계는 7 + 1 + 1 + 1 = 10개야."
+          ],
+          "check": "12와 8이 각각 다음에도 같은 값이 되는지 직접 약수의 개수로 확인해 봐."
+        },
+        "en": {
+          "title": "Track which divisor counts reach the fixed value 12",
+          "steps": [
+            "Write d(n) for the divisor count. The prime exponents e₁, e₂, … give d(n) = (e₁ + 1)(e₂ + 1)⋯. Listing the exponent patterns for n ≤ 50 gives divisor counts 1, 2, 3, 4, 5, 6, 8, 9 and 10.",
+            "Among the first values 2d(n), the value 12 is fixed and 18 and 20 go to 12. The other values 2, 4, 6, 8, 10 and 16 reach the fixed value 8 in at most four further steps. So exactly the divisor counts 6, 9 and 10 work.",
+            "Six divisors means p²q or p⁵ for distinct primes p and q. Within the limit the first type gives 12, 18, 20, 28, 44, 45 and 50, and the second gives 32.",
+            "Nine divisors means p²q² or p⁸, giving only 36. Ten means p⁴q or p⁹, giving only 48. The total is 7 + 1 + 1 + 1 = 10."
+          ],
+          "check": "Check directly that 8 and 12 each map back to themselves."
+        },
+        "zh-Hans": {
+          "title": "追踪哪些因数个数会达到不动值12",
+          "steps": [
+            "设 d(n) 为正因数个数。若质因数的指数为 e₁、e₂、…，则 d(n) = (e₁ + 1)(e₂ + 1)⋯。列出 n ≤ 50 的指数组合，因数个数可为1、2、3、4、5、6、8、9、10。",
+            "第一次得到 2d(n)。其中12保持为12，18和20下一次变成12。其他值2、4、6、8、10、16至多再应用四次便固定在8。因此只需数因数个数为6、9、10的整数。",
+            "六个因数对应 p²q 或 p⁵，其中 p、q 是不同质数。前一种在范围内有12、18、20、28、44、45、50，后一种只有32。",
+            "九个因数对应 p²q² 或 p⁸，只有36符合。十个因数对应 p⁴q 或 p⁹，只有48符合。共 7 + 1 + 1 + 1 = 10 个。"
+          ],
+          "check": "直接数8和12的因数，验证它们各自保持不变。"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "C",
+      "result": "3√35",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/21",
+      "versions": {
+        "ko": {
+          "title": "대각선을 가로축으로 놓고 두 삼각형의 높이 구하기",
+          "steps": [
+            "AC를 가로축으로 놓으면 A, X, Y, C의 좌표를 각각 (0, 0), (3, 0), (4, 0), (6, 0)으로 둘 수 있어. 수직 조건 때문에 D = (3, d), B = (4, b)야.",
+            "AD와 BC가 평행하므로 기울기가 같아 d/3 = −b/2, 즉 b = −2d/3이야.",
+            "AB = CD에서 16 + b² = 9 + d²이므로 d² = 63/5야.",
+            "두 삼각형 ABC, ACD의 밑변은 모두 AC = 6이고 두 높이는 |b|, |d|야. 넓이의 합은 3(|b| + |d|) = 5|d| = 3√35야."
+          ],
+          "check": "두 삼각형의 높이 합을 구할 때 b와 d의 부호가 서로 다르다는 점을 어떻게 반영했을까?"
+        },
+        "en": {
+          "title": "Take the diagonal as an axis and find the two triangle heights",
+          "steps": [
+            "Put AC on the horizontal axis, with A, X, Y and C at (0, 0), (3, 0), (4, 0) and (6, 0). The perpendiculars give D = (3, d) and B = (4, b).",
+            "Since AD and BC are parallel, their slopes satisfy d/3 = −b/2, so b = −2d/3.",
+            "Equality of AB and CD gives 16 + b² = 9 + d², hence d² = 63/5.",
+            "Triangles ABC and ACD share base AC = 6. Their heights are |b| and |d|, giving total area 3(|b| + |d|) = 5|d| = 3√35."
+          ],
+          "check": "How does the fact that b and d have opposite signs affect the addition of the heights?"
+        },
+        "zh-Hans": {
+          "title": "以对角线为横轴，求两个三角形的高",
+          "steps": [
+            "将 AC 放在横轴上，令 A、X、Y、C 分别为 (0, 0)、(3, 0)、(4, 0)、(6, 0)。由垂直条件，D = (3, d)、B = (4, b)。",
+            "AD 与 BC 平行，斜率相等，所以 d/3 = −b/2，即 b = −2d/3。",
+            "由 AB = CD，得 16 + b² = 9 + d²，从而 d² = 63/5。",
+            "三角形 ABC 与 ACD 共用底 AC = 6，高分别为 |b|、|d|。面积之和是 3(|b| + |d|) = 5|d| = 3√35。"
+          ],
+          "check": "求两高之和时，怎样处理 b 与 d 符号相反这一点？"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "D",
+      "result": "148",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/22",
+      "versions": {
+        "ko": {
+          "title": "O의 완성된 줄을 정하고 X가 먼저 이긴 배열 빼기",
+          "steps": [
+            "마지막에 O는 정확히 세 개이고 모두 승리한 한 줄에 있어. 그 줄은 가로 세 개, 세로 세 개, 대각선 두 개 중 하나야.",
+            "한 줄을 정하면 남은 여섯 칸에서 X 세 칸을 고르는 방법은 20가지야. 다만 X도 한 줄을 이루면 X가 먼저 세 번째 표시를 했으므로 그런 배열은 빼야 해.",
+            "O가 가로나 세로 줄을 채웠다면 그 줄과 겹치지 않는 승리 줄은 같은 방향의 두 개뿐이야. O의 줄이 대각선이라면 모든 다른 승리 줄이 그 대각선과 만나므로 제외할 X 배치가 없어.",
+            "따라서 가능한 최종 배열은 6 × (20 − 2) + 2 × 20 = 148가지야. X가 한 줄을 만들지 않는 배열은 두 선수의 표시를 번갈아 놓아 실제로 만들 수 있어."
+          ],
+          "check": "X나 O가 두 번째 표시 전에 이길 수 없다는 사실은 어디에 쓰였을까?"
+        },
+        "en": {
+          "title": "Fix the winning O line and exclude earlier X wins",
+          "steps": [
+            "At the end O has exactly three marks, all on its winning line. This can be one of three rows, three columns or two diagonals.",
+            "For a fixed line, there are 20 choices of three X squares from the six remaining squares. Exclude a choice with an X line, because X placed its third mark first and would already have won.",
+            "A row or column of O leaves exactly two disjoint winning lines of the same type. An O diagonal meets every other winning line, leaving no X line to exclude.",
+            "There are 6 × (20 − 2) + 2 × 20 = 148 achievable boards. If X has no line, alternating placements of the specified marks produces the board and O wins on its third move."
+          ],
+          "check": "Where does the argument use that neither player can win with at most two marks?"
+        },
+        "zh-Hans": {
+          "title": "先确定 O 的获胜线，再排除 X 先获胜的布局",
+          "steps": [
+            "结束时恰有三个 O，全部在同一条获胜线上。该直线可以是三行、三列或两条对角线之一。",
+            "固定 O 的获胜线后，从剩下六格中为 X 选三格，共20种。若 X 也在一条线上，则 X 先落下第三个标记，已经获胜，须排除。",
+            "若 O 在一行或一列，与它不相交的获胜线恰为同方向的另外两条。若 O 在对角线上，任何其他获胜线都与它相交，无需排除。",
+            "因此共有 6 × (20 − 2) + 2 × 20 = 148 种终局。若 X 不构成一条线，轮流放置指定标记即可让 O 第三次落子时获胜。"
+          ],
+          "check": "哪里用到了每人只有两个标记时都无法获胜？"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "A",
+      "result": "5/16",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/23",
+      "versions": {
+        "ko": {
+          "title": "두 근과 포물선의 최솟값을 비교해 근의 합 최대화하기",
+          "steps": [
+            "p(x) = (x − h)² + k라 하자. p(p(x)) = 0의 해가 세 개이려면 p의 서로 다른 두 실근을 출력값으로 했을 때 한 높이에서는 교점이 하나, 다른 높이에서는 두 개여야 해. 따라서 작은 근이 꼭짓점의 높이 k야.",
+            "p(k) = 0이므로 (k − h)² = −k야. u = √(−k)라 두면 h = −u² ± u ≤ −u² + u = 1/4 − (u − 1/2)² ≤ 1/4야.",
+            "근의 합은 2h이므로 최댓값은 h = 1/4, u = 1/2일 때 얻어. 이때 k = −1/4이고 두 근은 −1/4과 3/4이야. 작은 근은 꼭짓점 높이이고 큰 근은 그보다 높아서 실제로 합성식의 해가 세 개야.",
+            "따라서 p(1) = (1 + 1/4)(1 − 3/4) = 5/16이야."
+          ],
+          "check": "큰 근을 꼭짓점 높이로 놓으면 합성식이 실근을 세 개 가질 수 없는 이유는 무엇일까?"
+        },
+        "en": {
+          "title": "Compare the roots with the vertex height to maximise their sum",
+          "steps": [
+            "Write p(x) = (x − h)² + k. To obtain three real solutions of p(p(x)) = 0, the two distinct real roots of p must be output levels having one and two preimages, respectively. Thus the smaller root equals the minimum value k.",
+            "Since p(k) = 0, we have (k − h)² = −k. Put u = √(−k). Then h = −u² ± u ≤ −u² + u = 1/4 − (u − 1/2)² ≤ 1/4.",
+            "The root sum is 2h. The maximum is attained at h = 1/4 and u = 1/2, giving roots −1/4 and 3/4. The smaller root is the vertex height and the larger is above it, so the composition indeed has three real roots.",
+            "It follows that p(1) = (1 + 1/4)(1 − 3/4) = 5/16."
+          ],
+          "check": "Why would placing the larger root at the vertex height fail to give three real solutions?"
+        },
+        "zh-Hans": {
+          "title": "比较根与抛物线的最小值，求根之和的最大值",
+          "steps": [
+            "写成 p(x) = (x − h)² + k。要使 p(p(x)) = 0 恰有三个实数解，p 的两个不同实根需要分别作为有一个原像和有两个原像的函数值。所以较小的根等于最小值 k。",
+            "由 p(k) = 0 得 (k − h)² = −k。令 u = √(−k)，则 h = −u² ± u ≤ −u² + u = 1/4 − (u − 1/2)² ≤ 1/4。",
+            "两根之和是 2h。h = 1/4、u = 1/2 时取最大值，根为 −1/4 与 3/4。较小根是顶点的高度，较大根在其上方，复合方程确有三个实数解。",
+            "所以 p(1) = (1 + 1/4)(1 − 3/4) = 5/16。"
+          ],
+          "check": "如果较大的根等于顶点的高度，为什么不会得到三个实数解？"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "E",
+      "result": "84",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/24",
+      "versions": {
+        "ko": {
+          "title": "세 변을 등차수열로 놓고 가능한 공차 확인하기",
+          "steps": [
+            "AB가 가장 길므로 변의 길이는 18, 18 − d, 18 − 2d, 18 − 3d이고 0 ≤ d < 6이야. 나머지 세 변 AD, CD, BC를 각각 m, n, ℓ이라 하자.",
+            "A = (0, 0), B = (18, 0)으로 두면 D = (m/2, m√3/2), C = (m/2 + n, m√3/2)야. 따라서 ℓ² = m² + (18 − n)² − m(18 − n)이야.",
+            "d > 0일 때, 세 길이 18 − d, 18 − 2d, 18 − 3d를 1, 2, 3이라 적어 (m, n, ℓ)에 넣어 보자. 순서 123, 132, 213, 231, 312, 321에서 0이 아닌 d는 차례로 18, 2, 9, 5, 6, 6이야.",
+            "길이가 모두 양수인 경우는 d = 2, 5야. d = 0인 변 길이 18의 마름모도 가능해. 따라서 AB 이외의 변 길이는 3, 8, 12, 13, 14, 16, 18이고 합은 84야."
+          ],
+          "check": "예를 들어 순서 132에서 d = 2를 대입해 BC의 길이가 알맞게 나오는지 확인해 봐."
+        },
+        "en": {
+          "title": "Assign the arithmetic progression to the three remaining sides",
+          "steps": [
+            "Since AB is longest, the side lengths are 18, 18 − d, 18 − 2d and 18 − 3d with 0 ≤ d < 6. Write m = AD, n = CD and ℓ = BC.",
+            "Put A at (0, 0), B at (18, 0), D at (m/2, m√3/2) and C at (m/2 + n, m√3/2). Then ℓ² = m² + (18 − n)² − m(18 − n).",
+            "For d > 0, abbreviate the three shorter lengths as 1, 2 and 3. For the six orders 123, 132, 213, 231, 312 and 321 assigned to (m, n, ℓ), the nonzero solutions for d are 18, 2, 9, 5, 6 and 6 respectively.",
+            "Only d = 2 or 5 gives positive lengths, while d = 0 gives a valid rhombus. The possible non-AB lengths are 3, 8, 12, 13, 14, 16 and 18, with sum 84."
+          ],
+          "check": "For order 132, substitute d = 2 and check that BC has the required length."
+        },
+        "zh-Hans": {
+          "title": "把等差数列的三项安排给其余三边",
+          "steps": [
+            "AB 最长，所以边长依次可写成 18、18 − d、18 − 2d、18 − 3d，其中 0 ≤ d < 6。设 m = AD、n = CD、ℓ = BC。",
+            "取 A = (0, 0)、B = (18, 0)，则 D = (m/2, m√3/2)、C = (m/2 + n, m√3/2)。所以 ℓ² = m² + (18 − n)² − m(18 − n)。",
+            "当 d > 0 时，将三个较短的边长简记为1、2、3。依次以123、132、213、231、312、321安排给 (m, n, ℓ)，解得非零的 d 分别是18、2、9、5、6、6。",
+            "只有 d = 2、5 使各边长度均为正。d = 0 对应合法的菱形。因此 AB 之外的可能边长为3、8、12、13、14、16、18，和为84。"
+          ],
+          "check": "以顺序132为例，代入 d = 2，验证 BC 的长度。"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "E",
+      "result": "11",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2021C/problem/25",
+      "versions": {
+        "ko": {
+          "title": "네 수를 함께 옮겨 나머지별 배열 수가 같음을 보이기",
+          "steps": [
+            "1부터 m까지를 m으로 나눈 나머지로 보면 모든 나머지가 한 번씩 나와. 네 수에 각각 1을 더하고 다시 나머지로 바꾸면, 역으로 각각 1을 뺄 수 있어. 서로 다르다는 조건도 보존돼.",
+            "이 대응은 합의 나머지를 4씩 옮겨. m이 홀수라 4와 m은 서로소이므로 반복하면 합의 나머지 m가지를 모두 거쳐. 따라서 각 나머지에 해당하는 순서 있는 네 수의 배열 수는 같아.",
+            "서로 다른 네 수를 순서 있게 고르는 방법은 m(m − 1)(m − 2)(m − 3)가지야. 합이 m의 배수인 경우는 그중 1/m이므로 D(m) = (m − 1)(m − 2)(m − 3)이야.",
+            "이 다항식에서 일차항의 계수는 1 × 2 + 1 × 3 + 2 × 3 = 11이야."
+          ],
+          "check": "m이 짝수라면 합에 4씩 더할 때 모든 나머지를 지난다는 결론이 여전히 성립할까?"
+        },
+        "en": {
+          "title": "Shift all entries together to equate the residue classes",
+          "steps": [
+            "The integers 1 through m represent all residues modulo m. Add one to each of the four entries modulo m. Subtracting one reverses the operation, and distinct entries remain distinct.",
+            "This shifts the sum by 4 modulo m. Because m is odd, 4 and m are coprime, so repeated shifts visit all m sum residues. Therefore every sum class contains the same number of ordered quadruples.",
+            "There are m(m − 1)(m − 2)(m − 3) ordered quadruples of distinct entries. One of the m sum classes has residue zero, giving D(m) = (m − 1)(m − 2)(m − 3).",
+            "The linear coefficient is 1 × 2 + 1 × 3 + 2 × 3 = 11."
+          ],
+          "check": "If m were even, would repeatedly adding 4 still reach every residue?"
+        },
+        "zh-Hans": {
+          "title": "将四个数一同平移，证明各余数类等多",
+          "steps": [
+            "1到 m 恰好代表模 m 的所有余数。给四项各加1再取余，可以通过各减1逆转，且四项互异的条件保持不变。",
+            "这使总和模 m 增加4。m 是奇数，4与 m 互质，所以反复平移能遍历 m 个和的余数。各余数类中有序四元组的个数相同。",
+            "互不相同的四项有序选法有 m(m − 1)(m − 2)(m − 3) 种。只有一个余数类的和能被 m 整除，故 D(m) = (m − 1)(m − 2)(m − 3)。",
+            "这个多项式的一次项系数为 1 × 2 + 1 × 3 + 2 × 3 = 11。"
+          ],
+          "check": "如果 m 为偶数，反复给和加4还能遍历所有余数吗？"
+        }
+      }
+    }
+  ]
+}

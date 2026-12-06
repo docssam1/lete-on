@@ -1,0 +1,911 @@
+{
+  "schemaVersion": "gfield-paper-solutions-v1",
+  "paper": {
+    "program": "amc10",
+    "year": 2023,
+    "form": "A"
+  },
+  "authorship": "GFIELD",
+  "contentType": "independent-mathematical-commentary",
+  "items": [
+    {
+      "number": 1,
+      "answer": "E",
+      "result": "27",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/1",
+      "versions": {
+        "ko": {
+          "title": "두 사람이 가까워지는 속력으로 만나는 시각 찾기",
+          "steps": [
+            "두 사람이 서로를 향해 달리므로 사이의 거리는 한 시간에 18 + 12 = 30마일씩 줄어들어.",
+            "처음 거리가 45마일이므로 45 ÷ 30 = 3/2시간 뒤에 만나. 도시 A에서 출발한 알리시아가 이동한 거리는 18 × (3/2) = 27마일이야."
+          ],
+          "check": "베스가 이동한 거리를 구해 두 거리의 합이 45마일인지 확인해 봐."
+        },
+        "en": {
+          "title": "Use the closing speed to find the meeting point",
+          "steps": [
+            "The cyclists ride toward each other, so their separation shrinks at 18 + 12 = 30 miles per hour.",
+            "They meet after 45 ÷ 30 = 3/2 hours. Alicia starts at City A and travels 18 × (3/2) = 27 miles."
+          ],
+          "check": "How far does Beth ride, and how do the two distances check the answer?"
+        },
+        "zh-Hans": {
+          "title": "用两人接近的速度求相遇地点",
+          "steps": [
+            "两人相向而行，相距的路程每小时减少 18 + 12 = 30 英里。",
+            "两人在 45 ÷ 30 = 3/2 小时后相遇。艾丽西亚从 A 城出发，骑了 18 × (3/2) = 27 英里。"
+          ],
+          "check": "算出另一人骑的路程，检查两段路程的和是否为45英里。"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "answer": "A",
+      "result": "9/5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/2",
+      "versions": {
+        "ko": {
+          "title": "피자와 오렌지의 무게 차가 같다는 식 세우기",
+          "steps": [
+            "두 접시 중 한쪽은 피자가 3/4, 다른 쪽은 1/3만큼 있어. 피자의 양 차이는 3/4 − 1/3 = 5/12야.",
+            "피자가 적은 쪽의 오렌지가 3컵 더 많아. 한 컵이 1/4파운드이므로 더 들어간 오렌지의 무게는 3/4파운드야.",
+            "두 접시의 전체 무게가 같으므로 피자 5/12판의 무게가 3/4파운드야. 피자 한 판은 (3/4) ÷ (5/12) = 9/5파운드, 즉 1과 4/5파운드야."
+          ],
+          "check": "피자가 적은 쪽에 오렌지가 더 많다는 사실을 등식으로 어떻게 표현할 수 있을까?"
+        },
+        "en": {
+          "title": "Balance the extra pizza with the extra orange slices",
+          "steps": [
+            "One plate has 3/4 of the pizza and the other has 1/3, a difference of 5/12 of a pizza.",
+            "The plate with less pizza has three extra cups of orange slices. Each cup weighs 1/4 pound, so those extra slices weigh 3/4 pound.",
+            "Equal total weights mean that 5/12 of a pizza weighs 3/4 pound. One pizza weighs (3/4) ÷ (5/12) = 9/5 pounds, or 1 and 4/5 pounds."
+          ],
+          "check": "How does the equality of the two plates tell you which weight differences to set equal?"
+        },
+        "zh-Hans": {
+          "title": "让多出的披萨与多出的橙片重量相等",
+          "steps": [
+            "两份披萨分别为整张的 3/4 和 1/3，相差 5/12 张。",
+            "披萨较少的一盘多了3杯橙片。每杯重 1/4 磅，多出的橙片重 3/4 磅。",
+            "两盘总重量相等，所以 5/12 张披萨重 3/4 磅。一整张重 (3/4) ÷ (5/12) = 9/5 磅，即 1 又 4/5 磅。"
+          ],
+          "check": "两盘总重量相等，怎样说明多出的披萨与多出的橙片一样重？"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "answer": "A",
+      "result": "8",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/3",
+      "versions": {
+        "ko": {
+          "title": "제곱근이 5의 배수인 경우만 세기",
+          "steps": [
+            "5는 소수이므로 n²이 5로 나누어떨어지면 n도 5로 나누어떨어져. 반대로 n이 5의 배수라면 n²도 5의 배수야.",
+            "40² = 1600 < 2023 < 2025 = 45²이므로 양의 제곱근 중 가능한 5의 배수는 5, 10, …, 40이야. 모두 여덟 개야."
+          ],
+          "check": "45는 5의 배수인데 왜 이 문제에서는 셀 수 없을까?"
+        },
+        "en": {
+          "title": "Count only squares with roots that are multiples of five",
+          "steps": [
+            "Because 5 is prime, if 5 divides n² then 5 divides n. The converse is also true.",
+            "Since 40² = 1600 < 2023 < 2025 = 45², the possible positive roots are 5, 10, …, 40. There are eight."
+          ],
+          "check": "Why does the next multiple, 45, fail even though it is divisible by 5?"
+        },
+        "zh-Hans": {
+          "title": "只数平方根为5的倍数的完全平方数",
+          "steps": [
+            "5 是质数，所以 5 整除 n² 时也整除 n。反过来，若 n 是5的倍数，n² 也是5的倍数。",
+            "因为 40² = 1600 < 2023 < 2025 = 45²，可以作为正平方根的数为 5、10、…、40，共八个。"
+          ],
+          "check": "45 虽然是5的倍数，为什么不能计入？"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "answer": "D",
+      "result": "12",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/4",
+      "versions": {
+        "ko": {
+          "title": "사각형의 가장 긴 변의 한계와 실제 모양 확인하기",
+          "steps": [
+            "가장 긴 변을 x라 하자. 나머지 세 변을 따라가는 길이는 두 끝점을 직선으로 이은 x보다 길어야 해. 그래서 x < 26 − x, 즉 x < 13이야.",
+            "변 길이가 정수이므로 가능한 최대는 12야. 밑변이 12와 4이고 두 옆변이 5인 등변사다리꼴을 만들 수 있어. 양쪽에서 수평으로 4, 세로로 3만큼 이동하면 길이 5인 옆변이 생겨.",
+            "이 사다리꼴의 둘레는 12 + 4 + 5 + 5 = 26이고 길이 4인 변이 있어. 따라서 12를 실제로 만들 수 있어."
+          ],
+          "check": "가장 긴 변이 13이면 나머지 세 변은 어떤 모양으로 놓여야 할까?"
+        },
+        "en": {
+          "title": "Bound the longest side, then construct a quadrilateral that attains the bound",
+          "steps": [
+            "Let x be the longest side. The route along the other three sides must be longer than the straight side, so x < 26 − x and x < 13.",
+            "The largest allowable integer is 12. An isosceles trapezoid with bases 12 and 4 and legs 5 is possible. Each leg moves 4 units horizontally and 3 vertically, giving length 5.",
+            "Its perimeter is 12 + 4 + 5 + 5 = 26, and it has the required side of length 4. Thus 12 is attained."
+          ],
+          "check": "What would the other three sides have to do if x were exactly 13?"
+        },
+        "zh-Hans": {
+          "title": "先限制最长边，再构造达到上界的四边形",
+          "steps": [
+            "设最长边为 x。沿其余三边走的路程必须长于连接两端的直线，因此 x < 26 − x，也就是 x < 13。",
+            "边长是整数，最大候选值是12。可以构造两底为12与4、两腰为5的等腰梯形。每条腰的水平距离为4，竖直距离为3，长度正好是5。",
+            "此梯形的周长为 12 + 4 + 5 + 5 = 26，也有长为4的边，所以12确实能达到。"
+          ],
+          "check": "若最长边等于13，其余三边会排成怎样的形状？"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "answer": "E",
+      "result": "18",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/5",
+      "versions": {
+        "ko": {
+          "title": "2와 5를 짝지어 생기는 0의 개수 세기",
+          "steps": [
+            "8⁵ = 2¹⁵이고 15⁵ = 3⁵ × 5⁵야. 여기에 5¹⁰을 곱하면 2¹⁵ × 5¹⁵ × 3⁵이 돼.",
+            "2와 5를 짝지으면 10¹⁵이므로 전체 곱은 243 × 10¹⁵이야. 세 자리 수인 243 뒤에 0이 15개 붙어 18자리야."
+          ],
+          "check": "2와 5를 각각 하나씩 묶을 때 끝자리 0이 하나 생기는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Pair twos and fives to count trailing zeros",
+          "steps": [
+            "Rewrite 8⁵ as 2¹⁵ and 15⁵ as 3⁵ × 5⁵. Including the factor 5¹⁰ gives 2¹⁵ × 5¹⁵ × 3⁵.",
+            "Pair every 2 with a 5. The product is 243 × 10¹⁵, so the three digits of 243 are followed by 15 zeros, giving 18 digits."
+          ],
+          "check": "Why does combining one factor of 2 with one factor of 5 produce a trailing zero?"
+        },
+        "zh-Hans": {
+          "title": "把因数2和5配对，数出末尾的零",
+          "steps": [
+            "由于 8⁵ = 2¹⁵、15⁵ = 3⁵ × 5⁵，再乘上 5¹⁰，原式成为 2¹⁵ × 5¹⁵ × 3⁵。",
+            "将2和5配对可得 243 × 10¹⁵。243 有三位，后面再接15个零，所以一共有18位。"
+          ],
+          "check": "为什么一对因数2与5会产生一个末尾的零？"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "answer": "D",
+      "result": "126",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/6",
+      "versions": {
+        "ko": {
+          "title": "정육면체의 한 꼭짓점 값이 몇 번 더해지는지 세기",
+          "steps": [
+            "한 꼭짓점에는 모서리 세 개가 모여. 각 모서리의 값에 그 꼭짓점의 값이 한 번씩 들어가.",
+            "각 모서리는 두 면의 둘레에 들어가므로 면의 값을 모두 더하면 각 꼭짓점 값이 3 × 2 = 6번씩 포함돼.",
+            "꼭짓점 값의 합이 21이므로 정육면체의 값은 6 × 21 = 126이야."
+          ],
+          "check": "모서리 대신 면부터 세어서 한 꼭짓점 값이 여섯 번 들어간다는 것을 설명해 봐."
+        },
+        "en": {
+          "title": "Count how often one cube vertex contributes",
+          "steps": [
+            "Three edges meet at any vertex. Each of those edge values contains the vertex value once.",
+            "Each edge borders two faces, so summing the face values counts every vertex value 3 × 2 = 6 times.",
+            "The vertex values total 21, so the cube value is 6 × 21 = 126."
+          ],
+          "check": "Can you also see six copies of each vertex value by counting its faces first?"
+        },
+        "zh-Hans": {
+          "title": "数一个顶点的值在正方体总和中出现几次",
+          "steps": [
+            "每个顶点连接三条棱。这个顶点的值在其中每条棱的值里出现一次。",
+            "每条棱属于两个面，故所有面的值相加时，每个顶点的值被计入 3 × 2 = 6 次。",
+            "各顶点的值之和为21，所以正方体的值为 6 × 21 = 126。"
+          ],
+          "check": "如果先从经过一个顶点的面来数，能说明这个顶点的值也出现六次吗？"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "answer": "B",
+      "result": "49/216",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/7",
+      "versions": {
+        "ko": {
+          "title": "누적 합이 3이 되는 첫 순간을 나누어 세기",
+          "steps": [
+            "주사위 눈은 한 번 던질 때마다 적어도 1이라 누적 합은 계속 커져. 네 번째에는 합이 적어도 4이므로 처음 세 번만 보면 돼.",
+            "한 번 만에 3이 되는 방법은 (3)뿐이야. 두 번 만에는 (1, 2), (2, 1)이고 세 번 만에는 (1, 1, 1)이야. 뒤의 주사위 눈은 무엇이든 상관없어.",
+            "세 경우가 겹치지 않으므로 확률은 1/6 + 2/36 + 1/216 = 49/216이야."
+          ],
+          "check": "같은 시행에서 누적 합이 3이 되는 순간이 두 번 생길 수 없는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Separate the ways the running total first reaches three",
+          "steps": [
+            "Each roll adds at least 1, so the running total strictly increases. By the fourth roll it is at least 4, so a total of 3 can occur only among the first three rolls.",
+            "The possible prefixes that reach 3 are (3), (1, 2), (2, 1) and (1, 1, 1). Later rolls are unrestricted.",
+            "These events are disjoint. The probability is 1/6 + 2/36 + 1/216 = 49/216."
+          ],
+          "check": "Why can one sequence of rolls reach the total 3 at most once?"
+        },
+        "zh-Hans": {
+          "title": "按累计和首次达到3的时刻分类",
+          "steps": [
+            "每次至少增加1，累计和严格递增。掷到第四次时累计和至少是4，所以只需看前三次。",
+            "首次达到3的开头序列只有 (3)、(1, 2)、(2, 1) 和 (1, 1, 1)。之后掷出什么都不影响。",
+            "这些事件互不相交，所以概率为 1/6 + 2/36 + 1/216 = 49/216。"
+          ],
+          "check": "为什么同一串掷骰结果中，累计和不可能两次等于3？"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "answer": "D",
+      "result": "37.5",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/8",
+      "versions": {
+        "ko": {
+          "title": "두 눈금 사이에서 같은 비율만큼 이동하기",
+          "steps": [
+            "화씨 110도에서 350도까지 240도 오르는 동안 새 눈금은 0에서 100까지 일정한 비율로 올라.",
+            "화씨 200도는 110도에서 90도 오른 값이야. 전체 간격의 90/240 = 3/8만큼 이동했으므로 새 눈금은 100 × (3/8) = 37.5야."
+          ],
+          "check": "화씨 110도를 먼저 빼지 않고 200에 비율을 바로 곱하면 왜 답이 달라질까?"
+        },
+        "en": {
+          "title": "Move the same fraction of the interval on both temperature scales",
+          "steps": [
+            "The increase from 110°F to 350°F is 240 Fahrenheit degrees. On the new linear scale the same interval extends from 0 to 100.",
+            "200°F is 90 degrees above 110°F, or 90/240 = 3/8 of the way along the interval. The new reading is 100 × (3/8) = 37.5."
+          ],
+          "check": "Why must you subtract the shared starting reading of 110°F before scaling the change?"
+        },
+        "zh-Hans": {
+          "title": "在线性温标上取相同的区间比例",
+          "steps": [
+            "华氏温度从 110°F 升到 350°F，增加240度。相应在线性新温标上从0升到100。",
+            "200°F 比 110°F 高90度，占全段的 90/240 = 3/8，所以新温标读数为 100 × (3/8) = 37.5。"
+          ],
+          "check": "为什么要先用 200°F 减去起点 110°F，再按比例换算？"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "answer": "E",
+      "result": "9",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/9",
+      "versions": {
+        "ko": {
+          "title": "월과 일에서 홀수 번 나오는 숫자를 맞추기",
+          "steps": [
+            "연도 2023에서 2는 두 번, 0과 3은 한 번씩 나와. 따라서 월과 일 네 자리에서는 0과 3만 홀수 번 나와야 해.",
+            "01월과 10월에는 일의 두 자리가 1과 3이어야 해서 13일과 31일이 가능해. 02월은 23일만 되고, 03월에는 일의 두 자리가 같아야 해서 11일과 22일이 가능해.",
+            "04월부터 09월까지는 일의 두 자리 중 하나가 4부터 9여야 하고 다른 하나는 3이어야 해. 어느 순서로 놓아도 31을 넘으므로 불가능해.",
+            "11월에는 03일과 30일이 가능해. 12월에는 일의 두 자리로 0, 1, 2, 3의 홀짝을 모두 바꿔야 해서 불가능해. 따라서 2 + 1 + 2 + 2 + 2 = 9일이야."
+          ],
+          "check": "왜 03월에는 일의 두 숫자가 서로 같아야 할까?"
+        },
+        "en": {
+          "title": "Track which digits occur an odd number of times in the month and day",
+          "steps": [
+            "In 2023, the digit 2 occurs twice and 0 and 3 occur once each. In the four month and day positions, exactly 0 and 3 must occur an odd number of times.",
+            "For January and October the day must use 1 and 3, allowing both 13 and 31. February allows 23 only. In March the day digits must match, allowing 11 and 22.",
+            "From April through September, the day must use 3 and the nonzero month digit. Both orders exceed 31, so these months give no dates.",
+            "November allows 03 and 30. December needs the parity of four different digits to change using just two day positions, so it is impossible. The count is 2 + 1 + 2 + 2 + 2 = 9."
+          ],
+          "check": "Why must the two day digits in March be identical?"
+        },
+        "zh-Hans": {
+          "title": "比较月份和日期中出现奇数次的数字",
+          "steps": [
+            "年份 2023 中，2 出现两次，0 和 3 各出现一次。因此月日四个数位中，只有 0 和 3 必须出现奇数次。",
+            "一月和十月需要日期的两个数字为 1 和 3，所以各可取13日、31日。二月只可取23日。三月要求日期的两个数字相同，所以可取11日、22日。",
+            "四月至九月需要用月份的非零数字与 3 拼成日期。两种排列都超过31，因此没有符合条件的日期。",
+            "十一月可取03日、30日。十二月需要改变四个不同数字的奇偶性，日期只有两个数位，无法做到。共有 2 + 1 + 2 + 2 + 2 = 9 天。"
+          ],
+          "check": "为什么三月的日期必须由两个相同的数字组成？"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "answer": "D",
+      "result": "7",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/10",
+      "versions": {
+        "ko": {
+          "title": "평균이 오르는 양으로 두 식 세우기",
+          "steps": [
+            "지금까지 퀴즈를 n번 보고 평균이 m이라고 하자. 다음 한 번에서 11점을 받으면 총점이 nm + 11, 평균이 m + 1이야. 따라서 nm + 11 = (n + 1)(m + 1), 즉 n = 10 − m이야.",
+            "11점을 세 번 받는 경우에는 nm + 33 = (n + 3)(m + 2)야. 전개해 정리하면 2n = 27 − 3m이 돼.",
+            "n을 대신 넣으면 20 − 2m = 27 − 3m, 따라서 m = 7이야. 이때 n = 3이고 새 평균은 각각 8과 9가 돼."
+          ],
+          "check": "지금 평균이 7일 때 11점 한 번이 전체 평균을 1만큼 올리는 과정을 총점으로 확인해 봐."
+        },
+        "en": {
+          "title": "Use the two changes in mean to find the original mean",
+          "steps": [
+            "Let n be the number of past quizzes and m the current mean. Adding an 11 gives nm + 11 = (n + 1)(m + 1), so n = 10 − m.",
+            "Adding three scores of 11 gives nm + 33 = (n + 3)(m + 2), or 2n = 27 − 3m.",
+            "Substitute to obtain 20 − 2m = 27 − 3m, hence m = 7. This gives n = 3, with new means 8 and 9 as required."
+          ],
+          "check": "Check the one-point increase after a single score of 11 using the actual totals."
+        },
+        "zh-Hans": {
+          "title": "用两次平均分的变化求原来的平均分",
+          "steps": [
+            "设此前有 n 次小测，平均分为 m。增加一次11分，则 nm + 11 = (n + 1)(m + 1)，化简得 n = 10 − m。",
+            "增加三次11分时，nm + 33 = (n + 3)(m + 2)，即 2n = 27 − 3m。",
+            "代入得到 20 − 2m = 27 − 3m，所以 m = 7。这时 n = 3，两种新平均分分别为8和9。"
+          ],
+          "check": "用实际总分检查，为什么增加一次11分会让平均分提高1分？"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "answer": "C",
+      "result": "2 − √3",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/11",
+      "versions": {
+        "ko": {
+          "title": "직각변의 합과 넓이로 두 변의 비 구하기",
+          "steps": [
+            "짧은 직각변을 a, 긴 직각변을 b라 하자. 바깥 정사각형의 한 변은 √3이고 그 변이 길이 a와 b로 나뉘므로 a + b = √3이야.",
+            "직각삼각형 네 개의 넓이 합은 3 − 2 = 1이야. 한 삼각형의 넓이는 1/4이므로 ab = 1/2야.",
+            "(b − a)² = (a + b)² − 4ab = 3 − 2 = 1이므로 b − a = 1이야. 합과 차로 각 변을 구해 비를 쓰면 (√3 − 1) ÷ (√3 + 1) = 2 − √3이야."
+          ],
+          "check": "두 직각변의 합이 바깥 정사각형 한 변과 같은 이유를 그림에서 찾아봐."
+        },
+        "en": {
+          "title": "Find the leg ratio from their sum and the triangle area",
+          "steps": [
+            "Let a and b be the shorter and longer legs. Each outer side is split into one leg of each length, so a + b = √3.",
+            "The four right triangles have total area 3 − 2 = 1. Each has area 1/4, so ab = 1/2.",
+            "Then (b − a)² = (a + b)² − 4ab = 3 − 2 = 1, giving b − a = 1. Using the sum and difference gives the ratio (√3 − 1) ÷ (√3 + 1) = 2 − √3."
+          ],
+          "check": "Where do you see one copy of each leg along a side of the large square?"
+        },
+        "zh-Hans": {
+          "title": "由两直角边之和与三角形面积求边长比",
+          "steps": [
+            "设较短、较长的直角边分别为 a、b。大正方形每边由一条短直角边和一条长直角边拼成，所以 a + b = √3。",
+            "四个全等直角三角形的面积和是 3 − 2 = 1，所以每个面积为 1/4，从而 ab = 1/2。",
+            "(b − a)² = (a + b)² − 4ab = 3 − 2 = 1，因此 b − a = 1。由和与差可得所求的比 (√3 − 1) ÷ (√3 + 1) = 2 − √3。"
+          ],
+          "check": "在图中指出大正方形一边上的短直角边和长直角边。"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "answer": "B",
+      "result": "14",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/12",
+      "versions": {
+        "ko": {
+          "title": "뒤집은 수의 일의 자리로 원래 수의 범위 좁히기",
+          "steps": [
+            "숫자를 뒤집으면 원래 백의 자리가 일의 자리가 돼. 뒤집은 수가 5의 배수라 이 숫자는 0 또는 5인데, 원래 수는 세 자리이므로 5만 가능해.",
+            "500부터 599까지의 7의 배수는 504부터 595까지 7씩 늘어나. 개수는 (595 − 504) ÷ 7 + 1 = 14야."
+          ],
+          "check": "원래 수가 560처럼 0으로 끝나도 이 판단이 적용되는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Read the original hundreds digit from the reversed units digit",
+          "steps": [
+            "Reversing makes the original hundreds digit the units digit. Divisibility by 5 requires it to be 0 or 5. Since the original number has three digits, it must be 5.",
+            "From 500 to 599 the multiples of 7 run from 504 to 595 in steps of 7. There are (595 − 504) ÷ 7 + 1 = 14."
+          ],
+          "check": "Why does the units-digit argument still work when the original number ends in zero?"
+        },
+        "zh-Hans": {
+          "title": "由倒序后的个位确定原数的百位",
+          "steps": [
+            "数字倒序后，原数的百位成为个位。倒序后能被5整除，个位便是 0 或 5。原数是三位数，百位不能是0，所以百位只能是5。",
+            "500 到 599 的7的倍数从 504 到 595，相邻差7。共有 (595 − 504) ÷ 7 + 1 = 14 个。"
+          ],
+          "check": "原数像560那样以0结尾时，为什么仍可用倒序后的个位来判断？"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "answer": "C",
+      "result": "3072",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/13",
+      "versions": {
+        "ko": {
+          "title": "외접원의 지름을 이용해 가장 먼 위치 찾기",
+          "steps": [
+            "세 사람의 위치를 A, B, C라 하자. AC = 48이고 ∠ABC = 60°야. 확장된 사인법칙에 따르면 삼각형 ABC의 외접원 지름은 48 ÷ sin 60° = 32√3이야.",
+            "같은 원의 두 점 사이의 거리는 지름을 넘을 수 없어. 따라서 AB ≤ 32√3이야.",
+            "AC를 긴 직각변으로 쓰는 30°–60°–90° 직각삼각형을 만들 수 있어. C가 직각이면 ∠ABC = 60°이고 AB가 길이 32√3인 빗변이 돼.",
+            "따라서 가장 먼 거리의 제곱은 (32√3)² = 3072야."
+          ],
+          "check": "AB가 외접원의 지름이라면 C의 각이 직각인 까닭을 설명해 봐."
+        },
+        "en": {
+          "title": "Use the circumcircle diameter to find the farthest position",
+          "steps": [
+            "Write A, B and C for the three positions. Since AC = 48 and ∠ABC = 60°, the extended sine rule gives circumcircle diameter 48 ÷ sin 60° = 32√3.",
+            "A chord cannot exceed the diameter, so AB ≤ 32√3.",
+            "Take a 30°–60°–90° triangle with the right angle at C and AC as the longer leg. Then ∠ABC = 60° and the hypotenuse AB attains 32√3.",
+            "The largest squared distance is (32√3)² = 3072."
+          ],
+          "check": "Why is the angle at C a right angle when AB is the diameter?"
+        },
+        "zh-Hans": {
+          "title": "用外接圆的直径确定最远的位置",
+          "steps": [
+            "设三人的位置为 A、B、C。因为 AC = 48 且 ∠ABC = 60°，由扩展正弦定理可得三角形外接圆的直径为 48 ÷ sin 60° = 32√3。",
+            "同一圆的弦长不超过直径，所以 AB ≤ 32√3。",
+            "构造一个在 C 处为直角、AC 为较长直角边的 30°–60°–90° 三角形。这样 ∠ABC = 60°，作为斜边的 AB 恰能达到 32√3。",
+            "因此最大距离的平方是 (32√3)² = 3072。"
+          ],
+          "check": "当 AB 为外接圆的直径时，为什么 C 处的角是直角？"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "answer": "B",
+      "result": "9/200",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/14",
+      "versions": {
+        "ko": {
+          "title": "11의 배수에서 약수를 짝짓기",
+          "steps": [
+            "고른 수가 11의 배수여야 11로 나누어떨어지는 약수를 고를 수 있어. 1부터 100까지 11의 배수는 11 × 1부터 11 × 9까지 아홉 개야.",
+            "어느 수든 11k로 쓰면 k는 11의 배수가 아니야. k의 약수 d마다 11k의 약수 d와 11d가 짝을 이뤄. 한쪽만 11의 배수라서 그중 절반이 조건을 만족해.",
+            "따라서 확률은 (9/100) × (1/2) = 9/200이야."
+          ],
+          "check": "고른 수가 121까지 포함된다면 121의 약수 중 11의 배수는 여전히 절반일까?"
+        },
+        "en": {
+          "title": "Pair divisors after selecting a multiple of eleven",
+          "steps": [
+            "The first number must be a multiple of 11. There are nine such numbers from 1 to 100, namely 11 × 1 through 11 × 9.",
+            "For any of them, 11k, the number k is not divisible by 11. Every divisor d of k gives a pair of divisors d and 11d of 11k, with exactly one multiple of 11. Hence half of the divisors qualify.",
+            "The probability is (9/100) × (1/2) = 9/200."
+          ],
+          "check": "Would exactly half of the divisors of 121 qualify if that number were in the range?"
+        },
+        "zh-Hans": {
+          "title": "先选出11的倍数，再把约数配对",
+          "steps": [
+            "第一次必须选到11的倍数。1 至 100 中满足条件的数是 11 × 1 至 11 × 9，共九个。",
+            "将选到的数写成 11k，则 k 不是11的倍数。k 的每个约数 d 对应 11k 的两个约数 d 与 11d，其中恰有一个是11的倍数。因此符合条件的约数占一半。",
+            "概率为 (9/100) × (1/2) = 9/200。"
+          ],
+          "check": "若选数范围包含121，121的约数中恰有一半是11的倍数吗？"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "answer": "E",
+      "result": "64",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/15",
+      "versions": {
+        "ko": {
+          "title": "두 원 넓이의 차를 차례로 더하기",
+          "steps": [
+            "j번째 색칠 영역은 반지름이 2j인 원 안쪽에서 반지름이 2j − 1인 원 안쪽을 뺀 부분이야. 넓이는 [(2j)² − (2j − 1)²]π = (4j − 1)π야.",
+            "원이 2k개라면 색칠 영역은 k개야. 넓이를 π로 나눈 값의 합은 3 + 7 + … + (4k − 1) = k(2k + 1)이야.",
+            "k = 31이면 1953으로 부족하고 k = 32이면 2080으로 2023 이상이야. 넓이는 k가 커질수록 늘어나므로 원의 최소 개수는 2 × 32 = 64야."
+          ],
+          "check": "원이 서로 같은 중심을 갖지 않아도 왜 넓이의 차를 그대로 쓸 수 있을까?"
+        },
+        "en": {
+          "title": "Add the area differences for successive pairs of circles",
+          "steps": [
+            "The jth shaded region lies inside the radius-2j circle and outside the radius-(2j − 1) circle. Its area is [(2j)² − (2j − 1)²]π = (4j − 1)π.",
+            "With 2k circles there are k shaded regions. Their area divided by π is 3 + 7 + … + (4k − 1) = k(2k + 1).",
+            "For k = 31 this is 1953, while for k = 32 it is 2080. The sum increases with k, so the minimum number of circles is 2 × 32 = 64."
+          ],
+          "check": "Why can we subtract the two disk areas even though their centres differ?"
+        },
+        "zh-Hans": {
+          "title": "把相邻圆的面积差依次相加",
+          "steps": [
+            "第 j 块阴影在半径为 2j 的圆内且在半径为 2j − 1 的圆外。面积为 [(2j)² − (2j − 1)²]π = (4j − 1)π。",
+            "有 2k 个圆时便有 k 块阴影。总面积除以 π 是 3 + 7 + … + (4k − 1) = k(2k + 1)。",
+            "k = 31 时得到1953，不足2023；k = 32 时得到2080。该和随 k 增大，所以最少需要 2 × 32 = 64 个圆。"
+          ],
+          "check": "两个圆圆心不同时，为什么仍然可以用大圆面积减小圆面积？"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "answer": "B",
+      "result": "36",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/16",
+      "versions": {
+        "ko": {
+          "title": "오른손잡이끼리의 경기로 참가자 수 제한하기",
+          "steps": [
+            "왼손잡이를 n명, 오른손잡이를 2n명이라 하자. 왼손잡이와 오른손잡이의 승수 비는 1.4 : 1 = 7 : 5야. 전체 경기 수 T = 3n(3n − 1) ÷ 2 중 오른손잡이 승수는 5T ÷ 12야.",
+            "오른손잡이끼리만 치른 경기에서도 오른손잡이 승수가 n(2n − 1)만큼 생겨. 따라서 5T ÷ 12 ≥ n(2n − 1)이야. T를 대입하고 정리하면 5(3n − 1) ≥ 8(2n − 1), 즉 n ≤ 3이야.",
+            "승수 비가 7 : 5라 T는 12의 배수여야 해. n = 1, 2, 3에서 T는 3, 15, 36이므로 36만 가능해.",
+            "n = 3이면 오른손잡이끼리의 15경기는 오른손잡이가 이기고, 나머지 21경기는 모두 왼손잡이가 이길 수 있어서 비도 성립해."
+          ],
+          "check": "오른손잡이끼리의 경기에서 왜 오른손잡이 승수가 꼭 한 번 생길까?"
+        },
+        "en": {
+          "title": "Bound the field size using games between right-handed players",
+          "steps": [
+            "Let n and 2n be the numbers of left- and right-handed players. Their win totals are in the ratio 7 to 5, so right-handed players win 5T ÷ 12 of the T = 3n(3n − 1) ÷ 2 games.",
+            "Right-handed players must win every game played between two of them. There are n(2n − 1) such games, so 5T ÷ 12 ≥ n(2n − 1). Substituting T gives 5(3n − 1) ≥ 8(2n − 1), or n ≤ 3.",
+            "The ratio requires T to be a multiple of 12. For n = 1, 2 and 3, the totals are 3, 15 and 36, so only 36 qualifies.",
+            "With n = 3, the six right-handed players win their 15 mutual games. Left-handed players can win every other game, giving the required 21 wins."
+          ],
+          "check": "Why does a game between two right-handed players contribute exactly one right-handed win?"
+        },
+        "zh-Hans": {
+          "title": "用右手选手之间的场次限制参赛人数",
+          "steps": [
+            "设左手选手有 n 人，右手选手有 2n 人。两组胜场数之比为 7 : 5，所以全部 T = 3n(3n − 1) ÷ 2 场中，右手选手赢了 5T ÷ 12 场。",
+            "右手选手之间的 n(2n − 1) 场，每场都产生一个右手选手的胜场，所以 5T ÷ 12 ≥ n(2n − 1)。代入 T 得 5(3n − 1) ≥ 8(2n − 1)，即 n ≤ 3。",
+            "按胜场比例，T 必须是12的倍数。n = 1、2、3 时分别有 3、15、36 场，所以只能是36场。",
+            "n = 3 时，右手选手赢下同组间的15场，其余21场都可以由左手选手获胜，比例正好满足条件。"
+          ],
+          "check": "为什么两名右手选手之间的一场比赛恰好贡献一个右手选手的胜场？"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "answer": "A",
+      "result": "84",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/17",
+      "versions": {
+        "ko": {
+          "title": "두 제곱의 차를 인수분해해 세 직각삼각형 맞추기",
+          "steps": [
+            "BP = p, AP = h라 하면 h² − p² = 30²이라 (h − p)(h + p) = 900이야. 두 인수는 같은 홀짝이고 곱이 짝수라 둘 다 짝수야. 절반씩 나눈 인수의 곱은 225이고, 두 인수의 차는 p야.",
+            "225의 작은 인수가 1, 3, 5, 9, 15일 때 가능한 p는 각각 224, 72, 40, 16, 0이야. 0 < p < 28인 것은 16뿐이어서 AP = 34, PC = 12야.",
+            "이제 CQ = q라고 두면 PQ² − q² = 12²야. 같은 방법으로 절반씩 나눈 인수의 곱이 36이 되고, 0 < q < 30인 후보는 5, 9, 16이야.",
+            "DQ = 30 − q가 각각 25, 21, 14일 때 AQ²은 28² + DQ²이야. 이 중 완전제곱은 28² + 21² = 35²뿐이므로 q = 9, PQ = 15야.",
+            "삼각형 APQ의 둘레는 34 + 15 + 35 = 84야."
+          ],
+          "check": "h − p와 h + p의 홀짝이 같다는 것을 두 수의 차로 설명해 봐."
+        },
+        "en": {
+          "title": "Factor differences of squares to fit the three right triangles",
+          "steps": [
+            "Let BP = p and AP = h. Then (h − p)(h + p) = 900. The factors have the same parity and their product is even, so each is even. Halving them gives a factor pair of 225 whose difference is p.",
+            "The smaller factors 1, 3, 5, 9 and 15 yield differences 224, 72, 40, 16 and 0. Only 16 lies strictly between 0 and 28, giving AP = 34 and PC = 12.",
+            "Let CQ = q. From PQ² − q² = 12² the halved factors now have product 36. The differences strictly between 0 and 30 are 5, 9 and 16.",
+            "The corresponding DQ lengths are 25, 21 and 14. Among the values of 28² + DQ², only 28² + 21² = 35² is a perfect square. Thus q = 9 and PQ = 15.",
+            "The perimeter of APQ is 34 + 15 + 35 = 84."
+          ],
+          "check": "How does the difference between h − p and h + p show their parity must agree?"
+        },
+        "zh-Hans": {
+          "title": "分解平方差，依次确定三个直角三角形的边长",
+          "steps": [
+            "令 BP = p、AP = h。则 (h − p)(h + p) = 900。两个因数奇偶性相同，乘积为偶数，所以它们都是偶数。都除以2后得到积为225、差为 p 的两个整数。",
+            "225 的较小因数为 1、3、5、9、15，对应的差是224、72、40、16、0。严格介于0与28之间的只有16，因此 AP = 34，PC = 12。",
+            "设 CQ = q。由 PQ² − q² = 12²，同样可知除以2后的因数乘积为36。严格介于0与30之间的差是5、9、16。",
+            "对应的 DQ 为25、21、14。在 28² + DQ² 中，只有 28² + 21² = 35² 是完全平方数。因此 q = 9，PQ = 15。",
+            "三角形 APQ 的周长为 34 + 15 + 35 = 84。"
+          ],
+          "check": "怎样用 h − p 和 h + p 的差说明它们的奇偶性相同？"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "answer": "D",
+      "result": "8",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/18",
+      "versions": {
+        "ko": {
+          "title": "면과 모서리로 꼭짓점 수와 차수의 합 구하기",
+          "steps": [
+            "마름모 면 12개에 각각 변이 4개 있고, 모서리 하나는 두 면에 속해. 따라서 모서리는 12 × 4 ÷ 2 = 24개야.",
+            "오일러의 다면체 정리 V − E + F = 2를 이용하면 꼭짓점은 24 − 12 + 2 = 14개야.",
+            "모서리가 3개 모이는 꼭짓점이 k개라면 나머지 14 − k곳에는 모서리가 4개씩 모여. 모서리의 두 끝을 모두 세면 3k + 4(14 − k) = 2 × 24이므로 k = 8이야."
+          ],
+          "check": "면별로 모서리를 셀 때와 꼭짓점별로 셀 때 각각 무엇이 중복되는지 비교해 봐."
+        },
+        "en": {
+          "title": "Use the faces and edges to count vertex degrees",
+          "steps": [
+            "Each of the 12 rhombi has four edges, and every edge belongs to two faces. Thus there are 12 × 4 ÷ 2 = 24 edges.",
+            "Euler’s formula V − E + F = 2 gives 24 − 12 + 2 = 14 vertices.",
+            "If k vertices have three incident edges, the remaining 14 − k have four. Counting both endpoints of every edge gives 3k + 4(14 − k) = 2 × 24, so k = 8."
+          ],
+          "check": "Compare what gets counted twice in the face count and in the vertex count."
+        },
+        "zh-Hans": {
+          "title": "由面与棱的数量求顶点数及度数之和",
+          "steps": [
+            "12 个菱形面各有四条边，每条棱属于两个面，所以棱数为 12 × 4 ÷ 2 = 24。",
+            "由欧拉公式 V − E + F = 2，顶点数为 24 − 12 + 2 = 14。",
+            "若有 k 个顶点各连接三条棱，其余 14 − k 个各连接四条棱。每条棱有两个端点，因此 3k + 4(14 − k) = 2 × 24，解得 k = 8。"
+          ],
+          "check": "按面数棱和按顶点数棱时，分别是什么导致了重复计数？"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "answer": "E",
+      "result": "1",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/19",
+      "versions": {
+        "ko": {
+          "title": "두 수직이등분선의 교점으로 회전 중심 찾기",
+          "steps": [
+            "회전 중심 P에서 A와 A′까지의 거리는 같고, B와 B′까지의 거리도 같아. 따라서 P는 선분 AA′와 BB′의 수직이등분선이 만나는 점이야.",
+            "BB′는 (3, 3)과 (4, 3)을 잇는 수평선분이므로 그 수직이등분선은 x = 7/2야. 따라서 r = 7/2야.",
+            "AA′의 중점은 (2, 3/2)이고 기울기는 −1/2야. 수직이등분선의 기울기는 2이므로 식은 y − 3/2 = 2(x − 2)야.",
+            "x = 7/2를 대입하면 s = 9/2이므로 |r − s| = 1이야."
+          ],
+          "check": "대응점 한 쌍만으로 회전 중심을 하나로 정할 수 없는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Find the rotation centre at the intersection of two perpendicular bisectors",
+          "steps": [
+            "The rotation centre P is equally distant from A and A′, and equally distant from B and B′. So it lies at the intersection of the perpendicular bisectors of AA′ and BB′.",
+            "BB′ is horizontal between (3, 3) and (4, 3), so its perpendicular bisector is x = 7/2. Therefore r = 7/2.",
+            "AA′ has midpoint (2, 3/2) and slope −1/2. Its perpendicular bisector has slope 2 and equation y − 3/2 = 2(x − 2).",
+            "At x = 7/2 we get s = 9/2, so |r − s| = 1."
+          ],
+          "check": "Why does a single pair of corresponding points leave the rotation centre undetermined?"
+        },
+        "zh-Hans": {
+          "title": "求两条垂直平分线的交点，确定旋转中心",
+          "steps": [
+            "旋转中心 P 到 A 和 A′ 的距离相等，到 B 和 B′ 的距离也相等。所以 P 是线段 AA′ 与 BB′ 的垂直平分线的交点。",
+            "BB′ 是连接 (3, 3) 和 (4, 3) 的水平线段，它的垂直平分线为 x = 7/2，因此 r = 7/2。",
+            "AA′ 的中点是 (2, 3/2)，斜率是 −1/2。它的垂直平分线的斜率为2，方程是 y − 3/2 = 2(x − 2)。",
+            "代入 x = 7/2，得 s = 9/2，所以 |r − s| = 1。"
+          ],
+          "check": "为什么只知道一对对应点时，不能唯一确定旋转中心？"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "answer": "D",
+      "result": "72",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/20",
+      "versions": {
+        "ko": {
+          "title": "가운데 칸을 정하고 위아래 색이 같은지 나누어 세기",
+          "steps": [
+            "가운데 칸은 네 색 중 하나로 칠해. 위, 오른쪽, 아래, 왼쪽의 네 칸은 남은 세 색을 쓰고, 이 순서에서 이웃한 두 칸은 같은 2 × 2 정사각형에 들어가므로 색이 달라야 해.",
+            "위와 아래의 색이 같다면 그 색을 고르는 방법은 3가지야. 왼쪽과 오른쪽은 각각 나머지 두 색 중 하나를 독립적으로 고를 수 있어. 3 × 2 × 2 = 12가지야.",
+            "위와 아래의 색이 다르면 순서대로 고르는 방법은 3 × 2가지야. 왼쪽과 오른쪽은 둘 다 남은 한 색으로 정해져서 6가지야.",
+            "네 모서리 칸은 각각 자기 2 × 2에서 빠진 한 색으로 정해져. 가운데의 네 가지를 포함하면 4 × (12 + 6) = 72가지야."
+          ],
+          "check": "위와 아래가 같은 색일 때 왼쪽과 오른쪽도 서로 같은 색이어도 되는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Fix the centre and split by whether top and bottom match",
+          "steps": [
+            "Choose the central colour. The top, right, bottom and left middle cells use the other three colours. Consecutive positions in this cycle share a 2 × 2 square and must differ.",
+            "If top and bottom match, there are three choices for their colour. Left and right can each independently use either remaining colour, giving 3 × 2 × 2 = 12.",
+            "If top and bottom differ, there are 3 × 2 ordered choices for them. Both left and right are forced to use the remaining colour, giving six.",
+            "Each corner must be the missing colour in its own 2 × 2 square. Including the four central choices gives 4 × (12 + 6) = 72."
+          ],
+          "check": "Why may left and right match in the first case?"
+        },
+        "zh-Hans": {
+          "title": "固定中心颜色，再按上、下两格是否同色分类",
+          "steps": [
+            "中心格可选四种颜色之一。上、右、下、左四个边中格只能用其余三色。按这个顺序相邻的两格在同一个 2 × 2 方块内，必须不同色。",
+            "若上、下同色，这种颜色有3种选法。左、右可各自独立地从剩下两色中选，得到 3 × 2 × 2 = 12 种。",
+            "若上、下不同色，依次选择有 3 × 2 种。左、右都只能用第三种颜色，得到6种。",
+            "每个角格只能用其所在 2 × 2 方块中缺少的一色。计入中心的4种选择，共有 4 × (12 + 6) = 72 种。"
+          ],
+          "check": "在上、下同色的情形中，为什么左、右也可以同色？"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "answer": "D",
+      "result": "47",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/21",
+      "versions": {
+        "ko": {
+          "title": "함수 안에 들어가는 값을 따라가 다항식의 근 찾기",
+          "steps": [
+            "조건을 하나씩 대입하면 P(1) = 1, P(0) = 0, P(9) = 0, P(4) = 0이야. 예를 들어 P(3x)의 근이 3이라는 조건은 P(9) = 0을 뜻해.",
+            "최고차항의 계수가 1이고 근이 0, 9, 4이므로 3차라면 P(x) = x(x − 9)(x − 4)야. 하지만 x = 1에서 24가 되어 P(1) = 1을 만족하지 못해.",
+            "4차에서 나머지 근을 r라 두면 P(x) = x(x − 9)(x − 4)(x − r)이야. P(1) = 24(1 − r) = 1을 풀면 r = 23/24야.",
+            "이 4차식이 조건을 모두 만족하므로 최소 차수는 4야. 기약분수의 분자와 분모를 더하면 23 + 24 = 47이야."
+          ],
+          "check": "P(x − 2)에 x = 2를 넣으면 P의 입력은 얼마가 될까?"
+        },
+        "en": {
+          "title": "Follow the substituted inputs to find the roots of the polynomial",
+          "steps": [
+            "The four conditions give P(1) = 1, P(0) = 0, P(9) = 0 and P(4) = 0. For example, x = 3 is a root of P(3x), so P(9) = 0.",
+            "The monic cubic with roots 0, 9 and 4 is x(x − 9)(x − 4). Its value at 1 is 24, which fails P(1) = 1.",
+            "For degree four, write P(x) = x(x − 9)(x − 4)(x − r). Now 24(1 − r) = 1, so r = 23/24.",
+            "This monic quartic satisfies every condition, so degree four is minimal. The required sum is 23 + 24 = 47."
+          ],
+          "check": "Which input of P is used when x = 2 in P(x − 2)?"
+        },
+        "zh-Hans": {
+          "title": "追踪代入自变量后的输入值，确定多项式的根",
+          "steps": [
+            "四个条件分别给出 P(1) = 1、P(0) = 0、P(9) = 0 和 P(4) = 0。例如 3 是 P(3x) 的根，所以 P(9) = 0。",
+            "以 0、9、4 为根且首项系数为1的三次式是 x(x − 9)(x − 4)。它在 x = 1 时的值为24，不满足 P(1) = 1。",
+            "若为四次式，设第四个根为 r，则 P(x) = x(x − 9)(x − 4)(x − r)。由 24(1 − r) = 1 得 r = 23/24。",
+            "这个首项系数为1的四次式满足全部条件，所以最低次数是4。所求为 23 + 24 = 47。"
+          ],
+          "check": "把 x = 2 代入 P(x − 2) 时，P 的输入值是多少？"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "answer": "D",
+      "result": "3/28",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/22",
+      "versions": {
+        "ko": {
+          "title": "두 바깥 원의 중심을 이은 선분의 수직이등분선 이용하기",
+          "steps": [
+            "큰 두 원의 중심을 A, B라 하고 중점을 M이라 하자. 두 원에 모두 내접하는 원의 중심은 A, B에서 거리가 같으므로 AB의 수직이등분선 위에 있어.",
+            "중심이 M일 때 A, B까지의 거리가 각각 1/4로 가장 짧아. 이때 안쪽 원 C₃의 반지름이 최대이고 1 − 1/4 = 3/4야.",
+            "C₄의 반지름을 r, 중심을 P라 두면 C₃과 외접하므로 MP = 3/4 + r이야. C₁에 내접하므로 AP = 1 − r이야. 직각삼각형 AMP에서 (1/4)² + (3/4 + r)² = (1 − r)²이야.",
+            "양변을 전개해 r²을 지우면 (7/2)r = 3/8이야. 따라서 r = 3/28이야."
+          ],
+          "check": "C₄의 중심을 M 아래쪽에 두어도 같은 반지름이 나오는 이유는 뭘까?"
+        },
+        "en": {
+          "title": "Locate the centres and radii on the perpendicular bisector",
+          "steps": [
+            "Let A and B be the large circle centres and M their midpoint. A circle internally tangent to both has its centre equidistant from A and B, on their perpendicular bisector.",
+            "The distances to A and B are smallest at M, equalling 1/4 there. Thus the largest possible circle C₃ has radius 1 − 1/4 = 3/4.",
+            "Let r and P be the radius and centre of C₄. External tangency to C₃ gives MP = 3/4 + r, while internal tangency to C₁ gives AP = 1 − r. Applying Pythagoras to AMP gives (1/4)² + (3/4 + r)² = (1 − r)².",
+            "Expand and cancel r² to get (7/2)r = 3/8. Thus r = 3/28."
+          ],
+          "check": "Why would putting the centre of C₄ below M give the same radius?"
+        },
+        "zh-Hans": {
+          "title": "在垂直平分线上确定圆心与半径",
+          "steps": [
+            "设两个大圆的圆心为 A 和 B，中点为 M。一个圆若与两个大圆都内切，它的圆心到 A 与 B 等距，因此在 AB 的垂直平分线上。",
+            "在 M 处，到 A 与 B 的距离最小，都等于 1/4。因此最大内切圆 C₃ 的半径是 1 − 1/4 = 3/4。",
+            "设 C₄ 的半径为 r，圆心为 P。与 C₃ 外切，所以 MP = 3/4 + r。与 C₁ 内切，所以 AP = 1 − r。直角三角形 AMP 给出 (1/4)² + (3/4 + r)² = (1 − r)²。",
+            "把等式展开，消去 r² 后得到 (7/2)r = 3/8，所以 r = 3/28。"
+          ],
+          "check": "若把 C₄ 的圆心放到 M 的下方，为什么半径相同？"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "answer": "C",
+      "result": "15",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/23",
+      "versions": {
+        "ko": {
+          "title": "두 약수 쌍의 곱이 같다는 조건 이용하기",
+          "steps": [
+            "차이가 20인 두 약수를 a와 a + 20, 차이가 23인 두 약수를 c와 c + 23이라 하자. 두 쌍의 곱은 모두 N이야. c ≥ a라면 c(c + 23) > a(a + 20)이므로 c < a야.",
+            "양의 정수 k에 대해 a = c + k라 두면 c(c + 23) = (c + k)(c + k + 20)이야. 전개해 정리하면 (3 − 2k)c = k(k + 20)이 돼.",
+            "오른쪽이 양수이므로 3 − 2k > 0, 따라서 k = 1뿐이야. 그러면 c = 21, a = 22라서 N = 22 × 42 = 924야.",
+            "실제로 21 × 44 = 924로 두 차이 조건이 맞아. 각 자리 숫자의 합은 9 + 2 + 4 = 15야."
+          ],
+          "check": "k = 2를 넣었을 때 등식이 성립할 수 없는 이유를 부호로 설명해 봐."
+        },
+        "en": {
+          "title": "Use the equal products of the two complementary divisor pairs",
+          "steps": [
+            "Write the pairs as a, a + 20 and c, c + 23. Both have product N. If c ≥ a then c(c + 23) > a(a + 20), so c < a.",
+            "Write a = c + k for a positive integer k. Expanding c(c + 23) = (c + k)(c + k + 20) gives (3 − 2k)c = k(k + 20).",
+            "The right side is positive, so 3 − 2k > 0. The only possible k is 1. Then c = 21 and a = 22, giving N = 22 × 42 = 924.",
+            "Indeed 21 × 44 also equals 924, and its factors differ by 23. The digit sum is 9 + 2 + 4 = 15."
+          ],
+          "check": "What do the signs of the two sides tell you if k = 2?"
+        },
+        "zh-Hans": {
+          "title": "利用两对互补因数的乘积相等",
+          "steps": [
+            "把两对因数写成 a、a + 20 与 c、c + 23。它们的乘积都等于 N。若 c ≥ a，则 c(c + 23) > a(a + 20)，所以 c < a。",
+            "设 a = c + k，其中 k 是正整数。展开 c(c + 23) = (c + k)(c + k + 20)，整理为 (3 − 2k)c = k(k + 20)。",
+            "右边是正数，所以 3 − 2k > 0，正整数 k 只能取1。此时 c = 21、a = 22，得到 N = 22 × 42 = 924。",
+            "另一对因数满足 21 × 44 = 924，且差为23。各位数字之和为 9 + 2 + 4 = 15。"
+          ],
+          "check": "如果 k = 2，从等式两边的符号如何看出不可能？"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "answer": "C",
+      "result": "(9√3)/2",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/24",
+      "versions": {
+        "ko": {
+          "title": "나란한 두 블록의 공통 직선을 늘여 테두리 길이 구하기",
+          "steps": [
+            "그림의 위쪽 테두리를 x축으로 놓고 왼쪽 꼭짓점을 (0, 0), 오른쪽을 (L, 0)이라 하자. 위쪽 블록의 윗변은 x = d에서 x = d + 1까지야. 여기서 d = 3/7이야.",
+            "두 블록의 맞닿은 사선은 오른쪽 위로 60° 기울어져 있어. 위쪽 블록의 오른쪽 꼭짓점은 (d + 3/2, −√3/2)이므로 이 직선을 x축까지 늘이면 x좌표가 d + 2인 점에 닿아.",
+            "오른쪽 블록에서 모서리에 가장 가까운 꼭짓점은 오른쪽 테두리를 따라 거리 d만큼 내려간 (L + d/2, −d√3/2)이야. 여기서 블록의 윗변을 길이 1만큼 왼쪽으로 가면 같은 사선 위의 점이 돼. 그 점에서 x축까지 사선을 따라 올라가면 가로로 d/2만큼 오른쪽으로 가므로 만나는 x좌표는 L − 1 + d야.",
+            "같은 교점을 두 방식으로 구했으므로 d + 2 = L − 1 + d, 즉 L = 3이야.",
+            "한 변이 1인 정육각형의 넓이는 3√3 ÷ 2야. 큰 정육각형의 넓이는 그 9배이고 블록은 6개라서 빈 영역은 (9 − 6) × (3√3 ÷ 2) = 9√3 ÷ 2야."
+          ],
+          "check": "거리 d가 양쪽 계산에 똑같이 들어가는 이유를 기울기가 같은 선분으로 설명해 봐."
+        },
+        "en": {
+          "title": "Extend the shared slanted edge to find the frame side length",
+          "steps": [
+            "Place the top frame edge on the x-axis, with corners (0, 0) and (L, 0). Write d = 3/7. The upper block’s top side runs from x = d to x = d + 1.",
+            "The two blocks touch along a line angled 60° up to the right. The upper block’s rightmost vertex is (d + 3/2, −√3/2), so that shared line reaches the x-axis at x = d + 2.",
+            "On the right block the vertex nearest the corner is (L + d/2, −d√3/2), reached by moving distance d down the right frame edge. Moving left one unit along the block’s top side reaches the shared line. Extending it to the x-axis moves another d/2 units to the right, placing the intersection at x = L − 1 + d.",
+            "Equating the two expressions for the same intersection gives d + 2 = L − 1 + d, so L = 3.",
+            "A unit regular hexagon has area 3√3 ÷ 2. The frame encloses nine times that area, so removing the six blocks leaves (9 − 6) × (3√3 ÷ 2) = 9√3 ÷ 2."
+          ],
+          "check": "Which two equal horizontal offsets make d appear on both sides of the equation?"
+        },
+        "zh-Hans": {
+          "title": "延长两个六边形相贴的斜边，求外框边长",
+          "steps": [
+            "把外框上边放在 x 轴上，左、右顶点分别为 (0, 0)、(L, 0)。设 d = 3/7。上方小六边形的顶边从 x = d 延伸至 x = d + 1。",
+            "两块相贴的斜边向右上方，与水平线成 60°。上方小六边形最右的顶点是 (d + 3/2, −√3/2)，所以这条公共直线与 x 轴交于 x = d + 2。",
+            "右侧小六边形离外框顶点最近的顶点，沿右边向下走 d 的距离即可到达，坐标为 (L + d/2, −d√3/2)。沿它的顶边向左走1到达公共直线，再沿直线向右上到 x 轴，水平向右走 d/2。所以交点的横坐标是 L − 1 + d。",
+            "两个式子表示同一个交点，所以 d + 2 = L − 1 + d，得到 L = 3。",
+            "边长为1的正六边形面积是 3√3 ÷ 2，外框面积是它的9倍。减去六块，余下的面积为 (9 − 6) × (3√3 ÷ 2) = 9√3 ÷ 2。"
+          ],
+          "check": "哪两个相同的水平偏移量使得等式两边都出现 d？"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "answer": "A",
+      "result": "7/22",
+      "sourceUrl": "https://live.poshenloh.com/past-contests/amc10/2023A/problem/25",
+      "versions": {
+        "ko": {
+          "title": "정이십면체의 꼭짓점을 가장 짧은 경로별로 세기",
+          "steps": [
+            "R을 위 꼭짓점으로 두고, 마주 보는 꼭짓점을 아래에 놓아 생각하자. 그 사이에 오각형 모양의 꼭짓점 띠가 두 줄 있어. R은 위쪽 띠의 다섯 점과만 직접 연결되어 있어.",
+            "아래쪽 띠의 다섯 점은 위쪽 띠를 거치면 각각 두 모서리로 갈 수 있어. 맨 아래 꼭짓점은 아래쪽 띠를 한 번 더 거쳐야 해서 거리가 3이야. 따라서 거리 1, 2, 3에 각각 5, 5, 1개의 점이 있어.",
+            "남은 11개 점 중 두 점을 고르면 55쌍이야. 두 거리가 같은 쌍은 거리 1의 층에서 10쌍, 거리 2의 층에서 10쌍으로 모두 20쌍이야.",
+            "거리가 다른 35쌍은 두 점 중 어느 쪽을 Q로 정하느냐에 따라 절반만 조건을 만족해. 확률은 (35/55) ÷ 2 = 7/22야."
+          ],
+          "check": "거리가 3인 꼭짓점은 왜 같은 거리를 갖는 쌍을 만들 수 없을까?"
+        },
+        "en": {
+          "title": "Group the icosahedron vertices by shortest edge distance",
+          "steps": [
+            "Place R at the top and its opposite vertex at the bottom. The other vertices form two staggered pentagonal rings. R is adjacent to precisely the five vertices of the upper ring.",
+            "Each vertex in the lower ring can be reached in two edges through the upper ring. Reaching the bottom vertex takes another edge, so the numbers of vertices at distances 1, 2 and 3 are 5, 5 and 1.",
+            "There are 55 unordered pairs from the 11 available vertices. Equal distances occur in 10 pairs within the first ring and 10 within the second, giving 20 ties.",
+            "For each of the 35 unequal-distance pairs, precisely one ordering puts the more distant vertex at Q. The probability is (35/55) ÷ 2 = 7/22."
+          ],
+          "check": "Why can the bottom vertex not produce an equal-distance pair?"
+        },
+        "zh-Hans": {
+          "title": "按最短棱路径的长度给正二十面体顶点分层",
+          "steps": [
+            "把 R 放在顶部，相对的顶点放在底部。其他顶点排成两圈交错的五边形。恰好有上面一圈的五个顶点与 R 直接相连。",
+            "下面一圈的每个顶点都可以经上面一圈走两条棱到达。走到底部顶点还要多一条棱。所以距离为1、2、3的点数分别为5、5、1。",
+            "剩余11个顶点可选出55个无序对。两点距离相同的情形为在上面一圈选两点或在下面一圈选两点，各10对，共20对。",
+            "距离不等的35对各有两种次序，其中仅一种把距离较远的顶点作为 Q。因此概率为 (35/55) ÷ 2 = 7/22。"
+          ],
+          "check": "为什么底部的顶点不可能参与距离相等的配对？"
+        }
+      }
+    }
+  ]
+}

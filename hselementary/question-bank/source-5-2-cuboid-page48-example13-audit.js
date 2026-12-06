@@ -18,7 +18,7 @@ if (type?.reviewLocked !== false || type?.sourceVerified !== true) fail("verifie
 if (window.HSE_GENERATORS.generatorKey(type) !== source.definition.generatorKey) fail("generator is not registered for the source type");
 const generated = window.HSE_GENERATORS.generate(type, 2, 0, 48, 0);
 if (!generated) fail("fixed source variant did not generate");
-if (window.HSE_GENERATORS.generate(type, 2, 0, 48, 1) !== null) fail("invented variant was allowed");
+if (window.HSE_GENERATORS.generate(type, 2, 0, 48, 3) !== null) fail("invented variant was allowed"); // 2026-12-02 변형 문항(pool 1·2)을 더해 3문항이 되었으므로 네 번째(variant 3)만 없어야 한다
 if (model.pieces.length !== 4 || model.width !== 7 || model.depth !== 5 || model.height !== 3) fail("source dimensions or four-piece partition are incorrect");
 if (model.sumWidth !== 14 || model.sumDepth !== 10 || model.sumHeight !== 12 || model.answerCm !== 144) fail("independent partition-edge sum is incorrect");
 if (!generated?.prompt.includes("네 개의 작은 직육면체로 잘랐다") || !generated.prompt.includes("네 개의 직육면체에 있는 모서리의 길이")) fail("source prompt structure was not preserved");

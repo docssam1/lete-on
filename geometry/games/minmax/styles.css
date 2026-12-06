@@ -19,7 +19,7 @@
    panel is a flex column with an extra views section, so it must not match
    them. Same classes, different id.
    ========================================================================= */
-@import url("../count-heights/styles.css?v=count-hint-20260813a");
+@import url("../count-heights/styles.css?v=count-touch-20261203a");
 
 /* -------------------------------------------------------------------------
    Answer panel: header · stage (views + table) · answer slots · prompt · pad.
@@ -314,17 +314,27 @@
   .answer-slot strong { font-size: 16px; }
 }
 
-/* The number prompt is a desktop-only nicety; the focused shell hides it and
-   the pad takes the space.
-
-   Six columns, not count-heights' five: 0-9 plus a two-wide 지우기 then lands in
-   exactly TWO rows instead of three. That third row is ~40px of panel height,
-   and on a phone this table needs every one of them to keep its cells at 44px. */
-.minmax-shell .number-pad {
-  flex: 0 0 auto;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  align-content: stretch;
-  padding: 0 10px;
+/* Keep the ten digits in two rows; erase stays beside the selected answers. */
+.minmax-shell .number-pad { flex: 0 0 auto; grid-template-columns: repeat(5,minmax(0,1fr)); align-content: stretch; padding: 0 10px; }
+.minmax-shell .number-pad button { height: auto; min-height: 44px; }
+.minmax-shell .table-block .input-canvas { align-items: safe center; justify-items: safe center; }
+.minmax-shell .table-block .top-board,
+.minmax-shell .table-block .top-board-frame { align-self: safe center; justify-self: safe center; align-content: safe center; justify-content: safe center; }
+.minmax-shell .table-block .top-board { overflow: visible; }
+.answer-controls { flex: 0 0 auto; display: grid; grid-template-columns: minmax(0,1fr) 64px; gap: 6px; padding: 6px 10px; }
+.answer-controls .answer-slots { min-width: 0; padding: 0; }
+.minmax-shell .worksheet-action { display: grid; place-items: center; min-height: 44px; text-decoration: none; color: #573c26; background: #fff8eb; border: 1px solid #ad8960; border-radius: 6px; font-size: 12px; font-weight: 700; }
+.reveal-switch button { min-height: 44px; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .minmax-shell .minmax-answer > header { height: 44px; }
+  .minmax-shell .minmax-answer .view-switch { height: 44px; }
+  .minmax-shell .minmax-answer .view-switch button,
+  .minmax-shell .minmax-answer .edge-hints-toggle { height: 44px; min-height: 44px; font-size: 10px; }
+  .answer-controls { grid-template-columns: minmax(0,1fr) 56px; gap: 4px; padding: 3px 6px; }
+  .answer-controls .answer-slot { min-height: 44px; }
+  .answer-slot span { font-size: 10px; }
+  .answer-controls .clear-answer { height: 44px; min-height: 44px; font-size: 12px; }
+  .minmax-shell .number-pad { padding: 0 6px; }
+  /* A floating sum chip used to cover the first writable cell. */
+  .sum-strip { position: static; padding: 0 6px; min-height: 20px; }
 }
-.minmax-shell .number-pad button { height: auto; min-height: 38px; }
-.minmax-shell .number-pad .clear-key { display: block; grid-column: span 2; }

@@ -5,28 +5,42 @@ const models = require("./source-6-2-stack-pattern-models.js");
 const contracts = require("./source-6-2-stair-mission1-contracts.js");
 const id = "6-2-u3-e2-mission-1", stages = [5, 4, 6];
 const learner_stage = "초등 6학년 2학기 · 황소 심화 · 공간과 입체";
+const sourceConditions = "다음과 같은 규칙으로 쌓기나무를 쌓으려고 합니다.";
 const learnerConditions = "첫째 모양은 쌓기나무 한 개입니다. 다음 모양은 앞쪽의 낮은 계단을 그대로 두고 뒤쪽 두 변에 각각 한 줄씩 기둥을 붙여 바닥을 정사각형으로 만듭니다. 새 기둥의 높이는 그 모양의 차례와 같습니다. 각 기둥은 바닥부터 빈틈없이 쌓고 그 밖에는 놓지 않습니다.";
 const criteria = ["language", "representations", "prerequisites", "reasoning-load", "response-mode"];
 const contractPath = path.join(__dirname, "source-6-2-stair-mission1-contracts.js");
 const modelPath = path.join(__dirname, "source-6-2-stack-pattern-models.js");
+// 2026-11-29: Mac에서도 돌게 경로 규칙을 넓힘. Windows 드라이브 경로는 예전처럼 E:/G:만 받고,
+// Mac(POSIX) 절대 경로는 저장소 밖일 때만 받는다(audit-evidence-path.js의 isEvidencePath). 상대·UNC·문자열 아님은 계속 거부.
+const { evidenceDir, isEvidencePath } = require("./audit-evidence-path.js");
+const windowsDrivePath = value => typeof value === "string" && /^[A-Za-z]:[\\/]/.test(value);
 function evidenceRoot(directory) {
-  assert(typeof directory === "string" && /^[EG]:[\\/]/i.test(directory) && path.win32.isAbsolute(directory),
-    "Set HSE_STACK_PATTERN_EVIDENCE_DIR explicitly to an absolute E: or G: evidence directory");
-  const normalized = path.win32.normalize(directory);
-  assert(/^[EG]:[\\/]/i.test(normalized), "Evidence directory must remain on E: or G:");
-  return normalized;
+  assert(typeof directory === "string" && !/^[\\/]{2}/.test(directory) && (windowsDrivePath(directory) || path.posix.isAbsolute(directory)),
+    "Set HSE_STACK_PATTERN_EVIDENCE_DIR (or HSE_EVIDENCE_ROOT) to an absolute evidence directory");
+  if (windowsDrivePath(directory)) {
+    const normalized = path.win32.normalize(directory);
+    assert(/^[EG]:[\\/]/i.test(normalized), "Evidence directory must remain on E: or G:");
+    return normalized;
+  }
+  assert(isEvidencePath(directory), "Evidence directory must stay outside the repository");
+  return path.posix.normalize(directory);
 }
-for (const bad of [undefined, "", "C:/private", "F:/private", "E:relative", "./private", "\\\\server\\private", 42]) {
+for (const bad of [undefined, "", "C:/private", "F:/private", "E:relative", "./private", "\\\\server\\private", "//server/private", 42,
+  ...(process.platform === "win32" ? [] : [__dirname])]) {
   assert.throws(() => evidenceRoot(bad), { name: "AssertionError" });
 }
 assert.equal(evidenceRoot("E:/evidence"), "E:\\evidence");
 assert.equal(evidenceRoot("G:/evidence"), "G:\\evidence");
-const sourceDirectory = evidenceRoot(process.env.HSE_STACK_PATTERN_EVIDENCE_DIR);
+assert.equal(evidenceRoot("/private/evidence"), "/private/evidence");
+const dirnameOf = file => windowsDrivePath(file) ? path.win32.dirname(file) : path.posix.dirname(file);
+const samePath = (a, b) => windowsDrivePath(a) ? a.toLowerCase() === b.toLowerCase() : a === b;
+// 증거 폴더: HSE_STACK_PATTERN_EVIDENCE_DIR, 없으면 HSE_EVIDENCE_ROOT/stack-pattern(audit-evidence/stack-pattern/build.cjs가 만듦).
+const sourceDirectory = evidenceRoot(evidenceDir("HSE_STACK_PATTERN_EVIDENCE_DIR", "stack-pattern"));
 const realDirectory = evidenceRoot(fs.realpathSync(sourceDirectory));
 function evidenceFile(name) {
   const file = fs.realpathSync(path.join(realDirectory, name));
   evidenceRoot(file);
-  assert.equal(path.win32.dirname(file).toLowerCase(), realDirectory.replace(/[\\/]$/, "").toLowerCase(),
+  assert(samePath(dirnameOf(file), realDirectory.replace(/[\\/]$/, "")),
     "Private evidence must resolve inside the supplied directory");
   return file;
 }
@@ -36,8 +50,17 @@ const hashes = {
   report: "8140B3E7AC8200C9F7D15BE163A293AB7272F0C18AF088955A73ACCDAAD541E1",
   crop: "27910D959229ED790459CA4616EFA08A983AB9E3174BA2C30918EB8375DD437B"
 };
-const hash = file => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex").toUpperCase();
-assert.equal(hash(modelPath), hashes.model); assert.equal(hash(reportPath), hashes.report); assert.equal(hash(cropPath), hashes.crop);
+// 2026-11-25: Windows에서 git이 줄바꿈을 CRLF로 바꿔 받아도 같은 해시가 나오도록, 저장소 안 글자 파일만 줄바꿈을 LF로 맞춘 뒤 해시한다(증거 폴더 파일은 원래 바이트 그대로)(2026-11-25 Windows 실행에서 이 차이로만 실패).
+const hash = file => { const bytes = fs.readFileSync(file); const inRepo = path.resolve(file).toLowerCase().startsWith(path.resolve(__dirname).toLowerCase()); const normalized = inRepo && /\.(m?js|json|html|css|md|txt|py|xml)$/i.test(file) ? Buffer.from(bytes.toString("utf8").replace(/\r\n/g, "\n"), "utf8") : bytes; return crypto.createHash("sha256").update(normalized).digest("hex").toUpperCase(); };
+// 2026-11-29: 증거 묶음은 (1) 예전 Windows 증거(생성기에 적힌 원본 해시) 또는 (2) Mac 재구성 증거
+// (audit-evidence/stack-pattern/expected-hashes.json에 기록한 빌더 결과 해시) 중 하나여야 한다. 보고서와 그림은 같은 묶음.
+// 생성기가 원본 해시를 그대로 적고 있는지(sourceRef·sourceEvidence) 검사는 아래에서 그대로 한다.
+const macEvidence = JSON.parse(fs.readFileSync(path.join(__dirname, "audit-evidence", "stack-pattern", "expected-hashes.json"), "utf8"));
+const evidenceSet = hash(reportPath) === hashes.report ? "windows-original" : macEvidence.evidenceSet;
+const evidenceHashes = evidenceSet === "windows-original" ? { report: hashes.report, crop: hashes.crop }
+  : { report: macEvidence.files["independent-pattern-review.md"], crop: macEvidence.files["mission1-original.png"] };
+assert(/^[0-9A-F]{64}$/.test(evidenceHashes.report) && /^[0-9A-F]{64}$/.test(evidenceHashes.crop));
+assert.equal(hash(modelPath), hashes.model); assert.equal(hash(reportPath), evidenceHashes.report); assert.equal(hash(cropPath), evidenceHashes.crop);
 const report = fs.readFileSync(reportPath, "utf8"), heading = "## 5. Mission 1: 두 방향으로 올라가는 안쪽 계단";
 const sectionStart = report.indexOf(heading), sectionEnd = report.indexOf("## 6.", sectionStart);
 assert(sectionStart >= 0 && sectionEnd > sectionStart);
@@ -193,9 +216,16 @@ function checkEquations(q, independent, level) {
 function learnerFitCheck(q, variant, level) {
   assert.equal(q.learner_stage, learner_stage); assert.equal(q.learnerFit.learner_stage, learner_stage);
   assert.equal(q.learnerFit.id, "learner-fit"); assert.deepEqual(q.learnerFit.criteria, criteria);
-  if (level !== 0) assert.equal(q.learnerConditions, learnerConditions);
+  if (level === 2) assert.equal(q.learnerConditions, learnerConditions);
   assert(q.promptText.startsWith(q.learnerConditions));
   assert(q.promptText.includes(`${q.model.n}번째 모양`));
+  if (level === 1) {
+    // Source level must match the book (printed p.35 Mission 1): rule shown only by the figure, learner finds it.
+    assert.equal(q.learnerConditions, sourceConditions);
+    assert.equal(q.promptText, `${sourceConditions} 규칙을 찾아보고 ${q.model.n}번째 모양을 쌓는 데 필요한 쌓기나무는 모두 몇 개인지 구하시오.`);
+    assert(!/첫째 모양은|다음 모양|새 기둥|뒤쪽 두 변|빈틈없이|그 밖에는/.test(q.promptText), "Source prompt must not spell out the rule");
+    assert(q.solution.startsWith(`<p>규칙: ${learnerConditions}</p>`), "Rule must be stated in the solution");
+  } else assert(!q.solution.includes("규칙:"));
   assert.equal(q.learnerFit.evidenceFile, path.basename(__filename));
   assert.equal(q.learnerFit.responseMode, "ordered-integer-counts"); assert.equal(q.learnerFit.responseCount, level === 2 ? 2 : 1);
   assert.equal(q.learnerFit.empiricallyCalibrated, false); assert.equal(q.learnerFit.humanReviewPending, true);
@@ -221,7 +251,7 @@ function learnerFitCheck(q, variant, level) {
     sourceItemId: id, variant, level, stage: q.model.n, id: "learner-fit", learner_stage, status: "pass",
     scope: "bounded-contract-language-and-reasoning-checks", empiricallyCalibrated: false, humanReviewPending: true,
     criteria: {
-      language: { status: "pass", evidence: "Explicit Korean recursive rear L-column addition, unchanged front stair, ground-filled columns and no other cubes; no coordinate lesson, variables or powers." },
+      language: { status: "pass", evidence: level === 1 ? "Book wording: the rule is shown by the figure and found by the learner; the rule sentences are stated in the solution." : "Explicit Korean recursive rear L-column addition, unchanged front stair, ground-filled columns and no other cubes; no coordinate lesson, variables or powers." },
       representations: { status: "pass", evidence: level === 0 ? "One already-visible source prefix state; no given layer table or equation." : "Fixed-orientation inner stair layers and natural-number arithmetic; no advanced formula." },
       prerequisites: { status: "pass", evidence: q.learnerFit.prerequisites },
       "reasoning-load": { status: "pass", evidence: q.learnerFit.reasoningLoad },
@@ -231,7 +261,7 @@ function learnerFitCheck(q, variant, level) {
 }
 
 assert.deepEqual(contracts.sourceItemIds, [id]); assert.equal(contracts.learner_stage, learner_stage);
-assert.equal(contracts.learnerConditions, learnerConditions);
+assert.equal(contracts.learnerConditions, learnerConditions); assert.equal(contracts.sourceConditions, sourceConditions);
 const definition = models.definitions.find(item => item.sourceItemId === id);
 assert.equal(definition.mode, "two-direction-stair-total"); assert.deepEqual(definition.pools.map(pool => pool.n), stages);
 const firstHeights = [[[1]], [[2, 2], [2, 1]], [[3, 3, 3], [3, 2, 2], [3, 2, 1]]];
@@ -341,7 +371,7 @@ for (let variant = 0; variant < 3; variant++) for (let level = 0; level < 3; lev
   assert.deepEqual(normalize(trapContext.HSE_SOURCE_GRADE6_STAIR_MISSION1_CONTRACTS.generate(id, variant, level).answer), contracts.generate(id, variant, level).answer);
 }
 assert.equal(JSON.stringify(models.definitions), initialDefinitions);
-assert.equal(hash(modelPath), hashes.model); assert.equal(hash(reportPath), hashes.report); assert.equal(hash(cropPath), hashes.crop);
+assert.equal(hash(modelPath), hashes.model); assert.equal(hash(reportPath), evidenceHashes.report); assert.equal(hash(cropPath), evidenceHashes.crop);
 console.log(JSON.stringify({
   status: "passed", sourceItemIds: [id], generatedCases, generatedCaseCount: generatedCases.length,
   firstThreeTotals: [1, 7, 22], firstThreeHeights: firstHeights,
@@ -349,7 +379,7 @@ console.log(JSON.stringify({
   equationChecks, alternateEquationChecks, invalidInputRejections, mutationRejections, unmovedRemainderChecks, recursiveAdditionChecks,
   browserUMDContexts: browsers.length, browserUMDComparisons: browsers.length * generatedCases.length, summaryAccessTrapCases: 9,
   learner_stage, learnerFit: { id: "learner-fit", status: "pass", criteria, cases: learnerFitCases, empiricallyCalibrated: false, humanReviewPending: true },
-  evidence: { reportFile: path.basename(reportPath), section: heading.slice(3), cropFile: path.basename(cropPath), modelFile: path.basename(modelPath), hashes },
+  evidence: { reportFile: path.basename(reportPath), section: heading.slice(3), cropFile: path.basename(cropPath), modelFile: path.basename(modelPath), hashes, evidenceSet, evidenceHashes },
   sourceExact: false, originalAnswerDeterminate: false, originalSourceReleaseStatus: "locked",
   publisherAnswerVerified: false, handwrittenAnswerVerified: false, officialAnswerVerified: false, officialHumanApproval: false,
   requestedAnswerUniqueUnderExplicitConstruction: true, registrationOnly: true, learnerReleaseVerified: false,

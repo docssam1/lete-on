@@ -1,0 +1,229 @@
+(() => {
+  const $ = id => document.getElementById(id);
+  const BOOKS = { ilpum: { title: "일품 선생님" }, silryeok: { title: "실력 선생님" }, simwha: { title: "심화 선생님" } };
+  const SECTION_ORDER = { exploration: 0, example: 1, similar: 2, mission: 3, practice: 4 };
+  const SECTION_NAME = { exploration: "개념탐구", example: "예제", similar: "유사문항", mission: "미션", practice: "확인학습" };
+  let bank = null, book = "ilpum", selectedType = null, currentQuestion = null, currentSeed = 0, toastTimer, requestId = 0;
+  let bankLoadPromise = null;
+  const seedFrom = text => { let value = 2166136261; for (const char of text) value = Math.imul(value ^ char.charCodeAt(0), 16777619); return value >>> 0; };
+  const normalized = value => String(value ?? "").replace(/<\/?[a-z][\w:-]*(?:\s[^<>]*?)?\s*\/?>/giu, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+  const announce = message => { const toast = $("toast"); toast.textContent = message; toast.classList.add("is-visible"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2600); };
+  function setApiStatus(ready, text) { $("apiDot").classList.toggle("is-ready", ready); $("apiStatus").textContent = text; }
+  async function checkApi() { try { const response = await fetch("/api/health", { headers: { Accept: "application/json" } }); const health = await response.json(); setApiStatus(Boolean(health.ready), health.ready ? "선생님과 풀이할 수 있어요" : "저장된 풀이로 공부할 수 있어요"); } catch { setApiStatus(false, "저장된 풀이로 공부할 수 있어요"); } }
+  function accessFor(grade, term) { try { return Boolean(bank?.access?.canAccess(Number(grade), Number(term))); } catch { return false; } }
+  function listTypes(grade, term) {
+    if (!bank) return [];
+    const semester = bank.curriculum.semesters.find(item => item.grade === Number(grade) && item.term === Number(term));
+    if (!semester || !accessFor(grade, term)) return [];
+    return semester.units.flatMap(unit => unit.subunits.flatMap(subunit => subunit.types.map(raw => {
+      const type = { ...raw, grade: semester.grade, term: semester.term, semesterId: semester.id, unitId: unit.id, unitNumber: unit.number,
+        unitName: unit.name, book: unit.book || "simwha", subunitId: subunit.id, subunitNumber: subunit.number, subunitName: subunit.name };
+      type.generator = bank.generators.generatorKey(type);
+      return { type, unit };
+    }))).filter(({ type }) => type.book === book && type.generator && !type.reviewLocked);
+  }
+  function sectionRank(type) {
+    if (type.sourceSection in SECTION_ORDER) return SECTION_ORDER[type.sourceSection];
+    if (/^개념탐구/u.test(type.sourceItemLabel || "")) return 0;
+    if (/^예제/u.test(type.sourceItemLabel || "")) return 1;
+    if (/유사문항/u.test(type.label || type.name || "")) return 2;
+    if (/^mission|^미션/u.test(type.sourceItemLabel || "")) return 3;
+    if (/^확인학습/u.test(type.sourceItemLabel || "")) return 4;
+    return 5;
+  }
+  function sectionLabel(type) { return SECTION_NAME[type.sourceSection] || (type.sourceItemLabel?.match(/^(개념탐구|예제|Mission|미션|확인학습)/u)?.[1] || "유형"); }
+  function itemOrder(type) { const match = String(type.sourceItemLabel || "").match(/\d+(?:[-–]\d+)*/u); return match ? match[0].split(/[-–]/u).map(Number) : [Number(type.typeNumber || type.number || 0)]; }
+  function compareTypes(a, b) {
+    const ar = sectionRank(a), br = sectionRank(b);
+    if (ar < 3 && br < 3) {
+      const group = type => Number((String(type.sourceItemLabel || "").match(/(?:개념탐구|예제)\s*(\d+)/u) || [])[1] || type.subunitNumber || 0);
+      const groupDelta = group(a) - group(b); if (groupDelta) return groupDelta;
+    }
+    if (ar !== br) return ar - br;
+    const sourceGroupOrder = (a.subunitNumber || 0) - (b.subunitNumber || 0);
+    if (sourceGroupOrder && ar >= 3) return sourceGroupOrder;
+    const an = itemOrder(a), bn = itemOrder(b);
+    for (let i = 0; i < Math.max(an.length, bn.length); i++) { const d = (an[i] || 0) - (bn[i] || 0); if (d) return d; }
+    return String(a.name || "").localeCompare(String(b.name || ""), "ko");
+  }
+  function renderFilters() {
+    const semesters = bank?.curriculum.semesters || [], available = semesters.filter(s => accessFor(s.grade, s.term) && (book !== "ilpum" || (s.grade === 4 && s.term === 1)));
+    const grades = [...new Set(available.map(s => s.grade))].sort((a,b) => a-b);
+    $("gradeFilter").innerHTML = grades.map(grade => `<button class="choice-button" type="button" data-value="${grade}" aria-pressed="false">${grade}학년</button>`).join("");
+    const preferred = available.find(s => s.grade === 4 && s.term === 1) || available[0];
+    if (!preferred) { $("bankNotice").textContent = "승인된 학년·학기가 없습니다. 문제은행 관리자 승인을 확인해 주세요."; $("unitList").innerHTML = '<div class="empty-library">승인된 학년·학기의 문제만 표시합니다.</div>'; return; }
+    setChoice("gradeFilter", preferred.grade); renderTerms(preferred.grade, preferred.term);
+  }
+  function renderTerms(grade, preferredTerm) {
+    const terms = (bank?.curriculum.semesters || []).filter(s => s.grade === Number(grade) && accessFor(s.grade, s.term) && (book !== "ilpum" || (s.grade === 4 && s.term === 1)));
+    const activeTerm = terms.some(s => s.term === Number(preferredTerm)) ? preferredTerm : terms[0]?.term || 1;
+    $("termFilter").innerHTML = terms.map(s => `<button class="choice-button" type="button" data-value="${s.term}" aria-pressed="false">${s.term}학기</button>`).join("");
+    setChoice("termFilter", activeTerm); renderUnits();
+  }
+  function setChoice(id, value) {
+    $(id).querySelectorAll(".choice-button").forEach(button => {
+      const active = Number(button.dataset.value) === Number(value);
+      button.classList.toggle("is-active", active); button.setAttribute("aria-pressed", String(active));
+    });
+  }
+  function choiceValue(id) { return Number($(id).querySelector(".choice-button.is-active")?.dataset.value || 0); }
+  function renderUnits() {
+    window.AdvisorBoard?.reset?.(); requestId++;
+    if (selectedType) { selectedType = null; currentQuestion = null; document.body.classList.remove("lesson-open"); $("activeLesson").hidden = true; $("emptyLesson").hidden = false; $("mobileBack").hidden = true; }
+    if (!bank) return;
+    const grade = choiceValue("gradeFilter"), term = choiceValue("termFilter");
+    if (book === "ilpum" && (grade !== 4 || term !== 1)) { $("unitList").innerHTML = '<div class="empty-library">일품 선생님은 4학년 1학기 문항을 함께 공부해요.</div>'; return; }
+    if (!accessFor(grade, term)) { $("unitList").innerHTML = '<div class="empty-library">이 학기 문항은 아직 승인되지 않았습니다.</div>'; return; }
+    const items = listTypes(grade, term), byUnit = new Map();
+    for (const entry of items) { if (!byUnit.has(entry.unit.id)) byUnit.set(entry.unit.id, { unit: entry.unit, types: [] }); byUnit.get(entry.unit.id).types.push(entry.type); }
+    if (!byUnit.size) { $("unitList").innerHTML = '<div class="empty-library">선택한 교재에서 생성 가능한 검증 문항을 찾지 못했습니다.</div>'; $("bankNotice").textContent = "잠금 문항은 표시하거나 열지 않습니다."; return; }
+    $("bankNotice").textContent = `${grade}학년 ${term}학기 · 잠금 해제된 문항만 연결했습니다.`;
+    $("unitList").innerHTML = [...byUnit.values()].map(({ unit, types }) => {
+      types.sort(compareTypes);
+      return `<section class="unit-block"><button class="unit-toggle" type="button" aria-expanded="false" aria-controls="unit-${unit.id}" data-unit-toggle="${unit.id}"><span class="unit-num">단원 ${unit.number}</span><span>${unit.name}</span><span class="chevron" aria-hidden="true">›</span></button><div class="unit-types" id="unit-${unit.id}" hidden>${types.map(type => {
+        const label = type.sourceItemLabel || `유형 ${String(type.typeNumber || type.number).padStart(2,"0")}`;
+        return `<button class="type-row" data-type-id="${type.id}" type="button"><span class="type-number">${label}</span><span class="type-info"><strong>${type.label || type.name}</strong><small>${sectionLabel(type)} · ${type.subunitName || unit.name}</small></span><span class="type-state">검증</span></button>`;
+      }).join("")}</div></section>`;
+    }).join("");
+  }
+  function enrichType(typeId) { const grade = choiceValue("gradeFilter"), term = choiceValue("termFilter"); return listTypes(grade, term).find(entry => entry.type.id === typeId)?.type || null; }
+  function generate(type, seed) { return bank?.generators.generate(type, 1, 0, seed, type.variant ?? 0) || null; }
+  function chooseType(typeId, seed = null, supplied = null, practice = false) {
+    const type = enrichType(typeId); if (!type) return announce("현재 승인된 검증 문항만 열 수 있어요.");
+    const nextSeed = seed ?? seedFrom(`${type.id}:${Date.now()}`), question = supplied || generate(type, nextSeed);
+    if (!question) return announce("이 문항의 문제를 불러오지 못했습니다.");
+    requestId++;
+    window.AdvisorBoard.reset();
+    if (!practice) originalQuestion = question;
+    $("similarButton").hidden = type.id !== "4-1i-u1-p6-exploration-2" && question.verifiedVariantCount === 1;
+    $("returnOriginal").hidden = !practice;
+    $("answerInputWrap").hidden = !practice;
+    $("answerInput").value = "";
+    $("answerFeedback").textContent = "";
+    $("startLesson").hidden = false;
+    selectedType = type; currentQuestion = question; currentSeed = nextSeed;
+    document.querySelectorAll(".type-row").forEach(row => row.classList.toggle("is-selected", row.dataset.typeId === type.id));
+    $("emptyLesson").hidden = true; $("activeLesson").hidden = false;
+    $("lessonBreadcrumb").textContent = `${type.grade}학년 ${type.term}학기 · ${type.unitName} · ${type.sourceItemLabel || sectionLabel(type)}`;
+    $("lessonName").textContent = type.label || type.name; $("sourceBadge").textContent = practice ? "유사문제" : "교재 문제";
+    $("questionPrompt").innerHTML = question.prompt || "문제 내용을 불러오지 못했습니다.";
+    $("questionPrompt").querySelectorAll("script,iframe,object,embed").forEach(node => node.remove());
+    $("answerWrap").hidden = true; $("questionAnswer").textContent = normalized(question.answer);
+    if (question.answerVisual) {
+      const diagram = document.createElement("div");
+      diagram.className = "question-prompt";
+      diagram.innerHTML = question.answerVisual;
+      $("questionAnswer").append(diagram);
+    }
+    $("boardSurface").innerHTML = '<p class="board-hint">문제를 먼저 생각해 보고<br>풀이 시작을 눌러 보세요.</p>';
+    $("mobileBack").hidden = false; document.body.classList.add("lesson-open");
+    $("boardStatus").textContent = "한 단계씩 풀이를 따라가 보세요."; $("startLesson").disabled = false; $("startLesson").textContent = "풀이 시작 →";
+    if (window.matchMedia("(max-width: 700px)").matches) $("lessonPane").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function canonicalSteps(solution) {
+    const fragment = document.createElement("div"); fragment.innerHTML = String(solution || "").replace(/<br\s*\/?\s*>/gi, "\n").replace(/<\/div\s*>/gi, "\n");
+    const lines = (fragment.textContent || "").split(/\n+/u).map(text => text.trim()).filter(Boolean);
+    return lines.length ? lines : [normalized(solution) || "문제은행의 풀이 자료가 아직 없습니다."];
+  }
+  function escapeText(text) { const span = document.createElement("span"); span.textContent = String(text ?? ""); return span.innerHTML; }
+  function paintSteps(steps, finalAnswer, label) {
+    $("startLesson").hidden = Boolean(window.AdvisorBoard);
+    window.AdvisorBoard?.show?.({ steps, answer: finalAnswer, onFinish: () => { $("answerWrap").hidden = false; } });
+    if (!window.AdvisorBoard) $("boardSurface").innerHTML = `${steps.map(step => `<p class="board-step">${escapeText(step)}</p>`).join("")}<button class="board-reveal" id="revealAnswer" type="button">풀이를 다 읽었어요 · 답 보기</button>`;
+    $("boardSurface").querySelector("#revealAnswer")?.addEventListener("click", () => { $("answerWrap").hidden = false; });
+    $("boardStatus").textContent = currentQuestion.practiceIndex != null ? label.replace("문제은행", "연습 문제") : label; $("startLesson").textContent = "풀이 다시 보기 ↻";
+  }
+  async function startLesson() {
+    if (!currentQuestion || !selectedType) return;
+    const expectedAnswer = normalized(currentQuestion.answer), savedSteps = canonicalSteps(currentQuestion.solution), thisRequest = ++requestId;
+    $("startLesson").disabled = true; $("startLesson").textContent = "판서 준비 중…";
+    $("boardStatus").textContent = "검증된 풀이를 차례대로 보여 드릴게요.";
+    try {
+      const response = await fetch("/api/lesson", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: normalized(currentQuestion.prompt), answer: expectedAnswer, solution: savedSteps, verified: true }) });
+      const payload = await response.json(); if (thisRequest !== requestId) return; if (!response.ok) throw new Error(payload.error || "Hermes API 연결이 준비되지 않았습니다.");
+      if (normalized(payload.finalAnswer) !== expectedAnswer || !Array.isArray(payload.steps) || payload.steps.length < 1 || payload.steps.length > 8 || payload.steps.some(step => typeof step !== "string" || step.length > 240)) throw new Error("API 풀이가 저장된 정답과 다릅니다. 검증 풀이를 표시합니다.");
+      paintSteps(payload.steps, expectedAnswer, "Claude가 문제은행 풀이를 정리했어요.");
+    } catch (error) { if (thisRequest === requestId) paintSteps(savedSteps, expectedAnswer, "문제은행에 저장된 풀이예요."); }
+    finally { if (thisRequest === requestId) $("startLesson").disabled = false; }
+  }
+  function setBook(nextBook) {
+    if (!BOOKS[nextBook]) return; window.AdvisorBoard?.reset?.(); requestId++; document.body.classList.remove("lesson-open"); book = nextBook; $("bookHeading").textContent = BOOKS[book].title;
+    document.querySelectorAll(".teacher-card").forEach(card => { const active = card.dataset.book === book; card.classList.toggle("is-active", active); card.setAttribute("aria-pressed", String(active)); });
+    $("welcome").hidden = true; $("studyShell").hidden = false; if (bank) renderUnits();
+  }
+  async function loadBank() {
+    if (bank) return bank;
+    if (bankLoadPromise) return bankLoadPromise;
+    bankLoadPromise = (async () => {
+      const bankIndexUrl = new URL("../question-bank/index.html", location.href);
+      const response = await fetch(bankIndexUrl, { cache: "no-store" });
+      if (!response.ok) throw new Error("문제은행 파일을 읽지 못했습니다.");
+      const html = await response.text();
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const sources = [...doc.querySelectorAll("script[src]")].map(script => script.getAttribute("src"))
+        .filter(src => src && !new URL(src, bankIndexUrl).pathname.endsWith("/app.js"));
+      for (const src of sources) {
+        const script = document.createElement("script");
+        script.src = new URL(src, bankIndexUrl).href;
+        await new Promise((resolve, reject) => { script.onload = resolve; script.onerror = () => reject(new Error(`문제은행 자료를 불러오지 못했습니다: ${src}`)); document.head.append(script); });
+      }
+      if (!window.HSE_CURRICULUM || !window.HSE_GENERATORS || !window.HSE_BANK_ACCESS) throw new Error("문제은행 생성기 연결이 준비되지 않았습니다.");
+      bank = { curriculum: window.HSE_CURRICULUM, generators: window.HSE_GENERATORS, access: window.HSE_BANK_ACCESS };
+      renderFilters(); if (!$("studyShell").hidden) renderUnits(); checkApi();
+      return bank;
+    })().catch(error => {
+      bankLoadPromise = null;
+      $("bankNotice").textContent = "문제은행 연결 중입니다. 잠시 뒤 다시 시도해 주세요.";
+      setApiStatus(false, "문제은행 연결을 확인해 주세요"); console.warn("advisor bank bridge:", error.message); throw error;
+    });
+    return bankLoadPromise;
+  }
+  document.querySelectorAll(".teacher-card").forEach(card => card.addEventListener("click", () => setBook(card.dataset.book)));
+  $("backHome").addEventListener("click", () => { window.AdvisorBoard?.reset?.(); requestId++; document.body.classList.remove("lesson-open"); $("studyShell").hidden = true; $("welcome").hidden = false; });
+  $("mobileBack").addEventListener("click", () => { window.AdvisorBoard?.reset?.(); requestId++; document.body.classList.remove("lesson-open"); $("activeLesson").hidden = true; $("emptyLesson").hidden = false; document.querySelectorAll(".type-row").forEach(row => row.classList.remove("is-selected")); });
+  $("gradeFilter").addEventListener("click", event => { const button = event.target.closest(".choice-button"); if (!button) return; setChoice("gradeFilter", button.dataset.value); renderTerms(button.dataset.value); });
+  $("termFilter").addEventListener("click", event => { const button = event.target.closest(".choice-button"); if (!button) return; setChoice("termFilter", button.dataset.value); renderUnits(); });
+  $("unitList").addEventListener("click", event => {
+    const toggle = event.target.closest("[data-unit-toggle]");
+    if (toggle) { const panel = document.getElementById(`unit-${toggle.dataset.unitToggle}`), open = toggle.getAttribute("aria-expanded") !== "true"; toggle.setAttribute("aria-expanded", String(open)); panel.hidden = !open; return; }
+    const row = event.target.closest("[data-type-id]"); if (row) chooseType(row.dataset.typeId);
+  });
+  $("startLesson").addEventListener("click", startLesson);
+  let originalQuestion = null;
+  $("similarButton").addEventListener("click", () => {
+    if (!selectedType) return;
+    if (selectedType.id === "4-1i-u1-p6-exploration-2") {
+      const pairs = [[347,26],[512,83],[769,45]];
+      const index = ((currentQuestion.practiceIndex ?? -1) + 1) % pairs.length;
+      const [bundles, loose] = pairs[index], bills = bundles*100 + loose;
+      const q = {practiceIndex:index, prompt:originalQuestion.prompt.replace("628묶음", bundles+"묶음").replace("54장", loose+"장"),
+        answer:bills*1000+"원", solution:`지폐 수는 ${bundles}×100+${loose}=${bills}장입니다.<br>한 장이 1000원이므로 전체 금액은 ${bills}×1000=${bills*1000}원입니다.`};
+      chooseType(selectedType.id,currentSeed,q,true);
+      return;
+    }
+    const count = Number(currentQuestion.verifiedVariantCount || selectedType.verifiedVariantCount || 9);
+    const signature = q => normalized(q.prompt) + "|" + normalized(q.answer);
+    for (let offset = 1; offset <= Math.min(count, 16); offset++) {
+      const index = ((currentQuestion.verifiedPoolIndex || 0) + offset) % count;
+      const seed = seedFrom(selectedType.id + ":" + currentSeed + ":" + offset);
+      const q = bank.generators.generate(selectedType, 1, 0, seed, index);
+      if (!q || [currentQuestion, originalQuestion].some(prev => signature(prev) === signature(q))) continue;
+      chooseType(selectedType.id, seed, q, true);
+      return;
+    }
+    announce("이 유형에는 더 풀 수 있는 다른 문제가 없어요.");
+  });
+  $("checkAnswer").addEventListener("click", () => {
+    const clean = v => normalized(v).normalize("NFC").replace(/\s/g, "").replace(/(\d),(?=\d{3}(?:\D|$))/g,"$1");
+    const entered = clean($("answerInput").value), answer = clean(currentQuestion.answer);
+    const numeric = answer.match(/^(-?\d+(?:\.\d+)?)(원|개|명|장|도|°|cm|km|m|번)?$/);
+    const expectedRelations = answer.match(/[><=]/g)?.join("") || "";
+    const enteredRelations = entered.match(/[><=]/g)?.join("") || "";
+    const relationAnswer = expectedRelations.length >= 2 && /^[><=,()\d]+$/u.test(answer) && enteredRelations === expectedRelations;
+    const correct = entered && (entered === answer || entered === numeric?.[1] || relationAnswer);
+    $("answerFeedback").textContent = !entered ? "답을 먼저 써 보세요." : correct ? "맞았어요! 풀이도 확인해 보세요." : numeric ? "다시 계산해 보세요." : "표현이 다를 수 있어요. 풀이의 답과 비교해 보세요.";
+    $("answerFeedback").classList.toggle("is-correct", Boolean(correct));
+  });
+  $("returnOriginal").addEventListener("click", () => chooseType(selectedType.id, currentSeed, originalQuestion));
+  checkApi(); loadBank();
+})();

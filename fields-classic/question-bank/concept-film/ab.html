@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../guard.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>각의 이등분선 작도 · 개념 영상</title>
+<link rel="preload" href="../../../number_magic/assets/fonts/pretendard-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="film.css?v=20261128u">
+</head>
+<body>
+<div id="stage" class="film-stage">
+  <div class="film-grade" aria-hidden="true"></div>
+
+  <header class="film-head" id="head">
+    <div class="film-kicker"><span>2과정 기하</span><i></i><span>작도</span></div>
+    <h1 class="film-title" id="title" data-shrink="4.8"><span>각의</span><span>이등분선</span></h1>
+  </header>
+
+  <aside class="film-card film-history" data-show="5.6,13.8">
+    <div class="film-card-kicker">기원전 300년 무렵 · 알렉산드리아</div>
+    <div class="film-card-title">유클리드 『원론』 1권</div>
+    <div class="film-prop"><b>명제 9</b><span>주어진 각을 똑같이 둘로 나눠라.</span></div>
+    <div class="film-prop film-prop-soft"><b>방법</b><span>두 변에서 같은 거리의 두 점을 잡고, 그 사이에 정삼각형(명제 1)을 세운다.</span></div>
+    <svg class="film-history-fig" viewBox="0 0 300 150" aria-hidden="true">
+      <path class="hf-base" d="M60 130 L280 130" data-draw="6.4,7.4"/>
+      <path class="hf-base" d="M60 130 L250 20" data-draw="6.8,7.8"/>
+      <path class="hf-arc hf-arc-c" d="M180 130 A120 120 0 0 0 164 70" data-fadein="8.2,9.2"/>
+      <path class="hf-tri" d="M164 70 L180 130 L224 86 Z" data-draw="9.4,11.0"/>
+      <path class="hf-base" d="M60 130 L290 69" data-draw="11.2,12.6"/>
+    </svg>
+  </aside>
+
+  <aside class="film-chip" data-show="14.4,21.4"><em>강의 꿀팁</em><span>첫 호의 반지름은 <b>아무 길이나</b> 괜찮아요. 두 변과 만나기만 하면 돼요.</span></aside>
+  <aside class="film-chip" data-show="22.2,29.8"><em>강의 꿀팁</em><span>둘째 반지름은 <b>A와 B에서 꼭 같게</b>. 첫 호와는 달라도 돼요.</span></aside>
+  <aside class="film-chip film-chip-gold" data-show="46.2,52.0"><em>이어 보기</em><span>세 변이 같은 삼각형은 꼭 겹친다 — <b>세 변 작도</b>에서 본 바로 그것이에요.</span></aside>
+
+  <aside class="film-card film-rule" data-show="61.4,69.6">
+    <div class="film-card-kicker">강의 꿀팁 · 둘째 반지름 고르기</div>
+    <div class="film-card-title">AB의 반보다 길게</div>
+    <div class="film-ineq" data-show="63.0,70.6"><span class="c-b">4</span><span>+</span><span class="c-b">4</span><span>=</span><span>8</span><span class="gt">&gt;</span><span class="c-g">5</span><em>만나요</em></div>
+    <div class="film-ineq film-ineq-no" data-show="64.8,70.6"><span class="c-b">2</span><span>+</span><span class="c-b">2</span><span>=</span><span>4</span><span class="gt">&lt;</span><span class="c-g">5</span><em>안 만나요</em></div>
+    <p class="film-rule-note">유클리드는 둘째 반지름을 <b>AB와 똑같이</b> 잡아 정삼각형을 세웠어요. 그래도 같은 선이 나와요.</p>
+  </aside>
+
+  <aside class="film-card film-history" data-show="70.0,77.8">
+    <div class="film-card-kicker">수학사 · 1837년</div>
+    <div class="film-card-title">셋으로는 안 된다</div>
+    <div class="film-prop"><b>삼등분</b><span>아무 각이나 똑같이 셋으로 나누는 것은 자와 컴퍼스로 할 수 없어요.</span></div>
+    <div class="film-prop film-prop-soft"><b>증명</b><span>2,000년 넘게 풀리지 않다가 방첼이 대수로 증명했어요.</span></div>
+  </aside>
+
+  <aside class="film-card film-outro" data-show="78.2,88">
+    <div class="film-card-kicker">오늘의 작도</div>
+    <div class="film-outro-big">같은 거리 둘 +<br><b>함께 쓰는 한 변</b></div>
+    <ol class="film-steps">
+      <li data-in="79.6"><i class="d-g"></i>O에서 호 → 두 변 위의 A, B</li>
+      <li data-in="80.05"><i class="d-b"></i>A와 B에서 같은 반지름으로 호 → P</li>
+      <li data-in="80.5"><i class="d-r"></i>O와 P를 잇는다</li>
+      <li data-in="80.95"><i class="d-k"></i>세 변이 같아 두 각이 같다</li>
+    </ol>
+  </aside>
+
+  <div class="film-sub" id="sub"><p id="subText"></p></div>
+  <div class="film-progress"><i id="bar"></i></div>
+  <button type="button" class="film-gate" id="startGate"><span>▶</span><b>독쌤 설명 듣기</b></button>
+</div>
+<nav class="film-controls" id="controls" aria-label="재생">
+  <button type="button" data-c="back" aria-label="10초 뒤로">↺</button>
+  <button type="button" data-c="play" aria-label="재생/멈춤">❚❚</button>
+  <button type="button" data-c="speed" aria-label="빠르기">1×</button>
+</nav>
+<script type="module" src="ab.js?v=20261128u"></script>
+</body>
+</html>

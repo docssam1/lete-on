@@ -15,6 +15,9 @@ on:
       limit:
         description: '시험용: 조각마다 앞에서 N줄만(0 = 전부)'
         default: '0'
+      prefix:
+        description: '줄 id 앞머리만(쉼표로 여럿, 비우면 빠진 줄 전부) — 예: fcs-,fcf-c3-'
+        default: ''
 
 concurrency:
   group: omnivoice-docssam-deck
@@ -44,6 +47,8 @@ jobs:
           ffmpeg -v error -y -i science-lab/audio/docssam/diag-f2b5031ee4.mp3 -ac 1 -ar 24000 work/ref.wav
           printf '%s' "이 책은 채점만 하지 않아. 네가 어떤 보기를 골랐는지 기억해서, 왜 틀렸는지 한 문장으로 바로 알려 줘. 같은 실수가 또 나오면 그게 진짜 약점이야." > work/ref.txt
       - name: 조각 ${{ matrix.shard }}/12
+        env:
+          PFX: ${{ inputs.prefix }}
         run: |
           if [ "${{ inputs.limit }}" != "0" ]; then
             python3 - <<'PY'
@@ -54,7 +59,7 @@ jobs:
           PY
           fi
           python scripts/omnivoice-docssam.py --device cpu --ref work/ref.wav --ref-ready --ref-text-file work/ref.txt \
-            --speed 0.8 --out part --work-dir work --shard ${{ matrix.shard }}/12
+            --speed 0.8 --out part --work-dir work --shard ${{ matrix.shard }}/12 ${PFX:+--prefix "$PFX"}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

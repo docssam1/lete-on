@@ -995,7 +995,7 @@ export const workbook = {
      ],
      "numbered": false,
      "cols": 3,
-     "credit": "AI 실사형 설명 이미지 · 실제 사진 아님"
+     "credit": "설명 자료 그림 · 실제 사진 아님"
     },
     {
      "type": "text",
@@ -1093,7 +1093,7 @@ export const workbook = {
      ],
      "numbered": false,
      "cols": 1,
-     "credit": "AI 실사형 설명 이미지 · 실제 사진 아님"
+     "credit": "설명 자료 그림 · 실제 사진 아님"
     },
     {
      "type": "example",
@@ -1401,7 +1401,7 @@ export const workbook = {
      ],
      "numbered": false,
      "cols": 2,
-     "credit": "AI 실사형 설명 이미지 · 실제 사진 아님"
+     "credit": "설명 자료 그림 · 실제 사진 아님"
     },
     {
      "type": "example",
@@ -1693,7 +1693,7 @@ export const workbook = {
      ],
      "numbered": false,
      "cols": 1,
-     "credit": "AI 실사형 설명 이미지 · 실제 사진 아님"
+     "credit": "설명 자료 그림 · 실제 사진 아님"
     },
     {
      "type": "text",
@@ -2413,7 +2413,7 @@ export const workbook = {
   }
  ],
  "figures": {
-  "hero": "<div class=\"ed-photo\"><img src=\"../assets/book/c22-s42-u04-photo-setup.webp\" alt=\"투명한 통 속에 점토로 만든 해안 마을 모형과 작은 집들, 세워 둔 자\" loading=\"eager\"><p class=\"ed-photo-note\">바다 바로 옆 언덕 위의 집과 안쪽 낮은 땅의 집 — 어느 집이 먼저 물에 닿을까요?</p><small class=\"ed-photo-credit\">AI 실사형 설명 이미지 · 실제 사진 아님</small></div>",
+  "hero": "<div class=\"ed-photo\"><img src=\"../assets/book/c22-s42-u04-photo-setup.webp\" alt=\"투명한 통 속에 점토로 만든 해안 마을 모형과 작은 집들, 세워 둔 자\" loading=\"eager\"><p class=\"ed-photo-note\">바다 바로 옆 언덕 위의 집과 안쪽 낮은 땅의 집 — 어느 집이 먼저 물에 닿을까요?</p><small class=\"ed-photo-credit\">설명 자료 그림 · 실제 사진 아님</small></div>",
   "build": "<div class=\"ed-photo\"><img src=\"../assets/book/c22-s42-u04-sea-build.webp\" alt=\"점토로 만든 해안 마을 모형과 눈금자\" loading=\"eager\"><p class=\"ed-photo-note\">통·점토 땅·집 위치는 그대로 두고 물높이만 바꿔요.</p><small class=\"ed-photo-credit\">3D 모형 렌더 · 모형 값(실제 측정이 아님)</small></div>",
   "start": "<div class=\"ed-photo\"><img src=\"../assets/book/c22-s42-u04-sea-start.webp\" alt=\"물높이 1 cm에서 시작하는 해안 마을 모형\" loading=\"eager\"><p class=\"ed-photo-note\">물높이 1 cm(지금의 바다)에서 시작해 1 cm씩 높여요. 집 A~E의 땅 높이는 앞쪽 표를 봐요.</p><small class=\"ed-photo-credit\">3D 모형 렌더 · 모형 값(실제 측정이 아님)</small></div>",
   "over": "<div class=\"ed-photo\"><img src=\"../assets/book/c22-s42-u04-sea-over.webp\" alt=\"물이 방파제를 넘어 안쪽 낮은 땅까지 들어온 모형\" loading=\"eager\"><p class=\"ed-photo-note\">방파제(3.5 cm)보다 물이 높아지면 넘쳐 들어와요.</p><small class=\"ed-photo-credit\">3D 모형 렌더 · 모형 값(실제 측정이 아님)</small></div>",

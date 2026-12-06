@@ -1,25 +1,25 @@
-import { frac } from "./math-markup.js?v=20261027p";
-import { GOLDEN_BELL_BOOKS, COURSE_CATALOG, goldenBellBookById, goldenBellLocation, UNAVAILABLE_BOOK } from "./golden-bell-library.js?v=20261119a";
+import { frac } from "./math-markup.js?v=20261129j";
+import { GOLDEN_BELL_BOOKS, COURSE_CATALOG, goldenBellBookById, goldenBellLocation, UNAVAILABLE_BOOK } from "./golden-bell-library.js?v=20261128k";
 import { courseConceptMarkup, courseConceptPrintPages, courseAnswerPrintPages } from "./golden-bell-course-concepts.js?v=20261101m";
 import { hasProtectedAnswer, hydrateProtectedAnswers, loadProtectedGoldenBellBook, ensureFieldsSession } from "./golden-bell-protected.js?v=20261117a";
 import { appendProtectedRecoveryItems } from "./golden-bell-recovery.js?v=20261028s";
 import { recordGoldenBellOutcome, summarizeGoldenBellLesson } from "./golden-bell-progress.js?v=20260901a";
-import { guidedConceptPrintSummary, guidedConceptVisual } from "./golden-bell-guided-experiences.js?v=20261119a";
-import { book01Markup } from "./book01-renderers.js?v=20261119a";
+import { guidedConceptPrintSummary, guidedConceptVisual } from "./golden-bell-guided-experiences.js?v=20261129j";
+import { book01Markup } from "./book01-renderers.js?v=20261121d";
 import { book02Markup } from "./book02-renderers.js?v=20261101m";
-import { book03Markup } from "./book03-renderers.js?v=20261101m";
-import { book04Markup } from "./book04-renderers.js?v=20261117a";
-import { book05Markup } from "./book05-renderers.js?v=20261101m";
-import { book06Markup } from "./book06-renderers.js?v=20261101m";
+import { book03Markup } from "./book03-renderers.js?v=20261124j";
+import { book04Markup } from "./book04-renderers.js?v=20261123a";
+import { book05Markup } from "./book05-renderers.js?v=20261129j";
+import { book06Markup } from "./book06-renderers.js?v=20261129j";
 import { book07Markup } from "./book07-renderers.js?v=20261023h";
-import { book08Markup } from "./book08-renderers.js?v=20261101m";
-import { book09Markup } from "./book09-renderers.js?v=20261029t";
-import { book10Markup } from "./book10-renderers.js?v=20261101m";
-import { sourceAnimationsForLesson, sourceAnimationFrame, sourceAnimationDelay } from "./golden-bell-source-animations.js?v=20261101m";
-import { compactGoldenBellPrint } from "./golden-bell-print-layout.js?v=20261120a";
-import { importSessionPages, sessionAnswerPages } from "./session-book-sheet.js?v=20261118f";
-import { mountHandsOn, mountEmbedHandsOn } from "./golden-bell-hands-on.js?v=20261118b";
-import { renderFlowConcept, mountLessonFlow, teardownLessonFlow, resetLessonFlow, flowStep, setLessonFlowStep, lessonFlowFor } from "./golden-bell-lesson-flow.js?v=20261119a";
+import { book08Markup } from "./book08-renderers.js?v=20261129j";
+import { book09Markup } from "./book09-renderers.js?v=20261121c";
+import { book10Markup } from "./book10-renderers.js?v=20261126e";
+import { sourceAnimationsForLesson, sourceAnimationFrame, sourceAnimationDelay } from "./golden-bell-source-animations.js?v=20261126e";
+import { compactGoldenBellPrint } from "./golden-bell-print-layout.js?v=20261122zf";
+import { importSessionPages, sessionAnswerPages } from "./session-book-sheet.js?v=20261121c";
+import { mountHandsOn, mountEmbedHandsOn } from "./golden-bell-hands-on.js?v=20261122zh";
+import { renderFlowConcept, mountLessonFlow, teardownLessonFlow, resetLessonFlow, flowStep, setLessonFlowStep, lessonFlowFor } from "./golden-bell-lesson-flow.js?v=20261129j";
 import { preparePrintGameLinks, attachPrintGameLinks, printCoverGames, printCoverGamesMarkup } from "./golden-bell-game-print.js?v=20261023t";
 import { goldenBellPrintUnits } from "./golden-bell-print-units.js?v=20261023h";
 import { COVER_DESIGNS, isCoverDesign, coverDesignPage } from "./cover-designs.js?v=20261028w";
@@ -1184,7 +1184,14 @@ function hasAnswer(value) {
 }
 
 function approvedAnswer(item) {
-  return Array.isArray(item.answer) ? item.answer[0] : item.answer;
+  const approved = Array.isArray(item.answer) ? item.answer : [item.answer];
+  // 보기 단추가 있는 문항은 받아 주는 표기 중 보기에 있는 것을 쓴다 — 「정답 보기」를 눌렀을 때 그 단추가 골라져 보이게
+  // (받아 주는 첫 표기가 단추에 없는 글이면 아무 단추도 골라지지 않던 문항이 있었다)
+  if (item.options?.length) {
+    const onButton = approved.find((value) => item.options.some((option) => String(option) === String(value)));
+    if (onButton !== undefined) return onButton;
+  }
+  return approved[0];
 }
 
 function canCheckAnswer(item) {
@@ -1636,7 +1643,7 @@ function printLessonExercises(lesson, lessonNumber, book) {
   if (sourcePrintPaged) {
     const groups = new Map();
     lesson.original.items.forEach((item) => {
-      const key = item.printGroup || groups.size + 1;
+      const key = item.printGroup ?? groups.size + 1;   // 0도 한 묶음이다(4권 두 차시는 0부터 센다)
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(item);
     });
@@ -1773,11 +1780,13 @@ async function printSessionBook() {
     const none = { pages: "", answers: [] };
     const sheetPages = (url) => sameOrigin(url) ? importSessionPages(url, { book, session, student }) : Promise.resolve(none);
     // 맨 뒤 정답(원장 2026-11-17 「뒤에 답안도 인쇄 되어야지」): 워밍업 정답(비공개 답안 서버, 「모두에게 열기」) + 데일리·본책·과제·평가 정답
-    const [daily, sheet, warmAnswers] = await Promise.all([sheetPages(params.get("presheet")), sheetPages(params.get("sheet")),
-      lessons.length ? ensureProtectedBook(book.id).catch(() => false) : Promise.resolve(false)]);
+    // 2과정 개념 꾸러미(&packs=권~단원~차시): 데일리 다음 「개념 정리」 쪽(course2-pack-print.js)
+    const packPages = params.get("packs") ? import("./course2-pack-print.js?v=20261202c").then((mod) => mod.packPrintPages(params.get("packs"), { book, session, student, look: params.get("packlook") || "" })).catch(() => none) : Promise.resolve(none);
+    const [daily, sheet, warmAnswers, concept] = await Promise.all([sheetPages(params.get("presheet")), sheetPages(params.get("sheet")),
+      lessons.length ? ensureProtectedBook(book.id).catch(() => false) : Promise.resolve(false), packPages]);
     const warmAnswerPages = warmAnswers ? lessons.map((lesson) => courseAnswerPrintPages(lesson, book, student, { quick: true })).join("") : "";
-    const answerPages = warmAnswerPages + sessionAnswerPages([...daily.answers, ...sheet.answers], { book, session, student });
-    root.innerHTML = cover + daily.pages + lessons.map((lesson) => printLessonPage(lesson, book.lessons.indexOf(lesson) + 1, book)).join("") + sheet.pages + answerPages;
+    const answerPages = warmAnswerPages + sessionAnswerPages([...daily.answers, ...concept.answers, ...sheet.answers], { book, session, student });
+    root.innerHTML = cover + daily.pages + concept.pages + lessons.map((lesson) => printLessonPage(lesson, book.lessons.indexOf(lesson) + 1, book)).join("") + sheet.pages + answerPages;
     // &layout=grid: 시안 — 쪽마다 같은 두 단, 문제 사이를 고르게 벌려 쪽을 채움(원장 2026-11-18 Typst 시험지 사진 「이렇게 깔끔하게」).
     // 쪽 나누기도 이 판으로 재므로 compact 전에 붙인다.
     const gridLook = params.get("layout") === "grid";
@@ -2383,7 +2392,9 @@ new MutationObserver(scheduleScreenFit).observe($("lessonContent"), { childList:
 window.addEventListener("resize", scheduleScreenFit);
 
 $("studentName").textContent = student;
-$("courseSelect").innerHTML = '<option value="" disabled>과정 선택</option>' + COURSE_CATALOG.map((course, index) => `<option value="${course.id}">${index + 1}과정${index ? " · 검토본" : ""}</option>`).join("");
+// 워밍업이 하나도 없는 과정(시범 권을 뺀 2·3과정)은 고르기에 두지 않는다
+const COURSES_WITH_WARMUP = COURSE_CATALOG.filter((course) => course.books.some((book) => goldenBellBookById(book.id)?.lessons?.length));
+$("courseSelect").innerHTML = '<option value="" disabled>과정 선택</option>' + COURSES_WITH_WARMUP.map((course) => `<option value="${course.id}">${COURSE_CATALOG.indexOf(course) + 1}과정${COURSE_CATALOG.indexOf(course) ? " · 검토본" : ""}</option>`).join("");
 $("courseSelect").addEventListener("change", (event) => {
   if (printPreparing) return;
   const course = COURSE_CATALOG.find((item) => item.id === event.currentTarget.value);
