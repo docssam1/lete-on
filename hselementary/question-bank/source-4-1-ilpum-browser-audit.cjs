@@ -65,7 +65,7 @@ async function audit(browser, width) {
       };
     }));
   });
-  assert.deepEqual(linked.map(items => [items.length, items.filter(item => item.open).length]), [[157, 157], [215, 215], [34, 34], [15, 15], [13, 13], [43, 43]]);
+  assert.deepEqual(linked.map(items => [items.length, items.filter(item => item.open).length]), [[157, 157], [223, 223], [34, 34], [15, 15], [13, 13], [43, 43]]);
   const allTypes = linked.flat();
   assert.equal(new Set(allTypes.map(type => type.id)).size, allTypes.length);
   const expectedP23Holds = new Set(["4-1i-u2-p23-mission-3", "4-1i-u2-p23-mission-4", "4-1i-u2-p23-mission-5", "4-1i-u2-p23-mission-6"]);
