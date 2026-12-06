@@ -261,11 +261,11 @@
         book = b;
         for (const { type, unit } of listTypes(grade, term)) {
           const key = `${b}:${type.id}`; let item = matchCache.get(key);
-          if (!item) { const plain = questionPlain(type); item = { grams: bigrams(squash(plain)), nums: numbersOf(plain) }; matchCache.set(key, item); }
+          if (!item) { const plain = questionPlain(type); item = { grams: bigrams(squash(plain)), nums: numbersOf(plain), plain }; matchCache.set(key, item); }
           if (!item.grams.size) continue;
           const nums = qNums.length ? qNums.filter(n => item.nums.includes(n)).length / qNums.length : 0;
           const score = 0.65 * dice(qGrams, item.grams) + 0.35 * nums;
-          out.push({ id: type.id, book: b, score, title: `${type.sourceItemLabel ? type.sourceItemLabel + " · " : ""}${type.label || type.name}`, where: `${BOOKS[b].title} · ${unit.name}` });
+          out.push({ id: type.id, book: b, score, title: `${type.sourceItemLabel ? type.sourceItemLabel + " · " : ""}${type.label || type.name}`, where: `${BOOKS[b].title} · ${unit.name}`, text: item.plain });
         }
       }
     } finally { book = saved; }
