@@ -1,3 +1,13 @@
+# 2023 AMC 10A analogous practice completed (2026-12-06 KST)
+
+- Added one item-specific analogous practice question, hint, and worked solution for each of 25 questions in Korean, English, and Singapore Simplified Chinese. Original exam PDFs, answer keys, and official-solution files were not edited.
+- Checked all 25 concept tags against `amc-item-concept-source-inventory.csv`; the study helper and tutor matcher route every item directly to its corresponding practice item.
+- The requested Claude API returned complete authored content for Q1–7, then reported quota/billing exhaustion. Per the user's subsequent instruction to proceed directly, Q8–25 were authored by Codex; no fallback-model output was included. Checks this batch: exact source tags, 25 distinct prompts per locale, integer answer format, localized steps, focused pack/route tests, 2024 AMC 10A regression, and paper-review analysis: 17/17 passed. A few answer constructions (digit parity, grid coloring, tangency equation, and right-triangle integer distances) were explicitly enumerated/recomputed.
+- Coverage advances from 420/1,040 to 445/1,040 item-specific exercises; 595 remain. Next pack: 2023 AMC 10B, then 2023 AMC 12A/B and 2022 AIME I/II.
+- This note and pack are on the external-drive working copy pending main commit/push. No Google Drive sync or scratch cleanup performed.
+
+---
+
 # Boarding School Math continuation handoff
 
 Updated: 2026-12-06 KST (2023 AIME II item-specific practice authored in ko/en/zh-Hans, source-method aligned, independently checked; working tree still contains the previously completed local packs)
