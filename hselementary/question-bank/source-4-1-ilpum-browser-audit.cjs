@@ -56,18 +56,20 @@ async function audit(browser, width) {
           target.answer === source.answer && target.solution === source.solution);
       }));
       return { id: type.id, open: Boolean(api.generatorKey(type)), locked: type.reviewLocked, results,
-        ...(solved || extra ? { sourceLocator, answer: api.generate(type, 2, 0, 123456, 0)?.answer } : {}),
+        ...(solved || extra || type.id === "4-1i-u2-p21-mission-8" ? { sourceLocator, answer: api.generate(type, 2, 0, 123456, 0)?.answer } : {}),
         addition: Boolean(extra)
       };
     }));
   });
-  assert.deepEqual(linked.map(items => [items.length, items.filter(item => item.open).length]), [[50, 50], [34, 34], [34, 34], [15, 15], [13, 13], [43, 43]]);
+  assert.deepEqual(linked.map(items => [items.length, items.filter(item => item.open).length]), [[152, 152], [73, 73], [34, 34], [15, 15], [13, 13], [43, 43]]);
   const allTypes = linked.flat();
   assert.equal(new Set(allTypes.map(type => type.id)).size, allTypes.length);
-  assert(allTypes.every(type => type.open && !type.locked && type.results.every(Boolean)));
+  const failedTypes = allTypes.filter(type => !type.open || type.locked || !type.results.every(Boolean))
+    .map(type => ({ id: type.id, open: type.open, locked: type.locked, failedCases: type.results.map((ok, i) => ok ? null : i).filter(i => i !== null) }));
+  assert.deepEqual(failedTypes, []);
   const solvedTypes = allTypes.filter(type => type.sourceLocator && !type.addition);
   const additionalTypes = allTypes.filter(type => type.addition);
-  assert.equal(additionalTypes.length, 120);
+  assert.equal(additionalTypes.length, 127);
   assert.equal(solvedTypes.length, 22);
   const expectedPath = process.env.HSE_ILPUM_INDEPENDENT_ANSWERS;
   if (expectedPath) {
@@ -80,6 +82,19 @@ async function audit(browser, width) {
     const actual = Object.fromEntries(additionalTypes.map(type => [type.sourceLocator, type.answer]));
     assert.deepEqual(actual, JSON.parse(fs.readFileSync(extraExpectedPath, "utf8")));
   }
+  const page21MissionAnswers = Object.fromEntries(allTypes
+    .filter(type => /^4-1i-u2-p21-mission-[1-8]$/u.test(type.id))
+    .map(type => [type.id, type.answer]));
+  assert.deepEqual(page21MissionAnswers, {
+    "4-1i-u2-p21-mission-1": "예각 8개, 둔각 4개",
+    "4-1i-u2-p21-mission-2": "7개",
+    "4-1i-u2-p21-mission-3": "9개",
+    "4-1i-u2-p21-mission-4": "11개",
+    "4-1i-u2-p21-mission-5": "2개",
+    "4-1i-u2-p21-mission-6": "14개",
+    "4-1i-u2-p21-mission-7": "예각 20개, 둔각 6개",
+    "4-1i-u2-p21-mission-8": "65개"
+  });
 
   const missionFour = await page.evaluate(() => {
     const unit = window.HSE_CURRICULUM.semesters.find(item => item.id === "4-1").units.find(item => item.id === "4-1i-u6");

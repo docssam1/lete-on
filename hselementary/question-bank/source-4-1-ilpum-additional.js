@@ -100,6 +100,17 @@
     const right=rightPair?(()=>{const [a,b]=rightPair,r=13,u=degrees[a]*Math.PI/180,v=degrees[b]*Math.PI/180,p1=[cx+r*Math.cos(u),cy-r*Math.sin(u)],p2=[p1[0]+r*Math.cos(v),p1[1]-r*Math.sin(v)],p3=[cx+r*Math.cos(v),cy-r*Math.sin(v)];return `<path d="M${p1[0].toFixed(1)} ${p1[1].toFixed(1)}L${p2[0].toFixed(1)} ${p2[1].toFixed(1)}L${p3[0].toFixed(1)} ${p3[1].toFixed(1)}" fill="none" stroke="#222"/>`})():"";
     return `<div data-four-up-balanced><svg viewBox="0 0 390 195" role="img" aria-label="한 점에서 여러 방향으로 뻗은 반직선" style="display:block;width:min(100%,330px);margin:8px auto">${rays}${marks}${right}<circle cx="${cx}" cy="${cy}" r="2.5" fill="#222"/></svg></div>`;
   }
+  function ilpumU2Mission21Q5Fan() {
+    const cx=190,cy=157,len=125,labelRadius=47;
+    const degrees=[180,155,90,60,30,0];
+    const rays=degrees.map(angle=>{const rad=angle*Math.PI/180,x=cx+len*Math.cos(rad),y=cy-len*Math.sin(rad);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}"/>`;}).join("");
+    const values=["25°","65°","30°","30°","30°"];
+    const labels=values.map((value,index)=>{const mid=(degrees[index]+degrees[index+1])/2* Math.PI/180,x=cx+labelRadius*Math.cos(mid),y=cy-labelRadius*Math.sin(mid);return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="11" fill="#222">${value}</text>`;}).join("");
+    return `<div data-four-up-balanced><svg viewBox="0 0 390 195" role="img" aria-label="평각을 25도, 65도, 30도, 30도, 30도로 나눈 반직선 그림" style="display:block;width:min(100%,330px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.5">${rays}<circle cx="${cx}" cy="${cy}" r="2.5" fill="#222"/>${labels}</svg></div>`;
+  }
+  function ilpumU2Mission21Shape() {
+    return `<div data-four-up-balanced><svg viewBox="0 0 350 190" role="img" aria-label="사각형 안의 꼭짓점에서 왼쪽 변과 밑변으로 여러 선분이 뻗은 그림" style="display:block;width:min(100%,340px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.5"><path d="M35 28H280L320 150H96Z M65 88L280 28 M96 150L280 28 M192 150L280 28 M250 150L280 28"/></svg></div>`;
+  }
   function obtusePentagon() {
     return `<div data-four-up-balanced><svg viewBox="0 0 300 185" role="img" aria-label="밑변이 수평이고 윗부분이 솟은 오각형" style="display:block;width:min(100%,280px);margin:8px auto"><path d="M25 160L65 65L150 20L235 65L275 160Z" fill="white" stroke="#222" stroke-width="1.6"/></svg></div>`;
   }
@@ -968,6 +979,28 @@
     [2,20,"예제 2-4",0,"도형 안에 만들어진 예각과 둔각의 개수",
       "다음 그림에서 찾을 수 있는 크고 작은 예각과 둔각은 각각 몇 개인가요?"+ilpumU2Example24Figure(),
       "예각 16개, 둔각 13개","각이 생기는 꼭짓점과 교점을 나누어 셉니다. 바깥 왼쪽 아래·오른쪽 아래 꼭짓점, 위쪽 왼쪽 꼭짓점, 왼쪽 변과 가로선의 교점, 사선과 가로선의 교점, 안쪽 아래 꼭짓점과 오른쪽 부채꼴의 시작점, 오른쪽 위 꼭짓점과 오른쪽 변의 교점을 빠짐없이 봅니다. 각 점에서 만나는 두 반직선씩 짝지어 180°보다 작은 각을 분류하면 예각 16개, 둔각 13개입니다."],
+    [2,21,"Mission 1",19,"직각을 나눈 반직선에서 예각과 둔각의 개수",
+      "다음 그림에서 찾을 수 있는 크고 작은 예각과 둔각은 각각 몇 개인가요?"+angleFan([180,150,120,90,45,0],[],{equalParts:true,rightPair:[0,3]}),
+      "예각 8개, 둔각 4개","직각의 왼쪽 절반은 같은 세 각으로, 오른쪽 절반은 같은 두 각으로 나뉩니다. 전체 6개 반직선에서 두 개씩 고르면 15쌍입니다. 반대 방향 한 쌍은 평각이고, 직각은 두 쌍입니다. 나머지 12쌍을 크기별로 세면 예각 8개, 둔각 4개입니다."],
+    [2,21,"Mission 2",19,"세 직선과 선분이 만드는 둔각의 개수",
+      "세 직선이 만나는 점에서 한 선분을 더 그었습니다. 그림에서 찾을 수 있는 크고 작은 둔각은 모두 몇 개인가요?"+ilpumU2RayFan([0,45,90,180,210,225,270],[],{rightPair:[0,2]}),
+      "7개","세 직선은 6개의 반직선을 만들고, 더 그은 선분까지 모두 7개입니다. 두 반직선의 쌍은 21개입니다. 서로 반대인 세 쌍은 평각이고, 가로선과 세로선이 만드는 네 쌍은 직각입니다. 둔각인 방향 쌍은 (0°,210°), (0°,225°), (45°,180°), (45°,210°), (45°,270°), (90°,210°), (90°,225°)로 모두 7쌍입니다."],
+    [2,21,"Mission 3",19,"같은 크기로 나눈 평각에서 둔각의 개수",
+      "직선을 크기가 같은 8개의 각으로 나누었습니다. 찾을 수 있는 둔각은 모두 몇 개인가요?"+angleFan([180,157.5,135,112.5,90,67.5,45,22.5,0],[],{equalParts:true}),
+      "9개","한 각은 180°÷8=22.5°입니다. 두 반직선 사이가 5칸, 6칸, 7칸이면 각각 112.5°, 135°, 157.5°로 둔각입니다. 그런 쌍은 4개, 3개, 2개이므로 4+3+2=9개입니다."],
+    [2,21,"Mission 4",19,"같은 크기로 나눈 평각에서 예각의 개수",
+      "180°를 같은 크기의 6개 각으로 나누었습니다. 찾을 수 있는 크고 작은 예각은 모두 몇 개인가요?"+angleFan([180,150,120,90,60,30,0],[],{equalParts:true}),
+      "11개","한 각은 180°÷6=30°입니다. 두 반직선 사이가 1칸이면 6개, 2칸이면 5개이고 모두 90°보다 작습니다. 3칸은 직각이므로 제외합니다. 따라서 6+5=11개입니다."],
+    [2,21,"Mission 5",19,"분할된 각에서 예각과 둔각 수의 차",
+      "그림에서 찾을 수 있는 크고 작은 예각과 둔각의 수의 차는 몇 개인가요?"+ilpumU2Mission21Q5Fan(),
+      "2개","그림의 반직선 방향은 180°, 155°, 90°, 60°, 30°, 0°입니다. 두 반직선씩 짝지어 세면 예각은 7개, 둔각은 5개이고, 직각은 2개, 평각은 1개입니다. 차는 7−5=2개입니다."],
+    [2,21,"Mission 6",19,"직각을 나눈 반직선에서 예각의 개수",
+      "직각을 4개의 선분으로 나누었습니다. 그림에서 찾을 수 있는 예각은 모두 몇 개인가요?"+rightAnglePartitionFigure(["","","","","",""]),
+      "14개","직각의 두 변과 그 안의 네 반직선을 합쳐 6개 반직선이 있습니다. 두 개씩 고르는 쌍은 6×5÷2=15개입니다. 양 끝 반직선이 만드는 직각 한 쌍을 제외하면 나머지 14쌍은 모두 예각입니다."],
+    [2,21,"Mission 7",19,"도형 안에서 찾을 수 있는 예각과 둔각의 개수",
+      "다음 도형에서 찾을 수 있는 크고 작은 예각과 둔각의 개수를 각각 구하세요."+ilpumU2Mission21Shape(),
+      "예각 20개, 둔각 6개","각이 모이는 꼭짓점과 선분이 변에 닿는 점을 나누어 셉니다. 오른쪽 위 꼭짓점에는 6개 반직선이 모여 예각 13개와 둔각 2개가 있습니다. 왼쪽 변의 만나는 점에서는 예각 1개·둔각 1개, 왼쪽 아래 꼭짓점에서는 2개·1개, 밑변의 두 만나는 점에서는 각각 1개·1개입니다. 나머지 두 꼭짓점에서 예각이 각각 1개씩 생깁니다. 따라서 예각은 13+1+2+1+1+1+1=20개, 둔각은 2+1+1+1+1=6개입니다."],
+
     [2,19,"Mission 1",18,"각도기에서 두 각의 크기 읽기",
       "다음 그림에서 각 ㄴㅇㄷ과 각 ㄷㅇㄹ의 크기는 각각 몇 도인가요?"+ilpumMissionProtractor(),
       "30°, 60°","각도기의 중심 ㅇ과 각의 꼭짓점을 맞추고 기준선의 눈금을 읽습니다. ㄴ에서 ㄷ까지는 3칸이므로 30°, ㄷ에서 ㄹ까지는 6칸이므로 60°입니다."],
