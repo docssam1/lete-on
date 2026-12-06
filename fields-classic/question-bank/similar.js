@@ -1,9 +1,9 @@
-import { CURRICULUM as COURSE1_BOOKS, COURSE2_CURRICULUM, COURSE3_CURRICULUM, bookById } from "./source-data.js?v=20261129r";
-import { unitParts, partProblems } from "./study-map.js?v=20261130a";
+import { CURRICULUM as COURSE1_BOOKS, COURSE2_CURRICULUM, COURSE3_CURRICULUM, COURSE4_CURRICULUM, bookById } from "./source-data.js?v=20261206h";
+import { unitParts, partProblems } from "./study-map.js?v=20261206e";
 import { loadLocalAll, loggedIn, checkSession } from "./study-progress.js?v=20261117a";
 import { canRetry, lockCard, accessBanner, wireAccess } from "./fields-access.js?v=20261129c";
-import { pickOf, refOf, partPickOption } from "./study-deck.js?v=20261202c";
-import { course2Html, course3Html } from "./course2-list.js?v=20261202c";
+import { pickOf, refOf, partPickOption } from "./study-deck.js?v=20261206f";
+import { course2Html, course3Html, course4Html } from "./course2-list.js?v=20261206g";
 
 // 모르는 문제 유사문제(similar.html, 원장 2026-11-10 「문제은행은 모르는 문제 유사문제 만들기로 학생 모드에 있어야 돼」).
 // 권 · 단원을 고르면 본책 번호판(차시마다 활동 · 확인 · 연습 · 도전)이 나온다. 모르는 번호를 누르고 「유사문제 만들기」 →
@@ -22,7 +22,7 @@ const link = (page, entries) => `./${page}?${new URLSearchParams({ student, ...e
 
 // 처음 보여 줄 곳: 주소(?book=&unit=) → 이 기기에서 가장 최근에 공부한 단원 → 1권 1단원
 // 과정마다 번호판이 있는 권: 1과정 1~10권, 2과정은 본책을 옮긴 권(지금 G1 — source-data.js COURSE2_CURRICULUM)
-const booksOf = (course) => course === "3" ? COURSE3_CURRICULUM : course === "2" ? COURSE2_CURRICULUM : COURSE1_BOOKS;
+const booksOf = (course) => course === "4" ? COURSE4_CURRICULUM : course === "3" ? COURSE3_CURRICULUM : course === "2" ? COURSE2_CURRICULUM : COURSE1_BOOKS;
 const hasBoard = (course) => booksOf(course).length > 0;   // 3과정은 교재를 옮긴 권이 있을 때만 번호판
 const CURRICULUM = COURSE1_BOOKS;
 function firstPlace() {
@@ -35,7 +35,7 @@ function firstPlace() {
   if (book && book.units[Number(match[2])]) return { bookId: book.id, unit: Number(match[2]) };
   return { bookId: CURRICULUM[0].id, unit: 0 };
 }
-const COURSES = [{ id: "1", label: "1과정" }, { id: "2", label: "2과정" }, { id: "3", label: "3과정" }];
+const COURSES = [{ id: "1", label: "1과정" }, { id: "2", label: "2과정" }, { id: "3", label: "3과정" }, { id: "4", label: "4과정" }];
 const view = { ...firstPlace(), course: COURSES.some((c) => c.id === params.get("course")) ? params.get("course") : "1", picked: new Map() };   // picked: 번호 열쇠 → pick 한 줄
 const activeBook = () => booksOf(view.course).find((book) => book.id === view.bookId) || booksOf(view.course)[0];
 if (!booksOf(view.course).some((book) => book.id === view.bookId)) { view.bookId = booksOf(view.course)[0]?.id; view.unit = 0; }
@@ -144,7 +144,7 @@ $("previewBtn").addEventListener("click", () => { $("previewPanel").hidden = fal
 $("previewClose").addEventListener("click", () => { $("previewPanel").hidden = true; $("previewFrame").removeAttribute("src"); });
 
 // 과정: 1과정은 본책 번호 → 유사문제, 2과정은 권마다 그림으로 따져 보기·직접 해 보기·권별 테스트(course2-list.js), 3과정은 권별 테스트
-let course2Cache = null, course3Cache = null;
+let course2Cache = null, course3Cache = null, course4Cache = null;
 async function renderCourse() {
   const c = view.course, one = c === "1", board = hasBoard(c);   // 번호판: 교재를 옮긴 권이 있는 과정
   $("courseTabs").innerHTML = COURSES.map((x) => `<button type="button" role="radio" data-course="${x.id}" aria-checked="${x.id === c}">${x.label}</button>`).join("");
@@ -158,6 +158,7 @@ async function renderCourse() {
     : `교재 문제 번호를 누르면 같은 유형의 새 문제가 나와요(지금은 ${booksOf("3").map((b) => b.label).join("·")}). 아래 권마다 차시 공부와 권별 테스트가 있어요.`;
   if (c === "2") $("coursePanel").innerHTML = course2Cache || (course2Cache = await course2Html());
   else if (c === "3") $("coursePanel").innerHTML = course3Cache || (course3Cache = await course3Html());
+  else if (c === "4") $("coursePanel").innerHTML = course4Cache || (course4Cache = await course4Html());
 }
 function show() { renderCourse(); if (hasBoard(view.course)) { renderTabs(); renderNumbers(); renderDock(); } syncAddress(); }
 $("courseTabs").addEventListener("click", (event) => {

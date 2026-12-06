@@ -190,7 +190,7 @@ export async function bankGate() {
   if (me.type === "admin") return { ok: true, books: null, name: me.name };
   if (!(loggedIn()?.permissions || []).includes(BANK_PERMISSION)) return { ok: false, why: "bank" };
   if (!me.member) return { ok: true, books: null, name: me.name };   // GM 상태를 안 주는 옛 승인번호는 스스로 공부처럼 전부(canStudy legacy)
-  const books = (me.member.open ? me.member.books || [] : []).filter((id) => /^(book-\d\d|course-02-[ag][1-5]|course-03-[ag][1-4])$/u.test(id));
+  const books = (me.member.open ? me.member.books || [] : []).filter((id) => /^(book-\d\d|course-02-[ag][1-5]|course-03-[ag][1-4]|course-04-[ag][1-4])$/u.test(id));
   return books.length ? { ok: true, books, name: me.name } : { ok: false, why: "bank_books" };
 }
 export function lockBank(why) {

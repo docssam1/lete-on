@@ -10,12 +10,13 @@ import {
   CURRICULUM,
   COURSE2_CURRICULUM,
   COURSE3_CURRICULUM,
+  COURSE4_CURRICULUM,
   SOURCE_QUESTION_INDEX,
   TEXTBOOK_STAGES,
   questionClassificationForType,
   representativeConceptForType,
   textbookGuideForType
-} from "./source-data.js?v=20261129r";
+} from "./source-data.js?v=20261206h";
 import { defineQuestionBankAdapter } from "./question-bank-adapter.js?v=20260918a";
 
 export const FIELDS_QUESTION_BANK_ADAPTER = defineQuestionBankAdapter({
@@ -34,6 +35,7 @@ export const FIELDS_QUESTION_BANK_ADAPTER = defineQuestionBankAdapter({
     curriculum: CURRICULUM,
     course2Curriculum: COURSE2_CURRICULUM,
     course3Curriculum: COURSE3_CURRICULUM,
+    course4Curriculum: COURSE4_CURRICULUM,
     textbookStages: TEXTBOOK_STAGES
   },
   services: {
