@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const BOOKS = { ilpum: { title: "일품 선생님" }, silryeok: { title: "실력 선생님" }, simwha: { title: "심화 선생님" } };
+  const BOOKS = { ilpum: { title: "일품" }, silryeok: { title: "실력" }, simwha: { title: "심화" } };
   const SECTION_ORDER = { exploration: 0, example: 1, similar: 2, mission: 3, practice: 4 };
   const SECTION_NAME = { exploration: "개념탐구", example: "예제", similar: "유사문항", mission: "미션", practice: "확인학습" };
   let bank = null, book = "ilpum", selectedType = null, currentQuestion = null, currentSeed = 0, toastTimer, requestId = 0;
@@ -72,7 +72,7 @@
     if (selectedType) { selectedType = null; currentQuestion = null; document.body.classList.remove("lesson-open"); $("activeLesson").hidden = true; $("emptyLesson").hidden = false; $("mobileBack").hidden = true; }
     if (!bank) return;
     const grade = choiceValue("gradeFilter"), term = choiceValue("termFilter");
-    if (book === "ilpum" && (grade !== 4 || term !== 1)) { $("unitList").innerHTML = '<div class="empty-library">일품 선생님은 4학년 1학기 문항을 함께 공부해요.</div>'; return; }
+    if (book === "ilpum" && (grade !== 4 || term !== 1)) { $("unitList").innerHTML = '<div class="empty-library">일품은 4학년 1학기 문항을 함께 공부해요.</div>'; return; }
     if (!accessFor(grade, term)) { $("unitList").innerHTML = '<div class="empty-library">이 학기 문항은 아직 승인되지 않았습니다.</div>'; return; }
     const items = listTypes(grade, term), byUnit = new Map();
     for (const entry of items) { if (!byUnit.has(entry.unit.id)) byUnit.set(entry.unit.id, { unit: entry.unit, types: [] }); byUnit.get(entry.unit.id).types.push(entry.type); }
