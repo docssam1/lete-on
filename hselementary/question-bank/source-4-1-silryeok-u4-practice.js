@@ -3,8 +3,8 @@
   "use strict";
   const semester = window.HSE_CURRICULUM?.semesters.find(x => x.id === "4-1");
   const engine = window.HSE_GENERATORS;
-  const unit = semester?.units.find(x => x.book === "silryeok" && x.number === 4);
-  if (!unit || !engine || unit.subunits.some(group => group.id === `${unit.id}-practice`)) return;
+  const unit = semester?.units.find(x => x.book === "silryeok" && x.number === 2);
+  if (!unit || !engine || unit.subunits.some(group => group.types.some(x => x.id === "4-1s-u2-practice-65-original"))) return;
 
   const intersect = (a, angleA, c, angleC) => {
     const u = [Math.cos(angleA * Math.PI / 180), -Math.sin(angleA * Math.PI / 180)];
@@ -47,7 +47,7 @@
   };
   const variants = [{ left: 30, right: 25 }, { left: 25, right: 30 }, { left: 28, right: 24 }, { left: 32, right: 27 }];
   const pools = variants.map(make);
-  const id = "4-1s-u4-practice-65-original";
+  const id = "4-1s-u2-practice-65-original";
   const type = {
     id, number: 65, typeNumber: 65, book: "silryeok", sourceTier: "silryeok",
     name: "오목한 사각형에서 꼭짓점 바깥각 구하기", label: "오목한 사각형에서 꼭짓점 바깥각 구하기",
@@ -61,7 +61,7 @@
     sameForAllDifficulties: true, automaticGrading: true, answerVisualRequired: false,
     answerVisualStatus: "not-required", independentAnswerVerified: true
   };
-  unit.subunits.push({ id: `${unit.id}-practice`, number: unit.subunits.length + 1, name: "확인학습", types: [type] });
+  { const group = unit.subunits.find(x => x.name === "확인학습"); if (group) group.types.push(type); else unit.subunits.push({ id: `${unit.id}-practice`, number: unit.subunits.length + 1, name: "확인학습", types: [type] }); }
   const oldKey = engine.generatorKey.bind(engine), oldGenerate = engine.generate.bind(engine);
   engine.generatorKey = candidate => candidate?.id === id ? type.generatorKey : oldKey(candidate);
   engine.generate = (candidate, ...args) => {

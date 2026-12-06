@@ -3,9 +3,9 @@
   "use strict";
   const semester = window.HSE_CURRICULUM?.semesters.find(x => x.id === "4-1");
   const engine = window.HSE_GENERATORS;
-  const unit = semester?.units.find(x => x.book === "silryeok" && x.number === 4);
+  const unit = semester?.units.find(x => x.book === "silryeok" && x.number === 2);
   const group = unit?.subunits.find(x => x.name === "확인학습");
-  if (!group || !engine || group.types.some(x => x.id === "4-1s-u4-practice-67-original")) return;
+  if (!group || !engine || group.types.some(x => x.id === "4-1s-u2-practice-67-original")) return;
 
   const make = known => {
     const answer = 360 - known;
@@ -40,7 +40,7 @@
   };
   const variants = [90, 75, 105, 120];
   const pools = variants.map(make);
-  const id = "4-1s-u4-practice-67-original";
+  const id = "4-1s-u2-practice-67-original";
   const type = {
     id, number: 67, typeNumber: 67, book: "silryeok", sourceTier: "silryeok",
     name: "다각형의 네 외각의 합 구하기", label: "다각형의 네 외각의 합 구하기",
