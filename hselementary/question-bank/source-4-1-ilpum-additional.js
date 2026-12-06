@@ -81,7 +81,7 @@
     const cx=170,cy=146,r=112;
     const ticks=Array.from({length:19},(_,i)=>{const a=i*10*Math.PI/180,x1=cx+r*Math.cos(a),y1=cy-r*Math.sin(a),x2=cx+(r-(i%3===0?12:6))*Math.cos(a),y2=cy-(r-(i%3===0?12:6))*Math.sin(a);return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="#222" stroke-width=".8"/>`}).join("");
     const labels=[0,30,60,90,120,150,180].map(d=>{const a=d*Math.PI/180,x=cx+(r-23)*Math.cos(a),y=cy-(r-23)*Math.sin(a);return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="9" fill="#222" stroke="none">${d}</text>`}).join("");
-    const rays=[[180,"ㄱ"],[160,"ㄴ"],[130,"ㄷ"],[70,"ㄹ"]].map(([d,label])=>{const a=Number(d)*Math.PI/180,x=cx+85*Math.cos(a),y=cy-85*Math.sin(a),tx=cx+98*Math.cos(a),ty=cy-98*Math.sin(a);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="11" fill="#222" stroke="none">${label}</text>`}).join("");
+    const rays=[[180,"ㄱ"],[160,"ㄴ"],[130,"ㄷ"],[70,"ㄹ"]].map(([d,label])=>{const a=Number(d)*Math.PI/180,x=cx+85*Math.cos(a),y=cy-85*Math.sin(a),out=d===180?r+12:98,tx=cx+out*Math.cos(a),ty=cy-out*Math.sin(a);return `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#222"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="11" fill="#222" stroke="none">${label}</text>`}).join("");
     return `<div data-four-up-balanced><svg viewBox="0 0 340 170" role="img" aria-label="각도기 위에서 각 ㄴㅇㄷ과 ㄷㅇㄹ을 읽는 그림" style="display:block;width:min(100%,330px);margin:8px auto"><path d="M${cx-r} ${cy}A${r} ${r} 0 0 1 ${cx+r} ${cy}M${cx-r} ${cy}H${cx+r}" fill="none" stroke="#555" stroke-width=".9"/>${ticks}${labels}${rays}<circle cx="${cx}" cy="${cy}" r="2.4" fill="#222"/><text x="${cx}" y="${cy+15}" text-anchor="middle" font-size="10" fill="#222" stroke="none">ㅇ</text></svg></div>`;
   }
   function ilpumMissionCopyAngle(answer=false) {
@@ -350,7 +350,7 @@
     const hourAngle=30*h+m/2;
     let given;
     if (showNumbers) {
-      const [x,y]=location(referenceHour*30,39);
+      const [x,y]=location(referenceHour*30,29);
       given=hand(hourAngle,30,2)+`<path d="M66 62L${x} ${y}" stroke="#777" stroke-dasharray="2 2"/>`;
     } else {
       const minuteAngle=6*m;

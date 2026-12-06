@@ -1558,8 +1558,9 @@
   const source41AngleSixClockSvg = ({ hour = 0, minute = 0, rotation = 0, numerals = true, showHour = true, showMinute = true, angleLabel = null, labelDirection = "hour-to-minute", state = "time" }) => {
     const data = source41AngleSixTimeData(hour, minute);
     const center = [110, 110];
-    const hourTip = source41AngleSixPoint(data.hourAngle, 48, rotation, center);
-    const minuteTip = source41AngleSixPoint(data.minuteAngle, 72, rotation, center);
+    const hourLength = numerals ? 40 : 48, minuteLength = numerals ? 56 : 72; /* 숫자 있는 시계는 숫자(반지름 66) 안쪽에서 바늘이 멈춘다 */
+    const hourTip = source41AngleSixPoint(data.hourAngle, hourLength, rotation, center);
+    const minuteTip = source41AngleSixPoint(data.minuteAngle, minuteLength, rotation, center);
     const ticks = Array.from({ length: 60 }, (_, index) => {
       const major = index % 5 === 0;
       const outer = source41AngleSixPoint(index * 6, 87, 0, center);
@@ -1579,7 +1580,7 @@
     const endPoint = source41AngleSixPoint(arcEnd, arcRadius, rotation, center);
     const labelPoint = source41AngleSixPoint(arcStart + directed / 2, 43, rotation, center);
     const angleMarkup = angleLabel === null ? "" : `<path class="source41-clock-angle" data-angle-direction="${labelDirection}" data-angle-value="${directed}" d="M${startPoint[0].toFixed(1)},${startPoint[1].toFixed(1)} A${arcRadius},${arcRadius} 0 ${directed > 180 ? 1 : 0} 1 ${endPoint[0].toFixed(1)},${endPoint[1].toFixed(1)}"/><text class="source41-clock-angle-label" data-angle-label="${angleLabel}" x="${labelPoint[0].toFixed(1)}" y="${labelPoint[1].toFixed(1)}">${angleLabel}°</text>`;
-    const hands = `${showHour ? `<line class="hour-hand" data-hand="hour" data-clock-angle="${data.hourAngle}" data-hand-length="48" x1="${center[0]}" y1="${center[1]}" x2="${hourTip[0].toFixed(1)}" y2="${hourTip[1].toFixed(1)}"/>` : ""}${showMinute ? `<line class="minute-hand" data-hand="minute" data-clock-angle="${data.minuteAngle}" data-hand-length="72" x1="${center[0]}" y1="${center[1]}" x2="${minuteTip[0].toFixed(1)}" y2="${minuteTip[1].toFixed(1)}"/>` : ""}`;
+    const hands = `${showHour ? `<line class="hour-hand" data-hand="hour" data-clock-angle="${data.hourAngle}" data-hand-length="${hourLength}" x1="${center[0]}" y1="${center[1]}" x2="${hourTip[0].toFixed(1)}" y2="${hourTip[1].toFixed(1)}"/>` : ""}${showMinute ? `<line class="minute-hand" data-hand="minute" data-clock-angle="${data.minuteAngle}" data-hand-length="${minuteLength}" x1="${center[0]}" y1="${center[1]}" x2="${minuteTip[0].toFixed(1)}" y2="${minuteTip[1].toFixed(1)}"/>` : ""}`;
     return `<svg class="geometry-diagram source41-clock${numerals ? " is-numbered" : " is-numberless"}" viewBox="0 0 220 220" data-clock-state="${state}" data-hour="${data.hour}" data-minute="${minute}" data-hour-angle="${data.hourAngle}" data-minute-angle="${data.minuteAngle}" data-small-angle="${data.smallAngle}" data-directed-angle="${data.directedAngle}" data-clock-rotation="${rotation}" data-numerals="${numerals}" aria-label="${numerals ? "숫자와 눈금이 있는" : "숫자와 12의 위치를 알 수 없는"} 시계"><circle class="source41-clock-face" cx="110" cy="110" r="90"/>${ticks}${numbers}${angleMarkup}${hands}<circle class="source41-clock-center" cx="110" cy="110" r="4"/></svg>`;
   };
   const source41AngleSixClockGrid = items => `<div class="source41-clock-grid">${items.map((item, index) => `<figure data-clock-item="${index + 1}">${source41AngleSixClockSvg(item)}<figcaption>${item.caption || source41AngleSixFormatTime(item.hour, item.minute)}</figcaption></figure>`).join("")}</div>`;
@@ -5413,7 +5414,7 @@
     const height = panelHeight * Math.ceil(panels.length / columns);
     const intrinsicWidth = Math.min(width, 640);
     const markup = panels.map((panel, index) => (vertex ? source41PlaneVertexPanel : source41PlaneCellPanel)({ ...panel, rows, cols, panelWidth, x: index % columns * panelWidth, y: Math.floor(index / columns) * panelHeight })).join("");
-    return `<svg class="geometry-diagram source41-plane-transform" viewBox="0 0 ${width} ${height}" style="width:min(${intrinsicWidth}px,100%)" role="img" aria-label="${ariaLabel}" data-source41-plane-kind="${kind}" data-panel-count="${panels.length}" data-rows="${rows}" data-cols="${cols}">${markup}</svg>`;
+    return `<svg class="geometry-diagram source41-plane-transform" viewBox="0 0 ${width} ${height}" style="width:min(${intrinsicWidth}px,100%)" role="img" aria-label="${ariaLabel}" data-source41-plane-kind="${kind}" data-panel-count="${panels.length}" data-rows="${rows}" data-cols="${cols}">${kind === "symmetry-closure" ? markup.replaceAll("is-dark", "is-mid") : markup}</svg>`; /* 색칠한 칸을 짙은 남색 대신 연한 파랑으로(잉크·F 규칙) */
   };
   const source41PlaneChoiceSvg = ({ choices, size, kind, vertex = false, ariaLabel }) => source41PlaneSvg({ panels: choices.map((choice, index) => ({ ...(vertex ? { vertices: choice } : { cells: choice }), title: source41TransformLabels[index] })), size, kind, columns: 4, vertex, ariaLabel });
   const source41PlaneEightSectorSvg = ({ starLabel, title, kind }) => {
