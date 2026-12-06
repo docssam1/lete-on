@@ -112,8 +112,18 @@
         <button class="choice-button" type="button" data-note-filter="done" aria-pressed="false">맞힌 문제</button>
       </div>
       <div class="note-list" id="noteList" aria-live="polite"></div>
-      <p class="note-foot">틀린 문제는 자동으로 담겨요. 이 기기의 브라우저에만 저장됩니다.</p>
+      <div class="note-print-row">
+        <label><input type="checkbox" id="npOriginal" checked> 틀린 문제</label>
+        <label><input type="checkbox" id="npSimilar" checked> 유사문제</label>
+        <label><input type="checkbox" id="npAnswers" checked> 정답 쪽</label>
+        <button class="primary-button" id="notePrintOpen" type="button">인쇄 미리보기</button>
+      </div>
+      <p class="note-foot">A4 한 장에 6문제. 점선을 따라 잘라 공책에 붙여 쓰세요. 이 기기의 브라우저에만 저장됩니다.</p>
     </div>
+  </section>
+  <section class="note-print" id="notePrint" role="dialog" aria-modal="true" aria-label="오답노트 인쇄 미리보기" hidden>
+    <header class="note-print-head"><b>오답노트 인쇄</b><span id="notePrintInfo"></span><button class="primary-button" id="notePrintRun" type="button">인쇄</button><button class="text-button" id="notePrintClose" type="button">닫기</button></header>
+    <iframe id="notePrintFrame" title="오답노트 인쇄 면"></iframe>
   </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

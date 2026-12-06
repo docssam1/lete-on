@@ -4,7 +4,7 @@
   const SECTION_ORDER = { exploration: 0, example: 1, similar: 2, mission: 3, practice: 4 };
   const SECTION_NAME = { exploration: "개념탐구", example: "예제", similar: "유사문항", mission: "미션", practice: "확인학습" };
   let bank = null, book = "ilpum", selectedType = null, currentQuestion = null, currentSeed = 0, toastTimer, requestId = 0;
-  let bankLoadPromise = null;
+  let bankLoadPromise = null, bankStyles = [], bankBase = "";
   const seedFrom = text => { let value = 2166136261; for (const char of text) value = Math.imul(value ^ char.charCodeAt(0), 16777619); return value >>> 0; };
   const normalized = value => String(value ?? "").replace(/<\/?[a-z][\w:-]*(?:\s[^<>]*?)?\s*\/?>/giu, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
   const announce = message => { const toast = $("toast"); toast.textContent = message; toast.classList.add("is-visible"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2600); };
@@ -98,7 +98,7 @@
     currentPractice = practice; currentPoolIndex = practice ? poolIndex : null;
     $("similarButton").hidden = type.id !== "4-1i-u1-p6-exploration-2" && question.verifiedVariantCount === 1;
     $("returnOriginal").hidden = !practice;
-    $("answerInputWrap").hidden = false;   // 교재 문제도 답을 써 보고 확인한다(틀리면 오답노트에 담긴다)
+    $("answerInputWrap").hidden = !practice;
     $("answerInput").value = "";
     $("answerFeedback").textContent = "";
     $("startLesson").hidden = false;
@@ -241,6 +241,8 @@
       if (!response.ok) throw new Error("문제은행 파일을 읽지 못했습니다.");
       const html = await response.text();
       const doc = new DOMParser().parseFromString(html, "text/html");
+      bankBase = new URL("./", bankIndexUrl).href;
+      bankStyles = [...doc.querySelectorAll('link[rel="stylesheet"][href]')].map(link => new URL(link.getAttribute("href"), bankIndexUrl).href);
       const sources = [...doc.querySelectorAll("script[src]")].map(script => script.getAttribute("src"))
         .filter(src => src && !new URL(src, bankIndexUrl).pathname.endsWith("/app.js"));
       /* 파일은 한꺼번에 내려받고(async=false) 실행 순서만 문제은행과 같게 지킨다 */
@@ -307,7 +309,7 @@
     const enteredRelations = entered.match(/[><=]/g)?.join("") || "";
     const relationAnswer = expectedRelations.length >= 2 && /^[><=,()\d]+$/u.test(answer) && enteredRelations === expectedRelations;
     const correct = entered && (entered === answer || entered === numeric?.[1] || relationAnswer);
-    $("answerFeedback").textContent = !entered ? "답을 먼저 써 보세요." : correct ? "맞았어요! 풀이도 확인해 보세요." : numeric ? "다시 계산해 보세요." : "표현이 다를 수 있어요. 풀이의 답과 비교해 보고, 틀렸으면 ☆ 노트에 담아 두세요.";
+    $("answerFeedback").textContent = !entered ? "답을 먼저 써 보세요." : correct ? "맞았어요! 풀이도 확인해 보세요." : numeric ? "다시 계산해 보세요." : "표현이 다를 수 있어요. 풀이의 답과 비교해 보세요.";
     $("answerFeedback").classList.toggle("is-correct", Boolean(correct));
     if (!entered) return;
     if (correct) { if (noteSolved()) $("answerFeedback").textContent = "맞았어요! 오답노트에서 맞힌 문제로 옮겼어요."; }
@@ -399,7 +401,7 @@
       const where = `${BOOKS[item.book]?.title || ""} ${item.grade}-${item.term} · ${item.unit || ""} · ${item.label || ""}${item.practice ? " · 유사문제" : ""}`;
       const meta = `${noteDate(item.solvedAt || item.addedAt)}${item.myAnswer && !item.solvedAt ? ` · 내 답 ${item.myAnswer}` : ""}`;
       return `<article class="note-row"><button class="note-row-main" type="button" data-note-go="${i}"><span class="note-row-top"><b>${escapeText(where)}</b>${tag}</span><strong>${richText(item.name || "")}</strong><span class="note-row-text">${richText(item.text || "")}</span><small>${escapeText(meta)}</small></button><button class="note-row-del" type="button" data-note-del="${i}" aria-label="오답노트에서 빼기">×</button></article>`;
-    }).join("") : `<div class="note-empty"><b>${noteFilter === "done" ? "아직 다시 풀어 맞힌 문제가 없어요." : list.length ? "다시 풀 문제를 모두 맞혔어요!" : "아직 담긴 문제가 없어요."}</b><span>${noteFilter === "done" ? "노트의 문제를 다시 풀어 맞히면 여기로 옮겨져요." : "답을 틀리면 자동으로 담기고, 문제 위의 ☆ 노트를 눌러 직접 담을 수도 있어요."}</span></div>`;
+    }).join("") : `<div class="note-empty"><b>${noteFilter === "done" ? "아직 다시 풀어 맞힌 문제가 없어요." : list.length ? "다시 풀 문제를 모두 맞혔어요!" : "아직 담긴 문제가 없어요."}</b><span>${noteFilter === "done" ? "노트의 문제를 다시 풀어 맞히면 여기로 옮겨져요." : "문제 위의 ☆ 노트를 눌러 담으세요. 유사문제에서 답을 틀려도 담겨요."}</span></div>`;
   }
   function openNoteSheet() { $("noteSheet").hidden = false; renderNoteList(); $("noteClose").focus(); }
   function closeNoteSheet() { $("noteSheet").hidden = true; }
@@ -433,6 +435,108 @@
   });
   document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("noteSheet").hidden) closeNoteSheet(); });
   window.addEventListener("storage", event => { if (event.key === NOTE_KEY) syncNoteUi(); });
+
+  /* ---------- 오답노트 인쇄: A4 한 장에 2단 × 3줄 = 6칸, 칸마다 자르는 점선. 잘라서 공책에 붙여 쓴다 ----------
+     인쇄 면은 문제은행 스타일을 그대로 건 iframe 안에 그린다(그림·분수가 문제은행 인쇄와 같은 모양). 글꼴은 명조. */
+  const signatureOf = q => `${normalized(q.prompt)}|${normalized(q.answer)}`;
+  function typeForNote(item) { const saved = book; try { book = item.book; return listTypes(item.grade, item.term).find(entry => entry.type.id === item.typeId)?.type || null; } finally { book = saved; } }
+  function questionForNote(item, type) {
+    if (!item.practice) return generate(type, item.seed);
+    if (item.snap) return { ...item.snap };
+    return bank.generators.generate(type, 1, 0, item.seed, item.index ?? 0);
+  }
+  function similarForNote(item, type, base) {
+    const count = Number(base.verifiedVariantCount || type.verifiedVariantCount || 1); if (count <= 1) return null;
+    for (let offset = 1; offset <= Math.min(count, 16); offset++) {
+      const index = ((item.practice ? item.index ?? 0 : 0) + offset) % count;
+      const q = bank.generators.generate(type, 1, 0, seedFrom(`${type.id}:print:${offset}`), index);
+      if (q && signatureOf(q) !== signatureOf(base)) return q;
+    }
+    return null;
+  }
+  function notePrintCells(items, withOriginal, withSimilar) {
+    const cells = [];
+    items.forEach(item => {
+      const type = typeForNote(item); if (!type) return;
+      const base = questionForNote(item, type); if (!base) return;
+      const where = `${BOOKS[item.book]?.title || ""} ${item.grade}-${item.term} · ${item.unit || ""} · ${item.label || ""}`;
+      if (withOriginal) cells.push({ where: where + (item.practice ? " · 유사문제" : ""), q: base });
+      if (withSimilar) { const similar = similarForNote(item, type, base); if (similar) cells.push({ where: `${where} · 유사문제`, q: similar }); }
+    });
+    return cells;
+  }
+  const NOTE_PRINT_CSS = `
+    @page { size: A4 portrait; margin: 8mm; }
+    html, body { margin: 0 !important; padding: 0 !important; min-width: 0 !important; background: #fff !important; color: #111 !important; }
+    body.np, body.np .question-prompt { font-family: "Noto Serif KR", "Batang", "AppleMyungjo", "Nanum Myeongjo", serif !important; font-size: 10.5pt; line-height: 1.6; color: #111; }
+    body.np svg text { font-family: "Noto Serif KR", "Batang", "AppleMyungjo", "Nanum Myeongjo", serif !important; }
+    body.np * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .np-page { box-sizing: border-box; width: 194mm; height: 280mm; margin: 0 auto; overflow: hidden; display: flex; flex-direction: column; break-after: page; page-break-after: always; }
+    .np-page:last-child { break-after: auto; page-break-after: auto; }
+    .np-cut { flex: none; height: 5mm; font-size: 7.5pt; line-height: 5mm; color: #555; }
+    .np-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, minmax(0, 1fr)); border-top: 1px dashed #555; border-left: 1px dashed #555; }
+    .np-cell { box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 3.5mm 4.5mm 3mm; border-right: 1px dashed #555; border-bottom: 1px dashed #555; overflow: hidden; }
+    .np-meta { flex: none; display: flex; align-items: baseline; gap: 2mm; margin-bottom: 1.5mm; font-size: 7.5pt; color: #444; }
+    .np-meta b { flex: none; min-width: 5mm; font-size: 10pt; color: #111; }
+    .np-meta span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .np-body { flex: 1; min-height: 0; overflow: hidden; }
+    .np-cell .question-item, .np-answer .question-item { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; min-height: 0 !important; background: none !important; box-shadow: none !important; }
+    .np-cell .question-prompt, .np-answer .question-prompt { margin: 0 !important; padding: 0 !important; font-weight: 400 !important; word-break: keep-all; overflow-wrap: anywhere; }
+    .np-cell .question-prompt > :first-child { margin-top: 0 !important; }
+    .np-cell svg { max-width: 100% !important; height: auto; max-height: 46mm; }
+    .np-cell table { max-width: 100%; }
+    .np-answers { height: auto; overflow: visible; display: block; }
+    .np-answers h1 { margin: 0 0 3mm; padding-bottom: 2mm; border-bottom: 1px solid #111; font-size: 13pt; }
+    .np-answer-list { columns: 2; column-gap: 8mm; }
+    .np-answer { break-inside: avoid; page-break-inside: avoid; display: flex; gap: 2mm; align-items: baseline; padding: 1.2mm 0; border-bottom: 1px solid #ddd; font-size: 10pt; }
+    .np-answer b { flex: none; min-width: 6mm; }
+    .np-answer > div { min-width: 0; }
+    .np-answer svg { display: block; max-width: 100% !important; height: auto; max-height: 34mm; margin-top: 1mm; }
+    @media screen {
+      html { background: #8d8d8d !important; zoom: var(--np-zoom, 1); }
+      body.np { padding: 10px 0 !important; background: transparent !important; }
+      .np-page { width: 210mm; height: 297mm; padding: 8mm; margin: 0 auto 10px; background: #fff; box-shadow: 0 2px 12px rgba(0, 0, 0, .3); }
+      .np-answers { height: auto; min-height: 60mm; }
+    }`;
+  function notePrintMarkup(cells, withAnswers) {
+    const pages = []; for (let i = 0; i < cells.length; i += 6) pages.push(cells.slice(i, i + 6));
+    const cellHtml = (cell, number) => cell ? `<article class="np-cell"><header class="np-meta"><b>${number}</b><span>${escapeText(cell.where)}</span></header><div class="np-body"><div class="np-fit"><div class="question-item"><div class="question-prompt">${render(cell.q.prompt || "")}</div></div></div></div></article>` : '<article class="np-cell"></article>';
+    const grid = pages.map((page, p) => `<section class="np-page"><div class="np-cut">✂ 점선을 따라 잘라 공책에 붙이고, 아래에 다시 풀어 보세요.</div><div class="np-grid">${Array.from({ length: 6 }, (_, k) => cellHtml(page[k], p * 6 + k + 1)).join("")}</div></section>`).join("");
+    const answers = withAnswers ? `<section class="np-page np-answers"><h1>정답</h1><div class="np-answer-list">${cells.map((cell, i) => `<div class="np-answer"><b>${i + 1}</b><div>${richText(normalized(cell.q.answer))}${cell.q.answerVisual ? `<div class="question-item"><div class="question-prompt">${render(cell.q.answerVisual)}</div></div>` : ""}</div></div>`).join("")}</div></section>` : "";
+    const links = bankStyles.map(href => `<link rel="stylesheet" href="${escapeText(href)}">`).join("");
+    return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><base href="${escapeText(bankBase)}"><title>오답노트</title>${links}<style>${NOTE_PRINT_CSS}</style></head><body class="np">${grid}${answers}</body></html>`.replace(/<script[\s\S]*?<\/script>/giu, "");
+  }
+  function fitNotePrint(frame) {
+    const doc = frame.contentDocument; if (!doc) return;
+    doc.querySelectorAll(".np-body").forEach(body => {
+      const inner = body.querySelector(".np-fit"); if (!inner) return;
+      let zoom = 1;
+      for (let turn = 0; turn < 8; turn++) {
+        const need = inner.getBoundingClientRect().height, room = body.getBoundingClientRect().height;
+        if (need <= room + 0.5 || zoom <= 0.5) break;
+        zoom = Math.max(0.5, zoom * Math.max(0.8, room / need) * 0.98); inner.style.zoom = String(zoom);
+      }
+    });
+    const px = doc.querySelector(".np-page")?.getBoundingClientRect().width || 794, current = Number(doc.documentElement.style.getPropertyValue("--np-zoom")) || 1;
+    doc.documentElement.style.setProperty("--np-zoom", String(Math.min(1, (frame.clientWidth - 24) / (px / current))));
+  }
+  async function openNotePrint() {
+    const items = noteShown.slice(); if (!items.length) return announce("인쇄할 문제가 없어요.");
+    const withOriginal = $("npOriginal").checked, withSimilar = $("npSimilar").checked;
+    if (!withOriginal && !withSimilar) return announce("틀린 문제나 유사문제 중 하나는 골라 주세요.");
+    try { await loadBank(); } catch { return announce("문제은행을 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요."); }
+    const cells = notePrintCells(items, withOriginal, withSimilar);
+    if (!cells.length) return announce(withOriginal ? "지금 열 수 있는 문제가 없어요." : "담긴 문제에 인쇄할 유사문제가 없어요.");
+    const frame = $("notePrintFrame"), run = $("notePrintRun");
+    $("notePrintInfo").textContent = `${cells.length}문제 · 6칸씩 ${Math.ceil(cells.length / 6)}쪽${$("npAnswers").checked ? " + 정답" : ""} · 준비 중…`;
+    run.disabled = true; $("notePrint").hidden = false;
+    frame.onload = () => { fitNotePrint(frame); run.disabled = false; $("notePrintInfo").textContent = $("notePrintInfo").textContent.replace(" · 준비 중…", ""); };
+    frame.srcdoc = notePrintMarkup(cells, $("npAnswers").checked);
+  }
+  $("notePrintOpen").addEventListener("click", openNotePrint);
+  $("notePrintClose").addEventListener("click", () => { $("notePrint").hidden = true; $("notePrintFrame").srcdoc = ""; });
+  $("notePrintRun").addEventListener("click", () => { const view = $("notePrintFrame").contentWindow; if (!view) return; view.focus(); view.print(); });
+  window.addEventListener("resize", () => { if (!$("notePrint").hidden) fitNotePrint($("notePrintFrame")); });
   window.AdvisorApp = { find: findByText, open: openFromSearch };
   syncNoteUi();
   checkApi(); loadBank();
