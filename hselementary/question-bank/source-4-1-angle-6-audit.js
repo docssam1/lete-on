@@ -318,8 +318,8 @@ for (const variant of safeVariants) {
 }
 
 const styles = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
-check(styles.includes(".source41-clock .hour-hand{stroke:#d18b08;stroke-width:5"), "시침의 굵기 스타일이 없습니다.");
-check(styles.includes(".source41-clock .minute-hand{stroke:#1d6fb8;stroke-width:3.2"), "분침의 굵기 스타일이 없습니다.");
+check(styles.includes(".source41-clock .hour-hand{stroke:#222222;stroke-width:5"), "시침의 굵기 스타일이 없습니다.");
+check(styles.includes(".source41-clock .minute-hand{stroke:#222222;stroke-width:3.2"), "분침의 굵기 스타일이 없습니다.");
 check(styles.includes('font-family:Pretendard,"Malgun Gothic",Arial,sans-serif'), "시계 숫자와 각도 글자의 공통 글꼴이 없습니다.");
 
 if (failures.length) {
