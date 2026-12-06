@@ -51,8 +51,50 @@
     'tangent-line': ['접점에서 반지름을 그으세요. 접선과 반지름이 만든 직각을 표시하세요.', 'Draw the radius to the point of tangency and mark its right angle with the tangent line.', '连接圆心与切点，标出半径与切线的直角。'],
     'median-data': ['수를 크기순으로 놓으세요. 자료가 겹치거나 개수가 바뀌면 가운데 위치부터 다시 확인하세요.', 'Sort the values. When data sets are combined or resized, work out the middle positions again.', '先排序。合并资料或数据量改变时，重新确定中间位置。']
   };
+  // Practice basis and board-part wording (kept out of the index-aligned list above). Neither practice tier is a
+  // "same-type similar problem"; the wording says exactly what the match was made on.
+  const plural=(k,one,many)=>k===1?one:many;
+  const practiceCopy={
+    ko:{exact:'같은 개념 연습',pending:'연습 준비 중',
+      none:'이 문항에 연결할 연습문제가 아직 없어요. 풀이 단계와 힌트는 그대로 쓸 수 있어요.',
+      introConcept:'이 문항의 힌트, 풀이 단계, 연결된 개념 연습에 답할 수 있어요. 개념 연습은 겹치는 개념으로 고른 것이라 같은 유형의 문제는 아니에요. 아래에서 하나를 골라 보세요.',
+      introNone:'이 문항의 힌트와 풀이 단계에 답할 수 있어요. 연결된 연습문제는 아직 없어요. 아래에서 하나를 골라 보세요.',
+      guideConcept:{concept:'힌트에서 필요한 개념을 먼저 짚은 뒤, 연결된 개념 연습에서 그 개념을 다시 써 보세요. 같은 유형의 문제는 아니에요.',time:'시간을 재지 않고 연결된 개념 연습을 먼저 풀어 보세요. 같은 유형의 문제는 아니에요.'},
+      guideNone:{concept:'힌트에서 필요한 개념을 먼저 짚고, 풀이 단계에서 그 개념이 어디에 쓰이는지 확인하세요.',time:'시간을 재지 않고 풀이 단계를 하나씩 따라가며 직접 써 보세요.'},
+      progressScope:' · 겹치는 개념 기준, 같은 유형 아님',
+      basisExact:total=>'이 문항과 개념 '+total+'개가 모두 같은 지필드 연습이에요. 개념이 같다는 뜻이지, 같은 유형의 문제라는 뜻은 아니에요.',
+      basisAll:total=>'이 문항의 개념 '+total+'개를 모두 포함하지만 다른 개념도 함께 다루는 연습이에요. 같은 유형의 유사문제는 아니에요.',
+      basisShared:(k,total)=>'이 문항의 개념 '+total+'개 중 '+k+'개만 다루는 연습이에요. 같은 유형의 유사문제는 아니에요.',
+      part:'풀이 부분',partPrev:'이전 부분',partNext:'다음 부분'},
+    en:{exact:'Same-concept practice',pending:'Practice not ready yet',
+      none:'No practice problem is linked to this question yet. The worked steps and hints are still available.',
+      introConcept:'I can help with a hint, a worked step or concept practice linked to this question. The practice is chosen by overlapping concepts, so it is not a same-type problem. Choose one below.',
+      introNone:'I can help with a hint or a worked step for this question. No practice problem is linked to it yet. Choose one below.',
+      guideConcept:{concept:'Identify the idea in the hint, then use it again in the linked concept practice. It is not a same-type problem.',time:'Try the linked concept practice without a timer. It is not a same-type problem.'},
+      guideNone:{concept:'Identify the idea in the hint, then find where the worked steps use it.',time:'Work through the steps one at a time without a timer, writing each line yourself.'},
+      progressScope:' · by shared concept, not same type',
+      basisExact:total=>'A GFIELD exercise tagged with exactly the same '+total+' '+plural(total,'concept','concepts')+' as this question. That matches the concepts, not the problem type.',
+      basisAll:total=>'Includes all '+total+' '+plural(total,'concept','concepts')+' of this question and others besides. It is not a similar problem of the same type.',
+      basisShared:(k,total)=>'Covers '+k+' of this question’s '+total+' '+plural(total,'concept','concepts')+'. It is concept practice, not a similar problem of the same type.',
+      part:'Solution part',partPrev:'Previous part',partNext:'Next part'},
+    'zh-Hans':{exact:'同概念练习',pending:'练习暂未提供',
+      none:'本题暂时没有可链接的练习题，解题步骤和提示仍可使用。',
+      introConcept:'可以就本题查看提示、分步解答或关联的概念练习。概念练习是按重叠概念挑选的，并非同题型的题目。请从下方选择。',
+      introNone:'可以就本题查看提示或分步解答。本题暂时没有关联的练习题。请从下方选择。',
+      guideConcept:{concept:'先从提示中找出用到的概念，再在关联的概念练习中再用一次。这不是同题型的题目。',time:'先不计时，独立完成关联的概念练习。这不是同题型的题目。'},
+      guideNone:{concept:'先从提示中找出用到的概念，再看解题步骤在哪里用到它。',time:'先不计时，逐步照着解题步骤自己写出每一行。'},
+      progressScope:' · 按重叠概念，非同题型',
+      basisExact:total=>'这是与本题 '+total+' 个概念完全相同的 GFIELD 练习。概念相同，并不表示题型相同。',
+      basisAll:total=>'包含本题全部 '+total+' 个概念，同时还涉及其他概念。这不是同题型的同类题。',
+      basisShared:(k,total)=>'只覆盖本题 '+total+' 个概念中的 '+k+' 个。这是概念练习，不是同题型的同类题。',
+      part:'解题部分',partPrev:'上一部分',partNext:'下一部分'}
+  };
   const indices = ['title','close','q','all','miss','original','start','next','check','practice','askLabel','ask','fallback','my','submit','empty','yes','no','retry','hint','worked','done','wrong','blank','step','answer','nextQ','myReason','about','reset','past','own','separate','none','concept','approach','calculation','reading','time','skipped','could-not-start','cancel','list','prev','look','fig','noScene','cont','pause','desk','source','drawScene','stepOf','begin','fullStep','prior','askOpen','limit','noArt','more','answerArea','seeAbove','back','showQ'];
   let pack=null, bank=null, id='', lang='ko', n=1, missedOnly=false, step=0, tab='ask', response='', showHint=false, showWork=false, feedback='', draft='', records={};
+  // How each question's practice was matched (AMC 10/12/AIME only): number -> {status:'exact'|'shared'|'unavailable', total, covered}.
+  let practiceInfo={};
+  // Long authored steps are written in parts; boardPage is the visible part of the current step (0-based).
+  let boardPage=0, boardPages=1;
   // Continue-playback state. `animate` asks the next mount to draw the new step; `nonce` makes that mount a fresh player state.
   let playing=false, timer=0, animate=false, nonce=0, sceneShown=false, listExpanded=false;
   let originalDraft='',originalFeedback='',answerOpen=false;
@@ -67,7 +109,12 @@
   const t=k=>strings[lang][indices.indexOf(k)] || k;
   const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
   const button=(action,text)=>{const b=el('button','',text);b.type='button';b.dataset.action=action;return b;};
-  function math(node, text){if(window.GFIELDMathText)window.GFIELDMathText.append(node,text,{preserveLanguage:true});else node.textContent=text;return node;}
+  function math(node, text){
+    if(window.GFIELDMathText)window.GFIELDMathText.append(node,text,{preserveLanguage:true});else node.textContent=text;
+    // math-inline.js names every fraction in Korean; read it in the tutor's own language.
+    if(lang!=='ko')for(const f of node.querySelectorAll('.math-fraction')){const [a,b]=Array.from(f.children,c=>c.textContent);f.setAttribute('aria-label',lang==='en'?a+' over '+b:b+'分之'+a);}
+    return node;
+  }
   const labelQ=i=>lang==='ko'?i+'번':lang==='en'?'Question '+i:'第'+i+'题';
   const initialTarget=/^#(amc8|amc10|amc12|aime)-(\d{4})([A-D]|II?)?-q([1-9]|1\d|2[0-5])$/.exec(location.hash);
   let targetConsumed=false, matchedLine=-1, languageOverride=null;
@@ -79,22 +126,52 @@
   function save(){try{localStorage.setItem('gfield-reviewed-practice-v1:'+id,JSON.stringify(records));}catch{} updateProgress();}
   // Item-specific practice is real only when the dedicated AMC 8 bank supplies this exact item and it is the entry in use.
   function isDirect(no,p=pack?.paper){
-    if(!p||p.program!=='amc8'||!bank)return false;
+    if(!p||!bank)return false;
+    const authored = pack?.itemSpecific?.[no];
+    if (authored && bank[no] === authored) return true;
+    if (p.program !== 'amc8' && practiceInfo[no]?.status === 'direct' && bank[no]) return true;
+    if(p.program!=='amc8')return false;
     const entry=window.GFIELDAMC8ReviewPractice?.forPaper(p.program,p.year,p.form)?.[no];
     return Boolean(entry)&&bank[no]===entry;
   }
+  // AMC 10/12/AIME practice: which tier the match is on, and the wording that says so.
+  const practiceStatus=no=>isDirect(no)?'direct':practiceInfo[no]?.status||'';
+  const practiceUnavailable=no=>!isDirect(no)&&practiceInfo[no]?.status==='unavailable'&&!bank?.[no];
+  // What the practice for this question really is. 'direct' = a verified item-level pair (AMC 8 only); 'concept' = an
+  // exercise linked through shared concept tags (AMC 10/12/AIME); 'none' = nothing linked. All helper copy follows this,
+  // never the program name, so a direct claim is made only where a direct pair exists for that very question.
+  const practiceKind=no=>isDirect(no)?'direct':bank?.[no]?'concept':'none';
+  // Generic intro: the original wording only for a direct pair.
+  const introText=no=>({direct:()=>t('fallback'),concept:()=>practiceCopy[lang].introConcept,none:()=>practiceCopy[lang].introNone})[practiceKind(no)]();
+  // Review guidance for the marked reason; only 'concept' and 'time' mention practice, the rest are program-neutral.
+  function guideFor(reason,no=n){
+    const kind=practiceKind(no),set=kind==='direct'?null:practiceCopy[lang][kind==='concept'?'guideConcept':'guideNone'];
+    return set&&Object.hasOwn(set,reason)?set[reason]:guides[lang][reason];
+  }
+  function practiceName(no=n){
+    if(isDirect(no))return t('practice');
+    return practiceInfo[no]?.status==='exact'?practiceCopy[lang].exact:conceptCopy[lang].practice;
+  }
+  function basisText(no=n){
+    const i=practiceInfo[no],L=practiceCopy[lang];
+    if(!i)return '';
+    return i.status==='exact'?L.basisExact(i.total):i.covered===i.total?L.basisAll(i.total):L.basisShared(i.covered,i.total);
+  }
+  const pendingNote=()=>{const s=el('span','tutor-practice-pending',practiceCopy[lang].pending);s.setAttribute('role','note');s.dataset.practiceBasis='unavailable';return s;};
   function updateProgress(){
     const e=$('tutor-report-progress'), rows=evidence(), language=document.documentElement.lang;
     e.hidden=!id||!rows.size||locked();if(e.hidden){e.textContent='';return;}
     const count=[...rows.keys()].filter(no=>records[no]===true).length;
     const size=rows.size, directCount=[...rows.keys()].filter(no=>isDirect(no)).length;
     const kind=directCount===size?'direct':directCount===0?'concept':'mixed';
-    if(language.startsWith('en')) e.textContent=({direct:'Similar problems solved: ',concept:'Concept practice solved: ',mixed:'Practice solved: '})[kind]+count+' of '+size;
-    else if(language.startsWith('zh')) e.textContent=({direct:'同类题',concept:'概念练习',mixed:'练习'})[kind]+'已答对 '+count+' / '+size+' 道';
-    else e.textContent='오답·미응답의 '+({direct:'유사문제',concept:'개념 연습',mixed:'연습'})[kind]+' '+size+'개 중 '+count+'개 정답';
+    // Only an all-direct set says similar problems; concept practice states its scope; a mixed set is named neutrally.
+    const scope=kind!=='concept'?'':practiceCopy[language.startsWith('en')?'en':language.startsWith('zh')?'zh-Hans':'ko'].progressScope;
+    if(language.startsWith('en')) e.textContent=({direct:'Similar problems solved: ',concept:'Concept practice solved: ',mixed:'Practice solved: '})[kind]+count+' of '+size+scope;
+    else if(language.startsWith('zh')) e.textContent=({direct:'同类题',concept:'概念练习',mixed:'练习'})[kind]+'已答对 '+count+' / '+size+' 道'+scope;
+    else e.textContent='오답·미응답의 '+({direct:'유사문제',concept:'개념 연습',mixed:'연습'})[kind]+' '+size+'개 중 '+count+'개 정답'+scope;
   }
   // Verified scene registries are loaded per paper, on demand, from the same origin.
-  const motionBase=['motion-ink.js','motion-handwriting.js?v=20261204-28','study-process-player.js?v=20261204-2'];
+  const motionBase=['motion-ink.js','motion-handwriting.js?v=20261204-28','study-process-player.js?v=20261204-2','ink-2023-core.js?v=20261204-1','motion-authored-steps.js?v=20261205-3'];
   const amc8Files={2018:['motion-2018.js'],2019:['motion-2019.js?v=20261204-4'],2020:['motion-2020.js?v=20261204-3'],2022:['motion-2022.js'],2023:['motion-2023-first.js','motion-2023-geometry.js?v=20261204-34','motion-2023-middle.js?v=20261204-33','motion-2023-last.js?v=20261204-35','ink-2023-core.js?v=20261204-1',...[1,2,3,4,5,6,7,8].map(i=>'ink-2023-set'+i+'.js?v=20261204-1')]};
   // ANNUAL_INK_YEARS: the assembler appends each newly activated year to this single list.
   const annualInkYears=[2024,2025,2026,2022,2020,2019,2018];
@@ -114,6 +191,8 @@
   const loadAll=async files=>{for(const f of files)await loadScript(f);};
   const paperKey=p=>[p.program,p.year,p.form].join(':');
   function motionFiles(p){
+    // AIME has authored I/II solution packs but no item-specific motion scripts.
+    if(p.program==='aime')return [];
     if(p.program==='amc8'&&!p.form)return amc8Files[p.year];
     const form=String(p.form||'').toLowerCase();
     const suffix=p.year+'-'+form;
@@ -128,7 +207,10 @@
   }
   function ensureMotion(p){
     const files=motionFiles(p),key=paperKey(p);if(!files||paperLoads.has(key))return;
-    baseLoad=baseLoad||(window.GFIELDProcessPlayer?Promise.resolve():loadAll(motionBase));
+    // A page that already mounted the process player may still need the ink writer and fallback
+    // board, but do not execute the player bundle a second time.
+    const sharedFiles=window.GFIELDProcessPlayer?motionBase.filter(f=>!f.startsWith('study-process-player.js')):motionBase;
+    baseLoad=baseLoad||loadAll(sharedFiles);
     paperLoads.set(key,baseLoad.then(()=>loadAll(files)).then(()=>{paperLoads.set(key,true);if(dlg.open&&pack&&paperKey(pack.paper)===key)render();}));
   }
   function registries(p){
@@ -139,7 +221,7 @@
   // at the authored text step of that same item (stage k <-> authored step k). Only the 2023 AMC 8 scripts define cues;
   // when a cue exists its stage count must equal the authored step count. Otherwise each authored step must render non-empty markup.
   // Returns {scene, registered}; registered without scene means the pairing could not be verified.
-  function sceneFor(no,stepCount){
+  function specificSceneFor(no,stepCount){
     const none={scene:null,registered:false};
     if(!pack||paperLoads.get(paperKey(pack.paper))!==true||!window.GFIELDProcessPlayer||!window.GFIELDHandwriting)return none;
     const [reg,cues]=registries(pack.paper),render=reg?.[no];
@@ -161,10 +243,21 @@
     }
     return {scene:{render,cue},registered:true};
   }
+  function sceneFor(no,version,stage,page=0){
+    const found=specificSceneFor(no,version.steps.length);
+    // Never replace a validated per-item figure (including shared AMC 10/12 artwork).
+    if(found.scene||paperLoads.get(paperKey(pack.paper))!==true||!window.GFIELDProcessPlayer)return found;
+    if(!['amc10','amc12','aime'].includes(pack.paper.program))return found;
+    const api=window.GFIELDAuthoredStepBoard;
+    let scene=api?.create(version.steps,stage,0);
+    // A long step is written in parts of a few rows each; a later part is clamped to what the step actually has.
+    if(scene&&page>0)scene=api.create(version.steps,stage,Math.min(page,scene.pages-1))||scene;
+    return scene?{scene,registered:found.registered}:found;
+  }
   const clearMotion=()=>window.GFIELDProcessPlayer?.clear();
   // Cancels the Continue timer and (unless pausing) the drawing scene.
   function stopPlay(clear=true){clearTimeout(timer);timer=0;playing=false;if(clear)clearMotion();}
-  function resetItem(){stopPlay();animate=false;step=0;tab='ask';response='';showHint=false;showWork=false;feedback='';draft='';matchedLine=-1;originalDraft='';originalFeedback='';answerOpen=false;sourceOpen=false;folds={};promptOpen=null;}
+  function resetItem(){stopPlay();animate=false;step=0;boardPage=0;tab='ask';response='';showHint=false;showWork=false;feedback='';draft='';matchedLine=-1;originalDraft='';originalFeedback='';answerOpen=false;sourceOpen=false;folds={};promptOpen=null;}
   function disclosure(name,label){
     const d=el('details','tutor-fold'),s=el('summary','',label);
     d.dataset.fold=name;d.open=folds[name]===true;d.append(s);
@@ -172,8 +265,10 @@
   }
   function figure(scene,stage,item){
     const li=['ko','en','zh-Hans'].indexOf(lang),fig=el('figure','tutor-figure'),host=el('div','tutor-motion');
-    fig.setAttribute('aria-label',t('fig'));
-    window.GFIELDProcessPlayer.mount(host,{key:'tutor:'+id+':'+item.number+':'+stage+':'+lang+':'+nonce,lang:li,stage,render:scene.render,cue:scene.cue||undefined,drawNew:animate,label:t('fig')+' · '+labelQ(item.number),durationMs:5500});
+    const label=scene.labels?.[li]||t('fig');
+    fig.setAttribute('aria-label',label);
+    if(scene.kind)host.dataset.boardKind=scene.kind;
+    window.GFIELDProcessPlayer.mount(host,{key:'tutor:'+id+':'+item.number+':'+stage+':'+(scene.page||0)+':'+lang+':'+nonce,lang:li,stage,render:scene.render,cue:scene.cue||undefined,drawNew:animate,label:label+(scene.pages>1?' · '+practiceCopy[lang].part+' '+(scene.page+1)+'/'+scene.pages:'')+' · '+labelQ(item.number),durationMs:5500});
     // The player's own controls stay intact but sit in a closed native disclosure instead of directly under the drawing.
     host.querySelector('svg')?.setAttribute('preserveAspectRatio','xMidYMid meet');
     const controls=host.querySelector('.sb-motion-controls');
@@ -208,26 +303,45 @@
     svg.setAttribute('viewBox',/^0 0 \d+ \d+$/.test(scene.render.viewBox||'')?scene.render.viewBox:'0 0 500 300');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('role','img');svg.setAttribute('aria-label',t('fig')+' · '+labelQ(item.number));
     host.append(box);fig.append(host);return fig;
   }
-  // True while the drawn figure carries the single practice button (the toolbar then omits its own).
-  let figurePractice=false;
-  const practiceText=(no=n)=>isDirect(no)?t('practice'):conceptCopy[lang].practice;
-  // One real button in its own small top-right row above the drawing, never over the strokes.
-  function addFigurePractice(fig,twin){
-    if(!twin||tab==='practice'||!fig.querySelector('.tutor-motion svg'))return false;
-    const row=el('div','tutor-figure-action'),b=button('practice',practiceText());
-    b.className='tutor-figure-practice';row.append(b);
+  // True while the drawn figure carries the single practice button (the toolbar then omits its own); figureNote does the
+  // same for the "practice not ready" note.
+  let figurePractice=false, figureNote=false;
+  const practiceText=(no=n)=>practiceName(no);
+  // Part controls for a long authored step: previous / current of total / next. Small, in the row above the drawing.
+  function boardPager(scene){
+    const L=practiceCopy[lang],pager=el('div','tutor-board-pager');
+    pager.setAttribute('role','group');pager.setAttribute('aria-label',L.part+' '+(scene.page+1)+' / '+scene.pages);
+    const prev=button('boardPrev','‹'),next=button('boardNext','›');
+    prev.setAttribute('aria-label',L.partPrev);prev.title=L.partPrev;prev.disabled=scene.page<=0;
+    next.setAttribute('aria-label',L.partNext);next.title=L.partNext;next.disabled=scene.page>=scene.pages-1;
+    pager.append(prev,el('span','tutor-board-pager-count',(scene.page+1)+'/'+scene.pages),next);
+    return pager;
+  }
+  // One small row above the drawing, never over the strokes: part controls (long steps) on the left, and on the right
+  // either the practice button or the note that practice is not ready. Returns true when the practice button is here.
+  function addFigureActions(fig,scene,twin){
+    figurePractice=false;figureNote=false;
+    const pager=scene?.pages>1?boardPager(scene):null;
+    const practice=Boolean(twin)&&tab!=='practice',pending=!twin&&tab!=='practice'&&practiceUnavailable(n);
+    if(!fig.querySelector('.tutor-motion svg')||(!pager&&!practice&&!pending))return false;
+    const row=el('div','tutor-figure-action');
+    if(pager){row.classList.add('has-pager');row.append(pager);}
+    if(practice){
+      const b=button('practice',practiceText());b.className='tutor-figure-practice';b.dataset.practiceBasis=practiceStatus(n);row.append(b);
+    }else if(pending){row.append(pendingNote());figureNote=true;}
     fig.insertBefore(row,fig.querySelector('.tutor-motion'));
-    return true;
+    figurePractice=practice;
+    return practice;
   }
   function drawStage(item,v,visual,found,copy,twin){
-    figurePractice=false;
+    figurePractice=false;figureNote=false;
     if(!stageEl)return false;
     const key=[id,item.number,lang].join(':');
     if(srcKey!==key){srcKey=key;srcHost=el('div','tutor-source-host');srcMounted=false;}
     srcItem=item.number;
     stageEl.replaceChildren();
-    const head=el('div','tutor-stage-head'),heading=el('h3','',v?.title||copy.domains[item.domain]||labelQ(n));heading.id='tutor-topic';
-    const prompt=found?.scene?.render.prompt?.[['ko','en','zh-Hans'].indexOf(lang)];
+    const head=el('div','tutor-stage-head'),heading=el('h3','',tab==='practice'?t('practice'):(v?.title||copy.domains[item.domain]||labelQ(n)));heading.id='tutor-topic';
+    const prompt=tab==='practice'?null:found?.scene?.render.prompt?.[['ko','en','zh-Hans'].indexOf(lang)];
     head.append(heading);
     if(prompt&&compactMQ.matches){
       const pb=button('prompt',t('showQ'));
@@ -240,13 +354,13 @@
       head.append(link);
     }
     const art=el('div','tutor-art');let mounted=false;
-    if(found?.scene){
-      if(visual){const fig=figure(found.scene,visual,item);art.append(fig);mounted=true;figurePractice=addFigurePractice(fig,twin);}
+    if(found?.scene&&tab!=='practice'){
+      if(visual){const fig=figure(found.scene,visual,item);art.append(fig);mounted=true;addFigureActions(fig,found.scene,twin);}
       else{
         const base=baseFigure(found.scene,item);
-        if(base){art.append(base);figurePractice=addFigurePractice(base,twin);}
+        if(base){art.append(base);addFigureActions(base,found.scene,twin);}
         // No base drawing: the single Begin button lives in the step row beside the explanation, not here.
-        else{const empty=el('div','tutor-art-empty');empty.append(el('p','tutor-art-label',t('drawScene')+' · '+t('begin')));art.append(empty);}
+        else{const empty=el('div','tutor-art-empty');empty.append(el('p','tutor-art-label',(found.scene.labels?.[['ko','en','zh-Hans'].indexOf(lang)]||t('drawScene'))+' · '+t('begin')));art.append(empty);}
       }
     }
     const drawer=el('section','tutor-original'),toggle=button('source',t('source'));
@@ -271,6 +385,13 @@
       sourceOpen=!sourceOpen;b.setAttribute('aria-expanded',String(sourceOpen));
       const body=$('tutor-source-body');if(body)body.hidden=!sourceOpen;
       ensureSource();
+    }else if(b.dataset.action==='boardPrev'||b.dataset.action==='boardNext'){
+      // Another part of the same step: the explanation, step count and answer gate do not move.
+      if(b.disabled)return;
+      stopPlay();
+      boardPage=Math.max(0,Math.min(boardPages-1,boardPage+(b.dataset.action==='boardNext'?1:-1)));
+      animate=true;nonce++;render();
+      (stageEl.querySelector('[data-action="'+b.dataset.action+'"]:not(:disabled)')||stageEl.querySelector('.tutor-board-pager button:not(:disabled)')||stageEl).focus({preventScroll:true});
     }else if(b.dataset.action==='drawScene'){
       act('next',b);(board.querySelector('[data-action="next"]:not(:disabled)')||board).focus();
     }else if(b.dataset.action==='practice'){
@@ -312,8 +433,12 @@
     }
     return form;
   }
-  const solution=()=>pack?.items[n-1]?.versions?.[lang];
-  function stepForward(v){step=Math.min(step+1,v.steps.length);response='steps';animate=true;nonce++;}
+  function versionFor(item){
+    const v=item?.versions?.[lang];
+    return Array.isArray(v?.steps)&&v.steps.length&&v.steps.every(s=>typeof s==='string'&&s.trim())?v:null;
+  }
+  const solution=()=>versionFor(pack?.items[n-1]);
+  function stepForward(v){step=Math.min(step+1,v.steps.length);boardPage=0;response='steps';animate=true;nonce++;}
   function schedule(v){
     const ms=Math.max(1800,Math.min(14000,Array.from(v.steps[step-1]).length*(lang==='en'?45:70)));
     timer=setTimeout(tick,ms+(sceneShown&&!reducedMotion.matches?850:0));
@@ -377,7 +502,14 @@
     }
     lang = nextLang;
     pack = nextPack;
-    bank = directPractice || current?.bank || {};
+    // AMC 10/12/AIME: concept-matched practice with its match tier. AMC 8 keeps its own item-level pairs; if the matcher
+    // is not loaded the previous concept mapping stays in force.
+    const matched = directPractice ? null : window.GFIELDContestPracticeMatch?.bankFor(paper, current);
+    // Prefer a question's authored item-level pair over the generic concept match.
+    // Keep the concept-matched bank for questions that do not have their own pair.
+    const matchedBank = directPractice || matched?.bank || current?.bank || {};
+    bank = directPractice || Object.assign({}, matchedBank, current?.itemSpecific || {});
+    practiceInfo = matched?.info || {};
     const uiLang=document.documentElement.lang||'ko', ui=strings[uiLang.startsWith('en')?'en':uiLang.startsWith('zh')?'zh-Hans':'ko'][0];
     trigger.hidden=!pack||locked();trigger.textContent=ui;
     const rows=$('report-review-items-list');
@@ -422,31 +554,35 @@
   }
   function drawBoard(rows){
     board.replaceChildren();
-    const item = pack.items[n-1], v = item.versions?.[lang], twin = bank[n]?.version[lang];
+    const item = pack.items[n-1], v = versionFor(item), twin = bank[n]?.version[lang];
     const copy = conceptCopy[lang];
     const languageIndex = ['ko','en','zh-Hans'].indexOf(lang);
     const strategy = conceptHints[item.concept]?.[languageIndex] || copy.hints[item.domain] || copy.check;
     const direct = isDirect(n);
     const visual = v ? Math.min(step, v.steps.length) : 0;
-    const found = v ? sceneFor(n, v.steps.length) : null;
+    const found = v ? sceneFor(n, v, visual, boardPage) : null;
+    // The scene reports how many parts the visible step has and which one it drew (a stale page index is clamped).
+    boardPages = found?.scene?.pages || 1;
+    boardPage = found?.scene?.page || 0;
     const mounted = drawStage(item, v, visual, found, copy, twin);
-    const practiceLabel = direct ? t('practice') : copy.practice;
+    const practiceLabel = practiceName(n);
     const row=rows.get(n);
-    if(row){const proof=[t(row.reviewStatus)];if(row.reviewAnswer)proof.push(t('my')+' '+row.reviewAnswer);if(row.reviewReason&&row.reviewReason!=='none')proof.push(t('myReason')+' · '+t(row.reviewReason));board.append(el('p','tutor-observation',proof.join('  ·  ')));if(Object.hasOwn(guides[lang],row.reviewReason))board.append(el('p','tutor-guidance',guides[lang][row.reviewReason]));}
+    if(row){const proof=[t(row.reviewStatus)];if(row.reviewAnswer)proof.push(t('my')+' '+row.reviewAnswer);if(row.reviewReason&&row.reviewReason!=='none')proof.push(t('myReason')+' · '+t(row.reviewReason));board.append(el('p','tutor-observation',proof.join('  ·  ')));if(Object.hasOwn(guides[lang],row.reviewReason))board.append(el('p','tutor-guidance',guideFor(row.reviewReason)));}
     // One toolbar: step controls plus a single practice entry in the solution, or a single return control in practice.
     const stage=v&&step>0?Math.min(step,v.steps.length):0;
     if (twin && tab==='practice') {
       const moves=el('div','tutor-steps tutor-practice-bar');
       moves.append(button('askMode',t('back')));
       board.append(moves);
-    } else if (v || twin) {
+    } else if (v || twin || practiceUnavailable(n)) {
       const moves=el('div','tutor-steps');
       if(v){
         const prevB=button('prev',t('prev')),nextB=button('next',step<=0?t('begin'):t('next'));
         prevB.disabled=step<=0;nextB.disabled=step>=v.steps.length;
         moves.append(prevB,el('span','tutor-step-count',t('stepOf')+' '+stage+' / '+v.steps.length),nextB);
       }
-      if(twin&&!figurePractice){const p=button('practice',practiceLabel);p.className='tutor-practice-entry';moves.append(p);}
+      if(twin&&!figurePractice){const p=button('practice',practiceLabel);p.className='tutor-practice-entry';p.dataset.practiceBasis=practiceStatus(n);moves.append(p);}
+      else if(!twin&&!figureNote&&practiceUnavailable(n)){const note=pendingNote();note.classList.add('tutor-practice-entry');moves.append(note);}
       board.append(moves);
     }
     if (tab==='ask' || !twin) {
@@ -483,7 +619,8 @@
       options.append(button('start',t('hint')),button('idea',lang==='ko'?'핵심 설명':lang==='en'?'Key idea':'关键思路'));
       askBox.append(options);
       const talk=el('div','tutor-reply');talk.setAttribute('aria-live',playing?'off':'polite');
-      if(response==='fallback')talk.append(el('p','',v?t('fallback'):copy.fallback));
+      if(response==='fallback')talk.append(el('p','',v?introText(n):copy.fallback));
+      if(response==='noPractice')talk.append(el('p','',practiceCopy[lang].none));
       // The first hint never shows an authored step when that step is the only (final-answer) step.
       if(response==='hint'){
         const cue=found?.scene?.cue?.(1,0,languageIndex);
@@ -519,7 +656,9 @@
         moreBox.append(row);board.append(moreBox);
       }
     }else{
-      board.append(el('p','tutor-kicker',direct?t('own'):copy.tag), math(el('p','tutor-prompt'),twin.prompt));
+      board.append(el('p','tutor-kicker',direct?t('own'):practiceInfo[n]?.status==='exact'?practiceCopy[lang].exact:copy.tag));
+      if(!direct&&practiceInfo[n]){const basis=el('p','tutor-practice-basis',basisText(n));basis.dataset.practiceBasis=practiceInfo[n].status;board.append(basis);}
+      board.append(math(el('p','tutor-prompt'),twin.prompt));
       const form=el('form','tutor-answer');form.dataset.grade='';const label=el('label','',t('my'));const input=el('input');input.name='answer';input.inputMode=String(bank[n].answer).includes('/')?'text':'numeric';input.autocomplete='off';input.maxLength=20;input.value=draft;input.disabled=feedback==='yes';label.append(input);
       const grade=button('grade',t('submit'));grade.type='submit';grade.disabled=feedback==='yes';form.append(label,grade);board.append(form);
       const status=el('p','tutor-feedback',feedback?t(feedback):'');status.setAttribute('role','status');board.append(status);
@@ -557,6 +696,7 @@
     else if(action==='pick'||action==='nextQ'){n=action==='pick'?Number(b.dataset.number):numbers()[numbers().indexOf(n)+1];resetItem();}
     else if(action==='askMode')tab='ask';
     else if(action==='practice'&&bank[n])tab='practice';
+    else if(action==='practice')response='noPractice';
     else if(action==='start')response='hint';
     else if(action==='idea')response='idea';
     else if(action==='showAnswer'&&step===solution()?.steps.length)answerOpen=true;
@@ -570,8 +710,8 @@
       if(!v)response='fallback';
       else if(step<v.steps.length){stepForward(v);playing=step<v.steps.length;}
     }
-    else if(action==='prev'){step=Math.max(0,step-1);answerOpen=false;response=step?'steps':'';}
-    else if(action==='explain'&&solution()&&matchedLine>=0){step=Math.min(matchedLine+1,solution().steps.length);response='explain';animate=true;nonce++;}
+    else if(action==='prev'){step=Math.max(0,step-1);boardPage=0;answerOpen=false;response=step?'steps':'';}
+    else if(action==='explain'&&solution()&&matchedLine>=0){step=Math.min(matchedLine+1,solution().steps.length);boardPage=0;response='explain';animate=true;nonce++;}
     else if(action==='check')response='check';
     else if(action==='hint')showHint=!showHint;
     else if(action==='worked')showWork=!showWork;
@@ -592,7 +732,7 @@
     if(/다음|단계|next|step|下一步|步骤/.test(s))return 'next';
     if(/처음|시작|힌트|어디서|어디부터|모르겠|start|hint|begin|提示|开始|入手/.test(s))return 'start';
     // Match question words against this item's own steps. No model or network fallback.
-    const v=pack.items[n-1].versions?.[lang];
+    const v=solution();
     if(!v)return 'fallback';
     const normalized=s.replace(/(에서는|에서|에는|까지|인가요|이에요|예요|으로|은|는|을|를|가|이|의|에|과|와)(?=\s|[?？.,]|$)/g,' ');
     const words=(normalized.match(/\d+(?:[./]\d+)?%?|[a-z]{3,}|[가-힣]{2,}|[\u3400-\u9fff]+/g)||[])

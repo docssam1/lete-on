@@ -727,6 +727,43 @@
   } else {
     document.querySelector(".score-history").hidden = true;
   }
+  // Closing sentence of the review-list note. It must say only what exists for this paper's marked questions:
+  //   amc8                 item-level similar problems (GFIELDAMC8ReviewPractice, one entry per question)
+  //   amc10 / amc12 / aime concept practice picked by shared concepts (GFIELDContestPracticeMatch), NOT a same-type problem
+  // The text is Korean source copy; ko/en/zh-Hans display strings come from shared/boarding-content-translations.js.
+  const reviewLead = "각 문항의 원본 개념·힌트·해설을 확인하세요.";
+  const conceptScope = "연습은 문항과 겹치는 개념으로 고른 것이며, 같은 유형의 문제는 아니에요.";
+  const reviewPracticeCopy = {
+    legacy: "각 문항의 원본 개념·힌트·해설을 확인한 뒤 지필드 유사 유형으로 이어갈 수 있어요.",
+    "direct-all": "각 문항의 원본 개념·힌트·해설을 확인한 뒤 지필드 유사 유형으로 이어갈 수 있어요.",
+    "direct-some": reviewLead + " 문항별 유사문제는 준비된 일부 문항에서만 이어서 풀 수 있어요.",
+    "direct-none": reviewLead + " 이 시험지에는 문항별 유사문제가 아직 없어요.",
+    "concept-all": "각 문항의 원본 개념·힌트·해설을 확인한 뒤 문항에 연결된 개념 연습으로 이어갈 수 있어요. " + conceptScope,
+    "concept-some": "각 문항의 원본 개념·힌트·해설을 확인한 뒤 개념 연습이 연결된 문항에서 이어갈 수 있어요. " + conceptScope,
+    "concept-none": reviewLead + " 이 시험지에는 연결된 개념 연습이 아직 없어요."
+  };
+  // numbers: the marked review questions (or every question of the paper when none are marked).
+  // Returns null for programs this note does not describe (legacy SASMO/Kangaroo keep their own wording).
+  function reviewPracticeTail(program, year, form, numbers) {
+    let kind;
+    let linked;
+    if (program === "amc8") {
+      const pairs = window.GFIELDAMC8ReviewPractice && window.GFIELDAMC8ReviewPractice.forPaper("amc8", year, "");
+      kind = "direct";
+      linked = numbers.filter(function (number) { return Boolean(pairs && pairs[number]); }).length;
+    } else if (["amc10", "amc12", "aime"].includes(program)) {
+      // Same availability the question helper uses: a study pack must exist, then the matcher's linked exercise.
+      const paper = { program: program, year: year, form: form };
+      const study = window.GFIELDPaperReviewStudy ? window.GFIELDPaperReviewStudy.paperFor(paper) : null;
+      const matcher = study && window.GFIELDContestPracticeMatch ? window.GFIELDContestPracticeMatch.bankFor(paper, study) : null;
+      const bank = study ? (matcher ? matcher.bank : study.bank) || {} : {};
+      kind = "concept";
+      linked = numbers.filter(function (number) { return Boolean(bank[number]); }).length;
+    } else {
+      return null;
+    }
+    return reviewPracticeCopy[`${kind}-${linked === 0 ? "none" : linked === numbers.length ? "all" : "some"}`];
+  }
   function renderResult(result, autoGradeSummary) {
     const label = $("review-paper-label").value.trim();
     const domains = [{ id: "unclassified", title: "영역 미분류" }].concat(analyzer.domainsFor(selectedFormat().id));
@@ -1250,9 +1287,13 @@
     const responseCohortQualityNote = cohortForYear && cohortForYear.sourceStatus.includes("Source reconciliation warning")
       ? " 원본 보고서의 문항 정답률로 계산한 평균과 요약 평균이 일치하지 않아, 이 비율은 문항별 응답 참고용으로만 표시합니다."
       : "";
+    const noteNumbers = result.reviewItems.length
+      ? result.reviewItems.map(function (item) { return item.number; })
+      : Array.from({ length: (paperFormat && paperFormat.itemCount) || 25 }, function (_, index) { return index + 1; });
+    const practiceTail = reviewPracticeTail(selectedFormat().id, selectedYear, selectedForm, noteNumbers) || reviewPracticeCopy.legacy;
     $("report-review-items-note").textContent = showItemResponses
       ? `직접 표시한 오답과 미응답입니다. ${responseCohortLabel}${cohortForYear.respondentCount == null ? " (응답자 수·지역 범위 미공개)" : ` ${cohortForYear.respondentCount.toLocaleString("en-US")}명`}의 문항별 응답 비율을 참고로 보여 줍니다. ${cohortForYear.availableQuestionCount < 25 ? `공개된 문항별 비율은 25문항 중 ${cohortForYear.availableQuestionCount}문항입니다. ` : ""}${selectedYear === 2009 && cohortForYear.respondentCount === 151367 ? "MAA 보고서 Table 8은 151,367명, 같은 보고서 Table 1은 150,733명으로 서로 다르게 적습니다. 셀 추출이 불완전한 5문항은 표시하지 않습니다." : isSchoolCohort ? "특정 학교 응시집단 표본이며 전국 학년 기준이 아닙니다." : "과거 응답 자료이며 학년별 비교나 현재 기준은 아닙니다."}${responseCohortQualityNote}`
-      : `직접 표시한 오답과 미응답입니다. ${["amc8", "amc10", "amc12"].includes(selectedFormat().id) ? "이 연도·시험지의 공개 문항별 응답 통계가 없어 집단 정답률 비교는 표시하지 않습니다. " : ""}각 문항의 원본 개념·힌트·해설을 확인한 뒤 지필드 유사 유형으로 이어갈 수 있어요.`;
+      : `직접 표시한 오답과 미응답입니다. ${["amc8", "amc10", "amc12"].includes(selectedFormat().id) ? "이 연도·시험지의 공개 문항별 응답 통계가 없어 집단 정답률 비교는 표시하지 않습니다. " : ""}${practiceTail}`;
     result.reviewItems.forEach(function (item) {
       const itemReference = showItemResponses ? responseForItem(item.number, item.answer) : null;
       const row = document.createElement("li");
