@@ -20,12 +20,17 @@ const filmHref = (book, id) => (CUSTOM_FILMS[`${book}/${id}`] ? `./concept-film/
 const PROOF_TAG = "20261129b";
 const C3_PROOF_TAG = "20261129q";   // proof.js BOOKS c3 꼬리표와 같게
 const STUDY_BOOKS = new Set(["g1", "g2", "g3", "g4", "g5", "a1", "a2", "a3", "a4", "a5"]);   // source-data.js COURSE2_CURRICULUM에 본책이 있는 권
+const COURSE4 = [["g1", "G1", "삼각형의 성질과 닮음"], ["g2", "G2", "경우의 수와 확률"], ["g3", "G3", "무리수와 삼각비"], ["g4", "G4", "원과 비례"],
+  ["a1", "A1", "일차함수와 연립방정식"], ["a2", "A2", "부등식과 방정식의 활용"], ["a3", "A3", "인수분해와 포물선"], ["a4", "A4", "이차방정식과 이차함수"]].map(([id, name, title]) => ({ id, name, title }));   // 4과정(원장 2026-12-06)
+const STUDY4_BOOKS = new Set(["g1"]);   // source-data.js COURSE4_CURRICULUM에 본책(N20·N21)이 있는 권
+const testsOf = (course) => (course === 4 ? {} : course === 3 ? COURSE3_TESTS : COURSE2_TESTS);   // 4과정은 권별 테스트가 아직 없다
+const studyOf = (course) => (course === 4 ? STUDY4_BOOKS : course === 3 ? STUDY3_BOOKS : STUDY_BOOKS);
 const STUDY3_BOOKS = new Set(["g1", "g2", "g3", "g4", "a1", "a2", "a3", "a4"]);   // source-data.js COURSE3_CURRICULUM에 본책(N20)이 있는 권(원장 2026-11-29 「3과정도 만들어」)
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const testLink = (id, course = 2) => ((course === 3 ? COURSE3_TESTS : COURSE2_TESTS)[id] ? `<a class="c2-test" href="./course2-test-paper.html?${course === 3 ? "course=3&" : ""}book=${id}">권별 테스트 풀기</a>` : `<span class="c2-test is-off">권별 테스트 준비 중</span>`);
+const testLink = (id, course = 2) => (testsOf(course)[id] ? `<a class="c2-test" href="./course2-test-paper.html?${course === 3 ? "course=3&" : ""}book=${id}">권별 테스트 풀기</a>` : `<span class="c2-test is-off">권별 테스트 준비 중</span>`);
 // 시험지 파일의 meta.title(본책 제목) — 등록된 권만 읽는다
 async function testTitle(id, course = 2) {
-  const tag = (course === 3 ? COURSE3_TESTS : COURSE2_TESTS)[id];
+  const tag = testsOf(course)[id];
   if (!tag) return "";
   try { return (await import(`./course${course}-test-originals/${id}.js?v=${tag}`)).meta?.title || ""; } catch { return ""; }
 }
@@ -35,7 +40,7 @@ async function testTitle(id, course = 2) {
 const labHref = (tool) => `./${String(tool).startsWith("c3-") ? "c3" : "c2"}-lab.html?tool=${encodeURIComponent(tool)}`;
 let packBooks = null;
 async function labsGather(bookId) {
-  try { packBooks ??= (await import("./course2-concepts/packs.js?v=20261202c")).PACK_BOOKS; } catch { return ""; }
+  try { packBooks ??= (await import("./course2-concepts/packs.js?v=20261206f")).PACK_BOOKS; } catch { return ""; }
   const packs = packBooks?.[bookId] || {};
   const units = new Map();   // 단원 번호 → [주소, 이름, 꾸러미 제목]
   const seen = new Set();
@@ -55,7 +60,7 @@ async function labsGather(bookId) {
 // 개념 모아 보기(대수 권, 원장 2026-11-30 「진행」): 꾸러미 「해 보기」의 판서·연습 게임을 단원별로 모은다 — 체험 모아 보기와 같은 꾸러미에서 읽는다.
 // ["board", "book-NN/열쇠"] → board.html(판서 하나만) · ["drill", 열쇠, 이름] → drill.html(이 권의 연습 게임, &back=과정)
 async function conceptsGather(bookId, course) {
-  try { packBooks ??= (await import("./course2-concepts/packs.js?v=20261202c")).PACK_BOOKS; } catch { return ""; }
+  try { packBooks ??= (await import("./course2-concepts/packs.js?v=20261206f")).PACK_BOOKS; } catch { return ""; }
   const packs = packBooks?.[bookId] || {};
   const units = new Map();
   const seen = new Set();
@@ -65,7 +70,7 @@ async function conceptsGather(bookId, course) {
     // 그림으로 따져 보기(대수 논증, 원장 2026-12-02 「다 진행해」) — 판서 화면 + 개념 영상. 다른 권 논증을 빌린 것은 「a3/odd-squares」
     for (const pack of list) for (const [pid, ptitle] of pack.proofs || []) {
       const [pb, id] = pid.includes("/") ? pid.split("/") : [short, pid];
-      if (seen.has(`proof:${pb}/${id}`) || (bookId.startsWith("course-03-") && !pid.includes("/"))) continue;   // 3과정은 「c3a/…」처럼 책 열쇠를 적은 것만
+      if (seen.has(`proof:${pb}/${id}`) || (/^course-0[34]-/u.test(bookId) && !pid.includes("/"))) continue;   // 3과정은 「c3a/…」처럼 책 열쇠를 적은 것만
       seen.add(`proof:${pb}/${id}`);
       if (!units.has(unit)) units.set(unit, []);
       units.get(unit).push([`./proof.html?book=${pb}&id=${encodeURIComponent(id)}`, `따져 보기 · ${ptitle}`, "is-proof"], [filmHref(pb, id), "▶ 영상", "is-film"]);
@@ -88,12 +93,16 @@ async function conceptsGather(bookId, course) {
 const testCard = async (b, course, alg) => {
   const title = (await testTitle(b.id, course)) || b.title;
   // 2과정 대수 A1~A5도 본책을 옮겼다(2026-11-22) — 예전엔 3과정만 봐서 2과정 대수 카드에 차시 공부가 없고 「권별 테스트부터 열었어요」가 남아 있었다
-  const study = (course === 3 ? STUDY3_BOOKS : STUDY_BOOKS).has(b.id) ? `<a class="c2-test is-study" href="./start.html?course=${course}&book=course-0${course}-${b.id}">차시 공부</a>` : "";
-  const note = study ? "" : `<p class="c2-empty">${course === 3 ? "이 권은" : "대수 권은"} 권별 테스트부터 열었어요.</p>`;
+  const study = studyOf(course).has(b.id) ? `<a class="c2-test is-study" href="./start.html?course=${course}&book=course-0${course}-${b.id}">차시 공부</a>` : "";
+  const note = study ? "" : `<p class="c2-empty">${course >= 3 ? "이 권은" : "대수 권은"} 권별 테스트부터 열었어요.</p>`;
   const labs = await labsGather(`course-0${course}-${b.id}`);
   const concepts = alg ? await conceptsGather(`course-0${course}-${b.id}`, course) : "";
   return `<section class="c2-book"><header><span class="c2-name${alg ? " is-alg" : ""}">${b.name}</span><h2>${esc(title)}</h2>${study}${testLink(b.id, course)}</header>${note}${concepts}${labs}</section>`;
 };
+export async function course4Html() {
+  const cards = await Promise.all(COURSE4.map((b) => testCard(b, 4, b.id[0] === "a")));
+  return `<h3 class="c2-group">기하 · G</h3>${cards.slice(0, 4).join("")}<h3 class="c2-group">대수 · A</h3>${cards.slice(4).join("")}`;
+}
 export async function course3Html() {
   const cards = await Promise.all(COURSE3.map((b) => testCard(b, 3, b.id[0] === "a")));
   // 3과정에만 있는 그림 논증(course2-proofs/c3.js) — 차시 덱 안에도 들어가 있어 여기서는 복습용으로 접어 둔다

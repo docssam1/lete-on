@@ -1,9 +1,9 @@
-import { CURRICULUM as COURSE1_BOOKS, COURSE2_CURRICULUM, COURSE3_CURRICULUM } from "./source-data.js?v=20261129r";
-import { lessonsByUnit, unitParts, partProblems, loadGoldenBell } from "./study-map.js?v=20261130a";
+import { CURRICULUM as COURSE1_BOOKS, COURSE2_CURRICULUM, COURSE3_CURRICULUM, COURSE4_CURRICULUM } from "./source-data.js?v=20261206h";
+import { lessonsByUnit, unitParts, partProblems, loadGoldenBell } from "./study-map.js?v=20261206e";
 import { readRecord, weekRate, loggedIn, checkSession, loadLocalAll, loadRecords } from "./study-progress.js?v=20261117a";
 import { canStudy, isPaid, lockCard, accessBanner, wireAccess, canTeach, lockPage } from "./fields-access.js?v=20261129c";
-import { sessionLessons, sessionPrintHref } from "./study-deck.js?v=20261202c";
-import { course2ConceptSlides } from "./course2-deck.js?v=20261202c";
+import { sessionLessons, sessionPrintHref } from "./study-deck.js?v=20261206f";
+import { course2ConceptSlides } from "./course2-deck.js?v=20261206f";
 import { playIntro, bindPress } from "./study-motion.js?v=20261105a";
 
 // 시작 화면(원장 2026-10-26): 「오늘 공부할 내용은?」 — 1~10권 → 누르면 그 권의 대단원 → 누르면 옆으로 밀려 소단원(차시).
@@ -23,8 +23,8 @@ const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&
 
 // 2과정(?course=2, 원장 2026-11-16 「이 과정이 1과정에 비해 너무 조잡스러워 … 교재 인쇄도 없고 흐름도 달라」): 같은 화면·같은 차시 카드에 2과정 권만 보인다
 // 3과정(?course=3, 원장 2026-11-29 「3과정도 만들어」)도 같은 화면 — 만든 권만(source-data.js COURSE3_CURRICULUM)
-const COURSE = params.get("course") === "3" && COURSE3_CURRICULUM.length ? 3 : params.get("course") === "2" ? 2 : 1;
-const CURRICULUM = COURSE === 3 ? COURSE3_CURRICULUM : COURSE === 2 ? COURSE2_CURRICULUM : COURSE1_BOOKS;
+const COURSE = params.get("course") === "4" && COURSE4_CURRICULUM.length ? 4 : params.get("course") === "3" && COURSE3_CURRICULUM.length ? 3 : params.get("course") === "2" ? 2 : 1;
+const CURRICULUM = COURSE === 4 ? COURSE4_CURRICULUM : COURSE === 3 ? COURSE3_CURRICULUM : COURSE === 2 ? COURSE2_CURRICULUM : COURSE1_BOOKS;
 const hasBook = CURRICULUM.some((book) => book.id === params.get("book"));
 const view = {
   bookId: hasBook ? params.get("book") : CURRICULUM[0].id,
@@ -330,7 +330,7 @@ if (view.mode === "class" && !((await checkSession()) && canTeach())) {
 }
 // 과정 탭: 1과정 · 2과정 · 3과정(만든 과정만). 누르면 같은 화면을 그 과정으로 다시 연다(학생·수업용 표시는 그대로)
 {
-  const courses = [1, 2, ...(COURSE3_CURRICULUM.length ? [3] : [])];
+  const courses = [1, 2, ...(COURSE3_CURRICULUM.length ? [3] : []), ...(COURSE4_CURRICULUM.length ? [4] : [])];
   const href = (c) => { const q = new URLSearchParams({ student }); if (view.mode === "class") q.set("as", "class"); if (c > 1) q.set("course", String(c)); return `./start.html?${q}`; };
   $("courseTabs").innerHTML = courses.map((c) => `<a href="${href(c)}"${c === COURSE ? ' aria-current="page"' : ""}>${c}과정</a>`).join("");
 }

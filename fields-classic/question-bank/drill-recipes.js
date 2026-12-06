@@ -79,6 +79,24 @@ export const DRILL_RECIPES = Object.freeze({
   "course-02-a5/invariant": ["c2-invariant-ratio", "c2-pond-depth"],
   // 3과정 — 개념 꾸러미마다 「개념 확인」과 같은 유형으로 연습·실전·도전(꾸러미 「해 보기」의 ["drill", 꾸러미 id, …], 2026-11-30)
   //   답이 π·대분수·비·이름 붙은 여러 값인 유형은 숫자판으로 받을 수 없어 뺐다(그 꾸러미는 게임 없이 개념 확인만)
+  // 4과정 G1 삼각형의 성질과 닮음(원장 2026-12-06)
+  "course-04-g1/circum-angle": ["c4-circum-angle", "c4-diameter-chords"],
+  "course-04-g1/chord-cross": ["c4-chord-cross"],
+  "course-04-g1/tangent-circle": ["c4-tangent-circle"],
+  "course-04-g1/circumscribed-quad": ["c4-circumscribed-quad"],
+  "course-04-g1/incenter-angle": ["c4-incenter-angle"],
+  "course-04-g1/incircle-tangent": ["c4-incircle-tangent"],
+  "course-04-g1/incircle-radius": ["c4-incircle-radius"],
+  "course-04-g1/incenter-parallel": ["c4-incenter-parallel"],
+  "course-04-g1/circum-incenter": ["c4-circum-incenter"],
+  "course-04-g1/similar-angle": ["c3-similar-parallel", "c3-similar-common-angle"],
+  "course-04-g1/tangent-secant": ["c4-tangent-secant"],
+  "course-04-g1/projection": ["c4-projection"],
+  "course-04-g1/similar-area": ["c3-hourglass-area"],
+  "course-04-g1/trapezoid-midline": ["c4-trapezoid-midline"],
+  "course-04-g1/centroid-ratio": ["c4-centroid-ratio"],
+  "course-04-g1/centroid-coord": ["c4-centroid-coord"],
+  "course-04-g1/centroid-area": ["c4-centroid-area"],
   // 3과정 G1 합동과 닮음
   "course-03-g1/rotate-equilateral": ["c3-rotate-equilateral", "c3-rotate-square", "c3-rotate-isosceles"],
   "course-03-g1/half-turn": ["c3-midpoint-half-turn"],
