@@ -47,11 +47,13 @@
 | 권 | 번호표 | 생성기 | 꾸러미(차시) |
 |---|---|---|---|
 | G1 | `C4_G1_UNITS` 4단원(외심·내심·사영정리와 닮음·무게중심과 사다리꼴, 2·2·3·3차시) | `course4-g1-generators.js` 16유형(`c4-…`) + 3과정 G1 닮음 유형 3개 이어 씀 | 17개(10차시) `course4-concepts/g1.js`, 연습 게임 17곳(`drill-recipes.js course-04-g1/…`) |
-| G2~G4, A1~A4 | — | — | — |
+| G2 | `C4_G2_UNITS` 4단원(피타고라스의 정리와 넓이·경우의 수와 순열·파스칼 삼각형과 조합·확률과 기대값, 3·3·3·3차시) | `course4-g2-generators.js` 20유형(`c4-…`, 경우의 수·확률 답은 늘어놓아 직접 센 값) | 16개 `course4-concepts/g2.js`, 연습 게임 20곳(`course-04-g2/…`) |
+| G3~G4, A1~A4 | — | — | — |
 
 - **G1 번호표는 교재 쪽 수 + 번호마다 유형 이음**: 교재 번호 구조(단원마다 활동·확인·도전·연습 수)는 N20 PDF를 쪽별로 세어 옮겼고, 번호를 어느 유형에 잇는지는 문제 꼴을 읽고 정했다(두 원이 만나는 점 꼴은 같은 생성기가 없어 가장 가까운 「원 밖에서 만나는 각」에 이었다 — 다시 대조할 몫).
 - **원본 PDF 읽는 법**: 드라이브 `read_file_content`는 앞쪽만 오고 길면 잘린다. `download_file_content`로 PDF를 받아(결과가 파일로 저장됨) PyMuPDF(`pip install pymupdf`, `python3 -m pip`)로 쪽별 글을 뽑으면 번호(01…)가 쪽 단위로 나온다. 이 PDF에는 답안 쪽이 들어 있다 — **답은 읽지도 옮기지도 않는다.**
 - **논증**: `course2-proofs/c4g.js`(책 열쇠 `c4g`) 넷 — 두 접선의 길이(G1 1/2) · 내심에서 본 각(G1 2/1) · 직각삼각형의 사영정리(G1 3/2) · 무게중심은 중선을 2 : 1로(G1 4/2). 꾸러미에서 `["c4g/<id>", 제목]`, 그 밖에 2·3과정 논증을 「권/논증」 꼴로 빌림. 논증을 더하면 꼬리표 셋(`proof.js` BOOKS c4g · `course2-deck.js` PROOF_TAGS · `proof-film-script.js` PROOF_TAGS)을 함께 올린다.
 - **붙인 곳**: `source-data.js COURSE4_CURRICULUM`(만든 권만)·`GM_PATH`(진도표) · `fields-question-bank-adapter.js` · 문제은행 `app.js`(과정 4) · 시작 화면 과정 탭 4과정(`start.js`) · 사고력 문제은행 4과정 탭(`similar.js`·`course2-list.js course4Html`, 권별 테스트 없음) · `course2-deck.js shortBook`(`c4g1`) · `course2-pack.js packFile` · `fields-access.js`(열린 권 이름표).
 - **아직 안 한 것**: ① 서버 권 목록 36권(`FIELDS_BOOKS` · `fields-auth`·`fields-members` 재배포 — 원장 허락 후) — 그 전까지 4과정은 관리자·옛 승인번호만 전부 열리고, 둘러보기는 1권 1단원. 관리자 「GM 회원」 권 고르기에도 아직 없다. ② 권별 테스트·정답(`course-04-<권>`) ③ 독쌤 음성(덱 대사 `fcs-`·논증 영상 `fcf-c4g-…`) ④ 영상 ⑤ 나머지 일곱 권.
+- **G2 번호표의 쪽 수**: 교재(N20 PDF) 쪽별 글에서 번호를 세어 옮겼다. 경우의 수·순열 단원(2단원)과 파스칼 단원(3단원)은 확인·활동 번호가 쪽을 넘어 이어져 몇 개는 어림값이다 — 다시 대조할 몫. 교재 리뷰 문제(5절 리뷰)는 앞 과정 내용이라 번호표에 넣지 않았다. 도메인 이름은 기존 네 가지(geometry·logic·number·pattern) 중 logic을 쓴다.
 - 검사: `node fields-classic/question-bank/tools/check-course4.mjs`(생성기·번호표), 생성기는 그림 좌표로 각·길이를 다시 재어 어긋나면 던진다(`guard`).
