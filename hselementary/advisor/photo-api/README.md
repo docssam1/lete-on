@@ -10,7 +10,7 @@
 ## 필요한 것
 1. 서버에 Node 18 이상.
 2. 서버 주소에 붙일 하위 도메인(예: `advisor-api.gfieldacademy.net` → 서버 IP) 와 HTTPS. (GitHub Pages 는 https 라서 http 주소로는 부를 수 없다.)
-3. OpenAI API 키와 사용할 비전 모델 이름. **키는 사용자가 서버에서 직접 입력한다. 저장소·채팅·화면에 넣지 않는다.** OpenAI 대시보드에서 월 사용 한도도 함께 걸어 둔다.
+3. OpenAI API 키와 사용할 비전 모델 이름(글자 읽기용이라 mini 급이면 충분하다. 최신 이름은 OpenAI 대시보드의 모델 목록에서 확인한다. 추론형 모델이면 `OPENAI_REASONING_EFFORT=low` 를 env 파일에 추가해 읽기 속도를 높인다). **키는 사용자가 서버에서 직접 입력한다. 저장소·채팅·화면에 넣지 않는다.** OpenAI 대시보드에서 월 사용 한도도 함께 걸어 둔다.
 
 ## 실행(서버에서)
 ```bash

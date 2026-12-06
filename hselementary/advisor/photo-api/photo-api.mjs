@@ -65,7 +65,7 @@ http.createServer(async (req, res) => {
     const r = await fetch(`${BASE}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${KEY}` },
-      body: JSON.stringify({ model: MODEL, temperature: 0, max_tokens: 700, messages: [
+      body: JSON.stringify({ model: MODEL, max_completion_tokens: 1500, ...(env.OPENAI_REASONING_EFFORT ? { reasoning_effort: env.OPENAI_REASONING_EFFORT } : {}), messages: [
         { role: "system", content: SYSTEM },
         { role: "user", content: [{ type: "text", text: "이 사진의 문제를 글자로 옮겨 적어 줘." }, { type: "image_url", image_url: { url: image } }] }
       ] }),
