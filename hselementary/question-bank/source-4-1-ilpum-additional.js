@@ -281,6 +281,27 @@
     return `<div data-four-up-balanced><svg viewBox="0 0 ${width} 72" role="img" aria-label="일정하게 줄어드는 수 배열" style="display:block;width:min(100%,460px);margin:8px auto" fill="#222">${cells}</svg></div>`;
   }
 
+  function ilpumAngleExample31(degree=55) {
+    const cx=60, cy=95, ray=72;
+    const point=(d,r)=>{const a=d*Math.PI/180;return [cx+r*Math.cos(a),cy-r*Math.sin(a)];};
+    const fmt=p=>p.map(v=>v.toFixed(1)).join(" ");
+    const p=point(degree,ray), a=point(90,21), b=point(degree,21), c=point(degree,29), d=point(0,29);
+    const label1=point((90+degree)/2,30), label2=point(degree/2,37);
+    return `<div data-four-up-balanced><svg viewBox="0 0 150 135" role="img" aria-label="직각 안의 반직선이 수직선과 ${degree}도, 수평선과 ㉠을 이룬다" style="display:block;width:min(100%,260px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.4" stroke-linecap="round"><path d="M${cx} ${cy-72}L${fmt([cx,cy])}L${fmt(p)}M${cx} ${cy}H${cx+64}"/><path d="M${cx} ${cy-12}h12v12" stroke="#555" stroke-width=".9"/><path d="M${fmt(a)}A21 21 0 0 0 ${fmt(b)}M${fmt(c)}A29 29 0 0 0 ${fmt(d)}" stroke="#555" stroke-width=".9"/><text x="${label1[0].toFixed(1)}" y="${label1[1].toFixed(1)}" fill="#222" stroke="none" font-size="10">${degree}°</text><text x="${label2[0].toFixed(1)}" y="${label2[1].toFixed(1)}" fill="#222" stroke="none" font-size="10">㉠</text></svg></div>`;
+  }
+
+  function ilpumAngleExample34({a=53,b=52,c=35,d=40}={}) {
+    const cx=140, cy=100, r=72;
+    const point=deg=>{const t=deg*Math.PI/180;return [cx+r*Math.cos(t),cy-r*Math.sin(t)];};
+    const fmt=p=>p.map(v=>v.toFixed(1)).join(" ");
+    const arc=(from,to,rad)=>{const p=deg=>[cx+rad*Math.cos(deg*Math.PI/180),cy-rad*Math.sin(deg*Math.PI/180)];return `<path d="M${fmt(p(from))}A${rad} ${rad} 0 0 0 ${fmt(p(to))}" stroke="#555" stroke-width=".9"/>`;};
+    const leftUpper=180-a, middle=leftUpper-b, rightUpper=d;
+    const angles=[180,leftUpper,middle,rightUpper,0,(rightUpper+180)%360,(middle+180)%360,(leftUpper+180)%360];
+    const lines=angles.map(deg=>{const p=point(deg);return `<path d="M${cx} ${cy}L${fmt(p)}"/>`;}).join("");
+    const alpha=180-d, beta=b+c+d;
+    return `<div data-four-up-balanced><svg viewBox="0 0 280 205" role="img" aria-label="한 점에서 네 직선이 만나고 ${alpha}도, ${beta}도, ${c}도, 각 가가 표시된 그림" style="display:block;width:min(100%,300px);margin:8px auto" fill="none" stroke="#222" stroke-width="1.3" stroke-linecap="round">${lines}${arc(180,rightUpper,25)}${arc(leftUpper,0,37)}${arc(rightUpper+180,middle+180,19)}${arc(middle+180,leftUpper+180,25)}<circle cx="${cx}" cy="${cy}" r="1.8" fill="#222"/><g fill="#222" stroke="none" font-size="10"><text x="100" y="55">${alpha}°</text><text x="174" y="43">${beta}°</text><text x="98" y="150">${c}°</text><text x="174" y="154">가</text></g></svg></div>`;
+  }
+
   const examples = [
     [1,5,"Mission 1",1,"자리값을 모아 수로 나타내기",
       "□ 안에 알맞은 수를 써넣으세요."+rows("10000이 3개, 1000이 5개, 100이 1개, 10이 4개, 1이 7개인 수"),
@@ -1000,6 +1021,21 @@
     [2,21,"Mission 7",19,"도형 안에서 찾을 수 있는 예각과 둔각의 개수",
       "다음 도형에서 찾을 수 있는 크고 작은 예각과 둔각의 개수를 각각 구하세요."+ilpumU2Mission21Shape(),
       "예각 20개, 둔각 6개","각이 모이는 꼭짓점과 선분이 변에 닿는 점을 나누어 셉니다. 오른쪽 위 꼭짓점에는 6개 반직선이 모여 예각 13개와 둔각 2개가 있습니다. 왼쪽 변의 만나는 점에서는 예각 1개·둔각 1개, 왼쪽 아래 꼭짓점에서는 2개·1개, 밑변의 두 만나는 점에서는 각각 1개·1개입니다. 나머지 두 꼭짓점에서 예각이 각각 1개씩 생깁니다. 따라서 예각은 13+1+2+1+1+1+1=20개, 둔각은 2+1+1+1+1=6개입니다."],
+
+    [2,22,"예제 3-1",0,"직각을 나눈 각의 크기 구하기",
+      "오른쪽 그림에서 각 ㉠의 크기를 구하세요."+ilpumAngleExample31(),
+      "35°","직각은 90°입니다. ㉠과 55°를 더하면 직각이 되므로 ㉠=90°−55°=35°입니다.",{similarVariants:[
+        {prompt:"오른쪽 그림에서 각 ㉠의 크기를 구하세요."+ilpumAngleExample31(40),answer:"50°",solution:"직각은 90°입니다. ㉠과 40°를 더하면 직각이 되므로 ㉠=90°−40°=50°입니다."},
+        {prompt:"오른쪽 그림에서 각 ㉠의 크기를 구하세요."+ilpumAngleExample31(62),answer:"28°",solution:"직각은 90°입니다. ㉠과 62°를 더하면 직각이 되므로 ㉠=90°−62°=28°입니다."},
+        {prompt:"오른쪽 그림에서 각 ㉠의 크기를 구하세요."+ilpumAngleExample31(27),answer:"63°",solution:"직각은 90°입니다. ㉠과 27°를 더하면 직각이 되므로 ㉠=90°−27°=63°입니다."}
+      ]}],
+    [2,22,"예제 3-4",0,"여러 각의 크기를 이용해 각 구하기",
+      "오른쪽 그림에서 각 가의 크기를 구하세요."+ilpumAngleExample34(),
+      "52°","위쪽 평각에서 140°를 뺀 오른쪽 끝 각은 40°입니다. 아래쪽 35°와 맞꼭지각인 위쪽 각도 35°입니다. 각 127°는 각 가와 35°와 40°의 합이므로 각 가는 127°−35°−40°=52°입니다.",{similarVariants:[
+        {prompt:"오른쪽 그림에서 각 가의 크기를 구하세요."+ilpumAngleExample34({a:50,b:47,c:28,d:55}),answer:"47°",solution:"위쪽 평각에서 125°를 빼면 오른쪽 끝 각은 55°입니다. 아래쪽 28°와 맞꼭지각인 위쪽 각도 28°입니다. 각 130°는 각 가와 28°와 55°의 합이므로 각 가는 130°−28°−55°=47°입니다."},
+        {prompt:"오른쪽 그림에서 각 가의 크기를 구하세요."+ilpumAngleExample34({a:56,b:62,c:33,d:29}),answer:"62°",solution:"위쪽 평각에서 151°를 빼면 오른쪽 끝 각은 29°입니다. 아래쪽 33°와 맞꼭지각인 위쪽 각도 33°입니다. 각 124°는 각 가와 33°와 29°의 합이므로 각 가는 124°−33°−29°=62°입니다."},
+        {prompt:"오른쪽 그림에서 각 가의 크기를 구하세요."+ilpumAngleExample34({a:56,b:41,c:37,d:46}),answer:"41°",solution:"위쪽 평각에서 134°를 빼면 오른쪽 끝 각은 46°입니다. 아래쪽 37°와 맞꼭지각인 위쪽 각도 37°입니다. 각 124°는 각 가와 37°와 46°의 합이므로 각 가는 124°−37°−46°=41°입니다."}
+      ]}],
 
     [2,19,"Mission 1",18,"각도기에서 두 각의 크기 읽기",
       "다음 그림에서 각 ㄴㅇㄷ과 각 ㄷㅇㄹ의 크기는 각각 몇 도인가요?"+ilpumMissionProtractor(),

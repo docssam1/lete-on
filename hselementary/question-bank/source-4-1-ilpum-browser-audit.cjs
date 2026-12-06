@@ -32,13 +32,13 @@ async function audit(browser, width) {
       const sourceLocator = `${type.sourcePrintedPage}:${type.sourceItemLabel}`;
       const extra = window.HSE_ILPUM_41_ADDITIONAL.find(item => `${item.page}:${item.label}` === sourceLocator);
       const solved = window.HSE_ILPUM_41_SOLVED.find(item => `${item.page}:${item.label}` === sourceLocator);
-      const results = [-1, 0, 1].flatMap(difficulty => [0, 1, 2].map(variant => {
+      const results = [-1, 0, 1].flatMap(difficulty => [0, 1, 2, 3].map(variant => {
         const args = [2, difficulty, 123456, variant];
         const target = api.generate(type, ...args);
         if (extra) {
           const publisherVerified = Boolean(extra.keyPage) && !extra.keyDiscrepancy;
           return type.sourceVerified && type.independentAnswerVerified &&
-          type.publisherKeyVerified === publisherVerified && target?.verifiedVariantCount === 1 &&
+          type.publisherKeyVerified === publisherVerified && target?.verifiedVariantCount === (extra.similarVariants ? extra.similarVariants.length + 1 : 1) &&
           target.independentAnswerVerified && target.officialAnswerVerified === publisherVerified &&
           target.publisherAnswerVerified === publisherVerified && Boolean(target.answer && target.prompt && target.solution) &&
           target.answerVisual === extra.answerVisual && type.sourceMeta.matchingPrintedPage === extra.abilityPage;
@@ -61,7 +61,7 @@ async function audit(browser, width) {
       };
     }));
   });
-  assert.deepEqual(linked.map(items => [items.length, items.filter(item => item.open).length]), [[152, 152], [73, 73], [34, 34], [15, 15], [13, 13], [43, 43]]);
+  assert.deepEqual(linked.map(items => [items.length, items.filter(item => item.open).length]), [[152, 152], [75, 75], [34, 34], [15, 15], [13, 13], [43, 43]]);
   const allTypes = linked.flat();
   assert.equal(new Set(allTypes.map(type => type.id)).size, allTypes.length);
   const failedTypes = allTypes.filter(type => !type.open || type.locked || !type.results.every(Boolean))
@@ -69,7 +69,7 @@ async function audit(browser, width) {
   assert.deepEqual(failedTypes, []);
   const solvedTypes = allTypes.filter(type => type.sourceLocator && !type.addition);
   const additionalTypes = allTypes.filter(type => type.addition);
-  assert.equal(additionalTypes.length, 127);
+  assert.equal(additionalTypes.length, 129);
   assert.equal(solvedTypes.length, 22);
   const expectedPath = process.env.HSE_ILPUM_INDEPENDENT_ANSWERS;
   if (expectedPath) {
@@ -95,6 +95,11 @@ async function audit(browser, width) {
     "4-1i-u2-p21-mission-7": "예각 20개, 둔각 6개",
     "4-1i-u2-p21-mission-8": "65개"
   });
+
+  const page22ExampleAnswers = Object.fromEntries(allTypes
+    .filter(type => type.id === "4-1i-u2-p22-example-3-1" || type.id === "4-1i-u2-p22-example-3-4")
+    .map(type => [type.sourceLocator, type.answer]));
+  assert.deepEqual(page22ExampleAnswers, { "22:예제 3-1": "35°", "22:예제 3-4": "52°" });
 
   const missionFour = await page.evaluate(() => {
     const unit = window.HSE_CURRICULUM.semesters.find(item => item.id === "4-1").units.find(item => item.id === "4-1i-u6");
