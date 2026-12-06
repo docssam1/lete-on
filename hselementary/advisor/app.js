@@ -107,15 +107,15 @@
     $("lessonBreadcrumb").textContent = `${type.grade}학년 ${type.term}학기 · ${type.unitName} · ${type.sourceItemLabel || sectionLabel(type)}`;
     $("lessonName").textContent = type.label || type.name; $("sourceBadge").textContent = practice ? "유사문제" : "교재 문제"; $("sourceBadge").classList.toggle("is-practice", practice);
     $("similarButton").textContent = practice ? "다른 유사문제" : "유사문제 풀기";
-    $("questionPrompt").innerHTML = question.prompt || "문제 내용을 불러오지 못했습니다.";
+    $("questionPrompt").innerHTML = render(question.prompt || "문제 내용을 불러오지 못했습니다.");
     $("questionPrompt").querySelectorAll("script,iframe,object,embed").forEach(node => node.remove());
     renderNote(); resetHints(practice);
     document.querySelector(".lesson-columns")?.classList.toggle("has-figure", Boolean($("questionPrompt").querySelector("svg")));
-    $("answerWrap").hidden = true; $("questionAnswer").textContent = normalized(question.answer);
+    $("answerWrap").hidden = true; $("questionAnswer").innerHTML = richText(normalized(question.answer));
     if (question.answerVisual) {
       const diagram = document.createElement("div");
       diagram.className = "question-prompt";
-      diagram.innerHTML = question.answerVisual;
+      diagram.innerHTML = render(question.answerVisual);
       $("questionAnswer").append(diagram);
     }
     $("boardSurface").innerHTML = '<p class="board-hint">문제를 먼저 생각해 보고<br>풀이 시작을 눌러 보세요.</p>';
@@ -133,11 +133,14 @@
     return lines.length ? lines : [normalized(solution) || "문제은행의 풀이 자료가 아직 없습니다."];
   }
   function escapeText(text) { const span = document.createElement("span"); span.textContent = String(text ?? ""); return span.innerHTML; }
+  /* 문제은행과 같은 표기(쌓은 분수·제곱 단위). 문제은행 math-render.js를 쓴다 */
+  const render = markup => window.HSE_MATH_RENDER ? window.HSE_MATH_RENDER.render(markup) : String(markup ?? "");
+  const richText = text => render(escapeText(text));
   /* 지문 아래 글 표시: 구하는 것 · 주어진 것 (판서가 있으면 판서 자료의 값을 쓴다) */
   function renderNote(spec) {
     const box = $("promptNote"), info = spec ? { ask: spec.ask, given: spec.given } : (window.FigureMarks ? window.FigureMarks.autoNote($("questionPrompt")) : null);
     if (!info || (!info.ask && !(info.given || []).length)) { box.hidden = true; return; }
-    box.innerHTML = `${info.ask ? `<span class="pn-item pn-ask"><b>구하는 것</b> ${escapeText(info.ask)}</span>` : ""}${(info.given || []).length ? `<span class="pn-item pn-given"><b>주어진 것</b> ${escapeText(info.given.join(", "))}</span>` : ""}<span class="pn-item pn-step" hidden><b>쓰는 성질</b> <span id="promptNoteStep"></span></span>`;
+    box.innerHTML = `${info.ask ? `<span class="pn-item pn-ask"><b>구하는 것</b> ${richText(info.ask)}</span>` : ""}${(info.given || []).length ? `<span class="pn-item pn-given"><b>주어진 것</b> ${richText(info.given.join(", "))}</span>` : ""}<span class="pn-item pn-step" hidden><b>쓰는 성질</b> <span id="promptNoteStep"></span></span>`;
     syncNote();
   }
   /* ---------- 힌트 먼저 보기 (레벨업처럼 하나씩 연다) ---------- */
@@ -146,7 +149,7 @@
   function buildHints() {
     const prompt = $("questionPrompt"), spec = window.AdvisorBoards?.build(selectedType.id, currentQuestion, prompt) || null;
     const auto = window.FigureMarks ? window.FigureMarks.autoNote(prompt) : { ask: "", given: [] };
-    const plain = (() => { const box = prompt.cloneNode(true); box.querySelectorAll("svg,.ad-question-marks").forEach(n => n.remove()); return box.textContent || ""; })();
+    const plain = (() => { const box = prompt.cloneNode(true); box.querySelectorAll("svg,.ad-question-marks").forEach(n => n.remove()); return window.FigureMarks ? window.FigureMarks.plainOf(box) : (box.textContent || ""); })();
     const ask = spec?.ask || auto.ask || askSentence(plain), given = spec?.given || auto.given || [];
     const steps = spec ? spec.steps.map(st => String(st.t).split("\n")[0]) : canonicalSteps(currentQuestion.solution);
     const notes = spec ? [...new Set(spec.steps.map(st => st.note).filter(Boolean))] : [];
@@ -176,7 +179,7 @@
   function renderHints() {
     const list = $("hintList");
     if (!hintShown) list.innerHTML = '<div class="hint-wait"><b>먼저 스스로 풀어 보세요.</b><span>막히면 힌트를 하나씩 열어 보세요.</span></div>';
-    else list.innerHTML = hintItems.slice(0, hintShown).map((h, i) => `<div class="hint-item${i === hintShown - 1 ? " is-new" : ""}"><b class="hint-no">${i + 1}</b><div><strong>${escapeText(h.title)}</strong><p>${escapeText(h.text)}</p></div></div>`).join("");
+    else list.innerHTML = hintItems.slice(0, hintShown).map((h, i) => `<div class="hint-item${i === hintShown - 1 ? " is-new" : ""}"><b class="hint-no">${i + 1}</b><div><strong>${richText(h.title)}</strong><p>${richText(h.text)}</p></div></div>`).join("");
     const left = hintItems.length - hintShown;
     $("hintCount").textContent = hintShown ? `힌트 ${hintShown} / ${hintItems.length}` : "";
     $("moreHint").textContent = !hintShown ? "힌트 보기" : left > 0 ? "힌트 하나 더" : "풀이 보기 →";
@@ -199,7 +202,7 @@
     solveStarted = true; syncNote();
     $("startLesson").hidden = Boolean(window.AdvisorBoard);
     window.AdvisorBoard?.show?.({ steps, answer: finalAnswer, spec, onFinish: () => { $("answerWrap").hidden = false; } });
-    if (!window.AdvisorBoard) $("boardSurface").innerHTML = `${steps.map(step => `<p class="board-step">${escapeText(step)}</p>`).join("")}<button class="board-reveal" id="revealAnswer" type="button">풀이를 다 읽었어요 · 답 보기</button>`;
+    if (!window.AdvisorBoard) $("boardSurface").innerHTML = `${steps.map(step => `<p class="board-step">${richText(step)}</p>`).join("")}<button class="board-reveal" id="revealAnswer" type="button">풀이를 다 읽었어요 · 답 보기</button>`;
     $("boardSurface").querySelector("#revealAnswer")?.addEventListener("click", () => { $("answerWrap").hidden = false; });
     $("boardStatus").textContent = currentQuestion.practiceIndex != null ? label.replace("문제은행", "연습 문제") : label; $("startLesson").textContent = "풀이 다시 보기 ↻";
   }

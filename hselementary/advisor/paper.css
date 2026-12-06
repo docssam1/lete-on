@@ -1,0 +1,19 @@
+/* 문제은행과 같은 표기 규칙 (분수·대분수·단위, 그림 글자). 규칙의 원본은 question-bank/styles.css 이다.
+   Advisor 문제 칸·정답·힌트·판서에서 같은 모양이 나오게 한다. */
+.math-fraction{display:inline-grid;grid-template-columns:max-content;grid-template-rows:auto auto;justify-items:stretch;min-width:1.05em;margin:0 .08em;vertical-align:middle;color:currentColor;font-family:inherit;font-size:.9em;font-weight:inherit;font-variant-numeric:tabular-nums;line-height:1;text-align:center;white-space:nowrap}
+.math-fraction>span{box-sizing:border-box;min-width:0;width:100%}
+.math-fraction>span:first-child{padding:0 .13em .08em;border-bottom:1.35px solid currentColor}
+.math-fraction>span:last-child{padding:.08em .13em 0}
+.math-mixed-number,.math-inline-expression{display:inline-flex;align-items:center;white-space:nowrap;color:currentColor;font-family:inherit;font-weight:inherit;font-variant-numeric:tabular-nums}
+.math-mixed-number{gap:.08em;vertical-align:middle}
+.math-mixed-number>.math-fraction{margin-left:0}
+.math-unit{display:inline-block;white-space:nowrap;color:currentColor;font-family:inherit;font-weight:inherit;font-variant-numeric:tabular-nums}
+.math-unit sup{position:relative;top:-.2em;margin-left:1px;font-size:.68em;line-height:0;vertical-align:super}
+
+/* 그림 속 글자: 선 굵기가 번지지 않게 Pretendard 보통 굵기, 그림은 흑백 */
+.question-prompt svg text{font-family:Pretendard,"Malgun Gothic",Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0}
+.question-prompt svg text:not(.chart-question){font-weight:400!important}
+.question-prompt svg{filter:grayscale(1)}
+/* 판서(손글씨) 속 분수 */
+.ad-board-ink .math-fraction{font-size:.92em;margin:0 .1em;vertical-align:middle}
+.ad-board-ink .math-fraction>span:first-child{border-bottom-width:2px}

@@ -145,10 +145,19 @@
   }
 
   /* ---- 지문 아래 글 표시 ---- */
+  /* 쌓은 분수(.math-fraction)는 분자·분모 글이 붙어 읽히므로 「분자/분모」로 바꿔 읽는다 */
+  function plainOf(root) {
+    const c = root.cloneNode(true);
+    const frac = f => `${f.children[0] ? f.children[0].textContent : ''}/${f.children[1] ? f.children[1].textContent : ''}`;
+    c.querySelectorAll('.math-mixed-number').forEach(m => { const f = m.querySelector('.math-fraction'); m.replaceWith(`${m.firstElementChild ? m.firstElementChild.textContent : ''} ${f ? frac(f) : ''}`); });
+    c.querySelectorAll('.math-fraction').forEach(f => f.replaceWith(frac(f)));
+    c.querySelectorAll('.math-unit sup').forEach(u => { u.textContent = u.textContent === '3' ? '³' : u.textContent === '2' ? '²' : u.textContent; });
+    return c.textContent;
+  }
   function promptText(prompt) {
     const c = prompt.cloneNode(true);
     c.querySelectorAll('svg,.ad-question-marks').forEach(n => n.remove());
-    return c.textContent.replace(/\s+/g, ' ').trim();
+    return plainOf(c).replace(/\s+/g, ' ').trim();
   }
   function autoNote(prompt) {
     const text = promptText(prompt), svg = prompt.querySelector('svg');
@@ -163,9 +172,11 @@
     const given = [];
     const add = s => { if (s && !given.includes(s)) given.push(s); };
     if (svg) svg.querySelectorAll('text').forEach(t => { const s = t.textContent.trim(); if (/^\d+(?:\.\d+)?\s*[°a-zA-Z가-힣%]*$/u.test(s)) add(s); });
-    (text.match(/\d+(?:\.\d+)?\s*(?:°|cm|m|km|g|kg|L|mL|%|개|명|원|장|번|시간|분|초)?/gu) || []).slice(0, 8).forEach(s => add(s.trim()));
+    const fractionRe = /\d+ \d+\/\d+|\d+\/\d+/gu;
+    (text.match(fractionRe) || []).forEach(f => add(f));
+    (text.replace(fractionRe, ' ').match(/\d+(?:\.\d+)?\s*(?:°|cm|m|km|g|kg|L|mL|%|개|명|원|장|번|시간|분|초)?/gu) || []).slice(0, 8).forEach(s => add(s.trim()));
     return { ask, given: given.slice(0, 8) };
   }
 
-  root.FigureMarks = { parse, paintFigure, highlight, autoNote, clearLayer, isect, ang, pt, COL };
+  root.FigureMarks = { plainOf, parse, paintFigure, highlight, autoNote, clearLayer, isect, ang, pt, COL };
 })(window);

@@ -1,0 +1,179 @@
+/* 문항 그림 표기 규칙 검사기 (문제은행 화면 안에서 실행)
+   기준: GEOMETRY_VALIDATION.md · 스킬 gfield-textbook-design 2·4-3절 · gfield-question-bank-build 6~8절.
+   검사 항목
+     T  글자 테두리: <text>에 stroke가 걸려 글자가 굵게 번진다(svg 맨 위 stroke 등)
+     F  짙은 채움: 가로·세로 12px을 넘는 도형이 검게(또는 짙게) 칠해졌다
+     O  글자-선 겹침: 글자 상자 안으로 선·호가 지나간다
+     S  빗금 분수: 그림 글자에 3/4 처럼 쓴 분수 (쌓은 분수만 허용)
+     H  빗금 분수(본문): 렌더 뒤에도 본문에 3/4 가 남았다
+     A  각 표시: data-angle이 있는 그림에서 숫자가 그 각의 부채꼴 안이 아님
+   사용(문제은행 화면 콘솔 또는 javascript_tool):
+     await (await fetch('./figure-rules-audit.js')).text() 를 eval 한 뒤
+     const result = HSE_FIGURE_RULES_AUDIT.run({ prefix: '4-1i-' })   // 실력 '4-1s-' 등 id 앞부분;
+     HSE_FIGURE_RULES_AUDIT.summary(result)
+   예외 목록(EXCEPTIONS)에는 원본 교재가 실제로 그런 경우만, 이유와 함께 넣는다. */
+(() => {
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const EXCEPTIONS = {
+    /* "유형 id": { O: "이유" } 처럼 적는다 */
+  };
+
+  function luminance(color) {
+    const m = String(color).match(/rgba?\(([^)]+)\)/);
+    if (!m) return 1;
+    const [r, g, b, a = 1] = m[1].split(",").map(Number);
+    return a === 0 ? 1 : (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  }
+  function shapeBox(element) { const r = element.getBoundingClientRect(); return { w: r.width, h: r.height }; }
+
+  function checkSvg(svg) {
+    const found = [];
+    const style = element => getComputedStyle(element);
+    /* T: 글자 테두리 */
+    const texts = [...svg.querySelectorAll("text")].filter(t => (t.textContent || "").trim());
+    const stroked = texts.filter(t => { const s = style(t); return s.stroke !== "none" && parseFloat(s.strokeWidth) > 0; });
+    if (stroked.length) found.push({ code: "T", detail: `글자 ${stroked.length}개에 테두리(${stroked.slice(0, 3).map(t => t.textContent.trim()).join(", ")})` });
+    /* F: 짙은 채움 */
+    const dark = [...svg.querySelectorAll("path,polygon,rect,circle,ellipse,polyline")].filter(el => {
+      if (el.closest("defs,clipPath,mask,pattern")) return false;
+      const s = style(el);
+      if (s.fill === "none" || parseFloat(s.fillOpacity) < 0.5 || parseFloat(s.opacity) < 0.5) return false;
+      if (luminance(s.fill) > 0.35) return false;
+      const box = shapeBox(el);
+      if (!(box.w > 12 && box.h > 12)) return false;
+      /* 선만 있는 path(M…L…)는 fill이 검정이어도 면적이 없어 칠해지지 않는다 → 윤곽을 훑어 넓이로 따진다 */
+      if (el.tagName.toLowerCase() === "path" && typeof el.getTotalLength === "function") {
+        try {
+          const total = el.getTotalLength(), n = 80; let area = 0, prev = null, first = null;
+          for (let i = 0; i <= n; i += 1) {
+            const p = el.getPointAtLength(total * i / n);
+            if (!first) first = p;
+            if (prev) area += prev.x * p.y - p.x * prev.y;
+            prev = p;
+          }
+          area += prev.x * first.y - first.x * prev.y;
+          const bb = el.getBBox();
+          if (Math.abs(area) / 2 < bb.width * bb.height * 0.04) return false;
+        } catch { /* 넓이를 못 재면 그대로 둔다 */ }
+      }
+      return true;
+    });
+    if (dark.length) found.push({ code: "F", detail: `짙게 칠한 도형 ${dark.length}개` });
+    /* S: 그림 글자의 빗금 분수 */
+    const slash = texts.filter(t => /\d\s*\/\s*\d/.test(t.textContent));
+    if (slash.length) found.push({ code: "S", detail: slash.slice(0, 3).map(t => t.textContent.trim()).join(", ") });
+    /* O: 글자-선 겹침 */
+    const lines = [...svg.querySelectorAll("line,path,polyline,polygon,rect,circle,ellipse")].filter(el => {
+      if (el.closest("defs,clipPath,mask,pattern")) return false;
+      const s = style(el);
+      return s.stroke !== "none" && parseFloat(s.strokeWidth) > 0 && typeof el.getTotalLength === "function";
+    });
+    const overlaps = [];
+    texts.forEach(text => {
+      const r = text.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const box = { l: r.left + r.width * 0.12, r: r.right - r.width * 0.12, t: r.top + r.height * 0.22, b: r.bottom - r.height * 0.22 };
+      let hits = 0;
+      for (const el of lines) {
+        if (hits >= 2) break;
+        let length = 0;
+        try { length = el.getTotalLength(); } catch { continue; }
+        if (!length || !isFinite(length)) continue;
+        const matrix = el.getScreenCTM();
+        if (!matrix) continue;
+        const step = Math.max(0.8, length / 400);
+        for (let at = 0; at <= length; at += step) {
+          const p = el.getPointAtLength(at);
+          const x = matrix.a * p.x + matrix.c * p.y + matrix.e, y = matrix.b * p.x + matrix.d * p.y + matrix.f;
+          if (x > box.l && x < box.r && y > box.t && y < box.b) { hits += 1; if (hits >= 2) break; }
+        }
+      }
+      if (hits >= 2) overlaps.push(text.textContent.trim());
+    });
+    if (overlaps.length) found.push({ code: "O", detail: `글자와 선 겹침: ${[...new Set(overlaps)].slice(0, 4).join(", ")}` });
+    /* A: 각 표시(data-angle) */
+    svg.querySelectorAll("[data-angle]").forEach(mark => {
+      try {
+        const spec = JSON.parse(mark.getAttribute("data-angle"));
+        const label = svg.querySelector(`[data-angle-label="${spec.id}"]`);
+        if (!label) return;
+        const lr = label.getBoundingClientRect(), vr = svg.getBoundingClientRect();
+        const scale = vr.width / (svg.viewBox.baseVal.width || vr.width);
+        const cx = (lr.left + lr.width / 2 - vr.left) / scale - spec.vx, cy = (lr.top + lr.height / 2 - vr.top) / scale - spec.vy;
+        const deg = ((Math.atan2(-cy, cx) * 180 / Math.PI) + 360) % 360;
+        const from = ((spec.from % 360) + 360) % 360, span = ((spec.to - spec.from) % 360 + 360) % 360;
+        const inside = ((deg - from) % 360 + 360) % 360 <= span;
+        if (!inside) found.push({ code: "A", detail: `각 숫자 ${label.textContent.trim()}가 각 안쪽이 아님` });
+      } catch { /* data-angle 형식이 아니면 건너뜀 */ }
+    });
+    return found;
+  }
+
+  function checkHtml(root) {
+    const found = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const slash = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (node.parentElement?.closest("svg,script,style,.math-fraction")) continue;
+      const m = node.nodeValue.match(/\d\s*\/\s*\d+/);
+      if (m) slash.push(m[0]);
+    }
+    if (slash.length) found.push({ code: "H", detail: `본문 빗금 분수: ${slash.slice(0, 3).join(", ")}` });
+    return found;
+  }
+
+  function collectTypes(curriculum, { prefix }) {
+    const out = [];
+    const seen = new Set();
+    (function walk(o, depth) {
+      if (!o || typeof o !== "object" || seen.has(o) || depth > 8) return;
+      seen.add(o);
+      if (typeof o.id === "string" && o.id.startsWith(prefix) && ("verifiedVariantCount" in o)) out.push(o);
+      for (const key in o) walk(o[key], depth + 1);
+    })(curriculum, 0);
+    return out;
+  }
+
+  function run({ prefix = "4-1i-", unit = null, maxVariants = 12 } = {}) {
+    const generators = window.HSE_GENERATORS, curriculum = window.HSE_CURRICULUM, render = window.HSE_MATH_RENDER?.render || (x => x);
+    const types = collectTypes(curriculum, { prefix }).filter(t => !unit || new RegExp(`-u${unit}-`).test(t.id));
+    const host = document.createElement("div");
+    host.style.cssText = "position:absolute;left:0;top:0;width:900px;visibility:hidden;pointer-events:none";
+    document.body.appendChild(host);
+    const results = [];
+    try {
+      types.forEach(type => {
+        const count = Math.min(Math.max(type.verifiedVariantCount || 1, 1), maxVariants);
+        for (let index = 0; index < count; index += 1) {
+          let q;
+          try { q = generators.generate(type, 1, 0, 1, index); } catch (error) { results.push({ id: type.id, variant: index, found: [{ code: "E", detail: `생성 오류 ${error.message}` }] }); continue; }
+          if (!q) continue;
+          [["문제", q.prompt], ["정답그림", q.answerVisual]].forEach(([where, markup]) => {
+            if (!markup) return;
+            host.innerHTML = `<article class="question-item"><div class="question-prompt">${render(markup)}</div></article>`;
+            const found = [];
+            host.querySelectorAll("svg").forEach(svg => found.push(...checkSvg(svg)));
+            if (where === "문제") found.push(...checkHtml(host));
+            const allowed = EXCEPTIONS[type.id] || {};
+            const kept = found.filter(item => !allowed[item.code]);
+            if (kept.length) results.push({ id: type.id, variant: index, where, found: kept });
+          });
+        }
+      });
+    } finally { host.remove(); }
+    return { total: types.length, results };
+  }
+
+  function summary({ total, results }) {
+    const byCode = {}, byType = {}, byUnit = {};
+    results.forEach(r => r.found.forEach(f => {
+      byCode[f.code] = (byCode[f.code] || 0) + 1;
+      (byType[r.id] = byType[r.id] || new Set()).add(f.code);
+    }));
+    Object.entries(byType).forEach(([id, codes]) => { const u = id.match(/-u(\d)-/)?.[1] || "?"; byUnit[u] = (byUnit[u] || 0) + 1; });
+    return { 검사유형: total, 위반유형: Object.keys(byType).length, 위반별: byCode, 단원별유형: byUnit, 유형목록: Object.fromEntries(Object.entries(byType).map(([id, codes]) => [id, [...codes].join("")])) };
+  }
+
+  window.HSE_FIGURE_RULES_AUDIT = { run, summary, checkSvg, EXCEPTIONS };
+})();

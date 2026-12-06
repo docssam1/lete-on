@@ -99,12 +99,34 @@
       document.getElementById('answerWrap').hidden = !isAnswer;
       let delay = 0;
       /* 레벨업 판서와 같은 글씨: 설명 문장은 고딕, 식과 정답은 손글씨(나눔 펜) */
+      /* 글자 하나씩 쓰되 분수(3/4)는 문제은행처럼 쌓은 분수로, 제곱 단위는 위첨자로 쓴다 */
+      const notation = window.HSE_MATH_NOTATION;
+      const putChars = (parent, text, animate, step) => {
+        [...text].forEach(ch => {
+          const c = html('span', animate && fresh ? 'ad-ch' : 'ad-ch is-static', parent, ch);
+          if (animate && fresh) { c.style.animationDelay = `${delay}ms`; delay += /\s/u.test(ch) ? 0 : step; }
+        });
+      };
+      const putTokens = (parent, tokens, animate, step) => tokens.forEach(token => {
+        if (token.type === 'text') putChars(parent, token.value, animate, step);
+        else if (token.type === 'fraction') {
+          const frac = html('span', 'math-fraction', parent);
+          putTokens(html('span', '', frac), token.numerator, animate, step);
+          putTokens(html('span', '', frac), token.denominator, animate, step);
+        } else if (token.type === 'mixed') {
+          const mixed = html('span', 'math-mixed-number', parent);
+          putChars(html('span', '', mixed), String(token.whole), animate, step);
+          putTokens(mixed, [token.fraction], animate, step);
+        } else {
+          const unit = html('span', 'math-unit', parent);
+          putChars(unit, token.base, animate, step);
+          putChars(html('sup', '', unit), token.power, animate, step);
+        }
+      });
+      const putText = (parent, text, animate, step) => putTokens(parent, notation ? notation.tokenize(text) : [{ type: 'text', value: text }], animate, step);
       const write = (cls, text, animate) => {
         const line = html('div', 'ad-line ' + cls, u.svg);
-        [...text].forEach(ch => {
-          const c = html('span', animate && fresh ? 'ad-ch' : 'ad-ch is-static', line, ch);
-          if (animate && fresh) { c.style.animationDelay = `${delay}ms`; delay += /\s/u.test(ch) ? 0 : 38; }
-        });
+        putText(line, text, animate, 38);
         return line;
       };
       if (isAnswer) {
@@ -115,7 +137,7 @@
           const say = html('div', 'ad-say', u.svg);
           html('b', 'ad-say-no', say, String(index + 1));
           const sp = html('span', '', say);
-          [...cur.t.split('\n')[0]].forEach(ch => { const c = html('span', fresh ? 'ad-ch' : 'ad-ch is-static', sp, ch); if (fresh) { c.style.animationDelay = `${delay}ms`; delay += /\s/u.test(ch) ? 0 : 22; } });
+          putText(sp, cur.t.split('\n')[0], fresh, 22);
           s.steps.slice(0, index + 1).forEach((st, k) => {
             const eq = st.t.split('\n').slice(1).join(' ');
             if (eq) write('ad-hand ad-eq' + (k < index ? ' is-old' : ''), eq, k === index);
