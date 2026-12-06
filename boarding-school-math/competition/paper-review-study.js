@@ -71,11 +71,16 @@
     const data = loadInventory();
     if (!manifest?.available || !key?.itemCount || !data) return null;
     const bank = {};
+    const itemSpecific = {};
+    const authoredBank = root.GFIELDAMCItemPractice?.forPaper(paper.program, paper.year, paper.form) || {};
     const items = Array.from({ length: key.itemCount }, (_, i) => {
       const number = i + 1;
       const reference = data.conceptRows.get(id + ':' + number);
       const match = matchedExercise(reference?.sourceConcepts || [], data);
-      if (match) bank[number] = match.exercise;
+      if (authoredBank[number]) {
+        bank[number] = authoredBank[number];
+        itemSpecific[number] = authoredBank[number];
+      } else if (match) bank[number] = match.exercise;
       const sourceUrl = library.problemRoute(paper.program, paper.year, paper.form, number);
       const solution = paper.program === 'aime' ? aimeSolution(paper, number, sourceUrl) : null;
       return {
@@ -84,7 +89,7 @@
         concept: match?.concept || null
       };
     });
-    const study = { paper, label: library.archiveFor(paper.program).title, items, bank };
+    const study = { paper, label: library.archiveFor(paper.program).title, items, bank, itemSpecific };
     cache.set(id, study);
     return study;
   }

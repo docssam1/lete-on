@@ -6352,8 +6352,8 @@ window.GFIELDContentTranslations = {
     "这是过去的响应数据，不是按年级或当前标准进行的比较。"
   ],
   "직접 표시한 오답과 미응답입니다. __GFIELD_0__각 문항의 원본 개념·힌트·해설을 확인한 뒤 지필드 유사 유형으로 이어갈 수 있어요.": [
-    "These are the incorrect and non-answers you marked yourself. __GFIELD_0__After checking the original concept, hint, and explanation of each question, you can continue with a similar GFIELD type.",
-    "这些是您自己标记的不正确和非答案。 __GFIELD_0__检查完每个问题的原始概念、提示和解释后，您可以继续使用类似的 GFIELD类型。"
+    "These are the questions you marked wrong or left blank. __GFIELD_0__After checking the original concept, hint, and explanation of each question, you can continue with a similar GFIELD type.",
+    "这些是您标记为答错或未作答的题目。 __GFIELD_0__检查完每个问题的原始概念、提示和解释后，您可以继续使用类似的 GFIELD类型。"
   ],
   "이 연도·시험지의 공개 문항별 응답 통계가 없어 집단 정답률 비교는 표시하지 않습니다.": [
     "There are no response statistics for each public question for this year and test paper, so a comparison of group correct answer rates is not shown.",
@@ -17544,8 +17544,40 @@ window.GFIELDContentTranslations = {
     "需要再看一遍的问题"
   ],
   "직접 표시한 오답과 미응답입니다. 각 문항의 원본 개념·힌트·해설을 확인한 뒤 지필드 유사 유형으로 이어갈 수 있어요.": [
-    "These are the incorrect and non-answers you marked yourself. After checking the original concept, hint, and explanation of each question, you can continue with the GFIELD similar type.",
-    "这些是您自己标记的不正确和非答案。检查完每个问题的原始概念、提示和解释后，您可以继续 GFIELD类似类型。"
+    "These are the questions you marked wrong or left blank. After checking the original concept, hint, and explanation of each question, you can continue with the GFIELD similar type.",
+    "这些是您标记为答错或未作答的题目。检查完每个问题的原始概念、提示和解释后，您可以继续 GFIELD类似类型。"
+  ],
+  "직접 표시한 오답과 미응답입니다.": [
+    "These are the questions you marked wrong or left blank.",
+    "这些是您标记为答错或未作答的题目。"
+  ],
+  "각 문항의 원본 개념·힌트·해설을 확인하세요.": [
+    "Check the original concept, hint, and explanation of each question.",
+    "请查看每道题的原始概念、提示和解析。"
+  ],
+  "각 문항의 원본 개념·힌트·해설을 확인한 뒤 문항에 연결된 개념 연습으로 이어갈 수 있어요.": [
+    "After checking the original concept, hint, and explanation of each question, you can continue with the concept practice linked to that question.",
+    "查看每道题的原始概念、提示和解析后，可以继续做与该题关联的概念练习。"
+  ],
+  "각 문항의 원본 개념·힌트·해설을 확인한 뒤 개념 연습이 연결된 문항에서 이어갈 수 있어요.": [
+    "After checking the original concept, hint, and explanation of each question, you can continue with concept practice on the questions that have it linked.",
+    "查看每道题的原始概念、提示和解析后，可以对已关联概念练习的题目继续练习。"
+  ],
+  "연습은 문항과 겹치는 개념으로 고른 것이며, 같은 유형의 문제는 아니에요.": [
+    "The practice is chosen by concepts it shares with the question; it is not a problem of the same type.",
+    "练习是按与题目重叠的概念挑选的，并非同一题型的题目。"
+  ],
+  "이 시험지에는 연결된 개념 연습이 아직 없어요.": [
+    "This paper has no linked concept practice yet.",
+    "这份试卷暂时还没有关联的概念练习。"
+  ],
+  "문항별 유사문제는 준비된 일부 문항에서만 이어서 풀 수 있어요.": [
+    "Question-level similar problems are ready for only some questions; you can continue with those.",
+    "仅部分题目备有逐题对应的同类题，可继续练习这些题目。"
+  ],
+  "이 시험지에는 문항별 유사문제가 아직 없어요.": [
+    "This paper has no question-level similar problems yet.",
+    "这份试卷暂时还没有逐题对应的同类题。"
   ],
   "이어서 연습하기": [
     "Continue practicing",

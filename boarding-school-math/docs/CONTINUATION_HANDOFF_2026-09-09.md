@@ -1,6 +1,296 @@
 # Boarding School Math continuation handoff
 
-Updated: 2026-12-04 KST (Mac continuation; older release evidence retained below)
+Updated: 2026-12-06 KST (2023 AIME II item-specific practice authored in ko/en/zh-Hans, source-method aligned, independently checked; working tree still contains the previously completed local packs)
+
+## 2026-12-06 (ongoing goal) 2023 AIME II item-specific practice completed
+
+- Authored 15 new analogous practice problems from the official item concepts, each with hint and worked solution in Korean, English, and Singapore Simplified Chinese. Original exam and official solutions are unchanged.
+- Checked exact item concept tags against the official-source inventory and ran independent answer checks. Corrections made during review: Q9 geometry was re-derived using circle equations and the radical axis; Q12's initial right-triangle setup was replaced after catching the circumcenter/diameter issue; Q14 was adjusted to produce an AIME-range answer; Q15's inverse-residue pattern was checked by brute force for all n=1..1200. All final answers are 0–999.
+- Connected `competition/aime-2023-ii-item-practice.js` to the shared question helper and added `tests/aime-2023-ii-item-practice.test.cjs` for completeness, exact tags, three locales, answer format, and direct helper precedence.
+- Focused tests for this pack, 2023 AIME I, and `paper-review-study` pass 7/7. `node --check` and `git diff --check` pass. The broader `contest-practice-match` browser test could not start because this external checkout has no `playwright` module; that is an environment limitation, not a passing test.
+- Coverage is now 420 / 1,040 item-specific practice questions (AMC 10: 150, AMC 12: 150, AIME: 120); 620 remain (AMC 10 and AMC 12: 2019–2023 A/B; AIME: 2019–2022 I/II). This pack is included with the current main update. Google Drive synchronization was not performed.
+
+Next: continue the remaining forms in year order, starting with 2023 AMC 10 A/B and AMC 12 A/B, then 2022 AIME I/II.
+
+Updated: 2026-12-06 KST (2024 AMC 10A/B and 12A/B item-specific practice added; all four forms audited and routed; 2025 AMC 10A/B and 12A/B retained; earlier browser evidence retained below)
+
+## 2026-12-06 (ongoing goal) 2024 AMC 12B item-specific practice added
+
+- Claude via Hermes `gfield-monthly-api` authored 25 new practice questions with hints, worked solutions, and Korean / English / Singapore Simplified Chinese versions. Official exam and solution records remain unchanged.
+- Independent Claude review checked each answer, reasoning path, locale equivalence, exact source tags, and alignment with the official solution. Q7's initial angle condition produced no interior points; it was corrected to the right angle at V, giving a valid solution and answer 123, then re-audited. Q10's Korean term was corrected from “ordered pair” to “ordered triple” and re-audited. The other 23 questions passed without change.
+- Connected `competition/amc12-2024-b-item-practice.js` directly to the question helper. `tests/amc12-2024-b-item-practice.test.cjs` checks all 25 items, exact tags, three localized prompts/hints/workings, answer keys, and direct helper routing; 2/2 pass.
+- Combined regression for 2024 AMC 10A/B and AMC 12A/B, 2025 AMC 10A/B and AMC 12A/B, and 2025/2026 AIME I/II passes 24/24. `node --check` and `git diff --check` pass.
+- Coverage: 360 / 1,040 target item packs; 680 remain. Work is local and uncommitted; no deployment or Drive sync.
+
+Next: 2024 AIME I, then AIME II; continue year by year through 2019.
+
+## 2026-12-06 (ongoing goal) 2024 AMC 12A item-specific practice added
+
+- Claude via Hermes `gfield-monthly-api` authored 25 item-specific practice questions with hints, worked solutions, and Korean / English / Singapore Simplified Chinese versions. The official question and official-solution records remain unchanged.
+- Independent Claude audits checked the original-method alignment, answer, algebra, and all locales. Correct solutions were retained where no better solution was needed. Q14's Chinese elimination multipliers were corrected. Q16, Q20, Q22, Q24 and Q25 were revised to practice the official solution's central counting, area-bound, marked-grid, integer-triangle/Heron, and y=x reflection methods. Final checks passed; Q4, Q14, Q16, Q20, Q22, Q24 and Q25 all pass.
+- Connected `competition/amc12-2024-a-item-practice.js` directly to the study/question helper. `tests/amc12-2024-a-item-practice.test.cjs` checks all 25 items, exact source tags, three complete locales, answer bank, and direct question routing; 2/2 pass.
+- Combined non-browser regression for 2024 AMC 10A/B, 2024 AMC 12A, 2025 AMC 10A/B and 12A/B, and 2025/2026 AIME I/II passes 22/22. Four existing 2026 AMC browser-oriented suites could not start because Playwright is not installed in this external-drive checkout. Syntax checks and `git diff --check` pass.
+- Coverage: 335 / 1,040 target item packs; 705 remain. Work is local and uncommitted; no deployment or Drive sync.
+
+Next: 2024 AMC 12B, then 2024 AIME I/II; continue year by year through 2019.
+
+## 2026-12-06 (ongoing goal) 2024 AMC 10B item-specific practice added
+
+- Claude via Hermes `gfield-monthly-api` authored 25 distinct practice items with hints, worked solutions, and Korean / English / Singapore Simplified Chinese wording from the exact source-concept map. Original exam and official solution files remain unchanged.
+- Independent Claude audits checked answers, derivations, method alignment and all locales. Q23/Q24 Korean text was corrected; Q25 was redesigned to train the source method of comparing rearranged prism dimensions and solving the resulting linear system, then its final Korean terminology and inequality were checked. Correct, source-aligned solutions elsewhere were retained.
+- Connected `competition/amc10-2024-b-item-practice.js` directly to the question helper and added exact-routing regression coverage. This pack passes completeness, answer, source-tag, locale and helper-matching checks 2/2.
+- Focused regression including 2024 AMC 10A/B, 2025 AMC 10A/B and AMC 12A/B, plus 2025/2026 AIME I/II passes 20/20. `node --check` and `git diff --check` pass. A broader run also tried existing browser tests, but seven could not start because Playwright is not installed in the external-drive checkout.
+- Coverage: 310 / 1,040 target item packs; 730 remain. Work is local and uncommitted; no deployment or Drive sync.
+
+Next: 2024 AMC 12A, then AMC 12B and AIME I/II before continuing year by year through 2019.
+
+## 2026-12-06 (ongoing goal) 2024 AMC 10A item-specific practice added
+
+- Claude via Hermes `gfield-monthly-api` authored 25 distinct practice items with hints, worked solutions, and Korean / English / Singapore Simplified Chinese wording, matched to the exact 2024 AMC 10A source concepts. Official question and solution files remain unchanged.
+- Independent Claude audits checked answers, derivations, source-method alignment, and all three locales. Q1 was improved to use the same sum/difference-of-cubes identities as the official solution; Q9 now practices unlabeled 2+2 team pairing; Q21 explains interpolation consistency; Q24 uses constrained cube walks; Q25 uses the official crossing/no-crossing case split. The original method was retained wherever no clearer correct alternative was found. Q21's hint was aligned with its worked solution.
+- Connected `competition/amc10-2024-a-item-practice.js` to the study and question helper, with direct per-question routing. Its completeness, answer key, source tags, three locales and routing test pass 2/2.
+- Focused regression of this pack plus 2025 AMC 10A/B, AMC 12A/B and 2025/2026 AIME I/II passes 18/18. `git diff --check` is clean. One broader run could not start seven browser-dependent test files because Playwright is not installed in this external-drive checkout; those are excluded from the focused total.
+- Coverage: 285 / 1,040 target item packs; 755 remain. Work is local and uncommitted; no deployment or Drive sync.
+
+Next: 2024 AMC 10B, then continue the remaining 2024 AMC 12 and AIME forms before proceeding year by year through 2019.
+
+## 2026-12-06 (ongoing goal) 2025 AMC 12B item-specific practice added
+
+- Claude via Hermes `gfield-monthly-api` authored 25 original item-specific practice questions with hints, worked solutions, and ko/en/zh-Hans wording from the source concept inventory. Official AMC paper and solution files were left untouched.
+- Independent Claude audit confirmed all answers and derivations. Wording fixes were limited to genuine issues in Q7, Q9, and Q10; Q17's 66-coloring count was expanded with an elementary recurrence; Q22's English wording now correctly excludes the degenerate z=0 case. Q24's valid solution was retained because no clearer syllabus-aligned alternative was established.
+- Connected `competition/amc12-2025-b-item-practice.js` to the study helper and added exact-match regression coverage. The new pack's 25 questions, answer keys, source tags, three locales, and tutor routing pass; the 2025 AMC10A/B and AMC12A/B plus 2025/2026 AIME suites pass 16/16. `git diff --check` is clean.
+- Coverage: 260 / 1,040 target item packs; 780 remain. Local and uncommitted; no deployment, Drive sync, or cleanup.
+
+Next: 2024 AMC 10A, then the remaining 2024 forms and AIME before continuing year by year through 2019.
+
+## 2026-12-06 (ongoing goal) 2025 AMC 12A item-specific practice added
+
+- Claude via Hermes `gfield-monthly-api` created 25 original practice items with hints, worked solutions, and ko/en/zh-Hans versions, using the exact item concept mapping. The official question and solution source files were not edited.
+- Independent Claude audit recomputed all answers. Q22 was revised from a calculus-based variant to a non-calculus geometric-probability problem using tetrahedron volume, with more suitable practice tags and corrected Singapore Chinese wording; its focused re-audit passed.
+- Connected `competition/amc12-2025-a-item-practice.js`; added a direct helper-routing suite. Browser verified Q22 question, answer 3, solution and localized heading in all three languages. The practice view now hides the unrelated original diagram/summary while keeping the original folded for comparison.
+- Focused 2025 AMC10A/B, 2025 AMC12A, and 2025/2026 AIME I/II suites pass 14/14; `git diff --check` is clean. Coverage: 235 / 1,040 target items; 805 remain. Local, uncommitted, undeployed; no Drive sync or cleanup.
+
+Next: author 2025 AMC 12B.
+
+## 2026-12-06 (ongoing goal) 2025 AMC 10B item-specific practice added
+
+- Claude via Hermes `gfield-monthly-api` authored 25 original item-specific practice problems from AMC 10B concept tags and solution summaries, each with hints, worked solutions, and ko/en/zh-Hans versions. Official problem statements and solution files remain unchanged.
+- Independent Claude audit confirmed every answer and solution; it identified an untranslated English word in Q20 Chinese, which was corrected and re-audited.
+- Connected `competition/amc10-2025-b-item-practice.js` and added direct-routing regression coverage. Browser verified Q20 in Korean, English, and Singapore Simplified Chinese; answer 193 scored correctly and the localized worked solution displayed.
+- AMC 10A/B 2025 and AIME I/II 2025/2026 focused suites pass 12/12; `git diff --check` is clean. Coverage: 210 / 1,040 target items; 830 remain. Local, uncommitted, undeployed; no Drive sync or cleanup.
+
+Next: author 2025 AMC 12B.
+
+## 2026-12-06 (ongoing goal) 2025 AMC 10A item-specific practice added
+
+- Claude through Hermes `gfield-monthly-api` authored one original practice item for each of the 25 AMC 10A questions, with exact source concept tags, hints, worked solutions, and Korean / English / Singapore Simplified Chinese versions. The original questions and official solution files remain unchanged.
+- Independent Claude audit recomputed answers 1–25; all passed. It identified one mixed-script typo in the Korean Q3 prompt, which was corrected without changing the method or answer.
+- Connected `competition/amc10-2025-a-item-practice.js` ahead of the study helper and added a focused direct-routing regression test. Browser verified Q3 practice in Korean, English, and Singapore Chinese, scored answer 43 as correct, and displayed the localized worked solution.
+- Five focused suites (AMC 10A 2025 and AIME 2025/2026 I/II) pass 10/10; scoped `git diff --check` is clean. Coverage is 185 / 1,040 target items; 855 remain. Local, uncommitted, undeployed; no Drive sync or cleanup.
+
+Next: author 2025 AMC 12A, then 12B.
+
+## 2026-12-06 (ongoing goal) AIME 2025 I item-specific practice added
+
+- Claude via Hermes `gfield-monthly-api` authored 15 new, item-matched practice problems from the local source concept tags and official solution summaries, with hints, worked solutions, and ko/en/zh-Hans text. Original exam questions and official solution packs were left untouched.
+- Claude independently audited all 15 for answer, method, locale equivalence, and distinctness against the source solution reference. Audit corrections were limited to Korean clarity in Q5/Q12 and a Q7 check; the exact counting method and answers remained unchanged. The revised audit passed Q5, Q7 and Q12. Q7’s Poisson note is marked as a rough check; inclusion–exclusion remains the exact proof.
+- Added `competition/aime-2025-i-item-practice.js` to the helper and `tests/aime-2025-i-item-practice.test.cjs`. Browser verified Q5 in ko/en/zh-Hans, with answer 504 graded correct; Q7 in Korean, with answer 182, rendered stacked fractions and the corrected final check.
+- Verified AIME II Q14 practice answer 44 and steps in ko/en/zh-Hans. Independently corrected Q15’s endpoint case `b=6`: `a ≡ -30 ≡ 9 (mod 13)`, so `min |a|=4` and the Manhattan distance exceeds 6. Claude re-audited the total 424 and confirmed endpoints `(0,0),(-5,1),(5,-1),(1,5),(-1,-5)` with counts 400 and 6 each.
+- Focused AIME I/II practice tests pass 6/6 and `git diff --check` is clean. Total item-specific packs: 145 / 1,040 across 2026 AMC 10/12 four forms, 2026 AIME I/II, and 2025 AIME I. Remaining: 895. Local only; no commit, push, deployment, Drive sync or cleanup.
+- Added AIME 2025 II: Claude generated 15 new localized item-specific exercises; the independent full-pack audit confirmed all answers and methods, with one Korean Q5 arc-language correction subsequently re-audited and passed. The 2025 AIME I/II and 2026 AIME I/II focused suites pass 10/10. Browser verified 2025 AIME II Q5 answer 150 and full solution in ko/en/zh-Hans. Current total is 160 / 1,040; 880 remain.
+
+## 2026-12-05 (ongoing goal) Item-specific practice authoring begins for AMC 10 / AMC 12 / AIME
+
+The user clarified that concept-tag matches do not satisfy the requested similar-practice flow: each official question needs its own newly authored practice question, worked solution, hint, and ko / en / zh-Hans versions, opened from the existing question helper. Continue form by form through 2019–2026; do not mark the eight-year objective complete from this pilot.
+
+### Completed: 2026 AMC 12B (local, uncommitted, undeployed)
+
+- Retrieved 25 official item records from MAA-authorized LIVE by Po-Shen Loh pages and matched local source-concept tags. Hermes `gfield-monthly-api` / `claude-sonnet-5-5` authored unique, static practice questions with hints and worked solutions in ko/en/zh-Hans; original statements were not copied into the public pack.
+- Claude's independent audit found and we corrected one Korean-only numeric approximation sentence in Q14; the targeted final Claude check passed. Codex independently verified the Q11 self-referential count, Q12 rotation cycle, Q13–15 probability/logarithm work, Q16 residue count, Q17 grid-path count, Q18 ribbon geometry, Q19 invariant, Q20 trig curves, Q21 series, Q22 rotated-square union, Q23 modular remainder, Q24 triangle inradius, and Q25 tower count.
+- Connected all 25 items to direct question-helper practice, with numeric answer checking and worked steps. Browser check verified Q14, the stacked fraction display, corrected explanation, and three locales. The four 2026 AMC 10/12 form regression suites passed 12/12, and `git diff --check` is clean.
+- At this earlier checkpoint, item-specific practice covered 160 / 1,040 target items; 880 remained. The 2025 AMC 10A section above records the latest total. Work is local, uncommitted and undeployed; no Drive sync or cleanup.
+
+Next: author 2025 AMC 10B, then 2025 AMC 12 forms, continuing backward through 2019.
+
+### Completed: 2026 AMC 12A (local, uncommitted, undeployed)
+
+- Retrieved the official 25 question records from MAA-authorized LIVE by Po-Shen Loh pages and matched each to the local concept tags.
+- Hermes `gfield-monthly-api` / `claude-sonnet-5-5` authored 25 unique, static practice problems, each with a hint and worked solution in Korean, English and Singapore Simplified Chinese. The originals were used as concept references and were not copied into the public pack.
+- Claude's first independent review caught four defects: Q14 did not explicitly handle real dimensions, Q16 omitted an alternate tiling case, Q23 English had a malformed root-check sentence, and Q25 incorrectly generalized cyclic unit groups to powers of 2. Revisions addressed those; the follow-up review passed. A final audit caught the Q23 approximation 3.382 (should be 3.383) in all locales; it was corrected and the final Claude audit passed with no issues.
+- Connected all 25 entries so item-specific practice overrides concept-level suggestions. The Q25 answer check and worked solution opened in ko/en/zh-Hans in the browser; direct routing and all three locale banks passed. Across AMC10A, AMC10B, and AMC12A, the regression suites passed 9/9; `git diff --check` is clean.
+- At that checkpoint direct item-specific coverage was 75 / 1,140 target items; 1,065 remained. This work remains local, uncommitted and undeployed; no Drive sync or cleanup.
+
+Next: author 2026 AMC 12B, then AIME I/II and continue backward through the eight years.
+
+### Completed: 2026 AMC 10B (local, uncommitted, undeployed)
+
+- Authored 25 distinct question-specific practice items, each with hint, worked solution, and ko / en / zh-Hans versions. Hermes `gfield-monthly-api` / `claude-sonnet-5-5` generated the pack; no fallback was used.
+- Claude's independent audit initially flagged Q5, Q13, Q17 for incomplete justification and Q12 for a flawed argument despite the right answer. The explanations were revised: cyclic chord crossings/region count (Q5), chord-distance and angular probability (Q13), boundary cases in the self-referential statement (Q17), and ballot counting conditioned on the first toss (Q12). Final Claude review of Q5/Q13/Q17 passed with no issues; Q12 was independently checked by enumerating all 128 suffixes, with 35 favorable outcomes.
+- Connected all 25 entries to the question helper, overriding concept-level practice. Browser verification opened Q12's item-specific practice and rendered/checks its answer and solution in all three locales. The all-question coverage/routing test and 2026 AMC 10A regression tests pass: 6/6 total.
+- 2026 AMC 10A and B now have 50 of the 1,140 target items covered by newly authored specific practice. Remaining: 1,090. `git diff --check` is clean. No commit, push, deployment, Drive sync, or cleanup.
+
+Next at this checkpoint: author 2026 AIME I, then AIME II before continuing backward through 2019. Keep generated packs separate by program/year/form and avoid changing original exam statements, answer keys, or authored solution packs.
+
+### Completed pilot: 2026 AMC 10A (local, uncommitted, undeployed)
+
+- Retrieved all 25 question records from the MAA-authorized LIVE by Po-Shen Loh 2026 AMC 10A question pages and matched each to the local source-concept inventory.
+- Authored 25 distinct, self-contained text practice items, each with a numeric answer, hint, and worked solution in Korean, English, and Singapore Simplified Chinese. Generated by Hermes `gfield-monthly-api` / `claude-sonnet-5-5`, with no fallback; source question text and answer were used only to identify the concept and were not copied into the public practice pack.
+- Claude's first independent audit passed 23 items and flagged incomplete counting explanations in Q21 and Q23. Claude revised those explanations; a second Claude API review returned `pass` with no issues. Codex independently checked Q21 by full enumeration (four first-piece cases: 3, 4, 0, 4 completions) and verified every Q23 witness interval and all 18 possible count pairs.
+- Connected the authored pack to `GFIELDPaperReviewStudy` and the contest matcher; item-specific packs now override concept-level suggestions for this form. The existing question-helper practice button opens the item, checks typed numeric answers, and shows its hint and solution in all three locales.
+- Tests: `tests/amc10-2026-a-item-practice.test.cjs` — 3/3 pass, including 25-item completeness/uniqueness/locale/source-tag checks, direct-bank mapping, and browser interaction in ko/en/zh-Hans. `git diff --check` clean.
+- Current total for 2019–2026 AMC 10/12/AIME remains 1,140 questions; 25 have this new item-specific practice pack (2026 AMC 10A). The other 1,115 still have only the previous concept-linked exercise pending this work (at the time of the AMC 10A pilot). Most remain without bespoke figures. No commit, push, deployment, or Drive sync.
+
+Next at the time: author 2026 AMC 10B, then continue the remaining forms. Keep generated practice items separate by program/year/form and avoid changing original exam statements, answer keys, or authored solution packs.
+
+## 2026-12-05 (correction) Contest tutor: helper copy made program-aware (local, uncommitted, undeployed)
+
+Pass 4, Claude (`claude-sonnet-5-5` via Hermes `gfield-monthly-api`, no fallback). Found in the current tree: the shared tutor's generic intro, the review guidance for the "concept" and "time" reasons and the progress label still said or implied "similar problem" for AMC 10/12/AIME, whose practice is concept-level only (see the pass-3 section below).
+
+Change (`shared/paper-tutor.js`, tutor cache tag `20261205-4` in `competition-paper-review.html`)
+- New `practiceKind(no)` decides from the real state of that question, not from the program name: `direct` = AMC 8 item-level pair (`isDirect`), `concept` = a linked bank exercise matched by concept tags, `none` = nothing linked. A direct claim is therefore made only where a verified pair exists for that very question; anything else takes the honest wording or the pending state.
+- Intro reply: `direct` keeps the original text; `concept` says it can help with "concept practice linked to this question", chosen by overlapping concepts, not a same-type problem; `none` says no practice is linked yet. ko / en / zh-Hans.
+- Review guidance (`guideFor`): only the `concept` and `time` reasons mentioned practice. `direct` keeps the originals; `concept` points to the linked concept practice and says it is not a same-type problem; `none` points to the worked steps. Other reasons unchanged.
+- Progress label: all-direct set unchanged ("Similar problems solved"); concept-only set now ends with the scope (" · 겹치는 개념 기준, 같은 유형 아님" / " · by shared concept, not same type" / " · 按重叠概念，非同题型"); mixed set stays the neutral "Practice solved".
+- Suggestion buttons: the ask panel's chips are only "Hint" and "Key idea"; the practice entry is already "Concept practice" / "Same-concept practice" / "Practice not ready yet" from pass 3. Now covered by tests. Answers, scoring and the matcher are untouched.
+
+Tests (`tests/contest-practice-match.test.cjs`, +8 tests: claim detector; per AMC 10 / AMC 12 / AIME a concept-linked question and a forced-unlinked question; AMC 8 direct pair)
+- Rule asserted: no string in chips, intro, practice entry, guidance or progress may contain 유사 / similar / 同类 / 类似 in a sentence that does not deny it ("not a similar problem of the same type"). Each locale's exact wording is also asserted, and AMC 8 2026 Q1 must still read the original item-level text ("유사문제" / "Similar problem" / "同类题", "Similar problems solved: 0 of 1").
+- Result (Node 26.7.0, local Chrome via `GFIELD_CHROME_EXECUTABLE`, playwright via `NODE_PATH=/Users/docssam/.hermes/hermes-agent/node_modules`, concurrency 2): the 8 new tests passed alone (12.0 s). Final combined run of `contest-practice-match` + `authored-step-board` + `tutor-landscape` + `paper-review-study` + `paper-editions-browser`: 93/93 pass, 0 fail. `git diff --check` (repo root): clean, exit 0. A first background attempt failed with "Cannot find module 'playwright'" only because the background shell lacked those two environment variables; it was rerun with them, not a code failure. The heavy ink groups (`amc8-2023-ink-all`, `amc8-annual-ink`) were not run in this pass. Not mutation-checked: I did not revert the code to confirm the new tests fail on the old wording, so that is unproven.
+
+Not done / still open
+- Real iOS/Android devices and screen readers still untested (Chrome/Playwright only), as before.
+- The review-report note that was misleading for AMC 10/12/AIME is corrected in pass 5 below.
+
+## 2026-12-05 (pass 5) Review-report note made program- and locale-accurate (local, uncommitted, undeployed)
+
+Claude (`claude-sonnet-5-5` via Hermes `gfield-monthly-api`, no fallback). Fixes the overclaim left open in pass 4. This does NOT complete AMC 10 / AMC 12 / AIME: their per-item similar-problem content and bespoke figures remain separate gaps.
+
+Wiring found: the note is Korean source text set by `competition-paper-review.js` (`renderResult`, plus a static placeholder in `competition-paper-review.html`). `shared/boarding-content-i18n.js` translates visible Korean at runtime by looking the exact sentence (or a `__GFIELD_n__` template, or each sentence) up in `shared/boarding-content-translations.js` (rows `[English, Singapore Simplified Chinese]`). No generator script for that dictionary exists in the repo (the header calls it stored display copy; earlier commits edited it directly), so entries were added to it by hand. The page has no per-locale code of its own for this note.
+
+Changes (all under `boarding-school-math/`)
+- `competition-paper-review.js`: new `reviewPracticeCopy` + `reviewPracticeTail(program, year, form, numbers)` before `renderResult`. Availability is read per paper and per marked question (or the whole paper if none are marked), never from the program name: AMC 8 = `GFIELDAMC8ReviewPractice.forPaper("amc8", year, "")[n]`; AMC 10/12/AIME = `GFIELDPaperReviewStudy.paperFor` (study pack must exist) then `GFIELDContestPracticeMatch.bankFor(...).bank[n]` (fallback `study.bank`), the same source the question helper uses. States all / some / none. The cohort-statistics branch of the note has no practice sentence and is unchanged. Legacy SASMO/Kangaroo keep the old sentence (not examined).
+- Korean copy (source): AMC 8 all linked: unchanged "…지필드 유사 유형으로 이어갈 수 있어요." Some: "각 문항의 원본 개념·힌트·해설을 확인하세요. 문항별 유사문제는 준비된 일부 문항에서만 이어서 풀 수 있어요." None: "… 이 시험지에는 문항별 유사문제가 아직 없어요." AMC 10/12/AIME all: "…확인한 뒤 문항에 연결된 개념 연습으로 이어갈 수 있어요. 연습은 문항과 겹치는 개념으로 고른 것이며, 같은 유형의 문제는 아니에요." Some: "…개념 연습이 연결된 문항에서 이어갈 수 있어요. (같은 두 번째 문장)" None: "… 이 시험지에는 연결된 개념 연습이 아직 없어요."
+- `competition-paper-review.html`: static note now program-neutral ("…확인하세요."); cache tags `competition-paper-review.js?v=20261205-1`, `boarding-content-translations.js?v=20261205-1`. (Line 65 shows as changed in the diff because the whole aside is one line.)
+- `shared/boarding-content-translations.js`: 8 new sentence entries (en / zh-Hans), e.g. concept-all en "…you can continue with the concept practice linked to that question. The practice is chosen by concepts it shares with the question; it is not a problem of the same type." zh "…可以继续做与该题关联的概念练习。 练习是按与题目重叠的概念挑选的，并非同一题型的题目。" Also replaced the awkward first sentence ("incorrect and non-answers you marked yourself") in the two existing whole-note entries with "These are the questions you marked wrong or left blank." / "这些是您标记为答错或未作答的题目。"; the old AMC 8 closing translations were left as they were ("similar GFIELD type" / "类似的 GFIELD类型").
+- New `tests/review-report-practice-note.test.cjs` (13 tests): AMC 8 2023, AMC 10 2025 A, AMC 12 2025 A, AIME 2025 I × ko / en / zh-Hans, each on real data plus forced all / some / none (availability stubbed on the page), asserting exact per-locale wording, no Korean left in en/zh, no similar-problem wording for AMC 10/12/AIME outside the explicit denial, AMC 8 some/none not repeating the type-level claim; plus the static placeholder.
+
+Results (Node 26.7.0, Chrome via `GFIELD_CHROME_EXECUTABLE`, playwright via `NODE_PATH=/Users/docssam/.hermes/hermes-agent/node_modules`, `--test-concurrency=2`): new file 13/13; `competition-paper-review-browser` + `boarding-content-i18n-browser` 48/48; `git diff --check` clean (exit 0). Not run: the tutor/ink groups from pass 4, mutation check of the new tests.
+
+Known gaps found, not fixed
+- Pre-existing and unrelated to this change: when a paper has public response statistics (e.g. AMC 8 2012/2017, AMC 10 2010), the whole note is NOT translated in en / zh-Hans (Korean stays) because the cohort sentences ("미국·캐나다 참가자 81,386명의 …") have no dictionary entries. Verified only in the current tree; I did not check HEAD.
+- The AMC 8 partial/none states and the AMC 10/12/AIME "none" state are exercised only by stubs: today every AMC 8 2018–20/2022–26 question and every 2019–26 AMC 10/12/AIME question has something linked, and AMC 8 years outside that set have response statistics (so no practice sentence). Not checked: whether any AMC 8 year without statistics and without pairs exists besides 2021 (no contest).
+- The first-draft probe used year 2021 for AMC 8, which fell back to the default year; it was not used in the tests.
+- AMC 10/12/AIME still have concept-level practice only; per-item similar-problem content and bespoke figures remain open.
+- No commit, push, deploy or Drive sync.
+
+## 2026-12-05 (later) Contest tutor: honest practice tiers inside the board view + long steps written in parts (local, uncommitted)
+
+Pass 3, run by Claude (`claude-sonnet-5-5` via Hermes `gfield-monthly-api`, no fallback model). It adds to the earlier two passes and does not make them Claude-authored. Nothing was committed, pushed, deployed or uploaded.
+
+What was implemented
+- New `shared/contest-practice-match.js` (`GFIELDContestPracticeMatch`). Links each AMC 10/12/AIME question to an existing trilingual exercise of `competition/paper-review-concept-practice.js` using only source-concept tags. Three tiers: `exact` (identical concept set AND the exercise is in `REVIEWED_EXACT`), `shared` (at least one common concept; the UI says "k of n concepts"), `unavailable` (no common concept; the UI shows "not ready", no exercise is invented). Selection: reviewed exact first, then most of the question's concepts, then rarer concepts, then tighter exercise, then bank order. Neither tier is called a "similar problem of the same type"; the ledger `amc-recent-study-item-index.csv` still marks every row "same-type review pending" and was not changed.
+- Real coverage over the 52 forms / 1,140 questions: exact 21 (AMC 10: 10, AMC 12: 9, AIME: 2, 16 distinct exercises); shared 1,119 (440 / 441 / 238); unavailable 0 with the current bank. Shared coverage of the question's concepts: 1 of 1 = 25, 1 of 2 = 395, 1 of 3 = 510, 1 of 4 = 53, 2 of 2 = 28, 2 of 3 = 92, 2 of 4 = 16. So 510 questions (45%) get an exercise covering one of three concepts: that is the honest picture of concept-level practice. 104 questions now show a different exercise than the earlier rarity-only selection (coverage-first).
+- The 16 reviewed exercises were re-derived in this pass (by hand, then by brute force/exact arithmetic in the test); this is an AI authoring check, not a teacher review. The AMC 10 / AMC 12 / AIME per-program banks (125 ids) are Korean-only and were NOT used, since labels/content must be ko/en/zh.
+- `shared/paper-tutor.js`: `sync` now takes bank + match info from the matcher (AMC 8 keeps its own item-level pairs; if the matcher is absent the old mapping is used). The practice button on the board figure is labelled "같은 개념 연습 / Same-concept practice / 同概念练习" (exact) or "개념 연습 / Concept practice / 概念练习" (shared); the practice panel states what was matched (exact N concepts / k of n). Unavailable shows a short note ("연습 준비 중 / Practice not ready yet / 练习暂未提供") in the figure row (or step row at step 0) and asking for a similar problem answers honestly in the chosen language.
+- Narrow landscape legibility: `prototypes/motion-authored-steps.js` now writes a long authored step in parts of at most 5 rows (`create(steps, stage, page)`, `pagesFor`, header "… · Part 2/7"), so the view box stays 500×275 and nothing is shrunk. Part controls (‹ 2/7 ›, 44px targets) sit in the row above the drawing with the practice button; the part resets on step change/prev/question change and is clamped on language switch. The full step stays in the explanation pane and in the SVG `<desc>`. Measured on AIME 2023 I Q15 (682-char English step), handwriting size: 844×390 4.85px → 17.15px; 568×320 3.41px → 11.52px. 6,744 authored-board step-locales (796 items × 3 languages); 1,818 (27%) need more than one part. Bespoke figure boards are unchanged.
+- CSS in `shared/paper-tutor.css` (part controls, pending note, basis line); cache tags: tutor `20261205-3`, CSS `20261205-1`, authored board `20261205-3`, matcher `20261205-1`.
+
+Changed paths (under `boarding-school-math/`): `shared/contest-practice-match.js` (new), `shared/paper-tutor.js`, `shared/paper-tutor.css`, `prototypes/motion-authored-steps.js`, `competition-paper-review.html`, `tests/contest-practice-match.test.cjs` (new, 9 tests), `tests/authored-step-board.test.cjs` (rows assertion now joins all parts; part-height/part-label/"no part beyond last" assertions; prints 6744/1818), `docs/CONTINUATION_HANDOFF_2026-09-09.md`.
+
+Tests (Node 26.7.0, installed Playwright + Chrome, `--test-concurrency=2`): `authored-step-board` + `contest-practice-match` + `tutor-landscape` + `paper-review-study` = 38/38 pass, 0 failed. `git diff --check` was started with the heavy group and its result is not recorded. The heavy group (`amc8-2023-ink-all`, `amc8-annual-ink`, `paper-editions-browser`, `--test-concurrency=1`) was still running when this pass hit its time budget: NOT verified after the tutor change; rerun it. The new tests were not mutation-checked beyond the failures seen while writing them.
+
+Remaining gaps (unchanged unless noted)
+- Practice is still concept-level: no item-specific twin exists for any AMC 10/12/AIME question; only 21 questions share their full concept set with a reviewed exercise. Real item-level pairs (as AMC 8 has) still need to be authored and teacher-reviewed. The bank has 69 exercises; one is reused for up to ~44 questions.
+- 796 questions still have no bespoke figure; AIME 240 have none. Text-step boards are not geometry drawings.
+- Chinese/English concept names were not added (concept labels exist only in Korean), so the UI states counts, not concept names.
+- 568×320 handwriting is 11.5px for this step: readable but small. Real iOS/Android devices and screen readers are untested; Chrome/Playwright only. The part controls were checked in screenshots at 844×390 and 568×320.
+
+## 2026-12-05 Contest tutor: text-step handwriting board for every AMC 10 / AMC 12 / AIME question (local, uncommitted; bespoke figures NOT complete)
+
+Status: all 1,140 questions of the recent eight years (2019–2026) open a step-synchronized handwritten board in Korean, English and Singapore Simplified Chinese, but only 344 of them (AMC 10: 146, AMC 12: 198) have an item-specific figure. The other 796 board the current authored step text alone. That is text-step coverage, not a bespoke geometry diagram, and the contest tutor is not complete against the "same experience as the Algebra 2 site" goal while the gaps listed below remain. Nothing here is committed, pushed, deployed or uploaded.
+
+Two separate passes — keep them apart:
+
+1. Implementation pass (earlier): authored through the GPT fallback path, per the session log noted in the pass-1 record further down. It is not Claude-authored. Its changed files, counts and its own 24/24 report are kept below under "Pass 1 record".
+2. Review pass (this part): Claude, `claude-sonnet-5-5` via `gfield-monthly-api`, no fallback model. Scope: independent audit, three minimal code edits and new test assertions. It did not write the pass-1 implementation, and reviewing it does not make it Claude-authored.
+
+### Claude review — audited scope and results
+
+Method: scripts kept outside the repository (scratch directory, not part of this change) that drive the real page and call the app's own selectors, run against the working tree as found, before any edit.
+
+- Corpus census through the app's selectors (`GFIELDAMCOriginalPaperLibrary.studyYearsFor/formsFor`, the `GFIELDPublicPaperEditions` solution entry, `GFIELDPaperEditionLayout.validateSolutions`): 52 forms, 1,140 items — AMC 10 18 forms / 450 items, AMC 12 18 / 450, AIME 16 / 240. All 52 packs validate with ko, en and zh-Hans; no empty or missing step; step counts equal across locales for every item; 3,466 steps per locale = 10,398 locale-steps.
+- Real-UI sweep: every form opened by deep link, every item picked from the question rail, 3 locales, every step advanced — 0 problems (board stage = revealed step, authored text exact, no answer key before the answer gate, no NaN/undefined). Board kinds: 146 AMC 10 + 198 AMC 12 specific figures; 796 text-step boards (304 + 252 + 240); none unhandled; none differing by locale.
+- Deep links `?program&year&form&locale#<program>-<year><form>-qN`: 156/156 exact (first, middle and last question of all 52 forms; rail shows 1..N). 4 out-of-range hashes (AIME 16 and 25, AMC 26 and 0) neither open nor error.
+- Layout at 1366×768, 1024×700, 1280×656, 844×390, 667×375, 568×320 and 390×844: question rail left and content right in every landscape size (folded picker in portrait, by design); no horizontal overflow; board and Next stay in view; the similar-problem action sits on the board figure from step 1 (on fallback items it is in the step bar at step 0, before any board exists).
+- Behavior, 57 checks: the helper made zero network requests; AMC answers are letters (maxlength 1), AIME answers are integers (maxlength 3); revealed keys read "정답 B · 54" / "정답 178"; the voided AMC 12 2025 A Q25 says "result"; the AIME UI has no multiple-choice wording; the practice round trip restores the step; switching language mid-step rewrites the board. No explicit answer statement appears in any step before the last one.
+
+These audit runs were made before the edits below. The edits change only label text, highlight styling, board geometry and fraction accessible names; the full sweep was NOT re-run afterwards, the focused tests below were.
+
+Findings fixed in the review:
+- The board label was a long disclaimer on two lines ("풀이 식 판서 · 기하 그림이 아닙니다" / "Worked-equation board · not a geometry diagram" / "算式板书 · 非几何示意图"). It is now one short line per locale: `풀이 판서 · 단계 N / M`, `Worked solution · Step N / M`, `解题板书 · 步骤 N / M`. Before step 1 the placeholder reads `풀이 판서 · 시작하기`, `Worked solution · Begin`, `解题板书 · 开始`.
+- The step highlight was a `#f0f7f5` tint (contrast about 1.09 against white — barely visible). It is now the palette's light teal fill (`#d9eeea`, about 1.21) with a teal outline, the same style as the specific boards, and it appears together with the step, before the first stroke is written.
+- Stacked fractions carried Korean accessible names ("N분의 M") in English and Chinese prose, because `math-inline.js` hard-codes Korean. The tutor now names them in its own language ("N over M" / "M分之N"; Korean unchanged).
+
+Code changes in the review (all under `boarding-school-math/`):
+- `prototypes/motion-authored-steps.js`: labels, one-line header, highlight, geometry (25 units shorter; minimum height 275).
+- `shared/paper-tutor.js`: `math()` renames fractions per tutor language; board script cache tag `20261205-2`.
+- `competition-paper-review.html`: tutor script cache tag `20261205-2`.
+- `tests/authored-step-board.test.cjs`: 2 new tests (labels + highlight; fraction names in all three languages) and extra assertions in the three per-program browser tests (step-0 label per locale, one-line header per locale, computed fill/outline equal to the palette, highlight and every stroke inside the visible board at 844×390).
+- This handoff.
+
+Do the new assertions bite? Run against a scratch copy with the three code edits reverted, 5 of the 9 tests failed on exactly the old labels and the Korean fraction name; a variant with only the old tint failed the highlight assertions. (Scratch copy only; the project tree was not touched by that experiment.)
+
+Post-edit results on the real tree (Node 26.7.0, the already-installed Playwright and Chrome, no dependency changes):
+- `authored-step-board` alone: 9/9.
+- Three heavy files together (`amc8-2023-ink-all`, `amc8-annual-ink`, `paper-editions-browser`): 90/90, exit 0 — same grouping and count as the pre-edit baseline (90/90).
+- `authored-step-board` + `tutor-landscape`: 26/26, exit 0 (pre-edit baseline 24/24; +2 new tests).
+- All five files in one command with `--test-concurrency=2`: 116/116, 0 failed, 0 cancelled, exit 0.
+- Caveat: the first all-five run with default concurrency (every file at once) reported 116 passing tests and 0 failures, but the runner cancelled two file wrappers (`amc8-2023-ink-all`, `paper-editions-browser`) with "Promise resolution is still pending but the event loop has already resolved" and exited 1. Each of those two files passes alone (6/6 and 47/47, exit 0) and in the three-file group. The cause was not identified (five parallel Chrome sessions are the suspect); no test or product code was changed for it. Run these files with bounded concurrency.
+
+Corrections to the pass-1 record below, made by this review: its statement that the board labels "explicitly say this is a worked-equation board, not a geometry diagram" no longer applies (labels are now the short ones above); its cache tag `20261205-1` is now `20261205-2`; its 24/24 figure is that pass's own report, superseded by the post-edit results above.
+
+Remaining gaps (the contest tutor is not complete):
+- The text-step board is not a bespoke geometry diagram. It writes only the authored step text; no figure is drawn or implied for those items.
+- 796 questions (AMC 10: 304, AMC 12: 252, AIME: 240) still have no item-specific figure; how many of them genuinely need one has not been assessed.
+- AMC 10 / AMC 12 / AIME practice is concept-level (matched by concept), not an item-specific similar question; only AMC 8 has item-level pairs. This is the largest remaining difference from the Algebra 2 experience.
+- Exceptionally long steps shrink in the compact board (step length: median 84 characters, p99 about 292, longest 682 — AIME 2023 I Q15, English; 185 of 10,398 steps exceeded 520 board units in the pre-edit geometry). The prose pane is unaffected.
+- Real devices (iOS Safari, Android tablets) and screen readers are untested; every browser check was Chrome via Playwright.
+- Post-edit screenshots were inspected separately after the Claude run: the usual AMC 10 fallback step rendered at 1366×768, 844×390 and 568×320 in Korean, and was also captured in English and Chinese at desktop and 844×390; the longest AIME 2023 I Q15 English step was captured at all three sizes. The one-line labels, teal highlight and absence of clipping were visible at each size. The 568×320 board text was small (about 7.7px for the sample step). On the longest AIME step, measured handwriting size fell to 7.4px desktop, 3.2px at 844×390 and 2.3px at 568×320; it fits without clipping but is not readable at those compact sizes. The focused browser assertions also confirmed no horizontal overflow, the step action in view, and the practice button on the board. The pre-edit full sweep was not repeated.
+- No commit, push, deployment or Drive upload was performed in either pass.
+
+### Pass 1 record — earlier implementation (GPT fallback; not Claude-authored)
+
+Kept as the earlier pass wrote it, except where the corrections above are marked.
+
+Scope: the current recent-eight-year inventory (2019–2026), including 2021 spring/fall AMC forms and AIME I/II. This is completion of the question helper's worked-equation/reasoning boards, NOT a claim that every question now has a bespoke geometry illustration.
+
+Verified coverage from the actual tutor loader/selector, in Korean, English and Singapore Simplified Chinese:
+
+| Program | Authored packs | Items | Existing specific renderers retained | Newly covered fallback items |
+| --- | ---: | ---: | ---: | ---: |
+| AMC 10 | 18 | 450 | 146 | 304 |
+| AMC 12 | 18 | 450 | 198 | 252 |
+| AIME I/II | 16 | 240 | 0 | 240 |
+| Total | 52 | 1,140 | 344 | 796 |
+
+Authored step counts per locale: AMC 10 1,425, AMC 12 1,484, AIME 557; total 3,466, or 10,398 localized steps. All 1,140 items now select either their validated specific renderer or the authored-step board. No registered specific renderer failed the existing validation in this inventory. AMC 8 is deliberately unchanged.
+
+Exact changed files (relative to repository root):
+
+- `boarding-school-math/prototypes/motion-authored-steps.js` (new): local SVG board using `GFIELDInk2023.write`, `GFIELDHandwriting` and `GFIELDProcessInk`. It copies only the currently revealed localized authored step, including mathematical expressions exactly as present; it does not infer/rewrite equations, create geometry, consult answer/result/check, or include future steps. The current step is highlighted with the prose and its writing uses the existing player clock. Pure reasoning steps remain reasoning, not fabricated equations. Unsupported glyphs/CJK use the core writer's existing progressively revealed typeset fallback, not invented pen strokes. Visible localized labels originally carried a long "not a geometry diagram" disclaimer; the Claude review replaced them with the short labels 풀이 판서 / Worked solution / 解题板书 (see the review section above). SVG descriptions preserve the exact authored source for accessibility.
+- `boarding-school-math/shared/paper-tutor.js`: validated per-item renderers remain first priority; AMC 10/12 and AIME fall back only after local motion loading finishes. AIME now loads the shared primitives even without a per-paper motion script. Empty/missing steps keep the existing concept/text guidance and never manufacture a board. Existing step/answer controls, question lock, locales, player timing and reduced-motion behavior are retained.
+- `boarding-school-math/competition-paper-review.html`: tutor cache version bumped to `20261205-1`.
+- `boarding-school-math/tests/authored-step-board.test.cjs` (new): complete inventory/three-locale selector and step integrity census, absent/prose-only/unsupported-glyph cases, future-step and invalid-output checks, plus local-only browser tests for AMC 10, AMC 12 and AIME; reduced motion, language switching, answer gate, previous step, landscape viewport, exam lock, normal quick-draw/replay controls and missing-step guidance.
+- `boarding-school-math/docs/CONTINUATION_HANDOFF_2026-09-09.md`: this continuation record.
+
+Verification: 24/24 relevant tests passed (7 new tests plus the 17 existing tutor-landscape regressions); `git diff --check` passed before this documentation-only update. Command on this Mac:
+
+`NODE_PATH=/Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules GFIELD_CHROME_EXECUTABLE='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' node --test boarding-school-math/tests/authored-step-board.test.cjs boarding-school-math/tests/tutor-landscape.test.cjs`
+
+The first attempt found no project-local Playwright; the existing installed Playwright and Chrome were used, with no dependency/package changes. Browser fallback checks abort off-origin requests; runtime has no AI/API calls. No contest problem text, choices or official solution prose was added. No commit, push, deployment, or Drive upload was performed. The initial implementation request was sent through Hermes, but the session log records Claude being rejected and GPT fallback; this is not Claude-authored work and needs a Claude-authored pass before it can be represented as satisfying that preference.
+
+Remaining: bespoke item-specific geometry illustrations for whichever of the 796 fallback items genuinely need one, individually authored and checked against the original figure. The 796 is the equation/reasoning fallback count, NOT a geometry-question count. Those illustrations are not completed or simulated here. The standalone study-desk selector is not extended by this change; the requested coverage is in the contest question helper (`paper-tutor`).
+
 
 ## 2026-12-04 경시 해설 공개 범위
 
@@ -1706,3 +1996,31 @@ Codex가 Chromium에서 2023 AMC 8 7번을 열어 첫 그림부터 3단계까지
 최종 대조에서 답 입력 형식 때문에 기존 채점 함수가 읽지 못하던 17문항을 찾았다. 풀이 목표를 유지하면서 숫자 응답으로 정리했고, 답안 200개 모두 실제 채점 함수가 동일 답을 정답으로 판정하는 것을 확인했다. 독립 풀이 검토에서 발견한 2018·2019·2020·2022·2024 문항의 조건·설명·번역 오류도 바로잡았다.
 
 최종 검수: 은행 완전성·언어·답 채점 검사 11건, 8개년 판서 검사 48건, 다국어 유사문제 왕복 브라우저 검사 17건, 시험지 인쇄·해설·질문 도우미 브라우저 검사 47건 통과. 연도 선택 뒤 2024 질문 도우미가 준비되는 시점을 기다리도록 통합 검사도 고쳤다. 실행 로그와 회차별 생성·대조 파일은 외장 GFIELD/검수/AMC8-8개년 아래에 보관한다.
+
+### 2024 AIME I 문항별 유사문제·풀이
+
+2024 AIME I 15문항에 문항별 유사문제를 연결했다. 각 문항은 한국어·영어·싱가포르 간체 중국어 지문, 힌트, 풀이, 정답을 갖추고 질문 도우미에서 직접 연습문제로 우선 선택된다. 문항별 개념 태그는 기출 출제 개념 목록과 대조했다.
+
+공식 해설의 풀이 흐름을 기준으로 삼았으며, 더 나은 풀이가 확인되지 않은 문항은 해당 흐름을 유지했다. 독립 풀이·번역 검수에서 3번 중국어 힌트, 5번의 정수 답 형식, 15번 최댓값 존재 증명과 용어 문제를 고쳤다. 15번은 마지막 수정 후 Claude가 세 언어의 증명과 답 353을 다시 확인했다. 공식 답안 자체나 원기출 문항은 수정하지 않았다.
+
+검수: 생성 묶음별 Claude 독립 검토 및 수정 문항 재검토, AIME 2024 I–2026 II 패키지·도우미 라우팅 회귀검사 10건 통과. 작업 파일은 외장 드라이브 `competition/aime-2024-i-item-practice.js`, 메인 화면은 `competition-paper-review.html`에 연결했다. 누적 문항별 연습 커버리지는 390/1040이며 650문항이 남아 있다. 아직 커밋·배포하지 않았다.
+
+
+### 2024 AIME II 문항별 유사문제·풀이
+
+2024 AIME II 15문항의 공식 해설 풀이 흐름을 기준으로 문항별 유사문제를 만들고 한국어·영어·싱가포르 간체 중국어 지문, 힌트, 풀이, 답을 연결했다. 기출 개념 태그와 15문항 전체를 대조했고, Claude 독립 검토에서 1–15번 모두 정답·풀이·언어가 통과했다.
+
+공식 풀이법보다 낫다는 근거가 없는 경우 원래 해법을 따라갔다. 메인 `competition-paper-review.html`의 AIME 문항 도우미에서 회차별로 바로 학습하도록 등록했다. AIME 2024 I–2026 II 회귀검사 12건 통과. 누적 연습 커버리지는 390/1040이며 650문항이 남아 있다. 이 외장 작업본은 아직 커밋·배포하지 않았다.
+
+
+### 2023 AIME I 문항별 유사문제·풀이
+
+2023 AIME I 15문항의 문항별 유사문제를 구성하고 한국어·영어·싱가포르 간체 중국어 풀이를 연결했다. 공식 LIVE 해설의 접근 순서를 기준으로 작성했으며, 더 나은 엄밀한 풀이가 입증되지 않은 문항은 기존 풀이 흐름을 유지했다. 7번 정답 숫자 불일치와 15번 세 언어 힌트의 용어 정밀도를 수정했다. 최종 15문항 정답·문항 수·도우미 연결 검사는 통과했다.
+
+파일은 `competition/aime-2023-i-item-practice.js`, `tests/aime-2023-i-item-practice.test.cjs`이며 화면에 등록했다. AIME 2023 I–2026 II 회귀검사 14건 통과. 누적 연습 커버리지는 405/1040이며 635문항이 남아 있다. 아직 커밋·배포하지 않았다.
+
+### 2026-12-06 전체 범위 대조 및 다음 작업
+
+현재 외장 작업본을 기준으로 2019–2026 최근 8개년의 문항별 연습 연결 상태를 전수 대조했다. AMC 10은 150/400, AMC 12는 150/400, AIME는 105/240으로 총 405/1040문항이 연결되어 있다. AMC 10·12의 2019–2023 A/B 각 25문항(500문항)과 AIME 2019–2022 I/II 및 2023 AIME II(135문항)가 남아 총 635문항이다. `forPaper` 은행 기준으로 존재하는 묶음은 모두 회차당 기대 문항 수를 갖는다.
+
+2023 AIME II는 LIVE by Po-Shen Loh의 공식 문제·풀이 페이지와 내부 답·개념 태그 표를 대조해 공식 답 15개, 출처 링크, 문항별 풀이 방법을 정리했다. 생성 프롬프트는 외장 GFIELD `.tmp/amc-item-practice`에 두었다. Hermes의 `gfield-monthly-api` 요청은 Anthropic 계정 크레딧 부족으로 거부되었으며 Claude Code CLI도 로그아웃 상태다. 설정된 GPT 대체 호출은 중단했고 결과물을 사용하지 않았다. Claude 작성·검수가 가능해지면 이 회차부터 재개한다.
