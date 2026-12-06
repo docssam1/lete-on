@@ -170,7 +170,7 @@ function firstPlace() {
   return { book: CURRICULUM[0], unit: 0, part: 1, last: 0, chosen: false };
 }
 function renderQuick() {
-  $("quickStart").hidden = view.mode === "class" || COURSE > 1;
+  $("quickStart").hidden = view.mode === "class";   // 2·3과정도 같은 「이어서 하기 · 처음부터 · 진도 골라」(원장 2026-12-06)
   const now = latestPlace(), first = firstPlace();
   const cont = $("quickContinue");
   cont.hidden = !now;
@@ -183,7 +183,7 @@ function renderQuick() {
   firstBtn.classList.toggle("is-main", !now);
   firstBtn.innerHTML = first.chosen
     ? `<b>정해 둔 진도부터</b><span>${esc(placeLabel(first.book, first.unit, first.part))} · ${esc(first.book.units[first.unit].label)}</span>`
-    : `<b>처음부터 시작</b><span>1권 1단원 1차시 · ${esc(first.book.units[0].label)}</span>`;
+    : `<b>처음부터 시작</b><span>${esc(first.book.label)} 1단원 1차시 · ${esc(first.book.units[0].label)}</span>`;
   $("pickTitle").textContent = "권 고르기 · 권을 누르면 단원과 차시가 나와요";
 }
 
