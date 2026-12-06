@@ -155,15 +155,16 @@
     if (bank) return bank;
     if (bankLoadPromise) return bankLoadPromise;
     bankLoadPromise = (async () => {
-      const response = await fetch("/question-bank/index.html", { cache: "no-store" });
+      const bankIndexUrl = new URL("../question-bank/index.html", location.href);
+      const response = await fetch(bankIndexUrl, { cache: "no-store" });
       if (!response.ok) throw new Error("문제은행 파일을 읽지 못했습니다.");
       const html = await response.text();
       const doc = new DOMParser().parseFromString(html, "text/html");
       const sources = [...doc.querySelectorAll("script[src]")].map(script => script.getAttribute("src"))
-        .filter(src => src && !new URL(src, `${location.origin}/question-bank/index.html`).pathname.endsWith("/app.js"));
+        .filter(src => src && !new URL(src, bankIndexUrl).pathname.endsWith("/app.js"));
       for (const src of sources) {
         const script = document.createElement("script");
-        script.src = new URL(src, `${location.origin}/question-bank/index.html`).href;
+        script.src = new URL(src, bankIndexUrl).href;
         await new Promise((resolve, reject) => { script.onload = resolve; script.onerror = () => reject(new Error(`문제은행 자료를 불러오지 못했습니다: ${src}`)); document.head.append(script); });
       }
       if (!window.HSE_CURRICULUM || !window.HSE_GENERATORS || !window.HSE_BANK_ACCESS) throw new Error("문제은행 생성기 연결이 준비되지 않았습니다.");
