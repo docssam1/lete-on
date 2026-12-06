@@ -18,7 +18,7 @@
   const mark=(o,a,b,r,label,labelR=r+14)=>{
     let sweep=(b-a+Math.PI*2)%(Math.PI*2);
     if(sweep>Math.PI){[a,b]=[b,a];sweep=Math.PI*2-sweep;}
-    const mid=(a+b)/2,sx=o[0]+r*Math.cos(a),sy=o[1]+r*Math.sin(a),ex=o[0]+r*Math.cos(b),ey=o[1]+r*Math.sin(b),tx=o[0]+labelR*Math.cos(mid),ty=o[1]+labelR*Math.sin(mid);
+    const mid=a+sweep/2,sx=o[0]+r*Math.cos(a),sy=o[1]+r*Math.sin(a),ex=o[0]+r*Math.cos(b),ey=o[1]+r*Math.sin(b),tx=o[0]+labelR*Math.cos(mid),ty=o[1]+labelR*Math.sin(mid);
     return `<path d="M${sx} ${sy}A${r} ${r} 0 0 1 ${ex} ${ey}" fill="none" stroke="#222" stroke-width="1.2"/><text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#222">${label}</text>`;
   };
   const make=({left,upper,crossing})=>{
@@ -29,13 +29,13 @@
     // 원문 도형 비율을 유지하면서 기준선을 아래로 옮기고 폭을 줄인다.
     const L=[42,340],B=[262,340],
       A=intersect(L,-left*Math.PI/180,B,(180+rightBase)*Math.PI/180),
-      P=[L[0]+(A[0]-L[0])*0.54,L[1]+(A[1]-L[1])*0.54],
+      P=[L[0]+(A[0]-L[0])*0.66,L[1]+(A[1]-L[1])*0.66],
       rayPQ=(180-left-upper)*Math.PI/180,
       Q=intersect(P,rayPQ,B,angle(B,A)),
-      C=intersect(Q,rayPQ,[0,L[1]],[0,0]);
-    const svg=`<svg viewBox="0 0 380 380" role="img" aria-label="꼭짓각과 밑각이 있는 삼각형을 사선으로 가로지른 흑백 그림. 표시각은 위쪽 ${top}도와 오른쪽 아래 ${bottom}도" style="display:block;width:min(100%,350px);height:auto;margin:8px auto"><path d="M${L} L${A} L${B} L${L} M${P} L${Q} L${C}" fill="none" stroke="#222" stroke-width="1.7" stroke-linejoin="round"/>${mark(L,angle(L,B),angle(L,A),14,`${left}°`,28)}${mark(P,angle(P,L),angle(P,Q),13,`${upper}°`,27)}${mark(A,angle(A,L),angle(A,B),15,"㉠",29)}${mark(Q,angle(Q,A),angle(Q,C),14,`${crossing}°`,29)}${mark(C,angle(C,Q),angle(C,B),13,"㉡",27)}</svg>`;
+      C=intersect(Q,rayPQ,[0,L[1]],0);
+    const svg=`<svg viewBox="0 0 380 380" role="img" aria-label="꼭짓각과 밑각이 있는 삼각형을 사선으로 가로지른 흑백 그림. 표시각은 위쪽 ㉯ ${top}도와 오른쪽 아래 ㉮ ${bottom}도" style="display:block;width:min(100%,350px);height:auto;margin:8px auto"><path d="M${L} L${A} L${B} L${L} M${B} L${C} M${P} L${Q} L${C}" fill="none" stroke="#222" stroke-width="1.7" stroke-linejoin="round"/>${mark(L,angle(L,B),angle(L,A),14,`${left}°`,28)}${mark(P,angle(P,L),angle(P,Q),13,`${upper}°`,27)}${mark(A,angle(A,L),angle(A,B),15,"㉯",29)}${mark(Q,angle(Q,A),angle(Q,C),14,`${crossing}°`,29)}${mark(C,angle(C,Q),angle(C,B),13,"㉮",27)}</svg>`;
     const sum=top+bottom;
-    return {prompt:`다음 그림에서 각 ㉠과 각 ㉡의 합을 구하여라.<br>${svg}`,answer:`${sum}°`,solution:`P에서 삼각형 APQ의 각은 180°−${upper}°이고, Q에서의 각은 180°−${crossing}°입니다. 따라서 ㉠=180°−(180°−${upper}°)−(180°−${crossing}°)=${top}°입니다. 큰 삼각형의 오른쪽 밑각은 180°−${left}°−${top}°=${rightBase}°이므로, QBC 삼각형의 B각은 ${left+top}°입니다. Q각은 180°−${crossing}°이므로 ㉡=180°−${left+top}°−(180°−${crossing}°)=${bottom}°입니다. 따라서 ㉠+㉡=${top}°+${bottom}°=${sum}°입니다.`};
+    return {prompt:`다음 그림에서 각 ㉮와 각 ㉯의 합을 구하여라.<br>${svg}`,answer:`${sum}°`,solution:`P에서 삼각형 APQ의 각은 180°−${upper}°이고, Q에서의 각은 180°−${crossing}°입니다. 따라서 ㉯=180°−(180°−${upper}°)−(180°−${crossing}°)=${top}°입니다. 큰 삼각형의 오른쪽 밑각은 180°−${left}°−${top}°=${rightBase}°이므로, QBC 삼각형의 B각은 ${left+top}°입니다. Q각은 180°−${crossing}°이므로 ㉮=180°−${left+top}°−(180°−${crossing}°)=${bottom}°입니다. 따라서 ㉮+㉯=${bottom}°+${top}°=${sum}°입니다.`};
   };
   const variants=[{left:65,upper:72,crossing:150},{left:62,upper:70,crossing:145},{left:68,upper:75,crossing:155},{left:60,upper:68,crossing:148}];
   const pools=variants.map(make);
