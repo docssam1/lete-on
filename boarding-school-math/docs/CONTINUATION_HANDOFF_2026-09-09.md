@@ -1,3 +1,14 @@
+# 2023 AMC 10B analogous practice completed (2026-12-06 KST)
+
+- Added 25 new item-specific practice questions, hints, and worked solutions in Korean, English, and Singapore Simplified Chinese. Original paper and official solution content were not changed.
+- Source concept tags match the item inventory exactly; every question routes directly through the paper study and tutor matcher. Added a focused test for pack completeness and routing.
+- Claude API quota was exhausted during 2023 AMC 10A. These 25 AMC 10B exercises were authored by Codex, not attributed to Claude. Numeric spot checks covered factorization, parity, counting, the floor equation, and arithmetic-sequence uniqueness.
+- Regression tests for AMC 10A/B 2023, AMC 10A 2024, and paper-review analysis pass 19/19. `node --check` and `git diff --check` pass.
+- Coverage advances from 445/1,040 to 470/1,040; 570 remain. Next: 2023 AMC 12A, then AMC 12B and 2022 AIME I/II.
+- The 2023 AMC 10A batch is already on GitHub Pages. This AMC 10B batch is ready for main commit/push and deployment.
+
+---
+
 # 2023 AMC 10A analogous practice completed (2026-12-06 KST)
 
 - Added one item-specific analogous practice question, hint, and worked solution for each of 25 questions in Korean, English, and Singapore Simplified Chinese. Original exam PDFs, answer keys, and official-solution files were not edited.
