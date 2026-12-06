@@ -122,7 +122,10 @@
   }
   function canonicalSteps(solution) {
     const fragment = document.createElement("div"); fragment.innerHTML = String(solution || "").replace(/<br\s*\/?\s*>/gi, "\n").replace(/<\/div\s*>/gi, "\n");
-    const lines = (fragment.textContent || "").split(/\n+/u).map(text => text.trim()).filter(Boolean);
+    let lines = (fragment.textContent || "").split(/\n+/u).map(text => text.trim()).filter(Boolean);
+    /* 한 문단으로 저장된 풀이는 문장 단위로 나누어 한 단계씩 보여 준다 (레벨업 풀이처럼) */
+    if (lines.length <= 2) lines = lines.flatMap(line => line.split(/(?<=(?:다|요)\.)\s+/u).map(part => part.trim()).filter(Boolean));
+    while (lines.length > 8) { let at = 0, best = Infinity; for (let i = 0; i < lines.length - 1; i++) { const size = lines[i].length + lines[i + 1].length; if (size < best) { best = size; at = i; } } lines.splice(at, 2, `${lines[at]} ${lines[at + 1]}`); }
     return lines.length ? lines : [normalized(solution) || "문제은행의 풀이 자료가 아직 없습니다."];
   }
   function escapeText(text) { const span = document.createElement("span"); span.textContent = String(text ?? ""); return span.innerHTML; }

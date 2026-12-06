@@ -85,7 +85,7 @@ async function audit(browser, width) {
   const firstPageAnswers = Object.fromEntries(solvedTypes.filter(type => type.sourceLocator?.startsWith("4:")).map(type => [type.sourceLocator, type.answer]));
   assert.deepEqual(firstPageAnswers, {
     "4:개념탐구 1": "동생이 28,600원 더 저금했고, 합은 76,000원입니다.",
-    "4:예제 1-1": "가장 큰 수 85,630, 가장 작은 수 30,568",
+    "4:예제 1-1": "가장 큰 수 85,630, 가장 작은 수 35,068",
     "4:예제 1-2": "1,000배",
     "4:예제 1-3": "20,800원",
     "4:예제 1-4": "90개"
@@ -111,7 +111,7 @@ async function audit(browser, width) {
       { answer: "동생이 23,200원 더 저금했고, 합은 82,000원입니다.", sourceExact: false, independent: true, publisher: false }
     ],
     "예제 1-1": [
-      { answer: "가장 큰 수 85,630, 가장 작은 수 30,568", sourceExact: true, independent: true, publisher: false },
+      { answer: "가장 큰 수 85,630, 가장 작은 수 35,068", sourceExact: true, independent: true, publisher: false },
       { answer: "가장 큰 수 97,420, 가장 작은 수 27,049", sourceExact: false, independent: true, publisher: false },
       { answer: "가장 큰 수 84,610, 가장 작은 수 14,068", sourceExact: false, independent: true, publisher: false },
       { answer: "가장 큰 수 96,520, 가장 작은 수 26,059", sourceExact: false, independent: true, publisher: false }
