@@ -14,9 +14,16 @@ body { -webkit-font-smoothing: antialiased; }
 .topbar-tools { padding: 8px 14px; border-radius: 999px; background: #efefef; color: var(--muted2); font-weight: 600; }
 
 /* 시작 화면: 로고 → HS Advisor 전환 */
-.splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: radial-gradient(120% 90% at 50% 0%, #fff 0%, #f3f4f8 100%); animation: sp-out .6s ease 4.3s forwards; cursor: pointer; }
+.splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: radial-gradient(70% 55% at 50% 48%, #fff 0%, #eceef5 55%, #d5d9e6 100%); animation: sp-out .6s ease 4.3s forwards; cursor: pointer; }
 .splash > * { grid-area: 1 / 1; }
-.sp-logo { width: min(260px, 62vw); height: auto; opacity: 0; animation: sp-logo 2.3s ease .15s both; }
+.sp-logo { position: relative; width: min(260px, 62vw); aspect-ratio: 357 / 122; opacity: 0; animation: sp-logo 2.3s ease .15s both; filter: drop-shadow(0 0 14px rgba(255,255,255,.95)) drop-shadow(0 6px 18px rgba(80,60,140,.18)); }
+.sp-logo img { display: block; width: 100%; height: 100%; }
+/* 로고 모양 안에서만 지나가는 흰 빛줄기 */
+.sp-logo::after { content: ""; position: absolute; inset: 0; -webkit-mask: url("./gfield-logo.png") center / 100% 100% no-repeat; mask: url("./gfield-logo.png") center / 100% 100% no-repeat; background: linear-gradient(100deg, transparent 38%, rgba(255,255,255,.95) 50%, transparent 62%) no-repeat; background-size: 260% 100%; background-position: 130% 0; animation: sp-sheen 1.5s ease-in-out .7s both; pointer-events: none; }
+/* 가는 레이저 선이 위에서 아래로 한 번 훑고 지나감 */
+.sp-beam { position: absolute; left: -14%; right: -14%; top: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.98) 30%, #fff 50%, rgba(255,255,255,.98) 70%, transparent); box-shadow: 0 0 10px 2px rgba(255,255,255,.85), 0 0 26px 6px rgba(190,205,255,.45); opacity: 0; animation: sp-beam 1.3s ease-in-out .6s both; pointer-events: none; }
+@keyframes sp-sheen { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+@keyframes sp-beam { 0% { top: -6%; opacity: 0; } 15% { opacity: .9; } 85% { opacity: .9; } 100% { top: 104%; opacity: 0; } }
 .sp-word { font-size: clamp(48px, 14vw, 78px); font-weight: 900; letter-spacing: -.045em; color: #14141c; opacity: 0; animation: sp-word 1.8s ease 2.5s both; background: linear-gradient(180deg, #2b2b3a 0%, #0e0e16 48%, #4a4a63 52%, #14141c 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; position: relative; }
 .sp-word span { background: linear-gradient(135deg, #ff9a3c, #e8481f 55%, #9b4dff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 @keyframes sp-logo { 0% { opacity: 0; transform: scale(.92); } 30% { opacity: 1; transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: scale(1.03); } }
