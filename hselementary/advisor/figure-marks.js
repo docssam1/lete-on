@@ -1,0 +1,170 @@
+/* 문제 그림 위에 판서(각 표시·선·글씨)를 얹고, 지문 글을 형광펜으로 표시한다.
+   문제 DOM은 고치지 않는다: 그림 SVG 맨 끝에 <g class="ad-layer"> 하나만 붙였다 뗀다.
+   좌표는 그림(viewBox) 좌표, 각도는 수학 각도(오른쪽 0°, 반시계 방향). */
+(function (root) {
+  'use strict';
+  const NS = 'http://www.w3.org/2000/svg';
+  const COL = { blue: '#2f6fb0', green: '#2f7a4d', rust: '#c0522d', ink: '#35483b', amber: '#b9770e' };
+  const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+  const pt = (c, r, a) => [c[0] + r * Math.cos(rad(a)), c[1] - r * Math.sin(rad(a))];
+  const ang = (from, to) => ((deg(Math.atan2(-(to[1] - from[1]), to[0] - from[0])) % 360) + 360) % 360;
+  const r1 = n => Math.round(n * 10) / 10;
+  const UNK = /^[㉠-㉿]$/u;
+
+  function mk(tag, attrs, parent) {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs || {}) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  function isect(p1, p2, p3, p4) {
+    const d = (p1[0] - p2[0]) * (p3[1] - p4[1]) - (p1[1] - p2[1]) * (p3[0] - p4[0]);
+    const a = p1[0] * p2[1] - p1[1] * p2[0], b = p3[0] * p4[1] - p3[1] * p4[0];
+    return [(a * (p3[0] - p4[0]) - (p1[0] - p2[0]) * b) / d, (a * (p3[1] - p4[1]) - (p1[1] - p2[1]) * b) / d];
+  }
+
+  /* 그림 안의 각도 호(A 명령)와 글자를 읽어, 호마다 중심·반지름·시작각·크기·이름표를 만든다 */
+  function parse(svg) {
+    const texts = [...svg.querySelectorAll('text')].map(el => ({ el, s: el.textContent.trim(), x: +el.getAttribute('x'), y: +el.getAttribute('y') }));
+    const arcs = [];
+    svg.querySelectorAll('path').forEach(p => {
+      const m = (p.getAttribute('d') || '').trim().match(/^M\s*(-?[\d.]+)[ ,]\s*(-?[\d.]+)\s*A\s*([\d.]+)[ ,]\s*([\d.]+)\s+0\s+(\d)[ ,]\s*(\d)\s+(-?[\d.]+)[ ,]\s*(-?[\d.]+)\s*$/);
+      if (!m) return;
+      const [x0, y0, rr, , fa, fs, x1, y1] = m.slice(1).map(Number);
+      const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy);
+      if (!L) return;
+      const r = Math.max(rr, L / 2), ux = dx / L, uy = dy / L, nx = -uy, ny = ux, h = Math.sqrt(Math.max(0, r * r - L * L / 4));
+      const sg = fa === fs ? -1 : 1;
+      const c = [(x0 + x1) / 2 + sg * h * nx, (y0 + y1) / 2 + sg * h * ny];
+      const a0 = ang(c, [x0, y0]), a1 = ang(c, [x1, y1]);
+      const start = fs === 0 ? a0 : a1, span = fs === 0 ? (a1 - a0 + 360) % 360 : (a0 - a1 + 360) % 360;
+      const arc = { c, r, start, span, end: start + span, label: '', text: null };
+      const mid = pt(c, r, start + span / 2);
+      let best = 1e9;
+      texts.forEach(t => { if (!t.s) return; const d = Math.hypot(t.x - mid[0], t.y - mid[1]); if (d < best && d < 80) { best = d; arc.label = t.s; arc.text = t; } });
+      arcs.push(arc);
+    });
+    const paths = [...svg.querySelectorAll('path')];
+    return {
+      arcs, texts,
+      num: () => arcs.filter(a => /^\d+°$/.test(a.label)),
+      unk: ch => arcs.find(a => a.label === ch),
+      poly: i => { const d = paths[i] ? paths[i].getAttribute('d') : ''; const n = (d.match(/-?\d+(?:\.\d+)?/g) || []).map(Number); const out = []; for (let k = 0; k + 1 < n.length; k += 2) out.push([n[k], n[k + 1]]); return out; },
+      val: a => parseInt(a.label, 10)
+    };
+  }
+
+  /* ---- 그림 위 판서 ---- */
+  function wedge(g, o) {
+    const { c, r, col, lab, fresh, i } = o;
+    let { start, end } = o; if (end < start) end += 360;
+    const span = end - start, p0 = pt(c, r, start), p1 = pt(c, r, end), large = span > 180 ? 1 : 0;
+    const delay = fresh ? `${(i * .45).toFixed(2)}s` : '0s';
+    const cls = fresh ? '' : ' is-static';
+    const fill = mk('path', { d: `M${r1(c[0])} ${r1(c[1])}L${r1(p0[0])} ${r1(p0[1])}A${r} ${r} 0 ${large} 0 ${r1(p1[0])} ${r1(p1[1])}Z`, fill: col, 'fill-opacity': o.fill ?? .2, stroke: 'none', class: 'ad-fade' + cls }, g);
+    const arc = mk('path', { d: `M${r1(p0[0])} ${r1(p0[1])}A${r} ${r} 0 ${large} 0 ${r1(p1[0])} ${r1(p1[1])}`, fill: 'none', stroke: col, 'stroke-width': 2.4, 'stroke-linecap': 'round', pathLength: 1, class: 'ad-pen' + cls }, g);
+    fill.style.animationDelay = arc.style.animationDelay = delay;
+    if (lab) text(g, { c: pt(c, o.lr || r + 13, o.la ?? (start + span / 2)), s: lab, col, size: o.size || 16, fresh, i: i + .5 });
+  }
+  function text(g, o) {
+    const t = mk('text', { x: r1(o.c[0]), y: r1(o.c[1] + (o.size || 16) * .34), 'text-anchor': 'middle', 'font-size': o.size || 16, fill: o.col || COL.ink, stroke: '#fffdf6', 'stroke-width': 3.2, 'paint-order': 'stroke', class: 'ad-hand' + (o.fresh ? ' ad-fade' : ' is-static'), 'font-weight': 700 }, g);
+    t.textContent = o.s;
+    if (o.fresh) t.style.animationDelay = `${((o.i || 0) * .45).toFixed(2)}s`;
+    return t;
+  }
+
+  function drawOps(g, fig, ops, fresh) {
+    ops.forEach((op, i) => {
+      const col = COL[op.col] || op.col || COL.blue, cls = fresh ? '' : ' is-static';
+      const arcOf = () => (typeof op.of === 'object' ? op.of : fig.arcs.find(a => a.label === op.of));
+      if (op.k === 'by' || op.k === 'opp' || op.k === 'comp') {
+        const a = arcOf(); if (!a) return;
+        const s = op.k === 'by' ? a.start : op.k === 'opp' ? a.start + 180 : a.end, e = op.k === 'comp' ? a.start + 360 : s + a.span;
+        let lr = op.lr;
+        if (op.lab && a.text && UNK.test(a.label)) lr = Math.hypot(a.text.x - a.c[0], a.text.y - a.c[1]) + 22;   // 원래 ㉠ 글자와 겹치지 않게 한 칸 밖에 쓴다
+        wedge(g, { c: a.c, r: a.r + (op.dr ?? 4), start: s, end: e, col, lab: op.lab, la: op.la, lr, size: op.size, fill: op.fill, fresh, i });
+      } else if (op.k === 'w') {
+        const c = op.c || arcOf().c;
+        wedge(g, { c, r: op.r || 46, start: op.a0, end: op.a1, col, lab: op.lab, la: op.la, lr: op.lr, size: op.size, fill: op.fill, fresh, i });
+      } else if (op.k === 'poly') {
+        const d = op.pts.map((p, k) => `${k ? 'L' : 'M'}${r1(p[0])} ${r1(p[1])}`).join('') + 'Z';
+        const f = mk('path', { d, fill: col, 'fill-opacity': op.fill ?? .1, stroke: 'none', class: 'ad-fade' + cls }, g);
+        const l = mk('path', { d, fill: 'none', stroke: col, 'stroke-width': 2.2, 'stroke-linejoin': 'round', pathLength: 1, class: 'ad-pen' + cls }, g);
+        f.style.animationDelay = l.style.animationDelay = fresh ? `${(i * .45).toFixed(2)}s` : '0s';
+      } else if (op.k === 'ring') {
+        const t = fig.texts.filter(x => x.s === op.text)[op.nth || 0]; if (!t) return;
+        const b = t.el.getBBox();
+        const e = mk('ellipse', { cx: r1(b.x + b.width / 2), cy: r1(b.y + b.height / 2), rx: r1(b.width / 2 + 6), ry: r1(b.height / 2 + 3.5), fill: 'none', stroke: col, 'stroke-width': 2.2, pathLength: 1, class: 'ad-pen' + cls }, g);
+        e.style.animationDelay = fresh ? `${(i * .45).toFixed(2)}s` : '0s';
+      } else if (op.k === 't') {
+        text(g, { c: op.c, s: op.s, col, size: op.size, fresh, i });
+      } else if (op.k === 'l') {
+        const l = mk('path', { d: `M${r1(op.p[0])} ${r1(op.p[1])}L${r1(op.q[0])} ${r1(op.q[1])}`, stroke: col, 'stroke-width': op.w || 2.4, 'stroke-linecap': 'round', fill: 'none', pathLength: 1, class: 'ad-pen' + cls }, g);
+        l.style.animationDelay = fresh ? `${(i * .45).toFixed(2)}s` : '0s';
+      }
+    });
+  }
+
+  function clearLayer(prompt) { prompt.querySelectorAll('.ad-layer').forEach(n => n.remove()); }
+
+  /* 단계 0..index 까지의 판서를 그림에 얹는다. 지난 단계는 흐리게, 이번 단계는 펜으로 그리듯 */
+  function paintFigure(prompt, steps, index, fig) {
+    clearLayer(prompt);
+    const svg = prompt.querySelector('svg'); if (!svg) return;
+    const g = mk('g', { class: 'ad-layer', 'pointer-events': 'none' }, svg);
+    fig = fig || parse(svg);
+    steps.forEach((st, k) => {
+      if (k > index || !st || !st.ops || !st.ops.length) return;
+      const grp = mk('g', { class: k < index ? 'is-old' : 'is-now' }, g);
+      drawOps(grp, fig, st.ops, k === index);
+    });
+  }
+
+  /* ---- 지문 형광펜 ---- */
+  function highlight(prompt, overlay, tokens, fresh) {
+    if (!tokens || !tokens.length) return;
+    const base = prompt.getBoundingClientRect();
+    const walker = document.createTreeWalker(prompt, NodeFilter.SHOW_TEXT, { acceptNode(n) { return n.parentElement && !n.parentElement.closest('.ad-question-marks,script,style') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
+    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    let k = 0;
+    [...new Set(tokens)].forEach(token => {
+      const re = new RegExp(`(?<![0-9.])${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![0-9.])`, 'gu');
+      nodes.forEach(node => {
+        re.lastIndex = 0; let m;
+        while ((m = re.exec(node.nodeValue))) {
+          const range = document.createRange(); range.setStart(node, m.index); range.setEnd(node, m.index + token.length);
+          [...range.getClientRects()].forEach(rc => {
+            const rect = mk('rect', { x: r1(rc.left - base.left - 2), y: r1(rc.top - base.top), width: r1(rc.width + 4), height: r1(rc.height), rx: 3, class: 'ad-hl' + (fresh ? '' : ' is-static') }, overlay);
+            if (fresh) rect.style.animationDelay = `${(k * .12).toFixed(2)}s`; k++;
+          });
+        }
+      });
+    });
+  }
+
+  /* ---- 지문 아래 글 표시 ---- */
+  function promptText(prompt) {
+    const c = prompt.cloneNode(true);
+    c.querySelectorAll('svg,.ad-question-marks').forEach(n => n.remove());
+    return c.textContent.replace(/\s+/g, ' ').trim();
+  }
+  function autoNote(prompt) {
+    const text = promptText(prompt), svg = prompt.querySelector('svg');
+    let ask = '';
+    const sentence = text.split(/(?<=[.?!])\s+/u).find(s => /구하/u.test(s));
+    if (sentence) {
+      let head = sentence.replace(/\s*(?:을|를)?\s*구하(?:세요|시오|여라|시오)?[^]*$/u, '');
+      if (/에서\s/u.test(head)) head = head.slice(head.lastIndexOf('에서 ') + 3);
+      else if (/,\s/u.test(head) && !/[㉠-㉿]\s*,\s*$/u.test(head.slice(0, head.lastIndexOf(', ') + 2))) head = head.slice(head.lastIndexOf(', ') + 2);
+      ask = head.trim();
+    }
+    const given = [];
+    const add = s => { if (s && !given.includes(s)) given.push(s); };
+    if (svg) svg.querySelectorAll('text').forEach(t => { const s = t.textContent.trim(); if (/^\d+(?:\.\d+)?\s*[°a-zA-Z가-힣%]*$/u.test(s)) add(s); });
+    (text.match(/\d+(?:\.\d+)?\s*(?:°|cm|m|km|g|kg|L|mL|%|개|명|원|장|번|시간|분|초)?/gu) || []).slice(0, 8).forEach(s => add(s.trim()));
+    return { ask, given: given.slice(0, 8) };
+  }
+
+  root.FigureMarks = { parse, paintFigure, highlight, autoNote, clearLayer, isect, ang, pt, COL };
+})(window);

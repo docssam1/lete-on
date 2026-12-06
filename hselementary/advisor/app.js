@@ -108,6 +108,8 @@
     $("lessonName").textContent = type.label || type.name; $("sourceBadge").textContent = practice ? "유사문제" : "교재 문제";
     $("questionPrompt").innerHTML = question.prompt || "문제 내용을 불러오지 못했습니다.";
     $("questionPrompt").querySelectorAll("script,iframe,object,embed").forEach(node => node.remove());
+    renderNote();
+    document.querySelector(".lesson-columns")?.classList.toggle("has-figure", Boolean($("questionPrompt").querySelector("svg")));
     $("answerWrap").hidden = true; $("questionAnswer").textContent = normalized(question.answer);
     if (question.answerVisual) {
       const diagram = document.createElement("div");
@@ -129,9 +131,16 @@
     return lines.length ? lines : [normalized(solution) || "문제은행의 풀이 자료가 아직 없습니다."];
   }
   function escapeText(text) { const span = document.createElement("span"); span.textContent = String(text ?? ""); return span.innerHTML; }
-  function paintSteps(steps, finalAnswer, label) {
+  /* 지문 아래 글 표시: 구하는 것 · 주어진 것 (판서가 있으면 판서 자료의 값을 쓴다) */
+  function renderNote(spec) {
+    const box = $("promptNote"), info = spec ? { ask: spec.ask, given: spec.given } : (window.FigureMarks ? window.FigureMarks.autoNote($("questionPrompt")) : null);
+    if (!info || (!info.ask && !(info.given || []).length)) { box.hidden = true; return; }
+    box.innerHTML = `${info.ask ? `<span class="pn-item"><b>구하는 것</b> ${escapeText(info.ask)}</span>` : ""}${(info.given || []).length ? `<span class="pn-item"><b>주어진 것</b> ${escapeText(info.given.join(", "))}</span>` : ""}<span class="pn-item pn-step" hidden><b>쓰는 성질</b> <span id="promptNoteStep"></span></span>`;
+    box.hidden = false;
+  }
+  function paintSteps(steps, finalAnswer, label, spec) {
     $("startLesson").hidden = Boolean(window.AdvisorBoard);
-    window.AdvisorBoard?.show?.({ steps, answer: finalAnswer, onFinish: () => { $("answerWrap").hidden = false; } });
+    window.AdvisorBoard?.show?.({ steps, answer: finalAnswer, spec, onFinish: () => { $("answerWrap").hidden = false; } });
     if (!window.AdvisorBoard) $("boardSurface").innerHTML = `${steps.map(step => `<p class="board-step">${escapeText(step)}</p>`).join("")}<button class="board-reveal" id="revealAnswer" type="button">풀이를 다 읽었어요 · 답 보기</button>`;
     $("boardSurface").querySelector("#revealAnswer")?.addEventListener("click", () => { $("answerWrap").hidden = false; });
     $("boardStatus").textContent = currentQuestion.practiceIndex != null ? label.replace("문제은행", "연습 문제") : label; $("startLesson").textContent = "풀이 다시 보기 ↻";
@@ -139,6 +148,8 @@
   async function startLesson() {
     if (!currentQuestion || !selectedType) return;
     const expectedAnswer = normalized(currentQuestion.answer), savedSteps = canonicalSteps(currentQuestion.solution), thisRequest = ++requestId;
+    const boardSpec = window.AdvisorBoards?.build(selectedType.id, currentQuestion, $("questionPrompt"));
+    if (boardSpec) { renderNote(boardSpec); paintSteps(boardSpec.steps, expectedAnswer, "그림 위에 판서로 풀이해요.", boardSpec); return; }
     $("startLesson").disabled = true; $("startLesson").textContent = "판서 준비 중…";
     $("boardStatus").textContent = "검증된 풀이를 차례대로 보여 드릴게요.";
     try {

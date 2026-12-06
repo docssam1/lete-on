@@ -38,3 +38,19 @@
 #boardStatus {max-width:100%;font-size:12px}
 #questionPrompt {word-break:keep-all}
 #answerInput {font-size:16px;min-width:0}
+
+/* 그림 위 판서·지문 형광펜·지문 아래 글 표시 */
+.ad-layer text, .ad-hand { font-family: "Gaegu", "Apple SD Gothic Neo", sans-serif; }
+.ad-layer .ad-pen { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ad-pen-write .8s ease-out forwards; }
+.ad-layer .ad-fade { opacity: 0; animation: ad-text-reveal .55s ease forwards; }
+.ad-layer .is-static { animation: none !important; stroke-dasharray: none; stroke-dashoffset: 0; opacity: 1; }
+.ad-layer .is-old { opacity: .5; }
+.ad-question-marks .ad-hl { fill: #ffd84d; fill-opacity: .55; mix-blend-mode: multiply; transform-box: fill-box; transform-origin: left center; animation: ad-hl-sweep .45s ease-out both; }
+.ad-question-marks .ad-hl.is-static { animation: none; }
+@keyframes ad-hl-sweep { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.prompt-note { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 2px; padding: 8px 11px; border-left: 3px solid #a85f48; background: #fbf6ea; font-size: 14px; line-height: 1.5; color: #3b473d; }
+.prompt-note .pn-item b { margin-right: 4px; color: #a85f48; font-size: 12px; letter-spacing: .02em; }
+.prompt-note .pn-step { flex-basis: 100%; }
+.prompt-note .pn-step b { color: #2f6fb0; }
+@media (prefers-reduced-motion: reduce) { .ad-layer .ad-pen, .ad-layer .ad-fade, .ad-question-marks .ad-hl { animation-duration: .01ms !important; animation-delay: 0ms !important; } }
+@media (min-width: 701px) { .lesson-columns.has-figure { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } }

@@ -7,7 +7,7 @@
   <title>HS 어드바이저 학습도우미</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./board.css">
-  <script defer src="./board.js"></script>
+  <script defer src="./figure-marks.js"></script><script defer src="./boards-u2.js"></script><script defer src="./board.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -64,7 +64,7 @@
         <div class="active-lesson" id="activeLesson" hidden>
           <div class="lesson-title"><div><p class="eyebrow" id="lessonBreadcrumb"></p><h2 id="lessonName"></h2></div><button class="quiet-button" id="similarButton" type="button">비슷한 문제 풀기 <span aria-hidden="true">↗</span></button></div>
           <div class="lesson-columns">
-            <article class="question-card"><div class="card-label"><span>오늘의 문제</span><span id="sourceBadge" class="source-badge">검증 문항</span></div><div id="questionPrompt" class="question-prompt"></div><div class="answer-input-wrap" id="answerInputWrap" hidden><label for="answerInput">내 답</label><input id="answerInput" type="text" autocomplete="off" placeholder="답을 입력해 보세요"><button id="checkAnswer" class="primary-button" type="button">답 확인</button><p id="answerFeedback" class="answer-feedback" aria-live="polite"></p></div><button id="returnOriginal" class="text-button return-original" type="button" hidden>처음 문제로 돌아가기</button><div class="answer-wrap" id="answerWrap" hidden><b>답</b><span id="questionAnswer"></span></div></article>
+            <article class="question-card"><div class="card-label"><span>오늘의 문제</span><span id="sourceBadge" class="source-badge">검증 문항</span></div><div id="questionPrompt" class="question-prompt"></div><div class="prompt-note" id="promptNote" hidden></div><div class="answer-input-wrap" id="answerInputWrap" hidden><label for="answerInput">내 답</label><input id="answerInput" type="text" autocomplete="off" placeholder="답을 입력해 보세요"><button id="checkAnswer" class="primary-button" type="button">답 확인</button><p id="answerFeedback" class="answer-feedback" aria-live="polite"></p></div><button id="returnOriginal" class="text-button return-original" type="button" hidden>처음 문제로 돌아가기</button><div class="answer-wrap" id="answerWrap" hidden><b>답</b><span id="questionAnswer"></span></div></article>
             <article class="board-card"><div class="board-top"><div><span class="board-kicker">HANDWRITTEN LESSON</span><h3>선생님 풀이</h3></div><span class="chalk-icon" aria-hidden="true">✎</span></div><div class="board-surface" id="boardSurface"><p class="board-hint">문제를 먼저 생각해 보고<br>풀이 시작을 눌러 보세요.</p></div><div class="board-controls"><span id="boardStatus">검증된 답과 풀이를 바탕으로 진행합니다.</span><button id="startLesson" class="primary-button" type="button">풀이 시작 <span aria-hidden="true">→</span></button></div></article>
           </div>
         </div>

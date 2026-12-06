@@ -56,11 +56,11 @@
       if (this._host) this._host.replaceChildren();
       clearPromptMarks();
     },
-    show({ steps = [], answer = '', onFinish = function () {} } = {}) {
+    show({ steps = [], answer = '', onFinish = function () {}, spec = null } = {}) {
       this.reset();
       this._host = document.getElementById('boardSurface');
       if (!this._host) return;
-      this._state = { steps: Array.isArray(steps) ? steps.map(String) : [], answer: String(answer), onFinish, index: -1, done: false };
+      this._state = { steps: Array.isArray(steps) ? steps.map(x => (x && typeof x === 'object') ? { ...x, t: String(x.t) } : { t: String(x) }) : [], answer: String(answer), onFinish, spec, index: -1, done: false };
       const shell = html('div', 'ad-board', this._host);
       const paper = html('div', 'ad-board-paper', shell);
       const svg = el('svg', { class: 'ad-board-ink', role: 'img', 'aria-label': '손글씨 풀이 판서', viewBox: '0 0 700 220' }, paper);
@@ -73,7 +73,7 @@
       prev.addEventListener('click', () => this._move(-1));
       next.addEventListener('click', () => this._move(1));
       this._state.ui = { shell, paper, svg, caption, prev, next, counter };
-      this._resize = () => { if (this._state && this._state.index >= 0) this._draw(); this._markQuestion(); };
+      this._resize = () => { if (this._state && this._state.index >= 0) { this._fresh = false; this._draw(); this._fresh = true; } };
       window.addEventListener('resize', this._resize, { passive: true });
       this._move(1);
     },
@@ -92,7 +92,7 @@
       const isAnswer = index === s.steps.length;
       const relationAnswer = s.answer.match(/^\(1\)\s*[><=],\s*\(2\)\s*[><=],\s*\(3\)\s*[><=],\s*\(4\)\s*[><=]$/u);
       const answerText = relationAnswer ? `답: ${s.answer.replace(/\(\d\)\s*/gu, '').replace(/,\s*/gu, ' ')}` : `답: ${s.answer}`;
-      const text = isAnswer ? (s.answer ? answerText : '풀이를 마쳤어요.') : s.steps[index];
+      const text = isAnswer ? (s.answer ? answerText : '풀이를 마쳤어요.') : s.steps[index].t;
       u.svg.replaceChildren();
       this._markQuestion();
       document.getElementById('answerWrap').hidden = !isAnswer;
@@ -101,7 +101,9 @@
       let x = 0, y = 0, delay = 0;
       const fontSize = 25;
       const advance = ch => /[.,: ]/.test(ch) ? 8 : glyphs[ch] ? 15 : 23;
-      for (const word of text.match(/=?\d+(?:[.,]\d+)*(?:[×÷+−]\d+)*|[^\d\s=]+|=|\s/g) || []) {
+      for (const [lineNo, lineText] of text.split('\n').entries()) {
+      if (lineNo) { x = 0; y += 42; }
+      for (const word of lineText.match(/=?\d+(?:[.,]\d+)*°?(?:[×÷+−]\d+(?:[.,]\d+)*°?)*|[^\d\s=]+|=|\s/g) || []) {
         const length = [...word].reduce((sum,c) => sum + advance(c),0);
         if (x && length <= width-12 && x+length > width-12) { x=0; y+=34; }
         if (/^\s+$/u.test(word)) { x += length; continue; }
@@ -125,6 +127,7 @@
           x += advance(ch);
         }
       }
+      }
       u.svg.setAttribute('viewBox', '0 0 '+width+' '+(y+60));
       u.svg.style.height = (y+60)+'px';
       u.svg.setAttribute('aria-label', text);
@@ -145,7 +148,21 @@
       clearPromptMarks();
       const prompt = document.getElementById('questionPrompt'), s = this._state;
       if (!prompt || !s) return;
-      const refs = s.steps[s.index] || s.answer;
+      const cur = s.index >= s.steps.length ? (s.spec && s.spec.answerStep) : s.steps[s.index];
+      if (cur && (cur.ops || cur.hl) && root.FigureMarks) {
+        const steps = s.steps.concat(s.spec && s.spec.answerStep ? [s.spec.answerStep] : []);
+        const fresh = this._fresh !== false;
+        root.FigureMarks.paintFigure(prompt, steps.map((x, k) => (k === s.steps.length ? { ops: [...(s.steps[s.steps.length - 1].ops || []), ...(x.ops || [])] } : x)), s.index, null);
+        const overlay = el('svg', { class: 'ad-question-marks', 'aria-hidden': 'true' }, prompt);
+        overlay.style.width = `${prompt.scrollWidth}px`; overlay.style.height = `${prompt.scrollHeight}px`;
+        overlay.setAttribute('viewBox', `0 0 ${prompt.scrollWidth} ${prompt.scrollHeight}`);
+        root.FigureMarks.highlight(prompt, overlay, cur.hl || [], fresh);
+        const noteEl = document.getElementById('promptNoteStep');
+        if (noteEl) { noteEl.textContent = cur.note || ''; noteEl.parentElement.hidden = !cur.note; }
+        return;
+      }
+      const noteEl0 = document.getElementById('promptNoteStep'); if (noteEl0) noteEl0.parentElement.hidden = true;
+      const refs = (typeof cur === 'object' && cur ? cur.t : cur) || s.answer;
       const tokens = [...new Set(refs.match(/(?<![0-9.])\d+(?:\.\d+)?/gu) || [])]
         .filter(v => /\d/.test(v)).sort((a, b) => b.length - a.length);
       if (!tokens.length) return;
@@ -180,7 +197,8 @@
 
   function clearPromptMarks() {
     const prompt = document.getElementById('questionPrompt');
-    if (prompt) prompt.querySelectorAll('.ad-question-marks').forEach(n => n.remove());
+    if (prompt) { prompt.querySelectorAll('.ad-question-marks').forEach(n => n.remove()); if (root.FigureMarks) root.FigureMarks.clearLayer(prompt); }
+    const noteStep = document.getElementById('promptNoteStep'); if (noteStep) { noteStep.textContent = ''; noteStep.parentElement.hidden = true; }
   }
   root.AdvisorBoard = Board;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { Board._host = document.getElementById('boardSurface'); });
