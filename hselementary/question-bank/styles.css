@@ -1871,6 +1871,7 @@ svg.geometry-diagram.source62-overlap-area{aspect-ratio:280/320;width:min(230px,
 .question-item:not([data-color-figure]) .question-prompt svg text:not(.chart-question){font-weight:400!important}
 .type-preview-question.is-monochrome :is(svg,.source41-number-card,.number-card,.source41-skip-sequence,.source41-masked-number,.source41-condition-list){filter:grayscale(1)}
 .type-preview-question.is-monochrome svg text:not(.chart-question){font-weight:400!important}
+.type-preview-source-note{padding:8px 12px;border-bottom:1px solid #e7c98c;background:#fff8e8;color:#704d11;font-size:10px;line-height:1.45;font-weight:700}
 /* 2026-11-30 6-2 3단원 창작 연습: 세 방향 그림이 한 단에서 너무 작아 키운다 */
 .question-item[data-type-id^="6-2-u3-t"] svg.geometry-diagram.stack-projections,.question-item[data-type-id^="6-2-u3-t"] svg.geometry-diagram.isometric-stack{width:min(420px,100%);height:auto}
 /* 4-2 심화 그림 원본 대조(2026-11-30): 책에서 읽히는 크기로 키우고, 원본처럼 색칠·같은 길이 표시 */

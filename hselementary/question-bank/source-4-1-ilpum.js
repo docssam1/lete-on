@@ -82,7 +82,7 @@
       difficultyBand: 0,
       reviewLocked: false,
       generationMode: "fixed-verified-pool",
-      verifiedVariantCount: 1,
+      verifiedVariantCount: item.similarVariants ? item.similarVariants.length + 1 : 1,
       sameForAllDifficulties: true,
       ...(independentlyVerified ? { independentAnswerVerified: true } : {}),
       answerVisualRequired: Boolean(item.answerVisual),
@@ -164,21 +164,24 @@
     const fixedEntry = fixedById.get(type.id);
     if (fixedEntry) {
       const { item, independentlyVerified, publisherVerified } = fixedEntry;
+      const variantIndex = Math.max(0, Math.trunc(Number(args[3]) || 0));
+      const variant = variantIndex > 0 ? item.similarVariants?.[(variantIndex - 1) % item.similarVariants.length] : null;
+      const selected = variant || item;
       return {
-        prompt: item.prompt,
-        answer: item.answer,
-        solution: item.solution,
+        prompt: selected.prompt,
+        answer: selected.answer,
+        solution: selected.solution,
         ...(item.answerVisual ? { answerVisual: item.answerVisual, answerKeyVisual: true, automaticGrading: false } : {}),
         typeId: type.id,
         sourceItemId: type.sourceItemId,
         generator: fixedGenerator,
         generationMode: "fixed-verified-pool",
-        verifiedPoolIndex: 0,
-        verifiedVariantCount: 1,
-        verifiedVariantTarget: 1,
+        verifiedPoolIndex: variant ? variantIndex : 0,
+        verifiedVariantCount: item.similarVariants ? item.similarVariants.length + 1 : 1,
+        verifiedVariantTarget: item.similarVariants ? item.similarVariants.length + 1 : 1,
         difficulty: "일품 기준",
         sourceStructurePreserved: true,
-        sourceExact: false,
+        sourceExact: !variant,
         publisherAnswerVerified: publisherVerified,
         officialAnswerVerified: publisherVerified,
         ...(independentlyVerified ? { independentAnswerVerified: true } : {})
