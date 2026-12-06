@@ -5421,7 +5421,7 @@
     const center = [70, 70];
     const rim = [[20, 20], [70, 20], [120, 20], [120, 70], [120, 120], [70, 120], [20, 120], [20, 70]];
     const sectors = [
-      { label: "나", x: 43, y: 43, starX: 56, starY: 57, vector: [-1, -2] }, { label: "다", x: 97, y: 43, starX: 84, starY: 57, vector: [1, -2] },
+      { label: "나", x: 53, y: 36, starX: 56, starY: 57, vector: [-1, -2] }, { label: "다", x: 87, y: 36, starX: 84, starY: 57, vector: [1, -2] },
       { label: "라", x: 110, y: 58, starX: 94, starY: 64, vector: [2, -1] }, { label: "마", x: 110, y: 92, starX: 94, starY: 80, vector: [2, 1] },
       { label: "바", x: 97, y: 107, starX: 84, starY: 93, vector: [1, 2] }, { label: "사", x: 43, y: 107, starX: 56, starY: 93, vector: [-1, 2] },
       { label: "아", x: 30, y: 92, starX: 46, starY: 80, vector: [-2, 1] }, { label: "가", x: 30, y: 58, starX: 46, starY: 64, vector: [-2, -1] }

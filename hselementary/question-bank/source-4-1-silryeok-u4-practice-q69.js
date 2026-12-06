@@ -13,8 +13,12 @@
   const mark=(o,a,b,r,label,labelR=r+15)=>{
     let sweep=(b-a+Math.PI*2)%(Math.PI*2);
     if(sweep>Math.PI){[a,b]=[b,a];sweep=Math.PI*2-sweep;}
-    const [sx,sy]=polar(o,r,a),[ex,ey]=polar(o,r,b),[tx,ty]=polar(o,labelR,(a+b)/2);
-    return `<path d="M${sx} ${sy}A${r} ${r} 0 0 1 ${ex} ${ey}" fill="none" stroke="#222" stroke-width="1.1"/><text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#222">${label}</text>`;
+    const mid=a+sweep/2,tw=[...String(label)].reduce((n,ch)=>n+(/[0-9]/.test(ch)?0.56:ch==="°"?0.42:1),0)*12,th=10.3;
+    const fit=label?Math.max(...[a,b].map(t=>tw/2*Math.abs(Math.sin(t))+th/2*Math.abs(Math.cos(t))+2))/Math.sin(sweep/2):0;
+    const ext=tw/2*Math.abs(Math.cos(mid))+th/2*Math.abs(Math.sin(mid));
+    const dist=Math.max(labelR,fit),rr=Math.max(r,dist-ext-2.5);
+    const [sx,sy]=polar(o,rr,a),[ex,ey]=polar(o,rr,b),[tx,ty]=polar(o,dist,mid);
+    return `<path d="M${sx} ${sy}A${rr} ${rr} 0 0 1 ${ex} ${ey}" fill="none" stroke="#222" stroke-width="1.1"/><text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#222">${label}</text>`;
   };
   const make=({left,right,bottom})=>{
     const answer=left+right+bottom;

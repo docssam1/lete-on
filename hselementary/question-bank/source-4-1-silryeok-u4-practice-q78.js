@@ -16,8 +16,12 @@
   const mark=(o,a,b,r,label,labelR=r+13)=>{
     let sweep=(b-a+Math.PI*2)%(Math.PI*2);
     if(sweep>Math.PI){[a,b]=[b,a];sweep=Math.PI*2-sweep;}
-    const mid=(a+b)/2,sx=o[0]+r*Math.cos(a),sy=o[1]+r*Math.sin(a),ex=o[0]+r*Math.cos(b),ey=o[1]+r*Math.sin(b),tx=o[0]+labelR*Math.cos(mid),ty=o[1]+labelR*Math.sin(mid);
-    return `<path d="M${sx} ${sy}A${r} ${r} 0 0 1 ${ex} ${ey}" fill="none" stroke="#222" stroke-width="1.2"/><text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#222">${label}</text>`;
+    const mid=a+sweep/2,tw=[...String(label)].reduce((n,ch)=>n+(/[0-9]/.test(ch)?0.56:ch==="°"?0.42:1),0)*12,th=10.3;
+    const fit=label?Math.max(...[a,b].map(t=>tw/2*Math.abs(Math.sin(t))+th/2*Math.abs(Math.cos(t))+2))/Math.sin(sweep/2):0;
+    const ext=tw/2*Math.abs(Math.cos(mid))+th/2*Math.abs(Math.sin(mid));
+    const dist=Math.max(labelR,fit),rr=Math.max(r,dist-ext-2.5);
+    const sx=o[0]+rr*Math.cos(a),sy=o[1]+rr*Math.sin(a),ex=o[0]+rr*Math.cos(b),ey=o[1]+rr*Math.sin(b),tx=o[0]+dist*Math.cos(mid),ty=o[1]+dist*Math.sin(mid);
+    return `<path d="M${sx} ${sy}A${rr} ${rr} 0 0 1 ${ex} ${ey}" fill="none" stroke="#222" stroke-width="1.2"/><text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#222">${label}</text>`;
   };
   const make=({topLeft,topRight,bottomLeft,bottomRight})=>{
     // 두 위쪽 변은 한 직선이다. 네 주어진 각으로 두 아래 꼭짓점을 교차해 그린다.

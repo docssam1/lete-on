@@ -27,9 +27,13 @@
     let to = Math.atan2(b[1] - origin[1], b[0] - origin[0]);
     let sweep = (to - from + Math.PI * 2) % (Math.PI * 2);
     if (sweep > Math.PI) { [from, to] = [to, from]; sweep = Math.PI * 2 - sweep; }
-    const s = point(origin, from, radius), e = point(origin, to, radius);
-    const mid = point(origin, from + sweep / 2, labelRadius);
-    return `<path d="M${s[0].toFixed(1)} ${s[1].toFixed(1)}A${radius} ${radius} 0 0 1 ${e[0].toFixed(1)} ${e[1].toFixed(1)}" fill="none" stroke="#222" stroke-width="1.1"/><text x="${mid[0].toFixed(1)}" y="${mid[1].toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#222">${label}</text>`;
+    const mid = from + sweep / 2, tw = [...String(label)].reduce((n, ch) => n + (/[0-9]/.test(ch) ? 0.56 : ch === "°" ? 0.42 : 1), 0) * 12, th = 10.3;
+    const fit = Math.max(...[from, to].map(t => tw / 2 * Math.abs(Math.sin(t)) + th / 2 * Math.abs(Math.cos(t)) + 2)) / Math.sin(sweep / 2);
+    const ext = tw / 2 * Math.abs(Math.cos(mid)) + th / 2 * Math.abs(Math.sin(mid));
+    const dist = Math.max(labelRadius, fit), rr = Math.max(radius, dist - ext - 2.5);
+    const s = point(origin, from, rr), e = point(origin, to, rr);
+    const at = point(origin, mid, dist);
+    return `<path d="M${s[0].toFixed(1)} ${s[1].toFixed(1)}A${rr.toFixed(1)} ${rr.toFixed(1)} 0 0 1 ${e[0].toFixed(1)} ${e[1].toFixed(1)}" fill="none" stroke="#222" stroke-width="1.1"/><text x="${at[0].toFixed(1)}" y="${at[1].toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#222">${label}</text>`;
   };
 
   const L0 = [70, 0], C0 = [160, 0], R0 = [250, 0];

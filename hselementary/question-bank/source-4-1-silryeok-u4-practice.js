@@ -18,10 +18,15 @@
     const r = angle * Math.PI / 180;
     return [origin[0] + radius * Math.cos(r), origin[1] + radius * Math.sin(r)];
   };
+  /* 각 안쪽(이등분 방향)에서 두 변에 닿지 않는 가장 가까운 자리에 숫자를 두고, 호도 숫자 밑으로 따라간다 */
   const arc = (o, from, to, radius, text = "") => {
-    const a = pointOn(o, from, radius), b = pointOn(o, to, radius), sweep = ((to - from) % 360 + 360) % 360;
-    const mid = from + sweep / 2, label = pointOn(o, mid, radius + 13);
-    return `<path d="M${a[0]} ${a[1]} A${radius} ${radius} 0 ${sweep > 180 ? 1 : 0} 1 ${b[0]} ${b[1]}" fill="none" stroke="#222" stroke-width="1.1"/><text x="${label[0]}" y="${label[1]}" text-anchor="middle" dominant-baseline="central" font-size="12">${text}</text>`;
+    const sweep = ((to - from) % 360 + 360) % 360, mid = from + sweep / 2, rad = x => x * Math.PI / 180;
+    const w = [...text].reduce((n, ch) => n + (/[0-9]/.test(ch) ? 0.56 : ch === "°" ? 0.42 : 1), 0) * 12, h = 10.3;
+    const fit = sweep >= 180 ? 0 : Math.max(...[from, to].map(t => w / 2 * Math.abs(Math.sin(rad(t))) + h / 2 * Math.abs(Math.cos(rad(t))) + 2)) / Math.sin(rad(sweep / 2));
+    const ext = w / 2 * Math.abs(Math.cos(rad(mid))) + h / 2 * Math.abs(Math.sin(rad(mid)));
+    const dist = Math.max(radius + 13, fit), r = Math.max(radius, dist - ext - 2.5);
+    const a = pointOn(o, from, r), b = pointOn(o, to, r), label = pointOn(o, mid, dist);
+    return `<path d="M${a[0]} ${a[1]} A${r} ${r} 0 ${sweep > 180 ? 1 : 0} 1 ${b[0]} ${b[1]}" fill="none" stroke="#222" stroke-width="1.1"/><text x="${label[0]}" y="${label[1]}" text-anchor="middle" dominant-baseline="central" font-size="12">${text}</text>`;
   };
   const make = ({ left, right }) => {
     const a = [30, 190], b = [145, 75], c = [260, 190];
