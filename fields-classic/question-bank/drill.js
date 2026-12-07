@@ -15,9 +15,32 @@ import * as FOLD from "./fold-visuals.js?v=20261123a";
 import { makeGeometryWorksheetProblem, geometryWorksheetMarkup } from "./geometry-worksheet-problem.js?v=20261101m";
 
 // 유형 → 문제 만들기: 공방 전용(make) · 문제은행 생성기(generator) · 쌓기나무 엔진(worksheetCode, 문제은행 화면과 같은 부르기)
-export const drillGenerator = (type) => type.make
+const baseGenerator = (type) => type.make
   || GENERATORS[type.generator]
   || (type.worksheetCode ? ({ difficulty }, attempt = 0) => makeGeometryWorksheetProblem(type, difficulty, 0, null, attempt) : null);
+// 답이 π·대분수·비·여러 값 꼴로 자주 나와 숫자판 꼴(수 · 수 + 단위 · 쉼표 수 · 분수 · 여러 칸)이 5문제 중 한둘뿐인 문제은행 유형.
+// 연습 게임에서만 숫자판 꼴이 나올 때까지 같은 생성기로 다시 뽑는다(문제 글·풀이·답은 문제은행 그대로, 뽑는 문제만 가린다).
+// 유형을 더하려면 drill-audit.mjs가 「답 꼴 맞음」으로 흔들릴 때 여기에 id를 넣는다.
+const KEYPAD_PICKY = new Set([
+  "c2-period-nth", "c3-sector-measure", "c3-rotate-sweep", "c3-circumcenter-right", "c3-regular-polyhedron", "c3-solid-similarity", "c3-shortest-path",
+  "c3-pythagoras-apply", "c3-number-line-split", "c3-absolute-value", "c3-expression-value", "c3-equal-ratio",
+  "c4-pyth-side", "c4-expectation", "c4-triangle-area-sin", "c4-solid-diagonal", "c4-abs-equation", "c4-linear-basic", "c4-linear-eq", "c4-linear-range",
+  "c4-fixed-point", "c4-vieta-make", "c4-two-lines"
+]);
+export const drillGenerator = (type) => {
+  const gen = baseGenerator(type);
+  if (!gen || !KEYPAD_PICKY.has(type.id)) return gen;
+  return (opts, attempt = 0) => {
+    let last = null;
+    for (let t = 0; t < 40; t++) {
+      const p = gen(opts, attempt * 40 + t);
+      if (!p) continue;
+      last = p;
+      if (answerShape(p.answer) || choiceShape(p) || gridShape(p)) return p;
+    }
+    return last;
+  };
+};
 // 2권·접기·쌓기나무 그림: 문제은행 화면(app.js visualMarkup)과 같은 감싸는 class로 그린다
 export const EXTRA_VISUALS = Object.freeze({
   "equal-partition-tree": ["equal-partition-visual", B2.equalPartitionTreeMarkup], "shape-sum-table": ["shape-sum-visual", B2.shapeSumTableMarkup],
