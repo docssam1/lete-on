@@ -363,15 +363,20 @@
     }
     announce("이 유형에는 더 풀 수 있는 다른 문제가 없어요.");
   });
+  /* 교재 원문에서 답이 하나 더 성립하는 문항. 답지 답과 함께 맞는 것으로 채점한다(유사문제에는 쓰지 않는다).
+     일품 확인학습 28번: 몫이 가장 큰 나눗셈이 865÷34(차 10), 856÷34(차 19) 두 가지다. */
+  const ALSO_CORRECT = { "4-1i-u3-p131-practice-28": ["19", "10,19", "19,10", "10과19", "19와10", "10또는19", "19또는10"] };
   $("checkAnswer").addEventListener("click", () => {
     const clean = v => normalized(v).normalize("NFC").replace(/\s/g, "").replace(/(\d),(?=\d{3}(?:\D|$))/g,"$1");
-    const entered = clean($("answerInput").value), answer = clean(currentQuestion.answer);
+    /* 정답 끝의 「※답지 기준」 표시는 답이 아니므로 떼고 비교한다(남겨 두면 「12군데」처럼 단위까지 쓴 답이 틀림이 된다) */
+    const entered = clean($("answerInput").value), answer = clean(currentQuestion.answer).replace(/※답지기준$/u, "");
+    const also = !currentPractice && ALSO_CORRECT[selectedType?.id]?.includes(entered);
     /* 값 하나짜리 답(수·분수 + 단위)은 단위를 빼고 써도 맞는 것으로 본다. 이런 답만 틀림을 확실히 가릴 수 있다 */
     const numeric = answer.match(/^(-?\d+(?:\.\d+)?(?:\/\d+)?)([^\d\/.,()]*)$/u);
     const expectedRelations = answer.match(/[><=]/g)?.join("") || "";
     const enteredRelations = entered.match(/[><=]/g)?.join("") || "";
     const relationAnswer = expectedRelations.length >= 2 && /^[><=,()\d]+$/u.test(answer) && enteredRelations === expectedRelations;
-    const correct = entered && (entered === answer || entered === numeric?.[1] || relationAnswer);
+    const correct = entered && (entered === answer || entered === numeric?.[1] || relationAnswer || also);
     $("answerFeedback").textContent = !entered ? "답을 먼저 써 보세요." : correct ? "맞았어요! 풀이도 확인해 보세요." : numeric ? "다시 계산해 보세요." : "표현이 다를 수 있어요. 풀이의 답과 비교해 보세요.";
     $("answerFeedback").classList.toggle("is-correct", Boolean(correct));
     if (!entered) return;
