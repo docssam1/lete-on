@@ -2,12 +2,12 @@
 // 논증(그림·장면·주장·이유)은 course2-proofs/<권>.js 그대로 — 그림은 진행값 k의 순수 함수라 시간 t로 바로 그린다.
 // 영상이 더하는 것: 3D 종이 위 원근으로 붙인 그림 · 카메라는 그리는 동안 고정 · 장면마다 쌓이는 「따져 보기」 카드 ·
 // 수학사·꿀팁 카드 · 「다른 모양으로」 저절로 보기 · 정리 카드 · 독쌤 목소리(대사 id fcf-<권>-<논증>-…)
-import { figure } from "../proof-board.js?v=20261208c";
+import { figure, mixParams } from "../proof-board.js?v=20261208g";
 import { THREE, createStage, aimCamera, blendShot } from "./film-engine.js?v=20261128u";
 import { createFigure3D } from "./figure3d.js?v=20261128y";
 import { symHtml, symPlain } from "../geo-notation.js?v=20261208c";
 import { $, makeOverlay, startFilm, clamp, seg, ease, easeOut, lerp } from "./film-kit.js?v=20261208c";
-import { buildProofFilm, PROOF_BOOKS, PROOF_TAGS, CUSTOM_FILMS } from "./proof-film-script.js?v=20261208d";
+import { buildProofFilm, PROOF_BOOKS, PROOF_TAGS, CUSTOM_FILMS } from "./proof-film-script.js?v=20261208g";
 
 const q = new URLSearchParams(location.search);
 const book = PROOF_TAGS[q.get("book")] ? q.get("book") : "g1";
@@ -100,12 +100,15 @@ function shotAt(t) {
 const corner = new THREE.Vector3();
 function project(x, z) { corner.set(x, 0.004, z).project(S.camera); return [(corner.x * 0.5 + 0.5) * innerWidth, (-corner.y * 0.5 + 0.5) * innerHeight]; }
 const drawn = [{ key: "" }, { key: "" }];
-function paint(_, slot, k, seed, opacity) {
-  const key = `${k.toFixed(3)}|${seed}|${opacity.toFixed(2)}`;
+function paint(_, slot, k, seed, opacity, to, u = 0) {
+  const key = `${k.toFixed(3)}|${seed}|${opacity.toFixed(2)}|${to}|${u.toFixed(3)}`;
   if (drawn[slot].key === key) return;
   drawn[slot].key = key;
-  figs[slot].build((f) => proof.draw(f, k, proof.params(seed)), opacity);
+  const p = to == null ? proof.params(seed) : mixParams(proof.params(seed), proof.params(to), u);
+  figs[slot].build((f) => proof.draw(f, k, p), opacity);
 }
+// 두 모양을 섞을 수 있으면 과정을 보이며 바꾸고(morph), 아니면 겹쳐 바꾼다
+const canMorph = (a, b) => !!proof.morph && !!mixParams(proof.params(a), proof.params(b), 0);
 // 장면 하나를 다 그리면 꼭짓점(작은 점 · 없으면 첫 다각형 꼭짓점)마다 별이 반짝인다
 const glintPts = new Map();
 function pointsOf(k, seed) {
@@ -134,8 +137,14 @@ function figureAt(t) {
   const vs = seg0("vary");
   if (vs && t >= vs.t0 && t < vs.t1 + 0.6) { // 다른 모양으로: 3가지를 차례로 겹쳐 바꾼다
     const per = (vs.t1 - vs.t0) / 3, j = clamp(Math.floor((t - vs.t0) / per), 0, 2), fade = ease(seg(t - vs.t0 - j * per, 0, 0.6));
-    if (t < vs.t1) { paint(sheets[0], 0, N, j + 1, fade); paint(sheets[1], 1, N, j, 1 - fade); }
-    else { const back = ease(seg(t, vs.t1, vs.t1 + 0.6)); paint(sheets[0], 0, N, 0, back); paint(sheets[1], 1, N, 3, 1 - back); } // 끝나면 처음 모양으로
+    if (t < vs.t1) {
+      if (canMorph(j, j + 1)) { const u = ease(seg(t - vs.t0 - j * per, 0, Math.min(1.8, per * 0.6))); paint(sheets[0], 0, N, j, 1, j + 1, u); paint(sheets[1], 1, N, 0, 0); }
+      else { paint(sheets[0], 0, N, j + 1, fade); paint(sheets[1], 1, N, j, 1 - fade); }
+    } else {
+      const back = ease(seg(t, vs.t1, vs.t1 + 0.9));
+      if (canMorph(3, 0)) { paint(sheets[0], 0, N, 3, 1, 0, back); paint(sheets[1], 1, N, 0, 0); }
+      else { paint(sheets[0], 0, N, 0, back); paint(sheets[1], 1, N, 3, 1 - back); }
+    } // 끝나면 처음 모양으로
     const pill = $("vary");
     pill.textContent = `${proof.vary} · ${j + 1} / 3`;
     pill.style.opacity = String(easeOut(seg(t, vs.t0, vs.t0 + 0.5)) * (1 - ease(seg(t, vs.t1 - 0.4, vs.t1))));

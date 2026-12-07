@@ -8,17 +8,14 @@ const dot = (f, p, name, off, opacity = 1) => f.dot(p, { opacity }).label(add(p,
 
 // ── 1. 점 · 선 · 면 ─────────────
 // 점이 지나가는 길: 곧은 길 또는 굽은 길. t(0~1) → 화면 좌표
-const trail = (kind, t) => {
-  const x = 130 + 380 * t;
-  const y = kind === "곧게" ? 150 : kind === "굽게" ? 150 - 46 * Math.sin(Math.PI * t) : 150 + 30 * Math.sin(2 * Math.PI * t);
-  return P(x, y);
-};
+const trail = (p, t) => P(130 + 380 * t, 150 - p.bend * Math.sin(Math.PI * t) + p.wave * Math.sin(2 * Math.PI * t));
 const pointLinePlane = {
   id: "point-line-plane",
   unit: "BASIC · 점, 선, 면",
   title: "점이 움직이면 선, 선이 움직이면 면",
   vary: "다른 길로",
-  params(seed) { return { kind: pick(["곧게", "굽게", "물결"], seed), drop: pick([190, 170, 180], seed) }; },
+  morph: true,   // 「다른 길로」를 누르면 길이 천천히 바뀐다
+  params(seed) { return { bend: pick([0, 46, 0, 20], seed), wave: pick([0, 0, 30, -18], seed), drop: pick([190, 170, 180, 175], seed) }; },
   scenes: [
     { say: "점을 하나 찍었어요. 점은 크기가 없고 위치만 나타내요. 여기라고 알려 주는 표시예요.", line: "점 = 위치", why: "크기는 없어요", ms: 3000 },
     { say: "이 점이 움직여요. 점이 지나간 자리를 보세요. 점이 움직인 자리가 선이 돼요.", line: "점이 움직인 자리 = 선", why: "선은 수많은 점이 모인 것", ms: 3400 },
@@ -26,9 +23,9 @@ const pointLinePlane = {
     { say: "도형은 모두 점, 선, 면으로 이루어져 있어요. 점이 움직여 선이 되고, 선이 움직여 면이 돼요.", line: "점 → 선 → 면", why: "도형의 기본", ms: 3200 }
   ],
   draw(f, k, p) {
-    const { kind, drop } = p, s0 = phase(k, 0), s1 = phase(k, 1), s2 = phase(k, 2), s3 = phase(k, 3);
+    const { drop } = p, lineY = 150 - Math.max(p.bend + Math.abs(p.wave), 0) - 44, s0 = phase(k, 0), s1 = phase(k, 1), s2 = phase(k, 2), s3 = phase(k, 3);
     const N = 48, upto = Math.max(1, Math.round(N * s1));
-    const top = Array.from({ length: upto + 1 }, (_, i) => trail(kind, (i / N)));
+    const top = Array.from({ length: upto + 1 }, (_, i) => trail(p, i / N));
     const dy = drop * s2;
     if (s2 > 0) {
       const bottom = top.map((q) => P(q.x, q.y + dy)).reverse();
@@ -40,12 +37,12 @@ const pointLinePlane = {
     }
     if (s1 > 0) f.path(top, { stroke: s2 > 0 ? C.soft : C.red, w: s2 > 0 ? 2 : 3.2 });
     const head = top[top.length - 1];
-    if (s2 <= 0) f.dot(s1 > 0 ? head : trail(kind, 0), { r: 6.5, fill: C.red, opacity: s0 });
+    if (s2 <= 0) f.dot(s1 > 0 ? head : trail(p, 0), { r: 6.5, fill: C.red, opacity: s0 });
     if (s1 <= 0) f.label(P(130, 112), "점", { size: 20, color: C.red, opacity: s0 });
-    if (s1 > 0.9 && s2 <= 0) f.label(P(320, kind === "굽게" ? 76 : 106), "선", { size: 20, color: C.red, opacity: clamp(s1 * 10 - 9) });
+    if (s1 > 0.9 && s2 <= 0) f.label(P(320, lineY), "선", { size: 20, color: C.red, opacity: clamp(s1 * 10 - 9) });
     if (s2 > 0.9) {
       f.label(P(320, 150 + drop / 2 + 8), "면", { size: 24, color: C.blue, opacity: clamp(s2 * 10 - 9) });
-      f.label(P(320, kind === "굽게" ? 76 : 106), "선", { size: 18, color: C.soft, opacity: clamp(s2 * 10 - 9) });
+      f.label(P(320, lineY), "선", { size: 18, color: C.soft, opacity: clamp(s2 * 10 - 9) });
     }
     if (s3 > 0.4) bottomNote(f, "점이 움직이면 선, 선이 움직이면 면", { opacity: clamp(s3 * 2 - 0.8), color: C.red });
   }
@@ -69,11 +66,8 @@ const lineKinds = {
   unit: "BASIC · 점, 선, 면",
   title: "선의 종류 — 선분, 반직선, 직선",
   vary: "다른 방향으로",
-  params(seed) {
-    const tilt = pick([0, -12, 10, -6], seed);
-    const at = (y, x) => P(x, y + (x - 320) * Math.tan(tilt * Math.PI / 180));
-    return { at };
-  },
+  morph: true,
+  params(seed) { return { tilt: pick([0, -12, 10, -6], seed) }; },
   scenes: [
     { say: "선에는 곧은 선과 굽은 선이 있어요. 굽은 선은 곡선이라고 해요. 곧은 선은 끝이 어떻게 생겼는지에 따라 선분, 반직선, 직선으로 나뉘어요.", line: "곧은 선과 굽은 선(곡선)", ms: 3400 },
     { say: "두 점 ㄱ, ㄴ을 곧게 이은 선을 선분이라고 해요. 이 선분을 선분 ㄱㄴ이라고 읽고, 기호로는 [[seg:ㄱㄴ]]처럼 글자 위에 막대를 그어 써요.", line: "선분 ㄱㄴ, 기호 [[seg:ㄱㄴ]]", why: "두 점을 곧게 이은 선", ms: 3600 },
@@ -84,7 +78,7 @@ const lineKinds = {
     { say: "정리해요. 선분과 직선은 ㄱㄴ과 ㄴㄱ이 같아요. 반직선은 출발점과 방향이 있어서 ㄱㄴ과 ㄴㄱ이 달라요.", line: "선분 [[seg:ㄱㄴ]], 반직선 [[ray:ㄱㄴ]], 직선 [[line:ㄱㄴ]]", why: "반직선만 순서를 바꾸면 달라져요", ms: 3400 }
   ],
   draw(f, k, p) {
-    const { at } = p, s = [0, 1, 2, 3, 4, 5, 6].map((i) => phase(k, i));
+    const at = (y, x) => P(x, y + (x - 320) * Math.tan(p.tilt * Math.PI / 180)), s = [0, 1, 2, 3, 4, 5, 6].map((i) => phase(k, i));
     const xa = 250, xb = 380, L = 120, R = 520;
     const tip = (from, to, color) => {   // 끝없이 이어진다는 화살촉
       const d = Math.hypot(to.x - from.x, to.y - from.y) || 1, ux = (to.x - from.x) / d, uy = (to.y - from.y) / d;
