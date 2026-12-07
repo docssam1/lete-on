@@ -1,4 +1,4 @@
-import { DOMAINS, EXAMS, typeById } from "./source-data.js?v=20261208l";
+import { DOMAINS, EXAMS, typeById } from "./source-data.js?v=20261208m";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);

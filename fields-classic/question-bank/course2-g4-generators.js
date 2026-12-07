@@ -279,7 +279,8 @@ function c2RectPartsPerimeter({ difficulty = 2 }) {
   const ps = { a: per(w1, h1), b: per(w2, h1), c: per(w1, h2), d: per(w2, h2) };   // a 왼위, b 오른위, c 왼아래, d 오른아래
   const kind = difficulty <= 1 ? "fourth" : sample(["fourth", "whole"]);
   const k = Math.min(220 / (w1 + w2), 160 / (h1 + h2)), o = P(30, 20);
-  const X = o.x + w1 * k, Y = o.y + h1 * k, Wp = (w1 + w2) * k, Hp = (h1 + h2) * k;
+  const kx = Math.max(k, 62 / Math.min(w1, w2));   // 좁은 칸에도 「20cm」 글자가 선에 닿지 않게(그림은 비례 그림이 아니다)
+  const X = o.x + w1 * kx, Y = o.y + h1 * k, Wp = (w1 + w2) * kx, Hp = (h1 + h2) * k;
   let body = rect(o.x, o.y, Wp, Hp, { fill: "#fff", width: 2.4 }) + line(P(X, o.y), P(X, o.y + Hp)) + line(P(o.x, Y), P(o.x + Wp, Y));
   const lab = (x, y, t, c = INK) => text(x, y, t, { size: 14, color: c });
   if (kind === "fourth") {

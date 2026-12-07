@@ -297,14 +297,14 @@ function c2ShadowHeight({ difficulty = 2 }) {
     const T = shadow * mult, H = stick * mult;
     const base = 190, sx = 300 / (T + shadow + 4), sy = Math.min(14, 150 / H);
     const X0 = 64, tower = P(X0, base), top = P(X0, base - H * sy), tip = P(X0 + T * sx, base);
-    const st = P(X0 + T * sx + 30, base), stTop = P(st.x, base - stick * sy * 3), stTip = P(st.x + shadow * sx * 3, base);
+    const st = P(X0 + T * sx + 30, base), stTop = P(st.x, base - Math.max(stick * sy * 3, 66)), stTip = P(st.x + shadow * sx * 3, base);
     let body = line(P(20, base), P(stTip.x + 20, base), { color: "#9aa39e", width: 1.4 });
     body += `<rect x="${f1(tower.x - 9)}" y="${f1(top.y)}" width="18" height="${f1(base - top.y)}" fill="${SOFT}" stroke="${INK}" stroke-width="2"/>` + line(top, tip, { color: "#e0a63c", dash: "5 4", width: 1.6 }) + line(tower, tip, { color: "#6b5b45", width: 5 });
     body += line(st, stTop, { width: 3 }) + line(stTop, stTip, { color: "#e0a63c", dash: "4 3", width: 1.4 }) + line(st, stTip, { color: "#6b5b45", width: 4 });
     // 길이는 바깥 곡선 점선 + 끊은 자리 글자(스킬 gfield-textbook-design 4-3): 높이는 왼쪽, 그림자는 땅 아래
-    body += dimArc(tower.x - 9, top.y, tower.x - 9.01, base, 14, kind === "height" ? "?" : `${H}m`, { labelColor: kind === "height" ? MARK : null })
+    body += dimArc(tower.x - 9, top.y, tower.x - 9.01, base, 14, kind === "height" ? "?" : `${H}m`, { labelColor: kind === "height" ? MARK : null, gap: 8 })
       + dimArc(tower.x, base, tip.x, base, 12, kind === "height" ? `${T}m` : "?", { labelColor: kind === "height" ? null : MARK });
-    body += dimArc(st.x, stTop.y, st.x - 0.01, base, 12, `${stick}m`, { size: 12 }) + dimArc(st.x, base, stTip.x, base, 12, `${shadow}m`, { size: 12 });
+    body += dimArc(st.x, stTop.y, st.x - 0.01, base, 12, `${stick}m`, { size: 12, gap: 8 }) + dimArc(st.x, base, stTip.x, base, 12, `${shadow}m`, { size: 12 });
     const html = svg(stTip.x + 40, base + 40, body, "탑과 막대의 그림자");
     if (kind === "height") return problem({
       prompt: `같은 시각에 길이 ${stick}m인 막대의 그림자는 ${shadow}m이고, 탑의 그림자는 ${T}m입니다. 탑의 높이는 몇 m인가요?`,
@@ -331,11 +331,21 @@ function c2AreaRatioTwice({ difficulty = 2 }) {
   const S = (m + n) * (p + q) * unit;
   const adc = (S / (m + n)) * n, edc = (adc / (p + q)) * q;
   const reverse = difficulty >= 3 && sample([true, false]);
-  const A = P(120, 30), B = P(30, 190), C = P(310, 190), D = lerp(B, C, m / (m + n)), E = lerp(A, D, p / (p + q));
+  const A = P(130, 52), B = P(30, 190), C = P(310, 190), D = lerp(B, C, m / (m + n)), E = lerp(A, D, p / (p + q));
+  // 선분 ㄱㄹ 위의 비 글자와 점 ㅁ 이름은 다른 변·선과 가장 멀리 떨어진 자리에 둔다(좁은 쪽에 두면 변과 닿아 다른 변의 글자로 읽힌다)
+  const segDist = (q, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.y - a.y) * dy) / (dx * dx + dy * dy))); return Math.hypot(q.x - a.x - t * dx, q.y - a.y - t * dy); };
+  const others = [[A, B], [A, C], [B, C], [E, C], [A, D]];
+  const placed = [];   // 이미 놓은 글자 가운데(글자끼리도 떨어지게)
+  // 글자 상자(반 폭 hw·반 높이 hh)가 각 선과 얼마나 남게 떨어지는지가 가장 큰 자리를 고른다
+  const bestSpot = (cands, hw, hh) => { const best = cands.reduce((bst, q) => { const sc = Math.min(6, ...others.map(([a, b]) => { const d = dirOf(a, b); return segDist(q, a, b) - (hw * Math.abs(Math.sin(d * R)) + hh * Math.abs(Math.cos(d * R))); }), ...placed.map((z) => Math.max(Math.abs(q.x - z.x) - hw - z.hw, Math.abs(q.y - z.y) - hh - z.hh))); return !bst || sc > bst.sc ? { q, sc } : bst; }, null).q; placed.push({ x: best.x, y: best.y, hw, hh }); return best; };
+  const ratioAt = (a, b, value) => { const d = dirOf(a, b); const q = bestSpot([0.5, 0.6, 0.7, 0.8, 0.4].flatMap((t) => { const m = lerp(a, b, t); return [8, 10, 13, 17, 21].flatMap((o) => [at(m, o, d + 90), at(m, o, d - 90)]); }), 5.5, 9.5); return text(q.x, q.y, value, { size: 13, color: GREEN }); };
+  const ratioP = ratioAt(A, E, `${p}`), ratioQ = ratioAt(E, D, `${q}`);
+  // 점 ㅁ 이름: 점 둘레 여러 방향 가운데 선·비 글자에서 가장 멀리 떨어진 자리
+  const nameE = (() => { const q2 = bestSpot([11, 14, 18, 22, 26].flatMap((o) => Array.from({ length: 24 }, (_, k) => at(E, o, k * 15))), 7, 8.5); return text(q2.x, q2.y, "ㅁ", { size: 14, weight: 700 }); })();
   const body = poly([A, B, C], { fill: "#fff" }) + poly([E, D, C], { fill: YELLOW }) + line(A, D) + line(E, C)
-    + name(A, "ㄱ", 0, -14) + name(B, "ㄴ", -12, 8) + name(C, "ㄷ", 12, 8) + name(D, "ㄹ", 0, 16) + name(E, "ㅁ", -14, 0)
+    + name(A, "ㄱ", 0, -14) + name(B, "ㄴ", -12, 8) + name(C, "ㄷ", 12, 8) + name(D, "ㄹ", 0, 16) + nameE
     + lenLabel(B, D, `${m}`, { offset: -26, color: MARK }) + lenLabel(D, C, `${n}`, { offset: -26, color: MARK })
-    + lenLabel(A, E, `${p}`, { offset: 14, color: GREEN }) + lenLabel(E, D, `${q}`, { offset: 14, color: GREEN });
+    + ratioP + ratioQ;
   const html = svg(340, 232, body, "비를 두 번 써서 나눈 삼각형");
   if (reverse) return problem({
     prompt: `점 ㄹ은 변 ㄴㄷ을 ${m} : ${n}으로, 점 ㅁ은 선분 ㄱㄹ을 ${p} : ${q}로 나눕니다. 색칠한 삼각형 ㅁㄹㄷ의 넓이가 ${edc}㎠일 때, 삼각형 ㄱㄴㄷ의 넓이는 몇 ㎠인가요?`,

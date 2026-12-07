@@ -140,7 +140,7 @@ function scene(W, H) {
     mark(s, p, rad = 8) { out += s; addRing(p, rad, 8); return S; },
     text(x, y, t, o = {}) { out += text(x, y, t, o); boxes.push(mkBox(x, y, t, o.size || 15)); return S; },
     name(p, t, c, o = {}) { anchors.push(p); (o.late ? jobs.late : o.early ? jobs.early : jobs.name).push([p, t, c, o]); return S; },   // late: 길이 표시를 먼저 놓고 그 사이에 이름을 놓는다(두 길이가 만나는 점)
-    angle(v, a, b, r, label, { color = MARK, size = 14 } = {}) {
+    angle(v, a, b, r, label, { color = MARK, size = 14, reach = 34, maxD = 1e9 } = {}) {
       const da = Math.atan2(a.y - v.y, a.x - v.x), db = Math.atan2(b.y - v.y, b.x - v.x);
       let span = db - da;
       while (span <= -Math.PI) span += 2 * Math.PI;
@@ -149,7 +149,7 @@ function scene(W, H) {
       out += `<path d="M ${f1(p1.x)} ${f1(p1.y)} A ${r} ${r} 0 0 ${span > 0 ? 1 : 0} ${f1(p2.x)} ${f1(p2.y)}" fill="none" stroke="${color}" stroke-width="1.8"/>`;
       const n = Math.max(2, Math.ceil(r * Math.abs(span) / 2.5));
       for (let i = 0; i <= n; i++) pts.push(P(v.x + r * Math.cos(da + span * i / n), v.y + r * Math.sin(da + span * i / n)));
-      if (label) jobs.angle.push({ v, bis: da + span / 2, half: Math.abs(span) / 2, r, label, color, size });
+      if (label) jobs.angle.push({ v, bis: da + span / 2, half: Math.abs(span) / 2, r, label, color, size, reach, maxD });
       return S;
     },
     inside(ps, t, o = {}) { jobs.angle.push({ ps, t, o }); return S; },   // 도형 안에 쓰는 글자(넓이 등). 안에 못 들어가면 밖에 쓰고 가는 선으로 잇는다
@@ -175,11 +175,11 @@ function scene(W, H) {
   const runAngle = (j) => {
     if (j.ps) return runInside(j);
     if (j.near) return runNear(j);
-    const { v, bis, half, r, label, color, size } = j, w = tw(label, size) + 1, h = size * 1.2;
+    const { v, bis, half, r, label, color, size, reach = 34, maxD = 1e9 } = j, w = tw(label, size) + 1, h = size * 1.2;
     const at = (ang, d) => ({ x: v.x + d * Math.cos(ang), y: v.y + d * Math.sin(ang), w, h });
     let pick = null, leader = false, best = null, bc = 1e12;
     const consider = (b, ld) => { const cc = cost(b) + (ld ? segBoxHits(P(v.x + r * Math.cos(bis), v.y + r * Math.sin(bis)), b) * 10 : 0); if (cc < bc) { bc = cc; best = b; } return cc === 0; };
-    for (let d = r + 4; d <= r + 34 && !pick; d += 2) { const b = at(bis, d); if (consider(b)) pick = b; }
+    for (let d = r + 4; d <= Math.min(r + reach, maxD) && !pick; d += 2) { const b = at(bis, d); if (consider(b)) pick = b; }
     if (!pick) outer: for (const da of [0.35, 0.55, 0.8, 1.1, 1.5]) for (const d of [r + 10, r + 16, r + 22, r + 30, r + 40]) for (const sg of [1, -1]) { const b = at(bis + sg * (half + da), d); if (consider(b, true)) { pick = b; leader = true; break outer; } }
     if (!pick) pick = best || at(bis, r + 12);
     out += text(pick.x, pick.y, label, { size, color }); boxes.push(pick);
@@ -893,8 +893,14 @@ function c3Circle12Points({ difficulty = 2 }) {
     const ans = 15 * k;
     if (!near(angleAt(at(pv), at(a), at(b)), ans, 1e-6)) return c3Circle12Points({ difficulty });
     const clock = kind === "clock", nameOf = (n) => clock ? String(n === 0 ? 12 : n) : "";
-    const body = base + line(at(pv), at(a), { color: GREEN }) + line(at(pv), at(b), { color: GREEN }) + angleMark(at(pv), at(a), at(b), 22, "?")
-      + (clock ? Array.from({ length: 12 }, (_, n) => outLabel(o, r, posOf(n), nameOf(n), 14)).join("") : outLabel(o, r, posOf(pv), "P") + outLabel(o, r, posOf(a), "A") + outLabel(o, r, posOf(b), "B"));
+    // 점 이름·시계 숫자는 먼저 등록하고, 각 숫자는 그 사이의 빈 자리(좁은 각은 바깥 + 가는 이음선)에 scene이 놓는다
+    const sc = scene(300, 290).circle(o, r, { fill: "#fff", color: "#9aa8a0" }).raw(dots).line(at(pv), at(a), { color: GREEN }).line(at(pv), at(b), { color: GREEN });
+    const lab = (k2, t) => sc.text(o.x + (r + (clock ? 14 : 15)) * Math.cos(posOf(k2) * R), o.y - (r + (clock ? 14 : 15)) * Math.sin(posOf(k2) * R), t, { size: 14, weight: 700 });
+    if (clock) Array.from({ length: 12 }, (_, n) => lab(n, nameOf(n))); else { lab(pv, "P"); lab(a, "A"); lab(b, "B"); }
+    // 좁은 각(15°·30°)은 호를 키워 두 변 사이가 글자가 들어갈 만큼 벌어진 자리에서 읽히게 한다(호는 변 길이를 넘지 않게)
+    const arcR = ans <= 45 ? Math.max(22, Math.min(44, dist(at(pv), at(a)) - 8, dist(at(pv), at(b)) - 8)) : 22;
+    sc.angle(at(pv), at(a), at(b), arcR, "?", { reach: 70, maxD: Math.min(dist(at(pv), at(a)), dist(at(pv), at(b))) - 8 });
+    const body = sc.html();
     return problem({
       prompt: clock
         ? `바늘을 그리지 않은 시계판에서 숫자 ${nameOf(a)}, ${nameOf(pv)}, ${nameOf(b)}의 자리를 차례로 이었습니다. 숫자 ${nameOf(pv)} 자리에서 생기는 각은 몇 도인가요?`
@@ -912,7 +918,7 @@ function c3Circle12Points({ difficulty = 2 }) {
   const E = meet(at(a), at(c), at(b), at(d)), measured = Math.min(angleAt(E, at(a), at(b)), angleAt(E, at(b), at(c)));
   if (!near(measured, ans, 1e-6) || ans === 90) return c3Circle12Points({ difficulty });
   const smallPair = s1 <= s2 ? [at(a), at(b)] : [at(b), at(c)];
-  const body = base + poly(pts.map(at), { color: "#9aa8a0", width: 1.3 }) + line(at(a), at(c), { color: GREEN }) + line(at(b), at(d), { color: GREEN }) + angleMark(E, smallPair[0], smallPair[1], 15, "?");
+  const body = scene(300, 290).circle(o, r, { fill: "#fff", color: "#9aa8a0" }).raw(dots).poly(pts.map(at), { color: "#9aa8a0", width: 1.3 }).line(at(a), at(c), { color: GREEN }).line(at(b), at(d), { color: GREEN }).angle(E, smallPair[0], smallPair[1], 15, "?", { reach: 50, maxD: Math.min(dist(E, smallPair[0]), dist(E, smallPair[1])) - 8 }).html();
   return problem({
     prompt: `원의 둘레를 12등분한 점 가운데 네 점을 이어 원에 내접하는 사각형을 만들었습니다. 그림에서 두 대각선이 만나 생기는 작은 각은 몇 도인가요?`,
     subtype: "twelve", html: svg(300, 290, body, "12등분 점으로 만든 내접사각형"), answer: deg(ans),
