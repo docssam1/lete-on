@@ -3,9 +3,9 @@
   "use strict";
   const semester = window.HSE_CURRICULUM?.semesters.find(x => x.id === "4-1");
   const engine = window.HSE_GENERATORS;
-  const unit = semester?.units.find(x => x.book === "silryeok" && x.number === 4);
+  const unit = semester?.units.find(x => x.book === "silryeok" && x.number === 2);
   const group = unit?.subunits.find(x => x.name === "확인학습");
-  const id = "4-1s-u4-practice-66-original";
+  const id = "4-1s-u2-practice-66-original";
   if (!group || !engine || group.types.some(x => x.id === id)) return;
 
   const cross = (a, b) => a[0] * b[1] - a[1] * b[0];

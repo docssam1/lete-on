@@ -3,7 +3,7 @@
   "use strict";
   const semester = window.HSE_CURRICULUM?.semesters.find(x => x.id === "4-1");
   const engine = window.HSE_GENERATORS;
-  const unit = semester?.units.find(x => x.book === "silryeok" && x.number === 4);
+  const unit = semester?.units.find(x => x.book === "silryeok" && x.number === 2);
   if (!unit || !engine) return;
   let group = unit.subunits.find(x => x.name === "확인학습");
   if (!group) {
@@ -11,7 +11,7 @@
     unit.subunits.push(group);
   }
 
-  const id = "4-1s-u4-practice-70-original";
+  const id = "4-1s-u2-practice-70-original";
   if (group.types.some(x => x.id === id)) return;
 
   const intersect = (p, angleP, q, angleQ) => {
