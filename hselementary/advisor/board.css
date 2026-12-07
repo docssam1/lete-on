@@ -66,3 +66,11 @@
 .ad-board-ink .ad-ch { opacity: 0; animation: ad-text-reveal .12s ease forwards; }
 .ad-board-ink .ad-ch.is-static { opacity: 1; animation: none; }
 @media (max-width: 420px) { .ad-board-ink .ad-line { font-size: 25px; } .ad-board-ink .ad-say { font-size: 15px; } }
+
+/* 설명 말풍선: 문제 칸 위로 떠올랐다가 사라진다 */
+.question-card { position: relative; }
+.ad-callout { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 9px; align-items: flex-start; padding: 11px 14px; border-radius: 16px; background: rgba(17,17,17,.92); color: #fff; font: 600 15px/1.55 Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; word-break: keep-all; box-shadow: 0 10px 26px rgba(0,0,0,.22); pointer-events: none; animation: ad-callout var(--hold, 4.5s) ease both; }
+.ad-callout-no { flex: none; min-width: 22px; height: 22px; margin-top: 1px; display: grid; place-items: center; border-radius: 50%; background: #e8591a; color: #fff; font: 800 12px/1 system-ui; }
+.ad-callout .math-fraction { font-size: .92em; }
+@keyframes ad-callout { 0% { opacity: 0; translate: 0 10px; } 7% { opacity: 1; translate: 0 0; } 86% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 6px; } }
+@media (prefers-reduced-motion: reduce) { .ad-callout { animation: none; } }
