@@ -238,7 +238,9 @@
   /* 2026-12-07: 교재 그림의 선·채움과 빈칸·표·숫자 카드 모양은 문제은행 styles.css에 있다(없으면 모눈선·빈칸이 안 보인다).
      화면 틀은 가져오지 않고 문제 속 요소의 규칙만 문제 칸에 건다. 앱 스타일보다 앞에 넣어 겹치면 앱 쪽이 이긴다. */
   async function loadFigureStyles() {
-    const href = bankStyles.find(url => /\/styles\.css(?:\?|$)/u.test(url)); if (!href) return;
+    /* 배포본은 CSS를 한 파일로 묶어 이름이 바뀌므로 목록에서 찾지 않고 원본 styles.css를 직접 읽는다 */
+    if (!bankBase) return;
+    const href = new URL("styles.css?v=20261207-silfix2", bankBase).href;
     try {
       const sheet = new CSSStyleSheet(); sheet.replaceSync(await (await fetch(href)).text());
       const figure = /^(?:svg)?\.(?:geometry-diagram|source\d{2}|source-)/u;
