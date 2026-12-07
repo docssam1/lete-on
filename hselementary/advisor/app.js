@@ -129,7 +129,16 @@
     syncNoteUi();
   }
   function canonicalSteps(solution) {
-    const fragment = document.createElement("div"); fragment.innerHTML = String(solution || "").replace(/<br\s*\/?\s*>/gi, "\n").replace(/<\/div\s*>/gi, "\n");
+    const holder = document.createElement("template"); holder.innerHTML = String(solution || "").replace(/<br\s*\/?\s*>/gi, "\n").replace(/<\/(div|li|p|tr)\s*>/gi, "</$1>\n");
+    const fragment = holder.content;
+    fragment.querySelectorAll("svg,style,script,[hidden]").forEach(node => node.remove());
+    fragment.querySelectorAll("td + td, th + th, th + td, td + th").forEach(node => node.prepend(" · "));
+    /* 2026-12-08: 쌓은 분수·대분수 마크업은 글자만 뽑으면 「323336」처럼 붙는다. 판서가 다시 쌓아 그리는 「323/336」 표기로 되돌린다(안쪽 분수부터). */
+    const term = node => { const text = node.textContent.trim(); return /^(?:\d+|□|[A-Za-z가-힣])$/u.test(text) ? text : `{${text}}`; };
+    const spaced = (node, text) => `${/[A-Za-z0-9]$/u.test(node.previousSibling?.textContent || "") ? " " : ""}${text}`;
+    [...fragment.querySelectorAll(".math-fraction")].reverse().forEach(node => { const [top, bottom] = node.children; if (top && bottom) node.replaceWith(`${node.parentElement?.classList.contains("math-mixed-number") ? "" : spaced(node, "")}${term(top)}/${term(bottom)}`); });
+    [...fragment.querySelectorAll(".math-mixed-number")].reverse().forEach(node => { const whole = node.firstElementChild?.textContent.trim() || ""; node.replaceWith(spaced(node, `${whole} ${node.textContent.trim().slice(whole.length).trim()}`)); });
+    fragment.querySelectorAll("sup").forEach(node => { const text = node.textContent.trim(); if (text === "2" || text === "3") node.replaceWith(text === "2" ? "²" : "³"); });
     let lines = (fragment.textContent || "").split(/\n+/u).map(text => text.trim()).filter(Boolean);
     /* 한 문단으로 저장된 풀이는 문장 단위로 나누어 한 단계씩 보여 준다 (레벨업 풀이처럼) */
     if (lines.length <= 2) lines = lines.flatMap(line => line.split(/(?<=(?:다|요)\.)\s+/u).map(part => part.trim()).filter(Boolean));
@@ -210,12 +219,21 @@
     $("boardSurface").querySelector("#revealAnswer")?.addEventListener("click", () => { $("answerWrap").hidden = false; });
     $("boardStatus").textContent = currentQuestion.practiceIndex != null ? label.replace("문제은행", "연습 문제") : label; $("startLesson").textContent = "풀이 다시 보기 ↻";
   }
+  /* 판서는 글만 쓰므로 풀이 속 그림은 답 아래에 붙인다. 전용 CSS가 필요한 그림(class 있음)은 검게 나와 붙이지 않는다. */
+  function appendSolutionFigures() {
+    if ($("questionAnswer").querySelector("[data-solution-figures]")) return;
+    const holder = document.createElement("template"); holder.innerHTML = String(currentQuestion.solution || "");
+    const figures = [...holder.content.querySelectorAll("svg")].filter(node => !node.getAttribute("class") && !node.parentElement?.closest("svg"));
+    if (!figures.length) return;
+    const box = document.createElement("div"); box.className = "question-prompt"; box.dataset.solutionFigures = "";
+    box.append(...figures); $("questionAnswer").append(box);
+  }
   async function startLesson() {
     if (!currentQuestion || !selectedType) return;
     const expectedAnswer = normalized(currentQuestion.answer), savedSteps = canonicalSteps(currentQuestion.solution), thisRequest = ++requestId;
-    if (book === "silryeok") { paintSteps([], expectedAnswer, "실력은 답만 보여 드려요."); return; }   // 원장 지시(2026-12-07): 실력은 풀이 없이 답만
     const boardSpec = window.AdvisorBoards?.build(selectedType.id, currentQuestion, $("questionPrompt"));
     if (boardSpec) { renderNote(boardSpec); paintSteps(boardSpec.steps, expectedAnswer, "그림 위에 판서로 풀이해요.", boardSpec); return; }
+    if (book === "silryeok") { appendSolutionFigures(); paintSteps(savedSteps, expectedAnswer, "문제은행에 저장된 풀이예요."); return; }   // 원장 지시(2026-12-08): 실력도 풀이를 보여 준다. 저장된 풀이를 그대로 쓴다
     $("startLesson").disabled = true; $("startLesson").textContent = "판서 준비 중…";
     $("boardStatus").textContent = "검증된 풀이를 차례대로 보여 드릴게요.";
     try {

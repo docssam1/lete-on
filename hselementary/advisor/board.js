@@ -48,10 +48,15 @@
   }
   function escRE(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
   /* 풀이 한 단계에서 「문제 위에 손으로 적을 것」을 고른다: 판서 자료의 식 줄 → 문장 속 식 → 문장 끝의 결과 값 */
-  const UNIT = '(?:\\s?(?:cm|mm|km|m|°|개|원|명|번|배|장|쪽|살|점|가지|시간|분|일|군데|칸|마리|그루|송이|권|자루|대|그룹|묶음|줄|바퀴))?';
-  const TERM = '[\\d㉠-㉿□(][\\d,.°㉠-㉿□()]*' + UNIT;
+  const UNIT = '(?:\\s?(?:cm²|m²|cm³|m³|cm|mm|km|mL|kg|m|g|L|%|°|개|원|명|번|배|장|쪽|살|점|가지|시간|분|일|군데|칸|마리|그루|송이|권|자루|대|그룹|묶음|줄|바퀴))?';
+  /* 분수(3/4, 2 1/3, {㉠}/5)는 한 덩어리로 본다. 잘라 읽으면 틀린 식이 적힌다 */
+  const PART = '(?:\\{[^{}\\n]{1,40}\\}|[\\d□]+)';
+  const FRAC = '\\(*(?:\\d+\\s)?' + PART + '\\/' + PART + '\\)*';
+  /* 「2억 5000만」의 억·만·조도 한 수다. 잘라 읽으면 「5=10」 같은 틀린 식이 된다 */
+  const NUM = '[\\d㉠-㉿□(][\\d,.°㉠-㉿□()]*(?:(?:조(?!각)|억|만(?!큼|\\s?(?:맞|식|곱)))\\)*(?:\\s?\\(*[\\d,]+[조억만]\\)*)*(?:\\s?[\\d,]+(?![\\d,]|\\s?[개명원장번]))?)?';
+  const TERM = '(?:' + FRAC + '|' + NUM + ')' + UNIT;
   const EXPR = new RegExp('(?:' + TERM + '\\s*(?:[+−×÷=<>]|-(?=\\s*[\\d(㉠-㉿□])|…)\\s*)+' + TERM, 'gu');
-  const TAIL = new RegExp('([\\d㉠-㉿□][\\d,.\\s°]*' + UNIT + ')\\s*(?:입니다|이다|이 됩니다|가 됩니다|이에요|예요)?[.]?$', 'u');
+  const TAIL = new RegExp('([\\d㉠-㉿□{][\\d,.\\s°\\/{}]*' + UNIT + ')\\s*(?:입니다|이다|이 됩니다|가 됩니다|이에요|예요)?[.]?$', 'u');
   function workLines(t) {
     const parts = String(t).split('\n');
     if (parts[0].trim().startsWith('※')) return [];   // 답지 기준 표시는 문제 위에 적지 않는다
@@ -59,8 +64,13 @@
     const text = parts[0].replace(/\s+/gu, ' ').trim();
     /* 괄호 안에 우리말이 있으면 식이 「27×」처럼 잘린다. 잘린 식은 버리고 아래의 메모로 적는다 */
     const whole = x => x && !/[=+\-−×÷]$/u.test(x) && x.split('(').length === x.split(')').length;
+    /* 앞뒤에 연산 기호나 붙은 글자가 남는 것은 잘린 식이므로 적지 않는다 */
+    const OPS = '[+−×÷=<>\\/∗•⊤⊥↑↓▷◁∘⊚♥♡★☆△▲▽▼◎○●◇◆⊙∨∧※*◉◈♣♠■▣◐⊗⊕-]';
+    const before = new RegExp(`(?:${OPS}\\s*|[조억만천{}²³.,\\d]|\\d\\s?(?:시간|km|kg|cm|분|m|L|일|원|억|만|조)\\s*|\\d[과와]\\s*|[\\d조억만]의\\s*|[\\d)]\\s*:\\s*|[A-Za-z]\\(?|[×÷+−=]\\s*[가-힣]+\\s*)$`, 'u');
+    const after = new RegExp(`^(?:\\s*${OPS}|(?:조|억|천|²|³)|\\s?\\d|…|\\s*나머지|[과와]\\s?\\d|\\s*:\\s*[\\d(])`, 'u');
+    const cut = m => before.test(text.slice(0, m.index)) || after.test(text.slice(m.index + m[0].length));
     const found = text.match(EXPR) || [];
-    const runs = found.map(x => x.replace(/\([^()\d]*$/u, '').replace(/[,.]$/u, '').trim()).filter(whole);
+    const runs = [...text.matchAll(EXPR)].filter(m => !cut(m)).map(m => m[0]).map(x => x.replace(/\([^()\d]*$/u, '').replace(/[,.]$/u, '').trim()).filter(whole);
     if (runs.length) return runs.slice(0, 3);
     const tail = !found.length && text.match(TAIL);   // 잘린 식이 있던 문장은 끝 수만 떼어 적지 않는다
     if (tail) return ['→ ' + tail[1].trim().replace(/[,.]$/u, '')];
