@@ -88,7 +88,8 @@
     }).join("");
   }
   function enrichType(typeId) { const grade = choiceValue("gradeFilter"), term = choiceValue("termFilter"); return listTypes(grade, term).find(entry => entry.type.id === typeId)?.type || null; }
-  function generate(type, seed) { return bank?.generators.generate(type, 1, 0, seed, type.variant ?? 0) || null; }
+  /* 2026-12-07: 심화 생성기를 빌려 쓰는 실력 유형은 「교재 문제」에 교재 원문(textbookOriginal)을 쓴다. */
+  function generate(type, seed) { return bank?.generators.textbookOriginal?.(type) || bank?.generators.generate(type, 1, 0, seed, type.variant ?? 0) || null; }
   function chooseType(typeId, seed = null, supplied = null, practice = false, poolIndex = null) {
     const type = enrichType(typeId); if (!type) return announce("현재 승인된 검증 문항만 열 수 있어요.");
     const nextSeed = seed ?? seedFrom(`${type.id}:${Date.now()}`), question = supplied || generate(type, nextSeed);
@@ -234,6 +235,29 @@
     const box = $("bankLoading"), pct = Math.round(Math.min(1, Math.max(0, ratio)) * 100);
     $("bankBar").style.width = pct + "%"; $("bankPct").textContent = pct + "%"; box.hidden = ratio >= 1;
   }
+  /* 2026-12-07: 교재 그림의 선·채움은 문제은행 styles.css의 그림 클래스에 있다(없으면 모눈선이 안 보인다).
+     화면 모양은 가져오지 않고 그림 클래스 규칙만 문제 칸에 건다. 앱 스타일보다 앞에 넣어 겹치면 앱 쪽이 이긴다. */
+  async function loadFigureStyles() {
+    const href = bankStyles.find(url => /\/styles\.css(?:\?|$)/u.test(url)); if (!href) return;
+    try {
+      const sheet = new CSSStyleSheet(); sheet.replaceSync(await (await fetch(href)).text());
+      const figure = /^(?:svg)?\.(?:geometry-diagram|source\d{2}|source-)/u;
+      const walk = rules => [...rules].map(rule => {
+        if (rule.selectorText === ":root") {
+          const vars = [...rule.style].filter(name => name.startsWith("--")).map(name => `${name}:${rule.style.getPropertyValue(name)}`);
+          return vars.length ? `:where(.question-prompt){${vars.join(";")}}` : "";
+        }
+        if (rule.selectorText) {
+          const parts = rule.selectorText.split(/,(?![^()]*\))/u).map(part => part.trim()).filter(part => figure.test(part));
+          return parts.length ? `${parts.map(part => `:where(.question-prompt) ${part}`).join(",")}{${rule.style.cssText}}` : "";
+        }
+        if (rule.media && !/print/u.test(rule.media.mediaText)) { const inner = walk(rule.cssRules); return inner ? `@media ${rule.media.mediaText}{${inner}}` : ""; }
+        return "";
+      }).join("");
+      const style = document.createElement("style"); style.dataset.bankFigures = ""; style.textContent = walk(sheet.cssRules);
+      document.head.prepend(style);
+    } catch { /* 그림 스타일이 없어도 문제 풀이는 이어진다 */ }
+  }
   async function loadBank() {
     if (bank) return bank;
     if (bankLoadPromise) return bankLoadPromise;
@@ -245,6 +269,7 @@
       const doc = new DOMParser().parseFromString(html, "text/html");
       bankBase = new URL("./", bankIndexUrl).href;
       bankStyles = [...doc.querySelectorAll('link[rel="stylesheet"][href]')].map(link => new URL(link.getAttribute("href"), bankIndexUrl).href);
+      loadFigureStyles();
       const sources = [...doc.querySelectorAll("script[src]")].map(script => script.getAttribute("src"))
         .filter(src => src && !new URL(src, bankIndexUrl).pathname.endsWith("/app.js"));
       /* 파일은 한꺼번에 내려받고(async=false) 실행 순서만 문제은행과 같게 지킨다 */
@@ -325,7 +350,7 @@
   const dice = (a, b) => { let hit = 0, total = 0; for (const n of a.values()) total += n; for (const n of b.values()) total += n; for (const [g, n] of a) hit += Math.min(n, b.get(g) || 0); return total ? 2 * hit / total : 0; };
   const numbersOf = text => String(text ?? "").match(/\d+(?:\.\d+)?/gu) || [];
   function questionPlain(type) {
-    const q = bank.generators.generate(type, 1, 0, seedFrom(type.id), 0); if (!q) return "";
+    const q = bank.generators.textbookOriginal?.(type) || bank.generators.generate(type, 1, 0, seedFrom(type.id), 0); if (!q) return "";
     const box = document.createElement("div"); box.innerHTML = q.prompt || "";
     box.querySelectorAll("script,iframe,object,embed,style").forEach(n => n.remove());
     return box.textContent || "";
@@ -372,6 +397,7 @@
     const entry = { key: noteKey(), book, grade: selectedType.grade, term: selectedType.term, typeId: selectedType.id, seed: currentSeed, baseSeed: originalSeed,
       practice: currentPractice, index: currentPoolIndex, unit: selectedType.unitName, label: selectedType.sourceItemLabel || sectionLabel(selectedType), name: selectedType.label || selectedType.name,
       text: text.slice(0, 90), reason, myAnswer: myAnswer || "", wrong: reason === "wrong" ? 1 : 0, addedAt: Date.now(), solvedAt: null };
+    if (currentQuestion.generationMode === "textbook-original") entry.textbook = true;
     /* 문제은행 생성기로 다시 만들 수 없는 유사문제(직접 만든 것)는 글을 함께 저장한다 */
     if (currentPractice && currentQuestion.practiceIndex != null) entry.snap = { prompt: currentQuestion.prompt, answer: currentQuestion.answer, solution: currentQuestion.solution };
     return entry;
@@ -437,7 +463,7 @@
     if (choiceValue("gradeFilter") !== Number(item.grade)) { setChoice("gradeFilter", item.grade); renderTerms(item.grade, item.term); }
     else if (choiceValue("termFilter") !== Number(item.term)) { setChoice("termFilter", item.term); renderUnits(); }
     const typeId = resolveNoteTypeId(item), type = enrichType(typeId); if (!type) return announce("이 문제는 문제은행에서 바뀌어 지금은 열 수 없어요.");
-    if (!item.practice) return chooseType(typeId, item.seed);
+    if (!item.practice) return chooseType(typeId, item.seed, originalForNote(item, type));
     const base = generate(type, item.baseSeed || item.seed), again = item.snap ? { ...item.snap, practiceIndex: item.index } : bank.generators.generate(type, 1, 0, item.seed, item.index ?? 0);
     if (!base || !again) return announce("이 유사문제를 다시 만들지 못했어요.");
     originalQuestion = base; originalSeed = item.baseSeed || item.seed;
@@ -487,11 +513,19 @@
     if (same(item.typeId)) return item.typeId;
     return same(moved) ? moved : item.typeId;
   }
+  /* 교재 원문으로 바뀌기 전에 담은 노트(textbook 표시 없음)는 저장해 둔 문제 글이 맞으면 그때 문제를 다시 만든다. */
+  function originalForNote(item, type) {
+    if (!item.textbook && item.text && bank.generators.textbookOriginal?.(type)) {
+      const before = bank.generators.generate(type, 1, 0, item.seed, type.variant ?? 0);
+      if (before && plainPrompt(before) === item.text) return before;
+    }
+    return generate(type, item.seed);
+  }
   function typeForNote(item) { return typeById(item, resolveNoteTypeId(item)); }
   /* 옮겨진 각도 문항은 저장돼 있는 옛 단원명 대신 지금 단원명을 보여 준다. */
   function noteUnitName(item) { const id = resolveNoteTypeId(item); return id !== item.typeId ? typeById(item, id)?.unitName || item.unit || "" : item.unit || ""; }
   function questionForNote(item, type) {
-    if (!item.practice) return generate(type, item.seed);
+    if (!item.practice) return originalForNote(item, type);
     if (item.snap) return { ...item.snap };
     return bank.generators.generate(type, 1, 0, item.seed, item.index ?? 0);
   }

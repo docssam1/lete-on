@@ -114,6 +114,20 @@
       }
       return previousGenerate(type, ...rest);
     };
+    // 2026-12-07: 심화 생성기를 빌려 쓰는 실력 유형은 기본값이 교재와 다른 수·문제다. 교재 원문(HSE_TEXTBOOK_ORIGINALS)이
+    // 있으면 「교재 문제」 자리에서 그것을 쓴다. 난이도·유사문제 생성(generate)은 바꾸지 않는다.
+    generators.textbookOriginal = type => {
+      if (!type || type.book !== "silryeok" || !type.copyOfTypeId) return null;
+      const item = (target.HSE_TEXTBOOK_ORIGINALS || {})[type.sourceItemId], sid = type.sourceItemId;
+      if (!item || !item.prompt || item.answer === undefined || item.answer === "" || !item.solution) return null;
+      return {
+        prompt: wrap(sid, 0, item.prompt), answer: item.answer, solution: wrap(sid, 0, item.solution),
+        ...(item.answerVisual ? { answerVisual: item.answerVisual, answerKeyVisual: true } : {}),
+        automaticGrading: false, resultContract: "single-value", sourceItemId: sid, typeId: type.id, generator: "textbookOriginal",
+        generationMode: "textbook-original", verifiedPoolIndex: 0, sourceStructurePreserved: true, sourceExact: true,
+        publisherAnswerVerified: false, officialAnswerVerified: false
+      };
+    };
     Object.defineProperty(generators, "__silryeok41Installed", { value: true });
     return true;
   }

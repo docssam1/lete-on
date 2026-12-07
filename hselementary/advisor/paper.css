@@ -19,3 +19,9 @@
 /* 판서(손글씨) 속 분수 */
 .ad-board-ink .math-fraction{font-size:.92em;margin:0 .1em;vertical-align:middle}
 .ad-board-ink .math-fraction>span:first-child{border-bottom-width:2px}
+
+/* 2026-12-07: 문제은행 그림 스타일을 문제 칸에 걸면서 생기는 두 가지 — 좁은 칸의 나란한 막대그래프 잘림, 푸른 표(문제는 흑백) */
+.question-prompt .source41-bar-pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.question-prompt .source41-bar-pair .source41-bar-graph{width:100%;min-width:0}
+.question-prompt .source41-bar-pair .source41-bar-graph svg{width:100%;min-width:0;height:auto}
+.question-prompt [class*="source"]:not(svg):not(:has(svg)){filter:grayscale(1)}
