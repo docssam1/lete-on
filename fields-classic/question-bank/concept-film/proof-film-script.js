@@ -4,7 +4,7 @@
 import { PROOF_META } from "./proof-meta.js?v=20261202c";
 
 export const PROOF_BOOKS = { g1: "돌리기와 뒤집기", g2: "도형분할과 넓이", g3: "정육면체와 각·넓이", g4: "도형의 복원과 측정", g5: "도형의 넓이와 비", c3: "3과정 기하", a1: "양팔저울과 규칙찾기", a2: "복제수와 님게임", a3: "규칙성과 수열", a4: "마방진, 복면산과 비", a5: "소인수분해와 비", c3a: "3과정 대수", c4g: "4과정 기하" };
-export const PROOF_TAGS = { g1: "20261129b", g2: "20261129b", g3: "20261129b", g4: "20261129b", g5: "20261129b", c3: "20261129q", a1: "20261202a", a2: "20261202a", a3: "20261202a", a4: "20261202a", a5: "20261202a", c3a: "20261202c", c4g: "20261206a" };
+export const PROOF_TAGS = { g1: "20261129b", g2: "20261129b", g3: "20261129b", g4: "20261129b", g5: "20261129b", c3: "20261129q", a1: "20261202a", a2: "20261202a", a3: "20261202a", a4: "20261202a", a5: "20261202a", c3a: "20261202c", c4g: "20261207k" };
 // 따로 만든 3D 작도 영상이 있는 논증(그 영상으로 보낸다)
 export const CUSTOM_FILMS = { "g4/construct-sss": "sss", "g4/construct-perpendicular-bisector": "pb", "g4/construct-angle-bisector": "ab" };
 

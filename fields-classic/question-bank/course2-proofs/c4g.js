@@ -145,4 +145,96 @@ const centroidRatio = {
   }
 };
 
-export const PROOFS = [tangentLengths, incenterAngle, projection, centroidRatio];
+// ── 5. 두 점을 이은 선분의 수 n(n − 1) ÷ 2 (G2 경우의 수) ──────────
+const pairCount = {
+  id: "pair-count",
+  unit: "G2 · 경우의 수와 조합",
+  title: "원 위의 점을 둘씩 이은 선분은 왜 n(n − 1) ÷ 2개일까",
+  vary: "점의 수를 바꿔서",
+  params(seed) {
+    const n = pick([5, 6, 4, 7], seed), O = P(320, 220), R = 150, names = ["ㄱ", "ㄴ", "ㄷ", "ㄹ", "ㅁ", "ㅂ", "ㅅ"];
+    const pts = Array.from({ length: n }, (_, i) => polar(O, R, -90 + (360 / n) * i));
+    return { n, O, pts, names };
+  },
+  scenes: [
+    { say: "원 위에 점이 n개 있어요. 두 점씩 이으면 선분이 모두 몇 개 생길까요?", line: "선분의 수 = ?", ms: 2600 },
+    { say: "한 점 ㄱ에서 나머지 점으로 선분을 그어 보세요. 나머지는 n − 1개라 n − 1개의 선분이 나와요.", line: "한 점에서 n − 1개", why: "자기 자신과는 잇지 않아요", ms: 3000 },
+    { say: "모든 점에서 같은 방법으로 그으면 n × (n − 1)개예요. 그런데 ㄱㄴ은 ㄱ에서도, ㄴ에서도 한 번씩 센 거예요.", line: "n × (n − 1) = 선분 수의 두 배", why: "선분마다 양 끝에서 두 번 세었어요", ms: 3200 },
+    { say: "모든 선분을 두 번씩 셌으니 2로 나누면 돼요. 선분의 수는 n(n − 1) ÷ 2예요.", line: "n(n − 1) ÷ 2", why: "순서를 따지지 않는 경우의 수", ms: 2800 }
+  ],
+  draw(f, k, p) {
+    const { n, O, pts, names } = p, s0 = phase(k, 0), s1 = phase(k, 1), s2 = phase(k, 2), s3 = phase(k, 3);
+    f.circle(O, 150, { draw: s0, w: 1.8, stroke: "#9aa8a0" });
+    for (let i = 0; i < n; i += 1) for (let j = i + 1; j < n; j += 1) f.seg(pts[i], pts[j], { stroke: s3 > 0.2 ? C.green : C.blue, w: 1.8, opacity: Math.max(0.45 * s2, s3), grow: Math.max(s2, s3) });
+    for (let j = 1; j < n; j += 1) f.seg(pts[0], pts[j], { stroke: C.red, w: 3, grow: s1, opacity: s1 * (1 - 0.6 * s2) });
+    pts.forEach((q, i) => dot(f, q, names[i], polar(P(0, 0), 22, -90 + (360 / n) * i), s0));
+    if (s3 > 0.4) bottomNote(f, `${n}개의 점 → ${n * (n - 1) / 2}개의 선분`, { opacity: clamp(s3 * 2 - 0.8), color: C.red });
+  }
+};
+
+// ── 6. 30°·60°·90° 삼각형의 변의 비 1 : √3 : 2 (G3 삼각비) ──────────
+const specialTriangle = {
+  id: "special-triangle",
+  unit: "G3 · 무리수와 삼각비",
+  title: "30°, 60°, 90° 삼각형의 세 변은 왜 1 : √3 : 2일까",
+  vary: "다른 크기로",
+  params(seed) {
+    const u = pick([100, 80, 120, 90], seed), M = P(320, 372);
+    return { u, A: P(M.x, M.y - Math.sqrt(3) * u), B: P(M.x - u, M.y), C: P(M.x + u, M.y), M };
+  },
+  scenes: [
+    { say: "정삼각형 ㄱㄴㄷ은 세 변이 같고 세 각이 모두 60°예요. 한 변의 길이를 2라고 둘게요.", line: "세 변 2, 세 각 60°", ms: 2800 },
+    { say: "꼭짓점 ㄱ에서 밑변에 수선을 그어 발을 ㅁ이라 해요. 이 선은 밑변을 반으로 나누고 꼭지각도 반으로 나눠요.", line: "ㄴㅁ = 1, 각 ㄴㄱㅁ = 30°", why: "정삼각형의 이등변 성질", ms: 3200 },
+    { say: "직각삼각형 ㄱㄴㅁ은 각이 30°, 60°, 90°이고 빗변은 2, 짧은 변은 1이에요.", line: "빗변 2, 짧은 변 1", why: "빗변은 정삼각형의 한 변", ms: 3000 },
+    { say: "피타고라스 정리로 높이는 √(2² − 1²) = √3이에요. 세 변의 비는 1 : √3 : 2예요.", line: "1 : √3 : 2", why: "높이² = 4 − 1 = 3", ms: 3000 }
+  ],
+  draw(f, k, p) {
+    const { A, B, C: Cc, M } = p, s0 = phase(k, 0), s1 = phase(k, 1), s2 = phase(k, 2), s3 = phase(k, 3);
+    f.poly([A, B, M], { fill: C.greenSoft, stroke: "none", opacity: s2 });
+    f.poly([A, B, Cc], { fill: "none", stroke: C.ink, w: 2.4 });
+    f.seg(A, M, { stroke: C.blue, w: 2.4, dash: "7 6", grow: s1, opacity: s1 });
+    f.right(M, A, Cc, { size: 16, color: C.red, opacity: s1 });
+    wedgeAt(f, A, B, Cc, { r: 36, color: C.green, opacity: s0, label: "60°", labelR: 58 });
+    wedgeAt(f, B, A, Cc, { r: 34, color: C.green, opacity: s0, label: "60°", labelR: 56 });
+    f.ticks(B, M, { opacity: s1 }).ticks(M, Cc, { opacity: s1 });
+    dot(f, A, "ㄱ", P(0, -18)); dot(f, B, "ㄴ", P(-16, 14)); dot(f, Cc, "ㄷ", P(16, 14)); dot(f, M, "ㅁ", P(0, 20), s1);
+    if (s2 > 0.2) { f.label(lerp(B, A, 0.5), "2", { color: C.red, opacity: s2, size: 20 }); f.label(lerp(B, M, 0.5), "1", { color: C.orange, opacity: s2, size: 20 }); }
+    if (s3 > 0.2) f.label(lerp(A, M, 0.5), "√3", { color: C.purple, opacity: s3, size: 20 });
+    if (s3 > 0.4) bottomNote(f, "변의 비 1 : √3 : 2", { opacity: clamp(s3 * 2 - 0.8), color: C.red });
+  }
+};
+
+// ── 7. 현의 곱 PA × PB = PC × PD (G4 원과 비례) ─────────────────────
+const chordPower = {
+  id: "chord-power",
+  unit: "G4 · 원과 비례",
+  title: "원 안에서 만나는 두 현의 곱은 왜 같을까",
+  vary: "다른 현으로",
+  params(seed) {
+    const O = P(320, 226), R = 150, set = pick([[200, 330, 260, 100], [215, 345, 280, 130], [190, 320, 250, 60], [205, 335, 270, 110]], seed);
+    const [a, b, c, d] = set, A = polar(O, R, a), B = polar(O, R, b), Cc = polar(O, R, c), D = polar(O, R, d);
+    const x1 = A.x, y1 = A.y, x2 = B.x, y2 = B.y, x3 = Cc.x, y3 = Cc.y, x4 = D.x, y4 = D.y;
+    const den = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+    const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / den;
+    return { O, R, A, B, C: Cc, D, Pp: P(x1 + t * (x2 - x1), y1 + t * (y2 - y1)) };
+  },
+  scenes: [
+    { say: "원 안에서 두 현 ㄱㄴ과 ㄷㄹ이 점 ㅍ에서 만나요. ㅍㄱ × ㅍㄴ과 ㅍㄷ × ㅍㄹ은 어떤 관계일까요?", line: "ㅍㄱ × ㅍㄴ ? ㅍㄷ × ㅍㄹ", ms: 3000 },
+    { say: "ㄱ과 ㄷ, ㄴ과 ㄹ을 이어 삼각형 ㅍㄱㄷ와 ㅍㄹㄴ을 만들어요.", line: "△ㅍㄱㄷ, △ㅍㄹㄴ", ms: 2600 },
+    { say: "같은 호에 대한 원주각이라 각 ㄱ과 각 ㄹ이 같고, 맞꼭지각이라 각 ㄱㅍㄷ와 각 ㄹㅍㄴ도 같아요. 두 각이 같으니 닮음이에요.", line: "각 ㄱ = 각 ㄹ, 맞꼭지각 → △ㅍㄱㄷ ∽ △ㅍㄹㄴ", why: "원주각과 맞꼭지각", ms: 3400 },
+    { say: "닮음비에서 ㅍㄱ : ㅍㄹ = ㅍㄷ : ㅍㄴ이에요. 안쪽 곱과 바깥쪽 곱이 같으니 ㅍㄱ × ㅍㄴ = ㅍㄷ × ㅍㄹ이에요.", line: "ㅍㄱ × ㅍㄴ = ㅍㄷ × ㅍㄹ", why: "비례식에서 안쪽의 곱 = 바깥쪽의 곱", ms: 3200 }
+  ],
+  draw(f, k, p) {
+    const { O, R, A, B, C: Cc, D, Pp } = p, s0 = phase(k, 0), s1 = phase(k, 1), s2 = phase(k, 2), s3 = phase(k, 3);
+    f.poly([Pp, A, Cc], { fill: C.greenSoft, stroke: "none", opacity: s1 });
+    f.poly([Pp, D, B], { fill: C.orangeSoft, stroke: "none", opacity: s1 });
+    f.circle(O, R, { draw: 1, w: 2.2 });
+    f.seg(A, B, { w: 2.4, grow: s0 }).seg(Cc, D, { w: 2.4, grow: s0 });
+    f.seg(A, Cc, { stroke: C.blue, w: 2.2, grow: s1, opacity: s1 }).seg(D, B, { stroke: C.purple, w: 2.2, grow: s1, opacity: s1 });
+    if (s2 > 0.1) { wedgeAt(f, A, Cc, B, { r: 30, color: C.green, opacity: s2 }); wedgeAt(f, D, B, Cc, { r: 30, color: C.green, opacity: s2 }); wedgeAt(f, Pp, A, Cc, { r: 26, color: C.red, opacity: s2 }); wedgeAt(f, Pp, D, B, { r: 26, color: C.red, opacity: s2 }); }
+    dot(f, A, "ㄱ", P(-18, -6)); dot(f, B, "ㄴ", P(18, 6)); dot(f, Cc, "ㄷ", P(0, -18)); dot(f, D, "ㄹ", P(0, 20)); dot(f, Pp, "ㅍ", P(14, -12));
+    if (s3 > 0.4) bottomNote(f, "ㅍㄱ × ㅍㄴ = ㅍㄷ × ㅍㄹ", { opacity: clamp(s3 * 2 - 0.8), color: C.red });
+  }
+};
+
+export const PROOFS = [tangentLengths, incenterAngle, projection, centroidRatio, pairCount, specialTriangle, chordPower];

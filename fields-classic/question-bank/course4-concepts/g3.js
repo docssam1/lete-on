@@ -54,7 +54,7 @@ export const PACKS = {
       { prompt: "∠C = 90°인 직각삼각형 ABC에서 CA = 3, BC = 4일 때 sin A = □/AB. AB와 □는?", figure: figRight, steps: [{ ask: "AB = √(3² + 4²) =", answer: "5", unit: "", why: "빗변은 피타고라스의 정리로 구해요.", hint: "9 + 16" }, { ask: "sin A의 분자 (A의 맞은편 BC) =", answer: "4", unit: "", why: "sin A = 4/5예요.", hint: "BC" }] }, "c4-trig-ratio"),
     mk("trig-special", "특수각의 삼각비 — 30°, 45°, 60°",
       { text: "30°·60°·90°와 45°·45°·90° 삼각형의 변의 비를 기억해요.", ask: "sin 30°의 값은?", options: ["1/2", "√3/2", "1"], answer: 0, why: "짧은 변 1, 빗변 2이므로 1/2이에요.", hint: "1 : √3 : 2" },
-      [["drill", "trig-special", "특수각의 삼각비 연습"]], [],
+      [["drill", "trig-special", "특수각의 삼각비 연습"]], [["c4g/special-triangle", "30°·60°·90° 삼각형의 변의 비 1 : √3 : 2"]],
       { terms: [["특수각", "삼각비의 값을 정확히 알 수 있는 각 30°, 45°, 60°"]], facts: ["sin 30° = 1/2, cos 30° = √3/2, tan 30° = √3/3", "sin 45° = cos 45° = √2/2, tan 45° = 1", "sin 60° = √3/2, cos 60° = 1/2, tan 60° = √3"] },
       "sin과 cos은 30°와 60°에서 서로 바뀌어요 — sin 30° = cos 60°.",
       { prompt: "sin 30° × cos 60° + tan 45°의 값은?", steps: [{ ask: "1/2 × 1/2 = 1/□에서 □ =", answer: "4", unit: "", why: "분모끼리 곱해요.", hint: "2 × 2" }, { ask: "1/4 + 1 = □/4에서 □ =", answer: "5", unit: "", why: "1 = 4/4예요.", hint: "1 + 4" }] }, "c4-trig-special")

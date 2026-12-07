@@ -74,7 +74,7 @@ export const PACKS = {
   "2/1": [
     mk("chord-power", "두 현의 교점 — 곱이 같다",
       { figure: figPower, text: "닮은 삼각형 둘이 생겨요.", ask: "두 현 AB, CD가 P에서 만날 때 맞는 식은?", options: ["PA × PB = PC × PD", "PA + PB = PC + PD", "PA × PC = PB × PD"], answer: 0, why: "방멱의 정리예요.", hint: "곱" },
-      [["drill", "chord-power", "두 현의 교점 연습"]], [],
+      [["drill", "chord-power", "두 현의 교점 연습"]], [["c4g/chord-power", "두 현의 곱은 같다"]],
       { figure: figPower, terms: [["방멱", "한 점에서 원까지의 두 길이의 곱"]], facts: ["두 현: <b>PA × PB = PC × PD</b>", "두 할선: PA × PB = PC × PD (PB = PA + AB)", "닮음 △PAC ∽ △PDB에서 나온다"] },
       "할선에서는 PB가 PA + AB라는 것을 잊지 않아요.",
       { prompt: "원 안의 점 P에서 두 현이 만나 PA = 6, PB = 4, PC = 3일 때 PD는?", figure: figPower, steps: [{ ask: "PA × PB = 6 × 4 =", answer: "24", unit: "", why: "한쪽 현의 두 조각의 곱이에요.", hint: "6 × 4" }, { ask: "PD = 24 ÷ 3 =", answer: "8", unit: "", why: "PC × PD = 24예요.", hint: "24 ÷ 3" }] }, "c4-power-point")
