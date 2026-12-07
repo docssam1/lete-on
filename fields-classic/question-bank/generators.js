@@ -23,6 +23,7 @@ import { COURSE3_A3_GENERATORS } from "./course3-a3-generators.js?v=20261129m";
 import { COURSE4_G1_GENERATORS } from "./course4-g1-generators.js?v=20261206h";
 import { COURSE4_G2_GENERATORS } from "./course4-g2-generators.js?v=20261206i";
 import { COURSE4_G3_GENERATORS } from "./course4-g3-generators.js?v=20261207b";
+import { COURSE4_G4_GENERATORS } from "./course4-g4-generators.js?v=20261207c";
 import { COURSE3_A4_GENERATORS } from "./course3-a4-generators.js?v=20261129n";
 import { COURSE2_G5_GENERATORS } from "./course2-g5-generators.js?v=20261124h";
 import { COURSE2_A1_GENERATORS } from "./course2-a1-generators.js?v=20261122zi";
@@ -6612,6 +6613,7 @@ export const GENERATORS = {
   ...COURSE4_G1_GENERATORS,
   ...COURSE4_G2_GENERATORS,
   ...COURSE4_G3_GENERATORS,
+  ...COURSE4_G4_GENERATORS,
   ...COURSE2_G5_GENERATORS,
   ...COURSE2_A1_GENERATORS,
   ...COURSE2_A2_GENERATORS,
