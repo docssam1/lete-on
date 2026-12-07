@@ -11,4 +11,8 @@ for (const pr of GP) for (const [i, sc] of pr.scenes.entries()) for (const k of 
   if (/(^|[^\d])\d+\s*\/\s*\d+(?!\d)/.test(t)) { bad += 1; console.log("빗금 분수:", pr.id, i + 1, k, t); }
   if (/\[\[(?!(seg|ray|line):)/.test(t)) { bad += 1; console.log("모르는 기호:", pr.id, i + 1, k, t); }
 }
+// 교과 연결이 모든 편에 있는지
+const { LINKS } = await import("./curriculum.js");
+for (const st of STAGES) st.items.forEach((_, i) => { if (!LINKS[`${st.id}:${i + 1}`]) { bad += 1; console.log("교과 연결 없음:", `${st.id}:${i + 1}`); } });
+for (const k of Object.keys(LINKS)) { const [sid, n] = k.split(":"); if (!STAGES.find((x) => x.id === sid)?.items[Number(n) - 1]) { bad += 1; console.log("없는 편의 교과 연결:", k); } }
 console.log(bad ? `실패 ${bad}` : `GEOMETRY_PLUS_OK · 영상 ${used.size}편`); process.exit(bad ? 1 : 0);

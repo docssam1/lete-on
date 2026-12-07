@@ -3,6 +3,7 @@
 // 주소: sheet.html?k=<단계 id>:<편 번호>  (예 count:5)
 import { STAGES } from "./course.js?v=20261208d";
 import { PROBLEMS } from "./problems.js?v=20261208d";
+import { linkText } from "./curriculum.js?v=20261208a";
 import { GENERATORS } from "../fields-classic/question-bank/generators.js?v=20261208h";
 import { typeById } from "../fields-classic/question-bank/source-data.js?v=20261208h";
 import { symHtml } from "../fields-classic/question-bank/geo-notation.js?v=20261208c";
@@ -109,6 +110,7 @@ async function main() {
         <div class="gs-band"><span>GEOMETRY PLUS</span><span>${esc(stage.mark)} · ${esc(stage.title)}</span></div>
         <h1>${esc(title)}</h1>
         ${item.title.includes(" — ") ? `<p class="gs-lead">${esc(item.title.split(" — ").slice(1).join(" — "))}</p>` : ""}
+        <p class="gs-link"><b>교과 연결</b>${esc(linkText(key))}</p>
         <div class="gs-meta"><span>이름<i></i></span><span>날짜<i></i></span><span>맞은 개수<i></i><em>/ ${n}</em></span></div>
         <ol class="gs-types">${sections.map((s, si) => `<li><b>유형 ${si + 1}</b>${esc(s.type.label)}<small>${s.list.length}문항</small></li>`).join("")}</ol>
       </header>

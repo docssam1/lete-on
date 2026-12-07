@@ -124,6 +124,8 @@ main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 16px 
 .sv-tags i.is-soon { background: transparent; border: 1px dashed #cfcfcf; color: #999; }
 .sv-body h3 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.03em; line-height: 1.4; }
 .sv-body p { margin: 4px 0 0; color: var(--dim); font-size: 13.5px; line-height: 1.55; }
+.sv-link { margin: 8px 0 0 !important; font-size: 12.5px !important; color: #555 !important; line-height: 1.5; }
+.sv-link b { display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 6px; background: var(--acsoft); color: #b4410f; font-size: 11px; font-weight: 800; }
 .sv-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .sv-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; text-decoration: none; }
 .sv-btn.is-main { background: #111; color: #fff; }
