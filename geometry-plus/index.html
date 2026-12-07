@@ -59,11 +59,10 @@ a.gp-film:focus-visible { outline: none; }
   <div id="list"></div>
 </main>
 <script type="module">
-import { STAGES, filmHref } from "./course.js?v=20261208b";
-import { PROBLEMS } from "./problems.js?v=20261208b";
+import { STAGES, filmHref } from "./course.js?v=20261208c";
+import { PROBLEMS } from "./problems.js?v=20261208c";
 // 학습지 = 문제은행에서 그 편의 유형을 가져와 시험지 꼴로(원장 2026-12-08 「만드는 것이 아니라 문제은행에서 가져와서 학습지처럼 꾸미면」)
-const BANK = "../fields-classic/question-bank/index.html";
-const sheetHref = (title, types) => `${BANK}?${new URLSearchParams({ student: "DEMO", mode: "type", types: types.join(","), count: String(Math.min(12, Math.max(6, types.length * 4))), build: "1", form: "exam", cols: "2", title: `지오메트리 Plus · ${title}` })}`;
+const sheetHref = (k) => `./sheet.html?k=${encodeURIComponent(k)}`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 document.getElementById("nav").innerHTML = STAGES.map((s) => `<a href="#${s.id}"><b>${esc(s.mark)}</b>${esc(s.title)}</a>`).join("");
 document.getElementById("list").innerHTML = STAGES.map((s) => {
@@ -72,7 +71,7 @@ document.getElementById("list").innerHTML = STAGES.map((s) => {
     const tags = `<small><i>${esc(i.level)}</i>${i.build ? `<i class="is-build">작도</i>` : ""}${i.film ? "" : "<i>준비 중</i>"}</small>`;
     const body = `${tags}<span>${esc(i.title)}</span>${i.ask ? `<em>${esc(i.ask)}</em>` : ""}`;
     const pr = PROBLEMS[`${s.id}:${n + 1}`], short = i.title.split(" — ")[0];
-    const sheet = pr && pr.types.length ? `<a class="gp-sheet" href="${esc(sheetHref(short, pr.types))}" target="_blank" rel="noopener">학습지</a>` : `<span class="gp-sheet is-none" title="${esc(pr?.note || "")}">학습지 준비 중</span>`;
+    const sheet = pr && pr.types.length ? `<a class="gp-sheet" href="${esc(sheetHref(`${s.id}:${n + 1}`))}">학습지</a>` : `<span class="gp-sheet is-none" title="${esc(pr?.note || "")}">학습지 준비 중</span>`;
     const head = i.film ? `<a class="gp-film" href="${filmHref(i.film)}">${body}</a>` : `<div class="gp-film">${body}</div>`;
     return `<div class="gp-item${i.film ? "" : " is-soon"}">${head}<div class="gp-acts">${sheet}</div></div>`;
   }).join("");
