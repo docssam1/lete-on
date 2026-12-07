@@ -12981,14 +12981,23 @@
       }
 
       if (variant === 3) {
+        /* 2026-12-08 원장 결정: ㉠의 모양은 두 조각의 방향까지 같은 것만 센다. 교재 문장·그림을 그대로 쓴다. */
         const targetCount = 125;
-        const answer = targetCount * 2;
-        const positions = Array.from({ length: 9 }, (_, index) => ["bottom", "middle", "top", "middle"][index % 4]);
-        if (answer !== 250) throw new Error("가운데 무늬의 125번째 자리가 다릅니다.");
-        const payload = { variant, level, positions, targetCount, answer, targetPosition: "middle" };
+        const turn = ([left, right]) => [2 - right, 2 - left], mirror = ([left, right]) => [right, left];
+        const pieces = [[2, 1]]; // 조각의 왼쪽·오른쪽 반이 칠해진 줄(0=위, 1=가운데, 2=아래)
+        for (let index = 1; index < 9; index += 1) pieces.push((index % 2 ? turn : mirror)(pieces[index - 1]));
+        const pair = index => JSON.stringify([pieces[index % 4], pieces[(index + 1) % 4]]);
+        let found = 0, answer = 1;
+        while (found < targetCount) { answer += 1; if (pair(answer - 2) === pair(0)) found += 1; }
+        if (answer !== 498) throw new Error("㉠ 모양의 125번째 자리가 다릅니다.");
+        const payload = { variant, level, pieces, targetCount, answer, countRule: "same-orientation-pair" };
         const evidence = source41Evidence("up-middle-down-middle-pattern-target-position", payload, answer);
-        const bar = positions.map(position => `<span class="source41-e3-height-cell is-${position}" data-position="${position}"></span>`).join("");
-        return result(`색칠한 부분이 아래, 가운데, 위, 가운데 순서로 되풀이됩니다. 가운데에 있는 색칠 무늬가 ${targetCount}번째 나올 때까지 이어 붙이면, 모두 몇 개의 조각을 붙인 것입니까?<div class="source41-e3-height-pattern" data-source41-e3-kind="e3-example-3-3-pattern" data-positions="${encode(positions)}">${bar}</div>${evidence}`, answer, `가운데 무늬는 2, 4, 6, …번째에 나옵니다. ${targetCount}번째 가운데 무늬는 2×${targetCount}=${answer}번째 조각입니다.`);
+        const halves = pieces.flat(), blocks = [];
+        halves.forEach((row, index) => { const last = blocks.at(-1); if (last && last.row === row) last.width += 24; else blocks.push({ x: 4 + index * 24, width: 24, row }); });
+        const shapes = blocks.map(block => `<rect x="${block.x}" y="${4 + block.row * 26}" width="${block.width}" height="26" style="fill:#b4b4b4;stroke:none"/>`).join("");
+        const figure = `<svg viewBox="0 0 440 86" style="width:100%;max-width:440px;height:auto;display:block;margin:6px auto" role="img" aria-label="색칠한 직사각형이 아래, 가운데, 위, 가운데로 이어지는 무늬">${shapes}<rect x="28" y="30" width="48" height="26" style="fill:none;stroke:#222;stroke-width:2.4px"/><circle cx="52" cy="43" r="9" style="fill:#fff;stroke:none"/><text x="52" y="43" text-anchor="middle" dominant-baseline="central" style="font-size:16px;font-family:inherit;fill:#222;font-weight:normal">㉠</text><rect x="4" y="4" width="432" height="78" style="fill:none;stroke:#222;stroke-width:1.3px"/></svg>`;
+        const solution = `무늬를 너비가 같은 9칸으로 나누면, 첫 칸의 모양을 180° 돌리기와 좌우 뒤집기를 번갈아 하며 이어 붙인 것입니다.<br>모양의 방향은 4개마다 되풀이됩니다.<br>㉠은 처음 모양과 180° 돌린 모양이 만나 생기므로, ㉠의 모양은 2번째, 6번째, 10번째, … 모양을 붙일 때 생깁니다.<br>${targetCount}번째 ㉠의 모양은 4 × ${targetCount - 1} + 2 = ${answer}(개)를 붙일 때 생깁니다.<br>※ 잘못 생각한 예: 가운데 줄의 직사각형을 모두 세어 2 × ${targetCount} = ${2 * targetCount}(개)라고 하면, 두 모양의 방향이 ㉠과 다른 것까지 세었으므로 틀립니다.`;
+        return result(`다음은 일정한 규칙으로 어떤 모양을 9번 이어 붙여서 무늬를 만든 것이다. ㉠의 모양이 ${targetCount}개가 될 때까지 무늬를 만들려면 몇 개의 모양을 이어 붙여야 하는지 구하여라.<div data-source41-e3-kind="e3-example-3-3-pattern" data-pieces="${encode(pieces)}">${figure}</div>${evidence}`, answer, solution);
       }
 
       if (variant === 4) {

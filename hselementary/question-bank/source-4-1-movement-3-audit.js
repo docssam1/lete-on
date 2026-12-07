@@ -60,10 +60,9 @@ function audit(variant, generated, data) {
     const symbolTiles = [...generated.prompt.matchAll(/data-rotation="(\d+)" data-triangle-position="([^"]+)" data-symbols="circle,triangle,square,star"/g)].map(match => [Number(match[1]), match[2]]);
     assert(JSON.stringify(symbolTiles) === JSON.stringify([[0, "top"], [270, "left"], [180, "bottom"], [90, "right"]]), "실제 SVG의 네 기호와 세모 회전 방향이 다릅니다.");
   } else if (variant === 3) {
-    assert(kind === "up-middle-down-middle-pattern-target-position" && payload.targetCount === 125 && payload.answer === 250 && expected === "250", "가운데 무늬 125번째의 위치가 다릅니다.");
-    const positions = [...generated.prompt.matchAll(/data-position="([^"]+)"/g)].map(match => match[1]);
+    assert(kind === "up-middle-down-middle-pattern-target-position" && payload.targetCount === 125 && payload.answer === 498 && expected === "498", "㉠ 모양 125번째의 조각 수가 다릅니다.");
     const pattern = String(generated.prompt).match(/<div[^>]*data-source41-e3-kind="e3-example-3-3-pattern"[^>]*>/)?.[0] || "";
-    assert(positions.join(",") === "bottom,middle,top,middle,bottom,middle,top,middle,bottom" && attr(pattern, "data-positions") === encodeURIComponent(JSON.stringify(positions)) && !/>[1-9]</.test(pattern), "실제 아홉 칸 그림의 아래-가운데-위-가운데 주기가 다릅니다.");
+    assert(attr(pattern, "data-pieces") === encodeURIComponent(JSON.stringify(payload.pieces)) && JSON.stringify(payload.pieces.slice(0, 5)) === "[[2,1],[1,0],[0,1],[1,2],[2,1]]" && generated.prompt.includes("㉠의 모양이 125개") && String(generated.solution).includes("잘못 생각한 예"), "교재 무늬의 조각 방향 또는 풀이가 다릅니다.");
   } else if (variant === 4) {
     const second = rotate(payload.base, 6, 1);
     const all = [...payload.base, ...second.map(([x, y]) => [x + 6, y]), ...payload.base.map(([x, y]) => [x + 12, y])];
