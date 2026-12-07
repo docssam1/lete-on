@@ -48,22 +48,23 @@
   }
   function escRE(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
   /* 풀이 한 단계에서 「문제 위에 손으로 적을 것」을 고른다: 판서 자료의 식 줄 → 문장 속 식 → 문장 끝의 결과 값 */
-  const UNIT = '(?:\\s?(?:cm|mm|km|m|°|개|원|명|번|배|장|쪽|살|점|가지|시간|분|일))?';
+  const UNIT = '(?:\\s?(?:cm|mm|km|m|°|개|원|명|번|배|장|쪽|살|점|가지|시간|분|일|군데|칸|마리|그루|송이|권|자루|대|그룹|묶음|줄|바퀴))?';
   const TERM = '[\\d㉠-㉿□(][\\d,.°㉠-㉿□()]*' + UNIT;
   const EXPR = new RegExp('(?:' + TERM + '\\s*(?:[+−×÷=<>]|-(?=\\s*[\\d(㉠-㉿□])|…)\\s*)+' + TERM, 'gu');
   const TAIL = new RegExp('([\\d㉠-㉿□][\\d,.\\s°]*' + UNIT + ')\\s*(?:입니다|이다|이 됩니다|가 됩니다|이에요|예요)?[.]?$', 'u');
   function workLines(t) {
     const parts = String(t).split('\n');
+    if (parts[0].trim().startsWith('※')) return [];   // 답지 기준 표시는 문제 위에 적지 않는다
     if (parts.length > 1) return parts.slice(1).map(x => x.trim()).filter(Boolean);
     const text = parts[0].replace(/\s+/gu, ' ').trim();
     const runs = text.match(EXPR);
-    if (runs) return runs.slice(0, 3).map(x => x.replace(/[,.]$/u, '').trim());
+    if (runs) return runs.slice(0, 3).map(x => x.replace(/\([^()\d]*$/u, '').replace(/[,.]$/u, '').trim());
     const tail = text.match(TAIL);
     if (tail) return ['→ ' + tail[1].trim().replace(/[,.]$/u, '')];
     /* 식도 결과 값도 없으면 수가 들어 있는 마지막 마디를 메모처럼 적는다(맺는 서술어는 뺀다) */
     const clause = text.split(/므로\s|(?<=[고서면]),\s|(?<=[다요])\.\s/u).filter(x => /\d/u.test(x)).pop();
     if (!clause) return [];
-    const memo = clause.replace(/[.]$/u, '').replace(/\s*\S*니다$/u, '').trim();
+    const memo = clause.replace(/[.]$/u, '').replace(/(?:입니다|이다)$/u, '').replace(/\s*[^\s\d]*니다$/u, '').trim();   // 수가 든 마지막 말은 남긴다
     return memo ? [memo.length > 34 ? '…' + memo.slice(-33).replace(/^\S*\s/u, '') : memo] : [];
   }
 
