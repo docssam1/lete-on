@@ -1,4 +1,4 @@
-import { CURRICULUM, typeById } from "./source-data.js?v=20261207m";
+import { CURRICULUM, typeById } from "./source-data.js?v=20261208h";
 import { saveRecord } from "./study-progress.js?v=20261117a";
 import { mathText } from "./math-markup.js?v=20261129j";
 

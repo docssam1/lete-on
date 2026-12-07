@@ -1,8 +1,8 @@
 import { CONCEPT_DEFINITION_BY_ID, TYPE_CONCEPT_LESSONS } from "./concept-data.js";
 import { applyTextbookRemaps, TEXTBOOK_REMAPS } from "./textbook-remaps.js?v=20261125b";
-import { BOOK01_STRUCTURE_TYPE_ROWS, BOOK01_STRUCTURE_GUIDES, BOOK01_STRUCTURE_REMAPS } from "./book01-structure-generators.js?v=20261127d";
+import { BOOK01_STRUCTURE_TYPE_ROWS, BOOK01_STRUCTURE_GUIDES, BOOK01_STRUCTURE_REMAPS } from "./book01-structure-generators.js?v=20261208h";
 import { BOOK02_STRUCTURE_TYPE_ROWS, BOOK02_STRUCTURE_GUIDES, BOOK02_STRUCTURE_REMAPS } from "./book02-structure-generators.js?v=20261127e";
-import { BOOK03_STRUCTURE_TYPE_ROWS, BOOK03_STRUCTURE_GUIDES, BOOK03_STRUCTURE_REMAPS } from "./book03-structure-generators.js?v=20261128f";
+import { BOOK03_STRUCTURE_TYPE_ROWS, BOOK03_STRUCTURE_GUIDES, BOOK03_STRUCTURE_REMAPS } from "./book03-structure-generators.js?v=20261208h";
 import { BOOK04_STRUCTURE_TYPE_ROWS, BOOK04_STRUCTURE_GUIDES, BOOK04_STRUCTURE_REMAPS } from "./book04-structure-generators.js?v=20261128e";
 import { BOOK05_STRUCTURE_TYPE_ROWS, BOOK05_STRUCTURE_GUIDES, BOOK05_STRUCTURE_REMAPS } from "./book05-structure-generators.js?v=20261127a";
 import { BOOK06_STRUCTURE_TYPE_ROWS, BOOK06_STRUCTURE_GUIDES, BOOK06_STRUCTURE_REMAPS } from "./book06-structure-generators.js?v=20261128a";
@@ -18,8 +18,8 @@ import { COURSE3_G1_TYPE_ROWS, COURSE3_G1_GUIDES } from "./course3-g1-generators
 import { COURSE3_G2_TYPE_ROWS, COURSE3_G2_GUIDES } from "./course3-g2-generators.js?v=20261129i";
 import { COURSE3_G3_TYPE_ROWS, COURSE3_G3_GUIDES } from "./course3-g3-generators.js?v=20261129i";
 import { COURSE3_G4_TYPE_ROWS, COURSE3_G4_GUIDES } from "./course3-g4-generators.js?v=20261129i";
-import { COURSE4_G1_TYPE_ROWS, COURSE4_G1_GUIDES } from "./course4-g1-generators.js?v=20261206h";
-import { COURSE4_G2_TYPE_ROWS, COURSE4_G2_GUIDES } from "./course4-g2-generators.js?v=20261206i";
+import { COURSE4_G1_TYPE_ROWS, COURSE4_G1_GUIDES } from "./course4-g1-generators.js?v=20261208h";
+import { COURSE4_G2_TYPE_ROWS, COURSE4_G2_GUIDES } from "./course4-g2-generators.js?v=20261208h";
 import { COURSE4_G3_TYPE_ROWS, COURSE4_G3_GUIDES } from "./course4-g3-generators.js?v=20261207b";
 import { COURSE4_G4_TYPE_ROWS, COURSE4_G4_GUIDES } from "./course4-g4-generators.js?v=20261207c";
 import { COURSE4_A1_TYPE_ROWS, COURSE4_A1_GUIDES } from "./course4-a1-generators.js?v=20261207d";

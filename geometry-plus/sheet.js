@@ -3,14 +3,16 @@
 // 주소: sheet.html?k=<단계 id>:<편 번호>  (예 count:5)
 import { STAGES } from "./course.js?v=20261208d";
 import { PROBLEMS } from "./problems.js?v=20261208d";
-import { GENERATORS } from "../fields-classic/question-bank/generators.js?v=20261207m";
-import { typeById } from "../fields-classic/question-bank/source-data.js?v=20261207m";
+import { GENERATORS } from "../fields-classic/question-bank/generators.js?v=20261208h";
+import { typeById } from "../fields-classic/question-bank/source-data.js?v=20261208h";
 import { symHtml } from "../fields-classic/question-bank/geo-notation.js?v=20261208c";
 // 길이를 나타내는 두 글자(「AB = 16cm」「PQ의 길이」「AB : AC」)는 선분 기호로(원장 2026-12-08 「정확한 수학 수식 기호와 표현」). ∠ABC·삼각형 ABC 같은 세 글자는 건드리지 않는다
 const seg = (html) => html.replace(/(?<![A-Z∠△]|선분 )\b([A-Z]{2})\b(?=\s*(=|:|의 길이|\+|−|×))/g, "[[seg:$1]]");
-const mathText = (html) => symHtml(seg(html));
+// 단위 제곱(cm² → ㎠)과 「선분의 제곱」(DA² → 선분 DA 위 막대 + 위 첨자 2)은 수식 바꾸기 전에 먼저 — 그냥 두면 「c m²」「기울어진 A²」가 된다
+const units = (html) => html.replace(/cm²/g, "㎠").replace(/(\d)\s*m²/g, "$1㎡").replace(/(?<![A-Z∠△]|선분 )\b([A-Z]{2})²/g, "[[seg:$1]]<sup>2</sup>");
+const mathText = (html) => symHtml(seg(units(html)));
 
-const BOOK_RENDERERS = { book3: ["03", "20261124j"], book5: ["05", "20261129j"], book6: ["06", "20261129j"], book9: ["09", "20261121c"] };
+const BOOK_RENDERERS = { book3: ["03", "20261208h"], book5: ["05", "20261208h"], book6: ["06", "20261208h"], book9: ["09", "20261121c"] };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const plain = (v) => String(v ?? "").replace(/<[^>]+>/g, "").trim();
 

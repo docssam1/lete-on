@@ -611,7 +611,7 @@ function segmentChainMarkup(visual) {
   const arcs = g.AD != null
     ? arc(0, 3, "up", 70, g.AD) + arc(0, 2, "down", 60, g.AC) + arc(1, 3, "down", 60, g.BD) + arc(1, 2, "down", 30, g.BC)
     : arc(0, 2, "up", 60, g.AC) + arc(1, 3, "up", 60, g.BD) + arc(1, 2, "down", 30, g.BC);
-  return `<svg class="b3-svg b3-segment-chain" viewBox="0 0 390 175" role="img" aria-label="A B C D 사이의 겹친 거리"><line x1="45" y1="${base}" x2="345" y2="${base}"/>${arcs}${labels}<text x="195" y="170">${visual.target} = ?</text></svg>`;
+  return `<svg class="b3-svg b3-segment-chain" viewBox="0 0 390 192" role="img" aria-label="A B C D 사이의 겹친 거리"><line x1="45" y1="${base}" x2="345" y2="${base}"/>${arcs}${labels}<text x="195" y="176">${visual.target} = ?</text></svg>`;
 }
 
 function slideEightFractionMarkup(visual) {

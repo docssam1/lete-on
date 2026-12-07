@@ -28,6 +28,46 @@ const triByAngles = (Bd, Cd, a = 10) => {
 const labelAt = (p, t, from, k = 14) => { const d = dist(p, from) || 1; return text(p.x + (p.x - from.x) / d * k, p.y + (p.y - from.y) / d * k, t, { size: 14, weight: 700 }); };
 const ptText = (f, p, t, from, k = 14) => labelAt(f(p), t, f(from), k);
 
+// 글자 놓는 자리: 선·점·다른 글자와 떨어진 가장 가까운 자리를 찾는다(prefer = 먼저 볼 방향(도, 그림 좌표), 없으면 가까운 곳 아무 데나)
+const angOf = (p, c) => Math.atan2(p.y - c.y, p.x - c.x) * 180 / Math.PI;
+function placer(W, H) {
+  const segs = [], boxes = [], dots = [];
+  const rectSeg = (cx, cy, hw, hh, a, b) => {
+    const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 2)); let m = 1e9;
+    for (let i = 0; i <= n; i += 1) { const x = a.x + (b.x - a.x) * i / n, y = a.y + (b.y - a.y) * i / n; const d = Math.hypot(Math.max(Math.abs(x - cx) - hw, 0), Math.max(Math.abs(y - cy) - hh, 0)); if (d < m) m = d; }
+    return m;
+  };
+  const api = {
+    seg(a, b) { segs.push([a, b]); return api; },
+    poly(ps) { ps.forEach((q, i) => segs.push([q, ps[(i + 1) % ps.length]])); return api; },
+    ring(c, r) { const n = 64; for (let i = 0; i < n; i += 1) { const t0 = i / n * 2 * Math.PI, t1 = (i + 1) / n * 2 * Math.PI; segs.push([P(c.x + r * Math.cos(t0), c.y + r * Math.sin(t0)), P(c.x + r * Math.cos(t1), c.y + r * Math.sin(t1))]); } return api; },
+    rmark(v, a, b, s = 9) { const ua = dist(a, v) || 1, ub = dist(b, v) || 1, u = P((a.x - v.x) / ua * s, (a.y - v.y) / ua * s), w = P((b.x - v.x) / ub * s, (b.y - v.y) / ub * s); const q1 = P(v.x + u.x, v.y + u.y), q2 = P(v.x + u.x + w.x, v.y + u.y + w.y), q3 = P(v.x + w.x, v.y + w.y); segs.push([q1, q2], [q2, q3]); return api; },
+    dot(q, r = 4) { dots.push([q, r]); return api; },
+    label(q, t, { prefer = null, size = 14, color = INK, weight = 700, d0 = 9, d1 = 46, clear = 3.5, cone = 181 } = {}) {
+      const hw = Math.max(5, String(t).length * size * 0.31), hh = size * 0.55;
+      let best = null;
+      for (const cl of [clear, clear * 0.6]) {
+        for (let d = d0; d <= d1; d += 1.5) for (let k = 0; k < 36; k += 1) {
+          const a = k * 10, cx = q.x + d * Math.cos(a * Math.PI / 180), cy = q.y + d * Math.sin(a * Math.PI / 180);
+          const dev = prefer === null ? 0 : Math.abs(((a - prefer) % 360 + 540) % 360 - 180);
+          if (dev > cone) continue;
+          if (cx - hw < 3 || cx + hw > W - 3 || cy - hh < 3 || cy + hh > H - 3) continue;
+          if (boxes.some(([bx, by, bw, bh]) => Math.abs(cx - bx) < hw + bw + 2 && Math.abs(cy - by) < hh + bh + 2)) continue;
+          if (dots.some(([c, r]) => Math.hypot(Math.max(Math.abs(c.x - cx) - hw, 0), Math.max(Math.abs(c.y - cy) - hh, 0)) < r + 2)) continue;
+          if (segs.some(([s1, s2]) => rectSeg(cx, cy, hw, hh, s1, s2) < cl)) continue;
+          const score = d + dev * 0.12;
+          if (!best || score < best.score) best = { score, cx, cy };
+        }
+        if (best) break;
+      }
+      if (!best) best = { cx: q.x, cy: q.y - d0 };
+      boxes.push([best.cx, best.cy, hw, hh]);
+      return text(best.cx, best.cy, t, { size, weight, color });
+    }
+  };
+  return api;
+}
+
 // ════ 1단원 삼각형의 외심 ════
 // 1. 외심과 중심각·원주각 — ∠BOC = 2∠A, 이등변삼각형 OBC의 밑각
 function c4CircumAngle({ difficulty = 2 }) {
@@ -37,17 +77,22 @@ function c4CircumAngle({ difficulty = 2 }) {
     const kind = difficulty <= 1 ? sample(["boc", "obc"]) : sample(["boc", "obc", "sum", "arcs"]);
     const O = P(0, 0), top = 90, pB = polar(O, 1, top + 2 * C), pC = polar(O, 1, top + 2 * C + 2 * A), pA = polar(O, 1, top);
     const f = fitter([pA, pB, pC, P(-1, -1), P(1, 1)], 250, 230, 28), a = f(pA), b = f(pB), c = f(pC), o = f(O);
-    const base = (extra) => svg(250, 230, circle(o, dist(f(P(0, 0)), f(P(1, 0))), { color: LIGHT, width: 1.4, dash: "5 4" }) + poly([a, b, c], { fill: SOFT }) + extra + dot(o, 3.4, MARK) + text(o.x + 10, o.y + 12, "O", { size: 14, weight: 700 }) + names([[a, "A"], [b, "B"], [c, "C"]], o), "삼각형과 외접원");
+    const rad = dist(f(P(0, 0)), f(P(1, 0)));
+    const base = (rays) => {
+      const pl = placer(250, 230).ring(o, rad).poly([a, b, c]).dot(o, 3.4); rays.forEach((q) => pl.seg(o, q));
+      return svg(250, 230, circle(o, rad, { color: LIGHT, width: 1.4, dash: "5 4" }) + poly([a, b, c], { fill: SOFT }) + rays.map((q) => line(o, q, { color: GREEN, width: 1.6 })).join("") + dot(o, 3.4, MARK)
+        + pl.label(o, "O") + [[a, "A"], [b, "B"], [c, "C"]].map(([q, n]) => pl.label(q, n, { prefer: angOf(q, o), cone: 75 })).join(""), "삼각형과 외접원");
+    };
     guard(angleAt(O, pB, pC), 2 * A, "∠BOC"); guard(angleAt(pB, O, pC), 90 - A, "∠OBC");
-    if (kind === "boc") return problem({ prompt: `점 O는 삼각형 ABC의 외심이고 ∠A = ${A}°입니다. ∠BOC의 크기를 구하세요.`, subtype: "circumcenter", html: base(line(o, b, { color: GREEN, width: 1.6 }) + line(o, c, { color: GREEN, width: 1.6 })), answer: `${2 * A}°`, solution: `외심에서 두 꼭짓점까지는 모두 원의 반지름이라 같습니다. 호 BC에 대한 중심각 ∠BOC는 원주각 ∠A의 2배이므로 ${A}° × 2 = ${2 * A}°입니다.`, family: "circum-boc" });
-    if (kind === "obc") return problem({ prompt: `점 O는 삼각형 ABC의 외심이고 ∠A = ${A}°입니다. ∠OBC의 크기를 구하세요.`, subtype: "circumcenter", html: base(line(o, b, { color: GREEN, width: 1.6 }) + line(o, c, { color: GREEN, width: 1.6 })), answer: `${90 - A}°`, solution: `∠BOC = ${A}° × 2 = ${2 * A}°입니다. 삼각형 OBC는 OB = OC인 이등변삼각형이므로 ∠OBC = (180° − ${2 * A}°) ÷ 2 = ${90 - A}°입니다.`, family: "circum-obc" });
+    if (kind === "boc") return problem({ prompt: `점 O는 삼각형 ABC의 외심이고 ∠A = ${A}°입니다. ∠BOC의 크기를 구하세요.`, subtype: "circumcenter", html: base([b, c]), answer: `${2 * A}°`, solution: `외심에서 두 꼭짓점까지는 모두 원의 반지름이라 같습니다. 호 BC에 대한 중심각 ∠BOC는 원주각 ∠A의 2배이므로 ${A}° × 2 = ${2 * A}°입니다.`, family: "circum-boc" });
+    if (kind === "obc") return problem({ prompt: `점 O는 삼각형 ABC의 외심이고 ∠A = ${A}°입니다. ∠OBC의 크기를 구하세요.`, subtype: "circumcenter", html: base([b, c]), answer: `${90 - A}°`, solution: `∠BOC = ${A}° × 2 = ${2 * A}°입니다. 삼각형 OBC는 OB = OC인 이등변삼각형이므로 ∠OBC = (180° − ${2 * A}°) ÷ 2 = ${90 - A}°입니다.`, family: "circum-obc" });
     if (kind === "sum") {
       const x = randomInt(10, 40), y = randomInt(10, 40), z = 90 - x - y;
       if (z < 5) continue;
-      return problem({ prompt: `점 O는 삼각형 ABC의 외심입니다. ∠OAB = ${x}°, ∠OBC = ${y}°일 때, ∠OCA의 크기를 구하세요.`, subtype: "circumcenter", html: base(line(o, a, { color: GREEN, width: 1.6 }) + line(o, b, { color: GREEN, width: 1.6 }) + line(o, c, { color: GREEN, width: 1.6 })), answer: `${z}°`, solution: `OA = OB = OC이므로 삼각형 OAB, OBC, OCA는 모두 이등변삼각형입니다. 세 삼각형의 밑각 6개를 모으면 삼각형 ABC의 세 각의 합과 같아 ∠OAB + ∠OBC + ∠OCA는 180° ÷ 2 = 90°입니다. ∠OCA = 90° − ${x}° − ${y}° = ${z}°입니다.`, family: "circum-sum" });
+      return problem({ prompt: `점 O는 삼각형 ABC의 외심입니다. ∠OAB = ${x}°, ∠OBC = ${y}°일 때, ∠OCA의 크기를 구하세요.`, subtype: "circumcenter", html: base([a, b, c]), answer: `${z}°`, solution: `OA = OB = OC이므로 삼각형 OAB, OBC, OCA는 모두 이등변삼각형입니다. 세 삼각형의 밑각 6개를 모으면 삼각형 ABC의 세 각의 합과 같아 ∠OAB + ∠OBC + ∠OCA는 180° ÷ 2 = 90°입니다. ∠OCA = 90° − ${x}° − ${y}° = ${z}°입니다.`, family: "circum-sum" });
     }
     const ratio = [2 * C, 2 * A, 2 * B], g = ratio.reduce(gcd);
-    return problem({ prompt: `점 O는 삼각형 ABC의 외심이고 호 AB : 호 BC : 호 CA = ${ratio[0] / g} : ${ratio[1] / g} : ${ratio[2] / g}입니다. ∠BAC의 크기를 구하세요.`, subtype: "circumcenter", html: base(""), answer: `${A}°`, solution: `원 한 바퀴는 360°이고 호의 길이는 중심각에 비례합니다. 호 BC의 중심각은 360° × ${ratio[1] / g} ÷ ${(ratio[0] + ratio[1] + ratio[2]) / g} = ${2 * A}°이므로 원주각 ∠BAC는 ${2 * A}° ÷ 2 = ${A}°입니다.`, family: "circum-arcs" });
+    return problem({ prompt: `점 O는 삼각형 ABC의 외심이고 호 AB : 호 BC : 호 CA = ${ratio[0] / g} : ${ratio[1] / g} : ${ratio[2] / g}입니다. ∠BAC의 크기를 구하세요.`, subtype: "circumcenter", html: base([]), answer: `${A}°`, solution: `원 한 바퀴는 360°이고 호의 길이는 중심각에 비례합니다. 호 BC의 중심각은 360° × ${ratio[1] / g} ÷ ${(ratio[0] + ratio[1] + ratio[2]) / g} = ${2 * A}°이므로 원주각 ∠BAC는 ${2 * A}° ÷ 2 = ${A}°입니다.`, family: "circum-arcs" });
   }
   throw new Error("c4CircumAngle");
 }
@@ -122,9 +167,10 @@ function c4DiameterChords() {
     const O = P(0, 0), A = P(-1, 0), B = P(1, 0), Cc = polar(O, 1, 90 - th / 2), Dd = polar(O, 1, 90 + th / 2);
     const Pp = meet(A, Cc, B, Dd);
     guard(angleAt(Pp, A, B), 90 + th / 2, "∠APB"); guard(angleAt(O, Cc, Dd), th, "∠COD");
-    const f = fitter([A, B, Cc, Dd, Pp, P(0, 1)], 270, 200, 26), a = f(A), b = f(B), c = f(Cc), d = f(Dd), p = f(Pp), o = f(O), r = dist(f(P(0, 0)), f(P(1, 0)));
+    const f = fitter([A, B, Cc, Dd, Pp, P(0, 1), P(0, -1)], 270, 200, 26), a = f(A), b = f(B), c = f(Cc), d = f(Dd), p = f(Pp), o = f(O), r = dist(f(P(0, 0)), f(P(1, 0)));
+    const pl = placer(270, 200).ring(o, r).seg(a, b).seg(a, c).seg(b, d).seg(o, c).seg(o, d).dot(o, 3).dot(p, 3);
     const html = svg(270, 200, circle(o, r, { color: INK, width: 1.8 }) + line(a, b, { color: LIGHT }) + line(a, c) + line(b, d) + line(o, c, { color: GREEN, dash: "4 3", width: 1.3 }) + line(o, d, { color: GREEN, dash: "4 3", width: 1.3 })
-      + dot(o, 3, INK) + text(o.x, o.y + 14, "O", { size: 13, weight: 700 }) + labelAt(a, "A", o) + labelAt(b, "B", o) + labelAt(c, "C", o) + labelAt(d, "D", o) + text(p.x + 2, p.y + 15, "P", { size: 14, weight: 700 }), "지름과 두 현");
+      + dot(o, 3, INK) + pl.label(o, "O", { prefer: 90 }) + pl.label(p, "P", { prefer: 90 }) + [[a, "A"], [b, "B"], [c, "C"], [d, "D"]].map(([q, n]) => pl.label(q, n, { prefer: angOf(q, o), cone: 75 })).join(""), "지름과 두 현");
     return problem({ prompt: `선분 AB는 원 O의 지름입니다. A에서 그은 현 AC와 B에서 그은 현 BD가 점 P에서 만나고 ∠COD = ${th}°일 때, ∠APB의 크기를 구하세요.`, subtype: "chord-cross", html, answer: `${90 + th / 2}°`, solution: `∠APB는 호 AB(반원, 180°)와 호 CD(${th}°)를 바라보는 두 원주각의 합과 같습니다 — 반원의 원주각 90° + ${th}° ÷ 2 = ${90 + th / 2}°입니다.`, family: "diameter-chords" });
   }
   throw new Error("c4DiameterChords");
@@ -133,7 +179,7 @@ function c4DiameterChords() {
 // ════ 2단원 삼각형의 내심 ════
 const triFigure = (A, B, C, extra, W = 260, H = 210, more = []) => {
   const f = fitter([A, B, C, ...more], W, H, 30), a = f(A), b = f(B), c = f(C), g = centroid([a, b, c]);
-  return { f, a, b, c, g, svg: (inner) => svg(W, H, poly([a, b, c], { fill: SOFT }) + inner + names([[a, "A"], [b, "B"], [c, "C"]], g), "삼각형") };
+  return { f, a, b, c, g, svg: (inner, bare = false) => svg(W, H, poly([a, b, c], { fill: SOFT }) + inner + (bare ? "" : names([[a, "A"], [b, "B"], [c, "C"]], g)), "삼각형") };
 };
 // 6. 내심과 각 — ∠BIC = 90° + ∠A ÷ 2
 function c4IncenterAngle({ difficulty = 2 }) {
@@ -144,10 +190,11 @@ function c4IncenterAngle({ difficulty = 2 }) {
     guard(angleAt(I, B, C), 90 + Ad / 2, "∠BIC");
     const t = triFigure(A, B, C, "", 260, 210, [I]), i = t.f(I);
     const kind = difficulty <= 1 ? "bic" : sample(["bic", "a", "iab"]);
-    const lines = line(i, t.a, { color: GREEN, width: 1.5 }) + line(i, t.b, { color: GREEN, width: 1.5 }) + line(i, t.c, { color: GREEN, width: 1.5 }) + dot(i, 3.4, MARK) + text(i.x + 12, i.y + 10, "I", { size: 14, weight: 700 });
-    if (kind === "bic") return problem({ prompt: `점 I는 삼각형 ABC의 내심이고 ∠A = ${Ad}°입니다. ∠BIC의 크기를 구하세요.`, subtype: "incenter", html: t.svg(lines), answer: `${90 + Ad / 2}°`, solution: `내심은 세 각의 이등분선의 교점이므로 ∠IBC = ∠B ÷ 2, ∠ICB = ∠C ÷ 2입니다. ∠BIC = 180° − (∠B + ∠C) ÷ 2 = 180° − (180° − ${Ad}°) ÷ 2 = 90° + ${Ad}° ÷ 2 = ${90 + Ad / 2}°입니다.`, family: "incenter-bic" });
-    if (kind === "a") return problem({ prompt: `점 I는 삼각형 ABC의 내심이고 ∠BIC = ${90 + Ad / 2}°입니다. ∠A의 크기를 구하세요.`, subtype: "incenter", html: t.svg(lines), answer: `${Ad}°`, solution: `내심 I에서 ∠BIC = 90° + ∠A ÷ 2입니다. ∠A ÷ 2 = ${90 + Ad / 2}° − 90° = ${Ad / 2}°이므로 ∠A = ${Ad}°입니다.`, family: "incenter-a" });
-    return problem({ prompt: `점 I는 삼각형 ABC의 내심입니다. ∠ABC = ${Bd}°, ∠ACB = ${Cd}°일 때, ∠AIB의 크기를 구하세요.`, subtype: "incenter", html: t.svg(lines), answer: `${num(angleAt(I, A, B))}°`, solution: `∠AIB = 90° + ∠C ÷ 2 = 90° + ${Cd}° ÷ 2 = ${90 + Cd / 2}°입니다. (∠IAB = ${Ad / 2}°, ∠IBA = ${Bd / 2}°이므로 180° − ${Ad / 2}° − ${Bd / 2}°로 구해도 같습니다.)`, family: "incenter-aib" });
+    const pl = placer(260, 210).poly([t.a, t.b, t.c]).seg(i, t.a).seg(i, t.b).seg(i, t.c).dot(i, 3.4);
+    const lines = line(i, t.a, { color: GREEN, width: 1.5 }) + line(i, t.b, { color: GREEN, width: 1.5 }) + line(i, t.c, { color: GREEN, width: 1.5 }) + dot(i, 3.4, MARK) + pl.label(i, "I") + [[t.a, "A"], [t.b, "B"], [t.c, "C"]].map(([q, n]) => pl.label(q, n, { prefer: angOf(q, t.g), cone: 75 })).join("");
+    if (kind === "bic") return problem({ prompt: `점 I는 삼각형 ABC의 내심이고 ∠A = ${Ad}°입니다. ∠BIC의 크기를 구하세요.`, subtype: "incenter", html: t.svg(lines, true), answer: `${90 + Ad / 2}°`, solution: `내심은 세 각의 이등분선의 교점이므로 ∠IBC = ∠B ÷ 2, ∠ICB = ∠C ÷ 2입니다. ∠BIC = 180° − (∠B + ∠C) ÷ 2 = 180° − (180° − ${Ad}°) ÷ 2 = 90° + ${Ad}° ÷ 2 = ${90 + Ad / 2}°입니다.`, family: "incenter-bic" });
+    if (kind === "a") return problem({ prompt: `점 I는 삼각형 ABC의 내심이고 ∠BIC = ${90 + Ad / 2}°입니다. ∠A의 크기를 구하세요.`, subtype: "incenter", html: t.svg(lines, true), answer: `${Ad}°`, solution: `내심 I에서 ∠BIC = 90° + ∠A ÷ 2입니다. ∠A ÷ 2 = ${90 + Ad / 2}° − 90° = ${Ad / 2}°이므로 ∠A = ${Ad}°입니다.`, family: "incenter-a" });
+    return problem({ prompt: `점 I는 삼각형 ABC의 내심입니다. ∠ABC = ${Bd}°, ∠ACB = ${Cd}°일 때, ∠AIB의 크기를 구하세요.`, subtype: "incenter", html: t.svg(lines, true), answer: `${num(angleAt(I, A, B))}°`, solution: `∠AIB = 90° + ∠C ÷ 2 = 90° + ${Cd}° ÷ 2 = ${90 + Cd / 2}°입니다. (∠IAB = ${Ad / 2}°, ∠IBA = ${Bd / 2}°이므로 180° − ${Ad / 2}° − ${Bd / 2}°로 구해도 같습니다.)`, family: "incenter-aib" });
   }
   throw new Error("c4IncenterAngle");
 }
@@ -200,7 +247,8 @@ function c4IncenterParallel() {
     const Pp = meet(B, A, I, P(I.x + 1, I.y)), Qq = meet(C, A, I, P(I.x + 1, I.y));
     guard(dist(Pp, Qq), pq, "PQ"); guard(dist(B, Pp) + dist(C, Qq), pq, "BP+CQ");
     const t = triFigure(A, B, C, "", 270, 210), i = t.f(I), p = t.f(Pp), q = t.f(Qq);
-    const html = t.svg(line(p, q, { color: MARK, width: 2 }) + dot(i, 3.4, MARK) + labelAt(p, "P", t.g, 12) + labelAt(q, "Q", t.g, 12) + text(i.x + 4, i.y + 14, "I", { size: 13, weight: 700 }));
+    const pl = placer(270, 210).poly([t.a, t.b, t.c]).seg(p, q).dot(i, 3.4).dot(p, 3).dot(q, 3);
+    const html = t.svg(line(p, q, { color: MARK, width: 2 }) + dot(i, 3.4, MARK) + pl.label(i, "I", { prefer: 90 }) + [[p, "P"], [q, "Q"], [t.a, "A"], [t.b, "B"], [t.c, "C"]].map(([r, n]) => pl.label(r, n, { prefer: angOf(r, t.g), cone: 75 })).join(""), true);
     return problem({ prompt: `삼각형 ABC에서 AB = ${c}cm, BC = ${a}cm, CA = ${b}cm입니다. 내심 I를 지나 BC에 평행한 직선이 AB, AC와 만나는 점을 각각 P, Q라 할 때, 선분 PQ의 길이를 구하세요.`, subtype: "incenter", html, answer: `${pq}cm`, solution: `PQ ∥ BC이므로 ∠PIB = ∠IBC(엇각)이고 BI는 ∠B의 이등분선이라 ∠PBI = ∠PIB — 삼각형 PBI는 이등변삼각형이라 PI = PB입니다. 같은 방법으로 QI = QC이므로 PQ = BP + CQ입니다. 삼각형 APQ와 ABC는 닮음이고 삼각형 APQ의 둘레는 AB + AC = ${c + b}cm, 삼각형 ABC의 둘레는 ${a + b + c}cm이므로 PQ = ${a} × ${c + b} ÷ ${a + b + c} = ${pq}cm입니다.`, family: "incenter-parallel" });
   }
   throw new Error("c4IncenterParallel");
@@ -215,8 +263,10 @@ function c4CircumIncenter() {
     if (Cd < 35 || Cd > 85) continue;
     const { A, B, C } = triByAngles(Bd, Cd), O = circumcenter(A, B, C), I = incenter(A, B, C);
     guard(angleAt(O, B, C) / angleAt(I, B, C), 2 * Ad / (90 + Ad / 2), "비");
-    const t = triFigure(A, B, C, "", 270, 220, [O, I]), o = t.f(O), i = t.f(I), r = dist(o, t.a);
-    const html = t.svg(circle(o, r, { color: LIGHT, width: 1.4, dash: "5 4" }) + line(o, t.b, { color: GREEN, width: 1.3 }) + line(o, t.c, { color: GREEN, width: 1.3 }) + line(i, t.b, { color: MARK, width: 1.3 }) + line(i, t.c, { color: MARK, width: 1.3 }) + dot(o, 3, GREEN) + dot(i, 3, MARK) + text(o.x - 11, o.y - 9, "O", { size: 13, weight: 700, color: GREEN }) + text(i.x + 11, i.y + 9, "I", { size: 13, weight: 700, color: MARK }));
+    const R0 = dist(O, A), t = triFigure(A, B, C, "", 270, 220, [O, I, P(O.x - R0, O.y - R0), P(O.x + R0, O.y + R0)]), o = t.f(O), i = t.f(I), r = dist(o, t.a);
+    const pl = placer(270, 220).ring(o, r).poly([t.a, t.b, t.c]).seg(o, t.b).seg(o, t.c).seg(i, t.b).seg(i, t.c).dot(o, 3).dot(i, 3);
+    const html = t.svg(circle(o, r, { color: LIGHT, width: 1.4, dash: "5 4" }) + line(o, t.b, { color: GREEN, width: 1.3 }) + line(o, t.c, { color: GREEN, width: 1.3 }) + line(i, t.b, { color: MARK, width: 1.3 }) + line(i, t.c, { color: MARK, width: 1.3 }) + dot(o, 3, GREEN) + dot(i, 3, MARK)
+      + pl.label(o, "O", { color: GREEN, prefer: 90 }) + pl.label(i, "I", { color: MARK, prefer: -90 }) + [[t.a, "A"], [t.b, "B"], [t.c, "C"]].map(([q, n]) => pl.label(q, n, { prefer: angOf(q, t.g), cone: 75 })).join(""), true);
     return problem({ prompt: `삼각형 ABC의 외심을 O, 내심을 I라 합니다. ∠BOC : ∠BIC = ${m} : ${n}일 때, ∠A의 크기를 구하세요.`, subtype: "incenter", html, answer: `${Ad}°`, solution: `∠A = x라 하면 ∠BOC = 2x, ∠BIC = 90° + x ÷ 2입니다. 2x : (90° + x ÷ 2) = ${m} : ${n}에서 2x × ${n} = (90° + x ÷ 2) × ${m}, 이를 풀면 x = ${Ad}°입니다. (확인: ∠BOC = ${2 * Ad}°, ∠BIC = ${90 + Ad / 2}°, 비는 ${m} : ${n}입니다.)`, family: "circum-incenter" });
   }
   throw new Error("c4CircumIncenter");
@@ -235,7 +285,9 @@ function c4TangentSecant({ difficulty = 2 }) {
     const ang = Math.atan2(O.y - Pp.y, O.x - Pp.x) - Math.asin(rad / dO);
     const Tt = P(tangent * Math.cos(ang), tangent * Math.sin(ang));
     const f = fitter([Pp, B, Tt, P(O.x - rad, O.y - rad), P(O.x + rad, O.y + rad)], 280, 210, 26), p = f(Pp), a = f(A), b = f(B), tt = f(Tt), o = f(O), sc = dist(f(P(0, 0)), f(P(1, 0)));
-    const html = svg(280, 210, circle(o, rad * sc, { color: INK, width: 1.8 }) + line(p, b) + line(p, tt, { color: MARK, width: 1.8 }) + dot(a, 3, INK) + dot(b, 3, INK) + dot(tt, 3.4, MARK) + labelAt(p, "P", o) + text(a.x, a.y + 15, "A", { size: 14, weight: 700 }) + text(b.x + 4, b.y + 16, "B", { size: 14, weight: 700 }) + labelAt(tt, "T", o), "접선과 할선");
+    const pl = placer(280, 210).ring(o, rad * sc).seg(p, b).seg(p, tt).dot(a, 3).dot(b, 3).dot(tt, 3.4).dot(p, 2);
+    const html = svg(280, 210, circle(o, rad * sc, { color: INK, width: 1.8 }) + line(p, b) + line(p, tt, { color: MARK, width: 1.8 }) + dot(a, 3, INK) + dot(b, 3, INK) + dot(tt, 3.4, MARK)
+      + pl.label(p, "P", { prefer: angOf(p, o) + 180, cone: 100 }) + pl.label(a, "A", { prefer: 90, cone: 100 }) + pl.label(b, "B", { prefer: 90, cone: 100 }) + pl.label(tt, "T", { prefer: angOf(tt, o), cone: 80 }), "접선과 할선");
     const kind = difficulty <= 1 ? "pt" : sample(["pt", "pb", "pa"]);
     if (kind === "pt") return problem({ prompt: `원 밖의 점 P에서 원에 접선 PT와 할선 PAB를 그었습니다. (T는 접점, A는 P에 가까운 교점) PA = ${m}cm, AB = ${n}cm일 때, PT의 길이를 구하세요.`, subtype: "tangent-secant", html, answer: `${t}cm`, solution: `접선과 할선에서는 PT² = PA × PB입니다. PB = ${m} + ${n} = ${m + n}이므로 PT² = ${m} × ${m + n} = ${t2}, PT = ${t}cm입니다.`, family: "tangent-secant-pt" });
     if (kind === "pb") return problem({ prompt: `원 밖의 점 P에서 원에 접선 PT와 할선 PAB를 그었습니다. (T는 접점, A는 P에 가까운 교점) PT = ${t}cm, PA = ${m}cm일 때, AB의 길이를 구하세요.`, subtype: "tangent-secant", html, answer: `${n}cm`, solution: `PT² = PA × PB에서 ${t * t} = ${m} × PB이므로 PB = ${t * t / m}cm입니다. AB = PB − PA = ${t * t / m} − ${m} = ${n}cm입니다.`, family: "tangent-secant-ab" });
@@ -270,12 +322,14 @@ function c4CentroidRatio({ difficulty = 2 }) {
     const C = P(0, 0), A = P(2 * cm * 0.6, 0), B = P(0, 2 * cm * 0.8), M = mid(A, B), G = P((A.x + B.x + C.x) / 3, (A.y + B.y + C.y) / 3);
     guard(dist(C, G), gc, "GC"); guard(dist(A, B), ab, "AB");
     const f = fitter([A, B, C], 250, 210, 30), a = f(A), b = f(B), c = f(C), g = f(G), m = f(M), cc = centroid([a, b, c]);
-    const html = svg(250, 210, poly([a, b, c], { fill: SOFT }) + line(c, m, { color: GREEN, width: 1.8 }) + rightMark(c, a, b, 9) + dot(g, 3.4, MARK) + text(g.x + 11, g.y - 6, "G", { size: 14, weight: 700 }) + text(m.x + 12, m.y, "M", { size: 14, weight: 700 }) + names([[a, "A"], [b, "B"], [c, "C"]], cc), "직각삼각형의 무게중심");
+    const pl = placer(250, 210).poly([a, b, c]).seg(c, m).rmark(c, a, b, 9).dot(g, 3.4).dot(m, 2);
+    const html = svg(250, 210, poly([a, b, c], { fill: SOFT }) + line(c, m, { color: GREEN, width: 1.8 }) + rightMark(c, a, b, 9) + dot(g, 3.4, MARK) + pl.label(g, "G") + pl.label(m, "M", { prefer: angOf(m, cc), cone: 75 }) + [[a, "A"], [b, "B"], [c, "C"]].map(([q, n]) => pl.label(q, n, { prefer: angOf(q, cc), cone: 75 })).join(""), "직각삼각형의 무게중심");
     return problem({ prompt: `점 G는 ∠C = 90°인 직각삼각형 ABC의 무게중심입니다. CG = ${gc}cm일 때, 빗변 AB의 길이를 구하세요.`, subtype: "centroid", html, answer: `${ab}cm`, solution: `AB의 중점을 M이라 하면 무게중심은 중선 CM을 꼭짓점 쪽에서 2 : 1로 나누므로 CM = CG × 3 ÷ 2 = ${cm}cm입니다. 직각삼각형에서 빗변의 중점은 세 꼭짓점에서 같은 거리에 있으므로 AB = CM × 2 = ${ab}cm입니다.`, family: "centroid-right" });
   }
   const A = P(1.5, 5), B = P(0, 0), C = P(7, 0), M = mid(B, C), G = P((A.x + B.x + C.x) / 3, (A.y + B.y + C.y) / 3);
   const f = fitter([A, B, C], 250, 210, 30), a = f(A), b = f(B), c = f(C), m = f(M), g = f(G), cc = centroid([a, b, c]);
-  const html = svg(250, 210, poly([a, b, c], { fill: SOFT }) + line(a, m, { color: GREEN, width: 1.8 }) + dot(g, 3.4, MARK) + text(g.x + 11, g.y - 6, "G", { size: 14, weight: 700 }) + text(m.x, m.y + 15, "M", { size: 14, weight: 700 }) + names([[a, "A"], [b, "B"], [c, "C"]], cc), "무게중심");
+  const pl = placer(250, 210).poly([a, b, c]).seg(a, m).dot(g, 3.4).dot(m, 2);
+  const html = svg(250, 210, poly([a, b, c], { fill: SOFT }) + line(a, m, { color: GREEN, width: 1.8 }) + dot(g, 3.4, MARK) + pl.label(g, "G") + pl.label(m, "M", { prefer: 90, cone: 75 }) + [[a, "A"], [b, "B"], [c, "C"]].map(([q, n]) => pl.label(q, n, { prefer: angOf(q, cc), cone: 75 })).join(""), "무게중심");
   const md = 3 * randomInt(2, 8);
   if (kind === "median") return problem({ prompt: `점 G는 삼각형 ABC의 무게중심이고 M은 변 BC의 중점입니다. AM = ${md}cm일 때, AG의 길이를 구하세요.`, subtype: "centroid", html, answer: `${md * 2 / 3}cm`, solution: `무게중심은 중선을 꼭짓점 쪽에서 2 : 1로 나눕니다. AG = AM × 2 ÷ 3 = ${md} × 2 ÷ 3 = ${md * 2 / 3}cm입니다.`, family: "centroid-median" });
   const gm = randomInt(2, 9);
@@ -288,7 +342,9 @@ function c4CentroidArea({ difficulty = 2 }) {
   const A = P(1.5, 5), B = P(0, 0), C = P(7, 0), M = mid(B, C), G = P((A.x + B.x + C.x) / 3, (A.y + B.y + C.y) / 3), N = mid(A, C), Lp = mid(A, B);
   const f = fitter([A, B, C], 260, 210, 30), a = f(A), b = f(B), c = f(C), g = f(G), m = f(M), n = f(N), l = f(Lp), cc = centroid([a, b, c]);
   const shade = { gbc: [g, b, c], gbm: [g, b, m], quad: [g, m, c, n], pa: [g, a, l] }[kind];
-  const html = svg(260, 210, poly([a, b, c], { fill: "none" }) + poly(shade, { fill: YELLOW, color: MARK, width: 1.8 }) + line(a, m, { color: GREEN, width: 1.4 }) + line(b, n, { color: GREEN, width: 1.4 }) + line(c, l, { color: GREEN, width: 1.4 }) + dot(g, 3.2, MARK) + text(g.x + 10, g.y - 6, "G", { size: 13, weight: 700 }) + text(m.x, m.y + 15, "M", { size: 13, weight: 700 }) + text(n.x + 12, n.y, "N", { size: 13, weight: 700 }) + text(l.x - 12, l.y, "L", { size: 13, weight: 700 }) + names([[a, "A"], [b, "B"], [c, "C"]], cc), "무게중심과 넓이");
+  const pl = placer(260, 210).poly([a, b, c]).seg(a, m).seg(b, n).seg(c, l).dot(g, 3.2).dot(m, 2).dot(n, 2).dot(l, 2);
+  const html = svg(260, 210, poly([a, b, c], { fill: "none" }) + poly(shade, { fill: YELLOW, color: MARK, width: 1.8 }) + line(a, m, { color: GREEN, width: 1.4 }) + line(b, n, { color: GREEN, width: 1.4 }) + line(c, l, { color: GREEN, width: 1.4 }) + dot(g, 3.2, MARK)
+    + pl.label(g, "G", { size: 13 }) + [[m, "M"], [n, "N"], [l, "L"]].map(([q, t]) => pl.label(q, t, { size: 13, prefer: angOf(q, cc), cone: 75 })).join("") + [[a, "A"], [b, "B"], [c, "C"]].map(([q, t]) => pl.label(q, t, { prefer: angOf(q, cc), cone: 75 })).join(""), "무게중심과 넓이");
   const body = { gbc: [`삼각형 GBC`, S / 3, `무게중심 G는 삼각형 ABC를 넓이가 같은 세 삼각형(GAB, GBC, GCA)으로 나눕니다. 삼각형 GBC = ${S} ÷ 3 = ${S / 3}cm²입니다.`],
     gbm: [`삼각형 GBM(M은 BC의 중점)`, S / 6, `삼각형 GBC = ${S} ÷ 3 = ${S / 3}cm²이고, 중점 M은 이 삼각형의 넓이를 반으로 나누므로 삼각형 GBM = ${S / 3} ÷ 2 = ${S / 6}cm²입니다.`],
     quad: [`사각형 GMCN(M, N은 각각 BC, CA의 중점)`, S / 3, `사각형 GMCN은 삼각형 GMC와 GCN으로 이루어지고 각각 ${S} ÷ 6 = ${S / 6}cm²이므로 합은 ${S / 3}cm²입니다.`],

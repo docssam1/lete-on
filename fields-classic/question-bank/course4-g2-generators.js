@@ -3,7 +3,7 @@
 // 직접 센 값이고, 길이·넓이 답은 그림을 만든 좌표에서 다시 재어 어긋나면 던진다(tools/check-course4.mjs가 모든 유형을 여러 번 돌려 다시 확인).
 // 단원: 1 피타고라스의 정리와 넓이 · 2 경우의 수와 순열 · 3 파스칼 삼각형과 조합 · 4 확률과 기대값
 import { plainText } from "./course2-plain.js?v=20261122zi";
-import { randomInt, sample, INK, GREEN, SOFT, MARK, YELLOW, P, lerp, dist, gcd, num, areaOf,
+import { randomInt, sample, INK, GREEN, SOFT, MARK, YELLOW, P, lerp, dist, meet, gcd, num, areaOf,
   problem, svg, text, line, poly, circle, dot, fitter } from "./course3-kit.js?v=20261129i";
 
 const LIGHT = "#9aa8a0";
@@ -18,6 +18,48 @@ const radical = (n) => { let k = 1, m = n; for (let f = 2; f * f <= m; f += 1) w
 const isSq = (n) => { const r = Math.round(Math.sqrt(n)); return r * r === n ? r : 0; };
 const mid = (a, b) => lerp(a, b, 0.5);
 const lab = (p, t, dx = 0, dy = 0, size = 14) => text(p.x + dx, p.y + dy, t, { size, weight: 700 });
+
+// 글자 놓는 자리: 선·점·다른 글자와 떨어진 가장 가까운 자리를 찾는다(prefer = 먼저 볼 방향(도, 그림 좌표), 없으면 가까운 곳 아무 데나)
+const angOf = (p, c) => Math.atan2(p.y - c.y, p.x - c.x) * 180 / Math.PI;
+// 직각 표시 경로(그림 좌표): 꼭짓점 v, 두 변 방향 a·b
+const rightPath = (v, a, b, s = 9) => { const ua = dist(a, v) || 1, ub = dist(b, v) || 1, q1 = P(v.x + (a.x - v.x) / ua * s, v.y + (a.y - v.y) / ua * s), q3 = P(v.x + (b.x - v.x) / ub * s, v.y + (b.y - v.y) / ub * s), q2 = P(q1.x + q3.x - v.x, q1.y + q3.y - v.y); return `<path d="M ${q1.x.toFixed(1)} ${q1.y.toFixed(1)} L ${q2.x.toFixed(1)} ${q2.y.toFixed(1)} L ${q3.x.toFixed(1)} ${q3.y.toFixed(1)}" fill="none" stroke="${INK}" stroke-width="1.5"/>`; };
+function placer(W, H) {
+  const segs = [], boxes = [], dots = [];
+  const rectSeg = (cx, cy, hw, hh, a, b) => {
+    const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 2)); let m = 1e9;
+    for (let i = 0; i <= n; i += 1) { const x = a.x + (b.x - a.x) * i / n, y = a.y + (b.y - a.y) * i / n; const d = Math.hypot(Math.max(Math.abs(x - cx) - hw, 0), Math.max(Math.abs(y - cy) - hh, 0)); if (d < m) m = d; }
+    return m;
+  };
+  const api = {
+    seg(a, b) { segs.push([a, b]); return api; },
+    poly(ps) { ps.forEach((q, i) => segs.push([q, ps[(i + 1) % ps.length]])); return api; },
+    ring(c, r) { const n = 64; for (let i = 0; i < n; i += 1) { const t0 = i / n * 2 * Math.PI, t1 = (i + 1) / n * 2 * Math.PI; segs.push([P(c.x + r * Math.cos(t0), c.y + r * Math.sin(t0)), P(c.x + r * Math.cos(t1), c.y + r * Math.sin(t1))]); } return api; },
+    rmark(v, a, b, s = 9) { const ua = dist(a, v) || 1, ub = dist(b, v) || 1, u = P((a.x - v.x) / ua * s, (a.y - v.y) / ua * s), w = P((b.x - v.x) / ub * s, (b.y - v.y) / ub * s); const q1 = P(v.x + u.x, v.y + u.y), q2 = P(v.x + u.x + w.x, v.y + u.y + w.y), q3 = P(v.x + w.x, v.y + w.y); segs.push([q1, q2], [q2, q3]); return api; },
+    dot(q, r = 4) { dots.push([q, r]); return api; },
+    label(q, t, { prefer = null, size = 14, color = INK, weight = 700, d0 = 9, d1 = 46, clear = 3.5, cone = 181 } = {}) {
+      const hw = Math.max(5, String(t).length * size * 0.31), hh = size * 0.55;
+      let best = null;
+      for (const cl of [clear, clear * 0.6]) {
+        for (let d = d0; d <= d1; d += 1.5) for (let k = 0; k < 36; k += 1) {
+          const a = k * 10, cx = q.x + d * Math.cos(a * Math.PI / 180), cy = q.y + d * Math.sin(a * Math.PI / 180);
+          const dev = prefer === null ? 0 : Math.abs(((a - prefer) % 360 + 540) % 360 - 180);
+          if (dev > cone) continue;
+          if (cx - hw < 3 || cx + hw > W - 3 || cy - hh < 3 || cy + hh > H - 3) continue;
+          if (boxes.some(([bx, by, bw, bh]) => Math.abs(cx - bx) < hw + bw + 2 && Math.abs(cy - by) < hh + bh + 2)) continue;
+          if (dots.some(([c, r]) => Math.hypot(Math.max(Math.abs(c.x - cx) - hw, 0), Math.max(Math.abs(c.y - cy) - hh, 0)) < r + 2)) continue;
+          if (segs.some(([s1, s2]) => rectSeg(cx, cy, hw, hh, s1, s2) < cl)) continue;
+          const score = d + dev * 0.12;
+          if (!best || score < best.score) best = { score, cx, cy };
+        }
+        if (best) break;
+      }
+      if (!best) best = { cx: q.x, cy: q.y - d0 };
+      boxes.push([best.cx, best.cy, hw, hh]);
+      return text(best.cx, best.cy, t, { size, weight, color });
+    }
+  };
+  return api;
+}
 const perms = (arr) => { if (arr.length <= 1) return [arr.slice()]; const out = []; const seen = new Set(); arr.forEach((x, i) => { if (seen.has(x)) return; seen.add(x); const rest = arr.slice(0, i).concat(arr.slice(i + 1)); perms(rest).forEach((p) => out.push([x, ...p])); }); return out; };
 const kperms = (arr, k) => { if (k === 0) return [[]]; const out = []; arr.forEach((x, i) => { kperms(arr.slice(0, i).concat(arr.slice(i + 1)), k - 1).forEach((p) => out.push([x, ...p])); }); return out; };
 
@@ -26,8 +68,13 @@ const kperms = (arr, k) => { if (k === 0) return [[]]; const out = []; arr.forEa
 const TRIPLES = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25], [15, 20, 25]];
 function c4PythSide({ difficulty = 2 }) {
   const kind = difficulty <= 1 ? "tri" : sample(["tri", "square", "equi", "special"]);
-  const A = P(30, 160), B = P(30, 40), C = P(220, 160);
-  const rt = (a, b, c) => svg(260, 190, poly([A, B, C], { fill: SOFT }) + `<path d="M 30 140 L 50 140 L 50 160" fill="none" stroke="${INK}" stroke-width="1.5"/>` + lab(B, a, -22, 4) + lab(A, "", 0, 0) + text(125, 178, b, { size: 14, weight: 700 }) + text(135, 92, c, { size: 14, weight: 700 }), "직각삼각형");
+  const A = P(62, 150), B = P(62, 36), C = P(252, 150);
+  const rt = (a, b, c) => {
+    const pl = placer(300, 190).poly([A, B, C]).rmark(A, B, C, 11);
+    const hyp = lerp(B, C, 0.5), nrm = Math.atan2(-(C.x - B.x), C.y - B.y) * 180 / Math.PI;
+    return svg(300, 190, poly([A, B, C], { fill: SOFT }) + rightPath(A, B, C, 11)
+      + pl.label(lerp(A, B, 0.5), a, { prefer: 180, cone: 30 }) + pl.label(lerp(A, C, 0.5), b, { prefer: 90, cone: 30 }) + pl.label(hyp, c, { prefer: nrm, cone: 30 }), "직각삼각형");
+  };
   if (kind === "tri") {
     const [a, b, c] = sample(TRIPLES), which = randomInt(0, 2);
     const given = [`${a}`, `${b}`, `${c}`], show = given.map((v, i) => (i === which ? "?" : `${v} cm`));
@@ -100,15 +147,21 @@ function c4OrthoQuad({ difficulty = 2 }) {
     const [p, q, r, s] = sample(orthoSets());
     const AB = Math.sqrt(p * p + q * q), BC = Math.sqrt(q * q + r * r), CD = Math.sqrt(r * r + s * s), DA2 = s * s + p * p;
     guard(AB * AB + CD * CD - BC * BC, DA2, "직교 사각형");
-    const O = P(120, 90), ptA = P(O.x - p * 8, O.y), ptC = P(O.x + r * 8, O.y), ptB = P(O.x, O.y - q * 8), ptD = P(O.x, O.y + s * 8);
-    const html = svg(240, 190, poly([ptA, ptB, ptC, ptD], { fill: SOFT }) + line(ptA, ptC, { color: GREEN, width: 1.6 }) + line(ptB, ptD, { color: GREEN, width: 1.6 }) + `<path d="M ${O.x - 10} ${O.y} L ${O.x - 10} ${O.y - 10} L ${O.x} ${O.y - 10}" fill="none" stroke="${INK}" stroke-width="1.4"/>` + lab(ptA, "A", -16, 5) + lab(ptB, "B", 0, -8) + lab(ptC, "C", 16, 5) + lab(ptD, "D", 0, 16) + lab(O, "O", 10, 14), "대각선이 직교하는 사각형");
+    const f = fitter([P(-p, 0), P(0, q), P(r, 0), P(0, -s)], 240, 190, 30), o = f(P(0, 0)), ptA = f(P(-p, 0)), ptB = f(P(0, q)), ptC = f(P(r, 0)), ptD = f(P(0, -s));
+    const ms = Math.max(4, Math.min(9, 0.5 * Math.min(dist(o, ptA), dist(o, ptB))));
+    const pl = placer(240, 190).poly([ptA, ptB, ptC, ptD]).seg(ptA, ptC).seg(ptB, ptD).rmark(o, ptA, ptB, ms).dot(o, 2);
+    const html = svg(240, 190, poly([ptA, ptB, ptC, ptD], { fill: SOFT }) + line(ptA, ptC, { color: GREEN, width: 1.6 }) + line(ptB, ptD, { color: GREEN, width: 1.6 }) + rightPath(o, ptA, ptB, ms)
+      + pl.label(o, "O", { prefer: 45 }) + [[ptA, "A"], [ptB, "B"], [ptC, "C"], [ptD, "D"]].map(([v, n]) => pl.label(v, n, { prefer: angOf(v, o), cone: 60 })).join(""), "대각선이 직교하는 사각형");
     return problem({ prompt: `사각형 ABCD의 두 대각선 AC, BD가 점 O에서 수직으로 만납니다. AB = ${AB}, BC = ${BC}, CD = ${CD}일 때, DA²의 값을 구하세요.`, subtype: "orthodiagonal", html, answer: String(DA2), solution: `두 대각선이 수직이면 마주 보는 두 변의 제곱의 합이 서로 같습니다. AB² + CD² = BC² + DA²이므로 DA² = ${AB * AB} + ${CD * CD} − ${BC * BC} = ${DA2}입니다.`, family: "ortho-quad" });
   }
   const [x, y, a, b] = sample(rectSets());
   const PA = Math.sqrt(x * x + y * y), PB = Math.sqrt(a * a + y * y), PC = Math.sqrt(a * a + b * b), PD2 = x * x + b * b;
   guard(PA * PA + PC * PC - PB * PB, PD2, "직사각형 안의 점");
-  const w = x + a, h = y + b, sc = 9, A = P(30, 40), Bp = P(30 + w * sc, 40), Cp = P(30 + w * sc, 40 + h * sc), D = P(30, 40 + h * sc), Q = P(30 + x * sc, 40 + y * sc);
-  const html = svg(260, 190, poly([A, Bp, Cp, D], { fill: SOFT }) + [A, Bp, Cp, D].map((v) => line(Q, v, { color: GREEN, width: 1.4, dash: "4 3" })).join("") + dot(Q, 3.4, MARK) + lab(A, "A", -14, -4) + lab(Bp, "B", 14, -4) + lab(Cp, "C", 14, 14) + lab(D, "D", -14, 14) + lab(Q, "P", 8, -8), "직사각형 안의 점");
+  const w = x + a, h = y + b;
+  const f = fitter([P(0, 0), P(w, h)], 260, 190, 30), A = f(P(0, h)), Bp = f(P(w, h)), Cp = f(P(w, 0)), D = f(P(0, 0)), Q = f(P(x, h - y)), cen = f(P(w / 2, h / 2));
+  const pl = placer(260, 190).poly([A, Bp, Cp, D]).dot(Q, 3.4); [A, Bp, Cp, D].forEach((v) => pl.seg(Q, v));
+  const html = svg(260, 190, poly([A, Bp, Cp, D], { fill: SOFT }) + [A, Bp, Cp, D].map((v) => line(Q, v, { color: GREEN, width: 1.4, dash: "4 3" })).join("") + dot(Q, 3.4, MARK)
+    + pl.label(Q, "P", { prefer: angOf(Q, cen) + 180 }) + [[A, "A"], [Bp, "B"], [Cp, "C"], [D, "D"]].map(([v, n]) => pl.label(v, n, { prefer: angOf(v, cen), cone: 60 })).join(""), "직사각형 안의 점");
   return problem({ prompt: `직사각형 ABCD의 내부에 점 P가 있습니다. PA = ${PA}, PB = ${PB}, PC = ${PC}일 때, PD²의 값을 구하세요.`, subtype: "orthodiagonal", html, answer: String(PD2), solution: `직사각형 안의 한 점에서는 PA² + PC² = PB² + PD²입니다. PD² = ${PA * PA} + ${PC * PC} − ${PB * PB} = ${PD2}입니다.`, family: "rect-point" });
 }
 
@@ -120,15 +173,19 @@ function c4EqualArea({ difficulty = 2 }) {
       const x = randomInt(2, 12), y = randomInt(2, 12);
       if ((x * x) % y !== 0 || x === y) continue;
       const z = x * x / y, total = 2 * x + y + z;
-      const A = P(70, 40), D = P(170, 40), Bp = P(30, 150), C = P(220, 150), O = P(((70 * 150 + 220 * 40) / 190) * 0 + 125, 95);
-      const html = svg(260, 190, poly([A, D, C, Bp], { fill: SOFT }) + line(A, C, { color: GREEN, width: 1.6 }) + line(Bp, D, { color: GREEN, width: 1.6 }) + lab(A, "A", -12, -4) + lab(D, "D", 12, -4) + lab(Bp, "B", -12, 14) + lab(C, "C", 12, 14) + lab(O, "O", 2, 18), "사다리꼴과 두 대각선");
+      const A = P(70, 40), D = P(170, 40), Bp = P(30, 150), C = P(220, 150), O = meet(A, C, Bp, D), cen = P(125, 95);
+      const pl = placer(260, 190).poly([A, D, C, Bp]).seg(A, C).seg(Bp, D).dot(O, 3);
+      const html = svg(260, 190, poly([A, D, C, Bp], { fill: SOFT }) + line(A, C, { color: GREEN, width: 1.6 }) + line(Bp, D, { color: GREEN, width: 1.6 }) + dot(O, 3, MARK)
+        + pl.label(O, "O", { prefer: 90 }) + [[A, "A"], [D, "D"], [Bp, "B"], [C, "C"]].map(([v, n]) => pl.label(v, n, { prefer: angOf(v, cen), cone: 60 })).join(""), "사다리꼴과 두 대각선");
       return problem({ prompt: `AD // BC인 사다리꼴 ABCD의 두 대각선이 점 O에서 만납니다. △ABO = ${x} cm², △OBC = ${y} cm²일 때, 사다리꼴 ABCD의 넓이를 구하세요.`, subtype: "equal-area", html, answer: `${total} cm²`, solution: `AD // BC이므로 △ABC = △DBC이고, 공통 부분 △OBC를 빼면 △ABO = △DCO = ${x} cm²입니다. AO : OC = ${x} : ${y}이므로 △AOD : △DOC도 ${x} : ${y}이고 △AOD = ${x} × ${x} ÷ ${y} = ${z} cm²입니다. 넓이의 합 = ${x} + ${x} + ${y} + ${z} = ${total} cm²입니다.`, family: "equal-trapezoid" });
     }
   }
   if (kind === "para") {
     const S = 2 * randomInt(10, 40), a = randomInt(2, S / 2 - 2), which = sample(["cd", "da"]);
-    const A = P(60, 40), Bp = P(30, 150), C = P(190, 150), D = P(220, 40), Q = P(120, 100);
-    const html = svg(260, 190, poly([A, Bp, C, D], { fill: SOFT }) + [A, Bp, C, D].map((v) => line(Q, v, { color: GREEN, width: 1.4, dash: "4 3" })).join("") + dot(Q, 3.4, MARK) + lab(A, "A", -12, -4) + lab(Bp, "B", -12, 14) + lab(C, "C", 12, 14) + lab(D, "D", 12, -4) + lab(Q, "P", 8, -8), "평행사변형 안의 점");
+    const A = P(60, 40), Bp = P(30, 150), C = P(190, 150), D = P(220, 40), Q = P(120, 100), cen = P(125, 95);
+    const pl = placer(260, 190).poly([A, Bp, C, D]).dot(Q, 3.4); [A, Bp, C, D].forEach((v) => pl.seg(Q, v));
+    const html = svg(260, 190, poly([A, Bp, C, D], { fill: SOFT }) + [A, Bp, C, D].map((v) => line(Q, v, { color: GREEN, width: 1.4, dash: "4 3" })).join("") + dot(Q, 3.4, MARK)
+      + pl.label(Q, "P") + [[A, "A"], [Bp, "B"], [C, "C"], [D, "D"]].map(([v, n]) => pl.label(v, n, { prefer: angOf(v, cen), cone: 60 })).join(""), "평행사변형 안의 점");
     if (which === "cd") return problem({ prompt: `넓이가 ${S} cm²인 평행사변형 ABCD의 내부에 점 P가 있고 △PAB = ${a} cm²입니다. △PCD의 넓이를 구하세요.`, subtype: "equal-area", html, answer: `${S / 2 - a} cm²`, solution: `P를 지나 AB에 평행한 선을 그어 보면 △PAB + △PCD는 평행사변형의 넓이의 반입니다. △PCD = ${S} ÷ 2 − ${a} = ${S / 2 - a} cm²입니다.`, family: "equal-para-opp" });
     const b = randomInt(2, S / 2 - 2);
     return problem({ prompt: `넓이가 ${S} cm²인 평행사변형 ABCD의 내부에 점 P가 있고 △PBC = ${b} cm²입니다. △PDA의 넓이를 구하세요.`, subtype: "equal-area", html, answer: `${S / 2 - b} cm²`, solution: `마주 보는 변을 밑변으로 하는 두 삼각형 △PBC와 △PDA의 합은 평행사변형의 반입니다. △PDA = ${S} ÷ 2 − ${b} = ${S / 2 - b} cm²입니다.`, family: "equal-para-opp" });
@@ -138,7 +195,9 @@ function c4EqualArea({ difficulty = 2 }) {
     const S = g * randomInt(1, 4);
     const abd = S * m / (m + n), bde = abd * qq / (p + qq);
     const A = P(120, 25), Bp = P(30, 150), C = P(220, 150), Dp = lerp(Bp, C, m / (m + n)), E = lerp(A, Dp, p / (p + qq));
-    const html = svg(260, 185, poly([A, Bp, C], { fill: SOFT }) + line(A, Dp, { color: GREEN, width: 1.6 }) + line(Bp, E, { color: GREEN, width: 1.6 }) + dot(E, 3.4, MARK) + lab(A, "A", 0, -10) + lab(Bp, "B", -12, 14) + lab(C, "C", 12, 14) + lab(Dp, "D", 0, 16) + lab(E, "E", 12, -4), "삼각형 안의 선분");
+    const cen = P(125, 110), pl = placer(260, 185).poly([A, Bp, C]).seg(A, Dp).seg(Bp, E).dot(E, 3.4).dot(Dp, 2);
+    const html = svg(260, 185, poly([A, Bp, C], { fill: SOFT }) + line(A, Dp, { color: GREEN, width: 1.6 }) + line(Bp, E, { color: GREEN, width: 1.6 }) + dot(E, 3.4, MARK)
+      + pl.label(E, "E", { prefer: 0 }) + pl.label(Dp, "D", { prefer: 90, cone: 75 }) + [[A, "A"], [Bp, "B"], [C, "C"]].map(([v, n]) => pl.label(v, n, { prefer: angOf(v, cen), cone: 60 })).join(""), "삼각형 안의 선분");
     return problem({ prompt: `넓이가 ${S} cm²인 삼각형 ABC의 변 BC 위의 점 D가 BD : DC = ${m} : ${n}이고, 선분 AD 위의 점 E가 AE : ED = ${p} : ${qq}입니다. △BDE의 넓이를 구하세요.`, subtype: "equal-area", html, answer: `${fr(bde * 1, 1)} cm²`, solution: `높이가 같은 삼각형의 넓이의 비는 밑변의 비와 같습니다. △ABD = ${S} × ${m} ÷ ${m + n} = ${abd} cm²이고, △BDE는 △ABD의 ${qq}/${p + qq}이므로 ${abd} × ${qq} ÷ ${p + qq} = ${bde} cm²입니다.`, family: "equal-ratio" });
   }
   return c4EqualArea({ difficulty: 2 });
