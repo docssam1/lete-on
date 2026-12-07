@@ -496,8 +496,8 @@
   "pool": [
    {
     "prompt": "<p>도장을 찍어 글자 ‘<strong>수학</strong>’이 나오도록 도장에 모양을 새기려고 한다. 도장을 어떻게 새겨야 하는지 그려 보세요.</p><svg viewBox=\"0 0 302 114\" style=\"width:100%;max-width:340px;height:auto;display:block;margin:6px auto\" role=\"img\" aria-label=\"빈 칸과 찍은 모양 수학\" data-word=\"수학\"><rect x=\"6\" y=\"8\" width=\"130\" height=\"80\" style=\"fill:none;stroke:#222;stroke-width:1.4px\"/><text x=\"71\" y=\"104\" text-anchor=\"middle\" dominant-baseline=\"central\" style=\"font-size:13px;font-family:inherit;fill:#222;font-weight:normal\">도장에 새긴 모양</text><rect x=\"166\" y=\"8\" width=\"130\" height=\"80\" style=\"fill:none;stroke:#222;stroke-width:1.4px\"/><text x=\"231\" y=\"49\" text-anchor=\"middle\" dominant-baseline=\"central\" style=\"font-size:40px;font-family:inherit;fill:#222;font-weight:bold\">수학</text><text x=\"231\" y=\"104\" text-anchor=\"middle\" dominant-baseline=\"central\" style=\"font-size:13px;font-family:inherit;fill:#222;font-weight:normal\">찍은 모양</text></svg>",
-    "answer": "‘수학’를 왼쪽(오른쪽)으로 뒤집은 모양(답 그림)",
-    "solution": "<ol><li>도장을 찍으면 도장에 새긴 모양이 왼쪽과 오른쪽이 바뀌어 나옵니다.</li><li>그러므로 도장에는 찍은 모양 ‘수학’를 왼쪽(오른쪽)으로 뒤집은 모양을 새겨야 합니다.</li><li>글자의 순서도 바뀌어 왼쪽에 ‘학’를 뒤집은 모양, 오른쪽에 ‘수’를 뒤집은 모양이 옵니다(답 그림).</li></ol>",
+    "answer": "‘수학’을 왼쪽(오른쪽)으로 뒤집은 모양(답 그림)",
+    "solution": "<ol><li>도장을 찍으면 도장에 새긴 모양이 왼쪽과 오른쪽이 바뀌어 나옵니다.</li><li>그러므로 도장에는 찍은 모양 ‘수학’을 왼쪽(오른쪽)으로 뒤집은 모양을 새겨야 합니다.</li><li>글자의 순서도 바뀌어 왼쪽에 ‘학’를 뒤집은 모양, 오른쪽에 ‘수’를 뒤집은 모양이 옵니다(답 그림).</li></ol>",
     "answerVisual": "<svg viewBox=\"0 0 142 96\" style=\"width:100%;max-width:180px;height:auto;display:block;margin:6px auto\" role=\"img\" aria-label=\"수학를 좌우로 뒤집은 모양\" data-answer-op=\"LR\"><rect x=\"6\" y=\"8\" width=\"130\" height=\"80\" style=\"fill:none;stroke:#222;stroke-width:1.4px\"/><text x=\"71\" y=\"49\" text-anchor=\"middle\" dominant-baseline=\"central\" transform=\"translate(142 0) scale(-1 1)\" style=\"font-size:40px;font-family:inherit;fill:#222;font-weight:bold\">수학</text></svg>"
    },
    {

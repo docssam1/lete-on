@@ -203,7 +203,7 @@ function auditStructure(variant, prompt) {
       assert(prompt.includes("㉠") && prompt.includes("㉡"), "두 표시 숫자가 없습니다.");
     },
     () => {
-      assert(countMatches(prompt, /이 (?:□|\d+)개/g) === 5, "자릿값 개수 조건은 다섯 개여야 합니다.");
+      assert(countMatches(prompt, /[이가] (?:□|\d+)개/g) === 5, "자릿값 개수 조건은 다섯 개여야 합니다.");
       assert(prompt.includes("□에 알맞은 수"), "빈칸의 값을 묻지 않습니다.");
     },
     () => {
@@ -215,7 +215,7 @@ function auditStructure(variant, prompt) {
       assert(symbols.every(symbol => prompt.includes(symbol)), "네 기호가 모두 없습니다.");
     },
     () => {
-      assert(countMatches(prompt, /이 \d+개/g) === 3, "단위 개수 조건은 세 개여야 합니다.");
+      assert(countMatches(prompt, /[이가] \d+개/g) === 3, "단위 개수 조건은 세 개여야 합니다.");
       assert(countMatches(prompt, /자리 숫자/g) === 2 && prompt.includes("합을 구하세요"), "두 자리 숫자의 합을 묻지 않습니다.");
     },
     () => {

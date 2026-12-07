@@ -25,3 +25,10 @@
 .question-prompt .source41-bar-pair .source41-bar-graph{width:100%;min-width:0}
 .question-prompt .source41-bar-pair .source41-bar-graph svg{width:100%;min-width:0;height:auto}
 .question-prompt [class*="source"]:not(svg):not(:has(svg)){filter:grayscale(1)}
+.question-prompt :is(.problem-table,.equation,.sequence,.long-operation,.equation-boxes,.number-card,.number-cards,.number-card-row,.choice-list,.choice-row,.digit-card,.graph-pair,.graph-panel,.pictograph-table,.division-steps,.solution-answer-caption):not(svg):not(:has(svg)){filter:grayscale(1)}
+.question-prompt :is(.equation,.sequence){white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
+.question-prompt .source41-bar-graph{min-width:0;max-width:100%}
+.question-prompt .source41-bar-graph svg{min-width:0;max-width:100%;height:auto}
+.question-prompt .source41-bar-table-wrap{min-width:0;max-width:100%;overflow:visible}
+.question-prompt .source41-bar-table{width:100%;min-width:0;max-width:100%;margin-inline:0;table-layout:fixed;border-collapse:collapse}
+.question-prompt .source41-bar-table :is(th,td){min-width:0;padding:6px 2px;overflow-wrap:anywhere;word-break:keep-all}

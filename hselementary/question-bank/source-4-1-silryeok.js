@@ -128,6 +128,19 @@
         publisherAnswerVerified: false, officialAnswerVerified: false
       };
     };
+    // 교재 원문과 같은 구조로 만들어 둔 유사문제(원문 항목의 similar). 빌려 온 생성기의 유사문제가 원문과 다른 종류이거나
+    // 원문과 수가 같은 유형에만 넣는다. 있으면 어드바이저의 「유사문제」가 생성기 대신 이것을 쓴다.
+    generators.textbookSimilars = type => {
+      if (!generators.textbookOriginal(type)) return [];
+      const sid = type.sourceItemId, list = (target.HSE_TEXTBOOK_ORIGINALS || {})[sid].similar || [];
+      return list.filter(entry => entry && entry.prompt && entry.answer !== undefined && entry.answer !== "" && entry.solution).map((entry, i) => ({
+        prompt: wrap(sid, i + 1, entry.prompt), answer: entry.answer, solution: wrap(sid, i + 1, entry.solution),
+        ...(entry.answerVisual ? { answerVisual: entry.answerVisual, answerKeyVisual: true } : {}),
+        automaticGrading: false, resultContract: "single-value", sourceItemId: sid, typeId: type.id, generator: "textbookSimilar",
+        generationMode: "textbook-similar", practiceIndex: i, sourceStructurePreserved: true, sourceExact: false,
+        publisherAnswerVerified: false, officialAnswerVerified: false
+      }));
+    };
     Object.defineProperty(generators, "__silryeok41Installed", { value: true });
     return true;
   }

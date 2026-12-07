@@ -235,21 +235,31 @@
     const box = $("bankLoading"), pct = Math.round(Math.min(1, Math.max(0, ratio)) * 100);
     $("bankBar").style.width = pct + "%"; $("bankPct").textContent = pct + "%"; box.hidden = ratio >= 1;
   }
-  /* 2026-12-07: 교재 그림의 선·채움은 문제은행 styles.css의 그림 클래스에 있다(없으면 모눈선이 안 보인다).
-     화면 모양은 가져오지 않고 그림 클래스 규칙만 문제 칸에 건다. 앱 스타일보다 앞에 넣어 겹치면 앱 쪽이 이긴다. */
+  /* 2026-12-07: 교재 그림의 선·채움과 빈칸·표·숫자 카드 모양은 문제은행 styles.css에 있다(없으면 모눈선·빈칸이 안 보인다).
+     화면 틀은 가져오지 않고 문제 속 요소의 규칙만 문제 칸에 건다. 앱 스타일보다 앞에 넣어 겹치면 앱 쪽이 이긴다. */
   async function loadFigureStyles() {
     const href = bankStyles.find(url => /\/styles\.css(?:\?|$)/u.test(url)); if (!href) return;
     try {
       const sheet = new CSSStyleSheet(); sheet.replaceSync(await (await fetch(href)).text());
       const figure = /^(?:svg)?\.(?:geometry-diagram|source\d{2}|source-)/u;
+      const content = /^\.(?:problem-table|equation|sequence|long-operation|math-|marked-digit|is-digit|digit-card|number-|choice-|condition-list|division-|fraction-series|solution-answer-caption|graph-|line-chart|bar-chart|pictograph-|large-icons|small-icons|dice-|cuboid-|triangle-|isosceles-|equilateral-|matchstick-|folded-|rectangle-triangle|area-e2|four-fours)/u;
+      /* 쉼표로 이은 선택자를 괄호 밖에서만 나눈다 */
+      const selectorList = text => { const out = [""]; let depth = 0; for (const char of text) { if (char === "(") depth++; else if (char === ")") depth--; if (char === "," && !depth) out.push(""); else out[out.length - 1] += char; } return out.map(part => part.trim()); };
+      /* 문제은행에서 문항 틀(.question-prompt·.question-item)에 건 규칙은 앱의 문제 칸으로 옮겨 건다 */
+      const scoped = part => {
+        const item = /^:is\(\.question-item,\s*\.solution-item,\s*\.solution-viewer-content\)\s+/u;
+        if (item.test(part)) return part.replace(item, ".question-prompt ");
+        const bare = part.replace(/^\.question-prompt\s+/u, "");
+        return bare !== part || figure.test(part) || content.test(part) ? `:where(.question-prompt) ${bare}` : "";
+      };
       const walk = rules => [...rules].map(rule => {
         if (rule.selectorText === ":root") {
           const vars = [...rule.style].filter(name => name.startsWith("--")).map(name => `${name}:${rule.style.getPropertyValue(name)}`);
           return vars.length ? `:where(.question-prompt){${vars.join(";")}}` : "";
         }
         if (rule.selectorText) {
-          const parts = rule.selectorText.split(/,(?![^()]*\))/u).map(part => part.trim()).filter(part => figure.test(part));
-          return parts.length ? `${parts.map(part => `:where(.question-prompt) ${part}`).join(",")}{${rule.style.cssText}}` : "";
+          const parts = selectorList(rule.selectorText).map(scoped).filter(Boolean);
+          return parts.length ? `${parts.join(",")}{${rule.style.cssText}}` : "";
         }
         if (rule.media && !/print/u.test(rule.media.mediaText)) { const inner = walk(rule.cssRules); return inner ? `@media ${rule.media.mediaText}{${inner}}` : ""; }
         return "";
@@ -313,6 +323,12 @@
       const q = {practiceIndex:index, prompt:originalQuestion.prompt.replace("628묶음", bundles+"묶음").replace("54장", loose+"장"),
         answer:bills*1000+"원", solution:`지폐 수는 ${bundles}×100+${loose}=${bills}장입니다.<br>한 장이 1000원이므로 전체 금액은 ${bills}×1000=${bills*1000}원입니다.`};
       chooseType(selectedType.id,currentSeed,q,true,index);
+      return;
+    }
+    const made = bank.generators.textbookSimilars?.(selectedType) || [];
+    if (made.length) { /* 교재 원문 구조로 만들어 둔 유사문제. 번호 100대는 예전 생성기 유사문제의 노트와 겹치지 않게 */
+      const i = ((currentQuestion.practiceIndex ?? -1) + 1) % made.length;
+      chooseType(selectedType.id, currentSeed, made[i], true, 100 + i);
       return;
     }
     const count = Number(currentQuestion.verifiedVariantCount || selectedType.verifiedVariantCount || 9);
@@ -399,7 +415,7 @@
       text: text.slice(0, 90), reason, myAnswer: myAnswer || "", wrong: reason === "wrong" ? 1 : 0, addedAt: Date.now(), solvedAt: null };
     if (currentQuestion.generationMode === "textbook-original") entry.textbook = true;
     /* 문제은행 생성기로 다시 만들 수 없는 유사문제(직접 만든 것)는 글을 함께 저장한다 */
-    if (currentPractice && currentQuestion.practiceIndex != null) entry.snap = { prompt: currentQuestion.prompt, answer: currentQuestion.answer, solution: currentQuestion.solution };
+    if (currentPractice && currentQuestion.practiceIndex != null) entry.snap = { prompt: currentQuestion.prompt, answer: currentQuestion.answer, solution: currentQuestion.solution, ...(currentQuestion.answerVisual ? { answerVisual: currentQuestion.answerVisual } : {}) };
     return entry;
   }
   function noteAdd(reason, myAnswer) {
@@ -531,6 +547,8 @@
   }
   /* 같은 문제를 바꿔 낸 유사문제 n개(서로 다르게). 유형에 만들어 둔 것이 n개보다 적으면 있는 만큼만. */
   function similarsForNote(item, type, base, n) {
+    const made = bank.generators.textbookSimilars?.(type) || [];
+    if (made.length) { const skip = signatureOf(base); return made.filter(q => signatureOf(q) !== skip).slice(0, Math.max(0, n)); }
     const out = [], count = Number(base.verifiedVariantCount || type.verifiedVariantCount || 1);
     if (count <= 1 || n < 1) return out;
     const seen = new Set([signatureOf(base)]);
