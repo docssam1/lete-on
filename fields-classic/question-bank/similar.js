@@ -2,7 +2,7 @@ import { CURRICULUM as COURSE1_BOOKS, COURSE2_CURRICULUM, COURSE3_CURRICULUM, CO
 import { unitParts, partProblems } from "./study-map.js?v=20261207d";
 import { loadLocalAll, loggedIn, checkSession } from "./study-progress.js?v=20261117a";
 import { canRetry, lockCard, accessBanner, wireAccess } from "./fields-access.js?v=20261207q";
-import { pickOf, refOf, partPickOption } from "./study-deck.js?v=20261207r";
+import { pickOf, refOf, partPickOption } from "./study-deck.js?v=20261208a";
 import { course2Html, course3Html, course4Html } from "./course2-list.js?v=20261207m";
 
 // 모르는 문제 유사문제(similar.html, 원장 2026-11-10 「문제은행은 모르는 문제 유사문제 만들기로 학생 모드에 있어야 돼」).

@@ -5,6 +5,9 @@ const F = (title, film, level, extra = {}) => ({ title, film, level, ...extra })
 const N = (title, level, extra = {}) => ({ title, film: null, level, ...extra });
 
 export const TERMS = [
+  ["점", "점은 크기가 없고 위치만 나타낸다.", true],
+  ["선", "점이 움직인 자리를 선이라고 한다.", true],
+  ["면", "선이 움직인 자리를 면이라고 한다.", true],
   ["교점", "선과 선이 만나서 생긴 점을 교점이라고 한다.", true],
   ["선분", "두 점을 곧게 이은 선을 선분이라고 한다.", false],
   ["직선", "양쪽으로 끝없이 늘인 곧은 선을 직선이라고 한다.", false],
@@ -16,8 +19,8 @@ export const TERMS = [
 
 export const STAGES = [
   { id: "basic", mark: "BASIC", title: "기본 도형", lead: "점·선·면의 정의와 성질, 위치 관계, 정다각형, 정다면체", need: "처음 시작하는 단계", items: [
-    N("점·선·면 — 도형의 기본은 점, 선, 면이다", "초등"),
-    N("직선·반직선·선분 — 끝점의 개수로 선의 이름을 정한다", "초등"),
+    F("점·선·면 — 점이 움직이면 선, 선이 움직이면 면", "gp/point-line-plane", "초등"),
+    F("선의 종류 — 직선, 반직선, 선분", "gp/line-kinds", "초등"),
     N("두 점 사이의 거리와 중점", "초등"),
     N("두 직선의 위치 관계 — 만나거나, 만나지 않는다", "중1"),
     N("점과 직선 사이의 거리 — 수직으로 이은 선분", "중1"),
