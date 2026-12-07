@@ -1,0 +1,4 @@
+interface:
+  display_name: "GFIELD 기하 도식 조판 검수"
+  short_description: "도형의 각·기호·글자·선 겹침과 의미 연결을 검수합니다."
+  default_prompt: "원본을 기준으로 기하 도식을 좌표 모델에서 만들고 PC·모바일·A4 충돌 검사를 통과시켜 주세요."
