@@ -24,6 +24,7 @@ import { COURSE4_G3_TYPE_ROWS, COURSE4_G3_GUIDES } from "./course4-g3-generators
 import { COURSE4_G4_TYPE_ROWS, COURSE4_G4_GUIDES } from "./course4-g4-generators.js?v=20261207c";
 import { COURSE4_A1_TYPE_ROWS, COURSE4_A1_GUIDES } from "./course4-a1-generators.js?v=20261207d";
 import { COURSE4_A2_TYPE_ROWS, COURSE4_A2_GUIDES } from "./course4-a2-generators.js?v=20261207c";
+import { COURSE4_A3_TYPE_ROWS, COURSE4_A3_GUIDES } from "./course4-a3-generators.js?v=20261207f";
 import { COURSE3_A1_TYPE_ROWS, COURSE3_A1_GUIDES } from "./course3-a1-generators.js?v=20261129k";
 import { COURSE3_A2_TYPE_ROWS, COURSE3_A2_GUIDES } from "./course3-a2-generators.js?v=20261129i";
 import { COURSE3_A3_TYPE_ROWS, COURSE3_A3_GUIDES } from "./course3-a3-generators.js?v=20261129m";
@@ -1228,6 +1229,7 @@ TYPES.push(...COURSE3_A4_TYPE_ROWS.map(([id, domain, middle, label, generator]) 
 TYPES.push(...COURSE4_G1_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 G1 · 문제 번호별 대조" })));
 TYPES.push(...COURSE4_A1_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 A1 · 문제 번호별 대조" })));
 TYPES.push(...COURSE4_A2_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 A2 · 문제 번호별 대조" })));
+TYPES.push(...COURSE4_A3_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 A3 · 문제 번호별 대조" })));
 TYPES.push(...COURSE4_G4_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 G4 · 문제 번호별 대조" })));
 TYPES.push(...COURSE4_G3_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 G3 · 문제 번호별 대조" })));
 TYPES.push(...COURSE4_G2_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 G2 · 문제 번호별 대조" })));
@@ -2141,6 +2143,7 @@ const TEXTBOOK_CONCEPT_GUIDES = Object.freeze({
   ...COURSE4_G4_GUIDES,
   ...COURSE4_A1_GUIDES,
   ...COURSE4_A2_GUIDES,
+  ...COURSE4_A3_GUIDES,
   ...COURSE2_G5_GUIDES,
   ...COURSE2_A1_GUIDES,
   ...COURSE2_A2_GUIDES,
@@ -5622,6 +5625,32 @@ const C4_A2_UNITS = [
     ["practice", 1, n4(1, 6), "c4-avg-speed"], ["practice", 1, n4(7, 12), "c4-rel-speed"], ["practice", 1, n4(13, 15), "c4-meeting"], ["practice", 1, n4(16, 18), "c4-newton"]
   ])
 ];
+const C4_A3_UNITS = [
+  c2Unit("제곱근과 무리수", [5, 7, 6], [6, 6, 5], 6, 23, [
+    ["activity", 1, [1, 2], "c4-root-value"], ["activity", 1, [3, 4, 5], "c4-inverse-sum"], ["activity", 2, n4(1, 4), "c4-sqrt-table"], ["activity", 2, [5, 6, 7], "c4-int-frac"], ["activity", 3, [1, 2, 3], "c4-denominate"], ["activity", 3, [4, 5, 6], "c4-double-radical"],
+    ["check", 1, [1, 2, 3], "c4-root-value"], ["check", 1, [4, 5, 6], "c4-inverse-sum"], ["check", 2, [1, 2, 3], "c4-sqrt-table"], ["check", 2, [4, 5, 6], "c4-int-frac"], ["check", 3, [1, 2, 3], "c4-denominate"], ["check", 3, [4, 5], "c4-double-radical"],
+    ["advanced", 1, [1], "c4-root-value"], ["advanced", 1, [2], "c4-inverse-sum"], ["advanced", 1, [3], "c4-denominate"], ["advanced", 1, [4], "c4-double-radical"], ["advanced", 1, [5], "c4-int-frac"], ["advanced", 1, [6], "c4-sqrt-table"],
+    ["practice", 1, n4(1, 3), "c4-root-value"], ["practice", 1, n4(4, 8), "c4-inverse-sum"], ["practice", 1, n4(9, 11), "c4-sqrt-table"], ["practice", 1, n4(12, 14), "c4-int-frac"], ["practice", 1, n4(15, 19), "c4-denominate"], ["practice", 1, n4(20, 23), "c4-double-radical"]
+  ]),
+  c2Unit("전개공식과 변형공식", [6, 4, 2], [5, 5, 4], 5, 20, [
+    ["activity", 1, [1, 2, 3], "c4-expand-tele"], ["activity", 1, [4, 5, 6], "c4-sum-squares"], ["activity", 2, [1, 2], "c4-sum-squares"], ["activity", 2, [3, 4], "c4-cube-sum"], ["activity", 3, [1, 2], "c4-reduce-degree"],
+    ["check", 1, [1, 2], "c4-expand-tele"], ["check", 1, [3, 4, 5], "c4-sum-squares"], ["check", 2, [1, 2], "c4-sum-squares"], ["check", 2, [3, 4, 5], "c4-cube-sum"], ["check", 3, n4(1, 4), "c4-reduce-degree"],
+    ["advanced", 1, [1], "c4-expand-tele"], ["advanced", 1, [2], "c4-sum-squares"], ["advanced", 1, [3, 4], "c4-cube-sum"], ["advanced", 1, [5], "c4-reduce-degree"],
+    ["practice", 1, n4(1, 4), "c4-expand-tele"], ["practice", 1, n4(5, 10), "c4-sum-squares"], ["practice", 1, n4(11, 14), "c4-cube-sum"], ["practice", 1, n4(15, 20), "c4-reduce-degree"]
+  ]),
+  c2Unit("인수분해", [5, 4, 5], [3, 3, 3], 3, 23, [
+    ["activity", 1, n4(1, 5), "c4-factor-basic"], ["activity", 2, [1, 2], "c4-factor-subst"], ["activity", 2, [3, 4], "c4-biquadratic"], ["activity", 3, n4(1, 5), "c4-factor-theorem"],
+    ["check", 1, n4(1, 3), "c4-factor-basic"], ["check", 2, [1, 2], "c4-factor-subst"], ["check", 2, [3], "c4-biquadratic"], ["check", 3, n4(1, 3), "c4-factor-theorem"],
+    ["advanced", 1, [1], "c4-biquadratic"], ["advanced", 1, [2], "c4-factor-subst"], ["advanced", 1, [3], "c4-factor-theorem"],
+    ["practice", 1, n4(1, 6), "c4-factor-basic"], ["practice", 1, n4(7, 11), "c4-factor-subst"], ["practice", 1, n4(12, 16), "c4-biquadratic"], ["practice", 1, n4(17, 23), "c4-factor-theorem"]
+  ]),
+  c2Unit("포물선과 도형의 이동", [4, 4, 5], [5, 4, 6], 5, 23, [
+    ["activity", 1, n4(1, 4), "c4-point-line"], ["activity", 2, n4(1, 4), "c4-discriminant"], ["activity", 3, n4(1, 5), "c4-vertex-translate"],
+    ["check", 1, n4(1, 5), "c4-point-line"], ["check", 2, n4(1, 4), "c4-discriminant"], ["check", 3, n4(1, 6), "c4-vertex-translate"],
+    ["advanced", 1, [1], "c4-point-line"], ["advanced", 1, [2, 3], "c4-discriminant"], ["advanced", 1, [4, 5], "c4-vertex-translate"],
+    ["practice", 1, n4(1, 7), "c4-point-line"], ["practice", 1, n4(8, 14), "c4-discriminant"], ["practice", 1, n4(15, 23), "c4-vertex-translate"]
+  ])
+];
 export const COURSE4_CURRICULUM = [
   { id: "course-04-g1", course: 4, label: "G1", title: "삼각형의 성질과 닮음", units: C4_G1_UNITS,
     source: { textbook: "4과정 G1 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=4&book=g1", goldenBellIncluded: false } },
@@ -5633,6 +5662,8 @@ export const COURSE4_CURRICULUM = [
     source: { textbook: "4과정 A2 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=4&book=a2", goldenBellIncluded: false } },
   { id: "course-04-g3", course: 4, label: "G3", title: "무리수와 삼각비", units: C4_G3_UNITS,
     source: { textbook: "4과정 G3 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=4&book=g3", goldenBellIncluded: false } },
+  { id: "course-04-a3", course: 4, label: "A3", title: "제곱근·전개공식·인수분해·이차함수", units: C4_A3_UNITS,
+    source: { textbook: "4과정 A3 수업용 교재(N21)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=4&book=a3", goldenBellIncluded: false } },
   { id: "course-04-g4", course: 4, label: "G4", title: "원과 비례", units: C4_G4_UNITS,
     source: { textbook: "4과정 G4 수업용 교재(N21)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=4&book=g4", goldenBellIncluded: false } }
 ];
