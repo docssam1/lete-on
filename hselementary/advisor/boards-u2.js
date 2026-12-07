@@ -307,9 +307,36 @@
     };
   };
 
+  /* 4-1 평면도형의 이동: ㉠ 무늬 띠(실력 50쪽 예제 3-4, 심화 50쪽 예제 3-3). 2026-12-08 원장 지시: 그림에 직사각형을 표시하며 푼다.
+     띠 그림은 모두 viewBox 440×86, 조각 너비 48, 가운데 줄 y 30~56이다. ㉠의 모양은 두 조각의 방향까지 같은 것만 센다. */
+  const PATTERN = new Set(['4-1s-u4-t27', '4-1-u4-t3-4']);
+  function patternStrip({ prompt, ans }) {
+    const svg = prompt.querySelector('svg'); if (!svg || svg.getAttribute('viewBox') !== '0 0 440 86') return null;
+    const target = +(prompt.textContent.match(/(\d+)개가 될 때/u) || [])[1]; if (!target || ans !== 4 * target - 2) return null;
+    const shape = svg.querySelector('ellipse') ? '둥근 모양' : '직사각형';
+    const box = (x, col, w) => ({ k: 'poly', pts: [[x, 30], [x + (w || 48), 30], [x + (w || 48), 56], [x, 56]], col, fill: .16 });
+    const lab = (x, s, col, size) => ({ k: 't', c: [x, 69], s, col, size: size || 13 });
+    const cuts = Array.from({ length: 8 }, (_, i) => ({ k: 'l', p: [52 + 48 * i, 4], q: [52 + 48 * i, 82], col: B, w: 1.6 }));
+    const numbers = Array.from({ length: 9 }, (_, i) => ({ k: 't', c: [28 + 48 * i, 11], s: String(i + 1), col: B, size: 12 }));
+    const same = [box(28, R), box(220, R), box(412, R, 24)];
+    const cross = x => [{ k: 'l', p: [x + 6, 33], q: [x + 42, 53], col: G, w: 3 }, { k: 'l', p: [x + 42, 33], q: [x + 6, 53], col: G, w: 3 }];
+    return {
+      given: ['9번 이어 붙인 무늬', `㉠의 모양 ${target}개`], ask: '이어 붙여야 하는 모양의 수',
+      steps: [
+        st('무늬를 너비가 같은 9칸으로 나눠요. 첫 칸의 모양을 180° 돌리기와 좌우 뒤집기를 번갈아 하며 붙였어요.', '9칸 · 180° 돌리기 ↔ 좌우 뒤집기', [...cuts, ...numbers], [], '모양의 방향은 4개마다 되풀이돼요'),
+        st(`㉠의 ${shape}은 1번째와 2번째 모양이 만나 생겨요.`, '첫째 ㉠ → 2번째까지', [box(28, R), lab(52, '2번째', R)], ['㉠'], ''),
+        st('방향까지 같은 곳은 4칸 뒤예요. 5번째와 6번째가 만나는 곳, 그다음은 9번째와 10번째가 만나는 곳이에요.', '2번째, 6번째, 10번째, …', [box(220, R), lab(244, '6번째', R), box(412, R, 24), lab(418, '10번째', R, 12)], [], '4개마다 1개씩 생겨요'),
+        st(`${target}번째 ㉠의 모양이 생길 때까지 붙여요.`, `4 × ${target - 1} + 2 = ${ans}(개)`, [], [`${target}개`], ''),
+        st(`※ 잘못 생각한 예: ✕ 한 곳도 가운데 줄이지만 두 모양의 방향이 ㉠과 달라요. 모두 세어 2 × ${target} = ${2 * target}(개)라고 하면 틀려요.`, '', [...cross(124), ...cross(316)], [], '방향이 다르면 ㉠의 모양이 아니에요')
+      ],
+      answerStep: { ops: same, hl: [] }
+    };
+  }
+
   root.AdvisorBoards = {
     build(typeId, question, prompt) {
       const id = String(typeId || '');
+      if (PATTERN.has(id)) return patternStrip({ prompt, ans: parseInt((String(question.answer).match(/(\d+)\s*개?\s*$/u) || [])[1], 10) });
       const m = id.match(/^4-1i-u(\d+)-p\d+-practice-(\d+)$/), e = id.match(/^4-1i-u(\d+)-p\d+-example-(\d+-\d+)$/);
       const fn = m ? S[`${m[1]}:${m[2]}`] : e ? S[`${e[1]}:ex${e[2]}`] : null; if (!fn) return null;
       const svg = prompt.querySelector('svg'); if (!svg) return null;
