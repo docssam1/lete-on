@@ -232,7 +232,8 @@ const chordPower = {
     f.seg(A, B, { w: 2.4, grow: s0 }).seg(Cc, D, { w: 2.4, grow: s0 });
     f.seg(A, Cc, { stroke: C.blue, w: 2.2, grow: s1, opacity: s1 }).seg(D, B, { stroke: C.purple, w: 2.2, grow: s1, opacity: s1 });
     if (s2 > 0.1) { wedgeAt(f, A, Cc, B, { r: 30, color: C.green, opacity: s2 }); wedgeAt(f, D, B, Cc, { r: 30, color: C.green, opacity: s2 }); wedgeAt(f, Pp, A, Cc, { r: 26, color: C.red, opacity: s2 }); wedgeAt(f, Pp, D, B, { r: 26, color: C.red, opacity: s2 }); }
-    dot(f, A, "ㄱ", P(-18, -6)); dot(f, B, "ㄴ", P(18, 6)); dot(f, Cc, "ㄷ", P(0, -18)); dot(f, D, "ㄹ", P(0, 20)); dot(f, Pp, "ㅍ", P(14, -12));
+    const out = (q) => { const u = unit(O, q); return P(u.x * 20, u.y * 20); };
+    dot(f, A, "ㄱ", out(A)); dot(f, B, "ㄴ", out(B)); dot(f, Cc, "ㄷ", out(Cc)); dot(f, D, "ㄹ", out(D)); dot(f, Pp, "ㅍ", P(14, -12));
     if (s3 > 0.4) bottomNote(f, "ㅍㄱ × ㅍㄴ = ㅍㄷ × ㅍㄹ", { opacity: clamp(s3 * 2 - 0.8), color: C.red });
   }
 };
