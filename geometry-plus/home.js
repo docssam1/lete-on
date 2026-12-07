@@ -1,6 +1,6 @@
 // Geometry Plus 첫 화면: 단계 카드 → 단계 화면(#단계 id), 프로그램 소개 장면 네 개
-import { STAGES, filmHref } from "./course.js?v=20261208c";
-import { PROBLEMS } from "./problems.js?v=20261208c";
+import { STAGES, filmHref } from "./course.js?v=20261208d";
+import { PROBLEMS } from "./problems.js?v=20261208d";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const $ = (id) => document.getElementById(id);
@@ -63,17 +63,25 @@ const SCENES = [
     <g class="k-in" style="--in:2.2s"><rect x="360" y="246" width="170" height="54" rx="12" fill="#111" stroke="#d6b86f" stroke-opacity=".6"/><circle cx="384" cy="273" r="12" fill="#d6b86f"/><text x="384" y="278" font-size="13" font-weight="800" text-anchor="middle" fill="#111">2</text><text x="404" y="268" fill="#fff" font-size="14" font-weight="700">선분 ㄱㄴ</text><text x="404" y="288" fill="#d6b86f" font-size="11.5">끝점 2개</text></g>
     <g class="k-in" style="--in:2.6s"><rect x="70" y="316" width="420" height="44" rx="12" fill="#111" fill-opacity=".85"/><text x="280" y="344" fill="#fff" font-size="16" text-anchor="middle">두 점 ㄱ, ㄴ을 곧게 이은 선을 <tspan fill="#ffb26b">선분</tspan>이라고 해요.</text></g>
   </svg>`,
-  // 2. 필기하며 공부: 종이 위에 손으로 그리고 쓰기
-  `<svg viewBox="0 0 560 392"><rect x="8" y="8" width="544" height="376" rx="20" fill="#fffdf7"/><rect x="22" y="22" width="516" height="348" rx="14" fill="none" stroke="#2f9e5f" stroke-width="2" stroke-dasharray="7 7"/>
-    <text x="44" y="60" fill="#e8591a" font-size="13" font-weight="800">이제 필기하며 공부해 볼까요?</text>
-    <text x="44" y="86" fill="#1a1a1a" font-size="17" font-weight="700">점 ㄱ에서 출발하는 반직선 ㄱㄴ을 그려 보세요.</text>
-    <circle class="k-pop" cx="130" cy="200" r="6" fill="#26324a" style="--in:.3s"/><circle class="k-pop" cx="300" cy="200" r="6" fill="#26324a" style="--in:.4s"/>
-    <text x="130" y="234" font-size="22" text-anchor="middle" fill="#26324a" class="hand">ㄱ</text><text x="300" y="234" font-size="22" text-anchor="middle" fill="#26324a" class="hand">ㄴ</text>
-    <path class="k-draw" pathLength="1" d="M130 200 C 220 199, 330 202, 470 199" fill="none" stroke="#2f6fe0" stroke-width="4" stroke-linecap="round" style="--in:.9s;--t:1.4s"/>
-    <path class="k-draw" pathLength="1" d="M452 188 L472 199 L452 210" fill="none" stroke="#2f6fe0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="--in:2.3s;--t:.4s"/>
-    <circle class="k-pop" cx="130" cy="200" r="13" fill="none" stroke="#e8503a" stroke-width="2.4" style="--in:2.8s"/>
-    <g class="k-in" style="--in:3.2s"><text x="96" y="300" font-size="24" fill="#26324a" class="hand">출발점은 ㄱ, ㄴ 쪽으로 끝없이</text></g>
-    <g class="k-pop" style="--in:4s"><circle cx="474" cy="300" r="26" fill="#e9f7ee"/><path d="M462 300 l9 9 l17 -19" fill="none" stroke="#2f9e5f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+  // 2. 필기하며 정리: 종이 결 + 연필 스케치(원장 2026-12-08 「필기하며 정리하기에는 종이 질감 연필 스케치야」 — 사이언스 랩 연필 그림 pencil-svg.js와 같은 방식: 흑연 선 두 번 · 손 떨림 · 종이 알갱이)
+  `<svg viewBox="0 0 560 392"><defs>
+      <filter id="pp" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix type="matrix" values="0 0 0 0 .35  0 0 0 0 .33  0 0 0 0 .3  0 0 0 .09 0"/></filter>
+      <filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/></filter>
+    </defs>
+    <rect x="8" y="8" width="544" height="376" rx="14" fill="#fffdf8"/><rect x="8" y="8" width="544" height="376" rx="14" filter="url(#pp)"/>
+    ${Array.from({ length: 9 }, (_, i) => `<line x1="34" y1="${62 + i * 36}" x2="526" y2="${62 + i * 36}" stroke="#c9d6e4" stroke-width=".8" opacity=".55"/>`).join("")}
+    <line x1="70" y1="22" x2="70" y2="370" stroke="#e8a4a4" stroke-width=".9" opacity=".6"/>
+    <text x="86" y="52" class="pen" font-size="22" fill="#3a3a3a">이제 필기하며 정리해 볼까요?</text>
+    <g filter="url(#wob)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g class="k-pop" style="--in:.3s"><circle cx="150" cy="190" r="4.5" fill="#2f2f2f" stroke="none"/></g><g class="k-pop" style="--in:.4s"><circle cx="300" cy="190" r="4.5" fill="#2f2f2f" stroke="none"/></g>
+      <path class="k-draw" pathLength="1" d="M150 190 C 230 189, 340 192, 470 189" stroke="#2f2f2f" stroke-width="2.2" opacity=".85" style="--in:.9s;--t:1.4s"/>
+      <path class="k-draw" pathLength="1" d="M151 191.5 C 232 190.5, 342 193, 468 190.5" stroke="#555" stroke-width="1" opacity=".45" style="--in:1s;--t:1.4s"/>
+      <path class="k-draw" pathLength="1" d="M454 180 L471 189 L454 199" stroke="#2f2f2f" stroke-width="2.2" style="--in:2.3s;--t:.4s"/>
+      <path class="k-draw" pathLength="1" d="M137 185 C 136 175, 160 172, 164 186 C 167 199, 143 205, 137 194 C 134 188, 140 181, 147 180" stroke="#3a3a3a" stroke-width="1.6" style="--in:2.8s;--t:.6s"/>
+    </g>
+    <text x="150" y="226" font-size="24" text-anchor="middle" fill="#2f2f2f" class="pen">ㄱ</text><text x="300" y="226" font-size="24" text-anchor="middle" fill="#2f2f2f" class="pen">ㄴ</text>
+    <g class="k-in" style="--in:3.3s"><text x="96" y="296" font-size="27" fill="#2f2f2f" class="pen">반직선 ㄱㄴ : 출발점 ㄱ, ㄴ 쪽으로 끝없이</text></g>
+    <g class="k-in" style="--in:4.1s"><text x="96" y="334" font-size="24" fill="#5a5a5a" class="pen">반직선 ㄴㄱ과는 달라요!</text></g>
   </svg>`,
   // 3. 학습지
   `<svg viewBox="0 0 560 392"><rect x="88" y="14" width="384" height="370" rx="6" fill="#fff" stroke="#e2d9c6"/>

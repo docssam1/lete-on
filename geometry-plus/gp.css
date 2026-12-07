@@ -99,7 +99,8 @@ main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 16px 
 @keyframes k-draw { to { stroke-dashoffset: 0; } }
 @keyframes k-in { to { opacity: 1; } }
 @keyframes k-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
-.hand { font-family: "Nanum Pen Script", "Gaegu", cursive; }
+@font-face { font-family: "GP Pen"; src: url("./fonts/Gaegu-Regular.ttf") format("truetype"); font-display: swap; }
+.pen, .hand { font-family: "GP Pen", "Gaegu", cursive; }
 
 /* 단계 화면 */
 .sv-head { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding: 22px 0 20px; }
