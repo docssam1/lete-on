@@ -61,7 +61,11 @@ async function main() {
   const types = plan.types.map((id) => typeById(id)).filter((t) => t && GENERATORS[t.generator]);
   const per = types.length === 1 ? 6 : types.length <= 3 ? 4 : 2;   // 두 칸이 비지 않게 짝수
   const ladder = { 2: [1, 2], 4: [1, 2, 2, 3], 6: [1, 1, 2, 2, 3, 3] }[per];
-  let seed = Number(q.get("seed")) || Math.floor(Math.random() * 1e6);
+  const seed = Number(q.get("seed")) || Math.floor(Math.random() * 1e6);
+  // 같은 seed면 같은 학습지(생성기는 Math.random을 쓴다 — 만드는 동안만 seed로 바꿔 끼운다). 검사기가 같은 문제를 여러 화면 폭에서 볼 수 있게
+  const nativeRandom = Math.random;
+  let st = seed >>> 0;
+  Math.random = () => { st = (st + 0x6d2b79f5) >>> 0; let t = st; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const sections = [];
   for (const t of types) {
     const g = GENERATORS[t.generator], seen = new Set(), list = [];
@@ -77,13 +81,14 @@ async function main() {
     }
     if (list.length) sections.push({ type: t, list });
   }
+  Math.random = nativeRandom;
 
   let n = 0;
   const body = sections.map((s, si) => `
     <section class="gs-type">
       <header class="gs-type-head"><span class="gs-type-no">유형 ${si + 1}</span><h2>${esc(s.type.label)}</h2><span class="gs-type-cat">${esc(s.type.middle || "")}</span></header>
       <div class="gs-grid">${s.list.map((p) => { n += 1; return `
-        <article class="gs-q">
+        <article class="gs-q" data-type="${esc(s.type.id)}">
           <div class="gs-q-no">${String(n).padStart(2, "0")}</div>
           <p class="gs-q-text">${mathText(esc(plain(p.prompt)).replaceAll("\n", "<br>"))}</p>
           ${p.pic}
@@ -109,7 +114,7 @@ async function main() {
       <header class="gs-head gs-head-key"><div class="gs-band"><span>GEOMETRY PLUS</span><span>정답</span></div><h1>${esc(title)} 정답</h1></header>
       ${answers}
     </div>`;
-  document.getElementById("again").onclick = () => { const u = new URL(location.href); u.searchParams.set("seed", String(Math.floor(Math.random() * 1e6))); location.href = u.href; };
+  document.getElementById("again").onclick = () => { const u = new URL(location.href); u.searchParams.set("seed", String(Math.floor(nativeRandom() * 1e6))); location.href = u.href; };
   const keyBtn = document.getElementById("showKey");
   keyBtn.onclick = () => { document.body.classList.toggle("show-key"); keyBtn.textContent = document.body.classList.contains("show-key") ? "정답 숨기기" : "정답 보기"; };
   document.getElementById("print").onclick = () => print();
