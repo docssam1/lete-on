@@ -211,6 +211,7 @@
   async function startLesson() {
     if (!currentQuestion || !selectedType) return;
     const expectedAnswer = normalized(currentQuestion.answer), savedSteps = canonicalSteps(currentQuestion.solution), thisRequest = ++requestId;
+    if (book === "silryeok") { paintSteps([], expectedAnswer, "실력은 답만 보여 드려요."); return; }   // 원장 지시(2026-12-07): 실력은 풀이 없이 답만
     const boardSpec = window.AdvisorBoards?.build(selectedType.id, currentQuestion, $("questionPrompt"));
     if (boardSpec) { renderNote(boardSpec); paintSteps(boardSpec.steps, expectedAnswer, "그림 위에 판서로 풀이해요.", boardSpec); return; }
     $("startLesson").disabled = true; $("startLesson").textContent = "판서 준비 중…";
@@ -410,7 +411,7 @@
     $("notePrintOpen").disabled = !picked;
     $("noteList").innerHTML = noteShown.length ? noteShown.map((item, i) => {
       const tag = item.solvedAt ? '<em class="note-tag is-done">맞힘</em>' : item.wrong ? `<em class="note-tag is-wrong">틀림 ${item.wrong}번</em>` : '<em class="note-tag">담아 둠</em>';
-      const where = `${BOOKS[item.book]?.title || ""} ${item.grade}-${item.term} · ${item.unit || ""} · ${item.label || ""}${item.practice ? " · 유사문제" : ""}`;
+      const where = `${BOOKS[item.book]?.title || ""} ${item.grade}-${item.term} · ${noteUnitName(item)} · ${item.label || ""}${item.practice ? " · 유사문제" : ""}`;
       const meta = `${noteDate(item.solvedAt || item.addedAt)}${item.myAnswer && !item.solvedAt ? ` · 내 답 ${item.myAnswer}` : ""}`;
       return `<article class="note-row"><label class="note-pick" aria-label="오답노트에 넣을 문제로 고르기"><input type="checkbox" data-note-pick="${i}"${notePicked.has(item.key) ? " checked" : ""}></label><button class="note-row-main" type="button" data-note-go="${i}"><span class="note-row-top"><b>${escapeText(where)}</b>${tag}</span><strong>${richText(item.name || "")}</strong><span class="note-row-text">${richText(item.text || "")}</span><small>${escapeText(meta)}</small></button><button class="note-row-del" type="button" data-note-del="${i}" aria-label="오답노트에서 빼기">×</button></article>`;
     }).join("") : `<div class="note-empty"><b>${noteFilter === "done" ? "아직 다시 풀어 맞힌 문제가 없어요." : list.length ? "다시 풀 문제를 모두 맞혔어요!" : "아직 담긴 문제가 없어요."}</b><span>${noteFilter === "done" ? "노트의 문제를 다시 풀어 맞히면 여기로 옮겨져요." : "문제 위의 ☆ 노트를 눌러 담으세요. 유사문제에서 답을 틀려도 담겨요."}</span></div>`;
@@ -434,12 +435,12 @@
     if (!accessFor(item.grade, item.term)) return announce("이 학기 문항은 지금 열 수 없어요.");
     if (choiceValue("gradeFilter") !== Number(item.grade)) { setChoice("gradeFilter", item.grade); renderTerms(item.grade, item.term); }
     else if (choiceValue("termFilter") !== Number(item.term)) { setChoice("termFilter", item.term); renderUnits(); }
-    const type = enrichType(item.typeId); if (!type) return announce("이 문제는 문제은행에서 바뀌어 지금은 열 수 없어요.");
-    if (!item.practice) return chooseType(item.typeId, item.seed);
+    const typeId = resolveNoteTypeId(item), type = enrichType(typeId); if (!type) return announce("이 문제는 문제은행에서 바뀌어 지금은 열 수 없어요.");
+    if (!item.practice) return chooseType(typeId, item.seed);
     const base = generate(type, item.baseSeed || item.seed), again = item.snap ? { ...item.snap, practiceIndex: item.index } : bank.generators.generate(type, 1, 0, item.seed, item.index ?? 0);
     if (!base || !again) return announce("이 유사문제를 다시 만들지 못했어요.");
     originalQuestion = base; originalSeed = item.baseSeed || item.seed;
-    chooseType(item.typeId, item.seed, again, true, item.index);
+    chooseType(typeId, item.seed, again, true, item.index);
   }
   $("noteSave").addEventListener("click", () => {
     const key = noteKey(); if (!key) return;
@@ -469,7 +470,25 @@
   /* ---------- 오답노트 인쇄: A4 한 장에 2단 × 3줄 = 6칸, 칸마다 자르는 점선. 잘라서 공책에 붙여 쓴다 ----------
      인쇄 면은 문제은행 스타일을 그대로 건 iframe 안에 그린다(그림·분수가 문제은행 인쇄와 같은 모양). 글꼴은 명조. */
   const signatureOf = q => `${normalized(q.prompt)}|${normalized(q.answer)}`;
-  function typeForNote(item) { const saved = book; try { book = item.book; return listTypes(item.grade, item.term).find(entry => entry.type.id === item.typeId)?.type || null; } finally { book = saved; } }
+  /* 2026-12-07: 실력 4-1 각도 확인학습 31개가 3·4단원 아래에서 2단원 아래로 옮겨져 문항 id가 바뀌었다(옛 id는 새 곱셈·이동 문항이 다시 쓴다).
+     예전에 담은 노트는 id만으로는 어느 쪽인지 알 수 없어, 저장해 둔 문제 글(item.text)이 맞는 쪽으로 찾아 준다. */
+  const MOVED_ANGLE = { 3: [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 54, 55, 56, 57, 58, 60, 61, 62], 4: [65, 66, 67, 69, 70, 71, 75, 77, 78, 79, 80] };
+  const typeById = (item, id) => { const saved = book; try { book = item.book; return listTypes(item.grade, item.term).find(entry => entry.type.id === id)?.type || null; } finally { book = saved; } };
+  function plainPrompt(question) {
+    const box = document.createElement("div"); box.innerHTML = render((question && question.prompt) || ""); box.querySelectorAll("svg,script,style").forEach(node => node.remove());
+    return (window.FigureMarks ? window.FigureMarks.plainOf(box) : box.textContent || "").replace(/\s+/gu, " ").trim().slice(0, 90);
+  }
+  function resolveNoteTypeId(item) {
+    const m = /^4-1s-u([34])-practice-(\d+)-original$/u.exec(item.typeId || "");
+    if (!m || item.book !== "silryeok" || !item.text || !(MOVED_ANGLE[m[1]] || []).includes(Number(m[2]))) return item.typeId;
+    const moved = `4-1s-u2-practice-${m[2]}-original`, head = item.text.slice(0, 40);
+    const same = id => { try { const type = typeById(item, id); if (!type) return false; const q = item.practice ? (item.snap || bank.generators.generate(type, 1, 0, item.seed, item.index ?? 0)) : generate(type, item.seed); return Boolean(q) && plainPrompt(q).slice(0, 40) === head; } catch { return false; } };
+    if (same(item.typeId)) return item.typeId;
+    return same(moved) ? moved : item.typeId;
+  }
+  function typeForNote(item) { return typeById(item, resolveNoteTypeId(item)); }
+  /* 옮겨진 각도 문항은 저장돼 있는 옛 단원명 대신 지금 단원명을 보여 준다. */
+  function noteUnitName(item) { const id = resolveNoteTypeId(item); return id !== item.typeId ? typeById(item, id)?.unitName || item.unit || "" : item.unit || ""; }
   function questionForNote(item, type) {
     if (!item.practice) return generate(type, item.seed);
     if (item.snap) return { ...item.snap };
@@ -494,7 +513,7 @@
     items.forEach(item => {
       const type = typeForNote(item); if (!type) return;
       const base = questionForNote(item, type); if (!base) return;
-      const where = `${BOOKS[item.book]?.title || ""} ${item.grade}-${item.term} · ${item.unit || ""} · ${item.label || ""}`;
+      const where = `${BOOKS[item.book]?.title || ""} ${item.grade}-${item.term} · ${noteUnitName(item)} · ${item.label || ""}`;
       if (withOriginal) cells.push({ where: where + (item.practice ? " · 유사문제" : ""), q: base });
       similarsForNote(item, type, base, similarCount).forEach((q, k) => cells.push({ where: `${where} · 유사문제 ${k + 1}`, q }));
     });
