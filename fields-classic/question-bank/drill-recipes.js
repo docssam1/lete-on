@@ -173,6 +173,7 @@ export const DRILL_RECIPES = Object.freeze({
   "course-04-a2/rel-speed": ["c4-rel-speed"],
   "course-04-a2/meeting": ["c4-meeting"],
   "course-04-a2/newton": ["c4-newton"],
+  "course-04-a2/salt-swap": ["c4-salt-swap"],
   "course-04-a3/root-value": ["c4-root-value"],
   "course-04-a3/inverse-sum": ["c4-inverse-sum"],
   "course-04-a3/sqrt-table": ["c4-sqrt-table"],
