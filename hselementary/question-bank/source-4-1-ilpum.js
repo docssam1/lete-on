@@ -121,7 +121,9 @@
     ];
     const orderedSections = [];
     const compareItemNumber = (a, b) => a.sourceItemLabel.localeCompare(b.sourceItemLabel, "ko", { numeric: true });
-    const missions = allTypes.filter(type => type.sourceSection === "mission").sort(compareItemNumber);
+    // Mission은 차시마다 1번부터 다시 시작하므로 쪽수 → 번호 순으로 놓는다.
+    const missions = allTypes.filter(type => type.sourceSection === "mission")
+      .sort((a, b) => a.sourcePrintedPage - b.sourcePrintedPage || compareItemNumber(a, b));
     const firstMission = missions.filter(type => Number(type.sourceItemLabel.match(/\d+/u)?.[0]) === 1);
     const hasLessonOneStart = allTypes.some(type =>
       (type.sourceSection === "exploration" && Number(type.sourceItemLabel.match(/\d+/u)?.[0]) === 1)
