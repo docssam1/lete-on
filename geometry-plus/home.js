@@ -1,5 +1,5 @@
-// Geometry Plus 첫 화면: 단계 카드 → 단계 화면(#단계 id), 프로그램 소개 장면 네 개
-import { STAGES, filmHref } from "./course.js?v=20261208d";
+// Geometry Plus 첫 화면: 레벨 카드 → 레벨 화면(#L1…) → 단계 화면(#단계 id), 프로그램 소개 장면 네 개
+import { STAGES, LEVELS, levelOf, filmHref } from "./course.js?v=20261208e";
 import { PROBLEMS } from "./problems.js?v=20261208d";
 import { linkText, CURRICULUM_BASIS } from "./curriculum.js?v=20261208a";
 
@@ -10,9 +10,23 @@ const NAMES = { basic1: "BASIC 1", count: "COUNT", basic2: "BASIC 2", s1: "STEP 
 const sheetOf = (stage, n) => { const pr = PROBLEMS[`${stage.id}:${n + 1}`]; return pr && pr.types.length ? pr : null; };
 
 const total = STAGES.reduce((a, s) => a + s.items.length, 0), ready = STAGES.reduce((a, s) => a + s.items.filter((i) => i.film).length, 0);
-$("tally").textContent = `${STAGES.length}단계 · ${total}편`;
+$("tally").textContent = `${LEVELS.length}레벨 · ${STAGES.length}단계 · ${total}편`;
+const stageById = (id) => STAGES.find((x) => x.id === id);
+const countOf = (ids) => ids.map(stageById).reduce((a, s) => ({ n: a.n + s.items.length, f: a.f + s.items.filter((i) => i.film).length, w: a.w + s.items.filter((_, k) => sheetOf(s, k)).length }), { n: 0, f: 0, w: 0 });
 
-$("stages").innerHTML = STAGES.map((s) => {
+// 첫 화면: 레벨 네 장
+$("stages").innerHTML = LEVELS.map((l) => {
+  const c = countOf(l.stages);
+  return `<a class="stage-card level-card ${l.color}" role="listitem" href="#${l.id}">
+    <span class="sc-no">${esc(l.no)} · ${esc(l.name)}</span>
+    <span class="sc-name">${esc(l.ko)}</span>
+    <span class="sc-desc">${esc(l.desc)}</span>
+    <span class="sc-meta">${l.stages.length}단계 · ${c.n}편 · 권장 ${esc(l.who)}</span>
+    <span class="sc-arrow" aria-hidden="true">→</span>
+  </a>`;
+}).join("");
+
+const stageCard = (s) => {
   const films = s.items.filter((i) => i.film).length, sheets = s.items.filter((_, n) => sheetOf(s, n)).length;
   return `<a class="stage-card ${COLORS[s.id] || "c-slate"}" role="listitem" href="#${s.id}">
     <span class="sc-no">${esc(NAMES[s.id] || s.mark)}</span>
@@ -21,7 +35,25 @@ $("stages").innerHTML = STAGES.map((s) => {
     <span class="sc-meta">${s.items.length}편 · 영상 ${films} · 학습지 ${sheets}</span>
     <span class="sc-arrow" aria-hidden="true">→</span>
   </a>`;
-}).join("");
+};
+const levelTabs = (cur) => `<nav class="sv-tabs" aria-label="레벨">${LEVELS.map((x) => `<a href="#${x.id}"${x.id === cur ? ' aria-current="page"' : ""}>${esc(x.no)} ${esc(x.ko)}</a>`).join("")}</nav>`;
+
+// 레벨 화면: 그 레벨의 단계 카드
+function showLevel(l) {
+  $("home").hidden = true; const view = $("stageView"); view.hidden = false;
+  document.title = `${l.ko} · Geometry Plus`;
+  const c = countOf(l.stages);
+  view.innerHTML = `
+    <div class="sv-head"><a class="sv-back" href="#">← 레벨 고르기</a>
+      <div class="sv-title"><p class="eyebrow">${esc(l.no)} · ${esc(l.name)}</p><h1>${esc(l.ko)}</h1><p>${esc(l.desc)}</p><span class="sv-need">권장 ${esc(l.who)} · ${l.stages.length}단계 · ${c.n}편 · 영상 ${c.f} · 학습지 ${c.w}</span></div></div>
+    ${levelTabs(l.id)}
+    <div class="stage-grid level-stages" role="list" aria-label="단계 선택">${l.stages.map((id) => stageCard(stageById(id))).join("")}</div>`;
+  scrollTo(0, 0);
+}
+function route() {
+  const h = location.hash.slice(1), lv = LEVELS.find((l) => l.id === h);
+  if (lv) showLevel(lv); else showStage(h);
+}
 
 // ── 단계 화면 ──
 function showStage(id) {
@@ -42,15 +74,15 @@ function showStage(id) {
   }).join("");
   const films = s.items.filter((i) => i.film).length;
   view.innerHTML = `
-    <div class="sv-head"><a class="sv-back" href="#">← 단계 고르기</a>
-      <div class="sv-title"><p class="eyebrow">${esc(NAMES[s.id] || s.mark)}</p><h1>${esc(s.title)}</h1><p>${esc(s.lead)}</p><span class="sv-need">먼저 알아야 할 것 · ${esc(s.need)}</span></div></div>
-    <nav class="sv-tabs" aria-label="다른 단계">${STAGES.map((x) => `<a href="#${x.id}"${x.id === s.id ? ' aria-current="page"' : ""}>${esc(NAMES[x.id] || x.mark)} ${esc(x.title)}</a>`).join("")}</nav>
+    <div class="sv-head"><a class="sv-back" href="#${levelOf(s.id)?.id || ""}">← ${esc(levelOf(s.id)?.ko || "레벨")} 단계 고르기</a>
+      <div class="sv-title"><p class="eyebrow">${esc(levelOf(s.id)?.no || "")} ${esc(levelOf(s.id)?.ko || "")} · ${esc(NAMES[s.id] || s.mark)}</p><h1>${esc(s.title)}</h1><p>${esc(s.lead)}</p><span class="sv-need">먼저 알아야 할 것 · ${esc(s.need)}</span></div></div>
+    <nav class="sv-tabs" aria-label="다른 단계">${STAGES.filter((x) => levelOf(x.id) === levelOf(s.id)).map((x) => `<a href="#${x.id}"${x.id === s.id ? ' aria-current="page"' : ""}>${esc(NAMES[x.id] || x.mark)} ${esc(x.title)}</a>`).join("")}</nav>
     <ol class="sv-list">${items}</ol>
     <p class="sv-count">${s.items.length}편 가운데 ${films}편을 영상으로 볼 수 있어요. 교과 연결은 ${CURRICULUM_BASIS}이에요.</p>`;
   scrollTo(0, 0);
 }
-addEventListener("hashchange", () => showStage(location.hash.slice(1)));
-showStage(location.hash.slice(1));
+addEventListener("hashchange", route);
+route();
 
 // ── 프로그램 소개 장면(그림은 이 화면에서 새로 그린 것) ──
 const SCENES = [

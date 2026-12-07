@@ -124,3 +124,13 @@ export const STAGES = [
 const CUSTOM = { "g4/construct-sss": "sss", "g4/construct-perpendicular-bisector": "pb", "g4/construct-angle-bisector": "ab" };
 export const FILM_BASE = "../fields-classic/question-bank/concept-film/";
 export const filmHref = (film) => (CUSTOM[film] ? `${FILM_BASE}${CUSTOM[film]}.html` : `${FILM_BASE}proof-film.html?book=${film.split("/")[0]}&id=${film.split("/")[1]}`);
+
+// 레벨(원장 2026-12-08 「레벨을 구분해 · 베이직이 있으니 단계 만들어 봐」): 단계 아홉을 네 레벨로 묶는다. 첫 화면은 레벨 → 단계 → 편.
+// 권장 대상은 선행 학습 기준의 어림(원장이 다른 기준을 주면 고친다).
+export const LEVELS = [
+  { id: "L1", no: "LEVEL 01", name: "BASIC", ko: "기초", desc: "점·선·면과 선의 종류, 사고력 세기, 위치와 도형", who: "7살 · 초1~3", stages: ["basic1", "count", "basic2"], color: "c-orange" },
+  { id: "L2", no: "LEVEL 02", name: "CORE", ko: "핵심", desc: "각과 평행, 작도와 합동", who: "초4 · 중1 선행", stages: ["s1", "s2"], color: "c-blue" },
+  { id: "L3", no: "LEVEL 03", name: "ADVANCED", ko: "발전", desc: "넓이와 등적·피타고라스, 닮음과 비", who: "초5~6 · 중2 선행", stages: ["s3", "s4"], color: "c-violet" },
+  { id: "L4", no: "LEVEL 04", name: "MASTER", ko: "심화", desc: "삼각형의 오심, 원", who: "중2~3 선행", stages: ["s5", "s6"], color: "c-slate" }
+];
+export const levelOf = (stageId) => LEVELS.find((l) => l.stages.includes(stageId));
