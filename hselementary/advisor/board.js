@@ -66,7 +66,7 @@
     const whole = x => x && !/[=+\-−×÷]$/u.test(x) && x.split('(').length === x.split(')').length;
     /* 앞뒤에 연산 기호나 붙은 글자가 남는 것은 잘린 식이므로 적지 않는다 */
     const OPS = '[+−×÷=<>\\/∗•⊤⊥↑↓▷◁∘⊚♥♡★☆△▲▽▼◎○●◇◆⊙∨∧※*◉◈♣♠■▣◐⊗⊕-]';
-    const before = new RegExp(`(?:${OPS}\\s*|[조억만천{}²³.,\\d]|\\d\\s?(?:시간|km|kg|cm|분|m|L|일|원|억|만|조)\\s*|\\d[과와]\\s*|[\\d)]\\s*:\\s*|[A-Za-z]\\(?|[×÷+−=]\\s*[가-힣]+\\s*)$`, 'u');
+    const before = new RegExp(`(?:${OPS}\\s*|[조억만천{}²³.,\\d]|\\d\\s?(?:시간|km|kg|cm|분|m|L|일|원|억|만|조)\\s*|\\d[과와]\\s*|[\\d조억만]의\\s*|[\\d)]\\s*:\\s*|[A-Za-z]\\(?|[×÷+−=]\\s*[가-힣]+\\s*)$`, 'u');
     const after = new RegExp(`^(?:\\s*${OPS}|(?:조|억|천|²|³)|\\s?\\d|…|\\s*나머지|[과와]\\s?\\d|\\s*:\\s*[\\d(])`, 'u');
     const cut = m => before.test(text.slice(0, m.index)) || after.test(text.slice(m.index + m[0].length));
     const found = text.match(EXPR) || [];
