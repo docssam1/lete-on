@@ -52,55 +52,96 @@ const pointLinePlane = {
 };
 
 // ── 2. 선의 종류 ─────────────
+// 원장 2026-12-08: 선분과 직선은 ㄱㄴ과 ㄴㄱ이 같다 · 반직선은 출발점과 방향을 말한다 · 기호를 알려 주고 「선분 ㄱㄴ」이라고 정확히.
+// 그림 속 기호: 글자 위에 막대(선분) · 오른쪽 화살표(반직선, 출발점을 먼저) · 양쪽 화살표(직선)
+function symLabel(f, p, kind, text, { size = 20, color = C.ink, opacity = 1 } = {}) {
+  if (opacity <= 0) return;
+  const fs = size * 1.3, w = text.length * fs * 0.56, x0 = p.x - w / 2, x1 = p.x + w / 2, y = p.y - fs * 0.92;
+  f.label(p, text, { size, color, opacity, halo: false });
+  const o = { stroke: color, w: 2, opacity };
+  f.seg(P(x0, y), P(x1, y), o);
+  const head = (x, d) => f.path([P(x - 7 * d, y - 5), P(x, y), P(x - 7 * d, y + 5)], o);
+  if (kind !== "seg") head(x1, 1);
+  if (kind === "line") head(x0, -1);
+}
 const lineKinds = {
   id: "line-kinds",
   unit: "BASIC · 점, 선, 면",
-  title: "선의 종류 — 직선, 반직선, 선분",
+  title: "선의 종류 — 선분, 반직선, 직선",
   vary: "다른 방향으로",
   params(seed) {
-    const tilt = pick([0, -14, 12, -6], seed);
+    const tilt = pick([0, -12, 10, -6], seed);
     const at = (y, x) => P(x, y + (x - 320) * Math.tan(tilt * Math.PI / 180));
     return { at };
   },
   scenes: [
-    { say: "선에는 곧은 선과 굽은 선이 있어요. 굽은 선은 곡선이라고 해요. 곧은 선은 끝이 어떻게 생겼는지에 따라 이름이 셋으로 나뉘어요.", line: "곧은 선 · 굽은 선(곡선)", ms: 3400 },
-    { say: "두 점 ㄱ, ㄴ을 지나 양쪽으로 끝없이 늘인 곧은 선이 직선 ㄱㄴ이에요. 끝점이 없어요.", line: "직선 ㄱㄴ", why: "양쪽으로 끝없이 · 끝점 0개", ms: 3400 },
-    { say: "점 ㄱ에서 시작하여 ㄴ 쪽으로만 끝없이 늘인 곧은 선이 반직선 ㄱㄴ이에요. 시작하는 점을 먼저 읽어요.", line: "반직선 ㄱㄴ", why: "한쪽으로 끝없이 · 끝점 1개", ms: 3600 },
-    { say: "점 ㄱ에서 점 ㄴ까지 곧게 이은 선이 선분 ㄱㄴ이에요. 양쪽 끝이 다 있어서 길이를 잴 수 있어요.", line: "선분 ㄱㄴ", why: "두 점 사이만 · 끝점 2개", ms: 3600 },
-    { say: "끝점의 개수로 이름을 정해요. 끝점이 없으면 직선, 하나면 반직선, 둘이면 선분이에요.", line: "끝점 0개 · 1개 · 2개", why: "직선 · 반직선 · 선분", ms: 3200 }
+    { say: "선에는 곧은 선과 굽은 선이 있어요. 굽은 선은 곡선이라고 해요. 곧은 선은 끝이 어떻게 생겼는지에 따라 선분, 반직선, 직선으로 나뉘어요.", line: "곧은 선과 굽은 선(곡선)", ms: 3400 },
+    { say: "두 점 ㄱ, ㄴ을 곧게 이은 선을 선분이라고 해요. 이 선분을 선분 ㄱㄴ이라고 읽고, 기호로는 [[seg:ㄱㄴ]]처럼 글자 위에 막대를 그어 써요.", line: "선분 ㄱㄴ, 기호 [[seg:ㄱㄴ]]", why: "두 점을 곧게 이은 선", ms: 3600 },
+    { say: "선분 ㄱㄴ을 ㄴ에서부터 읽으면 선분 ㄴㄱ이에요. 같은 두 점 사이를 이은 선이라 둘은 같은 선분이에요.", line: "[[seg:ㄱㄴ]] = [[seg:ㄴㄱ]]", why: "끝점 두 개가 그대로예요", ms: 3400 },
+    { say: "점 ㄱ에서 출발해 점 ㄴ 쪽으로 끝없이 늘인 곧은 선을 반직선 ㄱㄴ이라고 해요. 기호는 [[ray:ㄱㄴ]]이고, 출발점 ㄱ을 먼저 써요.", line: "반직선 ㄱㄴ, 기호 [[ray:ㄱㄴ]]", why: "출발점 ㄱ, ㄴ 쪽으로 끝없이", ms: 3800 },
+    { say: "이번에는 점 ㄴ에서 출발해 점 ㄱ 쪽으로 늘였어요. 반직선 ㄴㄱ이에요. 출발점도 방향도 달라서 반직선 ㄱㄴ과 다른 선이에요.", line: "[[ray:ㄱㄴ]] ≠ [[ray:ㄴㄱ]]", why: "반직선은 출발점과 방향을 함께 말해요", ms: 3800 },
+    { say: "두 점 ㄱ, ㄴ을 지나 양쪽으로 끝없이 늘인 곧은 선을 직선 ㄱㄴ이라고 해요. 기호는 [[line:ㄱㄴ]]이에요. 양쪽으로 늘였으니 직선 ㄴㄱ과 같아요.", line: "직선 ㄱㄴ, 기호 [[line:ㄱㄴ]] = [[line:ㄴㄱ]]", why: "양쪽으로 끝없이 늘인 선", ms: 3800 },
+    { say: "정리해요. 선분과 직선은 ㄱㄴ과 ㄴㄱ이 같아요. 반직선은 출발점과 방향이 있어서 ㄱㄴ과 ㄴㄱ이 달라요.", line: "선분 [[seg:ㄱㄴ]], 반직선 [[ray:ㄱㄴ]], 직선 [[line:ㄱㄴ]]", why: "반직선만 순서를 바꾸면 달라져요", ms: 3400 }
   ],
   draw(f, k, p) {
-    const { at } = p, s0 = phase(k, 0), s1 = phase(k, 1), s2 = phase(k, 2), s3 = phase(k, 3), s4 = phase(k, 4);
-    const xa = 260, xb = 390, L = 140, R = 500;
-    // 0. 곧은 선과 굽은 선(뒤 장면에서는 사라진다)
-    const o0 = s0 * (1 - phase(k, 1, 0, 0.4));
-    if (o0 > 0) {
-      f.seg(P(110, 130), P(530, 130), { stroke: C.ink, w: 3, grow: s0, opacity: o0 });
-      const n = Math.max(1, Math.round(40 * s0));
-      f.path(Array.from({ length: n + 1 }, (_, i) => P(110 + 10.5 * i, 280 + 44 * Math.sin(i / 40 * Math.PI * 2.2))), { stroke: C.purple, w: 3, opacity: o0 });
-      f.label(P(320, 96), "곧은 선", { size: 19, opacity: o0 * clamp(s0 * 3 - 2) });
-      f.label(P(320, 216), "굽은 선(곡선)", { size: 19, color: C.purple, opacity: o0 * clamp(s0 * 3 - 2) });
-    }
-    const row = (y, s, color, name, left, right, ends) => {
-      if (s <= 0) return;
-      const A = at(y, xa), B = at(y, xb), mid = lerp(A, B, 0.5);
-      f.seg(mid, left ? at(y, L) : A, { stroke: color, w: 3.2, grow: s });
-      f.seg(mid, right ? at(y, R) : B, { stroke: color, w: 3.2, grow: s });
-      const tip = (from, to, on) => {   // 끝없이 이어진다는 화살촉
-        if (!on || s < 0.95) return;
-        const d = Math.hypot(to.x - from.x, to.y - from.y) || 1, ux = (to.x - from.x) / d, uy = (to.y - from.y) / d;
-        f.path([P(to.x - 16 * ux - 10 * uy, to.y - 16 * uy + 10 * ux), to, P(to.x - 16 * ux + 10 * uy, to.y - 16 * uy - 10 * ux)], { stroke: color, w: 3.2 });
-      };
-      tip(A, at(y, L), left); tip(B, at(y, R), right);
-      dot(f, A, "ㄱ", P(0, -24), clamp(s * 2));
-      dot(f, B, "ㄴ", P(0, -24), clamp(s * 2));
-      f.label(P(34, at(y, L).y + 6), name, { size: 18, color, anchor: "start", opacity: clamp(s * 3 - 2) });
-      if (s4 > 0) f.label(P(612, at(y, R).y + 6), `끝점 ${ends}개`, { size: 16, color: C.red, anchor: "end", opacity: s4 });
+    const { at } = p, s = [0, 1, 2, 3, 4, 5, 6].map((i) => phase(k, i));
+    const xa = 250, xb = 380, L = 120, R = 520;
+    const tip = (from, to, color) => {   // 끝없이 이어진다는 화살촉
+      const d = Math.hypot(to.x - from.x, to.y - from.y) || 1, ux = (to.x - from.x) / d, uy = (to.y - from.y) / d;
+      f.path([P(to.x - 16 * ux - 10 * uy, to.y - 16 * uy + 10 * ux), to, P(to.x - 16 * ux + 10 * uy, to.y - 16 * uy - 10 * ux)], { stroke: color, w: 3.2 });
     };
-    row(118, s1, C.blue, "직선", true, true, 0);
-    row(228, s2, C.green, "반직선", false, true, 1);
-    row(338, s3, C.orange, "선분", false, false, 2);
-    if (s4 > 0.4) bottomNote(f, "끝점이 없으면 직선 · 하나면 반직선 · 둘이면 선분", { opacity: clamp(s4 * 2 - 0.8), color: C.red, size: 18 });
+    // 0. 곧은 선과 굽은 선
+    const o0 = s[0] * (1 - phase(k, 1, 0, 0.4));
+    if (o0 > 0) {
+      f.seg(P(110, 130), P(530, 130), { stroke: C.ink, w: 3, grow: s[0], opacity: o0 });
+      const n = Math.max(1, Math.round(40 * s[0]));
+      f.path(Array.from({ length: n + 1 }, (_, i) => P(110 + 10.5 * i, 280 + 44 * Math.sin(i / 40 * Math.PI * 2.2))), { stroke: C.purple, w: 3, opacity: o0 });
+      f.label(P(320, 96), "곧은 선", { size: 19, opacity: o0 * clamp(s[0] * 3 - 2) });
+      f.label(P(320, 216), "굽은 선(곡선)", { size: 19, color: C.purple, opacity: o0 * clamp(s[0] * 3 - 2) });
+    }
+    const pts = (y) => [at(y, xa), at(y, xb)];
+    const names = (A, B, o, flip) => { dot(f, A, flip ? "ㄴ" : "ㄱ", P(0, 30), o); dot(f, B, flip ? "ㄱ" : "ㄴ", P(0, 30), o); };
+    // 1·2. 선분 (y 90)
+    if (s[1] > 0) {
+      const [A, B] = pts(90);
+      f.seg(A, B, { stroke: C.orange, w: 3.4, grow: s[1] });
+      names(A, B, clamp(s[1] * 2));
+      symLabel(f, P(80, at(90, 80).y + 8), "seg", "ㄱㄴ", { color: C.orange, opacity: clamp(s[1] * 3 - 2) });
+      if (s[2] > 0) {
+        symLabel(f, P(460, at(90, 460).y + 8), "seg", "ㄱㄴ", { color: C.orange, opacity: s[2] });
+        f.label(P(505, at(90, 505).y + 6), "=", { size: 20, color: C.red, opacity: s[2], halo: false });
+        symLabel(f, P(550, at(90, 550).y + 8), "seg", "ㄴㄱ", { color: C.orange, opacity: s[2] });
+      }
+    }
+    // 3·4. 반직선 (y 185: ㄱㄴ, y 280: ㄴㄱ)
+    if (s[3] > 0) {
+      const [A, B] = pts(185), end = at(185, R);
+      f.seg(A, lerp(A, end, s[3]), { stroke: C.green, w: 3.4 });
+      if (s[3] > 0.95) tip(A, end, C.green);
+      names(A, B, clamp(s[3] * 2));
+      f.circle(A, 11, { stroke: C.red, w: 2, opacity: clamp(s[3] * 3 - 1.5) });
+      symLabel(f, P(70, at(185, 70).y + 8), "ray", "ㄱㄴ", { color: C.green, opacity: clamp(s[3] * 3 - 2) });
+    }
+    if (s[4] > 0) {
+      const end = at(280, L);   // 출발점 ㄴ(오른쪽 점)에서 ㄱ 쪽(왼쪽)으로
+      const [Pl, Pr] = pts(280);
+      f.seg(Pr, lerp(Pr, end, s[4]), { stroke: C.teal, w: 3.4 });
+      if (s[4] > 0.95) tip(Pr, end, C.teal);
+      dot(f, Pl, "ㄱ", P(0, 30), clamp(s[4] * 2)); dot(f, Pr, "ㄴ", P(0, 30), clamp(s[4] * 2));
+      f.circle(Pr, 11, { stroke: C.red, w: 2, opacity: clamp(s[4] * 3 - 1.5) });
+      symLabel(f, P(575, at(280, 575).y + 8), "ray", "ㄴㄱ", { color: C.teal, opacity: clamp(s[4] * 3 - 2) });
+    }
+    // 5. 직선 (y 375)
+    if (s[5] > 0) {
+      const [A, B] = pts(375), mid = lerp(A, B, 0.5), l = at(375, L), r = at(375, R);
+      f.seg(mid, lerp(mid, l, s[5]), { stroke: C.blue, w: 3.4 });
+      f.seg(mid, lerp(mid, r, s[5]), { stroke: C.blue, w: 3.4 });
+      if (s[5] > 0.95) { tip(mid, l, C.blue); tip(mid, r, C.blue); }
+      dot(f, A, "ㄱ", P(0, 30), clamp(s[5] * 2)); dot(f, B, "ㄴ", P(0, 30), clamp(s[5] * 2));
+      symLabel(f, P(70, at(375, 70).y + 8), "line", "ㄱㄴ", { color: C.blue, opacity: clamp(s[5] * 3 - 2) });
+      symLabel(f, P(575, at(375, 575).y + 8), "line", "ㄴㄱ", { color: C.blue, opacity: clamp(s[5] * 3 - 2) });
+    }
+    void s[6];
   }
 };
 

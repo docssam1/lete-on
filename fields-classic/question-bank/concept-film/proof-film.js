@@ -2,11 +2,12 @@
 // 논증(그림·장면·주장·이유)은 course2-proofs/<권>.js 그대로 — 그림은 진행값 k의 순수 함수라 시간 t로 바로 그린다.
 // 영상이 더하는 것: 3D 종이 위 원근으로 붙인 그림 · 카메라는 그리는 동안 고정 · 장면마다 쌓이는 「따져 보기」 카드 ·
 // 수학사·꿀팁 카드 · 「다른 모양으로」 저절로 보기 · 정리 카드 · 독쌤 목소리(대사 id fcf-<권>-<논증>-…)
-import { figure } from "../proof-board.js?v=20261207r";
+import { figure } from "../proof-board.js?v=20261208c";
 import { THREE, createStage, aimCamera, blendShot } from "./film-engine.js?v=20261128u";
 import { createFigure3D } from "./figure3d.js?v=20261128y";
-import { $, makeOverlay, startFilm, clamp, seg, ease, easeOut, lerp } from "./film-kit.js?v=20261128u";
-import { buildProofFilm, PROOF_BOOKS, PROOF_TAGS, CUSTOM_FILMS } from "./proof-film-script.js?v=20261208a";
+import { symHtml, symPlain } from "../geo-notation.js?v=20261208c";
+import { $, makeOverlay, startFilm, clamp, seg, ease, easeOut, lerp } from "./film-kit.js?v=20261208c";
+import { buildProofFilm, PROOF_BOOKS, PROOF_TAGS, CUSTOM_FILMS } from "./proof-film-script.js?v=20261208d";
 
 const q = new URLSearchParams(location.search);
 const book = PROOF_TAGS[q.get("book")] ? q.get("book") : "g1";
@@ -19,7 +20,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 document.title = `${proof.title} · 개념 영상`;
 if (book === "gp") $("kick2").textContent = "그림으로 확인해요";
 $("kick").textContent = `${book === "gp" ? "지오메트리 Plus" : book === "c4g" ? "4과정" : book === "c3" || book === "c3a" ? "3과정" : `2과정 ${book.toUpperCase()}`} · ${String(proof.unit).split("·")[0].trim()}`;
-$("titleText").textContent = proof.title;
+$("titleText").textContent = symPlain(proof.title);
 
 // ── 겹치는 카드(시각은 시간표에서) ──
 const seg0 = (kind) => F.segs.find((s) => s.kind === kind);
@@ -29,11 +30,11 @@ if (hs) html += `<aside class="film-card film-history" data-show="${hs.t0},${hs.
 const ts = seg0("tip");
 if (ts) html += `<aside class="film-card pf-tip" data-show="${ts.t0},${ts.t1}"><div class="film-card-kicker">강의 꿀팁</div><div class="pf-tip-text">${esc(ts.tip)}</div></aside>`;
 const os = seg0("outro");
-html += `<aside class="film-card film-outro pf-outro" data-show="${os.t0},${os.t1 + 2}"><div class="film-card-kicker">오늘 따져 본 것</div><ol>${F.lines.map((x, i) => `<li data-in="${(os.t0 + 1.0 + i * 0.35).toFixed(2)}">${esc(x.line)}</li>`).join("")}</ol></aside>`;
+html += `<aside class="film-card film-outro pf-outro" data-show="${os.t0},${os.t1 + 2}"><div class="film-card-kicker">오늘 따져 본 것</div><ol>${F.lines.map((x, i) => `<li data-in="${(os.t0 + 1.0 + i * 0.35).toFixed(2)}">${symHtml(esc(x.line))}</li>`).join("")}</ol></aside>`;
 $("cards").innerHTML = html;
 const ledger = $("ledger");
 const scenes = F.segs.filter((s) => s.kind === "scene");
-ledger.innerHTML = scenes.filter((s) => s.line).map((s, j) => `<li data-i="${s.i}"><span class="n">${j + 1}</span><span class="l">${esc(s.line)}</span>${s.why ? `<span class="w"><b>이유</b>${esc(s.why)}</span>` : ""}</li>`).join("");
+ledger.innerHTML = scenes.filter((s) => s.line).map((s, j) => `<li data-i="${s.i}"><span class="n">${j + 1}</span><span class="l">${symHtml(esc(s.line))}</span>${s.why ? `<span class="w"><b>이유</b>${symHtml(esc(s.why))}</span>` : ""}</li>`).join("");
 const ledgerItems = [...ledger.children].map((el) => ({ el, i: Number(el.dataset.i), s: scenes.find((s) => s.i === Number(el.dataset.i)) }));
 
 // ── 무대: 종이 크기 = 그림 비율(가로 16cm) ──

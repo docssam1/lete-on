@@ -6,7 +6,7 @@ import { createStage, createCompass, createRuler, aimCamera, shotAt, pencilLine,
 import {
   COL, angTo, dist, polar, circleMeet, toLocal, makePencil, penAt, rulerAt, compassTrack, C, arcTrace, tick, makeFlap,
   makeOverlay, pointLabels, startFilm, seg, ease, easeOut, deg
-} from "./film-kit.js?v=20261128u";
+} from "./film-kit.js?v=20261208c";
 
 const ANG = 60, R1 = 5, R2 = 4, BAD = 2;
 const O = { x: -5, z: 4.2 };

@@ -4,6 +4,7 @@
 //   - 오른쪽 「따져 보기」 칸에 지난 장면의 주장(line)과 근거(why)가 차례로 쌓인다(논증의 사슬).
 //   - 「다른 모양으로」: 같은 논증을 다른 삼각형·다른 정다각형·다른 시각으로 다시 — 한 그림이 아니라 모든 경우에 맞는다는 것(일반화)을 눈으로 본다.
 // 덱 안에서는 concept-board.js와 같은 약속: step(±1)이 장면을 넘기면 true, 끝이면 false.
+import { symHtml } from "./geo-notation.js?v=20261208c";
 export const C = {
   ink: "#26324a", soft: "#9aa6c4", paper: "#fffdf7", back: "#f3ead6", line: "#d9cfb8",
   red: "#e8503a", green: "#2f9e5f", blue: "#2f6fe0", purple: "#8e5bd8", orange: "#f39a1e", teal: "#1f9aa8",
@@ -213,11 +214,11 @@ export function mountProof(host, proof, { deckNav = false, onStep = () => {}, on
   const draw = () => { const f = figure(); proof.draw(f, k, p); figEl.innerHTML = f.svg(); };
   function texts() {
     const s = scenes[cur];
-    sayEl.innerHTML = esc(val(s.say, p));
+    sayEl.innerHTML = symHtml(esc(val(s.say, p)));
     ledger.innerHTML = scenes.slice(0, cur + 1).map((x, i) => {
       const line = val(x.line, p), why = val(x.why, p);
       if (!line) return "";
-      return `<li class="${i === cur ? "is-now" : ""}"><span class="pf-line">${esc(line)}</span>${why ? `<span class="pf-why"><b>이유</b>${esc(why)}</span>` : ""}</li>`;
+      return `<li class="${i === cur ? "is-now" : ""}"><span class="pf-line">${symHtml(esc(line))}</span>${why ? `<span class="pf-why"><b>이유</b>${symHtml(esc(why))}</span>` : ""}</li>`;
     }).join("");
     const now = ledger.querySelector(".is-now");
     if (now) now.scrollIntoView({ block: "nearest" });

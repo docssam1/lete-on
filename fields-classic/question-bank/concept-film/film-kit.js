@@ -9,6 +9,7 @@ import {
   THREE, loadVoice, voiceWarp, runFilm, pencilArc, MAT, clamp, seg, ease, easeOut, lerp, deg
 } from "./film-engine.js?v=20261128u";
 
+import { symHtml } from "../geo-notation.js?v=20261208c";
 export const COL = { r: "#cc3420", g: "#147a45", b: "#1f5fd6", ink: "#22252b", gold: "#b8913f" };
 export const $ = (id) => document.getElementById(id);
 export const lerpP = (P, Q, k) => ({ x: lerp(P.x, Q.x, k), z: lerp(P.z, Q.z, k) });
@@ -196,7 +197,7 @@ export function makeOverlay(cues) {
     const out = [];
     for (const part of cues[i].sub.split(/(\{[rgbh]:[^}]*\})/)) {
       const m = part.match(/^\{([rgbh]):([^}]*)\}$/), cls = m ? (m[1] === "h" ? " hl" : ` ${m[1]}`) : "", text = m ? m[2] : part;
-      for (const w of text.split(/(\s+)/)) if (w) out.push(w.trim() ? `<span class="w${cls}">${w}</span>` : `<span class="w"> </span>`);
+      for (const w of text.split(/(\s+)/)) if (w) out.push(w.trim() ? `<span class="w${cls}">${symHtml(w)}</span>` : `<span class="w"> </span>`);
     }
     subText.innerHTML = out.join("");
   };
