@@ -1,0 +1,3 @@
+[submodule "number_magic"]
+	path = number_magic
+	url = https://github.com/docssam1/number_magic.git
