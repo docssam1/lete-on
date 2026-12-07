@@ -268,7 +268,7 @@ export const PACKS = {
     id: "equal-area", title: "평행선과 등적변형",
     recall: { figure: figSlide, text: "삼각형의 넓이 = 밑변 × 높이 ÷ 2.", ask: "밑변과 높이가 같은 두 삼각형 가, 나의 넓이는?", options: ["같다", "모양에 따라 다르다"], answer: 0, why: "넓이는 밑변과 높이만으로 정해져요.", hint: "식을 보세요." },
     explore: [],
-    proofs: [["equal-area", "꼭짓점을 평행선 위로 옮겨도 넓이가 같은 까닭"]],
+    proofs: [["equal-area", "꼭짓점을 평행선 위로 옮겨도 넓이가 같은 이유"]],
     summary: {
       figure: figSlide2,
       terms: [["등적변형", "넓이를 그대로 두고 모양만 바꾸기"]],
@@ -331,7 +331,7 @@ export const PACKS = {
     id: "base-height-inverse", title: "삼각형의 높이와 두 밑변",
     recall: { figure: figSimpleHeight, text: "꼭짓점에서 밑변에 수직으로 내린 선의 길이가 높이이고, 삼각형의 넓이 = 밑변 × 높이 ÷ 2입니다.", ask: "넓이가 24㎠이고 밑변이 8cm이면 높이는?", options: ["6cm", "3cm", "12cm"], answer: 0, why: "24 × 2 ÷ 8 = 6cm예요.", hint: "넓이 × 2 ÷ 밑변" },
     explore: [],
-    proofs: [["base-height-inverse", "밑변이 길면 높이가 짧은 까닭"]],
+    proofs: [["base-height-inverse", "밑변이 길면 높이가 짧은 이유"]],
     summary: {
       figure: figHeights,
       terms: [["수선의 발", "꼭짓점에서 밑변(또는 그 연장선)에 수직으로 그은 선이 만나는 점"], ["밑변 × 높이", "어느 밑변으로 재도 같은 값(넓이의 두 배)"]],

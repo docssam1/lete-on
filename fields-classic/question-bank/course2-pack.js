@@ -121,7 +121,7 @@ export function mountPackCard(host, { board = "", onStep = () => {}, onDone = ()
     li.classList.add("is-done");
     const msg = li.querySelector(".pk-step-msg");
     msg.hidden = false; msg.className = "pk-step-msg is-right";
-    msg.innerHTML = `${right ? "맞아요! " : ""}<b>까닭</b> ${M(step.why)}`;
+    msg.innerHTML = `${right ? "맞아요! " : ""}<b>이유</b> ${M(step.why)}`;
   }
   function bindExample() {
     stepEls().forEach((li, k) => {

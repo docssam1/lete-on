@@ -1,8 +1,8 @@
 // 그림 논증 영상: proof-film.html?book=g1&id=triangle-sum
-// 논증(그림·장면·주장·까닭)은 course2-proofs/<권>.js 그대로 — 그림은 진행값 k의 순수 함수라 시간 t로 바로 그린다.
+// 논증(그림·장면·주장·이유)은 course2-proofs/<권>.js 그대로 — 그림은 진행값 k의 순수 함수라 시간 t로 바로 그린다.
 // 영상이 더하는 것: 3D 종이 위 원근으로 붙인 그림 · 카메라는 그리는 동안 고정 · 장면마다 쌓이는 「따져 보기」 카드 ·
 // 수학사·꿀팁 카드 · 「다른 모양으로」 저절로 보기 · 정리 카드 · 독쌤 목소리(대사 id fcf-<권>-<논증>-…)
-import { figure } from "../proof-board.js?v=20261115c";
+import { figure } from "../proof-board.js?v=20261207r";
 import { THREE, createStage, aimCamera, blendShot } from "./film-engine.js?v=20261128u";
 import { createFigure3D } from "./figure3d.js?v=20261128y";
 import { $, makeOverlay, startFilm, clamp, seg, ease, easeOut, lerp } from "./film-kit.js?v=20261128u";
@@ -32,7 +32,7 @@ html += `<aside class="film-card film-outro pf-outro" data-show="${os.t0},${os.t
 $("cards").innerHTML = html;
 const ledger = $("ledger");
 const scenes = F.segs.filter((s) => s.kind === "scene");
-ledger.innerHTML = scenes.filter((s) => s.line).map((s, j) => `<li data-i="${s.i}"><span class="n">${j + 1}</span><span class="l">${esc(s.line)}</span>${s.why ? `<span class="w"><b>까닭</b>${esc(s.why)}</span>` : ""}</li>`).join("");
+ledger.innerHTML = scenes.filter((s) => s.line).map((s, j) => `<li data-i="${s.i}"><span class="n">${j + 1}</span><span class="l">${esc(s.line)}</span>${s.why ? `<span class="w"><b>이유</b>${esc(s.why)}</span>` : ""}</li>`).join("");
 const ledgerItems = [...ledger.children].map((el) => ({ el, i: Number(el.dataset.i), s: scenes.find((s) => s.i === Number(el.dataset.i)) }));
 
 // ── 무대: 종이 크기 = 그림 비율(가로 16cm) ──
