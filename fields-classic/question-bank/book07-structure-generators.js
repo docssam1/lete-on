@@ -203,23 +203,23 @@ const MIN_HAND = "#6c6c6c";
 // total = 0~719분(12시간 시계). blank면 바늘 없는 빈 시계(그리기용).
 function clockSvg(total, { label = "", blank = false, size = 132 } = {}) {
   const c = 66;
-  const r = 56;
+  const r = 60;
   let body = `<circle cx="${c}" cy="${c}" r="${r}" style="fill:#fff;stroke:#a08c6a;stroke-width:5"/>`;
   for (let k = 0; k < 60; k += 1) {
     const a = (k * Math.PI) / 30;
-    const r1 = k % 5 === 0 ? r - 9 : r - 5;
+    const r1 = k % 5 === 0 ? r - 7 : r - 5;
     body += `<line x1="${(c + Math.sin(a) * r1).toFixed(1)}" y1="${(c - Math.cos(a) * r1).toFixed(1)}" x2="${(c + Math.sin(a) * (r - 2)).toFixed(1)}" y2="${(c - Math.cos(a) * (r - 2)).toFixed(1)}" style="stroke:#555;stroke-width:${k % 5 === 0 ? 1.4 : 0.6}"/>`;
   }
   for (let k = 1; k <= 12; k += 1) {
     const a = (k * Math.PI) / 6;
-    body += text((c + Math.sin(a) * (r - 18)).toFixed(1), (c - Math.cos(a) * (r - 18) + 4.5).toFixed(1), k, 11);
+    body += text((c + Math.sin(a) * (r - 21)).toFixed(1), (c - Math.cos(a) * (r - 21) + 4).toFixed(1), k, 11);
   }
   if (!blank) {
     const t = mod(total, 720);
     const ha = ((t / 60) * 30 * Math.PI) / 180;
     const ma = ((t % 60) * 6 * Math.PI) / 180;
-    body += `<line x1="${c}" y1="${c}" x2="${(c + Math.sin(ha) * 28).toFixed(1)}" y2="${(c - Math.cos(ha) * 28).toFixed(1)}" style="stroke:${HOUR_HAND};stroke-width:4.5;stroke-linecap:round"/>`;
-    body += `<line x1="${c}" y1="${c}" x2="${(c + Math.sin(ma) * 42).toFixed(1)}" y2="${(c - Math.cos(ma) * 42).toFixed(1)}" style="stroke:${MIN_HAND};stroke-width:3;stroke-linecap:round"/>`;
+    body += `<line x1="${c}" y1="${c}" x2="${(c + Math.sin(ha) * 16).toFixed(1)}" y2="${(c - Math.cos(ha) * 16).toFixed(1)}" style="stroke:${HOUR_HAND};stroke-width:4.5;stroke-linecap:round"/>`;
+    body += `<line x1="${c}" y1="${c}" x2="${(c + Math.sin(ma) * 27).toFixed(1)}" y2="${(c - Math.cos(ma) * 27).toFixed(1)}" style="stroke:${MIN_HAND};stroke-width:3;stroke-linecap:round"/>`;
   }
   body += `<circle cx="${c}" cy="${c}" r="4.5" style="fill:#777"/>`;
   const h = label ? 158 : 134;

@@ -704,9 +704,9 @@ function c2HourHandMoved({ difficulty = 2 }) {
   for (let i = 0; i < 60; i += 1) { const big = i % 5 === 0; body += line(at(c, r - (big ? 10 : 5), 90 - i * 6), at(c, r - 2, 90 - i * 6), { width: big ? 2 : 1, color: big ? INK : "#9aa39e" }); }
   for (let h = 1; h <= 12; h += 1) { const p = at(c, r - 22, 90 - h * 30); body += text(p.x, p.y, String(h), { size: 13 }); }
   const ha = 90 - (30 * (hour % 12) + moved), base = 90 - 30 * (hour % 12);
-  body += line(c, at(c, r * 0.72, base), { color: "#9aa39e", width: 1.6, dash: "4 4" });
-  body += line(c, at(c, r * 0.5, ha), { width: 5 }) + line(c, at(c, r * 0.78, 90 - 6 * minute), { color: BLUE, width: 3 }) + dot(c, 4.5);
-  body += angleMark(c, Math.min(ha, base), Math.max(ha, base), 30, "", { color: MARK });
+  body += line(c, at(c, r * 0.58, base), { color: "#9aa39e", width: 1.6, dash: "4 4" });
+  body += line(c, at(c, r * 0.4, ha), { width: 5 }) + line(c, at(c, r * 0.58, 90 - 6 * minute), { color: BLUE, width: 3 }) + dot(c, 4.5);
+  body += angleMark(c, Math.min(ha, base), Math.max(ha, base), 26, "", { color: MARK });
   if (kind === "moved") return problem({
     prompt: `시계가 ${hour}시 ${minute}분을 가리킵니다. 짧은바늘(시침)이 ${hour}시 정각 자리(점선)에서 움직인 각은 몇 도인가요?`,
     subtype: "hour-hand", html: svg(200, 200, body, `${hour}시 ${minute}분 시계`), answer: `${moved}°`,
