@@ -61,7 +61,9 @@ export function buildProofFilm(book, proof) {
   const push = (kind, len, extra) => { segs.push({ kind, t0: t, t1: t + len, ...extra }); t += len; };
   // 「…일까」「…더하면」은 물음으로, 「…따지기」 같은 이름은 그대로 부른다
   const ask = /[까면]$/.test(proof.title);
-  push("intro", 5.2, { sub: ask ? `{h:${proof.title}?} 그림으로 따져 봐요.` : `오늘은 {h:${proof.title}}. 그림으로 따져 봐요.`, say: ask ? `${proof.title}? 그림으로 따져 봐요.` : `오늘은 ${proof.title}. 그림으로 따져 봐요.` });
+  // 지오메트리 Plus(gp)는 「그림으로 확인해요」(원장 2026-12-08 「그림으로 따져봐요 아니고 그림으로 확인해요」)
+  const tail = book === "gp" ? "그림으로 확인해요." : "그림으로 따져 봐요.";
+  push("intro", 5.2, { sub: ask ? `{h:${proof.title}?} ${tail}` : `오늘은 {h:${proof.title}}. ${tail}`, say: ask ? `${proof.title}? ${tail}` : `오늘은 ${proof.title}. ${tail}` });
   if (meta.history) push("history", 9.0, { sub: meta.history.body, say: meta.history.body, card: meta.history });
   proof.scenes.forEach((sc, i) => {
     // 판서 화면의 단추 안내(「…」를 눌러 보세요)는 영상에 단추가 없으니 뺀다 — 영상은 「다른 모양으로」를 저절로 보여 준다

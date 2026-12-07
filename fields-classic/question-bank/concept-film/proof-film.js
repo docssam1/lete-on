@@ -17,6 +17,7 @@ const F = buildProofFilm(book, proof);
 const W = proof.width || 640, H = proof.height || 440;
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 document.title = `${proof.title} · 개념 영상`;
+if (book === "gp") $("kick2").textContent = "그림으로 확인해요";
 $("kick").textContent = `${book === "gp" ? "지오메트리 Plus" : book === "c4g" ? "4과정" : book === "c3" || book === "c3a" ? "3과정" : `2과정 ${book.toUpperCase()}`} · ${String(proof.unit).split("·")[0].trim()}`;
 $("titleText").textContent = proof.title;
 
