@@ -129,22 +129,15 @@
         putText(line, text, animate, 38);
         return line;
       };
+      /* 오른쪽은 지금까지의 풀이 전체를 손글씨로 차곡차곡 보여 주고, 설명 문장은 왼쪽 문제 위에 잠깐 나타났다 사라진다(원장 지시 2026-12-07) */
+      const eqOf = st => { const lines = st.t.split('\n'); return lines.length > 1 ? lines.slice(1).join(' ') : st.t; };
+      const history = (limit, animateLast) => s.steps.slice(0, limit).forEach((st, k) => { const body = eqOf(st); if (body) write('ad-hand ad-eq' + (animateLast && k === limit - 1 ? '' : ' is-old'), body, animateLast && k === limit - 1); });
       if (isAnswer) {
+        history(s.steps.length, false);
         write('ad-hand ad-answer-line', s.answer ? answerText : '풀이를 마쳤어요.', true);
       } else {
-        const spec = cur.t.includes('\n');
-        if (spec) {
-          const say = html('div', 'ad-say', u.svg);
-          html('b', 'ad-say-no', say, String(index + 1));
-          const sp = html('span', '', say);
-          putText(sp, cur.t.split('\n')[0], fresh, 22);
-          s.steps.slice(0, index + 1).forEach((st, k) => {
-            const eq = st.t.split('\n').slice(1).join(' ');
-            if (eq) write('ad-hand ad-eq' + (k < index ? ' is-old' : ''), eq, k === index);
-          });
-        } else {
-          write('ad-hand ad-eq', cur.t, true);
-        }
+        history(index + 1, true);
+        if (fresh) this._callout(index + 1, cur.t.split('\n')[0]);
       }
       u.svg.setAttribute('aria-label', isAnswer ? answerText : cur.t.replace(/\n/g, ' '));
       u.caption.textContent = isAnswer ? '마지막 단계 · 정답' : `풀이 ${index + 1}단계`;
@@ -153,6 +146,20 @@
       u.next.textContent = isAnswer ? '처음부터 다시 ↻' : (index === s.steps.length - 1 ? '정답 확인 →' : '다음 단계 →');
       u.shell.classList.toggle('is-answer', isAnswer);
       u.paper.scrollTop = u.paper.scrollHeight;   // 새로 쓴 줄이 늘 보이게
+    },
+    /* 이번 단계의 설명을 문제 칸 위에 말풍선으로 띄웠다가 서서히 지운다 */
+    _callout(no, text) {
+      const card = document.querySelector('.question-card'); if (!card) return;
+      card.querySelectorAll('.ad-callout').forEach(n => n.remove());
+      const plain = String(text || '').replace(/\s+/g, ' ').trim(); if (!plain) return;
+      const box = html('div', 'ad-callout', card); box.setAttribute('aria-hidden', 'true');
+      html('b', 'ad-callout-no', box, String(no));
+      const sp = html('span', 'ad-callout-text', box);
+      const shown = plain.length > 110 ? plain.slice(0, 108) + '…' : plain;
+      const notation = window.HSE_MATH_NOTATION;
+      sp.textContent = shown;
+      if (notation && notation.tokenize) { sp.textContent = ''; const put = (parent, tokens) => tokens.forEach(t => { if (t.type === 'text') parent.append(document.createTextNode(t.value)); else if (t.type === 'fraction') { const f = html('span', 'math-fraction', parent); put(html('span', '', f), t.numerator); put(html('span', '', f), t.denominator); } else if (t.type === 'mixed') { const m = html('span', 'math-mixed-number', parent); html('span', '', m, String(t.whole)); put(m, [t.fraction]); } else { const u = html('span', 'math-unit', parent); u.append(document.createTextNode(t.base)); html('sup', '', u, t.power); } }); put(sp, notation.tokenize(shown)); }
+      box.style.setProperty('--hold', `${Math.min(7.5, 3.2 + shown.length * .06).toFixed(1)}s`);
     },
     _drawHint() {
       const s = this._state, u = s.ui;
@@ -214,6 +221,7 @@
 
   function clearPromptMarks() {
     const prompt = document.getElementById('questionPrompt');
+    document.querySelectorAll('.ad-callout').forEach(n => n.remove());
     if (prompt) { prompt.querySelectorAll('.ad-question-marks').forEach(n => n.remove()); if (root.FigureMarks) root.FigureMarks.clearLayer(prompt); }
     const noteStep = document.getElementById('promptNoteStep'); if (noteStep) { noteStep.textContent = ''; noteStep.parentElement.hidden = true; }
   }
