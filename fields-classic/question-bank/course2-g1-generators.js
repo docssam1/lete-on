@@ -38,13 +38,35 @@ const poly = (points, { fill = "none", color = INK, width = 2 } = {}) =>
 const dot = (p, r = 3.2, color = INK) => `<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${r}" fill="${color}"/>`;
 const P = (x, y) => ({ x, y });
 // 각 표시: 꼭짓점 v에서 화면 각 a1 → a2(수학 방향, 도) 사이 호와 글자
+// 각 숫자 반지름: 이등분선 위에서 글자 상자가 두 변·호에 닿지 않는 가장 가까운 자리(좁은 각은 바깥으로 밀림, 스킬 gfield-angle-marks)
+function angleLabelRadius(r, mid, span, label, size) {
+  const hw = String(label).length * 0.6 * size / 2 + 2, hh = size * 0.62, half = span / 2;
+  const ext = (deg) => hw * Math.abs(Math.sin(deg * R)) + hh * Math.abs(Math.cos(deg * R));
+  const arcGap = (rho) => Math.hypot(Math.max(Math.abs(rho * Math.cos(mid * R)) - hw, 0), Math.max(Math.abs(rho * Math.sin(mid * R)) - hh, 0));   // 꼭짓점에서 글자 상자까지의 거리
+  for (let rho = r + 14; rho < r + 90; rho += 1) {
+    const s = rho * Math.sin(Math.min(half, 90) * R);
+    if (s - ext(mid - half) >= 4.5 && s - ext(mid + half) >= 4.5 && arcGap(rho) >= r + 5) return rho;
+  }
+  return r + 14;
+}
+// 생성기가 각 숫자 상자를 모아 서로·변과 겹치는 그림을 거를 때 쓴다(labelLog를 배열로 두면 angleMark가 상자를 적어 둔다)
+let labelLog = null;
+const labelsClash = (boxes, segs) => {
+  const hit = (b, x, y) => Math.abs(x - b.x) <= b.w / 2 + 1.5 && Math.abs(y - b.y) <= b.h / 2 + 1.5;
+  for (let i = 0; i < boxes.length; i += 1) {
+    for (let j = i + 1; j < boxes.length; j += 1) if (Math.abs(boxes[i].x - boxes[j].x) < (boxes[i].w + boxes[j].w) / 2 + 3 && Math.abs(boxes[i].y - boxes[j].y) < (boxes[i].h + boxes[j].h) / 2 + 3) return true;
+    for (const [a, b] of segs) { const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y)); for (let k = 0; k <= n; k += 1) if (hit(boxes[i], a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n)) return true; }
+  }
+  return false;
+};
 function angleMark(v, a1, a2, r, label, { color = MARK } = {}) {
   let span = a2 - a1;
   while (span <= 0) span += 360;
   const p1 = P(v.x + r * Math.cos(a1 * R), v.y - r * Math.sin(a1 * R));
   const p2 = P(v.x + r * Math.cos((a1 + span) * R), v.y - r * Math.sin((a1 + span) * R));
   const mid = (a1 + span / 2) * R;
-  const lr = r + 16;
+  const lr = angleLabelRadius(r, (a1 + span / 2), span, label, 14);
+  if (label && labelLog) labelLog.push({ x: v.x + lr * Math.cos(mid), y: v.y - lr * Math.sin(mid), w: String(label).length * 0.6 * 14, h: 14 * 1.2 });
   return `<path d="M ${f1(p1.x)} ${f1(p1.y)} A ${r} ${r} 0 ${span > 180 ? 1 : 0} 0 ${f1(p2.x)} ${f1(p2.y)}" fill="none" stroke="${color}" stroke-width="1.8"/>`
     + (label ? text(v.x + lr * Math.cos(mid), v.y - lr * Math.sin(mid), label, { size: 14, color }) : "");
 }
@@ -217,7 +239,7 @@ function triangleByAngles(a, b, { width = 300, height = 165, left = 30, base = 1
   const at = (x, y) => P(left + (x - minX) * k, base - y * k);
   return { A: at(0, 0), B: at(1, 0), C: at(cx, cy) };
 }
-function c2TriangleAngle({ difficulty = 2 }) {
+function c2TriangleAngle({ difficulty = 2, _try = 0 }) {
   const kind = difficulty <= 1 ? "third" : sample(["third", "isoApex", "isoBase", "exterior"]);
   let a, b, labels, answer, solution, prompt;
   if (kind === "third") {
@@ -245,6 +267,7 @@ function c2TriangleAngle({ difficulty = 2 }) {
   }
   const { A, B, C } = triangleByAngles(a, b);
   let body = poly([A, B, C], { fill: SOFT });
+  labelLog = [];
   const iso = kind === "isoApex" || kind === "isoBase";
   if (iso) {   // 같은 변 표시
     for (const [p, q] of [[A, C], [B, C]]) {
@@ -260,6 +283,8 @@ function c2TriangleAngle({ difficulty = 2 }) {
     body += angleMark(B, 0, cB, 24, "?");
   } else if (labels[1]) body += angleMark(B, cB, 180, 28, labels[1], { color: labels[1] === "?" ? MARK : INK });
   if (labels[2]) body += angleMark(C, dirOf(C, A), dirOf(C, B), 24, labels[2], { color: labels[2] === "?" ? MARK : INK });
+  const boxes = labelLog; labelLog = null;
+  if (labelsClash(boxes, [[A, B], [B, C], [C, A]]) && _try < 30) return c2TriangleAngle({ difficulty, _try: _try + 1 });   // 숫자가 서로·변과 겹치는 모양은 다시 뽑는다
   return problem({ prompt, subtype: "triangle-angle", html: svg(kind === "exterior" ? 400 : 360, 215, body, "삼각형"), answer: `${answer}°`, solution, family: `triangle-${kind}`, meta: { a, b, answer } });
 }
 
@@ -347,8 +372,8 @@ function analogClock(hour, minute, { c = P(100, 100), r = 82 } = {}) {
   }
   for (let h = 1; h <= 12; h += 1) { const a = (90 - h * 30) * R; body += text(c.x + (r - 22) * Math.cos(a), c.y - (r - 22) * Math.sin(a), String(h), { size: 13 }); }
   const ha = (90 - (hour % 12) * 30 - minute * 0.5) * R, ma = (90 - minute * 6) * R;
-  body += line(c, P(c.x + r * 0.5 * Math.cos(ha), c.y - r * 0.5 * Math.sin(ha)), { width: 4.5 });
-  body += line(c, P(c.x + r * 0.78 * Math.cos(ma), c.y - r * 0.78 * Math.sin(ma)), { width: 2.6, color: GREEN });
+  body += line(c, P(c.x + r * 0.36 * Math.cos(ha), c.y - r * 0.36 * Math.sin(ha)), { width: 4.5 });
+  body += line(c, P(c.x + r * 0.58 * Math.cos(ma), c.y - r * 0.58 * Math.sin(ma)), { width: 2.6, color: GREEN });
   return body + dot(c, 4);
 }
 function c2ClockHandAngle({ difficulty = 2 }) {

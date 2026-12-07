@@ -27,14 +27,47 @@ const poly = (points, { fill = "none", color = INK, width = 2, dash = "" } = {})
 const rect = (x, y, w, h, { fill = "none", color = INK, width = 2 } = {}) =>
   `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="${fill}" stroke="${color}" stroke-width="${width}"/>`;
 const dot = (p, r = 3.2, color = INK) => `<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${r}" fill="${color}"/>`;
-function angleMark(v, a1, a2, r, label, { color = MARK, size = 14 } = {}) {
+// 각 숫자 반지름: 이등분선 위에서 글자 상자가 두 변·호에 닿지 않는 가장 가까운 자리(좁은 각은 바깥으로 밀림, 스킬 gfield-angle-marks)
+function angleLabelRadius(r, mid, span, label, size) {
+  const hw = String(label).length * 0.6 * size / 2 + 2, hh = size * 0.62, half = span / 2;
+  const ext = (deg) => hw * Math.abs(Math.sin(deg * R)) + hh * Math.abs(Math.cos(deg * R));
+  const arcGap = (rho) => Math.hypot(Math.max(Math.abs(rho * Math.cos(mid * R)) - hw, 0), Math.max(Math.abs(rho * Math.sin(mid * R)) - hh, 0));   // 꼭짓점에서 글자 상자까지의 거리
+  for (let rho = r + 14; rho < r + 90; rho += 1) {
+    const s = rho * Math.sin(Math.min(half, 90) * R);
+    if (s - ext(mid - half) >= 4.5 && s - ext(mid + half) >= 4.5 && arcGap(rho) >= r + 5) return rho;
+  }
+  return r + 14;
+}
+// avoid: 그림에서 피할 선분들([[p, q], …]). 이등분선 위·옆을 훑어 글자 상자가 변·호·그 선분들에 닿지 않는 자리를 찾는다.
+// 각이 너무 좁아 숫자가 꼭짓점에서 멀리 밀려나거나(원 반지름의 ~3.5배 넘게) 각 안에 자리가 없으면(또는 outside),
+// 첫 변 바깥쪽 가까운 곳에 숫자를 쓰고 가는 이음선으로 호의 가운데를 가리킨다.
+function angleMark(v, a1, a2, r, label, { color = MARK, size = 14, avoid = null, outside = false } = {}) {
   let span = a2 - a1;
   while (span <= 0) span += 360;
   if (span > 180) { a1 = a2; span = 360 - span; }
-  const p1 = at(v, r, a1), p2 = at(v, r, a1 + span), m = at(v, r + 15, a1 + span / 2);
+  const p1 = at(v, r, a1), p2 = at(v, r, a1 + span), mdir = a1 + span / 2, rho0 = angleLabelRadius(r, mdir, span, label, size);
+  let m = at(v, rho0, mdir), leadOut = !!label && (outside || rho0 > r + 52);
+  const hw = String(label).length * 0.6 * size / 2 + 2, hh = size * 0.62 + 1;
+  if (label && avoid && !leadOut) {
+    const clearOf = (c) => avoid.every(([a, b]) => { const n = Math.max(2, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y))); for (let k = 0; k <= n; k += 1) { const x = a.x + (b.x - a.x) * k / n, y = a.y + (b.y - a.y) * k / n; if (Math.abs(x - c.x) <= hw + 3 && Math.abs(y - c.y) <= hh + 3) return false; } return true; });
+    const ext = (deg) => hw * Math.abs(Math.sin(deg * R)) + hh * Math.abs(Math.cos(deg * R));
+    const okSector = (c) => { const rho = Math.hypot(c.x - v.x, c.y - v.y), th = (dirOf(v, c) - a1 + 720) % 360; if (th >= span) return false;
+      return rho * Math.sin(th * R) >= ext(a1) + 4.5 && rho * Math.sin((span - th) * R) >= ext(a1 + span) + 4.5 && Math.hypot(Math.max(Math.abs(c.x - v.x) - hw, 0), Math.max(Math.abs(c.y - v.y) - hh, 0)) >= r + 5; };
+    let found = null;
+    for (let rho = r + 14; rho < r + 52 && !found; rho += 2) for (const dl of [0, 0.18, -0.18, 0.32, -0.32]) { const c = at(v, rho, mdir + dl * span); if (okSector(c) && clearOf(c)) { found = c; break; } }
+    if (found) m = found; else leadOut = true;
+  }
+  let lead = "";
+  if (leadOut) {
+    m = at(v, r + 30, a1 - 20);
+    const e = at(v, r, mdir), dx = e.x - m.x, dy = e.y - m.y, t = Math.min(hw / (Math.abs(dx) || 1e-6), hh / (Math.abs(dy) || 1e-6)) + 0.06;
+    lead = line(P(m.x + dx * t, m.y + dy * t), e, { color: "#9aa39e", width: 1.1 });
+  }
   return `<path d="M ${f1(p1.x)} ${f1(p1.y)} A ${r} ${r} 0 0 0 ${f1(p2.x)} ${f1(p2.y)}" fill="none" stroke="${color}" stroke-width="1.8"/>`
-    + (label ? text(m.x, m.y, label, { size, color }) : "");
+    + (label ? text(m.x, m.y, label, { size, color }) : "") + lead;
 }
+// 점 이름을 두 선 사이 모서리(a1에서 a2까지 반시계)의 이등분선 위, 두 선에 닿지 않는 자리에 쓴다
+const nameWedge = (p, t, a1, a2) => { const span = ((a2 - a1) % 360 + 360) % 360, md = a1 + span / 2, q = at(p, angleLabelRadius(0, md, span, t, 14), md); return text(q.x, q.y, t, { size: 14, weight: 700 }); };
 const tick = (a, b, n = 1) => {   // 같은 길이 표시
   const m = mid(a, b), d = dirOf(a, b) + 90;
   return Array.from({ length: n }, (_, k) => { const c = at(m, (k - (n - 1) / 2) * 5, dirOf(a, b)); return line(at(c, 6, d), at(c, -6, d), { width: 1.8 }); }).join("");
@@ -60,7 +93,7 @@ function c2SpecialAngle({ difficulty = 2 }) {
   if (kind === "chain") {
     const n = difficulty >= 3 ? 3 : 2, a = sample(n === 3 ? [10, 12, 15, 18, 20] : [15, 18, 20, 24, 25, 30]);
     // 꼭짓점 O에서 두 반직선, 같은 길이로 지그재그 — 삼각형 k번째 바깥 각 = (k+1)a
-    const O = P(30, 190);
+    const O = P(30, 174);
     const ray1 = (t) => at(O, t, 0), ray2 = (t) => at(O, t, a);
     // 길이 1인 선분으로 번갈아: P0 = O, P1 on ray2? 계산: 지그재그 점 거리(사인 법칙)
     const pts = [O];
@@ -83,12 +116,13 @@ function c2SpecialAngle({ difficulty = 2 }) {
     let body = line(O, at(O, Math.max(...pts.map((p) => Math.hypot(p.x - O.x, p.y - O.y))) + 30, 0), { width: 2 }) + line(O, at(O, Math.max(...pts.map((p) => Math.hypot(p.x - O.x, p.y - O.y))) + 30, a), { width: 2 });
     for (let i = 1; i < pts.length - 1; i += 1) body += line(pts[i], pts[i + 1], { width: 2 }) + tick(pts[i], pts[i + 1]);
     body += tick(O, pts[1]);
-    body += angleMark(O, 0, a, 34, `${a}°`, { color: INK });
+    const zig = pts.slice(1, -1).map((p, i) => [p, pts[i + 2]]);   // 지그재그 선분들(숫자가 닿지 않게 피한다)
+    body += angleMark(O, 0, a, 46, `${a}°`, { color: INK, avoid: zig });
     const last = pts[pts.length - 1], before = pts[pts.length - 2];
     const lastOnFirst = !onFirst;
     // ? = 마지막 선분이 반직선과 이루는 바깥쪽 각
     const outDir = lastOnFirst ? 0 : a;
-    body += angleMark(last, outDir, dirOf(last, before), 20, "?");
+    body += angleMark(last, outDir, dirOf(last, before), 20, "?", { avoid: zig });
     const ans = (n + 1) * a;
     const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
     return problem({
@@ -103,7 +137,7 @@ function c2SpecialAngle({ difficulty = 2 }) {
     // 정사각형 ABCD 안에 BC를 한 변으로 하는 정삼각형 EBC
     const E = at(B, s, 60);
     let body = poly([A, B, C, D], { fill: "#fff" }) + poly([E, B, C], { fill: SOFT }) + line(A, E) + line(D, E);
-    body += name(A, "A", -12, -8) + name(B, "B", -12, 10) + name(C, "C", 12, 10) + name(D, "D", 12, -8) + name(E, "E", 0, -14);
+    body += name(A, "A", -12, -8) + name(B, "B", -12, 10) + name(C, "C", 12, 10) + name(D, "D", 12, -8) + nameWedge(E, "E", dirOf(E, B), dirOf(E, C));
     const q = sample(["BAE", "EAD", "AED"]);
     const ans = { BAE: 75, EAD: 15, AED: 150 }[q];
     if (q === "BAE") body += angleMark(A, dirOf(A, B), dirOf(A, E), 24, "?");

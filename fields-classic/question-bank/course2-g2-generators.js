@@ -29,11 +29,33 @@ const rect = (x, y, w, h, { fill = "none", color = INK, width = 2 } = {}) =>
   `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="${fill}" stroke="${color}" stroke-width="${width}"/>`;
 const circle = (c, r, { fill = "none", color = INK, width = 2 } = {}) => `<circle cx="${f1(c.x)}" cy="${f1(c.y)}" r="${f1(r)}" fill="${fill}" stroke="${color}" stroke-width="${width}"/>`;
 const dot = (p, r = 3.2, color = INK) => `<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${r}" fill="${color}"/>`;
+// 각 숫자 반지름: 이등분선 위에서 글자 상자가 두 변·호에 닿지 않는 가장 가까운 자리(좁은 각은 바깥으로 밀림, 스킬 gfield-angle-marks)
+function angleLabelRadius(r, mid, span, label, size) {
+  const hw = String(label).length * 0.6 * size / 2 + 2, hh = size * 0.62, half = span / 2;
+  const ext = (deg) => hw * Math.abs(Math.sin(deg * R)) + hh * Math.abs(Math.cos(deg * R));
+  const arcGap = (rho) => Math.hypot(Math.max(Math.abs(rho * Math.cos(mid * R)) - hw, 0), Math.max(Math.abs(rho * Math.sin(mid * R)) - hh, 0));   // 꼭짓점에서 글자 상자까지의 거리
+  for (let rho = r + 14; rho < r + 90; rho += 1) {
+    const s = rho * Math.sin(Math.min(half, 90) * R);
+    if (s - ext(mid - half) >= 4.5 && s - ext(mid + half) >= 4.5 && arcGap(rho) >= r + 5) return rho;
+  }
+  return r + 14;
+}
+// 생성기가 각 숫자 상자를 모아 서로·변과 겹치는 그림을 거를 때 쓴다(labelLog를 배열로 두면 angleMark가 상자를 적어 둔다)
+let labelLog = null;
+const labelsClash = (boxes, segs) => {
+  const hit = (b, x, y) => Math.abs(x - b.x) <= b.w / 2 + 1.5 && Math.abs(y - b.y) <= b.h / 2 + 1.5;
+  for (let i = 0; i < boxes.length; i += 1) {
+    for (let j = i + 1; j < boxes.length; j += 1) if (Math.abs(boxes[i].x - boxes[j].x) < (boxes[i].w + boxes[j].w) / 2 + 3 && Math.abs(boxes[i].y - boxes[j].y) < (boxes[i].h + boxes[j].h) / 2 + 3) return true;
+    for (const [a, b] of segs) { const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y)); for (let k = 0; k <= n; k += 1) if (hit(boxes[i], a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n)) return true; }
+  }
+  return false;
+};
 function angleMark(v, a1, a2, r, label, { color = MARK, size = 14 } = {}) {
   let span = a2 - a1;
   while (span <= 0) span += 360;
   if (span > 180) { a1 = a2; span = 360 - span; }   // 표시는 늘 작은 쪽 각
-  const p1 = at(v, r, a1), p2 = at(v, r, a1 + span), m = at(v, r + 15, a1 + span / 2);
+  const p1 = at(v, r, a1), p2 = at(v, r, a1 + span), m = at(v, angleLabelRadius(r, a1 + span / 2, span, label, size), a1 + span / 2);
+  if (label && labelLog) labelLog.push({ x: m.x, y: m.y, w: String(label).length * 0.6 * size, h: size * 1.2 });
   return `<path d="M ${f1(p1.x)} ${f1(p1.y)} A ${r} ${r} 0 ${span > 180 ? 1 : 0} 0 ${f1(p2.x)} ${f1(p2.y)}" fill="none" stroke="${color}" stroke-width="1.8"/>`
     + (label ? text(m.x, m.y, label, { size, color }) : "");
 }
@@ -612,9 +634,12 @@ function c2ButterflyAngle({ difficulty = 2 }) {
       const kL = 120 / Math.max(Math.sin(a * R), Math.sin(b * R)), kR = 120 / Math.max(Math.sin(c * R), Math.sin(d * R));
       const pL1 = at(O, kL * Math.sin(b * R), 180 - t / 2), pL2 = at(O, kL * Math.sin(a * R), 180 + t / 2);
       const pR1 = at(O, kR * Math.sin(d * R), t / 2), pR2 = at(O, kR * Math.sin(c * R), -t / 2);
+      labelLog = [];
       let body = poly([O, pL1, pL2], { fill: SOFT }) + poly([O, pR1, pR2], { fill: YELLOW });
       body += angleMark(pL1, dirOf(pL1, O), dirOf(pL1, pL2), 20, `${a}°`, { color: INK }) + angleMark(pL2, dirOf(pL2, pL1), dirOf(pL2, O), 20, `${b}°`, { color: INK });
       body += angleMark(pR1, dirOf(pR1, pR2), dirOf(pR1, O), 20, `${c}°`, { color: INK }) + angleMark(pR2, dirOf(pR2, O), dirOf(pR2, pR1), 20, "?");
+      const boxes = labelLog; labelLog = null;
+      if (labelsClash(boxes, [[O, pL1], [pL1, pL2], [pL2, O], [O, pR1], [pR1, pR2], [pR2, O]])) continue;   // 숫자가 서로·변과 겹치는 모양은 버린다
       const xs = [pL1, pL2, pR1, pR2].map((p) => p.x), ys = [pL1, pL2, pR1, pR2].map((p) => p.y);
       const sh = P(20 - Math.min(...xs), 30 - Math.min(...ys));
       const html = svg(Math.max(...xs) - Math.min(...xs) + 60, Math.max(...ys) - Math.min(...ys) + 70, `<g transform="translate(${f1(sh.x)} ${f1(sh.y)})">${body}</g>`, "나비 모양");
@@ -635,7 +660,7 @@ function c2ButterflyAngle({ difficulty = 2 }) {
   const Pt = P(Ox, Math.min(160, Math.max(90, Oy)));
   let body = poly([A, B, C, Pt], { fill: SOFT, width: 2.2 });
   body += angleMark(B, dirOf(B, A), dirOf(B, C), 26, `${x}°`, { color: INK }) + angleMark(A, dirOf(A, Pt), dirOf(A, B), 30, `${y}°`, { color: INK }) + angleMark(C, dirOf(C, B), dirOf(C, Pt), 30, `${z}°`, { color: INK });
-  body += angleMark(Pt, dirOf(Pt, C), dirOf(Pt, A), 18, "?") + text(Pt.x, Pt.y + 16, "O", { size: 13 });
+  body += angleMark(Pt, dirOf(Pt, C), dirOf(Pt, A), 18, "?") + text(Pt.x, Pt.y - 14, "O", { size: 13 });
   return problem({
     prompt: `화살촉 모양의 사각형에서 표시한 세 각이 ${x}°, ${y}°, ${z}°입니다. 안쪽으로 들어간 꼭짓점 O의 ?(위쪽으로 벌어진 각)은 몇 도인가요?`,
     subtype: "butterfly", html: svg(300, 215, body, "화살촉 모양"), answer: `${O}°`,

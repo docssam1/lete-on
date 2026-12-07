@@ -29,11 +29,22 @@ const rect = (x, y, w, h, { fill = "none", color = INK, width = 2 } = {}) =>
   `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="${fill}" stroke="${color}" stroke-width="${width}"/>`;
 const circle = (c, r, { fill = "none", color = INK, width = 2 } = {}) => `<circle cx="${f1(c.x)}" cy="${f1(c.y)}" r="${f1(r)}" fill="${fill}" stroke="${color}" stroke-width="${width}"/>`;
 const dot = (p, r = 3.2, color = INK) => `<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${r}" fill="${color}"/>`;
+// 각 숫자 반지름: 이등분선 위에서 글자 상자가 두 변·호에 닿지 않는 가장 가까운 자리(좁은 각은 바깥으로 밀림, 스킬 gfield-angle-marks)
+function angleLabelRadius(r, mid, span, label, size) {
+  const hw = String(label).length * 0.6 * size / 2 + 2, hh = size * 0.62, half = span / 2;
+  const ext = (deg) => hw * Math.abs(Math.sin(deg * R)) + hh * Math.abs(Math.cos(deg * R));
+  const arcGap = (rho) => Math.hypot(Math.max(Math.abs(rho * Math.cos(mid * R)) - hw, 0), Math.max(Math.abs(rho * Math.sin(mid * R)) - hh, 0));   // 꼭짓점에서 글자 상자까지의 거리
+  for (let rho = r + 14; rho < r + 90; rho += 1) {
+    const s = rho * Math.sin(Math.min(half, 90) * R);
+    if (s - ext(mid - half) >= 4.5 && s - ext(mid + half) >= 4.5 && arcGap(rho) >= r + 5) return rho;
+  }
+  return r + 14;
+}
 function angleMark(v, a1, a2, r, label, { color = MARK, size = 14, keep = false } = {}) {
   let span = a2 - a1;
   while (span <= 0) span += 360;
   if (span > 180 && !keep) { a1 = a2; span = 360 - span; }   // 보통은 작은 쪽 각, keep이면 a1 → a2 그대로(시계 방향 회전량 등)
-  const p1 = at(v, r, a1), p2 = at(v, r, a1 + span), m = at(v, r + 15, a1 + span / 2);
+  const p1 = at(v, r, a1), p2 = at(v, r, a1 + span), m = at(v, angleLabelRadius(r, a1 + span / 2, span, label, size), a1 + span / 2);
   return `<path d="M ${f1(p1.x)} ${f1(p1.y)} A ${r} ${r} 0 ${span > 180 ? 1 : 0} 0 ${f1(p2.x)} ${f1(p2.y)}" fill="none" stroke="${color}" stroke-width="1.8"/>`
     + (label ? text(m.x, m.y, label, { size, color }) : "");
 }

@@ -27,22 +27,55 @@ const line = (a, b, { color = INK, width = 2, dash = "" } = {}) =>
 const poly = (points, { fill = "none", color = INK, width = 2 } = {}) =>
   `<polygon points="${points.map((p) => `${f1(p.x)},${f1(p.y)}`).join(" ")}" fill="${fill}" stroke="${color}" stroke-width="${width}" stroke-linejoin="round"/>`;
 const dot = (p, r = 3.2, color = INK) => `<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${r}" fill="${color}"/>`;
+// 각 숫자 반지름: 이등분선 위에서 글자 상자가 두 변·호에 닿지 않는 가장 가까운 자리(좁은 각은 바깥으로 밀림, 스킬 gfield-angle-marks)
+function angleLabelRadius(r, mid, span, label, size) {
+  const hw = String(label).length * 0.6 * size / 2 + 2, hh = size * 0.62, half = span / 2;
+  const ext = (deg) => hw * Math.abs(Math.sin(deg * R)) + hh * Math.abs(Math.cos(deg * R));
+  const arcGap = (rho) => Math.hypot(Math.max(Math.abs(rho * Math.cos(mid * R)) - hw, 0), Math.max(Math.abs(rho * Math.sin(mid * R)) - hh, 0));   // 꼭짓점에서 글자 상자까지의 거리
+  for (let rho = r + 14; rho < r + 90; rho += 1) {
+    const s = rho * Math.sin(Math.min(half, 90) * R);
+    if (s - ext(mid - half) >= 4.5 && s - ext(mid + half) >= 4.5 && arcGap(rho) >= r + 5) return rho;
+  }
+  return r + 14;
+}
 function angleMark(v, a1, a2, r, label, { color = MARK, size = 14 } = {}) {
   let span = a2 - a1;
   while (span <= 0) span += 360;
   if (span > 180) { a1 = a2; span = 360 - span; }
-  const p1 = at(v, r, a1), p2 = at(v, r, a1 + span), m = at(v, r + 15, a1 + span / 2);
+  const p1 = at(v, r, a1), p2 = at(v, r, a1 + span), m = at(v, angleLabelRadius(r, a1 + span / 2, span, label, size), a1 + span / 2);
   return `<path d="M ${f1(p1.x)} ${f1(p1.y)} A ${r} ${r} 0 0 0 ${f1(p2.x)} ${f1(p2.y)}" fill="none" stroke="${color}" stroke-width="1.8"/>`
     + (label ? text(m.x, m.y, label, { size, color }) : "");
 }
 const tick = (a, b, n = 1) => { const m = mid(a, b), d = dirOf(a, b) + 90; return Array.from({ length: n }, (_, k) => { const c = at(m, (k - (n - 1) / 2) * 5, dirOf(a, b)); return line(at(c, 6, d), at(c, -6, d), { width: 1.8 }); }).join(""); };
 // 길이(「12cm」「?」)는 바깥 곡선 점선 + 끊은 자리에 글자(length-dim.js, 스킬 gfield-textbook-design 4-3), 비·이름은 변 옆 글자 그대로.
 // offset 쪽(변 진행 방향 왼쪽이 +)으로 휜다 — dimArc의 bend는 오른쪽이 +라 부호를 바꾼다
+// 세로에 가까운 변은 가로로 쓴 글자가 변에 닿지 않게 글자 반 폭만큼은 띄운다(clearBend)
+const clearBend = (a, b, value, bend, size = 13) => {
+  const len = Math.hypot(b.x - a.x, b.y - a.y) || 1, w = String(value).length * 0.62 * size, h = size * 1.3;
+  const need = Math.abs(b.y - a.y) / len * w / 2 + Math.abs(b.x - a.x) / len * h / 2 + 4;
+  return Math.sign(bend || 1) * Math.max(Math.abs(bend), need);
+};
 const lenLabel = (a, b, value, { offset = 14, color = INK, size = 13 } = {}) => {
-  if (isLength(value)) return dimArc(a.x, a.y, b.x, b.y, -offset * 0.9, value, { size, labelColor: color === INK ? null : color });
-  const m = mid(a, b), p = at(m, offset, dirOf(a, b) + 90); return text(p.x, p.y, value, { size, color });
+  if (isLength(value)) return dimArc(a.x, a.y, b.x, b.y, clearBend(a, b, value, -offset * 0.9, size), value, { size, labelColor: color === INK ? null : color });
+  // 글자 상자(폭·높이)가 변에 닿지 않게 상자를 변 법선에 비춘 길이만큼 띄운다
+  const m = mid(a, b), d = dirOf(a, b), w = [...String(value)].reduce((t, ch) => t + (/[ㄱ-힣①-⑳]/.test(ch) ? 1 : /\s/.test(ch) ? 0.3 : 0.6) * size, 0), h = size * 1.3;
+  const need = Math.abs(Math.sin(d * R)) * w / 2 + Math.abs(Math.cos(d * R)) * h / 2 + 4;
+  const p = at(m, Math.sign(offset || 1) * Math.max(Math.abs(offset), need), d + 90); return text(p.x, p.y, value, { size, color });
 };
 const name = (p, t, dx = 0, dy = 0) => text(p.x + dx, p.y + dy, t, { size: 14, weight: 700 });
+// 변 위의 점 이름: 도형 가운데 c에서 먼 쪽 법선으로, 글자 상자가 변에 닿지 않게 띄운다(extra는 길이 호를 피할 여유)
+const nameOut = (p, t, edgeDeg, c, extra = 0) => {
+  const d1 = edgeDeg + 90, p1 = at(p, 1, d1), p2 = at(p, 1, d1 + 180);
+  const d = Math.hypot(p1.x - c.x, p1.y - c.y) > Math.hypot(p2.x - c.x, p2.y - c.y) ? d1 : d1 + 180;
+  const dist = Math.abs(Math.cos(d * R)) * 8 + Math.abs(Math.sin(d * R)) * 9.5 + 4 + extra, q = at(p, dist, d);
+  return text(q.x, q.y, t, { size: 14, weight: 700 });
+};
+// 꼭짓점 이름: 가운데 from에서 바깥쪽으로 글자 상자 크기만큼 띄운다
+const nameRad = (p, t, from, extra = 0) => { const d = dirOf(from, p), q = at(p, Math.abs(Math.cos(d * R)) * 8 + Math.abs(Math.sin(d * R)) * 9.5 + 4 + extra, d); return text(q.x, q.y, t, { size: 14, weight: 700 }); };
+// 변과 나란한 표시(작은 화살촉) — 글자 ∥ 대신 선 위에 그린다
+const parMark = (p, deg) => { const tip = at(p, 4, deg), w1 = at(at(p, -3, deg), 6, deg + 90), w2 = at(at(p, -3, deg), 6, deg - 90); return `<path d="M ${f1(w1.x)} ${f1(w1.y)} L ${f1(tip.x)} ${f1(tip.y)} L ${f1(w2.x)} ${f1(w2.y)}" fill="none" stroke="${GREEN}" stroke-width="2"/>`; };
+// 길이 호의 글자 상자가 변에 닿지 않게 호를 바깥으로 충분히 띄운다
+const dimOutC = (a, b, c, value, { off = 14, ...o } = {}) => dimOut(a, b, c, value, { off: Math.abs(clearBend(a, b, value, off, 14)), ...o });
 
 // ════ 1단원 정다각별과 나비각 · 삼각형의 합동 · 식을 이용한 각 ════
 // 1. 합동인 삼각형 — 대응하는 변·각 찾기, 합동 조건
@@ -148,8 +181,18 @@ function c2EqualAreaShift({ difficulty = 2 }) {
   const O = lerp(A, C, p / (p + q));
   let body = poly([A, B, C, D], { fill: "#fff" }) + line(A, C) + line(B, D);
   body += poly([A, O, D], { fill: SOFT }) + poly([B, O, C], { fill: SOFT }) + poly([A, B, O], { fill: YELLOW }) + poly([D, O, C], { fill: kind === "trapezoid" ? "rgba(180,85,63,.18)" : "rgba(255,241,191,.5)" });
-  body += name(A, "ㄱ", -10, -10) + name(D, "ㄹ", 10, -10) + name(B, "ㄴ", -10, 10) + name(C, "ㄷ", 10, 10) + name(O, "O", 14, 0);
-  body += text(mid(A, D).x, A.y + 18, `${aod}`, { size: 12 }) + text(mid(B, C).x, B.y - 16, `${boc}`, { size: 12 });
+  // 점 O는 오른쪽 모서리(O에서 ㄷ·ㄹ으로 가는 두 선 사이)의 이등분선 위에 두 선에 닿지 않게 놓는다
+  const aR = dirOf(O, C), spanR = ((dirOf(O, D) - aR) % 360 + 360) % 360, rO = angleLabelRadius(0, aR + spanR / 2, spanR, "O", 14), pO = at(O, rO, aR + spanR / 2);
+  body += name(A, "ㄱ", -10, -10) + name(D, "ㄹ", 10, -10) + name(B, "ㄴ", -10, 10) + name(C, "ㄷ", 10, 10) + text(pO.x, pO.y, "O", { size: 14, weight: 700 });
+  // 넓이 숫자(문제에 주어진 것만): 삼각형 안 한가운데에 글자 상자가 들어가면 안에, 안 들어가면 바깥에 쓰고 짧은 선으로 그 삼각형을 가리킨다
+  const areaLabel = (tri, value, out) => {
+    const cen = P((tri[0].x + tri[1].x + tri[2].x) / 3, (tri[0].y + tri[1].y + tri[2].y) / 3), hw = String(value).length * 0.6 * 12 / 2 + 2, hh = 12 * 0.62 + 1;
+    const fits = tri.every((a, i) => { const b = tri[(i + 1) % 3], c = tri[(i + 2) % 3], len = Math.hypot(b.x - a.x, b.y - a.y), nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
+      const sg = Math.sign((c.x - a.x) * nx + (c.y - a.y) * ny), dist = ((cen.x - a.x) * nx + (cen.y - a.y) * ny) * sg; return dist >= hw * Math.abs(nx) + hh * Math.abs(ny) + 3; });
+    if (fits) return text(cen.x, cen.y, `${value}`, { size: 12 });
+    return text(out.x, out.y, `${value}`, { size: 12 }) + line(P(out.x, out.y + out.dy * 9), P(out.x, out.y + out.dy * 24), { color: "#9aa39e", width: 1.2 });
+  };
+  if (kind !== "trapezoid") body += areaLabel([A, O, D], aod, { x: mid(A, D).x, y: A.y - 15, dy: 1 }) + areaLabel([B, O, C], boc, { x: mid(B, C).x, y: B.y + 15, dy: -1 });
   const html = svg(C.x + 50, 200, body, "대각선을 그은 사다리꼴");
   if (kind === "trapezoid") return problem({
     prompt: `사다리꼴 ㄱㄴㄷㄹ(변 ㄱㄹ과 변 ㄴㄷ이 평행)의 두 대각선이 점 O에서 만납니다. 삼각형 ㄱㄴO의 넓이가 ${abo}㎠일 때, 삼각형 ㄹOㄷ의 넓이는 몇 ㎠인가요?`,
@@ -175,13 +218,13 @@ function c2AreaRatioBase({ difficulty = 2 }) {
   body += lenLabel(B, D, `${m}`, { offset: -26, color: MARK }) + lenLabel(D, C, `${n}`, { offset: -26, color: MARK });
   if (kind === "one") return problem({
     prompt: `삼각형 ㄱㄴㄷ의 넓이는 ${S}㎠이고, 점 ㄹ은 변 ㄴㄷ을 ${m} : ${n}으로 나눕니다. 색칠한 삼각형 ㄱㄴㄹ의 넓이는 몇 ㎠인가요?`,
-    subtype: "area-ratio", html: svg(330, 210, body, "밑변을 나눈 삼각형"), answer: `${(S * m) / (m + n)}㎠`,
+    subtype: "area-ratio", html: svg(330, 226, body, "밑변을 나눈 삼각형"), answer: `${(S * m) / (m + n)}㎠`,
     solution: `두 삼각형 ㄱㄴㄹ, ㄱㄹㄷ은 꼭짓점 ㄱ이 같아 높이가 같으므로 넓이의 비는 밑변의 비 ${m} : ${n}입니다. 전체 ${S}㎠를 ${m + n}칸으로 나누면 한 칸은 ${S / (m + n)}㎠, 색칠한 부분은 ${m}칸 = ${(S * m) / (m + n)}㎠입니다.`,
     family: "area-ratio-one", meta: { m, n }
   });
   if (kind === "reverse") return problem({
     prompt: `점 ㄹ은 변 ㄴㄷ을 ${m} : ${n}으로 나눕니다. 색칠한 삼각형 ㄱㄴㄹ의 넓이가 ${m * unit}㎠일 때, 삼각형 ㄱㄴㄷ 전체의 넓이는 몇 ㎠인가요?`,
-    subtype: "area-ratio", html: svg(330, 210, body, "밑변을 나눈 삼각형"), answer: `${(m + n) * unit}㎠`,
+    subtype: "area-ratio", html: svg(330, 226, body, "밑변을 나눈 삼각형"), answer: `${(m + n) * unit}㎠`,
     solution: `높이가 같으므로 넓이의 비가 ${m} : ${n}입니다. ${m}칸이 ${m * unit}㎠이니 한 칸은 ${unit}㎠, 전체 ${m + n}칸은 ${(m + n) * unit}㎠입니다.`,
     family: "area-ratio-reverse", meta: { m, n }
   });
@@ -193,7 +236,7 @@ function c2AreaRatioBase({ difficulty = 2 }) {
   const abd = (total * m) / (m + n);
   return problem({
     prompt: `삼각형 ㄱㄴㄷ의 넓이는 ${total}㎠입니다. 점 ㄹ은 변 ㄴㄷ을 ${m} : ${n}으로 나누고, 점 ㅁ은 선분 ㄱㄹ의 가운데 점입니다. 색칠한 삼각형 ㅁㄴㄹ의 넓이는 몇 ㎠인가요?`,
-    subtype: "area-ratio", html: svg(330, 210, body, "두 번 나눈 삼각형"), answer: `${abd / 2}㎠`,
+    subtype: "area-ratio", html: svg(330, 226, body, "두 번 나눈 삼각형"), answer: `${abd / 2}㎠`,
     solution: `먼저 삼각형 ㄱㄴㄹ은 높이가 같은 삼각형 ㄱㄹㄷ과 넓이의 비가 ${m} : ${n}이므로 ${total} ÷ ${m + n} × ${m} = ${abd}㎠입니다. 삼각형 ㅁㄴㄹ과 ㄱㄴㅁ은 꼭짓점 ㄴ이 같고 밑변 ㄱㅁ = ㅁㄹ이라 넓이가 같으므로 색칠한 부분은 ${abd} ÷ 2 = ${abd / 2}㎠입니다.`,
     family: "area-ratio-two", meta: { m, n }
   });
@@ -315,15 +358,15 @@ function c2HeightInverseRatio({ difficulty = 2 }) {
     if (b1 === b2 || (b1 * h1) % b2) continue;
     const h2 = (b1 * h1) / b2;
     if (h2 < 3 || h2 > 24) continue;
-    const A = P(120, 30), B = P(30, 190), C = P(300, 190);
+    const A = P(165, 30), B = P(30, 190), C = P(300, 190);
     const foot = P(A.x, 190), t = ((A.x - B.x) * (C.x - B.x) + (A.y - B.y) * (C.y - B.y)) / ((C.x - B.x) ** 2 + (C.y - B.y) ** 2);
     const toAC = (() => { const u = ((B.x - A.x) * (C.x - A.x) + (B.y - A.y) * (C.y - A.y)) / ((C.x - A.x) ** 2 + (C.y - A.y) ** 2); return lerp(A, C, u); })();
     void t;
     let body = poly([A, B, C], { fill: "#fff" }) + line(A, foot, { color: GREEN, dash: "5 4" }) + line(B, toAC, { color: MARK, dash: "5 4" })
       + name(A, "ㄱ", 0, -14) + name(B, "ㄴ", -12, 8) + name(C, "ㄷ", 12, 8);
     if (kind === "height") {
-      body += lenLabel(B, C, `${b1}cm`, { offset: -18 }) + dimArc(A.x, A.y, foot.x, foot.y, -14, `${h1}cm`)
-        + lenLabel(A, C, `${b2}cm`, { offset: 16 }) + dimArc(B.x, B.y, toAC.x, toAC.y, -12, "?", { labelColor: MARK });
+      body += lenLabel(B, C, `${b1}cm`, { offset: -18 }) + dimArc(A.x, A.y, foot.x, foot.y, clearBend(A, foot, `${h1}cm`, -14), `${h1}cm`)
+        + lenLabel(A, C, `${b2}cm`, { offset: 16 }) + dimArc(B.x, B.y, toAC.x, toAC.y, clearBend(B, toAC, "?", 12), "?", { labelColor: MARK });
       return problem({
         prompt: `삼각형 ㄱㄴㄷ에서 변 ㄴㄷ이 ${b1}cm이고 그 높이가 ${h1}cm입니다. 변 ㄱㄷ이 ${b2}cm일 때, 변 ㄱㄷ을 밑변으로 하는 높이는 몇 cm인가요?`,
         subtype: "height-inverse", html: svg(330, 220, body, "한 삼각형의 두 밑변과 높이"), answer: `${h2}cm`,
@@ -353,10 +396,11 @@ function c2PyramidHourglass({ difficulty = 2 }) {
   const L1 = a * unit, L2 = b * unit;
   if (kind === "pyramid") {
     const A = P(170, 25), B = P(40, 200), C = P(310, 200), t = a / (a + b), D = lerp(A, B, t), E = lerp(A, C, t);
+    const G = P((A.x + B.x + C.x) / 3, (A.y + B.y + C.y) / 3), dAB = dirOf(A, B), dAC = dirOf(A, C);
     const body = poly([A, B, C], { fill: "#fff" }) + line(D, E, { width: 2.2 }) + poly([A, D, E], { fill: YELLOW })
-      + name(A, "ㄱ", 0, -14) + name(B, "ㄴ", -12, 8) + name(C, "ㄷ", 12, 8) + name(D, "ㄹ", -14, 0) + name(E, "ㅁ", 14, 0)
-      + dimOut(A, D, C, `${L1}cm`, { off: 16 }) + dimOut(D, B, C, `${L2}cm`, { off: 16 }) + dimArc(D.x, D.y, E.x, E.y, 12, `${small}cm`) + dimArc(B.x, B.y, C.x, C.y, 16, "?", { labelColor: MARK })
-      + text(mid(D, E).x + 40, mid(D, E).y - 2, "∥", { size: 13, color: GREEN }) + text(mid(B, C).x + 40, 200 - 2, "∥", { size: 13, color: GREEN });
+      + name(A, "ㄱ", 0, -14) + name(B, "ㄴ", -12, 8) + name(C, "ㄷ", 12, 8) + nameOut(D, "ㄹ", dAB, G, 9) + nameOut(E, "ㅁ", dAC, G, 9)
+      + dimOutC(A, D, C, `${L1}cm`, { off: 16 }) + dimOutC(D, B, C, `${L2}cm`, { off: 16 }) + dimArc(D.x, D.y, E.x, E.y, clearBend(D, E, `${small}cm`, 12), `${small}cm`) + dimArc(B.x, B.y, C.x, C.y, 16, "?", { labelColor: MARK })
+      + parMark(P(mid(D, E).x + (E.x - D.x) * 0.36, D.y), 0) + parMark(P(mid(B, C).x + (C.x - B.x) * 0.36, 200), 0);
     return problem({
       prompt: `선분 ㄹㅁ과 변 ㄴㄷ은 평행합니다. 선분 ㄱㄹ이 ${L1}cm, 선분 ㄹㄴ이 ${L2}cm, 선분 ㄹㅁ이 ${small}cm일 때, 변 ㄴㄷ은 몇 cm인가요?`,
       subtype: "pyramid", html: svg(340, 230, body, "피라미드 닮음"), answer: `${big}cm`,
@@ -369,9 +413,9 @@ function c2PyramidHourglass({ difficulty = 2 }) {
   const k = b / a, D = P(O.x + (O.x - A.x) * k, O.y + (O.y - A.y) * k), C = P(O.x + (O.x - B.x) * k, O.y + (O.y - B.y) * k);
   const side = (p, q, value, out, color = INK) => { const m = mid(p, q), d = dirOf(p, q) + 90, c = at(m, 16, d), w = at(m, -16, d); const pick = Math.hypot(c.x - out.x, c.y - out.y) > Math.hypot(w.x - out.x, w.y - out.y) ? c : w; return text(pick.x, pick.y, value, { size: 13, color }); };
   const body = poly([A, B, O], { fill: YELLOW }) + line(A, D) + line(B, C) + line(A, B, { width: 2.2 }) + line(C, D, { width: 2.2 })
-    + name(A, "ㄱ", -14, -4) + name(B, "ㄴ", 14, -4) + name(O, "ㅇ", 18, 0) + name(C, "ㄷ", -14, 6) + name(D, "ㄹ", 14, 6)
-    + dimOut(A, O, B, `${L1}cm`, { off: 15 }) + dimOut(O, D, C, `${L2}cm`, { off: 15 }) + dimArc(A.x, A.y, B.x, B.y, -12, `${small}cm`) + dimArc(C.x, C.y, D.x, D.y, 14, "?", { labelColor: MARK })
-    + text(mid(A, B).x + 34, A.y + 1, "∥", { size: 12, color: GREEN }) + text(mid(C, D).x + 34, C.y + 1, "∥", { size: 12, color: GREEN });
+    + nameRad(A, "ㄱ", O, 3) + nameRad(B, "ㄴ", O, 3) + nameRad(O, "ㅇ", P(O.x - 20, O.y), 6) + nameRad(C, "ㄷ", O, 3) + nameRad(D, "ㄹ", O, 3)
+    + dimOutC(A, O, B, `${L1}cm`, { off: 15 }) + dimOutC(O, D, B, `${L2}cm`, { off: 15 }) + dimArc(A.x, A.y, B.x, B.y, clearBend(A, B, `${small}cm`, -12), `${small}cm`) + dimArc(C.x, C.y, D.x, D.y, clearBend(C, D, "?", 14), "?", { labelColor: MARK })
+    + parMark(P(mid(A, B).x + (B.x - A.x) * 0.36, A.y), 0) + parMark(P(mid(C, D).x + (D.x - C.x) * 0.36, C.y), 0);
   return problem({
     prompt: `선분 ㄱㄴ과 선분 ㄷㄹ은 평행하고, 선분 ㄱㄹ과 선분 ㄴㄷ이 점 ㅇ에서 만납니다. 선분 ㄱㅇ이 ${L1}cm, 선분 ㅇㄹ이 ${L2}cm, 선분 ㄱㄴ이 ${small}cm일 때, 선분 ㄷㄹ은 몇 cm인가요?`,
     subtype: "hourglass", html: svg(Math.max(340, D.x + 34), C.y + 32, body, "모래시계 닮음"), answer: `${big}cm`,
