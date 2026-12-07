@@ -217,7 +217,7 @@ export function mountProof(host, proof, { deckNav = false, onStep = () => {}, on
     ledger.innerHTML = scenes.slice(0, cur + 1).map((x, i) => {
       const line = val(x.line, p), why = val(x.why, p);
       if (!line) return "";
-      return `<li class="${i === cur ? "is-now" : ""}"><span class="pf-line">${esc(line)}</span>${why ? `<span class="pf-why"><b>까닭</b>${esc(why)}</span>` : ""}</li>`;
+      return `<li class="${i === cur ? "is-now" : ""}"><span class="pf-line">${esc(line)}</span>${why ? `<span class="pf-why"><b>이유</b>${esc(why)}</span>` : ""}</li>`;
     }).join("");
     const now = ledger.querySelector(".is-now");
     if (now) now.scrollIntoView({ block: "nearest" });

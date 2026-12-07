@@ -1,5 +1,5 @@
 import { unitParts, partProblems, lessonsByUnit, STUDY_GAMES, STUDY_BOARDS } from "./study-map.js?v=20261207d";
-import { course2ConceptSlides } from "./course2-deck.js?v=20261207m";
+import { course2ConceptSlides } from "./course2-deck.js?v=20261207r";
 import { jo } from "./concept-board-kit.js?v=20261124f";
 
 // 차시 덱의 장과 독쌤 말 — study.js(화면)와 tools/export-study-voice.mjs(음성 목록)가 같이 쓴다.
@@ -238,7 +238,7 @@ export function slideLine(slide, { book, unitIndex, part = 1, hasConcept = true 
   if (slide.pack === "summary") return voiceLine("concept", "오늘 배운 것을 정리했어요. 하나씩 소리 내어 읽어 봐요.");
   if (slide.pack === "example") return voiceLine("concept", "예제를 한 단계씩 풀어 봐요. 빈칸에 답을 쓰고 확인을 눌러요.");
   if (slide.kind === "check") return voiceLine("check", "개념 확인 문제예요. 세 문제를 풀고 답 확인을 눌러 봐요.");
-  if (slide.kind === "concept" && slide.native?.mount === "mountDeckProof") return voiceLine("concept", `${slide.lesson.title}? 그림으로 한 장면씩 따져 봐요. 오른쪽에 까닭이 쌓여요.`);
+  if (slide.kind === "concept" && slide.native?.mount === "mountDeckProof") return voiceLine("concept", `${slide.lesson.title}? 그림으로 한 장면씩 따져 봐요. 오른쪽에 이유가 쌓여요.`);
   if (slide.kind === "game" && slide.native?.mount === "mountDeckLab") return voiceLine("game", slide.native.tool === "geo"
     ? `${slide.title}이에요. 접을 쪽을 눌러 직접 접고 펼쳐 봐요. 다 하면 다음을 눌러요.`
     : `${slide.title}이에요. 점수는 없어요. 직접 움직여 보고 다음을 눌러요.`);
