@@ -22,7 +22,7 @@ const C3_PROOF_TAG = "20261129q";   // proof.js BOOKS c3 꼬리표와 같게
 const STUDY_BOOKS = new Set(["g1", "g2", "g3", "g4", "g5", "a1", "a2", "a3", "a4", "a5"]);   // source-data.js COURSE2_CURRICULUM에 본책이 있는 권
 const COURSE4 = [["g1", "G1", "삼각형의 성질과 닮음"], ["g2", "G2", "경우의 수와 확률"], ["g3", "G3", "무리수와 삼각비"], ["g4", "G4", "원과 비례"],
   ["a1", "A1", "일차함수와 연립방정식"], ["a2", "A2", "부등식과 방정식의 활용"], ["a3", "A3", "인수분해와 포물선"], ["a4", "A4", "이차방정식과 이차함수"]].map(([id, name, title]) => ({ id, name, title }));   // 4과정(원장 2026-12-06)
-const STUDY4_BOOKS = new Set(["g1", "g2", "g3", "g4"]);   // source-data.js COURSE4_CURRICULUM에 본책(N20·N21)이 있는 권
+const STUDY4_BOOKS = new Set(["g1", "a1", "g2", "g3", "g4"]);   // source-data.js COURSE4_CURRICULUM에 본책(N20·N21)이 있는 권
 const testsOf = (course) => (course === 4 ? {} : course === 3 ? COURSE3_TESTS : COURSE2_TESTS);   // 4과정은 권별 테스트가 아직 없다
 const studyOf = (course) => (course === 4 ? STUDY4_BOOKS : course === 3 ? STUDY3_BOOKS : STUDY_BOOKS);
 const STUDY3_BOOKS = new Set(["g1", "g2", "g3", "g4", "a1", "a2", "a3", "a4"]);   // source-data.js COURSE3_CURRICULUM에 본책(N20)이 있는 권(원장 2026-11-29 「3과정도 만들어」)
@@ -40,7 +40,7 @@ async function testTitle(id, course = 2) {
 const labHref = (tool) => `./${String(tool).startsWith("c3-") ? "c3" : "c2"}-lab.html?tool=${encodeURIComponent(tool)}`;
 let packBooks = null;
 async function labsGather(bookId) {
-  try { packBooks ??= (await import("./course2-concepts/packs.js?v=20261207c")).PACK_BOOKS; } catch { return ""; }
+  try { packBooks ??= (await import("./course2-concepts/packs.js?v=20261207d")).PACK_BOOKS; } catch { return ""; }
   const packs = packBooks?.[bookId] || {};
   const units = new Map();   // 단원 번호 → [주소, 이름, 꾸러미 제목]
   const seen = new Set();
@@ -60,7 +60,7 @@ async function labsGather(bookId) {
 // 개념 모아 보기(대수 권, 원장 2026-11-30 「진행」): 꾸러미 「해 보기」의 판서·연습 게임을 단원별로 모은다 — 체험 모아 보기와 같은 꾸러미에서 읽는다.
 // ["board", "book-NN/열쇠"] → board.html(판서 하나만) · ["drill", 열쇠, 이름] → drill.html(이 권의 연습 게임, &back=과정)
 async function conceptsGather(bookId, course) {
-  try { packBooks ??= (await import("./course2-concepts/packs.js?v=20261207c")).PACK_BOOKS; } catch { return ""; }
+  try { packBooks ??= (await import("./course2-concepts/packs.js?v=20261207d")).PACK_BOOKS; } catch { return ""; }
   const packs = packBooks?.[bookId] || {};
   const units = new Map();
   const seen = new Set();
