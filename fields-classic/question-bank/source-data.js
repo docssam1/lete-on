@@ -20,6 +20,7 @@ import { COURSE3_G3_TYPE_ROWS, COURSE3_G3_GUIDES } from "./course3-g3-generators
 import { COURSE3_G4_TYPE_ROWS, COURSE3_G4_GUIDES } from "./course3-g4-generators.js?v=20261129i";
 import { COURSE4_G1_TYPE_ROWS, COURSE4_G1_GUIDES } from "./course4-g1-generators.js?v=20261206h";
 import { COURSE4_G2_TYPE_ROWS, COURSE4_G2_GUIDES } from "./course4-g2-generators.js?v=20261206i";
+import { COURSE4_G3_TYPE_ROWS, COURSE4_G3_GUIDES } from "./course4-g3-generators.js?v=20261207b";
 import { COURSE3_A1_TYPE_ROWS, COURSE3_A1_GUIDES } from "./course3-a1-generators.js?v=20261129k";
 import { COURSE3_A2_TYPE_ROWS, COURSE3_A2_GUIDES } from "./course3-a2-generators.js?v=20261129i";
 import { COURSE3_A3_TYPE_ROWS, COURSE3_A3_GUIDES } from "./course3-a3-generators.js?v=20261129m";
@@ -1222,6 +1223,7 @@ TYPES.push(...COURSE3_A2_TYPE_ROWS.map(([id, domain, middle, label, generator]) 
 TYPES.push(...COURSE3_A3_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 A3 · 문제 번호별 대조" })));
 TYPES.push(...COURSE3_A4_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 A4 · 문제 번호별 대조" })));
 TYPES.push(...COURSE4_G1_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 G1 · 문제 번호별 대조" })));
+TYPES.push(...COURSE4_G3_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 G3 · 문제 번호별 대조" })));
 TYPES.push(...COURSE4_G2_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 G2 · 문제 번호별 대조" })));
 
 const byId = Object.fromEntries(TYPES.map((item) => [item.id, item]));
@@ -2129,6 +2131,7 @@ const TEXTBOOK_CONCEPT_GUIDES = Object.freeze({
   ...COURSE3_A4_GUIDES,
   ...COURSE4_G1_GUIDES,
   ...COURSE4_G2_GUIDES,
+  ...COURSE4_G3_GUIDES,
   ...COURSE2_G5_GUIDES,
   ...COURSE2_A1_GUIDES,
   ...COURSE2_A2_GUIDES,
@@ -5480,11 +5483,55 @@ const C4_G2_UNITS = [
     ["practice", 1, [15, 16, 17, 20, 21], "c4-prob-complement"], ["practice", 1, n4(22, 31), "c4-expectation"]
   ])
 ];
+const C4_G3_UNITS = [
+  c2Unit("무리수와 인수분해", [12, 6, 10], [6, 6, 8], 6, 26, [
+    ["activity", 1, n4(1, 5), "c4-double-root"], ["activity", 1, n4(6, 10), "c4-rationalize"], ["activity", 1, [11, 12], "c4-product-formula"],
+    ["activity", 2, n4(1, 6), "c4-product-formula"],
+    ["activity", 3, n4(1, 10), "c4-quad-solve"],
+    ["check", 1, n4(1, 3), "c4-double-root"], ["check", 1, n4(4, 6), "c4-rationalize"],
+    ["check", 2, n4(1, 6), "c4-product-formula"],
+    ["check", 3, n4(1, 8), "c4-quad-solve"],
+    ["advanced", 1, [1, 2], "c4-product-formula"], ["advanced", 1, [3], "c4-double-root"], ["advanced", 1, [4], "c4-rationalize"], ["advanced", 1, [5, 6], "c4-quad-solve"],
+    ["practice", 1, n4(1, 3), "c4-double-root"], ["practice", 1, n4(4, 6), "c4-rationalize"], ["practice", 1, n4(7, 12), "c4-product-formula"], ["practice", 1, n4(13, 26), "c4-quad-solve"]
+  ]),
+  c2Unit("삼각비", [6, 5, 9], [5, 5, 6], 6, 27, [
+    ["activity", 1, n4(1, 3), "c4-trig-ratio"], ["activity", 1, n4(4, 6), "c4-trig-special"],
+    ["activity", 2, n4(1, 5), "c4-trig-identity"],
+    ["activity", 3, n4(1, 6), "c4-trig-height"], ["activity", 3, n4(7, 9), "c4-triangle-area-sin"],
+    ["check", 1, [1, 2], "c4-trig-ratio"], ["check", 1, n4(3, 5), "c4-trig-special"],
+    ["check", 2, n4(1, 5), "c4-trig-identity"],
+    ["check", 3, n4(1, 4), "c4-trig-height"], ["check", 3, [5, 6], "c4-triangle-area-sin"],
+    ["advanced", 1, [1, 2], "c4-trig-identity"], ["advanced", 1, [3, 4], "c4-trig-height"], ["advanced", 1, [5, 6], "c4-triangle-area-sin"],
+    ["practice", 1, n4(1, 3), "c4-trig-special"], ["practice", 1, n4(4, 9), "c4-trig-identity"], ["practice", 1, n4(10, 15), "c4-trig-height"], ["practice", 1, n4(16, 18), "c4-triangle-area-sin"], ["practice", 1, n4(19, 21), "c4-trig-ratio"], ["practice", 1, n4(22, 27), "c4-trig-height"]
+  ]),
+  c2Unit("사인법칙과 코사인법칙", [5, 4, 5], [3, 6, 5], 5, 28, [
+    ["activity", 1, n4(1, 5), "c4-sine-law"],
+    ["activity", 2, n4(1, 4), "c4-cosine-law"],
+    ["activity", 3, n4(1, 5), "c4-heron"],
+    ["check", 1, n4(1, 3), "c4-sine-law"],
+    ["check", 2, n4(1, 6), "c4-cosine-law"],
+    ["check", 3, n4(1, 5), "c4-heron"],
+    ["advanced", 1, [1], "c4-sine-law"], ["advanced", 1, [2, 3], "c4-cosine-law"], ["advanced", 1, [4, 5], "c4-heron"],
+    ["practice", 1, n4(1, 7), "c4-sine-law"], ["practice", 1, n4(8, 20), "c4-cosine-law"], ["practice", 1, n4(21, 24), "c4-heron"], ["practice", 1, n4(25, 28), "c4-cosine-law"]
+  ]),
+  c2Unit("파푸스의 정리와 입체도형", [6, 2, 3], [4, 4, 4], 6, 18, [
+    ["activity", 1, n4(1, 3), "c4-median"], ["activity", 1, n4(4, 6), "c4-stewart"],
+    ["activity", 2, [1, 2], "c4-shortest-path"],
+    ["activity", 3, n4(1, 3), "c4-solid-diagonal"],
+    ["check", 1, [1, 2], "c4-median"], ["check", 1, [3, 4], "c4-stewart"],
+    ["check", 2, n4(1, 4), "c4-shortest-path"],
+    ["check", 3, n4(1, 4), "c4-solid-diagonal"],
+    ["advanced", 1, [1, 2], "c4-median"], ["advanced", 1, [3, 4], "c4-shortest-path"], ["advanced", 1, [5, 6], "c4-solid-diagonal"],
+    ["practice", 1, n4(1, 3), "c4-median"], ["practice", 1, n4(4, 6), "c4-stewart"], ["practice", 1, n4(7, 9), "c4-solid-diagonal"], ["practice", 1, n4(10, 15), "c4-shortest-path"], ["practice", 1, n4(16, 18), "c4-solid-diagonal"]
+  ])
+];
 export const COURSE4_CURRICULUM = [
   { id: "course-04-g1", course: 4, label: "G1", title: "삼각형의 성질과 닮음", units: C4_G1_UNITS,
     source: { textbook: "4과정 G1 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=4&book=g1", goldenBellIncluded: false } },
   { id: "course-04-g2", course: 4, label: "G2", title: "경우의 수와 확률", units: C4_G2_UNITS,
-    source: { textbook: "4과정 G2 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=4&book=g2", goldenBellIncluded: false } }
+    source: { textbook: "4과정 G2 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=4&book=g2", goldenBellIncluded: false } },
+  { id: "course-04-g3", course: 4, label: "G3", title: "무리수와 삼각비", units: C4_G3_UNITS,
+    source: { textbook: "4과정 G3 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=4&book=g3", goldenBellIncluded: false } }
 ];
 export const bookById = (id) => CURRICULUM.find((book) => book.id === id) || COURSE2_CURRICULUM.find((book) => book.id === id) || COURSE3_CURRICULUM.find((book) => book.id === id) || COURSE4_CURRICULUM.find((book) => book.id === id) || null;
 // 진도표·「계획대로 가는지」가 잇는 권 차례 — 1과정 10권 뒤에 2과정을 기하·대수 번갈아 G1 → A1 → G2 → … → A5
