@@ -47,6 +47,25 @@
     return node;
   }
   function escRE(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  /* 풀이 한 단계에서 「문제 위에 손으로 적을 것」을 고른다: 판서 자료의 식 줄 → 문장 속 식 → 문장 끝의 결과 값 */
+  const UNIT = '(?:\\s?(?:cm|mm|km|m|°|개|원|명|번|배|장|쪽|살|점|가지|시간|분|일))?';
+  const TERM = '[\\d㉠-㉿□(][\\d,.°㉠-㉿□()]*' + UNIT;
+  const EXPR = new RegExp('(?:' + TERM + '\\s*(?:[+−×÷=<>]|-(?=\\s*[\\d(㉠-㉿□])|…)\\s*)+' + TERM, 'gu');
+  const TAIL = new RegExp('([\\d㉠-㉿□][\\d,.\\s°]*' + UNIT + ')\\s*(?:입니다|이다|이 됩니다|가 됩니다|이에요|예요)?[.]?$', 'u');
+  function workLines(t) {
+    const parts = String(t).split('\n');
+    if (parts.length > 1) return parts.slice(1).map(x => x.trim()).filter(Boolean);
+    const text = parts[0].replace(/\s+/gu, ' ').trim();
+    const runs = text.match(EXPR);
+    if (runs) return runs.slice(0, 3).map(x => x.replace(/[,.]$/u, '').trim());
+    const tail = text.match(TAIL);
+    if (tail) return ['→ ' + tail[1].trim().replace(/[,.]$/u, '')];
+    /* 식도 결과 값도 없으면 수가 들어 있는 마지막 마디를 메모처럼 적는다(맺는 서술어는 뺀다) */
+    const clause = text.split(/므로\s|(?<=[고서면]),\s|(?<=[다요])\.\s/u).filter(x => /\d/u.test(x)).pop();
+    if (!clause) return [];
+    const memo = clause.replace(/[.]$/u, '').replace(/\s*\S*니다$/u, '').trim();
+    return memo ? [memo.length > 34 ? '…' + memo.slice(-33).replace(/^\S*\s/u, '') : memo] : [];
+  }
 
   const Board = {
     _host: null, _state: null, _resize: null,
@@ -124,20 +143,38 @@
         }
       });
       const putText = (parent, text, animate, step) => putTokens(parent, notation ? notation.tokenize(text) : [{ type: 'text', value: text }], animate, step);
-      const write = (cls, text, animate) => {
-        const line = html('div', 'ad-line ' + cls, u.svg);
-        putText(line, text, animate, 38);
-        return line;
-      };
-      /* 오른쪽은 지금까지의 풀이 전체를 손글씨로 차곡차곡 보여 주고, 설명 문장은 왼쪽 문제 위에 잠깐 나타났다 사라진다(원장 지시 2026-12-07) */
-      const eqOf = st => { const lines = st.t.split('\n'); return lines.length > 1 ? lines.slice(1).join(' ') : st.t; };
-      const history = (limit, animateLast) => s.steps.slice(0, limit).forEach((st, k) => { const body = eqOf(st); if (body) write('ad-hand ad-eq' + (animateLast && k === limit - 1 ? '' : ' is-old'), body, animateLast && k === limit - 1); });
-      if (isAnswer) {
-        history(s.steps.length, false);
-        write('ad-hand ad-answer-line', s.answer ? answerText : '풀이를 마쳤어요.', true);
-      } else {
-        history(index + 1, true);
-        if (fresh) this._callout(index + 1, cur.t.split('\n')[0]);
+      /* 레벨업 학습 도우미 방식(원장 2026-12-07): 손글씨는 문제 위(아래 여백)에 적어 가고, 오른쪽에는 번호 붙은 설명이 차곡차곡 쌓인다 */
+      const upto = isAnswer ? s.steps.length : index + 1;
+      s.steps.slice(0, upto).forEach((st, k) => {
+        const item = html('div', 'ad-item' + (!isAnswer && k === index ? ' is-now' : ''), u.svg);
+        html('b', 'ad-item-no', item, `${k + 1}.`);
+        putText(html('p', '', item), st.t.split('\n').join(' · '), false, 0);
+      });
+      if (isAnswer) putText(html('div', 'ad-item-answer', u.svg), s.answer ? answerText : '풀이를 마쳤어요.', false, 0);
+      const scroller = document.querySelector('.question-scroll');
+      let current = null;
+      if (scroller) {
+        const work = html('div', 'ad-work ad-hand'); work.setAttribute('aria-hidden', 'true');
+        const promptEl = document.getElementById('questionPrompt'); promptEl.after(work);
+        s.steps.slice(0, upto).forEach((st, k) => {
+          const lines = workLines(st.t); if (!lines.length) return;
+          const now = !isAnswer && k === index;
+          const block = html('div', 'ad-work-block' + (now ? ' is-now' : ''), work);
+          html('i', 'ad-work-no', block, String(k + 1));
+          const body = html('div', 'ad-work-body', block);
+          lines.forEach(line => putText(html('div', 'ad-work-line', body), line, now, 34));
+          if (now) current = block;
+        });
+        if (isAnswer && s.answer) {
+          const block = html('div', 'ad-work-block is-answer is-now', work);
+          putText(html('span', 'ad-work-circle', block), answerText, true, 60);
+          current = block;
+        }
+        if (current) {
+          const box = scroller.getBoundingClientRect(), r = current.getBoundingClientRect();
+          if (r.bottom > box.bottom) scroller.scrollTop += r.bottom - box.bottom + 8;
+          if (!isAnswer && current === work.firstElementChild) this._arrow(scroller, current);
+        }
       }
       u.svg.setAttribute('aria-label', isAnswer ? answerText : cur.t.replace(/\n/g, ' '));
       u.caption.textContent = isAnswer ? '마지막 단계 · 정답' : `풀이 ${index + 1}단계`;
@@ -145,21 +182,22 @@
       u.prev.disabled = index <= 0;
       u.next.textContent = isAnswer ? '처음부터 다시 ↻' : (index === s.steps.length - 1 ? '정답 확인 →' : '다음 단계 →');
       u.shell.classList.toggle('is-answer', isAnswer);
-      u.paper.scrollTop = u.paper.scrollHeight;   // 새로 쓴 줄이 늘 보이게
+      u.paper.scrollTop = u.paper.scrollHeight;   // 새로 쓴 설명이 늘 보이게
     },
-    /* 이번 단계의 설명을 문제 칸 위에 말풍선으로 띄웠다가 서서히 지운다 */
-    _callout(no, text) {
-      const card = document.querySelector('.question-card'); if (!card) return;
-      card.querySelectorAll('.ad-callout').forEach(n => n.remove());
-      const plain = String(text || '').replace(/\s+/g, ' ').trim(); if (!plain) return;
-      const box = html('div', 'ad-callout', card); box.setAttribute('aria-hidden', 'true');
-      html('b', 'ad-callout-no', box, String(no));
-      const sp = html('span', 'ad-callout-text', box);
-      const shown = plain.length > 110 ? plain.slice(0, 108) + '…' : plain;
-      const notation = window.HSE_MATH_NOTATION;
-      sp.textContent = shown;
-      if (notation && notation.tokenize) { sp.textContent = ''; const put = (parent, tokens) => tokens.forEach(t => { if (t.type === 'text') parent.append(document.createTextNode(t.value)); else if (t.type === 'fraction') { const f = html('span', 'math-fraction', parent); put(html('span', '', f), t.numerator); put(html('span', '', f), t.denominator); } else if (t.type === 'mixed') { const m = html('span', 'math-mixed-number', parent); html('span', '', m, String(t.whole)); put(m, [t.fraction]); } else { const u = html('span', 'math-unit', parent); u.append(document.createTextNode(t.base)); html('sup', '', u, t.power); } }); put(sp, notation.tokenize(shown)); }
-      box.style.setProperty('--hold', `${Math.min(7.5, 3.2 + shown.length * .06).toFixed(1)}s`);
+    /* 문제에서 밑줄 친 곳 → 방금 적은 손글씨로 가는 화살표(가까울 때만) */
+    _arrow(scroller, block) {
+      const marks = [...scroller.querySelectorAll('.ad-question-marks .ad-mark-underline, .ad-question-marks .ad-ul')];
+      if (!marks.length) return;
+      const base = scroller.getBoundingClientRect(), to = block.getBoundingClientRect();
+      const x1 = to.left - base.left + 40, y1 = to.top - base.top + scroller.scrollTop - 2;
+      let best = null;
+      marks.forEach(m => { const r = m.getBoundingClientRect(); if (!r.width) return; const x = r.left + r.width / 2 - base.left, y = r.bottom - base.top + scroller.scrollTop + 3; const d = y1 - y; if (d > 14 && d < 150 && (!best || d < best.d)) best = { x, y, d }; });
+      if (!best) return;
+      const svg = el('svg', { class: 'ad-question-marks ad-arrow-layer', 'aria-hidden': 'true', width: scroller.scrollWidth, height: scroller.scrollHeight }, scroller);
+      const mx = (best.x + x1) / 2 - 22, my = (best.y + y1) / 2;
+      el('path', { class: 'ad-arrow', pathLength: 1, d: `M${best.x} ${best.y} Q${mx} ${my} ${x1} ${y1}` }, svg);
+      const ang = Math.atan2(y1 - my, x1 - mx), head = k => `${x1 - 9 * Math.cos(ang + k)} ${y1 - 9 * Math.sin(ang + k)}`;
+      el('path', { class: 'ad-arrow-head', d: `M${head(.5)} L${x1} ${y1} L${head(-.5)}` }, svg);
     },
     _drawHint() {
       const s = this._state, u = s.ui;
@@ -221,7 +259,7 @@
 
   function clearPromptMarks() {
     const prompt = document.getElementById('questionPrompt');
-    document.querySelectorAll('.ad-callout').forEach(n => n.remove());
+    document.querySelectorAll('.ad-work, .ad-arrow-layer').forEach(n => n.remove());
     if (prompt) { prompt.querySelectorAll('.ad-question-marks').forEach(n => n.remove()); if (root.FigureMarks) root.FigureMarks.clearLayer(prompt); }
     const noteStep = document.getElementById('promptNoteStep'); if (noteStep) { noteStep.textContent = ''; noteStep.parentElement.hidden = true; }
   }

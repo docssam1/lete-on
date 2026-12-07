@@ -14,6 +14,8 @@
 .question-prompt svg text{font-family:Pretendard,"Malgun Gothic",Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0}
 .question-prompt svg text:not(.chart-question){font-weight:400!important}
 .question-prompt svg{filter:grayscale(1)}
+/* 원문 그림은 흑백, 그 위에 얹는 판서(각 표시·밑줄)는 색을 살린다 */
+.question-prompt svg:has(.ad-layer), .question-prompt svg.ad-question-marks{filter:none}
 /* 판서(손글씨) 속 분수 */
 .ad-board-ink .math-fraction{font-size:.92em;margin:0 .1em;vertical-align:middle}
 .ad-board-ink .math-fraction>span:first-child{border-bottom-width:2px}
