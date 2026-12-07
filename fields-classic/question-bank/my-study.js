@@ -126,7 +126,7 @@ function render() {
   document.title = `내 학습 상황 · ${book.label}`;
   $("backLink").href = link("start.html", { book: book.id });
   const me = loggedIn();
-  if (me?.type === "admin") $("backLink").href = `./teacher.html?${new URLSearchParams({ book: book.id })}`;
+  if (me?.type === "admin") $("backLink").href = `../admin.html?${new URLSearchParams({ tab: "study", book: book.id })}`;
   $("note").textContent = me?.type === "admin" ? `선생님 보기 · ${student} 학생의 서버 기록이에요.` : synced ? "로그인한 기록이에요. 다른 기기에서 공부한 것도 함께 보여요." : "이 기기에 저장된 기록이에요. 로그인하면 다른 기기에서도 이어서 보여요.";
 }
 

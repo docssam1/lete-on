@@ -34,7 +34,7 @@ if (me) {
   document.getElementById("homeClass").hidden = !canTeach();
   // 문제은행(시험지 짜기·인쇄): 관리자 · 「문제은행」 권한을 받은 승인번호(원장 2026-11-27, 그 아이에게 열린 권만 보인다)
   document.getElementById("homeBank").hidden = !(me.type === "admin" || (me.permissions || []).includes(BANK_PERMISSION));
-  login.href = me.type === "admin" ? "./teacher.html" : "./login.html";
+  login.href = me.type === "admin" ? "../admin.html" : "./login.html";
   document.getElementById("homeSignup").hidden = true;
 }
 // 이어서 하기(원장 2026-11-10 「대문이 학생 문이 되어야지」): 이 기기에 남은 차시 기록 가운데 가장 최근 것 → 누르면 바로 그 차시 덱.

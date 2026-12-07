@@ -352,7 +352,7 @@ $("planLink").href = link("plan.html", { book: view.bookId });
 {
   const me = loggedIn();
   $("loginLink").textContent = !me ? "로그인" : me.type === "admin" ? "선생님 보기" : "로그인됨";
-  $("loginLink").href = !me ? "./login.html" : me.type === "admin" ? "./teacher.html" : "./login.html";
+  $("loginLink").href = !me ? "./login.html" : me.type === "admin" ? "../admin.html" : "./login.html";
 }
 // 둘러보기·체험 띠. 세션을 서버에 다시 물어 회원 상태(열린 권·남은 날)가 바뀌었으면 다시 그린다
 function paintBanner() {

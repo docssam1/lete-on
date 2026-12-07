@@ -89,18 +89,31 @@ function fill(data) {
     students = [...new Set([...(data.students || []).map((entry) => entry.name), ...byStudent.keys()])];
     render();
 }
+// 관리자 화면은 ../admin.html 하나(원장 2026-12-07 「필즈 더 클래식 관련 어드민만 쓰자」). 이 화면은 그 안의 「GM 회원」「접속 · 학습 상황」 탭에 실려서만 쓴다(&embed=1).
+// 따로 열면 ../admin.html의 같은 탭으로 보낸다(모의고사 회원 탭은 admin.html 「회원 · 회차 승인」으로 합쳤다).
+const embed = params.get("embed") === "1";
+if (!embed) {
+  const tab = params.get("tab");
+  const to = new URLSearchParams({ tab: tab === "mock" ? "members" : tab === "study" || params.get("book") ? "study" : "gm" });
+  if (params.get("book")) to.set("book", params.get("book"));
+  location.replace(`../admin.html?${to}`);
+  await new Promise(() => {});
+}
+{ const head = document.querySelector(".ms-header"); if (head) head.style.display = "none"; }
+document.body.classList.add("is-embed");
 const me = await checkSession();
 // 관리자 로그인이 아니면 아무것도 보이지 않는다(원장 2026-11-11 「보안 설정도 하자」 — 예전의 「이 기기 기록 데모」는 뺐다).
 // 로그인 여부는 서버가 확인한 세션(checkSession)으로 본다.
 if (!me || me.type !== "admin") {
   $("who").innerHTML = "";
   document.querySelector(".ms-tools")?.remove();
-  $("status").innerHTML = `관리자만 볼 수 있는 화면이에요. <a href="./login.html?next=teacher.html">관리자로 로그인 ›</a>`;
+  $("status").innerHTML = `관리자만 볼 수 있는 화면이에요. <a href="./login.html?next=${encodeURIComponent(`teacher.html?tab=${params.get("tab") === "study" ? "study" : "gm"}&embed=1`)}">GM 관리 로그인 ›</a> (관리자 아이디와 승인번호를 한 번 더 넣어요)`;
 } else {
   $("who").innerHTML = `<span>${esc(me.name)}</span><button type="button" id="logoutBtn">로그아웃</button>`;
-  $("logoutBtn").addEventListener("click", async () => { await logout(); location.assign("./teacher.html"); });
+  $("logoutBtn")?.addEventListener("click", async () => { await logout(); location.reload(); });
   // 탭: 고른 탭은 주소(?tab=)에 남긴다 — 새로고침해도 그 탭
   const TABS = ["gm", "mock", "study"];
+  $("tabs").style.display = "none";   // 탭은 ../admin.html이 고른다
   const showTab = (tab) => {
     for (const key of TABS) {
       const on = key === tab;
