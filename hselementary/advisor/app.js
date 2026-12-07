@@ -211,6 +211,7 @@
   async function startLesson() {
     if (!currentQuestion || !selectedType) return;
     const expectedAnswer = normalized(currentQuestion.answer), savedSteps = canonicalSteps(currentQuestion.solution), thisRequest = ++requestId;
+    if (book === "silryeok") { paintSteps([], expectedAnswer, "실력은 답만 보여 드려요."); return; }   // 원장 지시(2026-12-07): 실력은 풀이 없이 답만
     const boardSpec = window.AdvisorBoards?.build(selectedType.id, currentQuestion, $("questionPrompt"));
     if (boardSpec) { renderNote(boardSpec); paintSteps(boardSpec.steps, expectedAnswer, "그림 위에 판서로 풀이해요.", boardSpec); return; }
     $("startLesson").disabled = true; $("startLesson").textContent = "판서 준비 중…";

@@ -1,4 +1,4 @@
-/* 일품 4-1 단원 2 판서 자료 (시험 5문항: 33·36·49·86·125).
+/* 일품 4-1 단원 2 판서 자료 (확인학습 5문항: 33·36·49·86·125 + 각도 계산 예제 10개).
    문제은행의 원문·비슷한 문항이 같은 그림 틀을 쓰므로, 그림의 각 호·글자를 읽어 수치만 바꿔 같은 판서를 만든다.
    단계 = { say: 쓰는 문장, eq: 식, ops: 그림 위 표시, hl: 지문에서 형광펜 칠할 말, note: 쓰는 성질 } */
 (function (root) {
@@ -97,15 +97,225 @@
     };
   };
 
+
+  /* ===== 예제 판서 (일품 4-1 단원 2, 각도 계산 예제 10개) =====
+     그림의 꼭짓점은 선분·다각형 좌표에서 읽고, 수치는 그림 글자·정답에서 읽어 유사문항에도 같은 판서가 나온다. */
+  const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const span = (c, p, q) => { const a = FM.ang(c, p), b = FM.ang(c, q); return ((b - a + 360) % 360) <= 180 ? [a, b] : [b, a]; };
+  const W = (c, p, q, r, col, lab, lr, x) => { const [a0, a1] = span(c, p, q); return Object.assign({ k: 'w', c, a0, a1, r, col, fill: .1 }, lab ? { lab, lr: lr || r + 16 } : {}, x || {}); };
+  const nums = (d) => (d.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+  const arcAt = (fig, p) => fig.arcs.filter(a => near(a.c, p) < 2);
+  /* 한 점(O)에서 뻗은 반직선: 끝점 가까이 있는 글자(ㄱ, ㄴ …)로 이름을 붙인다 */
+  function rayMap(svg, fig) {
+    let O = null; const pts = {};
+    svg.querySelectorAll('path').forEach(p => {
+      if (p.hasAttribute('data-angle')) return;
+      const n = nums(p.getAttribute('d') || ''); if (n.length !== 4) return;
+      O = O || [n[0], n[1]];
+      const e = [n[2], n[3]];
+      fig.texts.forEach(t => { if (/^[ㄱ-ㅎ]$/.test(t.s) && t.s !== 'ㅇ' && near([t.x, t.y - 4], e) < 24 && (!pts[t.s] || near([t.x, t.y], e) < near(pts[t.s].t, e))) pts[t.s] = { p: e, t: [t.x, t.y] }; });
+    });
+    const out = {}; Object.keys(pts).forEach(k => { out[k] = pts[k].p; });
+    return { O, P: out };
+  }
+  const aVal = (fig, a) => fig.val(a);
+
+  /* 예제 1-4 평각을 같은 크기로 나눈 각 */
+  S['2:ex1-4'] = ({ fig, ans, prompt }) => {
+    const { O, P } = rayMap(prompt.querySelector('svg'), fig);
+    const m = prompt.textContent.match(/각 ([ㄱ-ㅎ])ㅇ([ㄱ-ㅎ])의 크기/u); if (!O || !m) return null;
+    const L = Object.keys(P).length - 1;                       // 반직선이 L+1개 → L칸
+    const u = 180 / L, k = Math.round(ans / u), A = P[m[1]], Bp = P[m[2]];
+    const label = `각 ${m[1]}ㅇ${m[2]}`;
+    return {
+      given: ['평각 180°', `${L}등분`], ask: `${label}의 크기`,
+      steps: [
+        st('평각은 180°이고, 이것을 크기가 같은 각으로 나눴어요.', `한 칸 = 180° ÷ ${L} = ${u}°`, [{ k: 'w', c: O, a0: 0, a1: 180, r: 56, col: B, fill: .1, lab: '180°', lr: 66, la: 100 }], [`${L}`], '평각 = 180°'),
+        st(`${label}은 몇 칸인지 세어요.`, `${k}칸`, [W(O, A, Bp, 48, G)], [], ''),
+        st('칸 수만큼 곱해요.', `${u}° × ${k} = ${ans}°`, [W(O, A, Bp, 48, R, `${ans}°`, 30, { la: 90 })], [], '')
+      ],
+      answerStep: { ops: [], hl: [] }
+    };
+  };
+
+  /* 예제 3-1 직각을 나눈 각 */
+  S['2:ex3-1'] = ({ fig, ans }) => {
+    const tk = fig.texts.find(t => t.s === '㉠'), tn = fig.texts.find(t => /^\d+°$/.test(t.s));
+    if (!tk || !tn || fig.arcs.length < 2) return null;
+    const c0 = fig.arcs[0].c, dir = FM.ang(c0, [tk.x, tk.y]);
+    const gap = x => { const d = Math.abs(((x.start + x.span / 2) - dir + 540) % 360 - 180); return d; };
+    const K = fig.arcs.slice().sort((x, y) => gap(x) - gap(y))[0], A = fig.arcs.find(x => x !== K);
+    K.label = '㉠'; A.label = tn.s; const a = parseInt(tn.s, 10);
+    return {
+      given: [A.label, '직각'], ask: '㉠의 각도',
+      steps: [
+        st('가로선과 세로선이 직각을 이뤄요.', '직각 = 90°', [{ k: 'w', c: K.c, a0: K.start, a1: A.end, r: 50, col: B, fill: .1, lab: '90°', la: 62, lr: 66 }], [], '직각은 90°'),
+        st(`90° 안에 ${a}°와 ㉠이 들어 있어요.`, `${a}° + ㉠ = 90°`, [{ k: 'by', of: A, col: G, dr: 2 }, { k: 'by', of: K, col: R, dr: 2 }], ['㉠'], ''),
+        st('㉠을 구해요.', `㉠ = 90° − ${a}° = ${ans}°`, [{ k: 'by', of: K, col: R, lab: `${ans}°`, lr: K.r + 26, dr: 2 }], ['㉠'], '')
+      ],
+      answerStep: { ops: [], hl: ['㉠'] }
+    };
+  };
+
+  /* 예제 3-2 직각을 나눈 각의 배수 관계 */
+  S['2:ex3-2'] = ({ fig, ans, prompt }) => {
+    const { O, P } = rayMap(prompt.querySelector('svg'), fig);
+    const mm = [...prompt.textContent.matchAll(/(\d+)배/g)].map(x => +x[1]); if (!O || mm.length < 2) return null;
+    const [m1, m2] = mm, a = 90 / (m1 - 1), b = 90 - a, c2 = b / m2;
+    return {
+      given: [`각 ㄱㅇㄷ = 각 ㄴㅇㄷ의 ${m1}배`, `각 ㄷㅇㅁ = 각 ㄷㅇㄹ의 ${m2}배`, '직각'], ask: '각 ㄴㅇㄹ의 크기',
+      steps: [
+        st('각 ㄱㅇㄷ은 직각(각 ㄱㅇㄴ)과 각 ㄴㅇㄷ을 합한 각이에요.', '각 ㄱㅇㄷ = 90° + 각 ㄴㅇㄷ', [W(O, P['ㄱ'], P['ㄴ'], 34, B, '90°', 50), W(O, P['ㄴ'], P['ㄷ'], 46, G)], [`${m1}배`], ''),
+        st(`각 ㄱㅇㄷ이 각 ㄴㅇㄷ의 ${m1}배이니 각 ㄴㅇㄷ의 ${m1 - 1}배가 90°예요.`, `각 ㄴㅇㄷ = 90° ÷ ${m1 - 1} = ${a}°`, [W(O, P['ㄴ'], P['ㄷ'], 46, G, `${a}°`, 62, { size: 17 })], [`${m1}배`], ''),
+        st('직각에서 각 ㄴㅇㄷ을 빼면 각 ㄷㅇㅁ이에요.', `각 ㄷㅇㅁ = 90° − ${a}° = ${b}°`, [W(O, P['ㄷ'], P['ㅁ'], 30, B, `${b}°`, 44)], [], ''),
+        st(`각 ㄷㅇㅁ이 각 ㄷㅇㄹ의 ${m2}배예요.`, `각 ㄷㅇㄹ = ${b}° ÷ ${m2} = ${c2}°`, [W(O, P['ㄷ'], P['ㄹ'], 58, G, `${c2}°`, 76, { size: 17 })], [`${m2}배`], ''),
+        st('각 ㄴㅇㄷ과 각 ㄷㅇㄹ을 더해요.', `각 ㄴㅇㄹ = ${a}° + ${c2}° = ${ans}°`, [W(O, P['ㄴ'], P['ㄹ'], 40, R, `${ans}°`, 30, { la: 60 })], [], '')
+      ],
+      answerStep: { ops: [], hl: [] }
+    };
+  };
+
+  /* 예제 3-4 네 직선이 한 점에서 만날 때 */
+  S['2:ex3-4'] = ({ fig, ans }) => {
+    const tk = fig.texts.find(t => t.s === '가'); if (!tk || fig.arcs.length < 4) return null;
+    const bySize = fig.arcs.slice().sort((x, y) => y.r - x.r), big = bySize[0];
+    const rest = bySize.slice(1), flat = rest.slice().sort((x, y) => y.span - x.span)[0];
+    const two = rest.filter(x => x !== flat), dir = FM.ang(big.c, [tk.x, tk.y]);
+    const gap = x => Math.abs(((x.start + x.span / 2) - dir + 540) % 360 - 180);
+    const K = two.slice().sort((x, y) => gap(x) - gap(y))[0], low = two.find(x => x !== K);
+    const c = K.c, f = Math.round(flat.span), b = Math.round(big.span), l = Math.round(low.span), r40 = 180 - f;
+    flat.label = `${f}°`; big.label = `${b}°`; low.label = `${l}°`; K.label = '가';
+    return {
+      given: [flat.label, big.label, low.label], ask: '각 가의 크기',
+      steps: [
+        st('직선 위의 각은 180°예요. 오른쪽 끝 각을 구해요.', `180° − ${f}° = ${r40}°`, [{ k: 'by', of: flat, col: B, dr: 4 }, { k: 'w', c, a0: 0, a1: r40, r: 50, col: G, fill: .1, lab: `${r40}°`, lr: 64, la: r40 / 2 }], [], '직선(평각)은 180°'),
+        st(`${l}°와 마주 보는 각도 ${l}°예요.`, `맞꼭지각 = ${l}°`, [{ k: 'by', of: low, col: B }, { k: 'opp', of: low, col: G, lab: `${l}°`, lr: low.r + 62 }], [], '맞꼭지각은 크기가 같아요'),
+        st(`${b}°는 ${r40}°, ${l}°, 가를 합한 각이에요.`, `${r40}° + ${l}° + 가 = ${b}°`, [{ k: 'by', of: big, col: B, dr: 4 }, { k: 'by', of: K, col: R }], ['가'], ''),
+        st('가를 구해요.', `가 = ${b}° − ${r40}° − ${l}° = ${ans}°`, [{ k: 'opp', of: K, col: R, lab: `${ans}°`, lr: K.r + 40 }], ['가'], '')
+      ],
+      answerStep: { ops: [], hl: ['가'] }
+    };
+  };
+
+  /* 예제 4-1 삼각형 안의 각과 평각 */
+  S['2:ex4-1'] = ({ fig, ans, prompt }) => {
+    const [G0, Nn, Dd, Mm, Rr] = fig.poly(0);                  // ㄱ ㄴ ㄷ ㅁ ㄹ
+    const aM = arcAt(fig, Mm).find(x => /°/.test(x.label)), aD = arcAt(fig, Dd).find(x => /°/.test(x.label)), K = arcAt(fig, Rr)[0];
+    if (!aM || !aD || !K) return null;
+    const p = fig.val(aM), q = fig.val(aD), s = 180 - p, t = 180 - s - q;
+    return {
+      given: [aM.label, aD.label], ask: '각 ㄱㄹㅁ의 크기',
+      steps: [
+        st('각 ㄴㅁㄹ과 각 ㄹㅁㄷ을 합하면 직선(180°)이에요.', `각 ㄹㅁㄷ = 180° − ${p}° = ${s}°`, [{ k: 'by', of: aM, col: B }, W(Mm, Rr, Dd, 34, G, `${s}°`, 52)], [], '직선(평각)은 180°'),
+        st('삼각형 ㄹㅁㄷ의 세 각의 합은 180°예요.', `각 ㅁㄹㄷ = 180° − ${s}° − ${q}° = ${t}°`, [{ k: 'poly', pts: [Rr, Mm, Dd], col: G }, { k: 'by', of: aD, col: B }, W(Rr, Mm, Dd, 30, R, `${t}°`, 46)], [], '삼각형의 세 각의 합은 180°'),
+        st('점 ㄱ, ㄹ, ㄷ은 한 직선 위에 있어요.', `각 ㄱㄹㅁ = 180° − ${t}° = ${ans}°`, [{ k: 'by', of: K, col: R, lab: `${ans}°`, lr: K.r + 22, dr: 2 }], [], '직선(평각)은 180°')
+      ],
+      answerStep: { ops: [], hl: [] }
+    };
+  };
+
+  /* 예제 4-2 삼각형 안의 여러 각 */
+  S['2:ex4-2'] = ({ fig, ans }) => {
+    const [G0, Nn, Dd, , Mm, , Rr] = fig.poly(0);              // ㄱ ㄴ ㄷ ㄴ ㅁ ㄱ ㄹ
+    const aN = arcAt(fig, Nn)[0], aM = arcAt(fig, Mm)[0], aD = arcAt(fig, Dd)[0];
+    const aG = arcAt(fig, G0), aG1 = aG.find(x => /°/.test(x.label)), K = aG.find(x => x !== aG1);
+    if (!aN || !aM || !aD || !aG1 || !K) return null;
+    const x = fig.val(aN), m = fig.val(aM), d = fig.val(aD), g = fig.val(aG1);
+    const y = 180 - m - d, z = x + y, w = 180 - z - d;
+    return {
+      given: [aN.label, aM.label, aD.label, aG1.label], ask: '각 ㄴㄱㄹ의 크기',
+      steps: [
+        st('삼각형 ㄴㅁㄷ의 세 각의 합은 180°예요.', `각 ㅁㄴㄷ = 180° − ${m}° − ${d}° = ${y}°`, [{ k: 'poly', pts: [Nn, Mm, Dd], col: B }, { k: 'by', of: aM, col: B }, { k: 'by', of: aD, col: B }, W(Nn, Dd, Mm, 70, G, `${y}°`, 92)], [], '삼각형의 세 각의 합은 180°'),
+        st(`각 ㄱㄴㄷ은 ${x}°와 ${y}°를 합한 각이에요.`, `각 ㄱㄴㄷ = ${x}° + ${y}° = ${z}°`, [{ k: 'by', of: aN, col: B }, W(Nn, Dd, G0, 56, R, `${z}°`, 120, { la: 28 })], [], ''),
+        st('삼각형 ㄱㄴㄷ의 세 각의 합은 180°예요.', `각 ㄴㄱㄷ = 180° − ${z}° − ${d}° = ${w}°`, [{ k: 'poly', pts: [G0, Nn, Dd], col: G, fill: .06 }, W(G0, Nn, Dd, 56, G, `${w}°`, 64)], [], '삼각형의 세 각의 합은 180°'),
+        st(`${g}°를 빼면 각 ㄴㄱㄹ이에요.`, `각 ㄴㄱㄹ = ${w}° − ${g}° = ${ans}°`, [{ k: 'by', of: aG1, col: B }, { k: 'by', of: K, col: R, lab: `${ans}°`, lr: K.r + 18 }], [`${g}°`], '')
+      ],
+      answerStep: { ops: [], hl: [] }
+    };
+  };
+
+  /* 예제 4-3 큰 삼각형과 안쪽 삼각형의 밑각 */
+  S['2:ex4-3'] = ({ fig, ans }) => {
+    const [Bl, Ap, Br, , ap] = fig.poly(0);
+    const A1 = arcAt(fig, Ap)[0], A2 = arcAt(fig, ap)[0], K1 = fig.unk('㉠'), K2 = fig.unk('㉡');
+    if (!A1 || !A2 || !K1 || !K2) return null;
+    const numNear = p => { const t = fig.texts.filter(x => /^\d+°$/.test(x.s)).sort((x, y) => near([x.x, x.y], p) - near([y.x, y.y], p))[0]; return t && parseInt(t.s, 10); };
+    const a = numNear(Ap), b = numNear(ap), s1 = 180 - a, s2 = 180 - b;
+    A1.label = `${a}°`; A2.label = `${b}°`;
+    const mid = (Bl[0] + Br[0]) / 2;
+    return {
+      given: [`${a}°`, `${b}°`], ask: '㉠과 ㉡의 합',
+      steps: [
+        st(`큰 삼각형의 꼭짓각이 ${a}°이니 두 밑각의 합을 구해요.`, `${a}° + (두 밑각) = 180° → ${s1}°`, [{ k: 'poly', pts: [Bl, Ap, Br], col: B, fill: .05 }, { k: 'by', of: A1, col: B }, { k: 't', c: [mid, Bl[1] - 52], s: `${s1}°`, col: B, size: 22 }], [], '삼각형의 세 각의 합은 180°'),
+        st(`안쪽 삼각형의 꼭짓각이 ${b}°이니 두 밑각의 합을 구해요.`, `${b}° + (두 밑각) = 180° → ${s2}°`, [{ k: 'poly', pts: [Bl, ap, Br], col: G, fill: .05 }, { k: 'by', of: A2, col: G }, { k: 't', c: [mid, Bl[1] - 18], s: `${s2}°`, col: G, size: 22 }], [], '삼각형의 세 각의 합은 180°'),
+        st('㉠과 ㉡은 큰 삼각형 밑각에서 안쪽 삼각형 밑각을 뺀 각이에요.', `㉠ + ㉡ = ${s1}° − ${s2}° = ${ans}°`, [{ k: 'by', of: K1, col: R, dr: 2 }, { k: 'by', of: K2, col: R, dr: 2 }], ['㉠', '㉡'], '')
+      ],
+      answerStep: { ops: [], hl: ['㉠', '㉡'] }
+    };
+  };
+
+  /* 예제 4-4 각의 이등분선이 만든 삼각형의 꼭짓각 */
+  S['2:ex4-4'] = ({ fig, ans }) => {
+    const [Nn, G0, Dd, , Rr] = fig.poly(0);                    // ㄴ ㄱ ㄷ ㄴ ㄹ ㄷ
+    const apex = 2 * (180 - ans), h = (180 - apex) / 2, half = h / 2;
+    const Rr2 = fig.poly(0)[4], K = arcAt(fig, Rr2)[0]; if (!K) return null;
+    return {
+      given: [apex === 90 ? '직각' : `${apex}°`, '두 밑각을 이등분'], ask: '각 ㄴㄹㄷ의 크기',
+      steps: [
+        st(`삼각형 ㄱㄴㄷ의 세 각의 합은 180°예요. 두 밑각의 합을 구해요.`, `밑각의 합 = 180° − ${apex}° = ${2 * h}°`, [{ k: 'poly', pts: [Nn, G0, Dd], col: B, fill: .05 }, W(G0, Nn, Dd, 34, B, `${apex}°`, 40), W(Nn, Dd, G0, 40, B), W(Dd, Nn, G0, 40, B), { k: 't', c: [Nn[0] + 8, Nn[1] - 56], s: `합 ${2 * h}°`, col: B, size: 19 }], [], '삼각형의 세 각의 합은 180°'),
+        st('ㄴ, ㄷ에서 그은 선이 밑각을 이등분해요. 삼각형 ㄴㄹㄷ의 두 밑각은 그 절반이에요.', `${2 * h}° ÷ 2 = ${h}°`, [{ k: 'poly', pts: [Nn, Rr2, Dd], col: G, fill: .08 }, W(Nn, Dd, Rr2, 56, G), W(Dd, Nn, Rr2, 56, G), { k: 't', c: [Dd[0] - 8, Dd[1] - 56], s: `합 ${h}°`, col: G, size: 19 }], [], '이등분하면 크기가 반이에요'),
+        st('삼각형 ㄴㄹㄷ의 세 각의 합은 180°예요.', `각 ㄴㄹㄷ = 180° − ${h}° = ${ans}°`, [{ k: 'by', of: K, col: R, lab: `${ans}°`, lr: K.r + 20, dr: 2 }], [], '삼각형의 세 각의 합은 180°')
+      ],
+      answerStep: { ops: [], hl: [] }
+    };
+  };
+
+  /* 예제 8-1 겹친 삼각자의 바깥각 */
+  S['2:ex8-1'] = ({ fig, ans, prompt }) => {
+    const svg = prompt.querySelector('svg'), pg = [...svg.querySelectorAll('polygon')].map(p => nums(p.getAttribute('points')));
+    if (pg.length < 2) return null;
+    const A = [pg[0][0], pg[0][1]], Pp = [pg[1][0], pg[1][1]], Q = [pg[1][2], pg[1][3]], Rp = [pg[1][4], pg[1][5]];
+    const X = FM.isect(A, Q, Pp, Rp), K = fig.unk('㉠'); if (!K) return null;
+    const fort = fig.arcs.filter(a => /°/.test(a.label) && near(a.c, Pp) < 2)[0];
+    return {
+      given: ['삼각자 한 쌍', '30°', '45°'], ask: '㉠의 크기',
+      steps: [
+        st('겹쳐서 생긴 작은 삼각형을 봐요. 왼쪽 각은 45°예요.', '왼쪽 각 = 45°', [{ k: 'poly', pts: [Pp, Q, X], col: B, fill: .1 }, ...(fort ? [{ k: 'by', of: fort, col: B, dr: 3 }] : [])], ['45°'], '삼각자의 각은 정해져 있어요'),
+        st('아랫꼭짓점에서 큰 삼각자 60° 안에 30°가 들어 있어요.', '두 변 사이의 각 = 60° − 30° = 30°', [W(Q, X, Pp, 30, G)], [], ''),
+        st('작은 삼각형의 세 각의 합은 180°예요.', '나머지 안쪽 각 = 180° − 45° − 30° = 105°', [W(X, Q, Pp, 22, R)], [], '삼각형의 세 각의 합은 180°'),
+        st('㉠은 105°의 바깥각이에요. 직선은 180°예요.', `㉠ = 180° − 105° = ${ans}°`, [{ k: 'by', of: K, col: R, lab: `${ans}°`, lr: K.r + 24, dr: 2 }], ['㉠'], '직선(평각)은 180°')
+      ],
+      answerStep: { ops: [], hl: ['㉠'] }
+    };
+  };
+
+  /* 예제 8-2 삼각자를 돌린 각 */
+  S['2:ex8-2'] = ({ fig, ans, prompt }) => {
+    const svg = prompt.querySelector('svg'), pg = [...svg.querySelectorAll('polygon')].map(p => nums(p.getAttribute('points')));
+    if (pg.length < 2) return null;
+    const Gp = [pg[0][0], pg[0][1]], Nn = [pg[0][2], pg[0][3]], D = [pg[0][4], pg[0][5]], Rp = [pg[1][0], pg[1][1]];
+    const turn = +(prompt.textContent.match(/(\d+)°\s*돌렸/u) || [])[1]; if (!turn) return null;
+    const first = 180 - 90 - 30;
+    return {
+      given: ['꼭짓점 ㄷ 고정', `${turn}° 돌림`, '30°'], ask: '각 ㄴㄷㄹ의 크기',
+      steps: [
+        st('처음 삼각자의 세 각의 합은 180°예요.', `각 ㄴㄷㄱ = 180° − 90° − 30° = ${first}°`, [{ k: 'poly', pts: [Gp, Nn, D], col: B, fill: .06 }, W(D, Nn, Gp, 26, B, `${first}°`, 38, { size: 13, la: 160 })], ['30°'], '삼각형의 세 각의 합은 180°'),
+        st(`ㄷ을 중심으로 ㄱ이 ㄹ까지 ${turn}° 움직였어요.`, `각 ㄱㄷㄹ = ${turn}°`, [W(D, Gp, Rp, 36, G, `${turn}°`, 48, { size: 13, la: 98 })], [`${turn}°`], ''),
+        st('두 각을 더해요.', `각 ㄴㄷㄹ = ${first}° + ${turn}° = ${ans}°`, [W(D, Nn, Rp, 46, R, `${ans}°`, 60, { size: 14, la: 140 })], [], '')
+      ],
+      answerStep: { ops: [], hl: [] }
+    };
+  };
+
   root.AdvisorBoards = {
     build(typeId, question, prompt) {
-      const m = String(typeId || '').match(/^4-1i-u(\d+)-p\d+-practice-(\d+)$/);
-      if (!m) return null;
-      const fn = S[`${m[1]}:${m[2]}`]; if (!fn) return null;
+      const id = String(typeId || '');
+      const m = id.match(/^4-1i-u(\d+)-p\d+-practice-(\d+)$/), e = id.match(/^4-1i-u(\d+)-p\d+-example-(\d+-\d+)$/);
+      const fn = m ? S[`${m[1]}:${m[2]}`] : e ? S[`${e[1]}:ex${e[2]}`] : null; if (!fn) return null;
       const svg = prompt.querySelector('svg'); if (!svg) return null;
       try {
         const fig = FM.parse(svg), ans = parseInt(String(question.answer).replace(/[^\d]/g, ''), 10);
-        return fn({ fig, ans, question });
+        return fn({ fig, ans, question, prompt });
       } catch (e) { console.warn('advisor board spec:', typeId, e); return null; }
     }
   };
