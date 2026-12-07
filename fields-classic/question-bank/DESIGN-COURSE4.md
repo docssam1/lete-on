@@ -24,7 +24,7 @@
 
 - 교재 PDF는 드라이브 도구 `read_file_content`로 글을 읽을 수 있다(1~2MB, 수식 글자는 깨져 나오고 그림은 안 나온다 — 번호 구조와 문제 꼴을 읽는 데는 충분). 교사용지도서(25~50MB)는 읽지 않는다.
 - 단원 수는 권마다 4단원 + 리뷰(3과정과 같다고 보이나 **G1 말고는 아직 확인 못 했다** — 권마다 차례를 읽어 적는다).
-- **수업 차례(진도표)**: 3과정 A4 다음에 4과정 8권을 G1 → A1 → G2 → A2 → G3 → A3 → G4 → A4로 잇는다(3과정과 같은 번갈아). 서버 권 목록(`FIELDS_BOOKS` 28권 → 36권)은 서버 함수 `fields-auth`·`fields-members` 재배포가 필요하다 — **원장이 배포하라고 하기 전에는 하지 않는다**.
+- **수업 차례(진도표)**: 3과정 A4 다음에 4과정 8권을 G1 → A1 → G2 → A2 → G3 → A3 → G4 → A4로 잇는다(3과정과 같은 번갈아). 서버 권 목록(`FIELDS_BOOKS` 28권 → 36권)은 2026-12-07 원장 「배포」로 `fields-auth` v21·`fields-members` v14에 반영했다(관리자 「GM 회원」도 4과정 권을 고를 수 있다).
 
 ## 3. G1 구조(2026-12-06 N20 본문 읽음)
 
@@ -54,6 +54,6 @@
 - **원본 PDF 읽는 법**: 드라이브 `read_file_content`는 앞쪽만 오고 길면 잘린다. `download_file_content`로 PDF를 받아(결과가 파일로 저장됨) PyMuPDF(`pip install pymupdf`, `python3 -m pip`)로 쪽별 글을 뽑으면 번호(01…)가 쪽 단위로 나온다. 이 PDF에는 답안 쪽이 들어 있다 — **답은 읽지도 옮기지도 않는다.**
 - **논증**: `course2-proofs/c4g.js`(책 열쇠 `c4g`) 넷 — 두 접선의 길이(G1 1/2) · 내심에서 본 각(G1 2/1) · 직각삼각형의 사영정리(G1 3/2) · 무게중심은 중선을 2 : 1로(G1 4/2). 꾸러미에서 `["c4g/<id>", 제목]`, 그 밖에 2·3과정 논증을 「권/논증」 꼴로 빌림. 논증을 더하면 꼬리표 셋(`proof.js` BOOKS c4g · `course2-deck.js` PROOF_TAGS · `proof-film-script.js` PROOF_TAGS)을 함께 올린다.
 - **붙인 곳**: `source-data.js COURSE4_CURRICULUM`(만든 권만)·`GM_PATH`(진도표) · `fields-question-bank-adapter.js` · 문제은행 `app.js`(과정 4) · 시작 화면 과정 탭 4과정(`start.js`) · 사고력 문제은행 4과정 탭(`similar.js`·`course2-list.js course4Html`, 권별 테스트 없음) · `course2-deck.js shortBook`(`c4g1`) · `course2-pack.js packFile` · `fields-access.js`(열린 권 이름표).
-- **아직 안 한 것**: ① 서버 권 목록 36권(`FIELDS_BOOKS` · `fields-auth`·`fields-members` 재배포 — 원장 허락 후) — 그 전까지 4과정은 관리자·옛 승인번호만 전부 열리고, 둘러보기는 1권 1단원. 관리자 「GM 회원」 권 고르기에도 아직 없다. ② 권별 테스트·정답(`course-04-<권>`) ③ 독쌤 음성(덱 대사 `fcs-`·논증 영상 `fcf-c4g-…`) ④ 영상 ⑤ 나머지 일곱 권.
+- **아직 안 한 것**: ① (끝: 서버 권 목록 36권 배포 2026-12-07) ② 권별 테스트·정답(`course-04-<권>`) ③ 독쌤 음성(덱 대사 `fcs-`·논증 영상 `fcf-c4g-…`) ④ 영상 ⑤ 나머지 일곱 권.
 - **G2 번호표의 쪽 수**: 교재(N20 PDF) 쪽별 글에서 번호를 세어 옮겼다. 경우의 수·순열 단원(2단원)과 파스칼 단원(3단원)은 확인·활동 번호가 쪽을 넘어 이어져 몇 개는 어림값이다 — 다시 대조할 몫. 교재 리뷰 문제(5절 리뷰)는 앞 과정 내용이라 번호표에 넣지 않았다. 도메인 이름은 기존 네 가지(geometry·logic·number·pattern) 중 logic을 쓴다.
 - 검사: `node fields-classic/question-bank/tools/check-course4.mjs`(생성기·번호표), 생성기는 그림 좌표로 각·길이를 다시 재어 어긋나면 던진다(`guard`).
