@@ -31,14 +31,21 @@ h2 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
 .gp-need { display: inline-block; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--navy); background: var(--soft); border-radius: 999px; padding: 4px 10px; }
 .gp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin-top: 16px; }
 .gp-item { display: block; padding: 14px 15px; border-radius: 14px; border: 1px solid var(--line); background: #fbfcff; color: var(--ink); text-decoration: none; }
-a.gp-item:hover, a.gp-item:focus-visible { border-color: var(--navy); outline: none; }
+.gp-item { display: flex; flex-direction: column; gap: 10px; }
+a.gp-film { color: inherit; text-decoration: none; display: block; }
+.gp-item:has(a.gp-film:hover), .gp-item:has(a.gp-film:focus-visible) { border-color: var(--navy); }
+a.gp-film:focus-visible { outline: none; }
+.gp-acts { margin-top: auto; display: flex; gap: 8px; }
+.gp-sheet { font-size: 13px; font-weight: 750; padding: 6px 12px; border-radius: 999px; background: var(--navy); color: #fff; text-decoration: none; }
+.gp-sheet:hover { background: var(--navy2); }
+.gp-sheet.is-none { background: var(--soft); color: var(--dim); }
 .gp-item small { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 7px; font-size: 12px; font-weight: 700; color: var(--dim); }
 .gp-item small i { font-style: normal; padding: 2px 8px; border-radius: 999px; background: var(--soft); color: var(--navy); }
 .gp-item small i.is-build { background: #fff3d6; color: #7a5200; }
-.gp-item span { display: block; font-size: 15.5px; font-weight: 650; line-height: 1.45; }
+.gp-film > span { display: block; font-size: 15.5px; font-weight: 650; line-height: 1.45; }
 .gp-item em { display: block; margin-top: 6px; font-style: normal; font-size: 13px; color: var(--dim); line-height: 1.5; }
 .gp-item.is-soon { background: #f6f7fb; border-style: dashed; }
-.gp-item.is-soon span { color: var(--dim); }
+.gp-item.is-soon .gp-film > span { color: var(--dim); }
 .gp-count { margin: 12px 0 0; font-size: 13px; color: var(--dim); }
 </style>
 </head>
@@ -52,15 +59,22 @@ a.gp-item:hover, a.gp-item:focus-visible { border-color: var(--navy); outline: n
   <div id="list"></div>
 </main>
 <script type="module">
-import { STAGES, filmHref } from "./course.js?v=20261208a";
+import { STAGES, filmHref } from "./course.js?v=20261208b";
+import { PROBLEMS } from "./problems.js?v=20261208b";
+// 학습지 = 문제은행에서 그 편의 유형을 가져와 시험지 꼴로(원장 2026-12-08 「만드는 것이 아니라 문제은행에서 가져와서 학습지처럼 꾸미면」)
+const BANK = "../fields-classic/question-bank/index.html";
+const sheetHref = (title, types) => `${BANK}?${new URLSearchParams({ student: "DEMO", mode: "type", types: types.join(","), count: String(Math.min(12, Math.max(6, types.length * 4))), build: "1", form: "exam", cols: "2", title: `지오메트리 Plus · ${title}` })}`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 document.getElementById("nav").innerHTML = STAGES.map((s) => `<a href="#${s.id}"><b>${esc(s.mark)}</b>${esc(s.title)}</a>`).join("");
 document.getElementById("list").innerHTML = STAGES.map((s) => {
   const ready = s.items.filter((i) => i.film).length;
-  const cards = s.items.map((i) => {
+  const cards = s.items.map((i, n) => {
     const tags = `<small><i>${esc(i.level)}</i>${i.build ? `<i class="is-build">작도</i>` : ""}${i.film ? "" : "<i>준비 중</i>"}</small>`;
     const body = `${tags}<span>${esc(i.title)}</span>${i.ask ? `<em>${esc(i.ask)}</em>` : ""}`;
-    return i.film ? `<a class="gp-item" href="${filmHref(i.film)}">${body}</a>` : `<div class="gp-item is-soon">${body}</div>`;
+    const pr = PROBLEMS[`${s.id}:${n + 1}`], short = i.title.split(" — ")[0];
+    const sheet = pr && pr.types.length ? `<a class="gp-sheet" href="${esc(sheetHref(short, pr.types))}" target="_blank" rel="noopener">학습지</a>` : `<span class="gp-sheet is-none" title="${esc(pr?.note || "")}">학습지 준비 중</span>`;
+    const head = i.film ? `<a class="gp-film" href="${filmHref(i.film)}">${body}</a>` : `<div class="gp-film">${body}</div>`;
+    return `<div class="gp-item${i.film ? "" : " is-soon"}">${head}<div class="gp-acts">${sheet}</div></div>`;
   }).join("");
   return `<section id="${s.id}"><div class="gp-head"><div class="gp-mark">${esc(s.mark)}</div><div><h2>${esc(s.title)}</h2><p class="gp-sub">${esc(s.lead)}</p><span class="gp-need">먼저 알아야 할 것 · ${esc(s.need)}</span></div></div><div class="gp-grid">${cards}</div><p class="gp-count">${s.items.length}편 가운데 ${ready}편을 볼 수 있어요.</p></section>`;
 }).join("");
