@@ -4,79 +4,64 @@
 <meta charset="utf-8">
 <script src="./guard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f2f6fd">
-<title>지필드 지오메트리 Plus</title>
+<meta name="theme-color" content="#f7f7f7">
+<title>Geometry Plus · 지필드 기하 학습</title>
 <link rel="icon" href="data:,">
 <link rel="preload" href="./fonts/pretendard-var.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-@font-face { font-family: "Pretendard"; src: url("./fonts/pretendard-var.woff2") format("woff2"); font-weight: 45 920; }
-:root { --bg: #f2f6fd; --card: #fff; --line: #e0e9f8; --ink: #1b2340; --dim: #5b6787; --navy: #243184; --navy2: #141b5d; --soft: #eaf0fc; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Pretendard", system-ui, sans-serif; word-break: keep-all; -webkit-font-smoothing: antialiased; }
-main { max-width: 1120px; margin: 0 auto; padding: 36px 16px 80px; }
-.gp-k { font-size: 13px; font-weight: 700; letter-spacing: 0.16em; color: var(--navy); }
-h1 { margin: 8px 0 8px; font-size: clamp(28px, 5vw, 42px); letter-spacing: -0.03em; }
-.gp-lead { margin: 0 0 22px; color: var(--dim); line-height: 1.65; max-width: 46em; }
-.gp-flow { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 26px; padding: 0; list-style: none; }
-.gp-flow li { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 650; }
-.gp-flow li b { color: var(--navy); margin-right: 6px; }
-.gp-nav { position: sticky; top: 0; z-index: 2; display: flex; gap: 6px; overflow-x: auto; padding: 10px 0; background: var(--bg); }
-.gp-nav a { flex: none; padding: 8px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 700; }
-.gp-nav a b { color: var(--navy); margin-right: 5px; }
-section { margin-top: 26px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px 20px; box-shadow: 0 14px 34px -26px rgba(36, 49, 132, 0.5); scroll-margin-top: 64px; }
-.gp-head { display: flex; gap: 14px; align-items: flex-start; }
-.gp-mark { flex: none; min-width: 54px; height: 54px; padding: 0 10px; border-radius: 16px; background: var(--navy); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; letter-spacing: 0.02em; }
-h2 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
-.gp-sub { margin: 4px 0 0; color: var(--dim); font-size: 14.5px; line-height: 1.55; }
-.gp-need { display: inline-block; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--navy); background: var(--soft); border-radius: 999px; padding: 4px 10px; }
-.gp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin-top: 16px; }
-.gp-item { display: block; padding: 14px 15px; border-radius: 14px; border: 1px solid var(--line); background: #fbfcff; color: var(--ink); text-decoration: none; }
-.gp-item { display: flex; flex-direction: column; gap: 10px; }
-a.gp-film { color: inherit; text-decoration: none; display: block; }
-.gp-item:has(a.gp-film:hover), .gp-item:has(a.gp-film:focus-visible) { border-color: var(--navy); }
-a.gp-film:focus-visible { outline: none; }
-.gp-acts { margin-top: auto; display: flex; gap: 8px; }
-.gp-sheet { font-size: 13px; font-weight: 750; padding: 6px 12px; border-radius: 999px; background: var(--navy); color: #fff; text-decoration: none; }
-.gp-sheet:hover { background: var(--navy2); }
-.gp-sheet.is-none { background: var(--soft); color: var(--dim); }
-.gp-item small { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 7px; font-size: 12px; font-weight: 700; color: var(--dim); }
-.gp-item small i { font-style: normal; padding: 2px 8px; border-radius: 999px; background: var(--soft); color: var(--navy); }
-.gp-item small i.is-build { background: #fff3d6; color: #7a5200; }
-.gp-film > span { display: block; font-size: 15.5px; font-weight: 650; line-height: 1.45; }
-.gp-item em { display: block; margin-top: 6px; font-style: normal; font-size: 13px; color: var(--dim); line-height: 1.5; }
-.gp-item.is-soon { background: #f6f7fb; border-style: dashed; }
-.gp-item.is-soon .gp-film > span { color: var(--dim); }
-.gp-count { margin: 12px 0 0; font-size: 13px; color: var(--dim); }
-</style>
+<link rel="stylesheet" href="./gp.css?v=20261208b">
+<script defer src="./splash.js?v=20261208a"></script>
 </head>
 <body>
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="sp-logo"><img src="./gfield-logo.png" alt="" width="357" height="122"><i class="sp-beam"></i></div>
+  <div class="sp-word"><span>Geometry</span> Plus</div>
+</div>
+
+<header class="topbar">
+  <a class="brand" href="./" aria-label="Geometry Plus 처음 화면">
+    <span class="brand-mark" aria-hidden="true">G<em>+</em></span>
+    <span><b>Geometry Plus</b><small>지필드 기하 학습</small></span>
+  </a>
+  <span class="topbar-tools" id="tally"></span>
+</header>
+
 <main>
-  <div class="gp-k">GFIELD GEOMETRY PLUS</div>
-  <h1>지필드 지오메트리 Plus</h1>
-  <p class="gp-lead">3D 영상으로 개념을 보고, 손글씨와 그림으로 과정을 직접 쓰고 그리고 작도하고 증명해요. 그다음 문제로 익혀요. 뒤에서 배우는 도구라도 먼저 배우면 쉬워지는 것은 앞에 두었어요.</p>
-  <ol class="gp-flow" aria-label="한 편의 흐름"><li><b>1</b>3D 개념 영상</li><li><b>2</b>따라 쓰고 그리기 · 작도 · 증명</li><li><b>3</b>대표 문제와 유사문제</li><li><b>4</b>교재 인쇄</li></ol>
-  <nav class="gp-nav" id="nav" aria-label="단계"></nav>
-  <div id="list"></div>
+  <!-- 첫 화면: 단계 고르기 + 프로그램 소개 -->
+  <div id="home">
+    <section class="welcome">
+      <div class="welcome-copy">
+        <p class="eyebrow">GEOMETRY PLUS</p>
+        <h1>공부할 단계를 선택하세요</h1>
+        <p class="welcome-sub">점·선·면에서 원까지, 도구를 먼저 배우면 다음 단계가 쉬워지는 차례예요.</p>
+      </div>
+      <div class="stage-grid" id="stages" role="list" aria-label="단계 선택"></div>
+    </section>
+
+    <section class="pi" id="programIntro" aria-labelledby="piTitle">
+      <div class="pi-head">
+        <p class="eyebrow">프로그램 소개</p>
+        <h2 id="piTitle">보고, 쓰고, <em>풀어 보세요.</em></h2>
+        <p class="pi-sub">한 편은 세 걸음이에요. 3D 판 위에서 그림으로 확인하고, 직접 써 보며 익히고, 문제은행 학습지로 풀어 봅니다.</p>
+      </div>
+      <div class="pi-body">
+        <ol class="pi-tabs" id="piTabs" aria-label="한 편의 차례">
+          <li><button class="pi-tab is-on" type="button" data-i="0"><span class="pi-no">1</span><span class="pi-tt"><b>3D로 설명</b><span>평평한 판 위에 그림이 한 장면씩 그려지고, 독쌤이 왜 그런지 말해 줘요. 「그림으로 확인해요.」</span></span><i class="pi-prog"></i></button></li>
+          <li><button class="pi-tab" type="button" data-i="1"><span class="pi-no">2</span><span class="pi-tt"><b>필기하며 공부</b><span>「이제 필기하며 공부해 볼까요?」 화면에 직접 그리고, 작도하고, 이유를 써요.</span></span><i class="pi-prog"></i></button></li>
+          <li><button class="pi-tab" type="button" data-i="2"><span class="pi-no">3</span><span class="pi-tt"><b>학습지로 풀기</b><span>그 편의 유형을 문제은행에서 가져와 학습지로 만들어요. 유형 이름이 그대로 적혀요.</span></span><i class="pi-prog"></i></button></li>
+          <li><button class="pi-tab" type="button" data-i="3"><span class="pi-no">4</span><span class="pi-tt"><b>정확한 기호</b><span>선분·반직선·직선은 이름과 기호를 함께, 분수는 위아래로. 처음부터 바르게 써요.</span></span><i class="pi-prog"></i></button></li>
+        </ol>
+        <div class="pi-stage" id="piStage" aria-hidden="true"></div>
+        <button class="pi-pause" id="piPause" type="button" aria-pressed="false" aria-label="멈추기"><svg class="pi-ic-pause" width="12" height="12" viewBox="0 0 12 12"><rect x="2" y="1" width="3" height="10" rx="1"/><rect x="7" y="1" width="3" height="10" rx="1"/></svg><svg class="pi-ic-play" width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></svg></button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 단계 화면 -->
+  <div id="stageView" hidden></div>
 </main>
-<script type="module">
-import { STAGES, filmHref } from "./course.js?v=20261208c";
-import { PROBLEMS } from "./problems.js?v=20261208c";
-// 학습지 = 문제은행에서 그 편의 유형을 가져와 시험지 꼴로(원장 2026-12-08 「만드는 것이 아니라 문제은행에서 가져와서 학습지처럼 꾸미면」)
-const sheetHref = (k) => `./sheet.html?k=${encodeURIComponent(k)}`;
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-document.getElementById("nav").innerHTML = STAGES.map((s) => `<a href="#${s.id}"><b>${esc(s.mark)}</b>${esc(s.title)}</a>`).join("");
-document.getElementById("list").innerHTML = STAGES.map((s) => {
-  const ready = s.items.filter((i) => i.film).length;
-  const cards = s.items.map((i, n) => {
-    const tags = `<small><i>${esc(i.level)}</i>${i.build ? `<i class="is-build">작도</i>` : ""}${i.film ? "" : "<i>준비 중</i>"}</small>`;
-    const body = `${tags}<span>${esc(i.title)}</span>${i.ask ? `<em>${esc(i.ask)}</em>` : ""}`;
-    const pr = PROBLEMS[`${s.id}:${n + 1}`], short = i.title.split(" — ")[0];
-    const sheet = pr && pr.types.length ? `<a class="gp-sheet" href="${esc(sheetHref(`${s.id}:${n + 1}`))}">학습지</a>` : `<span class="gp-sheet is-none" title="${esc(pr?.note || "")}">학습지 준비 중</span>`;
-    const head = i.film ? `<a class="gp-film" href="${filmHref(i.film)}">${body}</a>` : `<div class="gp-film">${body}</div>`;
-    return `<div class="gp-item${i.film ? "" : " is-soon"}">${head}<div class="gp-acts">${sheet}</div></div>`;
-  }).join("");
-  return `<section id="${s.id}"><div class="gp-head"><div class="gp-mark">${esc(s.mark)}</div><div><h2>${esc(s.title)}</h2><p class="gp-sub">${esc(s.lead)}</p><span class="gp-need">먼저 알아야 할 것 · ${esc(s.need)}</span></div></div><div class="gp-grid">${cards}</div><p class="gp-count">${s.items.length}편 가운데 ${ready}편을 볼 수 있어요.</p></section>`;
-}).join("");
-</script>
+
+<footer class="footer-note"><span>Geometry Plus · 지필드 기하 학습</span><span>문제는 문제은행 생성기가 만들고, 그림은 검사기를 거칩니다.</span></footer>
+
+<script type="module" src="./home.js?v=20261208a"></script>
 </body>
 </html>
