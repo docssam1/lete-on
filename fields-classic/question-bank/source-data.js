@@ -24,7 +24,7 @@ import { COURSE4_G3_TYPE_ROWS, COURSE4_G3_GUIDES } from "./course4-g3-generators
 import { COURSE4_G4_TYPE_ROWS, COURSE4_G4_GUIDES } from "./course4-g4-generators.js?v=20261207c";
 import { COURSE4_A1_TYPE_ROWS, COURSE4_A1_GUIDES } from "./course4-a1-generators.js?v=20261207d";
 import { COURSE4_A2_TYPE_ROWS, COURSE4_A2_GUIDES } from "./course4-a2-generators.js?v=20261207c";
-import { COURSE4_A3_TYPE_ROWS, COURSE4_A3_GUIDES } from "./course4-a3-generators.js?v=20261207f";
+import { COURSE4_A3_TYPE_ROWS, COURSE4_A3_GUIDES } from "./course4-a3-generators.js?v=20261207g";
 import { COURSE3_A1_TYPE_ROWS, COURSE3_A1_GUIDES } from "./course3-a1-generators.js?v=20261129k";
 import { COURSE3_A2_TYPE_ROWS, COURSE3_A2_GUIDES } from "./course3-a2-generators.js?v=20261129i";
 import { COURSE3_A3_TYPE_ROWS, COURSE3_A3_GUIDES } from "./course3-a3-generators.js?v=20261129m";

@@ -37,13 +37,14 @@ function c4InverseSum({ difficulty = 2 }) {
   const d2 = k * k - 4; return problem({ prompt: `x + 1/x = ${k}일 때, (x − 1/x)²의 값을 구하세요.`, subtype: "inverse-sum", html: "", answer: String(d2), solution: `(x − 1/x)² = (x + 1/x)² − 4 = ${k * k} − 4 = ${d2}`, family: "c4-inverse-sum" });
 }
 
-// 3. 제곱근표 활용
+// 3. 제곱근표 활용 — 표에 적힌 값(소수 한 자리)을 이용한 정수 답
 function c4SqrtTable({ difficulty = 2 }) {
-  const t = sample([[3.14, 1.772, 5.604], [2.5, 1.581, 5], [6.2, 2.49, 7.874], [4.7, 2.168, 6.856], [8.3, 2.881, 9.11]]);
-  const [a, ra, rb] = t, kind = sample(difficulty <= 1 ? ["up"] : ["up", "down", "up2"]);
-  if (kind === "up") { const v = Math.round(ra * 10 * 1e6) / 1e6; return problem({ prompt: `√${a} ≒ ${ra}일 때, √${Math.round(a * 100)}의 값을 구하세요.`, subtype: "sqrt-table", html: "", answer: String(v), solution: `√${Math.round(a * 100)} = √(${a} × 100) = 10 × √${a} = ${v}`, family: "c4-sqrt-table" }); }
-  if (kind === "down") { const v = Math.round(ra / 10 * 1e6) / 1e6; return problem({ prompt: `√${a} ≒ ${ra}일 때, √${a / 100}의 값을 구하세요.`, subtype: "sqrt-table", html: "", answer: String(v), solution: `√${a / 100} = √${a} ÷ 10 = ${v}`, family: "c4-sqrt-table" }); }
-  const v = Math.round(ra * 100 * 1e5) / 1e5; return problem({ prompt: `√${a} ≒ ${ra}일 때, √${Math.round(a * 10000)}의 값을 구하세요.`, subtype: "sqrt-table", html: "", answer: String(v), solution: `√${Math.round(a * 10000)} = 100 × √${a} = ${v}`, family: "c4-sqrt-table" });
+  const [a, r] = sample([[6.25, 2.5], [1.69, 1.3], [2.25, 1.5], [4.84, 2.2], [7.29, 2.7], [3.24, 1.8], [5.76, 2.4], [9.61, 3.1]]);
+  guard(Math.sqrt(a), r, "tbl");
+  const kind = sample(difficulty <= 1 ? ["up"] : ["up", "up2", "sum"]);
+  if (kind === "up") { const v = Math.round(r * 10); return problem({ prompt: `√${a} = ${r}일 때, √${Math.round(a * 100)}의 값을 구하세요.`, subtype: "sqrt-table", html: "", answer: String(v), solution: `√${Math.round(a * 100)} = √(${a} × 100) = 10 × √${a} = ${v}`, family: "c4-sqrt-table" }); }
+  if (kind === "up2") { const v = Math.round(r * 100); return problem({ prompt: `√${a} = ${r}일 때, √${Math.round(a * 10000)}의 값을 구하세요.`, subtype: "sqrt-table", html: "", answer: String(v), solution: `√${Math.round(a * 10000)} = 100 × √${a} = ${v}`, family: "c4-sqrt-table" }); }
+  const v = Math.round(r * 10) + Math.round(r * 100); return problem({ prompt: `√${a} = ${r}일 때, √${Math.round(a * 100)} + √${Math.round(a * 10000)}의 값을 구하세요.`, subtype: "sqrt-table", html: "", answer: String(v), solution: `10 × ${r} + 100 × ${r} = ${v}`, family: "c4-sqrt-table" });
 }
 
 // 4. 분모의 유리화
