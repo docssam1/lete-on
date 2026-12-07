@@ -58,7 +58,9 @@ async function main() {
   };
 
   // 유형마다 몇 문제: 모두 10~12문항이 되게, 난이도는 쉬운 것부터
-  const types = plan.types.map((id) => typeById(id)).filter((t) => t && GENERATORS[t.generator]);
+  // 검사용: &t=<유형 id>면 그 유형만(그림 검사기가 유형 하나씩 보게)
+  const only = q.get("t");
+  const types = (only ? [only] : plan.types).map((id) => typeById(id)).filter((t) => t && GENERATORS[t.generator]);
   const per = types.length === 1 ? 6 : types.length <= 3 ? 4 : 2;   // 두 칸이 비지 않게 짝수
   const ladder = { 2: [1, 2], 4: [1, 2, 2, 3], 6: [1, 1, 2, 2, 3, 3] }[per];
   const seed = Number(q.get("seed")) || Math.floor(Math.random() * 1e6);
