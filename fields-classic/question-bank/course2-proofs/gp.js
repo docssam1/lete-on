@@ -139,4 +139,67 @@ const lineKinds = {
   }
 };
 
-export const PROOFS = [pointLinePlane, lineKinds];
+
+// ── 3. 사고력 세기: 교점의 개수 ─────────────
+// 원장 2026-12-08: 대상 7살·초1~2(초3까지 배운 아이), 「교점」「선분」 말을 쓴다 — 「선과 선이 만나서 생긴 점을 교점이라고 한다.」
+// 선이 하나 늘 때마다 새 선이 앞의 선들과 한 번씩 만난다 → 1, 2, 3 …개씩 늘어난다. 선은 한 원의 접선으로 그려 평행·세 선이 한 점에서 만나는 일이 없게 한다.
+const tangentLine = (c, r, deg) => { const a = deg * Math.PI / 180, n = P(Math.cos(a), Math.sin(a)), q = P(c.x + n.x * r, c.y + n.y * r), d = P(-n.y, n.x); return { q, d }; };
+const meet = (L1, L2) => { const det = L1.d.x * L2.d.y - L1.d.y * L2.d.x; const t = ((L2.q.x - L1.q.x) * L2.d.y - (L2.q.y - L1.q.y) * L2.d.x) / det; return P(L1.q.x + L1.d.x * t, L1.q.y + L1.d.y * t); };
+const LINE_COLORS = [C.blue, C.green, C.orange, C.purple];
+// 직선을 판 안(x0~x1, y0~y1)으로 자르는 매개변수 범위
+const clipT = (L, x0, y0, x1, y1) => { let lo = -1e9, hi = 1e9; for (const [q, d, a, b] of [[L.q.x, L.d.x, x0, x1], [L.q.y, L.d.y, y0, y1]]) { if (Math.abs(d) < 1e-9) continue; const ta = (a - q) / d, tb = (b - q) / d; lo = Math.max(lo, Math.min(ta, tb)); hi = Math.min(hi, Math.max(ta, tb)); } return [lo, hi]; };
+const intersections = {
+  id: "intersections",
+  unit: "COUNT · 사고력 세기",
+  title: "교점의 개수 — 선이 늘 때마다 1, 2, 3 …개씩",
+  vary: "다른 모양으로",
+  morph: true,
+  params(seed) { const t = pick([0, 14, -12, 26], seed); return { turn: t, r: pick([56, 60, 52, 58], seed) }; },
+  scenes: [
+    { say: "선과 선이 만나서 생긴 점을 교점이라고 해요. 두 선이 만나는 곳에 교점이 하나 생겼어요.", line: "교점 = 선과 선이 만나서 생긴 점", ms: 3200 },
+    { say: "선이 2개면 교점은 1개예요.", line: "선 2개 → 교점 1개", why: "두 선은 한 번 만나요", ms: 2400 },
+    { say: "선을 하나 더 그어요. 새 선은 앞의 두 선과 한 번씩 만나서 교점이 2개 늘어요. 모두 1 더하기 2, 3개예요.", line: "선 3개 → 교점 1 + 2 = 3개", why: "새 선이 앞의 선 2개와 만나요", ms: 3600 },
+    { say: "선을 또 하나 그어요. 이번에는 앞의 세 선과 만나서 교점이 3개 늘어요. 모두 1 더하기 2 더하기 3, 6개예요.", line: "선 4개 → 교점 1 + 2 + 3 = 6개", why: "새 선이 앞의 선 3개와 만나요", ms: 3600 },
+    { say: "선이 하나 늘 때마다 교점은 1개, 2개, 3개씩 늘어요. 선이 10개면 1부터 9까지 더해서 45개예요.", line: "선 10개 → 1 + 2 + … + 9 = 45개", why: "선이 하나 늘면 교점은 (앞의 선의 수)만큼 늘어요", ms: 3600 },
+    { say: "같은 계단을 거꾸로 얹으면 9칸, 10줄인 직사각형이 돼요. 직사각형은 90칸이고 계단은 그 반이라 45예요. 그래서 10 곱하기 9를 2로 나눠도 돼요.", line: "10 × 9 ÷ 2 = 45", why: "계단 두 개가 직사각형 하나", ms: 4200 }
+  ],
+  draw(f, k, p) {
+    const s = [0, 1, 2, 3, 4, 5].map((i) => phase(k, i)), c = P(320, 196);
+    const angs = [200, 245, 290, 335].map((a) => a + p.turn), lines = angs.map((a) => tangentLine(c, p.r, a));
+    const shown = s[3] > 0 ? 4 : s[2] > 0 ? 3 : 2;
+    const grow = [1, 1, s[2] > 0 ? s[2] : 0, s[3] > 0 ? s[3] : 0];
+    const fade = 1 - phase(k, 4, 0, 0.5);   // 5장면부터 선 그림은 걷고 계단으로 수를 센다
+    for (let i = 0; i < shown; i += 1) {
+      const L = lines[i], [t0, t1] = clipT(L, 40, 30, 600, 370), a = P(L.q.x + L.d.x * t0, L.q.y + L.d.y * t0), b = P(L.q.x + L.d.x * t1, L.q.y + L.d.y * t1);
+      const g = i < 2 ? s[0] : grow[i];
+      f.seg(lerp(a, b, 0.5 - g / 2), lerp(a, b, 0.5 + g / 2), { stroke: LINE_COLORS[i], w: 3, opacity: fade * (i < 2 ? 1 : clamp(g * 3)) });
+    }
+    // 교점: 선 j가 나올 때 앞의 선 i(< j)와 만나는 점
+    const show = (j) => (j < 2 ? s[0] : j === 2 ? s[2] : s[3]);
+    for (let j = 1; j < shown; j += 1) for (let i = 0; i < j; i += 1) {
+      const m = meet(lines[i], lines[j]), on = clamp(show(j) * 3 - 1.6 - i * 0.25);
+      if (on > 0) f.dot(m, { r: 6, fill: j === shown - 1 && s[4] <= 0 && j > 1 ? C.red : C.ink, opacity: on * fade });
+    }
+    if (s[0] > 0 && s[2] <= 0) { const m = meet(lines[0], lines[1]); f.label(P(m.x, m.y - 26), "교점", { size: 19, color: C.red, opacity: clamp(s[0] * 3 - 2) }); }
+    const tally = s[3] > 0 ? "선 4개 → 교점 6개" : s[2] > 0 ? "선 3개 → 교점 3개" : s[1] > 0 ? "선 2개 → 교점 1개" : "";
+    if (tally && s[4] <= 0) f.note(P(320, 418), tally, { color: C.red });
+    // 4·5장면: 계단으로 1, 2, 3 … 9를 쌓아 합을 본다
+    if (s[4] > 0) {
+      const u = 19, x0 = 150, y0 = 352;
+      for (let col = 1; col <= 9; col += 1) for (let h = 0; h < col; h += 1) {
+        const on = clamp(s[4] * 12 - col * 1.1);
+        if (on > 0) f.poly([P(x0 + (col - 1) * u * 2.1, y0 - h * u), P(x0 + (col - 1) * u * 2.1 + u * 1.8, y0 - h * u), P(x0 + (col - 1) * u * 2.1 + u * 1.8, y0 - (h + 1) * u + 2), P(x0 + (col - 1) * u * 2.1, y0 - (h + 1) * u + 2)], { fill: C.blueSoft, stroke: C.blue, w: 1.2, opacity: on });
+      }
+      // 6장면: 같은 계단을 거꾸로 얹으면(주황) 9칸 × 10줄 직사각형 — 그 반이 45
+      if (s[5] > 0) for (let col = 1; col <= 9; col += 1) for (let h = col; h < 10; h += 1) {
+        const on = clamp(s[5] * 12 - (10 - col) * 1.1);
+        if (on > 0) f.poly([P(x0 + (col - 1) * u * 2.1, y0 - h * u), P(x0 + (col - 1) * u * 2.1 + u * 1.8, y0 - h * u), P(x0 + (col - 1) * u * 2.1 + u * 1.8, y0 - (h + 1) * u + 2), P(x0 + (col - 1) * u * 2.1, y0 - (h + 1) * u + 2)], { fill: C.orangeSoft, stroke: C.orange, w: 1.2, opacity: on });
+      }
+      if (s[5] > 0.6) f.label(P(x0 + 9 * u * 2.1 + 34, y0 - 5 * u), "10줄", { size: 17, color: C.orange, opacity: clamp(s[5] * 3 - 2) });
+      for (let col = 1; col <= 9; col += 1) f.label(P(x0 + (col - 1) * u * 2.1 + u * 0.9, y0 + 26), String(col), { size: 16, opacity: clamp(s[4] * 12 - col * 1.1) });
+      f.note(P(320, 418), s[5] > 0 ? "9칸 × 10줄 = 90, 그 반이 45" : "1 + 2 + … + 9 = 45", { color: C.red, opacity: clamp(s[4] * 3 - 2) });
+    }
+  }
+};
+
+export const PROOFS = [pointLinePlane, lineKinds, intersections];

@@ -14,7 +14,7 @@ const BOOKS = {
   a4: { name: "A4", title: "마방진, 복면산과 비", v: "20261207r" },
   a5: { name: "A5", title: "소인수분해와 비", v: "20261207r" },
   c4g: { name: "4과정 기하", title: "4과정 기하", v: "20261207r" },   // 4과정(N20·N21) 기하 G1 — 접선 길이·내심 각·사영정리·무게중심
-  gp: { name: "지오메트리 Plus", title: "기본 도형", v: "20261208g" },   // 지오메트리 Plus BASIC — 점·선·면, 선의 종류
+  gp: { name: "지오메트리 Plus", title: "기본 도형", v: "20261208p" },   // 지오메트리 Plus BASIC — 점·선·면, 선의 종류
   c3a: { name: "3과정 대수", title: "3과정 대수", v: "20261207r" },   // 3과정(N20) 대수 A1~A4 — 지렛대·호제법·약수 표·계단 등
 };
 const q = new URLSearchParams(location.search);
