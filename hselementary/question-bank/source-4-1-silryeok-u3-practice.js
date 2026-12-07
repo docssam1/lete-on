@@ -32,19 +32,17 @@
     reviewReason:"답지 PDF p.27의 46번에는 ‘문제 교체’ 표시가 있고 그림이 본책 원문과 다릅니다. 원문 그림의 ㉠·㉡은 직각과 각의 관계로 독립 계산했으며 출판사 답지 확인은 false로 남깁니다.",
     variants:[{given:48,between:62},{given:47,between:62},{given:50,between:68},{given:55,between:70}],
     make:({given,between})=>{
-      const first=90+between-given,second=between-given,baseY=210,leftX=44,topX=205,rightX=310;
-      const topY=baseY-(topX-leftX)*Math.tan(given*Math.PI/180),descSlope=Math.tan((90-between)*Math.PI/180);
-      const yOnVertical=baseY-(rightX-topX)*descSlope,sourceTop={x:leftX,y:baseY-(rightX-leftX)*descSlope};
-      const ray2Base=topX-(baseY-topY)/Math.tan(between*Math.PI/180);
-      const firstSlope=(topY-baseY)/(topX-leftX),secondSlope=(topY-baseY)/(topX-ray2Base);
-      const firstX=(firstSlope*leftX-descSlope*rightX)/(firstSlope-descSlope);
-      const cross={x:firstX,y:baseY+firstSlope*(firstX-leftX)};
-      const perpendicularX=(topY-baseY+descSlope*rightX-secondSlope*topX)/(descSlope-secondSlope);
-      const perpendicularCross={x:perpendicularX,y:baseY+descSlope*(perpendicularX-rightX)};
+      /* 원본 92쪽 46번: 왼쪽 세로 변, 밑변, 두 사선, 수직선, 내려가는 선. 각호·직각 표시는 원본 위치 그대로. */
+      const K=window.HSE_FIGURE_KIT,first=90+between-given,second=180-between,rad=d=>d*Math.PI/180;
+      const H=215,baseY=240,fall=90-between,P=[36,baseY],F=[P[0]+H/Math.tan(rad(given)),baseY],T=[F[0],baseY-H];
+      const R=[F[0]+(F[0]-P[0])*0.5,baseY],Q=[P[0],baseY-(R[0]-P[0])*Math.tan(rad(fall))],M=[F[0]-H/Math.tan(rad(between)),baseY];
+      const V=[F[0],baseY-(R[0]-F[0])*Math.tan(rad(fall))];
+      const meet=slope=>{const s=Math.tan(rad(slope)),k=Math.tan(rad(fall)),from=slope===given?P:M,x=(s*from[0]+k*R[0])/(s+k);return [x,baseY-s*(x-from[0])];};
+      const X=meet(given),N=meet(between),line=(a,b)=>`<line x1='${K.fmt(a[0])}' y1='${K.fmt(a[1])}' x2='${K.fmt(b[0])}' y2='${K.fmt(b[1])}'/>`;
       return {
-        prompt:`다음 그림에서 ㉠과 ㉡의 크기를 각각 구하여라.<br><svg viewBox='0 0 340 245' role='img' aria-label='수평 밑변 위에 왼쪽에서 ${given}도인 사선과 그와 수직인 사선이 있고, 아래로 기우는 직선이 수직선과 ${between}도를 이루는 그림' style='display:block;width:min(100%,340px);height:auto;margin:8px auto'><g fill='none' stroke='#222' stroke-width='1.5'><line x1='20' y1='${baseY}' x2='325' y2='${baseY}'/><line x1='${leftX}' y1='${sourceTop.y}' x2='${rightX}' y2='${baseY}'/><line x1='${leftX}' y1='${baseY}' x2='${topX}' y2='${topY}'/><line x1='${ray2Base}' y1='${baseY}' x2='${topX}' y2='${topY}'/><line x1='${topX}' y1='${topY}' x2='${topX}' y2='${baseY}'/><path d='M${topX} ${baseY-10}h10v10'/><path d='M${perpendicularCross.x-12} ${perpendicularCross.y-6}h12v12'/></g><circle cx='${cross.x}' cy='${cross.y}' r='2' fill='#222'/><text x='${cross.x-13}' y='${cross.y-11}' font-size='11'>㉠</text><text x='${(leftX+ray2Base)/2}' y='${baseY-7}' font-size='11'>㉡</text><text x='${leftX+15}' y='${baseY-8}' font-size='11'>${given}°</text><text x='${topX+6}' y='${yOnVertical+17}' font-size='11'>${between}°</text></svg>`,
+        prompt:`다음 그림에서 각 ㉠과 각 ㉡의 크기를 각각 구하여라.<br><svg viewBox='0 0 ${Math.ceil(R[0]+20)} 255' role='img' aria-label='밑변 위에 왼쪽 세로 변과 수직선이 있고, 왼쪽 아래에서 ${given}도로 그은 선과 내려가는 선에 수직인 선이 수직선의 위 끝에서 만난다. 내려가는 선은 수직선과 ${between}도를 이룬다' style='display:block;width:min(100%,${Math.ceil(R[0]+20)}px);height:auto;margin:8px auto'><g fill='none' stroke='#222' stroke-width='1.3'>${line(P,R)}${line(P,Q)}${line(Q,R)}${line(P,T)}${line(M,T)}${line(F,T)}</g>${K.rightMark({v:P,a:0,b:90})}${K.rightMark({v:F,a:90,b:180})}${K.rightMark({v:N,a:between,b:between-90})}${K.angleMark({v:P,from:0,to:given,label:`${given}°`,font:12,r:18})}${K.angleMark({v:M,from:between,to:180,label:'㉡',font:12,r:14})}${K.angleMark({v:X,from:given,to:90+between,label:'㉠',font:12,r:13})}${K.angleMark({v:V,from:270,to:270+between,label:`${between}°`,font:12,r:15})}</svg>`,
         answer:`㉠ ${first}°, ㉡ ${second}°`,
-        solution:`수직선은 밑변과 수직이므로 내려가는 사선과 밑변이 이루는 각은 90°−${between}°=${90-between}°입니다. 그 사선에 수직인 다른 사선은 밑변과 ${between}°를 이룹니다. 따라서 ㉡=${between}°−${given}°=${second}°입니다. 교차점의 위쪽 둔각은 한 직선에서 ${given}°와 ${90-between}°를 뺀 180°−(${given}°+${90-between}°)=${first}°이므로 ㉠=${first}°입니다.`
+        solution:`수직선과 밑변이 이루는 각은 90°이므로 내려가는 선과 밑변이 이루는 각은 180°−90°−${between}°=${fall}°입니다. ${given}°인 선, 밑변, 내려가는 선이 만든 삼각형의 남은 각은 180°−${given}°−${fall}°=${first}°이고, ㉠은 이 각의 맞꼭지각이므로 ㉠=${first}°입니다. ㉡이 있는 점에서 그은 선은 내려가는 선과 수직이므로, 두 선과 밑변이 만든 삼각형의 남은 각은 180°−90°−${fall}°=${between}°입니다. 따라서 ㉡=180°−${between}°=${second}°입니다.`
       };
     }
   });
