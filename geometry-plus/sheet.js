@@ -2,8 +2,9 @@
 // 문제는 문제은행 생성기가 그 자리에서 만든다(지어내지 않는다). 그림도 문제은행과 같은 그리기를 쓴다.
 // 주소: sheet.html?k=<단계 id>:<편 번호>  (예 count:5)
 import { STAGES } from "./course.js?v=20261208g";
-import { PROBLEMS } from "./problems.js?v=20261208d";
+import { PROBLEMS } from "./problems.js?v=20261208e";
 import { linkText } from "./curriculum.js?v=20261208a";
+import { GP_TYPES } from "./gp-generators.js?v=20261208a";
 import { GENERATORS } from "../fields-classic/question-bank/generators.js?v=20261208m";
 import { typeById } from "../fields-classic/question-bank/source-data.js?v=20261208m";
 import { symHtml } from "../fields-classic/question-bank/geo-notation.js?v=20261208c";
@@ -63,7 +64,9 @@ async function main() {
   // 유형마다 몇 문제: 모두 10~12문항이 되게, 난이도는 쉬운 것부터
   // 검사용: &t=<유형 id>면 그 유형만(그림 검사기가 유형 하나씩 보게)
   const only = q.get("t");
-  const types = (only ? [only] : plan.types).map((id) => typeById(id)).filter((t) => t && GENERATORS[t.generator]);
+  // 문제은행 유형 + 지오메트리 Plus 전용 유형(gp-generators.js, 은행에 없던 사고력 세기)
+  const genOf = (t) => (GP_TYPES[t.id] ? GP_TYPES[t.id].generator : GENERATORS[t.generator]);
+  const types = (only ? [only] : plan.types).map((id) => GP_TYPES[id] || typeById(id)).filter((t) => t && genOf(t));
   const per = types.length === 1 ? 6 : types.length <= 3 ? 4 : 2;   // 두 칸이 비지 않게 짝수
   const ladder = { 2: [1, 2], 4: [1, 2, 2, 3], 6: [1, 1, 2, 2, 3, 3] }[per];
   const seed = Number(q.get("seed")) || Math.floor(Math.random() * 1e6);
@@ -73,7 +76,7 @@ async function main() {
   Math.random = () => { st = (st + 0x6d2b79f5) >>> 0; let t = st; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const sections = [];
   for (const t of types) {
-    const g = GENERATORS[t.generator], seen = new Set(), list = [];
+    const g = genOf(t), seen = new Set(), list = [];
     for (let i = 0, attempt = seed % 97; list.length < per && attempt < seed % 97 + 400; attempt += 1) {
       let p = null;
       try { p = g({ max: 30, difficulty: ladder[Math.min(i, ladder.length - 1)] }, attempt); } catch { p = null; }
