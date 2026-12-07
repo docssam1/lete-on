@@ -33,7 +33,7 @@ export const PACKS = {
       dr("quad-solve", "이차방정식 연습"), [],
       { figure: figSolve, terms: [["근", "방정식을 참으로 만드는 값"]], facts: ["인수분해: 곱이 0이면 한 인수가 0", "<b>근의 공식: x = (−b ± √(b² − 4ac)) ÷ 2a</b>", "일차항 계수가 짝수면 b = 2b′으로 간단히"] },
       "근의 공식에서 부호와 ÷ 2a를 빠뜨리기 쉬워요.",
-      { prompt: "x² − 7x + 12 = 0의 큰 근은?", figure: figSolve, steps: [step("합 7, 곱 12인 두 수 중 큰 수 =", "4", "3과 4예요.", "3 + 4")] }, "c4-quad-solve")
+      { prompt: "x² − 7x + 12 = 0의 큰 근은?", figure: figSolve, steps: [step("합 7, 곱 12인 두 수 중 큰 수 =", "4", "3과 4예요.", "3 + 4")] }, "c4-a4-quad-solve")
   ],
   "0/2": [
     mk("disc-condition", "판별식으로 문자의 값 찾기",

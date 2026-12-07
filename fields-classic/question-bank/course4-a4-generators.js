@@ -20,9 +20,9 @@ function c4QuadSolve({ difficulty = 2 }) {
   const [r1, r2] = distinct(-7, 7), a = difficulty <= 1 ? 1 : sample([1, 2, 3]), b = -a * (r1 + r2), c = a * r1 * r2, hi = Math.max(r1, r2), lo = Math.min(r1, r2);
   const kind = sample(difficulty <= 1 ? ["big"] : ["big", "small", "diffsq"]);
   const f = quad(a, b, c); guard(a * hi * hi + b * hi + c, 0, "root");
-  if (kind === "big") return problem({ prompt: `이차방정식 ${f} = 0의 두 근 중 큰 근을 구하세요.`, subtype: "quad-solve", html: "", answer: String(hi), solution: `${a === 1 ? "" : `${a}로 묶으면 `}(x ${sgn(-r1)})(x ${sgn(-r2)}) = 0이므로 근은 ${r1}, ${r2}이고 큰 근은 ${hi}`, family: "c4-quad-solve" });
-  if (kind === "small") return problem({ prompt: `이차방정식 ${f} = 0의 두 근 중 작은 근을 구하세요.`, subtype: "quad-solve", html: "", answer: String(lo), solution: `근은 ${r1}, ${r2}이고 작은 근은 ${lo}`, family: "c4-quad-solve" });
-  return problem({ prompt: `이차방정식 ${f} = 0의 두 근의 차(큰 근 − 작은 근)를 구하세요.`, subtype: "quad-solve", html: "", answer: String(hi - lo), solution: `근은 ${lo}, ${hi}이므로 차는 ${hi - lo}`, family: "c4-quad-solve" });
+  if (kind === "big") return problem({ prompt: `이차방정식 ${f} = 0의 두 근 중 큰 근을 구하세요.`, subtype: "quad-solve", html: "", answer: String(hi), solution: `${a === 1 ? "" : `${a}로 묶으면 `}(x ${sgn(-r1)})(x ${sgn(-r2)}) = 0이므로 근은 ${r1}, ${r2}이고 큰 근은 ${hi}`, family: "c4-a4-quad-solve" });
+  if (kind === "small") return problem({ prompt: `이차방정식 ${f} = 0의 두 근 중 작은 근을 구하세요.`, subtype: "quad-solve", html: "", answer: String(lo), solution: `근은 ${r1}, ${r2}이고 작은 근은 ${lo}`, family: "c4-a4-quad-solve" });
+  return problem({ prompt: `이차방정식 ${f} = 0의 두 근의 차(큰 근 − 작은 근)를 구하세요.`, subtype: "quad-solve", html: "", answer: String(hi - lo), solution: `근은 ${lo}, ${hi}이므로 차는 ${hi - lo}`, family: "c4-a4-quad-solve" });
 }
 
 // 2. 판별식과 문자 조건
@@ -152,7 +152,7 @@ function c4Amgm({ difficulty = 2 }) {
 
 export const COURSE4_A4_GENERATORS = Object.freeze({ c4QuadSolve, c4DiscCondition, c4VietaBasic, c4VietaMake, c4VietaWrong, c4RealCond, c4TwoLines, c4ParabolaFeatures, c4ParabolaTransform, c4QuadExtreme, c4MultiVarMin, c4DiscExtreme, c4Amgm });
 export const COURSE4_A4_TYPE_ROWS = [
-  ["c4-quad-solve", "number", "이차방정식과 판별식", "이차방정식 풀기", "c4QuadSolve"],
+  ["c4-a4-quad-solve", "number", "이차방정식과 판별식", "이차방정식 풀기", "c4QuadSolve"],
   ["c4-disc-condition", "number", "이차방정식과 판별식", "판별식과 문자 조건", "c4DiscCondition"],
   ["c4-vieta-basic", "number", "근과 계수와의 관계", "근과 계수의 관계 — 값 구하기", "c4VietaBasic"],
   ["c4-vieta-make", "number", "근과 계수와의 관계", "주어진 근으로 이차방정식 만들기", "c4VietaMake"],
@@ -167,7 +167,7 @@ export const COURSE4_A4_TYPE_ROWS = [
   ["c4-amgm", "number", "최댓값과 최솟값", "산술평균과 기하평균", "c4Amgm"]
 ];
 export const COURSE4_A4_GUIDES = Object.freeze({
-  "c4-quad-solve": "인수분해가 되면 두 근을 바로 읽고, 안 되면 완전제곱식이나 근의 공식을 쓴다.",
+  "c4-a4-quad-solve": "인수분해가 되면 두 근을 바로 읽고, 안 되면 완전제곱식이나 근의 공식을 쓴다.",
   "c4-disc-condition": "D = b² − 4ac (일차항 계수가 짝수이면 D/4) — 중근이면 D = 0, 서로 다른 두 실근이면 D > 0.",
   "c4-vieta-basic": "두 근의 합 −b/a, 곱 c/a로 α² + β² = (α + β)² − 2αβ 등을 계산한다.",
   "c4-vieta-make": "새 두 근의 합과 곱을 먼저 구하고 x² − (합)x + (곱) = 0에 대입한다.",

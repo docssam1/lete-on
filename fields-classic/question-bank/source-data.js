@@ -25,7 +25,7 @@ import { COURSE4_G4_TYPE_ROWS, COURSE4_G4_GUIDES } from "./course4-g4-generators
 import { COURSE4_A1_TYPE_ROWS, COURSE4_A1_GUIDES } from "./course4-a1-generators.js?v=20261207d";
 import { COURSE4_A2_TYPE_ROWS, COURSE4_A2_GUIDES } from "./course4-a2-generators.js?v=20261207c";
 import { COURSE4_A3_TYPE_ROWS, COURSE4_A3_GUIDES } from "./course4-a3-generators.js?v=20261207g";
-import { COURSE4_A4_TYPE_ROWS, COURSE4_A4_GUIDES } from "./course4-a4-generators.js?v=20261207j";
+import { COURSE4_A4_TYPE_ROWS, COURSE4_A4_GUIDES } from "./course4-a4-generators.js?v=20261207m";
 import { COURSE3_A1_TYPE_ROWS, COURSE3_A1_GUIDES } from "./course3-a1-generators.js?v=20261129k";
 import { COURSE3_A2_TYPE_ROWS, COURSE3_A2_GUIDES } from "./course3-a2-generators.js?v=20261129i";
 import { COURSE3_A3_TYPE_ROWS, COURSE3_A3_GUIDES } from "./course3-a3-generators.js?v=20261129m";
@@ -5656,10 +5656,10 @@ const C4_A3_UNITS = [
 ];
 const C4_A4_UNITS = [
   c2Unit("이차방정식과 판별식", [7, 5], [4, 5], 5, 15, [
-    ["activity", 1, n4(1, 7), "c4-quad-solve"], ["activity", 2, n4(1, 5), "c4-disc-condition"],
-    ["check", 1, n4(1, 4), "c4-quad-solve"], ["check", 2, n4(1, 5), "c4-disc-condition"],
-    ["advanced", 1, [1, 2], "c4-quad-solve"], ["advanced", 1, [3, 4, 5], "c4-disc-condition"],
-    ["practice", 1, n4(1, 6), "c4-quad-solve"], ["practice", 1, n4(7, 15), "c4-disc-condition"]
+    ["activity", 1, n4(1, 7), "c4-a4-quad-solve"], ["activity", 2, n4(1, 5), "c4-disc-condition"],
+    ["check", 1, n4(1, 4), "c4-a4-quad-solve"], ["check", 2, n4(1, 5), "c4-disc-condition"],
+    ["advanced", 1, [1, 2], "c4-a4-quad-solve"], ["advanced", 1, [3, 4, 5], "c4-disc-condition"],
+    ["practice", 1, n4(1, 6), "c4-a4-quad-solve"], ["practice", 1, n4(7, 15), "c4-disc-condition"]
   ]),
   c2Unit("근과 계수와의 관계", [7, 3, 2], [4, 4, 3], 6, 30, [
     ["activity", 1, n4(1, 4), "c4-vieta-basic"], ["activity", 1, n4(5, 7), "c4-vieta-make"], ["activity", 2, n4(1, 3), "c4-vieta-wrong"], ["activity", 3, [1, 2], "c4-real-cond"],

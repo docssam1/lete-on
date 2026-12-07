@@ -191,7 +191,7 @@ export const DRILL_RECIPES = Object.freeze({
   "course-04-a3/point-line": ["c4-point-line"],
   "course-04-a3/discriminant": ["c4-discriminant"],
   "course-04-a3/vertex-translate": ["c4-vertex-translate"],
-  "course-04-a4/quad-solve": ["c4-quad-solve"],
+  "course-04-a4/quad-solve": ["c4-a4-quad-solve"],
   "course-04-a4/disc-condition": ["c4-disc-condition"],
   "course-04-a4/vieta-basic": ["c4-vieta-basic"],
   "course-04-a4/vieta-make": ["c4-vieta-make"],
