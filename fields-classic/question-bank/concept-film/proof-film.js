@@ -7,7 +7,7 @@ import { THREE, createStage, aimCamera, blendShot } from "./film-engine.js?v=202
 import { createFigure3D } from "./figure3d.js?v=20261128y";
 import { symHtml, symPlain } from "../geo-notation.js?v=20261208c";
 import { $, makeOverlay, startFilm, clamp, seg, ease, easeOut, lerp } from "./film-kit.js?v=20261208c";
-import { buildProofFilm, PROOF_BOOKS, PROOF_TAGS, CUSTOM_FILMS } from "./proof-film-script.js?v=20261208p";
+import { buildProofFilm, PROOF_BOOKS, PROOF_TAGS, CUSTOM_FILMS } from "./proof-film-script.js?v=20261208r";
 
 const q = new URLSearchParams(location.search);
 const book = PROOF_TAGS[q.get("book")] ? q.get("book") : "g1";
