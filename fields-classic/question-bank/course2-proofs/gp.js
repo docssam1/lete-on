@@ -798,4 +798,750 @@ const starCell = {
   }
 };
 
-export const PROOFS = [pointLinePlane, lineKinds, intersections, regions, angleCount_, trianglesFan, trianglesGrid, rectangles, starCell];
+
+// ══════════ BASIC 2 · 위치와 도형 ══════════
+// 원장 2026-12-08: 거리와 중점, 두 직선의 위치 관계, 점과 직선 사이의 거리, 꼬인 위치, 정다각형의 대각선, 정다면체.
+// 그림 속 길이·개수는 모두 그려진 모양에서 코드로 구하고, 설명과 어긋나면 throw 한다.
+const B2 = "BASIC 2 · 위치와 도형";
+const fmt1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
+const unitDir = (a, b) => { const d = dist(a, b) || 1; return P((b.x - a.x) / d, (b.y - a.y) / d); };
+// 끝없이 이어진다는 화살촉
+const endTip = (f, from, to, color, opacity = 1) => {
+  const u = unitDir(from, to);
+  f.path([P(to.x - 15 * u.x - 9 * u.y, to.y - 15 * u.y + 9 * u.x), to, P(to.x - 15 * u.x + 9 * u.y, to.y - 15 * u.y - 9 * u.x)], { stroke: color, w: 3, opacity });
+};
+// 직선(양쪽 화살촉): 직선 {q, d}를 상자 안으로 자른다
+const LBOX = [30, 96, 610, 386];
+const lineAt = (c, deg) => ({ q: c, d: P(Math.cos(deg * Math.PI / 180), -Math.sin(deg * Math.PI / 180)), ang: deg });
+const onLine = (L, s) => P(L.q.x + L.d.x * s, L.q.y + L.d.y * s);
+function infLine(f, L, { stroke = C.ink, w = 3.2, opacity = 1, box = LBOX } = {}) {
+  if (opacity <= 0) return;
+  const [t0, t1] = clipT(L, ...box), a = onLine(L, t0), b = onLine(L, t1);
+  f.seg(a, b, { stroke, w, opacity });
+  endTip(f, b, a, stroke, opacity); endTip(f, a, b, stroke, opacity);
+}
+// 평행 표시(>): 점 q에서 deg 방향
+const chevron = (f, q, deg, color, opacity = 1) => {
+  if (opacity <= 0) return;
+  const u = P(Math.cos(deg * Math.PI / 180), -Math.sin(deg * Math.PI / 180)), n = P(-u.y, u.x);
+  f.path([P(q.x - 10 * u.x + 8 * n.x, q.y - 10 * u.y + 8 * n.y), q, P(q.x - 10 * u.x - 8 * n.x, q.y - 10 * u.y - 8 * n.y)], { stroke: color, w: 2.6, opacity });
+};
+
+// ── ① 두 점 사이의 거리와 중점 ──
+const DM_VARIANTS = [{ L: 8 }, { L: 10 }, { L: 12 }, { L: 6 }];
+const DM = { U: 22, y: 180 };
+const pathLen = (pts) => pts.reduce((s, q, i) => (i ? s + dist(pts[i - 1], q) : 0), 0);
+const distanceMidpoint = {
+  id: "distance-midpoint",
+  unit: B2,
+  title: "두 점 사이의 거리와 중점",
+  vary: "다른 길이로",
+  morph: true,
+  params(seed) { return DM_VARIANTS[seed % DM_VARIANTS.length]; },
+  scenes: [
+    { say: "두 점 ㄱ, ㄴ을 이어 볼게요. 굽은 선으로도, 꺾인 선으로도, 곧은 선으로도 이을 수 있어요. 길이를 재 보면 어느 선이 가장 짧을까요?", line: "ㄱ에서 ㄴ까지 가는 길은 여러 가지", why: "어떤 선으로든 두 점을 이을 수 있어요", ms: 4400 },
+    { say: (p) => `곧은 선, 곧 선분 ㄱㄴ이 가장 짧아요. 두 점을 잇는 선 가운데 가장 짧은 선의 길이를 두 점 사이의 거리라고 해요. 선분 ㄱㄴ의 길이는 ${p.L} cm예요.`, line: (p) => `두 점 사이의 거리 = [[seg:ㄱㄴ]]의 길이 = ${p.L} cm`, why: "선분이 가장 짧아요", ms: 4600 },
+    { say: "선분 ㄱㄴ 위에서 길이를 똑같이 둘로 나누는 점 ㅁ을 찾아요. 이 점을 선분 ㄱㄴ의 중점이라고 해요.", line: "중점 ㅁ = 선분을 똑같이 둘로 나누는 점", why: "ㄱㅁ과 ㅁㄴ의 길이가 같아요", ms: 3800 },
+    { say: (p) => `자로 재 볼게요. ㄱ에서 ㅁ까지가 ${p.L / 2} cm, ㅁ에서 ㄴ까지도 ${p.L / 2} cm예요. 같은 눈금을 두 번 쓰니까 [[seg:ㄱㅁ]]과 [[seg:ㅁㄴ]]의 길이가 같아요.`, line: "[[seg:ㄱㅁ]] = [[seg:ㅁㄴ]]", why: (p) => `0에서 ${p.L / 2}까지, ${p.L / 2}에서 ${p.L}까지 눈금 수가 같아요`, ms: 4600 },
+    { say: (p) => `선분 ㄱㄴ은 선분 ㄱㅁ을 두 번 이은 길이예요. ${p.L / 2} 곱하기 2는 ${p.L}이고, 거꾸로 ${p.L}을 2로 나누면 ${p.L / 2}이에요. 중점까지의 길이는 전체의 반이에요.`, line: (p) => `[[seg:ㄱㅁ]] = [[seg:ㄱㄴ]] ÷ 2 = ${p.L / 2} cm`, why: "똑같은 둘로 나눈 한 쪽이에요", ms: 5000 },
+    { say: (p) => `선분 위의 점이라고 모두 중점은 아니에요. 점 ㅂ을 ㄱ에서 ${p.L / 2 - 1} cm 되는 곳에 찍으면 ㄱㅂ은 ${p.L / 2 - 1} cm, ㅂㄴ은 ${p.L / 2 + 1} cm라서 길이가 달라요. 그래서 점 ㅂ은 중점이 아니에요.`, line: (p) => `${p.L / 2 - 1} cm ≠ ${p.L / 2 + 1} cm → ㅂ은 중점이 아니에요`, why: "두 길이가 같을 때만 중점이에요", ms: 5200 }
+  ],
+  draw(f, k, p) {
+    const { L } = p, { U, y } = DM, half = L / 2;
+    const A = P(320 - L * U / 2, y), B = P(320 + L * U / 2, y), W = B.x - A.x, M = lerp(A, B, 0.5);
+    const curve = Array.from({ length: 41 }, (_, i) => { const t = i / 40; return P(A.x + W * t, A.y - 64 * Math.sin(Math.PI * t)); });
+    const zig = [A, P(A.x + W * 0.3, A.y + 62), P(A.x + W * 0.62, A.y + 20), B];
+    const lens = { seg: Math.round(dist(A, B) / U), curve: Math.round(pathLen(curve) / U), zig: Math.round(pathLen(zig) / U) };
+    must(lens.seg === L && lens.curve > L && lens.zig > L && L % 2 === 0, `거리 ${JSON.stringify(lens)}`);
+    const off = half - 1, Q = lerp(A, B, off / L);
+    must(off > 0 && off !== half && dist(A, Q) / U === off && dist(Q, B) / U === L - off, "ㅂ 위치");
+    const s = [0, 1, 2, 3, 4, 5].map((i) => phase(k, i));
+    const detour = clamp01(s[0] * 3) * (1 - 0.75 * s[1]) * (1 - phase(k, 2, 0, 0.5));
+    // 0. 굽은 선 · 꺾인 선 · 곧은 선
+    f.path(curve, { stroke: C.purple, w: 3, draw: phase(k, 0, 0, 0.45), opacity: detour });
+    f.path(zig, { stroke: C.orange, w: 3, draw: phase(k, 0, 0.3, 0.75), opacity: detour });
+    const segOn = k > 5 ? 0 : 1;
+    const segCol = k > 1 ? C.red : C.blue;
+    if (segOn) f.seg(A, B, { stroke: segCol, w: k > 1 ? 4 : 3.2, grow: phase(k, 0, 0.55, 1), opacity: 1 });
+    const l0 = clamp01(phase(k, 0, 0.75, 1) * 3 - 0.1) * (1 - phase(k, 1, 0, 0.3));
+    f.label(P(320, A.y - 64 - 28), `굽은 선 약 ${lens.curve} cm`, { size: 16, color: C.purple, opacity: l0 * detour });
+    f.label(P(zig[1].x, zig[1].y + 28), `꺾인 선 약 ${lens.zig} cm`, { size: 16, color: C.orange, opacity: l0 * detour });
+    // 점 ㄱ, ㄴ
+    dot(f, A, "ㄱ", P(-26, 2)); dot(f, B, "ㄴ", P(26, 2));
+    // 1. 거리 = 선분의 길이
+    const t1 = phase(k, 1, 0.3, 0.9) * (1 - phase(k, 2, 0, 0.3));
+    if (t1 > 0) { symLabel(f, P(262, 66), "seg", "ㄱㄴ", { color: C.red, opacity: t1 }); f.label(P(298, 66), `= ${L} cm`, { size: 20, color: C.red, opacity: t1, anchor: "start" }); }
+    // 2. 중점
+    const t2 = phase(k, 2, 0, 0.6) * (k > 5 ? 0 : 1);
+    if (t2 > 0 && k <= 5) {
+      f.seg(A, M, { stroke: C.orange, w: 4.4, opacity: t2 }); f.seg(M, B, { stroke: C.green, w: 4.4, opacity: t2 });
+      f.ticks(A, M, { n: 1, color: C.red, opacity: phase(k, 2, 0.4, 0.9) }); f.ticks(M, B, { n: 1, color: C.red, opacity: phase(k, 2, 0.4, 0.9) });
+      dot(f, M, "ㅁ", P(0, -28), clamp(t2 * 2)); f.dot(M, { r: 6.5, fill: C.red, opacity: t2 });
+      const hl = phase(k, 2, 0.5, 1) * (1 - phase(k, 3, 0, 0.3));
+      f.label(P(lerp(A, M, 0.5).x, A.y + 32), `${half} cm`, { size: 17, color: C.orange, opacity: hl });
+      f.label(P(lerp(M, B, 0.5).x, A.y + 32), `${half} cm`, { size: 17, color: C.green, opacity: hl });
+    }
+    // 3. 자로 재기
+    const t3 = phase(k, 3, 0, 0.5) * (1 - phase(k, 4, 0, 0.3));
+    if (t3 > 0) {
+      const ry = 236, rb = 276;
+      f.poly([P(A.x, ry), P(B.x, ry), P(B.x, rb), P(A.x, rb)], { fill: "#f6e7b0", fillOpacity: 0.8, stroke: "#c9ad5c", w: 1.5, opacity: t3 });
+      for (let i = 0; i <= L; i += 1) {
+        const x = A.x + i * U;
+        f.seg(P(x, ry), P(x, ry + (i % 5 === 0 ? 14 : 9)), { stroke: "#7a6a3c", w: 1.3, opacity: t3 });
+        f.label(P(i === 0 ? x + 5 : i === L ? x - 7 : x, 262), String(i), { size: 11, color: "#5d5126", opacity: t3, halo: false });
+      }
+      f.seg(P(A.x, ry), P(M.x, ry), { stroke: C.orange, w: 5, grow: phase(k, 3, 0.2, 0.7), opacity: t3 });
+      f.seg(P(M.x, ry), P(B.x, ry), { stroke: C.green, w: 5, grow: phase(k, 3, 0.5, 1), opacity: t3 });
+      for (const x of [A.x, M.x, B.x]) f.seg(P(x, A.y + 8), P(x, ry), { stroke: C.soft, w: 1.6, dash: "4 4", opacity: t3 });
+      f.label(P(A.x, 304), "0", { size: 16, color: C.ink, opacity: t3 });
+      f.label(P(M.x, 304), `${half} cm`, { size: 16, color: C.red, opacity: t3 });
+      f.label(P(B.x, 304), `${L} cm`, { size: 16, color: C.ink, opacity: t3 });
+    }
+    // 4. 두 번 이은 길이
+    const t4 = phase(k, 4, 0, 0.5) * (1 - phase(k, 5, 0, 0.3));
+    if (t4 > 0) {
+      const y1 = 246, y2 = 292;
+      f.seg(P(A.x, y1), P(B.x, y1), { stroke: C.blue, w: 8, grow: phase(k, 4, 0, 0.5), opacity: t4 });
+      f.seg(P(A.x, y2), P(M.x - 2, y2), { stroke: C.orange, w: 8, grow: phase(k, 4, 0.3, 0.7), opacity: t4 });
+      f.seg(P(M.x + 2, y2), P(B.x, y2), { stroke: C.green, w: 8, grow: phase(k, 4, 0.5, 0.9), opacity: t4 });
+      f.seg(P(M.x, y1 - 14), P(M.x, y2 + 14), { stroke: C.red, w: 1.8, dash: "4 4", opacity: t4 });
+      f.label(P(320, y1 - 26), `${L} cm`, { size: 18, color: C.blue, opacity: t4 });
+      f.label(P(lerp(A, M, 0.5).x, y2 + 28), `${half} cm`, { size: 18, color: C.orange, opacity: t4 });
+      f.label(P(lerp(M, B, 0.5).x, y2 + 28), `${half} cm`, { size: 18, color: C.green, opacity: t4 });
+    }
+    // 5. 중점이 아닌 점
+    const t5 = phase(k, 5, 0, 0.5);
+    if (t5 > 0) {
+      f.seg(A, Q, { stroke: C.orange, w: 4.4, opacity: t5 }); f.seg(Q, B, { stroke: C.green, w: 4.4, opacity: t5 });
+      f.ticks(A, Q, { n: 1, color: C.red, opacity: t5 }); f.ticks(Q, B, { n: 2, color: C.red, opacity: t5 });
+      f.dot(M, { r: 4.5, fill: C.soft, opacity: t5 }); f.label(P(M.x, A.y + 56), "ㅁ", { size: 15, color: C.soft, opacity: t5 });
+      dot(f, Q, "ㅂ", P(0, -28), t5); f.dot(Q, { r: 6.5, fill: C.red, opacity: t5 });
+      f.label(P(lerp(A, Q, 0.5).x, A.y + 28), `${off} cm`, { size: 17, color: C.orange, opacity: t5 });
+      f.label(P(lerp(Q, B, 0.5).x + 6, A.y + 28), `${L - off} cm`, { size: 17, color: C.green, opacity: t5 });
+    }
+    const si = Math.min(5, Math.max(0, Math.ceil(k) - 1));
+    const nt = [`곧은 선 ${L} cm · 굽은 선 약 ${lens.curve} cm · 꺾인 선 약 ${lens.zig} cm`, `거리 = 선분의 길이 = ${L} cm`, "ㄱㅁ = ㅁㄴ → ㅁ은 중점", `${half} cm = ${half} cm`, `${half} × 2 = ${L} · ${L} ÷ 2 = ${half}`, `${off} cm ≠ ${L - off} cm → 중점이 아니에요`];
+    f.note(P(320, 418), nt[si], { color: C.red, opacity: phase(k, si, 0.4, 0.9) });
+  }
+};
+
+// ── ② 두 직선의 위치 관계(평면) ──
+const TL = { c: P(320, 232), gap: 96 };
+const TL_VARIANTS = [{ tilt: 58, tl: 0 }, { tilt: 48, tl: -6 }, { tilt: 66, tl: 5 }, { tilt: 40, tl: -3 }];
+const lineKind = (A, B) => {
+  const cr = A.d.x * B.d.y - A.d.y * B.d.x;
+  if (Math.abs(cr) > 1e-6) return Math.abs(A.d.x * B.d.x + A.d.y * B.d.y) < 1e-6 ? "perp" : "meet";
+  return Math.abs((B.q.x - A.q.x) * A.d.y - (B.q.y - A.q.y) * A.d.x) < 1e-6 ? "same" : "parallel";
+};
+// 장면마다 직선 ㄷㄹ(m)이 서 있는 자리: 직선 ㄱㄴ(l)은 늘 그대로
+function tlState(k, p) {
+  const u2 = phase(k, 2, 0, 0.85), u3 = phase(k, 3, 0, 0.8), u4 = phase(k, 4, 0, 0.85);
+  return { l: lineAt(TL.c, p.tl), m: lineAt(P(TL.c.x, TL.c.y + TL.gap * (u2 - u3)), p.tl + p.tilt * (1 - u2) + 90 * u4) };
+}
+const tlRow = (f, sym, op) => {
+  if (op <= 0) return;
+  f.label(P(190, 66), "직선", { size: 19, color: C.blue, opacity: op });
+  symLabel(f, P(252, 66), "line", "ㄱㄴ", { size: 19, color: C.blue, opacity: op });
+  f.label(P(322, 66), sym, { size: 26, color: C.red, opacity: op, halo: false });
+  f.label(P(392, 66), "직선", { size: 19, color: C.orange, opacity: op });
+  symLabel(f, P(454, 66), "line", "ㄷㄹ", { size: 19, color: C.orange, opacity: op });
+};
+const twoLines = {
+  id: "two-lines-position",
+  unit: B2,
+  title: "두 직선의 위치 관계 — 만나거나, 만나지 않거나",
+  vary: "다른 각도로",
+  morph: true,
+  params(seed) { return TL_VARIANTS[seed % TL_VARIANTS.length]; },
+  scenes: [
+    { say: "한 평면 위에 직선 ㄱㄴ과 직선 ㄷㄹ이 있어요. 이 두 직선은 어떤 위치에 있을 수 있을까요? 하나씩 알아봐요.", line: "한 평면 위의 두 직선", why: "위치 관계는 만나는 점의 수로 가려요", ms: 3600 },
+    { say: "두 직선이 한 점에서 만나요. 이 점이 교점이에요. 한 점에서 만나는 경우에는 교점이 1개예요.", line: "한 점에서 만난다 → 교점 1개", why: "서로 다른 방향이면 직선은 한 번 만나요", ms: 3800 },
+    { say: "직선 ㄷㄹ을 돌리면서 아래로 옮겨요. 교점이 점점 멀어지다가 사라져요. 아무리 늘여도 만나지 않는 두 직선은 평행하다고 해요. 기호는 ∥로 써요.", line: "평행하다: [[line:ㄱㄴ]] ∥ [[line:ㄷㄹ]]", why: "만나지 않으니 교점이 0개예요", ms: 4800 },
+    { say: "두 직선이 완전히 겹치는 경우도 있어요. 이때는 두 직선이 일치한다고 해요. 어느 점을 골라도 두 직선 위에 모두 있어서 교점이 무수히 많아요.", line: "일치한다: [[line:ㄱㄴ]] = [[line:ㄷㄹ]]", why: "모든 점이 두 직선 위에 있어요", ms: 4600 },
+    { say: "다시 한 점에서 만나는 경우로 돌아가요. 두 직선이 만나서 이루는 각이 90°이면 두 직선은 수직이라고 하고, 기호는 ⊥로 써요.", line: "수직이다: [[line:ㄱㄴ]] ⊥ [[line:ㄷㄹ]]", why: "만나서 이루는 각이 직각이에요", ms: 4400 },
+    { say: "수직으로 만나는 두 직선에서 한 직선을 다른 직선의 수선이라고 해요. 수선이 직선과 만나는 점 ㅁ을 수선의 발이라고 해요.", line: "[[line:ㄷㄹ]]은 [[line:ㄱㄴ]]의 수선, 점 ㅁ = 수선의 발", why: "수직은 만나는 경우 가운데 특별한 경우예요", ms: 4400 },
+    { say: "정리해요. 한 평면 위의 두 직선은 한 점에서 만나거나, 만나지 않고 평행하거나, 완전히 겹쳐요. 만나는 경우 가운데 90°로 만나는 것이 수직이에요.", line: "만난다 · 평행하다 · 일치한다", why: "교점이 1개, 0개, 무수히 많이", ms: 4400 }
+  ],
+  draw(f, k, p) {
+    const { l, m } = tlState(k, p);
+    for (const [kk, want] of [[2, "meet"], [3, "parallel"], [4, "same"], [5, "perp"]]) must(lineKind(tlState(kk, p).l, tlState(kk, p).m) === want, `위치 관계 ${kk} ${want}`);
+    const s = [0, 1, 2, 3, 4, 5, 6].map((i) => phase(k, i));
+    const mini = phase(k, 6, 0, 0.45), main = 1 - mini;
+    // 직선
+    if (main > 0) {
+      const ov = phase(k, 3, 0.5, 1) * (1 - phase(k, 4, 0, 0.25));
+      infLine(f, l, { stroke: C.blue, w: 3.4 + 3.2 * ov, opacity: clamp01(s[0] * 3) * main * (1 - 0.45 * ov) });
+      infLine(f, m, { stroke: C.orange, w: 3.4 - 0.8 * ov, opacity: clamp01(s[0] * 3) * main });
+      const nm = clamp01(s[0] * 2 - 1) * main;
+      for (const [sv, name] of [[-185, "ㄱ"], [185, "ㄴ"]]) dot(f, onLine(l, sv), name, P(0, -26), nm);
+      for (const [sv, name] of [[-95, "ㄷ"], [95, "ㄹ"]]) { const q = onLine(m, sv), o = polar(P(0, 0), 26, m.ang + (sv > 0 ? 90 : -90)); dot(f, q, name, o, nm); }
+      // 교점
+      const kind = lineKind(l, m);
+      if (kind === "meet" || kind === "perp") {
+        const q = (() => { const det = l.d.x * m.d.y - l.d.y * m.d.x, t = ((m.q.x - l.q.x) * m.d.y - (m.q.y - l.q.y) * m.d.x) / det; return onLine(l, t); })();
+        if (q.x > 60 && q.x < 580 && q.y > 100 && q.y < 380) {
+          const showQ = k < 2 ? phase(k, 1, 0, 0.5) : k < 3 ? 1 : k < 5 ? phase(k, 4, 0.2, 0.6) : 1;
+          f.dot(q, { r: 6.5, fill: C.red, opacity: showQ * main });
+          if (k > 1 && k <= 3) f.label(polar(q, 36, l.ang + p.tilt / 2 + 90), "교점", { size: 19, color: C.red, opacity: clamp01(phase(k, 1, 0.3, 0.9) * (1 - phase(k, 2, 0.1, 0.4))) * main });
+          if (k > 4) {
+            // 직각 표시 네 곳
+            const dirs = [l.d, m.d, P(-l.d.x, -l.d.y), P(-m.d.x, -m.d.y)], pt4 = dirs.map((d) => P(q.x + d.x * 40, q.y + d.y * 40));
+            f.right(q, pt4[0], pt4[1], { size: 15, color: C.red, opacity: phase(k, 4, 0.85, 1) * main });
+            f.label(polar(q, 50, l.ang + 45), "90°", { size: 17, color: C.red, opacity: phase(k, 4, 0.9, 1) * main });
+          }
+        }
+      }
+      // 평행 표시
+      const par = phase(k, 2, 0.85, 1) * (1 - phase(k, 3, 0, 0.3));
+      chevron(f, onLine(l, 118), l.ang, C.blue, par * main); chevron(f, onLine(m, 52), m.ang, C.orange, par * main);
+      // 5. 수선의 발
+      const t5 = phase(k, 5, 0.1, 0.7);
+      if (t5 > 0) {
+        f.label(polar(TL.c, 28, l.ang + 225), "ㅁ", { size: 19, color: C.red, opacity: t5 * main });
+        f.label(polar(TL.c, 84, l.ang - 45), "수선의 발", { size: 17, color: C.red, opacity: t5 * main });
+        f.label(P(onLine(m, 66).x + 40, onLine(m, 66).y), "수선", { size: 17, color: C.orange, opacity: t5 * main });
+      }
+      tlRow(f, "∥", par * main);
+      tlRow(f, "=", phase(k, 3, 0.8, 1) * (1 - phase(k, 4, 0, 0.3)) * main);
+      tlRow(f, "⊥", phase(k, 4, 0.85, 1) * main);
+    }
+    // 6. 정리
+    if (mini > 0) {
+      const cy = 170, cx = [110, 320, 530], H = 78, dirv = (deg) => lineAt(P(0, 0), deg).d;
+      const seg = (c, deg, col, w, opN) => { const d = dirv(deg); f.seg(P(c.x - d.x * H, c.y - d.y * H), P(c.x + d.x * H, c.y + d.y * H), { stroke: col, w, opacity: opN }); };
+      const mk = [
+        { a: lineAt(P(cx[0], cy), 10), b: lineAt(P(cx[0], cy), 70), want: "meet", t1: "한 점에서 만나요", t2: "교점 1개" },
+        { a: lineAt(P(cx[1], cy - 26), 10), b: lineAt(P(cx[1], cy + 26), 10), want: "parallel", t1: "만나지 않아요", t2: "교점 0개" },
+        { a: lineAt(P(cx[2], cy), 10), b: lineAt(P(cx[2], cy), 10), want: "same", t1: "완전히 겹쳐요", t2: "교점이 무수히 많아요" }
+      ];
+      mk.forEach((q, i) => {
+        must(lineKind(q.a, q.b) === q.want, `정리 ${i}`);
+        const op = phase(k, 6, 0.15 + 0.15 * i, 0.55 + 0.15 * i);
+        if (q.want === "same") { seg(q.a.q, 10, C.blue, 6.5, op * 0.55); seg(q.b.q, 10, C.orange, 2.6, op); }
+        else { seg(q.a.q, q.a.ang, C.blue, 3.4, op); seg(q.b.q, q.b.ang, C.orange, 3.4, op); }
+        if (q.want === "meet") f.dot(q.a.q, { r: 6, fill: C.red, opacity: op });
+        if (q.want === "parallel") { chevron(f, P(cx[1] + 22, cy - 26 - 4), 10, C.blue, op); chevron(f, P(cx[1] + 22, cy + 26 - 4), 10, C.orange, op); }
+        f.label(P(cx[i], 262), q.t1, { size: 17, color: C.ink, opacity: op });
+        f.label(P(cx[i], 292), q.t2, { size: 15, color: C.red, opacity: op });
+      });
+      const o2 = phase(k, 6, 0.7, 1), c2 = P(104, 352), dA = dirv(0), dB = dirv(90);
+      f.seg(P(c2.x - 40, c2.y), P(c2.x + 40, c2.y), { stroke: C.blue, w: 3.2, opacity: o2 });
+      f.seg(P(c2.x, c2.y - 34), P(c2.x, c2.y + 34), { stroke: C.orange, w: 3.2, opacity: o2 });
+      f.right(c2, P(c2.x + dA.x * 30, c2.y), P(c2.x, c2.y - 30), { size: 13, color: C.red, opacity: o2 });
+      f.label(P(166, 352), "90°로 만나면 수직 ⊥", { size: 20, color: C.red, opacity: o2, anchor: "start" });
+    }
+    const nt = ["한 평면 위의 두 직선", "한 점에서 만나요 → 교점 1개", "만나지 않아요 → 교점 0개", "완전히 겹쳐요 → 교점이 무수히 많아요", "90°로 만나요 → 수직", "수선 ⊥ 직선 ㄱㄴ · 수선의 발 ㅁ", "만난다 · 평행하다 · 일치한다"], i = Math.min(6, Math.max(0, Math.ceil(k) - 1));
+    f.note(P(320, 418), nt[i], { color: C.red, opacity: phase(k, i, 0.4, 0.9) });
+  }
+};
+
+// ── ③ 점과 직선 사이의 거리 ──
+const PD3 = { U: 28, ly: 330, xs: [-6, -3, 0, 2, 5] };
+const PD3_VARIANTS = [{ h: 6, px: 300 }, { h: 7, px: 270 }, { h: 5, px: 340 }, { h: 6, px: 320 }];
+const pointLine = {
+  id: "point-line-distance",
+  unit: B2,
+  title: "점과 직선 사이의 거리 — 수직으로 이은 선분",
+  vary: "다른 거리로",
+  morph: true,
+  params(seed) { return PD3_VARIANTS[seed % PD3_VARIANTS.length]; },
+  scenes: [
+    { say: "점 ㄱ에서 직선 ㄴㄷ 위의 점까지 선분을 여러 개 그을 수 있어요. 점 ㄱ과 직선 ㄴㄷ 사이의 거리는 이 가운데 어느 선분의 길이일까요?", line: "점 ㄱ에서 직선 ㄴㄷ까지 그은 선분 5개", why: "직선 위의 점은 어디든 고를 수 있어요", ms: 4400 },
+    { say: "선분의 길이를 재 볼게요. 직선 위의 점이 ㄱ의 바로 아래에 가까워질수록 선분이 짧아져요. 바로 아래의 점까지 그은 선분이 가장 짧아요.", line: "바로 아래에 가까울수록 짧아진다", why: (p) => `가장 긴 것 ${fmt1(Math.hypot(6, p.h))} cm에서 ${p.h} cm까지 줄어요`, ms: 5600 },
+    { say: "가장 짧은 선분은 직선 ㄴㄷ과 수직이에요. 직선과 수직인 선분을 수선, 수선이 직선과 만나는 점 ㄹ을 수선의 발이라고 해요.", line: "[[seg:ㄱㄹ]] ⊥ [[line:ㄴㄷ]], 점 ㄹ = 수선의 발", why: "수선이 가장 짧은 선분이에요", ms: 4400 },
+    { say: (p) => `점과 직선 사이의 거리는 점에서 직선에 내린 수선의 길이예요. 선분 ㄱㄹ의 길이가 ${p.h} cm이니까 점 ㄱ과 직선 ㄴㄷ 사이의 거리는 ${p.h} cm예요.`, line: (p) => `점과 직선 사이의 거리 = [[seg:ㄱㄹ]]의 길이 = ${p.h} cm`, why: "가장 짧은 길이를 거리로 약속했어요", ms: 4400 },
+    { say: "왜 수선이 가장 짧을까요? 직선 위의 다른 점 ㅅ을 잡아 직각삼각형 ㄱㄹㅅ을 만들면, 수선 ㄱㄹ은 직각을 낀 변이고 선분 ㄱㅅ은 직각의 맞은편 변인 빗변이에요. 직각삼각형에서는 빗변이 가장 길어요.", line: "빗변 [[seg:ㄱㅅ]] > 수선 [[seg:ㄱㄹ]]", why: "직각삼각형에서는 빗변이 가장 길어요", ms: 6000 },
+    { say: (p) => `직선과 평행한 직선 사이의 거리도 같은 방법으로 재요. 평행한 두 직선 사이에 수선을 어디에 그어도 길이가 ${p.h} cm로 똑같아요. 그래서 평행선 사이의 거리는 어디서 재도 같아요.`, line: (p) => `평행선 사이의 거리 = ${p.h} cm (어디서 재도 같다)`, why: "두 직선이 평행하면 서로 멀어지지도 가까워지지도 않아요", ms: 5600 }
+  ],
+  draw(f, k, p) {
+    const { U, ly, xs } = PD3, h = p.h, Pp = P(p.px, ly - h * U);
+    const ends = xs.map((dx) => P(p.px + dx * U, ly)), lens = xs.map((dx) => Math.hypot(dx, h)), foot = ends[2];
+    const order = xs.map((_, i) => i).sort((a, b) => lens[b] - lens[a]);
+    must(order.map((i) => xs[i]).join() === "-6,5,-3,2,0", `순서 ${order.map((i) => xs[i])}`);
+    must(order.every((i, j) => !j || lens[order[j - 1]] > lens[i]) && dist(Pp, foot) / U === h && lens.every((v, i) => i === 2 || v > h), "수선이 가장 짧아야 해요");
+    must(new Set(lens.map(fmt1)).size === 5, "길이 글자 겹침");
+    const s = [0, 1, 2, 3, 4, 5].map((i) => phase(k, i));
+    const f5 = 1 - phase(k, 5, 0, 0.4);
+    infLine(f, lineAt(P(320, ly), 0), { stroke: C.ink, w: 3.2, box: [30, 0, 610, 440] });
+    f.dot(P(54, ly)).label(P(54, ly + 26), "ㄴ", { size: 17 }); f.dot(P(586, ly)).label(P(586, ly + 26), "ㄷ", { size: 17 });
+    f.label(P(520, ly - 36), "직선", { size: 17, color: C.ink, opacity: f5 }); symLabel(f, P(572, ly - 36), "line", "ㄴㄷ", { size: 17, opacity: f5 });
+    // 5개 선분
+    const act = k <= 1 ? -1 : k >= 2 ? 4 : Math.min(4, Math.floor(clamp((k - 1 - 0.08) / 0.84) * 5));
+    ends.forEach((e, i) => {
+      const g = phase(k, 0, 0.12 + 0.17 * i, 0.3 + 0.17 * i);
+      const rank = order.indexOf(i), hot = k > 1 && k < 2 && rank === act;
+      const isFoot = i === 2, keep = k >= 2 && isFoot, out = k >= 2 && !isFoot;
+      let op = (out ? 0.3 : 1) * f5;
+      if (k >= 3) op *= isFoot ? 1 : 1 - phase(k, 3, 0, 0.4);
+      f.seg(Pp, e, { stroke: keep ? C.red : GROUP[i], w: keep ? 4.4 : hot ? 4.2 : 2.6, grow: g, opacity: g > 0 ? op * (k > 1 && k < 2 && rank > act ? 0.45 : 1) : 0 });
+      if (k > 1 && k < 3 && rank <= act) f.label(P(e.x, ly + 26), fmt1(lens[i]), { size: 15, color: rank === act && k < 2 ? C.red : C.ink, opacity: phase(k, 1, 0.05, 0.2) * (1 - phase(k, 2, 0, 0.4)) });
+    });
+    dot(f, Pp, "ㄱ", P(0, -26)); f.dot(Pp, { r: 6, fill: C.red });
+    // 2. 수선과 수선의 발
+    const t2 = phase(k, 2, 0.1, 0.7);
+    if (t2 > 0 && k < 5) {
+      f.right(foot, P(foot.x, foot.y - 30), P(foot.x + 30, foot.y), { size: 14, color: C.red, opacity: t2 * f5 });
+      f.dot(foot, { r: 6, fill: C.red, opacity: t2 * f5 }); f.label(P(foot.x, ly + 26), "ㄹ", { size: 17, color: C.red, opacity: phase(k, 2, 0.45, 0.9) * f5 });
+      f.label(P(foot.x + 62, ly + 28), "수선의 발", { size: 15, color: C.red, opacity: phase(k, 2, 0.45, 0.9) * f5 });
+      f.label(P(foot.x + 44, Pp.y + 24), "수선", { size: 17, color: C.red, opacity: t2 * f5 * (1 - phase(k, 3, 0, 0.3)) });
+    }
+    // 3. 거리
+    const t3 = phase(k, 3, 0.1, 0.7) * (1 - phase(k, 4, 0, 0.3));
+    if (t3 > 0) {
+      vBracket(f, p.px + 32, Pp.y, ly, { stroke: C.red, w: 2.2, opacity: t3 });
+      const my = (Pp.y + ly) / 2;
+      symLabel(f, P(p.px + 74, my), "seg", "ㄱㄹ", { size: 19, color: C.red, opacity: t3 });
+      f.label(P(p.px + 100, my), `= ${h} cm`, { size: 19, color: C.red, opacity: t3, anchor: "start" });
+    }
+    // 4. 직각삼각형
+    const t4 = phase(k, 4, 0, 0.6) * f5;
+    if (t4 > 0) {
+      const S = ends[4], mid = lerp(Pp, S, 0.5), dv = unitDir(Pp, S), nrm = P(dv.y, -dv.x);
+      f.poly([Pp, foot, S], { fill: C.orangeSoft, fillOpacity: 0.6, stroke: "none", opacity: t4 });
+      f.seg(Pp, S, { stroke: C.orange, w: 4.4, opacity: t4 }); f.seg(Pp, foot, { stroke: C.red, w: 4.4, opacity: t4 });
+      f.right(foot, P(foot.x, foot.y - 30), P(foot.x + 30, foot.y), { size: 14, color: C.red, opacity: t4 });
+      f.dot(S, { r: 6, fill: C.orange, opacity: t4 }); f.label(P(S.x, ly + 26), "ㅅ", { size: 17, color: C.orange, opacity: t4 });
+      f.label(P(mid.x + nrm.x * 34, mid.y + nrm.y * 34), `빗변 ${fmt1(lens[4])} cm`, { size: 17, color: C.orange, opacity: phase(k, 4, 0.3, 0.8) });
+    }
+    // 5. 평행선 사이의 거리
+    const t5 = phase(k, 5, 0.1, 0.8);
+    if (t5 > 0) {
+      const tops = [p.px - 170, p.px, p.px + 170];
+      infLine(f, lineAt(P(320, Pp.y), 0), { stroke: C.orange, w: 3.2, opacity: t5, box: [30, 0, 610, 440] });
+      tops.forEach((x, i) => {
+        const a = P(x, Pp.y), b = P(x, ly), op = clamp01(t5 * 3 - 0.3 * i);
+        f.seg(a, b, { stroke: C.red, w: 3.4, opacity: op });
+        f.ticks(a, b, { n: 1, color: C.red, opacity: op });
+        f.right(b, P(x, b.y - 30), P(x + 30, b.y), { size: 14, color: C.red, opacity: op });
+        if (i !== 1) f.dot(a, { r: 5, fill: C.orange, opacity: op });
+        f.label(P(x - 40, (a.y + b.y) / 2), `${h} cm`, { size: 17, color: C.red, opacity: op });
+      });
+      f.label(P(tops[0], Pp.y - 26), "ㅂ", { size: 17, color: C.orange, opacity: t5 }); f.label(P(tops[2], Pp.y - 26), "ㅁ", { size: 17, color: C.orange, opacity: t5 });
+      chevron(f, P(p.px - 96, ly), 0, C.ink, phase(k, 5, 0.6, 1)); chevron(f, P(p.px - 96, Pp.y), 0, C.orange, phase(k, 5, 0.6, 1));
+      f.label(P(190, 66), "직선", { size: 19, color: C.orange, opacity: t5 }); symLabel(f, P(252, 66), "line", "ㅂㅁ", { size: 19, color: C.orange, opacity: t5 });
+      f.label(P(322, 66), "∥", { size: 26, color: C.red, opacity: t5, halo: false });
+      f.label(P(392, 66), "직선", { size: 19, color: C.ink, opacity: t5 }); symLabel(f, P(454, 66), "line", "ㄴㄷ", { size: 19, color: C.ink, opacity: t5 });
+    }
+    const nt = ["점 ㄱ에서 직선 ㄴㄷ까지 선분 5개", "수선의 발에 가까울수록 짧아져요", "수선의 발 ㄹ → 직각", `점과 직선 사이의 거리 = ${h} cm`, `빗변 ${fmt1(lens[4])} cm > 수선 ${h} cm`, `평행선 사이의 거리 = ${h} cm (어디서 재도)`], i = Math.min(5, Math.max(0, Math.ceil(k) - 1));
+    f.note(P(320, 418), nt[i], { color: C.red, opacity: phase(k, i, 0.4, 0.9) });
+  }
+};
+
+const BASIC2_A = [distanceMidpoint, twoLines, pointLine];
+
+
+// ── ④ 공간에서의 위치 관계 — 꼬인 위치 ──
+// 직육면체(기울인 투영). 꼭짓점 ㄱㄴㄷㄹ(아래) ㅁㅂㅅㅇ(위), 앞에서 보이는 면은 ㄱㄴㅂㅁ.
+const CU_NAMES = ["ㄱ", "ㄴ", "ㄷ", "ㄹ", "ㅁ", "ㅂ", "ㅅ", "ㅇ"];
+const CU_V = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
+const CU_EDGES = (() => { const out = []; for (let i = 0; i < 8; i += 1) for (let j = i + 1; j < 8; j += 1) if (CU_V[i].filter((v, a) => v !== CU_V[j][a]).length === 1) out.push([i, j]); return out; })();
+const cuAxis = ([i, j]) => CU_V[i].findIndex((v, a) => v !== CU_V[j][a]);
+const cuName = (e) => CU_NAMES[e[0]] + CU_NAMES[e[1]];
+const cuHidden = (e) => e.includes(3);
+const cuKind = (a, b) => (a.some((v) => b.includes(v)) ? "meet" : cuAxis(a) === cuAxis(b) ? "parallel" : "skew");
+const cuTally = (base) => { const t = { meet: [], parallel: [], skew: [] }; for (const e of CU_EDGES) if (e !== base) t[cuKind(base, e)].push(e); return t; };
+const cuProject = (p, x0, y0) => (v) => P(x0 + v[0] * p.w + v[1] * p.dx, y0 - v[2] * p.h - v[1] * p.dy);
+const CU_LABEL = [P(-24, 10), P(24, 12), P(26, 10), P(22, 22), P(-24, -6), P(-6, -26), P(24, -10), P(-20, -14)];
+function cuboidBase(f, pt, { fill = 0.5, op = 1 } = {}) {
+  for (const [face, col] of [[[0, 1, 5, 4], C.blueSoft], [[4, 5, 6, 7], C.greenSoft], [[1, 2, 6, 5], C.orangeSoft]]) f.poly(face.map((i) => pt(CU_V[i])), { fill: col, fillOpacity: fill, stroke: "none", opacity: op });
+  for (const e of CU_EDGES) f.seg(pt(CU_V[e[0]]), pt(CU_V[e[1]]), { stroke: cuHidden(e) ? C.soft : C.ink, w: cuHidden(e) ? 2 : 3, dash: cuHidden(e) ? "6 5" : undefined, opacity: op });
+}
+const cuEdgeHi = (f, pt, e, color, w, opacity = 1) => f.seg(pt(CU_V[e[0]]), pt(CU_V[e[1]]), { stroke: color, w, dash: cuHidden(e) ? "7 5" : undefined, opacity });
+const CU_VARIANTS = [{ w: 200, h: 140, dx: 90, dy: 64 }, { w: 190, h: 150, dx: 100, dy: 58 }, { w: 210, h: 130, dx: 80, dy: 70 }, { w: 195, h: 145, dx: 95, dy: 60 }];
+const SK_COL = { meet: C.green, parallel: C.blue, skew: C.orange };
+const SK_NAME = { meet: "만난다", parallel: "평행하다", skew: "꼬인 위치" };
+const E_AB = CU_EDGES.find((e) => cuName(e) === "ㄱㄴ"), E_AE = CU_EDGES.find((e) => cuName(e) === "ㄱㅁ");
+const skewLines = {
+  id: "skew-lines",
+  unit: B2,
+  title: "공간에서의 위치 관계 — 꼬인 위치",
+  vary: "다른 모양으로",
+  morph: true,
+  params(seed) { return CU_VARIANTS[seed % CU_VARIANTS.length]; },
+  scenes: [
+    { say: "직육면체에서 면과 면이 만나는 선분을 모서리라고 해요. 모서리는 모두 12개예요. 모서리 ㄱㄴ을 기준으로 삼고, 나머지 11개 모서리가 놓인 직선이 직선 ㄱㄴ과 어떤 위치에 있는지 살펴봐요.", line: "기준: 모서리 ㄱㄴ, 나머지 모서리 11개", why: "공간에서도 만나는지, 평행한지를 따져요", ms: 5200 },
+    { say: "모서리 ㄱㄴ과 한 점에서 만나는 모서리는 ㄱㄹ, ㄱㅁ, ㄴㄷ, ㄴㅂ이에요. 꼭짓점 ㄱ이나 ㄴ을 지나는 모서리라서 모두 4개예요.", line: "한 점에서 만난다 → 4개", why: "ㄱ이나 ㄴ을 지나는 모서리예요", ms: 4400 },
+    { say: "모서리 ㄱㄴ과 방향이 같아 만나지 않는 모서리는 ㄷㄹ, ㅁㅂ, ㅅㅇ이에요. 같은 평면 위에 있으면서 만나지 않으니 평행해요. 모두 3개예요.", line: "평행하다: [[line:ㄱㄴ]] ∥ [[line:ㅁㅂ]] → 3개", why: "같은 평면 위에서 만나지 않아요", ms: 4600 },
+    { say: "나머지 모서리는 ㄷㅅ, ㄹㅇ, ㅂㅅ, ㅁㅇ이에요. 이 모서리들은 직선 ㄱㄴ과 만나지도 않고 평행하지도 않아요. 이런 위치를 꼬인 위치라고 해요. 모두 4개예요.", line: "꼬인 위치 = 만나지도 않고 평행하지도 않다 → 4개", why: "한 평면 위에 있지 않아요", ms: 5200 },
+    { say: "평면에서는 만나지 않으면 늘 평행했어요. 그런데 공간에서는 만나지도 평행하지도 않은 꼬인 위치가 생겨요. 세 가지를 모두 더하면 4 더하기 3 더하기 4, 11개예요.", line: "4 + 3 + 4 = 11개", why: "나머지 11개 모서리를 빠짐없이 나눴어요", ms: 5000 },
+    { say: "기준 모서리를 ㄱㅁ으로 바꿔도 같아요. 만나는 모서리가 4개, 평행한 모서리가 3개, 꼬인 모서리가 4개예요. 어느 모서리를 골라도 개수가 같아요.", line: "모서리 ㄱㅁ → 만난다 4개, 평행 3개, 꼬인 위치 4개", why: "직육면체는 모서리마다 같은 모양으로 놓여 있어요", ms: 5000 }
+  ],
+  draw(f, k, p) {
+    const pt0 = cuProject(p, 112, 345), pt = (v) => pt0(v);
+    for (const e of CU_EDGES) { const t = cuTally(e); must(t.meet.length === 4 && t.parallel.length === 3 && t.skew.length === 4, `${cuName(e)} 4·3·4`); }
+    const { meet, parallel, skew } = cuTally(E_AB);
+    must(cuName(meet[0]) && meet.map(cuName).sort().join() === "ㄱㄹ,ㄱㅁ,ㄴㄷ,ㄴㅂ" && parallel.map(cuName).sort().join() === "ㄷㄹ,ㅁㅂ,ㅅㅇ" && skew.map(cuName).sort().join() === "ㄷㅅ,ㄹㅇ,ㅁㅇ,ㅂㅅ", "ㄱㄴ 분류");
+    const s = [0, 1, 2, 3, 4, 5].map((i) => phase(k, i));
+    const back5 = phase(k, 5, 0, 0.4);
+    cuboidBase(f, pt);
+    CU_NAMES.forEach((n, i) => { const q = pt(CU_V[i]); f.dot(q, { r: i === 3 ? 3.6 : 4.5, fill: i === 3 ? C.soft : C.ink }); f.label(add(q, CU_LABEL[i]), n, { size: 17, color: i === 3 ? C.soft : C.ink }); });
+    const base = k > 5 ? E_AE : E_AB;
+    const gr = { meet: 1, parallel: 2, skew: 3 };
+    const hiOf = (kind, idx) => (k <= 4 ? phase(k, gr[kind], 0, 0.5) : k <= 5 ? 1 : 1);
+    const tal = cuTally(base);
+    for (const kind of ["meet", "parallel", "skew"]) {
+      tal[kind].forEach((e, i) => {
+        let op;
+        if (k <= 4) op = clamp01(phase(k, gr[kind], 0.05 + 0.1 * i, 0.4 + 0.1 * i));
+        else if (k <= 5) op = 1;
+        else op = clamp01(phase(k, 5, 0.3 + 0.07 * (gr[kind] - 1) * 2 + 0.03 * i, 0.7 + 0.07 * (gr[kind] - 1) * 2));
+        const keepOld = k > 5 ? 1 - back5 : 1;
+        if (k > 5) { const oldKind = cuKind(E_AB, e); void oldKind; }
+        cuEdgeHi(f, pt, e, SK_COL[kind], 5, op * (k > 5 ? 1 : 1)); void keepOld; void hiOf;
+      });
+    }
+    // 기준 모서리
+    cuEdgeHi(f, pt, base, C.red, 6, k > 5 ? phase(k, 5, 0, 0.4) : 1);
+    if (k > 5 && back5 < 1) cuEdgeHi(f, pt, E_AB, C.red, 6, 1 - back5);
+    // 오른쪽 목록
+    const rows = [["meet", 120], ["parallel", 220], ["skew", 320]];
+    rows.forEach(([kind, y]) => {
+      const op = k <= 4 ? phase(k, gr[kind], 0.3, 0.8) : k <= 5 ? 1 : 1;
+      const list = tal[kind], names = list.map(cuName);
+      f.label(P(462, y), `${SK_NAME[kind]} ${list.length}개`, { size: 19, color: SK_COL[kind], anchor: "start", opacity: op * (k > 5 ? 1 : 1) });
+      f.label(P(462, y + 32), names.slice(0, 2).join("  "), { size: 16, color: SK_COL[kind], anchor: "start", opacity: op });
+      f.label(P(462, y + 56), names.slice(2).join("  "), { size: 16, color: SK_COL[kind], anchor: "start", opacity: op });
+    });
+    f.label(P(462, 70), `기준: 모서리 ${cuName(base)}`, { size: 17, color: C.red, anchor: "start", opacity: k > 5 ? 1 : phase(k, 0, 0.4, 1) });
+    // 4·5장면: 합
+    const sum = tal.meet.length + tal.parallel.length + tal.skew.length;
+    must(sum === 11, "합 11");
+    const nt = ["직육면체의 모서리는 12개", `만난다 ${meet.length}개 (ㄱㄹ ㄱㅁ ㄴㄷ ㄴㅂ)`, `평행하다 ${parallel.length}개`, `꼬인 위치 ${skew.length}개`, `${meet.length} + ${parallel.length} + ${skew.length} = ${sum}개`, `모서리 ㄱㅁ도 4 + 3 + 4 = ${sum}개`], i = Math.min(5, Math.max(0, Math.ceil(k) - 1));
+    f.note(P(300, 418), nt[i], { color: C.red, opacity: phase(k, i, 0.4, 0.9) });
+    void s;
+  }
+};
+
+// ── ⑤ 다각형의 대각선의 개수 ──
+const PG_VARIANTS = [{ rot: 90, r: 118 }, { rot: 100, r: 112 }, { rot: 80, r: 122 }, { rot: 108, r: 116 }];
+const PG_C = P(320, 205);
+const polyV = (n, rot, r) => Array.from({ length: n }, (_, i) => polar(PG_C, r, rot - 360 * i / n));
+const diagsOf = (n) => { const out = []; for (let i = 0; i < n; i += 1) for (let j = i + 1; j < n; j += 1) if (j - i !== 1 && !(i === 0 && j === n - 1)) out.push([i, j]); return out; };
+const POLY_NAMES = ["ㄱ", "ㄴ", "ㄷ", "ㄹ", "ㅁ", "ㅂ", "ㅅ", "ㅇ"];
+const diagTable = [4, 5, 6, 7, 8, 10];
+const polygonDiagonals = {
+  id: "polygon-diagonals",
+  unit: B2,
+  title: "정다각형의 대각선은 몇 개일까",
+  vary: "다른 방향으로",
+  morph: true,
+  params(seed) { return PG_VARIANTS[seed % PG_VARIANTS.length]; },
+  scenes: [
+    { say: "다각형에서 이웃하지 않는 두 꼭짓점을 이은 선분을 대각선이라고 해요. 정오각형 ㄱㄴㄷㄹㅁ에서 선분 ㄱㄷ이 대각선이에요. 이웃한 꼭짓점을 이은 선분은 변이에요.", line: "대각선 = 이웃하지 않는 두 꼭짓점을 이은 선분", why: "이웃한 꼭짓점을 이으면 변이에요", ms: 4800 },
+    { say: "꼭짓점 ㄱ에서 대각선을 그어요. 자기 자신 ㄱ과 이웃한 꼭짓점 ㄴ, ㅁ에는 그을 수 없어서 나머지 ㄷ, ㄹ로 2개를 그을 수 있어요. 5 빼기 3은 2예요.", line: "한 꼭짓점에서 (꼭짓점의 수 − 3)개 → 5 − 3 = 2개", why: "자기 자신과 이웃한 두 꼭짓점은 못 이어요", ms: 5000 },
+    { say: "꼭짓점 5개에서 각각 2개씩 그으면 5 곱하기 2, 모두 10개예요. 그런데 이렇게 세면 같은 대각선을 두 번씩 센 것 같아요.", line: "5 × 2 = 10", why: "꼭짓점마다 대각선 2개씩이에요", ms: 5000 },
+    { say: "대각선 ㄱㄷ은 꼭짓점 ㄱ에서도 세고 꼭짓점 ㄷ에서도 셌어요. 모든 대각선이 두 번씩 세어졌으니 2로 나누면 5개예요. 그래서 정오각형의 대각선은 5개예요.", line: "5 × 2 ÷ 2 = 5개", why: "한 대각선을 양 끝 꼭짓점에서 두 번 세요", ms: 5200 },
+    { say: "정육각형에서도 확인해요. 한 꼭짓점에서 6 빼기 3, 3개씩 그으면 6 곱하기 3은 18이고, 두 번씩 센 것이니 2로 나누면 9개예요. 직접 그려서 세어도 9개예요.", line: "6 × 3 ÷ 2 = 9개", why: "그려서 센 개수와 같아요", ms: 5200 },
+    { say: "꼭짓점이 많아져도 같아요. 꼭짓점의 수에 그 수에서 3을 뺀 수를 곱하고 2로 나누면 대각선의 수가 나와요. 십각형이면 10 곱하기 7 나누기 2, 35개예요.", line: "(꼭짓점의 수) × (꼭짓점의 수 − 3) ÷ 2", why: "한 꼭짓점에서 n−3개, 두 번씩 세니까 ÷ 2", ms: 5400 }
+  ],
+  draw(f, k, p) {
+    const s = [0, 1, 2, 3, 4, 5].map((i) => phase(k, i));
+    const tb = diagTable.map((n) => diagsOf(n).length);
+    for (const n of diagTable) { const d = diagsOf(n); must(d.length === n * (n - 3) / 2 && d.length * 2 === n * (n - 3), `대각선 ${n}`); }
+    must(tb.join() === "2,5,9,14,20,35", `표 ${tb}`);
+    const draws = (n, vis, fn) => { const V = polyV(n, p.rot, p.r); fn(V); void vis; };
+    const polyOp = 1 - phase(k, 5, 0, 0.3);
+    const pentOp = polyOp * (1 - phase(k, 4, 0, 0.3));
+    const hexOp = k > 4 ? polyOp * phase(k, 4, 0.15, 0.5) : 0;
+    const names = (V, op) => V.forEach((q, i) => { f.dot(q, { r: 5, opacity: op }); f.label(polar(PG_C, p.r + 26, p.rot - 360 * i / V.length), POLY_NAMES[i], { size: 18, opacity: op }); });
+    // 정오각형
+    if (pentOp > 0) draws(5, 0, (V) => {
+      const dg = diagsOf(5);
+      f.poly(V, { fill: C.blueSoft, fillOpacity: 0.35, stroke: C.ink, w: 3, opacity: pentOp });
+      // 0. 대각선 ㄱㄷ
+      const d0 = phase(k, 0, 0.3, 0.8) * (k > 1 ? 1 - phase(k, 1, 0, 0.3) : 1);
+      f.seg(V[0], V[2], { stroke: C.red, w: 3.6, grow: phase(k, 0, 0.3, 0.8), opacity: pentOp * (k > 1 ? 1 - phase(k, 1, 0, 0.3) : 1) });
+      const mid = lerp(V[0], V[2], 0.5), dd = unitDir(V[0], V[2]), nn = P(-dd.y, dd.x), sgn = (V[1].x - mid.x) * nn.x + (V[1].y - mid.y) * nn.y > 0 ? 1 : -1;
+      f.label(P(mid.x + nn.x * sgn * 40, mid.y + nn.y * sgn * 40), "대각선", { size: 16, color: C.red, opacity: phase(k, 0, 0.6, 1) * (k > 1 ? 1 - phase(k, 1, 0, 0.3) : 1) * pentOp });
+      void d0;
+      // 1. ㄱ에서 2개
+      const t1 = phase(k, 1, 0.1, 0.7) * (1 - phase(k, 2, 0, 0.3));
+      if (t1 > 0) {
+        for (const j of [2, 3]) f.seg(V[0], V[j], { stroke: C.red, w: 3.6, grow: t1, opacity: pentOp });
+        f.circle(V[0], 12, { stroke: C.orange, w: 2.2, opacity: t1 * pentOp });
+        for (const j of [1, 4]) f.circle(V[j], 12, { stroke: C.soft, w: 2.2, dash: "4 3", opacity: t1 * pentOp });
+        for (const j of [2, 3]) f.circle(V[j], 11, { stroke: C.red, w: 2.2, opacity: t1 * pentOp });
+      }
+      // 2·3. 꼭짓점마다 2개씩, 두 번 센다
+      if (k > 2) {
+        dg.forEach(([a, b]) => {
+          const owner = a, idx = dg.findIndex((q) => q[0] === a && q[1] === b);
+          void idx;
+          const g = k <= 3 ? phase(k, 2, 0.08 + 0.17 * owner, 0.3 + 0.17 * owner) : 1;
+          const hot = k > 3 && a === 0 && b === 2;
+          f.seg(V[a], V[b], { stroke: hot ? C.red : GROUP[owner], w: hot ? 4.6 : 3, grow: g, opacity: pentOp * (k > 3 && !hot ? 1 - 0.55 * phase(k, 3, 0, 0.4) : 1) });
+        });
+        // 꼭짓점 옆 개수
+        V.forEach((q, i) => {
+          const on = k <= 3 ? phase(k, 2, 0.12 + 0.17 * i, 0.32 + 0.17 * i) : 1;
+          f.label(polar(PG_C, p.r + 62, p.rot - 360 * i / 5), "2개", { size: 14, color: GROUP[i], opacity: on * pentOp * (k > 3 ? 1 - phase(k, 3, 0, 0.3) : 1) });
+        });
+        // 3. 대각선 ㄱㄷ은 ㄱ에서도 ㄷ에서도
+        if (k > 3) {
+          const t3 = phase(k, 3, 0.3, 0.8);
+          f.label(polar(PG_C, p.r + 60, p.rot), "ㄱ에서 센 것", { size: 14, color: C.red, opacity: t3 * pentOp });
+          f.label(polar(PG_C, p.r + 66, p.rot - 144), "ㄷ에서 센 것", { size: 14, color: C.red, opacity: t3 * pentOp });
+        }
+      }
+      names(V, pentOp);
+    });
+    // 정육각형
+    if (hexOp > 0) draws(6, 0, (V) => {
+      const dg = diagsOf(6);
+      f.poly(V, { fill: C.greenSoft, fillOpacity: 0.35, stroke: C.ink, w: 3, opacity: hexOp });
+      dg.forEach(([a, b], i) => f.seg(V[a], V[b], { stroke: GROUP[a % 6], w: 2.8, grow: phase(k, 4, 0.3 + 0.045 * i, 0.5 + 0.045 * i), opacity: hexOp }));
+      V.forEach((q, i) => f.label(polar(PG_C, p.r + 62, p.rot - 360 * i / 6), "3개", { size: 14, color: GROUP[i % 6], opacity: phase(k, 4, 0.55, 0.9) * hexOp }));
+      names(V, hexOp);
+    });
+    // 5. 표
+    const t5 = phase(k, 5, 0.25, 0.9);
+    if (t5 > 0) {
+      const cx = (i) => 150 + i * 86, rows = [[84, "꼭짓점 수"], [140, "한 꼭짓점에서"], [196, "대각선 수"]];
+      const names6 = ["사각형", "오각형", "육각형", "칠각형", "팔각형", "십각형"];
+      rows.forEach(([y, nm]) => f.label(P(20, y), nm, { size: 14, color: C.ink, anchor: "start", opacity: t5 }));
+      diagTable.forEach((n, i) => {
+        const hot = n === 5 || n === 6, op = clamp01(t5 * 3 - i * 0.25);
+        f.poly([P(cx(i) - 38, 44), P(cx(i) + 38, 44), P(cx(i) + 38, 226), P(cx(i) - 38, 226)], { fill: hot ? C.greenSoft : C.paper, fillOpacity: hot ? 0.8 : 0.9, stroke: hot ? C.green : C.soft, w: hot ? 2.4 : 1.2, opacity: op });
+        f.label(P(cx(i), 84 - 22), names6[i], { size: 14, color: C.ink, opacity: op });
+        f.label(P(cx(i), 84 + 4), String(n), { size: 17, color: C.ink, opacity: op });
+        f.label(P(cx(i), 140), String(n - 3), { size: 17, color: C.blue, opacity: op });
+        f.label(P(cx(i), 196), String(tb[i]), { size: 19, color: C.red, opacity: op });
+      });
+      f.label(P(320, 262), "대각선 수 = (꼭짓점 수) × (꼭짓점 수 − 3) ÷ 2", { size: 18, color: C.ink, opacity: t5 });
+      f.label(P(320, 300), `십각형: 10 × 7 ÷ 2 = ${tb[5]}개`, { size: 19, color: C.red, opacity: t5 });
+      f.label(P(320, 338), `육각형: 6 × 3 ÷ 2 = ${tb[2]}개 · 오각형: 5 × 2 ÷ 2 = ${tb[1]}개`, { size: 17, color: C.green, opacity: t5 });
+    }
+    const nt = ["대각선 = 이웃하지 않는 꼭짓점끼리", "5 − 3 = 2개", "5 × 2 = 10", "5 × 2 ÷ 2 = 5개", "6 × 3 ÷ 2 = 9개", "10 × 7 ÷ 2 = 35개"], i = Math.min(5, Math.max(0, Math.ceil(k) - 1));
+    f.note(P(320, 418), nt[i], { color: C.red, opacity: phase(k, i, 0.4, 0.9) });
+    void s;
+  }
+};
+const BASIC2_B_ = [skewLines, polygonDiagonals];
+
+
+// ── ⑥ 정다면체는 왜 다섯 가지뿐일까 ──
+const PL_VARIANTS = [{ rot: 0 }, { rot: 24 }, { rot: -18 }, { rot: 40 }];
+const plAngle = (n) => (n - 2) * 180 / n;
+const PL_E = { 3: 66, 4: 60, 5: 54, 6: 50 };
+const PLATONIC_FACES = (() => { const out = []; for (let n = 3; n <= 12; n += 1) for (let m = 3; m <= 12; m += 1) if (plAngle(n) * m < 360 - 1e-9) out.push({ n, m }); return out; })();
+const PL_SOLID = { "3-3": "정사면체", "3-4": "정팔면체", "3-5": "정이십면체", "4-3": "정육면체", "5-3": "정십이면체" };
+const PL_FACE = { 3: "정삼각형", 4: "정사각형", 5: "정오각형", 6: "정육각형" };
+// 꼭짓점 V에서 첫 변이 a0 방향인 정n각형(한 변 e)
+function polyAt(V, n, e, a0) {
+  const ext = 180 - plAngle(n), pts = [V]; let cur = V, d = a0;
+  for (let j = 0; j < n - 1; j += 1) { cur = polar(cur, e, d); pts.push(cur); d += ext; }
+  const back = polar(cur, e, d);
+  must(dist(back, V) < 0.6, `정${n}각형이 닫히지 않아요`);
+  return pts;
+}
+// V에 면 m개를 돌려 가며 펼친 그림
+function fanPanel(f, V, n, m, e, rot, op, { first = m, ang = true, gap = true } = {}) {
+  const a = plAngle(n);
+  must(Number.isInteger(a), "한 각은 정수");
+  for (let i = 0; i < first; i += 1) f.poly(polyAt(V, n, e, rot + i * a), { fill: GROUP_SOFT[i % 5], fillOpacity: m * a > 360 ? 0.55 : 0.85, stroke: C.ink, w: 2.4, opacity: op });
+  const total = a * first;
+  if (gap && total < 360 - 1e-9) f.wedge(V, rot + total, 360 - total, { r: e * 0.72, color: C.red, fillOpacity: 0.16, w: 1.6, opacity: op });
+  if (total > 360 + 1e-9) f.wedge(V, rot, total - 360, { r: e * 0.62, color: C.red, fillOpacity: 0.3, w: 1.8, opacity: op });
+  if (ang) f.wedge(V, rot + (m * a > 360 + 1e-9 ? a : 0), a, { r: 22, color: C.blue, fillOpacity: 0.25, w: 2, opacity: op, label: `${a}°`, labelR: 41, size: 14 });
+  f.dot(V, { r: 5, fill: C.red, opacity: op });
+}
+const platonicFive = {
+  id: "platonic-five",
+  unit: B2,
+  title: "정다면체는 왜 다섯 가지뿐일까",
+  vary: "다른 방향으로",
+  morph: true,
+  params(seed) { return PL_VARIANTS[seed % PL_VARIANTS.length]; },
+  scenes: [
+    { say: "정다면체는 모든 면이 모양과 크기가 같은 정다각형이고, 한 꼭짓점에 모이는 면의 수가 모두 같은 입체예요. 꼭짓점 하나를 평평하게 펼쳐 볼게요. 정삼각형 2개만 모으면 벌어져서 입체가 안 되고, 3개 이상 모여야 해요.", line: "한 꼭짓점에 면이 3개 이상 모여요", why: "면 2개로는 입체가 안 돼요", ms: 6200 },
+    { say: "면이 모인 각의 합이 360°보다 작아야 꼭짓점이 솟아올라 입체가 돼요. 정삼각형의 한 각은 60°예요. 3개는 180°, 4개는 240°, 5개는 300°로 모두 360°보다 작아요. 각각 정사면체, 정팔면체, 정이십면체가 돼요.", line: "정삼각형 3개, 4개, 5개 → 180°, 240°, 300° < 360°", why: "360°보다 작으면 틈이 남아서 접어 올릴 수 있어요", ms: 6400 },
+    { say: "정삼각형을 6개 모으면 60° 곱하기 6은 360°예요. 빈틈이 하나도 없이 평평하게 펴져서 입체가 되지 않아요.", line: "정삼각형 6개 → 60° × 6 = 360° (평평해요)", why: "틈이 없으면 접어 올릴 수 없어요", ms: 4400 },
+    { say: "정사각형의 한 각은 90°예요. 3개를 모으면 270°라서 입체가 되고, 정육면체예요. 4개를 모으면 360°라서 평평해져서 입체가 되지 않아요.", line: "정사각형 3개 → 270°(정육면체), 4개 → 360° ✕", why: "360° 이상이면 입체가 안 돼요", ms: 5400 },
+    { say: "정오각형의 한 각은 108°예요. 3개를 모으면 324°라서 입체가 되고, 정십이면체예요. 4개를 모으면 432°로 360°보다 커서 겹쳐 버려요.", line: "정오각형 3개 → 324°(정십이면체), 4개 → 432° ✕", why: "360°보다 크면 겹쳐서 모을 수 없어요", ms: 5400 },
+    { say: "정육각형의 한 각은 120°라서 3개만 모아도 360°예요. 변이 더 많은 정다각형은 한 각이 더 커서 3개도 360°를 넘어요. 그래서 면이 될 수 있는 것은 정삼각형, 정사각형, 정오각형뿐이에요.", line: "정육각형 3개 → 360° ✕, 변이 더 많으면 더 커요", why: "한 각이 클수록 3개의 합이 360°를 넘어요", ms: 5600 },
+    { say: "그래서 정다면체는 정사면체, 정육면체, 정팔면체, 정십이면체, 정이십면체, 다섯 가지뿐이에요.", line: "정다면체는 5가지뿐", why: "한 꼭짓점에 모인 각의 합이 360°보다 작은 경우가 이 다섯 가지뿐이에요", ms: 4400 }
+  ],
+  draw(f, k, p) {
+    const found = PLATONIC_FACES.map((q) => `${q.n}-${q.m}`).sort().join();
+    must(found === "3-3,3-4,3-5,4-3,5-3" && PLATONIC_FACES.length === 5, `정다면체 ${found}`);
+    for (let n = 6; n <= 12; n += 1) must(plAngle(n) * 3 >= 360 - 1e-9, `${n}각형 3개`);
+    const rot = p.rot, fade = (i) => 1 - phase(k, i + 1, 0, 0.3);
+    const cap = (cx, y, n, m, op, ok) => {
+      const a = plAngle(n);
+      f.label(P(cx, y), `${a}° × ${m} = ${a * m}°`, { size: 16, color: C.ink, opacity: op });
+      f.label(P(cx, y + 28), ok ? "입체가 돼요" : "입체가 안 돼요", { size: 16, color: ok ? C.green : C.red, opacity: op });
+    };
+    // 0. 정삼각형 2개 → 3개
+    const o0 = k <= 1 ? 1 : fade(0);
+    if (o0 > 0) {
+      const V = P(320, 175), e = 78, a3 = phase(k, 0, 0.5, 0.9);
+      fanPanel(f, V, 3, 2, e, rot, o0, { first: 2, ang: true, gap: true });
+      if (a3 > 0) { f.poly(polyAt(V, 3, e, rot + 120), { fill: GROUP_SOFT[2], fillOpacity: 0.85, stroke: C.ink, w: 2.4, opacity: a3 * o0 }); f.wedge(V, rot + 180, 180, { r: e * 0.72, color: C.red, fillOpacity: 0.16, w: 1.6, opacity: a3 * o0 }); }
+      f.label(P(320, 318), "면 2개 → 벌어져요", { size: 17, color: C.red, opacity: (1 - a3) * o0 });
+      f.label(P(320, 318), "면 3개 → 입체가 돼요", { size: 17, color: C.green, opacity: a3 * o0 });
+    }
+    // 1. 정삼각형 3·4·5개
+    const o1 = phase(k, 1, 0.05, 0.4) * fade(1);
+    if (o1 > 0) [3, 4, 5].forEach((m, i) => { const cx = [112, 320, 528][i], op = clamp01(phase(k, 1, 0.05 + 0.2 * i, 0.4 + 0.2 * i)) * fade(1); fanPanel(f, P(cx, 170), 3, m, PL_E[3], rot, op); cap(cx, 300, 3, m, op, true); f.label(P(cx, 356), PL_SOLID[`3-${m}`], { size: 16, color: C.blue, opacity: op }); });
+    // 2. 정삼각형 6개
+    const o2 = phase(k, 2, 0.05, 0.5) * fade(2);
+    if (o2 > 0) { fanPanel(f, P(320, 180), 3, 6, 84, rot, o2); cap(320, 318, 3, 6, o2, false); f.label(P(320, 372), "빈틈 0°", { size: 15, color: C.red, opacity: o2 }); }
+    // 3. 정사각형
+    const o3 = phase(k, 3, 0.05, 0.5) * fade(3);
+    if (o3 > 0) [3, 4].forEach((m, i) => { const cx = [190, 450][i]; fanPanel(f, P(cx, 175), 4, m, PL_E[4], rot, o3); cap(cx, 310, 4, m, o3, m === 3); });
+    // 4. 정오각형
+    const o4 = phase(k, 4, 0.05, 0.5) * fade(4);
+    if (o4 > 0) [3, 4].forEach((m, i) => { const cx = [190, 450][i]; fanPanel(f, P(cx, 175), 5, m, PL_E[5], rot, o4); cap(cx, 310, 5, m, o4, m === 3); });
+    // 5. 정육각형 · 정칠각형
+    const o5 = phase(k, 5, 0.05, 0.5) * fade(5);
+    if (o5 > 0) {
+      fanPanel(f, P(170, 185), 6, 3, PL_E[6], rot, o5); cap(170, 318, 6, 3, o5, false);
+      const a7 = plAngle(7);
+      must(a7 * 3 > 360 && Math.round(a7) === 129 && Math.round(a7 * 3) === 386, "정칠각형");
+      f.label(P(340, 110), "정육각형 120° × 3 = 360°", { size: 17, color: C.ink, anchor: "start", opacity: o5 });
+      f.label(P(340, 160), `정칠각형은 한 각이 약 ${Math.round(a7)}°`, { size: 17, color: C.ink, anchor: "start", opacity: o5 });
+      f.label(P(340, 200), `${Math.round(a7)}° × 3 = 약 ${Math.round(a7 * 3)}° > 360°`, { size: 17, color: C.red, anchor: "start", opacity: o5 });
+      f.label(P(340, 260), "변이 더 많으면 한 각이 더 커요", { size: 16, color: C.blue, anchor: "start", opacity: o5 });
+    }
+    // 6. 정리 표
+    const t6 = phase(k, 6, 0.1, 0.7);
+    if (t6 > 0) {
+      const xs = [86, 222, 342, 506], heads = ["정다면체", "면의 모양", "한 꼭짓점의 면", "각의 합"];
+      heads.forEach((h, i) => f.label(P(xs[i], 60), h, { size: 15, color: C.blue, opacity: t6 }));
+      PLATONIC_FACES.slice().sort((x, y) => x.n - y.n || x.m - y.m).forEach((q, r) => {
+        const y = 112 + r * 52, op = clamp01(t6 * 4 - r * 0.5), a = plAngle(q.n);
+        f.poly([P(20, y - 22), P(620, y - 22), P(620, y + 22), P(20, y + 22)], { fill: r % 2 ? C.paper : C.blueSoft, fillOpacity: 0.7, stroke: C.soft, w: 1, opacity: op });
+        f.label(P(xs[0], y), PL_SOLID[`${q.n}-${q.m}`], { size: 16, opacity: op });
+        f.label(P(xs[1], y), PL_FACE[q.n], { size: 16, opacity: op });
+        f.label(P(xs[2], y), `${q.m}개`, { size: 16, opacity: op });
+        f.label(P(xs[3], y), `${a}° × ${q.m} = ${a * q.m}°`, { size: 16, color: C.red, opacity: op });
+      });
+      f.label(P(320, 392), "모두 360°보다 작아요", { size: 16, color: C.green, opacity: t6 });
+    }
+    const nt = ["한 꼭짓점에 면이 3개 이상", "180° · 240° · 300° < 360°", "60° × 6 = 360° ✕", "90° × 3 = 270° ○ · 90° × 4 = 360° ✕", "108° × 3 = 324° ○ · 108° × 4 = 432° ✕", "120° × 3 = 360° ✕", "정다면체는 5가지뿐"], i = Math.min(6, Math.max(0, Math.ceil(k) - 1));
+    f.note(P(320, 418), nt[i], { color: C.red, opacity: phase(k, i, 0.4, 0.9) });
+  }
+};
+
+// ── ⑦ 정다면체의 면 · 모서리 · 꼭짓점 ──
+const SOLIDS = [{ name: "정사면체", F: 4, s: 3, m: 3 }, { name: "정육면체", F: 6, s: 4, m: 3 }, { name: "정팔면체", F: 8, s: 3, m: 4 }, { name: "정십이면체", F: 12, s: 5, m: 3 }, { name: "정이십면체", F: 20, s: 3, m: 5 }].map((q) => ({ ...q, E: q.F * q.s / 2, V: q.F * q.s / q.m }));
+const CNT_VARIANTS = [{ w: 140, h: 140, dx: 70, dy: 50 }, { w: 130, h: 150, dx: 80, dy: 46 }, { w: 150, h: 130, dx: 64, dy: 54 }, { w: 136, h: 144, dx: 76, dy: 52 }];
+const edgeBy = (a, b) => CU_EDGES.find((e) => cuName(e) === a + b);
+const FRONT_E = ["ㄱㄴ", "ㄴㅂ", "ㅁㅂ", "ㄱㅁ"].map((n) => edgeBy(n[0], n[1])), TOP_E = ["ㅁㅂ", "ㅂㅅ", "ㅅㅇ", "ㅁㅇ"].map((n) => edgeBy(n[0], n[1]));
+const platonicCounts = {
+  id: "platonic-counts",
+  unit: B2,
+  title: "정다면체의 면, 모서리, 꼭짓점",
+  vary: "다른 모양으로",
+  morph: true,
+  params(seed) { return CNT_VARIANTS[seed % CNT_VARIANTS.length]; },
+  scenes: [
+    { say: "정육면체의 면을 세어 봐요. 면은 입체도형을 둘러싼 평평한 부분이에요. 앞에서 보이는 면이 3개, 뒤와 아래와 옆에 가려진 면이 3개예요. 펼친 그림에서도 정사각형이 6개라서 면은 6개예요.", line: "정육면체의 면 = 6개", why: "보이는 면 3개 + 가려진 면 3개", ms: 5600 },
+    { say: "모서리는 면과 면이 만나는 선분이에요. 앞면의 변은 4개, 윗면의 변은 4개예요. 그런데 앞면과 윗면이 만나는 모서리 ㅁㅂ은 두 면에 모두 들어 있어서 두 번 세게 돼요.", line: "모서리 ㅁㅂ은 두 면에 모두 들어 있어요", why: "모서리는 두 면이 만나는 곳이에요", ms: 5200 },
+    { say: "면이 6개이고 면마다 변이 4개니까 6 곱하기 4는 24예요. 모든 모서리를 두 번씩 센 것이니 2로 나누면 모서리는 12개예요. 번호를 붙여 세어도 12개예요.", line: "6 × 4 ÷ 2 = 12개", why: "모서리 하나를 두 면에서 두 번씩 세요", ms: 5400 },
+    { say: "꼭짓점도 같은 방법으로 세요. 면마다 꼭짓점이 4개라서 6 곱하기 4는 24예요. 정육면체는 꼭짓점 하나에 면이 3개씩 모여서 꼭짓점을 세 번씩 센 것이에요. 3으로 나누면 꼭짓점은 8개예요.", line: "6 × 4 ÷ 3 = 8개", why: "꼭짓점 하나에 면이 3개 모여서 세 번씩 세요", ms: 5800 },
+    { say: "다섯 가지 정다면체를 같은 방법으로 세요. 모서리는 면의 수 곱하기 한 면의 변의 수를 2로 나누고, 꼭짓점은 면의 수 곱하기 한 면의 변의 수를 한 꼭짓점에 모이는 면의 수로 나눠요.", line: "모서리 = 면 × 변 ÷ 2, 꼭짓점 = 면 × 변 ÷ 한 꼭짓점의 면", why: "두 번씩, 또는 모이는 면의 수만큼 겹쳐 세요", ms: 6000 },
+    { say: "맞게 셌는지 확인해요. 꼭짓점의 수에서 모서리의 수를 빼고 면의 수를 더하면 다섯 가지 모두 2가 돼요.", line: "꼭짓점 − 모서리 + 면 = 2", why: "다섯 가지 모두 같은 값이에요", ms: 4400 }
+  ],
+  draw(f, k, p) {
+    for (const q of SOLIDS) { must(Number.isInteger(q.E) && Number.isInteger(q.V) && q.V - q.E + q.F === 2, `${q.name} 세기`); }
+    must(SOLIDS.map((q) => `${q.F}/${q.E}/${q.V}`).join() === "4/6/4,6/12/8,8/12/6,12/30/20,20/30/12", "표 값");
+    const cube = SOLIDS[1], pt = cuProject(p, 100, 340);
+    must(CU_EDGES.length === cube.E && CU_V.length === cube.V && cube.F * cube.s === 24, "정육면체 그림 수");
+    const cubeOp = 1 - phase(k, 4, 0, 0.3);
+    const s = (i) => phase(k, i);
+    if (cubeOp > 0) {
+      // 면 색: 0장면에서 보이는 면이 하나씩 칠해진다
+      cuboidBase(f, pt, { fill: k < 1 ? 0 : 0.5, op: cubeOp });
+      if (k < 1) for (const [fi, face, col] of [[0, [0, 1, 5, 4], C.blueSoft], [1, [4, 5, 6, 7], C.greenSoft], [2, [1, 2, 6, 5], C.orangeSoft]]) f.poly(face.map((i) => pt(CU_V[i])), { fill: col, fillOpacity: 0.5, stroke: "none", opacity: phase(k, 0, 0.1 + 0.2 * fi, 0.3 + 0.2 * fi) });
+      // 0. 전개도
+      const o0 = k <= 1 ? 1 : 1 - phase(k, 1, 0, 0.3);
+      if (o0 > 0) {
+        const nx = 440, ny = 96, sz = 40, cells = [[1, 0, C.greenSoft], [1, 1, C.blueSoft], [1, 2, C.purpleSoft], [1, 3, C.redSoft], [0, 1, C.paper], [2, 1, C.orangeSoft]];
+        cells.forEach(([cx, cy, col], i) => {
+          const op = phase(k, 0, 0.35 + 0.1 * i, 0.5 + 0.1 * i) * o0, x = nx + cx * sz, y = ny + cy * sz;
+          f.poly([P(x, y), P(x + sz, y), P(x + sz, y + sz), P(x, y + sz)], { fill: col, fillOpacity: 0.9, stroke: C.ink, w: 2, opacity: op });
+          f.label(P(x + sz / 2, y + sz / 2), String(i + 1), { size: 16, color: C.ink, opacity: op, halo: false });
+        });
+        f.label(P(500, 312), "면 6개", { size: 20, color: C.red, opacity: phase(k, 0, 0.9, 1) * o0 });
+        f.label(P(500, 282), "펼친 그림", { size: 15, color: C.blue, opacity: phase(k, 0, 0.5, 0.9) * o0 });
+      }
+      // 1. 앞면 · 윗면의 변
+      const t1 = phase(k, 1, 0.05, 0.5) * (1 - phase(k, 2, 0, 0.3));
+      if (t1 > 0) {
+        FRONT_E.forEach((e) => { if (!e.includes(5) || e !== TOP_E[0]) cuEdgeHi(f, pt, e, C.blue, 5, t1); });
+        TOP_E.forEach((e) => { if (e !== TOP_E[0]) cuEdgeHi(f, pt, e, C.green, 5, phase(k, 1, 0.3, 0.7) * (1 - phase(k, 2, 0, 0.3))); });
+        cuEdgeHi(f, pt, TOP_E[0], C.red, 6.5, phase(k, 1, 0.6, 1) * (1 - phase(k, 2, 0, 0.3)));
+        f.label(P(440, 110), "앞면의 변 4개", { size: 17, color: C.blue, anchor: "start", opacity: t1 });
+        f.label(P(440, 160), "윗면의 변 4개", { size: 17, color: C.green, anchor: "start", opacity: phase(k, 1, 0.3, 0.7) * (1 - phase(k, 2, 0, 0.3)) });
+        f.label(P(440, 215), "두 번 센 모서리", { size: 17, color: C.red, anchor: "start", opacity: phase(k, 1, 0.6, 1) * (1 - phase(k, 2, 0, 0.3)) });
+        f.label(P(440, 245), "ㅁㅂ", { size: 17, color: C.red, anchor: "start", opacity: phase(k, 1, 0.6, 1) * (1 - phase(k, 2, 0, 0.3)) });
+      }
+      // 2. 모서리 12개 번호
+      const t2 = phase(k, 2, 0.05, 0.5) * (1 - phase(k, 3, 0, 0.3));
+      if (t2 > 0) {
+        const cen = P(100 + (cube && p.w) / 2 + p.dx / 2, 340 - p.h / 2 - p.dy / 2);
+        CU_EDGES.forEach((e, i) => {
+          const a = pt(CU_V[e[0]]), b = pt(CU_V[e[1]]), m = lerp(a, b, 0.5), d = unitDir(a, b);
+          let n = P(-d.y, d.x); if ((m.x - cen.x) * n.x + (m.y - cen.y) * n.y < 0) n = P(-n.x, -n.y);
+          const on = clamp01(phase(k, 2, 0.15, 0.85) * 14 - i) * cubeOp * (1 - phase(k, 3, 0, 0.3));
+          cuEdgeHi(f, pt, e, C.purple, 4, on * 0.9);
+          f.label(P(m.x + n.x * 14, m.y + n.y * 14), String(i + 1), { size: 11, color: C.red, opacity: on, halo: true });
+        });
+        f.label(P(440, 120), `${cube.F} × ${cube.s} = ${cube.F * cube.s}`, { size: 20, color: C.ink, anchor: "start", opacity: t2 });
+        f.label(P(440, 170), `${cube.F * cube.s} ÷ 2 = ${cube.E}`, { size: 20, color: C.red, anchor: "start", opacity: t2 });
+        f.label(P(440, 215), "모서리 12개", { size: 18, color: C.purple, anchor: "start", opacity: t2 });
+      }
+      // 3. 꼭짓점
+      const t3 = phase(k, 3, 0, 0.4) * cubeOp;
+      if (k > 2) {
+        CU_NAMES.forEach((nm, i) => { const q = pt(CU_V[i]), on = clamp01(phase(k, 3, 0.05, 0.6) * 9 - i); f.dot(q, { r: 7, fill: C.red, opacity: on * (k < 4 ? 1 : cubeOp) }); });
+        const V = pt(CU_V[5]);
+        [[4, 1, C.blue], [4, 6, C.green], [1, 6, C.orange]].forEach(([a, b, col], i) => {
+          const A = pt(CU_V[a]), B = pt(CU_V[b]), u = lerp(V, A, 0.26), w = lerp(V, B, 0.26), c = P(u.x + w.x - V.x, u.y + w.y - V.y);
+          f.poly([V, u, c, w], { fill: col, fillOpacity: 0.55, stroke: col, w: 2, opacity: phase(k, 3, 0.5 + 0.12 * i, 0.8 + 0.12 * i) * cubeOp });
+        });
+        f.label(P(440, 110), `${cube.F} × ${cube.s} = ${cube.F * cube.s}`, { size: 20, color: C.ink, anchor: "start", opacity: t3 });
+        f.label(P(440, 160), "ㅂ에 면 3개가 모여요", { size: 16, color: C.blue, anchor: "start", opacity: phase(k, 3, 0.5, 0.9) * cubeOp });
+        f.label(P(440, 210), `${cube.F * cube.s} ÷ ${cube.m} = ${cube.V}`, { size: 20, color: C.red, anchor: "start", opacity: phase(k, 3, 0.7, 1) * cubeOp });
+        f.label(P(440, 250), "꼭짓점 8개", { size: 18, color: C.red, anchor: "start", opacity: phase(k, 3, 0.8, 1) * cubeOp });
+      }
+      if (k > 1) CU_NAMES.forEach((nm, i) => { const q = pt(CU_V[i]); f.label(add(q, CU_LABEL[i]), nm, { size: 17, opacity: phase(k, 1, 0, 0.4) * cubeOp, color: i === 3 ? C.soft : C.ink }); });
+    }
+    // 4. 표
+    const t4 = phase(k, 4, 0.2, 0.7) * (1 - phase(k, 5, 0, 0.3));
+    if (t4 > 0) {
+      const xs = [84, 190, 284, 380, 478, 572], heads = ["정다면체", "면", "한 면의 변", "한 꼭짓점의 면", "모서리", "꼭짓점"];
+      heads.forEach((h, i) => f.label(P(xs[i], 56), h, { size: 13, color: C.blue, opacity: t4 }));
+      SOLIDS.forEach((q, r) => {
+        const y = 106 + r * 44, op = clamp01(t4 * 4 - r * 0.5) * (1 - phase(k, 5, 0, 0.3));
+        f.poly([P(16, y - 19), P(624, y - 19), P(624, y + 19), P(16, y + 19)], { fill: r === 1 ? C.greenSoft : r % 2 ? C.paper : C.blueSoft, fillOpacity: r === 1 ? 0.9 : 0.6, stroke: r === 1 ? C.green : C.soft, w: r === 1 ? 2 : 1, opacity: op });
+        [q.name, q.F, q.s, q.m, q.E, q.V].forEach((v, i) => f.label(P(xs[i], y), String(v), { size: 16, color: i >= 4 ? C.red : C.ink, opacity: op }));
+      });
+      f.label(P(320, 334), "모서리 = 면 × 한 면의 변 ÷ 2", { size: 17, color: C.red, opacity: t4 });
+      f.label(P(320, 368), "꼭짓점 = 면 × 한 면의 변 ÷ 한 꼭짓점의 면", { size: 16, color: C.red, opacity: t4 });
+    }
+    // 5. 확인
+    const t5 = phase(k, 5, 0.2, 0.7);
+    if (t5 > 0) {
+      f.label(P(320, 58), "꼭짓점 − 모서리 + 면", { size: 19, color: C.blue, opacity: t5 });
+      SOLIDS.forEach((q, r) => {
+        const y = 108 + r * 48, op = clamp01(t5 * 4 - r * 0.5);
+        f.label(P(250, y), q.name, { size: 19, anchor: "end", opacity: op });
+        f.label(P(280, y), `${q.V} − ${q.E} + ${q.F} = ${q.V - q.E + q.F}`, { size: 22, color: C.red, anchor: "start", opacity: op });
+      });
+    }
+    void s;
+    const nt = ["면 6개", "모서리 ㅁㅂ을 두 번 센다", "6 × 4 ÷ 2 = 12개", "6 × 4 ÷ 3 = 8개", "모서리와 꼭짓점도 같은 방법으로", "꼭짓점 − 모서리 + 면 = 2"], i = Math.min(5, Math.max(0, Math.ceil(k) - 1));
+    f.note(P(320, 418), nt[i], { color: C.red, opacity: phase(k, i, 0.4, 0.9) });
+  }
+};
+const BASIC2_C = [platonicFive, platonicCounts];
+
+const BASIC2 = [...BASIC2_A, ...BASIC2_B_, ...BASIC2_C];
+
+// 그림 속 점·선분 이름(ㄱ, ㄴ, ㅁ …)은 손글씨 글꼴에서 「ㅁ」이 「12」처럼 보여 바른 글꼴로 쓴다(지오메트리 Plus)
+const JAMO_ONLY = /^[ㄱ-ㅎ]+$/;
+const plainNames = (f) => { const label = f.label.bind(f); f.label = (p, text, o = {}) => label(p, text, JAMO_ONLY.test(String(text)) ? { ...o, font: "plain" } : o); return f; };
+export const PROOFS = [pointLinePlane, lineKinds, intersections, regions, angleCount_, trianglesFan, trianglesGrid, rectangles, starCell, ...BASIC2].map((pr) => ({ ...pr, draw: (f, k, p) => pr.draw(plainNames(f), k, p) }));

@@ -18,15 +18,18 @@ function style() {
   styled = true;
   const css = document.createElement("style");
   css.textContent = `.gsym{position:relative;display:inline-block;padding-top:.32em;margin:0 .08em;line-height:1.1;white-space:nowrap}
+.gj{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:600;letter-spacing:.02em}
 .gsym>svg{position:absolute;left:-.05em;right:-.05em;top:0;width:calc(100% + .1em);height:.36em;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}`;
   document.head.appendChild(css);
 }
 
 // 이미 HTML로 다듬은(escape 한) 글에 쓴다
+// 점·선분 이름(ㄱㄴㅁ …)은 손글씨 글꼴에서 「ㅁ」이 「12」처럼 보여, 글자만 바른 글꼴로 감싼다(태그 안의 글자는 건드리지 않음)
+const plainJamo = (html) => html.split(/(<[^>]*>)/).map((c) => (c.startsWith("<") ? c : c.replace(/[ㄱ-ㅎ]+/g, (m) => `<span class="gj">${m}</span>`))).join("");
 export function symHtml(html) {
   style();
-  return mathText(String(html ?? "")).replace(TOKEN, (_, k, t) =>
-    `<span class="gsym gsym-${k}" role="img" aria-label="${NAME[k]} ${t}"><svg viewBox="0 0 40 10" preserveAspectRatio="none" aria-hidden="true">${MARK[k]}</svg>${t}</span>`);
+  return plainJamo(mathText(String(html ?? "")).replace(TOKEN, (_, k, t) =>
+    `<span class="gsym gsym-${k}" role="img" aria-label="${NAME[k]} ${t}"><svg viewBox="0 0 40 10" preserveAspectRatio="none" aria-hidden="true">${MARK[k]}</svg>${t}</span>`));
 }
 // 독쌤 말: [[seg:ㄱㄴ]] → 「선분 ㄱㄴ」
 export const symSpoken = (text) => String(text ?? "").replace(TOKEN, (_, k, t) => `${NAME[k]} ${t}`);

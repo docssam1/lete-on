@@ -1,13 +1,13 @@
 // 지오메트리 Plus 학습지(원장 2026-12-08 「문제은행에서 가져와서 학습지처럼 꾸미면」 「학습지 디자인은? 잘 만들어 정확하게 유형명 표시하고」).
 // 문제는 문제은행 생성기가 그 자리에서 만든다(지어내지 않는다). 그림도 문제은행과 같은 그리기를 쓴다.
 // 주소: sheet.html?k=<단계 id>:<편 번호>  (예 count:5)
-import { STAGES } from "./course.js?v=20261208g";
+import { STAGES } from "./course.js?v=20261208h";
 import { PROBLEMS } from "./problems.js?v=20261208e";
 import { linkText } from "./curriculum.js?v=20261208a";
 import { GP_TYPES } from "./gp-generators.js?v=20261208a";
 import { GENERATORS } from "../fields-classic/question-bank/generators.js?v=20261208m";
 import { typeById } from "../fields-classic/question-bank/source-data.js?v=20261208m";
-import { symHtml } from "../fields-classic/question-bank/geo-notation.js?v=20261208c";
+import { symHtml } from "../fields-classic/question-bank/geo-notation.js?v=20261208u";
 // 길이를 나타내는 두 글자(「AB = 16cm」「PQ의 길이」「AB : AC」)는 선분 기호로(원장 2026-12-08 「정확한 수학 수식 기호와 표현」). ∠ABC·삼각형 ABC 같은 세 글자는 건드리지 않는다
 const seg = (html) => html.replace(/(?<![A-Z∠△]|선분 )\b([A-Z]{2})\b(?=\s*(=|:|의 길이|\+|−|×))/g, "[[seg:$1]]");
 // 단위 제곱(cm² → ㎠)과 「선분의 제곱」(DA² → 선분 DA 위 막대 + 위 첨자 2)은 수식 바꾸기 전에 먼저 — 그냥 두면 「c m²」「기울어진 A²」가 된다

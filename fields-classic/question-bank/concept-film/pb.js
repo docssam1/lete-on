@@ -5,7 +5,7 @@ import { createStage, createCompass, createRuler, aimCamera, shotAt, pencilLine,
 import {
   COL, angTo, lerpP, circleMeet, toLocal, makePencil, penAt, rulerAt, compassTrack, C, arcTrace, rightMark, tick, makeFlap,
   makeOverlay, pointLabels, startFilm, seg, ease, easeOut, deg
-} from "./film-kit.js?v=20261208c";
+} from "./film-kit.js?v=20261208u";
 
 const AB = 8, R = 6, BAD = 3;
 const A = { x: -AB / 2, z: 1.8 }, B = { x: AB / 2, z: 1.8 }, M = { x: 0, z: 1.8 };
