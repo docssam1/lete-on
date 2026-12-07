@@ -70,6 +70,8 @@
   function text(g, o) {
     const t = mk('text', { x: r1(o.c[0]), y: r1(o.c[1] + (o.size || 22) * .34), 'text-anchor': 'middle', 'font-size': o.size || 22, fill: o.col || COL.ink, stroke: '#fffdf6', 'stroke-width': 3.2, 'paint-order': 'stroke', class: 'ad-hand' + (o.fresh ? ' ad-fade' : ' is-static'), 'font-weight': 700 }, g);
     t.textContent = o.s;
+    const flip = (g.ownerSVGElement?.style.transform || '').match(/scale\(\s*(-?1)\s*,\s*(-?1)\s*\)/);   // 뒤집거나 돌린 그림에서도 글자는 바로
+    if (flip) t.setAttribute('transform', `translate(${r1(o.c[0])} ${r1(o.c[1])}) scale(${flip[1]} ${flip[2]}) translate(${-r1(o.c[0])} ${-r1(o.c[1])})`);
     if (o.fresh) t.style.animationDelay = `${((o.i || 0) * .45).toFixed(2)}s`;
     return t;
   }

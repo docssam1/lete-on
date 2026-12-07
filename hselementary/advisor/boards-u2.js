@@ -345,11 +345,99 @@
     return { given: ['한 점에서 뻗은 반직선 8개'], ask: '크고 작은 둔각의 수', steps: lines.map((say, i) => st(say, eq[i], i ? [] : ops, [], '')), answerStep: { ops: [], hl: [] } };
   }
 
+  /* 실력 4-1 2단원 각도. 그림의 각 호·점 글자를 읽어 원문·유사문제에 같은 판서를 만든다. 값이 맞지 않으면 만들지 않는다 */
+  const SIL = {};
+  /* 그림은 각도를 실제 크기로 그렸다. 겹친 호의 이름표는 「가장 가까운 글자」가 아니라 호의 크기로 짝짓는다 */
+  const relabel = fig => {
+    const used = new Set(), mid = a => { const m = (a.start + a.span / 2) * Math.PI / 180; return [a.c[0] + a.r * Math.cos(m), a.c[1] - a.r * Math.sin(m)]; };
+    const dist = (a, t) => { const m = mid(a); return Math.hypot(t.x - m[0], t.y - m[1]); };
+    const take = (t, pool) => { const a = pool.filter(x => !used.has(x)).sort((x, y) => dist(x, t) - dist(y, t))[0]; if (a) { used.add(a); a.label = t.s; a.text = t; } };
+    fig.arcs.forEach(a => { a.label = ''; a.text = null; });
+    fig.texts.filter(t => /^\d+°$/.test(t.s)).forEach(t => take(t, fig.arcs.filter(a => Math.abs(a.span - parseInt(t.s, 10)) <= 1)));
+    fig.texts.filter(t => /^(가|[㉠-㉿])$/u.test(t.s)).forEach(t => take(t, fig.arcs));
+    return fig;
+  };
+  const dirOf = (fig, c, s) => { const t = fig.texts.find(x => x.s === s); return t ? (Math.atan2(c[1] - t.y, t.x - c[0]) * 180 / Math.PI + 360) % 360 : null; };
+  const between = (c, p, q, col, lab, r, lr) => { const ccw = (q - p + 360) % 360 <= 180, a0 = ccw ? p : q, a1 = ccw ? q : p; return { k: 'w', c, a0, a1, col, lab, r: r || 30, lr, size: 15 }; };
+  const close = (x, y) => Math.abs(x - y) <= 2;
+
+  /* 네 직선: 평각 → 맞꼭지각 → 아래쪽 큰 각 나누기 */
+  SIL.t16 = ({ fig, ans }) => {
+    const nums = fig.num(), R0 = nums.find(a => fig.val(a) > 90 && close((a.start + 2) % 360, 2)), L = nums.find(a => fig.val(a) > 90 && a !== R0 && close((a.start + a.span) % 360, 180));
+    const C = nums.find(a => a !== R0 && a !== L), K = fig.unk('가'); if (!R0 || !L || !C || !K) return null;
+    const a = fig.val(L), b = fig.val(R0), c = fig.val(C), x = 180 - a; if (b - x - c !== ans) return null;
+    return {
+      given: [L.label, R0.label, C.label], ask: '각 가의 크기',
+      steps: [
+        st(`${a}°인 각 옆의 각을 구해요.`, `180° − ${a}° = ${x}°`, [{ k: 'by', of: L, col: B, dr: 0 }, { k: 'w', c: L.c, a0: 0, a1: x, r: 42, col: G, lab: `${x}°`, lr: 29, size: 13 }], [L.label], '곧은 직선의 각은 180°'),
+        st(`${x}°와 마주 보는 각은 왼쪽 아래에 있어요.`, `맞꼭지각 = ${x}°`, [{ k: 'w', c: L.c, a0: 180, a1: 180 + x, r: 24, col: G, lab: `${x}°`, lr: 44, size: 14 }], [], '맞꼭지각은 크기가 같아요'),
+        st(`${b}°와 마주 보는 각은 아래쪽에 있어요.`, `맞꼭지각 = ${b}°`, [{ k: 'opp', of: R0, col: B, dr: 4, fill: .08, lab: `${b}°`, la: 180 + b * .55, lr: R0.r + 18, size: 15 }], [R0.label], '맞꼭지각은 크기가 같아요'),
+        st(`아래의 ${b}°는 ${x}°, ${c}°, 각 가로 나뉘어요.`, `가 = ${b}° − ${x}° − ${c}° = ${ans}°`, [{ k: 'by', of: C, col: G, dr: 0 }, { k: 'by', of: K, col: R, dr: 0, lab: `${ans}°`, lr: K.r + 34, size: 16 }], [C.label, '가'], '')
+      ],
+      answerStep: { ops: [], hl: ['가'] }
+    };
+  };
+
+  /* 직선 위의 네 각, 하나가 다른 하나의 n배 */
+  SIL.t19 = ({ fig, ans, prompt }) => {
+    const [P, Q] = fig.num(), n = +(prompt.textContent.match(/크기의 (\d+)배/u) || [])[1]; if (!P || !Q || !n) return null;
+    const c = P.c, g = dirOf(fig, c, 'ㄱ'), d = dirOf(fig, c, 'ㄴ'), e = dirOf(fig, c, 'ㄷ'); if (g === null || d === null || e === null) return null;
+    const a = fig.val(P), b = fig.val(Q), rest = 180 - a - b; if (rest / (n + 1) !== ans) return null;
+    return {
+      given: [P.label, Q.label, `${n}배`], ask: '각 ㄱㄹㄴ의 크기',
+      steps: [
+        st(`각 ㄱㄹㄴ을 □라 하면 각 ㄴㄹㄷ은 □의 ${n}배예요.`, `각 ㄴㄹㄷ = ${n} × □`, [between(c, g, d, R, '□', 46, 62), between(c, d, e, G, `${n}×□`, 36, 58)], [`${n}배`], ''),
+        st('곧은 직선 위의 각을 모두 더하면 180°예요.', `${a}° + □ + ${n} × □ + ${b}° = 180°`, [{ k: 'by', of: P, col: B, dr: 0 }, { k: 'by', of: Q, col: B, dr: 0 }], [P.label, Q.label], '곧은 직선의 각은 180°'),
+        st('□가 있는 것만 남겨요.', `${n + 1} × □ = 180° − ${a}° − ${b}° = ${rest}°`, [], [], ''),
+        st('□를 구해요.', `□ = ${rest}° ÷ ${n + 1} = ${ans}°`, [between(c, g, d, R, `${ans}°`, 74, 90)], [], '')
+      ],
+      answerStep: { ops: [], hl: [] }
+    };
+  };
+
+  /* 두 직선과 반직선: 평각·맞꼭지각으로 ㉮, ㉯ */
+  SIL.t21 = ({ fig, ans }) => {
+    const [A, Z] = fig.num().sort((x, y) => fig.val(x) - fig.val(y)), K = fig.unk('㉮'), M = fig.unk('㉯'); if (!A || !Z || !K || !M) return null;
+    const a = fig.val(A), b = fig.val(Z), m = 180 - a, n = b - a; if (Math.abs(m - n) !== ans || !close(K.span, m) || !close(M.span, n)) return null;
+    return {
+      given: [A.label, Z.label], ask: '㉮와 ㉯의 차',
+      steps: [
+        st(`㉮와 ${a}°는 곧은 직선 위에 이웃해 있어요.`, `㉮ = 180° − ${a}° = ${m}°`, [{ k: 'by', of: A, col: B, dr: 0 }, { k: 'by', of: K, col: R, dr: 0, lab: `${m}°`, size: 15 }], [A.label, '㉮'], '곧은 직선의 각은 180°'),
+        st(`${a}°와 마주 보는 각을 찾아요.`, `맞꼭지각 = ${a}°`, [{ k: 'opp', of: A, col: G, dr: 6, lab: `${a}°`, lr: A.r + 56, size: 14 }], [A.label], '맞꼭지각은 크기가 같아요'),
+        st(`${b}°에서 ${a}°를 빼면 ㉯예요.`, `㉯ = ${b}° − ${a}° = ${n}°`, [{ k: 'by', of: Z, col: B, dr: 4, fill: .08 }, { k: 'by', of: M, col: R, dr: 0, lab: `${n}°`, size: 15 }], [Z.label, '㉯'], ''),
+        st('두 각의 차를 구해요.', `${Math.max(m, n)}° − ${Math.min(m, n)}° = ${ans}°`, [], ['㉮', '㉯'], '')
+      ],
+      answerStep: { ops: [], hl: ['㉮', '㉯'] }
+    };
+  };
+
+  /* 각 ㄴㅇㄹ이 주어진 두 직선: 두 각의 차 */
+  SIL.t22 = ({ fig, ans }) => {
+    const [A] = fig.num(); if (!A) return null;
+    const c = A.c, [g, n, d, r] = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ'].map(s => dirOf(fig, c, s)), T = fig.val(A); if ([g, n, d, r].includes(null) || 180 - T !== ans) return null;
+    return {
+      given: [A.label], ask: '각 ㄱㅇㄴ과 각 ㄷㅇㄹ의 차',
+      steps: [
+        st('각 ㄱㅇㄴ을 □라 해요.', '각 ㄱㅇㄴ = □', [between(c, g, n, B, '□', 28, 44)], [], ''),
+        st('직선 ㄱㄷ은 180°예요.', '각 ㄴㅇㄷ = 180° − □', [between(c, n, d, G, '180°−□', 40, 70)], [], '곧은 직선의 각은 180°'),
+        st(`${T}°에서 각 ㄴㅇㄷ을 빼면 각 ㄷㅇㄹ이에요.`, `각 ㄷㅇㄹ = ${T}° − (180° − □) = □ − ${ans}°`, [between(c, d, r, R, `□−${ans}°`, 52, 82)], [A.label], ''),
+        st(`각 ㄷㅇㄹ은 □보다 ${ans}° 작아요.`, `각 ㄱㅇㄴ − 각 ㄷㅇㄹ = ${ans}°`, [], [], '')
+      ],
+      answerStep: { ops: [], hl: [] }
+    };
+  };
+
   root.AdvisorBoards = {
     build(typeId, question, prompt) {
       const id = String(typeId || '');
       if (PATTERN.has(id)) return patternStrip({ prompt, ans: parseInt((String(question.answer).match(/(\d+)\s*개?\s*$/u) || [])[1], 10) });
       if (id === '4-1s-u2-practice-7-original') return rayNumbers({ prompt, question });
+      const sil = SIL[(id.match(/^4-1s-u2-(t\d+)$/) || [])[1]];
+      if (sil) {
+        const svg = prompt.querySelector('svg'); if (!svg) return null;
+        try { return sil({ fig: relabel(FM.parse(svg)), ans: parseInt(String(question.answer).replace(/[^\d]/g, ''), 10), question, prompt }); }
+        catch (e) { console.warn('advisor board spec:', typeId, e); return null; }
+      }
       const m = id.match(/^4-1i-u(\d+)-p\d+-practice-(\d+)$/), e = id.match(/^4-1i-u(\d+)-p\d+-example-(\d+-\d+)$/);
       const fn = m ? S[`${m[1]}:${m[2]}`] : e ? S[`${e[1]}:ex${e[2]}`] : null; if (!fn) return null;
       const svg = prompt.querySelector('svg'); if (!svg) return null;
