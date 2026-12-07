@@ -57,9 +57,12 @@
     if (parts[0].trim().startsWith('※')) return [];   // 답지 기준 표시는 문제 위에 적지 않는다
     if (parts.length > 1) return parts.slice(1).map(x => x.trim()).filter(Boolean);
     const text = parts[0].replace(/\s+/gu, ' ').trim();
-    const runs = text.match(EXPR);
-    if (runs) return runs.slice(0, 3).map(x => x.replace(/\([^()\d]*$/u, '').replace(/[,.]$/u, '').trim());
-    const tail = text.match(TAIL);
+    /* 괄호 안에 우리말이 있으면 식이 「27×」처럼 잘린다. 잘린 식은 버리고 아래의 메모로 적는다 */
+    const whole = x => x && !/[=+\-−×÷]$/u.test(x) && x.split('(').length === x.split(')').length;
+    const found = text.match(EXPR) || [];
+    const runs = found.map(x => x.replace(/\([^()\d]*$/u, '').replace(/[,.]$/u, '').trim()).filter(whole);
+    if (runs.length) return runs.slice(0, 3);
+    const tail = !found.length && text.match(TAIL);   // 잘린 식이 있던 문장은 끝 수만 떼어 적지 않는다
     if (tail) return ['→ ' + tail[1].trim().replace(/[,.]$/u, '')];
     /* 식도 결과 값도 없으면 수가 들어 있는 마지막 마디를 메모처럼 적는다(맺는 서술어는 뺀다) */
     const clause = text.split(/므로\s|(?<=[고서면]),\s|(?<=[다요])\.\s/u).filter(x => /\d/u.test(x)).pop();

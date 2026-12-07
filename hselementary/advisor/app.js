@@ -42,6 +42,7 @@
     if (ar !== br) return ar - br;
     const sourceGroupOrder = (a.subunitNumber || 0) - (b.subunitNumber || 0);
     if (sourceGroupOrder && ar >= 3) return sourceGroupOrder;
+    if (ar === 3 && a.book === "ilpum") { const pageDelta = (a.sourcePrintedPage || 0) - (b.sourcePrintedPage || 0); if (pageDelta) return pageDelta; }   // 일품 Mission은 쪽마다 1번부터 시작한다
     const an = itemOrder(a), bn = itemOrder(b);
     for (let i = 0; i < Math.max(an.length, bn.length); i++) { const d = (an[i] || 0) - (bn[i] || 0); if (d) return d; }
     return String(a.name || "").localeCompare(String(b.name || ""), "ko");
@@ -82,7 +83,7 @@
       types.sort(compareTypes);
       return `<section class="unit-block"><button class="unit-toggle" type="button" aria-expanded="false" aria-controls="unit-${unit.id}" data-unit-toggle="${unit.id}"><span class="unit-num">단원 ${unit.number}</span><span>${unit.name}</span><span class="chevron" aria-hidden="true">›</span></button><div class="unit-types" id="unit-${unit.id}" hidden>${types.map(type => {
         const label = type.sourceItemLabel || `유형 ${String(type.typeNumber || type.number).padStart(2,"0")}`;
-        return `<button class="type-row" data-type-id="${type.id}" type="button"><span class="type-number">${label}</span><span class="type-info"><strong>${type.label || type.name}</strong><small>${sectionLabel(type)} · ${type.subunitName || unit.name}</small></span><span class="type-state">검증</span></button>`;
+        return `<button class="type-row" data-type-id="${type.id}" type="button"><span class="type-number">${label}</span><span class="type-info"><strong>${type.label || type.name}</strong><small>${type.book === "ilpum" && type.sourcePrintedPage ? `${type.sourcePrintedPage}쪽 · ` : ""}${sectionLabel(type)} · ${type.subunitName || unit.name}</small></span><span class="type-state">검증</span></button>`;
       }).join("")}</div></section>`;
     }).join("");
   }
