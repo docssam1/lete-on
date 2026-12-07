@@ -23,6 +23,7 @@ import { COURSE4_G2_TYPE_ROWS, COURSE4_G2_GUIDES } from "./course4-g2-generators
 import { COURSE4_G3_TYPE_ROWS, COURSE4_G3_GUIDES } from "./course4-g3-generators.js?v=20261207b";
 import { COURSE4_G4_TYPE_ROWS, COURSE4_G4_GUIDES } from "./course4-g4-generators.js?v=20261207c";
 import { COURSE4_A1_TYPE_ROWS, COURSE4_A1_GUIDES } from "./course4-a1-generators.js?v=20261207d";
+import { COURSE4_A2_TYPE_ROWS, COURSE4_A2_GUIDES } from "./course4-a2-generators.js?v=20261207c";
 import { COURSE3_A1_TYPE_ROWS, COURSE3_A1_GUIDES } from "./course3-a1-generators.js?v=20261129k";
 import { COURSE3_A2_TYPE_ROWS, COURSE3_A2_GUIDES } from "./course3-a2-generators.js?v=20261129i";
 import { COURSE3_A3_TYPE_ROWS, COURSE3_A3_GUIDES } from "./course3-a3-generators.js?v=20261129m";
@@ -1226,6 +1227,7 @@ TYPES.push(...COURSE3_A3_TYPE_ROWS.map(([id, domain, middle, label, generator]) 
 TYPES.push(...COURSE3_A4_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 3, sourceMatched: true, textbookSource: "3과정 A4 · 문제 번호별 대조" })));
 TYPES.push(...COURSE4_G1_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 G1 · 문제 번호별 대조" })));
 TYPES.push(...COURSE4_A1_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 A1 · 문제 번호별 대조" })));
+TYPES.push(...COURSE4_A2_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 A2 · 문제 번호별 대조" })));
 TYPES.push(...COURSE4_G4_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 G4 · 문제 번호별 대조" })));
 TYPES.push(...COURSE4_G3_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 G3 · 문제 번호별 대조" })));
 TYPES.push(...COURSE4_G2_TYPE_ROWS.map(([id, domain, middle, label, generator]) => type(id, domain, middle, label, { generator, course: 4, sourceMatched: true, textbookSource: "4과정 G2 · 문제 번호별 대조" })));
@@ -2138,6 +2140,7 @@ const TEXTBOOK_CONCEPT_GUIDES = Object.freeze({
   ...COURSE4_G3_GUIDES,
   ...COURSE4_G4_GUIDES,
   ...COURSE4_A1_GUIDES,
+  ...COURSE4_A2_GUIDES,
   ...COURSE2_G5_GUIDES,
   ...COURSE2_A1_GUIDES,
   ...COURSE2_A2_GUIDES,
@@ -5593,6 +5596,32 @@ const C4_A1_UNITS = [
     ["practice", 1, n4(1, 8), "c4-system-position"], ["practice", 1, n4(9, 15), "c4-system-solve"], ["practice", 1, n4(16, 21), "c4-three-var"], ["practice", 1, n4(22, 24), "c4-parabola-coef"]
   ])
 ];
+const C4_A2_UNITS = [
+  c2Unit("부등식과 해석기하", [6, 5, 5], [5, 4, 5], 5, 25, [
+    ["activity", 1, n4(1, 6), "c4-abs-inequality"], ["activity", 2, n4(1, 5), "c4-ineq-property"], ["activity", 3, n4(1, 5), "c4-literal-ineq"],
+    ["check", 1, n4(1, 5), "c4-abs-inequality"], ["check", 2, n4(1, 4), "c4-ineq-property"], ["check", 3, n4(1, 5), "c4-literal-ineq"],
+    ["advanced", 1, [1, 2], "c4-abs-inequality"], ["advanced", 1, [3, 4], "c4-ineq-property"], ["advanced", 1, [5], "c4-literal-ineq"],
+    ["practice", 1, n4(1, 8), "c4-abs-inequality"], ["practice", 1, n4(9, 16), "c4-ineq-property"], ["practice", 1, n4(17, 25), "c4-literal-ineq"]
+  ]),
+  c2Unit("부등식의 활용", [7, 4, 3], [3, 3, 2], 4, 24, [
+    ["activity", 1, n4(1, 4), "c4-concentration"], ["activity", 1, n4(5, 7), "c4-discount"], ["activity", 2, n4(1, 4), "c4-chair-ineq"], ["activity", 3, n4(1, 3), "c4-avg-speed"],
+    ["check", 1, n4(1, 3), "c4-discount"], ["check", 2, n4(1, 3), "c4-chair-ineq"], ["check", 3, n4(1, 2), "c4-avg-speed"],
+    ["advanced", 1, [1, 2], "c4-concentration"], ["advanced", 1, [3], "c4-discount"], ["advanced", 1, [4], "c4-chair-ineq"],
+    ["practice", 1, n4(1, 6), "c4-concentration"], ["practice", 1, n4(7, 12), "c4-discount"], ["practice", 1, n4(13, 18), "c4-chair-ineq"], ["practice", 1, n4(19, 24), "c4-avg-speed"]
+  ]),
+  c2Unit("농도와 비율", [4, 6], [3, 4], 4, 23, [
+    ["activity", 1, n4(1, 4), "c4-alloy"], ["activity", 2, n4(1, 6), "c4-mean-count"],
+    ["check", 1, n4(1, 3), "c4-alloy"], ["check", 2, n4(1, 2), "c4-mean-count"], ["check", 2, n4(3, 4), "c4-salt-swap"],
+    ["advanced", 1, [1], "c4-alloy"], ["advanced", 1, [2], "c4-mean-count"], ["advanced", 1, [3, 4], "c4-salt-swap"],
+    ["practice", 1, n4(1, 9), "c4-alloy"], ["practice", 1, n4(10, 18), "c4-mean-count"], ["practice", 1, n4(19, 23), "c4-salt-swap"]
+  ]),
+  c2Unit("평균속력과 상대속도", [4, 5], [4, 4], 4, 18, [
+    ["activity", 1, n4(1, 4), "c4-avg-speed"], ["activity", 2, n4(1, 3), "c4-rel-speed"], ["activity", 2, [4], "c4-meeting"], ["activity", 2, [5], "c4-newton"],
+    ["check", 1, n4(1, 4), "c4-avg-speed"], ["check", 2, [1, 2], "c4-rel-speed"], ["check", 2, [3], "c4-meeting"], ["check", 2, [4], "c4-newton"],
+    ["advanced", 1, [1], "c4-avg-speed"], ["advanced", 1, [2], "c4-rel-speed"], ["advanced", 1, [3], "c4-meeting"], ["advanced", 1, [4], "c4-newton"],
+    ["practice", 1, n4(1, 6), "c4-avg-speed"], ["practice", 1, n4(7, 12), "c4-rel-speed"], ["practice", 1, n4(13, 15), "c4-meeting"], ["practice", 1, n4(16, 18), "c4-newton"]
+  ])
+];
 export const COURSE4_CURRICULUM = [
   { id: "course-04-g1", course: 4, label: "G1", title: "삼각형의 성질과 닮음", units: C4_G1_UNITS,
     source: { textbook: "4과정 G1 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=4&book=g1", goldenBellIncluded: false } },
@@ -5600,6 +5629,8 @@ export const COURSE4_CURRICULUM = [
     source: { textbook: "4과정 A1 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=4&book=a1", goldenBellIncluded: false } },
   { id: "course-04-g2", course: 4, label: "G2", title: "경우의 수와 확률", units: C4_G2_UNITS,
     source: { textbook: "4과정 G2 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=4&book=g2", goldenBellIncluded: false } },
+  { id: "course-04-a2", course: 4, label: "A2", title: "부등식과 해석기하·농도·속력", units: C4_A2_UNITS,
+    source: { textbook: "4과정 A2 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=4&book=a2", goldenBellIncluded: false } },
   { id: "course-04-g3", course: 4, label: "G3", title: "무리수와 삼각비", units: C4_G3_UNITS,
     source: { textbook: "4과정 G3 수업용 교재(N20)", unitTestQuestions: [], unitTestPaper: "./course2-test-paper.html?course=4&book=g3", goldenBellIncluded: false } },
   { id: "course-04-g4", course: 4, label: "G4", title: "원과 비례", units: C4_G4_UNITS,
