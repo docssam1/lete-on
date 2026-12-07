@@ -23,6 +23,7 @@ on:
       - 'highschool-selection/data/official-exam-specs.js'
       - 'highschool-selection/scripts/stage-public-intro.cjs'
       - 'geometry/**'
+      - 'geometry-plus/**'
       - 'hyper-focus/**'
       - 'math-skill-map/public-recovery.html'
       - 'number_magic'
@@ -98,6 +99,7 @@ jobs:
           mkdir -p _site/hselementary
           mkdir -p _site/hsmiddle
           mkdir -p _site/geometry
+          mkdir -p _site/geometry-plus
           # Publish only the verified recovered snapshot; preserve private/research source files.
           mkdir -p _site/math-skill-map
           cp math-skill-map/public-recovery.html _site/math-skill-map/index.html
@@ -137,6 +139,7 @@ jobs:
           test ! -e _site/hsmiddle/question-bank/audits
           node highschool-selection/scripts/stage-public-intro.cjs --dest _site/highschool-selection
           cp -R geometry/. _site/geometry/
+          cp -R geometry-plus/. _site/geometry-plus/
           node hyper-focus/qa/stage_public_release.cjs --source hyper-focus --dest _site/hyper-focus
           node hyper-focus/qa/validate_public_release.cjs --source hyper-focus --dest _site/hyper-focus
           test ! -e _site/hyper-focus/challenge/concept-guide.js
