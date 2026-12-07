@@ -115,6 +115,138 @@ const centroid = (pts) => P(pts.reduce((s, p) => s + p.x, 0) / pts.length, pts.r
 const dim = (a, b, c, t, o = {}) => dimOut(a, b, c, t, { off: 12, size: 13, ...o });
 const deg = (v) => `${num(v)}°`;
 
+// ── 겹침 없이 놓기(스킬 gfield-geometry-layout-validator): 선·호를 먼저 등록하고, 글자(점 이름·각 숫자·길이)는
+//    등록된 선·호·다른 글자와 닿지 않는 자리를 찾아 놓는다. 손으로 좌표를 박지 않는다.
+const tw = (s, size) => [...String(s)].reduce((w, ch) => w + (/[0-9.]/.test(ch) ? 0.58 : ch === "°" ? 0.5 : /[mwMW]/.test(ch) ? 0.9 : /[a-z]/.test(ch) ? 0.58 : /[A-Z]/.test(ch) ? 0.74 : /[?□]/.test(ch) ? 0.62 : ch === "㎠" ? 1.7 : 0.95) * size, 0);
+function scene(W, H) {
+  const pts = [], boxes = [], anchors = [], jobs = { name: [], angle: [], dim: [], late: [], early: [] };
+  let out = "";
+  const addSeg = (a, b, step = 2.5) => { const n = Math.max(1, Math.ceil(dist(a, b) / step)); for (let i = 0; i <= n; i++) pts.push(lerp(a, b, i / n)); };
+  const addRing = (c, rad, n = 8) => { for (let i = 0; i < n; i++) pts.push(P(c.x + rad * Math.cos(i * 2 * Math.PI / n), c.y + rad * Math.sin(i * 2 * Math.PI / n))); pts.push(c); };
+  const mkBox = (x, y, t, size) => ({ x, y, w: tw(t, size) + 1, h: size * 1.2 });
+  const inCanvas = (b) => b.x - b.w / 2 >= 2 && b.x + b.w / 2 <= W - 2 && b.y - b.h / 2 >= 2 && b.y + b.h / 2 <= H - 2;
+  const strokeHits = (b, m = 3) => pts.reduce((n, p) => n + (Math.abs(p.x - b.x) < b.w / 2 + m && Math.abs(p.y - b.y) < b.h / 2 + m ? 1 : 0), 0);
+  const boxHits = (b) => boxes.reduce((n, o) => n + (Math.abs(o.x - b.x) < (o.w + b.w) / 2 + 2 && Math.abs(o.y - b.y) < (o.h + b.h) / 2 + 1 ? 1 : 0), 0);
+  const cost = (b) => (inCanvas(b) ? 0 : 1000) + strokeHits(b) * 10 + boxHits(b) * 10;
+  const segBoxHits = (a, b, m = 3) => { const n = Math.max(2, Math.ceil(dist(a, b) / 3)); let h = 0; for (let i = 1; i < n; i++) { const p = lerp(a, b, i / n); if (boxes.some((o2) => Math.abs(o2.x - p.x) < o2.w / 2 + m && Math.abs(o2.y - p.y) < o2.h / 2 + m)) h++; } return h; };   // 이음선이 다른 글자를 지나는지
+  const nearest = (x, y) => pts.reduce((m, p) => Math.min(m, Math.hypot(p.x - x, p.y - y)), 1e9);
+  const S = {
+    raw(s) { out += s; return S; },
+    line(a, b, o) { out += line(a, b, o); addSeg(a, b); return S; },
+    poly(ps, o) { out += poly(ps, o); ps.forEach((p, i) => addSeg(p, ps[(i + 1) % ps.length])); return S; },
+    fill(ps, o) { out += poly(ps, o); return S; },
+    circle(c, r, o) { out += circle(c, r, o); const n = Math.ceil(2 * Math.PI * r / 2.5); for (let i = 0; i < n; i++) pts.push(P(c.x + r * Math.cos(i * 2 * Math.PI / n), c.y + r * Math.sin(i * 2 * Math.PI / n))); return S; },
+    dot(p, r = 3.2) { out += dot(p, r); addRing(p, r + 1, 6); return S; },
+    mark(s, p, rad = 8) { out += s; addRing(p, rad, 8); return S; },
+    text(x, y, t, o = {}) { out += text(x, y, t, o); boxes.push(mkBox(x, y, t, o.size || 15)); return S; },
+    name(p, t, c, o = {}) { anchors.push(p); (o.late ? jobs.late : o.early ? jobs.early : jobs.name).push([p, t, c, o]); return S; },   // late: 길이 표시를 먼저 놓고 그 사이에 이름을 놓는다(두 길이가 만나는 점)
+    angle(v, a, b, r, label, { color = MARK, size = 14 } = {}) {
+      const da = Math.atan2(a.y - v.y, a.x - v.x), db = Math.atan2(b.y - v.y, b.x - v.x);
+      let span = db - da;
+      while (span <= -Math.PI) span += 2 * Math.PI;
+      while (span > Math.PI) span -= 2 * Math.PI;
+      const p1 = P(v.x + r * Math.cos(da), v.y + r * Math.sin(da)), p2 = P(v.x + r * Math.cos(da + span), v.y + r * Math.sin(da + span));
+      out += `<path d="M ${f1(p1.x)} ${f1(p1.y)} A ${r} ${r} 0 0 ${span > 0 ? 1 : 0} ${f1(p2.x)} ${f1(p2.y)}" fill="none" stroke="${color}" stroke-width="1.8"/>`;
+      const n = Math.max(2, Math.ceil(r * Math.abs(span) / 2.5));
+      for (let i = 0; i <= n; i++) pts.push(P(v.x + r * Math.cos(da + span * i / n), v.y + r * Math.sin(da + span * i / n)));
+      if (label) jobs.angle.push({ v, bis: da + span / 2, half: Math.abs(span) / 2, r, label, color, size });
+      return S;
+    },
+    inside(ps, t, o = {}) { jobs.angle.push({ ps, t, o }); return S; },   // 도형 안에 쓰는 글자(넓이 등). 안에 못 들어가면 밖에 쓰고 가는 선으로 잇는다
+    near(x, y, t, o = {}) { jobs.angle.push({ near: [x, y], t, o }); return S; },   // 한 자리 가까이에 쓰는 글자
+    dim(a, b, c, label, o = {}) { jobs.dim.push([a, b, c, label, o]); return S; },
+    html() { finish(); return out; }
+  };
+  const runName = ([p, t, c, { k = 14, size = 14, base, weight = 700 }]) => {
+    const mk = (ang, d) => mkBox(p.x + d * Math.cos(ang), p.y + d * Math.sin(ang), t, size);
+    let best = null, bc = 1e12;
+    const consider = (ang, d) => { const b = mk(ang, d), cc = cost(b) + (anchors.some((q) => q !== p && dist(q, b) < dist(p, b) + 1) ? 5 : 0);   // 다른 점이 더 가까우면 그 점의 이름으로 읽힌다
+      if (cc < bc) { bc = cc; best = b; } return cc === 0; };
+    if (base === undefined && c) base = Math.atan2(p.y - c.y, p.x - c.x);
+    if (base === undefined) {   // 방향을 정하지 않으면 가장 빈 쪽
+      let bs = -1;
+      for (const ds of [[k - 2, k + 2, k + 6], [k + 10, k + 15]]) { if (best) break; for (let i = 0; i < 24; i++) for (const d of ds) { const b = mk(i * Math.PI / 12, d); if (cost(b) === 0) { const s = nearest(b.x, b.y); if (s > bs) { bs = s; best = b; bc = 0; } } } }
+      if (!best) for (let i = 0; i < 24; i++) for (const d of [k, k + 4, k + 8]) consider(i * Math.PI / 12, d);
+    } else {
+      outer: for (const off of [0, 15, -15, 30, -30, 45, -45, 60, -60, 80, -80, 100, -100, 125, -125, 150, -150, 180]) for (const d of [k, k + 3, k + 7, k + 12]) if (consider(base + off * R, d)) break outer;
+    }
+    out += text(best.x, best.y, t, { size, weight }); boxes.push(best);
+  };
+  const runAngle = (j) => {
+    if (j.ps) return runInside(j);
+    if (j.near) return runNear(j);
+    const { v, bis, half, r, label, color, size } = j, w = tw(label, size) + 1, h = size * 1.2;
+    const at = (ang, d) => ({ x: v.x + d * Math.cos(ang), y: v.y + d * Math.sin(ang), w, h });
+    let pick = null, leader = false, best = null, bc = 1e12;
+    const consider = (b, ld) => { const cc = cost(b) + (ld ? segBoxHits(P(v.x + r * Math.cos(bis), v.y + r * Math.sin(bis)), b) * 10 : 0); if (cc < bc) { bc = cc; best = b; } return cc === 0; };
+    for (let d = r + 4; d <= r + 34 && !pick; d += 2) { const b = at(bis, d); if (consider(b)) pick = b; }
+    if (!pick) outer: for (const da of [0.35, 0.55, 0.8, 1.1, 1.5]) for (const d of [r + 10, r + 16, r + 22, r + 30, r + 40]) for (const sg of [1, -1]) { const b = at(bis + sg * (half + da), d); if (consider(b, true)) { pick = b; leader = true; break outer; } }
+    if (!pick) pick = best || at(bis, r + 12);
+    out += text(pick.x, pick.y, label, { size, color }); boxes.push(pick);
+    if (leader) {
+      const p0 = P(v.x + r * Math.cos(bis), v.y + r * Math.sin(bis)), L = dist(p0, pick), ux = (pick.x - p0.x) / L, uy = (pick.y - p0.y) / L;
+      const s = Math.min((w / 2 + 2) / (Math.abs(ux) || 1e-6), (h / 2 + 2) / (Math.abs(uy) || 1e-6));
+      if (L - s > 4) out += `<line x1="${f1(p0.x)}" y1="${f1(p0.y)}" x2="${f1(pick.x - ux * s)}" y2="${f1(pick.y - uy * s)}" stroke="${color}" stroke-width="1"/>`;
+    }
+  };
+  const inPoly = (ps, x, y) => { let c = false; for (let i = 0, j = ps.length - 1; i < ps.length; j = i++) if ((ps[i].y > y) !== (ps[j].y > y) && x < (ps[j].x - ps[i].x) * (y - ps[i].y) / (ps[j].y - ps[i].y) + ps[i].x) c = !c; return c; };
+  const runInside = ({ ps, t, o }) => {
+    const size = o.size || 12, g = centroid(ps), xs = ps.map((p) => p.x), ys = ps.map((p) => p.y);
+    const cands = [];
+    for (let x = Math.min(...xs); x <= Math.max(...xs); x += 3) for (let y = Math.min(...ys); y <= Math.max(...ys); y += 3) {
+      const b = mkBox(x, y, t, size), m = 3;
+      if ([[-1, -1], [1, -1], [1, 1], [-1, 1]].every(([sx, sy]) => inPoly(ps, x + sx * (b.w / 2 + m), y + sy * (b.h / 2 + m))) && cost(b) === 0) cands.push([dist(P(x, y), g), b]);
+    }
+    cands.sort((u, w) => u[0] - w[0]);
+    if (cands.length) { const pick = cands[0][1]; out += text(pick.x, pick.y, t, { size, color: o.color || INK }); boxes.push(pick); return; }
+    let best = null, bc = 1e12;   // 안에 들어가지 않으면 바깥의 빈 자리 + 안쪽으로 가는 선
+    for (let rr = 16; rr <= 60 && !(best && bc < 0.5); rr += 4) for (let i = 0; i < 24; i++) { const b = mkBox(g.x + rr * Math.cos(i * Math.PI / 12), g.y + rr * Math.sin(i * Math.PI / 12), t, size), cc = cost(b) + segBoxHits(g, b) * 10 + (inPoly(ps, b.x, b.y) ? 0 : 0.5) + (!o.host || inPoly(o.host, b.x, b.y) ? 0 : 3); if (cc < bc) { bc = cc; best = b; } }
+    out += text(best.x, best.y, t, { size, color: o.color || INK }); boxes.push(best);
+    const L = dist(g, best), ux = (best.x - g.x) / L, uy = (best.y - g.y) / L, s = Math.min((best.w / 2 + 4) / (Math.abs(ux) || 1e-6), (best.h / 2 + 4) / (Math.abs(uy) || 1e-6));
+    if (L - s > 4) out += `<line x1="${f1(g.x)}" y1="${f1(g.y)}" x2="${f1(best.x - ux * s)}" y2="${f1(best.y - uy * s)}" stroke="#7d8a83" stroke-width="1"/>`;
+  };
+  const runNear = ({ near, t, o }) => {
+    const size = o.size || 13, cands = [];
+    for (let dx = -45; dx <= 45; dx += 3) for (let dy = -40; dy <= 40; dy += 3) cands.push([Math.hypot(dx, dy), mkBox(near[0] + dx, near[1] + dy, t, size)]);
+    cands.sort((u, w) => u[0] - w[0]);
+    const pick = (cands.find(([, b]) => cost(b) === 0) || cands[0])[1];
+    out += text(pick.x, pick.y, t, { size, color: o.color || INK }); boxes.push(pick);
+  };
+  const runDim = ([a, b, c, label, o]) => {
+    const { off = 12, fixed = false, ...rest } = o, offs = fixed ? [off] : [off, off + 5, off + 11, off + 18, off + 26, off + 36];
+    const m = lerp(a, b, 0.5), c2 = P(2 * m.x - c.x, 2 * m.y - c.y);
+    let best = null, bc = 1e12;
+    for (const [si, sd] of (fixed ? [[0, c]] : [[0, c], [1, c2]])) for (const ov of offs) {
+      let svgStr = dimOut(a, b, sd, label, { off: ov, size: 13, ...rest });
+      {   // 곡선을 끊지 않고 바깥에 놓인 글자(짧은 변)는 곡선 꼭대기에 1px쯤 붙는다 → 바깥쪽으로 2.5px 더 띄운다
+        const one = [...svgStr.matchAll(/<path class="len-dim" d="M([-\d.]+) ([-\d.]+) Q([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)"/g)];
+        if (one.length === 1 && svgStr.includes("<text")) {
+          const [sx, sy, qx, qy, ex, ey] = one[0].slice(1).map(Number), apex = P((sx + 2 * qx + ex) / 4, (sy + 2 * qy + ey) / 4);
+          svgStr = svgStr.replace(/<text x="([-\d.]+)" y="([-\d.]+)"/, (m0, tx, ty) => { const dx = +tx - apex.x, dy = +ty - apex.y, L = Math.hypot(dx, dy) || 1; return `<text x="${f1(+tx + dx / L * 2.5)}" y="${f1(+ty + dy / L * 2.5)}"`; });
+        }
+      }
+      const texts = [...svgStr.matchAll(/<text x="([-\d.]+)" y="([-\d.]+)"[^>]*font-size:([\d.]+)px[^>]*>([^<]*)<\/text>/g)].map((mm) => mkBox(+mm[1], +mm[2], mm[4], +mm[3]));
+      const arcs = [...svgStr.matchAll(/d="M([-\d.]+) ([-\d.]+) Q([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)"/g)].map((mm) => mm.slice(1).map(Number));
+      const samples = [];
+      for (const [sx, sy, qx, qy, ex, ey] of arcs) { const n = Math.max(3, Math.ceil((Math.hypot(ex - sx, ey - sy) + 4) / 3)); for (let i = 0; i <= n; i++) { const t = i / n; samples.push(P((1 - t) ** 2 * sx + 2 * (1 - t) * t * qx + t * t * ex, (1 - t) ** 2 * sy + 2 * (1 - t) * t * qy + t * t * ey)); } }
+      let cc = si * 20 + (ov - off) * 0.05;
+      for (const tb of texts) cc += cost(tb);
+      for (const s of samples) {
+        if (boxes.some((o2) => Math.abs(o2.x - s.x) < o2.w / 2 + 2 && Math.abs(o2.y - s.y) < o2.h / 2 + 2)) cc += 10;
+        if (dist(s, a) < 8 || dist(s, b) < 8) continue;
+        if (s.x < 1 || s.x > W - 1 || s.y < 1 || s.y > H - 1) cc += 50;
+        if (pts.some((p) => Math.abs(p.x - s.x) < 1.6 && Math.abs(p.y - s.y) < 1.6)) cc += 0.3;
+      }
+      if (cc < bc) { bc = cc; best = { svgStr, texts, samples }; }
+      if (cc < 0.5 + si * 20) break;
+    }
+    out += best.svgStr; best.texts.forEach((tb) => boxes.push(tb)); best.samples.forEach((s) => pts.push(s));
+  };
+  const finish = () => { const { name, angle, dim: dims, late, early } = jobs; jobs.name = []; jobs.angle = []; jobs.dim = []; jobs.late = []; jobs.early = []; early.forEach(runName); if (!dims.length) name.forEach(runName);   // 길이 표시가 있으면 이름은 길이 표시 뒤에(이름 자리가 더 많아 비켜 가기 쉽다)
+    angle.forEach(runAngle); dims.forEach(runDim); if (dims.length) name.forEach(runName); late.forEach(runName); };
+  return S;
+}
+
 // ════ 1단원 합동과 도형의 변환 ════
 
 // 1. 삼각형이 하나로 정해지는 조건(SSS·SAS·ASA)과 정해지지 않는 조건
@@ -296,10 +428,14 @@ function c3RotateIsosceles({ difficulty = 2 }) {
   const ask = difficulty >= 3 ? sample(["EFC", "AFD"]) : "EFC";
   const ans = ask === "EFC" ? 180 - 2 * b + th : 180 - 2 * b + th;   // 맞꼭지각
   const f = fitter([A, Bv, C, Dv, Ev], 300, 240), c = f(centroid([A, Bv, C, Dv, Ev]));
-  const body = poly([f(A), f(Bv), f(C)], { fill: PALE }) + poly([f(Dv), f(Ev), f(C)], { fill: "rgba(230,239,232,.75)", color: GREEN })
-    + tick(f(A), f(Bv)) + tick(f(A), f(C)) + angleMark(f(Bv), f(C), f(A), 20, `${b}°`, { color: INK, size: 13 }) + angleMark(f(C), f(Bv), f(Ev), 34, `${th}°`, { color: GREEN, size: 13 })
-    + (ask === "EFC" ? angleMark(f(F), f(Ev), f(C), 14, "?") : angleMark(f(F), f(A), f(Dv), 14, "?"))
-    + names([[f(A), "A"], [f(Bv), "B"], [f(C), "C"], [f(Dv), "D"], [f(Ev), "E"]], c) + text(f(F).x - 13, f(F).y + 2, "F", { size: 13, weight: 700 });
+  const sc = scene(300, 240);
+  sc.poly([f(A), f(Bv), f(C)], { fill: PALE }).poly([f(Dv), f(Ev), f(C)], { fill: "rgba(230,239,232,.75)", color: GREEN })
+    .mark(tick(f(A), f(Bv)), lerp(f(A), f(Bv), 0.5), 7).mark(tick(f(A), f(C)), lerp(f(A), f(C), 0.5), 7)
+    .angle(f(Bv), f(C), f(A), 20, `${b}°`, { color: INK, size: 13 }).angle(f(C), f(Bv), f(Ev), 34, `${th}°`, { color: GREEN, size: 13 });
+  if (ask === "EFC") sc.angle(f(F), f(Ev), f(C), 14, "?"); else sc.angle(f(F), f(A), f(Dv), 14, "?");
+  [[A, "A"], [Bv, "B"], [C, "C"], [Dv, "D"], [Ev, "E"]].forEach(([p, n]) => sc.name(f(p), n, c));
+  sc.name(f(F), "F", null, { size: 13, k: 12 });
+  const body = sc.html();
   return problem({
     prompt: `선분 AB와 선분 AC의 길이가 같은 이등변삼각형 ABC에서 ∠ABC = ${b}°입니다. 이 삼각형을 꼭짓점 C를 중심으로 ${th}°만큼 돌린 것이 삼각형 DEC입니다(점 A → D, 점 B → E). 선분 DE와 선분 AC의 교점을 F라 할 때, ∠${ask}는 몇 도인가요?`,
     subtype: "rot-isosceles", html: svg(300, 240, body, "돌린 이등변삼각형"), answer: deg(ans),
@@ -609,11 +745,12 @@ function c3ArcCentralAngle({ difficulty = 2 }) {
 function c3InscribedAngle({ difficulty = 2 }) {
   const kind = difficulty <= 1 ? sample(["semi", "half"]) : sample(["semi", "half", "minor", "iso", "cross"]);
   const o = P(150, 140), r = 95, at = ringAt(o, r);
-  const base = circle(o, r, { fill: "#fff" }) + dot(o, 3) + text(o.x + 4, o.y + 14, "O", { size: 13, weight: 700 });
-  const lab = (a, t) => outLabel(o, r, a, t);
+  const sc = scene(300, 290), lab = (a, t) => sc.name(at(a), t, o, { k: 15 });
+  const base = () => sc.circle(o, r, { fill: "#fff" }).dot(o, 3).name(o, "O", null, { size: 13, k: 12 });
   if (kind === "semi") {
     const x = randomInt(4, 16) * 4, A = at(180), Bv = at(0), Pq = at(2 * x);   // ∠PAB = x → 호 PB의 중심각 2x
-    const body = base + line(A, Bv) + line(A, Pq) + line(Pq, Bv) + angleMark(A, Bv, Pq, 32, `${x}°`, { color: INK, size: 13 }) + angleMark(Bv, A, Pq, 24, "?") + lab(180, "A") + lab(0, "B") + lab(2 * x, "P");
+    base(); sc.line(A, Bv).line(A, Pq).line(Pq, Bv).angle(A, Bv, Pq, 32, `${x}°`, { color: INK, size: 13 }).angle(Bv, A, Pq, 24, "?"); lab(180, "A"); lab(0, "B"); lab(2 * x, "P");
+    const body = sc.html();
     return problem({
       prompt: `선분 AB는 원 O의 지름이고 점 P는 원 위의 점입니다. ∠PAB = ${x}°일 때, ∠PBA는 몇 도인가요?`,
       subtype: "inscribed", html: svg(300, 290, body, "지름 위의 원주각"), answer: deg(90 - x),
@@ -625,8 +762,9 @@ function c3InscribedAngle({ difficulty = 2 }) {
     const c = randomInt(10, 38) * 4, a0 = 270 - c / 2, A = at(a0), Bv = at(a0 + c);
     const minor = kind === "minor", Pp = at(minor ? 270 : 90 + randomInt(-25, 25));
     const ans = minor ? 180 - c / 2 : c / 2;
-    const body = base + line(o, A) + line(o, Bv) + line(Pp, A) + line(Pp, Bv) + angleMark(o, A, Bv, 22, `${c}°`, { color: INK, size: 13 }) + angleMark(Pp, A, Bv, 20, "?")
-      + lab(a0, "A") + lab(a0 + c, "B") + lab(minor ? 270 : 90, "P");
+    base(); sc.line(o, A).line(o, Bv).line(Pp, A).line(Pp, Bv).angle(o, A, Bv, 22, `${c}°`, { color: INK, size: 13 }).angle(Pp, A, Bv, 20, "?");
+    lab(a0, "A"); lab(a0 + c, "B"); lab(minor ? 270 : 90, "P");
+    const body = sc.html();
     return problem({
       prompt: `원 O에서 ∠AOB = ${c}°입니다. 점 P가 ${minor ? "호 AB 가운데 작은 쪽" : "호 AB 가운데 큰 쪽"} 위에 있을 때, ∠APB는 몇 도인가요?`,
       subtype: "inscribed", html: svg(300, 290, body, "중심각과 원주각"), answer: deg(ans),
@@ -638,8 +776,9 @@ function c3InscribedAngle({ difficulty = 2 }) {
   }
   if (kind === "iso") {
     const y = randomInt(10, 34) * 2, c = 180 - 2 * y, a0 = 270 - c / 2, A = at(a0), Bv = at(a0 + c), Pp = at(90 + randomInt(-20, 20));
-    const body = base + line(o, A) + line(o, Bv) + line(A, Bv) + line(Pp, A) + line(Pp, Bv) + angleMark(A, Bv, o, 24, `${y}°`, { color: INK, size: 13 }) + angleMark(Pp, A, Bv, 20, "?")
-      + lab(a0, "A") + lab(a0 + c, "B") + lab(90, "P");
+    base(); sc.line(o, A).line(o, Bv).line(A, Bv).line(Pp, A).line(Pp, Bv).angle(A, Bv, o, 24, `${y}°`, { color: INK, size: 13 }).angle(Pp, A, Bv, 20, "?");
+    lab(a0, "A"); lab(a0 + c, "B"); lab(90, "P");
+    const body = sc.html();
     return problem({
       prompt: `원 O 위의 두 점 A, B에 대해 ∠OAB = ${y}°입니다. 점 P가 호 AB 가운데 큰 쪽 위에 있을 때, ∠APB는 몇 도인가요?`,
       subtype: "inscribed", html: svg(300, 290, body, "이등변삼각형 OAB와 원주각"), answer: deg(90 - y),
@@ -648,14 +787,16 @@ function c3InscribedAngle({ difficulty = 2 }) {
     });
   }
   // cross: 두 현 AC, BD가 원 안의 점 E에서 만남 — ∠AEB = ∠ACB + ∠DAC
-  const x = randomInt(10, 30) * 1, w = randomInt(10, 30), g = randomInt(30, 80);
-  const th = [200, 200 + 2 * x, 200 + 2 * x + g, 200 + 2 * x + g + 2 * w];
+  const x = randomInt(10, 30) * 1, w = randomInt(10, 30), g = randomInt(110, 190);   // 호 BC는 문제에 안 나오는 값이라 넓게 잡아 네 점이 한곳에 몰리지 않게
+  const th0 = 270 - (2 * x + g + 2 * w) / 2, th = [th0, th0 + 2 * x, th0 + 2 * x + g, th0 + 2 * x + g + 2 * w];
   if (2 * x + g + 2 * w > 330) return c3InscribedAngle({ difficulty });
   const [A, Bv, Cv, Dd] = th.map((t) => at(t)), E = meet(A, Cv, Bv, Dd);
   if (!near(angleAt(Cv, A, Bv) , x, 1e-6) || !near(angleAt(E, A, Bv), x + w, 1e-6)) return c3InscribedAngle({ difficulty });
-  const body = circle(o, r, { fill: "#fff" }) + poly([A, Bv, Cv, Dd], { color: "#9aa8a0", width: 1.4 }) + line(A, Cv) + line(Bv, Dd)
-    + angleMark(Cv, A, Bv, 26, `${x}°`, { color: INK, size: 13 }) + angleMark(A, Dd, Cv, 26, `${w}°`, { color: INK, size: 13 }) + angleMark(E, A, Bv, 16, "?")
-    + th.map((t, i) => lab(t, "ABCD"[i])).join("") + text(E.x + 12, E.y - 4, "E", { size: 13, weight: 700 });
+  sc.circle(o, r, { fill: "#fff" }).poly([A, Bv, Cv, Dd], { color: "#9aa8a0", width: 1.4 }).line(A, Cv).line(Bv, Dd)
+    .angle(Cv, A, Bv, 26, `${x}°`, { color: INK, size: 13 }).angle(A, Dd, Cv, 26, `${w}°`, { color: INK, size: 13 }).angle(E, A, Bv, 16, "?");
+  th.forEach((t, i) => lab(t, "ABCD"[i]));
+  sc.name(E, "E", null, { size: 13, k: 12 });
+  const body = sc.html();
   return problem({
     prompt: `원 위에 네 점 A, B, C, D가 차례로 있고, 현 AC와 현 BD가 점 E에서 만납니다. ∠ACB = ${x}°, ∠CAD = ${w}°일 때, ∠AEB는 몇 도인가요?`,
     subtype: "inscribed", html: svg(300, 290, body, "원 안에서 만나는 두 현"), answer: deg(x + w),
@@ -667,7 +808,7 @@ function c3InscribedAngle({ difficulty = 2 }) {
 // 11. 원에 내접하는 사각형 — 마주 보는 두 각의 합은 180°
 function c3CyclicQuad({ difficulty = 2 }) {
   const kind = difficulty <= 1 ? sample(["opposite", "outer"]) : sample(["opposite", "outer", "center", "hexagon"]);
-  const o = P(150, 140), r = 95, at = ringAt(o, r), lab = (a, t) => outLabel(o, r, a, t);
+  const o = P(150, 140), r = 95, at = ringAt(o, r), sc = scene(300, kind === "outer" ? 300 : 290), lab = (a, t) => sc.name(at(a), t, o, { k: 15 });
   if (kind === "hexagon") {
     // 여섯 호(모두 짝수 도)의 합이 360이 되도록 고르게 나눈다
     const raw = Array.from({ length: 6 }, () => randomInt(10, 30)), tot = raw.reduce((s, v) => s + v, 0);
@@ -676,8 +817,10 @@ function c3CyclicQuad({ difficulty = 2 }) {
     const pos = arcs.reduce((acc, v) => [...acc, acc[acc.length - 1] + v], [100]).slice(0, 6), V = pos.map(at);
     const angle = (i) => 180 - (arcs[(i + 5) % 6] + arcs[i]) / 2;   // 꼭짓점 i의 안쪽 각
     const [B, Dd, F] = [angle(1), angle(3), angle(5)];
-    const body = circle(o, r, { fill: "#fff" }) + poly(V, { fill: PALE }) + angleMark(V[1], V[0], V[2], 18, `${B}°`, { color: INK, size: 12 }) + angleMark(V[3], V[2], V[4], 18, `${Dd}°`, { color: INK, size: 12 })
-      + angleMark(V[5], V[4], V[0], 18, "?") + pos.map((t, i) => lab(t, "ABCDEF"[i])).join("");
+    sc.circle(o, r, { fill: "#fff" }).poly(V, { fill: PALE }).angle(V[1], V[0], V[2], 18, `${B}°`, { color: INK, size: 12 }).angle(V[3], V[2], V[4], 18, `${Dd}°`, { color: INK, size: 12 })
+      .angle(V[5], V[4], V[0], 18, "?");
+    pos.forEach((t, i) => lab(t, "ABCDEF"[i]));
+    const body = sc.html();
     if (B + Dd + F !== 360) return c3CyclicQuad({ difficulty });
     return problem({
       prompt: `육각형 ABCDEF가 원에 내접합니다. ∠B = ${B}°, ∠D = ${Dd}°일 때, ∠F는 몇 도인가요?`,
@@ -693,7 +836,9 @@ function c3CyclicQuad({ difficulty = 2 }) {
   const arc = (i, j) => ((pos[j] - pos[i]) % 360 + 360) % 360;
   const angA = arc(1, 3) / 2, angB = arc(2, 0) / 2 + 0, angC = 180 - angA;
   if (kind === "opposite") {
-    const body = circle(o, r, { fill: "#fff" }) + poly([A, B, C, Dd], { fill: PALE }) + angleMark(A, Dd, B, 22, `${angA}°`, { color: INK, size: 13 }) + angleMark(C, B, Dd, 20, "?") + pos.map((t, i) => lab(t, "ABCD"[i])).join("");
+    sc.circle(o, r, { fill: "#fff" }).poly([A, B, C, Dd], { fill: PALE }).angle(A, Dd, B, 22, `${angA}°`, { color: INK, size: 13 }).angle(C, B, Dd, 20, "?");
+    pos.forEach((t, i) => lab(t, "ABCD"[i]));
+    const body = sc.html();
     if (!near(angleAt(A, Dd, B), angA, 1e-6)) return c3CyclicQuad({ difficulty });
     return problem({
       prompt: `사각형 ABCD가 원에 내접하고 ∠DAB = ${angA}°입니다. ∠BCD는 몇 도인가요?`,
@@ -703,9 +848,12 @@ function c3CyclicQuad({ difficulty = 2 }) {
     });
   }
   if (kind === "outer") {
-    const E = add(C, mul(sub(C, B), 0.45));
-    const body = circle(o, r, { fill: "#fff" }) + poly([A, B, C, Dd], { fill: PALE }) + line(C, E) + angleMark(A, Dd, B, 22, `${angA}°`, { color: INK, size: 13 }) + angleMark(C, E, Dd, 18, "?")
-      + pos.map((t, i) => lab(t, "ABCD"[i])).join("") + text(E.x + 10, E.y + 4, "E", { size: 13, weight: 700 });
+    let ext = 0.45, E = add(C, mul(sub(C, B), ext));
+    while (ext > 0.1 && (E.x < 24 || E.x > 276 || E.y < 24 || E.y > 276)) { ext -= 0.05; E = add(C, mul(sub(C, B), ext)); }   // 늘인 선이 그림 밖으로 나가지 않게
+    sc.circle(o, r, { fill: "#fff" }).poly([A, B, C, Dd], { fill: PALE }).line(C, E).angle(A, Dd, B, 22, `${angA}°`, { color: INK, size: 13 }).angle(C, E, Dd, 18, "?");
+    pos.forEach((t, i) => lab(t, "ABCD"[i]));
+    sc.name(E, "E", null, { size: 13, base: Math.atan2(E.y - C.y, E.x - C.x), k: 12 });
+    const body = sc.html();
     return problem({
       prompt: `원에 내접하는 사각형 ABCD에서 변 BC를 C 쪽으로 늘인 선 위에 점 E가 있습니다. ∠DAB = ${angA}°일 때, ∠DCE는 몇 도인가요?`,
       subtype: "cyclic", html: svg(300, 300, body, "내접사각형의 바깥각"), answer: deg(angA),
@@ -714,8 +862,12 @@ function c3CyclicQuad({ difficulty = 2 }) {
     });
   }
   // center: ∠BOD가 주어지면 ∠BAD = 반, ∠BCD = 180 − 반
-  const c = arc(1, 3), body = circle(o, r, { fill: "#fff" }) + poly([A, B, C, Dd], { fill: PALE }) + line(o, B, { color: GREEN }) + line(o, Dd, { color: GREEN }) + dot(o, 3)
-    + angleMark(o, B, Dd, 18, `${c}°`, { color: INK, size: 13 }) + angleMark(C, B, Dd, 20, "?") + pos.map((t, i) => lab(t, "ABCD"[i])).join("") + text(o.x - 14, o.y + 4, "O", { size: 13, weight: 700 });
+  const c = arc(1, 3);
+  sc.circle(o, r, { fill: "#fff" }).poly([A, B, C, Dd], { fill: PALE }).line(o, B, { color: GREEN }).line(o, Dd, { color: GREEN }).dot(o, 3)
+    .angle(o, B, Dd, 18, `${c}°`, { color: INK, size: 13 }).angle(C, B, Dd, 20, "?");
+  pos.forEach((t, i) => lab(t, "ABCD"[i]));
+  sc.name(o, "O", null, { size: 13, k: 12 });
+  const body = sc.html();
   void angB;
   return problem({
     prompt: `사각형 ABCD가 원 O에 내접합니다. 호 BCD(점 C를 지나는 쪽)에 대한 중심각 ∠BOD가 ${c}°일 때, ∠BCD는 몇 도인가요?`,
@@ -793,8 +945,8 @@ function c3ArcRatioTriangle({ difficulty = 2 }) {
 const clockFace = (h, m) => {
   const o = P(110, 110), r = 88, hand = (deg0, len, w, color) => line(o, P(o.x + len * Math.sin(deg0 * R), o.y - len * Math.cos(deg0 * R)), { color, width: w });
   let body = circle(o, r, { fill: "#fff" }) + Array.from({ length: 60 }, (_, k) => { const a = k * 6, l = k % 5 ? 4 : 9; return line(P(o.x + (r - l) * Math.sin(a * R), o.y - (r - l) * Math.cos(a * R)), P(o.x + r * Math.sin(a * R), o.y - r * Math.cos(a * R)), { width: k % 5 ? 1 : 2 }); }).join("");
-  body += Array.from({ length: 12 }, (_, k) => text(o.x + (r - 20) * Math.sin(k * 30 * R), o.y - (r - 20) * Math.cos(k * 30 * R), String(k || 12), { size: 14 })).join("");
-  body += hand(30 * h + 0.5 * m, 48, 5, INK) + hand(6 * m, 70, 3, GREEN) + dot(o, 4);
+  body += Array.from({ length: 12 }, (_, k) => text(o.x + (r - 23) * Math.sin(k * 30 * R), o.y - (r - 23) * Math.cos(k * 30 * R), String(k || 12), { size: 14 })).join("");
+  body += hand(30 * h + 0.5 * m, 36, 5, INK) + hand(6 * m, 49, 3, GREEN) + dot(o, 4);   // 바늘은 숫자 고리 안쪽에서 끝낸다
   return svg(220, 220, body, "시계");
 };
 const smaller = (v) => { v = ((v % 360) + 360) % 360; return Math.min(v, 360 - v); };
@@ -1008,12 +1160,14 @@ const trapezoid = (a, b, hh = 0.55, lean = 0.18) => { const B = P(0, 0), C = P(b
 function c3TrapezoidDiagonalArea({ difficulty = 2 }) {
   const kind = difficulty <= 1 ? sample(["diagonal", "foot"]) : sample(["diagonal", "foot", "four", "four", "segment"]);
   const a = randomInt(3, 12), b = a + randomInt(2, 12), T = trapezoid(a, b, 0.5, 0.15), { A, B, C } = T, Dd = T.D;
-  const f = fitter([A, B, C, Dd], 300, 190), c = f(centroid([A, B, C, Dd]));
-  let body = poly([f(A), f(B), f(C), f(Dd)], { fill: "#fff" }) + parMark(f(A), f(Dd)) + parMark(f(B), f(C)) + names([[f(A), "A"], [f(B), "B"], [f(C), "C"], [f(Dd), "D"]], c)
-    + dim(f(A), f(Dd), c, `${a}cm`);
+  const f = fitter([A, B, C, Dd], 300, 190, 46), c = f(centroid([A, B, C, Dd])), sc = scene(300, 190);
+  sc.poly([f(A), f(B), f(C), f(Dd)], { fill: "#fff" }).mark(parMark(f(A), f(Dd)), lerp(f(A), f(Dd), 0.5), 5).mark(parMark(f(B), f(C)), lerp(f(B), f(C), 0.5), 5);
+  [[A, "A"], [B, "B"], [C, "C"], [Dd, "D"]].forEach(([p, n]) => sc.name(f(p), n, c));
+  if (kind !== "segment") sc.dim(f(A), f(Dd), c, `${a}cm`);
   if (kind === "diagonal") {
     const ask = sample(["ACD", "ABC"]);
-    body += poly(ask === "ACD" ? [f(A), f(C), f(Dd)] : [f(A), f(B), f(C)], { fill: YELLOW }) + line(f(A), f(C)) + dim(f(B), f(C), c, `${b}cm`);
+    sc.poly(ask === "ACD" ? [f(A), f(C), f(Dd)] : [f(A), f(B), f(C)], { fill: YELLOW }).line(f(A), f(C)).dim(f(B), f(C), c, `${b}cm`);
+    const body = sc.html();
     const v = ask === "ACD" ? q(a, a + b) : q(b, a + b);
     return problem({
       prompt: `윗변 AD가 ${a}cm, 아랫변 BC가 ${b}cm인 사다리꼴 ABCD에 대각선 AC를 그었습니다. 색칠한 삼각형 ${ask}의 넓이는 사다리꼴 넓이의 몇 분의 몇인가요?`,
@@ -1024,7 +1178,8 @@ function c3TrapezoidDiagonalArea({ difficulty = 2 }) {
   }
   if (kind === "foot") {
     const be = randomInt(1, b - 1), E = P(be, 0);
-    body += poly([f(A), f(B), f(E)], { fill: YELLOW }) + line(f(A), f(E)) + dim(f(B), f(E), c, `${be}cm`) + dim(f(E), f(C), c, `${b - be}cm`) + nameOut(f(E), "E", c, 13);
+    sc.poly([f(A), f(B), f(E)], { fill: YELLOW }).line(f(A), f(E)).dim(f(B), f(E), c, `${be}cm`).dim(f(E), f(C), c, `${b - be}cm`).name(f(E), "E", c, { k: 13, late: true });
+    const body = sc.html();
     const v = q(be, a + b);
     return problem({
       prompt: `사다리꼴 ABCD에서 윗변 AD는 ${a}cm이고, 아랫변 BC 위의 점 E로 선분 BE가 ${be}cm, 선분 EC가 ${b - be}cm입니다. 색칠한 삼각형 ABE의 넓이는 사다리꼴 넓이의 몇 분의 몇인가요?`,
@@ -1035,8 +1190,9 @@ function c3TrapezoidDiagonalArea({ difficulty = 2 }) {
   }
   if (kind === "segment") {
     const ae = randomInt(1, a - 1), bf = randomInt(1, b - 1), E = lerp(A, Dd, ae / a), F = P(bf, 0);
-    body += poly([f(A), f(B), f(F), f(E)], { fill: YELLOW }) + line(f(E), f(F)) + dim(f(B), f(F), c, `${bf}cm`) + dim(f(F), f(C), c, `${b - bf}cm`) + nameOut(f(E), "E", c, 13) + nameOut(f(F), "F", c, 13);
-    body = body.replace(dim(f(A), f(Dd), c, `${a}cm`), dim(f(A), f(E), c, `${ae}cm`) + dim(f(E), f(Dd), c, `${a - ae}cm`));
+    sc.poly([f(A), f(B), f(F), f(E)], { fill: YELLOW }).line(f(E), f(F)).dim(f(B), f(F), c, `${bf}cm`).dim(f(F), f(C), c, `${b - bf}cm`).name(f(E), "E", c, { k: 13, late: true }).name(f(F), "F", c, { k: 13, late: true })
+      .dim(f(A), f(E), c, `${ae}cm`).dim(f(E), f(Dd), c, `${a - ae}cm`);
+    const body = sc.html();
     const v = q(ae + bf, a + b);
     return problem({
       prompt: `사다리꼴 ABCD의 윗변 위의 점 E와 아랫변 위의 점 F를 이었습니다. AE = ${ae}cm, ED = ${a - ae}cm, BF = ${bf}cm, FC = ${b - bf}cm일 때, 색칠한 사각형 ABFE의 넓이는 사다리꼴 넓이의 몇 분의 몇인가요?`,
@@ -1049,7 +1205,8 @@ function c3TrapezoidDiagonalArea({ difficulty = 2 }) {
   const O = meet(A, C, B, Dd), ask = sample(["side", "top", "bottom"]);
   const tris = { top: [A, O, Dd], bottom: [B, O, C], side: [A, B, O] };
   const v = { top: q(a * a, (a + b) ** 2), bottom: q(b * b, (a + b) ** 2), side: q(a * b, (a + b) ** 2) }[ask];
-  body += poly(tris[ask].map(f), { fill: YELLOW }) + line(f(A), f(C)) + line(f(B), f(Dd)) + dim(f(B), f(C), c, `${b}cm`) + text(f(O).x, f(O).y + 14, "O", { size: 13, weight: 700 });
+  sc.poly(tris[ask].map(f), { fill: YELLOW }).line(f(A), f(C)).line(f(B), f(Dd)).dim(f(B), f(C), c, `${b}cm`).name(f(O), "O", null, { size: 13, k: 12 });
+  const body = sc.html();
   const nm = { top: "AOD", bottom: "BOC", side: "ABO" }[ask];
   return problem({
     prompt: `윗변 AD가 ${a}cm, 아랫변 BC가 ${b}cm인 사다리꼴 ABCD의 두 대각선이 점 O에서 만납니다. 색칠한 삼각형 ${nm}의 넓이는 사다리꼴 넓이의 몇 분의 몇인가요?`,
@@ -1246,10 +1403,14 @@ function c3SimilarParallel({ difficulty = 2 }) {
     const ae = randomInt(2, 8), bc = ae + randomInt(2, 10), af = randomInt(2, 7) * (ae / gcd(ae, bc)), fc = af * bc / ae;
     if (!Number.isInteger(fc) || fc > 40) return c3SimilarParallel({ difficulty });
     const A = P(0.3, 1), B = P(0, 0), C = P(1.8, 0), Dd = P(2.1, 1), E = lerp(A, Dd, ae / bc), F = meet(B, E, A, C);
-    const f = fitter([A, B, C, Dd], 300, 180), c = f(centroid([A, B, C, Dd]));
+    const f = fitter([A, B, C, Dd], 300, 180, 44), c = f(centroid([A, B, C, Dd])), sc = scene(300, 180);
     const ask = sample(["FC", "ED"]);
-    const body = poly([f(A), f(B), f(C), f(Dd)], { fill: "#fff" }) + line(f(A), f(C)) + line(f(B), f(E)) + poly([f(A), f(E), f(F)], { fill: YELLOW }) + poly([f(C), f(B), f(F)], { fill: SOFT })
-      + dim(f(A), f(E), c, `${ae}cm`) + (ask === "FC" ? dim(f(B), f(C), c, `${bc}cm`) : "") + names([[f(A), "A"], [f(B), "B"], [f(C), "C"], [f(Dd), "D"]], c) + nameOut(f(E), "E", c, 13) + text(f(F).x, f(F).y - 14, "F", { size: 13, weight: 700 });
+    sc.poly([f(A), f(B), f(C), f(Dd)], { fill: "#fff" }).line(f(A), f(C)).line(f(B), f(E)).poly([f(A), f(E), f(F)], { fill: YELLOW }).poly([f(C), f(B), f(F)], { fill: SOFT })
+      .dim(f(A), f(E), c, `${ae}cm`);
+    if (ask === "FC") sc.dim(f(B), f(C), c, `${bc}cm`);
+    [[A, "A"], [B, "B"], [C, "C"], [Dd, "D"]].forEach(([p, n]) => sc.name(f(p), n, c));
+    sc.name(f(E), "E", c, { k: 13, late: true }).name(f(F), "F", null, { size: 13, k: 12 });
+    const body = sc.html();
     return problem({
       prompt: ask === "FC"
         ? `평행사변형 ABCD의 변 AD 위에 점 E를 잡고, 선분 BE와 대각선 AC의 교점을 F라 합니다. AE = ${ae}cm, BC = ${bc}cm, AF = ${af}cm일 때, 선분 FC는 몇 cm인가요?`
@@ -1265,12 +1426,18 @@ function c3SimilarParallel({ difficulty = 2 }) {
   let D, E;
   if (hour) { const t = Math.max(m / n, 0.62); D = add(A, mul(sub(A, B), t)); E = add(A, mul(sub(A, C), t)); }   // 그림은 작은 쪽을 조금 키워 글자가 겹치지 않게(길이는 글자로)
   else { D = lerp(A, B, m / (m + n)); E = lerp(A, C, m / (m + n)); }
-  const f = fitter([A, B, C, D, E], 280, 230), c = f(centroid([A, B, C]));
-  const two = kind === "pyramid2";
-  const body = poly([f(A), f(B), f(C)], { fill: "#fff" }) + (hour ? poly([f(A), f(D), f(E)], { fill: SOFT }) + line(f(D), f(B)) + line(f(E), f(C)) : "") + line(f(D), f(E), { color: GREEN }) + parMark(f(D), f(E)) + parMark(f(B), f(C))
-    + dim(f(A), f(D), c, hour ? `${m * k}cm` : `${ad}cm`) + (hour ? dim(f(A), f(B), c, `${n * k}cm`) : dim(f(D), f(B), c, `${db}cm`)) + dim(f(D), f(E), hour ? P(f(A).x, f(A).y) : c, `${de}cm`)
-    + (two ? dim(f(A), f(E), c, `${ae}cm`) + dim(f(E), f(C), c, "y") : "") + dim(f(B), f(C), hour ? P(f(A).x, f(A).y) : c, "x")
-    + names([[f(A), "A"], [f(B), "B"], [f(C), "C"], [f(D), "D"], [f(E), "E"]], centroid([f(B), f(C), f(D), f(E)]));
+  const f = fitter([A, B, C, D, E], 280, 230, 44), c = f(centroid([A, B, C])), sc = scene(280, 230);
+  const two = kind === "pyramid2", fA = f(A), fB = f(B), fC = f(C), fD = f(D), fE = f(E);
+  sc.poly([fA, fB, fC], { fill: "#fff" });
+  if (hour) sc.poly([fA, fD, fE], { fill: SOFT }).line(fD, fB).line(fE, fC);
+  // 모래시계의 AD는 작은 삼각형 바깥(E 반대쪽)으로 휜다
+  sc.line(fD, fE, { color: GREEN }).mark(parMark(fD, fE), lerp(fD, fE, 0.5), 5).mark(parMark(fB, fC), lerp(fB, fC, 0.5), 5)
+    .dim(fA, fD, hour ? fE : c, hour ? `${m * k}cm` : `${ad}cm`, { off: 22, fixed: !hour }).dim(...(hour ? [fA, fB] : [fD, fB]), c, hour ? `${n * k}cm` : `${db}cm`, { off: 22, fixed: !hour }).dim(fD, fE, fA, `${de}cm`);   // 연달은 두 호는 같은 높이로 이어 붙이고, DE는 꼭짓점 A 반대쪽(아래)으로
+  if (two) sc.dim(fA, fE, c, `${ae}cm`, { off: 22, fixed: true }).dim(fE, fC, c, "y", { off: 22, fixed: true });
+  sc.dim(fB, fC, hour ? fA : c, "x");
+  const c2 = centroid([fB, fC, fD, fE]);
+  [[fA, "A"], [fB, "B"], [fC, "C"], [fD, "D"], [fE, "E"]].forEach(([p, n2]) => sc.name(p, n2, c2));
+  const body = sc.html();
   const BC = hour ? n * j : bc, deLen = hour ? m * j : de;
   if (hour) return problem({
     prompt: `두 선분 BD와 CE가 점 A에서 만나고 선분 DE와 선분 BC가 평행합니다. AD = ${m * k}cm, AB = ${n * k}cm, DE = ${deLen}cm일 때, 선분 BC(x)는 몇 cm인가요?`,
@@ -1455,10 +1622,13 @@ function c3HourglassArea({ difficulty = 2 }) {
     const half = b / 2, yP = q(h * half, a + half), area = q(half).mul(yP).div(2);
     const T = trapezoid(a, b, 0.42, 0.12), M = lerp(T.B, T.C, 0.5), Pp = meet(T.A, M, T.B, T.D);
     if (!near(Pp.y / T.A.y * h, yP.v, 1e-6)) return c3HourglassArea({ difficulty });
-    const f = fitter([T.A, T.B, T.C, T.D], 300, 190), c = f(centroid([T.A, T.B, T.C, T.D]));
-    const body = poly([f(T.A), f(T.B), f(T.C), f(T.D)], { fill: "#fff" }) + poly([f(Pp), f(T.B), f(M)], { fill: YELLOW }) + line(f(T.A), f(M)) + line(f(T.B), f(T.D))
-      + dim(f(T.A), f(T.D), c, `${a}cm`) + dim(f(T.B), f(T.C), c, `${b}cm`) + `<line x1="${f1(f(T.D).x + 16)}" y1="${f1(f(T.D).y)}" x2="${f1(f(T.D).x + 16)}" y2="${f1(f(T.C).y)}" stroke="#7d8a83" stroke-width="1.4" stroke-dasharray="4 4"/>` + text(f(T.D).x + 32, (f(T.D).y + f(T.C).y) / 2, `${h}cm`, { size: 13 })
-      + names([[f(T.A), "A"], [f(T.B), "B"], [f(T.C), "C"], [f(T.D), "D"]], c) + text(f(M).x + 10, f(M).y - 12, "M", { size: 13, weight: 700 }) + text(f(Pp).x, f(Pp).y - 13, "P", { size: 13, weight: 700 });
+    const f = fitter([T.A, T.B, T.C, T.D], 300, 190, 46), c = f(centroid([T.A, T.B, T.C, T.D])), sc = scene(300, 190);
+    sc.poly([f(T.A), f(T.B), f(T.C), f(T.D)], { fill: "#fff" }).poly([f(Pp), f(T.B), f(M)], { fill: YELLOW }).line(f(T.A), f(M)).line(f(T.B), f(T.D))
+      .dim(f(T.A), f(T.D), c, `${a}cm`).dim(f(T.B), f(T.C), c, `${b}cm`)
+      .line(P(f(T.D).x + 16, f(T.D).y), P(f(T.D).x + 16, f(T.C).y), { color: "#7d8a83", width: 1.4, dash: "4 4" }).near(f(T.D).x + 16, (f(T.D).y + f(T.C).y) / 2, `${h}cm`, { size: 13 });
+    [[T.A, "A"], [T.B, "B"], [T.C, "C"], [T.D, "D"]].forEach(([p, n]) => sc.name(f(p), n, c));
+    sc.name(f(M), "M", c, { size: 13, k: 13 }).name(f(Pp), "P", null, { size: 13, k: 12 });
+    const body = sc.html();
     return problem({
       prompt: `윗변 AD가 ${a}cm, 아랫변 BC가 ${b}cm, 높이가 ${h}cm인 사다리꼴 ABCD에서 점 M은 변 BC의 가운데 점입니다. 선분 AM과 대각선 BD의 교점을 P라 할 때, 색칠한 삼각형 PBM의 넓이는 몇 ㎠인가요?`,
       subtype: "hour-area", html: svg(300, 190, body, "사다리꼴과 모래시계 닮음"), answer: `${mixedText(area)}㎠`,
@@ -1469,11 +1639,13 @@ function c3HourglassArea({ difficulty = 2 }) {
   const [p, qq] = sample([[1, 2], [2, 3], [1, 3], [3, 4], [2, 5], [3, 5], [1, 4], [4, 5]]), k = randomInt(1, 4), m = randomInt(1, 6);
   const a = p * k * 2, b = qq * k * 2, side = p * qq * m, top = p * p * m, bottom = qq * qq * m, total = m * (p + qq) ** 2;
   const T = trapezoid(a, b, 0.42, 0.15), O = meet(T.A, T.C, T.B, T.D);
-  const f = fitter([T.A, T.B, T.C, T.D], 300, 190), c = f(centroid([T.A, T.B, T.C, T.D]));
+  const f = fitter([T.A, T.B, T.C, T.D], 300, 190, 46), c = f(centroid([T.A, T.B, T.C, T.D])), sc = scene(300, 190);
   const given = kind === "side" ? [T.A, T.B, O] : [T.A, O, T.D], gv = kind === "side" ? side : top;
-  const g = centroid(given.map(f));
-  const body = poly([f(T.A), f(T.B), f(T.C), f(T.D)], { fill: "#fff" }) + poly(given.map(f), { fill: YELLOW }) + line(f(T.A), f(T.C)) + line(f(T.B), f(T.D)) + text(g.x, g.y, `${gv}㎠`, { size: 12 })
-    + dim(f(T.A), f(T.D), c, `${a}cm`) + dim(f(T.B), f(T.C), c, `${b}cm`) + names([[f(T.A), "A"], [f(T.B), "B"], [f(T.C), "C"], [f(T.D), "D"]], c) + text(f(O).x, f(O).y + 14, "O", { size: 13, weight: 700 });
+  sc.poly([f(T.A), f(T.B), f(T.C), f(T.D)], { fill: "#fff" }).poly(given.map(f), { fill: YELLOW }).line(f(T.A), f(T.C)).line(f(T.B), f(T.D)).inside(given.map(f), `${gv}㎠`, { size: 12, host: [T.A, T.B, T.C, T.D].map(f) })
+    .dim(f(T.A), f(T.D), c, `${a}cm`).dim(f(T.B), f(T.C), c, `${b}cm`);
+  [[T.A, "A"], [T.B, "B"], [T.C, "C"], [T.D, "D"]].forEach(([p, n]) => sc.name(f(p), n, c));
+  sc.name(f(O), "O", centroid(given.map(f)), { size: 13, k: 12, early: true });   // 색칠한 삼각형 반대쪽에
+  const body = sc.html();
   return problem({
     prompt: `윗변 AD가 ${a}cm, 아랫변 BC가 ${b}cm인 사다리꼴 ABCD의 두 대각선이 점 O에서 만납니다. 삼각형 ${kind === "side" ? "ABO" : "AOD"}의 넓이가 ${gv}㎠일 때, 사다리꼴 ABCD의 넓이는 몇 ㎠인가요?`,
     subtype: "hour-area", html: svg(300, 190, body, "사다리꼴의 두 대각선"), answer: `${total}㎠`,

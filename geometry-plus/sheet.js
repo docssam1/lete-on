@@ -4,8 +4,8 @@
 import { STAGES } from "./course.js?v=20261208d";
 import { PROBLEMS } from "./problems.js?v=20261208d";
 import { linkText } from "./curriculum.js?v=20261208a";
-import { GENERATORS } from "../fields-classic/question-bank/generators.js?v=20261208h";
-import { typeById } from "../fields-classic/question-bank/source-data.js?v=20261208h";
+import { GENERATORS } from "../fields-classic/question-bank/generators.js?v=20261208i";
+import { typeById } from "../fields-classic/question-bank/source-data.js?v=20261208i";
 import { symHtml } from "../fields-classic/question-bank/geo-notation.js?v=20261208c";
 // 길이를 나타내는 두 글자(「AB = 16cm」「PQ의 길이」「AB : AC」)는 선분 기호로(원장 2026-12-08 「정확한 수학 수식 기호와 표현」). ∠ABC·삼각형 ABC 같은 세 글자는 건드리지 않는다
 const seg = (html) => html.replace(/(?<![A-Z∠△]|선분 )\b([A-Z]{2})\b(?=\s*(=|:|의 길이|\+|−|×))/g, "[[seg:$1]]");
