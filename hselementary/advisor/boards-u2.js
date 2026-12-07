@@ -333,10 +333,23 @@
     };
   }
 
+  /* 확인 7: 풀이가 부르는 번호 ①~⑧을 반직선 끝에 적는다(오른쪽 가로에서 시계 반대 방향) */
+  function rayNumbers({ prompt, question }) {
+    const svg = prompt.querySelector('svg'); if (!svg || svg.getAttribute('viewBox') !== '0 0 250 220') return null;
+    const rays = [...svg.querySelectorAll('line')].map(l => [+l.getAttribute('x2') - 125, 105 - l.getAttribute('y2')]);
+    const lines = String(question.solution).split(/<br\s*\/?>/u);
+    const count = lines.map(x => (x.match(/로 (\d+)개$/u) || [])[1]).filter(Boolean).map(Number);
+    if (rays.length !== 8 || lines.length !== 5 || count.length !== 2) return null;
+    const ops = rays.map(([x, y], i) => { const d = Math.hypot(x, y); return { k: 't', c: [125 + x / d * 95, 105 - y / d * 95], s: '①②③④⑤⑥⑦⑧'[i], col: B, size: 15 }; });
+    const eq = ['① → ⑧ (시계 반대 방향)', '직각 < 둔각 < 180°', `①~④ → ${count[0]}개`, `⑤~⑧ → ${count[1]}개`, `${count[0]} + ${count[1]} = ${count[0] + count[1]}(개)`];
+    return { given: ['한 점에서 뻗은 반직선 8개'], ask: '크고 작은 둔각의 수', steps: lines.map((say, i) => st(say, eq[i], i ? [] : ops, [], '')), answerStep: { ops: [], hl: [] } };
+  }
+
   root.AdvisorBoards = {
     build(typeId, question, prompt) {
       const id = String(typeId || '');
       if (PATTERN.has(id)) return patternStrip({ prompt, ans: parseInt((String(question.answer).match(/(\d+)\s*개?\s*$/u) || [])[1], 10) });
+      if (id === '4-1s-u2-practice-7-original') return rayNumbers({ prompt, question });
       const m = id.match(/^4-1i-u(\d+)-p\d+-practice-(\d+)$/), e = id.match(/^4-1i-u(\d+)-p\d+-example-(\d+-\d+)$/);
       const fn = m ? S[`${m[1]}:${m[2]}`] : e ? S[`${e[1]}:ex${e[2]}`] : null; if (!fn) return null;
       const svg = prompt.querySelector('svg'); if (!svg) return null;
