@@ -3,7 +3,7 @@ import { unitParts, loadGoldenBell } from "./study-map.js?v=20261207d";
 import { sessionPrintHref, PHASES, FIXED_LINES, voiceLine, pickOf, partPickOption, buildSessionSlides, sessionCount, sessionTypes, dailyTypes, unitTestTypes, DAILY_COUNT, UNIT_TEST_COUNT, slideLine, bellLabel, refOf, sheetLine, testResultLine, SHEET_BACK } from "./study-deck.js?v=20261207m";
 import { readRecord, saveRecord, checkSession, loggedIn } from "./study-progress.js?v=20261117a";
 import { playCover, playEnd, enterSlide, bindPress, ringMarkup } from "./study-motion.js?v=20261105a";
-import { canStudy, lockPage, canTeach } from "./fields-access.js?v=20261129c";
+import { canStudy, lockPage, canTeach } from "./fields-access.js?v=20261207q";
 import { planStatus, dayLabel } from "./study-plan.js?v=20261207m";
 import { setIcon } from "./ui-icons.js?v=20261105b";
 

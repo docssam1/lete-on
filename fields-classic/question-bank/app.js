@@ -72,7 +72,7 @@ let bankBooks = null;   // null = 모든 권
 // 검사기용: 이 컴퓨터(localhost)에서 &audit=1로 열 때만 잠금을 건너뛴다 — 배포 주소에서는 듣지 않는다
 const LOCAL_AUDIT = params.has("audit") && /^(127\.0\.0\.1|localhost)$/u.test(location.hostname);
 if (!LOCAL_AUDIT && !BANK_FLOW_KEYS.some((key) => params.has(key))) {
-  const { bankGate, lockBank } = await import("./fields-access.js?v=20261129c");
+  const { bankGate, lockBank } = await import("./fields-access.js?v=20261207q");
   const gate = await bankGate();
   if (!gate.ok) {
     lockBank(gate.why);

@@ -87,7 +87,7 @@ export async function askOnKakao(kind, note) {
     ? `[다음 권 추가 요청] 아이 이름: ${who.name || ""}${note ? ` · ${note}` : ""}`
     : kind === "extend" ? `[이용 기간 연장 요청] 아이 이름: ${who.name || ""}`
     : kind === "gm" ? `[스스로 공부(GM 과정) 열기 요청] 아이 이름: ${who.name || ""}`
-    : kind === "bank" ? `[문제은행 사용 요청] 아이 이름: ${who.name || ""}`
+    : kind === "bank" ? `[시험지 편집기 사용 요청] 아이 이름: ${who.name || ""}`
     : `[정규회원 승인 요청] 아이 이름: ${who.name || ""}`;
   try { await navigator.clipboard?.writeText(text); } catch {}
   window.open(KAKAO, "_blank", "noopener");
@@ -111,13 +111,13 @@ export function lockCard(why, { bookId = "", here = "" } = {}) {
     <h2>강사용 교안은 승인된 강사만 열 수 있어요</h2>
     <p>원장님께 「강사용 교안」 권한을 받은 승인번호로 로그인해 주세요.${who.kind !== "preview" ? " 지금 로그인한 승인번호에는 이 권한이 없어요." : ""}</p>
     <div class="fa-actions"><a class="fa-btn primary" href="${login}">승인번호로 로그인 ›</a><a class="fa-btn" href="./start.html">학생 화면으로</a></div></div>`;
-  if (why === "bank") return `<div class="fa-lock"><p class="fa-kick">문제은행</p>
-    <h2>문제은행은 승인된 회원이 쓸 수 있어요</h2>
-    <p>원장님께 「문제은행」 권한을 받은 승인번호로 로그인하면, 아이에게 열린 권의 문제로 학습지·시험지를 만들고 인쇄할 수 있어요.${who.kind !== "preview" ? " 지금 로그인한 승인번호에는 이 권한이 없어요." : ""}</p>
-    <div class="fa-actions">${who.kind === "preview" ? `<a class="fa-btn primary" href="${login}">승인번호로 로그인 ›</a>` : `<button type="button" class="fa-btn primary" data-fa="bank">문제은행 사용 요청(카톡) ›</button><a class="fa-btn" href="${login}">다른 승인번호로 로그인</a>`}<a class="fa-btn" href="./home.html">처음 화면으로</a></div><p class="fa-small" data-fa-msg></p></div>`;
-  if (why === "bank_books") return `<div class="fa-lock"><p class="fa-kick">문제은행</p>
+  if (why === "bank") return `<div class="fa-lock"><p class="fa-kick">시험지 편집기</p>
+    <h2>시험지 편집기는 승인된 회원이 쓸 수 있어요</h2>
+    <p>원장님께 「시험지 편집기」 권한을 받은 승인번호로 로그인하면, 아이에게 열린 권의 문제로 학습지·시험지를 만들고 인쇄할 수 있어요.${who.kind !== "preview" ? " 지금 로그인한 승인번호에는 이 권한이 없어요." : ""}</p>
+    <div class="fa-actions">${who.kind === "preview" ? `<a class="fa-btn primary" href="${login}">승인번호로 로그인 ›</a>` : `<button type="button" class="fa-btn primary" data-fa="bank">시험지 편집기 사용 요청(카톡) ›</button><a class="fa-btn" href="${login}">다른 승인번호로 로그인</a>`}<a class="fa-btn" href="./home.html">처음 화면으로</a></div><p class="fa-small" data-fa-msg></p></div>`;
+  if (why === "bank_books") return `<div class="fa-lock"><p class="fa-kick">시험지 편집기</p>
     <h2>아직 열린 권이 없어요</h2>
-    <p>문제은행은 아이에게 열린 권의 문제만 보여요. 원장님께 권을 열어 달라고 요청해 주세요.</p>
+    <p>시험지 편집기는 아이에게 열린 권의 문제만 보여요. 원장님께 권을 열어 달라고 요청해 주세요.</p>
     <div class="fa-actions"><button type="button" class="fa-btn primary" data-fa="gm">권 열기 요청(카톡) ›</button><a class="fa-btn" href="./home.html">처음 화면으로</a></div><p class="fa-small" data-fa-msg></p></div>`;
   if (why === "gm_none") return `<div class="fa-lock"><p class="fa-kick">스스로 공부</p>
     <h2>스스로 공부는 아직 열리지 않았어요</h2>
