@@ -300,8 +300,10 @@
   };
 
   /* 돌려서 나올 수 없는 모양: 돌려서 나오는 것은 답이 아니므로 ×, 남은 것에 ○ */
-  ORIG['4-1s-u4-practice-10-original'] = ({ svg, question }) => {
-    const polys = live(svg, 'polygon').map(points), names = textsOf(svg, /^[①-⑤]$/u); if (polys.length !== 18 || names.length !== 5) return null;
+  ORIG['4-1s-u4-practice-10-original'] = ({ svg, question, prompt }) => {
+    /* 첫째 그림은 지문 오른쪽의 기준 모양, 표시를 얹는 그림은 보기 다섯 개 */
+    const list = prompt.querySelector('svg[data-board-target]'); if (!list || list === svg) return null;
+    const polys = [...live(svg, 'polygon'), ...live(list, 'polygon')].map(points), names = textsOf(list, /^[①-⑤]$/u); if (polys.length !== 18 || names.length !== 5) return null;
     const groups = []; for (let i = 0; i < polys.length; i += 3) { const three = polys.slice(i, i + 3), b = bbox(three[0]); groups.push({ b, parts: three.map(p => rel(p, b.c, b.w)) }); }
     const base = groups[0], opts = names.map(n => {
       const g = groups.slice(1).find(g => g.b.x0 > n.x && g.b.x0 - n.x < 40 && n.y > g.b.y0 && n.y < g.b.y1);
@@ -317,7 +319,7 @@
     const josa = s => ('②④⑤'.includes(s) ? '는' : '은');
     const said = list => list.map(o => (o.turn === 'id' ? `${o.s}${josa(o.s)} 처음 모양 그대로` : `${o.s}${josa(o.s)} ${TURN[o.turn]} 돌린 모양`)).join(', ');
     return spec('돌려서 나올 수 없는 모양', ['보기 ① ~ ⑤'], [
-      st('왼쪽 모양을 시계 방향으로 90°, 180°, 270° 돌려 가며 흰 정사각형과 흰 삼각형 자리를 맞춰 봐요.', '돌리기로 나오는 모양은 답이 아니에요', [], ['돌리기'], '돌리면 흰 부분이 함께 돌아가요'),
+      st('오른쪽 모양을 시계 방향으로 90°, 180°, 270° 돌려 가며 흰 정사각형과 흰 삼각형 자리를 맞춰 봐요.', '돌리기로 나오는 모양은 답이 아니에요', [], ['돌리기'], '돌리면 흰 부분이 함께 돌아가요'),
       st(`${said(turned.slice(0, 2))}이에요. 돌려서 나오니 ×표 해요.`, '돌려서 나오는 모양은 ×표', turned.slice(0, 2).flatMap(out), [], ''),
       st(`${said(turned.slice(2))}${turned[3].turn === 'id' ? '예요' : '이에요'}. ×표 해요.`, '돌려서 나오는 모양은 ×표', turned.slice(2).flatMap(out), [], ''),
       st(`남은 ${other[0].s}${josa(other[0].s)} 뒤집어야 나오는 모양이에요. ○표 해요.`, `돌려서 나올 수 없는 것은 ${other[0].s}`, [ring(other[0].b.c[0], other[0].b.c[1], 25, 25, 3)], ['아닌 것'], '')

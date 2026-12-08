@@ -207,7 +207,6 @@
     },
     's-t16': snow,
     's-t18': ({ g, ans }) => { const cut = g.bars.filter(g.torn); return cut.length === 1 && cut[0].v === ans ? [[cut[0].key, 0, ans]] : null; },
-    'h-t2-5': snow,
     'h-t2-2': ({ text, ans }) => { const m = text.match(/(\d+월) 부분이/u); return m ? [[m[1], 0, ans]] : null; },
     'h-t2-3': ({ lines }) => {
       const v = [...nums(lines.join(' ')).matchAll(/=\s*(\d+)\(명\)/g)].map(m => +m[1]);

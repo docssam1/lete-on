@@ -216,17 +216,18 @@ need([x[0] for x in lists] == ['ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ', '�
 # ㅎ의 위 짧은 획은 가로로 가운데에 놓인다: 좌우 대칭이지만 위아래 대칭은 아님(목록 v2에는 자음 없음)
 OUT['4-1-u4-t4-5'] = [hangul(lists[0][0], 'v'), hangul(lists[1][0], 'v'), hangul(lists[2][0], 'h')]
 
-# 10. 찢어진 막대그래프
-def snow(jan_not, more):
-    dec_days = 31
-    c = [s for s in range(0, 32) if dec_days - s == jan_not + more]
-    return f'{uniq(c, "눈")}일'
-vals = re.findall(r'data-values=\\"([^"\\]+)\\"', PLUGIN)
-need(len(vals) == 3, '그래프 자료 3개')
-for v, (jn, mo) in zip(vals, ((15, 4), (17, 3), (13, 5))):
-    d = {k: tuple(map(int, x.split(','))) for k, x in (p.split(':') for p in v.split(';'))}
-    need(d['1월'][1] == jn and sum(d['1월']) == 31 and sum(d['2월']) == 28 and sum(d['12월']) == 31, '그래프 날수 합')
-OUT['4-1-u5-t2-5'] = [snow(15, 4), snow(17, 3), snow(13, 5)]
+# 10. 점수별 학생 수(3점은 3번만 또는 1번+2번): 3점 중 3번만 맞힌 수를 모두 넣어 보아 하나로 정해지는지 센다
+def score(counts, total):
+    c = list(map(int, counts.split(',')))
+    fixed = c[1] + c[2] + 2 * c[4] + 2 * c[5] + 3 * c[6]
+    only = uniq([a for a in range(c[3] + 1) if fixed + a + 2 * (c[3] - a) == total], '점수')
+    return f'{c[3] - only + c[4] + c[5]}명'
+rows = re.findall(r'data-score-counts=\\"([0-9,]+)\\" data-solved=\\"(\d+)\\" data-ask=\\"two\\"', PLUGIN)
+need(len(rows) == 3, '점수 그래프 자료 3개')
+for counts, _ in rows:
+    bars = re.search('data-score-counts=\\\\"' + counts + '.*?</svg>', PLUGIN, re.S).group(0)
+    need([int(v) for v in re.findall(r'data-bar=\\"\d점:(\d+)\\"', bars)] == list(map(int, counts.split(','))), '막대 높이 대조')
+OUT['4-1-u5-t2-5'] = [score(counts, int(total)) for counts, total in rows]
 
 # 11. 바둑돌 배열을 실제로 만들어 센다
 def stones(k):

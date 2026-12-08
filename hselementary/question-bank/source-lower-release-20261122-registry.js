@@ -108,7 +108,7 @@ window.HSE_LOWER_RELEASE_20261122 = Object.assign(window.HSE_LOWER_RELEASE_20261
   "key": "orig41U5E2Example24",
   "problemVisual": true,
   "answerVisual": false,
-  "typeLabel": "찢어진 막대그래프에서 달의 날수로 모르는 값 찾기"
+  "typeLabel": "점수별 학생 수와 맞힌 문제 수로 두 문제를 맞힌 학생 찾기"
  },
  "4-1-u6-t5-3": {
   "sourceItemId": "4-1-u6-e5-example-5-2",
