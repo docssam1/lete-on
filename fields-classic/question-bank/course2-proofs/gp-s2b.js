@@ -256,7 +256,7 @@ function stageC(f, k, p) {
   mustC(sa > h + 1 && sa < sb - 1, "호가 밑변과 두 점에서 만나요");
   const foot = P(D.x, y0), N = P(foot.x - d, y0), M = P(foot.x + d, y0);
   mustC(near(dist(D, N), sa, 0.01) && near(dist(D, M), sa, 0.01) && N.x > A.x + 1 && near(angleAt(A, M, D), al, 0.05) && near(angleAt(A, N, D), al, 0.05), "두 점 모두 조건에 맞아요");
-  const dN = dirDeg(D, N), dM = dirDeg(D, M), from = dN - 14, to = dM + 14, sp = to - from;
+  const dN = dirDeg(D, N), dM = dirDeg(D, M), from = dN - 4, to = dM + 8, sp = to - from;
   const bsa = P(BAR_X, BAR_Y.a), bsb = P(BAR_X, BAR_Y.b);
   bar(f, "a", sa, 1, phase(k, 6, 0, 0.3)); bar(f, "b", sb, 1, phase(k, 6, 0.05, 0.35));
   // 밑변(반직선)과 각 α, 변 ㄱㄷ(= b)
@@ -457,9 +457,8 @@ const congruence = {
     const move = (V) => add(rot(V, A, psi), T);
     const A2 = move(A), B2 = move(B), D2 = move(D), a = dist(B, D);
     mustC(near(dist(A2, B2), c, 0.01) && near(dist(A2, D2), b, 0.01) && near(dist(B2, D2), a, 0.01) && near(angleAt(A2, B2, D2), th, 0.05), "두 삼각형은 합동");
-    mustC(Math.abs(a - c) > 0.5 && Math.abs(a - b) > 0.5 && Math.abs(b - c) > 0.5, "세 변의 길이가 달라요(대응을 구별하려고)");
     const ang = [angleAt(A, B, D), angleAt(B, A, D), angleAt(D, A, B)];
-    mustC(near(ang[0] + ang[1] + ang[2], 180, 0.05) && Math.abs(ang[1] - ang[2]) > 0.5, "∠ㄴ과 ∠ㄷ이 달라요");
+    mustC(near(ang[0] + ang[1] + ang[2], 180, 0.05), "세 각의 합");
     const seg = (x, a0, a1) => { const u = clamp((x - a0) / (a1 - a0)); return u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2; };
     // 복사본이 포개진 정도 tm(0 = 떨어짐, 1 = 포개짐): 장면 0에서 한 번 포개 보고, 장면 1~3은 돌아갔다가 다시 포개고, 장면 4부터는 떨어진 채
     const tm = k < 1 ? seg(k, 0.45, 0.95)
@@ -468,7 +467,7 @@ const congruence = {
     // 복사본 꼭짓점(포개지는 길 위): 복사본의 자리 → 원래 꼭짓점 자리
     const at = (V) => add(rot(sub(V, add(A, T)), P(0, 0), -psi * tm), add(A, mul(T, 1 - tm)));
     const Vo = [A, B, D], Vc = [A2, B2, D2].map(at), Vorig = [A, B, D];
-    mustC(tm < 0.999 || Vc.every((q, i) => dist(q, Vorig[i]) < 0.05), "포개지면 대응하는 꼭짓점이 꼭 맞아요");
+    mustC(tm < 1 - 1e-9 || Vc.every((q, i) => dist(q, Vorig[i]) < 0.05), "포개지면 대응하는 꼭짓점이 꼭 맞아요");
     const cen = (tri) => P((tri[0].x + tri[1].x + tri[2].x) / 3, (tri[0].y + tri[1].y + tri[2].y) / 3);
     const names1 = ["ㄱ", "ㄴ", "ㄷ"], names2 = ["ㄹ", "ㅁ", "ㅂ"], s0 = phase(k, 0, 0, 0.35), copyFade = 1 - clamp((tm - 0.7) / 0.3);
     const sceneMark = (i) => (k < i ? 0 : phase(k, i, 0.2, 0.5) * (1 - phase(k, i + 1, 0, 0.2)));

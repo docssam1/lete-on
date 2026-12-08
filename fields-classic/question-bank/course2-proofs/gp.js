@@ -1978,8 +1978,8 @@ const specialAngles = {
     { say: "60°인 ∠ㄴㅇㄷ을 반으로 나눠요. 같은 간격으로 ㄴ에서, ㄷ에서 호를 그으면 두 호가 점 ㅁ에서 만나요. 반직선 ㅇㅁ은 60° 더하기 30°, 90°예요. 이 반직선이 큰 호와 만나는 점을 ㅈ이라 해요.", line: "∠ㄱㅇㅁ = 60° + 30° = 90°", why: "∠ㄴㅇㄷ(60°)을 반으로 나눈 각이 30°라서", ms: 6400 },
     { say: "마지막으로 90°를 반으로 나눠요. 같은 간격으로 점 ㄱ에서, 점 ㅈ에서 호를 그으면 두 호가 점 ㅂ에서 만나요. 반직선 ㅇㅂ을 그으면 45°가 돼요.", line: "∠ㄱㅇㅂ = 90°의 반 = 45°", why: "각의 이등분선 작도로 90°를 똑같이 둘로 나눴어요", ms: 6000 },
     { say: "컴퍼스 하나, 간격 하나로 30°, 45°, 60°, 90°를 모두 만들었어요. 정삼각형으로 60°를 만들고, 반으로 나누거나 더해서 나머지를 얻었어요.", line: "30° · 45° · 60° · 90°", why: "60°를 반으로 나누면 30°, 60° + 30° = 90°, 90°의 반 = 45°", ms: 4600 },
-    { say: "더 작은 각도 만들 수 있어요. 30°를 반으로 나눠 볼게요. 반직선 ㅇㄹ이 큰 호와 만나는 점을 ㅅ이라 해요. 같은 간격으로 점 ㄱ에서, 점 ㅅ에서 호를 그으면 두 호가 점 ㅊ에서 만나요. 반직선 ㅇㅊ을 그으면 15°가 돼요.", line: "∠ㄱㅇㅊ = 30°의 반 = 15°", why: "각의 이등분선 작도로 30°를 똑같이 둘로 나눴어요", ms: 6400 },
-    { say: "45°도 반으로 나눌 수 있어요. 반직선 ㅇㅂ이 큰 호와 만나는 점을 ㅋ이라 하고, 같은 간격으로 점 ㄱ에서, 점 ㅋ에서 호를 그어요. 두 호가 만나는 점을 ㅌ이라 하면 반직선 ㅇㅌ은 22.5°예요. 이렇게 반으로 나누기를 되풀이하면 더 작은 각도 만들 수 있어요.", line: "∠ㄱㅇㅌ = 45°의 반 = 22.5°", why: "각의 이등분선 작도로 45°를 똑같이 둘로 나눴어요", ms: 6400 }
+    { say: "더 작은 각도 만들 수 있어요. 30°를 반으로 나눠 볼게요. 반직선 ㅇㄹ이 큰 호와 만나는 곳에 점을 찍고, 같은 간격으로 점 ㄱ에서, 그 점에서 호를 그으면 두 호가 점 ㅅ에서 만나요. 반직선 ㅇㅅ을 그으면 15°가 돼요.", line: "∠ㄱㅇㅅ = 30°의 반 = 15°", why: "각의 이등분선 작도로 30°를 똑같이 둘로 나눴어요", ms: 6400 },
+    { say: "45°도 반으로 나눌 수 있어요. 반직선 ㅇㅂ이 큰 호와 만나는 곳에 점을 찍고, 같은 간격으로 점 ㄱ에서, 그 점에서 호를 그어요. 두 호가 만나는 점을 ㅊ이라 하면 반직선 ㅇㅊ은 22.5°예요. 이렇게 반으로 나누기를 되풀이하면 더 작은 각도 만들 수 있어요.", line: "∠ㄱㅇㅊ = 45°의 반 = 22.5°", why: "각의 이등분선 작도로 45°를 똑같이 둘로 나눴어요", ms: 6400 }
   ],
   draw(f, k, p) {
     const { rot, r } = p, O = P(190, 330), G = (a) => polar(O, r, rot + a);
@@ -2014,7 +2014,7 @@ const specialAngles = {
     // 2. 30°
     swing(f, k, 2, 2.3, { c: Kk, r, from: rot + 44, to: rot + 76, color: C.blue, start: { c: Kk, r, deg: rot + 136, fixed: true } });
     swing(f, k, 2.3, 2.64, { c: Nn, r, from: rot - 18, to: rot + 18, color: C.blue, start: { c: Kk, r, deg: rot + 76, fixed: true } });
-    pt(f, Ll, "ㄹ", rot - 30, { op: hit(k, 2.3, 2.64, 0.5, true), color: C.blue, d: 26 });
+    pt(f, Ll, "ㄹ", rot + 55, { op: hit(k, 2.3, 2.64, 0.5, true), color: C.blue, d: 26 });
     showRay(30, 2, 2.68, 3);
     // 3. 120°점
     swing(f, k, 3, 3.9, { c: Nn, r, from: rot + 164, to: rot + 196, color: C.soft, start: { c: Nn, r, deg: rot + 18, fixed: true } });
@@ -2037,15 +2037,15 @@ const specialAngles = {
     const dKT = dirDeg(Kk, T15), dGT = dirDeg(G30, T15);
     swing(f, k, 7.04, 7.34, { c: Kk, r, from: dKT - 12, to: dKT + 12, color: C.teal, start: { c: O, r, deg: rot, fixed: true } });
     swing(f, k, 7.34, 7.64, { c: G30, r, from: dGT + 16, to: dGT - 16, color: C.teal, start: { c: Kk, r, deg: dKT + 12, fixed: true } });
-    pt(f, G30, "ㅅ", rot + 75, { op: phase(k, 7, 0, 0.1), color: C.blue, d: 24, r: 4 });
-    pt(f, T15, "ㅊ", rot - 35, { op: hit(k, 7.34, 7.64, 0.5, true), color: C.teal, d: 26 });
+    f.dot(G30, { r: 4, fill: C.blue, opacity: phase(k, 7, 0, 0.1) });
+    pt(f, T15, "ㅅ", rot - 35, { op: hit(k, 7.34, 7.64, 0.5, true), color: C.teal, d: 26 });
     showRay(15, 7, 7.68, 8);
     // 8. 22.5°: 45°의 이등분
     const dKU = dirDeg(Kk, T22), dGU = dirDeg(G45, T22);
     swing(f, k, 8.04, 8.34, { c: Kk, r, from: dKU - 12, to: dKU + 12, color: C.red, start: { c: O, r, deg: rot, fixed: true } });
     swing(f, k, 8.34, 8.64, { c: G45, r, from: dGU + 16, to: dGU - 16, color: C.red, start: { c: Kk, r, deg: dKU + 12, fixed: true } });
-    pt(f, G45, "ㅋ", rot - 5, { op: phase(k, 8, 0, 0.1), color: C.orange, d: 30, r: 4 });
-    pt(f, T22, "ㅌ", rot - 30, { op: hit(k, 8.34, 8.64, 0.5, true), color: C.red, d: 26 });
+    f.dot(G45, { r: 4, fill: C.orange, opacity: phase(k, 8, 0, 0.1) });
+    pt(f, T22, "ㅊ", rot - 10, { op: hit(k, 8.34, 8.64, 0.5, true), color: C.red, d: 34 });
     showRay(22.5, 8, 8.68, 9);
     // 6~8. 모아 보기
     [[6, "30° · 45° · 60° · 90°"], [7, "15° · 30° · 45° · 60° · 90°"], [8, "15° · 22.5° · 30° · 45° · 60° · 90°"]].forEach(([i, text]) => {
