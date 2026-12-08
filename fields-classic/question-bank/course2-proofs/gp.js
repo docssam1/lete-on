@@ -1,6 +1,6 @@
 // 지오메트리 Plus BASIC — 기본 도형(원장 2026-12-08 「점,선,면의 정의부터 · 점은 위치 · 점이 움직인 것을 선 · 선이 움직인 것을 면 · 그리고 선의 종류」).
 // 책 열쇠 gp. 그림 도구는 proof-board.js, 설명은 새로 쓴 것이다.
-import { C, P, add, sub, lerp, clamp, phase, polar, dist } from "../proof-board.js";
+import { C, P, add, sub, mul, lerp, mid, clamp, ease, phase, polar, dist, dirDeg, fold, angleAt } from "../proof-board.js";
 
 const pick = (list, seed) => list[seed % list.length];
 const bottomNote = (f, text, o = {}) => f.note(P(320, 418), text, o);
@@ -1544,4 +1544,568 @@ const BASIC2 = [...BASIC2_A, ...BASIC2_B_, ...BASIC2_C];
 // 그림 속 점·선분 이름(ㄱ, ㄴ, ㅁ …)은 손글씨 글꼴에서 「ㅁ」이 「12」처럼 보여 바른 글꼴로 쓴다(지오메트리 Plus)
 const JAMO_ONLY = /^[ㄱ-ㅎ]+$/;
 const plainNames = (f) => { const label = f.label.bind(f); f.label = (p, text, o = {}) => label(p, text, JAMO_ONLY.test(String(text)) ? { ...o, font: "plain" } : o); return f; };
-export const PROOFS = [pointLinePlane, lineKinds, intersections, regions, angleCount_, trianglesFan, trianglesGrid, rectangles, starCell, ...BASIC2].map((pr) => ({ ...pr, draw: (f, k, p) => pr.draw(plainNames(f), k, p) }));
+// ── LEVEL 02 · STEP 2 작도와 합동 (원장 2026-12-08) ─────────────
+// 컴퍼스는 주어진 길이·각에서 간격을 재어 새 자리로 옮겨 호를 긋는다. 모든 점은 원의 교점으로 계산하고 mustC로 관계를 확인한다.
+const U_C = "STEP 2 · 작도와 합동";
+const mustC = (ok, msg) => { if (!ok) throw new Error(`작도 그림이 어긋나요: ${msg}`); };
+const near = (a, b, e = 0.8) => Math.abs(a - b) < e;
+const angD = (a) => ((a % 360) + 540) % 360 - 180;
+function circInt(c1, r1, c2, r2) {
+  const d = dist(c1, c2), a = (r1 * r1 - r2 * r2 + d * d) / (2 * d), h = Math.sqrt(Math.max(r1 * r1 - a * a, 0));
+  const b = add(c1, mul(sub(c2, c1), a / d)), nx = -(c2.y - c1.y) / d, ny = (c2.x - c1.x) / d;
+  return [P(b.x + nx * h, b.y + ny * h), P(b.x - nx * h, b.y - ny * h)];
+}
+// 이름 달린 점: 점 + 글자
+const nm = (f, p, text, deg, d = 20, o = {}) => f.label(polar(p, d, deg), text, { size: 21, font: "plain", ...o });
+const pt = (f, p, text, deg, o = {}) => {
+  const { op = 1, color = C.ink, d = 20, r = 4.5 } = o;
+  f.dot(p, { r, fill: color, opacity: op });
+  if (text) nm(f, p, text, deg, d, { color, opacity: op });
+};
+// 컴퍼스로 호가 지나간 자리에 점이 나타나는 때(frac = 호 전체에서 그 점의 위치 0~1)
+const hit = (k, t0, t1, frac, start = false) => { const a = start ? 0.55 : 0.3, b = start ? 0.95 : 0.9; return clamp((k - (t0 + (t1 - t0) * (a + (b - a) * frac))) * 14); };
+// 컴퍼스로 호 긋기. start가 있으면 그 자리(선분·각에서 잰 간격)에서 시작해 c로 옮긴 뒤 긋는다
+function swing(f, k, t0, t1, o) {
+  if (k < t0) return;
+  const { c, r, from, to, color, start, w = 2.2 } = o;
+  const t = clamp((k - t0) / (t1 - t0)), a = start ? 0.55 : 0.3, b = start ? 0.95 : 0.9, dr = clamp((t - a) / (b - a));
+  if (color) f.arcPath(c, r, from, to, { stroke: color, w, draw: dr, opacity: 0.9 });
+  if (k > t1) return;
+  const op = 1 - clamp((t - 0.9) / 0.1);
+  let pose;
+  if (start) {
+    if (t < 0.3) pose = { c: start.c, r: start.fixed ? start.r : start.r * (0.3 + 0.7 * clamp(t / 0.2)), deg: start.deg };
+    else if (t < 0.55) { const e = ease((t - 0.3) / 0.25); pose = { c: lerp(start.c, c, e), r: start.r + (r - start.r) * e, deg: start.deg + angD(from - start.deg) * e }; }
+    else pose = { c, r, deg: from + (to - from) * dr };
+  } else pose = t < 0.25 ? { c, r: r * (0.3 + 0.7 * clamp(t / 0.25)), deg: from } : { c, r, deg: from + (to - from) * dr };
+  f.compass(pose.c, pose.r, pose.deg, { opacity: op });
+}
+// 길이만 재기(바늘 c, 연필 끝 deg 방향): 간격이 벌어져 맞춰진다
+function gauge(f, k, t0, t1, c, r, deg) {
+  if (k < t0 || k > t1) return;
+  const t = clamp((k - t0) / (t1 - t0));
+  f.compass(c, r * (0.3 + 0.7 * clamp(t / 0.4)), deg, { opacity: 1 - clamp((t - 0.9) / 0.1) });
+}
+// 자를 대고 a→b 선 긋기
+function ruleSeg(f, k, t0, t1, a, b, o = {}) {
+  if (k < t0) return;
+  const t = clamp((k - t0) / (t1 - t0));
+  if (k <= t1) f.ruler(a, b, { opacity: clamp(t * 5) * (1 - clamp((t - 0.85) / 0.15)), margin: 10, side: o.side || 1 });
+  const g = k > t1 ? 1 : clamp((t - 0.15) / 0.6);
+  if (g > 0) f.seg(a, b, { stroke: o.stroke || C.ink, w: o.w || 2.6, grow: g, opacity: o.opacity ?? 1 });
+}
+// 반직선 끝의 화살촉
+const tipAt = (f, from, to, color, op = 1) => {
+  const d = dist(from, to) || 1, ux = (to.x - from.x) / d, uy = (to.y - from.y) / d;
+  f.path([P(to.x - 14 * ux - 8 * uy, to.y - 14 * uy + 8 * ux), to, P(to.x - 14 * ux + 8 * uy, to.y - 14 * uy - 8 * ux)], { stroke: color, w: 2.8, opacity: op });
+};
+// 그림 아래 한 줄: 부분마다 글자(t) 또는 선분·반직선·직선 기호(seg·ray·line, 글자 위에 막대)
+function relNote(f, y, parts, { size = 20, color = C.ink, opacity = 1 } = {}) {
+  if (opacity <= 0) return;
+  const wch = (ch) => (/[ㄱ-ㅎ가-힣]/.test(ch) ? 0.98 : ch === " " ? 0.3 : /[∠△⊥∥≡°]/.test(ch) ? 0.85 : /[0-9a-zA-Z=+<>]/.test(ch) ? 0.62 : 0.8);
+  const ws = parts.map(([, s]) => [...s].reduce((a, ch) => a + wch(ch), 0) * size), gap = size * 0.5;
+  let x = 320 - (ws.reduce((a, b) => a + b, 0) + gap * (parts.length - 1)) / 2;
+  parts.forEach(([kind, s], i) => {
+    const w = ws[i];
+    f.label(P(x + w / 2, y), s, { size, color, opacity, font: "plain", weight: 800 });
+    if (kind !== "t") {
+      const by = y - size * 0.82, o = { stroke: color, w: 2, opacity };
+      f.seg(P(x, by), P(x + w, by), o);
+      if (kind !== "seg") f.path([P(x + w - 7, by - 5), P(x + w, by), P(x + w - 7, by + 5)], o);
+      if (kind === "line") f.path([P(x + 7, by - 5), P(x, by), P(x + 7, by + 5)], o);
+    }
+    x += w + gap;
+  });
+}
+const pnote = (f, y, text, o = {}) => f.label(P(320, y), text, { size: 20, font: "plain", weight: 800, color: C.ink, ...o });
+
+// ── 1. 같은 길이의 선분 옮기기 ──
+const copySegment = {
+  id: "copy-segment",
+  unit: U_C,
+  title: "같은 길이의 선분 옮기기",
+  vary: "다른 길이로",
+  morph: true,
+  params(seed) { return { L: pick([170, 200, 140, 185], seed), gt: pick([0, -8, 6, -4], seed), rd: pick([0, 10, -8, 5], seed) }; },
+  scenes: [
+    { say: "선분 ㄱㄴ과 점 ㄷ이 있어요. 점 ㄷ에서 시작하는 선분을 그려서 선분 ㄱㄴ과 똑같은 길이로 만들어 볼게요.", line: "선분 [[seg:ㄱㄴ]]과 같은 길이의 선분을 점 ㄷ에서 그리자", ms: 2800 },
+    { say: "먼저 자로 점 ㄷ에서 시작하는 반직선을 하나 그어요. 컴퍼스로 길이를 옮겨 올 곳이에요.", line: "점 ㄷ에서 반직선을 긋는다", ms: 2800 },
+    { say: "컴퍼스의 바늘을 점 ㄱ에, 연필 끝을 점 ㄴ에 맞춰요. 이렇게 벌린 간격이 선분 ㄱㄴ의 길이예요.", line: "컴퍼스 간격 = [[seg:ㄱㄴ]]의 길이", why: "바늘과 연필 끝 사이의 거리가 곧 선분의 길이예요", ms: 3200 },
+    { say: "간격을 그대로 두고 바늘을 점 ㄷ에 꽂아요. 반직선과 만나도록 호를 그으면, 만나는 점이 ㄹ이에요.", line: "ㄷ을 중심으로 호 → 반직선과 만나는 점 ㄹ", why: "벌린 간격을 바꾸지 않았어요", ms: 4200 },
+    { say: "ㄷ에서 ㄹ까지가 새로 그린 선분이에요. 호 위의 점은 모두 ㄷ에서 거리가 같아서 선분 ㄷㄹ과 선분 ㄱㄴ은 길이가 같아요.", line: "[[seg:ㄷㄹ]] = [[seg:ㄱㄴ]]", why: "호 위의 모든 점은 중심 ㄷ에서 거리(반지름)가 같아요", ms: 4000 }
+  ],
+  draw(f, k, p) {
+    const { L, gt, rd } = p, A = P(60, 80), B = polar(A, L, gt), D = P(100, 305), E = polar(D, L, rd), Rend = polar(D, 470, rd);
+    mustC(near(dist(D, E), dist(A, B), 0.01) && near(angD(dirDeg(D, E) - rd), 0, 0.01), "ㄷㄹ = ㄱㄴ");
+    const s0 = phase(k, 0), res = phase(k, 4, 0, 0.4);
+    // 주어진 선분
+    f.seg(A, B, { stroke: C.orange, w: 3.6, grow: clamp(s0 * 1.4) });
+    pt(f, A, "ㄱ", 135, { op: clamp(s0 * 3), color: C.orange }); pt(f, B, "ㄴ", gt + 45, { op: clamp(s0 * 2 - 0.5), color: C.orange });
+    pt(f, D, "ㄷ", 225, { op: clamp(s0 * 2 - 0.4) });
+    // 1. 반직선
+    ruleSeg(f, k, 1, 2, D, Rend, { stroke: C.ink, w: 2.8 });
+    if (k > 1.85) tipAt(f, D, Rend, C.ink, clamp((k - 1.85) * 8));
+    // 2. 길이 재기
+    gauge(f, k, 2, 3, A, L, gt);
+    // 3. 옮겨 그리기
+    swing(f, k, 3, 4, { c: D, r: L, from: rd - 24, to: rd + 24, color: C.orange, start: { c: A, r: L, deg: gt, fixed: true } });
+    const e3 = hit(k, 3, 4, 0.5, true);
+    pt(f, E, "ㄹ", rd - 35, { op: e3, color: C.orange, d: 26 });
+    // 4. 결과와 이유
+    if (res > 0) {
+      f.arcPath(D, L, rd - 48, rd + 48, { stroke: C.soft, w: 1.6, dash: "5 4", draw: res, opacity: 0.9 });
+      f.seg(D, E, { stroke: C.orange, w: 4.4, grow: res });
+      for (const sg of [-32, 32]) f.seg(D, polar(D, L, rd + sg), { stroke: C.soft, w: 1.6, dash: "5 4", opacity: res });
+      for (const sg of [-32, 32]) f.ticks(D, polar(D, L, rd + sg), { color: C.soft, opacity: res });
+      f.ticks(D, E, { color: C.orange, opacity: res }).ticks(A, B, { color: C.orange, opacity: res });
+      relNote(f, 420, [["seg", "ㄷㄹ"], ["t", "="], ["seg", "ㄱㄴ"]], { color: C.orange, opacity: phase(k, 4, 0.4, 1) });
+    }
+  }
+};
+
+// ── 2. 같은 크기의 각 옮기기 ──
+const copyAngle = {
+  id: "copy-angle",
+  unit: U_C,
+  title: "같은 크기의 각 옮기기",
+  vary: "다른 각으로",
+  morph: true,
+  params(seed) { return { th: pick([55, 72, 40, 95], seed), a1: pick([8, -4, 14, 0], seed), q0: pick([0, 8, -6, 4], seed), r: pick([60, 66, 56, 64], seed) }; },
+  scenes: [
+    { say: "각 ㄱㅇㄴ이 있어요. 점 ㅈ에서 시작하는 반직선 ㅈㅊ 위에 이 각과 같은 크기의 각을 그려 볼게요.", line: "∠ㄱㅇㄴ과 같은 크기의 각을 반직선 [[ray:ㅈㅊ]] 위에 그리자", ms: 2800 },
+    { say: "컴퍼스를 적당히 벌려 꼭짓점 ㅇ에 꽂고, 각의 두 변과 만나도록 호를 그어요. 호가 두 변과 만나는 점이 ㄷ, ㄹ이에요.", line: "ㅇ을 중심으로 호 → 두 변 위의 점 ㄷ, ㄹ", why: "같은 호 위의 점이라서 [[seg:ㅇㄷ]] = [[seg:ㅇㄹ]]", ms: 4000 },
+    { say: "벌린 간격을 그대로 두고 바늘을 점 ㅈ에 꽂아요. 반직선 ㅈㅊ과 만나도록 호를 그으면, 만나는 점이 ㅁ이에요.", line: "같은 간격으로 ㅈ을 중심으로 호 → 점 ㅁ", why: "간격이 같으니 [[seg:ㅈㅁ]] = [[seg:ㅇㄷ]]", ms: 4000 },
+    { say: "이번에는 컴퍼스로 선분 ㄷㄹ의 길이를 재요. 바늘을 ㄷ에, 연필 끝을 ㄹ에 맞춰요.", line: "컴퍼스 간격 = [[seg:ㄷㄹ]]의 길이", ms: 3000 },
+    { say: "그 간격 그대로 바늘을 ㅁ에 꽂고, 아까 그은 호 위에 작은 호를 그어요. 두 호가 만나는 점이 ㅂ이에요.", line: "ㅁ을 중심으로 [[seg:ㄷㄹ]]만큼 호 → 교점 ㅂ", why: "[[seg:ㅁㅂ]] = [[seg:ㄷㄹ]]", ms: 4200 },
+    { say: "자로 ㅈ에서 ㅂ을 지나는 반직선을 그어요. 반직선 ㅈㅅ이에요.", line: "반직선 [[ray:ㅈㅅ]]을 긋는다", ms: 2800 },
+    { say: "왜 두 각이 같을까요? 삼각형 ㅇㄷㄹ과 삼각형 ㅈㅁㅂ은 세 변의 길이가 각각 같아요. 모양과 크기가 똑같아서 완전히 겹쳐지는 두 도형을 합동이라고 해요. 합동인 도형은 대응하는 각도 같아요.", line: "△ㅇㄷㄹ ≡ △ㅈㅁㅂ → ∠ㄱㅇㄴ = ∠ㅊㅈㅅ", why: "세 변이 각각 같은 두 삼각형은 합동이에요(SSS 합동)", ms: 6200 }
+  ],
+  draw(f, k, p) {
+    const { th, a1, q0, r } = p, O = P(105, 205), Q = P(350, 355), S = 140;
+    const X = polar(O, S, a1), Y = polar(O, S, a1 + th), D = polar(O, r, a1), E = polar(O, r, a1 + th), M = polar(Q, r, q0), ch = dist(D, E);
+    const cand = circInt(Q, r, M, ch), Bb = angD(dirDeg(Q, cand[0]) - q0) > 0 ? cand[0] : cand[1];
+    const Rend = polar(Q, 230, q0), Send = polar(Q, 170, q0 + th);
+    mustC(near(dist(Q, Bb), r, 0.05) && near(dist(M, Bb), ch, 0.05) && near(angleAt(Q, M, Bb), angleAt(O, D, E), 0.05) && near(angleAt(Q, M, Bb), th, 0.05), "두 각이 같아야 해요");
+    const s0 = phase(k, 0), tri = phase(k, 6, 0, 0.5);
+    // 처음 그림
+    f.wedge(O, a1, th, { r: 34, color: C.red, fillOpacity: 0.25, opacity: s0 });
+    f.seg(O, X, { stroke: C.ink, w: 3, grow: clamp(s0 * 1.4) }).seg(O, Y, { stroke: C.ink, w: 3, grow: clamp(s0 * 1.4 - 0.2) });
+    f.seg(Q, Rend, { stroke: C.ink, w: 3, grow: clamp(s0 * 1.4 - 0.1) });
+    if (s0 > 0.9) tipAt(f, Q, Rend, C.ink, clamp((s0 - 0.9) * 10));
+    pt(f, O, "ㅇ", a1 + th / 2 + 180, { op: clamp(s0 * 3), d: 22 }); pt(f, Q, "ㅈ", q0 + th / 2 + 180, { op: clamp(s0 * 3 - 0.3), d: 22 });
+    nm(f, X, "ㄱ", a1, 20, { opacity: clamp(s0 * 2 - 0.8) }); nm(f, Y, "ㄴ", a1 + th, 20, { opacity: clamp(s0 * 2 - 0.8) }); nm(f, Rend, "ㅊ", q0 + 90, 20, { opacity: clamp(s0 * 2 - 0.8) });
+    // 1. ㅇ에서 호
+    swing(f, k, 1, 2, { c: O, r, from: a1 - 14, to: a1 + th + 14, color: C.green });
+    pt(f, D, "ㄷ", a1 - 38, { op: hit(k, 1, 2, 14 / (th + 28)), color: C.green, d: 26 }); pt(f, E, "ㄹ", a1 + th + 38, { op: hit(k, 1, 2, (14 + th) / (th + 28)), color: C.green, d: 26 });
+    // 2. ㅈ에서 같은 호
+    swing(f, k, 2, 3, { c: Q, r, from: q0 - 14, to: q0 + th + 22, color: C.blue, start: { c: O, r, deg: a1 + th + 14, fixed: true } });
+    pt(f, M, "ㅁ", q0 - 38, { op: hit(k, 2, 3, 14 / (th + 36), true), color: C.blue, d: 26 });
+    // 3. 간격 재기
+    if (k >= 3) f.seg(D, E, { stroke: C.orange, w: 2.6, dash: "6 4", opacity: clamp((k - 3) * 6) });
+    gauge(f, k, 3, 4, D, ch, dirDeg(D, E));
+    // 4. 옮기기
+    const dMB = dirDeg(M, Bb);
+    swing(f, k, 4, 5, { c: M, r: ch, from: dMB - 16, to: dMB + 16, color: C.orange, start: { c: D, r: ch, deg: dirDeg(D, E), fixed: true } });
+    pt(f, Bb, "ㅂ", q0 + th + 38, { op: hit(k, 4, 5, 0.5, true), color: C.orange, d: 26 });
+    if (k >= 4.7) f.seg(M, Bb, { stroke: C.orange, w: 2.6, dash: "6 4", opacity: clamp((k - 4.7) * 8) });
+    // 5. 반직선
+    ruleSeg(f, k, 5, 6, Q, Send, { stroke: C.ink, w: 3 });
+    if (k > 5.85) { tipAt(f, Q, Send, C.ink, clamp((k - 5.85) * 8)); nm(f, Send, "ㅅ", q0 + th + 90, 20, { opacity: clamp((k - 5.85) * 8) }); }
+    f.wedge(Q, q0, th, { r: 34, color: C.red, fillOpacity: 0.25, opacity: phase(k, 5, 0.75, 1) });
+    // 6. 합동
+    if (tri > 0) {
+      f.poly([O, D, E], { fill: C.orangeSoft, stroke: C.orange, w: 2.4, fillOpacity: 0.6, opacity: tri });
+      f.poly([Q, M, Bb], { fill: C.orangeSoft, stroke: C.orange, w: 2.4, fillOpacity: 0.6, opacity: tri });
+      for (const [a, b] of [[O, D], [O, E], [Q, M], [Q, Bb]]) f.ticks(a, b, { color: C.green, opacity: tri });
+      f.ticks(D, E, { n: 2, color: C.red, opacity: tri }).ticks(M, Bb, { n: 2, color: C.red, opacity: tri });
+      relNote(f, 420, [["t", "∠ㄱㅇㄴ = ∠ㅊㅈㅅ"]], { color: C.red, opacity: phase(k, 6, 0.5, 1) });
+    } else if (k >= 5.8) relNote(f, 420, [["t", "∠ㄱㅇㄴ = ∠ㅊㅈㅅ"]], { color: C.red, opacity: phase(k, 5, 0.8, 1) });
+  }
+};
+
+// ── 3. 두 변과 그 사이의 끼인각으로 삼각형 그리기 ──
+const triangleSas = {
+  id: "triangle-sas",
+  unit: U_C,
+  title: "두 변과 그 사이의 끼인각으로 삼각형 그리기",
+  vary: "다른 길이와 각으로",
+  morph: true,
+  params(seed) { return { La: pick([170, 190, 150, 180], seed), Lb: pick([120, 100, 140, 110], seed), al: pick([55, 70, 42, 62], seed), tilt: pick([0, 6, -5, 3], seed) }; },
+  scenes: [
+    { say: "변 a와 변 b, 그리고 두 변 사이에 낀 각 ∠α가 주어졌어요. 두 변 사이에 낀 각을 끼인각이라고 해요. 이 셋으로 삼각형을 그려 볼게요.", line: "변 a, 변 b, 끼인각 ∠α", ms: 3600 },
+    { say: "먼저 자로 반직선을 긋고 점 ㄱ을 잡아요. ∠α를 옮기려고 꼭짓점에서 호를 긋고, 같은 간격으로 점 ㄱ에서도 호를 그어요.", line: "각 옮기기: 같은 간격의 호 두 개", why: "간격이 같으니 두 호의 반지름이 같아요", ms: 6200 },
+    { say: "∠α에서 두 호 사이의 거리를 재어, 점 ㄱ의 호 위에 옮겨요. 그 점과 ㄱ을 이어 반직선을 그으면 ∠α와 같은 각이 돼요.", line: "점 ㄱ에서 ∠α와 같은 크기의 각", why: "세 변이 같은 삼각형이 합동이라서 각이 같아요(각 옮기기)", ms: 6200 },
+    { say: "컴퍼스로 변 a의 길이를 재서, 점 ㄱ에서 반직선 위에 옮겨요. 호가 반직선과 만나는 점이 ㄴ이에요.", line: "[[seg:ㄱㄴ]] = a", why: "벌린 간격을 바꾸지 않았어요", ms: 4200 },
+    { say: "같은 방법으로 변 b의 길이를 재서, 점 ㄱ에서 새로 그은 반직선 위에 옮겨요. 호가 반직선과 만나는 점이 ㄷ이에요.", line: "[[seg:ㄱㄷ]] = b", why: "벌린 간격을 바꾸지 않았어요", ms: 4200 },
+    { say: "점 ㄴ과 점 ㄷ을 이으면 삼각형 ㄱㄴㄷ이 돼요. 변 ㄱㄴ은 a, 변 ㄱㄷ은 b이고, 그 사이에 낀 각은 ∠α예요.", line: "△ㄱㄴㄷ에서 [[seg:ㄱㄴ]] = a, [[seg:ㄱㄷ]] = b, ∠ㄴㄱㄷ = ∠α", ms: 3600 },
+    { say: "두 변의 길이와 끼인각이 정해지면 삼각형이 하나로 정해져요. 같은 값으로 그리면 누가 그려도 완전히 겹치는 삼각형이 돼요. 이것을 SAS 합동이라고 해요. 변, 각, 변의 차례예요.", line: "두 변과 끼인각이 같으면 합동 (SAS)", why: "끼인각이 정해지면 ㄴ과 ㄷ의 자리가 정해지고, 두 점을 잇는 선분은 하나뿐이에요", ms: 5400 }
+  ],
+  draw(f, k, p) {
+    const { La, Lb, al, tilt } = p, A0 = P(50, 58), B0 = P(50, 106), V0 = P(440, 128), K = P(110, 345), ra = 46;
+    const Aend = polar(A0, La, 0), Bend = polar(B0, Lb, 0), C1 = polar(V0, ra, 0), C2 = polar(V0, ra, al), N1 = polar(K, ra, tilt), ch = dist(C1, C2);
+    const cand = circInt(K, ra, N1, ch), N2 = angD(dirDeg(K, cand[0]) - tilt) > 0 ? cand[0] : cand[1];
+    const L = polar(K, La, tilt), M = polar(K, Lb, tilt + al), baseEnd = polar(K, La + 70, tilt), sideEnd = polar(K, Lb + 70, tilt + al);
+    mustC(near(dist(K, L), dist(A0, Aend), 0.01) && near(dist(K, M), dist(B0, Bend), 0.01) && near(angleAt(K, L, M), al, 0.05) && near(angD(dirDeg(K, N2) - (tilt + al)), 0, 0.05), "두 변과 끼인각");
+    const s0 = phase(k, 0);
+    // 주어진 것
+    f.seg(A0, Aend, { stroke: C.orange, w: 3.6, grow: clamp(s0 * 1.4) }); f.seg(B0, Bend, { stroke: C.blue, w: 3.6, grow: clamp(s0 * 1.4 - 0.2) });
+    f.label(P(A0.x + La / 2, A0.y - 18), "a", { size: 18, color: C.orange, font: "plain", opacity: clamp(s0 * 3 - 1) }); f.label(P(B0.x + Lb / 2, B0.y - 18), "b", { size: 18, color: C.blue, font: "plain", opacity: clamp(s0 * 3 - 1.2) });
+    f.seg(V0, polar(V0, 105, 0), { stroke: C.ink, w: 3, grow: clamp(s0 * 1.4 - 0.3) }); f.seg(V0, polar(V0, 105, al), { stroke: C.ink, w: 3, grow: clamp(s0 * 1.4 - 0.4) });
+    f.wedge(V0, 0, al, { r: 30, color: C.red, fillOpacity: 0.3, opacity: clamp(s0 * 2 - 0.8) });
+    f.label(polar(V0, 52, al / 2), "α", { size: 19, color: C.red, font: "plain", opacity: clamp(s0 * 3 - 2) });
+    // 1. 반직선 + 호 두 개
+    ruleSeg(f, k, 1, 1.2, K, baseEnd, { stroke: C.ink, w: 2.8 });
+    pt(f, K, "ㄱ", tilt + 225, { op: clamp((k - 1) * 4), d: 22 });
+    swing(f, k, 1.2, 1.5, { c: V0, r: ra, from: -12, to: al + 12, color: C.teal });
+    swing(f, k, 1.5, 1.85, { c: K, r: ra, from: tilt - 12, to: tilt + al + 14, color: C.teal, start: { c: V0, r: ra, deg: al + 12, fixed: true } });
+    // 2. 두 호 사이 간격을 옮기기
+    if (k >= 2) { f.seg(C1, C2, { stroke: C.orange, w: 2.4, dash: "6 4", opacity: clamp((k - 2) * 6) }); f.dot(C1, { r: 3.5, fill: C.teal }).dot(C2, { r: 3.5, fill: C.teal }); f.dot(N1, { r: 3.5, fill: C.teal }); }
+    const dN = dirDeg(N1, N2);
+    swing(f, k, 2, 2.62, { c: N1, r: ch, from: dN - 16, to: dN + 16, color: C.teal, start: { c: C1, r: ch, deg: dirDeg(C1, C2) } });
+    f.dot(N2, { r: 3.5, fill: C.teal, opacity: hit(k, 2, 2.62, 0.5, true) });
+    ruleSeg(f, k, 2.66, 3, K, sideEnd, { stroke: C.ink, w: 2.8 });
+    // 3. 변 a
+    swing(f, k, 3, 4, { c: K, r: La, from: tilt - 20, to: tilt + 20, color: C.orange, start: { c: A0, r: La, deg: 0 } });
+    pt(f, L, "ㄴ", tilt - 38, { op: hit(k, 3, 4, 0.5, true), color: C.orange, d: 26 });
+    // 4. 변 b
+    swing(f, k, 4, 5, { c: K, r: Lb, from: tilt + al - 20, to: tilt + al + 20, color: C.blue, start: { c: B0, r: Lb, deg: 0 } });
+    pt(f, M, "ㄷ", tilt + al + 38, { op: hit(k, 4, 5, 0.5, true), color: C.blue, d: 26 });
+    // 5. 삼각형
+    const s5 = phase(k, 5, 0, 0.6), s5b = phase(k, 5, 0.5, 1);
+    if (k >= 5) {
+      f.poly([K, L, M], { fill: C.greenSoft, stroke: "none", opacity: s5b, fillOpacity: 0.6 });
+      f.seg(K, L, { stroke: C.orange, w: 4.2 }); f.seg(K, M, { stroke: C.blue, w: 4.2 });
+      f.seg(L, M, { stroke: C.ink, w: 3.6, grow: s5 });
+      f.ticks(K, L, { color: C.orange, opacity: s5b }).ticks(K, M, { n: 2, color: C.blue, opacity: s5b });
+      f.wedge(K, tilt, al, { r: 34, color: C.red, fillOpacity: 0.3, opacity: s5b });
+      f.label(polar(K, 56, tilt + al / 2), "α", { size: 19, color: C.red, font: "plain", opacity: s5b });
+    }
+    if (k >= 6) pnote(f, 420, "변 · 각 · 변이 같으면 합동 (SAS)", { color: C.red, opacity: phase(k, 6, 0.4, 1) });
+  }
+};
+
+// ── 4. 한 변과 양 끝 각으로 삼각형 그리기 ──
+const triangleAsa = {
+  id: "triangle-asa",
+  unit: U_C,
+  title: "한 변과 양 끝 각으로 삼각형 그리기",
+  vary: "다른 길이와 각으로",
+  morph: true,
+  params(seed) { return { c: pick([200, 180, 170, 190], seed), al: pick([55, 40, 70, 35], seed), be: pick([65, 80, 50, 60], seed) }; },
+  scenes: [
+    { say: "변 a와 두 각 ∠α, ∠β가 주어졌어요. 두 각은 변 a의 양쪽 끝에 놓일 각이에요. 이 셋으로 삼각형을 그려 볼게요.", line: "변 a와 양 끝 각 ∠α, ∠β", ms: 3200 },
+    { say: "자로 반직선을 긋고, 컴퍼스로 변 a의 길이를 재어 옮겨요. 시작점을 ㄱ, 호가 반직선과 만나는 점을 ㄴ이라 해요.", line: "[[seg:ㄱㄴ]] = a", why: "벌린 간격을 바꾸지 않았어요", ms: 4400 },
+    { say: "점 ㄱ에서 ∠α와 같은 각을 그려요. 각 옮기기와 같은 방법이에요. 같은 간격의 호를 긋고, 두 호 사이의 간격을 옮겨 점 ㄱ에서 반직선을 그어요.", line: "점 ㄱ에서 ∠α를 옮긴 반직선", why: "각 옮기기로 만든 각이라서 ∠α와 같아요", ms: 7400 },
+    { say: "이번에는 점 ㄴ에서 ∠β와 같은 각을 변 ㄱㄴ 쪽으로 그려요. 같은 방법으로 호를 긋고 간격을 옮겨요.", line: "점 ㄴ에서 ∠β를 옮긴 반직선", why: "각 옮기기로 만든 각이라서 ∠β와 같아요", ms: 7400 },
+    { say: "두 반직선이 만나는 점이 ㄷ이에요. 점 ㄱ, ㄴ, ㄷ을 이으면 삼각형 ㄱㄴㄷ이 돼요.", line: "△ㄱㄴㄷ에서 [[seg:ㄱㄴ]] = a, ∠ㄴㄱㄷ = ∠α, ∠ㄱㄴㄷ = ∠β", ms: 3400 },
+    { say: "한 변의 길이와 그 양 끝 각이 정해지면 삼각형이 하나로 정해져요. 같은 값으로 그린 삼각형은 완전히 겹쳐요. 이것을 ASA 합동이라고 해요. 각, 변, 각의 차례예요.", line: "한 변과 양 끝 각이 같으면 합동 (ASA)", why: "각이 정해지면 두 반직선이 정해지고, 두 반직선이 만나는 점은 하나뿐이에요", ms: 5400 },
+    { say: "그런데 두 각의 합이 180° 이상이면 어떨까요? 두 반직선이 서로 만나지 않아서 삼각형이 만들어지지 않아요.", line: "∠α + ∠β ≥ 180°이면 삼각형이 안 돼요", why: "삼각형의 세 각의 합은 180°라서 두 각의 합이 180°보다 작아야 해요", ms: 5000 }
+  ],
+  draw(f, k, p) {
+    const { c, al, be } = p, G0 = P(40, 62), Gend = polar(G0, c, 0), Va = P(300, 140), Vb = P(470, 140), K = P(110, 345), L = P(110 + c, 345), ra = 44;
+    const d1 = c * Math.sin(be * Math.PI / 180) / Math.sin((al + be) * Math.PI / 180), d2 = c * Math.sin(al * Math.PI / 180) / Math.sin((al + be) * Math.PI / 180);
+    const Mx = polar(K, d1, al), Mx2 = polar(L, d2, 180 - be);
+    mustC(dist(Mx, Mx2) < 0.5 && near(angleAt(K, L, Mx), al, 0.05) && near(angleAt(L, K, Mx), be, 0.05) && Mx.y > 40, "두 반직선이 한 점에서 만나요");
+    // 각 옮기기 보조점
+    const ca1 = polar(Va, ra, 0), ca2 = polar(Va, ra, al), chA = dist(ca1, ca2), na1 = polar(K, ra, 0);
+    const candA = circInt(K, ra, na1, chA), na2 = angD(dirDeg(K, candA[0])) > 0 ? candA[0] : candA[1];
+    const cb1 = polar(Vb, ra, 0), cb2 = polar(Vb, ra, be), chB = dist(cb1, cb2), nb1 = polar(L, ra, 180);
+    const candB = circInt(L, ra, nb1, chB), nb2 = angD(dirDeg(L, candB[0]) - 180) < 0 ? candB[0] : candB[1];
+    mustC(near(angD(dirDeg(K, na2) - al), 0, 0.05) && near(angD(dirDeg(L, nb2) - (180 - be)), 0, 0.05), "옮긴 각");
+    const s0 = phase(k, 0);
+    // 주어진 것
+    f.seg(G0, Gend, { stroke: C.orange, w: 3.6, grow: clamp(s0 * 1.4) });
+    f.label(P(G0.x + c / 2, G0.y - 18), "a", { size: 18, color: C.orange, font: "plain", opacity: clamp(s0 * 3 - 1) });
+    for (const [V, ang, col, nmG] of [[Va, al, C.red, "α"], [Vb, be, C.blue, "β"]]) {
+      f.seg(V, polar(V, 82, 0), { stroke: C.ink, w: 3, grow: clamp(s0 * 1.4 - 0.2) }); f.seg(V, polar(V, 82, ang), { stroke: C.ink, w: 3, grow: clamp(s0 * 1.4 - 0.3) });
+      f.wedge(V, 0, ang, { r: 28, color: col, fillOpacity: 0.3, opacity: clamp(s0 * 2 - 0.8) });
+      f.label(polar(V, 48, ang / 2), nmG, { size: 19, color: col, font: "plain", opacity: clamp(s0 * 3 - 2) });
+    }
+    // 6장면: 두 각이 커지면 두 반직선이 만나지 않는다
+    const big = phase(k, 6, 0.1, 0.85), a6 = al + (100 - al) * big, b6 = be + (100 - be) * big;
+    const live = k > 6, A_ = live ? a6 : al, B_ = live ? b6 : be;
+    if (!live) {
+      // 1. 반직선 + 변 a 옮기기
+      ruleSeg(f, k, 1, 1.25, K, P(K.x + c + 60, K.y), { stroke: C.ink, w: 2.8 });
+      swing(f, k, 1.25, 2, { c: K, r: c, from: -20, to: 20, color: C.orange, start: { c: G0, r: c, deg: 0 } });
+      pt(f, K, "ㄱ", 225, { op: clamp((k - 1) * 4), d: 22 }); pt(f, L, "ㄴ", -38, { op: hit(k, 1.25, 2, 0.5, true), color: C.orange, d: 26 });
+      if (k >= 2) f.seg(K, L, { stroke: C.orange, w: 4, opacity: clamp((k - 1.95) * 10) });
+      // 2. ∠α를 점 ㄱ에
+      const t2 = 2;
+      swing(f, k, t2, t2 + 0.25, { c: Va, r: ra, from: -12, to: al + 12, color: C.teal });
+      swing(f, k, t2 + 0.25, t2 + 0.5, { c: K, r: ra, from: -12, to: al + 14, color: C.teal, start: { c: Va, r: ra, deg: al + 12, fixed: true } });
+      if (k >= t2 + 0.5) { f.seg(ca1, ca2, { stroke: C.orange, w: 2.2, dash: "5 4", opacity: clamp((k - t2 - 0.5) * 8) }); f.dot(ca1, { r: 3.5, fill: C.teal }).dot(ca2, { r: 3.5, fill: C.teal }).dot(na1, { r: 3.5, fill: C.teal }); }
+      const dA = dirDeg(na1, na2);
+      swing(f, k, t2 + 0.5, t2 + 0.75, { c: na1, r: chA, from: dA - 16, to: dA + 16, color: C.teal, start: { c: ca1, r: chA, deg: dirDeg(ca1, ca2) } });
+      f.dot(na2, { r: 3.5, fill: C.teal, opacity: hit(k, t2 + 0.5, t2 + 0.75, 0.5, true) });
+      ruleSeg(f, k, t2 + 0.78, t2 + 1, K, polar(K, d1 + 40, al), { stroke: C.red, w: 2.8 });
+      // 3. ∠β를 점 ㄴ에
+      const t3 = 3;
+      swing(f, k, t3, t3 + 0.25, { c: Vb, r: ra, from: -12, to: be + 12, color: C.teal });
+      swing(f, k, t3 + 0.25, t3 + 0.5, { c: L, r: ra, from: 192, to: 180 - be - 14, color: C.teal, start: { c: Vb, r: ra, deg: be + 12, fixed: true } });
+      if (k >= t3 + 0.5) { f.seg(cb1, cb2, { stroke: C.orange, w: 2.2, dash: "5 4", opacity: clamp((k - t3 - 0.5) * 8) }); f.dot(cb1, { r: 3.5, fill: C.teal }).dot(cb2, { r: 3.5, fill: C.teal }).dot(nb1, { r: 3.5, fill: C.teal }); }
+      const dB = dirDeg(nb1, nb2);
+      swing(f, k, t3 + 0.5, t3 + 0.75, { c: nb1, r: chB, from: dB - 16, to: dB + 16, color: C.teal, start: { c: cb1, r: chB, deg: dirDeg(cb1, cb2) } });
+      f.dot(nb2, { r: 3.5, fill: C.teal, opacity: hit(k, t3 + 0.5, t3 + 0.75, 0.5, true) });
+      ruleSeg(f, k, t3 + 0.78, t3 + 1, L, polar(L, d2 + 40, 180 - be), { stroke: C.blue, w: 2.8 });
+      // 4~5. 삼각형
+      const s4 = phase(k, 4, 0, 0.5), s4b = phase(k, 4, 0.4, 1);
+      if (k >= 4) {
+        f.poly([K, L, Mx], { fill: C.greenSoft, stroke: "none", opacity: s4b, fillOpacity: 0.6 });
+        f.seg(K, Mx, { stroke: C.red, w: 4, grow: 1 }); f.seg(L, Mx, { stroke: C.blue, w: 4 });
+        f.seg(K, L, { stroke: C.orange, w: 4.4 });
+        pt(f, Mx, "ㄷ", 90, { op: s4, color: C.purple, d: 22 });
+        if (k >= 5) {
+          f.ticks(K, L, { color: C.orange, opacity: phase(k, 5, 0, 0.5) });
+          f.wedge(K, 0, al, { r: 38, color: C.red, fillOpacity: 0.3, opacity: phase(k, 5, 0, 0.5) });
+          f.wedge(L, 180 - be, be, { r: 38, color: C.blue, fillOpacity: 0.3, opacity: phase(k, 5, 0, 0.5) });
+          pnote(f, 420, "변 · 각 · 각이 같으면 합동 (ASA)", { color: C.red, opacity: phase(k, 5, 0.4, 1) });
+        }
+      }
+    }
+    // 6. 합이 180° 이상
+    if (live) {
+      const yTop = 175, e1 = polar(K, yTop / Math.sin(A_ * Math.PI / 180), A_), e2 = polar(L, yTop / Math.sin(B_ * Math.PI / 180), 180 - B_);
+      f.seg(K, L, { stroke: C.orange, w: 4.4 });
+      const meet = c * Math.sin(B_ * Math.PI / 180) / Math.sin(Math.min(A_ + B_, 179.9) * Math.PI / 180);
+      const Mm = polar(K, meet, A_), within = A_ + B_ < 176 && Mm.y > yTop - 1;
+      f.seg(K, within ? Mm : e1, { stroke: C.red, w: 3.2 }); f.seg(L, within ? Mm : e2, { stroke: C.blue, w: 3.2 });
+      if (within) f.dot(Mm, { r: 5, fill: C.purple });
+      f.wedge(K, 0, A_, { r: 38, color: C.red, fillOpacity: 0.28 }); f.wedge(L, 180 - B_, B_, { r: 38, color: C.blue, fillOpacity: 0.28 });
+      pt(f, K, "ㄱ", 225, { d: 22 }); pt(f, L, "ㄴ", -45, { d: 22 });
+      const sum = Math.round(A_ + B_);
+      f.label(P(470, 300), `∠α + ∠β = ${sum}°`, { size: 19, color: A_ + B_ >= 180 ? C.red : C.ink, font: "plain", weight: 800 });
+      if (A_ + B_ >= 179) f.label(P(470, 336), "두 반직선이 만나지 않아요", { size: 18, color: C.red, font: "plain", weight: 800, opacity: clamp((big - 0.97) * 33) });
+    }
+  }
+};
+
+// ── 5. 직선 위의 점에서 수선 긋기 ──
+const perpOnLine = {
+  id: "perpendicular-on-line",
+  unit: U_C,
+  title: "직선 위의 점에서 수선 긋기",
+  vary: "다른 직선으로",
+  morph: true,
+  params(seed) { return { tilt: pick([0, 8, -6, 14], seed), r1: pick([88, 100, 80, 94], seed), r2: pick([150, 165, 140, 158], seed), ox: pick([320, 300, 340, 310], seed) }; },
+  scenes: [
+    { say: "직선 l 위에 점 ㅇ이 있어요. 점 ㅇ을 지나면서 직선 l과 수직으로 만나는 선을 그려 볼게요. 어떤 직선과 수직으로 만나는 직선을 그 직선의 수선이라고 해요.", line: "점 ㅇ을 지나는 직선 l의 수선", ms: 4200 },
+    { say: "컴퍼스를 적당히 벌려 점 ㅇ에 꽂고, 직선 l과 양쪽에서 만나도록 호를 그어요. 만나는 점을 왼쪽부터 ㄱ, ㄴ이라 해요.", line: "ㅇ을 중심으로 호 → l 위의 점 ㄱ, ㄴ", why: "같은 호 위의 점이라서 [[seg:ㅇㄱ]] = [[seg:ㅇㄴ]]", ms: 4200 },
+    { say: "컴퍼스를 더 크게 벌려 점 ㄱ에 꽂고, 직선 위쪽에 호를 그어요. 벌린 간격은 선분 ㅇㄱ보다 길어야 해요.", line: "ㄱ을 중심으로 더 큰 호", why: "반지름이 [[seg:ㅇㄱ]]보다 길어야 두 호가 만나요", ms: 4400 },
+    { say: "간격을 그대로 두고 바늘을 점 ㄴ에 꽂아 같은 호를 그어요. 두 호가 만나는 점이 ㄷ이에요.", line: "같은 반지름으로 ㄴ을 중심으로 호 → 교점 ㄷ", why: "벌린 간격이 같으니 [[seg:ㄷㄱ]] = [[seg:ㄷㄴ]]", ms: 4000 },
+    { say: "자로 점 ㅇ과 점 ㄷ을 지나는 직선을 그어요. 이 직선이 직선 l의 수선이에요. 두 직선이 이루는 각은 90°예요.", line: "직선 ㅇㄷ ⊥ l", ms: 3400 },
+    { say: "왜 수직일까요? 점 ㄷ은 ㄱ, ㄴ에서 같은 거리에 있고, 점 ㅇ도 ㄱ, ㄴ에서 같은 거리에 있어요. 그래서 직선 ㅇㄷ으로 접으면 ㄱ이 ㄴ에 꼭 겹쳐요. 이 선은 선분 ㄱㄴ의 수직이등분선이고, ㅇ은 ㄱㄴ의 한가운데예요.", line: "ㅇㄷ은 [[seg:ㄱㄴ]]의 수직이등분선 → l과 수직", why: "[[seg:ㄷㄱ]] = [[seg:ㄷㄴ]], [[seg:ㅇㄱ]] = [[seg:ㅇㄴ]]라서 접으면 ㄱ이 ㄴ에 겹쳐요", ms: 5800 }
+  ],
+  draw(f, k, p) {
+    const { tilt, r1, r2, ox } = p, O = P(ox, 305), Kp = polar(O, r1, 180 + tilt), Np = polar(O, r1, tilt);
+    const cand = circInt(Kp, r2, Np, r2), Dd = cand[0].y < cand[1].y ? cand[0] : cand[1];
+    mustC(r2 > r1 && near(dist(Kp, Dd), dist(Np, Dd), 0.01) && near(angleAt(O, Np, Dd), 90, 0.05), "ㅇㄷ ⊥ l");
+    const s0 = phase(k, 0), l0 = polar(O, 255, 180 + tilt), l1 = polar(O, 255, tilt);
+    f.seg(l0, l1, { stroke: C.ink, w: 3, grow: clamp(s0 * 1.4) });
+    f.label(polar(l1, 22, 70), "l", { size: 19, opacity: clamp(s0 * 3 - 1.4) });
+    pt(f, O, "ㅇ", tilt + 235, { op: clamp(s0 * 2 - 0.5), d: 22 });
+    // 1. ㅇ에서 호
+    swing(f, k, 1, 2, { c: O, r: r1, from: tilt + 190, to: tilt - 10, color: C.green });
+    pt(f, Kp, "ㄱ", tilt + 218, { op: hit(k, 1, 2, 10 / 200), color: C.green, d: 26 }); pt(f, Np, "ㄴ", tilt - 38, { op: hit(k, 1, 2, 190 / 200), color: C.green, d: 26 });
+    // 2·3. ㄱ, ㄴ에서 같은 호
+    const dK = dirDeg(Kp, Dd), dN = dirDeg(Np, Dd);
+    swing(f, k, 2, 3, { c: Kp, r: r2, from: dK - 24, to: dK + 24, color: C.blue, start: { c: O, r: r1, deg: tilt - 10, fixed: true } });
+    swing(f, k, 3, 4, { c: Np, r: r2, from: dN + 24, to: dN - 24, color: C.blue, start: { c: Kp, r: r2, deg: dK + 24, fixed: true } });
+    pt(f, Dd, "ㄷ", tilt + 8, { op: hit(k, 3, 4, 0.5, true), color: C.purple, d: 26 });
+    // 4. 수선
+    ruleSeg(f, k, 4, 5, polar(O, 70, tilt - 90), polar(O, 230, tilt + 90), { stroke: C.purple, w: 3 });
+    if (k >= 4.7) f.right(O, Np, Dd, { size: 17, color: C.red, opacity: clamp((k - 4.7) * 5) });
+    // 5. 이유: 같은 거리, 접기
+    const eq = phase(k, 5, 0, 0.35), fl = phase(k, 5, 0.4, 1);
+    if (eq > 0) {
+      f.seg(Dd, Kp, { stroke: C.orange, w: 1.8, dash: "6 5", opacity: eq }); f.seg(Dd, Np, { stroke: C.orange, w: 1.8, dash: "6 5", opacity: eq });
+      f.ticks(Dd, Kp, { n: 2, color: C.orange, opacity: eq }).ticks(Dd, Np, { n: 2, color: C.orange, opacity: eq });
+      f.ticks(O, Kp, { color: C.green, opacity: eq }).ticks(O, Np, { color: C.green, opacity: eq });
+    }
+    if (fl > 0) { const K2 = fold(Kp, O, Dd, fl); f.poly([K2, O, Dd], { fill: C.orangeSoft, stroke: C.orange, w: 2, opacity: 1, fillOpacity: 0.6 }); f.dot(K2, { fill: C.orange }); }
+    if (k >= 5.4) relNote(f, 420, [["line", "ㅇㄷ"], ["t", "⊥ l"]], { color: C.red, opacity: phase(k, 5, 0.6, 1) });
+  }
+};
+
+// ── 6. 직선 밖의 점에서 수선 내리기 ──
+const perpFromPoint = {
+  id: "perpendicular-from-point",
+  unit: U_C,
+  title: "직선 밖의 점에서 수선 내리기",
+  vary: "다른 점으로",
+  morph: true,
+  params(seed) { return { tilt: pick([0, 10, -8, 14], seed), d: pick([140, 125, 150, 135], seed), ex: pick([34, 44, 30, 40], seed), sx: pick([0, -60, 50, 20], seed) }; },
+  scenes: [
+    { say: "직선 l 밖에 점 ㅍ이 있어요. 점 ㅍ에서 직선 l에 수직인 선을 그어 볼게요.", line: "점 ㅍ에서 직선 l에 수직인 선을 긋자", ms: 2800 },
+    { say: "컴퍼스를 점 ㅍ에 꽂고, 직선 l과 두 점에서 만나도록 호를 그어요. 만나는 점을 ㄱ, ㄴ이라 해요.", line: "ㅍ을 중심으로 호 → l 위의 점 ㄱ, ㄴ", why: "같은 호 위의 점이라서 [[seg:ㅍㄱ]] = [[seg:ㅍㄴ]]", ms: 4200 },
+    { say: "컴퍼스를 점 ㄱ에 꽂고 직선 l 아래쪽에 호를 그어요. 벌린 간격은 선분 ㄱㄴ의 반보다 길게 해요.", line: "ㄱ을 중심으로 l 아래쪽에 호", why: "반지름이 [[seg:ㄱㄴ]]의 반보다 길어야 두 호가 만나요", ms: 4400 },
+    { say: "간격을 그대로 두고 바늘을 점 ㄴ에 꽂아 같은 호를 그어요. 두 호가 만나는 점이 ㄷ이에요.", line: "같은 반지름으로 ㄴ을 중심으로 호 → 교점 ㄷ", why: "벌린 간격이 같으니 [[seg:ㄷㄱ]] = [[seg:ㄷㄴ]]", ms: 4000 },
+    { say: "자로 점 ㅍ과 점 ㄷ을 이어요. 이 선이 직선 l과 만나는 점을 ㅎ이라 해요. 수선과 직선이 만나는 점 ㅎ을 수선의 발이라고 해요.", line: "직선 ㅍㄷ ⊥ l, 수선의 발 ㅎ", ms: 3600 },
+    { say: "왜 수직일까요? 점 ㅍ과 점 ㄷ은 둘 다 ㄱ, ㄴ에서 같은 거리에 있어요. 그래서 직선 ㅍㄷ으로 접으면 ㄱ이 ㄴ에 꼭 겹쳐요. 직선 ㅍㄷ은 선분 ㄱㄴ의 수직이등분선이라서 직선 l과 수직이에요.", line: "ㅍㄷ은 [[seg:ㄱㄴ]]의 수직이등분선 → l과 수직", why: "[[seg:ㅍㄱ]] = [[seg:ㅍㄴ]], [[seg:ㄷㄱ]] = [[seg:ㄷㄴ]]라서 접으면 ㄱ이 ㄴ에 겹쳐요", ms: 5800 }
+  ],
+  draw(f, k, p) {
+    const { tilt, d, ex, sx } = p, Lc = P(320, 262), H = polar(Lc, sx, tilt), Pp = polar(H, d, tilt + 90);
+    const r1 = d + ex, half = Math.sqrt(r1 * r1 - d * d), K1 = polar(H, half, 180 + tilt), K2 = polar(H, half, tilt), r2 = half * 1.3;
+    const cand = circInt(K1, r2, K2, r2), Dd = cand[0].y > cand[1].y ? cand[0] : cand[1];
+    mustC(near(dist(Pp, K1), r1, 0.01) && near(dist(Pp, K2), r1, 0.01) && near(dist(Dd, K1), dist(Dd, K2), 0.01) && near(angleAt(H, K2, Pp), 90, 0.05) && near(angleAt(H, K2, Dd), 90, 0.05), "수선의 발");
+    const s0 = phase(k, 0), l0 = polar(Lc, 255, 180 + tilt), l1 = polar(Lc, 255, tilt);
+    f.seg(l0, l1, { stroke: C.ink, w: 3, grow: clamp(s0 * 1.4) });
+    f.label(polar(l1, 22, 70), "l", { size: 19, opacity: clamp(s0 * 3 - 1.4) });
+    pt(f, Pp, "ㅍ", tilt + 90 + (sx > 0 ? 45 : -45), { op: clamp(s0 * 2 - 0.5), d: 22 });
+    // 1. ㅍ에서 호
+    const a1 = dirDeg(Pp, K1), a2 = dirDeg(Pp, K2);
+    swing(f, k, 1, 2, { c: Pp, r: r1, from: a1 - 14, to: a2 + 14, color: C.green });
+    const fr = (a) => (a - (a1 - 14)) / ((a2 + 14) - (a1 - 14));
+    pt(f, K1, "ㄱ", tilt + 218, { op: hit(k, 1, 2, fr(a1)), color: C.green, d: 26 }); pt(f, K2, "ㄴ", tilt - 38, { op: hit(k, 1, 2, fr(a2)), color: C.green, d: 26 });
+    // 2·3. ㄱ, ㄴ에서 같은 호
+    const dK = dirDeg(K1, Dd), dN = dirDeg(K2, Dd);
+    swing(f, k, 2, 3, { c: K1, r: r2, from: dK - 22, to: dK + 22, color: C.blue, start: { c: Pp, r: r1, deg: a2 + 14, fixed: true } });
+    swing(f, k, 3, 4, { c: K2, r: r2, from: dN + 22, to: dN - 22, color: C.blue, start: { c: K1, r: r2, deg: dK + 22, fixed: true } });
+    pt(f, Dd, "ㄷ", tilt - 8, { op: hit(k, 3, 4, 0.5, true), color: C.purple, d: 26 });
+    // 4. 수선
+    ruleSeg(f, k, 4, 5, polar(Pp, 30, tilt + 90), polar(Dd, 30, tilt - 90), { stroke: C.purple, w: 3 });
+    if (k >= 4.7) { const o = clamp((k - 4.7) * 5); pt(f, H, "ㅎ", tilt - 45, { op: o, color: C.red, d: 22 }); f.right(H, K2, Pp, { size: 17, color: C.red, opacity: o }); }
+    // 5. 이유
+    const eq = phase(k, 5, 0, 0.35), fl = phase(k, 5, 0.4, 1);
+    if (eq > 0) {
+      for (const [a, b, n, col] of [[Pp, K1, 1, C.green], [Pp, K2, 1, C.green], [Dd, K1, 2, C.orange], [Dd, K2, 2, C.orange]]) { f.seg(a, b, { stroke: col, w: 1.8, dash: "6 5", opacity: eq }); f.ticks(a, b, { n, color: col, opacity: eq }); }
+    }
+    if (fl > 0) { const A2 = fold(K1, Pp, Dd, fl); f.poly([A2, Pp, Dd], { fill: C.orangeSoft, stroke: C.orange, w: 2, fillOpacity: 0.55 }); f.dot(A2, { fill: C.orange }); }
+    if (k >= 5.4) relNote(f, 420, [["line", "ㅍㄷ"], ["t", "⊥ l"]], { color: C.red, opacity: phase(k, 5, 0.6, 1) });
+  }
+};
+
+// ── 7. 직선 밖의 점을 지나는 평행선 긋기 ──
+const parallelLine = {
+  id: "parallel-line",
+  unit: U_C,
+  title: "직선 밖의 점을 지나는 평행선 긋기",
+  vary: "다른 직선으로",
+  morph: true,
+  params(seed) { return { tilt: pick([0, 6, -8, 10], seed), phi: pick([68, 112, 78, 122], seed), e: pick([150, 140, 155, 145], seed), ox: pick([300, 330, 290, 320], seed), r: pick([62, 70, 58, 66], seed) }; },
+  scenes: [
+    { say: "직선 l 밖에 점 ㅍ이 있어요. 점 ㅍ을 지나면서 직선 l과 만나지 않는, 평행한 직선을 그려 볼게요.", line: "점 ㅍ을 지나고 l과 평행한 직선을 긋자", ms: 3000 },
+    { say: "먼저 점 ㅍ을 지나는 직선을 아무렇게나 하나 그어요. 이 직선이 직선 l과 만나는 점을 ㅇ이라 해요.", line: "ㅍ을 지나는 직선 → l과 만나는 점 ㅇ", ms: 3200 },
+    { say: "한 직선이 다른 두 직선과 만날 때 같은 쪽에 있는 각을 동위각이라고 해요. 점 ㅇ에서 생긴 이 각과 같은 쪽에, 같은 크기의 각을 점 ㅍ에도 만들 거예요.", line: "ㅇ의 각과 같은 쪽의 각을 ㅍ에 옮기자", why: "같은 쪽에 있는 두 각을 동위각이라고 해요", ms: 5000 },
+    { say: "컴퍼스를 적당히 벌려 점 ㅇ에 꽂고, 직선 l과 직선 ㅇㅍ을 지나는 호를 그어요. 만나는 점이 ㄴ, ㄷ이에요.", line: "ㅇ을 중심으로 호 → 점 ㄴ, ㄷ", why: "같은 호 위의 점이라서 [[seg:ㅇㄴ]] = [[seg:ㅇㄷ]]", ms: 4200 },
+    { say: "간격을 그대로 두고 바늘을 점 ㅍ에 꽂아요. 직선 ㅇㅍ이 ㅍ을 지나 위로 이어지는 쪽과 만나도록 호를 그어요. 만나는 점이 ㄹ이에요.", line: "같은 간격으로 ㅍ을 중심으로 호 → 점 ㄹ", why: "간격이 같으니 [[seg:ㅍㄹ]] = [[seg:ㅇㄴ]]", ms: 4200 },
+    { say: "컴퍼스로 선분 ㄴㄷ의 길이를 재어요. 그 간격 그대로 바늘을 ㄹ에 꽂고, 호 위에 작은 호를 그어요. 두 호가 만나는 점이 ㅁ이에요.", line: "ㄹ을 중심으로 [[seg:ㄴㄷ]]만큼 호 → 교점 ㅁ", why: "[[seg:ㄹㅁ]] = [[seg:ㄴㄷ]]", ms: 5200 },
+    { say: "자로 점 ㅍ과 점 ㅁ을 지나는 직선을 그어요. ㅍ에서 만든 각이 ㅇ의 동위각과 같아졌어요.", line: "직선 ㅍㅁ을 긋는다", why: "각 옮기기로 만든 각이라서 동위각의 크기가 같아요", ms: 3800 },
+    { say: "직선 l과 직선 ㅍㅁ은 한 직선과 만날 때 동위각이 같아요. 동위각이 같으면 두 직선은 어디까지 늘여도 만나지 않아요. 그래서 직선 ㅍㅁ은 직선 l과 평행해요.", line: "동위각이 같다 → 직선 ㅍㅁ ∥ l", why: "한 직선이 두 직선과 만날 때 동위각이 같으면 두 직선은 평행해요", ms: 5000 }
+  ],
+  draw(f, k, p) {
+    const { tilt, phi, e, ox, r } = p, O = P(ox, 335), Pp = polar(O, e, phi), th = phi - tilt;
+    const Nn = polar(O, r, tilt), Dd = polar(O, r, phi), Rr = polar(Pp, r, phi), ch = dist(Nn, Dd);
+    const cand = circInt(Pp, r, Rr, ch), Mm = angD(dirDeg(Pp, cand[0]) - phi) < 0 ? cand[0] : cand[1];
+    mustC(near(angleAt(Pp, Mm, Rr), angleAt(O, Nn, Dd), 0.05) && near(angD(dirDeg(Pp, Mm) - tilt), 0, 0.05) && near(dist(Rr, Mm), ch, 0.05), "동위각이 같고 평행해요");
+    const s0 = phase(k, 0), lo0 = polar(O, 255, 180 + tilt), lo1 = polar(O, 255, tilt);
+    f.seg(lo0, lo1, { stroke: C.ink, w: 3, grow: clamp(s0 * 1.4) });
+    f.label(polar(lo1, 22, 70), "l", { size: 19, opacity: clamp(s0 * 3 - 1.4) });
+    pt(f, Pp, "ㅍ", phi < 90 ? 150 : 30, { op: clamp(s0 * 2 - 0.5), d: 30 });
+    // 1. 점 ㅍ을 지나는 직선 t
+    const tA = polar(O, 60, phi + 180), tB = polar(O, e + 85, phi);
+    ruleSeg(f, k, 1, 2, tA, tB, { stroke: C.ink, w: 2.8 });
+    pt(f, O, "ㅇ", phi < 90 ? tilt - 35 : tilt - 145, { op: clamp((k - 1.6) * 5), d: 24 });
+    // 2. 동위각
+    const w2 = phase(k, 2, 0, 0.5);
+    f.wedge(O, tilt, th, { r: 32, color: C.blue, fillOpacity: 0.3, opacity: w2 });
+    if (k >= 2 && k < 7) f.arcPath(Pp, 32, tilt, phi, { stroke: C.blue, w: 2.2, dash: "5 4", draw: phase(k, 2, 0.4, 0.9), opacity: k <= 3 ? 1 : 1 - phase(k, 3, 0, 0.3) });
+    // 3. ㅇ에서 호
+    swing(f, k, 3, 4, { c: O, r, from: tilt - 12, to: phi + 16, color: C.green });
+    pt(f, Nn, "ㄴ", tilt - 38, { op: hit(k, 3, 4, 12 / (th + 28)), color: C.green, d: 26 }); pt(f, Dd, "ㄷ", phi + 38, { op: hit(k, 3, 4, (12 + th) / (th + 28)), color: C.green, d: 26 });
+    // 4. ㅍ에서 같은 호
+    swing(f, k, 4, 5, { c: Pp, r, from: phi + 16, to: tilt - 12, color: C.blue, start: { c: O, r, deg: phi + 16, fixed: true } });
+    pt(f, Rr, "ㄹ", phi + 38, { op: hit(k, 4, 5, 16 / (th + 28), true), color: C.blue, d: 26 });
+    // 5. 간격 옮기기
+    if (k >= 5) f.seg(Nn, Dd, { stroke: C.orange, w: 2.4, dash: "6 4", opacity: clamp((k - 5) * 6) });
+    const dRM = dirDeg(Rr, Mm);
+    swing(f, k, 5, 6, { c: Rr, r: ch, from: dRM - 16, to: dRM + 16, color: C.orange, start: { c: Nn, r: ch, deg: dirDeg(Nn, Dd) } });
+    pt(f, Mm, "ㅁ", tilt - 38, { op: hit(k, 5, 6, 0.5, true), color: C.orange, d: 26 });
+    if (k >= 5.7) f.seg(Rr, Mm, { stroke: C.orange, w: 2.4, dash: "6 4", opacity: clamp((k - 5.7) * 8) });
+    // 6. 평행선
+    ruleSeg(f, k, 6, 7, polar(Pp, 190, tilt + 180), polar(Pp, 190, tilt), { stroke: C.red, w: 3.4 });
+    const w6 = phase(k, 6, 0.7, 1);
+    if (k >= 6) f.wedge(Pp, tilt, th, { r: 32, color: C.blue, fillOpacity: 0.3, opacity: w6 });
+    // 7. 평행
+    if (k >= 7) {
+      const q = phase(k, 7, 0, 0.5);
+      relNote(f, 420, [["line", "ㅍㅁ"], ["t", "∥ l"]], { color: C.red, opacity: q });
+    }
+  }
+};
+
+// ── 8. 60° · 30° · 90° · 45° 각 만들기 ──
+const SPECIAL_COL = { 30: C.blue, 45: C.orange, 60: C.green, 90: C.purple };
+const specialAngles = {
+  id: "special-angles",
+  unit: U_C,
+  title: "60°·30°·90°·45° 각 만들기",
+  vary: "다른 방향으로",
+  morph: true,
+  params(seed) { return { rot: pick([0, 10, -8, 16], seed), r: pick([140, 132, 145, 136], seed) }; },
+  scenes: [
+    { say: "컴퍼스로 60°, 30°, 90°, 45°를 모두 만들어 봐요. 컴퍼스를 한 번만 벌리고, 끝까지 같은 간격으로 써요. 점 ㅇ을 중심으로 큰 호를 그어요. 호가 반직선과 만나는 점이 ㄱ이에요.", line: "한 번 벌린 간격 = [[seg:ㅇㄱ]]", why: "끝까지 이 간격 그대로 써요", ms: 4400 },
+    { say: "같은 간격으로 점 ㄱ에 꽂아 호를 그어요. 큰 호와 만나는 점이 ㄴ이에요. ㅇㄱ, ㅇㄴ, ㄱㄴ이 모두 같은 간격이라서 삼각형 ㅇㄱㄴ은 세 변이 같은 정삼각형이에요.", line: "∠ㄱㅇㄴ = 60°", why: "정삼각형은 세 각이 같고 합이 180°라서 하나가 60°예요", ms: 5200 },
+    { say: "이번에는 60°를 반으로 나눠요. 같은 간격으로 점 ㄱ에서, 점 ㄴ에서 호를 그으면 두 호가 점 ㄹ에서 만나요. 반직선 ㅇㄹ을 그으면 30°가 돼요.", line: "∠ㄱㅇㄹ = 60°의 반 = 30°", why: "각의 이등분선 작도와 같아서 60°가 똑같이 둘로 나뉘어요", ms: 6400 },
+    { say: "다시 점 ㄴ에 꽂아 같은 간격으로 호를 그으면 큰 호와 만나는 점 ㄷ이 생겨요. 삼각형 ㅇㄴㄷ도 정삼각형이라서 ∠ㄴㅇㄷ은 60°예요. 그러면 ∠ㄱㅇㄷ은 120°예요.", line: "∠ㄴㅇㄷ = 60°, ∠ㄱㅇㄷ = 120°", ms: 4200 },
+    { say: "60°인 ∠ㄴㅇㄷ을 반으로 나눠요. 같은 간격으로 ㄴ에서, ㄷ에서 호를 그으면 두 호가 점 ㅁ에서 만나요. 반직선 ㅇㅁ은 60° 더하기 30°, 90°예요. 이 반직선이 큰 호와 만나는 점을 ㅈ이라 해요.", line: "∠ㄱㅇㅁ = 60° + 30° = 90°", why: "∠ㄴㅇㄷ(60°)을 반으로 나눈 각이 30°라서", ms: 6400 },
+    { say: "마지막으로 90°를 반으로 나눠요. 같은 간격으로 점 ㄱ에서, 점 ㅈ에서 호를 그으면 두 호가 점 ㅂ에서 만나요. 반직선 ㅇㅂ을 그으면 45°가 돼요.", line: "∠ㄱㅇㅂ = 90°의 반 = 45°", why: "각의 이등분선 작도로 90°를 똑같이 둘로 나눴어요", ms: 6000 },
+    { say: "컴퍼스 하나, 간격 하나로 30°, 45°, 60°, 90°를 모두 만들었어요. 정삼각형으로 60°를 만들고, 반으로 나누거나 더해서 나머지를 얻었어요.", line: "30° · 45° · 60° · 90°", why: "60°를 반으로 나누면 30°, 60° + 30° = 90°, 90°의 반 = 45°", ms: 4600 }
+  ],
+  draw(f, k, p) {
+    const { rot, r } = p, O = P(190, 330), G = (a) => polar(O, r, rot + a);
+    const Kk = G(0), Nn = G(60), Dd = G(120), Zz = G(90);
+    const far = (c1, c2) => { const q = circInt(c1, r, c2, r); return dist(O, q[0]) > dist(O, q[1]) ? q[0] : q[1]; };
+    const Ll = far(Kk, Nn), Mm = far(Nn, Dd), Bb = far(Kk, Zz);
+    mustC(near(angleAt(O, Kk, Nn), 60, 0.05) && near(angleAt(O, Kk, Ll), 30, 0.05) && near(angleAt(O, Kk, Dd), 120, 0.05) && near(angleAt(O, Kk, Mm), 90, 0.05) && near(angleAt(O, Kk, Bb), 45, 0.05) && near(dist(O, Nn), dist(Kk, Nn), 0.01) && near(dist(O, Zz), r, 0.01), "각이 맞아요");
+    const rayEnd = { 30: polar(O, r * 1.732 + 28, rot + 30), 45: polar(O, r * 1.414 + 30, rot + 45), 60: polar(O, r * 1.36, rot + 60), 90: polar(O, r * 1.732 + 12, rot + 90) };
+    const arcR = { 30: r * 0.5, 45: r * 0.4, 60: r * 0.3, 90: r * 0.22 };
+    const s0 = phase(k, 0);
+    // 처음 반직선과 큰 호
+    f.seg(O, polar(O, r + 120, rot), { stroke: C.ink, w: 3, grow: clamp(s0 * 1.4) });
+    pt(f, O, "ㅇ", rot + 225, { op: clamp(s0 * 3), d: 22 });
+    swing(f, k, 0.4, 1, { c: O, r, from: rot - 6, to: rot + 128, color: C.soft });
+    pt(f, Kk, "ㄱ", rot - 45, { op: hit(k, 0.4, 1, 6 / 134), color: C.ink, d: 26 });
+    // 각 하나가 만들어진 장면: [장면, 각, 호 조각들, 자 끝]
+    const showRay = (ang, i, t0, t1) => {
+      ruleSeg(f, k, t0, t1, O, rayEnd[ang], { stroke: SPECIAL_COL[ang], w: 3.4 });
+      const w = k <= t1 ? clamp((k - (t1 - 0.1)) * 10) : 1 - phase(k, i + 1, 0, 0.3);
+      f.wedge(O, rot, ang, { r: arcR[ang], color: SPECIAL_COL[ang], fillOpacity: 0.28, opacity: w, w: 2 });
+      if (k >= t1 - 0.06) f.arcPath(O, arcR[ang], rot, rot + ang, { stroke: SPECIAL_COL[ang], w: 2.4, draw: clamp((k - t1 + 0.06) * 12), opacity: 0.95 });
+      const tp = rayEnd[ang], lp = polar(tp, 26, rot + ang);
+      f.label(lp, `${ang}°`, { size: 19, color: SPECIAL_COL[ang], font: "plain", weight: 800, opacity: clamp((k - (t1 - 0.04)) * 10) });
+    };
+    // 1. 60°
+    swing(f, k, 1, 1.7, { c: Kk, r, from: rot + 104, to: rot + 136, color: C.green, start: { c: O, r, deg: rot + 128, fixed: true } });
+    pt(f, Nn, "ㄴ", rot + 100, { op: hit(k, 1, 1.7, 0.5, true), color: C.green, d: 26 });
+    showRay(60, 1, 1.72, 2);
+    // 2. 30°
+    swing(f, k, 2, 2.3, { c: Kk, r, from: rot + 44, to: rot + 76, color: C.blue, start: { c: Kk, r, deg: rot + 136, fixed: true } });
+    swing(f, k, 2.3, 2.64, { c: Nn, r, from: rot - 18, to: rot + 18, color: C.blue, start: { c: Kk, r, deg: rot + 76, fixed: true } });
+    pt(f, Ll, "ㄹ", rot - 30, { op: hit(k, 2.3, 2.64, 0.5, true), color: C.blue, d: 26 });
+    showRay(30, 2, 2.68, 3);
+    // 3. 120°점
+    swing(f, k, 3, 3.9, { c: Nn, r, from: rot + 164, to: rot + 196, color: C.soft, start: { c: Nn, r, deg: rot + 18, fixed: true } });
+    pt(f, Dd, "ㄷ", rot + 155, { op: hit(k, 3, 3.9, 0.5, true), d: 26 });
+    if (k >= 3.9) { const q = clamp((k - 3.9) * 8); f.seg(O, Dd, { stroke: C.soft, w: 2, dash: "6 4", opacity: q }); f.seg(Nn, Dd, { stroke: C.soft, w: 2, dash: "6 4", opacity: q }); f.seg(O, Nn, { stroke: C.soft, w: 2, dash: "6 4", opacity: q }); }
+    // 4. 90°
+    const dNM = dirDeg(Nn, Mm), dDM = dirDeg(Dd, Mm);
+    swing(f, k, 4, 4.32, { c: Nn, r, from: dNM - 16, to: dNM + 16, color: C.purple, start: { c: Nn, r, deg: rot + 196, fixed: true } });
+    swing(f, k, 4.32, 4.64, { c: Dd, r, from: dDM + 16, to: dDM - 16, color: C.purple, start: { c: Nn, r, deg: dNM + 16, fixed: true } });
+    pt(f, Mm, "ㅁ", rot + 50, { op: hit(k, 4.32, 4.64, 0.5, true), color: C.purple, d: 26 });
+    showRay(90, 4, 4.68, 5);
+    pt(f, Zz, "ㅈ", rot + 150, { op: clamp((k - 4.95) * 10), color: C.purple, d: 26 });
+    // 5. 45°
+    const dKB = dirDeg(Kk, Bb), dZB = dirDeg(Zz, Bb);
+    swing(f, k, 5, 5.32, { c: Kk, r, from: dKB - 16, to: dKB + 16, color: C.orange, start: { c: Dd, r, deg: dDM - 16, fixed: true } });
+    swing(f, k, 5.32, 5.64, { c: Zz, r, from: dZB + 16, to: dZB - 16, color: C.orange, start: { c: Kk, r, deg: dKB + 16, fixed: true } });
+    pt(f, Bb, "ㅂ", rot + 8, { op: hit(k, 5.32, 5.64, 0.5, true), color: C.orange, d: 28 });
+    showRay(45, 5, 5.68, 6);
+    // 6. 모아 보기
+    if (k >= 6) relNote(f, 420, [["t", "30° · 45° · 60° · 90°"]], { color: C.red, opacity: phase(k, 6, 0.3, 1) });
+  }
+};
+
+const CONSTRUCT = [copySegment, copyAngle, triangleSas, triangleAsa, perpOnLine, perpFromPoint, parallelLine, specialAngles];
+
+export const PROOFS = [pointLinePlane, lineKinds, intersections, regions, angleCount_, trianglesFan, trianglesGrid, rectangles, starCell, ...BASIC2, ...CONSTRUCT].map((pr) => ({ ...pr, draw: (f, k, p) => pr.draw(plainNames(f), k, p) }));
