@@ -263,20 +263,20 @@ function stageC(f, k, p) {
   const s = phase(k, 6, 0.25, 0.55);
   f.seg(A, P(M.x + 62, y0), { stroke: C.ink, w: 2.8, grow: s }); if (s > 0.95) tipAt(f, A, P(M.x + 62, y0), C.ink, clamp((s - 0.95) * 20));
   f.seg(A, D, { stroke: C.blue, w: 4.4, grow: phase(k, 6, 0.35, 0.62) }); f.ticks(A, D, { n: 2, color: C.blue, opacity: phase(k, 6, 0.6, 0.7) });
-  f.wedge(A, 0, al, { r: 40, color: C.red, fillOpacity: 0.3, opacity: phase(k, 6, 0.45, 0.6) });
-  f.label(polar(A, 26, al / 2), "α", { size: 20, color: C.red, font: "plain", weight: 800, opacity: phase(k, 6, 0.5, 0.65) });
   pt(f, A, "ㄱ", 225, { op: phase(k, 6, 0.3, 0.45) }); pt(f, D, "ㄷ", 90, { op: phase(k, 6, 0.55, 0.65) });
   // ㄷ에서 변 a만큼 호 → 밑변과 두 점
   gauge(f, k, 6.62, 6.74, D, sa, dN);
   swing(f, k, 6.74, 7, { c: D, r: sa, from, to, color: C.orange, start: { c: D, r: sa, deg: dN, fixed: true } });
   const e1 = hit(k, 6.74, 7, (dN - from) / sp, true), e2 = hit(k, 6.74, 7, (dM - from) / sp, true);
-  if (k > 6.74) { pt(f, N, "ㄴ", 215, { op: e1, color: C.orange, d: 26 }); pt(f, M, "ㅁ", 325, { op: e2, color: C.orange, d: 26 }); }
+  if (k > 6.74) { pt(f, N, "ㄴ", 270, { op: e1, color: C.orange, d: 28 }); pt(f, M, "ㅁ", 270, { op: e2, color: C.orange, d: 28 }); }
   // 장면 7: 삼각형이 둘
   const q = phase(k, 7, 0.05, 0.45), q2 = phase(k, 7, 0.4, 0.8);
   if (q > 0) f.poly([A, M, D], { fill: C.orangeSoft, fillOpacity: 0.5 * q, stroke: C.orange, w: 3, opacity: q });
   if (q2 > 0) f.poly([A, N, D], { fill: C.blueSoft, fillOpacity: 0.7 * q2, stroke: C.blue, w: 3, opacity: q2 });
   if (k > 7.05) { f.seg(A, D, { stroke: C.blue, w: 4.4 }); f.ticks(D, N, { n: 3, color: C.orange, opacity: q2 }); f.ticks(D, M, { n: 3, color: C.orange, opacity: q }); }
-  if (k > 7.05) { f.wedge(A, 0, al, { r: 40, color: C.red, fillOpacity: 0.3 }); f.label(polar(A, 26, al / 2), "α", { size: 20, color: C.red, font: "plain", weight: 800 }); }
+  // 각 α(삼각형 칠 위에 한 번만)
+  f.wedge(A, 0, al, { r: 44, color: C.red, fillOpacity: 0.3, opacity: phase(k, 6, 0.45, 0.6) });
+  f.label(polar(A, 33, al / 2), "α", { size: 19, color: C.red, font: "plain", weight: 800, opacity: phase(k, 6, 0.5, 0.65) });
   pnote(f, 400, "같은 값인데 삼각형이 두 가지 (SSA)", { color: C.red, opacity: phase(k, 7, 0.75, 1) });
 }
 // 무대 D: 정리(장면 8)
