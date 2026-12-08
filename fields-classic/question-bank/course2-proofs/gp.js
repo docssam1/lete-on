@@ -1542,7 +1542,7 @@ const BASIC2_C = [platonicFive, platonicCounts];
 const BASIC2 = [...BASIC2_A, ...BASIC2_B_, ...BASIC2_C];
 
 // 그림 속 점·선분 이름(ㄱ, ㄴ, ㅁ …)은 손글씨 글꼴에서 「ㅁ」이 「12」처럼 보여 바른 글꼴로 쓴다(지오메트리 Plus)
-const JAMO_ONLY = /^[ㄱ-ㅎ]+$/;
+const JAMO_ONLY = /^([ㄱ-ㅎ]+|ℓ)$/;
 const plainNames = (f) => { const label = f.label.bind(f); f.label = (p, text, o = {}) => label(p, text, JAMO_ONLY.test(String(text)) ? { ...o, font: "plain" } : o); return f; };
 // ── LEVEL 02 · STEP 2 작도와 합동 (원장 2026-12-08) ─────────────
 // 컴퍼스는 주어진 길이·각에서 간격을 재어 새 자리로 옮겨 호를 긋는다. 모든 점은 원의 교점으로 계산하고 mustC로 관계를 확인한다.
@@ -1889,20 +1889,20 @@ const perpOnLine = {
   morph: true,
   params(seed) { return { tilt: pick([0, 8, -6, 14], seed), r1: pick([88, 100, 80, 94], seed), r2: pick([150, 165, 140, 158], seed), ox: pick([320, 300, 340, 310], seed) }; },
   scenes: [
-    { say: "직선 l 위에 점 ㅇ이 있어요. 점 ㅇ을 지나면서 직선 l과 수직으로 만나는 선을 그려 볼게요. 어떤 직선과 수직으로 만나는 직선을 그 직선의 수선이라고 해요.", line: "점 ㅇ을 지나는 직선 l의 수선", ms: 4200 },
-    { say: "컴퍼스를 적당히 벌려 점 ㅇ에 꽂고, 직선 l과 양쪽에서 만나도록 호를 그어요. 만나는 점을 왼쪽부터 ㄱ, ㄴ이라 해요.", line: "ㅇ을 중심으로 호 → l 위의 점 ㄱ, ㄴ", why: "같은 호 위의 점이라서 [[seg:ㅇㄱ]] = [[seg:ㅇㄴ]]", ms: 4200 },
+    { say: "직선 ℓ 위에 점 ㅇ이 있어요. 점 ㅇ을 지나면서 직선 ℓ과 수직으로 만나는 선을 그려 볼게요. 어떤 직선과 수직으로 만나는 직선을 그 직선의 수선이라고 해요.", line: "점 ㅇ을 지나는 직선 ℓ의 수선", ms: 4200 },
+    { say: "컴퍼스를 적당히 벌려 점 ㅇ에 꽂고, 직선 ℓ과 양쪽에서 만나도록 호를 그어요. 만나는 점을 왼쪽부터 ㄱ, ㄴ이라 해요.", line: "ㅇ을 중심으로 호 → ℓ 위의 점 ㄱ, ㄴ", why: "같은 호 위의 점이라서 [[seg:ㅇㄱ]] = [[seg:ㅇㄴ]]", ms: 4200 },
     { say: "컴퍼스를 더 크게 벌려 점 ㄱ에 꽂고, 직선 위쪽에 호를 그어요. 벌린 간격은 선분 ㅇㄱ보다 길어야 해요.", line: "ㄱ을 중심으로 더 큰 호", why: "반지름이 [[seg:ㅇㄱ]]보다 길어야 두 호가 만나요", ms: 4400 },
     { say: "간격을 그대로 두고 바늘을 점 ㄴ에 꽂아 같은 호를 그어요. 두 호가 만나는 점이 ㄷ이에요.", line: "같은 반지름으로 ㄴ을 중심으로 호 → 교점 ㄷ", why: "벌린 간격이 같으니 [[seg:ㄷㄱ]] = [[seg:ㄷㄴ]]", ms: 4000 },
-    { say: "자로 점 ㅇ과 점 ㄷ을 지나는 직선을 그어요. 이 직선이 직선 l의 수선이에요. 두 직선이 이루는 각은 90°예요.", line: "직선 ㅇㄷ ⊥ l", ms: 3400 },
-    { say: "왜 수직일까요? 점 ㄷ은 ㄱ, ㄴ에서 같은 거리에 있고, 점 ㅇ도 ㄱ, ㄴ에서 같은 거리에 있어요. 그래서 직선 ㅇㄷ으로 접으면 ㄱ이 ㄴ에 꼭 겹쳐요. 이 선은 선분 ㄱㄴ의 수직이등분선이고, ㅇ은 ㄱㄴ의 한가운데예요.", line: "ㅇㄷ은 [[seg:ㄱㄴ]]의 수직이등분선 → l과 수직", why: "[[seg:ㄷㄱ]] = [[seg:ㄷㄴ]], [[seg:ㅇㄱ]] = [[seg:ㅇㄴ]]라서 접으면 ㄱ이 ㄴ에 겹쳐요", ms: 5800 }
+    { say: "자로 점 ㅇ과 점 ㄷ을 지나는 직선을 그어요. 이 직선이 직선 ℓ의 수선이에요. 두 직선이 이루는 각은 90°예요.", line: "직선 ㅇㄷ ⊥ ℓ", ms: 3400 },
+    { say: "왜 수직일까요? 점 ㄷ은 ㄱ, ㄴ에서 같은 거리에 있고, 점 ㅇ도 ㄱ, ㄴ에서 같은 거리에 있어요. 그래서 직선 ㅇㄷ으로 접으면 ㄱ이 ㄴ에 꼭 겹쳐요. 이 선은 선분 ㄱㄴ의 수직이등분선이고, ㅇ은 ㄱㄴ의 한가운데예요.", line: "ㅇㄷ은 [[seg:ㄱㄴ]]의 수직이등분선 → ℓ과 수직", why: "[[seg:ㄷㄱ]] = [[seg:ㄷㄴ]], [[seg:ㅇㄱ]] = [[seg:ㅇㄴ]]라서 접으면 ㄱ이 ㄴ에 겹쳐요", ms: 5800 }
   ],
   draw(f, k, p) {
     const { tilt, r1, r2, ox } = p, O = P(ox, 305), Kp = polar(O, r1, 180 + tilt), Np = polar(O, r1, tilt);
     const cand = circInt(Kp, r2, Np, r2), Dd = cand[0].y < cand[1].y ? cand[0] : cand[1];
-    mustC(r2 > r1 && near(dist(Kp, Dd), dist(Np, Dd), 0.01) && near(angleAt(O, Np, Dd), 90, 0.05), "ㅇㄷ ⊥ l");
+    mustC(r2 > r1 && near(dist(Kp, Dd), dist(Np, Dd), 0.01) && near(angleAt(O, Np, Dd), 90, 0.05), "ㅇㄷ ⊥ ℓ");
     const s0 = phase(k, 0), l0 = polar(O, 255, 180 + tilt), l1 = polar(O, 255, tilt);
     f.seg(l0, l1, { stroke: C.ink, w: 3, grow: clamp(s0 * 1.4) });
-    f.label(polar(l1, 22, 70), "l", { size: 19, opacity: clamp(s0 * 3 - 1.4) });
+    f.label(polar(l1, 22, 70), "ℓ", { size: 19, opacity: clamp(s0 * 3 - 1.4) });
     pt(f, O, "ㅇ", tilt + 235, { op: clamp(s0 * 2 - 0.5), d: 22 });
     // 1. ㅇ에서 호
     swing(f, k, 1, 2, { c: O, r: r1, from: tilt + 190, to: tilt - 10, color: C.green });
@@ -1923,7 +1923,7 @@ const perpOnLine = {
       f.ticks(O, Kp, { color: C.green, opacity: eq }).ticks(O, Np, { color: C.green, opacity: eq });
     }
     if (fl > 0) { const K2 = fold(Kp, O, Dd, fl); f.poly([K2, O, Dd], { fill: C.orangeSoft, stroke: C.orange, w: 2, opacity: 1, fillOpacity: 0.6 }); f.dot(K2, { fill: C.orange }); }
-    if (k >= 5.4) relNote(f, 420, [["line", "ㅇㄷ"], ["t", "⊥ l"]], { color: C.red, opacity: phase(k, 5, 0.6, 1) });
+    if (k >= 5.4) relNote(f, 420, [["line", "ㅇㄷ"], ["t", "⊥ ℓ"]], { color: C.red, opacity: phase(k, 5, 0.6, 1) });
   }
 };
 
@@ -1936,12 +1936,12 @@ const perpFromPoint = {
   morph: true,
   params(seed) { return { tilt: pick([0, 10, -8, 14], seed), d: pick([140, 125, 150, 135], seed), ex: pick([34, 44, 30, 40], seed), sx: pick([0, -60, 50, 20], seed) }; },
   scenes: [
-    { say: "직선 l 밖에 점 ㅍ이 있어요. 점 ㅍ에서 직선 l에 수직인 선을 그어 볼게요.", line: "점 ㅍ에서 직선 l에 수직인 선을 긋자", ms: 2800 },
-    { say: "컴퍼스를 점 ㅍ에 꽂고, 직선 l과 두 점에서 만나도록 호를 그어요. 만나는 점을 ㄱ, ㄴ이라 해요.", line: "ㅍ을 중심으로 호 → l 위의 점 ㄱ, ㄴ", why: "같은 호 위의 점이라서 [[seg:ㅍㄱ]] = [[seg:ㅍㄴ]]", ms: 4200 },
-    { say: "컴퍼스를 점 ㄱ에 꽂고 직선 l 아래쪽에 호를 그어요. 벌린 간격은 선분 ㄱㄴ의 반보다 길게 해요.", line: "ㄱ을 중심으로 l 아래쪽에 호", why: "반지름이 [[seg:ㄱㄴ]]의 반보다 길어야 두 호가 만나요", ms: 4400 },
+    { say: "직선 ℓ 밖에 점 ㅍ이 있어요. 점 ㅍ에서 직선 ℓ에 수직인 선을 그어 볼게요.", line: "점 ㅍ에서 직선 ℓ에 수직인 선을 긋자", ms: 2800 },
+    { say: "컴퍼스를 점 ㅍ에 꽂고, 직선 ℓ과 두 점에서 만나도록 호를 그어요. 만나는 점을 ㄱ, ㄴ이라 해요.", line: "ㅍ을 중심으로 호 → ℓ 위의 점 ㄱ, ㄴ", why: "같은 호 위의 점이라서 [[seg:ㅍㄱ]] = [[seg:ㅍㄴ]]", ms: 4200 },
+    { say: "컴퍼스를 점 ㄱ에 꽂고 직선 ℓ 아래쪽에 호를 그어요. 벌린 간격은 선분 ㄱㄴ의 반보다 길게 해요.", line: "ㄱ을 중심으로 ℓ 아래쪽에 호", why: "반지름이 [[seg:ㄱㄴ]]의 반보다 길어야 두 호가 만나요", ms: 4400 },
     { say: "간격을 그대로 두고 바늘을 점 ㄴ에 꽂아 같은 호를 그어요. 두 호가 만나는 점이 ㄷ이에요.", line: "같은 반지름으로 ㄴ을 중심으로 호 → 교점 ㄷ", why: "벌린 간격이 같으니 [[seg:ㄷㄱ]] = [[seg:ㄷㄴ]]", ms: 4000 },
-    { say: "자로 점 ㅍ과 점 ㄷ을 이어요. 이 선이 직선 l과 만나는 점을 ㅎ이라 해요. 수선과 직선이 만나는 점 ㅎ을 수선의 발이라고 해요.", line: "직선 ㅍㄷ ⊥ l, 수선의 발 ㅎ", ms: 3600 },
-    { say: "왜 수직일까요? 점 ㅍ과 점 ㄷ은 둘 다 ㄱ, ㄴ에서 같은 거리에 있어요. 그래서 직선 ㅍㄷ으로 접으면 ㄱ이 ㄴ에 꼭 겹쳐요. 직선 ㅍㄷ은 선분 ㄱㄴ의 수직이등분선이라서 직선 l과 수직이에요.", line: "ㅍㄷ은 [[seg:ㄱㄴ]]의 수직이등분선 → l과 수직", why: "[[seg:ㅍㄱ]] = [[seg:ㅍㄴ]], [[seg:ㄷㄱ]] = [[seg:ㄷㄴ]]라서 접으면 ㄱ이 ㄴ에 겹쳐요", ms: 5800 }
+    { say: "자로 점 ㅍ과 점 ㄷ을 이어요. 이 선이 직선 ℓ과 만나는 점을 ㅎ이라 해요. 수선과 직선이 만나는 점 ㅎ을 수선의 발이라고 해요.", line: "직선 ㅍㄷ ⊥ ℓ, 수선의 발 ㅎ", ms: 3600 },
+    { say: "왜 수직일까요? 점 ㅍ과 점 ㄷ은 둘 다 ㄱ, ㄴ에서 같은 거리에 있어요. 그래서 직선 ㅍㄷ으로 접으면 ㄱ이 ㄴ에 꼭 겹쳐요. 직선 ㅍㄷ은 선분 ㄱㄴ의 수직이등분선이라서 직선 ℓ과 수직이에요.", line: "ㅍㄷ은 [[seg:ㄱㄴ]]의 수직이등분선 → ℓ과 수직", why: "[[seg:ㅍㄱ]] = [[seg:ㅍㄴ]], [[seg:ㄷㄱ]] = [[seg:ㄷㄴ]]라서 접으면 ㄱ이 ㄴ에 겹쳐요", ms: 5800 }
   ],
   draw(f, k, p) {
     const { tilt, d, ex, sx } = p, Lc = P(320, 262), H = polar(Lc, sx, tilt), Pp = polar(H, d, tilt + 90);
@@ -1950,7 +1950,7 @@ const perpFromPoint = {
     mustC(near(dist(Pp, K1), r1, 0.01) && near(dist(Pp, K2), r1, 0.01) && near(dist(Dd, K1), dist(Dd, K2), 0.01) && near(angleAt(H, K2, Pp), 90, 0.05) && near(angleAt(H, K2, Dd), 90, 0.05), "수선의 발");
     const s0 = phase(k, 0), l0 = polar(Lc, 255, 180 + tilt), l1 = polar(Lc, 255, tilt);
     f.seg(l0, l1, { stroke: C.ink, w: 3, grow: clamp(s0 * 1.4) });
-    f.label(polar(l1, 22, 70), "l", { size: 19, opacity: clamp(s0 * 3 - 1.4) });
+    f.label(polar(l1, 22, 70), "ℓ", { size: 19, opacity: clamp(s0 * 3 - 1.4) });
     pt(f, Pp, "ㅍ", tilt + 90 + (sx > 0 ? 45 : -45), { op: clamp(s0 * 2 - 0.5), d: 22 });
     // 1. ㅍ에서 호
     const a1 = dirDeg(Pp, K1), a2 = dirDeg(Pp, K2);
@@ -1971,7 +1971,7 @@ const perpFromPoint = {
       for (const [a, b, n, col] of [[Pp, K1, 1, C.green], [Pp, K2, 1, C.green], [Dd, K1, 2, C.orange], [Dd, K2, 2, C.orange]]) { f.seg(a, b, { stroke: col, w: 1.8, dash: "6 5", opacity: eq }); f.ticks(a, b, { n, color: col, opacity: eq }); }
     }
     if (fl > 0) { const A2 = fold(K1, Pp, Dd, fl); f.poly([A2, Pp, Dd], { fill: C.orangeSoft, stroke: C.orange, w: 2, fillOpacity: 0.55 }); f.dot(A2, { fill: C.orange }); }
-    if (k >= 5.4) relNote(f, 420, [["line", "ㅍㄷ"], ["t", "⊥ l"]], { color: C.red, opacity: phase(k, 5, 0.6, 1) });
+    if (k >= 5.4) relNote(f, 420, [["line", "ㅍㄷ"], ["t", "⊥ ℓ"]], { color: C.red, opacity: phase(k, 5, 0.6, 1) });
   }
 };
 
@@ -1984,14 +1984,14 @@ const parallelLine = {
   morph: true,
   params(seed) { return { tilt: pick([0, 6, -8, 10], seed), phi: pick([68, 112, 78, 122], seed), e: pick([150, 140, 155, 145], seed), ox: pick([300, 330, 290, 320], seed), r: pick([62, 70, 58, 66], seed) }; },
   scenes: [
-    { say: "직선 l 밖에 점 ㅍ이 있어요. 점 ㅍ을 지나면서 직선 l과 만나지 않는, 평행한 직선을 그려 볼게요.", line: "점 ㅍ을 지나고 l과 평행한 직선을 긋자", ms: 3000 },
-    { say: "먼저 점 ㅍ을 지나는 직선을 아무렇게나 하나 그어요. 이 직선이 직선 l과 만나는 점을 ㅇ이라 해요.", line: "ㅍ을 지나는 직선 → l과 만나는 점 ㅇ", ms: 3200 },
+    { say: "직선 ℓ 밖에 점 ㅍ이 있어요. 점 ㅍ을 지나면서 직선 ℓ과 만나지 않는, 평행한 직선을 그려 볼게요.", line: "점 ㅍ을 지나고 ℓ과 평행한 직선을 긋자", ms: 3000 },
+    { say: "먼저 점 ㅍ을 지나는 직선을 아무렇게나 하나 그어요. 이 직선이 직선 ℓ과 만나는 점을 ㅇ이라 해요.", line: "ㅍ을 지나는 직선 → ℓ과 만나는 점 ㅇ", ms: 3200 },
     { say: "한 직선이 다른 두 직선과 만날 때 같은 쪽에 있는 각을 동위각이라고 해요. 점 ㅇ에서 생긴 이 각과 같은 쪽에, 같은 크기의 각을 점 ㅍ에도 만들 거예요.", line: "ㅇ의 각과 같은 쪽의 각을 ㅍ에 옮기자", why: "같은 쪽에 있는 두 각을 동위각이라고 해요", ms: 5000 },
-    { say: "컴퍼스를 적당히 벌려 점 ㅇ에 꽂고, 직선 l과 직선 ㅇㅍ을 지나는 호를 그어요. 만나는 점이 ㄴ, ㄷ이에요.", line: "ㅇ을 중심으로 호 → 점 ㄴ, ㄷ", why: "같은 호 위의 점이라서 [[seg:ㅇㄴ]] = [[seg:ㅇㄷ]]", ms: 4200 },
+    { say: "컴퍼스를 적당히 벌려 점 ㅇ에 꽂고, 직선 ℓ과 직선 ㅇㅍ을 지나는 호를 그어요. 만나는 점이 ㄴ, ㄷ이에요.", line: "ㅇ을 중심으로 호 → 점 ㄴ, ㄷ", why: "같은 호 위의 점이라서 [[seg:ㅇㄴ]] = [[seg:ㅇㄷ]]", ms: 4200 },
     { say: "간격을 그대로 두고 바늘을 점 ㅍ에 꽂아요. 직선 ㅇㅍ이 ㅍ을 지나 위로 이어지는 쪽과 만나도록 호를 그어요. 만나는 점이 ㄹ이에요.", line: "같은 간격으로 ㅍ을 중심으로 호 → 점 ㄹ", why: "간격이 같으니 [[seg:ㅍㄹ]] = [[seg:ㅇㄴ]]", ms: 4200 },
     { say: "컴퍼스로 선분 ㄴㄷ의 길이를 재어요. 그 간격 그대로 바늘을 ㄹ에 꽂고, 호 위에 작은 호를 그어요. 두 호가 만나는 점이 ㅁ이에요.", line: "ㄹ을 중심으로 [[seg:ㄴㄷ]]만큼 호 → 교점 ㅁ", why: "[[seg:ㄹㅁ]] = [[seg:ㄴㄷ]]", ms: 5200 },
     { say: "자로 점 ㅍ과 점 ㅁ을 지나는 직선을 그어요. ㅍ에서 만든 각이 ㅇ의 동위각과 같아졌어요.", line: "직선 ㅍㅁ을 긋는다", why: "각 옮기기로 만든 각이라서 동위각의 크기가 같아요", ms: 3800 },
-    { say: "직선 l과 직선 ㅍㅁ은 한 직선과 만날 때 동위각이 같아요. 동위각이 같으면 두 직선은 어디까지 늘여도 만나지 않아요. 그래서 직선 ㅍㅁ은 직선 l과 평행해요.", line: "동위각이 같다 → 직선 ㅍㅁ ∥ l", why: "한 직선이 두 직선과 만날 때 동위각이 같으면 두 직선은 평행해요", ms: 5000 }
+    { say: "직선 ℓ과 직선 ㅍㅁ은 한 직선과 만날 때 동위각이 같아요. 동위각이 같으면 두 직선은 어디까지 늘여도 만나지 않아요. 그래서 직선 ㅍㅁ은 직선 ℓ과 평행해요.", line: "동위각이 같다 → 직선 ㅍㅁ ∥ ℓ", why: "한 직선이 두 직선과 만날 때 동위각이 같으면 두 직선은 평행해요", ms: 5000 }
   ],
   draw(f, k, p) {
     const { tilt, phi, e, ox, r } = p, O = P(ox, 335), Pp = polar(O, e, phi), th = phi - tilt;
@@ -2000,7 +2000,7 @@ const parallelLine = {
     mustC(near(angleAt(Pp, Mm, Rr), angleAt(O, Nn, Dd), 0.05) && near(angD(dirDeg(Pp, Mm) - tilt), 0, 0.05) && near(dist(Rr, Mm), ch, 0.05), "동위각이 같고 평행해요");
     const s0 = phase(k, 0), lo0 = polar(O, 255, 180 + tilt), lo1 = polar(O, 255, tilt);
     f.seg(lo0, lo1, { stroke: C.ink, w: 3, grow: clamp(s0 * 1.4) });
-    f.label(polar(lo1, 22, 70), "l", { size: 19, opacity: clamp(s0 * 3 - 1.4) });
+    f.label(polar(lo1, 22, 70), "ℓ", { size: 19, opacity: clamp(s0 * 3 - 1.4) });
     pt(f, Pp, "ㅍ", phi < 90 ? 150 : 30, { op: clamp(s0 * 2 - 0.5), d: 30 });
     // 1. 점 ㅍ을 지나는 직선 t
     const tA = polar(O, 60, phi + 180), tB = polar(O, e + 85, phi);
@@ -2029,7 +2029,7 @@ const parallelLine = {
     // 7. 평행
     if (k >= 7) {
       const q = phase(k, 7, 0, 0.5);
-      relNote(f, 420, [["line", "ㅍㅁ"], ["t", "∥ l"]], { color: C.red, opacity: q });
+      relNote(f, 420, [["line", "ㅍㅁ"], ["t", "∥ ℓ"]], { color: C.red, opacity: q });
     }
   }
 };

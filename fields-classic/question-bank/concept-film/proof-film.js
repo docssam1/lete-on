@@ -2,12 +2,12 @@
 // 논증(그림·장면·주장·이유)은 course2-proofs/<권>.js 그대로 — 그림은 진행값 k의 순수 함수라 시간 t로 바로 그린다.
 // 영상이 더하는 것: 3D 종이 위 원근으로 붙인 그림 · 카메라는 그리는 동안 고정 · 장면마다 쌓이는 「따져 보기」 카드 ·
 // 수학사·꿀팁 카드 · 「다른 모양으로」 저절로 보기 · 정리 카드 · 독쌤 목소리(대사 id fcf-<권>-<논증>-…)
-import { figure, mixParams } from "../proof-board.js?v=20261208u";
+import { figure, mixParams } from "../proof-board.js?v=20261208w";
 import { THREE, createStage, aimCamera, blendShot } from "./film-engine.js?v=20261128u";
 import { createFigure3D } from "./figure3d.js?v=20261128y";
-import { symHtml, symPlain } from "../geo-notation.js?v=20261208u";
-import { $, makeOverlay, startFilm, clamp, seg, ease, easeOut, lerp } from "./film-kit.js?v=20261208u";
-import { buildProofFilm, PROOF_BOOKS, PROOF_TAGS, CUSTOM_FILMS } from "./proof-film-script.js?v=20261208u";
+import { symHtml, symPlain } from "../geo-notation.js?v=20261208w";
+import { $, makeOverlay, startFilm, clamp, seg, ease, easeOut, lerp } from "./film-kit.js?v=20261208w";
+import { buildProofFilm, PROOF_BOOKS, PROOF_TAGS, CUSTOM_FILMS } from "./proof-film-script.js?v=20261208w";
 
 const q = new URLSearchParams(location.search);
 const book = PROOF_TAGS[q.get("book")] ? q.get("book") : "g1";

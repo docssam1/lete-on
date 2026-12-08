@@ -25,7 +25,7 @@ function style() {
 
 // 이미 HTML로 다듬은(escape 한) 글에 쓴다
 // 점·선분 이름(ㄱㄴㅁ …)은 손글씨 글꼴에서 「ㅁ」이 「12」처럼 보여, 글자만 바른 글꼴로 감싼다(태그 안의 글자는 건드리지 않음)
-const plainJamo = (html) => html.split(/(<[^>]*>)/).map((c) => (c.startsWith("<") ? c : c.replace(/[ㄱ-ㅎ]+/g, (m) => `<span class="gj">${m}</span>`))).join("");
+const plainJamo = (html) => html.split(/(<[^>]*>)/).map((c) => (c.startsWith("<") ? c : c.replace(/[ㄱ-ㅎ]+|ℓ/g, (m) => `<span class="gj">${m}</span>`))).join("");
 export function symHtml(html) {
   style();
   return plainJamo(mathText(String(html ?? "")).replace(TOKEN, (_, k, t) =>
