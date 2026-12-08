@@ -56,7 +56,10 @@
 @media (min-width: 701px) { .lesson-columns.has-figure { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } }
 
 /* 선생님 풀이 글씨체: 레벨업 판서 기준 (설명 = 고딕, 식·정답·그림 위 글씨 = 나눔 펜 손글씨) */
-.ad-layer text, .ad-hand { font-family: "LV Hand", "Nanum Pen Script", "Gaegu", cursive; font-weight: 400; }
+/* .question-prompt 를 붙인 선택자: paper.css 의 「문제 그림 글자는 Pretendard」(.question-prompt svg text)보다 우선해야 그림 위 판서가 손글씨가 된다. */
+.question-prompt .ad-layer text, .ad-layer text, .ad-hand { font-family: "LV Hand", "Nanum Pen Script", "Gaegu", cursive; font-weight: 400; }
+/* 손글씨가 그림 가장자리에서 몇 px 잘리지 않게, 판서가 얹힌 그림은 바깥도 보인다. */
+.question-prompt svg:has(.ad-layer) { overflow: visible; }
 .ad-board-ink { display: block; width: 100%; font-size: 15px; }
 .ad-board-ink .ad-say { display: flex; gap: 9px; align-items: flex-start; margin: 0 0 8px; font: 600 16px/1.55 "Noto Sans KR", Pretendard, "Apple SD Gothic Neo", sans-serif; color: #1f2a44; word-break: keep-all; }
 .ad-board-ink .ad-say-no { flex: none; min-width: 22px; height: 22px; margin-top: 2px; display: grid; place-items: center; border-radius: 50%; background: #1f4fbf; color: #fff; font: 700 12px/1 system-ui; }
@@ -96,3 +99,9 @@
 /* 판서는 또렷하게: 지난 단계도 읽히게, 선은 조금 굵게 */
 .ad-layer .is-old { opacity: .82; }
 .question-prompt .ad-question-marks .ad-ul, .question-prompt .ad-question-marks .ad-mark-underline { stroke: #e0533d; stroke-width: 3; opacity: .9; }
+/* 글로 적힌 보기의 ○·× */
+.question-prompt .ad-question-marks .ad-opt { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ad-pen-write .45s ease-out forwards; }
+.question-prompt .ad-question-marks .ad-opt-o { stroke: #1f8a52; }
+.question-prompt .ad-question-marks .ad-opt-x { stroke: #d4452f; }
+.question-prompt .ad-question-marks .ad-opt.is-static { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: reduce) { .question-prompt .ad-question-marks .ad-opt { animation-duration: .01ms; animation-delay: 0ms !important; } }

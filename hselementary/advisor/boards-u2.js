@@ -432,8 +432,8 @@
   /* 2026-12-08 원장 「원문만 판서야」: 새로 만드는 판서는 여기에 등록한다. 유사문제(practice)에는 붙이지 않는다 */
   const ORIG = root.AdvisorOriginalSpecs = root.AdvisorOriginalSpecs || {};
   const registered = (typeId, question, prompt, opts) => {
-    const fn = (!(opts && opts.practice) && ORIG[typeId]) || SPECS[typeId] || (SPECS.fallback && SPECS.fallback(typeId)), svg = fn && prompt.querySelector('svg'); if (!svg) return null;
-    try { return fn({ fig: relabel(FM.parse(svg)), svg, ans: parseInt(String(question.answer).replace(/<[^>]*>/g, '').replace(/[^\d]/g, ''), 10), question, prompt }) || null; }
+    const fn = (!(opts && opts.practice) && ORIG[typeId]) || SPECS[typeId] || (SPECS.fallback && SPECS.fallback(typeId)), svg = fn && prompt.querySelector('svg'); if (!fn || (!svg && !fn.textOnly)) return null;   // textOnly: 그림 없이 글 보기에만 표시
+    try { return fn({ fig: svg ? relabel(FM.parse(svg)) : null, svg, ans: parseInt(String(question.answer).replace(/<[^>]*>/g, '').replace(/[^\d]/g, ''), 10), question, prompt }) || null; }
     catch (e) { console.warn('advisor board spec:', typeId, e); return null; }
   };
 

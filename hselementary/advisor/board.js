@@ -73,12 +73,14 @@
     const runs = [...text.matchAll(EXPR)].filter(m => !cut(m)).map(m => m[0]).map(x => x.replace(/\([^()\d]*$/u, '').replace(/[,.]$/u, '').trim()).filter(whole);
     if (runs.length) return runs.slice(0, 3);
     const tail = !found.length && text.match(TAIL);   // 잘린 식이 있던 문장은 끝 수만 떼어 적지 않는다
-    if (tail) return ['→ ' + tail[1].trim().replace(/[,.]$/u, '')];
-    /* 식도 결과 값도 없으면 수가 들어 있는 마지막 마디를 메모처럼 적는다(맺는 서술어는 뺀다) */
-    const clause = text.split(/므로\s|(?<=[고서면]),\s|(?<=[다요])\.\s/u).filter(x => /\d/u.test(x)).pop();
+    /* 값만 떼어 「→ 4명」으로 적으면 무엇의 값인지 알 수 없다. 식이 없으면 수가 든 마지막 마디를
+       그대로 메모처럼 적는다(이음말과 맺는 서술어만 뺀다). 앞을 잘라 「…」로 시작하게 하지 않는다. */
+    const clause = text.split(/므로\s|(?<=[고서면]),\s|(?<=[다요])\.\s/u).filter(x => /\d/u.test(x) || (tail && /[㉠-㉿□]/u.test(x))).pop();
     if (!clause) return [];
-    const memo = clause.replace(/[.]$/u, '').replace(/(?:입니다|이다)$/u, '').replace(/\s*[^\s\d]*니다$/u, '').trim();   // 수가 든 마지막 말은 남긴다
-    return memo ? [memo.length > 34 ? '…' + memo.slice(-33).replace(/^\S*\s/u, '') : memo] : [];
+    const memo = clause.replace(/^(?:따라서|그러므로|그래서|즉)[,\s]+/u, '').replace(/[.]$/u, '')
+      .replace(/(?:(?:이|가) 됩니다|입니다|이다|이에요|예요)$/u, '')
+      .replace(/\s*[^\s\d]*니다$/u, '').trim();   // 수가 든 마지막 말은 남긴다
+    return memo ? [memo] : [];
   }
 
   const Board = {
@@ -233,6 +235,8 @@
         overlay.style.width = `${prompt.scrollWidth}px`; overlay.style.height = `${prompt.scrollHeight}px`;
         overlay.setAttribute('viewBox', `0 0 ${prompt.scrollWidth} ${prompt.scrollHeight}`);
         root.FigureMarks.highlight(prompt, overlay, (cur.hl || []).concat(s.index === 0 && s.spec && s.spec.ask ? [s.spec.ask] : []), fresh);
+        /* 글로 적힌 보기의 ○·×는 한 번 그으면 다음 단계에도 남는다 */
+        root.FigureMarks.markOptions(prompt, overlay, steps.slice(0, s.index + 1).flatMap((x, k) => (x.opts || []).map(([key, kind]) => [key, kind, fresh && k === s.index])));
         const noteEl = document.getElementById('promptNoteStep');
         if (noteEl) { noteEl.textContent = cur.note || ''; noteEl.parentElement.hidden = !cur.note; }
         return;
