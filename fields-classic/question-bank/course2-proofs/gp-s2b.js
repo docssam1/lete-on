@@ -109,7 +109,7 @@ const constructIntro = {
     if (k > 3) {
       const s = phase(k, 3, 0.15, 0.5), x = phase(k, 3, 0.5, 0.8), cx = P(472, 236), R = 78;
       const col = C.red;
-      pnote(f, P(320, 72).y, "이런 것은 작도에서 쓰지 않아요", { color: col, opacity: s });
+      pnote(f, 104, "이런 것은 작도에서 쓰지 않아요", { color: col, opacity: s });
       // 눈금 있는 자
       f.ruler(P(66, 196), P(266, 196), { opacity: s, margin: 0, width: 42 });
       f.seg(P(86, 134), P(246, 212), { stroke: col, w: 5.5, grow: x, opacity: clamp(x * 8) }); f.seg(P(246, 134), P(86, 212), { stroke: col, w: 5.5, grow: x, opacity: clamp(x * 8) });
@@ -264,7 +264,7 @@ function stageC(f, k, p) {
   f.seg(A, P(M.x + 62, y0), { stroke: C.ink, w: 2.8, grow: s }); if (s > 0.95) tipAt(f, A, P(M.x + 62, y0), C.ink, clamp((s - 0.95) * 20));
   f.seg(A, D, { stroke: C.blue, w: 4.4, grow: phase(k, 6, 0.35, 0.62) }); f.ticks(A, D, { n: 2, color: C.blue, opacity: phase(k, 6, 0.6, 0.7) });
   f.wedge(A, 0, al, { r: 40, color: C.red, fillOpacity: 0.3, opacity: phase(k, 6, 0.45, 0.6) });
-  f.label(polar(A, 66, al / 2), "α", { size: 22, color: C.red, font: "plain", weight: 800, opacity: phase(k, 6, 0.5, 0.65) });
+  f.label(polar(A, 26, al / 2), "α", { size: 20, color: C.red, font: "plain", weight: 800, opacity: phase(k, 6, 0.5, 0.65) });
   pt(f, A, "ㄱ", 225, { op: phase(k, 6, 0.3, 0.45) }); pt(f, D, "ㄷ", 90, { op: phase(k, 6, 0.55, 0.65) });
   // ㄷ에서 변 a만큼 호 → 밑변과 두 점
   gauge(f, k, 6.62, 6.74, D, sa, dN);
@@ -276,14 +276,14 @@ function stageC(f, k, p) {
   if (q > 0) f.poly([A, M, D], { fill: C.orangeSoft, fillOpacity: 0.5 * q, stroke: C.orange, w: 3, opacity: q });
   if (q2 > 0) f.poly([A, N, D], { fill: C.blueSoft, fillOpacity: 0.7 * q2, stroke: C.blue, w: 3, opacity: q2 });
   if (k > 7.05) { f.seg(A, D, { stroke: C.blue, w: 4.4 }); f.ticks(D, N, { n: 3, color: C.orange, opacity: q2 }); f.ticks(D, M, { n: 3, color: C.orange, opacity: q }); }
-  if (k > 7.05) { f.wedge(A, 0, al, { r: 40, color: C.red, fillOpacity: 0.3 }); f.label(polar(A, 66, al / 2), "α", { size: 22, color: C.red, font: "plain", weight: 800 }); }
+  if (k > 7.05) { f.wedge(A, 0, al, { r: 40, color: C.red, fillOpacity: 0.3 }); f.label(polar(A, 26, al / 2), "α", { size: 20, color: C.red, font: "plain", weight: 800 }); }
   pnote(f, 400, "같은 값인데 삼각형이 두 가지 (SSA)", { color: C.red, opacity: phase(k, 7, 0.75, 1) });
 }
 // 무대 D: 정리(장면 8)
 function stageD(f, k) {
   const rows = [["세 변", "SSS", true, "하나로 정해져요"], ["두 변과 끼인각", "SAS", true, "하나로 정해져요"], ["한 변과 양 끝 각", "ASA", true, "하나로 정해져요"], ["세 각", "AAA", false, "크기가 여러 가지예요"], ["두 변과 끼인각이 아닌 각", "SSA", false, "두 가지가 나올 수 있어요"]];
   rows.forEach(([name, tag, ok, note], i) => {
-    const e = phase(k, 8, 0.05 + i * 0.13, 0.25 + i * 0.13), y = 78 + i * 66, col = ok ? C.green : C.red;
+    const e = phase(k, 8, 0.05 + i * 0.13, 0.25 + i * 0.13), y = 116 + i * 62, col = ok ? C.green : C.red;
     if (e <= 0) return;
     if (ok) f.circle(P(70, y), 17, { stroke: col, w: 4, opacity: e });
     else { f.seg(P(54, y - 16), P(86, y + 16), { stroke: col, w: 5, opacity: e }); f.seg(P(86, y - 16), P(54, y + 16), { stroke: col, w: 5, opacity: e }); }
@@ -408,7 +408,7 @@ function trisect(f, k, p) {
     const cols = [C.teal, C.blue, C.orange];
     for (let i = 0; i < 3; i += 1) f.wedge(O, rt + 20 * i, 20, { r: R * 0.78, color: cols[i], fillOpacity: 0.2, w: 1.4, opacity: e });
     for (const a of [20, 40]) f.seg(O, polar(O, R + 6, rt + a), { stroke: C.purple, w: 3, dash: "9 6", grow: e, opacity: clamp(e * 8) });
-    for (let i = 0; i < 3; i += 1) f.label(polar(O, R * 0.5, rt + 20 * i + 10), "20°", { size: 21, color: cols[i], font: "plain", weight: 800, opacity: e2 });
+    for (let i = 0; i < 3; i += 1) f.label(polar(O, R * 0.62, rt + 20 * i + 10), "20°", { size: 21, color: cols[i], font: "plain", weight: 800, opacity: e2 });
     f.label(P(520, 150), "이 두 선은", { size: 23, color: C.ink, font: "plain", weight: 800, opacity: e2 });
     f.label(P(520, 184), "자와 컴퍼스로", { size: 23, color: C.ink, font: "plain", weight: 800, opacity: e2 });
     f.label(P(520, 218), "그을 수 없어요", { size: 23, color: C.red, font: "plain", weight: 800, opacity: e2 });
@@ -419,17 +419,17 @@ function trisect(f, k, p) {
 // 무대 3: 정리(장면 6)
 function summary(f, k) {
   const row = [15, 30, 45, 60, 75, 90, 105], e = phase(k, 6, 0, 0.45), COL = { 15: C.teal, 30: C.blue, 45: C.blue, 60: C.green, 75: C.orange, 90: C.green, 105: C.orange };
-  f.label(P(320, 50), "작도할 수 있는 각", { size: 26, color: C.green, font: "plain", weight: 800, opacity: e });
-  row.forEach((d, i) => chip(f, 76 + i * 81, 130, d, COL[d], { op: clamp(e * 3 - i * 0.25), len: 48, size: 21 }));
-  f.label(P(320, 226), "15°의 배수인 각, …", { size: 23, color: C.green, font: "plain", weight: 700, opacity: phase(k, 6, 0.3, 0.6) });
+  f.label(P(320, 100), "작도할 수 있는 각", { size: 26, color: C.green, font: "plain", weight: 800, opacity: e });
+  row.forEach((d, i) => chip(f, 76 + i * 81, 176, d, COL[d], { op: clamp(e * 3 - i * 0.25), len: 48, size: 21 }));
+  f.label(P(320, 270), "15°의 배수인 각, …", { size: 23, color: C.green, font: "plain", weight: 700, opacity: phase(k, 6, 0.3, 0.6) });
   const e2 = phase(k, 6, 0.55, 0.9), x = phase(k, 6, 0.75, 1);
-  f.label(P(320, 298), "작도할 수 없는 각", { size: 26, color: C.red, font: "plain", weight: 800, opacity: e2 });
-  const V = P(130, 380);
+  f.label(P(320, 326), "작도할 수 없는 각", { size: 26, color: C.red, font: "plain", weight: 800, opacity: e2 });
+  const V = P(130, 398);
   f.seg(V, polar(V, 70, 0), { stroke: C.soft, w: 2.8, dash: "7 5", opacity: e2 }); f.seg(V, polar(V, 70, 20), { stroke: C.soft, w: 2.8, dash: "7 5", opacity: e2 });
   f.wedge(V, 0, 20, { r: 42, color: C.red, fillOpacity: 0.22, opacity: e2 });
-  f.label(P(246, 366), "20°", { size: 27, color: C.red, font: "plain", weight: 800, opacity: e2 });
-  f.seg(P(290, 346), P(334, 386), { stroke: C.red, w: 5.5, grow: x, opacity: clamp(x * 8) }); f.seg(P(334, 346), P(290, 386), { stroke: C.red, w: 5.5, grow: x, opacity: clamp(x * 8) });
-  f.label(P(372, 366), "60°를 삼등분한 각", { size: 22, color: C.ink, font: "plain", weight: 800, anchor: "start", opacity: phase(k, 6, 0.8, 1) });
+  f.label(P(246, 384), "20°", { size: 27, color: C.red, font: "plain", weight: 800, opacity: e2 });
+  f.seg(P(290, 364), P(334, 404), { stroke: C.red, w: 5.5, grow: x, opacity: clamp(x * 8) }); f.seg(P(334, 364), P(290, 404), { stroke: C.red, w: 5.5, grow: x, opacity: clamp(x * 8) });
+  f.label(P(372, 384), "60°를 삼등분한 각", { size: 22, color: C.ink, font: "plain", weight: 800, anchor: "start", opacity: phase(k, 6, 0.8, 1) });
 }
 
 // ═══════ 4. 삼각형의 합동 조건과 대응 순서 ═══════
@@ -495,7 +495,7 @@ const congruence = {
     const ov = clamp((tm - 0.55) / 0.3), colored = k >= 4 && k < 6.2;
     for (let v = 0; v < 3; v += 1) {
       nm(f, Vo[v], names1[v], dirDeg(cen(Vo), Vo[v]), 24, { color: colored ? CONG_COL[v] : C.ink, opacity: clamp(s0 * 3 - v * 0.2) });
-      nm(f, Vc[v], names2[v], dirDeg(cen(Vc), Vc[v]), 24 + 30 * ov, { color: colored ? CONG_COL[v] : C.orange, opacity: clamp(s0 * 3 - 0.3 - v * 0.2) });
+      nm(f, Vc[v], names2[v], dirDeg(cen(Vc), Vc[v]), 24 + 36 * ov, { color: colored ? CONG_COL[v] : C.orange, opacity: clamp(s0 * 3 - 0.3 - v * 0.2) });
     }
     // 아래·위 글
     const sc = sceneOf(k, 7);
@@ -504,7 +504,7 @@ const congruence = {
     if (sc === 2) pnote(f, 442, "변 · 각 · 변이 각각 같으면 합동 (SAS)", { color: C.red, opacity: phase(k, 2, 0.85, 1) });
     if (sc === 3) pnote(f, 442, "각 · 변 · 각이 각각 같으면 합동 (ASA)", { color: C.red, opacity: phase(k, 3, 0.85, 1) });
     if (sc === 4) {
-      pnote(f, 40, "△ㄱㄴㄷ ≡ △ㄹㅁㅂ", { color: C.ink, opacity: phase(k, 4, 0.3, 0.6) });
+      f.label(P(40, 92), "△ㄱㄴㄷ ≡ △ㄹㅁㅂ", { size: 25, color: C.ink, font: "plain", weight: 800, anchor: "start", opacity: phase(k, 4, 0.3, 0.6) });
       [["ㄱ ↔ ㄹ", 0, 170], ["ㄴ ↔ ㅁ", 1, 320], ["ㄷ ↔ ㅂ", 2, 470]].forEach(([text, v, x]) => f.label(P(x, 440), text, { size: 26, color: CONG_COL[v], font: "plain", weight: 800, opacity: phase(k, 4, 0.55 + v * 0.12, 0.75 + v * 0.12) }));
     }
     if (sc === 5) {
@@ -513,7 +513,7 @@ const congruence = {
     }
     if (sc === 6) {
       const w = phase(k, 6, 0.1, 0.4), w2 = phase(k, 6, 0.4, 0.8);
-      pnote(f, 40, "△ㄱㄴㄷ ≡ △ㄹㅂㅁ", { color: C.red, opacity: w });
+      f.label(P(40, 92), "△ㄱㄴㄷ ≡ △ㄹㅂㅁ", { size: 25, color: C.red, font: "plain", weight: 800, anchor: "start", opacity: w });
       f.arc(Vo[1], Vo[2], Vo[0], { r: 34, color: C.blue, fillOpacity: 0.32, opacity: w2 });
       f.arc(Vc[2], Vc[0], Vc[1], { r: 34, color: C.green, fillOpacity: 0.32, opacity: w2 });
       f.label(P(190, 408), `∠ㄴ = ${round1(ang[1])}°`, { size: 25, color: C.blue, font: "plain", weight: 800, opacity: w2 });
