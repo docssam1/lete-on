@@ -397,7 +397,7 @@
       const rotationCenterX = (width - 1) / 2, rotationCenterY = 50.25;
       const content = physicalTurn ? `<g class="source41-e4-physical-turn" transform="rotate(180 ${rotationCenterX} ${rotationCenterY})">${shapes}</g>` : shapes;
       const segmentFingerprint = emptyDigits ? Array.from({ length: emptyDigits }, () => "") : [...text].filter(character => character !== ":").map(character => segments[character]);
-      return `<svg class="geometry-diagram source41-e4-seven" viewBox="0 0 ${width} 104" style="width:min(${width}px,100%)" role="img" aria-label="${title}" data-source41-e4-kind="${kind}" data-seven-value="${emptyDigits ? "" : text}" data-empty-board="${Boolean(emptyDigits)}" data-physical-turn="${physicalTurn}" data-colon="${text.includes(":")}" data-segments="${fingerprint(segmentFingerprint)}"><rect x="2" y="2" width="${width - 4}" height="84" rx="6" fill="#f5f5f5" stroke="#3f3f3f"/>${content}<text x="${width / 2}" y="99" text-anchor="middle" class="source41-e4-label">${title}</text></svg>`;
+      return `<svg class="geometry-diagram source41-e4-seven" viewBox="0 0 ${width} 104" style="width:min(${width}px,100%)" role="img" aria-label="${title}" data-source41-e4-kind="${kind}" data-seven-value="${emptyDigits ? "" : text}" data-empty-board="${Boolean(emptyDigits)}" data-physical-turn="${physicalTurn}" data-colon="${text.includes(":")}" data-segments="${fingerprint(segmentFingerprint)}"><rect x="2" y="7" width="${width - 4}" height="85" rx="6" fill="#f5f5f5" stroke="#3f3f3f"/>${content}<text x="${width / 2}" y="99" text-anchor="middle" class="source41-e4-label">${title}</text></svg>`;
     };
     const point = (angle, radius, cx = 90, cy = 90) => [cx + radius * Math.sin(angle * Math.PI / 180), cy - radius * Math.cos(angle * Math.PI / 180)];
     const clock = ({ kind, hourAngle, minuteAngle, title, mirror = false, rotation = 0, width = 180, tickCount = 12 }) => {
@@ -414,7 +414,7 @@
       return `<svg class="geometry-diagram source41-e4-clock" viewBox="0 0 180 210" style="width:min(${width}px,100%)" role="img" aria-label="${title}" data-source41-e4-kind="${kind}" data-raw-hour-angle="${hourAngle}" data-raw-minute-angle="${minuteAngle}" data-visible-hour-angle="${visibleHour}" data-visible-minute-angle="${visibleMinute}" data-mirror="${mirror}" data-rotation="${rotation}" data-ticks="${tickCount}">${frame}<g transform="${transform}"><circle cx="90" cy="90" r="75" fill="#fff" stroke="#3f3f3f" stroke-width="3"/><g class="source41-e4-ticks" stroke="#3f3f3f" stroke-width="2">${ticks}</g>${hand(hourAngle, 42, 5, "hour")}${hand(minuteAngle, 62, 3, "minute")}<circle cx="90" cy="90" r="5" fill="#3f3f3f"/></g><text x="90" y="190" text-anchor="middle" class="source41-e4-label">${title}</text></svg>`;
     };
     const faceTransform = { r0: "", r90: "rotate(90 45 45)", r180: "rotate(180 45 45)", r270: "rotate(270 45 45)", f0: "translate(90 0) scale(-1 1)", f90: "rotate(90 45 45) translate(90 0) scale(-1 1)", f180: "rotate(180 45 45) translate(90 0) scale(-1 1)", f270: "rotate(270 45 45) translate(90 0) scale(-1 1)" };
-    const face = ({ kind, state, label, matched = false }) => `<svg class="geometry-diagram source41-e4-face${matched ? " source41-e4-face-solution-match" : ""}" viewBox="0 0 90 106" style="width:min(86px,100%)" role="img" aria-label="${matched ? `${label}, 풀이에서 맞는 카드` : label}" data-source41-e4-kind="${kind}" data-card-index="${label}" data-face-state="${state}"><rect x="5" y="5" width="80" height="80" rx="5" fill="${matched ? "#efefef" : "#f8f8f8"}" stroke="${matched ? "#606060" : "#3f3f3f"}" stroke-width="${matched ? 3 : 1}"/><g transform="${faceTransform[state]}"><circle cx="45" cy="45" r="29" fill="#f3f3f3" stroke="#3f3f3f" stroke-width="2"/><circle data-feature="dot-eye" cx="31" cy="37" r="3.5" fill="#3f3f3f"/><path data-feature="wink-eye" d="M53 37 Q59 31 65 37" fill="none" stroke="#3f3f3f" stroke-width="3"/><path data-feature="smile" d="M28 58 Q36 70 48 61" fill="none" stroke="#222222" stroke-width="3"/></g><text x="45" y="100" text-anchor="middle" class="source41-e4-label">${label}</text></svg>`;
+    const face = ({ kind, state, label, matched = false }) => `<svg class="geometry-diagram source41-e4-face${matched ? " source41-e4-face-solution-match" : ""}" viewBox="0 0 90 106" style="width:min(86px,100%)" role="img" aria-label="${matched ? `${label}, 풀이에서 맞는 카드` : label}" data-source41-e4-kind="${kind}" data-card-index="${label}" data-face-state="${state}"><rect x="5" y="5" width="80" height="80" rx="5" fill="${matched ? "#efefef" : "#f8f8f8"}" stroke="${matched ? "#111111" : "#3f3f3f"}" stroke-width="${matched ? 5 : 1}"${matched ? ' style="fill:#dcdcdc;stroke:#111111;stroke-width:5px"' : ""}/><g transform="${faceTransform[state]}"><circle cx="45" cy="45" r="29" fill="#f3f3f3" stroke="#3f3f3f" stroke-width="2"/><circle data-feature="dot-eye" cx="31" cy="37" r="3.5" fill="#3f3f3f"/><path data-feature="wink-eye" d="M53 37 Q59 31 65 37" fill="none" stroke="#3f3f3f" stroke-width="3"/><path data-feature="smile" d="M28 58 Q36 70 48 61" fill="none" stroke="#222222" stroke-width="3"/></g><text x="45" y="100" text-anchor="middle" class="source41-e4-label">${label}</text></svg>`;
     const stones = ({ kind, board, mask, title }) => {
       const cell = 34, margin = 18, maskSet = new Set(mask.map(([r, c]) => `${r},${c}`));
       const lines = Array.from({ length: 5 }, (_, index) => `<line x1="${margin + index * cell}" y1="${margin}" x2="${margin + index * cell}" y2="${margin + 4 * cell}"/><line x1="${margin}" y1="${margin + index * cell}" x2="${margin + 4 * cell}" y2="${margin + index * cell}"/>`).join("");
@@ -584,7 +584,7 @@
       const raw = { target, board: shuffledBoard, transform: "r270-after-right-flip-after-r180", matchingState, nearState, nearStateCount: shuffledBoard.filter(state => state === nearState).length, allStates: cache.allStates };
       const problemGrid = `<div class="source41-e4-face-grid">${shuffledBoard.map((state, index) => face({ kind: "e4-mission-3-card", state, label: index + 1 })).join("")}</div>`;
       const solutionGrid = `<div class="source41-e4-face-grid source41-e4-face-solution">${shuffledBoard.map((state, index) => face({ kind: "e4-mission-3-solution-card", state, label: index + 1, matched: state === matchingState })).join("")}</div>`;
-      return result(`점 눈, 윙크 눈, 웃는 입의 위치가 서로 다른 얼굴 카드를 180° 돌리고, 오른쪽으로 뒤집고, 다시 시계 방향으로 270° 돌립니다. 목표 얼굴과 같아지는 카드는 몇 장입니까?${problemGrid}${face({ kind: "e4-mission-3-target", state: target, label: "목표" })}${evidence("asymmetric-face-card-transform-count", `${target}|${shuffledBoard.join(",")}`, `${target}|${shuffledBoard.join(",")}`, raw, answer)}`, answer, `점 눈, 윙크 눈, 입의 위치를 모두 비교합니다. 풀이에서 초록 테두리로 표시한 카드는 ${answer}장입니다.${solutionGrid}`);
+      return result(`점 눈, 윙크 눈, 웃는 입의 위치가 서로 다른 얼굴 카드를 180° 돌리고, 오른쪽으로 뒤집고, 다시 시계 방향으로 270° 돌립니다. 목표 얼굴과 같아지는 카드는 몇 장입니까?${problemGrid}${face({ kind: "e4-mission-3-target", state: target, label: "목표" })}${evidence("asymmetric-face-card-transform-count", `${target}|${shuffledBoard.join(",")}`, `${target}|${shuffledBoard.join(",")}`, raw, answer)}`, answer, `점 눈, 윙크 눈, 입의 위치를 모두 비교합니다. 목표 얼굴과 같아지는 카드를 굵은 테두리로 표시하면 ${answer}장입니다.${solutionGrid}`);
     }
     if (variant === 8) {
       const data = choose(cache.ranges[levelIndex]), values = cache.fixedInRange(data.lower, data.upper);
@@ -668,6 +668,91 @@
     while (span > 360) span -= 360;
     return span;
   };
+  // 4-1 심화 2단원 각 표시: 글자는 선·호·다른 글자와 닿지 않는 자리를 찾고, 들어갈 데가 없으면 이음선을 긋는다.
+  const source41LabelSize = (text, font) => ({ w: [...String(text)].reduce((sum, ch) => sum + (/[0-9]/.test(ch) ? 0.6 : ch === "°" ? 0.45 : ch === " " ? 0.3 : /[A-Za-z]/.test(ch) ? 0.72 : 1.02), 0) * font, h: font * 0.92 });
+  const source41SegmentSamples = (first, second) => {
+    const steps = Math.max(1, Math.ceil(Math.hypot(second[0] - first[0], second[1] - first[1]) / 1.4));
+    return Array.from({ length: steps + 1 }, (_, index) => [first[0] + (second[0] - first[0]) * index / steps, first[1] + (second[1] - first[1]) * index / steps]);
+  };
+  const source41ArcSamples = (center, radius, from, span) => {
+    const steps = Math.max(2, Math.ceil(radius * span * Math.PI / 180 / 1.4));
+    return Array.from({ length: steps + 1 }, (_, index) => source41PointAtAngle(center[0], center[1], radius, from + span * index / steps));
+  };
+  const source41ArcPathD = (center, radius, from, span) => {
+    const start = source41PointAtAngle(center[0], center[1], radius, from);
+    const end = source41PointAtAngle(center[0], center[1], radius, from + span);
+    return `M${start[0].toFixed(1)} ${start[1].toFixed(1)}A${radius} ${radius} 0 ${span > 180 ? 1 : 0} 0 ${end[0].toFixed(1)} ${end[1].toFixed(1)}`;
+  };
+  const source41LabelClearance = (at, size, samples, boxes, bounds) => {
+    if (at[0] - size.w / 2 < 2 || at[0] + size.w / 2 > bounds[0] - 2 || at[1] - size.h / 2 < 2 || at[1] + size.h / 2 > bounds[1] - 2) return -1;
+    let clear = 9;
+    const halfW = size.w / 2;
+    const halfH = size.h / 2;
+    for (let index = 0; index < samples.length; index += 1) {
+      const dx = Math.abs(samples[index][0] - at[0]) - halfW;
+      if (dx >= clear) continue;
+      const dy = Math.abs(samples[index][1] - at[1]) - halfH;
+      if (dy >= clear) continue;
+      const distance = Math.hypot(dx > 0 ? dx : 0, dy > 0 ? dy : 0);
+      if (distance < clear) clear = distance;
+      if (clear < 1) return clear;
+    }
+    for (const box of boxes) clear = Math.min(clear, Math.hypot(Math.max(Math.abs(box.at[0] - at[0]) - (box.size.w + size.w) / 2, 0), Math.max(Math.abs(box.at[1] - at[1]) - (box.size.h + size.h) / 2, 0)));
+    return clear;
+  };
+  // 꼭짓점 vertex 에서 from 부터 반시계 방향으로 span 인 각의 글자 자리. 각 안에서 못 찾으면 outside: true.
+  const source41FindLabelSpot = ({ vertex, from, span, size, samples, boxes, bounds, minD, maxD, preferD, accept = () => true, leaderFrom = null }) => {
+    const mid = from + span / 2;
+    // 점수가 좋은 후보부터 확인해 처음으로 비어 있는 자리를 쓴다.
+    const reach = Math.max(maxD + 14, preferD) + size.w;
+    const nearby = samples.filter(point => Math.abs(point[0] - vertex[0]) <= reach && Math.abs(point[1] - vertex[1]) <= reach);
+    const search = (low, high, lowD, highD, score, filter) => {
+      const list = [];
+      for (let angle = low; angle <= high; angle += 1.5) for (let distance = lowD; distance <= highD; distance += 1.5) {
+        if (!filter(angle, distance)) continue;
+        const at = source41PointAtAngle(vertex[0], vertex[1], distance, angle);
+        list.push({ at, value: score(at, angle, distance) });
+      }
+      list.sort((left, right) => left.value - right.value);
+      return list.find(item => source41LabelClearance(item.at, size, nearby, boxes, bounds) >= 1.4) || null;
+    };
+    let best = search(from + 0.5, from + span - 0.5, minD, maxD, (_, angle, distance) => Math.abs(distance - preferD) + Math.abs(angle - mid) * 0.15, accept);
+    if (best) return { at: best.at, outside: false };
+    const anchor = source41PointAtAngle(vertex[0], vertex[1], preferD, mid);
+    // 각 밖에 쓸 때는 이음선이 눈에 보일 만큼 떨어뜨린다(변 바로 건너편에 붙으면 이웃 각의 글자로 읽힌다).
+    const visibleLeader = (angle, distance) => {
+      if (!leaderFrom) return true;
+      const at = source41PointAtAngle(vertex[0], vertex[1], distance, angle);
+      const dx = at[0] - leaderFrom[0];
+      const dy = at[1] - leaderFrom[1];
+      const length = Math.hypot(dx, dy) || 1;
+      return length >= Math.min(size.w / 2 / (Math.abs(dx) / length || 1e-9), size.h / 2 / (Math.abs(dy) / length || 1e-9)) + 10;
+    };
+    best = search(mid - 110, mid + 110, minD, maxD + 14, at => Math.hypot(at[0] - anchor[0], at[1] - anchor[1]), visibleLeader);
+    return best ? { at: best.at, outside: true } : { at: anchor, outside: false };
+  };
+  const source41LeaderPath = (from, at, size) => {
+    const dx = at[0] - from[0];
+    const dy = at[1] - from[1];
+    const length = Math.hypot(dx, dy) || 1;
+    const reach = Math.min(size.w / 2 / (Math.abs(dx) / length || 1e-9), size.h / 2 / (Math.abs(dy) / length || 1e-9)) + 1.5;
+    if (length <= reach + 4) return "";
+    return `<path class="source41-label-leader" style="fill:none;stroke:#666666;stroke-width:.9px" d="M${from[0].toFixed(1)} ${from[1].toFixed(1)}L${(at[0] - dx / length * reach).toFixed(1)} ${(at[1] - dy / length * reach).toFixed(1)}"/>`;
+  };
+  // 두 점 방향 사이의 작은 각을 호와 글자로 표시한다. samples·boxes 에 그린 것을 더해 다음 글자가 피한다.
+  const source41CornerMark = ({ vertex, from, span, label, cssClass, radius = 15, font = 12, samples, boxes, bounds, maxD = 100, attributes = "", grow = false }) => {
+    const size = source41LabelSize(label, font);
+    const ownArc = source41ArcSamples(vertex, radius, from, span);
+    const preferD = radius + size.h / 2 + 5;
+    const spot = source41FindLabelSpot({ vertex, from, span, size, samples: samples.concat(ownArc), boxes, bounds, minD: 9, maxD, preferD });
+    const reachD = Math.hypot(spot.at[0] - vertex[0], spot.at[1] - vertex[1]);
+    // 좁은 각에서 글자가 호에서 멀면 호를 글자 바로 앞까지 넓히거나(grow) 이음선을 긋는다.
+    const drawn = grow && !spot.outside && reachD > radius + 20 ? Math.round(reachD - 14) : radius;
+    const leader = spot.outside || reachD > drawn + 34 ? source41LeaderPath(source41PointAtAngle(vertex[0], vertex[1], drawn, from + span / 2), spot.at, size) : "";
+    samples.push(...(drawn === radius ? ownArc : source41ArcSamples(vertex, drawn, from, span)));
+    boxes.push({ at: spot.at, size });
+    return `<g data-corner="${vertex[0].toFixed(1)},${vertex[1].toFixed(1)}" data-corner-from="${source41NormalizeAngle(from).toFixed(2)}" data-corner-span="${span.toFixed(2)}" data-corner-radius="${drawn}"><path class="source41-corner-arc" style="fill:none;stroke:#444444;stroke-width:1.2px" d="${source41ArcPathD(vertex, drawn, from, span)}"/>${leader}<text class="${cssClass}" ${attributes} x="${spot.at[0].toFixed(1)}" y="${spot.at[1].toFixed(1)}">${label}</text></g>`;
+  };
   const source41AngleWebSvg = ({ angles, arcs = [], rightPairs = [], linePairs = [], endpointLabels = [], ariaLabel = "한 점에서 만나는 직선과 각" }) => {
     const cx = 160;
     const cy = 108;
@@ -677,15 +762,41 @@
       const end = source41PointAtAngle(cx, cy, radius, angle);
       return `<line data-ray-index="${index}" data-ray-angle="${angle}" x1="${cx}" y1="${cy}" x2="${end[0].toFixed(1)}" y2="${end[1].toFixed(1)}"/>`;
     }).join("");
-    const arcPaths = arcs.map((arc, index) => {
+    const items = arcs.map((arc, index) => {
       const span = source41PositiveAngleSpan(arc.from, arc.to);
       const arcRadius = arc.radius || 25 + index * 7;
-      const start = source41PointAtAngle(cx, cy, arcRadius, arc.from);
-      const end = source41PointAtAngle(cx, cy, arcRadius, arc.from + span);
       const labelPoint = source41PointAtAngle(cx, cy, arc.labelRadius || arcRadius + (arc.labelOffset || 10), arc.from + span / 2);
-      const largeArc = span > 180 ? 1 : 0;
-      return `<g class="source41-angle-arc ${arc.target ? "is-target" : "is-given"}" data-arc-index="${index}" data-arc-from="${source41NormalizeAngle(arc.from)}" data-arc-span="${span}"><path d="M${start[0].toFixed(1)} ${start[1].toFixed(1)}A${arcRadius} ${arcRadius} 0 ${largeArc} 0 ${end[0].toFixed(1)} ${end[1].toFixed(1)}"/><text x="${(labelPoint[0] + (arc.labelDx || 0)).toFixed(1)}" y="${(labelPoint[1] + (arc.labelDy || 0)).toFixed(1)}">${arc.label}</text></g>`;
-    }).join("");
+      const at = [labelPoint[0] + (arc.labelDx || 0), labelPoint[1] + (arc.labelDy || 0)];
+      return { arc, index, span, arcRadius, at, size: source41LabelSize(arc.label, arc.target ? 13 : 11), leader: "" };
+    });
+    // 글자가 선·호·다른 글자에 닿는 것만 자리를 옮긴다.
+    const samples = normalizedAngles.flatMap(angle => source41SegmentSamples([cx, cy], source41PointAtAngle(cx, cy, radius, angle)))
+      .concat(items.flatMap(item => source41ArcSamples([cx, cy], item.arcRadius, item.arc.from, item.span)))
+      .concat(rightPairs.flatMap(([first, second]) => {
+        const firstPoint = source41PointAtAngle(cx, cy, 13, first);
+        const secondPoint = source41PointAtAngle(cx, cy, 13, second);
+        const corner = [firstPoint[0] + secondPoint[0] - cx, firstPoint[1] + secondPoint[1] - cy];
+        return source41SegmentSamples(firstPoint, corner).concat(source41SegmentSamples(corner, secondPoint));
+      }));
+    const boxes = endpointLabels.map(item => ({ at: source41PointAtAngle(cx, cy, radius + 16, item.angle), size: source41LabelSize(item.label, 10) }));
+    const moving = [];
+    items.forEach(item => {
+      if (source41LabelClearance(item.at, item.size, samples, boxes, [320, 216]) >= 1) boxes.push({ at: item.at, size: item.size });
+      else moving.push(item);
+    });
+    moving.sort((left, right) => left.span - right.span).forEach(item => {
+      const spot = source41FindLabelSpot({
+        vertex: [cx, cy], from: item.arc.from, span: item.span, size: item.size, samples, boxes, bounds: [320, 216],
+        minD: Math.max(11, item.arcRadius - 19), maxD: Math.min(101, item.arcRadius + 22), preferD: item.arcRadius + 10,
+        leaderFrom: source41PointAtAngle(cx, cy, item.arcRadius, item.arc.from + item.span / 2),
+        // 같은 방향에서 다른 호가 더 가까우면 어느 각의 글자인지 헷갈리므로 쓰지 않는다.
+        accept: (angle, distance) => items.every(other => other === item || source41NormalizeAngle(angle - other.arc.from) > other.span || Math.abs(distance - other.arcRadius) > Math.abs(distance - item.arcRadius))
+      });
+      item.at = spot.at;
+      if (spot.outside) item.leader = source41LeaderPath(source41PointAtAngle(cx, cy, item.arcRadius, item.arc.from + item.span / 2), spot.at, item.size);
+      boxes.push({ at: item.at, size: item.size });
+    });
+    const arcPaths = items.map(({ arc, index, span, arcRadius, at, leader }) => `<g class="source41-angle-arc ${arc.target ? "is-target" : "is-given"}" data-arc-index="${index}" data-arc-from="${source41NormalizeAngle(arc.from)}" data-arc-span="${span}"><path d="${source41ArcPathD([cx, cy], arcRadius, arc.from, span)}"/>${leader}<text x="${at[0].toFixed(1)}" y="${at[1].toFixed(1)}">${arc.label}</text></g>`).join("");
     const rightMarks = rightPairs.map(([first, second]) => {
       const firstPoint = source41PointAtAngle(cx, cy, 13, first);
       const secondPoint = source41PointAtAngle(cx, cy, 13, second);
@@ -699,47 +810,104 @@
     const lineData = linePairs.map(pair => pair.map(source41NormalizeAngle).join(",")).join(";");
     return `<svg class="geometry-diagram source41-angle-web" viewBox="0 0 320 216" data-ray-angles="${normalizedAngles.join(",")}" data-line-pairs="${lineData}" aria-label="${ariaLabel}"><g>${rays}${arcPaths}${rightMarks}${labels}</g><circle class="source41-angle-center" cx="${cx}" cy="${cy}" r="3"/></svg>`;
   };
+  // 심화 20쪽 예제 2-3: 직선 가다 위의 점 나, 수직인 반직선 라와 반직선 마·바(점과 이름은 원본대로).
+  const source41RightAngleChainSvg = ({ firstRay, secondRay }) => {
+    const vertex = [160, 156];
+    const at = (angle, distance) => source41PointAtAngle(vertex[0], vertex[1], distance, angle);
+    const rays = [[180, 112], [secondRay, 108], [firstRay, 118], [90, 114], [0, 112]];
+    const lines = rays.map(([angle, length], index) => { const end = at(angle, length); return `<line data-ray-index="${index}" data-ray-angle="${angle}" x1="${vertex[0]}" y1="${vertex[1]}" x2="${end[0].toFixed(1)}" y2="${end[1].toFixed(1)}"/>`; }).join("");
+    const samples = rays.flatMap(([angle, length]) => source41SegmentSamples(vertex, at(angle, length)))
+      .concat(source41SegmentSamples([vertex[0] - 13, vertex[1]], [vertex[0] - 13, vertex[1] - 13]), source41SegmentSamples([vertex[0] - 13, vertex[1] - 13], [vertex[0], vertex[1] - 13]));
+    const boxes = [];
+    const style = 'style="fill:#222222;font-size:13px;font-weight:600"';
+    // 마는 자기 반직선 끝 너머에 써서 다른 반직선을 사이에 두지 않는다.
+    const dots = [["라", 90, 98, at(90, 98), 180], ["마", firstRay, 90, at(firstRay, 118), firstRay], ["바", secondRay, 76, at(secondRay, 76), secondRay - 55]].map(([name, angle, distance, anchor, side]) => {
+      const dot = at(angle, distance);
+      const size = source41LabelSize(name, 13);
+      const spot = source41FindLabelSpot({ vertex: anchor, from: side - 25, span: 50, size, samples, boxes, bounds: [320, 216], minD: 8, maxD: 18, preferD: 10 });
+      boxes.push({ at: spot.at, size });
+      return `<circle class="source41-angle-center" data-point="${name}" cx="${dot[0].toFixed(1)}" cy="${dot[1].toFixed(1)}" r="2.6"/><text ${style} data-point-name="${name}" x="${spot.at[0].toFixed(1)}" y="${spot.at[1].toFixed(1)}">${name}</text>`;
+    }).join("");
+    const feet = [["가", vertex[0] - 108], ["나", vertex[0]], ["다", vertex[0] + 108]].map(([name, x]) => `<text ${style} data-point-name="${name}" x="${x}" y="${vertex[1] + 14}">${name}</text>`).join("");
+    const square = `<path class="source41-right-angle-mark" data-right-pair="90,180" d="M${vertex[0] - 13} ${vertex[1]}L${vertex[0] - 13} ${vertex[1] - 13}L${vertex[0]} ${vertex[1] - 13}"/>`;
+    return `<svg class="geometry-diagram source41-angle-web" viewBox="0 0 320 216" data-ray-angles="0,${secondRay},${firstRay},90,180" data-line-pairs="0,180" aria-label="직선 위의 한 점에서 나간 수직인 반직선과 두 반직선"><g>${lines}${square}</g><circle class="source41-angle-center" data-vertex="나" cx="${vertex[0]}" cy="${vertex[1]}" r="3"/>${dots}${feet}</svg>`;
+  };
   const source41RightTrianglePairSvg = (firstAcute, secondAcute) => {
+    // 원본(심화 20쪽 개념탐구 2)처럼 위 꼭짓점의 각 하나와 직각만 표시한다.
     const triangle = (offsetX, acute, label) => {
-      const complement = 90 - acute;
       const maximumWidth = 105;
-      const maximumHeight = 84;
+      const maximumHeight = 106;
       const rawWidth = maximumHeight * Math.tan(acute * Math.PI / 180);
       const scale = rawWidth > maximumWidth ? maximumWidth / rawWidth : 1;
       const height = maximumHeight * scale;
       const width = rawWidth * scale;
-      const top = [offsetX + 12, 24 + (maximumHeight - height)];
+      const top = [offsetX + 18, 22 + (maximumHeight - height)];
       const corner = [top[0], top[1] + height];
       const right = [top[0] + width, corner[1]];
-      return `<g data-triangle="${label}" data-angles="${acute},${complement},90"><polygon points="${top[0].toFixed(1)},${top[1].toFixed(1)} ${corner[0].toFixed(1)},${corner[1].toFixed(1)} ${right[0].toFixed(1)},${right[1].toFixed(1)}"/><path class="source41-right-angle-mark" d="M${corner[0]} ${corner[1] - 11}L${corner[0] + 11} ${corner[1] - 11}L${corner[0] + 11} ${corner[1]}"/><text x="${top[0] + 15}" y="${top[1] + 14}">${acute}°</text><text x="${right[0] - 18}" y="${right[1] - 11}">${complement}°</text></g>`;
+      const samples = source41SegmentSamples(top, corner).concat(source41SegmentSamples(corner, right), source41SegmentSamples(right, top));
+      const mark = source41CornerMark({ vertex: top, from: 270, span: acute, label: `${acute}°`, cssClass: "source41-triangle-angle", radius: 14, font: 12, samples, boxes: [], bounds: [320, 150], maxD: height - 8, grow: true });
+      return `<g data-triangle="${label}" data-angles="${acute},${90 - acute},90"><polygon points="${top[0].toFixed(1)},${top[1].toFixed(1)} ${corner[0].toFixed(1)},${corner[1].toFixed(1)} ${right[0].toFixed(1)},${right[1].toFixed(1)}"/><path class="source41-right-angle-mark" d="M${corner[0]} ${corner[1] - 11}L${corner[0] + 11} ${corner[1] - 11}L${corner[0] + 11} ${corner[1]}"/>${mark}</g>`;
     };
     return `<svg class="geometry-diagram source41-triangle-pair" viewBox="0 0 320 150" data-first-acute="${firstAcute}" data-second-acute="${secondAcute}" aria-label="각이 표시된 두 직각삼각형">${triangle(8, firstAcute, "가")}${triangle(168, secondAcute, "나")}</svg>`;
   };
-  const source41EquilateralFanSvg = (triangleCount, shift) => {
-    const cx = 160;
-    const cy = 28;
-    const radius = 92;
-    const total = 60 + (triangleCount - 1) * shift;
-    const firstAngle = 270 - total / 2;
-    const triangles = Array.from({ length: triangleCount }, (_, index) => {
-      const startAngle = firstAngle + index * shift;
-      const left = source41PointAtAngle(cx, cy, radius, startAngle);
-      const right = source41PointAtAngle(cx, cy, radius, startAngle + 60);
-      return `<polygon data-triangle-index="${index}" points="${cx},${cy} ${left[0].toFixed(1)},${left[1].toFixed(1)} ${right[0].toFixed(1)},${right[1].toFixed(1)}"/>`;
+  // 원본 심화 20쪽 예제 2-1: 정삼각형 색종이 3장을 같은 각도씩 겹쳐 이어 붙인다. 뒤에 깔린 변은 점선.
+  const source41OverlapSheetsSvg = overlap => {
+    const apex = [160, 20];
+    const radius = 122;
+    const total = 180 - overlap * 2;
+    const starts = [0, 1, 2].map(index => 270 - total / 2 + index * (60 - overlap));
+    const sheets = starts.map(start => [apex, source41PointAtAngle(apex[0], apex[1], radius, start), source41PointAtAngle(apex[0], apex[1], radius, start + 60)]);
+    // 선분 first→second 가운데 볼록한 삼각형 안에 들어가는 구간(0~1)
+    const covered = (first, second, triangle) => {
+      let low = 0;
+      let high = 1;
+      for (let index = 0; index < 3; index += 1) {
+        const a = triangle[index];
+        const b = triangle[(index + 1) % 3];
+        const c = triangle[(index + 2) % 3];
+        const side = point => (b[0] - a[0]) * (point[1] - a[1]) - (b[1] - a[1]) * (point[0] - a[0]);
+        const inner = Math.sign(side(c));
+        const from = side(first) * inner;
+        const to = side(second) * inner;
+        if (from <= 1e-7 && to <= 1e-7) return null;
+        if (from < 0) low = Math.max(low, from / (from - to));
+        else if (to < 0) high = Math.min(high, from / (from - to));
+      }
+      return high - low > 0.004 ? [low, high] : null;
+    };
+    const edges = sheets.flatMap((sheet, index) => [0, 1, 2].flatMap(edge => {
+      const first = sheet[edge];
+      const second = sheet[(edge + 1) % 3];
+      const hidden = sheets.slice(index + 1).map(above => covered(first, second, above)).filter(Boolean).sort((a, b) => a[0] - b[0])
+        .reduce((list, span) => { const last = list[list.length - 1]; if (last && span[0] <= last[1] + 1e-6) last[1] = Math.max(last[1], span[1]); else list.push(span.slice()); return list; }, []);
+      const cuts = [0].concat(hidden.flat(), [1]);
+      return cuts.slice(0, -1).map((from, part) => ({ from, to: cuts[part + 1], hidden: part % 2 === 1 })).filter(piece => piece.to - piece.from > 0.004).map(piece => {
+        const at = value => [first[0] + (second[0] - first[0]) * value, first[1] + (second[1] - first[1]) * value];
+        const a = at(piece.from);
+        const b = at(piece.to);
+        return `<line class="source41-sheet-edge"${piece.hidden ? ' data-hidden="1"' : ""} x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" style="stroke:#444444;stroke-width:1.5px${piece.hidden ? ";stroke-dasharray:4 3" : ""}"/>`;
+      });
+    })).join("");
+    const fills = sheets.map((sheet, index) => `<polygon data-triangle-index="${index}" points="${source41PointsText(sheet)}" style="fill:#e4e4e4;fill-opacity:.45;stroke:none"/>`).join("");
+    const arcRadius = 40;
+    const overlaps = [starts[1], starts[2]];
+    const samples = sheets.flatMap(([a, b, c]) => source41SegmentSamples(a, b).concat(source41SegmentSamples(b, c), source41SegmentSamples(c, a)))
+      .concat(overlaps.flatMap(from => source41ArcSamples(apex, arcRadius, from, overlap)));
+    const boxes = [];
+    // 원본처럼 각의 크기는 겹친 부분 바깥쪽에 쓰고 굽은 선으로 가리킨다.
+    const marks = overlaps.map((from, index) => {
+      const size = source41LabelSize(`${overlap}°`, 11);
+      const side = index === 0 ? { from: starts[0], span: 60 - overlap } : { from: starts[1] + 60, span: 60 - overlap };
+      const spot = source41FindLabelSpot({ vertex: apex, from: side.from, span: side.span, size, samples, boxes, bounds: [320, 150], minD: 34, maxD: 96, preferD: 52, accept: (angle, distance) => distance >= 44 && Math.abs(angle - (from + overlap / 2)) >= 17 });
+      boxes.push({ at: spot.at, size });
+      const middle = source41PointAtAngle(apex[0], apex[1], arcRadius, from + overlap / 2);
+      const end = [spot.at[0] + (index === 0 ? 1 : -1) * (size.w / 2 + 1.5), spot.at[1]];
+      const bend = [(middle[0] + end[0]) / 2, Math.max(middle[1], end[1]) + 9];
+      return `<g class="source41-fan-shift" data-overlap-from="${from.toFixed(2)}"><path d="${source41ArcPathD(apex, arcRadius, from, overlap)}"/><path class="source41-label-leader" style="fill:none;stroke:#444444;stroke-width:.9px" d="M${end[0].toFixed(1)} ${end[1].toFixed(1)}Q${bend[0].toFixed(1)} ${bend[1].toFixed(1)} ${middle[0].toFixed(1)} ${middle[1].toFixed(1)}"/><text x="${spot.at[0].toFixed(1)}" y="${spot.at[1].toFixed(1)}">${overlap}°</text></g>`;
     }).join("");
-    const shiftMarks = Array.from({ length: triangleCount - 1 }, (_, index) => {
-      const from = firstAngle + index * shift;
-      const to = from + shift;
-      const arcRadius = 21 + index * 8;
-      const start = source41PointAtAngle(cx, cy, arcRadius, from);
-      const end = source41PointAtAngle(cx, cy, arcRadius, to);
-      const label = source41PointAtAngle(cx, cy, arcRadius + 11, (from + to) / 2);
-      const marker = index === 0
-        ? `<text x="${label[0].toFixed(1)}" y="${label[1].toFixed(1)}">${shift}°</text>`
-        : `<circle class="source41-fan-equal-mark" cx="${label[0].toFixed(1)}" cy="${label[1].toFixed(1)}" r="2.2"/>`;
-      return `<g class="source41-fan-shift"><path d="M${start[0].toFixed(1)} ${start[1].toFixed(1)}A${arcRadius} ${arcRadius} 0 0 0 ${end[0].toFixed(1)} ${end[1].toFixed(1)}"/>${marker}</g>`;
-    }).join("");
-    return `<svg class="geometry-diagram source41-equilateral-fan" viewBox="0 0 320 150" data-triangle-count="${triangleCount}" data-shift="${shift}" data-total-angle="${total}" aria-label="한 꼭짓점에서 겹친 정삼각형 ${triangleCount}개">${triangles}${shiftMarks}<circle class="source41-angle-center" cx="${cx}" cy="${cy}" r="3"/></svg>`;
+    const name = (at, label) => `<text class="source41-point-label" x="${at[0].toFixed(1)}" y="${at[1].toFixed(1)}">${label}</text>`;
+    const names = name([sheets[0][1][0] - 11, sheets[0][1][1]], "ㄱ") + name([apex[0], apex[1] - 10], "ㄴ") + name([sheets[2][2][0] + 11, sheets[2][2][1]], "ㄷ");
+    return `<svg class="geometry-diagram source41-equilateral-fan" viewBox="0 0 320 150" data-triangle-count="3" data-overlap="${overlap}" data-total-angle="${total}" aria-label="한 꼭짓점에서 겹쳐 이어 붙인 정삼각형 색종이 3장">${fills}${edges}${marks}${names}</svg>`;
   };
   const source41LineIntersection = (originA, angleA, originB, angleB) => {
     const radiansA = angleA * Math.PI / 180;
@@ -773,30 +941,71 @@
     return points.map(point => [point[0] * scale + offsetX, point[1] * scale + offsetY]);
   };
   const source41PointsText = points => points.map(point => `${point[0].toFixed(1)},${point[1].toFixed(1)}`).join(" ");
+  const source41SelfCrossings = points => {
+    const count = points.length;
+    const side = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    const list = [];
+    for (let i = 0; i < count; i += 1) for (let j = i + 2; j < count; j += 1) {
+      if (i === 0 && j === count - 1) continue;
+      const [a, b, c, d] = [points[i], points[(i + 1) % count], points[j], points[(j + 1) % count]];
+      if (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) list.push(`${i}-${j}`);
+    }
+    return list;
+  };
   const source41RegularPolygonPoints = (cx, cy, radius, sideCount, rotation = -90) => Array.from({ length: sideCount }, (_, index) => source41PointAtAngle(cx, cy, radius, rotation - index * 360 / sideCount));
-  const source41PolygonMarkers = (points, center, polygonIndex) => points.map((point, index) => {
-    const marker = [point[0] * 0.82 + center[0] * 0.18, point[1] * 0.82 + center[1] * 0.18];
-    return `<circle class="source41-polygon-angle-mark" data-polygon-index="${polygonIndex}" data-angle-index="${index}" cx="${marker[0].toFixed(1)}" cy="${marker[1].toFixed(1)}" r="2.7"/>`;
-  }).join("");
-  const source41PolygonCollectionSvg = (sideCounts, compound = false) => {
-    const layouts = compound
-      ? [
-          { center: [180, 120], radius: 99, rotation: 90 },
-          { center: [142, 130], radius: 48, rotation: 88 },
-          { center: [219, 132], radius: 43, rotation: 92 }
-        ]
-      : [
-          { center: [102, 78], radius: 56, rotation: 103 },
-          { center: [245, 74], radius: 52, rotation: 82 },
-          { center: [102, 171], radius: 56, rotation: 96 },
-          { center: [248, 169], radius: 55, rotation: 85 }
-        ];
-    const polygons = sideCounts.map((sideCount, index) => {
-      const layout = layouts[index];
-      const points = source41RegularPolygonPoints(layout.center[0], layout.center[1], layout.radius, sideCount, layout.rotation);
-      return `<g class="source41-polygon-group group-${index + 1}" data-polygon-index="${index}" data-side-count="${sideCount}"><polygon points="${source41PointsText(points)}"/>${source41PolygonMarkers(points, layout.center, index)}</g>`;
+  // 원본 심화 22쪽 개념탐구 3: 네 선분이 가운데 사각형을 이루고, 그 바깥 네 곳에 다각형이 하나씩 생긴다.
+  const source41LinkedPolygonsSvg = sideCounts => {
+    const corners = [[502, 310], [641, 202], [744, 485], [485, 560]];
+    const sizes = [[62, 92], [80, 78], [92, 84], [82, 98]];
+    const unit = (from, to) => { const length = source41Distance(from, to); return [(to[0] - from[0]) / length, (to[1] - from[1]) / length]; };
+    const shapes = corners.map((corner, index) => {
+      const next = corners[(index + 1) % 4];
+      const previous = corners[(index + 3) % 4];
+      const along = unit(next, corner);
+      const across = unit(previous, corner);
+      const [alongLength, acrossLength] = sizes[index];
+      const first = [corner[0] + along[0] * alongLength, corner[1] + along[1] * alongLength];
+      const last = [corner[0] + across[0] * acrossLength, corner[1] + across[1] * acrossLength];
+      const chord = source41Distance(first, last);
+      let normal = [-(last[1] - first[1]) / chord, (last[0] - first[0]) / chord];
+      if (normal[0] * ((first[0] + last[0]) / 2 - corner[0]) + normal[1] * ((first[1] + last[1]) / 2 - corner[1]) < 0) normal = [-normal[0], -normal[1]];
+      const extra = sideCounts[index] - 3;
+      const middle = Array.from({ length: extra }, (_, step) => {
+        const t = (step + 1) / (extra + 1);
+        const rise = chord * 0.34 * 4 * t * (1 - t);
+        return [first[0] + (last[0] - first[0]) * t + normal[0] * rise, first[1] + (last[1] - first[1]) * t + normal[1] * rise];
+      });
+      return [corner, first, ...middle, last];
+    });
+    const fitted = source41FitPoints(shapes.flat(), 360, 320, 14);
+    let offset = 0;
+    const polygons = shapes.map(shape => { const points = fitted.slice(offset, offset + shape.length); offset += shape.length; return points; });
+    // 변: 각 도형의 first→…→last, 그리고 first 에서 다음 도형의 last 까지 곧은 선분(가운데 사각형의 변을 지난다).
+    const strokes = polygons.map((points, index) => {
+      const following = polygons[(index + 1) % 4];
+      return `M${points.slice(1).map(point => `${point[0].toFixed(1)} ${point[1].toFixed(1)}`).join("L")}M${points[1][0].toFixed(1)} ${points[1][1].toFixed(1)}L${following[following.length - 1][0].toFixed(1)} ${following[following.length - 1][1].toFixed(1)}`;
     }).join("");
-    return `<svg class="geometry-diagram source41-polygon-collection ${compound ? "is-compound" : "is-cluster"}" viewBox="0 0 360 240" data-side-counts="${sideCounts.join(",")}" aria-label="${sideCounts.map(count => `${count}각형`).join(", ")}의 표시된 안쪽 각">${polygons}</svg>`;
+    const groups = polygons.map((points, index) => {
+      const marks = points.slice(1).map((point, step) => {
+        const at = step + 1;
+        const corner = source41Corner(point, points[at - 1], points[(at + 1) % points.length]);
+        return `<path class="source41-corner-arc" data-angle-index="${at}" style="fill:none;stroke:#444444;stroke-width:1.1px" d="${source41ArcPathD(point, 9, corner.from, corner.span)}"/>`;
+      }).join("");
+      return `<g class="source41-polygon-group group-${index + 1}" data-polygon-index="${index}" data-side-count="${sideCounts[index]}" data-points="${source41PointsText(points)}">${marks}</g>`;
+    }).join("");
+    return `<svg class="geometry-diagram source41-polygon-collection is-linked" viewBox="0 0 360 320" style="aspect-ratio:360/320;width:min(380px,100%)" data-side-counts="${sideCounts.join(",")}" aria-label="선분으로 이어진 네 도형과 표시한 각"><path class="source41-linked-edges" style="fill:none;stroke:#444444;stroke-width:1.7px;stroke-linejoin:round;stroke-linecap:round" d="${strokes}"/>${groups}</svg>`;
+  };
+  // 원본 심화 22쪽 예제 3-4: 바깥 다각형의 한 변 자리를 비우고, 서로 겹친 안쪽 두 삼각형 모양의 선으로 이어 닫은 도형.
+  const source41InnerPathPolygonSvg = ({ outerCount, shifts }) => {
+    const step = 360 / outerCount;
+    const outer = Array.from({ length: outerCount }, (_, index) => source41PointAtAngle(0, 0, 100, 270 - step - index * step));
+    const inner = [[0, -33], [50, 19], [-79, 19], [-8.5, -15]].map((point, index) => [point[0] + (index === 0 ? 0 : shifts[index * 2]), point[1] + shifts[(index === 2 ? 1 : index) * 2 + 1]]);
+    const points = source41FitPoints(outer.concat(inner), 320, 276, 14);
+    const marks = points.map((point, index) => {
+      const corner = source41Corner(point, points[(index + points.length - 1) % points.length], points[(index + 1) % points.length]);
+      return `<path class="source41-corner-arc" data-angle-index="${index}" style="fill:none;stroke:#444444;stroke-width:1.1px" d="${source41ArcPathD(point, 12, corner.from, corner.span)}"/>`;
+    }).join("");
+    return `<svg class="geometry-diagram source41-polygon-collection is-inner-path" viewBox="0 0 320 276" style="aspect-ratio:320/276;width:min(340px,100%)" data-outer-count="${outerCount}" aria-label="바깥 다각형과 안쪽에서 겹친 선으로 이어 닫은 도형"><polygon points="${source41PointsText(points)}" style="fill:none;stroke:#444444;stroke-width:1.7px;stroke-linejoin:round"/>${marks}</svg>`;
   };
   const source41TriangleGeometry = (angleB, angleC) => {
     const pointB = [0, 0];
@@ -819,26 +1028,69 @@
     const distance = source41Distance(from, to) || 1;
     return [(to[0] - from[0]) / distance, (to[1] - from[1]) / distance];
   };
-  const source41BisectorMarks = (vertex, firstRay, middleRay, secondRay, markIndex) => {
+  const source41BisectorMarks = (vertex, firstRay, middleRay, secondRay, markIndex, shape = "dot", reach = 21) => {
     const first = source41Direction(vertex, firstRay);
     const middle = source41Direction(vertex, middleRay);
     const second = source41Direction(vertex, secondRay);
     const place = (left, right) => {
       const direction = [left[0] + right[0], left[1] + right[1]];
       const length = Math.hypot(direction[0], direction[1]) || 1;
-      return [vertex[0] + direction[0] / length * 21, vertex[1] + direction[1] / length * 21];
+      return [vertex[0] + direction[0] / length * reach, vertex[1] + direction[1] / length * reach];
     };
-    const firstPoint = place(first, middle);
-    const secondPoint = place(middle, second);
-    return `<circle class="source41-equal-angle-mark mark-${markIndex}" data-bisected-vertex="${markIndex}" cx="${firstPoint[0].toFixed(1)}" cy="${firstPoint[1].toFixed(1)}" r="2.3"/><circle class="source41-equal-angle-mark mark-${markIndex}" data-bisected-vertex="${markIndex}" cx="${secondPoint[0].toFixed(1)}" cy="${secondPoint[1].toFixed(1)}" r="2.3"/>`;
+    const common = `class="source41-equal-angle-mark mark-${markIndex}" data-bisected-vertex="${markIndex}"`;
+    const open = 'style="fill:none!important;stroke:#222222!important;stroke-width:1.1px!important"';
+    const draw = ([x, y]) => {
+      const n = value => value.toFixed(1);
+      if (shape === "ring") return `<circle ${common} ${open} cx="${n(x)}" cy="${n(y)}" r="2.7"/>`;
+      if (shape === "triangle") return `<path ${common} ${open} d="M${n(x)} ${n(y - 3.4)}L${n(x + 3.2)} ${n(y + 2.4)}L${n(x - 3.2)} ${n(y + 2.4)}Z"/>`;
+      if (shape === "cross") return `<path ${common} ${open} d="M${n(x - 2.5)} ${n(y - 2.5)}L${n(x + 2.5)} ${n(y + 2.5)}M${n(x + 2.5)} ${n(y - 2.5)}L${n(x - 2.5)} ${n(y + 2.5)}"/>`;
+      return `<circle ${common} cx="${n(x)}" cy="${n(y)}" r="2.3"/>`;
+    };
+    return draw(place(first, middle)) + draw(place(middle, second));
+  };
+  // 두 점을 향한 두 변 사이의 작은 각 {from, span}
+  const source41Corner = (vertex, firstPoint, secondPoint) => {
+    const first = Math.atan2(vertex[1] - firstPoint[1], firstPoint[0] - vertex[0]) * 180 / Math.PI;
+    const second = Math.atan2(vertex[1] - secondPoint[1], secondPoint[0] - vertex[0]) * 180 / Math.PI;
+    const span = source41NormalizeAngle(second - first);
+    return span <= 180 ? { from: first, span } : { from: second, span: 360 - span };
+  };
+  // 반으로 나눈 각 표시 자리(점 표시)를 글자가 피할 대상에 더한다.
+  const source41MarkSamples = (vertex, firstRay, middleRay, secondRay, reach) => [[firstRay, middleRay], [middleRay, secondRay]].flatMap(([a, b]) => {
+    const first = source41Direction(vertex, a);
+    const second = source41Direction(vertex, b);
+    const length = Math.hypot(first[0] + second[0], first[1] + second[1]) || 1;
+    const point = [vertex[0] + (first[0] + second[0]) / length * reach, vertex[1] + (first[1] + second[1]) / length * reach];
+    return [-3, 0, 3].flatMap(dx => [-3, 0, 3].map(dy => [point[0] + dx, point[1] + dy]));
+  });
+  // 꼭짓점 이름: 도형 가운데에서 먼 쪽부터 빈자리를 찾는다.
+  const source41VertexName = (vertex, away, label, samples, boxes, bounds) => {
+    const size = source41LabelSize(label, 12);
+    const base = Math.atan2(away[1] - vertex[1], vertex[0] - away[0]) * 180 / Math.PI;
+    const spot = source41FindLabelSpot({ vertex, from: base - 60, span: 120, size, samples, boxes, bounds, minD: 8, maxD: 22, preferD: 11 });
+    boxes.push({ at: spot.at, size });
+    return `<text class="source41-point-label" x="${spot.at[0].toFixed(1)}" y="${spot.at[1].toFixed(1)}">${label}</text>`;
   };
   const source41TriangleBisectorsSvg = ({ angleA, angleB, angleC, threeBisectors = false }) => {
     const raw = source41TriangleGeometry(angleB, angleC);
     const rawCenter = source41Incenter(raw);
     const [pointA, pointB, pointC, center] = source41FitPoints([raw.pointA, raw.pointB, raw.pointC, rawCenter], 360, 240, 32);
-    const bisectors = `<line data-bisector="B" x1="${pointB[0].toFixed(1)}" y1="${pointB[1].toFixed(1)}" x2="${center[0].toFixed(1)}" y2="${center[1].toFixed(1)}"/><line data-bisector="C" x1="${pointC[0].toFixed(1)}" y1="${pointC[1].toFixed(1)}" x2="${center[0].toFixed(1)}" y2="${center[1].toFixed(1)}"/>${threeBisectors ? `<line data-bisector="A" x1="${pointA[0].toFixed(1)}" y1="${pointA[1].toFixed(1)}" x2="${center[0].toFixed(1)}" y2="${center[1].toFixed(1)}"/>` : ""}`;
-    const marks = `${source41BisectorMarks(pointB, pointA, center, pointC, "B")}${source41BisectorMarks(pointC, pointB, center, pointA, "C")}${threeBisectors ? source41BisectorMarks(pointA, pointC, center, pointB, "A") : ""}`;
-    return `<svg class="geometry-diagram source41-triangle-bisectors" viewBox="0 0 360 240" data-angle-a="${angleA}" data-angle-b="${angleB}" data-angle-c="${angleC}" data-bisector-count="${threeBisectors ? 3 : 2}" aria-label="삼각형의 ${threeBisectors ? "세" : "두"} 각을 반으로 나눈 선"><polygon points="${source41PointsText([pointA, pointB, pointC])}"/>${bisectors}${marks}<circle class="source41-angle-center" cx="${center[0].toFixed(1)}" cy="${center[1].toFixed(1)}" r="3"/><text class="source41-given-label" x="${pointA[0].toFixed(1)}" y="${(pointA[1] + 22).toFixed(1)}">${angleA}°</text><text class="source41-target-label" x="${center[0].toFixed(1)}" y="${(center[1] + 22).toFixed(1)}">㉠</text><text class="source41-point-label" x="${pointB[0].toFixed(1)}" y="${(pointB[1] + 15).toFixed(1)}">B</text><text class="source41-point-label" x="${pointC[0].toFixed(1)}" y="${(pointC[1] + 15).toFixed(1)}">C</text></svg>`;
+    const line = (name, point) => `<line data-bisector="${name}" x1="${point[0].toFixed(1)}" y1="${point[1].toFixed(1)}" x2="${center[0].toFixed(1)}" y2="${center[1].toFixed(1)}"/>`;
+    const bisectors = `${line("B", pointB)}${line("C", pointC)}${threeBisectors ? line("A", pointA) : ""}`;
+    // 원본(심화 22·23쪽)처럼 같은 각끼리만 같은 기호를 쓴다.
+    const marks = `${source41BisectorMarks(pointB, pointA, center, pointC, "B", "ring", 30)}${source41BisectorMarks(pointC, pointB, center, pointA, "C", "triangle", 30)}${threeBisectors ? source41BisectorMarks(pointA, pointC, center, pointB, "A", "cross", 30) : ""}`;
+    const samples = [[pointA, pointB], [pointB, pointC], [pointC, pointA], [pointB, center], [pointC, center]].concat(threeBisectors ? [[pointA, center]] : []).flatMap(([a, b]) => source41SegmentSamples(a, b))
+      .concat(source41MarkSamples(pointB, pointA, center, pointC, 30), source41MarkSamples(pointC, pointB, center, pointA, 30), threeBisectors ? source41MarkSamples(pointA, pointC, center, pointB, 30) : []);
+    const boxes = [];
+    const bounds = [360, 240];
+    // 세 각을 모두 나눈 원본(Mission 1)은 그림에 수를 쓰지 않는다.
+    const given = threeBisectors ? "" : source41CornerMark({ vertex: pointA, ...source41Corner(pointA, pointB, pointC), label: `${angleA}°`, cssClass: "source41-given-label", radius: 15, samples, boxes, bounds });
+    const target = threeBisectors ? "" : source41CornerMark({ vertex: center, ...source41Corner(center, pointB, pointC), label: "㉠", cssClass: "source41-target-label", radius: 13, font: 14, samples, boxes, bounds, maxD: 60 });
+    const middle = [(pointA[0] + pointB[0] + pointC[0]) / 3, (pointA[1] + pointB[1] + pointC[1]) / 3];
+    const pointNames = threeBisectors ? ["ㄱ", "ㄴ", "ㄷ", "ㅇ"] : ["A", "B", "C", "O"];
+    const centerName = source41VertexName(center, [center[0], center[1] + (threeBisectors ? -40 : 40)], pointNames[3], samples.concat([center]), boxes, bounds);
+    const names = [pointA, pointB, pointC].map((point, index) => source41VertexName(point, middle, pointNames[index], samples, boxes, bounds)).join("");
+    return `<svg class="geometry-diagram source41-triangle-bisectors" viewBox="0 0 360 240" data-angle-a="${angleA}" data-angle-b="${angleB}" data-angle-c="${angleC}" data-bisector-count="${threeBisectors ? 3 : 2}" aria-label="삼각형의 ${threeBisectors ? "세" : "두"} 각을 반으로 나눈 선"><polygon points="${source41PointsText([pointA, pointB, pointC])}"/>${bisectors}${marks}<circle class="source41-angle-center" cx="${center[0].toFixed(1)}" cy="${center[1].toFixed(1)}" r="3"/>${given}${target}${names}${centerName}</svg>`;
   };
   const source41AltitudeBisectorSvg = ({ angleA, angleB, angleC }) => {
     const raw = source41TriangleGeometry(angleB, angleC);
@@ -848,21 +1100,109 @@
     if (!rawCenter || !rawSidePoint) throw new Error("이등분선과 높이의 교점을 만들지 못했습니다.");
     const [pointA, pointB, pointC, foot, center, sidePoint] = source41FitPoints([raw.pointA, raw.pointB, raw.pointC, rawFoot, rawCenter, rawSidePoint], 360, 240, 30);
     const square = `<path class="source41-right-angle-mark" d="M${(foot[0] - 11).toFixed(1)} ${foot[1].toFixed(1)}L${(foot[0] - 11).toFixed(1)} ${(foot[1] - 11).toFixed(1)}L${foot[0].toFixed(1)} ${(foot[1] - 11).toFixed(1)}"/>`;
-    const marks = source41BisectorMarks(pointB, pointA, center, pointC, "B");
-    return `<svg class="geometry-diagram source41-altitude-bisector" viewBox="0 0 360 240" data-angle-a="${angleA}" data-angle-b="${angleB}" data-angle-c="${angleC}" aria-label="이등분선과 높이가 만나는 삼각형"><polygon points="${source41PointsText([pointA, pointB, pointC])}"/><line data-altitude="1" x1="${pointA[0].toFixed(1)}" y1="${pointA[1].toFixed(1)}" x2="${foot[0].toFixed(1)}" y2="${foot[1].toFixed(1)}"/><line data-bisector="B" x1="${pointB[0].toFixed(1)}" y1="${pointB[1].toFixed(1)}" x2="${sidePoint[0].toFixed(1)}" y2="${sidePoint[1].toFixed(1)}"/>${square}${marks}<circle class="source41-angle-center" cx="${center[0].toFixed(1)}" cy="${center[1].toFixed(1)}" r="3"/><text class="source41-given-label" x="${(pointA[0] - 13).toFixed(1)}" y="${(pointA[1] + 20).toFixed(1)}">${angleA}°</text><text class="source41-given-label" x="${(pointB[0] + 27).toFixed(1)}" y="${(pointB[1] - 5).toFixed(1)}">${angleB}°</text><text class="source41-target-label" x="${(pointA[0] + 24).toFixed(1)}" y="${(pointA[1] + 35).toFixed(1)}">㉠</text><text class="source41-target-label" x="${(center[0] - 20).toFixed(1)}" y="${(center[1] + 9).toFixed(1)}">㉡</text></svg>`;
+    const marks = source41BisectorMarks(pointB, pointA, center, pointC, "B", "ring", 30);
+    const samples = [[pointA, pointB], [pointB, pointC], [pointC, pointA], [pointA, foot], [pointB, sidePoint], [[foot[0] - 11, foot[1]], [foot[0] - 11, foot[1] - 11]], [[foot[0] - 11, foot[1] - 11], [foot[0], foot[1] - 11]]].flatMap(([a, b]) => source41SegmentSamples(a, b))
+      .concat(source41MarkSamples(pointB, pointA, center, pointC, 30));
+    const boxes = [];
+    const bounds = [360, 240];
+    // 원본(심화 22쪽 예제 3-2)처럼 주어진 각의 크기는 글에만 쓰고, 구하는 두 각은 호와 함께 표시한다.
+    const second = source41CornerMark({ vertex: center, ...source41Corner(center, pointB, foot), label: "㉡", cssClass: "source41-target-label", radius: 12, font: 14, samples, boxes, bounds, maxD: 70 });
+    const first = source41CornerMark({ vertex: pointA, ...source41Corner(pointA, foot, pointC), label: "㉠", cssClass: "source41-target-label", radius: 24, font: 14, samples, boxes, bounds, maxD: Math.max(40, Math.min(source41Distance(pointA, center), source41Distance(pointA, sidePoint)) * 0.84), grow: true });
+    const middle = [(pointA[0] + pointB[0] + pointC[0]) / 3, (pointA[1] + pointB[1] + pointC[1]) / 3];
+    const names = [["A", pointA], ["B", pointB], ["C", pointC]].map(([name, point]) => source41VertexName(point, middle, name, samples, boxes, bounds)).join("");
+    return `<svg class="geometry-diagram source41-altitude-bisector" viewBox="0 0 360 240" data-angle-a="${angleA}" data-angle-b="${angleB}" data-angle-c="${angleC}" aria-label="이등분선과 높이가 만나는 삼각형"><polygon points="${source41PointsText([pointA, pointB, pointC])}"/><line data-altitude="1" x1="${pointA[0].toFixed(1)}" y1="${pointA[1].toFixed(1)}" x2="${foot[0].toFixed(1)}" y2="${foot[1].toFixed(1)}"/><line data-bisector="B" x1="${pointB[0].toFixed(1)}" y1="${pointB[1].toFixed(1)}" x2="${sidePoint[0].toFixed(1)}" y2="${sidePoint[1].toFixed(1)}"/>${square}${marks}<circle class="source41-angle-center" cx="${center[0].toFixed(1)}" cy="${center[1].toFixed(1)}" r="3"/>${first}${second}${names}</svg>`;
   };
-  const source41ConcaveOctagonSvg = (givens, targetLabels = ["㉠", "㉡"], singleTarget = false) => {
-    const points = [[40, 172], [34, 78], [105, 25], [250, 32], [320, 92], [294, 205], [207, 112], [126, 108]];
-    const knownIndices = [0, 1, 2, 3, 4, 5];
-    const knownLabels = knownIndices.map((pointIndex, index) => {
-      const point = points[pointIndex];
-      const center = [178, 115];
-      const direction = source41Direction(center, point);
-      return `<text class="source41-given-label" data-known-index="${index}" x="${(point[0] + direction[0] * 17).toFixed(1)}" y="${(point[1] + direction[1] * 17).toFixed(1)}">${givens[index]}°</text>`;
+  // 원본 심화 22쪽 예제 3-3: 바깥 여섯 꼭짓점 뒤에 점 ㄱ, ㄴ을 지나며 두 선분이 서로 엇갈린다. 실제 각도로 그린다.
+  const source41CrossedOctagonPoints = (givens, alpha, scales = [1, 1, 1]) => {
+    const [first, second, third, fourth, fifth, sixth] = givens;
+    const beta = 720 - givens.reduce((sum, value) => sum + value, 0) - alpha;
+    const vector = (angle, length) => [length * Math.cos(angle * Math.PI / 180), length * Math.sin(angle * Math.PI / 180)];
+    const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+    const left = [0, 0];
+    const right = [111, 0];
+    const v6 = add(left, vector(-alpha, 243));
+    const v1 = add(right, vector(180 + beta, 196));
+    const h6 = 180 - alpha - sixth;
+    const h5 = h6 + 180 - fifth;
+    const h4 = h5 + 180 - fourth;
+    const h3 = h4 + 180 - third;
+    const h2 = h3 + 180 - second;
+    if (Math.abs(((h2 + 180 - first - beta) % 360 + 540) % 360 - 180) > 1e-6) return null;
+    const v5 = add(v6, vector(h6, 156 * scales[0]));
+    const v4 = add(v5, vector(h5, 169 * scales[1]));
+    const v3 = add(v4, vector(h4, 184 * scales[2]));
+    const a = vector(h3, 1);
+    const b = vector(h2, 1);
+    const rest = [v1[0] - v3[0], v1[1] - v3[1]];
+    const determinant = a[0] * b[1] - a[1] * b[0];
+    const length3 = (rest[0] * b[1] - rest[1] * b[0]) / determinant;
+    const length2 = (a[0] * rest[1] - a[1] * rest[0]) / determinant;
+    if (!(length3 > 110 && length3 < 310 && length2 > 110 && length2 < 310)) return null;
+    const v2 = add(v3, vector(h3, length3));
+    const points = [v1, v2, v3, v4, v5, v6, left, right].map(point => [point[0], -point[1]]);
+    const crossings = source41SelfCrossings(points);
+    if (crossings.length !== 1 || crossings[0] !== "5-7") return null;
+    // 점 ㄱ, ㄴ과 교차점이 바깥 꼭짓점과 너무 붙지 않게 한다.
+    const gap = Math.min(...[6, 7].flatMap(i => [0, 1, 2, 3, 4, 5].map(j => source41Distance(points[i], points[j]))));
+    return gap > 70 ? { points, beta } : null;
+  };
+  const source41CrossedOctagonSvg = (givens, rawPoints) => {
+    const points = source41FitPoints(rawPoints, 360, 300, 26);
+    const samples = points.flatMap((point, index) => source41SegmentSamples(point, points[(index + 1) % points.length]));
+    const boxes = [];
+    const bounds = [360, 300];
+    const corner = index => source41Corner(points[index], points[(index + 7) % 8], points[(index + 1) % 8]);
+    const targets = [6, 7].map(index => {
+      const { from, span } = corner(index);
+      samples.push(...source41ArcSamples(points[index], 17, from, span));
+      return `<path class="source41-corner-arc" data-target-index="${index - 6}" style="fill:none;stroke:#444444;stroke-width:1.2px" d="${source41ArcPathD(points[index], 17, from, span)}"/>`;
     }).join("");
-    const firstTarget = `<text class="source41-target-label" x="${(points[6][0] - 16).toFixed(1)}" y="${(points[6][1] + 5).toFixed(1)}">${targetLabels[0]}</text>`;
-    const secondTarget = singleTarget ? `<text class="source41-given-label" x="${(points[7][0] + 18).toFixed(1)}" y="${(points[7][1] + 5).toFixed(1)}">${givens[6]}°</text>` : `<text class="source41-target-label" x="${(points[7][0] + 18).toFixed(1)}" y="${(points[7][1] + 5).toFixed(1)}">${targetLabels[1]}</text>`;
-    return `<svg class="geometry-diagram source41-concave-octagon" viewBox="0 0 360 240" data-known-angles="${givens.join(",")}" data-target-count="${singleTarget ? 1 : 2}" aria-label="안으로 들어간 꼭짓점이 있는 팔각형"><polygon points="${source41PointsText(points)}"/>${knownLabels}${firstTarget}${secondTarget}</svg>`;
+    const known = [0, 1, 2, 3, 4, 5].map(index => source41CornerMark({ vertex: points[index], ...corner(index), label: `${givens[index]}°`, cssClass: "source41-given-label", radius: 14, font: 12, samples, boxes, bounds, maxD: 66, attributes: `data-known-index="${index}"` })).join("");
+    const names = source41VertexName(points[6], [points[7][0], points[6][1] + 28], "ㄱ", samples, boxes, bounds)
+      + source41VertexName(points[7], [points[6][0], points[7][1] + 28], "ㄴ", samples, boxes, bounds);
+    return `<svg class="geometry-diagram source41-concave-octagon" viewBox="0 0 360 300" style="aspect-ratio:360/300;width:min(390px,100%)" data-known-angles="${givens.join(",")}" data-target-count="2" aria-label="두 선분이 엇갈리는 도형"><polygon points="${source41PointsText(points)}" style="fill:none;stroke:#444444;stroke-width:1.7px;stroke-linejoin:round"/>${targets}${known}${names}</svg>`;
+  };
+  // 원본 심화 23쪽 Mission 3: 두 반직선 사이를 꺾인 선으로 이은 도형. 각 ㉠, 직각, 네 각을 실제 각도로 그린다.
+  const source41ZigzagRayPoints = ({ exterior, second, third, fourth }) => {
+    const apexAngle = 90 + exterior + third - second - fourth;
+    const move = (point, angle, length) => [point[0] + length * Math.cos(angle * Math.PI / 180), point[1] + length * Math.sin(angle * Math.PI / 180)];
+    const apex = [0, 0];
+    const p1 = [185, 0];
+    const h12 = exterior;
+    const p2 = move(p1, h12, 69);
+    const h23 = h12 + 180 - second;
+    const p3 = move(p2, h23, 57);
+    const h34 = h23 + 180 + third;
+    const p4 = move(p3, h34, 46);
+    const ray = [Math.cos(apexAngle * Math.PI / 180), Math.sin(apexAngle * Math.PI / 180)];
+    const along = p4[0] * ray[0] + p4[1] * ray[1];
+    const away = ray[1] * p4[0] - ray[0] * p4[1];
+    const p5 = [ray[0] * along, ray[1] * along];
+    if (!(away > 30 && away < 105 && along > 150 && p2[1] > 20 && p3[1] > p2[1] && p4[1] > p3[1] && p5[1] > p4[1])) return null;
+    const points = [apex, p1, p2, p3, p4, p5].map(point => [point[0], -point[1]]);
+    return source41SelfCrossings(points).length ? null : { points, apexAngle, along, ray };
+  };
+  const source41ZigzagRaySvg = (selected, geometry) => {
+    const rayEnd = [geometry.ray[0] * (geometry.along + 70), -geometry.ray[1] * (geometry.along + 70)];
+    const baseEnd = [Math.max(...geometry.points.map(point => point[0])) + 80, 0];
+    const fitted = source41FitPoints(geometry.points.concat([rayEnd, baseEnd]), 360, 240, 16);
+    const [apex, p1, p2, p3, p4, p5, upper, base] = fitted;
+    const segments = [[apex, upper], [apex, base], [p1, p2], [p2, p3], [p3, p4], [p4, p5]];
+    const unit = (from, to) => { const length = source41Distance(from, to); return [(to[0] - from[0]) / length, (to[1] - from[1]) / length]; };
+    const toApex = unit(p5, apex);
+    const toZig = unit(p5, p4);
+    const square = [[p5[0] + toApex[0] * 9, p5[1] + toApex[1] * 9], [p5[0] + (toApex[0] + toZig[0]) * 9, p5[1] + (toApex[1] + toZig[1]) * 9], [p5[0] + toZig[0] * 9, p5[1] + toZig[1] * 9]];
+    const samples = segments.concat([[square[0], square[1]], [square[1], square[2]]]).flatMap(([a, b]) => source41SegmentSamples(a, b));
+    const boxes = [];
+    const bounds = [360, 240];
+    const mark = (vertex, a, b, label, cssClass, radius, attributes) => source41CornerMark({ vertex, ...source41Corner(vertex, a, b), label, cssClass, radius, font: cssClass === "source41-target-label" ? 14 : 12, samples, boxes, bounds, maxD: 62, attributes });
+    const labels = mark(apex, base, upper, "㉠", "source41-target-label", 20, 'data-apex="1"')
+      + mark(p1, base, p2, `${selected.exterior}°`, "source41-given-label", 11, 'data-given="exterior"')
+      + mark(p2, p1, p3, `${selected.second}°`, "source41-given-label", 11, 'data-given="second"')
+      + mark(p3, p2, p4, `${selected.third}°`, "source41-given-label", 11, 'data-given="third"')
+      + mark(p4, p3, p5, `${selected.fourth}°`, "source41-given-label", 11, 'data-given="fourth"');
+    const lines = segments.map(([a, b]) => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" style="stroke:#444444;stroke-width:1.7px;stroke-linecap:round"/>`).join("");
+    return `<svg class="geometry-diagram source41-exterior-polygon is-zigzag" viewBox="0 0 360 240" data-zigzag-points="${source41PointsText([apex, p1, p2, p3, p4, p5])}" aria-label="두 반직선 사이를 꺾인 선으로 이은 도형">${lines}<path class="source41-right-angle-mark" style="fill:none;stroke:#444444;stroke-width:1.2px" d="M${square.map(point => `${point[0].toFixed(1)} ${point[1].toFixed(1)}`).join("L")}"/>${labels}</svg>`;
   };
   const source41TrisectedTriangleSvg = ({ leftPart, rightPart, lowerAngle }) => {
     const rawLeft = [0, 0];
@@ -914,7 +1254,39 @@
     }).join("");
     return `<svg class="geometry-diagram source41-exterior-polygon" viewBox="0 0 360 240" data-exterior-angles="${exteriorAngles.join(",")}" aria-label="다섯 바깥각이 표시된 오각형"><polygon points="${source41PointsText(points)}"/>${extensions}${labels}</svg>`;
   };
-  const source41FiveTargetSvg = ({ apex, leftGiven, bottomGiven, rightGiven }) => `<svg class="geometry-diagram source41-five-target" viewBox="0 0 360 240" data-givens="${apex},${leftGiven},${bottomGiven},${rightGiven}" aria-label="세 직선과 삼각형 안팎의 다섯 표시각"><polygon points="180,42 70,188 292,188"/><line class="source41-extension-line" x1="92" y1="42" x2="270" y2="42"/><line class="source41-extension-line" x1="24" y1="148" x2="124" y2="220"/><line class="source41-extension-line" x1="238" y1="220" x2="338" y2="148"/><line x1="70" y1="188" x2="292" y2="188"/><line x1="211" y1="188" x2="292" y2="151"/><text class="source41-given-label" x="180" y="68">${apex}°</text><text class="source41-given-label" x="46" y="154">${leftGiven}°</text><text class="source41-given-label" x="77" y="216">${bottomGiven}°</text><text class="source41-given-label" x="316" y="158">${rightGiven}°</text><text class="source41-target-label" data-target-index="1" x="143" y="35">㉠</text><text class="source41-target-label" data-target-index="2" x="219" y="35">㉡</text><text class="source41-target-label" data-target-index="3" x="91" y="177">㉢</text><text class="source41-target-label" data-target-index="4" x="267" y="179">㉣</text><text class="source41-target-label" data-target-index="5" x="278" y="207">㉤</text></svg>`;
+  // 심화 23쪽 Mission 4: 세 꼭짓점을 지나는 직선과 ㉠~㉤. 모든 각을 실제 크기로 그린다(㉡ = 180-왼쪽-아래, ㉣ = 180-꼭대기-㉡, ㉢ = 180-오른쪽-㉣).
+  const source41FiveTargetSvg = ({ apex, leftGiven, bottomGiven, rightGiven }) => {
+    const atB = 180 - leftGiven - bottomGiven;
+    const atC = 180 - apex - atB;
+    const below = 180 - rightGiven - atC;
+    if (!(atB > 0 && atC > 0 && below > 0)) throw new Error("다섯 각 그림의 각이 0보다 크지 않습니다.");
+    const raw = source41TriangleGeometry(atB, atC);
+    const [pointA, pointB, pointC] = source41FitPoints([raw.pointA, raw.pointB, raw.pointC], 360, 222, 46);
+    const base = pointC[0] - pointB[0];
+    const tilt = 4;
+    const out = (point, angle, length) => source41PointAtAngle(point[0], point[1], length, angle);
+    const lower = Math.min(66, base * 0.44);
+    const lines = [
+      [out(pointA, 180 - tilt, 72), out(pointA, -tilt, 72)],
+      [out(pointB, 180 - bottomGiven, 56), out(pointB, -bottomGiven, lower)],
+      [out(pointC, below, 56), out(pointC, 180 + below, lower)]
+    ];
+    const lineText = lines.map(([a, b], index) => `<line data-five-line="${index}" x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`).join("");
+    const samples = [[pointA, pointB], [pointB, pointC], [pointC, pointA], ...lines].flatMap(([a, b]) => source41SegmentSamples(a, b));
+    const corners = [
+      [pointA, 180 - tilt, atB + tilt, "㉠", 1, 15], [pointA, 180 + atB, apex, `${apex}°`, 0, 20], [pointA, 360 - atC, atC - tilt, "㉤", 5, 15],
+      [pointB, atB, leftGiven, `${leftGiven}°`, 0, 14], [pointB, 0, atB, "㉡", 2, 19], [pointB, -bottomGiven, bottomGiven, `${bottomGiven}°`, 0, 26],
+      [pointC, below, rightGiven, `${rightGiven}°`, 0, 14], [pointC, 180 - atC, atC, "㉣", 4, 19], [pointC, 180, below, "㉢", 3, 26]
+    ];
+    // 호를 먼저 모두 피할 대상에 넣어 글자가 다른 호를 덮지 않게 한다.
+    corners.forEach(([vertex, from, span, , , radius]) => samples.push(...source41ArcSamples(vertex, radius, from, span)));
+    const boxes = [];
+    const marks = corners.map((corner, order) => ({ corner, order })).sort((left, right) => left.corner[2] - right.corner[2]).map(({ corner: [vertex, from, span, label, target, radius], order }) => ({
+      order,
+      svg: source41CornerMark({ vertex, from, span, label, cssClass: target ? "source41-target-label" : "source41-given-label", attributes: target ? `data-target-index="${target}"` : "", radius, font: target ? 14 : 12, samples, boxes, bounds: [360, 240], maxD: 62 })
+    })).sort((left, right) => left.order - right.order).map(item => item.svg).join("");
+    return `<svg class="geometry-diagram source41-five-target" viewBox="0 0 360 240" data-givens="${apex},${leftGiven},${bottomGiven},${rightGiven}" aria-label="세 꼭짓점을 지나는 직선과 삼각형 안팎의 각"><polygon points="${source41PointsText([pointA, pointB, pointC])}"/>${lineText}${marks}</svg>`;
+  };
   // 4-1 심화 p.23 Mission 5·6 그림을 책 구조대로 실제 각도에 맞춰 그린다(그림만으로 각의 위치를 알 수 있게 호와 함께 표시).
   const source41ScreenAngle = (vertex, point) => source41AngleFiveNormalize(Math.atan2(vertex[1] - point[1], point[0] - vertex[0]) * 180 / Math.PI);
   const source41VertexAngleSpec = (vertex, firstPoint, secondPoint, arcRadius = 15) => {
@@ -8041,21 +8413,21 @@
         const answer = selected.possibleAngles.map(value => `${value}°`).join(", ");
         const payload = { variant, level, ...selected, answerCount: selected.possibleAngles.length, complexity: selected.possibleAngles.length * 100 + selected.firstAcute + selected.secondAcute };
         const evidence = source41Evidence("paired-right-triangle-angle-list", payload, answer);
-        const prompt = `두 직각삼각형 모형을 한 꼭짓점에서 포개거나 변끼리 맞댑니다. 두 모형의 변으로 만들 수 있는 180° 이하의 서로 다른 각도를 모두 구하세요.${source41RightTrianglePairSvg(selected.firstAcute, selected.secondAcute)}${evidence}`;
-        const solution = `각 삼각형의 세 각은 각각 ${selected.firstAngles.join("°, ")}°와 ${selected.secondAngles.join("°, ")}°입니다. 한 각만 사용한 경우, 두 각을 더하거나 뺀 경우, 그 각을 180°에서 뺀 경우를 겹치지 않게 모으면 ${answer}입니다.`;
+        const prompt = `직각삼각형 모양의 자 2개가 있습니다. 두 자를 변이 일치하도록 포개거나 변끼리 맞대어 만들 수 있는 180° 이하의 서로 다른 각도를 모두 구하세요.${source41RightTrianglePairSvg(selected.firstAcute, selected.secondAcute)}${evidence}`;
+        const solution = `각 삼각형의 세 각은 각각 ${selected.firstAngles.join("°, ")}°와 ${selected.secondAngles.join("°, ")}°입니다. 한 각만 사용한 경우, 두 각을 맞대어 더하거나 포개어 뺀 경우, 맞댄 변이 곧은 선이 되는 곳에 남는 각(180°에서 뺀 각)을 겹치지 않게 모으면 ${answer}입니다.`;
         return result(prompt, answer, solution);
       }
 
       if (variant === 1) {
-        const triangleCount = [3, 4, 5][level];
-        const maximumShift = Math.floor(120 / (triangleCount - 1));
-        const shift = int(rng, 8, Math.min(28, maximumShift));
-        const totalAngle = 60 + (triangleCount - 1) * shift;
+        // 원본(심화 20쪽 예제 2-1): 세 장을 같은 각도씩 겹치게 이어 붙이고 각 ㄱㄴㄷ을 묻는다.
+        const [low, high] = [[10, 20], [12, 24], [16, 28]][level];
+        const overlap = int(rng, low, high);
+        const totalAngle = 180 - overlap * 2;
         const answer = String(totalAngle);
-        const payload = { variant, level, triangleCount, shift, triangleAngle: 60, totalAngle, complexity: triangleCount * 100 + shift };
-        const evidence = source41Evidence("shifted-equilateral-union-angle", payload, answer);
-        const prompt = `세 각이 모두 60°인 정삼각형 모양의 색종이 ${triangleCount}장을 한 꼭짓점이 일치하도록 겹쳤습니다. 이웃한 색종이의 같은 쪽 변은 차례로 ${shift}°씩 벌어져 있습니다. 가장 왼쪽 변과 가장 오른쪽 변이 이루는 각은 몇 도인가요?${source41EquilateralFanSvg(triangleCount, shift)}${evidence}`;
-        const solution = `첫 색종이의 꼭짓각은 60°입니다. 색종이가 한 장 늘 때마다 바깥 변이 ${shift}°씩 더 벌어지므로 60+${shift}×${triangleCount - 1}=${answer}°입니다.`;
+        const payload = { variant, level, triangleCount: 3, overlap, triangleAngle: 60, totalAngle, complexity: (level + 1) * 100 + overlap };
+        const evidence = source41Evidence("overlapped-equilateral-sheets-angle", payload, answer);
+        const prompt = `세 각이 모두 60°인 삼각형 모양의 색종이 3장을 다음 그림과 같이 ${overlap}°씩 겹치게 이어 붙였습니다. 각 ㄱㄴㄷ의 각도를 구하세요.${source41OverlapSheetsSvg(overlap)}${evidence}`;
+        const solution = `색종이 3장의 각 ㄴ을 모두 더하면 60×3=180°입니다. 겹친 곳은 2군데이고 한 곳이 ${overlap}°이므로 두 번 센 각은 ${overlap}×2=${overlap * 2}°입니다. 따라서 각 ㄱㄴㄷ은 180-${overlap * 2}=${answer}°입니다.`;
         return result(prompt, answer, solution);
       }
 
@@ -8108,21 +8480,11 @@
         const secondRay = firstRay - selected.secondPart;
         const answerAngle = selected.firstPart + selected.secondPart;
         const answer = String(answerAngle);
-        const svg = source41AngleWebSvg({
-          angles: [0, secondRay, firstRay, 90, 180],
-          linePairs: [[0, 180]],
-          rightPairs: [[0, 90]],
-          arcs: [
-            { from: firstRay, to: 90, label: "㉠", radius: 19, labelRadius: 42, labelDx: -16, labelDy: -5, target: true },
-            { from: secondRay, to: firstRay, label: "㉡", radius: 29, labelRadius: 56, labelDx: 17, labelDy: 7, target: true }
-            // 2026-11-30: 원본(20쪽 예제 2-3)은 구하는 각에 표시·글귀가 없어 "구할 각" 호를 뺀다.
-          ],
-          ariaLabel: "직각 안에 두 빗선이 있고 작은 두 각이 표시된 그림"
-        });
+        const svg = source41RightAngleChainSvg({ firstRay, secondRay });
         const payload = { variant, level, ...selected, firstRay, secondRay, answerAngle, complexity: (level + 1) * 1000 + selected.product };
         const evidence = source41Evidence("right-angle-multiple-chain", payload, answer);
-        const prompt = `가로선과 세로선은 서로 수직입니다. 왼쪽 가로선부터 첫째 빗선까지의 각은 ㉠의 ${selected.firstMultiple}배이고, 첫째 빗선부터 오른쪽 가로선까지의 각은 ㉡의 ${selected.secondMultiple}배입니다. 세로선부터 둘째 빗선까지의 각은 몇 도인가요?${svg}${evidence}`;
-        const solution = `㉠을 한 묶음으로 보면 90°와 ㉠을 합한 각이 ${selected.firstMultiple}묶음이므로 ㉠=90÷${selected.firstMultiple - 1}=${selected.firstPart}°입니다. 첫째 빗선부터 오른쪽 가로선까지는 90-${selected.firstPart}=${90 - selected.firstPart}°이므로 ㉡=${90 - selected.firstPart}÷${selected.secondMultiple}=${selected.secondPart}°입니다. 구할 각은 ${selected.firstPart}+${selected.secondPart}=${answer}°입니다.`;
+        const prompt = `각 가나라는 직각입니다. 각 가나마의 크기는 각 라나마의 크기의 ${selected.firstMultiple}배이고, 각 마나다의 크기는 각 마나바의 크기의 ${selected.secondMultiple}배입니다. 각 라나바의 크기는 몇 도인가요?${svg}${evidence}`;
+        const solution = `각 가나마는 직각 90°와 각 라나마를 합한 각이므로 90°는 각 라나마의 ${selected.firstMultiple - 1}배입니다. 각 라나마=90÷${selected.firstMultiple - 1}=${selected.firstPart}°입니다. 각 마나다=90-${selected.firstPart}=${90 - selected.firstPart}°이므로 각 마나바=${90 - selected.firstPart}÷${selected.secondMultiple}=${selected.secondPart}°입니다. 따라서 각 라나바=${selected.firstPart}+${selected.secondPart}=${answer}°입니다.`;
         return result(prompt, answer, solution);
       }
 
@@ -8360,15 +8722,17 @@
       const gridPick = (minimum, maximum, step) => pick(rng, Array.from({ length: Math.floor((maximum - minimum) / step) + 1 }, (_, index) => minimum + index * step));
 
       if (variant === 0) {
-        const ranges = [[3, 6], [3, 7], [4, 9]][level];
+        // 원본(심화 22쪽 개념탐구 3): 선분으로 이어진 네 도형. 두 선분이 만나는 곳의 각은 표시하지 않는다.
+        const ranges = [[3, 5], [3, 6], [4, 7]][level];
         const sideCounts = Array.from({ length: 4 }, () => int(rng, ranges[0], ranges[1]));
         const interiorSums = sideCounts.map(sideCount => (sideCount - 2) * 180);
-        const answerNumber = interiorSums.reduce((sum, value) => sum + value, 0);
+        const total = interiorSums.reduce((sum, value) => sum + value, 0);
+        const answerNumber = total - 360;
         const answer = String(answerNumber);
         const payload = { variant, level, sideCounts, interiorSums, answerNumber, complexity: (level + 1) * 1000 + sideCounts.reduce((sum, value) => sum + value, 0) };
-        const evidence = source41Evidence("four-polygons-all-interior-angle-sum", payload, answer);
-        const prompt = `그림에는 ${sideCounts.map(sideCount => `${sideCount}각형`).join(", ")}이 하나씩 있습니다. 네 다각형에서 표시된 모든 안쪽 각의 크기를 더하면 몇 도인가요?${source41PolygonCollectionSvg(sideCounts)}${evidence}`;
-        const solution = `${sideCounts.map((sideCount, index) => `${sideCount}각형은 (${sideCount}-2)×180=${interiorSums[index]}°`).join(", ")}입니다. 따라서 ${interiorSums.join("+")}=${answer}°입니다.`;
+        const evidence = source41Evidence("linked-four-polygons-marked-angle-sum", payload, answer);
+        const prompt = `다음 그림에서 표시한 각들의 크기의 합을 구하세요.${source41LinkedPolygonsSvg(sideCounts)}${evidence}`;
+        const solution = `바깥의 네 도형은 ${sideCounts.map(sideCount => `${sideCount}각형`).join(", ")}이고 안쪽 각의 합을 모두 더하면 ${interiorSums.join("+")}=${total}°입니다. 표시하지 않은 네 각은 가운데 사각형의 네 각과 각각 마주 보므로 합이 360°입니다. 따라서 표시한 각의 합은 ${total}-360=${answer}°입니다.`;
         return result(prompt, answer, solution);
       }
 
@@ -8414,40 +8778,45 @@
       }
 
       if (variant === 3) {
-        const step = [10, 5, 1][level];
+        // 원본(심화 22쪽 예제 3-3): 두 선분이 엇갈리는 도형에서 각 ㄱ과 각 ㄴ의 합.
+        const step = [5, 2, 1][level];
+        const ranges = [[55, 80], [90, 115], [115, 145], [104, 134], [116, 146], [60, 90]];
         let selected = null;
-        for (let attempt = 0; attempt < 800 && !selected; attempt += 1) {
-          const givens = Array.from({ length: 6 }, () => gridPick([80, 72, 65][level], [130, 138, 145][level], step));
+        let geometry = null;
+        for (let attempt = 0; attempt < 3000 && !geometry; attempt += 1) {
+          const givens = ranges.map(([low, high]) => gridPick(low, high, step));
           const knownSum = givens.reduce((sum, value) => sum + value, 0);
-          const answerNumber = knownSum - 360;
-          if (answerNumber < 170 || answerNumber > 320) continue;
-          selected = { givens, knownSum, answerNumber };
+          const answerNumber = 720 - knownSum;
+          if (answerNumber < 76 || answerNumber > 116) continue;
+          const alpha = Math.round(answerNumber * 0.46) + int(rng, -2, 2);
+          const scales = [0, 1, 2].map(() => 1 + int(rng, -8, 8) / 100);
+          geometry = source41CrossedOctagonPoints(givens, alpha, scales);
+          if (geometry) selected = { givens, knownSum, answerNumber, alpha, beta: geometry.beta };
         }
-        if (!selected) throw new Error("안으로 들어간 두 각의 합 문제를 만들지 못했습니다.");
+        if (!selected) throw new Error("두 선분이 엇갈리는 도형을 만들지 못했습니다.");
         const answer = String(selected.answerNumber);
-        const payload = { variant, level, ...selected, polygonSides: 8, complexity: (level + 1) * 1000 + selected.knownSum };
-        const evidence = source41Evidence("concave-octagon-two-small-angle-sum", payload, answer);
-        const prompt = `팔각형의 안으로 들어간 두 꼭짓점에 작은 각 ㉠, ㉡이 표시되어 있습니다. ㉠과 ㉡의 크기의 합을 구하세요. 그림은 각의 위치를 나타냅니다.${source41ConcaveOctagonSvg(selected.givens)}${evidence}`;
-        const solution = `팔각형의 안쪽 각의 합은 (8-2)×180=1080°입니다. 안으로 들어간 두 꼭짓점의 안쪽 각은 각각 360-㉠, 360-㉡입니다. 따라서 ㉠+㉡=${selected.knownSum}-360=${answer}°입니다.`;
+        const payload = { variant, level, ...selected, complexity: (level + 1) * 1000 + selected.knownSum };
+        const evidence = source41Evidence("crossed-lines-two-angle-sum", payload, answer);
+        const prompt = `다음 그림에서 각 ㄱ과 각 ㄴ의 크기의 합을 구하세요.${source41CrossedOctagonSvg(selected.givens, geometry.points)}${evidence}`;
+        const solution = `두 선분이 만나는 점까지 꼭짓점으로 보면 바깥 도형은 칠각형이고 안쪽 각의 합은 180×5=900°입니다. 만나는 점에서 마주 보는 각이 같으므로, 이 점의 칠각형 안쪽 각은 평각에 각 ㄱ과 각 ㄴ을 더한 것과 같습니다. 주어진 여섯 각의 합은 ${selected.givens.join("+")}=${selected.knownSum}°입니다. 따라서 각 ㄱ+각 ㄴ=900-180-${selected.knownSum}=${answer}°입니다.`;
         return result(prompt, answer, solution);
       }
 
       if (variant === 4) {
-        const outerSides = int(rng, 7 + level, 9 + level);
-        const firstInnerSides = int(rng, 3, 4 + Math.min(1, level));
-        const secondInnerSides = int(rng, 3, 4 + Math.min(1, level));
-        const sideCounts = [outerSides, firstInnerSides, secondInnerSides];
-        const interiorSums = sideCounts.map(sideCount => (sideCount - 2) * 180);
-        const answerNumber = interiorSums.reduce((sum, value) => sum + value, 0);
+        // 원본(심화 22쪽 예제 3-4): 바깥 팔각형과 겹친 안쪽 선으로 닫은 도형에서 표시한 각의 합.
+        const outerCount = pick(rng, [[7], [7, 8, 9], [9, 10]][level]);
+        const shifts = Array.from({ length: 8 }, () => int(rng, -3, 3));
+        const answerNumber = (outerCount - 2) * 180;
         const answer = String(answerNumber);
-        const payload = { variant, level, sideCounts, interiorSums, answerNumber, complexity: (level + 1) * 1000 + sideCounts.reduce((sum, value) => sum + value, 0) };
-        const evidence = source41Evidence("compound-three-polygons-marked-angle-sum", payload, answer);
-        const prompt = `바깥 ${outerSides}각형과 안쪽 ${firstInnerSides}각형, ${secondInnerSides}각형에서 표시된 모든 안쪽 각의 크기를 더하면 몇 도인가요? 선이 겹쳐 보여도 각 다각형의 표시각을 따로 셉니다.${source41PolygonCollectionSvg(sideCounts, true)}${evidence}`;
-        const solution = `${sideCounts.map((sideCount, index) => `${sideCount}각형의 안쪽 각의 합은 ${interiorSums[index]}°`).join(", ")}입니다. 모두 더하면 ${interiorSums.join("+")}=${answer}°입니다.`;
+        const payload = { variant, level, outerCount, shifts, markedCount: outerCount + 4, answerNumber, complexity: (level + 1) * 1000 + outerCount };
+        const evidence = source41Evidence("inner-path-polygon-marked-angle-sum", payload, answer);
+        const prompt = `다음 그림에서 표시한 각들의 크기를 모두 더하면 몇 도인가요?${source41InnerPathPolygonSvg({ outerCount, shifts })}${evidence}`;
+        const solution = `바깥의 끊어진 두 꼭짓점을 선분으로 이으면 바깥이 하나의 다각형이 됩니다. 마주 보는 각이 같다는 것을 쓰면, 안쪽 두 삼각형 모양에 표시한 네 각의 합은 이은 선분의 양 끝에 새로 생긴 두 각의 합과 같습니다. 따라서 표시한 각의 합은 이 다각형의 안쪽 각의 합과 같습니다. 꼭짓점의 수를 세어 계산하면 (${outerCount}-2)×180=${answer}°입니다.`;
         return result(prompt, answer, solution);
       }
 
       if (variant === 5) {
+        // 원본(심화 23쪽 Mission 1): 각 ㄱ과 (각 ㄴ, 각 ㄷ의 차)를 주고 각 ㄱㅇㄷ을 묻는다.
         const step = [10, 4, 2][level];
         let selected = null;
         for (let attempt = 0; attempt < 400 && !selected; attempt += 1) {
@@ -8455,16 +8824,17 @@
           const difference = gridPick(10, Math.min(34, 170 - angleA), 2);
           const angleB = (180 - angleA - difference) / 2;
           const angleC = angleB + difference;
-          if (!Number.isInteger(angleB) || angleB < 28 || angleC > 92) continue;
+          if (!Number.isInteger(angleB / 2) || angleB < 28 || angleC > 92) continue;
           selected = { angleA, angleB, angleC, difference };
         }
         if (!selected) throw new Error("세 각을 반으로 나눈 선 사이의 각 문제를 만들지 못했습니다.");
-        const answerNumber = 90 + selected.angleA / 2;
+        const answerNumber = 180 - selected.angleA / 2 - selected.angleC / 2;
         const answer = String(answerNumber);
         const payload = { variant, level, ...selected, answerNumber, complexity: (level + 1) * 1000 + selected.angleA + selected.difference };
         const evidence = source41Evidence("three-corner-halves-center-angle", payload, answer);
-        const prompt = `삼각형의 세 각을 각각 반으로 나눈 선이 O에서 만납니다. A의 각은 ${selected.angleA}°이고 B의 각은 C의 각보다 ${selected.difference}° 작을 때 ㉠의 크기를 구하세요.${source41TriangleBisectorsSvg({ ...selected, threeBisectors: true })}${evidence}`;
-        const solution = `B와 C의 각의 합은 180-${selected.angleA}=${180 - selected.angleA}°이므로, 반으로 나눈 두 각의 합은 ${(180 - selected.angleA) / 2}°입니다. 가운데 삼각형에서 ㉠=180-${(180 - selected.angleA) / 2}=${answer}°입니다.`;
+        const prompt = `다음 그림에서 같은 기호는 같은 각도를 나타냅니다. 각 ㄱ의 크기는 ${selected.angleA}°이고, 각 ㄴ의 크기는 각 ㄷ의 크기보다 ${selected.difference}° 작을 때, 각 ㄱㅇㄷ의 크기를 구하세요.${source41TriangleBisectorsSvg({ ...selected, threeBisectors: true })}${evidence}`;
+        const rest = 180 - selected.angleA;
+        const solution = `각 ㄴ과 각 ㄷ의 크기의 합은 180-${selected.angleA}=${rest}°입니다. 각 ㄴ은 (${rest}-${selected.difference})÷2=${selected.angleB}°이고, 각 ㄷ은 ${selected.angleB}+${selected.difference}=${selected.angleC}°입니다. 반으로 나눈 각은 ${selected.angleA}÷2=${selected.angleA / 2}°이고 ${selected.angleC}÷2=${selected.angleC / 2}°입니다. 삼각형 ㄱㅇㄷ에서 각 ㄱㅇㄷ=180-${selected.angleA / 2}-${selected.angleC / 2}=${answer}°입니다.`;
         return result(prompt, answer, solution);
       }
 
@@ -8489,20 +8859,26 @@
       }
 
       if (variant === 7) {
+        // 원본(심화 23쪽 Mission 3): 두 반직선 사이의 꺾인 선(직각 한 곳 포함)에서 각 ㉠.
         const step = [10, 5, 1][level];
         let selected = null;
-        for (let attempt = 0; attempt < 1000 && !selected; attempt += 1) {
-          const givens = Array.from({ length: 4 }, () => gridPick([50, 42, 35][level], [90, 100, 110][level], step));
-          const answerNumber = 360 - givens.reduce((sum, value) => sum + value, 0);
-          if (answerNumber < 35 || answerNumber > 110) continue;
-          selected = { givens, answerNumber, exteriorAngles: [answerNumber, ...givens] };
+        let geometry = null;
+        for (let attempt = 0; attempt < 2000 && !geometry; attempt += 1) {
+          const candidate = { exterior: gridPick(50, 70, step), second: gridPick(90, 110, step), third: gridPick(60, 80, step), fourth: gridPick(70, 90, step) };
+          const answerNumber = 90 + candidate.exterior + candidate.third - candidate.second - candidate.fourth;
+          if (answerNumber < 30 || answerNumber > 50) continue;
+          geometry = source41ZigzagRayPoints(candidate);
+          if (geometry) selected = { ...candidate, answerNumber };
         }
-        if (!selected) throw new Error("오각형의 바깥각 문제를 만들지 못했습니다.");
+        if (!selected) throw new Error("두 반직선 사이의 꺾인 도형을 만들지 못했습니다.");
         const answer = String(selected.answerNumber);
-        const payload = { variant, level, ...selected, complexity: (level + 1) * 1000 + Math.max(...selected.exteriorAngles) - Math.min(...selected.exteriorAngles) };
-        const evidence = source41Evidence("pentagon-exterior-angle-missing", payload, answer);
-        const prompt = `오각형의 다섯 바깥각 가운데 네 각의 크기가 그림과 같습니다. ㉠의 크기를 구하세요.${source41ExteriorPolygonSvg(selected.exteriorAngles)}${evidence}`;
-        const solution = `다각형의 바깥각을 한 방향으로 한 번씩 더하면 360°입니다. 따라서 ㉠=360-${selected.givens.join("-")}=${answer}°입니다.`;
+        const payload = { variant, level, ...selected, complexity: (level + 1) * 1000 + selected.exterior + selected.third };
+        const evidence = source41Evidence("zigzag-between-rays-apex-angle", payload, answer);
+        const prompt = `다음 그림에서 각 ㉠의 크기를 구하세요.${source41ZigzagRaySvg(selected, geometry)}${evidence}`;
+        const inner = 180 - selected.exterior;
+        const reflex = 360 - selected.third;
+        const known = inner + selected.second + reflex + selected.fourth + 90;
+        const solution = `도형은 육각형이므로 안쪽 각의 합은 180×4=720°입니다. ${selected.exterior}° 옆의 안쪽 각은 180-${selected.exterior}=${inner}°이고, ${selected.third}° 쪽의 안쪽 각은 360-${selected.third}=${reflex}°입니다. ㉠을 뺀 다섯 각의 합은 ${inner}+${selected.second}+${reflex}+${selected.fourth}+90=${known}°입니다. 따라서 ㉠=720-${known}=${answer}°입니다.`;
         return result(prompt, answer, solution);
       }
 
@@ -8517,15 +8893,18 @@
           const topTargets = 180 - apex;
           const leftTarget = 180 - leftGiven - bottomGiven;
           const rightTargets = 180 - rightGiven;
-          if (leftTarget < 25 || topTargets < 95 || rightTargets < 60) continue;
+          // 삼각형의 나머지 각 ㉣과 ㉢도 양수이고 그림으로 알아볼 수 있는 크기여야 한다.
+          const rightInner = 180 - apex - leftTarget;
+          const rightBelow = rightTargets - rightInner;
+          if (apex < 40 || leftTarget < 40 || leftTarget > 85 || rightInner < 40 || rightInner > 85 || rightBelow < 16 || rightBelow > 50) continue;
           selected = { apex, leftGiven, bottomGiven, rightGiven, topTargets, leftTarget, rightTargets, answerNumber: topTargets + leftTarget + rightTargets };
         }
         if (!selected) throw new Error("직선에 놓인 다섯 각의 합 문제를 만들지 못했습니다.");
         const answer = String(selected.answerNumber);
         const payload = { variant, level, ...selected, complexity: (level + 1) * 1000 + selected.apex + selected.leftGiven + selected.bottomGiven + selected.rightGiven };
         const evidence = source41Evidence("straight-lines-five-target-angle-sum", payload, answer);
-        const prompt = `삼각형의 세 꼭짓점에 직선과 선분이 더 그어져 있습니다. ㉠, ㉡, ㉢, ㉣, ㉤의 크기를 모두 더한 값을 구하세요. 그림은 각의 위치를 나타냅니다.${source41FiveTargetSvg(selected)}${evidence}`;
-        const solution = `위의 두 표시각 합은 180-${selected.apex}=${selected.topTargets}°, 왼쪽 표시각은 180-${selected.leftGiven}-${selected.bottomGiven}=${selected.leftTarget}°, 오른쪽 두 표시각 합은 180-${selected.rightGiven}=${selected.rightTargets}°입니다. 따라서 합은 ${selected.topTargets}+${selected.leftTarget}+${selected.rightTargets}=${answer}°입니다.`;
+        const prompt = `삼각형의 세 꼭짓점을 지나는 직선을 하나씩 그었습니다. ㉠, ㉡, ㉢, ㉣, ㉤의 크기의 합은 몇 도인가요?${source41FiveTargetSvg(selected)}${evidence}`;
+        const solution = `직선 위의 세 각의 합은 180°입니다. ㉠+㉤=180-${selected.apex}=${selected.topTargets}°, ㉡=180-${selected.leftGiven}-${selected.bottomGiven}=${selected.leftTarget}°, ㉢+㉣=180-${selected.rightGiven}=${selected.rightTargets}°입니다. 따라서 합은 ${selected.topTargets}+${selected.leftTarget}+${selected.rightTargets}=${answer}°입니다.`;
         return result(prompt, answer, solution);
       }
 
@@ -11954,7 +12333,7 @@
         const evidence = source41Evidence("horizontal-and-vertical-symmetry-closure", payload, answer);
         const initialKeys = new Set(initial.map(point => point.join(",")));
         const added = closure.filter(point => !initialKeys.has(point.join(",")));
-        const prompt = `색칠한 칸에만 색을 더 칠하여, 위아래로 뒤집어도 같고 좌우로 뒤집어도 같은 무늬를 만들려고 합니다. 가장 적게 더 칠해야 하는 칸 수를 구하세요.${source41PlaneSvg({ panels: [{ cells: initial, dark: initial, title: "처음 색칠" }], rows, cols, kind: "symmetry-closure", columns: 1, ariaLabel: "처음 색칠한 격자" })}${evidence}`;
+        const prompt = `색칠한 모양에 칸을 더 색칠하여, 위아래로 뒤집어도 같고 좌우로 뒤집어도 같은 무늬를 만들려고 합니다. 적어도 몇 칸을 더 색칠해야 하나요?${source41PlaneSvg({ panels: [{ cells: initial, dark: initial, title: "처음 색칠" }], rows, cols, kind: "symmetry-closure", columns: 1, ariaLabel: "처음 색칠한 격자" })}${evidence}`;
         const solution = `각 색칠한 칸은 좌우와 위아래로 뒤집은 자리에도 같은 색이 있어야 합니다. 필요한 모든 자리는 ${closure.length}칸이고 이미 ${initial.length}칸이 색칠되어 있으므로 ${closure.length}-${initial.length}=${answer}칸을 더 칠하면 됩니다.${source41PlaneSvg({ panels: [{ cells: closure, dark: initial, light: added, title: "완성한 무늬" }], rows, cols, kind: "symmetry-closure-result", columns: 1, ariaLabel: "상하좌우 대칭을 완성한 격자" })}`;
         return result(prompt, answer, solution);
       }

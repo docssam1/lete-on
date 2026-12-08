@@ -10,15 +10,13 @@ window.HSE_LOWER_RELEASE_20261122 = Object.assign(window.HSE_LOWER_RELEASE_20261
   "sourceItemId": "4-1-u2-e5-mission-4",
   "key": "orig41U2E5Mission4Creative",
   "problemVisual": true,
-  "answerVisual": false,
-  "creative": true
+  "answerVisual": false
  },
  "4-1-u2-t6-5": {
   "sourceItemId": "4-1-u2-e6-example-6-4",
   "key": "orig41U2E6Example64Creative",
   "problemVisual": false,
-  "answerVisual": false,
-  "creative": true
+  "answerVisual": false
  },
  "4-1-u3-t5-3": {
   "sourceItemId": "4-1-u3-e5-example-5-2",

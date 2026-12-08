@@ -152,7 +152,7 @@
   /* 지문 아래 글 표시: 구하는 것 · 주어진 것 (판서가 있으면 판서 자료의 값을 쓴다) */
   function renderNote(spec) {
     const box = $("promptNote"), info = spec ? { ask: spec.ask, given: spec.given } : (window.FigureMarks ? window.FigureMarks.autoNote($("questionPrompt")) : null);
-    if (!info || (!info.ask && !(info.given || []).length)) { box.hidden = true; return; }
+    if (!info || (!info.ask && !(info.given || []).length)) { box.innerHTML = ""; box.hidden = true; return; }
     box.innerHTML = `${info.ask ? `<span class="pn-item pn-ask"><b>구하는 것</b> ${richText(info.ask)}</span>` : ""}${(info.given || []).length ? `<span class="pn-item pn-given"><b>주어진 것</b> ${richText(info.given.join(", "))}</span>` : ""}<span class="pn-item pn-step" hidden><b>쓰는 성질</b> <span id="promptNoteStep"></span></span>`;
     syncNote();
   }
@@ -160,7 +160,7 @@
   let hintItems = [], hintShown = 0, solveStarted = false;
   const askSentence = text => { const parts = String(text || "").replace(/\s+/gu, " ").split(/(?<=[.?!])\s+/u).map(t => t.trim()).filter(Boolean); return [...parts].reverse().find(t => /구하|몇|얼마|무엇|어느|어떤|쓰세요|쓰시오|찾아|나타내|그리|고르|설명/u.test(t)) || ""; };
   function buildHints() {
-    const prompt = $("questionPrompt"), spec = window.AdvisorBoards?.build(selectedType.id, currentQuestion, prompt) || null;
+    const prompt = $("questionPrompt"), spec = window.AdvisorBoards?.build(selectedType.id, currentQuestion, prompt, { practice: currentPractice }) || null;
     const auto = window.FigureMarks ? window.FigureMarks.autoNote(prompt) : { ask: "", given: [] };
     const plain = (() => { const box = prompt.cloneNode(true); box.querySelectorAll("svg,.ad-question-marks").forEach(n => n.remove()); return window.FigureMarks ? window.FigureMarks.plainOf(box) : (box.textContent || ""); })();
     const ask = spec?.ask || auto.ask || askSentence(plain), given = spec?.given || auto.given || [];
@@ -231,7 +231,7 @@
   async function startLesson() {
     if (!currentQuestion || !selectedType) return;
     const expectedAnswer = normalized(currentQuestion.answer), savedSteps = canonicalSteps(currentQuestion.solution), thisRequest = ++requestId;
-    const boardSpec = window.AdvisorBoards?.build(selectedType.id, currentQuestion, $("questionPrompt"));
+    const boardSpec = window.AdvisorBoards?.build(selectedType.id, currentQuestion, $("questionPrompt"), { practice: currentPractice });
     if (boardSpec) { renderNote(boardSpec); paintSteps(boardSpec.steps, expectedAnswer, "그림 위에 판서로 풀이해요.", boardSpec); return; }
     if (book === "silryeok") { appendSolutionFigures(); paintSteps(savedSteps, expectedAnswer, "문제은행에 저장된 풀이예요."); return; }   // 원장 지시(2026-12-08): 실력도 풀이를 보여 준다. 저장된 풀이를 그대로 쓴다
     $("startLesson").disabled = true; $("startLesson").textContent = "판서 준비 중…";
@@ -266,6 +266,8 @@
       /* 쉼표로 이은 선택자를 괄호 밖에서만 나눈다 */
       const selectorList = text => { const out = [""]; let depth = 0; for (const char of text) { if (char === "(") depth++; else if (char === ")") depth--; if (char === "," && !depth) out.push(""); else out[out.length - 1] += char; } return out.map(part => part.trim()); };
       /* 문제은행에서 문항 틀(.question-prompt·.question-item)에 건 규칙은 앱의 문제 칸으로 옮겨 건다 */
+      /* 2026-12-08: 그림용 규칙이 판서 층(.ad-layer)의 색·채움·글자 크기를 덮지 않게 뺀다(:where 라 우선순위는 그대로) */
+      const outsideBoard = part => part.replace(/(::[a-z-]+(?:\([^)]*\))?)?$/iu, ":where(:not(.ad-layer, .ad-layer *))$1");
       const scoped = part => {
         const item = /^:is\(\.question-item,\s*\.solution-item,\s*\.solution-viewer-content\)\s+/u;
         if (item.test(part)) return part.replace(item, ".question-prompt ");
@@ -278,7 +280,7 @@
           return vars.length ? `:where(.question-prompt){${vars.join(";")}}` : "";
         }
         if (rule.selectorText) {
-          const parts = selectorList(rule.selectorText).map(scoped).filter(Boolean);
+          const parts = selectorList(rule.selectorText).map(scoped).filter(Boolean).map(outsideBoard);
           return parts.length ? `${parts.join(",")}{${rule.style.cssText}}` : "";
         }
         if (rule.media && !/print/u.test(rule.media.mediaText)) { const inner = walk(rule.cssRules); return inner ? `@media ${rule.media.mediaText}{${inner}}` : ""; }

@@ -1323,7 +1323,7 @@
       "sourceItemLabel": "예제 3-3",
       "sourcePdfPage": 26,
       "sourcePrintedPage": 22,
-      "typeLabel": "안으로 들어간 두 꼭짓점의 작은 각의 합 구하기",
+      "typeLabel": "선분이 엇갈린 도형에서 두 각의 크기의 합 구하기",
       "sourceVerified": true,
       "typeLanguageVerified": true
     },
@@ -1337,7 +1337,7 @@
       "sourceItemLabel": "예제 3-4",
       "sourcePdfPage": 26,
       "sourcePrintedPage": 22,
-      "typeLabel": "겹쳐 그린 세 다각형에서 표시된 모든 각의 합 구하기",
+      "typeLabel": "겹쳐 그린 도형에서 표시한 모든 각의 합 구하기",
       "sourceVerified": true,
       "typeLanguageVerified": true
     },
@@ -1379,7 +1379,7 @@
       "sourceItemLabel": "Mission 3",
       "sourcePdfPage": 27,
       "sourcePrintedPage": 23,
-      "typeLabel": "오각형의 네 바깥각으로 남은 바깥각 구하기",
+      "typeLabel": "꺾인 도형에서 남은 한 각의 크기 구하기",
       "sourceVerified": true,
       "typeLanguageVerified": true
     },

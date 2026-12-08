@@ -256,6 +256,8 @@
         for (const node of nodes) {
           re.lastIndex = 0; let m;
           while ((m = re.exec(node.nodeValue)) && marked < 3) {
+            /* (1)·(2) 같은 작은 문제 번호는 수가 아니므로 표시하지 않는다 */
+            if (token.length === 1 && node.nodeValue[m.index - 1] === '(' && node.nodeValue[m.index + 1] === ')') continue;
             const range = document.createRange(); range.setStart(node, m.index); range.setEnd(node, m.index + token.length);
             [...range.getClientRects()].forEach(rect => {
               const x = rect.left - base.left, y = rect.bottom - base.top - 3;
