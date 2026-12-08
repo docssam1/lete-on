@@ -1,7 +1,7 @@
 // Generated from approved public channels. Do not add post bodies or personal data.
 globalThis.HIGHSELECT_ACADEMY_NOTICES = {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-08",
+  "checkedAt": "2026-12-09",
   "policy": {
     "branches": [
       "대치",
@@ -22,90 +22,90 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "academy": "DG",
       "branch": "분당",
       "url": "https://apply.dailystudy.com/parent-seminar/",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-09",
       "status": "ok",
-      "lastSuccessAt": "2026-12-08"
+      "lastSuccessAt": "2026-12-09"
     },
     {
       "id": "dg-bundang-tests",
       "academy": "DG",
       "branch": "분당",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=bundang",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-09",
       "status": "ok",
-      "lastSuccessAt": "2026-12-08"
+      "lastSuccessAt": "2026-12-09"
     },
     {
       "id": "dg-daechi-seminars",
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/parent-seminar/",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-09",
       "status": "ok",
-      "lastSuccessAt": "2026-12-08"
+      "lastSuccessAt": "2026-12-09"
     },
     {
       "id": "dg-daechi-tests",
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=master",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-09",
       "status": "ok",
-      "lastSuccessAt": "2026-12-08"
+      "lastSuccessAt": "2026-12-09"
     },
     {
       "id": "dk-blog",
       "academy": "DK",
       "branch": "대치",
       "url": "https://blog.naver.com/dkmath_",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-09",
       "status": "ok",
-      "lastSuccessAt": "2026-12-08"
+      "lastSuccessAt": "2026-12-09"
     },
     {
       "id": "dp-blog",
       "academy": "DP",
       "branch": "title",
       "url": "https://blog.naver.com/dpmath",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-09",
       "status": "ok",
-      "lastSuccessAt": "2026-12-08"
+      "lastSuccessAt": "2026-12-09"
     },
     {
       "id": "ed-blog",
       "academy": "ED",
       "branch": "대치",
       "url": "https://blog.naver.com/edenmath",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-09",
       "status": "ok",
-      "lastSuccessAt": "2026-12-08"
+      "lastSuccessAt": "2026-12-09"
     },
     {
       "id": "sh-blog",
       "academy": "SH",
       "branch": "대치",
       "url": "https://blog.naver.com/sharpedu",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-09",
       "status": "ok",
-      "lastSuccessAt": "2026-12-08"
+      "lastSuccessAt": "2026-12-09"
     },
     {
       "id": "sm-blog",
       "academy": "SM",
       "branch": "대치",
       "url": "https://blog.naver.com/won1934",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-09",
       "status": "ok",
-      "lastSuccessAt": "2026-12-08"
+      "lastSuccessAt": "2026-12-09"
     },
     {
       "id": "wm-blog",
       "academy": "WM",
       "branch": "대치",
       "url": "https://blog.naver.com/wonmath563",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-09",
       "status": "ok",
-      "lastSuccessAt": "2026-12-08"
+      "lastSuccessAt": "2026-12-09"
     }
   ],
   "calendarItems": [
@@ -407,6 +407,21 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "grades": [],
       "scheduleText": "1/12(화) 오전 11:30~16:00",
       "revision": "ca0bb9976b048265"
+    },
+    {
+      "id": "wm-blog-224509289188-대치",
+      "sourceId": "wm-blog",
+      "academy": "WM",
+      "branch": "대치",
+      "category": "admission",
+      "title": "[고등/새진도] 12,1,2월 새진도 개강일정",
+      "url": "https://blog.naver.com/wonmath563/224509289188",
+      "publishedAt": "2026-12-09",
+      "eventDate": null,
+      "eventDates": [],
+      "grades": [],
+      "scheduleText": "",
+      "revision": "a6d7e218fb80799e"
     },
     {
       "id": "ed-blog-224506503542-대치",
