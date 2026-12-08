@@ -16,7 +16,7 @@ const JAMO = { ㄱ: "기역", ㄴ: "니은", ㄷ: "디귿", ㄹ: "리을", ㅁ: 
 const CIRCLED = "㉠㉡㉢㉣㉤㉥㉦㉧㉨㉩", CJ = "ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊ";
 const LATIN = { Z: "제트", A: "에이", B: "비", C: "씨", D: "디", E: "이", M: "엠", N: "엔", O: "오", P: "피", Q: "큐", X: "엑스", Y: "와이" };
 export function toSpoken(text) {
-  let s = symSpoken(text).replace(/ℓ/g, "l");
+  let s = symSpoken(text).replace(/ℓ/g, "엘");
   s = s.replace(/[『』「」]/g, "");
   s = s.replace(/[㉠-㉩]/g, (c) => CJ[CIRCLED.indexOf(c)]);
   s = s.replace(/[ㄱ-ㅎ]+/g, (m) => [...m].map((c) => JAMO[c] || c).join(""));
