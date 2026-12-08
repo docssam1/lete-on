@@ -1962,7 +1962,7 @@ const parallelLine = {
 };
 
 // ── 8. 60° · 30° · 90° · 45° 각 만들기 ──
-const SPECIAL_COL = { 30: C.blue, 45: C.orange, 60: C.green, 90: C.purple };
+const SPECIAL_COL = { 15: C.teal, 22.5: C.red, 30: C.blue, 45: C.orange, 60: C.green, 90: C.purple };
 const specialAngles = {
   id: "special-angles",
   unit: U_C,
@@ -1977,7 +1977,9 @@ const specialAngles = {
     { say: "다시 점 ㄴ에 꽂아 같은 간격으로 호를 그으면 큰 호와 만나는 점 ㄷ이 생겨요. 삼각형 ㅇㄴㄷ도 정삼각형이라서 ∠ㄴㅇㄷ은 60°예요. 그러면 ∠ㄱㅇㄷ은 120°예요.", line: "∠ㄴㅇㄷ = 60°, ∠ㄱㅇㄷ = 120°", ms: 4200 },
     { say: "60°인 ∠ㄴㅇㄷ을 반으로 나눠요. 같은 간격으로 ㄴ에서, ㄷ에서 호를 그으면 두 호가 점 ㅁ에서 만나요. 반직선 ㅇㅁ은 60° 더하기 30°, 90°예요. 이 반직선이 큰 호와 만나는 점을 ㅈ이라 해요.", line: "∠ㄱㅇㅁ = 60° + 30° = 90°", why: "∠ㄴㅇㄷ(60°)을 반으로 나눈 각이 30°라서", ms: 6400 },
     { say: "마지막으로 90°를 반으로 나눠요. 같은 간격으로 점 ㄱ에서, 점 ㅈ에서 호를 그으면 두 호가 점 ㅂ에서 만나요. 반직선 ㅇㅂ을 그으면 45°가 돼요.", line: "∠ㄱㅇㅂ = 90°의 반 = 45°", why: "각의 이등분선 작도로 90°를 똑같이 둘로 나눴어요", ms: 6000 },
-    { say: "컴퍼스 하나, 간격 하나로 30°, 45°, 60°, 90°를 모두 만들었어요. 정삼각형으로 60°를 만들고, 반으로 나누거나 더해서 나머지를 얻었어요.", line: "30° · 45° · 60° · 90°", why: "60°를 반으로 나누면 30°, 60° + 30° = 90°, 90°의 반 = 45°", ms: 4600 }
+    { say: "컴퍼스 하나, 간격 하나로 30°, 45°, 60°, 90°를 모두 만들었어요. 정삼각형으로 60°를 만들고, 반으로 나누거나 더해서 나머지를 얻었어요.", line: "30° · 45° · 60° · 90°", why: "60°를 반으로 나누면 30°, 60° + 30° = 90°, 90°의 반 = 45°", ms: 4600 },
+    { say: "더 작은 각도 만들 수 있어요. 30°를 반으로 나눠 볼게요. 반직선 ㅇㄹ이 큰 호와 만나는 점을 ㅅ이라 해요. 같은 간격으로 점 ㄱ에서, 점 ㅅ에서 호를 그으면 두 호가 점 ㅊ에서 만나요. 반직선 ㅇㅊ을 그으면 15°가 돼요.", line: "∠ㄱㅇㅊ = 30°의 반 = 15°", why: "각의 이등분선 작도로 30°를 똑같이 둘로 나눴어요", ms: 6400 },
+    { say: "45°도 반으로 나눌 수 있어요. 반직선 ㅇㅂ이 큰 호와 만나는 점을 ㅋ이라 하고, 같은 간격으로 점 ㄱ에서, 점 ㅋ에서 호를 그어요. 두 호가 만나는 점을 ㅌ이라 하면 반직선 ㅇㅌ은 22.5°예요. 이렇게 반으로 나누기를 되풀이하면 더 작은 각도 만들 수 있어요.", line: "∠ㄱㅇㅌ = 45°의 반 = 22.5°", why: "각의 이등분선 작도로 45°를 똑같이 둘로 나눴어요", ms: 6400 }
   ],
   draw(f, k, p) {
     const { rot, r } = p, O = P(190, 330), G = (a) => polar(O, r, rot + a);
@@ -1985,8 +1987,11 @@ const specialAngles = {
     const far = (c1, c2) => { const q = circInt(c1, r, c2, r); return dist(O, q[0]) > dist(O, q[1]) ? q[0] : q[1]; };
     const Ll = far(Kk, Nn), Mm = far(Nn, Dd), Bb = far(Kk, Zz);
     mustC(near(angleAt(O, Kk, Nn), 60, 0.05) && near(angleAt(O, Kk, Ll), 30, 0.05) && near(angleAt(O, Kk, Dd), 120, 0.05) && near(angleAt(O, Kk, Mm), 90, 0.05) && near(angleAt(O, Kk, Bb), 45, 0.05) && near(dist(O, Nn), dist(Kk, Nn), 0.01) && near(dist(O, Zz), r, 0.01), "각이 맞아요");
-    const rayEnd = { 30: polar(O, r * 1.732 + 28, rot + 30), 45: polar(O, r * 1.414 + 30, rot + 45), 60: polar(O, r * 1.36, rot + 60), 90: polar(O, r * 1.732 + 12, rot + 90) };
-    const arcR = { 30: r * 0.5, 45: r * 0.4, 60: r * 0.3, 90: r * 0.22 };
+    // 15° · 22.5°: 30°·45° 반직선이 큰 호와 만나는 점(ㅅ·ㅋ)에서 ㄱ과 같은 간격으로 호를 그어 만나는 점(ㅊ·ㅌ)
+    const G30 = G(30), G45 = G(45), T15 = far(Kk, G30), T22 = far(Kk, G45);
+    mustC(near(angleAt(O, Kk, T15), 15, 0.05) && near(angleAt(O, Kk, T22), 22.5, 0.05) && near(dist(Kk, T15), r, 0.01) && near(dist(G30, T15), r, 0.01) && near(dist(Kk, T22), r, 0.01) && near(dist(G45, T22), r, 0.01) && near(angleAt(O, Kk, G30), 30, 0.05) && near(angleAt(O, Kk, G45), 45, 0.05), "15°와 22.5°");
+    const rayEnd = { 15: polar(O, r * 1.932 + 22, rot + 15), 22.5: polar(O, r * 1.848 + 24, rot + 22.5), 30: polar(O, r * 1.732 + 28, rot + 30), 45: polar(O, r * 1.414 + 30, rot + 45), 60: polar(O, r * 1.36, rot + 60), 90: polar(O, r * 1.732 + 12, rot + 90) };
+    const arcR = { 15: r * 0.66, 22.5: r * 0.6, 30: r * 0.5, 45: r * 0.4, 60: r * 0.3, 90: r * 0.22 };
     const s0 = phase(k, 0);
     // 처음 반직선과 큰 호
     f.seg(O, polar(O, r + 120, rot), { stroke: C.ink, w: 3, grow: clamp(s0 * 1.4) });
@@ -2028,13 +2033,32 @@ const specialAngles = {
     swing(f, k, 5.32, 5.64, { c: Zz, r, from: dZB + 16, to: dZB - 16, color: C.orange, start: { c: Kk, r, deg: dKB + 16, fixed: true } });
     pt(f, Bb, "ㅂ", rot + 8, { op: hit(k, 5.32, 5.64, 0.5, true), color: C.orange, d: 28 });
     showRay(45, 5, 5.68, 6);
-    // 6. 모아 보기
-    if (k >= 6) relNote(f, 420, [["t", "30° · 45° · 60° · 90°"]], { color: C.red, opacity: phase(k, 6, 0.3, 1) });
+    // 7. 15°: 30°의 이등분
+    const dKT = dirDeg(Kk, T15), dGT = dirDeg(G30, T15);
+    swing(f, k, 7.04, 7.34, { c: Kk, r, from: dKT - 12, to: dKT + 12, color: C.teal, start: { c: O, r, deg: rot, fixed: true } });
+    swing(f, k, 7.34, 7.64, { c: G30, r, from: dGT + 16, to: dGT - 16, color: C.teal, start: { c: Kk, r, deg: dKT + 12, fixed: true } });
+    pt(f, G30, "ㅅ", rot + 75, { op: phase(k, 7, 0, 0.1), color: C.blue, d: 24, r: 4 });
+    pt(f, T15, "ㅊ", rot - 35, { op: hit(k, 7.34, 7.64, 0.5, true), color: C.teal, d: 26 });
+    showRay(15, 7, 7.68, 8);
+    // 8. 22.5°: 45°의 이등분
+    const dKU = dirDeg(Kk, T22), dGU = dirDeg(G45, T22);
+    swing(f, k, 8.04, 8.34, { c: Kk, r, from: dKU - 12, to: dKU + 12, color: C.red, start: { c: O, r, deg: rot, fixed: true } });
+    swing(f, k, 8.34, 8.64, { c: G45, r, from: dGU + 16, to: dGU - 16, color: C.red, start: { c: Kk, r, deg: dKU + 12, fixed: true } });
+    pt(f, G45, "ㅋ", rot - 5, { op: phase(k, 8, 0, 0.1), color: C.orange, d: 30, r: 4 });
+    pt(f, T22, "ㅌ", rot - 30, { op: hit(k, 8.34, 8.64, 0.5, true), color: C.red, d: 26 });
+    showRay(22.5, 8, 8.68, 9);
+    // 6~8. 모아 보기
+    [[6, "30° · 45° · 60° · 90°"], [7, "15° · 30° · 45° · 60° · 90°"], [8, "15° · 22.5° · 30° · 45° · 60° · 90°"]].forEach(([i, text]) => {
+      if (k >= i) relNote(f, 420, [["t", text]], { color: C.red, opacity: phase(k, i, 0.3, 1) * (1 - phase(k, i + 1, 0, 0.25)) });
+    });
   }
 };
 
 import { S34 } from "./gp-s34.js";
 import { S56 } from "./gp-s56.js";
-const CONSTRUCT = [copySegment, copyAngle, triangleSas, triangleAsa, perpOnLine, perpFromPoint, parallelLine, specialAngles];
+import { S2B } from "./gp-s2b.js?v=20261209a";
+// STEP 2 보충 4편(작도란 · 삼각형이 정해지는 조건 · 작도할 수 없는 각 · 합동 조건): 과정표 차례에 맞춰 사이사이에 넣는다
+const s2b = (id) => S2B.find((x) => x.id === id);
+const CONSTRUCT = [s2b("construct-intro"), copySegment, copyAngle, triangleSas, triangleAsa, s2b("determine-triangle"), perpOnLine, perpFromPoint, parallelLine, specialAngles, s2b("impossible-angles"), s2b("congruence-conditions")];
 
 export const PROOFS = [pointLinePlane, lineKinds, intersections, regions, angleCount_, trianglesFan, trianglesGrid, rectangles, starCell, ...BASIC2, ...CONSTRUCT, ...S34, ...S56].map((pr) => ({ ...pr, draw: (f, k, p) => pr.draw(plainNames(f), k, p) }));
