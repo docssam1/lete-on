@@ -163,11 +163,11 @@
       };
       const base = mk(110, 110, "기준 모양", shape("", 3, 3, 104));
       let b = "";
-      ops.forEach((op, i) => { const col = i % 3, row = Math.floor(i / 3), x = 26 + col * 96, y = 8 + row * 84; b += txt(x - 22, y + 36, CIRCLED[i], { s: 16 }) + shape(op, x, y, 64); });
+      ops.forEach((op, i) => { const col = i % 3, row = Math.floor(i / 3), x = 36 + col * 96, y = 8 + row * 84; b += txt(x - 22, y + 36, CIRCLED[i], { s: 16 }) + shape(op, x, y, 64); });
       const mirror = ops.findIndex(o => o === "H" || o === "V");
       const parts = ops.map((o, i) => `${CIRCLED[i]}은 ${OPNAME[o]}입니다.`);
       return {
-        prompt: `${beside("다음 중 오른쪽 모양을 돌리기 하여 나올 수 있는 모양이 아닌 것은 어느 것인가?", base, 110)}${mk(290, 178, "번호가 붙은 다섯 개의 모양", b).replace("<svg ", "<svg data-board-target ")}`,
+        prompt: `${beside("다음 중 오른쪽 모양을 돌리기 하여 나올 수 있는 모양이 아닌 것은 어느 것인가?", base, 110)}${mk(300, 178, "번호가 붙은 다섯 개의 모양", b).replace("<svg ", "<svg data-board-target ")}`,
         answer: CIRCLED[mirror],
         solution: `돌리기 하여 나올 수 없는 모양을 찾습니다. 돌리기를 하면 모양의 크기와 안쪽 배치는 그대로이고 방향만 달라집니다. ${parts.join(" ")} 뒤집은 모양은 돌리기로 만들 수 없습니다. 따라서 답은 ${CIRCLED[mirror]}입니다.`
       };
