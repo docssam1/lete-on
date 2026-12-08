@@ -212,7 +212,7 @@ const incenter = {
     if (k >= 6) {
       f.seg(I, Fbc, { stroke: C.red, w: 2.2, dash: "6 5", opacity: s6 }); f.right(Fbc, I, B, { size: 12, color: C.red, opacity: s6 }); f.ticks(I, Fbc, { n: 2, color: C.red, opacity: s6 });
       dotAt(f, Fbc, C.red, s6); nm(f, Fbc, "ㅂ", dirDeg(I, Fbc), 22, { color: C.red, opacity: s6 });
-      if (k >= 6.6) relNote(f, 440, [["seg", "ㅇㅁ"], ["t", "="], ["seg", "ㅇㅂ"], ["t", "="], ["seg", "ㅇㅅ"]], { color: C.red, opacity: phase(k, 6, 0.6, 1) });
+      if (k >= 6.6) relNote(f, 440, [["seg", "ㅇㅁ"], ["t", "="], ["seg", "ㅇㅂ"], ["t", "="], ["seg", "ㅇㅅ"]], { color: C.red, opacity: phase(k, 6, 0.6, 1) * (1 - phase(k, 7, 0, 0.35)) });
     }
     // 7. 내접원
     swing(f, k, 7, 8, { c: I, r, from: dirDeg(I, Fab), to: dirDeg(I, Fab) + 360, color: C.teal, w: 3 });
@@ -515,7 +515,7 @@ const tangentFrom = {
     const ext = (q) => add(q, mul(unit(Pp, q), 34));
     ruleSeg(f, k, 5, 5.5, Pp, ext(J), { stroke: C.purple, w: 3.2 }); ruleSeg(f, k, 5.5, 6, Pp, ext(Kk), { stroke: C.purple, w: 3.2 });
     // 6. 원주각 90°
-    if (k >= 6) {
+    if (k > 6.0001) {
       const s6 = phase(k, 6, 0.1, 0.95), th = dirDeg(Mm, Pp), tj = dirDeg(Mm, J), dl = angD(tj - th), sg = Math.sign(dl) || 1, away = 34 + (Math.abs(dl) - 34) * s6;
       const T = k >= 7 ? J : polar(Mm, rm, th + sg * away);
       if (k < 7) {
