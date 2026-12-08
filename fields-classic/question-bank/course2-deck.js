@@ -6,7 +6,7 @@ import { STUDY_BOARDS, STUDY_GAMES } from "./study-map.js?v=20261207d";
 import { BOARDS } from "./concept-boards.js?v=20261125k";
 import { packsFor } from "./course2-concepts/packs.js?v=20261207m";
 
-const PROOF_TAGS = { g1: "20261207r", g2: "20261207r", g3: "20261207r", g4: "20261207r", g5: "20261207r", c3: "20261207r", a1: "20261207r", a2: "20261207r", a3: "20261207r", a4: "20261207r", a5: "20261207r", c3a: "20261207r", c4g: "20261207r", gp: "20261209b" };   // proof.js의 BOOKS 꼬리표와 같게
+const PROOF_TAGS = { g1: "20261207r", g2: "20261207r", g3: "20261207r", g4: "20261207r", g5: "20261207r", c3: "20261207r", a1: "20261207r", a2: "20261207r", a3: "20261207r", a4: "20261207r", a5: "20261207r", c3a: "20261207r", c4g: "20261207r", gp: "20261209c" };   // proof.js의 BOOKS 꼬리표와 같게
 const DECK = { module: "./course2-deck.js?v=20261208w" };
 
 // 권/단원 → 차시마다 [["board", 1과정 판서 열쇠] | ["drill", 열쇠, 이름] | ["proof", 논증 id, 제목] | ["lab", 도구, 이름] | ["geo", 지오메트리 게임 주소, 이름]]
