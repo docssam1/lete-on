@@ -99,6 +99,12 @@
         const b = t.el.getBBox();
         const e = mk('ellipse', { cx: r1(b.x + b.width / 2), cy: r1(b.y + b.height / 2), rx: r1(b.width / 2 + 6), ry: r1(b.height / 2 + 3.5), fill: 'none', stroke: col, 'stroke-width': 2.2, pathLength: 1, class: 'ad-pen' + cls }, g);
         e.style.animationDelay = fresh ? `${(i * .45).toFixed(2)}s` : '0s';
+      } else if (op.k === 'p') {   // 임의 모양: d(필수), fill(투명도), w(선 굵기), dash
+        if (op.fill) { const f = mk('path', { d: op.d, fill: col, 'fill-opacity': op.fill, stroke: 'none', class: 'ad-fade' + cls }, g); f.style.animationDelay = fresh ? `${(i * .45).toFixed(2)}s` : '0s'; }
+        if (op.w !== 0) { const l = mk('path', { d: op.d, fill: 'none', stroke: col, 'stroke-width': op.w || 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: (op.dash ? 'ad-fade' : 'ad-pen') + cls }, g); if (op.dash) l.setAttribute('stroke-dasharray', op.dash); else l.setAttribute('pathLength', 1); l.style.animationDelay = fresh ? `${(i * .45).toFixed(2)}s` : '0s'; }
+      } else if (op.k === 'c') {   // 동그라미·점: c(중심), r, fill(투명도), w
+        const e = mk('circle', { cx: r1(op.c[0]), cy: r1(op.c[1]), r: op.r || 12, fill: op.fill ? col : 'none', 'fill-opacity': op.fill || 0, stroke: op.w === 0 ? 'none' : col, 'stroke-width': op.w || 2.4, pathLength: 1, class: 'ad-pen' + cls }, g);
+        e.style.animationDelay = fresh ? `${(i * .45).toFixed(2)}s` : '0s';
       } else if (op.k === 't') {
         text(g, { c: op.c, s: op.s, col, size: op.size, fresh, i });
       } else if (op.k === 'l') {
@@ -113,13 +119,17 @@
   /* 단계 0..index 까지의 판서를 그림에 얹는다. 지난 단계는 흐리게, 이번 단계는 펜으로 그리듯 */
   function paintFigure(prompt, steps, index, fig) {
     clearLayer(prompt);
-    const svg = prompt.querySelector('svg'); if (!svg) return;
-    const g = mk('g', { class: 'ad-layer', 'pointer-events': 'none' }, svg);
-    fig = fig || parse(svg);
-    steps.forEach((st, k) => {
-      if (k > index || !st || !st.ops || !st.ops.length) return;
-      const grp = mk('g', { class: k < index ? 'is-old' : 'is-now' }, g);
-      drawOps(grp, fig, st.ops, k === index);
+    const marked = [...prompt.querySelectorAll('svg[data-board-target]')];
+    const targets = marked.length ? marked : [prompt.querySelector('svg')].filter(Boolean);
+    targets.forEach((svg, n) => {
+      const g = mk('g', { class: 'ad-layer', 'pointer-events': 'none' }, svg);
+      const f = fig && !n ? fig : parse(svg);
+      steps.forEach((st, k) => {
+        if (k > index || !st || !st.ops) return;
+        const ops = st.ops.filter(op => (op.on || 0) === n); if (!ops.length) return;
+        const grp = mk('g', { class: k < index ? 'is-old' : 'is-now' }, g);
+        drawOps(grp, f, ops, k === index);
+      });
     });
   }
 
@@ -162,7 +172,8 @@
     return plainOf(c).replace(/\s+/g, ' ').trim();
   }
   function autoNote(prompt) {
-    const text = promptText(prompt), svg = prompt.querySelector('svg');
+    const noTable = prompt.cloneNode(true); noTable.querySelectorAll('table').forEach(n => n.remove());
+    const text = promptText(noTable), svg = prompt.querySelector('svg');
     let ask = '';
     const sentence = text.split(/(?<=[.?!])\s+/u).find(s => /구하/u.test(s));
     if (sentence) {

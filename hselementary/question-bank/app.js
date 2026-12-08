@@ -364,7 +364,7 @@
       const notice = canOfferAlternative ? "이 유형은 준비 중입니다. 검증된 유사문항을 선택할 수 있습니다." : `검수 대기 · ${reviewReason}`;
       popover.innerHTML = `${header(`<span>${type.grade}학년 ${type.term}학기 · ${escapeHtml(type.unitName)}</span><strong>${escapeHtml(typeDisplayName(type))}</strong>`)}${sourceLine}<footer class="${canOfferAlternative ? 'type-preview-alternative-notice' : ''}">${escapeHtml(notice)}</footer>${alternativeAction}`;
     } else {
-      const generated = generatorApi.generate(type, currentLevel().rank, state.difficulty, hash(`preview:${type.id}`), type.generationMode === "fixed-verified-pool" ? 0 : type.variant ?? 0);
+      const generated = textbookQuestion(type, state.difficulty) || generatorApi.generate(type, currentLevel().rank, state.difficulty, hash(`preview:${type.id}`), type.generationMode === "fixed-verified-pool" ? 0 : type.variant ?? 0);
       if (!generated) return;
       const exampleSource = isSingleDifficultyVariant(generated)
         ? `<div class="type-preview-source"><b>유사문항</b><small>${source}</small></div>`
@@ -585,6 +585,16 @@
     return printFontsLoading;
   }
 
+  // 2026-12-08: 교재 원문(textbookOriginal)이 있는 유형은 기준 난이도의 첫 문항을 교재 그대로 낸다. 그다음 문항부터 수를 바꾼 문제.
+  function textbookQuestion(type, difficulty) {
+    if (difficulty !== 0 || type.sourceRelationship === "same-source-compound-owner") return null;
+    const original = generatorApi.textbookOriginal?.(type);
+    if (!original) return null;
+    return type.generationMode === "fixed-verified-pool"
+      ? { ...original, generationMode: "fixed-verified-pool", verifiedPoolIndex: 0, verifiedVariantCount: type.verifiedVariantCount }
+      : original;
+  }
+
   function buildQuestions() {
     preloadPrintFonts();
     const selected = selectedQuestionTypes().filter(type => type?.generator && !type.reviewLocked && bankAccess.canAccess(type.grade, type.term));
@@ -601,6 +611,7 @@
     const difficulties = difficultyList();
     const occurrenceByType = new Map();
     const typeOrdinal = new Map();
+    const originalUsed = new Set();
     let nextQuestions;
     try { nextQuestions = plannedTypes.map((type, index) => {
       // 같은 유형이 여러 번 나오면 고른 난이도를 차례로 돌려 쓴다(유형마다 쉬움·기준·어려움이 고르게 섞이도록).
@@ -611,11 +622,12 @@
       const poolKey = `${type.id}|${difficulty}`;
       const typeAnswers = seenAnswersByType.get(type.id) || new Set();
       const typePoolIndices = seenPoolIndicesByType.get(poolKey) || new Set();
-      let generated;
+      let generated = originalUsed.has(type.id) ? null : textbookQuestion(type, difficulty);
+      if (generated) originalUsed.add(type.id);
       let uniquePromptFallback;
       const fixedPool = type.generationMode === "fixed-verified-pool";
       const attemptLimit = fixedPool ? Math.max(32, Number(type.verifiedVariantCount) || 0) : 32;
-      for (let attempt = 0; attempt < attemptLimit; attempt += 1) {
+      for (let attempt = 0; !generated && attempt < attemptLimit; attempt += 1) {
         const seed = (baseSeed + index * 7919 + attempt * 104729 + hash(type.id)) >>> 0;
         const variant = fixedPool ? attempt : index;
         const candidate = generatorApi.generate(type, level.rank, difficulty, seed, variant);

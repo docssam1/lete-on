@@ -257,12 +257,12 @@
   /* 예제 4-4 각의 이등분선이 만든 삼각형의 꼭짓각 */
   S['2:ex4-4'] = ({ fig, ans }) => {
     const [Nn, G0, Dd, , Rr] = fig.poly(0);                    // ㄴ ㄱ ㄷ ㄴ ㄹ ㄷ
-    const apex = 2 * (180 - ans), h = (180 - apex) / 2, half = h / 2;
+    const apex = 2 * (ans - 90), h = (180 - apex) / 2, half = h / 2;   // 각 ㄴㄹㄷ = 90° + 꼭짓각 ÷ 2
     const Rr2 = fig.poly(0)[4], K = arcAt(fig, Rr2)[0]; if (!K) return null;
     return {
       given: [apex === 90 ? '직각' : `${apex}°`, '두 밑각을 이등분'], ask: '각 ㄴㄹㄷ의 크기',
       steps: [
-        st(`삼각형 ㄱㄴㄷ의 세 각의 합은 180°예요. 두 밑각의 합을 구해요.`, `밑각의 합 = 180° − ${apex}° = ${2 * h}°`, [{ k: 'poly', pts: [Nn, G0, Dd], col: B, fill: .05 }, W(G0, Nn, Dd, 34, B, `${apex}°`, 40), W(Nn, Dd, G0, 40, B), W(Dd, Nn, G0, 40, B), { k: 't', c: [Nn[0] + 8, Nn[1] - 56], s: `합 ${2 * h}°`, col: B, size: 19 }], [], '삼각형의 세 각의 합은 180°'),
+        st(`삼각형 ㄱㄴㄷ의 세 각의 합은 180°예요. 두 밑각의 합을 구해요.`, `밑각의 합 = 180° − ${apex}° = ${2 * h}°`, [{ k: 'poly', pts: [Nn, G0, Dd], col: B, fill: .05 }, W(G0, Nn, Dd, 34, B, apex < 100 ? `${apex}°` : '', 40), W(Nn, Dd, G0, 40, B), W(Dd, Nn, G0, 40, B), { k: 't', c: [Nn[0] + 8, Nn[1] - 56], s: `합 ${2 * h}°`, col: B, size: 19 }], [], '삼각형의 세 각의 합은 180°'),
         st('ㄴ, ㄷ에서 그은 선이 밑각을 이등분해요. 삼각형 ㄴㄹㄷ의 두 밑각은 그 절반이에요.', `${2 * h}° ÷ 2 = ${h}°`, [{ k: 'poly', pts: [Nn, Rr2, Dd], col: G, fill: .08 }, W(Nn, Dd, Rr2, 56, G), W(Dd, Nn, Rr2, 56, G), { k: 't', c: [Dd[0] - 8, Dd[1] - 56], s: `합 ${h}°`, col: G, size: 19 }], [], '이등분하면 크기가 반이에요'),
         st('삼각형 ㄴㄹㄷ의 세 각의 합은 180°예요.', `각 ㄴㄹㄷ = 180° − ${h}° = ${ans}°`, [{ k: 'by', of: K, col: R, lab: `${ans}°`, lr: K.r + 20, dr: 2 }], [], '삼각형의 세 각의 합은 180°')
       ],
@@ -427,8 +427,18 @@
     };
   };
 
+  const SPECS = root.AdvisorBoardSpecs = root.AdvisorBoardSpecs || {};
+  root.AdvisorBoardKit = { st, B, G, R, FM, relabel, between, dirOf, close };
+  /* 2026-12-08 원장 「원문만 판서야」: 새로 만드는 판서는 여기에 등록한다. 유사문제(practice)에는 붙이지 않는다 */
+  const ORIG = root.AdvisorOriginalSpecs = root.AdvisorOriginalSpecs || {};
+  const registered = (typeId, question, prompt, opts) => {
+    const fn = (!(opts && opts.practice) && ORIG[typeId]) || SPECS[typeId] || (SPECS.fallback && SPECS.fallback(typeId)), svg = fn && prompt.querySelector('svg'); if (!svg) return null;
+    try { return fn({ fig: relabel(FM.parse(svg)), svg, ans: parseInt(String(question.answer).replace(/<[^>]*>/g, '').replace(/[^\d]/g, ''), 10), question, prompt }) || null; }
+    catch (e) { console.warn('advisor board spec:', typeId, e); return null; }
+  };
+
   root.AdvisorBoards = {
-    build(typeId, question, prompt) {
+    build(typeId, question, prompt, opts) {
       const id = String(typeId || '');
       if (PATTERN.has(id)) return patternStrip({ prompt, ans: parseInt((String(question.answer).match(/(\d+)\s*개?\s*$/u) || [])[1], 10) });
       if (id === '4-1s-u2-practice-7-original') return rayNumbers({ prompt, question });
@@ -439,7 +449,7 @@
         catch (e) { console.warn('advisor board spec:', typeId, e); return null; }
       }
       const m = id.match(/^4-1i-u(\d+)-p\d+-practice-(\d+)$/), e = id.match(/^4-1i-u(\d+)-p\d+-example-(\d+-\d+)$/);
-      const fn = m ? S[`${m[1]}:${m[2]}`] : e ? S[`${e[1]}:ex${e[2]}`] : null; if (!fn) return null;
+      const fn = m ? S[`${m[1]}:${m[2]}`] : e ? S[`${e[1]}:ex${e[2]}`] : null; if (!fn) return registered(id, question, prompt, opts);
       const svg = prompt.querySelector('svg'); if (!svg) return null;
       try {
         const fig = FM.parse(svg), ans = parseInt(String(question.answer).replace(/[^\d]/g, ''), 10);

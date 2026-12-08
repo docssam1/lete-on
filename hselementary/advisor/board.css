@@ -43,7 +43,8 @@
 .ad-layer text, .ad-hand { font-family: "Gaegu", "Apple SD Gothic Neo", sans-serif; }
 .ad-layer .ad-pen { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ad-pen-write .8s ease-out forwards; }
 .ad-layer .ad-fade { opacity: 0; animation: ad-text-reveal .55s ease forwards; }
-.ad-layer .is-static { animation: none !important; stroke-dasharray: none; stroke-dashoffset: 0; opacity: 1; }
+.ad-layer .is-static { animation: none !important; stroke-dashoffset: 0; opacity: 1; }
+.ad-layer .ad-pen.is-static { stroke-dasharray: none; }
 .ad-layer .is-old { opacity: .5; }
 .ad-question-marks .ad-ul { fill: none; stroke: #d4452f; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ad-pen-write .5s ease-out forwards; }
 .ad-question-marks .ad-ul.is-static { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
