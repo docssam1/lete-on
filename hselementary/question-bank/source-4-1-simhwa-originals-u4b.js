@@ -23,7 +23,7 @@
   const hollowArrow = (x, y) => path(`M${x} ${y - 3}H${x + 9}V${y - 7}L${x + 17} ${y}L${x + 9} ${y + 7}V${y + 3}H${x}Z`, "#fff", INK, 1);
 
   const p = s => `<p style="word-break:keep-all">${s}</p>`;
-  const side = (s, fig, w) => `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px"><p style="flex:1 1 300px;min-width:0;margin:0;word-break:keep-all">${s}</p><div style="flex:0 1 ${w}px;width:${w}px;min-width:0;max-width:100%">${fig}</div></div>`;
+  const side = (s, fig, w, basis = 300) => `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px"><p style="flex:1 1 ${basis}px;min-width:0;margin:0;word-break:keep-all">${s}</p><div style="flex:0 1 ${w}px;width:${w}px;min-width:0;max-width:100%">${fig}</div></div>`;
   const inline = (w, h, label, body, extra) => `<svg viewBox="0 0 ${w} ${h}" style="width:${w}px;height:${h}px;display:inline-block;vertical-align:middle;margin:0 3px" role="img" aria-label="${label}"${extra || ""}>${body}</svg>`;
 
   /* 7칸 디지털 숫자: (x, y) 왼쪽 위, w × h, 굵기 t */
@@ -214,7 +214,7 @@
       solution: "왼쪽 모양을 시계 반대 방향으로 90°씩 돌려 가며 이어 붙였습니다. 4개마다 같은 모양이 되풀이됩니다.<br>㉠은 여섯째 모양이므로 둘째 모양과 같고, 2번째, 6번째, 10번째, … 에 나옵니다.<br>274 ÷ 4 = 68 … 2이므로 4개씩 68묶음에 1개씩 있고, 남은 2개 중 둘째 모양이 1개 더 있습니다.<br>68 + 1 = 69(개)입니다."
     },
     "4-1-u4-t3-3": {
-      prompt: side("보기와 같은 규칙으로 빈칸에 알맞은 무늬를 그려 넣어라.", bogi32, 432) + fig32(false),
+      prompt: side("보기와 같은 규칙으로 빈칸에 알맞은 무늬를 그려 넣어라.", bogi32, 290, 140) + fig32(false),
       answer: "답 그림과 같은 무늬",
       solution: "보기의 윗줄은 주어진 모양과 180° 돌린 모양을 번갈아 이어 붙였고, 아랫줄은 윗줄을 아래쪽으로 뒤집은 모양입니다.<br>같은 규칙으로 윗줄에는 주어진 모양과 180° 돌린 모양을 번갈아 그립니다.<br>아랫줄에는 바로 위의 모양을 아래쪽으로 뒤집어 그립니다.<br>(보기의 둥근 선만 보면 아랫줄을 '바로 위의 모양을 시계 방향으로 90° 돌린 것'으로 볼 수도 있습니다. 그렇게 보면 아랫줄이 다르게 그려집니다.)",
       answerVisual: fig32(true)

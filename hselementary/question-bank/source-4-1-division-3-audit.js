@@ -39,7 +39,7 @@ const sourceAnchors = {
   6: { firstPages: 416, firstRate: 18, secondPages: 408, targetPages: 576, answerName: "인성이", answerDays: 2 },
   7: { firstTurns: 608, firstSeconds: 76, secondTurns: 637, secondSeconds: 49, targetSeconds: 138, answer: 690 },
   8: { firstWeeks: 98, firstExtraDays: 1, firstDays: 687, secondDays: 88, answerOrbits: 7, answerRemainderDays: 71 },
-  9: { totalGrams: 6100, multiplier: 3, extraGrams: 50, answer: 450, rejectedPencilAnswer: 4250 },
+  9: { totalGrams: 6100, multiplier: 3, extraGrams: 50, firstGrams: 450, answer: 4250 },
   10: { firstLength: 108, firstSpeed: 43, firstTime: 23, tunnelLength: 881, secondLength: 111, secondSpeed: 32, answerSeconds: 31 }
 };
 
@@ -126,7 +126,7 @@ function assertAnswer(variant, payload, generated) {
   if (variant === 6) assert(answerText.includes(payload.winner) && tokens.includes(payload.dayDifference), "더 빨리 읽은 학생과 날짜 차이가 답에 없습니다.");
   if (variant === 7) assert(tokens.includes(payload.answer), "회전 횟수 차가 답에 없습니다.");
   if (variant === 8) assert(tokens.includes(payload.orbits) && tokens.includes(payload.remainderDays), "공전 횟수와 남은 날이 답에 없습니다.");
-  if (variant === 9) assert(tokens.includes(payload.firstGrams), "가 봉지의 무게가 답에 없습니다.");
+  if (variant === 9) assert(tokens.includes(payload.thirdGrams) && /다 봉지에는 설탕이 몇 g/.test(visibleText(generated.prompt)), "다 봉지의 무게를 묻고 답해야 합니다.");
   if (variant === 10) assert(tokens.includes(payload.secondTime), "두 번째 열차의 통과 시간이 답에 없습니다.");
 }
 
@@ -273,8 +273,9 @@ for (let first = 1; first < sourceAnchors[9].totalGrams; first += 1) {
   const third = sourceAnchors[9].multiplier * second + sourceAnchors[9].extraGrams;
   if (first + second + third === sourceAnchors[9].totalGrams) sourceSugarCandidates.push(first);
 }
-check(sameArray(sourceSugarCandidates, [sourceAnchors[9].answer]), "원문 Mission 5의 가 봉지는 450g 하나여야 합니다.");
-check(sourceAnchors[9].rejectedPencilAnswer === 4250 && sourceAnchors[9].rejectedPencilAnswer !== sourceAnchors[9].answer, "손글씨 오답 4250g을 차단하지 못했습니다.");
+check(sameArray(sourceSugarCandidates, [sourceAnchors[9].firstGrams]), "원문 Mission 5의 가 봉지는 450g 하나여야 합니다.");
+/* 교재는 ㉰ 봉지를 묻는다(심화 37쪽 Mission 5). */
+check((sourceAnchors[9].firstGrams * 3 + 50) * 3 + 50 === sourceAnchors[9].answer, "원문 Mission 5의 ㉰ 봉지는 4250g이어야 합니다.");
 check(sourceAnchors[10].firstSpeed * sourceAnchors[10].firstTime - sourceAnchors[10].firstLength === sourceAnchors[10].tunnelLength && (sourceAnchors[10].tunnelLength + sourceAnchors[10].secondLength) / sourceAnchors[10].secondSpeed === sourceAnchors[10].answerSeconds, "원문 Mission 6의 통과 시간은 31초여야 합니다.");
 
 const signatures = new Map();
@@ -315,4 +316,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log(`4-1 나눗셈 알아보기 전용 감사 통과: 원문 11항목 · 공개 11 · ${generatedCount.toLocaleString()}회 독립 계산 · 날짜와 정답 후보 전수검사 · 손글씨 오답 2건 차단`);
+console.log(`4-1 나눗셈 알아보기 전용 감사 통과: 원문 11항목 · 공개 11 · ${generatedCount.toLocaleString()}회 독립 계산 · 날짜와 정답 후보 전수검사 · 손글씨 오답 1건 차단`);

@@ -2067,7 +2067,7 @@
     6: { firstPages: 416, firstRate: 18, secondPages: 408, targetPages: 576, answerName: "인성이", answerDays: 2 },
     7: { firstTurns: 608, firstSeconds: 76, secondTurns: 637, secondSeconds: 49, targetSeconds: 138, answer: 690 },
     8: { firstWeeks: 98, firstExtraDays: 1, firstDays: 687, secondDays: 88, answerOrbits: 7, answerRemainderDays: 71 },
-    9: { totalGrams: 6100, multiplier: 3, extraGrams: 50, answer: 450, rejectedPencilAnswer: 4250 },
+    9: { totalGrams: 6100, multiplier: 3, extraGrams: 50, firstGrams: 450, answer: 4250 },
     10: { firstLength: 108, firstSpeed: 43, firstTime: 23, tunnelLength: 881, secondLength: 111, secondSpeed: 32, answerSeconds: 31 }
   };
   const source41DivisionFourSourceAnchors = {
@@ -10209,12 +10209,12 @@
         }
         if (candidates.length !== 1 || candidates[0] !== firstGrams) throw new Error("첫째 설탕 봉지의 무게가 하나로 정해지지 않습니다.");
         const payload = { variant, level, firstGrams, multiplier, extraGrams, secondGrams, thirdGrams, totalGrams, candidates, sourceAnchor, complexity: complexityBase + totalGrams * 100 + multiplier * 100 + extraGrams };
-        const evidence = source41Evidence("three-sugar-bags-from-total", payload, firstGrams);
-        const prompt = `설탕이 가, 나, 다 세 봉지에 모두 ${format(totalGrams)}g 들어 있습니다. 나 봉지는 가 봉지의 ${multiplier}배보다 ${format(extraGrams)}g 더 많고, 다 봉지는 나 봉지의 ${multiplier}배보다 ${format(extraGrams)}g 더 많습니다. 가 봉지에는 설탕이 몇 g 들어 있는지 구하세요.${evidence}`;
+        const evidence = source41Evidence("three-sugar-bags-from-total", payload, thirdGrams);
+        const prompt = `설탕이 가, 나, 다 세 봉지에 모두 ${format(totalGrams)}g 들어 있습니다. 나 봉지는 가 봉지의 ${multiplier}배보다 ${format(extraGrams)}g 더 많고, 다 봉지는 나 봉지의 ${multiplier}배보다 ${format(extraGrams)}g 더 많습니다. 다 봉지에는 설탕이 몇 g 들어 있는지 구하세요.${evidence}`;
         const added = extraGrams + multiplier * extraGrams + extraGrams;
         const groupCount = 1 + multiplier + multiplier * multiplier;
-        const solution = `가 봉지를 한 묶음으로 보면 나 봉지는 ${multiplier}묶음과 ${format(extraGrams)}g, 다 봉지는 ${multiplier * multiplier}묶음과 ${format(multiplier * extraGrams + extraGrams)}g입니다. 더해진 양 ${format(added)}g을 빼면 ${format(totalGrams - added)}g이고 같은 묶음은 ${groupCount}개입니다. 따라서 가 봉지는 ${format(totalGrams - added)}÷${groupCount}=${format(firstGrams)}g입니다. 나 봉지는 ${format(secondGrams)}g, 다 봉지는 ${format(thirdGrams)}g입니다.`;
-        return result(prompt, firstGrams, solution);
+        const solution = `가 봉지를 한 묶음으로 보면 나 봉지는 ${multiplier}묶음과 ${format(extraGrams)}g, 다 봉지는 ${multiplier * multiplier}묶음과 ${format(multiplier * extraGrams + extraGrams)}g입니다. 더해진 양 ${format(added)}g을 빼면 ${format(totalGrams - added)}g이고 같은 묶음은 ${groupCount}개입니다. 따라서 가 봉지는 ${format(totalGrams - added)}÷${groupCount}=${format(firstGrams)}g입니다. 나 봉지는 ${format(secondGrams)}g, 다 봉지는 ${format(thirdGrams)}g입니다. 따라서 답은 ${format(thirdGrams)}g입니다.`;
+        return result(prompt, thirdGrams, solution);
       }
 
       let firstLength = 0; let secondLength = 0; let firstSpeed = 0; let firstTime = 0; let tunnelLength = 0; let secondSpeed = 0; let secondTime = 0;
