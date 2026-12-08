@@ -60,23 +60,29 @@
     const { c, r, col, lab, fresh, i } = o;
     let { start, end } = o; if (end < start) end += 360;
     const span = end - start, p0 = pt(c, r, start), p1 = pt(c, r, end), large = span > 180 ? 1 : 0;
-    const delay = fresh ? `${(i * .45).toFixed(2)}s` : '0s';
+    const delay = fresh ? `${(i * GAP).toFixed(2)}s` : '0s';
     const cls = fresh ? '' : ' is-static';
     const fill = mk('path', { d: `M${r1(c[0])} ${r1(c[1])}L${r1(p0[0])} ${r1(p0[1])}A${r} ${r} 0 ${large} 0 ${r1(p1[0])} ${r1(p1[1])}Z`, fill: col, 'fill-opacity': o.fill ?? .2, stroke: 'none', class: 'ad-fade' + cls }, g);
     const arc = mk('path', { d: `M${r1(p0[0])} ${r1(p0[1])}A${r} ${r} 0 ${large} 0 ${r1(p1[0])} ${r1(p1[1])}`, fill: 'none', stroke: col, 'stroke-width': 3, 'stroke-linecap': 'round', pathLength: 1, class: 'ad-pen' + cls }, g);
     fill.style.animationDelay = arc.style.animationDelay = delay;
     if (lab) text(g, { c: pt(c, o.lr || r + 13, o.la ?? (start + span / 2)), s: lab, col, size: o.size || 22, fresh, i: i + .5 });
   }
+  /* 손글씨 글꼴(LV Hand)은 같은 크기에서 폭이 1.4~1.6배 좁다. 판서 파일들의 size 값은 그대로 두고 여기서 키워 같은 자리를 차지하게 한다. */
+  const HAND_SCALE = 1.65;
   function text(g, o) {
-    const t = mk('text', { x: r1(o.c[0]), y: r1(o.c[1] + (o.size || 22) * .34), 'text-anchor': 'middle', 'font-size': o.size || 22, fill: o.col || COL.ink, stroke: '#fffdf6', 'stroke-width': 3.2, 'paint-order': 'stroke', class: 'ad-hand' + (o.fresh ? ' ad-fade' : ' is-static'), 'font-weight': 700 }, g);
+    const size = Math.round((o.size || 22) * HAND_SCALE * 10) / 10;
+    const t = mk('text', { x: r1(o.c[0]), y: r1(o.c[1] + size * .3), 'text-anchor': 'middle', 'font-size': size, fill: o.col || COL.ink, stroke: '#fffdf6', 'stroke-width': 3.2, 'paint-order': 'stroke', class: 'ad-hand' + (o.fresh ? ' ad-fade' : ' is-static'), 'font-weight': 700 }, g);
     t.textContent = o.s;
     const flip = (g.ownerSVGElement?.style.transform || '').match(/scale\(\s*(-?1)\s*,\s*(-?1)\s*\)/);   // 뒤집거나 돌린 그림에서도 글자는 바로
     if (flip) t.setAttribute('transform', `translate(${r1(o.c[0])} ${r1(o.c[1])}) scale(${flip[1]} ${flip[2]}) translate(${-r1(o.c[0])} ${-r1(o.c[1])})`);
-    if (o.fresh) t.style.animationDelay = `${((o.i || 0) * .45).toFixed(2)}s`;
+    if (o.fresh) t.style.animationDelay = `${((o.i || 0) * GAP).toFixed(2)}s`;
     return t;
   }
 
+  /* 표시를 하나씩 긋는 간격(초). 한 단계에 표시가 많으면 좁혀 다 그려지기까지 4초를 넘기지 않는다. */
+  let GAP = .45;
   function drawOps(g, fig, ops, fresh) {
+    GAP = Math.min(.45, 3.6 / Math.max(1, ops.length));
     ops.forEach((op, i) => {
       const col = COL[op.col] || op.col || COL.blue, cls = fresh ? '' : ' is-static';
       const arcOf = () => (typeof op.of === 'object' ? op.of : fig.arcs.find(a => a.label === op.of));
@@ -93,23 +99,23 @@
         const d = op.pts.map((p, k) => `${k ? 'L' : 'M'}${r1(p[0])} ${r1(p[1])}`).join('') + 'Z';
         const f = mk('path', { d, fill: col, 'fill-opacity': op.fill ?? .1, stroke: 'none', class: 'ad-fade' + cls }, g);
         const l = mk('path', { d, fill: 'none', stroke: col, 'stroke-width': 2.2, 'stroke-linejoin': 'round', pathLength: 1, class: 'ad-pen' + cls }, g);
-        f.style.animationDelay = l.style.animationDelay = fresh ? `${(i * .45).toFixed(2)}s` : '0s';
+        f.style.animationDelay = l.style.animationDelay = fresh ? `${(i * GAP).toFixed(2)}s` : '0s';
       } else if (op.k === 'ring') {
         const t = fig.texts.filter(x => x.s === op.text)[op.nth || 0]; if (!t) return;
         const b = t.el.getBBox();
         const e = mk('ellipse', { cx: r1(b.x + b.width / 2), cy: r1(b.y + b.height / 2), rx: r1(b.width / 2 + 6), ry: r1(b.height / 2 + 3.5), fill: 'none', stroke: col, 'stroke-width': 2.2, pathLength: 1, class: 'ad-pen' + cls }, g);
-        e.style.animationDelay = fresh ? `${(i * .45).toFixed(2)}s` : '0s';
+        e.style.animationDelay = fresh ? `${(i * GAP).toFixed(2)}s` : '0s';
       } else if (op.k === 'p') {   // 임의 모양: d(필수), fill(투명도), w(선 굵기), dash
-        if (op.fill) { const f = mk('path', { d: op.d, fill: col, 'fill-opacity': op.fill, stroke: 'none', class: 'ad-fade' + cls }, g); f.style.animationDelay = fresh ? `${(i * .45).toFixed(2)}s` : '0s'; }
-        if (op.w !== 0) { const l = mk('path', { d: op.d, fill: 'none', stroke: col, 'stroke-width': op.w || 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: (op.dash ? 'ad-fade' : 'ad-pen') + cls }, g); if (op.dash) l.setAttribute('stroke-dasharray', op.dash); else l.setAttribute('pathLength', 1); l.style.animationDelay = fresh ? `${(i * .45).toFixed(2)}s` : '0s'; }
+        if (op.fill) { const f = mk('path', { d: op.d, fill: col, 'fill-opacity': op.fill, stroke: 'none', class: 'ad-fade' + cls }, g); f.style.animationDelay = fresh ? `${(i * GAP).toFixed(2)}s` : '0s'; }
+        if (op.w !== 0) { const l = mk('path', { d: op.d, fill: 'none', stroke: col, 'stroke-width': op.w || 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: (op.dash ? 'ad-fade' : 'ad-pen') + cls }, g); if (op.dash) l.setAttribute('stroke-dasharray', op.dash); else l.setAttribute('pathLength', 1); l.style.animationDelay = fresh ? `${(i * GAP).toFixed(2)}s` : '0s'; }
       } else if (op.k === 'c') {   // 동그라미·점: c(중심), r, fill(투명도), w
         const e = mk('circle', { cx: r1(op.c[0]), cy: r1(op.c[1]), r: op.r || 12, fill: op.fill ? col : 'none', 'fill-opacity': op.fill || 0, stroke: op.w === 0 ? 'none' : col, 'stroke-width': op.w || 2.4, pathLength: 1, class: 'ad-pen' + cls }, g);
-        e.style.animationDelay = fresh ? `${(i * .45).toFixed(2)}s` : '0s';
+        e.style.animationDelay = fresh ? `${(i * GAP).toFixed(2)}s` : '0s';
       } else if (op.k === 't') {
         text(g, { c: op.c, s: op.s, col, size: op.size, fresh, i });
       } else if (op.k === 'l') {
         const l = mk('path', { d: `M${r1(op.p[0])} ${r1(op.p[1])}L${r1(op.q[0])} ${r1(op.q[1])}`, stroke: col, 'stroke-width': op.w || 2.4, 'stroke-linecap': 'round', fill: 'none', pathLength: 1, class: 'ad-pen' + cls }, g);
-        l.style.animationDelay = fresh ? `${(i * .45).toFixed(2)}s` : '0s';
+        l.style.animationDelay = fresh ? `${(i * GAP).toFixed(2)}s` : '0s';
       }
     });
   }
@@ -156,6 +162,27 @@
     });
   }
 
+  /* ---- 글로 적힌 보기(㉠, ㉡, ① …)에 ○·× 표시 ---- */
+  /* marks = [[보기 기호, 'o'|'x', 이번 단계에 새로 긋는가]]. 보기 줄(글이 그 기호로 시작)을 먼저 찾고, 없으면 처음 나온 곳. 그림(svg) 안의 기호는 ops로 그린다. */
+  function markOptions(prompt, overlay, marks) {
+    if (!marks || !marks.length) return;
+    const base = prompt.getBoundingClientRect();
+    const walker = document.createTreeWalker(prompt, NodeFilter.SHOW_TEXT, { acceptNode(n) { return n.parentElement && !n.parentElement.closest('.ad-question-marks,script,style,svg') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
+    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    let k = 0;
+    marks.forEach(([key, kind, fresh]) => {
+      const node = nodes.find(n => n.nodeValue.trimStart().startsWith(key)) || nodes.find(n => n.nodeValue.includes(key));
+      if (!node) return;
+      const at = node.nodeValue.indexOf(key), range = document.createRange();
+      range.setStart(node, at); range.setEnd(node, at + key.length);
+      const rc = range.getClientRects()[0]; if (!rc) return;
+      const r = r1(Math.max(rc.width, 14) / 2 + 3), x = r1(Math.max(r + 1.5, (rc.left + rc.right) / 2 - base.left)), y = r1((rc.top + rc.bottom) / 2 - base.top);   // 왼쪽 끝 기호도 잘리지 않게
+      const d = kind === 'o' ? `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0` : `M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}`;
+      const path = mk('path', { d, pathLength: 1, class: `ad-opt ad-opt-${kind === 'o' ? 'o' : 'x'}` + (fresh ? '' : ' is-static') }, overlay);
+      if (fresh) path.style.animationDelay = `${(k++ * .35).toFixed(2)}s`;
+    });
+  }
+
   /* ---- 지문 아래 글 표시 ---- */
   /* 쌓은 분수(.math-fraction)는 분자·분모 글이 붙어 읽히므로 「분자/분모」로 바꿔 읽는다 */
   function plainOf(root) {
@@ -191,5 +218,5 @@
     return { ask, given: given.slice(0, 8) };
   }
 
-  root.FigureMarks = { plainOf, parse, paintFigure, highlight, autoNote, clearLayer, isect, ang, pt, COL };
+  root.FigureMarks = { plainOf, parse, paintFigure, highlight, markOptions, autoNote, clearLayer, isect, ang, pt, COL };
 })(window);
