@@ -43,8 +43,7 @@ window.HSE_LOWER_RELEASE_20261122 = Object.assign(window.HSE_LOWER_RELEASE_20261
   "sourceItemId": "4-1-u4-e2-example-2-3",
   "key": "orig41U4E2Example23Creative",
   "problemVisual": true,
-  "answerVisual": false,
-  "creative": true
+  "answerVisual": false
  },
  "4-1-u4-t2-7": {
   "sourceItemId": "4-1-u4-e2-mission-2",
@@ -57,15 +56,13 @@ window.HSE_LOWER_RELEASE_20261122 = Object.assign(window.HSE_LOWER_RELEASE_20261
   "sourceItemId": "4-1-u4-e3-example-3-2",
   "key": "orig41U4E3Example32Creative",
   "problemVisual": true,
-  "answerVisual": false,
-  "creative": true
+  "answerVisual": false
  },
  "4-1-u4-t3-9": {
   "sourceItemId": "4-1-u4-e3-mission-4",
   "key": "orig41U4E3Mission4Creative",
   "problemVisual": true,
-  "answerVisual": false,
-  "creative": true
+  "answerVisual": false
  },
  "4-1-u4-t4": {
   "sourceItemId": "4-1-u4-e4-exploration",
