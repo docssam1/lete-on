@@ -1,6 +1,7 @@
 import { unitParts, partProblems, lessonsByUnit, STUDY_GAMES, STUDY_BOARDS } from "./study-map.js?v=20261207d";
 import { course2ConceptSlides } from "./course2-deck.js?v=20261208u";
 import { jo } from "./concept-board-kit.js?v=20261124f";
+import { sayOld } from "./geo-notation.js?v=20261208y";
 
 // 차시 덱의 장과 독쌤 말 — study.js(화면)와 tools/export-study-voice.mjs(음성 목록)가 같이 쓴다.
 // 한 단원 = 차시 2번(원장 2026-10-29 「1단원을 2번으로 끊어 줘야 하고」 · 본책이 개념 1·2 묶음으로 나뉜 대로, 7권 2단원·10권 1단원은 3번):
@@ -27,7 +28,7 @@ function fnv(text) {
   for (const char of String(text)) { hash ^= char.codePointAt(0); hash = Math.imul(hash, 0x01000193) >>> 0; }
   return hash.toString(36);
 }
-export const voiceLine = (kind, text) => ({ id: `fcs-${kind}-${fnv(text)}`, text });
+export const voiceLine = (kind, raw) => { const text = sayOld(raw); return { id: `fcs-${kind}-${fnv(text)}`, text }; };
 
 // 덱 밖의 고정 말(덱 안 게임·골든벨이 끝났을 때, 불러오기 실패)
 export const FIXED_LINES = Object.freeze({

@@ -35,3 +35,6 @@ export function symHtml(html) {
 export const symSpoken = (text) => String(text ?? "").replace(TOKEN, (_, k, t) => `${NAME[k]} ${t}`);
 // 기호를 뺀 글(제목·목록처럼 글자만 쓸 곳)
 export const symPlain = symSpoken;
+
+// 독쌤 말은 옛 녹음대로 「까닭」(원장 2026-12-08 「음성은 그냥 까닭이라 하자」 — 화면 글은 「이유」)
+export const sayOld = (t) => String(t ?? "").replace(/이유(가|는|로|예요|를|와|도|의)?/g, (_, j) => "까닭" + ({ 가: "이", 는: "은", 로: "으로", 예요: "이에요", 를: "을", 와: "과" }[j] ?? (j || "")));
