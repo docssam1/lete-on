@@ -32,3 +32,6 @@ button{min-height:44px}.type-row{min-height:48px}.text-button{min-height:44px;pa
 .type-preview-head strong{color:#111;font-size:14px}
 .type-preview .question-prompt{padding:12px 0 8px}
 @media (hover:none),(max-width:899px){.type-preview{display:none!important}}
+/* 2026-12-09: 문항을 고른 뒤(수업 화면)에 열린 단원이 눌려 아래 단원·유형으로 내려갈 수 없던 것을 고침 */
+.unit-list{grid-auto-rows:max-content;align-content:start}
+.unit-block{min-height:max-content}
