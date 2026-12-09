@@ -136,17 +136,24 @@
     const tips = [184, 132, 108, 128, 169];
     let body = "";
     const drawHand = (xs, name) => {
-      const lo = Math.min(...xs) - 11, hi = Math.max(...xs) + 11;
       const stroke = 'fill="none" stroke="#444" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"';
-      // 손바닥: 바깥 윤곽과 손목
-      body += `<path d="M${lo} 262 C${lo - 5} 300 ${lo + 3} 330 ${lo + 14} 352 M${hi} 262 C${hi + 5} 300 ${hi - 3} 330 ${hi - 14} 352" ${stroke}/>`;
-      // 손가락: 가늘고 둥근 끝(엄지는 짧게)
-      xs.forEach((x, i) => {
+      const c = xs.reduce((sum, x) => sum + x, 0) / xs.length;
+      const order = xs.map((x, i) => ({ x: c + (x - c) * 0.74, i })).sort((a, b) => a.x - b.x); // 숫자는 넓게, 손가락은 모아서
+      const hw = 7.5; // 손가락 반 너비
+      // 손가락: 가늘고 둥근 끝, 손가락 사이는 낮은 U자로 이어 손 모양을 만든다.
+      order.forEach(({ x, i }, k) => {
         const top = tips[i];
-        body += `<path d="M${x - 10} 290 V${top + 11} Q${x - 10} ${top} ${x} ${top} Q${x + 10} ${top} ${x + 10} ${top + 11} V290" ${stroke}/>`;
-        body += `<circle cx="${x}" cy="${top + 17}" r="7.5" fill="#fff" stroke="#444" stroke-width=".9"/>`;
-        body += svgText(x, top + 17.5, i + 1, 10, "middle");
+        body += `<path d="M${x - hw} 258 V${top + hw} Q${x - hw} ${top} ${x} ${top} Q${x + hw} ${top} ${x + hw} ${top + hw} V258" ${stroke}/>`;
+        if (k < order.length - 1) {
+          const nx = order[k + 1].x;
+          body += `<path d="M${x + hw} 258 Q${(x + nx) / 2} 268 ${nx - hw} 258" ${stroke}/>`;
+        }
+        body += `<circle cx="${x}" cy="${top + 15}" r="6.5" fill="#fff" stroke="#444" stroke-width=".9"/>`;
+        body += svgText(x, top + 15.5, i + 1, 9.5, "middle");
       });
+      const lo = order[0].x - hw, hi = order[order.length - 1].x + hw;
+      // 손바닥 바깥 윤곽과 손목
+      body += `<path d="M${lo} 258 C${lo - 8} 298 ${lo - 2} 332 ${lo + 14} 354 M${hi} 258 C${hi + 8} 298 ${hi + 2} 332 ${hi - 14} 354" ${stroke}/>`;
     };
     drawHand(leftX, "left"); drawHand(rightX, "right");
     body += svgText(198, 372, "왼손", 14, "middle", `data-u6b-hand="left"`);
