@@ -24,3 +24,11 @@ button{min-height:44px}.type-row{min-height:48px}.text-button{min-height:44px;pa
  .board-card{min-height:0}
  .board-hint{margin:12px 0}
 }
+
+/* 2026-12-09: 목록 문항에 마우스를 올리면 뜨는 문제 미리보기 */
+.type-preview{position:fixed;z-index:60;box-sizing:border-box;padding:12px 20px 4px;background:#fff;border:1px solid #d9d9d9;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.18);max-height:min(78vh,640px);overflow:hidden;pointer-events:none}
+.type-preview[hidden]{display:none}
+.type-preview-head{display:flex;gap:10px;align-items:baseline;padding-bottom:8px;border-bottom:1px solid #eee;font-size:12.5px;color:#666}
+.type-preview-head strong{color:#111;font-size:14px}
+.type-preview .question-prompt{padding:12px 0 8px}
+@media (hover:none),(max-width:899px){.type-preview{display:none!important}}

@@ -90,6 +90,64 @@
   function enrichType(typeId) { const grade = choiceValue("gradeFilter"), term = choiceValue("termFilter"); return listTypes(grade, term).find(entry => entry.type.id === typeId)?.type || null; }
   /* 2026-12-07: 심화 생성기를 빌려 쓰는 실력 유형은 「교재 문제」에 교재 원문(textbookOriginal)을 쓴다. */
   function generate(type, seed) { return bank?.generators.textbookOriginal?.(type) || bank?.generators.generate(type, 1, 0, seed, type.variant ?? 0) || null; }
+  /* 2026-12-09: 목록의 문항에 마우스를 올리거나 키보드 초점이 가면 문제를 팝업으로 미리 보여 준다(마우스가 있는 화면만).
+     팝업 그림의 id를 바꾸고 판서 표시(data-board-target)를 떼어 열려 있는 문제·판서와 섞이지 않게 한다. */
+  (() => {
+    const hoverMedia = window.matchMedia?.("(hover:hover) and (pointer:fine) and (min-width:900px)");
+    const list = $("unitList"); if (!list) return;
+    const pop = document.createElement("div"); pop.id = "typePreview"; pop.className = "type-preview"; pop.hidden = true; pop.setAttribute("aria-hidden", "true");
+    document.body.append(pop);
+    const cache = new Map(); let timer = 0, current = null;
+    function previewMarkup(typeId) {
+      if (cache.has(typeId)) return cache.get(typeId);
+      let html = "";
+      try {
+        const type = enrichType(typeId), question = type && generate(type, seedFrom(`preview:${typeId}`));
+        if (question?.prompt) {
+          const holder = document.createElement("template"); holder.innerHTML = render(question.prompt);
+          holder.content.querySelectorAll("script,iframe,object,embed").forEach(node => node.remove());
+          holder.content.querySelectorAll("[data-board-target]").forEach(node => node.removeAttribute("data-board-target"));
+          const box = document.createElement("div"); box.append(holder.content); html = box.innerHTML;
+          for (const id of new Set([...box.querySelectorAll("[id]")].map(node => node.id))) {
+            const safe = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            html = html.replace(new RegExp(`id="${safe}"`, "g"), `id="pv-${id}"`).replace(new RegExp(`url\\(#${safe}\\)`, "g"), `url(#pv-${id})`).replace(new RegExp(`href="#${safe}"`, "g"), `href="#pv-${id}"`);
+          }
+        }
+      } catch { html = ""; }
+      cache.set(typeId, html); return html;
+    }
+    function hide() { clearTimeout(timer); current = null; pop.hidden = true; }
+    function show(row) {
+      if (!hoverMedia?.matches || !row?.isConnected) return hide();
+      const html = previewMarkup(row.dataset.typeId); if (!html) return hide();
+      const rect = row.getBoundingClientRect(), left = rect.right + 14, width = Math.min(640, window.innerWidth - left - 18);
+      if (width < 320) return hide();
+      current = row; pop.textContent = "";
+      const head = document.createElement("div"); head.className = "type-preview-head";
+      const label = document.createElement("span"); label.textContent = row.querySelector(".type-number")?.textContent || "";
+      const name = document.createElement("strong"); name.textContent = row.querySelector(".type-info strong")?.textContent || "";
+      head.append(label, name);
+      const body = document.createElement("div"); body.className = "question-prompt"; body.innerHTML = html;
+      pop.append(head, body);
+      Object.assign(pop.style, { left: `${left}px`, width: `${width}px`, top: "0px", visibility: "hidden" }); pop.hidden = false;
+      const top = Math.max(12, Math.min(rect.top - 6, window.innerHeight - pop.offsetHeight - 12));
+      pop.style.top = `${top}px`; pop.style.visibility = "";
+    }
+    list.addEventListener("mouseover", event => {
+      const row = event.target.closest?.(".type-row");
+      if (!row) return hide();
+      if (row === current) return;
+      clearTimeout(timer); timer = setTimeout(() => show(row), current ? 40 : 160);
+    });
+    list.addEventListener("mouseleave", hide);
+    list.addEventListener("focusin", event => { const row = event.target.closest?.(".type-row"); if (row) { clearTimeout(timer); show(row); } else hide(); });
+    list.addEventListener("focusout", hide);
+    list.addEventListener("click", hide);
+    list.addEventListener("scroll", hide, true);
+    window.addEventListener("scroll", hide, true);
+    window.addEventListener("resize", hide);
+    document.addEventListener("keydown", event => { if (event.key === "Escape") hide(); });
+  })();
   function chooseType(typeId, seed = null, supplied = null, practice = false, poolIndex = null) {
     const type = enrichType(typeId); if (!type) return announce("현재 승인된 검증 문항만 열 수 있어요.");
     const nextSeed = seed ?? seedFrom(`${type.id}:${Date.now()}`), question = supplied || generate(type, nextSeed);
