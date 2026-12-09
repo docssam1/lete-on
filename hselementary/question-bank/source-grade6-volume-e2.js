@@ -733,8 +733,8 @@
     const flatDepthStart = flat.point(data.boardLength, 0);
     const flatDepthEnd = flat.point(data.boardLength, data.boardDepth);
     const dimensions = [
-      line(...initial.point(0, 0), initialOriginX, initialLengthY, "source61-volume-e2-dimension", "initial-board-length-dimension"),
-      line(...initial.point(data.boardLength, 0), initialOriginX + data.boardLength * initialScale, initialLengthY, "source61-volume-e2-dimension", "initial-board-length-extension"),
+      line(initialOriginX, initialLengthY - 6, initialOriginX, initialLengthY + 6, "source61-volume-e2-dimension", "initial-board-length-dimension"),
+      line(initialOriginX + data.boardLength * initialScale, initialLengthY - 6, initialOriginX + data.boardLength * initialScale, initialLengthY + 6, "source61-volume-e2-dimension", "initial-board-length-extension"),
       line(initialOriginX, initialLengthY, initialOriginX + data.boardLength * initialScale, initialLengthY, "source61-volume-e2-dimension", "initial-board-length-line"),
       text(initialOriginX + data.boardLength * initialScale / 2, initialLengthY + 22, `${data.boardLength}cm`, "source61-volume-e2-measure", "middle", "initial-board-length-label"),
       line(...initialDepthStart, ...initialDepthEnd, "source61-volume-e2-dimension", "initial-board-depth-dimension"),
@@ -745,8 +745,8 @@
       text((cuboidStart[0] + cuboidDepthEnd[0]) / 2 - 8, (cuboidStart[1] + cuboidDepthEnd[1]) / 2 - 12, `${data.cuboidDepth}cm`, "source61-volume-e2-measure", "end", "cuboid-depth-label"),
       line(...cuboidEnd, ...gapEnd, "source61-volume-e2-dimension", "right-gap-dimension"),
       text((cuboidEnd[0] + gapEnd[0]) / 2, cuboidEnd[1] - 12, `${data.rightGap}cm`, "source61-volume-e2-measure", "middle", "right-gap-label"),
-      line(...flat.point(0, 0), flatOriginX, flatLengthY, "source61-volume-e2-dimension", "flattened-length-dimension"),
-      line(...flat.point(data.boardLength, 0), flatOriginX + data.boardLength * flatScale, flatLengthY, "source61-volume-e2-dimension", "flattened-length-extension"),
+      line(flatOriginX, flatLengthY - 6, flatOriginX, flatLengthY + 6, "source61-volume-e2-dimension", "flattened-length-dimension"),
+      line(flatOriginX + data.boardLength * flatScale, flatLengthY - 6, flatOriginX + data.boardLength * flatScale, flatLengthY + 6, "source61-volume-e2-dimension", "flattened-length-extension"),
       line(flatOriginX, flatLengthY, flatOriginX + data.boardLength * flatScale, flatLengthY, "source61-volume-e2-dimension", "flattened-length-line"),
       text(flatOriginX + data.boardLength * flatScale / 2, flatLengthY + 22, `${data.boardLength}cm`, "source61-volume-e2-measure", "middle", "flattened-length-label"),
       line(...flatDepthStart, ...flatDepthEnd, "source61-volume-e2-dimension", "flattened-depth-dimension"),
