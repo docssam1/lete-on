@@ -323,7 +323,7 @@
 
   // 개념탐구 2: [행, 열]로 나타낸 사각 나선 표.
   put("t2", {
-    prompt: `<div class="u6b-concept-layout"><div>${P("다음 표는 어떤 규칙에 따라 수를 나열한 것이다. 이 표에서 3행 4열의 수는 12이고, [3, 4]=12와 같이 나타내기로 할 때, 다음 물음에 답하여라.")}${P("(1) [10, 10]을 구하여라.")}${P("(2) [4, 9]와 [9, 4]의 차를 구하여라.")}${P("(3) 150의 위치를 기호로 나타내어라.")}</div>${conceptTable()}</div>`,
+    prompt: `<div style="max-width:780px;margin:4px auto;border:1px solid #555"><div style="display:grid;grid-template-columns:130px 1fr;border-bottom:1px solid #777"><b style="padding:4px 7px;background:#e6e6e6">개념탐구 2</b><b style="padding:4px 7px">여러 가지 배열에서 수들의 규칙</b></div><div style="padding:8px 10px"><div class="u6b-concept-layout"><div>${P("다음 표는 어떤 규칙에 따라 수를 나열한 것이다. 이 표에서 3행 4열의 수는 12이고, [3, 4]=12와 같이 나타내기로 할 때, 다음 물음에 답하여라.")}${P("(1) [10, 10]을 구하여라.")}${P("(2) [4, 9]와 [9, 4]의 차를 구하여라.")}${P("(3) 150의 위치를 기호로 나타내어라.")}</div>${conceptTable()}</div></div></div>`,
     answer: "91, 10, [6, 13]",
     solution: steps(
       "행과 열 가운데 큰 수를 n이라고 하면, n번째 사각 테두리는 (n−1)²+1부터 n²까지예요.",
