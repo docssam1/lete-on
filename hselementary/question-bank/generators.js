@@ -24785,12 +24785,15 @@
         const rayFront = index => mode === "vertex" ? frontFacing(index) : mid(top, index)[1] >= centerTop[1];
         const topRays = solved ? rayEnds(top).map((point, index) => lineMarkup(centerTop, point, "source61-e2-radial-cut", `data-cut-line="top-${index + 1}"`)).join("") : "";
         const bottomRays = solved ? rayEnds(bottom).map((point, index) => lineMarkup(centerBottom, point, `source61-e2-radial-cut${rayFront(index) ? "" : " is-hidden"}`, `data-cut-line="bottom-${index + 1}"`)).join("") : "";
+        // 세로 모서리는 이웃한 두 옆면이 모두 뒤쪽일 때만 보이지 않는다(가장자리 세로선은 윤곽이라 실선).
+        const backEdge = index => !frontFacing(index) && !frontFacing((index + 1) % n);
         const outerEdges = top.map((point, index) => {
           const next = (index + 1) % n;
-          const hidden = !frontFacing(index) && !frontFacing(next);
+          const hidden = backEdge(index);
+          const verticalHidden = backEdge((index + n - 1) % n) && backEdge(index);
           return lineMarkup(point, top[next], "source61-e2-solid-edge")
             + lineMarkup(bottom[index], bottom[next], `source61-e2-solid-edge${hidden ? " is-hidden" : ""}`)
-            + lineMarkup(point, bottom[index], `source61-e2-solid-edge${frontFacing(index) ? "" : " is-hidden"}`);
+            + lineMarkup(point, bottom[index], `source61-e2-solid-edge${verticalHidden ? " is-hidden" : ""}`);
         }).join("");
         const centerLine = solved ? lineMarkup(centerTop, centerBottom, "source61-e2-radial-cut source61-e2-center-line", 'data-cut-line="center-vertical"') : "";
         const vertexDots = top.concat(bottom).map((point, index) => `<circle class="source61-e2-original-vertex" data-prism-vertex="${index + 1}" cx="${point[0].toFixed(2)}" cy="${point[1].toFixed(2)}" r="2.8"/>`).join("");
@@ -24982,9 +24985,10 @@
         const solidEdges = top.map((point, index) => {
           const next = (index + 1) % 5;
           const hidden = index === 0 || index === 4;
-          return lineMarkup(point, top[next], `source61-e2-shortest-solid-edge${hidden ? " is-hidden" : ""}`)
+          // 위에서 내려다본 겨냥도: 윗면 모서리는 모두 보이고, 뒤쪽 밑면 모서리와 맨 뒤 세로 모서리(꼭짓점 0)만 보이지 않는다.
+          return lineMarkup(point, top[next], "source61-e2-shortest-solid-edge")
             + lineMarkup(bottom[index], bottom[next], `source61-e2-shortest-solid-edge${hidden ? " is-hidden" : ""}`)
-            + lineMarkup(point, bottom[index], `source61-e2-shortest-solid-edge${hidden ? " is-hidden" : ""}`);
+            + lineMarkup(point, bottom[index], `source61-e2-shortest-solid-edge${index === 0 ? " is-hidden" : ""}`);
         }).join("");
         const solidG = top[4], solidN = bottom[2], foldPoint = interpolate(top[3], bottom[3], 0.5);
         const solidRoute = `<polyline class="source61-e2-shortest-solid-route" points="${pointText(solidG)} ${pointText(foldPoint)} ${pointText(solidN)}"/>`;
@@ -25006,9 +25010,10 @@
         const edges = top.map((point, index) => {
           const next = (index + 1) % 5;
           const hidden = index === 0 || index === 4;
-          return lineMarkup(point, top[next], `source61-e2-spiral-edge${hidden ? " is-hidden" : ""}`)
+          // 위에서 내려다본 겨냥도: 윗면 모서리는 모두 보이고, 뒤쪽 밑면 모서리와 맨 뒤 세로 모서리(꼭짓점 0)만 보이지 않는다.
+          return lineMarkup(point, top[next], "source61-e2-spiral-edge")
             + lineMarkup(bottom[index], bottom[next], `source61-e2-spiral-edge${hidden ? " is-hidden" : ""}`)
-            + lineMarkup(point, bottom[index], `source61-e2-spiral-edge${hidden ? " is-hidden" : ""}`);
+            + lineMarkup(point, bottom[index], `source61-e2-spiral-edge${index === 0 ? " is-hidden" : ""}`);
         }).join("");
         const startIndex = 3;
         const boundaryOrder = [startIndex, 2, 1, 0, 4, 3, 2];
