@@ -2,9 +2,9 @@
  * Scoring IDs, answers and source records stay in their original modules.
  * Translations are stored locally and require no translation service at runtime. */
 window.GFIELDContentTranslations = {
-  "Algebra 1 단원 교재": ["Algebra 1 workbook", "代数一练习册"],
-  "Algebra 1 단원 교재 · GFIELD Math": ["Algebra 1 workbook · GFIELD Math", "代数一练习册 · GFIELD Math"],
-  "← Algebra 1 과정으로": ["← Algebra 1 course", "← 返回代数一课程"],
+  "Algebra 1 단원 교재": ["Algebra 1 workbook", "代数 1 练习册"],
+  "Algebra 1 단원 교재 · GFIELD Math": ["Algebra 1 workbook · GFIELD Math", "代数 1 练习册 · GFIELD Math"],
+  "← Algebra 1 과정으로": ["← Algebra 1 course", "← 返回代数 1 课程"],
   "지필드 자체 과정": ["GFIELD course", "GFIELD课程"],
   "단원과 용도를 고른 뒤 A4로 저장하거나 출력하세요.": ["Choose a unit and edition to print or save as an A4 PDF.", "选择单元和版本，即可打印或保存为 A4 PDF。"],
   "출력할 단원": ["Unit", "单元"],
@@ -14304,7 +14304,7 @@ window.GFIELDContentTranslations = {
   ],
   "지필드 Algebra 1": [
     "GFIELD Algebra 1",
-    "GFIELD 代数一"
+    "GFIELD 代数 1"
   ],
   "미국 고등학교 공통 기준의 대수·함수 영역을 참고해 만든 지필드 학습 순서예요. 학교별 단원 순서와 깊이는 교사가 조정해요.": [
     "This is a GFIELD learning sequence created with reference to the algebra and function sections of the common American high school standards. The order and depth of units for each school are adjusted by the teacher.",

@@ -301,7 +301,7 @@ test('the 2024 AMC 10 A helper reuses the authored cube board for question 24',a
  }finally{await page.close();}
 });
 
-test('AMC 10 and AMC 12 without authored solutions open matched concept practice and a source solution link', async()=>{
+test('AMC 10 and AMC 12 keep the source link and matched similar problem when a solution is unavailable', async()=>{
  for(const [program, year, form] of [['amc10',2026,'B'],['amc12',2021,'C']]){
   const page=await open('&locale=ko&form='+form,25,program,false,year);
   try{
@@ -312,7 +312,7 @@ test('AMC 10 and AMC 12 without authored solutions open matched concept practice
    assert.equal(await modal.locator('[data-action="next"]').count(),0);
    assert.equal(await modal.locator('[data-action="prev"]').count(),0);
    await modal.locator('[data-tutor-lang="zh-Hans"]').click();
-   await modal.getByRole('button',{name:'概念练习',exact:true}).click();
+   await modal.getByRole('button',{name:'同类题',exact:true}).click();
    assert.match(await modal.locator('.tutor-prompt').innerText(),/[\u3400-\u9fff]/);
    assert.equal(await modal.locator('[data-action="pick"]').count(),25);
   }finally{await page.close();}
@@ -329,7 +329,7 @@ test('AIME II opens the original tri-lingual worked steps and matched practice i
   assert.equal(await modal.locator('.tutor-current-text[aria-current="step"]').count(),1);
   assert.equal(await modal.locator('.tutor-reply li').count(),0);
   assert.equal(await modal.getByRole('button',{name:'Next step',exact:true}).count(),1);
-  await modal.getByRole('button',{name:'Concept practice',exact:true}).click();
+  await modal.getByRole('button',{name:'Similar problem',exact:true}).click();
   const model=await modal.locator('.tutor-prompt').innerText();
   assert.match(model,/[a-z]/i);
  }finally{await page.close();}

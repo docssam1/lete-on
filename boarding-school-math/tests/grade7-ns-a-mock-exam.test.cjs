@@ -269,3 +269,37 @@ test("mobile mock answers can be corrected before submitting an incomplete respo
   assert.equal(await page.evaluate(function () { return document.documentElement.scrollWidth === document.documentElement.clientWidth; }), true);
   await page.close();
 });
+
+test("7.NS.A and 7.RP.A keep answers when switching languages from test to review", async function () {
+  for (const [file, bank] of [["grade7-ns-a-mock-exam.html", exam], ["grade7-rp-a-mock-exam.html", rpExam]]) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.goto(new URL(file + "?locale=ko", url).href);
+    const languages = page.locator(".mock-languages");
+    await languages.locator('[data-locale="en"]').click();
+    assert.equal(await page.locator("html").getAttribute("lang"), "en");
+    await page.locator("#mock-start").click();
+    assert.equal(await page.locator(".mock-question").count(), 14);
+    const choice = page.locator(".mock-question").first().locator("button").nth(bank.items[0].answer);
+    await choice.click();
+    for (const locale of ["en", "zh-Hans"]) {
+      await languages.locator('[data-locale="' + locale + '"]').click();
+      assert.equal(await choice.getAttribute("aria-pressed"), "true");
+      const korean = await page.locator("#mock-exam-panel *").evaluateAll(nodes => nodes
+        .filter(node => node.children.length === 0 && /[가-힣]/.test(node.textContent))
+        .map(node => node.textContent.trim()).filter(Boolean));
+      assert.deepEqual([...new Set(korean)], [], file + " " + locale);
+    }
+    await page.locator("#mock-submit").click();
+    assert.equal(await page.locator(".mock-score strong").textContent(), "1 / 14");
+    for (const locale of ["zh-Hans", "en"]) {
+      await languages.locator('[data-locale="' + locale + '"]').click();
+      const korean = await page.locator("#mock-results *").evaluateAll(nodes => nodes
+        .filter(node => node.children.length === 0 && /[가-힣]/.test(node.textContent))
+        .map(node => node.textContent.trim()).filter(Boolean));
+      assert.deepEqual([...new Set(korean)], [], file + " results " + locale);
+    }
+    await page.locator(".mock-next-study a[href*='unit-workbook']").click();
+    assert.equal(new URL(page.url()).searchParams.get("locale"), "en");
+    await page.close();
+  }
+});
