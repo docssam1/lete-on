@@ -748,7 +748,8 @@ for(const [program,year,form,number,firstMark,lastMark] of [
  ['amc12',2025,'A',7,'log-model-expand-one-product','log-model-constant-and-sum'],
  ['amc12',2025,'B',3,'imaginary-pairs-multiply-in-twos','imaginary-pairs-difference-of-squares'],
  ['amc10',2024,'A',1,'paired-cubes-express-four-factors','paired-cubes-cancel-common-cube'],
- ['amc10',2024,'B',1,'line-count-blocks-and-one-person','line-count-add-one-once']
+ ['amc10',2024,'B',1,'line-count-blocks-and-one-person','line-count-add-one-once'],
+ ['amc12',2024,'A',1,'paired-cubes-express-four-factors','paired-cubes-cancel-common-cube']
 ]){
 test(year+' AMC '+program.slice(3)+' '+form+' has a checked diagram for every worked step and shares it across both reviews',async()=>{
  const paper={program,year,form};
