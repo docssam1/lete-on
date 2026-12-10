@@ -17239,8 +17239,8 @@ window.GFIELDContentTranslations = {
     "G·MAP·寄宿学校数学学习路线"
   ],
   "경시 문제 복습 | G·MAP": [
-    "Review of minor problems | G·MAP",
-    "小问题回顾 | G·MAP"
+    "Contest paper review | G·MAP",
+    "竞赛试卷复习 | G·MAP"
   ],
   "G·MAP 홈": [
     "G·MAP Home",
@@ -17251,8 +17251,8 @@ window.GFIELDContentTranslations = {
     "年级图"
   ],
   "경시 문제 복습": [
-    "Review of minor problems",
-    "小问题回顾"
+    "Contest paper review",
+    "竞赛试卷复习"
   ],
   "경시 · 원본 기출 분석": [
     "Analysis of past examinations/original exams",
@@ -17279,8 +17279,8 @@ window.GFIELDContentTranslations = {
     "选择比赛、年份、试卷，然后打印已经发布的原题试卷。完成测试后，输入您选择的答案和解决方案结果。"
   ],
   "연도별 원본 기출": [
-    "Original past papers by year",
-    "往年原始论文"
+    "Past contest papers",
+    "历年竞赛试卷"
   ],
   "회차를 고르면 실제 시험지 PDF, 정답표, 전문 풀이와 문항별 풀이를 각각 열 수 있어요.": [
     "When you select an episode, you can open the PDF of the actual test paper, answer table, full text solution, and solution for each question.",
@@ -17291,8 +17291,8 @@ window.GFIELDContentTranslations = {
     "试卷"
   ],
   "선택한 회차 자료": [
-    "Selected episode material",
-    "精选剧集素材"
+    "Selected paper",
+    "已选试卷"
   ],
   "시험지 PDF 인쇄 ↗": [
     "Print test paper PDF ↗",
@@ -17743,8 +17743,8 @@ window.GFIELDContentTranslations = {
     "返回年级图 →"
   ],
   "G·MAP · 경시 문제 복습": [
-    "Review of G·MAP·Evaluation questions",
-    "G·MAP·评测题回顾"
+    "G·MAP · Contest paper review",
+    "G·MAP · 竞赛试卷复习"
   ],
   "경시 문제 유형 · G·MAP": [
     "Minority Problem Type · G · MAP",

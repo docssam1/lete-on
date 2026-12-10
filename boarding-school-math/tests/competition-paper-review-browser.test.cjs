@@ -27,6 +27,19 @@ test.before(async function () {
 });
 test.after(async function () { if (browser) await browser.close(); if (server) await new Promise(function (resolve) { server.close(resolve); }); });
 
+test("the contest paper review has the right name in each interface language", async function () {
+  const page = await browser.newPage();
+  try {
+    for (const [locale, title] of [["ko", "경시 문제 복습"], ["en", "Contest paper review"], ["zh-Hans", "竞赛试卷复习"]]) {
+      await page.goto(`${url}?program=aime&year=2026&form=II&locale=${locale}`);
+      await page.waitForFunction(expected => document.title === expected, title + " | G·MAP");
+      assert.equal(await page.locator("footer").innerText(), "G·MAP · " + title);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
 test("AMC original answer-key comparison is explicit, source-linked, and preserves manual review", async function () {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = [];
