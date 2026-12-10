@@ -2907,63 +2907,339 @@
     "2026|I|1": reviewedEntry(2026,"I",1,277,
       {"zh-Hans":"速率与方程",ko:"속력과 방정식",en:"Rate and equations"},
       {"zh-Hans":["路程、速度与时间","消去变量"],ko:["거리·속력·시간","미지수 소거"],en:["distance-rate-time","eliminating a variable"]},
-      {"zh-Hans":["设 Patrick 的速度为 v，Tanya 的全程时间为 T 小时。三人走完相同的路程，因此 vT=(v+2)(T−1)=(v+9)(T−2)。","展开前两个等式得 v=2T−2，2v=9T−18，解得 T=14/5、v=18/5。共同路程为 vT=(18/5)(14/5)=252/25 英里。","252/25 已是最简分数，所以分子与分母之和为252+25=277。"],ko:["Patrick의 속력을 v, Tanya의 전체 시간을 T시간이라 두면 세 사람이 간 거리는 같으므로 vT=(v+2)(T−1)=(v+9)(T−2)입니다.","앞의 두 등식을 정리하면 v=2T−2, 2v=9T−18입니다. 이를 풀어 T=14/5, v=18/5를 얻습니다. 공통 거리는 vT=(18/5)(14/5)=252/25마일입니다.","252/25는 기약분수이므로 분자와 분모의 합은 252+25=277입니다."],en:["Let Patrick’s speed be v and Tanya’s total time be T hours. Their distances are equal, so vT=(v+2)(T−1)=(v+9)(T−2).","Expanding the first two equalities gives v=2T−2 and 2v=9T−18. Solving yields T=14/5 and v=18/5. The common distance is vT=(18/5)(14/5)=252/25 miles.","This fraction is reduced, so its numerator plus denominator is 252+25=277."]}),
+      {
+        "ko": [
+          "패트릭의 속력을 v, 이동 시간을 T라 두면 타냐의 속력은 v+2, 이동 시간은 T−1입니다. 호세는 타냐보다 시속 7마일 빠르므로 속력은 v+9, 이동 시간은 T−2입니다. 세 사람이 간 거리는 같습니다.",
+          "거리가 같다는 두 식에서 vT를 양변에서 빼면 v=2T−2와 2v=9T−18을 얻습니다. 첫 식을 둘째 식에 대입하면 T=14/5, v=18/5입니다.",
+          "세 직선의 끝점은 같은 도착 시각과 이동 거리를 나타냅니다. 거리는 vT=252/25마일이고 분수는 기약분수이므로 252+25=277입니다."
+        ],
+        "en": [
+          "Let v and T be Patrick’s speed and travel time. Tanya’s speed is v+2 and her time is T−1. José travels seven miles per hour faster than Tanya, so his speed is v+9 and his time is T−2. The three distances are equal.",
+          "Expand the two equalities and cancel vT. This gives v=2T−2 and 2v=9T−18. Substitution gives T=14/5 and v=18/5.",
+          "The three line segments meet at the same arrival time and distance. The distance vT is 252/25 miles in lowest terms, so the numerator plus the denominator is 277."
+        ],
+        "zh-Hans": [
+          "设帕特里克的速度和用时分别为 v 和 T。塔尼娅的速度为 v+2，用时为 T−1。何塞比塔尼娅每小时快 7 英里，所以速度为 v+9，用时为 T−2。三人的路程相等。",
+          "展开两个等式并约去 vT，得到 v=2T−2 和 2v=9T−18。代入可得 T=14/5，v=18/5。",
+          "三条线段的共同端点表示相同的到达时刻和路程。路程 vT 为 252/25 英里，分数已最简，所以分子与分母之和为 277。"
+        ]
+      }),
     "2026|I|2": reviewedEntry(2026,"I",2,62,
       {"zh-Hans":"计数与数字",ko:"경우의 수와 자릿수",en:"Counting and digits"},
-      {"zh-Hans":["回文数","奇偶性","整数拆分"],ko:["회문수","홀짝성","양의 정수 분할"],en:["palindromes","parity","compositions"]},
-      {"zh-Hans":["回文数的首位不能为0，所以它必须有奇数位数，形式为 d₁…dₖ c dₖ…d₁。题目要求各位非零，且数字和为13。","中心数字 c 必须为奇数。选定 c 后，左半部分数字和为 (13−c)/2；因为这些数字是正整数，和为 s 的有序拆分数是 2^(s−1)。","c=1,3,5,7,9 时，对应计数为 32,16,8,4,2。总数 32+16+8+4+2=62。"],ko:["맨 앞 숫자가 0이 아니므로 회문수의 자릿수는 홀수입니다. 형태를 d₁…dₖ c dₖ…d₁로 두면 모든 숫자가 양수이고 전체 합은 13입니다.","가운데 숫자 c는 홀수여야 합니다. c를 정하면 왼쪽 절반의 숫자 합은 s=(13−c)/2입니다. 양의 정수 k개를 순서 있게 더해 s를 만드는 방법은 s−1개의 틈을 선택하는 2^(s−1)가지입니다.","c=1,3,5,7,9에 대해 s는 6,5,4,3,2이고 경우의 수는 각각 32,16,8,4,2입니다. 합계는 62입니다."],en:["The first digit cannot be zero, so the palindrome has an odd number of digits and can be written d₁…dₖ c dₖ…d₁. Every digit is positive, and the digit sum is 13.","The center digit c must be odd. Once c is fixed, the left half has sum s=(13−c)/2. The number of ordered compositions of s into positive digits is 2^(s−1), by choosing breaks among the s−1 gaps.","For c=1,3,5,7,9, the values of s are 6,5,4,3,2, giving 32,16,8,4,2 palindromes. Their sum is 62."]}),
+      {"zh-Hans":["回文数","奇偶性","有序拆分"],ko:["회문수","홀짝성","순서 있는 정수 분할"],en:["palindromes","parity","compositions"]},
+      {
+        "ko": [
+          "회문수에서 좌우의 같은 숫자는 합에 두 번 들어갑니다. 자릿수 합이 13으로 홀수이므로 가운데 자리가 있고, 가운데 숫자 m도 홀수입니다. 나머지 자리는 좌우로 짝을 이룹니다.",
+          "가운데 숫자가 m이면 왼쪽 숫자의 합은 s=(13−m)/2입니다. s개의 1 사이에서 어디를 끊을지 정하면 왼쪽 숫자가 차례대로 정해집니다. 경계 s−1개에서 각각 끊을지 고르므로 2ˢ⁻¹가지입니다.",
+          "m이 1, 3, 5, 7, 9일 때 s는 6 이하입니다. 따라서 각 묶음은 1부터 9까지의 숫자입니다. 경우의 수를 모두 더하면 32+16+8+4+2=62입니다."
+        ],
+        "en": [
+          "Every mirrored pair of digits contributes an even amount. A digit sum of 13 requires an unpaired centre digit m, which must itself be odd.",
+          "The left-half sum is s=(13−m)/2. Write s units in a row and choose where to split them. Each group gives one digit. The s−1 gaps give 2ˢ⁻¹ choices.",
+          "For m=1, 3, 5, 7, 9, the left-half sum never exceeds 6, so every group is a valid nonzero digit. Adding the five counts gives 32+16+8+4+2=62."
+        ],
+        "zh-Hans": [
+          "左右对称的每对数字都给数位和增加偶数。数位和为 13，所以位数为奇数，且中间数字 m 为奇数。",
+          "左半边的数位和为 s=(13−m)/2。把 s 个 1 排成一列，选择在哪些空隙切开，每组的和就是一位数字。s−1 个空隙共给出 2ˢ⁻¹ 种选法。",
+          "m 取 1、3、5、7、9 时，左半边的数位和不超过 6，每组都能作非零数位。五种情况相加为 32+16+8+4+2=62。"
+        ]
+      }),
     "2026|I|3": reviewedEntry(2026,"I",3,79,
       {"zh-Hans":"几何与面积",ko:"기하와 넓이",en:"Geometry and area"},
-      {"zh-Hans":["球与切线","勾股定理","面积比"],ko:["구와 접선","피타고라스 정리","넓이의 비"],en:["spheres and tangency","Pythagorean theorem","area ratio"]},
-      {"zh-Hans":["大圆半径为200。小球半径42，且与大球在 P 点相切。若小球中心的投影距大圆圆心为 d，则两圆心距离为 200−42=158，所以 d²+42²≤158²。","因此 d²≤158²−42²=23200。所有可行投影点构成半径 √23200 的圆盘，其面积与原圆盘面积之比为 23200/200²=23200/40000=29/50。","设这个比为 m/n，则 m+n=29+50=79。"],ko:["큰 원의 반지름은 200, 작은 구의 반지름은 42입니다. 두 구가 P에서 접하므로 중심 사이 거리는 158입니다. 작은 구 중심의 수직 투영이 큰 구의 중심에서 d만큼 떨어졌다면 d²+42²≤158²입니다.","따라서 d²≤158²−42²=23200입니다. 가능한 투영점은 반지름이 √23200인 원판을 이루므로 넓이의 비는 23200/200²=29/50입니다.","기약분수의 분자와 분자의 합은 29+50=79입니다."],en:["The large disk has radius 200, and the small sphere has radius 42. Since the spheres are tangent at P, their centers are 158 units apart. If d is the distance from the large sphere’s center to the projection of the small center onto the disk’s plane, then d²+42²≤158².","Thus d²≤158²−42²=23200. The allowed projections form a disk of radius √23200, so the area ratio is 23200/200²=29/50.","The requested numerator-plus-denominator sum is 29+50=79."]}),
+      {"zh-Hans":["球与切点","勾股定理","面积比"],ko:["구와 접점","피타고라스 정리","넓이의 비"],en:["spheres and tangency","Pythagorean theorem","area ratio"]},
+      {
+        "ko": [
+          "작은 구가 원판에 닿는 점이 P이므로 중심 S는 P 바로 위로 42만큼 떨어져 있습니다. 반구 안에 모두 들어가려면 중심 O에서 S까지의 거리가 200−42=158 이하여야 합니다.",
+          "OP=d로 두면 OS²=d²+42²입니다. 따라서 d²≤158²−42²입니다. 제곱의 차를 인수분해하면 d²≤116×200=23,200입니다.",
+          "조건을 만족하는 P는 반지름이 √23200인 원판에 있습니다. 원판 넓이의 비는 23200/40000=29/50이므로 분자와 분모의 합은 79입니다."
+        ],
+        "en": [
+          "The small sphere touches the disk at P, so its centre S is 42 directly above P. The sphere fits inside the hemisphere when the distance from the common centre O to S is at most 200−42=158.",
+          "Let OP=d. Then OS²=d²+42², so d²≤158²−42². Factor the difference of squares to get d²≤116×200=23,200.",
+          "The allowed points P form a disk of radius √23200. The area ratio is 23200/40000=29/50, so the numerator plus the denominator is 79."
+        ],
+        "zh-Hans": [
+          "小球与圆盘相切于 P，所以球心 S 在 P 正上方 42 处。要让小球完全位于半球内，公共圆心 O 与 S 的距离最多为 200−42=158。",
+          "设 OP=d，则 OS²=d²+42²，所以 d²≤158²−42²。利用平方差公式得 d²≤116×200=23,200。",
+          "符合条件的 P 构成半径为 √23200 的圆盘。面积之比为 23200/40000=29/50，所以分子与分母之和是 79。"
+        ]
+      }),
     "2026|I|4": reviewedEntry(2026,"I",4,70,
       {"zh-Hans":"数论与计数",ko:"정수론과 경우의 수",en:"Number theory and counting"},
       {"zh-Hans":["因数分解","不同因数对","素数平方"],ko:["인수분해","서로 다른 인수쌍","소수의 제곱"],en:["factorization","distinct factor pairs","prime squares"]},
-      {"zh-Hans":["等式 n=a+b+ab 可改写为 n+1=(a+1)(b+1)。因此 n+1 必须是两个不同且至少为2的整数之积。反过来，任何这样的因数分解都给出一组合法 a,b。","从 n=1 到100，对应的 n+1 是 2 到101，共100个数。不可行的数是素数，以及两个因数只能相同的素数平方。","2到101中有26个素数，素数平方 4,9,25,49 共4个。因此可行的 n 有 100−26−4=70 个。"],ko:["n=a+b+ab를 n+1=(a+1)(b+1)로 바꿉니다. 따라서 n+1은 서로 다른 두 정수 인수의 곱이어야 하고 두 인수는 각각 2 이상입니다. 이 조건은 충분조건이기도 합니다.","n=1부터100까지는 n+1=2부터101까지의 100개 수에 대응합니다. 불가능한 수는 소수와, 두 인수가 같을 수밖에 없는 소수의 제곱입니다.","2부터101 사이의 소수는 26개이고, 그 제곱 4,9,25,49는 4개입니다. 따라서 가능한 n의 개수는 100−26−4=70입니다."],en:["Rewrite n=a+b+ab as n+1=(a+1)(b+1). Thus n+1 must be a product of two distinct integer factors, each at least 2. Conversely, any such factorization produces valid positive a and b.","As n runs from 1 through 100, n+1 runs through the 100 integers from 2 through 101. The excluded values are primes and prime squares, whose only factor pair has equal factors.","There are 26 primes from 2 to 101 and four prime squares, 4, 9, 25, and 49. Hence the count is 100−26−4=70."]}),
+      {
+        "ko": [
+          "n=a+b+ab의 양변에 1을 더하면 n+1=(a+1)(b+1)입니다. 따라서 M=n+1은 서로 다르고 각각 2 이상인 두 정수의 곱이어야 합니다.",
+          "소수는 그런 두 인수가 없고 소수의 제곱은 같은 인수만 두 개 나옵니다. 다른 합성수는 가장 작은 소인수 p로 나누면 몫이 p보다 크므로 조건을 만족합니다.",
+          "M은 2부터 101까지 100개입니다. 색으로 표시한 소수 26개와 소수의 제곱 4개를 빼면 70개입니다."
+        ],
+        "en": [
+          "Add 1 to n=a+b+ab to get n+1=(a+1)(b+1). So M=n+1 must have two unequal factors, both at least 2.",
+          "A prime has no such factors, and a prime square has only equal factors above 1. For any other composite, divide by its least prime factor p. The quotient exceeds p, so the factor pair works.",
+          "There are 100 values of M from 2 to 101. Remove the 26 primes and four prime squares marked on the grid. That leaves 70."
+        ],
+        "zh-Hans": [
+          "在 n=a+b+ab 的两边加 1，得 n+1=(a+1)(b+1)。因此，M=n+1 必须是两个不同且都至少为 2 的整数之积。",
+          "质数没有这样的因数对。质数的平方只有两个相等的非平凡因数。其他合数除以最小质因数 p 后，商大于 p，因此符合条件。",
+          "从 2 到 101 共有 100 个 M。去掉表中标出的 26 个质数和 4 个质数的平方，剩下 70 个。"
+        ]
+      }),
     "2026|I|5": reviewedEntry(2026,"I",5,65,
       {"zh-Hans":"复数与旋转",ko:"복소수와 회전",en:"Complex numbers and rotation"},
       {"zh-Hans":["单位圆","旋转变换","复数模长"],ko:["단위원","회전변환","복소수의 절댓값"],en:["unit circle","rotation","complex modulus"]},
-      {"zh-Hans":["在复平面令 B=0、A=1。以 B 为中心逆时针旋转 A，得 A′=e^(iθ)；再以 A′ 为中心顺时针旋转 B，得 B′=e^(iθ)−1。","因此 AB′²=|e^(iθ)−2|²=(cosθ−2)²+sin²θ=5−4cosθ。已知 AB′=4/3，故 5−4cosθ=16/9，解得 cosθ=29/36。","因此 m=29、n=36，m+n=65。"],ko:["복소평면에서 B=0, A=1로 둡니다. B를 중심으로 A를 반시계 회전하면 A′=e^(iθ)입니다. 이어서 A′를 중심으로 B를 시계 회전하면 B′=e^(iθ)−1입니다.","따라서 AB′²=|e^(iθ)−2|²=(cosθ−2)²+sin²θ=5−4cosθ입니다. AB′=4/3이므로 5−4cosθ=16/9, cosθ=29/36입니다.","따라서 m=29, n=36이고 m+n=65입니다."],en:["Set B=0 and A=1 in the complex plane. Rotating A counterclockwise about B gives A′=e^(iθ). Rotating B clockwise about A′ then gives B′=e^(iθ)−1.","Hence AB′²=|e^(iθ)−2|²=(cosθ−2)²+sin²θ=5−4cosθ. Since AB′=4/3, we have 5−4cosθ=16/9, so cosθ=29/36.","Thus m=29 and n=36, giving m+n=65."]}),
+      {
+        "ko": [
+          "B=(0,0), A=(1,0)으로 놓습니다. A를 B를 중심으로 반시계 방향으로 θ만큼 돌리면 A′=(cos θ,sin θ)입니다.",
+          "A′에서 B로 향하는 길이 1인 화살표를 A′를 중심으로 시계 방향으로 θ만큼 돌립니다. 왼쪽을 향하는 수평 화살표가 되므로 B′=(cos θ−1,sin θ)입니다.",
+          "A와 B′의 가로 차는 cos θ−2, 세로 차는 sin θ입니다. 두 차를 제곱해 더하면 AB′²=5−4cos θ입니다.",
+          "AB′=4/3이므로 5−4cos θ=16/9입니다. 따라서 cos θ=29/36이고 분자와 분모를 더하면 65입니다."
+        ],
+        "en": [
+          "Put B=(0,0) and A=(1,0). Rotating A counterclockwise about B through θ gives A′=(cos θ,sin θ).",
+          "The vector from A′ to B has length 1. Rotating it clockwise through θ about A′ points it horizontally left, so B′=(cos θ−1,sin θ).",
+          "The horizontal and vertical differences from A to B′ are cos θ−2 and sin θ. Squaring both and adding gives AB′²=5−4cos θ.",
+          "Since AB′=4/3, we have 5−4cos θ=16/9. Thus cos θ=29/36, and the numerator plus the denominator is 65."
+        ],
+        "zh-Hans": [
+          "设 B=(0,0)，A=(1,0)。将 A 绕 B 逆时针旋转 θ，得到 A′=(cos θ,sin θ)。",
+          "从 A′ 指向 B 的向量长度为 1。把它绕 A′ 顺时针旋转 θ 后，向量水平向左，所以 B′=(cos θ−1,sin θ)。",
+          "从 A 到 B′ 的横坐标差为 cos θ−2，纵坐标差为 sin θ。两者平方相加得 AB′²=5−4cos θ。",
+          "由于 AB′=4/3，得 5−4cos θ=16/9。所以 cos θ=29/36，分子与分母相加得 65。"
+        ]
+      }),
     "2026|I|6": reviewedEntry(2026,"I",6,441,
       {"zh-Hans":"对数与方程",ko:"로그와 방정식",en:"Logarithms and equations"},
       {"zh-Hans":["对数换元","韦达定理","正因数个数"],ko:["로그 치환","비에타 정리","양의 약수의 개수"],en:["logarithmic substitution","Vieta’s formulas","number of divisors"]},
-      {"zh-Hans":["令 x=2026^u。题设的二十次方根方程等价于 2026^(u²/20)=26·2026^u，因此 u 满足 u²−20u−20log₂₀₂₆26=0。","两个根 u₁,u₂ 的和为20。于是所有正解 x 的乘积为 2026^u₁·2026^u₂=2026²⁰。判别式为正，因此确有两个实根。","由于 2026=2·1013 且1013为素数，乘积的素因数分解为2²⁰·1013²⁰。正因数个数为(20+1)(20+1)=441。"],ko:["x=2026^u로 치환합니다. 주어진 식은 2026^(u²/20)=26·2026^u가 되고, 지수를 비교하면 u²−20u−20log₂₀₂₆26=0입니다.","이 이차방정식의 두 근 u₁,u₂의 합은 비에타 정리에 따라 20입니다. 판별식이 양수이므로 양의 실수 해 x가 두 개이고, 그 곱은 2026^u₁·2026^u₂=2026²⁰입니다.","2026=2·1013이고 1013은 소수입니다. 따라서 곱은 2²⁰·1013²⁰이고 양의 약수의 개수는 (20+1)(20+1)=441입니다."],en:["Set x=2026^u. The given twentieth-root equation becomes 2026^(u²/20)=26·2026^u, so u satisfies u²−20u−20log₂₀₂₆26=0.","By Vieta’s formulas, the two roots u₁,u₂ sum to 20. The discriminant is positive, so both corresponding positive x-values occur. Their product is 2026^u₁·2026^u₂=2026²⁰.","Since 2026=2·1013 and 1013 is prime, this product is 2²⁰·1013²⁰. Its number of positive divisors is (20+1)(20+1)=441."]}),
+      {
+        "ko": [
+          "t=log₂₀₂₆ x로 둡니다. 양변에 밑이 2026인 로그를 취하면 t²/20=log₂₀₂₆ 26+t입니다. 정리하면 t에 대한 이차방정식이 됩니다.",
+          "판별식이 양수이므로 서로 다른 두 실근이 있습니다. 두 근의 합은 20이며 각 근에 대응하는 x는 2026을 밑으로 하는 거듭제곱입니다. 따라서 두 해의 곱 P는 2026²⁰입니다.",
+          "2026=2×1013이고 1013은 소수입니다. 약수를 만들 때 두 소인수의 지수는 각각 0부터 20까지 독립적으로 고를 수 있습니다. 따라서 약수는 21×21=441개입니다."
+        ],
+        "en": [
+          "Let t=log₂₀₂₆ x. Take logarithms to base 2026 on both sides to get t²/20=log₂₀₂₆ 26+t. Rearranging gives a quadratic in t.",
+          "Its positive discriminant gives two real roots whose sum is 20. Each root gives a positive power of 2026 as a solution for x. Multiplying these powers gives P=2026²⁰.",
+          "Factor 2026 as 2×1013, where 1013 is prime. A divisor of P can use each prime with any exponent from 0 to 20. There are 21×21=441 divisors."
+        ],
+        "zh-Hans": [
+          "设 t=log₂₀₂₆ x。两边取以 2026 为底的对数，得 t²/20=log₂₀₂₆ 26+t。整理得关于 t 的一元二次方程。",
+          "判别式为正，两个实根之和为 20。每个实根都对应一个以 2026 为底的幂，也就是一个正数解 x。因此所有解相乘得 P=2026²⁰。",
+          "2026=2×1013，其中 1013 是质数。P 的每个因数都可独立选择两个质因数的指数，各有 0 到 20 共 21 种。所以因数有 21×21=441 个。"
+        ]
+      }),
     "2026|I|7": reviewedEntry(2026,"I",7,396,
       {"zh-Hans":"排列与循环",ko:"순열과 순환",en:"Permutations and cycles"},
       {"zh-Hans":["满射与双射","循环长度","容斥计数"],ko:["전사와 일대일 대응","순환의 길이","여집합 세기"],en:["surjections and bijections","cycle lengths","complement counting"]},
-      {"zh-Hans":["有限集合到自身的满射必为双射，所以只需计算六个元素的置换。条件 π⁶=id 表示每个循环长度都整除6，即只能是1、2、3、6。","先从720个置换中排除含有长度4或5循环的情形。长度4循环：选4个元素并排列有 C(6,4)·3!=360 种，剩余两个元素可互换或固定，计720种；其中长度4循环加两个单点有90种，长度4加一个2循环也有90种，互不重叠。长度5循环加一个单点有 C(6,5)·4!=144种。","符合条件的置换数为 720−90−90−144=396。"],ko:["유한 집합에서 자기 자신으로 가는 전사함수는 일대일 대응입니다. 따라서 순열 중에서 π⁶=id을 만족하는 것을 세면 됩니다. 모든 순환의 길이는 6의 약수인 1,2,3,6이어야 합니다.","전체 순열 720개에서 길이 4 또는 5인 순환이 있는 경우를 뺍니다. 4순환에 나머지 두 원소가 고정점인 경우는 C(6,4)·3!=90개, 4순환과 2순환은 90개입니다. 5순환과 고정점은 C(6,5)·4!=144개입니다. 이 세 경우는 서로 겹치지 않습니다.","따라서 조건을 만족하는 함수는 720−90−90−144=396개입니다."],en:["A surjection from a finite set to itself is a bijection, so count permutations of six elements. The condition π⁶=id requires every cycle length to divide 6; allowed lengths are 1, 2, 3, and 6.","Start with 6!=720 permutations and exclude those containing a 4-cycle or 5-cycle. A 4-cycle with the other two elements fixed can be chosen in C(6,4)·3!=90 ways; a 4-cycle plus a 2-cycle also gives 90. A 5-cycle and a fixed point give C(6,5)·4!=144. These cases are disjoint.","The count is 720−90−90−144=396."]}),
+      {
+        "ko": [
+          "원소가 여섯 개인 집합에서 자기 자신으로 가는 전사함수는 일대일 대응입니다. 각 원소에 함수를 여섯 번 적용하면 출발 원소로 돌아와야 합니다.",
+          "한 원소가 길이 k인 순환에 있으면 k번마다 돌아옵니다. 따라서 순환 길이는 6의 약수 1, 2, 3, 6입니다. 길이 4 또는 5인 순환은 제외합니다.",
+          "제외할 순환 길이의 묶음은 4+1+1, 4+2, 5+1입니다. 순환 안의 시작점을 바꾸거나 길이 1인 두 순환의 순서를 바꿔도 같은 순열이므로, 중복을 나누면 각각 90, 90, 144개입니다.",
+          "전체 순열은 720개입니다. 제외할 세 경우가 서로 겹치지 않으므로 빼면 720−90−90−144=396개입니다."
+        ],
+        "en": [
+          "An onto function from a six-element set to itself is a bijection. Applying it six times must send every element back to itself.",
+          "An element in a cycle of length k returns after each multiple of k applications. Thus the allowed lengths are 1, 2, 3 and 6. Exclude permutations with cycles of length 4 or 5.",
+          "The excluded cycle types are 4+1+1, 4+2 and 5+1. Divide by the cyclic choices of starting point and by the order of the two fixed points when present. The counts are 90, 90 and 144.",
+          "There are 720 permutations in all and the three excluded types are disjoint. Subtracting gives 720−90−90−144=396."
+        ],
+        "zh-Hans": [
+          "六元素集合到自身的满射是一一对应。连续应用函数六次后，每个元素必须回到原处。",
+          "在长度为 k 的循环中，每经过 k 步便回到原处。因此循环长度必须是 6 的因数，即 1、2、3、6。排除含长度 4 或 5 的循环的排列。",
+          "被排除的循环类型是 4+1+1、4+2、5+1。更换循环起点，或调换两个不动点的顺序，都不会改变排列。除去重复后，各有 90、90、144 种。",
+          "全部排列有 720 种，三类排除情况互不重叠。相减得 720−90−90−144=396。"
+        ]
+      }),
     "2026|I|8": reviewedEntry(2026,"I",8,244,
       {"zh-Hans":"数论与计数",ko:"정수론과 경우의 수",en:"Number theory and counting"},
       {"zh-Hans":["因数指数","模12","奇偶性"],ko:["약수의 지수","법 12","홀짝성"],en:["divisor exponents","modulo 12","parity"]},
-      {"zh-Hans":["17017=7·11·13·17，因此每个因数唯一写成 7ᵃ·11ᵇ·13ᶜ·17ᵈ，其中各指数从0到17。模12时，13≡1，且7、11、17的平方都≡1。","要求因数≡5。检查 a,b,d 的奇偶性：只有 (偶,偶,奇) 和 (奇,奇,偶) 两种模式得到5；每种模式下 a,b,d 各有9种取值，c 有18种。","这样的因数共有2·9³·18=26244个。除以503取余得244。"],ko:["17017=7·11·13·17이므로 약수는 7ᵃ·11ᵇ·13ᶜ·17ᵈ 꼴이고 지수는 각각 0부터17까지입니다. 법 12에서 13≡1이고 7²≡11²≡17²≡1입니다.","약수가 5와 합동이 되려면 지수 a,b,d의 홀짝 조합은 (짝,짝,홀) 또는 (홀,홀,짝)뿐입니다. 각 패턴에서 세 지수는 각각 9가지이고 c는 18가지입니다.","조건을 만족하는 약수는 2·9³·18=26244개입니다. 26244를 503으로 나눈 나머지는 244입니다."],en:["Since 17017=7·11·13·17, each divisor is 7ᵃ·11ᵇ·13ᶜ·17ᵈ with exponents from 0 to 17. Modulo 12, 13≡1 and each of 7, 11, and 17 squares to 1.","For the divisor to be congruent to 5, the parity pattern of (a,b,d) must be (even,even,odd) or (odd,odd,even). Each pattern gives 9 choices for each of a,b,d, while c has 18 choices.","There are 2·9³·18=26244 such divisors. The remainder upon division by 503 is 244."]}),
+      {
+        "ko": [
+          "17017=7×11×13×17입니다. 각 소인수의 지수는 0부터 17까지입니다. 12로 나누면 13의 나머지는 1이고, 나머지 세 소인수의 제곱도 나머지가 1입니다.",
+          "7, 11, 17의 지수는 홀짝만 확인합니다. 홀수를 1로 쓰면 12로 나눈 나머지가 5인 조합은 (0,0,1)과 (1,1,0)입니다.",
+          "세 지수는 홀짝을 정하면 각 9가지이고, 13의 지수는 18가지입니다. 두 조합을 모두 세면 N=2×9×9×9×18=26,244입니다.",
+          "26,244를 1000으로 나눈 나머지는 끝 세 자리인 244입니다."
+        ],
+        "en": [
+          "Factor 17017 as 7×11×13×17. Each exponent is between 0 and 17. Modulo 12, the factor 13 is 1 and the other three factors all square to 1.",
+          "Only the parities of the exponents of 7, 11 and 17 matter. Write 1 for odd. The remainder is 5 only for (0,0,1) and (1,1,0).",
+          "Each of the three prescribed parities allows 9 exponents, and the exponent of 13 has 18 choices. The two patterns give N=2×9×9×9×18=26,244.",
+          "The last three digits of 26,244 give the remainder 244."
+        ],
+        "zh-Hans": [
+          "将 17017 分解为 7×11×13×17，各指数可取 0 到 17。除以 12 时，13 的余数为 1，其余三个质因数的平方的余数也为 1。",
+          "只需看 7、11、17 的指数的奇偶性。用 1 表示奇数。只有 (0,0,1) 与 (1,1,0) 的余数是 5。",
+          "每个指定的奇偶性允许 9 个指数，13 的指数有 18 种选择。计算两个组合，得 N=2×9×9×9×18=26,244。",
+          "26,244 除以 1000 的余数就是末三位 244。"
+        ]
+      }),
     "2026|I|9": reviewedEntry(2026,"I",9,29,
       {"zh-Hans":"条件概率与计数",ko:"조건부 확률과 경우의 수",en:"Conditional probability and counting"},
       {"zh-Hans":["条件样本空间","重复结果","有序结果"],ko:["조건부 표본공간","중복 결과","순서 있는 경우"],en:["conditional sample space","repeated outcomes","ordered outcomes"]},
-      {"zh-Hans":["记第 i 次掷出的面为 fᵢ。编号2的贴纸可见，要求 f₃至f₆都不等于 f₂；编号4可见还要求 f₅、f₆不等于 f₄。满足这两组限制的序列数为 6·6·5·5·4·4=14400。","恰有一个空白面等价于六次结果中恰好出现五种不同面，也就是恰有一对位置重复同一面，其余位置互异。重复位置不能是 (2,j) 或 (4,5),(4,6)，剩下9对可选。","每对重复位置固定后，把五种不同面分配到五个位置模式有 6·5·4·3·2=720种。因此条件事件中有9·720=6480种有利序列，概率为6480/14400=9/20。答案为9+20=29。"],ko:["i번째에 나온 면을 fᵢ라 둡니다. 2번 스티커가 보이려면 f₃부터 f₆까지 f₂와 달라야 하고, 4번 스티커가 보이려면 f₅,f₆이 f₄와 달라야 합니다. 이 조건을 만족하는 순서열은 6·6·5·5·4·4=14400개입니다.","빈 면이 정확히 하나라는 것은 여섯 번의 결과에서 서로 다른 면이 정확히 다섯 개, 즉 같은 면이 한 쌍의 위치에서만 반복된다는 뜻입니다. 반복 위치는 (2,j), (4,5), (4,6)일 수 없으므로 가능한 위치 쌍은 9개입니다.","한 위치 쌍마다 서로 다른 다섯 면을 배정하는 방법은 6·5·4·3·2=720개입니다. 따라서 조건부 표본공간에서 유리한 경우는 9·720=6480개, 확률은 6480/14400=9/20입니다. 분자와 분자의 합은 29입니다."],en:["Let fᵢ be the face showing on roll i. Sticker 2 is visible only if f₃,…,f₆ differ from f₂; sticker 4 is visible only if f₅ and f₆ differ from f₄. The conditioning event therefore has 6·6·5·5·4·4=14400 sequences.","Exactly one blank face means that precisely five distinct faces appear, so one pair of positions repeats a face and all other positions are distinct. The repeated pair cannot be (2,j), (4,5), or (4,6), leaving 9 allowed position pairs.","For each allowed pair, the five distinct faces can be assigned in 6·5·4·3·2=720 ways. Thus 6480 conditional outcomes are favorable, giving probability 6480/14400=9/20. The requested sum is 29."]}),
+      {
+        "ko": [
+          "i번째에 나온 면을 fᵢ라 둡니다. 2·4번 스티커가 보이려면 그 면이 각 차례 이후 다시 나오지 않아야 합니다. 6번 스티커는 마지막에 붙이므로 항상 보입니다.",
+          "첫 두 번은 각각 6가지입니다. 3·4번째는 f₂를 피하므로 각 5가지이고, 5·6번째는 서로 다른 f₂와 f₄를 모두 피하므로 각 4가지입니다. 조건을 만족하는 결과는 14,400개입니다.",
+          "빈 면이 하나면 다섯 면이 나오므로 오직 한 면만 두 번 나옵니다. 처음 나온 차례가 2 또는 4가 아닌 아홉 쌍이 가능합니다. 각 쌍에 다섯 면을 배치하는 방법은 720가지라 총 6480가지입니다.",
+          "조건부확률은 6480/14400=9/20입니다. 분자와 분모를 더하면 29입니다."
+        ],
+        "en": [
+          "Write fᵢ for the upper face on roll i. To keep stickers 2 and 4 visible, their faces must not recur after those rolls. Sticker 6 is always visible because it is placed last.",
+          "Rolls 1 and 2 each have 6 choices. Rolls 3 and 4 avoid f₂, giving 5 each. Rolls 5 and 6 avoid both f₂ and f₄, giving 4 each. The condition admits 14,400 sequences.",
+          "One blank face means five distinct faces and exactly one repeated pair. The first roll in that pair cannot be 2 or 4, leaving nine pairs. Assign five distinct faces in 720 ways per pair, giving 6480.",
+          "The conditional probability is 6480/14400=9/20. The numerator plus the denominator is 29."
+        ],
+        "zh-Hans": [
+          "用 fᵢ 表示第 i 次朝上的面。要让 2 号、4 号贴纸仍然可见，它们各自所在的面之后不能再出现。6 号贴纸最后贴上，始终可见。",
+          "第 1、2 次各有 6 种选择。第 3、4 次避开 f₂，各有 5 种。第 5、6 次同时避开 f₂ 和 f₄，各有 4 种。因此共有 14,400 种。",
+          "恰有一个空面表示有五个不同的面出现，其中一个出现两次。重复的一对中，较早的次数不能是 2 或 4，故有九对。每对有 720 种方法分配五个不同的面，共 6480 种。",
+          "条件概率为 6480/14400=9/20。分子与分母之和为 29。"
+        ]
+      }),
     "2026|I|10": reviewedEntry(2026,"I",10,156,
       {"zh-Hans":"圆与旋转",ko:"원과 회전",en:"Circles and rotation"},
       {"zh-Hans":["外接圆半径","旋转矩阵","扇形三角形面积"],ko:["외접원의 반지름","회전변환","중심각을 이용한 삼각형 넓이"],en:["circumradius","rotation","area from central angles"]},
-      {"zh-Hans":["取 B=(0,0)、C=(14,0)、A=(5,12)，则外心 O=(7,33/8)，外接圆半径 R=65/8。AC 的方向向量为 (3,−4)。令旋转角为 φ，使 A′C′竖直；候选角满足 (cosφ,sinφ)=(4/5,−3/5) 或其相反数。用有向面积检验题目的异侧条件，选中前者。","设 t=−φ，则 cos t=4/5、sin t=3/5。六边形按顶点顺序分成以 O 为顶点的六个三角形。设原三角形三段相邻圆弧的圆心角为 α₁,α₂,α₃，则面积 K=R²/2[3sin t+Σsin(αⱼ−t)]。原三角形面积给出 R²/2·Σsinαⱼ=84；弦长平方和给出 2R²·Σ(1−cosαⱼ)=13²+14²+15²=590。","展开差角公式并代入这两条关系，含 R² 的项消去，得到 K=84cos t+(590/4)sin t=84·4/5+147.5·3/5=155.7=1557/10。因此最近的整数是156。"],ko:["B=(0,0), C=(14,0), A=(5,12)로 놓으면 외심은 O=(7,33/8), 외접반지름은 R=65/8입니다. AC의 방향은 (3,−4)입니다. A′C′가 수직이 되게 하는 회전은 (cosφ,sinφ)=(4/5,−3/5) 또는 그 반대입니다. 각 후보에서 직선 B′C′의 양쪽에 A′와 B가 놓이는지 유향 넓이로 검사하면 첫 회전이 선택됩니다.","t=−φ로 두면 cos t=4/5, sin t=3/5입니다. 육각형을 외심 O를 꼭짓점으로 하는 여섯 삼각형으로 나눕니다. 원래 삼각형의 세 호에 해당하는 중심각을 α₁,α₂,α₃라 하면 육각형 넓이 K=R²/2[3sin t+Σsin(αⱼ−t)]입니다. 원래 삼각형 넓이로 R²/2·Σsinαⱼ=84를 얻고, 현의 길이 제곱을 더하면 2R²·Σ(1−cosαⱼ)=13²+14²+15²=590입니다.","sin(αⱼ−t)를 전개하고 두 관계를 대입하면 R² 항이 소거되어 K=84cos t+(590/4)sin t=84·4/5+147.5·3/5=155.7입니다. 가장 가까운 정수는 156입니다."],en:["Set B=(0,0), C=(14,0), and A=(5,12). The circumcenter is O=(7,33/8), with circumradius R=65/8. The direction of AC is (3,−4). A rotation making A′C′ vertical has either (cosφ,sinφ)=(4/5,−3/5) or its opposite. Testing the signed sides of line B′C′ selects the first.","Let t=−φ, so cos t=4/5 and sin t=3/5. Split the hexagon into six triangles with vertex O. If α₁,α₂,α₃ are the central angles of the three original arcs, its area is K=R²/2[3sin t+Σsin(αⱼ−t)]. The original triangle’s area gives R²/2·Σsinαⱼ=84, while the sum of its chord squares gives 2R²·Σ(1−cosαⱼ)=13²+14²+15²=590.","Expand sin(αⱼ−t) and substitute these identities; the R² terms cancel. Then K=84cos t+(590/4)sin t=84·4/5+147.5·3/5=155.7=1557/10. The closest integer is 156."]}),
+      {
+        "ko": [
+          "B=(0,0), C=(14,0), A=(5,12)로 놓으면 세 변의 길이가 주어진 조건을 만족합니다. BC의 수직이등분선 위에서 A와 B까지 거리가 같게 두면 외심 O=(7,33/8)입니다.",
+          "AC의 방향은 (3,−4)와 나란합니다. 이를 (0,−5) 또는 (0,5) 방향으로 보내는 회전에서 (cos φ,sin φ)는 (4/5,−3/5) 또는 (−4/5,3/5)입니다.",
+          "회전한 B′C′를 기준으로 벡터의 행렬식 부호를 확인합니다. 첫 회전에서 A′ 쪽은 168, B 쪽은 −189/4로 부호가 반대입니다. 두 번째 회전에서는 두 값이 모두 양수입니다.",
+          "첫 회전의 점을 원래 점과 번갈아 A, A′, C, C′, B, B′ 순서로 이으면 육각형이 됩니다. 이 순서로 신발끈 공식을 쓰면 대각선 곱의 두 합은 −81/40과 2475/8입니다.",
+          "두 합의 차의 절댓값을 2로 나누면 넓이는 1557/10=155.7입니다. 가장 가까운 정수는 156입니다."
+        ],
+        "en": [
+          "Use B=(0,0), C=(14,0) and A=(5,12) to match the given lengths. The circumcentre lies on the perpendicular bisector of BC, and equal distances from A and B give O=(7,33/8).",
+          "AC is parallel to (3,−4). Rotating that direction to (0,−5) or (0,5) gives (cos φ,sin φ) equal to (4/5,−3/5) or (−4/5,3/5).",
+          "Use the determinant signs to test sides of B′C′. For the first rotation the values for A′ and B are 168 and −189/4, with opposite signs. Both are positive for the second rotation.",
+          "Join A, A′, C, C′, B and B′ in that order using the first rotation. The two sums of diagonal products in the shoelace formula are −81/40 and 2475/8.",
+          "Half the absolute difference is the area, 1557/10=155.7. The closest integer is 156."
+        ],
+        "zh-Hans": [
+          "取 B=(0,0)、C=(14,0)、A=(5,12)，三边长度符合题意。外心在 BC 的垂直平分线上，令它到 A、B 的距离相等，得到 O=(7,33/8)。",
+          "AC 与 (3,−4) 平行。把这个方向旋转到 (0,−5) 或 (0,5)，得到 (cos φ,sin φ) 可取 (4/5,−3/5) 或 (−4/5,3/5)。",
+          "用行列式的符号判断点位于 B′C′ 的哪一侧。第一种旋转中，A′、B 的值分别为 168 和 −189/4，符号相反。第二种旋转中两值都为正。",
+          "采用第一种旋转，依次连接 A、A′、C、C′、B、B′。用鞋带公式求得两组对角乘积的和分别为 −81/40 和 2475/8。",
+          "两组和之差的绝对值除以 2，得面积 1557/10=155.7，最接近的整数为 156。"
+        ]
+      }),
     "2026|I|11": reviewedEntry(2026,"I",11,896,
       {"zh-Hans":"组合与图论",ko:"조합과 그래프",en:"Combinatorics and graphs"},
       {"zh-Hans":["网格图的度数","重排不等式","棋盘式安排"],ko:["격자 그래프의 차수","재배열 부등식","체커보드 배치"],en:["grid-graph degrees","rearrangement inequality","checkerboard placement"]},
-      {"zh-Hans":["把每个格子视为顶点，每对相邻格子连一条边。对给定摆法，把每条边写成较大数减较小数；于是每个数 aᵥ 的系数 cᵥ 等于邻居中较小数的个数减去较大数的个数，所以 |cᵥ|≤deg(v)，且所有 cᵥ 之和为0。边差总和为 Σcᵥaᵥ。","减去共同中点32.5不改变总和，故总和≤Σdeg(v)|aᵥ−32.5|。为使此上界最大，应把离中点最远的数放在度数4的内部格，再把次远的数放在度数3的非角边格，离中点最近的四数放在度数2的角格。","内部格有36个，非角边格有24个。前36个偏差（数字1–18及47–64）之和为828；接下来24个（19–30及35–46）之和为192；31–34的偏差和为4。因此上界为4·828+3·192+2·4=3896。将高、低两组交错按棋盘格摆放，则每条边的两端来自不同组，系数恰为正负度数，上界可达到。最大值除以1000的余数是896。"],ko:["각 칸을 꼭짓점, 인접한 칸 쌍을 간선으로 둡니다. 주어진 배치에서 각 간선의 차를 큰 수−작은 수로 씁니다. 꼭짓점 v의 계수 cᵥ는 이웃 중 더 작은 수의 개수에서 더 큰 수의 개수를 뺀 값이므로 |cᵥ|≤deg(v)이고 모든 cᵥ의 합은 0입니다. 전체 간선 차의 합은 Σcᵥaᵥ입니다.","공통 기준값 32.5를 빼도 합은 바뀌지 않으므로 합≤Σdeg(v)|aᵥ−32.5|입니다. 이 상한을 최대화하려면 기준에서 가장 먼 숫자를 차수 4인 내부 칸에, 다음 숫자를 차수 3인 모서리 아닌 변 칸에, 가장 가까운 네 숫자를 차수 2인 모서리에 배치해야 합니다.","내부 칸은 36개, 모서리 아닌 변 칸은 24개입니다. 가장 큰 편차 36개(숫자 1–18 및 47–64)의 합은 828, 다음 24개(19–30 및 35–46)의 합은 192, 남은 31–34의 편차 합은 4입니다. 상한은 4·828+3·192+2·4=3896입니다. 큰 수와 작은 수를 체커보드처럼 교차 배치하면 모든 간선 양끝이 다른 그룹에 놓여 계수가 차수의 ±값이 되므로 상한을 달성합니다. 최대값을 1000으로 나눈 나머지는 896입니다."],en:["View cells as vertices and adjacent pairs as edges. For a fixed placement, write each edge difference as its larger label minus its smaller label. The coefficient cᵥ of label aᵥ is the number of smaller neighbors minus the number of larger neighbors, so |cᵥ|≤deg(v) and Σcᵥ=0. The total is Σcᵥaᵥ.","Subtracting the common midpoint 32.5 does not change the total, so it is at most Σdeg(v)|aᵥ−32.5|. This bound is largest when the greatest deviations go to degree-4 interior cells, the next greatest to degree-3 noncorner boundary cells, and the four smallest to degree-2 corners.","There are 36 interior and 24 noncorner boundary cells. The greatest 36 deviations (labels 1–18 and 47–64) sum to 828; the next 24 (19–30 and 35–46) sum to 192; labels 31–34 contribute 4. The bound is 4·828+3·192+2·4=3896. Put high and low labels on alternating checkerboard colors; every edge then joins opposite groups, making each coefficient equal to ± its degree and attaining the bound. The remainder modulo 1000 is 896."]}),
+      {
+        "ko": [
+          "이웃한 칸마다 큰 수는 더하고 작은 수는 뺍니다. 각 칸의 수 aᵥ에 붙는 계수 cᵥ는 작은 이웃 수에서 큰 이웃 수를 뺀 값입니다. 모든 변은 +1과 −1을 하나씩 만들므로 계수의 합은 0입니다.",
+          "계수의 합이 0이므로 각 수에서 32.5를 빼도 M은 같습니다. 계수의 절댓값은 이웃 수 이하여서, M은 이웃 수에 |aᵥ−32.5|를 곱해 모두 더한 값 이하입니다.",
+          "32.5에서 가장 먼 수를 이웃이 4개인 안쪽 칸에 놓을 때 상한이 커집니다. 그다음은 변 위의 칸, 마지막은 꼭짓점 칸입니다. 각 거리의 합이 828, 192, 4라서 상한은 4×828+3×192+2×4=3896입니다.",
+          "그림처럼 작은 수와 큰 수를 체스판 모양으로 번갈아 놓습니다. 각 칸의 모든 이웃이 반대쪽에 있어 이웃 수만큼 차에 기여합니다. 따라서 상한 3896을 실제로 만들며 나머지는 896입니다."
+        ],
+        "en": [
+          "Each edge adds its larger entry and subtracts its smaller one. A cell’s coefficient cᵥ counts smaller neighbours minus larger neighbours. The coefficients sum to zero because every edge contributes one +1 and one −1.",
+          "Subtracting 32.5 from every entry leaves the weighted sum unchanged. Since |cᵥ| is at most the number of neighbours, M is bounded by the sum of neighbour counts times |aᵥ−32.5|.",
+          "Match the largest deviations to interior cells, then to edge cells, then to corners. The deviation sums are 828, 192 and 4, giving an upper bound of 4×828+3×192+2×4=3896.",
+          "Put the smaller and larger entries in alternating checkerboard colours, using those same deviation groups. Every neighbour has the opposite sign of deviation, so the bound is attained. The remainder of 3896 is 896."
+        ],
+        "zh-Hans": [
+          "每对相邻格贡献较大的数减去较小的数。格 v 的系数 cᵥ 等于较小邻格数减去较大邻格数。每条边各给出一个 +1 和一个 −1，所以所有系数之和为零。",
+          "各数同时减去 32.5 后，加权和保持不变。|cᵥ| 不超过邻格数，所以 M 不超过各格邻格数乘以 |aᵥ−32.5| 的总和。",
+          "先把离 32.5 最远的数放进内部格，再放边格，最后放角格。三组偏差的和是 828、192、4，因此上界是 4×828+3×192+2×4=3896。",
+          "按图把较小数和较大数交错放置，同时保留三个偏差组。每个邻格的偏差都与本格异号，所以上界可以达到。3896 除以 1000 的余数是 896。"
+        ]
+      }),
     "2026|I|12": reviewedEntry(2026,"I",12,161,
       {"zh-Hans":"空间几何与解析几何",ko:"입체도형과 좌표기하",en:"Solid and coordinate geometry"},
       {"zh-Hans":["球与平面相切","重心与对称","仿射函数"],ko:["구와 평면의 접함","무게중심과 대칭","일차함수의 평면적 확장"],en:["spheres tangent to a plane","centroid and reflection","affine functions"]},
-      {"zh-Hans":["令 A=(0,0)、B=(6,0)、C=(0,4)。四个球心的水平投影为 A、B、C、D，半径分别为1、2、3、r，且都与同一平面相切。对固定斜率的平面，其到各球心的有向距离是投影坐标的仿射函数；由前三点得到 r(x,y)=1+x/6+y/2。","三角形 ABC 的重心 G=(2,4/3)。直线 BC 为2x+3y=12。将 G 关于 BC 反射，按点到直线的反射公式得 D=(42/13,124/39)。","代入半径函数：r=1+(42/13)/6+(124/39)/2=122/39。若 r=m/n 为最简分数，则 m+n=122+39=161。"],ko:["A=(0,0), B=(6,0), C=(0,4)로 둡니다. 네 구의 수평 투영점은 A,B,C,D이고 반지름은 각각 1,2,3,r입니다. 같은 기울기의 평면에서 구 중심까지의 부호 있는 거리는 투영 좌표의 일차식이므로, 세 조건으로 반지름 함수는 R(x,y)=1+x/6+y/2입니다.","△ABC의 무게중심은 G=(2,4/3)이고 BC의 직선식은 2x+3y=12입니다. 점을 직선에 대해 반사하는 공식을 적용하면 G의 반사점 D=(42/13,124/39)를 얻습니다.","R(D)=1+(42/13)/6+(124/39)/2=122/39입니다. 기약분수에서 분자와 분자의 합은 122+39=161입니다."],en:["Set A=(0,0), B=(6,0), and C=(0,4). The spheres project vertically to A, B, C, D and have radii 1, 2, 3, r. For a fixed plane, signed distance from a sphere center to the plane is an affine function of its projected coordinates. The first three conditions determine R(x,y)=1+x/6+y/2.","The centroid of △ABC is G=(2,4/3), and line BC is 2x+3y=12. Applying the reflection formula across this line gives D=(42/13,124/39).","Thus r=R(D)=1+(42/13)/6+(124/39)/2=122/39. The reduced numerator-plus-denominator sum is 122+39=161."]}),
+      {
+        "ko": [
+          "밑면 접점 P에서 반지름 ρ만큼 위로 올라가면 구의 중심 S입니다. 둘째 평면을 n·X=c로 쓰고 단위 법선 n을 구 쪽으로 잡으면 중심과 평면의 거리는 n·S−c=ρ입니다.",
+          "n의 세로 성분을 h라 두면 (1−h)ρ=n₁x+n₂y−c입니다. 두 평면이 다르므로 h≠1이고 반지름은 x, y의 일차식입니다. A, B, C의 반지름을 대입하면 g(x,y)=1+x/6+y/2입니다.",
+          "A=(0,0), B=(6,0), C=(0,4)이므로 무게중심은 G=(2,4/3)입니다. 직선 BC의 방정식은 2x+3y=12입니다. G를 법선 방향으로 (8/13)(2,3)만큼 옮기면 대칭점 D=(42/13,124/39)입니다.",
+          "D의 두 좌표를 반지름 식에 대입하면 r=1+21/39+62/39=122/39입니다. 분자와 분모의 합은 161입니다."
+        ],
+        "en": [
+          "A sphere of radius ρ has its centre S directly above its contact point P at height ρ. Write the second plane as n·X=c with unit normal n pointing toward the spheres. Its distance from S is n·S−c=ρ.",
+          "If h is the vertical component of n, then (1−h)ρ=n₁x+n₂y−c. The planes are distinct, so h≠1 and the radius is affine in x and y. From the radii at A, B and C, g(x,y)=1+x/6+y/2.",
+          "With A=(0,0), B=(6,0), C=(0,4), the centroid is G=(2,4/3) and BC is 2x+3y=12. Adding (8/13)(2,3) to G reflects it across BC, giving D=(42/13,124/39).",
+          "Putting D into the radius formula gives r=1+21/39+62/39=122/39. Add the numerator and denominator to get 161."
+        ],
+        "zh-Hans": [
+          "半径为 ρ 的球，其球心 S 在切点 P 的正上方，高度为 ρ。把第二个平面写成 n·X=c，单位法向量 n 指向各球。球心到此平面的距离为 n·S−c=ρ。",
+          "若 h 是 n 的竖直分量，则 (1−h)ρ=n₁x+n₂y−c。两平面不同，所以 h≠1，半径是 x、y 的一次式。代入 A、B、C 处的半径，得 g(x,y)=1+x/6+y/2。",
+          "取 A=(0,0)、B=(6,0)、C=(0,4)，得重心 G=(2,4/3)，BC 的方程为 2x+3y=12。把 G 沿法向量移动 (8/13)(2,3)，得到镜像 D=(42/13,124/39)。",
+          "把 D 的坐标代入半径公式，得 r=1+21/39+62/39=122/39。分子与分母相加是 161。"
+        ]
+      }),
     "2026|I|13": reviewedEntry(2026,"I",13,39,
       {"zh-Hans":"二项式系数与模运算",ko:"이항계수와 나머지",en:"Binomial coefficients and modular arithmetic"},
       {"zh-Hans":["循环卷积","费马小定理","二项式定理"],ko:["순환 합성곱","페르마 소정리","이항정리"],en:["cyclic convolution","Fermat’s little theorem","binomial theorem"]},
-      {"zh-Hans":["令 Sᵣ=Σₘ C(10000,502m+r)，模503计算。把系数按指数对502取余，可视为多项式在 x^502=1 的循环系数和。","在模503下，(1+x)^503≡1+x^503。由于 x^503=x·x^502≡x，故 (1+x)^503≡1+x。又10000=19·503+443，所以 (1+x)^10000≡(1+x)^462。","展开右侧可得 Sᵣ≡C(462,r) (mod503)。当0≤r≤462时该二项式系数非零模503；当463≤r≤501时为0。这样的 r 有501−463+1=39个。"],ko:["Sᵣ=Σₘ C(10000,502m+r)라 두고 법 503으로 계산합니다. 지수를 법 502로 묶으면 x^502=1인 순환 다항식의 계수 합으로 볼 수 있습니다.","법 503에서 (1+x)^503≡1+x^503이고 x^503=x·x^502≡x이므로 (1+x)^503≡1+x입니다. 또한 10000=19·503+443이어서 (1+x)^10000≡(1+x)^462입니다.","따라서 Sᵣ≡C(462,r) (mod503)입니다. 0≤r≤462에서는 이항계수가 법 503에서 0이 아니고, 463≤r≤501에서는 0입니다. 원하는 r의 개수는 501−463+1=39입니다."],en:["Let Sᵣ=Σₘ C(10000,502m+r), working modulo 503. Grouping exponents by their residue modulo 502 is equivalent to collecting cyclic coefficients under x^502=1.","In this ring, (1+x)^503≡1+x^503≡1+x because x^503=x·x^502≡x. Since 10000=19·503+443, it follows that (1+x)^10000≡(1+x)^462.","Thus Sᵣ≡C(462,r) (mod 503). For 0≤r≤462 this binomial coefficient is nonzero modulo 503; for 463≤r≤501 it is zero. There are 501−463+1=39 such residues."]}),
+      {
+        "ko": [
+          "(1+x)¹⁰⁰⁰⁰의 xᵏ 계수는 이항계수입니다. x⁵⁰²를 1로 놓으면 지수가 502로 나눈 나머지로 줄어듭니다. 이때 xʳ에 모이는 계수의 합이 Sᵣ입니다.",
+          "계수는 503으로 나눈 나머지만 봅니다. 503은 소수이므로 (1+x)⁵⁰³에서 양끝 두 항만 남습니다. x⁵⁰³은 x와 같고, 10000=19×503+443이므로 (1+x)⁴⁶²가 남습니다.",
+          "0≤r≤462의 계수는 C(462,r)입니다. 팩토리얼에 503의 배수가 없으므로 이 계수는 503의 배수가 아닙니다. r이 462보다 크면 계수가 0입니다.",
+          "따라서 r=463, 464, …, 501에 해당하는 Sᵣ만 503의 배수입니다. 개수는 501−463+1=39입니다."
+        ],
+        "en": [
+          "The xᵏ coefficients of (1+x)¹⁰⁰⁰⁰ are the binomial coefficients. Setting x⁵⁰²=1 sends each exponent to its remainder modulo 502. The coefficients that collect at xʳ sum to Sᵣ.",
+          "Reduce coefficients modulo the prime 503. The middle coefficients of (1+x)⁵⁰³ vanish, and x⁵⁰³ reduces to x. Since 10000=19×503+443, the resulting power is (1+x)⁴⁶².",
+          "For 0≤r≤462 the coefficient is C(462,r). No factorial in this coefficient contains a factor 503, so the coefficient is nonzero modulo 503. Above degree 462 the coefficient is zero.",
+          "Thus just r=463, 464, …, 501 gives multiples of 503. There are 501−463+1=39 such indices."
+        ],
+        "zh-Hans": [
+          "(1+x)¹⁰⁰⁰⁰ 中 xᵏ 的系数为二项式系数。令 x⁵⁰²=1，各指数就化为除以 502 的余数。归到 xʳ 的系数之和是 Sᵣ。",
+          "只看系数除以质数 503 的余数。(1+x)⁵⁰³ 的中间各系数均化为零，而 x⁵⁰³ 化为 x。由于 10000=19×503+443，最后得到 (1+x)⁴⁶²。",
+          "0≤r≤462 时，系数为 C(462,r)。阶乘中不含质因数 503，所以该系数不是 503 的倍数。r 大于 462 时，系数为零。",
+          "因此只有 r=463、464、…、501 对应的 Sᵣ 是 503 的倍数，共有 501−463+1=39 个。"
+        ]
+      }),
     "2026|I|14": reviewedEntry(2026,"I",14,681,
       {"zh-Hans":"向量与正多边形",ko:"벡터와 정다각형",en:"Vectors and regular polygons"},
       {"zh-Hans":["等角五边形","向量闭合","余弦定理"],ko:["등각오각형","벡터의 합","코사인 법칙"],en:["equiangular pentagon","vector closure","cosine identities"]},
-      {"zh-Hans":["设五条边的长度为 s₁,…,s₅，方向依次相差72°。记 Q=Σsᵢ²，P₁=Σsᵢsᵢ₊₁，P₂=Σsᵢsᵢ₊₂，指标循环。题设给 Q=308。","每条对角线是相邻两边向量之和。对五条对角线的长度平方求和，交叉项每一对相邻边出现两次，得 800=2Q+2cos72°·P₁，因此 2P₁=184/cos72°=184(√5+1)。","五个边向量首尾相接，向量和为0。将其长度平方展开：0=Q+2cos72°·P₁+2cos144°·P₂。代入前式并用 cos144°=−cos36°，得 2P₂=492/cos36°=492(√5−1)。","周长平方为 Q+2P₁+2P₂。代入化简得 676√5，故 m+n=676+5=681。"],ko:["변의 길이를 s₁,…,s₅라 하고 방향은 차례로 72°씩 차이 납니다. Q=Σsᵢ², P₁=Σsᵢsᵢ₊₁, P₂=Σsᵢsᵢ₊₂로 두며 첨자는 순환합니다. 주어진 값은 Q=308입니다.","각 대각선은 이웃한 두 변 벡터의 합입니다. 대각선 길이 제곱 다섯 개를 더하면 800=2Q+2cos72°·P₁입니다. 따라서 2P₁=184/cos72°=184(√5+1)입니다.","다섯 변 벡터의 합은 0입니다. 그 합의 제곱을 전개하면 0=Q+2cos72°·P₁+2cos144°·P₂입니다. 앞의 식과 cos144°=−cos36°를 대입해 2P₂=492/cos36°=492(√5−1)을 얻습니다.","둘레의 제곱은 Q+2P₁+2P₂=676√5입니다. 따라서 m+n=676+5=681입니다."],en:["Let the side lengths be s₁,…,s₅; successive direction vectors differ by 72°. Define Q=Σsᵢ², P₁=Σsᵢsᵢ₊₁, and P₂=Σsᵢsᵢ₊₂ cyclically. The given side-square sum is Q=308.","Each diagonal is the sum of two adjacent side vectors. Summing the five diagonal squares gives 800=2Q+2cos72°·P₁, so 2P₁=184/cos72°=184(√5+1).","The five side vectors sum to zero. Squaring that vector sum yields 0=Q+2cos72°·P₁+2cos144°·P₂. Using the previous identity and cos144°=−cos36° gives 2P₂=492/cos36°=492(√5−1).","The perimeter squared is Q+2P₁+2P₂=676√5. Hence m+n=676+5=681."]}),
+      {
+        "ko": [
+          "등각오각형의 외각은 72°입니다. 변을 방향벡터 uₖ와 길이 sₖ의 곱으로 나타냅니다. Q는 변 길이 제곱의 합, P₁은 이웃한 두 변의 길이를 곱해 더한 값입니다.",
+          "대각선 벡터는 이웃한 두 변 벡터의 합입니다. 대각선 다섯 개의 길이 제곱을 더하면 800=2Q+2cos72°·P₁입니다. Q=308이므로 2cos72°·P₁=184입니다.",
+          "변 벡터를 이어 붙이면 제자리로 돌아오므로 합이 0입니다. 한 변 건너의 길이 곱의 합을 P₂라 두고 벡터 합의 제곱을 전개하면 0=308+184+2cos144°·P₂입니다. 따라서 2cos36°·P₂=492입니다.",
+          "코사인 값을 대입하면 2P₁=184(√5+1), 2P₂=492(√5−1)입니다. 둘레의 제곱 Q+2P₁+2P₂는 676√5이므로 답은 681입니다."
+        ],
+        "en": [
+          "Each exterior angle is 72°. Write a side vector as length sₖ times direction uₖ. Let Q sum the squares of side lengths and P₁ sum the products of adjacent lengths.",
+          "A diagonal vector is the sum of two consecutive side vectors. Summing its squared length over the five diagonals gives 800=2Q+2cos72°·P₁. Since Q=308, the last term is 184.",
+          "The side vectors close the polygon and sum to zero. Let P₂ sum the products one side apart. Squaring the vector sum gives 0=308+184+2cos144°·P₂. Therefore 2cos36°·P₂=492.",
+          "The cosine values give 2P₁=184(√5+1) and 2P₂=492(√5−1). Thus the perimeter squared is Q+2P₁+2P₂=676√5, giving 681."
+        ],
+        "zh-Hans": [
+          "等角五边形的每个外角为 72°。用边长 sₖ 与单位方向 uₖ 的乘积表示边向量。设各边长的平方和为 Q，各相邻边长乘积之和为 P₁。",
+          "对角线向量等于相邻两条边向量之和。把五条对角线长度的平方相加，得 800=2Q+2cos72°·P₁。代入 Q=308，得最后一项为 184。",
+          "五条边向量首尾相接，和为零。设相隔一条边的两边长乘积之和为 P₂。展开向量和的模长平方，得 0=308+184+2cos144°·P₂，因此 2cos36°·P₂=492。",
+          "代入余弦值，得 2P₁=184(√5+1)、2P₂=492(√5−1)。所以周长的平方 Q+2P₁+2P₂=676√5，答案为 681。"
+        ]
+      }),
     "2026|I|15": reviewedEntry(2026,"I",15,83,
       {"zh-Hans":"组合与递推",ko:"조합과 점화식",en:"Combinatorics and recurrence"},
       {"zh-Hans":["网格闭合路径","卡特兰递推","递推关系"],ko:["격자 폐곡선","카탈랑 점화식","점화 관계"],en:["grid loops","Catalan recurrence","recurrence relation"]},
-      {"zh-Hans":["每个格子环由其外接矩形的一圈格子组成。两个环不相交时，它们的外接矩形只能互不相交或一个包含另一个；最大外接矩形因此把待铺区域分成互不重叠的块。对 h×w 矩形作面积归纳：一个外层环至少贡献1个环，内部矩形两边各缩短2后继续归纳，所以每个最外块至少需要其短边一半的环数。该块面积不超过原区域长边乘以块的短边；将各块面积相加可得整个 h×w 区域至少需要 min(h,w)/2 个环。","本题10×10区域正好用5个环，达到下界。等号要求每个最外块横跨整条长边、短边为偶数且内部也达到下界。因此填法只能由一条外环包住剩余正方形，或由若干条平行的全长板条组成。","先计数长方形 2q×2j（q>j）的最优填法，记为 Fⱼ；结果与较长边 q 无关。第一条板条宽2i时，其外环内部形成 2(q−1)×2(i−1) 区域，有 Fᵢ₋₁种填法；余下宽度有 Fⱼ₋ᵢ种。故 F₀=1，Fⱼ=Σᵢ₌₁ʲFᵢ₋₁Fⱼ₋ᵢ，得到 F₁,…,F₅=1,2,5,14,42。","令 Sⱼ 为 2j×2j 正方形的最优填法数，S₀=1。若仅有一条外环，内部有 Sⱼ₋₁种。若拆成多条板条，横向与纵向各有 Fⱼ−Fⱼ₋₁种（扣除长方形里只有一条板条的情形）。于是 Sⱼ=Sⱼ₋₁+2(Fⱼ−Fⱼ₋₁)，从而 S₅=1+2(42−1)=83。"],ko:["각 격자 고리의 경계 직사각형을 생각합니다. 서로 겹치지 않는 두 고리의 경계 직사각형은 서로 분리되거나 한쪽이 다른 쪽 안에 들어갑니다. 따라서 가장 바깥 경계 직사각형들이 전체 영역을 겹침 없이 나눕니다. h×w 직사각형에서 면적에 대한 귀납법을 씁니다. 가장 바깥 고리 하나를 세고, 그 안쪽 직사각형은 가로·세로가 각각 2씩 줄어든 영역이므로 다시 귀납합니다. 그러면 각 바깥 직사각형에는 짧은 변의 절반 이상만큼 고리가 필요합니다. 그 넓이는 원래 긴 변×자기 짧은 변 이하이므로, 넓이를 모두 더하면 전체 h×w 영역에 적어도 min(h,w)/2개의 고리가 필요합니다.","10×10은 이 하한인 5개로 채우므로 등호가 성립합니다. 등호가 되려면 각 바깥 직사각형이 전체 긴 변을 가로질러야 하고 짧은 변은 짝수이며, 내부도 다시 최소 고리 수로 채워져야 합니다. 따라서 한 개의 바깥 고리가 남은 정사각형을 감싸거나, 긴 방향 전체에 걸친 평행한 띠들로 나뉩니다.","먼저 2q×2j 직사각형(q>j)의 최소 채우기 수를 Fⱼ라 둡니다. 이 수는 긴 변 q와 무관합니다. 첫 띠의 폭이 2i라면 바깥 고리 안쪽은 2(q−1)×2(i−1)이고 Fᵢ₋₁가지입니다. 남은 폭을 채우는 방법은 Fⱼ₋ᵢ가지입니다. 그러므로 F₀=1, Fⱼ=Σᵢ₌₁ʲFᵢ₋₁Fⱼ₋ᵢ이며 F₁,…,F₅=1,2,5,14,42입니다.","2j×2j 정사각형의 최소 채우기 수를 Sⱼ라 하면 S₀=1입니다. 바깥 고리가 하나뿐이면 안쪽 정사각형에 Sⱼ₋₁가지가 있습니다. 여러 평행 띠로 나뉘면 두 방향 각각 Fⱼ−Fⱼ₋₁가지입니다. 따라서 Sⱼ=Sⱼ₋₁+2(Fⱼ−Fⱼ₋₁), 즉 S₅=1+2(42−1)=83입니다."],en:["Associate each cell loop with its bounding rectangle. For disjoint loops, these rectangles are disjoint or nested; consequently the maximal rectangles partition the region. Induct on area for an h×w rectangle: an outer loop contributes one loop, and the interior rectangle has both dimensions reduced by two, so induction gives at least half the shorter side in loops for each maximal block. Each block’s area is at most the original longer side times that block’s shorter side. Summing areas shows that the full region needs at least min(h,w)/2 loops.","The 10×10 square is tiled with exactly five, so equality holds. Equality forces each maximal rectangle to span the full longer dimension, have even shorter dimension, and itself attain its lower bound. Thus the arrangement is either one outer loop around a remaining square or a set of parallel full-length strips.","Let Fⱼ count optimal fillings of a 2q×2j rectangle with q>j; induction shows the count does not depend on q. If the first strip has width 2i, its outer loop leaves a 2(q−1)×2(i−1) rectangle with Fᵢ₋₁ fillings, while the remaining width has Fⱼ₋ᵢ fillings. Hence F₀=1 and Fⱼ=Σᵢ₌₁ʲFᵢ₋₁Fⱼ₋ᵢ, giving F₁,…,F₅=1,2,5,14,42.","Let Sⱼ count optimal fillings of a 2j×2j square, with S₀=1. A single outer loop leaves Sⱼ₋₁ choices. With multiple strips, each of the two orientations contributes Fⱼ−Fⱼ₋₁ choices (subtracting the single-strip case counted in the elongated rectangle). Thus Sⱼ=Sⱼ₋₁+2(Fⱼ−Fⱼ₋₁), and S₅=1+2(42−1)=83."]})
+      {
+        "ko": [
+          "두 테두리가 겹치는 칸 없이 놓이려면 두 직사각형은 서로 떨어져 있거나 하나가 다른 하나 안에 들어갑니다. 따라서 가장 바깥 직사각형들이 격자를 나눕니다.",
+          "짧은 변이 s인 직사각형은 테두리가 적어도 s/2개 필요합니다. 안쪽도 같은 방법으로 세고, 각 바깥 직사각형의 넓이를 짧은 변과 전체의 긴 변의 곱 이하로 잡으면 이 하한을 얻습니다. 같아지려면 각각 긴 변을 끝까지 채워 평행한 띠가 됩니다.",
+          "세로가 더 긴 직사각형의 가로 길이를 2j로 둡니다. 첫 띠의 너비가 2i이면 테두리 안쪽의 가로 길이는 2i−2이고 남은 너비는 2j−2i입니다. 두 부분을 독립적으로 채워 F(i−1)F(j−i)가지입니다.",
+          "빈 곳을 채우는 방법은 F(0)=1가지입니다. 첫 띠의 너비별로 더하면 F(j)=ΣF(i−1)F(j−i)가 됩니다. 차례로 계산하면 F(1)부터 F(5)까지 1, 2, 5, 14, 42입니다.",
+          "정사각형은 한 겹을 두르면 S(j−1)가지입니다. 여러 띠로 나누면 두 방향에서 각각 F(j)−F(j−1)가지입니다. 차이를 차례대로 더하면 S(5)=1+2(42−1)=83입니다."
+        ],
+        "en": [
+          "Rectangles whose boundary loops are disjoint must be nested or disjoint. The outermost rectangles therefore partition the grid.",
+          "If the shorter side is s, at least s/2 loops are needed. Use induction inside each outer loop. Each outer rectangle’s area is at most its shorter side times the entire long side. Equality forces full-length parallel strips.",
+          "For a taller rectangle of width 2j, take the first strip to have width 2i. Inside its loop remains width 2i−2, and beyond the strip remains width 2j−2i. Fill these independently in F(i−1)F(j−i) ways.",
+          "Set F(0)=1 for an empty region. Sum over all widths of the first strip to get F(j)=ΣF(i−1)F(j−i). For j=1 through 5 these numbers are 1, 2, 5, 14 and 42.",
+          "A square with one outer loop leaves S(j−1) fillings. Multiple strips give F(j)−F(j−1) fillings in each of the two orientations. Adding the successive differences gives S(5)=1+2(42−1)=83."
+        ],
+        "zh-Hans": [
+          "两条边框没有重合的格子时，它们所围的矩形只能互不相交，或一个包含在另一个内部。因此最外层的矩形把整个网格分开。",
+          "短边长为 s 的矩形至少需要 s/2 圈。对每条外圈的内部也用这个下界，并用它的短边乘大矩形的长边来估计面积。达到下界时，各外层矩形必须贯穿长边，形成平行长条。",
+          "对宽为 2j 的竖长方形，设第一条宽 2i。边框内部宽 2i−2，长条以外还剩宽 2j−2i。两部分独立填法的乘积为 F(i−1)F(j−i)。",
+          "空区域有 F(0)=1 种填法。把第一条的所有宽度所对应的填法相加，得 F(j)=ΣF(i−1)F(j−i)。j 从 1 到 5 时依次为 1、2、5、14、42。",
+          "正方形若只有一条外圈，则内部有 S(j−1) 种填法。若分成多条，两个方向分别有 F(j)−F(j−1) 种。将这些差依次相加，得 S(5)=1+2(42−1)=83。"
+        ]
+      }),
   });
 
   function solutionFor(year, form, question) {

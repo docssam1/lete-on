@@ -350,25 +350,9 @@ test('2026 AIME II question 2 shows the three routes before the count in both re
  }finally{await page.close();}
 });
 
-test('2026 AIME II questions 1 and 3–15 synchronize their own figures and localized steps in both reviews',async()=>{
- const cases=[
-  [1,['sequence-distances','sequence-divisors','sequence-tenth-terms','sequence-final-sum'],/178/,['与首项的距离','Distances from the first term','첫째항에서의 거리']],
-  [3,['coordinate-candidates','candidate-elimination','coordinate-area','allowed-heights'],/503/,['C 的两个可能位置','Possible locations of C','가능한 C']],
-  [4,['single-digits','base-and-place-value','two-digit-cases','three-digit-complement','digit-count-total'],/279/,['一位数','One digit','한 자리']],
-  [5,['equal-draw-patterns','combination-ratios','first-five-totals','sum-of-totals'],/190/,['红珠 r','Red r','빨간 공 r']],
-  [6,['parabola-point','circle-distance','radius-nine','vertex-contact'],/50/,['圆心','Centre of the circles','원의 중심']],
-  [7,['coin-boundaries','next-coin-outcomes','coin-state-table','required-probability'],/754/,['爱丽丝','Alice','앨리스']],
-  [8,['incenter-contact','incenter-perimeter','incenter-divisibility','incenter-parameter','incenter-minimum'],/245/,['内切圆和切点','Incircle and point of contact','내접원과 접점']],
-  [9,['divisor-exponents','tail-less-than-one','last-three-coefficients','last-three-digits'],/669/,['8 的因数','Divisors of 8','8의 약수']],
-  [10,['tangent-bisector','tangent-secant-power','tangent-integer-bound','tangent-maximum'],/340/,['角平分线','Angle bisector','각의 이등분선']],
-  [11,['roots-opposite-pairs','roots-representative-product','roots-vieta-candidates','roots-square-roots','roots-complex-plane'],/132/,['互为相反数的和','Opposite signed sums','부호가 반대인 두 합']],
-  [12,['sphere-opposite-edges','sphere-symmetric-coordinates','sphere-vertex-distances','sphere-face-distances','sphere-centre-distance'],/223/,['两条对棱','Opposite edges','마주 보는 두 모서리']],
-  [13,['cousin-triple-block','cousin-chain-options','cousin-factors','cousin-minimum'],/107/,['三个连续整数','Three consecutive integers','연속한 세 수']],
-  [14,['composition-subtraction','composition-parity-gaps','composition-fill-counts','composition-six-cases','composition-total'],/157/,['被减去的偶数项','Even term subtracted','빼는 짝수 항']],
-  [15,['fano-product-triples','fano-sparse-cases','fano-aligned-zeros','fano-two-lines','fano-intersection-path','fano-no-zero-case','fano-total'],/393/,['每个乘积中的三个位置','Positions in each product','곱에 들어가는 세 위치']]
- ];
+async function checkAimeBoards(form,cases){
  for(const [number,marks,answer,firstLabels] of cases){
-  const page=await open('&locale=zh-Hans&form=II#aime-2026II-q'+number,15,'aime',true,2026);
+  const page=await open('&locale=zh-Hans&form='+form+'#aime-2026'+form+'-q'+number,15,'aime',true,2026);
   try{
    const modal=page.locator('#paper-tutor'),stage=modal.locator('.tutor-motion svg');
    const next=modal.locator('[data-action=next]');
@@ -393,7 +377,7 @@ test('2026 AIME II questions 1 and 3–15 synchronize their own figures and loca
    await modal.locator('[data-action=prev]').click();
    assert.equal(await stage.locator('[data-mark="'+marks.at(-1)+'"]').count(),0);
    const url=new URL('/prototypes/study-desk.html',base);
-   url.search=new URLSearchParams({program:'aime',year:'2026',form:'II',number:String(number),locale:'en',board:'review',explain:'1'});
+   url.search=new URLSearchParams({program:'aime',year:'2026',form,number:String(number),locale:'en',board:'review',explain:'1'});
    await page.goto(url.href);
    const study=page.locator('#study-board-window');
    await study.locator('[data-mark="'+marks[0]+'"]').waitFor({state:'attached'});
@@ -409,13 +393,55 @@ test('2026 AIME II questions 1 and 3–15 synchronize their own figures and loca
    await study.locator('.sb-twin-prompt').waitFor();
    await study.locator('[data-sb=original]').click();
    await study.locator('[data-mark="'+marks.at(-1)+'"]').waitFor({state:'attached'});
-   if(number===1){
+   if(form==='II'&&number===1){
     url.searchParams.set('board','aime1');
     await page.goto(url.href);
     await study.locator('[data-mark="sequence-distances"]').waitFor({state:'attached'});
    }
   }finally{await page.close();}
  }
+}
+
+test('2026 AIME II questions 1 and 3–15 synchronize their own figures and localized steps in both reviews',async()=>{
+ const cases=[
+  [1,['sequence-distances','sequence-divisors','sequence-tenth-terms','sequence-final-sum'],/178/,['与首项的距离','Distances from the first term','첫째항에서의 거리']],
+  [3,['coordinate-candidates','candidate-elimination','coordinate-area','allowed-heights'],/503/,['C 的两个可能位置','Possible locations of C','가능한 C']],
+  [4,['single-digits','base-and-place-value','two-digit-cases','three-digit-complement','digit-count-total'],/279/,['一位数','One digit','한 자리']],
+  [5,['equal-draw-patterns','combination-ratios','first-five-totals','sum-of-totals'],/190/,['红珠 r','Red r','빨간 공 r']],
+  [6,['parabola-point','circle-distance','radius-nine','vertex-contact'],/50/,['圆心','Centre of the circles','원의 중심']],
+  [7,['coin-boundaries','next-coin-outcomes','coin-state-table','required-probability'],/754/,['爱丽丝','Alice','앨리스']],
+  [8,['incenter-contact','incenter-perimeter','incenter-divisibility','incenter-parameter','incenter-minimum'],/245/,['内切圆和切点','Incircle and point of contact','내접원과 접점']],
+  [9,['divisor-exponents','tail-less-than-one','last-three-coefficients','last-three-digits'],/669/,['8 的因数','Divisors of 8','8의 약수']],
+  [10,['tangent-bisector','tangent-secant-power','tangent-integer-bound','tangent-maximum'],/340/,['角平分线','Angle bisector','각의 이등분선']],
+  [11,['roots-opposite-pairs','roots-representative-product','roots-vieta-candidates','roots-square-roots','roots-complex-plane'],/132/,['互为相反数的和','Opposite signed sums','부호가 반대인 두 합']],
+  [12,['sphere-opposite-edges','sphere-symmetric-coordinates','sphere-vertex-distances','sphere-face-distances','sphere-centre-distance'],/223/,['两条对棱','Opposite edges','마주 보는 두 모서리']],
+  [13,['cousin-triple-block','cousin-chain-options','cousin-factors','cousin-minimum'],/107/,['三个连续整数','Three consecutive integers','연속한 세 수']],
+  [14,['composition-subtraction','composition-parity-gaps','composition-fill-counts','composition-six-cases','composition-total'],/157/,['被减去的偶数项','Even term subtracted','빼는 짝수 항']],
+  [15,['fano-product-triples','fano-sparse-cases','fano-aligned-zeros','fano-two-lines','fano-intersection-path','fano-no-zero-case','fano-total'],/393/,['每个乘积中的三个位置','Positions in each product','곱에 들어가는 세 위치']]
+ ];
+
+ await checkAimeBoards('II',cases);
+});
+
+test('2026 AIME I synchronizes all fifteen diagrams and localized steps in both reviews',async()=>{
+ const cases=[
+  [1,['travel-rates-times','travel-linear-system','travel-common-finish'],/277/,['速度','Speed','속력']],
+  [2,['palindrome-mirrored-pairs','palindrome-split-units','palindrome-composition-total'],/62/,['中间数字','Middle digit','가운데 자리']],
+  [3,['hemisphere-section','hemisphere-radius-bound','hemisphere-area-ratio'],/79/,['竖直截面','Vertical cross section','반구의 단면']],
+  [4,['factors-add-one','factors-distinct-pairs','factors-sieve-count'],/70/,['加一后因式分解','Add one and factor','1을 더해 인수분해']],
+  [5,['rotate-about-b','rotate-about-a-prime','rotate-distance-squared','rotate-cosine'],/65/,['绕 B 逆时针旋转','Counterclockwise about B','B를 중심으로 반시계 방향']],
+  [6,['power-log-quadratic','power-root-sum','power-divisor-exponents'],/441/,['以 2026 为底的对数','Logarithm to base 2026','밑을 2026으로 하는 로그']],
+  [7,['permutation-bijection','permutation-cycle-lengths','permutation-excluded-types','permutation-valid-total'],/396/,['一一对应','A bijection','한 번씩 대응시키기']],
+  [8,['residue-factorization','residue-parity-table','residue-exponent-choices','residue-last-digits'],/244/,['质因数与余数','Prime factors and residues','소인수와 나머지']],
+  [9,['stickers-visible-even','stickers-conditioning','stickers-repeat-pairs','stickers-conditional-probability'],/29/,['必须留在最上面的贴纸','Stickers that must stay visible','가려지면 안 되는 스티커']],
+  [10,['orbit-original-triangle','orbit-vertical-rotation','orbit-opposite-sides','orbit-hexagon-order','orbit-hexagon-area'],/156/,['三角形和外心','Triangle and circumcentre','삼각형과 외심']],
+  [11,['grid-edge-signs','grid-degrees-bound','grid-extreme-allocation','grid-checkerboard-optimum'],/896/,['相邻格的差','Differences across edges','이웃한 칸의 차']],
+  [12,['planes-two-tangencies','planes-radius-affine','planes-centroid-reflection','planes-fourth-radius'],/161/,['同时与两平面相切的球','A sphere tangent to two planes','두 평면에 접하는 구']],
+  [13,['binomial-wrap-exponents','binomial-reduce-power','binomial-coefficients-threshold','binomial-zero-count'],/39/,['指数除以 502 的余数','Exponents modulo 502','지수를 502로 나눈 나머지']],
+  [14,['pentagon-side-vectors','pentagon-diagonal-squares','pentagon-vector-closure','pentagon-perimeter-squared'],/681/,['相邻边与对角线','Adjacent sides and diagonal','이웃한 변과 대각선']],
+  [15,['loops-outer-boundary','loops-parallel-strips','loops-first-strip-decomposition','loops-catalan-counts','loops-square-count'],/83/,['最外面的一圈','One outer loop','한 개의 바깥 테두리']]
+ ];
+ await checkAimeBoards('I',cases);
 });
 
 test('AIME II opens the original tri-lingual worked steps and matched practice in its own paper',async()=>{
