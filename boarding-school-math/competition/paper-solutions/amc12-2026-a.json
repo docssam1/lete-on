@@ -552,7 +552,7 @@
             "Each piece of three squares is straight or L-shaped. An L covers at most one board corner, and a middle row or column covers none. To cover four corners with three pieces, some piece must form an entire outer row or column.",
             "Removing that outer strip leaves a 2 × 3 rectangle. It can split into two straight pieces in one way or two Ls in two ways. The four outer strips give 4 × 3 counts, with the all-row and all-column partitions counted twice, leaving 10.",
             "There are only four Xs, so a win needs two pieces with two Xs each and one piece with three Os. The only all-O choices are the bottom row and the lower-right L.",
-            "With the bottom row removed, two of the three partitions of the remainder have two Xs in each piece. With the lower-right L removed, the remainder splits into either the top row plus an L or the left column plus an L. Both win. The fraction is 4/10 = 2/5."
+            "The bottom-row case gives two winning splits. The lower-right L also gives two: the top row or the left column, each paired with an L. Thus 4 of the 10 partitions win, for 2/5."
           ],
           "check": "List the X counts of the two pieces in each tiling after removing the bottom row."
         },
@@ -849,7 +849,7 @@
           "title": "Find the radii from the segments between the points of tangency",
           "steps": [
             "Sides AD and BC are parallel. Relabel left and right if needed so AD is longer. A perpendicular from C to AD forms a 3–4–5 right triangle. Its inradius is 1, and the tangent segments from D each have length 2.",
-            "Thus the tangent of half the angle at D is 1/2, and that at C is 2. For circle radii r and s, the tangent lengths from D and C to their respective circles are 2r and s/2. The right angles at A and B give tangent lengths r and s.",
+            "The half-angle tangents at D and C are 1/2 and 2. The lengths from D and C to their points of tangency are then 2r and s/2. At the right angles A and B, the lengths are r and s.",
             "The centres are r + s apart. Their distances perpendicular to a common tangent differ by |r − s|, so the squared distance between contact points is (r + s)² − (r − s)² = 4rs. Both AB and DC have contact points 2√(rs) apart.",
             "Adding the three segments of AB gives r + 2√(rs) + s = 4. For DC we get 2r + 2√(rs) + s/2 = 5. These equations give s = 2r − 2 and √r + √s = 2.",
             "Square √s = 2 − √r to obtain 2r − 2 = 4 − 4√r + r. Thus √r = √10 − 2, r = 14 − 4√10 and s = 26 − 8√10. The centre distance is 40 − 12√10, so the required sum is 62."
@@ -890,9 +890,9 @@
           "title": "Count the solutions modulo each prime power",
           "steps": [
             "We need m to divide (x − 1)(x + 1). An odd prime p cannot divide both factors since they differ by 2. Modulo pᵏ, the only solutions are therefore the two residues 1 and −1.",
-            "Modulo 2 there is one solution, and modulo 4 there are two. For modulus 2ᵏ with k ≥ 3, x must be odd. Exactly one of x − 1 and x + 1 is divisible by 2 without being divisible by 4, so the other must be divisible by 2ᵏ⁻¹. The two residues ±1 modulo 2ᵏ⁻¹ each lift to two solutions modulo 2ᵏ, giving four.",
+            "Modulo 2 and 4 give 1 and 2 roots. For odd x, exactly one of x ± 1 has one factor of 2. For k ≥ 3 the other must be a multiple of 2ᵏ⁻¹. Each of ±1 mod 2ᵏ⁻¹ lifts to two roots mod 2ᵏ.",
             "By the Chinese remainder theorem, each combination across the coprime prime powers gives one residue modulo m. The solution count is a power of 2, so reaching 50 requires at least 64.",
-            "If m is divisible by 8, at least four distinct odd primes are needed. The smallest candidate is 8 × 3 × 5 × 7 × 11 = 9240. If m is divisible by 4 but not 8, five odd primes are needed and the minimum is 60060. If m is not divisible by 4, six are needed and the minimum is 255255.",
+            "With 8 dividing m, four odd primes give the minimum 8 × 3 × 5 × 7 × 11 = 9240. With 4 dividing m but not 8, five give 60060. Without a factor of 4, six give 255255.",
             "The least possible m is 9240, with digit sum 15."
           ],
           "check": "Check the four residues for the example modulus 8."

@@ -123,8 +123,161 @@
   }
   trapezoidCircles.prompt=['AB와 DC에서 두 접점 사이의 길이가 왜 같은지 비교해 보자.','Compare the contact-point separations along AB and DC.','比较 AB 和 DC 上两切点间的距离。'];
 
+  const writeMath=(x,y,value,t,size=22)=>window.GFIELDInk2023.write(x,y,[value],t,{size});
+
+  function conjugatePowers(step,t){
+    const bases=['1 + i','1 − i'];
+    let art=mark('conjugate-powers-square-twice',bases.map((base,i)=>{
+      const x=137+i*226;
+      return rect(x-99,43,198,130,{fill:i?C.light:'#edf3f9',stroke:i?C.teal:C.blue,width:1.3})+
+        label(x,78,'('+base+')² = '+(i?'−2i':'2i'),i?C.teal:C.blue,19)+
+        label(x,112,'↓',C.muted,18)+label(x,148,'('+base+')⁴ = −4',C.ink,19);
+    }).join(''));
+    if(step===1)art+=label(250,214,'i² = −1',C.muted,18);
+    if(step===2)art+=mark('conjugate-powers-sum',label(250,203,'20 = 4 × 5',C.muted,18)+
+      rect(150,222,200,40,{fill:C.light,stroke:C.teal,width:1.2})+
+      writeMath(250,247,'(−4)⁵ + (−4)⁵ = −2048',t,19));
+    return art;
+  }
+  conjugatePowers.stepCount=2;
+
+  const attendanceHeadings=[['등록 인원','응시 인원'],['Registered','Took the test'],['报名人数','实考人数']];
+  function compareAttendanceRates(step,t,locale){
+    const row=(y,name,total,attended,color)=>label(108,y,name,color,16)+
+      label(250,y,total,C.ink,19)+label(389,y,attended,color,19)+seg([44,y+14],[454,y+14],C.line,1);
+    let art=mark('attendance-rates-table',label(250,43,attendanceHeadings[locale][0],C.muted,15)+
+      label(389,43,attendanceHeadings[locale][1],C.muted,15)+
+      row(77,'AMC 10','25',step===3?'25':'x',C.blue)+row(114,'AMC 12','75',step===3?'15':'y',C.teal));
+    if(step===1)art+=mark('attendance-rates-add',frac(120,202,'x','25',{color:C.blue,size:21})+
+      label(175,208,'+',C.muted,20)+frac(230,202,'y','75',{color:C.teal,size:21})+
+      label(284,208,'=',C.muted,20)+frac(343,202,'6','5',{color:C.ink,size:21}));
+    if(step===2)art+=mark('attendance-rates-minimise-total',label(250,174,'3x + y = 90',C.blue,20)+
+      writeMath(250,226,'x + y = 90 − 2x',t));
+    if(step===3)art+=mark('attendance-rates-minimum-forty',label(250,172,'x ≤ 25',C.blue,20)+
+      label(250,206,'y = 90 − 3 × 25 = 15',C.teal,18)+writeMath(250,255,'25 + 15 = 40',t,24));
+    return art;
+  }
+  compareAttendanceRates.stepCount=3;
+
+  function countOrderedPairs(step,t){
+    const active=(x,y,w,h,on,color)=>rect(x,y,w,h,{fill:on?color:C.paper,stroke:on?C.teal:C.line,width:1.3});
+    let art=mark('ordered-pairs-factor',label(250,45,'x(y² − 16) = 0',C.ink,22)+
+      seg([250,58],[150,89],C.line,1.4)+seg([250,58],[350,89],C.line,1.4)+
+      active(42,89,214,103,step===2||step===4,'#edf3f9')+
+      active(267,89,190,103,step>=3,C.light)+
+      label(149,117,'x = 0',C.blue,19)+label(360,117,'y = ±4',C.teal,19));
+    if(step>=2)art+=mark('ordered-pairs-on-axis',label(149,149,'y² = 4',C.blue,17)+
+      label(149,176,'(0, 2), (0, −2)',C.blue,16));
+    if(step>=3)art+=mark('ordered-pairs-off-axis',label(360,148,'x² ∈ {12, 20}',C.teal,17)+
+      label(360,177,'x = ±√12, ±√20',C.teal,16));
+    if(step===4)art+=mark('ordered-pairs-ten',writeMath(250,246,'2 + 2 × 4 = 10',t,24));
+    return art;
+  }
+  countOrderedPairs.stepCount=4;
+
+  const remainderLabels=['12로 나눈 나머지','Remainders modulo 12','除以 12 的余数'];
+  function coverTwelveRemainders(step,t,locale){
+    const colors=[C.blue,C.teal,C.gold,C.blue,C.teal];
+    const groups=[[0,2,4,6,8,10],[3,9],[1,5],[11],[7]];
+    const displayed=step===1?0:step===2?2:5;
+    let art=mark('remainders-twelve-classes',label(250,38,remainderLabels[locale],C.muted,17)+
+      Array.from({length:12},(_,n)=>{
+        const x=68+73*(n%6),y=91+54*Math.floor(n/6),g=groups.findIndex(values=>values.includes(n));
+        const color=g<displayed?colors[g]:C.line;
+        return rect(x-23,y-22,46,43,{fill:g<displayed?C.light:C.paper,stroke:color,width:1.5})+
+          label(x,y+6,String(n),g<displayed?color:C.muted,18);
+      }).join(''));
+    if(step>=2)art+=mark('remainders-even-and-multiples-of-three',label(250,194,'{0, 2, 4, 6, 8, 10} ∪ {3, 9}',C.blue,17));
+    if(step===3)art+=mark('remainders-all-classes',label(250,222,'{1, 5} ∪ {11} ∪ {7}',C.teal,17)+
+      writeMath(250,261,'2026',t,24));
+    return art;
+  }
+  coverTwelveRemainders.stepCount=3;
+
+  const dieLabels=[['각 칸에 독립적으로 주사위 눈 기록','서로 다른 네 수를 오름차순으로 배열'],['Record an independent roll in each slot','Put four distinct values in increasing order'],['每个格子记录一次独立掷骰的点数','将四个不同的数按从小到大排列']];
+  function countIncreasingRolls(step,t,locale){
+    const values=step===1?['1–8','1–8','1–8','1–8']:['2','3','6','8'];
+    const slots=values.map((v,i)=>{
+      const x=98+101*i;
+      return rect(x-36,74,72,58,{fill:step===1?'#edf3f9':C.light,stroke:step===1?C.blue:C.teal,width:1.4})+
+        label(x,109,v,C.ink,20)+(i<3&&step>=2?label(x+51,108,'<',C.teal,18):'');
+    }).join('');
+    let art=mark('increasing-rolls-four-slots',label(250,38,dieLabels[locale][step===1?0:1],C.muted,16)+slots);
+    if(step===1)art+=mark('increasing-rolls-equally-likely',writeMath(250,213,'8⁴ = 4096',t,24));
+    if(step===2)art+=mark('increasing-rolls-one-order',label(251,200,'{2, 3, 6, 8}  →  (2, 3, 6, 8)',C.teal,20));
+    if(step===3)art+=mark('increasing-rolls-probability',frac(179,194,'8 × 7 × 6 × 5','4 × 3 × 2 × 1',{size:18,color:C.blue})+
+      label(289,200,'= 70',C.blue,19)+frac(333,237,'70','4096',{size:18,color:C.ink})+
+      label(379,244,'=',C.muted,18)+frac(427,237,'35','2048',{size:20,color:C.teal}));
+    return art;
+  }
+  countIncreasingRolls.stepCount=3;
+
+  function floorOfLogarithm(step,t){
+    let art=mark('log-floor-square-difference',label(257,43,'(u + v)(u − v) = u² − v²',C.muted,18)+
+      label(250,81,'u = sin a cos b,   v = cos a sin b',C.ink,18)+
+      label(250,121,'sin² a − sin² b',C.blue,20));
+    if(step>=2)art+=mark('log-floor-product-value',frac(120,160,'1','16',{size:18,color:C.blue})+
+      label(165,166,'−',C.ink,18)+frac(208,160,'1','64',{size:18,color:C.blue})+
+      label(252,166,'=',C.ink,18)+frac(296,160,'3','64',{size:20,color:C.teal}));
+    if(step===3)art+=mark('log-floor-between-powers',seg([103,219],[386,219],C.line,2)+
+      [123,247,369].map((x,i)=>dot(x,219,4,{fill:i===1?C.teal:C.blue})).join('')+
+      label(123,247,'2⁻⁵',C.blue,18)+frac(247,250,'3','64',{size:15,color:C.teal})+
+      label(369,247,'2⁻⁴',C.blue,18)+writeMath(434,224,'−5',t,24));
+    return art;
+  }
+  floorOfLogarithm.stepCount=3;
+
+  function telescopeProduct(step,t){
+    const power=(x,y,color,size)=>label(x,y,'x',color,size)+
+      label(x+size*.6,y-size*.54,'2',color,size*.66)+
+      label(x+size*.91,y-size*.79,'n',color,size*.46);
+    let art=mark('telescope-factor-pairs',label(250,42,'(1 − x)(1 + x) = 1 − x²',C.blue,18)+
+      label(250,78,'(1 − x²)(1 + x²) = 1 − x⁴',C.teal,18));
+    if(step===1)art+=mark('telescope-finite-product',writeMath(229,154,'1 −',t,26)+power(263,154,C.ink,26)+
+      label(250,190,'2, 4, 8, …, 2ⁿ',C.muted,17));
+    if(step===2)art+=mark('telescope-limit',label(197,126,'0 < x < 1   ⇒',C.muted,18)+power(270,126,C.muted,18)+
+      label(318,126,'→ 0',C.muted,18)+
+      frac(250,193,'1','1 − x',{size:25,color:C.teal}));
+    if(step===3)art+=mark('telescope-expand-rational-expression',frac(85,147,'1','1 − x',{size:20,color:C.blue})+
+      label(151,152,'=',C.muted,18)+frac(232,147,'1 + x + x²','x²',{size:19,color:C.teal})+
+      label(250,209,'= (1 + x + x²)(1 + x)',C.ink,20));
+    if(step===4)art+=mark('telescope-polynomial-coefficients',label(250,134,'x³ = 1 − x²',C.muted,18)+
+      label(250,176,'x² + 2x + 2',C.teal,22)+writeMath(250,231,'1 + 2 + 2 = 5',t,23));
+    return art;
+  }
+  telescopeProduct.stepCount=4;
+
+  function minimiseModulus(step,t){
+    const chips=(values,y)=>values.map((v,i)=>{
+      const x=250+48*(i-(values.length-1)/2);
+      return rect(x-20,y-23,40,34,{fill:C.light,stroke:C.teal,width:1.2})+label(x,y,v,C.teal,16);
+    }).join('');
+    if(step===1)return mark('modulus-odd-prime-factors',label(250,64,'(x − 1)(x + 1) ≡ 0',C.blue,24)+
+      label(250,112,'(x + 1) − (x − 1) = 2',C.ink,21)+chips(['1','−1'],194)+label(250,233,'mod pᵏ',C.muted,17));
+    if(step===2)return mark('modulus-four-roots-modulo-eight',label(101,67,'mod 2',C.muted,17)+
+      label(250,67,'mod 4',C.muted,17)+label(399,67,'mod 8',C.muted,17)+
+      label(101,101,'1',C.blue,21)+label(250,101,'2',C.blue,21)+label(399,101,'4',C.teal,21)+
+      chips(['1','3','5','7'],176)+label(250,231,'k ≥ 3  ⇒  4',C.teal,21));
+    if(step===3)return mark('modulus-count-at-least-sixty-four',label(250,103,'32 < 50 ≤ 64',C.ink,26)+
+      writeMath(250,198,'64 = 2⁶',t,26));
+    if(step===4)return mark('modulus-compare-three-minima',[
+      ['8 × 3 × 5 × 7 × 11','9240'],['4 × 3 × 5 × 7 × 11 × 13','60060'],['3 × 5 × 7 × 11 × 13 × 17','255255']
+    ].map(([f,value],i)=>{
+      const y=76+i*63;
+      return rect(40,y-30,420,48,{fill:i?C.paper:C.light,stroke:i?C.line:C.teal,width:1.2})+
+        label(201,y,f,i?C.ink:C.teal,17)+label(390,y,value,i?C.muted:C.teal,18);
+    }).join(''));
+    return mark('modulus-least-digit-sum',label(250,110,'m = 9240',C.blue,24)+
+      rect(122,144,256,56,{fill:C.light,stroke:C.teal,width:1.4})+
+      writeMath(250,182,'9 + 2 + 4 + 0 = 15',t,23));
+  }
+  minimiseModulus.stepCount=5;
+
   window.GFIELDProcessAMC12A2026=Object.freeze({
-    2:common[3],10:common[15],14:joinedBoxes,16:common[21],17:common[22],
-    18:sphereSections,19:trigRoots,21:cookieRegion,22:birdTree,24:trapezoidCircles
+    1:common[2],2:common[3],3:common[4],4:common[5],5:common[7],6:common[10],
+    7:conjugatePowers,8:compareAttendanceRates,9:countOrderedPairs,10:common[15],11:common[16],
+    12:coverTwelveRemainders,13:countIncreasingRolls,14:joinedBoxes,15:floorOfLogarithm,
+    16:common[21],17:common[22],18:sphereSections,19:trigRoots,20:common[24],21:cookieRegion,
+    22:birdTree,23:telescopeProduct,24:trapezoidCircles,25:minimiseModulus
   });
 })();

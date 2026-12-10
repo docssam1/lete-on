@@ -738,23 +738,24 @@ test('2019 AIME I shares all fifteen localized diagram sequences across both rev
  await checkAimeBoards(2019,'I',cases);
 });
 
-for(const [form,firstMark,lastMark] of [
- ['A','record-time-one-lp-three-eps','record-time-subtract-existing-eps'],
- ['B','power-fraction-factor-the-common-power','power-fraction-cancel-and-evaluate']
+for(const [program,form,number,firstMark,lastMark] of [
+ ['amc10','A',1,'record-time-one-lp-three-eps','record-time-subtract-existing-eps'],
+ ['amc10','B',1,'power-fraction-factor-the-common-power','power-fraction-cancel-and-evaluate'],
+ ['amc12','A',7,'conjugate-powers-square-twice','conjugate-powers-sum']
 ]){
-test('2026 AMC 10 '+form+' has a checked diagram for every worked step and shares it across both reviews',async()=>{
- const paper={program:'amc10',year:2026,form};
- const pack=require('../competition/paper-solutions/amc10-2026-'+form.toLowerCase()+'.json');
+test('2026 AMC '+program.slice(3)+' '+form+' has a checked diagram for every worked step and shares it across both reviews',async()=>{
+ const paper={program,year:2026,form};
+ const pack=require('../competition/paper-solutions/'+program+'-2026-'+form.toLowerCase()+'.json');
  const locales=['ko','en','zh-Hans'];
  const start='[data-mark="'+firstMark+'"]';
- const page=await open('&locale=ko&form='+form+'#amc10-2026'+form+'-q1',25,paper.program,true,paper.year);
+ const page=await open('&locale=ko&form='+form+'#'+program+'-2026'+form+'-q'+number,25,paper.program,true,paper.year);
  await page.emulateMedia({reducedMotion:'reduce'});
  try{
   const modal=page.locator('#paper-tutor'),paperArt=modal.locator('.tutor-motion svg');
   await modal.locator('[data-action=next]').click();
   await paperArt.locator(start).waitFor({state:'attached'});
   const desk=new URL('/prototypes/study-desk.html',base);
-  desk.search=new URLSearchParams({...paper,number:'1',locale:'ko',board:'review',explain:'1'});
+  desk.search=new URLSearchParams({...paper,number:String(number),locale:'ko',board:'review',explain:'1'});
   const checks=await browser.newPage({viewport:{width:844,height:390},reducedMotion:'reduce'});
   try{
    await checks.goto(desk.href);
