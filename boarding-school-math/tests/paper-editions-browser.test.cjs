@@ -612,6 +612,27 @@ test('2022 AIME I shares all fifteen localized diagram sequences across both rev
  await checkAimeBoards(2022,'I',cases);
 });
 
+test('2021 AIME II shares all fifteen localized diagram sequences across both reviews',async()=>{
+ const cases=[
+  [1,["palindrome-match-outside-digits","palindrome-average-each-digit","palindrome-add-place-value-means"],/550/,["首位与末位相同","Match the first and last digits","첫 자리와 마지막 자리가 같아요"]],
+  [2,["equilateral-parallel-upper-triangle","equilateral-shade-bed","equilateral-shade-afg","equilateral-use-area-ratio"],/336/,["平行线上的两个等边三角形","Two equilateral triangles on parallels","평행선으로 놓인 두 정삼각형"]],
+  [3,["cyclic-triples-discard-multiple-of-three","cyclic-triples-factor-two-products","cyclic-triples-count-ordered-residue-choices"],/80/,["去掉含 3 的乘积","Remove products containing 3","3이 포함된 곱을 지우기"]],
+  [4,["cubics-share-both-conjugates","cubics-first-root-sum-zero","cubics-second-pairwise-products-zero"],/330/,["实系数与共轭复根","Real coefficients and conjugate roots","실수 계수와 켤레근"]],
+  [5,["obtuse-area-supplementary-angles","obtuse-area-test-opposite-longer-given-side","obtuse-area-cosine-rule-threshold","obtuse-area-keep-only-one-triangle"],/736/,["相同面积对应两个夹角","Two included angles for one area","같은 넓이를 만드는 두 각"]],
+  [6,["set-pairs-three-regions","set-pairs-product-forces-containment","set-pairs-element-memberships","set-pairs-subtract-equal-pairs"],/454/,["数三个区域的元素","Count the three regions","세 영역의 원소 개수"]],
+  [7,["symmetric-sums-substitute-for-ab","symmetric-sums-eliminate-d","symmetric-sums-check-discriminants","symmetric-sums-add-squared-values"],/145/,["代入前两个数的和","Substitute the sum of the first two numbers","두 수의 합을 식에 넣기"]],
+  [8,["cube-walk-first-and-later-moves","cube-walk-four-edge-states","cube-walk-eighth-move-table","cube-walk-top-probability"],/49/,["第一步与后面七步","One first move and seven later moves","처음 한 번과 나머지 일곱 번"]],
+  [9,["orders-given-common-prime","orders-compare-two-adic-powers","orders-construct-common-divisor","orders-count-higher-level-pairs"],/295/,["用 2 在公因数下的阶","Use the order of 2 at a common prime","공약수에서 2의 거듭제곱 보기"]],
+  [10,["wedge-spheres-cannot-straddle-plane","wedge-center-and-contact-projections","wedge-centers-form-right-triangle","wedge-small-contact-distance"],/335/,["说明三个球位于同一侧","Place all spheres in the same wedge","세 구가 같은 쪽에 있는 이유"]],
+  [11,["student-runs-group-allowed-starts","student-runs-check-exclusive-ends","student-runs-keep-overlapping-middle","student-runs-sum-four-largest-values"],/258/,["列出有两个不同倍数的区间","List runs with two different multiples","서로 다른 두 배수가 든 구간"]],
+  [12,["diagonal-dot-product-from-side-squares","diagonal-absolute-dot-product","diagonal-sine-and-tangent"],/47/,["由边长平方找到点积","Relate side squares to the dot product","변 길이의 제곱에서 내적 찾기"]],
+  [13,["crt-start-mod-eight-and-125","crt-combine-four-and-five","crt-lift-to-25-and-100","crt-combine-to-1000"],/797/,["分别取模 8 和模 125","Work modulo 8 and 125","8과 125로 나눠 보기"]],
+  [14,["centroid-coordinate-setup","centroid-perpendicular-line-equation","centroid-same-rotation-and-scale","centroid-central-angles-along-arc","centroid-solve-angle-ratio"],/592/,["以重心为坐标原点","Use the centroid as the origin","무게중심을 좌표의 원점으로"]],
+  [15,["square-recursion-find-stopping-squares","square-recursion-difference-for-next-square","square-recursion-eliminate-smaller-k","square-recursion-confirm-258"],/258/,["找出两个递推的停止点","Find where each recursion stops","어느 제곱수에서 멈추는지 확인"]]
+ ];
+ await checkAimeBoards(2021,'II',cases);
+});
+
 test('all AIME solution titles, concepts and steps use their selected script',()=>{
  require('../competition/aime-chinese-solutions.js');
  const catalog=globalThis.GFIELDAIMEChineseSolutions;

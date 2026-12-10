@@ -2487,63 +2487,339 @@
     "2021|II|1": reviewedEntry(2021,"II",1,550,
       {"zh-Hans":"回文数与平均值",ko:"회문수와 평균",en:"Palindromes and averages"},
       {"zh-Hans":["位值表示", "线性期望"],ko:["자릿값 표현", "선형성"],en:["place-value form", "linearity of averages"]},
-      {"zh-Hans":["三位回文数都可写作101a+10b，其中a取1至9，b取0至9。每个数位组合恰好出现一次，两个数位独立均匀取值。","平均数按线性性计算为101·(1+9)/2+10·(0+9)/2=505+45=550。"],ko:["세 자리 회문수는101a+10b로 쓸 수 있습니다. a는1~9, b는0~9이고 각 조합이 한 번씩 나타나므로 두 자릿값은 독립적으로 균등합니다.","평균은 선형성에 따라101·5+10·4.5=505+45=550입니다."],en:["Every three-digit palindrome has form 101a+10b, where a ranges from 1 to 9 and b from 0 to 9. Each pair occurs once, so the digits vary independently.","By linearity, the mean is 101·5+10·4.5=505+45=550."]}),
+      {
+        "zh-Hans": [
+          "三位回文数的百位与个位相同。以 a 表示这个数字，b 表示十位数字，则这个数为 101a+10b。",
+          "a 从 1 到 9，b 从 0 到 9，所有组合各出现一次。所以 a 的平均值为 5，b 的平均值为 4.5。",
+          "把各位数字的平均值代入，得到 101·5+10·4.5=550。"
+        ],
+        "ko": [
+          "세 자리 회문수는 백의 자리와 일의 자리가 같은 수입니다. 백의 자리를 a, 십의 자리를 b라 하면 101a+10b로 나타냅니다.",
+          "a는 1부터 9까지, b는 0부터 9까지 고를 수 있습니다. 모든 조합이 한 번씩 나오므로 a의 평균은 5, b의 평균은 4.5입니다.",
+          "자리별 평균을 넣어 101·5+10·4.5=550을 얻습니다."
+        ],
+        "en": [
+          "A three-digit palindrome has equal hundreds and units digits. If a is that digit and b is the tens digit, the number is 101a+10b.",
+          "Every pair with a from 1 to 9 and b from 0 to 9 occurs once. The average of a is 5 and the average of b is 4.5.",
+          "Put those averages into the expression. The mean is 101·5+10·4.5=550."
+        ]
+      }),
     "2021|II|2": reviewedEntry(2021,"II",2,336,
       {"zh-Hans":"等边三角形与面积比",ko:"정삼각형과 넓이비",en:"Equilateral triangles and area ratios"},
       {"zh-Hans":["平行线截取", "等腰三角形顶角", "面积关系"],ko:["평행선과 닮음", "이등변삼각형 꼭짓각", "넓이 관계"],en:["parallel-line similarity", "apex angle of an isosceles triangle", "area ratios"]},
-      {"zh-Hans":["设s=AF。因EF∥BC，AEF为边长s的等边三角形，故两平行线间距BD=h=√3(840−s)/2。△BED的底为h，点E到BD的距离为h/√3，所以面积为h²/(2√3)。","∠AFG=120°，等腰条件只能使FA=FG=s，故△AFG面积为√3s²/4。面积比给(3/2)(s/h)²=8/9，即s/h=4/(3√3)。代入h后得s=(2/3)(840−s)，解得AF=336。"],ko:["s=AF라 둡니다. EF∥BC이므로 AEF는 변이 s인 정삼각형입니다. 두 평행선 사이 거리 BD=h=√3(840−s)/2입니다. △BED에서 밑변은 h이고 E에서 BD까지 거리는 h/√3이므로 넓이는h²/(2√3)입니다.","∠AFG=120°이고 이등변 조건상 FA=FG=s가 꼭짓변입니다. △AFG의 넓이는√3s²/4입니다. 넓이비로 (3/2)(s/h)²=8/9, 즉 s/h=4/(3√3)입니다. h식에 넣으면 s=(2/3)(840−s)이므로 AF=336입니다."],en:["Let s=AF. Since EF is parallel to BC, AEF is equilateral with side s. The gap h=BD between the parallels is √3(840−s)/2. In BED, base BD is h and E’s perpendicular distance to BD is h/√3, so its area is h²/(2√3).","Angle AFG is 120°, so in the isosceles triangle the equal sides are FA=FG=s. Its area is √3s²/4. The area ratio gives (3/2)(s/h)²=8/9, hence s/h=4/(3√3). Substituting h yields s=(2/3)(840−s), so AF=336."]}),
+      {
+        "zh-Hans": [
+          "设 AF=s、BD=h。由于 EF 平行于 BC，AEF 是边长为 s 的等边三角形。两个等边三角形的高之差为 h=√3(840−s)/2。",
+          "直角三角形 BED 中，∠EBD=30°，所以 ED=h/√3，面积为 h²/(2√3)。",
+          "∠AFG=120°，因此等腰三角形 AFG 的两条腰为 AF、FG，长度均为 s，面积为 √3s²/4。",
+          "由面积比得 (3/2)(s/h)²=8/9。代入 h 并解 s=(2/3)(840−s)，得到 AF=336。"
+        ],
+        "ko": [
+          "AF=s, BD=h라 둡니다. EF가 BC와 평행하므로 △AEF는 한 변이 s인 정삼각형입니다. 두 정삼각형의 높이 차에서 h=√3(840−s)/2입니다.",
+          "직각삼각형 BED에서 ∠EBD=30°입니다. 따라서 ED=h/√3이고, 넓이는 h²/(2√3)입니다.",
+          "∠AFG=120°이므로 △AFG에서 같은 길이의 두 변은 AF와 FG입니다. 두 변의 길이가 s이므로 넓이는 √3s²/4입니다.",
+          "두 넓이의 비에서 (3/2)(s/h)²=8/9를 얻습니다. h를 대입해 s=(2/3)(840−s)를 풀면 AF=336입니다."
+        ],
+        "en": [
+          "Set AF=s and BD=h. Since EF is parallel to BC, AEF is equilateral with side s. The difference of the two equilateral heights is h=√3(840−s)/2.",
+          "Right triangle BED has angle EBD=30°. Thus ED=h/√3 and its area is h²/(2√3).",
+          "Angle AFG is 120°, so the equal sides of AFG are AF and FG. Both have length s, giving area √3s²/4.",
+          "The ratio of the two areas gives (3/2)(s/h)²=8/9. Substitute h and solve s=(2/3)(840−s) to get AF=336."
+        ]
+      }),
     "2021|II|3": reviewedEntry(2021,"II",3,80,
       {"zh-Hans":"模运算与排列",ko:"나머지와 순열",en:"Modular arithmetic and permutations"},
       {"zh-Hans":["模3消项", "余数分类", "位置安排"],ko:["mod 3 소거", "나머지 분류", "자리 배치"],en:["modulo-3 vanishing", "residue classes", "position assignments"]},
-      {"zh-Hans":["模3计算，含数字3的三项乘积都为0。若3位于位置i，仅避开i的两个循环三项乘积留下，和为xᵢ₊₂xᵢ₊₃(xᵢ₊₁+xᵢ₊₄)。前面的因子非零模3，所以两项括号中的数必须一项≡1、一项≡2。","数字3有5个位置；位置i+1与i+4从{1,4}和{2,5}各取一个，有2·2·2种有序安排；余下两数在中间位置互换有2种。总数5·8·2=80。"],ko:["mod 3으로 보면 숫자3이 포함된 세 곱은 모두0입니다. 3이 i번째에 있으면 이를 피하는 두 순환 곱만 남아 합은 xᵢ₊₂xᵢ₊₃(xᵢ₊₁+xᵢ₊₄)입니다. 앞의 곱은 mod3에서 0이 아니므로 괄호의 두 수는 나머지1,2에서 하나씩 와야 합니다.","3의 자리는5가지, i+1과 i+4에는 {1,4}와 {2,5}에서 하나씩 놓는 방법은2·2·2가지입니다. 남은 두 수를 나머지 자리에 놓는 방법은2가지이므로5·8·2=80입니다."],en:["Work modulo 3. Every product containing 3 vanishes. If 3 is at position i, only the two cyclic triple-products avoiding i remain; their sum is xᵢ₊₂xᵢ₊₃(xᵢ₊₁+xᵢ₊₄). The first factor is nonzero mod 3, so the two values in parentheses must come from opposite nonzero residue classes.","There are 5 choices for the position of 3. Positions i+1 and i+4 take one of {1,4} and one of {2,5}, in 2·2·2 ordered ways; the remaining values can switch places in 2 ways. The count is 5·8·2=80."]}),
+      {
+        "zh-Hans": [
+          "把五个位置排成一圈，并选出 3 的位置。凡是含有 3 的三项乘积都能被 3 整除。",
+          "把其余四个位置依次记为 a、b、c、d。剩下的乘积之和为 abc+bcd=bc(a+d)。b、c 都不能被 3 整除，所以 a+d 必须能被 3 整除。",
+          "两端分别从 {1,4} 与 {2,5} 中各选一个，次序可以互换。中间两数也可互换。所以共有 5·2·2·2·2=80 种。"
+        ],
+        "ko": [
+          "다섯 자리를 원으로 놓고 3의 자리를 고릅니다. 세 수를 곱하는 항에서 3을 포함한 항은 모두 3의 배수입니다.",
+          "남은 네 자리를 차례로 a,b,c,d라 하면 남는 곱의 합은 abc+bcd=bc(a+d)입니다. b와 c는 3의 배수가 아니므로 a+d가 3의 배수여야 합니다.",
+          "a와 d에 {1,4}에서 하나, {2,5}에서 하나를 순서를 고려해 넣습니다. 가운데 두 수도 두 순서가 가능하므로 전체는 5·2·2·2·2=80입니다."
+        ],
+        "en": [
+          "Arrange the five positions around a circle and choose the position of 3. Every triple product containing it is divisible by 3.",
+          "Label the remaining four positions a,b,c,d in order. The surviving sum is abc+bcd=bc(a+d). Neither b nor c is divisible by 3, so a+d must be divisible by 3.",
+          "The ends take one number from {1,4} and one from {2,5}, in either order. The middle numbers also come in either order, giving 5·2·2·2·2=80."
+        ]
+      }),
     "2021|II|4": reviewedEntry(2021,"II",4,330,
       {"zh-Hans":"韦达定理与实根条件",ko:"근과 계수의 관계와 실수 조건",en:"Vieta’s formulas and real-root constraints"},
       {"zh-Hans":["共轭复根", "根和", "两两乘积和"],ko:["켤레복소근", "근의 합", "두 근씩 곱한 합"],en:["conjugate roots", "sum of roots", "pairwise-product sum"]},
-      {"zh-Hans":["两个实系数三次式共有非实根10+√(ni)及其共轭，并分别有实根−20、−21。第一个多项式没有x²项，根和为0，故−20+2m=0，m=10。","第二个没有x项，两两根积之和为0：(m²+n)−21(2m)=0。代入m=10得n=320，因此m+n=330。"],ko:["두 실계수 삼차식이 공통으로 갖는 비실근은 m+√n i와 켤레근입니다. 각 식의 나머지 실근은 각각−20,−21입니다. 첫 식에는 x²항이 없으므로 근의 합이0이고 −20+2m=0에서 m=10입니다.","둘째 식에는 x항이 없으므로 두 근씩 곱한 합이0입니다. m²+n−21(2m)=0에 m=10을 넣으면 n=320, 따라서 m+n=330입니다."],en:["The shared nonreal roots are m+√n i and its conjugate; the other roots are −20 and −21 respectively. The first cubic has no x² term, so its roots sum to zero: −20+2m=0, giving m=10.","The second cubic has no x term, so its pairwise root products sum to zero: m²+n−21(2m)=0. With m=10, n=320 and m+n=330."]}),
+      {
+        "zh-Hans": [
+          "两个三次式的系数都是实数，因此若公共复根为 m+i√n，它的共轭复根 m−i√n 也是两个式子的根。",
+          "第一个三次式的另一个根是 −20。x² 项系数为 0，故三根之和为 0，得到 2m−20=0、m=10。",
+          "第二个三次式没有 x 项。三对根的乘积相加得 m²+n−21·2m=0。代入 m=10，得到 n=320，所求为 330。"
+        ],
+        "ko": [
+          "두 삼차식의 계수가 실수이므로 공통인 복소근 m+i√n과 함께 켤레근 m−i√n도 두 식의 근입니다.",
+          "첫 식의 나머지 근은 −20입니다. x²항이 없으므로 세 근의 합이 0이고, 2m−20=0에서 m=10입니다.",
+          "둘째 식에는 x항이 없습니다. 두 근씩 짝지어 곱한 합은 m²+n−21·2m=0입니다. m=10을 넣으면 n=320, 정답은 330입니다."
+        ],
+        "en": [
+          "Both cubics have real coefficients, so they share the complex root m+i√n and its conjugate m−i√n.",
+          "The remaining root of the first cubic is −20. The x² coefficient is zero, so 2m−20=0 and m=10.",
+          "The second cubic has no x term. The sum of pairwise products is m²+n−21·2m=0. Substituting m=10 gives n=320 and m+n=330."
+        ]
+      }),
     "2021|II|5": reviewedEntry(2021,"II",5,736,
       {"zh-Hans":"三角形面积与钝角",ko:"삼각형 넓이와 둔각",en:"Triangle area and obtuse angles"},
       {"zh-Hans":["夹角参数化", "余弦定理", "边界分析"],ko:["끼인각 매개화", "코사인 법칙", "경계 분석"],en:["included-angle parameterization", "law of cosines", "boundary analysis"]},
-      {"zh-Hans":["固定两边4、10后，夹角θ唯一决定三角形，面积s=20sinθ。θ为钝角时，每个0<s<20对应一个钝角三角形。θ为锐角时，第三边c满足c²=116−80cosθ；要让对边为10的角钝，须16+c²<100，即cosθ>2/5，所以该类恰在s<4√21时出现。","因此在0<s<4√21时有两种不全等的钝角三角形；4√21≤s<20只剩夹角为钝角的一种。区间[a,b)=[4√21,20)，所以a²+b²=336+400=736。"],ko:["길이4,10인 두 변의 끼인각 θ가 삼각형을 정하고 넓이는 s=20sinθ입니다. θ가 둔각이면0<s<20마다 하나의 둔각삼각형이 생깁니다. θ가 예각일 때 제3변 c는 c²=116−80cosθ이고, 길이10인 변의 맞은편 각이 둔각이려면16+c²<100, 즉 cosθ>2/5여야 합니다. 이 경우는 s<4√21에서만 존재합니다.","따라서0<s<4√21에서는 서로 합동이 아닌 둔각삼각형 두 개가 있고, 4√21≤s<20에서는 끼인각이 둔각인 한 종류만 남습니다. [a,b)=[4√21,20)이므로 a²+b²=336+400=736입니다."],en:["With sides 4 and 10 fixed, the included angle θ determines the triangle and its area is s=20sinθ. An obtuse included angle gives one obtuse triangle for every 0<s<20. For acute θ, the third side satisfies c²=116−80cosθ; the angle opposite side 10 is obtuse exactly when 16+c²<100, or cosθ>2/5. This second family exists only for s<4√21.","Thus below 4√21 there are two noncongruent obtuse triangles, while for 4√21≤s<20 only the obtuse-included-angle case remains. Hence [a,b)=[4√21,20), and a²+b²=336+400=736."]}),
+      {
+        "zh-Hans": [
+          "设边长 4 和 10 的夹角为 θ，面积为 20sin θ。若 0<s<20，同一面积各对应一个锐角 θ 和一个钝角 θ。",
+          "钝角 θ 一定给出钝角三角形。若 θ 为锐角，就判断边长 10 的对角何时为钝角。",
+          "设第三边为 c，则 c²=116−80cos θ。边长 10 的对角为钝角时，100>16+c²，也就是 cos θ>2/5。因此 s<4√21。",
+          "只有在 4√21≤s<20 时，钝角三角形恰有一种。下端点的另一种情形是直角三角形；上端点的夹角是直角。所求为 336+400=736。"
+        ],
+        "ko": [
+          "길이 4와 10인 두 변 사이의 각을 θ라 하면 넓이는 20sin θ입니다. 0<s<20이면 같은 넓이를 주는 예각 θ와 둔각 θ가 하나씩 있습니다.",
+          "θ가 둔각인 경우에는 삼각형이 항상 둔각삼각형입니다. θ가 예각일 때는 길이가 4인 변은 가장 길 수 없으므로, 길이 10인 변의 맞은편 각이 둔각이 되는 조건을 확인합니다.",
+          "세 번째 변을 c라 하면 c²=116−80cos θ입니다. 10의 맞은편 각이 둔각이려면 100>16+c²이므로 cos θ>2/5입니다. 넓이는 s<4√21입니다.",
+          "따라서 4√21≤s<20일 때만 둔각삼각형이 하나로 정해집니다. 아래 끝에서는 다른 삼각형이 직각이고, 위 끝에서는 두 변 사이가 직각입니다. 336+400=736입니다."
+        ],
+        "en": [
+          "Let θ be the angle between sides 4 and 10. The area is 20sin θ. For 0<s<20, an acute θ and an obtuse θ give the same area.",
+          "The obtuse θ already gives an obtuse triangle. For acute θ, check when the angle opposite side 10 can be obtuse.",
+          "For the third side c, c²=116−80cos θ. The angle opposite 10 is obtuse if 100>16+c², or cos θ>2/5. This gives s<4√21.",
+          "A single obtuse triangle remains when 4√21≤s<20. At the lower endpoint the second triangle is right; at the upper endpoint the included angle is right. The sum is 336+400=736."
+        ]
+      }),
     "2021|II|6": reviewedEntry(2021,"II",6,454,
       {"zh-Hans":"集合与容斥",ko:"집합과 포함·배제",en:"Sets and inclusion-exclusion"},
       {"zh-Hans":["容斥公式", "包含关系", "容斥计数"],ko:["포함배제 공식", "부분집합 관계", "중복 제거"],en:["inclusion-exclusion", "subset relation", "overlap correction"]},
-      {"zh-Hans":["令a=|A|、b=|B|、i=|A∩B|。由|A∪B|=a+b−i，题设等式化为ab=i(a+b−i)，即(a−i)(b−i)=0。因此A⊆B或B⊆A。","A⊆B时每个底集元素可在两者皆无、只在B、同时在两者中，故有3⁵种；反向包含也有3⁵种。相交情形A=B共有2⁵种，需减去一次。答案2·3⁵−2⁵=454。"],ko:["a=|A|, b=|B|, i=|A∩B|라 하면 |A∪B|=a+b−i입니다. 조건은 ab=i(a+b−i), 즉(a−i)(b−i)=0으로 인수분해됩니다. 따라서 A⊆B 또는 B⊆A입니다.","A⊆B일 때 각 원소는 두 집합 모두에 없음, B에만 있음, 둘 다에 있음 중 하나이므로3⁵가지입니다. B⊆A도3⁵가지이고, 중복된 A=B 경우는2⁵가지입니다. 합은2·3⁵−2⁵=454입니다."],en:["Let a=|A|, b=|B|, and i=|A∩B|. Since |A∪B|=a+b−i, the condition becomes ab=i(a+b−i), or (a−i)(b−i)=0. Thus A⊆B or B⊆A.","For A⊆B, each ground-set element is in neither set, in B only, or in both, giving 3⁵ pairs; the reverse containment gives another 3⁵. Equal pairs A=B were counted twice and number 2⁵. The total is 2·3⁵−2⁵=454."]}),
+      {
+        "zh-Hans": [
+          "设 x、i、y 分别是只在 A、同时在两集合、只在 B 的元素个数。两个集合的大小分别是 x+i 和 y+i。",
+          "把条件写成 (x+i)(y+i)=i(x+i+y)。约去相同的项，得 xy=0，所以一个集合包含另一个。",
+          "当 A⊆B 时，每个元素有三种选择：两个集合都不在、只在 B、在两个集合中，共 3⁵ 种。反过来也有 3⁵ 种。相等的集合对有 2⁵ 种，被重复计算。",
+          "合计为 2·3⁵−2⁵=454。"
+        ],
+        "ko": [
+          "A에만 있는 수의 개수를 x, 두 집합에 모두 있는 수의 개수를 i, B에만 있는 수의 개수를 y라 둡니다. 두 집합의 크기는 x+i와 y+i입니다.",
+          "조건을 (x+i)(y+i)=i(x+i+y)로 쓰고 공통항을 없애면 xy=0입니다. 따라서 A⊆B이거나 B⊆A입니다.",
+          "A⊆B일 때 각 원소는 두 집합에 없거나, B에만 있거나, 둘 다에 있습니다. 3⁵가지입니다. 반대 포함 관계도 3⁵가지이고, 같은 집합을 고른 2⁵가지는 중복됩니다.",
+          "합계는 2·3⁵−2⁵=454입니다."
+        ],
+        "en": [
+          "Let x,i,y be the counts in A only, both sets, and B only. Then the two set sizes are x+i and y+i.",
+          "The equation becomes (x+i)(y+i)=i(x+i+y). Cancelling common terms leaves xy=0, so one set contains the other.",
+          "For A⊆B, each element is in neither set, in B only, or in both, giving 3⁵ choices. Reverse containment also gives 3⁵. The equal-set pairs are counted twice, and there are 2⁵.",
+          "The total is 2·3⁵−2⁵=454."
+        ]
+      }),
     "2021|II|7": reviewedEntry(2021,"II",7,145,
       {"zh-Hans":"对称多项式与实数条件",ko:"대칭다항식과 실수 조건",en:"Symmetric polynomials and real constraints"},
       {"zh-Hans":["初等对称式", "代换消元", "判别式"],ko:["기본 대칭식", "치환과 소거", "판별식"],en:["elementary symmetric sums", "substitution and elimination", "discriminant"]},
-      {"zh-Hans":["由a+b=−3及ab+c(a+b)=−4得ab=3c−4。令t=c(3c−4)。第三个对称式写成t−4d=14，乘积条件为td=30，消去d得(t−20)(t+6)=0。t=−6会使3c²−4c+6=0无实根，故t=20。","于是(c+2)(3c−10)=0。c=10/3会给ab=6、a+b=−3，与实数a,b矛盾；故c=−2, ab=−10, d=3/2。a²+b²=29，c²+d²=25/4，总和141/4，分子分母和145。"],ko:["a+b=−3과 ab+c(a+b)=−4에서 ab=3c−4입니다. t=c(3c−4)로 두면 세 번째 대칭식은 t−4d=14, 곱 조건은 td=30입니다. d를 없애면(t−20)(t+6)=0입니다. t=−6이면3c²−4c+6=0으로 실근이 없으므로 t=20입니다.","(c+2)(3c−10)=0입니다. c=10/3이면 ab=6, a+b=−3이어서 실수 a,b가 될 수 없습니다. 따라서 c=−2, ab=−10, d=3/2입니다. a²+b²=29, c²+d²=25/4, 전체는141/4이고 분자·분모 합은145입니다."],en:["From a+b=−3 and ab+c(a+b)=−4, obtain ab=3c−4. Set t=c(3c−4). The third symmetric sum becomes t−4d=14 and the product gives td=30. Eliminating d yields (t−20)(t+6)=0. The value t=−6 would require 3c²−4c+6=0, impossible over the reals, so t=20.","Then (c+2)(3c−10)=0. If c=10/3, then ab=6 with a+b=−3, impossible for real a,b. Thus c=−2, ab=−10, d=3/2. We get a²+b²=29 and c²+d²=25/4, totaling 141/4; the numerator-denominator sum is 145."]}),
+      {
+        "zh-Hans": [
+          "把 a+b=−3 代入第二个方程，得 ab=3c−4。设 t=abc=c(3c−4)。",
+          "最后两个方程变为 t−4d=14 和 td=30。消去 d，得到 (t−20)(t+6)=0。",
+          "若 t=−6，则 3c²−4c+6=0 无实数根。若 t=20，则 c 为 −2 或 10/3。后者给出 a、b 的和为 −3、积为 6，不可能同为实数。",
+          "因此 c=−2、ab=−10、d=3/2。于是 a²+b²=9+20=29，四个平方之和为 141/4，所求为 145。"
+        ],
+        "ko": [
+          "a+b=−3을 둘째 식에 넣으면 ab=3c−4입니다. t=abc=c(3c−4)로 둡니다.",
+          "셋째 식은 t−4d=14, 넷째 식은 td=30입니다. d를 없애면 (t−20)(t+6)=0입니다.",
+          "t=−6이면 3c²−4c+6=0의 실수해가 없습니다. t=20이면 c=−2 또는 10/3입니다. 10/3이면 a+b=−3, ab=6이어서 실수 a,b가 존재할 수 없습니다.",
+          "따라서 c=−2, ab=−10, d=3/2입니다. a²+b²=9+20=29이므로 제곱합은 141/4이고 141+4=145입니다."
+        ],
+        "en": [
+          "Substitute a+b=−3 into the second equation to get ab=3c−4. Set t=abc=c(3c−4).",
+          "The last two equations become t−4d=14 and td=30. Eliminate d to obtain (t−20)(t+6)=0.",
+          "For t=−6, the equation 3c²−4c+6=0 has no real root. For t=20, c is −2 or 10/3. The latter would give sum −3 and product 6 for a,b, which are then not both real.",
+          "Thus c=−2, ab=−10, and d=3/2. We have a²+b²=9+20=29 and the four squares sum to 141/4. The answer is 145."
+        ]
+      }),
     "2021|II|8": reviewedEntry(2021,"II",8,49,
       {"zh-Hans":"立方体上的非回退随机游走",ko:"정육면체 비회귀 무작위 이동",en:"Nonbacktracking walks on a cube"},
       {"zh-Hans":["状态分类", "递推计数", "概率化简"],ko:["상태 분류", "점화식", "확률 기약"],en:["state classification", "recurrence counting", "probability reduction"]},
-      {"zh-Hans":["所有首步有3种选择，此后7步各有2种，故共有384条等可能路径。按当前在底/顶面且上一步为水平/竖直边分成(Bh,Bv,Th,Tv)。下一步计数递推为Bh′=Bh+2Bv，Tv′=Bh，Th′=Th+2Tv，Bv′=Th。","首步状态(2,0,0,1)，逐步迭代8步得顶面终态Th+Tv=138+66=204。概率204/384=17/32，答案17+32=49。"],ko:["첫 이동은3가지, 이후7번은 각2가지이므로 경로는384개이고 모두 같은 확률입니다. 현재 밑면/윗면에 있는지와 직전 이동이 수평/수직인지로(Bh,Bv,Th,Tv)를 둡니다. 다음 이동 후 Bh′=Bh+2Bv, Tv′=Bh, Th′=Th+2Tv, Bv′=Th입니다.","첫 이동 상태는(2,0,0,1)입니다. 점화식을 8번째 이동까지 적용하면 윗면 도착은 Th+Tv=138+66=204개입니다. 확률은204/384=17/32이므로 m+n=49입니다."],en:["There are 3 choices for the first move and 2 for each of the next seven, for 384 equally likely paths. Classify a path by bottom/top face and whether its last edge was horizontal/vertical, as (Bh,Bv,Th,Tv). The transitions are Bh′=Bh+2Bv, Tv′=Bh, Th′=Th+2Tv, Bv′=Th.","After move 1 the state is (2,0,0,1). Iterating through move 8 gives 138+66=204 paths ending on top. The probability is 204/384=17/32, so m+n=49."]}),
+      {
+        "zh-Hans": [
+          "第一步有 3 种走法。之后的 7 步每步都有 2 种走法。全部 384 条路径等可能。",
+          "按所在的是上底面或下底面、上一条棱是水平或竖直，划分为四种状态。走过水平棱后，可再走一条水平棱或一条竖直棱；走过竖直棱后，只能走两条水平棱之一。",
+          "第一步后的计数为 (2,0,0,1)。按状态转移逐步计算，第八步后在上底面的路径共有 138+66=204 条。",
+          "概率为 204/384=17/32，所求为 49。"
+        ],
+        "ko": [
+          "첫 이동은 3가지, 그다음 일곱 번은 직전 모서리를 빼고 2가지씩입니다. 전체 384개 경로가 같은 확률입니다.",
+          "현재 면이 아래인지 위인지, 방금 옮겨온 모서리가 수평인지 수직인지로 네 상태를 나눕니다. 수평으로 왔으면 같은 면 또는 다른 면으로 한 가지씩, 수직으로 왔으면 같은 면에 두 가지입니다.",
+          "첫 이동 뒤 상태의 개수는 (2,0,0,1)입니다. 표의 화살표대로 갱신하면 여덟 번째 이동 뒤 윗면에 도착하는 경로는 138+66=204개입니다.",
+          "확률은 204/384=17/32이므로 17+32=49입니다."
+        ],
+        "en": [
+          "The first move has three choices and each of the next seven has two. All 384 paths have equal probability.",
+          "Track the face and the direction of the last edge. After a horizontal edge there is one horizontal move and one vertical move. After a vertical edge there are two horizontal moves.",
+          "The counts just after move 1 are (2,0,0,1). Update them using the transitions. After move 8 the top face has 138+66=204 paths.",
+          "The probability is 204/384=17/32, so the answer is 49."
+        ]
+      }),
     "2021|II|9": reviewedEntry(2021,"II",9,295,
       {"zh-Hans":"乘法阶与二进赋值",ko:"곱셈 위수와 2진 지수",en:"Multiplicative orders and 2-adic valuations"},
       {"zh-Hans":["模素数乘法阶", "v₂比较", "分层计数"],ko:["법 소수 곱셈 위수", "2진 지수 비교", "층별 세기"],en:["multiplicative order modulo a prime", "comparison of v₂", "valuation counts"]},
-      {"zh-Hans":["若奇素数p同时整除2ᵐ+1和2ⁿ−1，则2模p的阶整除2m但不整除m，故其2-adic指数比m多一；又该阶整除n，所以v₂(n)>v₂(m)。反之，若v₂(n)>v₂(m)，令g=gcd(m,n)，则m/g为奇数，2ᵍ+1同时整除2ᵐ+1与2ⁿ−1，故条件等价于这个严格不等式。","1至30中v₂等于0,1,2,3,4的数分别有15,8,4,2,1个。按m的赋值层计数较高层n：15·15+8·7+4·3+2·1=295。"],ko:["홀수 소수 p가 2ᵐ+1과2ⁿ−1을 모두 나누면 2의 mod p 위수는2m을 나누지만 m은 나누지 않습니다. 따라서 위수의 v₂는 m보다 하나 크고, 동시에 n을 나누므로 v₂(n)>v₂(m)입니다. 역으로 이 부등식이 성립하면 g=gcd(m,n)에서 m/g가 홀수이고 2ᵍ+1이 두 수를 모두 나누므로 필요충분조건입니다.","1~30에서 v₂가0,1,2,3,4인 수는 각각15,8,4,2,1개입니다. 각 m 층보다 더 큰 n 층을 합하면15·15+8·7+4·3+2·1=295쌍입니다."],en:["If an odd prime p divides both 2ᵐ+1 and 2ⁿ−1, the order of 2 modulo p divides 2m but not m, so its 2-adic valuation is one larger than v₂(m); it also divides n. Hence v₂(n)>v₂(m). Conversely, if this inequality holds, with g=gcd(m,n), m/g is odd and 2ᵍ+1 divides both expressions. Thus this is exactly the gcd condition.","Among 1 to 30, the counts with v₂ equal to 0,1,2,3,4 are 15,8,4,2,1. Summing pairs whose n-layer exceeds the m-layer gives 15·15+8·7+4·3+2·1=295."]}),
+      {
+        "zh-Hans": [
+          "设奇质数 p 是两数的公因数。2 模 p 的阶 t 整除 2m，因为 2ᵐ≡−1，但 t 不整除 m。",
+          "所以 t 中因数 2 的个数比 m 多一个。又因为 t 整除 n，n 中因数 2 的个数一定大于 m。",
+          "反过来，若 n 含有更多因数 2，令 g=gcd(m,n)。此时 m/g 为奇数、n/g 为偶数，所以 2ᵍ+1 整除两个式子。",
+          "1 到 30 中，因数 2 的个数为 0、1、2、3、4 的整数分别有 15、8、4、2、1 个。数出 n 所在层更高的数对，得 15·15+8·7+4·3+2·1=295。"
+        ],
+        "ko": [
+          "두 수의 공약수인 홀수 소수를 p라 둡니다. 2를 몇 번 곱해야 처음으로 1이 되는지 그 횟수를 t라 하면 t는 2m을 나누지만 m은 나누지 않습니다.",
+          "따라서 t에는 m보다 2가 한 번 더 곱해져 있습니다. 또 t는 n을 나누므로 n의 2의 지수가 m의 2의 지수보다 커야 합니다.",
+          "반대로 n의 2의 지수가 더 크다고 합시다. g=gcd(m,n)이면 m/g는 홀수, n/g는 짝수입니다. 따라서 2ᵍ+1이 두 수를 모두 나눕니다.",
+          "1부터 30까지 2의 지수가 0,1,2,3,4인 수는 15,8,4,2,1개입니다. n이 더 높은 층에 있는 쌍을 세면 15·15+8·7+4·3+2·1=295입니다."
+        ],
+        "en": [
+          "Let p be an odd common prime divisor. The order t of 2 modulo p divides 2m, because 2ᵐ≡−1, and it does not divide m.",
+          "Thus the power of 2 in t is one higher than in m. Because t also divides n, n must have a higher power of 2 than m.",
+          "Conversely, if n has more factors of 2, let g=gcd(m,n). Then m/g is odd and n/g is even, so 2ᵍ+1 divides both expressions.",
+          "The counts at powers 0,1,2,3,4 are 15,8,4,2,1. Count only pairs with n at a higher level: 15·15+8·7+4·3+2·1=295."
+        ]
+      }),
     "2021|II|10": reviewedEntry(2021,"II",10,335,
       {"zh-Hans":"球与二面角",ko:"구와 이면각",en:"Spheres and dihedral angles"},
       {"zh-Hans":["二面角平分面", "球心轨迹", "勾股定理"],ko:["이면각 이등분면", "구의 중심", "피타고라스 정리"],en:["bisector plane of a dihedral angle", "sphere-center geometry", "Pythagorean theorem"]},
-      {"zh-Hans":["三个球不能跨在任一平面两侧，否则切点约束会让同侧两球心共线而无法外切。因此它们处于同一二面角内。若二面角为2θ，半径r的切球心到棱线ℓ的距离为r/sinθ，切点到ℓ的距离为r cotθ。","两个36球的球心沿ℓ相差72；半径13球的球心位于二者中点。球心间垂直于ℓ的距离差为23/sinθ，外切给(23/sinθ)²+36²=49²=36²+1105，所以sinθ=23/√1105、cosθ=24/√1105。所求切点距离=13cotθ=312/23，故和为335。"],ko:["세 구가 어느 한 평면의 양쪽에 놓이면 접점 조건 때문에 같은 쪽의 두 구 중심이 한 직선 위에 놓여 외접할 수 없습니다. 따라서 모두 같은 이면각 안에 있습니다. 이면각을2θ라 하면 반지름 r인 구의 중심은 모서리선 ℓ에서 r/sinθ 떨어지고, 평면 접점은 ℓ에서 r cotθ 떨어집니다.","반지름36인 두 구의 중심은 ℓ 방향으로72만큼 떨어지고 반지름13 구 중심은 그 중점입니다. 중심 사이의 수직 거리차는23/sinθ이고 외접식은(23/sinθ)²+36²=49²입니다. 49²−36²=1105=23²+24²이므로 cotθ=24/23입니다. 원하는 거리는13cotθ=312/23, 합은335입니다."],en:["The three spheres cannot lie on opposite sides of either plane: tangency would force the two spheres on one side to have collinear centers and fail external tangency. Thus all lie in one dihedral angle. If its measure is 2θ, a sphere of radius r has center at distance r/sinθ from the edge ℓ, and its plane-tangency point is r cotθ from ℓ.","The radius-36 centers differ by 72 along ℓ; the radius-13 center lies midway between them. Their perpendicular separation is 23/sinθ. External tangency gives (23/sinθ)²+36²=49², so sinθ=23/√1105 and cosθ=24/√1105. The requested distance is 13cotθ=312/23, whose numerator and denominator sum to 335."]}),
+      {
+        "zh-Hans": [
+          "若平面两侧的两个球外切，它们只能在共同的平面切点相切。若一个球在一侧、两个球在另一侧，后两个球必须共用该切点，就不能相互外切。",
+          "因此三个球位于同一个二面角内。若二面角为 2θ，半径为 r 的球心到棱的距离是 r/sin θ，球在平面上的切点到棱的距离是 r cot θ。",
+          "两个半径为 36 的球心沿棱方向相距 72。半径为 13 的球心在这个方向的中点。在垂直于棱的截面上，两种球心相距 23/sin θ。",
+          "两个球心相距 49，所以 (23/sin θ)²+36²=49²，得 cot θ=24/23。小球切点到棱的距离为 312/23，分子与分母相加得 335。"
+        ],
+        "ko": [
+          "어느 평면을 사이에 두고 구 두 개가 접하면 두 구의 평면 접점이 같습니다. 한쪽에 구 하나, 반대쪽에 두 개가 있으면 뒤의 두 구가 같은 점에 접해 서로 외접할 수 없습니다.",
+          "따라서 세 구는 같은 이면각 안에 있습니다. 이면각의 크기를 2θ라 할 때, 반지름 r인 구의 중심과 모서리 사이 거리는 r/sin θ, 접점과 모서리 사이 거리는 r cot θ입니다.",
+          "반지름 36인 두 구는 모서리 방향으로 72만큼 떨어져 있고, 작은 구의 중심은 그 방향에서 가운데에 있습니다. 수직 단면에서 작은 중심과 큰 중심의 거리는 23/sin θ입니다.",
+          "중심 사이 거리 49를 쓰면 (23/sin θ)²+36²=49²입니다. cot θ=24/23이므로 작은 구의 접점까지 거리는 312/23입니다. 분자와 분모의 합은 335입니다."
+        ],
+        "en": [
+          "Two spheres on opposite sides of a plane can touch only at a common plane contact point. If one sphere were opposite the other two, those two would share that point and could not be externally tangent.",
+          "All three spheres therefore lie in one dihedral angle. If its measure is 2θ, the center of a sphere of radius r is r/sin θ from the edge and its plane contact is r cot θ from it.",
+          "The radius-36 centers are 72 apart along the edge. The radius-13 center is halfway along that direction. In the perpendicular cross-section the center separation is 23/sin θ.",
+          "The center distance is 49, so (23/sin θ)²+36²=49². Then cot θ=24/23 and the requested distance is 312/23. Its numerator plus denominator is 335."
+        ]
+      }),
     "2021|II|11": reviewedEntry(2021,"II",11,258,
       {"zh-Hans":"逻辑推理与连续整数",ko:"논리 추론과 연속 정수",en:"Logical deduction and consecutive integers"},
       {"zh-Hans":["候选集合", "信息更新", "重叠区间"],ko:["가능한 집합", "정보 갱신", "겹치는 구간"],en:["candidate sets", "knowledge updates", "overlapping runs"]},
-      {"zh-Hans":["设候选集合为起点s的四连整数段[s,s+3]，其中需含彼此不同的6和7的倍数。枚举两位数中距离1至3的6、7倍数对后，起点分组为(11,12)、(18,21)、(27,28)、(33,34,35)、(46,47,48)、(53,54)、(60,63)、(69,70)、(75,76,77)、(88,89,90)、(95,96)。","每位学生最初都不能确定，表示其号码至少属于两个候选段。听到全班都不能后，每人排除所有不满足这一点的集合，因此只有每组三个起点的中间段能存活：34,47,76,89。四段彼此不重叠，信息足以使各人确定。最大元素分别为37,50,79,92，和258。"],ko:["후보 집합은 시작점 s인 네 연속 정수 [s,s+3]이고, 서로 다른 6의 배수와7의 배수를 포함해야 합니다. 두 자리 수에서 서로 1~3 차이 나는 그런 배수쌍을 조사하면 시작점 그룹은 (11,12),(18,21),(27,28),(33,34,35),(46,47,48),(53,54),(60,63),(69,70),(75,76,77),(88,89,90),(95,96)입니다.","각 학생이 처음에 정답을 특정하지 못했으므로 가진 수는 후보 구간 둘 이상에 속해야 합니다. 모두가 모른다는 말을 들은 뒤에는 이 조건을 만족하지 않는 구간을 지웁니다. 각 3개 그룹의 가운데 시작점인34,47,76,89만 남고 네 구간은 서로 겹치지 않아 각자 식별할 수 있습니다. 최댓값은37,50,79,92이고 합은258입니다."],en:["A candidate set is a run [s,s+3] of four two-digit integers containing distinct multiples of 6 and 7. Enumerating starts allowed by such multiples at distance 1–3 gives groups (11,12), (18,21), (27,28), (33,34,35), (46,47,48), (53,54), (60,63), (69,70), (75,76,77), (88,89,90), and (95,96).","Each student initially cannot identify the set, so their number belongs to at least two candidate runs. After hearing everyone say no, they eliminate runs failing this condition. Only the middle starts in the three-start groups survive: 34,47,76,89. These runs are disjoint, so each student can identify the set. Their greatest elements are 37,50,79,92, summing to 258."]}),
+      {
+        "zh-Hans": [
+          "列出所有由四个连续两位数构成、且包含不同的 6 的倍数与 7 的倍数的候选区间。每个区间由起始数确定。",
+          "某位学生起初不能确定区间，表示他拿到的数至少出现在两个候选区间中。只保留四个数字都满足这个条件的区间。",
+          "对于起始数连续成组且有三个的情形，只留下中间的区间。剩下的起始数为 34、47、76、89，这四个区间互不重叠。",
+          "每个学生都可由自己的数字找出唯一的区间。可能的最大元素为 37、50、79、92，总和是 258。"
+        ],
+        "ko": [
+          "조건을 만족하는 네 수는 길이가 4인 연속 구간입니다. 서로 다른 6의 배수와 7의 배수가 함께 들어가는 시작 수를 정리합니다.",
+          "처음에 정확한 구간을 알 수 없었다면 받은 수는 후보 구간 두 개 이상에 들어갑니다. 네 수 모두 이 조건을 만족하는 구간만 남깁니다.",
+          "후보 시작 수가 세 개씩 모인 경우 가운데 구간만 살아남습니다. 남은 시작 수는 34,47,76,89이고, 네 구간은 겹치지 않습니다.",
+          "각 학생은 남은 구간에서 자기 수가 들어가는 하나를 고를 수 있습니다. 가장 큰 수는 37,50,79,92이므로 합은 258입니다."
+        ],
+        "en": [
+          "List candidate runs of four consecutive numbers containing two distinct multiples, one of 6 and one of 7. The start determines the run.",
+          "A student who cannot identify the run at first must have a number in at least two candidates. Keep only runs whose four numbers all pass this test.",
+          "Only the middle run of each three-start group remains. The starts are 34,47,76,89, and the four surviving runs do not overlap.",
+          "Each student can now identify the one remaining run containing their number. The greatest elements are 37,50,79,92, with sum 258."
+        ]
+      }),
     "2021|II|12": reviewedEntry(2021,"II",12,47,
       {"zh-Hans":"四边形与对角线",ko:"사각형과 대각선",en:"Quadrilaterals and diagonals"},
       {"zh-Hans":["余弦定理求角", "对角线面积公式", "正切比值"],ko:["코사인 법칙과 각", "대각선 넓이 공식", "탄젠트 비"],en:["law of cosines for the angle", "diagonal area formula", "tangent ratio"]},
-      {"zh-Hans":["令两对角线长为p,q，交角锐角为θ。四个小三角形分别用余弦定理相加相减，得BC²+DA²−AB²−CD²=2pq cosθ（取锐角余弦）。代入边长，左侧=36+49−25−81=−21，因此pq cosθ=21/2。","四边形面积=(1/2)pq sinθ=30，故pq sinθ=60。相除得tanθ=60/(21/2)=40/7，分子分母和为47。"],ko:["두 대각선의 길이를 p,q, 그 사이의 예각을 θ라 둡니다. 네 작은 삼각형에 코사인 법칙을 적용해 더하고 빼면 BC²+DA²−AB²−CD²=2pq cosθ입니다. 변을 대입하면36+49−25−81=−21이므로 pq cosθ=21/2입니다.","사각형 넓이는(1/2)pq sinθ=30이므로 pq sinθ=60입니다. 나누면 tanθ=60/(21/2)=40/7이고 m+n=47입니다."],en:["Let the diagonals have lengths p and q and meet at acute angle θ. Adding and subtracting the law-of-cosines equations for the four corner triangles gives BC²+DA²−AB²−CD²=2pq cosθ. The left side is 36+49−25−81=−21, so pq cosθ=21/2.","The quadrilateral area is (1/2)pq sinθ=30, so pq sinθ=60. Dividing yields tanθ=40/7, hence m+n=47."]}),
+      {
+        "zh-Hans": [
+          "设两条对角线的长度为 p、q。用顶点向量展开各边长的平方，可得 BC²+DA²−AB²−CD² 等于 AC 与 BD 两个向量点积的两倍。",
+          "代入边长得该差为 −21。题目所求的 θ 是两条对角线所成的锐角，所以取点积的绝对值，得 pq cos θ=21/2。",
+          "四边形的面积是 (1/2)pq sin θ，所以 pq sin θ=60。两式相除得 tan θ=40/7，所求为 47。"
+        ],
+        "ko": [
+          "대각선 AC, BD의 길이를 p,q라 합니다. 각 변의 길이 제곱을 대각선 방향 벡터로 전개하면 BC²+DA²−AB²−CD²는 2·AC⃗·BD⃗입니다.",
+          "변의 길이를 넣으면 이 차는 −21입니다. 대각선이 이루는 작은 각 θ를 쓰려면 내적의 절댓값을 취합니다. 따라서 pq cos θ=21/2입니다.",
+          "사각형의 넓이는 (1/2)pq sin θ이므로 pq sin θ=60입니다. 두 식을 나누면 tan θ=40/7이어서 정답은 47입니다."
+        ],
+        "en": [
+          "Let diagonal lengths be p and q. Expand the side-length squares using the vertex vectors. Then BC²+DA²−AB²−CD² equals twice the dot product of AC and BD.",
+          "Substitution gives −21. For the acute angle θ between the diagonals, take the absolute value of the dot product. Thus pq cos θ=21/2.",
+          "The quadrilateral area is (1/2)pq sin θ, so pq sin θ=60. Dividing gives tan θ=40/7 and the answer is 47."
+        ]
+      }),
     "2021|II|13": reviewedEntry(2021,"II",13,797,
       {"zh-Hans":"同余与中国剩余定理",ko:"합동식과 중국인의 나머지 정리",en:"Congruences and the Chinese remainder theorem"},
       {"zh-Hans":["模8与模125", "欧拉定理", "最小正解"],ko:["mod 8과 mod 125", "오일러 정리", "최소 양의 해"],en:["modulo 8 and modulo 125", "Euler’s theorem", "least positive solution"]},
-      {"zh-Hans":["对n≥3，模8下2ⁿ=0，故n≡5ⁿ (mod8)。n不可能为偶数，因而n≡5 (mod8)。模125下5ⁿ=0，所以n≡2ⁿ。再模5得n≡2，结合n≡1 (mod4)得n≡17 (mod20)。","模25时2¹⁷是8的逆元，得n≡22 (mod25)，再与mod4合并得n≡97 (mod100)。模125时2⁹⁷是8的逆元，故n≡47 (mod125)。与n≡5 (mod8)合并得n≡797 (mod1000)。n=1,2直接不满足，因此最小值797。"],ko:["n≥3에서 mod8로 보면2ⁿ≡0이므로 n≡5ⁿ (mod8)입니다. n은 짝수일 수 없어 n≡5 (mod8)입니다. mod125에서는5ⁿ≡0이므로 n≡2ⁿ입니다. mod5에서 n≡2, 그리고 mod8에서 n≡1 (mod4)이므로 n≡17 (mod20)입니다.","mod25에서 2¹⁷은8의 역원이므로 n≡22 (mod25), 이를 mod4 조건과 합쳐 n≡97 (mod100)입니다. mod125에서 2⁹⁷은8의 역원이라 n≡47 (mod125)입니다. 중국인의 나머지 정리로 n≡797 (mod1000)이고, n=1,2는 직접 제외되어 최소값은797입니다."],en:["For n≥3, modulo 8 gives n≡5ⁿ because 2ⁿ vanishes. n cannot be even, so n≡5 mod 8. Modulo 125, 5ⁿ vanishes and n≡2ⁿ. Reducing mod 5 gives n≡2; together with n≡1 mod 4 this yields n≡17 mod 20.","Modulo 25, 2¹⁷ is the inverse of 8, so n≡22 mod25; combining with mod4 gives n≡97 mod100. Modulo125, 2⁹⁷ is the inverse of8, hence n≡47 mod125. CRT gives n≡797 mod1000. The cases n=1,2 fail directly, so the least solution is797."]}),
+      {
+        "zh-Hans": [
+          "当 n≥3 时，2ⁿ 是 8 的倍数，5ⁿ 为奇数。所以 n 为奇数，且 n≡5 (mod 8)。取模 125，得到 n≡2ⁿ。",
+          "由于 n≡1 (mod 4)，所以 2ⁿ≡2 (mod 5)。合并模 4 和模 5 的余数，得 n≡17 (mod 20)。",
+          "由于 2²⁰≡1 (mod 25)，可得 2¹⁷≡22 (mod 25)。把 n≡22 (mod 25) 和 n≡1 (mod 4) 合并，得到 n≡97 (mod 100)。",
+          "由于 2¹⁰⁰≡1 (mod 125)，有 2⁹⁷≡47 (mod 125)。将 n≡47 (mod 125) 和 n≡5 (mod 8) 合并，得 n≡797 (mod 1000)。1 和 2 都不满足条件。"
+        ],
+        "ko": [
+          "n≥3이면 2ⁿ은 8의 배수이고 5ⁿ은 홀수입니다. 따라서 n은 홀수이고 n≡5 (mod 8)입니다. 또 125로 나누면 n≡2ⁿ입니다.",
+          "n≡1 (mod 4)이므로 2ⁿ≡2 (mod 5)입니다. n의 4와 5에 대한 나머지를 합치면 n≡17 (mod 20)입니다.",
+          "2²⁰≡1 (mod 25)이므로 2¹⁷≡22 (mod 25)입니다. n≡22 (mod 25)와 n≡1 (mod 4)를 합치면 n≡97 (mod 100)입니다.",
+          "2¹⁰⁰≡1 (mod 125)이므로 2⁹⁷≡47 (mod 125)입니다. n≡47 (mod 125)와 n≡5 (mod 8)를 합치면 n≡797 (mod 1000)입니다. 1과 2는 조건에 맞지 않습니다."
+        ],
+        "en": [
+          "For n≥3, 2ⁿ vanishes modulo 8 and 5ⁿ is odd. Thus n is odd and n≡5 (mod 8). Modulo 125 the same condition gives n≡2ⁿ.",
+          "Since n≡1 (mod 4), 2ⁿ≡2 (mod 5). Combine the residues modulo 4 and 5 to get n≡17 (mod 20).",
+          "Since 2²⁰≡1 (mod 25), 2¹⁷≡22 (mod 25). Combining n≡22 (mod 25) with n≡1 (mod 4) gives n≡97 (mod 100).",
+          "Since 2¹⁰⁰≡1 (mod 125), 2⁹⁷≡47 (mod 125). Combine n≡47 (mod 125) with n≡5 (mod 8) to get n≡797 (mod 1000). Neither 1 nor 2 works."
+        ]
+      }),
     "2021|II|14": reviewedEntry(2021,"II",14,592,
       {"zh-Hans":"重心、外心与角度",ko:"무게중심·외심과 각",en:"Centroids, circumcenters, and angles"},
       {"zh-Hans":["重心向量", "垂直投影", "圆心角关系"],ko:["무게중심 벡터", "수직 조건", "중심각 관계"],en:["centroid vectors", "perpendicularity", "central-angle relationships"]},
-      {"zh-Hans":["设M为BC中点，以G=(0,0)、O=(0,1)、A=(a,b)建坐标。重心性质给M=−A/2。对V=A或M，过V且垂直OV的直线交水平轴于Q；点积化简得若V=tA，则aq=t(a²+b²)−b。此映射由同一个保角线性变换给出，故∠XOY=∠AOM。","令∠ABC=13k、∠BCA=2k，则∠BAC=180−15k。中心角∠AOB=4k，OM平分∠BOC=2∠BAC，因此∠AOM=4k+(180−15k)=180−11k。又∠XOY=17k，得k=45/7，∠BAC=585/7度，m+n=592。"],ko:["M을 BC의 중점으로 두고 G=(0,0), O=(0,1), A=(a,b)로 좌표를 잡습니다. 무게중심 성질로 M=−A/2입니다. V=A 또는 M일 때 V를 지나 OV에 수직인 직선이 수평축과 만나는 점을 Q라 하면, V=tA에서 수직 조건은 aq=t(a²+b²)−b입니다. 두 t에 동일한 각 보존 변환이 적용되므로 ∠XOY=∠AOM입니다.","∠ABC=13k, ∠BCA=2k라 두면 ∠BAC=180−15k입니다. 중심각 ∠AOB=4k이고 OM은 ∠BOC=2∠BAC을 이등분하므로 ∠AOM=4k+180−15k=180−11k입니다. 이것이 ∠XOY=17k이므로 k=45/7, ∠BAC=585/7도입니다. m+n=592입니다."],en:["Let M be the midpoint of BC and set G=(0,0), O=(0,1), A=(a,b). The centroid relation gives M=−A/2. For V=A or M, let Q be the intersection with the horizontal axis of the line through V perpendicular to OV. If V=tA, perpendicularity gives aq=t(a²+b²)−b. The same angle-preserving linear map applies for both values of t, hence ∠XOY=∠AOM.","Write ∠ABC=13k and ∠BCA=2k, so ∠BAC=180−15k. The central angle ∠AOB=4k, while OM bisects ∠BOC=2∠BAC. Thus ∠AOM=4k+180−15k=180−11k. Since ∠XOY=17k, k=45/7 and ∠BAC=585/7 degrees. Therefore m+n=592."]}),
+      {
+        "zh-Hans": [
+          "设 M 为 BC 中点，取 G=(0,0)、O=(0,1)、A=(a,b)。由重心得 M=(−a/2,−b/2)，X、Y 都在 x 轴上。",
+          "对 V=A 或 M，写成 V=(ta,tb)。过 V 且垂直于 OV 的直线与 x 轴交于 Q=(q,0)。由垂直条件得 aq=t(a²+b²)−b。",
+          "若 a=0，则 BC 平行于 XG，Y 不存在。两种情形下，(ta,tb−1) 乘以 1−(b/a)i 都得到 (q,−1)，所以 ∠XOY=∠AOM。",
+          "设 ∠ABC=13k、∠BCA=2k，则 ∠BAC=180°−15k。因为 ∠AOB=4k 且 ∠BOM=∠BAC，所以 ∠AOM=180°−11k。",
+          "由 180°−11k=17k 得 k=45/7。于是 ∠BAC=585/7°，分子与分母相加得 592。"
+        ],
+        "ko": [
+          "BC의 중점이 M입니다. G를 (0,0), O를 (0,1), A를 (a,b)로 두면 M은 (−a/2,−b/2)입니다. X와 Y는 모두 x축 위에 있습니다.",
+          "V가 A 또는 M일 때 V=(ta,tb)라 둡니다. V에서 OV에 수직인 직선과 x축의 교점을 Q=(q,0)라 하면, 수직 조건은 aq=t(a²+b²)−b입니다.",
+          "a는 0일 수 없습니다. a=0이면 BC와 XG가 평행하여 Y가 없기 때문입니다. (ta,tb−1)에 1−(b/a)i를 곱하면 (q,−1)이므로 ∠XOY=∠AOM입니다.",
+          "∠ABC=13k, ∠BCA=2k라 하면 ∠BAC=180°−15k입니다. ∠AOB=4k, ∠BOM=∠BAC이므로 ∠AOM=180°−11k입니다.",
+          "180°−11k=17k에서 k=45/7입니다. ∠BAC=585/7°이므로 분자와 분모의 합은 592입니다."
+        ],
+        "en": [
+          "Let M be the midpoint of BC. Set G=(0,0), O=(0,1), and A=(a,b). The centroid gives M=(−a/2,−b/2), and both X and Y lie on the x-axis.",
+          "For V=A or M, write V=(ta,tb). Let Q=(q,0) be where the line through V perpendicular to OV meets the x-axis. Perpendicularity gives aq=t(a²+b²)−b.",
+          "If a=0, BC is parallel to XG and Y does not exist. Multiplication by 1−(b/a)i maps (ta,tb−1) to (q,−1) in both cases, so ∠XOY=∠AOM.",
+          "Write ∠ABC=13k and ∠BCA=2k. Then ∠BAC=180°−15k. Since ∠AOB=4k and ∠BOM=∠BAC, we have ∠AOM=180°−11k.",
+          "Set 180°−11k=17k to get k=45/7. Then ∠BAC=585/7°, and the numerator plus the denominator is 592."
+        ]
+      }),
     "2021|II|15": reviewedEntry(2021,"II",15,258,
       {"zh-Hans":"递归函数与平方数",ko:"재귀 함수와 제곱수",en:"Recursive functions and squares"},
       {"zh-Hans":["到达下一个平方数", "奇偶性约束", "最小值搜索"],ko:["다음 제곱수까지 거리", "홀짝 조건", "최솟값 탐색"],en:["distance to next square", "parity constraint", "least-value search"]},
-      {"zh-Hans":["令k为满足k²≥n的最小整数，则f(n)=k+k²−n。函数g每次将自变量加2，故它到达与n同奇偶的最小平方数j²，g(n)=j+j²−n；j=k或k+1。若同为k，则f=g，不能是4/7；必须j=k+1，故g−f=2k+2。","7f=4g推出f=8(k+1)/3，因此k≡2 (mod3)，且n=k²+k−8(k+1)/3。检查k=2,5,8,11,14均因n不正、越界或同奇偶而失败；k=17给n=258，满足256<n≤289且n为偶数，f=48、g=84，比例4/7。最小n=258。"],ko:["k를 k²≥n을 만족하는 최소 정수라 하면 f(n)=k+k²−n입니다. g는 입력을2씩 증가시키므로 n과 같은 홀짝인 가장 작은 제곱수 j²까지 갑니다. 따라서 g(n)=j+j²−n이고 j=k 또는 k+1입니다. j=k이면 f=g라서 비율이4/7일 수 없습니다. j=k+1이면 g−f=2k+2입니다.","7f=4g에서 f=8(k+1)/3이므로 k≡2 (mod3), n=k²+k−8(k+1)/3입니다. k=2,5,8,11,14는 양수성·제곱구간·홀짝 조건을 만족하지 않습니다. k=17이면 n=258이고256<258≤289, n은 k와 반대 홀짝입니다. f=48, g=84라서 비율4/7입니다. 최소 n은258입니다."],en:["Let k be the least integer with k²≥n. Then f(n)=k+k²−n. The function g advances its input by 2, so it reaches the least square j² with j having the same parity as n; thus g(n)=j+j²−n and j is k or k+1. If j=k then f=g, so the ratio cannot be 4/7. Hence j=k+1 and g−f=2k+2.","From 7f=4g we get f=8(k+1)/3, so k≡2 mod3 and n=k²+k−8(k+1)/3. Testing k=2,5,8,11,14 fails positivity, the interval (k−1)²<n≤k², or the parity condition. At k=17, n=258 lies between 256 and 289 and has opposite parity; f=48, g=84, giving 4/7. The least n is 258."]}),
+      {
+        "zh-Hans": [
+          "设 k² 是大于或等于 n 的第一个平方数，则 f(n)=k+k²−n。g 每次前进 2，所以在与 n 奇偶性相同的第一个平方数 j² 停下。",
+          "j 只能是 k 或 k+1。若 j=k，则 f=g，不符合条件。若 j=k+1，则 g−f=2k+2，由 7f=4g 得 f=8(k+1)/3。",
+          "因此 k≡2 (mod 3)，n=k²−(5k+8)/3。k=2、5、8、11 都不符合 (k−1)²<n≤k²。k=14 时，n=170 与 k 奇偶性相同。",
+          "当 k=17 时，n=258，且 16²<n≤17²，n 与 k 的奇偶性相反。此时 f=48、g=84，所以最小的 n 是 258。"
+        ],
+        "ko": [
+          "n 이상인 가장 작은 제곱수를 k²이라 하면 f(n)=k+k²−n입니다. g는 2씩 옮겨 가므로 n과 홀짝이 같은 가장 작은 제곱수 j²에서 멈춥니다.",
+          "j는 k 또는 k+1입니다. j=k이면 f=g이므로 제외합니다. j=k+1이면 g−f=2k+2입니다. 7f=4g를 이용해 f=8(k+1)/3을 얻습니다.",
+          "따라서 k≡2 (mod 3)이고 n=k²−(5k+8)/3입니다. k=2,5,8,11은 (k−1)²<n≤k²에 맞지 않고, k=14는 n=170과 홀짝이 같습니다.",
+          "k=17이면 n=258이고 16²<n≤17²입니다. n과 k의 홀짝은 다릅니다. 실제로 f=48, g=84이므로 조건을 만족하는 가장 작은 n은 258입니다."
+        ],
+        "en": [
+          "Let k² be the first square at least n. Then f(n)=k+k²−n. Function g steps by 2, so it stops at the first square j² with the same parity as n.",
+          "Here j is k or k+1. If j=k then f=g. If j=k+1 then g−f=2k+2, and 7f=4g gives f=8(k+1)/3.",
+          "Thus k≡2 (mod 3) and n=k²−(5k+8)/3. The choices k=2,5,8,11 fail (k−1)²<n≤k²; k=14 has the same parity as its n=170.",
+          "For k=17, n=258 lies strictly above 16² and at most 17², with opposite parity. Then f=48 and g=84, so 258 is the least n."
+        ]
+      }),
     "2021|I|1": reviewedEntry(2021,"I",1,97,
       {"zh-Hans":"条件概率与递推",ko:"조건부확률과 점화",en:"Conditional probability and transitions"},
       {"zh-Hans":["结果切换", "路径计数"],ko:["결과 전이", "경로별 확률"],en:["outcome transitions", "path probabilities"]},
