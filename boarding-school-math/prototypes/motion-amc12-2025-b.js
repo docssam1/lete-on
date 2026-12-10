@@ -142,8 +142,6 @@
     if(step===6)art+=mark('sine-log-total-intersections',write(387,271,['20 + 379 = 399'],t,{size:19}));
     return art;
   }
-  sineAndLog.prompt=['x = 1 근처의 두 반 주기에서 교점을 확인한 뒤, 같은 방식으로 전체를 세어 보자.','Use the two half-waves near x = 1 to see how intersections are counted across the full range.','观察 x = 1 附近两个半波上的交点，再把计数方式推广到整个范围。'];
-
   function rotateConcentric(step,t){
     const aMath=[.5,Math.sqrt(3)/2], bMath=[1,-Math.sqrt(3)], cMath=[3,0], centre=[0,0], image=[1,0];
     const u=38,at=([x,y])=>[133+u*x,151-u*y],o=at(centre),a=at(aMath),b=at(bMath),c=at(cMath),op=at(image);
@@ -160,8 +158,76 @@
   }
   rotateConcentric.prompt=['A를 중심으로 B를 C로 옮길 때 원의 중심 O가 어디로 가는지 살펴보자.','Rotate B to C about A and follow the image of the common centre O.','以 A 为中心将 B 旋转到 C，观察共同圆心 O 的像。'];
 
+  const writeMath=(x,y,value,t,size=22)=>window.GFIELDInk2023.write(x,y,[value],t,{size});
+
+  function multiplyImaginaryPairs(step,t){
+    let art=mark('imaginary-pairs-multiply-in-twos',
+      label(132,75,'i(i − 1)',C.blue,21)+label(367,75,'(i − 2)(i − 3)',C.teal,21)+
+      label(132,131,'−1 − i',C.blue,22)+label(367,131,'5 − 5i',C.teal,22)+
+      label(250,170,'i² = −1',C.muted,18));
+    if(step===2)art+=mark('imaginary-pairs-difference-of-squares',
+      label(164,226,'−5(1 − i²)',C.blue,21)+writeMath(349,228,'= −10',t,26));
+    return art;
+  }
+  multiplyImaginaryPairs.stepCount=2;
+
+  function useRemainderToFindPositivePair(step,t){
+    let art=mark('positive-integer-equation-bound-and-reduce',label(250,48,'57x + 22y = 400',C.ink,22)+
+      label(138,99,'1 ≤ x ≤ 7',C.blue,18)+label(364,99,'13x ≡ 4 (mod 22)',C.teal,18));
+    if(step>=2)art+=mark('positive-integer-equation-single-residue',
+      [1,2,3,4,5,6,7].map(n=>{
+        const x=61+63*(n-1);
+        return rect(x-20,135,40,39,{fill:n===2?C.light:C.paper,stroke:n===2?C.teal:C.line,width:1.2})+
+          label(x,161,String(n),n===2?C.teal:C.muted,17);
+      }).join('')+label(250,202,'x ≡ 2 (mod 22)',C.teal,18));
+    if(step===3)art+=mark('positive-integer-equation-two-and-thirteen',label(109,248,'y = 13',C.blue,19)+
+      writeMath(347,249,'2 + 13 = 15',t,24));
+    return art;
+  }
+  useRemainderToFindPositivePair.stepCount=3;
+
+  function recoverConjugateRoots(step,t){
+    let art=mark('radical-roots-conjugate-pair',label(136,67,'4 + √5',C.blue,22)+
+      label(363,67,'4 − √5',C.teal,22)+label(250,75,'↔',C.muted,21)+
+      label(250,121,'u + v√5 = 0  ⇒  u = v = 0',C.ink,18));
+    if(step>=2)art+=mark('radical-roots-quadratic-and-third-root',label(146,171,'x² − 8x + 11',C.blue,19)+
+      label(369,172,'5 − 8 = −3',C.teal,19));
+    if(step===3)art+=mark('radical-roots-coefficients-sum',label(250,220,'x³ − 5x² − 13x + 33',C.blue,18)+
+      writeMath(250,266,'−13 + 33 = 20',t,23));
+    return art;
+  }
+  recoverConjugateRoots.stepCount=3;
+
+  function findTensDigitInPowerCycle(step,t){
+    const number=[36,16,96,76,56];
+    let art=mark('power-cycle-five-endings',number.map((v,i)=>{
+      const x=75+88*i;
+      return rect(x-28,73,56,48,{fill:step>=2&&i===4?C.light:C.paper,stroke:step>=2&&i===4?C.teal:C.line,width:1.2})+
+        label(x,102,String(v),C.ink,18)+label(x,148,'6'+['²','³','⁴','⁵','⁶'][i],C.muted,15)+
+        (i<4?label(x+44,105,'→',C.blue,15):'');
+    }).join(''));
+    if(step===1)art+=label(250,205,'56 × 6 = 336',C.blue,21);
+    if(step>=2)art+=mark('power-cycle-locate-index',label(250,199,'6⁶ ≡ 1 ≡ 6 (mod 5)',C.teal,21));
+    if(step===3)art+=mark('power-cycle-tens-five',label(145,249,'…56',C.blue,20)+writeMath(361,254,'5',t,27));
+    return art;
+  }
+  findTensDigitInPowerCycle.stepCount=3;
+
+  function sumDivisorsFromStrictRemainders(step,t){
+    let art=mark('strict-remainders-must-be-in-order',label(250,61,'0 ≤ R(0) < R(1) < ··· < R(z − 1) < z',C.blue,20)+
+      label(250,111,'0, 1, 2, …, z − 1',C.teal,21));
+    if(step>=2)art+=mark('strict-remainders-divisors',label(132,164,'2025 ≡ 1 (mod z)',C.blue,17)+
+      label(370,164,'z | 2024',C.teal,20));
+    if(step===3)art+=mark('strict-remainders-divisor-sum-minus-one',label(250,209,'2024 = 2³ × 11 × 23',C.blue,19)+
+      writeMath(250,261,'15 × 12 × 24 − 1 = 4319',t,21));
+    return art;
+  }
+  sumDivisorsFromStrictRemainders.stepCount=3;
+
   window.GFIELDProcessAMC12B2025=Object.freeze({
-    7:telescope,10:common[13],12:wiperSweep,13:common[16],15:common[19],16:clockAngle,18:gameWait,
-    20:common[24],21:equalAreaTriangles,22:complexArea,24:sineAndLog,25:rotateConcentric
+    1:common[1],2:common[2],3:multiplyImaginaryPairs,4:common[4],5:useRemainderToFindPositivePair,6:common[8],
+    7:telescope,8:recoverConjugateRoots,9:findTensDigitInPowerCycle,10:common[13],11:common[14],12:wiperSweep,
+    13:common[16],14:common[17],15:common[19],16:clockAngle,17:common[21],18:gameWait,
+    19:common[23],20:common[24],21:equalAreaTriangles,22:complexArea,23:sumDivisorsFromStrictRemainders,24:sineAndLog,25:rotateConcentric
   });
 })();
