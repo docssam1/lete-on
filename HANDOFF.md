@@ -1,3 +1,9 @@
+### 2026-12-10 · AMC 10 2019B 창작 유사 학습팩
+
+- 25개 문항별 개념에 맞춘 새 연습문제·힌트·단계 풀이를 한국어·영어·싱가포르 중국어로 작성하고, 원문 문제 복습의 같은 문항에서 직접 열리게 연결했다. 원문 시험지/공식 풀이와 구분되는 GFIELD 창작 자료다.
+- Hermes Luna (`gpt-6-luna`, `openai-api`) 검수에서 Q1 중국어 표현, Q17 세 언어의 동률 조건 표현을 고쳤다. 독립 산술 대조에서 Q12의 최대 상한 계산을 495에서 447로 바로잡았다. 답은 496이다.
+- 별도 검산은 조건·정답·번역, 원문 태그 25/25, 세 언어별 내용, 학습 도우미 직접 연결을 포함한다. 2019–2026 AMC 10·12/AIME 유사 연습 coverage는 890/1,040이며, 다음은 AMC 12 2021A/B다. 실제 원본 시험 전체 번역·공식 풀이 판서 완성도는 별도 추적한다.
+
 ### 2026-12-07 · Boarding School Math continuation handoff
 
 - End-to-end project status, 2019–2026 item-practice coverage breakdown (680/1,040), remaining original-paper/translation/handwriting scope, verification workflow, and next sequence are consolidated in [`boarding-school-math/docs/CONTINUATION_HANDOFF_2026-12-07.md`](boarding-school-math/docs/CONTINUATION_HANDOFF_2026-12-07.md).
