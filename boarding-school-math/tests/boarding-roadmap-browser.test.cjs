@@ -265,8 +265,8 @@ test("the original Geometry workbook prints proof, similarity, circle, coordinat
   assert.equal(await page.locator(".lesson-page").count(), 16);
   assert.equal(await page.locator(".practice-page").count(), 16);
   assert.equal(await page.locator(".answer-page").count(), 0);
-  assert.ok(await page.locator('.lesson-page[aria-label*="컴퍼스·자 작도"]').count() > 0);
-  assert.ok(await page.locator('.lesson-page[aria-label*="삼각비로 거리와 높이"]').count() > 0);
+  assert.ok(await page.getByRole("article", { name: /컴퍼스·자 작도/ }).and(page.locator(".lesson-page")).count() > 0);
+  assert.ok(await page.getByRole("article", { name: /삼각비로 거리와 높이/ }).and(page.locator(".lesson-page")).count() > 0);
   assert.ok(await page.locator('.math-fraction[aria-label="360분의 90"]').count() > 0);
   const symbolicFractions = await page.evaluate(function () {
     const probe = document.createElement("span");
@@ -278,12 +278,12 @@ test("the original Geometry workbook prints proof, similarity, circle, coordinat
   });
   assert.deepEqual(symbolicFractions.labels, ["빗변분의 맞은편", "360분의 θ", "2분의 −√3", "|B|분의 2π", "6분의 πt"]);
   assert.match(symbolicFractions.remainingText, /km\/h; m\/s; 기울기 단위 달러\/km; AMC 10\/12; AMC 12\/AIME/);
-  const trigLabels = await page.locator('.lesson-page[aria-label*="삼각비로 거리와 높이"]').locator(".math-fraction").evaluateAll(function (nodes) {
+  const trigLabels = await page.getByRole("article", { name: /삼각비로 거리와 높이/ }).and(page.locator(".lesson-page")).locator(".math-fraction").evaluateAll(function (nodes) {
     return nodes.map(function (node) { return node.getAttribute("aria-label"); });
   });
-  assert.ok(trigLabels.includes("빗변분의 맞은편"));
-  assert.ok(trigLabels.includes("빗변분의 이웃변"));
-  assert.ok(trigLabels.includes("이웃변분의 맞은편"));
+  assert.ok(trigLabels.includes("빗변분의 맞은편 변"));
+  assert.ok(trigLabels.includes("빗변분의 이웃한 변"));
+  assert.ok(trigLabels.includes("이웃한 변분의 맞은편 변"));
   assert.equal(trigLabels.some(function (label) { return /이에요|입니다|이므로/.test(label); }), false);
   assert.ok(await page.locator(".math-fraction").evaluateAll(function (nodes) { return nodes.every(function (node) {
     return getComputedStyle(node).display === "inline-grid" && getComputedStyle(node.querySelector(".math-fraction-numerator")).borderBottomWidth !== "0px";
@@ -310,11 +310,11 @@ test("the original Precalculus workbook connects functions, trigonometry, vector
   assert.equal(await page.locator(".lesson-page").count(), 16);
   assert.equal(await page.locator(".practice-page").count(), 16);
   assert.equal(await page.locator(".answer-page").count(), 0);
-  assert.ok(await page.locator('.lesson-page[aria-label*="단위원에서 삼각함수 값"]').count() > 0);
-  const polarPage = page.locator('.lesson-page[aria-label*="극좌표와 직교좌표 연결"]');
+  assert.ok(await page.getByRole("article", { name: /단위원에서 삼각함수 값/ }).and(page.locator(".lesson-page")).count() > 0);
+  const polarPage = page.getByRole("article", { name: /극좌표와 직교좌표 연결/ }).and(page.locator(".lesson-page"));
   assert.equal(await polarPage.count(), 1);
   assert.ok(await polarPage.locator(".math-fraction[aria-label='2분의 3π']").count() > 0);
-  const polarPracticePage = page.locator('.practice-page[aria-label*="극좌표와 직교좌표 연결"]');
+  const polarPracticePage = page.getByRole("article", { name: /극좌표와 직교좌표 연결/ }).and(page.locator(".practice-page"));
   assert.ok(await polarPracticePage.locator(".math-fraction[aria-label='3분의 π']").count() > 0);
   assert.equal(await polarPracticePage.evaluate(function (node) { return /\d\s*\/\s*\d/.test(node.innerText); }), false, "polar-coordinate fractions should render with a bar, not a slash");
   assert.ok(await page.locator('.math-fraction[aria-label="2분의 x+3"]').count() > 0);
