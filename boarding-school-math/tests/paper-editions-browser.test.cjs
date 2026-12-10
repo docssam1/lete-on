@@ -633,6 +633,27 @@ test('2021 AIME II shares all fifteen localized diagram sequences across both re
  await checkAimeBoards(2021,'II',cases);
 });
 
+test('2021 AIME I shares all fifteen localized diagram sequences across both reviews',async()=>{
+ const cases=[
+  [1,["race-repeat-or-switch","race-one-switch-at-last-race","race-two-switches-around-middle-loss","race-add-one-and-four-cases"],/97/,["余下五场中输一场","One loss in the remaining five races","남은 다섯 경주에 한 번의 패배"]],
+  [2,["rectangle-overlap-set-coordinates","rectangle-overlap-diagonal-bisection","rectangle-overlap-parallel-width","rectangle-overlap-find-area"],/109/,["给两个矩形建立坐标","Put both rectangles on a coordinate grid","두 직사각형에 좌표 놓기"]],
+  [3,["powers-two-factor-the-smaller-power","powers-two-uniqueness-of-odd-part","powers-two-count-nine-odd-factors"],/50/,["提出较小的 2 的幂","Factor out the smaller power","작은 거듭제곱을 인수로 빼기"]],
+  [4,["coins-choose-two-gaps","coins-remove-equal-piles","coins-divide-by-six-orders"],/331/,["在两个空隙处分堆","Choose two gaps between coins","동전 사이 두 칸에서 나누기"]],
+  [5,["special-terms-sum-of-squares","special-divisors-of-twelve","special-find-square-candidates"],/31/,["把三项的平方相加","Sum the squares of the three terms","세 항의 제곱을 더해 정리"]],
+  [6,["cube-distance-coordinate-axes","cube-distance-cancel-edge-terms","cube-distance-scale-by-twelve"],/192/,["把三条棱作为坐标轴","Use the three edges as coordinate axes","모서리 세 개를 좌표축으로"]],
+  [7,["sines-both-values-reach-one","sines-eliminate-the-common-x","sines-coprime-residue-pairs","sines-count-by-gcd"],/63/,["两个正弦值都必须等于 1","Both sine values must be 1","두 사인의 값이 모두 1"]],
+  [8,["absolute-parabola-two-target-levels","absolute-parabola-three-positive-branches","absolute-parabola-three-intersections-per-side","absolute-parabola-intersect-two-height-bounds"],/57/,["改看两条水平线的交点","Use two horizontal target heights","두 가로선과의 교점으로 바꾸기"]],
+  [9,["trapezoid-distance-coordinate-baseline","trapezoid-distance-two-perpendicular-feet","trapezoid-distance-square-and-subtract","trapezoid-distance-find-the-area"],/567/,["把等腰梯形放在坐标系中","Place the trapezoid on a coordinate grid","등변사다리꼴을 좌표로 나타내기"]],
+  [10,["shifted-fraction-track-gap","shifted-fraction-invariant-and-common-divisor","shifted-fraction-gaps-return-to-one","shifted-fraction-add-the-five-term-numbers"],/59/,["记录分母与分子的差","Track the denominator–numerator gap","분자·분모 차를 기록"]],
+  [11,["cyclic-feet-reflect-and-scale","cyclic-feet-ptolemy-diagonal-product","cyclic-feet-area-finds-cosine","cyclic-feet-compute-perimeter"],/301/,["用反射和缩放得到垂足","Reflect and scale to reach the perpendicular feet","대칭과 닮음으로 수선의 발 찾기"]],
+  [12,["frog-gaps-track-even-cyclic-gaps","frog-gaps-count-eight-transitions","frog-gaps-expectation-equations","frog-gaps-solve-for-initial-time"],/19/,["记录三个圆周间隔","Track the cyclic gaps","개구리 사이 간격을 세기"]],
+  [13,["radical-axis-tangent-center-distances","radical-axis-power-difference-at-center","radical-axis-distance-to-common-chord","radical-axis-chord-finds-center-separation"],/672/,["利用外切得到圆心距离","Use the center distances from tangency","외접하는 원들의 중심 거리"]],
+  [14,["divisor-sum-check-prime-powers","divisor-sum-primes-congruent-to-one","divisor-sum-prime-orders","divisor-sum-check-three-residue-cases","divisor-sum-least-exponent-factorization"],/125/,["分别检查各个质数幂","Check each prime-power factor","소인수의 거듭제곱마다 확인"]],
+  [15,["parabolas-add-to-get-a-circle","parabolas-radius-bound-and-quartic","parabolas-four-real-roots-by-sign-changes","parabolas-factor-at-threshold","parabolas-exclude-small-k-and-add-endpoints"],/285/,["把两式相加得到圆方程","Combine the equations to find a circle","두 식을 더해 원의 식 구하기"]]
+ ];
+ await checkAimeBoards(2021,'I',cases);
+});
+
 test('all AIME solution titles, concepts and steps use their selected script',()=>{
  require('../competition/aime-chinese-solutions.js');
  const catalog=globalThis.GFIELDAIMEChineseSolutions;

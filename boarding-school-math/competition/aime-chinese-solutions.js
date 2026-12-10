@@ -2823,63 +2823,342 @@
     "2021|I|1": reviewedEntry(2021,"I",1,97,
       {"zh-Hans":"条件概率与递推",ko:"조건부확률과 점화",en:"Conditional probability and transitions"},
       {"zh-Hans":["结果切换", "路径计数"],ko:["결과 전이", "경로별 확률"],en:["outcome transitions", "path probabilities"]},
-      {"zh-Hans":["第一场Zou已获胜，因此其余五场中恰好输一场。每场沿用上一场结果的概率为2/3，改变结果为1/3。","若第6场才输，概率为(2/3)⁴(1/3)=16/243。若第2至5场之一输，则进出这场失利有两次切换，另外三次保持，概率每种为(2/3)³(1/3)²=8/243，共4种。总概率48/243=16/81，故m+n=97。"],ko:["첫 경기는 Zou가 이겼으므로 나머지 다섯 경기에서 정확히 한 번 져야 합니다. 직전 결과를 이어갈 확률은2/3, 바꿀 확률은1/3입니다.","6번째 경기에서 지면 확률은(2/3)⁴(1/3)=16/243입니다. 2~5번째 중 한 경기에서 지는 경우에는 패배로 들어가고 나오는 전환 2회와 결과 유지 3회가 있어 각각8/243이고, 네 경우 합은32/243입니다. 전체는16/81이므로 m+n=97입니다."],en:["Zou wins race 1, so exactly one of the next five races must be a loss. Each transition repeats the previous result with probability 2/3 and switches with probability 1/3.","A loss in race 6 contributes (2/3)⁴(1/3)=16/243. A loss in one of races 2–5 requires two switches and three repeats, giving (2/3)³(1/3)²=8/243 each, or 32/243 total. The probability is 16/81, hence m+n=97."]}),
+      {
+        "zh-Hans": [
+          "Zou 赢了第一场，余下五场中恰好输一场。结果与上一场相同的概率为 2/3，改变的概率为 1/3。",
+          "若最后一场输，只在第四次保持结果后改变一次，概率为 (2/3)⁴·(1/3)=16/243。",
+          "若在第 2 至第 5 场中输一场，输的那一场及紧接的下一场都改变结果。四种情形各有 (2/3)³·(1/3)²=8/243 的概率。",
+          "相加得 (16+4·8)/243=16/81。分子与分母之和为 97。"
+        ],
+        "ko": [
+          "Zou는 첫 경주에서 이겼으므로 남은 다섯 번 중 한 번만 져야 합니다. 직전과 결과가 같을 확률은 2/3, 바뀔 확률은 1/3입니다.",
+          "마지막 경주에서 지면 결과가 한 번 바뀝니다. 확률은 (2/3)⁴·(1/3)=16/243입니다.",
+          "2~5번째 경주 중 하나에서 지면 그 경주와 바로 다음 경주에서 결과가 바뀝니다. 각 경우는 (2/3)³·(1/3)²=8/243이고 이런 경우는 네 가지입니다.",
+          "두 종류를 더하면 (16+4·8)/243=16/81입니다. 분자와 분모의 합은 97입니다."
+        ],
+        "en": [
+          "Zou wins race 1 and must lose exactly one of races 2 to 6. The result repeats with probability 2/3 and switches with probability 1/3.",
+          "If the loss is in the final race, there is one switch after four repeats. The probability is (2/3)⁴·(1/3)=16/243.",
+          "If the loss is in races 2 to 5, the result switches into and out of the loss. Each of these four cases has probability (2/3)³·(1/3)²=8/243.",
+          "Add the two types: (16+4·8)/243=16/81. The numerator plus the denominator is 97."
+        ]
+      }),
     "2021|I|2": reviewedEntry(2021,"I",2,109,
       {"zh-Hans":"坐标几何与面积",ko:"좌표기하와 넓이",en:"Coordinate geometry and area"},
       {"zh-Hans":["矩形顶点坐标", "平行线间距", "平行四边形面积"],ko:["직사각형 꼭짓점 좌표", "평행선", "평행사변형의 넓이"],en:["rectangle coordinates", "parallel lines", "parallelogram area"]},
-      {"zh-Hans":["置B=(0,0), C=(11,0), A=(0,3), D=(11,3)。由AF=7、CF=9求得F=(28/5,36/5)，故矩形AECF的另一顶点E=A+C−F=(27/5,−21/5)。","边AE与FC分别落在4x+3y=9和4x+3y=44上。它们在0≤y≤3的条带内截出平行四边形，底长11−9/4=35/4，高3，面积105/4。因此m+n=109。"],ko:["B=(0,0), C=(11,0), A=(0,3), D=(11,3)으로 둡니다. AF=7, CF=9를 풀면 F=(28/5,36/5)이고, 직사각형 AECF의 대각선 중점 성질로 E=A+C−F=(27/5,−21/5)입니다.","AE와 FC는 각각 4x+3y=9, 4x+3y=44 위에 있습니다. 0≤y≤3인 띠에서 두 직선 사이 영역은 평행사변형입니다. 밑변 길이는11−9/4=35/4, 높이는3이므로 넓이는105/4이고 m+n=109입니다."],en:["Set B=(0,0), C=(11,0), A=(0,3), D=(11,3). Solving AF=7 and CF=9 gives F=(28/5,36/5); the diagonals of rectangle AECF bisect, so E=A+C−F=(27/5,−21/5).","The sides AE and FC lie on 4x+3y=9 and 4x+3y=44. Within the strip 0≤y≤3, the overlap is a parallelogram with horizontal base 11−9/4=35/4 and height 3. Its area is 105/4, so m+n=109."]}),
+      {
+        "zh-Hans": [
+          "取 B=(0,0)、C=(11,0)、A=(0,3)、D=(11,3)。根据 AF=7、CF=9 列出两个距离的平方式。",
+          "两式相减后求解，取图中在上方的 F=(28/5,36/5)。矩形的对角线互相平分，所以 E=A+C−F=(27/5,−21/5)。",
+          "平行的边 AE、FC 分别在 4x+3y=9 和 4x+3y=44 上。当 y 在 0 与 3 之间时，两条直线的水平距离为 35/4。",
+          "重叠处是底为 35/4、高为 3 的平行四边形。面积为 105/4，分子与分母之和为 109。"
+        ],
+        "ko": [
+          "B=(0,0), C=(11,0), A=(0,3), D=(11,3)으로 둡니다. AF=7, CF=9에서 두 거리의 제곱식을 세웁니다.",
+          "두 식을 빼고 풀면 그림에서 F=(28/5,36/5)입니다. 직사각형의 대각선은 서로를 이등분하므로 E=A+C−F=(27/5,−21/5)입니다.",
+          "두 평행한 변 AE, FC의 직선은 4x+3y=9, 4x+3y=44입니다. y가 0에서 3 사이일 때 두 직선 사이의 가로 거리는 35/4입니다.",
+          "겹친 부분은 밑변이 35/4, 높이가 3인 평행사변형입니다. 넓이는 105/4이므로 분자와 분모의 합은 109입니다."
+        ],
+        "en": [
+          "Put B=(0,0), C=(11,0), A=(0,3) and D=(11,3). Write the squared-distance equations AF²=49 and CF²=81.",
+          "Subtract and solve to get the upper point F=(28/5,36/5). The diagonals of a rectangle bisect each other, so E=A+C−F=(27/5,−21/5).",
+          "Sides AE and FC lie on 4x+3y=9 and 4x+3y=44. For each y from 0 to 3 their horizontal separation is 35/4.",
+          "The overlap is a parallelogram with base 35/4 and height 3. Its area is 105/4, so the numerator plus denominator is 109."
+        ]
+      }),
     "2021|I|3": reviewedEntry(2021,"I",3,50,
       {"zh-Hans":"幂与唯一分解",ko:"거듭제곱과 유일한 표현",en:"Powers and unique representations"},
       {"zh-Hans":["奇偶分解", "唯一因数分解", "指数计数"],ko:["홀수 부분 분해", "표현의 유일성", "지수 세기"],en:["odd-part factorization", "uniqueness", "exponent counting"]},
-      {"zh-Hans":["正差写成2ᵃ−2ᵇ=2ᵇ(2ᶜ−1)，其中c=a−b≥1、b≥0。括号内是奇数，故它唯一确定c，前面的2的指数唯一确定b；因此只需统计使该乘积小于1000的(b,c)。","c=1至9时奇数因子依次为1,3,7,15,31,63,127,255,511；对应允许的b个数为10,9,8,7,6,4,3,2,1。相加得50。"],ko:["양의 차는 2ᵃ−2ᵇ=2ᵇ(2ᶜ−1), c=a−b≥1, b≥0으로 씁니다. 괄호 안은 홀수라서 홀수 부분이 c를 유일하게 정하고, 2의 지수가 b를 정합니다. 따라서 곱이1000보다 작은 (b,c)를 세면 됩니다.","c=1~9일 때 홀수 인자는1,3,7,15,31,63,127,255,511이고 가능한 b의 개수는10,9,8,7,6,4,3,2,1입니다. (63·16은 이미1000보다 큽니다.) 합은50입니다."],en:["Write a positive difference as 2ᵃ−2ᵇ=2ᵇ(2ᶜ−1), where c=a−b≥1 and b≥0. The parenthetical factor is odd, so the odd part uniquely determines c and the power of 2 determines b. Count pairs with product below 1000.","For c=1 through 9, the odd factors are 1,3,7,15,31,63,127,255,511, allowing respectively 10,9,8,7,6,4,3,2,1 values of b. Their sum is 50."]}),
+      {
+        "zh-Hans": [
+          "对整数指数 a>b，写成 2ᵃ−2ᵇ=2ᵇ(2ᶜ−1)，其中 c=a−b≥1。后一个因数是奇数，所以结果是正整数时 b≥0。",
+          "这个数的奇数部分决定 c，因数 2 的个数决定 b。因此不同的 (b,c) 给出不同的整数。",
+          "当 c 从 1 到 9 时，分别数出使乘积小于 1000 的 b。把表中九个计数相加，得到 50。"
+        ],
+        "ko": [
+          "a>b인 정수 지수에 대해 2ᵃ−2ᵇ=2ᵇ(2ᶜ−1), c=a−b≥1입니다. 괄호 안은 홀수이므로 결과가 양의 정수이면 b≥0입니다.",
+          "결과의 홀수 부분은 c를, 인수 2의 개수는 b를 정합니다. 따라서 서로 다른 (b,c)는 서로 다른 양의 정수를 만듭니다.",
+          "2ᶜ−1<1000인 c=1~9에 대해 가능한 b를 표에 적습니다. 각 칸을 합하면 50입니다."
+        ],
+        "en": [
+          "For integer exponents a>b, write 2ᵃ−2ᵇ=2ᵇ(2ᶜ−1), where c=a−b≥1. The second factor is odd, so a positive integer result requires b≥0.",
+          "The odd part fixes c and the power of 2 fixes b. Distinct pairs (b,c) therefore give distinct integers.",
+          "For c from 1 to 9, count the powers 2ᵇ that keep the product below 1000. Adding the nine counts gives 50."
+        ]
+      }),
     "2021|I|4": reviewedEntry(2021,"I",4,331,
       {"zh-Hans":"整数拆分与对称性",ko:"정수 분할과 대칭성",en:"Integer partitions and symmetry"},
       {"zh-Hans":["隔板法", "相等项分类"],ko:["별과 막대", "같은 항 분류"],en:["stars and bars", "repeated-value cases"]},
-      {"zh-Hans":["正整数有序三元组a+b+c=66共有C(65,2)=2080个。全相等的只有(22,22,22)。恰有两项相等时，选重复值r=1至32但排除22；每个重复值有3种位置，共31·3=93个有序组。","三项互异的有序组有2080−1−93=1986个。每个严格递增的三堆分法对应6种排列，故答案为1986/6=331。"],ko:["a+b+c=66인 양의 정수 순서쌍은 C(65,2)=2080개입니다. 세 수가 모두 같은 경우는(22,22,22) 하나입니다. 정확히 두 수가 같은 경우 반복값 r은1~32 중22를 뺀31가지이고, 반복 항의 위치가3가지이므로93개입니다.","서로 다른 세 수로 된 순서쌍은2080−1−93=1986개입니다. 각각의 엄격히 오름차순 세 더미는 순서가6가지이므로1986/6=331개입니다."],en:["There are C(65,2)=2080 ordered positive triples summing to 66. The all-equal triple is only (22,22,22). For exactly two equal entries, the repeated value ranges from 1 to 32 except 22, giving 31 choices and 3 placements each, or 93 triples.","Thus 2080−1−93=1986 ordered triples have all distinct entries. Each set of three strictly increasing pile sizes has 6 orders, so the count is 1986/6=331."]}),
+      {
+        "zh-Hans": [
+          "从 66 枚硬币之间的 65 个空隙中选两个。三堆均非空，共有 C(65,2)=2080 种有序分法，暂不要求大小顺序。",
+          "三堆同样多只有 (22,22,22) 一种。恰有两堆相等时，重复的大小在 1 到 32 之间且不等于 22。不同的那一堆有三个位置可放。",
+          "三堆大小各不相同的有序分法为 2080−1−3·31=1986 种。六种顺序中只有一种递增，所以 1986/6=331。"
+        ],
+        "ko": [
+          "66개의 동전 사이 틈 65개 중 두 곳을 골라 나누면 세 더미가 모두 비지 않습니다. 크기 순서를 아직 정하지 않은 배치는 C(65,2)=2080가지입니다.",
+          "세 더미가 모두 같은 경우는 (22,22,22) 하나입니다. 두 더미만 같을 때 같은 크기는 1~32 중 22를 뺀 31가지이고, 다른 더미를 놓을 자리는 세 곳입니다.",
+          "세 크기가 서로 다른 순서 있는 배치는 2080−1−3·31=1986가지입니다. 서로 다른 세 크기는 여섯 순서 중 한 순서만 증가하므로 1986/6=331입니다."
+        ],
+        "en": [
+          "Choose two of the 65 gaps between the 66 coins. This gives C(65,2)=2080 ordered splits into three nonempty piles before imposing size order.",
+          "All three sizes are equal only for (22,22,22). If exactly two sizes are equal, the repeated size is from 1 to 32 other than 22. The different pile has three positions.",
+          "There are 2080−1−3·31=1986 ordered splits with distinct sizes. Only one of the six orders is increasing, giving 1986/6=331."
+        ]
+      }),
     "2021|I|5": reviewedEntry(2021,"I",5,31,
       {"zh-Hans":"等差数列与丢番图方程",ko:"등차수열과 정수방정식",en:"Arithmetic sequences and Diophantine equations"},
       {"zh-Hans":["中心化表示", "因数约束", "平方数检验"],ko:["중심 기준 표현", "약수 조건", "제곱수 판별"],en:["centered representation", "divisor constraint", "square testing"]},
-      {"zh-Hans":["把三项写为a−d,a,a+d，d为正整数。平方和条件化为3a²+2d²=ad²，即d²(a−2)=3a²。令t=a−2≥1，则d²=3t+12+12/t，故t|12。","检验t=1,2,3,4,6,12，只有t=3、12使d²为平方，分别得(a,d)=(5,5),(14,7)。第三项为10和21，和为31。"],ko:["세 항을 a−d,a,a+d로 놓고 d는 양의 정수로 둡니다. 제곱합 조건은3a²+2d²=ad², 즉 d²(a−2)=3a²입니다. t=a−2≥1이라 두면 d²=3t+12+12/t이므로 t는12의 약수입니다.","t=1,2,3,4,6,12를 확인하면 t=3,12만 d²가 제곱수입니다. 각각(a,d)=(5,5),(14,7)을 주어 마지막 항은10,21이고 합은31입니다."],en:["Write the terms as a−d, a, a+d with positive integer d. The square-sum condition becomes 3a²+2d²=ad², or d²(a−2)=3a². Let t=a−2≥1; then d²=3t+12+12/t, so t divides 12.","Testing t=1,2,3,4,6,12 leaves t=3 and 12 as the square cases. They give (a,d)=(5,5) and (14,7), whose last terms are 10 and 21. Their sum is 31."]}),
+      {
+        "zh-Hans": [
+          "把三项写成 a−d、a、a+d，其中 d 为正整数。将三项平方相加并整理条件，得到 d²(a−2)=3a²，所以 a>2。",
+          "令 t=a−2，则 d²=3t+12+12/t。因为 d² 是整数，正整数 t 必须是 12 的因数。",
+          "把 t=1、2、3、4、6、12 代入，只有 3 和 12 使 d² 为完全平方数。此时 (a,d)=(5,5)、(14,7)，两种情形的末项之和为 10+21=31。"
+        ],
+        "ko": [
+          "세 항을 a−d, a, a+d로 놓습니다. d는 양의 정수입니다. 제곱을 더해 조건을 정리하면 d²(a−2)=3a²입니다. 따라서 a>2입니다.",
+          "t=a−2라 하면 d²=3t+12+12/t입니다. d²가 정수이므로 양의 정수 t는 12의 약수입니다.",
+          "t=1,2,3,4,6,12를 대입하면 t=3,12에서만 d²가 완전제곱수입니다. (a,d)=(5,5),(14,7)이므로 마지막 두 항의 합은 10+21=31입니다."
+        ],
+        "en": [
+          "Write the terms as a−d, a, a+d, with d a positive integer. The sum of squares gives d²(a−2)=3a², so a>2.",
+          "Put t=a−2. Then d²=3t+12+12/t. Since d² is an integer, t must be a positive divisor of 12.",
+          "Of t=1,2,3,4,6,12, only 3 and 12 give squares for d². They give (a,d)=(5,5),(14,7). The two last terms sum to 10+21=31."
+        ]
+      }),
     "2021|I|6": reviewedEntry(2021,"I",6,192,
       {"zh-Hans":"立体几何与距离",ko:"입체기하와 거리",en:"Solid geometry and distances"},
       {"zh-Hans":["坐标设定", "平方距离恒等式"],ko:["좌표 설정", "거리 제곱 항등식"],en:["coordinate setup", "squared-distance identity"]},
-      {"zh-Hans":["令A为原点，B=(s,0,0)、C=(0,s,0)、D=(0,0,s)、G=(s,s,s)，P=(x,y,z)。展开距离平方后，BP²+CP²+DP²−GP²=2AP²，边长s和P的坐标全部消去。","以12为长度单位代入：2(AP/12)²=25·10+25·5+100·2−9·7=512，所以AP/12=16，原长度AP=192。"],ko:["A를 원점으로, B=(s,0,0), C=(0,s,0), D=(0,0,s), G=(s,s,s), P=(x,y,z)로 둡니다. 거리 제곱을 전개해 BP²+CP²+DP²−GP²를 계산하면 모서리 길이와 P의 좌표가 소거되어 2AP²가 됩니다.","길이 단위를12로 바꾸어 대입하면 2(AP/12)²=25·10+25·5+100·2−9·7=512입니다. 따라서 AP/12=16이고 원래 길이는192입니다."],en:["Set A=(0,0,0), B=(s,0,0), C=(0,s,0), D=(0,0,s), G=(s,s,s), and P=(x,y,z). Expanding squared distances cancels s and the coordinates of P, leaving BP²+CP²+DP²−GP²=2AP².","Measure lengths in units of 12. Then 2(AP/12)²=25·10+25·5+100·2−9·7=512, so AP/12=16 and AP=192."]}),
+      {
+        "zh-Hans": [
+          "设正方体的棱长为 s。以 A 为原点，使 B、C、D 分别在三条坐标轴上，对角顶点就是 G=(s,s,s)。",
+          "令 P=(x,y,z)，展开各段距离的平方。在 BP²+CP²+DP²−GP² 中，含 s² 和 s 的项相消，剩下 2AP²。",
+          "以 12 为长度单位，得 2(AP/12)²=25·10+25·5+100·2−9·7=512。因此 AP=12·16=192。"
+        ],
+        "ko": [
+          "정육면체의 모서리 길이를 s라 둡니다. A를 원점으로 놓고 B,C,D가 각각 세 좌표축 위에 있게 하면 G=(s,s,s)입니다.",
+          "P=(x,y,z)로 두고 네 거리의 제곱을 펼칩니다. BP²+CP²+DP²에서 GP²를 빼면 s²항과 s의 일차항이 없어져 2AP²가 남습니다.",
+          "길이 12를 단위로 쓰면 2(AP/12)²=25·10+25·5+100·2−9·7=512입니다. 따라서 AP=12·16=192입니다."
+        ],
+        "en": [
+          "Let s be the edge length. Put A at the origin and B,C,D on the three axes. Then the opposite vertex is G=(s,s,s).",
+          "Write P=(x,y,z) and expand the squared distances. In BP²+CP²+DP²−GP² the s² and linear terms in s cancel, leaving 2AP².",
+          "In units of 12 the equation is 2(AP/12)²=25·10+25·5+100·2−9·7=512. Thus AP=12·16=192."
+        ]
+      }),
     "2021|I|7": reviewedEntry(2021,"I",7,63,
       {"zh-Hans":"三角函数与最大公约数",ko:"삼각함수와 최대공약수",en:"Trigonometry and greatest common divisors"},
       {"zh-Hans":["正弦取最大值", "线性丢番图方程", "互质分类计数"],ko:["사인 최댓값", "일차 정수방정식", "서로소 쌍 세기"],en:["sine equality", "linear Diophantine equation", "coprime-pair counting"]},
-      {"zh-Hans":["两正弦和等于2迫使它们都等于1。故mx=π/2+2πu、nx=π/2+2πv，消去x后得到4(nu−mv)=m−n。令g=gcd(m,n)，整数解存在当且仅当4g|(n−m)。写m=gr,n=gs，则r<s、gcd(r,s)=1且r≡s (mod4)。","对g=1,2,3,4,5,6分别数不超过⌊30/g⌋的互质奇数同余对，得到44,11,4,2,1,1；g≥7时不足两个可用奇数。总数44+11+4+2+1+1=63。"],ko:["사인 두 값의 합이2이려면 둘 다1이어야 합니다. 따라서 mx=π/2+2πu, nx=π/2+2πv이고 x를 없애면4(nu−mv)=m−n입니다. g=gcd(m,n)이라 하면 정수해 조건은4g|(n−m)입니다. m=gr,n=gs로 쓰면 r<s, gcd(r,s)=1, r≡s (mod4)입니다.","g=1,2,3,4,5,6에 대해 ⌊30/g⌋ 이하의 홀수 중 서로소이며 mod4가 같은 쌍을 세면 각각44,11,4,2,1,1쌍입니다. g≥7에서는 가능한 홀수가 두 개가 되지 않습니다. 합은63입니다."],en:["A sum of two sines equals 2 only if both are 1. Thus mx=π/2+2πu and nx=π/2+2πv; eliminating x gives 4(nu−mv)=m−n. With g=gcd(m,n), this is solvable exactly when 4g divides n−m. Writing m=gr,n=gs gives r<s, gcd(r,s)=1, and r≡s mod 4.","For g=1,2,3,4,5,6, count coprime odd pairs in the same mod-4 class up to ⌊30/g⌋; the counts are 44,11,4,2,1,1. For g≥7 there are not two eligible odd integers. The total is 63."]}),
+      {
+        "zh-Hans": [
+          "两个正弦值之和为 2，当且仅当它们都为 1。因此 mx=π/2+2πu，nx=π/2+2πv。",
+          "消去 x，得 4(nu−mv)=m−n。nu−mv 的整数值恰为 g=gcd(m,n) 的倍数，所以 n−m 必须是 4g 的倍数。",
+          "令 m=gr、n=gs，r、s 互质，且除以 4 的余数相同。它们不能同为偶数，于是在每个余数类中数出满足条件的奇数对。",
+          "g 从 1 到 6 时，计数依次为 44、11、4、2、1、1。g≥7 时，30/g 太小，找不到数对。总数为 63。"
+        ],
+        "ko": [
+          "사인값 두 개의 합이 2가 되려면 두 값이 모두 1이어야 합니다. 따라서 mx=π/2+2πu, nx=π/2+2πv입니다.",
+          "x를 없애면 4(nu−mv)=m−n입니다. g=gcd(m,n)이면 nu−mv의 가능한 정수값은 g의 배수이므로 n−m은 4g의 배수여야 합니다.",
+          "m=gr, n=gs라 두면 r,s는 서로소이고 4로 나눈 나머지가 같습니다. 둘 다 짝수일 수 없으므로 같은 나머지끼리의 홀수 쌍을 셉니다.",
+          "g=1부터 6까지 표의 개수는 44,11,4,2,1,1입니다. g≥7이면 30/g 이하에 조건을 만족하는 쌍이 없어 합은 63입니다."
+        ],
+        "en": [
+          "Two sine values sum to 2 only when both are 1. Thus mx=π/2+2πu and nx=π/2+2πv.",
+          "Eliminate x to get 4(nu−mv)=m−n. The possible values of nu−mv are exactly multiples of g=gcd(m,n). Thus n−m must be a multiple of 4g.",
+          "Write m=gr and n=gs. The numbers r,s are coprime and have the same remainder modulo 4. They cannot both be even, so count pairs of odd numbers in each residue class.",
+          "For g from 1 to 6 the counts are 44,11,4,2,1,1. For g≥7 the upper bound 30/g is too small for a pair. The total is 63."
+        ]
+      }),
     "2021|I|8": reviewedEntry(2021,"I",8,57,
       {"zh-Hans":"绝对值函数与方程解数",ko:"절댓값 함수와 실근 개수",en:"Absolute-value functions and root counts"},
       {"zh-Hans":["偶函数图像", "水平截线计数", "端点分类"],ko:["짝함수 그래프", "수평선과의 교점", "경계값 분류"],en:["even-function graph", "horizontal-level intersections", "boundary cases"]},
-      {"zh-Hans":["令f(x)=|20|x|−x²|。原式等价于f(x)=c−21或c+21。对x≥0，f从0升至100，再降到0，之后递增；每个0<k<100的高度有3个正原像，因偶性共有6个实根。","要有12个不同根，两种不同高度都须各有6个原像，即0<c−21<c+21<100。故22≤c≤78，共57个整数。"],ko:["f(x)=|20|x|−x²|라 두면 원식은 f(x)=c−21 또는 c+21입니다. x≥0에서 f는0에서100까지 증가하고 다시0으로 내려온 뒤 계속 증가합니다. 0<k<100인 높이는 양의 해3개, 짝대칭까지 실근6개를 갖습니다.","서로 다른 두 높이에서 총12개 근을 얻으려면 둘 다 0과100 사이여야 합니다. 즉 0<c−21<c+21<100이므로22≤c≤78이고 가능한 정수는57개입니다."],en:["Let f(x)=|20|x|−x²|. The equation is f(x)=c−21 or f(x)=c+21. For x≥0, f rises from 0 to 100, falls back to 0, then increases without bound. Each height 0<k<100 has three positive preimages, hence six real roots by evenness.","The two distinct levels must each produce six roots to total 12, so 0<c−21<c+21<100. This gives 22≤c≤78, or 57 integers."]}),
+      {
+        "zh-Hans": [
+          "令 f(x)=|20|x|−x²|。原式相当于找 f(x)=c−21 或 f(x)=c+21 的交点。f 是偶函数，先观察 x≥0 的部分。",
+          "x 从 0 到 10 时，f 从 0 增到 100。从 10 到 20，f 降回 0。x 超过 20 后，又继续增大。",
+          "高度 k 若满足 0<k<100，在正半轴上的三段各交一次。利用对称得到六个根。端点及区间外的交点都少于六个。",
+          "要有十二个根，两个不同高度必须各有六个交点。因此 0<c−21<c+21<100，整数 c 从 22 到 78，共 57 个。"
+        ],
+        "ko": [
+          "f(x)=|20|x|−x²|라 두면 원래 식은 f(x)=c−21 또는 f(x)=c+21입니다. f는 짝함수이므로 x≥0인 부분부터 봅니다.",
+          "x가 0에서 10까지 갈 때 f는 0에서 100까지 증가합니다. 10에서 20까지는 0으로 감소하고, 20 이후에는 계속 증가합니다.",
+          "높이 k가 0<k<100이면 양의 교점이 셋이고, 대칭인 음의 교점까지 여섯 개입니다. k=0,100이나 그 범위 밖에서는 교점이 여섯 개보다 적습니다.",
+          "두 높이는 서로 다릅니다. 각각 교점이 여섯 개이려면 0<c−21<c+21<100입니다. 정수 c는 22부터 78까지 57개입니다."
+        ],
+        "en": [
+          "Let f(x)=|20|x|−x²|. The equation asks for the intersections with heights c−21 and c+21. Since f is even, start at x≥0.",
+          "From x=0 to 10 the graph rises from 0 to 100. From 10 to 20 it drops back to zero, then increases again beyond 20.",
+          "A height k with 0<k<100 crosses each positive branch once. Reflecting gives six roots. At the endpoints or outside the interval, there are fewer than six.",
+          "To have twelve roots, both distinct heights need six intersections. Therefore 0<c−21<c+21<100. The integers c run from 22 to 78, a total of 57."
+        ]
+      }),
     "2021|I|9": reviewedEntry(2021,"I",9,567,
       {"zh-Hans":"等腰梯形与点到直线距离",ko:"이등변사다리꼴과 점과 직선 사이 거리",en:"Isosceles trapezoids and point-line distances"},
       {"zh-Hans":["坐标建模", "点线距离", "梯形面积"],ko:["좌표 모델링", "점과 직선 사이 거리", "사다리꼴 넓이"],en:["coordinate model", "point-line distance", "trapezoid area"]},
-      {"zh-Hans":["令CD与AB平行，梯形高18。设D=(0,0), C=(c,0), A=(a,18), B=(c−a,18)，并令u=AB=c−2a>0。点A到BC和BD的距离分别为15、10，距离公式给18u/√(324+a²)=15、18u/√(324+(u+a)²)=10。","两式平方相减得a=2u/5，再代入得u²=2025/8，故AB=45√2/4、CD=9u/5=81√2/4。面积K=18(AB+CD)/2=567√2/2，所以√2K=567。"],ko:["CD와 AB를 평행하게 두고 높이는18입니다. D=(0,0), C=(c,0), A=(a,18), B=(c−a,18), u=AB=c−2a>0로 놓습니다. A에서 BC, BD까지 거리는 각각15,10이므로 점과 직선 사이 거리 공식은 18u/√(324+a²)=15, 18u/√(324+(u+a)²)=10입니다.","제곱한 두 식을 빼면 a=2u/5이고, 대입하면 u²=2025/8입니다. 따라서 AB=45√2/4, CD=9u/5=81√2/4입니다. K=18(AB+CD)/2=567√2/2이므로 √2K=567입니다."],en:["The trapezoid height is 18. Set D=(0,0), C=(c,0), A=(a,18), B=(c−a,18), and u=AB=c−2a>0. The distances from A to BC and BD are 15 and 10, giving 18u/√(324+a²)=15 and 18u/√(324+(u+a)²)=10.","Squaring and subtracting yields a=2u/5; substitution gives u²=2025/8. Hence AB=45√2/4 and CD=9u/5=81√2/4. The area is K=18(AB+CD)/2=567√2/2, so √2K=567."]}),
+      {
+        "zh-Hans": [
+          "把 CD 放在 x 轴上，高为 18。取 D=(0,0)、A=(a,18)、B=(a+u,18)、C=(u+2a,0)，上底 AB=u。",
+          "用 A 到直线的距离公式，对 BC 有 18u/√(324+a²)=15，对 BD 有 18u/√(324+(u+a)²)=10。",
+          "把两个分母的式子分别平方，再相减，得 u²+2ua=(9/5)u²。所以 a=2u/5，代回第一个方程得 u²=2025/8。",
+          "两底为 u 和 u+2a=9u/5，高为 18。面积 K=567√2/2，因此 √2K=567。"
+        ],
+        "ko": [
+          "CD를 x축에 놓으면 높이는 18입니다. D=(0,0), A=(a,18), B=(a+u,18), C=(u+2a,0)이라 두면 윗변 AB는 u입니다.",
+          "점 A에서 BC와 BD까지의 거리를 직선 거리 공식으로 쓰면 18u/√(324+a²)=15, 18u/√(324+(u+a)²)=10입니다.",
+          "두 식에서 분모를 제곱해 빼면 u²+2ua=(9/5)u²입니다. 따라서 a=2u/5이고 첫 식에 넣으면 u²=2025/8입니다.",
+          "밑변은 u, u+2a=9u/5입니다. 높이 18을 사용하면 넓이 K=567√2/2이므로 √2K=567입니다."
+        ],
+        "en": [
+          "Put CD on the x-axis, with height 18. Write D=(0,0), A=(a,18), B=(a+u,18) and C=(u+2a,0), so AB=u.",
+          "Use the point-to-line distances from A: 18u/√(324+a²)=15 for BC and 18u/√(324+(u+a)²)=10 for BD.",
+          "Square the two denominator expressions and subtract. Then u²+2ua=(9/5)u², giving a=2u/5. Substitute into the first equation to get u²=2025/8.",
+          "The bases are u and u+2a=9u/5. With height 18 the area is K=567√2/2, so √2K=567."
+        ]
+      }),
     "2021|I|10": reviewedEntry(2021,"I",10,59,
       {"zh-Hans":"递推与不变量",ko:"점화와 불변량",en:"Recurrences and invariants"},
       {"zh-Hans":["最简分数差", "线性不变量", "约分时刻"],ko:["기약분수의 분자·분모 차", "선형 불변량", "약분 시점"],en:["difference in lowest terms", "linear invariant", "cancellation events"]},
-      {"zh-Hans":["把每项最简写成m/n，令d=n−m。目标形式t/(t+1)正好对应d=1。更新先变为(m+18,n+19)再约分。量I=19m−18n在平移时不变，约去公因数g后变为I/g；并且g=gcd(d+1,I)，新差为(d+1)/g。","初始I=2002=2·7·11·13，d=1。第一次约去2后得到I=1001；之后d递增，遇到因子7、11、13时分别在j=8,18,30约分并让d回到1。I变成1后不再约分。有效j为1,2,8,18,30，和59。"],ko:["각 항을 기약분수 m/n으로 쓰고 d=n−m이라 둡니다. t/(t+1) 꼴은 d=1과 같습니다. 갱신 전 m,n에 각각18,19를 더하고 약분합니다. I=19m−18n은 더하는 단계에서 불변이고 약분인수 g로 나누어집니다. g=gcd(d+1,I)이며 새 차이는(d+1)/g입니다.","처음 I=2002=2·7·11·13, d=1입니다. 첫 약분에서2를 없애 I=1001이 되고, 이후 d가 증가하다가 I의 인수7,11,13과 만나 j=8,18,30에서 약분되어 d가 다시1이 됩니다. I=1이 된 뒤에는 더는 약분되지 않습니다. 유효한 j는1,2,8,18,30이고 합은59입니다."],en:["Write each reduced term as m/n and set d=n−m. The target form t/(t+1) is equivalent to d=1. Each update adds 18 and 19, then reduces. The invariant I=19m−18n survives the shift and is divided by the cancellation factor g; moreover g=gcd(d+1,I), and the new difference is (d+1)/g.","Initially I=2002=2·7·11·13 and d=1. The first cancellation removes 2, leaving I=1001. Then d increases until it meets factors 7,11,13, causing reductions at j=8,18,30 and restoring d=1. Once I=1, no more reductions occur. The valid indices are 1,2,8,18,30, summing to 59."]}),
+      {
+        "zh-Hans": [
+          "对最简分数 m/n 设 d=n−m。所求的是 d=1 的项。分子加 18、分母加 19 后，约分前的差是 d+1。",
+          "平移不改变 I=19m−18n。公因数为 g=gcd(d+1,I)，约分后 d、I 分别变为 (d+1)/g、I/g。",
+          "初始 d=1、I=2002。每当 d+1 达到 I 剩余的最小质因数，约分后 d 回到 1。表中相应项号为 2、8、18、30。",
+          "第 30 项以后 I=1，不再约分，d 只会增加。第 1 项也有 d=1，所以项号总和为 1+2+8+18+30=59。"
+        ],
+        "ko": [
+          "기약분수 m/n에서 d=n−m으로 둡니다. 목표는 d=1인 항입니다. 한 번 갱신하면 약분 전의 차는 d+1입니다.",
+          "I=19m−18n은 18과 19를 더할 때 그대로입니다. 약분하는 수 g는 gcd(d+1,I)이므로, 약분 뒤에는 d와 I가 각각 (d+1)/g, I/g가 됩니다.",
+          "처음 d=1, I=2002입니다. I의 남은 가장 작은 소인수에 d+1이 닿을 때마다 d가 1로 돌아옵니다. 표에서 약분하는 항 번호는 2,8,18,30입니다.",
+          "30번째 이후에는 I=1이라 더 약분되지 않고 d만 커집니다. 첫 항도 d=1이므로 번호의 합은 1+2+8+18+30=59입니다."
+        ],
+        "en": [
+          "For a reduced term m/n put d=n−m. We want d=1. After adding 18 and 19, the difference before reduction is d+1.",
+          "The shift leaves I=19m−18n unchanged. The common factor is g=gcd(d+1,I), so after reducing, the new values are (d+1)/g and I/g.",
+          "Initially d=1 and I=2002. When d+1 reaches the smallest remaining prime factor of I, reduction sends d back to 1. The table places these terms at 2,8,18,30.",
+          "After term 30, I=1 and d only grows. Term 1 also has d=1, so the required sum is 1+2+8+18+30=59."
+        ]
+      }),
     "2021|I|11": reviewedEntry(2021,"I",11,301,
       {"zh-Hans":"圆内接四边形与投影",ko:"원주사각형과 정사영",en:"Cyclic quadrilaterals and projections"},
       {"zh-Hans":["对角线夹角", "托勒密定理", "婆罗摩笈多公式"],ko:["대각선 사이 각", "톨레미 정리", "브라마굽타 공식"],en:["angle between diagonals", "Ptolemy’s theorem", "Brahmagupta’s formula"]},
-      {"zh-Hans":["设两条对角线夹锐角θ。关于角平分线反射，再以交点为中心缩放cosθ，恰把各顶点送到对应垂足，因此垂足四边形周长为原周长22乘cosθ。","托勒密给AC·BD=4·6+5·7=59；婆罗摩笈多给原四边形面积2√210。又面积=(1/2)AC·BD·sinθ，所以sinθ=4√210/59，进而cosθ=11/59。新周长242/59，分子分母和为301。"],ko:["두 대각선의 예각을 θ라 둡니다. 그 각의 이등분선에 대칭이동한 뒤 교점을 중심으로 cosθ배 확대·축소하면 각 꼭짓점이 대응하는 수선의 발로 갑니다. 따라서 발로 만든 사각형의 둘레는 원래 둘레22에 cosθ를 곱한 값입니다.","톨레미 정리로 AC·BD=4·6+5·7=59입니다. 브라마굽타 공식으로 원래 넓이는2√210입니다. 넓이=(1/2)AC·BD·sinθ이므로 sinθ=4√210/59, cosθ=11/59입니다. 새 둘레는242/59이고 분자·분모 합은301입니다."],en:["Let θ be the acute angle between the diagonals. Reflect across its angle bisector, then scale about their intersection by cosθ; this sends each vertex to its corresponding perpendicular foot. Thus the foot-quadrilateral perimeter is the original perimeter 22 times cosθ.","Ptolemy gives AC·BD=4·6+5·7=59. Brahmagupta gives the original area 2√210. Since area=(1/2)AC·BD·sinθ, sinθ=4√210/59 and cosθ=11/59. The new perimeter is 242/59, so m+n=301."]}),
+      {
+        "zh-Hans": [
+          "设 θ 为两条对角线所成的锐角。沿角平分线反射，再以对角线交点为中心缩放 cos θ 倍，各顶点就变为它在另一条对角线上的垂足。",
+          "因此垂足四边形的周长是 (4+5+6+7)cos θ。由托勒密定理，两条对角线长度的积为 4·6+5·7=59。",
+          "婆罗摩笈多公式给出面积 2√210。再用两条对角线求面积，得 sin θ=4√210/59，所以 cos θ=11/59。",
+          "新的周长为 22·11/59=242/59。分子与分母之和为 301。"
+        ],
+        "ko": [
+          "두 대각선이 이루는 작은 각을 θ라 둡니다. 그 각의 이등분선에 대해 대칭이동한 뒤 대각선의 교점을 중심으로 cos θ배 하면 각 꼭짓점이 수선의 발로 옮겨집니다.",
+          "따라서 수선의 발을 이은 사각형의 둘레는 (4+5+6+7)cos θ입니다. 프톨레마이오스 정리로 두 대각선 길이의 곱은 4·6+5·7=59입니다.",
+          "브라마굽타 공식으로 원래 넓이는 2√210입니다. 넓이의 대각선 공식으로 sin θ=4√210/59, cos θ=11/59입니다.",
+          "새 둘레는 22·11/59=242/59입니다. 분자와 분모의 합은 301입니다."
+        ],
+        "en": [
+          "Let θ be the acute angle between the diagonals. Reflect across its bisector and scale about the intersection by cos θ. Each vertex moves to its perpendicular foot on the other diagonal.",
+          "Thus the foot quadrilateral has perimeter (4+5+6+7)cos θ. Ptolemy’s theorem gives the product of the diagonal lengths as 4·6+5·7=59.",
+          "Brahmagupta’s formula gives the area as 2√210. The diagonal area formula then gives sin θ=4√210/59, so cos θ=11/59.",
+          "The new perimeter is 22·11/59=242/59. The numerator plus the denominator is 301."
+        ]
+      }),
     "2021|I|12": reviewedEntry(2021,"I",12,19,
       {"zh-Hans":"随机游走与期望",ko:"무작위 이동과 기댓값",en:"Random walks and expectation"},
       {"zh-Hans":["圆周间隔状态", "状态递推式", "期望计算"],ko:["원 위 간격 상태", "상태별 점화식", "기댓값 계산"],en:["cyclic gap states", "state recurrences", "expected value"]},
-      {"zh-Hans":["用三只青蛙之间的弧间隔作状态，初态为{4,4,4}，总和12且始终为偶数。未停止时只会有{4,4,4}、{2,4,6}、{2,2,8}三类。令对应期望为E₁,E₂,E₃，枚举8种跳向得E₁=1+E₁/4+3E₂/4，E₂=1+E₂/2+E₁/8+E₃/8，E₃=1+E₃/4+E₂/4。","解方程得E₂=4、E₃=8/3、E₁=16/3。起始期望为16/3，所以m+n=19。"],ko:["세 개구리 사이의 호 간격을 상태로 보면 시작은{4,4,4}이고 합은12이며 항상 짝수입니다. 멈추기 전 상태는{4,4,4}, {2,4,6}, {2,2,8}뿐입니다. 각 상태에서 8가지 점프 방향을 세어 기대시간을 E₁,E₂,E₃라 하면 E₁=1+E₁/4+3E₂/4, E₂=1+E₂/2+E₁/8+E₃/8, E₃=1+E₃/4+E₂/4입니다.","연립방정식을 풀면 E₂=4, E₃=8/3, E₁=16/3입니다. 시작 상태에서의 기대시간은16/3이므로 m+n=19입니다."],en:["Track the three arc gaps between frogs. The initial state is {4,4,4}; gaps always sum to 12 and remain even. Before stopping, only {4,4,4}, {2,4,6}, and {2,2,8} occur. Enumerating the eight jump-direction triples gives E₁=1+E₁/4+3E₂/4, E₂=1+E₂/2+E₁/8+E₃/8, and E₃=1+E₃/4+E₂/4.","Solving yields E₂=4, E₃=8/3, and E₁=16/3. The initial expected time is 16/3, so m+n=19."]}),
+      {
+        "zh-Hans": [
+          "记录三只青蛙沿圆周的三个间隔。间隔始终为偶数，总和为 12。相遇前，按大小列出的间隔只可能是 (4,4,4)、(2,4,6)、(2,2,8)。",
+          "每只青蛙有两个跳跃方向，所以有八种等可能的方向组合。表中列出到达各状态和发生相遇的次数。",
+          "设 E₁、E₂、E₃ 为三个状态下还要等待的期望时间。用下一状态的期望时间按概率求平均，再加已用的 1 分钟。相遇后余下时间为 0。",
+          "解板书中的联立方程，得 E₁=16/3、E₂=4、E₃=8/3。初始间隔为 (4,4,4)，所以分子与分母之和为 19。"
+        ],
+        "ko": [
+          "원 위에서 세 개구리 사이의 간격을 봅니다. 간격의 합은 12, 각 간격은 짝수입니다. 만나기 전에는 (4,4,4), (2,4,6), (2,2,8) 세 종류입니다.",
+          "한 번에 각 개구리가 양쪽 중 하나를 고르므로 방향 조합은 8가지입니다. 표에서 세 상태로 이동하는 경우와 만나서 끝나는 경우를 셉니다.",
+          "세 상태의 남은 시간 기댓값을 E₁,E₂,E₃라 합니다. 한 번 뛴 시간 1에, 다음 상태의 기댓값을 확률만큼 곱해 더합니다. 만나면 이후 시간은 0입니다.",
+          "판서의 연립식에서 E₁=16/3, E₂=4, E₃=8/3입니다. 처음 간격은 (4,4,4)이므로 분자와 분모의 합은 19입니다."
+        ],
+        "en": [
+          "Track the three cyclic gaps. They remain even and sum to 12. Before a collision the possible unordered gaps are (4,4,4), (2,4,6) and (2,2,8).",
+          "Each frog has two possible jump directions, giving eight equally likely triples. The table counts the jumps to each state and the jumps that cause a collision.",
+          "Let E₁,E₂,E₃ be the remaining expected times. Add one minute to the average expected time of the next state. A collision leaves zero remaining time.",
+          "Solving the displayed equations gives E₁=16/3, E₂=4 and E₃=8/3. The starting gaps are (4,4,4), so the required sum is 19."
+        ]
+      }),
     "2021|I|13": reviewedEntry(2021,"I",13,672,
       {"zh-Hans":"根轴与圆幂",ko:"근축과 원의 멱",en:"Radical axes and powers of a point"},
       {"zh-Hans":["到根轴的距离", "外切中的点幂", "弦心距"],ko:["근축까지 거리", "외접 원의 멱", "현의 중심거리"],en:["distance to radical axis", "power under tangency", "chord-center distance"]},
-      {"zh-Hans":["第三圆圆心O、半径r。由外切，O对半径961和625的两圆的幂分别为(r+961)²−961²与(r+625)²−625²，差为2r(961−625)=672r。两圆根轴AB上幂差为0，幂差沿垂直根轴方向变化率为两圆心距的2倍。","PQ对应120°小弧，圆心O到弦AB的距离为r cos60°=r/2。因此幂差也等于2·O₁O₂·(r/2)=O₁O₂r。与672r相等，得两圆心距672。"],ko:["세 번째 원의 중심을 O, 반지름을 r이라 합니다. 외접하므로 O에서 반지름961,625인 원에 대한 멱은 각각(r+961)²−961², (r+625)²−625²이고 차는2r(961−625)=672r입니다. 두 원의 근축 AB에서는 멱의 차가0이며, 근축에 수직한 방향에서 변화율은 두 중심 거리의 두 배입니다.","PQ의 작은 호가120°이므로 O에서 현 AB까지 거리는 r cos60°=r/2입니다. 따라서 멱 차는2·O₁O₂·(r/2)=O₁O₂r이기도 합니다. 672r과 같게 두어 중심 거리는672입니다."],en:["Let the third circle have center O and radius r. External tangency makes O’s powers with respect to the radius-961 and radius-625 circles equal to (r+961)²−961² and (r+625)²−625². Their difference is 2r(961−625)=672r. Along the radical axis AB the power difference is zero, and it changes by twice the center separation per unit perpendicular distance.","The 120° minor arc means O is r cos60°=r/2 from chord AB. Thus the power difference is also 2·O₁O₂·(r/2)=O₁O₂r. Equating gives O₁O₂=672."]}),
+      {
+        "zh-Hans": [
+          "设第三个圆的圆心为 O、半径为 r。由外切可知，O 到其余两个圆心的距离分别为 961+r 和 625+r。",
+          "点对圆的幂等于到圆心距离的平方减去半径的平方。O 对两个圆的幂之差为 2r(961−625)=672r。",
+          "在公共弦 AB 上，两圆的幂相等。设两圆心相距 d，某点到 AB 的垂直距离为 h，其两圆幂差的绝对值为 2dh。",
+          "弦 PQ 所对的圆心角为 120°，所以 O 到弦的距离为 r cos60°=r/2。因此幂差也等于 dr=672r，得到 d=672。"
+        ],
+        "ko": [
+          "작은 원의 중심을 O, 반지름을 r이라 둡니다. 두 큰 원에 외접하므로 O에서 큰 원 중심까지의 거리는 각각 961+r, 625+r입니다.",
+          "원에 대한 점의 멱은 중심까지 거리의 제곱에서 반지름의 제곱을 뺀 값입니다. O에서 두 큰 원에 대한 멱의 차는 2r(961−625)=672r입니다.",
+          "두 원에 대한 멱은 공통현 AB 위에서 같습니다. 중심 간 거리를 d라 하면, AB에서 수직으로 h만큼 떨어진 점에서 멱의 차의 크기는 2dh입니다.",
+          "PQ의 중심각이 120°이므로 작은 원 중심에서 현까지 거리는 r cos60°=r/2입니다. 따라서 멱의 차는 dr=672r이고 d=672입니다."
+        ],
+        "en": [
+          "Let O and r be the third circle’s center and radius. External tangency makes its distances to the two other centers 961+r and 625+r.",
+          "Power is the squared distance from the center minus the squared radius. The two powers at O differ by 2r(961−625)=672r.",
+          "The powers agree on common chord AB. If the center separation is d, the magnitude of their difference at perpendicular distance h from AB is 2dh.",
+          "The central angle for PQ is 120°, so the chord is r cos60°=r/2 from O. Thus the same power difference is dr=672r, giving d=672."
+        ]
+      }),
     "2021|I|14": reviewedEntry(2021,"I",14,125,
       {"zh-Hans":"因数和与乘法阶",ko:"약수의 합과 곱셈 위수",en:"Divisor sums and multiplicative orders"},
       {"zh-Hans":["σ函数乘法性", "费马小定理", "模素数阶"],ko:["약수합 함수의 곱셈성", "페르마 소정리", "법 소수의 위수"],en:["multiplicativity of σ", "Fermat’s little theorem", "orders modulo primes"]},
-      {"zh-Hans":["2021=43·47。对a的素因数分解使用σ的乘法性，条件等价于每个素数p及每个N为n倍数时，p+p²+…+pᴺ≡0 (mod q)，其中q=43或47。取p≡1 (mod q)的素数可迫使q|n；对任意非零模q剩余再用质因数分解和等比和，得xⁿ≡1对所有x≠0成立，故q−1|n。","因此对q=43、47都需q(q−1)|n，最小n=lcm(43·42,47·46)=2·3·7·23·43·47。其不同素因数之和为2+3+7+23+43+47=125。"],ko:["2021=43·47입니다. σ의 곱셈성을 소인수분해에 적용하면 q=43,47 각각에 대해 모든 소수 p와 N이 n의 배수일 때 p+p²+…+pᴺ≡0 (mod q)여야 합니다. p≡1 (mod q)인 소수를 택하면 q|n이 필요합니다. 나머지 0이 아닌 모든 잉여는 소수 곱으로 만들 수 있고, 등비합을 적용하면 모든 x≠0에 대해 xⁿ≡1이므로 페르마 소정리와 다항식 근 개수로 q−1|n도 필요합니다.","따라서 43·42와47·46이 모두 n을 나누어야 합니다. 최소 n은 lcm(43·42,47·46)=2·3·7·23·43·47이고 서로 다른 소인수의 합은125입니다."],en:["Factor 2021=43·47. By multiplicativity of σ, for each q=43,47 the condition is equivalent to p+p²+…+pᴺ≡0 mod q for every prime p and every N divisible by n. Choosing a prime p≡1 mod q forces q|n. Factoring representatives of all nonzero residues into primes and using the geometric sum then gives xⁿ≡1 for every nonzero x; Fermat’s theorem and the root bound force q−1|n.","Thus both 43·42 and 47·46 divide n. The least such n is lcm(43·42,47·46)=2·3·7·23·43·47. The distinct prime factors sum to 125."]}),
+      {
+        "zh-Hans": [
+          "分解 2021=43·47。由于约数和函数对互质的因子可相乘，只须对每个模数 q、每个质数 p 和每个正整数 e 检查 1+p+⋯+pᵉⁿ≡1。",
+          "要找必要条件，取 e=1。质数 173 除以 43 余 1，质数 283 除以 47 余 1。代入后分别得到 43|n 和 47|n。",
+          "若 p 模 q 不为 0 或 1，等比数列求和给出 pⁿ≡1。3 模 43 的阶为 42，5 模 47 的阶为 46，所以 42|n、46|n。",
+          "反过来，若 q 与 q−1 都整除 n，当 p≡0 时只剩常数项；当 p≡1 时其余 en 项之和为 0；其他余数可用费马小定理。",
+          "因此最小的 n 为 lcm(43·42,47·46)=2·3·7·23·43·47，质因数之和为 125。"
+        ],
+        "ko": [
+          "2021=43·47입니다. σ는 서로소인 수의 곱에서 곱셈적으로 계산되므로, 각 q에서 모든 소수 p와 양의 정수 e에 대해 1+p+⋯+pᵉⁿ≡1이면 충분합니다.",
+          "필요조건을 얻으려면 e=1만 봐도 됩니다. 173≡1 (mod 43), 283≡1 (mod 47)이고 두 수는 소수입니다. 각각 넣으면 43|n, 47|n을 얻습니다.",
+          "p가 q의 배수도 아니고 1과도 합동이 아니면 등비합에서 pⁿ≡1입니다. 43으로 나눌 때 3의 위수가 42, 47로 나눌 때 5의 위수가 46이므로 42|n, 46|n입니다.",
+          "반대로 q와 q−1이 모두 n을 나누면 모든 소수의 등비합이 1입니다. p≡0인 경우는 상수항만 남고, p≡1이면 en≡0입니다. 그 외는 페르마의 소정리를 씁니다.",
+          "따라서 n=lcm(43·42,47·46)=2·3·7·23·43·47입니다. 소인수의 합은 125입니다."
+        ],
+        "en": [
+          "Factor 2021=43·47. Since σ is multiplicative on coprime inputs, check 1+p+⋯+pᵉⁿ≡1 for each modulus q, each prime p and each positive e.",
+          "For necessity take e=1. The prime 173 is 1 modulo 43 and the prime 283 is 1 modulo 47. Their sums force 43|n and 47|n.",
+          "For p≠0,1 modulo q the geometric sum forces pⁿ≡1. The order of 3 modulo 43 is 42, and the order of 5 modulo 47 is 46. Thus 42|n and 46|n.",
+          "Conversely suppose q and q−1 divide n. If p≡0, only the constant term remains. If p≡1, the other en terms sum to zero. For the other residues use Fermat’s little theorem.",
+          "The least n is lcm(43·42,47·46)=2·3·7·23·43·47. Its prime factors sum to 125."
+        ]
+      }),
     "2021|I|15": reviewedEntry(2021,"I",15,285,
       {"zh-Hans":"抛物线与实根",ko:"포물선과 실근",en:"Parabolas and real intersections"},
       {"zh-Hans":["共圆二次曲线", "半径上界", "符号交替与根数"],ko:["교점을 지나는 원", "반지름 상한", "부호 변화와 실근"],en:["circle through intersections", "radius bound", "sign changes and real roots"]},
-      {"zh-Hans":["把两抛物线写成x²−y−k=0与2(y−20)²−x−k=0。第一式加第二式的一半，得到经过所有交点的圆x²+y²−x/2−41y+400−3k/2=0，其半径平方为325/16+3k/2。半径≤21等价于整数k≤280。","代入y=x²−k，令c=k+20，交点对应f(x)=2(x²−c)²−x−k的实根。k≥6时在−k,−√c,0,√c及正无穷处符号交替，故有四个不同根；k=5时可因式分解验证四根−5及g(x)=2(x+5)(x−5)²−1在(−5,0),(0,5),(5,6)各一根。k≤4时f在x≤0无根，而四根若全实其和为0，矛盾。故S={5,…,280}，端点和285。"],ko:["두 포물선을 x²−y−k=0, 2(y−20)²−x−k=0으로 씁니다. 첫 식에 두 번째 식의 절반을 더하면 모든 교점을 지나는 원 x²+y²−x/2−41y+400−3k/2=0을 얻습니다. 반지름 제곱은325/16+3k/2이고, 반지름이21 이하인 정수 조건은 k≤280입니다.","y=x²−k를 대입하고 c=k+20이라 두면 교점은 f(x)=2(x²−c)²−x−k의 실근입니다. k≥6이면 −k,−√c,0,√c, 충분히 큰 양수에서 부호가 번갈아 네 실근이 존재합니다. k=5는 f=(x+5)[2(x+5)(x−5)²−1]로 인수분해되고 세 구간(−5,0),(0,5),(5,6)에 각각 근이 있어 총 네 근입니다. k≤4면 f는 x≤0에서 양수가 되므로 음의 근이 없지만 네 실근의 합은0이어야 하여 모순입니다. 따라서 S={5,…,280}, 합은285입니다."],en:["Write the parabolas as x²−y−k=0 and 2(y−20)²−x−k=0. Adding half the second equation to the first yields a circle through every intersection: x²+y²−x/2−41y+400−3k/2=0. Its squared radius is 325/16+3k/2, so radius at most 21 requires integer k≤280.","Substitute y=x²−k and set c=k+20; intersections are real roots of f(x)=2(x²−c)²−x−k. For k≥6, signs at −k, −√c, 0, √c, and sufficiently large positive x alternate, giving four distinct roots. For k=5, factor f=(x+5)[2(x+5)(x−5)²−1]; the cubic factor has roots in (−5,0),(0,5),(5,6), plus x=−5. For k≤4, f has no nonpositive root, while four real roots would sum to zero, impossible. Hence S={5,…,280}, and its endpoint sum is 285."]}),
+      {
+        "zh-Hans": [
+          "把第二个方程的一半加到第一个方程上，得到经过所有交点的圆。配方可知半径的平方为 325/16+3k/2。",
+          "由半径上限得整数 k≤280。代入 y=x²−k，交点的横坐标是 f(x)=2(x²−k−20)²−x−k 的根。",
+          "k≥6 时，f 在 −k、−√(k+20)、0、√(k+20)、足够大的正数处的符号依次为 +、−、+、−、+。所以有四个不同的实根。",
+          "k=5 时，f=(x+5)[2(x+5)(x−5)²−1]。方括号内的式子在相邻的测试点 −5、0、5、6 之间换号，有三个根，再加 x=−5。",
+          "k≤4 时令 x=−u。若 u≥k，则 f>0；若 u<k，则 k+20−u²>8，所以也有 f>0。四个根的和为 0，故不能全为正数。两个端点相加得 285。"
+        ],
+        "ko": [
+          "첫 방정식에 둘째 식의 절반을 더하면 두 포물선의 모든 교점을 지나는 원의 식을 얻습니다. 완전제곱식으로 바꾸면 반지름의 제곱은 325/16+3k/2입니다.",
+          "반지름이 21 이하인 정수 k는 k≤280입니다. y=x²−k를 대입하면 교점의 x좌표는 f(x)=2(x²−k−20)²−x−k의 근입니다.",
+          "k≥6일 때 −k, −√(k+20), 0, √(k+20), 충분히 큰 양수에서 f의 부호는 차례로 +,−,+,−,+입니다. 따라서 서로 다른 실근이 네 개입니다.",
+          "k=5일 때 f=(x+5)[2(x+5)(x−5)²−1]입니다. 괄호 안 식은 −5,0,5,6에서 부호가 바뀌어, x=−5와 함께 서로 다른 근이 네 개입니다.",
+          "k≤4에서 x=−u라 둡니다. u≥k이면 f>0이고 u<k이면 k+20−u²>8이므로 역시 f>0입니다. 근의 합이 0이라 네 근이 모두 양수일 수 없습니다. 5+280=285입니다."
+        ],
+        "en": [
+          "Add half the second equation to the first. Every intersection lies on the resulting circle. Completing the squares gives radius squared 325/16+3k/2.",
+          "The radius bound gives integer k≤280. Substitute y=x²−k: the x-coordinates are the roots of f(x)=2(x²−k−20)²−x−k.",
+          "For k≥6, the signs at −k, −√(k+20), 0, √(k+20), and a sufficiently large positive x are +,−,+,−,+. Thus there are four distinct real roots.",
+          "At k=5, f=(x+5)[2(x+5)(x−5)²−1]. The bracket changes sign at successive test values −5,0,5,6, giving three roots as well as x=−5.",
+          "For k≤4, set x=−u. If u≥k then f>0. If u<k then k+20−u²>8, so again f>0. The four roots cannot all be positive since their sum is zero. The endpoint sum is 285."
+        ]
+      }),
     "2022|I|1": Object.freeze({
       year: 2022, form: "I", question: 1, answer: "116",
       domainByLocale: Object.freeze({ "zh-Hans": "多项式", ko: "다항식", en: "Polynomials" }),
