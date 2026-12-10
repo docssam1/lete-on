@@ -749,7 +749,8 @@ for(const [program,year,form,number,firstMark,lastMark] of [
  ['amc12',2025,'B',3,'imaginary-pairs-multiply-in-twos','imaginary-pairs-difference-of-squares'],
  ['amc10',2024,'A',1,'paired-cubes-express-four-factors','paired-cubes-cancel-common-cube'],
  ['amc10',2024,'B',1,'line-count-blocks-and-one-person','line-count-add-one-once'],
- ['amc12',2024,'A',1,'paired-cubes-express-four-factors','paired-cubes-cancel-common-cube']
+ ['amc12',2024,'A',1,'paired-cubes-express-four-factors','paired-cubes-cancel-common-cube'],
+ ['amc12',2024,'B',8,'log-split-reciprocal','log-join-bases']
 ]){
 test(year+' AMC '+program.slice(3)+' '+form+' has a checked diagram for every worked step and shares it across both reviews',async()=>{
  const paper={program,year,form};
@@ -780,6 +781,10 @@ test(year+' AMC '+program.slice(3)+' '+form+' has a checked diagram for every wo
     await study.locator('[data-locale="'+locale+'"]').click();
     assert.equal(await paperArt.locator(start).count(),1);
     assert.equal(await studyArt.locator(start).count(),1);
+    assert.equal(await studyArt.evaluate(svg=>{
+     const drawing=svg.getBoundingClientRect(), pane=svg.closest('.sb-problem').getBoundingClientRect();
+     return drawing.top>=pane.top-1 && drawing.bottom<=pane.bottom+1;
+    }),true,locale+' drawing fits the landscape pane');
    }
    const steps=pack.items.find(item=>item.number===number).versions.ko.steps.length;
    for(let step=1;step<steps;step++){

@@ -337,7 +337,7 @@
             "With six fixed entries and only three added entries, the median lies between 2.2 and 6.2. Its possible integer values are 3, 4, 5 and 6. Since 1 and 7 are in the list, range 7 forces x, y and z to lie in [0, 8].",
             "The fixed entries total 24.8. One of the other entries is the median, so the full sum is between 27.8 and 46.8. An integer mean requires a multiple of 9, giving sums 36 or 45. Hence x + y + z is 11.2 or 20.2.",
             "If the median is 3, then z = 3 and the three entries total at most 9, which fails. For median 4 or 5, three fixed entries are smaller, so y is the median. Now x + y + z is at most 18, so it must be 11.2.",
-            "For y = 4 we get x + z = 7.2. The endpoints cannot be 0 and 7 because x = 0 would give z = 7.2. Nor can they be 1 and 8 because z = 8 would give x < 0. Thus z − x = 7, yielding (0.1, 4, 7.1). For y = 5, x + z = 6.2 makes 7 the maximum, so x = 0 and the triple is (0, 5, 6.2).",
+            "For y = 4, x + z = 7.2. This rules out x = 0 and z = 8 as range endpoints, so z − x = 7. The triple is (0.1, 4, 7.1). For y = 5, x + z = 6.2 makes 7 the maximum, so x = 0. The triple is (0, 5, 6.2).",
             "For median 6, four fixed entries are smaller, so x = 6. The three entries total at least 18, forcing 20.2. The minimum is 1, so z = 8 and y = 6.2. Including (6, 6.2, 8), there are three triples."
           ],
           "check": "Why is the median y in the case 4 but x in the case 6?"
@@ -779,7 +779,7 @@
             "If c = a, then A = C and B = 2A imply A = 45° and B = 90°. Then b ÷ a = √2, incompatible with integer sides. Thus cancel c − a to obtain b² = a(a + c).",
             "We have a < b < 2a, using the side equation and b = 2a cos A. Write b ÷ a in lowest terms as v/u, so u < v < 2u. With a = du and b = dv, the side equation forces u to divide dv², and coprimality forces u to divide d.",
             "For a positive integer k, we have a = ku², b = kuv and c = k(v² − u²). The perimeter is kv(u + v). The smallest possible u is 2 and then v = 3, giving a lower bound of 15.",
-            "For a = 4, b = 6, c = 5 the triangle inequalities hold. The cosine rule gives cos A = 3/4 and cos B = 1/8. Here A is acute. Since cos 2A = 1/8 and both 2A and B lie between 0° and 180°, B = 2A. The bound is attained."
+            "The sides (4, 6, 5) form a triangle. The cosine rule gives cos A = 3/4 and cos B = 1/8. Thus cos 2A = 1/8. Both 2A and B lie between 0° and 180°, so B = 2A and the perimeter is 15."
           ],
           "check": "Where is it essential that v/u is in lowest terms?"
         },
@@ -895,7 +895,7 @@
         "en": {
           "title": "Fix the number of red balls and compare the two striped proportions",
           "steps": [
-            "Label the balls by the order of their coin flips. There are 4⁶ equally likely colour-and-pattern assignments. For 0 < R < 6 red balls, independence is equivalent to the share of stripes among red balls equalling the share among blue balls. If the two shares agree, they also equal the overall share.",
+            "Number the balls by coin-flip order to get 4⁶ equally likely assignments. When 0 < R < 6, independence means that the red and blue groups have the same share of striped balls. That share then equals the overall share.",
             "When R is 0 or 6, colour is fixed and independence is automatic. There are 2⁶ pattern assignments in each case, for 128 total. When R is 1 or 5, the common share must be 0 or 1, giving 2 × 6 × 2 = 24 assignments.",
             "When R is 2 or 4, the common share can be 0, 1/2 or 1. For half striped there are 2 × 6 = 12 choices, so there are 14 pattern assignments after choosing the red balls. Both colour counts together give 2 × 15 × 14 = 420.",
             "When R is 3, the possible shares are 0, 1/3, 2/3 and 1. They give 1 + 3² + 3² + 1 = 20 pattern assignments. There are also 20 ways to choose the red balls, giving 400.",

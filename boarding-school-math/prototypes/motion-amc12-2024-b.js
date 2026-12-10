@@ -209,8 +209,153 @@
     'Use the number of red balls to organise the striped shares and assignment counts.',
     '按红球个数列表，比较可行的条纹比例并统计安排数。'];
 
+  function baseFive(step,t,locale){
+    let scene=mark('base-five-factor',label(240,51,'5 × 10¹³ = 5¹⁴ × 2¹³',C.blue,24));
+    if(step>=2){
+      const positions=[58,224,426];
+      scene+=segment([58,145],[426,145],C.line,3);
+      scene+=['3125 = 5⁵','8192 = 2¹³','15625 = 5⁶'].map((value,i)=>
+        dot(positions[i],145,5,{fill:i===1?C.teal:C.ink})+label(positions[i],126,value,i===1?C.teal:C.ink,17)).join('');
+      scene+=mark('base-five-place-bound',write(240,200,['5¹⁹ < N < 5²⁰'],step===2?t:1,{size:25}));
+    }
+    if(step===3)scene+=mark('base-five-digit-count',label(157,249,'5¹⁹, 5¹⁸, …, 5⁰',C.muted,18)+
+      label(355,249,words(locale,'20자리','20 digits','20 位'),C.teal,22));
+    return scene;
+  }
+  baseFive.prompt=['5의 거듭제곱 사이에서 가장 높은 자릿값을 찾아보자.',
+    'Use consecutive powers of five to locate the leading place.',
+    '用相邻的两个5的幂确定最高位。'];
+
+  function logarithmReciprocals(step,t,locale){
+    let scene=label(240,38,'x > 0, x ≠ 1',C.muted,17);
+    scene+=mark('log-split-reciprocal',frac(104,105,'log₂ x + log₃ x','log₂ x · log₃ x',{color:C.blue,size:19})+
+      label(218,109,'=',C.muted)+frac(260,105,'1','log₂ x',{color:C.blue,size:17})+
+      label(313,109,'+',C.muted)+frac(359,105,'1','log₃ x',{color:C.blue,size:17})+
+      label(410,109,'=',C.muted)+frac(449,105,'1','2',{color:C.teal,size:17}));
+    if(step>=2)scene+=mark('log-join-bases',segment([260,139],[260,157],C.line,1.7)+
+      segment([359,139],[359,157],C.line,1.7)+write(240,192,['logₓ 2 + logₓ 3 = logₓ 6'],step===2?t:1,{size:23}));
+    if(step===3)scene+=mark('log-square-root',label(147,253,'√x = 6',C.blue,23)+label(345,253,'x = 36',C.teal,25)+
+      label(240,253,'→',C.muted,20));
+    return scene;
+  }
+  logarithmReciprocals.prompt=['양변의 역수를 취하고 밑을 바꿔 로그를 하나로 합쳐 보자.',
+    'Take reciprocals and change the bases so the logarithms can be combined.',
+    '取倒数并利用换底公式把对数合并。'];
+
+  function twoSquares(step,t,locale){
+    let scene=mark('squares-combine',label(240,48,'h + k = 2(x² − 8x + y² − 2y)',C.blue,24));
+    if(step>=2)scene+=mark('squares-complete',
+      rect(44,85,173,58,{rx:8,fill:'#e1edf8'})+rect(266,85,170,58,{rx:8,fill:'#dceeea'})+
+      label(130,121,'x² − 8x + 16',C.blue,21)+label(352,121,'y² − 2y + 1',C.teal,21)+
+      write(239,188,['2(x − 4)² + 2(y − 1)² − 34'],step===2?t:1,{size:22}));
+    if(step===3)scene+=mark('squares-attained',label(124,246,'x = 4',C.blue,19)+label(242,246,'y = 1',C.teal,19)+
+      rect(352,216,82,43,{rx:8,fill:'#e0efea'})+label(393,244,'−34',C.teal,23));
+    return scene;
+  }
+  twoSquares.prompt=['두 식을 더하고 x와 y에 대해 완전제곱식을 만들어 보자.',
+    'Add the equations and complete one square in each variable.',
+    '把两个方程相加，再分别对x和y配方。'];
+
+  function logarithmTriangle(step,t,locale){
+    const o=[65,236], b=[o[0]+32*Math.log2(3),o[1]-41],c=[o[0]+32*Math.log2(7),o[1]-82],
+      d=[b[0]+c[0]-o[0],b[1]+c[1]-o[1]];
+    let scene=segment([44,236],[244,236],C.line)+segment([65,255],[65,86],C.line)+
+      mark('log-area-shift',polygon([o,b,c],C.blue,'#e2eef8')+
+      vertex(o,'A′',-12,22)+vertex(b,'B′',14,4)+vertex(c,'C′',1,-13)+
+      label(339,57,words(locale,'A를 원점으로 평행이동','Translate A to the origin','平移A到原点'),C.muted,16)+
+      label(339,88,'B′ = (log₂ 3, 1)',C.blue)+label(339,117,'C′ = (log₂ 7, 2)',C.blue));
+    if(step>=2)scene+=reveal('log-area-parallelogram',
+      polygon([b,d,c],C.teal,'#dceeea')+segment(b,d,C.teal,2)+segment(c,d,C.teal,2)+
+      label(338,163,'2 log₂ 3 − log₂ 7',C.gold,20)+label(338,192,'= log₂ 9 − log₂ 7 > 0',C.muted,16),
+      step===2?part(t,0,.75):1);
+    if(step===3)scene+=mark('log-area-half',frac(338,244,'2 log₂ 3 − log₂ 7','2',{color:C.teal,size:20}));
+    return scene;
+  }
+  logarithmTriangle.prompt=['삼각형을 평행이동한 뒤 평행사변형의 넓이를 이용해 보자.',
+    'Translate the triangle and use the area of the parallelogram it spans.',
+    '平移三角形，再利用所得到的平行四边形面积。'];
+
+  function integerRoots(step,t,locale){
+    let scene=mark('integer-root-product',label(240,50,'uvw = −6',C.blue,25)+
+      label(240,80,'a = −(u + v + w),  b = uv + vw + wu',C.muted,17));
+    scene+=label(112,120,'(|u|, |v|, |w|)',C.muted)+label(347,120,'(a, b)',C.muted)+
+      segment([39,132],[441,132],C.line)+label(112,161,'(1, 1, 6)',C.blue)+label(112,211,'(1, 2, 3)',C.blue)+
+      segment([39,179],[441,179],C.line);
+    if(step>=2)scene+=reveal('integer-root-repeated-magnitude',label(347,161,'(−6, −1)',C.teal,20),step===2?part(t,0,.65):1);
+    if(step>=3)scene+=reveal('integer-root-distinct-magnitudes',
+      label(327,211,'(−4, 1), (−2, −5), (0, −7)',C.teal,18)+label(326,236,'b = 11 > 10',C.gold,16),step===3?part(t,0,.65):1);
+    if(step===4)scene+=mark('integer-root-probability',label(150,282,words(locale,'가능한 순서쌍 4개','4 ordered pairs','4 个有序数对'),C.muted,17)+
+      frac(310,274,'4','21 × 20',{color:C.blue,size:16})+label(365,279,'=',C.muted)+frac(409,274,'1','105',{color:C.teal,size:18}));
+    return scene;
+  }
+  integerRoots.prompt=['세 근의 곱에서 가능한 절댓값을 찾고, 계수의 범위를 확인해 보자.',
+    'Use the product of the roots to organise the cases, then check the coefficient bounds.',
+    '用三个根的乘积分类，再检查系数的取值范围。'];
+
+  function primitiveTriangles(step,t,locale){
+    function triangle(x,y,a,b,c,angle,scale,color){
+      const left=[x,y],right=[x+a*scale,y],top=[right[0],y-b*scale];
+      return polygon([left,right,top],color,'#ebf4f3')+
+        rightAngle(right,left,top,color)+label((x+right[0])/2,y+21,String(a),color,17)+
+        label(right[0]+14,(y+top[1])/2+5,String(b),color,17)+label((x+top[0])/2-10,(y+top[1])/2-8,String(c),color,16)+
+        label(x+23,y-5,angle,color,16);
+    }
+    let scene=mark('primitive-first-two-triangles',triangle(26,150,4,3,5,'α',17,C.blue)+triangle(158,150,12,5,13,'β',8,C.blue));
+    if(step>=2)scene+=mark('primitive-add-tangents',label(242,218,'tan(α + β) =',C.blue,20)+
+      frac(333,213,'56','33',{color:C.blue,size:18}));
+    if(step>=3)scene+=reveal('primitive-third-triangle',triangle(307,150,56,33,65,'γ',2.15,C.teal)+
+      label(238,251,'tan γ =',C.teal,17)+frac(300,245,'33','56',{color:C.teal,size:17}),step===3?part(t,0,.7):1);
+    if(step===4)scene+=mark('primitive-perimeter',write(241,289,['33 + 56 + 65 = 154'],t,{size:22}));
+    return scene;
+  }
+  primitiveTriangles.prompt=['두 각의 탄젠트를 합각과 여각의 탄젠트로 이어 보자.',
+    'Use the tangent of the sum to find the tangent of its complement.',
+    '先求两角和的正切，再求其余角的正切。'];
+
+  function doubleAngleSides(step,t,locale){
+    const a=[44,196],b=[204,196],c=[188,196-32*Math.sqrt(36-4.5**2)];
+    let scene=mark('double-angle-triangle',polygon([a,b,c],C.ink,'#f0f6fa')+
+      vertex(a,'A',-12,18)+vertex(b,'B',13,18)+vertex(c,'C',1,-13)+
+      label(87,182,'A',C.blue,17)+label(184,182,'2A',C.teal,17)+
+      label(101,126,step===5?'6':'b',C.blue)+label(215,125,step===5?'4':'a',C.blue)+
+      label(125,222,step===5?'5':'c',C.blue));
+    scene+=label(348,67,'b = 2a cos A',C.blue,21);
+    if(step>=2)scene+=mark('double-angle-side-equation',label(347,117,'c ≠ a',C.muted,18)+label(347,147,'b² = a(a + c)',C.teal,23));
+    if(step>=3)scene+=mark('double-angle-integer-ratio',frac(289,200,'b','a',{color:C.blue,size:17})+
+      label(319,204,'=',C.muted)+frac(349,200,'v','u',{color:C.blue,size:17})+label(405,204,'u < v < 2u',C.muted,16));
+    if(step>=4)scene+=mark('double-angle-perimeter-bound',label(345,253,'kv(u + v) ≥ 15',C.teal,21));
+    if(step===5)scene+=mark('double-angle-bound-attained',write(165,280,['4 + 6 + 5 = 15'],t,{size:21}));
+    return scene;
+  }
+  doubleAngleSides.prompt=['각의 두 배 조건을 변의 길이로 나타내고, 가능한 최소 둘레를 확인하자.',
+    'Turn the double-angle condition into a side equation and check the least perimeter.',
+    '把二倍角条件化成边长关系，并验证最小周长。'];
+
+  function altitudeInradius(step,t,locale){
+    const a=[39,157],b=[174,157],c=[89,46],f=[89,157];
+    let scene=mark('inradius-altitude',polygon([a,b,c],C.ink,'#edf4fa')+
+      segment(c,f,C.blue,2,'4 3')+rightAngle(f,c,b,C.blue)+label(104,110,'a',C.blue,19)+
+      label(108,182,'2K ÷ a',C.muted,16)+label(280,64,'K = rs',C.blue,19)+
+      frac(219,106,'1','r',{color:C.teal,size:20})+label(254,110,'=',C.muted)+
+      frac(287,106,'1','a',{color:C.teal,size:19})+label(321,110,'+',C.muted)+
+      frac(355,106,'1','b',{color:C.teal,size:19})+label(389,110,'+',C.muted)+
+      frac(423,106,'1','c',{color:C.teal,size:19}));
+    if(step>=2)scene+=mark('inradius-integer-bounds',label(330,166,'2r < a ≤ 3r',C.blue,22)+label(330,196,'r = 1, 2, 3',C.muted,19));
+    if(step>=3)scene+=mark('inradius-extreme-cases',label(80,233,'r = 1: (3, 3, 3)',C.blue,15)+
+      label(393,233,'r = 3: (9, 9, 9)',C.blue,15));
+    if(step>=4)scene+=mark('inradius-middle-case',label(242,233,'r = 2: (6, 6, 6)',C.teal,16)+label(241,261,'a = 5  →  c = 10 '+words(locale,'또는','or','或')+' 15/2',C.muted,16));
+    if(step===5)scene+=mark('inradius-three-solutions',label(241,291,words(locale,'가능한 세 순서쌍','3 valid triples','3 个有序三元组'),C.teal,19));
+    return scene;
+  }
+  altitudeInradius.prompt=['높이의 역수의 합을 내접원의 반지름과 연결해 가능한 경우를 찾자.',
+    'Relate the reciprocal altitudes to the inradius and check each possible value.',
+    '把三个高的倒数和与内切圆半径联系起来，再逐一检查。'];
+
   window.GFIELDProcessAMC12B2024=Object.freeze({
-    7:shared?.[11],9:shared?.[14],11:complements,12:complexArea,19:rotatedHexagon,
-    20:medianArea,23:pyramid,25:stripedBalls
+    1:shared?.[1],2:shared?.[2],3:shared?.[3],4:shared?.[4],5:shared?.[5],6:baseFive,
+    7:shared?.[11],8:logarithmReciprocals,9:shared?.[14],10:shared?.[15],11:complements,
+    12:complexArea,13:twoSquares,14:shared?.[18],15:logarithmTriangle,16:shared?.[22],
+    17:integerRoots,18:shared?.[23],19:rotatedHexagon,20:medianArea,21:primitiveTriangles,
+    22:doubleAngleSides,23:pyramid,24:altitudeInradius,25:stripedBalls
   });
 })();
