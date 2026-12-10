@@ -350,9 +350,9 @@ test('2026 AIME II question 2 shows the three routes before the count in both re
  }finally{await page.close();}
 });
 
-async function checkAimeBoards(form,cases){
+async function checkAimeBoards(year,form,cases){
  for(const [number,marks,answer,firstLabels] of cases){
-  const page=await open('&locale=zh-Hans&form='+form+'#aime-2026'+form+'-q'+number,15,'aime',true,2026);
+  const page=await open('&locale=zh-Hans&form='+form+'#aime-'+year+form+'-q'+number,15,'aime',true,year);
   try{
    const modal=page.locator('#paper-tutor'),stage=modal.locator('.tutor-motion svg');
    const next=modal.locator('[data-action=next]');
@@ -377,7 +377,7 @@ async function checkAimeBoards(form,cases){
    await modal.locator('[data-action=prev]').click();
    assert.equal(await stage.locator('[data-mark="'+marks.at(-1)+'"]').count(),0);
    const url=new URL('/prototypes/study-desk.html',base);
-   url.search=new URLSearchParams({program:'aime',year:'2026',form,number:String(number),locale:'en',board:'review',explain:'1'});
+   url.search=new URLSearchParams({program:'aime',year:String(year),form,number:String(number),locale:'en',board:'review',explain:'1'});
    await page.goto(url.href);
    const study=page.locator('#study-board-window');
    await study.locator('[data-mark="'+marks[0]+'"]').waitFor({state:'attached'});
@@ -393,7 +393,7 @@ async function checkAimeBoards(form,cases){
    await study.locator('.sb-twin-prompt').waitFor();
    await study.locator('[data-sb=original]').click();
    await study.locator('[data-mark="'+marks.at(-1)+'"]').waitFor({state:'attached'});
-   if(form==='II'&&number===1){
+   if(year===2026&&form==='II'&&number===1){
     url.searchParams.set('board','aime1');
     await page.goto(url.href);
     await study.locator('[data-mark="sequence-distances"]').waitFor({state:'attached'});
@@ -420,7 +420,7 @@ test('2026 AIME II questions 1 and 3–15 synchronize their own figures and loca
   [15,['fano-product-triples','fano-sparse-cases','fano-aligned-zeros','fano-two-lines','fano-intersection-path','fano-no-zero-case','fano-total'],/393/,['每个乘积中的三个位置','Positions in each product','곱에 들어가는 세 위치']]
  ];
 
- await checkAimeBoards('II',cases);
+ await checkAimeBoards(2026,'II',cases);
 });
 
 test('2026 AIME I synchronizes all fifteen diagrams and localized steps in both reviews',async()=>{
@@ -441,7 +441,28 @@ test('2026 AIME I synchronizes all fifteen diagrams and localized steps in both 
   [14,['pentagon-side-vectors','pentagon-diagonal-squares','pentagon-vector-closure','pentagon-perimeter-squared'],/681/,['相邻边与对角线','Adjacent sides and diagonal','이웃한 변과 대각선']],
   [15,['loops-outer-boundary','loops-parallel-strips','loops-first-strip-decomposition','loops-catalan-counts','loops-square-count'],/83/,['最外面的一圈','One outer loop','한 개의 바깥 테두리']]
  ];
- await checkAimeBoards('I',cases);
+ await checkAimeBoards(2026,'I',cases);
+});
+
+test('2025 AIME II shares each localized diagram and its steps between the paper and study desk',async()=>{
+ const cases=[
+  [1,['height-number-line','height-distance-equations','height-two-positions','height-triangle-area'],/468/,['数轴上的坐标','Coordinates on the line','수직선 위의 좌표']],
+  [2,['divisor-constant-remainder','divisor-pairs','divisor-n-sum'],/49/,['把除数记作 d','Set the divisor to d','나누는 수를 d로 두기']],
+  [3,['colour-shared-cross','colour-adjacent-and-opposite','colour-total'],/82/,['四条共用的边','The four shared edges','공유하는 네 변']],
+  [4,['logs-change-of-base','logs-consecutive-cancellation','logs-final-product'],/106/,['对数换底','Change of logarithm base','로그의 밑 변환']],
+  [5,['ninepoint-altitude-feet','ninepoint-two-72-arcs','ninepoint-auxiliary-circle','ninepoint-weighted-arcs'],/336/,['边的中点与垂足','Midpoints and altitude feet','변의 중점과 수선의 발']],
+  [6,['circle-rectangle-coordinates','circle-rectangle-equal-triangles','circle-rectangle-side-ratio','circle-rectangle-area'],/293/,['两圆的圆心与切点','Centres and point of tangency','두 원의 중심과 접점']],
+  [7,['lcm-divisor-grid','lcm-extreme-exponents','lcm-inclusion-exclusion','lcm-probability'],/237/,['2025 的因数','Divisors of 2025','2025의 약수']],
+  [8,['coins-two-methods','coins-remainder-change','coins-failing-remainders','coins-success-total'],/610/,['两种用硬币的方法','Two coin collections','두 가지 동전 구성']],
+  [9,['sine-five-periods','sine-zeros-count','sine-touch-or-cross','sine-zeros-plus-tangencies'],/149/,['五个周期经过的高度','Levels crossed in five periods','다섯 주기에서 만나는 높이']],
+  [10,['chairs-occupied-blocks','chairs-nine-gaps','chairs-case-table','chairs-final-remainder'],/907/,['单人块或双人块','Singles or pairs','한 자리 또는 두 자리']],
+  [11,['matching-common-chord-step','matching-alternate-square','matching-odd-or-diameter','matching-sum-of-steps'],/113/,['步长相同的弦','Chords with the same step','같은 간격의 현']],
+  [12,['fan-nine-equal-areas','fan-alternating-radii','fan-perimeter-equation','fan-exact-root'],/19/,['九个等面积三角形','Nine triangles of equal area','넓이가 같은 아홉 삼각형']],
+  [13,['recurrence-rational-substitution','recurrence-denominator-squares','recurrence-reduced-inverse','recurrence-exponent-remainder','recurrence-final-remainder'],/248/,['作代换得到新数列','Change to a new sequence','새 수열로 바꾸기']],
+  [14,['right-inner-equilateral','right-angle-sum-difference','right-area-partition','right-area-remainder'],/104/,['边长为 14 的等边三角形','Equilateral triangle of side 14','세 변이 14인 정삼각형']],
+  [15,['minimum-two-contact-points','minimum-square-of-quadratic','minimum-coefficient-comparison','minimum-positive-parameter-values','minimum-three-case-sum'],/240/,['在两点取得同一个最小值','Two points with the same minimum','최솟값이 되는 두 점']]
+ ];
+ await checkAimeBoards(2025,'II',cases);
 });
 
 test('AIME II opens the original tri-lingual worked steps and matched practice in its own paper',async()=>{

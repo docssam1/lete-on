@@ -190,6 +190,7 @@
   const paperKey=p=>[p.program,p.year,p.form].join(':');
   function motionFiles(p){
     if(p.program==='aime'){
+      if(p.year===2025&&p.form==='II')return ['motion-aime-2025-ii.js?v=20261211-1'];
       if(p.year!==2026)return [];
       return [p.form==='I'?'motion-aime-2026-i.js?v=20261211-1':'motion-aime-2026-ii.js?v=20261211-6'];
     }

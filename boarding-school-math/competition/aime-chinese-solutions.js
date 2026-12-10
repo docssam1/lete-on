@@ -2058,19 +2058,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["距离公式", "三角形面积"]), ko: Object.freeze(["거리 공식", "삼각형의 넓이"]), en: Object.freeze(["distance formula", "triangle area"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "令直线上的A坐标为0。由AC=26、CE=31、AF=73、DF=33、BD=22，依次得到C=26、E=57、F=73、D=40、B=18，因此BE=39。",
-          "设G=(x,y)。CG=40、DG=30给出(x−26)²+y²=1600和(x−40)²+y²=900。两式相减得28x−924=700，所以x=58；再代回得y²=576，高为24。",
-          "以BE为底，△BGE的面积为(1/2)·39·24=468。"
+          "把直线当作数轴，令 A 为 0。根据各段距离，B、C、D、E、F 的坐标依次为 18、26、40、57、73，所以底边 BE 长 39。",
+          "设 G=(x,y)，列出它到 C、D 的距离平方。两式相减消去 y²，得 14(2x−66)=700。",
+          "解得 x=58。代回第一个距离等式得 y²=576，所以 y=24 或 −24。两个位置到直线的高都是 24。",
+          "底边 39 乘高 24，再除以 2，得到三角形 BGE 的面积 468。"
         ]),
         ko: Object.freeze([
-          "직선 위에서 A의 좌표를 0으로 둡니다. AC=26, CE=31, AF=73, DF=33, BD=22를 차례로 적용하면 C=26, E=57, F=73, D=40, B=18이므로 BE=39입니다.",
-          "G=(x,y)라 두면 CG=40, DG=30에서 (x−26)²+y²=1600, (x−40)²+y²=900입니다. 두 식을 빼면 28x−924=700이므로 x=58입니다. 대입하면 y²=576이고 직선까지의 높이는 24입니다.",
-          "BE를 밑변으로 보면 △BGE의 넓이는 (1/2)·39·24=468입니다."
+          "직선에 수직선을 놓고 A를 0으로 둡니다. 주어진 거리를 더하거나 빼면 B=18, C=26, D=40, E=57, F=73입니다. 따라서 밑변 BE의 길이는 39입니다.",
+          "G=(x,y)라 두고 C와 D까지의 거리 제곱을 식으로 씁니다. 두 식을 빼면 y²이 없어지고 14(2x−66)=700이 남습니다.",
+          "따라서 x=58입니다. 첫 번째 거리 식에 대입하면 y²=576이므로 y는 24 또는 −24입니다. 두 위치에서 직선까지의 높이는 같습니다.",
+          "밑변 길이 39와 높이 24를 곱한 뒤 2로 나누면 삼각형 BGE의 넓이는 468입니다."
         ]),
         en: Object.freeze([
-          "Place A at coordinate 0 on the line. The given distances yield C=26, E=57, F=73, D=40, and B=18, so BE=39.",
-          "Let G=(x,y). From CG=40 and DG=30, (x−26)²+y²=1600 and (x−40)²+y²=900. Subtracting gives 28x−924=700, so x=58. Substitution gives y²=576, hence the height above the line is 24.",
-          "Using BE as the base, the area of △BGE is (1/2)·39·24=468."
+          "Put A at 0 on a number line. The given distances place B, C, D, E and F at 18, 26, 40, 57 and 73. The base BE has length 39.",
+          "Write G=(x,y) and make equations for its squared distances from C and D. Subtracting cancels y² and leaves 14(2x−66)=700.",
+          "Then x=58. Substituting into the first distance equation gives y²=576, so y is 24 or −24. Both points are at height 24 from the line.",
+          "Multiply the base 39 by the height 24 and halve the product. The area of triangle BGE is 468."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2025II/solutions", reviewedOn: "2026-12-03" })
@@ -2081,16 +2084,19 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["同余", "因数枚举"]), ko: Object.freeze(["합동식", "약수 찾기"]), en: Object.freeze(["congruences", "divisor enumeration"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "令m=n+2，则n≡−2（mod m）。所以3(n+3)(n²+9)≡3·1·(4+9)=39（mod m）。原整除条件等价于m整除39。",
-          "由于n为正整数，m=n+2≥3。39的正因数中不小于3的只有3、13、39，对应n=1、11、37。所求和为1+11+37=49。"
+          "设 d=n+2，所以 n 与 −2 除以 d 同余。各因数中的 n 可换为 −2，故乘积与 3×1×13=39 同余。",
+          "因此 d 必须是 39 的因数。n 为正整数，故 d 至少为 3，只能取 3、13、39，对应 n=1、11、37。",
+          "将三个正整数相加，得 1+11+37=49。"
         ]),
         ko: Object.freeze([
-          "m=n+2로 두면 n≡−2 (mod m)입니다. 따라서 3(n+3)(n²+9)≡3·1·(4+9)=39 (mod m)이고, 주어진 나눗셈 조건은 m이 39의 약수라는 조건과 같습니다.",
-          "n은 양의 정수이므로 m=n+2≥3입니다. 39의 양의 약수 중 3 이상인 것은 3, 13, 39이고, 각각 n=1, 11, 37에 해당합니다. 합은 1+11+37=49입니다."
+          "d=n+2라 두면 n≡−2 (mod d)입니다. 각 인수의 n을 −2로 바꾸어 계산하면 주어진 곱과 3×1×13=39를 d로 나눈 나머지가 같습니다.",
+          "따라서 d는 39의 약수입니다. 양의 정수 n에서 d는 3 이상이므로 d=3,13,39이고, n=1,11,37입니다.",
+          "세 양의 정수를 더하면 1+11+37=49입니다."
         ]),
         en: Object.freeze([
-          "Set m=n+2, so n≡−2 (mod m). Then 3(n+3)(n²+9)≡3·1·(4+9)=39 (mod m). The divisibility condition is therefore equivalent to m dividing 39.",
-          "Because n is positive, m=n+2≥3. The positive divisors of 39 that are at least 3 are 3, 13, and 39, giving n=1, 11, and 37. Their sum is 49."
+          "Let d=n+2, so n is congruent to −2 modulo d. Substitute −2 into the factors to see that the product is congruent to 3×1×13=39.",
+          "Thus d must divide 39. As n is positive, d is at least 3, leaving d=3,13,39 and n=1,11,37.",
+          "Add the three positive integers. Their sum is 1+11+37=49."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2025II/solutions", reviewedOn: "2026-12-03" })
@@ -2101,19 +2107,19 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["分类计数", "乘法原理"]), ko: Object.freeze(["경우 나누기", "곱의 법칙"]), en: Object.freeze(["casework", "multiplication principle"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "先给中心十字的4条线段着色。对任一小正方形，若两条内部边中有j条红色，则两条外边必须补出2−j条红边，因此补法数为C(2,2−j)。",
-          "按红色内部边的数量和位置分类：0条或4条红色有2种十字着色，每种只有1种补法；恰有1条或3条红色有8种着色，每种有4种补法，共32种；两条相邻红色有4种着色，每种有4种补法，共16种；两条相对红色有2种着色，每种有16种补法，共32种。",
-          "总数为2+32+16+32=82。"
+          "先确定四条共用边的颜色。一个小正方形若已有 j 条红色共用边，它的两条外边就需有 2−j 条红边。只有 j=1 时，两条外边有两种涂法。",
+          "两条红色共用边可以相邻或相对。相邻有四种摆法，每种有 4 种外边涂法。相对有两种摆法，每种有 16 种外边涂法。",
+          "红色共用边为零条或四条时各有一种涂法。红边为一条或三条时各有四种摆法，每种有四种外边涂法。加入两条红边的情况，共有 82 种。"
         ]),
         ko: Object.freeze([
-          "먼저 가운데 십자 모양의 선분 4개를 색칠합니다. 작은 정사각형 하나에서 내부 두 변 중 빨간 변이 j개라면, 바깥 두 변에는 빨간 변이 2−j개 있어야 합니다. 가능한 보충 방법 수는 C(2, 2−j)입니다.",
-          "빨간 내부 변의 개수와 위치로 나눕니다. 빨간 변이 0개 또는 4개인 십자 배치는 2가지이며 각각 보충 방법은 1가지입니다. 빨간 변이 1개 또는 3개인 배치는 8가지이고 각 4가지씩 보충되어 32가지입니다. 인접한 두 변이 빨간 배치는 4가지이며 각 4가지씩, 총 16가지입니다. 마주 보는 두 변이 빨간 배치는 2가지이며 각 16가지씩, 총 32가지입니다.",
-          "따라서 전체 색칠 방법은 2+32+16+32=82가지입니다."
+          "가운데에서 만나는 네 변의 색부터 정합니다. 한 정사각형에서 공유하는 두 변 중 빨간 변이 j개이면, 바깥 두 변에는 빨간 변이 2−j개 필요합니다. j=1일 때만 바깥 변을 칠하는 방법이 두 가지입니다.",
+          "빨간 공유 변이 두 개면 이웃하거나 마주 봅니다. 이웃하는 배치는 네 가지이고 바깥 변 선택은 각 4가지입니다. 마주 보는 배치는 두 가지이고 바깥 변 선택은 각 16가지입니다.",
+          "빨간 공유 변이 0개 또는 4개면 각 한 가지입니다. 1개 또는 3개면 위치가 네 가지이고 각 위치의 바깥 변 선택이 4가지입니다. 두 개일 때의 수까지 합하면 82입니다."
         ]),
         en: Object.freeze([
-          "Color the four segments in the central cross first. In any small square, if j of its two interior sides are red, then 2−j of its two boundary sides must be red. There are C(2,2−j) ways to complete that square.",
-          "Group the cross colorings by the number and placement of red arms. With 0 or 4 red arms there are 2 patterns, each with 1 completion. With 1 or 3 red arms there are 8 patterns, each with 4 completions, for 32. Two adjacent red arms give 4 patterns with 4 completions each, for 16. Two opposite red arms give 2 patterns with 16 completions each, for 32.",
-          "The total is 2+32+16+32=82 colorings."
+          "Colour the four shared edges first. If a square has j red shared edges, its two boundary edges must contain 2−j reds. Only j=1 gives two ways to colour its boundary edges.",
+          "Two red shared edges can be adjacent or opposite. Four adjacent placements allow 4 boundary choices each. Two opposite placements allow 16 each.",
+          "Zero or four red shared edges give one colouring each. One or three red shared edges give four placements with four boundary choices each. Including the two-red cases gives 82."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2025II/solutions", reviewedOn: "2026-12-03" })
@@ -2124,16 +2130,19 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["换底公式", "乘积裂项相消"]), ko: Object.freeze(["밑 변환 공식", "곱의 약분"]), en: Object.freeze(["change of base", "telescoping products"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "用换底公式，单个因子等于[(k²−1)/(k²−4)]·[ln(k+1)/ln k]。把所有k从4乘到63后，第二部分望远相消为ln64/ln4=3。",
-          "第一部分分解为[(k−1)(k+1)]/[(k−2)(k+2)]。连乘时约去公共因子：∏(k−1)/∏(k−2)=62/2=31，∏(k+1)/∏(k+2)=5/65=1/13。因此总乘积为3·31/13=93/13，既约分数的分子与分母之和为106。"
+          "换底后把指数移到对数前面，上下的 log 5 相消。把 k²−1 和 k²−4 因式分解，得到三个分式的乘积。",
+          "第一组中，每一项的分子与下一项的分母相消。另外两组中，每一项的分母与下一项的分子相消。",
+          "留下的三个因数是 62/2=31、5/65=1/13、(log(64))/(log(4))=3。乘积 93/13 已是最简分数，所以分子与分母之和为 106。"
         ]),
         ko: Object.freeze([
-          "밑 변환 공식으로 각 인자를 [(k²−1)/(k²−4)]·[ln(k+1)/ln k]로 바꿉니다. k=4부터 63까지 곱하면 로그 부분은 망원곱으로 ln64/ln4=3입니다.",
-          "나머지는 [(k−1)(k+1)]/[(k−2)(k+2)]입니다. 연속한 곱을 약분하면 ∏(k−1)/∏(k−2)=62/2=31이고, ∏(k+1)/∏(k+2)=5/65=1/13입니다. 따라서 전체 곱은 3·31/13=93/13이고, 기약분수의 분자와 분모의 합은 106입니다."
+          "로그의 밑을 바꾸고 지수를 앞으로 꺼내면 위아래의 log 5가 약분됩니다. k²−1과 k²−4를 인수분해하면 세 분수의 곱이 됩니다.",
+          "첫 번째 분수에서는 앞 항의 분자와 다음 항의 분모가 약분됩니다. 다른 두 분수에서는 앞 항의 분모와 다음 항의 분자가 약분됩니다.",
+          "끝에 남는 세 값은 62/2=31, 5/65=1/13, (log(64))/(log(4))=3입니다. 곱은 93/13으로 기약분수이므로 분자와 분모의 합은 106입니다."
         ]),
         en: Object.freeze([
-          "By change of base, each factor is [(k²−1)/(k²−4)]·[ln(k+1)/ln k]. Multiplying from k=4 through 63 makes the logarithmic factors telescope to ln64/ln4=3.",
-          "The remaining product is [(k−1)(k+1)]/[(k−2)(k+2)]. Cancellation gives ∏(k−1)/∏(k−2)=62/2=31 and ∏(k+1)/∏(k+2)=5/65=1/13. Thus the product is 3·31/13=93/13, so the numerator and denominator sum to 106."
+          "Change the logarithm bases and bring down the exponents. The two factors of log 5 cancel. Factoring k²−1 and k²−4 leaves a product of three fractions.",
+          "In the first product, each numerator cancels the next denominator. In the other two products, each denominator cancels the next numerator.",
+          "The remaining factors are 62/2=31, 5/65=1/13 and (log(64))/(log(4))=3. Their product is 93/13 in lowest terms, giving 106."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2025II/solutions", reviewedOn: "2026-12-03" })
@@ -2144,22 +2153,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["中位三角形", "九点圆", "圆周角与圆弧"]), ko: Object.freeze(["중점삼각형", "구점원", "원주각과 호"]), en: Object.freeze(["medial triangle", "nine-point circle", "inscribed angles and arcs"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "DEF是ABC的中位三角形，因此∠DFE=36°。圆周角定理给出小弧DE=72°。这个圆也是ABC的九点圆，G、H、J分别是从A、B、C向对边作高的垂足。",
-          "因为DF平行AC、DG沿BC方向，∠FDG=36°，故小弧FG=72°。",
-          "H和J都在以BC为直径的圆上；该圆的圆心是D，因此DB=DH=DJ=DC。△BDJ中∠DBJ=60°且DB=DJ，所以∠JDB=60°。△CDH中∠DCH=36°且DC=DH，所以∠HDC=108°。由图示的相邻顺序，∠JDH=180°−60°−108°=12°。这是原圆上的圆周角，故小弧HJ=24°。",
-          "所求为72°+2·24°+3·72°=336°。"
+          "D、E、F 是三边的中点。通过三点的圆是九点圆，因此三条高的垂足 G、H、J 也在圆上。",
+          "连结中点所得的线段与原三角形的一边平行。因此圆周角 DFE 和 FDG 均为 36°，弧 DE 和弧 FG 都是其两倍，即 72°。",
+          "垂足 H、J 也在以 BC 为直径的圆上，所以 DJ=DB、DH=DC。由等腰三角形得 ∠JDB=60°、∠HDC=108°。因此 ∠JDH=12°，弧 HJ 为 24°。",
+          "把弧 DE、弧 HJ 的两倍和弧 FG 的三倍相加，得 72+2×24+3×72=336。"
         ]),
         ko: Object.freeze([
-          "DEF는 ABC의 중점삼각형이므로 ∠DFE=36°입니다. 원주각 정리에 따라 작은 호 DE는 72°입니다. 이 원은 ABC의 구점원이기도 하며, G,H,J는 각각 A,B,C에서 대변에 내린 높이의 발입니다.",
-          "DF∥AC이고 DG는 BC 방향이므로 ∠FDG=36°입니다. 따라서 작은 호 FG는 72°입니다.",
-          "H와 J는 BC를 지름으로 하는 원 위에 있고, 그 원의 중심이 D이므로 DB=DH=DJ=DC입니다. △BDJ에서 ∠DBJ=60°이고 DB=DJ이므로 ∠JDB=60°입니다. △CDH에서는 ∠DCH=36°이고 DC=DH이므로 ∠HDC=108°입니다. 그림의 인접한 점 순서를 이용하면 ∠JDH=180°−60°−108°=12°입니다. 이 각은 원 위의 원주각이므로 작은 호 HJ는 24°입니다.",
-          "따라서 구하는 값은 72°+2·24°+3·72°=336°입니다."
+          "D, E, F는 세 변의 중점입니다. 이 세 점을 지나는 구점원 위에는 각 꼭짓점에서 내린 수선의 발 G, H, J도 놓입니다.",
+          "중점을 이은 변은 원래 삼각형의 변과 평행합니다. 그 관계로 ∠DFE와 ∠FDG는 각각 36°입니다. 원주각의 두 배를 취하면 호 DE와 호 FG는 각각 72°입니다.",
+          "두 수선의 발 H와 J는 지름 BC인 원에도 놓이므로 DJ=DB, DH=DC입니다. 이등변삼각형에서 ∠JDB=60°, ∠HDC=108°입니다. ∠JDH=12°이므로 호 HJ는 24°입니다.",
+          "호 DE에 호 HJ의 두 배, 호 FG의 세 배를 더하면 72+2×24+3×72=336입니다."
         ]),
         en: Object.freeze([
-          "DEF is the medial triangle of ABC, so ∠DFE=36°. The inscribed angle theorem gives minor arc DE=72°. This circle is also the nine-point circle of ABC, and G,H,J are the feet of the altitudes from A,B,C, respectively.",
-          "Since DF is parallel to AC and DG follows BC, ∠FDG=36°, so minor arc FG=72°.",
-          "Both H and J lie on the circle with diameter BC, whose center is D; hence DB=DH=DJ=DC. In △BDJ, ∠DBJ=60° and DB=DJ, giving ∠JDB=60°. In △CDH, ∠DCH=36° and DC=DH, giving ∠HDC=108°. Using the adjacent order shown, ∠JDH=180°−60°−108°=12°. This is an inscribed angle on the original circle, so minor arc HJ=24°.",
-          "The requested value is 72°+2·24°+3·72°=336°."
+          "D, E and F are the side midpoints. Their circle is the nine-point circle, so it also passes through the altitude feet G, H and J.",
+          "The midsegments are parallel to the original sides. Therefore the inscribed angles DFE and FDG are each 36°. The arcs DE and FG are twice those angles, or 72° each.",
+          "The altitude feet H and J also lie on the circle with diameter BC. So DJ=DB and DH=DC. The isosceles triangles give angles JDB=60° and HDC=108°. Hence JDH=12° and arc HJ measures 24°.",
+          "Add arc DE, twice arc HJ and three times arc FG. The result is 72+2×24+3×72=336."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2025II/solutions", reviewedOn: "2026-12-03" })
@@ -2170,22 +2179,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["内切圆", "坐标设定", "三角形面积"]), ko: Object.freeze(["내접하는 원", "좌표 설정", "삼각형의 넓이"]), en: Object.freeze(["internally tangent circles", "coordinate setup", "triangle area"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "令半径15的圆心为(0,0)，取B=(15,0)。两圆在B处内切且半径分别为15、6，所以小圆圆心A=(9,0)；直径另一端C=(-15,0)。由AD垂直BC且D在大圆上，D=(9,12)。",
-          "矩形的竖边垂直BC。设其顶点横坐标为9±a、纵坐标为±b，则a²+b²=36。题设的位置关系确定F=(9+a,b)、G=(9−a,b)、H=(9−a,−b)、E=(9+a,−b)。",
-          "△DGF的底为2a、高为12−b，面积a(12−b)。△CHG的底为2b、高为24−a，面积b(24−a)。令两面积相等，消去−ab后得a=2b。结合a²+b²=36，得5b²=36。",
-          "矩形面积为(2a)(2b)=8b²=288/5，因此m+n=288+5=293。"
+          "把大圆圆心设为 O=(0,0)。由内切得 A=(9,0)、B=(15,0)、C=(−15,0)。AD 是竖直线，所以 D=(9,12)。长方形半宽 a 与半高 b 满足 a²+b²=36。",
+          "三角形 DGF 的底为 2a，高为 12−b。三角形 CHG 的底为 2b，高为 24−a。由面积相等，得 a(12−b)=b(24−a)。",
+          "两边约去 −ab，得 12a=24b，所以 a=2b。代入 a²+b²=36，得 5b²=36。",
+          "长方形的面积是 (2a)(2b)=8b²=288/5。分数已最简，分子与分母之和为 293。"
         ]),
         ko: Object.freeze([
-          "반지름 15인 원의 중심을 (0,0), B=(15,0)으로 둡니다. 반지름이 15와 6인 두 원이 B에서 내접하므로 작은 원의 중심은 A=(9,0)이고, 큰 원의 지름 반대편 끝은 C=(−15,0)입니다. AD⊥BC이고 D가 큰 원 위에 있으므로 D=(9,12)입니다.",
-          "직사각형의 세로 변은 BC에 수직입니다. 꼭짓점의 좌표를 (9±a, ±b)로 두면 a²+b²=36입니다. 점의 위치 조건에 따라 F=(9+a,b), G=(9−a,b), H=(9−a,−b), E=(9+a,−b)입니다.",
-          "△DGF의 밑변은 2a, 높이는 12−b이므로 넓이는 a(12−b)입니다. △CHG는 밑변이 2b, 높이가 24−a여서 넓이는 b(24−a)입니다. 두 넓이를 같게 놓으면 −ab 항이 소거되어 a=2b입니다. a²+b²=36에 대입하면 5b²=36입니다.",
-          "직사각형 넓이는 (2a)(2b)=8b²=288/5이므로 m+n=288+5=293입니다."
+          "큰 원의 중심을 O=(0,0)에 둡니다. 내접하므로 A=(9,0), B=(15,0), C=(−15,0)입니다. AD가 수직이고 D가 큰 원 위에 있으므로 D=(9,12)입니다. 직사각형의 반너비 a와 반높이 b는 a²+b²=36을 만족합니다.",
+          "삼각형 DGF의 밑변은 2a, 높이는 12−b입니다. 삼각형 CHG의 밑변은 2b, 높이는 24−a입니다. 두 넓이가 같으므로 a(12−b)=b(24−a)입니다.",
+          "양변의 −ab가 약분되어 12a=24b, 즉 a=2b입니다. a²+b²=36에 대입하면 5b²=36입니다.",
+          "직사각형의 넓이는 (2a)(2b)=8b²=288/5입니다. 이 분수는 기약분수이므로 두 수의 합은 293입니다."
         ]),
         en: Object.freeze([
-          "Put the center of the radius-15 circle at (0,0) and B=(15,0). Internal tangency of the radius-6 circle places its center at A=(9,0); the other endpoint of the large circle's diameter is C=(−15,0). Since AD is perpendicular to BC and D lies on the large circle, D=(9,12).",
-          "The rectangle's vertical sides are perpendicular to BC. Write its vertices with coordinates (9±a, ±b); then a²+b²=36. The stated placement gives F=(9+a,b), G=(9−a,b), H=(9−a,−b), and E=(9+a,−b).",
-          "Triangle DGF has base 2a and height 12−b, so its area is a(12−b). Triangle CHG has base 2b and height 24−a, so its area is b(24−a). Equating these areas cancels −ab and gives a=2b. With a²+b²=36, this yields 5b²=36.",
-          "The rectangle's area is (2a)(2b)=8b²=288/5, so m+n=288+5=293."
+          "Put the large centre at O=(0,0). Internal tangency gives A=(9,0), B=(15,0), C=(−15,0). The vertical line AD meets the circle at D=(9,12). The rectangle’s half-width a and half-height b satisfy a²+b²=36.",
+          "DGF has base 2a and height 12−b. CHG has base 2b and height 24−a. Equating their areas gives a(12−b)=b(24−a).",
+          "Cancel the −ab terms to get 12a=24b, hence a=2b. Substituting into a²+b²=36 gives 5b²=36.",
+          "The rectangle’s area is (2a)(2b)=8b²=288/5 in lowest terms. The numerator and denominator add to 293."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2025II/solutions", reviewedOn: "2026-12-03" })
@@ -2196,19 +2205,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["最小公倍数", "容斥原理", "子集计数"]), ko: Object.freeze(["최소공배수", "포함·배제", "부분집합 세기"]), en: Object.freeze(["least common multiple", "inclusion-exclusion", "subset counting"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "2025=3⁴·5²，因此它有(4+1)(2+1)=15个正因数，共有2¹⁵个子集。所选因数的最小公倍数等于2025，当且仅当子集中至少有一个数含因子3⁴，且至少有一个数含因子5²。",
-          "15个因数中，不含3⁴的有12个，不含5²的有10个；两种条件都不满足的因数，其3的指数可取0至3共4种、5的指数可取0或1共2种，因此有8个。",
-          "容斥得有利子集数为2¹⁵−2¹²−2¹⁰+2⁸。除以总数2¹⁵，概率化简为(128−16−4+1)/128=109/128。因此m+n=109+128=237。"
+          "2025=3⁴×5²。3 的指数有五种，5 的指数有三种，所以共有 15 个因数和 2¹⁵ 个子集。",
+          "最小公倍数要达到 2025，子集必须至少有一个 81 的倍数和一个 25 的倍数。同一个因数也可以同时符合两项条件。",
+          "没有 81 的倍数时只能从 12 个因数中选，没有 25 的倍数时只能从 10 个因数中选。两类倍数都没有的子集从 8 个中选，前面减了两次，要加回一次。",
+          "把符合条件的个数和总数同时除以 2⁸，概率化为最简分数 109/128。分子加分母是 237。"
         ]),
         ko: Object.freeze([
-          "2025=3⁴·5²이므로 양의 약수는 (4+1)(2+1)=15개이고, 부분집합은 모두 2¹⁵개입니다. 선택한 수들의 최소공배수가 2025가 되려면 부분집합에 3⁴를 인수로 갖는 수가 적어도 하나, 5²를 인수로 갖는 수가 적어도 하나 있어야 합니다.",
-          "3⁴의 배수가 아닌 약수는 12개이므로 그런 수만 고르는 부분집합은 2¹²개입니다. 5²의 배수가 아닌 약수는 10개이므로 그 부분집합은 2¹⁰개입니다. 둘 다 아닌 약수는 3의 지수가 0~3, 5의 지수가 0~1인 4·2=8개입니다.",
-          "포함·배제를 쓰면 조건을 만족하는 부분집합은 2¹⁵−2¹²−2¹⁰+2⁸개입니다. 전체 2¹⁵개로 나누면 확률은 (128−16−4+1)/128=109/128입니다. 따라서 m+n=109+128=237입니다."
+          "2025=3⁴×5²입니다. 3의 지수는 다섯 가지, 5의 지수는 세 가지이므로 약수는 15개이고 부분집합은 2¹⁵개입니다.",
+          "최소공배수가 2025이려면 81의 배수가 하나 이상, 25의 배수가 하나 이상 들어가야 합니다. 같은 약수가 두 조건을 모두 만족할 수도 있습니다.",
+          "81의 배수가 없는 부분집합은 약수 12개에서 고릅니다. 25의 배수가 없는 것은 10개에서 고릅니다. 둘 다 없는 8개에서 고른 부분집합은 두 번 빠져 있으므로 한 번 더합니다.",
+          "유리한 경우의 수와 전체를 2⁸로 나누면 확률은 109/128입니다. 기약분수의 분자와 분모를 더하면 237입니다."
         ]),
         en: Object.freeze([
-          "Since 2025=3⁴·5², it has (4+1)(2+1)=15 positive divisors and 2¹⁵ subsets. A subset has lcm 2025 exactly when it contains a divisor with the full factor 3⁴ and a divisor with the full factor 5².",
-          "There are 12 divisors not divisible by 3⁴, so 2¹² subsets avoid all of them. There are 10 divisors not divisible by 5², giving 2¹⁰ subsets. Divisors divisible by neither have 3-exponent 0 through 3 and 5-exponent 0 or 1, so there are 4·2=8; 2⁸ subsets avoid both requirements.",
-          "Inclusion-exclusion gives 2¹⁵−2¹²−2¹⁰+2⁸ favorable subsets. Dividing by 2¹⁵ gives probability (128−16−4+1)/128=109/128. Thus m+n=109+128=237."
+          "Since 2025=3⁴×5², a divisor has five possible exponents of 3 and three of 5. Thus there are 15 divisors and 2¹⁵ subsets.",
+          "The LCM reaches 2025 if the subset includes a multiple of 81 and a multiple of 25. One divisor may satisfy both requirements.",
+          "A subset missing all multiples of 81 uses only 12 divisors. One missing all multiples of 25 uses 10. Add back subsets from the 8 divisors outside both groups, since they were subtracted twice.",
+          "Divide the valid count and the total by 2⁸. The reduced probability is 109/128, and its numerator plus denominator is 237."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2025II/solutions", reviewedOn: "2026-12-03" })
@@ -2219,22 +2231,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["그리디 알고리즘", "최적 조합", "나머지 분류"]), ko: Object.freeze(["그리디 알고리즘", "최적 조합", "나머지 분류"]), en: Object.freeze(["greedy algorithm", "optimal coin combinations", "residue casework"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "设q=⌊N/25⌋、r=N mod 25。任一最优方案至多用9枚1分硬币（10枚可换1枚10分）和4枚10分硬币（5枚可换2枚25分），所以其非25分硬币总值至多49分。最优方案只能用q枚或q−1枚25分硬币。",
-          "只用10分和1分硬币凑v分时，最少枚数为f(v)=⌊v/10⌋+(v mod 10)，贪心算法在余数r上正好达到这个数。若q≥1，唯一需要比较的替代方案是少用一枚25分硬币，再凑r+25分。",
-          "当r的个位数字为0至4时，f(r+25)比f(r)多7枚；少用一枚25分硬币后仍多6枚，贪心更好。当个位数字为5至9时，f(r+25)比f(r)少2枚；连同少用的一枚25分硬币，替代方案少3枚。因此贪心失败恰在q≥1且r属于5–9或15–19。",
-          "模25的这10个余数在1至1000中各出现40次，共400个；其中前10个值小于25、q=0，不属于失败情形。失败共有390个，成功数为1000−390=610。"
+          "设 q 为最多可用的 25 分硬币数。最优方案至多用九枚 1 分、四枚 10 分硬币，两类合计最多 49 分。因此只需比较用 q 枚或 q−1 枚 25 分硬币。",
+          "少用一枚 25 分硬币时，余数从 r 变成 r+25。个位至多为 4 时，增加两枚 10 分和五枚 1 分，总数多 6 枚。个位至少为 5 时，增加三枚 10 分、少用五枚 1 分，总数少 3 枚。",
+          "所以余数为 5–9 或 15–19 时，贪心法可能失败。必须原本有 25 分硬币可减，故还需 N≥25。",
+          "这十种余数各出现 40 次。去掉其中小于 25 的十个数，失败有 390 个，成功有 1000−390=610 个。"
         ]),
         ko: Object.freeze([
-          "q=⌊N/25⌋, r=N mod 25로 둡니다. 최적 조합에는 1센트 동전이 9개를 초과할 수 없습니다(10개를 10센트 동전 1개로 바꿀 수 있음). 10센트 동전도 4개를 초과할 수 없습니다(5개를 25센트 동전 2개로 바꿀 수 있음). 따라서 나머지 동전의 가치는 최대 49센트이고, 최적 조합은 25센트 동전을 q개 또는 q−1개 사용합니다.",
-          "10센트와 1센트 동전만으로 v센트를 만드는 최소 동전 수는 f(v)=⌊v/10⌋+(v mod 10)입니다. 그리디는 나머지 r에 대해 이 최소를 달성합니다. q≥1일 때 비교할 대안은 25센트 동전을 하나 덜 쓰고 r+25센트를 만드는 조합뿐입니다.",
-          "r의 일의 자리가 0~4이면 f(r+25)는 f(r)보다 7 크므로 25센트 동전 하나를 줄인 대안은 전체 동전 수가 6개 더 많습니다. 일의 자리가 5~9이면 f(r+25)는 f(r)보다 2 작아 대안이 전체 3개 적습니다. 따라서 그리디가 실패하는 경우는 q≥1이며 r=5~9 또는 15~19일 때입니다.",
-          "1부터 1000까지 이 10개 나머지 값은 각각 40번 나타나므로 400개입니다. 다만 25 미만인 첫 10개는 q=0이라 실패가 아닙니다. 실패는 390개, 성공은 1000−390=610개입니다."
+          "25센트 동전을 최대 q개 쓸 수 있다고 둡니다. 최소 동전 구성에는 1센트가 9개 이하, 10센트가 4개 이하입니다. 이 둘의 합은 최대 49센트이므로, 25센트 동전은 q개 또는 q−1개만 비교하면 됩니다.",
+          "25센트 한 개를 빼면 남은 금액은 r에서 r+25로 바뀝니다. r의 일의 자리가 4 이하면 10센트 2개와 1센트 5개가 늘어 총 6개가 늘고, 5 이상이면 10센트 3개가 늘고 1센트 5개가 줄어 총 3개가 줄어듭니다.",
+          "큰 동전부터 고르는 방법이 실패하는 나머지는 5–9와 15–19입니다. 25센트 동전을 한 개 이상 넣을 수 있어야 이 대안을 쓸 수 있으므로 N은 25 이상이어야 합니다.",
+          "해당 나머지는 각각 40번 나타납니다. 그중 25 미만인 10개를 빼면 실패가 390개이므로 성공은 1000−390=610개입니다."
         ]),
         en: Object.freeze([
-          "Let q=⌊N/25⌋ and r=N mod 25. An optimal collection uses at most 9 pennies (10 can be replaced by a dime) and at most 4 dimes (5 can be replaced by two quarters). Its dimes and pennies are therefore worth at most 49 cents, so an optimum uses either q quarters or q−1 quarters.",
-          "For v cents made only with dimes and pennies, the minimum number is f(v)=⌊v/10⌋+(v mod 10), which greedy achieves on remainder r. When q≥1, the only alternative to check uses one fewer quarter and makes r+25 cents with dimes and pennies.",
-          "If the units digit of r is 0–4, then f(r+25) exceeds f(r) by 7; after removing one quarter, the alternative still uses 6 more coins. If the units digit is 5–9, f(r+25) is 2 less than f(r), so the alternative uses 3 fewer coins overall. Greedy fails exactly when q≥1 and r is 5–9 or 15–19.",
-          "Each of these 10 residues occurs 40 times in 1 through 1000, giving 400 candidates. The first 10 values are below 25 and have q=0, so they are not failures. There are 390 failures and 1000−390=610 successes."
+          "Let q be the largest possible number of quarters. An optimal collection has at most nine pennies and four dimes, worth at most 49 cents. It therefore uses q quarters or one fewer.",
+          "Removing a quarter replaces the remainder r by r+25. A units digit at most 4 adds two dimes and five pennies, for six extra coins overall. A digit at least 5 adds three dimes but removes five pennies, saving three coins.",
+          "Greedy fails at remainders 5–9 and 15–19, provided there is a quarter to remove. The alternative applies only for N≥25.",
+          "The ten remainder classes contribute 40 values each. Removing the ten values below 25 leaves 390 failures and 1000−390=610 successes."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2025II/solutions", reviewedOn: "2026-12-03" })
@@ -2245,19 +2257,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["复合函数零点", "周期与图像相切", "导数"]), ko: Object.freeze(["합성함수의 영점", "주기와 접선", "도함수"]), en: Object.freeze(["zeros of a composite function", "periodicity and tangency", "derivative"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "令f(x)=sin(7πsin(5x))。其为0当且仅当7πsin(5x)是π的整数倍，即sin(5x)=k/7，其中k为−7至7的整数。区间0<x<2π对应5x走过五个完整周期。",
-          "k=0时，5x为π至9π的整数倍，共9个解。对k=±1,…,±6，每个水平值在每周期出现两次，共12·10=120个解。对k=±7，分别是正负波峰，每个在五个周期中出现5次，共10个解。因此n=9+120+10=139。",
-          "求导得f′(x)=35πcos(7πsin(5x))cos(5x)。在零点处，第一余弦因子等于±1而不为0，所以水平切线要求cos(5x)=0，即sin(5x)=±1。这样的点正是上述10个极值点，故t=10。最终n+t=139+10=149。"
+          "外层正弦的角是 π 的整数倍时才取零。因此 sin(5x)=k/7，其中 k 是 −7 到 7 的整数。内层正弦共经过五个周期。",
+          "k=0 时去掉两端，有 9 个解。十二个非零且不取极值的高度，每周期各有两个解，共 120 个。两个极值高度再给出 10 个。",
+          "在最高点或最低点附近，内层的变化量为 1−cos(5h)，其大小不超过 h² 的常数倍，所以外层在该零点的切线水平。其余零点处，内层曲线以非零斜率穿过该高度。",
+          "零点有 139 个，水平相切点有 10 个，相加得 149。"
         ]),
         ko: Object.freeze([
-          "f(x)=sin(7πsin(5x))가 0이 되는 조건은 7πsin(5x)가 π의 정수배인 것입니다. 따라서 sin(5x)=k/7이고 k는 −7부터 7까지의 정수입니다. 0<x<2π이면 5x는 정확히 다섯 주기를 돕니다.",
-          "k=0이면 5x가 π, 2π, …, 9π여서 해가 9개입니다. k=±1,…,±6의 12개 높이는 주기마다 각각 두 번 만나므로 120개입니다. k=±7은 파동의 극값이고 각각 다섯 번씩 나타나므로 10개입니다. 따라서 n=9+120+10=139입니다.",
-          "도함수는 f′(x)=35πcos(7πsin(5x))cos(5x)입니다. 영점에서는 첫 번째 코사인 인자가 ±1이므로 수평 접선이 되려면 cos(5x)=0이어야 합니다. 이는 sin(5x)=±1인 10개의 극값에서만 성립하므로 t=10입니다. 답은 n+t=139+10=149입니다."
+          "바깥 사인 함수의 값이 0이려면 각이 π의 정수배여야 합니다. 따라서 sin(5x)=k/7이며 k는 −7부터 7까지의 정수입니다. 5x는 다섯 주기를 지납니다.",
+          "k=0에서는 양끝을 빼면 9개입니다. k=±1부터 ±6까지는 높이마다 한 주기에 두 점이라 120개입니다. k=±7에서는 한 주기에 꼭대기와 바닥이 한 번씩 나타나 10개입니다.",
+          "바깥 사인 값은 각 영점 근처에서 안쪽 함수의 변화에 따라 움직입니다. 꼭대기와 바닥의 변화는 1−cos(5h)로 h²의 상수배 이하이므로 접선이 수평입니다. 그 밖의 점에서는 안쪽 값이 높이를 가로지릅니다.",
+          "영점이 139개이고 수평으로 닿는 점이 10개이므로 합은 149입니다."
         ]),
         en: Object.freeze([
-          "The equation sin(7πsin(5x))=0 holds exactly when 7πsin(5x) is an integer multiple of π. Thus sin(5x)=k/7 for an integer k from −7 to 7. As x runs from 0 to 2π, 5x completes five periods.",
-          "For k=0, 5x is π, 2π, …, 9π, giving 9 solutions. Each of the 12 levels k=±1,…,±6 is reached twice per period, giving 120 solutions. The two extreme levels k=±7 each occur 5 times, for 10 more. Hence n=9+120+10=139.",
-          "Differentiating gives f′(x)=35πcos(7πsin(5x))cos(5x). At a zero, the first cosine factor is ±1, so a horizontal tangent requires cos(5x)=0, or sin(5x)=±1. These are exactly the 10 extrema counted above, so t=10 and n+t=139+10=149."
+          "The outer sine is zero when its angle is an integer multiple of π. Thus sin(5x)=k/7 for an integer k from −7 to 7. The inner sine runs through five periods.",
+          "At k=0 there are 9 points after excluding the endpoints. Each of the twelve interior nonzero levels has two points per period, giving 120. The maximum and minimum levels give 10 more.",
+          "Near a maximum or minimum, the inner change is 1−cos(5h), bounded by a constant times h². The outer sine therefore has horizontal tangent there. At every other zero the inner curve crosses its level with nonzero slope.",
+          "There are 139 zeros and 10 horizontal tangencies. Their sum is 149."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2025II/solutions", reviewedOn: "2026-12-03" })
@@ -2268,19 +2283,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["连续区块", "组合计数", "分类求和"]), ko: Object.freeze(["연속 블록", "조합 계산", "경우별 합"]), en: Object.freeze(["consecutive blocks", "combinatorial counting", "case summation"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "条件等价于没有三把连续椅子都被占用，所以8把占用椅子组成若干个长度为1或2的极大区块。设区块数为m，则其中8−m个是长度2的区块、2m−8个是长度1的区块，因此4≤m≤8。",
-          "先从m个区块中选出8−m个双人区块，有C(m,8−m)种。8把空椅子形成包含两端在内的9个空隙，m个区块必须占据不同空隙，选法为C(9,m)。",
-          "所以N=Σ[m=4至8] C(m,8−m)C(9,m)=1·126+10·126+15·84+7·36+1·9=2907。除以1000的余数为907。"
+          "若三个相邻座位都有人，中间的人就有两个邻座。因此连续占用的座位块长为 1 或 2，八个人形成四到八块。",
+          "若有 m 块，则双人块有 8−m 个。先选哪些块是双人块。八把空椅子分出九个空档，选其中 m 个，从左到右各放一块。",
+          "把块型选法 C(m,8−m) 与空档选法 C(9,m) 相乘。将 m 从 4 到 8 的五个乘积相加，得 2907。",
+          "2907 除以 1000 的余数是 907。"
         ]),
         ko: Object.freeze([
-          "조건은 세 개 연속한 의자가 모두 선택되지 않는다는 뜻입니다. 따라서 선택된 8개 의자는 길이 1 또는 2인 연속 블록들로 나뉩니다. 블록 수를 m이라 하면 길이 2인 블록은 8−m개, 길이 1인 블록은 2m−8개이므로 4≤m≤8입니다.",
-          "m개 블록 중 길이 2인 블록을 고르는 방법은 C(m, 8−m)가지입니다. 비어 있는 의자 8개가 양 끝을 포함해 9개의 틈을 만들고, 각 블록은 서로 다른 틈에 하나씩 놓이므로 배치 방법은 C(9,m)가지입니다.",
-          "따라서 N=Σ[m=4부터 8] C(m,8−m)C(9,m)=1·126+10·126+15·84+7·36+1·9=2907입니다. 1000으로 나눈 나머지는 907입니다."
+          "세 의자가 연속으로 차면 가운데 사람이 두 사람과 이웃합니다. 따라서 차 있는 의자의 묶음은 길이가 1 또는 2입니다. 여덟 명을 나누므로 묶음 수 m은 4 이상 8 이하입니다.",
+          "두 자리 묶음은 8−m개입니다. 먼저 m개 중 두 자리 묶음을 고릅니다. 빈 의자 여덟 개가 만드는 아홉 칸 중 m개를 골라 왼쪽부터 묶음을 하나씩 놓습니다.",
+          "묶음 종류의 선택 수 C(m,8−m)과 위치 선택 수 C(9,m)을 곱합니다. m이 4부터 8까지일 때의 다섯 곱을 더하면 2907입니다.",
+          "2907을 1000으로 나눈 나머지는 907입니다."
         ]),
         en: Object.freeze([
-          "The rule means no three consecutive chairs are all occupied. Thus the 8 occupied chairs form maximal blocks of length 1 or 2. If there are m blocks, then 8−m are pairs and 2m−8 are singles, so 4≤m≤8.",
-          "Choose which 8−m of the m blocks are pairs in C(m,8−m) ways. The 8 empty chairs create 9 gaps, including the ends; place the m blocks in distinct gaps in C(9,m) ways.",
-          "Therefore N=Σ[m=4 to 8] C(m,8−m)C(9,m)=1·126+10·126+15·84+7·36+1·9=2907. The remainder modulo 1000 is 907."
+          "Three occupied chairs in a row would give the middle person two neighbours. So occupied runs have length 1 or 2, making between four and eight blocks.",
+          "With m blocks there are 8−m pairs. Choose which blocks are pairs. Choose m of the nine gaps around eight empty chairs, then put the blocks in those gaps from left to right.",
+          "Multiply C(m,8−m) choices of block types by C(9,m) choices of gaps. Adding the five products for m=4 through 8 gives 2907.",
+          "The remainder of 2907 upon division by 1000 is 907."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2025II/solutions", reviewedOn: "2026-12-03" })
@@ -2291,19 +2309,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["正多边形弦长", "最大公约数", "完美匹配"]), ko: Object.freeze(["정다각형의 현 길이", "최대공약수", "완전 매칭"]), en: Object.freeze(["regular-polygon chord lengths", "greatest common divisor", "perfect matchings"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "在正24边形中，两条弦等长当且仅当它们跨过相同的顶点步数。固定步长k（1≤k≤12），把每个顶点与沿两个方向相距k步的顶点相连；所选12条线段必须构成该图的完美匹配。",
-          "若k<12，图分成d=gcd(24,k)个互不相交的环，每个环长为24/d。偶环恰有两种交替完美匹配，奇环没有。因此该步长贡献2ᵈ（环长为偶数时），否则贡献0。",
-          "逐一计算：k=1,5,7,11各贡献2；k=2,10各贡献4；k=3,9各贡献8；k=4贡献16；k=6贡献64；k=8的环长为3，贡献0；k=12时是12条互不相交的直径，贡献1。总数为8+8+16+16+64+0+1=113。"
+          "等长的弦在正多边形上跨过相同的较短步数 k。把每个顶点与顺时针或逆时针相距 k 步的顶点相连。",
+          "当 k<12 时，设 d=gcd(24,k)，就有 d 个长度为 24÷d 的环。偶数环可以交替选边，从第一个顶点出发有两种选法。",
+          "奇数环无法把所有顶点配成对。k=8 时各环都是三角形。k=12 时，每个顶点只能和正对面的顶点配对。",
+          "如果有 d 个偶数环，每个环可独立选择，共有 2ᵈ 种。把表中的七项相加，得到 113 种。"
         ]),
         ko: Object.freeze([
-          "정24각형에서 두 현의 길이가 같은 것은 두 현이 꼭짓점 기준으로 같은 간격을 건너뛸 때뿐입니다. 공통 간격을 k (1≤k≤12)라 두고 각 꼭짓점을 양방향으로 k칸 떨어진 꼭짓점과 연결합니다. 12개 선분 선택은 이 그래프의 완전 매칭입니다.",
-          "k<12이면 그래프는 d=gcd(24,k)개의 서로소인 순환으로 나뉘고 각 순환의 길이는 24/d입니다. 짝수 길이 순환은 번갈아 변을 고르는 완전 매칭이 2개이고, 홀수 길이 순환은 완전 매칭이 없습니다. 따라서 해당 k의 기여는 짝수 순환일 때 2ᵈ, 아니면 0입니다.",
-          "각 k의 기여는 k=1,5,7,11에서 각각 2, k=2,10에서 각각 4, k=3,9에서 각각 8, k=4에서 16, k=6에서 64, k=8에서 0입니다. k=12는 지름만 가능하므로 1입니다. 합은 8+8+16+16+64+0+1=113입니다."
+          "같은 길이의 현은 꼭짓점 사이의 짧은 쪽 간격 k가 같습니다. 각 꼭짓점을 시계 방향 또는 반시계 방향으로 k칸 떨어진 점과 잇습니다.",
+          "k<12일 때 d=gcd(24,k)라 두면 길이 24÷d인 순환이 d개 생깁니다. 짝수 순환에서는 변을 하나씩 건너뛰어 고르는 방법이 두 가지입니다.",
+          "홀수 순환은 모든 꼭짓점을 짝지을 수 없습니다. k=8이면 길이 3인 순환이 생깁니다. k=12에서는 각 점이 맞은편 점과만 이어집니다.",
+          "짝수 순환이 d개일 때 순환마다 독립적으로 고르므로 2ᵈ가지입니다. 표의 일곱 경우를 합하면 113가지입니다."
         ]),
         en: Object.freeze([
-          "In a regular 24-gon, two chords have equal length exactly when they skip the same number of vertices. Fix a step k from 1 to 12 and connect each vertex to the vertices k steps away in either direction. The 12 chosen segments must form a perfect matching of this graph.",
-          "For k<12, the graph is a union of d=gcd(24,k) disjoint cycles, each of length 24/d. An even cycle has two alternating perfect matchings; an odd cycle has none. Thus this step contributes 2ᵈ if the cycle length is even, and 0 otherwise.",
-          "The contributions are 2 each for k=1,5,7,11; 4 each for k=2,10; 8 each for k=3,9; 16 for k=4; 64 for k=6; 0 for k=8, whose cycles have length 3; and 1 for k=12, where the diameters force the matching. Their sum is 8+8+16+16+64+0+1=113."
+          "Equal chords have the same shorter step k around the polygon. Join each vertex to the vertices k steps away clockwise and anticlockwise.",
+          "For k<12, let d=gcd(24,k). There are d cycles of length 24÷d. On an even cycle, alternate edges. Either of the two edges at the first vertex starts a complete pairing.",
+          "An odd cycle cannot pair every vertex. For k=8 the cycles are triangles. For k=12 each vertex has only its opposite vertex as a partner.",
+          "With d even-length cycles, each choice is independent, giving 2ᵈ ways. Adding the seven entries in the table gives 113."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2025II/solutions", reviewedOn: "2026-12-03" })
@@ -2314,19 +2335,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["三角形面积", "余弦定理", "递推关系"]), ko: Object.freeze(["삼각형의 넓이", "코사인 법칙", "반복 관계"]), en: Object.freeze(["triangle area", "law of cosines", "recurrence pattern"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "令rᵢ=A₁Aᵢ（2≤i≤11），并设公共角为θ。由cosθ=12/13得sinθ=5/13；面积条件给出(1/2)rᵢrᵢ₊₁(5/13)=1，因此每个相邻乘积rᵢrᵢ₊₁=26/5。相邻乘积恒定迫使长度交替为a,b,a,b,…，且ab=26/5；于是r₂=a、r₁₁=b。",
-          "由余弦定理，各中间边长s相同，且s²=a²+b²−2ab(12/13)=(a+b)²−20。令u=a+b。周长包括9条中间边和两条首尾边，所以9√(u²−20)+u=20。",
-          "平方整理得4u²+2u−101=0。取正根u=(9√5−1)/4。于是A₁A₂+A₁A₁₁=u，故m=9,n=5,p=1,q=4，所求和为19。"
+          "设公共角为 θ，A₁ 到 Aᵢ 的距离为 rᵢ。因为 sin θ=5/13，且各三角形面积都是 1，所以 rᵢrᵢ₊₁=26/5。",
+          "相邻两项的乘积固定，所以长度 a、b 交替出现。第一条边长是 a，最后一条边长是 b，且 ab=26/5。",
+          "由余弦定理，九条外边的长度都是 s。设 u=a+b，则 s²=u²−20，周长条件给出 9s+u=20。",
+          "把 9s=20−u 两边平方并整理，得到 4u²+2u−101=0。正根为 (9√5−1)/4，因此所求和为 19。"
         ]),
         ko: Object.freeze([
-          "rᵢ=A₁Aᵢ (2≤i≤11), 공통각을 θ라 둡니다. cosθ=12/13이므로 sinθ=5/13이고 넓이 조건은 (1/2)rᵢrᵢ₊₁(5/13)=1입니다. 따라서 모든 인접한 곱 rᵢrᵢ₊₁=26/5가 같습니다. 이에 따라 길이는 a,b,a,b,…로 번갈아 나오고 ab=26/5입니다. 특히 r₂=a, r₁₁=b입니다.",
-          "코사인 법칙에 따라 중간 변의 길이 s는 모두 같고 s²=a²+b²−2ab(12/13)=(a+b)²−20입니다. u=a+b라 두면 둘레는 중간 변 9개와 첫 변·끝 변의 합이므로 9√(u²−20)+u=20입니다.",
-          "제곱하여 정리하면 4u²+2u−101=0이고 양의 해는 u=(9√5−1)/4입니다. 따라서 A₁A₂+A₁A₁₁=u이므로 m=9, n=5, p=1, q=4이고 합은 19입니다."
+          "공통각을 θ, A₁에서 각 꼭짓점까지의 거리를 rᵢ라 합니다. sin θ=5/13이고 삼각형 넓이가 모두 1이므로 rᵢrᵢ₊₁=26/5입니다.",
+          "이웃한 두 길이의 곱이 일정하므로 길이는 a, b가 번갈아 나옵니다. 첫 변은 a, 끝 변은 b이며 ab=26/5입니다.",
+          "코사인 법칙을 쓰면 바깥쪽 아홉 변은 모두 길이 s입니다. u=a+b라 하면 s²=u²−20이고, 둘레는 9s+u=20입니다.",
+          "9s=20−u를 제곱해 정리하면 4u²+2u−101=0입니다. 양의 해 (9√5−1)/4를 쓰면 구하는 합은 19입니다."
         ]),
         en: Object.freeze([
-          "Let rᵢ=A₁Aᵢ for 2≤i≤11, and let the common angle be θ. Since cosθ=12/13, sinθ=5/13. Each area condition gives (1/2)rᵢrᵢ₊₁(5/13)=1, so every adjacent product is 26/5. The radii must alternate a,b,a,b,… with ab=26/5; in particular r₂=a and r₁₁=b.",
-          "By the law of cosines, each of the nine intermediate sides has the same length s, with s²=a²+b²−2ab(12/13)=(a+b)²−20. Let u=a+b. The perimeter consists of those nine sides plus the two endpoint lengths, so 9√(u²−20)+u=20.",
-          "Squaring and simplifying gives 4u²+2u−101=0. The positive root is u=(9√5−1)/4. Thus A₁A₂+A₁A₁₁=u, so m=9, n=5, p=1, q=4, and the requested sum is 19."
+          "Let θ be the common angle and rᵢ the distance from A₁ to Aᵢ. Since sin θ=5/13 and every triangle has area 1, each product rᵢrᵢ₊₁ equals 26/5.",
+          "Consecutive products are equal, so the lengths alternate a, b. The first side has length a and the last has length b, with ab=26/5.",
+          "The cosine rule gives the same length s for all nine outer edges. Set u=a+b. Then s²=u²−20, and the perimeter gives 9s+u=20.",
+          "Square 9s=20−u and simplify to 4u²+2u−101=0. The positive root is (9√5−1)/4, giving the requested sum 19."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2025II/solutions", reviewedOn: "2026-12-03" })
@@ -2337,19 +2361,25 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["变量代换", "既约分数", "中国剩余定理"]), ko: Object.freeze(["치환", "기약분수", "중국인의 나머지 정리"]), en: Object.freeze(["substitution", "reduced fractions", "Chinese remainder theorem"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "作代换yₖ=(2xₖ−1)/(xₖ+1)。代入原递推并化简得yₖ₊₁=yₖ(yₖ−1)。初值y₁=13/12。令dₖ=12^(2^(k−1))，可写yₖ=cₖ/dₖ，其中c₁=13且cₖ₊₁=cₖ(cₖ−dₖ)。由于dₖ是12的倍数，而c₁与12互质，递推保持cₖ与12互质，故gcd(cₖ,dₖ)=1。",
-          "反解得到xₖ=(dₖ+cₖ)/(2dₖ−cₖ)。分子、分母的公因数必整除它们的线性组合3dₖ与3cₖ，因此只能是3的因数；但dₖ被3整除而cₖ不被3整除，所以分子不被3整除，分数已约至最简。于是m+n=3dₖ；当k=2025时为3·12^(2^2024)。",
-          "模8下该幂为0。模125下，2^2024≡16 (mod 100)，所以12^(2^2024)≡12^16≡41 (mod 125)。同时它模8为0，故由中国剩余定理得其模1000余数为416。最终m+n≡3·416=1248≡248 (mod 1000)。"
+          "令 yₖ=(2xₖ−1)/(xₖ+1)，于是 yₖ−1=(xₖ−2)/(xₖ+1)。代入原递推式并约分，得到 yₖ₊₁=yₖ(yₖ−1)，且 y₁=13/12。",
+          "把 yₖ 写成 cₖ/dₖ。分母每次平方，分子变为 cₖ(cₖ−dₖ)。由于 dₖ 是 12 的幂且 c₁=13，分子与分母始终互质。",
+          "还原得到 xₖ=(d+c)/(2d−c)。公因数必须整除 3d 和 3c，而 3 不能整除 d+c。因此该分数已是最简分数，且 m+n=3d。",
+          "d 是 12 的 2²⁰²⁴ 次幂，所以是 8 的倍数。因为 2²⁰≡1 (mod 25)，指数除以 25 余 16，且指数是 4 的倍数。因此指数除以 100 余 16。",
+          "由 12¹⁰⁰≡1 (mod 125)，可用 12¹⁶ 除以 125 的余数 41。416 同时满足两个余数条件，故 3×416 除以 1000 余 248。"
         ]),
         ko: Object.freeze([
-          "yₖ=(2xₖ−1)/(xₖ+1)로 치환하면 원래 점화식은 yₖ₊₁=yₖ(yₖ−1)로 바뀝니다. y₁=13/12입니다. dₖ=12^(2^(k−1))라 두면 yₖ=cₖ/dₖ로 쓸 수 있고, c₁=13, cₖ₊₁=cₖ(cₖ−dₖ)입니다. dₖ는 12의 배수이고 c₁은 12와 서로소이므로 cₖ도 12와 서로소를 유지하여 gcd(cₖ,dₖ)=1입니다.",
-          "치환을 풀면 xₖ=(dₖ+cₖ)/(2dₖ−cₖ)입니다. 분자와 분모의 공약수는 선형결합 3dₖ와 3cₖ를 나누어야 하므로 3의 약수여야 합니다. dₖ는 3의 배수지만 cₖ는 아니므로 분자는 3의 배수가 아니고, 이 분수는 기약입니다. 따라서 m+n=3dₖ=3·12^(2^2024)입니다.",
-          "이 거듭제곱은 법 8에서 0입니다. 법 125에서는 2^2024≡16 (mod 100)이므로 12^(2^2024)≡12^16≡41 (mod 125)입니다. 중국인의 나머지 정리에 따라 법 1000의 나머지는 416입니다. 따라서 m+n≡3·416=1248≡248 (mod 1000)입니다."
+          "yₖ=(2xₖ−1)/(xₖ+1)로 바꾸면 yₖ−1=(xₖ−2)/(xₖ+1)입니다. 원래 점화식에 대입해 약분하면 yₖ₊₁=yₖ(yₖ−1)이고 y₁=13/12입니다.",
+          "yₖ=cₖ/dₖ로 쓰면 분모는 매번 제곱되고 분자는 cₖ(cₖ−dₖ)입니다. dₖ는 12의 거듭제곱이고 c₁=13이므로 두 수는 계속 서로소입니다.",
+          "xₖ=(d+c)/(2d−c)로 돌아갑니다. 공약수는 3d와 3c를 모두 나눠야 합니다. 3이 d+c를 나누지 않으므로 기약분수이고, 분자와 분모의 합은 3d입니다.",
+          "d는 12를 2²⁰²⁴제곱한 수이므로 8의 배수입니다. 2²⁰을 25로 나누면 나머지가 1이고 2²⁰24는 4의 배수여서, 지수를 100으로 나눈 나머지는 16입니다.",
+          "12¹⁰⁰을 125로 나누면 나머지가 1이므로 12¹⁶의 나머지 41을 씁니다. 8의 배수인 416이 두 조건을 만족합니다. 3×416을 1000으로 나눈 나머지는 248입니다."
         ]),
         en: Object.freeze([
-          "Set yₖ=(2xₖ−1)/(xₖ+1). Substitution into the recurrence simplifies to yₖ₊₁=yₖ(yₖ−1), with y₁=13/12. Let dₖ=12^(2^(k−1)) and write yₖ=cₖ/dₖ. Then c₁=13 and cₖ₊₁=cₖ(cₖ−dₖ). Because dₖ is divisible by 12 and c₁ is coprime to 12, every cₖ remains coprime to 12; hence gcd(cₖ,dₖ)=1.",
-          "Solving for xₖ gives xₖ=(dₖ+cₖ)/(2dₖ−cₖ). Any common divisor of numerator and denominator must divide their linear combinations 3dₖ and 3cₖ, so it divides 3. Since dₖ is divisible by 3 but cₖ is not, the numerator is not divisible by 3, and the fraction is reduced. Therefore m+n=3dₖ=3·12^(2^2024).",
-          "This power is 0 modulo 8. Modulo 125, 2^2024≡16 (mod 100), so 12^(2^2024)≡12^16≡41 (mod 125). The Chinese remainder theorem gives 12^(2^2024)≡416 (mod 1000), hence m+n≡3·416=1248≡248 (mod 1000)."
+          "Set yₖ=(2xₖ−1)/(xₖ+1), so yₖ−1=(xₖ−2)/(xₖ+1). The original recurrence gives yₖ₊₁=yₖ(yₖ−1), with y₁=13/12.",
+          "Write yₖ=cₖ/dₖ. The denominator squares and the numerator becomes cₖ(cₖ−dₖ). Since dₖ is a power of 12 and c₁=13, the terms stay coprime.",
+          "Invert the substitution: xₖ=(d+c)/(2d−c). A common divisor divides 3d and 3c. As 3 does not divide d+c, the fraction is reduced and m+n=3d.",
+          "The number d is 12 raised to 2²⁰²⁴, so it is divisible by 8. Its exponent is 16 modulo 25 because 2²⁰≡1 (mod 25), and it is divisible by 4. Thus the exponent is 16 modulo 100.",
+          "Since 12¹⁰⁰≡1 (mod 125), use 12¹⁶≡41 (mod 125). The number 416 fits both remainders. Then 3×416 leaves 248 modulo 1000."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2025II/solutions", reviewedOn: "2026-12-03" })
@@ -2360,22 +2390,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["等边三角形", "三角恒等式", "面积分割"]), ko: Object.freeze(["정삼각형", "삼각함수 항등식", "넓이 분할"]), en: Object.freeze(["equilateral triangle", "trigonometric identities", "area decomposition"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "AK=AL=KL=14，所以△AKL为等边三角形。令α=∠BAK、β=∠LAC，则AB=28cosα、AC=28cosβ，因为K、L分别在相应边的垂直平分线上。由直角三角形ABC及BC=38，得cos²α+cos²β=361/196，从而cos2α+cos2β=165/98。",
-          "根据点位关系，若射线AL先于AK，会导致α、β均大于60°，进而AB、AC均小于14，与AB²+AC²=38²矛盾。因此α+β=30°。和化积给出√3 cos(α−β)=165/98，所以cos(α−β)=55√3/98。",
-          "把四边形面积写成[ABC]−[ABK]−[ACL]−[AKL]。[ABC]=196(cos(α−β)+cos(α+β))=208√3；[ABK]+[ACL]=196sin(α+β)cos(α−β)=55√3；[AKL]=49√3。",
-          "所以[BKLC]=208√3−55√3−49√3=104√3，故n=104。"
+          "AK=AL=KL=14，所以 AKL 是等边三角形。设 α=∠BAK、β=∠LAC，由两个等腰三角形可得 AB=28cos α、AC=28cos β。",
+          "若从 AB 转起先经过 AL，两角都大于 60°，则 AB、AC 均小于 14，与 BC=38 矛盾。因此 α+β=30°。再用勾股定理和两角和公式求 cos(α−β)。",
+          "大三角形的面积为 ½AB·AC=208√3。两个侧边三角形的面积和是 55√3，等边三角形 AKL 的面积为 49√3。",
+          "从 ABC 的面积中减去这三个三角形的面积，得到 [BKLC]=(208−55−49)√3=104√3。"
         ]),
         ko: Object.freeze([
-          "AK=AL=KL=14이므로 △AKL은 정삼각형입니다. α=∠BAK, β=∠LAC라 두면 K와 L이 각각 해당 변의 수직이등분선 위에 있으므로 AB=28cosα, AC=28cosβ입니다. 직각삼각형 ABC와 BC=38에서 cos²α+cos²β=361/196, 따라서 cos2α+cos2β=165/98입니다.",
-          "점의 위치상 AL이 AK보다 먼저 놓이면 α와 β가 모두 60°보다 커져 AB, AC가 모두 14보다 작아지고, AB²+AC²=38²와 모순입니다. 그러므로 α+β=30°입니다. 합을 곱으로 바꾸면 √3 cos(α−β)=165/98이므로 cos(α−β)=55√3/98입니다.",
-          "사각형 넓이는 [ABC]−[ABK]−[ACL]−[AKL]입니다. [ABC]=196(cos(α−β)+cos(α+β))=208√3이고, [ABK]+[ACL]=196sin(α+β)cos(α−β)=55√3입니다. 정삼각형 넓이 [AKL]=49√3입니다.",
-          "따라서 [BKLC]=208√3−55√3−49√3=104√3이므로 n=104입니다."
+          "AK=AL=KL=14이므로 △AKL은 정삼각형입니다. α=∠BAK, β=∠LAC라 하면 이등변삼각형에서 AB=28cos α, AC=28cos β입니다.",
+          "AL이 AK보다 AB에 가까우면 두 각이 모두 60°보다 커져 AB와 AC가 14보다 작습니다. BC=38에 어긋나므로 α+β=30°입니다. 피타고라스 정리와 덧셈정리로 cos(α−β)를 구합니다.",
+          "큰 삼각형의 넓이는 ½AB·AC=208√3입니다. 같은 식으로 [ABK]+[ACL]=55√3이고, 정삼각형 AKL의 넓이는 49√3입니다.",
+          "큰 삼각형에서 색칠한 세 삼각형을 빼면 [BKLC]=(208−55−49)√3=104√3입니다."
         ]),
         en: Object.freeze([
-          "Since AK=AL=KL=14, triangle AKL is equilateral. Let α=∠BAK and β=∠LAC. The equal distances place K and L on the perpendicular bisectors of AB and AC, giving AB=28cosα and AC=28cosβ. From the right triangle ABC with BC=38, cos²α+cos²β=361/196, hence cos2α+cos2β=165/98.",
-          "The stated interior placement rules out AL occurring before AK from AB toward AC: then both α and β exceed 60°, forcing AB and AC below 14, contrary to AB²+AC²=38². Thus α+β=30°. A sum-to-product identity gives √3 cos(α−β)=165/98, so cos(α−β)=55√3/98.",
-          "Decompose the quadrilateral area as [ABC]−[ABK]−[ACL]−[AKL]. We get [ABC]=196(cos(α−β)+cos(α+β))=208√3, [ABK]+[ACL]=196sin(α+β)cos(α−β)=55√3, and [AKL]=49√3.",
-          "Therefore [BKLC]=208√3−55√3−49√3=104√3, so n=104."
+          "AK=AL=KL=14 makes AKL equilateral. Set α=∠BAK and β=∠LAC. The isosceles triangles give AB=28cos α and AC=28cos β.",
+          "If AL came before AK from AB, both angles would exceed 60°, giving AB,AC<14 and contradicting BC=38. Hence α+β=30°. Use Pythagoras and the addition rule to find cos(α−β).",
+          "The outer area is ½AB·AC=208√3. The two side triangles total 55√3, and the equilateral triangle AKL has area 49√3.",
+          "Remove the three triangles from ABC. The remaining area is [BKLC]=(208−55−49)√3=104√3."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2025II/solutions", reviewedOn: "2026-12-03" })
@@ -2386,19 +2416,25 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["全局最小值", "重根", "韦达定理"]), ko: Object.freeze(["최솟값", "중근", "비에타 관계"]), en: Object.freeze(["global minimum", "repeated roots", "Vieta relations"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "令x=2z、k=2t²（t>0），并设a=3、b=6、c=7。除去正因子后，f(2z)与8(z−a²)(z−b²)(z−c²)(z−t²)/z相同。若最小值为h，则乘以z并减去h后得到首一四次多项式P(z)=(z−a²)(z−b²)(z−c²)(z−t²)−(h/8)z。",
-          "最小值在两个不同正数处达到，因此P在正轴上有两个不同的偶重根。四次首一多项式只能是P(z)=(z²−Sz+Q)²。比较系数：2S=a²+b²+c²+t²，Q=abct；再比较z²项并整理，得到(a²+t²−b²−c²)²−4(at−bc)²=0。",
-          "差平方分解为[(t+a)²−(b+c)²][(t−a)²−(b−c)²]=0。代入a=3,b=6,c=7，正根t为2、4、10。故k=2t²分别为8、32、200；题目说明恰有三个这样的k，因此其和为240。"
+          "取正数 z、t，使 x=2z、k=2t²。图中以 k=32 为例，函数在两点取得同一个最小值 h。",
+          "把 f(2z)−h 乘以 z/8，得到 z>0 时非负的四次式 P(z)。它在两个最小点处均不变号，因此两个根的重数都是偶数。",
+          "P 是首一四次式，所以 P(z)=(z²−Sz+Q)²。比较 z³、z² 的系数与常数项，得到图中的三个式子。",
+          "把最后一个式子因式分解，再代入 a=3、b=6、c=7。t 的正数候选值为 2、4、10。",
+          "题目给出恰有三个 k 值，所以 8、32、200 都符合条件。它们的和是 240。"
         ]),
         ko: Object.freeze([
-          "x=2z, k=2t²(t>0)로 바꾸고 a=3,b=6,c=7이라 둡니다. 양의 인자를 정리하면 f(2z)는 8(z−a²)(z−b²)(z−c²)(z−t²)/z와 같습니다. 최솟값을 h라 할 때, 양변에 z를 곱해 얻는 다항식 P(z)=(z−a²)(z−b²)(z−c²)(z−t²)−(h/8)z는 모든 양의 z에서 0 이상입니다.",
-          "서로 다른 두 양수에서 최솟값을 가지므로 P는 양의 축에서 서로 다른 두 중근을 갖습니다. 4차 최고차항 계수가 1이므로 P(z)=(z²−Sz+Q)²입니다. 계수 비교로 2S=a²+b²+c²+t², Q=abct를 얻습니다. z² 계수까지 비교해 정리하면 (a²+t²−b²−c²)²−4(at−bc)²=0입니다.",
-          "차의 제곱으로 인수분해하면 [(t+a)²−(b+c)²][(t−a)²−(b−c)²]=0입니다. a=3,b=6,c=7을 대입하면 양의 t는 2,4,10입니다. 따라서 k=2t²는 8,32,200이고, 조건상 세 값 모두 해당하므로 합은 240입니다."
+          "양수 z,t를 써서 x=2z, k=2t²로 놓습니다. 그림은 k=32일 때 두 점에서 같은 최솟값 h에 이르는 모습입니다.",
+          "f(2z)−h에 z/8을 곱하면 양의 z에서 0 이상인 사차식 P(z)를 얻습니다. 두 최소점에서 부호가 바뀌지 않아 두 점이 모두 중근입니다.",
+          "최고차항 계수가 1이므로 P(z)=(z²−Sz+Q)²입니다. z³, z²의 계수와 상수항을 비교해 그림의 세 식을 얻습니다.",
+          "마지막 식을 인수분해하고 a=3, b=6, c=7을 대입합니다. 양의 해 t는 2, 4, 10입니다.",
+          "문제에서 가능한 k가 세 개라고 했으므로 8, 32, 200은 모두 해당합니다. 합은 240입니다."
         ]),
         en: Object.freeze([
-          "Set x=2z and k=2t² with t>0, and let a=3, b=6, c=7. Up to a positive factor, f(2z)=8(z−a²)(z−b²)(z−c²)(z−t²)/z. If the minimum is h, then P(z)=(z−a²)(z−b²)(z−c²)(z−t²)−(h/8)z is a monic quartic nonnegative for positive z.",
-          "The minimum occurs at two distinct positive inputs, so P has two distinct positive roots of even multiplicity. It must be P(z)=(z²−Sz+Q)². Comparing coefficients gives 2S=a²+b²+c²+t² and Q=abct. Comparing the z² coefficients as well and simplifying yields (a²+t²−b²−c²)²−4(at−bc)²=0.",
-          "Factor the difference of squares as [(t+a)²−(b+c)²][(t−a)²−(b−c)²]=0. With a=3, b=6, c=7, the positive possibilities are t=2,4,10, so k=2t² is 8,32,200. The problem states there are exactly three such values, so their sum is 240."
+          "Set x=2z and k=2t² with z,t positive. The graph shows how the same minimum h is reached twice for k=32.",
+          "Multiply f(2z)−h by z/8 to obtain a quartic P(z) that is nonnegative for z>0. Its sign does not change at either minimum, so each root has even multiplicity.",
+          "Since P is monic of degree four, P(z)=(z²−Sz+Q)². Match the z³ and z² coefficients and the constant term to obtain the three equations shown.",
+          "Factor the last equation and substitute a=3, b=6, c=7. The positive possibilities for t are 2, 4 and 10.",
+          "The question guarantees three valid k values, so 8, 32 and 200 all qualify. Their sum is 240."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2025II/solutions", reviewedOn: "2026-12-03" })
