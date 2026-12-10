@@ -11,6 +11,12 @@
  function pack(){return packs.get(key());}
  function isRunning(){return Boolean(window.GFIELDOriginalPaperExam&&window.GFIELDOriginalPaperExam.isRunning());}
  function contentLanguage(){return kind==='solutions'?(solutionLanguage||language):language;}
+ function initialSolutionLanguage(readiness){
+   // AIME packs can register before the interface writes its locale to <html>.
+   const requested=window.GFIELDContentI18n?.current()||document.documentElement.lang;
+   const locale=requested==='en-SG'?'en':requested;
+   return readiness.languages.includes(locale)?locale:readiness.languages[0];
+ }
  function contentPaperTitle(p=identity(),lang=contentLanguage()){
   if(p.year!==2021||!['amc10','amc12'].includes(p.program)||!['A','B','C','D'].includes(p.form))return $('book-identity').textContent;
   const season=({ko:['봄','가을'],en:['Spring','Fall'],'zh-Hans':['春季','秋季']})[lang]||['Spring','Fall'];
@@ -175,7 +181,7 @@
  document.querySelectorAll('[data-solution-language]').forEach(button=>button.addEventListener('click',()=>{const own=solutionPacks.get(key());if(kind!=='solutions'||isRunning()||!own||!own.readiness.languages.includes(button.dataset.solutionLanguage))return;solutionLanguage=button.dataset.solutionLanguage;render();}));
  document.querySelectorAll('[data-edited-density]').forEach(b=>b.addEventListener('click',()=>{density=Number(b.dataset.editedDensity);render();}));$('edited-questions').addEventListener('click',()=>{kind='questions';render();});$('edited-solutions').addEventListener('click',()=>{if(canSolve()&&!isRunning()){kind='solutions';render();}});$('edited-print').addEventListener('click',print);
  $('edited-import-file').addEventListener('change',async event=>{const file=event.target.files&&event.target.files[0];if(!file)return;const source=key();try{if(file.size>16000000)throw Error('large-file');const data=JSON.parse(await file.text());if(source!==key()||isRunning())throw Error('changed-paper');const ready=register(data);$('edited-import-status').textContent=ui().imported;selectLanguage(ready.languages.includes('ko')?'ko':ready.languages[0]);}catch(_){$('edited-import-status').textContent=ui().importError;}finally{event.target.value='';}});
- function registerSolutions(data){const readiness=layout.validateSolutions(data,identity(),window.GFIELDAMCOriginalAnswerKeyReference);if(solutionPacks.size>=5&&!solutionPacks.has(key()))solutionPacks.delete(solutionPacks.keys().next().value);solutionPacks.set(key(),{data,readiness});const locale=document.documentElement.lang||'ko';solutionLanguage=readiness.languages.includes(locale)?locale:readiness.languages[0];refresh();return readiness;}
+ function registerSolutions(data){const readiness=layout.validateSolutions(data,identity(),window.GFIELDAMCOriginalAnswerKeyReference);if(solutionPacks.size>=5&&!solutionPacks.has(key()))solutionPacks.delete(solutionPacks.keys().next().value);solutionPacks.set(key(),{data,readiness});solutionLanguage=initialSolutionLanguage(readiness);refresh();return readiness;}
  function loadAimeSolutions(paper){
   if(paper.program!=='aime'||solutionPacks.has(key()))return;
   const data=window.GFIELDPaperReviewStudy?.solutionPackFor(paper);
@@ -183,7 +189,7 @@
   try{registerSolutions(data);}catch(_){/* Require the complete paper and verified key before exposing the print view. */}
  }
  async function loadApproved(){const catalog=window.GFIELDPublicPaperEditions,p=identity(),source=key();if(!catalog)return;loadAimeSolutions(p);const jobs=[[catalog.entryFor(p.program,p.year,p.form),register,packs],[catalog.solutionEntryFor&&catalog.solutionEntryFor(p.program,p.year,p.form),registerSolutions,solutionPacks]];await Promise.all(jobs.map(async([entry,registerData,cache])=>{if(!entry||cache.has(source))return;try{const response=await fetch(entry.url,{credentials:'same-origin'});if(!response.ok)throw Error('unavailable-manuscript');const text=await response.text();if(text.length>16000000||source!==key())return;registerData(JSON.parse(text));if(cache===packs){const requested=new URLSearchParams(location.search).get('paperLanguage');if(requested&&!isRunning())selectLanguage(requested);}}catch(_){/* Incomplete material stays unavailable. */}}));if(source===key()&&new URLSearchParams(location.search).get('view')==='solutions'&&canSolve()&&!isRunning()){mode='edited';kind='solutions';refresh();render();}}
- function sync(){if(sourceKey!==key()){sourceKey=key();token++;cache=null;busy=false;mode='original';language=reader.currentLanguage();lastEditedLanguage='en';const saved=solutionPacks.get(key());solutionLanguage=saved?(saved.readiness.languages.includes(document.documentElement.lang)?document.documentElement.lang:saved.readiness.languages[0]):null;kind='questions';$('edited-paper-pages').replaceChildren();$('edited-paper-status').textContent='';if(printFrame){printFrame.remove();printFrame=null;}loadApproved();}refresh();}
+ function sync(){if(sourceKey!==key()){sourceKey=key();token++;cache=null;busy=false;mode='original';language=reader.currentLanguage();lastEditedLanguage='en';const saved=solutionPacks.get(key());solutionLanguage=saved?initialSolutionLanguage(saved.readiness):null;kind='questions';$('edited-paper-pages').replaceChildren();$('edited-paper-status').textContent='';if(printFrame){printFrame.remove();printFrame=null;}loadApproved();}refresh();}
  document.addEventListener('gfield:paper-marks-ready',sync);document.addEventListener('gfield:paper-study-result',refresh);
  new MutationObserver(()=>{if(isRunning()&&kind==='solutions'){kind='questions';render();}refresh();}).observe(document.body,{attributes:true,attributeFilter:['class']});
  new MutationObserver(refresh).observe(host,{attributes:true,attributeFilter:['data-render-state']});let locale=document.documentElement.lang;new MutationObserver(()=>{if(locale!==document.documentElement.lang){locale=document.documentElement.lang;refresh();}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(fit,120);});

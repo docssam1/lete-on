@@ -237,6 +237,83 @@
     return art;
   }
 
+  const coinLabels=[
+    ['앨리스','밥','캐럴','필요한 동전 수','실패'],
+    ['Alice','Bob','Carol','Coins still needed','Failure'],
+    ['爱丽丝','鲍勃','卡罗尔','还缺的硬币数','失败']
+  ];
+  function probability(step,t,locale){
+    const [alice,bob,carol,needs,fail]=coinLabels[locale];
+    if(step===1){
+      return mark('coin-boundaries',[alice,bob,carol].map((label,i)=>cell(58+128*i,56,128,42,label)+
+        formula(122+128*i,121,[['1','3']],1,17)).join('')+
+        formula(250,189,['P(0,b) = 2⁻ᵇ     P(a,0) = 2⁻ᵃ'],t,23));
+    }
+    if(step===2){
+      const boxes=[['(a−1,b)',74,alice],['(a,b−1)',250,bob],[fail,426,carol]];
+      let diagram=cell(195,41,110,42,'(a,b)',true);
+      boxes.forEach(([target,x,label])=>{
+        diagram+=stroke([250,83],[x,123],C.teal,part(t,0,.5))+
+          cell(x-58,123,116,42,target)+note(x,187,label);
+      });
+      return mark('next-coin-outcomes',diagram+formula(250,229,
+        ['P(a,b) = ',['P(a−1,b) + P(a,b−1)','3']],part(t,.43,1),18));
+    }
+    const cells=[
+      [['1','1'],['1','2'],['1','4']],
+      [['1','2'],['1','3'],['7','36']],
+      [['1','4'],['7','36'],['7','54']]
+    ];
+    let table=note(250,28,needs)+cell(96,44,60,35,'a, b');
+    for(let n=0;n<3;n++){
+      table+=cell(156+n*82,44,82,35,String(n))+cell(96,79+n*39,60,39,String(n));
+    }
+    cells.forEach((row,a)=>row.forEach((parts,b)=>{
+      const x=156+b*82,y=79+a*39,last=a===2&&b===2;
+      table+=rect(x,y,82,39,{stroke:C.line,fill:last?C.light:C.paper});
+      const printed=last&&step===3?['?']:a===0&&b===0?['1']:[parts];
+      table+=formula(x+41,y+19,printed,last&&step===4?part(t,0,.57):1,15);
+    }));
+    return step===3?mark('coin-state-table',table):
+      mark('required-probability',table+formula(250,226,['100 × 7 + 54 = 754'],part(t,.48,1),23));
+  }
+
+  const seriesLabels=[
+    ['8의 약수','소수 부분 T','백의 자리','십의 자리','일의 자리'],
+    ['Divisors of 8','Fractional tail T','Hundreds','Tens','Units'],
+    ['8 的因数','小数部分 T','百位','十位','个位']
+  ];
+  function series(step,t,locale){
+    const [divisors,tail,hundreds,tens,units]=seriesLabels[locale];
+    if(step===1){
+      const ks=[1,2,3,4,8], exponents=[1,2,3,4,5,6,7,8];
+      let table=cell(47,64,54,24,'k, n');
+      exponents.forEach((n,i)=>{table+=cell(101+i*44,64,44,24,String(n),n===8);});
+      ks.forEach((k,row)=>{
+        const y=88+row*23;
+        table+=cell(47,y,54,23,String(k),8%k===0);
+        exponents.forEach((n,i)=>{table+=cell(101+i*44,y,44,23,n%k===0?'•':'',n===8&&n%k===0);});
+      });
+      return mark('divisor-exponents',formula(250,34,[['1','10ᵏ−1'],' = 10⁻ᵏ + 10⁻²ᵏ + ⋯'],t,18)+
+        table+note(250,232,divisors+'  ·  1, 2, 4, 8'));
+    }
+    if(step===2){
+      return mark('tail-less-than-one',note(250,41,tail)+
+        formula(250,83,['d(101) = 2'],part(t,0,.37),23)+
+        formula(250,142,['d(100+m) ≤ 22 · 2ᵐ⁻²   (m ≥ 2)'],part(t,.28,.73),22)+
+        formula(250,208,['0 < T ≤ ',['2','10'],' + ',['11','40'],' < 1'],part(t,.64,1),24));
+    }
+    const factored=['2 × 7²','3² × 11','2² × 5²'], places=[hundreds,tens,units];
+    let visual='';
+    for(const [j,power] of ['10²','10¹','10⁰'].entries()){
+      const x=52+j*132;
+      visual+=cell(x,43,132,32,places[j],step===4)+cell(x,75,132,32,String(98+j))+cell(x,107,132,32,factored[j])+
+        cell(x,139,132,32,['6','6','9'][j],true)+text(x+66,195,power,{size:17});
+    }
+    return step===3?mark('last-three-coefficients',visual):
+      mark('last-three-digits',visual+formula(250,227,['600 + 60 + 9 = 669'],t,25));
+  }
+
   coordinates.viewBox=numerals.viewBox=selections.viewBox='0 0 500 256';
   coordinates.stepCount=4;
   coordinates.base=axesABED;
@@ -244,6 +321,9 @@
   tangency.stepCount=4;
   tangency.viewBox='0 0 500 268';
   tangency.base=tangentBase;
+  probability.stepCount=4;
+  series.stepCount=4;
+  probability.viewBox=series.viewBox='0 0 500 257';
   selections.stepCount=4;
-  window.GFIELDProcessAIMEII2026=Object.freeze({2:paths,3:coordinates,4:numerals,5:selections,6:tangency});
+  window.GFIELDProcessAIMEII2026=Object.freeze({2:paths,3:coordinates,4:numerals,5:selections,6:tangency,7:probability,9:series});
 })();

@@ -350,12 +350,14 @@ test('2026 AIME II question 2 shows the three routes before the count in both re
  }finally{await page.close();}
 });
 
-test('2026 AIME II questions 3–6 synchronize their own figures and localized steps in both reviews',async()=>{
+test('2026 AIME II questions 3–7 and 9 synchronize their own figures and localized steps in both reviews',async()=>{
  const cases=[
   [3,['coordinate-candidates','candidate-elimination','coordinate-area','allowed-heights'],/503/,['C 的两个可能位置','Possible locations of C','가능한 C']],
   [4,['single-digits','base-and-place-value','two-digit-cases','three-digit-complement','digit-count-total'],/279/,['一位数','One digit','한 자리']],
   [5,['equal-draw-patterns','combination-ratios','first-five-totals','sum-of-totals'],/190/,['红珠 r','Red r','빨간 공 r']],
-  [6,['parabola-point','circle-distance','radius-nine','vertex-contact'],/50/,['圆心','Centre of the circles','원의 중심']]
+  [6,['parabola-point','circle-distance','radius-nine','vertex-contact'],/50/,['圆心','Centre of the circles','원의 중심']],
+  [7,['coin-boundaries','next-coin-outcomes','coin-state-table','required-probability'],/754/,['爱丽丝','Alice','앨리스']],
+  [9,['divisor-exponents','tail-less-than-one','last-three-coefficients','last-three-digits'],/669/,['8 的因数','Divisors of 8','8의 약수']]
  ];
  for(const [number,marks,answer,firstLabels] of cases){
   const page=await open('&locale=zh-Hans&form=II#aime-2026II-q'+number,15,'aime',true,2026);
@@ -434,10 +436,12 @@ test('an active AIME timer suppresses a bookmarked question helper after reload'
 });
 
 test('AIME II opens and prints GFIELD’s three language solution sheets with integer answers',async()=>{
- const page=await open('&locale=ko&form=II&view=solutions',15,'aime',true,2023);
+ const page=await open('&locale=zh-Hans&form=II&view=solutions',15,'aime',true,2023);
  try{
   const articles=page.locator('.edited-own-solution');
   await articles.nth(14).waitFor();
+  assert.equal(await page.locator('.edited-sheet').first().getAttribute('lang'),'zh-Hans');
+  assert.match(await articles.first().locator('.edited-solution-title').textContent(),/[\u3400-\u9fff]/);
   for(const locale of ['en','zh-Hans','ko']){
    await page.locator('[data-solution-language="'+locale+'"]').click();
    await page.waitForFunction(lang=>document.querySelector('.edited-sheet')?.lang===lang&&!document.querySelector('#edited-print').disabled,locale);

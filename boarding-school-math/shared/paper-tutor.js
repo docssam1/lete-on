@@ -189,7 +189,7 @@
   const loadAll=async files=>{for(const f of files)await loadScript(f);};
   const paperKey=p=>[p.program,p.year,p.form].join(':');
   function motionFiles(p){
-    if(p.program==='aime')return p.year===2026&&p.form==='II'?['motion-aime-2026-ii.js?v=20261211-3']:[];
+    if(p.program==='aime')return p.year===2026&&p.form==='II'?['motion-aime-2026-ii.js?v=20261211-4']:[];
     if(p.program==='amc8'&&!p.form)return amc8Files[p.year];
     const form=String(p.form||'').toLowerCase();
     const suffix=p.year+'-'+form;

@@ -1263,19 +1263,19 @@
       {
         "ko": [
           "완전제곱식으로 바꾸고 u=x−4라 두면 포물선 위 점은 (4+u, u²/2−2)입니다. 원의 중심 (4, 39)는 포물선의 대칭축 위에 있습니다.",
-          "원의 중심에서 포물선 위 점까지 거리의 제곱을 D라 두면, D=u²+(u²/2−41)²=(u²−80)²/4+81입니다. 교점에서는 D=r²이고, 접점의 u는 이 방정식의 중근입니다.",
+          "원의 중심에서 포물선 위 점까지 거리의 제곱을 D라 두면, D=u²+(u²/2−41)²=((u²−80)²)/4+81입니다. 교점에서는 D=r²이고, 접점의 u는 이 방정식의 중근입니다.",
           "r<9이면 거리의 제곱이 81 이상이므로 교점이 없습니다. r=9이면 (u²−80)²=0이 되어 u=±√80에서 대칭인 두 접점이 생깁니다.",
           "r>9이면 u²=80±2√(r²−81)입니다. 양수인 u²는 서로 다른 두 근을 주므로 중근은 u=0에서만 생깁니다. 이때 꼭짓점 (4, −2)까지 거리가 41입니다. 두 반지름의 합은 50입니다."
         ],
         "en": [
           "Complete the square and set u=x−4. A point on the parabola is (4+u, u²/2−2). The centre (4, 39) is on the parabola’s axis of symmetry.",
-          "The squared distance from the centre is D=u²+(u²/2−41)²=(u²−80)²/4+81. An intersection satisfies D=r², and a tangency gives a repeated root in u.",
+          "The squared distance from the centre is D=u²+(u²/2−41)²=((u²−80)²)/4+81. An intersection satisfies D=r², and a tangency gives a repeated root in u.",
           "There is no intersection for r<9 because D is at least 81. At r=9, (u²−80)²=0, so the circle touches the parabola at the two symmetric points u=±√80.",
           "For r>9, the two values of u² are 80±2√(r²−81). A positive value gives distinct roots in u, so the repeated root can only be u=0. The distance to the vertex (4, −2) is 41. The sum of the two radii is 50."
         ],
         "zh-Hans": [
           "配方并令 u=x−4，则抛物线上的点是 (4+u, u²/2−2)。圆心 (4, 39) 在抛物线的对称轴上。",
-          "设圆心到抛物线上一点的距离平方为 D，则 D=u²+(u²/2−41)²=(u²−80)²/4+81。交点满足 D=r²，相切时 u 是这个方程的重根。",
+          "设圆心到抛物线上一点的距离平方为 D，则 D=u²+(u²/2−41)²=((u²−80)²)/4+81。交点满足 D=r²，相切时 u 是这个方程的重根。",
           "D 至少为 81，所以 r<9 时没有交点。r=9 时，(u²−80)²=0，圆在 u=±√80 的两个对称位置与抛物线相切。",
           "当 r>9 时，u² 的两个可能值是 80±2√(r²−81)。u² 为正时得到两个不同的 u，因此重根只能在 u=0 时出现。此时圆心到顶点 (4, −2) 的距离为 41。两个半径的和为 50。"
         ]
@@ -1283,7 +1283,26 @@
     "2026|II|7": reviewedEntry(2026,"II",7,754,
       {"zh-Hans":"递推概率",ko:"확률의 점화식",en:"Probability recurrence"},
       {"zh-Hans":["状态定义", "递推关系", "边界概率"],ko:["상태 정의", "점화식", "경계 확률"],en:["state definition", "recurrence", "boundary probabilities"]},
-      {"zh-Hans":["令P(a,b)表示Alice、Bob分别还需a、b枚硬币时，在Carol先得币前达标的概率。若一人已达标，可忽略给他硬币的结果，故P(0,b)=2^(−b)，P(a,0)=2^(−a)。","两人都未达标时，下一枚给Carol则失败，给Alice或Bob各以1/3概率减少一个需求：P(a,b)=[P(a−1,b)+P(a,b−1)]/3。算得P(2,2)=7/54，因此100m+n=754。"],ko:["P(a,b)를 Alice와 Bob이 각각 a,b개 더 받아야 할 때, Carol이 먼저 받기 전에 둘 다 달성할 확률로 둡니다. 한 사람이 이미 달성했다면 그 사람 몫의 주사위 결과를 무시할 수 있어 P(0,b)=2^(−b), P(a,0)=2^(−a)입니다.","둘 다 미달성일 때 다음 굴림은 Carol의 실패 또는 두 사람 중 한 명의 필요량 감소입니다. 따라서 P(a,b)=[P(a−1,b)+P(a,b−1)]/3입니다. 계산하면 P(2,2)=7/54이므로100m+n=754입니다."],en:["Let P(a,b) be the probability of success when Alice and Bob still need a and b coins. Once one has enough, ignore rolls assigned to that person, giving P(0,b)=2^(−b) and P(a,0)=2^(−a).","While both need coins, Carol’s outcome fails and either of the other two outcomes reduces one need, so P(a,b)=[P(a−1,b)+P(a,b−1)]/3. This gives P(2,2)=7/54 and 100m+n=754."]}),
+      {
+        "ko": [
+          "앨리스와 밥이 아직 필요한 동전 수를 a, b라 하고 성공 확률을 P(a,b)라 둡니다. 한 사람이 이미 다 받았으면 그 사람의 결과를 건너뜁니다. 남은 사람과 캐럴의 결과는 똑같이 나올 수 있으므로 P(0,b)=2⁻ᵇ, P(a,0)=2⁻ᵃ입니다.",
+          "둘 다 동전이 더 필요하면 앨리스와 밥의 결과는 각각 한 사람의 남은 개수를 1 줄입니다. 캐럴이 처음 받으면 실패합니다. 세 결과의 확률은 각각 1/3이므로 P(a,b)=(P(a−1,b)+P(a,b−1))/3입니다.",
+          "한 사람이 동전을 다 받은 경우를 표의 첫 행과 첫 열에 적습니다. 식을 적용하면 P(1,1)=1/3이고, 이어서 P(2,1)=P(1,2)=7/36입니다.",
+          "표의 마지막 칸은 7/36 두 개를 더해 3으로 나눕니다. 성공 확률은 7/54이므로 100×7+54=754입니다."
+        ],
+        "en": [
+          "Let P(a,b) be the chance of success when Alice and Bob need a and b more coins. Once one player has enough, skip that player’s rolls. The other player and Carol are then equally likely, so P(0,b)=2⁻ᵇ and P(a,0)=2⁻ᵃ.",
+          "When both players need coins, a roll for Alice or Bob reduces that player’s remaining count by one. A roll for Carol ends the attempt. Each outcome has probability 1/3, so P(a,b)=(P(a−1,b)+P(a,b−1))/3.",
+          "Fill the first row and column using the probabilities when one player has enough coins. The rule gives P(1,1)=1/3, followed by P(2,1)=P(1,2)=7/36.",
+          "For the last cell, add the two entries of 7/36 and divide by 3. The success probability is 7/54, giving 100×7+54=754."
+        ],
+        "zh-Hans": [
+          "设爱丽丝和鲍勃还需 a、b 枚硬币，成功概率为 P(a,b)。若一人已拿够，就跳过分给那个人的结果。另一人与卡罗尔出现的机会相同，因此 P(0,b)=2⁻ᵇ，P(a,0)=2⁻ᵃ。",
+          "如果两人都还缺硬币，掷出分给爱丽丝或鲍勃的结果时，相应的人少缺一枚。若卡罗尔先拿到硬币，就失败。三种结果的概率各为 1/3，所以 P(a,b)=(P(a−1,b)+P(a,b−1))/3。",
+          "先在第一行和第一列填入一人已拿够时的概率。应用上式先算得 P(1,1)=1/3，再得 P(2,1)=P(1,2)=7/36。",
+          "最后一格把两个 7/36 相加后除以 3。成功概率为 7/54，所以 100×7+54=754。"
+        ]
+      }),
     "2026|II|8": reviewedEntry(2026,"II",8,245,
       {"zh-Hans":"内心、海伦公式与有理数",ko:"내심, 헤론 공식과 유리수",en:"Incenters, Heron’s formula, and rationality"},
       {"zh-Hans":["切点中点", "海伦公式", "有理数参数与整除"],ko:["접점과 중점", "헤론 공식", "유리수 매개변수와 배수 조건"],en:["midpoint of tangency", "Heron’s formula", "rational parameters and divisibility"]},
@@ -1291,7 +1310,26 @@
     "2026|II|9": reviewedEntry(2026,"II",9,669,
       {"zh-Hans":"无穷级数与因数个数",ko:"무한급수와 약수의 개수",en:"Infinite series and divisor counts"},
       {"zh-Hans":["等比级数展开", "因数分类", "截取小数位"],ko:["등비급수 전개", "약수별 계수", "소수 부분 자르기"],en:["geometric-series expansion", "divisor-count coefficients", "truncating the decimal expansion"]},
-      {"zh-Hans":["1/(10ᵏ−1)=Σⱼ≥1 10^(−kj)。收集相同的10^(−n)后，系数是n的因数个数d(n)，故S=Σd(n)/10ⁿ。乘10¹⁰⁰后，前100项给出整数部分，尾和T在0与1之间。","因此末三位只由d(98)、d(99)、d(100)决定。它们分别为6、6、9，故余数是600+60+9=669。"],ko:["1/(10ᵏ−1)=Σⱼ≥1 10^(−kj)로 전개합니다. 같은 10^(−n) 항을 모으면 계수는 n의 약수 개수 d(n)이므로 S=Σd(n)/10ⁿ입니다. 10¹⁰⁰S에서 처음 100항은 정수 부분이고 뒤의 꼬리합 T는0과1 사이입니다.","따라서 마지막 세 자리는 d(98), d(99), d(100)으로 정해집니다. 값은 각각6, 6, 9이므로 나머지는600+60+9=669입니다."],en:["Expand 1/(10ᵏ−1)=Σⱼ≥1 10^(−kj). Collecting equal powers 10^(−n), the coefficient is the divisor count d(n), so S=Σd(n)/10ⁿ. After multiplying by 10¹⁰⁰, the first 100 terms form the integer part and the remaining tail lies between 0 and 1.","Thus the last three digits come from d(98), d(99), and d(100), which are 6, 6, and 9. The remainder is 600+60+9=669."]}),
+      {
+        "ko": [
+          "각 분수 1/(10ᵏ−1)을 공비가 10⁻ᵏ인 등비급수로 나타냅니다. 10⁻ⁿ이 나타나는 행의 번호 k는 n의 약수입니다. 예를 들어 n=8인 열에는 k가 1, 2, 4, 8일 때 항이 생깁니다. 따라서 10⁻ⁿ의 계수는 약수의 개수 d(n)입니다.",
+          "10¹⁰⁰을 곱하면 n≥101인 항이 소수 부분 T를 이룹니다. 101은 소수라 첫 항은 2/10입니다. m≥2에서 d(100+m)≤2√(100+m)≤22·2ᵐ⁻²입니다. 첫 m=2에서 22보다 작고 제곱근이 한 칸마다 두 배 미만으로 늘어나기 때문입니다. 나머지 항을 공비 1/5로 묶으면 0<T≤2/10+11/40<1입니다.",
+          "T가 1보다 작으므로 정수 부분만 남깁니다. n≤97인 항은 1000의 배수이고 n=98, 99, 100인 항만 나머지에 남습니다. 소인수분해로 약수의 개수를 각각 6, 6, 9로 구합니다.",
+          "계수 6, 6, 9에 각각 100, 10, 1을 곱해 더하면 나머지는 669입니다."
+        ],
+        "en": [
+          "Expand each 1/(10ᵏ−1) as a geometric series with ratio 10⁻ᵏ. A term 10⁻ⁿ appears in row k exactly when k divides n. For instance, column 8 has contributions from rows 1, 2, 4 and 8. So the coefficient of 10⁻ⁿ is the divisor count d(n).",
+          "After multiplying by 10¹⁰⁰, the terms with n≥101 give a tail T. Its first term is 2/10 because 101 is prime. For m≥2, d(100+m)≤2√(100+m)≤22·2ᵐ⁻², since the bound starts below 22 at m=2 and grows by less than double at each step. The remaining tail is bounded by a geometric series of ratio 1/5, giving 0<T≤2/10+11/40<1.",
+          "Since T is below 1, keep the integer part. Terms with n≤97 are multiples of 1000, leaving n=98, 99 and 100. Their prime factorizations give 6, 6 and 9 divisors respectively.",
+          "Multiply the three coefficients by 100, 10 and 1. Adding gives a remainder of 669."
+        ],
+        "zh-Hans": [
+          "把每项 1/(10ᵏ−1) 展开成公比为 10⁻ᵏ 的等比级数。只有 k 整除 n 时，第 k 行才有 10⁻ⁿ。例如第 8 列由第 1、2、4、8 行贡献，所以 10⁻ⁿ 的系数就是 n 的因数个数 d(n)。",
+          "乘以 10¹⁰⁰ 后，n≥101 的项组成小数部分 T。101 是质数，首项为 2/10。m≥2 时，d(100+m)≤2√(100+m)≤22·2ᵐ⁻²，因为 m=2 时上界小于 22，此后平方根每次增长不到一倍。用公比为 1/5 的等比级数估计其余各项，得 0<T≤2/10+11/40<1。",
+          "T 小于 1，所以只保留整数部分。n≤97 的项均为 1000 的倍数，只需考虑 n=98、99、100。分解质因数可得它们分别有 6、6、9 个因数。",
+          "把三个系数分别乘以 100、10、1，再相加，余数为 669。"
+        ]
+      }),
     "2026|II|10": reviewedEntry(2026,"II",10,340,
       {"zh-Hans":"圆幂、角平分线定理与整除",ko:"원의 거듭제곱, 각의 이등분선 정리와 배수",en:"Power of a point, angle-bisector theorem, and divisibility"},
       {"zh-Hans":["切线幂定理", "角平分线定理", "正整数限制"],ko:["접선에 대한 점의 거듭제곱", "각의 이등분선 정리", "양의 정수 조건"],en:["tangent-secant power", "angle-bisector theorem", "positive-integer constraints"]},
