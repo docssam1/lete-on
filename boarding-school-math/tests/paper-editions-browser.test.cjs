@@ -916,7 +916,7 @@ for(const [year,form,label,papers] of [
  });
 }
 
-test('2021 fall A authored solution opens in the helper and keeps the matched concept practice',async()=>{
+test('2021 fall A authored solution opens in the helper and keeps the matched similar problem',async()=>{
  const page=await open('&form=C&locale=ko#amc12-2021C-q1',25,'amc12',true,2021);
  try{
   const modal=page.locator('#paper-tutor');
@@ -931,7 +931,7 @@ test('2021 fall A authored solution opens in the helper and keeps the matched co
   if(await full.count()){await fold(modal,'full');assert.match(await full.innerText(),/2112.*2021.*91/);}
   else assert.match(await modal.locator('.tutor-current-text').innerText(),/2112.*2021.*91/);
   await modal.locator('[data-tutor-lang="zh-Hans"]').click();
-  await modal.getByRole('button',{name:'概念练习',exact:true}).click();
+  await modal.getByRole('button',{name:'同类题',exact:true}).click();
   assert.match(await modal.locator('.tutor-prompt').innerText(),/[\u3400-\u9fff]/);
  }finally{await page.close();}
 });
@@ -972,4 +972,35 @@ test('2025 AMC 12 A offers the mathematical result for the voided item in print,
   await fold(tutor,'answer');
   assert.equal(await tutor.locator('.tutor-key').textContent(),'풀이 결과 8');
  }finally{await page.close();}
+});
+
+test('asking how many intersections selects the validated last step of the 2023 problem in each language', async () => {
+ const page = await open('&locale=ko#amc8-2023-q7', 25, 'amc8', true, 2023);
+ await page.setViewportSize({width: 844, height: 390});
+ await page.emulateMedia({reducedMotion: 'reduce'});
+ const requests = [];
+ try {
+  const modal = page.locator('#paper-tutor');
+  await modal.locator('.tutor-motion [data-ink="problem-geometry"]').waitFor();
+  page.on('request', request => {
+   if (request.method() !== 'GET') requests.push(request.url());
+  });
+  for (const [locale, question, expected] of [
+   ['ko', '교점은 몇 개인가요?', /\(15,\s*5\) 한 개/],
+   ['en', 'How many intersections are there?', /only intersection.*\(15,\s*5\)/],
+   ['zh-Hans', '一共有几个交点？', /唯一的交点.*\(15,\s*5\)/]
+  ]) {
+   await modal.locator('[data-tutor-lang="' + locale + '"]').click();
+   await fold(modal, 'ask');
+   await modal.locator('input[name=question]').fill(question);
+   await modal.locator('[data-action="send"]').click();
+   const step = modal.locator('.tutor-current-text[aria-current="step"]');
+   await step.waitFor();
+   assert.match(await step.innerText(), expected);
+   assert.equal(await modal.locator('.tutor-motion').getAttribute('data-stage'), '3');
+  }
+  assert.deepEqual(requests, []);
+ } finally {
+  await page.close();
+ }
 });

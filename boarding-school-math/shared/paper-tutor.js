@@ -137,9 +137,7 @@
   // AMC 10/12/AIME practice: which tier the match is on, and the wording that says so.
   const practiceStatus=no=>isDirect(no)?'direct':practiceInfo[no]?.status||'';
   const practiceUnavailable=no=>!isDirect(no)&&practiceInfo[no]?.status==='unavailable'&&!bank?.[no];
-  // What the practice for this question really is. 'direct' = a verified item-level pair (AMC 8 only); 'concept' = an
-  // exercise linked through shared concept tags (AMC 10/12/AIME); 'none' = nothing linked. All helper copy follows this,
-  // never the program name, so a direct claim is made only where a direct pair exists for that very question.
+  // Use the item-level pair when present. The fallback practice bank links by concept.
   const practiceKind=no=>isDirect(no)?'direct':bank?.[no]?'concept':'none';
   // Generic intro: the original wording only for a direct pair.
   const introText=no=>({direct:()=>t('fallback'),concept:()=>practiceCopy[lang].introConcept,none:()=>practiceCopy[lang].introNone})[practiceKind(no)]();
@@ -726,6 +724,12 @@
     if(stageNav)resetReading();
     if(action==='continue'&&playing)schedule(solution());
   }
+  function questionTerms(text) {
+    return text.toLowerCase()
+      .replace(/서로\s*만나는\s*점|만나는\s*점/g, '교점')
+      .replace(/\bintersections\b/g, 'intersection')
+      .replace(/相交点/g, '交点');
+  }
   function intent(text){const s=text.trim().toLowerCase();
     if(/유사|비슷|연습|similar|practice|同类|类似|练习/.test(s))return 'practice';
     if(/검산|확인|점검|check|verify|检查|检验/.test(s))return 'check';
@@ -734,11 +738,14 @@
     // Match question words against this item's own steps. No model or network fallback.
     const v=solution();
     if(!v)return 'fallback';
-    const normalized=s.replace(/(에서는|에서|에는|까지|인가요|이에요|예요|으로|은|는|을|를|가|이|의|에|과|와)(?=\s|[?？.,]|$)/g,' ');
+    const normalized=questionTerms(s).replace(/(에서는|에서|에는|까지|인가요|이에요|예요|으로|은|는|을|를|가|이|의|에|과|와)(?=\s|[?？.,]|$)/g,' ');
     const words=(normalized.match(/\d+(?:[./]\d+)?%?|[a-z]{3,}|[가-힣]{2,}|[\u3400-\u9fff]+/g)||[])
       .flatMap(word=>/^[\u3400-\u9fff]{3,}$/.test(word)?Array.from({length:word.length-1},(_,i)=>word.slice(i,i+2)):[word])
       .filter(word=>!['why','how','the','what','this','that','does','can','you','are','explain','왜','어떻게','설명','이유','풀이','나요','为什么','什么'].includes(word));
-    const scores=v.steps.map(line=>words.reduce((sum,w)=>sum+(line.toLowerCase().includes(w)?1:0),0));
+    const scores = v.steps.map(function (line) {
+      const indexed = questionTerms(line);
+      return words.reduce((sum, word) => sum + (indexed.includes(word) ? 1 : 0), 0);
+    });
     const best=Math.max(...scores);
     if(best>0){matchedLine=scores.indexOf(best);return 'explain';}
     if(/^(풀이|설명|이유|왜|why|explain|解法|为什么)[?？! .]*$/.test(s))return 'next';
