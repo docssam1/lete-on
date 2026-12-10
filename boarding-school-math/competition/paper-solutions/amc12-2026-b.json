@@ -95,7 +95,7 @@
           "steps": [
             "Label the points around the circle. Each chord joins i to i + 2, giving 2026 chords. A crossing chord must join the only point on the short arc between its endpoints to a point on the other arc. The two chords from that point do so.",
             "Each chord crosses exactly two others. No three meet at one point inside the circle because their supporting lines all touch the same inner circle, and a point can have at most two tangents to that circle.",
-            "A new chord adds one region plus one more for each intersection with a previously drawn chord. There are 2026 chords and 2026 distinct intersections, each counted when the later chord is drawn. The total is 1 + 2026 + 2026 = 4053."
+            "A chord adds one region plus one per crossing with an earlier chord. Count each of the 2026 crossings when the later chord is drawn. The total is 1 + 2026 + 2026 = 4053."
           ],
           "check": "In the ten-point example, choose one chord and mark the endpoints of the two chords that cross it."
         },
@@ -634,7 +634,7 @@
           "title": "Unroll the pole and calculate the same area two ways",
           "steps": [
             "Unrolling gives parallel strips of width 4. Equal covered and uncovered areas make the gap width 4 as well. Corresponding edges on successive strips are therefore 8 units apart perpendicularly.",
-            "Let h be the rise in one turn. In the unrolled drawing a right triangle has horizontal leg 10, vertical leg h, and its hypotenuse follows a ribbon edge. The right-angle vertex lies on the next parallel matching edge, so its perpendicular distance to the hypotenuse is 8.",
+            "Let h be the rise in one turn. The legs are 10 and h, and the hypotenuse follows the ribbon edge. The right-angle vertex is on the next matching edge, so its distance to the hypotenuse is 8.",
             "The two area expressions give 10h ÷ 2 = 8√(100 + h²) ÷ 2. Simplifying and squaring gives 100h² = 64(100 + h²). The positive solution is h = 40/3."
           ],
           "check": "On the unrolled diagram, compare the direction in which the separation 8 is measured with the vertical rise h."
@@ -735,7 +735,7 @@
         "ko": {
           "title": "급수를 한 항씩 옮겨 빼는 과정을 두 번 적용하기",
           "steps": [
-            "주어진 급수를 S라 하자. S를 3으로 나누면 분모가 각각 3배가 돼. 같은 분모끼리 S − S/3을 계산하면 분자가 이웃한 두 삼각수의 차인 1, 2, 3, …인 급수 U가 생겨. 즉 (2/3)S = U야.",
+            "수열의 연속한 두 항의 비가 1/3에 가까워지므로 급수 S는 수렴해. S − S/3의 분자는 이웃한 두 삼각수의 차 1, 2, 3, …이야. 이 급수를 U라 하면 (2/3)S = U야.",
             "U에도 같은 방법을 쓰면 분자가 모두 1인 급수가 돼. 따라서 (2/3)U는 첫 항과 공비가 모두 1/3인 등비급수야.",
             "이 등비급수의 합은 1/3 ÷ (1 − 1/3) = 1/2야. 따라서 U = 3/4이고 S = (3/2)U = 9/8이야.",
             "9/8이 기약분수이므로 p + q = 9 + 8 = 17이야."
@@ -745,7 +745,7 @@
         "en": {
           "title": "Shift and subtract the series twice",
           "steps": [
-            "Call the given series S. Dividing by 3 shifts each numerator one place to the right. In S − S/3, the numerators are the differences of successive triangular numbers: 1, 2, 3, and so on. Call this series U, so (2/3)S = U.",
+            "S converges: its term ratio tends to 1/3. In S − S/3, the numerators become the differences 1, 2, 3, … of consecutive triangular numbers. Call this series U, so (2/3)S = U.",
             "Apply the same operation to U. The numerators all become 1, so (2/3)U is a geometric series with first term and ratio both equal to 1/3.",
             "That geometric sum is 1/3 ÷ (1 − 1/3) = 1/2. Thus U = 3/4 and S = (3/2)U = 9/8.",
             "The fraction is in lowest terms, so p + q = 9 + 8 = 17."
@@ -755,7 +755,7 @@
         "zh-Hans": {
           "title": "把级数错位相减两次",
           "steps": [
-            "设原级数为 S。将 S 除以 3，相当于每个分子移到下一项的分母上。计算 S − S/3 后，各项分子是相邻三角形数的差，即 1、2、3 等。记所得级数为 U，则 (2/3)S = U。",
+            "相邻两项的比趋近于 1/3，所以原级数 S 收敛。S − S/3 的分子是相邻三角形数的差 1、2、3 等。记所得级数为 U，则 (2/3)S = U。",
             "将 U 同样错位相减，分子全变为 1。因此 (2/3)U 是首项和公比都是 1/3 的等比级数。",
             "等比级数的和为 1/3 ÷ (1 − 1/3) = 1/2。所以 U = 3/4，S = (3/2)U = 9/8。",
             "9/8 是最简分数，因此 p + q = 9 + 8 = 17。"
@@ -775,7 +775,7 @@
           "steps": [
             "직사각형의 변 길이는 1과 √3이므로 대각선 AC와 긴 변 AD가 이루는 각은 30°야. 카드가 30°씩 돌아가므로 A에서 뻗는 대각선들은 평면을 같은 크기의 12부분으로 나눠.",
             "A = (0, 0), B = (1, 0), C = (1, √3)으로 두면 다음 카드의 맞은편 꼭짓점 F는 (√3, 1)이야. F를 지나는 윗변의 식은 x + √3 y = 2√3이므로 x = 1인 변과 H = (1, 2 − 1/√3)에서 만나.",
-            "AF와 AC 사이에 들어오는 카드는 이 두 장과 첫 카드를 반시계 방향으로 30° 돌린 한 장이야. 그 한 장의 짧은 변과 반직선의 각은 최대 30°이므로 카드에 속한 길이는 1 ÷ cos 30° = 2/√3 이하야. F가 있는 카드에서는 길이 √3인 점의 긴 변·짧은 변 방향 성분이 각각 √3 이하와 1 이하라 그 점까지 닿아. 바깥 경계는 F–H–C야.",
+            "첫 카드를 30° 돌린 카드만 더 들어와. 이 카드는 최대 1 ÷ cos 30° = 2/√3까지 닿아. F가 있는 카드는 짧은 변 방향 1 이하, 긴 변 방향 √3 이하이므로 √3까지 닿아. 바깥 경계는 F–H–C야.",
             "삼각형 AFC는 두 변이 2이고 끼인각이 30°여서 넓이가 1이야. 잘려 나가는 삼각형 FHC의 세로 밑변은 4/√3 − 2이고 가로 높이는 √3 − 1이야.",
             "한 부분의 넓이는 1 − (4/√3 − 2)(√3 − 1) ÷ 2 = (5√3)/3 − 2야. 열두 부분을 합하면 20√3 − 24야."
           ],
@@ -786,7 +786,7 @@
           "steps": [
             "The rectangle sides are 1 and √3, so diagonal AC makes an angle of 30° with the long side AD. The 30° rotations give twelve congruent sectors between successive diagonal rays.",
             "Set A = (0, 0), B = (1, 0) and C = (1, √3). The next card’s opposite vertex is F = (√3, 1). Its upper edge x + √3 y = 2√3 meets x = 1 at H = (1, 2 − 1/√3).",
-            "Only these two cards and the first card rotated counterclockwise by 30° enter the interior of sector FAC. Each ray makes at most 30° with the third card’s short side, so its reach is at most 1 ÷ cos 30° = 2/√3. On the card through F, the point at distance √3 has projections at most 1 and √3 along the short and long sides respectively, so that card reaches farther. The boundary is therefore F–H–C.",
+            "Only one more card enters FAC, turned 30° from the first. It reaches at most 1 ÷ cos 30° = 2/√3. The card through F reaches √3 (short projection ≤ 1, long projection ≤ √3). The boundary is F–H–C.",
             "Triangle AFC has sides AF = AC = 2 with included angle 30°, giving area 1. The missing triangle FHC has vertical base 4/√3 − 2 and horizontal height √3 − 1.",
             "One sector has area 1 − (4/√3 − 2)(√3 − 1) ÷ 2 = (5√3)/3 − 2. Multiplying by twelve gives 20√3 − 24."
           ],
@@ -797,7 +797,7 @@
           "steps": [
             "长方形边长为 1 和 √3，所以对角线 AC 与长边 AD 的夹角为 30°。每次转动 30° 后，相邻对角线射线把平面分成 12 个全等区域。",
             "取 A = (0, 0)、B = (1, 0)、C = (1, √3)。下一张卡片的对角顶点是 F = (√3, 1)。它的上边所在直线 x + √3 y = 2√3 与 x = 1 相交于 H = (1, 2 − 1/√3)。",
-            "只有这两张卡片以及把第一张逆时针转 30° 的卡片进入 FAC 所在扇区内部。射线与第三张短边的夹角不超过 30°，所以该卡片沿射线最远达到 1 ÷ cos 30° = 2/√3。沿同一射线取距离为 √3 的点，它在 F 所在卡片的短边、长边方向上的投影长度分别不超过 1、√3，故该点在这张卡片内。因此边界为 F–H–C。",
+            "只有第一张旋转 30° 后的卡片额外进入扇区，最多伸到 1 ÷ cos 30° = 2/√3。经过 F 的卡片沿射线可伸到 √3（短边投影 ≤ 1，长边投影 ≤ √3）。边界为 F–H–C。",
             "三角形 AFC 的两边 AF、AC 长 2，夹角 30°，面积为 1。要减去的三角形 FHC 的竖直底长 4/√3 − 2，水平高为 √3 − 1。",
             "每部分面积为 1 − (4/√3 − 2)(√3 − 1) ÷ 2 = (5√3)/3 − 2。乘以 12 得 20√3 − 24。"
           ],
@@ -815,7 +815,7 @@
           "title": "나머지 조건을 하나씩 적용한 뒤 끝 세 자리 구하기",
           "steps": [
             "2로 나눈 나머지는 1이야. 나누는 수를 두 배로 바꾸면 새 나머지는 이전 나머지 그대로이거나 이전 나머지에 이전의 나누는 수를 더한 값이야. 매 조건은 두 번째 값을 요구하므로 나머지는 1, 3, 7, …처럼 차례로 정해져.",
-            "마지막 나머지는 2²⁰⁰ − 1이므로 N의 최소값도 2²⁰⁰ − 1이야. 끝 세 자리를 구하려면 1000 = 8 × 125에 대한 나머지를 구하면 돼.",
+            "마지막 나머지 2²⁰⁰ − 1은 앞선 조건도 모두 만족하므로 최소 N이야. 끝 세 자리는 1000 = 8 × 125로 나눈 나머지야.",
             "N을 8로 나눈 나머지는 7이야. 125에 대해서는 2¹⁰의 나머지가 24, 2²⁰의 나머지가 76, 2⁴⁰의 나머지가 26이야. 26 × 24 = 624이므로 2⁵⁰은 125로 나눈 나머지가 −1인 수와 합동이야. 따라서 2²⁰⁰ ≡ 1 (mod 125)이므로 N은 125의 배수야.",
             "0부터 999까지의 125의 배수 중 8로 나눈 나머지가 7인 수는 375야."
           ],
@@ -825,7 +825,7 @@
           "title": "Apply the remainder conditions one at a time, then find the last three digits",
           "steps": [
             "The remainder modulo 2 is 1. Doubling the divisor either keeps the old remainder or adds the old divisor to it. The new lower bound forces the latter each time, giving the sequence of remainders 1, 3, 7, and so on.",
-            "The final remainder is 2²⁰⁰ − 1, which is the least possible N. To find its last three digits, use 1000 = 8 × 125.",
+            "The final remainder 2²⁰⁰ − 1 also meets every earlier bound, so it is the least N. The last three digits are its remainder modulo 1000 = 8 × 125.",
             "Modulo 8, N has remainder 7. Modulo 125, the powers 2¹⁰, 2²⁰ and 2⁴⁰ have remainders 24, 76 and 26. Multiplying 26 × 24 = 624 shows 2⁵⁰ ≡ −1 (mod 125). Thus 2²⁰⁰ ≡ 1 (mod 125) and N is divisible by 125.",
             "Among multiples of 125 from 0 through 999, the one with remainder 7 modulo 8 is 375."
           ],
@@ -835,7 +835,7 @@
           "title": "逐项应用余数条件，再求最后三位",
           "steps": [
             "除以 2 的余数为 1。除数加倍后，新余数要么保持不变，要么等于旧余数加旧除数。每次的下界都迫使取第二种，所以余数依次为 1、3、7 等。",
-            "最后一个余数为 2²⁰⁰ − 1，因此这也是 N 的最小值。求最后三位可利用 1000 = 8 × 125。",
+            "最后的余数 2²⁰⁰ − 1 也满足前面的余数下界，所以它是最小的 N。末三位就是除以 1000 = 8 × 125 的余数。",
             "N 除以 8 的余数是 7。模 125 考虑，2¹⁰、2²⁰、2⁴⁰ 的余数分别是 24、76、26。因为 26 × 24 = 624，所以 2⁵⁰ ≡ −1 (mod 125)。由此得 2²⁰⁰ ≡ 1 (mod 125)，所以 N 是 125 的倍数。",
             "在 0 到 999 的 125 的倍数中，除以 8 余 7 的是 375。"
           ],
@@ -866,7 +866,7 @@
             "Let x, y and z be the tangent lengths from the vertices, and let t be the squared inradius. On the side of length x + y, the midpoint is |x − y| ÷ 2 from the point of tangency. The squared distance to the incenter is t + (x − y)² ÷ 4.",
             "On a number line the largest pairwise difference of x, y and z is the sum of the other two. In terms of the given midpoint distances this is √(19 − t) = √(14 − t) + √(11 − t).",
             "Square and simplify to get t − 6 = 2√((14 − t)(11 − t)). A second squaring gives (t − 10)(3t − 58) = 0. The range 0 < t ≤ 11 leaves t = 10, which also satisfies the original equation.",
-            "To realize this value, take tangent lengths u, u + 2 and u + 6, which give a scalene triangle with sides equal to their pairwise sums. Heron’s formula and area = inradius × semiperimeter give t = u(u + 2)(u + 6) ÷ (3u + 8). This continuous value passes through 10 between u = 3 and u = 4, and the differences reproduce the given midpoint distances.",
+            "Take tangent lengths u, u + 2 and u + 6. Heron gives t = u(u + 2)(u + 6) ÷ (3u + 8). It crosses 10 between u = 3 and u = 4. The tangent length differences give the required midpoint distances.",
             "The sum of possible incircle areas is 10π."
           ],
           "check": "Use differences 2, 4 and 6 with t = 10 to recover the three squared midpoint distances."

@@ -101,8 +101,6 @@
     if(step===3)art+=mark('ribbon-height',label(355,189,'36h² = 6400',C.teal,18)+frac(400,238,40,3,{color:C.teal,size:22}));
     return art;
   }
-  ribbon.prompt=['기둥을 펼쳤을 때 띠의 폭과 한 바퀴 올라간 높이를 구분해 보자.','On the unrolled surface, distinguish strip spacing from the rise in one turn.','在展开图上区别带间距与绕一圈的上升高度。'];
-
   function conicFamilies(step){
     const o=[144,151],u=31,at=([x,y])=>[o[0]+x*u,o[1]-y*u];
     let art=mark('conics-equal-sine',seg(at([-4,0]),at([4,0]),C.line,1)+seg(at([0,-4]),at([0,4]),C.line,1)+
@@ -145,8 +143,110 @@
   }
   towers.prompt=['맨 아래 수와 그 위 탑의 값을 나누고, 무엇이 지수를 결정하는지 살펴보자.','Separate the bottom entry from the upper tower and see how the divisor determines the exponent.','把最底层和上方幂塔的值分开，看看因数如何确定指数。'];
 
+  const writeMath=(x,y,value,t,size=22)=>window.GFIELDInk2023.write(x,y,[value],t,{size});
+
+  function chainLogarithms(step,t){
+    let art=mark('chain-logs-expose-common-bases',
+      label(125,62,'a = 3 log₂ 3',C.blue,22)+label(374,62,'b = 2 log₃ 5',C.teal,22)+
+      draw([164,83],[335,83],progress(step,1,t),C.gold,1.6)+
+      label(250,121,'(log₂ 3)(log₃ 5) = log₂ 5',C.ink,21));
+    if(step>=2)art+=mark('chain-logs-change-to-base-thirty-two',
+      label(151,169,'ab = 6 log₂ 5',C.blue,19)+label(375,169,'log₂ 5 = 5c',C.teal,19)+
+      label(375,196,'32 = 2⁵',C.muted,17));
+    if(step===3)art+=mark('chain-logs-ratio-thirty',frac(222,239,'ab','c',{color:C.teal,size:22})+
+      writeMath(281,244,'= 30',t,24));
+    return art;
+  }
+  chainLogarithms.stepCount=3;
+
+  function minimisePositiveSum(step,t){
+    let art=mark('positive-sum-ones-digit',label(250,43,'10a + 13b = 1013',C.ink,22)+
+      label(250,79,'b ≡ 1 (mod 10)',C.blue,20));
+    if(step>=2)art+=mark('positive-sum-decreases-to-upper-bound',label(142,120,'a + b =',C.ink,18)+
+      frac(226,114,'1013 − 3b','10',{size:17,color:C.blue})+label(382,121,'b ≤ 77',C.teal,19));
+    if(step>=2){
+      const ticks=[51,61,71,77,81],at=b=>62+12.1*(b-51);
+      art+=mark('positive-sum-largest-admissible-b',seg([56,174],[439,174],C.line,2)+
+        draw([56,174],[at(77),174],progress(step,2,t),C.blue,2.5)+
+        ticks.map(b=>dot(at(b),174,b===71&&step===3?6:4,{fill:b===77?C.gold:b===71&&step===3?C.teal:C.muted})+
+          label(at(b),200,String(b),b===77?C.gold:b===71&&step===3?C.teal:C.muted,15)).join(''));
+    }
+    if(step===3)art+=mark('positive-sum-eighty',label(116,243,'a = 9, b = 71',C.teal,18)+
+      writeMath(316,245,'9 + 71 = 80',t,23));
+    return art;
+  }
+  minimisePositiveSum.stepCount=3;
+
+  function pairSinesOnUpperSemicircle(step,t){
+    const o=[140,180],r=100,angles=[22.5,67.5,112.5,157.5];
+    const numerators=['π','3π','5π','7π'],positions=[[20,5],[8,-20],[-8,-20],[-20,5]];
+    let art=mark('sine-pairs-equal-heights',chain(arc(o,r,0,180),C.line,1.6)+
+      seg([33,180],[247,180],C.muted,1.4)+seg(o,[140,75],C.line,1.2,'4 4')+
+      angles.map((angle,i)=>{
+        const p=polar(o,r,angle),color=i===0||i===3?C.blue:C.teal;
+        return dot(...p,4,{fill:color})+seg(p,[p[0],o[1]],color,1.1,'4 3')+
+          frac(p[0]+positions[i][0],p[1]+positions[i][1],numerators[i],'8',{color,size:13});
+      }).join('')+label(348,81,'θ =',C.ink,20)+frac(393,76,'π','8',{size:18,color:C.ink}));
+    if(step>=2)art+=mark('sine-pairs-double-angle',label(367,127,'(sin θ cos θ)²',C.blue,19)+
+      label(313,177,'=',C.muted,17)+frac(352,171,'1','8',{size:20,color:C.teal}));
+    if(step===3)art+=mark('sine-pairs-logarithm-minus-three',label(320,224,'log₂',C.blue,20)+
+      frac(366,216,'1','8',{size:17,color:C.blue})+writeMath(427,224,'= −3',t,22));
+    return art;
+  }
+  pairSinesOnUpperSemicircle.stepCount=3;
+
+  const shiftLabels=[['분모','삼각수','차이','다시 구한 차이'],['Denominators','Triangular numbers','First differences','Second differences'],['分母','三角数','第一次作差','第二次作差']];
+  function shiftSeriesTwice(step,t,locale){
+    const row=(i,values,color)=>label(97,77+i*35,shiftLabels[locale][i+1],C.muted,15)+
+      values.map((value,j)=>label(202+j*55,77+i*35,value,color,17)).join('');
+    let art=mark('shift-series-triangular-numerators',
+      label(97,38,shiftLabels[locale][0],C.ink,16)+
+      ['3¹','3²','3³','3⁴','…'].map((v,j)=>label(202+j*55,38,v,C.muted,16)).join('')+
+      row(0,['1','3','6','10','…'],C.blue)+row(1,['1','2','3','4','…'],C.teal));
+    if(step===1)art+=mark('shift-series-first-difference',frac(186,181,'2','3',{size:20,color:C.blue})+
+      label(258,187,'S = U',C.teal,22));
+    if(step>=2)art+=mark('shift-series-constant-difference',row(2,['1','1','1','1','…'],C.gold));
+    if(step===2)art+=frac(186,208,'2','3',{size:19,color:C.blue})+label(275,214,'U =',C.ink,20)+
+      [1,2,3].map((n,i)=>frac(327+i*49,208,'1',String(3**n),{size:15,color:C.gold})).join('')+
+      [351,400].map(x=>label(x,214,'+',C.muted,14)).join('')+label(469,214,'+ …',C.muted,14);
+    if(step===3)art+=mark('shift-series-evaluate-sums',
+      label(82,223,'U =',C.ink,18)+frac(125,216,'3','4',{size:19,color:C.teal})+
+      label(227,223,'S =',C.ink,18)+frac(266,216,'3','2',{size:19,color:C.blue})+
+      label(304,223,'×',C.muted,18)+frac(344,216,'3','4',{size:19,color:C.blue})+
+      label(380,223,'=',C.muted,18)+frac(423,216,'9','8',{size:20,color:C.teal}));
+    if(step===4)art+=mark('shift-series-sum-of-terms',label(148,230,'S =',C.ink,18)+
+      frac(191,221,'9','8',{size:20,color:C.blue})+writeMath(335,230,'9 + 8 = 17',t,23));
+    return art;
+  }
+  shiftSeriesTwice.stepCount=4;
+
+  function recoverFinalDigits(step,t){
+    if(step===1)return mark('last-digits-double-the-divisor', ['2','4','8','16'].map((v,i)=>{
+      const x=93+i*102;
+      return rect(x-32,65,64,108,{fill:C.light,stroke:C.teal,width:1.2})+
+        label(x,104,v,C.blue,18)+label(x,145,String(Number(v)-1),C.teal,19)+
+        (i<3?label(x+51,143,'→',C.muted,16):'');
+    }).join('')+label(250,217,'1, 3, 7, 15, …',C.teal,22));
+    if(step===2)return mark('last-digits-factor-one-thousand',label(250,102,'N = 2²⁰⁰ − 1',C.blue,24)+
+      writeMath(250,199,'1000 = 8 × 125',t,24));
+    if(step===3)return mark('last-digits-residues-modulo-eight-and-125',
+      label(117,49,'mod 8',C.muted,18)+label(354,49,'mod 125',C.muted,18)+
+      label(119,97,'N ≡ 7',C.blue,21)+label(355,97,'2¹⁰ ≡ 24',C.blue,20)+
+      label(355,134,'2²⁰ ≡ 76',C.blue,20)+label(355,171,'2⁴⁰ ≡ 26',C.blue,20)+
+      label(355,209,'2⁵⁰ ≡ −1',C.teal,20)+label(355,247,'N ≡ 0',C.teal,20));
+    const values=[0,125,250,375,500,625,750,875];
+    return mark('last-digits-select-three-seventy-five',values.map((value,i)=>{
+      const x=62+54*i,y=104,v=value===375;
+      return rect(x-24,y-30,48,69,{fill:v?C.light:C.paper,stroke:v?C.teal:C.line,width:1.2})+
+        label(x,y,String(value),v?C.teal:C.ink,15)+label(x,y+24,String(value%8),v?C.teal:C.muted,15);
+    }).join('')+label(250,192,'375 ≡ 7 (mod 8)',C.teal,19)+writeMath(250,240,'375',t,25));
+  }
+  recoverFinalDigits.stepCount=4;
+
   window.GFIELDProcessAMC12B2026=Object.freeze({
-    3:common[5],6:unitFractions,7:common[12],8:octahedron,10:circleAltitude,12:hexagonDance,
-    14:parabolaMidpoints,17:common[22],18:ribbon,20:conicFamilies,22:common[25],24:midpointTangents,25:towers
+    1:common[2],2:common[3],3:common[5],4:common[6],5:chainLogarithms,6:unitFractions,7:common[12],
+    8:octahedron,9:minimisePositiveSum,10:circleAltitude,11:common[17],12:hexagonDance,13:common[19],
+    14:parabolaMidpoints,15:pairSinesOnUpperSemicircle,16:common[20],17:common[22],18:ribbon,
+    19:common[24],20:conicFamilies,21:shiftSeriesTwice,22:common[25],23:recoverFinalDigits,24:midpointTangents,25:towers
   });
 })();

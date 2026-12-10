@@ -741,7 +741,8 @@ test('2019 AIME I shares all fifteen localized diagram sequences across both rev
 for(const [program,form,number,firstMark,lastMark] of [
  ['amc10','A',1,'record-time-one-lp-three-eps','record-time-subtract-existing-eps'],
  ['amc10','B',1,'power-fraction-factor-the-common-power','power-fraction-cancel-and-evaluate'],
- ['amc12','A',7,'conjugate-powers-square-twice','conjugate-powers-sum']
+ ['amc12','A',7,'conjugate-powers-square-twice','conjugate-powers-sum'],
+ ['amc12','B',5,'chain-logs-expose-common-bases','chain-logs-ratio-thirty']
 ]){
 test('2026 AMC '+program.slice(3)+' '+form+' has a checked diagram for every worked step and shares it across both reviews',async()=>{
  const paper={program,year:2026,form};
@@ -773,8 +774,11 @@ test('2026 AMC '+program.slice(3)+' '+form+' has a checked diagram for every wor
     assert.equal(await paperArt.locator(start).count(),1);
     assert.equal(await studyArt.locator(start).count(),1);
    }
-   await modal.locator('[data-action=next]').click();
-   await study.locator('[data-sb=workedNext]').click();
+   const steps=pack.items.find(item=>item.number===number).versions.ko.steps.length;
+   for(let step=1;step<steps;step++){
+    await modal.locator('[data-action=next]').click();
+    await study.locator('[data-sb=workedNext]').click();
+   }
    const last='[data-mark="'+lastMark+'"]';
    await paperArt.locator(last).waitFor({state:'attached'});
    await studyArt.locator(last).waitFor({state:'attached'});
