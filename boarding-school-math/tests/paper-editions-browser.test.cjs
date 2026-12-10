@@ -528,6 +528,27 @@ test('2024 AIME I shares all fifteen localized diagram sequences across both rev
  await checkAimeBoards(2024,'I',cases);
 });
 
+test('2023 AIME II shares all fifteen localized diagram sequences across both reviews',async()=>{
+ const cases=[
+  [1,["apples-six-counts","apples-pair-first-last","apples-maximum-count"],/220/,["苹果数的公差","Common difference in the counts","사과 수의 공차"]],
+  [2,["palindrome-octal-place-values","palindrome-reject-descending","palindrome-largest-match"],/585/,["四位的八进制回文数","Four-digit octal palindromes","8진법에서 네 자리 회문수"]],
+  [3,["angles-three-equal","angles-two-sine-relations","angles-area-from-side"],/250/,["三个相等的角","Three equal angles","같은 크기의 각 세 개"]],
+  [4,["system-product-zero","system-branch-y-four","system-branch-x-equals-z","system-distinct-roots"],/273/,["两式相减后因式分解","Subtract to factor","두 식을 빼서 인수분해"]],
+  [5,["rational-reduce-by-gcd","rational-positive-cases","rational-sum-final"],/719/,["把分数约成最简分数","Reduce to lowest terms","기약분수로 약분하기"]],
+  [6,["midpoint-missing-corner","midpoint-opposite-arms","midpoint-two-halves","midpoint-complement"],/35/,["落在缺角正方形内的中点","A midpoint in the missing square","빠진 정사각형에 놓이는 중점"]],
+  [7,["colours-rectangle-diameters","colours-solid-and-mixed","colours-count-pair-types","colours-count-total"],/928/,["长方形的两条对角线","The two diagonals of a rectangle","직사각형의 두 대각선"]],
+  [8,["seventh-roots-circle","seventh-roots-reverse-product","seventh-roots-reduce-powers","seventh-roots-evaluate-polynomial"],/24/,["单位圆上的七个单位根","The seven roots on the unit circle","일곱 단위근을 한 원에 표시"]],
+  [9,["trapezoid-chord-midpoints","trapezoid-same-side-impossible","trapezoid-power-height","trapezoid-area-result"],/33/,["切点与弦的中点","The tangencies and chord midpoints","접점에서 현의 가운데로"]],
+  [10,["residues-grid-example","residues-orient-next-column","residues-order-column-types","residues-count-divisors"],/144/,["相邻方格的余数不同","Adjacent cells have distinct residues","나머지가 다른 이웃 칸"]],
+  [11,["family-complementary-pairs","family-singleton-choice","family-edges-triangle-or-star","family-count-stars","family-total-count"],/81/,["互为补集的集合对","Pairs of complementary sets","서로 여집합인 집합들"]],
+  [12,["median-triangle-coordinates","median-secant-power","median-equal-angle-tangents","median-final-length"],/247/,["放置三角形与中点","Place the triangle and the midpoint","좌표에 삼각형과 중점 놓기"]],
+  [13,["trig-powers-two-identities","trig-powers-integrality","trig-powers-new-recurrence","trig-powers-digit-cycle","trig-powers-allowed-count"],/167/,["三角比的两个等式","Two identities for the trig ratios","삼각비 관계식 두 개"]],
+  [14,["water-cube-edge-by-projections","water-dry-tetrahedron","water-trim-outer-tip","water-volume-final"],/751/,["由顶点高度求棱长","Use the heights to find the edge","꼭짓점의 높이로 모서리 구하기"]],
+  [15,["inverse-binary-lift","inverse-eleven-digit-block","inverse-bit-complements","inverse-count-valid-indices"],/363/,["把 23 的逆元写成二进制","Write the inverse of 23 in binary","23의 역원을 이진수로 보기"]]
+ ];
+ await checkAimeBoards(2023,'II',cases);
+});
+
 test('all AIME solution titles, concepts and steps use their selected script',()=>{
  require('../competition/aime-chinese-solutions.js');
  const catalog=globalThis.GFIELDAIMEChineseSolutions;
@@ -584,7 +605,7 @@ test('AIME II opens and prints GFIELD’s three language solution sheets with in
    await page.locator('[data-solution-language="'+locale+'"]').click();
    await page.waitForFunction(lang=>document.querySelector('.edited-sheet')?.lang===lang&&!document.querySelector('#edited-print').disabled,locale);
    assert.equal(await articles.count(),15);
-   assert.equal(await articles.first().locator('.edited-solution-steps li').count(),2);
+   assert.equal(await articles.first().locator('.edited-solution-steps li').count(),3);
    assert.match(await articles.first().locator('.edited-solution-answer').innerText(),/220$/);
    assert.equal(await page.locator('.edited-sheet-items').evaluateAll(sheets=>sheets.every(n=>n.scrollHeight<=n.clientHeight+2)),true);
   }
