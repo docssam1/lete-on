@@ -654,6 +654,27 @@ test('2021 AIME I shares all fifteen localized diagram sequences across both rev
  await checkAimeBoards(2021,'I',cases);
 });
 
+test('2020 AIME II shares all fifteen localized diagram sequences across both reviews',async()=>{
+ const cases=[
+  [1,["factor-pairs-factor-the-power","factor-pairs-nonnegative-exponents","factor-pairs-multiply-choice-counts"],/231/,["写成质因数的幂","Write the prime factorization","소인수의 거듭제곱으로 쓰기"]],
+  [2,["slope-area-boundary-through-fixed-point","slope-area-right-hand-trapezoid","slope-area-add-two-trapezoids"],/171/,["画出斜率为二分之一的界线","Draw the line of slope one-half","기울기 1/2인 경계선"]],
+  [3,["two-logs-change-base","two-logs-clear-denominators","two-logs-valid-solution"],/103/,["使用换底公式","Apply change of base","밑 변환 공식 적용"]],
+  [4,["rotation-compare-directed-sides","rotation-transform-center-relative-vector","rotation-solve-for-center-coordinates"],/108/,["比较对应边的方向","Compare the two side directions","대응하는 변의 방향 비교"]],
+  [5,["digit-sums-hexadecimal-first-letter","digit-sums-octal-minimum-for-ten","digit-sums-minimal-base-four-digits","digit-sums-reduce-modulo-1000"],/151/,["找第一个十六进制字母","Find the first hexadecimal letter","16진법에서 처음 나오는 문자"]],
+  [6,["period-five-normalize-the-recurrence","period-five-next-three-terms","period-five-original-pair-reappears","period-five-evaluate-target-position"],/626/,["乘以 5 化简递推式","Multiply by 5 to simplify the recurrence","5를 곱해 점화식 정리"]],
+  [7,["cone-cross-section-perpendicular-axes","cone-distance-from-supporting-planes","cone-center-origin-attains-bound","cone-square-maximum-radius"],/298/,["画出经过两条轴的截面","Draw the cross-section through both axes","두 원뿔의 축이 만나는 단면"]],
+  [8,["zeros-absolute-reflection-pairs","zeros-progression-of-step-two","zeros-count-times-mean","zeros-first-sum-over-threshold"],/101/,["把非负零点在两侧对称放置","Reflect each nonnegative zero","절댓값에서 양쪽 영점 찾기"]],
+  [9,["seats-original-adjacent-pairs","seats-connected-blocks-and-orders","seats-count-required-adjacencies","seats-inclusion-exclusion-total"],/90/,["标出原来相邻的五对","Mark the five original adjacent pairs","처음에 이웃했던 다섯 짝"]],
+  [10,["cube-sum-triangular-square","cube-sum-divisor-of-332","cube-sum-check-unscaled-remainders","cube-sum-two-valid-n-values"],/239/,["用三角数的平方表示立方和","Use the square of the triangular number","세제곱의 합과 나머지"]],
+  [11,["shared-roots-map-each-polynomial-sum","shared-roots-compare-sum-and-product","shared-roots-eliminate-the-unknown-constant","shared-roots-compute-r-zero"],/71/,["标记三个公共根","Label the three shared roots","두 합씩 공유하는 세 근"]],
+  [12,["numbered-grid-centers-in-top-and-bottom-rows","numbered-grid-row-and-column-from-division","numbered-grid-overlap-the-open-column-interval","numbered-grid-valid-counts-by-rows"],/248/,["定位三个方格","Locate the three squares","세 칸의 위치를 잡기"]],
+  [13,["pentagon-tangent-lengths-by-side-sums","pentagon-half-exterior-tangent-identity","pentagon-two-pairs-of-complementary-angles","pentagon-area-from-inradius"],/60/,["把每条边分成两段切线","Split each side into tangent lengths","변 길이를 두 접선의 합으로"]],
+  [14,["iterated-fractional-part-one-branch-range","iterated-fractional-part-inverse-chain","iterated-fractional-part-endpoint-2020","iterated-fractional-part-count-repeated-choices"],/10/,["观察函数在一个区间上的图像","Read the function on a single interval","한 구간에서 함수가 그리는 부분"]],
+  [15,["tangent-projection-tangent-chord-cosine","tangent-projection-lengths-from-sine-rule","tangent-projection-cyclic-opposite-angles","tangent-projection-compute-xy-square"],/717/,["利用弦切角","Use the tangent and chord angle","접선과 현이 이루는 각"]]
+ ];
+ await checkAimeBoards(2020,'II',cases);
+});
+
 test('all AIME solution titles, concepts and steps use their selected script',()=>{
  require('../competition/aime-chinese-solutions.js');
  const catalog=globalThis.GFIELDAIMEChineseSolutions;

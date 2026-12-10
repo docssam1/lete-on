@@ -2367,63 +2367,336 @@
     "2020|II|1": reviewedEntry(2020,"II",1,231,
       {"zh-Hans":"质因数分解与有序对",ko:"소인수분해와 순서쌍",en:"Prime factorization and ordered pairs"},
       {"zh-Hans":["指数分解","正整数条件"],ko:["소인수 지수","양의 정수 조건"],en:["prime exponents","positive-integer constraints"]},
-      {"zh-Hans":["20²⁰=2⁴⁰·5²⁰。若m=2ᵃ5ᵇ，则n由等式唯一确定；要求n为正整数等价于2a≤40、2b≤20。","a可取0至20共21值，b可取0至10共11值，故有序对数为21·11=231。"],ko:["20²⁰=2⁴⁰·5²⁰입니다. m=2ᵃ5ᵇ로 두면 n은 등식으로 유일하게 정해집니다. n이 양의 정수일 조건은2a≤40, 2b≤20입니다.","a는0~20의21개, b는0~10의11개이므로 순서쌍은21·11=231개입니다."],en:["Factor 20²⁰=2⁴⁰·5²⁰. Write m=2ᵃ5ᵇ; n is then uniquely determined. It is a positive integer exactly when 2a≤40 and 2b≤20.","There are 21 choices for a and 11 for b, giving21·11=231 ordered pairs."]}),
+      {
+        "zh-Hans": [
+          "分解 20²⁰=2⁴⁰·5²⁰。m² 是它的因数，所以 m=2ᵃ·5ᵇ；选定 m 后，n 唯一确定。",
+          "要使 n 的指数都非负，必须满足 2a≤40、2b≤20。所以 a 可从 0 到 20，b 可从 0 到 10。",
+          "a 有 21 种选择，b 有 11 种选择，故共有 21·11=231 个有序数对。"
+        ],
+        "ko": [
+          "20²⁰은 2⁴⁰·5²⁰입니다. m²이 이 수의 약수이므로 m=2ᵃ·5ᵇ이고, m을 고르면 n은 하나로 정해집니다.",
+          "n의 두 지수가 음이 아니려면 2a≤40, 2b≤20이어야 합니다. 따라서 a는 0~20, b는 0~10입니다.",
+          "a는 21가지, b는 11가지이므로 순서쌍은 21·11=231개입니다."
+        ],
+        "en": [
+          "Factor 20²⁰ as 2⁴⁰·5²⁰. Since m² is a divisor, m=2ᵃ·5ᵇ and a choice of m determines n.",
+          "The exponents in n are nonnegative exactly when 2a≤40 and 2b≤20. Thus a ranges from 0 to 20 and b from 0 to 10.",
+          "There are 21 choices for a and 11 for b. The total is 21·11=231 ordered pairs."
+        ]
+      }),
     "2020|II|2": reviewedEntry(2020,"II",2,171,
       {"zh-Hans":"几何概率与斜率",ko:"기하확률과 기울기",en:"Geometric probability and slope"},
       {"zh-Hans":["斜率不等式","区域分割","梯形面积"],ko:["기울기 부등식","영역 분할","사다리꼴 넓이"],en:["slope inequality","region split","trapezoid area"]},
-      {"zh-Hans":["固定Q=(5/8,3/8)。斜率条件化为y≥x/2+1/16（x>5/8），而x<5/8时不等号反向。可行区域分成左右两个梯形。","右侧面积=(3/8)(5/8+7/16)/2=51/256；左侧面积=(5/8)(1/16+3/8)/2=35/256。概率43/128，分子分母和171。"],ko:["Q=(5/8,3/8)에서 직선 기울기 조건을 정리하면 x>5/8에서 y≥x/2+1/16이고, x<5/8에서는 부등호가 반대입니다. 유리한 영역은 좌우 사다리꼴입니다.","오른쪽 넓이는(3/8)(5/8+7/16)/2=51/256, 왼쪽은(5/8)(1/16+3/8)/2=35/256입니다. 확률은43/128이므로 합은171입니다."],en:["For Q=(5/8,3/8), the slope condition becomes y≥x/2+1/16 when x>5/8, with the inequality reversed when x<5/8. The favorable region is two trapezoids.","Their areas are (3/8)(5/8+7/16)/2=51/256 and (5/8)(1/16+3/8)/2=35/256. The probability is43/128, so the numerator-denominator sum is171."]}),
+      {
+        "zh-Hans": [
+          "经过 Q=(5/8,3/8)、斜率为 1/2 的直线是 y=x/2+1/16。满足条件的点在直线哪一侧，取决于 x−5/8 的符号。",
+          "x>5/8 时取直线上方；x<5/8 时取直线下方。右侧区域的面积为 (3/8)(5/8+7/16)/2=51/256。",
+          "左侧区域的面积为 (5/8)(1/16+3/8)/2=35/256。正方形的面积为 1，所以概率是 43/128，分子与分母之和为 171。"
+        ],
+        "ko": [
+          "Q=(5/8,3/8)를 지나고 기울기가 1/2인 직선은 y=x/2+1/16입니다. 점 P가 이 직선의 어느 쪽에 있어야 하는지는 x−5/8의 부호에 따릅니다.",
+          "x>5/8에서는 직선 위쪽, x<5/8에서는 직선 아래쪽을 고릅니다. 오른쪽 부분의 넓이는 (3/8)(5/8+7/16)/2=51/256입니다.",
+          "왼쪽 부분의 넓이는 (5/8)(1/16+3/8)/2=35/256입니다. 정사각형 넓이가 1이므로 확률은 43/128이고 분자·분모의 합은 171입니다."
+        ],
+        "en": [
+          "The line through Q=(5/8,3/8) with slope 1/2 is y=x/2+1/16. Which half-plane works depends on the sign of x−5/8.",
+          "For x>5/8 take the part above the line; for x<5/8 take the part below. The region on the right has area (3/8)(5/8+7/16)/2=51/256.",
+          "The left region has area (5/8)(1/16+3/8)/2=35/256. Since the square has area 1, the probability is 43/128. The requested sum is 171."
+        ]
+      }),
     "2020|II|3": reviewedEntry(2020,"II",3,103,
       {"zh-Hans":"对数与换底公式",ko:"로그와 밑 변환",en:"Logarithms and change of base"},
       {"zh-Hans":["换底公式","分式方程"],ko:["밑 변환","분수방정식"],en:["change of base","rational equation"]},
-      {"zh-Hans":["换底后，等式两边分别为20log3/(xlog2)与2020log3/((x+3)log2)，约去公共对数因子得到20/x=2020/(x+3)。","交叉相乘得2000x=60，故x=3/100，m+n=103。"],ko:["밑을 바꾸면 양변은 각각20log3/(xlog2), 2020log3/((x+3)log2)입니다. 공통 로그 인자를 약분하면20/x=2020/(x+3)입니다.","교차 곱하여2000x=60, x=3/100이므로 m+n=103입니다."],en:["Change of base gives 20log3/(xlog2) and 2020log3/((x+3)log2). Cancel the common logarithmic factor to get20/x=2020/(x+3).","Cross-multiplication yields2000x=60, so x=3/100 and m+n=103."]}),
+      {
+        "zh-Hans": [
+          "用换底公式，把两个对数分别写成 20 log 3/(x log 2) 和 2020 log 3/((x+3) log 2)。",
+          "约去 log 3/log 2，得 20/x=2020/(x+3)。同乘两个分母并整理，得 2000x=60。",
+          "解为 x=3/100，不是会使底数为 1 的 0 或 −3。分子与分母之和为 103。"
+        ],
+        "ko": [
+          "두 로그에 밑 변환 공식을 적용하면 각각 20 log 3/(x log 2), 2020 log 3/((x+3) log 2)입니다.",
+          "공통인 log 3/log 2를 약분해 20/x=2020/(x+3)를 얻습니다. 양쪽 분모를 곱해 2000x=60으로 정리합니다.",
+          "x=3/100은 로그의 밑이 1이 되는 값 0과 −3을 피합니다. 분자와 분모의 합은 103입니다."
+        ],
+        "en": [
+          "Change the two bases to write the logs as 20 log 3/(x log 2) and 2020 log 3/((x+3) log 2).",
+          "Cancel log 3/log 2. Then 20/x=2020/(x+3). Multiplying by both denominators gives 2000x=60.",
+          "The solution x=3/100 avoids the excluded values 0 and −3, where a base would be 1. The numerator plus denominator is 103."
+        ]
+      }),
     "2020|II|4": reviewedEntry(2020,"II",4,108,
       {"zh-Hans":"坐标变换与旋转",ko:"좌표변환과 회전",en:"Coordinate transformations and rotation"},
       {"zh-Hans":["对应边方向","旋转中心","线性方程组"],ko:["대응변의 방향","회전 중심","연립방정식"],en:["directed corresponding sides","rotation center","linear system"]},
-      {"zh-Hans":["AB=(0,12)变为A′B′=(12,0)，所以是顺时针90°旋转。设中心为(x,y)，旋转映射为(x₀,y₀)↦(y₀,−x₀)并绕中心平移。","A(0,0)映到(24,18)，给出x−y=24、x+y=18，解得中心(21,−3)。所求90+21−3=108。"],ko:["AB=(0,12)가 A′B′=(12,0)으로 바뀌므로 시계 방향90° 회전입니다. 중심을(x,y)라 하고 (u,v)↦(v,−u) 회전을 중심 기준으로 옮깁니다.","A(0,0)→A′(24,18)에서 x−y=24, x+y=18을 얻어 중심은(21,−3)입니다. 따라서90+21−3=108입니다."],en:["The vector AB=(0,12) maps to A′B′=(12,0), so the rotation is 90° clockwise. Let its center be(x,y); clockwise rotation sends a displacement(u,v) to(v,−u).","Mapping A(0,0) to A′(24,18) gives x−y=24 and x+y=18, so the center is(21,−3). Then90+21−3=108."]}),
+      {
+        "zh-Hans": [
+          "AB 的方向向量是 (0,12)，A′B′ 是 (12,0)。向上的向量转到向右，因此是顺时针旋转 90°。",
+          "若旋转中心为 (x,y)，从中心指向 A 的向量为 (−x,−y)。顺时针旋转 90° 后变为 (−y,x)。",
+          "再加回中心，得 A′=(x−y,x+y)=(24,18)。求出 (x,y)=(21,−3)，所以 90+21−3=108。"
+        ],
+        "ko": [
+          "AB 방향은 (0,12), A′B′ 방향은 (12,0)입니다. 위를 향하던 벡터가 오른쪽을 향하므로 시계 방향 90° 회전입니다.",
+          "회전 중심을 (x,y)라 하면 중심에서 A까지의 벡터는 (−x,−y)입니다. 90° 시계 방향 회전 후에는 (−y,x)가 됩니다.",
+          "중심을 다시 더하면 A′=(x−y,x+y)=(24,18)입니다. 이를 풀어 (x,y)=(21,−3)을 얻으므로 90+21−3=108입니다."
+        ],
+        "en": [
+          "The direction AB is (0,12) and A′B′ is (12,0). The upward vector turns to the right, so the rotation is 90° clockwise.",
+          "If the center is (x,y), the vector from it to A is (−x,−y). A 90° clockwise turn sends that vector to (−y,x).",
+          "Add the center back to get A′=(x−y,x+y)=(24,18). Solving gives (21,−3), so 90+21−3=108."
+        ]
+      }),
     "2020|II|5": reviewedEntry(2020,"II",5,151,
       {"zh-Hans":"进制数位和与最小值",ko:"진법의 자릿수 합과 최솟값",en:"Digit sums in different bases"},
       {"zh-Hans":["八进制数位和","四进制最小表示","模运算"],ko:["8진수 자릿수 합","4진수 최소 표현","나머지"],en:["octal digit sum","least base-four representation","modular arithmetic"]},
-      {"zh-Hans":["要使g(n)的十六进制出现A以上，最小g值为10。对应f(n)的八进制数位和为10的最小值是31=37₈。","四进制数位和31的最短最小表示是13333333333₄=2·4¹⁰−1。模1000计算得2·24²−1≡151。"],ko:["g(n)의 16진수에 A 이상 숫자가 나타나려면 최소 g(n)=10입니다. 8진수 자릿수 합이10인 최소 f(n)은31=37₈입니다.","4진수 자릿수 합이31인 가장 작은 수는13333333333₄=2·4¹⁰−1입니다. mod1000에서4⁵≡24이므로 나머지는2·24²−1≡151입니다."],en:["The least g(n) whose hexadecimal form uses a digit A or above is10. The least f(n) with octal digit sum10 is31=37₈.","The least base-four number with digit sum31 is13333333333₄=2·4¹⁰−1. Modulo1000, 4⁵≡24, so the remainder is2·24²−1≡151."]}),
+      {
+        "zh-Hans": [
+          "十六进制中最早要用 0 到 9 以外的数字的是 10。所以 g(n) 至少为 10，而且取到 10 就符合条件。",
+          "八进制数位和至少为 10 的最小数是 37₈=31。两位八进制数若首位为 1 或 2，数位和不会超过 9。",
+          "十位四进制数的数位和最多为 30。满足条件的最小数是首位 1，后接十个 3。换成十进制是 2·4¹⁰−1。",
+          "由于 4⁵≡24 (mod 1000)，2·4¹⁰−1 除以 1000 的余数是 2·24²−1≡151。"
+        ],
+        "ko": [
+          "16진법에서 0부터 9 이외의 숫자가 처음 필요한 값은 10입니다. 따라서 g(n)이 적어도 10이어야 하며, 10이면 조건을 만족합니다.",
+          "8진법 자릿수 합이 10 이상인 가장 작은 수는 37₈=31입니다. 첫 자리 숫자가 1이나 2이면 두 자리 숫자의 합이 9를 넘지 않습니다.",
+          "4진법 열 자리로는 자릿수 합이 최대 30입니다. 가장 작은 조건 만족 수는 앞자리 1과 뒤의 3 열 개를 둔 수입니다. 십진법으로 2·4¹⁰−1입니다.",
+          "4⁵≡24 (mod 1000)이므로 2·4¹⁰−1을 1000으로 나눈 나머지는 2·24²−1≡151입니다."
+        ],
+        "en": [
+          "The first value that needs a hexadecimal digit beyond 0–9 is 10. Hence g(n) must be at least 10, and attaining 10 works.",
+          "The least number whose octal digit sum is at least 10 is 37₈=31. With leading digit 1 or 2, a two-digit octal number has digit sum at most 9.",
+          "Ten base-four digits can sum to at most 30. The smallest valid number has leading 1 followed by ten 3s. Its decimal value is 2·4¹⁰−1.",
+          "Since 4⁵≡24 (mod 1000), the remainder of 2·4¹⁰−1 is 2·24²−1≡151."
+        ]
+      }),
     "2020|II|6": reviewedEntry(2020,"II",6,626,
       {"zh-Hans":"递归数列与周期",ko:"점화수열과 주기",en:"Recurrences and periodicity"},
       {"zh-Hans":["变量代换","递推化简","周期识别"],ko:["변수 치환","점화식 정리","주기"],en:["substitution","recurrence simplification","periodicity"]},
-      {"zh-Hans":["令uₙ=5tₙ，则uₙ=(uₙ₋₁+1)/uₙ₋₂。设u₁=a=100、u₂=b=105，逐次化简得u₃=(b+1)/a、u₄=(a+b+1)/(ab)、u₅=(a+1)/b、u₆=a、u₇=b。","初始有序对重复，序列周期5。2020≡5(mod5)，所以t₂₀₂₀=u₅/5=101/525，p+q=626。"],ko:["uₙ=5tₙ로 치환하면 uₙ=(uₙ₋₁+1)/uₙ₋₂입니다. u₁=a=100, u₂=b=105로 두고 반복하면 u₃=(b+1)/a, u₄=(a+b+1)/(ab), u₅=(a+1)/b, u₆=a, u₇=b입니다.","초기 순서쌍이 반복되므로 주기는5입니다. 2020≡5(mod5)이므로 t₂₀₂₀=u₅/5=101/525이고 p+q=626입니다."],en:["Set uₙ=5tₙ; then uₙ=(uₙ₋₁+1)/uₙ₋₂. With u₁=a=100 and u₂=b=105, simplification gives u₃=(b+1)/a, u₄=(a+b+1)/(ab), u₅=(a+1)/b, u₆=a, u₇=b.","The initial ordered pair repeats, so the sequence has period5. Since 2020≡5 mod5, t₂₀₂₀=u₅/5=101/525 and p+q=626."]}),
+      {
+        "zh-Hans": [
+          "令 uₙ=5tₙ，递推式化为 uₙ=(uₙ₋₁+1)/uₙ₋₂。设前两项为 a=100、b=105。",
+          "依次代入，可得 u₃=(b+1)/a、u₄=(a+b+1)/(ab)、u₅=(a+1)/b。",
+          "继续代入可得 u₆=a、u₇=b。最初的一对数再次出现，因此每五项重复一次。",
+          "因为 2020 是 5 的倍数，t₂₀₂₀=u₅/5=101/525，分子与分母相加得 626。"
+        ],
+        "ko": [
+          "uₙ=5tₙ이라 두면 점화식이 uₙ=(uₙ₋₁+1)/uₙ₋₂로 바뀝니다. 첫 두 항을 a=100, b=105라 둡니다.",
+          "점화식에 차례대로 대입하면 u₃=(b+1)/a, u₄=(a+b+1)/(ab), u₅=(a+1)/b입니다.",
+          "계속 계산하면 u₆=a, u₇=b입니다. 이어지는 두 항이 처음 두 항과 같으므로 이후 같은 다섯 항이 반복됩니다.",
+          "2020은 5의 배수이므로 t₂₀₂₀=u₅/5=101/525입니다. 분자와 분모의 합은 626입니다."
+        ],
+        "en": [
+          "Set uₙ=5tₙ. The recurrence becomes uₙ=(uₙ₋₁+1)/uₙ₋₂. Let a=100 and b=105 be the first two terms.",
+          "Successive substitution gives u₃=(b+1)/a, u₄=(a+b+1)/(ab), and u₅=(a+1)/b.",
+          "The next terms simplify to u₆=a and u₇=b. The initial pair returns, so the same block of five repeats.",
+          "Since 2020 is a multiple of 5, t₂₀₂₀=u₅/5=101/525. The numerator plus denominator is 626."
+        ]
+      }),
     "2020|II|7": reviewedEntry(2020,"II",7,298,
       {"zh-Hans":"圆锥截面与最大球",ko:"원뿔 단면과 최대 구",en:"Cone cross-sections and a largest sphere"},
       {"zh-Hans":["轴截面","点到直线距离","对称性最优化"],ko:["축 단면","점과 직선 거리","대칭 최적화"],en:["axial cross-sections","point-to-line distance","symmetry and optimization"]},
-      {"zh-Hans":["两轴交点设为原点。每个圆锥轴截面的斜边经过(5,0)、(−3,3)，即3u+8w=15。球心到各斜面距离必须至少为r。","两轴方向分别满足3uᵢ+8|uⱼ|+√73r≤15。相加得到2√73r≤30，故r≤15/√73；原点为球心可取等号，r²=225/73，和298。"],ko:["두 축의 교점을 원점으로 둡니다. 원뿔의 축 단면 빗변은(5,0),(−3,3)을 지나므로3u+8w=15입니다. 구의 중심에서 각 빗면까지 거리는 r 이상이어야 합니다.","두 축 방향 조건을 더하면2√73r≤30, 따라서 r≤15/√73입니다. 원점에 중심을 둔 구가 등호를 만족하므로 최대 r²=225/73이고 분자·분모 합은298입니다."],en:["Set the axes’ intersection at the origin. In each axial cross-section the slant side passes through(5,0) and(−3,3), so its line is3u+8w=15. The center must be at least r from each slant plane.","Adding the two directional constraints gives2√73r≤30, hence r≤15/√73. A sphere centered at the origin attains equality, so the maximum r² is225/73 and the numerator-denominator sum is298."]}),
+      {
+        "zh-Hans": [
+          "取两条轴为 x 轴和 y 轴。在第一个轴截面中，过顶点 (5,0) 和底面边缘 (−3,3) 的直线是 3x+8y=15。",
+          "平面 3x±8y=15 是第一个圆锥的支撑平面。球心 (u,v,w) 到这两个平面都至少为 r，故 3u+8|v|≤15−√73r。把 u 与 v 互换，得到另一个圆锥的条件。",
+          "两式相加，左端非负，所以 r≤15/√73。球心在原点时，到侧面的最短距离为 15/√73，到底面距离为 3，故可取等号。",
+          "所以 r² 的最大值为 225/73，分子与分母相加得 298。"
+        ],
+        "ko": [
+          "두 축을 x축과 y축으로 두고 교점을 원점으로 둡니다. x축 방향 원뿔의 단면에서 꼭짓점 (5,0), 밑면의 가장자리 (−3,3)를 잇는 직선은 3x+8y=15입니다.",
+          "구의 중심 (u,v,w)는 x축 방향 원뿔을 받치는 두 평면 3x±8y=15에서 각각 r 이상 떨어져야 합니다. 따라서 3u+8|v|≤15−√73r입니다. 다른 원뿔도 같은 방식입니다.",
+          "두 식을 더하면 왼쪽이 0 이상이므로 r≤15/√73입니다. 중심을 원점으로 두면 옆면까지의 거리가 15/√73이고 밑면까지는 3이어서 이 반지름이 가능합니다.",
+          "따라서 r²의 최댓값은 225/73입니다. 분자와 분모의 합은 298입니다."
+        ],
+        "en": [
+          "Take the axes as the x- and y-axes. In the first axial cross-section, the line through the apex (5,0) and rim (−3,3) is 3x+8y=15.",
+          "The planes 3x±8y=15 support the first cone in space. A center (u,v,w) must stay at least r from both, so 3u+8|v|≤15−√73r. Swap u and v for the other cone.",
+          "Adding gives a nonnegative left side, so r≤15/√73. At the origin the side clearance is 15/√73 and the base clearance is 3, so the bound is attained.",
+          "The maximum r² is 225/73, whose numerator plus denominator is 298."
+        ]
+      }),
     "2020|II|8": reviewedEntry(2020,"II",8,101,
       {"zh-Hans":"绝对值递归与零点和",ko:"절댓값 점화와 영점의 합",en:"Absolute-value recurrences and zero sums"},
       {"zh-Hans":["区间上的逆像","等差零点列","阈值比较"],ko:["구간별 역상","등차 영점","기준값 비교"],en:["interval preimages","arithmetic zero set","threshold comparison"]},
-      {"zh-Hans":["递归零点条件为|x−n|属于fₙ₋₁的非负零点。归纳可得零点是从n−Tₙ₋₁到Tₙ每隔2取一个整数，其中Tₖ=k(k+1)/2；这些零点的和为Sₙ=n(1+n(n−1)/2)。","S₁₀₀=495100≤500000，而S₁₀₁=510151>500000，所以最小n=101。"],ko:["재귀식에서 fₙ(x)=0일 조건은 |x−n|이 fₙ₋₁의 비음수 영점이라는 것입니다. 귀납하면 영점은 n−Tₙ₋₁부터 Tₙ까지 2씩 증가하며, Tₖ=k(k+1)/2입니다. 영점 합은 Sₙ=n(1+n(n−1)/2)입니다.","S₁₀₀=495100≤500000, S₁₀₁=510151>500000이므로 최소 n은101입니다."],en:["The recurrence says fₙ(x)=0 exactly when |x−n| is a nonnegative zero of fₙ₋₁. Induction gives zeros every two integers from n−Tₙ₋₁ through Tₙ, where Tₖ=k(k+1)/2; their sum is Sₙ=n(1+n(n−1)/2).","S₁₀₀=495100≤500000 while S₁₀₁=510151>500000, so the least n is101."]}),
+      {
+        "zh-Hans": [
+          "若 fₙ(x)=0，则 |x−n| 必须是 fₙ₋₁ 的非负零点。每个这样的零点 z 给出 n−z 和 n+z；z=0 时只有一个值。",
+          "f₁ 的零点是 1。用归纳法，上一步的非负零点从 0 或 1 起，每次加 2，直到 Tₙ₋₁=(n−1)n/2。关于 n 对称后，从 n−Tₙ₋₁ 到 n+Tₙ₋₁ 每隔 2 都是零点。",
+          "共有 Tₙ₋₁+1 个零点，平均值为 n，所以总和为 n(Tₙ₋₁+1)，随 n 增大。",
+          "n=100 时总和为 495100，n=101 时为 510151。第一次超过 500000 的 n 是 101。"
+        ],
+        "ko": [
+          "fₙ(x)=0이려면 |x−n|이 fₙ₋₁의 음이 아닌 영점이어야 합니다. 이전 영점 z마다 n−z와 n+z가 생기고, z=0이면 두 값이 같습니다.",
+          "f₁의 영점은 1입니다. 귀납적으로 이전의 음이 아닌 영점은 0 또는 1에서 Tₙ₋₁=(n−1)n/2까지 2씩 늘어납니다. 이를 n 양쪽에 놓으면 n−Tₙ₋₁부터 n+Tₙ₋₁까지 간격이 2입니다.",
+          "영점은 Tₙ₋₁+1개이고 평균은 n입니다. 합은 n(Tₙ₋₁+1)입니다. 이 식은 n이 커질수록 증가합니다.",
+          "n=100에서 합은 495100, n=101에서 합은 510151입니다. 처음으로 500000을 넘는 n은 101입니다."
+        ],
+        "en": [
+          "For fₙ(x)=0, |x−n| must be a nonnegative zero of fₙ₋₁. Each such zero z gives n−z and n+z, with one value if z=0.",
+          "Start with the zero 1 of f₁. Inductively the nonnegative zeros run by twos from 0 or 1 to Tₙ₋₁=(n−1)n/2. Reflecting about n gives every second integer from n−Tₙ₋₁ to n+Tₙ₋₁.",
+          "There are Tₙ₋₁+1 zeros with mean n, so their sum is n(Tₙ₋₁+1). This grows with n.",
+          "At n=100 the sum is 495100. At n=101 it is 510151. The first n above 500000 is 101."
+        ]
+      }),
     "2020|II|9": reviewedEntry(2020,"II",9,90,
       {"zh-Hans":"受限排列与容斥",ko:"제한된 순열과 포함배제",en:"Restricted permutations and inclusion-exclusion"},
       {"zh-Hans":["禁相邻条件","相邻关系合并成块","容斥"],ko:["이웃 금지","연속 구간을 블록으로 묶기","포함배제"],en:["forbidden adjacencies","block contraction","inclusion-exclusion"]},
-      {"zh-Hans":["按原座位编号1至6，要数不让任意相邻整数继续相邻的排列。对五个禁止关系作容斥；选中的关系形成r段连续块时，数法为2ʳ(6−k)!。","按k=0…5合计各交集数为720、1200、768、228、32、2。因此合法排列为720−1200+768−228+32−2=90。"],ko:["원래 좌석대로1~6으로 번호를 붙이고, 연속한 두 번호가 다시 이웃하지 않는 순열을 셉니다. 다섯 금지 조건에 포함배제를 적용합니다. 선택된 관계가 r개의 연속 블록을 만들면 교집합 수는2ʳ(6−k)!입니다.","k=0~5에서 교집합 수를 합산하면720,1200,768,228,32,2입니다. 따라서720−1200+768−228+32−2=90입니다."],en:["Label people 1 through6 by their original seats. Count permutations with no consecutive labels adjacent, using inclusion-exclusion on the five forbidden pairs. If selected pairs form r runs and k links, the intersection count is2ʳ(6−k)!.","For k=0,…,5 the totals are720,1200,768,228,32,2. Thus the count is720−1200+768−228+32−2=90."]}),
+      {
+        "zh-Hans": [
+          "按最初的座次把六人编号为 1 至 6。不能再次相邻的是 (1,2)、(2,3)、…、(5,6) 这五对。",
+          "若选出的 k 条相邻要求组成 r 个连续的组，每个组的内部顺序有两种。将各组看作整体，座次共有 2ʳ(6−k)! 种。",
+          "对 k=0 到 5，把所有所选相邻条件下的座次相加。表中依次为 720、1200、768、228、32、2。",
+          "由容斥原理得 720−1200+768−228+32−2=90。"
+        ],
+        "ko": [
+          "처음 자리의 순서대로 여섯 사람을 1~6으로 표시합니다. 새 자리에서 이웃하면 안 되는 짝은 (1,2),(2,3),…,(5,6)입니다.",
+          "선택한 이웃 조건이 k개이고 서로 연결된 덩어리가 r개라면, 각 덩어리의 내부 순서는 두 가지입니다. 전체 배치 수는 2ʳ(6−k)!입니다.",
+          "k=0,1,…,5에서 선택한 조건마다 배치 수를 합산합니다. 표의 합은 720,1200,768,228,32,2입니다.",
+          "포함배제 원리로 720−1200+768−228+32−2=90을 얻습니다."
+        ],
+        "en": [
+          "Label the people 1 through 6 in their original order. The five pairs that must not sit together again are (1,2),(2,3),…,(5,6).",
+          "For a selected set of k adjacency requirements with r connected blocks, each block can face either way. Treating them as units gives 2ʳ(6−k)! seatings.",
+          "For each k from 0 to 5, sum over all choices of the required pairs. The table gives 720,1200,768,228,32,2.",
+          "Inclusion–exclusion gives 720−1200+768−228+32−2=90."
+        ]
+      }),
     "2020|II|10": reviewedEntry(2020,"II",10,239,
       {"zh-Hans":"立方和与同余",ko:"세제곱합과 합동식",en:"Cube sums and congruences"},
       {"zh-Hans":["平方公式","模n+5化简","候选回代"],ko:["제곱 공식","mod n+5 정리","후보 대입 검증"],en:["sum-of-cubes identity","reduction modulo n+5","candidate verification"]},
-      {"zh-Hans":["令K=n(n+1)/2，则立方和为K²。模n+5可用n≡−5，得到2K≡20且4K²≡400。余数17要求n+5整除332并且大于17。","候选n为78、161、327；直接检验原式的余数，78与161成立，327是乘4后引入的伪解。所求和239。"],ko:["K=n(n+1)/2라 두면 세제곱합은 K²입니다. mod n+5에서 n≡−5이므로2K≡20, 4K²≡400입니다. 나머지가17이면 n+5는332의 약수이고17보다 커야 합니다.","후보 n은78,161,327입니다. 원래 나머지를 직접 확인하면78과161만 성립하고327은 양변에4를 곱해 생긴 가짜 해입니다. 합은239입니다."],en:["Let K=n(n+1)/2, so the sum of cubes is K². Modulo n+5, n≡−5 gives2K≡20 and4K²≡400. A remainder of17 forces n+5 to divide332 and exceed17.","The candidates are n=78,161,327. Checking the original remainder condition keeps78 and161; 327 is extraneous from multiplying by4. Their sum is239."]}),
+      {
+        "zh-Hans": [
+          "令 K=n(n+1)/2，立方和为 K²。取模 n+5，有 n≡−5，所以 2K≡20。",
+          "因此 4K²≡400。若 K² 的余数为 17，则 n+5 整除 400−4·17=332，且大于 17。",
+          "n+5 的候选为 83、166、332。检验乘以 4 之前的原余数，只有前两个成立。",
+          "所以 n 为 78 或 161，两数之和为 239。"
+        ],
+        "ko": [
+          "K=n(n+1)/2라 두면 1³+2³+⋯+n³=K²입니다. n+5로 나눈 나머지를 볼 때 n≡−5이므로 2K≡20입니다.",
+          "그러므로 4K²≡400입니다. K²의 나머지가 17이면 n+5는 400−4·17=332의 약수이고 17보다 큽니다.",
+          "가능한 n+5는 83,166,332입니다. 4를 곱하기 전의 원래 나머지를 각각 확인하면 앞의 두 값만 조건을 만족합니다.",
+          "따라서 n은 78과 161이고, 합은 239입니다."
+        ],
+        "en": [
+          "Let K=n(n+1)/2. Then the sum of the cubes is K². Modulo n+5 we have n≡−5, so 2K≡20.",
+          "Therefore 4K²≡400. If K² has remainder 17, n+5 divides 400−4·17=332 and exceeds 17.",
+          "The candidates for n+5 are 83,166,332. Check the original remainder before multiplication by 4. Only the first two work.",
+          "Thus n is 78 or 161, with sum 239."
+        ]
+      }),
     "2020|II|11": reviewedEntry(2020,"II",11,71,
       {"zh-Hans":"多项式根与韦达定理",ko:"다항식의 근과 근과 계수",en:"Polynomial roots and Vieta’s formulas"},
       {"zh-Hans":["共享根命名","根和关系","常数项关系"],ko:["공통근 지정","근의 합 관계","상수항 관계"],en:["labeling shared roots","root-sum relations","constant terms"]},
-      {"zh-Hans":["把三组共享根记为a,b,c，则P+Q=2(x−a)(x−b)、P+R=2(x−a)(x−c)、Q+R=2(x−b)(x−c)。比较根和可得a=3/2；P+Q常数项−5给b=−5/3。","比较另外两式常数项：2ac=s−7，2bc=s+2。相减得c=−27/19，进而s=R(0)=52/19。分子分母和71。"],ko:["각 두 합식의 공통근을 a,b,c라 두면 P+Q=2(x−a)(x−b), P+R=2(x−a)(x−c), Q+R=2(x−b)(x−c)입니다. 근의 합 관계로 a=3/2이고 P+Q의 상수항−5에서 b=−5/3입니다.","나머지 두 식의 상수항은2ac=s−7, 2bc=s+2입니다. 빼면 c=−27/19이고 s=R(0)=52/19입니다. 분자와 분모의 합은71입니다."],en:["Name the three shared roots a,b,c. Then P+Q=2(x−a)(x−b), P+R=2(x−a)(x−c), and Q+R=2(x−b)(x−c). Root-sum relations give a=3/2; the constant term−5 of P+Q gives b=−5/3.","The other constant terms satisfy2ac=s−7 and2bc=s+2. Subtracting yields c=−27/19, then s=R(0)=52/19. The numerator-denominator sum is71."]}),
+      {
+        "zh-Hans": [
+          "设 P+Q 与 P+R 的公共根为 a，P+Q 与 Q+R 的公共根为 b，余下的公共根为 c。三个和的根分别为 (a,b)、(a,c)、(b,c)。",
+          "(P+Q)+(P+R)−(Q+R)=2P 的 x 项系数为 −4a=−6，所以 a=3/2。又有 2ab=P(0)+Q(0)=−5，得 b=−5/3。",
+          "设 s=R(0)。则 2ac=s−7、2bc=s+2。两式相减，得到 c=−27/19。",
+          "把 c 代入第一个等式得 s=52/19，分子与分母之和为 71。"
+        ],
+        "ko": [
+          "P+Q와 P+R의 공통근을 a, P+Q와 Q+R의 공통근을 b, 나머지 공통근을 c라 둡니다. 세 합은 각각 근 (a,b), (a,c), (b,c)를 가집니다.",
+          "(P+Q)+(P+R)−(Q+R)=2P입니다. x의 계수를 비교하면 −4a=−6이므로 a=3/2입니다. 또 P(0)+Q(0)=−5이므로 2ab=−5에서 b=−5/3입니다.",
+          "R(0)=s라 하면 2ac=s−7, 2bc=s+2입니다. 두 식을 빼서 c=−27/19를 얻습니다.",
+          "첫 식에 c를 넣으면 s=52/19입니다. 분자와 분모의 합은 71입니다."
+        ],
+        "en": [
+          "Let a be the shared root of P+Q and P+R, b the shared root of P+Q and Q+R, and c the last shared root. The three sums have roots (a,b), (a,c), (b,c).",
+          "The combination (P+Q)+(P+R)−(Q+R)=2P has x coefficient −4a=−6, so a=3/2. Also 2ab=P(0)+Q(0)=−5, giving b=−5/3.",
+          "Let s=R(0). Then 2ac=s−7 and 2bc=s+2. Subtract these to obtain c=−27/19.",
+          "Substitute c into the first equation to get s=52/19. The requested sum is 71."
+        ]
+      }),
     "2020|II|12": reviewedEntry(2020,"II",12,248,
       {"zh-Hans":"坐标几何与行主序编号",ko:"좌표기하와 행 우선 번호",en:"Coordinate geometry and row-major indexing"},
       {"zh-Hans":["行列编号换算","直线穿过单位方格","奇数约束计数"],ko:["행·열 번호 변환","단위 정사각형 내부 통과","홀수 조건 세기"],en:["row-column indexing","line through a unit square","odd-parameter counting"]},
-      {"zh-Hans":["把方格中心坐标化：编号200为(199.5,0.5)，编号2000为((1999 mod n)+0.5,m−0.5)；编号1099所在方格行列由1098除以n的商余数确定。","条件m=⌊1999/n⌋+1且m,n为大于1的奇数。将连心线在目标行上下边界的横坐标与该格列区间比较，筛得m=3、5、7、9时分别165、48、22、13组；总计248。"],ko:["각 칸 중심의 좌표로 바꿉니다. 200번 칸은(199.5,0.5), 2000번 칸은((1999 mod n)+0.5,m−0.5)이고 1099번 칸의 행과 열은1098을 n으로 나눈 몫·나머지로 구합니다.","m=⌊1999/n⌋+1이며 m,n은1보다 큰 홀수입니다. 두 중심을 잇는 직선이 목표 행의 위·아래 경계에서 갖는 x좌표가 해당 칸의 열 구간과 겹치는지 비교합니다. m=3,5,7,9에서 각각165,48,22,13쌍으로 총248개입니다."],en:["Use square-center coordinates: square200 is(199.5,0.5), square2000 is((1999 mod n)+0.5,m−0.5), and the row/column of square1099 come from quotient and remainder of1098 divided by n.","We need m=⌊1999/n⌋+1 with m,n odd and greater than1. Compare the line’s x-coordinates at the top and bottom of square1099’s row with that square’s column interval. The counts for m=3,5,7,9 are165,48,22,13, totaling248."]}),
+      {
+        "zh-Hans": [
+          "取左上角为原点，向下为 y 的正方向。第 200 格和第 2000 格的中心分别为 (199.5,0.5) 与 ((1999 mod n)+0.5,m−0.5)。",
+          "第 2000 格在最后一行，所以 m=⌊1999/n⌋+1；首行至少有 200 格，故 n≥200。用 1098 除以 n 的商与余数定位第 1099 格。",
+          "求直线在第 1099 格所在行的上下边缘处的 x 值。两值之间的区间必须和该格所在列的开区间重叠，直线才穿过内部。",
+          "n 的四组奇数范围为 667 至 999、401 至 499、287 至 333、223 至 249。检验交线后分别排除 2、2、2、1 个，剩下 165+48+22+13=248 个。"
+        ],
+        "ko": [
+          "왼쪽 위를 원점으로 두고 아래로 갈수록 y가 커지게 합니다. 200번 중심은 (199.5,0.5), 2000번 중심은 ((1999 mod n)+0.5,m−0.5)입니다.",
+          "2000번이 맨 아래 행에 있으므로 m=⌊1999/n⌋+1이고, n≥200입니다. 1099번 칸의 행과 열은 1098을 n으로 나눈 몫과 나머지입니다.",
+          "1099번 행의 위·아래 높이에서 직선의 x값을 구합니다. 그 사이가 1099번 열의 열린 구간과 겹쳐야 칸의 내부를 지납니다.",
+          "홀수 n을 667~999, 401~499, 287~333, 223~249로 나눕니다. 교점 조건을 적용하면 각각 두 개, 두 개, 두 개, 한 개가 제외됩니다. 남은 165+48+22+13=248입니다."
+        ],
+        "en": [
+          "Use the upper left as the origin, with y increasing downward. The centers of squares 200 and 2000 are (199.5,0.5) and ((1999 mod n)+0.5,m−0.5).",
+          "Square 2000 is in the last row, so m=⌊1999/n⌋+1, and the first row requires n≥200. Use the quotient and remainder of 1098 divided by n for square 1099.",
+          "Find the line’s x-values at the two row edges of square 1099. The intervening interval must overlap the open column interval so the line enters the interior.",
+          "The odd n ranges are 667–999, 401–499, 287–333 and 223–249. The line test excludes two, two, two and one respectively. The remaining counts sum to 165+48+22+13=248."
+        ]
+      }),
     "2020|II|13": reviewedEntry(2020,"II",13,60,
       {"zh-Hans":"切线长度与内切圆面积",ko:"접선 길이와 내접원 넓이",en:"Tangent lengths and an incircle"},
       {"zh-Hans":["从同一点引出的切线段","半外角","内切圆面积公式"],ko:["한 점에서의 접선 길이","반외각","내접원 넓이 공식"],en:["equal tangents","half-exterior angles","incircle area formula"]},
-      {"zh-Hans":["设五顶点切线段长a,b,c,d,e。边长条件给a+b=5,b+c=6,c+d=6,d+e=6,e+a=7，解得(a,b,c,d,e)=(3,2,4,2,4)。","设内切圆半径r。r=4时两个长度4对应45°，两个长度2的半外角和与长度3的半外角互补，五个半外角合计180°，所以此r正确。半周长15，面积=rs=60。"],ko:["각 꼭짓점에서 접점까지 길이를 a,b,c,d,e라 두면 a+b=5,b+c=6,c+d=6,d+e=6,e+a=7입니다. 풀면(3,2,4,2,4)입니다.","내접반지름 r=4에서 길이4의 두 반외각은 각각45°입니다. 길이2인 두 각의 합은 길이3인 각과 여각이므로 다섯 반외각 합은180°가 됩니다. 반둘레는15, 넓이는 r·s=60입니다."],en:["Let the tangent lengths at the vertices be a,b,c,d,e. Side lengths give a+b=5, b+c=6, c+d=6, d+e=6, e+a=7, so they are(3,2,4,2,4).","For inradius r=4, the two length-4 vertices each contribute45° as half-exterior angles. The two length-2 contributions together are complementary to the length-3 contribution, so all five sum to180°. The semiperimeter is15; area=rs=60."]}),
+      {
+        "zh-Hans": [
+          "从同一顶点引出的两条切线段等长。依次把五个长度记为 a、b、c、d、e。解边长方程，得 (3,2,4,2,4)。",
+          "设内切圆半径为 r，顶点外角的一半为 φ。直角三角形给出 tan φ=切线段长/r。五个半外角之和为 180°。",
+          "r=4 时，两个长度为 4 的顶点各对应 45°。两倍的 arctan(1/2) 的正切为 4/3，与 arctan(3/4) 互余，所以其余三个角之和为 90°。",
+          "角度总和随 r 严格减小，所以半径唯一。半周长为 15，面积为 4·15=60。"
+        ],
+        "ko": [
+          "각 꼭짓점에서 두 접점까지의 길이는 같습니다. 꼭짓점 순서대로 이 길이를 a,b,c,d,e라 두고 변의 길이를 더해 (3,2,4,2,4)를 얻습니다.",
+          "반지름을 r, 한 꼭짓점의 외각의 절반을 φ라 하면 직각삼각형에서 tan φ는 접선 길이/r입니다. 다섯 외각의 절반을 더하면 180°입니다.",
+          "r=4이면 접선 길이 4인 두 각이 각각 45°입니다. 나머지는 arctan(3/4)와 arctan(1/2) 두 개입니다. 두 arctan(1/2)의 합의 탄젠트가 4/3이어서 나머지 세 각의 합이 90°입니다.",
+          "r이 커지면 다섯 각의 합은 감소하므로 이 r은 유일합니다. 반둘레가 15이므로 넓이는 4·15=60입니다."
+        ],
+        "en": [
+          "The two tangents from a vertex have equal length. Let the five lengths in order be a,b,c,d,e. Solve the side-sum equations to get (3,2,4,2,4).",
+          "Let r be the inradius and φ half an exterior angle. The right triangle gives tan φ=(tangent length)/r. The five half-exterior angles sum to 180°.",
+          "For r=4, the two lengths 4 give 45° each. Twice arctan(1/2) has tangent 4/3 and is complementary to arctan(3/4). Thus the other angles total 90°.",
+          "The angle sum strictly decreases with r, so this radius is unique. The semiperimeter is 15, so the area is 4·15=60."
+        ]
+      }),
     "2020|II|14": reviewedEntry(2020,"II",14,10,
       {"zh-Hans":"分数部分函数与组合计数",ko:"소수 부분 함수와 조합 계수",en:"Fractional-part functions and binomial counting"},
       {"zh-Hans":["区间上的单调双射","逆像计数","冰球杆恒等式"],ko:["구간별 단조 대응","역상 개수","하키스틱 항등식"],en:["monotone interval bijections","preimage counts","hockey-stick identity"]},
-      {"zh-Hans":["在[k,k+1)上写x=k+t，则f(x)=(k+t)t严格递增并映到[0,k+1)。反推三层方程，目标值17的各逆像由整数链17≤n≤k≤j索引。","对0≤j≤2019，固定x所在区间[j,j+1)得到C(j−15,2)个解。求和为C(2005,3)=1,341,349,010，模1000余10。"],ko:["x=k+t로 두면 구간[k,k+1)에서 f(x)=(k+t)t는 엄격히 증가하며 [0,k+1)에 대응합니다. 세 번 역으로 추적하면 값17의 원상은 정수 사슬17≤n≤k≤j로 셉니다.","x가 속한 구간[j,j+1), 0≤j≤2019를 고정하면 해는 C(j−15,2)개입니다. 합은 하키스틱 항등식으로 C(2005,3)=1,341,349,010이고 mod1000 나머지는10입니다."],en:["Write x=k+t on [k,k+1). Then f(x)=(k+t)t increases strictly onto[0,k+1). Tracing the three inverse steps, preimages of17 are indexed by integer chains17≤n≤k≤j.","For x in[j,j+1), 0≤j≤2019, there are C(j−15,2) solutions. Summing by the hockey-stick identity gives C(2005,3)=1,341,349,010, which is10 modulo1000."]}),
+      {
+        "zh-Hans": [
+          "写成 x=k+t，其中 0≤t<1。对 k≥0，f(x)=(k+t)t 在 [k,k+1) 上严格递增，恰好取遍 [0,k+1) 中各值一次。",
+          "从 17 逆推一次，整数部分 j≥17 的区间各有一个解。再逆推时整数部分 k≥j，最后一次的整数部分 ℓ≥k。",
+          "端点 x=2020 会被映到 0，不能得到 17。所以只须计数整数链 17≤j≤k≤ℓ≤2019。",
+          "相当于从 2003 个数中允许重复地选三个，得到 C(2005,3)，其除以 1000 的余数为 10。"
+        ],
+        "ko": [
+          "x=k+t, 0≤t<1로 쓰면 f(x)=(k+t)t입니다. k가 음이 아닌 정수일 때 이 식은 구간 [k,k+1)에서 값의 범위 [0,k+1)를 한 번씩 지납니다.",
+          "17의 첫 역상은 정수부분이 j≥17인 구간마다 하나입니다. 다음 역상은 정수부분이 k≥j, 마지막 역상은 정수부분이 ℓ≥k인 구간마다 하나입니다.",
+          "x=2020에서는 f(x)=0이므로 17에 도달하지 않습니다. 따라서 17≤j≤k≤ℓ≤2019인 정수 사슬을 세면 됩니다.",
+          "같은 수를 고를 수 있는 2003개 숫자에서 세 개를 고르므로 C(2005,3)입니다. 1000으로 나눈 나머지는 10입니다."
+        ],
+        "en": [
+          "Write x=k+t with 0≤t<1. For k≥0, f(x)=(k+t)t increases on [k,k+1), taking every value in [0,k+1) once.",
+          "The first inverse of 17 has one value in each interval with integer part j≥17. The next inverse has one in each interval with k≥j, then the last with ℓ≥k.",
+          "The endpoint x=2020 maps to zero and cannot reach 17. Count integer chains 17≤j≤k≤ℓ≤2019.",
+          "This is a choice of three numbers with repetition from 2003 values, giving C(2005,3). Its remainder modulo 1000 is 10."
+        ]
+      }),
     "2020|II|15": reviewedEntry(2020,"II",15,717,
       {"zh-Hans":"切线、圆内接四边形与余弦定理",ko:"접선·원주사각형과 코사인 법칙",en:"Tangents, cyclic quadrilaterals, and the law of cosines"},
       {"zh-Hans":["切线弦定理","正弦定理","两次余弦定理相减"],ko:["접선과 현 정리","사인 법칙","코사인 법칙 비교"],en:["tangent-chord theorem","law of sines","paired cosine-law equations"]},
-      {"zh-Hans":["切线弦定理及等腰TBC给cosA=11/16、256sin²A=135，且TX=16sinC、TY=16sinB。令S=TX²+TY²、D=XY²。","△ABC的余弦定理用正弦定理改写为S−2TX·TYcosA=135。AXTY为圆内接四边形，△XTY余弦定理给D=S+2TX·TYcosA，故D=2S−135。与S+D=1143联立得D=717。"],ko:["접선과 현 정리, 이등변삼각형 TBC에서 cosA=11/16, 256sin²A=135이며 TX=16sinC, TY=16sinB입니다. S=TX²+TY², D=XY²로 둡니다.","△ABC의 코사인 법칙을 사인 법칙으로 바꾸면 S−2TX·TYcosA=135입니다. AXTY는 원주 사각형이고 △XTY의 코사인 법칙은 D=S+2TX·TYcosA를 줍니다. 따라서 D=2S−135이고 S+D=1143과 연립하면 D=717입니다."],en:["The tangent-chord theorem and isosceles triangle TBC give cosA=11/16, 256sin²A=135, and TX=16sinC, TY=16sinB. Let S=TX²+TY² and D=XY².","Rewrite the law of cosines in ABC using the sine rule to get S−2TX·TYcosA=135. Since A,X,T,Y are cyclic, the cosine rule in XTY gives D=S+2TX·TYcosA. Thus D=2S−135; with S+D=1143, solve D=717."]}),
+      {
+        "zh-Hans": [
+          "由弦切角关系，∠TBC 与 A 对应。因为 TBC 为等腰三角形，cos A=22/32=11/16，所以 256sin²A=135。",
+          "利用弦切角得 TX=16sin C、TY=16sin B。设 S=TX²+TY²。对 ABC 联用正弦定理和余弦定理，得 S−2TX·TYcos A=135。",
+          "由于 ∠TBA=180°−C，X 在过 B 的延长线上，同理 Y 在过 C 的延长线上。因此 ∠XAY=A。四点共圆，所以 ∠XTY=180°−A，得 XY²=S+2TX·TYcos A。",
+          "设 D=XY²，将前两式相加得 D=2S−135。再利用 S+D=1143，解得 D=717。"
+        ],
+        "ko": [
+          "접선과 현이 이루는 각을 이용하면 ∠TBC의 코사인은 cos A와 같습니다. 이등변삼각형 TBC에서 cos A=22/32=11/16이므로 256sin²A=135입니다.",
+          "접선과 현이 이루는 각으로 TX=16sin C, TY=16sin B입니다. S=TX²+TY²라 두고 삼각형 ABC에 사인 법칙과 코사인 법칙을 적용하면 S−2TX·TYcos A=135입니다.",
+          "∠TBA=180°−C이므로 X는 B를 지난 연장선 위이고, 같은 이유로 Y는 C를 지납니다. 따라서 ∠XAY=A입니다. 네 점 A,X,T,Y가 한 원 위에 있어 XY²=S+2TX·TYcos A입니다.",
+          "D=XY²라 두고 앞의 두 식을 더하면 D=2S−135입니다. S+D=1143과 함께 풀면 D=717입니다."
+        ],
+        "en": [
+          "The tangent–chord theorem relates ∠TBC to A. Since TBC is isosceles, cos A=22/32=11/16 and 256sin²A=135.",
+          "The tangent–chord angles give TX=16sin C and TY=16sin B. Set S=TX²+TY². Combining the sine and cosine rules in ABC gives S−2TX·TYcos A=135.",
+          "Since ∠TBA=180°−C, X lies beyond B. Likewise Y lies beyond C. Thus ∠XAY=A. The cyclic quadrilateral gives ∠XTY=180°−A, so XY²=S+2TX·TYcos A.",
+          "Set D=XY² and add the two equations to obtain D=2S−135. With S+D=1143, solve to get D=717."
+        ]
+      }),
     "2020|I|1": reviewedEntry(2020,"I",1,547,
       {"zh-Hans":"等腰三角形与角追踪",ko:"이등변삼각형과 각 추적",en:"Isosceles triangles and angle chasing"},
       {"zh-Hans":["等腰三角形底角","外角定理","三角形内角和"],ko:["이등변삼각형의 밑각","외각 정리","삼각형 내각의 합"],en:["base angles","exterior-angle theorem","triangle angle sum"]},
