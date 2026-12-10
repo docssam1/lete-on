@@ -352,16 +352,19 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["多重计数", "所有权总数", "四集合交集"]), ko: Object.freeze(["중복해서 세기", "소유 항목 수의 합", "네 집합의 교집합"]), en: Object.freeze(["overcounting", "total item ownerships", "intersection of four sets"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "把每位居民拥有的一件或多件物品逐项计数，总所有权数为195+367+562+900=2024。每位居民至少有糖果，因此900人先各贡献1次；拥有恰好2件的人多计1次，恰好3件的人多计2次，拥有4件的人多计3次。",
-          "设四件全有的人数为x，则2024−900=437+2·234+3x。解得3x=219，故x=73。"
+          "将四种物品的拥有者人数相加得到 2024。若一人拥有多种物品，就按每种物品各计一次。",
+          "每个人都有糖果，先将 900 人各计一次。余下 1124 次来自拥有两种、三种或四种物品的人，分别每人多计 1、2 或 3 次。",
+          "设四种物品都有的人数是 n，则 437+2×234+3n=1124。因此 3n=219，n=73。"
         ]),
         ko: Object.freeze([
-          "주민이 가진 물건을 항목별로 세면 소유 수의 합은 195+367+562+900=2024입니다. 모두가 사탕을 가지므로 주민 900명은 각자 기본 1회씩 세어졌습니다. 정확히 2개를 가진 사람은 1회, 3개를 가진 사람은 2회, 4개를 가진 사람은 3회씩 추가로 세어집니다.",
-          "네 가지를 모두 가진 주민 수를 x라 두면 2024−900=437+2·234+3x입니다. 따라서 3x=219이고 x=73입니다."
+          "각 물건을 가진 사람 수를 더하면 2024입니다. 여러 가지를 가진 사람은 물건 하나마다 한 번씩 셌습니다.",
+          "모두가 사탕을 가지므로 900명을 한 번씩 먼저 셉니다. 남은 1124는 두 가지를 가진 사람마다 1번, 세 가지마다 2번, 네 가지마다 3번 센 횟수입니다.",
+          "네 가지를 모두 가진 사람을 n명이라 하면 437+2×234+3n=1124입니다. 따라서 3n=219이고 n=73입니다."
         ]),
         en: Object.freeze([
-          "Counting ownerships item by item gives 195+367+562+900=2024. Everyone owns the candy, so each of the 900 residents contributes one baseline count. Someone with exactly 2 items is counted once extra, someone with 3 items twice extra, and someone with all 4 items three times extra.",
-          "If x residents own all four items, then 2024−900=437+2·234+3x. Thus 3x=219 and x=73."
+          "Adding the owner counts gives 2024. A resident who owns several items is counted once for each of those items.",
+          "Everyone owns candy, so count each of the 900 residents once first. The 1124 remaining counts give one extra for two items, two for three, and three for four.",
+          "Let n be the number owning all four items. Then 437+2×234+3n=1124. Thus 3n=219 and n=73."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2024II/solutions", reviewedOn: "2026-12-03" })
@@ -372,16 +375,25 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["众数", "偶数项中位数", "正整数分拆"]), ko: Object.freeze(["최빈값", "짝수 개 자료의 중앙값", "양의 정수 분할"]), en: Object.freeze(["mode", "median of an even-length list", "positive integer partitions"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "若列表长度为奇数，中位数就是列表中的一项，与条件矛盾，所以长度为偶数。众数9至少出现两次；总和为30，故只能出现2次或3次。出现3次时其余项总和为3：要么是一个3，此时中位数为9；要么是三个1，此时1与9并列众数，均不合条件。",
-          "因此9恰出现两次，其余数互不相同且和为12。若有四个其余数，它们只能是1、2、3、6或1、2、4、5；与两个9合并后的中间两项分别为3和6、4和5，中央值均为9/2，不是整数。故列表只有四项，写作a<b<9, 9, 9，且a+b=12。中位数(b+9)/2须为整数且不在列表中；由b>6且b<9，b为奇数，故b=7、a=5。平方和为5²+7²+9²+9²=236。"
+          "若项数为奇数，中位数就是正中间的一项。因为中位数不在数列中，所以项数必为偶数。",
+          "若有三个 9，其他项的和是 3。只剩一个 3 时，中位数是 9。若有三个 1，就没有唯一的众数。这两种情况都不符合条件。",
+          "若有两个 9，其他各项互不相同且和为 12。若另外有四项，两种可能数列的中间两项之和都是 9，所以中位数不是整数。",
+          "若另外只有两项，两项和为 12。较大的一项 b 必须大于 6 且小于 9。只有 b=7 才使 (b+9)/2 为整数。",
+          "数列为 5、7、9、9。各项平方之和是 236。"
         ]),
         ko: Object.freeze([
-          "자료 수가 홀수면 중앙값이 목록의 한 항목이 되어 조건에 어긋나므로 자료 수는 짝수입니다. 최빈값 9는 최소 두 번 나옵니다. 합이 30이므로 9는 두 번 또는 세 번입니다. 세 번이면 나머지 합이 3입니다. 나머지가 3 하나면 중앙값이 9이고, 1 세 개면 1과 9가 함께 최빈값이 되어 둘 다 불가능합니다.",
-          "따라서 9는 정확히 두 번 나오며 나머지 항목은 서로 다르고 합이 12입니다. 나머지 항목이 네 개라면 1,2,3,6 또는 1,2,4,5뿐입니다. 9 두 개와 합친 목록에서 가운데 두 항목은 각각 3과 6, 4와 5이므로 중앙값은 9/2로 정수가 아닙니다. 그러므로 목록은 a<b<9, 9, 9의 네 항목이고 a+b=12입니다. 중앙값 (b+9)/2가 정수이며 목록에 없어야 하므로 6<b<9인 홀수 b=7, a=5입니다. 제곱의 합은 5²+7²+9²+9²=236입니다."
+          "개수가 홀수라면 중앙값은 목록의 가운데 수입니다. 중앙값이 목록에 없으므로 개수는 짝수입니다.",
+          "9가 세 번 나오면 남은 수의 합은 3입니다. 나머지가 3 하나면 중앙값이 9이고, 1이 세 개면 최빈값이 두 개이므로 둘 다 조건에 맞지 않습니다.",
+          "9가 두 번 나오면 다른 수들은 서로 다르고 합이 12입니다. 다른 수가 네 개라면 가능한 두 목록 모두 가운데 두 수의 합이 9라 중앙값이 정수가 아닙니다.",
+          "다른 수가 두 개라면 합이 12입니다. 큰 수 b는 6보다 크고 9보다 작습니다. (b+9)/2가 정수가 되는 값은 b=7입니다.",
+          "따라서 목록은 5, 7, 9, 9입니다. 각 수를 제곱해 더하면 236입니다."
         ]),
         en: Object.freeze([
-          "An odd-length list has a median that is one of its entries, so the list length is even. The unique mode 9 occurs at least twice. Since the sum is 30, it occurs either twice or three times. If it occurs three times, the remaining entries sum to 3: either the single entry 3 makes the median 9, or three 1s tie the mode. Both fail.",
-          "Thus 9 occurs exactly twice, and the other entries are distinct and sum to 12. If there are four other entries, they must be 1,2,3,6 or 1,2,4,5; with the two 9s, the middle pair is 3 and 6 or 4 and 5, giving median 9/2, not an integer. So the list has four terms a<b<9,9,9 with a+b=12. Its median (b+9)/2 must be an integer absent from the list. Since 6<b<9, b is the odd integer 7 and a=5. The square sum is 5²+7²+9²+9²=236."
+          "An odd-length list has its middle entry as the median. Since the median is absent, the list has an even number of entries.",
+          "With three nines the other entries sum to 3. The list either has median 9 or contains three ones, tying 9 for the mode. Both cases fail.",
+          "With two nines the distinct other values sum to 12. If there are four, either possible list has middle entries summing to 9, so the median is not an integer.",
+          "If there are two other entries their sum is 12. The larger b must lie strictly between 6 and 9. Only b=7 makes (b+9)/2 an integer.",
+          "The list is 5, 7, 9, 9. Its squared entries add to 236."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2024II/solutions", reviewedOn: "2026-12-03" })
@@ -392,16 +404,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["数位和", "进位", "非负整数解计数"]), ko: Object.freeze(["각 자리의 합", "올림", "음이 아닌 정수해 세기"]), en: Object.freeze(["digit sums", "carrying", "counting nonnegative integer solutions"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "设上排三位数字和为S，下排数字和为T。三列竖读的两位数之和为10S+T=99。由于0≤T≤27，只可能(S,T)=(8,19)或(9,9)。",
-          "两行横读之和为999，其结果各位数字和为27。若(S,T)=(9,9)，输入数字总和只有18，不可能通过加法进位增加到27；故只能是(S,T)=(8,19)，且没有进位。因此每一列上下两数之和都恰为9。任选上排数字a,b,c，满足a+b+c=8，下排数字便唯一确定为9−a,9−b,9−c。非负整数解数为C(10,2)=45。"
+          "两个个位数字之和最多为 18。末位是 9，所以和只能是 9，不进位。对十位和百位同理。",
+          "设上排数字和为 S，则下排数字和是 27−S。每个竖读的数以上方数字作十位，所以 10S+(27−S)=99。",
+          "由此 S=8。用两根隔板把八个点分成三组。空组代表数字 0。",
+          "从十个位置中选两个放隔板。上排一旦确定，下排也确定，所以共有 45 种填法。"
         ]),
         ko: Object.freeze([
-          "윗줄 세 숫자의 합을 S, 아랫줄 합을 T라 두겠습니다. 세 개의 세로 두 자리 수의 합은 10S+T=99입니다. 0≤T≤27이므로 (S,T)는 (8,19) 또는 (9,9)뿐입니다.",
-          "두 가로 수의 합은 999이고 결과의 자릿수 합은 27입니다. (S,T)=(9,9)이면 입력 숫자의 합은 18뿐이라 덧셈의 올림이 자릿수 합을 27까지 늘릴 수 없습니다. 따라서 (S,T)=(8,19)이며 올림은 없습니다. 각 열에서 위아래 숫자의 합은 9입니다. 윗줄 숫자 a,b,c를 골라 a+b+c=8을 만족시키면 아랫줄은 9−a,9−b,9−c로 유일하게 정해집니다. 음이 아닌 정수해는 C(10,2)=45개입니다."
+          "일의 자리 숫자 두 개의 합은 18 이하이고 끝자리가 9이므로 합은 9입니다. 올림이 없어 십의 자리와 백의 자리에도 같은 이유를 적용합니다.",
+          "윗줄의 숫자 합을 S라 하면 아랫줄의 합은 27−S입니다. 세로로 읽은 수에는 윗줄이 십의 자리에 들어가므로 10S+(27−S)=99입니다.",
+          "정리하면 S=8입니다. 윗줄의 세 숫자는 음이 아닌 세 수의 합이 8인 모든 경우입니다. 점 여덟 개를 막대 두 개로 나눕니다.",
+          "점과 막대를 합친 열 자리에서 두 막대의 자리를 고릅니다. 윗줄이 정해지면 아랫줄도 정해지므로 배치는 45가지입니다."
         ]),
         en: Object.freeze([
-          "Let S be the sum of the top-row digits and T the sum of the bottom-row digits. The three vertical two-digit numbers sum to 10S+T=99. Since 0≤T≤27, the only possibilities are (S,T)=(8,19) or (9,9).",
-          "The two horizontal numbers sum to 999, whose digit sum is 27. If (S,T)=(9,9), the input digit sum is only 18, and carries cannot increase the output digit sum to 27. Thus (S,T)=(8,19), with no carries; each column's two digits sum to 9. Choose top digits a,b,c with a+b+c=8; the bottom digits are then forced to be 9−a,9−b,9−c. The number of nonnegative solutions is C(10,2)=45."
+          "The two units digits sum to at most 18, so a sum ending in 9 requires a total of 9 with no carry. Repeat for the tens and hundreds.",
+          "Let S be the sum of the top digits. The bottom sum is 27−S. In each vertical number the top digit is the tens digit, so 10S+(27−S)=99.",
+          "This gives S=8. Split eight counters into three groups using two bars. Empty groups represent zero digits.",
+          "Choose two positions for the bars among ten positions. The top row determines the bottom row, so there are 45 valid grids."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2024II/solutions", reviewedOn: "2026-12-03" })
@@ -412,16 +430,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["换底", "线性方程组", "对数表达式"]), ko: Object.freeze(["밑 바꾸기", "일차 연립방정식", "로그식 변형"]), en: Object.freeze(["change of base", "linear systems", "logarithmic expressions"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "令a=log₂x、b=log₂y、c=log₂z。方程组变为a−b−c=1/2、b−a−c=1/3、c−a−b=1/4。相加得a+b+c=−13/12。",
-          "由首式等于2a−(a+b+c)，得a=−7/24；同理b=−3/8、c=−5/12。因此log₂(x⁴y³z²)=4a+3b+2c=−25/8，绝对值为25/8，所求为25+8=33。"
+          "令 a=log₂x、b=log₂y、c=log₂z。商的对数等于对数之差，因此得到三个一次等式。",
+          "把三个等式相加，左边是 −(a+b+c)，右边是 13/12。",
+          "第一个等式的左边可写成 2a−(a+b+c)。代入已知的和求 a。另两个式子同理。",
+          "对数中的幂次变成系数，要求的是 |4a+3b+2c|。其值为 25/8，所以所求和是 33。"
         ]),
         ko: Object.freeze([
-          "a=log₂x, b=log₂y, c=log₂z라 두면 연립방정식은 a−b−c=1/2, b−a−c=1/3, c−a−b=1/4가 됩니다. 세 식을 더하면 a+b+c=−13/12입니다.",
-          "첫 식은 2a−(a+b+c)이므로 a=−7/24이고, 같은 방식으로 b=−3/8, c=−5/12입니다. 따라서 log₂(x⁴y³z²)=4a+3b+2c=−25/8, 절댓값은 25/8입니다. 답은 25+8=33입니다."
+          "a=log₂x, b=log₂y, c=log₂z로 둡니다. 나눗셈의 로그는 빼기로 바뀌어 세 일차식이 됩니다.",
+          "세 식을 더하면 왼쪽은 −(a+b+c)이고 오른쪽은 13/12입니다.",
+          "첫 식의 왼쪽은 2a−(a+b+c)입니다. 여기에 a+b+c를 대입해 a를 구합니다. 나머지 두 식에도 같은 방법을 씁니다.",
+          "거듭제곱의 로그에서 지수를 앞으로 내리면 구하려는 값은 |4a+3b+2c|입니다. 값은 25/8이므로 구하는 합은 33입니다."
         ]),
         en: Object.freeze([
-          "Set a=log₂x, b=log₂y, and c=log₂z. The equations become a−b−c=1/2, b−a−c=1/3, and c−a−b=1/4. Adding gives a+b+c=−13/12.",
-          "The first equation is 2a−(a+b+c), so a=−7/24; similarly b=−3/8 and c=−5/12. Therefore log₂(x⁴y³z²)=4a+3b+2c=−25/8, whose absolute value is 25/8. The requested sum is 25+8=33."
+          "Set a=log₂x, b=log₂y and c=log₂z. The logarithm of a quotient becomes a difference, giving three linear equations.",
+          "Adding the three equations gives −(a+b+c) on the left and 13/12 on the right.",
+          "The first left side equals 2a−(a+b+c). Substitute the known sum to find a. Repeat with the other two equations.",
+          "The powers become coefficients inside |4a+3b+2c|. Its value is 25/8, so the requested sum is 33."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2024II/solutions", reviewedOn: "2026-12-03" })
@@ -432,16 +456,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["平行线", "相似比", "边长分割"]), ko: Object.freeze(["평행선", "닮음비", "변의 분할"]), en: Object.freeze(["parallel lines", "similarity ratios", "side decomposition"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "设六边形边长为s，三角形三边所在直线的长度分别为P=200、Q=240、R=300。由于六边形的相对边平行，每个角落被截出的三角形都与外侧三角形相似。",
-          "沿长度为P的外侧边，左右两个角落三角形的边段分别为Ps/R和Ps/Q，中间就是六边形边AB=s。因此P=Ps/R+s+Ps/Q，整理得1=s(1/P+1/Q+1/R)。代入数值，倒数和为1/80，所以s=80。"
+          "延长 AB、CD、EF 得到一个大三角形。六边形的对边平行，所以每个角落的小三角形都与大三角形相似。",
+          "设六边形边长是 s。BC 与长度为 300 的边平行，所以该角落的相似比是 s/300。",
+          "长为 200 的边由一条六边形边和两端的线段组成。两端的小三角形相似比分别是 s/240、s/300。",
+          "把长度等式除以 200，得到 s(1/200+1/240+1/300)=1，因此 s=80。"
         ]),
         ko: Object.freeze([
-          "육각형의 한 변 길이를 s라 하고, 삼각형을 만드는 세 직선 위의 변 길이를 각각 P=200, Q=240, R=300이라 하겠습니다. 육각형의 마주 보는 변들이 평행하므로 각 꼭짓점에서 잘려 나오는 삼각형은 바깥 삼각형과 닮음입니다.",
-          "길이 P인 바깥 변에서 양 끝의 잘린 부분은 각각 Ps/R, Ps/Q이고, 가운데 육각형 변은 s입니다. 따라서 P=Ps/R+s+Ps/Q이고 1=s(1/P+1/Q+1/R)입니다. 역수의 합이 1/80이므로 s=80입니다."
+          "AB, CD, EF를 연장해 삼각형을 만듭니다. 육각형에서 마주 보는 변들이 평행이므로 각 모서리에서 닮은 작은 삼각형이 생깁니다.",
+          "한 변의 길이를 s라 합니다. BC가 길이 300인 변에 평행하므로, 이 모서리의 닮음비는 s/300입니다.",
+          "길이가 200인 변은 육각형의 한 변과 양쪽 모서리 조각으로 나뉩니다. 두 조각의 닮음비는 각각 s/240과 s/300입니다.",
+          "길이 식을 200으로 나누면 s(1/200+1/240+1/300)=1입니다. 따라서 s=80입니다."
         ]),
         en: Object.freeze([
-          "Let the hexagon side length be s, and let the three outer-triangle side lengths along the lines be P=200, Q=240, and R=300. Since opposite hexagon sides are parallel, each corner triangle cut off by the hexagon is similar to the outer triangle.",
-          "Along the outer side of length P, the two corner pieces have lengths Ps/R and Ps/Q, with the hexagon side s between them. Thus P=Ps/R+s+Ps/Q, so 1=s(1/P+1/Q+1/R). The reciprocal sum is 1/80, giving s=80."
+          "Extend AB, CD and EF to form a triangle. Each corner triangle is similar to the large triangle because the hexagon has parallel opposite sides.",
+          "Let s be the side length. BC is parallel to the side of length 300, so the scale factor at this corner is s/300.",
+          "The side of length 200 contains one hexagon side and two corner pieces. Their corner scales are s/240 and s/300.",
+          "Dividing the side equation by 200 gives s(1/200+1/240+1/300)=1. Hence s=80."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2024II/solutions", reviewedOn: "2026-12-03" })
@@ -452,16 +482,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["按最大元素分类", "幂集计数", "二进制展开"]), ko: Object.freeze(["최댓값 기준 분류", "멱집합의 원소 수", "이진 전개"]), en: Object.freeze(["grouping by maximum", "power set counts", "binary expansion"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "若集合B的最大元素为a，则a必须属于B，其余元素可从{1,…,a−1}任意选择，因此这样的B共有2^(a−1)个。不同最大值对应互不相交的组，所以∑(a∈A)2^(a−1)=2024。",
-          "2024=2^10+2^9+2^8+2^7+2^6+2^5+2^3。二进制表示唯一，故A={11,10,9,8,7,6,4}，元素和为55。"
+          "若 B 的最大元素是 a，集合里必须有 a。其余 a−1 个较小的正整数可选可不选，所以共有 2ᵃ⁻¹ 种。",
+          "将不同最大元素对应的数目相加得 2024。把它写成二进制，就知道哪些 2 的幂出现了。",
+          "若指数为 n 的位置是 1，则 2ⁿ=2ᵃ⁻¹，所以 n+1 是 A 的元素。",
+          "A 的元素是 4、6、7、8、9、10、11。这些数的和是 55。"
         ]),
         ko: Object.freeze([
-          "집합 B의 최댓값이 a라면 a는 반드시 들어가고 나머지는 {1,…,a−1}에서 자유롭게 고르므로 그런 B는 2^(a−1)개입니다. 최댓값별 묶음은 서로 겹치지 않아 ∑(a∈A)2^(a−1)=2024입니다.",
-          "2024=2^10+2^9+2^8+2^7+2^6+2^5+2^3입니다. 이진 표현의 유일성에 따라 A={11,10,9,8,7,6,4}이고 원소의 합은 55입니다."
+          "B의 최댓값이 a라면 a는 반드시 넣습니다. 나머지 a−1개 수는 넣거나 빼도 되므로 B는 2ᵃ⁻¹가지입니다.",
+          "최댓값 a별 경우의 수를 더하면 2024입니다. 2024를 이진법으로 쓰면 그림처럼 1인 자리를 찾을 수 있습니다.",
+          "이진법에서 1인 자리의 지수를 n이라 하면 2ⁿ=2ᵃ⁻¹이므로 A에는 n+1이 들어갑니다.",
+          "A의 원소는 4, 6, 7, 8, 9, 10, 11입니다. 이들을 더하면 55입니다."
         ]),
         en: Object.freeze([
-          "If B has maximum a, then a must be included, while every subset of {1,…,a−1} may be chosen for the rest. This gives 2^(a−1) sets for each a∈A. Grouping by the unique maximum yields ∑(a∈A)2^(a−1)=2024.",
-          "The binary expansion is 2024=2^10+2^9+2^8+2^7+2^6+2^5+2^3. Uniqueness gives A={11,10,9,8,7,6,4}, whose elements sum to 55."
+          "If the maximum of B is a, the set must contain a. Each of the a−1 smaller positive numbers can be included or left out, giving 2ᵃ⁻¹ choices.",
+          "Adding the counts for the different maxima gives 2024. Its binary form shows which powers of two appear.",
+          "A binary 1 at exponent n represents 2ⁿ=2ᵃ⁻¹, so n+1 belongs to A.",
+          "The elements of A are 4, 6, 7, 8, 9, 10 and 11. They add to 55."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2024II/solutions", reviewedOn: "2026-12-03" })
@@ -472,16 +508,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["모듈러 산술", "数位替换", "最大值"]), ko: Object.freeze(["나머지 연산", "숫자 바꾸기", "최댓값"]), en: Object.freeze(["modular arithmetic", "digit replacement", "maximization"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "设N的四位数为abcd。把千、百、十、个位分别替换成1，四个新数均被7整除，故N模7分别等于6(a−1)、2(b−1)、3(c−1)、d−1。四个新数相加为3N+1111，也被7整除；因1111≡5 (mod 7)，得到N≡3 (mod 7)。",
-          "代入四个同余式得a≡5、b≡6、c≡2、d≡4 (mod 7)。为使四位数最大，依次取可用最大数字a=5、b=6、c=9、d=4，得N=5694。验证替换后1694、5194、5614、5691都能被7整除。于是5694=5·1000+694，Q+R=5+694=699。"
+          "把 N 的四个数字记为 a,b,c,d。将一位改成 1 时，减去的数模 7 分别为 6(a−1)、2(b−1)、3(c−1) 或 d−1。",
+          "相加四个改后的数，每个原数字出现三次，每一位还各有一个 1，共得 3N+1111。它是 7 的倍数，因此 N≡3 (mod 7)。",
+          "每一位选符合余数条件的最大数字。十位可为 2 或 9，所以选 9，得到 N=5694。",
+          "改出的四个数均为 7 的倍数。5694 除以 1000 的商是 5、余数是 694，和为 699。"
         ]),
         ko: Object.freeze([
-          "N의 네 자릿수를 abcd라 하겠습니다. 천·백·십·일의 자리를 차례로 1로 바꾼 네 수가 모두 7의 배수이므로 N의 법 7 나머지는 각각 6(a−1), 2(b−1), 3(c−1), d−1입니다. 네 수를 더하면 3N+1111이고 이 역시 7의 배수입니다. 1111≡5 (mod 7)이므로 N≡3 (mod 7)입니다.",
-          "이를 네 합동식에 대입하면 a≡5, b≡6, c≡2, d≡4 (mod 7)입니다. 네 자리 수를 최대로 하려면 가능한 가장 큰 숫자를 차례로 골라 a=5, b=6, c=9, d=4여서 N=5694입니다. 실제 교체 결과 1694, 5194, 5614, 5691은 모두 7의 배수입니다. 5694=5·1000+694이므로 Q+R=5+694=699입니다."
+          "N의 각 자리 숫자를 a,b,c,d라고 합니다. 한 자리를 1로 바꾸며 빼는 수의 나머지는 자리마다 6(a−1), 2(b−1), 3(c−1), d−1입니다.",
+          "바꾼 수 네 개를 더하면 각 원래 숫자가 세 번씩 나오고 1111이 더해져 3N+1111입니다. 이 수는 7의 배수이므로 N을 7로 나눈 나머지는 3입니다.",
+          "각 자리에 맞는 나머지에서 가장 큰 숫자를 고릅니다. 십의 자리는 2 또는 9 중 9를 써서 N=5694입니다.",
+          "1694, 5194, 5614, 5691이 모두 7의 배수입니다. 5694를 1000으로 나눈 몫과 나머지의 합은 5+694=699입니다."
         ]),
         en: Object.freeze([
-          "Write the digits of N as abcd. Replacing the thousands, hundreds, tens, or units digit by 1 gives a multiple of 7, so N is congruent modulo 7 to 6(a−1), 2(b−1), 3(c−1), or d−1, respectively. The four replacement numbers sum to 3N+1111, also divisible by 7. Since 1111≡5 (mod 7), N≡3 (mod 7).",
-          "Substitution gives a≡5, b≡6, c≡2, d≡4 (mod 7). To maximize the four-digit number, choose the largest available digits: a=5, b=6, c=9, d=4. Thus N=5694; the replacements 1694, 5194, 5614, and 5691 are all divisible by 7. Since 5694=5·1000+694, Q+R=699."
+          "Write the digits as a,b,c,d. Replacing one digit by 1 subtracts an amount whose remainder modulo 7 is 6(a−1), 2(b−1), 3(c−1) or d−1.",
+          "In the sum of the four replacements, each old digit contributes three times and each position contributes a 1 once. Thus 3N+1111 is divisible by 7, giving N≡3 (mod 7).",
+          "Take the highest digit with the required remainder in each place. The tens digit can be 2 or 9, so choose 9 to obtain N=5694.",
+          "The four replacements are all multiples of 7. Dividing 5694 by 1000 gives quotient 5 and remainder 694, whose sum is 699."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2024II/solutions", reviewedOn: "2026-12-03" })
@@ -492,16 +534,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["环面截面", "球与圆的相切", "相似比"]), ko: Object.freeze(["토러스의 단면", "구와 원의 접함", "닮음비"]), en: Object.freeze(["torus cross-sections", "sphere-circle tangency", "similarity ratios"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "环面由半径3的圆绕相距圆心6的轴旋转而成。若球沿整圆与环面相切，球心必须在旋转轴上；否则公共法线所在的轴向截面会限制接触点只落在有限点而非整圆上。取含轴截面，环面呈现为圆心离轴6、半径3的圆，球截面是半径11的圆。",
-          "内切时两圆心距为11−3=8，外切时为11+3=14。接触点距球心11，因此环面截面圆心到轴的距离6按比例分别放大11/8、11/14。故rᵢ=33/4、rₒ=33/7，差为99/28，m+n=127。"
+          "环面的接点法线位于经过该点及旋转轴的平面内。接点围成一整圈，因此球心 O 必须在旋转轴上。",
+          "在截面里，小圆半径为 3。内切时 OC=11−3=8。接点到轴的距离是 C 到轴距离的 11/8 倍。",
+          "外切时 OC=11+3=14。接点到轴的距离是 C 到轴距离的 11/14 倍。",
+          "两个接触圆的半径分别是 33/4 和 33/7，差为 99/28，所以分子分母之和是 127。"
         ]),
         ko: Object.freeze([
-          "반지름 3인 원을 원 중심에서 6 떨어진 축 주위로 회전하면 토러스가 됩니다. 토러스와 구가 원을 따라 접하려면 구의 중심은 회전축 위에 있어야 합니다. 그렇지 않으면 공통 법선이 놓이는 축 포함 단면에서 접점이 유한 개에 그칩니다. 축을 포함하는 단면에서 토러스는 축에서 6 떨어진 중심과 반지름 3인 원으로 보이고, 구는 반지름 11인 원으로 보입니다.",
-          "내접 접촉일 때 두 원의 중심 거리는 11−3=8, 외접일 때는 11+3=14입니다. 접점은 구 중심에서 11만큼 떨어져 있으므로 단면 원 중심의 축까지 거리 6에 각각 11/8, 11/14를 곱합니다. 따라서 rᵢ=33/4, rₒ=33/7이고 차는 99/28입니다. m+n=127입니다."
+          "원환면의 접점에서 법선은 접점과 회전축을 지나는 평면에 놓입니다. 접점들이 원을 이루므로 구의 중심 O는 회전축 위에 있습니다.",
+          "축을 지나는 단면에서 작은 원의 반지름은 3입니다. 안쪽 접촉에서는 OC=11−3=8입니다. 접점이 축에서 떨어진 거리는 6의 11/8배입니다.",
+          "바깥쪽 접촉에서는 OC=11+3=14입니다. 접점이 축에서 떨어진 거리는 6의 11/14배입니다.",
+          "두 접촉 원의 반지름은 33/4와 33/7입니다. 차는 99/28이므로 분자와 분모의 합은 127입니다."
         ]),
         en: Object.freeze([
-          "The torus comes from rotating a radius-3 circle about an axis 6 units from its center. For a sphere to be tangent along an entire circle, its center must lie on the axis; otherwise, in the plane through the axis and sphere center the common normals restrict contact to finitely many points. In an axial cross-section, the torus is a radius-3 circle whose center is 6 from the axis, and the sphere is a radius-11 circle.",
-          "For internal tangency the circle centers are 11−3=8 apart; for external tangency they are 11+3=14 apart. The contact point is 11 from the sphere center, so the center's distance 6 from the axis scales by 11/8 or 11/14. Thus rᵢ=33/4 and rₒ=33/7, with difference 99/28. Hence m+n=127."
+          "The normal at a torus contact point lies in a plane through that point and the axis. A full circle of contacts requires the sphere centre O to be on the axis.",
+          "In the cross-section, the small circle has radius 3. With internal tangency OC=11−3=8. The contact point is 11/8 times as far from the axis as C is.",
+          "With external tangency OC=11+3=14. The contact point is 11/14 times as far from the axis as C is.",
+          "The contact radii are 33/4 and 33/7. Their difference is 99/28, so the numerator and denominator add to 127."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2024II/solutions", reviewedOn: "2026-12-03" })
@@ -512,16 +560,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["행·열 색 지정", "极大性", "乘法原理"]), ko: Object.freeze(["행·열 색 지정", "극대 조건", "곱의 법칙"]), en: Object.freeze(["row and column colors", "maximality", "multiplication principle"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "在极大合法放置中，不可能有空行或空列：否则可在其中放入与相交行或列同色的筹码。于是每行、每列都有唯一颜色。一个格子有筹码当且仅当其行列颜色相同，否则若为空就还能添加筹码。",
-          "为使每行、每列都至少有一个筹码，行使用的颜色集合必须与列使用的颜色集合相同。两边都只用白色或都只用黑色各1种；两色都用时，行的颜色序列与列的颜色序列各有2⁵−2种。总数为1+1+(2⁵−2)²=902。任一颜色筹码最多需25枚，库存足够。"
+          "若有空行，就能再放一枚与所在列同色的棋子。空列同理。因此每一行、每一列都有一种颜色。",
+          "行列颜色不同的格子不能放棋子。同色的格子必须放上一枚，否则还可以继续放。",
+          "两种颜色都用到时，五行有 2⁵−2 种着色，五列也一样。独立选择后共有 900 种铺法。",
+          "另有全白与全黑各一种。加上两色铺法，共有 902 种。"
         ]),
         ko: Object.freeze([
-          "극대 배치에는 빈 행이나 빈 열이 있을 수 없습니다. 그런 행 또는 열과 만나는 칸에 교차하는 행·열과 같은 색 칩을 추가할 수 있기 때문입니다. 따라서 각 행과 열에는 색이 하나씩 정해집니다. 행과 열의 색이 같을 때 그리고 그때에만 해당 칸에 칩이 있어야 합니다. 다르면 빈칸에 칩을 추가할 수 있습니다.",
-          "모든 행과 열에 칩이 있으려면 행에서 쓰는 색 집합과 열에서 쓰는 색 집합이 같아야 합니다. 흰색만 쓰거나 검은색만 쓰는 경우가 각 1가지이고, 두 색을 모두 쓸 때 행 색 배열과 열 색 배열은 각각 2⁵−2가지입니다. 총수는 1+1+(2⁵−2)²=902입니다. 한 색 칩은 최대 25개만 필요하므로 재고도 충분합니다."
+          "빈 행이 있다면 해당 열의 색에 맞는 칩을 더 놓을 수 있습니다. 열도 마찬가지이므로 모든 행과 열에 색이 정해집니다.",
+          "행과 열의 색이 다른 칸에는 칩을 놓을 수 없고, 같은 칸은 비워 둘 수 없습니다. 따라서 칩의 배치는 행과 열의 색으로 정해집니다.",
+          "두 색을 모두 쓰면 행 쪽의 색칠은 2⁵−2가지, 열 쪽도 같습니다. 서로 독립적으로 골라 900가지입니다.",
+          "모두 흰색인 배치와 모두 검은색인 배치가 하나씩 있습니다. 두 색을 쓰는 배치와 합하면 902가지입니다."
         ]),
         en: Object.freeze([
-          "A maximal legal placement has no empty row or column: a chip matching the color of an intersecting row or column could be added there. Thus each row and column has one color. A cell is occupied exactly when its row and column colors agree; otherwise an empty cell could still accept a chip.",
-          "For every row and column to contain a chip, the set of colors used by rows must equal the set used by columns. Using only white or only black gives 1 arrangement each. If both colors are used, the row color sequence and column color sequence each have 2⁵−2 choices. The total is 1+1+(2⁵−2)²=902. At most 25 chips of either color are needed, within the supply."
+          "An empty row allows another chip matching a column colour. The same holds for an empty column, so every row and column has a colour.",
+          "A cell with different row and column colours must be empty. A cell with matching colours must contain a chip.",
+          "To use both colours, each set of five rows or columns has 2⁵−2 choices. The two choices are independent, giving 900 placements.",
+          "There is one all-white placement and one all-black placement. Adding these gives 902."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2024II/solutions", reviewedOn: "2026-12-03" })
@@ -532,16 +586,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["欧拉公式", "内切圆半径", "面积公式"]), ko: Object.freeze(["오일러 공식", "내접원 반지름", "넓이 공식"]), en: Object.freeze(["Euler's formula", "inradius", "area formulas"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "∠OIA=90°，所以IA²=OA²−OI²=R²−OI²。欧拉公式OI²=R²−2Rr给出IA²=2Rr=156。又IA=r/sin(A/2)，于是sin²(A/2)=3/13、cos²(A/2)=10/13，故sin A=2√30/13。",
-          "由a=BC=2R sin A得a=4√30；且s−a=r cot(A/2)=6√(10/3)=2√30，所以半周长s=6√30。用面积等式rs=(1/2)bc sin A，得到bc=2rs/sin A=468。"
+          "因为 IA 垂直于 OI，所以 IA²=R²−OI²。用内心与外心距离的欧拉公式，得到 IA²=2Rr=156。",
+          "从 I 到 AB 的垂线长为 6，所以 sin²(A/2)=3/13。用倍角公式得 sin A=2√30/13。",
+          "用正弦定理得 BC=2R sin A=4√30。A 到切点的切线段长为 r cot(A/2)=2√30，所以半周长为 6√30。",
+          "三角形面积既可写成 rs，也可写成 (1/2)bc sin A。两式相等，得 AB×AC=468。"
         ]),
         ko: Object.freeze([
-          "∠OIA=90°이므로 IA²=OA²−OI²=R²−OI²입니다. 오일러 공식 OI²=R²−2Rr에서 IA²=2Rr=156입니다. 또 IA=r/sin(A/2)이므로 sin²(A/2)=3/13, cos²(A/2)=10/13이고 sin A=2√30/13입니다.",
-          "a=BC=2R sin A=4√30입니다. 또한 s−a=r cot(A/2)=6√(10/3)=2√30이므로 반둘레 s=6√30입니다. 넓이 rs=(1/2)bc sin A를 이용하면 bc=2rs/sin A=468입니다."
+          "IA가 OI에 수직이므로 IA²=R²−OI²입니다. 내심과 외심 사이 거리에 관한 오일러 공식에서 IA²=2Rr=156을 얻습니다.",
+          "I에서 변 AB로 내린 수선의 길이는 6입니다. 따라서 sin²(A/2)=3/13입니다. 두 배 각의 공식을 적용하면 sin A=2√30/13입니다.",
+          "사인 법칙으로 BC=2R sin A=4√30입니다. A에서 접점까지의 거리 s−a는 r cot(A/2)=2√30이므로 반둘레는 6√30입니다.",
+          "넓이는 rs이고, 두 변과 끼인각으로 쓰면 (1/2)bc sin A입니다. 두 식을 같게 두면 AB×AC=468입니다."
         ]),
         en: Object.freeze([
-          "Since angle OIA is right, IA²=OA²−OI²=R²−OI². Euler's formula OI²=R²−2Rr gives IA²=2Rr=156. Also IA=r/sin(A/2), so sin²(A/2)=3/13 and cos²(A/2)=10/13; hence sin A=2√30/13.",
-          "The extended sine rule gives a=BC=2R sin A=4√30. Also s−a=r cot(A/2)=6√(10/3)=2√30, so the semiperimeter s=6√30. Equating area formulas rs=(1/2)bc sin A yields bc=2rs/sin A=468."
+          "Since IA is perpendicular to OI, IA²=R²−OI². Euler’s formula for the distance between the centres gives IA²=2Rr=156.",
+          "The perpendicular from I to AB has length 6, giving sin²(A/2)=3/13. The double-angle identity gives sin A=2√30/13.",
+          "The sine rule gives BC=2R sin A=4√30. The tangent length from A is r cot(A/2)=2√30, so the semiperimeter is 6√30.",
+          "The area equals rs and also (1/2)bc sin A. Set the expressions equal to obtain AB×AC=468."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2024II/solutions", reviewedOn: "2026-12-03" })
@@ -552,16 +612,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["对称多项式", "因式分解", "容斥计数"]), ko: Object.freeze(["대칭 다항식", "인수분해", "포함배제 세기"]), en: Object.freeze(["symmetric polynomials", "factorization", "inclusion-exclusion counting"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "令q=ab+bc+ca、p=abc。题目左边的对称和等于(a+b+c)q−3p，因此条件化为300q−3p=6,000,000，即100q−p=2,000,000。",
-          "展开(100−a)(100−b)(100−c)=10⁶−10⁴(a+b+c)+100q−p。代入a+b+c=300后，此乘积恰为100q−p−2,000,000，所以条件等价于该乘积为0，即a、b、c至少一个等于100。固定一个变量为100，另外两非负整数之和为200，有201种。三处共603种；唯一重复的是(100,100,100)，它被数三次，需减去2。答案为601。"
+          "令 q=ab+bc+ca，p=abc。左边六项相加是 (a+b+c)q−3p，所以 100q−p=2000000。",
+          "展开 (100−a)(100−b)(100−c)，代入 a+b+c=300，得到 100q−p−2000000。乘积为零，至少一个数必须等于 100。",
+          "若 a=100，则 b+c=200。b 从 0 到 200 有 201 种取法。固定 b 或 c 为 100 时也各有 201 种。",
+          "只有 (100,100,100) 同时属于多个情况。它被计了三次，减去重复的两次得到 601。"
         ]),
         ko: Object.freeze([
-          "q=ab+bc+ca, p=abc라 두면 문제의 대칭식은 (a+b+c)q−3p입니다. 따라서 조건은 300q−3p=6,000,000, 즉 100q−p=2,000,000입니다.",
-          "(100−a)(100−b)(100−c)=10⁶−10⁴(a+b+c)+100q−p입니다. a+b+c=300을 대입하면 이 곱은 100q−p−2,000,000이므로 조건은 이 곱이 0인 것과 같습니다. 즉 a,b,c 중 적어도 하나가 100입니다. 특정 변수가 100이면 나머지 두 비음수 정수의 합은 200으로 201가지입니다. 세 변수를 기준으로 세면 603가지이며, (100,100,100)만 세 번 중복되었으므로 2를 빼서 601입니다."
+          "q=ab+bc+ca, p=abc로 놓습니다. 왼쪽의 여섯 항은 (a+b+c)q−3p이므로 100q−p=2000000입니다.",
+          "(100−a)(100−b)(100−c)를 전개한 뒤 a+b+c=300을 쓰면 100q−p−2000000입니다. 따라서 세 수 중 적어도 하나가 100입니다.",
+          "a=100이면 b+c=200입니다. b를 0부터 200까지 골라 201가지입니다. b나 c가 100인 경우에도 각각 201가지입니다.",
+          "세 경우가 겹치는 것은 (100,100,100)뿐입니다. 이 점을 세 번 셌으므로 두 번을 빼면 601가지입니다."
         ]),
         en: Object.freeze([
-          "Let q=ab+bc+ca and p=abc. The symmetric expression in the problem equals (a+b+c)q−3p, so the condition becomes 300q−3p=6,000,000, or 100q−p=2,000,000.",
-          "Expanding (100−a)(100−b)(100−c) gives 10⁶−10⁴(a+b+c)+100q−p. With a+b+c=300, this is 100q−p−2,000,000, so the condition is equivalent to the product being zero: at least one variable is 100. Fixing one variable at 100 leaves 201 nonnegative pairs summing to 200. Counting the three choices gives 603; (100,100,100) was counted three times, so subtract 2. The answer is 601."
+          "Set q=ab+bc+ca and p=abc. The six terms on the left total (a+b+c)q−3p, so 100q−p=2000000.",
+          "Expanding (100−a)(100−b)(100−c) and using a+b+c=300 gives 100q−p−2000000. The product is zero, so at least one variable equals 100.",
+          "If a=100, then b+c=200. Choose b from 0 to 200 for 201 triples. The same count holds when b=100 or c=100.",
+          "Only (100,100,100) belongs to more than one case. It was counted three times, so subtract two to obtain 601."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2024II/solutions", reviewedOn: "2026-12-03" })
@@ -572,19 +638,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["截距式直线", "算术几何平均不等式", "等号条件"]), ko: Object.freeze(["절편형 직선", "산술·기하 평균 부등식", "등호 조건"]), en: Object.freeze(["intercept form of a line", "AM-GM inequality", "equality conditions"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "每条单位线段可写成连接(cosθ,0)与(0,sinθ)的线段，其直线方程为x/cosθ+y/sinθ=1；AB对应θ=60°。取C=(1/8,3√3/8)，可验证2x+2y/√3=1，所以C在AB内部。",
-          "对任意0<θ<90°，对三个正数x/cosθ、x/cosθ、cos²θ使用AM-GM，得2x/cosθ+cos²θ≥3∛(x²)。同理2y/sinθ+sin²θ≥3∛(y²)。在本点∛(x²)=1/4、∛(y²)=3/4。两式相加并用cos²θ+sin²θ=1，得2(x/cosθ+y/sinθ)+1≥3，即x/cosθ+y/sinθ≥1；等号只有x=cos³θ且y=sin³θ时成立。对C这要求θ=60°，所以C不在任何其他线段上。",
-          "故OC²=(1/8)²+(3√3/8)²=28/64=7/16，p+q=23。题设已保证此类内点唯一，因此所求点就是C。"
+          "取截距点 (cos θ,0)、(0,sin θ)，两点距离为 1。线段 AB 对应 θ=60°。",
+          "分别对含 x 的三项和含 y 的三项应用算术平均数与几何平均数不等式。等号要求 x=cos³θ、y=sin³θ。",
+          "取 θ=60° 对应的点。在此点，截距式的左边至少为 1，且仅在 60° 时等于 1。因此它只在 AB 上。",
+          "将 C 的两个坐标各自平方后相加，得 OC²=7/16，所以分子分母之和是 23。"
         ]),
         ko: Object.freeze([
-          "각 단위 선분은 (cosθ,0)과 (0,sinθ)를 잇는 선분이며 직선식은 x/cosθ+y/sinθ=1입니다. AB는 θ=60°입니다. C=(1/8,3√3/8)로 두면 2x+2y/√3=1이므로 C는 AB의 내부에 있습니다.",
-          "임의의 0<θ<90°에서 양수 x/cosθ, x/cosθ, cos²θ에 AM-GM을 적용하면 2x/cosθ+cos²θ≥3∛(x²)입니다. 같은 방식으로 2y/sinθ+sin²θ≥3∛(y²)입니다. 이 점에서는 두 세제곱근이 각각 1/4와 3/4입니다. 두 부등식을 더하고 cos²θ+sin²θ=1을 쓰면 2(x/cosθ+y/sinθ)+1≥3, 즉 x/cosθ+y/sinθ≥1입니다. 등호는 x=cos³θ, y=sin³θ일 때만 성립합니다. C에서는 θ=60°만 등호를 만족하므로 C는 다른 어떤 선분에도 속하지 않습니다.",
-          "따라서 OC²=(1/8)²+(3√3/8)²=28/64=7/16이고 p+q=23입니다. 문제에서 이러한 내부점이 유일하다고 했으므로 C가 바로 그 점입니다."
+          "축 위의 두 점을 (cos θ,0), (0,sin θ)로 놓으면 그 사이 선분의 길이는 1입니다. AB에 해당하는 각은 60°입니다.",
+          "x에 관한 세 항, y에 관한 세 항에 각각 산술평균과 기하평균의 관계를 적용합니다. 등호는 x=cos³θ, y=sin³θ일 때 성립합니다.",
+          "AB의 각 60°로 두 좌표를 정합니다. 그 점에서는 절편식의 왼쪽이 항상 1 이상이며, 60°일 때만 1이라 AB에만 놓입니다.",
+          "C의 두 좌표를 제곱해 더하면 OC²=7/16입니다. 분자와 분모를 더하면 23입니다."
         ]),
         en: Object.freeze([
-          "Each unit segment joins (cosθ,0) to (0,sinθ) and lies on x/cosθ+y/sinθ=1; AB corresponds to θ=60°. Set C=(1/8,3√3/8). Then 2x+2y/√3=1, so C lies strictly inside AB.",
-          "For any 0<θ<90°, AM-GM on x/cosθ, x/cosθ, cos²θ gives 2x/cosθ+cos²θ≥3∛(x²). Similarly, 2y/sinθ+sin²θ≥3∛(y²). At C these cube roots are 1/4 and 3/4. Adding and using cos²θ+sin²θ=1 yields 2(x/cosθ+y/sinθ)+1≥3, hence x/cosθ+y/sinθ≥1. Equality requires x=cos³θ and y=sin³θ. For C this occurs only at θ=60°, so C lies on no other segment.",
-          "Thus OC²=(1/8)²+(3√3/8)²=28/64=7/16, giving p+q=23. The problem states that this interior point is unique, so C is the requested point."
+          "The intercepts (cos θ,0) and (0,sin θ) are one unit apart. Segment AB corresponds to θ=60°.",
+          "Apply the arithmetic–geometric mean inequality separately to the three x terms and the three y terms. Equality requires x=cos³θ and y=sin³θ.",
+          "Choose the point for θ=60°. The left side of the intercept equation is at least 1 there, with equality only at 60°. Hence only AB contains it.",
+          "Add the squares of the coordinates to get OC²=7/16. The numerator and denominator add to 23."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2024II/solutions", reviewedOn: "2026-12-03" })
@@ -595,16 +664,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["单位根乘积", "多项式因式分解", "共轭复数"]), ko: Object.freeze(["단위원의 근의 곱", "다항식 인수분해", "켤레복소수"]), en: Object.freeze(["products over roots of unity", "polynomial factorization", "complex conjugates"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "令α=1+i、β=1−i。对x=ω^k，2−2x+x²=(x−α)(x−β)。当k从0到12时，ω^k遍历全部13次单位根，并且∏(ω^k−α)=1−α^13（因13为奇数）；β项同理。",
-          "由于(1+i)²=2i，α^13=(1+i)(2i)^6=−64(1+i)，β^13=−64(1−i)。所以原乘积为(65+64i)(65−64i)=65²+64²=8321。除以1000的余数是321。"
+          "因为 13 是质数，非 1 的十三次单位根 ω 的幂依次经过全部十三个单位根，各出现一次。",
+          "以 1+i 和 1−i 为根分解 z²−2z+2。按同一个根 α 把因式归在一起，使用乘积恒等式得到 1−α¹³。",
+          "因为 (1+i)²=2i，所以 (1+i)¹³=−64−64i。另一个幂是它的共轭复数。",
+          "总乘积为 (65+64i)(65−64i)=8321，除以 1000 余 321。"
         ]),
         ko: Object.freeze([
-          "α=1+i, β=1−i라 두면 x=ω^k에 대해 2−2x+x²=(x−α)(x−β)입니다. k=0,…,12에서 ω^k는 13차 단위원 전체이므로 ∏(ω^k−α)=1−α^13입니다(13이 홀수). β도 같은 식입니다.",
-          "(1+i)²=2i이므로 α^13=(1+i)(2i)^6=−64(1+i), 켤레인 β^13=−64(1−i)입니다. 따라서 곱은 (65+64i)(65−64i)=65²+64²=8321이고, 1000으로 나눈 나머지는 321입니다."
+          "13은 소수이므로 1이 아닌 13제곱근 ω의 거듭제곱은 단위원 위의 열세 근을 모두 한 번씩 지납니다.",
+          "z²−2z+2를 근 1+i와 1−i로 인수분해합니다. 같은 근에 해당하는 인수끼리 모으면 1−α¹³을 적용할 수 있습니다.",
+          "(1+i)²=2i이므로 (1+i)¹³=−64−64i입니다. 1−i의 거듭제곱은 그 켤레복소수입니다.",
+          "전체 곱은 (65+64i)(65−64i)=8321입니다. 이를 1000으로 나눈 나머지는 321입니다."
         ]),
         en: Object.freeze([
-          "Let α=1+i and β=1−i. For x=ω^k, 2−2x+x²=(x−α)(x−β). As k runs from 0 to 12, ω^k runs over all 13th roots of unity, and ∏(ω^k−α)=1−α^13 because 13 is odd; likewise for β.",
-          "Since (1+i)²=2i, α^13=(1+i)(2i)^6=−64(1+i), and by conjugation β^13=−64(1−i). The product is (65+64i)(65−64i)=65²+64²=8321. Its remainder modulo 1000 is 321."
+          "Since 13 is prime, the powers of a nontrivial thirteenth root ω visit all thirteen roots exactly once.",
+          "Factor z²−2z+2 using 1+i and 1−i. Regroup by either root α and use the product identity giving 1−α¹³.",
+          "Since (1+i)²=2i, we get (1+i)¹³=−64−64i. The other power is its conjugate.",
+          "The full product is (65+64i)(65−64i)=8321, whose remainder modulo 1000 is 321."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2024II/solutions", reviewedOn: "2026-12-03" })
@@ -615,16 +690,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["两位数的数位和", "互质相邻整数", "中国剩余定理"]), ko: Object.freeze(["두 자리 수의 자릿수 합", "서로소인 연속 정수", "중국인의 나머지 정리"]), en: Object.freeze(["digit sums of two-digit numbers", "coprime consecutive integers", "Chinese remainder theorem"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "若n在b进制下写作xy，令s=x+y=√n，则s²=xb+y=x(b−1)+s，故b−1整除s(s−1)。又n<b²，所以s≤b−1；并且x≥1，故2≤s≤b−1。反过来，对范围内满足该整除条件的每个s，x=s(s−1)/(b−1)、y=s−x都满足1≤x≤b−1、0≤y≤b−1，恰产生一个合格数。",
-          "令m=b−1。因s与s−1互质，m的每个素数幂必须完整地整除两者之一。中国剩余定理说明模m有2^ω个解，其中ω为m的不同素因子数。取代表元1,…,m时，只有s=1需排除，故合格数为2^ω−1。要多于10个，须ω≥4。最小含四个不同素因子的m是2·3·5·7=210，因此最小底数b=211。"
+          "设两个数字为 x、y，则 n=xb+y。记 s=x+y。由于 n=s²，得到 s(s−1)=x(b−1)。",
+          "相邻的整数 s 与 s−1 互质。b−1 的每个质数幂只能整除其中一个。若有 k 个不同质因数，就有 2ᵏ 个余数类。",
+          "由 2≤s≤b−1 只需除去 s=1。在该范围得出的 x=s(s−1)/(b−1)、y=s−x 都是有效数位。2ᵏ−1>10 要求 k≥4。",
+          "含四个不同质因数的最小整数是 2×3×5×7=210，因此最小底数为 211。"
         ]),
         ko: Object.freeze([
-          "n의 b진법 두 자리를 xy라 하고 s=x+y=√n이라 두면 s²=xb+y=x(b−1)+s이므로 b−1은 s(s−1)을 나눕니다. 또 n<b²라서 s≤b−1이고, x≥1이므로 2≤s≤b−1입니다. 반대로 이 범위에서 b−1|s(s−1)이면 x=s(s−1)/(b−1), y=s−x로 두어 1≤x≤b−1, 0≤y≤b−1을 얻으므로 s마다 해당 수 하나가 생깁니다.",
-          "m=b−1이라 두면 s와 s−1은 서로소입니다. 따라서 m의 각 소수 거듭제곱은 두 인수 중 하나에 통째로 들어갑니다. 중국인의 나머지 정리에 따라 법 m의 해는 2^ω개이며, ω는 m의 서로 다른 소인수 개수입니다. 대표 1,…,m 중 s=1만 제외하므로 개수는 2^ω−1입니다. 10보다 크려면 ω≥4이고, 서로 다른 소수 네 개의 최소 곱은 2·3·5·7=210입니다. 그러므로 최소 밑은 b=211입니다."
+          "두 숫자가 x,y이면 n=xb+y입니다. 자릿수 합을 s=x+y라 두면 n=s²이므로 s(s−1)=x(b−1)입니다.",
+          "s와 s−1은 서로소입니다. b−1의 각 소수 거듭제곱은 둘 중 하나를 온전히 나눠야 합니다. 서로 다른 소수가 k개면 나머지의 조합은 2ᵏ가지입니다.",
+          "s는 2 이상 b−1 이하이므로 s=1만 제외합니다. 이 범위에서는 x=s(s−1)/(b−1)과 y=s−x가 올바른 숫자입니다. 2ᵏ−1>10이면 k≥4입니다.",
+          "서로 다른 소인수 네 개를 가지는 가장 작은 수는 2×3×5×7=210입니다. 따라서 가장 작은 밑 b는 211입니다."
         ]),
         en: Object.freeze([
-          "Write n=xb+y in base b and let s=x+y=√n. Then s²=xb+y=x(b−1)+s, so b−1 divides s(s−1). Since n<b², s≤b−1; and x≥1 implies 2≤s≤b−1. Conversely, for any s in this range with b−1|s(s−1), set x=s(s−1)/(b−1) and y=s−x. These satisfy 1≤x≤b−1 and 0≤y≤b−1, giving exactly one qualifying n.",
-          "Let m=b−1. Consecutive integers s and s−1 are coprime, so each prime power dividing m must divide one factor entirely. By the Chinese remainder theorem there are 2^ω solutions modulo m, where ω is the number of distinct prime factors of m. Among representatives 1,…,m, only s=1 is excluded, so the count is 2^ω−1. More than 10 requires ω≥4. The least m with four distinct prime factors is 2·3·5·7=210, giving the least base b=211."
+          "For digits x,y write n=xb+y. Set s=x+y. Since n=s², we have s(s−1)=x(b−1).",
+          "The consecutive integers s and s−1 are coprime. Each prime power in b−1 divides exactly one of them. With k distinct primes, this gives 2ᵏ residue classes.",
+          "The range 2≤s≤b−1 omits only s=1. For this range the resulting x=s(s−1)/(b−1) and y=s−x are valid digits. Thus 2ᵏ−1>10 requires k≥4.",
+          "The smallest integer with four distinct prime factors is 2×3×5×7=210. The smallest base is therefore 211."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2024II/solutions", reviewedOn: "2026-12-03" })
@@ -635,19 +716,25 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["平行弦分类", "垂直方向", "线段内交点条件"]), ko: Object.freeze(["평행한 현 분류", "수직 방향", "선분 안의 교점 조건"]), en: Object.freeze(["families of parallel chords", "perpendicular directions", "intersection constraints on segments"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "正十二边形的弦有12个方向，相邻方向差15°；垂直方向配对共有6种，按旋转对称分为两类，各3种。固定一对垂直方向时，矩形由每个方向选两条平行弦组成。若某一对弦离中心的较大距离为D，则另一对较远弦的半弦长至少为D，且需满足两方向互相的这一包含条件。",
-          "第一类方向有5条弦，中心距离为0、±1/2、±√3/2。两弦组合按最大距离D分类：D=√3/2有7对，D=1/2有3对；D=0没有两条不同弦。对应半弦长分别是1/2、√3/2。可行有序配对数为7·3+3·7+3·3=51。",
-          "第二类方向有6条弦，距离为±cos75°、±cos45°、±cos15°。按最大距离分类，三类分别有1、5、9对；对应半弦长为sin75°、sin45°、sin15°。满足两方向相互包含的有序类别为(75°,75°)、两种顺序的(75°,45°)、两种顺序的(75°,15°)、以及(45°,45°)，计1+10+18+25=54。每类方向对各有3种旋转位置，故总数3(51+54)=315。"
+          "边与对角线的相邻方向相差 15°。六组垂直方向中，三个组的每个方向有五条弦，另三个组的每个方向有六条。",
+          "每个方向各选两条弦。设两组中离圆心较远的弦的距离分别是 D₁、D₂。四个顶点都在弦上当且仅当 D₁²+D₂²≤1。",
+          "有五条弦时，含较远弦的选法有七种，只用较近弦的选法有三种。去除两个方向都选较远弦的组合，得 51 个。",
+          "有六条弦时，按距离由近到远的选法数为 1、5、9。将表中符合四角条件的组合相加，得到 54 个。",
+          "每类都有三组垂直方向，所以总数为 3×(51+54)=315。"
         ]),
         ko: Object.freeze([
-          "정십이각형의 현은 15° 간격의 12개 방향을 가지며, 수직인 방향쌍은 6개입니다. 회전 대칭으로 두 유형이 각각 3개씩 있습니다. 수직 방향쌍 하나를 고정하면 각 방향에서 평행한 현 두 개를 골라 직사각형을 만듭니다. 한 현 쌍에서 중심으로부터 더 먼 거리의 절댓값을 D라 하면, 다른 방향의 더 먼 현의 반길이가 적어도 D여야 하며 반대 방향에도 같은 조건이 필요합니다.",
-          "첫 유형에는 중심 거리 0, ±1/2, ±√3/2인 현 5개가 있습니다. 최대 거리 D=√3/2인 쌍은 7개, D=1/2인 쌍은 3개입니다. 각 해당 반길이는 각각 1/2와 √3/2입니다. 가능한 순서 있는 쌍은 7·3+3·7+3·3=51개입니다.",
-          "둘째 유형은 거리 ±cos75°, ±cos45°, ±cos15°인 현 6개입니다. 최대 거리 유형별 쌍 수는 1,5,9이고 반길이는 각각 sin75°, sin45°, sin15°입니다. 조건을 만족하는 순서 있는 유형쌍은 (75°,75°), (75°,45°) 두 순서, (75°,15°) 두 순서, (45°,45°)로 총 1+10+18+25=54개입니다. 각 유형은 회전 위치가 3개씩이므로 전체는 3(51+54)=315개입니다."
+          "정십이각형의 변과 대각선 방향은 15°씩 차이 납니다. 서로 수직인 여섯 방향 쌍 중 방향마다 현이 다섯 개인 경우와 여섯 개인 경우가 각각 세 쌍입니다.",
+          "각 방향에서 두 현을 고르고, 중심에서 더 먼 현까지의 거리를 D₁, D₂라 합니다. 네 꼭짓점이 모두 현 위에 있으려면 D₁²+D₂²≤1이어야 합니다.",
+          "현이 다섯 개일 때 먼 현을 포함하는 선택은 일곱 가지, 가까운 현만 고르는 선택은 세 가지입니다. 양쪽 모두 먼 경우를 빼면 51가지입니다.",
+          "현이 여섯 개일 때 거리에 따른 선택 수는 가까운 것부터 1, 5, 9입니다. 그림의 표에서 네 꼭짓점이 현 위에 있는 조합만 더하면 54가지입니다.",
+          "각 종류의 방향 쌍이 세 개씩이므로 전체는 3×(51+54)=315입니다."
         ]),
         en: Object.freeze([
-          "The dodecagon's chords have 12 directions spaced 15° apart. There are 6 perpendicular direction pairs, split by rotation into two types of 3. For a fixed pair, choose two parallel chords from each direction. If D is the larger absolute distance from the center for one chosen pair, the farther chord in the perpendicular pair must have half-length at least D, and vice versa.",
-          "In the first type there are 5 chords at offsets 0, ±1/2, ±√3/2. Among pairs, 7 have D=√3/2 and 3 have D=1/2; their corresponding half-lengths are 1/2 and √3/2. The valid ordered pair counts are 7·3+3·7+3·3=51.",
-          "The second type has 6 chords at offsets ±cos75°, ±cos45°, ±cos15°. The three D classes have 1, 5, and 9 chord pairs, with half-lengths sin75°, sin45°, and sin15°. The compatible ordered classes are (75°,75°), both orders of (75°,45°), both orders of (75°,15°), and (45°,45°), totaling 1+10+18+25=54. Each type occurs in 3 perpendicular direction pairs, so the total is 3(51+54)=315."
+          "Successive side and diagonal directions differ by 15°. Of the six perpendicular direction pairs, three have five chords per direction and three have six.",
+          "Choose two chords in each direction. Let D₁ and D₂ be the larger distances from the centre in each pair. The four corners fit exactly when D₁²+D₂²≤1.",
+          "With five chords, seven pairs include a far chord and three use only near chords. Exclude far pairs in both directions. There are 51 rectangles.",
+          "With six chords, the pair counts are 1, 5 and 9 in increasing distance order. Summing the compatible entries in the table gives 54.",
+          "Each family occurs for three perpendicular direction pairs, giving 3×(51+54)=315."
         ])
       }),
       review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2024II/solutions", reviewedOn: "2026-12-03" })

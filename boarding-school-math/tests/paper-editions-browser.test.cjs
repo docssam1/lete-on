@@ -486,6 +486,27 @@ test('2025 AIME I shares all fifteen diagram sequences and localized steps betwe
  await checkAimeBoards(2025,'I',cases);
 });
 
+test('2024 AIME II shares all fifteen diagrams and localized steps between both views',async()=>{
+ const cases=[
+  [1,['ownership-count-items','ownership-extra-count-table','ownership-all-four'],/73/,['按物品统计人数','Count the owners of each item','물건별로 센 인원']],
+  [2,['median-even-number-of-entries','median-three-nines-rejected','median-four-distinct-others','median-two-distinct-others','median-sum-of-squares'],/236/,['看中间两个数','Look at the two middle entries','가운데 두 수를 살펴보기']],
+  [3,['digits-no-carry','digits-top-row-sum','digits-eight-counters','digits-stars-bars-count'],/45/,['每列两数之和都是 9','Each vertical pair adds to 9','세 세로줄 모두 합이 9']],
+  [4,['logs-linear-system','logs-add-all-three','logs-solve-values','logs-weighted-sum'],/33/,['把对数式化成三个一次式','Three linear equations','로그 식을 세 일차식으로']],
+  [5,['hexagon-extended-sides','hexagon-corner-similarity','hexagon-three-pieces','hexagon-side-length'],/80/,['围在六边形外的三角形','The triangle around the hexagon','육각형을 둘러싼 삼각형']],
+  [6,['max-subsets-fixed-maximum','max-subsets-binary-bits','max-subsets-from-exponents','max-subsets-element-sum'],/55/,['先固定最大元素','Choose the maximum first','최댓값을 먼저 정하기']],
+  [7,['digits-four-replacements','digits-add-four-replacements','digits-choose-largest-residues','digits-verify-all-replacements'],/699/,['逐位改成 1','Replace one digit at a time','한 자리씩 1로 바꾸기']],
+  [8,['torus-axial-cross-section','torus-internal-contact','torus-external-contact','torus-difference'],/127/,['通过旋转轴的截面','Cross-section through the axis','회전축을 지나는 단면']],
+  [9,['chips-empty-row-can-be-filled','chips-fill-equal-colours','chips-two-colour-configurations','chips-count-maximal-placement'],/902/,['若有空行就能再放一枚','An empty row allows another chip','빈 행이나 열이 있으면 더 놓을 수 있어요']],
+  [10,['incenter-perpendicular-centres','incenter-half-angle','incenter-opposite-side','incenter-product-area'],/468/,['内心 I 与外心 O','Incentre I and circumcentre O','내심 I와 외심 O']],
+  [11,['triples-symmetric-products','triples-factor-one-hundred','triples-three-slices','triples-shared-point'],/601/,['改写对称式','Rewrite the symmetric expression','대칭식의 공통 구조']],
+  [12,['envelope-axis-intercepts','envelope-amgm','envelope-unique-contact','envelope-distance-squared'],/23/,['两轴之间的单位线段','Unit segments between the axes','길이가 1인 축 사이의 선분']],
+  [13,['unity-all-thirteen-roots','unity-conjugate-factorization','unity-thirteenth-power','unity-final-conjugate-product'],/321/,['单位圆上的十三个根','Thirteen roots on the unit circle','단위원 위의 열세 근']],
+  [14,['base-square-place-values','base-square-prime-power-choice','base-square-exclude-one','base-square-least-base'],/211/,['用式子表示两位数','Write a two-digit number algebraically','두 자리 수를 식으로 나타내기']],
+  [15,['dodecagon-two-direction-families','dodecagon-corner-fit','dodecagon-even-family-count','dodecagon-odd-family-count','dodecagon-total-count'],/315/,['正十二边形内的长方形','Rectangles in a dodecagon','정십이각형 안의 직사각형']]
+ ];
+ await checkAimeBoards(2024,'II',cases);
+});
+
 test('AIME II opens the original tri-lingual worked steps and matched practice in its own paper',async()=>{
  const page=await open('&locale=en&form=II#aime-2026II-q1',15,'aime',true,2026);
  try{
