@@ -258,7 +258,7 @@
           "steps": [
             "총액을 센트로 쓰면 10001A + 1110B야. 36벌의 가격이 같은 정수 센트이므로 이 수는 36의 배수야.",
             "먼저 6으로 나누면 10001은 나머지가 5이고 1110은 6의 배수야. 따라서 A는 6의 배수여야 해. A는 0이 아닌 한 자리 수이므로 6이야.",
-            "A = 6을 넣고 36으로 나눈 나머지를 보면 42 + 6B가 36의 배수여야 해. B = 5가 유일하고 A + B = 11이야."
+            "A = 6을 대입하면 30(1 + B)가 36의 배수여야 해. 30과 36의 최대공약수가 6이므로 1 + B는 6의 배수야. 따라서 B = 5이고 A + B = 11이야."
           ],
           "check": "총 655.56달러를 36으로 나눠 한 벌의 가격이 정수 센트인지 확인해 봐."
         },
@@ -267,7 +267,7 @@
           "steps": [
             "The total in cents is 10001A + 1110B. As the price per sweatshirt is a whole number of cents, this total is divisible by 36.",
             "Modulo 6, the coefficients are 5 and 0. Thus A is a multiple of 6, and the only nonzero digit that works is 6.",
-            "With A = 6, reducing modulo 36 gives the equivalent condition that 42 + 6B is divisible by 36. The only digit B is 5, so A + B = 11."
+            "With A = 6, we need 36 to divide 30(1 + B). Since gcd(30, 36) = 6, the digit B must satisfy 6 | (1 + B). Thus B = 5 and A + B = 11."
           ],
           "check": "Divide the total price of 655.56 dollars by 36 and check that the result is a whole number of cents."
         },
@@ -276,7 +276,7 @@
           "steps": [
             "总价为 10001A + 1110B 分。每件衣服的单价是整数分，所以总价能被 36 整除。",
             "先除以 6。10001 的余数为 5，而 1110 的余数为 0，所以 A 必须是 6 的倍数。A 是非零一位数，因此 A = 6。",
-            "代入 A = 6，比较除以 36 的余数，可得 42 + 6B 必须能被 36 整除。唯一可行的数字是 B = 5，所以 A + B = 11。"
+            "代入 A = 6 后，30(1 + B) 必须能被 36 整除。30 和 36 的最大公因数是 6，所以 1 + B 是 6 的倍数。因此 B = 5，A + B = 11。"
           ],
           "check": "把 655.56 元除以 36，检验单价是否为整数分。"
         }
@@ -447,7 +447,7 @@
           "title": "Intersect the two lines to find the split of the altitude",
           "steps": [
             "Take C = (0, 0) at the right angle, B = (1, 0) on the shorter leg, and A = (0, √3). Since the hypotenuse AB has slope −√3, its altitude CH lies on y = x/√3.",
-            "The foot H of the altitude on AB has horizontal coordinate 3/4. The median from A to the midpoint (1/2, 0) has equation y = √3(1 − 2x), so its intersection P with CH has horizontal coordinate 3/7.",
+            "The foot H on AB has x = 3/4. The median from A to (1/2, 0) is y = √3(1 − 2x). It crosses CH at P, where x = 3/7.",
             "Lengths along CH are proportional to horizontal differences. The difference from P to H is 9/28, smaller than the difference from C to P. Thus the requested ratio is (9/28) ÷ (3/4) = 3/7."
           ],
           "check": "Substitute each intersection into its defining line equations."
@@ -733,7 +733,7 @@
           "steps": [
             "Fix red at the centre. At least one edge-middle square is blue. That blue needs a yellow corner, and the yellow corner can meet its required red only at the other edge square touching the corner.",
             "This red edge square needs a blue corner on its other side. The next edge square must then be yellow to give that blue corner a yellow neighbour. Up to symmetry, three consecutive edge colours are blue, red, yellow.",
-            "The fourth edge square cannot be blue because it would have no red edge square by which to support a yellow corner. If it is red, both red–yellow corners must be blue. The two blue–red corners need at least one yellow, giving two options up to reflection.",
+            "A blue fourth edge has no adjacent red edge to support its yellow corner. For a red fourth edge, both red–yellow corners are blue. At least one blue–red corner is yellow, giving two patterns up to reflection.",
             "If the fourth is yellow, the blue–red corner is yellow, the red–yellow corner is blue, and the yellow–yellow corner is blue. The last yellow–blue corner can be red or blue, giving two options.",
             "There are four patterns with a red centre. Cycling the three colour names respects the rule, giving four patterns for each centre colour and 12 in total."
           ],
