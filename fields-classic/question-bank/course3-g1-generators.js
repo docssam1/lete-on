@@ -830,7 +830,9 @@ function c3CyclicQuad({ difficulty = 2 }) {
     });
   }
   const pos = [215, 215 + randomInt(30, 60) * 2, 0, 0];
-  pos[2] = pos[1] + randomInt(30, 55) * 2; pos[3] = pos[2] + randomInt(25, 50) * 2;
+  // center는 호 BCD 쪽의 작은 중심각이 160°를 넘지 않게 제한한다.
+  const bc = randomInt(30, 55), cd = randomInt(25, kind === "center" ? Math.min(50, 80 - bc) : 50);
+  pos[2] = pos[1] + bc * 2; pos[3] = pos[2] + cd * 2;
   if (pos[3] - pos[0] > 330) return c3CyclicQuad({ difficulty });
   const [A, B, C, Dd] = pos.map(at);
   const arc = (i, j) => ((pos[j] - pos[i]) % 360 + 360) % 360;
