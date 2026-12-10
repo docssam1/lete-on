@@ -738,23 +738,28 @@ test('2019 AIME I shares all fifteen localized diagram sequences across both rev
  await checkAimeBoards(2019,'I',cases);
 });
 
-test('2026 AMC 10 A has a checked diagram for every worked step and shares it across both reviews',async()=>{
- const paper={program:'amc10',year:2026,form:'A'};
- const pack=require('../competition/paper-solutions/amc10-2026-a.json');
+for(const [form,firstMark,lastMark] of [
+ ['A','record-time-one-lp-three-eps','record-time-subtract-existing-eps'],
+ ['B','power-fraction-factor-the-common-power','power-fraction-cancel-and-evaluate']
+]){
+test('2026 AMC 10 '+form+' has a checked diagram for every worked step and shares it across both reviews',async()=>{
+ const paper={program:'amc10',year:2026,form};
+ const pack=require('../competition/paper-solutions/amc10-2026-'+form.toLowerCase()+'.json');
  const locales=['ko','en','zh-Hans'];
- const page=await open('&locale=ko&form=A#amc10-2026A-q1',25,paper.program,true,paper.year);
+ const start='[data-mark="'+firstMark+'"]';
+ const page=await open('&locale=ko&form='+form+'#amc10-2026'+form+'-q1',25,paper.program,true,paper.year);
  await page.emulateMedia({reducedMotion:'reduce'});
  try{
   const modal=page.locator('#paper-tutor'),paperArt=modal.locator('.tutor-motion svg');
   await modal.locator('[data-action=next]').click();
-  await paperArt.locator('[data-mark="record-time-one-lp-three-eps"]').waitFor({state:'attached'});
+  await paperArt.locator(start).waitFor({state:'attached'});
   const desk=new URL('/prototypes/study-desk.html',base);
   desk.search=new URLSearchParams({...paper,number:'1',locale:'ko',board:'review',explain:'1'});
   const checks=await browser.newPage({viewport:{width:844,height:390},reducedMotion:'reduce'});
   try{
    await checks.goto(desk.href);
    const study=checks.locator('#study-board-window'),studyArt=study.locator('.sb-visual svg');
-   await studyArt.locator('[data-mark="record-time-one-lp-three-eps"]').waitFor({state:'attached'});
+   await studyArt.locator(start).waitFor({state:'attached'});
    const coverage=await checks.evaluate(({paper,items,locales})=>items.flatMap(item=>locales.map((locale,i)=>{
      const steps=item.versions[locale].steps.length;
      const board=window.GFIELDAuthoredStepBoard.specificFor(paper,item.number,steps,i);
@@ -764,12 +769,12 @@ test('2026 AMC 10 A has a checked diagram for every worked step and shares it ac
    for(const locale of locales){
     await modal.locator('[data-tutor-lang="'+locale+'"]').click();
     await study.locator('[data-locale="'+locale+'"]').click();
-    assert.equal(await paperArt.locator('[data-mark="record-time-one-lp-three-eps"]').count(),1);
-    assert.equal(await studyArt.locator('[data-mark="record-time-one-lp-three-eps"]').count(),1);
+    assert.equal(await paperArt.locator(start).count(),1);
+    assert.equal(await studyArt.locator(start).count(),1);
    }
    await modal.locator('[data-action=next]').click();
    await study.locator('[data-sb=workedNext]').click();
-   const last='[data-mark="record-time-subtract-existing-eps"]';
+   const last='[data-mark="'+lastMark+'"]';
    await paperArt.locator(last).waitFor({state:'attached'});
    await studyArt.locator(last).waitFor({state:'attached'});
    await study.locator('.sb-figure [data-sb=twin]').click();
@@ -779,6 +784,7 @@ test('2026 AMC 10 A has a checked diagram for every worked step and shares it ac
   }finally{await checks.close();}
  }finally{await page.close();}
 });
+}
 
 test('all AIME solution titles, concepts and steps use their selected script',()=>{
  require('../competition/aime-chinese-solutions.js');

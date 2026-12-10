@@ -148,10 +148,372 @@
     if(step===5)art+=mark('fan-total-area',write(381,256,['20√3 − 24'],t,{size:23}));
     return art+(step>=3?point(at(h),'H',13,7):'');
   }
-  cardFan.prompt=['두 대각선 사이의 한 부분에 남는 삼각형과 빠지는 삼각형을 비교해 보자.','In one sector, compare the full triangle with the inward notch.','在一个扇区内，比较完整三角形与需要减去的凹口。'];
+
+  const writeMath=(...args)=>window.GFIELDInk2023.write(...args);
+  const powerFactorLabels=[
+    ['분자와 분모에서 같은 거듭제곱 묶기','공통인수를 약분해 계산하기'],
+    ['Extract the common power from both parts','Cancel the common factor and evaluate'],
+    ['从分子分母提取相同的幂','约去公因数并计算']
+  ];
+  function cancelCommonLargePower(step,t,locale){
+    const h=label(250,29,powerFactorLabels[locale][step-1],C.muted,17);
+    if(step===1)return mark('power-fraction-factor-the-common-power',h+
+      frac(250,137,'2²⁰²³(2³+2²−1)','2²⁰²³(2−1)',{size:25,color:C.teal}));
+    return mark('power-fraction-cancel-and-evaluate',h+
+      frac(232,92,'8+4−1','2−1',{size:25,color:C.teal})+
+      writeMath(250,198,['= 11'],t,{size:29}));
+  }
+  cancelCommonLargePower.stepCount=2;
+
+  const similarMassLabels=[
+    ['높이의 비에서 부피의 비 구하기','같은 재료의 질량 비교'],
+    ['Cube the height ratio to get the volume ratio','Compare the masses of the same material'],
+    ['把高度比立方得到体积比','比较相同材料制成的质量']
+  ];
+  function scaleSolidMassWithSimilarity(step,t,locale){
+    const h=label(250,29,similarMassLabels[locale][step-1],C.muted,17);
+    const block=(x,s,ink)=>poly([[x,185],[x+s,185],[x+s,185-s],[x,185-s]],ink,C.light)+
+      poly([[x,185-s],[x+s,185-s],[x+s+s*.25,185-s*1.25],[x+s*.25,185-s*1.25]],ink,C.paper)+
+      poly([[x+s,185],[x+s*1.25,185-s*.25],[x+s*1.25,185-s*1.25],[x+s,185-s]],ink,C.light);
+    const fig=h+block(40,67,C.teal)+block(149,67*4/3,C.blue);
+    if(step===1)return mark('similar-mass-cube-the-scale',fig+
+      label(75,214,'6',C.ink,18)+label(196,214,'8',C.ink,18)+
+      frac(310,94,'8','6',{size:21,color:C.teal})+label(351,98,'=',C.ink,20)+frac(405,94,'4','3',{size:21,color:C.teal})+
+      frac(372,188,'64','27',{size:24,color:C.teal}));
+    return mark('similar-mass-multiply-by-the-volume-ratio',fig+
+      label(75,214,'486',C.ink,18)+label(196,214,'1152',C.ink,18)+
+      label(308,112,'486 ×',C.ink,20)+frac(399,106,'64','27',{size:22,color:C.teal})+
+      writeMath(368,203,['=1152'],t,{size:25}));
+  }
+  scaleSolidMassWithSimilarity.stepCount=2;
+
+  const beesVolumeLabels=[
+    ['한 꼭짓점에서 색칠되는 구의 부분','꼭짓점 여덟 곳의 부피 합치기','상자 전체에서 닿는 부분 빼기'],
+    ['Find the part of a sphere at one corner','Combine the volumes at all eight corners','Subtract the reachable volume from the box'],
+    ['求一个角落处能到达的球的一部分','合并八个角落的体积','从长方体中减去可到达的体积']
+  ];
+  function subtractEightBeeReachOctants(step,t,locale){
+    const h=label(250,29,beesVolumeLabels[locale][step-1],C.muted,17);
+    if(step===1)return mark('bee-reach-one-spherical-octant',h+
+      '<path d="M94 172 L94 83 A89 89 0 0 1 183 172 Z" fill="'+C.light+'" stroke="'+C.teal+'"/>'+
+      seg([94,172],[51,210],C.muted)+seg([51,210],[141,210],C.muted)+seg([141,210],[183,172],C.muted)+
+      label(139,194,'r = ½',C.ink,18)+frac(366,125,'1','8',{size:29,color:C.teal}));
+    if(step===2)return mark('bee-reach-eight-octants-form-one-sphere',h+
+      dot(127,143,83,{fill:C.light,stroke:C.teal,width:2})+
+      seg([44,143],[210,143],C.teal)+seg([127,60],[127,226],C.teal)+
+      '<ellipse cx="127" cy="143" rx="83" ry="21" fill="none" stroke="'+C.blue+'"/>'+
+      frac(311,91,'4π','3',{size:24,color:C.teal})+label(378,96,'× (½)³',C.ink,21)+
+      frac(381,199,'π','6',{size:24,color:C.teal}));
+    return mark('bee-reach-subtract-from-box-volume',h+
+      writeMath(250,87,['1 × 2 × 3 = 6'],part(t,0,.59),{size:26})+
+      label(224,192,'6 −',C.ink,26)+frac(284,185,'π','6',{size:25,color:C.teal}));
+  }
+  subtractEightBeeReachOctants.stepCount=3;
+
+  const rationalEquationLabels=[
+    ['분모가 0이 되는 수 제외','분모를 통분해 식 정리하기','양수인 해를 확인하기'],
+    ['Exclude values with zero denominators','Combine the pairs and clear denominators','Keep the positive solution in the domain'],
+    ['排除让分母为零的值','各边通分并消去分母','检验在定义域内的正解']
+  ];
+  function solveEquationWithTwoDenominatorPairs(step,t,locale){
+    const h=label(250,29,rationalEquationLabels[locale][step-1],C.muted,17);
+    if(step===1)return mark('rational-pairs-exclude-three-and-four',h+
+      writeMath(250,87,['x>0, x≠3,4'],part(t,0,.58),{size:26})+
+      label(154,189,'x+4, x−4',C.teal,23)+label(354,189,'x+3, x−3',C.blue,23));
+    if(step===2)return mark('rational-pairs-clear-denominators',h+
+      frac(161,81,'6x','x²−16',{size:22,color:C.teal})+label(250,86,'=',C.ink,22)+
+      frac(339,81,'8x','x²−9',{size:22,color:C.teal})+
+      writeMath(250,203,['3(x²−9) = 4(x²−16)'],t,{size:24}));
+    return mark('rational-pairs-keep-positive-root',h+
+      writeMath(250,90,['x²=37'],part(t,0,.59),{size:28})+
+      writeMath(250,199,['x=√37'],part(t,.43,1),{size:29}));
+  }
+  solveEquationWithTwoDenominatorPairs.stepCount=3;
+
+  const integerQuotientLabels=[
+    ['나눗셈으로 정수 부분과 나머지 구하기','분모가 3의 약수가 되는 경우','가능한 n을 모두 세기'],
+    ['Separate the quotient and remainder','Find when the denominator divides three','Count all possible integers n'],
+    ['分开整数商与余数','找出分母是 3 的因数的情况','数出所有可能的整数 n']
+  ];
+  function countIntegerQuotientInputs(step,t,locale){
+    const h=label(250,29,integerQuotientLabels[locale][step-1],C.muted,17);
+    if(step===1)return mark('integer-quotient-divide-polynomial-by-linear',h+
+      writeMath(250,83,['n²−1=(n+2)(n−2)+3'],part(t,0,.51),{size:24})+
+      label(201,190,'n−2 +',C.ink,22)+frac(301,185,'3','n+2',{size:23,color:C.teal}));
+    if(step===2)return mark('integer-quotient-choose-signed-divisors',h+
+      writeMath(250,86,['(n+2) ∣ 3'],part(t,0,.55),{size:25})+
+      writeMath(250,194,['n+2 ∈ {−3,−1,1,3}'],part(t,.42,1),{size:25}));
+    return mark('integer-quotient-count-four-allowed-n',h+
+      [['n+2','−3','−1','1','3'],['n','−5','−3','−1','1']].map((row,i)=>row.map((v,j)=>
+         rect(40+84*j,65+51*i,84,51,{fill:i===1?C.light:C.paper,stroke:C.line})+
+         label(82+84*j,98+51*i,v,C.ink,20)).join('')).join('')+
+      writeMath(250,224,['4'],t,{size:28}));
+  }
+  countIntegerQuotientInputs.stepCount=3;
+
+  const circleCoefficientLabels=[
+    ['두 점을 대입해 a와 c 찾기','세 번째 점을 대입해 계수의 합 구하기'],
+    ['Use two points to find a and c','Use the third point and add the coefficients'],
+    ['代入两点求 a 与 c','代入第三点并求系数之和']
+  ];
+  function determineCircleEquationCoefficients(step,t,locale){
+    const h=label(250,29,circleCoefficientLabels[locale][step-1],C.muted,17);
+    const on=([x,y])=>[95+29*x,198-29*y];
+    const [ox,oy]=on([1.5,2]);
+    const fig=h+dot(ox,oy,72.5,{fill:'none',stroke:C.line,width:2})+
+      seg(on([-1.4,0]),on([4.6,0]),C.line)+seg(on([0,-1]),on([0,5]),C.line)+
+      [0,1,2,3,4].map(n=>seg(on([n,-.08]),on([n,.08]),C.line)).join('')+
+      [1,2,3,4].map(n=>seg(on([-.08,n]),on([.08,n]),C.line)).join('');
+    const labelPoint=(p,n,dx,dy)=>dot(...on(p),4,{fill:C.teal})+label(on(p)[0]+dx,on(p)[1]+dy,n,C.ink,15);
+    const p0=labelPoint([0,0],'(0,0)',-25,19),p1=labelPoint([3,0],'(3,0)',8,21);
+    if(step===1)return mark('circle-coefficients-substitute-origin-and-x-intercept',fig+p0+p1+
+      writeMath(362,82,['c = 0'],part(t,0,.39),{size:24})+
+      writeMath(362,153,['9+3a=0'],part(t,.28,.74),{size:23})+
+      writeMath(362,223,['a=−3'],part(t,.60,1),{size:25}));
+    return mark('circle-coefficients-substitute-y-intercept-and-sum',fig+p0+p1+labelPoint([0,4],'(0,4)',-23,-11)+
+      writeMath(363,84,['16+4b=0'],part(t,0,.44),{size:22})+
+      writeMath(363,155,['b=−4'],part(t,.31,.74),{size:24})+
+      writeMath(363,224,['a+b+c=−7'],part(t,.61,1),{size:23}));
+  }
+  determineCircleEquationCoefficients.stepCount=2;
+
+  const sequenceSetsLabels=[
+    ['각 집합 첫 항과 마지막 항','2026이 들어갈 때 k의 조건','범위 안의 짝수 개수 구하기'],
+    ['Identify the first and last terms of each set','Find the allowed values of k for 2026','Count the even integers in this range'],
+    ['找出每个集合的首项和末项','找出包含 2026 时 k 的条件','数出范围内的偶数']
+  ];
+  function countArithmeticSetsContainingTarget(step,t,locale){
+    const h=label(250,29,sequenceSetsLabels[locale][step-1],C.muted,17);
+    if(step===1)return mark('arithmetic-sets-find-the-last-term',h+
+      ['k','k+2','k+4','…','3k−2'].map((s,i)=>rect(40+84*i,69,84,59,{fill:i===4?C.light:C.paper,stroke:C.line})+
+        label(82+84*i,106,s,C.ink,19)).join('')+
+      writeMath(250,220,['k+2(k−1)=3k−2'],t,{size:25}));
+    if(step===2)return mark('arithmetic-sets-bound-and-parity-of-k',h+
+      writeMath(250,85,['k ≤ 2026 ≤ 3k−2'],part(t,0,.58),{size:24})+
+      writeMath(250,184,['676 ≤ k ≤ 2026'],part(t,.42,1),{size:25}));
+    return mark('arithmetic-sets-count-even-indices',h+
+      frac(217,87,'2026−676','2',{size:23,color:C.teal})+
+      label(335,94,'+ 1 = 676',C.ink,21)+
+      writeMath(250,195,['6+7+6=19'],t,{size:27}));
+  }
+  countArithmeticSetsContainingTarget.stepCount=3;
+
+  const deskStateLabels=[
+    ['한 명 또는 두 명이 앉는 자리','세 명이 앉을 때 중복 빼기','네 명과 다섯 명까지 합산'],
+    ['List the one- and two-student configurations','Remove duplicate triples of occupied desks','Add the four- and five-student configurations'],
+    ['列出一人和两人时的座位组合','去掉重复的三人座位组合','计入四人与五人的座位组合']
+  ];
+  function enumerateDeskSeatingStates(step,t,locale){
+    const h=label(250,29,deskStateLabels[locale][step-1],C.muted,17);
+    const table=(arr,y)=>arr.map((value,j)=>{
+      const size=420/arr.length;
+      return rect(40+size*j,y,size,48,{fill:C.light,stroke:C.line})+
+        label(40+size*(j+.5),y+30,value,C.ink,17);
+    }).join('');
+    if(step===1)return mark('desks-enumerate-separated-pairs',h+
+      table(['1','2','3','4','5'],59)+table(['13','14','15','24','25','35'],128)+
+      writeMath(250,226,['5, 6'],t,{size:26}));
+    if(step===2)return mark('desks-enumerate-distinct-three-student-sets',h+
+      table(['124','125','134','135'],55)+table(['145','235','245'],127)+
+      writeMath(250,225,['7'],t,{size:26}));
+    return mark('desks-add-four-and-five-student-configurations',h+
+      table(['1235','1245','1345'],56)+table(['12345'],123)+
+      writeMath(250,225,['5+6+7+3+1=22'],t,{size:24}));
+  }
+  enumerateDeskSeatingStates.stepCount=3;
+
+  const cubeSumLabels=[
+    ['지수를 밑이 2인 두 수로 바꾸기','합의 세제곱에서 두 세제곱을 분리하기'],
+    ['Express the powers in two base-two terms','Recover the sum of the two cubes'],
+    ['用两个以 2 为底的幂来改写','从和的立方求两个立方之和']
+  ];
+  function recoverCubesFromGivenSumAndProduct(step,t,locale){
+    const h=label(250,29,cubeSumLabels[locale][step-1],C.muted,17);
+    if(step===1)return mark('cube-sum-use-the-given-sum-and-product',h+
+      writeMath(250,76,['a=2ʳ, b=2ˢ'],part(t,0,.45),{size:25})+
+      writeMath(250,147,['a+b=7, ab=4'],part(t,.31,.73),{size:25})+
+      writeMath(250,224,['8ʳ+8ˢ=a³+b³'],part(t,.60,1),{size:24}));
+    return mark('cube-sum-subtract-the-mixed-term',h+
+      writeMath(250,83,['(a+b)³=a³+b³+3ab(a+b)'],part(t,0,.46),{size:22})+
+      writeMath(250,154,['a³+b³=7³−3 × 4 × 7'],part(t,.30,.74),{size:23})+
+      writeMath(250,226,['=259'],part(t,.59,1),{size:27}));
+  }
+  recoverCubesFromGivenSumAndProduct.stepCount=2;
+
+  const squareColoringLabels=[
+    ['하얀 칸이 0개 또는 1개인 경우','하얀 두 칸이 이웃하거나 대각선인 경우','하얀 칸의 개수별로 합산'],
+    ['Color the grid with zero or one white square','Compare adjacent and diagonal white squares','Add the counts for all white-square cases'],
+    ['处理零个或一个白格的情况','比较两个白格相邻或在对角的情况','按白格数量合计']
+  ];
+  function countFourCellColorings(step,t,locale){
+    const h=label(250,29,squareColoringLabels[locale][step-1],C.muted,17);
+    const colors={W:C.paper,R:'#f1c9ca',B:'#dbe8f5'};
+    const grid=(x,list)=>Array.from(list,(key,i)=>rect(x+51*(i%2),58+51*Math.floor(i/2),51,51,{fill:colors[key],stroke:C.line,width:1.4})).join('');
+    if(step===1)return mark('square-colors-zero-or-one-white',h+
+      grid(113,'RRRR')+grid(285,'WBBB')+writeMath(164,218,['2'],t,{size:26})+writeMath(335,218,['4 × 2 = 8'],t,{size:25}));
+    if(step===2)return mark('square-colors-adjacent-versus-diagonal-whites',h+
+      grid(113,'WWRR')+grid(285,'WRBW')+writeMath(164,218,['4 × 2 = 8'],t,{size:24})+
+      writeMath(336,218,['2 × 2 × 2 = 8'],t,{size:23}));
+    return mark('square-colors-sum-all-white-counts',h+
+      grid(113,'WWWR')+grid(285,'WWWW')+
+      writeMath(250,214,['2+8+8+8+8+1=35'],t,{size:26}));
+  }
+  countFourCellColorings.stepCount=3;
+
+  const falseStatementsLabels=[
+    ['거짓 진술이 1000개 이하일 때의 모순','참인 진술의 번호 범위','참 거짓의 합으로 개수 구하기'],
+    ['Rule out at most 1000 false statements','Find the index range of true statements','Use the combined truth and falsehood count'],
+    ['排除假陈述不超过 1000 条','确定真陈述的编号范围','用真假陈述的总数列式']
+  ];
+  function countTrueAndFalseStatements(step,t,locale){
+    const h=label(250,29,falseStatementsLabels[locale][step-1],C.muted,17);
+    if(step===1)return mark('false-count-at-most-one-thousand-is-impossible',h+
+      writeMath(250,91,['F ≤ 1000'],part(t,0,.59),{size:28})+
+      writeMath(250,189,['F = 2026 > 1000'],part(t,.42,1),{size:27}));
+    if(step===2)return mark('false-count-range-of-true-statements',h+
+      rect(56,71,388,55,{fill:C.paper,stroke:C.line})+rect(56,71,213,55,{fill:C.light,stroke:C.teal})+
+      label(68,151,'1',C.ink,18)+label(259,151,'F−1000',C.ink,18)+label(432,151,'2026',C.ink,18)+
+      writeMath(250,225,['k+1000 ≤ F'],t,{size:25}));
+    return mark('false-count-solve-two-part-total',h+
+      writeMath(250,79,['F+(F−1000)=2026'],part(t,0,.46),{size:24})+
+      writeMath(250,152,['F=1513'],part(t,.31,.74),{size:26})+
+      writeMath(250,226,['1513−1000=513'],part(t,.60,1),{size:24}));
+  }
+  countTrueAndFalseStatements.stepCount=3;
+
+  const factorialPowerLabels=[
+    ['팩토리얼 속 소인수 5의 개수','팩토리얼 속 소인수 3의 개수','처음 나누어떨어지지 않는 지수'],
+    ['Count factors of 5 in the factorial','Count factors of 3 in the factorial','Find the first exponent that fails'],
+    ['计算阶乘中质因数 5 的指数','计算阶乘中质因数 3 的指数','求第一个不能整除的指数']
+  ];
+  function boundPowerDividingFactorial(step,t,locale){
+    const h=label(250,29,factorialPowerLabels[locale][step-1],C.muted,17);
+    const times=(rows)=>rows.map((row,i)=>row.map((v,j)=>rect(40+70*j,58+i*50,70,50,{fill:i?C.light:C.paper,stroke:C.line})+
+      label(75+70*j,90+i*50,v,C.ink,17)).join('')).join('');
+    if(step===1)return mark('factorial-power-count-fives',h+
+      times([['5','25','125','625'],['405','81','16','3']])+
+      writeMath(250,220,['405+81+16+3=505'],t,{size:24}));
+    if(step===2)return mark('factorial-power-count-threes',h+
+      times([['3','9','27','81','243','729'],['675','225','75','25','8','2']])+
+      writeMath(250,220,['675+225+75+25+8+2=1010'],t,{size:22}));
+    return mark('factorial-power-first-failure',h+
+      writeMath(250,82,['4n ≤ 1010, 2n ≤ 505'],part(t,0,.48),{size:23})+
+      writeMath(250,150,['n ≤ 252'],part(t,.31,.75),{size:26})+
+      writeMath(250,225,['252+1=253'],part(t,.60,1),{size:27}));
+  }
+  boundPowerDividingFactorial.stepCount=3;
+
+  const alternateGameLabels=[
+    ['아니카가 먼저 뽑는 경우','벤이 먼저 뽑는 경우','두 확률의 차이'],
+    ['Start with Anika’s draw','Start with Ben’s draw','Find the difference between the probabilities'],
+    ['阿妮卡先抽时的情况','本先抽时的情况','求两个概率的差']
+  ];
+  function compareAlternatingDrawWinOdds(step,t,locale){
+    const h=label(250,29,alternateGameLabels[locale][step-1],C.muted,17);
+    const start=(top,end)=>rect(64,75,83,57,{fill:C.light,stroke:C.teal})+label(106,111,top,C.ink,22)+
+      rect(351,75,83,57,{fill:C.light,stroke:C.teal})+label(392,111,end,C.ink,22)+
+      draw([159,103],[339,103],t);
+    if(step===1)return mark('alternate-draw-anika-passes-to-ben',h+start('A','B')+
+      frac(250,70,'2','5',{size:20,color:C.teal})+label(181,187,'A =',C.ink,22)+frac(250,183,'2','5',{size:23,color:C.teal})+
+      label(298,187,'B',C.ink,22));
+    if(step===2)return mark('alternate-draw-ben-wins-or-passes',h+start('B','A')+
+      frac(250,70,'3','5',{size:20,color:C.teal})+label(147,194,'B =',C.ink,22)+
+      frac(210,189,'2','5',{size:23,color:C.teal})+label(266,194,'+',C.ink,19)+
+      frac(320,189,'3','5',{size:23,color:C.teal})+label(370,194,'A',C.ink,22));
+    return mark('alternate-draw-solve-and-subtract',h+
+      label(180,84,'B =',C.ink,21)+frac(246,80,'10','19',{size:21,color:C.teal})+
+      label(180,150,'A =',C.ink,21)+frac(246,146,'4','19',{size:21,color:C.teal})+
+      label(180,221,'B−A =',C.ink,21)+frac(260,217,'6','19',{size:22,color:C.teal}));
+  }
+  compareAlternatingDrawWinOdds.stepCount=3;
+
+  const tripleRemainderLabels=[
+    ['1부터 7까지 나머지가 한 번씩 나옴','8 이상을 받은 사람이 0명 또는 1명','8 이상을 받은 사람이 2명','8 이상을 받은 사람이 3명'],
+    ['See each remainder once from 1 to 7','Count zero or one number at least eight','Count two numbers at least eight','Count three numbers at least eight'],
+    ['1 至 7 中每种余数恰好出现一次','计算零人或一人拿到至少 8 的情况','计算两人拿到至少 8 的情况','计算三人都拿到至少 8 的情况']
+  ];
+  function countTriplesWithSumDivisibleBySeven(step,t,locale){
+    const h=label(250,29,tripleRemainderLabels[locale][step-1],C.muted,17);
+    const sequence=(values,y)=>values.map((n,j)=>rect(33+62*j,y,62,46,{fill:y<100?C.paper:C.light,stroke:C.line})+
+      label(64+62*j,y+28,String(n),C.ink,17)).join('');
+    if(step===1)return mark('seven-sum-remainders-appear-once',h+
+      sequence([1,2,3,4,5,6,7],63)+sequence([1,2,3,4,5,6,0],118)+
+      writeMath(250,225,['a+b+c ≡ 0 (mod 7)'],t,{size:23}));
+    if(step===2)return mark('seven-sum-count-zero-or-one-large-number',h+
+      writeMath(250,86,['0: 7²=49'],part(t,0,.59),{size:25})+
+      writeMath(250,192,['1: 3 × 3 × 7=63'],part(t,.42,1),{size:25}));
+    if(step===3)return mark('seven-sum-count-two-large-numbers',h+
+      writeMath(250,86,['2: 3 × 3²'],part(t,0,.59),{size:27})+
+      writeMath(250,195,['=27'],part(t,.42,1),{size:30}));
+    return mark('seven-sum-count-three-large-numbers-and-total',h+
+      writeMath(250,76,['(1,3,3), (2,2,3)'],part(t,0,.46),{size:24})+
+      writeMath(250,150,['3+3=6'],part(t,.31,.75),{size:25})+
+      writeMath(250,226,['49+63+27+6=145'],part(t,.60,1),{size:24}));
+  }
+  countTriplesWithSumDivisibleBySeven.stepCount=4;
+
+  const expectedCubeFacesLabels=[
+    ['한 면에서 파란 꼭짓점이 0개 또는 1개','나머지 확률은 파란 꼭짓점 2개 이상','여섯 면의 기대값 합치기'],
+    ['Find zero or one blue vertex on a face','Take the complement for two or more','Add the expectations of all six faces'],
+    ['求一个面上零个或一个蓝色顶点的概率','用补集求至少两个蓝色顶点','把六个面的期望相加']
+  ];
+  function sumExpectedCubeFaceIndicators(step,t,locale){
+    const h=label(250,29,expectedCubeFacesLabels[locale][step-1],C.muted,17);
+    const face=(x,blue)=>rect(x,63,90,90,{fill:C.paper,stroke:C.line})+
+      [[x,63],[x+90,63],[x,153],[x+90,153]].map(([a,b],i)=>
+        dot(a,b,5,{fill:i<blue?C.blue:C.paper,stroke:C.blue,width:2})).join('');
+    if(step===1)return mark('cube-expectation-zero-or-one-blue',h+face(90,0)+face(315,1)+
+      label(96,221,'(',C.ink,21)+frac(130,216,'2','3',{size:20,color:C.teal})+label(167,221,')⁴',C.ink,21)+
+      label(277,221,'4·(',C.ink,21)+frac(316,216,'1','3',{size:19,color:C.teal})+label(350,221,')·(',C.ink,20)+
+      frac(389,216,'2','3',{size:19,color:C.teal})+label(421,221,')³',C.ink,21));
+    if(step===2)return mark('cube-expectation-take-the-complement',h+
+      label(113,87,'1−(',C.ink,21)+frac(152,82,'2','3',{size:18,color:C.teal})+label(201,87,')⁴−4·(',C.ink,21)+
+      frac(255,82,'1','3',{size:18,color:C.teal})+label(295,87,')·(',C.ink,21)+
+      frac(334,82,'2','3',{size:18,color:C.teal})+label(371,87,')³',C.ink,21)+
+      frac(250,183,'11','27',{size:24,color:C.teal}));
+    const square=[[90,112],[192,112],[192,205],[90,205]],back=square.map(([x,y])=>[x+47,y-49]);
+    return mark('cube-expectation-add-six-face-expectations',h+
+      poly(square,C.teal,C.light)+poly([square[0],square[1],back[1],back[0]],C.teal,C.paper)+
+      poly([square[1],square[2],back[2],back[1]],C.teal,C.light)+
+      label(324,137,'6 ×',C.ink,21)+frac(377,132,'11','27',{size:23,color:C.teal})+
+      label(337,216,'=',C.ink,22)+frac(390,212,'22','9',{size:24,color:C.teal}));
+  }
+  sumExpectedCubeFaceIndicators.stepCount=3;
+
+  const rollingTripleMeanLabels=[
+    ['각 항이 처음부터 더 큰 두 수열','C와 D의 첫 여섯 차이','C와 E의 첫 여섯 차이','양의 차이가 유지되는 수열 고르기'],
+    ['Compare sequences that start termwise below C','Track the first six differences between C and D','Track the first six differences between C and E','Choose the sequence that remains ahead'],
+    ['逐项比较起初小于 C 的数列','记录 C 与 D 的前六个差','记录 C 与 E 的前六个差','选择持续领先的数列']
+  ];
+  function compareRollingThreeTermMeans(step,t,locale){
+    const h=label(250,29,rollingTripleMeanLabels[locale][step-1],C.muted,17);
+    const row=(values,y)=>values.map((s,j)=>{
+      const w=420/values.length,x=40+w*j;
+      const cells=rect(x,y,w,51,{fill:j>=3?C.light:C.paper,stroke:C.line});
+      return cells+(Array.isArray(s)?frac(x+w/2,y+23,...s,{size:17,color:C.teal}):label(x+w/2,y+33,s,C.ink,19));
+    }).join('');
+    if(step===1)return mark('rolling-means-termwise-comparison-preserved',h+
+      writeMath(250,89,['Cᵢ>Aᵢ, Cᵢ>Bᵢ'],part(t,0,.60),{size:26})+
+      writeMath(250,190,['i=1,2,3,…'],part(t,.42,1),{size:25}));
+    if(step===2)return mark('rolling-means-differences-with-d',h+
+      label(250,74,'C − D',C.ink,22)+row(['−1','0','1','0',['1','3'],['4','9']],101)+
+      writeMath(250,223,['d₇ > 0'],t,{size:25}));
+    if(step===3)return mark('rolling-means-differences-with-e',h+
+      label(250,74,'C − E',C.ink,22)+row(['−1','−1','2','0',['1','3'],['7','9']],101)+
+      writeMath(250,223,['d₇ > 0'],t,{size:25}));
+    return mark('rolling-means-select-largest-sequence',h+
+      writeMath(250,88,['d₅ > 0, d₆ > 0, d₇ > 0'],part(t,0,.59),{size:25})+
+      writeMath(250,192,['C: (3,4,8)'],part(t,.43,1),{size:28}));
+  }
+  compareRollingThreeTermMeans.stepCount=4;
 
   window.GFIELDProcessAMC10B2026=Object.freeze({
-    5:chordRegions,10:rotatedLines,11:cornerTriangles,12:coinLead,13:chordLimit,
-    15:discriminant,21:tangentSemicircles,22:gridPath,25:cardFan
+    1:cancelCommonLargePower, 2:scaleSolidMassWithSimilarity, 3:subtractEightBeeReachOctants, 4:solveEquationWithTwoDenominatorPairs,
+    5:chordRegions, 6:countIntegerQuotientInputs, 7:determineCircleEquationCoefficients, 8:countArithmeticSetsContainingTarget,
+    9:enumerateDeskSeatingStates, 10:rotatedLines, 11:cornerTriangles, 12:coinLead,
+    13:chordLimit, 14:recoverCubesFromGivenSumAndProduct, 15:discriminant, 16:countFourCellColorings,
+    17:countTrueAndFalseStatements, 18:boundPowerDividingFactorial, 19:compareAlternatingDrawWinOdds, 20:countTriplesWithSumDivisibleBySeven,
+    21:tangentSemicircles, 22:gridPath, 23:sumExpectedCubeFaceIndicators, 24:compareRollingThreeTermMeans,
+    25:cardFan
   });
 })();
