@@ -256,3 +256,49 @@ test("first visit starts in the catalogue and older paper selections survive lan
   assert.equal(await page.locator("#study-filter-form-B").isChecked(), true);
   await context.close();
 });
+
+test("Algebra 1 workbook switches all pages between three languages and keeps the edition and unit", async function () {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", function (error) { errors.push(error.message); });
+  await page.goto(base + "/algebra1-workbook.html?study=1&studyGrade=7&locale=ko");
+  const buttons = page.locator("[data-boarding-language-buttons]");
+  const unit = page.locator("#unit-select");
+  const edition = page.locator("#edition-select");
+  const sheets = page.locator(".print-page");
+  assert.equal(await sheets.count(), 70);
+  for (const locale of ["en", "zh-Hans", "ko"]) {
+    const button = buttons.locator('[data-locale="' + locale + '"]');
+    await button.click();
+    assert.equal(await button.getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator("html").getAttribute("lang"), locale);
+    const text = await page.locator("body").evaluate(function (body) {
+      return Array.from(body.querySelectorAll("main, .workbook-header a, #study-return-link"))
+        .map(function (region) { return region.textContent; }).join("\n");
+    });
+    if (locale === "ko") assert.match(text, /[가-힣]/);
+    else assert.doesNotMatch(text, /[가-힣]/, text.match(/[^\n]*[가-힣][^\n]*/)?.[0]);
+    const englishOrChinese = locale === "en" ? /Print student edition/ : /打印学生版/;
+    if (locale !== "ko") assert.match(await page.locator("#print-workbook").textContent(), englishOrChinese);
+    assert.equal(new URL(await page.locator("#study-return-link").getAttribute("href")).searchParams.get("locale"), locale);
+    assert.equal(await sheets.count(), 70);
+  }
+  const selected = "systems-inequalities";
+  await unit.selectOption(selected);
+  await edition.selectOption("teacher");
+  await buttons.locator('[data-locale="zh-Hans"]').click();
+  assert.equal(await unit.inputValue(), selected);
+  assert.equal(await edition.inputValue(), "teacher");
+  assert.ok(await page.locator(".teacher-feedback").count());
+  assert.equal(await page.locator(".math-fraction").count(), 2);
+  assert.equal(await page.locator(".math-fraction").first().getAttribute("aria-label"), "3分之8");
+  assert.doesNotMatch(await page.locator("#workbook-pages").textContent(), /[가-힣]/);
+  await page.reload();
+  assert.equal(await unit.inputValue(), selected);
+  assert.equal(await edition.inputValue(), "teacher");
+  assert.equal(await page.locator("html").getAttribute("lang"), "zh-Hans");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

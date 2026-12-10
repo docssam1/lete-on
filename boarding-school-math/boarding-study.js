@@ -105,7 +105,7 @@
     return node;
   }
   function materialLanguage(item) {
-    if (language.current() === "ko" || item.kind !== "curriculum" || typeof item.grade === "number") return null;
+    if (language.current() === "ko" || item.kind !== "curriculum" || typeof item.grade === "number" || item.id === "algebra1") return null;
     return element("p", "수업·연습 화면은 한국어로 제공돼요.", "study-muted");
   }
   function renderCurrent() {

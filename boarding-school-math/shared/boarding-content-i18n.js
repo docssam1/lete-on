@@ -99,6 +99,13 @@
   }
 
   function translateAttribute(node, name) {
+    if (name === "aria-label" && node.matches(".math-fraction") && node.closest("[data-localize-workbook]")) {
+      const numerator = node.querySelector(".math-fraction-numerator").textContent;
+      const denominator = node.querySelector(".math-fraction-denominator").textContent;
+      const label = locale === "zh-Hans" ? denominator + "分之" + numerator : locale === "ko" ? denominator + "분의 " + numerator : numerator + " over " + denominator;
+      if (node.getAttribute(name) !== label) node.setAttribute(name, label);
+      return;
+    }
     const id = node.getAttribute(name);
     if (id == null) return;
     const stored = attributes.get(node) || {};
@@ -161,6 +168,12 @@
       select.value = locale === "en-SG" ? "en" : locale;
       select.setAttribute("aria-label", locale === "zh-Hans" ? "学习语言" : locale === "ko" ? "언어" : "Study language");
     });
+    document.querySelectorAll("[data-boarding-language-buttons]").forEach(function (group) {
+      group.setAttribute("aria-label", locale === "zh-Hans" ? "学习语言" : locale === "ko" ? "언어" : "Study language");
+      group.querySelectorAll("button[data-locale]").forEach(function (button) {
+        button.setAttribute("aria-pressed", String(button.dataset.locale === (locale === "en-SG" ? "en" : locale)));
+      });
+    });
     if (observer) observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["aria-label", "title", "placeholder", "alt"] });
   }
 
@@ -209,6 +222,9 @@
       const header = document.querySelector("header");
       if (header) header.append(label);
     }
+    document.querySelectorAll("[data-boarding-language-buttons] button[data-locale]").forEach(function (button) {
+      button.addEventListener("click", function () { setLocale(button.dataset.locale); });
+    });
     const existingSelect = document.getElementById("locale-select");
     if (existingSelect) existingSelect.addEventListener("change", function () { setLocale(existingSelect.value); });
     observer = new MutationObserver(function () {

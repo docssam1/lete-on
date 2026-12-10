@@ -5,6 +5,10 @@ html, body { margin:0; background:#f6f4f8; color:var(--book-ink); font-family:va
 .skip-link:focus { left:8px; }
 .workbook-header { min-height:54px; padding:0 max(24px,calc((100% - 1100px)/2)); display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--book-rule); background:#fff; color:var(--book-violet-dark); font-size:14px; font-weight:750; }
 .workbook-header a { color:inherit; text-decoration:none; }
+.workbook-language { display:flex; flex-wrap:wrap; gap:4px; padding:6px 0; }
+.workbook-language button { min-height:44px; padding:4px 10px; border:1px solid transparent; border-radius:6px; background:transparent; color:inherit; font:inherit; cursor:pointer; }
+.workbook-language button[aria-pressed="true"] { border-color:var(--book-rule); background:var(--book-lavender); }
+.workbook-language button:focus-visible { outline:2px solid var(--book-violet); outline-offset:2px; }
 .workbook-controls { max-width:1100px; margin:34px auto 22px; padding:0 24px; }
 .controls-heading p { margin:0 0 7px; color:var(--book-violet); font-size:13px; font-weight:800; }
 .controls-heading h1 { margin:0; color:var(--book-violet-dark); font-size:clamp(26px,4vw,38px); letter-spacing:-.04em; }
@@ -23,6 +27,7 @@ html, body { margin:0; background:#f6f4f8; color:var(--book-ink); font-family:va
 .print-page::after { position:absolute; right:17mm; bottom:8mm; color:#837b8d; font:10px Georgia,serif; content:attr(data-page-number); }
 .series-mark,.running-label { margin:0 0 13mm; color:var(--book-violet); font-size:10pt; font-weight:800; }
 .cover-page { min-height:297mm; padding:31mm 22mm 20mm; display:flex; flex-direction:column; }
+.cover-page::after { content:none; }
 .cover-page .series-mark { margin:0; }
 .course-label { width:max-content; margin:42mm 0 8mm; padding:5px 10px; border-left:4px solid var(--book-violet); color:var(--book-violet); font-size:12pt; font-weight:850; letter-spacing:.08em; }
 .cover-page h1 { max-width:155mm; margin:0; color:var(--book-violet-dark); font:650 31pt/1.2 var(--gf-font-display,var(--gf-font-body,Georgia,serif)); letter-spacing:-.035em; }
@@ -54,11 +59,12 @@ html, body { margin:0; background:#f6f4f8; color:var(--book-ink); font-family:va
 .key-exercise { margin-top:7mm; padding:0 0 5mm; border-bottom:1px solid var(--book-rule); break-inside:avoid; page-break-inside:avoid; }
 .exercise-number { margin:0 0 2mm; color:var(--book-violet); font-size:9pt; font-weight:850; }
 .exercise-prompt { margin:0; color:var(--book-ink); font-size:11pt; font-weight:650; line-height:1.65; }
-.work-lines { min-height:62mm; margin-top:4mm; padding:3mm 2mm 0; color:#837b8d; font-size:9pt; background:repeating-linear-gradient(to bottom,transparent 0,transparent 9mm,#d9d2e3 9mm,#d9d2e3 9.2mm); }
+.work-lines { min-height:62mm; margin-top:4mm; padding:3mm 2mm 0; color:#837b8d; font-size:9pt; background:repeating-linear-gradient(to bottom,transparent 0,transparent 8.6mm,#c9c2d2 8.6mm,#c9c2d2 9mm); }
 .answer-label { margin:3mm 0 0 !important; color:var(--book-violet); font-size:9pt !important; font-weight:850; }
 .teacher-answer { color:var(--book-ink); font-weight:750; }
 .teacher-feedback { padding:3mm 4mm; background:var(--book-lavender); }
-@media (max-width:700px) {
+@media screen and (max-width:700px) {
+  .workbook-header { flex-wrap:wrap; justify-content:flex-start; gap:0 16px; padding:10px 16px; }
   .workbook-controls { margin-top:24px; padding:0 16px; }
   .controls-row { display:grid; grid-template-columns:1fr; }
   .controls-row select,.controls-row button { width:100%; min-width:0; }

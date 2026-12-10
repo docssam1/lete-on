@@ -2,6 +2,45 @@
  * Scoring IDs, answers and source records stay in their original modules.
  * Translations are stored locally and require no translation service at runtime. */
 window.GFIELDContentTranslations = {
+  "Algebra 1 단원 교재": ["Algebra 1 workbook", "代数一练习册"],
+  "Algebra 1 단원 교재 · GFIELD Math": ["Algebra 1 workbook · GFIELD Math", "代数一练习册 · GFIELD Math"],
+  "← Algebra 1 과정으로": ["← Algebra 1 course", "← 返回代数一课程"],
+  "지필드 자체 과정": ["GFIELD course", "GFIELD课程"],
+  "단원과 용도를 고른 뒤 A4로 저장하거나 출력하세요.": ["Choose a unit and edition to print or save as an A4 PDF.", "选择单元和版本，即可打印或保存为 A4 PDF。"],
+  "출력할 단원": ["Unit", "单元"],
+  "전체 과정": ["All units", "全部单元"],
+  "자료 종류": ["Edition", "版本"],
+  "학생용 · 풀이 공간": ["Student · Working space", "学生版 · 解题空间"],
+  "교사용 · 정답과 풀이": ["Teacher · Answers and solutions", "教师版 · 答案与解答"],
+  "인쇄할 교재": ["Workbook print preview", "练习册打印预览"],
+  "교재 표지": ["Workbook cover", "练习册封面"],
+  "교재 본문": ["Workbook page", "练习册内页"],
+  "GFIELD MATH · 지필드 자체 과정": ["GFIELD MATH · GFIELD course", "GFIELD MATH · GFIELD课程"],
+  "__GFIELD_0__개 단원 · __GFIELD_1__차시 · 교사용 풀이 포함": ["Units: __GFIELD_0__ · Lessons: __GFIELD_1__ · Teacher solutions included", "__GFIELD_0__个单元 · __GFIELD_1__课时 · 附教师版解答"],
+  "__GFIELD_0__개 단원 · __GFIELD_1__차시 · 연습 공간 포함": ["Units: __GFIELD_0__ · Lessons: __GFIELD_1__ · Working space included", "__GFIELD_0__个单元 · __GFIELD_1__课时 · 附解题空间"],
+  "이름": ["Name", "姓名"],
+  "반": ["Class", "班级"],
+  "날짜": ["Date", "日期"],
+  "학습 범위 표시는 Common Core 기준 코드이며, 수업 내용과 문제는 지필드가 작성했습니다.": ["The codes refer to Common Core standards. GFIELD wrote the lessons and exercises.", "学习标准编号参照美国共同核心州立标准。课程与练习由 GFIELD 编写。"],
+  "단원 __GFIELD_0__ · __GFIELD_1__": ["Unit __GFIELD_0__ · __GFIELD_1__", "第__GFIELD_0__单元 · __GFIELD_1__"],
+  "지필드 __GFIELD_0__ · 단원 __GFIELD_1__": ["GFIELD __GFIELD_0__ · Unit __GFIELD_1__", "GFIELD __GFIELD_0__ · 第__GFIELD_1__单元"],
+  "이 단원에서 익힐 내용": ["What you’ll learn", "本单元学习目标"],
+  "학습 범위 코드 · __GFIELD_0__": ["Standards · __GFIELD_0__", "学习标准 · __GFIELD_0__"],
+  "단원 __GFIELD_0__ · 차시 __GFIELD_1__": ["Unit __GFIELD_0__ · Lesson __GFIELD_1__", "第__GFIELD_0__单元 · 第__GFIELD_1__课"],
+  "단원 __GFIELD_0__ · 차시 __GFIELD_1__ 연습": ["Unit __GFIELD_0__ · Lesson __GFIELD_1__ practice", "第__GFIELD_0__单元 · 第__GFIELD_1__课练习"],
+  "단원 __GFIELD_0__ · 차시 __GFIELD_1__ 교사용": ["Unit __GFIELD_0__ · Lesson __GFIELD_1__ teacher edition", "第__GFIELD_0__单元 · 第__GFIELD_1__课教师版"],
+  "예제": ["Worked example", "例题"],
+  "예제 풀이": ["Example solution", "例题解答"],
+  "__GFIELD_0__ · __GFIELD_1__ 연습 문제": ["__GFIELD_0__ · __GFIELD_1__ practice", "__GFIELD_0__ · __GFIELD_1__练习"],
+  "__GFIELD_0__ · __GFIELD_1__ 교사용 풀이": ["__GFIELD_0__ · __GFIELD_1__ teacher solutions", "__GFIELD_0__ · __GFIELD_1__教师版解答"],
+  "문제 __GFIELD_0__": ["Question __GFIELD_0__", "第__GFIELD_0__题"],
+  "풀이": ["Working", "解题过程"],
+  "답": ["Answer", "答案"],
+  "정답과 풀이": ["Answers and solutions", "答案与解答"],
+  "__GFIELD_0__개 단원 · __GFIELD_1__차시 · 연습 __GFIELD_2__문항 · A4": ["Units: __GFIELD_0__ · Lessons: __GFIELD_1__ · Practice questions: __GFIELD_2__ · A4", "__GFIELD_0__个单元 · __GFIELD_1__课时 · __GFIELD_2__道练习题 · A4"],
+  "교사용 자료 인쇄 · PDF 저장": ["Print teacher edition / Save as PDF", "打印教师版 / 保存为 PDF"],
+  "학생용 교재 인쇄 · PDF 저장": ["Print student edition / Save as PDF", "打印学生版 / 保存为 PDF"],
+  "준비 중…": ["Preparing…", "正在准备…"],
   "관련 개념부터 공부하기": ["Study the related concepts", "从相关概念开始学习"],
   "__GFIELD_0__학년 성장 지도": [
     "Grade __GFIELD_0__ roadmap",
@@ -14264,8 +14303,8 @@ window.GFIELDContentTranslations = {
     "如果我们将其更改为 2(3x + 4) = 5x + 17，那么在解的哪个阶段变量会聚集在一侧？口头检查两个方程是否执行相同的操作。"
   ],
   "지필드 Algebra 1": [
-    "Gfield Algebra 1",
-    "GFIELD代数 1"
+    "GFIELD Algebra 1",
+    "GFIELD 代数一"
   ],
   "미국 고등학교 공통 기준의 대수·함수 영역을 참고해 만든 지필드 학습 순서예요. 학교별 단원 순서와 깊이는 교사가 조정해요.": [
     "This is a GFIELD learning sequence created with reference to the algebra and function sections of the common American high school standards. The order and depth of units for each school are adjusted by the teacher.",
