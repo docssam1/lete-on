@@ -50,6 +50,30 @@ async function assertURL(page,expected) {
   assert.equal(new URL(page.url()).pathname,desk);
 }
 
+test('the study desk opens and grades the same item-specific practice as the exam reader', async t => {
+  const scenarios = [
+    ['amc10', '2019', 'B', '1', 'en', 'amc10-2019-b-item-practice.js'],
+    ['amc12', '2022', 'B', '8', 'zh-Hans', 'amc12-2022-b-item-practice.js'],
+    ['aime', '2024', 'II', '13', 'ko', 'aime-2024-ii-item-practice.js']
+  ];
+  for (const [program, year, form, number, locale, file] of scenarios) {
+    const expected = require('../competition/' + file).forPaper(program, +year, form)[number];
+    const query = {program, year, form, number, locale, board:'review', explain:'1', practice:'1'};
+    const page = await pageFor(t, query);
+    const dlg = board(page);
+    await dlg.locator('.sb-twin-prompt').waitFor();
+    const result = await page.evaluate(({program, year, form, number}) => {
+      return window.GFIELDStudyPaperIndex.practice({program, year, form}, number);
+    }, query);
+    assert.equal(result.direct, true);
+    assert.deepEqual(result.version[locale], expected.version[locale]);
+    const practice = dlg.locator('[data-for="practice"]');
+    await practice.locator('input').fill(expected.answer);
+    await practice.locator('button[type="submit"]').click();
+    await practice.locator('[data-status="right"]').waitFor();
+  }
+});
+
 test('2023 AMC 8 question 7 to corrections, rectangle intersection practice and back; memo and mastery are paper-specific',async t=>{
   const page=await pageFor(t,{program:'amc8',year:'2023',locale:'ko',view:'guide'});
   const dlg=board(page), list=page.locator('#desk-board-box');

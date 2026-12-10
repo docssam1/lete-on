@@ -101,8 +101,10 @@
     const n = Number(number);
     const paired = root.GFIELDAMC8ReviewPractice?.forPaper(p.program, p.year, p.form)?.[n];
     const year2023 = p.program === 'amc8' && p.year === 2023;
-    const direct = paired || (p.program==='aime' && p.year===2026 && p.form==='II' && n===1 ? aimePair : null);
-    const row = direct || root.GFIELDPaperReviewStudy?.paperFor(p)?.bank[n];
+    const study = root.GFIELDPaperReviewStudy?.paperFor(p);
+    const direct = paired || study?.itemSpecific?.[n]
+      || (p.program === 'aime' && p.year === 2026 && p.form === 'II' && n === 1 ? aimePair : null);
+    const row = direct || study?.bank[n];
     if (!row || row.answer == null || !locales.every(lang => ['prompt','hint','working'].every(k => text(row.version?.[lang]?.[k])))) return null;
     return {direct:Boolean(direct), answer:row.answer, version:row.version, draw:row.draw || (year2023 && n===7 ? root.GFIELDStudy2023Geometry : undefined)};
   }
