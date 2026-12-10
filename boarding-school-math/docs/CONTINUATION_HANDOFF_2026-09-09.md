@@ -2045,3 +2045,20 @@ Codex가 Chromium에서 2023 AMC 8 7번을 열어 첫 그림부터 3단계까지
 현재 외장 작업본을 기준으로 2019–2026 최근 8개년의 문항별 연습 연결 상태를 전수 대조했다. AMC 10은 150/400, AMC 12는 150/400, AIME는 105/240으로 총 405/1040문항이 연결되어 있다. AMC 10·12의 2019–2023 A/B 각 25문항(500문항)과 AIME 2019–2022 I/II 및 2023 AIME II(135문항)가 남아 총 635문항이다. `forPaper` 은행 기준으로 존재하는 묶음은 모두 회차당 기대 문항 수를 갖는다.
 
 2023 AIME II는 LIVE by Po-Shen Loh의 공식 문제·풀이 페이지와 내부 답·개념 태그 표를 대조해 공식 답 15개, 출처 링크, 문항별 풀이 방법을 정리했다. 생성 프롬프트는 외장 GFIELD `.tmp/amc-item-practice`에 두었다. Hermes의 `gfield-monthly-api` 요청은 Anthropic 계정 크레딧 부족으로 거부되었으며 Claude Code CLI도 로그아웃 상태다. 설정된 GPT 대체 호출은 중단했고 결과물을 사용하지 않았다. Claude 작성·검수가 가능해지면 이 회차부터 재개한다.
+
+
+### 2026-12-10 · Hermes Luna로 2020 AIME I 문항별 유사문제 추가
+
+- Hermes CLI의 `openai-api` 공급자와 `gpt-6-luna` 모델로 2020 AIME I의 15문항에 대응하는 지필드 창작 연습문제를 작성했다. 기출 지문을 복사·번역하지 않고 문항별 개념 태그를 기준으로 새 문제를 만들었으며, 한국어·영어·싱가포르 간체 중국어의 지문·힌트·풀이를 연결했다. 완성 데이터와 작성 프롬프트는 외장 GFIELD `.scratch/boarding-school-similar-practice/`에 보관한다.
+- `competition/aime-2020-i-item-practice.js`를 학습 도우미의 문항별 직접 연습으로 등록했고, `competition-paper-review.html`에서 스크립트를 불러온다. 3번 중국어 풀이를 보강하고, 한국어에서 `monic`을 교육과정 표현으로 바꿨으며, 12번 위수 용어는 문제 안에서 정의했다.
+- 정답 15개를 독립 계산·완전탐색으로 확인했다. 세 언어 문항 수·태그 순서·답안 형식·풀이 분량·도우미의 회차/문항 직접 연결 검사를 통과했다. 새 회귀검사 3/3, 전체 AIME 유사문제 회귀검사 33/33, `git diff --check` 통과. 시각적 브라우저 검수는 이번 변경에서 하지 않았다.
+- `competition-paper-review.html`에서 불러오는 `forPaper` 은행을 다시 세어 현재 2019–2026 대상은 695/1,040문항이다: AMC 10 250/400(2022–2026), AMC 12 250/400(2022–2026), AIME 195/240(2020 I 및 2021–2026 I/II). 남은 345문항은 AMC 10 2019–2021 150, AMC 12 2019–2021 150, AIME 2019 I/II와 2020 II 45다. 다음 회차는 2020 AIME II다.
+- 외장 작업본 변경: `boarding-school-math/competition/aime-2020-i-item-practice.js`, `boarding-school-math/tests/aime-2020-i-item-practice.test.cjs`, `boarding-school-math/competition-paper-review.html`, 이 인수인계. 아직 커밋·푸시·배포하지 않았다.
+
+### 2026-12-10 · Hermes Luna로 2020 AIME II 문항별 유사문제 추가
+
+- Hermes CLI `openai-api` 공급자의 `gpt-6-luna`로 2020 AIME II 15문항에 대응하는 지필드 창작 유사문제를 작성했다. LIVE 개념 태그와 난도만 참고하고 기출 지문은 복사·번역하지 않았다. 세 언어(한국어·영어·싱가포르 간체 중국어)의 지문·힌트·풀이를 구성했다. 원고, 프롬프트, 배치 결과는 외장 GFIELD `.scratch/boarding-school-similar-practice/`에 있다.
+- `competition/aime-2020-ii-item-practice.js`와 문항별 학습 도우미 직접 연결을 추가하고 `competition-paper-review.html`에 스크립트를 등록했다. 7번 최적화 풀이는 미적분 대신 AM–GM으로 바꾸어 등호 조건을 설명했다. 11번 한국어 용어와 14번 파스칼 삼각형 행의 표현을 다듬었다.
+- 15개 답을 독립 계산·완전탐색으로 검증했다. 세 언어, 태그, 정답 형식, 풀이 분량, 실제 회차/문항 도우미 연결 검사를 통과했다. AIME 2020 I·II 신규 검사 각각 3/3, AIME 전체 회귀 36/36, `node --check`, `git diff --check` 통과.
+- 실제 페이지의 로드 스크립트에서 연도/폼별 `forPaper`를 세어 누적 커버리지를 다시 확인했다. 현재 2019–2026 목표 710/1,040문항: AMC 10 250/400(2022–2026), AMC 12 250/400(2022–2026), AIME 210/240(2020–2026). 남은 330문항은 AMC 10 2019–2021 150, AMC 12 2019–2021 150, AIME 2019 I/II 30이다. 다음은 2019 AIME I이다.
+- 2020 AIME I·II 코드·검사·화면 연결·이 인수인계를 포함해 메인 반영한다. 별도 시각 브라우저 검수는 이번 변경에서 하지 않았다.
