@@ -130,7 +130,7 @@
     if(!list.length)return;
     const aside=el('section','desk-board-feature');aside.append(el('h3','',title('board')));
     list.forEach(([id,n])=>{
-      const b=btn('desk-lesson','',()=>window.dispatchEvent(new CustomEvent('study-board-open',{detail:{id,lang,explain:year===2023&&program==='amc8'}})));b.dataset.boardId=id;
+      const b=btn('desk-lesson','',()=>window.dispatchEvent(new CustomEvent('study-board-open',{detail:{id,lang,explain:id==='aime1'||year===2023&&program==='amc8'}})));b.dataset.boardId=id;
       if(id==='aime1')b.append(graphic());const group=el('span','desk-lesson-copy'),t=el('span');t.append(el('small','',number(n)),el('strong','',title(id)));group.append(t);
       const arrow=el('span','desk-chevron');arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.5 5.5 5.5-5.5 5.5"/></svg>';group.append(arrow);b.append(group);aside.append(b);
     });$('desk-content').append(aside);

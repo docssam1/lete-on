@@ -159,7 +159,11 @@
     if(!selected)return;
     const n=Number(sel.number||1);if(!Number.isInteger(n)||n<1||n>selected.count)return;
     if(!dlg.open)opener=document.activeElement;
-    current=selected;no=n;id=sceneIds.find(k=>scenes[k].program===current.program&&scenes[k].year===current.year&&scenes[k].form===current.form&&scenes[k].number===n)||'';
+    current=selected;no=n;
+    id=sceneIds.find(key=>{
+      const scene=scenes[key];
+      return typeof scene.draw==='function'&&scene.program===current.program&&scene.year===current.year&&scene.form===current.form&&scene.number===n;
+    })||'';
     lang=langs.includes(data.lang)?data.lang:'ko';inNotebook=data.notebook===true;fromNotebook=!!data.fromNotebook;reset();if(data.explain&&!inNotebook){if(id){view=data.practice&&practice()?'twin':'walk';stage=1;}else{workedOpen=true;if(data.practice&&practice())view='twin';}}else if(data.practice&&practice())view='twin';if(!running(current))loadInfo();
     window.dispatchEvent(new CustomEvent('study-board-question',{detail:{program:current.program,year:current.year,form:current.form,number:no,lang}}));
     if(updateUrl)urlLink(null,replace);

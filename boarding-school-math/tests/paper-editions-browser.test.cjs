@@ -350,8 +350,9 @@ test('2026 AIME II question 2 shows the three routes before the count in both re
  }finally{await page.close();}
 });
 
-test('2026 AIME II questions 3–10 and 13 synchronize their own figures and localized steps in both reviews',async()=>{
+test('2026 AIME II questions 1 and 3–15 synchronize their own figures and localized steps in both reviews',async()=>{
  const cases=[
+  [1,['sequence-distances','sequence-divisors','sequence-tenth-terms','sequence-final-sum'],/178/,['与首项的距离','Distances from the first term','첫째항에서의 거리']],
   [3,['coordinate-candidates','candidate-elimination','coordinate-area','allowed-heights'],/503/,['C 的两个可能位置','Possible locations of C','가능한 C']],
   [4,['single-digits','base-and-place-value','two-digit-cases','three-digit-complement','digit-count-total'],/279/,['一位数','One digit','한 자리']],
   [5,['equal-draw-patterns','combination-ratios','first-five-totals','sum-of-totals'],/190/,['红珠 r','Red r','빨간 공 r']],
@@ -360,7 +361,11 @@ test('2026 AIME II questions 3–10 and 13 synchronize their own figures and loc
   [8,['incenter-contact','incenter-perimeter','incenter-divisibility','incenter-parameter','incenter-minimum'],/245/,['内切圆和切点','Incircle and point of contact','내접원과 접점']],
   [9,['divisor-exponents','tail-less-than-one','last-three-coefficients','last-three-digits'],/669/,['8 的因数','Divisors of 8','8의 약수']],
   [10,['tangent-bisector','tangent-secant-power','tangent-integer-bound','tangent-maximum'],/340/,['角平分线','Angle bisector','각의 이등분선']],
-  [13,['cousin-triple-block','cousin-chain-options','cousin-factors','cousin-minimum'],/107/,['三个连续整数','Three consecutive integers','연속한 세 수']]
+  [11,['roots-opposite-pairs','roots-representative-product','roots-vieta-candidates','roots-square-roots','roots-complex-plane'],/132/,['互为相反数的和','Opposite signed sums','부호가 반대인 두 합']],
+  [12,['sphere-opposite-edges','sphere-symmetric-coordinates','sphere-vertex-distances','sphere-face-distances','sphere-centre-distance'],/223/,['两条对棱','Opposite edges','마주 보는 두 모서리']],
+  [13,['cousin-triple-block','cousin-chain-options','cousin-factors','cousin-minimum'],/107/,['三个连续整数','Three consecutive integers','연속한 세 수']],
+  [14,['composition-subtraction','composition-parity-gaps','composition-fill-counts','composition-six-cases','composition-total'],/157/,['被减去的偶数项','Even term subtracted','빼는 짝수 항']],
+  [15,['fano-product-triples','fano-sparse-cases','fano-aligned-zeros','fano-two-lines','fano-intersection-path','fano-no-zero-case','fano-total'],/393/,['每个乘积中的三个位置','Positions in each product','곱에 들어가는 세 위치']]
  ];
  for(const [number,marks,answer,firstLabels] of cases){
   const page=await open('&locale=zh-Hans&form=II#aime-2026II-q'+number,15,'aime',true,2026);
@@ -404,6 +409,11 @@ test('2026 AIME II questions 3–10 and 13 synchronize their own figures and loc
    await study.locator('.sb-twin-prompt').waitFor();
    await study.locator('[data-sb=original]').click();
    await study.locator('[data-mark="'+marks.at(-1)+'"]').waitFor({state:'attached'});
+   if(number===1){
+    url.searchParams.set('board','aime1');
+    await page.goto(url.href);
+    await study.locator('[data-mark="sequence-distances"]').waitFor({state:'attached'});
+   }
   }finally{await page.close();}
  }
 });

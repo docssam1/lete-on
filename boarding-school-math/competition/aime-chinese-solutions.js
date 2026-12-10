@@ -1180,7 +1180,26 @@
     "2026|II|1": reviewedEntry(2026,"II",1,178,
       {"zh-Hans":"等差数列与最大公约数",ko:"등차수열과 최대공약수",en:"Arithmetic sequences and greatest common divisors"},
       {"zh-Hans":["公差整除条件", "正因数", "通项求和"],ko:["공차의 약수 조건", "양의 약수", "일반항의 합"],en:["divisibility of the common difference", "positive divisors", "summing an indexed term"]},
-      {"zh-Hans":["公差d必须整除24−4=20和34−4=30，所以d是10的正因数：1、2、5、10。每个都能使24和34成为数列中的项。","第10项为4+9d。把四个公差对应的项相加，得到4·4+9(1+2+5+10)=178。"],ko:["공차 d는 24−4=20과 34−4=30을 모두 나누므로 10의 양의 약수 1, 2, 5, 10입니다. 이 공차들은 모두 두 수를 수열의 항으로 만듭니다.","제10항은 4+9d입니다. 네 경우를 더하면 4·4+9(1+2+5+10)=178입니다."],en:["The common difference d divides both 24−4=20 and 34−4=30, so it is a positive divisor of 10: 1, 2, 5, or 10. Each works.","The tenth term is 4+9d. Summing over the four differences gives 4·4+9(1+2+5+10)=178."]}),
+      {
+        "ko": [
+          "첫째항 4에서 24까지는 20, 34까지는 30만큼 떨어져 있습니다. 두 거리 모두 양의 공차 d의 배수입니다.",
+          "20과 30의 최대공약수는 10입니다. 공차는 10의 양의 약수 1, 2, 5, 10입니다. 각 공차로 두 거리를 모두 정수 번 이동할 수 있습니다.",
+          "제10항은 첫째항 4에 공차를 9번 더한 값입니다. 공차가 1, 2, 5, 10일 때 제10항은 각각 13, 22, 49, 94입니다.",
+          "가능한 네 수열에서 제10항을 하나씩 더하면 13+22+49+94=178입니다."
+        ],
+        "en": [
+          "The first term is 4. The distances to 24 and 34 are 20 and 30. Each distance must be a multiple of the positive common difference d.",
+          "The greatest common divisor of 20 and 30 is 10. Its positive divisors are 1, 2, 5 and 10. Each gives a whole number of jumps to both terms.",
+          "To get the tenth term, add the common difference to 4 nine times. The four differences give tenth terms 13, 22, 49 and 94.",
+          "Add the tenth term of each possible sequence. The sum is 13+22+49+94=178."
+        ],
+        "zh-Hans": [
+          "首项是 4。到 24 的距离是 20，到 34 的距离是 30。这两个距离都是正公差 d 的倍数。",
+          "20 和 30 的最大公因数是 10。10 的正因数为 1、2、5、10。选其中任何一个作公差，都能从 4 走整步到达 24 和 34。",
+          "在首项 4 上加九次公差便得第 10 项。公差为 1、2、5、10 时，第 10 项分别是 13、22、49、94。",
+          "将所有可能数列的第 10 项相加，得 13+22+49+94=178。"
+        ]
+      }),
     "2026|II|2": reviewedEntry(2026,"II",2,243,
       {"zh-Hans":"格点路径与乘法原理",ko:"격자 경로와 곱셈 원리",en:"Lattice paths and the multiplication principle"},
       {"zh-Hans":["单调路径", "逐格选择", "路径唯一确定"],ko:["오른쪽으로 진행하는 경로", "칸별 선택", "경로의 유일한 결정"],en:["monotone paths", "independent strip choices", "unique path encoding"]},
@@ -1378,11 +1397,55 @@
     "2026|II|11": reviewedEntry(2026,"II",11,132,
       {"zh-Hans":"多项式根与韦达定理",ko:"다항식의 근과 비에타 정리",en:"Polynomial roots and Vieta’s formulas"},
       {"zh-Hans":["平方根符号选择", "对称多项式", "因式验证"],ko:["제곱근의 부호 선택", "대칭식", "인수분해 검산"],en:["sign choices of square roots", "symmetric polynomials", "factor verification"]},
-      {"zh-Hans":["固定三个根的平方根s₁,s₂,s₃，八个符号和成四对相反数。恰有七个不同值当且仅当一对为0；其条件是(s₁+s₂+s₃)(−s₁+s₂+s₃)(s₁−s₂+s₃)(s₁+s₂−s₃)=4e₂−e₁²=0。","韦达定理给e₁=n/6、e₂=n−11，解得n=12或132。n=132时多项式=(x−16)(x²−6x+25)，可取平方根4、2+i、2−i，其中4−(2+i)−(2−i)=0，其余六个非零和值互异，故最大n=132。"],ko:["세 근의 제곱근을 s₁,s₂,s₃로 고정하면 부호 선택에 따른 합은 네 쌍의 반대 부호 값입니다. 서로 다른 값이 정확히7개가 되려면 한 쌍이0이어야 하며, 이는 네 식의 곱 4e₂−e₁²=0과 같습니다.","비에타 정리에서 e₁=n/6, e₂=n−11이므로 n=12 또는132입니다. n=132이면 다항식은(x−16)(x²−6x+25)입니다. 근의 제곱근 4, 2+i, 2−i를 택하면 4−(2+i)−(2−i)=0이고 나머지 여섯 합은 서로 달라 7개가 됩니다. 최댓값은132입니다."],en:["Fix square roots s₁,s₂,s₃ of the three roots. Their eight signed sums form four opposite pairs. Exactly seven distinct sums occur precisely when one pair equals zero, equivalent to (s₁+s₂+s₃)(−s₁+s₂+s₃)(s₁−s₂+s₃)(s₁+s₂−s₃)=4e₂−e₁²=0.","Vieta gives e₁=n/6 and e₂=n−11, so n=12 or 132. At n=132 the cubic factors as (x−16)(x²−6x+25). Choose square roots 4, 2+i, 2−i; one signed sum is zero and the other six are distinct, giving seven values. The maximum is 132."]}),
+      {
+        "ko": [
+          "세 근의 제곱근을 s₁, s₂, s₃로 하나씩 정합니다. 부호를 모두 뒤집으면 합의 부호도 뒤집힙니다. 0 이외의 값은 두 개씩 짝을 이루므로 서로 다른 합이 일곱 개라면 0이 포함되어야 합니다.",
+          "부호가 서로 반대인 네 쌍에서 합을 하나씩 골라 곱합니다. rⱼ=sⱼ²라 두면 이 곱은 (2s₂s₃)²−(r₂+r₃−r₁)²입니다. 근의 합을 e₁, 두 근씩 곱한 값의 합을 e₂라 쓰면 4e₂−e₁²=0입니다.",
+          "비에타 정리에서 e₁=n/6, e₂=n−11입니다. 대입하면 n²−144n+1584=0, 즉 (n−12)(n−132)=0입니다. 두 후보 중 큰 값을 확인합니다.",
+          "n=132일 때 다항식은 (x−16)(x²−6x+25)입니다. 근은 16, 3+4i, 3−4i이고, 그 제곱근으로 4, 2+i, 2−i를 택할 수 있습니다.",
+          "부호를 바꿔 얻는 합은 0, ±8, ±(4+2i), ±(4−2i)입니다. 복소평면에 일곱 점이 서로 다르게 찍히므로 132가 조건을 만족하는 가장 큰 값입니다."
+        ],
+        "en": [
+          "Choose one square root s₁, s₂, s₃ of each cubic root. Flipping every sign negates the sum. Since nonzero values occur in opposite pairs, a set of seven distinct sums must contain zero.",
+          "Select one sum from each opposite pair and multiply. With rⱼ=sⱼ², the chosen product is (2s₂s₃)²−(r₂+r₃−r₁)². Writing e₁ for the root sum and e₂ for the sum of pairwise products, this is 4e₂−e₁²=0.",
+          "Vieta’s formulas give e₁=n/6 and e₂=n−11. Substitution gives n²−144n+1584=0, or (n−12)(n−132)=0. Check the larger candidate.",
+          "For n=132 the cubic factors as (x−16)(x²−6x+25). Its roots are 16, 3+4i and 3−4i. Choose their square roots 4, 2+i and 2−i.",
+          "The signed sums are 0, ±8, ±(4+2i) and ±(4−2i). These mark seven distinct points in the complex plane, so 132 is the greatest value that works."
+        ],
+        "zh-Hans": [
+          "分别选三次多项式三个根的一个平方根，记作 s₁、s₂、s₃。把三个符号同时反转，和也变号。非零和值成对出现，所以七个不同的和值中一定有零。",
+          "从互为相反数的四对和值中各取一个代表式相乘。令 rⱼ=sⱼ²，所选乘积为 (2s₂s₃)²−(r₂+r₃−r₁)²。设 e₁ 为三根之和，e₂ 为两根乘积之和，则 4e₂−e₁²=0。",
+          "由韦达定理，e₁=n/6，e₂=n−11。代入得 n²−144n+1584=0，即 (n−12)(n−132)=0。检验较大的候选值。",
+          "n=132 时，多项式分解为 (x−16)(x²−6x+25)。三个根为 16、3+4i、3−4i，分别可取平方根 4、2+i、2−i。",
+          "改变符号后，和值为 0、±8、±(4+2i)、±(4−2i)。它们对应复平面上七个不同的点，所以满足条件的最大值是 132。"
+        ]
+      }),
     "2026|II|12": reviewedEntry(2026,"II",12,223,
       {"zh-Hans":"四面体与球心",ko:"사면체와 구의 중심",en:"Tetrahedra and sphere centers"},
       {"zh-Hans":["对称坐标", "外接球心", "内切球心到平面的距离"],ko:["대칭 좌표", "외접구의 중심", "면까지 거리"],en:["symmetric coordinates", "circumsphere center", "distances to face planes"]},
-      {"zh-Hans":["将相对边10和18置于互相垂直的水平轴，四条其余边长5√10，可设顶点为(−5,0,12),(5,0,12),(0,−9,0),(0,9,0)。两种镜面对称使两球心都在z轴上。等距于顶点得外接球心S=(0,0,11/3)。","令内切球心R=(0,0,t)。相邻两面的平面方程可取4y−3z+36=0及12x+5z=0；点到两面的距离相等给(36−3t)/5=5t/13，故t=117/16。RS=117/16−11/3=175/48，分子分母之和223。"],ko:["길이10,18인 서로 마주 보는 변을 서로 수직인 수평축에 놓으면 나머지 네 변은5√10입니다. 꼭짓점을 (−5,0,12),(5,0,12),(0,−9,0),(0,9,0)으로 둘 수 있고, 두 대칭 때문에 두 구의 중심은 z축 위에 있습니다. 꼭짓점까지의 거리로 외접구 중심은 S=(0,0,11/3)입니다.","내접구 중심을 R=(0,0,t)라 둡니다. 인접한 두 면의 평면은 4y−3z+36=0, 12x+5z=0이므로 거리가 같다는 식은(36−3t)/5=5t/13입니다. t=117/16, 따라서 RS=117/16−11/3=175/48이고 m+n=223입니다."],en:["Place the opposite edges of lengths 10 and 18 on perpendicular horizontal axes; the other four edges are 5√10. Coordinates can be (−5,0,12),(5,0,12),(0,−9,0),(0,9,0). Symmetry puts both sphere centers on the z-axis. Equal distances to vertices give the circumcenter S=(0,0,11/3).","Let the insphere center be R=(0,0,t). Two adjacent face planes are 4y−3z+36=0 and 12x+5z=0. Equating distances gives (36−3t)/5=5t/13, so t=117/16. Then RS=117/16−11/3=175/48 and m+n=223."]}),
+      {
+        "ko": [
+          "길이 10과 18은 각각 두 면에 나오므로 각 길이의 모서리가 하나씩 있습니다. 두 모서리가 한 꼭짓점에서 만나면 같은 면에 들어가지만, 그런 면은 없습니다. 따라서 서로 마주 보는 모서리입니다.",
+          "길이 10인 AB를 높이 12의 x축 방향, 길이 18인 CD를 높이 0의 y축 방향에 놓습니다. 나머지 네 모서리의 길이 제곱은 5²+9²+12²=250입니다. 두 대칭면의 교선인 z축에 두 구의 중심이 놓입니다.",
+          "외접구의 중심 S=(0,0,s)는 A와 C에서 같은 거리에 있습니다. SA²=SC²에서 25+(12−s)²=81+s²이므로 s=11/3입니다.",
+          "내접구의 중심 R=(0,0,t)에서 면 ABC와 ACD로 수선을 내립니다. 두 면의 방정식을 쓰면 거리 조건은 (36−3t)/5=5t/13이므로 t=117/16입니다. 대칭인 나머지 두 면까지의 거리도 같습니다.",
+          "두 중심은 같은 축 위에 있으므로 RS=117/16−11/3=175/48입니다. 이 분수는 기약분수이므로 분자와 분모를 더하면 223입니다."
+        ],
+        "en": [
+          "Lengths 10 and 18 each occur in two faces, so there is one edge of each length. If the edges shared a vertex, a face would contain both lengths. No face does, so they are opposite edges.",
+          "Put AB parallel to the x-axis at height 12 and CD parallel to the y-axis at height 0. Each of the four other edges has squared length 5²+9²+12²=250. Both sphere centres lie on the z-axis by the two reflection symmetries.",
+          "The circumsphere centre S=(0,0,s) is equally far from A and C. Setting SA²=SC² gives 25+(12−s)²=81+s², so s=11/3.",
+          "Drop perpendiculars from the insphere centre R=(0,0,t) to faces ABC and ACD. Their plane equations give equal distances (36−3t)/5=5t/13, so t=117/16. Reflection gives the same distance to each remaining face.",
+          "The centres lie on the same axis. Their distance is RS=117/16−11/3=175/48 in lowest terms, so the numerator plus the denominator is 223."
+        ],
+        "zh-Hans": [
+          "长度 10 和 18 各出现在两个面上，因此各有一条棱。若这两条棱共用一个顶点，必有一个面同时包含这两个长度。题中没有这样的面，所以它们是对棱。",
+          "把 AB 沿 x 轴方向放在高度 12 处，把 CD 沿 y 轴方向放在高度 0 处。其余四条棱的长度平方都为 5²+9²+12²=250。两个球心都在两个对称面的交线，即 z 轴上。",
+          "外接球球心 S=(0,0,s) 到 A、C 等距。由 SA²=SC² 得 25+(12−s)²=81+s²，所以 s=11/3。",
+          "从内切球球心 R=(0,0,t) 向面 ABC、ACD 作垂线。由平面方程得等距条件 (36−3t)/5=5t/13，所以 t=117/16。由对称性，到其余两个面的距离也相等。",
+          "两个球心在同一条轴上，所以 RS=117/16−11/3=175/48。分数已经最简，分子与分母相加得 223。"
+        ]
+      }),
     "2026|II|13": reviewedEntry(2026,"II",13,107,
       {"zh-Hans":"集合映射与乘法原理",ko:"집합의 일대일 대응과 곱셈 원리",en:"Set injections and the multiplication principle"},
       {"zh-Hans":["连续数段与链", "映射碰撞", "质因数分解优化"],ko:["연속 블록과 사슬", "함수값 충돌", "소인수분해 최적화"],en:["blocks and chains", "collisions of images", "prime-factor optimization"]},
@@ -1409,11 +1472,61 @@
     "2026|II|14": reviewedEntry(2026,"II",14,157,
       {"zh-Hans":"自定义运算与有序分拆",ko:"정의된 연산과 순서 있는 분할",en:"Defined operations and ordered compositions"},
       {"zh-Hans":["前缀奇偶性", "被减项总和", "分段计数"],ko:["앞부분 합의 홀짝", "빼는 항의 합", "구간별 세기"],en:["prefix parity", "sum of subtracted terms", "segment counting"]},
-      {"zh-Hans":["运算结果的奇偶性与普通前缀和相同。因此某项被减，当且仅当该项为偶数且它前面的和为奇数。最终值为总和12减去两倍被减项之和，故这些偶数项总和必须为6。","奇数项使前缀奇偶性翻转，所以奇数项数为2m (m=1,2,3)。按奇数项和A及其间各段偶数项的组成计数：A为2m至6，剩余偶数和按分段组成数分配。三类合计20+16+12+36+48+25=157。"],ko:["매 단계의 연산 결과는 일반적인 누적합과 홀짝이 같습니다. 따라서 해당 항이 짝수이고 앞부분 합이 홀수일 때만 빼집니다. 최종값은 전체합12에서 빼는 항들의 합의 두 배를 뺀 값이므로 빼는 짝수 항의 합은6이어야 합니다.","홀수 항이 누적합의 홀짝을 바꾸므로 홀수 항 수는2m (m=1,2,3)입니다. 홀수 항 합 A와 그 사이 구간의 짝수 항 분할 수를 세어 세 경우를 더하면20+16+12+36+48+25=157입니다."],en:["The running value has the same parity as the ordinary prefix sum. A term is subtracted exactly when it is even and its preceding sum is odd. The final value is 12 minus twice the sum of the subtracted terms, so those even terms must total 6.","Odd terms flip prefix parity, so there are 2m odd terms for m=1,2,3. Count compositions by their odd-term sum A and distribute the remaining even terms among the intervening segments. The three cases contribute 20+16+12, 36+48, and 25, totaling 157."]}),
+      {
+        "ko": [
+          "같은 항을 더할 때와 뺄 때 누적값의 홀짝은 같습니다. 따라서 앞부분 합이 홀수이고 다음 항이 짝수일 때만 뺍니다. 최종값은 12에서 뺀 항의 합을 두 번 빼므로 그 합이 6이어야 합니다.",
+          "홀수 항 2m개에서 앞부분 합의 홀짝이 번갈아 바뀝니다. 홀수인 구간 m개에는 빼는 짝수 항이, 짝수인 구간 m+1개에는 더하는 짝수 항이 들어갑니다. 홀수 항의 합이 A이면 두 종류의 구간에 들어갈 짝수 항의 합은 각각 6, 6−A입니다.",
+          "짝수 항을 절반으로 줄여 세면 순서 있는 r개 구간에 합 t를 놓는 방법을 fᵣ(t)라 할 수 있습니다. 합 3을 놓을 때 한 구간에 모두 놓거나, 2와 1로 나누거나, 세 구간에 1씩 놓습니다. 따라서 f₁(3)=4, f₂(3)=12, f₃(3)=25입니다.",
+          "홀수 항 2m개의 합 A를 만드는 방법은 각 항에서 1을 빼고 2로 나눈 뒤 배분하여 셉니다. 그 경우의 수에 fₘ(3)과 fₘ₊₁((6−A)/2)를 곱합니다. 예를 들어 (m,A)=(1,2)에서는 홀수 항이 모두 1이고 f₂(2)=5이므로 1×4×5입니다.",
+          "가능한 여섯 (m,A)의 경우의 수를 더하면 20+16+12+36+48+25=157입니다."
+        ],
+        "en": [
+          "Adding and subtracting the same term give the same parity. So an even term is subtracted exactly when the ordinary prefix sum is odd. The result is 12 minus twice the sum of the subtracted terms, so they must total 6.",
+          "The 2m odd terms switch parity, leaving m gaps with odd prefix sums and m+1 with even sums. The even terms in the first group are subtracted and total 6. If the odd terms total A, the second group totals 6−A.",
+          "Halve the even terms. Let fᵣ(t) count ways to put ordered lists with total t into r gaps. To place a total of 3, put it all in one gap, split it as 2 and 1, or put 1 in each of three gaps. This gives f₁(3)=4, f₂(3)=12 and f₃(3)=25.",
+          "For each (m,A), count the choices of odd terms by subtracting 1 from each term, halving and distributing the remainder. Multiply by fₘ(3) and fₘ₊₁((6−A)/2). For (1,2) the odd terms are both 1 and f₂(2)=5, giving 1×4×5.",
+          "Add the counts for the six possible pairs (m,A). The result is 20+16+12+36+48+25=157."
+        ],
+        "zh-Hans": [
+          "加上或减去同一项，所得值的奇偶性相同。因此，只有当前缀和为奇数且下一项为偶数时，才减去该偶数项。最终值等于 12 减去被减各项总和的两倍，所以被减各项的和必须为 6。",
+          "每遇到一个奇数项，前缀和的奇偶性就改变。2m 个奇数项之间及两端形成 m 个前缀和为奇数的区段，以及 m+1 个前缀和为偶数的区段。若奇数项的和为 A，两类区段中的偶数项分别合计 6 和 6−A。",
+          "把偶数项除以 2。设 fᵣ(t) 为把总和为 t 的有序数列放进 r 个区段的排法数。总和 3 可放进同一区段、分成 2 和 1，或让三个区段各取 1。因此 f₁(3)=4，f₂(3)=12，f₃(3)=25。",
+          "固定 (m,A)，从每个奇数项减 1 再除以 2，将余量分配给各项即可数出奇数项的排法。再乘 fₘ(3) 和 fₘ₊₁((6−A)/2)。例如 (1,2) 时两个奇数项都是 1，f₂(2)=5，乘积为 1×4×5。",
+          "把六种 (m,A) 的排法数相加，得 20+16+12+36+48+25=157。"
+        ]
+      }),
     "2026|II|15": reviewedEntry(2026,"II",15,393,
       {"zh-Hans":"模运算与有限几何",ko:"나머지와 유한 기하",en:"Modular arithmetic and finite geometry"},
       {"zh-Hans":["模3下的±1表示", "Fano平面", "按0的位置分类"],ko:["mod 3의 ±1 표현", "파노 평면", "0인 위치별 분류"],en:["±1 representation modulo 3", "Fano plane", "casework by zero positions"]},
-      {"zh-Hans":["模3下，1、2、3分别对应1、−1、0。七个三元组{i,i+1,i+3}使每对位置恰同属一组。令Z为取3的位置；仅避开Z的三元组在乘积和中贡献±1。","固定Z并按|Z|分类，同时要求七项之和及七个乘积之和都为0模3。各类有效个数依次为1、0、42、56、42、168、84、0（|Z|从7降至0），合计393。"],ko:["mod 3에서 1, 2, 3은 각각1, −1, 0입니다. 일곱 삼중항 {i,i+1,i+3}에서는 모든 위치 쌍이 정확히 하나의 삼중항에 함께 들어갑니다. 값이3인 위치 집합을 Z라 두면 Z를 피하는 삼중항만 곱의 합에 ±1을 기여합니다.","Z를 고정하고 |Z|별로 나누어 일곱 항의 합과 일곱 곱의 합이 모두3의 배수가 되는 경우만 셉니다. |Z|가7에서0으로 줄 때 유효한 수는1,0,42,56,42,168,84,0이고 합계는393입니다."],en:["Modulo 3, the entries 1, 2, and 3 act as 1, −1, and 0. The seven triples {i,i+1,i+3} contain every pair of positions exactly once. Let Z be the positions containing 3; only triples avoiding Z contribute ±1 to the product sum.","Fix Z and classify by its size, imposing both divisibility conditions on the sum and the seven triple products. For |Z| from 7 down to 0, the valid counts are 1,0,42,56,42,168,84,0. Their total is 393."]}),
+      {
+        "ko": [
+          "3으로 나눈 나머지를 계산할 때 1, 2, 3을 각각 +1, −1, 0으로 씁니다. 그림의 일곱 줄은 각 곱에 들어가는 세 위치를 나타냅니다. 서로 다른 두 위치는 정확히 한 줄에 함께 놓입니다.",
+          "0의 개수를 k라 둡니다. k=7이면 1가지, k=6이면 항의 합이 0이 될 수 없어 0가지입니다. k=5이면 남은 두 부호가 반대라 21×2=42가지입니다. k=4이면 세 부호가 모두 같아야 하고 세 위치가 한 줄이면 곱이 남으므로 (35−7)×2=56가지입니다.",
+          "k=3에서는 0이 아닌 네 자리의 부호가 둘씩 갈립니다. 0인 세 자리가 한 줄이면 모든 줄이 그 줄과 만나 곱의 합은 0입니다. 세 자리가 한 줄에 없으면 그 자리를 피하는 줄이 하나라 조건을 만족하지 못합니다. 따라서 7×6=42가지입니다.",
+          "k=2에서는 네 부호가 같고 하나만 다릅니다. 0인 두 자리를 피하는 두 줄은 한 점에서 만납니다. 두 곱이 서로 반대가 되려면 다른 부호가 교점을 제외한 네 자리 중 하나에 있어야 하므로 21×4×2=168가지입니다.",
+          "0이 하나일 때 부호가 모두 같으면 네 곱이 같아 조건을 만족하지 못합니다. 부호가 셋씩 갈리면 네 줄을 꼭짓점, 음수인 교점을 변으로 둡니다. 세 변이 경로를 이룰 때만 차수가 홀수인 꼭짓점이 두 개입니다. 경로는 (4!)/2=12개이므로 7×12=84가지입니다.",
+          "0이 없으면 음수는 두 개 또는 다섯 개입니다. 음수 둘이 함께 든 줄은 양수이므로 나머지 3+3−2=4줄에서 곱이 음수입니다. 부호를 모두 바꾸면 음수인 곱은 세 개입니다. 두 경우 모두 곱의 합은 3의 배수가 아닙니다.",
+          "0의 개수별 경우의 수를 모두 더하면 1+42+56+42+168+84=393입니다."
+        ],
+        "en": [
+          "Work modulo 3 with the values 1, 2 and 3 written as +1, −1 and 0. Each of the seven lines marks the three positions in one product. Every pair of positions shares exactly one line.",
+          "Let k count the zeros. Seven zeros give one arrangement. One nonzero term fails. For k=5 the two signs must oppose, giving 42. For k=4 the three signs must agree and their positions cannot form a line, giving 56.",
+          "With three zeros, the other signs split 2–2. Zeros on one line meet all seven lines, so every product vanishes. For noncollinear zeros, exactly one line avoids them and its product survives. Thus 7×6=42.",
+          "For k=2 there is one minority sign among the five nonzero entries. Two lines avoid the zeros and meet at one point. Their products cancel exactly when the minority sign is off the intersection. This gives 21×4×2=168.",
+          "With one zero, equal signs fail. For a 3–3 split, use the four surviving lines as vertices and minus positions as edges. Exactly two products are negative only when the three edges form a path. There are (4!)/2=12 paths per zero, giving 84.",
+          "With no zeros, two or five entries must be negative. Two negatives share a positive triple, leaving 3+3−2=4 negative products. Reversing all signs gives three. Neither count r makes 7−2r divisible by 3.",
+          "Add the counts for the eight possible numbers of zeros. The total is 1+42+56+42+168+84=393."
+        ],
+        "zh-Hans": [
+          "计算除以 3 的余数时，将 1、2、3 分别写成 +1、−1、0。图中七条线分别表示一个乘积中的三个位置。任意两个位置恰好同在一条线上。",
+          "设零有 k 个。k=7 时有 1 种，k=6 时各项之和不能被 3 整除。k=5 时两个非零符号必须相反，有 21×2=42 种。k=4 时三个非零符号须相同，且三个位置不能共线，有 (35−7)×2=56 种。",
+          "k=3 时，四个非零符号正负各两个。若三个零共线，每条线都与它相交，所有乘积均为零。否则恰有一条线避开这三个零，使乘积之和不能被 3 整除。因此有 7×6=42 种。",
+          "k=2 时，五个非零符号中恰有一个与其他四个相反。有两条线避开零，它们交于一点。特殊符号在交点之外时，两线乘积抵消，故有 21×4×2=168 种。",
+          "只有一个零时，六个符号全同不符合条件。正负各三个时，把四条线当作顶点，负号所在的交点当作边。只有三条边组成路径，才有两个奇度顶点。路径有 (4!)/2=12 条，故有 7×12=84 种。",
+          "k=0 时，为使各项之和被 3 整除，负号只能有两个或五个。两个负号各在三条线上，共同的一条线为正，故有四个负乘积。把所有符号反转后，便有三个负乘积。把 r 取作 4 或 3，乘积之和 7−2r 均不能被 3 整除。",
+          "将零的个数从 0 到 7 的排法数相加，得 1+42+56+42+168+84=393。"
+        ]
+      }),
     "2019|II|1": reviewedEntry(2019,"II",1,59,
       {"zh-Hans":"全等三角形与坐标几何",ko:"합동삼각형과 좌표기하",en:"Congruent triangles and coordinate geometry"},
       {"zh-Hans":["垂直平分线对称", "直线交点", "三角形面积"],ko:["수직이등분선 대칭", "직선의 교점", "삼각형의 넓이"],en:["reflection across a perpendicular bisector", "line intersection", "triangle area"]},

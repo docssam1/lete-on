@@ -467,6 +467,257 @@
       formula(250,214,['1 + 1 + 1 + 4 + 100 = 107'],t,25));
   }
 
+  const sequenceLabels=[
+    ['첫째항에서의 거리','가능한 공차 d','제10항','제10항의 합'],
+    ['Distances from the first term','Possible common differences d','Tenth term','Sum of the tenth terms'],
+    ['与首项的距离','可能的公差 d','第 10 项','各数列第 10 项的和']
+  ];
+  function arithmeticSequence(step,t,locale){
+    const [distance,differences,tenth,sum]=sequenceLabels[locale];
+    if(step===1){
+      const location=n=>60+12*(n-4);
+      const ticks=[4,14,24,34].map(n=>segment([location(n),123],[location(n),138])+text(location(n),163,n,{size:20})).join('');
+      return mark('sequence-distances',note(250,28,distance)+segment([40,130],[450,130])+ticks+
+        stroke([60,67],[420,67],C.blue,part(t,0,.58))+text(240,58,'30',{size:19,color:C.blue})+
+        stroke([60,103],[300,103],C.teal,part(t,.28,.85))+text(180,95,'20',{size:19,color:C.teal})+
+        formula(250,219,['d | 20     d | 30'],part(t,.69,1),23));
+    }
+    if(step===2){
+      return mark('sequence-divisors',note(250,42,differences)+
+        formula(250,92,['gcd(20, 30) = 10'],part(t,0,.6),24)+
+        [1,2,5,10].map((d,i)=>cell(70+90*i,128,90,42,String(d),true)).join('')+
+        formula(250,218,['20 = 2 × 10     30 = 3 × 10'],part(t,.56,1),21));
+    }
+    const rows=note(250,38,tenth)+[['d','1','2','5','10'],['a₁₀','13','22','49','94']].map((row,i)=>
+      row.map((value,j)=>cell(65+74*j,60+42*i,74,42,value,i===1&&j>0)).join('')).join('');
+    return step===3?mark('sequence-tenth-terms',rows+formula(250,213,['a₁₀ = 4 + 9d'],t,26)):
+      mark('sequence-final-sum',rows+note(250,181,sum)+formula(250,222,['13 + 22 + 49 + 94 = 178'],t,25));
+  }
+
+  const rootLabels=[
+    ['부호가 반대인 두 합','대표합 네 개의 곱','비에타 정리','근의 제곱근','서로 다른 일곱 합','실수축','허수축'],
+    ['Opposite signed sums','Product of four representative sums','Vieta’s formulas','Square roots of the roots','Seven distinct sums','Real','Imaginary'],
+    ['互为相反数的和','四个代表式相乘','韦达定理','各根的平方根','七个不同的和','实轴','虚轴']
+  ];
+  function signedRoots(step,t,locale){
+    const [opposites,product,vieta,roots,values,real,imaginary]=rootLabels[locale];
+    if(step===1){
+      const pairs=[['+ + +','− − −'],['− + +','+ − −'],['+ − +','− + −'],['+ + −','− − +']];
+      const grid=pairs.map(([left,right],i)=>cell(150,53+i*36,100,36,left)+cell(250,53+i*36,100,36,right)).join('');
+      return mark('roots-opposite-pairs',note(250,32,opposites)+grid+formula(250,224,['7 ⇒ 0'],t,26));
+    }
+    if(step===2){
+      return mark('roots-representative-product',note(250,35,product)+
+        formula(250,78,['(s₁+s₂+s₃)(−s₁+s₂+s₃)'],part(t,0,.34),22)+
+        formula(250,123,['× (s₁−s₂+s₃)(s₁+s₂−s₃)'],part(t,.27,.65),22)+
+        formula(250,205,['= 4e₂ − e₁² = 0'],part(t,.64,1),25));
+    }
+    if(step===3){
+      return mark('roots-vieta-candidates',note(250,33,vieta)+
+        formula(250,75,['e₁ = ',['n','6'],'     e₂ = n−11'],part(t,0,.42),23)+
+        formula(250,146,['n² − 144n + 1584 = 0'],part(t,.32,.71),23)+
+        formula(250,216,['(n−12)(n−132) = 0'],part(t,.64,1),25));
+    }
+    if(step===4){
+      const entries=[['16','4'],['3 + 4i','2 + i'],['3 − 4i','2 − i']];
+      return mark('roots-square-roots',note(250,30,roots)+
+        formula(250,66,['(x−16)(x²−6x+25)'],part(t,0,.42),22)+
+        entries.map(([root,square],i)=>cell(67+i*122,93,122,41,root)+cell(67+i*122,134,122,41,square,true)).join('')+
+        formula(250,221,['4 − (2+i) − (2−i) = 0'],part(t,.5,1),23));
+    }
+    const origin=[250,130], location=(x,y)=>[origin[0]+20*x,origin[1]-25*y];
+    const points=[[-8,0,'−8',0,20],[8,0,'8',0,20],[0,0,'0',10,20],
+      [-4,2,'−4+2i',0,-9],[4,2,'4+2i',0,-9],[-4,-2,'−4−2i',0,19],[4,-2,'4−2i',0,19]];
+    return mark('roots-complex-plane',note(250,30,values)+segment([64,130],[437,130])+segment([250,47],[250,219])+
+      text(449,120,real,{size:14})+text(281,55,imaginary,{size:14})+
+      points.map(([x,y,label,dx,dy],i)=>{
+        const [px,py]=location(x,y);
+        return part(t,i*.09,i*.09+.27)>.25?dot(px,py,4,{fill:C.teal})+text(px+dx,py+dy,label,{size:16}):'';
+      }).join('')+formula(250,240,['n = 132'],part(t,.7,1),23));
+  }
+
+  const sphereLabels=[
+    ['마주 보는 두 모서리','꼭짓점의 좌표','꼭짓점까지 같은 거리','두 면까지 같은 거리','두 구의 중심 거리'],
+    ['Opposite edges','Vertex coordinates','Equal distances to vertices','Equal distances to two faces','Distance between the centres'],
+    ['两条对棱','顶点坐标','到顶点的距离相等','到两面的距离相等','两球心之间的距离']
+  ];
+  const solidPoint=(x,y,z)=>[142+7*x+5*y,207+2*x-2.7*y-10*z];
+  const solidVertices=[[-5,0,12],[5,0,12],[0,-9,0],[0,9,0]].map(point=>solidPoint(...point));
+  const [solidA,solidB,solidC,solidD]=solidVertices;
+  const circumcentre=solidPoint(0,0,11/3), insphere=solidPoint(0,0,117/16);
+  const faceU=solidPoint(0,-9/4,9), faceV=solidPoint(-135/52,0,81/13);
+  const faceFill=(points,fill)=>'<polygon points="'+points.map(point=>point.join(',')).join(' ')+'" fill="'+fill+'"/>';
+  function tetrahedron(){
+    return [[solidA,solidB],[solidA,solidC],[solidA,solidD],[solidB,solidC],[solidB,solidD],[solidC,solidD]].map(([a,b])=>segment(a,b)).join('')+
+      solidVertices.map(([x,y],i)=>dot(x,y,2.5)+text(x+(i%2?11:-11),y+(i<2?-9:13),'ABCD'[i],{size:16})).join('');
+  }
+  function spheres(step,t,locale){
+    const [opposite,coordinates,vertices,faces,distance]=sphereLabels[locale];
+    const axis=line(...solidPoint(0,0,-1),...solidPoint(0,0,15),{color:C.blue,width:1.6,dash:'5 4'});
+    if(step===1){
+      return mark('sphere-opposite-edges',tetrahedron()+stroke(solidA,solidB,C.teal,part(t,0,.55))+
+        stroke(solidC,solidD,C.blue,part(t,.35,.9))+note(351,58,opposite)+formula(351,113,['AB = 10'],part(t,0,.57),24)+
+        formula(351,163,['CD = 18'],part(t,.44,1),24));
+    }
+    if(step===2){
+      const points=['A (−5,0,12)','B (5,0,12)','C (0,−9,0)','D (0,9,0)'];
+      return mark('sphere-symmetric-coordinates',axis+tetrahedron()+note(351,42,coordinates)+
+        points.map((label,i)=>text(351,75+29*i,label,{size:18})).join('')+
+        formula(351,214,['AC² = 25 + 81 + 144'],t,19));
+    }
+    const markedCentre=(point,label,color,side)=>dot(...point,3.4,{fill:color})+
+      text(point[0]+side,point[1]+5,label,{size:16,color});
+    if(step===3){
+      return mark('sphere-vertex-distances',axis+tetrahedron()+markedCentre(circumcentre,'S',C.teal,10)+
+        stroke(circumcentre,solidA,C.teal,part(t,0,.56))+stroke(circumcentre,solidC,C.teal,part(t,0,.56))+
+        note(350,53,vertices)+formula(350,110,['25 + (12−s)² = 81 + s²'],part(t,.2,.69),19)+
+        formula(350,189,['s = ',['11','3']],part(t,.63,1),25));
+    }
+    if(step===4){
+      return mark('sphere-face-distances',faceFill([solidA,solidB,solidC],C.light)+faceFill([solidA,solidC,solidD],'#dbe8fa')+axis+tetrahedron()+
+        stroke(insphere,faceU,C.teal,part(t,0,.58))+stroke(insphere,faceV,C.blue,part(t,0,.58))+
+        markedCentre(insphere,'R',C.ink,11)+dot(...faceU,3,{fill:C.teal})+dot(...faceV,3,{fill:C.blue})+
+        note(352,40,faces)+text(354,72,'ABC: 4y−3z+36 = 0',{size:16,color:C.teal})+
+        text(354,101,'ACD: 12x+5z = 0',{size:16,color:C.blue})+
+        formula(353,149,[['36−3t','5'],' = ',['5t','13']],part(t,.31,.78),21)+
+        formula(353,210,['t = ',['117','16']],part(t,.68,1),24));
+    }
+    return mark('sphere-centre-distance',axis+tetrahedron()+markedCentre(circumcentre,'S',C.blue,11)+
+      markedCentre(insphere,'R',C.teal,11)+stroke(circumcentre,insphere,C.teal,part(t,0,.58))+
+      note(355,52,distance)+formula(355,111,['RS = ',['117','16'],' − ',['11','3'],' = ',['175','48']],part(t,.2,.69),20)+
+      formula(355,195,['175 + 48 = 223'],part(t,.66,1),24));
+  }
+
+  const orderedLabels=[
+    ['빼는 짝수 항','앞부분 합이 홀수','앞부분 합이 짝수','절반으로 나눠 배치하기','홀수 항'],
+    ['Even term subtracted','Odd prefix sum','Even prefix sum','Halve the even terms','Odd terms'],
+    ['被减去的偶数项','前缀和为奇数','前缀和为偶数','偶数项减半后分配','奇数项']
+  ];
+  function orderedCompositions(step,t,locale){
+    const [subtracted,odd,even,halve,choices]=orderedLabels[locale];
+    if(step===1){
+      const terms=['+1','−6','+5'];
+      return mark('composition-subtraction',note(250,42,subtracted)+
+        terms.map((value,i)=>cell(109+i*94,70,94,43,value,i===1)).join('')+
+        formula(250,157,['1 − 6 + 5 = 0'],part(t,0,.57),24)+
+        formula(250,218,['12 − 2 × 6 = 0'],part(t,.49,1),24));
+    }
+    if(step===2){
+      const parity=[even,odd,even,odd,even];
+      const table=parity.map((_,i)=>cell(35+i*86,86,86,46,i%2?'−E':' + E',i%2===1)).join('');
+      return mark('composition-parity-gaps',note(145,40,odd)+note(365,40,even)+
+        text(145,61,'−E',{color:C.teal,size:16})+text(365,61,'+E',{size:16})+
+        table+[1,2,3,4].map((n,i)=>text(121+i*86,164,'a'+['₁','₂','₃','₄'][n-1],{size:18})).join('')+
+        formula(141,218,['Σ E = 6'],part(t,0,.61),23)+formula(359,218,['Σ E = 6 − A'],part(t,.4,1),23));
+    }
+    if(step===3){
+      const kinds=['3','2 + 1','1 + 1 + 1'], contributions=['3 × 4','6 × 2','1'];
+      return mark('composition-fill-counts',note(250,32,halve)+kinds.map((kind,i)=>
+        cell(67+i*122,52,122,36,kind)+cell(67+i*122,88,122,37,contributions[i],true)).join('')+
+        formula(250,168,['f₃(3) = 12 + 12 + 1 = 25'],part(t,0,.61),22)+
+        formula(250,216,['f₁(3) = 4     f₂(3) = 12'],part(t,.53,1),21));
+    }
+    const rows=[['m','A',choices,'fₘ(3)','fₘ₊₁(t)','N'],['1','2','1','4','5','20'],
+      ['1','4','2','4','2','16'],['1','6','3','4','1','12'],['2','4','1','12','3','36'],
+      ['2','6','4','12','1','48'],['3','6','1','25','1','25']];
+    const widths=[38,38,117,63,134,58];
+    let grid='';
+    rows.forEach((row,i)=>{
+      let x=26;
+      row.forEach((value,j)=>{
+        const w=widths[j];
+        grid+=cell(x,14+i*27,w,27,value,step===5&&j===5&&i>0);
+        x+=w;
+      });
+    });
+    return step===4?mark('composition-six-cases',grid+
+      formula(127,230,['t = ',['6−A','2']],part(t,0,.55),18)+
+      formula(350,233,['f₂(2) = 2 + 1 + 2 = 5'],part(t,.47,1),19)):
+      mark('composition-total',grid+formula(250,233,['20 + 16 + 12 + 36 + 48 + 25 = 157'],t,20));
+  }
+
+  const fanoLabels=[
+    ['곱에 들어가는 세 위치','0의 개수','가능한 배치','0인 세 위치가 한 줄','두 줄의 교점','세 변으로 이어진 경로','음수인 곱'],
+    ['Positions in each product','Number of zeros','Valid arrangements','Three zeros on one line','Intersection of the two lines','Path of three edges','Negative products'],
+    ['每个乘积中的三个位置','零的个数','符合条件的排法','三个零在同一条线上','两条线的交点','三条边组成的路径','负乘积']
+  ];
+  const fanoTriples=Array.from({length:7},(_,i)=>[i,(i+1)%7,(i+3)%7]);
+  const fanoBase=29+88*Math.sqrt(3);
+  const fa=[120,29],fb=[32,fanoBase],fc=[208,fanoBase], midpointOf=(a,b)=>a.map((n,i)=>(n+b[i])/2);
+  const fm=[120,(fa[1]+2*fb[1])/3], fanoPositions=[fa,fb,fc,midpointOf(fa,fb),midpointOf(fb,fc),fm,midpointOf(fa,fc)];
+  const fanoEnds=[[0,1],[1,2],[2,3],null,[0,4],[1,6],[0,2]];
+  function fanoFigure(zeros,active,negative=[]){
+    const circleRadius=Math.hypot(fm[0]-fanoPositions[3][0],fm[1]-fanoPositions[3][1]);
+    const activeColor=(i)=>active.includes(i)?C.teal:C.line;
+    const outline=fanoEnds.map((edge,i)=>edge?segment(...edge.map(j=>fanoPositions[j]),activeColor(i),active.includes(i)?2.5:1.25):
+      '<circle cx="'+fm[0]+'" cy="'+fm[1]+'" r="'+circleRadius+'" fill="none" stroke="'+activeColor(i)+
+      '" stroke-width="'+(active.includes(i)?2.5:1.25)+'"/>').join('');
+    return outline+fanoPositions.map(([x,y],i)=>{
+      const blocked=zeros.includes(i), minus=negative.includes(i);
+      return dot(x,y,10,{fill:blocked?C.blue:minus?C.light:C.paper,stroke:blocked?C.blue:C.ink,width:1.2})+
+        text(x,y+5,blocked?'0':String(i+1),{size:14,color:blocked?C.paper:C.ink})+
+        (minus?text(x+13,y-9,'−',{size:15,color:C.teal}):'');
+    }).join('');
+  }
+  function fanoCounts(zeroLabel,validLabel,counts){
+    const side=105,w=92;
+    return counts.map(([k,n],i)=>cell(side,41+26*i,w,26,String(k))+cell(side+w,41+26*i,w,26,String(n),true)).join('')+
+      text(side+w/2,31,zeroLabel,{size:14})+text(side+1.5*w,31,validLabel,{size:14});
+  }
+  function fanoCounting(step,t,locale){
+    const [triples,zeros,valid,same,intersection,path,negative]=fanoLabels[locale];
+    if(step===1){
+      return mark('fano-product-triples',fanoFigure([], [0])+note(355,58,triples)+
+        formula(355,117,['a₁ · a₂ · a₄'],part(t,0,.57),25)+
+        formula(355,183,['1 → 1   2 → −1   3 → 0'],part(t,.46,1),20));
+    }
+    if(step===2){
+      return mark('fano-sparse-cases',fanoCounts(zeros,valid,[[7,1],[6,0],[5,42],[4,56]])+
+        formula(376,108,['21 × 2 = 42'],part(t,0,.57),20)+
+        formula(373,172,['(35−7) × 2 = 56'],part(t,.46,1),20));
+    }
+    if(step===3){
+      return mark('fano-aligned-zeros',fanoFigure([0,1,3],[0])+note(358,61,same)+
+        formula(358,114,['k = 3'],part(t,0,.53),25)+
+        formula(358,178,['7 × 6 = 42'],part(t,.36,1),24));
+    }
+    if(step===4){
+      return mark('fano-two-lines',fanoFigure([0,1],[2,3],[5])+note(354,57,intersection)+
+        formula(354,109,['k = 2    (+1) + (−1) = 0'],part(t,0,.57),20)+
+        formula(354,176,['21 × 4 × 2 = 168'],part(t,.46,1),23));
+    }
+    if(step===5){
+      const graph=[[300,61],[417,61],[417,164],[300,164]],pairs=[[0,1],[1,2],[2,3],[0,2],[0,3],[1,3]];
+      const edges=pairs.map(([a,b],i)=>i<3?stroke(graph[a],graph[b],C.teal,part(t,0,.67)):
+        segment(graph[a],graph[b])).join('');
+      const selectedPositions=[[3,359,61],[4,417,112],[7,359,164]];
+      const positionTags=selectedPositions.map(([n,x,y])=>rect(x-9,y-9,18,18,{fill:C.light,stroke:C.teal,rx:2})+
+        text(x,y+5,n,{size:13,color:C.teal})).join('');
+      const degree=[1,2,2,1].map((n,i)=>dot(...graph[i],12,{fill:C.paper,stroke:C.ink})+
+        text(graph[i][0],graph[i][1]+5,n,{size:16})).join('');
+      return mark('fano-intersection-path',fanoFigure([0],[1,2,3,5],[2,3,6])+note(359,28,path)+edges+positionTags+degree+
+        formula(355,203,['−1 + 1 + 1 − 1 = 0'],part(t,.44,.79),19)+
+        formula(355,236,['7 × 12 = 84'],part(t,.7,1),21));
+    }
+    if(step===6){
+      const minus=[0,1],active=fanoTriples.map((indices,i)=>indices.filter(n=>minus.includes(n)).length===1?i:-1).filter(i=>i>=0);
+      return mark('fano-no-zero-case',fanoFigure([],active,minus)+note(355,56,negative)+
+        formula(355,103,['3 + 3 − 2 = 4'],part(t,0,.46),22)+
+        formula(355,153,['7 − 4 = 3'],part(t,.37,.75),22)+
+        formula(355,208,['7 − 2r ≢ 0 (mod 3)'],part(t,.67,1),19));
+    }
+    const values=[1,0,42,56,42,168,84,0];
+    return mark('fano-total',note(250,36,valid)+Array.from({length:8},(_,i)=>
+      cell(38+i*53,60,53,35,String(7-i))+cell(38+i*53,95,53,39,String(values[i]),true)).join('')+
+      formula(250,198,['1 + 42 + 56 + 42 + 168 + 84 = 393'],t,20));
+  }
+
+  for(const [renderer,steps] of [[arithmeticSequence,4],[signedRoots,5],[spheres,5],[orderedCompositions,5],[fanoCounting,7]]){
+    renderer.viewBox='0 0 500 256';
+    renderer.stepCount=steps;
+  }
+  spheres.base=tetrahedron;
+
   coordinates.viewBox=numerals.viewBox=selections.viewBox='0 0 500 256';
   coordinates.stepCount=4;
   coordinates.base=axesABED;
@@ -485,5 +736,5 @@
   tangentSecants.base=bisectorBase;
   cousins.viewBox='0 0 500 256';
   cousins.stepCount=4;
-  window.GFIELDProcessAIMEII2026=Object.freeze({2:paths,3:coordinates,4:numerals,5:selections,6:tangency,7:probability,8:incircle,9:series,10:tangentSecants,13:cousins});
+  window.GFIELDProcessAIMEII2026=Object.freeze({1:arithmeticSequence,2:paths,3:coordinates,4:numerals,5:selections,6:tangency,7:probability,8:incircle,9:series,10:tangentSecants,11:signedRoots,12:spheres,13:cousins,14:orderedCompositions,15:fanoCounting});
 })();
