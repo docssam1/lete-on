@@ -23,6 +23,8 @@ test('2021 AMC 10B has complete, original trilingual practice for all 25 items',
   assert.match(bank[21].version.ko.prompt, /x좌표의 3배/);
   assert.match(bank[22].version.ko.prompt, /p\/q.*p\+q/);
   assert.match(bank[23].version.ko.prompt, /백분율/);
+  assert.match(bank[12].version.ko.working, /\(1\+5\+25\)=15×31=465/);
+  assert.doesNotMatch(bank[12].version.ko.working, /1\+31/);
   for (let number = 1; number <= 25; number++) {
     const item = bank[number];
     assert.equal(item.number, number);
