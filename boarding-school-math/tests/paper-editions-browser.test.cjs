@@ -465,6 +465,27 @@ test('2025 AIME II shares each localized diagram and its steps between the paper
  await checkAimeBoards(2025,'II',cases);
 });
 
+test('2025 AIME I shares all fifteen diagram sequences and localized steps between both views',async()=>{
+ const cases=[
+  [1,['base-digit-place-values','base-difference-divisibility','base-admissible-divisors','base-two-values'],/70/,['两位数的数位值','Place values in base b','두 자리의 자릿값']],
+  [2,['reflections-side-division','reflections-area-ratio','reflections-midpoints','reflections-signed-area-pairs','reflections-heptagon-area'],/588/,['按相同比例分两边','Divide both sides in the same ratios','같은 비율로 나눈 두 변']],
+  [3,['flavours-strict-counts','flavours-count-distinct-players','flavours-total-remainder'],/16/,['各口味的人数','Counts for each flavour','맛별 인원수']],
+  [4,['integer-lines-factorisation','integer-lines-lattice-steps','integer-lines-deduplicate-origin'],/117/,['两个一次式的乘积','Product of two linear factors','두 일차식의 곱']],
+  [5,['eleven-alternating-positions','eleven-complementary-groups','eleven-even-units-digit','eleven-count-and-difference'],/279/,['奇数位和偶数位','Odd and even positions','홀수 자리와 짝수 자리']],
+  [6,['trapezoid-circle-diameter','trapezoid-tangent-sums','trapezoid-altitude-triangle','trapezoid-quadratic-sum'],/504/,['两条平行边之间的高','Height between parallel bases','평행한 두 변 사이의 높이']],
+  [7,['letters-compare-first','letters-g-first','letters-g-second','letters-total-probability'],/821/,['比较每对字母中的首字母','Compare the first letter in each pair','각 쌍을 첫 글자로 비교']],
+  [8,['complex-equidistant-locus','complex-two-tangencies','complex-tangent-distance','complex-sum-of-parameters'],/77/,['到两点距离相等的点','Points at equal distances','같은 거리에 있는 점']],
+  [9,['parabola-mirror-and-rotate','parabola-equal-height','parabola-positive-root','parabola-fourth-quadrant-result'],/62/,['旋转与关于 y 轴的对称','Rotation and reflection in the y-axis','회전과 y축 대칭']],
+  [10,['grid-first-row-groups','grid-second-row-flows','grid-last-row-unused-digits','grid-prime-exponent-sum'],/81/,['第一行的三组数字','Three groups in the first row','첫째 행의 세 묶음']],
+  [11,['wave-two-original-graphs','wave-rising-pairs','wave-last-falling-root','wave-all-intersections-sum'],/259/,['锯齿图像与抛物线','Sawtooth and parabola','톱니 모양 그래프와 포물선']],
+  [12,['chamber-factored-signs','chamber-four-sign-cases','chamber-shifted-simplex','chamber-one-sixth-area'],/510/,['分解两个不等式','Factor the two inequalities','부등식을 인수분해']],
+  [13,['disk-add-chord-and-regions','disk-four-quadrant-pairs','disk-alternating-endpoints','disk-crossing-probability-table','disk-expected-total'],/204/,['逐条添加弦','Add one chord at a time','현을 하나 더 그으면']],
+  [14,['fermat-inscribed-triangles','fermat-bound-along-be','fermat-rotate-to-straight-path','fermat-two-circumcircles','fermat-minimum-sum'],/60/,['五边形内的两个三角形','Two triangles inside the pentagon','오각형 안의 두 삼각형']],
+  [15,['cubes-ninth-residues','cubes-unique-unit-class','cubes-exactly-two-units','cubes-divide-all-by-three','cubes-count-smaller-range','cubes-total-count','cubes-final-remainder'],/735/,['立方后的余数','Remainders of cubes','세제곱의 나머지']]
+ ];
+ await checkAimeBoards(2025,'I',cases);
+});
+
 test('AIME II opens the original tri-lingual worked steps and matched practice in its own paper',async()=>{
  const page=await open('&locale=en&form=II#aime-2026II-q1',15,'aime',true,2026);
  try{
