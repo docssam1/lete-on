@@ -104,4 +104,4 @@
 
 ## 이어받기 체크
 
-시작 전에 `COMMON_WORKFLOW.md`, 이 문서, `CLAUDE.md`, `git status`, `git log`를 확인한다. 현재 경시 유사 연습 1,340문항과 Algebra 1 교재 삼언어 전환을 마쳤다. 다음은 Pre-Algebra 교재다.
+시작 전에 `COMMON_WORKFLOW.md`, 이 문서, `CLAUDE.md`, `git status`, `git log`를 확인한다. 최근 범위의 경시 유사 연습 1,340문항, 영어 기출 편집형 60회차, 미국 수학 교재 5종, Grade 7 유리수·비례 진단을 검수했다. 남은 원본 번역본과 공식 통계, 추가 판서 검수는 위 잔여 범위를 따른다.
