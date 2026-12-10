@@ -591,6 +591,27 @@ test('2022 AIME II shares all fifteen localized diagram sequences across both re
  await checkAimeBoards(2022,'II',cases);
 });
 
+test('2022 AIME I shares all fifteen localized diagram sequences across both reviews',async()=>{
+ const cases=[
+  [1,["linear-sum-quadratic-terms-cancel","linear-sum-measure-change","linear-sum-read-intercept"],/116/,["相加二次项系数","Add the quadratic coefficients","이차항의 계수를 더하기"]],
+  [2,["base-digits-place-values","base-digits-modulo-nine","base-digits-recover-227"],/227/,["按位值展开两个数","Expand both numbers by place value","자리마다 다른 자릿값"]],
+  [3,["trapezoid-isosceles-bisector","trapezoid-bisectors-are-medians","trapezoid-assign-horizontal-coordinates","trapezoid-subtract-midpoint-coordinates"],/242/,["找出两个相等的角","Find the two equal angles","각의 크기가 같은 삼각형"]],
+  [4,["complex-unit-circle-arguments","complex-turn-congruence","complex-residue-count-table"],/834/,["在单位圆中标出辐角","Locate the three arguments","단위원에서 세 편각 찾기"]],
+  [5,["river-midpoint-of-starts","river-bank-and-water-velocities","river-subtract-squared-speeds","river-land-distance"],/550/,["到岸点在两起点的中间","Place the landing point midway","두 출발점에서 같은 거리"]],
+  [6,["sequence-choose-interior-pair","sequence-complete-fixed-triples","sequence-new-four-term-progressions","sequence-count-valid-pairs"],/228/,["在范围内选两个数","Choose two numbers in range","두 수의 범위에서 뽑기"]],
+  [7,["digit-products-gap-one","digit-products-bound-denominator","digit-products-check-six-cases"],/289/,["先构造分子为 1 的分数","Build a fraction with numerator 1","분자가 1인 예 만들기"]],
+  [8,["three-circles-tangent-radius","three-circles-center-coordinates","three-circles-y-axis-intersections","three-circles-inscribed-triangle-side"],/378/,["沿角平分线求半径","Find the radius along the bisector","이등분선에서 반지름 찾기"]],
+  [9,["matching-blocks-opposite-parity","matching-blocks-two-six-permutations","matching-blocks-probability"],/247/,["数出同色积木之间的格子","Count positions between a matching pair","같은 색의 두 자리 사이"]],
+  [10,["spheres-common-cross-section","spheres-first-vertical-difference","spheres-find-the-first-two-heights","spheres-last-horizontal-distance"],/756/,["联系截面半径与球心高度","Relate the cross-section to the center","단면 반지름과 구 중심의 높이"]],
+  [11,["parallelogram-tangent-secant-lengths","parallelogram-equal-b-tangents","parallelogram-height-equals-diameter","parallelogram-cosine-rule-sides","parallelogram-compute-area"],/150/,["利用切线与割线的关系","Use the tangent–secant relation","접선과 할선의 길이 관계"]],
+  [12,["sets-mark-the-common-element","sets-vandermonde-count","sets-ratio-cancel-factorials","sets-add-last-three-digits"],/245/,["先选择公共元素","Choose the common element first","교집합의 원소를 먼저 고르기"]],
+  [13,["repeating-decimal-divisor-of-9999","repeating-decimal-largest-coprime-divisor","repeating-decimal-prime-factor-cases","repeating-decimal-final-three-numerators"],/392/,["把循环小数写成分数","Write the decimal as a fraction","순환소수를 분수로 쓰기"]],
+  [14,["cleaver-half-distance-along-perimeter","cleaver-parallel-to-angle-bisectors","cleaver-angle-and-side-product","cleaver-square-of-side-difference","cleaver-check-square-candidates"],/459/,["沿边走半个周长","Walk half the perimeter","둘레의 절반만큼 이동"]],
+  [15,["radical-trig-variable-substitution","radical-trig-sine-addition","radical-trig-two-angle-triples","radical-trig-square-the-product"],/33/,["用角表示三个未知数","Substitute angles for the variables","양의 미지수를 각으로 바꾸기"]]
+ ];
+ await checkAimeBoards(2022,'I',cases);
+});
+
 test('all AIME solution titles, concepts and steps use their selected script',()=>{
  require('../competition/aime-chinese-solutions.js');
  const catalog=globalThis.GFIELDAIMEChineseSolutions;
