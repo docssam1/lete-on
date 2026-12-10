@@ -549,6 +549,27 @@ test('2023 AIME II shares all fifteen localized diagram sequences across both re
  await checkAimeBoards(2023,'II',cases);
 });
 
+test('2023 AIME I shares all fifteen localized diagram sequences across both reviews',async()=>{
+ const cases=[
+  [1,["seats-seven-opposite-pairs","seats-five-distinct-pairs","seats-probability-final"],/191/,["七对相对的座位","Seven pairs of opposite seats","마주 보는 자리 일곱 쌍"]],
+  [2,["log-base-substitution","log-base-check-roots","log-base-recover-number"],/881/,["用一个变量代换对数","Substitute one variable for the log","로그를 하나의 문자로 치환"]],
+  [3,["intersections-choose-line-pair","intersections-multiply-by-multiplicity","intersections-two-line-points"],/607/,["选出一对直线","Choose a pair of lines","직선 두 개를 한 쌍으로"]],
+  [4,["factorial-prime-exponents","factorial-square-parities","factorial-independent-geometric-sums","factorial-final-exponent-sum"],/12/,["把 13! 分解质因数","Prime factorisation of 13!","13!의 소인수분해"]],
+  [5,["square-coordinate-radius","square-opposite-distance-products","square-sum-squared-products","square-final-area"],/106/,["外接圆的圆心与半径","The centre and radius of the circle","외접원의 중심과 반지름"]],
+  [6,["cards-guess-majority-colour","cards-state-recurrence","cards-fill-expectation-table","cards-final-expected-score"],/51/,["猜剩余张数较多的颜色","Guess the colour with more cards","남은 카드에서 더 많은 색"]],
+  [7,["remainders-parity-and-period","remainders-even-odd-cases","remainders-three-modular-classes","remainders-count-below-limit"],/49/,["三个余数的奇偶性相同","Three remainders share a parity","같은 홀짝인 나머지 세 개"]],
+  [8,["rhombus-height-from-two-distances","rhombus-pinpoint-incircle-point","rhombus-angle-from-tangent-distance","rhombus-perimeter-final"],/125/,["两条对边之间的高","Height between opposite sides","마주 보는 두 변 사이의 높이"]],
+  [9,["cubic-factor-out-known-root","cubic-quadratic-has-root-two","cubic-quadratic-repeated-root","cubic-count-coefficients"],/738/,["减去 p(2) 并提出 x−2","Subtract p(2) and factor x−2","p(2)를 빼고 x−2로 묶기"]],
+  [10,["floors-sum-before-rounding","floors-isolate-integer-a","floors-five-remainder-values","floors-final-value"],/944/,["向下取整前的分子和","Sum the numerators before flooring","내림 전 분자의 합"]],
+  [11,["consecutive-mark-pair","consecutive-remove-neighbours","consecutive-fibonacci-choices","consecutive-add-all-positions"],/235/,["选唯一的一对连续整数","Choose the only consecutive pair","연속한 한 쌍의 자리 고르기"]],
+  [12,["equilateral-given-points","equilateral-project-equal-angles","equilateral-cancel-three-projections","equilateral-tangent-square"],/75/,["等边三角形及三个点的坐标","Coordinates of the triangle and points","정삼각형과 세 점의 좌표"]],
+  [13,["volumes-face-diagonals","volumes-dot-product-signs","volumes-gram-determinant","volumes-ratio-final"],/125/,["由菱形对角线求棱长","Find edge lengths from the diagonals","마름모 대각선에서 모서리 길이"]],
+  [14,["clock-grid-state-moves","clock-row-exits-shift","clock-twelve-step-row-jump","clock-count-coprime-exit-sets"],/608/,["用坐标表示两个指针的位置","Represent the two hands by coordinates","두 바늘의 위치를 좌표로 표시"]],
+  [15,["prime-triangle-complex-norm","prime-triangle-use-sum-and-difference","prime-triangle-finite-bound","prime-triangle-candidate-table","prime-triangle-verify-attainment"],/349/,["整数坐标与素数 p","Integer coordinates and prime p","정수 좌표와 소수 p"]]
+ ];
+ await checkAimeBoards(2023,'I',cases);
+});
+
 test('all AIME solution titles, concepts and steps use their selected script',()=>{
  require('../competition/aime-chinese-solutions.js');
  const catalog=globalThis.GFIELDAIMEChineseSolutions;

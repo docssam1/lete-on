@@ -820,19 +820,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["直径对称位置", "等可能位置集合", "组合计数"]), ko: Object.freeze(["지름 반대편 위치", "동일한 확률의 위치 집합", "조합 세기"]), en: Object.freeze(["antipodal positions", "equally likely position sets", "combinatorial counting"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "14个等间隔位置组成7对直径相对的位置。只需考虑五名男子占据的位置集合；所有C(14,5)=2002个集合等可能。每名男子都正对女子，等价于任一对相对位置中都没有两名男子。",
-          "先从7对中选5对放男子，再在每对中选一个位置，共C(7,5)·2⁵=21·32=672种。概率化简为672/2002=48/143，所以m+n=191。"
+          "14 个位置组成七对相对的位置。只需确定五位男士的位置，共有 2002 种等可能的选法。",
+          "每对位置最多有一位男士。从七对中选出五对，再从每对中选一个位置，有 21×32=672 种。",
+          "概率为 672/2002=48/143，最简分数的分子与分母之和是 191。"
         ]),
         ko: Object.freeze([
-          "14개의 등간격 자리는 지름 반대편끼리 7쌍입니다. 남자 5명이 차지한 자리의 집합만 보면 되고, C(14,5)=2002개 위치 집합은 모두 같은 확률입니다. 모든 남자가 여자와 마주 보려면 반대편 한 쌍에 남자가 둘 다 앉으면 안 됩니다.",
-          "7쌍 중 남자가 앉을 5쌍을 고르고 각 쌍에서 한 자리를 고르면 C(7,5)·2⁵=672가지입니다. 확률은 672/2002=48/143이므로 m+n=191입니다."
+          "14자리를 마주 보는 일곱 쌍으로 나눕니다. 남자 다섯 명의 자리만 정하면 전체 경우는 14자리 중 다섯 자리를 고르는 2002가지입니다.",
+          "한 쌍에 남자가 두 명 앉을 수 없습니다. 일곱 쌍 중 다섯 쌍을 고르고, 각 쌍에서 한 자리씩 고르면 21×32=672가지입니다.",
+          "확률은 672/2002=48/143입니다. 기약분수의 분자와 분모의 합은 191입니다."
         ]),
         en: Object.freeze([
-          "The 14 equally spaced seats form 7 antipodal pairs. Only the set of 5 seats occupied by men matters, and all C(14,5)=2002 sets are equally likely. Every man faces a woman exactly when no antipodal pair contains two men.",
-          "Choose 5 of the 7 pairs to contain a man, then choose one of the two seats in each pair: C(7,5)·2⁵=672 favorable sets. The probability is 672/2002=48/143, so m+n=191."
+          "The 14 positions form seven opposite pairs. Only the five positions occupied by men matter, with 2002 equally likely choices.",
+          "Each pair may contain at most one man. Choose five pairs, then one position in each. This gives 21×32=672 choices.",
+          "The probability is 672/2002=48/143. The numerator and denominator sum to 191."
         ])
       }),
-      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-03" })
+      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-11" })
     }),
     "2023|I|2": Object.freeze({
       year: 2023, form: "I", question: 2, answer: "881",
@@ -840,19 +843,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["换底", "对数的幂法则", "排除退化解"]), ko: Object.freeze(["밑 바꾸기", "로그의 지수 성질", "퇴화해 배제"]), en: Object.freeze(["change of base", "logarithm power rule", "rejecting a degenerate solution"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "令x=log_b n。第一式变成√x=x/2，因此x=0或4。若x=0，则n=1，第二式左边为0而右边log_b b=1，矛盾；所以x=4。",
-          "第二式两边用对数性质展开：b·x=log_b b+log_b n=1+x。于是4b=5，b=5/4。故n=b⁴=(5/4)⁴=625/256，最简分数分子分母之和为881。"
+          "设 x=logᵦ n。第一个方程化成 √x=x/2，其中 x≥0。两边平方，得 x=0 或 x=4。",
+          "第二个方程是 bx=1+x。x=0 会得到 0=1，所以舍去。代入 x=4，得 b=5/4。",
+          "由对数定义得到 n=b⁴=625/256。分子与分母的和是 881。"
         ]),
         ko: Object.freeze([
-          "x=log_b n이라 두면 첫 식은 √x=x/2이므로 x=0 또는 4입니다. x=0이면 n=1이고 둘째 식은 좌변 0, 우변 log_b b=1이 되어 모순입니다. 따라서 x=4입니다.",
-          "둘째 식을 로그 성질로 풀면 b·x=log_b b+log_b n=1+x입니다. 따라서 4b=5, b=5/4입니다. 그러므로 n=b⁴=(5/4)⁴=625/256이고 기약분수의 분자와 분모의 합은 881입니다."
+          "x=logᵦ n이라 놓으면 첫 식은 √x=x/2입니다. x는 0 이상이고, 두 변을 제곱하면 x=0 또는 x=4입니다.",
+          "둘째 식은 bx=1+x입니다. x=0은 0=1이 되어 불가능합니다. x=4를 대입하면 b=5/4입니다.",
+          "로그의 정의로 n=b⁴=625/256입니다. 분자와 분모의 합은 881입니다."
         ]),
         en: Object.freeze([
-          "Set x=log_b n. The first equation becomes √x=x/2, so x=0 or 4. If x=0, then n=1 and the second equation would have left side 0 but right side log_b b=1, impossible. Thus x=4.",
-          "Expand the second equation using logarithm rules: b·x=log_b b+log_b n=1+x. Hence 4b=5 and b=5/4. Therefore n=b⁴=(5/4)⁴=625/256, so the reduced numerator and denominator sum to 881."
+          "Let x=logᵦ n. The first equation becomes √x=x/2, with x≥0. Squaring gives x=0 or x=4.",
+          "The second equation is bx=1+x. The candidate x=0 is impossible. Setting x=4 gives b=5/4.",
+          "Recover n=b⁴=625/256. The numerator and denominator sum to 881."
         ])
       }),
-      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-03" })
+      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-11" })
     }),
     "2023|I|3": Object.freeze({
       year: 2023, form: "I", question: 3, answer: "607",
@@ -860,19 +866,22 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["直线对", "多重交点", "双重计数"]), ko: Object.freeze(["두 직선의 쌍", "다중 교점", "이중 세기"]), en: Object.freeze(["pairs of lines", "multiple intersections", "double counting"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "40条直线中任意两条都相交，所以直线对总数为C(40,2)=780。若恰有k条直线经过一个点，该点对应C(k,2)对相交直线。",
-          "已知的多重交点贡献3C(3,2)+4C(4,2)+5C(5,2)+6C(6,2)=9+24+50+90=173对。其余每对直线形成一个仅有两条直线相交的点，因此数量为780−173=607。"
+          "没有两条直线平行，所以每对直线恰好相交一次。共有 780 对直线。",
+          "若 k 条直线共点，这个交点对应 C(k,2) 对直线。题目给出的多线交点共对应 173 对。",
+          "剩下的每对直线对应一个恰有两条直线相交的点，所以有 780−173=607 个。"
         ]),
         ko: Object.freeze([
-          "40개의 직선 중 어느 두 직선도 평행하지 않으므로 모든 직선 쌍이 만납니다. 전체 쌍은 C(40,2)=780개입니다. 한 점에서 정확히 k개 직선이 만나면 그 점은 교차 직선 쌍 C(k,2)개에 해당합니다.",
-          "주어진 다중 교점들이 세는 쌍은 3C(3,2)+4C(4,2)+5C(5,2)+6C(6,2)=9+24+50+90=173개입니다. 나머지 각 직선 쌍은 두 직선만 만나는 점 하나를 만들므로 개수는 780−173=607입니다."
+          "평행한 직선이 없으므로 직선 두 개를 고르면 반드시 한 점에서 만납니다. 40개 중 두 개를 고르는 방법은 780가지입니다.",
+          "한 점에 직선이 k개 모이면 그 점은 C(k,2)쌍을 차지합니다. 주어진 다중 교점이 차지하는 직선 쌍은 모두 173쌍입니다.",
+          "남은 직선 쌍은 한 쌍마다 두 직선만 만나는 한 점을 만듭니다. 780−173=607개입니다."
         ]),
         en: Object.freeze([
-          "No two of the 40 lines are parallel, so every pair intersects. There are C(40,2)=780 pairs. A point where exactly k lines meet accounts for C(k,2) intersecting pairs.",
-          "The specified multiple intersections account for 3C(3,2)+4C(4,2)+5C(5,2)+6C(6,2)=9+24+50+90=173 pairs. Every remaining pair meets at a point with exactly two lines, giving 780−173=607 such points."
+          "No lines are parallel, so each pair meets once. There are 780 pairs of lines.",
+          "If k lines meet at a point, that point uses C(k,2) pairs. The listed multiple intersections account for 173 pairs.",
+          "Each remaining pair contributes one point where exactly two lines meet. There are 780−173=607 such points."
         ])
       }),
-      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-03" })
+      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-11" })
     }),
     "2023|I|4": Object.freeze({
       year: 2023, form: "I", question: 4, answer: "12",
@@ -880,19 +889,25 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["阶乘的质因数分解", "指数奇偶性", "乘积求和"]), ko: Object.freeze(["계승의 소인수분해", "지수의 홀짝", "곱의 합"]), en: Object.freeze(["prime factorization of a factorial", "parity of exponents", "factored sums"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "13!=2¹⁰·3⁵·5²·7·11·13。为了使13!/m为平方数，m中每个素因子的指数须与13!中的指数同奇偶且不更大。故2的指数为0,2,…,10；3为1,3,5；5为0或2；7、11、13各为1。",
-          "所有合格m之和可按指数选择相乘：(1+4+…+1024)(3+27+243)(1+25)·7·11·13=1365·273·26·1001。分解各因子得到和为2·3²·5·7³·11·13⁴。所求指数和为1+2+1+3+1+4=12。"
+          "把 13! 分解质因数并记录指数。2 的指数是 6+3+1=10，3 的指数是 4+1=5。",
+          "13!/m 中各质因数的指数都要是偶数。因此 m 的相应指数与 13! 中的指数奇偶性相同，且不会超过它。",
+          "各质因数的指数可以独立选取。先分别求出允许的幂之和，再把这些和相乘。",
+          "把 1365、273、26、1001 分解质因数，合并同底数的幂，得到 2·3²·5·7³·11·13⁴。指数和是 12。"
         ]),
         ko: Object.freeze([
-          "13!=2¹⁰·3⁵·5²·7·11·13입니다. 13!/m이 완전제곱이 되려면 m의 각 소인수 지수는 13!의 지수와 홀짝이 같고 그보다 크지 않아야 합니다. 따라서 2의 지수는 0,2,…,10; 3은 1,3,5; 5는 0 또는2; 7,11,13은 각각1입니다.",
-          "가능한 m의 합은 지수 선택을 곱해 (1+4+…+1024)(3+27+243)(1+25)·7·11·13=1365·273·26·1001입니다. 소인수분해하면 2·3²·5·7³·11·13⁴이므로 지수 합은 1+2+1+3+1+4=12입니다."
+          "13!에 들어 있는 소인수의 지수를 표에 정리합니다. 2의 지수는 6+3+1=10이고, 3의 지수는 4+1=5입니다.",
+          "13!/m의 모든 지수가 짝수여야 합니다. 따라서 m의 지수는 13!의 각 지수를 넘지 않으면서 홀짝이 같아야 합니다.",
+          "각 소인수의 지수를 독립적으로 고를 수 있습니다. 허용된 거듭제곱을 각각 더한 뒤 곱하면 모든 m의 합이 됩니다.",
+          "1365, 273, 26, 1001을 각각 소인수분해한 뒤 같은 소수의 지수를 더합니다. 합은 2·3²·5·7³·11·13⁴이고, 지수의 합은 12입니다."
         ]),
         en: Object.freeze([
-          "The prime factorization is 13!=2¹⁰·3⁵·5²·7·11·13. For 13!/m to be a square, each exponent in m must have the same parity as the corresponding exponent in 13! and cannot exceed it. Thus the exponent of 2 is 0,2,…,10; of 3 is 1,3,5; of 5 is 0 or 2; and of 7, 11, and 13 it is 1.",
-          "The sum of all valid m factors by independent exponent choices: (1+4+…+1024)(3+27+243)(1+25)·7·11·13=1365·273·26·1001. Factoring gives 2·3²·5·7³·11·13⁴. The requested exponent sum is 1+2+1+3+1+4=12."
+          "Factor 13! and record its prime exponents. The exponent of 2 is 6+3+1=10, and that of 3 is 4+1=5.",
+          "Every exponent in 13!/m must be even. Each exponent of m must therefore have the same parity as in 13! and be no larger.",
+          "The choices for the primes are independent. Add the allowed powers of each prime and multiply those sums.",
+          "Factor 1365, 273, 26 and 1001. The resulting product is 2·3²·5·7³·11·13⁴, with exponent sum 12."
         ])
       }),
-      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-03" })
+      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-11" })
     }),
     "2023|I|5": Object.freeze({
       year: 2023, form: "I", question: 5, answer: "106",
@@ -900,19 +915,25 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["圆周角坐标", "距离乘积", "勾股恒等式"]), ko: Object.freeze(["원 위 점의 좌표", "거리의 곱", "피타고라스 항등식"]), en: Object.freeze(["coordinates on a circle", "products of distances", "Pythagorean identity"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "设正方形外接圆半径为R，把顶点放在(R,0)、(0,R)、(−R,0)、(0,−R)，令P=(Rcosθ,Rsinθ)。由距离公式，PA²=2R²(1−cosθ)、PC²=2R²(1+cosθ)，所以PA·PC=2R²|sinθ|=56。同理PB·PD=2R²|cosθ|=90。",
-          "两式平方相加并用sin²θ+cos²θ=1，得4R⁴=56²+90²=11236，因此2R²=106。正方形面积为对角线平方的一半，即(2R)²/2=2R²=106。"
+          "设外接圆半径为 R，把四个顶点放在坐标轴上。点 P 的坐标为 (R cos θ,R sin θ)。",
+          "用距离公式得到 PA²=2R²(1−cos θ)、PC²=2R²(1+cos θ)。把乘积开平方，得 PA·PC=2R²|sin θ|。另一对距离同理。",
+          "把给出的乘积 56、90 分别平方再相加。由 sin²θ+cos²θ=1 得 (2R²)²=11236，所以 2R²=106。",
+          "两条对角线的长度都是 2R，面积等于对角线平方的一半，即 106。"
         ]),
         ko: Object.freeze([
-          "정사각형 외접원의 반지름을 R로 두고 꼭짓점을 (R,0), (0,R), (−R,0), (0,−R)로 잡습니다. P=(Rcosθ,Rsinθ)라 하면 거리 공식으로 PA²=2R²(1−cosθ), PC²=2R²(1+cosθ)이고 PA·PC=2R²|sinθ|=56입니다. 같은 방식으로 PB·PD=2R²|cosθ|=90입니다.",
-          "두 식을 제곱해 더하고 sin²θ+cos²θ=1을 쓰면 4R⁴=56²+90²=11236이므로 2R²=106입니다. 정사각형 넓이는 대각선 제곱의 절반인 (2R)²/2=2R²=106입니다."
+          "외접원의 반지름을 R이라 두고 네 꼭짓점을 좌표축에 놓습니다. 점 P는 (R cos θ, R sin θ)입니다.",
+          "거리 공식을 쓰면 PA²=2R²(1−cos θ), PC²=2R²(1+cos θ)입니다. 곱의 제곱근을 취하면 PA·PC=2R²|sin θ|이고, 다른 쌍도 같은 방법으로 구합니다.",
+          "두 곱 56, 90을 제곱해 더합니다. sin²θ+cos²θ=1이므로 (2R²)²=11236, 즉 2R²=106입니다.",
+          "정사각형의 두 대각선 길이는 모두 2R입니다. 대각선 길이의 제곱을 2로 나누면 넓이는 106입니다."
         ]),
         en: Object.freeze([
-          "Let R be the circumradius and place the square's vertices at (R,0), (0,R), (−R,0), and (0,−R). Write P=(Rcosθ,Rsinθ). The distance formula gives PA²=2R²(1−cosθ) and PC²=2R²(1+cosθ), so PA·PC=2R²|sinθ|=56. Similarly, PB·PD=2R²|cosθ|=90.",
-          "Square and add the two equations, using sin²θ+cos²θ=1: 4R⁴=56²+90²=11236, so 2R²=106. The square's area is half its diagonal squared, (2R)²/2=2R²=106."
+          "Let R be the radius and put the vertices on the coordinate axes. Then P=(R cos θ,R sin θ).",
+          "The distance formula gives PA²=2R²(1−cos θ) and PC²=2R²(1+cos θ). Taking the square root of their product gives PA·PC=2R²|sin θ|. Handle the other pair likewise.",
+          "Square and add the given products 56 and 90. Since sin²θ+cos²θ=1, we get (2R²)²=11236 and 2R²=106.",
+          "Both diagonals have length 2R. The area is half the square of a diagonal, giving 106."
         ])
       }),
-      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-03" })
+      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-11" })
     }),
     "2023|I|6": Object.freeze({
       year: 2023, form: "I", question: 6, answer: "51",
@@ -920,19 +941,25 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["最优猜测", "条件期望", "状态递推"]), ko: Object.freeze(["최적 추측", "조건부 기댓값", "상태 점화식"]), en: Object.freeze(["optimal guessing", "conditional expectation", "state recurrence"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "剩r张红牌、b张黑牌时，牌序随机性不受当前猜测影响；猜测只改变这一张是否正确，所以猜剩余较多的颜色最优。记最大期望正确数为E(r,b)，则E(r,0)=r、E(0,b)=b，且E(r,b)=max(r,b)/(r+b)+[rE(r−1,b)+bE(r,b−1)]/(r+b)。",
-          "利用对称性递推：E(1,1)=3/2，E(2,1)=7/3，E(2,2)=17/6，E(3,1)=13/4，E(3,2)=18/5。于是E(3,3)=1/2+18/5=41/10，所求分子分母和为51。"
+          "猜剩余张数较多的颜色，这一次猜中的概率最大。猜哪种颜色都不影响纸牌出现的顺序。",
+          "设 E(r,b) 为剩 r 张红牌、b 张黑牌时的期望得分。把本次猜中的概率与两个后续状态按各自概率加权后的期望相加。",
+          "只剩一种颜色时，可以猜中所有牌。从这些边界值逐步填表，得到 E(3,2)=E(2,3)=18/5。",
+          "初始有三张红牌、三张黑牌，第一张猜中的概率为 1/2。加上后续状态的期望 18/5，得 41/10，所求的和是 51。"
         ]),
         ko: Object.freeze([
-          "빨간 카드 r장, 검은 카드 b장이 남았을 때 다음 카드의 색 분포는 현재 추측과 무관합니다. 따라서 즉시 맞힐 확률을 최대로 하려면 더 많이 남은 색을 추측하면 됩니다. 최적 기댓값을 E(r,b)라 하면 E(r,0)=r, E(0,b)=b이고 E(r,b)=max(r,b)/(r+b)+[rE(r−1,b)+bE(r,b−1)]/(r+b)입니다.",
-          "대칭성을 이용해 재귀적으로 계산하면 E(1,1)=3/2, E(2,1)=7/3, E(2,2)=17/6, E(3,1)=13/4, E(3,2)=18/5입니다. 따라서 E(3,3)=1/2+18/5=41/10이고 분자와 분모의 합은 51입니다."
+          "남은 카드에서 더 많은 색을 맞히겠다고 하면 이번에 맞힐 확률이 가장 큽니다. 무엇을 추측해도 카드가 나오는 순서는 그대로입니다.",
+          "빨강이 r장, 검정이 b장 남았을 때 기대값을 E(r,b)라 둡니다. 이번에 맞힐 확률에 두 가지 다음 상태의 기대값을 각각의 확률로 곱해 더합니다.",
+          "한 색만 남으면 모든 카드를 맞힐 수 있습니다. 이 값들을 시작으로 표를 차례로 채우면 E(3,2)=E(2,3)=18/5입니다.",
+          "처음에는 두 색이 세 장씩 있습니다. 첫 장을 맞힐 확률 1/2에 다음 상태의 기대값 18/5를 더하면 41/10입니다. 구하는 합은 51입니다."
         ]),
         en: Object.freeze([
-          "With r red and b black cards remaining, the next-card distribution is unaffected by the guess; the guess only changes the immediate chance of being correct. So guess the more numerous color. Let E(r,b) be the optimal expected number correct from that state. Then E(r,0)=r, E(0,b)=b, and E(r,b)=max(r,b)/(r+b)+[rE(r−1,b)+bE(r,b−1)]/(r+b).",
-          "By symmetry and recurrence, E(1,1)=3/2, E(2,1)=7/3, E(2,2)=17/6, E(3,1)=13/4, and E(3,2)=18/5. Thus E(3,3)=1/2+18/5=41/10, and the numerator plus denominator is 51."
+          "Guessing the more numerous colour maximises the chance of being right now. The guess has no effect on the order of the cards.",
+          "Let E(r,b) be the expected score with r red and b black cards left. Add the immediate chance of a correct guess to the weighted expectations of the two next states.",
+          "With only one colour left, every guess can be correct. Build the table from these edge values to get E(3,2)=E(2,3)=18/5.",
+          "At the start a correct guess has probability 1/2. Add the expected score 18/5 from the next state. The total is 41/10, giving 51."
         ])
       }),
-      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-03" })
+      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-11" })
     }),
     "2023|I|7": Object.freeze({
       year: 2023, form: "I", question: 7, answer: "49",
@@ -940,19 +967,25 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["模60周期", "余数分类", "区间计数"]), ko: Object.freeze(["법 60 주기", "나머지 분류", "구간에서 세기"]), en: Object.freeze(["period 60", "remainder cases", "counting in an interval"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "余数只取决于n模60。记r_k为n除以k的余数，则r₂与r₄、r₆奇偶相同，且r₃与r₆模3相同。若r₂=0，互异性依次迫使r₄=2、r₆=4、r₃=1、r₅=3，得到n≡58 (mod 60)。",
-          "若r₂=1，则r₄=3、r₆=5、r₃=2；r₅只能为0或4。对应n≡35或59 (mod 60)。小于1000的正整数中，35模60有17个，58与59模60各有16个，总计49个。"
+          "记 rₖ 为 n 除以 k 的余数。r₂、r₄、r₆ 奇偶性相同。全部余数每 60 个数重复一次。",
+          "n 为偶数时，由互不相同得 r₂=0、r₄=2、r₆=4。接着 r₃=1、r₅=3。n 为奇数时，前四个依次为 1、3、5、2，因此 r₅ 是 0 或 4。",
+          "检查 0 到 59 中满足这些余数组合的数，得到 35、58、59。",
+          "小于 1000 的正整数中，余数 35 出现 17 次，余数 58 和 59 各出现 16 次，合计 49 次。"
         ]),
         ko: Object.freeze([
-          "조건은 n mod 60에 따라 반복됩니다. n을 k로 나눈 나머지를 r_k라 하면 r₂와 r₄,r₆는 같은 홀짝이고 r₃≡r₆ (mod 3)입니다. r₂=0이면 나머지들이 서로 달라야 하므로 r₄=2, r₆=4, r₃=1, r₅=3으로 강제되어 n≡58 (mod 60)입니다.",
-          "r₂=1이면 r₄=3, r₆=5, r₃=2이고, r₅는 0 또는4입니다. 각각 n≡35 또는59 (mod 60)을 줍니다. 1000보다 작은 양의 정수 중 35 나머지류에는 17개, 58과59 나머지류에는 각각16개가 있어 합계 49개입니다."
+          "rₖ를 n을 k로 나눈 나머지라 둡니다. r₂, r₄, r₆의 홀짝이 같고, 나머지의 조합은 60마다 반복됩니다.",
+          "n이 짝수이면 서로 다른 조건에서 r₂=0, r₄=2, r₆=4입니다. r₃=1이므로 r₅=3입니다. 홀수라면 차례로 1,3,5,2이고 r₅는 0 또는 4입니다.",
+          "0부터 59까지에서 표의 나머지 조합을 만족하는 수를 찾으면 35, 58, 59입니다.",
+          "1000보다 작은 양의 정수 중 35와 같은 나머지는 17개, 58과 59와 같은 나머지는 각각 16개입니다. 합은 49입니다."
         ]),
         en: Object.freeze([
-          "The condition is periodic modulo 60. Let r_k be the remainder modulo k. The parities of r₂, r₄, and r₆ agree, and r₃≡r₆ (mod 3). If r₂=0, distinctness forces r₄=2, r₆=4, r₃=1, and r₅=3, so n≡58 (mod 60).",
-          "If r₂=1, then r₄=3, r₆=5, r₃=2, and r₅ can only be 0 or 4, giving n≡35 or 59 (mod 60). Below 1000, the 35 class has 17 positive integers and the 58 and 59 classes have 16 each, for a total of 49."
+          "Let rₖ be the remainder when n is divided by k. The remainders r₂, r₄ and r₆ share a parity. All the remainders repeat every 60.",
+          "For even n, distinctness forces r₂=0, r₄=2, r₆=4. Then r₃=1 and r₅=3. For odd n the first four are 1,3,5,2, leaving r₅=0 or 4.",
+          "Checking 0 through 59 against these combinations gives 35, 58 and 59.",
+          "Among positive integers below 1000, the residue 35 occurs 17 times. Residues 58 and 59 occur 16 times each, for 49 total."
         ])
       }),
-      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-03" })
+      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-11" })
     }),
     "2023|I|8": Object.freeze({
       year: 2023, form: "I", question: 8, answer: "125",
@@ -960,19 +993,25 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["内切圆与平行边", "点到切线距离", "三角函数方程"]), ko: Object.freeze(["내접원과 평행한 변", "접선까지 거리", "삼각방정식"]), en: Object.freeze(["incircle and parallel sides", "distance to a tangent", "trigonometric equations"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "到平行边DA、BC的距离之和等于菱形高，所以高为9+16=25，内切圆半径为25/2。把内切圆心置于原点，令DA、BC分别为y=25/2与y=−25/2。点P到DA距离9，故y_P=7/2；又P在内切圆上，因此x_P=±12。",
-          "令α=∠BAD。可把AB切线写成x sinα+y cosα=−25/2，内部点到直线的有向距离为x sinα+y cosα+25/2。令该距离等于5并代入P，排除x=12后得到24sinα−7cosα=15。联立sin²α+cos²α=1，sinα为4/5或44/125；后者会使cosα<0，与锐角条件矛盾。于是边长=高/sinα=25/(4/5)=125/4，周长为125。"
+          "到两条平行边的距离相加，得高 25。内切圆与两边相切，所以半径是 25/2。",
+          "把圆心放在原点。P 到上边的距离是 9，所以 y=7/2。由圆的方程得 x=±12。",
+          "设 α=∠BAD。由 P 到 AB 的距离为 5，得到 x=−12 且 24sin α−7cos α=15。根 44/125 会使 cos α 为负，所以锐角条件下只剩 sin α=4/5。",
+          "用高 25 除以 sin α 得边长 125/4，周长是 125。"
         ]),
         ko: Object.freeze([
-          "평행한 변 DA와 BC까지의 거리는 합이 마름모의 높이이므로 높이는 9+16=25입니다. 내접원의 반지름은 25/2입니다. 내접원 중심을 원점으로 두고 DA, BC를 각각 y=25/2, y=−25/2로 놓습니다. P에서 DA까지 거리가 9이므로 y_P=7/2이고, P가 내접원 위에 있어 x_P=±12입니다.",
-          "α=∠BAD라 하겠습니다. AB 접선은 x sinα+y cosα=−25/2로 둘 수 있고, 내부 점에서 직선까지의 거리는 x sinα+y cosα+25/2입니다. 이 거리를 5로 두고 P를 대입하면 x=12는 불가능하여 x=−12이고, 24sinα−7cosα=15를 얻습니다. sin²α+cos²α=1과 풀면 sinα=4/5 또는44/125입니다. 후자는 cosα<0을 만들어 예각 조건에 어긋납니다. 따라서 변 길이는 높이/sinα=25/(4/5)=125/4이고 둘레는125입니다."
+          "서로 평행한 두 변까지의 거리를 더하면 높이 25입니다. 내접원이 두 변에 모두 닿으므로 반지름은 25/2입니다.",
+          "내접원 중심을 원점에 놓습니다. P는 위쪽 변에서 9만큼 떨어져 y=7/2입니다. 원의 방정식으로 x=±12입니다.",
+          "α=∠BAD라 하면 AB까지 거리 5인 조건에서 x=−12이고 24sin α−7cos α=15입니다. sin α의 후보 44/125는 cos α를 음수로 만들므로 예각 조건에서 4/5만 남습니다.",
+          "높이 25를 sin α로 나누면 한 변은 125/4입니다. 둘레는 125입니다."
         ]),
         en: Object.freeze([
-          "Distances from P to the parallel sides DA and BC add to the rhombus height, so the height is 9+16=25 and the incircle radius is 25/2. Center the incircle at the origin and set DA, BC to y=25/2 and y=−25/2. Since P is 9 from DA, y_P=7/2; because P lies on the incircle, x_P=±12.",
-          "Let α=∠BAD. Orient the tangent AB as x sinα+y cosα=−25/2, so the interior point's distance to it is x sinα+y cosα+25/2. Setting this equal to 5 at P rules out x=12 and gives 24sinα−7cosα=15. Combining with sin²α+cos²α=1 yields sinα=4/5 or 44/125; the latter makes cosα negative, contradicting the acute angle. Thus the side length is height/sinα=25/(4/5)=125/4, and the perimeter is 125."
+          "The distances to the two parallel sides add to the height 25. The incircle touches both sides, so its radius is 25/2.",
+          "Place the centre at the origin. Point P is 9 below the top side, giving y=7/2. The circle equation gives x=±12.",
+          "Let α be angle BAD. The distance 5 to AB forces x=−12 and 24sin α−7cos α=15. The root 44/125 would make cos α negative, so only sin α=4/5 fits the acute angle.",
+          "Divide height 25 by sin α to get side length 125/4. The perimeter is 125."
         ])
       }),
-      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-03" })
+      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-11" })
     }),
     "2023|I|9": Object.freeze({
       year: 2023, form: "I", question: 9, answer: "738",
@@ -980,19 +1019,25 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["因式分解", "韦达定理", "分类计数"]), ko: Object.freeze(["인수분해", "근과 계수의 관계", "경우 나누기"]), en: Object.freeze(["factoring", "Vieta's formulas", "case counting"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "设p(x)=x³+ax²+bx+c。因p(m)=p(2)且m≠2，必有m为二次因式Q(x)=x²+(a+2)x+(b+2a+4)的整数根。要求Q除m外恰有一个不同的整数根，分两类：Q的两个根为2与k（k≠2），或Q有重根k（k≠2）。",
-          "第一类由根和、积得a=−4−k、b=4k+4。限制−20≤b≤20给出−6≤k≤4，除去k=2后有10组(a,b)。第二类得a=−2k−2、b=k²+4k；结合系数范围可得−6≤k≤1，恰有8组。两类不重叠，共18组。c有41种选择，因此共有18·41=738个多项式。"
+          "从 p(x)−p(2) 中提出 x−2。得到的二次式必须恰有一个不同于 2 的整数根。",
+          "首一二次式若有一个整数根，另一个根也是整数。根是 2 与 k 时，a=−4−k、b=4k+4。允许范围内排除 2 后有十个 k。",
+          "若 k 是重根，则 a=−2k−2、b=k²+4k。由系数的范围，k 是 −6 到 1 的八个整数。",
+          "两种情形的系数对没有重复。c 在相减时消去，所以有 41 种选法。合计 (10+8)×41=738。"
         ]),
         ko: Object.freeze([
-          "p(x)=x³+ax²+bx+c라 하겠습니다. p(m)=p(2), m≠2이므로 m은 Q(x)=x²+(a+2)x+(b+2a+4)의 정수근입니다. Q가 m 외에 서로 다른 정수근을 정확히 하나 더 갖는 경우를 나눕니다. Q의 두 근이 2와 k인 경우, 또는 k가 중근인 경우입니다. 여기서 k≠2입니다.",
-          "첫째 경우 근의 합과 곱으로 a=−4−k, b=4k+4입니다. −20≤b≤20에서 −6≤k≤4이고 k=2를 빼면 (a,b)는 10쌍입니다. 중근인 경우 a=−2k−2, b=k²+4k이며 계수 범위를 적용하면 k=−6,…,1의 8쌍입니다. 두 경우는 겹치지 않습니다. c는 −20부터20까지 41개이므로 전체는 (10+8)·41=738입니다."
+          "p(x)−p(2)에서 x−2를 묶습니다. 남은 이차식은 2가 아닌 서로 다른 정수근을 정확히 하나 가져야 합니다.",
+          "정수근 하나가 있으면 다른 근도 정수입니다. 이차식의 근이 2와 k이면 계수는 a=−4−k, b=4k+4입니다. 범위에서 k=2를 빼면 10가지입니다.",
+          "이차식이 중근 k를 가지면 a=−2k−2, b=k²+4k입니다. 두 계수의 범위를 만족하는 k는 −6부터 1까지 여덟 개입니다.",
+          "두 경우의 (a,b)는 서로 겹치지 않습니다. p(x)−p(2)에서 c는 없어지므로 −20부터 20까지 모두 가능합니다. (10+8)×41=738입니다."
         ]),
         en: Object.freeze([
-          "Let p(x)=x³+ax²+bx+c. Since p(m)=p(2) with m≠2, m is an integer root of Q(x)=x²+(a+2)x+(b+2a+4), where p(x)−p(2)=(x−2)Q(x). Q must have exactly one distinct integer root other than m. Thus its roots are either 2 and k, or a repeated k, with k≠2.",
-          "In the first case Vieta gives a=−4−k and b=4k+4. The coefficient bound gives −6≤k≤4; excluding 2 leaves 10 pairs (a,b). In the repeated-root case, a=−2k−2 and b=k²+4k; the coefficient bounds allow k=−6,…,1, giving 8 pairs. The cases are disjoint. There are 41 choices for c, so the total is (10+8)·41=738."
+          "Factor x−2 out of p(x)−p(2). The quadratic must contribute exactly one distinct integer root different from 2.",
+          "If this monic quadratic has one integer root, the other is also an integer. For roots 2 and k, a=−4−k and b=4k+4. The allowed range contains ten k after excluding 2.",
+          "For a double root k, a=−2k−2 and b=k²+4k. The coefficient bounds allow the eight integers from −6 to 1.",
+          "The two cases give disjoint coefficient pairs. Since c cancels out, it has 41 choices. The total is (10+8)×41=738."
         ])
       }),
-      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-03" })
+      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-11" })
     }),
     "2023|I|10": Object.freeze({
       year: 2023, form: "I", question: 10, answer: "944",
@@ -1000,19 +1045,25 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["配平方程", "余数周期", "取整求和"]), ko: Object.freeze(["합을 0에 맞추기", "나머지 주기", "바닥 함수의 합"]), en: Object.freeze(["balancing the raw sum", "remainder periodicity", "floor sums"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "令S(a)=Σₙ₌₁²⁰²³ floor((n²−na)/5)。未取整的分子和为Σn²−aΣn=Σn((2n+1)/3−a)，仅当a=1349时为0；a为其他整数时，其绝对值至少增加Σn=2,047,276，除以5后远大于2023次取整可能带来的误差，所以符合−1000<S(a)<1000的唯一a是1349。",
-          "对a=1349，n²−1349n≡n(n+1) (mod 5)。按n模5的余数0,1,2,3,4，余数依次为0,2,1,2,0；404个完整周期贡献2020，最后的1,2,3三个余数再贡献5，余数总和为2025。因此S(1349)=(0−2025)/5=−405，所求a+S(a)=1349−405=944。"
+          "向下取整前，分子和是 Σn²−aΣn。由 Σn²/Σn=(2×2023+1)/3=1349，分子和可写成 (1349−a)Σn。",
+          "若 a 不是 1349，分子和的绝对值至少是 2047276。除以 5 后，每项不到 1 的取整误差也不足以使 |S(a)| 小于 1000。",
+          "a=1349 时，分子与 n(n+1) 除以 5 的余数相同。每个周期的余数和是 5。把 404 个完整周期与最后三项相加，得到 2025。",
+          "分子和减去余数和，再除以 5，得到 S(1349)=−405，所以 1349−405=944。"
         ]),
         ko: Object.freeze([
-          "S(a)=Σₙ₌₁²⁰²³⌊(n²−na)/5⌋라 두겠습니다. 바닥 함수를 빼기 전 분자 합은 Σn²−aΣn=Σn((2n+1)/3−a)입니다. 이 합이 0이 되는 정수는 a=1349뿐입니다. 다른 정수 a에서는 합이 최소 Σn=2,047,276만큼 변하므로, 2023개의 바닥 처리 오차를 고려해도 −1000<S(a)<1000이 될 수 없습니다.",
-          "a=1349일 때 분자는 n²−1349n≡n(n+1) (mod 5)입니다. n mod5가 0,1,2,3,4일 때 나머지는 0,2,1,2,0으로 한 주기의 합은5입니다. 404주기와 남은 세 항의 합으로 나머지 총합은 2025입니다. 따라서 S(1349)=(0−2025)/5=−405이고, a+S(a)=1349−405=944입니다."
+          "내림하기 전 분자의 합은 Σn²−aΣn입니다. Σn²/Σn=(2×2023+1)/3=1349이므로 (1349−a)Σn으로 묶을 수 있습니다.",
+          "a가 1349가 아니면 분자의 합은 적어도 2047276만큼 0에서 떨어져 있습니다. 5로 나눈 뒤 한 항당 1보다 작은 내림 오차를 더해도 |S(a)|가 1000을 넘습니다.",
+          "a=1349이면 n²−an은 5로 나눈 나머지가 n(n+1)과 같습니다. 나머지 표의 합은 한 주기에 5이고, 404주기와 마지막 세 항을 더하면 2025입니다.",
+          "내림값의 합은 분자 합에서 나머지 합을 뺀 뒤 5로 나눈 값입니다. S(1349)=−405이므로 1349−405=944입니다."
         ]),
         en: Object.freeze([
-          "Let S(a)=Σₙ₌₁²⁰²³ floor((n²−na)/5). Before flooring, the numerator sum is Σn²−aΣn=Σn((2n+1)/3−a), which is zero only at the integer a=1349. Any other integer changes this sum by at least Σn=2,047,276; after division by 5, that is far larger than the total possible error from 2023 floors. Hence 1349 is the only a for which −1000<S(a)<1000.",
-          "For a=1349, n²−1349n≡n(n+1) (mod 5). As n mod 5 is 0,1,2,3,4, the remainders are 0,2,1,2,0, summing to 5 per block. There are 404 full blocks; the last three remainders add 5, so the total remainder sum is 2025. Thus S(1349)=(0−2025)/5=−405 and a+S(a)=1349−405=944."
+          "Before flooring, the numerator sum is Σn²−aΣn. The ratio Σn²/Σn=(2×2023+1)/3=1349 gives (1349−a)Σn.",
+          "For any other a, the numerator sum is at least 2047276 away from zero. Divide by 5. Even an error of nearly 1 in each floor cannot bring |S(a)| below 1000.",
+          "For a=1349, the numerator has the same remainder as n(n+1) modulo 5. Each block contributes 5. The 404 blocks and three extra terms give 2025.",
+          "Subtract the remainders from the numerator sum and divide by 5. This gives S(1349)=−405 and 1349−405=944."
         ])
       }),
-      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-03" })
+      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-11" })
     }),
     "2023|I|11": Object.freeze({
       year: 2023, form: "I", question: 11, answer: "235",
@@ -1020,19 +1071,25 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["唯一相邻对", "不相邻子集", "斐波那契递推"]), ko: Object.freeze(["유일한 연속 쌍", "비인접 부분집합", "피보나치 수열"]), en: Object.freeze(["unique adjacent pair", "nonadjacent subsets", "Fibonacci recurrence"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "先指定唯一的相邻对{k,k+1}，其中1≤k≤9。为避免出现第二对相邻整数，k−1和k+2（若在集合范围内）必须不选；其余左侧有k−2个位置，右侧有8−k个位置，各自都不能选相邻数。",
-          "长度为m的线段中，不含相邻位置的子集数为Fₘ₊₂（F₁=F₂=1）。所以固定k的方案数为F_kF₁₀₋ₖ。对k=1,…,9求和，得到235。唯一相邻对保证每个集合只计一次。"
+          "设唯一一对连续整数为 k 与 k+1，其中 k 可取 1 到 9。",
+          "若 k−1 或 k+2 在范围内，就排除它们，以免在选出的这一对旁边再形成一对连续整数。",
+          "在左右两段各选互不相邻的数。讨论选或不选一段的第一个数，得到斐波那契递推。两段的选法数相乘为 FₖF₁₀₋ₖ。",
+          "把九个 k 的选法数相加，得到 235。每个子集的唯一连续对确定了 k，所以没有重复。"
         ]),
         ko: Object.freeze([
-          "유일한 연속 쌍을 {k,k+1}로 먼저 고릅니다(1≤k≤9). 다른 연속 쌍이 생기지 않으려면 k−1과 k+2는 선택할 수 없습니다. 그러면 왼쪽에 k−2개, 오른쪽에 8−k개의 자리가 남으며, 각 구간에서 서로 이웃한 수를 동시에 고르면 안 됩니다.",
-          "길이 m인 구간에서 인접한 위치를 고르지 않는 부분집합 수는 Fₘ₊₂입니다(F₁=F₂=1). 따라서 고정한 k에 대한 수는 F_kF₁₀₋ₖ이고, k=1부터9까지 합하면 235입니다. 유일한 연속 쌍을 기준으로 나눴으므로 중복 계산도 없습니다."
+          "유일하게 연속한 두 수를 k와 k+1로 놓습니다. 가능한 시작 k는 1부터 9까지입니다.",
+          "k−1과 k+2가 범위에 있으면 제외합니다. 그래야 고른 쌍의 옆에 또 다른 연속 쌍이 생기지 않습니다.",
+          "왼쪽과 오른쪽에서 서로 붙지 않게 고릅니다. 길이 m인 구간에서 첫 수를 고르거나 건너뛰면 피보나치 점화식이 나옵니다. 두 구간의 경우의 수를 곱하면 FₖF₁₀₋ₖ입니다.",
+          "아홉 k에 대한 경우의 수를 더하면 235입니다. 각 부분집합에는 연속 쌍이 하나뿐이므로 중복되지 않습니다."
         ]),
         en: Object.freeze([
-          "Choose the unique consecutive pair {k,k+1}, where 1≤k≤9. To prevent another such pair, k−1 and k+2 must be omitted when they lie in the set. This leaves k−2 positions on the left and 8−k on the right, with no adjacent choices within either block.",
-          "The number of subsets of a length-m block with no adjacent positions is Fₘ₊₂, where F₁=F₂=1. Thus a fixed k contributes F_kF₁₀₋ₖ. Summing for k=1,…,9 gives 235. Each subset is counted once because its unique adjacent pair determines k."
+          "Call the only consecutive pair k and k+1. Its first element k can be any integer from 1 to 9.",
+          "Exclude k−1 and k+2 when they are in range. Otherwise there would be another consecutive pair beside the chosen pair.",
+          "Choose nonadjacent entries on each side. Taking or skipping the first entry gives the Fibonacci recurrence for a block. Multiplying the two block counts gives FₖF₁₀₋ₖ.",
+          "The nine counts add to 235. The unique consecutive pair determines k, so no subset is counted twice."
         ])
       }),
-      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-03" })
+      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-11" })
     }),
     "2023|I|12": Object.freeze({
       year: 2023, form: "I", question: 12, answer: "75",
@@ -1040,19 +1097,25 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["Viviani定理", "方向向量", "正切与余切"]), ko: Object.freeze(["비비아니 정리", "방향벡터", "탄젠트와 코탄젠트"]), en: Object.freeze(["Viviani's theorem", "direction vectors", "tangent and cotangent"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "设等边三角形边长为55，取B=(0,0)、C=(55,0)、A=(55/2,55√3/2)。由题给距离，D=(7,0)、E=(40,15√3)、F=(15/2,15√3/2)。令三条边的单位方向向量依次为u₁（C到A）、u₂（A到B）、u₃（B到C），则u₁+u₂+u₃=0。",
-          "每个等式∠AEP=∠BFP=∠CDP=θ把P到对应边的投影写成有向距离乘cotθ。把三个投影关系相加，含P的项因u₁+u₂+u₃=0而抵消。三个固定点的内积为E·u₁=5/2、F·u₂=−15、D·u₃=7，故(55√3/2)cotθ=11/2。于是cotθ=1/(5√3)，tan²θ=75。"
+          "取 B=(0,0)、C=(55,0)。在等边三角形的边上量出给定的长度，得到板书中的 D、E、F 坐标。",
+          "取 C→A、A→B、B→C 三个方向。若公共角为 θ，从各点指向 P 的向量沿边的分量等于到该边的垂距乘 cot θ。",
+          "三个单位方向向量的和是 0，所以含 P 的项抵消。减去三个固定点的内积之和 −11/2，得到投影之和 11/2。三个垂距的和是等边三角形的高。",
+          "得到 (55√3/2)cot θ=11/2，因此 cot θ=1/(5√3)，tan²θ=75。"
         ]),
         ko: Object.freeze([
-          "한 변이 55인 정삼각형을 B=(0,0), C=(55,0), A=(55/2,55√3/2)로 둡니다. 조건에서 D=(7,0), E=(40,15√3), F=(15/2,15√3/2)입니다. 세 변의 단위 방향벡터를 u₁(C에서 A), u₂(A에서 B), u₃(B에서 C)로 두면 u₁+u₂+u₃=0입니다.",
-          "각이 θ인 세 조건을 해당 변 방향으로 투영하면 P의 투영항은 각 점에서 변까지의 유향거리와 cotθ의 곱으로 표현됩니다. 세 식을 더하면 P항은 단위벡터 합이 0이라 없어집니다. 고정항은 E·u₁=5/2, F·u₂=−15, D·u₃=7이므로 (55√3/2)cotθ=11/2입니다. 따라서 cotθ=1/(5√3), tan²θ=75입니다."
+          "B=(0,0), C=(55,0)으로 놓습니다. 정삼각형에서 주어진 거리를 각 변 방향으로 재면 D, E, F의 좌표가 판서와 같습니다.",
+          "세 변을 C→A, A→B, B→C 방향으로 봅니다. 같은 각이 θ이면, 각 점에서 P로 간 벡터의 변 방향 성분은 그 변까지의 수직거리와 cot θ의 곱입니다.",
+          "세 단위벡터의 합은 0입니다. 따라서 P가 들어간 내적은 없어지고, 고정점의 내적 합 −11/2를 빼서 세 투영의 합이 11/2가 됩니다. 수직거리의 합은 정삼각형의 높이입니다.",
+          "정리하면 (55√3/2)cot θ=11/2입니다. cot θ=1/(5√3)이므로 tan²θ=75입니다."
         ]),
         en: Object.freeze([
-          "For the equilateral triangle of side 55, set B=(0,0), C=(55,0), and A=(55/2,55√3/2). The given distances give D=(7,0), E=(40,15√3), and F=(15/2,15√3/2). Let u₁,u₂,u₃ be unit vectors along C→A, A→B, and B→C. They sum to zero.",
-          "Project each equal-angle condition onto its corresponding side direction; the projection of P is the signed distance to that side times cotθ. Adding the three relations cancels all P terms because u₁+u₂+u₃=0. The fixed dot products are E·u₁=5/2, F·u₂=−15, and D·u₃=7, giving (55√3/2)cotθ=11/2. Hence cotθ=1/(5√3), so tan²θ=75."
+          "Set B=(0,0) and C=(55,0). Measuring the given lengths along the equilateral triangle’s sides gives the displayed coordinates of D, E and F.",
+          "Use directions C→A, A→B and B→C. For the common angle θ, each along-side component towards P equals the perpendicular distance to that side times cot θ.",
+          "The unit directions sum to zero, so the terms involving P cancel. Subtract the fixed sum −11/2 to get a total projection of 11/2. The three distances sum to the altitude.",
+          "Then (55√3/2)cot θ=11/2. Thus cot θ=1/(5√3) and tan²θ=75."
         ])
       }),
-      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-03" })
+      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-11" })
     }),
     "2023|I|13": Object.freeze({
       year: 2023, form: "I", question: 13, answer: "125",
@@ -1060,19 +1123,25 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["棱长与点积", "Gram行列式", "体积比"]), ko: Object.freeze(["모서리 길이와 내적", "그람 행렬식", "부피의 비"]), en: Object.freeze(["edge lengths and dot products", "Gram determinant", "volume ratio"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "设从同一顶点出发的棱向量为u,v,w。菱形面的对角线平方为|u+v|²与|u−v|²，分别是21和31；相减得|u|²+|v|²=26，每条棱平方为13，因此u·v=±5/2。同理另外两个点积也各为±5/2。",
-          "体积平方是Gram矩阵的行列式：V²=13³+2(u·v)(v·w)(w·u)−13[(u·v)²+(v·w)²+(w·u)²]。乘积取正负给出V²分别为7938/4与7688/4。较大体积/较小体积=√(7938/7688)=63/62，故m+n=125。"
+          "设同一顶点引出的棱向量为 u、v、w。菱形的对角线向量是 u+v 和 u−v。两条对角线长度的平方相加，得每条棱长的平方是 13。",
+          "用对角线长度的平方之差，得 u·v=±5/2。另外两个内积也有同样的可能。三个内积乘积的符号决定体积平方。",
+          "格拉姆矩阵 G 由两两内积组成，它的行列式等于体积平方。内积乘积为正时是 7938/4，为负时是 7688/4。",
+          "两体积之比是两个平方值之比的平方根，即 63/62。所求的和是 125。"
         ]),
         ko: Object.freeze([
-          "한 꼭짓점에서 나가는 모서리 벡터를 u,v,w라 합시다. 마름모 면의 대각선 제곱은 |u+v|²와 |u−v|²이고, 주어진 값 21과31의 차로부터 |u|²+|v|²=26입니다. 각 모서리 제곱이13이므로 u·v=±5/2이며 다른 두 내적도 각각 ±5/2입니다.",
-          "부피 제곱은 그람 행렬식입니다. V²=13³+2(u·v)(v·w)(w·u)−13[(u·v)²+(v·w)²+(w·u)²]입니다. 내적 세 개의 곱이 양수/음수일 때 V²은 각각 7938/4, 7688/4입니다. 큰 부피와 작은 부피의 비는 √(7938/7688)=63/62이므로 m+n=125입니다."
+          "같은 꼭짓점에서 나온 모서리 벡터를 u,v,w라 둡니다. 마름모의 두 대각선 벡터는 u+v, u−v입니다. 두 길이의 제곱을 더하면 각 모서리 길이의 제곱은 13입니다.",
+          "대각선 길이의 제곱 차로 u·v=±5/2를 얻습니다. 나머지 두 내적도 같습니다. 부피의 제곱을 결정하는 것은 세 내적을 곱한 값의 부호입니다.",
+          "세 벡터의 내적을 배열한 그람 행렬 G의 행렬식은 부피의 제곱입니다. 곱의 부호가 양수이면 7938/4, 음수이면 7688/4입니다.",
+          "큰 부피와 작은 부피의 비는 두 제곱값의 비에 제곱근을 씌운 63/62입니다. 구하는 합은 125입니다."
         ]),
         en: Object.freeze([
-          "Let u,v,w be the three edge vectors from one vertex. The rhombus face diagonals have squared lengths |u+v|² and |u−v|²; their given values 21 and 31 imply |u|²+|v|²=26. Since each edge has squared length 13, u·v=±5/2. The other two pairwise dot products are also ±5/2.",
-          "The squared volume is the Gram determinant: V²=13³+2(u·v)(v·w)(w·u)−13[(u·v)²+(v·w)²+(w·u)²]. The positive and negative signs of the product give V²=7938/4 and 7688/4. The volume ratio is √(7938/7688)=63/62, so m+n=125."
+          "Let u,v,w be edge vectors at one vertex. The face diagonals are u+v and u−v. Adding their squared lengths gives squared edge length 13.",
+          "Subtracting the squared diagonal lengths gives u·v=±5/2. The other two dot products have the same possibilities. Their product’s sign determines the squared volume.",
+          "The Gram matrix G holds the pairwise dot products. Its determinant is the squared volume: 7938/4 for a positive product and 7688/4 for a negative product.",
+          "The volume ratio is the square root of the ratio of these values, or 63/62. The requested sum is 125."
         ])
       }),
-      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-03" })
+      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-11" })
     }),
     "2023|I|14": Object.freeze({
       year: 2023, form: "I", question: 14, answer: "608",
@@ -1080,19 +1149,25 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["模12网格", "状态转移", "最大公约数条件"]), ko: Object.freeze(["mod 12 격자", "상태 전이", "최대공약수 조건"]), en: Object.freeze(["modulo-12 grid", "state transitions", "gcd condition"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "把两只手的位置记为模12坐标(i,j)。每一步只能让一个坐标加1。记录每次从第j行离开时的列集合S_j；为使下一行的到达位置衔接，必须有S_(j−1)=S_j+1（模12）。所以所有S_j由S₀决定，且其大小c固定。",
-          "沿着行列移动所成的回路能覆盖全部144个格点，当且仅当c与12互素；否则会分成多个较短回路。可选c为1,5,7,11。对每个c，选择S₀有C(12,c)种，因此总数C(12,1)+C(12,5)+C(12,7)+C(12,11)=1608，除以1000的余数为608。"
+          "把 12 点位置记作 0，用 (i,j) 表示两根指针的位置。每次只把一个坐标加 1。共有 144 个状态。",
+          "设 Sⱼ 是第 j 行中向上移动的列的集合。每格必须恰有一个前驱，因此 Sⱼ₋₁=Sⱼ+1。向上走的条件是 i+j 属于 S₀。",
+          "每走一步，i+j 增加 1。走十二步后，j 增加 c，其中 c 是 S₀ 的大小。当且仅当 c 与 12 互质时，才能遍历十二行。",
+          "c 可取 1、5、7、11。数出对应 S₀ 的选法，得到 12+792+792+12=1608。除以 1000 的余数是 608。"
         ]),
         ko: Object.freeze([
-          "두 손의 위치를 (i,j)∈Z₁₂²로 나타냅니다. 매 단계에서 한 좌표만 1 증가합니다. j행에서 다음 행으로 나갈 때의 열 집합을 S_j라 하면, 행 사이 연결 때문에 S_(j−1)=S_j+1 (mod12)여야 합니다. 따라서 모든 S_j는 S₀로 정해지고 그 크기 c는 일정합니다.",
-          "이 이동이 144개 위치를 하나의 순환으로 모두 방문할 조건은 c와12가 서로소인 것입니다. 아니면 여러 짧은 순환으로 분리됩니다. 가능한 c는1,5,7,11이고, 각 c에 대해 S₀를 고르는 수는 C(12,c)입니다. 합은 C(12,1)+C(12,5)+C(12,7)+C(12,11)=1608이므로 나머지는608입니다."
+          "12를 0으로 놓고 두 바늘의 위치를 (i,j)라 둡니다. 한 번에 한 좌표만 1 늘어납니다. 가능한 상태는 144개입니다.",
+          "j행에서 한 칸 위로 나가는 열의 집합을 Sⱼ라 둡니다. 각 칸으로 들어오는 화살표가 하나여야 하므로 Sⱼ₋₁=Sⱼ+1입니다. 위로 움직일 조건은 i+j가 S₀에 속하는 것입니다.",
+          "한 번 움직일 때마다 i+j는 1 늘어납니다. 12번 움직이면 S₀의 크기 c만큼 j가 늘어납니다. 12개 행을 모두 돌려면 c와 12가 서로소여야 합니다.",
+          "가능한 c는 1,5,7,11입니다. 각각 S₀의 선택을 세면 12+792+792+12=1608가지입니다. 1000으로 나눈 나머지는 608입니다."
         ]),
         en: Object.freeze([
-          "Represent the two hand positions by (i,j) in Z₁₂². At each move exactly one coordinate increases by 1. Let S_j be the set of columns from which the path exits row j. To connect consecutive rows, S_(j−1)=S_j+1 modulo 12. Thus all these sets are determined by S₀ and have the same size c.",
-          "The resulting walk is one cycle through all 144 states exactly when gcd(c,12)=1; otherwise it splits into shorter cycles. Hence c∈{1,5,7,11}. Choosing S₀ gives C(12,c) possibilities, for a total C(12,1)+C(12,5)+C(12,7)+C(12,11)=1608. The requested remainder is 608."
+          "Call position 12 zero and write the hand positions as (i,j). A move adds 1 to exactly one coordinate. There are 144 states.",
+          "Let Sⱼ be the columns that move up from row j. Every cell must have one predecessor, so Sⱼ₋₁=Sⱼ+1. The up move occurs exactly when i+j belongs to S₀.",
+          "Each move increases i+j by 1. Over twelve moves j increases by c, the size of S₀. This visits every row exactly when c and 12 are coprime.",
+          "The possible c are 1,5,7,11. Count the choices of S₀ to get 12+792+792+12=1608. The remainder modulo 1000 is 608."
         ])
       }),
-      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-03" })
+      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-11" })
     }),
     "2023|I|15": Object.freeze({
       year: 2023, form: "I", question: 15, answer: "349",
@@ -1100,19 +1175,28 @@
       conceptsByLocale: Object.freeze({ "zh-Hans": Object.freeze(["复数立方", "边长关系", "有界枚举"]), ko: Object.freeze(["복소수의 세제곱", "변 길이 조건", "유한 범위 점검"]), en: Object.freeze(["complex cubes", "side-length conditions", "bounded enumeration"]) }),
       explanation: Object.freeze({
         "zh-Hans": Object.freeze([
-          "令z=a+bi、p=a²+b²。p=2可以成立，但不是最大值。奇素数情形由符号与交换对称性可设a>b>0；此时a,b奇偶性不同。展开z³并因式分解：Re(z³)+Im(z³)=(a−b)(p+4ab)，Re(z³)−Im(z³)=(a+b)(p−4ab)。三边p、|Re(z³)|、|Im(z³)|构成三角形，当且仅当两实部虚部绝对值之和大于p，且两者之差的绝对值小于p。第一条件自动成立，因为(a−b)(p+4ab)>p；第二条件等价于(a+b)|p−4ab|<p。",
-          "记f(a)=a²+b²−4ab。由a+b>√p，必要条件是|f(a)|<√p<32；并且a≤31、b≤21。若b≥9，凸二次函数f在a∈[b,31]上的最大值在端点，且f(b)≤−162、f(31)≤−74，矛盾，所以b≤8。若b≥2且b<a≤3b，则f(a)≤−2b²<−√p，也不可能。对a>3b，f每增一单位的增量大于1，而√(a²+b²)的增量小于1，因此边界只需检查相邻整数；结合a、b奇偶相反，逐一得到候选(a,b)：(4,1),(7,2),(12,3),(15,4),(18,5),(23,6),(26,7),(29,8)，对应p=17,53,153,241,349,565,725,905。去掉合数后最大的是349。取z=18+5i，z³=4482+4735i，且两大边之差为253<349，确实构成三角形。"
+          "对奇素数，可用对称性只检查 a>b>0 且奇偶性不同的情形。p=a²+b²<1000，所以 a≤31。若 b≥22，则 p≥23²+22²=1013，因此 b≤21。",
+          "设 z³ 的实部和虚部为 u、v。|u| 与 |v| 的和大于 p。要构成三角形，还需两长度之差的绝对值小于 p，等价于 (a+b)|p−4ab|<p。",
+          "设 f(a)=p−4ab，则 |f(a)|<√p<32。若 9≤b≤21，凸函数 f 在 a=b 与 a=31 两端都小于 −32，因此只能有 b≤8。",
+          "在 1≤b≤8、b<a≤31 内检查奇偶性、p<1000 及三角形不等式。表中的素数为 17、53、241、349。",
+          "取 z=18+5i，得 z³=4482+4735i。实部与虚部都为正，两条长边相差 253<349。因此最大素数是 349。"
         ]),
         ko: Object.freeze([
-          "z=a+bi, p=a²+b²라 둡니다. p=2도 조건을 만족하지만 최댓값은 아닙니다. 홀수 소수라면 부호와 좌표 교환 대칭으로 a>b>0이라 둘 수 있고, a,b의 홀짝은 서로 다릅니다. 전개하면 Re(z³)+Im(z³)=(a−b)(p+4ab), Re(z³)−Im(z³)=(a+b)(p−4ab)입니다. p, |Re(z³)|, |Im(z³)|가 삼각형의 변이 되려면 두 실수부·허수부 절댓값의 합은 p보다 크고, 차의 절댓값은 p보다 작아야 합니다. 첫 조건은 (a−b)(p+4ab)>p라 자동으로 성립하고, 둘째 조건은 (a+b)|p−4ab|<p입니다.",
-          "f(a)=a²+b²−4ab라 하면 a+b>√p이므로 |f(a)|<√p<32가 필요합니다. 또 a≤31, b≤21입니다. b≥9라면 볼록한 f가 구간 a∈[b,31]에서 양 끝점 값보다 커질 수 없는데, f(b)≤−162이고 f(31)≤−74여서 모순입니다. 따라서 b≤8입니다. b≥2, b<a≤3b이면 f(a)≤−2b²<−√p여서 제외됩니다. a>3b에서는 f의 증가량이 √(a²+b²)의 증가량보다 커서 경계 부근의 인접 정수만 확인하면 됩니다. 홀짝 조건과 함께 확인한 후보 (a,b)는 (4,1),(7,2),(12,3),(15,4),(18,5),(23,6),(26,7),(29,8)이고 p는 각각 17,53,153,241,349,565,725,905입니다. 합성수를 제외하면 최댓값은349입니다. z=18+5i일 때 z³=4482+4735i이며 두 큰 변의 차 253이 349보다 작으므로 실제 삼각형이 됩니다."
+          "홀수 소수에서는 대칭을 써서 a>b>0만 검사합니다. p=a²+b²<1000이므로 a≤31이고, b≥22이면 p≥23²+22²=1013이라 b≤21입니다. a,b의 홀짝은 다릅니다.",
+          "z³의 실수부를 u, 허수부를 v라 둡니다. |u|와 |v|의 합은 p보다 큽니다. 삼각형이 되려면 두 길이의 차가 p보다 작아야 하므로 (a+b)|p−4ab|<p입니다.",
+          "f(a)=p−4ab로 놓으면 |f(a)|<√p<32입니다. b≥9, b≤21에서는 f가 볼록이고 a=b와 31에서 모두 −32 이하라서 불가능합니다. 따라서 b≤8입니다.",
+          "1≤b≤8과 b<a≤31에서 홀짝, p<1000, 삼각형 부등식을 검사합니다. 표의 p 중 소수는 17, 53, 241, 349입니다.",
+          "z=18+5i일 때 z³=4482+4735i입니다. 두 긴 변의 차가 253으로 349보다 작고 두 변은 양수이므로 삼각형이 됩니다. 가장 큰 소수는 349입니다."
         ]),
         en: Object.freeze([
-          "Write z=a+bi and p=a²+b². The prime p=2 works but cannot be maximal. For an odd prime, sign and coordinate symmetries let us assume a>b>0; a and b have opposite parity. Expanding z³ gives Re(z³)+Im(z³)=(a−b)(p+4ab) and Re(z³)−Im(z³)=(a+b)(p−4ab). The lengths p, |Re(z³)|, and |Im(z³)| form a triangle exactly when the sum of the last two exceeds p and their absolute difference is less than p. The first condition is automatic because (a−b)(p+4ab)>p; the second is equivalent to (a+b)|p−4ab|<p.",
-          "Set f(a)=a²+b²−4ab. Since a+b>√p, we need |f(a)|<√p<32; also a≤31 and b≤21. If b≥9, convexity makes f on a∈[b,31] no larger than its endpoint maximum, while f(b)≤−162 and f(31)≤−74, impossible. Thus b≤8. For b≥2 and b<a≤3b, f(a)≤−2b²<−√p, also impossible. For a>3b, f increases per unit by more than √(a²+b²) does, so only neighboring boundary integers need checking. With opposite parity, the candidates are (a,b)=(4,1),(7,2),(12,3),(15,4),(18,5),(23,6),(26,7),(29,8), giving p=17,53,153,241,349,565,725,905. Removing composites leaves 349 as the largest prime. It is attained at z=18+5i: z³=4482+4735i and the difference of the two larger sides is 253<349, so the triangle exists."
+          "For odd primes, symmetry gives a>b>0 with opposite parity. The bound p=a²+b²<1000 gives a≤31. If b≥22, p≥23²+22²=1013, so b≤21.",
+          "Let u and v be the real and imaginary parts of z³. The sum of |u| and |v| exceeds p. The remaining triangle condition is that the absolute difference is below p, equivalent to (a+b)|p−4ab|<p.",
+          "Put f(a)=p−4ab. Then |f(a)|<√p<32. For 9≤b≤21, the convex f is below −32 at both endpoints a=b and a=31. So b≤8.",
+          "Check 1≤b≤8 and b<a≤31 with opposite parity, p<1000 and the triangle inequality. The primes in the table are 17,53,241 and 349.",
+          "For z=18+5i we get z³=4482+4735i. Both parts are positive, and the long sides differ by 253<349. The largest prime is 349."
         ])
       }),
-      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-03" })
+      review: Object.freeze({ answerChecked: true, independentDerivation: true, referenceReviewed: true, referenceUrl: "https://live.poshenloh.com/zh/past-contests/aime/2023I/solutions", reviewedOn: "2026-12-11" })
     }),
     "2023|II|1": Object.freeze({
       year: 2023, form: "II", question: 1, answer: "220",
