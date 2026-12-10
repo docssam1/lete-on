@@ -738,18 +738,19 @@ test('2019 AIME I shares all fifteen localized diagram sequences across both rev
  await checkAimeBoards(2019,'I',cases);
 });
 
-for(const [program,form,number,firstMark,lastMark] of [
- ['amc10','A',1,'record-time-one-lp-three-eps','record-time-subtract-existing-eps'],
- ['amc10','B',1,'power-fraction-factor-the-common-power','power-fraction-cancel-and-evaluate'],
- ['amc12','A',7,'conjugate-powers-square-twice','conjugate-powers-sum'],
- ['amc12','B',5,'chain-logs-expose-common-bases','chain-logs-ratio-thirty']
+for(const [program,year,form,number,firstMark,lastMark] of [
+ ['amc10',2026,'A',1,'record-time-one-lp-three-eps','record-time-subtract-existing-eps'],
+ ['amc10',2026,'B',1,'power-fraction-factor-the-common-power','power-fraction-cancel-and-evaluate'],
+ ['amc12',2026,'A',7,'conjugate-powers-square-twice','conjugate-powers-sum'],
+ ['amc12',2026,'B',5,'chain-logs-expose-common-bases','chain-logs-ratio-thirty'],
+ ['amc10',2025,'A',1,'cyclists-distance-lines','cyclists-equal-after-two-hours']
 ]){
-test('2026 AMC '+program.slice(3)+' '+form+' has a checked diagram for every worked step and shares it across both reviews',async()=>{
- const paper={program,year:2026,form};
- const pack=require('../competition/paper-solutions/'+program+'-2026-'+form.toLowerCase()+'.json');
+test(year+' AMC '+program.slice(3)+' '+form+' has a checked diagram for every worked step and shares it across both reviews',async()=>{
+ const paper={program,year,form};
+ const pack=require('../competition/paper-solutions/'+program+'-'+year+'-'+form.toLowerCase()+'.json');
  const locales=['ko','en','zh-Hans'];
  const start='[data-mark="'+firstMark+'"]';
- const page=await open('&locale=ko&form='+form+'#'+program+'-2026'+form+'-q'+number,25,paper.program,true,paper.year);
+ const page=await open('&locale=ko&form='+form+'#'+program+'-'+year+form+'-q'+number,25,paper.program,true,paper.year);
  await page.emulateMedia({reducedMotion:'reduce'});
  try{
   const modal=page.locator('#paper-tutor'),paperArt=modal.locator('.tutor-motion svg');

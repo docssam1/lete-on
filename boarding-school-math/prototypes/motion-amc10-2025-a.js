@@ -185,8 +185,273 @@
   }
   middleLength.prompt=['AP와 BP가 같은 경계, AP와 AB가 같은 경계를 그리고 두 영역을 따로 표시해 보자.','Draw the boundaries AP = BP and AP = AB, then identify the two favourable regions.','画出 AP = BP 与 AP = AB 两条边界，再分别找出两个符合条件的区域。'];
 
+  const writeMath=(x,y,value,t,size=22)=>window.GFIELDInk2023.write(x,y,[value],t,{size});
+
+  const rideLabels=[
+    ['출발점에서의 거리 (mi)','시각','앤디','벳시'],
+    ['Distance from start (mi)','Time','Andy','Betsy'],
+    ['离出发点的距离（英里）','时刻','安迪','贝齐']
+  ];
+  function compareCyclistDistances(step,t,locale){
+    const labels=rideLabels[locale], at=(time,distance)=>[49+57*time,237-distance*6.05];
+    const start=at(0,0),intersection=at(3,24);
+    let art=mark('cyclists-distance-lines',label(153,42,labels[0],C.muted,15)+
+      seg(start,at(3.7,0),C.muted,1.2)+seg(start,at(0,30),C.muted,1.2)+
+      [0,1].map((hour,i)=>{
+        const [x,y]=at(hour,0);
+        return dot(x,y,2.4,{fill:C.muted})+label(x,y+20,['1:30','2:30'][i],C.muted,14);
+      }).join('')+label(267,258,labels[1],C.muted,14)+
+      draw(start,at(3.4,27.2),progress(step,1,t),C.blue,2.2)+
+      draw(at(1,0),at(3.35,28.2),progress(step,1,t),C.teal,2.2)+
+      label(370,76,labels[2],C.blue,17)+label(370,108,'8(t + 1)',C.blue,19)+
+      label(370,153,labels[3],C.teal,17)+label(370,185,'12t',C.teal,19));
+    if(step===2)art+=mark('cyclists-equal-after-two-hours',seg(intersection,at(3,0),C.gold,1.2,'4 3')+
+      seg(intersection,at(0,24),C.gold,1.2,'4 3')+dot(...intersection,5,{fill:C.gold})+
+      label(at(3,0)[0],257,'4:30',C.gold,14)+
+      label(32,97,'24',C.gold,14)+writeMath(370,223,'t = 2',t,21)+label(370,257,'4:30',C.teal,22));
+    return art;
+  }
+  compareCyclistDistances.stepCount=2;
+
+  const nutNames=[
+    ['처음 혼합물','추가 혼합물','땅콩','캐슈너트'],
+    ['Initial mix','Added mix','Peanuts','Cashews'],
+    ['原有混合坚果','加入的混合坚果','花生','腰果']
+  ];
+  function trackNutMix(step,t,locale){
+    const labels=nutNames[locale],nut=step===3?labels[3]:labels[2];
+    const bars=[
+      [labels[0],'10 lb',step===3?'20%':'50%',step===3?.2:.5],
+      [labels[1],step===3?'5 lb':'x lb',step===3?'40%':'20%',step===3?.4:.2]
+    ];
+    let art=mark('nut-mix-component-bars',label(379,36,nut,C.muted,16)+bars.map(([name,mass,share,ratio],i)=>{
+      const y=64+i*63;
+      return label(86,y+24,name,C.muted,15)+
+        rect(154,y,211,36,{fill:C.paper,stroke:C.line,width:1.2})+
+        rect(154,y,211*ratio,36,{fill:i?C.light:'#e1ebf5',stroke:i?C.teal:C.blue,width:1.2})+
+        label(154+211*ratio/2,y+24,share,i?C.teal:C.blue,15)+label(420,y+24,mass,C.ink,16);
+    }).join(''));
+    if(step===1)art+=mark('nut-mix-peanut-amounts',label(250,218,'5 + 0.2x',C.blue,22));
+    if(step===2)art+=mark('nut-mix-equate-forty-percent',label(250,200,'5 + 0.2x = 0.4(10 + x)',C.blue,20)+
+      writeMath(250,245,'x = 5',t));
+    if(step===3)art+=mark('nut-mix-four-pounds-of-cashews',label(250,201,'10 × 0.2 + 5 × 0.4',C.blue,20)+
+      writeMath(250,247,'2 + 2 = 4',t,24));
+    return art;
+  }
+  trackNutMix.stepCount=3;
+
+  function compareLongestSideCases(step,t){
+    const a=[74,172],b=[202,172],c=[138,48],d=[281,172],e=[451,172],f=[366,96];
+    let art=mark('isosceles-two-longest-sides',poly([a,b,c],C.blue,step===1?'#e1ebf5':C.paper)+
+      label(86,118,'2025',C.blue,16)+label(189,118,'2025',C.blue,16)+label(138,196,'k',C.ink,17)+
+      label(138,225,'1 ≤ k ≤ 2025',C.blue,18));
+    if(step>=2)art+=mark('isosceles-one-longest-side',poly([d,e,f],C.teal,C.light)+
+      label(310,126,'a',C.teal,18)+label(423,126,'a',C.teal,18)+label(366,196,'2025',C.ink,16)+
+      label(365,53,'2a > 2025',C.teal,18)+label(366,225,'1013 ≤ a ≤ 2024',C.teal,18));
+    if(step===3)art+=mark('isosceles-add-disjoint-cases',writeMath(250,270,'2025 + 1012 = 3037',t,24));
+    return art;
+  }
+  compareLongestSideCases.stepCount=3;
+
+  const teamNames=[['학생 팀','교사 팀'],['Students','Teachers'],['学生队','教师队']];
+  function solveTeamAverages(step,t,locale){
+    const names=teamNames[locale],row=(i,formula,color)=>label(91,75+i*70,names[i],color,17)+
+      label(287,75+i*70,formula,color,19)+seg([38,87+i*70],[460,87+i*70],C.line,1);
+    let art=mark('team-ages-student-equation',row(0,'12s + a = 14(s + 1)',C.blue)+label(288,112,'a = 2s + 14',C.blue,18));
+    if(step>=2)art+=mark('team-ages-teacher-equation',row(1,'55t + a = 52(t + 1)',C.teal)+
+      label(287,182,'a = 52 − 3t',C.teal,18)+label(141,222,'2s + 3t = 38',C.ink,18));
+    if(step===3)art+=mark('team-ages-solve-and-substitute',label(141,253,'2s + 2t = 30',C.muted,18)+
+      label(363,220,'t = 8, s = 7',C.teal,17)+writeMath(363,257,'a = 28',t,23));
+    return art;
+  }
+  solveTeamAverages.stepCount=3;
+
+  function findPolynomialRemainders(step,t){
+    let art=mark('polynomial-remainders-at-one-and-two',label(250,46,'P(x) = x³ + x² + ax + b',C.ink,20)+
+      label(125,94,'x − 1   →   P(1) = 4',C.blue,18)+label(372,94,'x − 2   →   P(2) = 6',C.teal,18));
+    if(step>=2)art+=mark('polynomial-remainders-linear-system',label(125,147,'a + b = 2',C.blue,21)+
+      label(372,147,'2a + b = −6',C.teal,21)+draw([163,172],[338,172],progress(step,2,t),C.gold,1.7));
+    if(step===3)art+=mark('polynomial-remainders-difference-eighteen',label(250,211,'a = −8, b = 10',C.teal,19)+
+      writeMath(250,250,'b − a = 18',t,24));
+    return art;
+  }
+  findPolynomialRemainders.stepCount=3;
+
+  const truthLabels=[['참이라고 가정한 개수','실제로 참인 개수'],['Assumed true count','Actual true count'],['假设真命题个数','实际真命题个数']];
+  function testTruthCounts(step,t,locale){
+    const slot=i=>214+54*i;
+    let art=mark('truth-statements-four-conditions',label(250,50,'n ≥ 1,   n ≥ 2,   n ≤ 2,   n ≤ 3',C.ink,22)+
+      label(107,110,truthLabels[locale][0],C.muted,15)+[0,1,2,3,4].map(n=>label(slot(n),110,String(n),C.blue,18)).join('')+
+      seg([32,124],[459,124],C.line,1));
+    if(step>=2)art+=mark('truth-statements-evaluate-counts',label(107,158,truthLabels[locale][1],C.muted,15)+
+      [2,3,4,3,2].map((count,i)=>label(slot(i),158,String(count),i===3?C.teal:C.ink,19)).join(''));
+    if(step===3)art+=mark('truth-statements-one-false',rect(slot(3)-18,88,36,83,{fill:'none',stroke:C.teal,width:1.6,rx:3})+
+      writeMath(250,233,'4 − 3 = 1',t,24));
+    return art;
+  }
+  testTruthCounts.stepCount=3;
+
+  const sequenceLabels=[['등차수열','등비수열'],['Arithmetic','Geometric'],['等差数列','等比数列']];
+  function compareSequenceEndpoints(step,t,locale){
+    const slot=i=>202+68*i;
+    const row=(values,y,color)=>values.map((v,i)=>label(slot(i),y,v,color,19)).join('');
+    let art=mark('sequences-same-fourth-term',label(96,69,sequenceLabels[locale][0],C.muted,16)+
+      label(96,118,sequenceLabels[locale][1],C.muted,16)+
+      row(step===3?['1','22','43','64']:['1','1 + d','1 + 2d','z'],69,C.blue)+
+      row(step===3?['1','4','16','64']:['1','p','p²','p³'],118,C.teal)+
+      seg([37,86],[459,86],C.line,1));
+    if(step===1)art+=mark('sequences-common-difference',label(194,199,'z = p³',C.teal,21)+
+      label(294,199,'d =',C.blue,19)+frac(344,193,'z − 1','3',{color:C.blue,size:19}));
+    if(step===2)art+=mark('sequences-smallest-admissible-ratio',
+      ['2 → 8','3 → 27','4 → 64'].map((value,i)=>{
+        const x=113+137*i;
+        return rect(x-57,161,114,48,{fill:i===2?C.light:C.paper,stroke:i===2?C.teal:C.line,width:1.2})+
+          label(x,192,value,i===2?C.teal:C.muted,18);
+      }).join('')+label(386,245,'64 − 1 = 3 × 21',C.teal,17));
+    if(step===3)art+=mark('sequences-sum-of-five-terms',writeMath(250,221,'22 + 43 + 64 + 4 + 16 = 149',t,20));
+    return art;
+  }
+  compareSequenceEndpoints.stepCount=3;
+
+  const digitLabels=[['짝수이면서 소수','짝수','소수','나머지 자리'],['Even and prime','Even','Prime','Other slots'],['既是偶数又是质数','偶数','质数','其余数位']];
+  function countEvenPrimeDigits(step,t,locale){
+    const names=digitLabels[locale],chips=(x,y,values,color)=>values.map((v,i)=>{
+      const pos=x+43*(i-(values.length-1)/2);
+      return rect(pos-17,y-22,34,31,{fill:C.paper,stroke:color,width:1.2})+label(pos,y,v,color,16);
+    }).join('');
+    let art=mark('prime-even-digit-two',label(250,50,names[0],C.muted,17)+chips(250,92,['2'],C.teal)+
+      label(250,145,'4 × 2³ = 32',C.teal,21));
+    if(step===2)art=mark('prime-even-separate-positions',label(122,48,names[1],C.muted,17)+
+      label(377,48,names[2],C.muted,17)+chips(122,95,['4','6','8'],C.blue)+chips(377,95,['3','5','7'],C.teal)+
+      label(250,165,'4 × 3 × 3 × 3',C.ink,22)+label(250,222,names[3],C.muted,17)+chips(250,260,['1','9'],C.ink));
+    if(step===3)art=mark('prime-even-add-two-counts',label(250,93,'4 × 3 × 3 × 3 × 2² = 432',C.blue,22)+
+      writeMath(250,216,'32 + 432 = 464',t,25));
+    return art;
+  }
+  countEvenPrimeDigits.stepCount=3;
+
+  const coinHeader=[['가장 많은 동전 수','배치 수'],['Largest jar count','Placements'],['最多的罐内硬币数','放置方式数']];
+  function groupCoinPlacements(step,t,locale){
+    const names=coinHeader[locale];
+    let art=mark('coin-jars-three-together',label(245,44,names[0],C.muted,16)+label(396,44,names[1],C.muted,16)+
+      [[3,0,0],[2,1,0],[1,1,1]].slice(0,step===1?1:3).map((counts,i)=>{
+        const y=78+50*i;
+        return counts.map((n,j)=>{
+          const x=46+j*47;
+          return rect(x-17,y-18,34,31,{fill:n?C.light:C.paper,stroke:n?C.teal:C.line,width:1.2})+
+            label(x,y+3,String(n),n?C.teal:C.muted,16);
+        }).join('')+label(245,y+3,String(3-i),C.blue,18)+label(396,y+3,String([3,18,6][i]),C.teal,18);
+      }).join(''));
+    if(step===2)art+=mark('coin-jars-remaining-placements',writeMath(250,245,'27 − 3 − 6 = 18',t,23));
+    if(step===3)art+=mark('coin-jars-weighted-average',frac(185,225,'3 × 3 + 2 × 18 + 1 × 6','27',{color:C.blue,size:15})+
+      label(312,231,'=',C.muted,17)+frac(352,225,'51','27',{size:17,color:C.ink})+
+      label(394,231,'=',C.muted,17)+frac(434,225,'17','9',{color:C.teal,size:21}));
+    return art;
+  }
+  groupCoinPlacements.stepCount=3;
+
+  function extractCommonDivisor(step,t){
+    let art=mark('paired-remainders-subtract',label(250,46,'273436 − 16 = 273420',C.blue,18)+
+      label(250,80,'272760 − 15 = 272745',C.teal,18)+label(250,122,'273420 − 272745 = 675',C.ink,19));
+    if(step>=2)art+=mark('paired-remainders-euclidean-steps',label(250,167,'272745 = 675 × 404 + 45',C.blue,19)+
+      label(250,200,'675 = 45 × 15',C.teal,19));
+    if(step===3)art+=mark('paired-remainders-tens-digit',label(152,253,'N = 45 > 16',C.blue,18)+writeMath(398,252,'4',t,25));
+    return art;
+  }
+  extractCommonDivisor.stepCount=3;
+
+  function combineReciprocalRoots(step,t){
+    let art=mark('reciprocal-roots-positive-discriminant',label(250,42,'kx² − 4x − 3',C.ink,21)+
+      label(250,80,'16 + 12k > 0',C.blue,19));
+    if(step===1)art+=mark('reciprocal-roots-no-common-zero',
+      label(250,156,'(k − j)x² = 0   ⇒   x = 0',C.blue,21)+label(250,202,'Pₖ(0) = −3 ≠ 0',C.teal,20));
+    if(step>=2)art+=mark('reciprocal-roots-sum-and-product',label(89,128,'r + s =',C.blue,18)+
+      frac(149,123,'4','k',{color:C.blue,size:18})+label(223,128,'rs =',C.blue,18)+
+      frac(271,123,'−3','k',{color:C.blue,size:18})+
+      frac(349,123,'r + s','rs',{color:C.ink,size:17})+label(400,129,'=',C.muted,17)+
+      frac(449,123,'−4','3',{size:17,color:C.teal}));
+    if(step===3)art+=mark('reciprocal-roots-harmonic-mean',label(99,216,'2025 ×',C.ink,17)+
+      frac(166,208,'−4','3',{size:18,color:C.teal})+label(238,216,'= −2700',C.teal,17)+
+      frac(360,208,'4050','−2700',{size:18,color:C.blue})+label(411,216,'=',C.muted,17)+
+      frac(451,208,'−3','2',{size:20,color:C.teal}));
+    return art;
+  }
+  combineReciprocalRoots.stepCount=3;
+
+  const rowLabels=[['줄','둘째 수','셋째 수'],['Row','Second entry','Third entry'],['行','第二个数','第三个数']];
+  function followDoublingRows(step,t,locale){
+    const names=rowLabels[locale],header=(x,i)=>label(x,46,names[i],C.muted,15),
+      shown=[[0,3,1],[1,2,4],[2,1,6],[3,0,7]];
+    let art=mark('doubling-rows-boundary-sum',header(70,0)+header(161,1)+header(265,2)+
+      (step===1?shown.slice(0,1):shown).map(([n,x,y],i)=>{
+        const top=84+39*i;
+        return label(70,top,String(n),C.muted,17)+label(161,top,String(x),C.blue,17)+
+          label(265,top,String(y),C.teal,17);
+      }).join('')+label(403,83,'−1 + 1 = 0',C.muted,17));
+    if(step>=2)art+=mark('doubling-rows-find-row-twelve',label(402,123,'3 × 2¹² = 12288',C.blue,16)+
+      label(402,159,'3 − n',C.blue,19));
+    if(step===3)art+=mark('doubling-rows-third-entry',label(223,219,'1 + 3 + 2 + ··· − 8',C.ink,20)+
+      writeMath(388,220,'= −29',t,24));
+    return art;
+  }
+  followDoublingRows.stepCount=3;
+
+  const setLabels=[['서로소인 두 집합','11부터 20까지'],['Disjoint sets','From 11 to 20'],['互不相交的两个集合','从 11 到 20']];
+  function boundSumFreeSet(step,t,locale){
+    const names=setLabels[locale];
+    let art=mark('sum-free-upper-ten-exhibit',label(250,38,names[1],C.muted,16)+
+      Array.from({length:10},(_,i)=>{
+        const x=59+42.5*i;
+        return rect(x-19,61,38,34,{fill:C.light,stroke:C.teal,width:1.15})+label(x,84,String(i+11),C.teal,15);
+      }).join(''));
+    if(step===1)art+=label(250,163,'11 + 11 = 22 > 20',C.ink,21);
+    if(step>=2)art+=mark('sum-free-complementary-differences',label(250,129,names[0],C.muted,16)+
+      rect(49,148,177,48,{fill:'#e1ebf5',stroke:C.blue,width:1.2})+label(139,178,'S',C.blue,21)+
+      rect(274,148,177,48,{fill:C.light,stroke:C.teal,width:1.2})+label(362,177,'{m − x : x ∈ S, x < m}',C.teal,15));
+    if(step===3)art+=mark('sum-free-inequality',label(154,243,'k + (k − 1) ≤ 20',C.ink,18)+
+      writeMath(382,247,'k ≤ 10',t,24));
+    return art;
+  }
+  boundSumFreeSet.stepCount=3;
+
+  function intersectAltitudeAndBisector(step,t){
+    const at=(u,v)=>[54+u*2.5,239-v*2.5];
+    const b=at(0,0),a=at(80,0),c=at(17.5,25*Math.sqrt(11)/2);
+    const foot=at(17.5,0),p=at(17.5,17.5*Math.sqrt(11)/5);
+    let art=mark('bisector-altitude-coordinate-triangle',poly([b,a,c],C.ink,'#f3f6f8',1.7)+
+      point(b,'B',-10,19)+point(a,'A',11,14)+point(c,'C',-11,-10)+
+      label(352,64,'160u = 2800',C.blue,19)+label(318,98,'u =',C.blue,17)+frac(372,93,'35','2',{size:18,color:C.blue}));
+    if(step>=2)art+=mark('bisector-altitude-vertical-coordinate',label(310,141,'v =',C.teal,18)+
+      frac(375,136,'25√11','2',{color:C.teal,size:18})+label(402,174,'BC = 45',C.muted,16));
+    if(step>=3)art+=mark('bisector-altitude-direction',draw(b,p,progress(step,3,t),C.blue,2.5)+
+      frac(363,200,'√11','5',{color:C.blue,size:17}));
+    if(step===4)art+=mark('bisector-altitude-distance',seg(c,foot,C.teal,1.4,'5 4')+point(p,'P',11,-8,C.teal)+
+      label(319,253,'BP =',C.teal,19)+writeMath(391,254,'21',t,24));
+    return art;
+  }
+  intersectAltitudeAndBisector.stepCount=4;
+
+  const sideLabels=[['왼쪽에 놓기','오른쪽에 놓기','쓰지 않기'],['On the left','On the right','Leave out'],['放左边','放右边','不选']];
+  function countSinglePeakNumbers(step,t,locale){
+    const names=sideLabels[locale];
+    let art=mark('single-peak-digits-rise-and-fall',[[77,141,'1'],[162,104,'3'],[250,62,'5'],[337,104,'4'],[422,141,'2']].map(([x,y,v],i)=>
+      rect(x-23,y-19,46,35,{fill:i===2?C.light:C.paper,stroke:i===2?C.teal:C.line,width:1.15})+
+      label(x,y+4,v,i===2?C.teal:C.muted,18)).join(''));
+    if(step>=2)art+=mark('single-peak-digits-three-choices',names.map((v,i)=>label(111+i*139,177,v,C.muted,16)).join('')+
+      label(250,218,'3ᵏ⁻¹',C.blue,22));
+    if(step===3)art+=mark('single-peak-digits-geometric-sum',label(89,263,'1 + 3 + ⋯ + 3⁸',C.ink,16)+
+      label(176,263,'=',C.muted,15)+frac(230,256,'3⁹ − 1','2',{size:17,color:C.blue})+
+      writeMath(355,263,'= 9841',t,23));
+    return art;
+  }
+  countSinglePeakNumbers.stepCount=3;
+
   window.GFIELDProcessAMC10A2025=Object.freeze({
-    5:peaks,6:trisectors,9:cubicThree,10:semicircleChord,13:nestedSquares,14:circularSeats,15:rectangleCut,
-    20:siloTangent,22:tangentFour,25:middleLength
+    1:compareCyclistDistances,2:trackNutMix,3:compareLongestSideCases,4:solveTeamAverages,
+    5:peaks,6:trisectors,7:findPolynomialRemainders,8:testTruthCounts,9:cubicThree,10:semicircleChord,
+    11:compareSequenceEndpoints,12:countEvenPrimeDigits,13:nestedSquares,14:circularSeats,15:rectangleCut,
+    16:groupCoinPlacements,17:extractCommonDivisor,18:combineReciprocalRoots,19:followDoublingRows,
+    20:siloTangent,21:boundSumFreeSet,22:tangentFour,23:intersectAltitudeAndBisector,
+    24:countSinglePeakNumbers,25:middleLength
   });
 })();
