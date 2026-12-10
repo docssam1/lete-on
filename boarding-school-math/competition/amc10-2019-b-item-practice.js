@@ -54,7 +54,7 @@
   },
   {
     "number": 3,
-    "answer": "$60",
+    "answer": "60",
     "tags": [
       "percentage",
       "linear-equation"
@@ -182,7 +182,7 @@
   },
   {
     "number": 8,
-    "answer": "25√3/3",
+    "answer": "25/3",
     "tags": [
       "area-decomposition",
       "equilateral-triangle",
@@ -190,19 +190,19 @@
     ],
     "version": {
       "ko": {
-        "prompt": "정삼각형 ABC의 한 변의 길이는 10이다. D는 BC의 중점이고, E는 선분 AD 위에서 AE = AD/3을 만족한다. 삼각형 ABE와 ACE의 넓이의 합을 구하시오.",
+        "prompt": "정삼각형 ABC의 한 변의 길이는 10이다. D는 BC의 중점이고, E는 선분 AD 위에서 AE = AD/3을 만족한다. 삼각형 ABE와 ACE의 넓이의 합이 a√3일 때 a를 구하시오.",
         "hint": "먼저 정삼각형의 높이를 특수 직각삼각형으로 구한 다음, 구하려는 넓이를 두 삼각형으로 나누어 보세요.",
-        "working": "1. AD는 정삼각형의 높이이므로 BD = 5이고, 직각삼각형 ABD는 30°–60°–90° 삼각형입니다. 따라서 AD = 5√3입니다.\n2. AE = AD/3 = 5√3/3입니다. 직선 AD에서 B와 C까지의 거리는 각각 BD = DC = 5입니다.\n3. 각 삼각형의 넓이는 ½·AE·5 = 25√3/6이므로, 두 넓이의 합은 25√3/3입니다.\n4. 확인: △ABC의 넓이는 ½·10·5√3 = 25√3입니다. 두 작은 넓이의 합은 AE/AD = 1/3만큼이므로 25√3/3과 일치합니다."
+        "working": "1. AD는 정삼각형의 높이이므로 BD = 5이고, 직각삼각형 ABD는 30°–60°–90° 삼각형입니다. 따라서 AD = 5√3입니다.\n2. AE = AD/3 = 5√3/3입니다. 직선 AD에서 B와 C까지의 거리는 각각 BD = DC = 5입니다.\n3. 각 삼각형의 넓이는 ½·AE·5 = 25√3/6이므로, 두 넓이의 합은 25√3/3입니다.\n4. 확인: △ABC의 넓이는 ½·10·5√3 = 25√3입니다. 두 작은 넓이의 합은 AE/AD = 1/3만큼이므로 25√3/3과 일치합니다. 따라서 a=25/3입니다."
       },
       "en": {
-        "prompt": "Equilateral triangle ABC has side length 10. Point D is the midpoint of BC, and point E lies on segment AD with AE = AD/3. Find the sum of the areas of triangles ABE and ACE.",
+        "prompt": "Equilateral triangle ABC has side length 10. Point D is the midpoint of BC, and point E lies on segment AD with AE = AD/3. The sum of the areas of triangles ABE and ACE is a√3. Find a.",
         "hint": "Use the special right triangle formed by the altitude, then split the requested area into two triangles.",
-        "working": "1. AD is an altitude of the equilateral triangle, so BD = 5. Right triangle ABD is a 30°–60°–90° triangle, giving AD = 5√3.\n2. AE = AD/3 = 5√3/3. The distances from B and C to line AD are both 5.\n3. Each requested triangle has area ½·AE·5 = 25√3/6, so their sum is 25√3/3.\n4. Check: the area of ABC is ½·10·5√3 = 25√3. The two smaller areas together are AE/AD = 1/3 of that area, giving 25√3/3."
+        "working": "1. AD is an altitude of the equilateral triangle, so BD = 5. Right triangle ABD is a 30°–60°–90° triangle, giving AD = 5√3.\n2. AE = AD/3 = 5√3/3. The distances from B and C to line AD are both 5.\n3. Each requested triangle has area ½·AE·5 = 25√3/6, so their sum is 25√3/3.\n4. Check: the area of ABC is ½·10·5√3 = 25√3. The two smaller areas together are AE/AD = 1/3 of that area, giving 25√3/3. Therefore a=25/3."
       },
       "zh-Hans": {
-        "prompt": "正三角形 ABC 的边长为 10。D 是 BC 的中点，E 在线段 AD 上且 AE = AD/3。求三角形 ABE 与 ACE 的面积之和。",
+        "prompt": "正三角形 ABC 的边长为 10。D 是 BC 的中点，E 在线段 AD 上且 AE = AD/3。若三角形 ABE 与 ACE 的面积之和为 a√3，求 a。",
         "hint": "先利用特殊直角三角形求出高，再把所求面积分成两个三角形来计算。",
-        "working": "1. AD 是正三角形的高，所以 BD = 5。直角三角形 ABD 是30°–60°–90°三角形，因此 AD = 5√3。\n2. AE = AD/3 = 5√3/3。点 B 和点 C 到直线 AD 的距离都为5。\n3. 两个三角形的面积各为 ½·AE·5 = 25√3/6，所以面积之和为 25√3/3。\n4. 验算：△ABC 的面积为 ½·10·5√3 = 25√3。两个小三角形的面积之和是它的 AE/AD = 1/3，因此结果为 25√3/3。"
+        "working": "1. AD 是正三角形的高，所以 BD = 5。直角三角形 ABD 是30°–60°–90°三角形，因此 AD = 5√3。\n2. AE = AD/3 = 5√3/3。点 B 和点 C 到直线 AD 的距离都为5。\n3. 两个三角形的面积各为 ½·AE·5 = 25√3/6，所以面积之和为 25√3/3。\n4. 验算：△ABC 的面积为 ½·10·5√3 = 25√3。两个小三角形的面积之和是它的 AE/AD = 1/3，因此结果为 25√3/3。 因此 a=25/3。"
       }
     }
   },
@@ -362,7 +362,7 @@
   },
   {
     "number": 15,
-    "answer": "25 cm",
+    "answer": "25",
     "tags": [
       "right-triangle",
       "pythagorean-theorem",
@@ -370,17 +370,17 @@
     ],
     "version": {
       "ko": {
-        "prompt": "직각삼각형의 둘레는 60cm이고, 긴 직각변은 짧은 직각변보다 5cm 길다. 빗변의 길이를 구하여라.",
+        "prompt": "직각삼각형의 둘레는 60cm이고, 긴 직각변은 짧은 직각변보다 5cm 길다. 빗변의 길이는 몇 cm인가?",
         "hint": "짧은 직각변을 x라고 두세요. 둘레로 빗변을 x로 나타낸 다음 피타고라스 정리를 적용하세요.",
         "working": "1. 짧은 직각변을 x cm라고 하면 긴 직각변은 x+5 cm이고, 둘레 조건에서 빗변은 60−x−(x+5)=55−2x cm이다.\n2. 피타고라스 정리에 따라 x²+(x+5)²=(55−2x)²이다. 정리하면 x²−115x+1500=0, 즉 (x−15)(x−100)=0이다.\n3. x=100이면 빗변 55−2x가 음수이므로 불가능하다. 따라서 x=15이고 빗변은 55−2·15=25cm이다.\n4. 확인: 두 직각변 15cm, 20cm는 차가 5cm이고 15²+20²=25²이며, 세 변의 합은 60cm이다."
       },
       "en": {
-        "prompt": "A right triangle has perimeter 60 cm, and its longer leg is 5 cm longer than its shorter leg. What is the length of its hypotenuse?",
+        "prompt": "A right triangle has perimeter 60 cm, and its longer leg is 5 cm longer than its shorter leg. What is the length of its hypotenuse, in centimeters?",
         "hint": "Let the shorter leg be x. Use the perimeter to express the hypotenuse in terms of x, then apply the Pythagorean theorem.",
         "working": "1. Let the shorter leg be x cm. Then the longer leg is x+5 cm, and the perimeter makes the hypotenuse 60−x−(x+5)=55−2x cm.\n2. By the Pythagorean theorem, x²+(x+5)²=(55−2x)². Simplifying gives x²−115x+1500=0, or (x−15)(x−100)=0.\n3. The root x=100 would make the hypotenuse 55−2x negative, so it is impossible. Thus x=15 and the hypotenuse is 55−2·15=25 cm.\n4. Check: the legs 15 cm and 20 cm differ by 5 cm, 15²+20²=25², and the perimeter is 60 cm."
       },
       "zh-Hans": {
-        "prompt": "一个直角三角形的周长是60厘米，较长的直角边比短的直角边长5厘米。求斜边的长度。",
+        "prompt": "一个直角三角形的周长是60厘米，较长的直角边比短的直角边长5厘米。斜边长多少厘米？",
         "hint": "设较短的直角边为x。先用周长表示斜边，再应用勾股定理。",
         "working": "1. 设较短的直角边为x厘米，则较长的直角边为x+5厘米。由周长可得斜边长为60−x−(x+5)=55−2x厘米。\n2. 根据勾股定理，x²+(x+5)²=(55−2x)²。整理得x²−115x+1500=0，即(x−15)(x−100)=0。\n3. 若x=100，斜边长55−2x为负数，不可能。因此x=15，斜边长为55−2·15=25厘米。\n4. 检验：两条直角边15厘米和20厘米相差5厘米，15²+20²=25²，三边之和为60厘米。"
       }
@@ -388,7 +388,7 @@
   },
   {
     "number": 16,
-    "answer": "√2/2",
+    "answer": "1/2",
     "tags": [
       "angle-chasing",
       "isosceles-triangle",
@@ -396,19 +396,19 @@
     ],
     "version": {
       "ko": {
-        "prompt": "삼각형 ABC에서 AB=AC이고 ∠BAC=120°이다. 점 D는 변 AC 위에 있으며 ∠CBD=15°이다. BD/BC의 값을 구하여라.",
+        "prompt": "삼각형 ABC에서 AB=AC이고 ∠BAC=120°이다. 점 D는 변 AC 위에 있으며 ∠CBD=15°이다. (BD/BC)²의 값을 구하여라.",
         "hint": "먼저 이등변삼각형의 밑각을 구한 뒤, 삼각형 BCD에서 사인 법칙을 적용해 보세요.",
-        "working": "1. AB=AC이고 ∠BAC=120°이므로 밑각 ∠ABC=∠ACB=30°이다.\n2. ∠CBD=15°이므로 삼각형 BCD에서 ∠BCD=30°, ∠BDC=180°−15°−30°=135°이다.\n3. 사인 법칙에 따라 BD/BC=sin30°/sin135°=(1/2)/(√2/2)=√2/2이다.\n4. 확인: 삼각형 ABD에서는 ∠ABD=15°, ∠BAD=120°, ∠ADB=45°이므로 BD/AB=sin120°/sin45°=√(3/2)이다. 또 삼각형 ABC에서 BC/AB=sin120°/sin30°=√3이므로 BD/BC=√(3/2)/√3=√2/2이다."
+        "working": "1. AB=AC이고 ∠BAC=120°이므로 밑각 ∠ABC=∠ACB=30°이다.\n2. ∠CBD=15°이므로 삼각형 BCD에서 ∠BCD=30°, ∠BDC=180°−15°−30°=135°이다.\n3. 사인 법칙에 따라 BD/BC=sin30°/sin135°=(1/2)/(√2/2)=√2/2이다.\n4. 확인: 삼각형 ABD에서는 ∠ABD=15°, ∠BAD=120°, ∠ADB=45°이므로 BD/AB=sin120°/sin45°=√(3/2)이다. 또 삼각형 ABC에서 BC/AB=sin120°/sin30°=√3이므로 BD/BC=√(3/2)/√3=√2/2이다. 제곱하면 (BD/BC)²=1/2이다."
       },
       "en": {
-        "prompt": "In triangle ABC, AB=AC and ∠BAC=120°. Point D lies on side AC, and ∠CBD=15°. Find BD/BC.",
+        "prompt": "In triangle ABC, AB=AC and ∠BAC=120°. Point D lies on side AC, and ∠CBD=15°. Find (BD/BC)².",
         "hint": "First find the base angles of the isosceles triangle, then use the sine rule in triangle BCD.",
-        "working": "1. Since AB=AC and ∠BAC=120°, the base angles are ∠ABC=∠ACB=30°.\n2. Because ∠CBD=15°, triangle BCD has ∠BCD=30° and ∠BDC=180°−15°−30°=135°.\n3. By the sine rule, BD/BC=sin30°/sin135°=(1/2)/(√2/2)=√2/2.\n4. Check: In triangle ABD, the angles are 15°, 120°, and 45°, so BD/AB=sin120°/sin45°=√(3/2). In triangle ABC, BC/AB=sin120°/sin30°=√3. Thus BD/BC=√(3/2)/√3=√2/2."
+        "working": "1. Since AB=AC and ∠BAC=120°, the base angles are ∠ABC=∠ACB=30°.\n2. Because ∠CBD=15°, triangle BCD has ∠BCD=30° and ∠BDC=180°−15°−30°=135°.\n3. By the sine rule, BD/BC=sin30°/sin135°=(1/2)/(√2/2)=√2/2.\n4. Check: In triangle ABD, the angles are 15°, 120°, and 45°, so BD/AB=sin120°/sin45°=√(3/2). In triangle ABC, BC/AB=sin120°/sin30°=√3. Thus BD/BC=√(3/2)/√3=√2/2. Squaring gives (BD/BC)²=1/2."
       },
       "zh-Hans": {
-        "prompt": "在三角形 ABC 中，AB=AC，且 ∠BAC=120°。点 D 在边 AC 上，且 ∠CBD=15°。求 BD/BC 的值。",
+        "prompt": "在三角形 ABC 中，AB=AC，且 ∠BAC=120°。点 D 在边 AC 上，且 ∠CBD=15°。求 (BD/BC)² 的值。",
         "hint": "先求出等腰三角形的底角，再在三角形 BCD 中使用正弦定理。",
-        "working": "1. 因为 AB=AC 且 ∠BAC=120°，所以底角 ∠ABC=∠ACB=30°。\n2. 由 ∠CBD=15° 可知，三角形 BCD 中 ∠BCD=30°，∠BDC=180°−15°−30°=135°。\n3. 根据正弦定理，BD/BC=sin30°/sin135°=(1/2)/(√2/2)=√2/2。\n4. 验算：在三角形 ABD 中，三个角为 15°、120°、45°，所以 BD/AB=sin120°/sin45°=√(3/2)。在三角形 ABC 中，BC/AB=sin120°/sin30°=√3。因此 BD/BC=√(3/2)/√3=√2/2。"
+        "working": "1. 因为 AB=AC 且 ∠BAC=120°，所以底角 ∠ABC=∠ACB=30°。\n2. 由 ∠CBD=15° 可知，三角形 BCD 中 ∠BCD=30°，∠BDC=180°−15°−30°=135°。\n3. 根据正弦定理，BD/BC=sin30°/sin135°=(1/2)/(√2/2)=√2/2。\n4. 验算：在三角形 ABD 中，三个角为 15°、120°、45°，所以 BD/AB=sin120°/sin45°=√(3/2)。在三角形 ABC 中，BC/AB=sin120°/sin30°=√3。因此 BD/BC=√(3/2)/√3=√2/2。 平方可得 (BD/BC)²=1/2。"
       }
     }
   },
@@ -490,7 +490,7 @@
   },
   {
     "number": 20,
-    "answer": "2π square units",
+    "answer": "2",
     "tags": [
       "sector",
       "area-decomposition",
@@ -498,19 +498,19 @@
     ],
     "version": {
       "ko": {
-        "prompt": "반지름이 6인 원의 60° 부채꼴 안에 작은 원 하나가 있다. 작은 원은 부채꼴의 두 반지름과 원호에 모두 접한다. 작은 원에 덮이지 않은 부채꼴 부분의 넓이를 구하여라.",
+        "prompt": "반지름이 6인 원의 60° 부채꼴 안에 작은 원 하나가 있다. 작은 원은 부채꼴의 두 반지름과 원호에 모두 접한다. 작은 원에 덮이지 않은 부채꼴 부분의 넓이가 aπ일 때 a를 구하여라.",
         "hint": "작은 원의 중심은 두 반지름에서 같은 거리에 있습니다. 30° 삼각비를 이용해 중심과 부채꼴 꼭짓점 사이의 거리를 작은 원의 반지름으로 나타내 보세요.",
-        "working": "1. 작은 원의 반지름을 r, 작은 원의 중심과 부채꼴 꼭짓점 사이의 거리를 d라 하자. 두 반지름이 이루는 각은 60°이므로 d·sin30°=r, 즉 d=2r이다.\n2. 작은 원이 원호에 내접하므로 d+r=6이다. 따라서 3r=6, r=2이다.\n3. 부채꼴의 넓이는 (60°/360°)π·6²=6π이고 작은 원의 넓이는 4π이다. 빼면 덮이지 않은 넓이는 2π이다.\n4. 확인: 작은 원의 넓이는 부채꼴 넓이의 4π/6π=2/3이다. 남은 부분은 부채꼴 넓이의 1/3이므로 6π·(1/3)=2π이다."
+        "working": "1. 작은 원의 반지름을 r, 작은 원의 중심과 부채꼴 꼭짓점 사이의 거리를 d라 하자. 두 반지름이 이루는 각은 60°이므로 d·sin30°=r, 즉 d=2r이다.\n2. 작은 원이 원호에 내접하므로 d+r=6이다. 따라서 3r=6, r=2이다.\n3. 부채꼴의 넓이는 (60°/360°)π·6²=6π이고 작은 원의 넓이는 4π이다. 빼면 덮이지 않은 넓이는 2π이다.\n4. 확인: 작은 원의 넓이는 부채꼴 넓이의 4π/6π=2/3이다. 남은 부분은 부채꼴 넓이의 1/3이므로 6π·(1/3)=2π이다. 따라서 a=2이다."
       },
       "en": {
-        "prompt": "A 60° sector of a circle has radius 6. A smaller circle lies inside the sector and is tangent to both radii and to the sector's arc. Find the area of the part of the sector not covered by the smaller circle.",
+        "prompt": "A 60° sector of a circle has radius 6. A smaller circle lies inside the sector and is tangent to both radii and to the sector's arc. The area of the part of the sector not covered by the smaller circle is aπ. Find a.",
         "hint": "The smaller circle's center is equally distant from the two radii. Use a 30° trigonometric ratio to relate its distance from the sector's vertex to its radius.",
-        "working": "1. Let r be the smaller circle's radius and d the distance from its center to the sector's vertex. Since the radii form a 60° angle, d·sin30°=r, so d=2r.\n2. Internal tangency to the arc gives d+r=6. Thus 3r=6 and r=2.\n3. The sector's area is (60°/360°)π·6²=6π, and the smaller circle's area is 4π. Subtracting gives an uncovered area of 2π.\n4. Check: The smaller circle's area is 4π/6π=2/3 of the sector's area. The uncovered part is therefore 1/3 of 6π, which is 2π."
+        "working": "1. Let r be the smaller circle's radius and d the distance from its center to the sector's vertex. Since the radii form a 60° angle, d·sin30°=r, so d=2r.\n2. Internal tangency to the arc gives d+r=6. Thus 3r=6 and r=2.\n3. The sector's area is (60°/360°)π·6²=6π, and the smaller circle's area is 4π. Subtracting gives an uncovered area of 2π.\n4. Check: The smaller circle's area is 4π/6π=2/3 of the sector's area. The uncovered part is therefore 1/3 of 6π, which is 2π. Therefore a=2."
       },
       "zh-Hans": {
-        "prompt": "一个半径为 6 的圆的 60° 扇形内有一个小圆。小圆与扇形的两条半径及圆弧都相切。求扇形中未被小圆覆盖部分的面积。",
+        "prompt": "一个半径为 6 的圆的 60° 扇形内有一个小圆。小圆与扇形的两条半径及圆弧都相切。若扇形中未被小圆覆盖部分的面积为 aπ，求 a。",
         "hint": "小圆圆心到两条半径的距离相等。利用 30° 的三角比，表示圆心到扇形顶点的距离与小圆半径之间的关系。",
-        "working": "1. 设小圆半径为 r，圆心到扇形顶点的距离为 d。两条半径的夹角为 60°，所以 d·sin30°=r，即 d=2r。\n2. 小圆与圆弧内切，因此 d+r=6。于是 3r=6，得 r=2。\n3. 扇形面积为 (60°/360°)π·6²=6π，小圆面积为 4π。两者相减，未覆盖部分的面积为 2π。\n4. 验算：小圆面积占扇形面积的 4π/6π=2/3。因此未覆盖部分占扇形面积的 1/3，即 6π·(1/3)=2π。"
+        "working": "1. 设小圆半径为 r，圆心到扇形顶点的距离为 d。两条半径的夹角为 60°，所以 d·sin30°=r，即 d=2r。\n2. 小圆与圆弧内切，因此 d+r=6。于是 3r=6，得 r=2。\n3. 扇形面积为 (60°/360°)π·6²=6π，小圆面积为 4π。两者相减，未覆盖部分的面积为 2π。\n4. 验算：小圆面积占扇形面积的 4π/6π=2/3。因此未覆盖部分占扇形面积的 1/3，即 6π·(1/3)=2π。 因此 a=2。"
       }
     }
   },
@@ -592,7 +592,7 @@
   },
   {
     "number": 24,
-    "answer": "√2",
+    "answer": "2",
     "tags": [
       "recursion",
       "inequality",
@@ -600,19 +600,19 @@
     ],
     "version": {
       "ko": {
-        "prompt": "수열을 x₁ = 1, xₙ₊₁ = (xₙ + 2)/(xₙ + 1) (n ≥ 1)로 정의한다. limₙ→∞ xₙ의 값은 얼마인가?",
+        "prompt": "수열을 x₁ = 1, xₙ₊₁ = (xₙ + 2)/(xₙ + 1) (n ≥ 1)로 정의한다. 수열의 극한을 L이라 할 때 L²의 값을 구하여라.",
         "hint": "두 항씩 묶어 홀수 번째 항들의 점화식을 구해 보라. 한쪽 홀수 번째 항들이 어떤 값 아래에서 증가하며 그 값에 가까워지는지 살펴보라.",
-        "working": "1. f(x) = (x + 2)/(x + 1)이라 두면 두 번 적용한 점화식은 T(x) = f(f(x)) = (3x + 4)/(2x + 3)이다. x > 0에서 T(x) − x = 2(2 − x²)/(2x + 3)이다.\n2. T는 양수 범위에서 증가한다. 실제로 0 < u < v이면 T(v) − T(u) = (v − u)/((2u + 3)(2v + 3)) > 0이다.\n3. x₁ = 1 < √2이고, 0 < x < √2이면 x < T(x) < √2이다. 따라서 홀수 번째 항들은 증가하고 √2로 위에서 유계이므로 어떤 극한 L ≤ √2에 수렴한다.\n4. 연속성으로 L = T(L)이므로 L² = 2이다. L은 양수이므로 L = √2이다. 짝수 번째 항들은 f(홀수 번째 항)이고 f(√2) = √2이므로 전체 수열도 √2로 수렴한다.\n5. 독립 확인: 원래 점화식에 공통 극한 L을 대입해도 L = (L + 2)/(L + 1), 즉 L² = 2가 된다. 양의 해는 √2뿐이다."
+        "working": "1. f(x) = (x + 2)/(x + 1)이라 두면 두 번 적용한 점화식은 T(x) = f(f(x)) = (3x + 4)/(2x + 3)이다. x > 0에서 T(x) − x = 2(2 − x²)/(2x + 3)이다.\n2. T는 양수 범위에서 증가한다. 실제로 0 < u < v이면 T(v) − T(u) = (v − u)/((2u + 3)(2v + 3)) > 0이다.\n3. x₁ = 1 < √2이고, 0 < x < √2이면 x < T(x) < √2이다. 따라서 홀수 번째 항들은 증가하고 √2로 위에서 유계이므로 어떤 극한 L ≤ √2에 수렴한다.\n4. 연속성으로 L = T(L)이므로 L² = 2이다. L은 양수이므로 L = √2이다. 짝수 번째 항들은 f(홀수 번째 항)이고 f(√2) = √2이므로 전체 수열도 √2로 수렴한다.\n5. 독립 확인: 원래 점화식에 공통 극한 L을 대입해도 L = (L + 2)/(L + 1), 즉 L² = 2가 된다. 양의 해는 √2뿐이다. 따라서 구하는 L²은 2이다."
       },
       "en": {
-        "prompt": "Define a sequence by x₁ = 1 and xₙ₊₁ = (xₙ + 2)/(xₙ + 1) for n ≥ 1. What is limₙ→∞ xₙ?",
+        "prompt": "Define a sequence by x₁ = 1 and xₙ₊₁ = (xₙ + 2)/(xₙ + 1) for n ≥ 1. Let L be the limit of the sequence. Find L².",
         "hint": "Group terms two steps at a time to get a recurrence for the odd-indexed terms. Look for a value that bounds those terms as they increase.",
-        "working": "1. Let f(x) = (x + 2)/(x + 1). Applying the recurrence twice gives T(x) = f(f(x)) = (3x + 4)/(2x + 3), and T(x) − x = 2(2 − x²)/(2x + 3) for x > 0.\n2. T is increasing for positive x: if 0 < u < v, then T(v) − T(u) = (v − u)/((2u + 3)(2v + 3)) > 0.\n3. Since x₁ = 1 < √2, whenever 0 < x < √2 we have x < T(x) < √2. Thus the odd-indexed terms increase and are bounded above by √2, so they converge to some limit L ≤ √2.\n4. By continuity, L = T(L), so L² = 2. Since L is positive, L = √2. The even-indexed terms are f of the preceding odd-indexed terms, and f(√2) = √2, so the whole sequence converges to √2.\n5. Independent check: substituting the common limit L into the original recurrence gives L = (L + 2)/(L + 1), hence L² = 2. Its positive solution is √2."
+        "working": "1. Let f(x) = (x + 2)/(x + 1). Applying the recurrence twice gives T(x) = f(f(x)) = (3x + 4)/(2x + 3), and T(x) − x = 2(2 − x²)/(2x + 3) for x > 0.\n2. T is increasing for positive x: if 0 < u < v, then T(v) − T(u) = (v − u)/((2u + 3)(2v + 3)) > 0.\n3. Since x₁ = 1 < √2, whenever 0 < x < √2 we have x < T(x) < √2. Thus the odd-indexed terms increase and are bounded above by √2, so they converge to some limit L ≤ √2.\n4. By continuity, L = T(L), so L² = 2. Since L is positive, L = √2. The even-indexed terms are f of the preceding odd-indexed terms, and f(√2) = √2, so the whole sequence converges to √2.\n5. Independent check: substituting the common limit L into the original recurrence gives L = (L + 2)/(L + 1), hence L² = 2. Its positive solution is √2. The requested value is L²=2."
       },
       "zh-Hans": {
-        "prompt": "定义数列 x₁ = 1，且对 n ≥ 1，xₙ₊₁ = (xₙ + 2)/(xₙ + 1)。求 limₙ→∞ xₙ。",
+        "prompt": "定义数列 x₁ = 1，且对 n ≥ 1，xₙ₊₁ = (xₙ + 2)/(xₙ + 1)。设数列的极限为 L，求 L²。",
         "hint": "每两步合并一次，写出奇数项的递推式；再找一个上界，观察这些奇数项如何变化。",
-        "working": "1. 令 f(x) = (x + 2)/(x + 1)。连续应用两次递推式，得到 T(x) = f(f(x)) = (3x + 4)/(2x + 3)，且当 x > 0 时，T(x) − x = 2(2 − x²)/(2x + 3)。\n2. T 在正数范围内递增：若 0 < u < v，则 T(v) − T(u) = (v − u)/((2u + 3)(2v + 3)) > 0。\n3. 因为 x₁ = 1 < √2，且当 0 < x < √2 时有 x < T(x) < √2，所以奇数项递增并以 √2 为上界，因而收敛到某个 L ≤ √2。\n4. 由连续性，L = T(L)，所以 L² = 2。由于 L 为正数，L = √2。偶数项等于前一奇数项经 f 变换后的值，且 f(√2) = √2，因此整个数列收敛到 √2。\n5. 独立检查：把共同极限 L 代入原递推式，同样得到 L = (L + 2)/(L + 1)，即 L² = 2。它的正解只有 √2。"
+        "working": "1. 令 f(x) = (x + 2)/(x + 1)。连续应用两次递推式，得到 T(x) = f(f(x)) = (3x + 4)/(2x + 3)，且当 x > 0 时，T(x) − x = 2(2 − x²)/(2x + 3)。\n2. T 在正数范围内递增：若 0 < u < v，则 T(v) − T(u) = (v − u)/((2u + 3)(2v + 3)) > 0。\n3. 因为 x₁ = 1 < √2，且当 0 < x < √2 时有 x < T(x) < √2，所以奇数项递增并以 √2 为上界，因而收敛到某个 L ≤ √2。\n4. 由连续性，L = T(L)，所以 L² = 2。由于 L 为正数，L = √2。偶数项等于前一奇数项经 f 变换后的值，且 f(√2) = √2，因此整个数列收敛到 √2。\n5. 独立检查：把共同极限 L 代入原递推式，同样得到 L = (L + 2)/(L + 1)，即 L² = 2。它的正解只有 √2。 因此所求为 L²=2。"
       }
     }
   },

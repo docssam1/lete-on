@@ -11,7 +11,7 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const locales = ['ko', 'en', 'zh-Hans'];
 const papers = [
   ...[2019, 2020, 2021].flatMap(year => ['A', 'B'].map(form => ({ program:'amc12', year, form }))),
-  ...['C', 'D'].map(form => ({ program:'amc10', year:2021, form }))
+  ...['amc10', 'amc12'].flatMap(program => ['C', 'D'].map(form => ({ program, year:2021, form })))
 ];
 const paperId = (program, year, form) => [program, year, form].join(':');
 const expectedTags = new Map(
@@ -26,6 +26,8 @@ const baseScripts = [
   'amc-original-answer-key-reference.js',
   'amc-original-item-concept-reference.js',
   'amc-study-paper-manifest.js',
+  'amc8-2023-review-practice.js',
+  'amc8-review-practice.js',
   'paper-review-concept-practice.js'
 ];
 
@@ -78,5 +80,33 @@ test('AMC 10 and AMC 12 practice is complete, localized, and identical on both s
         assert.ok(steps.every((step, index) => step.startsWith((index + 1) + '. ')), label);
       }
     }
+  }
+
+  const library = context.GFIELDAMCOriginalPaperLibrary;
+  const populations = {amc8: 200, amc10: 450, amc12: 450, aime: 240};
+  for (const [program, expected] of Object.entries(populations)) {
+    let matched = 0;
+    for (const year of library.studyYearsFor(program)) {
+      for (const form of library.formsFor(program, year)) {
+        const paper = {program, year, form};
+        const rows = program === 'amc8'
+          ? context.GFIELDAMC8ReviewPractice.forPaper(program, year, form)
+          : context.GFIELDPaperReviewStudy.paperFor(paper).itemSpecific;
+        for (const [number, item] of Object.entries(rows)) {
+          const label = [program, year, form, number].join(':');
+          const exercise = context.GFIELDStudyPaperIndex.practice(paper, number);
+          assert.equal(exercise.direct, true, label);
+          assert.equal(exercise.answer, item.answer, label);
+          assert.equal(context.GFIELDPaperReviewStudy.accepts(item.answer, item.answer), true, label);
+          for (const locale of locales) {
+            assert.equal(exercise.version[locale].prompt, item.version[locale].prompt, label);
+            assert.equal(exercise.version[locale].hint, item.version[locale].hint, label);
+            assert.equal(exercise.version[locale].working, item.version[locale].working, label);
+          }
+          matched++;
+        }
+      }
+    }
+    assert.equal(matched, expected, program);
   }
 });

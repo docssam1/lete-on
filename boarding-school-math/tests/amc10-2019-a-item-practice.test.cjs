@@ -13,7 +13,7 @@ require('../competition/amc10-2020-b-item-practice.js');
 const pack = require('../competition/amc10-2019-a-item-practice.js');
 const bank = pack.forPaper('amc10', 2019, 'A');
 const locales=['ko','en','zh-Hans'];
-const answers=['9','14','11','30','19','17/2','30','11','10','4','27','11, 11','71','17','198','108π','3360','3/8','783','40/81','144π','2/3','306','82/385','18'];
+const answers=['9','14','11','30','19','17/2','30','11','10','4','27','22','71','17','198','108','3360','3/8','783','40/81','144','2/3','306','82/385','18'];
 
 test('2019 AMC 10A contains 25 complete original analog lessons in Korean, English, and Singapore Chinese',()=>{
   assert.deepEqual(Object.keys(bank).map(Number),Array.from({length:25},(_,i)=>i+1));

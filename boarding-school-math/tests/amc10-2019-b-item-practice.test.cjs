@@ -10,7 +10,7 @@ require('../competition/amc10-2019-a-item-practice.js');
 const pack = require('../competition/amc10-2019-b-item-practice.js');
 const bank = pack.forPaper('amc10', 2019, 'B');
 const locales = ['ko', 'en', 'zh-Hans'];
-const answers = ['10/17','9','$60','21','-3/2','9','540','25√3/3','5','300','78','496','19','37','25 cm','√2/2','3/7','15','225','2π square units','266/729','2/3','50/13','√2','504'];
+const answers = ['10/17','9','60','21','-3/2','9','540','25/3','5','300','78','496','19','37','25','1/2','3/7','15','225','2','266/729','2/3','50/13','2','504'];
 
 test('2019 AMC 10B has 25 original analogous lessons in Korean, English, and Singapore Chinese', () => {
   assert.deepEqual(Object.keys(bank).map(Number), Array.from({length:25}, (_,i)=>i+1));
@@ -83,5 +83,5 @@ test('2019 AMC 10B original-paper review routes all items directly to the matchi
   const study=context.GFIELDPaperReviewStudy.paperFor({program:'amc10',year:2019,form:'B'});
   assert.ok(study); assert.equal(study.items.length,25); assert.equal(Object.keys(study.itemSpecific).length,25);
   for(let n=1;n<=25;n++){assert.equal(study.itemSpecific[n].answer,bank[n].answer,`Q${n}`);for(const locale of locales)assert.equal(study.itemSpecific[n].version[locale].prompt,bank[n].version[locale].prompt);}
-  assert.match(read('competition-paper-review.html'),/amc10-2019-b-item-practice\.js\?v=20261210-1/);
+  assert.match(read('competition-paper-review.html'),/amc10-2019-b-item-practice\.js\?v=\d{8}-\d+/);
 });

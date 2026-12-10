@@ -28,7 +28,7 @@
   },
   {
     "number": 2,
-    "answer": "8 cm",
+    "answer": "8",
     "tags": [
       "volume",
       "cube-geometry"
@@ -53,7 +53,7 @@
   },
   {
     "number": 3,
-    "answer": "48 km",
+    "answer": "48",
     "tags": [
       "ratio-and-proportion"
     ],
@@ -77,7 +77,7 @@
   },
   {
     "number": 4,
-    "answer": "173°",
+    "answer": "173",
     "tags": [
       "prime",
       "angle-sum"
@@ -126,7 +126,7 @@
   },
   {
     "number": 6,
-    "answer": "120 minutes",
+    "answer": "120",
     "tags": [
       "palindrome",
       "distance-rate-and-time"
@@ -176,7 +176,7 @@
   },
   {
     "number": 8,
-    "answer": "4 points",
+    "answer": "4",
     "tags": [
       "right-triangle",
       "triangle-area",
@@ -203,7 +203,7 @@
   },
   {
     "number": 9,
-    "answer": "3 ordered pairs",
+    "answer": "3",
     "tags": [
       "diophantine-equation",
       "completing-the-square",
@@ -229,7 +229,7 @@
   },
   {
     "number": 10,
-    "answer": "8 cm",
+    "answer": "8",
     "tags": [
       "cone",
       "net-3d-geometry",
@@ -331,7 +331,7 @@
   },
   {
     "number": 14,
-    "answer": "32π/3 − 16√3",
+    "answer": "32/3",
     "tags": [
       "regular-polygon",
       "sector",
@@ -339,19 +339,19 @@
     ],
     "version": {
       "ko": {
-        "prompt": "한 변의 길이가 8인 정육각형이 원에 내접한다. 원의 중심에서 정육각형의 서로 이웃한 두 꼭짓점으로 선분을 그어 만든 60° 부채꼴 하나를 보자. 이 부채꼴 안에 있으면서 정육각형 바깥에 있는 부분의 넓이를 제곱단위로 구하여라.",
+        "prompt": "한 변의 길이가 8인 정육각형이 원에 내접한다. 원의 중심에서 정육각형의 서로 이웃한 두 꼭짓점으로 선분을 그어 만든 60° 부채꼴 하나를 보자. 이 부채꼴 안에 있으면서 정육각형 바깥에 있는 부분의 넓이를 aπ−b√3 제곱단위로 나타내자. a와 b는 유리수이다. a를 구하여라.",
         "hint": "반지름이 정육각형의 한 변과 같다는 점을 이용한 뒤, 부채꼴에서 정삼각형의 넓이를 빼세요.",
-        "working": "1. 정육각형의 중심 삼각형은 정삼각형이므로 원의 반지름은 8이다. 부채꼴의 넓이는 (60/360)×π×8²=32π/3이다.\n2. 부채꼴 안에서 정육각형에 포함되는 부분은 한 변의 길이가 8인 정삼각형이다. 그 넓이는 (√3/4)×8²=16√3이므로, 구하는 넓이는 32π/3−16√3이다.\n3. 확인: 원 전체와 정육각형의 넓이 차이는 64π−6×16√3이다. 이 차이는 같은 모양의 영역 6개로 나뉘므로 하나의 넓이는 (64π−96√3)/6=32π/3−16√3이다."
+        "working": "1. 정육각형의 중심 삼각형은 정삼각형이므로 원의 반지름은 8이다. 부채꼴의 넓이는 (60/360)×π×8²=32π/3이다.\n2. 부채꼴 안에서 정육각형에 포함되는 부분은 한 변의 길이가 8인 정삼각형이다. 그 넓이는 (√3/4)×8²=16√3이므로, 구하는 넓이는 32π/3−16√3이다.\n3. 확인: 원 전체와 정육각형의 넓이 차이는 64π−6×16√3이다. 이 차이는 같은 모양의 영역 6개로 나뉘므로 하나의 넓이는 (64π−96√3)/6=32π/3−16√3이다. 따라서 a=32/3이다."
       },
       "en": {
-        "prompt": "A regular hexagon with side length 8 is inscribed in a circle. Consider one of the six 60° sectors formed by joining the circle’s center to two adjacent vertices of the hexagon. Find the area, in square units, inside this sector but outside the hexagon.",
+        "prompt": "A regular hexagon with side length 8 is inscribed in a circle. Consider one of the six 60° sectors formed by joining the circle’s center to two adjacent vertices of the hexagon. Write the area inside this sector but outside the hexagon as aπ−b√3 square units, with a and b rational. Find a.",
         "hint": "Use the fact that the radius equals the hexagon’s side length, then subtract the equilateral triangle from the sector.",
-        "working": "1. Each central triangle of the regular hexagon is equilateral, so the circle’s radius is 8. The sector’s area is (60/360)×π×8²=32π/3.\n2. The part of the hexagon inside the sector is an equilateral triangle with side length 8, so its area is (√3/4)×8²=16√3. The desired area is 32π/3−16√3.\n3. Check: the circle’s area minus the hexagon’s area is 64π−6×16√3. This is split into 6 congruent regions, so one has area (64π−96√3)/6=32π/3−16√3."
+        "working": "1. Each central triangle of the regular hexagon is equilateral, so the circle’s radius is 8. The sector’s area is (60/360)×π×8²=32π/3.\n2. The part of the hexagon inside the sector is an equilateral triangle with side length 8, so its area is (√3/4)×8²=16√3. The desired area is 32π/3−16√3.\n3. Check: the circle’s area minus the hexagon’s area is 64π−6×16√3. This is split into 6 congruent regions, so one has area (64π−96√3)/6=32π/3−16√3. Therefore a=32/3."
       },
       "zh-Hans": {
-        "prompt": "一个边长为8的正六边形内接于一个圆。连接圆心与正六边形一对相邻顶点，得到六个60°扇形之一。求这个扇形内、正六边形外的部分面积（平方单位）。",
+        "prompt": "一个边长为8的正六边形内接于一个圆。连接圆心与正六边形一对相邻顶点，得到六个60°扇形之一。把这个扇形内、正六边形外部分的面积写成 aπ−b√3 平方单位，其中 a、b 都是有理数。求 a。",
         "hint": "利用圆的半径等于正六边形的边长，再用扇形面积减去正三角形面积。",
-        "working": "1. 正六边形的每个中心三角形都是正三角形，因此圆的半径为8。扇形面积为(60/360)×π×8²=32π/3。\n2. 扇形内属于正六边形的部分是边长为8的正三角形，面积为(√3/4)×8²=16√3。因此所求面积是32π/3−16√3。\n3. 验算：圆面积减去正六边形面积为64π−6×16√3。这个差由6块相同的区域组成，所以每块面积为(64π−96√3)/6=32π/3−16√3。"
+        "working": "1. 正六边形的每个中心三角形都是正三角形，因此圆的半径为8。扇形面积为(60/360)×π×8²=32π/3。\n2. 扇形内属于正六边形的部分是边长为8的正三角形，面积为(√3/4)×8²=16√3。因此所求面积是32π/3−16√3。\n3. 验算：圆面积减去正六边形面积为64π−6×16√3。这个差由6块相同的区域组成，所以每块面积为(64π−96√3)/6=32π/3−16√3。 因此 a=32/3。"
       }
     }
   },
@@ -383,26 +383,26 @@
   },
   {
     "number": 16,
-    "answer": "Second player",
+    "answer": "2",
     "tags": [
       "combinatorial-game",
       "symmetry"
     ],
     "version": {
       "ko": {
-        "prompt": "좌석 14개가 원형으로 같은 간격으로 놓여 있다. 두 사람이 번갈아 비어 있는 좌석 하나를 표시하되, 이미 표시된 좌석과 이웃한 좌석은 표시할 수 없다. 자기 차례에 표시할 수 있는 좌석이 없는 사람이 진다. 둘 다 최선으로 둘 때, 처음에 어느 사람이 이길 수 있는 전략을 갖는가? 첫째 사람 또는 둘째 사람 중 하나로 답하라.",
+        "prompt": "좌석 14개가 원형으로 같은 간격으로 놓여 있다. 두 사람이 번갈아 비어 있는 좌석 하나를 표시하되, 이미 표시된 좌석과 이웃한 좌석은 표시할 수 없다. 자기 차례에 표시할 수 있는 좌석이 없는 사람이 진다. 둘 다 최선으로 둘 때, 처음에 어느 사람이 이길 수 있는 전략을 갖는가? 첫째 사람이 이기면 1, 둘째 사람이 이기면 2로 답하라.",
         "hint": "좌석을 정반대편으로 보내는 반 바퀴 회전의 대칭을 생각해 보자.",
-        "working": "1. 좌석을 반 바퀴 돌려 짝지으면, 처음에는 모든 좌석이 반대편 좌석과 짝을 이룬다.\n2. 첫째 사람이 합법적으로 좌석 하나를 표시하면, 둘째 사람은 그 좌석의 정반대편 좌석을 표시하는 전략을 쓸 수 있다.\n3. 이미 표시된 좌석들이 정반대편끼리 짝지어져 있으므로, 반 바퀴 회전은 이웃 관계와 합법적인 수를 보존한다. 따라서 둘째 사람의 대응 좌석은 비어 있고 합법적이며, 표시 후에도 대칭이 유지된다.\n4. 게임은 유한한 좌석에서 끝난다. 둘째 사람은 첫째 사람의 매 수에 응답할 수 있으므로, 먼저 둘 수 없는 사람이 되는 쪽은 첫째 사람이다. 따라서 답은 둘째 사람이다."
+        "working": "1. 좌석을 반 바퀴 돌려 짝지으면, 처음에는 모든 좌석이 반대편 좌석과 짝을 이룬다.\n2. 첫째 사람이 합법적으로 좌석 하나를 표시하면, 둘째 사람은 그 좌석의 정반대편 좌석을 표시하는 전략을 쓸 수 있다.\n3. 이미 표시된 좌석들이 정반대편끼리 짝지어져 있으므로, 반 바퀴 회전은 이웃 관계와 합법적인 수를 보존한다. 따라서 둘째 사람의 대응 좌석은 비어 있고 합법적이며, 표시 후에도 대칭이 유지된다.\n4. 게임은 유한한 좌석에서 끝난다. 둘째 사람은 첫째 사람의 매 수에 응답할 수 있으므로, 먼저 둘 수 없는 사람이 되는 쪽은 첫째 사람이다. 따라서 답은 둘째 사람이다. 그러므로 답은 2이다."
       },
       "en": {
-        "prompt": "Fourteen seats are equally spaced around a circle. Two players take turns marking an empty seat, but a seat next to any marked seat cannot be marked. A player who has no legal move on their turn loses. If both play optimally, which player can guarantee a win? Answer First player or Second player.",
+        "prompt": "Fourteen seats are equally spaced around a circle. Two players take turns marking an empty seat, but a seat next to any marked seat cannot be marked. A player who has no legal move on their turn loses. If both play optimally, which player can guarantee a win? Give 1 for the first player or 2 for the second player.",
         "hint": "Consider the symmetry that sends each seat to the one directly opposite it.",
-        "working": "1. A half-turn pairs every seat with the seat directly opposite it, so the initial board is symmetric.\n2. Whenever the first player marks a legal seat, the second player can mark its opposite seat.\n3. The marked seats remain paired under the half-turn. Since the rotation preserves adjacency and legal moves, the opposite seat is empty and legal, and the board is symmetric again after the response.\n4. The game must end because there are only finitely many seats. The second player can always respond to a first-player move, so the first player is the one who eventually has no legal move. The answer is Second player."
+        "working": "1. A half-turn pairs every seat with the seat directly opposite it, so the initial board is symmetric.\n2. Whenever the first player marks a legal seat, the second player can mark its opposite seat.\n3. The marked seats remain paired under the half-turn. Since the rotation preserves adjacency and legal moves, the opposite seat is empty and legal, and the board is symmetric again after the response.\n4. The game must end because there are only finitely many seats. The second player can always respond to a first-player move, so the first player is the one who eventually has no legal move. The answer is Second player. So the answer is 2."
       },
       "zh-Hans": {
-        "prompt": "14个座位等距排成一圈。两名玩家轮流标记一个空座位，但不能标记任何已标记座位的紧邻座位。轮到某位玩家时若没有合法座位可标记，该玩家就输。若双方都采用最佳策略，哪位玩家能保证获胜？请回答先手或后手。",
+        "prompt": "14个座位等距排成一圈。两名玩家轮流标记一个空座位，但不能标记任何已标记座位的紧邻座位。轮到某位玩家时若没有合法座位可标记，该玩家就输。若双方都采用最佳策略，哪位玩家能保证获胜？先手获胜答 1，后手获胜答 2。",
         "hint": "想一想把每个座位映到正对面座位的半圈旋转对称。",
-        "working": "1. 将座位旋转半圈后，每个座位都与正对面的座位配成一对，因此初始局面具有这种对称性。\n2. 先手每次标记一个合法座位后，后手都可以标记它正对面的座位。\n3. 已标记的座位始终成对。半圈旋转会保留相邻关系和合法走法，所以后手对应的座位必定空着且合法；后手标记后，对称性也恢复。\n4. 座位总数有限，游戏一定会结束。后手总能回应先手的一步，因此最终先遇到无合法走法的是先手。答案是后手。"
+        "working": "1. 将座位旋转半圈后，每个座位都与正对面的座位配成一对，因此初始局面具有这种对称性。\n2. 先手每次标记一个合法座位后，后手都可以标记它正对面的座位。\n3. 已标记的座位始终成对。半圈旋转会保留相邻关系和合法走法，所以后手对应的座位必定空着且合法；后手标记后，对称性也恢复。\n4. 座位总数有限，游戏一定会结束。后手总能回应先手的一步，因此最终先遇到无合法走法的是先手。答案是后手。 所以答案是 2。"
       }
     }
   },
@@ -510,7 +510,7 @@
   },
   {
     "number": 21,
-    "answer": "126 cm²",
+    "answer": "126",
     "tags": [
       "square-geometry",
       "area-decomposition",
@@ -518,7 +518,7 @@
     ],
     "version": {
       "ko": {
-        "prompt": "한 변의 길이가 12 cm인 정사각형 ABCD에서 점 P와 Q는 각각 변 BA와 BC 위에 있고, BP=BQ이다. 선분 PQ의 길이는 6√2 cm이다. 삼각형 BPQ를 잘라 내고 남은 정사각형 부분의 넓이를 구하여라.",
+        "prompt": "한 변의 길이가 12 cm인 정사각형 ABCD에서 점 P와 Q는 각각 변 BA와 BC 위에 있고, BP=BQ이다. 선분 PQ의 길이는 6√2 cm이다. 삼각형 BPQ를 잘라 내고 남은 정사각형 부분의 넓이는 몇 cm²인가?",
         "hint": "두 변이 서로 수직이고 길이가 같은 삼각형임을 알아낸 뒤, 그 넓이를 정사각형의 넓이에서 빼세요.",
         "working": "1. 정사각형의 넓이는 12²=144 cm²이다.\n2. ∠PBQ=90°이고 BP=BQ이므로 삼각형 BPQ는 45°-45°-90° 직각이등변삼각형이다. 빗변이 6√2 cm이므로 각 직각변의 길이는 6 cm이다.\n3. 잘라 낸 삼각형의 넓이는 ½×6×6=18 cm²이므로 남은 넓이는 144−18=126 cm²이다.\n4. 확인: 잘라 낸 삼각형의 넓이 18 cm²는 정사각형 넓이의 ⅛이다. 따라서 남은 부분은 정사각형 넓이의 ⅞이고, ⅞×144=126 cm²이다."
       },
@@ -561,26 +561,26 @@
   },
   {
     "number": 23,
-    "answer": "even",
+    "answer": "0",
     "tags": [
       "transformation",
       "parity"
     ],
     "version": {
       "ko": {
-        "prompt": "정수 격자점 (x,y)에서 x는 짝수이고 y는 홀수이다. 먼저 직선 y=x에 대하여 대칭이동한 뒤, 오른쪽으로 5만큼, 아래쪽으로 2만큼 평행이동한다. 변환된 점의 두 좌표의 곱은 짝수인가 홀수인가?",
+        "prompt": "정수 격자점 (x,y)에서 x는 짝수이고 y는 홀수이다. 먼저 직선 y=x에 대하여 대칭이동한 뒤, 오른쪽으로 5만큼, 아래쪽으로 2만큼 평행이동한다. 변환된 점의 두 좌표의 곱을 2로 나눈 나머지를 구하여라.",
         "hint": "대칭이동과 평행이동을 차례로 적용한 좌표를 구한 다음, 좌표를 2로 나눈 나머지만 살펴보세요.",
-        "working": "1. 직선 y=x에 대한 대칭이동은 (x,y)를 (y,x)로 바꾼다.\n2. 오른쪽으로 5, 아래쪽으로 2만큼 이동하면 새 좌표는 (y+5,x−2)이다.\n3. y는 홀수이므로 y+5는 짝수이고, x는 짝수이므로 x−2도 짝수이다. 따라서 두 좌표의 곱은 짝수이다.\n4. 확인: x=2a, y=2b+1로 두면 새 좌표는 (2b+6, 2a−2)이다. 두 좌표가 모두 2의 배수이므로 그 곱은 짝수이다."
+        "working": "1. 직선 y=x에 대한 대칭이동은 (x,y)를 (y,x)로 바꾼다.\n2. 오른쪽으로 5, 아래쪽으로 2만큼 이동하면 새 좌표는 (y+5,x−2)이다.\n3. y는 홀수이므로 y+5는 짝수이고, x는 짝수이므로 x−2도 짝수이다. 따라서 두 좌표의 곱은 짝수이다.\n4. 확인: x=2a, y=2b+1로 두면 새 좌표는 (2b+6, 2a−2)이다. 두 좌표가 모두 2의 배수이므로 그 곱은 짝수이다. 나머지는 0이다."
       },
       "en": {
-        "prompt": "An integer lattice point (x,y) has even x and odd y. First reflect it across the line y=x, then translate it 5 units to the right and 2 units down. Is the product of the image point's coordinates even or odd?",
+        "prompt": "An integer lattice point (x,y) has even x and odd y. First reflect it across the line y=x, then translate it 5 units to the right and 2 units down. Find the remainder when the product of the new coordinates is divided by 2.",
         "hint": "Apply the reflection and translation in order, then track each coordinate modulo 2.",
-        "working": "1. Reflection across y=x sends (x,y) to (y,x).\n2. Translating 5 units right and 2 units down gives the image point (y+5,x−2).\n3. Since y is odd, y+5 is even; since x is even, x−2 is even. Their product is therefore even.\n4. Check: write x=2a and y=2b+1. The image coordinates are (2b+6, 2a−2), both multiples of 2, so their product is even."
+        "working": "1. Reflection across y=x sends (x,y) to (y,x).\n2. Translating 5 units right and 2 units down gives the image point (y+5,x−2).\n3. Since y is odd, y+5 is even; since x is even, x−2 is even. Their product is therefore even.\n4. Check: write x=2a and y=2b+1. The image coordinates are (2b+6, 2a−2), both multiples of 2, so their product is even. The remainder is 0."
       },
       "zh-Hans": {
-        "prompt": "整数格点 (x,y) 满足 x 为偶数、y 为奇数。先将它关于直线 y=x 作轴对称，再向右平移 5 个单位、向下平移 2 个单位。变换后点的两个坐标之积是奇数还是偶数？",
+        "prompt": "整数格点 (x,y) 满足 x 为偶数、y 为奇数。先将它关于直线 y=x 作轴对称，再向右平移 5 个单位、向下平移 2 个单位。求变换后两个坐标的乘积除以 2 的余数。",
         "hint": "按顺序写出轴对称和平移后的坐标，再分别看两个坐标除以 2 的余数。",
-        "working": "1. 关于直线 y=x 作轴对称，会把 (x,y) 变为 (y,x)。\n2. 向右平移 5 个单位、向下平移 2 个单位后，坐标变为 (y+5,x−2)。\n3. y 是奇数，所以 y+5 是偶数；x 是偶数，所以 x−2 也是偶数。因此两个坐标之积是偶数。\n4. 检查：设 x=2a、y=2b+1，则变换后的坐标为 (2b+6, 2a−2)，两者都是 2 的倍数，所以它们的乘积是偶数。"
+        "working": "1. 关于直线 y=x 作轴对称，会把 (x,y) 变为 (y,x)。\n2. 向右平移 5 个单位、向下平移 2 个单位后，坐标变为 (y+5,x−2)。\n3. y 是奇数，所以 y+5 是偶数；x 是偶数，所以 x−2 也是偶数。因此两个坐标之积是偶数。\n4. 检查：设 x=2a、y=2b+1，则变换后的坐标为 (2b+6, 2a−2)，两者都是 2 的倍数，所以它们的乘积是偶数。 余数为 0。"
       }
     }
   },

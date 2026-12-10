@@ -283,7 +283,7 @@
   },
   {
     "number": 12,
-    "answer": "11, 11",
+    "answer": "22",
     "tags": [
       "mean",
       "median-data",
@@ -291,19 +291,19 @@
     ],
     "version": {
       "ko": {
-        "prompt": "자료 목록은 정수 7개로 이루어져 있다. 그중 여섯 값은 5, 8, 11, 11, 14, 18이고, 전체 평균은 12이다. 이 자료의 중앙값과 최빈값을 순서대로 구하여라.",
+        "prompt": "자료 목록은 정수 7개로 이루어져 있다. 그중 여섯 값은 5, 8, 11, 11, 14, 18이고, 전체 평균은 12이다. 이 자료의 중앙값과 최빈값의 합을 구하여라.",
         "hint": "평균으로 빠진 값을 먼저 구한 뒤, 자료를 크기순으로 배열해 보자.",
-        "working": "1. 일곱 값의 합은 7×12=84이다. 알려진 여섯 값의 합은 67이므로 빠진 값은 84−67=17이다.\n2. 정렬하면 5, 8, 11, 11, 14, 17, 18이다. 가운데 네 번째 값이 11이고, 11은 두 번 나오며 나머지 값은 한 번씩 나오므로 최빈값도 11이다.\n3. 확인하면 전체 합은 84라 평균이 12이고, 11만 두 번 나타난다. 따라서 중앙값과 최빈값은 각각 11, 11이다."
+        "working": "1. 일곱 값의 합은 7×12=84이다. 알려진 여섯 값의 합은 67이므로 빠진 값은 84−67=17이다.\n2. 정렬하면 5, 8, 11, 11, 14, 17, 18이다. 가운데 네 번째 값이 11이고, 11은 두 번 나오며 나머지 값은 한 번씩 나오므로 최빈값도 11이다.\n3. 확인하면 전체 합은 84라 평균이 12이고, 11만 두 번 나타난다. 따라서 중앙값과 최빈값은 각각 11, 11이다. 두 값의 합은 22이다."
       },
       "en": {
-        "prompt": "A data set has seven integers. Six of them are 5, 8, 11, 11, 14, and 18, and the mean of all seven values is 12. Find the median and the mode, in that order.",
+        "prompt": "A data set has seven integers. Six of them are 5, 8, 11, 11, 14, and 18, and the mean of all seven values is 12. Find the sum of the median and the mode.",
         "hint": "Use the mean to find the missing value, then arrange all the values from least to greatest.",
-        "working": "1. The sum of the seven values is 7×12=84. The six known values sum to 67, so the missing value is 84−67=17.\n2. In order, the values are 5, 8, 11, 11, 14, 17, 18. The fourth value is 11, and 11 occurs twice while every other value occurs once, so the mode is also 11.\n3. Check that the completed list sums to 84, giving mean 12, and that 11 is the only repeated value. The median and mode are 11 and 11."
+        "working": "1. The sum of the seven values is 7×12=84. The six known values sum to 67, so the missing value is 84−67=17.\n2. In order, the values are 5, 8, 11, 11, 14, 17, 18. The fourth value is 11, and 11 occurs twice while every other value occurs once, so the mode is also 11.\n3. Check that the completed list sums to 84, giving mean 12, and that 11 is the only repeated value. The median and mode are 11 and 11. Their sum is 22."
       },
       "zh-Hans": {
-        "prompt": "一组数据共含7个整数，其中六个是5、8、11、11、14和18，全部数据的平均数是12。求这组数据的中位数和众数，按此顺序作答。",
+        "prompt": "一组数据共含7个整数，其中六个是5、8、11、11、14和18，全部数据的平均数是12。求这组数据的中位数与众数之和。",
         "hint": "先用平均数求出缺少的数，再把所有数据从小到大排列。",
-        "working": "1. 七个数的总和是 7×12=84。已知六个数的和是67，所以缺少的数是 84−67=17。\n2. 从小到大排列为 5、8、11、11、14、17、18。第四个数是11；11出现两次，其他数各出现一次，所以众数也是11。\n3. 检查完整数据的总和确为84，因此平均数是12；并且只有11重复出现。中位数和众数依次为11、11。"
+        "working": "1. 七个数的总和是 7×12=84。已知六个数的和是67，所以缺少的数是 84−67=17。\n2. 从小到大排列为 5、8、11、11、14、17、18。第四个数是11；11出现两次，其他数各出现一次，所以众数也是11。\n3. 检查完整数据的总和确为84，因此平均数是12；并且只有11重复出现。中位数和众数依次为11、11。 两者之和为 22。"
       }
     }
   },
@@ -386,7 +386,7 @@
   },
   {
     "number": 16,
-    "answer": "108π",
+    "answer": "108",
     "tags": [
       "circle-area",
       "equilateral-triangle",
@@ -394,19 +394,19 @@
     ],
     "version": {
       "ko": {
-        "prompt": "크기가 같은 원형 컵받침 세 개가 서로 외접해 있다. 세 원의 중심이 이루는 정삼각형의 넓이는 36√3 cm²이다. 세 원의 넓이의 합은 몇 cm²인가?",
+        "prompt": "크기가 같은 원형 컵받침 세 개가 서로 외접해 있다. 세 원의 중심이 이루는 정삼각형의 넓이는 36√3 cm²이다. 세 원의 넓이의 합이 aπ cm²일 때 a를 구하여라.",
         "hint": "중심 삼각형의 한 변과 원의 반지름 사이의 관계를 먼저 구한 뒤, 정삼각형의 넓이 공식을 사용하세요.",
-        "working": "1. 중심 삼각형의 한 변을 s라 두면 (√3/4)s² = 36√3이므로 s² = 144, s = 12입니다.\n2. 외접하는 같은 크기의 두 원은 중심 사이 거리가 지름 2r이므로 2r = 12, r = 6입니다.\n3. 세 원의 넓이 합은 3πr² = 3π × 6² = 108π cm²입니다.\n4. 확인: 반지름 6인 원 두 개의 중심 거리는 12이고, 변이 12인 정삼각형의 넓이는 (√3/4) × 12² = 36√3 cm²로 조건과 맞습니다."
+        "working": "1. 중심 삼각형의 한 변을 s라 두면 (√3/4)s² = 36√3이므로 s² = 144, s = 12입니다.\n2. 외접하는 같은 크기의 두 원은 중심 사이 거리가 지름 2r이므로 2r = 12, r = 6입니다.\n3. 세 원의 넓이 합은 3πr² = 3π × 6² = 108π cm²입니다.\n4. 확인: 반지름 6인 원 두 개의 중심 거리는 12이고, 변이 12인 정삼각형의 넓이는 (√3/4) × 12² = 36√3 cm²로 조건과 맞습니다. 따라서 a=108이다."
       },
       "en": {
-        "prompt": "Three congruent circular coasters are arranged so that every pair is externally tangent. The centers of the circles form an equilateral triangle with area 36√3 cm². What is the sum of the areas of the three circles, in cm²?",
+        "prompt": "Three congruent circular coasters are arranged so that every pair is externally tangent. The centers of the circles form an equilateral triangle with area 36√3 cm². If the sum of their areas is aπ cm², find a.",
         "hint": "First relate a side of the triangle of centers to a circle's radius, then use the equilateral-triangle area formula.",
-        "working": "1. Let s be the side length of the triangle of centers. (√3/4)s² = 36√3, so s² = 144 and s = 12.\n2. The centers of two externally tangent congruent circles are one diameter apart, so 2r = 12 and r = 6.\n3. The total circle area is 3πr² = 3π × 6² = 108π cm².\n4. Check: radius 6 gives center distance 12, and an equilateral triangle of side 12 has area (√3/4) × 12² = 36√3 cm², as given."
+        "working": "1. Let s be the side length of the triangle of centers. (√3/4)s² = 36√3, so s² = 144 and s = 12.\n2. The centers of two externally tangent congruent circles are one diameter apart, so 2r = 12 and r = 6.\n3. The total circle area is 3πr² = 3π × 6² = 108π cm².\n4. Check: radius 6 gives center distance 12, and an equilateral triangle of side 12 has area (√3/4) × 12² = 36√3 cm², as given. Therefore a=108."
       },
       "zh-Hans": {
-        "prompt": "三个大小相同的圆形杯垫两两外切。三个圆心构成的等边三角形面积为36√3平方厘米。求这三个圆的面积总和（平方厘米）。",
+        "prompt": "三个大小相同的圆形杯垫两两外切。三个圆心构成的等边三角形面积为36√3平方厘米。若三个圆的面积总和为 aπ 平方厘米，求 a。",
         "hint": "先求圆心三角形的边长与圆半径之间的关系，再使用等边三角形的面积公式。",
-        "working": "1. 设圆心三角形的边长为s，则(√3/4)s² = 36√3，所以s² = 144，s = 12。\n2. 两个相同且外切的圆，其圆心距等于直径2r。因此2r = 12，r = 6。\n3. 三个圆的面积总和为3πr² = 3π × 6² = 108π平方厘米。\n4. 检查：半径为6时，圆心距为12；边长为12的等边三角形面积是(√3/4) × 12² = 36√3平方厘米，与题设一致。"
+        "working": "1. 设圆心三角形的边长为s，则(√3/4)s² = 36√3，所以s² = 144，s = 12。\n2. 两个相同且外切的圆，其圆心距等于直径2r。因此2r = 12，r = 6。\n3. 三个圆的面积总和为3πr² = 3π × 6² = 108π平方厘米。\n4. 检查：半径为6时，圆心距为12；边长为12的等边三角形面积是(√3/4) × 12² = 36√3平方厘米，与题设一致。 因此 a=108。"
       }
     }
   },
@@ -514,7 +514,7 @@
   },
   {
     "number": 21,
-    "answer": "144π",
+    "answer": "144",
     "tags": [
       "sphere",
       "incircle-incenter-and-inradius",
@@ -523,19 +523,19 @@
     ],
     "version": {
       "ko": {
-        "prompt": "볼록한 연꼴 KLMN의 대각선 KM과 LN은 O에서 수직으로 만나고, KM은 연꼴의 대칭축이다. KO=5, OM=9, LO=NO=12이다. I를 연꼴의 내심, r을 내접원의 반지름이라 하자. 반지름이 r인 구의 겉넓이를 π를 사용한 정확한 식으로 구하여라.",
+        "prompt": "볼록한 연꼴 KLMN의 대각선 KM과 LN은 O에서 수직으로 만나고, KM은 연꼴의 대칭축이다. KO=5, OM=9, LO=NO=12이다. I를 연꼴의 내심, r을 내접원의 반지름이라 하자. 반지름이 r인 구의 겉넓이가 aπ일 때 a를 구하여라.",
         "hint": "피타고라스 정리로 연꼴의 변과 반둘레를 구한 다음, 넓이와 내접원의 반지름 사이의 관계를 이용하세요.",
-        "working": "1. 피타고라스 정리에 따라 KL=KN=√(5²+12²)=13, LM=MN=√(9²+12²)=15이다. 따라서 반둘레는 28이고, 대각선 길이는 14와 24이므로 연꼴의 넓이는 (14×24)/2=168이다.\n2. 연꼴의 넓이는 내접원의 반지름과 반둘레의 곱이므로 r=168/28=6이다.\n3. 구의 겉넓이는 4πr²=4π×6²=144π이다.\n4. 독립 검산: K=(0,0), O=(5,0), M=(14,0), L=(5,12), N=(5,−12)로 좌표를 놓으면 I=(13/2,0)에서 KL: 12x−5y=0까지의 거리는 |12(13/2)|/13=6이고, LM: 4x+3y−56=0까지의 거리는 |4(13/2)−56|/5=6이다. 대칭에 의해 나머지 두 변까지의 거리도 6이므로 내접원의 반지름과 구의 겉넓이가 일치한다."
+        "working": "1. 피타고라스 정리에 따라 KL=KN=√(5²+12²)=13, LM=MN=√(9²+12²)=15이다. 따라서 반둘레는 28이고, 대각선 길이는 14와 24이므로 연꼴의 넓이는 (14×24)/2=168이다.\n2. 연꼴의 넓이는 내접원의 반지름과 반둘레의 곱이므로 r=168/28=6이다.\n3. 구의 겉넓이는 4πr²=4π×6²=144π이다.\n4. 독립 검산: K=(0,0), O=(5,0), M=(14,0), L=(5,12), N=(5,−12)로 좌표를 놓으면 I=(13/2,0)에서 KL: 12x−5y=0까지의 거리는 |12(13/2)|/13=6이고, LM: 4x+3y−56=0까지의 거리는 |4(13/2)−56|/5=6이다. 대칭에 의해 나머지 두 변까지의 거리도 6이므로 내접원의 반지름과 구의 겉넓이가 일치한다. 따라서 a=144이다."
       },
       "en": {
-        "prompt": "A convex kite KLMN has perpendicular diagonals KM and LN that intersect at O. KM is the kite’s axis of symmetry. Suppose KO=5, OM=9, and LO=NO=12. Let I be the incenter of the kite, and let r be the radius of its incircle. A sphere has radius r. Find its surface area exactly, in terms of π.",
+        "prompt": "A convex kite KLMN has perpendicular diagonals KM and LN that intersect at O. KM is the kite’s axis of symmetry. Suppose KO=5, OM=9, and LO=NO=12. Let I be the incenter of the kite, and let r be the radius of its incircle. A sphere has radius r. If its surface area is aπ, find a.",
         "hint": "Use the Pythagorean theorem to find the kite’s side lengths and semiperimeter, then relate its area to the inradius.",
-        "working": "1. By the Pythagorean theorem, KL=KN=√(5²+12²)=13 and LM=MN=√(9²+12²)=15. The semiperimeter is 28. The diagonals have lengths 14 and 24, so the kite’s area is (14×24)/2=168.\n2. The area of a kite with an incircle is its inradius times its semiperimeter, so r=168/28=6.\n3. The sphere’s surface area is 4πr²=4π×6²=144π.\n4. Independent check: Set K=(0,0), O=(5,0), M=(14,0), L=(5,12), and N=(5,−12). The point I=(13/2,0) is 6 units from KL, whose equation is 12x−5y=0, and 6 units from LM, whose equation is 4x+3y−56=0. By symmetry, it is also 6 units from the other two sides, confirming r=6 and the surface area 144π."
+        "working": "1. By the Pythagorean theorem, KL=KN=√(5²+12²)=13 and LM=MN=√(9²+12²)=15. The semiperimeter is 28. The diagonals have lengths 14 and 24, so the kite’s area is (14×24)/2=168.\n2. The area of a kite with an incircle is its inradius times its semiperimeter, so r=168/28=6.\n3. The sphere’s surface area is 4πr²=4π×6²=144π.\n4. Independent check: Set K=(0,0), O=(5,0), M=(14,0), L=(5,12), and N=(5,−12). The point I=(13/2,0) is 6 units from KL, whose equation is 12x−5y=0, and 6 units from LM, whose equation is 4x+3y−56=0. By symmetry, it is also 6 units from the other two sides, confirming r=6 and the surface area 144π. Therefore a=144."
       },
       "zh-Hans": {
-        "prompt": "凸风筝形四边形 KLMN 的对角线 KM 与 LN 垂直相交于 O，且 KM 是它的对称轴。已知 KO=5、OM=9、LO=NO=12。设 I 为这个风筝形的内心，内切圆半径为 r。有一个半径为 r 的球，求它的表面积，并用含 π 的精确式表示。",
+        "prompt": "凸风筝形四边形 KLMN 的对角线 KM 与 LN 垂直相交于 O，且 KM 是它的对称轴。已知 KO=5、OM=9、LO=NO=12。设 I 为这个风筝形的内心，内切圆半径为 r。有一个半径为 r 的球，若它的表面积为 aπ，求 a。",
         "hint": "先用勾股定理求风筝形的边长和半周长，再利用面积与内切圆半径之间的关系。",
-        "working": "1. 根据勾股定理，KL=KN=√(5²+12²)=13，LM=MN=√(9²+12²)=15，因此半周长为 28。两条对角线长分别为 14 和 24，所以风筝形的面积是 (14×24)/2=168。\n2. 有内切圆的风筝形，其面积等于内切圆半径乘以半周长，因此 r=168/28=6。\n3. 球的表面积为 4πr²=4π×6²=144π。\n4. 独立检验：设 K=(0,0)、O=(5,0)、M=(14,0)、L=(5,12)、N=(5,−12)。点 I=(13/2,0) 到直线 KL: 12x−5y=0 的距离为 |12(13/2)|/13=6，到直线 LM: 4x+3y−56=0 的距离为 |4(13/2)−56|/5=6。由对称性，它到另外两边的距离也为 6，因此内切圆半径确为 6，球的表面积也确为 144π。"
+        "working": "1. 根据勾股定理，KL=KN=√(5²+12²)=13，LM=MN=√(9²+12²)=15，因此半周长为 28。两条对角线长分别为 14 和 24，所以风筝形的面积是 (14×24)/2=168。\n2. 有内切圆的风筝形，其面积等于内切圆半径乘以半周长，因此 r=168/28=6。\n3. 球的表面积为 4πr²=4π×6²=144π。\n4. 独立检验：设 K=(0,0)、O=(5,0)、M=(14,0)、L=(5,12)、N=(5,−12)。点 I=(13/2,0) 到直线 KL: 12x−5y=0 的距离为 |12(13/2)|/13=6，到直线 LM: 4x+3y−56=0 的距离为 |4(13/2)−56|/5=6。由对称性，它到另外两边的距离也为 6，因此内切圆半径确为 6，球的表面积也确为 144π。 因此 a=144。"
       }
     }
   },

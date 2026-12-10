@@ -12,7 +12,7 @@ require('../competition/amc10-2020-a-item-practice.js');
 const pack = require('../competition/amc10-2020-b-item-practice.js');
 const bank = pack.forPaper('amc10', 2020, 'B');
 const locales = ['ko', 'en', 'zh-Hans'];
-const answers = ['33','8 cm','48 km','173°','560','120 minutes','44100','4 points','3 ordered pairs','8 cm','10/21','8','8','32π/3 − 16√3','36','Second player','735','3/8','888','810','126 cm²','0','even','19','26'];
+const answers = ['33','8','48','173','560','120','44100','4','3','8','10/21','8','8','32/3','36','2','735','3/8','888','810','126','0','0','19','26'];
 
 test('2020 AMC 10B has 25 complete Korean English Singapore Chinese analogous-practice items', () => {
   assert.deepEqual(Object.keys(bank).map(Number), Array.from({ length: 25 }, (_, i) => i + 1));
@@ -84,7 +84,7 @@ test('answers are confirmed by independent arithmetic, enumeration, and geometry
   assert.equal(30*3**3,810);
   assert.equal(12**2-((6**2)/2),126);
   assert.equal((137**2-1)%24,0);
-  assert.equal(bank[23].answer,'even'); assert.equal((2*0+1+5)%2,0); assert.equal((2*2-2)%2,0);
+  assert.equal(bank[23].answer,'0'); assert.equal((2*0+1+5)%2,0); assert.equal((2*2-2)%2,0);
   assert.equal(Array.from({length:201},(_,i)=>i-100).filter(x=>Math.floor(x/2)**2+Math.ceil(x/2)**2<50).length,19);
   let divisors=0;for(let a=0;a<=4;a++)for(let b=0;b<=3;b++)for(let c=0;c<=2;c++)if((a>0)+(b>0)+(c>0)===2)divisors++;
   assert.equal(divisors,26);

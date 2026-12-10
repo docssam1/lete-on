@@ -53,6 +53,8 @@ async function assertURL(page,expected) {
 test('the study desk opens and grades the same item-specific practice as the exam reader', async t => {
   const scenarios = [
     ['amc10', '2019', 'B', '1', 'en', 'amc10-2019-b-item-practice.js'],
+    ['amc10', '2019', 'A', '12', 'en', 'amc10-2019-a-item-practice.js'],
+    ['amc10', '2020', 'B', '16', 'zh-Hans', 'amc10-2020-b-item-practice.js'],
     ['amc10', '2021', 'C', '19', 'en', 'amc10-2021-c-item-practice.js'],
     ['amc10', '2021', 'D', '25', 'zh-Hans', 'amc10-2021-d-item-practice.js'],
     ['amc12', '2022', 'B', '8', 'zh-Hans', 'amc12-2022-b-item-practice.js'],
@@ -62,6 +64,8 @@ test('the study desk opens and grades the same item-specific practice as the exa
     ['amc12', '2020', 'B', '14', 'zh-Hans', 'amc12-2020-b-item-practice.js'],
     ['amc12', '2021', 'A', '25', 'zh-Hans', 'amc12-2021-a-item-practice.js'],
     ['amc12', '2021', 'B', '22', 'ko', 'amc12-2021-b-item-practice.js'],
+    ['amc12', '2021', 'C', '25', 'en', 'amc12-2021-c-item-practice.js'],
+    ['amc12', '2021', 'D', '25', 'zh-Hans', 'amc12-2021-d-item-practice.js'],
     ['aime', '2024', 'II', '13', 'ko', 'aime-2024-ii-item-practice.js']
   ];
   for (const [program, year, form, number, locale, file] of scenarios) {
@@ -297,12 +301,12 @@ test('paper to animated explanation to paper, stage navigation and exam lock',as
   await dlg.locator('.sb-practice').waitFor();assert.equal(await dlg.getAttribute('data-view'),'locked');assert.equal(await figure.count(),0);assert.equal(await dlg.locator('.sb-motion-cue').count(),0);
 });
 
-test('a 2026 contest solution opens its existing concept exercise and grades it in the study desk',async t=>{
+test('a 2026 contest solution opens its matched original practice and grades it in the study desk',async t=>{
   const paper={program:'amc12',year:2026,form:'B'};
   const page=await pageFor(t,{...paper,locale:'ko',board:'review',explain:'1',number:18});
   const dlg=board(page);
-  const exercise=await page.evaluate(p=>window.GFIELDPaperReviewStudy.paperFor(p).bank[18],paper);
-  assert.match(await action(dlg,'twin').innerText(),/같은 개념 연습/);
+  const exercise=await page.evaluate(p=>window.GFIELDPaperReviewStudy.paperFor(p).itemSpecific[18],paper);
+  assert.match(await action(dlg,'twin').innerText(),/유사문제/);
   await action(dlg,'twin').click();
   await dlg.locator('.sb-twin-prompt').waitFor();
   await languageButton(dlg,'zh-Hans').click();
