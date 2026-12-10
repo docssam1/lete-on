@@ -717,6 +717,27 @@ test('2019 AIME II shares all fifteen localized diagram sequences across both re
  await checkAimeBoards(2019,'II',cases);
 });
 
+test('2019 AIME I shares all fifteen localized diagram sequences across both reviews',async()=>{
+ const cases=[
+  [1,["runs-of-nines-convert-the-summands","runs-of-nines-find-the-last-four-digits","runs-of-nines-subtract-and-sum-digits"],/342/,["把一串 9 写成 10 的幂减 1","Write each run of nines as a power minus one","9가 이어진 수를 거듭제곱으로 쓰기"]],
+  [2,["gap-choices-count-all-ordered-pairs","gap-choices-count-each-j","gap-choices-reduce-the-probability"],/29/,["数出两人的有序选择","Count the ordered pairs of choices","두 사람의 선택을 순서쌍으로 세기"]],
+  [3,["hexagon-corners-total-right-triangle-area","hexagon-corners-use-included-angles","hexagon-corners-area-of-each-cut","hexagon-corners-subtract-three-areas"],/120/,["求直角三角形的总面积","Find the area of the right triangle","직각삼각형 전체의 넓이"]],
+  [4,["soccer-substitutions-count-eligible-players","soccer-substitutions-multiply-in-order","soccer-substitutions-add-and-reduce"],/122/,["区分场上队员和替补","Track players on the field and the bench","경기에 있는 선수와 대기 선수 구분"]],
+  [5,["origin-path-first-hit-final-diagonal","origin-path-count-by-diagonal-steps","origin-path-sum-weighted-lengths","origin-path-include-final-one-third"],/252/,["找出碰到坐标轴前的点","Find the point before the first axis hit","좌표축을 만나기 전 지나는 점"]],
+  [6,["quadrilateral-altitude-locate-the-foot","quadrilateral-altitude-right-triangle-product","quadrilateral-altitude-compare-other-triangles","quadrilateral-altitude-solve-the-remaining-distance"],/90/,["标出两条对角线与垂足","Mark the diagonals and perpendicular foot","두 대각선과 수선의 발 표시"]],
+  [7,["gcd-log-remove-logarithms","gcd-log-use-min-and-max-exponents","gcd-log-eliminate-reversed-exponent-order","gcd-log-count-both-primes"],/880/,["由对数方程确定质因数","Find the primes from the logarithm equations","로그 식에서 두 소인수 찾기"]],
+  [8,["power-sum-two-squared-values","power-sum-build-recurrence","power-sum-select-the-smaller-root","power-sum-compute-sixth-value"],/67/,["把正弦与余弦的平方设为变量","Use the two squared trigonometric values","사인과 코사인의 제곱을 변수로 정하기"]],
+  [9,["adjacent-divisors-split-possible-counts","adjacent-divisors-check-fourth-power-neighbors","adjacent-divisors-check-square-minus-one","adjacent-divisors-check-square-plus-one","adjacent-divisors-add-least-six"],/540/,["把因数个数和 7 分成两类","Split the divisor-count sum of seven","약수 개수의 합 7을 두 경우로 나누기"]],
+  [10,["triple-roots-read-coefficient-first-sum","triple-roots-count-two-types-of-pairs","triple-roots-rewrite-square-sum","triple-roots-pair-sum-magnitude"],/352/,["每个不同的根都出现三次","Each distinct root occurs three times","같은 근이 세 번씩 등장"]],
+  [11,["excircle-tangencies-inradius-and-height","excircle-tangencies-radius-at-internal-contact","excircle-tangencies-external-center-distance","excircle-tangencies-solve-side-ratio","excircle-tangencies-minimum-integer-sides"],/20/,["求半周长与内切圆半径","Find the semiperimeter and inradius","이등변삼각형의 반둘레와 내접원"]],
+  [12,["complex-iterations-identify-two-vectors","complex-iterations-divide-perpendicular-vectors","complex-iterations-solve-the-real-part","complex-iterations-select-positive-coordinate"],/230/,["标出在 f(z) 处相交的向量","Mark the two vectors meeting at f(z)","f(z)에서 만나는 두 벡터"]],
+  [13,["circle-powers-locate-the-radical-axis","circle-powers-use-the-common-angle","circle-powers-find-the-angle-ratios","circle-powers-sine-rule-find-ag","circle-powers-equal-products","circle-powers-add-three-segments"],/32/,["找出公共弦与直线 AB 的交点","Locate where the common chord meets AB","공통현과 직선 AB의 교점"]],
+  [14,["odd-factor-find-exact-order","odd-factor-enumerate-prime-candidates","odd-factor-exclude-seventeen","odd-factor-verify-ninety-seven"],/97/,["用余数 −1 确定乘法阶","Use the remainder −1 to find the order","나머지 −1에서 위수 결정"]],
+  [15,["inner-circle-chord-mark-tangencies","inner-circle-chord-find-equal-powers","inner-circle-chord-difference-of-squares","inner-circle-chord-prove-midpoint","inner-circle-chord-compute-squared-length"],/65/,["确定两个内圆各自的切点","Find where the inner circles touch","두 작은 원의 접점 확인"]]
+ ];
+ await checkAimeBoards(2019,'I',cases);
+});
+
 test('all AIME solution titles, concepts and steps use their selected script',()=>{
  require('../competition/aime-chinese-solutions.js');
  const catalog=globalThis.GFIELDAIMEChineseSolutions;

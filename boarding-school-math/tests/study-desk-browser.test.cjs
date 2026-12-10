@@ -26,7 +26,7 @@ after(async () => {
   if (web) { web.closeAllConnections(); await new Promise(resolve=>web.close(resolve)); }
 });
 
-async function pageFor(t,query,viewport={width:1440,height:960}) {
+async function pageFor(t,query,viewport={width:1440,height:960},missingDiagramPath) {
   const context = await browser.newContext({viewport,reducedMotion:'reduce'}), page=await context.newPage();
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -34,6 +34,7 @@ async function pageFor(t,query,viewport={width:1440,height:960}) {
   // Exercise the real reader and local content without relying on an external contest host.
   await page.route('**/*', r => {
     const url=new URL(r.request().url());
+    if (url.origin===origin && url.pathname===missingDiagramPath) return r.fulfill({contentType:'text/javascript',body:''});
     if (url.origin===origin || !/^https?:$/.test(url.protocol)) return r.continue();
     if (url.pathname.includes('/images/past-contests/pdf/')) return r.fulfill({contentType:'application/pdf',headers:{'access-control-allow-origin':'*'},body:pdfFixture(url.pathname.includes('aime')?15:25)});
     return r.abort();
@@ -174,7 +175,8 @@ test('a numbered direct link opens a selected real paper; dismissing a pasted li
 
 test('standalone AIME handwriting follows localized working and stays with the question through practice',async t=>{
   const query={program:'aime',year:'2019',form:'I',number:'15',locale:'en',board:'review',explain:'1'};
-  const page=await pageFor(t,query,{width:844,height:390}),dlg=board(page);
+  // Exercise the text board when the question-specific artwork is unavailable.
+  const page=await pageFor(t,query,{width:844,height:390},'/prototypes/motion-aime-2019-i.js'),dlg=board(page);
   const figure=dlg.locator('[data-board-kind=authored-equations]');
   const ink=figure.locator('[data-authored-step]');
   const selected=dlg.locator('.sb-diagram-steps [aria-current=step]');
