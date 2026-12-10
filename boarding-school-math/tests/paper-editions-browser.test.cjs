@@ -696,6 +696,27 @@ test('2020 AIME I shares all fifteen localized diagram sequences across both rev
  await checkAimeBoards(2020,'I',cases);
 });
 
+test('2019 AIME II shares all fifteen localized diagram sequences across both reviews',async()=>{
+ const cases=[
+  [1,["overlap-subtract-squared-distances","overlap-reflect-the-coordinate","overlap-find-shared-apex","overlap-evaluate-common-area"],/59/,["用两条边的长度确定 C","Locate C from the two side lengths","두 변의 길이로 점 C의 좌표 구하기"]],
+  [2,["lily-pad-two-incoming-jumps","lily-pad-seed-two-probabilities","lily-pad-compute-seventh-probability"],/107/,["相加最后两种跳法的概率","Add the probabilities of the two last jumps","두 가지 마지막 점프의 확률 더하기"]],
+  [3,["factor-tuple-place-middle-prime","factor-tuple-count-divisors","factor-tuple-multiply-independent-choices"],/96/,["确定质数 71 的位置","Locate the prime 71","소수 71이 들어가는 자리"]],
+  [4,["dice-square-even-number-of-fives","dice-square-face-parity-patterns","dice-square-counts-for-0-2-4-fives","dice-square-reduce-probability"],/187/,["确定 5 出现的可能次数","Count the possible occurrences of 5","5가 나오는 횟수"]],
+  [5,["advisor-circle-empty-even-chairs","advisor-circle-no-right-left-transition","advisor-circle-three-vacancy-separations","advisor-circle-arrange-four-pairs"],/520/,["从偶数号座位选两个空位","Choose two vacant even seats","여섯 짝수 자리에서 빈 두 자리 고르기"]],
+  [6,["martian-log-change-base","martian-log-reduce-to-linear","martian-log-evaluate-base"],/216/,["换底并引入新变量","Change bases with a new variable","새 변수와 밑 변환 공식"]],
+  [7,["three-parallel-cuts-draw-short-segments","three-parallel-cuts-signed-relative-heights","three-parallel-cuts-extend-to-intersections","three-parallel-cuts-scale-perimeter"],/715/,["标出三条截线及其相似比","Show the three cuts and their scale factors","세 절단선과 닮음비"]],
+  [8,["sixth-root-six-rotations","sixth-root-equal-imaginary-coordinates","sixth-root-use-coefficient-upper-bounds","sixth-root-polynomial-at-one"],/53/,["在单位圆上标出每次 60° 的旋转","Mark the 60° rotations on the unit circle","단위원에서 60°씩 회전"]],
+  [9,["twenty-pretty-factor-and-divisor-count","twenty-pretty-eliminate-exponents","twenty-pretty-solve-two-remaining-forms","twenty-pretty-add-and-divide"],/472/,["用到关于 20 的两个条件","Use the two conditions involving 20","약수 20개와 20의 배수 조건"]],
+  [10,["tangent-cycle-three-doublings","tangent-cycle-uniqueness-modulo-180","tangent-cycle-compare-orbit-signs","tangent-cycle-compute-angle"],/547/,["正切符号每三步重复","The tangent sign repeats every three steps","탄젠트의 부호가 세 단계마다 반복"]],
+  [11,["two-circles-match-tangent-chord-angles","two-circles-similarity-and-double-angle","two-circles-cosine-laws","two-circles-common-chord-length"],/11/,["找出相等的弦切角","Match the tangent-chord angles","두 접선과 현에서 같은 각 찾기"]],
+  [12,["progressive-sequence-rescale-tail","progressive-sequence-count-by-divisor","progressive-sequence-fill-from-smaller-sums","progressive-sequence-total-plus-single"],/47/,["去掉首项后除以公因数","Remove the first term and rescale","첫째 항을 빼고 공통인수로 나누기"]],
+  [13,["octagon-eight-equal-central-sectors","octagon-shift-vertex-signed-area","octagon-project-on-perpendicular-normals","octagon-sixth-region-from-two-projections"],/504/,["从圆心画出八个扇形","Eight sectors from the circle center","원의 중심에서 나눈 여덟 부채꼴"]],
+  [14,["stamp-amount-range-and-five-step","stamp-last-gap-and-first-amount","stamp-first-amounts-by-residue-table","stamp-two-valid-values-sum"],/71/,["在同一余数类中每次增加五分","Move by five within one residue class","5센트씩 같은 나머지의 금액 만들기"]],
+  [15,["altitude-feet-similar-triangles","altitude-feet-ordered-chord-products","altitude-feet-reexpress-the-products","altitude-feet-link-cosine-equation","altitude-feet-compute-sides-product"],/574/,["用两个垂足找出相似三角形","Use the perpendicular feet to find similar triangles","두 수선의 발에서 닮은삼각형 찾기"]]
+ ];
+ await checkAimeBoards(2019,'II',cases);
+});
+
 test('all AIME solution titles, concepts and steps use their selected script',()=>{
  require('../competition/aime-chinese-solutions.js');
  const catalog=globalThis.GFIELDAIMEChineseSolutions;

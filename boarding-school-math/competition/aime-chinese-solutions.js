@@ -2247,63 +2247,342 @@
     "2019|II|1": reviewedEntry(2019,"II",1,59,
       {"zh-Hans":"全等三角形与坐标几何",ko:"합동삼각형과 좌표기하",en:"Congruent triangles and coordinate geometry"},
       {"zh-Hans":["垂直平分线对称", "直线交点", "三角形面积"],ko:["수직이등분선 대칭", "직선의 교점", "삼각형의 넓이"],en:["reflection across a perpendicular bisector", "line intersection", "triangle area"]},
-      {"zh-Hans":["设A=(0,0)、B=(9,0)。由AC=17、BC=10得C=(15,8)；全等对应交换A、B，因此D是C关于x=9/2的对称点，即(−6,8)。","重叠区域由AB、AC和BD围成。直线AC与BD分别为y=8x/15和y=−8(x−9)/15，交于(9/2,12/5)。故交集面积为(1/2)·9·12/5=54/5，答案为59。"],ko:["A=(0,0), B=(9,0)으로 둡니다. AC=17, BC=10에서 C=(15,8)입니다. 합동 대응은 A와 B를 바꾸므로 D는 C를 x=9/2에 대하여 대칭이동한 점, 즉 (−6,8)입니다.","겹치는 부분은 AB, AC, BD로 둘러싸인 삼각형입니다. AC와 BD의 방정식은 각각 y=8x/15, y=−8(x−9)/15이고 교점은 (9/2,12/5)입니다. 넓이는 (1/2)·9·12/5=54/5이므로 답은59입니다."],en:["Set A=(0,0) and B=(9,0). The equations from AC=17 and BC=10 give C=(15,8). Congruence swaps A and B, so D is the reflection of C across x=9/2, namely (−6,8).","The overlap is bounded by AB, AC, and BD. The latter two lines are y=8x/15 and y=−8(x−9)/15; they meet at (9/2,12/5). The overlap area is (1/2)·9·12/5=54/5, so m+n=59."]}),
+      {
+        "zh-Hans": [
+          "取 A=(0,0)、B=(9,0)、C=(x,y)。两段距离的平方相减，AC²−BC²=17²−10²=189，得到 18x−81=189。",
+          "因此 C=(15,8)。全等对应交换 A 与 B，所以 C 关于 x=9/2 的对称点 (−6,8) 就是 D。",
+          "重叠部分由 AB、AC 和 BD 围成。由对称可知 AC 与 BD 交于 x=9/2；在 AC 上，交点的高度是 (8/15)·(9/2)=12/5。",
+          "底为 9，高为 12/5，面积是两者乘积的一半，即 54/5。分子与分母之和为 59。"
+        ],
+        "ko": [
+          "A=(0,0), B=(9,0), C=(x,y)로 둡니다. AC²−BC²=17²−10²=189이고 식을 빼면 18x−81=189입니다.",
+          "x=15, y=8입니다. 삼각형의 합동에서 A와 B가 서로 대응하므로 C를 직선 x=9/2에 대칭이동한 (−6,8)이 D입니다.",
+          "두 삼각형이 겹치는 부분은 AB와 선분 AC, BD의 교점으로 만든 삼각형입니다. 대칭 때문에 교점의 x좌표는 9/2이고, AC에서 높이는 (8/15)·(9/2)=12/5입니다.",
+          "밑변 9와 높이 12/5를 곱하고 2로 나누면 넓이는 54/5입니다. 분자와 분모의 합은 59입니다."
+        ],
+        "en": [
+          "Set A=(0,0), B=(9,0) and C=(x,y). Subtract the squared distances: AC²−BC²=17²−10²=189 gives 18x−81=189.",
+          "This gives C=(15,8). The congruence swaps A with B, so reflecting C in x=9/2 gives D=(−6,8).",
+          "The overlap is bounded by AB, AC and BD. By symmetry, AC meets BD at x=9/2. Along AC the height there is (8/15)·(9/2)=12/5.",
+          "Half the product of base 9 and height 12/5 is 54/5. The numerator and denominator sum to 59."
+        ]
+      }),
     "2019|II|2": reviewedEntry(2019,"II",2,107,
       {"zh-Hans":"递推概率",ko:"확률의 점화식",en:"Probability recurrence"},
       {"zh-Hans":["互斥路径", "递推关系", "分数化简"],ko:["서로 겹치지 않는 경로", "점화식", "분수 약분"],en:["disjoint paths", "recurrence", "fraction reduction"]},
-      {"zh-Hans":["令p_k为到达荷叶k的概率。到达k的两种互斥方式是从k−1跳1步，或从k−2跳2步。因此p_k=(p_{k−1}+p_{k−2})/2，且p₁=1、p₂=1/2。","依次得到p₃=3/4、p₄=5/8、p₅=11/16、p₆=21/32、p₇=43/64。分子分母互质，和为107。"],ko:["pₖ를 k번 연잎에 도착할 확률이라 둡니다. k에 도착하는 서로 겹치지 않는 경우는 k−1에서 한 칸 뛰거나 k−2에서 두 칸 뛰는 것입니다. 따라서 pₖ=(pₖ₋₁+pₖ₋₂)/2이고 p₁=1, p₂=1/2입니다.","차례로 p₃=3/4, p₄=5/8, p₅=11/16, p₆=21/32, p₇=43/64입니다. 분자와 분모는 서로소이므로 합은107입니다."],en:["Let pₖ be the probability of landing on pad k. The disjoint ways to reach it are a one-step jump from k−1 or a two-step jump from k−2. Thus pₖ=(pₖ₋₁+pₖ₋₂)/2, with p₁=1 and p₂=1/2.","Iterating gives p₃=3/4, p₄=5/8, p₅=11/16, p₆=21/32, and p₇=43/64. The fraction is reduced, so the requested sum is 107."]}),
+      {
+        "zh-Hans": [
+          "设 pₖ 是到达第 k 片荷叶的概率。最后一次跳跃可以从 k−1 向前跳一步，或从 k−2 向前跳两步。相加得 pₖ=(pₖ₋₁+pₖ₋₂)/2。",
+          "青蛙从第 1 片荷叶出发，第一跳到第 2 片的概率为二分之一，所以 p₁=1、p₂=1/2。接着得到 p₃=3/4、p₄=5/8。",
+          "继续计算可得 p₅=11/16、p₆=21/32、p₇=43/64。43 与 64 互质，所求和为 107。"
+        ],
+        "ko": [
+          "pₖ를 k번 연잎에 도착할 확률이라 둡니다. 마지막 점프는 k−1에서 한 칸 또는 k−2에서 두 칸입니다. 두 경우의 확률을 더하면 pₖ=(pₖ₋₁+pₖ₋₂)/2입니다.",
+          "1번에서 시작하므로 p₁=1이고, 첫 점프가 한 칸일 확률은 1/2이므로 p₂=1/2입니다. 두 값으로 p₃=3/4, p₄=5/8을 구합니다.",
+          "같은 방식으로 p₅=11/16, p₆=21/32, p₇=43/64를 얻습니다. 43과 64는 서로소이므로 합은 107입니다."
+        ],
+        "en": [
+          "Let pₖ be the probability of visiting pad k. The last jump comes either one pad from k−1 or two pads from k−2. Add the separate probabilities: pₖ=(pₖ₋₁+pₖ₋₂)/2.",
+          "The frog starts on pad 1, and its first jump reaches pad 2 with probability one-half. So p₁=1 and p₂=1/2. The next values are p₃=3/4 and p₄=5/8.",
+          "Continue to p₅=11/16, p₆=21/32 and p₇=43/64. Since 43 and 64 have no common factor greater than 1, their sum is 107."
+        ]
+      }),
     "2019|II|3": reviewedEntry(2019,"II",3,96,
       {"zh-Hans":"质因数分解与因数个数",ko:"소인수분해와 약수의 개수",en:"Prime factorization and divisor counts"},
       {"zh-Hans":["质数因子定位", "有序因数组", "乘法原理"],ko:["소수 인수의 위치", "순서 있는 약수 쌍", "곱셈 원리"],en:["locating a prime factor", "ordered factor pairs", "multiplication principle"]},
-      {"zh-Hans":["因为cde=71且71是质数，三个因子中必有一个是71，另两个为1。又c整除70、e整除72，所以c=e=1、d=71。","于是ab=70有τ(70)=8个有序正整数解，fg=72有τ(72)=12个。两组选择独立，合计8·12=96。"],ko:["cde=71이고 71은 소수이므로 세 인수 중 하나는71이고 나머지는1입니다. c는70의 약수, e는72의 약수이므로 c=e=1, d=71입니다.","따라서 ab=70의 순서 있는 양의 정수쌍은 약수의 개수 τ(70)=8개이고, fg=72는 τ(72)=12개입니다. 독립적으로 고르므로 8·12=96개입니다."],en:["Since cde=71 and 71 is prime, one factor is 71 and the other two are 1. Because c divides 70 and e divides 72, this forces c=e=1 and d=71.","Now ab=70 has τ(70)=8 ordered positive factor pairs, while fg=72 has τ(72)=12. The choices are independent, giving 8·12=96 tuples."]}),
+      {
+        "zh-Hans": [
+          "因为 cde=71 是质数，c、d、e 中一个为 71，另外两个为 1。但 c 整除 70，e 整除 72，所以 c=e=1、d=71。",
+          "由 ab=70=2·5·7，可选的因数 a 有 2·2·2=8 个。由 fg=72=2³·3²，可选的因数 f 有 4·3=12 个。",
+          "确定 a 和 f 后，b 和 g 分别随之确定。两次选择独立，因此共有 8·12=96 个解。"
+        ],
+        "ko": [
+          "cde=71에서 71은 소수이므로 c,d,e 중 하나가 71이고 나머지는 1입니다. 그런데 c|70, e|72이므로 c=e=1, d=71입니다.",
+          "ab=70=2·5·7에서 a의 약수 선택은 2·2·2=8가지입니다. fg=72=2³·3²에서 f의 약수 선택은 4·3=12가지입니다.",
+          "a와 f를 정하면 b와 g가 각각 정해집니다. 두 선택을 곱하면 8·12=96가지입니다."
+        ],
+        "en": [
+          "Since cde=71 is prime, one of c,d,e is 71 and the other two are 1. But c divides 70 and e divides 72, so c=e=1 and d=71.",
+          "For ab=70=2·5·7, the divisor a has 2·2·2=8 choices. For fg=72=2³·3², the divisor f has 4·3=12 choices.",
+          "Choosing a and f fixes b and g respectively. The choices are independent, so there are 8·12=96 solutions."
+        ]
+      }),
     "2019|II|4": reviewedEntry(2019,"II",4,187,
       {"zh-Hans":"概率与完全平方数",ko:"확률과 완전제곱수",en:"Probability and perfect squares"},
       {"zh-Hans":["质因数指数奇偶", "按出现次数分类", "有限计数"],ko:["소인수 지수의 홀짝", "나온 횟수별 분류", "경우의 수 세기"],en:["parity of prime exponents", "casework by frequency", "finite counting"]},
-      {"zh-Hans":["乘积为平方数当且仅当2、3、5的指数都为偶数。数字5只能出现偶数次，分0、2、4个5分类；其余数字按2、3、6所贡献的2与3指数奇偶配对。","逐类计数得到157、42、1种，共200种有序掷骰结果。总数为6⁴=1296，概率化简为25/162，所以m+n=187。"],ko:["곱이 완전제곱수일 조건은 소인수2,3,5의 지수가 모두 짝수인 것입니다. 5는 짝수 번 나와야 하므로 0, 2, 4회로 나누고, 나머지는 2, 3, 6이 만드는 2와 3의 지수 홀짝을 맞춰 셉니다.","각 경우의 수는157, 42, 1로 총200가지입니다. 전체 결과는6⁴=1296가지이고 확률은25/162로 약분되므로 m+n=187입니다."],en:["The product is a square exactly when the exponents of 2, 3, and 5 are all even. Since only a roll of 5 contributes a factor 5, split into 0, 2, or 4 fives; for the remaining rolls, match the parities contributed by 2, 3, and 6.","The three cases contribute 157, 42, and 1 outcomes, for 200 of the 6⁴=1296 ordered rolls. The probability reduces to 25/162, so m+n=187."]}),
+      {
+        "zh-Hans": [
+          "乘积为完全平方数时，2、3、5 的指数必须都是偶数。因此 5 只能出现零次、两次或四次。",
+          "在其他点数中，1 和 4 对应的两个指数都是偶数。2、3、6 各对应其余三种奇偶组合之一。",
+          "没有 5 时，前三次决定第四次的奇偶组合。若前三次的两个指数已为偶数，第四次多一种点数可选。这有 2³+3·2·3+3!=32 种，共 125+32=157 种。有两个 5 时有 6·(2²+3)=42 种。四个 5 有 1 种。",
+          "概率为 (157+42+1)/6⁴=25/162。分子与分母相加得 187。"
+        ],
+        "ko": [
+          "곱이 완전제곱수가 되려면 2, 3, 5의 지수가 모두 짝수여야 합니다. 5가 나오는 횟수는 0, 2, 4회만 가능합니다.",
+          "5를 빼고 보면 1과 4는 2와 3의 지수 홀짝이 모두 짝수입니다. 2, 3, 6은 나머지 세 가지 홀짝 조합을 각각 한 번씩 나타냅니다.",
+          "5가 없으면 처음 세 번의 5³=125가지에, 마지막 눈이 두 가지인 2³+3·2·3+3!=32가지를 더합니다. 5가 2개면 6·(2²+3)=42가지, 4개면 1가지입니다.",
+          "조건을 만족하는 157+42+1=200가지를 6⁴=1296으로 나누면 25/162입니다. 분자와 분모의 합은 187입니다."
+        ],
+        "en": [
+          "A square product needs even exponents of 2, 3 and 5. Therefore the number of rolls showing 5 must be zero, two, or four.",
+          "Among the other faces, 1 and 4 have both exponents even. The faces 2, 3 and 6 each give one of the three other parity patterns.",
+          "With no 5s, 125 triples each give one final face, and 2³+3·2·3+3!=32 give a second face. Two 5s give 6·(2²+3)=42 outcomes. Four 5s give one.",
+          "The probability is (157+42+1)/6⁴=25/162. Adding 25 and 162 gives 187."
+        ]
+      }),
     "2019|II|5": reviewedEntry(2019,"II",5,520,
       {"zh-Hans":"有限排列与环形计数",ko:"제한된 순열과 원형 세기",en:"Restricted permutations and cyclic counting"},
       {"zh-Hans":["偶数位置构成环", "相邻位置冲突", "分块计数"],ko:["짝수 좌석의 순환", "이웃 자리 충돌", "블록별 세기"],en:["cycle of even seats", "adjacency conflicts", "block counting"]},
-      {"zh-Hans":["六个偶数座位形成一个环。先选两把空座位，再给四位大使分配相邻的奇数座位作顾问席，要求顾问席不重复。连续占用k个偶数位的一段有k+1种无冲突分配。","两空位相邻、隔一位、相对时分别有6、6、3种位置，且分配数分别为5、8、9。因此位置与顾问安排有6·5+6·8+3·9=105种；四组大使—顾问对分配到位置有4!种。N=105·24=2520，余数520。"],ko:["짝수 좌석 여섯 개는 원을 이룹니다. 빈 자리 두 개를 고른 뒤 네 대사가 인접한 홀수 좌석 중 서로 겹치지 않게 각자 고문 자리를 고릅니다. 연속해서 차지한 짝수 자리 k개에는 충돌 없는 배정이 k+1가지입니다.","빈 두 자리가 이웃하거나 한 자리 떨어지거나 마주 보는 경우는 각각6, 6, 3가지이고, 배정 수는 각각5, 8, 9입니다. 따라서 6·5+6·8+3·9=105가지이며, 네 대사·고문 쌍을 배정하는 방법은4!가지입니다. N=2520이므로 나머지는520입니다."],en:["The six even-numbered chairs form a cycle. Choose the two vacant even chairs, then assign each of the four ambassadors a neighboring odd chair for the advisor, without reusing one. A consecutive block of k occupied even chairs has k+1 conflict-free assignments.","The two empty chairs can be adjacent, separated by one chair, or opposite in 6, 6, or 3 ways; the corresponding assignment counts are 5, 8, and 9. Thus there are 6·5+6·8+3·9=105 position patterns. Assigning the four ambassador-advisor pairs gives 4! ways, so N=2520 and the remainder is 520."]}),
+      {
+        "zh-Hans": [
+          "先从六个偶数号座位选出两个空位。每位顾问坐在其大使左边或右边紧邻的奇数号座位。",
+          "一段连续坐了 k 位大使的偶数号座位中，先选右再选左会发生顾问座位冲突。开头选左的座位数可为 0 到 k，所以有 k+1 种安排。",
+          "两个空偶数号座位之间较短的一段可有 0、1、2 个已占的偶数号座位。空位选法分别有 6、6、3 种，顾问安排分别有 5、2·4、3·3 种。",
+          "座位模式有 6·5+6·8+3·9=105 种。再用 4! 种方式安排四对大使与顾问，共 2520 种，除以 1000 的余数是 520。"
+        ],
+        "ko": [
+          "짝수 좌석 여섯 자리 중 대사가 앉지 않을 두 자리를 먼저 고릅니다. 각 대사의 고문은 바로 왼쪽 또는 오른쪽 홀수 좌석에 앉습니다.",
+          "연속으로 차 있는 k개의 짝수 자리에서 오른쪽 다음에 왼쪽을 고르면 같은 고문 자리를 두 번 쓰게 됩니다. 왼쪽을 고르는 자리 수가 0부터 k까지 가능하므로 k+1가지입니다.",
+          "빈 두 자리 사이의 짧은 쪽에 있는 짝수 자리가 0, 1, 2개인 경우를 셉니다. 빈 자리 선택은 6, 6, 3가지이고 고문 좌석 배정은 각각 5, 2·4, 3·3가지입니다.",
+          "배정은 6·5+6·8+3·9=105가지입니다. 대사와 그 고문을 묶어 4!가지로 배치하면 2520이고 1000으로 나눈 나머지는 520입니다."
+        ],
+        "en": [
+          "First choose two of the six even chairs to leave empty. Each advisor sits in the odd chair immediately to the left or right of their ambassador.",
+          "On a block of k occupied even chairs, a right choice followed by a left choice would use the same odd chair twice. The number of initial left choices can be any integer from 0 to k, so there are k+1 assignments.",
+          "The shorter interval between the empty even chairs contains zero, one, or two occupied even chairs. There are 6, 6, or 3 pairs of empty chairs and 5, 2·4, or 3·3 advisor patterns respectively.",
+          "This gives 6·5+6·8+3·9=105 chair patterns. Assign the four named ambassador-advisor pairs in 4! ways to get 2520. The remainder is 520."
+        ]
+      }),
     "2019|II|6": reviewedEntry(2019,"II",6,216,
       {"zh-Hans":"对数与方程组",ko:"로그와 연립방정식",en:"Logarithms and a system of equations"},
       {"zh-Hans":["换底公式", "对数运算", "代换消元"],ko:["밑 변환 공식", "로그 성질", "치환과 소거"],en:["change of base", "logarithm rules", "substitution and elimination"]},
-      {"zh-Hans":["令y=log_b x。第二式由换底得y/log_b y=54，因此log_b y=y/54。第一式展开后给出y/2+log_b y=56/3。","代入得y/2+y/54=56/3，所以y=36。于是log_b36=2/3，故b=36^(3/2)=216。"],ko:["y=log_b x로 둡니다. 두 번째 식에 밑 변환 공식을 적용하면 y/log_b y=54이므로 log_b y=y/54입니다. 첫 번째 식을 로그의 곱셈·거듭제곱 성질로 풀면 y/2+log_b y=56/3입니다.","대입하여 y/2+y/54=56/3을 풀면 y=36입니다. 따라서 log_b36=2/3이고 b=36^(3/2)=216입니다."],en:["Set y=log_b x. Changing bases in the second equation gives y/log_b y=54, hence log_b y=y/54. Expanding the first equation with logarithm rules gives y/2+log_b y=56/3.","Substitution yields y/2+y/54=56/3, so y=36. Then log_b36=2/3 and b=36^(3/2)=216."]}),
+      {
+        "zh-Hans": [
+          "设 y=log_b x。第二个方程换底后为 y/log_b y=54，所以 log_b y=y/54。",
+          "利用对数的乘积与幂的性质，第一个方程成为 y/2+log_b y=56/3。代入得 y/2+y/54=56/3。",
+          "解得 y=36，所以 log_b36=2/3。因此 b=(√36)³=216。"
+        ],
+        "ko": [
+          "y=log_b x라 둡니다. 두 번째 식에서 밑 변환 공식을 적용하면 y/log_b y=54이므로 log_b y=y/54입니다.",
+          "첫 번째 식에서 곱의 로그와 거듭제곱의 로그를 풀면 y/2+log_b y=56/3입니다. 앞에서 구한 값을 넣으면 y/2+y/54=56/3이 됩니다.",
+          "식을 풀면 y=36이고 log_b36=2/3입니다. 따라서 b=(√36)³=216입니다."
+        ],
+        "en": [
+          "Put y=log_b x. Changing bases in the second equation gives y/log_b y=54, so log_b y=y/54.",
+          "The product and power rules make the first equation y/2+log_b y=56/3. Substituting gives y/2+y/54=56/3.",
+          "Solve to get y=36 and log_b36=2/3. Hence b=(√36)³=216."
+        ]
+      }),
     "2019|II|7": reviewedEntry(2019,"II",7,715,
       {"zh-Hans":"相似三角形与平行线",ko:"닮은삼각형과 평행선",en:"Similar triangles and parallel lines"},
       {"zh-Hans":["截线长度比例", "重心坐标", "周长按比例缩放"],ko:["평행선분의 비", "무게중심 좌표", "둘레의 비례"],en:["parallel-segment ratios", "barycentric coordinates", "perimeter scaling"]},
-      {"zh-Hans":["用重心坐标表示三条平行线。与BC平行的截线长55，相对边BC=220给出α=3/4；与CA平行的45相对CA=180给出β=3/4；与AB平行的15相对AB=120给出γ=7/8。","三条线围成三角形的一条边沿BC方向，端点对应的β坐标相差3/4+5/8=11/8，故该边长为220·11/8；同理三边整体是原三边的11/8倍。原周长520，所得周长520·11/8=715。"],ko:["중심좌표로 세 평행선을 나타냅니다. BC에 평행한 선분 길이가55이고 BC=220이므로 α=3/4, CA 방향은45/180이므로 β=3/4, AB 방향은15/120이므로 γ=7/8입니다.","새 삼각형에서 BC와 평행한 변의 양 끝 β좌표 차는 3/4+5/8=11/8입니다. 그 길이는220·11/8이고 같은 계산이 나머지 두 변에도 적용됩니다. 원래 둘레는120+220+180=520이므로 새 둘레는520·11/8=715입니다."],en:["Use barycentric coordinates for the three parallel lines. The 55-unit segment parallel to BC=220 gives α=3/4; the 45-unit segment parallel to CA=180 gives β=3/4; the 15-unit segment parallel to AB=120 gives γ=7/8.","For the new side parallel to BC, the endpoint β-coordinates differ by 3/4+5/8=11/8, so its length is 220·11/8. The same ratio applies to each side. The original perimeter is 120+220+180=520, hence the new perimeter is 520·11/8=715."]}),
+      {
+        "zh-Hans": [
+          "每条平行截线在相应顶点处截出一个与 ABC 相似的小三角形。对应边之比分别是 55/220=1/4、45/180=1/4 和 15/120=1/8。",
+          "设 α 为到 BC 的有向高度除以 A 到 BC 的高度，同理定义 β、γ，三者之和为 1。三条截线分别满足 α=3/4、β=3/4、γ=7/8。",
+          "新三角形与 BC 平行的边上，一个端点的 β=3/4，另一端点的 β=1−3/4−7/8=−5/8。两值相减就是边长之比 11/8。",
+          "三条对应边分别平行，所以两个三角形相似。新三角形的周长为 (120+220+180)·11/8=715。"
+        ],
+        "ko": [
+          "평행선은 꼭짓점에서 원래 삼각형과 닮은 작은 삼각형을 만듭니다. 평행 절단선의 길이 비는 55/220=1/4, 45/180=1/4, 15/120=1/8입니다.",
+          "BC에서 잰 높이를 꼭짓점 A의 높이로 나눈 값을 α라 하고, β와 γ도 같은 방식으로 정합니다. 세 값의 합은 1입니다. 세 평행선에서는 α=3/4, β=3/4, γ=7/8입니다.",
+          "새 삼각형의 BC와 평행한 변을 봅니다. 이 변의 한 끝에서는 β=3/4이고, 다른 끝에서는 β=1−3/4−7/8=−5/8입니다. 이 차이는 BC에 대한 길이의 비인 11/8입니다.",
+          "세 변이 원래 변과 각각 평행하므로 두 삼각형은 닮음입니다. 새 둘레는 (120+220+180)·11/8=715입니다."
+        ],
+        "en": [
+          "Each parallel cut makes a smaller triangle similar to ABC at a vertex. The side ratios are 55/220=1/4, 45/180=1/4 and 15/120=1/8.",
+          "Let α be the signed height from BC divided by the height of A, and define β and γ likewise. Their sum is 1. On the cut lines these heights are α=3/4, β=3/4 and γ=7/8 respectively.",
+          "On the new side parallel to BC, one endpoint has β=3/4. The other has β=1−3/4−7/8=−5/8. Their difference is the side-length ratio 11/8.",
+          "All three sides are parallel to their corresponding sides of ABC, so the triangles are similar. The new perimeter is (120+220+180)·11/8=715."
+        ]
+      }),
     "2019|II|8": reviewedEntry(2019,"II",8,53,
       {"zh-Hans":"复数与单位根",ko:"복소수와 단위근",en:"Complex numbers and roots of unity"},
       {"zh-Hans":["六次单位根", "系数比较", "整数上界"],ko:["6차 단위근", "실수부·허수부 비교", "계수의 상한"],en:["sixth roots of unity", "coefficient comparison", "integer bounds"]},
-      {"zh-Hans":["令ω=(1+√3i)/2，则ω⁶=1。因2016是6的倍数，f(ω)=aω²+bω+c，其虚部为(a+b)√3/2。与题给虚部比较得a+b=4038；又a,b≤2019，故a=b=2019。","实部比较得到c=2015。因此f(1)=a+b+c=6053，除以1000的余数为53。"],ko:["ω=(1+√3i)/2로 두면 ω⁶=1입니다. 2016은6의 배수이므로 f(ω)=aω²+bω+c이고 허수부는(a+b)√3/2입니다. 제시된 허수부와 비교해 a+b=4038을 얻습니다. a,b≤2019이므로 a=b=2019입니다.","실수부를 비교하면 c=2015입니다. 따라서 f(1)=a+b+c=6053이고 1000으로 나눈 나머지는53입니다."],en:["Let ω=(1+√3i)/2, so ω⁶=1. Since 2016 is divisible by 6, f(ω)=aω²+bω+c, whose imaginary part is (a+b)√3/2. Matching the given imaginary part gives a+b=4038. The bounds a,b≤2019 force a=b=2019.","Matching real parts gives c=2015. Thus f(1)=a+b+c=6053, with remainder 53 modulo 1000."]}),
+      {
+        "zh-Hans": [
+          "ω=(1+i√3)/2 在单位圆上，辐角为 60°，所以 ω⁶=1。2016 是 6 的倍数，因此 f(ω)=aω²+bω+c。",
+          "ω 与 ω² 的实部分别是 1/2 与 −1/2，虚部都是 √3/2。比较虚部得 (a+b)√3/2=2019√3。",
+          "由 a+b=4038，且 a、b 各不超过 2019，得 a=b=2019。两项的实部相消，所以 c=2015。",
+          "于是 f(1)=2019+2019+2015=6053。除以 1000 的余数为 53。"
+        ],
+        "ko": [
+          "ω=(1+i√3)/2는 편각이 60°인 단위원 위 점이므로 ω⁶=1입니다. 2016은 6의 배수이므로 f(ω)=aω²+bω+c입니다.",
+          "ω의 실수부는 1/2이고 ω²의 실수부는 −1/2입니다. 두 허수부는 √3/2로 같습니다. 따라서 (a+b)√3/2=2019√3입니다.",
+          "a+b=4038이고 a,b가 각각 2019 이하이므로 a=b=2019입니다. 그러면 aω²+bω의 실수부가 0이므로 c=2015입니다.",
+          "f(1)=2019+2019+2015=6053입니다. 1000으로 나눈 나머지는 53입니다."
+        ],
+        "en": [
+          "The point ω=(1+i√3)/2 has argument 60° and modulus 1, so ω⁶=1. Since 2016 is divisible by 6, f(ω)=aω²+bω+c.",
+          "The real parts of ω and ω² are 1/2 and −1/2. Both have imaginary part √3/2. Matching imaginary parts gives (a+b)√3/2=2019√3.",
+          "From a+b=4038 and the upper bound 2019 on each coefficient, both a and b equal 2019. Their contributions to the real part cancel, so c=2015.",
+          "Now f(1)=2019+2019+2015=6053. Its remainder modulo 1000 is 53."
+        ]
+      }),
     "2019|II|9": reviewedEntry(2019,"II",9,472,
       {"zh-Hans":"因数个数与分类",ko:"약수의 개수와 경우 분류",en:"Divisor counts and case analysis"},
       {"zh-Hans":["20整除条件", "质因数指数", "因数个数乘积"],ko:["20의 배수 조건", "소인수 지수", "약수 개수의 곱"],en:["divisibility by 20", "prime exponents", "multiplicative divisor count"]},
-      {"zh-Hans":["写成n=2^a·5^b·m，且gcd(m,10)=1。20整除n要求a≥2、b≥1，并且(a+1)(b+1)τ(m)=20。令A=a+1，则A只能为4、5、10、20。","逐项检查并保留n<2019：A=4、10、20没有合格值；A=5时得到n=2000，以及n=80p，其中p∈{3,7,11,13,17,19,23}。因此S=2000+80·93=9440，S/20=472。"],ko:["n=2ᵃ·5ᵇ·m, gcd(m,10)=1로 씁니다. 20의 배수이므로 a≥2, b≥1이고 (a+1)(b+1)τ(m)=20입니다. A=a+1은4,5,10,20 중 하나입니다.","각 경우를 n<2019 조건으로 확인하면 A=4,10,20에서는 해당 수가 없고 A=5에서 n=2000 또는 n=80p가 나옵니다. 여기서 p=3,7,11,13,17,19,23입니다. 따라서 S=2000+80·93=9440이고 S/20=472입니다."],en:["Write n=2ᵃ·5ᵇ·m with gcd(m,10)=1. Divisibility by 20 requires a≥2 and b≥1, while (a+1)(b+1)τ(m)=20. Thus A=a+1 can only be 4, 5, 10, or 20.","Check these cases with n<2019. A=4,10,20 yield no eligible value; A=5 gives n=2000 and n=80p for p∈{3,7,11,13,17,19,23}. Hence S=2000+80·93=9440 and S/20=472."]}),
+      {
+        "zh-Hans": [
+          "写 n=2ᵃ·5ᵇ·u，且 gcd(u,10)=1。因为 20 整除 n，所以 a≥2、b≥1；因数个数为 (a+1)(b+1)τ(u)=20。",
+          "a+1 可能为 4、5、10、20。取 4 或 10 时，最小的 n 分别为 5000 或 2560；取 20 时需要 b+1=1。",
+          "取 a+1=5 时，(b+1)τ(u)=4。b+1=4 得 n=2000；b+1=2 得 n=80p，其中 p 是小于 25 且不等于 2 或 5 的质数。",
+          "符合条件的质数 3、7、11、13、17、19、23 之和为 93。因此 S=2000+80·93=9440，S/20=472。"
+        ],
+        "ko": [
+          "n=2ᵃ·5ᵇ·u, gcd(u,10)=1이라 둡니다. 20의 배수이므로 a≥2, b≥1이고 약수 개수는 (a+1)(b+1)τ(u)=20입니다.",
+          "a+1의 후보는 4, 5, 10, 20입니다. 4와 10은 가장 작은 n부터 각각 5000과 2560이고, 20이면 b+1≥2를 만족할 수 없습니다.",
+          "a+1=5이면 (b+1)τ(u)=4입니다. b+1=4에서 n=2000, b+1=2에서 n=80p가 됩니다. p는 2,5 이외의 25 미만 소수입니다.",
+          "해당 소수 3, 7, 11, 13, 17, 19, 23의 합은 93입니다. S=2000+80·93=9440이므로 S/20=472입니다."
+        ],
+        "en": [
+          "Write n=2ᵃ·5ᵇ·u with gcd(u,10)=1. Divisibility by 20 requires a≥2 and b≥1. The divisor count is (a+1)(b+1)τ(u)=20.",
+          "The candidates for a+1 are 4, 5, 10 and 20. The cases 4 and 10 give n at least 5000 and 2560 respectively. The case 20 would require b+1=1.",
+          "At a+1=5, we have (b+1)τ(u)=4. The case b+1=4 gives n=2000. The case b+1=2 gives n=80p with p a prime below 25 other than 2 or 5.",
+          "The allowed primes 3, 7, 11, 13, 17, 19 and 23 sum to 93. Thus S=2000+80·93=9440 and S/20=472."
+        ]
+      }),
     "2019|II|10": reviewedEntry(2019,"II",10,547,
       {"zh-Hans":"正切周期与模运算",ko:"탄젠트의 주기와 나머지",en:"Tangent periodicity and modular arithmetic"},
       {"zh-Hans":["周期180度", "符号区间", "模7轨道"],ko:["180도 주기", "부호 구간", "mod 7 순환"],en:["180-degree period", "sign intervals", "orbit modulo 7"]},
-      {"zh-Hans":["将8θ按180°取余，得到的角仍满足相同符号序列；由题设唯一性，8θ≡θ (mod 180°)，所以θ=180k/7，其中0<θ<90°迫使k=1,2,3。","正切在第一、第二象限分别为正、负。检验k=1的2ⁿk模7序列开头为1,2，k=2为2,4；都不符合所需符号。k=3产生3,6,5循环，符号依次正、负、负，符合条件。故θ=540/7，p+q=547。"],ko:["8θ를 180°로 나눈 나머지도 세 단계 뒤 같은 부호 조건을 만족합니다. 해가 유일하므로 8θ≡θ (mod 180°), 따라서 θ=180k/7입니다. 0°<θ<90°에서 k=1,2,3입니다.","탄젠트는 제1사분면에서 양수, 제2사분면에서 음수입니다. k=1이면 2ⁿk의 mod 7 나머지가 1,2로 시작하고, k=2이면 2,4로 시작해 조건과 맞지 않습니다. k=3은 3,6,5가 반복되어 양·음·음의 부호가 반복됩니다. 따라서 θ=540/7이고 p+q=547입니다."],en:["Reducing 8θ modulo 180° gives another angle with the same sign pattern shifted by three indices. Uniqueness forces 8θ≡θ (mod 180°), so θ=180k/7. The interval restricts k to 1, 2, or 3.","Tangent is positive in quadrant I and negative in quadrant II. For k=1 the residues 2ⁿk mod 7 begin 1,2; for k=2 they begin 2,4, so neither fits. k=3 cycles through 3,6,5, producing positive, negative, negative repeatedly. Thus θ=540/7 and p+q=547."]}),
+      {
+        "zh-Hans": [
+          "从 8θ 开始，相当于把原来的符号序列向后移三项。按周期 180° 取余不改变正切的符号，而且正切为正，所以余角在 0° 与 90° 之间。",
+          "由唯一性，8θ≡θ (mod 180°)。因此 θ=180k/7，锐角条件只允许 k=1、2、3。",
+          "把各 k 逐次乘以 2 并取模 7 的余数。从 1、2 出发依次得 1,2,4 和 2,4,1，都不符合条件。只有 3,6,5 给出正、负、负。",
+          "余数每三项循环一次，所以 k=3 对所有 n 成立。角度是 540/7°，分子与分母之和为 547。"
+        ],
+        "ko": [
+          "8θ는 세 번 두 배 한 각이므로 θ와 같은 부호 순서에서 시작합니다. 탄젠트의 주기 180°로 줄인 각은 탄젠트가 양수이므로 0°와 90° 사이입니다.",
+          "조건을 만족하는 각은 하나뿐이므로 8θ≡θ (mod 180°)입니다. 따라서 θ=180k/7이고 0°<θ<90°에서 k=1, 2, 3입니다.",
+          "k에 2를 곱하며 7로 나눈 나머지를 적습니다. k=1은 1,2,4이고 k=2는 2,4,1이어서 처음 세 부호가 맞지 않습니다. k=3의 3,6,5만 양·음·음이 됩니다.",
+          "나머지가 세 단계마다 반복하므로 k=3은 모든 n에 대해 성립합니다. θ=540/7°이므로 분자와 분모를 더하면 547입니다."
+        ],
+        "en": [
+          "Angles starting at 8θ follow the same sign pattern, three terms later. Reducing 8θ modulo 180° preserves tangent signs and puts it between 0° and 90° since its tangent is positive.",
+          "The problem gives uniqueness, so 8θ≡θ (mod 180°). Hence θ=180k/7 and the acute-angle condition leaves k=1,2,3.",
+          "Double each k and reduce modulo 7. The orbits starting at 1 and 2 start with 1,2,4 and 2,4,1, which fail. Only 3,6,5 gives positive, negative, negative.",
+          "The orbit repeats every three terms, so k=3 works for every n. The angle is 540/7 degrees and the requested sum is 547."
+        ]
+      }),
     "2019|II|11": reviewedEntry(2019,"II",11,11,
       {"zh-Hans":"切线弦定理与相似",ko:"접선과 현의 각·닮음",en:"Tangent-chord angles and similarity"},
       {"zh-Hans":["切线弦定理", "相似三角形", "余弦定理"],ko:["접선과 현이 이루는 각", "닮은삼각형", "코사인 법칙"],en:["tangent-chord theorem", "similar triangles", "law of cosines"]},
-      {"zh-Hans":["两圆分别用切线弦定理，可得△KAB∼△KCA。令t=AK，则相似比给出KB=7t/9、KC=9t/7。由△ABC的余弦定理，cosA=(7²+9²−8²)/(2·7·9)=11/21；角追踪得∠BKC=2A。","在△BKC用余弦定理，并用cos2A=2cos²A−1，可化为BC²/t²=(7/9+9/7)²−4cos²A=64·196/63²。代入BC=8，得t=9/2，因此m+n=11。"],ko:["두 원에서 각각 접선과 현이 이루는 각을 적용하면 △KAB와 △KCA가 닮음입니다. t=AK라 두면 닮음비에서 KB=7t/9, KC=9t/7입니다. △ABC에서 cosA=(7²+9²−8²)/(2·7·9)=11/21이고 각을 따라가면 ∠BKC=2A입니다.","△BKC에 코사인 법칙과 cos2A=2cos²A−1을 적용하면 BC²/t²=(7/9+9/7)²−4cos²A=64·196/63²입니다. BC=8을 대입해 t=9/2, 따라서 m+n=11입니다."],en:["Apply the tangent-chord theorem in each circle to obtain △KAB∼△KCA. If t=AK, similarity gives KB=7t/9 and KC=9t/7. In △ABC, cosA=(7²+9²−8²)/(2·7·9)=11/21; angle chasing gives ∠BKC=2A.","Apply the law of cosines in △BKC and use cos2A=2cos²A−1. This simplifies to BC²/t²=(7/9+9/7)²−4cos²A=64·196/63². With BC=8, t=9/2, so m+n=11."]}),
+      {
+        "zh-Hans": [
+          "设 ∠KAC=u、∠KAB=v，则 u+v=∠A。对两圆应用弦切角定理，得到 ∠KBA=u、∠KCA=v，所以 △KAB 与 △KCA 相似。",
+          "设 AK=t，则 KB/t=t/KC=7/9。K 点处 KA 两侧的角各为 180°−∠A，余下 ∠BKC=2∠A。",
+          "在 △ABC 中用余弦定理得 cos A=11/21。在 △BKC 中得到 BC²/t²=(7/9)²+(9/7)²−2cos(2A)。",
+          "代入 cos(2A)=2cos²A−1，得 BC²/t²=64·196/63²。因为 BC=8 且 t>0，得 t=63/14=9/2，所求为 11。"
+        ],
+        "ko": [
+          "∠KAC=u, ∠KAB=v라 두면 u+v=∠A입니다. 접선과 현이 이루는 각을 두 원에 적용하면 ∠KBA=u, ∠KCA=v입니다. 따라서 △KAB∼△KCA입니다.",
+          "AK=t라 두면 KB/t=t/KC=7/9입니다. K에서 KA 양쪽의 각은 각각 180°−∠A이므로 남는 ∠BKC=2∠A입니다.",
+          "△ABC에 코사인 법칙을 적용하면 cos A=11/21입니다. △BKC에서 BC²/t²=(7/9)²+(9/7)²−2cos(2A)입니다.",
+          "cos(2A)=2cos²A−1을 넣으면 BC²/t²=64·196/63²입니다. BC=8, t>0이므로 t=63/14=9/2이고 답은 11입니다."
+        ],
+        "en": [
+          "Let u=∠KAC and v=∠KAB, so u+v=∠A. Applying the tangent-chord theorem in each circle gives ∠KBA=u and ∠KCA=v. Thus KAB and KCA are similar.",
+          "Write AK=t. Then KB/t=t/KC=7/9. At K the angles on either side of KA both equal 180°−∠A, leaving ∠BKC=2∠A.",
+          "The law of cosines in ABC gives cos A=11/21. In BKC it gives BC²/t²=(7/9)²+(9/7)²−2cos(2A).",
+          "Substitute cos(2A)=2cos²A−1 to get BC²/t²=64·196/63². Since BC=8 and t>0, we get t=63/14=9/2 and the answer is 11."
+        ]
+      }),
     "2019|II|12": reviewedEntry(2019,"II",12,47,
       {"zh-Hans":"整除关系与递推计数",ko:"배수 관계와 점화식 세기",en:"Divisibility and recursive counting"},
       {"zh-Hans":["首项因数", "序列缩放", "因数递推"],ko:["첫째 항의 약수", "수열의 배율 축소", "약수 기반 점화"],en:["divisibility of the first term", "sequence rescaling", "divisor recurrence"]},
-      {"zh-Hans":["递进序列中每一项都是首项的倍数。若首项为d且序列不止一项，则d|360；把后续各项除以d，得到首项至少为2、总和360/d−1的同类序列。单项序列(360)另计。","令g(s)为和为s且首项至少为2的序列数，则g(1)=0，g(s)=1+Σg(s/e−1)，求和遍历2≤e<s且e|s。按递推先算所需值，再对360的真因数求和，得到46；加单项序列后答案47。"],ko:["수열에서 각 항은 첫째 항의 배수입니다. 첫째 항을 d라 하고 항이 둘 이상이면 d|360입니다. 뒤의 항들을 d로 나누면 첫째 항이2 이상이고 합이360/d−1인 같은 형태의 수열이 됩니다. 한 항짜리 (360)은 따로 셉니다.","g(s)를 합이 s이고 첫째 항이2 이상인 수열 수라 두면 g(1)=0, g(s)=1+Σg(s/e−1)입니다. 합은 2≤e<s, e|s인 e에 대해 취합니다. 점화식으로 필요한 값을 계산하고 360의 진약수에 대해 더하면46이며, 한 항짜리 수열을 더해 답은47입니다."],en:["Every term of a progressive sequence is divisible by its first term. If that first term is d and the sequence has more than one term, then d|360; dividing the later terms by d gives a sequence of the same type, with first term at least 2 and sum 360/d−1. Count the singleton (360) separately.","Let g(s) count such sequences with sum s and first term at least 2. Then g(1)=0 and g(s)=1+Σg(s/e−1), over divisors e with 2≤e<s. Evaluating the needed recurrence values and summing over proper divisors of 360 gives 46; adding the singleton gives 47."]}),
+      {
+        "zh-Hans": [
+          "设首项为 d，则每一项都是 d 的倍数。去掉首项并把其余项除以 d，得到总和 360/d−1，且新首项至少为 2。",
+          "设 g(s) 计算和为 s 且首项至少为 2 的数列。s≥2 时先计一项的数列，再对 s 的每个真因数 e≥2 加上 g(s/e−1)。设 g(1)=0。",
+          "按总和从小到大计算。例如 g(6)=1+g(2)=2，而 g(119)=1+g(16)+g(6)=6。",
+          "遍历 360 的真因数 d，g(360/d−1) 的和为 46。再加上只有一项的数列 (360)，共 47 个。"
+        ],
+        "ko": [
+          "첫째 항을 d라 두면 모든 항이 d의 배수입니다. 첫째 항을 빼고 뒤의 항을 d로 나누면 합이 360/d−1이고 첫째 항은 2 이상입니다.",
+          "g(s)를 합이 s이고 첫째 항이 2 이상인 수열의 수라 둡니다. s≥2에서 한 항짜리 하나와, s의 2 이상인 진약수 e마다 g(s/e−1)을 더합니다. g(1)=0입니다.",
+          "작은 합부터 값을 구합니다. 예를 들어 g(6)=1+g(2)=2이고, g(119)=1+g(16)+g(6)=6입니다.",
+          "360의 진약수 d에서 구한 g(360/d−1)의 합은 46입니다. 한 항만 있는 수열 (360)을 더하면 47입니다."
+        ],
+        "en": [
+          "Let d be the first term. All terms are multiples of d. Remove the first term and divide the others by d to get sum 360/d−1 and first term at least 2.",
+          "Let g(s) count such sequences of sum s with first term at least 2. For s≥2 count the single-term sequence and add g(s/e−1) for each proper divisor e≥2 of s. Set g(1)=0.",
+          "Calculate from smaller sums upward. For example, g(6)=1+g(2)=2 and g(119)=1+g(16)+g(6)=6.",
+          "Summing g(360/d−1) over the proper divisors d of 360 gives 46. Add the one-term sequence (360) to get 47."
+        ]
+      }),
     "2019|II|13": reviewedEntry(2019,"II",13,504,
       {"zh-Hans":"正八边形与向量面积",ko:"정팔각형과 벡터 넓이",en:"Regular octagons and vector area"},
       {"zh-Hans":["圆弓形面积", "外法线方向", "点积的线性性质"],ko:["원분의 넓이", "바깥쪽 단위 법선", "내적의 선형성"],en:["circular-segment area", "outward unit normals", "linearity of the dot product"]},
-      {"zh-Hans":["令s为八边形边长，u_i为对应边的外法向单位向量，圆心为原点。由扇形减去半径三角形并加入P与弦构成的有向三角形，可写面积_i=1/8−(s/2)(P·u_i)。","前两块面积给出P·u₁=−1/(28s)、P·u₃=1/(36s)。边A₆A₇的法向量u₆=−(u₁+u₃)/√2。因此面积₆=1/8−√2/504，故n=504。"],ko:["팔각형 한 변을 s, 각 변의 바깥쪽 단위 법선을 uᵢ, 원점을 원의 중심으로 둡니다. 부채꼴에서 반지름 삼각형을 빼고 P와 현이 만드는 방향 있는 삼각형을 더하면 해당 넓이는 1/8−(s/2)(P·uᵢ)입니다.","첫 두 영역 넓이에서 P·u₁=−1/(28s), P·u₃=1/(36s)를 얻습니다. A₆A₇의 법선은 u₆=−(u₁+u₃)/√2입니다. 이를 대입하면 여섯 번째 넓이는1/8−√2/504이므로 n=504입니다."],en:["Let s be the octagon’s side length, uᵢ the outward unit normal to a side, and place the origin at the circle center. Subtracting the radius triangle from the sector and adding the oriented triangle through P gives areaᵢ=1/8−(s/2)(P·uᵢ).","The first two areas yield P·u₁=−1/(28s) and P·u₃=1/(36s). The normal to A₆A₇ is u₆=−(u₁+u₃)/√2. Substitution gives area₆=1/8−√2/504, so n=504."]}),
+      {
+        "zh-Hans": [
+          "正八边形每一边对应圆心 O 处的一个扇形，面积为 1/8。记边长为 s，各边指向外侧的单位法向量为 uᵢ。",
+          "把顶点从 O 移到 P，区域面积变为 1/8−(s/2)(P·uᵢ)。沿外法向量的有向位移决定面积是增加还是减少。",
+          "第一和第三个区域面积分别为 1/7、1/9，因此 (s/2)(P·u₁)=−1/56、(s/2)(P·u₃)=1/72。",
+          "u₁ 与 u₃ 垂直，且 u₆=−(u₁+u₃)/√2。所以 (s/2)(P·u₆)=√2/504，第六个区域面积为 1/8−√2/504，故 n=504。"
+        ],
+        "ko": [
+          "정팔각형의 각 변에 대해 원의 중심 O에서 부채꼴을 그리면 넓이는 1/8입니다. 변의 길이를 s, 바깥쪽 단위 법선을 uᵢ라 둡니다.",
+          "꼭짓점 O를 P로 바꾸면 영역의 넓이는 법선 방향 거리 P·uᵢ에 따라 (s/2)(P·uᵢ)만큼 줄어듭니다. 바깥쪽이면 빼고 안쪽이면 더합니다.",
+          "첫째와 셋째 영역의 넓이가 1/7과 1/9이므로 (s/2)(P·u₁)=−1/56과 (s/2)(P·u₃)=1/72를 얻습니다.",
+          "u₁과 u₃가 직각이고 u₆=−(u₁+u₃)/√2입니다. 따라서 (s/2)(P·u₆)=√2/504이고 여섯째 넓이는 1/8−√2/504입니다. n=504입니다."
+        ],
+        "en": [
+          "Each side of the regular octagon subtends a sector of area 1/8 at the circle center O. Write s for the side length and uᵢ for its outward unit normal.",
+          "Moving the vertex O to P changes that area to 1/8−(s/2)(P·uᵢ). The signed displacement along the normal accounts for the area added or removed.",
+          "Areas 1/7 and 1/9 give (s/2)(P·u₁)=−1/56 and (s/2)(P·u₃)=1/72.",
+          "The first and third normals are perpendicular, and u₆=−(u₁+u₃)/√2. Thus (s/2)(P·u₆)=√2/504. The sixth area is 1/8−√2/504, so n=504."
+        ]
+      }),
     "2019|II|14": reviewedEntry(2019,"II",14,71,
       {"zh-Hans":"邮票组合与同余",ko:"우표 조합과 나머지",en:"Stamp combinations and modular arithmetic"},
       {"zh-Hans":["模5分组", "首次可拼金额", "必要且充分的覆盖条件"],ko:["mod 5 분류", "처음 만들 수 있는 금액", "필요충분한 연속 덮기"],en:["residue classes modulo 5", "least formable amount", "consecutive coverage criterion"]},
-      {"zh-Hans":["用k张n分与n+1分邮票可形成kn+c，其中0≤c≤k；再加5分邮票，会覆盖该模5余数类中从此金额起的所有数。91最大不可拼，等价于所有余数类最迟在96开始可拼，且96所在的余数类恰从96开始。","分类讨论n模5。n≡4时余数1首次出现于4n=96，得n=24，其余类更早覆盖；n≡2时余数1首次出现于2n+2=96，得n=47，其余类不晚于96。其余三个余数类会有覆盖起点晚于96，排除。答案24+47=71。"],ko:["n센트와 n+1센트 우표 k장을 쓰면 kn+c (0≤c≤k)를 만들 수 있습니다. 여기에 5센트 우표를 더하면 같은 mod 5 나머지에서 그 금액 이후를 모두 만들 수 있습니다. 따라서 최대 불가 금액이91이라는 것은 모든 나머지가 늦어도96부터 가능하고, 96의 나머지는 정확히96부터 가능하다는 뜻입니다.","n을 mod 5로 나눕니다. n≡4이면 나머지1은 4n=96에서 처음 가능하여 n=24이고 다른 나머지는 더 일찍 덮입니다. n≡2이면 나머지1은 2n+2=96에서 처음 가능하여 n=47이며 나머지도 늦어도96에 가능합니다. 나머지 세 경우는 96보다 늦은 나머지가 생겨 제외됩니다. 합은24+47=71입니다."],en:["Using k stamps of n and n+1 cents makes kn+c for 0≤c≤k. Adding 5-cent stamps then covers every larger amount in that same residue class modulo 5. Thus 91 being the greatest impossible amount means every class is covered by 96 and the class of 96 begins exactly there.","Check n modulo 5. If n≡4, residue 1 first appears at 4n=96, so n=24; all other classes begin earlier. If n≡2, residue 1 first appears at 2n+2=96, so n=47, and the remaining classes begin no later. The other three residues leave a class uncovered past 96. The sum is 24+47=71."]}),
+      {
+        "zh-Hans": [
+          "用 k 枚面值 n 或 n+1 分的邮票，可以得到 kn 到 kn+k 的每个整数。再加五分邮票，同一余数类中更大的金额都能拼出。",
+          "设余数为 r 的最小可拼金额为 mᵣ，则该类最大的不可拼金额为 mᵣ−5。因此最大不可拼金额为 91 时，m₁=96，其余 mᵣ 都小于 96。",
+          "n 的余数为 0 或 1 时，m₄>m₁；余数为 3 时，m₂>m₁。余数为 2 时，最大的起点为 m₁=2(n+1)，所以 n=47。",
+          "余数为 4 时，m₁=4n 是最大起点，令其等于 96 得 n=24。两值的余数均符合条件，所以所求和为 47+24=71。"
+        ],
+        "ko": [
+          "n과 n+1센트 우표를 k장 쓰면 kn부터 kn+k까지 만들 수 있습니다. 그 뒤 5센트 우표를 붙이면 같은 나머지의 더 큰 금액을 모두 만들 수 있습니다.",
+          "각 나머지의 최소 금액을 mᵣ라 하면 그 부류의 마지막 불가능 금액은 mᵣ−5입니다. 따라서 91이 전체에서 마지막이라면 m₁=96이고 다른 mᵣ는 모두 96보다 작아야 합니다.",
+          "n의 나머지가 0 또는 1이면 m₄>m₁, 3이면 m₂>m₁입니다. 나머지가 2이면 가장 큰 시작 금액은 m₁=2(n+1)이므로 n=47입니다.",
+          "나머지가 4이면 m₁=4n이 가장 크므로 4n=96에서 n=24입니다. 두 수의 나머지도 각 조건과 맞으므로 합은 47+24=71입니다."
+        ],
+        "en": [
+          "Using k stamps worth n or n+1 gives every integer from kn to kn+k. Adding five-cent stamps then gives every larger amount with the same remainder.",
+          "In residue class r, let mᵣ be the first attainable amount. The last gap in that class is mᵣ−5. Thus a last gap of 91 requires m₁=96, with every other mᵣ below 96.",
+          "If n has remainder 0 or 1, m₄>m₁. For remainder 3, m₂>m₁. For remainder 2, the largest is m₁=2(n+1), so n=47.",
+          "For remainder 4, the largest is m₁=4n, giving n=24. Both values have the required remainder, so their sum is 47+24=71."
+        ]
+      }),
     "2019|II|15": reviewedEntry(2019,"II",15,574,
       {"zh-Hans":"圆幂与余弦定理",ko:"원의 거듭제곱과 코사인 법칙",en:"Power of a point and the law of cosines"},
       {"zh-Hans":["直角投影", "圆幂", "相似与余弦定理"],ko:["직각 투영", "원의 거듭제곱", "닮음과 코사인 법칙"],en:["orthogonal projections", "power of a point", "similarity and law of cosines"]},
-      {"zh-Hans":["令a=BC、b=CA、c=AB、k=cosA。直角投影给AP=bk、AQ=ck，故△APQ∼△ACB，比例为k，且PQ=ak=25。由X,P,Q,Y的共线顺序和圆幂，AP·PB=10·40=400、AQ·QC=15·35=525。","令u=bk、v=ck、w=bck，则u(c−u)=400、v(b−v)=525，即w−u²=400、w−v²=525。余弦定理乘以k²给a²k²=u²+v²−2uvk=625。联立可得w=1400、k²=25/56，所以bc=w/k=560√14，答案为574。"],ko:["a=BC, b=CA, c=AB, k=cosA로 둡니다. 직각삼각형의 투영에서 AP=bk, AQ=ck이므로 △APQ와 △ACB는 닮음비 k이고 PQ=ak=25입니다. X,P,Q,Y가 이 순서로 놓여 원의 거듭제곱에서 AP·PB=10·40=400, AQ·QC=15·35=525입니다.","u=bk, v=ck, w=bck로 두면 u(c−u)=400, v(b−v)=525, 즉 w−u²=400, w−v²=525입니다. 코사인 법칙에 k²을 곱하면 a²k²=u²+v²−2uvk=625입니다. 연립하여 w=1400, k²=25/56을 얻으므로 bc=w/k=560√14이고 m+n=574입니다."],en:["Set a=BC, b=CA, c=AB, and k=cosA. Orthogonal projections give AP=bk and AQ=ck, so △APQ∼△ACB with ratio k and PQ=ak=25. Since X,P,Q,Y occur in that order, power of a point gives AP·PB=10·40=400 and AQ·QC=15·35=525.","Let u=bk, v=ck, and w=bck. Then u(c−u)=400 and v(b−v)=525, or w−u²=400 and w−v²=525. Multiplying the law of cosines by k² gives a²k²=u²+v²−2uvk=625. Solving yields w=1400 and k²=25/56, so bc=w/k=560√14 and m+n=574."]}),
+      {
+        "zh-Hans": [
+          "设 k=cos A、b=AC、c=AB。由垂足得 AP=bk=u、AQ=ck=v。用两边及夹角判定 △APQ∼△ACB，所以 k·BC=PQ=25。",
+          "P、Q 都在圆内，且 XP、QY 都短于 PQ，因此点的顺序是 X、P、Q、Y。由相交弦定理得 XP·PY=400、YQ·QX=525。",
+          "设 w=bck。两组弦长乘积为 AP·PB=w−u² 和 AQ·QC=w−v²。因此 u²=w−400、v²=w−525，且 uv=wk。",
+          "在 △APQ 中用余弦定理，625=u²+v²−2uvk，所以 wk²=w−775。把 (uv)² 写成两种形式并令其相等，得 w(w−775)=(w−400)(w−525)。",
+          "解得 w=1400、k²=25/56。因为 A 是锐角，bc=w/k=560√14，所求和为 574。"
+        ],
+        "ko": [
+          "k=cos A, b=AC, c=AB라 두면 수선의 발에서 AP=bk=u, AQ=ck=v입니다. 두 변의 비와 끼인각이 같아 △APQ∼△ACB이므로 k·BC=PQ=25입니다.",
+          "P와 Q는 원 안에 있습니다. XP와 QY가 각각 PQ보다 짧으므로 순서는 X,P,Q,Y입니다. 두 현이 만나는 점에서 XP·PY=400, YQ·QX=525입니다.",
+          "w=bck라 두면 두 곱은 AP·PB=w−u²와 AQ·QC=w−v²입니다. 따라서 u²=w−400, v²=w−525이고 uv=wk입니다.",
+          "△APQ에 코사인 법칙을 쓰면 625=u²+v²−2uvk입니다. 대입해 wk²=w−775를 얻고, (uv)²을 두 방식으로 쓰면 w(w−775)=(w−400)(w−525)입니다.",
+          "위 식에서 w=1400, k²=25/56입니다. A가 예각이므로 bc=w/k=560√14입니다. 따라서 m+n=574입니다."
+        ],
+        "en": [
+          "Let k=cos A, b=AC and c=AB. The perpendicular feet give AP=bk=u and AQ=ck=v. Side-angle-side similarity APQ∼ACB gives k·BC=PQ=25.",
+          "Both P and Q are inside the circle. Since XP and QY are shorter than PQ, the order is X,P,Q,Y. Intersecting chords give XP·PY=400 and YQ·QX=525.",
+          "Put w=bck. The chord products are AP·PB=w−u² and AQ·QC=w−v². Thus u²=w−400, v²=w−525, and uv=wk.",
+          "The law of cosines in APQ gives 625=u²+v²−2uvk, hence wk²=w−775. Expressing (uv)² in two ways gives w(w−775)=(w−400)(w−525).",
+          "Solve for w=1400 and k²=25/56. Because A is acute, bc=w/k=560√14. The required sum is 574."
+        ]
+      }),
     "2019|I|1": reviewedEntry(2019,"I",1,342,
       {"zh-Hans":"位值与数字和",ko:"자릿값과 자릿수 합",en:"Place value and digit sums"},
       {"zh-Hans":["数位数列求和","整体减法","数字和"],ko:["자릿수 수열 합","큰 수에서 빼기","자릿수 합"],en:["summing repunits","subtraction with borrows","digit sums"]},
