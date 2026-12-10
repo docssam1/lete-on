@@ -570,6 +570,27 @@ test('2023 AIME I shares all fifteen localized diagram sequences across both rev
  await checkAimeBoards(2023,'I',cases);
 });
 
+test('2022 AIME II shares all fifteen localized diagram sequences across both reviews',async()=>{
+ const cases=[
+  [1,["crowd-original-and-new-totals","crowd-use-integral-adult-count","crowd-minimum-attainable"],/154/,["巴士到来前与到来后","Before and after the bus arrives","버스가 오기 전과 온 뒤"]],
+  [2,["match-three-equally-likely-pairings","match-azar-first-branch","match-azar-may-be-in-final","match-total-title-probability"],/125/,["把半决赛配对分成两类","Split the semifinal pairings","준결승 대진을 두 경우로"]],
+  [3,["pyramid-height-from-volume","pyramid-sphere-centre-equidistant","pyramid-circumsphere-radius"],/21/,["用体积求棱锥的高","Find the height from the volume","부피로 각뿔의 높이 구하기"]],
+  [4,["ratio-common-log-value","ratio-subtract-equal-ratios","ratio-invert-both-logarithms"],/112/,["把两个对数换到同一个底","Change both logarithms to one base","같은 로그를 자연로그의 비로"]],
+  [5,["gaps-sum-of-two-shorter-gaps","gaps-prime-pairs-differ-by-two","gaps-count-two-orders"],/72/,["三个质数间隔之间的关系","Relate the three prime gaps","세 거리의 관계"]],
+  [6,["sorted-balance-absolute-sums","sorted-bound-two-positions","sorted-attain-max-gap"],/841/,["正数部分与负数部分的和","Totals of the positive and negative terms","양수 부분과 음수 부분의 합"]],
+  [7,["tangent-triangle-centre-distances","tangent-triangle-altitude","tangent-triangle-area"],/192/,["两条公切线的交点","Where the common tangents meet","두 원의 공통 접선이 만나는 점"]],
+  [8,["blocks-floor-change-boundaries","blocks-isolated-single-integer","blocks-count-unique-values"],/80/,["找出向下取整值改变的边界","Find where a floor value changes","내림값이 바뀌는 경계"]],
+  [9,["regions-count-pair-crossings","regions-count-vertices-and-edges","regions-euler-bounded-count"],/244/,["端点顺序与线段相交","Endpoint order and crossing segments","끝점 순서와 선분의 교차"]],
+  [10,["choices-nested-combination","choices-hockey-stick","choices-final-remainder"],/4/,["把一项组合数写成乘积","Write one term as a product","조합을 곱의 꼴로 정리"]],
+  [11,["reflection-across-bisectors","reflection-midpoint-equidistant","reflection-half-angle-height","reflection-area-squared"],/180/,["关于角平分线作对称","Reflect across the angle bisectors","각의 이등분선에 대해 반사"]],
+  [12,["ellipses-focus-distance-sums","ellipses-triangle-inequality-sums","ellipses-crossing-attains-bound"],/23/,["两个椭圆的焦点与距离和","The foci and the distance sums","두 타원의 초점과 거리의 합"]],
+  [13,["series-drop-high-numerator-powers","series-reduce-four-residues","series-stars-and-bars-count"],/220/,["忽略高于 2022 次的项","Ignore powers above 2022","2022보다 큰 지수의 항 제외"]],
+  [14,["stamps-extend-covered-interval","stamps-count-upper-bound","stamps-exclude-middle-denominations","stamps-three-least-denominations"],/188/,["连续覆盖所有金额","Cover every amount without gaps","빠지는 금액 없이 잇기"]],
+  [15,["hexagon-arcs-and-shared-diagonal","hexagon-chord-addition-formulas","hexagon-product-of-tangent-radii","hexagon-add-cyclic-areas"],/140/,["同一圆上的两个四边形","Two quadrilaterals on the same circle","같은 원 위의 두 사각형"]]
+ ];
+ await checkAimeBoards(2022,'II',cases);
+});
+
 test('all AIME solution titles, concepts and steps use their selected script',()=>{
  require('../competition/aime-chinese-solutions.js');
  const catalog=globalThis.GFIELDAIMEChineseSolutions;

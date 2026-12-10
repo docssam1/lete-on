@@ -1585,63 +1585,315 @@
     "2022|II|1": reviewedEntry(2022,"II",1,154,
       {"zh-Hans":"分数与整数约束",ko:"분수와 정수 조건",en:"Fractions and integer constraints"},
       {"zh-Hans":["最小公倍数", "整除性"],ko:["최소공배수", "나누어떨어지는 조건"],en:["least common multiples", "divisibility"]},
-      {"zh-Hans":["设原观众总数为12k，成年人有5k人。到车后总数为12k+50，成人数必须是(11/25)(12k+50)的整数，因此25整除12k+50，进而25|k。","成人数随k递增，最小取k=25；新总数350，成人数154。此时车上可有29名成人和21名未成年人，条件可实现。"],ko:["처음 관객 수를 12k명이라 하면 성인은 5k명입니다. 버스가 온 뒤 전체는 12k+50명이고 성인은 (11/25)(12k+50)명입니다. 이 수가 정수이려면 25|(12k+50), 따라서 25|k여야 합니다.","성인 수는 k가 커질수록 증가하므로 최소 k=25입니다. 도착 후 총 350명 중 성인은 154명입니다. 버스에 성인 29명, 미성년자 21명이 타면 실제로 조건을 만족합니다."],en:["Let the original crowd be 12k, with 5k adults. After the bus, the total is 12k+50 and the adult count (11/25)(12k+50) must be an integer. Thus 25 divides 12k+50, so 25 divides k.","The adult count increases with k, so the least choice is k=25. The new total is 350 and the adult count is 154. This is attainable if the bus has 29 adults and 21 nonadults."]}),
+      {
+        "zh-Hans": [
+          "设原有观众为 12k 人，则成人有 5k 人。巴士到来后共有 12k+50 人，其中 11/25 是成人。",
+          "成人数是整数，所以 25 整除 12k+50。由于 12 与 25 互质，k 是 25 的倍数。最小的正整数 k 为 25。",
+          "观众从 300 人增加到 350 人，成人从 125 人增加到 154 人。巴士上有 29 位成人和 21 位非成人时可以达到。"
+        ],
+        "ko": [
+          "처음 관객을 12k명으로 두면 어른은 5k명입니다. 버스가 온 뒤 전체는 12k+50명이고 그중 11/25이 어른입니다.",
+          "어른 수가 정수여야 하므로 12k+50은 25의 배수입니다. 12와 25가 서로소이므로 k도 25의 배수이고, 가장 작은 양의 k는 25입니다.",
+          "관객은 처음 300명, 버스가 도착한 뒤 350명입니다. 어른은 154명이고 처음에는 125명이므로 버스에 어른 29명이 타면 가능합니다."
+        ],
+        "en": [
+          "Write the original crowd as 12k, so 5k are adults. After the bus arrives there are 12k+50 people and 11/25 of them are adults.",
+          "For the number of adults to be integral, 25 must divide 12k+50. Since 12 and 25 are coprime, k is a multiple of 25. The least positive choice is 25.",
+          "The crowd grows from 300 to 350. There are 154 adults after the bus, up from 125. The bus can carry those 29 adults and 21 others."
+        ]
+      }),
     "2022|II|2": reviewedEntry(2022,"II",2,125,
       {"zh-Hans":"条件概率",ko:"조건부확률",en:"Conditional probability"},
       {"zh-Hans":["半决赛配对", "全概率"],ko:["준결승 대진", "전확률"],en:["semifinal pairings", "law of total probability"]},
-      {"zh-Hans":["四人的三种半决赛配对等可能。若Carl对Azar，他先以1/3获胜，再以3/4赢决赛，故此分支冠军概率为1/4，权重1/3。","其余2/3情况下Carl对Jon或Sergey并以3/4获胜；决赛对手为Azar的概率3/4，胜率1/3，否则胜率3/4。条件冠军概率为21/64。总概率=(1/3)(1/4)+(2/3)(21/64)=29/96，所求29+96=125。"],ko:["준결승 대진 3가지는 같은 확률입니다. Carl이 Azar를 만나면 Carl의 승리 확률은 1/3이고, 결승에서 Jon 또는 Sergey를 이길 확률은 3/4입니다. 이 경우 우승 확률은 1/4이며 발생 확률은 1/3입니다.","나머지 2/3의 경우 Carl은 Jon 또는 Sergey를 3/4 확률로 이깁니다. 결승 상대가 Azar일 확률은 3/4, 이때 Carl의 승률은 1/3입니다. 다른 선수일 확률은 1/4이고 승률은 3/4입니다. 조건부 우승 확률은 21/64이므로 전체 확률은 29/96, p+q=125입니다."],en:["The three semifinal pairings are equally likely. If Carl draws Azar, Carl wins that match with probability 1/3 and the final against Jon or Sergey with probability 3/4. This branch contributes (1/3)(1/4).","Otherwise, with probability 2/3, Carl faces Jon or Sergey and advances with probability 3/4. The final opponent is Azar with probability 3/4, against whom Carl wins with probability 1/3; otherwise Carl wins with probability 3/4. This conditional title probability is 21/64. The total is 29/96, so p+q=125."]}),
+      {
+        "zh-Hans": [
+          "卡尔在半决赛中遇到阿扎尔、乔恩、谢尔盖的概率相同。把后两种配对放在同一类。",
+          "若先遇到阿扎尔，卡尔赢半决赛的概率是 1/3。决赛中他赢乔恩或谢尔盖的概率是 3/4。这种配对下夺冠的概率为 1/4。",
+          "否则卡尔晋级的概率是 3/4。阿扎尔晋级的概率也是 3/4。按两种决赛对手的概率加权，这类配对下卡尔夺冠的概率是 21/64。",
+          "用两类配对的概率 1/3 和 2/3 加权，得到总概率 29/96。分子与分母的和是 125。"
+        ],
+        "ko": [
+          "Carl이 준결승에서 만날 수 있는 사람은 Azar, Jon, Sergey이고 각각 같은 확률입니다. Azar를 만나는 경우와 나머지 두 경우를 나눕니다.",
+          "Azar를 먼저 만나면 Carl이 준결승에서 이길 확률은 1/3입니다. 그 뒤 Jon이나 Sergey와의 결승에서 이길 확률은 3/4이므로 우승 확률은 1/4입니다.",
+          "다른 선수를 먼저 만나면 결승에 갈 확률은 3/4입니다. Azar가 결승에 올라올 확률은 3/4이며, 각 결승 상대에 대한 승률을 적용하면 이 경우의 우승 확률은 21/64입니다.",
+          "첫 대진이 두 경우에 속할 확률 1/3과 2/3을 각각 곱해 더하면 29/96입니다. 분자와 분모의 합은 125입니다."
+        ],
+        "en": [
+          "Carl is equally likely to play Azar, Jon or Sergey in the semifinal. Group the last two pairings together.",
+          "If Carl plays Azar first, he wins that match with probability 1/3. He then wins against Jon or Sergey with probability 3/4. The title probability in this branch is 1/4.",
+          "Otherwise Carl reaches the final with probability 3/4. Azar reaches the final with probability 3/4. Weight the final win chances for the two possible opponents to get 21/64 for this branch.",
+          "Weight the two branches by 1/3 and 2/3. The total is 29/96, so the numerator and denominator sum to 125."
+        ]
+      }),
     "2022|II|3": reviewedEntry(2022,"II",3,21,
       {"zh-Hans":"棱锥与球",ko:"각뿔과 구",en:"Pyramids and spheres"},
       {"zh-Hans":["棱锥体积", "外接球心"],ko:["각뿔의 부피", "외접구의 중심"],en:["pyramid volume", "circumsphere center"]},
-      {"zh-Hans":["底面积为36，体积公式给出高h=9/2。由正四棱锥的对称性，外接球心在轴线上。设它距底面为z，底面顶点到轴线的距离平方为18。","令到顶点和到底面顶点的距离相等：(9/2−z)²=z²+18，解得z=1/4。球半径为9/2−1/4=17/4，故m+n=21。"],ko:["밑면 넓이는 36이므로 (1/3)·36·h=54에서 높이 h=9/2입니다. 정사각뿔의 대칭성에 의해 외접구 중심은 축 위에 있습니다. 밑면에서 높이 z인 점이라 하면 밑면 꼭짓점까지 거리의 제곱은 z²+18입니다.","꼭짓점까지 거리와 같게 놓아 (9/2−z)²=z²+18을 풀면 z=1/4입니다. 반지름은 9/2−1/4=17/4이므로 m+n=21입니다."],en:["The base area is 36, so (1/3)(36)h=54 gives h=9/2. By symmetry the sphere center lies on the pyramid axis. If its height above the base is z, its squared distance to a base vertex is z²+18.","Set this equal to its squared distance to the apex: (9/2−z)²=z²+18, giving z=1/4. The radius is 9/2−1/4=17/4, so m+n=21."]}),
+      {
+        "zh-Hans": [
+          "底面为边长 6、面积 36 的正方形。由棱锥体积 54 得高为 9/2。",
+          "由对称性，球心在棱锥的轴上。设它离底面高 z，则到一个底面顶点的距离平方为 z²+18。令它等于到锥顶的距离平方，得 z=1/4。",
+          "球心到锥顶的距离是 9/2−1/4=17/4。半径的分子与分母的和是 21。"
+        ],
+        "ko": [
+          "밑면이 한 변 6인 정사각형이므로 밑면 넓이는 36입니다. 각뿔 부피 54를 이용하면 높이는 9/2입니다.",
+          "대칭에 의해 구의 중심은 각뿔의 높이 위에 있습니다. 밑면에서 z만큼 위라 두면 밑면 꼭짓점까지 거리의 제곱은 z²+18입니다. 꼭대기까지 거리의 제곱과 같게 놓아 z=1/4를 얻습니다.",
+          "꼭대기에서 구의 중심까지 거리는 9/2−1/4=17/4입니다. 반지름의 분자와 분모를 더하면 21입니다."
+        ],
+        "en": [
+          "The square base has side 6 and area 36. The pyramid’s volume 54 gives height 9/2.",
+          "By symmetry the sphere’s centre lies on the axis. If its height is z, its squared distance to a base vertex is z²+18. Equate it with the squared distance to the apex to get z=1/4.",
+          "The distance from the centre to the apex is 9/2−1/4=17/4. The numerator and denominator of the radius sum to 21."
+        ]
+      }),
     "2022|II|4": reviewedEntry(2022,"II",4,112,
       {"zh-Hans":"对数与代数变形",ko:"로그와 식의 변형",en:"Logarithms and algebraic transformations"},
       {"zh-Hans":["换底公式", "差商"],ko:["밑 변환", "차의 비"],en:["change of base", "ratio of differences"]},
-      {"zh-Hans":["设共同对数值为y。由换底公式，y=ln(22x)/ln(20x)=ln(202x)/ln(2x)。两分式相等，因此也等于分子差除以分母差。","于是y=ln(101/11)/ln(1/10)=log₁₀(11/101)。互素分子分母为11、101，和为112。题目已保证存在符合条件的x，推导出的y不依赖x。"],ko:["공통 로그값을 y라 두고 밑 변환을 하면 y=ln(22x)/ln(20x)=ln(202x)/ln(2x)입니다. 두 비가 같으므로 분자끼리의 차를 분모끼리의 차로 나눈 값도 y입니다.","따라서 y=ln(101/11)/ln(1/10)=log₁₀(11/101)입니다. 기약분수의 분자와 분모는 11, 101이므로 합은112입니다."],en:["Let the common logarithm value be y. By change of base, y=ln(22x)/ln(20x)=ln(202x)/ln(2x). Equal ratios also equal the ratio of the differences of their numerators and denominators.","Thus y=ln(101/11)/ln(1/10)=log₁₀(11/101). The relatively prime numerator and denominator are 11 and 101, whose sum is 112."]}),
+      {
+        "zh-Hans": [
+          "设两个对数的公共值为 y。用换底公式把它们写成自然对数之比。",
+          "两个分子的差除以两个分母的差仍等于 y。把对数的差写成商的对数，约去 x。",
+          "因为 ln(1/10)=−ln 10，把负号移到分子，得 y=log₁₀(11/101)。所求的和是 112。"
+        ],
+        "ko": [
+          "두 로그의 공통값을 y라 둡니다. 밑변환 공식을 쓰면 자연로그의 두 비가 모두 y와 같습니다.",
+          "같은 비의 두 분자를 빼고 두 분모를 빼도 비는 y입니다. 로그의 차를 로그 안의 나눗셈으로 바꾸면 x가 약분됩니다.",
+          "분모의 ln(1/10)은 −ln 10입니다. 부호를 분자에 옮기면 y=log₁₀(11/101)입니다. 분자와 분모의 합은 112입니다."
+        ],
+        "en": [
+          "Call the common value y. The change-of-base formula writes each logarithm as a ratio of natural logarithms.",
+          "The ratio of the difference of the numerators to the difference of the denominators is still y. Use the difference rule for logs to cancel x.",
+          "Since ln(1/10)=−ln 10, move the minus sign to the numerator. This gives y=log₁₀(11/101), with requested sum 112."
+        ]
+      }),
     "2022|II|5": reviewedEntry(2022,"II",5,72,
       {"zh-Hans":"质数与奇偶性",ko:"소수와 홀짝성",en:"Primes and parity"},
       {"zh-Hans":["质数差", "孪生质数"],ko:["소수 간격", "쌍둥이 소수"],en:["prime gaps", "twin primes"]},
-      {"zh-Hans":["取i<j<k，三个差j−i、k−j、k−i都须为质数，而最大差是前两差之和。两个奇质数之和为偶数，故这三个质数中必有一个差为2。","于是较小两差为2和p，且p、p+2均为质数。满足p+2≤19的只有p=3,5,11,17。每组可选中间点顺序两种，起点有20−(p+2)种，总数2(15+13+7+1)=72。"],ko:["i<j<k일 때 j−i, k−j, k−i가 모두 소수여야 합니다. 가장 큰 차이는 앞의 두 차이의 합입니다. 두 홀수 소수의 합은 짝수이므로 세 차이 중 하나는 2여야 합니다.","따라서 두 작은 차는 2와 p이고 p와 p+2가 모두 소수입니다. p+2≤19인 쌍은 p=3,5,11,17입니다. 각 쌍에서 중간점 순서는 2가지, 시작점은 20−(p+2)가지이므로 합계 2(15+13+7+1)=72입니다."],en:["For i<j<k, each of j−i, k−j, and k−i must be prime, and the largest is the sum of the other two. A sum of two odd primes is even, so one of the three prime gaps must be 2.","The two smaller gaps are therefore 2 and p, with both p and p+2 prime. For p+2≤19, p=3,5,11,17. Each pair allows two orders for the middle point and 20−(p+2) starting positions, giving 2(15+13+7+1)=72."]}),
+      {
+        "zh-Hans": [
+          "按 i<j<k 排列三点。最大间隔是两个较小间隔之和。两个奇质数之和是大于 2 的偶数，因此较小间隔之一必须是 2。",
+          "设另一间隔为 p。p、p+2 都是质数，且 p+2≤19，所以 p=3、5、11、17。",
+          "两个较小间隔可以按两种顺序排列。起点数有 20−(p+2) 个，因此共 2(15+13+7+1)=72 种。"
+        ],
+        "ko": [
+          "i<j<k라 놓으면 가장 긴 간격은 두 짧은 간격의 합입니다. 두 홀수 소수의 합은 2보다 큰 짝수이므로 짧은 간격 하나는 2여야 합니다.",
+          "다른 간격을 p라 두면 p와 p+2가 소수이고 p+2≤19입니다. 가능한 p는 3, 5, 11, 17입니다.",
+          "간격마다 짧은 두 간격을 두 순서로 놓을 수 있습니다. 시작점은 20−(p+2)개이므로 2(15+13+7+1)=72가지입니다."
+        ],
+        "en": [
+          "Order the points i<j<k. The largest gap is the sum of the two smaller ones. Two odd primes would sum to an even number greater than 2, so one smaller gap is 2.",
+          "Let the other gap be p. Then p and p+2 are prime and p+2≤19. The possibilities for p are 3,5,11,17.",
+          "The shorter gaps can appear in either order. There are 20−(p+2) starting positions, giving 2(15+13+7+1)=72."
+        ]
+      }),
     "2022|II|6": reviewedEntry(2022,"II",6,841,
       {"zh-Hans":"绝对值与极值",ko:"절댓값과 최댓값",en:"Absolute values and optimization"},
       {"zh-Hans":["正负项总和", "排序界", "等号构造"],ko:["양수·음수의 합", "순서 통계량의 경계", "등호 구성"],en:["positive and negative sums", "order-statistic bounds", "equality construction"]},
-      {"zh-Hans":["总和为0且绝对值和为1，故正项总和为1/2，负项总和为−1/2。前16项均不大于x₁₆，所以x₁₆≥−1/32；末25项均不小于x₇₆，所以x₇₆≤1/50。","因此x₇₆−x₁₆≤1/50+1/32=41/800。取前16项全为−1/32，中间59项为0，末25项全为1/50即可取等。答案41+800=841。"],ko:["전체 합이0이고 절댓값의 합이1이므로 양수들의 합은1/2, 음수들의 합은−1/2입니다. 처음 16항은 모두 x₁₆ 이하이므로 x₁₆≥−1/32입니다. 마지막 25항은 모두 x₇₆ 이상이므로 x₇₆≤1/50입니다.","따라서 x₇₆−x₁₆≤1/50+1/32=41/800입니다. 앞의 16항을 −1/32, 가운데 59항을 0, 마지막 25항을 1/50으로 두면 등호가 성립합니다. 41+800=841입니다."],en:["The sum is 0 and the absolute-value sum is 1, so positive terms total 1/2 and negative terms total −1/2. Since the first 16 terms are at most x₁₆, we have x₁₆≥−1/32. Since the last 25 terms are at least x₇₆, x₇₆≤1/50.","Thus x₇₆−x₁₆≤1/50+1/32=41/800. Equality occurs with the first 16 terms −1/32, the next 59 zero, and the last 25 equal to 1/50. The requested sum is 41+800=841."]}),
+      {
+        "zh-Hans": [
+          "设正项和为 P，负项绝对值之和为 N。数列总和为 0，绝对值之和为 1，所以 P=N=1/2。",
+          "前 16 项的和至少 −1/2，至多 16x₁₆。最后 25 项的和至少 25x₇₆，至多 1/2。由此得到两端的界。",
+          "把前 16 项取为 −1/32，中间 59 项取为 0，最后 25 项取为 1/50，可同时取到两个界。差为 41/800，所求的和是 841。"
+        ],
+        "ko": [
+          "양수 항의 합을 P, 음수 항의 절댓값의 합을 N이라 둡니다. 전체 합은 0이고 절댓값의 합은 1이므로 P=N=1/2입니다.",
+          "처음 16개 항의 합은 −1/2 이상, 16x₁₆ 이하입니다. 끝의 25개 항의 합은 25x₇₆ 이상, 1/2 이하입니다. 양쪽에서 필요한 범위가 나옵니다.",
+          "처음 16항을 모두 −1/32, 가운데 59항을 0, 끝 25항을 모두 1/50으로 놓으면 두 한계값을 동시에 얻습니다. 차는 41/800이고 구하는 합은 841입니다."
+        ],
+        "en": [
+          "Let P be the sum of positive terms and N the sum of absolute values of negative terms. Then P−N=0 and P+N=1, so P=N=1/2.",
+          "The first 16 terms sum to at least −1/2 and at most 16x₁₆. The last 25 terms sum to at least 25x₇₆ and at most 1/2. These give both bounds.",
+          "Use sixteen copies of −1/32, fifty-nine zeros, then twenty-five copies of 1/50. This attains both bounds, with difference 41/800. The requested sum is 841."
+        ]
+      }),
     "2022|II|7": reviewedEntry(2022,"II",7,192,
       {"zh-Hans":"圆与公切线",ko:"원과 공통접선",en:"Circles and common tangents"},
       {"zh-Hans":["外公切线交点", "相似三角形", "三角形面积"],ko:["외공통접선의 교점", "닮음", "삼각형 넓이"],en:["external tangent intersection", "similar triangles", "triangle area"]},
-      {"zh-Hans":["两圆半径为24和6，圆心距30。外公切线交点P到两圆心距离之比为4，且距离差30，故分别为40和10。切线与圆心连线夹角θ满足sinθ=24/40=3/5，故tanθ=3/4。","第三条公切线在大圆切点处垂直于圆心连线。P到该切线的高为40−24=16，半底长为16·3/4=12，底边长24。三角形面积为(1/2)·24·16=192。"],ko:["반지름이24와6인 두 원의 중심 거리는30입니다. 외공통접선의 교점 P에서 두 중심까지 거리의 비는4이고 차는30이므로 각각40, 10입니다. 접선과 중심선이 이루는 각을 θ라 하면 sinθ=24/40=3/5, 따라서 tanθ=3/4입니다.","세 번째 공통접선은 두 원의 접점에서 중심선에 수직입니다. P에서 이 접선까지 높이는40−24=16이고, 반 밑변은16·3/4=12입니다. 밑변은24이므로 넓이는(1/2)·24·16=192입니다."],en:["The centers are 30 apart. The external tangents meet at P, where the distances to the centers have ratio 24:6=4:1 and difference 30, so they are 40 and 10. If θ is the tangent’s angle to the center line, sinθ=24/40=3/5 and tanθ=3/4.","The third common tangent is perpendicular to the center line at the circles’ contact point. The triangle’s altitude from P is 40−24=16, and its half-base is 16(3/4)=12. Its area is (1/2)(24)(16)=192."]}),
+      {
+        "zh-Hans": [
+          "设两条外公切线相交于 P。P 到两圆心的距离之比是 24:6，差是 30。因此两距离为 10 和 40。",
+          "由大圆圆心、切点和 P 组成的直角三角形，得 sin θ=24/40=3/5，故 tan θ=3/4。P 到第三条切线的垂距是 40−24=16。",
+          "用高 16 乘 tan θ 得半底长 12。三角形底边为 24，高为 16，面积是 192。"
+        ],
+        "ko": [
+          "두 바깥 공통 접선이 만나는 점을 P라 둡니다. 두 중심까지 거리는 반지름의 비 24:6과 같고, 거리의 차는 30입니다. 가까운 중심까지 10, 먼 중심까지 40입니다.",
+          "중심과 접점과 P가 이루는 직각삼각형에서 sin θ=24/40=3/5라서 tan θ=3/4입니다. 세 번째 접선까지의 수직거리 PT는 40−24=16입니다.",
+          "높이 16에 tan θ를 곱하면 밑변의 절반 12가 나옵니다. 밑변 24와 높이 16에서 넓이는 192입니다."
+        ],
+        "en": [
+          "Let P be where the two outer tangents meet. Its distances to the centres have ratio 24:6 and difference 30. They are 10 and 40.",
+          "The right triangle through the larger circle’s centre and tangent point gives sin θ=24/40=3/5, so tan θ=3/4. The altitude to the third tangent is 40−24=16.",
+          "Multiply the altitude by tan θ to get the half-base 12. With base 24 and altitude 16, the area is 192."
+        ]
+      }),
     "2022|II|8": reviewedEntry(2022,"II",8,80,
       {"zh-Hans":"取整与同余",ko:"바닥함수와 합동식",en:"Floor functions and congruences"},
       {"zh-Hans":["连续整数块", "模60分类"],ko:["연속 정수 구간", "mod 60 분류"],en:["blocks of consecutive integers", "modulo 60 casework"]},
-      {"zh-Hans":["给定三个floor值时，共享它们的整数构成连续区间。n唯一可确定，当且仅当相邻边界都截断该区间：n须被4、5、6之一整除，且n+1也须被其中之一整除。","相邻数不可能同为偶数，只需检查整除配对(4,5)、(5,4)、(5,6)、(6,5)。模60合并后余数为4,5,15,24,35,44,54,55，共8类；每类在1至600中出现10次，答案80。"],ko:["세 바닥함숫값이 같은 정수들은 연속된 구간을 이룹니다. n이 유일하게 정해지려면 n−1에서 구간이 끝나고 n+1에서도 값이 바뀌어야 하므로 n과 n+1 각각이 4,5,6 중 하나로 나누어져야 합니다.","연속한 두 수가 둘 다 짝수일 수 없으므로 가능한 나눗셈 짝은 (4,5),(5,4),(5,6),(6,5)입니다. mod 60에서 나머지는 4,5,15,24,35,44,54,55의 8가지이고, 1부터600까지 각 10번씩 나타나므로 80개입니다."],en:["Integers with the same three floor values form a consecutive block. n is uniquely determined exactly when both ends of its block occur at n and n+1; thus each of n and n+1 must be divisible by one of 4, 5, 6.","Adjacent integers cannot both be even, leaving divisibility pairs (4,5), (5,4), (5,6), and (6,5). Modulo 60 these give residues 4,5,15,24,35,44,54,55: eight classes. Each occurs 10 times from 1 to 600, giving 80."]}),
+      {
+        "zh-Hans": [
+          "三个向下取整值都相同的整数会组成一段。要唯一确定 n，在到达 n 时和从 n 走到 n+1 时，都必须有一个取整值改变。",
+          "因此 n 和 n+1 都必须是 4、5、6 中某个数的倍数。两个连续整数不能同为偶数，所以一个是 5 的倍数，另一个是 4 或 6 的倍数。",
+          "检查一个长度为 60 的周期，n 的余数是 4、5、15、24、35、44、54、55。每个余数在 1 到 600 中出现 10 次，共 80 个。"
+        ],
+        "ko": [
+          "세 내림값이 같은 정수는 연달아 모여 있습니다. n이 하나로 정해지려면 n에 들어올 때와 n+1로 갈 때 각각 한 내림값 이상이 바뀌어야 합니다.",
+          "따라서 n과 n+1은 각각 4,5,6 중 하나의 배수여야 합니다. 연속한 두 수가 모두 짝수일 수 없으므로 한 수가 5의 배수, 다른 수가 4나 6의 배수입니다.",
+          "60을 한 주기로 검사하면 n의 나머지는 4,5,15,24,35,44,54,55입니다. 1부터 600까지 각 나머지가 10번씩이므로 80개입니다."
+        ],
+        "en": [
+          "Integers with the same three floor values occur in a block. A unique n must see a floor change both when entering n and when reaching n+1.",
+          "Thus each of n and n+1 is divisible by one of 4,5,6. Two consecutive numbers cannot both be even. One must be a multiple of 5, and the other a multiple of 4 or 6.",
+          "A block of length 60 gives residues 4,5,15,24,35,44,54,55. Each occurs ten times from 1 to 600, giving 80."
+        ]
+      }),
     "2022|II|9": reviewedEntry(2022,"II",9,244,
       {"zh-Hans":"平面图与交点计数",ko:"평면 그래프와 교점 세기",en:"Planar graphs and intersection counting"},
       {"zh-Hans":["两线段相交条件", "欧拉公式"],ko:["선분 교차 조건", "오일러 공식"],en:["segment crossing criterion", "Euler’s formula"]},
-      {"zh-Hans":["任取两条连接线段，它们相交当且仅当端点在两条平行线上的顺序相反。因此每选两条A点间隔和两条B点间隔就产生一个交点，共X=C(7,2)C(5,2)=210个。题设排除了三线共点，交点彼此不同。","从m×n条线段和mn个端点开始，每个内部交点把两条边各分成一段，按平面图欧拉关系可得有界区域数mn+X−1。代入35+210−1=244。"],ko:["두 연결 선분은 두 평행선 위의 양 끝점 순서가 서로 뒤바뀔 때, 그리고 그때에만 만납니다. A점 두 개와 B점 두 개를 고르는 방법마다 교점 하나이므로 X=C(7,2)C(5,2)=210입니다. 세 선분의 한 점 통과는 조건상 없습니다.","7×5개의 선분과 35개 끝점에서 시작해 교점마다 두 선분을 분할하는 평면 그래프의 오일러 관계를 적용하면 유계 영역 수는 mn+X−1입니다. 따라서 35+210−1=244입니다."],en:["Two connecting segments cross exactly when the order of their endpoints is reversed on the two parallel lines. Choosing two A-points and two B-points determines one crossing, so X=C(7,2)C(5,2)=210. The condition ensures no triple crossings.","Applying Euler’s formula to the mn segments, their mn endpoints, and the X interior crossings gives mn+X−1 bounded regions. Thus 7·5+210−1=244."]}),
+      {
+        "zh-Hans": [
+          "两条线段相交时，两端的端点顺序相反。在两条平行线上各选两点，就确定一个交点，所以 X=210。",
+          "顶点有 m+n 个端点与 X 个交点。原有 mn 条连线，每个交点使边数增加 2。两条平行线上还有 m+n−2 条有限边。",
+          "向外延伸的射线不影响有界区域数。对有限连通图用欧拉公式，有界区域数为 E−V+1=mn+X−1=244。"
+        ],
+        "ko": [
+          "두 평행선에서 끝점의 순서가 반대일 때 두 선분이 교차합니다. 한쪽 점 두 개와 다른 쪽 점 두 개를 고를 때 교점 하나가 정해져 210개입니다.",
+          "꼭짓점은 끝점 m+n개와 교점 X개입니다. 선분 mn개가 교점에서 두 변씩 더 생기고, 평행선 위의 유한한 변이 m+n−2개입니다.",
+          "양끝으로 뻗는 반직선은 닫힌 영역 수에 영향이 없습니다. 연결된 유한 도형에 오일러 공식을 쓰면 닫힌 영역은 E−V+1=mn+X−1=244개입니다."
+        ],
+        "en": [
+          "Two crossing segments have opposite endpoint orders. Choosing two points on each parallel line determines exactly one crossing, so X=210.",
+          "There are m+n endpoints and X crossings. Splitting the mn connecting segments adds two edges per crossing. The two parallel lines also contribute m+n−2 finite edges.",
+          "The outward rays do not change the number of bounded regions. Euler’s formula for the connected finite graph gives E−V+1=mn+X−1=244 bounded faces."
+        ]
+      }),
     "2022|II|10": reviewedEntry(2022,"II",10,4,
       {"zh-Hans":"组合恒等式与求和",ko:"조합 항등식과 합",en:"Combinatorial identities and sums"},
       {"zh-Hans":["二项式系数", "曲棍球棒恒等式", "模运算"],ko:["이항계수", "하키스틱 항등식", "나머지"],en:["binomial coefficients", "hockey-stick identity", "modular arithmetic"]},
-      {"zh-Hans":["逐项化简：C(C(n,2),2)=((n(n−1)/2)(n(n−1)/2−1))/2=3C(n+1,4)。求和n=3至40后，曲棍球棒恒等式给出3C(42,5)。","约去分母后为42·41·39·38=(40²−4)(40²−1)=40⁴−5·40²+4。前两项都是1000的倍数，余数为4。"],ko:["각 항을 정리하면 C(C(n,2),2)=((n(n−1)/2)(n(n−1)/2−1))/2=3C(n+1,4)입니다. n=3부터40까지 합에 하키스틱 항등식을 쓰면 3C(42,5)입니다.","분모를 약분하면 42·41·39·38=(40²−4)(40²−1)=40⁴−5·40²+4입니다. 앞의 두 항은 1000의 배수이므로 나머지는4입니다."],en:["Simplifying one term gives C(C(n,2),2)=((n(n−1)/2)(n(n−1)/2−1))/2=3C(n+1,4). Summing from n=3 to 40 and using the hockey-stick identity yields 3C(42,5).","After cancellation this is 42·41·39·38=(40²−4)(40²−1)=40⁴−5·40²+4. The first two terms are divisible by 1000, so the remainder is 4."]}),
+      {
+        "zh-Hans": [
+          "把内层组合数写成 n(n−1)/2。将 n(n−1)−2 分解为 (n+1)(n−2)，每一项可写成 3C(n+1,4)。",
+          "用帕斯卡恒等式把 n=3 到 40 的各项相加，得 3C(42,5)。展开并约分后为 42·41·39·38。",
+          "把 40 两旁的因数配对，得 (40²−4)(40²−1)。展开后 40⁴、5·40² 都是 1000 的倍数，所以余数为 4。"
+        ],
+        "ko": [
+          "C(n,2)를 n(n−1)/2로 써서 바깥 조합식에 대입합니다. n(n−1)−2=(n+1)(n−2)로 인수분해하면 한 항이 3C(n+1,4)입니다.",
+          "n=3부터 40까지의 합은 파스칼 항등식으로 3C(42,5)입니다. 조합식을 풀어 약분하면 42·41·39·38이 됩니다.",
+          "40을 기준으로 두 곱을 묶으면 (40²−4)(40²−1)입니다. 전개했을 때 40⁴와 5·40²는 모두 1000의 배수이므로 나머지는 4입니다."
+        ],
+        "en": [
+          "Substitute n(n−1)/2 for the inner choice. Factoring n(n−1)−2 as (n+1)(n−2) rewrites each term as 3C(n+1,4).",
+          "Pascal’s identity sums the terms from n=3 to 40 to 3C(42,5). Expand and cancel to get 42·41·39·38.",
+          "Pair factors around 40 to get (40²−4)(40²−1). After expansion, 40⁴ and 5·40² are multiples of 1000, so the remainder is 4."
+        ]
+      }),
     "2022|II|11": reviewedEntry(2022,"II",11,180,
       {"zh-Hans":"角平分线与坐标几何",ko:"각의 이등분선과 좌표기하",en:"Angle bisectors and coordinate geometry"},
       {"zh-Hans":["轴对称", "中点条件", "鞋带公式"],ko:["축대칭", "중점 조건", "신발끈 공식"],en:["reflection", "midpoint condition", "shoelace formula"]},
-      {"zh-Hans":["设A=(0,0),D=(7,0)，M为BC中点。把B关于AM反射到AD，像点B′=(2,0)；把C关于DM反射，像点C′=(4,0)。因MB=MC，M到两像等距，故M=(3,h)。令两半角为α、δ，则tanα=h/3、tanδ=h/4。","由中点的横坐标关系得2cos2α−3cos2δ=−1。代入cos2α=(9−h²)/(9+h²)、cos2δ=(16−h²)/(16+h²)，得h²=5。进而B=(4/7,6√5/7)，C=(38/7,8√5/7)。鞋带公式给面积6√5，面积平方为180。"],ko:["A=(0,0), D=(7,0)으로 두고 M을 BC의 중점으로 둡니다. B를 AM에 대칭이동하면 AD 위의 B′=(2,0), C를 DM에 대칭이동하면 C′=(4,0)입니다. MB=MC이므로 M은 B′,C′에서 같은 거리에 있어 M=(3,h)입니다. 두 각의 절반을 α,δ라 하면 tanα=h/3, tanδ=h/4입니다.","중점의 x좌표 조건은 2cos2α−3cos2δ=−1입니다. cos2α=(9−h²)/(9+h²), cos2δ=(16−h²)/(16+h²)를 대입하면 h²=5입니다. 따라서 B=(4/7,6√5/7), C=(38/7,8√5/7)이고 신발끈 공식으로 넓이는6√5, 제곱은180입니다."],en:["Set A=(0,0), D=(7,0), and let M be the midpoint of BC. Reflecting B across AM sends it to B′=(2,0); reflecting C across DM sends it to C′=(4,0). Since MB=MC, M is equidistant from B′ and C′, so M=(3,h). If the half-angles are α and δ, then tanα=h/3 and tanδ=h/4.","The midpoint x-coordinate condition is 2cos2α−3cos2δ=−1. Substituting cos2α=(9−h²)/(9+h²) and cos2δ=(16−h²)/(16+h²) gives h²=5. Thus B=(4/7,6√5/7), C=(38/7,8√5/7). The shoelace formula gives area 6√5, whose square is 180."]}),
+      {
+        "zh-Hans": [
+          "取 A=(0,0)、D=(7,0)。把 B、C 分别关于角平分线 AM、DM 作对称，得到底边上的 B′=(2,0)、C′=(4,0)。",
+          "M 是 BC 的中点，所以 MB=MC。对称不改变到 M 的距离，故 MB′=MC′，从而 M 的横坐标为 3。",
+          "设 M=(3,h)，两个半角的正切是 h/3 和 h/4。令 B、C 的横坐标平均值等于 3，代入二倍角公式得 h²=5。",
+          "得到 B=(4/7,6√5/7)、C=(38/7,8√5/7)。用坐标求四边形面积为 6√5，其平方为 180。"
+        ],
+        "ko": [
+          "A=(0,0), D=(7,0)으로 놓습니다. 각을 이등분하는 AM과 DM을 기준으로 B와 C를 반사하면 밑변 위의 B′=(2,0), C′=(4,0)이 됩니다.",
+          "M은 BC의 중점이어서 MB=MC입니다. 반사축의 점 M까지 거리는 그대로이므로 MB′=MC′입니다. 따라서 M의 x좌표는 3입니다.",
+          "M=(3,h)에서 두 반각의 탄젠트는 h/3과 h/4입니다. B와 C의 x좌표 평균을 3으로 놓고 배각 공식을 대입하면 h²=5입니다.",
+          "B=(4/7,6√5/7), C=(38/7,8√5/7)을 얻습니다. 좌표로 사각형의 넓이를 계산하면 6√5이므로 제곱은 180입니다."
+        ],
+        "en": [
+          "Put A=(0,0) and D=(7,0). Reflect B and C across the bisectors AM and DM to get B′=(2,0) and C′=(4,0) on the base.",
+          "Since M is the midpoint of BC, MB=MC. The reflections preserve distances to M, so MB′=MC′. This fixes its horizontal coordinate at 3.",
+          "For M=(3,h), the tangents of the half-angles are h/3 and h/4. Set the average of the horizontal coordinates of B and C to 3. The double-angle formula gives h²=5.",
+          "This gives B=(4/7,6√5/7) and C=(38/7,8√5/7). The coordinate area formula gives 6√5, whose square is 180."
+        ]
+      }),
     "2022|II|12": reviewedEntry(2022,"II",12,23,
       {"zh-Hans":"椭圆与距离优化",ko:"타원과 거리 최적화",en:"Ellipses and distance optimization"},
       {"zh-Hans":["焦点定义", "三角不等式", "等号可达"],ko:["초점 정의", "삼각부등식", "등호 성립 확인"],en:["focus definition", "triangle inequality", "attainability of equality"]},
-      {"zh-Hans":["两椭圆的焦点分别为F₁=(−4,0),F₂=(4,0)及G₁=(20,10),G₂=(20,12)。公共点P满足PF₁+PF₂=2a、PG₁+PG₂=2b。配对F₁G₁和F₂G₂用三角不等式，得2(a+b)≥√676+√400=46，即a+b≥23。","两线段F₁G₁与F₂G₂相交于P=(14,15/2)，到四焦点距离和分别为32、14，因此a=16>4、b=7>1，确实在椭圆上并达到下界。最小值23。"],ko:["두 타원의 초점은 각각 F₁=(−4,0), F₂=(4,0), G₁=(20,10), G₂=(20,12)입니다. 공통점 P에 대해 PF₁+PF₂=2a, PG₁+PG₂=2b입니다. F₁G₁와 F₂G₂로 묶어 삼각부등식을 적용하면 2(a+b)≥√676+√400=46이므로 a+b≥23입니다.","두 선분 F₁G₁과 F₂G₂는 P=(14,15/2)에서 만납니다. 이 점의 두 초점 거리합은 각각32와14이므로 a=16>4, b=7>1로 타원 조건도 충족합니다. 하한이 달성되어 최솟값은23입니다."],en:["The ellipses have foci F₁=(−4,0), F₂=(4,0) and G₁=(20,10), G₂=(20,12). At a common point P, PF₁+PF₂=2a and PG₁+PG₂=2b. Pairing F₁ with G₁ and F₂ with G₂ gives 2(a+b)≥√676+√400=46, so a+b≥23.","The segments F₁G₁ and F₂G₂ intersect at P=(14,15/2). Its distance sums to the two focus pairs are 32 and 14, giving a=16>4 and b=7>1, so this point satisfies both ellipses and attains the bound. The minimum is 23."]}),
+      {
+        "zh-Hans": [
+          "两个椭圆的焦点分别为 F₁=(−4,0)、F₂=(4,0) 和 G₁=(20,10)、G₂=(20,12)。在公共点 P，两组焦距和分别为 2a、2b。",
+          "由三角形不等式，PF₁+PG₁≥F₁G₁，且 PF₂+PG₂≥F₂G₂。两条线段长 26 和 20，因此 2(a+b)≥46。",
+          "两条焦点连线交于 P=(14,15/2)，两个不等式都取等号。此时 a=16、b=7 都符合椭圆条件，所以最小值为 23。"
+        ],
+        "ko": [
+          "첫 타원의 초점은 F₁=(−4,0), F₂=(4,0)이고 둘째 타원의 초점은 G₁=(20,10), G₂=(20,12)입니다. 공통점 P에서 각 두 초점까지 거리의 합은 2a와 2b입니다.",
+          "PF₁+PG₁은 F₁G₁보다 작을 수 없습니다. PF₂+PG₂도 F₂G₂ 이상입니다. 두 거리 26과 20을 더하면 2(a+b)≥46입니다.",
+          "두 초점 선분의 교점 P=(14,15/2)에서 두 부등식에 모두 등호가 성립합니다. 이 점은 a=16, b=7인 두 타원 위에 있으므로 최소는 23입니다."
+        ],
+        "en": [
+          "The foci are F₁=(−4,0), F₂=(4,0) and G₁=(20,10), G₂=(20,12). At a shared point P, the two sums of focal distances are 2a and 2b.",
+          "The triangle inequality gives PF₁+PG₁≥F₁G₁ and PF₂+PG₂≥F₂G₂. These two segments have lengths 26 and 20, so 2(a+b)≥46.",
+          "The focus segments meet at P=(14,15/2), giving equality in both bounds. Here a=16 and b=7 satisfy the ellipse conditions, so the minimum is 23."
+        ]
+      }),
     "2022|II|13": reviewedEntry(2022,"II",13,220,
       {"zh-Hans":"生成函数与整数解",ko:"생성함수와 정수해",en:"Generating functions and integer solutions"},
       {"zh-Hans":["几何级数", "同余约束", "隔板法"],ko:["등비급수", "합동 조건", "별과 막대"],en:["geometric series", "congruence constraints", "stars and bars"]},
-      {"zh-Hans":["改写为(1−x²³¹⁰)⁶/[(1−x¹⁰⁵)(1−x⁷⁰)(1−x⁴²)(1−x³⁰)]。因2022<2310，分子只取常数项；所求是105a+70b+42c+30d=2022的非负整数解数。","模2、3、5、7分别得a=2A、b=3B、c=5C+1、d=7D+3。代入后210(A+B+C+D)+132=2022，故四变量和为9。非负解数为C(12,3)=220。"],ko:["식을 (1−x²³¹⁰)⁶/[(1−x¹⁰⁵)(1−x⁷⁰)(1−x⁴²)(1−x³⁰)]로 씁니다. 2022<2310이므로 분자는 상수항만 기여합니다. 따라서 105a+70b+42c+30d=2022의 음이 아닌 정수해 수를 세면 됩니다.","mod 2,3,5,7에서 각각 a=2A, b=3B, c=5C+1, d=7D입니다. 대입하면 210(A+B+C+D)+132=2022, 즉 네 변수의 합은9입니다. 별과 막대에 따라 해는 C(12,3)=220개입니다."],en:["Rewrite the expression as (1−x²³¹⁰)⁶/[(1−x¹⁰⁵)(1−x⁷⁰)(1−x⁴²)(1−x³⁰)]. Since 2022<2310, the numerator contributes only 1. The coefficient counts nonnegative solutions to 105a+70b+42c+30d=2022.","Reducing modulo 2, 3, 5, and 7 gives a=2A, b=3B, c=5C+1, d=7D. Substitution yields 210(A+B+C+D)+132=2022, so the four new variables sum to 9. Stars and bars gives C(12,3)=220."]}),
+      {
+        "zh-Hans": [
+          "因为 2310 大于 2022，分子只需取常数项。把分母写成四个等比级数，所求系数就是 105a+70b+42c+30d=2022 的非负整数解个数。",
+          "分别模 2、3、5、7 求余。写成 a=2A、b=3B、c=5C+1、d=7D+3，方程化为 210(A+B+C+D)+132=2022。",
+          "得到 A+B+C+D=9。用九个相同的标记和三个隔板表示四个数。从十二个位置中选三个放隔板，有 220 种。"
+        ],
+        "ko": [
+          "분자의 지수 2310은 2022보다 크므로 분자에서는 상수항만 씁니다. 분모를 네 등비급수로 전개하면 계수는 105a+70b+42c+30d=2022의 음이 아닌 정수해 개수입니다.",
+          "차례로 2,3,5,7로 나눈 나머지를 비교합니다. a=2A, b=3B, c=5C+1, d=7D+3이므로 식은 210(A+B+C+D)+132=2022입니다.",
+          "A+B+C+D=9입니다. 같은 표시 아홉 개 사이에 칸막이 세 개를 놓으면 네 수가 정해집니다. 12자리 중 칸막이 세 자리를 고르므로 220가지입니다."
+        ],
+        "en": [
+          "Since 2310 exceeds 2022, use only the constant term of the numerator. The four geometric series give one count for each nonnegative solution of 105a+70b+42c+30d=2022.",
+          "Reduce modulo 2,3,5,7. Write a=2A, b=3B, c=5C+1 and d=7D+3. The equation becomes 210(A+B+C+D)+132=2022.",
+          "Then A+B+C+D=9. Arrange nine identical marks and three dividers. Choosing the three divider positions among twelve gives 220."
+        ]
+      }),
     "2022|II|14": reviewedEntry(2022,"II",14,188,
       {"zh-Hans":"优化与邮票覆盖",ko:"최적화와 우표 조합",en:"Optimization and stamp coverage"},
       {"zh-Hans":["连续金额覆盖", "必要下界", "取整分类"],ko:["연속 금액 만들기", "필요조건과 하한", "올림값 분류"],en:["covering consecutive values", "lower bounds", "ceiling casework"]},
-      {"zh-Hans":["能凑出1分迫使a=1。若有x张1分、y张b分、z张c分，为连续覆盖至1000，须x≥b−1、x+yb≥c−1、x+yb+zc≥1000；这些条件也足够。固定c时，b=c−1给出最大最少张数c−3+ceil(1003/c)。","对12≤c≤87，c(99−c)≥1003，故ceil(1003/c)≤99−c，最大张数≤96，不会等于97；c≤10时97张总值不足1000。剩余最小值：c=11取b=7，用6张1分、1张7分和90张11分；c=88、89取b=87，均用86张1分、1张87分和10张c分。前三个c为11,88,89，和188。"],ko:["1센트를 만들 수 있어야 하므로 a=1입니다. 1센트 x장, b센트 y장, c센트 z장으로 연속된 금액을 만들려면 x≥b−1, x+yb≥c−1, x+yb+zc≥1000이어야 하며 충분조건이기도 합니다. c를 고정하면 b=c−1일 때 필요한 최대 최소 우표 수는 c−3+ceil(1003/c)입니다.","12≤c≤87이면 c(99−c)≥1003이므로 ceil(1003/c)≤99−c이고 이 상한은96 이하입니다. c≤10이면 우표97장의 총액도1000 미만입니다. 남는 작은 값은 c=11, b=7에서 1센트6장+7센트1장+11센트90장, 그리고 c=88,89, b=87에서 1센트86장+87센트1장+c센트10장으로 각각97장입니다. 세 c의 합은11+88+89=188입니다."],en:["Making 1 cent forces a=1. With x one-cent, y b-cent, and z c-cent stamps, consecutive coverage requires x≥b−1, x+yb≥c−1, and x+yb+zc≥1000; these conditions also suffice. For fixed c, b=c−1 gives the largest minimum count, c−3+ceil(1003/c).","For 12≤c≤87, c(99−c)≥1003 implies ceil(1003/c)≤99−c, so the bound is at most 96. For c≤10, even 97 stamps total less than 1000 cents. The remaining least cases are c=11 with b=7 (6 ones, one 7, ninety 11s), and c=88 or 89 with b=87 (86 ones, one 87, ten c-cent stamps). Each uses 97 stamps, so the three least c values sum to 188."]}),
+      {
+        "zh-Hans": [
+          "要凑出 1 分，必须有 a=1。若有 x 张 1 分邮票、y 张 b 分邮票，要使金额在用到下一种面值前保持连续，须有 x≥b−1、x+by≥c−1。",
+          "按板书选 x 和 y。若 b≤c−2，两种小面额邮票至多 c−2 张，总值至少为 c−1。若 b=c−1，则有 c−1 张，总值为 2c−3。再用 c 分邮票补到 1000 分。",
+          "c≤10 时，97 张仍不足 1000 分。12≤c≤87 时，由 c(99−c)>1003 得 ⌈1003/c⌉≤99−c。代入上一步的上限可知 96 张以内就够。",
+          "选表中的 b，用 b−1 张 1 分邮票和一张 b 分邮票，其余用 c 分邮票。金额连续，同样张数下总值最大。符合条件的最小三个 c 值相加得 188。"
+        ],
+        "ko": [
+          "1센트를 만들려면 a=1입니다. 1센트 우표가 x장, b센트 우표가 y장일 때 x≥b−1, x+by≥c−1이어야 다음 종류의 우표를 쓰기 전까지 금액이 끊기지 않습니다.",
+          "판서처럼 x와 y를 고릅니다. b≤c−2면 작은 우표가 c−2장 이내이고 합계는 c−1 이상입니다. b=c−1이면 c−1장에 합계 2c−3입니다. 1000센트까지 c센트 우표를 더합니다.",
+          "c≤10이면 97장으로도 1000센트에 못 미칩니다. 12≤c≤87이면 c(99−c)>1003에서 ⌈1003/c⌉≤99−c가 됩니다. 따라서 2단계의 상한은 96장입니다.",
+          "표의 b를 고르고 1센트 우표 b−1장, b센트 우표 한 장, 나머지는 c센트 우표로 채웁니다. 금액이 끊기지 않고 같은 장수에서 합계가 가장 큽니다. 가장 작은 세 c의 합은 188입니다."
+        ],
+        "en": [
+          "Making 1 cent forces a=1. With x one-cent stamps and y b-cent stamps, x≥b−1 and x+by≥c−1 avoid gaps before the b- and c-cent stamps.",
+          "Choose x and y as shown. For b≤c−2 they use at most c−2 stamps worth at least c−1. For b=c−1 they use c−1 stamps worth 2c−3. Add c-cent stamps to reach 1000.",
+          "For c≤10, even 97 stamps fall short. For 12≤c≤87, c(99−c)>1003, so ⌈1003/c⌉≤99−c. The bound from step 2 is then at most 96.",
+          "For each b in the table, use b−1 one-cent stamps, one b-cent stamp, and fill with c. This avoids gaps and maximizes the value for that count. The three least c values sum to 188."
+        ]
+      }),
     "2022|II|15": reviewedEntry(2022,"II",15,140,
       {"zh-Hans":"圆幂与圆内接四边形",ko:"현의 길이와 원주 사각형",en:"Chords and cyclic quadrilaterals"},
       {"zh-Hans":["弦长公式", "和差化积", "婆罗摩笈多公式"],ko:["현의 길이", "삼각함수 곱셈", "브라마굽타 공식"],en:["chord lengths", "sum-to-product identities", "Brahmagupta’s formula"]},
-      {"zh-Hans":["令Ω半径为R，圆心距对应弦长15，外切给r₁+r₂=15。设相关半圆心角为α、β、γ、δ并令σ=β+δ、θ=α+σ。弦长条件可化为18=30cosσ，故cosσ=3/5；再将AB=2和CD=16相乘，得4R²sin²σ=193。","由(r₁+r₂)²=4R²sin²σ+2r₁r₂(1−cosσ)=225，解得r₁r₂=40。沿O₁O₂切开，两个圆内接四边形的半周长为16和23。婆罗摩笈多公式给面积平方分别为14(16+40)=28²、56(184+40)=112²。面积和28+112=140。"],ko:["Ω의 반지름을 R, 두 원의 반지름을 r₁,r₂라 둡니다. 외접이므로 r₁+r₂=15입니다. 관련 호의 반각을 α,β,γ,δ라 하고 σ=β+δ, θ=α+σ로 두면 현의 길이 조건에서18=30cosσ, 즉 cosσ=3/5입니다. AB=2, CD=16 조건을 곱하면4R²sin²σ=193입니다.","(r₁+r₂)²=4R²sin²σ+2r₁r₂(1−cosσ)=225에 대입하면 r₁r₂=40입니다. O₁O₂를 따라 나누면 두 원주 사각형의 반둘레는16,23입니다. 브라마굽타 공식으로 넓이 제곱은 각각14(16+40)=28², 56(184+40)=112²입니다. 육각형 넓이는28+112=140입니다."],en:["Let Ω have radius R and the tangent circles have radii r₁,r₂, so r₁+r₂=15. Denote the relevant half-arc angles by α,β,γ,δ and set σ=β+δ, θ=α+σ. The chord equations reduce to 18=30cosσ, so cosσ=3/5; multiplying the equations for AB=2 and CD=16 gives 4R²sin²σ=193.","Expanding (r₁+r₂)² gives 4R²sin²σ+2r₁r₂(1−cosσ)=225, hence r₁r₂=40. The diagonal O₁O₂ divides the hexagon into cyclic quadrilaterals with semiperimeters 16 and 23. Brahmagupta’s formula gives squared areas 14(16+40)=28² and 56(184+40)=112². Their areas add to 140."]}),
+      {
+        "zh-Hans": [
+          "沿圆 Ω 依次经过 O₁、B、A、O₂、D、C。设弧 O₁B、BA、AO₂ 所对圆心角的一半为 δ、α、β。等长的弦 CO₁ 和 O₂D 所对的半角分别也为 δ、β。",
+          "设 σ=β+δ、θ=α+σ，则 2R sin θ=15。弧 AB 和 CD 的半角分别为 θ−σ、π−θ−σ。按板书把两条弦的长度相加和相乘。",
+          "把 r₁=2R sin δ、r₂=2R sin β 代入正弦和角公式。把板书上的等式与 (r₁+r₂)²=225 比较，再代入 cos σ=3/5，得到 r₁r₂=40。",
+          "两个圆内接四边形的边长分别为 (2,r₁,15,r₂) 和 (16,r₁,15,r₂)，半周长为 16 和 23。用婆罗摩笈多公式按板书计算，面积之和为 28+112=140。"
+        ],
+        "ko": [
+          "원 Ω 위에서 O₁, B, A, O₂, D, C 순서입니다. 호 O₁B, BA, AO₂의 중심각의 절반을 δ, α, β라 둡니다. 길이가 같은 현 CO₁과 O₂D에서도 각각 δ, β입니다.",
+          "σ=β+δ, θ=α+σ라 하면 2R sin θ=15입니다. 호 AB와 CD의 중심각의 절반은 θ−σ와 π−θ−σ입니다. 판서처럼 두 현의 길이를 더하고 곱합니다.",
+          "r₁=2R sin δ, r₂=2R sin β를 쓰고 sin(β+δ)를 전개합니다. 판서의 식과 (r₁+r₂)²=225를 비교해 cos σ=3/5를 넣으면 r₁r₂=40입니다.",
+          "두 내접사각형의 변 길이는 (2,r₁,15,r₂), (16,r₁,15,r₂)입니다. 둘레의 절반은 각각 16, 23입니다. 브라마굽타 공식으로 판서처럼 계산하면 넓이의 합은 28+112=140입니다."
+        ],
+        "en": [
+          "Around Ω, the order is O₁, B, A, O₂, D, C. Let δ, α, β be half the arc angles for O₁B, BA, AO₂. The equal chords CO₁ and O₂D give the same δ and β respectively.",
+          "Let σ=β+δ, θ=α+σ, so 2R sin θ=15. Half the arc angles for AB and CD are θ−σ and π−θ−σ. Add and multiply the chord lengths as shown.",
+          "Use r₁=2R sin δ and r₂=2R sin β. Expand sin(β+δ) to obtain the identity on the board. Compare with (r₁+r₂)²=225 and use cos σ=3/5 to get r₁r₂=40.",
+          "The side lengths are (2,r₁,15,r₂) and (16,r₁,15,r₂), with semiperimeters 16 and 23. Apply Brahmagupta’s formula as shown to obtain 28+112=140."
+        ]
+      }),
     "2026|II|1": reviewedEntry(2026,"II",1,178,
       {"zh-Hans":"等差数列与最大公约数",ko:"등차수열과 최대공약수",en:"Arithmetic sequences and greatest common divisors"},
       {"zh-Hans":["公差整除条件", "正因数", "通项求和"],ko:["공차의 약수 조건", "양의 약수", "일반항의 합"],en:["divisibility of the common difference", "positive divisors", "summing an indexed term"]},
