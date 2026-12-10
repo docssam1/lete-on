@@ -54,6 +54,8 @@ test('the study desk opens and grades the same item-specific practice as the exa
   const scenarios = [
     ['amc10', '2019', 'B', '1', 'en', 'amc10-2019-b-item-practice.js'],
     ['amc12', '2022', 'B', '8', 'zh-Hans', 'amc12-2022-b-item-practice.js'],
+    ['amc12', '2021', 'A', '25', 'zh-Hans', 'amc12-2021-a-item-practice.js'],
+    ['amc12', '2021', 'B', '22', 'ko', 'amc12-2021-b-item-practice.js'],
     ['aime', '2024', 'II', '13', 'ko', 'aime-2024-ii-item-practice.js']
   ];
   for (const [program, year, form, number, locale, file] of scenarios) {
