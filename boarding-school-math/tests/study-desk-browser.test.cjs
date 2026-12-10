@@ -53,6 +53,8 @@ async function assertURL(page,expected) {
 test('the study desk opens and grades the same item-specific practice as the exam reader', async t => {
   const scenarios = [
     ['amc10', '2019', 'B', '1', 'en', 'amc10-2019-b-item-practice.js'],
+    ['amc10', '2021', 'C', '19', 'en', 'amc10-2021-c-item-practice.js'],
+    ['amc10', '2021', 'D', '25', 'zh-Hans', 'amc10-2021-d-item-practice.js'],
     ['amc12', '2022', 'B', '8', 'zh-Hans', 'amc12-2022-b-item-practice.js'],
     ['amc12', '2019', 'A', '4', 'ko', 'amc12-2019-a-item-practice.js'],
     ['amc12', '2019', 'B', '10', 'zh-Hans', 'amc12-2019-b-item-practice.js'],
