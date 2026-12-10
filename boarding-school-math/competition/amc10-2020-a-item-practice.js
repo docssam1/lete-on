@@ -471,17 +471,17 @@
       "ko": {
         "prompt": "다섯 개의 표시된 꼭짓점 A, B, C, D, E로 이루어진 그래프의 변은 AB, BC, CD, DA, BE, CE이다. 각 꼭짓점에 네 가지 색 중 하나를 칠하되, 변으로 연결된 두 꼭짓점은 서로 다른 색이어야 한다. 가능한 색칠은 몇 가지인가?",
         "hint": "먼저 삼각형 B-C-E를 색칠한 뒤, 남은 꼭짓점 A와 D의 색칠 수를 경우를 나누어 세어 보세요.",
-        "working": "1. B, C, E는 서로 변으로 연결되어 있다. 이 세 꼭짓점에 색을 칠하는 방법은 4×3×2=24가지다.\n2. B, C, E에 쓰이지 않은 네 번째 색을 F라 하자. A는 B와 달라야 하므로 C, E, F 중 하나를 택한다.\n3. A와 C가 같은 색이면 D는 그 색과 달라야 하므로 3가지다. A가 E와 같은 색을 쓰거나 네 번째 색 F를 쓰면 D는 C의 색과 A의 색 둘 다와 달라야 하므로 각각 2가지다. 따라서 A와 D를 칠하는 방법은 3+2+2=7가지다.\n4. 곱의 법칙에 따라 전체 색칠 수는 24×7=168가지다.\n5. 별도 확인: 사각형 A-B-C-D를 먼저 색칠하자. A=C이면 4×3×3=36가지이고, A≠C이면 4×3×2×2=48가지이므로 총 84가지다. 이때 B≠C이므로 E에는 B와 C의 색이 아닌 두 색 중 하나를 칠할 수 있다. 따라서 84×2=168가지다."
+        "working": "1. B, C, E는 서로 변으로 연결되어 있다. 이 세 꼭짓점에 색을 칠하는 방법은 4×3×2=24가지다.\n2. B, C, E에 쓰이지 않은 네 번째 색을 F라 하자. A는 B와 달라야 하므로 C, E, F 중 하나를 택한다.\n3. A와 C가 같은 색이면 D는 그 색과 달라야 하므로 3가지다. A가 E와 같은 색을 쓰거나 네 번째 색 F를 쓰면 D는 C의 색과 A의 색 둘 다와 달라야 하므로 각각 2가지다. 따라서 A와 D를 칠하는 방법은 3+2+2=7가지다.\n4. 곱의 법칙에 따라 전체 색칠 수는 24×7=168가지다.\n5. 별도 확인: 사각형 A-B-C-D를 먼저 색칠하자. A와 C가 같은 색이면 4×3×3=36가지이고, 서로 다른 색이면 4×3×2×2=48가지이므로 총 84가지다. B와 C는 변으로 연결되어 색이 다르므로 E에는 두 색을 제외한 나머지 두 색 중 하나를 칠할 수 있다. 따라서 84×2=168가지다."
       },
       "en": {
         "prompt": "A graph has five labeled vertices A, B, C, D, E and edges AB, BC, CD, DA, BE, and CE. Each vertex is assigned one of four colors, and the endpoints of every edge must have different colors. How many valid colorings are there?",
         "hint": "Color the triangle B-C-E first, then count the choices for A and D by cases.",
-        "working": "1. The vertices B, C, and E are pairwise adjacent. They can be colored in 4×3×2=24 ways.\n2. Let F denote the fourth color, unused on B, C, and E. Since A is adjacent to B, A can use C’s color, E’s color, or F.\n3. If A uses C’s color, D only needs to differ from that color, giving 3 choices. If A uses E’s color or F, D must differ from two distinct colors, giving 2 choices in each case. Thus there are 3+2+2=7 ways to color A and D.\n4. By the multiplication principle, the total number of colorings is 24×7=168.\n5. Independent check: First color the cycle A-B-C-D. If A=C, there are 4×3×3=36 colorings; if A≠C, there are 4×3×2×2=48. That gives 84 cycle colorings. Since B≠C, E then has 2 choices, for 84×2=168 colorings."
+        "working": "1. The vertices B, C, and E are pairwise adjacent. They can be colored in 4×3×2=24 ways.\n2. Let F denote the fourth color, unused on B, C, and E. Since A is adjacent to B, A can use C’s color, E’s color, or F.\n3. If A uses C’s color, D only needs to differ from that color, giving 3 choices. If A uses E’s color or F, D must differ from two distinct colors, giving 2 choices in each case. Thus there are 3+2+2=7 ways to color A and D.\n4. By the multiplication principle, the total number of colorings is 24×7=168.\n5. Independent check: First color the cycle A-B-C-D. If A and C use the same color, there are 4×3×3=36 colorings; if they use different colors, there are 4×3×2×2=48. That gives 84 cycle colorings. Because B and C are adjacent, their colors differ, so E has 2 available colors; the total is 84×2=168."
       },
       "zh-Hans": {
         "prompt": "一个图有五个带标签的顶点 A、B、C、D、E，边为 AB、BC、CD、DA、BE 和 CE。每个顶点都涂一种颜色，共有四种颜色可选，并且每条边的两个端点必须颜色不同。有多少种合法的涂色方法？",
         "hint": "先给三角形 B-C-E 涂色，再分类统计顶点 A 和 D 的涂色方法。",
-        "working": "1. 顶点 B、C、E 两两相邻，因此给它们涂色有 4×3×2=24 种方法。\n2. 将未用于 B、C、E 的第四种颜色记为 F。由于 A 与 B 相邻，A 可以使用 C 的颜色、E 的颜色或 F。\n3. 若 A=C，则 D 只需与 C 不同，有 3 种选择。若 A=E 或 A=F，则 D 必须同时不同于 C 和 A，每种情况都有 2 种选择。因此给 A、D 涂色共有 3+2+2=7 种方法。\n4. 根据乘法原理，合法涂色总数为 24×7=168。\n5. 独立检验：先给环 A-B-C-D 涂色。若 A=C，有 4×3×3=36 种；若 A≠C，有 4×3×2×2=48 种，共 84 种。由于 B≠C，E 有 2 种颜色可选，所以总数为 84×2=168。"
+        "working": "1. 顶点 B、C、E 两两相邻，因此给它们涂色有 4×3×2=24 种方法。\n2. 将未用于 B、C、E 的第四种颜色记为 F。由于 A 与 B 相邻，A 可以使用 C 的颜色、E 的颜色或 F。\n3. 若 A 与 C 使用同一种颜色，则 D 只需避开该颜色，有 3 种选择。若 A 使用 E 的颜色或 F，则 D 必须避开两个不同的颜色，各有 2 种选择。因此给 A、D 涂色共有 3+2+2=7 种方法。\n4. 根据乘法原理，合法涂色总数为 24×7=168。\n5. 独立检验：先给环 A-B-C-D 涂色。若 A、C 使用同一种颜色，有 4×3×3=36 种；若二者颜色不同，有 4×3×2×2=48 种，共 84 种。因为 B、C 相邻，所以它们颜色不同，E 可从其余两种颜色中选择，因此总数为 84×2=168。"
       }
     }
   },

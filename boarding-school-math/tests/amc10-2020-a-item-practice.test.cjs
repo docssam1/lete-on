@@ -21,7 +21,12 @@ test('2020 AMC 10A has 25 original, complete Korean English Singapore Chinese pr
     const item = bank[n];
     assert.equal(item.number, n);
     assert.equal(item.answer, answers[n - 1]);
-    if (n === 19) assert.match(item.version.en.working, /unused on B, C, and E/);
+    if (n === 19) {
+      assert.match(item.version.en.working, /unused on B, C, and E/);
+      assert.doesNotMatch(item.version.en.working, /A=C|A≠C|B≠C/);
+      assert.doesNotMatch(item.version.ko.working, /A=C|A≠C|B≠C/);
+      assert.doesNotMatch(item.version['zh-Hans'].working, /A=C|A≠C|B≠C/);
+    }
     const source = rows.find(r => r[0] === 'amc10' && r[1] === '2020' && r[2] === 'A' && Number(r[3]) === n);
     assert.ok(source, `inventory row Q${n}`);
     assert.deepEqual(item.tags, source[4].split(';'));
