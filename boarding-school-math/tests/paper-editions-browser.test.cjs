@@ -675,6 +675,27 @@ test('2020 AIME II shares all fifteen localized diagram sequences across both re
  await checkAimeBoards(2020,'II',cases);
 });
 
+test('2020 AIME I shares all fifteen localized diagram sequences across both reviews',async()=>{
+ const cases=[
+  [1,["angle-chain-first-isosceles","angle-chain-angles-at-d","angle-chain-equal-final-base-angles","angle-chain-triangle-sum"],/547/,["找出底角与外角","Trace the base and exterior angles","이등변삼각형의 밑각과 외각"]],
+  [2,["log-progression-change-bases","log-progression-middle-term-squared","log-progression-discard-zero","log-progression-check-ratio"],/17/,["把对数统一为以 2 为底","Express all logs in base two","로그의 밑을 2로 통일"]],
+  [3,["two-bases-align-place-values","two-bases-leading-digit-minimum","two-bases-test-second-digit","two-bases-decimal-verification"],/621/,["比较两种进制的位值","Compare place values in both bases","두 진법의 각 자릿값 비교"]],
+  [4,["suffix-divisors-factor-out-prefix","suffix-divisors-list-digit-sums","suffix-divisors-add-twelve-suffixes"],/93/,["分开末四位与前面的数字","Separate the four-digit suffix","끝 네 자리와 앞부분 분리"]],
+  [5,["card-rows-insert-chosen-card","card-rows-two-deletions-one-inversion","card-rows-remove-duplicate-constructions","card-rows-double-by-reversal"],/52/,["选择一张牌和一个插入位置","Choose a card and an insertion point","카드 하나를 골라 돌아갈 자리 정하기"]],
+  [6,["sphere-hole-section-height","sphere-centers-pythagorean-distance","sphere-eliminate-radical","sphere-verify-positive-root"],/173/,["在截面中标出圆孔半径","Show the hole radii in cross-section","단면에서 구멍의 반지름 표시"]],
+  [7,["committee-fix-two-group-sizes","committee-choose-unselected-complement","committee-factor-binomial"],/81/,["确定两组入选人数","Pair the two member counts","위원회에서 두 인원수 맞추기"]],
+  [8,["bug-turn-and-halve","bug-geometric-displacements","bug-modulus-squared"],/103/,["每一步逆时针旋转 60°","Rotate each step 60° counterclockwise","한 걸음마다 반시계 방향으로 60°"]],
+  [9,["divisor-chain-factor-sample-space","divisor-chain-monotone-exponents","divisor-chain-combine-independent-probabilities"],/77/,["用两个质因数的指数表示因数","Represent each divisor by two exponents","약수를 두 소인수의 지수로 표현"]],
+  [10,["power-divisibility-prime-at-least-eleven","power-divisibility-compare-valuation-products","power-divisibility-bound-n","power-divisibility-test-candidates"],/407/,["限制两数共有的质因数","Bound every common prime factor","두 수를 나누는 소인수의 범위"]],
+  [11,["composition-write-inner-values","composition-count-one-root","composition-use-two-roots","composition-add-two-cases"],/510/,["找出两个内层函数值相同的条件","Find when the inner values agree","두 함수값이 같은 조건"]],
+  [12,["valuation-difference-factor-147","valuation-order-four-mod-five","valuation-lift-after-fourth-power","valuation-count-divisors"],/270/,["求 3 和 7 的指数","Find the exponents at 3 and 7","3과 7의 거듭제곱 지수"]],
+  [13,["angle-bisectors-split-opposite-side","angle-bisectors-construct-e","angle-bisectors-add-f","angle-bisectors-use-half-angle-tangents","angle-bisectors-compute-area"],/36/,["用角平分线分出 BC 两段","Split BC by the angle bisector","각의 이등분선으로 BC 나누기"]],
+  [14,["quadratic-pairs-fixed-root-sum","quadratic-pairs-three-four-together","quadratic-pairs-three-four-separate","quadratic-pairs-use-root-product","quadratic-pairs-add-possible-squares"],/85/,["把四个根分成两对","Group the four roots into pairs","합이 같은 두 근의 쌍"]],
+  [15,["orthocenter-chord-direction","orthocenter-chord-midpoint","orthocenter-circumradius-from-chord","orthocenter-base-and-altitude","orthocenter-finish-area"],/58/,["确定切线的方向","Find the tangent direction","접선은 반지름에 수직"]]
+ ];
+ await checkAimeBoards(2020,'I',cases);
+});
+
 test('all AIME solution titles, concepts and steps use their selected script',()=>{
  require('../competition/aime-chinese-solutions.js');
  const catalog=globalThis.GFIELDAIMEChineseSolutions;
