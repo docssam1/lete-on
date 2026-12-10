@@ -172,6 +172,41 @@ test('a numbered direct link opens a selected real paper; dismissing a pasted li
   await assertURL(page,{program:'aime',year:'2024',form:'II',locale:'en',number:null,board:null});
 });
 
+test('standalone AIME handwriting follows localized working and stays with the question through practice',async t=>{
+  const query={program:'aime',year:'2026',form:'II',number:'4',locale:'en',board:'review',explain:'1'};
+  const page=await pageFor(t,query,{width:844,height:390}),dlg=board(page);
+  const figure=dlg.locator('[data-board-kind=authored-equations]');
+  const ink=figure.locator('[data-authored-step]');
+  const selected=dlg.locator('.sb-diagram-steps [aria-current=step]');
+  const expected=locale=>page.evaluate(({query,locale})=>window.GFIELDStudyPaperIndex.item(query,Number(query.number),locale),{query,locale});
+  async function sameStep(locale,step){
+    const actual=await expected(locale);
+    await figure.locator('[data-ink-step="'+step+'"]').waitFor({state:'attached'});
+    assert.equal(await ink.textContent(),actual.steps[step-1]);
+    assert.equal(await selected.evaluate(el=>Array.from(el.parentElement.children).indexOf(el)+1),step);
+  }
+  await sameStep('en',1);
+  await action(figure,'boardNext').click();
+  assert.equal(await figure.locator('[data-ink-step="1"]').getAttribute('data-ink-page'),'1');
+  assert.equal(await action(figure,'boardBack').evaluate(el=>el===document.activeElement),true);
+  const original=dlg.locator('.sb-original-fold');
+  await original.locator('summary').click();
+  await original.locator('.sb-original-link').waitFor();
+  assert.match(await original.locator('.sb-original-link').getAttribute('href'),/aime.*2026II/);
+  await original.locator('summary').click();
+  await action(dlg,'workedNext').click();
+  await sameStep('en',2);
+  assert.equal(await figure.locator('[data-ink-step="2"]').getAttribute('data-ink-page'),'0');
+  await languageButton(dlg,'ko').click();
+  await sameStep('ko',2);
+  await figure.locator('[data-sb=twin]').click();
+  await dlg.locator('.sb-twin-prompt').waitFor();
+  await languageButton(dlg,'zh-Hans').click();
+  await action(dlg,'original').click();
+  await sameStep('zh-Hans',2);
+  assert.equal(await dlg.evaluate(el=>el.scrollWidth<=el.clientWidth),true);
+});
+
 test('a 390px diagram updates with the student’s steps and language without horizontal overflow',async t=>{
   const page=await pageFor(t,{program:'amc8',year:'2026',locale:'ko'},{width:390,height:844});
   const dlg=board(page);

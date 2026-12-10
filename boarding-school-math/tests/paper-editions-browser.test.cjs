@@ -318,6 +318,34 @@ test('AMC 10 and AMC 12 keep the source link and matched similar problem when a 
   }finally{await page.close();}
  }
 });
+test('2026 AIME II question 2 shows the three routes before the count in both review screens',async()=>{
+ const page=await open('&locale=en&form=II#aime-2026II-q2',15,'aime',true,2026);
+ try{
+  const modal=page.locator('#paper-tutor'),stage=modal.locator('.tutor-motion svg');
+  await modal.locator('[data-action="next"]').click();
+  await stage.locator('[data-mark="three-routes"]').waitFor();
+  assert.match(await stage.textContent(),/Bottom edge.*Top edge.*Diagonal/s);
+  assert.equal(await stage.locator('[data-mark="grid-count"]').count(),0);
+  await modal.locator('[data-action="next"]').click();
+  await stage.locator('[data-mark="square-root"]').waitFor();
+  assert.match(await modal.locator('.tutor-current-text').textContent(),/243/);
+  for(const [lang,word] of [['ko','대각선'],['zh-Hans','对角线']]){
+   await modal.locator('[data-tutor-lang="'+lang+'"]').click();
+   assert.equal(await stage.locator('[data-mark="square-root"]').count(),1);
+   assert.match(await stage.textContent(),new RegExp(word));
+  }
+  const url=new URL('/prototypes/study-desk.html',base);
+  url.search=new URLSearchParams({program:'aime',year:'2026',form:'II',number:'2',locale:'zh-Hans',board:'review',explain:'1'});
+  await page.goto(url.href);
+  const study=page.locator('#study-board-window');
+  await study.locator('[data-mark="three-routes"]').waitFor();
+  assert.equal(await study.locator('[data-mark="grid-count"]').count(),0);
+  await study.locator('[data-sb="workedNext"]').click();
+  await study.locator('[data-mark="square-root"]').waitFor();
+  assert.equal(await study.locator('[data-sb="twin"]').count(),1);
+ }finally{await page.close();}
+});
+
 test('AIME II opens the original tri-lingual worked steps and matched practice in its own paper',async()=>{
  const page=await open('&locale=en&form=II#aime-2026II-q1',15,'aime',true,2026);
  try{

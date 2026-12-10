@@ -140,6 +140,10 @@ html.sb-open { overflow:hidden; }
 .sb-note-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
 .gf-study-board .sb-note-help {margin:10px 0 20px;}
 .sb-flags [data-saved=true] {color:#1d5d46;border-color:#bdd3c8;background:#f1f7f4;}
+.sb-original-fold {margin:12px 0;color:var(--soft);}
+.sb-original-fold summary {min-height:44px;padding-block:10px;cursor:pointer;font-weight:600;}
+.sb-board-pages {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-block:4px 10px;}
+.sb-board-pages button {display:inline-flex;align-items:center;gap:4px;}
 .sb-original-host {margin-block:18px;min-width:0;}
 .sb-original-host :is(img,canvas) {max-width:100%;height:auto;display:block;}
 .sb-original-host a,.sb-original-source {display:inline-flex;align-items:center;min-height:44px;color:var(--blue);text-decoration:underline;text-underline-offset:3px;}

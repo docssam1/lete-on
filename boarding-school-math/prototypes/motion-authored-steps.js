@@ -68,5 +68,31 @@
     render.stepCount = steps.length;
     return {render, kind:'authored-equations', labels, pages: Math.max(1, pages), page};
   }
-  window.GFIELDAuthoredStepBoard = Object.freeze({create, pagesFor, ROWS_PER_PAGE});
+  function registries(p){
+    if(p.program==='amc8'&&!p.form)return [window['GFIELDProcess'+p.year],window['GFIELDProcessCues'+p.year]];
+    const s=p.program.toUpperCase()+p.form+p.year;return [window['GFIELDProcess'+s],window['GFIELDProcessCues'+s]];
+  }
+  // Match the drawing and its cues to the same authored stages before showing them together.
+  function specificFor(paper, no, stepCount, locale){
+    const none={scene:null,registered:false};
+    const [reg,cues]=registries(paper),render=reg?.[no];
+    if(typeof render!=='function')return none;
+    const cue=typeof cues?.[no]==='function'?cues[no]:null;
+    const miss={scene:null,registered:true};
+    if(!(stepCount>0))return miss;
+    // Renderers that declare stepCount (ink boards) are validated against the authored steps even without cues.
+    if(render.stepCount!==undefined&&render.stepCount!==stepCount)return miss;
+    if(cue){
+      let count=0;for(let k=1;k<=8;k++){try{if(!cue(k,0,0))break;count=k;}catch{break;}}
+      if(count!==stepCount)return miss;
+    }
+    for(let k=1;k<=stepCount;k++){
+      try{
+        const out=render(k,1,locale);
+        if(typeof out!=='string'||!/<(?:g|path|line|rect|circle|polygon|polyline|text)\b/.test(out)||/\b(?:NaN|undefined)\b/.test(out))return miss;
+      }catch{return miss;}
+    }
+    return {scene:{render,cue},registered:true};
+  }
+  window.GFIELDAuthoredStepBoard = Object.freeze({create, pagesFor, specificFor, ROWS_PER_PAGE});
 })();

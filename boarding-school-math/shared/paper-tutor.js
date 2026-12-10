@@ -169,7 +169,7 @@
     else e.textContent='오답·미응답의 '+({direct:'유사문제',concept:'개념 연습',mixed:'연습'})[kind]+' '+size+'개 중 '+count+'개 정답'+scope;
   }
   // Verified scene registries are loaded per paper, on demand, from the same origin.
-  const motionBase=['motion-ink.js','motion-handwriting.js?v=20261204-28','study-process-player.js?v=20261204-2','ink-2023-core.js?v=20261204-1','motion-authored-steps.js?v=20261205-3'];
+  const motionBase=['motion-ink.js','motion-handwriting.js?v=20261204-28','study-process-player.js?v=20261204-2','ink-2023-core.js?v=20261204-1','motion-authored-steps.js?v=20261211-1'];
   const amc8Files={2018:['motion-2018.js'],2019:['motion-2019.js?v=20261204-4'],2020:['motion-2020.js?v=20261204-3'],2022:['motion-2022.js'],2023:['motion-2023-first.js','motion-2023-geometry.js?v=20261204-34','motion-2023-middle.js?v=20261204-33','motion-2023-last.js?v=20261204-35','ink-2023-core.js?v=20261204-1',...[1,2,3,4,5,6,7,8].map(i=>'ink-2023-set'+i+'.js?v=20261204-1')]};
   // ANNUAL_INK_YEARS: the assembler appends each newly activated year to this single list.
   const annualInkYears=[2024,2025,2026,2022,2020,2019,2018];
@@ -189,8 +189,7 @@
   const loadAll=async files=>{for(const f of files)await loadScript(f);};
   const paperKey=p=>[p.program,p.year,p.form].join(':');
   function motionFiles(p){
-    // AIME has authored I/II solution packs but no item-specific motion scripts.
-    if(p.program==='aime')return [];
+    if(p.program==='aime')return p.year===2026&&p.form==='II'?['motion-aime-2026-ii.js?v=20261211-1']:[];
     if(p.program==='amc8'&&!p.form)return amc8Files[p.year];
     const form=String(p.form||'').toLowerCase();
     const suffix=p.year+'-'+form;
@@ -211,35 +210,12 @@
     baseLoad=baseLoad||loadAll(sharedFiles);
     paperLoads.set(key,baseLoad.then(()=>loadAll(files)).then(()=>{paperLoads.set(key,true);if(dlg.open&&pack&&paperKey(pack.paper)===key)render();}));
   }
-  function registries(p){
-    if(p.program==='amc8'&&!p.form)return [window['GFIELDProcess'+p.year],window['GFIELDProcessCues'+p.year]];
-    const s=p.program.toUpperCase()+p.form+p.year;return [window['GFIELDProcess'+s],window['GFIELDProcessCues'+s]];
-  }
-  // Pairing follows the study desk (study-board.js): a registered renderer for the same program/year/form/number is mounted
-  // at the authored text step of that same item (stage k <-> authored step k). Only the 2023 AMC 8 scripts define cues;
-  // when a cue exists its stage count must equal the authored step count. Otherwise each authored step must render non-empty markup.
-  // Returns {scene, registered}; registered without scene means the pairing could not be verified.
   function specificSceneFor(no,stepCount){
-    const none={scene:null,registered:false};
-    if(!pack||paperLoads.get(paperKey(pack.paper))!==true||!window.GFIELDProcessPlayer||!window.GFIELDHandwriting)return none;
-    const [reg,cues]=registries(pack.paper),render=reg?.[no];
-    if(typeof render!=='function')return none;
-    const cue=typeof cues?.[no]==='function'?cues[no]:null,li=Math.max(0,['ko','en','zh-Hans'].indexOf(lang));
-    const miss={scene:null,registered:true};
-    if(!(stepCount>0))return miss;
-    // Renderers that declare stepCount (ink boards) are validated against the authored steps even without cues.
-    if(render.stepCount!==undefined&&render.stepCount!==stepCount)return miss;
-    if(cue){
-      let count=0;for(let k=1;k<=8;k++){try{if(!cue(k,0,0))break;count=k;}catch{break;}}
-      if(count!==stepCount)return miss;
+    if(pack&&paperLoads.get(paperKey(pack.paper))===true&&window.GFIELDProcessPlayer&&window.GFIELDHandwriting){
+      const locale=['ko','en','zh-Hans'].indexOf(lang);
+      return window.GFIELDAuthoredStepBoard?.specificFor(pack.paper,no,stepCount,locale)||{scene:null,registered:false};
     }
-    for(let k=1;k<=stepCount;k++){
-      try{
-        const out=render(k,1,li);
-        if(typeof out!=='string'||!/<(?:g|path|line|rect|circle|polygon|polyline|text)\b/.test(out)||/\b(?:NaN|undefined)\b/.test(out))return miss;
-      }catch{return miss;}
-    }
-    return {scene:{render,cue},registered:true};
+    return {scene:null,registered:false};
   }
   function sceneFor(no,version,stage,page=0){
     const found=specificSceneFor(no,version.steps.length);
