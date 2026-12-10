@@ -218,7 +218,7 @@
         "ko": {
           "title": "로그를 한 문자로 놓고 분수식의 부호 조사하기",
           "steps": [
-            "로그의 진수 조건에 따라 n은 양의 정수야. t = log n이라 두면 t ≥ 0이고, 제곱근 안의 식은 t(2 − t) ÷ (t − 3)이야.",
+            "n은 정수이고, 로그의 진수 조건은 n > 0이야. t = log n이라 두면 t ≥ 0이고, 제곱근 안의 식은 t(2 − t) ÷ (t − 3)이야.",
             "t = 3에서는 분모가 0이야. 나머지에서 분자와 분모의 부호를 비교하면 식이 0 이상인 곳은 t = 0 또는 2 ≤ t < 3이야.",
             "밑이 10인 로그는 증가하므로 n = 1 또는 100 ≤ n < 1000이야. 따라서 정수 n은 1 + 900 = 901개야."
           ],
@@ -227,7 +227,7 @@
         "en": {
           "title": "Substitute for the logarithm and check where the radicand is nonnegative",
           "steps": [
-            "The logarithm requires n to be a positive integer. Set t = log n, so t ≥ 0. The radicand becomes t(2 − t) ÷ (t − 3).",
+            "The problem gives integer n, and the logarithm requires n > 0. Set t = log n, so t ≥ 0. The radicand becomes t(2 − t) ÷ (t − 3).",
             "At t = 3 the denominator is zero. Elsewhere, compare the signs of the numerator and denominator. The quotient is nonnegative when t = 0 or 2 ≤ t < 3.",
             "The base-ten logarithm is increasing, so n = 1 or 100 ≤ n < 1000. This gives 1 + 900 = 901 integers."
           ],
@@ -236,7 +236,7 @@
         "zh-Hans": {
           "title": "换元后判断被开方的分式在哪些区间非负",
           "steps": [
-            "对数要求 n 为正整数。令 t = log n，则 t ≥ 0，被开方的式子成为 t(2 − t) ÷ (t − 3)。",
+            "题设中 n 是整数，对数要求 n > 0。令 t = log n，则 t ≥ 0，被开方的式子成为 t(2 − t) ÷ (t − 3)。",
             "t = 3 时分母为0。比较其余各段上分子和分母的符号，得到分式在 t = 0 或 2 ≤ t < 3 时非负。",
             "常用对数是增函数，所以 n = 1 或 100 ≤ n < 1000。因此有 1 + 900 = 901 个整数。"
           ],
@@ -614,7 +614,7 @@
           "steps": [
             "젤다의 1학기 평균을 z라 놓으면 젤다의 2학기 평균은 z + 18이고, 욜란다는 각각 z + 3, z + 21이야.",
             "각자가 치른 전체 퀴즈 가운데 2학기의 비율을 욜란다는 u, 젤다는 v라 두면 연간 평균은 각각 z + 3 + 18u, z + 18v야.",
-            "욜란다에서 젤다를 뺀 연간 차이는 3 + 18(u − v)야. 두 비율이 모두 0과 1 사이이므로 차이는 −15보다 크고 21보다 작아. 따라서 22점 차이는 불가능해.",
+            "욜란다에서 젤다를 뺀 연간 차이는 3 + 18(u − v)야. 두 사람 모두 두 학기에 퀴즈를 봤으므로 0 < u, v < 1이야. 차이는 −15와 21 사이에 있어 22점이 될 수 없어.",
             "u = v이면 정확히 3점 차이야. u = 1/3, v = 1/2이면 같은 평균이고, u = 1/4, v = 3/4이면 젤다의 평균이 더 높아."
           ],
           "check": "각자가 1·2학기에 퀴즈를 한 번 이상 봤다는 점이 범위에서 어떻게 드러날까?"
@@ -624,7 +624,7 @@
           "steps": [
             "Let Zelda’s first-semester mean be z. Her second-semester mean is z + 18, and Yolanda’s semester means are z + 3 and z + 21.",
             "Let u and v be the fractions of all quizzes that Yolanda and Zelda respectively took in semester two. Their annual means are z + 3 + 18u and z + 18v.",
-            "The difference is 3 + 18(u − v). Each fraction is strictly between 0 and 1, so the difference is strictly between −15 and 21. A 22-point difference is impossible.",
+            "The difference is 3 + 18(u − v). Both took quizzes in both semesters, so 0 < u, v < 1. The gap is between −15 and 21, ruling out 22.",
             "Equal fractions give a 3-point difference. For u = 1/3 and v = 1/2 the means are equal. For u = 1/4 and v = 3/4 Zelda’s mean is higher."
           ],
           "check": "How does taking at least one quiz in each semester affect the endpoints of the range?"
@@ -634,7 +634,7 @@
           "steps": [
             "设 Zelda 第一学期的平均分为 z，则她第二学期的平均分为 z + 18。Yolanda 两学期的平均分分别为 z + 3 和 z + 21。",
             "设第二学期的测验次数占各自全年次数的比例，Yolanda 为 u，Zelda 为 v。她们的全年平均分分别为 z + 3 + 18u 和 z + 18v。",
-            "Yolanda 减去 Zelda 的全年平均分为 3 + 18(u − v)。两比例都在0与1之间，所以这个差严格介于 −15 与21之间，22分的差不可能出现。",
+            "Yolanda 减去 Zelda 的全年平均分为 3 + 18(u − v)。两人两个学期都参加了测验，所以 0 < u, v < 1。这个差严格介于 −15 与21之间，不可能是22分。",
             "u = v 时恰好相差3分。u = 1/3、v = 1/2 时两人分数相同。u = 1/4、v = 3/4 时 Zelda 的全年平均分较高。"
           ],
           "check": "每人每学期都至少参加一次测验，在这个范围的端点上有什么影响？"
@@ -661,7 +661,7 @@
           "title": "Add two balls at a time and track the parity states",
           "steps": [
             "After an odd number n of balls, either one bin or three bins have odd counts. Let pₙ be the probability that all three are odd.",
-            "From three odd bins, the next two balls must enter the same bin to preserve all three odd counts, with probability 1/3. From one odd bin, the two even bins must receive one each, with probability 2/9.",
+            "From three odd bins, both balls go into the same bin, with probability 1/3. From one odd bin, each even bin gets one ball. The two orders give probability 2/9.",
             "Thus pₙ₊₂ = (1/3)pₙ + (2/9)(1 − pₙ) = 2/9 + pₙ ÷ 9. Equivalently, 1/4 − pₙ₊₂ = (1/4 − pₙ) ÷ 9.",
             "Since p₁ = 0, p₂₀₂₃ is just below 1/4. All the other options are above 1/4, so 1/4 is closest."
           ],
@@ -737,7 +737,7 @@
             "The rim radii are 3 and 6 and the vertical height is 3√3, so the wall has slant length √(3² + (3√3)²) = 6. Similarity in the extended cone gives inner and outer radii 6 and 12 in the net.",
             "The outer arc has length 12π, so the sector angle is π. The bug and honey are opposite around the lampshade, which puts them π/2 apart in the unfolded angle coordinate.",
             "The tangent from the bug to the inner circle has length √(12² − 6²) = 6√3. Its contact radius makes angle arccos(6/12) = π/3 with the bug’s radius, leaving angle π/6 to the honey.",
-            "Any path towards the honey must cross the ray through that contact point, taking the symmetric ray if it winds the other way. The tangent has the shortest length to that ray. Beyond it, at least π/6 of angular travel at radius at least 6 costs at least 6 × π/6.",
+            "The path must cross the contact ray, or its reflection for the other direction. The tangent is perpendicular to that ray and is shortest to it. The remaining turn is at least π/6 at radius at least 6, costing at least π.",
             "The tangent followed by the inner arc attains both lower bounds. The shortest length is 6√3 + π."
           ],
           "check": "Why does the straight segment to the honey leave the unfolded surface?"
