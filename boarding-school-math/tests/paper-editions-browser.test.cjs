@@ -325,6 +325,10 @@ test('2026 AIME II question 2 shows the three routes before the count in both re
   await modal.locator('[data-action="next"]').click();
   await stage.locator('[data-mark="three-routes"]').waitFor();
   assert.match(await stage.textContent(),/Bottom edge.*Top edge.*Diagonal/s);
+  await stage.locator('[data-mark="endpoint-connectors"] line[x1="460"][y2="34"]').last().waitFor({state:'attached'});
+  const outer=await stage.locator('[data-mark="endpoint-connectors"] line').evaluateAll(lines=>lines.map(line=>
+   ['x1','y1','x2','y2'].map(key=>Number(line.getAttribute(key)))));
+  assert.deepEqual(outer,[[40,76,40,34],[460,76,460,34]]);
   assert.equal(await stage.locator('[data-mark="grid-count"]').count(),0);
   await modal.locator('[data-action="next"]').click();
   await stage.locator('[data-mark="square-root"]').waitFor();

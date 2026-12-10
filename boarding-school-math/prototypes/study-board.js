@@ -65,6 +65,8 @@
     const exercise=practice();
     if(!exercise||view==='twin'||inNotebook||!fig.querySelector('.sb-visual svg'))return;
     const row=el('div','sb-figure-action');
+    const pager=fig.querySelector('.sb-board-pages');
+    if(pager)row.append(pager);
     row.append(button('twin',t(exercise.direct?'similar':'conceptPractice'),'sb-figure-twin'));
     fig.prepend(row);figureCta=true;
   }
@@ -73,6 +75,7 @@
     if(!!foot.querySelector('[data-sb=twin]')!==!figureCta)drawFoot();
   }
   const player=window.GFIELDProcessPlayer;
+  const compactLandscape=matchMedia('(orientation: landscape) and (min-width: 680px) and (max-height: 500px)');
   const authoredBoard=window.GFIELDAuthoredStepBoard;
   function motion(){
     // The legacy AMC 8 board also uses this registry before its separate explanation pack loads.
@@ -98,7 +101,8 @@
       figure.dataset.boardKind=worked.kind;
       if(pages>1){
         const pager=el('div','sb-board-pages');
-        const previous=button('boardBack',t('prevPart'),'','prev'),next=button('boardNext',t('nextPart'),'','next');
+        const previous=button('boardBack','','','prev'),next=button('boardNext','','','next');
+        previous.setAttribute('aria-label',t('prevPart'));next.setAttribute('aria-label',t('nextPart'));
         previous.disabled=page===0;next.disabled=page===pages-1;
         const count=el('span','',t('part')+' '+(page+1)+' / '+pages);
         count.setAttribute('role','status');pager.append(previous,count,next);
@@ -117,7 +121,7 @@
     syncFoot();
   }
   function keepStepInView(){
-    if(!hasMotion())return;
+    if(!hasMotion()||compactLandscape.matches)return;
     const currentStep=screen.querySelector('.sb-diagram-steps [aria-current=step]');
     const diagram=screen.querySelector('.sb-motion .sb-visual');
     if(!currentStep||!diagram)return;
@@ -145,7 +149,7 @@
       if(area){
         fillInfo(area);
         if(current.program!=='amc8'&&canDraw())updateProblem();
-        const svg=screen.querySelector('.sb-motion svg');
+        const svg=screen.querySelector('.sb-motion .sb-visual svg');
         if(svg&&info?.steps?.[workedStep-1])svg.setAttribute('aria-label',info.steps[workedStep-1]);
       }
       syncFoot();});
@@ -243,7 +247,7 @@
         pane.append(statement);
       }
       const fig=motionFigure(workedStep,info?.steps?.[workedStep-1]||qno(no));addFigureTwin(fig);
-      if(current.program==='aime'||fig.dataset.boardKind)pane.append(originalFold(),fig);
+      if(current.program==='aime'||fig.dataset.boardKind)pane.append(fig,originalFold());
       else pane.append(fig,button('animationOriginal',t('show'),'sb-original-source'));
       return pane;
     }
@@ -270,8 +274,8 @@
     for(const k of ['hint','idea','walk']){const b=button(k,t(k),'sb-mode',k);b.setAttribute('aria-pressed',String(view===k));group.append(b);}parent.append(group);}
   function shownSteps(lines,current){
     const list=el('ol','sb-diagram-steps');
-    for(const line of lines.slice(0,current)){
-      const item=el('li');math(item,line);list.append(item);
+    for(const [i,line] of lines.slice(0,current).entries()){
+      const item=el('li');item.value=i+1;math(item,line);list.append(item);
     }
     list.lastElementChild.setAttribute('aria-current','step');
     return list;

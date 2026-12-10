@@ -143,7 +143,9 @@ html.sb-open { overflow:hidden; }
 .sb-original-fold {margin:12px 0;color:var(--soft);}
 .sb-original-fold summary {min-height:44px;padding-block:10px;cursor:pointer;font-weight:600;}
 .sb-board-pages {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-block:4px 10px;}
-.sb-board-pages button {display:inline-flex;align-items:center;gap:4px;}
+.sb-board-pages button {display:inline-flex;align-items:center;min-width:44px;padding-inline:8px;}
+.sb-figure-action:has(.sb-board-pages) {justify-content:space-between;align-items:center;gap:6px;}
+.sb-figure-action .sb-board-pages {margin:0;}
 .sb-original-host {margin-block:18px;min-width:0;}
 .sb-original-host :is(img,canvas) {max-width:100%;height:auto;display:block;}
 .sb-original-host a,.sb-original-source {display:inline-flex;align-items:center;min-height:44px;color:var(--blue);text-decoration:underline;text-underline-offset:3px;}
@@ -239,4 +241,31 @@ html.sb-open { overflow:hidden; }
   .gf-study-board .sb-motion-replay {min-width:44px;padding-inline:8px;}
   .sb-motion-replay-icon {font-size:21px;}
   .sb-motion-replay-text {display:none;}
+}
+
+/* A landscape phone keeps the drawing and current reasoning in view together. Longer text scrolls in its own column. */
+@media (orientation:landscape) and (min-width:680px) and (max-height:500px){
+  .gf-study-board[data-motion=true] {grid-template-rows:48px minmax(0,1fr) auto;}
+  .gf-study-board[data-motion=true] .sb-layout {display:grid;grid-template-columns:106px minmax(0,1fr);grid-template-rows:minmax(0,1fr);}
+  .gf-study-board[data-motion=true] .sb-nav {display:block;padding:8px 6px;overscroll-behavior:contain;}
+  .gf-study-board[data-motion=true] .sb-nav-title {font-size:14px;margin:0 0 8px;}
+  .gf-study-board[data-motion=true] .sb-number-grid {grid-template-columns:repeat(2,44px);justify-content:center;gap:5px;}
+  .gf-study-board[data-motion=true] .sb-number {min-height:44px;padding:0;}
+  .gf-study-board[data-motion=true] .sb-sheet {padding:6px 8px;overflow:hidden;scrollbar-gutter:auto;}
+  .gf-study-board[data-motion=true] .sb-mobile-nav {display:none;}
+  .gf-study-board[data-motion=true] .sb-columns {display:grid;height:100%;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);}
+  .gf-study-board[data-motion=true] :is(.sb-problem,.sb-explain) {min-height:0;overflow:auto;overscroll-behavior:contain;padding:7px 10px;}
+  .gf-study-board[data-motion=true] .sb-question-title {display:none;}
+  .gf-study-board[data-motion=true] .sb-figure {padding-top:4px;}
+  .gf-study-board[data-motion=true] .sb-visual>svg {height:auto;max-height:clamp(130px,calc(100dvh - 208px),245px);}
+  .gf-study-board[data-motion=true] .sb-explain {display:flex;flex-direction:column;border-top:0;border-inline-start:1px solid var(--line);}
+  .gf-study-board[data-motion=true] .sb-explain>.sb-answer {display:block;order:1;margin-top:12px;}
+  .gf-study-board[data-motion=true] .sb-work-details[open]>:is(summary,h3) {display:none;}
+  .gf-study-board[data-motion=true] .sb-step-buttons {gap:4px;margin:4px 0 8px;}
+  .gf-study-board[data-motion=true] .sb-step-buttons button {padding-inline:7px;}
+  .gf-study-board[data-motion=true] .sb-step-buttons .sb-play {margin-top:0;}
+  .gf-study-board[data-motion=true] .sb-diagram-steps {margin:4px 0;padding-inline-start:1.5em;font-size:15px;line-height:1.52;}
+  .gf-study-board[data-motion=true] .sb-diagram-steps li {padding:5px 7px;}
+  .gf-study-board[data-motion=true] .sb-diagram-steps li:not([aria-current=step]) {display:none;}
+  .gf-study-board[data-motion=true] .sb-foot {padding-block:4px;}
 }

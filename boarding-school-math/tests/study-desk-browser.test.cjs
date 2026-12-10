@@ -186,6 +186,11 @@ test('standalone AIME handwriting follows localized working and stays with the q
     assert.equal(await selected.evaluate(el=>Array.from(el.parentElement.children).indexOf(el)+1),step);
   }
   await sameStep('en',1);
+  const drawing=await figure.locator('.sb-visual svg').boundingBox();
+  const nextStep=await action(dlg,'workedNext').boundingBox();
+  const footer=await dlg.locator('.sb-foot').boundingBox();
+  assert.ok(drawing.y+drawing.height<=footer.y,'drawing fits above the footer');
+  assert.ok(nextStep.y+nextStep.height<=footer.y,'next step fits above the footer');
   await action(figure,'boardNext').click();
   assert.equal(await figure.locator('[data-ink-step="1"]').getAttribute('data-ink-page'),'1');
   assert.equal(await action(figure,'boardBack').evaluate(el=>el===document.activeElement),true);

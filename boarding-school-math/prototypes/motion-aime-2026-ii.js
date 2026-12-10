@@ -1,11 +1,11 @@
 (() => {
   'use strict';
   const {C,text,line,rect,dot,mix,part,group}=window.GFIELDProcessInk;
-  const {write}=window.GFIELDHandwriting;
+  const {write}=window.GFIELDInk2023;
   const labels=[
     ['아래쪽 변','위쪽 변','대각선','세로 변을 따라 이어요'],
     ['Bottom edge','Top edge','Diagonal','Join along a vertical edge'],
-    ['下边','上边','对角线','沿竖边连接']
+    ['底边','顶边','对角线','沿竖边连接']
   ];
   const segment=(from,to,color=C.line,width=1.5)=>line(...from,...to,{color,width});
   const stroke=(from,to,color,t)=>segment(from,[mix(from[0],to[0],t),mix(from[1],to[1],t)],color,3.2);
@@ -28,12 +28,19 @@
   function paths(step,t,locale){
     const [bottom,top,diagonal,join]=labels[locale];
     const phase=step===1?t:1;
+    // One complete GFIELD example: top, bottom, diagonal, then seven bottom edges.
+    // Its first and last choices both need the outer vertical sides.
     const sample=[
-      [[40,76],[82,76]],[[82,76],[82,34]],[[82,34],[124,34]],[[124,34],[124,76]],[[124,76],[166,34]]
+      [[40,76],[40,34]],[[40,34],[82,34]],[[82,34],[82,76]],[[82,76],[124,76]],
+      [[124,76],[166,34]],[[166,34],[166,76]],
+      ...Array.from({length:7},(_,i)=>[[166+42*i,76],[208+42*i,76]]),
+      [[460,76],[460,34]]
     ];
     let art=grid();
-    // This GFIELD example makes three different choices across consecutive squares.
-    art+=mark('rightward-choices',sample.map(([a,b],i)=>stroke(a,b,a[0]===b[0]?C.gold:C.teal,part(phase,i*.09,(i+2)*.09))).join(''));
+    const examples=sample.map(([a,b],i)=>stroke(a,b,a[0]===b[0]?C.gold:C.teal,
+      part(phase,.48*i/sample.length,.48*(i+1)/sample.length)));
+    art+=mark('rightward-choices',examples.slice(1,-1).join(''));
+    art+=mark('endpoint-connectors',examples[0]+examples.at(-1));
     art+=mark('vertical-connector',segment([83,111],[124,111],C.gold)+text(134,117,join,{anchor:'start',size:16,color:C.gold}));
     art+=mark('three-routes',tile(100,bottom,[0,1],part(phase,.42,.64))+
       tile(225,top,[2,3],part(phase,.53,.78))+tile(350,diagonal,[0,3],part(phase,.64,.91)));
