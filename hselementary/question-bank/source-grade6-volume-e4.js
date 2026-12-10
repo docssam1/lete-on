@@ -174,7 +174,9 @@
       segment(m.backTopLeft, m.backTopRight, "source61-volume-e4-edge", "back-top-edge"),
       segment(m.backTopRight, m.backBottomRight, "source61-volume-e4-edge", "back-right-edge"),
       segment(m.backTopRight, m.frontTopRight, "source61-volume-e4-edge", "top-depth-edge"),
-      segment(m.backBottomRight, m.frontBottomRight, "source61-volume-e4-hidden-edge", "bottom-depth-edge")
+      segment(m.backBottomRight, m.frontBottomRight, "source61-volume-e4-hidden-edge", "bottom-depth-edge"),
+      segment(m.backBottomLeft, m.frontBottomLeft, "source61-volume-e4-hidden-edge", "bottom-left-depth-edge"),
+      segment(m.backBottomLeft, m.backBottomRight, "source61-volume-e4-hidden-edge", "bottom-back-edge")
     ].join("");
     return { model: m, markup: `<g data-visual-element="solid-tank">${faces}${water}${edges}</g>`, water: { frontWaterLeft, frontWaterRight, backWaterLeft, backWaterRight } };
   };
