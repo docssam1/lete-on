@@ -12,7 +12,7 @@ const locales = ['ko', 'en', 'zh-Hans'];
 const expectedTags = new Map(
   read('competition/amc-item-concept-source-inventory.csv').split(/\r?\n/)
     .map(line => line.split(',', 5))
-    .filter(([program, year, form]) => program === 'amc12' && ['2020', '2021'].includes(year) && ['A', 'B'].includes(form))
+    .filter(([program, year, form]) => program === 'amc12' && ['2019', '2020', '2021'].includes(year) && ['A', 'B'].includes(form))
     .map(([, year, form, number, tags]) => [year + form + number, tags.split(';')])
 );
 const baseScripts = [
@@ -28,7 +28,7 @@ function registeredPracticeScripts(html) {
     .map(match => match[1]);
 }
 
-test('2020–2021 AMC 12 practice is complete, localized, and identical on both study screens', () => {
+test('2019–2021 AMC 12 practice is complete, localized, and identical on both study screens', () => {
   const reader = registeredPracticeScripts(read('competition-paper-review.html'));
   const desk = registeredPracticeScripts(read('prototypes/study-desk.html'));
   assert.deepEqual(desk, reader);
@@ -41,7 +41,7 @@ test('2020–2021 AMC 12 practice is complete, localized, and identical on both 
   const studyIndex = 'prototypes/study-paper-index.js';
   vm.runInContext(read(studyIndex), context, {filename: studyIndex});
 
-  for (const year of [2020, 2021]) {
+  for (const year of [2019, 2020, 2021]) {
     for (const form of ['A', 'B']) {
       const paper = { program: 'amc12', year, form };
       const bank = context.GFIELDPaperReviewStudy.paperFor(paper).itemSpecific;
