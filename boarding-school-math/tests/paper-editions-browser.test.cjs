@@ -744,7 +744,8 @@ for(const [program,year,form,number,firstMark,lastMark] of [
  ['amc12',2026,'A',7,'conjugate-powers-square-twice','conjugate-powers-sum'],
  ['amc12',2026,'B',5,'chain-logs-expose-common-bases','chain-logs-ratio-thirty'],
  ['amc10',2025,'A',1,'cyclists-distance-lines','cyclists-equal-after-two-hours'],
- ['amc10',2025,'B',1,'coffee-mug-twenty-gram-portions','coffee-mug-largest-count']
+ ['amc10',2025,'B',1,'coffee-mug-twenty-gram-portions','coffee-mug-largest-count'],
+ ['amc12',2025,'A',7,'log-model-expand-one-product','log-model-constant-and-sum']
 ]){
 test(year+' AMC '+program.slice(3)+' '+form+' has a checked diagram for every worked step and shares it across both reviews',async()=>{
  const paper={program,year,form};

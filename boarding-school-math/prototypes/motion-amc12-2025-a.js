@@ -187,10 +187,69 @@
     if(step===6)art+=mark('domain-eight-functions',write(253,279,['5 + 3 = 8'],t,{size:23}));
     return art;
   }
-  rationalDomains.prompt=['구간 끝점이 포함되는지를 확인한 뒤, 약분해도 정의역에서 빠지는 점을 표시해 보자.','Mark which endpoints are included, then track the holes that remain after cancellation.','先标出包含的端点，再追踪约分后定义域中仍缺失的点。'];
+  const writeMath=(x,y,value,t,size=22)=>window.GFIELDInk2023.write(x,y,[value],t,{size});
+
+  function matchLogarithmicCoefficients(step,t){
+    let art=mark('log-model-expand-one-product',label(250,53,'v = k nᵃmᵇ',C.blue,23)+
+      label(250,105,'log v = log k + a log n + b log m',C.ink,19));
+    if(step>=2)art+=mark('log-model-identify-exponents',label(133,163,'n = 5  →  b = 2',C.blue,18)+
+      label(367,163,'m = 25  →  a = 4',C.teal,18));
+    if(step===3)art+=mark('log-model-constant-and-sum',label(136,220,'k × 25² = 10⁴',C.blue,20)+
+      label(136,248,'k = 16',C.teal,19)+writeMath(371,243,'16 + 4 + 2 = 22',t,20));
+    return art;
+  }
+  matchLogarithmicCoefficients.stepCount=3;
+
+  const countHeadings=[['가능한 (b, c) 개수','순서대로 고른 경우'],['Valid (b, c) pairs','Orders per selection'],['符合条件的 (b, c) 数对数','每组的排列数']];
+  function countOrderedProductTriples(step,t,locale){
+    let art=mark('products-sort-three-positive-values',label(250,51,'1 ≤ a < b < c ≤ 8',C.blue,22)+
+      label(250,91,'ab > c',C.teal,20));
+    if(step===2)art+=mark('products-two-automatic-inequalities',label(138,184,'ac ≥ c > b',C.blue,20)+
+      label(362,184,'bc ≥ c > a',C.teal,20));
+    if(step>=3){
+      const x=i=>181+i*53;
+      art+=mark('products-count-by-smallest-value',label(250,120,'b + 1 ≤ c ≤ min(8, ab − 1)',C.ink,16)+
+        label(100,161,'a',C.muted,15)+label(94,194,countHeadings[locale][0],C.muted,14)+
+        [0,11,10,6,3,1].map((v,i)=>label(x(i),161,String(i+1),C.blue,16)+label(x(i),194,String(v),C.teal,17)).join(''));
+    }
+    if(step===4)art+=mark('products-six-orders-per-selection',label(128,245,countHeadings[locale][1],C.muted,15)+
+      writeMath(347,250,'31 × 6 = 186',t,24));
+    return art;
+  }
+  countOrderedProductTriples.stepCount=4;
+
+  function combineSymmetricCubicTerms(step,t){
+    let art=mark('cubic-pairs-root-coefficients',label(146,45,'a + b + c = 0',C.blue,18)+
+      label(362,45,'ab + bc + ca = k',C.teal,18)+label(250,81,'abc = −1',C.ink,18));
+    if(step>=2)art+=mark('cubic-pairs-factor-a-common-product',label(250,133,'a³b² + a²b³ = a²b²(a + b) = −a²b²c',C.blue,17)+
+      label(250,179,'−abc(ab + bc + ca)',C.teal,22));
+    if(step===3)art+=mark('cubic-pairs-equal-k',label(175,244,'−(−1)k',C.blue,21)+writeMath(323,244,'= k',t,26));
+    return art;
+  }
+  combineSymmetricCubicTerms.stepCount=3;
+
+  function selectPowersOfTwo(step,t){
+    if(step===1)return mark('powers-of-two-exclude-zero-exponents',label(250,92,'964 = 4 × 241',C.blue,25)+
+      label(250,160,'2ᵃ ≠ 964',C.ink,23)+label(250,220,'k, m ≥ 1',C.teal,22));
+    let art=mark('powers-of-two-cancel-geometric-sums',label(97,65,'q = 2ᵏ',C.blue,18)+
+      label(200,69,'2ᵃ ×',C.ink,18)+frac(270,62,'qᵐ⁺¹ + 1','q + 1',{color:C.blue,size:19})+
+      label(354,69,'= 964',C.ink,18)+label(443,69,'a = 2',C.teal,17));
+    if(step>=3)art+=mark('powers-of-two-divisors-of-two-forty',label(250,119,'q | 240',C.teal,18)+
+      [2,4,8,16].map((value,i)=>{
+        const x=107+i*95,works=step===4&&i===3;
+        return rect(x-39,143,78,41,{fill:works?C.light:C.paper,stroke:works?C.teal:C.line,width:1.2})+
+          label(x,170,String(value),works?C.teal:C.blue,18)+(step===4?label(x,209,String(241*(value+1)-1),works?C.teal:C.muted,16):'');
+      }).join(''));
+    if(step===4)art+=mark('powers-of-two-only-sixteen-cubed',label(388,235,'16³',C.teal,17)+
+      writeMath(250,270,'2 + 4 + 2 = 8',t,23));
+    return art;
+  }
+  selectPowersOfTwo.stepCount=4;
 
   window.GFIELDProcessAMC12A2025=Object.freeze({
-    5:common[13],6:common[14],8:inscribedBisector,9:realIntercept,10:arcRadii,11:orthocentre,13:noFive,
-    14:ellipseTouch,17:translatedRoots,20:roofSolid,22:probabilityPyramid,24:ringOfCircles,25:rationalDomains
+    1:common[1],2:common[2],3:common[4],4:common[8],5:common[13],6:common[14],7:matchLogarithmicCoefficients,
+    8:inscribedBisector,9:realIntercept,10:arcRadii,11:orthocentre,12:common[18],13:noFive,14:ellipseTouch,
+    15:common[21],16:common[23],17:translatedRoots,18:countOrderedProductTriples,19:combineSymmetricCubicTerms,
+    20:roofSolid,21:selectPowersOfTwo,22:probabilityPyramid,23:common[24],24:ringOfCircles,25:rationalDomains
   });
 })();
