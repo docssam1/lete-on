@@ -751,7 +751,8 @@ for(const [program,year,form,number,firstMark,lastMark] of [
  ['amc10',2024,'B',1,'line-count-blocks-and-one-person','line-count-add-one-once'],
  ['amc12',2024,'A',1,'paired-cubes-express-four-factors','paired-cubes-cancel-common-cube'],
  ['amc12',2024,'B',8,'log-split-reciprocal','log-join-bases'],
- ['amc10',2023,'A',1,'riders-closing-speed','riders-meeting-point']
+ ['amc10',2023,'A',1,'riders-closing-speed','riders-meeting-point'],
+ ['amc10',2023,'B',1,'juice-divide-four','juice-one-sixth']
 ]){
 test(year+' AMC '+program.slice(3)+' '+form+' has a checked diagram for every worked step and shares it across both reviews',async()=>{
  const paper={program,year,form};
