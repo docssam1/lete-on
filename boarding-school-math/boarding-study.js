@@ -22,7 +22,7 @@
       register({ id: unit[0], kind: "curriculum", grade: Number(entry[0]), title: unit[1], label: "교과 · Grade " + entry[0], description: "개념과 단원 연습", href: "./unit-workbook.html?cluster=" + unit[0] + "&mode=workbook&audience=student&locale=ko&paper=A4" });
     });
   });
-  [["algebra1", "Algebra 1"], ["algebra2", "Algebra 2"], ["geometry", "Geometry"], ["precalculus", "Precalculus"]].forEach(function (course) {
+  [["prealgebra", "Pre-Algebra"], ["algebra1", "Algebra 1"], ["algebra2", "Algebra 2"], ["geometry", "Geometry"], ["precalculus", "Precalculus"]].forEach(function (course) {
     register({ id: course[0], kind: "curriculum", grade: "course", title: course[1], label: "교과 · 과정별", description: "지필드 개념 수업과 단원 연습", href: "./" + course[0] + "-workbook.html?edition=student" });
   });
   Object.keys(practiceGrades).forEach(function (program) {
@@ -104,10 +104,6 @@
     });
     return node;
   }
-  function materialLanguage(item) {
-    if (language.current() === "ko" || item.kind !== "curriculum" || typeof item.grade === "number" || item.id === "algebra1") return null;
-    return element("p", "수업·연습 화면은 한국어로 제공돼요.", "study-muted");
-  }
   function renderCurrent() {
     const target = $("study-current");
     target.replaceChildren();
@@ -125,8 +121,6 @@
       scene.append(actions);
 
     }
-    const languageNote = materialLanguage(item);
-    if (languageNote) scene.append(languageNote);
     target.append(scene);
     const stops = element("ol", "", "study-stops");
     const last = Object.entries(plan.opened).filter(function (entry) { return entry[0] !== item.id; }).sort(function (a, b) { return b[1] - a[1]; })[0];
@@ -211,8 +205,6 @@
       titleLink.id = "study-resource-" + item.id;
       copy.append(titleLink);
       if (item.kind === "contest") copy.append(element("p", item.description, "study-muted"));
-      const languageNote = materialLanguage(item);
-      if (languageNote) copy.append(languageNote);
       const actions = element("div", "", "study-actions");
       const inPlan = plan.items.includes(item.id);
       const addButton = button(inPlan ? "담았어요 · 목록 보기" : "내 공부에 담기", function () {

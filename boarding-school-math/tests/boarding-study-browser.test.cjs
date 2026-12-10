@@ -302,3 +302,34 @@ test("Algebra 1 workbook switches all pages between three languages and keeps th
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test("each US math workbook has three languages in both print editions", async function () {
+  const books = { prealgebra: 59, geometry: 38, algebra2: 42, precalculus: 38 };
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", function (error) { errors.push(error.message); });
+  for (const [name, sheets] of Object.entries(books)) {
+    await page.goto(base + "/" + name + "-workbook.html?study=1&studyGrade=7&locale=ko");
+    assert.equal(await page.locator(".print-page").count(), sheets, name);
+    for (const edition of ["student", "teacher"]) {
+      await page.locator("#edition-select").selectOption(edition);
+      for (const locale of ["en", "zh-Hans", "ko"]) {
+        await page.locator('[data-boarding-language-buttons] [data-locale="' + locale + '"]').click();
+        const printable = await page.locator("#workbook-pages").textContent();
+        assert.equal(await page.locator("html").getAttribute("lang"), locale);
+        if (locale === "ko") assert.match(printable, /[가-힣]/);
+        else {
+          const korean = await page.locator("main *").evaluateAll(nodes => nodes
+            .filter(node => node.children.length === 0 && /[가-힣]/.test(node.textContent))
+            .map(node => node.textContent.trim()).filter(Boolean));
+          assert.deepEqual([...new Set(korean)], [], [name, edition, locale].join(" "));
+        }
+        assert.equal(await page.locator(".print-page").count(), sheets);
+        assert.match(await page.locator("#study-return-link").getAttribute("href"), new RegExp("locale=" + locale));
+      }
+    }
+  }
+  assert.deepEqual(errors, []);
+  await context.close();
+});

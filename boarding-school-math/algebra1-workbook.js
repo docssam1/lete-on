@@ -24,6 +24,15 @@
     element.setAttribute("aria-label", className === "cover-page" ? "교재 표지" : "교재 본문");
     return element;
   }
+  function labelPage(sheet) {
+    const labels = [sheet.querySelector(".running-label"), sheet.querySelector("h2")];
+    const ids = labels.map(function (label, index) {
+      label.id = "workbook-page-" + sheet.dataset.pageNumber + "-label-" + index;
+      return label.id;
+    });
+    sheet.removeAttribute("aria-label");
+    sheet.setAttribute("aria-labelledby", ids.join(" "));
+  }
   function addCover(units, edition) {
     const cover = page("cover-page");
     cover.append(node("p", "series-mark", "GFIELD MATH · 지필드 자체 과정"));
@@ -42,7 +51,6 @@
   }
   function addUnitPage(unit, index) {
     const sheet = page("unit-page");
-    sheet.setAttribute("aria-label", "단원 " + (index + 1) + " · " + unit.title);
     sheet.append(node("p", "running-label", "지필드 " + (course.shortTitle || course.title) + " · 단원 " + String(index + 1).padStart(2, "0")));
     sheet.append(node("h2", "unit-title", unit.title));
     sheet.append(node("p", "unit-question", unit.question));
@@ -51,11 +59,11 @@
     unit.goals.forEach(function (goal) { goals.append(node("li", "", goal)); });
     sheet.append(goals);
     sheet.append(node("p", "standards", "학습 범위 코드 · " + unit.standards.join(" · ")));
+    labelPage(sheet);
     host.append(sheet);
   }
-  function addLessonPage(unit, unitIndex, lesson, lessonIndex, edition) {
+  function addLessonPage(unitIndex, lesson, lessonIndex, edition) {
     const sheet = page("lesson-page");
-    sheet.setAttribute("aria-label", unit.title + " · " + lesson.title);
     sheet.append(node("p", "running-label", "단원 " + String(unitIndex + 1).padStart(2, "0") + " · 차시 " + String(lessonIndex + 1).padStart(2, "0")));
     sheet.append(node("h2", "lesson-title", lesson.title));
     sheet.append(node("p", "objective", lesson.objective));
@@ -70,13 +78,13 @@
       example.append(node("p", "answer-label", "예제 풀이"), node("p", "teacher-answer", lesson.example.solution));
     }
     sheet.append(example);
+    labelPage(sheet);
     host.append(sheet);
-    if (edition === "student") addPracticePage(unit, unitIndex, lesson, lessonIndex);
-    else addTeacherKeyPage(unit, unitIndex, lesson, lessonIndex);
+    if (edition === "student") addPracticePage(unitIndex, lesson, lessonIndex);
+    else addTeacherKeyPage(unitIndex, lesson, lessonIndex);
   }
-  function addPracticePage(unit, unitIndex, lesson, lessonIndex) {
+  function addPracticePage(unitIndex, lesson, lessonIndex) {
     const sheet = page("practice-page");
-    sheet.setAttribute("aria-label", unit.title + " · " + lesson.title + " 연습 문제");
     sheet.append(node("p", "running-label", "단원 " + String(unitIndex + 1).padStart(2, "0") + " · 차시 " + String(lessonIndex + 1).padStart(2, "0") + " 연습"));
     sheet.append(node("h2", "practice-title", lesson.title));
     const practice = node("section", "practice-section");
@@ -89,13 +97,15 @@
       practice.append(item);
     });
     sheet.append(practice);
+    labelPage(sheet);
     host.append(sheet);
   }
-  function addTeacherKeyPage(unit, unitIndex, lesson, lessonIndex) {
+  function addTeacherKeyPage(unitIndex, lesson, lessonIndex) {
     const sheet = page("answer-page");
-    sheet.setAttribute("aria-label", unit.title + " · " + lesson.title + " 교사용 풀이");
     sheet.append(node("p", "running-label", "단원 " + String(unitIndex + 1).padStart(2, "0") + " · 차시 " + String(lessonIndex + 1).padStart(2, "0") + " 교사용"));
-    sheet.append(node("h2", "practice-title", lesson.title + " · 정답과 풀이"));
+    const heading = node("h2", "practice-title", lesson.title);
+    heading.append(" · ", node("span", "", "정답과 풀이"));
+    sheet.append(heading);
     lesson.practice.forEach(function (exercise, exerciseIndex) {
       const item = node("article", "key-exercise");
       item.append(node("p", "exercise-number", "문제 " + (exerciseIndex + 1)));
@@ -104,6 +114,7 @@
       item.append(node("p", "teacher-feedback", exercise.feedback));
       sheet.append(item);
     });
+    labelPage(sheet);
     host.append(sheet);
   }
   function render() {
@@ -114,7 +125,7 @@
     units.forEach(function (unit) {
       const unitIndex = course.units.indexOf(unit);
       addUnitPage(unit, unitIndex);
-      unit.lessons.forEach(function (lesson, lessonIndex) { addLessonPage(unit, unitIndex, lesson, lessonIndex, edition); });
+      unit.lessons.forEach(function (lesson, lessonIndex) { addLessonPage(unitIndex, lesson, lessonIndex, edition); });
     });
     const lessonCount = units.reduce(function (sum, unit) { return sum + unit.lessons.length; }, 0);
     const questionCount = units.reduce(function (sum, unit) { return sum + unit.lessons.reduce(function (subtotal, lesson) { return subtotal + lesson.practice.length; }, 0); }, 0);
