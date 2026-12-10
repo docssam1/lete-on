@@ -3,7 +3,7 @@
 **기준일:** 2026-12-10 (KST)
 **저장소:** `docssam1/lete-on`  
 **기준 작업본:** `/Volumes/외장/GFIELD/boarding-school`  
-**현재 작업 기준:** `6f6fad73` (AMC 10 2020B 배포 이력까지 `main` 반영; 2019A 팩 작성 중)
+**현재 반영 커밋:** `fea098ab` (AMC 10 2019A 25문항 세 언어 직접 연습 배포 완료)
 
 ## 이어서 할 첫 작업
 
@@ -69,10 +69,10 @@
 
 - 기본 코드 작업은 `/Volumes/외장/GFIELD/boarding-school`에서 한다. 내부 드라이브의 `lete-on` 사본으로 전환하지 않는다. 외장 드라이브가 연결되지 않았으면 그곳에 새 대형 복사본을 만들지 않는다.
 - Hermes `gpt-6-luna`를 `openai-api` provider로 호출해 2021B 풀이와 번역 검수에 사용했다. 기존 AIME 팩 작업은 Claude Code Sonnet 사용 기록이 있다. 각 도구의 API/구독·모델 사용을 실제 실행 기준으로 구분해 기록한다.
-- 여러 프로젝트가 공유하는 저장소이므로 반영 전 `origin/main`을 다시 fetch하고, 원격에 들어온 변경을 보존한 뒤 push한다. 2020B 작업 시작 커밋은 `92d4bd2a`, 2020B 팩은 `4c3a9304`, 이력은 `6f6fad73`이다. Pages run `48545821126`이 성공해 공개 경로에서도 확인했다. 2019A는 현재 미커밋이며, 반영 전 `origin/main`을 다시 확인한다.
-- AMC 10 2021B는 `fb7c8802`, Q12 한국어 풀이 수정은 `a496abb8`, 2021B 인수인계는 `a26ba171`에 반영했다. Pages runs `48539084638`, `48539655163`, `48540219386`이 성공했다. AMC 10 2020A 최초 반영은 `625a5073`, Pages run `48542511555`로 공개 확인했다. 2020A Q19 색상 표현은 `92d4bd2a`에서 세 언어 모두 명확하게 고쳤다. AMC 10 2020B는 `4c3a9304`에 반영했다. Pages run `48545821126` 성공; 공개 `boarding-school-math/competition-paper-review.html` 및 `competition/amc10-2020-b-item-practice.js?v=20261210-2` 모두 HTTP 200이며, 공개 JS에서 정답 888을 확인했다. 2019A는 Luna 독립 검토와 3개 단위 테스트를 마쳤고 이제 반영 대상이다.
+- 여러 프로젝트가 공유하는 저장소이므로 반영 전 `origin/main`을 다시 fetch하고, 원격에 들어온 변경을 보존한 뒤 push한다. 2020B 작업 시작 커밋은 `92d4bd2a`, 2020B 팩은 `4c3a9304`, 이력은 `6f6fad73`이다. Pages run `48545821126`이 성공해 공개 경로에서도 확인했다. 2019A는 `fea098ab`에 반영했다. Pages run `48548621755`가 성공했고 공개 시험 복습 페이지와 문항 파일이 HTTP 200으로 응답했다. 다음 팩 전 `origin/main`을 다시 확인한다.
+- AMC 10 2021B는 `fb7c8802`, Q12 한국어 풀이 수정은 `a496abb8`, 2021B 인수인계는 `a26ba171`에 반영했다. Pages runs `48539084638`, `48539655163`, `48540219386`이 성공했다. AMC 10 2020A 최초 반영은 `625a5073`, Pages run `48542511555`로 공개 확인했다. 2020A Q19 색상 표현은 `92d4bd2a`에서 세 언어 모두 명확하게 고쳤다. AMC 10 2020B는 `4c3a9304`에 반영했다. Pages run `48545821126` 성공; 공개 `boarding-school-math/competition-paper-review.html` 및 `competition/amc10-2020-b-item-practice.js?v=20261210-2` 모두 HTTP 200이며, 공개 JS에서 정답 888을 확인했다. 2019A는 Luna 독립 검토와 3개 단위 테스트를 마치고 `fea098ab`로 반영했다. 공개 `boarding-school-math/competition-paper-review.html?program=amc10&year=2019&form=A` 및 `competition/amc10-2019-a-item-practice.js?v=20261210-2` 모두 HTTP 200이며, 공개 JS에서 Q17 정답 3360을 확인했다.
 - AMC 10 2021B 자체 검증 3/3, AIME 전체 회귀와 AMC 10 2020A·2021A/B 합계 51/51 통과. 모든 `*item-practice` 테스트의 넓은 실행에서는 97개 중 93개가 통과했고 4개는 체크아웃에 없는 AMC 10 2026 모듈 또는 `playwright` 미설치로 시작하지 못했다.
-- 기준 코드는 clean 상태에서 시작했다. 이 문서와 루트 인수인계 링크 외에는 변경하지 않았다. Google Drive 추가 업로드·동기화 및 임시 파일 삭제는 이 작업에서 하지 않았다.
+- 이번 작업은 외장 저장소의 2019A 유사 연습 모듈, 직접 연결, 단위 테스트, 이 인수인계만 변경했다. Google Drive 추가 업로드·동기화 및 임시 파일 삭제는 이 작업에서 하지 않았다.
 
 ## 주요 파일
 
