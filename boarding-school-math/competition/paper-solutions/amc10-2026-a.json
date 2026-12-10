@@ -653,7 +653,7 @@
           "steps": [
             "The hemisphere is centred on the table. All cube tops have height 2, so for the radius r of the cross-section at height 2 and the hemisphere radius R, we have R² = r² + 4.",
             "In the top view the vertices are (±2, 2), (±2, 0), (±1, 0), and (±1, −2). For each left-right pair, putting the centre on x = 0 minimises the distance to the farther endpoint for any fixed centre height.",
-            "Write the centre as (0, k). Between −2 and 2, the upper squared distance 4 + (2 − k)² falls and the lower one 1 + (k + 2)² rises. Their maximum is least when they coincide, giving k = 3/8. Moving an exterior centre to the nearer endpoint of this interval reduces both distances.",
+            "Project k onto [−2, 2] to reduce both distances. On this interval, 4+(2−k)² falls and 1+(k+2)² rises. Their maximum is smallest where they match, at k=3/8.",
             "At this centre the other vertices are inside the circle and r² = 4 + (13/8)² = 425/64. Thus R² = 681/64 and R = √681/8."
           ],
           "check": "Show which endpoint of a left-right pair moves farther away when the centre moves off x = 0."
@@ -727,7 +727,7 @@
             "Each piece of three squares is straight or L-shaped. An L covers at most one board corner, and a middle row or column covers none. To cover four corners with three pieces, some piece must form an entire outer row or column.",
             "Removing that outer strip leaves a 2 × 3 rectangle. It can split into two straight pieces in one way or two Ls in two ways. The four outer strips give 4 × 3 counts, with the all-row and all-column partitions counted twice, leaving 10.",
             "There are only four Xs, so a win needs two pieces with two Xs each and one piece with three Os. The only all-O choices are the bottom row and the lower-right L.",
-            "With the bottom row removed, two of the three partitions of the remainder have two Xs in each piece. With the lower-right L removed, the remainder splits into either the top row plus an L or the left column plus an L. Both win. The fraction is 4/10 = 2/5."
+            "Removing the bottom row leaves two winning splits. Removing the lower-right L leaves two more: the top row plus an L, or the left column plus an L. Thus 4/10 = 2/5 win."
           ],
           "check": "List the X counts of the two pieces in each tiling after removing the bottom row."
         },
