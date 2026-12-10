@@ -173,7 +173,7 @@ test('a numbered direct link opens a selected real paper; dismissing a pasted li
 });
 
 test('standalone AIME handwriting follows localized working and stays with the question through practice',async t=>{
-  const query={program:'aime',year:'2026',form:'II',number:'4',locale:'en',board:'review',explain:'1'};
+  const query={program:'aime',year:'2026',form:'II',number:'7',locale:'en',board:'review',explain:'1'};
   const page=await pageFor(t,query,{width:844,height:390}),dlg=board(page);
   const figure=dlg.locator('[data-board-kind=authored-equations]');
   const ink=figure.locator('[data-authored-step]');

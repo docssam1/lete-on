@@ -1188,19 +1188,98 @@
     "2026|II|3": reviewedEntry(2026,"II",3,503,
       {"zh-Hans":"坐标几何与同余",ko:"좌표기하와 나머지",en:"Coordinate geometry and congruences"},
       {"zh-Hans":["直角坐标设定", "鞋带公式", "模16条件"],ko:["직각 좌표 설정", "신발끈 공식", "mod 16 조건"],en:["right-angle coordinates", "shoelace formula", "congruence modulo 16"]},
-      {"zh-Hans":["设A=(0,0)、E=(20,0)、B=(0,h)、D=(20,k)。由BC=14√2及B处45°角，C的横坐标为±14；DE<AB排除−14，故C=(14,h−14)，D处角给出k=h−8。","鞋带公式得五边形面积20h−164。它是16的倍数等价于h≡1 (mod 4)；C与底边同侧还要求h>14，且h<2026。因此h=17,21,…,2025，共503个。"],ko:["A=(0,0), E=(20,0), B=(0,h), D=(20,k)으로 둡니다. BC=14√2와 B의 45°각에서 C의 x좌표는 ±14이고, DE<AB 조건이 −14를 제외해 C=(14,h−14)입니다. D의 각 조건으로 k=h−8입니다.","신발끈 공식으로 넓이는20h−164입니다. 이 값이16의 배수이려면 h≡1 (mod 4)이고, C가 직선 AE와 같은 쪽에 있으려면 h>14입니다. h<2026이므로 h는17부터2025까지 4씩 증가하여503개입니다."],en:["Set A=(0,0), E=(20,0), B=(0,h), and D=(20,k). From BC=14√2 and the 45° angle at B, C has x-coordinate ±14. DE<AB rules out −14, so C=(14,h−14); the angle at D then gives k=h−8.","The shoelace formula gives area 20h−164. Divisibility by 16 requires h≡1 (mod 4); placing C strictly above AE requires h>14, and h<2026. Thus h=17,21,…,2025, for 503 values."]}),
+      {
+        "ko": [
+          "A를 (0, 0), E를 (20, 0)으로 둡니다. 두 직각 때문에 B=(0, h), D=(20, k)입니다. B에서 C까지 길이가 14√2이고 아래로 45° 기울어지므로 가로로 ±14, 세로로 −14만큼 이동합니다.",
+          "D에서 C까지 45° 방향으로 내려가므로 가로 차와 높이 차가 같습니다. C의 x좌표가 −14이면 k=h−14+34=h+20으로 DE<AB에 어긋납니다. 따라서 C=(14, h−14)이고 k=h−8입니다.",
+          "A, B, C, D, E를 차례대로 써서 신발끈 공식을 적용합니다. 두 대각선 곱의 합을 빼면 −40h+328이므로 넓이는 그 절댓값의 절반인 20h−164입니다.",
+          "넓이가 16의 배수이려면 h를 4로 나눈 나머지가 1이어야 합니다. C가 AE 위쪽에 있으므로 14<h<2026입니다. 17부터 2025까지 4씩 늘어나는 값은 503개입니다."
+        ],
+        "en": [
+          "Put A at (0, 0) and E at (20, 0). The right angles give B=(0, h) and D=(20, k). From B to C, a length of 14√2 and a downward angle of 45° from the vertical give a vertical change of −14 and a horizontal change of ±14.",
+          "At D, the 45° angle makes the vertical drop to C equal to the horizontal distance. If x_C=−14, then k=h−14+34=h+20, contradicting DE<AB. Thus C=(14, h−14) and k=h−8.",
+          "Use the shoelace formula in the order A, B, C, D, E. The difference of the diagonal sums is −40h+328. Half its absolute value gives the area 20h−164.",
+          "For the area to be a multiple of 16, h must have remainder 1 on division by 4. Since C is above AE, 14<h<2026. Counting from 17 to 2025 in steps of 4 gives 503 values."
+        ],
+        "zh-Hans": [
+          "取 A=(0, 0)、E=(20, 0)。由两个直角可知 B=(0, h)、D=(20, k)。BC 长 14√2，与竖直向下的方向成 45°，所以从 B 到 C，纵坐标减少 14，横坐标改变 ±14。",
+          "在 D 处，45° 角使 D 到 C 的高度差等于水平距离。若 C 的横坐标是 −14，则 k=h−14+34=h+20，与 DE<AB 矛盾。因此 C=(14, h−14)，k=h−8。",
+          "按 A、B、C、D、E 的顺序应用鞋带公式。两组对角乘积之和相减得 −40h+328，取绝对值再除以 2，面积为 20h−164。",
+          "面积是 16 的倍数，等价于 h 除以 4 余 1。C 在 AE 上方，所以 14<h<2026。从 17 数到 2025，每次加 4，共有 503 个值。"
+        ]
+      }),
     "2026|II|4": reviewedEntry(2026,"II",4,279,
-      {"zh-Hans":"进制与补集计数",ko:"진법과 여사건 세기",en:"Number bases and complementary counting"},
+      {"zh-Hans":"进制与补集计数",ko:"진법과 자릿값",en:"Number bases and complementary counting"},
       {"zh-Hans":["位值比较", "最高位", "不含9的数计数"],ko:["자릿값 비교", "최고 자리", "9가 없는 수 세기"],en:["place-value comparison", "leading digit", "counting numbers without a 9"]},
-      {"zh-Hans":["一位数在任何进制下数值不变。多位数中，若最大数字不为9，所用进制b<10，每个位置权重不超过十进制且最高位严格变小，因此f(n)<n。含数字9时b=10，数值不变。","1位数有9个；两位数含9的有18个；三位数含9的有900−8·9·9=252个。总数279。"],ko:["한 자리 수는 어떤 진법으로 읽어도 값이 같습니다. 여러 자리 수에서 9가 없으면 진법 b<10이고 각 자리값이 십진법보다 작아져 f(n)<n입니다. 반대로 9가 있으면 b=10이라 값이 유지됩니다.","한 자리 수9개, 두 자리 수 중 9가 있는 수18개, 세 자리 수 중 9가 있는 수900−8·9·9=252개입니다. 합은279개입니다."],en:["A one-digit numeral has the same value in every base. For a multi-digit number without a 9, the chosen base is below 10, so its leading place value is strictly smaller and f(n)<n. If it contains 9, the base is 10 and its value is unchanged.","There are 9 one-digit cases, 18 two-digit numbers containing 9, and 900−8·9·9=252 three-digit numbers containing 9. Total: 279."]}),
+      {
+        "ko": [
+          "한 자리 수는 일의 자리 숫자만 있으므로 진법을 바꿔도 값이 같습니다. 1부터 9까지 모두 조건을 만족합니다.",
+          "두 자리 이상에서 숫자 9가 없으면 밑 b가 10보다 작아져 가장 높은 자리의 값이 작아집니다. 예를 들어 35를 6진법으로 읽으면 23입니다. 숫자 9가 있으면 b=10이므로 39처럼 값이 그대로입니다.",
+          "두 자리 수는 십의 자리가 9인 경우가 10개, 일의 자리만 9인 경우가 8개입니다. 두 경우를 합하면 18개입니다.",
+          "세 자리 수는 모두 900개입니다. 9가 없는 수는 백의 자리 8가지와 십의 자리·일의 자리 각각 9가지를 곱한 8×9×9개입니다. 900에서 빼면 252개입니다.",
+          "한 자리, 두 자리, 세 자리에서 구한 개수를 합하면 9+18+252=279개입니다."
+        ],
+        "en": [
+          "A one-digit number has only a units digit, so changing the base leaves its value unchanged. All nine numbers from 1 to 9 qualify.",
+          "With two or more digits, a numeral without a 9 has base b below 10, which lowers its leading place value. For example, reading 35 in base 6 gives 23. A 9 forces base 10, so a number such as 39 stays unchanged.",
+          "There are 10 two-digit numbers with a 9 in the tens place and 8 more with a 9 only in the units place. The two cases give 18 numbers.",
+          "There are 900 three-digit numbers. With no 9 there are 8 choices for the hundreds digit and 9 each for the tens and units, giving 8×9×9 exclusions. The difference is 252.",
+          "Add the counts for one, two and three digits. The total is 9+18+252=279."
+        ],
+        "zh-Hans": [
+          "一位数只有个位，改变进制并不改变它的值。1 至 9 这 9 个数都符合条件。",
+          "两位数或三位数若不含 9，进制 b 小于 10，最高位所表示的值会变小。例如把 35 按六进制读，得 23。含 9 时 b=10，所以像 39 这样的数不变。",
+          "十位是 9 的两位数有 10 个，只有个位是 9 的有 8 个。两类合计 18 个。",
+          "三位数共有 900 个。不含 9 时，百位有 8 种选法，十位和个位各有 9 种，共有 8×9×9 个。从总数中减去这些，得 252 个。",
+          "把一位数、两位数和三位数的个数相加，得 9+18+252=279。"
+        ]
+      }),
     "2026|II|5": reviewedEntry(2026,"II",5,190,
-      {"zh-Hans":"超几何概率与丢番图方程",ko:"초기하분포와 정수 방정식",en:"Hypergeometric probability and Diophantine equations"},
+      {"zh-Hans":"超几何概率与丢番图方程",ko:"비복원추출과 조합",en:"Hypergeometric probability and Diophantine equations"},
       {"zh-Hans":["组合数概率", "约去公共因子", "同余与最小值"],ko:["조합으로 나타낸 확률", "공통 인수 약분", "합동식과 최솟값"],en:["combinatorial probabilities", "cancelling common factors", "congruences and least values"]},
-      {"zh-Hans":["令红、蓝弹珠数为r、b。两概率相等时，组合数公共分母相同，故C(r,4)C(b,3)=C(r,5)C(b,2)。用相邻组合数之比化简，得5(b−2)=3(r−4)，即r≡4 (mod 5)、b=(3r−2)/5。","b≥7要求r≥14。最小五个r为14,19,24,29,34，对应总数n为22,30,38,46,54，和为190。"],ko:["빨강 r개, 파랑 b개라 둡니다. 두 확률의 공통 분모를 없애면 C(r,4)C(b,3)=C(r,5)C(b,2)입니다. 이웃한 조합수의 비를 적용하면5(b−2)=3(r−4), 즉 r≡4 (mod 5), b=(3r−2)/5입니다.","b≥7에서 r≥14입니다. 가장 작은 다섯 r은14,19,24,29,34이고 전체 개수 n은22,30,38,46,54입니다. 합은190입니다."],en:["Let r and b be the red and blue counts. Equal probabilities have the same denominator, so C(r,4)C(b,3)=C(r,5)C(b,2). Ratios of consecutive binomial coefficients reduce this to 5(b−2)=3(r−4), hence r≡4 mod 5 and b=(3r−2)/5.","The condition b≥7 forces r≥14. The five least r values are 14,19,24,29,34, giving totals n=22,30,38,46,54. Their sum is 190."]}),
+      {
+        "ko": [
+          "빨간 공은 r개, 파란 공은 b개입니다. 빨간 공 4개와 파란 공 3개를 뽑는 경우, 빨간 공 5개와 파란 공 2개를 뽑는 경우를 비교합니다. 두 확률의 분모는 모두 C(r+b, 7)이므로 분자 C(r,4)C(b,3)과 C(r,5)C(b,2)가 같습니다.",
+          "두 분자에서 공통 인수를 약분하면 (b−2)/3=(r−4)/5입니다. 정리하면 b=(3r−2)/5이고, b가 정수이므로 r을 5로 나눈 나머지는 4입니다.",
+          "b≥7이면 r≥13입니다. 이 중 5로 나눈 나머지가 4인 가장 작은 다섯 r은 14, 19, 24, 29, 34입니다. 각각의 b를 구해 전체 공의 수 n=r+b를 표에 적습니다.",
+          "r이 커질수록 b와 n도 커집니다. 표에 있는 가장 작은 다섯 전체 개수를 합하면 22+30+38+46+54=190입니다."
+        ],
+        "en": [
+          "Let r and b count red and blue marbles. Compare draws of four red and three blue with draws of five red and two blue. Both probabilities have denominator C(r+b, 7), so their numerators C(r,4)C(b,3) and C(r,5)C(b,2) are equal.",
+          "Cancel the common factors from the numerators to get (b−2)/3=(r−4)/5. Solving gives b=(3r−2)/5. For b to be an integer, r must leave remainder 4 on division by 5.",
+          "The condition b≥7 gives r≥13. The first five r values leaving remainder 4 on division by 5 are 14, 19, 24, 29 and 34. Find b for each and record the total n=r+b.",
+          "As r increases, b and n also increase. Add the five smallest entries in the total column: 22+30+38+46+54=190."
+        ],
+        "zh-Hans": [
+          "设红珠有 r 颗，蓝珠有 b 颗。比较取出 4 红 3 蓝和 5 红 2 蓝的两种情况。两种概率的分母都是 C(r+b, 7)，所以分子 C(r,4)C(b,3) 与 C(r,5)C(b,2) 相等。",
+          "约去分子中的公因数，得 (b−2)/3=(r−4)/5。整理得 b=(3r−2)/5。由于 b 是整数，r 除以 5 必须余 4。",
+          "由 b≥7 得 r≥13。在这个范围内，除以 5 余 4 的最小五个 r 是 14、19、24、29、34。分别求出 b，并在表中写出总数 n=r+b。",
+          "随着 r 增加，b 和 n 也增加。把总数一栏中最小的五个值相加，得 22+30+38+46+54=190。"
+        ]
+      }),
     "2026|II|6": reviewedEntry(2026,"II",6,50,
       {"zh-Hans":"抛物线与圆相切",ko:"포물선과 원의 접함",en:"Tangency between a parabola and circles"},
       {"zh-Hans":["配方法", "距离平方", "重根条件"],ko:["완전제곱식", "거리의 제곱", "중근 조건"],en:["completing the square", "squared distance", "double-root condition"]},
-      {"zh-Hans":["令u=x−4，抛物线点为(4+u,u²/2−2)。到圆心(4,39)的距离平方为D=u²+(u²/2−41)²=(u²−80)²/4+81。相切对应D=r²的u方程有重根。","当r=9时u²=80产生成对接触；另一种重根发生在u=0，此时2√(r²−81)=80，得r=41。没有其他半径，和为50。"],ko:["u=x−4라 두면 포물선 위 점은(4+u,u²/2−2)입니다. 원의 중심(4,39)까지 거리의 제곱은 D=u²+(u²/2−41)²=(u²−80)²/4+81입니다. 접할 때는 D=r²을 만족하는 u가 중근을 가집니다.","r=9이면 u²=80에서 두 접점이 생깁니다. 다른 중근은 u=0에서 생기며 2√(r²−81)=80이므로 r=41입니다. 가능한 반지름의 합은50입니다."],en:["Set u=x−4, so a point on the parabola is (4+u,u²/2−2). Its squared distance to (4,39) is D=u²+(u²/2−41)²=(u²−80)²/4+81. Tangency requires a repeated root in the equation D=r².","One repeated-root case is r=9, when u²=80 gives two symmetric contacts. The other is u=0, which forces 2√(r²−81)=80 and r=41. Their sum is 50."]}),
+      {
+        "ko": [
+          "완전제곱식으로 바꾸고 u=x−4라 두면 포물선 위 점은 (4+u, u²/2−2)입니다. 원의 중심 (4, 39)는 포물선의 대칭축 위에 있습니다.",
+          "원의 중심에서 포물선 위 점까지 거리의 제곱을 D라 두면, D=u²+(u²/2−41)²=(u²−80)²/4+81입니다. 교점에서는 D=r²이고, 접점의 u는 이 방정식의 중근입니다.",
+          "r<9이면 거리의 제곱이 81 이상이므로 교점이 없습니다. r=9이면 (u²−80)²=0이 되어 u=±√80에서 대칭인 두 접점이 생깁니다.",
+          "r>9이면 u²=80±2√(r²−81)입니다. 양수인 u²는 서로 다른 두 근을 주므로 중근은 u=0에서만 생깁니다. 이때 꼭짓점 (4, −2)까지 거리가 41입니다. 두 반지름의 합은 50입니다."
+        ],
+        "en": [
+          "Complete the square and set u=x−4. A point on the parabola is (4+u, u²/2−2). The centre (4, 39) is on the parabola’s axis of symmetry.",
+          "The squared distance from the centre is D=u²+(u²/2−41)²=(u²−80)²/4+81. An intersection satisfies D=r², and a tangency gives a repeated root in u.",
+          "There is no intersection for r<9 because D is at least 81. At r=9, (u²−80)²=0, so the circle touches the parabola at the two symmetric points u=±√80.",
+          "For r>9, the two values of u² are 80±2√(r²−81). A positive value gives distinct roots in u, so the repeated root can only be u=0. The distance to the vertex (4, −2) is 41. The sum of the two radii is 50."
+        ],
+        "zh-Hans": [
+          "配方并令 u=x−4，则抛物线上的点是 (4+u, u²/2−2)。圆心 (4, 39) 在抛物线的对称轴上。",
+          "设圆心到抛物线上一点的距离平方为 D，则 D=u²+(u²/2−41)²=(u²−80)²/4+81。交点满足 D=r²，相切时 u 是这个方程的重根。",
+          "D 至少为 81，所以 r<9 时没有交点。r=9 时，(u²−80)²=0，圆在 u=±√80 的两个对称位置与抛物线相切。",
+          "当 r>9 时，u² 的两个可能值是 80±2√(r²−81)。u² 为正时得到两个不同的 u，因此重根只能在 u=0 时出现。此时圆心到顶点 (4, −2) 的距离为 41。两个半径的和为 50。"
+        ]
+      }),
     "2026|II|7": reviewedEntry(2026,"II",7,754,
       {"zh-Hans":"递推概率",ko:"확률의 점화식",en:"Probability recurrence"},
       {"zh-Hans":["状态定义", "递推关系", "边界概率"],ko:["상태 정의", "점화식", "경계 확률"],en:["state definition", "recurrence", "boundary probabilities"]},

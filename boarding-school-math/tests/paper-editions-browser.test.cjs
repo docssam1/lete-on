@@ -350,6 +350,59 @@ test('2026 AIME II question 2 shows the three routes before the count in both re
  }finally{await page.close();}
 });
 
+test('2026 AIME II questions 3–6 synchronize their own figures and localized steps in both reviews',async()=>{
+ const cases=[
+  [3,['coordinate-candidates','candidate-elimination','coordinate-area','allowed-heights'],/503/,['C 的两个可能位置','Possible locations of C','가능한 C']],
+  [4,['single-digits','base-and-place-value','two-digit-cases','three-digit-complement','digit-count-total'],/279/,['一位数','One digit','한 자리']],
+  [5,['equal-draw-patterns','combination-ratios','first-five-totals','sum-of-totals'],/190/,['红珠 r','Red r','빨간 공 r']],
+  [6,['parabola-point','circle-distance','radius-nine','vertex-contact'],/50/,['圆心','Centre of the circles','원의 중심']]
+ ];
+ for(const [number,marks,answer,firstLabels] of cases){
+  const page=await open('&locale=zh-Hans&form=II#aime-2026II-q'+number,15,'aime',true,2026);
+  try{
+   const modal=page.locator('#paper-tutor'),stage=modal.locator('.tutor-motion svg');
+   const next=modal.locator('[data-action=next]');
+   const locales=['zh-Hans','en','ko'];
+   for(const [i,locale] of locales.entries()){
+    await modal.locator('[data-tutor-lang="'+locale+'"]').click();
+    if(i===0)await next.click();
+    const start=stage.locator('[data-mark="'+marks[0]+'"]');
+    await start.waitFor({state:'attached'});
+    assert.ok((await stage.textContent()).includes(firstLabels[i]),'q'+number+' '+locale);
+   }
+   await page.setViewportSize({width:844,height:390});
+   for(const [i,mark] of marks.entries()){
+    if(i)await next.click();
+    await stage.locator('[data-mark="'+mark+'"]').waitFor({state:'attached'});
+    assert.equal(await modal.locator('.tutor-motion').getAttribute('data-stage'),String(i+1));
+    assert.equal(await modal.locator('.tutor-current-text[aria-current=step]').count(),1);
+    if(i+1<marks.length)assert.equal(await stage.locator('[data-mark="'+marks.at(-1)+'"]').count(),0);
+   }
+   assert.match(await modal.locator('.tutor-current-text').textContent(),answer);
+   assert.equal(await next.isDisabled(),true);
+   await modal.locator('[data-action=prev]').click();
+   assert.equal(await stage.locator('[data-mark="'+marks.at(-1)+'"]').count(),0);
+   const url=new URL('/prototypes/study-desk.html',base);
+   url.search=new URLSearchParams({program:'aime',year:'2026',form:'II',number:String(number),locale:'en',board:'review',explain:'1'});
+   await page.goto(url.href);
+   const study=page.locator('#study-board-window');
+   await study.locator('[data-mark="'+marks[0]+'"]').waitFor({state:'attached'});
+   for(const mark of marks.slice(1)){
+    await study.locator('[data-sb=workedNext]').click();
+    await study.locator('[data-mark="'+mark+'"]').waitFor({state:'attached'});
+   }
+   const board=study.locator('.sb-visual svg'),visibleStep=study.locator('li[aria-current=step]');
+   assert.match(await visibleStep.textContent(),answer);
+   const figure=await board.boundingBox(),footer=await study.locator('.sb-foot').boundingBox();
+   assert.ok(figure.y+figure.height<=footer.y,'q'+number+' board fits in landscape');
+   await study.locator('.sb-figure [data-sb=twin]').click();
+   await study.locator('.sb-twin-prompt').waitFor();
+   await study.locator('[data-sb=original]').click();
+   await study.locator('[data-mark="'+marks.at(-1)+'"]').waitFor({state:'attached'});
+  }finally{await page.close();}
+ }
+});
+
 test('AIME II opens the original tri-lingual worked steps and matched practice in its own paper',async()=>{
  const page=await open('&locale=en&form=II#aime-2026II-q1',15,'aime',true,2026);
  try{
