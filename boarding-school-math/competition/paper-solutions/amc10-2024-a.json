@@ -469,7 +469,7 @@
         "en": {
           "title": "Find the gap using the two tangents and two radii",
           "steps": [
-            "Let V be the triangle’s base vertex near the circle, T and P the points of tangency on the base line and the sloping side, and O the centre. The two tangent rays from V make an exterior angle of 120°. The radii to the two tangency points are perpendicular to the tangents.",
+            "At the base vertex V, the two tangents make an exterior angle of 120°. T and P are the tangency points on the base and sloping side. The radii OT and OP meet both tangents at right angles.",
             "The two tangents from V have equal lengths. Congruent right triangles VTO and VPO split the 120° angle into two 60° angles. With OT = 12, the 30–60–90 ratio gives VT = 12 ÷ √3 = 4√3. Together the triangles have area 48√3.",
             "The angle at O is 360° − 120° − 90° − 90° = 60°, so the sector has area 24π. Subtracting the sector gives 48√3 − 24π and the requested sum is 75."
           ],
@@ -715,7 +715,7 @@
           "title": "Alternate between row and column progressions",
           "steps": [
             "Set the entry in row 5, column 4 to d. Row 5 is then 4d, 3d, 2d, d, 0. In column 1, the row 4 entry is halfway between rows 3 and 5, so it is 6 + 2d.",
-            "In column 4, row 4 is two thirds of the way from 48 to d and equals 16 + (2d)/3. In row 4 the value 16 lies two thirds of the way from column 1 to column 4. Thus 48 = (6 + 2d) + 2(16 + (2d)/3), which gives d = 3.",
+            "In column 4, row 4 is two thirds of the way from 48 to d: 16 + (2d)/3. In row 4, the third entry is two thirds across, giving 48 = (6 + 2d) + 2(16 + (2d)/3). Hence d = 3.",
             "Column 1 has equal entries 12 in rows 3 and 5, so its row 1 entry is 12. In column 3 the last two entries are 16 and 6, giving 46 at row 1. The requested entry is the midpoint of 12 and 46, which is 29."
           ],
           "check": "What is the common difference in row 5 in terms of d?"
@@ -740,7 +740,7 @@
         "ko": {
           "title": "연꼴의 변을 따라 삼각형의 밑변과 높이 구하기",
           "steps": [
-            "연꼴을 공통 빗변에서 나누면 변의 길이가 1, √3, 2인 직각삼각형 두 개가 돼. 밑변 AB의 가운데에서 왼쪽은 아래 둘레의 길이 2와 양쪽 60° 기울기의 가로 성분 1/2씩을 더해 3이야. 오른쪽은 30° 기울기의 두 변 √3의 가로 성분 3/2씩을 더해 3이야. 따라서 AB = 6이야.",
+            "연꼴 하나는 변의 길이가 1, √3, 2인 직각삼각형 두 개로 나뉘어. 60° 변의 가로 길이는 각각 1/2이므로 AB의 왼쪽은 2 + 2 × 1/2 = 3이야. 오른쪽은 30° 변을 이용해 2 × 3/2 = 3이야. 따라서 AB = 6이야.",
             "A에서 그림의 왼쪽 둘레를 따라 C로 가면, 길이 √3인 변을 수평선과 30°를 이루며 올라가고, 다시 길이 √3인 변을 수직으로 올라가. 마지막 길이 1인 변은 수평이야.",
             "첫 이동의 높이는 √3 ÷ 2, 두 번째는 √3, 마지막은 0이므로 높이는 (3√3)/2야. 삼각형의 넓이는 6 × (3√3)/2 ÷ 2 = (9√3)/2야."
           ],
@@ -749,7 +749,7 @@
         "en": {
           "title": "Trace the kites to find the triangle’s base and height",
           "steps": [
-            "Cut each kite along its common hypotenuse to see two right triangles with sides 1, √3, and 2. For the left part of AB, the lower boundary contributes a horizontal length 2 and two projections of 1/2 from unit edges at 60°. For the right part, two edges of length √3 at 30° project to 3/2 each. The two parts each have length 3, so AB = 6.",
+            "Each kite is two right triangles with sides 1, √3 and 2. The left span is 2 + 2 × 1/2 = 3 using the 60° edges. The right span is 2 × 3/2 = 3 using the 30° edges of length √3. Thus AB = 6.",
             "Trace the left boundary from A to C. The first edge has length √3 and rises at 30° to the horizontal. The next edge rises straight up by √3, and the final unit edge is horizontal.",
             "The three vertical changes are √3 ÷ 2, √3, and 0. The height is (3√3)/2, giving triangle area 6 × (3√3)/2 ÷ 2 = (9√3)/2."
           ],
@@ -758,7 +758,7 @@
         "zh-Hans": {
           "title": "沿着筝形的边找三角形的底和高",
           "steps": [
-            "沿公共斜边把每个筝形分开，可看到两个边长为1、√3、2的直角三角形。AB的左段可由下方边界的水平长度2，加上两条与水平成60°的单位边的水平投影各1/2，得到3。右段由两条与水平成30°且长为√3的边的水平投影各3/2，得到3。所以 AB = 6。",
+            "每个筝形由两个边长为 1、√3、2 的直角三角形组成。利用与水平成 60° 的边，左段为 2 + 2 × 1/2 = 3。利用成 30°、长为 √3 的边，右段为 2 × 3/2 = 3。所以 AB = 6。",
             "从A沿图形左边的外边沿到C。先沿长度为√3且与水平线成30°的边上升，再竖直上升√3，最后沿长度为1的水平边前进。",
             "三段的竖直位移分别为 √3 ÷ 2、√3、0，因此高为 (3√3)/2，三角形面积为 6 × (3√3)/2 ÷ 2 = (9√3)/2。"
           ],
@@ -860,8 +860,8 @@
           "steps": [
             "If no vertical edge crosses the numbered row, the loop stays on one side of it. To give all eight marked cells one edge, it must enclose exactly the full upper row or the full lower row.",
             "A crossing already supplies the required edge to the numbered cells touching it. This forbids horizontal turns at both ends of the crossing, so it continues straight to the top and bottom of the grid.",
-            "The rest of a single loop stays on one side of such a full-height crossing. Only one numbered cell on the unused side can get its edge from the crossing itself. It follows that the left crossing uses one of the leftmost two grid lines and the right crossing uses one of the rightmost two.",
-            "The four choices leave 6, 5, 5 and 4 numbered cells between the crossing edges with no edge yet assigned. For each of these cells choose its top or bottom independently. The two paths along the strips above and below are then fixed. Including the noncrossing loops gives 2 + 2⁶ + 2 × 2⁵ + 2⁴ = 146."
+            "The loop lies to one side of a full-height crossing. Only one numbered cell on the other side can get an edge. Each crossing must therefore use one of the two outermost lines on its side.",
+            "The four cases leave 6, 5, 5 and 4 numbered cells without an edge. Choosing the top or bottom edge of each fixes both paths. Add the two loops without crossings: 2 + 2⁶ + 2 × 2⁵ + 2⁴ = 146."
           ],
           "check": "Why is a horizontal turn forbidden immediately after crossing the numbered row?"
         },
