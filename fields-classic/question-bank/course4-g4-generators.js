@@ -94,7 +94,7 @@ function c4CyclicQuad({ difficulty = 2 }) {
   const kind = difficulty <= 1 ? "opp" : sample(["opp", "ext", "tri"]);
   const a = randomInt(50, 110);
   if (kind === "opp") return problem({ prompt: `원에 내접하는 사각형 ABCD에서 ∠A = ${a}°일 때, ∠C의 크기를 구하세요.`, subtype: "cyclic-quad", html: "", answer: `${180 - a}°`, solution: `원에 내접하는 사각형은 마주 보는 두 각의 합이 180°입니다. ∠C = 180° − ${a}° = ${180 - a}°입니다.`, family: "cyclic-opp" });
-  if (kind === "ext") return problem({ prompt: `원에 내접하는 사각형 ABCD에서 변 BC를 점 E까지 연장했습니다. ∠D = ${a}°일 때 ∠ABE의 크기를 구하세요.`, subtype: "cyclic-quad", html: "", answer: `${a}°`, solution: `∠ABE는 ∠ABC의 외각이고, 내접사각형에서 한 외각은 그 이웃하지 않는 맞은편 내각과 같습니다. ∠ABE = ∠D = ${a}°입니다.`, family: "cyclic-ext" });
+  if (kind === "ext") return problem({ prompt: `원에 내접하는 사각형 ABCD에서 변 CB를 B 쪽으로 늘인 선 위에 점 E가 있습니다. ∠D = ${a}°일 때 ∠ABE의 크기를 구하세요.`, subtype: "cyclic-quad", html: "", answer: `${a}°`, solution: `∠ABE는 ∠ABC의 외각이고, 내접사각형에서 한 외각은 그 이웃하지 않는 맞은편 내각과 같습니다. ∠ABE = ∠D = ${a}°입니다.`, family: "cyclic-ext" });
   // ∠P를 20° 이상으로 두어 두 연장선이 B·C 너머에서 만나게 한다.
   const d = randomInt(50, Math.min(100, 160 - a));
   return problem({ prompt: `원에 내접하는 사각형 ABCD에서 변 AB의 연장선과 변 DC의 연장선이 점 P에서 만납니다. ∠A = ${a}°, ∠D = ${d}°일 때 ∠P의 크기를 구하세요.`, subtype: "cyclic-quad", html: "", answer: `${180 - a - d}°`, solution: `삼각형 PAD에서 ∠P = 180° − ∠A − ∠D = 180° − ${a}° − ${d}° = ${180 - a - d}°입니다.`, family: "cyclic-tri" });

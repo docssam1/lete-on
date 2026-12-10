@@ -825,7 +825,7 @@ function c3CyclicQuad({ difficulty = 2 }) {
     return problem({
       prompt: `육각형 ABCDEF가 원에 내접합니다. ∠B = ${B}°, ∠D = ${Dd}°일 때, ∠F는 몇 도인가요?`,
       subtype: "cyclic", html: svg(300, 290, body, "원에 내접하는 육각형"), answer: deg(F),
-      solution: `대각선 AC, CE, EA로 세 개의 내접사각형 ABCE … 대신 원주각으로 보면 ∠B = (호 AC 반대쪽 호)의 반, ∠D = (호 CE 반대쪽 호)의 반, ∠F = (호 EA 반대쪽 호)의 반입니다. 세 각이 보는 호를 모두 더하면 원 두 바퀴(720°)이므로 ∠B + ∠D + ∠F = 360°, ∠F = 360 − ${B} − ${Dd} = ${F}°입니다.`,
+      solution: `원주각의 크기는 그 각이 보는 호의 크기의 절반입니다. ∠B = (호 AC 반대쪽 호)의 반, ∠D = (호 CE 반대쪽 호)의 반, ∠F = (호 EA 반대쪽 호)의 반입니다. 세 각이 보는 호의 크기를 모두 더하면 원 두 바퀴(720°)이므로 ∠B + ∠D + ∠F = 360°, ∠F = 360 − ${B} − ${Dd} = ${F}°입니다.`,
       family: "cyclic-hexagon", meta: { B, D: Dd }
     });
   }
