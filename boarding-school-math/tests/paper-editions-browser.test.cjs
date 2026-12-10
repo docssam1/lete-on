@@ -350,14 +350,17 @@ test('2026 AIME II question 2 shows the three routes before the count in both re
  }finally{await page.close();}
 });
 
-test('2026 AIME II questions 3–7 and 9 synchronize their own figures and localized steps in both reviews',async()=>{
+test('2026 AIME II questions 3–10 and 13 synchronize their own figures and localized steps in both reviews',async()=>{
  const cases=[
   [3,['coordinate-candidates','candidate-elimination','coordinate-area','allowed-heights'],/503/,['C 的两个可能位置','Possible locations of C','가능한 C']],
   [4,['single-digits','base-and-place-value','two-digit-cases','three-digit-complement','digit-count-total'],/279/,['一位数','One digit','한 자리']],
   [5,['equal-draw-patterns','combination-ratios','first-five-totals','sum-of-totals'],/190/,['红珠 r','Red r','빨간 공 r']],
   [6,['parabola-point','circle-distance','radius-nine','vertex-contact'],/50/,['圆心','Centre of the circles','원의 중심']],
   [7,['coin-boundaries','next-coin-outcomes','coin-state-table','required-probability'],/754/,['爱丽丝','Alice','앨리스']],
-  [9,['divisor-exponents','tail-less-than-one','last-three-coefficients','last-three-digits'],/669/,['8 的因数','Divisors of 8','8의 약수']]
+  [8,['incenter-contact','incenter-perimeter','incenter-divisibility','incenter-parameter','incenter-minimum'],/245/,['内切圆和切点','Incircle and point of contact','내접원과 접점']],
+  [9,['divisor-exponents','tail-less-than-one','last-three-coefficients','last-three-digits'],/669/,['8 的因数','Divisors of 8','8의 약수']],
+  [10,['tangent-bisector','tangent-secant-power','tangent-integer-bound','tangent-maximum'],/340/,['角平分线','Angle bisector','각의 이등분선']],
+  [13,['cousin-triple-block','cousin-chain-options','cousin-factors','cousin-minimum'],/107/,['三个连续整数','Three consecutive integers','연속한 세 수']]
  ];
  for(const [number,marks,answer,firstLabels] of cases){
   const page=await open('&locale=zh-Hans&form=II#aime-2026II-q'+number,15,'aime',true,2026);

@@ -1306,7 +1306,29 @@
     "2026|II|8": reviewedEntry(2026,"II",8,245,
       {"zh-Hans":"内心、海伦公式与有理数",ko:"내심, 헤론 공식과 유리수",en:"Incenters, Heron’s formula, and rationality"},
       {"zh-Hans":["切点中点", "海伦公式", "有理数参数与整除"],ko:["접점과 중점", "헤론 공식", "유리수 매개변수와 배수 조건"],en:["midpoint of tangency", "Heron’s formula", "rational parameters and divisibility"]},
-      {"zh-Hans":["令AB=BC=a、AC=b。内切圆切AC于中点，结合海伦公式得AI²=ab²/(2a+b)。周长比为(2a+b)/(2AI+b)=125/6。令√(a/(2a+b))=p/q为最简分数，整理得125(q²−2p²)(q+2p)=6q³。","整除与奇偶条件迫使q=10w，且因p与q互素，方程推出w=1、p=7。于是a=49m、b=2m；AI=7m/5为整数要求5|m，最小m=5，故a=245。"],ko:["AB=BC=a, AC=b라 둡니다. 내접원이 AC의 중점을 지나 접하므로 헤론 공식으로 AI²=ab²/(2a+b)를 얻습니다. 둘레 비는(2a+b)/(2AI+b)=125/6입니다. √(a/(2a+b))=p/q를 기약분수로 두어 정리하면125(q²−2p²)(q+2p)=6q³입니다.","약수·홀짝 조건에서 q=10w이고 서로소 조건을 적용하면 w=1, p=7입니다. 따라서 a=49m, b=2m이고 AI=7m/5도 정수여야 하므로5|m입니다. 최소 m=5에서 a=245입니다."],en:["Let AB=BC=a and AC=b. The incircle touches AC at its midpoint; Heron’s formula gives AI²=ab²/(2a+b). The perimeter ratio is (2a+b)/(2AI+b)=125/6. Write √(a/(2a+b))=p/q in lowest terms; rearranging yields 125(q²−2p²)(q+2p)=6q³.","Divisibility and parity force q=10w, and coprimality in the equation gives w=1 and p=7. Then a=49m, b=2m, and AI=7m/5 must be an integer, so 5 divides m. The least m is 5, giving a=245."]}),
+      {
+        "ko": [
+          "내접원은 AC의 중점 M에서 접합니다. AB=BC=a, AC=b, IM=r라 두면 AI²=r²+b²/4입니다. 헤론 공식으로 구한 넓이를 반둘레로 나누어 r을 구한 뒤 대입하면 AI²=(ab²)/(2a+b)입니다.",
+          "AI=CI이므로 둘레의 비는 (2a+b)/(2AI+b)=125/6입니다. (AI)/b=p/q를 기약분수로 두면 aq²=p²(2a+b)입니다. p와 q는 서로소이므로 a=mp²로 쓸 수 있고, b=m(q²−2p²)입니다.",
+          "둘레 조건에 대입하면 125(q²−2p²)(q+2p)=6q³입니다. 5는 q의 약수입니다. q가 홀수이면 왼쪽은 홀수이고 오른쪽은 짝수이므로 q=10w로 둡니다. 정리한 식은 (50w²−p²)(p+5w)=12w³입니다. 왼쪽 두 인수가 각각 w와 서로소이므로 w=1입니다.",
+          "q=10을 대입하면 (50−p²)(p+5)=12입니다. 50−p²가 양수이므로 p≤7입니다. p≤6이면 왼쪽이 14×6 이상입니다. p=7이면 1×12이므로 조건이 성립합니다.",
+          "따라서 a=49m, b=2m, AI=7m/5입니다. AI가 정수이려면 m은 5의 배수이고 가장 작은 m은 5입니다. 이때 두 삼각형의 둘레는 각각 500과 24이므로 AB의 최솟값은 245입니다."
+        ],
+        "en": [
+          "The incircle touches AC at its midpoint M. Set AB=BC=a, AC=b and IM=r. Then AI²=r²+b²/4. Find r by dividing the area from Heron’s formula by the semiperimeter. Substituting gives AI²=(ab²)/(2a+b).",
+          "Because AI=CI, the perimeter ratio is (2a+b)/(2AI+b)=125/6. Write (AI)/b=p/q in lowest terms to get aq²=p²(2a+b). Since p and q are coprime, a=mp² for some integer m, and b=m(q²−2p²).",
+          "Substitute into the perimeter condition to obtain 125(q²−2p²)(q+2p)=6q³. This forces 5 to divide q. If q were odd, the left side would be odd and the right side even. Put q=10w and simplify to (50w²−p²)(p+5w)=12w³. Each factor on the left is coprime to w, so w=1.",
+          "With q=10, the equation becomes (50−p²)(p+5)=12. The positive factor 50−p² forces p≤7. For p≤6 the product is at least 14×6. At p=7 it equals 1×12, as required.",
+          "Now a=49m, b=2m and AI=7m/5. To make AI an integer, the smallest possible m is 5. The two perimeters are then 500 and 24, so the minimum of AB is 245."
+        ],
+        "zh-Hans": [
+          "内切圆与 AC 相切于中点 M。设 AB=BC=a，AC=b，IM=r，则 AI²=r²+b²/4。用海伦公式求面积，再除以半周长求得 r。代入后得到 AI²=(ab²)/(2a+b)。",
+          "由于 AI=CI，周长比为 (2a+b)/(2AI+b)=125/6。设最简分数 (AI)/b=p/q，得 aq²=p²(2a+b)。p 和 q 互质，因此可设 a=mp²，于是 b=m(q²−2p²)。",
+          "代入周长关系得 125(q²−2p²)(q+2p)=6q³。因此 q 是 5 的倍数。若 q 为奇数，左边为奇数，右边为偶数。因此可设 q=10w，化简得 (50w²−p²)(p+5w)=12w³。左边的两个因数都与 w 互质，因此 w=1。",
+          "代入 q=10，得 (50−p²)(p+5)=12。因为 50−p² 为正，所以 p≤7。若 p≤6，左边至少是 14×6。p=7 时，左边等于 1×12，满足条件。",
+          "所以 a=49m，b=2m，AI=7m/5。为使 AI 为整数，m 最小取 5。此时两三角形的周长分别为 500 和 24，因此 AB 的最小值是 245。"
+        ]
+      }),
     "2026|II|9": reviewedEntry(2026,"II",9,669,
       {"zh-Hans":"无穷级数与因数个数",ko:"무한급수와 약수의 개수",en:"Infinite series and divisor counts"},
       {"zh-Hans":["等比级数展开", "因数分类", "截取小数位"],ko:["등비급수 전개", "약수별 계수", "소수 부분 자르기"],en:["geometric-series expansion", "divisor-count coefficients", "truncating the decimal expansion"]},
@@ -1333,7 +1355,26 @@
     "2026|II|10": reviewedEntry(2026,"II",10,340,
       {"zh-Hans":"圆幂、角平分线定理与整除",ko:"원의 거듭제곱, 각의 이등분선 정리와 배수",en:"Power of a point, angle-bisector theorem, and divisibility"},
       {"zh-Hans":["切线幂定理", "角平分线定理", "正整数限制"],ko:["접선에 대한 점의 거듭제곱", "각의 이등분선 정리", "양의 정수 조건"],en:["tangent-secant power", "angle-bisector theorem", "positive-integer constraints"]},
-      {"zh-Hans":["角平分线定理给BD:DC=200:225=8:9，令BD=8t、DC=9t。切线幂定理给BD²=BE·BA、DC²=CF·CA，因此AE=200−8t²/25、AF=225−9t²/25。","AE、AF为正整数迫使t=5s且200−8s²>0，故s≤4。BC=17t=85s最大在s=4取得340；此时各长度均为正整数，且三角形不等式成立。"],ko:["각의 이등분선 정리에서 BD:DC=200:225=8:9이므로 BD=8t, DC=9t라 둡니다. 접선에 대한 점의 거듭제곱으로 BD²=BE·BA, DC²=CF·CA를 얻어 AE=200−8t²/25, AF=225−9t²/25입니다.","AE와 AF가 양의 정수이려면 t=5s이고 200−8s²>0이므로 s≤4입니다. BC=17t=85s는 s=4일 때 최대340이며, 이때 모든 조건과 삼각형 부등식이 성립합니다."],en:["The angle-bisector theorem gives BD:DC=200:225=8:9, so write BD=8t and DC=9t. Power of a point at B and C yields AE=200−8t²/25 and AF=225−9t²/25.","For AE and AF to be positive integers, t=5s and 200−8s²>0, so s≤4. Since BC=17t=85s, its maximum is 340 at s=4; all lengths are positive integers and satisfy the triangle inequality."]}),
+      {
+        "ko": [
+          "각의 이등분선 정리로 BD:DC=AB:AC=8:9입니다. BD=8t, DC=9t로 두면 t는 두 정수 길이의 차 DC−BD이므로 양의 정수입니다.",
+          "접선과 할선의 관계에서 B는 BD²=BE·BA, C는 DC²=CF·CA를 만족합니다. 전체 길이에서 바깥쪽 길이를 빼면 AE=200−8t²/25, AF=225−9t²/25입니다.",
+          "AE가 정수이므로 25는 8t²를 나눕니다. 25와 8은 서로소이므로 t=5s로 둘 수 있습니다. AE=200−8s²>0을 만족하는 양의 정수 s는 1부터 4까지입니다.",
+          "BC=17t=85s이므로 340 이하입니다. s=4이면 BD=160, DC=180, AE=72, AF=81로 모두 양의 정수입니다. 200+225>340이므로 삼각형도 만들 수 있습니다. BC의 최댓값은 340입니다."
+        ],
+        "en": [
+          "The angle-bisector theorem gives BD:DC=AB:AC=8:9. Set BD=8t and DC=9t. Their difference DC−BD is t, so t is a positive integer.",
+          "Apply the tangent-secant theorem at B and C to get BD²=BE·BA and DC²=CF·CA. Subtract the exterior portions from the full side lengths to obtain AE=200−8t²/25 and AF=225−9t²/25.",
+          "Since AE is an integer, 25 divides 8t². Since 25 and 8 are coprime, t=5s for an integer s. The condition AE=200−8s²>0 leaves the positive integers 1 through 4 for s.",
+          "BC=17t=85s, so BC≤340. At s=4, the lengths BD=160, DC=180, AE=72 and AF=81 are positive integers. The triangle exists since 200+225>340. The greatest possible BC is 340."
+        ],
+        "zh-Hans": [
+          "由角平分线定理，BD:DC=AB:AC=8:9。设 BD=8t，DC=9t。由于 t=DC−BD 是两段整数长度的差，所以 t 是正整数。",
+          "由切割线定理，在 B 点有 BD²=BE·BA，在 C 点有 DC²=CF·CA。从整条边长减去圆外的一段，得 AE=200−8t²/25，AF=225−9t²/25。",
+          "因为 AE 是整数，25 整除 8t²。由于 25 与 8 互质，可设 t=5s。由 AE=200−8s²>0 可知，正整数 s 只能取 1 到 4。",
+          "BC=17t=85s，所以 BC≤340。取 s=4 时，BD=160，DC=180，AE=72，AF=81，都是正整数。又因为 200+225>340，三角形可以构成，所以 BC 的最大值是 340。"
+        ]
+      }),
     "2026|II|11": reviewedEntry(2026,"II",11,132,
       {"zh-Hans":"多项式根与韦达定理",ko:"다항식의 근과 비에타 정리",en:"Polynomial roots and Vieta’s formulas"},
       {"zh-Hans":["平方根符号选择", "对称多项式", "因式验证"],ko:["제곱근의 부호 선택", "대칭식", "인수분해 검산"],en:["sign choices of square roots", "symmetric polynomials", "factor verification"]},
@@ -1344,8 +1385,27 @@
       {"zh-Hans":["将相对边10和18置于互相垂直的水平轴，四条其余边长5√10，可设顶点为(−5,0,12),(5,0,12),(0,−9,0),(0,9,0)。两种镜面对称使两球心都在z轴上。等距于顶点得外接球心S=(0,0,11/3)。","令内切球心R=(0,0,t)。相邻两面的平面方程可取4y−3z+36=0及12x+5z=0；点到两面的距离相等给(36−3t)/5=5t/13，故t=117/16。RS=117/16−11/3=175/48，分子分母之和223。"],ko:["길이10,18인 서로 마주 보는 변을 서로 수직인 수평축에 놓으면 나머지 네 변은5√10입니다. 꼭짓점을 (−5,0,12),(5,0,12),(0,−9,0),(0,9,0)으로 둘 수 있고, 두 대칭 때문에 두 구의 중심은 z축 위에 있습니다. 꼭짓점까지의 거리로 외접구 중심은 S=(0,0,11/3)입니다.","내접구 중심을 R=(0,0,t)라 둡니다. 인접한 두 면의 평면은 4y−3z+36=0, 12x+5z=0이므로 거리가 같다는 식은(36−3t)/5=5t/13입니다. t=117/16, 따라서 RS=117/16−11/3=175/48이고 m+n=223입니다."],en:["Place the opposite edges of lengths 10 and 18 on perpendicular horizontal axes; the other four edges are 5√10. Coordinates can be (−5,0,12),(5,0,12),(0,−9,0),(0,9,0). Symmetry puts both sphere centers on the z-axis. Equal distances to vertices give the circumcenter S=(0,0,11/3).","Let the insphere center be R=(0,0,t). Two adjacent face planes are 4y−3z+36=0 and 12x+5z=0. Equating distances gives (36−3t)/5=5t/13, so t=117/16. Then RS=117/16−11/3=175/48 and m+n=223."]}),
     "2026|II|13": reviewedEntry(2026,"II",13,107,
       {"zh-Hans":"集合映射与乘法原理",ko:"집합의 일대일 대응과 곱셈 원리",en:"Set injections and the multiplication principle"},
-      {"zh-Hans":["블록与链", "映射碰撞", "质因数分解优化"],ko:["연속 블록과 사슬", "함수값 충돌", "소인수분해 최적화"],en:["blocks and chains", "collisions of images", "prime-factor optimization"]},
-      {"zh-Hans":["把每个x∈S映到S外的x−1或x+1，且像不能重复。S的连续块长度只能为1或2。仅隔一个整数的块会相互争用像，应合并成链；含k个单点块的链有k+1种像集，含双点块的链不增加可行数。","独立链的选择数相乘，需将4040=2³·5·101写成因子乘积，并最小化Σ(f−1)。把合数因子拆成质因子会降低代价，所以最小值为(2−1)·3+(5−1)+(101−1)=107，且可由对应单点链实现。"],ko:["각 x∈S를 S 바깥의 x−1 또는 x+1로 서로 다른 값에 대응시킵니다. S의 연속한 블록 길이는1 또는2여야 합니다. 한 정수가 비어 있는 간격으로 이어진 블록은 사슬로 묶이며, 단일 원소 블록 k개인 사슬은 k+1개의 상을 만듭니다. 두 원소 블록은 경우의 수를 늘리지 않습니다.","서로 떨어진 사슬의 수는 곱해지므로4040=2³·5·101을 인수로 나누어 Σ(f−1)을 최소화합니다. 합성 인수는 소인수로 쪼갤수록 비용이 줄어 최소값은3(2−1)+(5−1)+(101−1)=107이며 실제 사슬로 만들 수 있습니다."],en:["Map each x∈S injectively to x−1 or x+1 outside S. Consecutive blocks of S can have length only 1 or 2. Blocks separated by one missing integer interact and form a chain; a chain of k singleton blocks has k+1 image sets, while double blocks do not add choices.","Independent chains multiply, so factor 4040=2³·5·101 while minimizing Σ(f−1). Splitting composite factors into primes lowers the cost, giving 3(2−1)+(5−1)+(101−1)=107, attainable with separated singleton chains."]}),
+      {"zh-Hans":["连续数段与链", "映射碰撞", "质因数分解优化"],ko:["연속 블록과 사슬", "함수값 충돌", "소인수분해 최적화"],en:["blocks and chains", "collisions of images", "prime-factor optimization"]},
+      {
+        "ko": [
+          "각 원소 x는 S에 속하지 않는 x−1 또는 x+1과 짝을 이룹니다. 연속한 세 수가 모두 S에 있으면 가운데 수와 짝을 이룰 수가 없습니다. 따라서 연속한 수의 묶음에는 원소가 한 개 또는 두 개만 있습니다.",
+          "두 묶음 사이에 수가 하나 비어 있으면 두 묶음이 같은 수를 고를 수 있으므로 하나의 사슬로 봅니다. 오른쪽을 고른 다음 왼쪽을 고르면 같은 수가 겹칩니다. 따라서 원소가 하나인 묶음 k개의 사슬에서는 왼쪽으로 옮기는 묶음의 수를 0에서 k까지 고를 수 있고, 짝 집합은 k+1개입니다.",
+          "원소가 두 개인 묶음은 두 바깥쪽 수와 짝을 이룹니다. 이런 묶음이 사슬에 하나면 다른 모든 짝이 결정되고, 두 개 이상이면 겹침을 피할 수 없습니다. 그러므로 선택을 만드는 사슬의 k+1을 곱하면 4040입니다. 인수 gh를 g와 h로 나누면 필요한 원소 수는 gh−1에서 (g−1)+(h−1)로 줄어듭니다.",
+          "4040의 소인수 2, 2, 2, 5, 101에 대응하는 필요한 원소 수는 1, 1, 1, 4, 100입니다. 이 크기의 사슬을 충분히 띄워 놓으면 실제로 짝 집합이 4040개 생깁니다. 따라서 S의 원소 수는 최소 107입니다."
+        ],
+        "en": [
+          "Each x in S must be paired with x−1 or x+1 outside S. If three consecutive integers belong to S, the middle integer has no partner. So a block of consecutive integers in S contains one or two elements.",
+          "Blocks separated by one missing integer compete for the same partner, so join them into a chain. A right choice followed by a left choice would repeat a partner. In a chain of k singletons, choose how many initial blocks move left, from zero to k. The remaining blocks move right, giving k+1 different sets of partners.",
+          "A two-element block must use both its outside neighbours. One such block fixes the whole chain and two force a collision. Multiply the k+1 counts from the chains with choices to get 4040. Splitting a composite factor gh into g and h cuts the number of elements from gh−1 to (g−1)+(h−1).",
+          "The prime factors 2, 2, 2, 5 and 101 require chains with 1, 1, 1, 4 and 100 elements. Separate those chains far enough, and the choices multiply to exactly 4040. The minimum number of elements in S is 107."
+        ],
+        "zh-Hans": [
+          "S 中每个 x 都须与 S 之外的 x−1 或 x+1 配对。若三个连续整数都在 S 中，中间的整数无法配对。因此，S 中每个连续整数数段只能含一个或两个元素。",
+          "两数段之间只空一个整数时，它们可能选到同一个配对数，因此把它们连成一条链。相邻两段先向右、再向左会选到同一个数。一条包含 k 个单元素数段的链中，可让最前面的 0 到 k 段向左，其余向右，得到 k+1 种不同的配对集合。",
+          "双元素数段必须各自与外侧的两个邻数配对。链中若有一段这样的数段，整条链的配对就确定了。若有两段，就必然发生冲突。把有选择的各链的 k+1 相乘，结果为 4040。把合数因数 gh 拆成 g 和 h，所需元素由 gh−1 减为 (g−1)+(h−1)。",
+          "4040 的质因数 2、2、2、5、101 对应 1、1、1、4、100 个元素。让这五条链相隔足够远，就能得到恰好 4040 种配对集合，所以 S 最少含 107 个元素。"
+        ]
+      }),
     "2026|II|14": reviewedEntry(2026,"II",14,157,
       {"zh-Hans":"自定义运算与有序分拆",ko:"정의된 연산과 순서 있는 분할",en:"Defined operations and ordered compositions"},
       {"zh-Hans":["前缀奇偶性", "被减项总和", "分段计数"],ko:["앞부분 합의 홀짝", "빼는 항의 합", "구간별 세기"],en:["prefix parity", "sum of subtracted terms", "segment counting"]},

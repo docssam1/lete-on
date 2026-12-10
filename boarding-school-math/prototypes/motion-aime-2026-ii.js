@@ -314,6 +314,159 @@
       mark('last-three-digits',visual+formula(250,227,['600 + 60 + 9 = 669'],t,25));
   }
 
+  const incenterLabels=[
+    ['내접원과 접점','둘레의 비','서로소','가능한 p','정수 길이'],
+    ['Incircle and point of contact','Ratio of perimeters','Coprime','Possible values of p','Integer lengths'],
+    ['内切圆和切点','周长之比','互质','p 的可能值','整数边长']
+  ];
+  const insideA=[30,202],insideB=[120,36],insideC=[210,202],midpoint=[120,202];
+  const inradius=90*166/(90+Math.hypot(90,166));
+  const insideI=[120,202-inradius];
+  function isoscelesBase(){
+    return segment(insideA,insideB)+segment(insideB,insideC)+segment(insideC,insideA)+
+      '<circle cx="120" cy="'+insideI[1]+'" r="'+inradius+'" fill="none" stroke="'+C.line+'" stroke-width="1.5"/>'+
+      text(21,216,'A')+text(120,26,'B')+text(219,216,'C')+
+      text(63,110,'a',{size:16})+text(177,110,'a',{size:16});
+  }
+  function incircle(step,t,locale){
+    const [contact,ratio,coprime,values,integers]=incenterLabels[locale];
+    if(step<=2){
+      const drawing=isoscelesBase()+stroke(insideI,midpoint,C.blue,stageInk(step,1,t))+
+        stroke(insideA,insideI,C.teal,stageInk(step,1,t))+stroke(insideI,insideC,C.teal,stageInk(step,1,t))+
+        dot(...insideI,3)+dot(...midpoint,3)+text(109,insideI[1]-9,'I',{size:15})+
+        text(120,224,'M',{size:15})+text(131,181,'r',{size:15,color:C.blue})+formula(79,221,[['b','2']],1,14);
+      if(step===1){
+        return mark('incenter-contact',drawing+note(359,44,contact)+
+          formula(359,90,['AI² = r² + ',['b²','4']],part(t,0,.5))+
+          formula(359,148,['r² = ',['b²','4'],' · ',['2a−b','2a+b']],part(t,.36,.78),19)+
+          formula(359,215,['AI² = ',['ab²','2a+b']],part(t,.68,1),21));
+      }
+      return mark('incenter-perimeter',drawing+note(359,42,ratio)+
+        formula(359,78,[['2a+b','2AI+b'],' = ',['125','6']],part(t,0,.4))+
+        formula(359,133,[['AI','b'],' = ',['p','q']],part(t,.29,.63),19)+
+        formula(359,182,['a = mp²'],part(t,.57,.83),19)+
+        formula(359,220,['b = m(q²−2p²)'],part(t,.77,1),19));
+    }
+    if(step===3){
+      return mark('incenter-divisibility',formula(250,52,['125(q²−2p²)(q+2p) = 6q³'],part(t,0,.33),22)+
+        formula(250,106,['q = 10w'],part(t,.27,.53),24)+
+        formula(250,157,['(50w²−p²)(p+5w) = 12w³'],part(t,.45,.77),23)+
+        note(147,214,coprime+' · p, w')+formula(349,220,['w = 1'],part(t,.7,1),24));
+    }
+    if(step===4){
+      return mark('incenter-parameter',note(250,36,values)+
+        formula(250,75,['(50−p²)(p+5) = 12'],part(t,0,.37),24)+
+        formula(250,131,['1 ≤ p ≤ 6  ⇒  (50−p²)(p+5) ≥ 84'],part(t,.28,.72),20)+
+        formula(250,207,['p = 7  ⇒  1 × 12 = 12'],part(t,.64,1),23));
+    }
+    return mark('incenter-minimum',note(250,42,integers)+
+      formula(250,91,['a = 49m    b = 2m    AI = ',['7m','5']],part(t,0,.43),21)+
+      formula(250,152,['m = 5    b = 10    AI = 7'],part(t,.33,.75),23)+
+      formula(250,213,['AB = 49 × 5 = 245'],part(t,.65,1),27));
+  }
+
+  const bisectorLabels=[
+    ['각의 이등분선','접선과 할선','양의 정수 조건','가능한 최댓값'],
+    ['Angle bisector','Tangent and secants','Positive integers','Greatest possible length'],
+    ['角平分线','切线和割线','正整数条件','最大可能长度']
+  ];
+  // Equal axis scales at the maximizing configuration. The earlier panels label only general quantities.
+  const bisectorScale=.68, bisectorX=(200**2-225**2+340**2)/(2*340);
+  const bisectorY=Math.sqrt(200**2-bisectorX**2);
+  const bisectorPoint=(x,y)=>[19+bisectorScale*x,215-bisectorScale*y];
+  const cornerA=bisectorPoint(bisectorX,bisectorY),cornerB=bisectorPoint(0,0);
+  const cornerC=bisectorPoint(340,0),cornerD=bisectorPoint(160,0);
+  const bisectorRadius=((bisectorX-160)**2+bisectorY**2)/(2*bisectorY)*bisectorScale;
+  const secantPoint=(end,fraction)=>cornerA.map((coordinate,i)=>mix(coordinate,end[i],fraction));
+  const cornerE=secantPoint(cornerB,72/200),cornerF=secantPoint(cornerC,81/225);
+  function bisectorBase(){
+    return segment(cornerB,cornerA)+segment(cornerA,cornerC)+segment(cornerB,cornerC)+
+      '<circle cx="'+cornerD[0]+'" cy="'+(cornerD[1]-bisectorRadius)+'" r="'+bisectorRadius+
+      '" fill="none" stroke="'+C.line+'" stroke-width="1.5"/>'+
+      text(cornerA[0],cornerA[1]-10,'A')+text(19,235,'B')+text(cornerC[0],235,'C')+
+      text(cornerD[0],235,'D')+dot(...cornerD,3)+dot(...cornerE,3)+dot(...cornerF,3)+
+      text(cornerE[0]-13,cornerE[1]+1,'E',{size:15})+text(cornerF[0]+12,cornerF[1]-3,'F',{size:15});
+  }
+  function tangentSecants(step,t,locale){
+    const [bisector,secants,integers,maximum]=bisectorLabels[locale];
+    let art=bisectorBase();
+    if(step===1){
+      art+=mark('tangent-bisector',stroke(cornerA,cornerD,C.blue,part(t,0,.63))+
+        text(71,197,'8t',{size:18,color:C.teal})+text(188,197,'9t',{size:18,color:C.blue})+
+        note(368,55,bisector)+formula(368,112,[['BD','DC'],' = ',['200','225'],' = ',['8','9']],part(t,.27,.76),21)+
+        formula(368,172,['t = DC − BD'],part(t,.68,1),24));
+      return art;
+    }
+    if(step===2){
+      art+=mark('tangent-secant-power',stroke(cornerB,cornerD,C.teal,part(t,0,.43))+
+        stroke(cornerC,cornerD,C.blue,part(t,.18,.6))+stroke(cornerB,cornerA,C.teal,part(t,0,.43))+
+        stroke(cornerC,cornerA,C.blue,part(t,.18,.6))+note(370,42,secants)+
+        formula(370,83,['BD² = BE · BA'],part(t,0,.42),20)+
+        formula(370,119,['DC² = CF · CA'],part(t,.19,.55),20)+
+        formula(370,166,['AE = 200 − ',['8t²','25']],part(t,.43,.8),20)+
+        formula(370,220,['AF = 225 − ',['9t²','25']],part(t,.68,1),20));
+      return art;
+    }
+    if(step===3){
+      return art+mark('tangent-integer-bound',note(370,51,integers)+
+        formula(370,101,['t = 5s'],part(t,0,.43),24)+
+        formula(370,156,['AE = 200 − 8s² > 0'],part(t,.32,.74),22)+
+        formula(370,211,['1 ≤ s ≤ 4'],part(t,.66,1),24));
+    }
+    return art+mark('tangent-maximum',stroke(cornerB,cornerC,C.teal,part(t,0,.46))+
+      note(370,48,maximum)+formula(370,93,['BC = 85s ≤ 340'],part(t,0,.53),24)+
+      formula(370,145,['BD = 160   DC = 180'],part(t,.42,.76),20)+
+      formula(370,193,['AE = 72     AF = 81'],part(t,.66,1),20));
+  }
+
+  const cousinLabels=[
+    ['연속한 세 수','가운데 수는 옮길 곳이 없어요','한 칸을 두고 이어진 수','고를 수 있는 짝 집합','합성수를 두 인수로 나누기','각 사슬의 원소 수'],
+    ['Three consecutive integers','No destination for the middle integer','One gap connects the integers','Possible sets of partners','Split a composite factor','Elements in each chain'],
+    ['三个连续整数','中间的数没有可配对的位置','相隔一个数连成一链','可能的配对集合','把合数拆成两个因数','各链的元素个数']
+  ];
+  const blockedColor='#a13a36';
+  function chainRow(y,omit,progress){
+    let art='';
+    for(let i=0;i<7;i++){
+      const x=100+50*i;
+      const taken=i%2===1, matched=!taken&&i!==omit;
+      art+=rect(x-17,y-13,34,26,{fill:taken?C.light:matched?C.paper:'none',stroke:matched?C.teal:C.line})+
+        text(x,y+5,i+1,{size:15,color:taken?C.ink:matched?C.teal:C.muted});
+      if(taken){
+        const direction=i<omit?-1:1;
+        const from=[x+direction*18,y],to=[x+direction*31,y];
+        art+=stroke(from,to,C.teal,progress);
+        if(progress>.7)art+=segment(to,[to[0]-direction*5,y+3],C.teal,2)+
+          segment(to,[to[0]-direction*5,y-3],C.teal,2);
+      }
+    }
+    return art;
+  }
+  function cousins(step,t,locale){
+    const [three,stuck,gaps,sets,split,sizes]=cousinLabels[locale];
+    if(step===1){
+      const diagram=[1,2,3,4,5].map((n,i)=>cell(90+64*i,78,64,53,String(n),n>1&&n<5)).join('');
+      const reject=(x)=>stroke([x-9,150],[x+9,168],blockedColor,t)+stroke([x+9,150],[x-9,168],blockedColor,t);
+      return mark('cousin-triple-block',note(250,42,three)+diagram+reject(185)+reject(315)+
+        formula(250,165,['2 ← 3 → 4'],t,23)+note(250,220,stuck));
+    }
+    if(step===2){
+      const rows=[0,2,4,6].map((omit,i)=>chainRow(65+42*i,omit,part(t,i*.18,i*.18+.38))).join('');
+      return mark('cousin-chain-options',note(250,27,gaps)+rows+note(179,235,sets)+
+        formula(378,241,['3 + 1 = 4'],part(t,.76,1),23));
+    }
+    if(step===3){
+      return mark('cousin-factors',note(250,42,split)+
+        formula(250,90,['∏(kᵢ + 1) = 4040'],part(t,0,.43),25)+
+        formula(250,148,['(g−1) + (h−1) < gh−1'],part(t,.3,.76),25)+
+        formula(250,215,['4040 = 2³ × 5 × 101'],part(t,.66,1),24));
+    }
+    const factors=['2','2','2','5','101'], lengths=['1','1','1','4','100'];
+    return mark('cousin-minimum',note(250,39,sizes)+factors.map((factor,i)=>
+      cell(63+75*i,61,75,42,factor)+cell(63+75*i,103,75,42,lengths[i],true)).join('')+
+      formula(250,214,['1 + 1 + 1 + 4 + 100 = 107'],t,25));
+  }
+
   coordinates.viewBox=numerals.viewBox=selections.viewBox='0 0 500 256';
   coordinates.stepCount=4;
   coordinates.base=axesABED;
@@ -325,5 +478,12 @@
   series.stepCount=4;
   probability.viewBox=series.viewBox='0 0 500 257';
   selections.stepCount=4;
-  window.GFIELDProcessAIMEII2026=Object.freeze({2:paths,3:coordinates,4:numerals,5:selections,6:tangency,7:probability,9:series});
+  incircle.viewBox=tangentSecants.viewBox='0 0 500 256';
+  incircle.stepCount=5;
+  incircle.base=isoscelesBase;
+  tangentSecants.stepCount=4;
+  tangentSecants.base=bisectorBase;
+  cousins.viewBox='0 0 500 256';
+  cousins.stepCount=4;
+  window.GFIELDProcessAIMEII2026=Object.freeze({2:paths,3:coordinates,4:numerals,5:selections,6:tangency,7:probability,8:incircle,9:series,10:tangentSecants,13:cousins});
 })();
