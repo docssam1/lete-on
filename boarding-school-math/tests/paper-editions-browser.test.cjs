@@ -507,6 +507,42 @@ test('2024 AIME II shares all fifteen diagrams and localized steps between both 
  await checkAimeBoards(2024,'II',cases);
 });
 
+test('2024 AIME I shares all fifteen localized diagram sequences across both reviews',async()=>{
+ const cases=[
+  [1,['walk-same-stop-equations','walk-subtract-shared-stop','walk-speed-and-stop','walk-new-time'],/204/,['步行用时与停留用时','Walking and stopping time','걷는 시간과 쉬는 시간']],
+  [2,['reciprocal-logs-powers','reciprocal-logs-inverse','reciprocal-logs-product'],/25/,['把对数中的指数移到前面','Bring down the powers','로그의 지수를 앞으로']],
+  [3,['counter-game-small-positions','counter-game-modulo-pattern','counter-game-count-winning-starts'],/809/,['寻找当前玩家必输的状态','Find losing positions','차례인 사람이 지는 상태 찾기']],
+  [4,['lottery-pick-two-groups','lottery-prize-draws','lottery-conditional-probability'],/116/,['选中的四个号码与其余六个号码','Four chosen numbers and six others','내 번호 네 개와 나머지 여섯 개']],
+  [5,['rectangles-original-axis','rectangles-two-bisectors','rectangles-equal-radii','rectangles-shared-line-answer'],/104/,['把两个长方形放在坐标平面上','Put the rectangles on an axis','두 직사각형을 좌표평면에 놓기']],
+  [6,['path-five-straight-runs','path-count-run-compositions','path-two-starting-directions'],/294/,['转弯四次便有五段直行','Four turns make five straight runs','네 번 꺾이면 곧은 구간은 다섯 개']],
+  [7,['real-part-modulus-four','real-part-two-terms','real-part-combine-coefficients','real-part-vector-maximum'],/540/,['z 的模是 4','z has modulus 4','절댓값이 4인 z와 그 역수']],
+  [8,['chain-centres-at-equal-height','chain-two-end-bisectors','chain-equal-base-lengths','chain-incircle-as-one-circle'],/197/,['相邻圆心之间的距离','Distance between neighbouring centres','이웃한 원의 중심 사이 거리']],
+  [9,['hyperbola-perpendicular-diagonals','hyperbola-both-lines-intersect','hyperbola-squared-diagonal-formula','hyperbola-strict-lower-bound'],/480/,['两条过原点且垂直的对角线','Two perpendicular diagonals through O','원점을 지나 서로 수직인 두 대각선']],
+  [10,['tangents-circle-setup','tangents-similar-triangle-ratio','tangents-cosine-rule','tangents-ptolemy-answer'],/113/,['外接圆与两条切线','Circumcircle and tangent lines','외접원과 두 접선']],
+  [11,['octagon-blue-to-red','octagon-count-overlaps','octagon-odd-and-two-rotations','octagon-opposite-pairs','octagon-probability-total'],/371/,['把蓝色顶点转到红色位置','Rotate blue vertices to red positions','파란 꼭짓점을 빨간 자리로']],
+  [12,['waves-absolute-value-fold','waves-paired-strips','waves-sine-difference-bound','waves-compare-two-crossings','waves-exclude-other-pairs','waves-corner-equations','waves-ratio-growth','waves-corner-two-crossings','waves-total-crossings'],/385/,['绝对值函数的四个区间','Four intervals of the absolute value','절댓값 함수의 네 구간']],
+  [13,['fourth-power-order-eight','fourth-power-four-roots','fourth-power-binomial-lift','fourth-power-least-residue'],/110/,['素数必须满足的条件','Conditions on the prime','가능한 소수의 조건']],
+  [14,['solid-box-face-diagonals','solid-centre-symmetry','solid-perpendicular-to-face','solid-inradius-value'],/104/,['长方体的面对角线与四面体','Face diagonals of a rectangular box','직육면체의 대각선과 사면체']],
+  [15,['box-sphere-space-diagonal','box-sphere-side-bounds','box-sphere-maximise-sum','box-sphere-two-equal-sides','box-sphere-compare-candidates','box-sphere-radius'],/721/,['体对角线是球的直径','A space diagonal is the diameter','공간대각선이 구의 지름']]
+ ];
+ await checkAimeBoards(2024,'I',cases);
+});
+
+test('all AIME solution titles, concepts and steps use their selected script',()=>{
+ require('../competition/aime-chinese-solutions.js');
+ const catalog=globalThis.GFIELDAIMEChineseSolutions;
+ const unexpected={ko:/\p{Script=Han}/u,en:/[\p{Script=Han}\p{Script=Hangul}]/u,'zh-Hans':/\p{Script=Hangul}/u};
+ for(const {year,form} of catalog.coverageSummary().papers){
+  for(let n=1;n<=15;n++){
+   const item=catalog.solutionFor(year,form,n);
+   for(const [locale,pattern] of Object.entries(unexpected)){
+    const text=[item.domainByLocale[locale],...item.conceptsByLocale[locale],...item.explanation[locale]].join(' ');
+    assert.doesNotMatch(text,pattern,year+' '+form+' question '+n+' '+locale);
+   }
+  }
+ }
+});
+
 test('AIME II opens the original tri-lingual worked steps and matched practice in its own paper',async()=>{
  const page=await open('&locale=en&form=II#aime-2026II-q1',15,'aime',true,2026);
  try{
