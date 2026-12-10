@@ -1004,3 +1004,26 @@ test('asking how many intersections selects the validated last step of the 2023 
   await page.close();
  }
 });
+
+test('edited AIME preserves all questions when the original ends in a separate solutions-link page', async () => {
+ const page = await open('&locale=en&form=I', 15, 'aime', false, 2023);
+ try {
+  const source = '**/images/past-contests/pdf/**';
+  await page.unroute(source);
+  await page.route(source, route => route.fulfill({
+   contentType: 'application/pdf',
+   headers: { 'access-control-allow-origin': '*' },
+   body: pdfFixture(15, true, 'Solutions: https://live.poshenloh.com/past-contests/aime/2023I/solutions')
+  }));
+  await page.locator('#edition-edited').click();
+  await page.waitForFunction(() => !document.querySelector('#edited-print').disabled &&
+    document.querySelectorAll('#edited-paper-pages .edited-question').length === 15);
+  assert.deepEqual(await page.locator('#edited-paper-pages .edited-question').evaluateAll(
+    items => items.map(item => Number(item.dataset.question))
+  ), Array.from({ length: 15 }, (_, index) => index + 1));
+  await page.locator('#edited-print').click();
+  await page.waitForFunction(() => document.querySelector('.edited-paper-print-frame')?.dataset.kind === 'questions');
+ } finally {
+  await page.close();
+ }
+});

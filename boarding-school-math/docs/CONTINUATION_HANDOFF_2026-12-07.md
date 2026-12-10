@@ -84,9 +84,10 @@
 ## 최근 8년 회차별 잔여 범위
 
 - 공개 삼언어 시험지 원고는 AMC 8 0/8, AMC 10 0/18, AMC 12 0/18, AIME 0/16이다. 영어 PDF 60회는 파일 응답과 브라우저 읽기 허용 헤더를 확인했다. 원문 전체 번역·재게시를 허용하는 범위는 MAA에 확인이 필요하다. [MAA 대회 자료 재사용 안내 사례](https://maa.org/wp-content/uploads/2024/08/2022-AMC-10A-solutions.pdf#page=2) · [MAA 연락처](https://maa.org/contact/)
+- 영어 PDF 60회차의 편집형을 실제 파일로 검수했다. 마지막에 해설 링크만 있는 페이지를 본문에서 제외하고, 한 화면을 넘는 세로 선지 묶음은 보기 사이에서 나눴다. 수정한 판에서는 60회차 모두 문항 번호 누락과 A4 영역 넘침이 없었다.
 - 2023 AMC 8 공개 화면에서 영어 PDF 22쪽, 편집형 1–25번, 그림 150개의 로드 여부를 확인했다. 편집형 A4 미리보기는 쪽당 최대 2문항 설정에서 19쪽, 최대 3문항에서 17쪽이며 2번은 다음 장에 이어진다. 한·중 해설지는 각각 25문항 13쪽이다.
 - GFIELD 해설지는 AMC 8 8회, AMC 10·12 각각 18회에 등록되어 있다. AIME 16회 해설지는 공통 데이터에서 조립되며, 모든 회차에서 공식 정답과 삼언어 해설지 입력 검사를 통과했다.
-- 각 회차 통계는 확인된 출처와 집단만 사용한다. AMC 10·12 2026 A/B 네 회차의 전체 점수 기준은 MAA EduView에 아직 확인되지 않았다. MAA의 2027 AIME 진출 고정 기준은 AMC 10 100점, AMC 12 85점이다. AIME의 학년별 분포는 수집 대상에서 제외한다. [MAA EduView](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561) · [2027 AIME 규정](https://maa.org/wp-content/uploads/2026/08/2026-27-AIME-Policies.pdf)
+- 각 회차 통계는 확인된 출처와 집단만 사용한다. AMC 10·12 2026 A/B 네 회차의 전체 점수 기준은 MAA EduView에 아직 확인되지 않았다. MAA의 2027 AIME 진출 고정 기준은 AMC 10 100점, AMC 12 85점이다. AIME의 학년별 분포는 수집 대상에서 제외한다. 2019–2022 I/II는 MAA 보관 메뉴에 8회가 확인되지만 결과표는 확보하지 못했다. [MAA 보관 메뉴](https://web.archive.org/web/20221209132228id_/http://amc-reg.maa.org/Reports/GeneralReports.aspx) [MAA EduView](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561) · [2027 AIME 규정](https://maa.org/wp-content/uploads/2026/08/2026-27-AIME-Policies.pdf)
 - GitHub Pages 실행 `48608798886`에서 경시 유사 연습 전체와 Algebra 1 교재 변경을 공개 확인했다.
 
 질문 도우미는 2023 AMC 8 7번에서 ‘교점’을 ‘만나는 점’과 같은 뜻으로 찾아 마지막 판서 단계로 연결한다. 모바일 가로 화면에서 한국어·영어·싱가포르 중국어 질문을 검사했다. 질문 응답은 기존 작성 풀이에서 찾아 표시한다.
