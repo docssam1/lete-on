@@ -41,9 +41,10 @@
   const summaries = Object.freeze({
     "2019II": Object.freeze({ title: "2019 AIME II", average: 6.47, median: 6, sourceUrl: summarySource }),
     "2020II": Object.freeze({ title: "2020 AOIME", average: 6.13, median: 6, sourceUrl: summarySource }),
-    // The archived 2022 I summaries agree on the median and give different means.
+    // The archived 2022 means differ and do not identify comparable cohorts.
+    // Display the documented median while the original reports are unavailable.
     "2022I": Object.freeze({ title: "2022 AIME I", median: 4, sourceUrl: "https://artofproblemsolving.com/wiki/index.php/AMC_historical_results#AIME_I_2" }),
-    "2022II": Object.freeze({ title: "2022 AIME II", average: 4.40, median: 4, sourceUrl: "https://artofproblemsolving.com/wiki/index.php/AMC_historical_results#AIME_II_2" })
+    "2022II": Object.freeze({ title: "2022 AIME II", median: 4, sourceUrl: "https://artofproblemsolving.com/wiki/index.php/AMC_historical_results#AIME_II_2" })
   });
   const bands = Object.freeze([
     Object.freeze({ id: "top1", label: "상위 1% 기준" }),

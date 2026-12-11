@@ -785,7 +785,9 @@ test("AIME shows the available archived values only for the matching paper", asy
       [2019, "II", "ko", "2019 AIME II", "내 점수 8/15 · 평균 6.47 · 중앙값 6", "www.ivytrack.org"],
       [2020, "II", "en", "2020 AOIME", "Your score 8/15 · Mean 6.13 · Median 6", "www.ivytrack.org"],
       [2020, "II", "zh-Hans", "2020 AOIME", "你的分数 8/15 · 平均分 6.13 · 中位数 6", "www.ivytrack.org"],
-      [2022, "II", "en", "2022 AIME II", "Your score 8/15 · Mean 4.40 · Median 4", "artofproblemsolving.com"],
+      [2022, "II", "ko", "2022 AIME II", "내 점수 8/15 · 중앙값 4", "artofproblemsolving.com"],
+      [2022, "II", "en", "2022 AIME II", "Your score 8/15 · Median 4", "artofproblemsolving.com"],
+      [2022, "II", "zh-Hans", "2022 AIME II", "你的分数 8/15 · 中位数 4", "artofproblemsolving.com"],
       [2022, "I", "ko", "2022 AIME I", "내 점수 8/15 · 중앙값 4", "artofproblemsolving.com"],
       [2022, "I", "en", "2022 AIME I", "Your score 8/15 · Median 4", "artofproblemsolving.com"],
       [2022, "I", "zh-Hans", "2022 AIME I", "你的分数 8/15 · 中位数 4", "artofproblemsolving.com"],
@@ -809,6 +811,32 @@ test("AIME shows the available archived values only for the matching paper", asy
       assert.equal(new URL(await summary.locator("a").getAttribute("href")).hostname, sourceHost);
       assert.equal(await page.locator("#aime-cohort-reference").isHidden(), true);
       assert.equal(await page.locator("#aime-score-counts").isHidden(), true);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+test("2026 AIME I uses the official report to tighten the chart comparison in three languages", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    for (const [locale, label, expectedScope] of [
+      ["ko", "낮은 점수 3,146–3,151명 · 동점 376–378명 · 높은 점수 1,218–1,224명", /공식 통계/],
+      ["en", "3,146–3,151 below your score · 376–378 at your score · 1,218–1,224 above your score", /published statistics/],
+      ["zh-Hans", "3,146–3,151 人分数较低 · 376–378 人与你同分 · 1,218–1,224 人分数较高", /公布的统计数据/],
+    ]) {
+      await page.goto(`${url}?grade=9&program=aime&year=2026&form=I&locale=${locale}`);
+      for (let question = 1; question <= 15; question++) {
+        await page.locator(`[data-question="${question}"][data-field="status"]`).selectOption(question <= 8 ? "correct" : "wrong");
+      }
+      await page.locator('.review-form-actions button[type="submit"]').click();
+      const panel = page.locator("#aime-score-counts");
+      if (!await panel.evaluate(node => node.open)) await panel.locator("summary").click();
+      assert.equal(await panel.locator("#aime-score-counts-position").innerText(), label);
+      assert.match(await panel.locator("#aime-score-counts-method").innerText(), expectedScope);
+      assert.equal(await panel.locator('[aria-current="true"] td').innerText(), "376–378");
+      assert.equal(await page.locator("#aime-historical-grade-reference").isHidden(), true);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     }
   } finally {

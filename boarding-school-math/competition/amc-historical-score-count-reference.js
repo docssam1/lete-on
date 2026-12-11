@@ -330,30 +330,48 @@
         [56, 59], [104, 107], [44, 46], [61, 64], [76, 78], [64, 67], [52, 54], [60, 62], [40, 43], [93, 96], [56, 59], [34, 36],
         [53, 56], [108, 110], [24, 27], [58, 60], [42, 44], [64, 67], [53, 56], [84, 86], [87, 89], [72, 75], [111, 113],
       ]],
+    // AIME I cumulative counts use the chart bounds and the published population, exported mean, and rounded standard deviation.
     "aime-2023-i": [5853, "https://maa.edvistas.com/eduview/report.aspx?view=1561&mode=6&r500=&schoolyear=2023&amccomp=33542&viewClicked=true",
       [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], [
         [278, 284], [584, 590], [815, 821], [950, 956], [847, 853], [708, 714], [587, 593], [328, 334], [217, 224], [160, 167], [136, 142], [89, 96],
         [47, 53], [32, 39], [18, 24], [1, 14],
+      ], [
+        [0, 0], [278, 284], [862, 874], [1677, 1692], [2630, 2645], [3479, 3495],
+        [4190, 4207], [4779, 4798], [5109, 5129], [5330, 5350], [5495, 5513], [5634, 5652],
+        [5728, 5744], [5778, 5794], [5815, 5830], [5839, 5852], [5853, 5853],
       ]],
     "aime-2024-i": [5571, "https://maa.edvistas.com/eduview/report.aspx?view=1561&mode=6&r500=&schoolyear=2024&amccomp=41994&viewClicked=true",
       [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], [
         [130, 133], [226, 229], [384, 387], [564, 567], [735, 737], [745, 748], [671, 673], [532, 535], [418, 421], [326, 328], [267, 270], [235, 238],
         [160, 163], [96, 99], [54, 56], [1, 7],
+      ], [
+        [0, 0], [130, 133], [356, 362], [742, 749], [1308, 1315], [2044, 2051],
+        [2790, 2798], [3462, 3470], [3996, 4004], [4415, 4424], [4742, 4751], [5011, 5019],
+        [5247, 5255], [5409, 5417], [5508, 5515], [5564, 5570], [5571, 5571],
       ]],
     "aime-2025-i": [4690, "https://maa.edvistas.com/eduview/report.aspx?view=1561&mode=6&r500=&schoolyear=2025&amccomp=53962&viewClicked=true",
       [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], [
         [148, 150], [188, 190], [239, 241], [390, 392], [474, 476], [547, 548], [628, 630], [521, 523], [453, 455], [352, 354], [308, 310], [220, 221],
         [126, 128], [57, 59], [19, 21], [8, 9],
+      ], [
+        [0, 0], [148, 150], [336, 340], [575, 580], [965, 971], [1440, 1446],
+        [1988, 1993], [2617, 2622], [3139, 3144], [3592, 3597], [3945, 3951], [4254, 4259],
+        [4475, 4480], [4601, 4606], [4660, 4663], [4681, 4682], [4690, 4690],
       ]],
     "aime-2026-i": [4747, "https://maa.edvistas.com/eduview/report.aspx?view=1561&mode=6&r500=&schoolyear=2026&amccomp=81061&viewClicked=true",
       [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], [
         [192, 194], [248, 250], [299, 301], [382, 384], [443, 445], [547, 548], [569, 571], [461, 463], [376, 378], [282, 284], [264, 265], [207, 209],
         [175, 177], [136, 137], [109, 110], [42, 44],
+      ], [
+        [0, 0], [192, 194], [440, 444], [739, 745], [1122, 1128], [1567, 1572],
+        [2114, 2119], [2684, 2689], [3146, 3151], [3523, 3529], [3807, 3812], [4071, 4076],
+        [4280, 4285], [4456, 4460], [4593, 4596], [4703, 4705], [4747, 4747],
       ]],
   };
-  const eduviewChartRanges = Object.freeze(Object.fromEntries(Object.entries(eduviewChartRows).map(function ([key, [participants, sourceUrl, plottedScores, bounds]]) {
+  const eduviewChartRanges = Object.freeze(Object.fromEntries(Object.entries(eduviewChartRows).map(function ([key, [participants, sourceUrl, plottedScores, bounds, cumulative]]) {
     return [key, Object.freeze({ participants, sourceUrl, plottedScores: Object.freeze(plottedScores),
-      countRanges: Object.freeze(bounds.map(Object.freeze)) })];
+      countRanges: Object.freeze(bounds.map(Object.freeze)),
+      cumulativeCountRanges: cumulative && Object.freeze(cumulative.map(Object.freeze)) })];
   })));
 
   function paperKey(program, year, form) {
@@ -382,7 +400,7 @@
   function chartPositionFor(reference, score) {
     if (!reference || typeof score !== "number") return null;
     const index = reference.plottedScores ? reference.plottedScores.indexOf(score) : (score - reference.minimum) / step;
-    const { countRanges, participants } = reference;
+    const { countRanges, participants, cumulativeCountRanges } = reference;
     if (!Number.isInteger(index) || index < 0 || index >= countRanges.length) return null;
     const sumRanges = ranges => ranges.reduce(([min, max], [low, high]) => [min + low, max + high], [0, 0]);
     const feasibleRange = ([min, max], [restMin, restMax]) => [
@@ -392,9 +410,18 @@
     const before = countRanges.slice(0, index);
     const after = countRanges.slice(index + 1);
     const tied = countRanges[index];
+    const sameScore = feasibleRange(tied, sumRanges([...before, ...after]));
+    if (cumulativeCountRanges) {
+      const [throughMin, throughMax] = cumulativeCountRanges[index + 1];
+      return {
+        below: cumulativeCountRanges[index],
+        tied: sameScore,
+        above: [participants - throughMax, participants - throughMin]
+      };
+    }
     return {
       below: feasibleRange(sumRanges(before), sumRanges([tied, ...after])),
-      tied: feasibleRange(tied, sumRanges([...before, ...after])),
+      tied: sameScore,
       above: feasibleRange(sumRanges(after), sumRanges([...before, tied]))
     };
   }

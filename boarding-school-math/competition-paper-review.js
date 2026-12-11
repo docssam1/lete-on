@@ -1573,16 +1573,19 @@
       gaps: " 점수를 확인할 수 있는 막대만 표에 표시해요.",
       unavailable: "그래프에서 내 점수에 해당하는 막대를 확인할 수 없어요.",
       scope: n => `MAA 그래프 표본 ${n}명. 막대 높이에서 읽은 범위예요.`,
+      reportedScope: n => `MAA 응시자 ${n}명. 그래프의 막대 높이와 공식 통계를 함께 반영한 범위예요.`,
       position: (lower, tied, higher) => `낮은 점수 ${lower}명 · 동점 ${tied}명 · 높은 점수 ${higher}명` },
     en: { title: "Estimated contestants by score", people: "Count range", source: "MAA chart ↗",
       gaps: " The table lists bars with identifiable scores.",
       unavailable: "The chart does not identify the bar for your score.",
       scope: n => `MAA chart of ${n} contestants. The ranges come from the bar heights.`,
+      reportedScope: n => `MAA report for ${n} contestants. The ranges use the chart and the published statistics.`,
       position: (lower, tied, higher) => `${lower} below your score · ${tied} at your score · ${higher} above your score` },
     "zh-Hans": { title: "各分数的参赛人数范围", people: "人数范围", source: "美国数学协会图表 ↗",
       gaps: " 表格仅列出能确认分数的柱形。",
       unavailable: "在图表中无法确认对应你分数的柱形。",
       scope: n => `美国数学协会图表涵盖 ${n} 名参赛者。人数范围根据柱形高度换算。`,
+      reportedScope: n => `美国数学协会报告涵盖 ${n} 名参赛者。人数范围根据图表和公布的统计数据计算。`,
       position: (lower, tied, higher) => `${lower} 人分数较低 · ${tied} 人与你同分 · ${higher} 人分数较高` },
   };
   function formatCountRange(format, [low, high]) {
@@ -1679,7 +1682,8 @@
     if (range) {
       const { below, tied, above } = library.chartPositionFor(range, points);
       setText("aime-score-counts-position", rangeCopy.position(...[below, tied, above].map(value => formatCountRange(format, value))));
-      setText("aime-score-counts-method", rangeCopy.scope(format.format(range.participants)));
+      const describeScope = range.cumulativeCountRanges ? rangeCopy.reportedScope : rangeCopy.scope;
+      setText("aime-score-counts-method", describeScope(format.format(range.participants)));
     } else {
       const index = points - minimum;
       const lower = counts.slice(0, Math.max(0, index)).reduce((sum, value) => sum + value, 0);
