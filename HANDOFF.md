@@ -1,3 +1,9 @@
+### 2026-12-11 · AMC 10 여섯 회차의 답안 형식 문구 검수
+
+- 2019·2020·2022 AMC 10 A/B의 원책자에서 답안 형식을 따로 지정하지 않은 19문항을 확인했다. 세 언어 원고에서 분수·소수·비·정수로 답하라는 추가 문장을 제거하고 문항 순서와 A–E 보기·그림은 유지했다. 2020 AMC 10 A 1번 한국어·싱가포르 중국어에서는 질문 다음에 분수식이 나오도록 배치를 바로잡았다. [2019 A형 책자](https://www.isinj.com/mt-amc10/2019-AMC-10-A-Problems.pdf) · [2019 B형 책자](https://www.isinj.com/mt-amc10/2019-AMC-10-B-Problems.pdf) · [2020 A형 책자](https://www.isinj.com/mt-amc10/2020-AMC-10-A-Problems.pdf) · [2020 B형 책자](https://www.isinj.com/mt-amc10/2020-AMC-10-B-Problems.pdf) · [2022 A형 책자](https://maa.org/wp-content/uploads/2024/08/2022_AMC10A-Problems.pdf) · [2022 B형 책자](https://www.isinj.com/mt-amc10/2022-AMC-10B-Problems.pdf)
+- MAA 허가 아카이브로 정답 150개를 대조했다. A4 36종 434쪽을 출력하고 전체 문항 순서, A4 규격, 언어와 그림을 검사했다. 외장 비공개 검수 목록은 회차별 `official-text-review-20261211` 판본을 가리킨다. [2020 AMC 10 A 정답표](https://live.poshenloh.com/past-contests/amc10/2020A/answers) · [2022 AMC 10 B 정답표](https://live.poshenloh.com/past-contests/amc10/2022B/answers)
+- 현재 원고의 답안 형식 안내 후보 157문항을 회차별로 기록했다. AMC 8 32문항, AMC 10 53문항, AMC 12 72문항이며 각 문구가 원책자에 있는지 직접 대조해야 한다. 외장 `source-approval-check/booklet-text-review-20261211/answer-format-audit-candidates.json`에 있다.
+
 ### 2026-12-11 · 질문 도우미 연습 진도와 편집형 시험지 대조
 
 - 오답·미응답 중 실제로 열 수 있는 연습문제만 진도에 집계한다. 연결된 연습이 한 건도 없으면 진도 줄을 숨긴다. 질문 도우미는 해설과 힌트를 계속 제공한다.
