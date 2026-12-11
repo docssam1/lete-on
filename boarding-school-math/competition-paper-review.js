@@ -801,7 +801,7 @@
     officialPercentileResult.hidden = selectedFormat().id !== "kangaroo" || officialPercentile === null;
     officialPercentileResult.textContent = officialPercentileResult.hidden ? "" : `공식 성적표 · Grade ${grade} 전국 백분위 ${officialPercentile}% · 해당 학년 참가자 안에서의 상대 위치`;
     $("score-estimate").hidden = !result.scoreEstimate;
-    const scorePolicyLink = $("score-estimate").querySelector("a");
+    const scorePolicyLink = $("score-estimate-policy");
     if (scorePolicyLink) {
       const paperYear = Number($("archive-year").value || params.get("year"));
       const isHistoricalAhsm = selectedFormat().id === "amc12" && paperYear < 2000;

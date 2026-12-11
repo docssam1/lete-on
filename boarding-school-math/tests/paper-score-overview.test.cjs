@@ -459,6 +459,7 @@ test("older AIME counts identify the archived sample and do not show official ba
     assert.equal(await details.locator("tbody tr").count(), 16);
     assert.equal(await page.locator("#aime-cohort-reference").isVisible(), false);
     assert.equal(await page.locator(".paper-score-row").count(), 0);
+    assert.equal(await page.locator("#score-estimate-policy").isVisible(), false);
     await page.locator("[data-boarding-content-locale]").selectOption("en");
     assert.match(await details.locator("a").textContent(), /Published source/);
   }
