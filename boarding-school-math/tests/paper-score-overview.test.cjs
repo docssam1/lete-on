@@ -495,3 +495,30 @@ test("older AIME counts identify the archived sample and do not show official ba
   assert.equal(await page.locator("#aime-score-counts").isVisible(), false);
   await page.close();
 });
+
+test("2019 B report opens a labeled score-count range in each interface language", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto(base + "/competition-paper-review.html?grade=9&program=amc10&year=2019&form=B&locale=ko");
+  await mark(page, 15, 25);
+  const panel = page.locator("#amc-historical-score-counts");
+  const position = panel.locator("#amc-historical-counts-position");
+  await panel.locator("summary").click();
+  assert.match(await panel.locator("summary").textContent(), /응시 인원 범위/);
+  assert.match(await panel.locator("#amc-historical-counts-scope").textContent(), /그래프 표본 23,832명/);
+  assert.match(await position.textContent(), /20,883–21,051명 · 동점 281–286명 · 높은 점수 2,500–2,663명/);
+  assert.equal(await panel.locator("tr[aria-current=true] td").textContent(), "281–286");
+  assert.equal(await panel.locator("a").getAttribute("href"), "https://www.mathcontest.org/sites/default/files/AMC10B-2019-Score-Distribution.pdf");
+  for (const [locale, expected] of [["en", /281–286 at your score/], ["zh-Hans", /281–286 人与你同分/]]) {
+    await page.locator("[data-boarding-content-locale]").selectOption(locale);
+    await page.waitForFunction(pattern => new RegExp(pattern).test(document.querySelector("#amc-historical-counts-position").textContent), expected.source);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  }
+  await page.goto(base + "/competition-paper-review.html?grade=12&program=amc12&year=2019&form=B&locale=ko");
+  await mark(page, 25, 25);
+  await panel.locator("summary").click();
+  assert.match(await position.textContent(), /19,106명 · 동점 10명 · 높은 점수 0명/);
+  await page.locator("#archive-form").selectOption("A", { force: true });
+  await mark(page, 15, 25);
+  assert.equal(await panel.isVisible(), false);
+  await page.close();
+});

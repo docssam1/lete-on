@@ -23,8 +23,43 @@
       sourceUrl: `https://www.testdaily.cn/${article}/` })];
   })));
 
+  // The MAA report PDFs preserve these two histograms as raster images.
+  // Each pair is a conservative integer count range compatible with the
+  // bar height. The published perfect-score count is fixed at 150.
+  const chartRanges = Object.freeze({
+    "amc10-2019-b": Object.freeze({ minimum: 0, participants: 23832, countRanges: Object.freeze([
+      [0, 6], [0, 6], [0, 6], [0, 6], [22, 26], [3, 8], [3, 8], [3, 8], [75, 80], [18, 23],
+      [18, 23], [22, 26], [155, 160], [74, 78], [79, 84], [75, 80], [298, 302], [170, 175], [209, 213], [275, 280],
+      [518, 523], [398, 402], [416, 421], [468, 473], [818, 823], [609, 613], [613, 617], [611, 615], [888, 893], [674, 678],
+      [672, 676], [614, 619], [805, 810], [677, 682], [631, 636], [561, 565], [709, 713], [520, 525], [496, 500], [500, 504],
+      [620, 625], [433, 437], [437, 441], [383, 387], [522, 526], [372, 376], [342, 347], [331, 336], [444, 449], [351, 356],
+      [309, 313], [301, 306], [442, 447], [275, 280], [275, 280], [242, 247], [355, 360], [263, 267], [209, 213], [205, 210],
+      [281, 286], [181, 186], [185, 189], [181, 186], [263, 267], [157, 162], [122, 126], [116, 121], [185, 189], [96, 100],
+      [92, 97], [94, 99], [122, 126], [79, 84], [63, 67], [53, 58], [81, 86], [61, 65], [42, 47], [33, 37],
+      [59, 63], [35, 39], [22, 26], [20, 25], [38, 43], [14, 19], [11, 15], [18, 23], [11, 15], [9, 13],
+      [9, 13], [5, 10], [13, 17], [3, 8], [5, 10], [0, 0], [13, 17], [0, 6], [0, 0], [0, 0],
+      [9, 9],
+    ].map(Object.freeze)), sourceUrl: "https://www.mathcontest.org/sites/default/files/AMC10B-2019-Score-Distribution.pdf" }),
+    "amc12-2019-b": Object.freeze({ minimum: 0, participants: 19116, countRanges: Object.freeze([
+      [0, 6], [0, 6], [0, 6], [0, 6], [13, 17], [0, 6], [0, 6], [0, 6], [37, 41], [9, 13],
+      [5, 10], [13, 17], [116, 121], [38, 43], [37, 41], [48, 52], [183, 187], [114, 119], [101, 106], [133, 137],
+      [370, 375], [257, 262], [307, 312], [311, 315], [588, 593], [485, 489], [488, 493], [561, 565], [750, 754], [646, 650],
+      [674, 678], [655, 660], [863, 867], [650, 654], [625, 630], [618, 623], [779, 784], [574, 578], [588, 593], [542, 547],
+      [577, 582], [398, 402], [370, 375], [351, 356], [401, 406], [288, 293], [268, 273], [253, 258], [298, 302], [196, 200],
+      [194, 199], [203, 208], [235, 239], [172, 176], [172, 176], [198, 202], [174, 178], [144, 149], [138, 143], [138, 143],
+      [153, 158], [113, 117], [107, 112], [94, 99], [129, 134], [68, 73], [68, 73], [81, 86], [83, 87], [63, 67],
+      [50, 54], [44, 49], [79, 84], [42, 47], [46, 50], [35, 39], [57, 62], [31, 36], [27, 32], [14, 19],
+      [42, 47], [13, 17], [13, 17], [11, 15], [31, 36], [16, 21], [14, 19], [11, 15], [24, 28], [3, 8],
+      [7, 12], [3, 8], [18, 23], [3, 8], [0, 6], [0, 0], [5, 10], [0, 6], [0, 0], [0, 0],
+      [10, 10],
+    ].map(Object.freeze)), sourceUrl: "https://mathcontest.org/sites/default/files/AMC12B-2019-Score-Distribution.pdf" }),
+  });
+
+  function paperKey(program, year, form) {
+    return `${program}-${Number(year)}-${String(form || "").toLowerCase()}`;
+  }
   function referenceFor(program, year, form) {
-    return entries[`${program}-${Number(year)}-${String(form || "").toLowerCase()}`] || null;
+    return entries[paperKey(program, year, form)] || null;
   }
 
   function positionFor(reference, score) {
@@ -37,5 +72,29 @@
     return { above, tied, below: participants === null ? null : participants - above - tied };
   }
 
-  return Object.freeze({ step, referenceFor, positionFor });
+  function chartRangeFor(program, year, form) {
+    return chartRanges[paperKey(program, year, form)] || null;
+  }
+
+  function chartPositionFor(reference, score) {
+    if (!reference || typeof score !== "number") return null;
+    const index = (score - reference.minimum) / step;
+    const { countRanges, participants } = reference;
+    if (!Number.isInteger(index) || index < 0 || index >= countRanges.length) return null;
+    const sumRanges = ranges => ranges.reduce(([min, max], [low, high]) => [min + low, max + high], [0, 0]);
+    const feasibleRange = ([min, max], [restMin, restMax]) => [
+      Math.max(min, participants - restMax),
+      Math.min(max, participants - restMin)
+    ];
+    const before = countRanges.slice(0, index);
+    const after = countRanges.slice(index + 1);
+    const tied = countRanges[index];
+    return {
+      below: feasibleRange(sumRanges(before), sumRanges([tied, ...after])),
+      tied: feasibleRange(tied, sumRanges([...before, ...after])),
+      above: feasibleRange(sumRanges(after), sumRanges([...before, tied]))
+    };
+  }
+
+  return Object.freeze({ step, referenceFor, positionFor, chartRangeFor, chartPositionFor });
 });

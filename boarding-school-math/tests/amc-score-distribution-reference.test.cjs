@@ -227,3 +227,32 @@ test("fall 2021 reports provide same-grade ties and upper counts only in the pre
     }
   }
 });
+
+test("2019 B chart ranges preserve the printed totals and exact number of perfect scores", function () {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const scores = require("../competition/amc-historical-score-count-reference.js");
+  const file = path.join(__dirname, "../competition/historical-amc-grade/amc10-12-2019-b-chart-count-ranges.csv");
+  const rows = fs.readFileSync(file, "utf8").trim().split("\n").slice(1).map(row => row.split(","));
+  for (const [program, participants, perfect, ties90] of [["amc10", 23832, 9, [281, 286]], ["amc12", 19116, 10, [153, 158]]]) {
+    const ref = scores.chartRangeFor(program, 2019, "B");
+    assert.equal(ref.participants, participants);
+    const bins = rows.filter(row => row[0] === program);
+    assert.equal(bins.length, 101);
+    assert.deepEqual(ref.countRanges, bins.map(row => row.slice(5, 7).map(Number)));
+    assert.ok(bins.every(row => Number(row[7]) === ref.participants && row[8] === ref.sourceUrl));
+    for (let i = 0; i < ref.countRanges.length; i += 1) {
+      const placement = scores.chartPositionFor(ref, i * scores.step);
+      const partitions = [placement.below, placement.tied, placement.above];
+      assert.ok(partitions.every(([min, max]) => min <= max && min >= 0 && max <= participants));
+      assert.ok(partitions.reduce((sum, [min]) => sum + min, 0) <= participants);
+      assert.ok(partitions.reduce((sum, [, max]) => sum + max, 0) >= participants);
+    }
+    assert.deepEqual(scores.chartPositionFor(ref, 90).tied, ties90);
+    assert.deepEqual(scores.chartPositionFor(ref, 150),
+      { below: [participants - perfect, participants - perfect], tied: [perfect, perfect], above: [0, 0] });
+    assert.equal(scores.chartPositionFor(ref, 149), null);
+    assert.equal(scores.referenceFor(program, 2019, "B"), null);
+    assert.equal(scores.chartRangeFor(program, 2019, "A"), null);
+  }
+});
