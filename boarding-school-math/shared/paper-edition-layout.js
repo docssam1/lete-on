@@ -43,6 +43,18 @@
  function validDiagram(value){
   return typeof value==='string'&&value.length<=3000000&&/^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(value);
  }
+ function validDiagramLabels(layout) {
+  if (!layout || !Number.isInteger(layout.width) || !Number.isInteger(layout.height) ||
+      layout.width < 1 || layout.width > 5000 || layout.height < 1 || layout.height > 5000 ||
+      !Array.isArray(layout.labels) || !layout.labels.length || layout.labels.length > 40) return false;
+  return layout.labels.every(label => label &&
+   [label.x, label.y, label.width, label.height].every(Number.isFinite) &&
+   label.x >= 0 && label.x <= layout.width && label.y >= 0 && label.y <= layout.height &&
+   label.width > 0 && label.width <= Math.max(layout.width, layout.height) &&
+   label.height >= 1 && label.height <= Math.min(layout.width, layout.height) &&
+   [0, -45, -90, 90].includes(label.angle ?? 0) &&
+   typeof label.text === 'string' && label.text.trim().length > 0 && label.text.length <= 60);
+ }
  // These tokens keep prepared expressions separate from surrounding prose.
  function splitStemMath(stem){
   const parts=[],pattern=/\\\(([\s\S]*?)\\\)|\\\[([\s\S]*?)\\\]/g;
@@ -82,6 +94,7 @@
    const answer=keys.answerFor(identity.program,identity.year,identity.form,item.number);
    if(answer?.voided?item.answer!==null:!keys.accepts(answer,item.answer))throw Error('wrong-answer-key');
    for(const lang of languages){const v=item.versions[lang];if(!v)continue;if(typeof v.stem!=='string'||!v.stem.trim()||v.stem.length>14000)throw Error('invalid-text');if(identity.program!=='aime'&&(!Array.isArray(v.choices)||v.choices.length!==5||v.choices.some(c=>typeof c!=='string'||!c.trim()||c.length>2000)))throw Error('invalid-choices');if(v.steps!==undefined&&(!Array.isArray(v.steps)||!v.steps.length||v.steps.length>30||v.steps.some(s=>typeof s!=='string'||!s.trim()||s.length>6000)))throw Error('invalid-solution');if(v.diagram!==undefined&&!validDiagram(v.diagram))throw Error('invalid-diagram');
+    if(v.diagramLabels!==undefined&&(!v.diagram||!validDiagramLabels(v.diagramLabels)))throw Error('invalid-diagram-labels');
     if(v.choiceImages!==undefined&&(identity.program==='aime'||!Array.isArray(v.choiceImages)||v.choiceImages.length!==5||!v.choiceImages.every(validDiagram)))throw Error('invalid-choice-images');
     if(v.stemMath!==undefined&&(!v.stemMath?.length||!matchesPreparedMath(v.stem,v.stemMath)))throw Error('invalid-stem-math');
     if(v.choiceMath!==undefined&&(identity.program==='aime'||v.choiceImages||!Array.isArray(v.choiceMath)||

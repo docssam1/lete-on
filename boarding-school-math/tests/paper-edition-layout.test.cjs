@@ -6,6 +6,16 @@ test('2/3-question A4 pagination reserves written working space and does not squ
 function pack(){return {schemaVersion:'gfield-paper-edition-v1',paper:{program:'amc8',year:2025,form:''},items:Array.from({length:25},(_,i)=>({number:i+1,answer:keys.answerFor('amc8',2025,'',i+1).correctAnswer,versions:{ko:{stem:'검사용 자체 작성 문항',choices:['1','2','3','4','5'],steps:['검사용 풀이']},en:{stem:'Original QA content',choices:['1','2','3','4','5']}}}))};}
 test('a manuscript must match the exact original paper, question sequence and key; a partial language is never advertised as complete',()=>{const p=pack(),identity=p.paper;assert.deepEqual(layout.validatePack(p,identity,keys),{languages:['en','ko'],solutionLanguages:['ko']});delete p.items[1].versions.en;assert.deepEqual(layout.validatePack(p,identity,keys).languages,['ko']);p.items[1].answer='X';assert.throws(()=>layout.validatePack(p,identity,keys),/wrong-answer-key/);assert.throws(()=>layout.validatePack(pack(),{program:'amc8',year:2024,form:''},keys),/wrong-paper/);});
 test('a manuscript cannot supply executable SVG/HTML as a diagram or omit answer choices',()=>{const p=pack();p.items[0].versions.ko.diagram='data:image/svg+xml;base64,PHN2Zz4=';assert.throws(()=>layout.validatePack(p,p.paper,keys),/invalid-diagram/);delete p.items[0].versions.ko.diagram;p.items[0].versions.ko.choices=[];assert.throws(()=>layout.validatePack(p,p.paper,keys),/invalid-choices/);});
+test('diagram labels require a raster figure and bounded drawing coordinates', () => {
+ const manuscript = pack();
+ const version = manuscript.items[0].versions.ko;
+ version.diagramLabels = {width:100,height:80,labels:[{x:35,y:40,width:25,height:15,text:'학교'}]};
+ assert.throws(() => layout.validatePack(manuscript,manuscript.paper,keys), /invalid-diagram-labels/);
+ version.diagram = 'data:image/png;base64,YQ==';
+ assert.doesNotThrow(() => layout.validatePack(manuscript,manuscript.paper,keys));
+ version.diagramLabels.labels[0].x = 105;
+ assert.throws(() => layout.validatePack(manuscript,manuscript.paper,keys), /invalid-diagram-labels/);
+});
 test('picture choices keep their own checked A–E images',()=>{
  const p=pack(), version=p.items[0].versions.en, png='data:image/png;base64,YQ==';
  version.choiceImages=Array(5).fill(png);

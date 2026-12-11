@@ -104,6 +104,37 @@ test('an illustrated multiple-choice item preserves A–E in the paper and print
   assert.equal(await print.locator('img').count(),5);
  }finally{await page.close();}
 });
+test('localized diagram labels stay with the original drawing in the print frame', async () => {
+ const page = await open('&authoring=1');
+ try {
+  const data = manuscript();
+  const image = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aY5cAAAAASUVORK5CYII=';
+  const versions = data.items[0].versions;
+  for (const [language, text] of [['en', ''], ['ko', '학교'], ['zh-Hans', '学校']]) {
+   versions[language].diagram = image;
+   if (text) versions[language].diagramLabels = {width:100,height:100,labels:[{x:30,y:40,width:38,height:15,text}]};
+  }
+  await page.evaluate(d => GFIELDPaperEditions.register(d), data);
+  for (const [language, text] of [['ko', '학교'], ['zh-Hans', '学校']]) {
+   await page.locator('[data-paper-language="' + language + '"]').click();
+   await ready(page,13);
+   const figure = page.locator('.edited-question[data-question="1"] .edited-labeled-diagram');
+   assert.equal(await figure.locator('img').getAttribute('src'), image);
+   assert.match(await figure.locator('img').getAttribute('alt'), new RegExp(text));
+   assert.equal(await figure.locator('svg text').textContent(), text);
+   await page.locator('#edited-print').click();
+   await page.locator('.edited-paper-print-frame[data-pages]').waitFor({state:'attached'});
+   const printed = page.frameLocator('.edited-paper-print-frame').locator('.edited-labeled-diagram');
+   assert.equal(await printed.locator('svg text').textContent(), text);
+   assert.equal(await printed.locator('img').getAttribute('src'), image);
+  }
+  await page.locator('[data-paper-language="en"]').click();
+  await ready(page,13);
+  assert.equal(await page.locator('.edited-question .edited-labeled-diagram').count(), 0);
+ } finally {
+  await page.close();
+ }
+});
 test('an AIME paper preserves structured fractions, summation limits and subscripted terms in print',async()=>{
  const page=await open('&form=I&authoring=1',15,'aime',false,2026);
  try{
