@@ -117,7 +117,7 @@ test('localized diagram and choice labels stay with the original drawing in the 
    version.choiceImages = Array(5).fill(image);
    if (text) {
     version.diagramLabels = {width:100,height:100,labels:[{x:30,y:40,width:38,height:15,text}]};
-    version.choiceImageLabels = [null,{width:100,height:100,labels:[{x:25,y:30,width:38,height:15,text:language==='ko'?'거리':'距离'}]},null,null,null];
+    version.choiceImageLabels = [null,{width:100,height:100,labels:[{x:25,y:30,width:38,height:15,background:'#c7d7ff',text:language==='ko'?'거리':'距离'}]},null,null,null];
    }
   }
   await page.evaluate(d => GFIELDPaperEditions.register(d), data);
@@ -139,6 +139,7 @@ test('localized diagram and choice labels stay with the original drawing in the 
    const translatedChoice = printedChoices.locator('li').nth(1);
    const distance = language==='ko'?'거리':'距离';
    assert.equal(await translatedChoice.locator('svg text').textContent(),distance);
+   assert.equal(await translatedChoice.locator('svg rect').getAttribute('fill'),'#c7d7ff');
    assert.equal(await translatedChoice.locator('img').getAttribute('src'),image);
    assert.match(await translatedChoice.locator('img').getAttribute('alt'),new RegExp(distance));
    assert.equal(await printedChoices.locator('svg text').count(),1);

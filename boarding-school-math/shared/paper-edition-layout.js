@@ -54,6 +54,7 @@
    label.height >= 1 && label.height <= Math.min(layout.width, layout.height) &&
    [0, -45, -90, 90].includes(label.angle ?? 0) &&
    (label.fontSize === undefined || Number.isFinite(label.fontSize) && label.fontSize >= 1 && label.fontSize <= label.height * 1.5) &&
+   (label.background === undefined || typeof label.background === 'string' && /^#[0-9a-f]{6}$/i.test(label.background)) &&
    typeof label.text === 'string' && label.text.trim().length > 0 && label.text.length <= 60);
  }
  // These tokens keep prepared expressions separate from surrounding prose.

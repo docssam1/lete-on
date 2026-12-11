@@ -145,7 +145,7 @@
    background.setAttribute('y', -label.height / 2);
    background.setAttribute('width', label.width);
    background.setAttribute('height', label.height);
-   background.setAttribute('fill', 'white');
+   background.setAttribute('fill', label.background ?? 'white');
    const caption = document.createElementNS(svg.namespaceURI, 'text');
    caption.setAttribute('text-anchor', 'middle');
    caption.setAttribute('dominant-baseline', 'central');

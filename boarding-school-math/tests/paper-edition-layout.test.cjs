@@ -13,6 +13,11 @@ test('diagram labels require a raster figure and bounded drawing coordinates', (
  assert.throws(() => layout.validatePack(manuscript,manuscript.paper,keys), /invalid-diagram-labels/);
  version.diagram = 'data:image/png;base64,YQ==';
  assert.doesNotThrow(() => layout.validatePack(manuscript,manuscript.paper,keys));
+ version.diagramLabels.labels[0].background = '#c7d7ff';
+ assert.doesNotThrow(() => layout.validatePack(manuscript,manuscript.paper,keys));
+ version.diagramLabels.labels[0].background = 'url(https://example.com/paint.svg)';
+ assert.throws(() => layout.validatePack(manuscript,manuscript.paper,keys), /invalid-diagram-labels/);
+ delete version.diagramLabels.labels[0].background;
  version.diagramLabels.labels[0].x = 105;
  assert.throws(() => layout.validatePack(manuscript,manuscript.paper,keys), /invalid-diagram-labels/);
 });
