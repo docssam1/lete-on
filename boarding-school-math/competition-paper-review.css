@@ -413,3 +413,16 @@ body.academy-page.page-paper-review { color: #182230; background: #f5f6f8; backg
   .original-exam-bar > div > strong { color: #2b2233; font-size: 1.2rem; }
   #original-exam-format { font-size: .85rem; }
 }
+
+#kangaroo-paper-sources { display: grid; gap: 12px; margin-bottom: 16px; }
+#kangaroo-paper-title { margin: 0; font-size: 1.13rem; }
+#kangaroo-grade-slot label { display: grid; gap: 4px; max-width: 185px; }
+#kangaroo-years { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(64px, 100%), 1fr)); gap: 6px; }
+#kangaroo-years .paper-choice { grid-template-columns: minmax(0, 1fr); justify-items: center; min-height: 44px; }
+#kangaroo-years .paper-complete-badge { justify-self: center; padding-inline: 4px; white-space: nowrap; }
+
+@media (max-width: 600px) {
+  .paper-mark-row[data-response-format="manual"] {
+    grid-template-columns: 34px minmax(0,1fr) minmax(0,1fr);
+  }
+}

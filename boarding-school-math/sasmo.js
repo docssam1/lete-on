@@ -132,7 +132,7 @@
     ps: "문제+해설",
     a: "정답",
     pa: "문제+정답",
-    "official-lms": "공식 LMS"
+    "official-lms": "공식 기출 ↗"
   });
   let publicArchive = null;
 
@@ -349,10 +349,13 @@
     const officialLmsRecordsAreValid = data.officialLmsRecords.every(function (record) {
       try {
         const source = new URL(record.url);
-        return record.grade === 11
+        return Number.isInteger(record.grade)
+          && record.grade >= 1 && record.grade <= 12
           && Number.isInteger(record.year)
           && source.protocol === "https:"
           && source.hostname === "sasmo.simcc.org"
+          && (source.pathname === `/courses/sasmo-${record.year}-grade-${record.grade}/` ||
+            (record.year === 2023 && record.grade === 1 && source.pathname === "/courses/sasmo-past-papers-year-2023/"))
           && typeof record.access === "string";
       } catch (error) {
         return false;
@@ -431,7 +434,8 @@
     }, {});
     const assetCount = records.reduce(function (total, record) { return total + record.assets.length; }, 0);
     const gradeLabel = state.archiveGrade === "all" ? "전체 학년" : state.archiveGrade === "K2" ? "K2" : `Grade ${state.archiveGrade}`;
-    summary.textContent = `${gradeLabel} · ${records.length}개 연도·학년 묶음 · 연결 자료 ${assetCount}개`;
+    const yearGradeCount = new Set(records.map(record => `${record.year}:${record.grade}`)).size;
+    summary.textContent = `${gradeLabel} · ${yearGradeCount}개 연도·학년 묶음 · 연결 자료 ${assetCount}개`;
     status.textContent = records.length ? "아래에서 연도와 자료 종류를 고르세요." : `${gradeLabel}의 확인된 과거 원문 링크는 현재 자료실에 없습니다. 공식 SASMO 안내에서 제공 여부를 확인해 주세요.`;
     list.replaceChildren();
     if (!records.length) {
@@ -457,7 +461,7 @@
       const title = document.createElement("h3");
       const count = document.createElement("span");
       title.textContent = year;
-      count.textContent = `${yearGroups[year].length}개 학년`;
+      count.textContent = `${new Set(yearGroups[year].map(record => record.grade)).size}개 학년`;
       header.append(title, count);
       const rows = document.createElement("div");
       rows.className = "archive-records";
@@ -471,7 +475,7 @@
         const division = document.createElement("small");
         grade.textContent = `Grade ${record.grade}`;
         division.textContent = record.sourceKind === "official-lms"
-          ? "Official LMS · 로그인 또는 등록이 필요할 수 있음"
+          ? "로그인 또는 과정 등록"
           : record.division.startsWith("primary") ? `Primary ${record.division.replace("primary", "")}` : `Secondary ${record.division.replace("secondary", "")}`;
         label.append(grade, division);
         const links = document.createElement("div");
@@ -483,7 +487,8 @@
         source.target = "_blank";
         source.rel = "noopener noreferrer";
         source.textContent = record.sourceLabel;
-        row.append(label, links, source);
+        row.append(label, links);
+        if (record.sourceKind !== "official-lms") row.append(source);
         rows.append(row);
       });
       section.append(header, rows);

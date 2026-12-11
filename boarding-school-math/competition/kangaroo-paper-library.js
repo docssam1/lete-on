@@ -1,0 +1,71 @@
+/* Links listed by Math Kangaroo USA in its PDF exam and written-solution catalogues. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  if (root) root.GFIELDKangarooPaperLibrary = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+  const byBand = Object.freeze({
+    3: Object.freeze({
+      2026: Object.freeze(["https://mathkangaroo.oasis-lms.com/URL/2026_Questions_Grades_3-4", "https://mathkangaroo.oasis-lms.com/URL/2026_Solutions_Grades_3-4"]),
+      2025: Object.freeze(["https://mathkangaroo.oasis-lms.com/URL/2025_Questions_Grades3-4", "https://mathkangaroo.oasis-lms.com/URL/2025_Solutions_Grades3-4"]),
+      2024: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=nuh8a8FMNeTbGWFlcUAzog%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=q%2fOBGmN2Fqa4IWoa2x2TrA%3d%3d"]),
+      2023: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=3NegJsVTIbvBIQB%2bIwp60g%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=JtglOhldu5DdQeUwdfBNSQ%3d%3d"]),
+      2022: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=RGOT2YjfJkafqvTu%2fpZMpw%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=mLjej5WHjld8nKvxK6gPuw%3d%3d"]),
+      2021: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=knqE3bZN336Ln4MZOnPt8Q%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=uJOfih4RwbOUNAen22c5ww%3d%3d"]),
+      2020: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=7xjE%2bgenYDwkDSzLPu0vww%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=YqFwsx0f2H6c6k7veag6Hw%3d%3d"]),
+      2019: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=xexrcZzxGwn0kENeK3UPQA%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=A9zk52dmwKyrIl%2fdqR%2f2NQ%3d%3d"]),
+    }),
+    5: Object.freeze({
+      2026: Object.freeze(["https://mathkangaroo.oasis-lms.com/URL/2026_Questions_Grades_5-6", "https://mathkangaroo.oasis-lms.com/URL/2026_Solutions_Grades_5-6"]),
+      2025: Object.freeze(["https://mathkangaroo.oasis-lms.com/URL/2025_Questions_Grades5-6", "https://mathkangaroo.oasis-lms.com/URL/2025_Solutions_Grades5-6"]),
+      2024: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=U0l5hJRk%2fuLAorPVnEz4Xw%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=kDB7V9fH0c1koSB2buAW4A%3d%3d"]),
+      2023: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=ITYUavsi1dAUwDqKCXS6Aw%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=Qxdh8lDv5TorSDnd%2f9CSQg%3d%3d"]),
+      2022: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=GjNE6i3QbL38Tla6%2bzcQQQ%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=HaS0%2fhPgAwn8A2YaTf8NRQ%3d%3d"]),
+      2021: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=xMYc%2bSvlB1%2bJ1LecojBFXQ%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=vHYYrKRJIKnKD7nC3A7KNg%3d%3d"]),
+      2020: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=BvcJklFXtJ3aPRbMrdYdLA%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=HuIAcHVVicg%2bhiBH7KiHhg%3d%3d"]),
+      2019: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=O8WzOhUDH62M52aAhXfxgg%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=uNAeDUhK5ls5FkHnOA67Yw%3d%3d"]),
+    }),
+    7: Object.freeze({
+      2026: Object.freeze(["https://mathkangaroo.oasis-lms.com/URL/2026_Questions_Grades_7-8", "https://mathkangaroo.oasis-lms.com/URL/2026_Solutions_Grades_7-8"]),
+      2025: Object.freeze(["https://mathkangaroo.oasis-lms.com/URL/2025_Questions_Grades7-8", "https://mathkangaroo.oasis-lms.com/URL/2025_Solutions_Grades7-8"]),
+      2024: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=VTlKwvDIZ9Q52sYae%2fyJrA%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=TYN5dHEzl1dJ9ZyjjDDZZg%3d%3d"]),
+      2023: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=WrPprmxU7Dk2aszPrNihoQ%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=rfFF5e8dGReH4WdPxVIh3g%3D%3D"]),
+      2022: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=3uUZibY0rmhee284BVM1bw%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=dP7ddvf1jQEeBScmcdF%2fpg%3d%3d"]),
+      2021: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=XcNSUwBTryctBhz7OPp04g%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=wxOaTqBud0OCuxkDKsOPkw%3d%3d"]),
+      2020: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=Q46j51tBOXau3eWj0Yq4TA%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=3XG4eCICDNr6vhRCDvdDZg%3d%3d"]),
+      2019: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=55Sz3uE1JcBoX4YFqtPTDA%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=M8BVkgRd%2b3s%2fGBWTUzNsRQ%3d%3d"]),
+    }),
+    9: Object.freeze({
+      2026: Object.freeze(["https://mathkangaroo.oasis-lms.com/URL/2026_Questions_Grades_9-10", "https://mathkangaroo.oasis-lms.com/URL/2026_Solutions_Grades_9-10"]),
+      2025: Object.freeze(["https://mathkangaroo.oasis-lms.com/URL/2025_Questions_Grades9-10", "https://mathkangaroo.oasis-lms.com/URL/2025_Solutions_Grades9-10"]),
+      2024: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=AneI85RbBpcOGd1DnKoJWg%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=znFW7T0cGHPTDPs2BJM%2b3A%3d%3d"]),
+      2023: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=J7Sr0muuDc7UvU3G4JkcQQ%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=ORUksFgbamzs7kfpj9whXg%3d%3d"]),
+      2022: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=2v3aP5gWSBVFlWMjMdWl2Q%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=fqI6JEv%2fmslPjRcHGdMa0g%3d%3d"]),
+      2021: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=zvrdK7j4ccXmrUhORSrtdQ%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=3GD%2bJXR9mRvxwaIJwNjLzw%3d%3d"]),
+      2020: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=12Q94Asq4j6Ke4McX%2b4cYw%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=xXlV1A1qAGAAjO6wbayqEg%3d%3d"]),
+      2019: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=Au1NIjbHuf8p3oWCOjPZZA%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=ShavzETZh1Mc1oA%2fmbXpiA%3d%3d"]),
+    }),
+    11: Object.freeze({
+      2026: Object.freeze(["https://mathkangaroo.oasis-lms.com/URL/2026_Questions_Grades11-12", "https://mathkangaroo.oasis-lms.com/URL/2026_Solutions_Grades_11-12"]),
+      2025: Object.freeze(["https://mathkangaroo.oasis-lms.com/URL/2025_Questions_Grades11-12", "https://mathkangaroo.oasis-lms.com/URL/2025_Solutions_Grades11-12"]),
+      2024: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=tbb0LJ7QQ0UXSzq2sdgC%2bQ%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=GLOb%2bvU1BH8Aoz1%2bEyUH9g%3d%3d"]),
+      2023: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=Pef1wT3E4JA4XSgSF7sIwA%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=4IX%2fdWPh3dnEmzMoVJYcSA%3d%3d"]),
+      2022: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=d%2bfDnEr8Pi3I6FRXxkjRCw%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=h5LO29yPNpaBS6qnsFx4bw%3d%3d"]),
+      2021: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=ukrjzY1udGQlyRUIGmKTLA%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=DpPeheWaDc4Lr%2bFQUsE%2b%2fw%3d%3d"]),
+      2020: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=1uKWKF8Gjf5EKuP%2b36Lm%2fQ%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=wCgwzZX9q%2bjdtDtnmIOiWQ%3d%3d"]),
+      2019: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=LxRkzfxPNOfrkDFPYRqMFg%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=DWZgFi0mE02FJFaBEE55zg%3d%3d"]),
+    }),
+  });
+  const years = Object.freeze([2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019]);
+  const scoringUrl = "https://mathkangaroo.org/mks/resources/math-kangaroo-scoring/";
+  function bandFor(grade) { return Number.isInteger(grade) && grade >= 3 && grade <= 12 ? grade - (grade % 2 === 0 ? 1 : 0) : null; }
+  function paperFor(grade, year) {
+    const band = bandFor(grade);
+    const urls = byBand[band]?.[year];
+    if (!urls) return null;
+    return { year: Number(year), form: band + "-" + (band + 1), title: year + " Math Kangaroo · Grade " + band + "–" + (band + 1),
+      paperUrl: urls[0], solutionUrl: urls[1] };
+  }
+  return Object.freeze({ years, paperFor, bandFor, scoringUrl });
+});

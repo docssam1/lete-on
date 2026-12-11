@@ -414,6 +414,9 @@
       const name = domain.id === "number" && value.programId === "amc8" && !legacyAmc8Domains ? "수·비례·추정" : COMPETITION_DOMAIN_LABELS[domain.id];
       return { id: domain.id, name: name, attempted: domain.attempted, correct: domain.correct, wrong: domain.wrong, blank: domain.blank, rate: rate, evidence: domain.attempted >= 3 ? "3문제 이상" : domain.attempted ? "3문제 미만 · 비교 보류" : "미측정" };
     }).filter(Boolean);
+    const kangarooBand = value.grade - (value.grade % 2 === 0 ? 1 : 0);
+    const kangarooPaper = value.programId === "kangaroo" && summary.itemCount === (value.grade <= 4 ? 24 : 30) &&
+      value.paper?.form === `${kangarooBand}-${kangarooBand + 1}`;
     const reasons = value.reasons.slice(0, 5).map(function (reason) {
       return object(reason) && COMPETITION_REASON_IDS.has(reason.id) && Number.isInteger(reason.count) && reason.count > 0 && reason.count <= summary.wrong ? { id: reason.id, count: reason.count } : null;
     }).filter(Boolean);
@@ -432,13 +435,13 @@
       programTitle: String(value.programTitle || value.programId.toUpperCase()).slice(0, 40),
       grade: value.grade,
       paperLabel: typeof value.paperLabel === "string" ? value.paperLabel.trim().slice(0, 80) : "",
-      ...(object(value.paper) && ["amc8", "amc10", "amc12", "aime"].includes(value.programId)
+      ...(object(value.paper) && (kangarooPaper || ["amc8", "amc10", "amc12", "aime"].includes(value.programId))
         && Number.isInteger(value.paper.year) && value.paper.year >= 1950 && value.paper.year <= 2100
-        && typeof value.paper.form === "string" && /^(?:|A|B|C|D|I|II)$/.test(value.paper.form)
+        && typeof value.paper.form === "string" && (kangarooPaper || /^(?:|A|B|C|D|I|II)$/.test(value.paper.form))
         ? { paper: { year: value.paper.year, form: value.paper.form,
           ...(summary.unmarked === 0 && Number.isFinite(value.paper.points) && value.paper.points >= 0
-            && value.paper.max === (value.programId === "amc8" ? 25 : value.programId === "aime" ? 15 : 150)
-            && value.paper.points <= value.paper.max && Number.isInteger(value.paper.points * 2)
+            && value.paper.max === (kangarooPaper ? summary.itemCount * 4 : value.programId === "amc8" ? 25 : value.programId === "aime" ? 15 : 150)
+            && value.paper.points <= value.paper.max && Number.isInteger(value.paper.points * (kangarooPaper ? 1 : 2))
             ? { points: value.paper.points, max: value.paper.max } : {}) } } : {}),
       examDate: typeof value.examDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.examDate) && !Number.isNaN(Date.parse(`${value.examDate}T00:00:00Z`)) && new Date(`${value.examDate}T00:00:00Z`).toISOString().slice(0, 10) === value.examDate ? value.examDate : null,
       officialPercentile: value.programId === "kangaroo" && Number.isFinite(value.officialPercentile) ? value.officialPercentile : null,

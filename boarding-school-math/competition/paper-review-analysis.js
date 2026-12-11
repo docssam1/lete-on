@@ -89,18 +89,20 @@
     }
     if (counts.unmarked === itemCount - voidedCount) return { valid: false, error: "표시한 문제가 없습니다. 채점한 문제부터 표시하세요." };
     const attempted = counts.correct + counts.wrong;
-    const questionBands = itemCount === 25 && ["amc8", "amc10", "amc12"].includes(program)
-      ? [[1, 10], [11, 15], [16, 20], [21, 25]].map(function (range) {
+    const kangaroo = program === "kangaroo" && [24, 30].includes(itemCount);
+    const groupSize = itemCount / 3;
+    const ranges = kangaroo ? [[1, groupSize, 3], [groupSize + 1, 2 * groupSize, 4], [2 * groupSize + 1, itemCount, 5]]
+      : itemCount === 25 && ["amc8", "amc10", "amc12"].includes(program) ? [[1, 10], [11, 15], [16, 20], [21, 25]] : [];
+    const questionBands = ranges.map(function ([start, end, weight]) {
         const bandCounts = { correct: 0, wrong: 0, blank: 0, unmarked: 0 };
         let total = 0;
-        for (let question = range[0]; question <= range[1]; question += 1) {
+        for (let question = start; question <= end; question += 1) {
           if (Object.hasOwn(voidedPoints, question)) continue;
           bandCounts[entries[question - 1].status] += 1;
           total += 1;
         }
-        return Object.freeze({ start: range[0], end: range[1], ...bandCounts, total });
-      })
-      : [];
+        return Object.freeze({ start, end, ...bandCounts, total, ...(weight ? { weight } : {}) });
+      });
     domains.forEach(function (domain) {
       domain.rate = domain.attempted >= 3 ? Math.round(domain.correct / domain.attempted * 100) : null;
       domain.evidence = domain.attempted >= 3 ? "3문제 이상" : domain.attempted ? "3문제 미만 · 비교 보류" : "미측정";
@@ -116,6 +118,9 @@
     let scoreEstimate = null;
     if (counts.unmarked === 0 && itemCount === 25 && program === "amc8") {
       scoreEstimate = Object.freeze({ points: counts.correct, max: itemCount, label: "AMC 8 정답 수" });
+    } else if (counts.unmarked === 0 && kangaroo) {
+      const points = questionBands.reduce((sum, band) => sum + band.weight * band.correct, 0);
+      scoreEstimate = Object.freeze({ points, max: itemCount * 4, label: "Math Kangaroo 점수" });
     } else if (counts.unmarked === 0 && paperFormat && paperFormat.rawOnly) {
       scoreEstimate = null;
     } else if (counts.unmarked === 0 && (program === "amc10" || program === "amc12") && paperFormat && paperFormat.scoring) {

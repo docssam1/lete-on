@@ -74,7 +74,11 @@
       if (!match || match[2] !== titles[record.programId]) return null;
       paper = { year: Number(match[1]), form: match[3] || "" };
     }
-    if (!Number.isInteger(paper.year) || typeof paper.form !== "string" || !library.formsFor(record.programId, paper.year).includes(paper.form)) return null;
+    if (!Number.isInteger(paper.year) || typeof paper.form !== "string") return null;
+    if (record.programId === "kangaroo") {
+      const band = record.grade - (record.grade % 2 === 0 ? 1 : 0);
+      if (band < 3 || band > 11 || paper.form !== `${band}-${band + 1}` || paper.year < 2019) return null;
+    } else if (!library.formsFor(record.programId, paper.year).includes(paper.form)) return null;
     return { year: paper.year, form: paper.form };
   }
   function attemptFromDiagnostic(record, library) {
@@ -82,6 +86,17 @@
     const identity = identityFromDiagnostic(record, library);
     if (!identity) return null;
     const paper = record.paper || identity;
+    if (record.programId === "kangaroo") {
+      const { year, form, points, max } = paper;
+      const size = record.grade <= 4 ? 8 : 10;
+      const correct = record.summary.correct;
+      if (record.summary.itemCount !== size * 3 || max !== size * 12 || !Number.isInteger(points) ||
+        !Number.isInteger(correct) || correct < 0 || correct > size * 3) return null;
+      const spread = Math.min(size, correct, size * 3 - correct);
+      if (points < correct * 4 - spread || points > correct * 4 + spread) return null;
+      return { programId: record.programId, grade: record.grade, year, form, points, max,
+        scoringKey: "3-4-5:" + size, examDate: record.examDate, savedAt: record.savedAt, complete: true };
+    }
     const format = library.formatFor(record.programId, paper.year, paper.form);
     if (!format || !format.scoring || format.itemCount !== record.summary.itemCount || !library.formsFor(record.programId, paper.year).includes(paper.form)) return null;
     const scoring = format.scoring;
@@ -109,7 +124,7 @@
   }
   function forecast(records, context) {
     const date = context && context.asOf;
-    if (!context || !validDate(date) || !Array.isArray(records) || !["amc8", "amc10", "amc12", "aime"].includes(context.programId)
+    if (!context || !validDate(date) || !Array.isArray(records) || !["amc8", "amc10", "amc12", "aime", "kangaroo"].includes(context.programId)
       || !Number.isInteger(context.grade) || typeof context.scoringKey !== "string" || !context.scoringKey
       || !Number.isFinite(context.max) || context.max <= 0) return { ready: false, count: 0, entries: [] };
     const end = Date.parse(date + "T00:00:00Z");
@@ -118,7 +133,7 @@
     records.filter(function (entry) {
       return entry && entry.programId === context.programId && entry.grade === context.grade && entry.scoringKey === context.scoringKey
         && entry.max === context.max && Number.isFinite(entry.points) && entry.points >= 0 && entry.points <= entry.max
-        && Number.isInteger(entry.points * (entry.programId === "amc8" || entry.programId === "aime" ? 1 : 2))
+        && Number.isInteger(entry.points * (["amc8", "aime", "kangaroo"].includes(entry.programId) ? 1 : 2))
         && Number.isInteger(entry.year) && entry.year >= 1950 && entry.year <= Number(date.slice(0, 4))
         && typeof entry.form === "string" && validDate(entry.examDate) && entry.examDate <= date && entry.complete === true;
     }).sort(function (a, b) { return a.examDate.localeCompare(b.examDate) || (a.savedAt || "").localeCompare(b.savedAt || ""); }).forEach(function (entry) {

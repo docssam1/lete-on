@@ -1509,3 +1509,58 @@ test("a void AMC question stays out of answer and concept results while its six 
     assert.match(await page.locator("#saved-diagnostic-list").innerText(), /AMC 12/);
   } finally { await page.close(); }
 });
+
+test("Math Kangaroo years use matched papers and keep weighted records distinct", async function () {
+  const page = await browser.newPage({ viewport: { width: 320, height: 740 } });
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  const library = require("../competition/kangaroo-paper-library.js");
+  try {
+    await page.goto(`${url}?grade=7&program=kangaroo&year=2024&locale=ko`);
+    const grade = page.locator("#review-grade");
+    const years = page.locator("#kangaroo-years button");
+    assert.equal(await years.count(), 8);
+    for (const studentGrade of [3, 5, 7, 9, 11]) {
+      await grade.selectOption(String(studentGrade));
+      for (const year of library.years) {
+        const paper = library.paperFor(studentGrade, year);
+        await page.locator(`[data-kangaroo-year="${year}"]`).click();
+        assert.equal(await page.locator("#kangaroo-paper").getAttribute("href"), paper.paperUrl);
+        assert.equal(await page.locator("#kangaroo-solutions").getAttribute("href"), paper.solutionUrl);
+        assert.equal(new URL(page.url()).searchParams.get("year"), String(year));
+      }
+      assert.equal(await page.locator(".paper-mark-row").count(), studentGrade === 3 ? 24 : 30);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    }
+    await grade.selectOption("7");
+    for (const [year, points] of [[2026, 120], [2025, 115], [2024, 110]]) {
+      await page.locator(`[data-kangaroo-year="${year}"]`).click();
+      assert.equal(await page.locator('[data-question="1"][data-field="status"]').inputValue(), "unmarked");
+      await page.locator('[data-field="status"]').evaluateAll((controls, deductionCount) => {
+        controls.forEach((control, index) => {
+          control.value = index >= controls.length - deductionCount ? "blank" : "correct";
+          control.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+      }, (120 - points) / 5);
+      await page.getByRole("button", { name: "결과 보기" }).click();
+      assert.match(await page.locator("#score-estimate-value").innerText(), new RegExp(points + " / 120"));
+      assert.equal(await page.locator("#kangaroo-result-solutions").getAttribute("href"), library.paperFor(7, year).solutionUrl);
+      await page.locator("#save-diagnostic").click();
+      assert.match(await page.locator(`[data-kangaroo-year="${year}"]`).innerText(), new RegExp(points + "/120"));
+    }
+    assert.match(await page.locator('.paper-cumulative-group[data-program="kangaroo"] > summary').innerText(), /누적 3회/);
+    assert.match(await page.locator("#paper-score-forecast-value").innerText(), /110–120/);
+    await page.locator("[data-boarding-content-locale]").selectOption("en");
+    await page.locator("#kangaroo-solutions").filter({ hasText: "Open solutions" }).waitFor();
+    await page.locator("#score-estimate-value").filter({ hasText: "Your score" }).waitFor();
+    await page.locator("[data-boarding-content-locale]").selectOption("zh-Hans");
+    await page.locator("#kangaroo-paper").filter({ hasText: "打开试卷" }).waitFor();
+    await page.locator("#score-estimate-value").filter({ hasText: "你的分数" }).waitFor();
+    await page.reload();
+    assert.match(await page.locator('[data-kangaroo-year="2024"]').innerText(), /110\/120/);
+    assert.equal(await page.locator('[data-kangaroo-year="2024"]').getAttribute("aria-pressed"), "true");
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});

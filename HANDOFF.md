@@ -1,3 +1,11 @@
+### 2026-12-12 · SASMO 공식 과정과 Math Kangaroo 8개년 기출 기록
+
+- SASMO 2023–2025년 Grade 1–11 공식 과정 33개를 연도별·학년별 자료실에 연결했다. 공식 원고가 등록 뒤 열리는 과정이다. 기존 공개 출처 링크 88개와 2019년 Grade 6 기출 진입을 유지했다. [SIMCC 공식 과정](https://sasmo.simcc.org/courses/)
+- 메인의 Math Kangaroo 카드에서 2019–2026년 회차 선택 화면을 연다. 보딩 Grade 3–12의 다섯 학년군과 8개 연도 조합 40개는 해당 시험지와 해설의 주최 측 목록으로 이어진다. 2023 Grade 7–8 해설은 학년별 공식 목록에 있는 개별 상품 주소로 연결했다. 2026년 자료는 학년별 공식 목록에서 확인했다. 자료별 등록·이용 조건은 주최 측 화면을 따른다. [시험지 목록](https://mathkangaroo.org/mks/practice/pdf-exams/) · [해설 목록](https://mathkangaroo.org/mks/practice/pdf-solutions/) · [Grade 7–8 공식 목록](https://mathkangaroo.org/mks/practice/grades-7-8/)
+- 해설을 보며 표시한 문항을 3·4·5점으로 집계한다. Grade 3–4는 24문항 96점, Grade 5–12는 30문항 120점이다. 모두 표시한 회차만 총점과 완료 점수를 표시하며, 동일 학년의 서로 다른 세 회차부터 최근 기록의 최저·최고 범위가 나온다. 이 기기에 회차와 합계를 저장한다. 개별 답안 자동채점, 판서, 원문 대조, 문항별 유사문제는 남아 있다. Grade 5–6에는 기존 지필드 유형 연습을 연결했다. [Math Kangaroo 채점 기준](https://mathkangaroo.org/mks/resources/math-kangaroo-scoring/)
+- 108건 회귀 검사와 좁은 화면 세 회차 저장 검사를 통과했다. 320px에서 40개 회차의 학년·연도·시험지·해설, 점수 분리·완료표시·재접속, 한국어·영어·싱가포르 중국어 전환을 확인했다. 390px에서 SASMO 11개 학년 필터와 33개 공식 과정, 세 언어 메인 카드 진입을 확인했다. 검수 로그는 외장 `other-contest-release-tests-20261212.log`, `kangaroo-roundtrip-tests-20261212.log`, `other-contest-aside-local-20261212.log`, `other-contest-official-entry-local-20261212.log`에 있다.
+- 다음 진단 근거: Math Kangaroo USA의 2024·2025 Grade 7 공식 점수별 전국 순위·백분위 PDF를 확인했다. 동일 시험지라도 학생 학년은 분리하며 점수표 그대로 대조할 수 있다. 자료에 없는 응시 인원 또는 백분위는 추정하지 않는다. 다음 작업은 연도별 공식 PDF 목록과 수치를 대조한 후 연결하는 것이다. [2024 Grade 7](https://mathkangaroo.org/mks/wp-content/uploads/2024/05/2024_Grade-7_National-Ranking.pdf) · [2025 Grade 7](https://mathkangaroo.org/mks/wp-content/uploads/2025/05/2025_Grade-7_National-Ranking.pdf)
+
 ### 2026-12-12 · AMC·AIME 최근 60회차 개념 교재 연결 완료
 
 - 「님 게임과 이기는 자리」를 내 공부에 등록했다. 2021년 봄 AMC 10 B 24번·AMC 12 B 22번에서 이 교재를 열 수 있다. 더미 크기의 이진수와 한 줄을 둘로 나눌 때의 게임 값을 세 언어로 설명한다. 창작 연습 8문항과 재확인 4문항의 답은 자리별 홀짝과 승패의 직접 탐색으로 대조했다.

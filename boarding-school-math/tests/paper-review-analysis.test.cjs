@@ -195,3 +195,22 @@ test("rejects mismatched paper size and unknown marks", function () {
   assert.equal(analyze([entry()], 51).valid, false);
   assert.match(analyze([entry(), entry()], 2).error, /표시한 문제가 없습니다/);
 });
+
+test("Math Kangaroo uses the question's weight and distinguishes wrong, blank and unmarked", function () {
+  for (const size of [8, 10]) {
+    const count = size * 3;
+    const marks = Array.from({ length: count }, () => entry("wrong"));
+    marks[size - 1] = entry("correct");
+    marks[size] = entry("correct");
+    marks[size * 2] = entry("correct");
+    marks[count - 1] = entry("blank");
+    const result = analyze(marks, count, "kangaroo");
+    assert.equal(result.scoreEstimate.points, 12);
+    assert.equal(result.scoreEstimate.max, count * 4);
+    assert.deepEqual(result.questionBands.map(({ start, end, weight }) => [start, end, weight]),
+      [[1, size, 3], [size + 1, size * 2, 4], [size * 2 + 1, count, 5]]);
+    assert.equal(result.counts.blank, 1);
+    marks[0] = entry();
+    assert.equal(analyze(marks, count, "kangaroo").scoreEstimate, null);
+  }
+});

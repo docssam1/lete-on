@@ -13,6 +13,7 @@
   function conceptLabel(id) { return (window.GFIELDPaperConceptLabels || {})[id] || id.replace(/-/g, " "); }
   function paperTitle(record, attempt) {
     if (!attempt) return record.paperLabel || record.programTitle;
+    if (record.programId === "kangaroo") return record.paperLabel || `${attempt.year} Math Kangaroo · Grade ${attempt.form.replace("-", "–")}`;
     return library.paperTitle(record.programId, attempt.year, attempt.form) ||
       [attempt.year, titles[record.programId], attempt.form].filter(Boolean).join(" ");
   }
@@ -55,7 +56,7 @@
   }
   function scoreComparison(attempt) {
     const host = node("div", "", "paper-profile-band");
-    if (!attempt) return host;
+    if (!attempt || attempt.programId === "kangaroo") return host;
     const { programId, year, form, points, max } = attempt;
     const isAime = programId === "aime";
     const data = isAime ? window.GFIELDAimeScoreDistributionReference : window.GFIELDAMCScoreDistributionReference;

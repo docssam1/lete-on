@@ -58,6 +58,7 @@
       return range.lower + "점 이상 · " + range.upper + (range.upperInclusive ? "점 이하" : "점 미만");
     }
     function paperIdentity(year, form) {
+      if (context.programId === "kangaroo") return window.GFIELDKangarooPaperLibrary?.paperFor(context.grade, year)?.title || `${year} Math Kangaroo`;
       return window.GFIELDAMCOriginalPaperLibrary?.paperTitle(context.programId, year, form) ||
         [year, context.title, form].filter(Boolean).join(" ");
     }
@@ -226,7 +227,7 @@
       host.append(comparison);
     }
 
-    if (["amc8", "amc10", "amc12", "aime"].includes(context.programId) && (context.result.scoreEstimate || context.forecast && context.forecast.max)) {
+    if (["amc8", "amc10", "amc12", "aime", "kangaroo"].includes(context.programId) && (context.result.scoreEstimate || context.forecast && context.forecast.max)) {
       const forecast = context.forecast || { ready: false, count: 0, entries: [] };
       const section = node("section", "", "paper-score-forecast");
       section.id = "paper-score-forecast";
