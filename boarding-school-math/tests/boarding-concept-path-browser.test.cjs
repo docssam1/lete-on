@@ -114,7 +114,11 @@ test("new contest concepts open the matching workbook lesson with its source que
     ["aime&year=2025&form=I&grade=10", [8, 9], "8", "complex-numbers", "algebra2", "sequences-complex-extensions", 2, "ko", /복소수의 곱과 이차방정식/],
     ["amc10&year=2019&form=A&grade=9", [5], "5", "sequences", "algebra2", "sequences-complex-extensions", 1, "en", /sequence/i],
     ["amc10&year=2019&form=A&grade=9", [13], "13", "circle-angles", "geometry", "circles", 1, "zh-Hans", /圆心角.*圆周角/],
-    ["amc10&year=2019&form=A&grade=9", [12], "12", "mean-and-median", "unit", "6.SP.B", 0, "ko", /평균|중앙값/]
+    ["amc10&year=2019&form=A&grade=9", [12], "12", "mean-and-median", "unit", "6.SP.B", 0, "ko", /평균|중앙값/],
+    ["amc8&year=2024&grade=7", [23], "23", "factors", "unit", "6.NS.B", 0, "ko", /최대공약수/],
+    ["amc8&year=2022&grade=7", [4], "4", "reflection", "geometry", "transformations-congruence", 1, "en", /reflection/i],
+    ["amc10&year=2022&form=A&grade=9", [15], "15", "cyclic-quadrilaterals", "geometry", "circles", 2, "zh-Hans", /圆内接四边形/],
+    ["amc10&year=2026&form=B&grade=9", [4], "4", "rational-equations", "algebra2", "rational-expressions", 3, "en", /rational equation/i]
   ];
   try {
     for (const [paper, marks, matching, node, course, unit, lesson, locale, title] of cases) {
