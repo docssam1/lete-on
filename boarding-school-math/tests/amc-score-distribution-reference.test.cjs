@@ -143,6 +143,7 @@ test("historical AMC frequency ranges match the transcribed tables for each year
   });
   for (const [program, year, form, minimum, total, visible] of [
     ["amc10", 2020, "A", 0, 36010, 36010], ["amc12", 2020, "A", 0, 27418, 27418],
+    ["amc10", 2020, "B", 100.5, null, 1575], ["amc12", 2020, "B", 85.5, null, 2363],
     ["amc10", 2021, "C", 52.5, null, 17798], ["amc10", 2021, "D", 54, null, 12415],
     ["amc12", 2021, "C", 52.5, null, 14489], ["amc12", 2021, "D", 52.5, null, 9865],
   ]) {
@@ -160,7 +161,8 @@ test("historical AMC frequency ranges match the transcribed tables for each year
     assert.equal(counts.positionFor(source, minimum).below, total === null ? null : 0);
   }
   assert.equal(counts.referenceFor("amc10", 2021, "A"), null);
-  assert.equal(counts.referenceFor("amc12", 2020, "B"), null);
+  assert.deepEqual(counts.positionFor(counts.referenceFor("amc10", 2020, "B"), 108), { above: 778, tied: 106, below: null });
+  assert.deepEqual(counts.positionFor(counts.referenceFor("amc12", 2020, "B"), 90), { above: 1564, tied: 218, below: null });
   assert.equal(counts.referenceFor("amc10", 2026, "A"), null);
 });
 

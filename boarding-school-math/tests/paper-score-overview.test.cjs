@@ -455,6 +455,15 @@ test("historical AMC score tables keep full and partial cohorts separate from aw
     assert.match(await position.textContent(), expected);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   }
+  await page.locator("#archive-form").selectOption("B", { force: true });
+  await mark(page, 18, 25);
+  if (await panel.getAttribute("open") === null) await panel.locator("summary").click();
+  assert.match(await panel.textContent(), /100.5점부터/);
+  assert.match(await position.textContent(), /높은 점수 778명.*106명/);
+  assert.equal(await panel.locator("a").getAttribute("href"), "https://www.sohu.com/a/403665922_120086105");
+  assert.match(await page.locator("#amc-cohort-stats").textContent(), /26,553/);
+  await mark(page, 15, 25);
+  assert.match(await position.textContent(), /확인할 수 없어요/);
   await page.goto(base + "/competition-paper-review.html?grade=9&program=amc10&year=2021&form=C&locale=ko");
   await mark(page, 15, 25);
   await panel.locator("summary").click();
