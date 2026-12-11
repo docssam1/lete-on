@@ -348,14 +348,31 @@
     return pane;
   }
   function twinPanel(){
-    const x=s(),sample=practice(),v=sample.version[lang],pane=el('article','sb-practice');pane.append(button('original',t('return'),'sb-return','prev'));
-    pane.append(el('span','sb-practice-meta',paperTitle(x)+' · '+qno(x.number)),el('h2','',t(sample.direct?'similar':'conceptPractice')));
-    const prompt=el('p','sb-twin-prompt');math(prompt,v.prompt);pane.append(prompt);
-    if(sample.draw){const fig=el('figure','sb-twin-figure');fig.innerHTML=sample.draw(lang,practiceWork);pane.append(fig);}
-    answers(pane,true);
+    const x=s(),sample=practice(),v=sample.version[lang],pane=el('article','sb-practice');
+    const heading=el('header','sb-practice-heading');
+    heading.append(button('original',t('return'),'sb-return','prev'),
+      el('span','sb-practice-meta',paperTitle(x)+' · '+qno(x.number)),el('h2','',t(sample.direct?'similar':'conceptPractice')));
+    const prompt=el('p','sb-twin-prompt');math(prompt,v.prompt);
+    pane.append(heading,prompt);
+    let response=pane;
+    if(sample.draw){
+      pane.classList.add('sb-practice-with-figure');
+      const fig=el('figure','sb-twin-figure');
+      fig.innerHTML=sample.draw(lang,practiceWork);
+      response=el('div','sb-practice-response');
+      pane.append(fig,response);
+    }
+    answers(response,true);
     const controls=el('div','sb-modes');const h=button('practiceHint',t('hint'),'sb-mode','hint');h.setAttribute('aria-expanded',String(practiceHint));controls.append(h);
-    if(practiceVerdict==='wrong'||practiceVerdict==='right'||practiceWork){const w=button('practiceWork',t('work'),'sb-mode','walk');w.setAttribute('aria-expanded',String(practiceWork));controls.append(w);}pane.append(controls);
-    for(const [yes,txt] of [[practiceHint,v.hint],[practiceWork,v.working]])if(yes){const p=el('p','sb-twin-note');math(p,txt);pane.append(p);}return pane;
+    if(practiceVerdict==='wrong'||practiceVerdict==='right'||practiceWork){const w=button('practiceWork',t('work'),'sb-mode','walk');w.setAttribute('aria-expanded',String(practiceWork));controls.append(w);}response.append(controls);
+    if(practiceHint){const hint=el('p','sb-twin-note');math(hint,v.hint);response.append(hint);}
+    if(practiceWork){
+      const worked=el('p','sb-twin-note sb-twin-work');
+      worked.tabIndex=-1;
+      math(worked,v.working);
+      response.append(worked);
+    }
+    return pane;
   }
   function notePanel(){
     const pane=el('article','sb-practice sb-note-page');pane.append(el('span','sb-practice-meta',paperTitle(current)),el('h2','',t('notebook')));
@@ -364,12 +381,14 @@
     for(const [num,entry] of entries){const row=el('section','sb-note-row');row.dataset.noteNumber=num;
       const heading=el('h3','',qno(Number(num)));
       if(Number(num)===no){row.setAttribute('aria-current','true');heading.tabIndex=-1;}
-      const title=el('div','sb-note-row-title');title.append(heading);if(entry.practice)title.append(el('span','sb-solved','✓ '+t('solved')));
+      const exercise=index.practice(current,Number(num));
+      const practiced=exercise?.practiceVersion?notes.practiced(current,num,exercise.practiceVersion):entry.practice;
+      const title=el('div','sb-note-row-title');title.append(heading);if(practiced)title.append(el('span','sb-solved','✓ '+t('solved')));
       const remove=button('remove',t('remove'),'sb-remove');remove.dataset.number=num;title.append(remove);
       const label=el('label','',t('noteLabel'));const memo=el('textarea');memo.maxLength=4000;memo.rows=2;memo.value=entry.note;memo.dataset.memo=num;memo.id='sb-note-'+num;label.htmlFor=memo.id;
       const msg=el('small','sb-save-msg');msg.setAttribute('role','status');
       const act=el('div','sb-note-actions'),again=button('again',t('again'),'');again.dataset.number=num;act.append(again);
-      const exercise=index.practice(current,Number(num));if(exercise){const tw=button('twinNote',t(exercise.direct?'practiceAction':'conceptPractice'),'sb-primary');tw.dataset.number=num;act.append(tw);}
+      if(exercise){const tw=button('twinNote',t(exercise.direct?'practiceAction':'conceptPractice'),'sb-primary');tw.dataset.number=num;act.append(tw);}
       row.append(title,label,memo,msg,act);pane.append(row);
     }return pane;
   }
@@ -430,7 +449,10 @@
     const numeric=window.GFIELDPaperReviewStudy.accepts(v,result);
     const key=window.GFIELDAMCOriginalAnswerKeyReference.answerFor(current.program,current.year,current.form,no);
     const correct=twin?numeric:current.program==='aime'?/^\d{1,3}$/.test(v)&&window.GFIELDAMCOriginalAnswerKeyReference.accepts(key,v):window.GFIELDAMCOriginalAnswerKeyReference.accepts(key,v.toUpperCase())||!!id&&numeric;
-    if(twin&&correct&&notes.get(current,no))saveError=!notes.markPractice(current,no,true);
+    if(twin&&correct){
+      notes.recordPractice(current,no,practice().practiceVersion);
+      if(notes.get(current,no))saveError=!notes.markPractice(current,no,true);
+    }
     const value=!v?'empty':correct?'right':'wrong';if(twin){practiceDraft=v;practiceVerdict=value;}else{draft=v;verdict=value;}
     const msg=e.target.querySelector('.sb-verdict');msg.dataset.status=value;msg.textContent=t(value);
     if(twin){draw();screen.querySelector('input')?.focus({preventScroll:true});}
@@ -491,6 +513,11 @@
     else if(k==='showProblem')view='';else if(k==='twin'&&practice())view='twin';else if(k==='original')view=stage?'walk':'';else if(k==='practiceHint')practiceHint=!practiceHint;else if(k==='practiceWork')practiceWork=!practiceWork;
     if(['walk','twin','original','hint','idea','showProblem'].includes(k))urlLink(null,true);
     refresh(k==='twin'?'original':k==='original'?'twin':k);
+    if(k==='practiceWork'&&practiceWork&&practice()?.draw){
+      const worked=screen.querySelector('.sb-twin-work');
+      worked.focus({preventScroll:true});
+      worked.scrollIntoView({block:'start',inline:'nearest'});
+    }
     if((k==='walk'||k==='showProblem')&&matchMedia('(max-width: 760px)').matches)screen.scrollTop=0;
     // Practice opens with its return control in view; returning shows the figure's practice button again, same problem and step.
     if(k==='twin'||k==='original'){if(k==='twin')screen.scrollTop=0;const f=document.activeElement;if(f&&f!==document.body&&dlg.contains(f))f.scrollIntoView({block:'nearest',inline:'nearest'});}

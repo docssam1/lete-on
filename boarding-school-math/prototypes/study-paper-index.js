@@ -101,7 +101,7 @@
       || (p.program === 'aime' && p.year === 2026 && p.form === 'II' && n === 1 ? aimePair : null);
     const row = direct || study?.bank[n];
     if (!row || row.answer == null || !locales.every(lang => ['prompt','hint','working'].every(k => text(row.version?.[lang]?.[k])))) return null;
-    return {direct:Boolean(direct), answer:row.answer, version:row.version, draw:row.draw || (year2023 && n===7 ? root.GFIELDStudy2023Geometry : undefined)};
+    return {direct:Boolean(direct), answer:row.answer, version:row.version, practiceVersion:row.practiceVersion, draw:row.draw || (year2023 && n===7 ? root.GFIELDStudy2023Geometry : undefined)};
   }
   root.GFIELDStudyPaperIndex = Object.freeze({lookup, item, paperHref, practice});
 })(window);

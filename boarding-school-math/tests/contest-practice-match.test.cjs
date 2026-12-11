@@ -393,3 +393,73 @@ for (const [program, form] of [['amc8', ''], ['amc10', 'A'], ['amc12', 'B'], ['a
     }
   });
 }
+
+async function checkLandscapePractice(drawing, prompt, answer, submit){
+  const [art, text, field, button] = await Promise.all(
+    [drawing, prompt, answer, submit].map(locator => locator.boundingBox())
+  );
+  for(const box of [art,text,field,button]){
+    assert.ok(box&&box.y>=0&&box.y+box.height<=390,JSON.stringify(box));
+  }
+  assert.ok(art.x+art.width<=text.x&&text.y+text.height<=field.y);
+  assert.ok(field.height>=44&&button.height>=44);
+}
+
+test('the updated 2022 AIME II trapezoid practice keeps old work and shares new completion across both views', async t => {
+  const paper = {program:'aime', year:2022, form:'II'};
+  const {p,d,errors} = await open(t,{viewport:{width:844,height:390},locale:'ko',...paper,number:15});
+  await p.evaluate(() => {
+    localStorage.setItem('gfield-reviewed-practice-v1:aime:2022:II',JSON.stringify({14:true,15:true}));
+    localStorage.setItem('gfield-study-notebook:v1:aime:2022:II',JSON.stringify({
+      15:{note:'내 복습 기록',practice:true,addedAt:1}
+    }));
+  });
+  await p.reload({waitUntil:'domcontentloaded'});
+  await d.locator('.tutor-steps').waitFor();
+  assert.equal(await d.locator('#tutor-list [data-number="14"]').getAttribute('data-done'),'true');
+  assert.equal(await d.locator('#tutor-list [data-number="15"]').getAttribute('data-done'),null);
+  for(const locale of languages){
+    await lang(d,locale);
+    await d.locator('.tutor-figure-practice,.tutor-practice-entry[data-action=practice]').first().click();
+    const prompt=d.locator('.tutor-prompt');
+    assert.match(await prompt.textContent(),/√313/);
+    const drawing=d.locator('#tutor-stage .tutor-practice-figure svg[role=img]');
+    assert.equal(await drawing.count(),1);
+    await checkLandscapePractice(drawing,prompt,d.locator('.tutor-answer input'),d.locator('.tutor-answer button[type=submit]'));
+    await d.locator('[data-action=askMode]').click();
+  }
+
+  const desk=base+'/prototypes/study-desk.html?program=aime&year=2022&form=II&number=15&locale=ko&board=review&explain=1';
+  await p.goto(desk+'&notebook=1');
+  const board=p.locator('#study-board-window');
+  const note=board.locator('[data-note-number="15"]');
+  assert.equal(await note.locator('textarea').inputValue(),'내 복습 기록');
+  assert.equal(await note.locator('.sb-solved').count(),0);
+  await note.locator('[data-sb=twinNote]').click();
+  const prompt=board.locator('.sb-twin-prompt');
+  assert.match(await prompt.textContent(),/√313/);
+  const drawing=board.locator('.sb-twin-figure svg[role=img]');
+  assert.equal(await drawing.count(),1);
+  assert.equal(await board.locator('[data-practice-construction=height]').count(),0);
+  const form=board.locator('form[data-for=practice]');
+  await checkLandscapePractice(drawing,prompt,form.locator('input'),form.locator('button[type=submit]'));
+  await form.locator('input').fill('672');
+  await form.locator('button[type=submit]').click();
+  assert.equal(await form.getByRole('status').getAttribute('data-status'),'wrong');
+  await form.locator('input').fill('156');
+  await form.locator('button[type=submit]').click();
+  assert.equal(await form.getByRole('status').getAttribute('data-status'),'right');
+  await board.locator('[data-sb=practiceWork]').click();
+  assert.match(await board.locator('.sb-twin-note').last().textContent(),/프톨레마이오스/);
+  assert.equal(await board.locator('[data-practice-construction=height]').count(),1);
+  assert.deepEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('gfield-reviewed-practice-v1:aime:2022:II'))),
+    {14:true,15:true,'15:cyclic-trapezoid-v2':true});
+  await board.locator('.sb-nav-notes').click();
+  assert.equal(await note.locator('.sb-solved').count(),1);
+  assert.equal(await note.locator('textarea').inputValue(),'내 복습 기록');
+
+  await p.goto(base+'/competition-paper-review.html?grade=9&program=aime&year=2022&form=II&locale=ko#aime-2022II-q15',{waitUntil:'domcontentloaded'});
+  await d.locator('.tutor-steps').waitFor();
+  assert.equal(await d.locator('#tutor-list [data-number="15"]').getAttribute('data-done'),'true');
+  assert.deepEqual(errors,[]);
+});

@@ -371,23 +371,46 @@
   },
   {
     "number": 15,
-    "answer": "672",
+    "practiceVersion": "cyclic-trapezoid-v2",
+    "answer": "156",
     "version": {
       "ko": {
-        "prompt": "지필드 창작 문제: 중심이 O이고 반지름이 20인 원 위에 네 점 A, B, C, D가 이 순서로 놓여 있고, 현 AB, BC, CD, DA를 이어 볼록사각형 ABCD를 만든다. 세 중심각이 0°보다 크고 180°보다 작으며 cos∠AOB = 7/25, cos∠BOC = 3/5, cos∠COD = -4/5 이다. 네 중심각 ∠AOB, ∠BOC, ∠COD, ∠DOA의 합은 360°이다. 사각형 ABCD의 넓이를 구하시오.",
-        "hint": "중심 O에서 네 꼭짓점으로 선분을 그어 사각형을 이등변삼각형 네 개로 나누고, 각 삼각형의 넓이를 (1/2)×20×20×sin(중심각)으로 구한다. 나머지 중심각 ∠DOA는 덧셈공식으로 알아낸다.",
-        "working": "1) 중심각을 α=∠AOB, β=∠BOC, γ=∠COD라 하자. 각이 모두 0°와 180° 사이이므로 sin은 양수이고, sinα = 24/25, sinβ = 4/5, sinγ = 3/5 이다.\n2) 덧셈공식으로 cos(α+β) = (7/25)(3/5) - (24/25)(4/5) = 21/125 - 96/125 = -3/5 이고, sin(α+β) = (24/25)(3/5) + (7/25)(4/5) = 72/125 + 28/125 = 4/5 이다.\n3) 같은 방법으로 cos(α+β+γ) = (-3/5)(-4/5) - (4/5)(3/5) = 0 이고, sin(α+β+γ) = (4/5)(-4/5) + (-3/5)(3/5) = -1 이다. 따라서 α+β+γ = 270°이다.\n4) ∠DOA = 360° - 270° = 90°이므로 sin∠DOA = 1 이다.\n5) 네 중심각이 모두 180°보다 작으므로 O는 사각형 내부에 있고, 사각형은 O를 꼭짓점으로 하는 네 삼각형으로 나뉜다. 사각형의 넓이는 (1/2)×20×20×(24/25 + 4/5 + 3/5 + 1) = 200×(24/25 + 20/25 + 15/25 + 25/25) = 200×84/25 = 672 이다."
+        "prompt": "등변사다리꼴 ABCD에서 윗변 AB=8, 아랫변 CD=18입니다. 대각선 AC의 길이가 √313일 때 사다리꼴의 넓이를 구하세요.",
+        "hint": "등변사다리꼴의 네 꼭짓점은 한 원 위에 있고, 두 대각선의 길이가 같습니다. 프톨레마이오스 정리로 옆변의 길이를 구해 보세요.",
+        "working": "1. 등변사다리꼴에서는 마주 보는 두 각의 합이 180°이므로 네 점이 한 원 위에 있습니다. 두 대각선은 각각 √313이고, 두 옆변 AD와 BC의 길이를 s라 두면 프톨레마이오스 정리에서 313=8×18+s²입니다. 따라서 s=13입니다.\n2. A와 B에서 CD에 수선을 내리면, 양끝에 생기는 직각삼각형의 밑변은 각각 (18−8)/2=5입니다. 빗변은 13입니다. 피타고라스 정리로 높이 h는 h²=13²−5²=144이므로 12입니다.\n3. 윗변과 아랫변의 길이의 평균에 높이를 곱하면 넓이는 (8+18)/2 × 12=156입니다."
       },
       "en": {
-        "prompt": "GFIELD original problem: Four points A, B, C, D lie in this order on a circle with center O and radius 20, and the chords AB, BC, CD, DA form a convex quadrilateral ABCD. Three of the central angles are strictly between 0° and 180°, with cos∠AOB = 7/25, cos∠BOC = 3/5, cos∠COD = -4/5. The four central angles ∠AOB, ∠BOC, ∠COD, ∠DOA add up to 360°. Find the area of quadrilateral ABCD.",
-        "hint": "Draw segments from O to the four vertices to split the quadrilateral into four isosceles triangles, each with area (1/2)×20×20×sin(central angle). Find the last central angle ∠DOA with the angle-addition formulas.",
-        "working": "1) Let α=∠AOB, β=∠BOC, γ=∠COD. Each lies between 0° and 180°, so its sine is positive: sinα = 24/25, sinβ = 4/5, sinγ = 3/5.\n2) By the addition formulas, cos(α+β) = (7/25)(3/5) - (24/25)(4/5) = 21/125 - 96/125 = -3/5, and sin(α+β) = (24/25)(3/5) + (7/25)(4/5) = 72/125 + 28/125 = 4/5.\n3) Similarly, cos(α+β+γ) = (-3/5)(-4/5) - (4/5)(3/5) = 0, and sin(α+β+γ) = (4/5)(-4/5) + (-3/5)(3/5) = -1. Hence α+β+γ = 270°.\n4) So ∠DOA = 360° - 270° = 90°, and sin∠DOA = 1.\n5) All four central angles are less than 180°, so O lies inside the quadrilateral and the four triangles with vertex O tile it. The area is (1/2)×20×20×(24/25 + 4/5 + 3/5 + 1) = 200×(24/25 + 20/25 + 15/25 + 25/25) = 200×84/25 = 672."
+        "prompt": "In isosceles trapezoid ABCD, the bases are AB=8 and CD=18, and diagonal AC=√313. Find the area.",
+        "hint": "The four vertices of an isosceles trapezoid lie on a circle, and its diagonals have equal lengths. Use Ptolemy’s theorem to find a leg.",
+        "working": "1. The opposite angles of an isosceles trapezoid add to 180°, so its vertices lie on a circle. Its diagonals both have length √313. Let s be the common length of legs AD and BC. By Ptolemy’s theorem, 313=8×18+s², so s=13.\n2. Drop perpendiculars from A and B onto CD. Each end triangle has a horizontal leg of (18−8)/2=5 and a hypotenuse of 13. The Pythagorean theorem gives h²=13²−5²=144, so the height is 12.\n3. Multiply the mean of the two base lengths by the height to find the area, (8+18)/2 × 12=156."
       },
       "zh-Hans": {
-        "prompt": "GFIELD原创题：在圆心为O、半径为20的圆上,按此顺序有四点A、B、C、D,连接弦AB、BC、CD、DA得到凸四边形ABCD。其中三个圆心角都大于0°且小于180°,且cos∠AOB = 7/25,cos∠BOC = 3/5,cos∠COD = -4/5。四个圆心角∠AOB、∠BOC、∠COD、∠DOA之和为360°。求四边形ABCD的面积。",
-        "hint": "从圆心O向四个顶点连线,把四边形分成四个等腰三角形,每个面积为(1/2)×20×20×sin(圆心角)。最后一个圆心角∠DOA用两角和公式求出。",
-        "working": "1) 设α=∠AOB,β=∠BOC,γ=∠COD。它们都在0°与180°之间,所以正弦为正:sinα = 24/25,sinβ = 4/5,sinγ = 3/5。\n2) 由两角和公式,cos(α+β) = (7/25)(3/5) - (24/25)(4/5) = 21/125 - 96/125 = -3/5,sin(α+β) = (24/25)(3/5) + (7/25)(4/5) = 72/125 + 28/125 = 4/5。\n3) 同理,cos(α+β+γ) = (-3/5)(-4/5) - (4/5)(3/5) = 0,sin(α+β+γ) = (4/5)(-4/5) + (-3/5)(3/5) = -1。所以α+β+γ = 270°。\n4) 于是∠DOA = 360° - 270° = 90°,sin∠DOA = 1。\n5) 四个圆心角都小于180°,所以O在四边形内部,以O为顶点的四个三角形恰好拼成该四边形。面积为(1/2)×20×20×(24/25 + 4/5 + 3/5 + 1) = 200×(24/25 + 20/25 + 15/25 + 25/25) = 200×84/25 = 672。"
+        "prompt": "等腰梯形 ABCD 的上底 AB=8，下底 CD=18，对角线 AC=√313。求梯形的面积。",
+        "hint": "等腰梯形的四个顶点在同一个圆上，两条对角线等长。用托勒密定理求腰长。",
+        "working": "1. 等腰梯形的对角互补，所以四个顶点在同一个圆上。两条对角线的长都是 √313。设 AD 和 BC 的长都是 s。由托勒密定理，313=8×18+s²，所以 s=13。\n2. 分别从 A、B 向 CD 作垂线。两端直角三角形的水平直角边长都是 (18−8)/2=5，斜边长都是 13，由勾股定理，h²=13²−5²=144，所以梯形的高为 12。\n3. 梯形面积等于两底长度的平均值乘以高，即 (8+18)/2 × 12=156。"
       }
+    },
+    draw(locale, showWorking) {
+      const [given, height] = {
+        ko: ['등변사다리꼴 ABCD. 윗변 8, 아랫변 18, 대각선 AC는 제곱근 313.', ' 높이 12, 아랫변 양쪽에 남는 길이는 각각 5.'],
+        en: ['Isosceles trapezoid ABCD. Top base 8, bottom base 18, and diagonal AC is the square root of 313.', ' Height 12, with length 5 left at each end of the bottom base.'],
+        'zh-Hans': ['等腰梯形 ABCD。上底为 8，下底为 18，对角线 AC 长为根号 313。','高是 12，下底两端各剩 5。']
+      }[locale];
+      const construction = showWorking
+        ? '<g data-practice-construction="height" fill="#38588d" font-family="system-ui, sans-serif" font-size="15" text-anchor="middle">'+
+          '<path d="M104 40 V172 M192 40 V172" fill="none" stroke="#38588d" stroke-width="1.8" stroke-dasharray="4 4"/>'+
+          '<path d="M104 164 H112 V172 M184 172 V164 H192" fill="none" stroke="#38588d" stroke-width="1.6"/>'+
+          '<text x="117" y="118">12</text><text x="76" y="189">5</text><text x="219" y="189">5</text></g>'
+        : '';
+      const label = given + (showWorking ? height : '');
+      return '<svg width="100%" height="142" viewBox="0 0 300 200" role="img" aria-label="'+label+'">'+
+        '<path d="M104 40 H192 L247 172 H49 Z" fill="#e8f2ef" stroke="#244154" stroke-width="2.5"/>'+
+        '<path d="M104 40 L247 172" fill="none" stroke="#146862" stroke-width="2" stroke-dasharray="5 5"/>'+
+        '<g fill="#244154" font-family="system-ui, sans-serif" font-size="16" text-anchor="middle">'+
+        '<text x="95" y="32">A</text><text x="201" y="32">B</text>'+
+        '<text x="259" y="184">C</text><text x="38" y="184">D</text>'+
+        '<text x="148" y="30">8</text><text x="148" y="195">18</text>'+
+        '<text x="198" y="102">√313</text></g>'+construction+'</svg>';
     },
     "tags": [
       "chord",

@@ -7,13 +7,13 @@ const pack=require('../competition/aime-2022-ii-item-practice.js'),bank=pack.for
 const locales=['ko','en','zh-Hans'];
 test('2022 AIME II has 15 item-specific practice problems with consistent three-locale content',()=>{
  assert.equal(Object.keys(bank).length,15);assert.equal(pack.forPaper('aime',2022,'I'),null);
- const expected=['197','137','378','70','158','663','300','137','176','819','270','26','415','12','672'];
+ const expected=['197','137','378','70','158','663','300','137','176','819','270','26','415','12','156'];
  const prefixes={ko:'지필드 창작 문제:',en:'GFIELD original problem:', 'zh-Hans':'GFIELD原创题：'};
- for(let n=1;n<=15;n++){const q=bank[n];assert.ok(q);assert.equal(q.number,n);assert.ok(q.tags.length);assert.match(q.answer,/^\d{1,3}$/);for(const locale of locales){const v=q.version[locale];assert.ok(v?.prompt?.trim());assert.ok(v?.hint?.trim());assert.ok(v?.working?.trim());assert.ok(v.working.trim().length>=180);assert.ok(v.prompt.startsWith(prefixes[locale]),`Q${n} ${locale} standardized label`);assert.doesNotMatch(v.prompt+v.hint+v.working,/÷|\\frac/);}}
+ for(let n=1;n<=15;n++){const q=bank[n];assert.ok(q);assert.equal(q.number,n);assert.ok(q.tags.length);assert.match(q.answer,/^\d{1,3}$/);for(const locale of locales){const v=q.version[locale];assert.ok(v?.prompt?.trim());assert.ok(v?.hint?.trim());assert.ok(v?.working?.trim());assert.ok(v.working.trim().length>=180);assert.equal(v.prompt.startsWith(prefixes[locale]),n!==15,`Q${n} ${locale} prompt label`);assert.doesNotMatch(v.prompt+v.hint+v.working,/÷|\\frac/);}}
  assert.deepEqual(Object.values(bank).map(q=>q.answer),expected);
  const rows=read('competition/amc-item-concept-source-inventory.csv').trim().split(/\r?\n/).slice(1).map(line=>line.split(','));
  for(let n=1;n<=15;n++){const row=rows.find(r=>r[0]==='aime'&&r[1]==='2022'&&r[2]==='II'&&Number(r[3])===n);assert.ok(row,`inventory Q${n}`);assert.deepEqual(bank[n].tags,row[4].split(';'),`source concepts Q${n}`);}
- assert.match(read('competition-paper-review.html'),/aime-2022-ii-item-practice\.js\?v=20261206-1/);
+ assert.match(read('competition-paper-review.html'),/aime-2022-ii-item-practice\.js\?v=20261212-1/);
 });
 test('2022 AIME II original solutions and every authored item route to the question helper',()=>{
  const c={console};c.window=c;vm.createContext(c);
@@ -38,7 +38,14 @@ test('independent exact or exhaustive checks reproduce all 15 answers',()=>{
  assert.equal(20+(9.6-3.6),26);
  let count=0;for(let a=0;a<=9;a++)for(let b=0;b<=9;b++)for(let c0=0;c0<=9;c0++){const d=24-a-b-c0;if(d>=0&&d<=9)count++;}assert.equal(count,415);
  let min=Infinity;for(let a=1;a<=98;a++)for(let b=1;b<=99-a;b++){const c0=100-a-b;if(c0>=1)min=Math.min(min,Math.ceil(a/4)+Math.ceil(b/6)+Math.ceil(c0/9));}assert.equal(min,12);
- assert.equal(200*(24/25+4/5+3/5+1),672);
+ const vertices=[[5,12],[13,12],[18,0],[0,0]];
+ const doubleArea=vertices.reduce((sum,[x,y],i)=>{
+   const [a,b]=vertices[(i+1)%vertices.length];
+   return sum+x*b-y*a;
+ },0);
+ assert.equal(Math.abs(doubleArea)/2,156);
+ assert.equal((18-5)**2+12**2,313);
+ assert.equal(313-8*18,13**2);
 });
 test('lesson renderer stacks the authored fractions rather than leaving division marks',()=>{
  function element(tagName){return {tagName,className:'',attributes:{},children:[],textContent:'',append(...xs){this.children.push(...xs)},setAttribute(k,v){this.attributes[k]=v}};}

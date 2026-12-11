@@ -45,5 +45,33 @@
   function remove(p,n){return change(p,n,(rows,k)=>{delete rows[k];return true;});}
   function write(p,n,text){if(!validNote(text))return false;return change(p,n,(rows,k)=>{if(!rows[k])return false;rows[k].note=text;return true;});}
   function markPractice(p,n,correct){if(typeof correct!=='boolean')return false;return change(p,n,(rows,k)=>{if(!rows[k])return false;rows[k].practice=correct;return true;});}
-  root.GFIELDStudyNotebook=Object.freeze({entries,get,add,remove,write,markPractice});
+  const practiceKey = (n, version) => version ? n + ':' + version : String(n);
+  const progressKey = id => 'gfield-reviewed-practice-v1:' + id.key.slice(prefix.length);
+  function practiceResults(p) {
+    const id=identity(p);
+    if(!id)return clean();
+    try {
+      const entries=JSON.parse(root.localStorage.getItem(progressKey(id)));
+      const result=clean();
+      if(entries && typeof entries==='object' && !Array.isArray(entries)){
+        for(const [key,value] of Object.entries(entries)){
+          if(value===true && /^[1-9]\d?(?::[a-z0-9-]{1,48})?$/.test(key) && validNo(key.split(':')[0],id.max))result[key]=true;
+        }
+      }
+      return result;
+    }catch{return clean();}
+  }
+  function recordPractice(p,n,version){
+    const id=identity(p);
+    if(!id || !validNo(n,id.max))return false;
+    if(version!=null && (typeof version!=='string' || !/^[a-z0-9-]{1,48}$/.test(version)))return false;
+    try {
+      const records=practiceResults(p);
+      records[practiceKey(n,version)]=true;
+      root.localStorage.setItem(progressKey(id),JSON.stringify(records));
+      return true;
+    }catch{return false;}
+  }
+  function practiced(p,n,version){return practiceResults(p)[practiceKey(n,version)]===true;}
+  root.GFIELDStudyNotebook=Object.freeze({entries,get,add,remove,write,markPractice,practiceKey,practiceResults,recordPractice,practiced});
 })(typeof window==='undefined'?globalThis:window);

@@ -127,8 +127,15 @@
   function evidence(){const report=document.querySelector('.review-report'), rows=new Map();if(!report||report.hidden)return rows;
     for(const el of $('report-review-items-list').children)if(el.dataset.reviewQuestion) rows.set(Number(el.dataset.reviewQuestion),el.dataset);return rows;}
   function numbers(rows=evidence()){return pack.items.map(q=>q.number).filter(i=>!missedOnly||rows.has(i));}
-  function restore(){try{return JSON.parse(localStorage.getItem('gfield-reviewed-practice-v1:'+id))||{};}catch{return {};}}
-  function save(){try{localStorage.setItem('gfield-reviewed-practice-v1:'+id,JSON.stringify(records));}catch{} updateProgress();}
+  const practiceProgress=window.GFIELDStudyNotebook;
+  const practiceToken=no=>practiceProgress.practiceKey(no,bank?.[no]?.practiceVersion);
+  const isPracticed=no=>records[practiceToken(no)]===true;
+  function restore(paper=pack?.paper){return practiceProgress.practiceResults(paper);}
+  function savePractice(){
+    records[practiceToken(n)]=true;
+    practiceProgress.recordPractice(pack.paper,n,bank[n].practiceVersion);
+    updateProgress();
+  }
   // A direct pair must come from the current paper and item.
   function isDirect(no,p=pack?.paper){
     if(!p||!bank)return false;
@@ -165,7 +172,7 @@
     const e=$('tutor-report-progress'), language=document.documentElement.lang;
     const linkedQuestions=[...evidence().keys()].filter(no=>bank?.[no]);
     e.hidden=!id||!linkedQuestions.length||locked();if(e.hidden){e.textContent='';return;}
-    const count=linkedQuestions.filter(no=>records[no]===true).length;
+    const count=linkedQuestions.filter(isPracticed).length;
     const size=linkedQuestions.length, directCount=linkedQuestions.filter(no=>isDirect(no)).length;
     const kind=directCount===size?'direct':directCount===0?'concept':'mixed';
     // Only an all-direct set says similar problems; concept practice states its scope; a mixed set is named neutrally.
@@ -343,7 +350,8 @@
       pb.className='tutor-prompt-toggle';pb.setAttribute('aria-expanded',String(promptShown()));pb.setAttribute('aria-controls','tutor-stage-prompt');
       head.append(pb);
     }
-    if(!prompt){
+    const practiceDrawing=tab==='practice'&&twin&&bank[n].draw;
+    if(!prompt&&!practiceDrawing){
       const link=el('a','tutor-source',(v?t('original'):copy.reference)+' ↗');
       const paper=pack.paper;
       const chineseLink=lang==='zh-Hans'
@@ -352,7 +360,11 @@
       head.append(link);
     }
     const art=el('div','tutor-art');let mounted=false;
-    if(found?.scene&&tab!=='practice'){
+    if(practiceDrawing){
+      const sketch=el('figure','tutor-practice-figure');
+      sketch.innerHTML=practiceDrawing(lang,showWork);
+      art.append(sketch);
+    }else if(found?.scene&&tab!=='practice'){
       if(visual){
         let fig;
         try{fig=figure(found.scene,visual,item);}catch{clearMotion();}
@@ -448,7 +460,7 @@
       row.querySelector('[role="status"]').textContent=notebookCopy[lang].error;
       return;
     }
-    if(records[n]===true&&isDirect(n))notebook.markPractice(paper,n,true);
+    if(isPracticed(n)&&isDirect(n))notebook.markPractice(paper,n,true);
     const updated=notebookActions(paper,n,notebook);
     row.replaceWith(updated);
     updated.querySelector('a, button')?.focus({preventScroll:true});
@@ -536,7 +548,7 @@
       stageEl?.replaceChildren();
       stageEl?.replaceChildren();srcHost=null;srcKey='';srcMounted=false;sourceOpen=false;
       id = nextId;
-      records = id ? restore() : {};
+      records = id ? restore(paper) : {};
       resetItem();
     }
     lang = nextLang;
@@ -585,7 +597,7 @@
     }
     const grid=el('div','tutor-numbers');
     for(const no of numbers(rows)){const b=button('pick',String(no));b.dataset.number=no;b.setAttribute('aria-current',no===n?'true':'false');
-      const marks=[labelQ(no)];if(rows.has(no)){b.dataset.status=rows.get(no).reviewStatus;marks.push(t(b.dataset.status));}if(records[no]===true){b.dataset.done='true';marks.push(t('done'));}b.setAttribute('aria-label',marks.join(' · '));b.title=marks.join(' · ');grid.append(b);}
+      const marks=[labelQ(no)];if(rows.has(no)){b.dataset.status=rows.get(no).reviewStatus;marks.push(t(b.dataset.status));}if(isPracticed(no)){b.dataset.done='true';marks.push(t('done'));}b.setAttribute('aria-label',marks.join(' · '));b.title=marks.join(' · ');grid.append(b);}
     panel.append(filters,grid);
     nav.append(toggle,panel);
     nav.scrollTop=top;
@@ -699,7 +711,7 @@
         board.append(moreBox);
       }
     }else{
-      board.append(el('p','tutor-kicker',direct?t('own'):practiceInfo[n]?.status==='exact'?practiceCopy[lang].exact:copy.tag));
+      if(!bank[n].draw)board.append(el('p','tutor-kicker',direct?t('own'):practiceInfo[n]?.status==='exact'?practiceCopy[lang].exact:copy.tag));
       if(!direct&&practiceInfo[n]){const basis=el('p','tutor-practice-basis',basisText(n));basis.dataset.practiceBasis=practiceInfo[n].status;board.append(basis);}
       board.append(math(el('p','tutor-prompt'),twin.prompt));
       const form=el('form','tutor-answer');form.dataset.grade='';const label=el('label','',t('my'));const input=el('input');input.name='answer';input.inputMode=String(bank[n].answer).includes('/')?'text':'numeric';input.autocomplete='off';input.maxLength=20;input.value=draft;input.disabled=feedback==='yes';label.append(input);
@@ -710,8 +722,12 @@
       if(feedback==='yes'){choices.append(button('retry',t('retry')));}
       board.append(choices);
       if(showHint)board.append(math(el('p','tutor-reply'),twin.hint));
-      if(showWork)board.append(math(el('p','tutor-reply'),twin.working));
-      if(records[n]===true)board.append(el('p','tutor-complete','✓ '+t('done')));
+      if(showWork){
+        const worked=math(el('p','tutor-reply tutor-practice-work'),twin.working);
+        worked.tabIndex=-1;
+        board.append(worked);
+      }
+      if(isPracticed(n))board.append(el('p','tutor-complete','✓ '+t('done')));
       board.append(el('small','tutor-note',t('separate')));
     }
     if(!mounted)clearMotion();
@@ -819,9 +835,18 @@
     if(e.target.name==='answer')draft=e.target.value;
     if(e.target.name==='originalAnswer')originalDraft=e.target.value;
   });
+  function focusPracticeWork(){
+    const worked=board.querySelector('.tutor-practice-work');
+    worked?.focus({preventScroll:true});
+    if(worked&&compactMQ.matches){
+      // Keep the sticky return controls above the first line of the explanation.
+      board.scrollTop+=worked.getBoundingClientRect().top-board.querySelector('.tutor-practice-bar').getBoundingClientRect().bottom-8;
+    }else worked?.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
   board.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||b.type==='submit')return;const a=b.dataset.action;
     if(a==='notebookAdd'){saveNotebookQuestion(b);return;}
     act(a,b);if(a==='nextQ'){focusProblem();return;}
+    if(a==='worked'&&showWork&&bank[n]?.draw){focusPracticeWork();return;}
     if(a==='askMode'){const fp=stageEl?.querySelector('.tutor-figure-practice');if(fp){fp.focus({preventScroll:true});fp.scrollIntoView({block:'center',inline:'nearest'});return;}}
     const to=a==='continue'?'pausePlay':a==='pausePlay'?'continue':a==='practice'?'askMode':a==='askMode'?'practice':a,next=board.querySelector('[data-action="'+to+'"]:not(:disabled)')||(a==='continue'||a==='pausePlay'?board.querySelector('[data-action="prev"]:not(:disabled)'):null);(next||board).focus({preventScroll:true});});
   board.addEventListener('submit',e=>{e.preventDefault();if(!pack||locked()){close();return;}
@@ -836,10 +861,12 @@
     }
     else {draft=e.target.elements.answer.value;const value=draft.normalize('NFKC').trim();feedback=!value?'empty':window.GFIELDPaperReviewStudy.accepts(value,bank[n].answer)?'yes':'no';
       if(feedback==='yes'){
-        records[n]=true;save();showWork=true;
+        savePractice();showWork=true;
         if(isDirect(n))notebookFor(pack.paper)?.markPractice(pack.paper,n,true);
       }
-      render();}
+      render();
+      if(feedback==='yes'&&bank[n].draw){focusPracticeWork();return;}
+    }
     (board.querySelector('input:not(:disabled)')||board).focus();
   });
   $('report-review-items-list').addEventListener('click',e=>{const b=e.target.closest('[data-open-tutor]');if(b)open(Number(b.dataset.openTutor),true);});
