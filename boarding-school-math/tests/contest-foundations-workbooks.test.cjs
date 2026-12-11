@@ -304,3 +304,21 @@ test("general triangle angle and trigonometric identity hints remain distinct", 
   assert.match(angles.hintFor(angleItem, "en"), /straight line.*around a point/);
   assert.match(identities.hintFor(identityItem, "en"), /sine and cosine.*sum or difference/);
 });
+
+test("grouped sums and choice bounds use each term once and have exact answers", () => {
+  const sum = numbers => numbers.reduce((result, number) => result + number, 0);
+  const upTo = n => Array.from({ length: n }, (_, i) => i + 1);
+  const countIndependent = lengths => sum(lengths.map(n => Math.ceil(n / 2)));
+  const markedPerPair = upTo(10).filter(i => i * 2 <= 14).length;
+  checkAnswers("contest-pairing", [
+    sum(upTo(34)), sum(upTo(24).map(n => n % 3 ? n : -n)),
+    sum(upTo(10).map(n => (n % 2 ? 1 : -1) * n * (11 - n))),
+    sum(upTo(36).map(n => n % 4 ? n : -n)), 24 / 2, countIndependent([3, 2, 2, 2, 2, 2, 2]),
+    1 + sum([8, 4, 11].map(n => Math.min(n, 5))), Math.floor((18 + 1) / 2),
+    sum(upTo(10).map(n => n * 2 + 1)), sum(upTo(30).map(n => n % 2 ? n : -n)), countIndependent([3, 3, 2, 2, 2]),
+    markedPerPair - (14 - 10)
+  ]);
+  const book = workbooks["contest-pairing"];
+  assert.match(book.hintFor(book.pack.workbookItems[0], "en"), /repeating pattern of signs/);
+  assert.match(book.hintFor(book.pack.workbookItems[4], "en"), /disjoint group/);
+});

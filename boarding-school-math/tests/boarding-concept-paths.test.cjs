@@ -8,7 +8,7 @@ const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "gra
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 47);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 50);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -125,4 +125,28 @@ test("verified review routes use exact form and question without changing source
   const triangle = reference.referenceFor("aime", 2020, "I", 1);
   assert.ok(graph.reviewTags(triangle).includes("triangle-interior-exterior-angles"));
   assert.deepEqual(graph.reviewTags(null), []);
+});
+
+test("grouped terms and choice bounds connect only the verified contest questions", () => {
+  const reference = require("../competition/amc-original-item-concept-reference.js");
+  for (const [program, year, form, numbers] of [
+    ["amc8", 2026, "", [1]], ["amc8", 2025, "", [15, 16]], ["amc8", 2024, "", [4]],
+    ["amc10", 2025, "A", [21]], ["amc10", 2022, "B", [14]], ["amc10", 2020, "A", [8]],
+    ["amc10", 2019, "A", [4]], ["amc12", 2025, "A", [15]], ["amc12", 2019, "B", [8]]
+  ]) {
+    for (const number of numbers) {
+      const original = reference.referenceFor(program, year, form, number);
+      assert.deepEqual(graph.reviewTags(original), [...original.sourceConcepts, "paired-sums-and-bounds"]);
+    }
+  }
+  assert.equal(graph.forItem({ id: "contest-pairing" }).id, "counting");
+  assert.deepEqual(graph.forTags(["pairing-and-grouping", "extremal-argument"]), []);
+  const otherForm = reference.referenceFor("amc10", 2022, "A", 14);
+  assert.ok(!graph.reviewTags(otherForm).includes("paired-sums-and-bounds"));
+  const randomWalk = reference.referenceFor("amc12", 2026, "B", 7);
+  assert.ok(graph.reviewTags(randomWalk).includes("recursive-probability"));
+  assert.deepEqual(graph.forTags(["conditional-probability", "recursive-counting"]), []);
+  const substitution = reference.referenceFor("amc8", 2023, "", 3);
+  assert.ok(graph.reviewTags(substitution).includes("numerical-substitution"));
+  assert.deepEqual(graph.forTags(["substitution"]), []);
 });

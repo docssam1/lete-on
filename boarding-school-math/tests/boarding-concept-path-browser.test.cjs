@@ -144,7 +144,10 @@ test("new contest concepts open the matching workbook lesson with its source que
     ["amc10&year=2023&form=A&grade=9", [18], "18", "polyhedron-net", "unit", "contest-polyhedron", 0, "zh-Hans", /凸多面体/],
     ["aime&year=2024&form=I&grade=10", [14], "14", "solid-measurement", "unit", "contest-solid-measurement", 0, "en", /space diagonal/],
     ["amc10&year=2022&form=A&grade=9", [18, 23], "18,23", "plane-transformations", "unit", "contest-figure-transformations", 0, "zh-Hans", /反射/],
-    ["aime&year=2020&form=I&grade=10", [1], "1", "triangle-angles", "unit", "contest-triangle-angles", 0, "en", /exterior angle/]
+    ["aime&year=2020&form=I&grade=10", [1], "1", "triangle-angles", "unit", "contest-triangle-angles", 0, "en", /exterior angle/],
+    ["amc8&year=2025&grade=7", [15, 16], "15,16", "pairing", "unit", "contest-pairing", 0, "zh-Hans", /选取|选数/],
+    ["amc8&year=2023&grade=7", [1, 3], "1,3", "evaluation-order", "unit", "6.EE.A", 0, "ko", /거듭제곱|값을/],
+    ["amc12&year=2026&form=B&grade=11", [7], "7", "recursive-probability", "unit", "contest-recursive-probability", 0, "en", /fair coin/]
   ];
   try {
     for (const [paper, marks, matching, node, course, unit, lesson, locale, title] of cases) {
@@ -169,6 +172,10 @@ test("new contest concepts open the matching workbook lesson with its source que
         const context = new URL(await contestPractice.getAttribute("href"), base);
         assert.equal(context.searchParams.get("grade"), source.searchParams.get("grade"));
         assert.equal(context.searchParams.get("locale"), locale);
+      }
+      if (node === "pairing") {
+        assert.match(practice.searchParams.get("sourceConcepts"), /pairing-and-grouping/);
+        assert.doesNotMatch(practice.searchParams.get("sourceConcepts"), /paired-sums-and-bounds/);
       }
       const material = page.locator(`.concept-path-detail a[href*="${course}-workbook.html"]`);
       await material.click();
