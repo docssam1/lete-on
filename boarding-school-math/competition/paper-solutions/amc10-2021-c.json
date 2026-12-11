@@ -557,7 +557,7 @@
         "zh-Hans": {
           "title": "把 x 换成 1 − x，检查函数值如何变化",
           "steps": [
-            "在 f(1 − x) 的式子中，第二个取整式的自变量变为 1 − (1 − x) = x。因此两个绝对值项交换了位置。",
+            "在 f(1 − x) 的式子中，第二个向下取整表达式的自变量变为 1 − (1 − x) = x。因此两个绝对值项交换了位置。",
             "所以 f(1 − x) = −f(x)。图像上有点 (x, f(x)) 时，也必有点 (1 − x, −f(x))。",
             "这两点的中点始终是 (1/2, 0)，所以该点是对称中心。"
           ],
@@ -609,7 +609,7 @@
         "ko": {
           "title": "대각선에 놓인 두 구역을 먼저 정하기",
           "steps": [
-            "왼쪽 위 구역의 작물을 먼저 고르면 네 가지야. 그 구역과 오른쪽 아래 구역은 변을 공유하지 않아. 나머지 두 구역은 각각 이 두 구역과 변을 공유하되 서로는 공유하지 않아.",
+            "옥수수와 밀, 콩과 감자는 각각 서로 이웃할 수 없어. 왼쪽 위와 오른쪽 아래부터 고르자. 남은 두 구역은 각각 이 두 구역과 변을 공유하지만 서로는 공유하지 않아.",
             "대각선 두 구역에 같은 작물을 심으면 나머지 각 구역은 그 작물과 변을 공유할 수 없는 한 종류만 피하면 돼. 이 경우는 4 × 3² = 36가지야.",
             "대각선 두 구역의 작물이 다르면 피해야 할 작물도 두 종류로 달라져. 오른쪽 아래 작물이 세 가지이고 나머지 구역은 각각 두 가지라서 4 × 3 × 2² = 48가지야.",
             "합은 36 + 48 = 84가지야."
@@ -619,7 +619,7 @@
         "en": {
           "title": "Choose the two diagonal sections first",
           "steps": [
-            "There are four choices for the upper-left crop. That section and the lower-right one share no border. Each remaining section borders both of these, but the remaining sections do not border one another.",
+            "Corn and wheat cannot share a border, and neither can soybeans and potatoes. Choose the upper-left and lower-right plots first. Each remaining plot touches both chosen plots, while the two remaining plots share no border.",
             "If the two diagonal crops agree, each remaining section need avoid only the one crop incompatible with it. This gives 4 × 3² = 36 plantings.",
             "If the diagonal crops differ, their incompatible partners also differ. There are three choices for the lower-right crop, then two choices for each remaining section, giving 4 × 3 × 2² = 48.",
             "Adding gives 36 + 48 = 84."
@@ -629,7 +629,7 @@
         "zh-Hans": {
           "title": "先决定对角线上两块地的作物",
           "steps": [
-            "左上角有四种作物可选。左上与右下不共边，另两块分别与这两块共边，但彼此不共边。",
+            "玉米与小麦不能共边，大豆与马铃薯也不能共边。先选左上与右下两块。其余两块各自与这两块共边，但彼此不共边。",
             "若对角两块种同一种作物，每块剩下的地只须避开与其不相容的一种。共有 4 × 3² = 36 种种法。",
             "若对角两块作物不同，它们各自不相容的作物也不同。右下有三种选择，其余两块各有两种，所以有 4 × 3 × 2² = 48 种。",
             "两种情况合计 36 + 48 = 84 种。"
@@ -841,8 +841,8 @@
           "steps": [
             "The bottom and top faces each contain two ones. The four side-face sums total 8, counting a horizontal edge once and a vertical edge twice. Therefore the vertical edges also contain two ones.",
             "On a side face, its bottom label and two vertical labels determine the top label. A bottom one cannot have two vertical ones beside it, and a bottom zero cannot have two vertical zeros beside it.",
-            "When the bottom labels alternate, all four adjacent pairs of vertical ones are forbidden: each either straddles a bottom one or leaves both ends of a bottom zero empty. The two opposite pairs work. With two alternating bottoms this gives four labelings.",
-            "When the bottom ones are adjacent, the forbidden vertical choices are the pairs at the ends of either bottom one. The conditions on the bottom zeros forbid exactly the same pairs. Four of the six vertical choices work, and there are four adjacent bottoms, giving 16 labelings.",
+            "With alternating bottom labels, an adjacent pair of vertical ones either meets a bottom one or leaves a bottom zero between two zeros. Only the two opposite pairs work. Two bottoms give four labelings.",
+            "With adjacent bottom ones, two vertical pairs are forbidden, one at each bottom one. The bottom zeros forbid the same pairs. Four vertical pairs work for each of four adjacent bottoms, giving 16.",
             "The total is 4 + 16 = 20."
           ],
           "check": "Why does the top face automatically sum to 2 after the side faces determine its labels?"
@@ -881,7 +881,7 @@
           "steps": [
             "Write p(x) = (x − h)² + k. To obtain three real solutions of p(p(x)) = 0, the two distinct real roots of p must be output levels having one and two preimages, respectively. Thus the smaller root equals the minimum value k.",
             "Since p(k) = 0, we have (k − h)² = −k. Put u = √(−k). Then h = −u² ± u ≤ −u² + u = 1/4 − (u − 1/2)² ≤ 1/4.",
-            "The root sum is 2h. The maximum is attained at h = 1/4 and u = 1/2, giving roots −1/4 and 3/4. The smaller root is the vertex height and the larger is above it, so the composition indeed has three real roots.",
+            "The root sum 2h is greatest when h = 1/4 and u = 1/2, giving roots −1/4 and 3/4. The first equals the vertex height and the second is above it, giving three composition roots.",
             "It follows that p(1) = (1 + 1/4)(1 − 3/4) = 5/16."
           ],
           "check": "Why would placing the larger root at the vertex height fail to give three real solutions?"
