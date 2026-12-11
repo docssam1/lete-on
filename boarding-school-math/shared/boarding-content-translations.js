@@ -3608,24 +3608,24 @@ window.GFIELDContentTranslations = {
     "年级"
   ],
   "6학년": [
-    "6 Grade",
-    "6 级"
+    "Grade 6",
+    "6年级"
   ],
   "10명": [
     "10 people",
     "10人"
   ],
   "7학년": [
-    "7 Grade",
-    "7 级"
+    "Grade 7",
+    "7年级"
   ],
   "18명": [
     "18 people",
     "18人"
   ],
   "8학년": [
-    "8 Grade",
-    "8 级"
+    "Grade 8",
+    "8年级"
   ],
   "12명": [
     "12 people",
@@ -5927,28 +5927,28 @@ window.GFIELDContentTranslations = {
     "· MAA 报告位置：总体"
   ],
   "Grade __GFIELD_0__ · __GFIELD_1__ __GFIELD_2__ · 기록된 학년 참가자 __GFIELD_3__명__GFIELD_4____GFIELD_5__": [
-    "Grade __GFIELD_0__ · __GFIELD_1__ __GFIELD_2__ · Grade Recorded Participants __GFIELD_3__ people__GFIELD_4____GFIELD_5__",
-    "__GFIELD_0__ 年级 · __GFIELD_1__ __GFIELD_2__ · 记录的参与者 __GFIELD_3__ 人__GFIELD_4____GFIELD_5__ 年级"
+    "Grade __GFIELD_0__ · __GFIELD_1__ __GFIELD_2__ · __GFIELD_3__ students__GFIELD_4____GFIELD_5__",
+    "__GFIELD_0__ 年级 · __GFIELD_1__ __GFIELD_2__ · 该年级有 __GFIELD_3__ 名考生__GFIELD_4____GFIELD_5__"
   ],
   "· 미국 위치 기준": [
     "· Based on US location",
     "· 基于美国位置"
   ],
   "· __GFIELD_0__ 보고서": [
-    "· __GFIELD_0__ Report",
-    "· __GFIELD_0__ 报告"
+    "· __GFIELD_0__",
+    "· __GFIELD_0__"
   ],
   "응시 점수 __GFIELD_0__점과 해당 학년 평균 __GFIELD_1__점 비교": [
     "Compare test score __GFIELD_0__ points with the grade average __GFIELD_1__ points",
     "将考试成绩 __GFIELD_0__ 分与平均成绩 __GFIELD_1__ 分进行比较"
   ],
   "이번 원본": [
-    "This original",
-    "这个原版的"
+    "Your practice score",
+    "你的练习分数"
   ],
   "해당 학년 평균": [
     "Grade average",
-    "平均成绩"
+    "同年级平均分"
   ],
   "__GFIELD_0__ · 선택 그룹": [
     "__GFIELD_0__ · Selection group",
@@ -5958,9 +5958,29 @@ window.GFIELDContentTranslations = {
     "__GFIELD_0__ people",
     "__GFIELD_0__ 人"
   ],
-  "평균과 같은 점수": [
-    "score equal to average",
-    "分数等于平均分"
+  "해당 학년 평균과 같아요.": [
+    "Your score matches this grade’s average.",
+    "你的分数与同年级平均分相同。"
+  ],
+  "해당 학년 평균보다 __GFIELD_0__점 높아요.": [
+    "Your score is __GFIELD_0__ points above this grade’s average.",
+    "你的分数比同年级平均分高 __GFIELD_0__ 分。"
+  ],
+  "해당 학년 평균보다 __GFIELD_0__점 낮아요.": [
+    "Your score is __GFIELD_0__ points below this grade’s average.",
+    "你的分数比同年级平均分低 __GFIELD_0__ 分。"
+  ],
+  "__GFIELD_0__학년 이하": [
+    "Grade __GFIELD_0__ and below",
+    "__GFIELD_0__ 年级及以下"
+  ],
+  "__GFIELD_0__~__GFIELD_1__학년": [
+    "Grades __GFIELD_0__–__GFIELD_1__",
+    "__GFIELD_0__ 至 __GFIELD_1__ 年级"
+  ],
+  "__GFIELD_0__ · 선택 학년": [
+    "__GFIELD_0__ · Selected grade",
+    "__GFIELD_0__ · 所选年级"
   ],
   "__GFIELD_0__점 __GFIELD_1__": [
     "__GFIELD_0__points __GFIELD_1__",
@@ -17559,16 +17579,16 @@ window.GFIELDContentTranslations = {
     "比较相同分数/报告成绩组"
   ],
   "기록 학년 그룹": [
-    "record grade group",
-    "记录成绩组"
+    "Grade",
+    "年级"
   ],
   "점수보다 낮은 응시자": [
     "Candidates with scores lower than",
     "分数低于以下的考生"
   ],
   "학년 표본": [
-    "grade specimen",
-    "年级标本"
+    "Students",
+    "考生人数"
   ],
   "점수보다 낮은 응시자 비율을 공개 분포에서 계산했습니다. 공식 percentile이나 현재 기준·실력 등급은 아닙니다. 원자료가 학년을 묶어 보고하면 그 묶음 그대로 표시합니다.": [
     "The proportion of test takers with a score lower than that was calculated from the public distribution. It is not an official percentile or current standard/skill level. If the raw data is reported by grouping grades, those groups are displayed as is.",
@@ -17583,12 +17603,12 @@ window.GFIELDContentTranslations = {
     "报告说明 ↗"
   ],
   "AMC 과거 학년별 평균": [
-    "AMC Past Grade Level Average",
-    "AMC过去年级平均水平"
+    "Historical AMC grade averages",
+    "AMC 历届各年级平均分"
   ],
   "같은 회차 · 학년별 평균": [
-    "Average for the same episode and grade",
-    "同一剧集和年级的平均值"
+    "Grade averages for this paper",
+    "本套试卷各年级平均分"
   ],
   "평균 점수": [
     "average score",

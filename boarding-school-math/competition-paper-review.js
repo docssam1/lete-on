@@ -1018,7 +1018,11 @@
           const row = document.createElement("tr");
           if (datum.selected) row.className = "is-current";
           const gradeCell = document.createElement("th"); gradeCell.scope = "row";
-          gradeCell.textContent = datum.selected ? `${datum.gradeLabel} · 선택 그룹` : datum.gradeLabel;
+          const gradeLabel = datum.gradeGroup
+            .replace(/^(?:<=|≤)(\d+)$/, "$1학년 이하")
+            .replace(/^(\d+)-(\d+)$/, "$1~$2학년")
+            .replace(/^(\d+)$/, "$1학년");
+          gradeCell.textContent = datum.selected ? `${gradeLabel} · 선택 학년` : gradeLabel;
           const meanCell = document.createElement("td"); meanCell.textContent = `${datum.mean.toFixed(2)} / ${datum.max}`;
           const countCell = document.createElement("td"); countCell.textContent = `${datum.participants.toLocaleString("en-US")}명`;
           row.append(gradeCell, meanCell, countCell);
@@ -1026,8 +1030,11 @@
         });
       }
       const difference = result.scoreEstimate.points - gradeReference.mean;
-      const differenceLabel = difference === 0 ? "평균과 같은 점수" : `${Math.abs(difference).toFixed(2)}점 ${difference > 0 ? "위" : "아래"}`;
-      setText("amc-grade-reference-delta", `해당 회차 평균보다 ${differenceLabel}`);
+      const pointsFromMean = Math.abs(difference).toFixed(2);
+      const meanComparison = difference === 0 ? "해당 학년 평균과 같아요."
+        : difference > 0 ? `해당 학년 평균보다 ${pointsFromMean}점 높아요.`
+        : `해당 학년 평균보다 ${pointsFromMean}점 낮아요.`;
+      setText("amc-grade-reference-delta", meanComparison);
       const gradeReferenceSource = $("amc-grade-reference-source");
       gradeReferenceSource.href = gradeReference.sourceUrl;
       const secondarySource = gradeReference.sourceStatus === "secondary-school-publication-reporting-national-grade-statistic";
