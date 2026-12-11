@@ -197,6 +197,33 @@ test("2020 MAA grade frequencies reconcile to every published overall score and 
       }
     }
   }
-  assert.equal(grades.scorePositionFor(grades.referenceFor("amc10", 2021, "C", 8), 90), null);
+  assert.equal(grades.scorePositionFor(grades.referenceFor("amc10", 2021, "A", 8), 90), null);
   assert.equal(grades.scorePositionFor(grades.referenceFor("amc12", 2020, "A", 12), 91), null);
+});
+
+test("fall 2021 reports provide same-grade ties and upper counts only in the preserved score range", function () {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const grades = require("../competition/amc-grade-percentile-reference.js");
+  const csv = fs.readFileSync(path.join(__dirname, "../competition/historical-amc-grade/amc10-12-2021-fall-grade-score-counts.csv"), "utf8");
+  const rows = csv.trim().split("\n").slice(1).map(line => line.split(","));
+  assert.equal(rows.length, 251);
+  const printedDifferences = { amc10C: [52.5, 54, 64.5, 66, 69, 72], amc12C: [69, 88.5, 103.5] };
+  for (const program of ["amc10", "amc12"]) for (const form of ["C", "D"]) {
+    const formRows = rows.filter(row => row[0] === program && row[2] === form);
+    const byScore = new Map(formRows.map(row => [Number(row[3]), row.slice(4, 14).map(Number)]));
+    const differences = [...byScore].filter(([, cells]) => cells[9] - cells.slice(0, 9).reduce((total, n) => total + n, 0) !== 0);
+    assert.deepEqual(differences.map(([score]) => score).sort((a, b) => a - b), printedDifferences[program + form] || []);
+    for (let grade = 7; grade <= (program === "amc10" ? 10 : 12); grade += 1) {
+      const ref = grades.referenceFor(program, 2021, form, grade);
+      assert.equal(grades.scorePositionFor(ref, ref.minimumRecordedScore - 1.5), null);
+      let above = 0;
+      for (let score = 150; score >= ref.minimumRecordedScore; score -= 1.5) {
+        const tied = byScore.get(score)?.[grade - 6] || 0;
+        assert.deepEqual(grades.scorePositionFor(ref, score), { below: null, tied, above });
+        above += tied;
+      }
+      assert.equal(above, ref.participantCount);
+    }
+  }
 });

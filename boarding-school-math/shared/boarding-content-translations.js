@@ -17538,6 +17538,14 @@ window.GFIELDContentTranslations = {
     "This MAA report records the scores for the same paper and grade. It does not specify the geographic area. Each cutoff is the first score at which the cumulative share reaches that percentile.",
     "美国数学协会的这份报告记录了同一场次、同一年级的成绩。报告未注明地理范围。累计比例首次达到相应百分位时的分数，就是该百分位的分数线。"
   ],
+  "Grade __GFIELD_0__ · __GFIELD_1__ 가을 __GFIELD_2__ __GFIELD_3__ · __GFIELD_4__점 이상 기록 __GFIELD_5__명 · 입력 점수 __GFIELD_6__/150점": [
+    "Grade __GFIELD_0__ · Fall __GFIELD_1__ __GFIELD_2__ __GFIELD_3__ · __GFIELD_5__ recorded at __GFIELD_4__ or higher · Your score __GFIELD_6__/150",
+    "__GFIELD_0__ 年级 · __GFIELD_1__ 年秋季 __GFIELD_2__ __GFIELD_3__ · __GFIELD_4__ 分及以上共记录 __GFIELD_5__ 人 · 你的分数 __GFIELD_6__/150"
+  ],
+  "같은 학년에서 내 점수보다 높은 점수 __GFIELD_0__명 · 동점 __GFIELD_1__명": [
+    "In your grade · __GFIELD_0__ above your score · __GFIELD_1__ at your score",
+    "同年级 · __GFIELD_0__ 人分数较高 · __GFIELD_1__ 人与你同分"
+  ],
   "같은 학년에서 내 점수보다 낮은 점수 __GFIELD_0__명 · 동점 __GFIELD_1__명 · 높은 점수 __GFIELD_2__명": [
     "In your grade · __GFIELD_0__ below your score · __GFIELD_1__ at your score · __GFIELD_2__ above your score",
     "同年级 · __GFIELD_0__ 人分数较低 · __GFIELD_1__ 人与你同分 · __GFIELD_2__ 人分数较高"

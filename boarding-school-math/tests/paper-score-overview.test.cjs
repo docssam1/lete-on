@@ -148,8 +148,18 @@ test("same-grade comparison keeps the matched chart population and source detail
   await page.locator("#archive-form").selectOption("C", { force: true });
   await mark(page, 15, 25);
   assert.equal(await row.count(), 1);
-  assert.doesNotMatch(await row.locator("p").textContent(), /9,091/);
+  assert.match(await row.locator("p").textContent(), /높은 점수 1,076명 · 동점 96명/);
+  assert.match(await row.locator("small").textContent(), /52.5점 이상 기록 5,750명/);
+  for (const [locale, expected] of [["en", /1,076 above your score · 96 at your score/],
+    ["zh-Hans", /1,076 人分数较高 · 96 人与你同分/]]) {
+    await page.locator("[data-boarding-content-locale]").selectOption(locale);
+    await page.evaluate(function () { GFIELDContentI18n.refresh(); });
+    assert.match(await row.locator("p").textContent(), expected);
+    assert.doesNotMatch(await row.locator("small").textContent(), /[가-힣]/);
+  }
+  await mark(page, 7, 25);
   assert.equal(await page.locator("#amc-grade-percentile-boundary").isVisible(), false);
+  assert.doesNotMatch(await row.locator("p").textContent(), /1,076/);
   await page.close();
 });
 
