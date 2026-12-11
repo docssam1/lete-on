@@ -19,7 +19,7 @@
   let id='amc6', lang='ko', view='', stage=0, mobileList=false, timer=null, opener=null;
   let draft='', verdict='', practiceDraft='', practiceVerdict='', practiceHint=false, practiceWork=false;
   Object.assign(words,{
-    notebook:['내 오답노트','My mistake notebook','我的错题本'], add:['오답노트에 담기','Add to notebook','加入错题本'], added:['노트에 담았어요','In notebook','已加入错题本'],
+    notebook:['내 오답노트','My mistake notebook','我的错题本'], add:['오답노트에 담기','Add to notebook','加入错题本'], added:['노트에 담았어요','In notebook','已加入错题本'], openNotebook:['오답노트 열기','Open notebook','打开错题本'],
     notesEmpty:['담은 문항이 없어요.','No questions saved yet.','还没有收藏的试题。'], notesHelp:['문항 번호를 고르고 ‘오답노트에 담기’를 누르세요.','Choose a question and select Add to notebook.','选择题号，然后点“加入错题本”。'],
     noteLabel:['어디에서 막혔나요?','Where did you get stuck?','哪一步遇到了困难？'], remove:['노트에서 빼기','Remove from notebook','移出错题本'],
     again:['기출 다시 풀기','Revisit question','重做真题'], practiceAction:['유사문제 풀기','Practise a similar problem','做同类题'], conceptPractice:['같은 개념 연습','Practise the same concept','同一概念练习'],
@@ -166,10 +166,20 @@
     lang=langs.includes(data.lang)?data.lang:'ko';inNotebook=data.notebook===true;fromNotebook=!!data.fromNotebook;reset();if(data.explain&&!inNotebook){if(id){view=data.practice&&practice()?'twin':'walk';stage=1;}else{workedOpen=true;if(data.practice&&practice())view='twin';}}else if(data.practice&&practice())view='twin';if(!running(current))loadInfo();
     window.dispatchEvent(new CustomEvent('study-board-question',{detail:{program:current.program,year:current.year,form:current.form,number:no,lang}}));
     if(updateUrl)urlLink(null,replace);
-    draw();if(!dlg.open)dlg.showModal();document.documentElement.classList.add('sb-open');screen.focus({preventScroll:true});
+    draw();if(!dlg.open)dlg.showModal();document.documentElement.classList.add('sb-open');focusCurrentQuestion();
   }
   function pick(n,options={}){openBoard({...current,number:n,lang,...options},true,true);}
-  function notebookView(){stop();mobileList=false;inNotebook=true;urlLink(null,true);draw();screen.focus({preventScroll:true});screen.scrollTop=0;}
+  function focusCurrentQuestion(){
+    const row=screen.querySelector('.sb-note-row[aria-current="true"]');
+    if(!row){screen.focus({preventScroll:true});return;}
+    const heading=row.querySelector('h3');
+    const noteBounds=row.getBoundingClientRect(), sheetBounds=screen.getBoundingClientRect();
+    if(noteBounds.top<sheetBounds.top||noteBounds.bottom>sheetBounds.bottom){
+      screen.scrollTop+=noteBounds.top-sheetBounds.top-12;
+    }
+    heading.focus({preventScroll:true});
+  }
+  function notebookView(){stop();mobileList=false;inNotebook=true;urlLink(null,true);draw();screen.scrollTop=0;focusCurrentQuestion();}
   function hide(){stop();player?.clear();session++;if(!dlg.open)return;dlg.close();document.documentElement.classList.remove('sb-open');if(opener?.isConnected)opener.focus({preventScroll:true});window.dispatchEvent(new Event('study-board-closed'));}
   function requestClose(){if(history.state?.sbOpen&&new URL(location.href).searchParams.has('board'))history.back();else{const u=new URL(location.href);for(const k of ['board','number','notebook','practice','explain'])u.searchParams.delete(k);history.replaceState(history.state,'',u);hide();}}
   function fromUrl(){const p=new URL(location.href).searchParams, key=p.get('board');if(key==='review'||sceneIds.includes(key))openBoard({id:key,program:p.get('program'),year:p.get('year'),form:p.get('form')||'',number:p.get('number')||1,lang:p.get('locale')||document.documentElement.lang,notebook:p.get('notebook')==='1',practice:p.get('practice')==='1',explain:p.get('explain')==='1'},false);else hide();}
@@ -352,7 +362,9 @@
     const entries=Object.entries(notes.entries(current)).sort((a,b)=>Number(a[0])-Number(b[0]));
     if(!entries.length){pane.append(el('h3','',t('notesEmpty')),el('p','sb-note-help',t('notesHelp')),button('again',t('pickPaper'),'sb-primary'));return pane;}
     for(const [num,entry] of entries){const row=el('section','sb-note-row');row.dataset.noteNumber=num;
-      const title=el('div','sb-note-row-title');title.append(el('h3','',qno(Number(num))));if(entry.practice)title.append(el('span','sb-solved','✓ '+t('solved')));
+      const heading=el('h3','',qno(Number(num)));
+      if(Number(num)===no){row.setAttribute('aria-current','true');heading.tabIndex=-1;}
+      const title=el('div','sb-note-row-title');title.append(heading);if(entry.practice)title.append(el('span','sb-solved','✓ '+t('solved')));
       const remove=button('remove',t('remove'),'sb-remove');remove.dataset.number=num;title.append(remove);
       const label=el('label','',t('noteLabel'));const memo=el('textarea');memo.maxLength=4000;memo.rows=2;memo.value=entry.note;memo.dataset.memo=num;memo.id='sb-note-'+num;label.htmlFor=memo.id;
       const msg=el('small','sb-save-msg');msg.setAttribute('role','status');
@@ -371,9 +383,8 @@
     const prev=button('prevQ',t('prevQ'),'sb-prevQ','prev');prev.disabled=no<=1;const next=button('nextQ',t('nextQ'),'sb-nextQ');next.append(glyph(icons.next));next.disabled=no>=current.count;
     const flags=el('div','sb-flags');flags.setAttribute('role','group');flags.setAttribute('aria-label',t('marks'));
     const included=notes.get(current,no);
-    const store=button(included?'notebook':'add',t(included?'added':'add'),'',included?'ok':'note');if(included)store.dataset.saved='true';
+    const store=button(included?'notebook':'add',t(included?(fromNotebook?'previousNotebook':'openNotebook'):'add'),'',included?'ok':'note');if(included)store.dataset.saved='true';
     flags.append(store);if(view!=='twin'&&!figureCta){const exercise=practice();const dr=button('twin',t(exercise?(exercise.direct?'practiceAction':'conceptPractice'):'unpaired'),exercise?'sb-primary':'');dr.disabled=!exercise;flags.append(dr);}
-    else if(view==='twin'&&fromNotebook)flags.append(button('notebook',t('previousNotebook'),''));
     if(saveError)flags.append(el('span','',t('failed')));
     foot.append(prev,flags,next);
   }

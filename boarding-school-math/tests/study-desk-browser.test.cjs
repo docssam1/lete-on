@@ -173,6 +173,40 @@ test('a numbered direct link opens a selected real paper; dismissing a pasted li
   await assertURL(page,{program:'aime',year:'2024',form:'II',locale:'en',number:null,board:null});
 });
 
+test('a question link opens its note in view and practice returns to the same note',async t=>{
+  const paper={program:'amc8',year:'2023',form:''};
+  const page=await pageFor(t,{...paper,locale:'ko'},{width:844,height:390});
+  await page.evaluate(p=>{
+    const notes=window.GFIELDStudyNotebook;
+    for(let number=1;number<=25;number++)notes.add(p,number);
+    notes.write(p,24,'24번 메모');
+  },paper);
+  await page.goto(origin+desk+'?'+new URLSearchParams({...paper,locale:'ko',board:'review',number:'24',notebook:'1'}));
+  const dlg=board(page),target=dlg.locator('[data-note-number="24"]'),heading=target.locator('h3');
+  async function assertNote(label){
+    assert.equal(await dlg.locator('[data-note-number][aria-current="true"]').getAttribute('data-note-number'),'24');
+    assert.equal(await heading.innerText(),label);
+    assert.equal(await heading.evaluate(node=>{
+      const sheet=node.closest('.sb-sheet');
+      const title=node.getBoundingClientRect(),bounds=sheet.getBoundingClientRect();
+      return node===document.activeElement&&title.top>=bounds.top&&title.bottom<=bounds.bottom;
+    }),true);
+    assert.equal(await target.locator('textarea').inputValue(),'24번 메모');
+  }
+  await assertNote('24번');
+  await action(target,'again').click();
+  assert.equal(await dlg.locator('.sb-printed-no').innerText(),'24번');
+  await dlg.locator('.sb-foot').getByRole('button',{name:'오답노트로',exact:true}).click();
+  await assertNote('24번');
+  await action(target,'twinNote').click();
+  await dlg.locator('.sb-twin-prompt').waitFor();
+  await languageButton(dlg,'zh-Hans').click();
+  const returnToNote=dlg.locator('.sb-foot').getByRole('button',{name:'返回错题本',exact:true});
+  assert.equal(await dlg.locator('.sb-foot [data-sb="notebook"]').count(),1);
+  await returnToNote.click();
+  await assertNote('第24题');
+});
+
 test('standalone AIME handwriting follows localized working and stays with the question through practice',async t=>{
   const query={program:'aime',year:'2019',form:'I',number:'15',locale:'en',board:'review',explain:'1'};
   // Exercise the text board when the question-specific artwork is unavailable.

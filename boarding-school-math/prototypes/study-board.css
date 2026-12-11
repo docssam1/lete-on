@@ -132,6 +132,7 @@ html.sb-open { overflow:hidden; }
 .gf-study-board .sb-nav-notes {margin-top:21px;width:100%;justify-content:flex-start;border:0;border-block-start:1px solid var(--line);border-radius:0;padding:16px 0;color:#24476b;background:transparent;}
 .sb-note-row {border-top:1px solid var(--line);padding-block:18px;}
 .sb-note-row-title {display:flex;align-items:center;gap:10px;margin-block-end:12px;}
+.sb-note-row[aria-current=true] h3 {color:var(--blue);}
 .sb-note-row .sb-remove {margin-inline-start:auto;color:var(--soft);font-size:13px;border:0;}
 .sb-solved {font-size:13px;color:#16623e;font-weight:620;}
 .sb-note-row label {display:block;font-size:14px;font-weight:640;margin:6px 0;}
