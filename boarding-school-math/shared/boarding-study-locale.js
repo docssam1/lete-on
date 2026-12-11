@@ -89,6 +89,7 @@
     "전개도와 오일러의 다면체 공식": ["Nets and Euler’s polyhedron formula", "展开图与欧拉多面体公式"],
     "평행이동·회전·대칭이동": ["Translations, rotations and reflections", "平移、旋转与反射"],
     "점화식으로 수열과 경로 구하기": ["Recurrences for sequences and paths", "用递推式求数列与路径数"],
+    "포함배제와 두 가지 방법으로 세기": ["Inclusion-exclusion and double counting", "容斥原理与双重计数"],
     "같은 것이 있는 순열과 중복조합": ["Arrangements with repeats and combinations with repetition", "含相同元素的排列与可重复组合"],
     "짝을 지어 계산하고 경우 세기": ["Pairing terms and counting choices", "配对计算与数选法"],
     "삼각형의 내각·외각과 이등변삼각형": ["Triangle angles and isosceles triangles", "三角形的内角、外角与等腰三角形"],

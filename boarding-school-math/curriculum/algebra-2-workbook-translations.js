@@ -432,9 +432,9 @@ Object.assign(window.GFIELDContentTranslations, {
     "Solve rational equations and check for solutions that make an original denominator 0 or do not satisfy the original equation when checked.",
     "解有理方程，并检查是否有解使原分母为0，或在代入原方程检验时不成立。"
   ],
-  "분모를 없애기 위해 양변에 식을 곱할 때는 그 식이 0이 아닌 범위에서만 변형이 동치예요. 구한 후보를 원래 방정식과 정의역에 대입해 확인합니다.": [
-    "When multiplying both sides by an expression to clear denominators, the transformation is equivalent only when that expression is nonzero. Check the candidate solutions in the original equation and against the domain.",
-    "为消去分母而在等式两边乘以一个式子时，只有当该式不为0时，这个变形才是等价的。将求得的候选解代入原方程，并根据定义域限制进行检验。"
+  "분모를 없애기 위해 양변에 식을 곱할 때는 그 식이 0이 아닌 범위에서만 변형이 동치예요. 구한 후보를 원래 방정식과 정의역에 대입해 확인합니다. 여러 연산이 겹친 식은 맨 바깥 연산부터 되돌릴 수 있어요. u=3+1/x이고 2+1/u=9/4이면, 양변에서 2를 빼 1/u=1/4, 따라서 u=4입니다. 그러면 1/x=1이어서 x=1이고 처음 식을 만족합니다. 역수를 취할 때 0인 값은 제외합니다.": [
+    "When multiplying both sides by an expression to clear denominators, the transformation is equivalent only when that expression is nonzero. Check the candidate solutions in the original equation and against the domain. For nested operations, undo the outer operation first. If u=3+1/x and 2+1/u=9/4, subtract 2 to get 1/u=1/4, so u=4. Then 1/x=1 gives x=1, which satisfies the original equation. Take reciprocals only when both sides are nonzero.",
+    "为消去分母而在等式两边乘以一个式子时，只有当该式不为0时，这个变形才是等价的。将求得的候选解代入原方程，并根据定义域限制进行检验。 若有多层运算，可先逆推最外层。若u=3+1/x且2+1/u=9/4，两边先减2，得1/u=1/4，所以u=4。接着由1/x=1得x=1，代回原方程成立。只有两边都不为0时才可取倒数。"
   ],
   "1/x + 1/2 = 1을 풀고 원래 식에서 확인하세요.": [
     "Solve 1/x + 1/2 = 1 and check your answer in the original equation.",

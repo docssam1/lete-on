@@ -156,7 +156,10 @@ test("new contest concepts open the matching workbook lesson with its source que
     ["amc8&year=2019&grade=7", [25], "25", "multisets", "unit", "contest-multisets", 0, "ko", /칸막이/],
     ["amc10&year=2020&form=B&grade=8", [5], "5", "multisets", "unit", "contest-multisets", 0, "en", /repetition/],
     ["aime&year=2024&form=I&grade=10", [6], "6", "multisets", "unit", "contest-multisets", 0, "zh-Hans", /可重复组合/],
-    ["amc8&year=2026&grade=7", [23], "23", "circle-and-sector-area", "geometry", "circles", 3, "en", /arc length/i]
+    ["amc8&year=2026&grade=7", [23], "23", "circle-and-sector-area", "geometry", "circles", 3, "en", /arc length/i],
+    ["amc8&year=2019&grade=7", [11], "11", "overlapping-counts", "unit", "contest-overlapping-counts", 0, "ko", /두 반에 모두/],
+    ["amc10&year=2021&form=A&grade=9", [24], "24", "parallel-line-distance", "geometry", "coordinate-geometry", 3, "en", /quadrilateral/i],
+    ["amc12&year=2021&form=B&grade=10", [3], "3", "rational-equations", "algebra2", "rational-expressions", 3, "zh-Hans", /有理方程/]
   ];
   try {
     for (const [paper, marks, matching, node, course, unit, lesson, locale, title] of cases) {
@@ -207,6 +210,12 @@ test("new contest concepts open the matching workbook lesson with its source que
         if (node === "difference-of-squares") {
           const content = page.locator("#lesson-polynomial-structure-3");
           assert.match(await content.innerText(), /middle terms.*cancel/);
+        }
+        if (node === "parallel-line-distance") {
+          assert.match(await page.locator("#lesson-coordinate-geometry-3").innerText(), /normal direction/);
+        }
+        if (node === "rational-equations" && locale === "zh-Hans") {
+          assert.match(await page.locator("#lesson-rational-expressions-3").innerText(), /逆推最外层/);
         }
         if (node === "special-right-triangles") {
           const content = page.locator("#lesson-similarity-right-triangles-3");

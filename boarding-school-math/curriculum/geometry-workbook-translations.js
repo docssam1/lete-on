@@ -540,9 +540,9 @@ Object.assign(window.GFIELDContentTranslations, {
     "Choose distance and slope information to explain parallelism, perpendicularity, and equal lengths.",
     "选择距离和斜率的信息来说明平行、垂直和长度相等。"
   ],
-  "대각선의 중점이 같으면 서로를 이등분해 평행사변형임을 보일 수 있어요. 직사각형까지 보이려면 인접한 두 변의 기울기 곱이 −1인지 확인하거나 대각선 길이가 같은지 추가로 확인합니다.": [
-    "If the diagonals have the same midpoint, they bisect each other, so you can prove that the quadrilateral is a parallelogram. To show that it is also a rectangle, check whether the product of the slopes of two adjacent sides is −1, or additionally check whether the diagonals have equal lengths.",
-    "如果两条对角线的中点相同，它们就互相平分，因此可以证明该四边形是平行四边形。若要进一步证明它是矩形，可以检查两条相邻边的斜率乘积是否为−1，或另外检查两条对角线的长度是否相等。"
+  "대각선의 중점이 같으면 서로를 이등분해 평행사변형임을 보일 수 있어요. 직사각형까지 보이려면 인접한 두 변의 기울기 곱이 −1인지 확인하거나 대각선 길이가 같은지 추가로 확인합니다. ax+by=c와 ax+by=d인 평행선의 간격은 |c−d|÷√(a²+b²)입니다. 직선에 수직인 방향이 (a,b)이므로 그 방향으로 길이 1만큼 이동하면 ax+by는 √(a²+b²)만큼 커져요. 예를 들어 3x+4y=2와 3x+4y=12의 간격은 10÷5=2입니다.": [
+    "If the diagonals have the same midpoint, they bisect each other, so you can prove that the quadrilateral is a parallelogram. To show that it is also a rectangle, check whether the product of the slopes of two adjacent sides is −1, or additionally check whether the diagonals have equal lengths. The distance between parallel lines ax+by=c and ax+by=d is |c−d|÷√(a²+b²). Moving one unit in the normal direction (a,b) increases ax+by by √(a²+b²). For example, the distance between 3x+4y=2 and 3x+4y=12 is 10÷5=2.",
+    "如果两条对角线的中点相同，它们就互相平分，因此可以证明该四边形是平行四边形。若要进一步证明它是矩形，可以检查两条相邻边的斜率乘积是否为−1，或另外检查两条对角线的长度是否相等。 平行直线ax+by=c与ax+by=d之间的距离为|c−d|÷√(a²+b²)。沿法向量(a,b)的方向移动一个单位，ax+by增加√(a²+b²)。例如3x+4y=2与3x+4y=12之间的距离为10÷5=2。"
   ],
   "사각형의 꼭짓점이 A(0,0), B(4,0), C(4,3), D(0,3)입니다. 네 변의 길이를 이용해 어떤 도형인지 설명하세요.": [
     "The vertices of a quadrilateral are A(0,0), B(4,0), C(4,3), and D(0,3). Use the lengths of its four sides to explain what type of figure it is.",

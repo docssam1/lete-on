@@ -10,6 +10,8 @@
   const trackLabel = tr("경시 개념 교재", "Contest concept workbook", "竞赛概念练习册");
   const checkLabel = tr("새 문제로 다시 확인하기", "Recheck with new problems", "用新题巩固");
   const hints = {
+    inclusionExclusion: tr("두 번 이상 센 사람이나 수가 있는지 확인하세요.", "Find people or values counted more than once.", "找出被重复计算的人或数。"),
+    doubleCounting: tr("같은 대상이 각 합에 몇 번씩 들어가는지 확인하세요.", "Mark how many times each object contributes to the two totals.", "标出每个对象分别被计入两种总数多少次。"),
     repeatedObjects: tr("같은 종류가 놓일 자리를 먼저 고르세요.", "First choose positions for one type of object.", "先为一种相同物品选位置。"),
     dividerCounts: tr("각 곳의 최소 개수를 채운 뒤, 남은 물건을 몇 곳에 나눌지 확인하세요.", "Meet the minimum requirements first, then count the groups sharing the remainder.", "先满足每组的最少数量，再确认余下物品要分成几组。"),
     recursiveSequences: tr("처음 값을 쓰고, 어떤 앞 항으로 다음 항을 만드는지 확인하세요.", "Write the starting values and identify the preceding terms used at each step.", "写出初值，确认每一步需要用到前面的哪些项。"),
@@ -779,7 +781,7 @@
     conceptPages: [
       { title: tr("처음 값과 다음 항의 규칙", "Starting values and the rule for the next term", "初值与下一项的规则"),
         body: tr("점화식은 다음 항을 앞의 항으로 나타낸 식입니다. 앞의 두 항이 필요하면 처음 두 항을 써야 첫 계산을 할 수 있어요. 같은 항 하나가 다시 나와도 다음 항은 달라질 수 있습니다. 앞의 두 항을 함께 썼다면 그 순서쌍이 다시 나올 때부터 같은 계산이 반복됩니다. 바로 앞 항을 제곱하면 처음 항을 밑으로 하는 지수가 매번 두 배가 됩니다. 처음 항이 3이라면 3, 3², 3⁴, 3⁸이 이어집니다.", "A recurrence expresses a term using earlier terms. If each step squares the term before it, the powers of the starting value have exponents 1, 2, 4, 8 and so on. A rule that uses the previous two needs two starting values. A single repeated value need not determine the next term. When both values repeat in the same order, all later steps repeat.", "递推式用前面的项表示下一项。若每次将前一项平方，以初项为底数的幂的指数依次为1、2、4、8等。若规则用到前两项，就要先写出两个初值。只重复一个值时，下一项仍可能不同。若有序的两项都重现，之后的计算就会重复。"),
-        example: tr("처음 두 항이 1, 3이고 이후에는 앞 두 항의 합이라면 세 번째 항은 4, 네 번째 항은 7입니다. 다음은 4와 7을 더한 11이에요.", "If the first two terms are 1 and 3 and each later term is the sum of the preceding two, the next terms are 4, 7 and 11.", "若前两项是1与3，之后每项是前两项之和，那么后面的项依次是4、7、11。") },
+        example: tr("처음 두 항이 1, 3이고 이후에는 앞 두 항의 합이라면 세 번째 항은 4, 네 번째 항은 7입니다. 다음은 4와 7을 더한 11이에요. 두 수 x, y가 모두 t²=5t−6을 만족하면 두 식에 각각 xⁿ⁻², yⁿ⁻²를 곱해 더합니다. n≥2에서 Sₙ=xⁿ+yⁿ은 앞 항의 5배에서 두 항 앞의 6배를 뺀 값이에요. 두 근이 2와 3이므로 처음 네 항은 2, 5, 13, 35입니다.", "If the first two terms are 1 and 3 and each later term is the sum of the preceding two, the next terms are 4, 7 and 11. If x and y both satisfy t²=5t−6, multiply their equations by xⁿ⁻² and yⁿ⁻², then add. For n≥2, Sₙ=xⁿ+yⁿ is five times the previous term minus six times the one before it. The roots are 2 and 3, so the first four terms are 2, 5, 13 and 35.", "若前两项是1与3，之后每项是前两项之和，那么后面的项依次是4、7、11。若x和y都满足t²=5t−6，将对应等式分别乘xⁿ⁻²和yⁿ⁻²再相加。当n≥2时，Sₙ=xⁿ+yⁿ等于前一项的5倍减去再前一项的6倍。两根为2和3，所以数列前四项是2、5、13、35。") },
       { title: tr("마지막 이동이나 처음 짝을 기준으로 경우 세기", "Count by the last move or the first matching pair", "按最后一步或第一组配对分类计数"),
         body: tr("경로는 한 칸에 들어오는 마지막 이동에 따라 나눠요. 시작에는 경로 1개를 쓰고, 갈 수 없는 칸은 0으로 놓은 뒤 앞 칸의 경로 수를 더합니다. 다음 이동이 직전 방향에 따라 다르면 위치와 직전 방향을 함께 기록하세요. 처음 선택 뒤 독립인 두 부분이 생기면 두 부분의 경우의 수를 곱하고, 처음 선택이 다른 경우를 모두 더합니다.", "For paths, split the count by the final move into each position. Put one path at the start and zero at blocked positions, then add the counts of possible predecessors. If the next move depends on the previous direction, record both location and previous direction. If a first choice splits the rest into two independent parts, multiply their counts and add across the different first choices.", "计数路径时，按到达某个位置的最后一步分类。起点记为1，不可到达的位置记为0，再加上各个可能前一位置的路径数。如果下一步取决于上一步的方向，就同时记录位置和上一步方向。若第一项选择使余下部分相互独立，就把两部分的选法数相乘，再将不同首选的结果相加。"),
         example: tr("한 번에 한 칸 또는 두 칸 가면 0, 1, 2번째 칸에 가는 방법은 1, 1, 2개입니다. 3번째 칸에서는 1번째 칸에서 두 칸 온 경우와 2번째 칸에서 한 칸 온 경우를 더해 3개입니다.", "If moves have length 1 or 2, the counts for positions 0, 1 and 2 are 1, 1 and 2. Position 3 is reached by a move of length 2 from position 1 or of length 1 from position 2, giving three paths.", "每步走1格或2格时，到达0、1、2号格的方法数为1、1、2。到3号格，要么从1号格走2格，要么从2号格走1格，所以有3种方法。") }
@@ -850,6 +852,59 @@
     multisetsItem("r04", "dividerCounts", 7, tr("x+y+z=12를 만족하는 양의 정수 x, y, z 중 x<y<z인 (x, y, z)는 몇 개인가요?", "How many ordered triples (x, y, z) of positive integers satisfy x+y+z=12 and x<y<z?", "满足x+y+z=12且x<y<z的正整数有序三元组(x, y, z)有多少个？"), tr("순서를 제한하지 않으면 11×10÷2=55개입니다. 모두 같은 경우는 (4,4,4) 하나예요. 두 수만 같을 때 반복되는 수는 1, 2, 3, 5 중 하나이고 다른 수의 위치는 세 곳이므로 12개입니다. 세 수가 다른 42개 중 여섯 순서마다 오름차순은 하나여서 42÷6=7개입니다.", "There are 11×10÷2=55 positive triples before checking order. One has three equal entries. For exactly two equal entries, the repeated value is 1, 2, 3 or 5, and the distinct value has three positions, giving 12. Of the 42 triples with distinct entries, one of every six orders is increasing, so 42÷6=7.", "不限制顺序时有11×10÷2=55个正整数三元组。三个数都相同的只有一个。恰有两个数相同时，重复的数是1、2、3或5，不同的数有3个位置，共12个。余下42个三数互异，每6种排列只有1种递增，得42÷6=7个。"), true)
   ], renderDividerExample);
 
+  const overlapItem = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("overlap-" + number, strand, answer, prompt, solution, recheck);
+
+  function renderOverlapDiagram(item, locale) {
+    if (item.id !== "overlap-02") return "";
+    const label = tr("학급 전체를 나타내는 네모 안에 두 동아리의 원이 있습니다. 합창 동아리 전체는 21명, 미술 동아리 전체는 18명이고, 두 원이 겹치는 곳에 7명이 있습니다.", "Two club circles are inside a rectangle for the whole class. The choir circle represents 21 students, the art circle represents 18, and 7 are in their overlap.", "长方形表示全班。合唱团的圆代表21人，美术社的圆代表18人，两圆重叠处有7人。");
+    const choir = tr("합창 21명", "Choir: 21", "合唱团21人");
+    const art = tr("미술 18명", "Art: 18", "美术社18人");
+    const all = tr("학급 전체 36명", "Class: 36", "全班36人");
+    return `<svg class="contest-venn-diagram" viewBox="0 0 220 126" role="img" aria-label="${text(label, locale)}">
+      <rect x="10" y="18" width="200" height="98" rx="5" fill="#fffdf5" stroke="#766d59"/>
+      <circle cx="86" cy="77" r="34" fill="#b1d3c6" fill-opacity=".75" stroke="#2d6253"/>
+      <circle cx="135" cy="77" r="34" fill="#eed2a8" fill-opacity=".75" stroke="#7d4c32"/>
+      <g fill="#24291f" font-size="10" text-anchor="middle">
+        <text x="110" y="13">${text(all, locale)}</text>
+        <text x="70" y="34">${text(choir, locale)}</text>
+        <text x="150" y="34">${text(art, locale)}</text>
+        <text x="110.5" y="81" font-size="12">7</text>
+      </g>
+    </svg>`;
+  }
+
+  const overlappingCounts = workbook("contest-overlapping-counts", {
+    title: tr("포함배제와 두 가지 방법으로 세기", "Inclusion-exclusion and double counting", "容斥原理与双重计数"),
+    subtitle: tr("두 번 센 경우를 확인하고, 같은 합을 두 방향에서 세어 보세요.", "Find repeated counts and count the same total from two directions.", "找出重复计数，并从两个角度计算同一个总数。"),
+    scopeNotice: tr("겹치는 집합과 가입·연결 횟수를 다룹니다. 사람 수와 사람을 센 횟수를 구분하세요.", "Work with overlapping sets, memberships and connections. Keep the number of people distinct from the count of memberships.", "练习重叠集合、成员资格与连接数，分清人数和参与次数。"),
+    conceptPages: [
+      { title: tr("겹친 부분을 빼서 합집합 세기", "Counting a union with overlaps", "扣除重叠部分，求并集的大小"),
+        body: tr("두 모임의 인원을 더하면 모두 참여한 사람이 두 번 들어가요. 두 모임에 모두 참여한 사람 수를 한 번 빼면 한 곳 이상 참여한 사람 수가 됩니다. 세 모임에서는 각 두 모임에 모두 참여한 사람을 빼면 세 모임에 모두 참여한 사람이 빠져요. 그 사람 수를 한 번 다시 더합니다.", "When adding two group sizes, a member of both groups is counted twice. Subtract the overlap once to count each member once. With three groups, subtracting all three pairwise overlaps also removes the people in all three groups. Add the three-way overlap back once.", "两个小组的人数相加，同时参加两个小组的人被算了两次。减去一次重叠人数，每人就只算一次。有三个小组时，减去两两交集后，同时参加三个小组的人完全没被算到，因此要把三组交集加回一次。"),
+        example: tr("바둑 모임 15명, 퍼즐 모임 9명, 둘 다 참여한 학생 4명이면 한 곳 이상 참여한 학생은 15+9−4=20명입니다.", "There are 15 students in a go club and 9 in a puzzle club. If 4 belong to both, 15+9−4=20 belong to at least one.", "围棋组15人、益智游戏组9人，两组都参加的有4人，则至少参加一组的有15+9−4=20人。") },
+      { title: tr("같은 대상을 두 방향으로 세기", "Counting the same objects in two ways", "从两个角度数同一批对象"),
+        body: tr("한 쪽에서 세는 한 번과 다른 쪽에서 세는 한 번이 서로 같은 대상인지 먼저 확인해요. 책마다 대출한 사람을 세어 더해도, 사람마다 대출한 책을 세어 더해도 같은 대출 건수를 얻습니다. 서로 다른 대상이 몇 번씩 포함되는지 알면 전체 합에서 빠진 값을 찾을 수 있어요.", "Identify the same thing being counted in both totals. Add the borrowers for each book or the books borrowed by each person. Both totals count the same loans. Knowing how many times each object contributes can reveal a missing value.", "先确认两种计数每次算的都是同一类对象。按每本书数借阅者，或按每人所借的书来数，得到的都是同一批借阅记录。知道各对象分别被计入多少次，就能由总和求出缺少的数。"),
+        example: tr("동아리 명단에 적힌 이름이 모두 54번이고 학생 한 명이 동아리 두 곳씩에 참여하면, 참여 학생은 54÷2=27명입니다.", "If club lists contain 54 name entries and each student belongs to exactly two clubs, there are 54÷2=27 students.", "各社团名单上共有54个姓名条目，每位学生恰参加两个社团，因此有54÷2=27名学生。") }
+    ]
+  }, {
+    inclusionExclusion: tr("집합의 겹침과 포함배제", "Set overlaps and inclusion-exclusion", "集合重叠与容斥原理"),
+    doubleCounting: tr("두 가지 방법으로 세기", "Counting in two ways", "双重计数")
+  }, [
+    overlapItem("01", "inclusionExclusion", 25, tr("연극반에 17명, 합창반에 14명이 있고 두 반에 모두 속한 학생은 6명입니다. 적어도 한 반에 속한 학생은 몇 명인가요?", "The drama club has 17 students and the choir has 14. Six students belong to both. How many belong to at least one?", "戏剧社有17人，合唱团有14人。两者都参加的有6人。至少参加其中一个的有多少人？"), tr("두 반에 모두 속한 6명이 두 번씩 세어졌으므로 한 번 빼요. 17+14−6=25명입니다.", "The six students in both groups were counted twice. Subtract them once to get 17+14−6=25.", "两者都参加的6人被算了两次。减去一次，得17+14−6=25人。")),
+    overlapItem("02", "inclusionExclusion", 4, tr("한 반 학생은 36명입니다. 합창 동아리에 21명, 미술 동아리에 18명이 참여하고, 7명은 두 곳에 모두 참여합니다. 두 곳 중 어느 곳에도 참여하지 않은 학생은 몇 명인가요?", "There are 36 students in a class. 21 are in choir, 18 are in art and 7 are in both. How many are in neither club?", "全班36人，21人参加合唱团，18人参加美术社，7人两个都参加。两个都没参加的有多少人？"), tr("한 곳 이상 참여하는 사람은 21+18−7=32명입니다. 그 밖의 학생은 36−32=4명입니다.", "There are 21+18−7=32 students in at least one club. The other 36−32=4 are in neither.", "至少参加一个的有21+18−7=32人。因此两个都没参加的有36−32=4人。")),
+    overlapItem("03", "inclusionExclusion", 11, tr("60명이 두 체험 활동 중 적어도 하나에 참여했습니다. 첫 활동에 38명, 둘째 활동에 33명이 참여했습니다. 두 활동에 모두 참여한 사람은 몇 명인가요?", "Each of 60 people joined at least one of two activities. There were 38 in the first and 33 in the second. How many joined both?", "60人每人至少参加两项活动中的一项。第一项有38人参加，第二项有33人参加。两项都参加的有多少人？"), tr("두 활동의 인원 합은 38+33=71명입니다. 실제 60명보다 늘어난 11명은 두 번 세어진 참여자입니다.", "The two counts add to 38+33=71. The 71−60=11 extra counts come from people who joined both.", "两项人数相加得38+33=71。多出的71−60=11次，来自两项都参加的人。")),
+    overlapItem("04", "inclusionExclusion", 44, tr("1부터 60까지의 자연수 중 2, 3, 5 가운데 적어도 하나의 배수인 수는 몇 개인가요?", "How many positive integers from 1 to 60 are multiples of at least one of 2, 3 and 5?", "从1到60的正整数中，至少是2、3、5中的一个数的倍数的有多少个？"), tr("2, 3, 5의 배수는 30, 20, 12개입니다. 두 수의 공배수인 6, 10, 15의 배수는 10, 6, 4개이고, 세 수의 공배수는 2개입니다. 30+20+12−10−6−4+2=44개입니다.", "The three counts are 30, 20 and 12. The common multiples of each pair are counted by multiples of 6, 10 and 15: 10, 6 and 4. There are 2 common multiples of all three. Thus 30+20+12−10−6−4+2=44.", "2、3、5的倍数分别有30、20、12个。两两公倍数可数6、10、15的倍数，分别有10、6、4个。三个数的公倍数有2个。因此30+20+12−10−6−4+2=44个。")),
+    overlapItem("05", "doubleCounting", 20, tr("8명이 악수합니다. 각 사람은 서로 다른 5명과 한 번씩 악수합니다. 악수는 모두 몇 번인가요?", "Eight people shake hands. Each shakes hands once with exactly five other people. How many handshakes are there?", "8个人握手。每人分别与5个不同的人各握手一次。共握手多少次？"), tr("사람별로 세면 8×5=40번입니다. 악수 하나가 두 사람에게 한 번씩 세어져 40÷2=20번입니다.", "There are 8×5=40 counts by person. Each handshake appears for both participants, so there are 40÷2=20 handshakes.", "按人计有8×5=40次。每次握手由两人分别计入，共有40÷2=20次握手。")),
+    overlapItem("06", "doubleCounting", 12, tr("지도교사 6명이 각자 동아리 4곳을 맡습니다. 동아리마다 서로 다른 지도교사 두 사람이 맡을 때 동아리는 몇 곳인가요?", "Six teachers each supervise four clubs. Every club has exactly two distinct supervising teachers. How many clubs are there?", "6位老师各负责4个社团。每个社团恰由两位不同的老师负责，共有多少个社团？"), tr("교사와 동아리의 짝을 세면 6×4=24쌍입니다. 한 동아리가 두 쌍에 속하므로 24÷2=12곳입니다.", "There are 6×4=24 teacher–club pairs. Each club is in two pairs, so there are 24÷2=12 clubs.", "老师与社团的配对有6×4=24对。每个社团计入两对，所以有24÷2=12个社团。")),
+    overlapItem("07", "doubleCounting", 6, tr("1부터 8까지의 수가 적힌 카드가 한 장씩 있습니다. 여러 목록에 카드를 기록했더니 한 카드만 세 번, 나머지는 모두 두 번 기록됐습니다. 목록에 기록된 수를 모두 더한 값이 78일 때 세 번 기록된 수는 무엇인가요?", "There is one card for each integer from 1 to 8. One card appears on three lists and every other card appears on two. The sum of all entries is 78. Which number appears three times?", "从1到8各有一张数字卡。只有一张出现在三份清单上，其余各出现在两份清单上。所有清单数字之和为78。出现三次的是哪个数？"), tr("모두 두 번씩 더하면 2×(1+2+⋯+8)=72입니다. 세 번 기록된 수를 한 번 더한 값이 78이므로 그 수는 78−72=6입니다.", "Two copies of the full sum give 2×(1+2+⋯+8)=72. The remaining contribution is 78−72=6.", "每张卡都算两次得2×(1+2+⋯+8)=72。还多出78−72=6，所以出现三次的是6。")),
+    overlapItem("08", "doubleCounting", 5, tr("30명이 네 가지 체험 중 한 가지 이상을 신청했습니다. 12명은 한 가지, 9명은 두 가지를 신청했고 나머지는 세 가지 또는 네 가지를 신청했습니다. 체험별 신청 인원의 합은 62명입니다. 네 가지 모두 신청한 사람은 몇 명인가요?", "Each of 30 people signs up for at least one of four activities. 12 sign up for one, 9 sign up for two, and the rest sign up for three or four. The activity enrolments sum to 62. How many signed up for all four?", "30人每人至少报名四项活动中的一项。12人报一项，9人报两项，其余报三项或四项。各项报名人数相加得62。有多少人四项都报？"), tr("나머지 9명이 모두 세 가지씩 신청했다고 놓으면 12+2×9+3×9=57번입니다. 네 가지를 신청한 사람은 여기에 한 번씩 더해지므로 62−57=5명입니다.", "If the remaining 9 people each took three activities, the total would be 12+2×9+3×9=57. Each person taking all four adds one, so there are 62−57=5.", "若余下9人都报三项，总数是12+2×9+3×9=57。每个报四项的人多贡献一次，所以有62−57=5人。"))
+  ], [
+    overlapItem("r01", "inclusionExclusion", 5, tr("40명 중 과학 모임에 24명, 토론 모임에 19명이 참여합니다. 두 곳에 모두 참여한 사람이 8명일 때, 어느 곳에도 참여하지 않은 사람은 몇 명인가요?", "Of 40 students, 24 are in the science club and 19 are in debate. Eight are in both. How many are in neither?", "40人中，24人参加科学社，19人参加辩论社，8人两者都参加。两个都不参加的有多少人？"), tr("한 곳 이상 참여한 인원은 24+19−8=35명입니다. 아무 곳에도 참여하지 않은 인원은 40−35=5명입니다.", "There are 24+19−8=35 students in at least one club. The remaining 40−35=5 are in neither.", "至少参加一个的有24+19−8=35人。余下40−35=5人两个都没参加。"), true),
+    overlapItem("r02", "inclusionExclusion", 28, tr("1부터 72까지의 자연수 중 4, 6, 9 가운데 적어도 하나의 배수인 수는 몇 개인가요?", "How many positive integers from 1 to 72 are multiples of at least one of 4, 6 and 9?", "从1到72的正整数中，至少是4、6、9中的一个数的倍数的有多少个？"), tr("4, 6, 9의 배수는 18, 12, 8개입니다. 두 수씩의 최소공배수인 12, 36, 18의 배수는 6, 2, 4개입니다. 세 수의 공배수 2개를 다시 더해 18+12+8−6−2−4+2=28개입니다.", "The individual counts are 18, 12 and 8. The pairwise counts use multiples of 12, 36 and 18, giving 6, 2 and 4. Add back the 2 common to all three to get 18+12+8−6−2−4+2=28.", "单个数的倍数有18、12、8个。两两公倍数可数12、36、18的倍数，分别有6、2、4个。把三个数的公倍数2个加回，得18+12+8−6−2−4+2=28个。"), true),
+    overlapItem("r03", "doubleCounting", 14, tr("전시품을 소개하는 목록이 6개이고, 각 목록에는 서로 다른 전시품이 4개씩 나옵니다. 전시품 4개는 한 목록에만, 나머지는 정확히 두 목록씩에 나옵니다. 서로 다른 전시품은 몇 개인가요?", "There are 6 lists of exhibits, each with 4 distinct exhibits. Four exhibits occur on just one list each. Each of the others occurs on exactly two lists. How many distinct exhibits are there?", "共有6份展品清单，每份列出4件不同展品。有4件展品各只在一份清单上，其余每件恰在两份清单上。一共有多少件不同展品？"), tr("목록 전체에 전시품이 6×4=24번 나옵니다. 한 번씩 나온 4개를 빼면 20번이 남아요. 두 번씩 나온 전시품은 20÷2=10개여서 전체는 14개입니다.", "There are 6×4=24 entries. Remove the 4 entries for exhibits listed only once. The remaining 20 entries represent 20÷2=10 distinct exhibits, for 14 in total.", "共6×4=24个条目。除去只出现一次的4个，剩下20个条目代表20÷2=10件展品，合计14件。"), true),
+    overlapItem("r04", "doubleCounting", 5, tr("점 14개와 그 점들을 잇는 선분 19개가 있습니다. 각 선분은 서로 다른 두 점을 이어요. 각 점에는 선분이 2개 또는 4개 연결되어 있습니다. 선분이 4개 연결된 점은 몇 개인가요?", "A diagram has 14 points and 19 segments, each joining two different points. Every point is an endpoint of either 2 or 4 segments. How many points are endpoints of 4 segments?", "一张图有14个点和19条线段，每条线段连接两个不同的点。每个点连接2条或4条线段。有多少个点连接4条线段？"), tr("선분의 양 끝을 세면 2×19=38개입니다. 점마다 2개씩이라고 놓은 28개보다 10개 많습니다. 선분 4개가 연결된 점 하나마다 두 개가 더해지므로 10÷2=5개입니다.", "The endpoints contribute 2×19=38 counts. Giving two to each point accounts for 28, leaving 10. A point with four contributes two extra, so there are 10÷2=5 such points.", "每条线段计两个端点，共2×19=38次。每个点先计2次，共28次，还剩10次。每个连接4条的点多计2次，所以有10÷2=5个。"), true)
+  ], renderOverlapDiagram);
+
   return Object.freeze({
     "contest-remainders": remainders, "contest-counting": arrangements,
     "contest-geometric-probability": geometricProbability, "contest-extrema": extrema,
@@ -859,6 +914,6 @@
     "contest-solid-measurement": solidMeasurements, "contest-polyhedron": polyhedronWorkbook,
     "contest-figure-transformations": figureTransformations, "contest-triangle-angles": triangleAngles,
     "contest-pairing": pairingWorkbook, "contest-recurrence": recurrenceWorkbook,
-    "contest-multisets": multisetsWorkbook
+    "contest-multisets": multisetsWorkbook, "contest-overlapping-counts": overlappingCounts
   });
 });

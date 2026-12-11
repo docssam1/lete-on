@@ -385,3 +385,34 @@ test("repeated arrangements and divider answers agree with directly enumerated o
   assert.match(book.renderVisual(figureItem, "en"), /2, 1 and 4 from left to right/);
   assert.match(book.hintFor(figureItem, "zh-Hans"), /最少数量/);
 });
+
+test("inclusion-exclusion and repeated counts agree with explicit sets and degree totals", () => {
+  function unionCount(first, second, common) {
+    const range = (start, length) => Array.from({ length }, (_, i) => start + i);
+    return new Set([...range(0, first), ...range(first - common, second)]).size;
+  }
+  function divisibleCount(limit, divisors) {
+    return Array.from({ length: limit }, (_, i) => i + 1)
+      .filter(n => divisors.some(divisor => n % divisor === 0)).length;
+  }
+  function edges(vertexCount, distances) {
+    const keys = new Set();
+    for (let start = 0; start < vertexCount; start += 1) {
+      for (const distance of distances) {
+        const end = (start + distance) % vertexCount;
+        keys.add([Math.min(start, end), Math.max(start, end)].join("-"));
+      }
+    }
+    return keys.size;
+  }
+  checkAnswers("contest-overlapping-counts", [
+    unionCount(17, 14, 6), 36 - unionCount(21, 18, 7),
+    Array.from({ length: 33 }, (_, i) => i).find(common => unionCount(38, 33, common) === 60),
+    divisibleCount(60, [2, 3, 5]), edges(8, [1, 2, 4]), edges(6, [1, 2]),
+    78 - 2 * 36, 62 - (12 + 9 * 2 + 9 * 3),
+    40 - unionCount(24, 19, 8), divisibleCount(72, [4, 6, 9]), 4 + (6 * 4 - 4) / 2, (2 * 19 - 2 * 14) / 2
+  ]);
+  const book = workbooks["contest-overlapping-counts"];
+  assert.match(book.renderVisual(book.pack.workbookItems[1], "en"), /7 are in their overlap/);
+  assert.match(book.hintFor(book.pack.workbookItems[4], "zh-Hans"), /对象/);
+});

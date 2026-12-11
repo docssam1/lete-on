@@ -8,7 +8,7 @@ const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "gra
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 54);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 56);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -155,7 +155,7 @@ test("sequence and path review connects only questions whose solution uses the r
   const reference = require("../competition/amc-original-item-concept-reference.js");
   const tag = "sequence-and-path-recurrence";
   for (const [program, year, form, number] of [
-    ["amc8", 2020, "", 21], ["amc10", 2024, "B", 23], ["amc10", 2025, "A", 19],
+    ["amc8", 2020, "", 21], ["amc10", 2020, "A", 14], ["amc10", 2024, "B", 23], ["amc10", 2025, "A", 19],
     ["amc10", 2026, "B", 24], ["amc12", 2024, "B", 18], ["amc12", 2026, "B", 19], ["amc12", 2021, "D", 18],
     ["aime", 2020, "II", 6], ["aime", 2021, "II", 8], ["aime", 2026, "I", 15]
   ]) {
@@ -185,4 +185,17 @@ test("repeated arrangements and distributions only link confirmed questions", ()
   assert.ok(misleadingTag.sourceConcepts.includes("stars-and-bars"));
   assert.ok(!graph.reviewTags(misleadingTag).includes(tag));
   assert.equal(graph.forItem({ id: "contest-multisets" }).id, "counting");
+});
+
+test("overlapping counts uses individually verified evidence without broad complement tags", () => {
+  const reference = require("../competition/amc-original-item-concept-reference.js");
+  const tag = "inclusion-exclusion-and-double-counting";
+  const expected = ["amc8:2018::23", "amc8:2019::11", "amc8:2020::16", "amc10:2023:A:6", "aime:2024:II:1"];
+  const ids = reference.entries.filter(entry => graph.reviewTags(entry).includes(tag))
+    .map(({ program, year, form, question }) => [program, year, form, question].join(":"));
+  assert.deepEqual(ids.sort(), expected.sort());
+  for (const unrelated of [["amc12", 2022, "B", 12], ["amc10", 2021, "D", 21]]) {
+    assert.ok(!graph.reviewTags(reference.referenceFor(...unrelated)).includes(tag));
+  }
+  assert.equal(graph.forItem({ id: "contest-overlapping-counts" }).id, "counting");
 });
