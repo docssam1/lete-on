@@ -552,6 +552,20 @@ test("2019 score-count ranges follow the selected form and source in each interf
   await page.goto(base + "/competition-paper-review.html?grade=9&program=amc10&year=2019&form=A&locale=ko");
   await mark(page, 15, 25);
   assert.equal(await panel.isVisible(), false);
+  const stats = page.locator("#amc-cohort-stats");
+  const note = page.locator("#amc-cohort-source-note");
+  assert.match(await stats.textContent(), /전체 응시 42,101명 · 학교 1,920곳 · 평균 51.66 · 만점 22명/);
+  assert.match(await note.textContent(), /점수별 인원표는 확보하지 못했습니다/);
+  assert.deepEqual(await note.locator("a").evaluateAll(nodes => nodes.map(link => new URL(link.href).hostname)),
+    ["www.ivytrack.org", "sections.maa.org", "www.testdaily.cn", "ivyleaguecenter.org"]);
+  for (const [locale, expected, sourceNote] of [
+    ["en", /42,101 participants · 1,920 schools · Average score 51.66 · 22 perfect scores/, /Counts for each score are unavailable/],
+    ["zh-Hans", /42,101 人参赛 · 1,920 所学校 · 平均分 51.66 · 22 人获满分/, /各分数对应的人数暂无资料/]
+  ]) {
+    await page.locator("[data-boarding-content-locale]").selectOption(locale);
+    await page.waitForFunction(pattern => new RegExp(pattern).test(document.querySelector("#amc-cohort-stats").textContent), expected.source);
+    assert.match(await note.textContent(), sourceNote);
+  }
   await page.close();
 });
 

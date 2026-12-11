@@ -47,6 +47,12 @@ test("MAA AMC 10 and AMC 12 references distinguish year and A/B form", function 
   assert.equal(reference.referenceFor("amc12", 2025, "A").top10, 106.5);
   assert.equal(reference.referenceFor("amc12", 2025, "B").top10, 109.5);
   assert.equal(reference.referenceFor("amc10", 2025, "A").average, 57.12);
+  const amc10a2019 = reference.referenceFor("amc10", 2019, "A");
+  assert.equal(amc10a2019.students, 42101);
+  assert.equal(amc10a2019.schools, 1920);
+  assert.equal(amc10a2019.average, 51.66);
+  assert.equal(amc10a2019.perfectScores, 22);
+  assert.equal(amc10a2019.standardDeviation, undefined);
   assert.equal(reference.referenceFor("amc10", 2012, "A").top1, 121.5);
   assert.equal(reference.referenceFor("amc10", 2012, "B").average, 76.59);
   assert.deepEqual([reference.referenceFor("amc10", 2000, "").average, reference.referenceFor("amc10", 2001, "").average], [64.2, 67.8]);

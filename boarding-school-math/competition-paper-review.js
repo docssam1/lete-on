@@ -857,13 +857,17 @@
       const sourceNote = $("amc-cohort-source-note");
       const sourceLink = $("amc-cohort-source");
       sourceNote.replaceChildren(document.createTextNode(`${amcCohort.sourceNote || "MAA 공개 보고서의 같은 연도·시험지 전체 응시자 기준점입니다. 동점자가 있을 수 있어 개인의 정확한 백분위가 아니며, 응시 학년별 순위·등급이나 공식 자격 판정이 아닙니다. 다른 연도·회차와 직접 비교하지 마세요."} `), sourceLink);
+      const summarySources = [...(amcCohort.summarySources || [])];
       if (amcCohort.corroboratingSourceUrl) {
-        const corroboratingLink = document.createElement("a");
-        corroboratingLink.href = amcCohort.corroboratingSourceUrl;
-        corroboratingLink.target = "_blank";
-        corroboratingLink.rel = "noopener noreferrer";
-        corroboratingLink.textContent = "교차 확인 자료 ↗";
-        sourceNote.append(corroboratingLink);
+        summarySources.push({ label: "교차 확인 자료 ↗", url: amcCohort.corroboratingSourceUrl });
+      }
+      for (const { label, url } of summarySources) {
+        const link = document.createElement("a");
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = label;
+        sourceNote.append(document.createTextNode(" "), link);
       }
       if (amcCohort.scoreReportImageUrl) {
         const reportImageLink = document.createElement("a");

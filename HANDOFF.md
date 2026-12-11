@@ -1,3 +1,8 @@
+### 2026-12-11 · 2019 AMC 10A 응시 인원과 만점자
+
+- MAA 미시간 지부의 2019년 11월 소식지 PDF 19쪽에서 2019 AMC 10A 세계 응시자 42,101명과 학교 1,920곳을 확인했다. 공개 요약 자료 두 곳의 평균 51.66점이 일치했다. 만점자 22명은 두 기관의 공개 자료가 일치한다. 기존 상위 기준점과 함께 회차별 진단 요약에 표시하고, 출처도 연결했다. [MAA 지부 보고서](http://sections.maa.org/michigan/newsletters/Vol46no1_Fall_2019.pdf#page=19) · [TestDaily](https://www.testdaily.cn/amc-20200310/) · [Think Matrix](https://www.think-matrix.com/math_planet/awards_setting_and_historical_result) · [Ivy League Education Center](https://ivyleaguecenter.org/2020/02/08/amc-10-12-prep-for-rising-7th-to-12th-graders-summer-weekend-course-starting-june-20/) · [美藤国际](https://www.mt100edu.com/h/576.html)
+- 2019 AMC 10A의 점수별 인원표와 원 MAA 성적 보고서는 미확보다. 응시 인원·만점자 수를 학년별 비교나 개별 점수 백분위에 사용하지 않는다. MAA EduView의 최신 학년도는 2025/2026이어서 2026년 11월 AMC 10·12 네 회차는 계속 미확보다. 최근 8년의 점수별 인원 비교는 51/60회차다. 2019 AMC 10A와 2019 AMC 12 A/B를 골라 세 언어와 자료 범위를 확인했다.
+
 ### 2026-12-11 · 원본 PDF와 편집형 시험지 연결 검수
 
 - 공개로 등록된 편집형 시험지는 영어 원본 PDF를 불러올 수 없어도 열기·인쇄·시간을 재는 응시가 가능하다. 응시 중 새로고침하면 시작한 편집형 언어, 답안과 마감 시간이 유지된다. 문항·선지와 정답표가 해당 연도·회차와 일치하고 공개 검수 조건을 모두 충족하는 원고만 학생 화면에 표시한다.

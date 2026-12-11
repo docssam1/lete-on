@@ -5762,6 +5762,30 @@ window.GFIELDContentTranslations = {
     "This is the reference point for all candidates from the same year and exam paper in the MAA public report. Because there may be a tie, it is not an individual's exact percentile, and it is not a ranking or grade by grade or official qualification determination. Do not compare directly with other years or rounds.",
     "这是 MAA 公开报告中同年所有考生和试卷的参考点。因为可能存在平局，所以它不是个人的确切百分位数，也不是按年级或官方资格确定的排名或年级。不要直接与其他年份或轮次进行比较。"
   ],
+  "2019 AMC 10A 상위 기준 출처 ↗": [
+    "2019 AMC 10A score thresholds ↗",
+    "2019 年 AMC 10A 高分标准来源 ↗"
+  ],
+  "응시 인원·학교 수 출처 ↗": [
+    "Participant and school counts source ↗",
+    "参赛人数和学校数来源 ↗"
+  ],
+  "평균 출처 ↗": [
+    "Average score source ↗",
+    "平均分来源 ↗"
+  ],
+  "만점자 수 출처 ↗": [
+    "Perfect-score count source ↗",
+    "满分人数来源 ↗"
+  ],
+  "응시 인원과 학교 수는 MAA 미시간 지부의 세계 집계입니다. 평균과 만점자 수는 공개 2차 자료에서 확인했습니다. 점수별 인원표는 확보하지 못했습니다.": [
+    "The MAA Michigan Section reports worldwide participant and school counts. Published secondary sources provide the average and number of perfect scores. Counts for each score are unavailable.",
+    "参赛人数和学校数来自 MAA 密歇根分会的全球统计。平均分和满分人数来自公开的二手资料。各分数对应的人数暂无资料。"
+  ],
+  "전체 응시 __GFIELD_0__명 · 학교 __GFIELD_1__곳 · 평균 __GFIELD_2__ · 만점 __GFIELD_3__명.": [
+    "__GFIELD_0__ participants · __GFIELD_1__ schools · Average score __GFIELD_2__ · __GFIELD_3__ perfect scores.",
+    "__GFIELD_0__ 人参赛 · __GFIELD_1__ 所学校 · 平均分 __GFIELD_2__ · __GFIELD_3__ 人获满分。"
+  ],
   "교차 확인 자료 ↗": [
     "Cross-check data ↗",
     "交叉检查数据 ↗"
