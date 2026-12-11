@@ -8,7 +8,7 @@ const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "gra
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 69);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 70);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -285,4 +285,12 @@ test("partial fractions, symmetry strategies and Algebra 2 use exact reviewed qu
   assert.deepEqual(matched("verified-exponential-term-symmetry"), ["amc12:2024:A:13"]);
   assert.equal(graph.forItem({ id: "contest-partial-fractions" }).id, "advanced-algebra");
   assert.equal(graph.forItem({ id: "contest-symmetry-strategy" }).id, "counting");
+});
+
+test("reverse reasoning connects the last two AMC 8 questions to authored practice", () => {
+  const reference = require("../competition/amc-original-item-concept-reference.js");
+  const matched = reference.entries.filter(entry => graph.reviewTags(entry).includes("verified-reversing-changes"))
+    .map(({ program, year, form, question }) => [program, year, form, question].join(":")).sort();
+  assert.deepEqual(matched, ["amc8:2020::22", "amc8:2022::11"]);
+  assert.equal(graph.forItem({ id: "contest-reversing-changes" }).id, "counting");
 });

@@ -10,6 +10,8 @@
   const trackLabel = tr("경시 개념 교재", "Contest concept workbook", "竞赛概念练习册");
   const checkLabel = tr("새 문제로 다시 확인하기", "Recheck with new problems", "用新题巩固");
   const hints = {
+    reverseBranches: tr("각 역연산 뒤에 원래 입력 조건도 확인하세요.", "After reversing each rule, check its original input condition.", "逆用每条规则后，检查相应的输入条件。"),
+    pieceChanges: tr("조각이 늘어난 수와 잘라 낸 길이를 따로 적으세요.", "Record the increase in piece count and removed length separately.", "分别记录段数的增加量与剪去的长度。"),
     decomposition: tr("공통분모를 곱한 뒤 해당 인수를 0으로 만드는 값을 대입하세요.", "Clear the denominators, then substitute the value that makes the corresponding factor zero.", "先去分母，再代入使相应因式为零的值。"),
     telescoping: tr("몇 칸씩 밀려 같은 분수가 나타나는지 확인하고 남는 두 끝을 표시하세요.", "Find the shift between matching fractions and mark the terms left at both ends.", "找出相同分式错开的项数，再标出两端留下的项。"),
     mirroredMoves: tr("두 자리 사이의 중점이나 회전 중심을 확인하세요.", "Locate the midpoint of paired positions or the centre of rotation.", "先找对应点的中点或旋转中心。"),
@@ -1386,6 +1388,63 @@
     symmetryStrategyItem("r04", "colouringBounds", 5, tr("세로 3칸, 가로 4칸인 판에서 왼쪽 위 한 칸을 뺐습니다. 남은 판에서 변을 공유하는 두 칸을 덮는 도미노를 반드시 찾으려면 최소 몇 칸을 확인해야 하나요?", "Remove the upper-left cell of a board with three rows and four columns. A domino hides on two remaining cells sharing a side. Find the minimum number of checks for a guaranteed hit.", "有三行四列的棋盘去掉左上角一格。骨牌藏在余下两个共边的格子上。要保证找到，最少检查几格？"), tr("아래 두 줄에 세로 도미노 4개, 윗줄에 가로 도미노 1개를 겹치지 않게 놓을 수 있어요. 한 칸을 뺀 색은 5칸이 남으므로 그 색을 모두 확인하면 됩니다. 최소는 5번입니다.", "Four disjoint vertical placements fit in the bottom two rows, and one horizontal placement fits in the top row. The colour of the removed cell has five cells left. Checking all five meets the lower bound.", "下面两行可竖放四个，上面一行可横放一个，五种摆放互不重叠。被去掉那格的颜色还剩五格，检查同色的五格即可达到下界。"), true)
   ], renderStrategyBoard);
 
+  const reversingItem = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("reversing-changes-" + number, strand, answer, prompt, solution, recheck);
+
+  function renderReverseBranches(item, locale) {
+    if (item.id !== "reversing-changes-01") return "";
+    const label = tr("출력 14에서 짝수 규칙과 홀수 규칙을 각각 거꾸로 계산합니다.", "Work back from output 14 using the even and odd rules.", "从输出14分别按偶数和奇数规则倒推。");
+    const even = tr("짝수 규칙", "Even rule", "偶数规则");
+    const odd = tr("홀수 규칙", "Odd rule", "奇数规则");
+    return `<svg viewBox="0 0 216 101" role="img" aria-label="${text(label, locale)}" style="width:216px;max-width:100%;height:auto">
+      <path d="M102 34L57 69m0 0l10-3m-10 3l5-9M114 34l45 35m0 0l-10-3m10 3l-5-9" fill="none" stroke="#325646" stroke-width="2" stroke-linecap="round"/>
+      <rect x="87" y="5" width="42" height="27" rx="5" fill="#dce9e1"/>
+      <g fill="#1b382a" font-size="14" font-weight="600" text-anchor="middle">
+        <text x="108" y="24">14</text>
+        <text x="45" y="87">${text(even, locale)}</text>
+        <text x="170" y="87">${text(odd, locale)}</text>
+      </g>
+    </svg>`;
+  }
+
+  const reversingChangesWorkbook = workbook("contest-reversing-changes", {
+    title: tr("조건에 맞게 거꾸로 계산하기", "Work backwards using the rules", "根据条件倒推"),
+    subtitle: tr("결과에서 이전 상태를 찾고, 조건에 맞는 경우를 남겨요.", "Recover earlier states and keep the possibilities that satisfy the rules.", "从结果找出先前状态，保留符合条件的情况。"),
+    scopeNotice: tr("수의 입력을 거꾸로 찾거나 조각 수와 남은 길이에서 처음 길이를 구합니다. 답란에는 수만 쓰세요.", "Recover number inputs or use piece counts and the remaining length to find the starting length. Write the number only.", "倒推输入的数，或根据段数和剩余长度求原来的总长度。只填写数值。"),
+    conceptPages: [
+      {
+        title: tr("각 규칙을 거꾸로 적용하기", "Undo each rule and test the input", "分别逆用规则并检查输入"),
+        body: tr("입력 조건에 따라 규칙이 다르면 출력에서 각 규칙을 따로 거꾸로 적용해요. 계산한 후보가 해당 규칙의 입력 조건을 만족하는지 확인하세요. 여러 번 거슬러 갈 때는 한 단계에서 남긴 모든 후보에 같은 검사를 반복합니다.", "If the rule depends on the input, work back separately for each rule. Keep a candidate only if it meets the corresponding input condition. To move back another step, repeat the check for every remaining candidate.", "若不同的输入值适用不同规则，就从输出分别倒推。只有符合相应输入条件的数才保留。再往前一步时，对每个留下的数重复检查。"),
+        example: tr("짝수는 2로 나누고 홀수는 5를 더한다고 해요. 출력 12에서 짝수 후보는 12 × 2 = 24, 홀수 후보는 12 − 5 = 7이에요. 출력이 11이면 22와 6을 얻지만 6은 홀수가 아니어서 입력은 22뿐입니다.", "Suppose an even input is halved and an odd input increases by 5. Output 12 gives candidates 24 and 7, and both satisfy their rules. Output 11 gives candidates 22 and 6. Only 22 works because 6 fails the odd-input condition.", "偶数输入除以2，奇数输入加5。输出为12时，倒推出24和7，两数都符合各自的条件。输出为11时，倒推出22和6。6不符合奇数条件，所以只有22可行。")
+      },
+      {
+        title: tr("조각 수와 길이의 변화를 따로 기록하기", "Track changes in piece count and length separately", "分别记录段数与长度的变化"),
+        body: tr("한 조각의 가운데 일부를 떼어 두 조각이 남으면 전체 조각 수는 하나 늘어요. 끝을 조금 떼어 내면 길이는 줄지만 조각 수는 그대로예요. 조각 수가 얼마나 늘었는지로 가운데를 떼어 낸 횟수를 구하고, 잘라 낸 길이를 남은 길이에 더해요.", "Taking a section from the middle replaces one piece with two, so the count rises by one. Trimming an end reduces the length while the count stays the same. Use the change in count to find the number of middle cuts, then add the removed length to the remaining length.", "从一段中间去掉一小段，原来的一段变成两段，段数增加1。从一段末端剪去一小段，长度变短，段数不变。用段数的增加量求中间剪切次数，再把剪去的长度加回剩余长度。"),
+        example: tr("한 조각으로 시작해 가운데에서 한 번에 3cm를 떼어요. 네 조각이 남았다면 그 횟수는 4 − 1 = 3번이에요. 남은 총길이가 16cm라면 처음 총길이는 16 + 3 × 3 = 25cm입니다.", "Start with one piece and remove 3 cm from the middle each time. Four remaining pieces mean 4 − 1 = 3 middle cuts. If 16 cm remains altogether, the original total was 16 + 3 × 3 = 25 cm.", "起初有一段，每次从中间去掉3厘米。最后剩四段，说明共剪了4 − 1 = 3次。如果剩余总长度为16厘米，原来的总长度为16 + 3 × 3 = 25厘米。")
+      }
+    ],
+    teacherObservation: tr("거꾸로 찾은 수를 원래 규칙에 넣어 확인하게 하세요. 길이 문제는 조각 수의 증가와 잘라 낸 길이를 각각 식으로 적게 하세요.", "Ask learners to check reversed candidates using the forward rule. In cutting problems, record the change in piece count and the removed length separately.", "请学生把倒推出的数代入原规则检查。剪切题要分别列式记录段数的变化和剪去的长度。"),
+    reflection: tr("조건이 달라지면", "When a condition changes", "条件改变时"),
+    reflectionPrompt: tr("짝수 입력을 반으로 줄이고 홀수 입력에 5를 더하는 규칙에서, 홀수 출력이 홀수 입력에서 나올 수 있는지 설명하세요.", "An even input is halved and an odd input increases by 5. Could an odd output come from an odd input? Explain.", "偶数输入减半，奇数输入加5。奇数输出能来自奇数输入吗？说明理由。")
+  }, {
+    reverseBranches: tr("입력 조건을 확인하며 거꾸로 가기", "Reverse steps and check the input conditions", "倒推并检查输入条件"),
+    pieceChanges: tr("조각 수의 변화로 처음 길이 구하기", "Recover length from the change in piece count", "根据段数变化求原长")
+  }, [
+    reversingItem("01", "reverseBranches", 37, tr("양의 짝수는 2로 나누고, 양의 홀수에는 5를 더하는 기계가 있어요. 출력이 14일 때 가능한 입력의 합을 구하세요.", "A machine halves a positive even integer and adds 5 to a positive odd integer. Find the sum of all inputs that give output 14.", "一台机器把正偶数除以2，把正奇数加5。若输出为14，求所有可能的输入之和。"), tr("짝수 후보는 14 × 2 = 28, 홀수 후보는 14 − 5 = 9예요. 두 후보 모두 입력 조건을 만족하므로 합은 37입니다.", "The even candidate is 14 × 2 = 28 and the odd candidate is 14 − 5 = 9. Both pass their input checks, so their sum is 37.", "偶数候选为14 × 2 = 28，奇数候选为14 − 5 = 9。两数均符合输入条件，和为37。")),
+    reversingItem("02", "reverseBranches", 18, tr("양의 짝수는 2로 나누고, 양의 홀수에는 5를 더해요. 결과가 9일 때 가능한 입력 중 가장 작은 수를 구하세요.", "Halve a positive even input or add 5 to a positive odd input. Find the least input that gives 9.", "正偶数输入除以2，正奇数输入加5。输出为9时，求可能的最小输入。"), tr("짝수 후보는 18이고, 9 − 5 = 4는 홀수 조건을 만족하지 않아요. 입력은 18뿐입니다.", "The even candidate is 18. The other candidate is 9 − 5 = 4, which is even, so the only valid input is 18.", "偶数候选为18。另一候选为9 − 5 = 4，是偶数，所以只有18符合条件。")),
+    reversingItem("03", "reverseBranches", 49, tr("양의 짝수는 2로 나누고, 양의 홀수에는 5를 더해요. 이 규칙을 두 번 적용한 결과가 8일 때 처음 입력의 합을 구하세요.", "Halve a positive even input or add 5 to a positive odd input. After two applications the result is 8. Find the sum of all possible starting inputs.", "正偶数输入除以2，正奇数输入加5。连续应用两次后得到8。求所有可能的初始输入之和。"), tr("8의 바로 앞은 16과 3이에요. 16의 앞은 32와 11, 3의 앞은 6뿐입니다. 합은 32 + 11 + 6 = 49입니다.", "The immediate predecessors of 8 are 16 and 3. The predecessors of 16 are 32 and 11. The only predecessor of 3 is 6. The sum is 49.", "8的上一步可以是16或3。16可由32或11得到，3只能由6得到。相加为49。")),
+    reversingItem("04", "reverseBranches", 152, tr("양의 정수가 3의 배수이면 3으로 나누고, 그 밖에는 4를 더해요. 두 번 적용한 결과가 13일 때 처음 입력의 합을 구하세요.", "Divide a positive multiple of 3 by 3. Add 4 to any other positive integer. Two applications give 13. Find the sum of all possible starting inputs.", "若输入的正整数是3的倍数，就除以3；其余正整数则加4。连续应用两次后得到13。求所有可能的初始输入之和。"), tr("13에서 39와 9를 얻지만 9는 3의 배수여서 더하기 규칙에 맞지 않아요. 39에서 얻는 117과 35는 둘 다 가능하므로 합은 152입니다.", "Working back from 13 gives 39 and 9. Reject 9 because the add-4 rule excludes multiples of 3. The predecessors of 39 are 117 and 35, both valid. Their sum is 152.", "从13倒推得39和9。9是3的倍数，不适用加4的规则。从39倒推得到117和35，两数都符合条件，和为152。")),
+    reversingItem("05", "pieceChanges", 23, tr("종이띠 한 조각에서 시작해, 매번 한 조각의 가운데 2cm를 떼어 두 조각을 남깁니다. 여섯 조각이 남았고 남은 총길이는 13cm입니다. 처음 총길이는 몇 cm인가요?", "Start with one strip. Each operation removes 2 cm from the middle of one piece, leaving two pieces. Six pieces remain with a total length of 13 cm. Find the starting length in centimetres.", "起初有一条纸带。每次从一段的中间去掉2厘米，留下两段。最后剩六段，总长13厘米。原长是多少厘米？"), tr("조각이 1개에서 6개가 되려면 5번 떼어야 해요. 처음 길이는 13 + 5 × 2 = 23cm입니다.", "The increase from 1 to 6 pieces requires five operations. The starting length is 13 + 5 × 2 = 23 cm.", "段数从1增至6，共剪了5次。原长为13 + 5 × 2 = 23厘米。")),
+    reversingItem("06", "pieceChanges", 51, tr("종이띠 세 조각에서 시작해 매번 한 조각의 가운데 4cm를 떼어 두 조각을 남깁니다. 여덟 조각이 남았고 총길이는 31cm입니다. 처음 총길이는 몇 cm인가요?", "Start with three strips. Each operation removes 4 cm from the middle of one piece and leaves two pieces. Eight pieces remain, totalling 31 cm. Find the starting total in centimetres.", "起初有三段纸带。每次从一段的中间去掉4厘米，留下两段。最后剩八段，总长31厘米。原来的总长度是多少厘米？"), tr("조각 수가 5 늘었으므로 5번 떼었어요. 처음 총길이는 31 + 5 × 4 = 51cm입니다.", "The piece count increased by five, so five sections were removed. The starting total is 31 + 5 × 4 = 51 cm.", "段数增加5，因此共剪去5段。原来的总长度为31 + 5 × 4 = 51厘米。")),
+    reversingItem("07", "pieceChanges", 37, tr("끈 두 조각에 두 종류의 작업을 합니다. 한 조각에서 2cm씩 두 곳을 떼어 세 조각을 남기는 작업을 세 번 했어요. 또 한 조각 가운데 3cm를 떼어 두 조각을 남기는 작업도 했어요. 아홉 조각의 남은 총길이가 22cm일 때 처음 총길이는 몇 cm인가요?", "Start with two pieces of cord. Three operations each remove two 2 cm sections from one piece, leaving three pieces. Other operations remove one 3 cm section from the middle of a piece, leaving two. Nine pieces remain, totalling 22 cm. Find the starting total in centimetres.", "起初有两段绳子。有三次操作各从一段剪去两个2厘米的小段，留下三段。另外还有从一段中间剪去一个3厘米小段、留下两段的操作。最终剩九段，总长22厘米。原来的总长度是多少厘米？"), tr("세 조각을 남기는 작업으로 조각 수가 6 늘었어요. 모두 9 − 2 = 7 늘었으므로 두 조각을 남기는 작업은 한 번입니다. 처음 총길이는 22 + 3 × 4 + 3 = 37cm입니다.", "The first type adds 6 pieces across three operations. The total increase is 9 − 2 = 7, so there was one operation of the second type. The starting total is 22 + 3 × 4 + 3 = 37 cm.", "前三次操作使段数增加6。总增量为9 − 2 = 7，所以第二种操作有一次。原来的总长度为22 + 3 × 4 + 3 = 37厘米。")),
+    reversingItem("08", "pieceChanges", 40, tr("끈 한 조각을 여섯 번 잘라요. 가운데를 자를 때는 2cm를 떼어 두 조각을 남겨요. 끝을 자를 때는 3cm를 떼고 한 조각을 남겨요. 마지막 다섯 조각의 총길이가 26cm이면 처음 길이는 몇 cm인가요?", "Start with one piece of cord and make six trims. A middle trim removes 2 cm and leaves two pieces. An end trim removes 3 cm and leaves one piece. Five pieces remain, totalling 26 cm. Find the original length in centimetres.", "起初有一段绳子，共剪切六次。每次可从中间去掉2厘米、留下两段，或从末端去掉3厘米、留下一段。最后剩五段，总长26厘米。原长是多少厘米？"), tr("가운데를 자르면 조각 수가 하나 늘고 끝을 자르면 그대로예요. 4번은 가운데, 2번은 끝을 잘랐으므로 처음 길이는 26 + 4 × 2 + 2 × 3 = 40cm입니다.", "Only a middle trim adds a piece. The increase of four gives four middle trims and two end trims. The original length was 26 + 4 × 2 + 2 × 3 = 40 cm.", "只有中间剪切增加段数。段数增加4，说明中间剪了4次，末端剪了2次。原长为26 + 4 × 2 + 2 × 3 = 40厘米。"))
+  ], [
+    reversingItem("r01", "reverseBranches", 23, tr("양의 짝수는 2로 나누고, 양의 홀수에는 7을 더해요. 결과가 10일 때 가능한 입력의 합을 구하세요.", "Halve a positive even input or add 7 to a positive odd input. Find the sum of all inputs that give 10.", "正偶数输入除以2，正奇数输入加7。求输出为10时所有可能输入之和。"), tr("짝수 후보는 20, 홀수 후보는 10 − 7 = 3입니다. 두 값의 합은 23입니다.", "The even candidate is 20 and the odd candidate is 10 − 7 = 3. The sum is 23.", "偶数候选为20，奇数候选为10 − 7 = 3。和为23。"), true),
+    reversingItem("r02", "reverseBranches", 75, tr("양의 짝수는 2로 나누고, 양의 홀수에는 7을 더해요. 두 번 적용한 결과가 12일 때 처음 입력의 합을 구하세요.", "Halve a positive even input or add 7 to a positive odd input. After two applications the result is 12. Find the sum of all possible first inputs.", "正偶数输入除以2，正奇数输入加7。连续应用两次后得到12。求所有可能的初始输入之和。"), tr("12의 바로 앞은 24와 5입니다. 24의 앞은 48과 17, 5의 앞은 10뿐이라 합은 75입니다.", "The predecessors of 12 are 24 and 5. The predecessors of 24 are 48 and 17, and only 10 precedes 5. The sum is 75.", "12的上一步是24或5。24可由48或17得到，5只能由10得到。和为75。"), true),
+    reversingItem("r03", "pieceChanges", 62, tr("종이띠 두 조각에서 시작해, 한 번에 한 조각의 가운데 6mm를 떼어 두 조각을 남깁니다. 일곱 조각이 남았고 총길이는 32mm입니다. 처음 총길이는 몇 mm인가요?", "Start with two strips. Each operation removes 6 mm from the middle of one piece and leaves two pieces. Seven pieces remain, totalling 32 mm. Find the starting total in millimetres.", "起初有两段纸带。每次从一段的中间去掉6毫米，留下两段。最后剩七段，总长32毫米。原来的总长度是多少毫米？"), tr("조각이 5개 늘었으므로 5번 떼었어요. 처음 총길이는 32 + 5 × 6 = 62mm입니다.", "The increase of five pieces gives five operations. The starting total is 32 + 5 × 6 = 62 mm.", "段数增加5，因此共剪了5次。原来的总长度为32 + 5 × 6 = 62毫米。"), true),
+    reversingItem("r04", "pieceChanges", 31, tr("끈 세 조각을 모두 여덟 번 잘라요. 한 조각의 가운데 2cm를 떼면 두 조각이 남고, 한 조각의 끝 1cm를 떼면 한 조각이 남아요. 마지막 아홉 조각의 총길이는 17cm입니다. 처음 총길이는 몇 cm인가요?", "Make eight trims, starting with three pieces of cord. A middle trim removes 2 cm and leaves two pieces. An end trim removes 1 cm and leaves one. Nine pieces remain, totalling 17 cm. Find the starting total in centimetres.", "起初有三段绳子，共剪切八次。每次从一段中间剪去2厘米会留下两段，从末端剪去1厘米会留下一段。最后剩九段，总长17厘米。原来的总长度是多少厘米？"), tr("조각이 6개 늘어서 가운데를 6번, 끝을 2번 잘랐어요. 처음 총길이는 17 + 6 × 2 + 2 × 1 = 31cm입니다.", "The increase of six pieces means six middle trims and two end trims. The starting total is 17 + 6 × 2 + 2 × 1 = 31 cm.", "段数增加6，说明中间剪6次，末端剪2次。原来的总长度为17 + 6 × 2 + 2 × 1 = 31厘米。"), true)
+  ], renderReverseBranches);
+
   return Object.freeze({
     "contest-remainders": remainders, "contest-counting": arrangements,
     "contest-geometric-probability": geometricProbability, "contest-extrema": extrema,
@@ -1399,6 +1458,7 @@
     "contest-circle-power": circlePowerWorkbook, "contest-triangle-centres": triangleCentresWorkbook,
     "contest-conditional-expectation": conditionalExpectationWorkbook, "contest-vector-geometry": vectorGeometryWorkbook,
     "contest-perfect-powers": perfectPowersWorkbook, "contest-reading-graph-ranges": graphRangesWorkbook,
-    "contest-partial-fractions": partialFractionsWorkbook, "contest-symmetry-strategy": symmetryStrategyWorkbook
+    "contest-partial-fractions": partialFractionsWorkbook, "contest-symmetry-strategy": symmetryStrategyWorkbook,
+    "contest-reversing-changes": reversingChangesWorkbook
   });
 });

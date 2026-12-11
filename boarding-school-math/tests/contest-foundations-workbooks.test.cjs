@@ -682,3 +682,26 @@ test("symmetry strategy answers match reflections and disjoint grid matchings", 
     [3,4,5].find(length => closes([[0,0,0]], length)), reflect(3,19,6), 2 * (9 - 3), minimumChecks(5,6), minimumChecks(3,4,[0])
   ]);
 });
+
+test("reverse candidates satisfy forward rules and piece counts recover the original length", () => {
+  const findInputs = (divisor, addition, output, steps) => {
+    const transform = n => n % divisor === 0 ? n / divisor : n + addition;
+    return Array.from({ length: output * divisor ** steps }, (_, i) => i + 1).filter(n =>
+      Array.from({ length: steps }).reduce(value => transform(value), n) === output);
+  };
+  const sum = values => values.reduce((total, value) => total + value, 0);
+  checkAnswers("contest-reversing-changes", [
+    sum(findInputs(2, 5, 14, 1)),
+    Math.min(...findInputs(2, 5, 9, 1)),
+    sum(findInputs(2, 5, 8, 2)),
+    sum(findInputs(3, 4, 13, 2)),
+    13 + (6 - 1) * 2,
+    31 + (8 - 3) * 4,
+    22 + 3 * 4 + (9 - 2 - 3 * 2) * 3,
+    26 + (5 - 1) * 2 + (6 - (5 - 1)) * 3,
+    sum(findInputs(2, 7, 10, 1)),
+    sum(findInputs(2, 7, 12, 2)),
+    32 + (7 - 2) * 6,
+    17 + (9 - 3) * 2 + (8 - (9 - 3))
+  ]);
+});
