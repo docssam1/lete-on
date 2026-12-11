@@ -19,8 +19,9 @@
     if (isRunning() && active.deadline <= Date.now() && !automatic) { automatic = true; $("paper-review-form").requestSubmit(); }
   }
   function questionPaperReady() {
-    const state = $("paper-book").dataset;
-    return state.renderState === "ready" || state.officialOpened === "true" || state.worksheetReady === "true";
+    const book = $("paper-book"), state = book.dataset;
+    return state.officialOpened === "true" || state.worksheetReady === "true"
+      || state.renderState === "ready" && !book.hasAttribute("data-preview-incomplete");
   }
   function apply() {
     const paper = identity(), c = copy(), running = isRunning();
@@ -37,9 +38,12 @@
     $("paper-language-label").textContent = c.language; ['ko','zh-Hans'].forEach(function(lang){const version=window.GFIELDPaperLanguages.versionFor(paper.program,paper.year,paper.form,lang,library),text=lang==='ko'?c.ko:c.zh;panel.querySelector('[data-paper-language="'+lang+'"]').textContent=version&&version.status==='available'?text.split(' · ')[0]:text;});
     $("original-exam-heading").textContent = c.title; $("original-exam-format").textContent = paper.format.itemCount + " " + c.items + " · " + paper.format.durationMinutes + " " + c.minutes;
     $("original-exam-start").textContent = isSubmitted() ? c.again : c.start;
-    $("original-exam-start").disabled = running || !questionPaperReady();
+    const paperReady = questionPaperReady();
+    $("original-exam-start").disabled = running || !paperReady;
     const hasResponses = Array.from(document.querySelectorAll('#paper-mark-list [data-field="answer"]')).some(el => el.value);
-    $("original-exam-status").textContent = running ? c.running : isSubmitted() ? c.done : questionPaperReady() ? c.available + (hasResponses ? c.reset : "") : c.ready;
+    const readyInstruction = $("paper-book").hasAttribute("data-preview-incomplete")
+      ? window.GFIELDContentI18n?.text("공식 시험지를 연 뒤 시작하세요.") || c.ready : c.ready;
+    $("original-exam-status").textContent = running ? c.running : isSubmitted() ? c.done : paperReady ? c.available + (hasResponses ? c.reset : "") : readyInstruction;
     $("original-exam-clock").setAttribute("aria-label", isSubmitted() ? c.elapsed : c.time);
     document.body.classList.toggle("is-original-exam-running", running);
     document.querySelectorAll('#review-program-buttons button,.paper-choice,#review-program,#archive-year,#archive-form,#review-grade,#clear-marks,#book-detail-marks').forEach(el => { el.disabled = running; });
@@ -64,7 +68,7 @@
   panel.querySelectorAll('[data-paper-language]').forEach(function(button){button.addEventListener("click",function(){if(!isRunning()&&(window.GFIELDPaperEditions?window.GFIELDPaperEditions.selectLanguage(button.dataset.paperLanguage):window.GFIELDPaperBookReader.selectLanguage(button.dataset.paperLanguage))){const url=new URL(location.href);url.searchParams.set("paperLanguage",button.dataset.paperLanguage);history.replaceState(null,"",url);apply();}});});
   document.addEventListener("gfield:paper-marks-ready",sync);
   document.addEventListener("gfield:paper-edition-language",apply);
-  new MutationObserver(apply).observe($("paper-book"),{attributes:true,attributeFilter:["data-render-state","data-official-opened","data-worksheet-ready"]});
+  new MutationObserver(apply).observe($("paper-book"),{attributes:true,attributeFilter:["data-render-state","data-official-opened","data-worksheet-ready","data-preview-incomplete"]});
   let language=document.documentElement.lang;new MutationObserver(function(){if(language!==document.documentElement.lang){language=document.documentElement.lang;apply();}}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
   window.GFIELDOriginalPaperExam=Object.freeze({isRunning, isSubmitted, start, finish, worksheetLanguage:()=>active?.worksheetLanguage});sync();
 })();

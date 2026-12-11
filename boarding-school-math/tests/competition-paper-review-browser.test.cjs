@@ -40,20 +40,37 @@ test("the contest paper review has the right name in each interface language", a
   }
 });
 
-test("the 2023 AMC 8 booklet opens in a new tab and keeps answers ready across refresh", async function () {
+test("2023 AMC 8 preview cannot start a test and the official booklet preserves answers across refresh", async function () {
   const official = "https://maa.org/wp-content/uploads/2024/08/2023-Problems-AMC8-PDF.pdf";
   for (const [locale, label] of [["ko", "공식 시험지 열기 ↗"], ["en", "Open official paper ↗"], ["zh-Hans", "打开官方试卷 ↗"]]) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     const context = page.context();
     try {
       await context.route(official, route => route.fulfill({ body: "Official booklet route under test" }));
+      await context.route("https://live.poshenloh.com/images/past-contests/pdf/amc8-2023-exam.pdf", route => route.fulfill({
+        contentType: "application/pdf", headers: { "access-control-allow-origin": "*" }, body: require("./paper-pdf-fixture.cjs")(2)
+      }));
       await page.goto(`${url}?grade=7&program=amc8&year=2023&locale=${locale}`, { waitUntil: "networkidle" });
       const link = page.locator("#book-official");
       const start = page.locator("#original-exam-start");
       await page.waitForFunction(expected => document.querySelector("#book-official").textContent === expected, label);
       assert.equal(await start.isDisabled(), true);
       assert.equal(await link.getAttribute("href"), official);
-      const [booklet] = await Promise.all([page.waitForEvent("popup"), link.click()]);
+      await page.locator("#book-open").click();
+      await page.waitForFunction(() => document.querySelector("#paper-book").dataset.renderState === "ready");
+      assert.equal(await start.isDisabled(), true);
+      assert.equal(await page.locator("#book-print").isHidden(), true);
+      await page.locator("#edition-edited").click();
+      await page.waitForFunction(() => document.querySelector("#paper-book").dataset.editionError === "incomplete-preview");
+      assert.equal(await page.locator("#edited-print").isDisabled(), true);
+      assert.equal(await start.isDisabled(), true);
+      await page.locator("#edition-original").click();
+      let action = link;
+      if (locale === "en") {
+        await page.locator(".archive-source-details summary").click();
+        action = page.locator("#archive-print-link");
+      }
+      const [booklet] = await Promise.all([page.waitForEvent("popup"), action.click()]);
       await booklet.waitForURL(official);
       await booklet.close();
       await start.waitFor();
@@ -66,6 +83,16 @@ test("the 2023 AMC 8 booklet opens in a new tab and keeps answers ready across r
       await page.waitForFunction(() => document.querySelector("#paper-book").dataset.officialOpened === "true");
       assert.equal(await answer.inputValue(), "B");
       assert.equal(await page.locator("#book-viewport").isVisible(), false);
+      if (locale === "en") {
+        await page.locator("#book-tab-paper").click();
+        await page.locator("#book-open").click();
+        await page.waitForFunction(() => document.querySelector("#paper-book").dataset.renderState === "ready");
+        await page.reload();
+        await page.waitForFunction(() => document.querySelector("#paper-book").dataset.renderState === "ready");
+        assert.equal(await page.locator("#paper-book").getAttribute("data-official-opened"), "true");
+        assert.equal(await answer.inputValue(), "B");
+        await page.locator("#book-tab-answers").click();
+      }
       assert.equal(await start.isEnabled(), true);
       await start.click();
       assert.equal(await page.evaluate(() => GFIELDOriginalPaperExam.isRunning()), true);

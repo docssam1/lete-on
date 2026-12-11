@@ -6,6 +6,7 @@
   const vendor = new URL("../vendor/pdfjs/", document.currentScript.src);
   const workspace = $("paper-reading-workspace");
   const draftPrefix = "gfield-paper-book-tab:v1:";
+  const incompletePreview = "미리보기에는 일부 그림이 빠져 있어요. 응시하거나 인쇄하려면 공식 시험지를 여세요.";
   let selected = null, pdf = null, loadingTask = null, libraryPromise = null;
   let generation = 0, renderVersion = 0, renderTask = null, pageNumber = 1, opened = false, printing = false, printFrame = null;
   let resizeTimer, printVersion = 0, viewer = "";
@@ -27,7 +28,8 @@
     try {
       const keys = Object.keys(sessionStorage).filter(function (key) { return key.startsWith(draftPrefix); });
       if (keys.length >= 20 && !keys.includes(draftKey())) sessionStorage.removeItem(keys[0]);
-      sessionStorage.setItem(draftKey(), JSON.stringify({ version: 1, page: pageNumber, opened: opened, viewer: viewer, answers: answers }));
+      sessionStorage.setItem(draftKey(), JSON.stringify({ version: 1, page: pageNumber, opened: opened, viewer: viewer,
+        officialOpened: host.dataset.officialOpened === "true", answers: answers }));
       say("book-draft-status", "이 탭에 답안을 임시 저장했어요.");
     } catch (_) { say("book-draft-status", "임시 저장을 사용할 수 없어요. 이 화면을 닫기 전에 채점해 주세요."); }
   }
@@ -129,7 +131,7 @@
       $("book-viewport").scrollTop = 0;
       host.dataset.renderState = "ready";
       say("book-status", selected.booklet?.previewMissingFigures
-        ? "화면용 시험지에는 일부 그림이 빠져 있어요."
+        ? incompletePreview
         : "원본 언어와 쪽 구성 그대로 보여 줍니다.");
       $("book-render-error").hidden = true;
       setControls(true);
@@ -220,6 +222,7 @@
       booklet: language === "en" ? library.officialBookletFor(config.programId, config.year, config.form) : null
     }) : null;
     host.toggleAttribute("data-official-booklet", Boolean(selected?.booklet));
+    host.toggleAttribute("data-preview-incomplete", Boolean(selected?.booklet?.previewMissingFigures));
     const officialLink = $("book-official");
     officialLink.hidden = !selected?.booklet;
     officialLink.removeAttribute("href");
@@ -229,8 +232,9 @@
     say("book-identity", config.title); say("book-print-identity", config.title);
     $("book-source").href = selected.url;
     host.dataset.renderState = "closed";
-    say("book-open", selected.booklet ? "화면용 시험지 보기" : "시험지 펼쳐보기");
-    say("book-status", selected.booklet ? "" : "시험지를 펼치면 이곳에서 읽을 수 있어요.");
+    say("book-open", selected.booklet?.previewMissingFigures ? "미리보기" : selected.booklet ? "화면용 시험지 보기" : "시험지 펼쳐보기");
+    say("book-status", selected.booklet?.previewMissingFigures ? incompletePreview
+      : selected.booklet ? "" : "시험지를 펼치면 이곳에서 읽을 수 있어요.");
   }
   function setGradeContext(grade) {
     if (!selected || !Number.isInteger(grade) || grade < 3 || grade > 12) return;
@@ -250,6 +254,7 @@
     const draft = readDraft();
     if (!draft) return;
     restoreAnswers();
+    if (selected.booklet && draft.officialOpened === true) host.dataset.officialOpened = "true";
     if (!opened && draft.opened !== false) {
       if (draft.viewer === "official" && selected.booklet) useOfficialBooklet();
       else openBook();
@@ -285,7 +290,7 @@
     return Array.from(pages).sort(function (a,b) { return a-b; });
   }
   async function printPages(event) {
-    event.preventDefault(); if (!pdf || printing) return;
+    event.preventDefault(); if (!pdf || printing || selected?.booklet?.previewMissingFigures) return;
     const scope = $("book-print-scope").value;
     let pages = scope === "review" ? [] : scope === "all" ? Array.from({ length: pdf.numPages }, function (_, n) { return n + 1; }) : scope === "current" ? [pageNumber] : parsePages($("book-print-pages").value, pdf.numPages);
     say("book-print-error", "");
@@ -329,6 +334,7 @@
   }
   $("book-open").addEventListener("click", openBook);
   $("book-official").addEventListener("click", useOfficialBooklet);
+  $("archive-print-link").addEventListener("click", useOfficialBooklet);
   $("book-retry").addEventListener("click", function () { if (pdf) renderPage(); else openBook(); });
   $("book-prev").addEventListener("click", function () { goTo(pageNumber - 1); });
   $("book-next").addEventListener("click", function () { goTo(pageNumber + 1); });
