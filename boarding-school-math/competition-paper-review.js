@@ -1755,7 +1755,8 @@
     const renderNumber = value => format.format(value);
     const renderRange = value => formatCountRange(format, value);
     const chartGaps = ref.plottedScores?.includes(null) ? rangeCopy.gaps : "";
-    const description = isChartRange ? rangeCopy.scope(renderNumber(ref.participants)) + chartGaps
+    const describeChartScope = ref.cumulativeCountRanges ? rangeCopy.reportedScope : rangeCopy.scope;
+    const description = isChartRange ? describeChartScope(renderNumber(ref.participants)) + chartGaps
       : ref.participants === null ? copy.partial(renderNumber(ref.minimum)) : copy.full(renderNumber(ref.participants));
     setText("amc-historical-counts-title", isChartRange ? rangeCopy.title : copy.title);
     setText("amc-historical-counts-score", copy.score);

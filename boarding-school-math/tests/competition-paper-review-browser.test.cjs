@@ -844,6 +844,25 @@ test("2026 AIME I uses the official report to tighten the chart comparison in th
   }
 });
 
+test("AMC 8 uses the official report to tighten the same-paper comparison", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(`${url}?program=amc8&year=2026&locale=ko`);
+    for (let question = 1; question <= 25; question++) {
+      await page.locator(`[data-question="${question}"][data-field="status"]`).selectOption(question <= 20 ? "correct" : "wrong");
+    }
+    await page.locator('.review-form-actions button[type="submit"]').click();
+    const panel = page.locator("#amc-historical-score-counts");
+    if (!await panel.evaluate(node => node.open)) await panel.locator("summary").click();
+    assert.equal(await panel.locator("#amc-historical-counts-position").innerText(),
+      "낮은 점수 74,328–74,468명 · 동점 1,904–1,936명 · 높은 점수 4,595–4,735명");
+    assert.match(await panel.locator("#amc-historical-counts-scope").innerText(), /공식 통계/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  } finally {
+    await page.close();
+  }
+});
+
 test("AIME review opens year/form archive, captures integer answers, and stays separate from roadmap diagnosis", async function () {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = [];
