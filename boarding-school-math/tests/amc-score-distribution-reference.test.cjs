@@ -230,16 +230,19 @@ test("fall 2021 reports provide same-grade ties and upper counts only in the pre
   }
 });
 
-test("2019 B chart ranges preserve the printed totals and exact number of perfect scores", function () {
+test("2019 chart ranges preserve each form’s printed total and perfect-score count", function () {
   const fs = require("node:fs");
   const path = require("node:path");
   const scores = require("../competition/amc-historical-score-count-reference.js");
-  const file = path.join(__dirname, "../competition/historical-amc-grade/amc10-12-2019-b-chart-count-ranges.csv");
-  const rows = fs.readFileSync(file, "utf8").trim().split("\n").slice(1).map(row => row.split(","));
-  for (const [program, participants, perfect, ties90] of [["amc10", 23832, 9, [281, 286]], ["amc12", 19116, 10, [153, 158]]]) {
-    const ref = scores.chartRangeFor(program, 2019, "B");
+  const files = ["amc10-12-2019-b-chart-count-ranges.csv", "amc12a-2019-chart-count-ranges.csv"];
+  const rows = files.flatMap(file => fs.readFileSync(path.join(__dirname, "../competition/historical-amc-grade", file), "utf8")
+    .trim().split("\n").slice(1).map(row => row.split(",")));
+  for (const [program, form, participants, perfect, ties90] of [
+    ["amc10", "B", 23832, 9, [281, 286]], ["amc12", "A", 34476, 23, [84, 153]], ["amc12", "B", 19116, 10, [153, 158]],
+  ]) {
+    const ref = scores.chartRangeFor(program, 2019, form);
     assert.equal(ref.participants, participants);
-    const bins = rows.filter(row => row[0] === program);
+    const bins = rows.filter(row => row[0] === program && row[2] === form);
     assert.equal(bins.length, 101);
     assert.deepEqual(ref.countRanges, bins.map(row => row.slice(5, 7).map(Number)));
     assert.ok(bins.every(row => Number(row[7]) === ref.participants && row[8] === ref.sourceUrl));
@@ -254,9 +257,9 @@ test("2019 B chart ranges preserve the printed totals and exact number of perfec
     assert.deepEqual(scores.chartPositionFor(ref, 150),
       { below: [participants - perfect, participants - perfect], tied: [perfect, perfect], above: [0, 0] });
     assert.equal(scores.chartPositionFor(ref, 149), null);
-    assert.equal(scores.referenceFor(program, 2019, "B"), null);
-    assert.equal(scores.chartRangeFor(program, 2019, "A"), null);
+    assert.equal(scores.referenceFor(program, 2019, form), null);
   }
+  assert.equal(scores.chartRangeFor("amc10", 2019, "A"), null);
 });
 
 test("EduView chart estimates use the matching paper and skip unidentifiable bar labels", function () {
