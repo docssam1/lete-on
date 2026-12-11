@@ -1,3 +1,8 @@
+### 2026-12-11 · Algebra 2 공개 확인과 AMC 8 그림 보완
+
+- Pages 실행 `48733472075`가 성공했다. 공개 파일 5개가 `4049a510`과 일치한다. 공개 390px 화면에서 영어로 시작해 한국어로 바꿔도 답이 유지됐고, 싱가포르 중국어로 제출해 40문항 결과와 같은 언어의 단원 교재를 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48733472075)
+- 2024 AMC 8 공식 책자의 13번·19번, 2026 AMC 8 공식 책자의 17번·19번 그림을 비공개 검수 원고의 세 언어에 추가했다. 외장에서 두 회차의 A4 12종 156쪽을 재출력해 문항 순서와 규격, 그림 표시를 확인했다. 2023·2024·2026의 개정 출력은 각 회차의 `source-review-20261211`에 있다. [2024 책자 보존본](https://www.isinj.com/mt-amc8/2024-AMC8-Problems.pdf) · [2026 책자 보존본](https://ojhmathteam.org/wp-content/uploads/2026/02/2026-amc-8-.pdf)
+
 ### 2026-12-11 · 2023 AMC 8 공식 문제지 그림 재대조
 
 - 2023 AMC 8 세 언어의 25문항과 보기 125개를 원본과 대조해 6문항의 표현을 보완했다. LIVE 재조판 파일에 없던 7번 좌표 그림과 15번 통학로 그림은 MAA 공식 문제지 4·6쪽과 대조한 보존본에서 가져왔다. 본문 그림 14개, 그림 보기 5개, 공개 정답표 25개가 연결된다. [MAA 공식 문제지](https://maa.org/wp-content/uploads/2024/08/2023-Problems-AMC8-PDF.pdf) · [정답표](https://live.poshenloh.com/past-contests/amc8/2023/answers)
