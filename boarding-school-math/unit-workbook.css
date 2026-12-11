@@ -361,7 +361,8 @@ button, select { font:inherit; }
   .book-page h1 { font-size:29pt; }
   .book-page h2 { font-size:18pt; }
   .book-subtitle { font-size:11pt; }
-  .concept-grid, .problem-list { grid-template-columns:1fr 1fr; }
+  .concept-grid { grid-template-columns:1fr 1fr; }
+  .problem-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .concept-card { min-height:104mm; }
   .book-problem { min-height:113mm; }
   .paper-letter .practice-page .book-problem { min-height:104mm; }

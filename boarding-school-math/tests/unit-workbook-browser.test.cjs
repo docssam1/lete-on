@@ -520,3 +520,26 @@ test("Grade 7 rational-number teacher recheck exposes guidance without student c
   assert.equal(new URL(page.url()).searchParams.get("mode"),"recheck");assert.equal(await page.locator(".book-page").count(),5);assert.equal(await page.locator(".book-problem").count(),8);assert.equal(await page.locator(".teacher-key").count(),8);assert.equal(await page.locator(".teacher-move").count(),8);assert.equal(await page.locator(".choice-button,.answer-input,.record-page,#unit-concepts").count(),0);assert.deepEqual(await page.locator(".practice-heading h2").allInnerTexts(),["新题 · 八种结构复测","新题 · 八种结构复测","新题 · 八种结构复测","新题 · 八种结构复测"]);assert.match(await page.locator("#concept-link").getAttribute("href"),/audience=teacher.*mode=workbook.*locale=zh-Hans.*paper=Letter.*cluster=7\.NS\.A#unit-concepts$/);
   await page.emulateMedia({media:"print"});assert.equal(await page.locator(".book-page").evaluateAll(function(nodes){return nodes.filter(function(node){return node.scrollHeight>node.clientHeight+1;}).length;}),0);assert.deepEqual(errors,[]);await page.close();
 });
+
+test("long Chinese contest questions keep both practice cards within the A4 columns", async function () {
+  const page = await browser.newPage({ viewport: { width: 794, height: 1123 } });
+  try {
+    await page.emulateMedia({ media: "print" });
+    for (const audience of ["student", "teacher"]) {
+      await page.goto(baseUrl + "?cluster=contest-solid-measurement&mode=workbook&locale=zh-Hans&paper=A4&audience=" + audience);
+      const problem = page.locator('[data-item-id="solid-measure-04"]');
+      await problem.waitFor();
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      assert.ok(await problem.evaluate(card => {
+        const grid = card.parentElement.getBoundingClientRect();
+        const cards = [...card.parentElement.children].map(child => child.getBoundingClientRect());
+        return cards.length === 2 &&
+          Math.abs(cards[0].width - cards[1].width) <= 1 &&
+          cards.every(box => box.left >= grid.left - 1 && box.right <= grid.right + 1) &&
+          card.scrollWidth <= card.clientWidth + 1;
+      }), audience);
+    }
+  } finally {
+    await page.close();
+  }
+});
