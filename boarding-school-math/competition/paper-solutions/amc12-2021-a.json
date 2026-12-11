@@ -399,7 +399,7 @@
         "ko": {
           "title": "근과 계수의 관계로 삼차항의 계수 찾기",
           "steps": [
-            "여섯 근의 합은 10, 곱은 16이야. 따라서 모든 근은 2의 거듭제곱이고, 여섯 지수의 합은 4야.",
+            "양의 정수인 여섯 근의 합은 10, 곱은 16이야. 곱에 2 이외의 소인수가 없으므로 각 근은 2의 거듭제곱이고 지수의 합은 4야.",
             "여섯 근이 모두 1이라고 놓으면 합은 6이야. 곱이 16이 되도록 네 번 두 배로 만들 때마다 합이 적어도 1씩 커져. 합이 정확히 10이 되려면 네 번 모두 1을 2로 바꿔야 해.",
             "따라서 식은 (z − 1)²(z − 2)⁴이야. (z − 2)⁴에서 z, z², z³의 계수는 차례로 −32, 24, −8이야.",
             "이를 z² − 2z + 1과 곱하면 z³의 계수는 −32 − 2 × 24 − 8 = −88이야."
@@ -409,7 +409,7 @@
         "en": {
           "title": "Find the cubic coefficient from the sum and product of the roots",
           "steps": [
-            "The six roots sum to 10 and have product 16. They are all powers of 2, and their six exponents add to 4.",
+            "The six positive integer roots sum to 10 and multiply to 16. Since the product has no prime factor other than 2, each root is a power of 2 and the exponents sum to 4.",
             "Start with six ones. Reaching product 16 takes four doublings, each of which increases the sum by at least one. The sum increases from 6 to exactly 10, so all four doublings must change a one into a two.",
             "The polynomial is (z − 1)²(z − 2)⁴. In (z − 2)⁴, the coefficients of z, z² and z³ are −32, 24 and −8 respectively.",
             "Multiplying by z² − 2z + 1 gives cubic coefficient −32 − 2 × 24 − 8 = −88."
@@ -419,8 +419,8 @@
         "zh-Hans": {
           "title": "利用根与系数的关系求三次项系数",
           "steps": [
-            "六个根的和为10、积为16。因此各根都是2的幂，六个指数之和为4。",
-            "从六个1开始，为使乘积达到16，需要把某个数翻倍四次。每次使总和增加至少1。总和恰好从6增至10，所以四次都只能把1变成2。",
+            "六个正整数根的和为10、积为16。积的质因数只有2，所以各根都是2的幂，指数之和为4。",
+            "从六个1开始。每次任选一项加倍，四次后乘积为16。总和每次至少增1。要恰好从6增至10，四次都只能把一个1变成2。",
             "原多项式为 (z − 1)²(z − 2)⁴。在 (z − 2)⁴ 中，z、z² 和 z³ 的系数依次为 −32、24、−8。",
             "乘以 z² − 2z + 1 后，z³ 的系数为 −32 − 2 × 24 − 8 = −88。"
           ],
@@ -619,7 +619,7 @@
           "title": "분자와 분모의 소인수를 비교하기",
           "steps": [
             "f(ab) = f(a) + f(b)이므로 자연수의 함숫값은 소인수를 중복까지 포함하여 모두 더한 값이야.",
-            "f(1) = 0이고 a = (a/b)b이므로 f(a/b) = f(a) − f(b)야.",
+            "f(1) = f(1) + f(1)이므로 f(1) = 0이야. 또 a = (a/b)b이므로 f(a/b) = f(a) − f(b)야.",
             "보기 순서대로 f(17/32) = 17 − 10 = 7, f(11/16) = 11 − 8 = 3, f(7/9) = 7 − 6 = 1, f(7/6) = 7 − 5 = 2, f(25/11) = 10 − 11 = −1이야. 마지막 수의 함숫값만 음수야."
           ],
           "check": "11/25의 함숫값도 구해 봐."
@@ -628,7 +628,7 @@
           "title": "Compare the prime factors of the numerator and denominator",
           "steps": [
             "By f(ab) = f(a) + f(b), the value on a whole number is the sum of its prime factors, counted with repetition.",
-            "We have f(1) = 0. Since a = (a/b)b, it follows that f(a/b) = f(a) − f(b).",
+            "From f(1) = f(1) + f(1) we get f(1) = 0. Since a = (a/b)b, we also get f(a/b) = f(a) − f(b).",
             "In order, the five values are f(17/32) = 17 − 10 = 7, f(11/16) = 11 − 8 = 3, f(7/9) = 7 − 6 = 1, f(7/6) = 7 − 5 = 2 and f(25/11) = 10 − 11 = −1. Only the last value is negative."
           ],
           "check": "Find the value at the reciprocal, 11/25."
@@ -637,7 +637,7 @@
           "title": "比较分子与分母的质因数",
           "steps": [
             "由 f(ab) = f(a) + f(b)，一个正整数的函数值等于它的全部质因数之和，重复的质因数也要计入。",
-            "f(1) = 0。由 a = (a/b)b 得 f(a/b) = f(a) − f(b)。",
+            "由 f(1) = f(1) + f(1) 得 f(1) = 0。再由 a = (a/b)b 得 f(a/b) = f(a) − f(b)。",
             "按选项顺序，f(17/32) = 17 − 10 = 7，f(11/16) = 11 − 8 = 3，f(7/9) = 7 − 6 = 1，f(7/6) = 7 − 5 = 2，f(25/11) = 10 − 11 = −1。只有最后一个函数值为负。"
           ],
           "check": "再求其倒数 11/25 的函数值。"
@@ -770,7 +770,7 @@
             "θ를 2π/7, 4π/7, 6π/7 중 하나라 하고 ζ = cos θ + i sin θ로 놓자. ζ⁷ = 1이고 ζ ≠ 1이므로 1 + ζ + ⋯ + ζ⁶ = 0이야.",
             "이 식을 ζ³으로 나누어 켤레를 묶으면 1 + (ζ + ζ⁻¹) + (ζ² + ζ⁻²) + (ζ³ + ζ⁻³) = 0이야.",
             "t = ζ + ζ⁻¹ = 2 cos θ라 하면 두 묶음은 t² − 2와 t³ − 3t야. 따라서 t³ + t² − 2t − 1 = 0이야.",
-            "x = t/2를 대입해 최고차항의 계수를 1로 맞추면 P(x) = x³ + x²/2 − x/2 − 1/8이야. 따라서 abc = 1/32야."
+            "t = 2x를 대입하고 최고차항의 계수를 1로 맞추면 P(x) = x³ + x²/2 − x/2 − 1/8이야. 계수의 곱은 abc = (1/2)(−1/2)(−1/8) = 1/32야."
           ],
           "check": "세 코사인값이 서로 다르므로 구한 삼차식의 근이 더 있을 수 없는 이유를 설명해 봐."
         },
@@ -780,7 +780,7 @@
             "Take θ to be one of 2π/7, 4π/7 and 6π/7, and set ζ = cos θ + i sin θ. Since ζ⁷ = 1 and ζ ≠ 1, we have 1 + ζ + ⋯ + ζ⁶ = 0.",
             "Divide by ζ³ and group conjugate terms: 1 + (ζ + ζ⁻¹) + (ζ² + ζ⁻²) + (ζ³ + ζ⁻³) = 0.",
             "For t = ζ + ζ⁻¹ = 2 cos θ, the last two groups are t² − 2 and t³ − 3t. Thus t³ + t² − 2t − 1 = 0.",
-            "With t = 2x and leading coefficient scaled to one, the polynomial is P(x) = x³ + x²/2 − x/2 − 1/8. Hence abc = 1/32."
+            "Substitute t = 2x and make the cubic monic: P(x) = x³ + x²/2 − x/2 − 1/8. The coefficient product is abc = (1/2)(−1/2)(−1/8) = 1/32."
           ],
           "check": "Explain why the three distinct cosine values determine all roots of the cubic."
         },
@@ -790,7 +790,7 @@
             "令 θ 依次取 2π/7、4π/7 和 6π/7，设 ζ = cos θ + i sin θ。因为 ζ⁷ = 1 且 ζ ≠ 1，所以 1 + ζ + ⋯ + ζ⁶ = 0。",
             "除以 ζ³，再配对共轭项，得 1 + (ζ + ζ⁻¹) + (ζ² + ζ⁻²) + (ζ³ + ζ⁻³) = 0。",
             "令 t = ζ + ζ⁻¹ = 2 cos θ，后两组分别等于 t² − 2 和 t³ − 3t，所以 t³ + t² − 2t − 1 = 0。",
-            "代入 t = 2x，再把首项系数化为1，得到 P(x) = x³ + x²/2 − x/2 − 1/8。因此 abc = 1/32。"
+            "代入 t = 2x 并把首项系数化为1，得到 P(x) = x³ + x²/2 − x/2 − 1/8。三个系数之积是 abc = (1/2)(−1/2)(−1/8) = 1/32。"
           ],
           "check": "说明为什么三个不同的余弦值就是这个三次方程的全部根。"
         }
@@ -854,7 +854,7 @@
           "title": "Use the common chord to find the triangle’s perpendicular height",
           "steps": [
             "At the small circle’s centre O₂, chord QR subtends an angle of 120°. Its length 3√3 gives small radius 3. At the chord midpoint M, O₂M = 3/2.",
-            "By the Pythagorean theorem the large circle’s centre O₁ is √(7² − (3√3/2)²) = 13/2 from M. Both centres lie on the perpendicular bisector, so their separation is 5 or 8. Since P is on the diameter and O₂P = 3, the separation is at most √(7² + 3²) < 8.",
+            "From the right triangle, O₁M = √(7² − (3√3/2)²) = 13/2. The centres lie on the same perpendicular bisector, so O₁O₂ is 5 or 8. Since O₁P ≤ 7 and O₂P = 3 meet at a right angle, O₁O₂ < 8.",
             "Place O₁ = (0, 0), P = (−4, 0), and O₂ = (−4, 3). Projecting O₁P onto the unit direction (−4/5, 3/5) of O₁O₂ gives length 16/5.",
             "The chord is perpendicular to that direction, so the height from P is 13/2 − 16/5 = 33/10. The area is (3√3)(33/10) ÷ 2 = 99√3/20, giving 99 + 3 + 20 = 122."
           ],

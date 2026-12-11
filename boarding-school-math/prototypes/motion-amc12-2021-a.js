@@ -173,10 +173,108 @@
     'For each prime, check whether increasing its exponent raises the factor.',
     '对每个质数，判断增加一次指数后因子是否变大。'];
 
+  function powerVersusSum(step,t,locale){
+    let art=mark('powers-sum-the-exponents',
+      label(240,73,'2¹⁺²⁺³ = 2⁶ = 64',C.blue,26)+
+      note(240,111,locale,'지수끼리 먼저 더해요','Add the exponents first','先将指数相加'));
+    if(step===2)art+=mark('powers-subtract-the-three-terms',
+      label(240,176,'2¹ + 2² + 2³ = 14',C.gold,24)+write(240,259,['64 − 14 = 50'],t,{size:25}));
+    return art;
+  }
+  powerVersusSum.prompt=['지수를 더하는 부분과 거듭제곱끼리 더하는 부분을 각각 계산하자.',
+    'Evaluate the sum of exponents and sum of powers separately.',
+    '分别算出指数之和与各幂之和。'];
+
+  function squareRootEquality(step,t,locale){
+    const o=[121,158],x=[231,158],y=[121,43];
+    let art=mark('root-equality-requires-nonnegative-sum',
+      label(243,57,'√(a² + b²) = a + b',C.ink,24)+label(355,114,'a + b ≥ 0',C.gold,24));
+    if(step>=2)art+=mark('root-equality-axis-condition',
+      segment([34,o[1]],x,C.line,2)+segment([o[0],254],y,C.line,2)+
+      dot(...o,4,{fill:C.ink})+label(228,144,'a',C.blue,19)+label(105,51,'b',C.blue,19)+
+      label(357,166,'2ab = 0',C.blue,22));
+    if(step===3)art+=mark('root-equality-positive-rays',
+      draw(o,x,part(t,0,.86),C.teal)+draw(o,y,part(t,0,.86),C.teal)+
+      label(357,218,'ab = 0',C.teal,24)+label(352,265,'a + b ≥ 0',C.teal,23));
+    return art;
+  }
+  squareRootEquality.prompt=['양변의 부호를 확인한 뒤 제곱해서 두 조건을 찾아보자.',
+    'Check the signs before squaring to find both conditions.',
+    '先检查等式两边的符号，再平方找出两个条件。'];
+
+  function unchangedRedCards(step,t,locale){
+    let art=mark('cards-red-count-stays-fixed',
+      rect(52,77,302,48,{fill:'#edf2f8',stroke:C.blue})+
+      rect(52,77,101,48,{fill:'#f0dad1',stroke:C.gold})+
+      label(103,108,words(locale,'빨간 카드','Red cards','红牌'),C.gold,17)+
+      label(207,66,'n',C.blue,22)+
+      rect(354,77,76,48,{fill:'#dce3ea',stroke:C.ink})+label(392,108,'+4',C.ink,22));
+    if(step>=2)art+=mark('cards-probabilities-same-red-count',
+      frac(120,186,'n','3',{color:C.gold,size:23})+label(236,193,'=',C.muted,22)+
+      frac(344,186,'n + 4','4',{color:C.gold,size:23}));
+    if(step===3)art+=mark('cards-solve-original-count',
+      label(144,261,'4n = 3n + 12',C.blue,21)+write(357,262,['n = 12'],t,{size:23}));
+    return art;
+  }
+  unchangedRedCards.prompt=['검은 카드를 넣기 전과 후에 그대로인 양이 무엇인지 생각해 보자.',
+    'Identify the count that stays the same after adding the black cards.',
+    '找出加入黑牌后保持不变的数量。'];
+
+  function productsOfLogarithmicSums(step,t,locale){
+    let art=mark('logs-first-sum-change-base',
+      frac(137,71,'k² log 3','k log 5',{color:C.blue,size:22})+
+      label(241,77,'=',C.muted,22)+label(349,77,'k log₅3',C.blue,24));
+    if(step>=2)art+=mark('logs-second-sum-cancels-k',
+      frac(137,145,'k log 25','k log 9',{color:C.gold,size:22})+
+      label(241,152,'=',C.muted,22)+label(349,152,'log₃5',C.gold,24));
+    if(step===3)art+=mark('logs-reciprocal-sums-product',
+      label(241,213,'(210 log₅3)(100 log₃5)',C.ink,23)+write(240,273,['210 × 100 = 21000'],t,{size:24}));
+    return art;
+  }
+  productsOfLogarithmicSums.prompt=['밑을 바꾸어 두 로그 합에서 어떤 항이 반복되는지 살펴보자.',
+    'Change bases to see what each logarithmic sum contributes.',
+    '通过换底看清两个对数和各自贡献的因子。'];
+
+  function singersRecordedByComplement(step,t,locale){
+    let art=mark('choir-record-tenors-and-bass-complement',
+      note(126,50,locale,'노래하는 테너','Tenors who sing','演唱的男高音')+
+      note(354,50,locale,'노래하지 않는 베이스','Basses who do not sing','不演唱的男低音')+
+      label(126,100,'t',C.blue,28)+label(354,100,'8 − b',C.gold,26));
+    if(step>=2)art+=mark('choir-subsets-of-multiple-of-four',
+      label(241,153,'t + 8 − b ∈ {0, 4, 8, 12}',C.blue,22));
+    if(step>=3)art+=mark('choir-exclude-nobody-singing',
+      label(241,216,'1 + 1001 + 3003 + 91 − 1 = 4095',C.ink,19));
+    if(step===4)art+=mark('choir-remainder-ninety-five',write(241,269,['4095 = 40 × 100 + 95'],t,{size:22}));
+    return art;
+  }
+  singersRecordedByComplement.prompt=['베이스는 노래하지 않는 사람을 세면 조건이 어떻게 바뀌는지 보자.',
+    'Record the basses who do not sing and see how the condition changes.',
+    '改记不演唱的男低音，看看条件如何变化。'];
+
+  function seventhRootsCosinePolynomial(step,t,locale){
+    const o=[117,143],r=79,pk=k=>polar(o,r,360*k/7),points=Array.from({length:7},(_,k)=>pk(k));
+    let art=mark('roots-unity-circle-and-sum',
+      circle(o,r,C.line,'#f1f6fa',1.6)+poly(points,C.line,'none',1.35)+
+      points.map((p,k)=>vertex(p,k?'ζ'+['','¹','²','³','⁴','⁵','⁶'][k]:'1',k?0:14,p[1]>143?17:-7,C.blue)).join('')+
+      label(340,62,'ζ⁷ = 1',C.blue,24)+label(342,107,'1 + ζ + ⋯ + ζ⁶ = 0',C.ink,21));
+    if(step>=2)art+=mark('roots-unity-conjugate-pairs',
+      [1,2,3].map(k=>segment(pk(k),pk(7-k),[C.gold,C.teal,C.blue][k-1],2.25)).join('')+
+      label(341,152,'t = ζ + ζ⁻¹ = 2 cos θ',C.teal,19));
+    if(step>=3)art+=mark('roots-unity-cubic-for-t',label(341,198,'t³ + t² − 2t − 1 = 0',C.blue,20));
+    if(step===4)art+=mark('roots-unity-coefficient-product',
+      label(291,258,'abc =',C.ink,22)+write(398,250,[['1','32']],t,{size:23}));
+    return art;
+  }
+  seventhRootsCosinePolynomial.prompt=['켤레인 일곱제곱근끼리 묶어 코사인만 포함된 식으로 바꿔 보자.',
+    'Pair conjugate seventh roots of unity to obtain an equation in cosine.',
+    '将互为共轭的七次单位根配对，得到只含余弦的方程。'];
+
   const amc10=window.GFIELDProcessAMC10A2021;
   window.GFIELDProcessAMC12A2021=Object.freeze({
-    8:parityPeriod,10:amc10[12],11:unfoldedBeam,13:fifthPowerAngles,
-    17:amc10[17],19:trigonometricIntersections,20:parabolaFocus,21:conjugateEllipse,
-    23:amc10[23],24:commonChordArea,25:divisorPrimeExponents
+    1:powerVersusSum,2:squareRootEquality,3:amc10[3],4:amc10[7],5:amc10[8],6:unchangedRedCards,
+    7:amc10[9],8:parityPeriod,9:amc10[10],10:amc10[12],11:unfoldedBeam,12:amc10[14],
+    13:fifthPowerAngles,14:productsOfLogarithmicSums,15:singersRecordedByComplement,16:amc10[16],
+    17:amc10[17],18:amc10[18],19:trigonometricIntersections,20:parabolaFocus,21:conjugateEllipse,
+    22:seventhRootsCosinePolynomial,23:amc10[23],24:commonChordArea,25:divisorPrimeExponents
   });
 })();

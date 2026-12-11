@@ -764,7 +764,8 @@ for(const [program,year,form,number,firstMark,lastMark] of [
  ['amc12',2021,'C',8,'lcm-current-maximum-powers','lcm-new-prime-power'],
  ['amc12',2021,'D',12,'divisor-quotient-pairing','divisor-two-new-terms'],
  ['amc10',2021,'A',1,'squares-evaluate-each-group','squares-subtract-middle-group'],
- ['amc10',2021,'B',1,'number-line-boundary-at-three-pi','number-line-integer-count']
+ ['amc10',2021,'B',1,'number-line-boundary-at-three-pi','number-line-integer-count'],
+ ['amc12',2021,'A',6,'cards-red-count-stays-fixed','cards-probabilities-same-red-count']
 ]){
 test(year+' AMC '+program.slice(3)+' '+form+' has a checked diagram for every worked step and shares it across both reviews',async()=>{
  const paper={program,year,form};
