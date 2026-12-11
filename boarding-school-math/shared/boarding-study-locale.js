@@ -83,6 +83,8 @@
     "반복 시행과 확률의 점화식": ["Repeated trials and probability recurrences", "重复试验与概率递推"],
     "삼각함수의 항등식과 덧셈정리": ["Trigonometric identities and angle addition", "三角恒等式与和角公式"],
     "사인법칙과 코사인법칙": ["Law of sines and law of cosines", "正弦定理与余弦定理"],
+    "자릿값과 진법": ["Place value and number bases", "位值与进制"],
+    "소수·약수와 팩토리얼": ["Primes, divisors and factorials", "质数、因数与阶乘"],
     "경시 개념 교재": ["Contest concept workbook", "竞赛概念练习册"],
     "식과 대수": ["Expressions and algebra", "代数式与代数"],
     "수와 정수론": ["Numbers and number theory", "数与数论"],

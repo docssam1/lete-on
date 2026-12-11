@@ -182,3 +182,46 @@ test("triangle rules agree with coordinate distances and accept exact signed dec
   assert.equal(source.evaluateResponse(items[11], "-2/4"), true);
   assert.match(source.renderVisual(items[4], "en"), /viewBox="0 0 195 158".*60 degrees/);
 });
+
+test("place value practice agrees with digit enumeration and radix conversions", () => {
+  const twoDigits = Array.from({ length: 90 }, (_, index) => index + 10);
+  const reversed = n => Number([...String(n)].reverse().join(""));
+  const sum = values => values.reduce((total, value) => total + value, 0);
+  const sumThreeDigitArrangements = digits => sum(arrangements(digits, 3).filter(([first]) => first !== 0).map(number => Number(number.join(""))));
+  checkAnswers("contest-place-value", [
+    Math.floor(57402 / 1000) % 10 * 1000,
+    twoDigits.find(n => sum([...String(n)].map(Number)) === 11 && reversed(n) - n === 27),
+    Array.from({ length: 10 }, (_, n) => n).find(n => Number("46" + n + "2") % 9 === 0),
+    sumThreeDigitArrangements([1, 2, 3]), parseInt("231", 5), Number((76).toString(3)),
+    [5, 6, 7, 8, 9].find(base => parseInt("34", base) === 25),
+    Number((parseInt("203", 4) + parseInt("112", 4)).toString(4)),
+    twoDigits.find(n => n + reversed(n) === 121 && n - reversed(n) === 27),
+    sumThreeDigitArrangements([0, 2, 5]), parseInt("324", 6),
+    [6, 7, 8, 9, 10].find(base => parseInt("52", base) > 44)
+  ]);
+  const source = workbooks["contest-place-value"];
+  assert.match(source.renderVisual(source.pack.workbookItems[4], "ko"), /<th scope="row">자릿값<\/th><td>5²<\/td><td>5<\/td><td>1<\/td>/);
+});
+
+test("prime and factorial problems agree with integer enumeration and full factorial products", () => {
+  const integers = (first, last) => Array.from({ length: last - first + 1 }, (_, index) => first + index);
+  const divisors = n => integers(1, n).filter(x => n % x === 0);
+  const factorial = n => integers(1, n).reduce((product, value) => product * BigInt(value), 1n);
+  function valuation(n, base) {
+    let exponent = 0;
+    while (n % base === 0n) { n /= base; exponent++; }
+    return exponent;
+  }
+  checkAnswers("contest-prime-factors", [
+    integers(71, 79).filter(n => divisors(n).length === 2).length,
+    divisors(169)[1], divisors(360).length,
+    divisors(2 ** 5 * 3 ** 4 * 5).filter(n => Number.isInteger(Math.sqrt(n))).length,
+    Number(factorial(5)), Number(factorial(9) / factorial(7)), valuation(factorial(25), 3n),
+    factorial(48).toString().match(/0+$/)[0].length,
+    divisors(221)[1], divisors(840).length, Number(factorial(12) / factorial(9)), valuation(factorial(30), 12n)
+  ]);
+  const { workbookItems } = workbooks["contest-prime-factors"].pack;
+  for (let index = 0; index < workbookItems.length; index += 2) {
+    assert.equal(workbookItems[index].section, workbookItems[index + 1].section, "the two printed questions share a section heading");
+  }
+});

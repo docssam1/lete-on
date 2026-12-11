@@ -25,7 +25,12 @@
     trigSigns: tr("제곱의 합으로 크기를 찾고, 단위원에서 사분면에 맞는 부호를 고르세요.", "Find the magnitude using the sum of squares, then use the quadrant to choose the sign.", "用平方和求绝对值，再按所在象限选取符号。"),
     angleSums: tr("필요한 사인과 코사인 값을 먼저 구한 뒤, 각의 합이나 차에 맞는 공식을 쓰세요.", "Find the needed sine and cosine values before using the correct angle sum or difference formula.", "先求所需的正弦与余弦值，再选用相应的和角或差角公式。"),
     sineRule: tr("한 각과 그 맞은편 변을 짝짓고, 같은 비를 다른 각과 변의 짝에 쓰세요.", "Pair each angle with its opposite side and use the same ratio for another pair.", "把每个角与其对边配对，再把相同的比值用于另一组角与边。"),
-    cosineRule: tr("끼인각의 양쪽 변과 그 각의 맞은편 변을 표시한 뒤 코사인법칙을 쓰세요.", "Identify the sides around the included angle and the opposite side before using the cosine rule.", "先标出夹角两边与该角的对边，再用余弦定理。")
+    cosineRule: tr("끼인각의 양쪽 변과 그 각의 맞은편 변을 표시한 뒤 코사인법칙을 쓰세요.", "Identify the sides around the included angle and the opposite side before using the law of cosines.", "先标出夹角两边与该角的对边，再用余弦定理。"),
+    digitValues: tr("각 자리의 숫자에 자릿값을 곱하세요. 숫자의 순서를 바꾸면 어떤 항이 달라지는지 확인하세요.", "Multiply each digit by its place value. Track which terms change when the digits move.", "用每位数字乘该位的位值。交换数字后，检查哪些项发生变化。"),
+    numberBases: tr("오른쪽부터 1, b, b² 순으로 자릿값을 쓰세요. 각 자리의 숫자는 0 이상 b 미만입니다.", "From right to left, write the place values 1, b, b² and so on. Every digit is at least 0 and less than b.", "从右到左写出位值1、b、b²等。各位数字都不小于0且小于b。"),
+    primeTest: tr("주어진 수의 제곱근 이하인 소수부터 나누어 보세요. 나누어떨어질 때마다 같은 소수가 몇 번 들어가는지 세세요.", "Test prime divisors up to the square root. When a prime divides the number, count how many copies of it occur.", "先用不超过所给数平方根的质数试除。遇到能整除的质数，数清它作为因数出现了几次。"),
+    divisorPowers: tr("약수에 넣을 수 있는 각 소인수의 지수를 먼저 쓰고, 선택 수를 곱하세요.", "List the possible exponents of each prime in a divisor, then multiply the counts of choices.", "先列出因数中各个质因数可以取的指数，再把各自的选法数相乘。"),
+    factorialFactors: tr("팩토리얼끼리 나눌 때는 공통 인수를 약분하세요. 큰 팩토리얼에서 소인수를 셀 때는 그 소수의 거듭제곱의 배수부터 확인하세요.", "Cancel common factors in a factorial quotient. For a prime in a large factorial, count multiples of its successive powers.", "两个阶乘相除时，先约去公因数。求质因数在大阶乘中的指数时，依次计算它的各次幂有多少个倍数。")
   };
   function exercise(id, strand, answer, prompt, solution, recheck = false, responseFormat = typeof answer === "number" ? "integer" : "decimal-or-fraction") {
     return Object.freeze({ id, section: recheck ? "recheck" : strand, strand, responseFormat, answer, prompt, solution });
@@ -283,7 +288,7 @@
       tr("다음 위치의 확률", "Probabilities for the next location", "下一次所在位置的概率"),
       tr("현재 방", "Current room", "当前房间"), tr("다음 방 A", "Next room A", "下一次到A"), tr("다음 방 B", "Next room B", "下一次到B")
     ].map(label => text(label, locale));
-    return '<table class="contest-probability-table"><caption>' + labels[0] + '</caption>' +
+    return '<table class="contest-data-table"><caption>' + labels[0] + '</caption>' +
       '<thead><tr><th scope="col">' + labels[1] + '</th><th scope="col">' + labels[2] + '</th><th scope="col">' + labels[3] + '</th></tr></thead>' +
       '<tbody><tr><th scope="row">A</th><td>50%</td><td>50%</td></tr><tr><th scope="row">B</th><td>25%</td><td>75%</td></tr></tbody></table>';
   }
@@ -411,10 +416,96 @@
     triangle("r04", "cosineRule", "-1/2", tr("삼각형의 세 변의 길이는 7, 8, 13입니다. 가장 큰 각의 코사인값을 구하세요.", "A triangle has sides 7, 8 and 13. Find the cosine of its largest angle.", "三角形的三边长为7、8、13。求最大角的余弦。"), tr("가장 큰 각은 가장 긴 변 13의 맞은편입니다. 코사인값은 (49 + 64 − 169) ÷ (2 × 7 × 8) = −1/2입니다.", "The largest angle is opposite the longest side 13. Its cosine is (49 + 64 − 169) ÷ (2 × 7 × 8) = −1/2.", "最大角是最长边13所对的角。它的余弦为(49 + 64 − 169) ÷ (2 × 7 × 8) = −1/2。"), true)
   ], renderTriangleRule);
 
+  const digits = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("place-value-" + number, strand, answer, prompt, solution, recheck);
+
+  function renderBaseFiveTable(item, locale) {
+    if (item.id !== "place-value-05") return "";
+    const title = text(tr("5진수 231₅의 자리", "Places in the base-five numeral 231₅", "五进制数231₅的各位"), locale);
+    const digit = text(tr("각 자리의 숫자", "Digit", "各位数字"), locale);
+    const place = text(tr("자릿값", "Place value", "位值"), locale);
+    return '<table class="contest-data-table"><caption>' + title + '</caption><tbody>' +
+      '<tr><th scope="row">' + digit + '</th><td>2</td><td>3</td><td>1</td></tr>' +
+      '<tr><th scope="row">' + place + '</th><td>5²</td><td>5</td><td>1</td></tr></tbody></table>';
+  }
+
+  const placeValues = workbook("contest-place-value", {
+    title: tr("자릿값과 진법", "Place value and number bases", "位值与进制"),
+    subtitle: tr("자릿값으로 수를 풀어 쓰고, 밑이 달라질 때 각 자리의 값을 구해요.", "Expand numerals by place value and see how the base changes each place.", "按位值展开数，并求底数变化时各位代表的值。"),
+    scopeNotice: tr("답을 쓸 때 쉼표를 빼세요. 진법을 바꾸어 쓰는 문제에서는 밑을 나타내는 기호 없이 숫자만 입력하세요.", "Enter answers without commas. For a base conversion, enter just the digits of the new numeral.", "作答时不用千位分隔符。进制转换题只输入转换后的数字，不写进制下标。"),
+    conceptPages: [
+      { title: tr("자리마다 숫자에 곱하는 수가 달라요", "The multiplier depends on the place", "各位数字要乘对应的位值"),
+        body: tr("십진법에서 오른쪽부터 일의 자리, 십의 자리, 백의 자리는 각각 1, 10, 100을 뜻해요. 두 자리 수의 십의 자리 숫자가 t, 일의 자리 숫자가 u이면 그 수는 10t + u입니다. 숫자를 뒤집으면 10u + t예요.", "In base ten the units, tens and hundreds places represent 1, 10 and 100. With tens digit t and units digit u, the number is 10t + u. Reversing the digits gives 10u + t.", "在十进制中，从右往左的个位、十位、百位分别代表1、10、100。十位数字为t、个位数字为u时，原数是10t + u。两位互换后是10u + t。"),
+        example: tr("두 자리 수에서 일의 자리 숫자가 십의 자리 숫자보다 2 크면, 뒤집은 수와 원래 수의 차는 9(u − t) = 18입니다.", "If the units digit is two more than the tens digit, the reversed number exceeds the original by 9(u − t) = 18.", "如果个位数字比十位数字大2，把两位数字互换后得到的新数比原数大9(u − t) = 18。") },
+      { title: tr("진법이 바뀌면 자릿값도 바뀌어요", "Changing the base changes the place values", "改变进制会改变各位的位值"),
+        body: tr("b진법에서 오른쪽부터 자릿값은 1, b, b², b³ 순서입니다. 한 자리에 쓸 수 있는 숫자는 0부터 b − 1까지예요. 십진수를 b진수로 바꿀 때 b로 거듭 나누면 나머지가 일의 자리부터 나옵니다.", "In base b, the places from right to left have values 1, b, b², b³ and so on. Each digit runs from 0 to b − 1. To convert from base ten, divide repeatedly by b. The remainders give the digits from right to left.", "在b进制中，从右到左的位值是1、b、b²、b³等。每位数字可取0至b − 1。把十进制数转换为b进制时，反复除以b，所得余数从最低位起依次给出各位数字。"),
+        example: tr("십진수 23을 4로 나누면 몫 5, 나머지 3입니다. 5를 4로 나누면 몫 1, 나머지 1이고, 1을 4로 나누면 몫 0, 나머지 1입니다. 나머지를 역순으로 읽으면 113₄예요.", "Dividing 23 by 4 gives quotient 5 and remainder 3. Dividing 5 by 4 gives quotient 1 and remainder 1. Dividing 1 by 4 gives quotient 0 and remainder 1. Read the remainders backwards to get 113₄.", "23除以4商5余3，5除以4商1余1，1除以4商0余1。把余数倒过来读，得到113₄。") }
+    ],
+    teacherObservation: tr("학생에게 각 자리에 어떤 수를 곱했는지 말하게 하세요. 변환한 수를 다시 십진수로 풀어 써 검산하게 하세요.", "Ask the learner to name each place multiplier and check a conversion by expanding the new numeral back into base ten.", "让学生说出各位使用的乘数，再把转换所得的数按位展开成十进制数进行检验。"),
+    reflection: tr("같은 숫자, 다른 수", "The same digits in different bases", "相同的数字，不同的进制"),
+    reflectionPrompt: tr("십진수 21과 4진수 21₄, 5진수 21₅의 크기를 비교하세요. 각 자리 숫자는 같은데 수가 달라지는 이유를 설명하세요.", "Compare 21 in base ten, 21₄ and 21₅. Explain why the value changes even though the digits stay the same.", "比较十进制的21、21₄和21₅的大小，并解释为什么数字相同但数值不同。")
+  }, {
+    digitValues: tr("십진법의 자릿값", "Place value in base ten", "十进制的位值"),
+    numberBases: tr("진법 바꾸기", "Converting between bases", "进制转换")
+  }, [
+    digits("01", "digitValues", 7000, tr("수 57,402에서 숫자 7이 나타내는 값을 구하세요.", "What value does the digit 7 represent in 57,402?", "在57,402中，数字7代表的值是多少？"), tr("7은 천의 자리 숫자이므로 7 × 1,000 = 7,000입니다.", "The digit 7 is in the thousands place, so it represents 7 × 1,000 = 7,000.", "7在千位，代表7 × 1,000 = 7,000。")),
+    digits("02", "digitValues", 47, tr("어떤 두 자리 수의 두 숫자의 합은 11입니다. 두 숫자를 뒤집은 수가 원래 수보다 27 클 때 원래 수를 구하세요.", "A two-digit number has digit sum 11. Reversing its digits increases the number by 27. Find the original number.", "一个两位数的各位数字之和为11。交换两位数字后，新数比原数大27。求原数。"), tr("십의 자리 숫자를 t, 일의 자리 숫자를 u라 두면 t + u = 11이고 9(u − t) = 27입니다. u − t = 3이므로 t = 4, u = 7입니다.", "Let the tens and units digits be t and u. Then t + u = 11 and 9(u − t) = 27. Thus u − t = 3, giving t = 4 and u = 7.", "设十位和个位数字分别为t、u。t + u = 11且9(u − t) = 27，所以u − t = 3，解得t = 4、u = 7。")),
+    digits("03", "digitValues", 6, tr("네 자리 수 46d2가 9의 배수입니다. 한 자리 숫자 d를 구하세요.", "The four-digit number 46d2 is a multiple of 9. Find the digit d.", "四位数46d2是9的倍数。求数字d。"), tr("10을 9로 나눈 나머지가 1이므로 수를 9로 나눈 나머지는 각 자리 숫자의 합을 9로 나눈 나머지와 같습니다. 12 + d는 12부터 21 사이이고, 이 범위의 9의 배수는 18뿐이에요. 따라서 d = 6입니다.", "Because 10 leaves remainder 1 on division by 9, the number and its digit sum leave the same remainder. The sum 12 + d lies between 12 and 21. Only 18 is a multiple of 9 in that interval, so d = 6.", "10除以9余1，所以原数和各位数字之和除以9所得余数相同。12 + d在12至21之间，其中9的倍数只有18，所以d = 6。")),
+    digits("04", "digitValues", 1332, tr("1, 2, 3을 한 번씩 써서 만들 수 있는 모든 세 자리 수의 합을 구하세요.", "Find the sum of all three-digit numbers that use each of 1, 2 and 3 once.", "把1、2、3各用一次，求能组成的所有三位数之和。"), tr("각 자리에서 1, 2, 3이 각각 두 번씩 나타납니다. 각 자리의 숫자 합은 2 × (1 + 2 + 3) = 12입니다. 따라서 전체 합은 12 × (100 + 10 + 1) = 1,332입니다.", "Each digit appears twice in each place, so the digit sum in each place is 12. The total is 12 × (100 + 10 + 1) = 1,332.", "1、2、3在每一位各出现两次，所以每一位的数字和是12。所有数的和为12 × (100 + 10 + 1) = 1,332。")),
+    digits("05", "numberBases", 66, tr("5진수 231₅을 십진수로 나타내세요.", "Write the base-five number 231₅ in base ten.", "把五进制数231₅写成十进制数。"), tr("왼쪽부터 자릿값은 25, 5, 1입니다. 2 × 25 + 3 × 5 + 1 = 66입니다.", "The place values are 25, 5 and 1. Thus 2 × 25 + 3 × 5 + 1 = 66.", "从左到右的位值是25、5、1。2 × 25 + 3 × 5 + 1 = 66。")),
+    digits("06", "numberBases", 2211, tr("십진수 76을 3진수로 나타내세요.", "Write the base-ten number 76 in base three.", "把十进制数76写成三进制数。"), tr("76 = 2 × 27 + 2 × 9 + 1 × 3 + 1입니다. 왼쪽부터 각 자리 숫자를 읽으면 2211₃입니다.", "Expand 76 as 2 × 27 + 2 × 9 + 1 × 3 + 1. Reading the place digits gives 2211₃.", "76 = 2 × 27 + 2 × 9 + 1 × 3 + 1。从高位到低位读出各位数字，得到2211₃。")),
+    digits("07", "numberBases", 7, tr("b진수 34가 십진수 25와 같습니다. 밑 b를 구하세요.", "The numeral 34 in base b equals 25 in base ten. Find b.", "b进制数34等于十进制数25。求底数b。"), tr("3b + 4 = 25이므로 b = 7입니다. 숫자 3과 4가 모두 7 미만이므로 가능한 진법입니다.", "Solve 3b + 4 = 25 to get b = 7. The digits 3 and 4 are both less than 7, so the base is valid.", "由3b + 4 = 25，得b = 7。数字3和4均小于7，因此这个进制符合条件。")),
+    digits("08", "numberBases", 321, tr("두 4진수 203₄와 112₄의 합을 4진수로 나타내세요.", "Add the base-four numerals 203₄ and 112₄. Give the sum in base four.", "求四进制数203₄与112₄之和，并用四进制表示。"), tr("십진수로 각각 35와 22이므로 합은 57입니다. 57 = 3 × 16 + 2 × 4 + 1이므로 4진수로는 321₄입니다.", "Their base-ten values are 35 and 22, giving 57. Since 57 = 3 × 16 + 2 × 4 + 1, the sum in base four is 321₄.", "十进制下这两个数分别为35和22，和为57。57 = 3 × 16 + 2 × 4 + 1，所以四进制结果为321₄。"))
+  ], [
+    digits("r01", "digitValues", 74, tr("두 자리 수와 숫자의 순서를 뒤집은 수의 합은 121입니다. 원래 수가 뒤집은 수보다 27 클 때 원래 수를 구하세요.", "A two-digit number and its reverse add to 121. The original is 27 greater than the reverse. Find it.", "一个两位数与交换两位后得到的数之和为121。原数比新数大27。求原数。"), tr("십의 자리와 일의 자리 숫자를 각각 t, u라 두면 11(t + u) = 121, 9(t − u) = 27입니다. t + u = 11, t − u = 3에서 t = 7, u = 4입니다.", "Let t and u be the tens and units digits. We have 11(t + u) = 121 and 9(t − u) = 27. Solving t + u = 11 and t − u = 3 gives t = 7 and u = 4.", "设十位、个位数字分别为t、u。11(t + u) = 121，9(t − u) = 27。由t + u = 11和t − u = 3，得t = 7、u = 4。"), true),
+    digits("r02", "digitValues", 1477, tr("0, 2, 5를 한 번씩 써서 만들 수 있는 모든 세 자리 수의 합을 구하세요.", "Find the sum of all three-digit numbers that use each of 0, 2 and 5 once.", "把0、2、5各用一次，求能组成的所有三位数之和。"), tr("백의 자리에는 0이 올 수 없습니다. 가능한 수는 205, 250, 502, 520이고 합은 1,477입니다.", "Zero cannot be the hundreds digit. The possible numbers are 205, 250, 502 and 520, with sum 1,477.", "0不能放在百位。符合条件的数是205、250、502、520，和为1,477。"), true),
+    digits("r03", "numberBases", 124, tr("6진수 324₆을 십진수로 나타내세요.", "Write the base-six number 324₆ in base ten.", "把六进制数324₆写成十进制数。"), tr("3 × 36 + 2 × 6 + 4 = 124입니다.", "The value is 3 × 36 + 2 × 6 + 4 = 124.", "它的值为3 × 36 + 2 × 6 + 4 = 124。"), true),
+    digits("r04", "numberBases", 9, tr("b는 2 이상의 정수입니다. b진수 52의 값이 십진수 44보다 클 때 가능한 가장 작은 b를 구하세요.", "Let b be an integer at least 2. Find the smallest base b in which the numeral 52 has a value greater than 44 in base ten.", "b为不小于2的整数。若b进制数52的值大于十进制数44，求最小的b。"), tr("5b + 2 > 44이므로 b > 8.4입니다. 가장 작은 정수 9는 숫자 5와 2를 모두 쓸 수 있는 밑입니다.", "The inequality is 5b + 2 > 44, or b > 8.4. The smallest integer is 9, and both digits 5 and 2 are allowed in that base.", "5b + 2 > 44，所以b > 8.4。最小整数是9，数字5和2都可用于九进制。"), true)
+  ], renderBaseFiveTable);
+
+  const factors = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("prime-factor-" + number, strand, answer, prompt, solution, recheck);
+
+  const primeFactors = workbook("contest-prime-factors", {
+    title: tr("소수·약수와 팩토리얼", "Primes, divisors and factorials", "质数、因数与阶乘"),
+    subtitle: tr("소인수의 지수로 약수의 개수와 팩토리얼 끝의 0을 구해요.", "Use prime exponents to count divisors and explain trailing zeros in factorials.", "用质因数的指数求因数个数和阶乘末尾的零。"),
+    scopeNotice: tr("소수 판별, 약수의 개수, 팩토리얼의 곱과 소인수를 연습합니다. 답은 쉼표 없이 정수로 쓰세요.", "Practise testing for primes, counting divisors and using factorials. Enter integers without commas.", "练习质数判定、求因数个数以及阶乘的计算与分解。用整数作答，不写千位分隔符。"),
+    conceptPages: [
+      { title: tr("소인수분해로 약수 세기", "Use prime factorisation to count divisors", "用分解质因数求因数个数"),
+        body: tr("합성수에는 그 수의 제곱근 이하인 소인수가 있어요. 두 인수가 모두 제곱근보다 크면 곱이 원래 수보다 커지기 때문입니다. 소인수분해한 뒤 각 소수의 지수를 0부터 원래 지수까지 골라 약수를 만듭니다. 선택 수를 곱하면 양의 약수의 개수가 되고, 제곱수인 약수는 짝수 지수만 골라 셉니다.", "To test for prime factors, check primes up to the square root. Two factors above the square root would give a product that is too large. Once factored, choose each prime’s exponent from zero up to its original exponent, and multiply the numbers of choices. Use even exponents to count square divisors.", "试除不超过原数平方根的质数。若两个因数都大于平方根，它们的积就会超过原数。分解质因数后，各质因数的指数可从0取到原指数。把各自的选法数相乘即得正因数个数。求完全平方数因数时只选偶数指数。"),
+        example: tr("72 = 2³ × 3²입니다. 2의 지수는 4가지, 3의 지수는 3가지입니다. 양의 약수는 4 × 3 = 12개예요.", "Since 72 = 2³ × 3², there are 4 choices for the exponent of 2 and 3 for the exponent of 3. There are 4 × 3 = 12 positive divisors.", "72 = 2³ × 3²。2的指数有4种选法，3的指数有3种选法，所以共有4 × 3 = 12个正因数。") },
+      { title: tr("팩토리얼에서 같은 소인수 세기", "Count prime factors in a factorial", "求阶乘中质因数的指数"),
+        body: tr("n!은 1부터 n까지의 자연수를 모두 곱한 값입니다. p의 배수는 p를 한 번 이상, p²의 배수는 한 번 더 보탭니다. p³ 이상의 배수도 같은 방식으로 세어요. 이렇게 각 배수의 개수를 더해 지수를 구하는 방법을 레장드르 공식이라고 합니다.", "The factorial n! is the product of the whole numbers from 1 to n. Every multiple of p contributes one copy of p. Every multiple of p² contributes one more. Continue with p³ and higher powers, then add the counts. This is Legendre’s formula for the exponent.", "n!是从1到n的所有正整数的积。p的每个倍数至少提供一个p，p²的每个倍数再提供一个。继续计算p³及更高次幂的倍数，把各个数量相加。这个求指数的方法叫勒让德公式。"),
+        example: tr("20!에서 5의 배수는 5, 10, 15, 20 네 개입니다. 25의 배수는 없으므로 5의 지수는 4입니다.", "In 20!, there are four multiples of 5: 5, 10, 15 and 20. There are no multiples of 25, so the exponent of 5 is 4.", "在20!中，5的倍数有5、10、15、20这4个。没有25的倍数，所以5的指数是4。") }
+    ],
+    teacherObservation: tr("학생이 약수의 지수 0을 포함하는 이유와, 팩토리얼에서 제곱의 배수를 한 번 더 세는 이유를 설명하게 하세요.", "Ask why zero is an allowed exponent in a divisor and why a multiple of p² must contribute a second copy of p.", "让学生解释为什么因数的指数可以为0，以及为什么p²的倍数要再多算一个p。"),
+    reflection: tr("끝에 붙는 0과 소인수", "Trailing zeros and prime factors", "末尾的零和质因数"),
+    reflectionPrompt: tr("25!과 26!의 끝에 붙는 0의 개수를 비교하세요. 26을 곱하면 그 개수가 바뀌는지 소인수로 설명하세요.", "Compare the numbers of trailing zeros in 25! and 26!. Use prime factors to explain whether multiplying by 26 changes the count.", "比较25!和26!末尾零的个数。用质因数解释乘以26后个数是否改变。")
+  }, {
+    primeTest: tr("소수와 소인수분해", "Primes and prime factorisation", "质数与分解质因数"),
+    divisorPowers: tr("약수의 개수", "Counting divisors", "求因数个数"),
+    factorialFactors: tr("팩토리얼과 소인수", "Factorials and prime factors", "阶乘与质因数")
+  }, [
+    factors("01", "primeTest", 3, tr("70보다 크고 80보다 작은 소수는 몇 개인가요?", "How many primes are greater than 70 and less than 80?", "大于70且小于80的质数有多少个？"), tr("9² = 81이므로 2, 3, 5, 7로 나누어떨어지는지 확인하면 됩니다. 홀수 71, 73, 75, 77, 79 중 75와 77을 제외하면 71, 73, 79가 남습니다.", "As 9² = 81, it is enough to test divisibility by 2, 3, 5 and 7. Of the odd candidates, exclude 75 and 77. The primes are 71, 73 and 79.", "因为9² = 81，只需检查2、3、5、7能否整除。奇数候选71、73、75、77、79中，去掉75和77，留下3个质数。")),
+    factors("02", "primeTest", 13, tr("169의 가장 작은 소인수를 구하세요.", "Find the smallest prime divisor of 169.", "求169的最小质因数。"), tr("169 = 13²이고 13은 소수입니다. 따라서 가장 작은 소인수는 13입니다.", "Since 169 = 13² and 13 is prime, its smallest prime divisor is 13.", "169 = 13²，且13为质数，所以最小质因数是13。")),
+    factors("03", "divisorPowers", 24, tr("360의 양의 약수는 몇 개인가요?", "How many positive divisors does 360 have?", "360有多少个正因数？"), tr("360 = 2³ × 3² × 5입니다. 약수에서 2, 3, 5의 지수는 각각 4가지, 3가지, 2가지가 가능합니다. 곱하면 24개입니다.", "Factor 360 as 2³ × 3² × 5. Divisors have 4, 3 and 2 choices for the exponents of 2, 3 and 5, giving 24.", "360 = 2³ × 3² × 5。因数中2、3和5的指数分别有4、3、2种选法，相乘得24。")),
+    factors("04", "divisorPowers", 9, tr("2⁵ × 3⁴ × 5의 양의 약수 중 제곱수는 몇 개인가요?", "How many positive square divisors does 2⁵ × 3⁴ × 5 have?", "2⁵ × 3⁴ × 5的正因数中，有多少个是完全平方数？"), tr("각 지수는 짝수여야 합니다. 2의 지수는 0, 2, 4이고 3의 지수도 0, 2, 4입니다. 5의 지수는 0만 가능하므로 3 × 3 × 1 = 9개입니다.", "The exponents must all be even. For 2 and 3, the allowed exponents are 0, 2 and 4. For 5, only 0 is allowed. There are 3 × 3 × 1 = 9 choices.", "每个指数都必须是偶数。2和3的指数都可取0、2、4，而5的指数只能取0，共有3 × 3 × 1 = 9个。")),
+    factors("05", "factorialFactors", 120, tr("5!의 값을 구하세요.", "Evaluate 5!", "求5!的值。"), tr("5! = 5 × 4 × 3 × 2 × 1이므로 120입니다.", "Multiply 5 × 4 × 3 × 2 × 1 to get 120.", "5! = 5 × 4 × 3 × 2 × 1 = 120。")),
+    factors("06", "factorialFactors", 72, tr("9! ÷ 7!을 계산하세요.", "Evaluate 9! ÷ 7!.", "计算9! ÷ 7!。"), tr("9! = 9 × 8 × 7!입니다. 7!을 약분하면 9 × 8 = 72입니다.", "Write 9! as 9 × 8 × 7!. Cancel 7! to get 9 × 8 = 72.", "9! = 9 × 8 × 7!。约去7!，得到9 × 8 = 72。")),
+    factors("07", "factorialFactors", 10, tr("25!의 소인수분해에서 3의 지수를 구하세요.", "Find the exponent of 3 in the prime factorisation of 25!.", "求25!分解质因数后3的指数。"), tr("1부터 25까지 3의 배수는 8개이고 9의 배수는 2개입니다. 27의 배수는 없으므로 지수는 8 + 2 = 10입니다.", "From 1 to 25 there are eight multiples of 3 and two multiples of 9. There is no multiple of 27, so the exponent is 8 + 2 = 10.", "1至25中有8个3的倍数、2个9的倍数，没有27的倍数。因此指数为8 + 2 = 10。")),
+    factors("08", "factorialFactors", 10, tr("48!을 십진수로 썼을 때 맨 끝에 연속해서 붙는 0은 몇 개인가요?", "How many trailing zeros does 48! have in base ten?", "把48!写成十进制数，它末尾有多少个连续的零？"), tr("끝의 0 하나는 소인수 2와 5의 한 쌍에 해당합니다. 5의 배수 9개와 25의 배수 1개에서 5가 10번 나옵니다. 짝수가 24개라 2는 충분하므로 끝의 0은 10개입니다.", "Each trailing zero needs a pair of factors 2 and 5. The nine multiples of 5 and one multiple of 25 provide ten factors of 5. The 24 even factors give at least as many twos, so there are ten trailing zeros.", "每个末尾零需要一对质因数2和5。9个5的倍数和1个25的倍数共提供10个5。24个偶数至少提供24个2，所以末尾有10个零。"))
+  ], [
+    factors("r01", "primeTest", 13, tr("221의 가장 작은 소인수를 구하세요.", "Find the smallest prime divisor of 221.", "求221的最小质因数。"), tr("221 = 13 × 17이고 두 수가 모두 소수이므로 가장 작은 소인수는 13입니다.", "Since 221 = 13 × 17 and both factors are prime, the smallest prime divisor is 13.", "221 = 13 × 17，且两个因数都是质数，所以最小质因数是13。"), true),
+    factors("r02", "divisorPowers", 32, tr("840의 양의 약수는 몇 개인가요?", "How many positive divisors does 840 have?", "840有多少个正因数？"), tr("840 = 2³ × 3 × 5 × 7이므로 가능한 지수 조합은 4 × 2 × 2 × 2 = 32가지입니다.", "Since 840 = 2³ × 3 × 5 × 7, there are 4 × 2 × 2 × 2 = 32 possible exponent combinations.", "840 = 2³ × 3 × 5 × 7，所以指数的组合共有4 × 2 × 2 × 2 = 32种。"), true),
+    factors("r03", "factorialFactors", 1320, tr("12! ÷ 9!을 계산하세요.", "Evaluate 12! ÷ 9!.", "计算12! ÷ 9!。"), tr("9!까지 공통으로 곱해진 부분을 약분하면 12 × 11 × 10 = 1,320입니다.", "Cancel the common factor 9! to get 12 × 11 × 10 = 1,320.", "约去公因数9!后，得到12 × 11 × 10 = 1,320。"), true),
+    factors("r04", "factorialFactors", 13, tr("12ᵏ가 30!의 약수가 되도록 하는 가장 큰 정수 k를 구하세요.", "Find the largest integer k for which 12ᵏ divides 30!.", "求使12ᵏ整除30!的最大整数k。"), tr("30!에서 2의 지수는 15 + 7 + 3 + 1 = 26이고 3의 지수는 10 + 3 + 1 = 14입니다. 12 = 2² × 3이므로 k는 13과 14를 모두 넘을 수 없습니다. 답은 13입니다.", "In 30!, the exponent of 2 is 15 + 7 + 3 + 1 = 26, and the exponent of 3 is 10 + 3 + 1 = 14. Each 12 needs two twos and one three, so the largest possible k is 13.", "30!中2的指数为15 + 7 + 3 + 1 = 26，3的指数为10 + 3 + 1 = 14。每个12需要两个2和一个3，因此最大的k是13。"), true)
+  ]);
+
   return Object.freeze({
     "contest-remainders": remainders, "contest-counting": arrangements,
     "contest-geometric-probability": geometricProbability, "contest-extrema": extrema,
     "contest-floor-ceiling": integerParts, "contest-recursive-probability": recursiveProbability,
-    "contest-trig-identities": trigIdentities, "contest-triangle-rules": triangleRules
+    "contest-trig-identities": trigIdentities, "contest-triangle-rules": triangleRules,
+    "contest-place-value": placeValues, "contest-prime-factors": primeFactors
   });
 });

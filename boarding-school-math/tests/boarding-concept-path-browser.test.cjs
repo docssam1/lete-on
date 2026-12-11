@@ -134,7 +134,11 @@ test("new contest concepts open the matching workbook lesson with its source que
     ["amc8&year=2022&grade=7", [25], "25", "recursive-probability", "unit", "contest-recursive-probability", 0, "ko", /공정한 동전/],
     ["amc12&year=2024&form=A&grade=10", [10], "10", "trig-identities", "unit", "contest-trig-identities", 0, "ko", /예각/],
     ["amc12&year=2024&form=B&grade=10", [22], "22", "triangle-rules", "unit", "contest-triangle-rules", 0, "zh-Hans", /已知A/],
-    ["amc10&year=2025&form=B&grade=9", [13], "13", "special-right-triangles", "geometry", "similarity-right-triangles", 3, "en", /Trigonometric Ratios/]
+    ["amc10&year=2025&form=B&grade=9", [13], "13", "special-right-triangles", "geometry", "similarity-right-triangles", 3, "en", /Trigonometric Ratios/],
+    ["amc8&year=2025&grade=7", [2], "2", "place-value-bases", "unit", "contest-place-value", 0, "ko", /57,402/],
+    ["aime&year=2024&form=II&grade=10", [6], "6", "place-value-bases", "unit", "contest-place-value", 0, "zh-Hans", /五进制数/],
+    ["amc8&year=2023&grade=7", [4], "4", "primes-and-divisors", "unit", "contest-prime-factors", 0, "en", /How many primes/],
+    ["amc8&year=2026&grade=7", [24], "24", "factorial-factors", "unit", "contest-prime-factors", 0, "zh-Hans", /48!/]
   ];
   try {
     for (const [paper, marks, matching, node, course, unit, lesson, locale, title] of cases) {
@@ -287,7 +291,8 @@ test("320–1440px, parallel prerequisites, keyboard focus and prepared material
   const context = await browser.newContext(), page = await context.newPage();
   await page.goto(base + "/boarding-roadmap.html?grade=7&conceptPath=number&conceptNode=rational-operations#my-study");
   await page.locator("#concept-path-title").waitFor();
-  assert.equal(await page.locator('.concept-path-stops li[data-connection="parallel"]').count(), 1);
+  const parallel = page.locator('.concept-path-stops li[data-connection="parallel"] [data-concept-node]');
+  assert.deepEqual(await parallel.evaluateAll(nodes => nodes.map(node => node.dataset.conceptNode)), ["signed-numbers", "place-value-bases"]);
   for (const width of [320,390,768,1440]) {
     await page.setViewportSize({width,height:1000});
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, String(width));
