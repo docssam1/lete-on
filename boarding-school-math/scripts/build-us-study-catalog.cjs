@@ -17,6 +17,13 @@ const diagnostics = {
     { href: "https://docssam1.github.io/algebra2/", title: { ko: "Algebra 2 · 40문항 진단", en: "Algebra 2 · 40-question check", "zh-Hans": "Algebra 2 · 40题诊断" } }
   ]
 };
+const checks = require("../assessment/us-course-check-items.js");
+for (const id of Object.keys(checks)) {
+  diagnostics[id] = [{
+    href: "./us-math-check.html?course=" + id,
+    title: { ko: "과정 진단", en: "Course check", "zh-Hans": "课程诊断" }
+  }];
+}
 const courses=definitions.map(([id,title,file,workbook])=>{const source=require('../curriculum/'+file+'-course.js');if(source.units.length!==names[id].length)throw Error('Unit label count changed '+id);return {id,title,diagnostics:diagnostics[id]||[],units:source.units.map((u,i)=>({id:u.id,title:{ko:u.title,en:names[id][i][0],'zh-Hans':names[id][i][1]},lessons:u.lessons.length,questions:u.lessons.reduce((n,l)=>n+l.practice.length,0),href:'./'+workbook+'.html?unit='+encodeURIComponent(u.id)+'&edition=student'}))};});
 const content='(function(root){"use strict";root.GFIELDUSStudyCatalog=Object.freeze('+JSON.stringify(courses)+'.map(function(c){return Object.freeze(Object.assign({},c,{units:Object.freeze(c.units.map(Object.freeze))}));}));})(typeof window!=="undefined"?window:globalThis);\n';
 const output=path.resolve(__dirname,'../curriculum/us-study-catalog.js');if(process.argv.includes('--check')){if(fs.readFileSync(output,'utf8')!==content)throw Error('US study catalog differs');}else fs.writeFileSync(output,content);console.log(courses.length+' courses, '+courses.reduce((n,c)=>n+c.units.length,0)+' units');

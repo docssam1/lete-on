@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>과정 진단 · G·MAP</title>
+  <link rel="stylesheet" href="./grade7-ns-a-mock-exam.css?v=20261211-1">
+  <link rel="stylesheet" href="./shared/math-inline.css?v=20261203-10">
+  <style>
+    .course-check .mock-intro { grid-template-columns: 1fr; }
+    .course-check .primary-action:disabled { opacity: .55; cursor: default; }
+    .course-check .mock-standard-results a, .course-check .mock-review article a {
+      display: inline-flex; align-items: center; min-height: 44px; color: var(--plum-dark); text-underline-offset: 3px;
+    }
+    .course-check .mock-review article[data-correct="blank"] { border-left-color: var(--line); }
+    .course-check #check-retry { margin-top: 18px; }
+  </style>
+</head>
+<body class="mock-exam-page course-check">
+  <a class="skip-link" href="#main" data-copy="skip"></a>
+  <header class="mock-header">
+    <a class="mock-brand" href="./us-math.html" id="check-home"><b>G·MAP</b></a>
+    <nav class="mock-languages" data-copy-label="language">
+      <button type="button" lang="ko" data-locale="ko">한국어</button>
+      <button type="button" lang="en" data-locale="en">English</button>
+      <button type="button" lang="zh-SG" data-locale="zh-Hans">中文（新加坡）</button>
+    </nav>
+    <a href="./us-math.html" id="check-back" data-copy="back"></a>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="mock-intro">
+      <div>
+        <p class="mock-kicker" data-copy="check"></p>
+        <h1 id="check-course"></h1>
+        <p data-copy="intro"></p>
+      </div>
+    </section>
+    <section id="check-start-panel" class="mock-start-panel">
+      <p id="check-size"></p>
+      <button id="check-start" class="primary-action" type="button" data-copy="start"></button>
+    </section>
+    <section id="check-exam" class="mock-exam-panel" hidden data-copy-label="check">
+      <div class="mock-toolbar"><strong id="check-progress" aria-live="polite"></strong></div>
+      <div id="check-questions" class="mock-question-list"></div>
+      <div class="mock-submit-row">
+        <p data-copy="unansweredHint"></p>
+        <button id="check-submit" class="primary-action" type="button" data-copy="submit"></button>
+      </div>
+    </section>
+    <section id="check-results" class="mock-results" hidden aria-labelledby="check-result-title">
+      <h2 id="check-result-title" tabindex="-1" data-copy="results"></h2>
+      <div id="check-summary"></div>
+      <div id="check-review" class="mock-review"></div>
+      <button id="check-retry" class="primary-action" type="button" data-copy="retry"></button>
+    </section>
+    <p id="check-missing" hidden data-copy="missing"></p>
+  </main>
+  <script src="./curriculum/us-study-catalog.js?v=20261211-2"></script>
+  <script src="./shared/math-inline.js?v=20261114-2"></script>
+  <script src="./assessment/us-course-check-items.js?v=20261211-1"></script>
+  <script src="./us-math-check.js?v=20261211-1"></script>
+</body>
+</html>

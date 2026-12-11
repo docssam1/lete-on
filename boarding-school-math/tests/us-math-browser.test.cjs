@@ -24,3 +24,51 @@ test('the US curriculum preserves the selected language in the workbook and the 
  assert.equal(await page.locator('html').getAttribute('lang'), 'zh-Hans');
  await page.close();
 });
+
+test('Algebra 1, Geometry and Precalculus diagnose every unit and link review to the same workbook and language', async () => {
+ const banks = require('../assessment/us-course-check-items.js');
+ const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+ const errors = [];
+ page.on('pageerror', error => errors.push(error.message));
+ for (const [course, units] of Object.entries(banks)) {
+  for (const locale of ['ko', 'en', 'zh-Hans']) {
+   await page.goto(base + '/us-math.html?course=' + course + '&locale=' + locale);
+   await page.locator('a[data-course-diagnostic]').click();
+   await page.waitForURL(/us-math-check/);
+   assert.equal(await page.locator('html').getAttribute('lang'), locale);
+   assert.equal(await page.locator('#check-review article').count(), 0);
+   await page.locator('#check-start').click();
+   const questions = page.locator('#check-questions .mock-question');
+   assert.equal(await questions.count(), 15);
+   assert.equal(await page.locator('#check-submit').isDisabled(), true);
+   const [firstUnit, entries] = Object.entries(units)[0];
+   await questions.nth(0).locator('button').nth(entries[0].answer).click();
+   await questions.nth(1).locator('button').nth((entries[1].answer + 1) % 4).click();
+   const alternateLocale = locale === 'en' ? 'ko' : 'en';
+   await page.locator('[data-locale="' + alternateLocale + '"]').click();
+   assert.equal(await questions.nth(0).locator('button').nth(entries[0].answer).getAttribute('aria-pressed'), 'true');
+   await page.locator('[data-locale="' + locale + '"]').click();
+   await page.locator('#check-submit').click();
+   assert.equal(await page.locator('#check-summary .mock-score strong').innerText(), '1 / 15');
+   assert.equal(await page.locator('#check-summary article').count(), 5);
+   assert.equal(await page.locator('#check-review article[data-correct="true"]').count(), 1);
+   assert.equal(await page.locator('#check-review article[data-correct="false"]').count(), 1);
+   assert.equal(await page.locator('#check-review article[data-correct="blank"]').count(), 13);
+   if (locale !== 'ko') assert.doesNotMatch(await page.locator('main').innerText(), /[가-힣]/);
+   for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+   }
+   const reviewLink = page.locator('#check-summary article[data-unit="' + firstUnit + '"] a');
+   const href = new URL(await reviewLink.getAttribute('href'));
+   assert.equal(href.searchParams.get('unit'), firstUnit);
+   assert.equal(href.searchParams.get('locale'), locale);
+   await reviewLink.click();
+   await page.waitForURL(/workbook\.html/);
+   assert.equal(await page.locator('html').getAttribute('lang'), locale);
+   assert.equal(new URL(page.url()).searchParams.get('unit'), firstUnit);
+  }
+ }
+ assert.deepEqual(errors, []);
+ await page.close();
+});
