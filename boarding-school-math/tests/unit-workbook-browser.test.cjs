@@ -563,3 +563,23 @@ test("vector concept explanations and teaching guidance fit the A4 page", async 
     await page.close();
   }
 });
+
+test("a third contest concept prints on a new page with continuous numbering", async function () {
+  const page = await browser.newPage({ viewport: { width: 794, height: 1123 } });
+  try {
+    await page.goto(baseUrl + "?cluster=contest-extrema&mode=workbook&audience=teacher&locale=ko&paper=A4");
+    await page.locator("#unit-concepts-2").waitFor();
+    assert.deepEqual(await page.locator("#unit-concepts .concept-number").allTextContents(), ["1", "2"]);
+    assert.deepEqual(await page.locator("#unit-concepts-2 .concept-number").allTextContents(), ["3"]);
+    assert.equal(await page.locator("#unit-concepts-2 .teacher-observation").count(), 1);
+    assert.equal(await page.locator(".book-problem").count(), 8);
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await page.locator(".concept-page").evaluateAll(pages =>
+      pages.filter(sheet => sheet.scrollHeight > sheet.clientHeight + 1).length), 0);
+    await page.goto(baseUrl + "?cluster=contest-place-value&mode=workbook&audience=student&locale=en&paper=A4#unit-concepts-2");
+    const fraction = page.locator("#unit-concepts-2 mfrac").filter({ hasText: "100a+10b+c" });
+    assert.deepEqual(await fraction.locator(":scope > *").allTextContents(), ["100a+10b+c", "999"]);
+  } finally {
+    await page.close();
+  }
+});

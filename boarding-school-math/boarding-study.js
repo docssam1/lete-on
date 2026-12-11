@@ -74,7 +74,8 @@
     ["contest-partial-fractions", "부분분수와 소거되는 합"],
     ["contest-symmetry-strategy", "대칭 전략과 바둑판 색칠"],
     ["contest-reversing-changes", "조건에 맞게 거꾸로 계산하기"],
-    ["contest-rotation-colouring", "회전해서 같은 색칠 세기"]
+    ["contest-rotation-colouring", "회전해서 같은 색칠 세기"],
+    ["contest-nim-games", "님 게임과 이기는 자리"]
   ].forEach(function ([id, title]) {
     register({ id, title, kind: "topic", workbook: true, label: "경시 개념 교재", description: "개념과 단원 연습", href: "./unit-workbook.html?cluster=" + id + "&mode=workbook&audience=student" });
   });

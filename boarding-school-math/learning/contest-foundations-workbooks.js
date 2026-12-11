@@ -10,6 +10,8 @@
   const trackLabel = tr("경시 개념 교재", "Contest concept workbook", "竞赛概念练习册");
   const checkLabel = tr("새 문제로 다시 확인하기", "Recheck with new problems", "用新题巩固");
   const hints = {
+    nimParity: tr("이진수로 쓰고 자리마다 1이 홀수 개 있는지 확인하세요.", "Write the pile sizes in binary and check whether each column has an odd number of ones.", "把各堆大小写成二进制，再看每一位的1是否有奇数个。"),
+    splitRows: tr("돌을 뺀 뒤 왼쪽과 오른쪽에 남는 길이를 적으세요.", "List the lengths left on the two sides of a removal.", "写出拿走棋子后左右两行的长度。"),
     polygonRotations: tr("돌려 겹칠 수 있는지 확인하고 두 꼭짓점 사이의 간격을 세어 보세요.", "Check which turns match and count the separation between marked vertices.", "检查旋转后能否重合，并数出涂色顶点的间隔。"),
     cubeRotations: tr("회전으로 서로 옮겨지는 꼭짓점과 고정되는 꼭짓점을 구분하세요.", "Separate the vertices moved by a rotation from the vertices it fixes.", "区分旋转后换位置的顶点和不动的顶点。"),
     reverseBranches: tr("각 역연산 뒤에 원래 입력 조건도 확인하세요.", "After reversing each rule, check its original input condition.", "逆用每条规则后，检查相应的输入条件。"),
@@ -85,7 +87,7 @@
       contentOrigin: "gfield-original-authored-contest-workbook", studentSolutions: true,
       completionKey: "gfield-unit-workbook:" + clusterId + ":v1", strands: Object.freeze(strands),
       workbookItems: Object.freeze(workbookItems), recheckItems: Object.freeze(recheckItems),
-      printPlan: Object.freeze({ itemsPerPracticePage: 2 }),
+      printPlan: Object.freeze({ itemsPerPracticePage: 2, conceptsPerPage: 2 }),
       ui: Object.freeze({ sectionLabels: Object.freeze({ ...strands, recheck: checkLabel }) })
     });
     function evaluateResponse(item, response) {
@@ -246,7 +248,10 @@
         example: tr("x와 y가 0 이상이고 x + y = 9이면 2x + 5y = 45 − 3x ≤ 45입니다. x = 0, y = 9일 때 45가 되므로 최댓값은 45입니다.", "If x and y are nonnegative and x + y = 9, then 2x + 5y = 45 − 3x ≤ 45. The choice x = 0 and y = 9 attains 45, so 45 is the maximum.", "若x、y均为非负数且x + y = 9，则2x + 5y = 45 − 3x ≤ 45。当x = 0、y = 9时等号成立，所以最大值是45。") },
       { title: tr("완전제곱식으로 조건에 맞는 값 찾기", "Complete the square and check allowed values", "配方后检查允许的取值"),
         body: tr("x + y = s일 때 xy = (s ÷ 2)² − (x − s ÷ 2)²입니다. 빼는 제곱이 가장 작을 때 곱이 가장 커져요. x가 정수이거나 범위에 제한이 있으면, 그 조건을 만족하는 값 중 s ÷ 2에 가장 가까운 값을 고릅니다.", "When x + y = s, the product is (s ÷ 2)² − (x − s ÷ 2)². The product is largest when the subtracted square is smallest. With an integer or interval restriction, choose an allowed value of x closest to s ÷ 2.", "当x + y = s时，乘积为(s ÷ 2)² − (x − s ÷ 2)²。减去的平方最小时，乘积最大。如果x必须是整数或受区间限制，就在允许的取值中找最接近s ÷ 2的值。"),
-        example: tr("두 양의 정수의 합이 13이면 가운데 값은 6.5입니다. 가장 가까운 허용 정수는 6과 7이므로 곱의 최댓값은 6 × 7 = 42입니다. 두 양수 u, v에서는 (√u−√v)²≥0이므로 u+v≥2√(uv)이고 등호는 u=v일 때만 성립합니다. 또 4+u≥4√u에서 등호는 u=4일 때 성립해요. 두 하한을 곱해 (u+v)(4+u)≥8u√v를 얻습니다. 두 식의 등호가 동시에 성립하는 u=v=4에서 곱도 하한에 도달해요.", "For two positive integers with sum 13, the midpoint is 6.5. The closest allowed integers are 6 and 7, giving a maximum product of 6 × 7 = 42. For positive u and v, (√u−√v)²≥0 gives u+v≥2√(uv), with equality exactly when u=v. Also, 4+u≥4√u, with equality exactly when u=4. Multiplying the positive lower bounds gives (u+v)(4+u)≥8u√v. The product reaches that bound when both equalities hold, at u=v=4.", "两个正整数的和为13时，中点是6.5。最接近它的整数是6和7，所以乘积的最大值为6 × 7 = 42。对正数u、v，由(√u−√v)²≥0得u+v≥2√(uv)，仅当u=v时取等号。又有4+u≥4√u，仅当u=4时取等号。将两个正的下界相乘，得(u+v)(4+u)≥8u√v。当u=v=4时两个等号同时成立，乘积达到下界。") }
+        example: tr("두 양의 정수의 합이 13이면 가운데 값은 6.5입니다. 가장 가까운 허용 정수는 6과 7이므로 곱의 최댓값은 6 × 7 = 42입니다. 두 양수 u, v에서는 (√u−√v)²≥0이므로 u+v≥2√(uv)이고 등호는 u=v일 때만 성립합니다. 또 4+u≥4√u에서 등호는 u=4일 때 성립해요. 두 하한을 곱해 (u+v)(4+u)≥8u√v를 얻습니다. 두 식의 등호가 동시에 성립하는 u=v=4에서 곱도 하한에 도달해요.", "For two positive integers with sum 13, the midpoint is 6.5. The closest allowed integers are 6 and 7, giving a maximum product of 6 × 7 = 42. For positive u and v, (√u−√v)²≥0 gives u+v≥2√(uv), with equality exactly when u=v. Also, 4+u≥4√u, with equality exactly when u=4. Multiplying the positive lower bounds gives (u+v)(4+u)≥8u√v. The product reaches that bound when both equalities hold, at u=v=4.", "两个正整数的和为13时，中点是6.5。最接近它的整数是6和7，所以乘积的最大值为6 × 7 = 42。对正数u、v，由(√u−√v)²≥0得u+v≥2√(uv)，仅当u=v时取等号。又有4+u≥4√u，仅当u=4时取等号。将两个正的下界相乘，得(u+v)(4+u)≥8u√v。当u=v=4时两个等号同时成立，乘积达到下界。") },
+      { title: tr("마지막 연결 직전 빠진 쌍 세기", "Count missing pairs before the last connection", "数出最后一次连接前缺少的配对"),
+        body: tr("빨간 점 7개와 파란 점 4개를 서로 다른 색끼리 이어요. 두 점 사이에 연결선을 따라 갈 수 있으면 같은 연결 집단입니다. 마지막 연결 직전 파란 점이 모두 한 집단에 있으면 그 밖의 빨간 점에는 적어도 4개 연결선이 빠져요. 파란 점이 여러 집단에 있으면 각 빨간 점이 다른 집단의 파란 점을 하나 이상 놓치므로 적어도 7개 연결선이 빠집니다.", "Connect seven red points and four blue points, with lines only between different colours. Points joined by a path belong to one component. Before the last connection, if all blue points lie in one component, a red point outside it is missing at least four lines. If the blue points occupy several components, each red point is missing a line to at least one blue point outside its component, so at least seven lines are missing.", "有7个红点和4个蓝点，只连接异色点。能沿连线互相到达的点属于同一个连通分量。最后一次连接之前，如果蓝点都在同一分量，其中以外的红点至少缺少4条连线。如果蓝点分在多个分量，每个红点至少缺少通往其所在分量以外一个蓝点的连线，所以至少缺7条。"),
+        example: tr("가능한 연결선 28개 중 적어도 4개가 빠져 마지막 직전에는 최대 24개입니다. 빨간 점 6개를 파란 점 4개 모두와 잇고 마지막에 남은 빨간 점을 이으면 최대 25번째 연결에서 전체가 연결돼요.", "At least four of the 28 possible lines are missing, so at most 24 can be present just before the final connection. Join six red points to all four blue points, then connect the remaining red point. The network first becomes connected on line 25.", "28条可能连线中至少缺4条，所以在最后一次连接之前至多有24条。把6个红点分别与全部4个蓝点相连，最后连接剩下的红点，就能在第25条连线时首次连通。") }
     ],
     teacherObservation: tr("학생이 한계를 보인 식과 그 한계에 도달하는 예를 따로 설명하게 하세요. 예가 모든 조건을 만족하는지 확인하세요.", "Ask the learner to explain the bound and give an example that attains it. Check the example against every condition.", "让学生说明怎样得到这个界，再举出达到它的例子，并逐一核对例子是否满足所有条件。"),
     reflection: tr("조건을 바꾸면 최댓값은 어떻게 될까요?", "Change a condition and find the new maximum", "改变条件后求新的最大值"),
@@ -475,7 +480,10 @@
         example: tr("두 자리 수에서 일의 자리 숫자가 십의 자리 숫자보다 2 크면, 뒤집은 수와 원래 수의 차는 9(u − t) = 18입니다.", "If the units digit is two more than the tens digit, the reversed number exceeds the original by 9(u − t) = 18.", "如果个位数字比十位数字大2，把两位数字互换后得到的新数比原数大9(u − t) = 18。") },
       { title: tr("진법이 바뀌면 자릿값도 바뀌어요", "Changing the base changes the place values", "改变进制会改变各位的位值"),
         body: tr("b진법에서 오른쪽부터 자릿값은 1, b, b², b³ 순서입니다. 한 자리에 쓸 수 있는 숫자는 0부터 b − 1까지예요. 십진수를 b진수로 바꿀 때 b로 거듭 나누면 나머지가 일의 자리부터 나옵니다.", "In base b, the places from right to left have values 1, b, b², b³ and so on. Each digit runs from 0 to b − 1. To convert from base ten, divide repeatedly by b. The remainders give the digits from right to left.", "在b进制中，从右到左的位值是1、b、b²、b³等。每位数字可取0至b − 1。把十进制数转换为b进制时，反复除以b，所得余数从最低位起依次给出各位数字。"),
-        example: tr("십진수 23을 4로 나누면 몫 5, 나머지 3입니다. 5를 4로 나누면 몫 1, 나머지 1이고, 1을 4로 나누면 몫 0, 나머지 1입니다. 나머지를 역순으로 읽으면 113₄예요.", "Dividing 23 by 4 gives quotient 5 and remainder 3. Dividing 5 by 4 gives quotient 1 and remainder 1. Dividing 1 by 4 gives quotient 0 and remainder 1. Read the remainders backwards to get 113₄.", "23除以4商5余3，5除以4商1余1，1除以4商0余1。把余数倒过来读，得到113₄。") }
+        example: tr("십진수 23을 4로 나누면 몫 5, 나머지 3입니다. 5를 4로 나누면 몫 1, 나머지 1이고, 1을 4로 나누면 몫 0, 나머지 1입니다. 나머지를 역순으로 읽으면 113₄예요.", "Dividing 23 by 4 gives quotient 5 and remainder 3. Dividing 5 by 4 gives quotient 1 and remainder 1. Dividing 1 by 4 gives quotient 0 and remainder 1. Read the remainders backwards to get 113₄.", "23除以4商5余3，5除以4商1余1，1除以4商0余1。把余数倒过来读，得到113₄。") },
+      { title: tr("순환마디를 자릿값으로 나타내기", "Use place value in recurring decimals", "用位值表示循环小数"),
+        body: tr("순환마디가 abc인 순환소수에 1000을 곱한 뒤 처음 소수를 빼면 소수 부분이 없어져요. 따라서 값은 (100a+10b+c)/999입니다. 순환마디가 bca라면 분자는 100b+10c+a입니다.", "For a recurring block abc, multiply the decimal by 1000 and subtract the original. The fractional parts cancel, giving (100a+10b+c)/999 for the decimal. For the block bca the numerator is 100b+10c+a.", "循环节为abc时，把原小数乘以1000再减去原数，小数部分相消，所以原数为(100a+10b+c)/999。循环节为bca时，分子为100b+10c+a。"),
+        example: tr("a, b, c가 1부터 9이고 순환마디 abc와 bca인 순환소수의 차가 1/37이라고 해요. 분자의 차를 구해 9로 나누면 11(a−b)+(b−c)=3입니다. −8≤b−c≤8이므로 a−b는 0 또는 1이에요. a=b이면 c=b−3이라 6가지, a=b+1이면 b=1, c=9 한 가지가 나옵니다.", "Let a, b and c be digits from 1 through 9. Suppose the recurring decimal with block abc exceeds the one with bca by 1/37. Subtract the numerators and divide by 9 to obtain 11(a−b)+(b−c)=3. Since −8≤b−c≤8, a−b can only be 0 or 1. The case a=b gives c=b−3 and six choices. The case a=b+1 gives just b=1, c=9.", "设a、b、c均为1到9的数字，循环节为abc的循环小数比循环节为bca的大1/37。把分子相减，再除以9，得11(a−b)+(b−c)=3。因为−8≤b−c≤8，a−b只能是0或1。a=b时，c=b−3，有6种选法。a=b+1时，只有b=1、c=9这一种。") }
     ],
     teacherObservation: tr("학생에게 각 자리에 어떤 수를 곱했는지 말하게 하세요. 변환한 수를 다시 십진수로 풀어 써 검산하게 하세요.", "Ask the learner to name each place multiplier and check a conversion by expanding the new numeral back into base ten.", "让学生说出各位使用的乘数，再把转换所得的数按位展开成十进制数进行检验。"),
     reflection: tr("같은 숫자, 다른 수", "The same digits in different bases", "相同的数字，不同的进制"),
@@ -1501,6 +1509,58 @@
     rotationItem("r04", "cubeRotations", 2, tr("정육면체의 여섯 면 중 네 면을 칠해요. 회전해서 겹치는 색칠을 같은 경우로 보면 몇 가지인가요?", "Colour four of the six faces of a cube. How many colourings are there up to rotation?", "给正方体的六个面中的四个涂色。旋转后重合的算同一种，共有几种？"), tr("칠하지 않은 두 면은 한 모서리를 공유하거나 마주 봅니다. 회전으로 각 경우 안의 배치는 겹치므로 두 가지입니다.", "The two uncoloured faces are either adjacent or opposite. Rotations can match any two configurations within one case, giving two classes.", "两个未涂色的面要么共用一条棱，要么相对。同一情形下可以靠旋转重合，所以有2种。"), true)
   ], renderRotationPairs);
 
+  const nimItem = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("nim-games-" + number, strand, answer, prompt, solution, recheck);
+
+  function renderNimSplit(item, locale) {
+    if (item.id !== "nim-games-07") return "";
+    const label = tr("일곱 자리에서 가운데 두 자리를 빼면 남은 줄이 두 자리와 세 자리로 갈라집니다.", "Removing the middle pair splits a seven-counter row into runs of two and three.", "从七枚棋子的一行中拿掉中间相邻的两枚，留下长度为二和三的两行。");
+    const squares = Array.from({ length: 7 }, (_, i) => {
+      const removed = i === 2 || i === 3;
+      const x = 5 + i * 31;
+      return `<rect x="${x}" y="8" width="27" height="27" rx="3" fill="${removed ? "#fff" : "#c9dfd5"}" stroke="#4c6357"/>`
+        + (removed ? `<path d="M${x+7} 15l13 13m0-13l-13 13" stroke="#973c32" stroke-width="2"/>` : "");
+    }).join("");
+    return `<svg viewBox="0 0 225 64" role="img" aria-label="${text(label, locale)}" style="width:225px;max-width:100%;height:auto">
+      ${squares}
+      <g fill="#293b32" text-anchor="middle" font-size="14"><text x="33" y="53">2</text><text x="174" y="53">3</text></g>
+    </svg>`;
+  }
+
+  const nimGamesWorkbook = workbook("contest-nim-games", {
+    title: tr("님 게임과 이기는 자리", "Winning positions in Nim and row games", "尼姆游戏与必胜局面"),
+    subtitle: tr("한 번 움직인 뒤에 상대가 이길 수 있는지 살펴봐요.", "Look at the position your move leaves for the other player.", "观察走一步后留给对手的局面。"),
+    scopeNotice: tr("두 사람이 번갈아 움직이고, 자기 차례에 움직일 수 없으면 집니다. 문제마다 한 번에 가져갈 수 있는 돌을 확인하세요.", "The two players alternate. A player with no legal move loses. Check which counters each problem allows on one move.", "两人轮流行动，轮到自己却无法行动就输。每题要先读清一步可以拿走哪些棋子。"),
+    conceptPages: [
+      { title: tr("이진수에서 각 자리에 나타나는 1의 홀짝", "Parity in each binary column", "二进制各位上1的个数的奇偶性"),
+        body: tr("님 게임에서는 한 더미에서 돌을 하나 이상 가져가요. 더미 크기를 이진수로 쓰고, 각 자리에 놓인 1이 홀수 개면 그 자리에 1을, 짝수 개면 0을 써서 배타적 논리합(XOR)을 구합니다. XOR이 0인 자리에서 더미를 바꾸면 적어도 한 자리의 홀짝이 바뀌어요. XOR이 0이 아니라면 1이 있는 가장 높은 자리에서 1을 가진 더미를 고르세요. 그 더미와 전체 XOR의 XOR은 원래 더미보다 작으므로 그 크기로 줄여 전체 XOR을 0으로 만들 수 있어요.", "In Nim, take one or more counters from a single pile. Write the pile sizes in binary. In each column write 1 for an odd count of ones and 0 for an even count. This gives their exclusive OR, or XOR. Any move from zero XOR changes at least one binary column. If the total XOR is nonzero, choose a pile with a 1 in its highest set column. XOR that pile with the total. The result is smaller, so reducing the pile to it leaves total XOR zero.", "尼姆游戏中，每一步从同一堆拿走至少一枚棋子。把各堆大小写成二进制。每一位的1若有奇数个就记1，若有偶数个就记0，这就是按位异或。总异或为0时，改变一堆至少会改变一位的奇偶性。总异或非零时，在总异或最高的非零位上选一堆也为1的棋子。该堆大小与总异或相异或得到较小的数，把这一堆减到该数，总异或就变为0。"),
+        example: tr("돌이 3, 5, 7개인 더미의 XOR은 1입니다. 7과 1의 XOR은 6이므로 7개 더미에서 1개를 빼요. 이제 더미가 3, 5, 6개여서 각 자리의 1이 짝수 개씩이고 XOR은 0입니다.", "Piles of 3, 5 and 7 have XOR 1. Since 7 XOR 1 is 6, take one from the largest pile. The new sizes 3, 5 and 6 have even parity in every column, so their XOR is zero.", "3、5、7三堆的异或为1。7与1异或得到6，所以从最大的堆拿走1枚。剩下3、5、6时，每一位的1都是偶数个，因此总异或是0。") },
+      { title: tr("한 줄이 둘로 갈라질 때의 게임 값", "Game values when a row splits", "分割一行后得到的游戏值"),
+        body: tr("한 줄에서 하나 또는 이웃한 두 돌을 빼면 양쪽은 독립된 두 줄이에요. 빈 줄의 값은 0입니다. 왼쪽과 오른쪽 값의 XOR을 가능한 움직임마다 구해요. 그 결과에 없는 가장 작은 음이 아닌 정수를 원래 줄의 게임 값으로 정합니다. 모든 작은 값에는 한 번에 갈 수 있고 현재 값에는 갈 수 없으므로, 여러 줄에서도 님 게임과 같은 방법으로 전체 XOR을 0으로 만드는 움직임을 찾을 수 있어요.", "Removing one counter or two neighbours leaves independent runs on the left and right. An empty run has value zero. Find the XOR of the two leftover values for every move. The value of the original row is the least nonnegative integer absent from those outcomes. Every smaller value can be reached, and the current one cannot. The same zero-XOR strategy works for several rows.", "拿走一枚或相邻两枚后，左右两行互相独立。空行的值为0。枚举每一步，求剩下两行的游戏值的异或。把未在这些结果中出现的最小非负整数作为原行的游戏值。每个较小的值都能一步达到，而当前值不能，所以多行也能用总异或归零的策略。"),
+        example: tr("길이 0, 1, 2의 값은 0, 1, 2예요. 길이 3에서 하나를 빼면 2 또는 1 XOR 1=0이 남아요. 이웃한 두 개를 빼면 값 1이 남습니다. 0, 1, 2가 모두 나오므로 길이 3의 값은 3입니다.", "Lengths 0, 1 and 2 have values 0, 1 and 2. Taking one from length 3 leaves value 2, or 1 XOR 1=0. Taking two neighbours leaves value 1. The least nonnegative value missing from {0, 1, 2} is 3.", "长度0、1、2的游戏值分别为0、1、2。长度3拿走一枚时，剩余的值是2或1异或1=0。拿走相邻两枚时，剩余值是1。集合{0、1、2}中缺少的最小非负整数是3。") }
+    ],
+    teacherObservation: tr("더미 개수의 합과 XOR을 구분하고, 한 줄을 나눈 결과에서 돌 개수 대신 두 줄의 게임 값을 쓰게 하세요.", "Distinguish the arithmetic sum from the XOR. For split rows use the two game values in the XOR.", "区分算术和与异或。分割后用两行的游戏值进行异或。"),
+    reflection: tr("왜 같은 값을 남길 수 없을까요?", "Why does every move change the value?", "为什么每步都会改变游戏值？"),
+    reflectionPrompt: tr("한 줄의 게임 값이 3이라면 한 번 움직여 0, 1, 2를 각각 만들 수 있는 이유와 3을 만들 수 없는 이유를 말하세요.", "Explain why a row of value 3 can reach each of 0, 1 and 2 in one move, but cannot reach 3.", "说明游戏值为3的一行为何可以一步得到0、1、2各值，却不能一步再得到3。")
+  }, {
+    nimParity: tr("님 게임과 이진수", "Nim and binary parity", "尼姆游戏与二进制奇偶性"),
+    splitRows: tr("줄을 나누는 게임", "Games that split rows", "分割棋子行的游戏")
+  }, [
+    nimItem("01", "nimParity", 0, tr("님 게임에서 세 더미의 돌이 5, 6, 3개예요. 세 크기의 XOR을 구하세요.", "In Nim, the piles have 5, 6 and 3 counters. Find their XOR.", "尼姆游戏的三堆分别有5、6、3枚棋子。求三个数的异或。"), tr("이진수로 101, 110, 011이에요. 각 자리에 1이 두 개씩이므로 XOR은 0입니다.", "The binary forms are 101, 110 and 011. Every column contains two ones, so the XOR is 0.", "二进制分别为101、110、011。每一位都有两个1，所以异或为0。")),
+    nimItem("02", "nimParity", 1, tr("님 게임의 세 더미에 돌이 6, 10, 13개 있습니다. 가장 큰 더미에서 몇 개를 빼면 나머지 크기의 XOR이 0이 되나요?", "In Nim the piles have 6, 10 and 13 counters. How many must be removed from the largest pile to leave XOR zero?", "三堆分别有6、10、13枚棋子。从最大的一堆拿走多少枚后，总异或为0？"), tr("6 XOR 10은 12입니다. 가장 큰 더미를 12개로 줄이면 두 값의 XOR이 0이므로 1개를 뺍니다.", "6 XOR 10 is 12. Reduce the largest pile to 12 to cancel this XOR, removing one counter.", "6与10的异或为12。把最大的堆减到12枚，总异或就是0，所以拿走1枚。")),
+    nimItem("03", "nimParity", 5, tr("님 게임에서 세 더미에 돌이 7, 9, 12개 있습니다. 7개 더미를 몇 개로 줄이면 전체 XOR이 0이 되나요?", "In Nim the piles have 7, 9 and 12 counters. How many counters should remain in the pile of 7 to make the total XOR zero?", "三堆分别有7、9、12枚棋子。把有7枚的这一堆减到多少枚时，总异或为0？"), tr("9 XOR 12는 5입니다. 7개 더미를 5개로 줄이면 전체 XOR은 0입니다.", "9 XOR 12 is 5. Reduce the pile of 7 to 5, so its XOR cancels the others.", "9与12的异或为5。把有7枚的这一堆减到5枚，就可以使总异或为0。")),
+    nimItem("04", "nimParity", 4, tr("님 게임에서 세 더미에 돌이 2, 6, 8개 있습니다. 가장 큰 더미에서 몇 개를 빼면 전체 XOR이 0이 되나요?", "In Nim the piles have 2, 6 and 8 counters. How many counters must be removed from the largest pile to make the total XOR zero?", "三堆分别有2、6、8枚棋子。从最大的一堆拿走多少枚后，总异或为0？"), tr("2 XOR 6은 4입니다. 가장 큰 더미를 4개로 줄이려면 8−4=4개를 빼야 합니다.", "2 XOR 6 is 4. To reduce the largest pile to 4, remove 8−4=4 counters.", "2与6的异或为4。要把最大的一堆减到4枚，需要拿走8−4=4枚。")),
+    nimItem("05", "splitRows", 4, tr("한 줄에서 돌 하나 또는 이웃한 두 돌을 뺍니다. 길이 0부터 4까지의 게임 값이 0, 1, 2, 3, 1일 때 길이 5의 값을 구하세요.", "You may take a single counter or two neighbours from one row. The values of lengths 0 through 4 are 0, 1, 2, 3 and 1. Find the value of length 5.", "一步可从同一行拿走一枚棋子或相邻两枚。长度0至4的游戏值依次为0、1、2、3、1。求长度5的游戏值。"), tr("하나를 빼면 남은 길이 쌍은 (0,4), (1,3), (2,2) 또는 거꾸로인 경우입니다. 결과 값은 1, 2, 0이에요. 두 개를 빼면 (0,3), (1,2)와 그 반대에서 값 3이 나와요. 없는 가장 작은 값은 4입니다.", "A single removal leaves (0,4), (1,3), (2,2) or a reversal, giving values 1, 2 and 0. A pair removal leaves (0,3), (1,2) or a reversal, giving 3. The least missing value is 4.", "拿走一枚后，长度对是(0,4)、(1,3)、(2,2)或左右互换，得到值1、2、0。拿走相邻两枚得到(0,3)、(1,2)或左右互换，值为3。缺少的最小值是4。")),
+    nimItem("06", "splitRows", 2, tr("한 줄에서 돌 하나 또는 이웃한 두 돌을 뺍니다. 길이 0부터 6까지의 값은 0, 1, 2, 3, 1, 4, 3입니다. 길이 7의 값은 얼마인가요?", "Take one counter or two neighbours from one row. Lengths 0 through 6 have values 0, 1, 2, 3, 1, 4 and 3. Find the value of length 7.", "一步从同一行拿走一枚或相邻两枚。长度0至6的游戏值依次为0、1、2、3、1、4、3。求长度7的游戏值。"), tr("하나를 빼면 길이의 합이 6이고 가능한 값은 3, 5, 0입니다. 두 개를 빼면 길이의 합이 5이고 가능한 값은 4, 0, 1입니다. 전체에서 빠진 가장 작은 값은 2입니다.", "Taking one leaves length sum 6 and possible values 3, 5 and 0. Taking two leaves length sum 5 and possible values 4, 0 and 1. The least missing value is 2.", "拿走一枚后，剩下长度的和是6，可能的值是3、5、0。拿走两枚后，长度和是5，可能的值是4、0、1。所以缺少的最小值是2。")),
+    nimItem("07", "splitRows", 4, tr("길이 4와 7인 두 줄에서 한 줄의 돌 하나 또는 이웃한 두 돌을 빼요. 상대에게 XOR이 0인 자리를 넘기는 첫 움직임은 몇 가지인가요? 빼는 위치가 다르면 따로 셉니다.", "Two rows have lengths 4 and 7. A move takes one counter or two neighbours from one row. How many first moves leave XOR zero? Count different removal positions separately.", "两行的长度分别为4和7。一步从同一行拿走一枚或相邻两枚。第一步有多少种取法能使总异或为0？不同位置分开计数。"), tr("길이 4의 양 끝 두 개를 빼면 길이 2의 값이 2로 길이 7의 값과 같아요. 길이 7에서 빼고 길이 2와 3을 남기면 값 2 XOR 3=1이 길이 4의 값과 같아요. 각 경우에 어느 쪽이 짧은지에 따라 두 자리씩 있어 모두 4가지입니다.", "Taking an end pair from length 4 leaves value 2, matching length 7. Taking a pair from length 7 to leave runs of lengths 2 and 3 gives 2 XOR 3=1, matching length 4. Each is possible at two positions. These are the only moves reaching zero, for a total of four.", "从长度4的一行任一端拿走相邻两枚，剩余长度2的值等于长度7的值。从长度7的一行拿走相邻两枚，留下长度2和3时，异或2与3得到1，等于长度4的值。两种情形各有两个位置，没有其他一步异或为0的取法，共4种。")),
+    nimItem("08", "splitRows", 2, tr("길이 4와 5인 줄이 하나씩 있습니다. 길이 5의 줄에서 돌 하나를 빼서 전체 XOR을 0으로 만드는 자리는 몇 곳인가요?", "There are rows of lengths 4 and 5. From how many positions in the row of 5 can one counter be removed to make the total XOR zero?", "两行的长度分别是4和5。只从长度5的一行中拿走一枚棋子，有几个位置可使总异或为0？"), tr("길이 4의 값은 1입니다. 5개 줄의 양 끝 중 하나를 빼면 길이 4가 남아 XOR이 0입니다. 가운데에서는 남은 길이가 1과 3 또는 2와 2로 값이 각각 2와 0입니다. 그래서 양 끝 두 곳만 가능해요.", "The row of 4 has value 1. Taking either end from length 5 leaves another row of 4. The interior splits are 1 and 3 or 2 and 2, with values 2 and 0. So only the two ends work.", "长度4的值为1。从长度5这一行的任一端拿走一枚，剩下长度4。若从中间拿，剩下长度1和3或2和2，对应的值为2或0。所以只有两端可行。"))
+  ], [
+    nimItem("r01", "nimParity", 2, tr("님 게임에서 세 더미에 돌이 4, 9, 11개 있습니다. 4개 더미에서 몇 개를 빼야 전체 XOR이 0이 되나요?", "In Nim the piles have 4, 9 and 11 counters. How many must be removed from the pile of 4 to leave total XOR zero?", "三堆分别有4、9、11枚棋子。从有4枚的一堆拿走多少枚后，总异或为0？"), tr("9 XOR 11은 2여서 4개 더미를 2개로 맞춰야 합니다. 빼는 수는 2입니다.", "9 XOR 11 is 2. Reduce the pile of 4 to 2 by removing two counters.", "9与11的异或为2。把有4枚的一堆减到2枚，需要拿走2枚。"), true),
+    nimItem("r02", "nimParity", 1, tr("님 게임에서 세 더미에 돌이 8, 11, 9개 있습니다. 11개 더미를 몇 개로 줄이면 전체 XOR이 0이 되나요?", "In Nim the piles have 8, 11 and 9 counters. What size should replace 11 to make the total XOR zero?", "三堆分别有8、11、9枚棋子。把有11枚的一堆减到多少枚时，总异或为0？"), tr("8 XOR 9는 1입니다. 가운데 더미를 1개로 줄이면 1 XOR 1=0이 됩니다.", "8 XOR 9 is 1. Reduce the middle pile to one so that 1 XOR 1 cancels to zero.", "8与9的异或为1。把中间的一堆减到1枚，就得到1异或1为0。"), true),
+    nimItem("r03", "splitRows", 1, tr("한 줄에서 돌 하나 또는 이웃한 둘을 뺍니다. 길이 0부터 7까지의 값은 0, 1, 2, 3, 1, 4, 3, 2예요. 길이 8의 값을 구하세요.", "Take one counter or two neighbours from a row. The values of lengths 0 through 7 are 0, 1, 2, 3, 1, 4, 3 and 2. Find the value of length 8.", "一步拿走同一行的一枚或相邻两枚。长度0至7的游戏值是0、1、2、3、1、4、3、2。求长度8的游戏值。"), tr("하나를 빼면 남은 길이 합이 7이고 값은 2, 6입니다. 두 개를 빼면 남은 길이 합이 6이고 값은 3, 5, 0이에요. 빠진 가장 작은 값은 1입니다.", "Taking one leaves total length 7 and values 2 and 6. Taking two leaves total length 6 and values 3, 5 and 0. The least missing value is 1.", "拿走一枚后剩余长度和为7，可能的值为2、6。拿走两枚后剩余长度和为6，可能的值为3、5、0。缺少的最小非负整数是1。"), true),
+    nimItem("r04", "splitRows", 0, tr("길이 4와 8인 줄이 하나씩 있습니다. 돌 하나 또는 같은 줄의 이웃한 두 돌을 빼서 전체 XOR이 0이 되는 첫 움직임은 몇 가지인가요?", "There are rows of lengths 4 and 8. How many first moves taking one counter or two neighbours from one row leave total XOR zero?", "两行的长度分别为4和8。一步可拿走一枚或同一行的相邻两枚。有多少种第一步能使总异或仍为0？"), tr("길이 4와 8의 값이 1로 같아 처음 XOR이 0입니다. 한 줄의 값이 달라지면 전체 XOR이 0일 수 없으므로 그런 움직임은 0가지입니다.", "Both rows have value 1, so the starting XOR is zero. Any legal move changes the value of one row, and none leaves XOR zero.", "两行的游戏值都为1，所以一开始总异或为0。任何一步合法行动都会改变一行的值，因此没有一步能使总异或仍为0。"), true)
+  ], renderNimSplit);
+
   return Object.freeze({
     "contest-remainders": remainders, "contest-counting": arrangements,
     "contest-geometric-probability": geometricProbability, "contest-extrema": extrema,
@@ -1516,6 +1576,7 @@
     "contest-perfect-powers": perfectPowersWorkbook, "contest-reading-graph-ranges": graphRangesWorkbook,
     "contest-partial-fractions": partialFractionsWorkbook, "contest-symmetry-strategy": symmetryStrategyWorkbook,
     "contest-reversing-changes": reversingChangesWorkbook,
-    "contest-rotation-colouring": rotationColouringWorkbook
+    "contest-rotation-colouring": rotationColouringWorkbook,
+    "contest-nim-games": nimGamesWorkbook
   });
 });

@@ -402,11 +402,11 @@ test("a mixed paper review opens each matched workbook in a separate tab with th
     assert.equal(await page.locator('[data-question="11"][data-field="status"]').inputValue(), "wrong");
     assert.equal(await page.locator('[data-question="25"][data-field="status"]').inputValue(), "blank");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-    await page.goto(base + "/competition-paper-review.html?program=amc10&year=2021&form=B&grade=10&locale=ko");
-    await page.locator('[data-question="24"][data-field="status"]').selectOption("wrong");
+    await page.goto(base + "/competition-paper-review.html?program=amc10&year=2018&form=A&grade=10&locale=ko");
+    await page.locator('[data-question="21"][data-field="status"]').selectOption("wrong");
     await page.locator(".review-form-actions button[type=submit]").click();
-    assert.equal(await linked(24).count(), 0);
-    assert.ok(await page.locator('[data-review-question="24"] .report-review-source-link[href*="/problem/"]').isVisible());
+    assert.equal(await linked(21).count(), 0);
+    assert.ok(await page.locator('[data-review-question="21"] .report-review-source-link[href*="/problem/"]').isVisible());
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

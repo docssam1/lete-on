@@ -376,9 +376,9 @@ Object.assign(window.GFIELDContentTranslations, {
     "Write arithmetic and geometric sequences using recursive rules and explicit formulas, and calculate finite sums.",
     "用递归式和通项表示等差数列与等比数列，并计算有限和。"
   ],
-  "등차 수열은 일정한 차 d, 등비 수열은 일정한 비 r을 가져요. 항 번호를 n이라 할 때 일반항은 반복 횟수를 식에 담고, 유한합은 필요한 항의 개수를 정확히 정해 더합니다.": [
-    "An arithmetic sequence has a constant difference d, and a geometric sequence has a constant ratio r. Let n be the term number. The explicit formula expresses the number of repetitions algebraically, and a finite sum adds exactly the required number of terms.",
-    "等差数列有固定的公差 d，等比数列有固定的公比 r。设 n 为项的序号。通项用代数式表示重复的次数；有限和则准确地确定所需项数并求和。"
+  "등차 수열은 일정한 차 d, 등비 수열은 일정한 비 r을 가져요. 항 번호를 n이라 할 때 일반항은 반복 횟수를 식에 담고, 유한합은 필요한 항의 개수를 정확히 정해 더합니다. 식을 보존하는 변환으로 정수해도 차례로 구할 수 있어요. x²−2y²=1에 (x,y)에서 (3x−4y, 3y−2x)로 바꾸어 대입하면 원래 식과 같아요. 양의 정수해는 y≥2이고 4y/3<x≤3y/2, x>y입니다. 따라서 새 x는 양수이고 새 y는 0 이상이며 더 작아요. 이 변환을 계속하면 (1,0)에 이릅니다. 거꾸로 (3x+4y, 2x+3y)를 적용하면 양의 해 (3,2), (17,12)가 이어집니다.": [
+    "An arithmetic sequence has a constant difference d, and a geometric sequence has a constant ratio r. Let n be the term number. The explicit formula expresses the number of repetitions algebraically, and a finite sum adds exactly the required number of terms. A transformation that preserves an equation can generate its integer solutions. Substituting (3x−4y, 3y−2x) in x²−2y² leaves the value unchanged. A positive integer solution of x²−2y²=1 has y≥2, 4y/3<x≤3y/2 and x>y. The new x is positive and the new y is nonnegative and smaller. Repetition reaches (1,0). Reverse the step using (3x+4y, 2x+3y) to obtain successive positive solutions (3,2) and (17,12).",
+    "等差数列有固定的公差 d，等比数列有固定的公比 r。设 n 为项的序号。通项用代数式表示重复的次数；有限和则准确地确定所需项数并求和。 通过保持方程不变的变换，也可以依次得到整数解。把(3x−4y,3y−2x)代入x²−2y²，所得值不变。x²−2y²=1的正整数解满足y≥2、4y/3<x≤3y/2且x>y。因此新的x为正，新的y为非负且更小。反复变换可到达(1,0)，再用逆变换(3x+4y,2x+3y)依次得到正整数解(3,2)和(17,12)。"
   ],
   "첫째 항이 6이고 공비가 2인 수열의 처음 5개 항의 합을 구하세요.": [
     "Find the sum of the first 5 terms of a sequence with first term 6 and common ratio 2.",

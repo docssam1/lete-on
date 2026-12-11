@@ -78,6 +78,7 @@ button, select { font:inherit; }
 .scope-notice { position:absolute; left:14mm; right:14mm; bottom:20mm; padding:4mm 5mm; border-left:3px solid var(--primary); background:var(--primary-soft); font-size:8.4pt; line-height:1.5; }
 .concept-grid { display:grid; grid-template-columns:1fr 1fr; gap:6mm; margin-top:9mm; }
 .concept-card { min-height:104mm; padding:7mm; border:1px solid var(--line); background:#fff; }
+.concept-card:only-child { grid-column:1/-1; }
 .concept-card .concept-number { display:grid; width:11mm; height:11mm; margin-bottom:7mm; place-items:center; color:#fff; background:var(--primary); font:700 14pt Georgia,serif; }
 .concept-card p { margin:5mm 0 0; color:var(--muted); font:10pt/1.65 Georgia,"Noto Serif KR",serif; }
 .concept-example { margin-top:8mm !important; padding:5mm; border-left:3px solid var(--primary); color:var(--ink) !important; background:var(--primary-soft); }

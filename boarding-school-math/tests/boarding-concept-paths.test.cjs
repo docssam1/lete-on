@@ -8,7 +8,7 @@ const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "gra
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 77);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 83);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -311,4 +311,38 @@ test("rotation and linked course lessons match their exact seasons and questions
   };
   for (const [tag, questions] of Object.entries(expected)) assert.deepEqual(forTag(tag), questions, tag);
   assert.equal(graph.forItem({ id: "contest-rotation-colouring" }).id, "counting");
+});
+
+test("all recent competition questions lead to matching public teaching material", () => {
+  const reference = require("../competition/amc-original-item-concept-reference.js");
+  const catalogue = require("../competition/amc-original-paper-library.js");
+  const addedRoutes = {
+    "amc10:2021:B:24": "nim-games",
+    "amc10:2022:A:17": "recurring-block-differences",
+    "amc12:2019:A:25": "orthic-triangle-angles",
+    "amc12:2021:B:22": "nim-games",
+    "amc12:2021:C:16": "missing-network-edges",
+    "amc12:2022:A:16": "integer-descent",
+    "amc12:2024:A:24": "equal-face-tetrahedron"
+  };
+  const teachingTags = new Set(graph.nodes.filter(node => node.href).flatMap(node => node.tags));
+  let questions = 0;
+  let papers = 0;
+  for (const program of Object.keys(catalogue.archives)) {
+    for (const year of catalogue.studyYearsFor(program)) {
+      for (const form of catalogue.formsFor(program, year)) {
+        papers++;
+        const count = program === "aime" ? 15 : 25;
+        for (let number = 1; number <= count; number++) {
+          const name = [program, year, form, number].join(":");
+          const ref = reference.referenceFor(program, year, form, number);
+          const tags = graph.reviewTags(ref);
+          assert.ok(tags.some(tag => teachingTags.has(tag)), name);
+          if (addedRoutes[name]) assert.ok(tags.includes("verified-" + addedRoutes[name]), name);
+          questions++;
+        }
+      }
+    }
+  }
+  assert.deepEqual([papers, questions], [60, 1340]);
 });

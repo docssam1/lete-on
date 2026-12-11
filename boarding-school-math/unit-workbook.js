@@ -122,13 +122,15 @@
     if(state.locale==="zh-Hans") return denominator+"分之"+numerator;
     return numerator+" over "+denominator;
   }
-  function mathFraction(numerator,denominator,factor) {
+  function mathFraction(numerator,denominator,factor,expression = false) {
     const ns="http://www.w3.org/1998/Math/MathML";
-    const math=document.createElementNS(ns,"math"),row=document.createElementNS(ns,"mrow"),negative=/^[-−]/.test(numerator),signLabel=negative?(state.locale==="ko"?"음의 ":state.locale==="zh-Hans"?"负":"negative "):""; math.classList.add("math-inline-fraction"); math.setAttribute("display","inline"); math.setAttribute("aria-label",signLabel+fractionLabel(numerator.replace(/^[-−]/,""),denominator)+(factor?" × "+factor:""));row.classList.add("math-fraction-row");
+    const math=document.createElementNS(ns,"math"),row=document.createElementNS(ns,"mrow"),negative=!expression && /^[-−]/.test(numerator),signLabel=negative?(state.locale==="ko"?"음의 ":state.locale==="zh-Hans"?"负":"negative "):""; math.classList.add("math-inline-fraction"); math.setAttribute("display","inline"); math.setAttribute("aria-label",signLabel+fractionLabel(negative ? numerator.slice(1) : numerator,denominator)+(factor?" × "+factor:""));row.classList.add("math-fraction-row");
     const fraction=document.createElementNS(ns,"mfrac");
     function number(value){const row=document.createElementNS(ns,"mrow"),numberNode=document.createElementNS(ns,"mn");numberNode.textContent=value.replace(/^[-−]/,"");row.append(numberNode);return row;}
     if(negative){const minus=document.createElementNS(ns,"mo"),space=document.createElementNS(ns,"mspace");minus.textContent="−";minus.classList.add("math-fraction-sign");minus.setAttribute("form","prefix");minus.setAttribute("lspace","0em");minus.setAttribute("rspace","0em");space.classList.add("math-fraction-sign-gap");space.setAttribute("width","0.2em");row.append(minus,space);}
-    fraction.append(number(numerator),number(denominator)); row.append(fraction); if(factor){const identifier=document.createElementNS(ns,"mi");identifier.textContent=factor;row.append(identifier);} math.append(row);return math;
+    const top = expression ? document.createElementNS(ns,"mtext") : number(numerator);
+    if (expression) top.textContent = numerator;
+    fraction.append(top,number(denominator)); row.append(fraction); if(factor){const identifier=document.createElementNS(ns,"mi");identifier.textContent=factor;row.append(identifier);} math.append(row);return math;
   }
   function repeatingBlock(value) {
     const digits=String(value).replace(/\u0305/g,""),span=el("span","math-repeating-block",digits);span.dataset.repeatBlock=digits;
@@ -138,8 +140,16 @@
     return String(value).replace(/(^|[\s(=:+×÷,])-(?=\d)/g,"$1−");
   }
   function appendMathText(node,value) {
-    const content=String(value==null?"":value),pattern=/([−-]?\d+)\s*([xX])\s*\/\s*([1-9]\d*)|([−-]?\d+)\s*\/\s*([1-9]\d*)|((?:\d\u0305)+)/g; let cursor=0,match;
-    while((match=pattern.exec(content))){if(match.index>cursor)node.append(document.createTextNode(formalMathText(content.slice(cursor,match.index))));node.append(match[1]?mathFraction(match[1],match[3],match[2]):match[4]?mathFraction(match[4],match[5]):repeatingBlock(match[6]));cursor=pattern.lastIndex;}
+    const content=String(value==null?"":value),pattern=/\(([0-9A-Za-zπθ +−-]+)\)\s*\/\s*([1-9]\d*)|([−-]?\d+)\s*([xX])\s*\/\s*([1-9]\d*)|([−-]?\d+)\s*\/\s*([1-9]\d*)|((?:\d\u0305)+)/g; let cursor=0,match;
+    while ((match = pattern.exec(content))) {
+      if (match.index > cursor) node.append(document.createTextNode(formalMathText(content.slice(cursor, match.index))));
+      const [, expression, expressionDenominator, scaled, factor, scaledDenominator, numerator, denominator, repeating] = match;
+      if (expression) node.append(mathFraction(formalMathText(expression), expressionDenominator, "", true));
+      else if (scaled) node.append(mathFraction(scaled, scaledDenominator, factor));
+      else if (numerator) node.append(mathFraction(numerator, denominator));
+      else node.append(repeatingBlock(repeating));
+      cursor = pattern.lastIndex;
+    }
     if(cursor<content.length)node.append(document.createTextNode(formalMathText(content.slice(cursor)))); return node;
   }
   function mathEl(tag,className,value){return appendMathText(el(tag,className),value);}
@@ -207,15 +217,28 @@
     node.append(grid);
     const notice=mathEl("p","scope-notice",text(source.pack.scopeNotice)); node.append(notice); return node;
   }
-  function renderConcepts(pageNumber) {
-    const node=page(pageNumber,"concept-page");
-    node.id="unit-concepts";
-    node.append(el("p","page-kicker",c().concept+" · "+scopeLabel()),mathEl("h2","",text(source.pack.subtitle)));
-    const grid=el("div","concept-grid");
-    source.pack.conceptPages.forEach(function(concept,index){ const card=el("article","concept-card"); card.append(el("span","concept-number",String(index+1)),mathEl("h3","",text(concept.title)),mathEl("p","",text(concept.body)),mathEl("p","concept-example",text(concept.example))); grid.append(card); });
-    node.append(grid);
-    if(state.audience==="teacher") node.append(mathEl("div","teacher-observation",text(source.pack.teacherObservation)));
-    return node;
+  function renderConceptPages(startPage) {
+    const concepts = source.pack.conceptPages;
+    const perPage = source.pack.printPlan?.conceptsPerPage || Math.max(1, concepts.length);
+    const pages = [];
+    for (let offset = 0; offset < Math.max(1, concepts.length); offset += perPage) {
+      const node = page(startPage + pages.length, "concept-page");
+      node.id = offset === 0 ? "unit-concepts" : "unit-concepts-" + (pages.length + 1);
+      node.append(el("p", "page-kicker", c().concept + " · " + scopeLabel()), mathEl("h2", "", text(source.pack.subtitle)));
+      const grid = el("div", "concept-grid");
+      concepts.slice(offset, offset + perPage).forEach(function (concept, index) {
+        const card = el("article", "concept-card");
+        card.append(el("span", "concept-number", String(offset + index + 1)), mathEl("h3", "", text(concept.title)),
+          mathEl("p", "", text(concept.body)), mathEl("p", "concept-example", text(concept.example)));
+        grid.append(card);
+      });
+      node.append(grid);
+      if (state.audience === "teacher" && offset + perPage >= concepts.length) {
+        node.append(mathEl("div", "teacher-observation", text(source.pack.teacherObservation)));
+      }
+      pages.push(node);
+    }
+    return pages;
   }
   function renderProblem(problem,index) {
     const card=el("article","book-problem"); card.dataset.itemId=problem.id;
@@ -309,7 +332,11 @@
     if (mockExtra && state.mode === "workbook" && matchesStandard(mockExtra, state.standard)) host.append(renderProblem(mockExtra, 0));
     if(!items.length){if(mockAttempt)host.append(mockReturnLink());printButton.dataset.empty="true";const empty=el("p","standard-empty",c().recheckEmpty);empty.id="recheck-empty-message";if(emptyStatus.textContent!==c().recheckEmpty)emptyStatus.textContent=c().recheckEmpty;printButton.setAttribute("aria-describedby",empty.id);host.append(empty);return;}
     let number=1; host.append(renderCover(number++));
-    if(state.mode==="workbook") host.append(renderConcepts(number++));
+    if (state.mode === "workbook") {
+      const conceptPages = renderConceptPages(number);
+      host.append(...conceptPages);
+      number += conceptPages.length;
+    }
     const practice=renderPracticePages(number,items); practice.forEach(function(node){host.append(node);}); number+=practice.length;
     if(state.mode==="workbook"&&state.audience==="student") host.append(renderRecord(number++,items));
     if(state.standard)host.querySelectorAll(".book-page:not(.book-cover)").forEach(function(pageNode){const scope=pageNode.classList.contains("concept-page")?c().filteredConceptNote+" · "+state.standard:filteredScopeText();pageNode.prepend(el("p","standard-page-label",scope));});
