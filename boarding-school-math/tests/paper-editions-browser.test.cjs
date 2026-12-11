@@ -5,6 +5,83 @@ async function open(extra='',count=25,programme='amc8',published=false,year=2025
 async function fold(modal,name){const d=modal.locator('details[data-fold="'+name+'"]');await d.waitFor({state:'visible'});if(!await d.evaluate(n=>n.open))await d.locator('summary').first().click();assert.equal(await d.evaluate(n=>n.open),true);return d;}
 async function ready(page,count){await page.waitForFunction(n=>document.querySelectorAll('.edited-sheet').length===n&&document.querySelector('#edited-print').disabled===false,count);}
 function manuscript(){return {schemaVersion:'gfield-paper-edition-v1',paper:{program:'amc8',year:2025,form:''},items:Array.from({length:25},(_,i)=>({number:i+1,answer:keys.answerFor('amc8',2025,'',i+1).correctAnswer,versions:{en:{stem:'Synthetic QA content: evaluate 1/2 + 1/2.',choices:['1','2','3','4','5'],steps:['Add the fractions with equal denominators.','The numerator sum equals the denominator.']},ko:{stem:'검수용 자체 문항: 1/2 + 1/2의 값을 구하시오.',choices:['1','2','3','4','5'],steps:['분모가 같은 분수의 분자를 더한다.','분자와 분모가 같으므로 1이다.']},'zh-Hans':{stem:'独立编写的测试题：求1/2 + 1/2的值。',choices:['1','2','3','4','5'],steps:['同分母分数相加，分子相加。','分子与分母相等，所以结果为1。']}}}))};}
+async function openCatalogue(page, {publicationRights, data, query=''}) {
+ const catalogue=fs.readFileSync(path.join(__dirname,'../competition/paper-edition-catalog.js'),'utf8');
+ const url='./competition/paper-editions/amc8-2025.json';
+ const review={sourceConditions:true,numbersAndChoices:true,diagrams:true,answerParity:true,curriculumTerminology:true,publicationRights};
+ const entries=[{program:'amc8',year:2025,form:'',url,status:'approved',review}];
+ let requests=0;
+ await page.route('**/competition/paper-edition-catalog.js*',r=>r.fulfill({
+  contentType:'text/javascript',
+  body:catalogue.replace('const entries=Object.freeze([]);','const entries=Object.freeze('+JSON.stringify(entries)+');')
+ }));
+ await page.route('**/competition/paper-editions/amc8-2025.json',r=>{
+  requests++;
+  return r.fulfill({json:data});
+ });
+ await page.route('**/images/past-contests/pdf/**',r=>r.abort());
+ await page.goto(base+'/competition-paper-review.html?program=amc8&grade=7&year=2025'+query,{waitUntil:'networkidle'});
+ return requests;
+}
+test('the approved worksheet can be read, printed and resumed with all languages when the source PDF fails',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ try{
+  const requests=await openCatalogue(page,{publicationRights:true,data:manuscript(),query:'&locale=ko'});
+  assert.equal(requests,1);
+  assert.equal(await page.evaluate(()=>GFIELDPaperEditions.mode()),'original');
+  await page.locator('#book-open').click();
+  await page.waitForFunction(()=>document.querySelector('#paper-book').dataset.renderState==='error');
+  await page.locator('#edition-edited').click();
+  await ready(page,13);
+  assert.equal(await page.locator('.edited-sheet').first().getAttribute('lang'),'ko');
+  assert.doesNotMatch(await page.locator('#edited-paper-status').textContent(),/불러온 원고/);
+  assert.equal(await page.locator('#book-retry').isVisible(),false);
+  for(const lang of ['ko','en','zh-Hans']){
+   await page.locator('[data-paper-language="'+lang+'"]').click();
+   await ready(page,13);
+   assert.equal(await page.locator('.edited-sheet').first().getAttribute('lang'),lang);
+   assert.equal(await page.locator('.edited-question').count(),25);
+   assert.equal(await page.locator('.edited-workspace').count(),25);
+   assert.equal(await page.locator('.edited-solution-answer').count(),0);
+   await page.locator('#edited-print').click();
+   const frame=page.locator('.edited-paper-print-frame[data-pages="13"]');
+   await frame.waitFor({state:'attached'});
+   assert.equal(await frame.evaluate(node=>node.contentDocument.documentElement.lang),lang);
+  }
+  await page.locator('#original-exam-start').click();
+  await page.locator('#book-tab-answers').click();
+  await page.locator('.paper-mark-row:has([data-question="1"]) [data-omr-choice="A"]').click();
+  const deadline=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('gfield-original-exam-clock-v1:amc8:2025:')).deadline);
+  await page.reload();
+  await ready(page,13);
+  assert.equal(await page.locator('.edited-sheet').first().getAttribute('lang'),'zh-Hans');
+  assert.equal(await page.evaluate(()=>GFIELDOriginalPaperExam.isRunning()),true);
+  assert.equal(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('gfield-original-exam-clock-v1:amc8:2025:')).deadline),deadline);
+  assert.equal(await page.locator('[data-question="1"][data-field="answer"]').inputValue(),'A');
+  assert.equal(await page.locator('[data-paper-language="en"]').isDisabled(),true);
+  const answersTab=page.locator('#book-tab-answers');
+  if(await answersTab.isVisible())await answersTab.click();
+  await page.locator('.review-form-actions button[type=submit]').click();
+  if(await page.locator('#book-tab-paper').isVisible())await page.locator('#book-tab-paper').click();
+  await page.locator('#edition-original').click();
+  assert.equal(await page.evaluate(()=>GFIELDPaperEditions.currentLanguage()),'en');
+  assert.equal(await page.locator('#original-exam-start').isDisabled(),true);
+ }finally{await page.close();}
+});
+test('the public catalogue requires rights and the exact reviewed paper before enabling translation',async()=>{
+ const cases=[{publicationRights:false,year:2025,requests:0},{publicationRights:true,year:2024,requests:1}];
+ for(const row of cases){
+  const page=await browser.newPage();
+  try{
+   const data=manuscript();data.paper.year=row.year;
+   const requests=await openCatalogue(page,{publicationRights:row.publicationRights,data,query:'&paperLanguage=zh-Hans'});
+   assert.equal(requests,row.requests);
+   assert.equal(await page.locator('[data-paper-language="ko"]').isDisabled(),true);
+   assert.equal(await page.locator('[data-paper-language="zh-Hans"]').isDisabled(),true);
+   assert.equal(await page.evaluate(()=>GFIELDPaperEditions.mode()),'original');
+  }finally{await page.close();}
+ }
+});
 test('an illustrated multiple-choice item preserves A–E in the paper and print frame',async()=>{
  const page=await open('&authoring=1');
  try{
