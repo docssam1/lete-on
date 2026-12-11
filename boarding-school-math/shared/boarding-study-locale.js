@@ -79,6 +79,8 @@
     "곱의 법칙과 순열·조합": ["The product rule, permutations and combinations", "乘法原理、排列与组合"],
     "넓이로 구하는 확률": ["Finding probability with area", "用面积求概率"],
     "상한·하한과 최댓값·최솟값": ["Bounds, maximum and minimum values", "上界、下界、最大值与最小值"],
+    "바닥 함수와 천장 함수": ["Floor and ceiling functions", "向下取整与向上取整函数"],
+    "반복 시행과 확률의 점화식": ["Repeated trials and probability recurrences", "重复试验与概率递推"],
     "경시 개념 교재": ["Contest concept workbook", "竞赛概念练习册"],
     "식과 대수": ["Expressions and algebra", "代数式与代数"],
     "수와 정수론": ["Numbers and number theory", "数与数论"],

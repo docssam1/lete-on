@@ -129,7 +129,9 @@ test("new contest concepts open the matching workbook lesson with its source que
     ["amc8&year=2018&grade=7", [15], "15", "circle-and-sector-area", "geometry", "circles", 3, "zh-Hans", /扇形/],
     ["amc8&year=2019&grade=7", [9], "9", "prisms-and-cylinders", "geometry", "measurement-modeling", 2, "ko", /원기둥/],
     ["amc10&year=2024&form=B&grade=9", [14], "14", "geometric-probability", "unit", "contest-geometric-probability", 0, "zh-Hans", /卡片/],
-    ["amc10&year=2024&form=A&grade=9", [4], "4", "extrema", "unit", "contest-extrema", 0, "en", /Find the maximum/]
+    ["amc10&year=2024&form=A&grade=9", [4], "4", "extrema", "unit", "contest-extrema", 0, "en", /Find the maximum/],
+    ["amc10&year=2025&form=B&grade=9", [1], "1", "floor-ceiling", "unit", "contest-floor-ceiling", 0, "zh-Hans", /求⌊/],
+    ["amc8&year=2022&grade=7", [25], "25", "recursive-probability", "unit", "contest-recursive-probability", 0, "ko", /공정한 동전/]
   ];
   try {
     for (const [paper, marks, matching, node, course, unit, lesson, locale, title] of cases) {
@@ -167,6 +169,23 @@ test("new contest concepts open the matching workbook lesson with its source que
         assert.equal(addressed.searchParams.get("cluster"), unit);
         assert.equal(addressed.searchParams.get("audience"), "student");
         await page.locator(".book-problem").filter({ hasText: title }).first().waitFor();
+        if (node === "floor-ceiling") {
+          const item = page.locator('[data-item-id="integer-part-01"]');
+          const axis = item.locator(".contest-axis-ticks");
+          assert.equal(await axis.locator("span b").count(), 5);
+          assert.ok(await axis.evaluate(line => {
+            const { left, width } = line.getBoundingClientRect();
+            return [...line.querySelectorAll("span b")].every((label, index) => {
+              const labelBounds = label.getBoundingClientRect();
+              return Math.abs(labelBounds.left + labelBounds.width / 2 - (left + index * width / 4)) < 1;
+            });
+          }));
+          const input = item.locator("input");
+          assert.equal(await input.getAttribute("inputmode"), "text");
+          await input.fill("−４");
+          await input.press("Enter");
+          await item.locator(".choice-feedback.correct").waitFor();
+        }
       }
       await page.locator("#study-return-link").click();
       await page.locator(`[data-concept-node="${node}"][aria-pressed="true"]`).waitFor();

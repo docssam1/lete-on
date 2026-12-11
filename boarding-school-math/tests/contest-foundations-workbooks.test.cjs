@@ -89,3 +89,52 @@ test("extrema practice and recheck agree with endpoints, feasible cases and near
     Math.max(...integers(1, 11).map(x => x * (30 - x)))
   ]);
 });
+
+test("floor and ceiling exercises match the endpoints and accept negative integer answers", () => {
+  const inputs = Array.from({ length: 100 }, (_, index) => index + 1);
+  const sum = (limit, divisor) => inputs.slice(0, limit).reduce((total, n) => total + Math.floor(n / divisor), 0);
+  checkAnswers("contest-floor-ceiling", [
+    Math.floor(-3.2), Math.ceil(-7 / 3), inputs.filter(n => Math.floor(n / 3) === 4).length,
+    Math.max(...inputs.filter(n => Math.ceil(n / 4) === 3)), sum(11, 3),
+    inputs.slice(0, 30).filter(n => Math.ceil(n / 5) % 2 === 1).length,
+    inputs.filter(n => Math.floor(n / 4) + Math.floor(n / 6) === 5).length,
+    inputs.slice(0, 20).filter(n => n % 3 !== 0).length,
+    Math.floor(-1 / 4) + Math.ceil(-5 / 4), inputs.find(n => Math.ceil(n / 7) === 4), sum(25, 5),
+    Math.max(...inputs.filter(n => Math.floor(n / 5) - Math.floor(n / 10) === 2))
+  ]);
+  const source = workbooks["contest-floor-ceiling"];
+  const first = source.pack.workbookItems[0];
+  assert.equal(source.evaluateResponse(first, "−４"), true);
+  assert.equal(source.evaluateResponse(first, "-4.0"), false);
+  assert.match(source.renderVisual(first, "en"), /−3\.2 lies between −4 and −3/);
+});
+
+test("repeated-trial probabilities agree with enumerated paths and geometric series", () => {
+  const source = workbooks["contest-recursive-probability"];
+  assert.equal(source.validatePack(), true);
+  const items = [...source.pack.workbookItems, ...source.pack.recheckItems];
+  const sequences = (choices, length) => Array.from({ length }).reduce(prefixes =>
+    prefixes.flatMap(prefix => choices.map(value => [...prefix, value])), [[]]);
+  const noAdjacent = values => !values.some((value, index) => value === 1 && values[index - 1] === 1);
+  const roomIsB = choices => choices.reduce((isB, choice) => isB ? choice < 3 : choice < 2, false);
+  const hitsFour = moves => {
+    let position = 0;
+    return moves.some(move => (position += move) === 4);
+  };
+  const probabilities = [
+    [1, 2 ** 3], [3 ** 3 - 2 ** 3, 3 ** 3], [3, 3 ** 2 - 2 ** 2], [2, 2 ** 2 - 1],
+    [sequences([0, 1, 2], 3).filter(noAdjacent).length, 3 ** 3], [1 + 2 * 2 * 3, 3 ** 3],
+    [sequences([0, 1, 2, 3], 3).filter(roomIsB).length, 4 ** 3], [1, 6 - 2],
+    [2 ** 3, 3 ** 4], [3, 6 - 2], [sequences([1, 2], 4).filter(hitsFour).length, 2 ** 4],
+    [sequences([0, 1], 6).filter(noAdjacent).length, 2 ** 6]
+  ];
+  assert.equal(items.length, probabilities.length);
+  items.forEach((item, index) => {
+    const [favourable, total] = probabilities[index];
+    assert.equal(item.responseFormat, "decimal-or-fraction");
+    assert.equal(source.evaluateResponse(item, favourable + "/" + total), true);
+    assert.equal(source.evaluateResponse(item, (favourable + 1) + "/" + total), false);
+  });
+  assert.equal(source.evaluateResponse(items[6], "0.65625"), true);
+  assert.match(source.renderVisual(items[6], "zh-Hans"), /<th scope="row">B<\/th><td>25%<\/td><td>75%/);
+});

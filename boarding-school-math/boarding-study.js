@@ -55,7 +55,8 @@
   });
   [
     ["contest-remainders", "나머지와 합동식"], ["contest-counting", "곱의 법칙과 순열·조합"],
-    ["contest-geometric-probability", "넓이로 구하는 확률"], ["contest-extrema", "상한·하한과 최댓값·최솟값"]
+    ["contest-geometric-probability", "넓이로 구하는 확률"], ["contest-extrema", "상한·하한과 최댓값·최솟값"],
+    ["contest-floor-ceiling", "바닥 함수와 천장 함수"], ["contest-recursive-probability", "반복 시행과 확률의 점화식"]
   ].forEach(function ([id, title]) {
     register({ id, title, kind: "topic", workbook: true, label: "경시 개념 교재", description: "개념과 단원 연습", href: "./unit-workbook.html?cluster=" + id + "&mode=workbook&audience=student" });
   });

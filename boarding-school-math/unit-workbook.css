@@ -116,6 +116,19 @@ button, select { font:inherit; }
 .contest-region.disk, .contest-region.disk span { border-radius:50%; }
 .contest-region.disk span { inset:25%; border:1px solid #1e4631; }
 .contest-region.triangle span { inset:auto auto 0 0; width:66.6667%; height:66.6667%; clip-path:polygon(0 0, 100% 100%, 0 100%); }
+.problem-visual:has(.contest-axis-diagram, .contest-probability-table) { background:#fdfbf5; border-color:#e2d9c6; padding:2mm; min-height:26mm; }
+.contest-axis-diagram { margin:0; padding-inline:1em; text-align:center; width:min(100%, 84mm); }
+.contest-axis-diagram figcaption, .contest-probability-table caption { font-size:.8em; }
+.contest-integer-axis { position:relative; padding:1.7em 0 .6em; }
+.contest-axis-ticks { display:flex; justify-content:space-between; height:1.4em; border-top:1px solid #1e4631; }
+.contest-axis-ticks span { position:relative; width:0; font-size:.8em; }
+.contest-axis-ticks span::before { content:""; position:absolute; top:0; left:0; height:.4em; border-left:1px solid #1e4631; }
+.contest-axis-ticks span b { position:absolute; top:.4em; left:0; transform:translateX(-50%); font-weight:400; white-space:nowrap; }
+.contest-axis-point { position:absolute; top:0; left:45%; transform:translateX(-50%); color:#1e4631; height:1.7em; }
+.contest-axis-point::after { content:""; position:absolute; bottom:-.25em; left:50%; width:.5em; height:.5em; transform:translateX(-50%); border-radius:50%; background:#2f6b4a; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+.contest-probability-table { border-collapse:collapse; width:min(100%, 84mm); font-size:.84em; }
+.contest-probability-table th, .contest-probability-table td { padding:.22em .35em; border:1px solid #c9bda2; text-align:center; }
+.contest-probability-table caption { padding-bottom:.25em; text-align:left; }
 .student-worked-solution { margin-top:2mm; border-top:1px solid var(--line); color:var(--ink); }
 .student-worked-solution summary { min-height:44px; padding:11px 0; cursor:pointer; font-weight:700; }
 .student-worked-solution p { margin:0 0 2mm; line-height:1.55; }

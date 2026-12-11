@@ -17,10 +17,13 @@
     region: tr("가능한 전체 영역과 조건을 만족하는 영역의 넓이를 각각 구하세요.", "Find the area of the full region and the area that meets the condition.", "分别求出整个区域与符合条件的区域的面积。"),
     coordinates: tr("두 값을 좌표로 놓고 조건의 경계선을 그으세요. 반대쪽 영역이 더 간단하면 1에서 그 확률을 빼세요.", "Use the two values as coordinates and draw the boundary. If the complement is easier to measure, subtract its probability from 1.", "把两个数作为坐标，画出条件的边界。若对立事件的区域更容易计算，就用1减去它的概率。"),
     bound: tr("모든 후보에 적용되는 한계를 먼저 구한 뒤, 그 값이 실제로 가능한 예를 찾으세요.", "Find a bound that holds for every candidate, then give a feasible example that attains it.", "先找出对所有候选都成立的界，再找一个满足条件且达到这个界的例子。"),
-    balance: tr("합이 고정되어 있으면 가운데 값에서 얼마나 떨어져 있는지 보세요. 정수 조건과 허용 범위를 함께 확인하세요.", "When the sum is fixed, compare distances from the midpoint. Check any integer and domain restrictions.", "和固定时，比较取值到中点的距离，并检查整数条件和允许的范围。")
+    balance: tr("합이 고정되어 있으면 가운데 값에서 얼마나 떨어져 있는지 보세요. 정수 조건과 허용 범위를 함께 확인하세요.", "When the sum is fixed, compare distances from the midpoint. Check any integer and domain restrictions.", "和固定时，比较取值到中点的距离，并检查整数条件和允许的范围。"),
+    floorBounds: tr("수직선에서 주어진 수의 양옆에 있는 정수를 찾고 어느 끝을 포함하는지 보세요.", "Locate the neighbouring integers on a number line and check which endpoint is included.", "在数轴上找出相邻整数，并检查哪一边的端点包含在内。"),
+    integerGroups: tr("함숫값이 같은 정수들을 구간별로 묶은 뒤, 각 구간에 몇 개가 있는지 확인하세요.", "Group inputs that give the same value, then count the integers in each group.", "把函数值相同的整数按区间分组，再数出各组有多少个整数。"),
+    repeatedTrials: tr("첫 시행으로 끝나는 경우와 계속하는 경우를 나누세요. 같은 조건에서 다시 시작하면 같은 확률을 쓸 수 있어요.", "Separate the outcomes that end the process from those that continue it. If the same situation returns, reuse its probability.", "把立即结束与继续的情况分开。如果回到相同情形，就可以沿用相同的概率。"),
+    probabilityStates: tr("직전 결과나 현재 위치를 표시하세요. 다음 상태로 가는 확률을 곱하고, 같은 곳에 이르는 경로를 더하세요.", "Label the previous outcome or current position. Multiply along transitions and add the separate ways to reach the same state.", "标出上一次结果或当前位置。沿转移路径乘概率，再把到达同一状态的不同路径的概率相加。")
   };
-  function exercise(id, strand, answer, prompt, solution, recheck = false) {
-    const responseFormat = typeof answer === "number" ? "integer" : "decimal-or-fraction";
+  function exercise(id, strand, answer, prompt, solution, recheck = false, responseFormat = typeof answer === "number" ? "integer" : "decimal-or-fraction") {
     return Object.freeze({ id, section: recheck ? "recheck" : strand, strand, responseFormat, answer, prompt, solution });
   }
   function fractionParts(value) {
@@ -42,7 +45,10 @@
     });
     function evaluateResponse(item, response) {
       const value = String(response).normalize("NFKC").trim();
-      if (typeof item.answer === "number") return /^\+?\d{1,10}$/.test(value) && Number(value) === item.answer;
+      if (typeof item.answer === "number") {
+        const integer = value.replace(/^−/, "-");
+        return /^[+-]?\d{1,10}$/.test(integer) && Number(integer) === item.answer;
+      }
       const entered = fractionParts(value);
       if (!entered) return false;
       const [numerator, denominator] = fractionParts(item.answer);
@@ -51,7 +57,7 @@
     function validatePack() {
       const items = [...pack.workbookItems, ...pack.recheckItems];
       if (new Set(items.map(item => item.id)).size !== items.length || items.some(item =>
-        (typeof item.answer === "number" ? !Number.isSafeInteger(item.answer) || item.answer < 0 : !/^\d{1,8}\/[1-9]\d{0,7}$/.test(item.answer)) || !strands[item.strand] ||
+        (typeof item.answer === "number" ? !Number.isSafeInteger(item.answer) : !/^\d{1,8}\/[1-9]\d{0,7}$/.test(item.answer)) || !strands[item.strand] ||
         !["ko", "en", "zh-Hans"].every(locale => item.prompt[locale] && item.solution[locale]))) {
         throw new Error("CONTEST_FOUNDATIONS_INVALID_ITEM");
       }
@@ -222,8 +228,102 @@
     bound("r04", "balance", 209, tr("x와 y는 양의 정수이고 x + y = 30, x ≤ 11입니다. xy의 최댓값을 구하세요.", "Let x and y be positive integers with x + y = 30 and x ≤ 11. Find the maximum of xy.", "已知x、y为正整数且x + y = 30、x ≤ 11。求xy的最大值。"), tr("xy = 225 − (x − 15)²입니다. 15에 가장 가까운 허용 정수는 11이므로 y = 19, xy = 209입니다.", "The product is 225 − (x − 15)². The allowed integer closest to 15 is 11, so y = 19 and the maximum product is 209.", "xy = 225 − (x − 15)²。允许的整数中11最接近15，此时y = 19，乘积的最大值为209。"), true)
   ]);
 
+  const integerPart = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("integer-part-" + number, strand, answer, prompt, solution, recheck, "signed-integer");
+
+  function renderFloorVisual(item, locale) {
+    if (item.id !== "integer-part-01") return "";
+    const caption = tr("수직선에서 −3.2는 −4와 −3 사이에 있어요.", "On the number line, −3.2 lies between −4 and −3.", "在数轴上，−3.2位于−4与−3之间。");
+    return '<figure class="contest-axis-diagram"><div class="contest-integer-axis" aria-hidden="true">' +
+      '<div class="contest-axis-ticks">' + ["−5", "−4", "−3", "−2", "−1"].map(label => '<span><b>' + label + '</b></span>').join("") + '</div>' +
+      '<b class="contest-axis-point">−3.2</b></div><figcaption>' + text(caption, locale) + '</figcaption></figure>';
+  }
+
+  const integerParts = workbook("contest-floor-ceiling", {
+    title: tr("바닥 함수와 천장 함수", "Floor and ceiling functions", "向下取整与向上取整函数"),
+    subtitle: tr("수직선으로 내림과 올림을 설명하고, 함숫값이 같은 구간을 찾아요.", "Use a number line to round down or up, then find intervals with the same output.", "用数轴解释向下和向上取整，再找出函数值相同的区间。"),
+    scopeNotice: tr("정수, 음수, 구간의 양 끝을 확인하세요. 답은 정수로 쓰세요.", "Check integers, negative values and interval endpoints. Give each answer as an integer.", "注意整数、负数和区间的端点。用整数作答。"),
+    conceptPages: [
+      { title: tr("수직선에서 내림과 올림", "Round down and up on a number line", "在数轴上向下与向上取整"),
+        body: tr("바닥 함수 ⌊x⌋는 x 이하인 가장 큰 정수, 천장 함수 ⌈x⌉는 x 이상인 가장 작은 정수예요. 수직선에서 내림은 왼쪽, 올림은 오른쪽의 정수를 찾습니다. x가 정수이면 둘 다 x예요.", "The floor ⌊x⌋ is the greatest integer at or below x. The ceiling ⌈x⌉ is the least integer at or above x. Look left for the floor and right for the ceiling on the number line. If x is an integer, both equal x.", "下取整⌊x⌋是不大于x的最大整数，上取整⌈x⌉是不小于x的最小整数。在数轴上，向左找下取整，向右找上取整。若x是整数，两者都等于x。"),
+        example: tr("−2.6은 −3과 −2 사이에 있어요. ⌊−2.6⌋ = −3이고 ⌈−2.6⌉ = −2입니다.", "Since −2.6 lies between −3 and −2, its floor is −3 and its ceiling is −2.", "−2.6在−3与−2之间，所以下取整为−3，上取整为−2。") },
+      { title: tr("함숫값이 같은 범위 찾기", "Find the interval for a given value", "求给定函数值对应的区间"),
+        body: tr("⌊x⌋ = k이면 k ≤ x < k + 1입니다. ⌈x⌉ = k이면 k − 1 < x ≤ k예요. 같은 함숫값이 나오는 정수들을 묶으면 큰 범위의 합도 짧게 계산할 수 있습니다.", "For ⌊x⌋ = k, the interval is k ≤ x < k + 1. For ⌈x⌉ = k, it is k − 1 < x ≤ k. Group integers with the same output to evaluate a longer sum.", "若⌊x⌋ = k，则k ≤ x < k + 1。若⌈x⌉ = k，则k − 1 < x ≤ k。把函数值相同的整数分组，可以简化较长的求和。"),
+        example: tr("⌈n ÷ 3⌉ = 2이면 1 < n ÷ 3 ≤ 2입니다. 따라서 3 < n ≤ 6이고, 가능한 정수는 4, 5, 6입니다.", "If ⌈n ÷ 3⌉ = 2, then 1 < n ÷ 3 ≤ 2. Hence 3 < n ≤ 6 and the possible integers are 4, 5 and 6.", "若⌈n ÷ 3⌉ = 2，则1 < n ÷ 3 ≤ 2，所以3 < n ≤ 6。满足条件的整数是4、5和6。") }
+    ],
+    teacherObservation: tr("음수에서 내림과 올림을 수직선으로 설명하고, 부등식의 끝값을 하나씩 확인하게 하세요.", "Ask the learner to explain negative floors and ceilings on a number line, then check each endpoint of the inequality.", "让学生用数轴解释对负数的向下和向上取整，再逐一核对不等式的端点。"),
+    reflection: tr("한쪽 끝을 포함하는 이유", "Explain why one endpoint is included", "解释为什么只包含一边的端点"),
+    reflectionPrompt: tr("⌊n ÷ 4⌋ = 5와 ⌈n ÷ 4⌉ = 5를 만족하는 정수를 각각 찾으세요. 20이 두 조건을 모두 만족하는 이유를 설명하세요.", "List the integers for ⌊n ÷ 4⌋ = 5 and for ⌈n ÷ 4⌉ = 5. Explain why 20 meets both conditions.", "分别列出满足⌊n ÷ 4⌋ = 5与⌈n ÷ 4⌉ = 5的整数，并说明为什么20同时满足两个条件。")
+  }, {
+    floorBounds: tr("내림·올림과 부등식", "Rounding and inequalities", "取整与不等式"),
+    integerGroups: tr("같은 함숫값끼리 묶기", "Group equal outputs", "按相同函数值分组")
+  }, [
+    integerPart("01", "floorBounds", -4, tr("⌊−3.2⌋를 구하세요.", "Find ⌊−3.2⌋.", "求⌊−3.2⌋。"), tr("−4 ≤ −3.2 < −3입니다. −3.2 이하인 가장 큰 정수는 −4입니다.", "Because −4 ≤ −3.2 < −3, the greatest integer at or below −3.2 is −4.", "因为−4 ≤ −3.2 < −3，不大于−3.2的最大整数是−4。")),
+    integerPart("02", "floorBounds", -2, tr("⌈−7/3⌉을 구하세요.", "Find ⌈−7/3⌉.", "求⌈−7/3⌉。"), tr("−3 < −7/3 < −2입니다. −7/3 이상인 가장 작은 정수는 −2입니다.", "Since −3 < −7/3 < −2, the least integer at or above −7/3 is −2.", "因为−3 < −7/3 < −2，不小于−7/3的最小整数是−2。")),
+    integerPart("03", "floorBounds", 3, tr("⌊n ÷ 3⌋ = 4를 만족하는 양의 정수 n은 몇 개인가요?", "How many positive integers n satisfy ⌊n ÷ 3⌋ = 4?", "有多少个正整数n满足⌊n ÷ 3⌋ = 4？"), tr("4 ≤ n ÷ 3 < 5이므로 12 ≤ n < 15입니다. 정수 12, 13, 14가 해당합니다.", "The condition gives 4 ≤ n ÷ 3 < 5, or 12 ≤ n < 15. The integers are 12, 13 and 14.", "4 ≤ n ÷ 3 < 5，即12 ≤ n < 15。符合条件的整数是12、13和14。")),
+    integerPart("04", "floorBounds", 12, tr("⌈n ÷ 4⌉ = 3을 만족하는 가장 큰 양의 정수 n을 구하세요.", "Find the largest positive integer n satisfying ⌈n ÷ 4⌉ = 3.", "求满足⌈n ÷ 4⌉ = 3的最大正整数n。"), tr("2 < n ÷ 4 ≤ 3이므로 8 < n ≤ 12입니다. 위쪽 끝인 12도 포함합니다.", "The inequality 2 < n ÷ 4 ≤ 3 gives 8 < n ≤ 12. The upper endpoint 12 is included.", "2 < n ÷ 4 ≤ 3，即8 < n ≤ 12。上端点12包含在内。")),
+    integerPart("05", "integerGroups", 18, tr("n이 1부터 11까지의 정수일 때, ⌊n ÷ 3⌋의 값을 모두 더하세요.", "Add the values of ⌊n ÷ 3⌋ for the integers n from 1 to 11.", "求n从1取到11时各个⌊n ÷ 3⌋的和。"), tr("1, 2에서는 0입니다. 3–5, 6–8, 9–11에서는 각각 1, 2, 3이 세 번씩 나옵니다. 합은 3 × (1 + 2 + 3) = 18입니다.", "Inputs 1 and 2 give 0. The groups 3–5, 6–8 and 9–11 give 1, 2 and 3 three times each. Their sum is 3 × (1 + 2 + 3) = 18.", "1、2对应0；3至5、6至8、9至11分别得到三个1、三个2和三个3。总和为3 × (1 + 2 + 3) = 18。")),
+    integerPart("06", "integerGroups", 15, tr("1부터 30까지의 정수 n 중에서 ⌈n ÷ 5⌉가 홀수인 것은 몇 개인가요?", "For how many integers n from 1 through 30 is ⌈n ÷ 5⌉ odd?", "1至30的整数n中，有多少个使⌈n ÷ 5⌉为奇数？"), tr("결과 1부터 6까지 각각 정수 5개에 해당합니다. 홀수 결과 1, 3, 5에 각각 5개씩 있으므로 15개입니다.", "Each output from 1 through 6 occurs five times. The odd outputs 1, 3 and 5 account for 15 inputs.", "函数值1至6各对应5个整数。奇数结果1、3、5各有5个，共15个。")),
+    integerPart("07", "integerGroups", 4, tr("⌊n ÷ 4⌋ + ⌊n ÷ 6⌋ = 5를 만족하는 양의 정수 n은 몇 개인가요?", "How many positive integers n satisfy ⌊n ÷ 4⌋ + ⌊n ÷ 6⌋ = 5?", "有多少个正整数n满足⌊n ÷ 4⌋ + ⌊n ÷ 6⌋ = 5？"), tr("두 항 모두 n이 커질 때 작아지지 않습니다. n = 11에서 합은 3, 12부터 15까지는 3 + 2 = 5, n = 16에서 6입니다. 따라서 4개입니다.", "Neither term decreases as n increases. Their sum is 3 at n = 11, 3 + 2 = 5 from 12 through 15, and 6 at n = 16. There are four inputs.", "n增大时，两项都不会减小。n = 11时和为3，12至15时和为3 + 2 = 5，n = 16时和为6，所以共有4个。")),
+    integerPart("08", "integerGroups", 14, tr("1부터 20까지의 정수 n 중 ⌈n ÷ 3⌉ − ⌊n ÷ 3⌋ = 1인 것은 몇 개인가요?", "For how many integers n from 1 through 20 does ⌈n ÷ 3⌉ − ⌊n ÷ 3⌋ = 1?", "1至20的整数n中，有多少个满足⌈n ÷ 3⌉ − ⌊n ÷ 3⌋ = 1？"), tr("n ÷ 3이 정수이면 두 함수의 값이 같고, 정수가 아니면 차가 1입니다. 3의 배수 6개를 빼면 14개입니다.", "The difference is zero at integers and one elsewhere. Remove the six multiples of 3 from the 20 inputs to get 14.", "n ÷ 3为整数时两者差为0，其余情况差为1。去掉6个3的倍数，剩14个。"))
+  ], [
+    integerPart("r01", "floorBounds", -2, tr("⌊−1/4⌋ + ⌈−5/4⌉를 구하세요.", "Find ⌊−1/4⌋ + ⌈−5/4⌉.", "求⌊−1/4⌋ + ⌈−5/4⌉。"), tr("−1 ≤ −1/4 < 0이므로 첫 항은 −1입니다. −2 < −5/4 ≤ −1이므로 둘째 항도 −1입니다. 합은 −2입니다.", "The first term is −1 since −1 ≤ −1/4 < 0. The second is −1 since −2 < −5/4 ≤ −1. Their sum is −2.", "因为−1 ≤ −1/4 < 0，第一项是−1。因为−2 < −5/4 ≤ −1，第二项也是−1，和为−2。"), true),
+    integerPart("r02", "floorBounds", 22, tr("⌈n ÷ 7⌉ = 4인 가장 작은 양의 정수 n을 구하세요.", "Find the smallest positive integer n with ⌈n ÷ 7⌉ = 4.", "求使⌈n ÷ 7⌉ = 4成立的最小正整数n。"), tr("3 < n ÷ 7 ≤ 4이므로 21 < n ≤ 28입니다. 가장 작은 정수는 22입니다.", "The interval is 21 < n ≤ 28, so the smallest integer is 22.", "3 < n ÷ 7 ≤ 4，即21 < n ≤ 28。最小整数为22。"), true),
+    integerPart("r03", "integerGroups", 55, tr("n이 1부터 25까지의 정수일 때, ⌊n ÷ 5⌋의 값을 모두 더하세요.", "Add the values of ⌊n ÷ 5⌋ for integers n from 1 to 25.", "求n从1取到25时各个⌊n ÷ 5⌋的和。"), tr("n이 1부터 4까지일 때 함숫값은 0입니다. 함숫값 1, 2, 3, 4는 각각 5번 나옵니다. n = 25에서 함숫값 5가 한 번 더 나옵니다. 합은 5 × (1 + 2 + 3 + 4) + 5 = 55입니다.", "Inputs 1 through 4 give 0. Each output 1 through 4 occurs five times. Input 25 contributes one more 5. The sum is 5 × (1 + 2 + 3 + 4) + 5 = 55.", "输入1至4时结果为0，函数值1至4各出现5次。输入25时再加一个5，总和为5 × (1 + 2 + 3 + 4) + 5 = 55。"), true),
+    integerPart("r04", "integerGroups", 24, tr("⌊n ÷ 5⌋ − ⌊n ÷ 10⌋ = 2인 가장 큰 양의 정수 n을 구하세요.", "Find the largest positive integer n with ⌊n ÷ 5⌋ − ⌊n ÷ 10⌋ = 2.", "求使⌊n ÷ 5⌋ − ⌊n ÷ 10⌋ = 2成立的最大正整数n。"), tr("n = 10q + r, 0 ≤ r < 10으로 놓으면 두 값의 차는 q + ⌊r ÷ 5⌋입니다. q가 취할 수 있는 가장 큰 값은 2이고, 이때 r은 0부터 4까지입니다. 가장 큰 n은 24입니다.", "Write n = 10q + r with 0 ≤ r < 10. The difference is q + ⌊r ÷ 5⌋. The largest possible q is 2, when r ranges from 0 to 4, so the largest n is 24.", "设n = 10q + r，0 ≤ r < 10。两项之差为q + ⌊r ÷ 5⌋。最大的q是2，此时r可以是0至4，所以最大的n是24。"), true)
+  ], renderFloorVisual);
+
+  const repeat = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("repeat-prob-" + number, strand, answer, prompt, solution, recheck);
+
+  function renderTransitionTable(item, locale) {
+    if (item.id !== "repeat-prob-07") return "";
+    const labels = [
+      tr("다음 위치의 확률", "Probabilities for the next location", "下一次所在位置的概率"),
+      tr("현재 방", "Current room", "当前房间"), tr("다음 방 A", "Next room A", "下一次到A"), tr("다음 방 B", "Next room B", "下一次到B")
+    ].map(label => text(label, locale));
+    return '<table class="contest-probability-table"><caption>' + labels[0] + '</caption>' +
+      '<thead><tr><th scope="col">' + labels[1] + '</th><th scope="col">' + labels[2] + '</th><th scope="col">' + labels[3] + '</th></tr></thead>' +
+      '<tbody><tr><th scope="row">A</th><td>50%</td><td>50%</td></tr><tr><th scope="row">B</th><td>25%</td><td>75%</td></tr></tbody></table>';
+  }
+
+  const recursiveProbability = workbook("contest-recursive-probability", {
+    title: tr("반복 시행과 확률의 점화식", "Repeated trials and probability recurrences", "重复试验与概率递推"),
+    subtitle: tr("첫 시행 후에 끝나는 경우와 계속되는 경우를 나누어 확률을 구해요.", "Find a probability by separating the cases after the first trial.", "按第一次试验的结果分类，再求相应的概率。"),
+    scopeNotice: tr("계속되는 과정에서 같은 상황이 돌아오거나 현재 상태에 따라 다음 확률이 바뀌는 문제를 풀어요. 답은 분수나 정확한 소수로 쓰세요.", "Practise processes that restart or move between states. Give each answer as a fraction or an exact decimal.", "练习回到初始情形或在不同状态间转移的过程。用分数或精确小数作答。"),
+    conceptPages: [
+      { title: tr("같은 상황으로 돌아올 때", "When the same situation returns", "回到相同情形时"),
+        body: tr("시행이 끝나는 가지와 계속되는 가지를 나눠요. 남은 시행 횟수에 제한이 없고 처음과 조건이 같아지면, 그때의 성공 확률도 처음과 같은 p입니다. 가지를 따라 확률을 곱하고 서로 겹치지 않는 가지들을 더해 p의 식을 세워요.", "Separate the outcomes that end the process from those that continue it. If there is no trial limit and the starting conditions return, the chance of eventual success is again p. Multiply along each branch and add the disjoint branches to get an equation for p.", "分清哪些结果结束过程，哪些使过程继续。若试验次数不设上限，且过程回到相同的初始条件，最终成功的概率仍为p。沿各分支相乘，再把互不重叠的分支相加，列出关于p的方程。"),
+        example: tr("공정한 주사위에서 1이면 이기고, 2나 3이면 지고, 4·5·6이면 다시 굴려요. 최종 승리 확률은 p = 1/6 + (1/2)p입니다. 따라서 p = 1/3입니다.", "On a fair die, 1 wins, 2 or 3 loses, and 4, 5 or 6 means roll again. The eventual win probability is p = 1/6 + (1/2)p, so p = 1/3.", "掷一颗均匀的骰子。掷到1获胜，掷到2或3失败，掷到4、5或6重掷。最终获胜的概率满足p = 1/6 + (1/2)p，所以p = 1/3。") },
+      { title: tr("현재 상태를 구분하기", "Track the current state", "区分当前状态"),
+        body: tr("다음에 일어날 일이 직전 결과나 현재 위치에 달려 있으면, 위치나 직전 결과별로 확률을 나눠 기록하세요. 각 단계에서 새 상태에 이르는 가지의 확률을 더합니다. 시작할 때의 확률을 정한 뒤 다음 단계의 식을 반복해요.", "If the next outcome depends on the previous result or current position, track the probabilities of those states separately. At each step, add the branch probabilities that reach the same new state. Start with the initial probabilities and apply the update repeatedly.", "如果下一步取决于上次结果或当前位置，就分别记录各种状态的概率。每一步，把到达同一新状态的各分支概率相加。从初始概率出发，反复更新。"),
+        example: tr("0에서 시작해 매번 반반의 확률로 1칸 또는 2칸 전진해요. i에 정확히 도착할 확률을 pᵢ라 하면 p₀ = 1, p₁ = 1/2입니다. 2에는 1에서 1칸 가거나 0에서 2칸 가면 되므로 p₂ = (1/2)p₁ + (1/2)p₀ = 3/4입니다.", "Start at 0 and independently move one or two spaces with equal probability. Let pᵢ be the probability of landing on i. Then p₀ = 1 and p₁ = 1/2. To land on 2, move one space from 1 or two from 0, so p₂ = (1/2)p₁ + (1/2)p₀ = 3/4.", "从0出发，每次独立地以相同的概率前进1格或2格。设恰好到达i的概率为pᵢ，则p₀ = 1，p₁ = 1/2。到达2可以从1前进1格或从0前进2格，因此p₂ = (1/2)p₁ + (1/2)p₀ = 3/4。") }
+    ],
+    teacherObservation: tr("시간이 지나면 상태가 달라지는 경우와 처음 상태가 되풀이되는 경우를 학생이 각각 설명하게 하세요. 점화식의 처음 값도 확인하세요.", "Ask the learner to describe when a step changes the state and when it restores the starting state. Check the initial values in each recurrence.", "让学生说明哪些步骤改变状态，哪些使过程回到初始状态，再检查递推的初始值。"),
+    reflection: tr("시행 횟수를 제한하면 어떻게 될까요?", "What changes when trials are limited?", "限制试验次数后会怎样？"),
+    reflectionPrompt: tr("예제의 주사위 게임을 최대 두 번만 굴려 승부를 내기로 했어요. 첫 번째와 두 번째에서 이기는 경우를 나누어 확률을 구하세요.", "Limit the die game in the example to two rolls. Find the win probability by separating wins on the first and second rolls.", "把例题中的掷骰子游戏限制为最多掷两次。分别计算第一次和第二次获胜的概率，再求总概率。")
+  }, {
+    repeatedTrials: tr("첫 성공과 반복", "First success and restarts", "首次成功与重来"),
+    probabilityStates: tr("상태에 따른 확률", "Probabilities by state", "按状态求概率")
+  }, [
+    repeat("01", "repeatedTrials", "1/8", tr("공정한 동전을 앞면이 처음 나올 때까지 독립적으로 던집니다. 세 번째에 처음 앞면이 나올 확률은 얼마인가요?", "Flip a fair coin independently until the first head. What is the probability that the first head is on flip three?", "独立地抛一枚均匀的硬币，直到首次出现正面。第三次才首次出现正面的概率是多少？"), tr("뒷면, 뒷면, 앞면이 차례로 나와야 하므로 확률은 1/2 × 1/2 × 1/2 = 1/8입니다.", "The three flips must be tails, tails, heads. Their probability is 1/2 × 1/2 × 1/2 = 1/8.", "三次必须依次为反面、反面、正面，概率为1/2 × 1/2 × 1/2 = 1/8。")),
+    repeat("02", "repeatedTrials", "19/27", tr("한 번에 성공할 확률이 1/3인 시행을 세 번 독립적으로 합니다. 한 번 이상 성공할 확률은 얼마인가요?", "A trial succeeds with probability 1/3. In three independent trials, what is the probability of at least one success?", "每次试验成功的概率是1/3。独立进行三次，至少成功一次的概率是多少？"), tr("세 번 모두 실패할 확률은 (2/3)³ = 8/27입니다. 이를 1에서 빼면 19/27입니다.", "The chance of three failures is (2/3)³ = 8/27. Subtract that from 1 to get 19/27.", "三次都失败的概率是(2/3)³ = 8/27，所以至少成功一次的概率是19/27。")),
+    repeat("03", "repeatedTrials", "3/5", tr("상자에 빨간 공 1개와 파란 공 2개가 있습니다. 하나를 무작위로 뽑아 돌려놓기를 빨간 공이 처음 나올 때까지 반복합니다. 빨간 공이 홀수 번째에 처음 나올 확률을 구하세요.", "A box contains one red and two blue balls. Draw uniformly with replacement until the first red. Find the probability that the first red appears on an odd draw.", "盒中有1个红球和2个蓝球。每次均匀抽取并放回，直到首次抽到红球。首次抽到红球的次数是奇数的概率是多少？"), tr("첫 번째에 빨간 공을 뽑을 확률은 1/3입니다. 처음 두 번 모두 파란 공이면 다시 같은 문제로 돌아오므로 p = 1/3 + (4/9)p입니다. 이를 풀면 p = 3/5입니다.", "The first draw wins with probability 1/3. Two blue draws return to the same situation, so p = 1/3 + (4/9)p. Solving gives p = 3/5.", "第一次抽到红球的概率为1/3。若前两次都抽到蓝球，就回到相同情形。因此p = 1/3 + (4/9)p，解得p = 3/5。")),
+    repeat("04", "repeatedTrials", "2/3", tr("A와 B가 공정한 동전을 번갈아 독립적으로 던집니다. A가 먼저 시작하고, 처음으로 앞면을 던진 사람이 이깁니다. A가 이길 확률을 구하세요.", "A and B alternate independent flips of a fair coin, starting with A. The first person to flip heads wins. Find the probability that A wins.", "A和B轮流独立抛一枚均匀的硬币，A先抛。第一个抛出正面的人获胜。求A获胜的概率。"), tr("A가 즉시 이길 확률은 1/2입니다. 둘 다 뒷면이면 A가 다시 시작하므로 p = 1/2 + (1/4)p입니다. 따라서 p = 2/3입니다.", "A wins immediately with probability 1/2. If both flip tails, the game restarts with A, so p = 1/2 + (1/4)p. Thus p = 2/3.", "A立即获胜的概率为1/2。若两人都抛出反面，就由A重新开始，因此p = 1/2 + (1/4)p，解得p = 2/3。")),
+    repeat("05", "probabilityStates", "22/27", tr("초록색이 나올 확률이 1/3인 돌림판을 세 번 독립적으로 돌립니다. 초록색이 연속해서 나오지 않을 확률을 구하세요.", "A spinner lands on green with probability 1/3. Find the probability of no consecutive greens in three independent spins.", "转盘转到绿色的概率为1/3。独立转动三次，求绿色不连续出现的概率。"), tr("연속으로 초록색이 없는 확률을 aₙ이라 놓고 a₀ = a₁ = 1로 시작합니다. 첫 결과가 초록색이 아니거나, 첫 두 결과가 초록색 다음에 다른 색이면 돼요. n ≥ 2에서 aₙ = (2/3)aₙ₋₁ + (2/9)aₙ₋₂이므로 a₂ = 8/9, a₃ = 22/27입니다.", "Let aₙ be the probability of no consecutive greens, with a₀ = a₁ = 1. Start with a non-green result, or start with green followed by a non-green result. For n ≥ 2, aₙ = (2/3)aₙ₋₁ + (2/9)aₙ₋₂, giving a₂ = 8/9 and a₃ = 22/27.", "设aₙ为没有连续出现绿色的概率，a₀ = a₁ = 1。第一转为非绿色，或前两转依次为绿色、非绿色。因此当n ≥ 2时，aₙ = (2/3)aₙ₋₁ + (2/9)aₙ₋₂，得到a₂ = 8/9、a₃ = 22/27。")),
+    repeat("06", "probabilityStates", "13/27", tr("말이 0에서 시작합니다. 매번 독립적으로 1/3의 확률로 1칸, 2/3의 확률로 2칸 전진합니다. 3에 정확히 도착할 확률을 구하세요.", "A token starts at 0. Each independent move advances one space with probability 1/3 or two with probability 2/3. Find the probability it lands exactly on 3.", "棋子从0出发。每次独立地以1/3的概率前进1格，以2/3的概率前进2格。求恰好到达3的概率。"), tr("p₀ = 1, p₁ = 1/3입니다. 2에 도착하는 확률은 (1/3)p₁ + (2/3)p₀ = 7/9입니다. 3에는 2에서 1칸 또는 1에서 2칸 가므로 p₃ = (1/3)(7/9) + (2/3)(1/3) = 13/27입니다.", "Start with p₀ = 1 and p₁ = 1/3. Then p₂ = (1/3)p₁ + (2/3)p₀ = 7/9. To reach 3, move one space from 2 or two from 1, so p₃ = (1/3)(7/9) + (2/3)(1/3) = 13/27.", "p₀ = 1，p₁ = 1/3，p₂ = (1/3)p₁ + (2/3)p₀ = 7/9。到达3可以从2前进1格或从1前进2格，因此p₃ = (1/3)(7/9) + (2/3)(1/3) = 13/27。")),
+    repeat("07", "probabilityStates", "21/32", tr("로봇이 A방에서 출발합니다. A방에서는 1/2의 확률로 B방으로 가고, B방에서는 1/4의 확률로 A방으로 가요. 나머지 경우에는 같은 방에 머물고, 매번 현재 방을 기준으로 새로 정합니다. 세 번 결정한 뒤 B방에 있을 확률을 구하세요.", "A robot starts in room A. From A it moves to B with probability 1/2. From B it moves to A with probability 1/4. Otherwise it stays, making a fresh random choice from its current room each time. What is the probability it is in B after three choices?", "机器人从A房出发。在A时以1/2的概率去B，在B时以1/4的概率去A，其余情况留在原房间。每次按当前房间重新随机选择。三次选择后在B的概率是多少？"), tr("B방에 있을 확률을 bₙ이라 하면 b₀ = 0입니다. 다음에 B방에 있으려면 A방에서 옮기거나 B방에 머물러야 해요. bₙ₊₁ = (1/2)(1 − bₙ) + (3/4)bₙ = 1/2 + (1/4)bₙ입니다. 따라서 b₁ = 1/2, b₂ = 5/8, b₃ = 21/32입니다.", "Let bₙ be the chance of being in B, with b₀ = 0. The next state B comes from moving from A or staying in B. Thus bₙ₊₁ = (1/2)(1 − bₙ) + (3/4)bₙ = 1/2 + (1/4)bₙ. This gives b₁ = 1/2, b₂ = 5/8 and b₃ = 21/32.", "设bₙ为n次后在B的概率，b₀ = 0。下一次在B可能由A转入，也可能留在B。于是bₙ₊₁ = (1/2)(1 − bₙ) + (3/4)bₙ = 1/2 + (1/4)bₙ，得到b₁ = 1/2、b₂ = 5/8、b₃ = 21/32。")),
+    repeat("08", "probabilityStates", "1/4", tr("게임은 A에서 시작합니다. A에서는 1/2의 확률로 B로 가고, 나머지는 탈락합니다. B에서는 1/3의 확률로 이기고, 나머지는 A로 돌아갑니다. 매번 현재 위치에 따라 새로 결정할 때 이길 확률을 구하세요.", "A game starts at A. From A you advance to B with probability 1/2, or lose. From B you win with probability 1/3, or return to A. Each choice is made afresh from the current position. Find the chance of eventually winning.", "游戏从A开始。在A有1/2的概率前往B，否则失败。在B有1/3的概率获胜，否则回到A。每次按当前位置重新随机选择。求最终获胜的概率。"), tr("A와 B에서의 승리 확률을 p와 q라 하면 p = (1/2)q, q = 1/3 + (2/3)p입니다. 대입하면 p = 1/6 + (1/3)p, 따라서 p = 1/4입니다.", "Let p and q be the win probabilities from A and B. Then p = (1/2)q and q = 1/3 + (2/3)p. Substituting gives p = 1/6 + (1/3)p, so p = 1/4.", "设从A和B开始的获胜概率分别为p和q。则p = (1/2)q，q = 1/3 + (2/3)p。代入得p = 1/6 + (1/3)p，所以p = 1/4。"))
+  ], [
+    repeat("r01", "repeatedTrials", "8/81", tr("서로 독립인 시행에서 성공 확률이 1/3입니다. 네 번째에 처음 성공할 확률을 구하세요.", "Independent trials have success probability 1/3. Find the probability of the first success on trial four.", "每次独立试验的成功概率为1/3。求第四次才首次成功的概率。"), tr("세 번 실패한 다음 성공해야 하므로 (2/3)³ × 1/3 = 8/81입니다.", "Three failures followed by a success have probability (2/3)³ × 1/3 = 8/81.", "先失败三次再成功，概率为(2/3)³ × 1/3 = 8/81。"), true),
+    repeat("r02", "repeatedTrials", "3/4", tr("A와 B가 번갈아 독립적으로 시도합니다. A가 먼저 시작합니다. 한 번에 성공할 확률은 A가 1/2, B가 1/3이고 먼저 성공한 사람이 이깁니다. A가 이길 확률을 구하세요.", "A and B alternate independent attempts, starting with A. Their success probabilities are 1/2 and 1/3 respectively. The first to succeed wins. Find the probability A wins.", "A和B轮流独立尝试，A先开始。两人的成功概率分别为1/2和1/3，先成功者获胜。求A获胜的概率。"), tr("A가 바로 성공할 확률은 1/2입니다. 둘 다 실패해 A가 다시 시작할 확률은 (1/2)(2/3) = 1/3입니다. p = 1/2 + (1/3)p이므로 p = 3/4입니다.", "A succeeds at once with probability 1/2. Both fail with probability (1/2)(2/3) = 1/3, returning the turn to A. Solve p = 1/2 + (1/3)p to get p = 3/4.", "A立即成功的概率是1/2。两人都失败、再次轮到A的概率是(1/2)(2/3) = 1/3。解p = 1/2 + (1/3)p，得p = 3/4。"), true),
+    repeat("r03", "probabilityStates", "11/16", tr("0에서 시작해 매번 독립적으로, 같은 확률로 1칸이나 2칸 전진합니다. 4에 정확히 도착할 확률을 구하세요.", "Start at 0. Independently move one or two spaces with equal probability on each turn. Find the probability of landing exactly on 4.", "从0出发，每次独立地以相同的概率前进1格或2格。求恰好到达4的概率。"), tr("p₀ = 1, p₁ = 1/2이고, 이후에는 바로 앞 두 위치의 확률을 반씩 더해요. p₂ = 3/4, p₃ = 5/8이므로 p₄ = (1/2)(5/8 + 3/4) = 11/16입니다.", "Start with p₀ = 1 and p₁ = 1/2. After that, average the probabilities for the previous two positions. Then p₂ = 3/4, p₃ = 5/8 and p₄ = (1/2)(5/8 + 3/4) = 11/16.", "p₀ = 1，p₁ = 1/2，此后每个概率为前两个位置概率的平均值。因此p₂ = 3/4、p₃ = 5/8，p₄ = (1/2)(5/8 + 3/4) = 11/16。"), true),
+    repeat("r04", "probabilityStates", "21/64", tr("공정한 동전을 여섯 번 독립적으로 던집니다. 앞면이 연속해서 나오지 않을 확률을 구하세요.", "Flip a fair coin independently six times. Find the probability of no consecutive heads.", "独立地抛一枚均匀的硬币六次。求正面不连续出现的概率。"), tr("가능한 나열 수를 cₙ이라 하면 c₀ = 1, c₁ = 2입니다. 첫 결과가 뒷면이거나 앞면 다음에 뒷면이 오므로 n ≥ 2에서 cₙ = cₙ₋₁ + cₙ₋₂입니다. c₂부터 c₆까지 3, 5, 8, 13, 21이므로 확률은 21/64입니다.", "Let cₙ count valid sequences, with c₀ = 1 and c₁ = 2. Start with tails or with heads followed by tails, giving cₙ = cₙ₋₁ + cₙ₋₂ for n ≥ 2. The counts c₂ through c₆ are 3, 5, 8, 13 and 21, so the probability is 21/64.", "设cₙ为符合条件的序列数，c₀ = 1、c₁ = 2。开头为反面，或先正面再反面，所以当n ≥ 2时，cₙ = cₙ₋₁ + cₙ₋₂。c₂至c₆依次为3、5、8、13、21，概率为21/64。"), true)
+  ], renderTransitionTable);
+
   return Object.freeze({
     "contest-remainders": remainders, "contest-counting": arrangements,
-    "contest-geometric-probability": geometricProbability, "contest-extrema": extrema
+    "contest-geometric-probability": geometricProbability, "contest-extrema": extrema,
+    "contest-floor-ceiling": integerParts, "contest-recursive-probability": recursiveProbability
   });
 });
