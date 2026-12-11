@@ -5,7 +5,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  // Original contest content remains at its authorized host. GFIELD stores only routes and metadata.
+  // GFIELD stores routes and metadata for contest material hosted elsewhere.
   const archives = Object.freeze({
     amc8: Object.freeze({ title: "AMC 8", years: Object.freeze(Array.from({ length: 42 }, function (_, index) { return 2026 - index; }).filter(function (year) { return year !== 2021; })), forms: Object.freeze([""]), archiveUrl: "https://live.poshenloh.com/past-contests", path: "amc8" }),
     amc10: Object.freeze({ title: "AMC 10", years: Object.freeze(Array.from({ length: 27 }, function (_, index) { return 2026 - index; })), forms: Object.freeze(["A", "B"]), archiveUrl: "https://live.poshenloh.com/past-contests", path: "amc10" }),
@@ -126,6 +126,24 @@
       problems: "https://maa.org/wp-content/uploads/2024/08/2023-Problems-AMC8-PDF.pdf",
       solutions: "https://maa.org/wp-content/uploads/2024/08/2023_AMC8_Solutions_.pdf",
       previewMissingFigures: true
+    }),
+    "amc10:2021:A": Object.freeze({
+      problems: "https://drive.google.com/file/d/1R1Z3utrq_DOufr2T2bFJawHMBOjO5QKM/view",
+      solutions: "https://www.isinj.com/mt-amc10/2021-AMC-10A-Solutions%28spring%29.pdf"
+    }),
+    "amc10:2021:C": Object.freeze({
+      problems: "https://www.isinj.com/mt-amc10/2021-AMC-10A-Problems%28fall%29.pdf",
+      solutions: "https://www.isinj.com/mt-amc10/2021-AMC-10A-Solutions%28fall%29.pdf"
+    }),
+    "amc10:2021:D": Object.freeze({
+      problems: "https://www.isinj.com/mt-amc10/2021-AMC-10B-Problems%28fall%29.pdf"
+    }),
+    "amc10:2022:A": Object.freeze({
+      problems: "https://maa.org/wp-content/uploads/2024/08/2022_AMC10A-Problems.pdf",
+      solutions: "https://maa.org/wp-content/uploads/2024/08/2022-AMC-10A-solutions.pdf"
+    }),
+    "amc10:2022:B": Object.freeze({
+      problems: "https://www.isinj.com/mt-amc10/2022-AMC-10B-Problems.pdf"
     })
   });
 

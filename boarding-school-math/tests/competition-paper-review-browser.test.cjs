@@ -83,6 +83,42 @@ test("the 2023 AMC 8 booklet opens in a new tab and keeps answers ready across r
   }
 });
 
+test("verified AMC 10 booklets follow the selected year and session and retain a solution fallback", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const archive = "https://live.poshenloh.com/past-contests/amc10";
+  const school = "https://www.isinj.com/mt-amc10";
+  const maa = "https://maa.org/wp-content/uploads/2024/08";
+  const rows = [
+    [2021, "A", "https://drive.google.com/file/d/1R1Z3utrq_DOufr2T2bFJawHMBOjO5QKM/view", school + "/2021-AMC-10A-Solutions%28spring%29.pdf"],
+    [2021, "C", school + "/2021-AMC-10A-Problems%28fall%29.pdf", school + "/2021-AMC-10A-Solutions%28fall%29.pdf"],
+    [2021, "D", school + "/2021-AMC-10B-Problems%28fall%29.pdf", archive + "/2021D/solutions"],
+    [2022, "A", maa + "/2022_AMC10A-Problems.pdf", maa + "/2022-AMC-10A-solutions.pdf"],
+    [2022, "B", school + "/2022-AMC-10B-Problems.pdf", archive + "/2022B/solutions"]
+  ];
+  try {
+    for (const [year, form, paper, solutions] of rows) {
+      await page.goto(`${url}?grade=9&program=amc10&year=${year}&form=${form}&locale=ko`);
+      assert.equal(await page.locator("#book-official").getAttribute("href"), paper);
+      assert.equal(await page.locator("#archive-print-link").getAttribute("href"), paper);
+      assert.equal(await page.locator("#archive-solutions-link").getAttribute("href"), solutions);
+      assert.match(await page.locator("#archive-solutions-link").textContent(), solutions.startsWith(archive) ? /전문 풀이/ : /공식 해설/);
+      assert.equal(await page.locator("#archive-answer-link").getAttribute("href"), `${archive}/${year}${form}/answers`);
+    }
+    const context = page.context();
+    await context.route(rows[0][2], route => route.fulfill({ body: "Booklet route under test" }));
+    await page.goto(`${url}?grade=9&program=amc10&year=2021&form=A&locale=en`);
+    const [booklet] = await Promise.all([page.waitForEvent("popup"), page.locator("#book-official").click()]);
+    await booklet.waitForURL(rows[0][2]);
+    await booklet.close();
+    assert.equal(await page.locator("#original-exam-start").isEnabled(), true);
+    await page.locator("#archive-form").selectOption("B", { force: true });
+    assert.equal(await page.locator("#book-official").isVisible(), false);
+    assert.equal(await page.locator("#archive-solutions-link").getAttribute("href"), archive + "/2021B/solutions");
+  } finally {
+    await page.close();
+  }
+});
+
 test("AMC original answer-key comparison is explicit, source-linked, and preserves manual review", async function () {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = [];
@@ -179,7 +215,7 @@ test("yearly AMC originals expose print, answer entry, and local self-marking", 
   assert.deepEqual(await page.locator("#archive-form option").allTextContents(), ["A형 · 봄", "B형 · 봄", "A형 · 가을", "B형 · 가을"]);
   await page.locator("#archive-form").selectOption("D", { force: true });
   assert.equal(await page.locator("#archive-open-link").getAttribute("href"), "https://live.poshenloh.com/past-contests/amc10/2021D");
-  assert.equal(await page.locator("#archive-print-link").getAttribute("href"), "https://live.poshenloh.com/images/past-contests/pdf/amc10-2021D-exam.pdf");
+  assert.equal(await page.locator("#archive-print-link").getAttribute("href"), "https://www.isinj.com/mt-amc10/2021-AMC-10B-Problems%28fall%29.pdf");
   assert.equal(await page.locator("#archive-answer-link").getAttribute("href"), "https://live.poshenloh.com/past-contests/amc10/2021D/answers");
   assert.equal(await page.locator("#archive-solutions-link").getAttribute("href"), "https://live.poshenloh.com/past-contests/amc10/2021D/solutions");
   assert.deepEqual(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]), [390, 390]);
@@ -1270,7 +1306,7 @@ test("the Chinese web paper follows the selected form and the interface language
     const chinese = page.locator("#paper-chinese-web-link");
     const print = page.locator("#archive-print-link");
     assert.equal(await chinese.getAttribute("href"), "https://live.poshenloh.com/zh/past-contests/amc10/2021D");
-    assert.match(await print.getAttribute("href"), /pdf\/amc10-2021D-exam\.pdf$/);
+    assert.equal(await print.getAttribute("href"), "https://www.isinj.com/mt-amc10/2021-AMC-10B-Problems%28fall%29.pdf");
     for (const [locale, label] of [["en", "Chinese paper online ↗"], ["zh-Hans", "中文网页试卷 ↗"], ["ko", "중국어 웹 시험지 ↗"]]) {
       await page.locator("[data-boarding-content-locale]").selectOption(locale);
       assert.equal(await chinese.textContent(), label);

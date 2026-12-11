@@ -114,8 +114,9 @@
         }
         $("archive-answer-link").href = paperLibrary.answerRoute(format.id, year, form);
         $("archive-answer-link").textContent = `${label} · 정답표 ↗`;
-        $("archive-solutions-link").href = booklet ? booklet.solutions : paperLibrary.solutionsRoute(format.id, year, form);
-        $("archive-solutions-link").textContent = `${label} · ${booklet ? "공식 해설" : "전문 풀이"} ↗`;
+        const officialSolutions = booklet?.solutions;
+        $("archive-solutions-link").href = officialSolutions || paperLibrary.solutionsRoute(format.id, year, form);
+        $("archive-solutions-link").textContent = `${label} · ${officialSolutions ? "공식 해설" : "전문 풀이"} ↗`;
       };
       const syncResponsePopulation = function () {
         const selectedForm = formSelect.value || "";
