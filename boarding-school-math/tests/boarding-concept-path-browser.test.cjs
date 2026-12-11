@@ -120,7 +120,11 @@ test("new contest concepts open the matching workbook lesson with its source que
     ["amc10&year=2022&form=A&grade=9", [15], "15", "cyclic-quadrilaterals", "geometry", "circles", 2, "zh-Hans", /圆内接四边形/],
     ["amc10&year=2026&form=B&grade=9", [4], "4", "rational-equations", "algebra2", "rational-expressions", 3, "en", /rational equation/i],
     ["amc8&year=2022&grade=7", [12], "12", "equally-likely-outcomes", "unit", "7.SP.C", 0, "ko", /확률/],
-    ["amc10&year=2022&form=B&grade=9", [12], "12", "ordered-pair-probability", "unit", "7.SP.C", 0, "zh-Hans", /概率/]
+    ["amc10&year=2022&form=B&grade=9", [12], "12", "ordered-pair-probability", "unit", "7.SP.C", 0, "zh-Hans", /概率/],
+    ["amc8&year=2025&grade=7", [13], "13", "remainders", "unit", "contest-remainders", 0, "ko", /나머지/],
+    ["amc8&year=2026&grade=7", [17], "17", "product-and-arrangement", "unit", "contest-counting", 0, "en", /How many/],
+    ["amc10&year=2025&form=A&grade=9", [24], "24", "unordered-selections", "unit", "contest-counting", 0, "zh-Hans", /多少/],
+    ["aime&year=2023&form=II&grade=10", [15], "15", "remainders", "unit", "contest-remainders", 0, "en", /remainder/]
   ];
   try {
     for (const [paper, marks, matching, node, course, unit, lesson, locale, title] of cases) {
@@ -197,6 +201,47 @@ test("probability practice checks equivalent answers, unlocks fresh items and re
     assert.equal(url.searchParams.get("sourceQuestions"), "12");
     assert.equal(url.searchParams.get("sourceYear"), "2022");
     assert.equal(await page.locator(".concept-path-badge").count(), 2);
+  } finally {
+    await page.close();
+  }
+});
+
+test("contest workbooks are searchable, offer worked solutions and protect fresh recheck answers", async () => {
+  const page = await browser.newPage({ viewport: { width: 320, height: 800 } });
+  await page.route("https://**/*", route => route.abort());
+  try {
+    await page.goto(base + "/boarding-roadmap.html?grade=7&locale=en#my-study");
+    await page.locator("#study-filter-kind-topic").check();
+    await page.locator("#study-add-contest-remainders").click();
+    await page.locator(".concept-path-detail a[href*='contest-remainders']").click();
+    await page.locator("#unit-concepts").waitFor();
+    assert.match(await page.locator(".book-cover .page-kicker").textContent(), /Contest concept workbook/);
+    assert.equal(await page.locator(".book-problem").count(), 8);
+    assert.equal(await page.locator(".teacher-key").count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    const first = page.locator(".book-problem").first();
+    const explanation = first.locator(".student-worked-solution");
+    assert.equal(await explanation.locator("p").isVisible(), false);
+    await first.locator("input").fill("4");
+    await first.locator("input").press("Enter");
+    await first.locator(".choice-feedback.wrong").waitFor();
+    await explanation.locator("summary").click();
+    assert.match(await explanation.locator("p").innerText(), /16 \+ 5/);
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await explanation.isVisible(), false);
+    await page.emulateMedia({ media: null });
+    for (const [index, answer] of ["5", "3", "7", "212", "3", "2", "0", "4"].entries()) {
+      const card = page.locator(".book-problem").nth(index);
+      await card.locator("input").fill(answer);
+      await card.locator("input").press("Enter");
+      await card.locator(".choice-feedback.correct").waitFor();
+    }
+    await page.locator("[data-mode='recheck']").click();
+    assert.equal(await page.locator(".book-problem").count(), 4);
+    assert.equal(await page.locator(".student-worked-solution, .teacher-key").count(), 0);
+    await page.locator("#study-return-link").click();
+    await page.locator("[data-concept-node='remainders'] .concept-path-badge").waitFor();
+    assert.equal(await page.locator("#study-current [data-study-state='complete']").count(), 1);
   } finally {
     await page.close();
   }

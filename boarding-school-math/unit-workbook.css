@@ -106,6 +106,9 @@ button, select { font:inherit; }
 .problem-question { margin:0 0 4mm; color:var(--ink); font:9.5pt/1.5 Georgia,"Noto Serif KR",serif; }
 .problem-visual { min-height:35mm; margin:0 0 4mm; display:grid; place-items:center; overflow:hidden; border:1px solid #d5deea; background:#f7f9fc; }
 .problem-visual svg { display:block; width:100%; max-height:39mm; }
+.student-worked-solution { margin-top:2mm; border-top:1px solid var(--line); color:var(--ink); }
+.student-worked-solution summary { min-height:44px; padding:11px 0; cursor:pointer; font-weight:700; }
+.student-worked-solution p { margin:0 0 2mm; line-height:1.55; }
 .question-card { margin:0; padding:4mm; color:var(--ink); border:0; font:700 9.2pt/1.45 Georgia,"Noto Serif KR",serif; }
 .measure-card { display:grid; gap:2mm; text-align:center; }
 .measure-card strong { font:700 15pt Georgia,"Noto Serif KR",serif; }

@@ -53,6 +53,9 @@
       register({ id: program + "-" + topic[0], kind: "topic", program: program, title: topic[1], label: programNames[program] + " · 주제 연습", description: "지필드 문제로 개념과 풀이 연습", href: "./" + (program === "amc8" ? "amc8-topic" : program) + "-practice.html?grade=" + practiceGrades[program] + "&domains=" + topic[0] });
     });
   });
+  [["contest-remainders", "나머지와 합동식"], ["contest-counting", "곱의 법칙과 순열·조합"]].forEach(function ([id, title]) {
+    register({ id, title, kind: "topic", workbook: true, label: "경시 개념 교재", description: "개념과 단원 연습", href: "./unit-workbook.html?cluster=" + id + "&mode=workbook&audience=student" });
+  });
   register({ id: "kangaroo", kind: "contest", program: "kangaroo", title: "매쓰 캥거루 · 지필드 연습", label: "경시 연습", description: "자체 문제로 유형 연습", href: "./competition-practice.html?program=kangaroo" });
 
   let plan;
@@ -119,7 +122,7 @@
     return node;
   }
   function studyState(item) {
-    if (Number.isInteger(item.grade)) {
+    if (Number.isInteger(item.grade) || item.workbook) {
       try {
         if (localStorage.getItem(model.workbookCompletionKey(item.id)) === "complete-v1") return "complete";
       } catch (_error) { /* The saved list can still show visits. */ }
@@ -231,7 +234,9 @@
     $("study-form-field").hidden = kind !== "contest" || !year || !form;
     const items = Array.from(catalog.values()).filter(function (item) {
       if (kind === "curriculum") return item.kind === kind && String(item.grade) === grade;
-      if (item.kind !== kind || item.program !== program) return false;
+      if (item.kind !== kind) return false;
+      if (kind === "topic" && item.workbook) return Boolean(archive);
+      if (item.program !== program) return false;
       if (kind === "topic") return true;
       return year ? item.year === Number(year) && item.form === form : !item.year;
     });

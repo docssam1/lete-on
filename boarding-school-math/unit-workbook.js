@@ -15,6 +15,7 @@
     "6.SP.B": window.GFIELDGrade6SPBUnitWorkbook,
     "7.RP.A": window.GFIELDGrade7RPAUnitWorkbook,
     "7.SP.C": window.GFIELDGrade7SPCUnitWorkbook,
+    ...window.GFIELDContestFoundationsWorkbooks,
     "7.NS.A": window.GFIELDGrade7NSAUnitWorkbook
   };
   const source = sources[requestedCluster];
@@ -194,11 +195,12 @@
     progress.textContent=active.filter(function (item) { return state.correct.has(item.id); }).length+" / "+active.length;
     progress.setAttribute("aria-label",c().progress+" "+progress.textContent);
   }
+  function scopeLabel() { return source.pack.trackLabel ? text(source.pack.trackLabel) : source.pack.clusterId; }
   function renderCover(pageNumber) {
     const node=page(pageNumber,"book-cover");
     const gradeMatch=/^(\d+)\./.exec(String(source.pack.clusterId||source.pack.standardRange||""));
     const gradeLabel=gradeMatch?"US GRADE "+gradeMatch[1]:"US CORE MATH";
-    node.append(el("p","page-kicker","GFIELD MATH · "+gradeLabel+" · "+source.pack.standardRange),el("h1","",text(source.pack.title)),mathEl("p","book-subtitle",text(source.pack.subtitle)),el("div","cover-rule"));
+    node.append(el("p","page-kicker","GFIELD MATH · "+(source.pack.trackLabel ? scopeLabel() : gradeLabel+" · "+source.pack.standardRange)),el("h1","",text(source.pack.title)),mathEl("p","book-subtitle",text(source.pack.subtitle)),el("div","cover-rule"));
     if(state.standard) node.append(el("p","scope-notice filtered-scope-notice",filteredScopeText()));
     const grid=el("div","cover-grid");
     [[c().name,""],[c().class,""],[c().date,""]].forEach(function(entry){ const box=el("div"); box.append(el("span","",entry[0]),el("strong","","")); grid.append(box); });
@@ -208,7 +210,7 @@
   function renderConcepts(pageNumber) {
     const node=page(pageNumber,"concept-page");
     node.id="unit-concepts";
-    node.append(el("p","page-kicker",c().concept+" · "+source.pack.clusterId),mathEl("h2","",text(source.pack.subtitle)));
+    node.append(el("p","page-kicker",c().concept+" · "+scopeLabel()),mathEl("h2","",text(source.pack.subtitle)));
     const grid=el("div","concept-grid");
     source.pack.conceptPages.forEach(function(concept,index){ const card=el("article","concept-card"); card.append(el("span","concept-number",String(index+1)),mathEl("h3","",text(concept.title)),mathEl("p","",text(concept.body)),mathEl("p","concept-example",text(concept.example))); grid.append(card); });
     node.append(grid);
@@ -259,6 +261,11 @@
     }
     if(state.audience==="student"){
       const feedback=el("p","choice-feedback","");if(restored&&isCorrect(restored)){feedback.className="choice-feedback correct";feedback.textContent=c().correct;}else if(restored){feedback.className="choice-feedback wrong";appendMathText(feedback,c().wrong+" "+hint());}else if(state.correct.has(problem.id)){feedback.className="choice-feedback correct";feedback.textContent=c().correctSaved;}card.append(feedback);
+      if (state.mode === "workbook" && source.pack.studentSolutions) {
+        const explanation = el("details", "student-worked-solution screen-only");
+        explanation.append(el("summary", "", c().answer), mathEl("p", "", source.solutionFor(problem, state.locale)));
+        card.append(explanation);
+      }
     }else{
       const answerValue=Array.isArray(problem.choices)&&typeof source.choiceLabel==="function"?source.choiceLabel(problem,source.solveItem(problem),state.locale):source.formatResult(problem)+(text(problem.unit)?" "+text(problem.unit):"");
       const answer=el("div","teacher-key"),answerHeading=mathEl("strong","",c().answer+" · "+answerValue);answer.append(answerHeading);appendMathText(answer,source.solutionFor(problem,state.locale));
@@ -272,13 +279,13 @@
       const slice=items.slice(offset,offset+perPage); const node=page(startPage+pages.length,"practice-page"); const section=slice[0].section;
       const head=el("header","practice-heading"); head.append(el("div","",null),el("span","",(offset+1)+"-"+(offset+slice.length)+" / "+items.length+" "+c().items));
       const heading=el("h2","",text(source.pack.ui.sectionLabels[section]));if(state.mode==="recheck"&&state.standard)heading.append(document.createTextNode(" "+c().partialHeadingSuffix));
-      head.firstChild.append(el("p","page-kicker",c().practice+" · "+source.pack.clusterId),heading); node.append(head);
+      head.firstChild.append(el("p","page-kicker",c().practice+" · "+scopeLabel()),heading); node.append(head);
       const list=el("div","problem-list"); slice.forEach(function(problem,index){list.append(renderProblem(problem,offset+index));}); node.append(list); pages.push(node);
     }
     return pages;
   }
   function renderRecord(pageNumber,items) {
-    const node=page(pageNumber,"record-page"); node.append(el("p","page-kicker",source.pack.clusterId+" · "+c().record),el("h2","",c().record));
+    const node=page(pageNumber,"record-page"); node.append(el("p","page-kicker",scopeLabel()+" · "+c().record),el("h2","",c().record));
     const grid=el("div","record-grid");
     for(let col=0;col<4;col+=1){const column=el("div","record-column"); items.slice(col*9,col*9+9).forEach(function(problem,index){const row=el("div","record-row"); row.append(el("span","",String(col*9+index+1).padStart(2,"0")),el("span","","○ △ ×")); column.append(row);}); grid.append(column);} node.append(grid);
     const reflection=el("section","reflection-box"); reflection.append(el("h3","",source.pack.reflection?text(source.pack.reflection):c().reflection),el("p","",source.pack.reflectionPrompt?text(source.pack.reflectionPrompt):c().reflectionPrompt),el("div","reflection-lines")); node.append(reflection); return node;
