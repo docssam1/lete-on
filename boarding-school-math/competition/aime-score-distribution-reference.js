@@ -24,16 +24,17 @@
   });
   // Historical reproductions are available separately from EduView references.
   // The 2021 I U.S. chart may include absentees at zero. Its archive starts at score 1.
+  const usChartUrl = "https://img.jingsailian.com/wp-content/uploads/2022/02/1644128800-7-1644128800.png";
   const archived = {
     "2019I": ["us-chart", [38, 85, 159, 273, 321, 408, 400, 350, 248, 154, 135, 81, 34, 14, 17, 13]],
     "2020I": ["overall-table", [92, 109, 234, 471, 586, 608, 614, 496, 400, 268, 164, 84, 65, 27, 11, 10], "https://p2.itc.cn/images01/20210620/0528b7d9f176420da01b2482ad9d4b96.jpeg"],
-    "2021I": ["us-chart", [148, 339, 498, 778, 787, 619, 507, 343, 244, 135, 95, 59, 37, 15, 6], "https://www.jingsailian.com/news/36883.html", 1],
+    "2021I": ["us-chart", [148, 339, 498, 778, 787, 619, 507, 343, 244, 135, 95, 59, 37, 15, 6], usChartUrl, 1],
     "2021II": ["forum-transcription", [19, 69, 117, 169, 258, 251, 204, 133, 106, 96, 53, 32, 20, 13, 7, 4]]
   };
   const archivedEntries = Object.freeze(Object.fromEntries(Object.entries(archived).map(function ([key, [kind, counts, reportUrl, minimum = 0]]) {
     return [key, Object.freeze({ kind, minimum, scoreCounts: Object.freeze(counts),
       sourceUrl: reportUrl || (kind === "us-chart"
-        ? "https://www.jingsailian.com/news/36883.html"
+        ? usChartUrl
         : "https://artofproblemsolving.com/community/c5h2668158p26966389") })];
   })));
   // These reproduced summaries have no verified headcount or geographic scope.

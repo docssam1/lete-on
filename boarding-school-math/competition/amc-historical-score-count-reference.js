@@ -97,7 +97,7 @@
       [59, 63], [35, 39], [22, 26], [20, 25], [38, 43], [14, 19], [11, 15], [18, 23], [11, 15], [9, 13],
       [9, 13], [5, 10], [13, 17], [3, 8], [5, 10], [0, 0], [13, 17], [0, 6], [0, 0], [0, 0],
       [9, 9],
-    ].map(Object.freeze)), sourceUrl: "https://www.mathcontest.org/sites/default/files/AMC10B-2019-Score-Distribution.pdf" }),
+    ].map(Object.freeze)), sourceUrl: "https://mathcontest.org/sites/default/files/AMC10B-2019-Score-Distribution.pdf" }),
     "amc12-2019-a": Object.freeze({ minimum: 0, participants: 34476, countRanges: Object.freeze([
       [0, 49], [0, 49], [0, 49], [0, 49], [5, 74], [0, 49], [0, 49], [0, 49], [134, 202], [35, 103],
       [35, 103], [25, 93], [391, 459], [134, 202], [134, 202], [193, 261], [717, 785], [400, 469], [489, 558], [618, 686],

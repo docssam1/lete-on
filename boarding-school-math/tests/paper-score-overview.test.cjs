@@ -56,7 +56,8 @@ test("saved paper comparisons preserve the scores, coverage and sources of the s
   try {
     for (const [program, year, form, correct, count, selector, expected, source] of [
       ["aime", 2020, "I", 8, 15, ".paper-profile-count-position", "낮은 점수 3,210명 · 동점 400명 · 높은 점수 629명", "p2.itc.cn"],
-      ["aime", 2021, "I", 0, 15, ".paper-profile-count-position", "높은 점수 4,610명", "www.jingsailian.com"],
+      ["aime", 2019, "I", 8, 15, ".paper-profile-count-position", "낮은 점수 2,034명 · 동점 248명 · 높은 점수 448명", "img.jingsailian.com"],
+      ["aime", 2021, "I", 0, 15, ".paper-profile-count-position", "높은 점수 4,610명", "img.jingsailian.com"],
       ["aime", 2020, "II", 8, 15, ".paper-profile-score-summary", "평균 6.13 · 중앙값 6", "www.ivytrack.org"],
       ["amc8", 2019, "", 20, 25, ".paper-profile-count-position", "낮은 점수 91,676명 · 동점 918명 · 높은 점수 2,040명", "web.archive.org"],
       ["amc10", 2025, "B", 15, 25, ".paper-profile-count-position", "낮은 점수 22,780–22,883명 · 동점 146–152명 · 높은 점수 2,173–2,274명", "maa.edvistas.com"]
@@ -717,7 +718,7 @@ test("2019 score-count ranges follow the selected form and source in each interf
   assert.match(await panel.locator("#amc-historical-counts-scope").textContent(), /그래프 표본 23,832명/);
   assert.match(await position.textContent(), /20,883–21,051명 · 동점 281–286명 · 높은 점수 2,500–2,663명/);
   assert.equal(await panel.locator("tr[aria-current=true] td").textContent(), "281–286");
-  assert.equal(await panel.locator("a").getAttribute("href"), "https://www.mathcontest.org/sites/default/files/AMC10B-2019-Score-Distribution.pdf");
+  assert.equal(await panel.locator("a").getAttribute("href"), "https://mathcontest.org/sites/default/files/AMC10B-2019-Score-Distribution.pdf");
   for (const [locale, expected] of [["en", /281–286 at your score/], ["zh-Hans", /281–286 人与你同分/]]) {
     await page.locator("[data-boarding-content-locale]").selectOption(locale);
     await page.waitForFunction(pattern => new RegExp(pattern).test(document.querySelector("#amc-historical-counts-position").textContent), expected.source);
