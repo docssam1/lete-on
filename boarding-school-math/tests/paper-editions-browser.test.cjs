@@ -27,6 +27,31 @@ test('an illustrated multiple-choice item preserves A–E in the paper and print
   assert.equal(await print.locator('img').count(),5);
  }finally{await page.close();}
 });
+test('an AIME paper preserves structured fractions, summation limits and subscripted terms in print',async()=>{
+ const page=await open('&form=I&authoring=1',15,'aime',false,2026);
+ try{
+  const paper={program:'aime',year:2026,form:'I'};
+  const fraction=['mfrac',{},['mn',{},'1'],['msqrt',{},['mn',{},'2']]];
+  const sum=['mrow',{},['munderover',{},['mo',{},'∑'],['mrow',{},['mi',{},'i'],['mo',{},'='],['mn',{},'1']],['mn',{},'5']],['msub',{},['mi',{},'a'],['mi',{},'i']]];
+  const items=Array.from({length:15},(_,i)=>({
+   number:i+1,answer:keys.answerFor('aime',2026,'I',i+1).correctAnswer,
+   versions:{en:{stem:String.raw`Original QA content \(\frac{1}{\sqrt 2}\). \[\sum_{i=1}^{5}a_i\]`,stemMath:[fraction,sum]}}
+  }));
+  await page.evaluate(pack=>GFIELDPaperEditions.register(pack),{schemaVersion:'gfield-paper-edition-v1',paper,items});
+  await page.locator('#edition-edited').click();
+  const item=page.locator('.edited-question[data-question="1"]');
+  await item.locator('math mfrac msqrt').waitFor();
+  assert.equal(await item.locator('math').first().evaluate(node=>node.namespaceURI),'http://www.w3.org/1998/Math/MathML');
+  assert.equal(await item.locator('math[display="block"] munderover').count(),1);
+  assert.equal(await item.locator('math msub').count(),1);
+  assert.equal(await page.locator('.edited-workspace').count(),15);
+  await page.locator('#edited-print').click();
+  const printed=page.frameLocator('.edited-paper-print-frame').locator('.edited-question[data-question="1"]');
+  await printed.locator('math mfrac msqrt').waitFor({state:'attached'});
+  assert.equal(await printed.locator('math[display="block"] munderover').count(),1);
+  assert.equal(await printed.locator('math msub').count(),1);
+ }finally{await page.close();}
+});
 test('original and 2/3-question worksheet editions share answers and source identity, with no answer hints during a timed attempt',async()=>{
  const page=await open(),errors=[];page.on('pageerror',e=>errors.push(e.message));assert.equal(await page.locator('#edited-import-options').isVisible(),false);await page.locator('#edition-edited').click();await ready(page,13);assert.equal(await page.locator('.edited-question').count(),25);assert.equal(await page.locator('.edited-source-image').count()>=25,true);assert.equal(await page.locator('.edited-workspace').count(),25);assert.equal(await page.locator('#book-viewport').isVisible(),false);
  await page.locator('[data-edited-density="3"]').click();await ready(page,9);assert.equal(await page.locator('.edited-sheet-items').first().locator('.edited-question').count(),3);

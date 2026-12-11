@@ -15,6 +15,21 @@ test('picture choices keep their own checked A–E images',()=>{
  version.choiceImages.push('https://example.com/choice.png');
  assert.throws(()=>layout.validatePack(p,p.paper,keys),/invalid-choice-images/);
 });
+test('structured worksheet math must match every expression and use only inert notation',()=>{
+ const p=pack(),v=p.items[0].versions.en;
+ v.stem=String.raw`Find \(\frac{1}{2}\).\[\sum_{i=1}^{5} i\]`;
+ const parts=layout.splitStemMath(v.stem).filter(part=>part.tex!==undefined);
+ assert.deepEqual(parts.map(part=>part.display),[false,true]);
+ const fraction=['mfrac',{},['mn',{},'1'],['mn',{},'2']];
+ v.stemMath=[fraction,['mrow',{},['mo',{},'∑'],['mi',{},'i']]];
+ assert.deepEqual(layout.validatePack(p,p.paper,keys).languages,['en','ko']);
+ v.stemMath.pop();
+ assert.throws(()=>layout.validatePack(p,p.paper,keys),/invalid-stem-math/);
+ v.stemMath.push(['mtext',{href:'https://example.com'},'unexpected link']);
+ assert.throws(()=>layout.validatePack(p,p.paper,keys),/invalid-stem-math/);
+ v.stemMath[1]=['mrow',{},['script',{},'malformed node']];
+ assert.throws(()=>layout.validatePack(p,p.paper,keys),/invalid-stem-math/);
+});
 test('a worksheet keeps a voided question and requires its official null answer',()=>{
  const manuscript=pack();
  const identity={program:'amc12',year:2025,form:'A'};

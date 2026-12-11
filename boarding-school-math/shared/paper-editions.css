@@ -44,3 +44,6 @@
  max-height:32mm;
  object-fit:contain;
 }
+
+.edited-text math{font-family:math}
+.edited-text math[display=block]{margin-block:1mm}
