@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./gfield-tokens.css">
   <link rel="stylesheet" href="./academy-ui.css">
   <link rel="stylesheet" href="./shared/boarding-brand.css?v=20261202-1">
-  <link rel="stylesheet" href="./competition-paper-review.css?v=20261203-10">
+  <link rel="stylesheet" href="./competition-paper-review.css?v=20261211-1">
   <link rel="stylesheet" href="./shared/paper-book-reader.css?v=20261117-1">
   <link rel="stylesheet" href="./shared/math-inline.css?v=20261203-10">
   <link rel="stylesheet" href="./shared/paper-tutor.css?v=20261205-1">
@@ -28,7 +28,7 @@
         <form id="paper-review-form" novalidate><div class="paper-library"><div class="paper-library-filters"><div class="review-heading"><h2 id="setup-title">시험지 선택</h2></div><div class="review-settings"><div class="review-program-picker"><span id="review-program-title" class="visually-hidden">대회</span><div id="review-program-buttons" tabindex="-1" class="review-program-buttons" role="group" aria-labelledby="review-program-title"></div><select id="review-program" hidden aria-hidden="true" tabindex="-1"></select></div></div></div>
           <section id="official-paper-sources" class="official-paper-sources" aria-labelledby="official-paper-sources-title" hidden><h3 id="official-paper-sources-title" class="visually-hidden">연도별 원본 기출</h3><div id="amc-archive-picker" class="amc-archive-picker" hidden><label for="archive-year" aria-hidden="true">연도<select id="archive-year" tabindex="-1"></select></label><label id="archive-form-field" for="archive-form" aria-hidden="true" hidden>시험지<select id="archive-form"></select></label><label id="archive-response-population-field" for="archive-response-population" hidden>응답 집단<select id="archive-response-population"><option value="korea">한국 참가자 표본 · 741명</option><option value="maa-national">MAA 보고서 Table 8 · 151,367명</option></select><small>MAA Table 8 표본 수는 같은 보고서의 Table 1 수치(150,733명)와 다르게 적혀 있어요.</small></label><div class="paper-choice-heading"><h3>최근 8개년 기출</h3><p>회차를 누르면 시험지가 열립니다.</p></div><div id="paper-choice-list" class="paper-choice-list"></div><details class="archive-source-details"><summary>원본 파일·정답·해설</summary><nav class="archive-actions" aria-label="선택한 회차 자료"><a id="archive-print-link" class="archive-print-link" href="https://live.poshenloh.com/past-contests" target="_blank" rel="noopener noreferrer">원본 파일 열기 ↗</a><a id="archive-answer-link" href="https://live.poshenloh.com/past-contests" target="_blank" rel="noopener noreferrer">정답표 ↗</a><a id="archive-solutions-link" href="https://live.poshenloh.com/past-contests" target="_blank" rel="noopener noreferrer">전문 풀이 ↗</a><a id="archive-open-link" href="https://live.poshenloh.com/past-contests" target="_blank" rel="noopener noreferrer">온라인 회차 보기 ↗</a></nav><p id="archive-route-note">문항과 해설은 MAA 허가를 받은 LIVE 기출 아카이브에서 제공합니다.</p><p class="official-paper-rights-note">시험지는 원문 언어와 쪽 구성을 유지해 표시합니다.</p></details></div></section></div><details id="review-extra-options" class="review-extra-options"><summary>학년별 비교·풀이 기록 설정</summary><div class="review-settings"><label for="review-grade">학년별 비교<select id="review-grade"></select></label><label for="review-paper-label" id="review-paper-label-field" hidden>메모<input id="review-paper-label" type="text" maxlength="80" placeholder="예: 2025 AMC 8 연습 A"></label><label for="review-exam-date" id="review-exam-date-field" hidden>풀이 날짜<input id="review-exam-date" type="date"></label><label for="official-percentile" id="official-percentile-field" hidden>성적표 전국 백분위<span class="input-unit"><input id="official-percentile" type="number" min="0" max="100" step="0.1" inputmode="decimal" placeholder="성적표 값"><b>%</b></span><small>Math Kangaroo 공식 성적표에 적힌 해당 학년 전국 백분위만 입력해요.</small></label></div></details><div id="paper-reading-workspace" class="paper-reading-workspace" data-mobile-pane="paper">
 <section id="original-exam-panel" class="original-exam-panel" aria-labelledby="original-exam-heading" hidden>
-<div class="paper-language-options" role="group" aria-labelledby="paper-language-label"><strong id="paper-language-label">시험지 언어</strong><button type="button" data-paper-language="en" aria-pressed="true">English</button><button type="button" data-paper-language="ko" disabled>한국어 시험지 · 준비 중</button><button type="button" data-paper-language="zh-Hans" disabled>싱가포르 중국어 시험지 · 준비 중</button></div>
+<div class="paper-language-options" role="group" aria-labelledby="paper-language-label"><strong id="paper-language-label">시험지 언어</strong><button type="button" data-paper-language="en" aria-pressed="true">English</button><button type="button" data-paper-language="ko" disabled>한국어 시험지 · 준비 중</button><button type="button" data-paper-language="zh-Hans" disabled>싱가포르 중국어 시험지 · 준비 중</button><a id="paper-chinese-web-link" data-content-original target="_blank" rel="noopener noreferrer" hidden>중국어 웹 시험지 ↗</a></div>
 <div class="original-exam-bar"><div><strong id="original-exam-heading" tabindex="-1">기출시험</strong><span id="original-exam-format"></span></div><output id="original-exam-clock" role="timer" aria-live="off"></output><button id="original-exam-start" type="button" disabled>시험 시작</button></div><p id="original-exam-status" role="status" aria-live="polite"></p>
 </section>
 <section id="paper-book" class="paper-book" aria-labelledby="paper-book-title" hidden>
@@ -110,7 +110,7 @@
 <script src="./learning/boarding-grade-roadmap.js?v=20261123-5"></script>
   <script src="./shared/gmap-local-learning-record.js?v=20261204-26"></script>
   <script src="./competition/amc-score-history.js?v=20261102-1"></script>
-      <script src="./competition/amc-original-paper-library.js?v=20261211-1"></script>
+      <script src="./competition/amc-original-paper-library.js?v=20261211-2"></script>
   <script src="./competition/amc-original-answer-key-reference.js?v=20261204-26"></script>
   <script src="./competition/amc-original-item-concept-reference.js?v=20261123-4"></script>
   <script src="./competition/amc-maa-strategy-resources.js?v=20261104-2"></script>
@@ -202,10 +202,10 @@
   <script src="./competition/amc12-2022-a-item-practice.js?v=20261206-1"></script>
   <script src="./competition/amc12-2022-b-item-practice.js?v=20261206-1"></script>
   <script src="./competition/paper-review-study.js?v=20261205-2"></script>
-  <script src="./prototypes/study-original-question.js?v=20261204-1"></script>
+  <script src="./prototypes/study-original-question.js?v=20261211-1"></script>
   <script src="./shared/contest-practice-match.js?v=20261205-2"></script>
-  <script src="./shared/paper-tutor.js?v=20261211-59"></script>
-  <script src="./shared/original-paper-exam.js?v=20261211-2"></script>
+  <script src="./shared/paper-tutor.js?v=20261211-60"></script>
+  <script src="./shared/original-paper-exam.js?v=20261211-3"></script>
   <script src="./shared/paper-editions.js?v=20261211-7"></script>
 </body>
 </html>

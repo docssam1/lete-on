@@ -77,6 +77,33 @@ test("year and form routes preserve LIVE archives including all four 2026 forms"
   });
 });
 
+test("Chinese web routes retain all checked paper and question identities without changing PDF routes", function () {
+  let papers = 0;
+  let questions = 0;
+  for (const program of Object.keys(library.archives)) {
+    for (const year of library.studyYearsFor(program)) {
+      for (const form of library.formsFor(program, year)) {
+        const source = library.archiveRoute(program, year, form);
+        const translated = source.replace("/past-contests/", "/zh/past-contests/");
+        assert.equal(library.chineseStudyRoute(program, year, form), translated);
+        assert.ok(library.printRoute(program, year, form).startsWith("https://live.poshenloh.com/images/"));
+        const { itemCount } = library.formatFor(program, year, form);
+        for (let number = 1; number <= itemCount; number++) {
+          assert.equal(library.chineseStudyRoute(program, year, form, number), `${translated}/problem/${number}`);
+          questions++;
+        }
+        assert.equal(library.chineseStudyRoute(program, year, form, itemCount + 1), "");
+        papers++;
+      }
+    }
+  }
+  assert.equal(papers, 60);
+  assert.equal(questions, 1340);
+  assert.equal(library.chineseStudyRoute("amc8", 2017, ""), "");
+  assert.equal(library.chineseStudyRoute("amc10", 2021, "E"), "");
+  assert.equal(library.chineseStudyRoute("aime", 2025, "II", 0), "");
+});
+
 test("AMC 12 yearly formats preserve historical item counts, time, and score rules", function () {
   const format = library.formatFor;
   assert.deepEqual([1955, 1965, 1970, 1975, 1977, 1985, 1986, 1999, 2000, 2002, 2007, 2025].map((year) => {

@@ -339,7 +339,10 @@
     }
     if(!prompt){
       const link=el('a','tutor-source',(v?t('original'):copy.reference)+' ↗');
-      link.href=item.sourceUrl;link.target='_blank';link.rel='noopener noreferrer';
+      const paper=pack.paper;
+      const chineseLink=lang==='zh-Hans'
+        ? window.GFIELDAMCOriginalPaperLibrary.chineseStudyRoute(paper.program,paper.year,paper.form,item.number) : '';
+      link.href=chineseLink||item.sourceUrl;link.target='_blank';link.rel='noopener noreferrer';
       head.append(link);
     }
     const art=el('div','tutor-art');let mounted=false;

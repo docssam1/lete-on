@@ -1,3 +1,10 @@
+### 2026-12-11 · 중국어 웹 시험지 60회 연결
+
+- MAA 허가를 받아 운영하는 LIVE 아카이브의 중·영 병기 웹 시험지를 같은 연도·시험형에 연결한다. 시험지 언어 옆에서 열 수 있다. 문항 풀이의 중국어 보기에서도 같은 시험형과 문항 번호를 가진 LIVE 페이지를 연다. 제한 시간 응시 중에는 외부 시험지 링크를 숨긴다. [LIVE 중국어 기출](https://live.poshenloh.com/zh/past-contests)
+- 최근 60회차 중국어 웹 페이지에서 1,340문항의 번호와 중국어 지문을 확인했다. 무효 1문항을 제외한 정답 1,339개가 등록 정답표와 일치했다. 연결된 PDF는 영어 원본이며, GFIELD의 한국어·싱가포르 중국어 A4 시험지 공개 등록은 권한 확인이 남았다.
+- 외장 `source-approval-check/maa-permission-inquiry-draft.md`에 2023 AMC 8부터 60회차까지의 영문 문의 초안을 보관했다. 문의는 작성 상태다. MAA는 대회 관리자 포털에서 간체 중국어 시험지를 제공한다고 안내한다. 과거 회차 제공 범위와 공개 재사용 조건을 함께 확인할 항목으로 남겼다. [MAA FAQ](https://maa.org/maa-amc-registration-faq/) · [MAA 이용 안내](https://maa.org/wp-content/uploads/2024/08/2022-AMC-10A-solutions.pdf#page=1)
+- 시험지·응시·문항 복습 검사 72건과 질문 도우미 검사 2건이 통과했다. 390px에서 언어와 2021 A/B 회차 변경, 제한 시간 동안 링크 숨김, 복습의 같은 문항 연결을 확인했다.
+
 ### 2026-12-11 · 2022 AIME I 중앙값과 남은 점수 분포
 
 - 2022 AIME I의 보존 성적 기록 두 곳에서 중앙값 4점이 일치한다. 평균 표기가 달라 회차 채점 결과에는 내 점수와 중앙값을 표시한다. 응시 인원·지역 범위가 확인되기 전에는 점수별 인원·백분위와 합치지 않는다. [AoPS 회차 기록](https://artofproblemsolving.com/wiki/index.php/AMC_historical_results#AIME_I_2) · [회차별 성적 표](https://en.wikipedia.org/wiki/American_Invitational_Mathematics_Examination#Historical_results)

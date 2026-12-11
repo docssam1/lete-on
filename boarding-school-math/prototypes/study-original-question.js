@@ -107,7 +107,11 @@
     const token={},m=source(paper,no),copy=words[lang]||words.ko;
     runs.set(host,token);host.replaceChildren();if(!m)return false;
     const box=document.createElement('div'), status=document.createElement('p'), link=document.createElement('a');
-    status.setAttribute('role','status');status.textContent=copy[1];link.textContent=copy[0]+' ↗';link.href=m.link;link.target='_blank';link.rel='noopener noreferrer';
+    const chineseLink=lang==='zh-Hans'
+      ? root.GFIELDAMCOriginalPaperLibrary.chineseStudyRoute(paper.program,paper.year,paper.form,no) : '';
+    status.setAttribute('role','status');status.textContent=copy[1];
+    link.textContent=(chineseLink?'查看中英双语原题':copy[0])+' ↗';
+    link.href=chineseLink||m.link;link.target='_blank';link.rel='noopener noreferrer';
     box.className='sb-original-sheet';link.className='sb-original-link';host.append(status,box,link);
     const entry=acquire(m.row),live=()=>runs.get(host)===token&&box.parentNode===host&&host.isConnected;
     try{
@@ -126,7 +130,7 @@
       }
       if(!images.length)throw Error('blank');
       box.replaceChildren(...images);status.remove();return true;
-    }catch{if(live()){status.textContent=copy[2];box.replaceChildren();}return false;}
+    }catch{if(live()){status.textContent=chineseLink?'请打开网页查看这道题。':copy[2];box.replaceChildren();}return false;}
     finally{release(entry);}
   }
   root.GFIELDStudyOriginalQuestion=Object.freeze({mount});

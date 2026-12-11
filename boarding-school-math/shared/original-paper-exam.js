@@ -25,6 +25,14 @@
   function apply() {
     const paper = identity(), c = copy(), running = isRunning();
     panel.hidden = !paper; if (!paper) return;
+    const chineseWeb = $("paper-chinese-web-link");
+    const chineseUrl = library.chineseStudyRoute(paper.program, paper.year, paper.form);
+    const locale = document.documentElement.lang || "ko";
+    chineseWeb.hidden = running || !chineseUrl;
+    if (chineseWeb.hidden) chineseWeb.removeAttribute("href");
+    else chineseWeb.href = chineseUrl;
+    chineseWeb.textContent = locale.startsWith("zh") ? "中文网页试卷 ↗"
+      : locale.startsWith("en") ? "Chinese paper online ↗" : "중국어 웹 시험지 ↗";
     panel.querySelectorAll('[data-paper-language]').forEach(function(button){const version=window.GFIELDPaperLanguages.versionFor(paper.program,paper.year,paper.form,button.dataset.paperLanguage,library);button.disabled=running||!version||version.status!=="available";button.setAttribute("aria-pressed",String(button.dataset.paperLanguage===(window.GFIELDPaperEditions?window.GFIELDPaperEditions.currentLanguage():window.GFIELDPaperBookReader.currentLanguage())));});
     $("paper-language-label").textContent = c.language; ['ko','zh-Hans'].forEach(function(lang){const version=window.GFIELDPaperLanguages.versionFor(paper.program,paper.year,paper.form,lang,library),text=lang==='ko'?c.ko:c.zh;panel.querySelector('[data-paper-language="'+lang+'"]').textContent=version&&version.status==='available'?text.split(' · ')[0]:text;});
     $("original-exam-heading").textContent = c.title; $("original-exam-format").textContent = paper.format.itemCount + " " + c.items + " · " + paper.format.durationMinutes + " " + c.minutes;

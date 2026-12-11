@@ -361,7 +361,8 @@ body.academy-page.page-paper-review { color: #182230; background: #f5f6f8; backg
 .original-exam-panel { grid-column: 1 / -1; margin-bottom: 16px; padding: clamp(16px, 2vw, 26px); border: 1px solid #d8d1df; border-top: 3px solid var(--review-accent); border-radius: 4px; background: #fff; }
 .paper-language-options { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 14px; }
 .paper-language-options>strong { font-size: .8rem; margin-right: 5px; }
-.paper-language-options button { min-height: 40px; padding: 8px 10px; border: 1px solid #c8b5de; border-radius: 6px; font: inherit; font-size: .75rem; color: var(--review-accent-strong); background: #f5f1f8; }
+.paper-language-options button, #paper-chinese-web-link:not([hidden]) { min-height: 40px; padding: 8px 10px; border: 1px solid #c8b5de; border-radius: 6px; font: inherit; font-size: .75rem; color: var(--review-accent-strong); background: #f5f1f8; }
+#paper-chinese-web-link:not([hidden]) { display: inline-flex; align-items: center; background: #fff; text-decoration: none; }
 .paper-language-options button:disabled { color: #84768e; border-color: #e1dbe7; background: #f3f0f6; }
 .original-exam-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .original-exam-bar>div { display: grid; gap: 5px; margin-right: auto; }

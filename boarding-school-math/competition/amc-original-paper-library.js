@@ -142,5 +142,13 @@
     return route && route !== "https://live.poshenloh.com/past-contests" ? `${route}/problem/${number}` : "";
   }
 
-  return Object.freeze({ schemaVersion: "2.5.0", archives: archives, archiveFor: archiveFor, studyYearsFor: studyYearsFor, formsFor: formsFor, contestCount: contestCount, seasonalForm: seasonalForm, formLabel: formLabel, paperTitle: paperTitle, archiveRoute: archiveRoute, printRoute: printRoute, answerRoute: answerRoute, solutionsRoute: solutionsRoute, problemRoute: problemRoute, formatFor: formatFor });
+  function chineseStudyRoute(programId, year, form, questionNumber) {
+    if (!studyYearsFor(programId).includes(Number(year))) return "";
+    const route = questionNumber === undefined
+      ? archiveRoute(programId, year, form)
+      : problemRoute(programId, year, form, questionNumber);
+    return route ? route.replace("/past-contests/", "/zh/past-contests/") : "";
+  }
+
+  return Object.freeze({ schemaVersion: "2.5.0", archives: archives, archiveFor: archiveFor, studyYearsFor: studyYearsFor, formsFor: formsFor, contestCount: contestCount, seasonalForm: seasonalForm, formLabel: formLabel, paperTitle: paperTitle, archiveRoute: archiveRoute, printRoute: printRoute, answerRoute: answerRoute, solutionsRoute: solutionsRoute, problemRoute: problemRoute, chineseStudyRoute: chineseStudyRoute, formatFor: formatFor });
 });

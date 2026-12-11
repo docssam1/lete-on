@@ -1220,6 +1220,30 @@ test("unmatched source concepts do not silently turn into unrelated similar prob
  await page.close();
 });
 
+test("the Chinese web paper follows the selected form and the interface language", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(`${url}?grade=9&program=amc10&year=2021&form=D&locale=ko`);
+    const chinese = page.locator("#paper-chinese-web-link");
+    const print = page.locator("#archive-print-link");
+    assert.equal(await chinese.getAttribute("href"), "https://live.poshenloh.com/zh/past-contests/amc10/2021D");
+    assert.match(await print.getAttribute("href"), /pdf\/amc10-2021D-exam\.pdf$/);
+    for (const [locale, label] of [["en", "Chinese paper online ↗"], ["zh-Hans", "中文网页试卷 ↗"], ["ko", "중국어 웹 시험지 ↗"]]) {
+      await page.locator("[data-boarding-content-locale]").selectOption(locale);
+      assert.equal(await chinese.textContent(), label);
+      assert.equal(await chinese.isVisible(), true);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    }
+    await page.locator("#archive-form").selectOption("B", { force: true });
+    assert.equal(await chinese.getAttribute("href"), "https://live.poshenloh.com/zh/past-contests/amc10/2021B");
+    await page.locator("#archive-year").selectOption("2018", { force: true });
+    assert.equal(await chinese.isHidden(), true);
+    assert.equal(await chinese.getAttribute("href"), null);
+  } finally {
+    await page.close();
+  }
+});
+
 test('original-paper test preserves the deadline and answers on reload, grades automatically on expiry, and displays the matching paper band',async()=>{
  const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  const pdf=require('./paper-pdf-fixture.cjs')(3);await page.route('**/images/past-contests/pdf/**',r=>r.fulfill({contentType:'application/pdf',headers:{'access-control-allow-origin':'*'},body:pdf}));
@@ -1227,8 +1251,11 @@ test('original-paper test preserves the deadline and answers on reload, grades a
  assert.equal(await page.locator('[data-paper-language="en"]').isEnabled(),true);
  for(const lang of ['ko','zh-Hans'])assert.equal(await page.locator(`[data-paper-language="${lang}"]`).isDisabled(),true);
  assert.equal(await page.locator('#original-exam-start').isDisabled(),true);
+ assert.equal(await page.locator('#paper-chinese-web-link').isVisible(),true);
  await page.locator('[data-paper-year="2025"]').click();await page.waitForFunction(()=>document.querySelector('#paper-book').dataset.renderState==='ready');
  await page.locator('#original-exam-start').click();assert.equal(await page.evaluate(()=>GFIELDOriginalPaperExam.isRunning()),true);
+ assert.equal(await page.locator('#paper-chinese-web-link').isHidden(),true);
+ assert.equal(await page.locator('#paper-chinese-web-link').getAttribute('href'),null);
  assert.equal(await page.locator('[data-review-program="amc10"]').isDisabled(),true);assert.equal(await page.locator('#apply-answer-key').isVisible(),false);
  await page.locator('#book-tab-answers').click();const answers=await page.evaluate(()=>Array.from({length:25},(_,i)=>GFIELDAMCOriginalAnswerKeyReference.answerFor('amc8',2025,'',i+1).correctAnswer));
  for(let i=0;i<answers.length;i++)await page.locator(`.paper-mark-row:has([data-question="${i+1}"]) [data-omr-choice="${answers[i]}"]`).click();
@@ -1240,6 +1267,7 @@ test('original-paper test preserves the deadline and answers on reload, grades a
  // Move the persisted practice clock to its boundary; the production deadline path must submit without a click.
  await page.evaluate(k=>{const row=JSON.parse(sessionStorage.getItem(k));row.deadline=Date.now()+1200;row.startedAt=row.deadline-40*60000;sessionStorage.setItem(k,JSON.stringify(row));},clockKey);
  await page.reload({waitUntil:'networkidle'});await page.waitForFunction(()=>GFIELDOriginalPaperExam.isSubmitted());
+ assert.equal(await page.locator('#paper-chinese-web-link').isVisible(),true);
  assert.equal(await page.locator('.review-report').isVisible(),true);assert.equal(await page.locator('.saved-diagnostic-entry').count(),1);
  const paper=page.locator('[data-paper-year="2025"]');assert.match(await paper.textContent(),/25 \/ 25/);assert.match(await paper.textContent(),/상위 1% 점수 구간/);assert.match(await paper.textContent(),/✓ 완료/);
  assert.equal(await paper.getAttribute('data-study-state'),'complete');assert.equal(await page.locator('[data-review-program="amc10"]').isEnabled(),true);

@@ -366,7 +366,7 @@ test('a 2026 contest solution opens its matched original practice and grades it 
   assert.match(await dlg.locator('.sb-paper-name').innerText(),/2026 AMC 12 B/);
 });
 
-test('language buttons keep the original source and localise the annotated solution',async t=>{
+test('language buttons link to the bilingual original and localise the annotated solution',async t=>{
   const page=await pageFor(t,{program:'amc8',year:2023,locale:'en',number:12,board:'review'},{width:320,height:844});
   const dlg=board(page);
   const original=dlg.locator('.sb-original-host .sb-original-link');
@@ -378,7 +378,8 @@ test('language buttons keep the original source and localise the annotated solut
   assert.equal(await original.getAttribute('href'),url);
   assert.equal(await languageButton(dlg,'ko').evaluate(button=>document.activeElement===button),true);
   await languageButton(dlg,'zh-Hans').click();
-  assert.equal(await original.getAttribute('href'),url);
+  assert.equal(await original.getAttribute('href'),'https://live.poshenloh.com/zh/past-contests/amc8/2023/problem/12');
+  assert.equal(await original.textContent(),'查看中英双语原题 ↗');
   assert.equal(await dlg.locator('.sb-printed-no').textContent(),'第12题');
   const bounds=await dlg.locator('.sb-head-tools').boundingBox();
   assert.ok(bounds.x>=0 && bounds.x+bounds.width<=320);
