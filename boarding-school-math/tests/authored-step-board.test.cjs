@@ -12,50 +12,51 @@ function context(){
   vm.runInContext('let pack=null,lang="ko";'+source.slice(source.indexOf('  const motionBase='),source.indexOf('  const clearMotion='))+';globalThis.audit={motionFiles,sceneFor,specificSceneFor,set(p,l){pack=p;lang=l;paperLoads.set(paperKey(p.paper),true)}}',c);
   c.GFIELDProcessPlayer={};return c;
 }
-test('all 52 authored packs keep specific renderers first; every other localized step has exact nonempty ink',()=>{
-  const c=context(),counts={amc10:[0,0,0],amc12:[0,0,0],aime:[0,0,0]};let totalSteps=0,multipart=0,boardSteps=0;
+test('all 52 authored packs select a dedicated board for every question and locale',()=>{
+  const c=context();
+  const counts={amc10:[0,0],amc12:[0,0],aime:[0,0]};
+  let checkedSteps=0;
   for(const program of Object.keys(counts))for(const year of c.GFIELDAMCOriginalPaperLibrary.studyYearsFor(program))for(const form of c.GFIELDAMCOriginalPaperLibrary.formsFor(program,year)){
     const paper={program,year,form},entry=c.GFIELDPublicPaperEditions.solutionEntryFor(program,year,form);
     const pack=program==='aime'?c.GFIELDPaperReviewStudy.solutionPackFor(paper):JSON.parse(read(entry.url.replace(/^\.\//,'')));
-    assert.ok(pack);counts[program][0]++;
+    assert.ok(pack);
+    counts[program][0]++;
     for(const f of c.audit.motionFiles(paper)||[])vm.runInContext(read('prototypes/'+f.split('?')[0]),c);
     for(const item of pack.items){
       counts[program][1]++;
-      for(const [li,locale] of languages.entries()){
-        c.audit.set(pack,locale);const v=item.versions[locale],specific=c.audit.specificSceneFor(item.number,v.steps.length);
-        if(!li&&specific.scene)counts[program][2]++;
-        if(!li)totalSteps+=v.steps.length;
-        for(let k=0;k<=v.steps.length;k++){
-          const found=c.audit.sceneFor(item.number,v,k);assert.ok(found.scene);
-          if(specific.scene){assert.equal(found.scene.render,specific.scene.render);continue;}
-          assert.equal(found.scene.kind,'authored-equations');const svg=found.scene.render(k,1,li);
-          if(!k){assert.equal(svg,'');continue;}
-          assert.match(svg,/<g class="sb-handwritten-math/);assert.doesNotMatch(svg,/\b(?:NaN|undefined|Infinity)\b/);
-          assert.ok(svg.includes('<desc data-authored-step="'+k+'">'+c.GFIELDProcessInk.esc(v.steps[k-1])+'</desc>'));
-          assert.match(svg,/aria-current="step"/);
-          // Every handwritten row of every part concatenates back to the exact authored source. No algebra is inferred,
-          // and no part is taller than the standard board, so a long step is never shrunk to fit.
-          const api=c.GFIELDAuthoredStepBoard;let rows='';
-          assert.equal(found.scene.pages,api.pagesFor(v.steps[k-1]));
-          for(let page=0;page<found.scene.pages;page++){
-            const part=api.create(v.steps,k,page),partSvg=part.render(k,1,li);
-            assert.equal(part.render.viewBox,'0 0 500 275','part '+(page+1)+' keeps the standard height');
-            assert.ok(Array.from(partSvg.matchAll(/<title>/g)).length<=api.ROWS_PER_PAGE);
-            if(found.scene.pages>1)assert.match(partSvg,new RegExp('· '+['부분','Part','部分'][li]+' '+(page+1)+'/'+found.scene.pages+'</text>'));
-            else assert.doesNotMatch(partSvg,new RegExp(['부분','Part','部分'][li]+' \\d+/'));
-            rows+=Array.from(partSvg.matchAll(/<title>([\s\S]*?)<\/title>/g),m=>m[1]).join('');
-            if(page===0)assert.equal(partSvg,svg,'part 1 is the default board');
-          }
-          assert.equal(api.create(v.steps,k,found.scene.pages),null,'no part beyond the last');
-          assert.equal(rows,c.GFIELDProcessInk.esc(v.steps[k-1]));
-          boardSteps++;if(found.scene.pages>1)multipart++;
-          assert.equal(found.scene.render(k+1,1,li),'','cannot draw a future step');
-          const start=found.scene.render(k,0,li);assert.doesNotMatch(start,/class="sb-handwritten-math/);
+      for(const locale of languages){
+        const version=item.versions[locale];
+        const label=[program,year,form,item.number,locale].join(' ');
+        c.audit.set(pack,locale);
+        const dedicated=c.audit.specificSceneFor(item.number,version.steps.length);
+        assert.ok(dedicated.registered&&dedicated.scene,label);
+        for(let stage=0;stage<=version.steps.length;stage++){
+          assert.equal(c.audit.sceneFor(item.number,version,stage).scene?.render,dedicated.scene.render,label);
         }
+        checkedSteps+=version.steps.length;
       }
     }
   }
-  assert.deepEqual(counts,{amc10:[18,450,146],amc12:[18,450,198],aime:[16,240,0]});assert.equal(totalSteps,3466);console.log("authored-board step-locales",boardSteps,"in more than one part",multipart);
+  assert.deepEqual(counts,{amc10:[18,450],amc12:[18,450],aime:[16,240]});
+  assert.equal(checkedSteps,11556);
+});
+test('fallback handwriting preserves every row in a multipart step',()=>{
+  const c=context(),api=c.GFIELDAuthoredStepBoard;
+  const steps=[Array.from({length:10},(_,i)=>'Let x'+(i+1)+' = '+(i+1)+' / 12.').join(' '),'FINAL_SENTINEL'];
+  const pages=api.pagesFor(steps[0]);
+  assert.ok(pages>1);
+  let rows='';
+  for(let page=0;page<pages;page++){
+    const board=api.create(steps,1,page),svg=board.render(1,1,1);
+    assert.equal(board.render.viewBox,'0 0 500 275');
+    assert.ok(Array.from(svg.matchAll(/<title>/g)).length<=api.ROWS_PER_PAGE);
+    assert.ok(svg.includes('· Part '+(page+1)+'/'+pages+'</text>'));
+    assert.doesNotMatch(svg,/FINAL_SENTINEL|\b(?:NaN|undefined|Infinity)\b/);
+    rows+=Array.from(svg.matchAll(/<title>([\s\S]*?)<\/title>/g),match=>match[1]).join('');
+    assert.equal(board.render(2,1,1),'');
+  }
+  assert.equal(rows,c.GFIELDProcessInk.esc(steps[0]));
+  assert.equal(api.create(steps,1,pages),null);
 });
 test('missing steps stay absent; a prose-only step and unsupported glyphs are preserved without invented math',()=>{
   const c=context(),api=c.GFIELDAuthoredStepBoard;
@@ -92,10 +93,21 @@ before(async()=>{
   browser=await chromium.launch({executablePath:process.env.GFIELD_CHROME_EXECUTABLE});
 });
 after(async()=>{await browser?.close();server?.closeAllConnections();if(server)await new Promise(r=>server.close(r));});
+async function simulateMissingDedicatedBoard(page,program,form){
+  // Keep offline behavior in the test while simulating a missing per-paper drawing asset.
+  const missing=new Set(['motion-'+program+'-2026-'+form.toLowerCase()+'.js']);
+  if(program==='amc12')missing.add('motion-amc10-2026-'+form.toLowerCase()+'.js');
+  await page.route('**/*',route=>{
+    const url=new URL(route.request().url());
+    if(url.origin!==base)return route.abort();
+    if(missing.has(path.basename(url.pathname)))return route.fulfill({status:404,body:''});
+    return route.continue();
+  });
+}
 for(const program of ['amc10','amc12','aime'])test(program+' tutor synchronizes locale, ink, controls and answer gate offline with reduced motion',async t=>{
   const p=await browser.newPage({viewport:{width:844,height:390},reducedMotion:'reduce'});t.after(()=>p.close());const errors=[];p.on('pageerror',e=>errors.push(e.message));
-  await p.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
   const form=program==='aime'?'II':'A',year=2026;
+  await simulateMissingDedicatedBoard(p,program,form);
   await p.goto(base+'/competition-paper-review.html?grade=9&program='+program+'&year='+year+'&form='+form+'&locale=en#'+program+'-'+year+form+'-q1',{waitUntil:'domcontentloaded'});
   const d=p.locator('#paper-tutor[open]');await d.locator('.tutor-art-label').waitFor();
   // Before the first step: a short natural label in every locale; English stays selected afterwards.
@@ -110,7 +122,8 @@ for(const program of ['amc10','amc12','aime'])test(program+' tutor synchronizes 
     assert.equal(await host.locator('desc[data-authored-step]').textContent(),expected);
     // One short label line, then a light-teal highlight and every stroke fully inside the visible board.
     const head={ko:'풀이 판서 · 단계',en:'Worked solution · Step','zh-Hans':'解题板书 · 步骤'}[locale];
-    assert.match(await host.locator('svg text').first().textContent(),new RegExp('^'+head+' 1 / \\d+$'));
+    const part={ko:'부분',en:'Part','zh-Hans':'部分'}[locale];
+    assert.match(await host.locator('svg text').first().textContent(),new RegExp('^'+head+' 1 / \\d+(?: · '+part+' 1/\\d+)?$'));
     const look=await host.locator('g.tutor-authored-ink').evaluate(g=>{
       const rect=g.querySelector('rect'),style=getComputedStyle(rect),frame=g.ownerSVGElement.getBoundingClientRect(),C=window.GFIELDProcessInk.C;
       const within=b=>b.left>=frame.left-1&&b.right<=frame.right+1&&b.top>=frame.top-1&&b.bottom<=frame.bottom+1;
@@ -135,8 +148,9 @@ for(const program of ['amc10','amc12','aime'])test(program+' tutor synchronizes 
   await p.evaluate(()=>{window.GFIELDOriginalPaperExam={isRunning:()=>true};});
   await d.locator('[data-action=next]').click();assert.equal(await p.locator('#paper-tutor').evaluate(e=>e.open),false);assert.deepEqual(errors,[]);
 });
-test('normal motion uses the existing quick draw and replay controls without advancing the authored step',async t=>{
+test('fallback uses quick draw and replay without advancing the authored step',async t=>{
   const p=await browser.newPage({reducedMotion:'no-preference'});t.after(()=>p.close());
+  await simulateMissingDedicatedBoard(p,'amc10','A');
   await p.goto(base+'/competition-paper-review.html?grade=9&program=amc10&year=2026&form=A&locale=en#amc10-2026A-q1',{waitUntil:'networkidle'});
   const d=p.locator('#paper-tutor[open]');await d.locator('[data-action=next]').click();
   const host=d.locator('[data-board-kind="authored-equations"]');
