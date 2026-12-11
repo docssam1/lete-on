@@ -440,7 +440,7 @@
         "ko": {
           "title": "두 진법의 자리값으로 밑과 숫자 찾기",
           "steps": [
-            "32d를 n진법에서 풀어 쓰면 3n² + 2n + d = 263이야. d는 6진법에도 쓰이므로 0 ≤ d ≤ 5야.",
+            "첫 조건에서 3n² + 2n + d = 263이야. d는 6진법 수 11d1에도 쓰이는 숫자이므로 0 ≤ d ≤ 5야.",
             "따라서 3n² + 2n은 258부터 263 사이야. 이 식은 양의 정수 n에서 증가하고 n = 8, 9, 10일 때 각각 208, 261, 320이야. 따라서 n = 9, d = 2야.",
             "확인하면 9진법의 324와 6진법의 1121은 각각 3 × 81 + 2 × 9 + 4 = 265와 216 + 36 + 2 × 6 + 1 = 265야. 그러므로 n + d = 11이야."
           ],
@@ -449,7 +449,7 @@
         "en": {
           "title": "Use place value in both bases to find the base and digit",
           "steps": [
-            "The first number gives 3n² + 2n + d = 263. The digit d also occurs in base six, so 0 ≤ d ≤ 5.",
+            "The first equality gives 3n² + 2n + d = 263. The digit d also appears in the base-six numeral 11d1, so 0 ≤ d ≤ 5.",
             "Therefore 3n² + 2n lies between 258 and 263. It increases with positive n and has values 208, 261 and 320 at n = 8, 9 and 10. Thus n = 9 and d = 2.",
             "Check the second condition: base-nine 324 is 3 × 81 + 2 × 9 + 4 = 265, and base-six 1121 is 216 + 36 + 2 × 6 + 1 = 265. Hence n + d = 11."
           ],
@@ -458,7 +458,7 @@
         "zh-Hans": {
           "title": "利用两个进制的位值求底数和数码",
           "steps": [
-            "按 n 进制展开 32d，得 3n² + 2n + d = 263。数码 d 也出现在六进制中，所以 0 ≤ d ≤ 5。",
+            "第一个等式给出 3n² + 2n + d = 263。d 也是六进制数 11d1 的一位，所以 0 ≤ d ≤ 5。",
             "因此 3n² + 2n 在258和263之间。这个式子随正整数 n 增大而增大，在 n 为8、9、10时分别为208、261、320。所以 n = 9、d = 2。",
             "检验第二个条件：九进制 324 等于 3 × 81 + 2 × 9 + 4 = 265，六进制 1121 等于 216 + 36 + 2 × 6 + 1 = 265。因此 n + d = 11。"
           ],
@@ -549,7 +549,7 @@
           "title": "끝자리를 5로 고정하고 각 자리의 합 확인하기",
           "steps": [
             "15의 배수이므로 끝자리는 0이나 5야. 왼쪽부터 숫자가 꼭 커져야 하므로 양의 정수의 끝에 0은 올 수 없어. 따라서 끝자리는 5야.",
-            "그 앞에 올 수 있는 숫자는 1, 2, 3, 4이며, 골라 놓으면 순서는 작은 것부터 하나로 정해져. 3의 배수가 되려면 고른 숫자의 합이 3으로 나누어 1이 남아야 해.",
+            "0이 나오면 오름차순에서 첫 자리에 와야 하므로 제외해. 5 앞에는 1, 2, 3, 4 중 일부가 오고, 그 합을 3으로 나눈 나머지가 1이어야 해.",
             "한 자리만 고르면 {1}, {4}, 두 자리는 {1, 3}, {3, 4}, 세 자리는 {1, 2, 4}, 네 자리는 {1, 2, 3, 4}가 가능해.",
             "만들어지는 수는 15, 45, 135, 345, 1245, 12345로 모두 6개야."
           ],
@@ -559,7 +559,7 @@
           "title": "Fix the final digit at 5 and check the digit sum",
           "steps": [
             "A multiple of 15 ends in 0 or 5. A positive integer with strictly increasing digits cannot end in 0, so it must end in 5.",
-            "Earlier digits form a subset of 1, 2, 3 and 4, with a unique increasing order. For divisibility by 3, their sum must have remainder 1 modulo 3.",
+            "A zero would have to come first, so exclude it. Choose any subset of 1, 2, 3 and 4 before the 5. Its sum must have remainder 1 modulo 3.",
             "The valid subsets by size are {1}, {4} for one digit, {1, 3}, {3, 4} for two, {1, 2, 4} for three, and {1, 2, 3, 4} for four.",
             "This gives 15, 45, 135, 345, 1245 and 12345, a total of six."
           ],
@@ -569,7 +569,7 @@
           "title": "固定末位为5，再检查数位和",
           "steps": [
             "15的倍数以0或5结尾。正整数的各位若严格递增，末位不能是0，因此只能是5。",
-            "前面的数码从1、2、3、4中选择，选定后按递增顺序只有一种排列。要被3整除，所选数码的和除以3须余1。",
+            "若有0，就必须放在首位，因此排除。5 前可选 1、2、3、4 中的若干个，所选数字之和除以3必须余1。",
             "选一位可用 {1}、{4}，选两位可用 {1, 3}、{3, 4}，选三位可用 {1, 2, 4}，选四位可用 {1, 2, 3, 4}。",
             "所得整数为15、45、135、345、1245、12345，共6个。"
           ],
@@ -623,7 +623,7 @@
           "steps": [
             "첫 홀수 전에 세 짝수 눈을 모두 보려면 첫 시행이 짝수여야 해. 확률은 3/6이야.",
             "짝수 눈을 하나 봤다면, 이미 본 눈은 결과에 영향이 없어서 다시 나오면 넘겨. 관심 있는 다섯 눈에는 아직 보지 못한 짝수 두 개와 홀수 세 개가 있어. 이들 중 처음 나온 눈이 새 짝수일 확률은 2/5야.",
-            "짝수 두 개를 모은 뒤에는 남은 새 짝수 하나와 홀수 세 개를 비교해. 새 짝수가 먼저 나올 확률은 1/4이야.",
+            "이미 본 두 짝수의 반복을 모두 빼면 보지 못한 짝수 1개와 홀수 3개가 남아. 네 눈 중 처음 나오는 눈은 모두 같은 확률이므로 새 짝수가 먼저 나올 확률은 1/4이야.",
             "세 단계를 이어 곱하면 (3/6)(2/5)(1/4) = 1/20이야."
           ],
           "check": "처음부터 세 번만 굴리는 문제와 무엇이 달라지는지 확인해 봐."
@@ -633,7 +633,7 @@
           "steps": [
             "The first roll must be even, with probability 3/6.",
             "After seeing one even face, ignore repetitions of that face. The five relevant faces are two unseen even faces and three odd faces. The chance that the first relevant roll is a new even face is 2/5.",
-            "After seeing two even faces, there is one unseen even face and three odd faces. The chance that the new even face comes first is 1/4.",
+            "Ignore repeats of both even faces already seen. Each of the four other faces is equally likely to come next, and only one is even. The chance is 1/4.",
             "Multiplying the three conditional probabilities gives (3/6)(2/5)(1/4) = 1/20."
           ],
           "check": "Explain what would change if the die could only be rolled three times."
@@ -643,7 +643,7 @@
           "steps": [
             "第一掷必须是偶数点，概率是 3/6。",
             "出现过一种偶数点后，忽略这种点数的重复。需要比较的是两种没出现过的偶数点与三种奇数点。最先出现的这五种点数之一为新偶数点的概率是 2/5。",
-            "收集两种偶数点后，剩下一种新偶数点与三种奇数点。新偶数点先出现的概率为 1/4。",
+            "忽略两个已出现的偶数的重复。其余四个面等可能先出现，其中只有一个是新偶数，概率为 1/4。",
             "三步的条件概率相乘，得 (3/6)(2/5)(1/4) = 1/20。"
           ],
           "check": "若最多只能掷三次，和本题会有什么区别？"
@@ -815,7 +815,7 @@
           "title": "동전 중심이 놓일 수 있는 영역의 넓이 계산하기",
           "steps": [
             "동전의 반지름은 1/2이므로 중심은 바깥 정사각형의 각 변에서 적어도 1/2 떨어져 있어. 중심이 놓일 수 있는 7 × 7 영역의 넓이는 49야.",
-            "왼쪽 아래 검은 삼각형의 빗변을 원래 정사각형에서 x + y = 2로 놓자. 중심이 삼각형에 닿으려면 이 선을 바깥쪽으로 1/2 민 x + y = 2 + √2/2 이하여야 해. 안쪽 정사각형에서는 각 모서리에 두 직각변이 1 + √2/2인 직각삼각형이 생겨 네 넓이의 합은 3 + 2√2야.",
+            "왼쪽 아래 검은 삼각형의 빗변 x + y = 2를 바깥으로 1/2만큼 밀면 x + y = 2 + √2/2야. 중심이 놓이는 정사각형에서 이 선이 만드는 직각삼각형의 두 직각변은 1 + √2/2야. 네 모서리의 넓이 합은 3 + 2√2야.",
             "가운데 마름모에 닿는 중심 영역은 마름모의 넓이 8, 네 변 바깥쪽 폭 1/2 띠의 넓이 4√2, 네 꼭짓점에서 이어 붙인 반지름 1/2 원의 넓이 π/4를 더한 값이야.",
             "이 다섯 영역은 서로 겹치지 않아. 확률은 (11 + 6√2 + π/4)/49 = (44 + 24√2 + π)/196이므로 a + b = 68이야."
           ],
@@ -825,7 +825,7 @@
           "title": "Find the possible centres of coins that touch black",
           "steps": [
             "The coin radius is 1/2, so its centre lies at least 1/2 from every outer edge. The allowed square has side 7 and area 49.",
-            "For the bottom-left black triangle, write the hypotenuse as x + y = 2. Moving this line outward by 1/2 gives x + y = 2 + √2/2. Inside the allowed square, this cuts off a right triangle with both legs 1 + √2/2. The four corners contribute area 3 + 2√2.",
+            "Shift the corner hypotenuse x + y = 2 outward by 1/2 to x + y = 2 + √2/2. In the allowed square this cuts off a right triangle with legs 1 + √2/2. The four corners total 3 + 2√2.",
             "For the centre diamond, add its area 8, the four outside strips of width 1/2 with total area 4√2, and the four sectors which together have area π/4.",
             "These five regions do not overlap. The probability is (11 + 6√2 + π/4)/49 = (44 + 24√2 + π)/196, giving a + b = 68."
           ],
@@ -864,7 +864,7 @@
           "steps": [
             "Write g(j) for the game value of a wall of length j, with g(0) = 0. After removing one brick or two adjacent bricks, the leftover lengths a and b have combined value g(a) XOR g(b). Here XOR is bitwise exclusive or.",
             "Define g(j) as the least nonnegative integer missing among its reachable values. For lengths 0 through 6, the values are 0, 1, 2, 3, 1, 4, 3. For example, length 4 reaches values 0, 2 and 3, so g(4) = 1.",
-            "A zero XOR across the walls is a losing position for the player to move. Any move changes one wall value, breaking zero. If the XOR is nonzero, choose a wall with a set bit at the highest set bit of the XOR. Reducing its value to its XOR with the total is possible by the least-missing rule and makes the total zero.",
+            "Every move changes one wall value, so zero XOR cannot stay zero. For nonzero XOR T, choose a wall value v sharing the highest set bit of T. Then v XOR T < v, so it is reachable by the least-missing rule and makes the total zero.",
             "Only the option (6, 2, 1) has zero XOR, since its wall values are 3, 2 and 1. Beth can win from that position as the second player."
           ],
           "check": "Explain why the value assigned to a wall never equals the value immediately after a move on it."
@@ -902,7 +902,7 @@
           "steps": [
             "At m = 2/3, column x contains ⌊2x/3⌋ points on or below the line. For x = 3k − 2, 3k − 1 and 3k, these counts are 2k − 2, 2k − 1 and 2k. Summing for k from 1 to 10 gives 300.",
             "Moving below m = 2/3 loses points on that line, including (3, 2). The upper endpoint is the least point slope y/x greater than 2/3.",
-            "Write the gap as (3y − 2x)/(3x). If the numerator is at least 2, the gap is at least 2/90. With numerator 1, x must leave remainder 1 modulo 3, so its maximum is 28. This gives y = 19 and a smaller gap, 1/84.",
+            "The gap is (3y − 2x)/(3x). A numerator of at least 2 gives a gap of at least 2/90. For numerator 1, x has remainder 1 mod 3. Its largest value is 28, giving y = 19 and the smaller gap 1/84.",
             "Thus 2/3 ≤ m < 19/28. The interval length is 1/84, giving a + b = 85."
           ],
           "check": "Explain why (28, 19) is already counted at the upper endpoint."

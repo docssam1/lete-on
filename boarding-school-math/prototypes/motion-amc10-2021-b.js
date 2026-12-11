@@ -232,8 +232,231 @@
     'Compare the slope that includes 300 points with the first slope that adds another point.',
     '比较恰好包含300点的斜率与第一个新增点对应的斜率。'];
 
+
+  function integerDistanceFromZero(step,t,locale){
+    const pos=n=>240+19*n;
+    let art=mark('number-line-boundary-at-three-pi',
+      segment([40,181],[440,181],C.line,2)+
+      Array.from({length:21},(_,i)=>i-10).map(n=>segment([pos(n),175],[pos(n),187],C.line,1.2)).join('')+
+      segment([pos(-3*Math.PI),181],[pos(3*Math.PI),181],C.blue,3)+
+      [-3*Math.PI,3*Math.PI].map(n=>circle([pos(n),181],4,C.blue,'white',2)).join('')+
+      label(pos(-3*Math.PI),153,'−3π',C.blue,19)+label(pos(3*Math.PI),153,'3π',C.blue,19)+
+      label(240,68,'9 < 3π < 10',C.ink,26));
+    if(step===2)art+=mark('number-line-integer-count',
+      Array.from({length:19},(_,i)=>dot(pos(i-9),181,3.7,{fill:i===9?C.gold:C.teal})).join('')+
+      label(pos(-9),211,'−9',C.teal,18)+label(pos(0),211,'0',C.gold,18)+label(pos(9),211,'9',C.teal,18)+
+      write(240,267,['9 + 1 + 9 = 19'],t,{size:24}));
+    return art;
+  }
+  integerDistanceFromZero.prompt=['수직선에서 −3π와 3π 사이의 정수를 표시해 보자.',
+    'Mark the integers between −3π and 3π.',
+    '在数轴上标出 −3π 与 3π 之间的整数。'];
+
+  function signsUnderSquareRoot(step,t,locale){
+    let art=mark('radicals-root-of-square-is-absolute',label(240,62,'√(u²) = |u|',C.blue,26)+
+      label(136,111,'|3 − 2√3|',C.gold,24)+label(353,111,'|3 + 2√3|',C.teal,24));
+    if(step>=2)art+=mark('radicals-compare-squares',
+      label(240,162,'12 > 9  ⇒  2√3 > 3',C.ink,24)+
+      label(136,209,'2√3 − 3',C.gold,24)+label(353,209,'3 + 2√3',C.teal,24));
+    if(step===3)art+=mark('radicals-cancel-constants',write(240,269,['4√3'],t,{size:27}));
+    return art;
+  }
+  signsUnderSquareRoot.prompt=['제곱근을 절댓값으로 바꾸고 각 괄호 안의 부호를 확인하자.',
+    'Rewrite the square roots as absolute values and check the signs.',
+    '把平方根化为绝对值，再判断绝对值内的符号。'];
+
+  function twoDebateTeams(step,t,locale){
+    let art=mark('debate-two-equal-counts',
+      note(133,55,locale,'11학년 대표','Junior team members','十一年级队员')+
+      note(351,55,locale,'12학년 대표','Senior team members','十二年级队员')+
+      frac(133,105,'j','4',{color:C.blue,size:22})+
+      label(241,113,'=',C.muted,24)+frac(351,105,'28 − j','10',{color:C.teal,size:22}));
+    if(step>=2)art+=mark('debate-clear-denominators',
+      label(241,178,'10j = 4(28 − j)',C.blue,23)+label(241,221,'14j = 112',C.teal,22));
+    if(step===3)art+=mark('debate-eight-juniors',write(241,273,['j = 8'],t,{size:24}));
+    return art;
+  }
+  twoDebateTeams.prompt=['두 학년에서 토론팀에 들어간 학생 수를 각각 식으로 나타내자.',
+    'Write an expression for the number of debate-team members in each grade.',
+    '分别列出两个年级参加辩论队的人数。'];
+
+  function shirtPairs(step,t,locale){
+    let art=mark('shirts-blue-pairs-first',
+      rect(54,75,295,40,{fill:'#e6eef9',stroke:C.blue})+
+      label(125,64,words(locale,'파란색 57벌','57 blue shirts','57 件蓝色衬衫'),C.blue,18)+
+      segment([291,75],[291,115],C.line,2)+label(181,102,'23 × 2 = 46',C.blue,22)+
+      label(321,102,'11',C.blue,22));
+    if(step===2)art+=mark('shirts-pair-the-yellow-shirts',
+      rect(54,163,295,40,{fill:'#f2e8d7',stroke:C.gold})+
+      label(125,152,words(locale,'노란색 75벌','75 yellow shirts','75 件黄色衬衫'),C.gold,18)+
+      segment([107,163],[107,203],C.line,2)+label(81,191,'11',C.gold,21)+
+      label(223,191,'75 − 11 = 64',C.gold,23)+segment([321,120],[81,154],C.muted,1.6,'4 3')+
+      write(241,267,['64 ÷ 2 = 32'],t,{size:24}));
+    return art;
+  }
+  shirtPairs.prompt=['같은 색으로 짝지은 파란 셔츠를 빼고 남은 셔츠를 세어 보자.',
+    'Set aside the blue-blue pairs and count the shirts that remain.',
+    '先去掉蓝色配蓝色的衬衫，再数剩下的衬衫。'];
+
+  function agesFromProducts(step,t,locale){
+    let art=mark('ages-factor-thirty',label(240,62,'30 = 5 × 6',C.blue,26));
+    if(step>=2)art+=mark('ages-exclude-repeated-factor',
+      label(137,142,'24 = 3 × 8',C.teal,24)+label(345,142,'24 = 4 × 6',C.gold,24)+
+      segment([368,132],[399,145],C.gold,2.2)+
+      note(345,180,locale,'6이 두 번 나와요','6 would occur twice','6 会重复出现'));
+    if(step===3)art+=mark('ages-add-four-values',write(240,250,['5 + 6 + 3 + 8 = 22'],t,{size:24}));
+    return art;
+  }
+  agesFromProducts.prompt=['두 곱의 한 자리 약수 쌍을 찾고, 나이가 겹치는 쌍을 빼자.',
+    'Find one-digit factor pairs and exclude the pair that reuses an age.',
+    '找出一位数因数对，排除重复使用同一年龄的组合。'];
+
+  function weightedClassAverages(step,t,locale){
+    let art=mark('weighted-mean-seven-shares',
+      Array.from({length:7},(_,i)=>rect(45+57*i,66,53,46,{
+        fill:i<3?'#e3eef9':'#e1f0e9',stroke:i<3?C.blue:C.teal})).join('')+
+      label(126,137,'84',C.blue,23)+label(323,137,'70',C.teal,23));
+    if(step>=2)art+=mark('weighted-mean-add-weighted-scores',
+      label(240,193,'3 × 84 + 4 × 70 = 532',C.ink,24));
+    if(step===3)art+=mark('weighted-mean-divide-by-seven',write(240,266,['532 ÷ 7 = 76'],t,{size:24}));
+    return art;
+  }
+  weightedClassAverages.prompt=['인원 비에 맞춰 두 반의 평균에 각각 얼마를 곱할지 정해 보자.',
+    'Use the class-size ratio to weight each mean.',
+    '按两班人数之比给两个平均分加权。'];
+
+  function oddAndEvenDivisors(step,t,locale){
+    let art=mark('divisors-three-factors-of-two',label(240,62,'N = 34² × 63 × 270',C.ink,24)+
+      label(240,108,'N = 2³M',C.blue,25)+note(349,109,locale,'M은 홀수','M is odd','M 是奇数'));
+    if(step>=2)art+=mark('divisors-group-by-odd-part',
+      label(82,183,'d',C.blue,27)+label(185,183,'2d',C.gold,25)+
+      label(292,183,'4d',C.gold,25)+label(398,183,'8d',C.gold,25)+
+      segment([145,196],[435,196],C.gold,2)+label(290,223,'14d',C.gold,23));
+    if(step===3)art+=mark('divisors-ratio-of-sums',write(240,274,['1 : 14'],t,{size:26}));
+    return art;
+  }
+  oddAndEvenDivisors.prompt=['홀수 약수 d마다 d의 2배, 4배, 8배를 묶어 보자.',
+    'Group each odd divisor with its doubles, quadruples and eightfold multiples.',
+    '把每个奇数约数与它的2倍、4倍和8倍分在一组。'];
+
+  function twoNumeralBases(step,t,locale){
+    let art=mark('two-bases-expand-variable-digit',label(240,59,'3n² + 2n + d = 263',C.ink,24)+
+      label(240,103,'0 ≤ d ≤ 5',C.blue,23));
+    if(step>=2)art+=mark('two-bases-test-adjacent-values',
+      [208,261,320].map((value,i)=>label(113+i*128,151,'n = '+(8+i),C.muted,17)+
+        label(113+i*128,184,String(value),i===1?C.teal:C.blue,23)).join(''));
+    if(step===3)art+=mark('two-bases-confirm-and-add',
+      label(241,226,'324₉ = 1121₆ = 265',C.blue,22)+write(241,275,['9 + 2 = 11'],t,{size:23}));
+    return art;
+  }
+  twoNumeralBases.prompt=['두 진법에서 각 자리의 값을 풀어 쓰고, 숫자 d의 범위를 적용하자.',
+    'Expand the place values in both bases and use the allowed range for d.',
+    '在两个进制中展开各个位值，再利用数字 d 的取值范围。'];
+
+  function repeatedReciprocalSquares(step,t,locale){
+    let art=mark('reciprocals-square-once',
+      label(121,64,'x +',C.ink,23)+frac(191,57,'1','x',{color:C.blue,size:21})+label(274,64,'= √5',C.ink,23)+
+      label(108,124,'x² +',C.ink,23)+frac(190,117,'1','x²',{color:C.blue,size:21})+label(309,124,'= 5 − 2 = 3',C.teal,22));
+    if(step>=2)art+=mark('reciprocals-square-twice',
+      label(108,187,'x⁴ +',C.ink,23)+frac(190,180,'1','x⁴',{color:C.blue,size:21})+label(309,187,'= 9 − 2 = 7',C.teal,22));
+    if(step===3)art+=mark('reciprocals-zero-factor',write(240,265,['x⁷(7 − 7) = 0'],t,{size:25}));
+    return art;
+  }
+  repeatedReciprocalSquares.prompt=['역수와의 합을 제곱할 때 생기는 가운데 항을 확인해 보자.',
+    'Track the middle term when squaring a reciprocal sum.',
+    '观察将一个数与其倒数之和平方时的中间项。'];
+
+  function increasingMultiplesOfFifteen(step,t,locale){
+    let art=mark('uphill-last-digit-five',
+      note(153,62,locale,'끝자리 후보','Last-digit candidates','末位数字的候选')+
+      label(341,63,'0, 5',C.gold,24)+segment([317,62],[330,62],C.gold,2.5)+
+      label(340,101,'… 5',C.teal,23));
+    if(step>=2)art+=mark('uphill-digit-sum-condition',
+      label(156,139,'{1, 2, 3, 4}',C.blue,22)+label(349,139,'s ≡ 1 (mod 3)',C.ink,20));
+    if(step>=3)art+=mark('uphill-valid-subsets',
+      label(114,194,'{1}, {4}',C.blue,20)+label(344,194,'{1, 3}, {3, 4}',C.blue,20)+
+      label(114,224,'{1, 2, 4}',C.teal,20)+label(344,224,'{1, 2, 3, 4}',C.teal,20));
+    if(step===4)art+=mark('uphill-six-numbers',
+      label(240,271,'15, 45, 135, 345, 1245, 12345',C.teal,21));
+    return art;
+  }
+  increasingMultiplesOfFifteen.prompt=['끝자리를 5로 놓고, 앞자리 숫자 합이 만족해야 할 조건을 찾아보자.',
+    'Fix the last digit at 5, then find the condition on the sum of the earlier digits.',
+    '固定末位为5，再找出前面各位数字之和须满足的条件。'];
+
+  function cardGameScores(step,t,locale){
+    const cards=(x,y,ns,color)=>ns.map((n,i)=>rect(x+44*i,y,39,39,{fill:'#edf3f7',stroke:color})+
+      label(x+44*i+20,y+26,String(n),color,22)).join('');
+    let art=mark('cards-oscar-score-four',label(108,71,'Oscar: 4',C.blue,22)+cards(287,46,[1,3],C.blue));
+    if(step>=2)art+=mark('cards-aditi-score-seven',label(108,137,'Aditi: 7',C.gold,22)+cards(287,112,[2,5],C.gold));
+    if(step===3)art+=mark('cards-ravon-score-eleven',label(108,203,'Ravon: 11',C.teal,22)+
+      cards(287,178,[4,7],C.teal)+note(261,263,locale,'Ravon은 4를 받았어요','Ravon received card 4','Ravon 拿到了数字4'));
+    return art;
+  }
+  cardGameScores.prompt=['점수가 가장 작은 학생부터 가능한 두 카드를 정해 보자.',
+    'Assign the possible card pair for the lowest score first.',
+    '从得分最低的人开始确定可能的两张牌。'];
+
+  function distinctEvenDieFaces(step,t,locale){
+    const discs=(y,faces)=>faces.map((n,i)=>circle([77+i*47,y],15,n%2?C.gold:C.blue,n%2?'#f5e8d3':'#e4f0f8',1.7)+
+      label(77+i*47,y+6,String(n),n%2?C.gold:C.blue,17)).join('');
+    let art=mark('die-first-even-face',discs(60,[2,4,6,1,3,5])+frac(398,59,'3','6',{color:C.blue,size:20}));
+    if(step>=2)art+=mark('die-ignore-one-even-repeat',discs(124,[4,6,1,3,5])+frac(398,123,'2','5',{color:C.blue,size:20}));
+    if(step>=3)art+=mark('die-ignore-two-even-repeats',discs(187,[6,1,3,5])+frac(398,186,'1','4',{color:C.blue,size:20}));
+    if(step===4)art+=mark('die-product-for-all-even-faces',
+      frac(72,252,'3','6',{color:C.blue,size:19})+label(124,260,'×',C.muted,18)+
+      frac(177,252,'2','5',{color:C.blue,size:19})+label(228,260,'×',C.muted,18)+
+      frac(280,252,'1','4',{color:C.blue,size:19})+label(334,260,'=',C.muted,18)+
+      write(396,251,[['1','20']],t,{size:23}));
+    return art;
+  }
+  distinctEvenDieFaces.prompt=['이미 본 짝수를 제외하고, 아직 보지 못한 짝수가 홀수보다 먼저 나올 확률을 구하자.',
+    'Ignore the even faces already seen and count when a new even face comes before an odd one.',
+    '忽略已出现的偶数，求一个新偶数先于任一奇数出现的概率。'];
+
+  function meanWithoutExtremes(step,t,locale){
+    let art=mark('extremes-centre-sum',
+      rect(162,52,160,54,{fill:'#e4f1f7',stroke:C.blue})+label(240,87,'35m',C.blue,25)+
+      note(240,132,locale,'가운데 m개 수의 합','Sum of the middle m values','中间 m 个数之和'));
+    if(step>=2)art+=mark('extremes-restore-one-at-a-time',
+      label(93,84,'32 − 3m',C.gold,21)+label(388,84,'40 + 5m',C.teal,21));
+    if(step>=3)art+=mark('extremes-use-the-range',label(240,184,'8 + 8m = 72',C.blue,23)+
+      label(240,222,'m = 8',C.teal,22));
+    if(step===4)art+=mark('extremes-overall-mean',
+      frac(177,261,'35 × 8 + 8 + 80','10',{color:C.blue,size:18})+write(358,265,['= 36.8'],t,{size:23}));
+    return art;
+  }
+  meanWithoutExtremes.prompt=['가운데 수들의 합에 최솟값과 최댓값을 한 번에 하나씩 더해 보자.',
+    'Restore the smallest and largest values one at a time to the middle sum.',
+    '将最小值和最大值分别加回中间各数的和。'];
+
+  function threeColoursMatching(step,t,locale){
+    const palette=['#ba615e','#517fa8','#c59c46','#f5f4f0','#4e947e'];
+    const boxes=(y,order)=>order.map((index,i)=>rect(114+52*i,y,42,32,{fill:palette[index],stroke:C.line})).join('');
+    let art=mark('boxes-fix-first-arrangement',
+      label(61,62,'Ang',C.ink,18)+boxes(39,[0,1,2,3,4])+label(409,62,'5!²',C.blue,24));
+    if(step>=2)art+=mark('boxes-k-matching-positions',
+      rect(109,34,52,121,{fill:'none',stroke:C.gold,width:2})+
+      label(61,102,'Ben',C.ink,17)+boxes(79,[0,4,2,1,3])+
+      label(61,142,'Jasmin',C.ink,16)+boxes(119,[0,3,1,4,2])+
+      label(408,118,'((5 − k)!)²',C.gold,20));
+    if(step>=3)art+=mark('boxes-overlap-correction',
+      label(241,195,'5 × 24² − 10 × 6² + 10 × 2² − 5 + 1',C.ink,18));
+    if(step===4)art+=mark('boxes-exact-probability',
+      frac(123,259,'2556','14400',{color:C.blue,size:17})+label(180,265,'=',C.muted,19)+
+      frac(226,259,'71','400',{color:C.teal,size:18})+write(369,265,['71 + 400 = 471'],t,{size:18}));
+    return art;
+  }
+  threeColoursMatching.prompt=['한 사람의 배치를 고정하고, 여러 상자에서 색이 일치하는 경우가 겹치는지 살펴보자.',
+    'Fix one arrangement and correct for overlapping events across the boxes.',
+    '固定一人的摆法，再修正多个盒子颜色相同所造成的重复计数。'];
+
   window.GFIELDProcessAMC10B2021=Object.freeze({
-    7:tangentCircles,8:spiralRows,9:inverseTransforms,10:pouredVolume,11:brownieGrid,14:parallelChords,
-    20:pentagonTriangles,21:paperFold,23:coinCentres,24:brickWalls,25:latticeSlopes
+    1:integerDistanceFromZero,2:signsUnderSquareRoot,3:twoDebateTeams,4:shirtPairs,
+    5:agesFromProducts,6:weightedClassAverages,7:tangentCircles,8:spiralRows,9:inverseTransforms,
+    10:pouredVolume,11:brownieGrid,12:oddAndEvenDivisors,13:twoNumeralBases,14:parallelChords,
+    15:repeatedReciprocalSquares,16:increasingMultiplesOfFifteen,17:cardGameScores,18:distinctEvenDieFaces,
+    19:meanWithoutExtremes,20:pentagonTriangles,21:paperFold,22:threeColoursMatching,
+    23:coinCentres,24:brickWalls,25:latticeSlopes
   });
 })();
