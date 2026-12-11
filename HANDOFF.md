@@ -1,3 +1,9 @@
+### 2026-12-11 · AMC 10·12 열다섯 회차의 답안 안내 대조
+
+- 2021년 가을 AMC 10 A/B, 2023년 AMC 10 A/B, 2024년 AMC 10 A의 원책자 보존본에서 원문에 없는 답안 안내 22건을 확인했다. 스캔은 Apple Vision, 학교 보존본은 페이지의 색인 본문을 사용했다. 2023년 AMC 10 A 8번의 화씨 단위도 `°F`로 바로잡았다. [2021 가을 A형](https://www.isinj.com/mt-amc10/2021-AMC-10A-Problems%28fall%29.pdf) · [2021 가을 B형](https://www.isinj.com/mt-amc10/2021-AMC-10B-Problems%28fall%29.pdf) · [2023 A형](https://crsouth.crsd.org/uploaded/AMC_10A_2023.pdf#page=2) · [2023 B형](https://www.thethinkacademy.com/blog/wp-content/uploads/2025/10/2023AMC10B-1.pdf) · [2024 A형](https://crsouth.crsd.org/uploaded/AMC_10A_2024.pdf#page=6)
+- AMC 12에서 같은 시행일의 AMC 10 원책자 문항과 영문 지문·보기 순서·정답이 일치한 22문항에 같은 수정을 적용했다. 15회차의 정답 375개를 MAA 허가 아카이브에 대조했고, 세 언어 A4 90종 1,057쪽에서 문항과 그림·규격을 확인했다. 외장 비공개 목록은 `official-text-review-20261211`과 `shared-item-text-review-20261211`의 최신 판본을 가리킨다.
+- 답안 안내 대조 후보는 AMC 10 31문항, AMC 12 50문항이 남았다. AMC 12에서 같은 문항으로 대조한 회차는 해당 회차의 원책자 전체 대조가 남아 있다.
+
 ### 2026-12-11 · AMC 8 최근 8회 답안 형식과 막대그래프 번역
 
 - 2018·2019·2020·2022·2023·2024·2025·2026 AMC 8의 답안 형식 안내 32개를 원책자와 대조했다. 세 언어에서 원문에 없는 지시를 제거하고, 2018년 8번의 반올림 조건은 유지했다. 같은 문항의 막대값 7개를 보존해 한국어와 싱가포르 중국어 축 이름을 넣었다. 2023년 23번은 예시 그림 안내를 원책자와 맞췄다.
