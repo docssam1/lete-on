@@ -124,7 +124,10 @@ test("new contest concepts open the matching workbook lesson with its source que
     ["amc8&year=2025&grade=7", [13], "13", "remainders", "unit", "contest-remainders", 0, "ko", /나머지/],
     ["amc8&year=2026&grade=7", [17], "17", "product-and-arrangement", "unit", "contest-counting", 0, "en", /How many/],
     ["amc10&year=2025&form=A&grade=9", [24], "24", "unordered-selections", "unit", "contest-counting", 0, "zh-Hans", /多少/],
-    ["aime&year=2023&form=II&grade=10", [15], "15", "remainders", "unit", "contest-remainders", 0, "en", /remainder/]
+    ["aime&year=2023&form=II&grade=10", [15], "15", "remainders", "unit", "contest-remainders", 0, "en", /remainder/],
+    ["amc8&year=2025&grade=7", [23], "23", "difference-of-squares", "algebra2", "polynomial-structure", 3, "en", /factor/i],
+    ["amc8&year=2018&grade=7", [15], "15", "circle-and-sector-area", "geometry", "circles", 3, "zh-Hans", /扇形/],
+    ["amc8&year=2019&grade=7", [9], "9", "prisms-and-cylinders", "geometry", "measurement-modeling", 2, "ko", /원기둥/]
   ];
   try {
     for (const [paper, marks, matching, node, course, unit, lesson, locale, title] of cases) {
@@ -154,6 +157,10 @@ test("new contest concepts open the matching workbook lesson with its source que
         await linked.waitFor();
         assert.match(await linked.textContent(), title);
         assert.equal(addressed.hash, "#lesson-" + unit + "-" + lesson);
+        if (node === "difference-of-squares") {
+          const content = page.locator("#lesson-polynomial-structure-3");
+          assert.match(await content.innerText(), /middle terms.*cancel/);
+        }
       } else {
         assert.equal(addressed.searchParams.get("cluster"), unit);
         assert.equal(addressed.searchParams.get("audience"), "student");

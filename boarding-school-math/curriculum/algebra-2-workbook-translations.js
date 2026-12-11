@@ -124,9 +124,9 @@ Object.assign(window.GFIELDContentTranslations, {
     "Factor using common factors and the product structure of a quadratic, then check by expanding.",
     "利用公因式和二次式的乘积结构进行因式分解，再通过展开进行检验。"
   ],
-  "인수분해는 다항식의 곱셈을 거꾸로 보는 과정이에요. 공통인수를 먼저 찾고, 이차식은 곱과 합이 계수에 맞는 두 수를 찾을 수 있어요.": [
-    "Factoring is the reverse of multiplying polynomials. First look for a common factor. For a quadratic, you can look for two numbers whose product and sum match the coefficients.",
-    "因式分解是多项式乘法的逆过程。先找公因式；对于二次式，可以寻找两个数，使它们的积和和符合各项的系数。"
+  "인수분해는 다항식의 곱셈을 거꾸로 보는 과정이에요. 공통인수를 먼저 찾고, 이차식은 곱과 합이 계수에 맞는 두 수를 찾을 수 있어요. 두 제곱의 차 a² − b²는 (a + b)(a − b)로 인수분해돼요. 곱을 전개하면 중간 두 항 −ab와 +ab가 서로 없어집니다.": [
+    "Factoring is the reverse of multiplying polynomials. First look for a common factor. For a quadratic, you can look for two numbers whose product and sum match the coefficients. A difference of squares a² − b² factors as (a + b)(a − b). When you expand, the middle terms −ab and +ab cancel.",
+    "因式分解是多项式乘法的逆过程。先找公因式；对于二次式，可以寻找两个数，使它们的积和和符合各项的系数。 平方差 a² − b² 可分解为 (a + b)(a − b)。展开时，中间两项 −ab 和 +ab 互相抵消。"
   ],
   "x² + 9x + 20을 인수분해하고 전개로 확인하세요.": [
     "Factor x² + 9x + 20 and check your answer by expanding.",

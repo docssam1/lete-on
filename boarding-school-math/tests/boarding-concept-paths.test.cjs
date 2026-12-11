@@ -8,7 +8,7 @@ const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "gra
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 30);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 33);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -72,6 +72,10 @@ test("exact source tags and selected course choose relevant connections without 
   assert.equal(graph.forTags(["modular-arithmetic", "permutations", "combinations"])[0].id, "counting");
   assert.equal(graph.forItem({ id: "contest-counting" }).id, "counting");
   assert.deepEqual(graph.forTags(["chinese-remainder-theorem", "binomial-theorem", "multiset-permutations"]), []);
+  assert.equal(graph.forTags(["difference-of-squares"])[0].id, "advanced-algebra");
+  assert.equal(graph.forTags(["circle-area", "arc-length"])[0].id, "geometry");
+  assert.equal(graph.forTags(["cylinder"])[0].id, "geometry");
+  assert.deepEqual(graph.forTags(["volume", "arc"]), []);
   assert.deepEqual(graph.forTags(["geometric-probability", "binomial-probability"]), []);
   assert.equal(graph.forItem({ id: "amc10-counting" }).id, "counting");
   assert.deepEqual(graph.forTags(["unknown-tag"]), []);
