@@ -19,7 +19,7 @@
     book:['원본 시험지','Original paper','原版试卷'],bookHelp:['화면에서 쪽을 넘겨 읽거나 인쇄할 수 있어요.','Read the original pages on screen or print a copy.','可在屏幕上逐页阅读或打印试卷。'],
     resultsEmpty:['아직 이 시험의 결과가 없어요.','No saved result for this paper yet.','此试卷暂无已保存的成绩。'],resultsHelp:['채점한 뒤 결과를 저장하면 이 기기에서 다시 볼 수 있어요.','Grade your answers and save the result to review it on this device.','批改后保存成绩，即可在此设备上复查。'],history:['저장된 진단 보기','View saved results','查看已保存的诊断'], attempts:['응시 기록','Saved attempts','作答记录'], score:['점수','Score','得分'],partial:['일부 입력','Partial entry','部分已填写'],
     myStudy:['내 공부','My study list','我的学习清单'],studyHelp:['교과 단원과 경시 기출을 담고, 공부할 순서를 바꿀 수 있어요.','Add course units and contest papers, then choose what to study first.','添加课程单元和竞赛真题，并调整学习顺序。'],gradeMap:['학년별 로드맵','Grade roadmap','各年级学习路线'],grade:['학년','Grade','年级'],
-    board:['판서로 복습','Worked examples','板书讲解'],review:['문항별 복습','Review questions','逐题复习'],notebook:['내 오답노트','My corrections','我的错题本'],numbers:['문항 번호','Question numbers','题号'],practice:['유사문제 풀기','Try a related problem','做一道同类题'],conceptPractice:['같은 개념 연습','Practise the same concept','同一概念练习'],practicePending:['유사문제 준비 중','Related problem in preparation','同类题准备中'],amc2023q7:['직선과 직사각형의 교점','Where lines meet a rectangle','直线与长方形边界的交点'],aime1:['등차수열의 제10항','The tenth term of an arithmetic sequence','等差数列的第十项'],amc6:['직사각형 테두리의 넓이','Area of a rectangular border','长方形边框的面积'],amc22:['다섯 중앙값의 중앙값','The median of five medians','五个中位数的中位数'],
+    board:['판서로 복습','Worked examples','板书讲解'],review:['문항별 복습','Review questions','逐题复习'],notebook:['내 오답노트','My corrections','我的错题本'],numbers:['문항 번호','Question numbers','题号'],practice:['유사문제 풀기','Try a related problem','做一道同类题'],conceptPractice:['같은 개념 연습','Practise the same concept','同一概念练习'],practicePending:['유사문제 준비 중','Related problem in preparation','同类题准备中'],practiceLoading:['유사문제 불러오는 중','Loading practice','正在加载练习'],amc2023q7:['직선과 직사각형의 교점','Where lines meet a rectangle','直线与长方形边界的交点'],aime1:['등차수열의 제10항','The tenth term of an arithmetic sequence','等差数列的第十项'],amc6:['직사각형 테두리의 넓이','Area of a rectangular border','长方形边框的面积'],amc22:['다섯 중앙값의 중앙값','The median of five medians','五个中位数的中位数'],
   };
   let lang=langs[query.get('locale')] ?? 'ko';
   const title=(key)=>words[key][languages.indexOf(lang)];
@@ -46,10 +46,12 @@
   function go(tab){panel=tab;picker=false;syncURL();draw();$('desk-nav').querySelector('[aria-current="page"]').focus();}
   function number(n){return lang==='ko'?n+'번':lang==='en'?'Q'+n:'第'+n+'题';}
   function choose(s,value){
+    const previous=paperId();
     if(s==='contest'){program=value;form=null;normalize();}
     else if(s==='year'){year=value;normalize();}
     else if(s==='form')form=value;
     else grade=value;
+    if(previous!==paperId())window.dispatchEvent(new Event('study-desk-paper-changed'));
     syncURL();draw();
     document.querySelector('[data-choices="'+s+'"] [aria-pressed="true"]')?.focus({preventScroll:true});
   }
@@ -115,7 +117,18 @@
   function updateSelection(){
     const host=$('desk-board-box'),n=selectedNumber();
     host.querySelectorAll('[data-q]').forEach(b=>{if(Number(b.dataset.q)===n)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
-    const practice=host.querySelector('[data-action="practice"]');if(practice){const exercise=window.GFIELDStudyPaperIndex?.practice({program,year,form},n);practice.disabled=!exercise;practice.textContent=exercise?(exercise.direct?practiceLabel(n):title('conceptPractice')):title('practicePending');}
+    const practice=host.querySelector('[data-action="practice"]');
+    if(!practice)return;
+    const p={program,year,form}, key=paperId(), assets=window.GFIELDContestPracticeLoader;
+    const label=()=>{
+      const exercise=window.GFIELDStudyPaperIndex?.practice(p,selectedNumber());
+      practice.disabled=!exercise;
+      practice.textContent=exercise?(exercise.direct?practiceLabel(selectedNumber()):title('conceptPractice')):title('practicePending');
+    };
+    if(!assets||assets.ready(p)){label();return;}
+    practice.disabled=true;
+    practice.textContent=title('practiceLoading');
+    assets.ensure(p).then(()=>{if(practice.isConnected&&key===paperId())label();});
   }
   function board(){
     const host=$('desk-board-box');host.replaceChildren();host.hidden=panel==='plan';host.parentElement.classList.toggle('desk-on-plan',host.hidden);if(host.hidden)return;
@@ -157,7 +170,7 @@
     const n=$('desk-nav');n.replaceChildren();n.setAttribute('aria-label',title('nav'));for(const id of pages){const b=btn('',title(id),()=>go(id));b.dataset.view=id;if(panel===id)b.setAttribute('aria-current','page');n.append(b);}
     const c=el('section','desk-sheet');if(panel==='guide'||panel==='paper')exam(c);else if(panel==='results')records(c);else plan(c);$('desk-content').replaceChildren(c);board();
   }
-  $('desk-language').addEventListener('change',e=>{lang=e.target.value;syncURL();draw();});
+  $('desk-language').addEventListener('change',e=>{lang=e.target.value;window.dispatchEvent(new Event('study-desk-paper-changed'));syncURL();draw();});
   window.addEventListener('pageshow',()=>{if(panel==='results')draw();});
   draw();
 })();

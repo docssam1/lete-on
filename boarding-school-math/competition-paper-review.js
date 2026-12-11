@@ -1372,10 +1372,17 @@
     const noteNumbers = result.reviewItems.length
       ? result.reviewItems.map(function (item) { return item.number; })
       : Array.from({ length: (paperFormat && paperFormat.itemCount) || 25 }, function (_, index) { return index + 1; });
-    const practiceTail = reviewPracticeTail(selectedFormat().id, selectedYear, selectedForm, noteNumbers) || reviewPracticeCopy.legacy;
-    $("report-review-items-note").textContent = showItemResponses
+    const practicePaper = {program:selectedFormat().id, year:selectedYear, form:selectedForm};
+    const practiceTail = () => reviewPracticeTail(practicePaper.program, selectedYear, selectedForm, noteNumbers) || reviewPracticeCopy.legacy;
+    const practiceNote = () => showItemResponses
       ? `직접 표시한 오답과 미응답입니다. ${responseCohortLabel}${cohortForYear.respondentCount == null ? " (응답자 수·지역 범위 미공개)" : ` ${cohortForYear.respondentCount.toLocaleString("en-US")}명`}의 문항별 응답 비율을 참고로 보여 줍니다. ${cohortForYear.availableQuestionCount < 25 ? `공개된 문항별 비율은 25문항 중 ${cohortForYear.availableQuestionCount}문항입니다. ` : ""}${selectedYear === 2009 && cohortForYear.respondentCount === 151367 ? "같은 보고서의 점수 요약과 집계 인원이 달라 문항별 응답표의 인원을 사용했어요." : isSchoolCohort ? "특정 학교 응시집단 표본이며 전국 학년 기준이 아닙니다." : "과거 응답 자료이며 학년별 비교나 현재 기준은 아닙니다."}${responseCohortQualityNote}`
-      : `직접 표시한 오답과 미응답입니다. ${["amc8", "amc10", "amc12"].includes(selectedFormat().id) ? "이 연도·시험지의 공개 문항별 응답 통계가 없어 집단 정답률 비교는 표시하지 않습니다. " : ""}${practiceTail}`;
+      : `직접 표시한 오답과 미응답입니다. ${["amc8", "amc10", "amc12"].includes(selectedFormat().id) ? "이 연도·시험지의 공개 문항별 응답 통계가 없어 집단 정답률 비교는 표시하지 않습니다. " : ""}${practiceTail()}`;
+    const practiceAssets = window.GFIELDContestPracticeLoader;
+    const needsPractice = !showItemResponses && practiceAssets && !practiceAssets.ready(practicePaper);
+    $("report-review-items-note").textContent = needsPractice ? "직접 표시한 오답과 미응답입니다." : practiceNote();
+    if (needsPractice) practiceAssets.ensure(practicePaper).then(function () {
+      if (lastDiagnostic === result) $("report-review-items-note").textContent = practiceNote();
+    });
     result.reviewItems.forEach(function (item) {
       const itemReference = showItemResponses ? responseForItem(item.number, item.answer) : null;
       const row = document.createElement("li");

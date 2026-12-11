@@ -51,6 +51,59 @@ async function assertURL(page,expected) {
   assert.equal(new URL(page.url()).pathname,desk);
 }
 
+test('review requests only the chosen form, keeps its practice cached, and loads its drawing on open', async t => {
+  const page=await pageFor(t,{program:'aime',year:'2022',form:'II',locale:'en'});
+  const host=page.locator('#desk-board-box');
+  const practice=host.locator('[data-action=practice]');
+  const resources=()=>page.evaluate(()=>performance.getEntriesByType('resource').map(r=>new URL(r.name).pathname.split('/').at(-1)));
+  await page.waitForFunction(()=>window.GFIELDAMCItemPractice?.forPaper('aime',2022,'II'));
+  const pairFiles=files=>files.filter(f=>f.endsWith('-item-practice.js'));
+  const sceneFiles=files=>files.filter(f=>/^motion-aime-/.test(f));
+  assert.deepEqual(pairFiles(await resources()),['aime-2022-ii-item-practice.js']);
+  assert.deepEqual(sceneFiles(await resources()),[]);
+  await page.locator('#desk-picker-trigger').click();
+  await page.locator('[data-choices=form]').getByRole('button',{name:'I',exact:true}).click();
+  await page.waitForFunction(()=>window.GFIELDAMCItemPractice?.forPaper('aime',2022,'I'));
+  assert.deepEqual(pairFiles(await resources()).sort(),['aime-2022-i-item-practice.js','aime-2022-ii-item-practice.js']);
+  assert.deepEqual(sceneFiles(await resources()),[]);
+  await page.locator('[data-choices=form]').getByRole('button',{name:'II',exact:true}).click();
+  await host.locator('[data-q="15"]').click();
+  const dlg=board(page);
+  await dlg.locator('[data-sb=animationOriginal],[data-sb=openAnimation]').first().waitFor();
+  assert.deepEqual(sceneFiles(await resources()),['motion-aime-2022-ii.js']);
+  assert.deepEqual(pairFiles(await resources()).sort(),['aime-2022-i-item-practice.js','aime-2022-ii-item-practice.js']);
+  await action(dlg,'close').click();
+  await practice.click();
+  await dlg.locator('.sb-twin-figure svg').waitFor();
+});
+
+test('a slow practice file cannot reopen a form the student has left', async t => {
+  const page=await pageFor(t,{program:'aime',year:'2022',form:'I',locale:'en'});
+  let release;
+  const blocked=new Promise(resolve=>{release=resolve;});
+  let requested;
+  const started=new Promise(resolve=>{requested=resolve;});
+  await page.route('**/aime-2022-ii-item-practice.js?*',async route=>{
+    requested();
+    await blocked;
+    await route.continue();
+  });
+  const host=page.locator('#desk-board-box');
+  await page.locator('#desk-picker-trigger').click();
+  const forms=page.locator('[data-choices=form]');
+  await forms.getByRole('button',{name:'II',exact:true}).click();
+  await started;
+  try{
+    await host.locator('[data-q="15"]').click();
+    await forms.getByRole('button',{name:'I',exact:true}).click();
+  }finally{release();}
+  await page.waitForFunction(()=>window.GFIELDAMCItemPractice?.forPaper('aime',2022,'II'));
+  assert.equal(await board(page).isVisible(),false);
+  await host.locator('[data-q="1"]').click();
+  await board(page).locator('.sb-nav-title').waitFor();
+  assert.equal(await board(page).locator('.sb-nav-title').textContent(),'2022 AIME I');
+});
+
 test('the study desk opens and grades the same item-specific practice as the exam reader', async t => {
   const scenarios = [
     ['amc10', '2019', 'B', '1', 'en', 'amc10-2019-b-item-practice.js'],

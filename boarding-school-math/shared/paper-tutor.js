@@ -181,65 +181,20 @@
     else if(language.startsWith('zh')) e.textContent=({direct:'同类题',concept:'概念练习',mixed:'练习'})[kind]+'已答对 '+count+' / '+size+' 道'+scope;
     else e.textContent='오답·미응답의 '+({direct:'유사문제',concept:'개념 연습',mixed:'연습'})[kind]+' '+size+'개 중 '+count+'개 정답'+scope;
   }
-  // Verified scene registries are loaded per paper, on demand, from the same origin.
-  const motionBase=['motion-ink.js','motion-handwriting.js?v=20261204-28','study-process-player.js?v=20261204-2','ink-2023-core.js?v=20261204-1','motion-authored-steps.js?v=20261211-1'];
-  const amc8Files={2018:['motion-2018.js'],2019:['motion-2019.js?v=20261204-4'],2020:['motion-2020.js?v=20261204-3'],2022:['motion-2022.js'],2023:['motion-2023-first.js','motion-2023-geometry.js?v=20261204-34','motion-2023-middle.js?v=20261204-33','motion-2023-last.js?v=20261204-35','ink-2023-core.js?v=20261204-1',...[1,2,3,4,5,6,7,8].map(i=>'ink-2023-set'+i+'.js?v=20261204-1')]};
-  // ANNUAL_INK_YEARS: the assembler appends each newly activated year to this single list.
-  const annualInkYears=[2024,2025,2026,2022,2020,2019,2018];
-  for(const year of annualInkYears)amc8Files[year]=['ink-2023-core.js?v=20261204-1','ink-annual.js?v=20261204-4','ink-amc8-'+year+'.js?v=20261204-1'];
-  const formVersions=Object.fromEntries('amc10-2019-a:25 amc12-2019-a:25 amc10-2019-b:26 amc12-2019-b:27 amc10-2020-a:23 amc12-2020-a:23 amc10-2020-b:24 amc12-2020-b:24 amc10-2021-a:33 amc12-2021-a:21 amc10-2021-b:22 amc12-2021-b:22 amc10-2021-c:19 amc12-2021-c:19 amc10-2021-d:20 amc12-2021-d:21 amc10-2022-a:1 amc10-2022-b:18 amc12-2022-a:12 amc12-2022-b:18 amc10-2023-a:13 amc10-2023-b:15 amc12-2023-a:14 amc12-2023-b:17 amc10-2024-a:2 amc10-2024-b:11 amc12-2024-a:2 amc12-2024-b:11 amc10-2025-a:28 amc12-2025-a:30 amc10-2025-b:29 amc12-2025-b:31 amc10-2026-a:36 amc12-2026-a:32 amc10-2026-b:37 amc12-2026-b:33'.split(' ').map(s=>s.split(':')));
-  const paperLoads=new Map(),scriptLoads=new Map();let baseLoad=null;
-  function loadScript(src){
-    if(!scriptLoads.has(src))scriptLoads.set(src,new Promise(done=>{
-      const script=document.createElement('script');
-      script.src=new URL('prototypes/'+src,document.baseURI).href;
-      script.async=false;
-      script.onload=script.onerror=()=>done();
-      document.head.append(script);
-    }));
-    return scriptLoads.get(src);
-  }
-  const loadAll=async files=>{for(const f of files)await loadScript(f);};
   const paperKey=p=>[p.program,p.year,p.form].join(':');
-  function motionFiles(p){
-    if(p.program==='aime'){
-      if(p.year===2019&&p.form==='I')return ['motion-aime-2019-i.js?v=20261211-1'];
-      if(p.year===2019&&p.form==='II')return ['motion-aime-2019-ii.js?v=20261211-1'];
-      if(p.year===2020&&p.form==='I')return ['motion-aime-2020-i.js?v=20261211-1'];
-      if(p.year===2020&&p.form==='II')return ['motion-aime-2020-ii.js?v=20261212-1'];
-      if(p.year===2021&&p.form==='I')return ['motion-aime-2021-i.js?v=20261211-1'];
-      if(p.year===2021&&p.form==='II')return ['motion-aime-2021-ii.js?v=20261211-1'];
-      if(p.year===2022&&p.form==='I')return ['motion-aime-2022-i.js?v=20261211-1'];
-      if(p.year===2022&&p.form==='II')return ['motion-aime-2022-ii.js?v=20261212-1'];
-      if(p.year===2023&&p.form==='I')return ['motion-aime-2023-i.js?v=20261211-1'];
-      if(p.year===2023&&p.form==='II')return ['motion-aime-2023-ii.js?v=20261211-1'];
-      if(p.year===2024)return [p.form==='I'?'motion-aime-2024-i.js?v=20261211-1':'motion-aime-2024-ii.js?v=20261211-1'];
-      if(p.year===2025)return [p.form==='I'?'motion-aime-2025-i.js?v=20261211-1':'motion-aime-2025-ii.js?v=20261211-1'];
-      if(p.year!==2026)return [];
-      return [p.form==='I'?'motion-aime-2026-i.js?v=20261211-1':'motion-aime-2026-ii.js?v=20261211-6'];
-    }
-    if(p.program==='amc8'&&!p.form)return amc8Files[p.year];
-    const form=String(p.form||'').toLowerCase();
-    const suffix=p.year+'-'+form;
-    const key=p.program+'-'+suffix;
-    const fileFor=id=>'motion-'+id+'.js'+(formVersions[id]?'?v=20261204-'+formVersions[id]:'');
-    if(!Object.hasOwn(formVersions,key))return null;
-    // Shared artwork uses the same script order as the standalone study desk.
-    const amc12First=suffix==='2024-a';
-    if(amc12First)return [fileFor('amc12-'+suffix),fileFor('amc10-'+suffix)];
-    if(p.program==='amc12')return [fileFor('amc10-'+suffix),fileFor(key)];
-    return [fileFor(key)];
-  }
-  function ensureMotion(p){
-    const files=motionFiles(p),key=paperKey(p);if(!files||paperLoads.has(key))return;
-    // A page that already mounted the process player may still need the ink writer and fallback
-    // board, but do not execute the player bundle a second time.
-    const sharedFiles=window.GFIELDProcessPlayer?motionBase.filter(f=>!f.startsWith('study-process-player.js')):motionBase;
-    baseLoad=baseLoad||loadAll(sharedFiles);
-    paperLoads.set(key,baseLoad.then(()=>loadAll(files)).then(()=>{paperLoads.set(key,true);if(dlg.open&&pack&&paperKey(pack.paper)===key)render();}));
+  const motionLoader=window.GFIELDContestMotionLoader;
+  let motionRequest='';
+  function ensureMotion(paper){
+    const key=paperKey(paper);
+    if (!motionLoader||motionLoader.ready(paper)||motionRequest===key)return;
+    motionRequest=key;
+    motionLoader.ensure(paper).then(()=>{
+      if(motionRequest===key)motionRequest='';
+      if(dlg.open&&pack&&paperKey(pack.paper)===key)render();
+    });
   }
   function specificSceneFor(no,stepCount){
-    if(pack&&paperLoads.get(paperKey(pack.paper))===true&&window.GFIELDProcessPlayer&&window.GFIELDHandwriting){
+    if(pack&&motionLoader?.ready(pack.paper)&&window.GFIELDProcessPlayer&&window.GFIELDHandwriting){
       const locale=['ko','en','zh-Hans'].indexOf(lang);
       return window.GFIELDAuthoredStepBoard?.specificFor(pack.paper,no,stepCount,locale)||{scene:null,registered:false};
     }
@@ -248,7 +203,7 @@
   function sceneFor(no,version,stage,page=0){
     const found=specificSceneFor(no,version.steps.length);
     // Never replace a validated per-item figure (including shared AMC 10/12 artwork).
-    if(found.scene||paperLoads.get(paperKey(pack.paper))!==true||!window.GFIELDProcessPlayer)return found;
+    if(found.scene||!motionLoader?.ready(pack.paper)||!window.GFIELDProcessPlayer)return found;
     if(!['amc10','amc12','aime'].includes(pack.paper.program))return found;
     const api=window.GFIELDAuthoredStepBoard;
     let scene=api?.create(version.steps,stage,0);
@@ -530,8 +485,21 @@
   function open(number=1, fromReport=false){if(!pack?.items[number-1]||locked())return;n=number;missedOnly=fromReport&&evidence().has(n);listExpanded=false;resetItem();records=restore();render();if(!dlg.open)dlg.showModal();focusProblem();}
   function close(){stopPlay();if(dlg.open)dlg.close();}
   dlg.addEventListener('close',()=>{stopPlay();dlg.dataset.art='false';});
+  let syncVersion = 0;
   function sync(paper, authored, pref) {
-    const current = locked() ? null : window.GFIELDPaperReviewStudy?.paperFor(paper);
+    const version = ++syncVersion;
+    const practice = window.GFIELDContestPracticeLoader;
+    if (!locked() && practice && !practice.ready(paper)) {
+      if (paperKey(paper) !== id) applyPaper(paper, authored, pref, true);
+      practice.ensure(paper).then(() => {
+        if (version === syncVersion) applyPaper(paper, authored, pref);
+      });
+      return;
+    }
+    applyPaper(paper, authored, pref);
+  }
+  function applyPaper(paper, authored, pref, waiting = false) {
+    const current = locked() || waiting ? null : window.GFIELDPaperReviewStudy?.paperFor(paper);
     const directPractice = current && window.GFIELDAMC8ReviewPractice?.forPaper(paper.program, paper.year, paper.form);
     // A paired AMC 8 set becomes available together with its own explanations.
     const nextPack = current ? authored || (directPractice ? null : current) : null;
@@ -555,7 +523,7 @@
     pack = nextPack;
     // AMC 10/12/AIME: concept-matched practice with its match tier. AMC 8 keeps its own item-level pairs; if the matcher
     // is not loaded the previous concept mapping stays in force.
-    const matched = directPractice ? null : window.GFIELDContestPracticeMatch?.bankFor(paper, current);
+    const matched = !current || directPractice ? null : window.GFIELDContestPracticeMatch?.bankFor(paper, current);
     // Prefer a question's authored item-level pair over the generic concept match.
     // Keep the concept-matched bank for questions that do not have their own pair.
     const matchedBank = directPractice || matched?.bank || current?.bank || {};
@@ -645,7 +613,7 @@
         const main=math(el('p','tutor-current-text'),short||v.steps[stage-1]);
         main.setAttribute('aria-current','step');
         card.append(main);
-        if(!found?.scene&&paperLoads.get(paperKey(pack.paper))===true){
+        if(!found?.scene&&motionLoader?.ready(pack.paper)){
           card.append(el('p','tutor-note',t('noScene')));
           if(found?.registered)card.append(deskLink(item));
         }else if(found?.scene&&!mounted&&tab==='ask'){

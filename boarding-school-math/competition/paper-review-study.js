@@ -65,19 +65,20 @@
     const library = root.GFIELDAMCOriginalPaperLibrary;
     if (!library?.studyYearsFor(paper.program).includes(paper.year)) return null;
     const id = [paper.program, paper.year, paper.form].join(':');
-    if (cache.has(id)) return cache.get(id);
+    const authoredBank = root.GFIELDAMCItemPractice?.forPaper(paper.program, paper.year, paper.form) || null;
+    const cached = cache.get(id);
+    if (cached?.authoredBank === authoredBank) return cached.study;
     const manifest = root.GFIELDAMCStudyPapers?.paperFor(paper.program, paper.year, paper.form);
     const key = root.GFIELDAMCOriginalAnswerKeyReference?.formFor(paper.program, paper.year, paper.form);
     const data = loadInventory();
     if (!manifest?.available || !key?.itemCount || !data) return null;
     const bank = {};
     const itemSpecific = {};
-    const authoredBank = root.GFIELDAMCItemPractice?.forPaper(paper.program, paper.year, paper.form) || {};
     const items = Array.from({ length: key.itemCount }, (_, i) => {
       const number = i + 1;
       const reference = data.conceptRows.get(id + ':' + number);
       const match = matchedExercise(reference?.sourceConcepts || [], data);
-      if (authoredBank[number]) {
+      if (authoredBank?.[number]) {
         bank[number] = authoredBank[number];
         itemSpecific[number] = authoredBank[number];
       } else if (match) bank[number] = match.exercise;
@@ -90,7 +91,7 @@
       };
     });
     const study = { paper, label: library.archiveFor(paper.program).title, items, bank, itemSpecific };
-    cache.set(id, study);
+    cache.set(id, { authoredBank, study });
     return study;
   }
 
