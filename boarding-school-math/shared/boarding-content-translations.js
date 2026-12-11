@@ -5834,9 +5834,9 @@ window.GFIELDContentTranslations = {
     "Fall",
     "秋季"
   ],
-  "AIME 등록 자격 기준": [
-    "AIME Registration Eligibility Criteria",
-    "AIME 注册资格标准"
+  "AIME 등록 점수 기준": [
+    "AIME registration score requirement",
+    "AIME 报名分数要求"
   ],
   "당시 AIME 진출 점수선": [
     "AIME entry score line at the time",
@@ -5845,6 +5845,25 @@ window.GFIELDContentTranslations = {
   "__GFIELD_0__ · 응시 점수 __GFIELD_1__ / 150점 · __GFIELD_2__ __GFIELD_3__점": [
     "__GFIELD_0__ · Examination score __GFIELD_1__ / 150 points · __GFIELD_2__ __GFIELD_3__ points",
     "__GFIELD_0__ · 考试成绩 __GFIELD_1__ / 150 分 · __GFIELD_2__ __GFIELD_3__ 分"
+  ],
+  "__GFIELD_0__ · 연습 점수 __GFIELD_1__ / 150점 · __GFIELD_2__ __GFIELD_3__점": [
+    "__GFIELD_0__ · Practice score __GFIELD_1__ / 150 · __GFIELD_2__ __GFIELD_3__ points",
+    "__GFIELD_0__ · 练习得分 __GFIELD_1__ / 150 · __GFIELD_2__ __GFIELD_3__ 分"
+  ],
+  "배점에 따른 연습 점수 구간": [
+    "Practice score ranges",
+    "练习得分区间"
+  ],
+  "기준 미만": ["Below the requirement", "未达分数要求"],
+  "기준 이상": ["Meets the requirement", "达到分数要求"],
+  "__GFIELD_0__–__GFIELD_1__점": ["__GFIELD_0__–__GFIELD_1__ points", "__GFIELD_0__–__GFIELD_1__ 分"],
+  "이번 연습에서 기준 이상": [
+    "Practice score meets the requirement",
+    "本次练习已达分数要求"
+  ],
+  "기준에 도달하려면 __GFIELD_0__점 더 필요": [
+    "__GFIELD_0__ more points to reach the requirement",
+    "还差 __GFIELD_0__ 分达到要求"
   ],
   "기준보다 __GFIELD_0__점 위": [
     "__GFIELD_0__ points above the standard",
@@ -5858,9 +5877,9 @@ window.GFIELDContentTranslations = {
     "__GFIELD_0__ points to standard",
     "__GFIELD_0__ 指向标准"
   ],
-  "MAA가 2026–27 시즌에 공지한 고정 기준입니다. 기준 이상이면 AIME 등록 자격이 주어지며, 등록·응시 가능 여부는 연령과 지역 등 공식 규정을 확인하세요.": [
-    "These are the fixed standards announced by the MAA for the 2026–27 season. If you exceed the standard, you are eligible to register for AIME. Please check the official regulations, such as age and region, to see whether you can register and take the test.",
-    "这些是 MAA 宣布的 2026-27 赛季的固定标准。如果您超过标准，您就有资格注册 AIME。请查看官方规定，例如年龄、地区等，以确定您是否可以报名参加考试。"
+  "미국·캐나다의 2027 AIME 등록 기준입니다. 실제 등록에는 공식 성적과 응시 자격 요건이 적용됩니다. 국제 참가자는 해당 지역 주관 기관의 안내를 확인하세요.": [
+    "This is the 2027 AIME registration requirement for the United States and Canada. Registration depends on your official result and eligibility. International participants should check with their local organiser.",
+    "这是美国和加拿大的 2027 年 AIME 报名分数要求。正式报名须符合官方成绩和参赛资格要求。国际参赛者请查阅当地举办机构的通知。"
   ],
   "선택한 연도·시험형에 발표된 점수선과 입력 점수를 나란히 봅니다. 당시 기준과의 비교이며 공식 초대·자격 판정은 아닙니다. 2021년은 봄·가을 시험을 구분합니다.": [
     "View the published score line and input score side by side for the selected year/test type. This is a comparison with the standards at the time and is not an official invitation or determination of eligibility. In 2021, there will be separate spring and fall exams.",

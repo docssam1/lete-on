@@ -1,3 +1,8 @@
+### 2026-12-11 · 2026 AMC 10·12 연습 점수와 AIME 등록 기준
+
+- 2026년 A·B형 채점 결과에서 MAA가 공지한 미국·캐나다의 2027 AIME 등록 점수 기준을 표시한다. 공식 기준은 AMC 10 100점, AMC 12 85점이다. 정답 6점과 미응답 1.5점을 적용하면 AMC 10의 연습 점수 구간은 0–99점과 100.5–150점, AMC 12는 0–84점과 85.5–150점이다. 기준 미만일 때 가능한 최소 충족 점수까지의 차이를 표시한다. [MAA 2027 AIME 공지](https://maa.org/news/maa-announces-official-testing-centers-for-the-2027-american-invitational-mathematics-examination/)
+- MAA 공개 성적표의 최신 AMC 10·12는 2025년 가을이다. 2026년 네 회차의 집단 점수분포와 백분위는 미확보이며, 최근 60회차 중 점수별 인원 또는 인원 범위가 있는 회차는 51회다. 국제 참가자의 등록 기준은 해당 지역 주관 기관에서 확인한다. [MAA 공개 점수표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561) · [MAA 초청 대회 안내](https://maa.org/maa-invitational-competitions/)
+
 ### 2026-12-11 · Grade 7 단원 모의고사 문항별 복습
 
 - 공개 7.NS.A 유리수 연산과 7.RP.A 비례 관계 모의고사 28문항에 관련 연습을 연결했다. 기존 워크북 15문항과 새 화면 연습 13문항을 문항의 연산, 표현과 상황에 맞춰 선택했다. 예를 들어 축척 문제는 지도와 실제 거리의 비례 관계로, 증가율 문제는 처음 수를 기준으로 증가분을 구하는 연습으로 이어진다.

@@ -35,6 +35,28 @@
       return score >= range.lower && (range.upperInclusive ? score <= range.upper : score < range.upper);
     }) || null;
   }
+  function attainableCutoffBands(format, cutoff) {
+    const scoring = format?.scoring;
+    if (!scoring || !Number.isInteger(format.itemCount) || format.itemCount < 1 ||
+      ![scoring.correct, scoring.blank, scoring.wrong ?? 0, scoring.base ?? 0, scoring.max, cutoff].every(Number.isFinite) ||
+      cutoff < 0 || cutoff > scoring.max) return null;
+
+    const fixedPoints = Object.values(format.scoreAdjustment?.pointsByQuestion || {});
+    const count = format.itemCount - fixedPoints.length;
+    if (count < 0 || !fixedPoints.every(Number.isFinite)) return null;
+    const base = (scoring.base || 0) + fixedPoints.reduce((sum, value) => sum + value, 0);
+    const below = [];
+    const reached = [];
+    for (let correct = 0; correct <= count; correct++) {
+      for (let blank = 0; blank <= count - correct; blank++) {
+        const wrong = count - correct - blank;
+        const score = base + correct * scoring.correct + blank * scoring.blank + wrong * (scoring.wrong || 0);
+        if (score >= 0 && score <= scoring.max) (score < cutoff ? below : reached).push(score);
+      }
+    }
+    const endpoints = values => values.length ? { lower: Math.min(...values), upper: Math.max(...values) } : null;
+    return { below: endpoints(below), reached: endpoints(reached) };
+  }
   function validDate(value) {
     return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value + "T00:00:00Z")) && new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value;
   }
@@ -113,5 +135,5 @@
     return Object.assign(result, { lower: values[0], upper: values[values.length - 1],
       median: values.length % 2 ? values[(values.length - 1) / 2] : (values[values.length / 2 - 1] + values[values.length / 2]) / 2 });
   }
-  return Object.freeze({ intervalsFor: intervalsFor, intervalFor: intervalFor, scoringKey: scoringKey, identityFromDiagnostic: identityFromDiagnostic, attemptFromDiagnostic: attemptFromDiagnostic, forecast: forecast });
+  return Object.freeze({ intervalsFor: intervalsFor, intervalFor: intervalFor, attainableCutoffBands: attainableCutoffBands, scoringKey: scoringKey, identityFromDiagnostic: identityFromDiagnostic, attemptFromDiagnostic: attemptFromDiagnostic, forecast: forecast });
 });

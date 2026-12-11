@@ -18,6 +18,22 @@ test("ties, sparse cutoffs and a cutoff at the maximum never create empty interv
   assert.equal(engine.intervalsFor(150,{top1:NaN,top5:151},bands).length,0);
   assert.equal(engine.intervalsFor(150,{top1:130.5},bands).length,2);
 });
+test("current AIME requirements are bracketed by the actual attainable scores for both forms", () => {
+  const library = require("../competition/amc-original-paper-library.js");
+  for (const form of ["A", "B"]) {
+    assert.deepEqual(engine.attainableCutoffBands(library.formatFor("amc10", 2026, form), 100), {
+      below: {lower: 0, upper: 99}, reached: {lower: 100.5, upper: 150}
+    });
+    assert.deepEqual(engine.attainableCutoffBands(library.formatFor("amc12", 2026, form), 85), {
+      below: {lower: 0, upper: 84}, reached: {lower: 85.5, upper: 150}
+    });
+  }
+  const adjusted = library.formatFor("amc12", 2025, "A");
+  assert.deepEqual(engine.attainableCutoffBands(adjusted, 90), {
+    below: {lower: 6, upper: 88.5}, reached: {lower: 90, upper: 150}
+  });
+  assert.equal(engine.attainableCutoffBands(adjusted, 151), null);
+});
 const context={programId:"amc10",grade:9,max:150,scoringKey:"0:6:0:1.5:150:25",asOf:"2026-11-15"};
 function entry(year,points,date="2026-11-01",extra={}) {return {programId:"amc10",grade:9,max:150,scoringKey:context.scoringKey,year,form:"A",points,examDate:date,complete:true,...extra};}
 test("expected range is exactly the recent observed minimum and maximum, with a three-paper minimum",()=>{

@@ -44,12 +44,57 @@ test("published performance bands handle ties, sparse references and scores at b
   assert.equal(overview.positionFor(151, 150, reference, bands), null);
 });
 
-async function mark(page, correct, count) {
+async function mark(page, correct, count, blank = 0) {
   for (let index = 1; index <= count; index += 1) {
-    await page.locator('[data-question="' + index + '"][data-field="status"]').selectOption(index <= correct ? "correct" : "wrong");
+    await page.locator('[data-question="' + index + '"][data-field="status"]').selectOption(index <= correct ? "correct" : index <= correct + blank ? "blank" : "wrong");
   }
   await page.locator(".review-form-actions button[type=submit]").click();
 }
+
+test("2026 AMC 10 and 12 display attainable score ranges without implying a published distribution", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 840 } });
+  try {
+    for (const [program, correct, blank, low, high, cutoff] of [
+      ["amc10", 16, 2, 99, 100.5, 100],
+      ["amc12", 14, 0, 84, 85.5, 85]
+    ]) {
+      for (const form of ["A", "B"]) {
+        await page.goto(base + `/competition-paper-review.html?grade=9&program=${program}&year=2026&form=${form}&locale=ko`);
+        await mark(page, correct, 25, blank);
+        assert.equal(await page.locator("#paper-score-current").textContent(), `${low} / 150`);
+        assert.equal(await page.locator("#paper-score-cutoff").textContent(), `${cutoff} / 150`);
+        assert.equal(await page.locator("#amc-aime-cutoff-bands small").textContent(), "기준에 도달하려면 1.5점 더 필요");
+        assert.equal(await page.locator("#amc-aime-attainable-below").textContent(), `0–${low}점`);
+        assert.equal(await page.locator("#amc-aime-attainable-reached").textContent(), `${high}–150점`);
+        assert.equal(await page.locator("#amc-aime-attainable-bands").isVisible(), true);
+        assert.equal(await page.locator(".paper-score-row").count(), 0);
+        assert.match(await page.locator("#amc-aime-cutoff-source").getAttribute("href"), /^https:\/\/maa\.org\//);
+
+        await mark(page, correct, 25, blank + 1);
+        assert.equal(await page.locator("#paper-score-current").textContent(), `${high} / 150`);
+        assert.equal(await page.locator("#amc-aime-cutoff-bands small").textContent(), "이번 연습에서 기준 이상");
+      }
+    }
+    for (const [locale, summary, reason, range, country] of [
+      ["en", /Practice score 85\.5 \/ 150.*AIME registration score requirement 85 points/, /Practice score meets/, "85.5–150 points", /United States and Canada/],
+      ["zh-Hans", /练习得分 85\.5 \/ 150.*AIME 报名分数要求 85 分/, /本次练习已达/, "85.5–150 分", /美国和加拿大/]
+    ]) {
+      await page.locator("[data-boarding-content-locale]").selectOption(locale);
+      await page.evaluate(() => GFIELDContentI18n.refresh());
+      assert.match(await page.locator("#amc-aime-cutoff-summary").textContent(), summary);
+      assert.match(await page.locator("#amc-aime-cutoff-bands small").textContent(), reason);
+      assert.equal(await page.locator("#amc-aime-attainable-reached").textContent(), range);
+      assert.match(await page.locator("#amc-aime-cutoff-note-copy").textContent(), country);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    }
+    await page.goto(base + "/competition-paper-review.html?grade=9&program=amc12&year=2025&form=B&locale=zh-Hans");
+    await mark(page, 15, 25);
+    assert.equal(await page.locator("#amc-aime-cutoff-reference").isVisible(), true);
+    assert.equal(await page.locator("#amc-aime-attainable-bands").isVisible(), false);
+  } finally {
+    await page.close();
+  }
+});
 
 test("same-paper score, distribution band and AIME cutoff appear together above detailed results", async function () {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });

@@ -87,6 +87,9 @@ body { margin: 0; color: #182230; background: #f5f6f8; word-break: keep-all; ove
 .paper-question-band strong { color: #566274; font-size: .74rem; }
 .paper-question-band span { color: var(--review-accent-strong); font-size: .9rem; font-weight: 850; }
 .paper-question-band small { color: #566274; font-size: .68rem; }
+.paper-aime-attainable { margin-top: 12px; }
+.paper-aime-attainable h4 { margin: 0; font-size: .78rem; }
+.paper-aime-attainable .paper-question-bands { margin-top: 6px; }
 .paper-performance .paper-performance-note { margin-top: 10px; font-size: .72rem; }
 .item-response-table-wrap { margin-top: 12px; overflow-x: auto; }
 .item-response-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: .74rem; text-align: left; }

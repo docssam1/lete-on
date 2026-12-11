@@ -932,6 +932,8 @@
     }
     const aimeCutoffReference = window.GFIELDAMCAIMECutoffReference;
     const aimeCutoffSection = $("amc-aime-cutoff-reference");
+    const attainableCutoffSection = $("amc-aime-attainable-bands");
+    attainableCutoffSection.hidden = true;
     const aimeCutoff = ["amc10", "amc12"].includes(selectedFormat().id) && result.complete && result.scoreEstimate && aimeCutoffReference
       ? aimeCutoffReference.referenceFor(selectedFormat().id, selectedYear, selectedForm)
       : null;
@@ -942,18 +944,30 @@
       const score = result.scoreEstimate.points;
       const difference = score - aimeCutoff.cutoff;
       const fixedThreshold = aimeCutoff.sourceStatus === "maa-official-fixed-registration-threshold";
-      const cutoffLabel = fixedThreshold ? "AIME 등록 자격 기준" : "당시 AIME 진출 점수선";
-      setText("amc-aime-cutoff-summary", `${paperLabel} · 응시 점수 ${score} / 150점 · ${cutoffLabel} ${aimeCutoff.cutoff}점`);
+      const attainable = fixedThreshold && window.GFIELDPaperScoreRange?.attainableCutoffBands(
+        paperLibrary.formatFor(selectedFormat().id, selectedYear, selectedForm), aimeCutoff.cutoff
+      );
+      const cutoffLabel = fixedThreshold ? "AIME 등록 점수 기준" : "당시 AIME 진출 점수선";
+      const scoreLabel = fixedThreshold ? "연습 점수" : "응시 점수";
+      setText("amc-aime-cutoff-summary", `${paperLabel} · ${scoreLabel} ${score} / 150점 · ${cutoffLabel} ${aimeCutoff.cutoff}점`);
       const bands = $("amc-aime-cutoff-bands");
       bands.replaceChildren();
       const item = document.createElement("div");
       item.className = "paper-question-band aime-cohort-band" + (difference >= 0 ? " is-reached" : "");
       const label = document.createElement("strong"); label.textContent = cutoffLabel;
       const cutoff = document.createElement("span"); cutoff.textContent = `${aimeCutoff.cutoff} / 150`;
-      const comparison = document.createElement("small"); comparison.textContent = difference > 0 ? `기준보다 ${difference}점 위` : difference === 0 ? "기준과 같음" : `기준까지 ${Math.abs(difference)}점`;
+      const comparison = document.createElement("small");
+      comparison.textContent = fixedThreshold && attainable?.reached
+        ? difference >= 0 ? "이번 연습에서 기준 이상" : `기준에 도달하려면 ${attainable.reached.lower - score}점 더 필요`
+        : difference > 0 ? `기준보다 ${difference}점 위` : difference === 0 ? "기준과 같음" : `기준까지 ${Math.abs(difference)}점`;
       item.append(label, cutoff, comparison); bands.append(item);
+      if (attainable?.below && attainable.reached) {
+        setText("amc-aime-attainable-below", `${attainable.below.lower}–${attainable.below.upper}점`);
+        setText("amc-aime-attainable-reached", `${attainable.reached.lower}–${attainable.reached.upper}점`);
+        attainableCutoffSection.hidden = false;
+      }
       setText("amc-aime-cutoff-note-copy", fixedThreshold
-        ? "MAA가 2026–27 시즌에 공지한 고정 기준입니다. 기준 이상이면 AIME 등록 자격이 주어지며, 등록·응시 가능 여부는 연령과 지역 등 공식 규정을 확인하세요."
+        ? "미국·캐나다의 2027 AIME 등록 기준입니다. 실제 등록에는 공식 성적과 응시 자격 요건이 적용됩니다. 국제 참가자는 해당 지역 주관 기관의 안내를 확인하세요."
         : "선택한 연도·시험형에 발표된 점수선과 입력 점수를 나란히 봅니다. 당시 기준과의 비교이며 공식 초대·자격 판정은 아닙니다. 2021년은 봄·가을 시험을 구분합니다.");
       $("amc-aime-cutoff-source").href = aimeCutoff.sourceUrl;
       $("amc-aime-cutoff-source").textContent = fixedThreshold ? "MAA 2027 AIME 공식 기준 ↗" : aimeCutoff.year === 2025 ? "MAA 공식 발표와 대조한 점수선 ↗" : "연도별 AIME 점수선 자료 ↗";
