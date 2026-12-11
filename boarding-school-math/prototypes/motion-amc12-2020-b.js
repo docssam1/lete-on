@@ -5,6 +5,7 @@
   const amc10=window.GFIELDProcessAMC10B2020;
   const mark=(name,body)=>group(body,'data-mark="'+name+'"');
   const label=(x,y,value,color=C.ink,size=18)=>text(x,y,value,{color,size});
+  const note=(x,y,locale,ko,en,zh)=>label(x,y,[ko,en,zh][locale],C.muted,16);
   const segment=(a,b,color=C.ink,width=2,dash)=>line(...a,...b,{color,width,dash});
   const blend=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t)];
   const draw=(a,b,t,color,width=3)=>segment(a,blend(a,b,t),color,width);
@@ -135,8 +136,102 @@
   }
   sineAreaProbability.prompt=['x마다 가능한 y 구간의 길이를 그려, a에 따라 남거나 잘리는 삼각형의 넓이를 비교해 보자.','Graph the permitted length of y for each x and compare the triangles as a changes.','画出每个 x 对应的 y 区间长度，再比较随 a 改变的三角形面积。'];
 
+  function squareRootsOfOddSums(step,t,locale){
+    const columns=[1,2,3,4];
+    let art=mark('odd-sums-build-square-numbers',
+      columns.map((n,i)=>{
+        const x=64+113*i;
+        return Array.from({length:n*n},(_,j)=>rect(x-(n*11)/2+11*(j%n),111-11*Math.floor(j/n),10,10,{
+          fill:(Math.floor(j/n)===n-1||j%n===n-1)?'#ecd9ac':'#d9e9f7',stroke:'none'})).join('')+
+          label(x,149,String(n*n),C.blue,24);
+      }).join(''));
+    if(step===2)art+=mark('odd-sums-add-square-roots',
+      columns.map((n,i)=>label(64+113*i,200,'√'+(n*n)+' = '+n,C.teal,20)).join('')+
+      write(240,267,['1 + 2 + 3 + 4 = 10'],t,{size:25}));
+    return art;
+  }
+  squareRootsOfOddSums.prompt=['각 근호 안의 홀수 합을 먼저 계산해 보자.',
+    'Add the odd numbers inside each radical first.',
+    '先求每个根号内的奇数之和。'];
+
+  function reciprocalDifferenceFactors(step,t,locale){
+    let art=mark('reciprocal-pair-factor-differences',
+      label(240,62,'100² − 7² = (100 − 7)(100 + 7)',C.blue,22)+
+      label(240,115,'70² − 11² = (70 − 11)(70 + 11)',C.gold,22));
+    if(step===2)art+=mark('reciprocal-pair-cancels',
+      frac(147,189,'100² − 7²','70² − 11²',{color:C.blue,size:19})+
+      label(241,196,'×',C.muted,20)+frac(333,189,'70² − 11²','100² − 7²',{color:C.gold,size:19})+
+      write(241,263,['= 1'],t,{size:26}));
+    return art;
+  }
+  reciprocalDifferenceFactors.prompt=['제곱의 차를 인수분해해 두 분수가 어떤 관계인지 살펴보자.',
+    'Factor the differences of squares and compare the two fractions.',
+    '分解两个平方差，观察两分数之间的关系。'];
+
+  function compareBaseballRecords(step,t,locale){
+    let art=mark('win-records-add-games',
+      label(122,64,'A: n',C.blue,24)+label(351,64,'B: n + 14',C.teal,24)+
+      note(351,104,locale,'7승과 7패가 더 많아요','Seven more wins and losses','多胜7场，也多负7场'));
+    if(step>=2)art+=mark('win-records-seven-more-wins',
+      frac(96,164,'5(n + 14)','8',{color:C.teal,size:21})+label(203,170,'−',C.muted,20)+
+      frac(285,164,'2n','3',{color:C.blue,size:21})+label(393,170,'= 7',C.gold,24));
+    if(step===3)art+=mark('win-records-forty-two-games',
+      label(154,252,'15(n + 14) − 16n = 168',C.blue,18)+write(374,253,['n = 42'],t,{size:22}));
+    return art;
+  }
+  compareBaseballRecords.prompt=['승수와 패수의 차이로 전체 경기 수의 차이를 구해 보자.',
+    'Use the differences in wins and losses to find the gap in total games.',
+    '利用胜场和负场的差，找出总比赛场数之差。'];
+
+  function factorialPerfectSquare(step,t,locale){
+    let art=mark('factorials-take-out-common-factor',
+      label(240,73,'(n + 2)! − (n + 1)!',C.ink,23)+
+      label(240,130,'= (n + 1)! × (n + 1)',C.blue,23));
+    if(step===2)art+=mark('factorials-cancel-to-square',
+      frac(150,210,'(n + 1) × n! × (n + 1)','n!',{color:C.blue,size:19})+
+      label(283,218,'=',C.muted,22)+write(382,216,['(n + 1)²'],t,{size:24}));
+    return art;
+  }
+  factorialPerfectSquare.prompt=['분자에서 공통인 계승을 묶은 뒤 분모와 약분해 보자.',
+    'Factor the common factorial in the numerator, then cancel with the denominator.',
+    '先提取分子的公因式阶乘，再与分母约分。'];
+
+  function squareRootOfReciprocalLogs(step,t,locale){
+    let art=mark('reciprocal-logs-product-one',
+      label(131,59,'u = log₂ 3',C.blue,24)+label(348,59,'v = log₃ 2',C.gold,24)+label(242,104,'uv = 1',C.teal,23));
+    if(step>=2)art+=mark('reciprocal-logs-sum-under-radical',
+      label(240,161,'log₂ 6 + log₃ 6 = u + v + 2',C.ink,22));
+    if(step===3)art+=mark('reciprocal-logs-perfect-square',
+      label(240,214,'(√u + √v)² = u + v + 2√(uv)',C.blue,21)+write(240,269,['√u + √v'],t,{size:25}));
+    return art;
+  }
+  squareRootOfReciprocalLogs.prompt=['서로 역수인 로그에 주목해 근호 안의 식을 완전제곱식으로 바꾸자.',
+    'Use the reciprocal logarithms to write the radicand as a perfect square.',
+    '利用互为倒数的对数，把根号内的式子写成完全平方。'];
+
+  function attainQuadraticMaximum(step,t,locale){
+    let art=mark('maximum-substitute-u',
+      frac(136,66,'t','2ᵗ',{color:C.blue,size:21})+label(67,73,'u =',C.ink,22)+
+      label(325,73,'u − 3u²',C.blue,24));
+    if(step>=2)art+=mark('maximum-complete-square',
+      frac(126,144,'1','12',{color:C.teal,size:21})+label(226,151,'− 3(u −',C.ink,22)+
+      frac(306,144,'1','6',{color:C.gold,size:21})+label(349,151,')²',C.ink,22));
+    if(step===3)art+=mark('maximum-continuity-reaches-one-sixth',
+      segment([75,222],[397,222],C.line,2.4)+dot(75,222,4,{fill:C.blue})+
+      dot(182,222,5,{fill:C.gold})+dot(397,222,4,{fill:C.blue})+
+      label(75,253,'0',C.blue,19)+frac(182,257,'1','6',{color:C.gold,size:17})+
+      frac(397,257,'1','2',{color:C.blue,size:17}));
+    return art;
+  }
+  attainQuadraticMaximum.prompt=['완전제곱식에서 최댓값을 찾고 실제로 그 값에 도달하는지 확인하자.',
+    'Complete the square, then check that the maximum is attained.',
+    '先配方求上界，再验证这个最大值能够取到。'];
+
   window.GFIELDProcessAMC12B2020=Object.freeze({
-    7:slopeAngle,9:amc10[10],10:squareIncircle,11:amc10[14],12:chordMidpoint,14:amc10[16],
-    17:rootOrbit,18:amc10[21],19:amc10[23],20:cubeColourings,23:equallySpacedRoots,25:sineAreaProbability
+    1:squareRootsOfOddSums,2:reciprocalDifferenceFactors,3:amc10[3],4:amc10[4],5:compareBaseballRecords,
+    6:factorialPerfectSquare,7:slopeAngle,8:amc10[9],9:amc10[10],10:squareIncircle,11:amc10[14],12:chordMidpoint,
+    13:squareRootOfReciprocalLogs,14:amc10[16],15:amc10[17],16:amc10[18],17:rootOrbit,18:amc10[21],
+    19:amc10[23],20:cubeColourings,21:amc10[24],22:attainQuadraticMaximum,23:equallySpacedRoots,
+    24:amc10[25],25:sineAreaProbability
   });
 })();

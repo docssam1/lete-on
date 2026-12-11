@@ -769,7 +769,8 @@ for(const [program,year,form,number,firstMark,lastMark] of [
  ['amc12',2021,'B',9,'logs-reciprocals-change-base','logs-match-terms'],
  ['amc10',2020,'A',1,'fraction-equation-common-denominator','fraction-equation-add-both-sides'],
  ['amc10',2020,'B',6,'palindrome-next-three-digit-prefix','palindrome-change-per-hour'],
- ['amc12',2020,'A',1,'percent-of-remainder-after-first-share','percent-of-remainder-two-thirds']
+ ['amc12',2020,'A',1,'percent-of-remainder-after-first-share','percent-of-remainder-two-thirds'],
+ ['amc12',2020,'B',1,'odd-sums-build-square-numbers','odd-sums-add-square-roots']
 ]){
 test(year+' AMC '+program.slice(3)+' '+form+' has a checked diagram for every worked step and shares it across both reviews',async()=>{
  const paper={program,year,form};
