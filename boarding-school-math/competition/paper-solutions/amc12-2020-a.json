@@ -871,7 +871,7 @@
           "steps": [
             "x < 0이면 왼쪽이 0 이하이고 오른쪽은 양수라 해가 없어. x = 0은 해이고, 0 < x < 1에서는 왼쪽이 0이라 해가 아니야.",
             "n ≤ x < n + 1에서 y = x/n이면 ay² − y + 1 = 0이야. a > 0이므로 y > 1이고, 근과 계수의 관계로 (y₁ − 1)(y₂ − 1) = 1이야. 두 근은 1 + 1/u와 1 + u로 쓸 수 있어. u ≥ 1이야.",
-            "가능한 y는 1 + 1/n보다 작아서 2 이상인 큰 근은 제외해. 작은 근은 n < u일 때 들어가. 최대 정수 N에 대해 N < u ≤ N + 1이고 해의 합은 (1 + 1/u) × N(N + 1)/2 = 420이야.",
+            "가능한 y는 1 + 1/n보다 작아서 2 이상인 큰 근은 제외해. 작은 근은 n < u일 때 들어가. 최대 정수 N에 대해 N < u ≤ N + 1이고 해의 합은 (1 + 1/u) × (N(N + 1))/2 = 420이야.",
             "이 범위를 합의 식에 넣으면 (N(N + 2))/2 ≤ 420 < ((N + 1)²)/2이므로 N = 28이야. 따라서 406(1 + 1/u) = 420에서 u = 29야.",
             "두 근의 곱은 1/a이므로 a = u/((u + 1)²) = 29/900이야. 기약분수이므로 p + q = 929야."
           ],
@@ -882,7 +882,7 @@
           "steps": [
             "For x < 0 the left side is nonpositive and the right side is positive, so there is no solution. The value x = 0 works, and 0 < x < 1 does not.",
             "For n ≥ 1, put y = x/n. Then ay² − y + 1 = 0, so y > 1 since a > 0. By the coefficient relations, (y₁ − 1)(y₂ − 1) = 1. Write the roots as 1 + 1/u and 1 + u, with u ≥ 1.",
-            "Since y < 1 + 1/n ≤ 2, the larger root cannot fit. The smaller root fits when n < u. For the largest such N, N < u ≤ N + 1 and the solution sum is (1 + 1/u) × N(N + 1)/2 = 420.",
+            "Since y < 1 + 1/n ≤ 2, the larger root cannot fit. The smaller root fits when n < u. For the largest such N, N < u ≤ N + 1 and the solution sum is (1 + 1/u) × (N(N + 1))/2 = 420.",
             "The bounds on u imply (N(N + 2))/2 ≤ 420 < ((N + 1)²)/2, which gives N = 28. Then 406(1 + 1/u) = 420 gives u = 29.",
             "Using the root product, a = u/((u + 1)²) = 29/900. The fraction is reduced, so p + q = 929."
           ],
@@ -893,7 +893,7 @@
           "steps": [
             "x < 0 时左边非正、右边为正，所以无解。x = 0 是解，0 < x < 1 时左边为0，没有解。",
             "在 n ≤ x < n + 1 时令 y = x/n，得到 ay² − y + 1 = 0。因为 a > 0，所以 y > 1。由根与系数的关系，(y₁ − 1)(y₂ − 1) = 1。两根可写为 1 + 1/u 和 1 + u，其中 u ≥ 1。",
-            "因为 y < 1 + 1/n ≤ 2，较大根不能落入区间。较小根当且仅当 n < u 时可取。最大整数 N 满足 N < u ≤ N + 1，解之和为 (1 + 1/u) × N(N + 1)/2 = 420。",
+            "因为 y < 1 + 1/n ≤ 2，较大根不能落入区间。较小根当且仅当 n < u 时可取。最大整数 N 满足 N < u ≤ N + 1，解之和为 (1 + 1/u) × (N(N + 1))/2 = 420。",
             "代入 u 的上下界可得 (N(N + 2))/2 ≤ 420 < ((N + 1)²)/2，因此 N = 28。由 406(1 + 1/u) = 420 得 u = 29。",
             "由两根的积得 a = u/((u + 1)²) = 29/900。分数已约至最简，所以 p + q = 929。"
           ],

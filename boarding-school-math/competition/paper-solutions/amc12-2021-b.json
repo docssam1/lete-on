@@ -364,8 +364,8 @@
         "ko": {
           "title": "평행선이 만드는 닮음으로 두 교점 사이 거리 구하기",
           "steps": [
-            "P는 AC 위에 있고 AP = 5, CP = 10이야. 사다리꼴의 조건 CD ∥ AB를 쓰면 삼각형 PCD와 PAB가 닮아 PD = 2PB야. 다른 조건 AE ∥ BC에서는 삼각형 PAE와 PCB가 닮아 PE = PB/2야.",
-            "D와 E는 모두 P에서 B의 반대쪽에 놓여. 따라서 DE = PD − PE = 3PB/2야.",
+            "P는 AC 위에 있고 AP = 5, CP = 10이야. 사다리꼴의 조건 CD ∥ AB를 쓰면 삼각형 PCD와 PAB가 닮아 PD = 2PB야. 다른 조건 AE ∥ BC에서는 삼각형 PAE와 PCB가 닮아 PE = (PB)/2야.",
+            "D와 E는 모두 P에서 B의 반대쪽에 놓여. 따라서 DE = PD − PE = (3PB)/2야.",
             "A = (0, 0), C = (15, 0), B = (u, v)로 놓자. AB² = 169와 BC² = 196을 빼면 u = 33/5이고, AB²에서 v² = (56/5)²를 얻어.",
             "P = (5, 0)이므로 PB = √((8/5)² + (56/5)²) = 8√2야. 그러므로 DE = 12√2야."
           ],
@@ -374,8 +374,8 @@
         "en": {
           "title": "Find the distance between the two intersections using similar triangles",
           "steps": [
-            "Point P splits AC into AP = 5 and CP = 10. With CD parallel to AB, triangles PCD and PAB are similar, giving PD = 2PB. With AE parallel to BC, triangles PAE and PCB are similar, giving PE = PB/2.",
-            "Both D and E are on the opposite side of P from B. Hence DE = PD − PE = 3PB/2.",
+            "Point P splits AC into AP = 5 and CP = 10. With CD parallel to AB, triangles PCD and PAB are similar, giving PD = 2PB. With AE parallel to BC, triangles PAE and PCB are similar, giving PE = (PB)/2.",
+            "Both D and E are on the opposite side of P from B. Hence DE = PD − PE = (3PB)/2.",
             "Place A = (0, 0), C = (15, 0) and B = (u, v). Subtracting the squared-distance equations AB² = 169 and BC² = 196 gives u = 33/5, and the first equation gives v² = (56/5)².",
             "Since P = (5, 0), PB = √((8/5)² + (56/5)²) = 8√2. Hence DE = 12√2."
           ],
@@ -384,8 +384,8 @@
         "zh-Hans": {
           "title": "利用平行线构成的相似三角形求两交点的距离",
           "steps": [
-            "P 把 AC 分成 AP = 5 与 CP = 10。若 CD 平行 AB，三角形 PCD 与 PAB 相似，得 PD = 2PB。若 AE 平行 BC，三角形 PAE 与 PCB 相似，得 PE = PB/2。",
-            "D、E 都在 P 的另一侧，与 B 相对。因此 DE = PD − PE = 3PB/2。",
+            "P 把 AC 分成 AP = 5 与 CP = 10。若 CD 平行 AB，三角形 PCD 与 PAB 相似，得 PD = 2PB。若 AE 平行 BC，三角形 PAE 与 PCB 相似，得 PE = (PB)/2。",
+            "D、E 都在 P 的另一侧，与 B 相对。因此 DE = PD − PE = (3PB)/2。",
             "设 A = (0, 0)、C = (15, 0)、B = (u, v)。将距离方程 AB² = 169 与 BC² = 196 相减，得 u = 33/5，再由第一个方程得 v² = (56/5)²。",
             "由于 P = (5, 0)，所以 PB = √((8/5)² + (56/5)²) = 8√2。因此 DE = 12√2。"
           ],
@@ -440,7 +440,7 @@
         "ko": {
           "title": "부호가 바뀌는 여섯 구간과 근의 개수 상한 확인하기",
           "steps": [
-            "θ = kπ/3에서 cos 3θ = (−1)ᵏ이야. 항상 −2 ≤ 1 − 3sin θ ≤ 4이므로, 이 점들에서 식 전체의 부호는 번갈아 바뀌어.",
+            "θ = (kπ)/3에서 cos 3θ = (−1)ᵏ이야. 항상 −2 ≤ 1 − 3sin θ ≤ 4이므로, 이 점들에서 식 전체의 부호는 번갈아 바뀌어.",
             "따라서 0에서 2π까지 연속한 두 점 사이의 여섯 열린 구간마다 해가 적어도 하나씩 있어.",
             "z = cos θ + i sin θ라 하면 2i sin θ = z − z⁻¹이고 2cos 3θ = z³ + z⁻³이야. 식에 z³을 곱해 음의 지수를 없애면 최고차항이 0이 아닌 6차 다항식이 돼.",
             "서로 다른 θ는 서로 다른 z에 대응하므로 주어진 구간의 해는 많아야 여섯 개야. 따라서 정확히 여섯 개야."
@@ -450,7 +450,7 @@
         "en": {
           "title": "Find six sign changes and bound the total number of roots",
           "steps": [
-            "At θ = kπ/3, we have cos 3θ = (−1)ᵏ. The term 1 − 3sin θ lies between −2 and 4, so the whole expression alternates in sign at these points.",
+            "At θ = (kπ)/3, we have cos 3θ = (−1)ᵏ. The term 1 − 3sin θ lies between −2 and 4, so the whole expression alternates in sign at these points.",
             "By continuity there is at least one root in each of the six open intervals between consecutive points from 0 to 2π.",
             "Set z = cos θ + i sin θ. Then 2i sin θ = z − z⁻¹ and 2cos 3θ = z³ + z⁻³. Multiplying the equation by z³ clears the negative powers and produces a degree-six polynomial with nonzero leading coefficient.",
             "Distinct θ in the given interval give distinct z. There are at most six roots, so the six sign changes account for all of them."
@@ -460,7 +460,7 @@
         "zh-Hans": {
           "title": "找出六次变号，再证明解的个数上限",
           "steps": [
-            "在 θ = kπ/3 时，cos 3θ = (−1)ᵏ。由于 −2 ≤ 1 − 3sin θ ≤ 4，原式在这些点的符号正负交替。",
+            "在 θ = (kπ)/3 时，cos 3θ = (−1)ᵏ。由于 −2 ≤ 1 − 3sin θ ≤ 4，原式在这些点的符号正负交替。",
             "由连续性，从0到 2π 的相邻取点之间有六个开区间，每个开区间至少有一个解。",
             "设 z = cos θ + i sin θ。则 2i sin θ = z − z⁻¹，且 2cos 3θ = z³ + z⁻³。原方程乘以 z³，消去负指数，得到首项系数非零的六次多项式。",
             "题给区间内不同的 θ 对应不同的 z，所以最多有六个解，恰好等于上面得到的六个。"

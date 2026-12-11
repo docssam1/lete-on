@@ -468,7 +468,7 @@
           "steps": [
             "육각형의 한 변을 s라 하고 안으로 들어간 세 꼭짓점을 잇자. 바깥의 세 조각은 길이 s인 두 변이 30°를 이루는 이등변삼각형이야. 각각의 넓이는 s² sin 30° ÷ 2 = s²/4야.",
             "이등변삼각형의 밑변이 서로 같으므로 안쪽 삼각형은 정삼각형이야. 코사인법칙에 따라 한 변의 제곱은 2s² − 2s² cos 30° = (2 − √3)s²야.",
-            "전체 넓이는 바깥쪽 3s²/4와 정삼각형 넓이 √3(2 − √3)s²/4의 합인 √3s²/2야. 이 값이 6√3이므로 s² = 12야.",
+            "전체 넓이는 바깥쪽 3s²/4와 정삼각형 넓이 √3(2 − √3)s²/4의 합인 (√3s²)/2야. 이 값이 6√3이므로 s² = 12야.",
             "따라서 s = 2√3이고 둘레는 6s = 12√3이야."
           ],
           "check": "안쪽 삼각형이 정삼각형임을 바깥 세 조각의 합동으로 설명해 봐."
@@ -478,7 +478,7 @@
           "steps": [
             "Let each hexagon side be s. Join the three inward vertices. The outer pieces are three isosceles triangles, each with sides s around a 30° angle, so each has area s² sin 30° ÷ 2 = s²/4.",
             "The three outer triangles have equal bases, so the inner triangle is equilateral. The cosine rule gives its side squared as 2s² − 2s² cos 30° = (2 − √3)s².",
-            "The total area is 3s²/4 + √3(2 − √3)s²/4 = √3s²/2. Since this is 6√3, we obtain s² = 12.",
+            "The total area is 3s²/4 + √3(2 − √3)s²/4 = (√3s²)/2. Since this is 6√3, we obtain s² = 12.",
             "Thus s = 2√3 and the perimeter is 6s = 12√3."
           ],
           "check": "How does the congruence of the outer triangles show that the inner one is equilateral?"
@@ -488,7 +488,7 @@
           "steps": [
             "设六边形边长为 s，连接三个凹顶点。外侧三块都是两腰长 s、夹角30°的等腰三角形，每块面积是 s² sin 30° ÷ 2 = s²/4。",
             "三个外侧三角形的底相同，因此内部是等边三角形。由余弦定理，内三角形边长的平方为 2s² − 2s² cos 30° = (2 − √3)s²。",
-            "总面积为 3s²/4 + √3(2 − √3)s²/4 = √3s²/2。它等于 6√3，所以 s² = 12。",
+            "总面积为 3s²/4 + √3(2 − √3)s²/4 = (√3s²)/2。它等于 6√3，所以 s² = 12。",
             "因此 s = 2√3，周长为 6s = 12√3。"
           ],
           "check": "怎样利用三个外侧三角形全等，说明内部三角形是等边三角形？"
@@ -835,7 +835,7 @@
           "title": "세 변을 등차수열로 놓고 가능한 공차 확인하기",
           "steps": [
             "AB가 가장 길므로 변의 길이는 18, 18 − d, 18 − 2d, 18 − 3d이고 0 ≤ d < 6이야. 나머지 세 변 AD, CD, BC를 각각 m, n, ℓ이라 하자.",
-            "A = (0, 0), B = (18, 0)으로 두면 D = (m/2, m√3/2), C = (m/2 + n, m√3/2)야. 따라서 ℓ² = m² + (18 − n)² − m(18 − n)이야.",
+            "A = (0, 0), B = (18, 0)으로 두면 D = (m/2, (m√3)/2), C = (m/2 + n, (m√3)/2)야. 따라서 ℓ² = m² + (18 − n)² − m(18 − n)이야.",
             "d > 0일 때, 세 길이 18 − d, 18 − 2d, 18 − 3d를 1, 2, 3이라 적어 (m, n, ℓ)에 넣어 보자. 순서 123, 132, 213, 231, 312, 321에서 0이 아닌 d는 차례로 18, 2, 9, 5, 6, 6이야.",
             "길이가 모두 양수인 경우는 d = 2, 5야. d = 0인 변 길이 18의 마름모도 가능해. 따라서 AB 이외의 변 길이는 3, 8, 12, 13, 14, 16, 18이고 합은 84야."
           ],
@@ -845,7 +845,7 @@
           "title": "Assign the arithmetic progression to the three remaining sides",
           "steps": [
             "Since AB is longest, the side lengths are 18, 18 − d, 18 − 2d and 18 − 3d with 0 ≤ d < 6. Write m = AD, n = CD and ℓ = BC.",
-            "Put A at (0, 0), B at (18, 0), D at (m/2, m√3/2) and C at (m/2 + n, m√3/2). Then ℓ² = m² + (18 − n)² − m(18 − n).",
+            "Put A at (0, 0), B at (18, 0), D at (m/2, (m√3)/2) and C at (m/2 + n, (m√3)/2). Then ℓ² = m² + (18 − n)² − m(18 − n).",
             "For d > 0, abbreviate the three shorter lengths as 1, 2 and 3. For the six orders 123, 132, 213, 231, 312 and 321 assigned to (m, n, ℓ), the nonzero solutions for d are 18, 2, 9, 5, 6 and 6 respectively.",
             "Only d = 2 or 5 gives positive lengths, while d = 0 gives a valid rhombus. The possible non-AB lengths are 3, 8, 12, 13, 14, 16 and 18, with sum 84."
           ],
@@ -855,7 +855,7 @@
           "title": "把等差数列的三项安排给其余三边",
           "steps": [
             "AB 最长，所以边长依次可写成 18、18 − d、18 − 2d、18 − 3d，其中 0 ≤ d < 6。设 m = AD、n = CD、ℓ = BC。",
-            "取 A = (0, 0)、B = (18, 0)，则 D = (m/2, m√3/2)、C = (m/2 + n, m√3/2)。所以 ℓ² = m² + (18 − n)² − m(18 − n)。",
+            "取 A = (0, 0)、B = (18, 0)，则 D = (m/2, (m√3)/2)、C = (m/2 + n, (m√3)/2)。所以 ℓ² = m² + (18 − n)² − m(18 − n)。",
             "当 d > 0 时，将三个较短的边长简记为1、2、3。依次以123、132、213、231、312、321安排给 (m, n, ℓ)，解得非零的 d 分别是18、2、9、5、6、6。",
             "只有 d = 2、5 使各边长度均为正。d = 0 对应合法的菱形。因此 AB 之外的可能边长为3、8、12、13、14、16、18，和为84。"
           ],

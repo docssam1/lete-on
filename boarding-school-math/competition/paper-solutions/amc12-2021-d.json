@@ -626,7 +626,7 @@
           "steps": [
             "vₖ = 1 − 2uₖ라 하자. 점화식을 대입하면 vₖ₊₁ = 1 − 4uₖ + 4uₖ² = vₖ²이고, v₀ = 1/2야.",
             "따라서 vₖ는 1/2를 지수 2ᵏ만큼 거듭제곱한 값이야. 이 값은 0에 가까워지므로 uₖ의 극한 L은 1/2야.",
-            "|uₖ − L| = vₖ/2이므로 이 값이 1/2¹⁰⁰⁰ 이하이려면 2ᵏ + 1 ≥ 1000이어야 해.",
+            "|uₖ − L| = (vₖ)/2이므로 이 값이 1/(2¹⁰⁰⁰) 이하이려면 2ᵏ + 1 ≥ 1000이어야 해.",
             "2⁹ = 512, 2¹⁰ = 1024이므로 가장 작은 k는 10이야."
           ],
           "check": "v₀에서 v₂까지 직접 써서 지수가 1, 2, 4로 바뀌는지 확인해 봐."
@@ -636,7 +636,7 @@
           "steps": [
             "Set vₖ = 1 − 2uₖ. Substitution gives vₖ₊₁ = 1 − 4uₖ + 4uₖ² = vₖ², and v₀ = 1/2.",
             "Thus vₖ is 1/2 raised to the power 2ᵏ. It tends to zero, so the limit L of uₖ is 1/2.",
-            "Since |uₖ − L| = vₖ/2, the requested bound holds when 2ᵏ + 1 ≥ 1000.",
+            "Since |uₖ − L| = (vₖ)/2, the requested bound holds when 2ᵏ + 1 ≥ 1000.",
             "Because 2⁹ = 512 and 2¹⁰ = 1024, the least k is 10."
           ],
           "check": "Write v₀, v₁ and v₂ and check that the exponents are 1, 2 and 4."
@@ -646,7 +646,7 @@
           "steps": [
             "令 vₖ = 1 − 2uₖ。代入递推式得到 vₖ₊₁ = 1 − 4uₖ + 4uₖ² = vₖ²，且 v₀ = 1/2。",
             "所以 vₖ 等于 1/2 的 2ᵏ 次幂。它趋向0，因此 uₖ 的极限 L 为 1/2。",
-            "由于 |uₖ − L| = vₖ/2，满足题给上限等价于 2ᵏ + 1 ≥ 1000。",
+            "由于 |uₖ − L| = (vₖ)/2，满足题给上限等价于 2ᵏ + 1 ≥ 1000。",
             "2⁹ = 512，2¹⁰ = 1024，因此最小的 k 为10。"
           ],
           "check": "写出 v₀、v₁、v₂，确认指数依次为1、2、4。"

@@ -502,7 +502,7 @@
           "title": "공통인 두 변이 어느 삼각형의 직각변인지 정하기",
           "steps": [
             "공통 두 변의 길이를 a < b라고 하자. 두 삼각형의 넓이가 다르므로 두 변이 양쪽에서 같은 역할일 수는 없어. 하나에서는 모두 직각변이고 다른 하나에서는 b가 빗변이야.",
-            "√(b² − a²) < b이므로 두 공통 변이 직각변인 삼각형이 더 넓어. 그래서 ab/2 = 2야. 다른 삼각형의 넓이는 1이므로 직각변의 곱 a√(b² − a²)는 2야.",
+            "√(b² − a²) < b이므로 두 공통 변이 직각변인 삼각형이 더 넓어. 그래서 (ab)/2 = 2야. 다른 삼각형의 넓이는 1이므로 직각변의 곱 a√(b² − a²)는 2야.",
             "두 식에서 a²b² = 16과 a²(b² − a²) = 4를 얻어 a⁴ = 12야. 따라서 b⁴ = 16² ÷ 12 = 64/3이야.",
             "두 삼각형의 나머지 변의 길이 제곱은 b² − a²와 b² + a²야. 그 곱은 b⁴ − a⁴ = 64/3 − 12 = 28/3이야."
           ],
@@ -512,7 +512,7 @@
           "title": "Identify which triangle uses both shared sides as legs",
           "steps": [
             "Let the shared lengths be a < b. The triangles have different areas, so the two sides cannot play the same roles in both. They are legs in one triangle, while b is the hypotenuse in the other.",
-            "Since √(b² − a²) < b, the triangle with legs a and b has the larger area: ab/2 = 2. The other has area 1, so its leg product a√(b² − a²) is 2.",
+            "Since √(b² − a²) < b, the triangle with legs a and b has the larger area: (ab)/2 = 2. The other has area 1, so its leg product a√(b² − a²) is 2.",
             "Squaring the leg products gives a²b² = 16 and a²(b² − a²) = 4. Thus a⁴ = 12 and b⁴ = 16² ÷ 12 = 64/3.",
             "The remaining side squares are b² − a² and b² + a². Their product is b⁴ − a⁴ = 64/3 − 12 = 28/3."
           ],
@@ -522,7 +522,7 @@
           "title": "确定哪一个三角形的两条公共边都是直角边",
           "steps": [
             "设两条公共边长为 a < b。两个三角形面积不同，所以公共边在两者中不可能起相同作用。一个三角形的公共边都是直角边，另一个以 b 为斜边。",
-            "因为 √(b² − a²) < b，以 a 和 b 为直角边的三角形面积更大，故 ab/2 = 2。另一个三角形的面积为1，所以它的直角边乘积 a√(b² − a²) = 2。",
+            "因为 √(b² − a²) < b，以 a 和 b 为直角边的三角形面积更大，故 (ab)/2 = 2。另一个三角形的面积为1，所以它的直角边乘积 a√(b² − a²) = 2。",
             "将两种直角边乘积平方，得 a²b² = 16、a²(b² − a²) = 4，所以 a⁴ = 12，b⁴ = 16² ÷ 12 = 64/3。",
             "两条未共用边的平方分别是 b² − a² 和 b² + a²。它们相乘得 b⁴ − a⁴ = 64/3 − 12 = 28/3。"
           ],

@@ -839,7 +839,7 @@
           "steps": [
             "그림의 위쪽 테두리를 x축으로 놓고 왼쪽 꼭짓점을 (0, 0), 오른쪽을 (L, 0)이라 하자. 위쪽 블록의 윗변은 x = d에서 x = d + 1까지야. 여기서 d = 3/7이야.",
             "두 블록의 맞닿은 사선은 오른쪽 위로 60° 기울어져 있어. 위쪽 블록의 오른쪽 꼭짓점은 (d + 3/2, −√3/2)이므로 이 직선을 x축까지 늘이면 x좌표가 d + 2인 점에 닿아.",
-            "오른쪽 테두리를 따라 d만큼 가면 블록의 꼭짓점 (L + d/2, −d√3/2)이야. 왼쪽으로 1만큼 가면 사선에 닿아. 사선을 따라 x축까지 가며 오른쪽으로 d/2만큼 이동하므로 x = L − 1 + d야.",
+            "오른쪽 테두리를 따라 d만큼 가면 블록의 꼭짓점 (L + d/2, (−d√3)/2)이야. 왼쪽으로 1만큼 가면 사선에 닿아. 사선을 따라 x축까지 가며 오른쪽으로 d/2만큼 이동하므로 x = L − 1 + d야.",
             "같은 교점을 두 방식으로 구했으므로 d + 2 = L − 1 + d, 즉 L = 3이야.",
             "한 변이 1인 정육각형의 넓이는 3√3 ÷ 2야. 큰 정육각형의 넓이는 그 9배이고 블록은 6개라서 빈 영역은 (9 − 6) × (3√3 ÷ 2) = 9√3 ÷ 2야."
           ],
@@ -850,7 +850,7 @@
           "steps": [
             "Place the top frame edge on the x-axis, with corners (0, 0) and (L, 0). Write d = 3/7. The upper block’s top side runs from x = d to x = d + 1.",
             "The two blocks touch along a line angled 60° up to the right. The upper block’s rightmost vertex is (d + 3/2, −√3/2), so that shared line reaches the x-axis at x = d + 2.",
-            "Move distance d down the right frame to the vertex (L + d/2, −d√3/2), then 1 left to the slanted line. Follow the line up to the x-axis, moving d/2 right. This meets the axis at x = L − 1 + d.",
+            "Move distance d down the right frame to the vertex (L + d/2, (−d√3)/2), then 1 left to the slanted line. Follow the line up to the x-axis, moving d/2 right. This meets the axis at x = L − 1 + d.",
             "Equating the two expressions for the same intersection gives d + 2 = L − 1 + d, so L = 3.",
             "A unit regular hexagon has area 3√3 ÷ 2. The frame encloses nine times that area, so removing the six blocks leaves (9 − 6) × (3√3 ÷ 2) = 9√3 ÷ 2."
           ],
@@ -861,7 +861,7 @@
           "steps": [
             "把外框上边放在 x 轴上，左、右顶点分别为 (0, 0)、(L, 0)。设 d = 3/7。上方小六边形的顶边从 x = d 延伸至 x = d + 1。",
             "两块相贴的斜边向右上方，与水平线成 60°。上方小六边形最右的顶点是 (d + 3/2, −√3/2)，所以这条公共直线与 x 轴交于 x = d + 2。",
-            "右侧小六边形离外框顶点最近的顶点，沿右边向下走 d 的距离即可到达，坐标为 (L + d/2, −d√3/2)。沿它的顶边向左走1到达公共直线，再沿直线向右上到 x 轴，水平向右走 d/2。所以交点的横坐标是 L − 1 + d。",
+            "右侧小六边形离外框顶点最近的顶点，沿右边向下走 d 的距离即可到达，坐标为 (L + d/2, (−d√3)/2)。沿它的顶边向左走1到达公共直线，再沿直线向右上到 x 轴，水平向右走 d/2。所以交点的横坐标是 L − 1 + d。",
             "两个式子表示同一个交点，所以 d + 2 = L − 1 + d，得到 L = 3。",
             "边长为1的正六边形面积是 3√3 ÷ 2，外框面积是它的9倍。减去六块，余下的面积为 (9 − 6) × (3√3 ÷ 2) = 9√3 ÷ 2。"
           ],

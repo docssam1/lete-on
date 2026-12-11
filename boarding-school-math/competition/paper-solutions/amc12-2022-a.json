@@ -868,7 +868,7 @@
           "steps": [
             "x절편이 b이고 y절편이 a인 직선은 ax + by = ab이고, 절편을 이은 선분의 길이는 c = √(a² + b²)야. 중심 (r, r)에서 직선까지의 거리가 r이므로 |r(a + b) − ab| = rc야. 또 ab = [(a + b)² − c²] ÷ 2를 대입하면 a + b − c = 2r 또는 a + b + c = 2r이 나와.",
             "각 경우의 식을 c에 대해 정리하여 제곱하면 c² = (a + b − 2r)²이므로 (a − 2r)(b − 2r) = 2r²이야. a + b − c = 2r이면 c가 두 직각변보다 길어서 a, b가 모두 2r보다 커. 인수쌍 d, e에 대해 a = 2r + d, b = 2r + e, c = 2r + d + e야.",
-            "a + b + c = 2r이면 a, b가 모두 2r보다 작아. 이때 a = 2r − d, b = 2r − e, c = d + e − 2r이고 d, e가 모두 2r보다 작아야 해. 역으로 이렇게 만든 직선의 접점은 두 좌표가 r ± ra/c, r ± rb/c 꼴이라 모두 양수이고, 두 축 사이의 선분 위에 있어.",
+            "a + b + c = 2r이면 a, b가 모두 2r보다 작아. 이때 a = 2r − d, b = 2r − e, c = d + e − 2r이고 d, e가 모두 2r보다 작아야 해. 역으로 이렇게 만든 직선의 접점은 두 좌표가 r ± (ra)/c, r ± (rb)/c 꼴이라 모두 양수이고, 두 축 사이의 선분 위에 있어.",
             "인수쌍의 두 수가 같을 수는 없어. d² = 2r²을 만족하는 양의 정수 d, r가 없기 때문이야. 따라서 각 인수쌍은 a와 b를 바꾸어 선분 두 개를 만들고, 선분 14개에는 두 경우를 합쳐 인수쌍이 적어도 일곱 개 필요해.",
             "r = 1부터 5까지 두 경우의 인수쌍 수를 합치면 차례로 1, 2, 3, 3, 3이야. r = 6에서는 72의 작은 인수 1, 2, 3, 4, 6, 8이 첫째 경우를 여섯 개 만들고, 둘째 경우는 (8, 9) 하나만 가능해.",
             "r = 6에서 가장 긴 선분은 첫째 경우의 (1, 72)에서 12 + 1 + 72 = 85야. 가장 짧은 선분은 둘째 경우의 (8, 9)에서 8 + 9 − 12 = 5야. 길이의 비는 85 ÷ 5 = 17이야."
@@ -880,7 +880,7 @@
           "steps": [
             "The line through the intercepts is ax + by = ab and the length is c = √(a² + b²). Distance r from (r, r) gives |r(a + b) − ab| = rc. Substitute 2ab = (a + b)² − c² to get a + b − c = 2r or a + b + c = 2r.",
             "In both cases c² = (a + b − 2r)², which rearranges to (a − 2r)(b − 2r) = 2r². In the minus-c case, each leg is shorter than c, so a and b both exceed 2r. A factor pair d, e then gives a = 2r + d, b = 2r + e and c = 2r + d + e.",
-            "When a + b + c = 2r, we have a = 2r − d, b = 2r − e and c = d + e − 2r, with d, e < 2r. The perpendicular foot has coordinates r ± ra/c and r ± rb/c. Both are positive since a, b < c, so it lies between the intercepts.",
+            "When a + b + c = 2r, we have a = 2r − d, b = 2r − e and c = d + e − 2r, with d, e < 2r. The perpendicular foot has coordinates r ± (ra)/c and r ± (rb)/c. Both are positive since a, b < c, so it lies between the intercepts.",
             "No factor pair has equal entries, since d² = 2r² is impossible in positive integers. Each pair gives two distinct segments by swapping the legs, so at least seven pairs across the two cases are needed for 14 segments.",
             "For r = 1 through 5, the total pair counts are 1, 2, 3, 3 and 3. At r = 6, the smaller factors 1, 2, 3, 4, 6 and 8 of 72 give six pairs in the first case, and only (8, 9) gives a pair in the second case.",
             "With r = 6, the longest segment comes from (1, 72) in the first case, giving 12 + 1 + 72 = 85. The shortest comes from (8, 9) in the second case, giving 8 + 9 − 12 = 5. Their ratio is 85 ÷ 5 = 17."
@@ -892,7 +892,7 @@
           "steps": [
             "横截距为 b、纵截距为 a 的直线方程为 ax + by = ab，两截点之间的线段长为 c = √(a² + b²)。圆心 (r, r) 到直线的距离等于 r，故 |r(a + b) − ab| = rc。代入 ab = [(a + b)² − c²] ÷ 2 后，得到 a + b − c = 2r 或 a + b + c = 2r。",
             "两种情形都有 c² = (a + b − 2r)²，整理得 (a − 2r)(b − 2r) = 2r²。在第一种情形中，c 大于两条直角边，所以 a、b 都大于 2r。因数对 d、e 对应 a = 2r + d、b = 2r + e、c = 2r + d + e。",
-            "在第二种情形中，a、b 都小于 2r，所以 a = 2r − d、b = 2r − e、c = d + e − 2r，要求 d、e 都小于 2r。反过来，垂足两坐标分别形如 r ± ra/c 和 r ± rb/c，均为正，所以切点落在两截点之间。",
+            "在第二种情形中，a、b 都小于 2r，所以 a = 2r − d、b = 2r − e、c = d + e − 2r，要求 d、e 都小于 2r。反过来，垂足两坐标分别形如 r ± (ra)/c 和 r ± (rb)/c，均为正，所以切点落在两截点之间。",
             "由于正整数 d、r 不可能满足 d² = 2r²，因数对的两个数互不相等。交换 a 和 b 可得两条不同线段，所以要有14条线段，两种情形合计至少需要七对因数。",
             "r 从1到5时，两种情形的总因数对数依次为1、2、3、3、3。r = 6 时，72 的较小因数1、2、3、4、6、8在第一种情形给出六对，第二种只有 (8, 9) 一对。",
             "r = 6 时，第一种情形的 (1, 72) 给出最长线段，长为 12 + 1 + 72 = 85。第二种情形的 (8, 9) 给出最短线段，长为 8 + 9 − 12 = 5。两者的比为 85 ÷ 5 = 17。"

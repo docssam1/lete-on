@@ -329,7 +329,7 @@
         "ko": {
           "title": "같은 부피만큼 늘어난 두 원뿔의 높이 비교하기",
           "steps": [
-            "처음 두 액체의 부피는 같아. 액체 표면의 반지름 비는 1 : 2이므로 V = πr²h/3에서 좁은 쪽의 높이는 넓은 쪽의 4배야.",
+            "처음 두 액체의 부피는 같아. 액체 표면의 반지름 비는 1 : 2이므로 V = (πr²h)/3에서 좁은 쪽의 높이는 넓은 쪽의 4배야.",
             "구슬을 넣으면 두 원뿔에서 수면 아래 부피가 같은 양만큼 늘어나. 각 원뿔에서 수면이 만드는 원뿔은 처음 것과 닮았으므로, 같은 부피 증가율에 대해 두 높이는 같은 배율로 커져.",
             "따라서 구슬을 넣은 뒤의 높이 비도 4 : 1이야. 처음 높이를 각각 빼면 수면이 올라간 높이의 비도 4 : 1이야."
           ],
@@ -338,7 +338,7 @@
         "en": {
           "title": "Compare the heights after equal volume displacements",
           "steps": [
-            "The liquid volumes are initially equal. The surface radii are in the ratio 1 : 2, so V = πr²h/3 makes the initial height in the narrow cone four times the other height.",
+            "The liquid volumes are initially equal. The surface radii are in the ratio 1 : 2, so V = (πr²h)/3 makes the initial height in the narrow cone four times the other height.",
             "The two marbles add the same amount to the volume below the surface. In each cone, the filled cones before and after are similar. Equal volume scale factors therefore give equal height scale factors.",
             "The final heights are still in the ratio 4 : 1. Subtracting the two original heights from their corresponding final heights gives the same ratio, 4 : 1, for the rises."
           ],
@@ -347,7 +347,7 @@
         "zh-Hans": {
           "title": "比较等量排水后两个圆锥的液面高度",
           "steps": [
-            "开始时液体的体积相等。液面半径之比为 1 : 2，由 V = πr²h/3 知窄圆锥内液体的初始高度是宽圆锥的4倍。",
+            "开始时液体的体积相等。液面半径之比为 1 : 2，由 V = (πr²h)/3 知窄圆锥内液体的初始高度是宽圆锥的4倍。",
             "两颗小球使各自液面以下的总体积增加相同的量。对每个容器，液面升高前后形成的两个圆锥相似。两边体积放大的倍数相同，所以高度放大的倍数也相同。",
             "放入小球后的高度比仍为 4 : 1。各自减去初始高度，液面上升高度之比仍是 4 : 1。"
           ],

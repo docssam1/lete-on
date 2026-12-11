@@ -1448,7 +1448,10 @@ test('2021 fall A authored solution opens in the helper and keeps the matched si
   const modal=page.locator('#paper-tutor');
   await modal.waitFor({state:'visible'});
   assert.match(await modal.locator('#tutor-paper').innerText(),/2021.*가을/);
-  assert.match(await modal.getByRole('link',{name:/기출문제 보기/}).getAttribute('href'),/amc12\/2021C\/problem\/1$/);
+  assert.equal(await modal.locator('[data-action="pick"][data-number="1"]').getAttribute('aria-current'),'true');
+  await modal.locator('[data-action="source"]').click();
+  await modal.locator('#tutor-source-body canvas[role="img"]').first().waitFor();
+  await modal.locator('[data-action="source"]').click();
   await modal.locator('[data-action="next"]').click();
   assert.equal(await modal.locator('.tutor-reply li').count(),0);
   assert.equal(await modal.locator('.tutor-current-text[aria-current="step"]').count(),1);
