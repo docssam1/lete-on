@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./gfield-tokens.css">
   <link rel="stylesheet" href="./academy-ui.css">
   <link rel="stylesheet" href="./shared/boarding-brand.css?v=20261202-1">
-  <link rel="stylesheet" href="./boarding-roadmap.css?v=20261104-6">
+  <link rel="stylesheet" href="./boarding-roadmap.css?v=20261211-1">
   <link rel="stylesheet" href="./shared/math-inline.css?v=20261203-10">
   <link rel="stylesheet" href="./boarding-study.css?v=20261211-3">
   <link rel="stylesheet" href="./shared/boarding-content-i18n.css?v=20261114-2">
@@ -74,6 +74,7 @@
     <nav class="roadmap-shortcuts" aria-label="성장 지도 바로가기">
       <a href="#grade-map" data-roadmap-target="grade-map" aria-current="location">성장 지도</a>
       <a href="#annual-plan" data-roadmap-target="annual-plan">월별 계획</a>
+      <a id="school-course-shortcut" href="#school-course-comparison" data-roadmap-target="school-course-comparison" hidden>학교별 과목</a>
       <a href="#grade-comparison" data-roadmap-target="grade-comparison">학년 비교</a>
       <a href="#competition-diagnostic" data-roadmap-target="competition-diagnostic">모의고사</a>
     </nav>
@@ -146,6 +147,38 @@
         <article class="course-path-card"><span>다음 과정</span><h3>과목 선택 후 표시</h3><p>학교 과정에 맞는 다음 선택지를 골라요.</p></article>
       </div>
       <p class="course-path-notice" id="course-path-notice">과목 순서는 학교와 수강 선택에 따라 달라요. 여기서 고른 경로는 학습 기록이나 배정에 저장되지 않아요.</p>
+      <details class="school-course-comparison" id="school-course-comparison" hidden>
+        <summary>학교별 과목 순서 비교</summary>
+        <p>입학 전에 배운 내용과 학교의 배치 결과에 따라 시작 과목이 달라져요.</p>
+        <div class="course-path-cards">
+          <article class="course-path-card">
+            <h3>Phillips Academy Andover</h3>
+            <p>대수와 기하를 함께 배우는 과정에서 중급 대수와 미적분 준비로 이어져요. 첫 과목은 학교가 설문과 배치 평가로 정해요.</p>
+            <div class="school-course-workbooks">
+              <a href="./algebra1-workbook.html">Algebra 1 교재</a>
+              <a href="./geometry-workbook.html">Geometry 교재</a>
+            </div>
+            <a class="school-course-source" href="https://d2e3a5v56wj8r4.cloudfront.net/files/CourseOfStudy.pdf#page=60" target="_blank" rel="noopener noreferrer">Andover 2026–27 과정표 ↗</a>
+          </article>
+          <article class="course-path-card">
+            <h3>Phillips Exeter Academy</h3>
+            <p>보통 적응 과정에서 시작해 배치된 정규 과정으로 옮겨요. Math 3(미적분 준비 과정)을 마치면 통계·모델링·이산수학 등을 선택할 수 있어요.</p>
+            <div class="school-course-workbooks">
+              <a href="./precalculus-workbook.html">Precalculus 교재</a>
+            </div>
+            <a class="school-course-source" href="https://exeter.edu/academics/departments/mathematics/#:~:text=The%20Exeter%20Mathematics%20Journey" target="_blank" rel="noopener noreferrer">Exeter 수학 과정표 ↗</a>
+          </article>
+          <article class="course-path-card">
+            <h3>Choate Rosemary Hall</h3>
+            <p>Algebra I을 이수한 뒤 Geometry를 들을 수 있어요. 일반 Algebra II의 선수 과목은 Algebra I과 Geometry예요.</p>
+            <div class="school-course-workbooks">
+              <a href="./geometry-workbook.html">Geometry 교재</a>
+              <a href="./algebra2-workbook.html">Algebra 2 교재</a>
+            </div>
+            <a class="school-course-source" href="https://resources.finalsite.net/images/v1741789384/choate/j6zwjfc6frnfrwof05dq/Choate-Rosemary-Hall--Course-Catalogue-25-26--optimized.pdf#page=67" target="_blank" rel="noopener noreferrer">Choate 2025–26 과정표 ↗</a>
+          </article>
+        </div>
+      </details>
     </section>
 
     <section id="algebra1-course" class="algebra1-course boarding-shell" aria-labelledby="algebra1-course-title">
@@ -205,14 +238,14 @@
     <section class="boarding-close"><div class="boarding-shell"><div><p class="boarding-kicker">학습 계획</p><h2>다음 학습을 정할 때</h2><p>지필드 모의고사에서 실제로 푼 문항을 바탕으로 다음 연습을 정해요.</p></div><a id="boarding-learning-plan-link-bottom" href="./learning-plan.html">학습 계획 보기 →</a></div></section>
   </main>
   <footer class="site-footer"><span>G·MAP · 보딩스쿨 수학 성장 지도</span><nav aria-label="G·MAP"><a data-study-site-home href="./index.html">홈</a><a href="./learning-plan.html">학습 계획</a></nav></footer>
-    <script src="./shared/boarding-content-translations.js?v=20261211-7"></script>
+    <script src="./shared/boarding-content-translations.js?v=20261211-8"></script>
   <script src="./shared/boarding-content-i18n.js?v=20261114-2"></script>
 <script src="./shared/gmap-local-learning-record.js?v=20261114-1"></script>
   <script src="./learning/boarding-grade-roadmap.js?v=20261123-5"></script>
   <script src="./curriculum/course-pathways.js?v=20261103-13"></script>
   <script src="./curriculum/algebra-1-course.js?v=20261123-5"></script>
   <script src="./shared/math-inline.js?v=20261114-2"></script>
-  <script src="./boarding-roadmap.js?v=20261104-7"></script>
+  <script src="./boarding-roadmap.js?v=20261211-1"></script>
   <script src="./competition/amc-original-paper-library.js?v=20261211-1"></script>
   <script src="./competition/amc-original-answer-key-reference.js?v=20261204-26"></script>
   <script src="./shared/paper-study-state.js?v=20261211-2"></script>

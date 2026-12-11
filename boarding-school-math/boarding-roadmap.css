@@ -6,9 +6,15 @@ body { margin: 0; color: #182230; background: #f5f6f8; word-break: keep-all; ove
 .boarding-header { min-height: 70px; padding: 10px max(24px, calc((100vw - 1180px) / 2)); display: flex; align-items: center; gap: 24px; border-bottom: 1px solid #d8dee8; background: #fff; }
 .roadmap-shortcuts { width: min(1180px, calc(100% - 48px)); min-height: 56px; margin: 0 auto; position: sticky; top: 0; z-index: 15; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid #d8dee8; background: rgba(255,255,255,.97); backdrop-filter: blur(12px); }
 .roadmap-shortcuts a { min-height: 56px; padding: 0 12px; display: flex; align-items: center; justify-content: center; border-bottom: 3px solid transparent; color: #566274; font-size: .9rem; font-weight: 750; text-align: center; text-decoration: none; }
+.roadmap-shortcuts:has(#school-course-shortcut:not([hidden])) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.roadmap-shortcuts a[hidden] { display: none; }
+@media (max-width: 600px) {
+  .roadmap-shortcuts:has(#school-course-shortcut:not([hidden])) { width: calc(100% - 16px); }
+  .roadmap-shortcuts:has(#school-course-shortcut:not([hidden])) a { padding-inline: 4px; font-size: .75rem; overflow-wrap: anywhere; }
+}
 .roadmap-shortcuts a[aria-current="location"] { border-bottom-color: #60418f; color: #60418f; }
 .roadmap-shortcuts a:focus-visible { position: relative; z-index: 1; outline: 3px solid #60418f; outline-offset: -4px; }
-.boarding-intro, .grade-map, #annual-plan, #course-path-selector, #algebra1-course, #grade-comparison, #competition-diagnostic { scroll-margin-top: 72px; }
+.boarding-intro, .grade-map, #annual-plan, #course-path-selector, #school-course-comparison, #algebra1-course, #grade-comparison, #competition-diagnostic { scroll-margin-top: 72px; }
 .boarding-header .brand { display: inline-flex; align-items: center; gap: 10px; color: #182230; text-decoration: none; white-space: nowrap; }
 .boarding-header nav { margin-left: auto; display: flex; gap: 24px; align-items: center; }
 .boarding-header nav a { min-height: 44px; display: inline-flex; align-items: center; color: #566274; font-size: .9rem; font-weight: 750; text-decoration: none; }
@@ -121,6 +127,15 @@ body { margin: 0; color: #182230; background: #f5f6f8; word-break: keep-all; ove
 .course-path-card.is-current { border-color: #8561b0; background: #f5f0fa; box-shadow: inset 0 3px #60418f; }
 .course-path-empty-choice { margin-top: 14px !important; padding-top: 12px; border-top: 1px solid #e6e1ec; font-size: .8rem !important; }
 .course-path-notice { margin: 13px 0 0; color: #566274; font-size: .8rem; line-height: 1.55; }
+.school-course-comparison { margin-top: 20px; padding-block: 6px; border-block: 1px solid #d8dee8; }
+.school-course-comparison > summary { padding: 10px 8px; color: #23344c; font-weight: 800; cursor: pointer; }
+.school-course-comparison > p { margin: 4px 8px 12px; color: #566274; font-size: .875rem; line-height: 1.55; }
+.school-course-comparison .course-path-card { display: flex; min-height: 0; flex-direction: column; }
+.school-course-comparison .course-path-card h3 { margin-top: 0; }
+.school-course-workbooks { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: auto; padding-top: 10px; }
+.school-course-workbooks a, .school-course-source { display: inline-flex; min-height: 44px; align-items: center; font-size: .825rem; text-underline-offset: 3px; }
+.school-course-workbooks a { color: #244471; font-weight: 800; }
+.school-course-source { align-self: flex-start; color: #566274; }
 .algebra1-unit-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
 .algebra1-course-actions { margin: -6px 0 18px; display:flex; align-items:center; flex-wrap:wrap; gap:10px 14px; }
 .algebra1-workbook-link { min-height:42px; padding:10px 14px; display:inline-flex; align-items:center; border:1px solid #60418f; border-radius:8px; color:#fff; background:#60418f; font-size:.82rem; font-weight:800; text-decoration:none; }

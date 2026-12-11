@@ -72,7 +72,7 @@
       "2019A": entry({
         top1: 123, top5: 96, average: 51.66, students: 42101, schools: 1920, perfectScores: 22,
         sourceLabel: "2019 AMC 10A 상위 기준 출처 ↗",
-        sourceNote: "응시 인원과 학교 수는 MAA 미시간 지부의 세계 집계입니다. 평균과 만점자 수는 공개 2차 자료에서 확인했습니다. 점수별 인원표는 확보하지 못했습니다.",
+        sourceNote: "응시 인원과 학교 수는 MAA 미시간 지부의 세계 집계입니다. 평균과 만점자 수는 공개된 보조 자료에서 확인했습니다. 점수별 인원표는 확보하지 못했습니다.",
         sourceUrl: "https://www.ivytrack.org/forum.php?action=printable&mod=viewthread&tid=19383",
         summarySources: Object.freeze([
           Object.freeze({ label: "응시 인원·학교 수 출처 ↗", url: "http://sections.maa.org/michigan/newsletters/Vol46no1_Fall_2019.pdf#page=19" }),

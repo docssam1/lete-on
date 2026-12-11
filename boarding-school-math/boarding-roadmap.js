@@ -57,7 +57,11 @@
       });
     }
     links.forEach(function (link) {
-      link.addEventListener("click", function () { activate(link.dataset.roadmapTarget); });
+      link.addEventListener("click", function () {
+        const target = document.getElementById(link.dataset.roadmapTarget);
+        if (target instanceof HTMLDetailsElement) target.open = true;
+        activate(link.dataset.roadmapTarget);
+      });
     });
     if (!("IntersectionObserver" in window)) return;
     const observer = new IntersectionObserver(function (entries) {
@@ -851,6 +855,10 @@
     renderGradeButtons();
     renderComparisonOptions();
     renderComparison();
+    const schoolComparison = $("school-course-comparison");
+    schoolComparison.hidden = grade < 9;
+    $("school-course-shortcut").hidden = schoolComparison.hidden;
+    if (!schoolComparison.hidden && location.hash === "#school-course-comparison") schoolComparison.open = true;
     renderAnnualPlan(entry);
     renderStages(entry);
     renderOwnPracticeEntry();

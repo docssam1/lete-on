@@ -2,6 +2,19 @@
  * Scoring IDs, answers and source records stay in their original modules.
  * Translations are stored locally and require no translation service at runtime. */
 window.GFIELDContentTranslations = {
+  "학교별 과목": ["School courses", "各校课程"],
+  "학교별 과목 순서 비교": ["Compare school course sequences", "比较各校的修课顺序"],
+  "입학 전에 배운 내용과 학교의 배치 결과에 따라 시작 과목이 달라져요.": ["Your first course depends on what you have studied and your school’s placement decision.", "起修课程取决于入学前所学的内容和学校的分班结果。"],
+  "대수와 기하를 함께 배우는 과정에서 중급 대수와 미적분 준비로 이어져요. 첫 과목은 학교가 설문과 배치 평가로 정해요.": ["Integrated algebra and geometry leads to intermediate algebra and precalculus. The school uses a questionnaire and placement test to select your first course.", "先综合学习代数和几何，再学习中级代数与微积分预备课程。学校根据问卷和分班测试安排起修课程。"],
+  "보통 적응 과정에서 시작해 배치된 정규 과정으로 옮겨요. Math 3(미적분 준비 과정)을 마치면 통계·모델링·이산수학 등을 선택할 수 있어요.": ["Students usually start with a transition course, then join the regular sequence at their placement level. After Math 3 (precalculus), electives include statistics, modelling and discrete mathematics.", "学生通常先修过渡课程，再按分班结果修读正式课程。完成 Math 3（微积分预备课程）后，可选修统计、数学建模、离散数学等课程。"],
+  "Algebra I을 이수한 뒤 Geometry를 들을 수 있어요. 일반 Algebra II의 선수 과목은 Algebra I과 Geometry예요.": ["After Algebra I, students can take Geometry. The standard Algebra II course requires both Algebra I and Geometry.", "完成代数 I 后可修读几何。普通代数 II 的先修课程是代数 I 和几何。"],
+  "Algebra 1 교재": ["Algebra 1 workbook", "代数 1 练习册"],
+  "Geometry 교재": ["Geometry workbook", "几何练习册"],
+  "Algebra 2 교재": ["Algebra 2 workbook", "代数 2 练习册"],
+  "Precalculus 교재": ["Precalculus workbook", "微积分预备课程练习册"],
+  "Andover 2026–27 과정표 ↗": ["Andover 2026–27 course catalogue ↗", "Andover 2026–27 课程目录 ↗"],
+  "Exeter 수학 과정표 ↗": ["Exeter mathematics curriculum ↗", "Exeter 数学课程 ↗"],
+  "Choate 2025–26 과정표 ↗": ["Choate 2025–26 course catalogue ↗", "Choate 2025–26 课程目录 ↗"],
   "Algebra 1 단원 교재": ["Algebra 1 workbook", "代数 1 练习册"],
   "Algebra 1 단원 교재 · GFIELD Math": ["Algebra 1 workbook · GFIELD Math", "代数 1 练习册 · GFIELD Math"],
   "← Algebra 1 과정으로": ["← Algebra 1 course", "← 返回代数 1 课程"],
@@ -5782,7 +5795,7 @@ window.GFIELDContentTranslations = {
     "Perfect-score count source ↗",
     "满分人数来源 ↗"
   ],
-  "응시 인원과 학교 수는 MAA 미시간 지부의 세계 집계입니다. 평균과 만점자 수는 공개 2차 자료에서 확인했습니다. 점수별 인원표는 확보하지 못했습니다.": [
+  "응시 인원과 학교 수는 MAA 미시간 지부의 세계 집계입니다. 평균과 만점자 수는 공개된 보조 자료에서 확인했습니다. 점수별 인원표는 확보하지 못했습니다.": [
     "The MAA Michigan Section reports worldwide participant and school counts. Published secondary sources provide the average and number of perfect scores. Counts for each score are unavailable.",
     "参赛人数和学校数来自 MAA 密歇根分会的全球统计。平均分和满分人数来自公开的二手资料。各分数对应的人数暂无资料。"
   ],
@@ -14514,8 +14527,8 @@ window.GFIELDContentTranslations = {
     "计算 −1.8 + 2.35。"
   ],
   "−1.80 + 2.35 = 0.55입니다. 수직선에서 2.35만큼 오른쪽으로 이동해도 확인할 수 있어요.": [
-    "−1.80 + 2.35 = 0.55. On the number line, start at −1.80 and move 2.35 units to the right.",
-    "−1.80 + 2.35 = 0.55。在数轴上，从 −1.80 出发向右移动 2.35 个单位。"
+    "−1.80 + 2.35 = 0.55. Check the sum by moving 2.35 units to the right on the number line.",
+    "−1.80 + 2.35 = 0.55。在数轴上向右移动 2.35 个单位，就能验证这个和。"
   ],
   "기온 변화와 유리수의 덧셈": [
     "Adding rational numbers to model temperature change",
@@ -14562,8 +14575,8 @@ window.GFIELDContentTranslations = {
     "计算：(−7/8) ÷ (14/15)"
   ],
   "0이 아닌 분수로 나누는 것은 그 역수를 곱하는 것과 같아요. (−7/8)×(15/14)=−15/16입니다.": [
-    "Dividing by a non-zero fraction is equivalent to multiplying by its reciprocal. (−7/8)×(15/14) = −15/16.",
-    "除以一个非零分数，等于乘以这个分数的倒数。(−7/8)×(15/14) = −15/16。"
+    "Dividing by a fraction other than 0 is equivalent to multiplying by its reciprocal. (−7/8)×(15/14) = −15/16.",
+    "除以一个不等于 0 的分数，等于乘以这个分数的倒数。(−7/8)×(15/14) = −15/16。"
   ],
   "부호와 곱셈": [
     "Sign and multiplication",
@@ -14646,8 +14659,8 @@ window.GFIELDContentTranslations = {
     "一个账户的余额为 −$18.00。连续 4 周每周存入 $2.50，余额是多少？"
   ],
   "입금액은 2.50×4=$10입니다. −18+10=−$8이므로 잔액은 −$8.00입니다.": [
-    "The total deposited is $2.50 × 4 = $10.00. The new balance is −$18.00 + $10.00 = −$8.00.",
-    "存入的总额为 $2.50 × 4 = $10.00。新的余额是 −$18.00 + $10.00 = −$8.00。"
+    "The total deposited is $2.50 × 4 = $10. Since −18 + 10 = −8, the new balance is −$8.00.",
+    "存入的总额为 $2.50 × 4 = $10。因为 −18 + 10 = −8，所以新的余额是 −$8.00。"
   ],
   "7.NS.A 유리수 연산 단원 모의고사 · 1회": [
     "7.NS.A Rational number operations unit mock test · 1 time",
@@ -14766,7 +14779,7 @@ window.GFIELDContentTranslations = {
     "求单价"
   ],
   "공책 6권의 가격이 $15.30입니다. 공책 한 권의 가격은 얼마인가요?": [
-    "Six exercise books cost $15.30. What is the price of one exercise book?",
+    "A pack of 6 exercise books costs $15.30. What is the price of one exercise book?",
     "6 本练习本共售 $15.30。每本练习本的价格是多少？"
   ],
   "권당 가격은 전체 가격을 공책 수로 나눈 값입니다. $15.30 ÷ 6 = $2.55입니다.": [
@@ -14806,7 +14819,7 @@ window.GFIELDContentTranslations = {
     "求每份用量"
   ],
   "4인분에 올리브유 2/5컵을 사용합니다. 같은 비율로 1인분을 만들 때 필요한 양은 얼마인가요?": [
-    "A recipe for 4 servings uses 2/5 cup of olive oil. At the same ratio, how much oil is needed for one serving?",
+    "A recipe for 4 servings uses 2/5 cup of olive oil. At the same ratio, how much oil is needed for 1 serving?",
     "做 4 份食物需要 2/5 杯橄榄油。按相同比例，做 1 份需要多少橄榄油？"
   ],
   "1/20컵": [
@@ -14826,8 +14839,8 @@ window.GFIELDContentTranslations = {
     "2/5 杯"
   ],
   "1인분 양은 2/5 ÷ 4입니다. 2/5 × 1/4 = 2/20 = 1/10컵입니다.": [
-    "For one serving, divide the amount for 4 servings by 4. This gives 2/5 ÷ 4 = 2/5 × 1/4 = 1/10 cup.",
-    "把 4 份所用的量除以 4，得到每份用量 2/5 ÷ 4 = 2/5 × 1/4 = 1/10 杯。"
+    "For 1 serving, divide 2/5 by 4. The calculation is 2/5 × 1/4 = 2/20 = 1/10 cup.",
+    "求 1 份的用量，要用 2/5 除以 4。计算得 2/5 × 1/4 = 2/20 = 1/10 杯。"
   ],
   "표에서 비례 상수 찾기": [
     "Find constant of proportionality in table",
@@ -14849,8 +14862,8 @@ window.GFIELDContentTranslations = {
     "Which table shows a proportional relationship between x and y?",
     "下列哪个表中的 x 和 y 成正比例？"
   ],
-  "비례 관계에서는 y/x가 항상 같습니다. 두 번째 표는 5/2 = 10/4 = 15/6 = 2.5입니다. 다른 표는 비가 일정하지 않습니다.": [
-    "In a proportional relationship, y/x is constant for all non-zero x. In the second table, 5/2 = 10/4 = 15/6 = 2.5. In the other tables the ratio varies.",
+  "x가 0이 아닐 때, 비례 관계에서 y/x는 일정합니다. 두 번째 표는 5/2 = 10/4 = 15/6 = 2.5입니다. 다른 표는 비가 일정하지 않습니다.": [
+    "In a proportional relationship, y/x is constant for all x other than 0. In the second table, 5/2 = 10/4 = 15/6 = 2.5. In the other tables the ratio varies.",
     "在正比例关系中，当 x 不为 0 时，y/x 是常数。第二个表中，5/2 = 10/4 = 15/6 = 2.5。其他表中的比值不相同。"
   ],
   "비례 관계를 식으로 나타내기": [
@@ -14858,8 +14871,8 @@ window.GFIELDContentTranslations = {
     "用方程表示正比例关系"
   ],
   "사과의 가격이 1kg에 $3.60으로 일정합니다. x kg의 가격을 y달러라고 할 때 이를 나타내는 식은 무엇인가요?": [
-    "Apples cost $3.60 per kilogramme. If x kilogrammes cost y dollars, which equation relates x and y?",
-    "苹果每千克 $3.60。如果 x 千克苹果的价格是 y 美元，哪个方程表示 x 和 y 的关系？"
+    "Apples cost $3.60 for 1 kg. If x kilogrammes cost y dollars, which equation relates x and y?",
+    "苹果每 1 千克 $3.60。如果 x 千克苹果的价格是 y 美元，哪个方程表示 x 和 y 的关系？"
   ],
   "가격은 kg당 $3.60에 무게 x를 곱한 값입니다. 따라서 y=3.60x입니다.": [
     "The price is $3.60 per kg multiplied by weight x. So y=3.60x.",
@@ -14873,9 +14886,9 @@ window.GFIELDContentTranslations = {
     "The straight line graph passes through (2, 5) and (4, 10). If this relationship is proportional, what point does the graph necessarily pass through?",
     "直线图经过 (2, 5) 和 (4, 10)。如果这种关系是成比例的，那么图形必然经过什么点？"
   ],
-  "비례 관계의 식은 y=kx이고 그래프는 원점을 지납니다. 주어진 두 점에서 y/x=2.5로 일정하므로 (0,0)을 지납니다.": [
-    "A proportional relationship has the form y = kx. When x = 0, y = 0, so the graph passes through the origin (0, 0).",
-    "正比例关系可以写成 y = kx。当 x = 0 时，y = 0，所以图像经过原点 (0, 0)。"
+  "비례 관계의 식은 y=kx입니다. 주어진 점에서 y/x=2.5이므로 y=2.5x이고, 그래프는 원점 (0, 0)을 지납니다.": [
+    "A proportional relationship has the form y = kx. At the given points, y/x = 2.5, so y = 2.5x and the graph passes through the origin (0, 0).",
+    "正比例关系可以写成 y = kx。由已知点可得 y/x = 2.5，所以 y = 2.5x，图像经过原点 (0, 0)。"
   ],
   "단위율과 좌표의 의미": [
     "Meaning of unit rate and coordinates",

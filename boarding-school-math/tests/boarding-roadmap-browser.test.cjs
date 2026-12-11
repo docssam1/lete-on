@@ -113,6 +113,40 @@ test("course pathway is selected by course and links Grade 7 Algebra 1 to GFIELD
   await page.close();
 });
 
+test("upper-grade school comparison follows grade, locale and workbook navigation", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto(`${url}?grade=8#grade-map`);
+  const shortcut = page.locator("#school-course-shortcut");
+  const comparison = page.locator("#school-course-comparison");
+  assert.equal(await shortcut.isVisible(), false);
+  assert.equal(await comparison.isVisible(), false);
+  await page.locator("#next-grade").click();
+  assert.equal(await comparison.isVisible(), true);
+  assert.equal(await comparison.evaluate(function (node) { return node.open; }), false);
+  await shortcut.click();
+  assert.equal(await comparison.evaluate(function (node) { return node.open; }), true);
+  assert.deepEqual(await comparison.locator("h3").allInnerTexts(), ["Phillips Academy Andover", "Phillips Exeter Academy", "Choate Rosemary Hall"]);
+  assert.match(await comparison.innerText(), /배치 평가[\s\S]*Math 3[\s\S]*일반 Algebra II/);
+  assert.equal(await comparison.locator('a[target="_blank"][rel="noopener noreferrer"]').count(), 3);
+  assert.equal(await page.locator("#current-course-select").inputValue(), "");
+  for (const [locale, heading, passage] of [
+    ["en", "Compare school course sequences", /placement test[\s\S]*discrete mathematics[\s\S]*requires both/],
+    ["zh-Hans", "比较各校的修课顺序", /分班测试[\s\S]*离散数学[\s\S]*先修课程/]
+  ]) {
+    await page.locator("#study-locale").selectOption(locale);
+    await page.getByText(heading, { exact: true }).waitFor();
+    assert.match(await comparison.innerText(), passage);
+    assert.equal(await comparison.evaluate(function (node) { return node.open; }), true);
+    assert.equal(await comparison.evaluate(function (node) { return node.scrollWidth <= node.clientWidth; }), true);
+  }
+  await comparison.getByRole("link", { name: "微积分预备课程练习册" }).click();
+  await page.waitForURL(/precalculus-workbook\.html\?locale=zh-Hans/);
+  await page.goto(`${url}?grade=12&locale=en#school-course-comparison`);
+  assert.equal(await comparison.evaluate(function (node) { return node.open; }), true);
+  assert.equal(await page.locator("#current-course-select").inputValue(), "");
+  await page.close();
+});
+
 test("Pre-Algebra route connects public materials and the original six-lesson expression unit", async function () {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = [];
