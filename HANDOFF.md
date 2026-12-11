@@ -1,3 +1,8 @@
+### 2026-12-11 · 최근 8년 편집형 시험지 최신 인쇄본 대조
+
+- 외장 목록에 연결된 60회차 최신 원고 1,340문항을 정답표와 대조했다. 한국어·영어·싱가포르 중국어 A4 360종 3,874쪽에서 회차, 문항 번호와 순서, 쪽당 최대 2·3문항 설정을 확인했다. 외장 `source-approval-check/release-readiness-20261211/selected-edition-audit.json`에 선택한 파일과 해시를 기록했다.
+- 영어 원책자 대조가 남은 7회차의 Drive PDF는 외장에 이미 있는 LIVE PDF와 SHA-256이 일치했다. 이 7회차의 17문항은 영어 원책자 확인을 기다리고 있다. 공개 번역 목록은 0/60회차이며 게시 권한 확인이 남았다. [LIVE 기출 아카이브](https://live.poshenloh.com/past-contests)
+
 ### 2026-12-11 · 2019~2024 AMC 10·12 답안 안내 수정
 
 - 외장 편집본에서 남은 답안 형식 안내 37문항을 세 언어로 수정했다. 2021년 봄 AMC 10 A 23번은 격자의 네 꼭짓점에 있는 칸임을 분명히 했다. 2024년 국제판의 문항 번호가 미국판과 다를 때는 지문과 A–E 보기를 대조했다. 해당 문항은 미국판 기준 AMC 10 B 10·21번과 AMC 12 A 19번이다. [2021 봄 AMC 10 A 자료](https://www.thethinkacademy.com/blog/wp-content/uploads/2025/10/2021-AMC-10A-Spring.pdf) · [2024 AMC 10 B 보존본](https://www.scribd.com/document/916531003/Amc10b-%C4%90%E1%BB%81-Thi-Ta-Tv-%C4%90a-2024) · [2024 AMC 12 A 보존본](https://www.scribd.com/document/934832364/2024-Amc-12a-Paper)
