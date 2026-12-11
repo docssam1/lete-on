@@ -5243,6 +5243,30 @@ window.GFIELDContentTranslations = {
     "__GFIELD_0__ · Official solutions ↗",
     "__GFIELD_0__ · 官方解析 ↗"
   ],
+  "시험지·정답·해설": [
+    "Paper, answer key and solutions",
+    "试卷、答案与解答"
+  ],
+  "영어 원본 PDF ↗": [
+    "Original English PDF ↗",
+    "英文原版 PDF ↗"
+  ],
+  "영어 시험지 PDF ↗": [
+    "English paper PDF ↗",
+    "英文试卷 PDF ↗"
+  ],
+  "공식 해설 ↗": [
+    "Official solutions ↗",
+    "官方解答 ↗"
+  ],
+  "해설 보기 ↗": [
+    "View solutions ↗",
+    "查看解答 ↗"
+  ],
+  "웹에서 시험지 보기 ↗": [
+    "View paper online ↗",
+    "在线查看试卷 ↗"
+  ],
   "· __GFIELD_0__명": [
     "· __GFIELD_0__ people",
     "· __GFIELD_0__ 人"
@@ -17399,8 +17423,8 @@ window.GFIELDContentTranslations = {
     "打印试卷 PDF ↗"
   ],
   "정답표 ↗": [
-    "Answer table ↗",
-    "答案表 ↗"
+    "Answer key ↗",
+    "答案 ↗"
   ],
   "전문 풀이 ↗": [
     "Professional explanation ↗",

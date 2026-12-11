@@ -101,7 +101,7 @@ test("verified AMC 10 booklets follow the selected year and session and retain a
       assert.equal(await page.locator("#book-official").getAttribute("href"), paper);
       assert.equal(await page.locator("#archive-print-link").getAttribute("href"), paper);
       assert.equal(await page.locator("#archive-solutions-link").getAttribute("href"), solutions);
-      assert.match(await page.locator("#archive-solutions-link").textContent(), solutions.startsWith(archive) ? /전문 풀이/ : /공식 해설/);
+      assert.equal(await page.locator("#archive-solutions-link").textContent(), solutions.startsWith(archive) ? "해설 보기 ↗" : "공식 해설 ↗");
       assert.equal(await page.locator("#archive-answer-link").getAttribute("href"), `${archive}/${year}${form}/answers`);
     }
     const context = page.context();
@@ -111,9 +111,33 @@ test("verified AMC 10 booklets follow the selected year and session and retain a
     await booklet.waitForURL(rows[0][2]);
     await booklet.close();
     assert.equal(await page.locator("#original-exam-start").isEnabled(), true);
+    const labels = [
+      ["en", "Original English PDF ↗", "Official solutions ↗", "English paper PDF ↗", "View solutions ↗", "Answer key ↗", "View paper online ↗"],
+      ["zh-Hans", "英文原版 PDF ↗", "官方解答 ↗", "英文试卷 PDF ↗", "查看解答 ↗", "答案 ↗", "在线查看试卷 ↗"],
+      ["ko", "영어 원본 PDF ↗", "공식 해설 ↗", "영어 시험지 PDF ↗", "해설 보기 ↗", "정답표 ↗", "웹에서 시험지 보기 ↗"]
+    ];
+    const sourceMenu = page.locator(".archive-source-details");
+    await sourceMenu.locator("summary").click();
+    for (const [locale, original, official, printable, worked, answer, online] of labels) {
+      await page.locator("[data-boarding-content-locale]").selectOption(locale);
+      await page.locator("#archive-form").selectOption("A", { force: true });
+      assert.equal(await page.locator("#archive-print-link").textContent(), original);
+      assert.equal(await page.locator("#archive-solutions-link").textContent(), official);
+      await page.locator("#archive-form").selectOption("B", { force: true });
+      assert.equal(await page.locator("#book-official").isVisible(), false);
+      assert.equal(await page.locator("#archive-solutions-link").getAttribute("href"), archive + "/2021B/solutions");
+      assert.equal(await page.locator("#archive-print-link").textContent(), printable);
+      assert.equal(await page.locator("#archive-solutions-link").textContent(), worked);
+      assert.equal(await page.locator("#archive-answer-link").textContent(), answer);
+      assert.equal(await page.locator("#archive-open-link").textContent(), online);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    }
+    await page.locator("#archive-year").selectOption("2016", { force: true });
     await page.locator("#archive-form").selectOption("B", { force: true });
-    assert.equal(await page.locator("#book-official").isVisible(), false);
-    assert.equal(await page.locator("#archive-solutions-link").getAttribute("href"), archive + "/2021B/solutions");
+    assert.equal(await page.locator("#archive-route-note").isVisible(), true);
+    assert.match(await page.locator("#archive-route-note").textContent(), /18번은 B.*E가 정답/);
+    await page.locator("#archive-form").selectOption("A", { force: true });
+    assert.equal(await page.locator("#archive-route-note").isHidden(), true);
   } finally {
     await page.close();
   }
@@ -191,11 +215,11 @@ test("yearly AMC originals expose print, answer entry, and local self-marking", 
   await page.goto(`${url}?grade=7&program=amc8&year=2023`, { waitUntil: "networkidle" });
   assert.equal(await page.locator("#archive-year option").count(), 41);
   assert.equal(await page.locator("#archive-open-link").getAttribute("href"), "https://live.poshenloh.com/past-contests/amc8/2023");
-  assert.match(await page.locator("#archive-open-link").textContent(), /2023 AMC 8.*온라인 회차/);
+  assert.equal(await page.locator("#archive-open-link").textContent(), "웹에서 시험지 보기 ↗");
   assert.equal(await page.locator("#archive-print-link").getAttribute("href"), "https://maa.org/wp-content/uploads/2024/08/2023-Problems-AMC8-PDF.pdf");
   assert.equal(await page.locator("#archive-answer-link").getAttribute("href"), "https://live.poshenloh.com/past-contests/amc8/2023/answers");
   assert.equal(await page.locator("#archive-solutions-link").getAttribute("href"), "https://maa.org/wp-content/uploads/2024/08/2023_AMC8_Solutions_.pdf");
-  assert.match(await page.locator("#archive-route-note").textContent(), /시험지를 펼쳐 화면에서 읽거나 인쇄/);
+  assert.equal(await page.locator("#archive-route-note").getAttribute("hidden"), "");
   assert.equal(await page.locator(".paper-mark-row:first-child .mark-source-link").getAttribute("href"), "https://live.poshenloh.com/past-contests/amc8/2023/problem/1");
   assert.equal(await page.locator(".paper-mark-row:first-child .mark-source-link").getAttribute("target"), "_blank");
   await page.locator('[data-question="1"][data-field="answer"]').selectOption("E", { force: true });
@@ -595,7 +619,7 @@ test("users can save an answer-free AMC review summary without turning it into r
   assert.equal(await page.locator("#archive-year").inputValue(), "2026");
   await page.locator("#archive-year").selectOption("2023", { force: true });
   assert.equal(await page.locator("#archive-open-link").getAttribute("href"), "https://live.poshenloh.com/past-contests/amc8/2023");
-  assert.match(await page.locator("#archive-open-link").textContent(), /2023 AMC 8.*온라인 회차/);
+  assert.equal(await page.locator("#archive-open-link").textContent(), "웹에서 시험지 보기 ↗");
   assert.equal(await page.locator("#review-paper-label").inputValue(), "2023 AMC 8");
   assert.deepEqual(await page.locator('[data-question="1"][data-field="domain"] option').allTextContents(), ["영역 선택", "식과 대수 관계", "수와 정수의 성질", "기하 도형과 측정", "경우의 수와 확률", "자료와 통계", "함수와 그래프"]);
   await openReviewOptions(page);await page.locator("#review-exam-date").fill("2026-10-29");

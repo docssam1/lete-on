@@ -102,21 +102,20 @@
       const syncArchiveActions = function () {
         const year = Number(yearSelect.value);
         const form = formSelect.value;
-        const meta = paperLibrary.formatFor(format.id, year, form);
         const label = paperLibrary.paperTitle(format.id, year, form);
         const booklet = paperLibrary.officialBookletFor(format.id, year, form);
         $("archive-open-link").href = paperLibrary.archiveRoute(format.id, year, form);
-        $("archive-open-link").textContent = `${label} · ${meta && meta.sourceStatus === "third-party-reproduction" ? "자료 출처" : "온라인 회차"} ↗`;
+        $("archive-open-link").textContent = "웹에서 시험지 보기 ↗";
         $("archive-print-link").href = booklet ? booklet.problems : paperLibrary.printRoute(format.id, year, form);
-        $("archive-print-link").textContent = "원본 파일 열기 ↗";
+        $("archive-print-link").textContent = booklet ? "영어 원본 PDF ↗" : "영어 시험지 PDF ↗";
         if (window.GFIELDPaperBookReader) {
           window.GFIELDPaperBookReader.selectPaper({ language: params.get("paperLanguage") || "en", grade: grade, programId: format.id, year: year, form: form, title: label });
         }
         $("archive-answer-link").href = paperLibrary.answerRoute(format.id, year, form);
-        $("archive-answer-link").textContent = `${label} · 정답표 ↗`;
+        $("archive-answer-link").textContent = "정답표 ↗";
         const officialSolutions = booklet?.solutions;
         $("archive-solutions-link").href = officialSolutions || paperLibrary.solutionsRoute(format.id, year, form);
-        $("archive-solutions-link").textContent = `${label} · ${officialSolutions ? "공식 해설" : "전문 풀이"} ↗`;
+        $("archive-solutions-link").textContent = officialSolutions ? "공식 해설 ↗" : "해설 보기 ↗";
       };
       const syncResponsePopulation = function () {
         const selectedForm = formSelect.value || "";
@@ -151,14 +150,10 @@
       };
       const syncArchiveRouteNote = function () {
         const year = Number(yearSelect.value);
-        const meta = paperLibrary.formatFor(format.id, year, formSelect.value);
         const archiveNote = $("archive-route-note");
-        if (format.id === "amc10" && year === 2016 && formSelect.value === "B") {
-          archiveNote.textContent = "정답표 확인: LIVE 인쇄용 답안 PDF의 18번은 B로 잘못 표기되어 있어요. LIVE 공개 정답표와 전문 풀이, MAA 해설 자료는 E가 정답임을 확인합니다. 아래 자동 채점도 E를 기준으로 합니다.";
-
-        } else {
-          archiveNote.textContent = "시험지를 펼쳐 화면에서 읽거나 인쇄하세요. 답안 입력 후 공개 정답표와 대조하고 해설을 확인할 수 있어요.";
-        }
+        const showCorrection = format.id === "amc10" && year === 2016 && formSelect.value === "B";
+        archiveNote.hidden = !showCorrection;
+        archiveNote.textContent = showCorrection ? "정답표 확인: LIVE 인쇄용 답안 PDF의 18번은 B로 잘못 표기되어 있어요. LIVE 공개 정답표와 전문 풀이, MAA 해설 자료는 E가 정답임을 확인합니다. 아래 자동 채점도 E를 기준으로 합니다." : "";
       };
       const renderArchiveRoute = function () {
         const year = Number(yearSelect.value);

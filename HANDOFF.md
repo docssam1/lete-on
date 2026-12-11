@@ -1,3 +1,9 @@
+### 2026-12-11 · 기출 시험지·정답·해설 메뉴
+
+- 회차 자료 메뉴에서 영어 원본 PDF, 영어 시험지 PDF, 정답표, 공식 해설 또는 해설, 웹 시험지의 역할을 세 언어로 표시했다. 메뉴가 이미 알려 주는 안내 문구는 줄였다. 2016 AMC 10 B 18번의 외부 인쇄 답안 오기 안내는 해당 회차에만 표시한다.
+- 390px에서 2021년 봄 AMC 10 A와 B를 번갈아 선택하며 세 언어 버튼과 시험지·해설 링크를 대조했다. 2023 AMC 8 인쇄·답안 입력, 2016 AMC 10의 A/B 정정 안내, 채점·학년 지도 언어 회귀 검사도 통과했다. Aside, UX Writing, PDF 스킬을 적용했다.
+- Gonit의 2019 AMC 12 B, 2020 AMC 12 A, 2021년 봄 AMC 12 B PDF 세 개는 LIVE 웹 인쇄본이다. Ivy League Education Center의 2021년 봄 AMC 10·12 B는 자체 편집 PDF다. 2019 AMC 12 B 중국어·영어 미리보기는 재편집판으로 확인했다. 외장 `english-booklet-candidates-20261211/source-review-round2/sources.json`에 해시와 판본 확인을 남겼다. 영어 원책자 직접 대조는 4회차 11문항이 남았다. [Gonit 목록](https://gonit.app/amc-past-papers/) · [Ivy League 보존 목록](https://ivyleaguecenter.org/2021/02/02/2021-amc-10b-12b-problems-and-answers/) · [2019 중·영 미리보기](https://amc12.org.cn/news/302.html)
+
 ### 2026-12-11 · Grade 7 유리수 진단 접근성 검수
 
 - 비공개 revision 11의 객관식 문항에서 선택을 지울 수 있게 했다. 선택을 지우면 키보드 초점이 해당 문항으로 돌아가고 답안 확인·제출에서 미응답으로 집계된다. 분수의 분자·분모와 순환소수의 순환마디가 세 언어의 접근성 이름으로 전달되도록 했다.

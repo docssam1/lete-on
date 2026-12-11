@@ -134,10 +134,11 @@ test("paper review points to the year-by-year archive without shipping contest c
   assert.match(html, /archive-print-link/);
   assert.match(html, /archive-answer-link/);
   assert.match(html, /archive-solutions-link/);
-  assert.match(html, /MAA 허가를 받은 LIVE 기출 아카이브/);
+  assert.match(html, /id="archive-open-link" href="https:\/\/live\.poshenloh\.com\/past-contests"/);
   const reviewScript = fs.readFileSync(path.join(projectRoot, "competition-paper-review.js"), "utf8");
   assert.match(reviewScript, /정수 답\(0–999\)/);
-  assert.match(html, /시험지는 원문 언어와 쪽 구성을 유지해 표시합니다/);
+  assert.match(reviewScript, /paperLibrary\.officialBookletFor\(format\.id, year, form\)/);
+  assert.match(reviewScript, /paperLibrary\.printRoute\(format\.id, year, form\)/);
   assert.doesNotMatch(html, /<(?:iframe|embed|object)\b/iu);
   const files = fs.readdirSync(path.join(projectRoot, "competition"));
   assert.deepEqual(files.filter((name) => /^(?:2022|2023).*amc.*\.pdf$/iu.test(name)), []);
