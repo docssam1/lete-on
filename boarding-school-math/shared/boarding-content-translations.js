@@ -14491,36 +14491,36 @@ window.GFIELDContentTranslations = {
     "小数加法"
   ],
   "계산하세요: −1.8 + 2.35": [
-    "Do the math: −1.8 + 2.35",
-    "算一下：−1.8 + 2.35"
+    "Calculate −1.8 + 2.35.",
+    "计算 −1.8 + 2.35。"
   ],
   "−1.80 + 2.35 = 0.55입니다. 수직선에서 2.35만큼 오른쪽으로 이동해도 확인할 수 있어요.": [
-    "−1.80 + 2.35 = 0.55. You can check this by moving 2.35 degrees to the right on the number line.",
-    "−1.80 + 2.35 = 0.55。您可以通过在数轴上向右移动 2.35 度来检查这一点。"
+    "−1.80 + 2.35 = 0.55. On the number line, start at −1.80 and move 2.35 units to the right.",
+    "−1.80 + 2.35 = 0.55。在数轴上，从 −1.80 出发向右移动 2.35 个单位。"
   ],
-  "상황에서 정수 연산": [
-    "Integer operations in context",
-    "上下文中的整数运算"
+  "기온 변화와 유리수의 덧셈": [
+    "Adding rational numbers to model temperature change",
+    "用有理数加法表示气温变化"
   ],
   "새벽 기온은 −4.5°C였고 낮 동안 7.25°C 올랐습니다. 낮 기온은 몇 °C인가요?": [
     "The early morning temperature was −4.5°C and rose by 7.25°C during the day. What is the daytime temperature?",
     "清晨气温为-4.5℃，白天上升7.25℃。白天温度是多少？"
   ],
   "처음 기온에 변화를 더해 −4.5 + 7.25 = 2.75°C입니다.": [
-    "Adding the change to the initial temperature is −4.5 + 7.25 = 2.75°C.",
-    "将变化添加到初始温度为 −4.5 + 7.25 = 2.75°C。"
+    "Adding the rise to the initial temperature gives −4.5 + 7.25 = 2.75°C.",
+    "原来的气温加上升高的温度，得到 −4.5 + 7.25 = 2.75°C。"
   ],
   "수직선에서 유리수의 이동": [
-    "Movement of rational numbers on a number line",
-    "有理数在数轴上的运动"
+    "Rational numbers on a number line",
+    "有理数在数轴上的移动"
   ],
   "수직선에서 −3/4에서 시작해 왼쪽으로 1/2만큼 이동합니다. 도착한 수는 무엇인가요?": [
-    "Start at −3/4 on the number line and move 1/2 to the left. What number arrived?",
-    "从数轴上的 −3/4 开始，向左移动 1/2。什么号码到了？"
+    "Start at −3/4 on the number line and move 1/2 unit to the left. Which number do you reach?",
+    "在数轴上从 −3/4 出发，向左移动 1/2 个单位。到达哪个数？"
   ],
   "왼쪽으로 1/2 이동하는 것은 −1/2을 더하는 것과 같아요. −3/4 + (−1/2) = −3/4 − 2/4 = −5/4입니다.": [
-    "Shifting 1/2 to the left is the same as adding −1/2. −3/4 + (−1/2) = −3/4 − 2/4 = −5/4.",
-    "向左移动 1/2 与添加 -1/2 相同。 −3/4 + (−1/2) = −3/4 − 2/4 = −5/4。"
+    "Moving 1/2 unit to the left is equivalent to adding −1/2. So −3/4 + (−1/2) = −3/4 − 2/4 = −5/4.",
+    "向左移动 1/2 个单位，相当于加上 −1/2。所以 −3/4 + (−1/2) = −3/4 − 2/4 = −5/4。"
   ],
   "유리수의 곱셈": [
     "multiplication of rational numbers",
@@ -14531,8 +14531,8 @@ window.GFIELDContentTranslations = {
     "计算：(−3/5) × (10/9)"
   ],
   "부호가 다르므로 곱은 음수입니다. 약분하면 −(3×10)/(5×9) = −2/3입니다.": [
-    "Since the signs are different, the product is negative. Reducing to −(3×10)/(5×9) = −2/3.",
-    "由于符号不同，乘积为负。减少到−(3×10)/(5×9) = −2/3。"
+    "The factors have opposite signs, so the product is negative. Simplifying gives −(3×10)/(5×9) = −2/3.",
+    "两个因数异号，积为负数。约分得 −(3×10)/(5×9) = −2/3。"
   ],
   "유리수의 나눗셈": [
     "Division of rational numbers",
@@ -14543,8 +14543,8 @@ window.GFIELDContentTranslations = {
     "计算：(−7/8) ÷ (14/15)"
   ],
   "0이 아닌 분수로 나누는 것은 그 역수를 곱하는 것과 같아요. (−7/8)×(15/14)=−15/16입니다.": [
-    "Dividing by a fraction other than 0 is the same as multiplying by its reciprocal. (− 7 / 8 )×( 15 / 14 )=− 15 / 16 .",
-    "除以 0 以外的分数与乘以其倒数相同。 (− 7 / 8 )×( 15 / 14 )=− 15 / 16 。"
+    "Dividing by a non-zero fraction is equivalent to multiplying by its reciprocal. (−7/8)×(15/14) = −15/16.",
+    "除以一个非零分数，等于乘以这个分数的倒数。(−7/8)×(15/14) = −15/16。"
   ],
   "부호와 곱셈": [
     "Sign and multiplication",
@@ -14555,8 +14555,8 @@ window.GFIELDContentTranslations = {
     "计算：(−2/3) × (−9/4)"
   ],
   "음수 두 수의 곱은 양수예요. 약분하면 (2×9)/(3×4)=18/12=3/2입니다.": [
-    "The product of two negative numbers is positive. Reducing it to (2×9)/(3×4)=18/12=3/2.",
-    "两个负数的乘积是正数。将其减少为(2×9)/(3×4)=18/12=3/2。"
+    "The product of two negative numbers is positive. Simplifying gives (2×9)/(3×4) = 18/12 = 3/2.",
+    "两个负数相乘，积为正数。约分得 (2×9)/(3×4) = 18/12 = 3/2。"
   ],
   "소수 나눗셈": [
     "Dividing decimals",
@@ -14567,8 +14567,8 @@ window.GFIELDContentTranslations = {
     "计算一下：4.2 ÷ (−0.7)"
   ],
   "42 ÷ 7 = 6이고 부호가 다르므로 −6입니다.": [
-    "42 ÷ 7 = 6 and the signs are different, so it is −6.",
-    "42 ÷ 7 = 6，符号不同，所以是-6。"
+    "The quotient of the absolute values is 42 ÷ 7 = 6. The signs are different, so the result is −6.",
+    "两个数的绝对值相除，商为 42 ÷ 7 = 6。两数异号，所以结果是 −6。"
   ],
   "분수를 소수로 나타내기": [
     "Convert fractions to decimals",
@@ -14579,8 +14579,8 @@ window.GFIELDContentTranslations = {
     "7/12化成小数是多少？"
   ],
   "7 ÷ 12 = 0.58333…입니다. 3이 반복되는 순환소수예요.": [
-    "7 ÷ 12 = 0.58333… no see. It is a repeating decimal number with 3 repeated.",
-    "7 ÷ 12 = 0.58333……没看到。它是一个重复的十进制数，重复 3。"
+    "7 ÷ 12 = 0.58333… The digit 3 repeats, so this is a recurring decimal.",
+    "7 ÷ 12 = 0.58333…，这是循环小数，循环节是 3。"
   ],
   "연산 순서와 유리수": [
     "Order of operations and rational numbers",
@@ -14603,32 +14603,32 @@ window.GFIELDContentTranslations = {
     "潜水员以每分钟 12 米的速度下降到海平面以下。 2.5 分钟内位置变化是多少？"
   ],
   "아래 방향을 음수로 나타내면 −12×2.5=−30m입니다. 위치 변화는 해수면 아래 30m예요.": [
-    "If the downward direction is expressed as a negative number, it is −12×2.5=−30m. The change in location is 30 meters below sea level.",
-    "如果将向下的方向表示为负数，则为-12×2.5=-30m。位置的变化是在海平面以下30米。"
+    "Taking downward movement as negative gives −12 × 2.5 = −30 m. The diver moves 30 m down.",
+    "把向下的变化记为负数，则 −12 × 2.5 = −30 米。潜水员向下移动了 30 米。"
   ],
   "나눗셈의 의미": [
     "Meaning of division",
-    "划分的意义"
+    "除法的意义"
   ],
   "주스 3/4L를 6개의 컵에 똑같이 나눕니다. 한 컵에 담기는 양은 몇 L인가요?": [
-    "Divide 3/4 L of juice equally among 6 cups. How many liters is contained in one cup?",
-    "将 3/4 升果汁平均分到 6 个杯子中。一个杯子里有多少升？"
+    "Share 3/4 L of juice equally among 6 cups. How much juice is in each cup, in litres?",
+    "把 3/4 升果汁平均倒入 6 个杯子。每杯有多少升果汁？"
   ],
   "각 컵의 양은 3/4÷6 = 3/24 = 1/8L입니다.": [
-    "The volume of each cup is 3/4÷6 = 3/24 = 1/8L.",
-    "每个杯子的体积为3/4÷6 = 3/24 = 1/8L。"
+    "Each cup contains 3/4 ÷ 6 = 3/24 = 1/8 L of juice.",
+    "每杯果汁的量是 3/4 ÷ 6 = 3/24 = 1/8 升。"
   ],
   "여러 단계 상황 문제": [
     "Multi-step situational problem",
     "多步骤情景问题"
   ],
   "계좌 잔액이 −$18.00입니다. 매주 $2.50씩 4주 동안 입금하면 잔액은 얼마인가요?": [
-    "Your account balance is −$18.00. What is my balance if I deposit $2.50 per week for 4 weeks?",
-    "您的账户余额为 −$18.00。如果我连续 4 周每周存入 2.50 美元，我的余额是多少？"
+    "An account has a balance of −$18.00. If $2.50 is deposited each week for 4 weeks, what is the new balance?",
+    "一个账户的余额为 −$18.00。连续 4 周每周存入 $2.50，余额是多少？"
   ],
   "입금액은 2.50×4=$10입니다. −18+10=−$8이므로 잔액은 −$8.00입니다.": [
-    "The deposit amount is 2.50×4=$10. Since −18+10=−$8, your balance is −$8.00.",
-    "存款金额为2.50×4=10美元。由于 −18+10=−$8，您的余额为 −$8.00。"
+    "The total deposited is $2.50 × 4 = $10.00. The new balance is −$18.00 + $10.00 = −$8.00.",
+    "存入的总额为 $2.50 × 4 = $10.00。新的余额是 −$18.00 + $10.00 = −$8.00。"
   ],
   "7.NS.A 유리수 연산 단원 모의고사 · 1회": [
     "7.NS.A Rational number operations unit mock test · 1 time",
@@ -14698,6 +14698,22 @@ window.GFIELDContentTranslations = {
     "Solve one more time",
     "再解决一次"
   ],
+  "관련 연습 풀기": [
+    "Try related practice",
+    "做相关练习"
+  ],
+  "오답·미응답 문항 아래에서 관련 연습을 열 수 있어요.": [
+    "Find related practice below each incorrect or unanswered question.",
+    "在答错或未作答的题目下方，可以打开相关练习。"
+  ],
+  "이번 점수는 이 회차의 정답 수입니다. 결과 요약은 이 기기에, 문항별 답은 현재 탭에 저장됩니다.": [
+    "Your score is the number correct on this test. The summary is saved on this device. Your answers stay in this tab.",
+    "本次得分是这份试卷的答对题数。结果摘要保存在此设备上，逐题答案仅保存在当前标签页。"
+  ],
+  "이번 점수는 이 회차의 정답 수입니다. 현재 탭에서 복습하고 이 결과로 돌아올 수 있어요.": [
+    "Your score is the number correct on this test. You can practise and return to these results in this tab.",
+    "本次得分是这份试卷的答对题数。你可以在当前标签页练习，再返回此结果页面。"
+  ],
   "거리와 시간의 단위율": [
     "unit rate of distance and time",
     "距离和时间的单位比率"
@@ -14723,56 +14739,56 @@ window.GFIELDContentTranslations = {
     "54 英里"
   ],
   "단위율은 전체 거리를 시간으로 나눕니다. 156 ÷ 3 = 52이므로 시속 52마일입니다.": [
-    "The unit rate divides the total distance by time. 156 ÷ 3 = 52, so 52 miles per hour.",
-    "单位费率为总距离除以时间。 156 ÷ 3 = 52，即每小时 52 英里。"
+    "Divide the total distance by the travel time. 156 ÷ 3 = 52, so the unit rate is 52 miles per hour.",
+    "总路程除以时间，得到 156 ÷ 3 = 52，所以速度是每小时 52 英里。"
   ],
   "가격의 단위율": [
-    "unit rate of price",
-    "价格单位率"
+    "Finding the price per item",
+    "求单价"
   ],
   "공책 6권의 가격이 $15.30입니다. 공책 한 권의 가격은 얼마인가요?": [
-    "The price for 6 notebooks is $15.30. How much does one notebook cost?",
-    "6 台笔记本电脑的价格为 15.30 美元。一台笔记本要多少钱？"
+    "Six exercise books cost $15.30. What is the price of one exercise book?",
+    "6 本练习本共售 $15.30。每本练习本的价格是多少？"
   ],
   "권당 가격은 전체 가격을 공책 수로 나눈 값입니다. $15.30 ÷ 6 = $2.55입니다.": [
-    "The price per book is the total price divided by the number of notebooks. $15.30 ÷ 6 = $2.55.",
-    "每本书的价格是总价格除以笔记本数量。 15.30 美元 ÷ 6 = 2.55 美元。"
+    "Divide the total price by the number of books. Each book costs $15.30 ÷ 6 = $2.55.",
+    "用总价除以本数，每本练习本的价格是 $15.30 ÷ 6 = $2.55。"
   ],
   "분수 시간의 단위율": [
-    "unit rate of fractional time",
-    "分数时间单位率"
+    "Unit rates with fractional times",
+    "时间为分数时的单位率"
   ],
   "프린터가 2/3시간 동안 18쪽을 인쇄합니다. 같은 속력으로 1시간 동안 인쇄하는 쪽수는 얼마인가요?": [
     "The printer prints 18 pages in 2/3 of an hour. How many pages can be printed in 1 hour at the same speed?",
     "打印机在 2/3 小时内打印 18 页。同样速度1小时可以打印多少页？"
   ],
   "12쪽": [
-    "page 12",
-    "第12页"
+    "12 pages",
+    "12 页"
   ],
   "24쪽": [
-    "page 24",
-    "第24页"
+    "24 pages",
+    "24 页"
   ],
   "27쪽": [
-    "page 27",
-    "第27页"
+    "27 pages",
+    "27 页"
   ],
   "30쪽": [
-    "page 30",
-    "第30页"
+    "30 pages",
+    "30 页"
   ],
   "시간당 쪽수는 18 ÷ (2/3)입니다. 18 × 3/2 = 27이므로 1시간에 27쪽을 인쇄합니다.": [
     "Pages per hour is 18 ÷ (2/3). 18 × 3/2 = 27, so 27 pages are printed in 1 hour.",
     "每小时页数为 18 ÷ (2/3)。 18 × 3/2 = 27，因此 1 小时打印 27 页。"
   ],
   "조리법의 단위율": [
-    "Unit Rate of Recipe",
-    "配方单位率"
+    "Finding the amount per serving",
+    "求每份用量"
   ],
   "4인분에 올리브유 2/5컵을 사용합니다. 같은 비율로 1인분을 만들 때 필요한 양은 얼마인가요?": [
-    "Use 2 / 5 cups of olive oil per 4 serving. How much is needed to make 1 servings in equal proportions?",
-    "每份 4 份使用 2 / 5 杯橄榄油。制作等比例的 1 份需要多少？"
+    "A recipe for 4 servings uses 2/5 cup of olive oil. At the same ratio, how much oil is needed for one serving?",
+    "做 4 份食物需要 2/5 杯橄榄油。按相同比例，做 1 份需要多少橄榄油？"
   ],
   "1/20컵": [
     "1/20 cup",
@@ -14791,56 +14807,56 @@ window.GFIELDContentTranslations = {
     "2/5 杯"
   ],
   "1인분 양은 2/5 ÷ 4입니다. 2/5 × 1/4 = 2/20 = 1/10컵입니다.": [
-    "1 serving size is 2 / 5 ÷ 4 . 2 / 5 × 1 / 4 = 2 / 20 = 1 / 10 cup.",
-    "1 份量为 2 / 5 ÷ 4 。 2 / 5 × 1 / 4 = 2 / 20 = 1 / 10 杯。"
+    "For one serving, divide the amount for 4 servings by 4. This gives 2/5 ÷ 4 = 2/5 × 1/4 = 1/10 cup.",
+    "把 4 份所用的量除以 4，得到每份用量 2/5 ÷ 4 = 2/5 × 1/4 = 1/10 杯。"
   ],
   "표에서 비례 상수 찾기": [
     "Find constant of proportionality in table",
     "在表中查找比例常数"
   ],
   "표에서 x가 2, 4, 6일 때 y가 7, 14, 21입니다. y=kx에서 비례 상수 k는 얼마인가요?": [
-    "In the table, when x is 2, 4, and 6, y is 7, 14, and 21. What is the constant of proportionality k at y=kx?",
-    "表中，当x为2、4、6时，y为7、14、21。y=kx时比例常数k是多少？"
+    "A table pairs x-values 2, 4 and 6 with y-values 7, 14 and 21, respectively. What is the constant of proportionality k in y = kx?",
+    "表中 x = 2、4、6 时，y 分别为 7、14、21。在 y = kx 中，比例常数 k 是多少？"
   ],
   "각 쌍에서 y를 x로 나눕니다. 7/2 = 14/4 = 21/6 = 3.5이므로 k=3.5입니다.": [
     "In each pair, divide y by x. 7/2 = 14/4 = 21/6 = 3.5, so k=3.5.",
     "在每一对中，将 y 除以 x。 7/2 = 14/4 = 21/6 = 3.5，所以 k=3.5。"
   ],
   "비례 관계 판별": [
-    "Proportional relationship determination",
-    "比例关系确定"
+    "Recognising proportional relationships",
+    "判断正比例关系"
   ],
   "다음 표 중 x와 y가 비례 관계인 것은 무엇인가요?": [
-    "In which of the following tables is x and y proportional?",
-    "下列哪个表中 x 和 y 成比例？"
+    "Which table shows a proportional relationship between x and y?",
+    "下列哪个表中的 x 和 y 成正比例？"
   ],
   "비례 관계에서는 y/x가 항상 같습니다. 두 번째 표는 5/2 = 10/4 = 15/6 = 2.5입니다. 다른 표는 비가 일정하지 않습니다.": [
-    "In a proportional relationship, y/x is always equal. The second table is 5/2 = 10/4 = 15/6 = 2.5. In other tables the rain is not constant.",
-    "在比例关系中，y/x 始终相等。第二个表是 5/2 = 10/4 = 15/6 = 2.5。在其他桌子上，降雨不是持续不断的。"
+    "In a proportional relationship, y/x is constant for all non-zero x. In the second table, 5/2 = 10/4 = 15/6 = 2.5. In the other tables the ratio varies.",
+    "在正比例关系中，当 x 不为 0 时，y/x 是常数。第二个表中，5/2 = 10/4 = 15/6 = 2.5。其他表中的比值不相同。"
   ],
-  "비례식으로 나타내기": [
-    "express proportionally",
-    "按比例表达"
+  "비례 관계를 식으로 나타내기": [
+    "Writing an equation for a proportional relationship",
+    "用方程表示正比例关系"
   ],
   "사과의 가격이 1kg에 $3.60으로 일정합니다. x kg의 가격을 y달러라고 할 때 이를 나타내는 식은 무엇인가요?": [
-    "The price of apples is constant at $ 3.60 per kg 1 . If the price of x kg is in y dollars, what is the expression for this?",
-    "苹果的价格恒定为每公斤 3.60 美元 1 。如果x公斤的价格是y美元，那么这个表达式是什么？"
+    "Apples cost $3.60 per kilogramme. If x kilogrammes cost y dollars, which equation relates x and y?",
+    "苹果每千克 $3.60。如果 x 千克苹果的价格是 y 美元，哪个方程表示 x 和 y 的关系？"
   ],
   "가격은 kg당 $3.60에 무게 x를 곱한 값입니다. 따라서 y=3.60x입니다.": [
     "The price is $3.60 per kg multiplied by weight x. So y=3.60x.",
     "价格为每公斤 3.60 美元乘以重量 x。所以 y=3.60x。"
   ],
   "그래프의 원점과 비례 관계": [
-    "Proportional relationship with the origin of the graph",
-    "与图形原点的比例关系"
+    "The origin of a proportional graph",
+    "正比例关系图像的原点"
   ],
   "직선 그래프가 (2, 5)와 (4, 10)을 지납니다. 이 관계가 비례 관계라면 그래프가 반드시 지나는 점은 무엇인가요?": [
     "The straight line graph passes through (2, 5) and (4, 10). If this relationship is proportional, what point does the graph necessarily pass through?",
     "直线图经过 (2, 5) 和 (4, 10)。如果这种关系是成比例的，那么图形必然经过什么点？"
   ],
   "비례 관계의 식은 y=kx이고 그래프는 원점을 지납니다. 주어진 두 점에서 y/x=2.5로 일정하므로 (0,0)을 지납니다.": [
-    "The equation for the proportional relationship is y=kx and the graph passes through the origin. Since y/x=2.5 is constant at the two given points, it passes through (0,0).",
-    "比例关系的方程为 y=kx 并且图形经过原点。由于 y/x=2.5 在两个给定点处是常数，因此它穿过 (0,0)。"
+    "A proportional relationship has the form y = kx. When x = 0, y = 0, so the graph passes through the origin (0, 0).",
+    "正比例关系可以写成 y = kx。当 x = 0 时，y = 0，所以图像经过原点 (0, 0)。"
   ],
   "단위율과 좌표의 의미": [
     "Meaning of unit rate and coordinates",
@@ -14875,12 +14891,12 @@ window.GFIELDContentTranslations = {
     "应用折扣率"
   ],
   "$120인 가방을 25% 할인합니다. 할인 후 가격은 얼마인가요?": [
-    "Get 25% off bags priced at $120. What is the price after discount?",
-    "售价 120 美元的包袋可享受 25% 折扣。折扣后价格是多少？"
+    "A $120 bag is discounted by 25%. What is the sale price?",
+    "一个原价 $120 的包减价 25%。折后价是多少？"
   ],
   "할인액은 120×0.25=$30입니다. 할인 후 가격은 120−30=$90입니다.": [
-    "The discount is 120×0.25=$30. The price after discount is 120−30=$90.",
-    "折扣为120×0.25=30美元。折扣后价格为120−30=$90。"
+    "The discount is 120 × 0.25 = $30, so the sale price is 120 − 30 = $90.",
+    "折扣额为 120 × 0.25 = $30，所以折后价是 120 − 30 = $90。"
   ],
   "할인 후 판매세": [
     "sales tax after discount",
@@ -14899,16 +14915,16 @@ window.GFIELDContentTranslations = {
     "用比例尺求出实际距离"
   ],
   "지도에서 1.5cm가 실제 거리 4km를 나타냅니다. 지도에서 6cm인 두 지점 사이의 실제 거리는 얼마인가요?": [
-    "On the map, 1.5 cm represents a real distance of 4 km. What is the actual distance between two points on the map that is 6 cm?",
-    "在地图上，1.5厘米代表实际距离4公里。地图上两点之间的实际距离是 6 厘米，那么实际距离是多少？"
+    "On a map, 1.5 cm represents an actual distance of 4 km. Two points on the map are 6 cm apart. What is the actual distance between them?",
+    "地图上 1.5 厘米代表实际距离 4 千米。地图上两点相距 6 厘米，实际相距多少千米？"
   ],
   "6cm는 1.5cm의 4배입니다. 실제 거리도 4km의 4배이므로 16km입니다.": [
     "6cm is 4 times as much as 1.5cm. The actual distance is also 4 times 4km, so it is 16km.",
     "6厘米是1.5厘米的4倍。实际距离也是4公里的4倍，所以是16公里。"
   ],
   "팁과 총액": [
-    "Tips and Totals",
-    "提示和总计"
+    "Tip and total cost",
+    "小费与总金额"
   ],
   "$48 식사비에 15% 팁을 더합니다. 팁을 포함한 총액은 얼마인가요?": [
     "$48 meal plus 15% tip. What is the total including tip?",
@@ -14919,16 +14935,16 @@ window.GFIELDContentTranslations = {
     "小费是48×0.15=7.20美元。总计为 48+7.20=55.20 美元。"
   ],
   "백분율 증가": [
-    "percentage increase",
-    "增加百分比"
+    "Percentage increase",
+    "增长百分率"
   ],
   "한 동아리 회원 수가 40명에서 50명으로 늘었습니다. 증가율은 몇 퍼센트인가요?": [
     "The number of club members increased from 40 to 50. What is the percentage increase?",
     "俱乐部会员人数从 40 人增加到 50 人。增加的百分比是多少？"
   ],
   "증가량은 50−40=10명입니다. 처음 수를 기준으로 10/40=0.25이므로 증가율은 25%입니다.": [
-    "The increase is 50−40=10 people. Based on the first number, 10/40=0.25, so the increase is 25%.",
-    "增加的是50−40=10人。根据第一个数字，10/40=0.25，因此增加了 25%。"
+    "The increase is 50 − 40 = 10 members. Dividing by the original number gives 10/40 = 0.25, so the percentage increase is 25%.",
+    "会员增加了 50 − 40 = 10 人。增加的人数除以原来的人数，得到 10/40 = 0.25，所以增长百分率为 25%。"
   ],
   "7.RP.A 비와 비례 관계 단원 모의고사 · 1회": [
     "7.RP.A Ratio and proportionality unit mock test · 1 time",

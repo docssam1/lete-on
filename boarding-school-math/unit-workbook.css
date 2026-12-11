@@ -86,6 +86,17 @@ button, select { font:inherit; }
 .practice-heading span { color:var(--muted); font-size:8pt; }
 .problem-list { display:grid; grid-template-columns:1fr 1fr; gap:5mm; margin-top:5mm; }
 .book-problem { min-height:113mm; padding:5mm; display:flex; flex-direction:column; border:1px solid #c9d4e2; border-top:2px solid var(--primary); background:#fff; break-inside:avoid; }
+@media screen {
+  .book-problem[tabindex="-1"] { scroll-margin-top:24px; }
+  .book-problem[tabindex="-1"]:focus-visible { outline:2px solid var(--success); outline-offset:-2px; }
+  .book-problem.unit-mock-extra { min-height:0; margin-bottom:18px; border-top-color:var(--success); }
+  .unit-mock-extra .problem-meta { color:var(--ink); font-weight:700; }
+  .unit-mock-return { align-self:flex-start; display:inline-flex; align-items:center; min-height:44px; color:var(--success); font-weight:700; text-underline-offset:3px; }
+  .unit-mock-return:focus-visible { outline:2px solid var(--success); outline-offset:2px; }
+}
+@media screen and (min-width:600px) and (max-height:480px) {
+  .unit-mock-extra .choice-list { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}
 .problem-meta { display:flex; justify-content:space-between; gap:4mm; color:var(--primary); font-family:var(--workbook-sans); font-size:7pt; font-weight:900; letter-spacing:.07em; }
 .problem-prompt { margin:4.5mm 0 3mm; font:700 10.8pt/1.62 var(--workbook-sans); letter-spacing:-.012em; }
 .problem-prompt, .problem-question, .question-card, .choice-button { word-break:keep-all; overflow-wrap:break-word; }

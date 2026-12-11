@@ -11,6 +11,7 @@ require("../grade7-rp-a-mock-bank.js");
 const rpExam = globalThis.GFIELDGrade7UnitMock;
 require("../amc8-grade7-mock-bank.js");
 const amcExam = globalThis.GFIELDGrade7UnitMock;
+const mockPractice = require("../learning/grade7-mock-review-practice.js");
 const root = path.resolve(__dirname, "..", "..");
 let server;
 let browser;
@@ -61,6 +62,125 @@ test("the original mock covers the declared Grade 7 rational-number standards wi
     "ns-a-m13": "1/8L", "ns-a-m14": "−$8.00"
   };
   for (const item of exam.items) assert.equal(item.choices[item.answer], expected[item.id], item.id);
+});
+
+test("every Grade 7 mock item has different practice within the corresponding standard", function () {
+  const workbookByCluster = {
+    "7.NS.A": require("../learning/grade7-ns-a-unit-workbook.js").pack,
+    "7.RP.A": require("../learning/grade7-rp-a-unit-workbook.js").pack
+  };
+  const expectedExtras = {
+    "g7nsa-pr03": (385 - 260) / 100, "g7nsa-pr04": (480 - 725) / 100 + "°C",
+    "g7nsa-pr09": String(-56 / 8), "g7nsa-pr11": "1/3",
+    "g7nsa-pr14": "−$" + ((2675 - 3 * 650) / 100).toFixed(2),
+    "g7rpa-pr02": "$" + (14.4 / 8).toFixed(2), "g7rpa-pr04": "3/20 L", "g7rpa-pr08": "(0, 0)",
+    "g7rpa-pr09": "The distance is 12 km in 1 hour.", "g7rpa-pr10": "$" + (90 * 7 / 10),
+    "g7rpa-pr12": (7.5 / 2.5 * 6) + " km", "g7rpa-pr13": "$" + (80 + 80 / 8),
+    "g7rpa-pr14": ((92 - 80) / 80 * 100) + "%"
+  };
+  for (const mock of [exam, rpExam]) {
+    const course = mockPractice[mock.clusterId];
+    assert.deepEqual(Object.keys(course.targetIds), mock.items.map(item => item.id));
+    assert.equal(new Set(Object.values(course.targetIds)).size, mock.items.length);
+    for (const question of mock.items) {
+      const id = course.targetIds[question.id];
+      const practice = course.extras[id] || workbookByCluster[mock.clusterId].workbookItems.find(item => item.id === id);
+      assert.ok(practice && practice.standardIds.some(standard => standard === question.standard ||
+        standard.startsWith(question.standard) && /^[a-z]$/.test(standard.slice(question.standard.length))), question.id);
+      assert.notEqual(question.prompt, practice.prompt.ko, question.id);
+      if (!course.extras[id]) continue;
+      for (const locale of ["ko", "en", "zh-Hans"]) {
+        assert.ok(practice.prompt[locale] && practice.hint[locale], id);
+        assert.equal(new Set(practice.choices.map(choice => choice.label[locale])).size, 4, id);
+      }
+      assert.equal(practice.choices.find(choice => choice.id === practice.correct).label.en.replace(/^−(?=\d)/, "-"),
+        String(expectedExtras[id]), id);
+    }
+  }
+});
+
+test("the two public unit mocks link missed items to practice and restore the same result", async function () {
+  for (const [mock, itemNumber, entryLocale, returnLocale, width] of [
+    [exam, 3, "ko", "en", 390], [exam, 5, "en", "zh-Hans", 1440],
+    [exam, 9, "zh-Hans", "ko", 844], [rpExam, 12, "ko", "zh-Hans", 390],
+    [rpExam, 5, "en", "ko", 1440], [rpExam, 14, "zh-Hans", "en", 844]
+  ]) {
+    const page = await browser.newPage({ viewport: { width, height: width === 844 ? 390 : 844 } });
+    const plan = mockPractice[mock.clusterId];
+    const item = mock.items[itemNumber - 1];
+    const target = plan.targetIds[item.id];
+    try {
+      await page.goto(new URL(plan.mockPage + "?study=1&studyGrade=7&locale=" + entryLocale, url).href);
+      await page.locator("#mock-start").click();
+      await page.locator("#mock-question-" + mock.items[0].id).locator("button").nth(mock.items[0].answer).click();
+      await page.locator("#mock-question-" + item.id).locator("button").nth((item.answer + 1) % 4).click();
+      await page.locator("#mock-submit").click();
+      assert.equal(await page.locator(".mock-score strong").innerText(), "1 / 14");
+      assert.equal(await page.locator(".mock-practice-link").count(), 13);
+      assert.equal(await page.locator(".mock-review [data-correct=true] a").count(), 0);
+      for (const question of mock.items.slice(1)) {
+        const destination = new URL(await page.locator("#mock-result-" + question.id + " a").getAttribute("href"));
+        assert.equal(destination.hash, "#practice-" + plan.targetIds[question.id]);
+        assert.equal(destination.searchParams.get("mockQuestion"), question.id);
+        assert.equal(destination.searchParams.get("locale"), entryLocale);
+      }
+      const oldSummary = await page.evaluate(examId => GFIELDLocalLearningRecord.storage.loadGfieldMockResultHistory(examId), mock.id);
+      assert.equal(oldSummary.length, 1);
+      await page.locator("#mock-result-" + item.id + " a").click();
+      const exercise = page.locator("#practice-" + target);
+      await page.waitForFunction(id => document.activeElement.id === "practice-" + id, target);
+      assert.equal(await page.locator("html").getAttribute("lang"), entryLocale);
+      assert.equal(await exercise.getAttribute("data-item-id"), target);
+      assert.equal(await exercise.locator(".choice-button").count(), 4);
+      const extra = plan.extras[target];
+      if (extra) {
+        const progress = await page.locator("#progress-chip").textContent();
+        await exercise.locator(".choice-button:not([data-answer-id=" + extra.correct + "])").first().click();
+        assert.equal(await exercise.locator(".choice-feedback.wrong").count(), 1);
+        await exercise.locator("[data-answer-id=" + extra.correct + "]").click();
+        assert.equal(await exercise.locator(".choice-feedback.correct").count(), 1);
+        assert.equal(await page.locator("#progress-chip").textContent(), progress);
+      }
+      const back = exercise.locator(".unit-mock-return");
+      await page.emulateMedia({ media: "print" });
+      assert.equal(await back.isVisible(), false);
+      if (extra) assert.equal(await exercise.isVisible(), false);
+      await page.emulateMedia({ media: "screen" });
+      await page.locator("#locale-select").selectOption(returnLocale);
+      assert.equal(new URL(await back.getAttribute("href")).searchParams.get("locale"), returnLocale);
+      await back.click();
+      await page.waitForFunction(id => document.activeElement.id === "mock-result-" + id, item.id);
+      assert.equal(await page.locator("html").getAttribute("lang"), returnLocale);
+      assert.equal(await page.locator(".mock-score strong").innerText(), "1 / 14");
+      assert.deepEqual(await page.evaluate(examId => GFIELDLocalLearningRecord.storage.loadGfieldMockResultHistory(examId), mock.id), oldSummary);
+      await page.reload();
+      assert.equal(await page.locator(".mock-score strong").innerText(), "1 / 14");
+      await page.locator("#mock-results button.primary-action").click();
+      await page.locator("#mock-start").waitFor();
+      assert.equal(new URL(page.url()).searchParams.has("mockAttempt"), false);
+      assert.equal(await page.locator("#mock-results").isVisible(), false);
+    } finally { await page.close(); }
+  }
+});
+
+test("the practice can open without session storage and leaves the mock result open", async function () {
+  const page = await browser.newPage();
+  try {
+    await page.addInitScript(() => Object.defineProperty(window, "sessionStorage", {
+      get() { throw new Error("session storage unavailable"); }
+    }));
+    await page.goto(url + "?locale=ko");
+    await page.locator("#mock-start").click();
+    await page.locator("#mock-submit").click();
+    const link = page.locator("#mock-result-ns-a-m03 a");
+    assert.equal(await link.getAttribute("target"), "_blank");
+    const [workbook] = await Promise.all([page.context().waitForEvent("page"), link.click()]);
+    await workbook.locator("#practice-g7nsa-pr03").waitFor();
+    assert.equal(await workbook.locator(".unit-mock-return").count(), 0);
+    assert.equal(await page.locator(".mock-score strong").innerText(), "0 / 14");
+    assert.equal(new URL(page.url()).searchParams.has("mockAttempt"), false);
+    await workbook.close();
+  } finally { await page.close(); }
 });
 
 test("the GFIELD proportional-relationships form covers 7.RP.A with unique, keyed original items", function () {
@@ -227,7 +347,8 @@ test("the mock hides answers until submission and returns only this attempt's it
   assert.equal(await page.locator(".mock-next-study a[href*='unit-workbook']").getAttribute("href"), "./unit-workbook.html?cluster=7.NS.A&mode=workbook&audience=student&locale=ko&paper=A4");
   assert.equal(await page.locator(".mock-review article[data-correct='true']").count(), 14);
   assert.ok(await page.locator('.mock-review .math-fraction[aria-label="12분의 1"]').count() > 0);
-  assert.match(await page.locator(".mock-result-boundary").innerText(), /다른 회차·학년과 같은 기준으로 비교한 값이 아니며.*학년 등급을 판정하지 않아요/);
+  assert.match(await page.locator(".mock-result-boundary").innerText(), /이 회차의 정답 수.*문항별 답은 현재 탭에 저장/);
+  assert.match(await page.locator(".mock-boundary").innerText(), /학년 등급, 학교 배정, 전체 수학 실력을 판정하지 않아요/);
   const saved = await page.evaluate(function () { return JSON.parse(localStorage.getItem("gmap-local-learning-record-v1:gfield-mock-result-history-v1")); });
   assert.equal(saved.records[0].score.correct, 14);
   assert.equal(saved.records[0].standards.length, 3);
@@ -263,7 +384,7 @@ test("mobile mock answers can be corrected before submitting an incomplete respo
   assert.equal(await firstQuestion.locator('.mock-choice[aria-pressed="true"]').count(), 1);
   await page.getByRole("button", { name: "답안 제출" }).click();
   assert.match(await page.locator(".mock-score").innerText(), /1 \/ 14[\s\S]*1문항 응답/);
-  assert.match(await page.locator(".mock-next-study").innerText(), /복습할 문제.*등급을 정하지 않고/);
+  assert.match(await page.locator(".mock-next-study").innerText(), /오답·미응답 문항 아래에서 관련 연습/);
   assert.match(await page.locator(".mock-review article").first().innerText(), new RegExp(`정답 ${"ABCD"[exam.items[0].answer]}`));
   assert.match(await page.locator(".mock-review article").nth(1).innerText(), /미응답/);
   assert.equal(await page.evaluate(function () { return document.documentElement.scrollWidth === document.documentElement.clientWidth; }), true);

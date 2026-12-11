@@ -58,11 +58,18 @@
   }
   const requestedAudience = ["student","teacher"].includes(query.get("audience")) ? query.get("audience") : "student";
   const requestedMode = ["workbook","recheck"].includes(query.get("mode")) ? query.get("mode") : "workbook";
+  const mockReview = requestedAudience === "student" && window.GFIELDGrade7MockReviewPractice?.[requestedCluster];
+  const mockQuestion = query.get("mockQuestion");
+  const mockPracticeId = mockReview && Object.hasOwn(mockReview.targetIds, mockQuestion)
+    ? mockReview.targetIds[mockQuestion] : null;
+  const mockExtra = mockPracticeId && mockReview.extras[mockPracticeId];
+  const mockAttempt = mockPracticeId && /^[a-f\d-]{8,40}$/.test(query.get("mockAttempt") || "")
+    ? query.get("mockAttempt") : null;
   const state = {
     cluster: requestedCluster,
     audience: requestedAudience,
     mode: requestedAudience === "student" && requestedMode === "recheck" && !workbookCompleted() ? "workbook" : requestedMode,
-    locale: ["ko","en","zh-Hans"].includes(query.get("locale")) ? query.get("locale") : "ko",
+    locale: query.get("locale") === "en-SG" ? "en" : ["ko","en","zh-Hans"].includes(query.get("locale")) ? query.get("locale") : "ko",
     paper: ["A4","Letter"].includes(query.get("paper")) ? query.get("paper") : "A4",
     standard: requestedStandard,
     selected: new Map(),
@@ -76,6 +83,23 @@
     "zh-Hans":{ student:"学生版 · 单元练习册",teacher:"教师版 · 教学指南",studentEdition:"学生版",teacherEdition:"教师版",unit:"单元",recheck:"复测",recheckLocked:"完成单元全部题目并答对后，才能开始复测。",recheckEmpty:"此标准没有新的复测题。请选择全部标准或其他标准。",filteredUnit:"标准练习",filteredUnitNote:"所选标准的题目 · 并非完整单元",filteredConceptNote:"概念覆盖整个单元 · 仅筛选练习题",filteredRecheck:"按标准复测",filteredRecheckNote:"按标准部分复测 · 并非完整复测",partialHeadingSuffix:"· 所选标准的部分题目",language:"语言",paper:"纸张",standard:"标准",allStandards:"全部标准",progress:"答对题数",name:"姓名",date:"日期",class:"班级",concept:"概念学习",practice:"分类练习",items:"题",answer:"答案与核验",teaching:"教学提示",correct:"正确。",correctSaved:"此设备之前记录为答对的题目。",wrong:"请再想一想。",check:"核验答案",answerPlaceholder:"填写答案",record:"学习记录 · 答题表",reflection:"我提出的调查问题",reflectionPrompt:"提出一个适合在班里调查、而且答案可能因学生而不同的问题，并写出需要收集的数据。",print:"打印练习册 · 保存PDF",localProgress:"只在此设备保存答对题号，不用于诊断、评级或课程分班。",clearProgress:"清除练习记录",clearProgressConfirm:"清除此设备保存的七年级 NS.A 练习记录吗？清除后将重新锁定复测。",progressCleared:"已清除此设备上的七年级 NS.A 练习标记。"}
   };
   function c() { return COPY[state.locale]; }
+  const mockLabels = {
+    ko: { practice: "관련 연습", back: "← 모의고사 결과로 돌아가기" },
+    en: { practice: "Related practice", back: "← Back to mock test results" },
+    "zh-Hans": { practice: "相关练习", back: "← 返回模拟测试结果" }
+  };
+  function mockReturnLink() {
+    const url = new URL("./" + mockReview.mockPage, location.href);
+    url.searchParams.set("locale", state.locale);
+    url.searchParams.set("mockAttempt", mockAttempt);
+    url.searchParams.set("mockQuestion", mockQuestion);
+    for (const key of ["study", "studyGrade"]) {
+      if (query.has(key)) url.searchParams.set(key, query.get(key));
+    }
+    const link = el("a", "unit-mock-return screen-only", mockLabels[state.locale].back);
+    link.href = url.href;
+    return link;
+  }
   function activeItems() {
     const items = state.mode === "workbook" ? source.pack.workbookItems : source.pack.recheckItems;
     return items.filter(function (item) { return matchesStandard(item, state.standard); });
@@ -133,6 +157,8 @@
     }
     Object.entries(state).forEach(function(entry){ if(["selected","correct","cluster","standard"].includes(entry[0])) return; url.searchParams.set(entry[0],entry[1]); });
     url.searchParams.set("cluster",state.cluster);
+    if (mockPracticeId) url.searchParams.set("mockQuestion", mockQuestion);
+    if (mockAttempt) url.searchParams.set("mockAttempt", mockAttempt);
     if(state.standard) url.searchParams.set("standard",state.standard); else url.searchParams.delete("standard");
     history.replaceState({},"",url);
   }
@@ -191,15 +217,34 @@
   }
   function renderProblem(problem,index) {
     const card=el("article","book-problem"); card.dataset.itemId=problem.id;
-    const meta=el("div","problem-meta"); meta.append(el("span","",String(index+1).padStart(2,"0")),el("span","",text(source.pack.strands[problem.strand])));
+    const isExtra = problem === mockExtra;
+    const isCorrect = response => isExtra ? response === problem.correct : source.evaluateResponse(problem, response);
+    const hint = () => isExtra ? text(problem.hint) : source.hintFor(problem, state.locale);
+    if (problem.id === mockPracticeId) {
+      card.id = "practice-" + problem.id;
+      card.tabIndex = -1;
+    }
+    const meta=el("div","problem-meta");
+    if (isExtra) {
+      card.classList.add("unit-mock-extra", "screen-only");
+      meta.append(el("span", "", mockLabels[state.locale].practice), el("span", "", problem.standardIds[0]));
+    } else meta.append(el("span","",String(index+1).padStart(2,"0")),el("span","",text(source.pack.strands[problem.strand])));
     card.append(meta,mathEl("p","problem-prompt",text(problem.prompt)));
-    const visualMarkup=typeof source.renderVisual==="function"?source.renderVisual(problem,state.locale,state.audience):"";
+    const visualMarkup=!isExtra&&typeof source.renderVisual==="function"?source.renderVisual(problem,state.locale,state.audience):"";
     if(visualMarkup){const visual=el("div","problem-visual");visual.innerHTML=visualMarkup;upgradeMathFractions(visual);card.append(visual);}
     const restored=state.selected.get(problem.id);
     function recordResult(response,control){
       state.selected.set(problem.id,response);
       const feedback=card.querySelector(".choice-feedback");
-      if(source.evaluateResponse(problem,response)){
+      if (isExtra) {
+        const correct = isCorrect(response);
+        control?.classList.toggle("is-correct", correct);
+        feedback.className = "choice-feedback " + (correct ? "correct" : "wrong");
+        feedback.replaceChildren();
+        appendMathText(feedback, correct ? c().correct : c().wrong + " " + hint());
+        return;
+      }
+      if(isCorrect(response)){
         state.correct.add(problem.id); savePracticeProgress(); if(control) control.classList.add("is-correct"); feedback.className="choice-feedback correct"; feedback.textContent=c().correct;
         if(state.mode==="workbook"&&source.pack.workbookItems.every(function (item) { return state.correct.has(item.id); })){try{localStorage.setItem(completionKey,"complete-v1");}catch(_error){/* session progress remains visible */}syncModeControls();}
       }else{state.correct.delete(problem.id);savePracticeProgress();if(control)control.classList.remove("is-correct");feedback.className="choice-feedback wrong";feedback.replaceChildren();appendMathText(feedback,c().wrong+" "+source.hintFor(problem,state.locale));}
@@ -207,13 +252,13 @@
     }
     if(state.audience==="student"&&Array.isArray(problem.choices)){
       const choices=el("div","choice-list");
-      problem.choices.forEach(function(choice,choiceIndex){const button=el("button","choice-button");const label=mathEl("span","choice-label",text(choice.label));button.append(label);button.type="button";button.dataset.choice=String.fromCharCode(65+choiceIndex);button.dataset.answerId=choice.id;const selected=restored===choice.id;button.classList.toggle("is-selected",selected);button.classList.toggle("is-correct",selected&&source.evaluateResponse(problem,choice.id));button.addEventListener("click",function(){card.querySelectorAll(".choice-button").forEach(function(node){node.classList.toggle("is-selected",node===button);node.classList.remove("is-correct");});recordResult(choice.id,button);});choices.append(button);});
+      problem.choices.forEach(function(choice,choiceIndex){const button=el("button","choice-button");const label=mathEl("span","choice-label",text(choice.label));button.append(label);button.type="button";button.dataset.choice=String.fromCharCode(65+choiceIndex);button.dataset.answerId=choice.id;const selected=restored===choice.id;button.classList.toggle("is-selected",selected);button.classList.toggle("is-correct",selected&&isCorrect(choice.id));button.addEventListener("click",function(){card.querySelectorAll(".choice-button").forEach(function(node){node.classList.toggle("is-selected",node===button);node.classList.remove("is-correct");});recordResult(choice.id,button);});choices.append(button);});
       card.append(choices);
     }else if(state.audience==="student"){
       const responseRow=el("div","answer-row screen-answer");const input=el("input","answer-input");input.type="text";input.inputMode=["ratio-pair","decimal-or-fraction"].includes(problem.responseFormat)?"text":"decimal";input.placeholder=c().answerPlaceholder;input.setAttribute("aria-label",String(index+1)+" "+c().answerPlaceholder);input.autocomplete="off";input.spellcheck=false;input.value=restored||"";const button=el("button","check-button",c().check);button.type="button";button.addEventListener("click",function(){if(!input.value.trim()){const feedback=card.querySelector(".choice-feedback");feedback.className="choice-feedback wrong";feedback.textContent=c().answerPlaceholder;input.focus();return;}recordResult(input.value.trim(),input);if(source.evaluateResponse(problem,input.value.trim())){input.disabled=true;button.disabled=true;}});input.addEventListener("keydown",function(event){if(event.key==="Enter")button.click();});responseRow.append(input,button);card.append(responseRow,el("div","print-answer-line",c().answerPlaceholder));
     }
     if(state.audience==="student"){
-      const feedback=el("p","choice-feedback","");if(restored&&source.evaluateResponse(problem,restored)){feedback.className="choice-feedback correct";feedback.textContent=c().correct;}else if(restored){feedback.className="choice-feedback wrong";appendMathText(feedback,c().wrong+" "+source.hintFor(problem,state.locale));}else if(state.correct.has(problem.id)){feedback.className="choice-feedback correct";feedback.textContent=c().correctSaved;}card.append(feedback);
+      const feedback=el("p","choice-feedback","");if(restored&&isCorrect(restored)){feedback.className="choice-feedback correct";feedback.textContent=c().correct;}else if(restored){feedback.className="choice-feedback wrong";appendMathText(feedback,c().wrong+" "+hint());}else if(state.correct.has(problem.id)){feedback.className="choice-feedback correct";feedback.textContent=c().correctSaved;}card.append(feedback);
     }else{
       const answerValue=Array.isArray(problem.choices)&&typeof source.choiceLabel==="function"?source.choiceLabel(problem,source.solveItem(problem),state.locale):source.formatResult(problem)+(text(problem.unit)?" "+text(problem.unit):"");
       const answer=el("div","teacher-key"),answerHeading=mathEl("strong","",c().answer+" · "+answerValue);answer.append(answerHeading);appendMathText(answer,source.solutionFor(problem,state.locale));
@@ -254,12 +299,18 @@
     document.getElementById("locale-select").value=state.locale; document.getElementById("paper-select").value=state.paper; updateProgress();
     const host=document.getElementById("book-content"); host.replaceChildren(); const items=activeItems();
     const emptyStatus=document.getElementById("workbook-status");if(items.length&&emptyStatus.textContent)emptyStatus.textContent="";printButton.removeAttribute("aria-describedby");
-    if(!items.length){printButton.dataset.empty="true";const empty=el("p","standard-empty",c().recheckEmpty);empty.id="recheck-empty-message";if(emptyStatus.textContent!==c().recheckEmpty)emptyStatus.textContent=c().recheckEmpty;printButton.setAttribute("aria-describedby",empty.id);host.append(empty);return;}
+    if (mockExtra && state.mode === "workbook" && matchesStandard(mockExtra, state.standard)) host.append(renderProblem(mockExtra, 0));
+    if(!items.length){if(mockAttempt)host.append(mockReturnLink());printButton.dataset.empty="true";const empty=el("p","standard-empty",c().recheckEmpty);empty.id="recheck-empty-message";if(emptyStatus.textContent!==c().recheckEmpty)emptyStatus.textContent=c().recheckEmpty;printButton.setAttribute("aria-describedby",empty.id);host.append(empty);return;}
     let number=1; host.append(renderCover(number++));
     if(state.mode==="workbook") host.append(renderConcepts(number++));
     const practice=renderPracticePages(number,items); practice.forEach(function(node){host.append(node);}); number+=practice.length;
     if(state.mode==="workbook"&&state.audience==="student") host.append(renderRecord(number++,items));
     if(state.standard)host.querySelectorAll(".book-page:not(.book-cover)").forEach(function(pageNode){const scope=pageNode.classList.contains("concept-page")?c().filteredConceptNote+" · "+state.standard:filteredScopeText();pageNode.prepend(el("p","standard-page-label",scope));});
+    if (mockAttempt) {
+      const target = document.getElementById("practice-" + mockPracticeId);
+      if (target) target.append(mockReturnLink());
+      else host.prepend(mockReturnLink());
+    }
     void host.offsetHeight;const printHeading=host.querySelector(".book-page h2"),printFont=printHeading?getComputedStyle(printHeading).font:"",fontLoad=document.fonts&&document.fonts.load?document.fonts.load(printFont):Promise.resolve();Promise.resolve(fontLoad).then(function(){return document.fonts&&document.fonts.ready?document.fonts.ready:undefined;}).then(function(){if(currentRender!==renderRevision||printButton.dataset.empty==="true")return;printButton.dataset.readyPaper=state.paper;printButton.disabled=false;printButton.dataset.ready="true";});
   }
   function update(key,value){if(key==="mode"){state.selected.clear();if(!progressKey||state.audience!=="student")state.correct.clear();}state[key]=value; render(); if(document.getElementById("print-book").dataset.empty!=="true")document.getElementById("book-content").focus({preventScroll:true});}
@@ -270,4 +321,12 @@
   document.getElementById("clear-local-progress").addEventListener("click",function(){if(!progressKey||!window.confirm(c().clearProgressConfirm))return;state.correct.clear();state.selected.clear();try{localStorage.removeItem(progressKey);localStorage.removeItem(completionKey);}catch(_error){}if(state.mode==="recheck")state.mode="workbook";render();document.getElementById("workbook-status").textContent=c().progressCleared;});
   document.getElementById("print-book").addEventListener("click",function(){window.print();});
   render();
+  if (mockPracticeId && location.hash === "#practice-" + mockPracticeId) {
+    const target = document.getElementById("practice-" + mockPracticeId);
+    if (target) requestAnimationFrame(function () {
+      if (!target.isConnected) return;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+  }
 })();

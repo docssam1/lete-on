@@ -3,6 +3,8 @@
   const exam = window.GFIELDGrade7UnitMock || window.GFIELDGrade7NSAExam || window.GFIELDAMC10Mock || window.GFIELDAMC12Mock;
   const localRecords = window.GFIELDLocalLearningRecord;
   if (!exam || !Array.isArray(exam.items) || !exam.items.length || !Array.isArray(exam.standards)) return;
+  const practicePlan = window.GFIELDGrade7MockReviewPractice?.[exam.clusterId];
+  const attemptKey = practicePlan && `gfield:unit-mock:v1:${exam.id}`;
   const answers = new Map();
   const startPanel = document.getElementById("mock-start-panel");
   const examPanel = document.getElementById("mock-exam-panel");
@@ -14,6 +16,59 @@
   let secondsLeft = exam.durationMinutes * 60;
   let timerId = null;
   let submitted = false;
+
+  function setAttemptUrl(id) {
+    const url = new URL(location.href);
+    if (id) url.searchParams.set("mockAttempt", id);
+    else url.searchParams.delete("mockAttempt");
+    url.searchParams.delete("mockQuestion");
+    history.replaceState(history.state, "", url);
+  }
+  function saveAttempt(timeExpired, savedSummary) {
+    if (!attemptKey) return null;
+    const id = crypto.randomUUID?.() || String(Date.now());
+    try {
+      sessionStorage.setItem(attemptKey, JSON.stringify({
+        id, formVersion: exam.formVersion, answers: [...answers], timeExpired, savedSummary
+      }));
+    } catch (_error) { return null; }
+    setAttemptUrl(id);
+    return id;
+  }
+  function readAttempt(id) {
+    if (!attemptKey || !/^[a-f\d-]{8,40}$/.test(id || "")) return null;
+    try {
+      const stored = JSON.parse(sessionStorage.getItem(attemptKey));
+      if (stored?.id === id && stored.formVersion === exam.formVersion && Array.isArray(stored.answers) &&
+        stored.answers.length <= exam.items.length && stored.answers.every(pair => {
+          const item = Array.isArray(pair) && exam.items.find(candidate => candidate.id === pair[0]);
+          return item && Number.isInteger(pair[1]) && pair[1] >= 0 && pair[1] < item.choices.length;
+        }) && new Set(stored.answers.map(pair => pair[0])).size === stored.answers.length) return stored;
+    } catch (_error) { /* The mock remains available in a new session. */ }
+    return null;
+  }
+  function practiceLink(item, attemptId) {
+    const practiceId = practicePlan?.targetIds[item.id];
+    if (!practiceId) return null;
+    const url = new URL("./unit-workbook.html", location.href);
+    url.search = new URLSearchParams({
+      cluster: exam.clusterId, audience: "student", mode: "workbook",
+      standard: item.standard, locale: document.documentElement.lang, paper: "A4", mockQuestion: item.id
+    });
+    const current = new URLSearchParams(location.search);
+    if (current.get("study") === "1") {
+      url.searchParams.set("study", "1");
+      url.searchParams.set("studyGrade", current.get("studyGrade") || "7");
+    }
+    const link = document.createElement("a");
+    if (attemptId) url.searchParams.set("mockAttempt", attemptId);
+    else { link.target = "_blank"; link.rel = "noopener"; }
+    url.hash = `practice-${practiceId}`;
+    link.href = url.href;
+    link.className = "mock-practice-link";
+    link.textContent = "관련 연습 풀기";
+    return link;
+  }
 
   function addMath(target, value) {
     if (window.GFIELDMathText) window.GFIELDMathText.append(target, value);
@@ -109,9 +164,11 @@
     const seconds = (secondsLeft % 60).toString().padStart(2, "0");
     timer.textContent = `${minutes}:${seconds}`;
   }
-  function renderResults(timeExpired) {
+  function renderResults(timeExpired, restored, focusItem) {
+    if (submitted) return;
     submitted = true;
     if (timerId) window.clearInterval(timerId);
+    startPanel.hidden = true;
     examPanel.hidden = true;
     resultPanel.hidden = false;
     const correctCount = exam.items.reduce(function (total, item) {
@@ -122,12 +179,13 @@
       return { id: standard, correct: scoped.filter(function (item) { return answers.get(item.id) === item.answer; }).length, total: scoped.length };
     });
     const reviewFocuses = exam.items.filter(function (item) { return answers.get(item.id) !== item.answer; }).map(function (item) { return { itemId: item.id, standard: item.standard, label: item.focus }; });
-    const savedResult = localRecords && localRecords.storage.saveGfieldMockResult({
+    const savedResult = restored ? restored.savedSummary : localRecords && localRecords.storage.saveGfieldMockResult({
       schemaVersion: "gfield-mock-result-v1", id: `mock-${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}`,
       examId: exam.id, formVersion: exam.formVersion, grade: exam.grade,
       score: { correct: correctCount, answered: answers.size }, standards: standardResults, reviewFocuses: reviewFocuses,
       completedAt: new Date().toISOString()
     });
+    const attemptId = restored ? restored.id : saveAttempt(timeExpired, Boolean(savedResult));
     const heading = document.createElement("p");
     heading.className = "mock-kicker";
     heading.textContent = timeExpired ? "제한 시간 종료 · 결과" : "제출 완료 · 결과";
@@ -143,7 +201,11 @@
     score.append(scoreNumber, scoreCaption);
     const boundary = document.createElement("p");
     boundary.className = "mock-result-boundary";
-    boundary.textContent = savedResult
+    boundary.textContent = attemptId
+      ? savedResult
+        ? "이번 점수는 이 회차의 정답 수입니다. 결과 요약은 이 기기에, 문항별 답은 현재 탭에 저장됩니다."
+        : "이번 점수는 이 회차의 정답 수입니다. 현재 탭에서 복습하고 이 결과로 돌아올 수 있어요."
+      : savedResult
       ? "이번 지필드 모의고사의 결과 요약을 이 기기에 저장했어요. 이름·학교 성적·문항별 답은 저장하지 않습니다. 이 점수는 다른 회차·학년과 같은 기준으로 비교한 값이 아니며, 학년 등급을 판정하지 않아요."
       : "이번 지필드 모의고사 문항에 대한 정답 수입니다. 저장 기능을 사용할 수 없어 새로고침하면 사라질 수 있어요. 다른 회차·학년과 같은 기준으로 비교한 점수나 학년 등급은 아닙니다.";
     const standards = document.createElement("div");
@@ -163,11 +225,12 @@
     const nextStudyHeading = document.createElement("h3");
     nextStudyHeading.textContent = needsReview ? "다시 확인할 개념 이어서 풀기" : "풀이를 설명하고 한 걸음 더 풀기";
     const nextStudyCopy = document.createElement("p");
-    nextStudyCopy.textContent = needsReview
-      ? "틀렸거나 비워 둔 문항은 복습할 문제를 찾는 표시예요. 점수로 실력이나 등급을 정하지 않고, 같은 범위의 단원 연습으로 이어갑니다."
+    const missedMessage = practicePlan ? "오답·미응답 문항 아래에서 관련 연습을 열 수 있어요."
+      : "틀렸거나 비워 둔 문항은 복습할 문제를 찾는 표시예요. 점수로 실력이나 등급을 정하지 않고, 같은 범위의 단원 연습으로 이어갑니다.";
+    nextStudyCopy.textContent = needsReview ? missedMessage
       : exam.allCorrectCopy || "이번 회차의 모든 문항을 맞혔어요. 이 결과만으로 전체 영역의 숙달을 판단하지 않고, 풀이 설명과 새로운 문제로 이어갑니다.";
     const resultContent = [nextStudyHeading, nextStudyCopy];
-    if (reviewFocuses.length) {
+    if (reviewFocuses.length && !practicePlan) {
       const focusList = document.createElement("ul");
       focusList.className = "mock-review-focus-list";
       reviewFocuses.forEach(function (focus) {
@@ -222,6 +285,8 @@
       const correct = response === item.answer;
       const article = document.createElement("article");
       article.dataset.correct = String(correct);
+      article.id = `mock-result-${item.id}`;
+      article.tabIndex = -1;
       const itemTitle = document.createElement("h3");
       itemTitle.textContent = `문항 ${index + 1} · ${item.standard} · ${item.focus}`;
       const dataTable = createDataTable(item.dataTable);
@@ -237,15 +302,27 @@
       article.append(itemTitle);
       if (dataTable) article.append(dataTable);
       article.append(chosen, explanation);
+      const targetedPractice = !correct && practiceLink(item, attemptId);
+      if (targetedPractice) article.append(targetedPractice);
       review.append(article);
     });
     const retry = document.createElement("button");
     retry.type = "button";
     retry.className = "primary-action";
     retry.textContent = "한 번 더 풀기";
-    retry.addEventListener("click", function () { window.location.reload(); });
+    retry.addEventListener("click", function () {
+      if (attemptKey) {
+        try { sessionStorage.removeItem(attemptKey); } catch (_error) { /* Storage may be unavailable. */ }
+        setAttemptUrl(null);
+      }
+      window.location.reload();
+    });
     resultPanel.replaceChildren(heading, title, score, boundary, standards, nextStudy, review, retry);
-    resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    const target = focusItem && document.getElementById(`mock-result-${focusItem}`);
+    if (target) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ behavior: "instant", block: "start" });
+    } else resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   document.getElementById("mock-start").addEventListener("click", function () {
     startPanel.hidden = true;
@@ -261,4 +338,12 @@
   });
   document.getElementById("mock-submit").addEventListener("click", function () { renderResults(false); });
   updateProgress();
+  const params = new URLSearchParams(location.search);
+  if (attemptKey && params.has("mockAttempt")) {
+    const restored = readAttempt(params.get("mockAttempt"));
+    if (restored) {
+      restored.answers.forEach(([item, choice]) => answers.set(item, choice));
+      renderResults(restored.timeExpired === true, restored, params.get("mockQuestion"));
+    } else setAttemptUrl(null);
+  }
 })();
