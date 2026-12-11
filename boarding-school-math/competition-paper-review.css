@@ -416,7 +416,8 @@ body.academy-page.page-paper-review { color: #182230; background: #f5f6f8; backg
 
 #kangaroo-paper-sources { display: grid; gap: 12px; margin-bottom: 16px; }
 #kangaroo-paper-title { margin: 0; font-size: 1.13rem; }
-#kangaroo-grade-slot label { display: grid; gap: 4px; max-width: 185px; }
+#kangaroo-grade-slot label { display: grid; gap: 4px; max-width: 185px; font-weight: 650; font-size: .84rem; }
+#kangaroo-grade-slot select { min-height: 44px; padding: 6px 10px; border-radius: 6px; border: 1px solid #c2b8d0; background: #fff; color: inherit; font: inherit; }
 #kangaroo-years { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(64px, 100%), 1fr)); gap: 6px; }
 #kangaroo-years .paper-choice { grid-template-columns: minmax(0, 1fr); justify-items: center; min-height: 44px; }
 #kangaroo-years .paper-complete-badge { justify-self: center; padding-inline: 4px; white-space: nowrap; }

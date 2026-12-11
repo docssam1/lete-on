@@ -63,7 +63,8 @@
         [year, context.title, form].filter(Boolean).join(" ");
     }
     const isAime = context.programId === "aime";
-    const title = node("h3", isAime ? "점수와 응시자 비교" : "점수 분포와 등급 구간");
+    const isKangaroo = context.programId === "kangaroo";
+    const title = node("h3", isKangaroo ? "회차별 점수" : isAime ? "점수와 응시자 비교" : "점수 분포와 등급 구간");
     title.id = "paper-score-overview-title";
     const identity = paperIdentity(context.year, context.form);
     host.append(title, node("p", "원본 시험지 · " + identity, "paper-score-paper"), node("p", "응시 날짜 · " + (context.examDate || "날짜 미입력"), "paper-score-attempt-date"));
@@ -128,7 +129,7 @@
     if (amcSummary && !amcSummary.hidden && !hasScoreCounts && !hasOverall) {
       bandCard.append(link("성적 자료 보기", "#amc-cohort-reference"));
     }
-    facts.append(bandCard);
+    if (!isKangaroo) facts.append(bandCard);
 
     const cutoffSection = document.getElementById("amc-aime-cutoff-reference");
     if (cutoffSection && !cutoffSection.hidden) {

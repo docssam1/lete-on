@@ -89,15 +89,15 @@
     memo.dataset.archiveDefault = title;
   }
   const kangarooCopy = {
-    ko: { instructions: "시험지를 푼 뒤 해설을 보며 문항별 결과를 표시하세요.", grade: "응시 학년",
+    ko: { instructions: "연도와 학년을 고르고 시험지를 열어요.", grade: "응시 학년", date: "풀이 날짜",
       paper: "시험지 열기 ↗", solutions: "해설 열기 ↗", scoring: "Math Kangaroo 채점 기준 ↗",
       score: "내 점수", scoreNote: "직접 표시한 정답에 문항별 3·4·5점 배점을 적용했어요.",
       band: (start, end, weight) => `${start}–${end}번 · 각 ${weight}점` },
-    en: { instructions: "Complete the paper, then use the solutions to mark each question.", grade: "Student grade",
+    en: { instructions: "Choose a year and grade, then open the paper.", grade: "Student grade", date: "Practice date",
       paper: "Open paper ↗", solutions: "Open solutions ↗", scoring: "Math Kangaroo scoring ↗",
       score: "Your score", scoreNote: "Your marked correct answers are worth 3, 4 or 5 points each.",
       band: (start, end, weight) => `Questions ${start}–${end} · ${weight} points each` },
-    "zh-Hans": { instructions: "完成试卷后，对照解答逐题标记结果。", grade: "学生年级",
+    "zh-Hans": { instructions: "选择年份和年级，再打开试卷。", grade: "学生年级", date: "练习日期",
       paper: "打开试卷 ↗", solutions: "打开解答 ↗", scoring: "Math Kangaroo 评分规则 ↗",
       score: "你的分数", scoreNote: "每道标记为答对的题目按原卷计3分、4分或5分。",
       band: (start, end, weight) => `第 ${start}–${end} 题 · 每题 ${weight} 分` }
@@ -107,6 +107,30 @@
     return kangarooCopy[locale === "en-SG" ? "en" : locale] || kangarooCopy.ko;
   }
   function selectedKangarooPaper() { return kangarooLibrary?.paperFor(grade, kangarooYear); }
+  function renderKangarooRank(paper, score) {
+    const host = $("official-percentile-result");
+    const reference = paper && Number.isInteger(score) && window.GFIELDKangarooRankReference?.referenceFor(paper.year, grade, score);
+    host.replaceChildren();
+    host.hidden = !reference;
+    if (!reference) return;
+    const locale = document.documentElement.lang || "ko";
+    const lexicon = locale.startsWith("en")
+      ? { exact: (rank, percentile) => `Published results · national rank ${rank} · percentile ${percentile}`, missing: "This score does not appear in the published table.",
+          withheld: "The published table lists conflicting percentiles. Comparison is pending.", source: "National score table ↗" }
+      : locale.startsWith("zh")
+      ? { exact: (rank, percentile) => `往届成绩对照 · 全国第 ${rank} 名 · 百分位数 ${percentile}`, missing: "公布的成绩表未列出该分数。",
+          withheld: "公布的成绩表存在不一致的百分位数，暂缓对照。", source: "全国成绩表 ↗" }
+      : { exact: (rank, percentile) => `공개 성적 기준 · 전국 ${rank}위 · 백분위 ${percentile}`, missing: "공개 점수표에 이 점수가 없어요.",
+          withheld: "공식 표의 백분위가 서로 달라 비교를 보류했어요.", source: "전국 점수표 ↗" };
+    const text = reference.withheld ? lexicon.withheld : reference.rank == null ? lexicon.missing : lexicon.exact(reference.rank, reference.percentile);
+    const link = document.createElement("a");
+    link.href = reference.sourceUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = lexicon.source;
+    host.dataset.contentOriginal = "";
+    host.append(`${reference.year} · Grade ${reference.grade} · ${text} `, link);
+  }
   function renderKangarooPaperSources(format) {
     const section = $("kangaroo-paper-sources");
     const paper = format?.id === "kangaroo" ? selectedKangarooPaper() : null;
@@ -124,6 +148,9 @@
     }
     setText("review-program-heading", paper ? "Math Kangaroo" : language?.text("AMC · AIME 기출") || "AMC · AIME 기출");
     setText("review-program-instructions", paper ? labels.instructions : language?.text("대회와 회차를 선택해 시험지를 풀고 답을 입력하세요.") || "대회와 회차를 선택해 시험지를 풀고 답을 입력하세요.");
+    document.querySelector(".paper-library").hidden = Boolean(paper);
+    document.querySelector("#review-extra-options > summary").textContent = paper ? labels.date
+      : language?.text("학년별 비교·풀이 기록 설정") || "학년별 비교·풀이 기록 설정";
     section.hidden = !paper;
     if (!paper) return;
     setText("kangaroo-paper-title", paper.title);
@@ -387,6 +414,7 @@
         label.textContent = labels.band(band.start, band.end, band.weight);
       });
       setText("kangaroo-result-solutions", labels.solutions);
+      renderKangarooRank(selectedKangarooPaper(), score?.points);
     }
     if (!document.querySelector(".review-report").hidden) {
       syncReportLinkLocale();
@@ -436,9 +464,6 @@
     $("review-paper-label-field").hidden = !format || format.id === "kangaroo";
     $("review-exam-date-field").hidden = !format;
     if (format?.id === "kangaroo" && !$("review-exam-date").value) $("review-exam-date").value = localToday();
-    $("official-percentile-field").hidden = true;
-    $("official-percentile").disabled = true;
-    $("kangaroo-percentile-source").hidden = true;
     $("aime-review-note").hidden = programId !== "aime";
     document.querySelector(".score-history").hidden = ["aime", "kangaroo"].includes(programId) || !historyEngine;
     $("answer-entry-guide").hidden = !format || !["amc8", "amc10", "amc12", "aime"].includes(format.id);
@@ -918,10 +943,7 @@
       answerKeyLink.textContent = "정답표 출처 ↗";
       answerKeyNote.append(answerKeyLink);
     }
-    const officialPercentile = $("official-percentile").value === "" ? null : Number($("official-percentile").value);
-    const officialPercentileResult = $("official-percentile-result");
-    officialPercentileResult.hidden = selectedFormat().id !== "kangaroo" || officialPercentile === null;
-    officialPercentileResult.textContent = officialPercentileResult.hidden ? "" : `공식 성적표 · Grade ${grade} 전국 백분위 ${officialPercentile}% · 해당 학년 참가자 안에서의 상대 위치`;
+    renderKangarooRank(kangarooPaper, result.scoreEstimate?.points);
     $("score-estimate").hidden = !result.scoreEstimate;
     const scorePolicyLink = $("score-estimate-policy");
     if (scorePolicyLink) {
@@ -1957,7 +1979,7 @@
   $("review-exam-date").addEventListener("change", function () { if (!document.querySelector(".review-report").hidden) refreshScoreOverview(); });
   $("review-grade").addEventListener("change", function (event) {
     grade = Number(event.target.value);
-    if (["sasmo", "kangaroo"].includes(programId)) { renderSettings(); renderMarks(); $("official-percentile").value = ""; return; }
+    if (["sasmo", "kangaroo"].includes(programId)) { renderSettings(); renderMarks(); return; }
     if (window.GFIELDPaperBookReader) window.GFIELDPaperBookReader.setGradeContext(grade);
     updateUrl(); renderSavedDiagnosticHistory();
     if (lastDiagnostic) renderResult(lastDiagnostic, lastAutoGradeSummary);
@@ -1970,18 +1992,13 @@
     updateUrl();
     renderMarks();
   });
-  $("review-program").addEventListener("change", function (event) { programId = event.target.value; $("review-paper-label").value = ""; $("review-paper-label").dataset.archiveDefault = ""; renderSettings(); renderMarks(); $("official-percentile").value = ""; });
+  $("review-program").addEventListener("change", function (event) { programId = event.target.value; $("review-paper-label").value = ""; $("review-paper-label").dataset.archiveDefault = ""; renderSettings(); renderMarks(); });
   $("review-paper-label").addEventListener("input", function () { resetReport("내용이 바뀌었어요"); });
-  $("official-percentile").addEventListener("input", function () { resetReport("내용이 바뀌었어요"); });
   $("clear-marks").addEventListener("click", function () { renderMarks(); $("review-paper-label").value = ""; });
   $("paper-review-form").addEventListener("submit", function (event) {
     event.preventDefault();
     const format = selectedFormat();
     if (!format) { showAlert("paper-error", "대회를 선택해 주세요."); return; }
-    if (format.id === "kangaroo" && $("official-percentile").value !== "") {
-      const percentile = Number($("official-percentile").value);
-      if (!Number.isFinite(percentile) || percentile < 0 || percentile > 100) { showAlert("paper-error", "공식 성적표의 전국 백분위를 0~100 범위로 입력하세요."); $("official-percentile").focus(); return; }
-    }
     const originalExam = window.GFIELDOriginalPaperExam;
     const submittedOriginal = Boolean(originalExam && originalExam.isRunning());
     if (submittedOriginal) {
@@ -2020,7 +2037,6 @@
       paper: kangarooPaper || (paperLibrary && paperLibrary.archiveFor(format.id))
         ? { year: kangarooPaper?.year ?? Number($("archive-year").value), form: kangarooPaper?.form ?? ($("archive-form").value || ""),
           ...(lastDiagnostic.complete && lastDiagnostic.scoreEstimate ? { points: lastDiagnostic.scoreEstimate.points, max: lastDiagnostic.scoreEstimate.max } : {}) } : null,
-      officialPercentile: format.id === "kangaroo" && $("official-percentile").value !== "" ? Number($("official-percentile").value) : null,
       summary: { itemCount: lastDiagnostic.itemCount, ...(lastDiagnostic.voidedCount ? { voided: lastDiagnostic.voidedCount } : {}), correct: lastDiagnostic.counts.correct, wrong: lastDiagnostic.counts.wrong, blank: lastDiagnostic.counts.blank,
         unmarked: lastDiagnostic.counts.unmarked, attempted: lastDiagnostic.attempted, domainClassified: lastDiagnostic.domainClassified, reasonClassified: lastDiagnostic.reasonClassified },
       domains: lastDiagnostic.domains.map(function (domain) { return { id: domain.id, attempted: domain.attempted, correct: domain.correct, wrong: domain.wrong, blank: domain.blank }; }),
@@ -2028,9 +2044,7 @@
       concepts: collectConceptEvidence(format.id, Number($("archive-year").value), $("archive-form").value || ""),
       blankReasons: lastDiagnostic.blankReasons.filter(function (reason) { return reason.count > 0; }).map(function (reason) { return { id: reason.id, count: reason.count }; })
     });
-    const amcResultDisclosure = format.id === "kangaroo" && $("official-percentile").value !== ""
-      ? "Math Kangaroo 성적표의 학년별 전국 백분위도 함께 저장했어요."
-      : lastDiagnostic.complete && ["amc8", "amc10", "amc12"].includes(format.id)
+    const amcResultDisclosure = lastDiagnostic.complete && ["amc8", "amc10", "amc12"].includes(format.id)
       ? `${format.title} 참고 원점수는 저장된 응답 수로 다시 계산할 수 있어요.`
       : "저장한 정답·오답·미응답 수와 영역별 합계로 입력 결과 일부를 유추할 수 있어요.";
     lastSavedDiagnosticId = record ? record.id : null;

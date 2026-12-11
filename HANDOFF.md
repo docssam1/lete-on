@@ -1,3 +1,9 @@
+### 2026-12-12 · Math Kangaroo 전국 점수표 비교
+
+- 2024 Grade 3–12와 2025 Grade 3–9·11–12의 공식 점수별 전국 순위·백분위 19개 학년표에서 1,835행을 대조했다. 같은 연도와 학년의 점수가 원표에 있을 때만 참조값을 표시한다. 2025 Grade 10은 원본 96점·17위의 두 백분위가 일치하지 않아 표 전체를 보류했다. 2023 공개 목록의 가상 응시 순위와 2026 수상자 표를 전국 백분위 기준으로 섞지 않았다. [주최 측 전국 순위 목록](https://mathkangaroo.org/mks/national-and-state-winners/) · [2025 Grade 10 원표](https://mathkangaroo.org/mks/wp-content/uploads/2025/05/2025_Grade-10_National-Ranking.pdf)
+- Math Kangaroo 진입 화면에 시험지 선택과 채점을 바로 배치했다. 개인 성적표의 백분위를 따로 넣는 칸을 제거했다. 320px에서 세 회차 점수 저장·완료표시, 한국어·영어·싱가포르 중국어, 같은 학년·회차의 공식 표 연결, 2026 미확보 및 2025 Grade 10 보류를 검수했다. 외장 `kangaroo-ranking-browser-20261212.log`, `official-catalogues-20261212/kangaroo-national-rank-intake.md`에 근거를 기록했다.
+- SASMO·Math Kangaroo 기출 연결 배포 `48901571924`에서 33개 공식 SASMO 과정, 기존 88개 SASMO 자료와 2019 Grade 6, 한국어·영어·싱가포르 중국어 메인의 Math Kangaroo 진입, 2026 시험지와 2025 해설 링크를 공개 사이트에서 재확인했다. [기출 연결 배포 기록](https://github.com/docssam1/lete-on/actions/runs/48901571924)
+
 ### 2026-12-12 · SASMO 공식 과정과 Math Kangaroo 8개년 기출 기록
 
 - SASMO 2023–2025년 Grade 1–11 공식 과정 33개를 연도별·학년별 자료실에 연결했다. 공식 원고가 등록 뒤 열리는 과정이다. 기존 공개 출처 링크 88개와 2019년 Grade 6 기출 진입을 유지했다. [SIMCC 공식 과정](https://sasmo.simcc.org/courses/)

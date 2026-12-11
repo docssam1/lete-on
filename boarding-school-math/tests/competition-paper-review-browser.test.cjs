@@ -1544,6 +1544,10 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
       }, (120 - points) / 5);
       await page.getByRole("button", { name: "결과 보기" }).click();
       assert.match(await page.locator("#score-estimate-value").innerText(), new RegExp(points + " / 120"));
+      const comparison = page.locator("#official-percentile-result");
+      if (year === 2026) assert.equal(await comparison.isHidden(), true);
+      if (year === 2025) assert.match(await comparison.innerText(), /Grade 7 · 공개 성적 기준 · 전국 4위 · 백분위 97.8/);
+      if (year === 2024) assert.match(await comparison.innerText(), /Grade 7 · 공개 성적 기준 · 전국 8위 · 백분위 97.7/);
       assert.equal(await page.locator("#kangaroo-result-solutions").getAttribute("href"), library.paperFor(7, year).solutionUrl);
       await page.locator("#save-diagnostic").click();
       assert.match(await page.locator(`[data-kangaroo-year="${year}"]`).innerText(), new RegExp(points + "/120"));
@@ -1556,6 +1560,7 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
     await page.locator("[data-boarding-content-locale]").selectOption("zh-Hans");
     await page.locator("#kangaroo-paper").filter({ hasText: "打开试卷" }).waitFor();
     await page.locator("#score-estimate-value").filter({ hasText: "你的分数" }).waitFor();
+    await page.locator("#official-percentile-result").filter({ hasText: "全国第 8 名" }).waitFor();
     await page.reload();
     assert.match(await page.locator('[data-kangaroo-year="2024"]').innerText(), /110\/120/);
     assert.equal(await page.locator('[data-kangaroo-year="2024"]').getAttribute("aria-pressed"), "true");

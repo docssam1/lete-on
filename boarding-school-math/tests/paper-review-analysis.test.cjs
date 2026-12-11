@@ -214,3 +214,16 @@ test("Math Kangaroo uses the question's weight and distinguishes wrong, blank an
     assert.equal(analyze(marks, count, "kangaroo").scoreEstimate, null);
   }
 });
+
+test("Math Kangaroo published ranks match year and grade and do not interpolate missing scores", function () {
+  const ranks = require("../competition/kangaroo-rank-reference.js");
+  assert.equal(ranks.referenceFor(2024, 7, 75).percentile, 68.6);
+  assert.equal(ranks.referenceFor(2024, 8, 75).percentile, 59.2);
+  assert.equal(ranks.referenceFor(2025, 7, 75).percentile, 57.5);
+  assert.equal(ranks.referenceFor(2025, 8, 75).percentile, 46.1);
+  assert.equal(ranks.referenceFor(2025, 8, 3).rank, null);
+  assert.equal(ranks.referenceFor(2025, 10, 96).rank, null);
+  assert.equal(ranks.referenceFor(2025, 10, 96).withheld, true);
+  assert.equal(ranks.referenceFor(2026, 7, 75), null);
+  assert.equal(ranks.referenceFor(2025, 3, 120), null);
+});
