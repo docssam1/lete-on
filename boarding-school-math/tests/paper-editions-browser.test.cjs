@@ -777,7 +777,7 @@ test('2022 AIME II shares all fifteen localized diagram sequences across both re
   [12,["ellipses-focus-distance-sums","ellipses-triangle-inequality-sums","ellipses-crossing-attains-bound"],/23/,["两个椭圆的焦点与距离和","The foci and the distance sums","두 타원의 초점과 거리의 합"]],
   [13,["series-drop-high-numerator-powers","series-reduce-four-residues","series-stars-and-bars-count"],/220/,["忽略高于 2022 次的项","Ignore powers above 2022","2022보다 큰 지수의 항 제외"]],
   [14,["stamps-extend-covered-interval","stamps-count-upper-bound","stamps-exclude-middle-denominations","stamps-three-least-denominations"],/188/,["连续覆盖所有金额","Cover every amount without gaps","빠지는 금액 없이 잇기"]],
-  [15,["hexagon-arcs-and-shared-diagonal","hexagon-chord-addition-formulas","hexagon-product-of-tangent-radii","hexagon-add-cyclic-areas"],/140/,["同一圆上的两个四边形","Two quadrilaterals on the same circle","같은 원 위의 두 사각형"]]
+  [15,["hexagon-reflect-across-bisector","hexagon-ptolemy-in-trapezoid","hexagon-height-and-trapezoid-area","hexagon-side-triangle-area","hexagon-add-three-areas"],/140/,["对上方四边形作轴对称","Reflect the upper quadrilateral","위쪽 사각형을 대칭이동하기"]]
  ];
  await checkAimeBoards(2022,'II',cases);
 });

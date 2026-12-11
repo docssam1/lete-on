@@ -1872,26 +1872,29 @@
         ]
       }),
     "2022|II|15": reviewedEntry(2022,"II",15,140,
-      {"zh-Hans":"圆幂与圆内接四边形",ko:"현의 길이와 원주 사각형",en:"Chords and cyclic quadrilaterals"},
-      {"zh-Hans":["弦长公式", "和差化积", "婆罗摩笈多公式"],ko:["현의 길이", "삼각함수 곱셈", "브라마굽타 공식"],en:["chord lengths", "sum-to-product identities", "Brahmagupta’s formula"]},
+      {"zh-Hans":"轴对称与等腰梯形",ko:"대칭이동과 등변사다리꼴",en:"Reflection and an isosceles trapezoid"},
+      {"zh-Hans":["轴对称","托勒密定理","梯形和三角形面积"],ko:["선대칭이동","프톨레마이오스 정리","사다리꼴과 삼각형의 넓이"],en:["reflection","Ptolemy’s theorem","areas of trapezoids and triangles"]},
       {
         "zh-Hans": [
-          "沿圆 Ω 依次经过 O₁、B、A、O₂、D、C。设弧 O₁B、BA、AO₂ 所对圆心角的一半为 δ、α、β。等长的弦 CO₁ 和 O₂D 所对的半角分别也为 δ、β。",
-          "设 σ=β+δ、θ=α+σ，则 2R sin θ=15。弧 AB 和 CD 的半角分别为 θ−σ、π−θ−σ。按板书把两条弦的长度相加和相乘。",
-          "把 r₁=2R sin δ、r₂=2R sin β 代入正弦和角公式。把板书上的等式与 (r₁+r₂)²=225 比较，再代入 cos σ=3/5，得到 r₁r₂=40。",
-          "两个圆内接四边形的边长分别为 (2,r₁,15,r₂) 和 (16,r₁,15,r₂)，半周长为 16 和 23。用婆罗摩笈多公式按板书计算，面积之和为 28+112=140。"
+          "沿 O₁O₂ 的垂直平分线，把上方四边形翻到另一边。O₁、O₂ 互换，所以 A′O₁=DO₂，B′O₂=CO₁。下方保持原位，新旧六边形面积相同。",
+          "把两对相等的弧分别相加，得到 A′C=B′D，所以 B′A′CD 是等腰梯形。同样，A′O₁DO₂ 和 B′O₂CO₁ 也是等腰梯形，所以 A′D=B′C=O₁O₂=15。设 B′D=A′C=d。由托勒密定理，d²+2·16=15²，所以 d²=193。",
+          "在三角形 B′A′D 中令 α=∠B′A′D。余弦定理给出 cos α=3/5，因而 sin α=4/5。点 D 到直线 A′B′ 的距离是 15·4/5=12，梯形面积为 108。",
+          "设两相切圆的半径为 r₁、r₂，则 r₁+r₂=15。圆内接四边形的对角互补，所以 ∠B′O₂D=180°−α。在三角形 B′O₂D 中用余弦定理，得到 193=15²−4r₁r₂/5，所以 r₁r₂=40。这一侧的面积是 16。",
+          "另一侧的三条边也分别为 r₁、r₂、√193，因此两个侧边三角形全等。把梯形和两个三角形的面积相加，得到 108+16+16=140。"
         ],
         "ko": [
-          "원 Ω 위에서 O₁, B, A, O₂, D, C 순서입니다. 호 O₁B, BA, AO₂의 중심각의 절반을 δ, α, β라 둡니다. 길이가 같은 현 CO₁과 O₂D에서도 각각 δ, β입니다.",
-          "σ=β+δ, θ=α+σ라 하면 2R sin θ=15입니다. 호 AB와 CD의 중심각의 절반은 θ−σ와 π−θ−σ입니다. 판서처럼 두 현의 길이를 더하고 곱합니다.",
-          "r₁=2R sin δ, r₂=2R sin β를 쓰고 sin(β+δ)를 전개합니다. 판서의 식과 (r₁+r₂)²=225를 비교해 cos σ=3/5를 넣으면 r₁r₂=40입니다.",
-          "두 내접사각형의 변 길이는 (2,r₁,15,r₂), (16,r₁,15,r₂)입니다. 둘레의 절반은 각각 16, 23입니다. 브라마굽타 공식으로 판서처럼 계산하면 넓이의 합은 28+112=140입니다."
+          "O₁O₂의 수직이등분선에 대해 위쪽 사각형을 대칭이동합니다. O₁과 O₂가 자리를 바꾸므로 A′O₁=DO₂, B′O₂=CO₁입니다. 아래쪽은 그대로 두어 전체 넓이가 같습니다.",
+          "같은 길이의 호를 각각 더하면 현 A′C와 B′D가 같습니다. 따라서 B′A′CD는 등변사다리꼴입니다. A′O₁DO₂와 B′O₂CO₁도 등변사다리꼴이므로 A′D=B′C=O₁O₂=15입니다. B′D=A′C=d라 두고 프톨레마이오스 정리를 쓰면 d²+2·16=15²이므로 d²=193입니다.",
+          "삼각형 B′A′D에서 α=∠B′A′D라 둡니다. 코사인 법칙으로 cos α=3/5이고 sin α=4/5입니다. D에서 직선 A′B′까지의 거리는 15·4/5=12이므로 사다리꼴의 넓이는 108입니다.",
+          "접하는 두 원의 반지름 r₁, r₂의 합은 15입니다. 원에 내접한 사각형의 마주 보는 두 각의 합이 180°이므로 ∠B′O₂D=180°−α입니다. 이 삼각형에 코사인 법칙을 쓰면 193=15²−4r₁r₂/5여서 r₁r₂=40입니다. 삼각형의 넓이는 16입니다.",
+          "반대쪽 삼각형도 세 변이 각각 r₁, r₂, √193으로 같으므로 두 삼각형은 합동입니다. 사다리꼴과 두 삼각형의 넓이를 더하면 108+16+16=140입니다."
         ],
         "en": [
-          "Around Ω, the order is O₁, B, A, O₂, D, C. Let δ, α, β be half the arc angles for O₁B, BA, AO₂. The equal chords CO₁ and O₂D give the same δ and β respectively.",
-          "Let σ=β+δ, θ=α+σ, so 2R sin θ=15. Half the arc angles for AB and CD are θ−σ and π−θ−σ. Add and multiply the chord lengths as shown.",
-          "Use r₁=2R sin δ and r₂=2R sin β. Expand sin(β+δ) to obtain the identity on the board. Compare with (r₁+r₂)²=225 and use cos σ=3/5 to get r₁r₂=40.",
-          "The side lengths are (2,r₁,15,r₂) and (16,r₁,15,r₂), with semiperimeters 16 and 23. Apply Brahmagupta’s formula as shown to obtain 28+112=140."
+          "Reflect the upper quadrilateral across the perpendicular bisector of O₁O₂. The centres swap, giving A′O₁=DO₂ and B′O₂=CO₁. Keeping the lower part in place preserves the total area.",
+          "Adding the matching arcs on Ω yields equal chords A′C and B′D, so B′A′CD is an isosceles trapezoid. The auxiliary trapezoids A′O₁DO₂ and B′O₂CO₁ are also isosceles, giving A′D=B′C=O₁O₂=15. With d=B′D=A′C, Ptolemy’s theorem gives d²+2·16=15², so d²=193.",
+          "Let α=∠B′A′D. The cosine rule in triangle B′A′D gives cos α=3/5, so sin α=4/5. The perpendicular distance from D to line A′B′ is 15·4/5=12. The trapezoid has area 108.",
+          "The tangent circles have radii r₁ and r₂ with r₁+r₂=15. Opposite angles in a cyclic quadrilateral give ∠B′O₂D=180°−α. The cosine rule in that triangle gives 193=15²−4r₁r₂/5, so r₁r₂=40. Its area is 16.",
+          "The side triangles are congruent since both have sides r₁, r₂ and √193. Add their areas to the trapezoid’s area to obtain 108+16+16=140."
         ]
       }),
     "2026|II|1": reviewedEntry(2026,"II",1,178,

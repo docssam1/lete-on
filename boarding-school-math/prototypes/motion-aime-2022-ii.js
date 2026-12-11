@@ -343,56 +343,111 @@
       formula(250,236,['11 + 88 + 89 = 188'],t,23));
   }
 
-  const arcLabels=[
-    ['같은 원 위의 두 사각형','두 현 길이의 합과 곱','접하는 두 원 반지름의 곱','위쪽과 아래쪽 넓이'],
-    ['Two quadrilaterals on the same circle','Add and multiply the chord lengths','Find the product of the tangent radii','Add the upper and lower areas'],
-    ['同一圆上的两个四边形','两条弦长度的和与积','求两相切圆半径的乘积','把上下两部分面积相加']
+  const hexagonLabels=[
+    ['위쪽 사각형을 대칭이동하기','등변사다리꼴에서 현의 길이 구하기','높이로 사다리꼴의 넓이 구하기','옆 삼각형 하나의 넓이','세 부분의 넓이 더하기'],
+    ['Reflect the upper quadrilateral','Find a chord in the isosceles trapezoid','Use the height to find the trapezoid area','Find the area of a side triangle','Add the three areas'],
+    ['对上方四边形作轴对称','求等腰梯形中的弦长','用高求梯形面积','求一个侧边三角形的面积','把三部分的面积相加']
   ];
-  function hexagonPicture(step,t){
-    const small=[(15+Math.sqrt(65))/2,(15-Math.sqrt(65))/2],K=[7.5,-35/8],R=Math.hypot(...K);
-    const at=([x,y])=>[112+5.8*x,112-5.8*y];
-    const onCircle=(x,r)=>{
-      const ux=(K[0]-x)/R,uy=K[1]/R,a=r*r/(2*R),d=Math.sqrt(r*r-a*a);
-      return [-1,1].map(k=>[x+a*ux-k*d*uy,a*uy+k*d*ux]).sort((p,q)=>p[1]-q[1]);
-    };
-    const [C1,B]=onCircle(0,small[0]),[D,A]=onCircle(15,small[1]);
-    const [O1,O2]=[[0,0],[15,0]],points=[A,B,O1,C1,D,O2];
-    const polygons=step===4?[[B,A,O2,O1],[O1,O2,D,C1]].map((p,i)=>
-      '<polygon points="'+p.map(v=>at(v).join(',')).join(' ')+'" fill="'+(i?C.light:'#f4e6dc')+'"/>').join(''):'';
-    return polygons+dot(...at(K),R*5.8,{fill:'none',stroke:C.line})+
-      small.map((r,i)=>dot(...at([15*i,0]),r*5.8,{fill:'none',stroke:C.line})).join('')+
-      points.map((p,i)=>segment(at(p),at(points[(i+1)%6]),C.ink,1.7)).join('')+
-      (step===2?pen(at(A),at(B),t)+pen(at(C1),at(D),t,C.gold):
-       step===3?pen(at(O1),at(B),t)+pen(at(O2),at(A),t,C.gold):
-       pen(at(O1),at(O2),t))+
-      [[A,'A',9,-8],[B,'B',-9,-9],[C1,'C',-7,13],[D,'D',11,12],[O1,'O₁',-10,-8],[O2,'O₂',10,-4]].map(([p,n,x,y])=>
-        dot(...at(p),2.8)+text(at(p)[0]+x,at(p)[1]+y,n,{size:14})).join('');
-  }
   function cyclicHexagon(step,t,locale){
-    const title=label(250,31,arcLabels[locale][step-1]),art=hexagonPicture(step,t);
-    if(step===1)return marker('hexagon-arcs-and-shared-diagonal',title+art+
-      formula(354,76,['O₁O₂ = r₁ + r₂ = 15'],part(t,0,.42),21)+
-      formula(356,135,['σ = β + δ'],part(t,.31,.75),24)+
-      formula(356,208,['θ = α + σ'],part(t,.62,1),24));
-    if(step===2)return marker('hexagon-chord-addition-formulas',title+art+
-      formula(354,67,['2 = 2R sin(θ−σ)'],part(t,0,.36),20)+
-      formula(354,109,['16 = 2R sin(θ+σ)'],part(t,.25,.64),20)+
-      formula(354,168,['18 = 30 cos σ'],part(t,.49,.82),21)+
-      formula(354,222,['4R² sin²σ = 193'],part(t,.69,1),21));
-    if(step===3)return marker('hexagon-product-of-tangent-radii',title+art+
-      formula(354,78,['cos σ = ',['3','5']],part(t,0,.43),23)+
-      formula(354,148,['193 = r₁²+r₂²+2r₁r₂ cos σ'],part(t,.30,.73),17)+
-      formula(354,221,['r₁r₂ = 40'],part(t,.63,1),24));
-    return marker('hexagon-add-cyclic-areas',title+art+
-      formula(354,73,['K₁² = 14(16+40) = 28²'],part(t,0,.42),20)+
-      formula(354,139,['K₂² = 56(184+40) = 112²'],part(t,.31,.76),19)+
-      formula(354,223,['28 + 112 = 140'],part(t,.64,1),22));
+    const title=label(250,31,hexagonLabels[locale][step-1]);
+    const radii=[(15+Math.sqrt(65))/2,(15-Math.sqrt(65))/2];
+    const centre=[7.5,-35/8],radius=Math.hypot(...centre);
+    const O1=[0,0],O2=[15,0];
+    const pointsOnCircle=(x,r)=>{
+      const ux=(centre[0]-x)/radius,uy=centre[1]/radius;
+      const along=r*r/(2*radius),offset=Math.sqrt(r*r-along*along);
+      return [-1,1].map(side=>[x+along*ux-side*offset*uy,along*uy+side*offset*ux])
+        .sort((p,q)=>p[1]-q[1]);
+    };
+    const [P,B]=pointsOnCircle(0,radii[0]),[D,A]=pointsOnCircle(15,radii[1]);
+    const flip=([x,y])=>[15-x,y],Ar=flip(A),Br=flip(B);
+    const alongCD=D.map((n,i)=>(n-P[i])/16);
+    const aligned=([x,y])=>{
+      const dx=x-P[0],dy=y-P[1];
+      return [dx*alongCD[0]+dy*alongCD[1],dy*alongCD[0]-dx*alongCD[1]];
+    };
+    const rotated=([x,y])=>[43+10.2*x,206-10.2*y];
+    const at=step===1?([x,y])=>[78+5.9*x,132-5.9*y]:p=>rotated(aligned(p));
+    const edge=(a,b,color=C.line,width=2)=>segment(at(a),at(b),color,width);
+    const draw=(a,b,progress,color=C.teal)=>pen(at(a),at(b),progress,color);
+    const dotted=(a,b,color=C.line)=>line(...at(a),...at(b),{color,width:1.6,dash:'4 4'});
+    const polygon=(vertices,fill)=>'<polygon points="'+vertices.map(v=>at(v).join(',')).join(' ')+'" fill="'+fill+'"/>';
+    const outline=(vertices,color)=>vertices.map((p,i)=>edge(p,vertices[(i+1)%vertices.length],color)).join('');
+    const names=items=>items.map(([p,n,x,y])=> {
+      const q=at(p);
+      return dot(...q,2.6)+text(q[0]+x,q[1]+y,n,{size:14});
+    }).join('');
+    const chordCircle=dot(...at(centre),radius*(step===1?5.9:10.2),{fill:'none',stroke:C.line});
+    const base=[P,D,O2,O1],oldTop=[O1,B,A,O2],newTop=[O1,Ar,Br,O2];
+    if(step===1){
+      const axis=dotted([7.5,-13],[7.5,11],C.blue);
+      const copies=dotted(B,Br,C.teal)+dotted(A,Ar,C.gold)+
+        draw(O1,Ar,part(t,.12,.56))+draw(Ar,Br,part(t,.35,.72))+draw(Br,O2,part(t,.50,.84));
+      return marker('hexagon-reflect-across-bisector',title+chordCircle+
+        dot(...at(O1),radii[0]*5.9,{fill:'none',stroke:C.line})+
+        dot(...at(O2),radii[1]*5.9,{fill:'none',stroke:C.line})+
+        polygon(oldTop,'#f4e6dc')+outline(oldTop,C.gold)+outline(base,C.ink)+axis+
+        polygon(newTop,C.light)+copies+edge(O1,O2,C.ink)+
+        names([[P,'C',-8,14],[D,'D',11,13],[A,'A',7,-8],[B,'B',-8,-11],[Ar,'A′',2,-12],[Br,'B′',13,-9],[O1,'O₁',-13,13],[O2,'O₂',16,-1]])+
+        formula(357,103,['O₁ ↔ O₂'],part(t,0,.56),24)+
+        formula(357,158,['A′B′ = AB = 2'],part(t,.30,.74),22)+
+        formula(357,223,['A′O₁=DO₂, B′O₂=CO₁'],part(t,.59,1),19));
+    }
+
+    const trapezoid=[Ar,Br,D,P],leftSide=[P,Ar,O1],rightSide=[Br,D,O2];
+    const newLabels=names([[P,'C',-8,13],[D,'D',7,15],[Ar,'A′',-6,-9],[Br,'B′',7,-9]]);
+    const centres=names([[O1,'O₁',-10,-6],[O2,'O₂',16,1]]);
+    const formed=chordCircle+polygon(trapezoid,C.light)+outline(trapezoid,C.teal);
+    if(step===2){
+      const congruent=draw(Ar,D,part(t,0,.56),C.blue)+draw(Br,P,part(t,.12,.68),C.blue);
+      return marker('hexagon-ptolemy-in-trapezoid',title+formed+edge(O1,O2,C.line)+centres+congruent+newLabels+
+        formula(357,78,['A′D=B′C=15'],part(t,.06,.43),22)+
+        formula(357,143,['d²+2·16=15²'],part(t,.30,.73),23)+
+        formula(357,215,['d²=193'],part(t,.59,1),24));
+    }
+    if(step===3){
+      // The perpendicular foot R is at (16,12) in the rotated trapezoid coordinates.
+      const p=rotated([16,12]),d=at(D),corner=at(Ar);
+      const angle=Math.atan2(d[1]-corner[1],d[0]-corner[0]);
+      const arcRadius=15;
+      const arc='M'+(corner[0]+arcRadius)+' '+corner[1]+' A'+arcRadius+' '+arcRadius+' 0 0 1 '+
+        (corner[0]+arcRadius*Math.cos(angle))+' '+(corner[1]+arcRadius*Math.sin(angle));
+      const labelRadius=arcRadius+7;
+      const angleMark=window.GFIELDInk2023.stroke(arc,part(t,.15,.56),C.gold,1.8)+
+        text(corner[0]+labelRadius*Math.cos(angle/2),corner[1]+labelRadius*Math.sin(angle/2)+3,
+          'α',{size:15,color:C.gold});
+      const height=pen(p,d,part(t,.21,.81),C.blue);
+      const right=segment([p[0]-7,p[1]],[p[0]-7,p[1]+7],C.blue,1.5)+
+        segment([p[0]-7,p[1]+7],[p[0],p[1]+7],C.blue,1.5);
+      return marker('hexagon-height-and-trapezoid-area',title+formed+draw(Ar,D,part(t,0,.39),C.gold)+angleMark+
+        line(...at(Br),...p,{color:C.blue,width:1.6,dash:'4 4'})+height+right+
+        dot(...p,2.6)+text(p[0]+8,p[1]-7,'R',{size:14})+
+        text((p[0]+d[0])/2+12,(p[1]+d[1])/2+5,'12',{size:16,color:C.blue})+newLabels+
+        formula(357,77,['cos α = ',['3','5'],', sin α = ',['4','5']],part(t,0,.47),21)+
+        formula(357,143,['DR = 15·',['4','5'],' = 12'],part(t,.35,.77),22)+
+        formula(357,214,[['1','2'],'(2+16)·12 = 108'],part(t,.64,1),20));
+    }
+    const sides=polygon(leftSide,'#f4e6dc')+polygon(rightSide,'#f4e6dc')+
+      outline(leftSide,C.gold)+outline(rightSide,C.gold)+newLabels+centres;
+    if(step===4)return marker('hexagon-side-triangle-area',title+formed+sides+
+      draw(Br,O2,part(t,0,.31),C.gold)+draw(O2,D,part(t,.12,.44),C.gold)+
+      formula(357,65,['∠B′O₂D=180°−α'],part(t,0,.37),20)+
+      formula(357,117,['193=15²−',['4r₁r₂','5']],part(t,.24,.63),20)+
+      formula(357,173,['r₁r₂=40'],part(t,.49,.83),22)+
+      formula(357,225,[['1','2'],'·40·',['4','5'],' = 16'],part(t,.70,1),20));
+    const answer=part(t,.53,.91);
+    return marker('hexagon-add-three-areas',title+formed+sides+
+      text(...rotated([3.35,7.38]),'16',{size:16,color:C.gold})+
+      text(...rotated([8,5.0]),'108',{size:20,color:C.teal})+
+      text(...rotated([14.25,4.9]),'16',{size:16,color:C.gold})+
+      formula(357,105,['108+16+16'],part(t,0,.65),23)+
+      formula(357,189,['140'],answer,31)+window.GFIELDInk2023.ring(357,194,34,18,part(t,.85,1),C.gold));
   }
 
   const scenes={1:audienceCount,2:bracketProbability,3:pyramidSphere,4:logDifference,5:primeGaps,
     6:sortedBounds,7:tangentTriangle,8:floorBlocks,9:boundedRegions,10:choiceSum,
     11:reflectedMidpoint,12:fociMinimum,13:integerCoefficient,14:stampCoverage,15:cyclicHexagon};
-  for(const [n,count] of [[1,3],[2,4],[3,3],[4,3],[5,3],[6,3],[7,3],[8,3],[9,3],[10,3],[11,4],[12,3],[13,3],[14,4],[15,4]]){
+  for(const [n,count] of [[1,3],[2,4],[3,3],[4,3],[5,3],[6,3],[7,3],[8,3],[9,3],[10,3],[11,4],[12,3],[13,3],[14,4],[15,5]]){
     scenes[n].stepCount=count;
     scenes[n].viewBox='0 0 500 263';
   }
