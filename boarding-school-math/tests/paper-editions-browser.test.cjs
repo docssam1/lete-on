@@ -757,7 +757,8 @@ for(const [program,year,form,number,firstMark,lastMark] of [
  ['amc12',2023,'B',7,'radicand-change-variable','radicand-sign-chart'],
  ['amc10',2022,'A',1,'nested-fraction-start','nested-fraction-finish'],
  ['amc10',2022,'B',1,'operation-left-expression','operation-right-expression'],
- ['amc12',2022,'A',8,'cube-roots-multiply-exponents','cube-roots-geometric-sum']
+ ['amc12',2022,'A',8,'cube-roots-multiply-exponents','cube-roots-geometric-sum'],
+ ['amc12',2022,'B',12,'four-dice-no-high-roll','four-dice-only-one-qualifies']
 ]){
 test(year+' AMC '+program.slice(3)+' '+form+' has a checked diagram for every worked step and shares it across both reviews',async()=>{
  const paper={program,year,form};
