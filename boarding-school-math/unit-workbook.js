@@ -148,12 +148,11 @@
   }
   function setUrl() {
     const url=new URL(location.href);
-    const study=url.searchParams.get("study");
-    const studyGrade=url.searchParams.get("studyGrade");
     url.search="";
-    if(study==="1"){
-      url.searchParams.set("study","1");
-      if(studyGrade) url.searchParams.set("studyGrade",studyGrade);
+    if(query.get("study")==="1"){
+      for(const key of ["study","studyGrade","conceptPath","conceptNode","sourceProgram","sourceYear","sourceForm","sourceQuestions"]){
+        if(query.has(key)) url.searchParams.set(key,query.get(key));
+      }
     }
     Object.entries(state).forEach(function(entry){ if(["selected","correct","cluster","standard"].includes(entry[0])) return; url.searchParams.set(entry[0],entry[1]); });
     url.searchParams.set("cluster",state.cluster);

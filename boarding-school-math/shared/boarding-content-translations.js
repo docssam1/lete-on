@@ -13556,8 +13556,8 @@ window.GFIELDContentTranslations = {
     "解释为什么在坐标平面上画两条直线时，交点(13, 15)就是问题的答案。"
   ],
   "연립방정식의 해와 그래프의 교점": [
-    "Intersection of solution of simultaneous equations and graph",
-    "联立方程解与图的交集"
+    "Solutions of simultaneous equations and points of intersection",
+    "联立方程的解与图像的交点"
   ],
   "연립일차방정식의 해가 두 방정식을 모두 참으로 만드는 순서쌍이며 두 그래프의 교점임을 설명한다.": [
     "Explain that the solution to a system of linear equations is an ordered pair that makes both equations true and is the intersection point of the two graphs.",

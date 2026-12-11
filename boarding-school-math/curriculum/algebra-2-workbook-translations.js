@@ -673,8 +673,8 @@ Object.assign(window.GFIELDContentTranslations, {
     "衰减因子 0.9 表示总量的 90% 会保留下来。"
   ],
   "로그를 지수 관계로 읽기": [
-    "Reading logarithms as exponential relationships",
-    "把对数读作指数关系"
+    "Logarithmic and exponential forms",
+    "对数式与指数式的互化"
   ],
   "로그를 지수방정식의 미지수로 해석하고, 기술을 사용해 문맥에 맞는 근삿값을 구한다.": [
     "Interpret a logarithm as the unknown in an exponential equation, and use technology to find an approximate solution that fits the context.",

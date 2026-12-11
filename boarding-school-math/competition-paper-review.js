@@ -1480,26 +1480,35 @@
     practiceParams.set("sourceYear", $("archive-year").value || params.get("year") || "");
     practiceParams.set("sourceForm", $("archive-form").value || params.get("form") || "");
     practiceParams.set("sourceQuestions", result.reviewItems.map(function (item) { return item.number; }).join(","));
-    if (itemConceptReference && ["amc8", "amc10", "amc12", "aime"].includes(selectedFormat().id)) {
-      const sourceConcepts = Array.from(new Set(result.reviewItems.flatMap(function (item) {
-        const reference = itemConceptReference.referenceFor(selectedFormat().id, Number(practiceParams.get("sourceYear")), practiceParams.get("sourceForm"), item.number);
-        return reference ? reference.sourceConcepts : [];
-      })));
-      if (sourceConcepts.length) practiceParams.set("sourceConcepts", sourceConcepts.join(","));
+    const conceptEvidence = new Map();
+    const contest = selectedFormat().id;
+    if (itemConceptReference && ["amc8", "amc10", "amc12", "aime"].includes(contest)) {
+      for (const item of result.reviewItems) {
+        const reference = itemConceptReference.referenceFor(contest, selectedYear, selectedForm, item.number);
+        for (const concept of new Set(reference?.sourceConcepts || [])) {
+          if (!conceptEvidence.has(concept)) conceptEvidence.set(concept, []);
+          conceptEvidence.get(concept).push(item.number);
+        }
+      }
+      if (conceptEvidence.size) practiceParams.set("sourceConcepts", [...conceptEvidence.keys()].join(","));
     }
     const conceptGraph = window.GFIELDConceptPaths;
-    const sourceTags = (practiceParams.get("sourceConcepts") || "").split(",").filter(Boolean);
-    const conceptPaths = conceptGraph ? conceptGraph.forTags(sourceTags) : [];
     const conceptLink = $("report-concept-path-link");
     if (conceptLink) {
-      conceptLink.hidden = conceptPaths.length === 0;
+      // Use the recurring reviewed concept first. A tie keeps source order.
+      const ranked = [...conceptEvidence].sort(([, a], [, b]) => b.length - a.length);
+      conceptLink.hidden = true;
       conceptLink.removeAttribute("href");
-      if (conceptPaths.length) {
-        const path = conceptPaths[0];
-        const node = conceptGraph.nodes.find(candidate => path.nodes.includes(candidate.id) && candidate.tags.some(tag => sourceTags.includes(tag)));
+      for (const [tag] of ranked) {
+        const path = conceptGraph?.forTags([tag])[0];
+        if (!path) continue;
+        const node = conceptGraph.nodes.find(candidate => path.nodes.includes(candidate.id) && candidate.tags.includes(tag));
+        const questions = [...new Set(node.tags.flatMap(concept => conceptEvidence.get(concept) || []))].sort((a, b) => a - b);
         const query = new URLSearchParams({ grade: String(grade), conceptPath: path.id, conceptNode: node.id,
-          sourceProgram: selectedFormat().id, sourceYear: practiceParams.get("sourceYear") || "", sourceForm: practiceParams.get("sourceForm") || "", sourceQuestions: practiceParams.get("sourceQuestions") || "" });
+          sourceProgram: contest, sourceYear: String(selectedYear), sourceForm: selectedForm, sourceQuestions: questions.join(",") });
         conceptLink.href = "./boarding-roadmap.html?" + query.toString() + "#my-study";
+        conceptLink.hidden = false;
+        break;
       }
     }
     const followUpRoutes = {

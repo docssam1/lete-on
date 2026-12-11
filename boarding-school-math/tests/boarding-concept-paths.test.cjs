@@ -2,12 +2,12 @@
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
 const graph = require("../learning/boarding-concept-paths.js");
 const root = path.resolve(__dirname, "..");
-const courses = { prealgebra: require("../curriculum/prealgebra-course.js"), algebra1: require("../curriculum/algebra-1-course.js"), geometry: require("../curriculum/geometry-course.js") };
-const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "grade6-ns-c", "6.RP.A": "grade6-rp-a", "6.EE.A": "grade6-ee-a", "6.EE.B": "grade6-ee-b", "6.G.A": "grade6-g-a", "7.NS.A": "grade7-ns-a", "7.RP.A": "grade7-rp-a" };
+const courses = { prealgebra: require("../curriculum/prealgebra-course.js"), algebra1: require("../curriculum/algebra-1-course.js"), algebra2: require("../curriculum/algebra-2-course.js"), geometry: require("../curriculum/geometry-course.js") };
+const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "grade6-ns-c", "6.RP.A": "grade6-rp-a", "6.EE.A": "grade6-ee-a", "6.EE.B": "grade6-ee-b", "6.G.A": "grade6-g-a", "6.SP.B": "grade6-sp-b", "7.NS.A": "grade7-ns-a", "7.RP.A": "grade7-rp-a" };
 const animation = require("../learning/animated-math-lessons.js");
 
-test("five paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 5); assert.equal(graph.nodes.length, 14);
+test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 22);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -25,10 +25,15 @@ test("five paths reference unique public nodes and original trilingual explanati
       assert.equal(source.pack.clusterId, node.cluster);
       const standards = source.pack.workbookItems.flatMap(i => i.standardIds || []);
       for (const standard of node.standards) assert.ok(standards.some(id => id === standard || id.startsWith(standard) && /^[a-z]$/.test(id.slice(standard.length))), standard);
-    } else if (node.standards.length) {
+    } else if (node.standards.length || url.hash.startsWith("#lesson-")) {
       const name = url.pathname.match(/^\/(.*)-workbook.html$/)[1];
       const unit = courses[name].units.find(u => u.id === url.searchParams.get("unit")); assert.ok(unit);
       node.standards.forEach(s => assert.ok(unit.standards.includes(s)));
+      if (url.hash) {
+        const lesson = Number(url.hash.split("-").at(-1));
+        assert.equal(url.hash, "#lesson-" + unit.id + "-" + lesson);
+        assert.ok(unit.lessons[lesson - 1]?.practice.length);
+      }
     }
     if (node.animation) assert.ok(animation.lessons.some(l => l.id === node.animation));
   }
@@ -54,6 +59,9 @@ test("exact source tags and selected course choose relevant connections without 
   assert.equal(graph.forItem({ id: "7.RP.A" }).id, "ratio");
   assert.equal(graph.forItem({ id: "7.NS.A" }).id, "number");
   assert.equal(graph.forItem({ id: "geometry" }).id, "geometry");
+  assert.equal(graph.forItem({ id: "algebra2" }).id, "advanced-algebra");
+  assert.equal(graph.forTags(["logarithm"])[0].id, "advanced-algebra");
+  assert.equal(graph.forTags(["similarity"])[0].id, "geometry");
   assert.equal(graph.forItem({ id: "amc10-counting" }).id, "counting");
   assert.deepEqual(graph.forTags(["unknown-tag"]), []);
   assert.equal(graph.forTags(["ratio-and-proportion"])[0].id, "ratio");

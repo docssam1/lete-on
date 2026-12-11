@@ -105,6 +105,59 @@ test("actual past-paper review links exact year and question evidence to a conce
   assert.deepEqual(errors, []); await context.close();
 });
 
+test("new contest concepts open the matching workbook lesson with its source questions and language", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.route("https://**/*", route => route.abort());
+  const cases = [
+    ["amc10&year=2025&form=A&grade=9", [1, 4, 7], "4,7", "systems", "algebra1", "systems-inequalities", 1, "en", /Solutions of simultaneous equations/],
+    ["aime&year=2020&form=I&grade=9", [2, 3], "2", "logarithms", "algebra2", "exponential-logarithmic-models", 3, "zh-Hans", /对数式与指数式的互化/],
+    ["aime&year=2025&form=I&grade=10", [8, 9], "8", "complex-numbers", "algebra2", "sequences-complex-extensions", 2, "ko", /복소수의 곱과 이차방정식/],
+    ["amc10&year=2019&form=A&grade=9", [5], "5", "sequences", "algebra2", "sequences-complex-extensions", 1, "en", /sequence/i],
+    ["amc10&year=2019&form=A&grade=9", [13], "13", "circle-angles", "geometry", "circles", 1, "zh-Hans", /圆心角.*圆周角/],
+    ["amc10&year=2019&form=A&grade=9", [12], "12", "mean-and-median", "unit", "6.SP.B", 0, "ko", /평균|중앙값/]
+  ];
+  try {
+    for (const [paper, marks, matching, node, course, unit, lesson, locale, title] of cases) {
+      await page.goto(base + "/competition-paper-review.html?program=" + paper + "&locale=" + locale);
+      for (const question of marks) await page.locator(`[data-question="${question}"][data-field="status"]`).selectOption("wrong");
+      await page.locator(".review-form-actions button[type=submit]").click();
+      const concept = page.locator("#report-concept-path-link");
+      const source = new URL(await concept.getAttribute("href"), base);
+      assert.equal(source.searchParams.get("conceptNode"), node);
+      assert.equal(source.searchParams.get("sourceQuestions"), matching);
+      const practice = new URL(await page.locator("#report-follow-up-link").getAttribute("href"), base);
+      assert.equal(practice.searchParams.get("sourceQuestions"), marks.join(","));
+      await concept.click();
+      await page.locator(`[data-concept-node="${node}"][aria-pressed="true"]`).waitFor();
+      const contestPractice = page.locator('.concept-path-detail a[href*="practice.html"]');
+      if (await contestPractice.count()) {
+        const context = new URL(await contestPractice.getAttribute("href"), base);
+        assert.equal(context.searchParams.get("grade"), source.searchParams.get("grade"));
+        assert.equal(context.searchParams.get("locale"), locale);
+      }
+      const material = page.locator(`.concept-path-detail a[href*="${course}-workbook.html"]`);
+      await material.click();
+      const addressed = new URL(page.url());
+      assert.equal(addressed.searchParams.get("locale"), locale);
+      if (lesson) {
+        const linked = page.locator(`#lesson-${unit}-${lesson} .lesson-title`);
+        await linked.waitFor();
+        assert.match(await linked.textContent(), title);
+        assert.equal(addressed.hash, "#lesson-" + unit + "-" + lesson);
+      } else {
+        assert.equal(addressed.searchParams.get("cluster"), unit);
+        assert.equal(addressed.searchParams.get("audience"), "student");
+        await page.locator(".book-problem").filter({ hasText: title }).first().waitFor();
+      }
+      await page.locator("#study-return-link").click();
+      await page.locator(`[data-concept-node="${node}"][aria-pressed="true"]`).waitFor();
+      assert.equal(new URL(page.url()).searchParams.get("sourceQuestions"), matching);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
 test("320–1440px, parallel prerequisites, keyboard focus and prepared materials remain usable", async () => {
   const context = await browser.newContext(), page = await context.newPage();
   await page.goto(base + "/boarding-roadmap.html?grade=7&conceptPath=number&conceptNode=rational-operations#my-study");

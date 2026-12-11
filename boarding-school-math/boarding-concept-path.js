@@ -131,7 +131,8 @@
     const program = ["amc8", "amc10", "amc12", "aime"].includes(requestedProgram) ? requestedProgram : "amc8";
     if (graph.practiceCounts[node.id][program]) {
       const target = program === "amc8" ? "amc8-topic-practice" : program + "-practice";
-      const query = new URLSearchParams({ grade: String({ amc8: 7, amc10: 8, amc12: 10, aime: 8 }[program]), sourceConcepts: node.tags.join(",") });
+      const grade = params.get("grade") || { amc8: "7", amc10: "8", amc12: "10", aime: "8" }[program];
+      const query = new URLSearchParams({ grade, sourceConcepts: node.tags.join(",") });
       actions.append(resource("./" + target + ".html?" + query, ({amc8: "AMC 8", amc10: "AMC 10", amc12: "AMC 12", aime: "AIME"}[program]) + " · " + text("contest"), path, node));
     }
     else if (node.tags.length) {
