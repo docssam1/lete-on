@@ -6,6 +6,8 @@
 - 2022 AIME II의 보존 자료에는 평균 4.40과 4.83이 각각 실려 있다. 어느 응시자 집단인지 확인되기 전까지 채점 화면은 중앙값 4를 보여 준다. 공개 MAA 목록의 최신 AMC 10·12는 2025년 가을이고 2026년 네 회차를 포함해 점수별 또는 구간별 인원이 미확보인 회차는 9개다. [AoPS 보존 자료](https://artofproblemsolving.com/wiki/index.php/AMC_historical_results#AIME_II_2) · [별도 보존 자료](https://amcaime.org.cn/fsx)
 - 390px에서 8점 결과와 세 언어 문구를 확인했고 채점·분포 검사 66건을 통과했다. 공식 엑셀과 68개 누적 인원 경계·64개 막대 구간을 대조한 기록은 외장 `distribution-recheck/aime-i-export-bound-verification.json`에 있다. 데이터 품질 검수와 스프레드시트, Aside, UX Writing 스킬을 적용했다.
 
+- Pages 실행 `48797724041`에서 세 커밋을 함께 배포했다. 공개 HTML과 스크립트 네 개의 해시가 `ae0942ab6`과 일치했다. 390px 공개 화면에서 2026 AIME I 세 언어, 2026 AMC 8 한국어, 2025 AMC 10 B 영어·AMC 12 A 싱가포르 중국어 범위를 확인했다. 2022 AIME II는 영어에서 중앙값만 표시됐다. 앞선 실행 `48795600022`의 동기화 시간 제한 뒤 최신 커밋 배포에 성공했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48797724041)
+
 ### 2026-12-11 · 2019 AMC 12 B 16번 점프 조건
 
 - 2019 AMC 12 B 16번의 영상과 보존본에서 매번의 점프가 앞선 점프와 독립이라는 조건을 확인했다. 이 조건을 한국어·영어·싱가포르 중국어 편집형 시험지와 질문 도우미 풀이에 반영했다. 가능한 이동 경로를 모두 세어 기존 정답과 일치함을 확인했다. [문항 화면 28:33](https://www.youtube.com/watch?v=j3nBg9HgXzM&t=1713s) · [ZIML 보존본 11쪽](https://ziml.areteem.org/zimlresources/AMC12/ZIML_Download_2019_AMC_12B.pdf#page=11)
