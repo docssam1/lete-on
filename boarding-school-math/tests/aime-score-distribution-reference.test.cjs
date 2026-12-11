@@ -17,3 +17,19 @@ test("publishes same-exam MAA reference bands for verified 2023–2026 AIME form
     assert.equal(item.schools > 0, true);
   }
 });
+
+test("AIME II chart counts reconcile with the published population, mean and sample deviation", () => {
+  for (let year = 2023; year <= 2026; year++) {
+    const item = reference.referenceFor(year, "II");
+    assert.equal(item.scoreCounts.length, 16);
+    assert.ok(item.scoreCounts.every(count => Number.isInteger(count) && count > 0));
+    const population = item.scoreCounts.reduce((sum, count) => sum + count, 0);
+    const mean = item.scoreCounts.reduce((sum, count, score) => sum + count * score, 0) / population;
+    const variance = item.scoreCounts.reduce((sum, count, score) => sum + count * (score - mean) ** 2, 0) / (population - 1);
+    assert.equal(population, item.students);
+    assert.equal(Number(mean.toFixed(2)), item.average);
+    assert.equal(Number(Math.sqrt(variance).toFixed(2)), item.standardDeviation);
+    assert.equal(Number(new URL(item.sourceUrl).searchParams.get("schoolyear")), year);
+    assert.equal(reference.referenceFor(year, "I").scoreCounts, undefined);
+  }
+});

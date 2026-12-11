@@ -16,9 +16,11 @@ for(const program of Object.keys(library.archives)) {
     const missing = dataset.bands.filter(b=>!ref || !Number.isFinite(ref[b.id])).map(b=>b.id);
     const count=dataset.bands.length-missing.length;
     const frequencies = program === "amc8" ? overall.referenceFor(year,0) : null;
+    const frequencyTotal = frequencies?.distributionParticipants || (ref?.scoreCounts || []).reduce((sum, value) => sum + value, 0);
+    const frequencySource = frequencies?.distributionParticipants ? frequencies.sourceUrl : frequencyTotal ? ref.sourceUrl : "";
     const total=totals[program];total.papers++;if(count===7)total.allSeven++;else if(count)total.someThresholds++;else total.noThresholds++;
-    if(frequencies && frequencies.distributionParticipants)total.exactFrequency++;
-    rows.push([program,year,form,count,missing.join("|"),Boolean(ref && Number.isFinite(ref.average)),Boolean(ref && Number.isFinite(ref.standardDeviation)),frequencies && frequencies.distributionParticipants || "",ref && (ref.sourceUrl || dataset.sourceUrl) || "",frequencies && frequencies.distributionParticipants ? frequencies.sourceUrl : ""]);
+    if(frequencyTotal)total.exactFrequency++;
+    rows.push([program,year,form,count,missing.join("|"),Boolean(ref && Number.isFinite(ref.average)),Boolean(ref && Number.isFinite(ref.standardDeviation)),frequencyTotal || "",ref && (ref.sourceUrl || dataset.sourceUrl) || "",frequencySource]);
   }
 }
 const csv=[columns,...rows].map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(",")).join("\n")+"\n";

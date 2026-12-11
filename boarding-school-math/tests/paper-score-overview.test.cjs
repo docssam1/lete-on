@@ -373,3 +373,28 @@ test("canonical original years remain visible after memo edits, partial saves an
 async function openReviewOptions(page) {
  if (await page.locator("#review-extra-options").getAttribute("open") === null) await page.locator("#review-extra-options > summary").click();
 }
+
+test("AIME II shows the selected paper's distribution counts and keeps ties separate in three languages", async function () {
+  const page = await browser.newPage();
+  await page.goto(base + "/competition-paper-review.html?grade=8&program=aime&year=2026&form=II");
+  await mark(page, 10, 15);
+  const details = page.locator("#aime-score-counts");
+  assert.equal(await details.isVisible(), true);
+  assert.equal(await details.locator("tr[aria-current=true] th").textContent(), "10");
+  assert.equal(await details.locator("tr[aria-current=true] td").textContent(), "36");
+  assert.match(await page.locator("#aime-cohort-source").getAttribute("href"), /amccomp=81062/);
+  for (const locale of ["ko", "en", "zh-Hans"]) {
+    await page.locator("[data-boarding-content-locale]").selectOption(locale);
+    const position = await page.locator("#aime-score-counts-position").textContent();
+    assert.match(position, /513/);
+    assert.match(position, /36/);
+    if (locale !== "ko") assert.doesNotMatch(position, /[가-힣]/);
+  }
+  await details.locator("summary").click();
+  assert.equal(await details.locator("tbody tr").count(), 16);
+  await page.locator("#archive-form").selectOption("I", { force: true });
+  await mark(page, 10, 15);
+  assert.equal(await details.isVisible(), false);
+  assert.equal(await details.locator("tbody tr").count(), 0);
+  await page.close();
+});

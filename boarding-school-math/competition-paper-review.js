@@ -285,7 +285,7 @@
   }
   document.addEventListener("change", function (event) {
     if (event.target.matches("[data-boarding-content-locale], #locale-select")) {
-      queueMicrotask(updateAimeSolutionCoverage);
+      queueMicrotask(function () { updateAimeSolutionCoverage(); refreshAimeScoreCounts(); });
     }
   });
   function appendSolutionMath(node, text, locale) {
@@ -1166,6 +1166,7 @@
       : null;
     aimeCohort.hidden = !cohort;
     if (cohort) {
+      $("aime-cohort-source").href = cohort.sourceUrl;
       setText("aime-cohort-summary", `${aimeKeyYear} AIME ${aimeKeyForm} · ${result.scoreEstimate.points}/15 정답 · 같은 시험지 응시자 분포 기준점과 비교합니다.`);
       const cohortBands = $("aime-cohort-bands");
       cohortBands.replaceChildren();
@@ -1486,8 +1487,50 @@
     $("report-title").focus();
     document.dispatchEvent(new CustomEvent("gfield:paper-study-result", { detail: { complete: Boolean(result.complete && lastAutoGradeSummary && (result.attempted > 0 || window.GFIELDOriginalPaperExam && window.GFIELDOriginalPaperExam.isSubmitted())), score: result.complete && result.scoreEstimate ? { points: result.scoreEstimate.points, max: result.scoreEstimate.max } : null } }));
   }
+  function refreshAimeScoreCounts() {
+    const context = lastOverviewContext;
+    const counts = context?.programId === "aime" && context.reference?.scoreCounts;
+    const details = $("aime-score-counts");
+    details.hidden = !counts;
+    if (!counts) {
+      details.open = false;
+      $("aime-score-counts-rows").replaceChildren();
+      return;
+    }
+    const locale = window.GFIELDContentI18n?.current() || "ko";
+    const format = new Intl.NumberFormat(locale);
+    const labels = {
+      ko: { title: "점수별 응시 인원", score: "정답 수", people: "응시 인원",
+        position: (below, tied) => `내 점수보다 낮은 점수 ${below}명 · 같은 점수 ${tied}명`,
+        method: "MAA가 공개한 해당 회차 분포 그래프에서 인원을 환산했습니다." },
+      en: { title: "Number of contestants by score", score: "Correct answers", people: "Contestants",
+        position: (below, tied) => `${below} below your score · ${tied} at your score`,
+        method: "Counts were recovered from the MAA distribution chart for this paper." },
+      "zh-Hans": { title: "各分数的参赛人数", score: "答对题数", people: "参赛人数",
+        position: (below, tied) => `${below}人的分数低于你的分数 · ${tied}人与你同分`,
+        method: "人数根据美国数学协会公布的本场分布图换算。" }
+    };
+    const copy = labels[locale === "en-SG" ? "en" : locale] || labels.ko;
+    const points = context.result.scoreEstimate.points;
+    const lower = counts.slice(0, points).reduce((sum, value) => sum + value, 0);
+    setText("aime-score-counts-title", copy.title);
+    setText("aime-score-counts-score", copy.score);
+    setText("aime-score-counts-people", copy.people);
+    setText("aime-score-counts-position", copy.position(format.format(lower), format.format(counts[points])));
+    setText("aime-score-counts-method", copy.method);
+    const values = counts.map(function (count, score) {
+      const row = document.createElement("tr");
+      if (score === points) { row.className = "is-current"; row.setAttribute("aria-current", "true"); }
+      const scoreCell = document.createElement("th"); scoreCell.scope = "row"; scoreCell.textContent = format.format(score);
+      const countCell = document.createElement("td"); countCell.textContent = format.format(count);
+      row.append(scoreCell, countCell);
+      return row;
+    });
+    $("aime-score-counts-rows").replaceChildren(...values);
+  }
   function refreshScoreOverview() {
     if (!lastOverviewContext) return;
+    refreshAimeScoreCounts();
     const range = window.GFIELDPaperScoreRange;
     const context = lastOverviewContext;
     const format = paperLibrary && paperLibrary.formatFor(context.programId, context.year, context.form);
