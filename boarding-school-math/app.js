@@ -70,7 +70,7 @@
   });
   function releasedLearningFlow(unit, release) {
     const diagnosticDetail = unit.clusterId === "7.NS.A"
-      ? { ko: "18문항 제작·독립 검수 대기", en: "18 items awaiting authoring and independent review", "zh-Hans": "18题等待编写并接受独立审核" }
+      ? { ko: "18문항 독립 검수 대기", en: "18 items awaiting independent review", "zh-Hans": "18题待独立审核" }
       : { ko: "진단 문항 별도 검수 중", en: "Diagnostic items under separate review", "zh-Hans": "诊断题目正在单独审核" };
     const labels = {
       ko: {

@@ -22,6 +22,7 @@ test('completed paper scores validate contest maximums and half-point increments
  const storage=store(),state=model.create(storage,library,keys);
  assert.equal(state.mark('amc10',2025,'A','complete',{points:100.5,max:150}),true);
  assert.deepEqual(model.create(storage,library,keys).resultFor('amc10',2025,'A'),{points:100.5,max:150});
+ assert.deepEqual(state.snapshot(),{'amc10:2025:A':'complete'});
  for(const score of [{points:100.25,max:150},{points:151,max:150},{points:20,max:25},{points:NaN,max:150}])assert.equal(state.mark('amc10',2025,'A','complete',score),false);
  assert.equal(state.mark('amc8',2025,'','complete',{points:20.5,max:25}),false);
  assert.equal(state.mark('aime',2025,'I','complete',{points:16,max:15}),false);

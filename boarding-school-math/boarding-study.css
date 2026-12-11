@@ -61,6 +61,11 @@ body.academy-page.page-boarding-roadmap { background: #fdfcfe; }
 .study-item-title { display: block; background: none; border: 0; text-align: left; font: inherit; font-weight: 700; color: var(--study-ink); min-height: 44px; padding: 4px 0; cursor: pointer; }
 .study-item-title[aria-current] { color: var(--study-purple); text-decoration: underline; text-underline-offset: 4px; }
 .study-item-kind, .study-resource-name small { color: var(--study-muted); font-size: 13px; }
+.study-progress-badge {
+  display: inline-block; margin-inline-start: 7px; padding: 2px 7px; border-radius: 5px;
+  background: #eee9f5; color: #4d376d; font-size: 12px; line-height: 1.5; font-weight: 650;
+}
+[data-study-state="complete"] > .study-progress-badge { background: #e5f3e9; color: #24553c; }
 .study-controls { display: flex; flex-wrap: wrap; gap: 2px; }
 .study-controls button { font-size: 13px; min-width: 44px; padding: 7px 8px; border-color: transparent; background: var(--study-wash); }
 .study-status { margin: 12px 0 0; font-size: 14px; color: var(--study-purple); }

@@ -21,6 +21,10 @@
     };
   }
 
+  function workbookCompletionKey(cluster) {
+    return (["6.SP.A", "6.SP.B"].includes(cluster) ? "gfield-clinic-workbook:" : "gfield-unit-workbook:") + cluster + ":v1";
+  }
+
   function load(storage, catalog) {
     return clean(JSON.parse(storage.getItem(key) || "null"), catalog);
   }
@@ -42,5 +46,5 @@
     plan.items.splice(to, 0, id);
   }
 
-  return Object.freeze({ key: key, clean: clean, load: load, update: update, move: move });
+  return Object.freeze({ key: key, clean: clean, load: load, update: update, move: move, workbookCompletionKey: workbookCompletionKey });
 });

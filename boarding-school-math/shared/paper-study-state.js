@@ -32,7 +32,11 @@
         }));
       } catch (_) { return memory; }
     }
-    function state(program, year, form) { const row = read()[identity(program, year, form)]; return row && typeof row === "object" ? row.state : row || "new"; }
+    function stateName(row) { return row && typeof row === "object" ? row.state : row || "new"; }
+    function state(program, year, form) { return stateName(read()[identity(program, year, form)]); }
+    function snapshot() {
+      return Object.freeze(Object.fromEntries(Object.entries(read()).map(([id, row]) => [id, stateName(row)])));
+    }
     function resultFor(program, year, form) { const key = identity(program, year, form), row = read()[key]; return key && validResult(key, row) ? { points: row.points, max: row.max } : null; }
     function mark(program, year, form, value, result) {
       const key = identity(program, year, form);
@@ -43,7 +47,7 @@
       memory = Object.fromEntries(Object.entries(rows).slice(-256));
       try { store.setItem(storageKey, JSON.stringify(memory)); return true; } catch (_) { writeFailed = true; return false; }
     }
-    return Object.freeze({ identity: identity, state: state, resultFor: resultFor, mark: mark });
+    return Object.freeze({ identity: identity, state: state, snapshot: snapshot, resultFor: resultFor, mark: mark });
   }
   return Object.freeze({ storageKey: storageKey, create: create });
 });

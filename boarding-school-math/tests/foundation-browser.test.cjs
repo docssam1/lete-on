@@ -428,7 +428,7 @@ test("legacy curriculum foundation remains available without feature regression"
   assert.ok((await page.locator("#resource-state a").boundingBox()).height >= 44);
   assert.match(await page.locator("#resource-state").innerText(), /36문항 단원 워크북과 8문항 재확인/);
   assert.equal(await page.locator("#resource-state [data-flow-stage]").count(), 6);
-  assert.match(await page.locator('#resource-state [data-flow-stage="1"]').innerText(), /진단[\s\S]*18문항 제작·독립 검수 대기[\s\S]*준비 중/);
+  assert.match(await page.locator('#resource-state [data-flow-stage="1"]').innerText(), /진단[\s\S]*18문항 독립 검수 대기[\s\S]*준비 중/);
   assert.equal(await page.locator('#resource-state [data-flow-stage="1"]').getAttribute("data-state"), "locked");
   assert.match(await page.locator('#resource-state [data-flow-stage="3"]').innerText(), /처방·로드맵[\s\S]*약점·기간·일일 학습량[\s\S]*교사 확정[\s\S]*준비 중/);
   assert.equal(await page.locator('#resource-state [data-flow-stage="3"]').getAttribute("data-state"), "locked");
@@ -443,12 +443,12 @@ test("legacy curriculum foundation remains available without feature regression"
   await page.locator('[data-locale="en"]').click();
   assert.equal(await page.locator("#resource-state a").getAttribute("href"), "./unit-workbook.html?cluster=7.NS.A&mode=workbook&audience=teacher&locale=en&paper=A4");
   assert.equal(await page.locator("#resource-state a").textContent(), "Open 7.NS.A teacher guide");
-  assert.match(await page.locator('#resource-state [data-flow-stage="1"]').innerText(), /Diagnostic[\s\S]*18 items awaiting authoring and independent review[\s\S]*Planned/);
+  assert.match(await page.locator('#resource-state [data-flow-stage="1"]').innerText(), /Diagnostic[\s\S]*18 items awaiting independent review[\s\S]*Planned/);
   assert.match(await page.locator('#resource-state [data-flow-stage="3"]').innerText(), /Prescription & roadmap[\s\S]*Weakness targets, schedule, and daily load[\s\S]*teacher approval/);
   await page.locator('[data-locale="zh-Hans"]').click();
   assert.equal(await page.locator("#resource-state a").getAttribute("href"), "./unit-workbook.html?cluster=7.NS.A&mode=workbook&audience=teacher&locale=zh-Hans&paper=A4");
   assert.equal(await page.locator("#resource-state a").textContent(), "打开 7.NS.A 教师教学指南");
-  assert.match(await page.locator('#resource-state [data-flow-stage="1"]').innerText(), /诊断[\s\S]*18题等待编写并接受独立审核[\s\S]*准备中/);
+  assert.match(await page.locator('#resource-state [data-flow-stage="1"]').innerText(), /诊断[\s\S]*18题待独立审核[\s\S]*准备中/);
   assert.match(await page.locator('#resource-state [data-flow-stage="3"]').innerText(), /处方与学习路线[\s\S]*教师确认[\s\S]*薄弱点、学习周期与每日学习量/);
   await page.locator('[data-locale="ko"]').click();
 

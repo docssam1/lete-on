@@ -51,8 +51,7 @@
   }
   function completed(node, storage) {
     if (!node.cluster) return false;
-    const prefix = ["6.SP.A", "6.SP.B"].includes(node.cluster) ? "gfield-clinic-workbook:" : "gfield-unit-workbook:";
-    try { return storage.getItem(prefix + node.cluster + ":v1") === "complete-v1"; }
+    try { return storage.getItem(window.GFIELDStudyPlan.workbookCompletionKey(node.cluster)) === "complete-v1"; }
     catch (_error) { return false; }
   }
   function select(path, id) {

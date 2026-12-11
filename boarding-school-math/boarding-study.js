@@ -4,6 +4,13 @@
   const language = window.GFIELDStudyLocale;
   const t = language.text;
   const library = window.GFIELDAMCOriginalPaperLibrary;
+  const paperState = window.GFIELDPaperStudyState;
+  const localRecords = window.GFIELDLocalLearningRecord;
+  const competitionDiagnosticHistoryKey = localRecords ? localRecords.VERSION + ":competition-diagnostic-history-v1" : "";
+  const paperId = (program, year, form) => [program, year, form].join(":");
+  let paperProgress;
+  let paperStates = {};
+  let completedPapers = new Set();
   const $ = function (id) { return document.getElementById(id); };
   const catalog = new Map();
   const params = new URLSearchParams(location.search);
@@ -46,7 +53,10 @@
 
   let plan;
   let storageAvailable = true;
-  try { plan = model.load(localStorage, catalog); }
+  try {
+    plan = model.load(localStorage, catalog);
+    paperProgress = paperState?.create(localStorage, library, window.GFIELDAMCOriginalAnswerKeyReference);
+  }
   catch (_error) {
     plan = model.clean(null, catalog);
     storageAvailable = false;
@@ -104,6 +114,25 @@
     });
     return node;
   }
+  function studyState(item) {
+    if (Number.isInteger(item.grade)) {
+      try {
+        if (localStorage.getItem(model.workbookCompletionKey(item.id)) === "complete-v1") return "complete";
+      } catch (_error) { /* The saved list can still show visits. */ }
+    }
+    if (item.year) {
+      const id = paperId(item.program, item.year, item.form);
+      if (paperStates[id] === "complete" || completedPapers.has(id)) return "complete";
+      if (paperStates[id] === "started") return "started";
+    }
+    return plan.opened[item.id] ? "started" : "new";
+  }
+  function decorateStudy(container, item, label, status = studyState(item)) {
+    container.dataset.studyState = status;
+    if (status === "new") return;
+    const badge = element("span", status === "started" ? "열어 봄" : item.year ? "시험 완료" : "워크북 완료", "study-progress-badge");
+    label.after(badge);
+  }
   function renderCurrent() {
     const target = $("study-current");
     target.replaceChildren();
@@ -113,11 +142,15 @@
     $("study-jump-add").hidden = !item;
     if (!item) return;
     const scene = element("article", "", "study-scene");
-    scene.append(element("span", item.label, "study-item-kind"), element("h2", item.title), element("p", item.description), openLink(item, plan.opened[item.id] ? "이어서 공부하기" : "공부 시작하기", true));
+    const label = element("span", item.label, "study-item-kind");
+    const status = studyState(item);
+    const prompt = status === "complete" ? "다시 공부하기" : status === "started" ? "이어서 공부하기" : "공부 시작하기";
+    scene.append(label, element("h2", item.title), element("p", item.description), openLink(item, prompt, true));
+    decorateStudy(scene, item, label, status);
     if (["7.NS.A", "7.RP.A"].includes(item.id)) {
       const exam = item.id === "7.NS.A" ? "ns-a" : "rp-a";
       const actions = element("div", "", "study-actions");
-      actions.append(link("단원 진단 풀기", "./grade7-" + exam + "-mock-exam.html"));
+      actions.append(link("단원 모의고사 풀기", "./grade7-" + exam + "-mock-exam.html?study=1&studyGrade=" + initialGrade));
       scene.append(actions);
 
     }
@@ -139,7 +172,9 @@
     plan.items.forEach(function (id, index) {
       const item = catalog.get(id);
       const row = element("li");
-      row.append(element("span", item.label, "study-item-kind"));
+      const label = element("span", item.label, "study-item-kind");
+      row.append(label);
+      decorateStudy(row, item, label);
       const choose = button(item.title, function () { save(function (state) { state.active = id; }, item.title + "을 골랐어요.", choose.id); }, "study-item-title");
       choose.id = "study-item-" + id;
       if (id === (plan.active || plan.items[0])) choose.setAttribute("aria-current", "true");
@@ -286,6 +321,10 @@
     drawForms();
   }
   function render() {
+    paperStates = paperProgress ? paperProgress.snapshot() : {};
+    completedPapers = new Set((localRecords?.storage.loadCompetitionDiagnosticHistory() || [])
+      .filter(record => record.paper && record.summary.unmarked === 0 && record.summary.attempted > 0)
+      .map(record => paperId(record.programId, record.paper.year, record.paper.form)));
     renderCurrent(); renderQueue(); renderCatalog();
     if (window.GFIELDConceptPathView) window.GFIELDConceptPathView.render({
       item: catalog.get(plan.items.includes(plan.active) ? plan.active : plan.items[0]),
@@ -354,7 +393,11 @@
     showView();
   });
   window.addEventListener("storage", function (event) {
-    if (event.key && event.key.startsWith("gfield-unit-workbook:")) { render(); return; }
+    if (event.key === paperState?.storageKey || event.key === competitionDiagnosticHistoryKey ||
+        event.key?.startsWith("gfield-unit-workbook:") || event.key?.startsWith("gfield-clinic-workbook:")) {
+      render();
+      return;
+    }
     if (event.key !== model.key && event.key !== null) return;
     try { plan = model.load(localStorage, catalog); render(); }
     catch (_error) { $("study-status").textContent = t("목록을 다시 읽지 못했어요. 새로고침해 주세요."); }

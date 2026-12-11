@@ -145,6 +145,75 @@ test("learner studies school and contest items, returns to the ordered plan and 
   await context.close();
 });
 
+test("the mixed list reads completion from the exact paper and workbook", async function () {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    const roadmap = base + "/boarding-roadmap.html?grade=7";
+    await page.goto(roadmap);
+    await page.locator('[id="study-add-7.NS.A"]').click();
+    await page.locator("#study-filter-kind-contest").check();
+    await page.locator("#study-filter-year-2023").check();
+    await page.locator("#study-add-amc8-2023").click();
+    await page.locator("#study-filter-year-2022").check();
+    await page.locator("#study-add-amc8-2022").click();
+    const row = id => page.locator("#study-queue li").filter({ has: page.locator('[id="study-item-' + id + '"]') });
+    await row("amc8-2023").getByRole("button", { name: "먼저 하기", exact: true }).click();
+    assert.equal(await row("amc8-2023").getAttribute("data-study-state"), "new");
+    assert.equal(await row("amc8-2023").locator(".study-progress-badge").count(), 0);
+
+    await page.locator("#study-current a").first().click();
+    await page.waitForURL(/competition-paper-review/);
+    await page.locator("#study-return-link").click();
+    await page.waitForURL(/boarding-roadmap/);
+    assert.equal(await row("amc8-2023").locator(".study-progress-badge").innerText(), "열어 봄");
+    const openedColour = await row("amc8-2023").locator(".study-progress-badge").evaluate(el => getComputedStyle(el).backgroundColor);
+
+    const secondTab = await context.newPage();
+    await secondTab.goto(roadmap);
+    await page.locator("#study-current a").first().click();
+    await page.locator("#apply-answer-key").waitFor();
+    await page.locator('[data-question="1"][data-field="answer"]').selectOption("A", { force: true });
+    await page.locator("#apply-answer-key").click();
+    await page.locator('.review-form-actions button[type="submit"]').click();
+    assert.equal(await page.locator('[data-paper-year="2023"]').getAttribute("data-study-state"), "complete");
+    await secondTab.locator("#study-queue li[data-study-state=complete] .study-progress-badge").waitFor();
+    await page.locator("#study-return-link").click();
+    await page.waitForURL(/boarding-roadmap/);
+    assert.equal(await row("amc8-2023").locator(".study-progress-badge").innerText(), "시험 완료");
+    assert.notEqual(await row("amc8-2023").locator(".study-progress-badge").evaluate(el => getComputedStyle(el).backgroundColor), openedColour);
+    assert.equal(await row("amc8-2022").getAttribute("data-study-state"), "new");
+
+    await page.locator('[id="study-item-7.NS.A"]').click();
+    await page.locator("#study-current a").first().click();
+    await page.waitForURL(/unit-workbook/);
+    const questions = await page.evaluate(() => window.GFIELDGrade7NSAUnitWorkbook.pack.workbookItems.map(item => [
+      item.id, window.GFIELDGrade7NSAUnitWorkbook.solveItem(item)
+    ]));
+    assert.equal(questions.length, 36);
+    for (const [id, answer] of questions) {
+      await page.locator('[data-item-id="' + id + '"] [data-answer-id="' + answer + '"]').click();
+    }
+    await page.locator("#study-return-link").click();
+    await page.waitForURL(/boarding-roadmap/);
+    assert.equal(await row("7.NS.A").locator(".study-progress-badge").innerText(), "워크북 완료");
+    assert.deepEqual(await page.locator(".study-item-title").allTextContents(), ["AMC 8 · 2023", "유리수의 연산", "AMC 8 · 2022"]);
+
+    for (const [locale, paperBadge, workbookBadge] of [
+      ["en", "Paper completed", "Workbook completed"],
+      ["zh-Hans", "试卷已完成", "练习册已完成"]
+    ]) {
+      await page.locator("#study-locale").selectOption(locale);
+      await page.reload();
+      assert.equal(await row("amc8-2023").locator(".study-progress-badge").innerText(), paperBadge);
+      assert.equal(await row("7.NS.A").locator(".study-progress-badge").innerText(), workbookBadge);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    }
+  } finally {
+    await context.close();
+  }
+});
+
 test("phone layouts retain usable controls and paper form selection", async function () {
   for (const width of [320, 390, 768]) {
     const context = await browser.newContext({ viewport: { width: width, height: 850 } });
