@@ -57,6 +57,10 @@
 .tutor-answer{align-items:flex-end;margin:15px 0 6px}.tutor-answer label{display:grid;gap:4px;font-size:.88rem}.tutor-answer input{width:9em;max-width:100%}
 .tutor-reply{padding:10px 14px;background:#fff;border:1px solid var(--rule);border-inline-start:3px solid var(--accent);margin:12px 0;line-height:1.65}.tutor-reply ol{padding-inline-start:1.5em;margin:.3em 0}.tutor-reply li+li{margin-top:7px}.tutor-key{display:block;margin-top:8px}
 #paper-tutor .tutor-text{background:transparent;border:0;text-decoration:underline;color:var(--accent)}
+.tutor-notebook{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.tutor-notebook-link{display:inline-flex;align-items:center;min-height:44px;padding-inline:10px;color:var(--accent);font-size:.9rem;text-underline-offset:3px}
+.tutor-notebook-status{color:#714324;font-size:.85rem}
+.tutor-notebook-status:empty{display:none}
 .tutor-complete{color:#256245;font-weight:700}.tutor-note{display:block;margin-top:12px;color:#554d60}.tutor-next{margin-top:15px}
 @media(max-width:999px){
   .tutor-layout{display:block;overflow-y:auto;overflow-x:hidden}.tutor-layout>*,.tutor-workspace>*{overflow:visible}.tutor-workspace{display:contents}

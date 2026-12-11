@@ -9,6 +9,11 @@
     'zh-Hans':['解题小帮手','关闭','题目','全部','错题与未答题','查看原题','从哪里开始？','下一步','该检查什么？','同类题','输入你的问题','提问','可以就本题查看提示、分步解答或同类题。请从下方选择。','我的答案','核对答案','请输入答案。','答对了。','再试一次。','再做一次','提示','查看解答','练习已完成','答错','未作答','解题步骤','答案','下一题','我选的原因','关于这道题，我想问','从头开始','历届试题复习','GFIELD 练习题','练习记录与竞赛成绩分开保存。','未选原因','概念','解法','计算','阅读条件','时间不足','跳过','不知如何开始','取消','题目列表','上一步','先看这里','题图与解题标注','本题没有现成的图示，以下为文字解答。','继续播放','暂停','在学习桌查看图示解答','原题','板书图解','步骤','开始','完整原文步骤','前面的步骤','就本题提问','只会在本题已准备好的解题步骤中查找回答，不使用外部 AI 或网络。','这一步的图没能加载，请看文字说明。','更多','我的答案与答案','请查看上方当前说明。','返回解析','查看题目']
   };
   const calculatedResult={ko:'풀이 결과',en:'Mathematical result','zh-Hans':'推导结果'};
+  const notebookCopy={
+    ko:{save:'오답노트에 담기',open:'내 오답노트 열기',error:'이 기기에 저장하지 못했어요. 다시 시도해 주세요.'},
+    en:{save:'Add to notebook',open:'Open my notebook',error:'Could not save on this device. Try again.'},
+    'zh-Hans':{save:'加入错题本',open:'打开我的错题本',error:'无法保存在此设备。请重试。'}
+  };
   const guides={
     ko:{concept:'힌트에서 필요한 개념을 먼저 짚고 유사문제에서 다시 써 보세요.',approach:'첫 단계만 보고, 다음 식이나 그림을 직접 만들어 보세요.',calculation:'기출 풀이의 계산을 한 줄씩 다시 해 보세요.',reading:'주어진 조건과 구하려는 것을 한 줄씩 적고 풀이와 대조하세요.',time:'시간을 재지 않고 유사문제를 먼저 풀어 보세요.',skipped:'넘긴 문항의 첫 단계만 확인한 뒤 이어서 풀어 보세요.','could-not-start':'‘어디서 시작할까요?’를 눌러 첫 단서를 찾아보세요.'},
     en:{concept:'Identify the idea in the hint, then use it in the similar problem.',approach:'Read the first step, then write the next equation or draw the diagram yourself.',calculation:'Recalculate each line of the original solution.',reading:'Write down the given conditions and the target, then compare with the solution.',time:'Try the similar problem without a timer.',skipped:'Read the first step of the skipped problem, then continue on your own.','could-not-start':'Choose “How do I start?” for a first clue.'},
@@ -407,6 +412,43 @@
     a.href='./prototypes/study-desk.html?board=review&program='+q(p.program)+'&year='+q(p.year)+'&form='+q(p.form||'')+'&number='+q(item.number)+'&locale='+q(lang)+'&explain=1';
     a.target='_blank';a.rel='noopener noreferrer';return a;
   }
+  function notebookFor(paper){
+    const available=window.GFIELDAMCStudyPapers?.papers?.some(entry=>
+      entry.available&&paperKey(entry)===paperKey(paper));
+    return available?window.GFIELDStudyNotebook:null;
+  }
+  function notebookActions(paper,number,notebook){
+    const row=el('div','tutor-notebook');
+    const copy=notebookCopy[lang];
+    if(notebook.get(paper,number)){
+      const link=el('a','tutor-notebook-link',copy.open+' ↗');
+      const params=new URLSearchParams({board:'review',program:paper.program,year:paper.year,
+        form:paper.form||'',number,locale:lang,notebook:'1'});
+      link.href='./prototypes/study-desk.html?'+params;
+      link.target='_blank';link.rel='noopener noreferrer';
+      row.append(link);
+    }else{
+      const add=button('notebookAdd',copy.save);
+      add.className='tutor-text';
+      const status=el('span','tutor-notebook-status');
+      status.setAttribute('role','status');
+      row.append(add,status);
+    }
+    return row;
+  }
+  function saveNotebookQuestion(control){
+    if(!pack||locked())return;
+    const paper=pack.paper,notebook=notebookFor(paper);
+    const row=control.closest('.tutor-notebook');
+    if(!notebook?.add(paper,n)){
+      row.querySelector('[role="status"]').textContent=notebookCopy[lang].error;
+      return;
+    }
+    if(records[n]===true&&isDirect(n))notebook.markPractice(paper,n,true);
+    const updated=notebookActions(paper,n,notebook);
+    row.replaceWith(updated);
+    updated.querySelector('a, button')?.focus({preventScroll:true});
+  }
   function originalKey(){
     if(!pack)return null;
     const {program,year,form}=pack.paper;
@@ -640,13 +682,15 @@
         }
         board.append(answerBox);
       }
-      // Rarely used: automatic playback and start-over.
-      if(v||step||response){
+      const notebook=notebookFor(pack.paper);
+      if(v||step||response||notebook){
         const moreBox=disclosure('more',t('more')),row=el('div','tutor-chips');
         if(v)row.append(button(playing?'pausePlay':'continue',t(playing?'pause':'cont')));
         if(v)row.lastChild.disabled=step>=v.steps.length&&!playing;
         if(step||response){const b=button('reset',t('reset'));b.className='tutor-text';row.append(b);}
-        moreBox.append(row);board.append(moreBox);
+        if(row.childElementCount)moreBox.append(row);
+        if(notebook)moreBox.append(notebookActions(pack.paper,n,notebook));
+        board.append(moreBox);
       }
     }else{
       board.append(el('p','tutor-kicker',direct?t('own'):practiceInfo[n]?.status==='exact'?practiceCopy[lang].exact:copy.tag));
@@ -769,7 +813,9 @@
     if(e.target.name==='answer')draft=e.target.value;
     if(e.target.name==='originalAnswer')originalDraft=e.target.value;
   });
-  board.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||b.type==='submit')return;const a=b.dataset.action;act(a,b);if(a==='nextQ'){focusProblem();return;}
+  board.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||b.type==='submit')return;const a=b.dataset.action;
+    if(a==='notebookAdd'){saveNotebookQuestion(b);return;}
+    act(a,b);if(a==='nextQ'){focusProblem();return;}
     if(a==='askMode'){const fp=stageEl?.querySelector('.tutor-figure-practice');if(fp){fp.focus({preventScroll:true});fp.scrollIntoView({block:'center',inline:'nearest'});return;}}
     const to=a==='continue'?'pausePlay':a==='pausePlay'?'continue':a==='practice'?'askMode':a==='askMode'?'practice':a,next=board.querySelector('[data-action="'+to+'"]:not(:disabled)')||(a==='continue'||a==='pausePlay'?board.querySelector('[data-action="prev"]:not(:disabled)'):null);(next||board).focus({preventScroll:true});});
   board.addEventListener('submit',e=>{e.preventDefault();if(!pack||locked()){close();return;}
@@ -783,7 +829,11 @@
       return;
     }
     else {draft=e.target.elements.answer.value;const value=draft.normalize('NFKC').trim();feedback=!value?'empty':window.GFIELDPaperReviewStudy.accepts(value,bank[n].answer)?'yes':'no';
-      if(feedback==='yes'){records[n]=true;save();showWork=true;}render();}
+      if(feedback==='yes'){
+        records[n]=true;save();showWork=true;
+        if(isDirect(n))notebookFor(pack.paper)?.markPractice(pack.paper,n,true);
+      }
+      render();}
     (board.querySelector('input:not(:disabled)')||board).focus();
   });
   $('report-review-items-list').addEventListener('click',e=>{const b=e.target.closest('[data-open-tutor]');if(b)open(Number(b.dataset.openTutor),true);});

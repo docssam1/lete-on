@@ -103,6 +103,51 @@ for(const [locale,width,height] of [['ko',844,390],['en',390,844],['zh-Hans',136
     await open.click();assert.equal(await input.inputValue(),exercise.answer);
   });
 }
+test('the tutor saves the current question in the shared notebook and records its solved practice',async t=>{
+  const p=await pageFor(t);
+  await resize(p,{width:844,height:390});
+  await p.goto(base+'/competition-paper-review.html?grade=7&program=amc8&year=2023&locale=ko#amc8-2023-q7',{waitUntil:'domcontentloaded'});
+  const tutor=p.locator('#paper-tutor[open]');
+  const more=tutor.locator('details[data-fold="more"]');
+  const stage=tutor.locator('.tutor-motion');
+  await stage.locator('svg').waitFor();
+  await tutor.locator('[data-action="next"]').click();
+  await tutor.locator('.tutor-motion[data-stage="1"] svg').waitFor();
+  await more.locator('summary').click();
+  await more.getByRole('button',{name:'오답노트에 담기'}).click();
+  const link=more.getByRole('link',{name:/내 오답노트 열기/});
+  await link.waitFor();
+  assert.equal(await stage.getAttribute('data-stage'),'1');
+  assert.ok(await link.evaluate(node=>document.activeElement===node));
+
+  await tutor.locator('[data-action="practice"]:visible').click();
+  await tutor.locator('.tutor-answer input').fill('3');
+  await tutor.locator('.tutor-answer button[type="submit"]').click();
+  await tutor.locator('.tutor-complete').waitFor();
+  await tutor.locator('[data-action="askMode"]').click();
+  assert.equal(await stage.getAttribute('data-stage'),'1');
+  const [notebook]=await Promise.all([p.waitForEvent('popup'),link.click()]);
+  try{
+    const saved=notebook.locator('#study-board-window[open] [data-note-number="7"]');
+    await saved.locator('.sb-solved').waitFor();
+    const params=new URL(notebook.url()).searchParams;
+    assert.deepEqual(['program','year','form','number','locale','notebook'].map(key=>params.get(key)),
+      ['amc8','2023','','7','ko','1']);
+    assert.equal(await notebook.locator('[data-note-number]').count(),1);
+    await saved.locator('textarea').fill('직사각형의 꼭짓점은 한 번만 센다.');
+    await saved.getByRole('status').getByText('이 기기에 저장됐어요.').waitFor();
+    await notebook.reload();
+    assert.equal(await saved.locator('textarea').inputValue(),'직사각형의 꼭짓점은 한 번만 센다.');
+  }finally{await notebook.close();}
+
+  await tutor.locator('[data-tutor-lang="en"]').click();
+  await more.getByRole('link',{name:/Open my notebook/}).waitFor();
+  await tutor.locator('[data-tutor-lang="zh-Hans"]').click();
+  await more.getByRole('link',{name:/打开我的错题本/}).waitFor();
+  await tutor.locator('.tutor-numbers [data-number="8"]').click();
+  await more.locator('summary').click();
+  await more.getByRole('button',{name:'加入错题本'}).waitFor();
+});
 for(const [year,number] of [[2023,7],[2024,6]]){
   test('standalone ink has one practice action on the drawing and restores the worked step '+year,async t=>{
     const p=await pageFor(t);await resize(p,{width:844,height:390});
