@@ -351,3 +351,49 @@ test("320–1440px, parallel prerequisites, keyboard focus and prepared material
   assert.equal(await page.locator(".concept-path-detail a").filter({hasText:"경시 적용 연습"}).count(), 0);
   await context.close();
 });
+
+test("a mixed paper review opens each matched workbook in a separate tab with the same evidence", async () => {
+  const context = await browser.newContext({ viewport: { width: 320, height: 740 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  try {
+    await page.goto(base + "/competition-paper-review.html?program=amc8&year=2019&grade=8&locale=ko");
+    for (const [question, status] of [[11, "wrong"], [15, "wrong"], [25, "blank"]]) {
+      await page.locator(`[data-question="${question}"][data-field="status"]`).selectOption(status);
+    }
+    await page.locator(".review-form-actions button[type=submit]").click();
+    const linked = question => page.locator(`[data-review-question="${question}"] [data-review-course]`);
+    assert.equal(await linked(15).count(), 0);
+    assert.ok(await page.locator('[data-review-question="15"] .report-review-source-link[href*="/problem/"]').isVisible());
+    assert.match(await linked(11).textContent(), /포함배제/);
+    assert.match(await linked(25).textContent(), /중복조합/);
+    assert.equal(await linked(11).getAttribute("target"), "_blank");
+    await page.locator("[data-boarding-content-locale]").selectOption("zh-Hans");
+    await page.waitForFunction(() => document.querySelector('[data-review-question="11"] [data-review-course]').textContent.includes("容斥原理"));
+    assert.match(await linked(25).getAttribute("aria-label"), /新标签页/);
+    const fixtures = [[11, "contest-overlapping-counts", "overlap-02", "4"], [25, "contest-multisets", "multisets-06", "15"]];
+    for (const [question, cluster, exercise, answer] of fixtures) {
+      const [workbook] = await Promise.all([page.waitForEvent("popup"), linked(question).click()]);
+      const row = workbook.locator(`[data-item-id="${exercise}"]`);
+      await row.waitFor();
+      const query = new URL(workbook.url()).searchParams;
+      for (const [key, value] of Object.entries({ cluster, locale: "zh-Hans", sourceProgram: "amc8", sourceYear: "2019", sourceQuestions: String(question), studyGrade: "8" })) {
+        assert.equal(query.get(key), value);
+      }
+      await row.locator("input").fill(answer);
+      await row.locator("input").press("Enter");
+      assert.ok(await row.locator(".choice-feedback.correct").isVisible());
+      const back = new URL(await workbook.locator("#study-return-link").getAttribute("href"));
+      assert.equal(back.searchParams.get("sourceQuestions"), String(question));
+      await workbook.close();
+      assert.ok(await linked(question).isVisible());
+    }
+    assert.equal(await page.locator('[data-question="11"][data-field="status"]').inputValue(), "wrong");
+    assert.equal(await page.locator('[data-question="25"][data-field="status"]').inputValue(), "blank");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});

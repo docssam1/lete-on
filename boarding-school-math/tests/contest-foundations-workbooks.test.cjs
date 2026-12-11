@@ -416,3 +416,22 @@ test("inclusion-exclusion and repeated counts agree with explicit sets and degre
   assert.match(book.renderVisual(book.pack.workbookItems[1], "en"), /7 are in their overlap/);
   assert.match(book.hintFor(book.pack.workbookItems[4], "zh-Hans"), /对象/);
 });
+
+test("point-power practice checks signed values and equivalent forms of exact coordinates", () => {
+  const book = workbooks["contest-circle-power"];
+  assert.ok(book.validatePack());
+  const power = (x, center, radius) => (x - center) ** 2 - radius ** 2;
+  const axis = (center, radiusOne, radiusTwo) => (center ** 2 + radiusOne ** 2 - radiusTwo ** 2) / (2 * center);
+  const answers = [3 * 8 / 4, Math.sqrt(4 * 9), power(13, 0, 5), 5 * 20 / 4, axis(6, 5, 5),
+    axis(10, 2, 4), power(5, 0, 8) - power(5, 12, 6), 2 * 10 * 3, 5 * 12 / 10, 12 ** 2 / 8, axis(6, 7, 5), 42 / (2 * 7)];
+  const items = [...book.pack.workbookItems, ...book.pack.recheckItems];
+  assert.equal(items.length, answers.length);
+  items.forEach((item, i) => {
+    assert.ok(book.evaluateResponse(item, String(answers[i])));
+    assert.ok(!book.evaluateResponse(item, String(answers[i] + 1)));
+    for (const locale of ["ko", "en", "zh-Hans"]) assert.ok(book.solutionFor(item, locale));
+  });
+  assert.ok(book.evaluateResponse(items[5], "22/5"));
+  assert.ok(book.evaluateResponse(items[6], "−52"));
+  assert.match(book.renderVisual(items[4], "en"), /common chord/);
+});

@@ -107,8 +107,9 @@ body { margin: 0; color: #182230; background: #f5f6f8; word-break: keep-all; ove
 .report-review-items ol { margin: 0; padding-left: 1.5rem; display: grid; gap: 6px; font-size: .82rem; }
 .report-review-items li::marker { color: var(--review-accent); font-weight: 850; }
 .report-item-response-reference { display: block; margin-top: 3px; color: #425066; font-size: .76rem; line-height: 1.45; }
-.report-review-source-link { min-height: 40px; margin-top: 2px; display: inline-flex; align-items: center; color: var(--review-accent-strong); font-size: .76rem; font-weight: 800; text-decoration: none; }
-.report-review-source-link:hover { text-decoration: underline; }
+.report-review-source-link, .report-review-course-link { min-height: 40px; margin-top: 2px; display: inline-flex; align-items: center; color: var(--review-accent-strong); font-size: .76rem; font-weight: 800; text-decoration: none; }
+.report-review-source-link:hover, .report-review-course-link:hover { text-decoration: underline; }
+.report-review-course-link { display: flex; width: fit-content; max-width: 100%; overflow-wrap: anywhere; }
 .gfield-authored-solution { margin: 7px 0 5px; padding: 10px 12px; border: 1px solid #d8d1f1; border-radius: 10px; background: #f8f6ff; color: #2d244c; }
 .gfield-authored-solution summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; color: #4d3190; font-weight: 850; }
 .gfield-authored-solution .gfield-solution-meta { margin: 2px 0 8px; color: #66578b; font-size: .8rem; font-weight: 750; }

@@ -10,6 +10,8 @@
   const trackLabel = tr("경시 개념 교재", "Contest concept workbook", "竞赛概念练习册");
   const checkLabel = tr("새 문제로 다시 확인하기", "Recheck with new problems", "用新题巩固");
   const hints = {
+    circlePowers: tr("한 점에서 그은 두 선분 길이의 곱을 비교하세요.", "Compare the products of the two distances from the same point.", "比较同一点到各交点距离的乘积。"),
+    radicalAxes: tr("두 방멱의 차를 구하고 중심을 잇는 방향의 좌표를 확인하세요.", "Subtract the two powers and look along the line joining the centres.", "用两圆幂相减，再看沿两圆心连线方向的坐标。"),
     inclusionExclusion: tr("두 번 이상 센 사람이나 수가 있는지 확인하세요.", "Find people or values counted more than once.", "找出被重复计算的人或数。"),
     doubleCounting: tr("같은 대상이 각 합에 몇 번씩 들어가는지 확인하세요.", "Mark how many times each object contributes to the two totals.", "标出每个对象分别被计入两种总数多少次。"),
     repeatedObjects: tr("같은 종류가 놓일 자리를 먼저 고르세요.", "First choose positions for one type of object.", "先为一种相同物品选位置。"),
@@ -905,6 +907,54 @@
     overlapItem("r04", "doubleCounting", 5, tr("점 14개와 그 점들을 잇는 선분 19개가 있습니다. 각 선분은 서로 다른 두 점을 이어요. 각 점에는 선분이 2개 또는 4개 연결되어 있습니다. 선분이 4개 연결된 점은 몇 개인가요?", "A diagram has 14 points and 19 segments, each joining two different points. Every point is an endpoint of either 2 or 4 segments. How many points are endpoints of 4 segments?", "一张图有14个点和19条线段，每条线段连接两个不同的点。每个点连接2条或4条线段。有多少个点连接4条线段？"), tr("선분의 양 끝을 세면 2×19=38개입니다. 점마다 2개씩이라고 놓은 28개보다 10개 많습니다. 선분 4개가 연결된 점 하나마다 두 개가 더해지므로 10÷2=5개입니다.", "The endpoints contribute 2×19=38 counts. Giving two to each point accounts for 28, leaving 10. A point with four contributes two extra, so there are 10÷2=5 such points.", "每条线段计两个端点，共2×19=38次。每个点先计2次，共28次，还剩10次。每个连接4条的点多计2次，所以有10÷2=5个。"), true)
   ], renderOverlapDiagram);
 
+  const circlePowerItem = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("circle-power-" + number, strand, answer, prompt, solution, recheck);
+
+  function renderRadicalAxis(item, locale) {
+    if (item.id !== "circle-power-05") return "";
+    const label = tr("반지름이 같은 두 원의 중심이 (0, 0)과 (6, 0)에 있습니다. 두 원의 공통현을 포함하는 세로 점선이 두 중심을 이은 선분을 수직으로 이등분합니다.", "Two circles of the same radius are centred at (0, 0) and (6, 0). The dashed line through their common chord meets the segment joining the centres at its midpoint at a right angle.", "两个半径相同的圆的圆心分别为(0, 0)和(6, 0)。经过公共弦的竖直虚线垂直平分两圆心的连线。");
+    return `<svg class="contest-radical-axis" viewBox="0 0 200 152" role="img" aria-label="${text(label, locale)}">
+      <circle cx="64" cy="74" r="55" fill="#a5cfc3" fill-opacity=".16" stroke="#286251" stroke-width="1.5"/>
+      <circle cx="130" cy="74" r="55" fill="#f0d5a7" fill-opacity=".16" stroke="#80512f" stroke-width="1.5"/>
+      <path d="M64 74H130" stroke="#59615a" stroke-width="1.4"/>
+      <path d="M97 14V134" stroke="#36536c" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <path d="M97 66H105V74" stroke="#36536c" fill="none"/>
+      <g fill="#1d3b39"><circle cx="64" cy="74" r="2.6"/><circle cx="130" cy="74" r="2.6"/><circle cx="97" cy="30" r="2.6"/><circle cx="97" cy="118" r="2.6"/></g>
+      <g fill="#252921" font-size="10" text-anchor="middle"><text x="60" y="91">O₁ (0, 0)</text><text x="134" y="91">O₂ (6, 0)</text></g>
+    </svg>`;
+  }
+
+  const circlePowerWorkbook = workbook("contest-circle-power", {
+    title: tr("원의 방멱과 근축", "Power of a point and radical axes", "点的幂与根轴"),
+    subtitle: tr("현과 접선의 길이 곱을 구하고, 두 원에 대한 방멱이 같은 직선을 찾으세요.", "Compare products of chord and tangent lengths, then find the line where two powers are equal.", "比较弦与切线段的长度乘积，再找两圆幂相等的直线。"),
+    scopeNotice: tr("한 점이 원 안과 밖에 있을 때 방멱의 부호를 확인하고, 중심이 다른 두 원을 좌표로 비교합니다.", "Check the sign of the power inside and outside the circle, and compare circles with distinct centres in coordinates.", "判断圆内外点的幂的符号，再用坐标比较两个圆心不同的圆。"),
+    conceptPages: [
+      { title: tr("한 점에서 그은 현·할선·접선", "Chords, secants and tangents through a point", "经过一点的弦、割线与切线"),
+        body: tr("중심이 O, 반지름이 r인 원에서 점 P의 방멱은 PO²−r²입니다. P가 원 밖에 있으면, P에서 그은 할선이 원과 만나는 가까운 점 A와 먼 점 B까지의 거리 곱 PA×PB가 방멱과 같아요. 접선은 두 교점이 접점 T 하나로 모이므로 PT²를 씁니다. P가 원 내부에 있을 때 양쪽 교점까지의 양의 거리 곱은 방멱의 절댓값입니다. 현의 중점 M에 대해 피타고라스 정리를 쓰면 PO²−r²=PM²−AM²예요. 이 제곱의 차를 인수분해하면 할선 공식이 나옵니다.", "For a circle with centre O and radius r, the power of P is PO²−r². For an exterior point P, a secant meets the circle at a near point A and a far point B. The product PA×PB equals the power. With a tangent the two intersections coincide at T, so the product is PT². Inside the circle, the product of the two positive distances along a chord is the absolute value of the power. With M the midpoint of the chord, the Pythagorean theorem gives PO²−r²=PM²−AM². Factoring that difference yields the secant formula.", "圆心为O、半径为r的圆中，点P的幂为PO²−r²。P在圆外时，割线与圆相交于近点A和远点B，PA×PB等于该点的幂。切线的两个交点重合为切点T，所以乘积是PT²。P在圆内时，从P沿弦到两端的两个正距离之积是幂的绝对值。设M是弦的中点，由勾股定理可得PO²−r²=PM²−AM²。对这个平方差因式分解，就得到割线公式。"),
+        example: tr("바깥 점에서 한 할선의 가까운 교점까지 2, 먼 교점까지 8이면 방멱은 16입니다. 같은 점에서 그은 접선의 길이는 √16=4입니다.", "If a secant from an exterior point has near and far distances 2 and 8, its power is 16. A tangent from the same point has length √16=4.", "若圆外点到同一条割线的近、远交点的距离是2与8，该点的幂为16。从该点引出的切线段长度是√16=4。") },
+      { title: tr("두 원의 방멱이 같은 직선", "The line where the powers of two circles are equal", "两圆幂相等的直线"),
+        body: tr("중심을 (0, 0), (d, 0)에 두고 두 반지름을 r₁, r₂라고 하면, 점 (x, y)에서 첫째 방멱과 둘째 방멱의 차는 2dx−d²−r₁²+r₂²입니다. 두 방멱이 같으면 이 값이 0이에요. d>0일 때 x가 하나로 정해져 근축은 두 중심을 이은 직선과 수직입니다. 두 원이 두 점에서 만나면 두 교점의 방멱이 모두 0이어서 공통현이 근축 위에 있습니다.", "Place the centres at (0, 0) and (d, 0), with radii r₁ and r₂. At (x, y), subtracting the second power from the first gives 2dx−d²−r₁²+r₂². Equal powers make this expression zero. If d>0, x is fixed, so the radical axis is perpendicular to the line of centres. When the circles intersect twice, each intersection has power zero for both circles, placing the common chord on the axis.", "设两圆圆心为(0, 0)与(d, 0)，半径分别为r₁、r₂。点(x, y)对第一圆的幂减去对第二圆的幂，得2dx−d²−r₁²+r₂²。两圆幂相等时，该式为0。d>0时，x为定值，所以根轴垂直于两圆心的连线。两圆相交于两点时，每个交点对两圆的幂均为0，公共弦就在根轴上。"),
+        example: tr("중심 간 거리가 4이면 근축과 수직 거리 3만큼 떨어진 점에서 두 방멱 차의 절댓값은 2×4×3=24입니다. 근축 위에서는 차가 0이고, 근축에 수직으로 1만큼 이동할 때 차가 2×4만큼 변하기 때문입니다.", "For centres 4 units apart, a point 3 units from the radical axis has an absolute power difference of 2×4×3=24. The difference is zero on the axis and changes by 2×4 for a one-unit move normal to it.", "两圆心相距4个单位时，一个点到根轴的距离为3个单位，该点的两圆幂差的绝对值为2×4×3=24。根轴上的差为0，沿垂直根轴方向每移动一个单位，差改变2×4。") }
+    ]
+  }, {
+    circlePowers: tr("현·할선·접선과 방멱", "Chords, secants, tangents and power", "弦、割线、切线与点幂"),
+    radicalAxes: tr("두 원에 대한 방멱과 근축", "Powers of two circles and radical axes", "两圆的点幂与根轴")
+  }, [
+    circlePowerItem("01", "circlePowers", 6, tr("두 현 AB와 CD가 원의 내부에서 P를 지납니다. PA=3, PB=8, PC=4일 때 PD를 구하세요.", "Chords AB and CD intersect inside a circle at P. If PA=3, PB=8 and PC=4, find PD.", "圆内的弦AB与CD交于P。若PA=3、PB=8、PC=4，求PD。"), tr("두 현에서 P까지의 양의 거리 곱은 같아요. 3×8=4×PD이므로 PD=6입니다.", "The products of the two positive distances are equal. Thus 3×8=4×PD, so PD=6.", "两条弦上从P到两端的两个正距离之积相等。3×8=4×PD，所以PD=6。")),
+    circlePowerItem("02", "circlePowers", 6, tr("원 밖 점 P에서 그은 할선이 원을 A, B 순으로 만납니다. PA=4, PB=9입니다. 같은 점에서 그은 접선의 길이를 구하세요.", "A secant from exterior point P meets the circle at A and then B, with PA=4 and PB=9. Find the tangent length from P.", "从圆外点P作割线，与圆依次交于A、B，PA=4、PB=9。求从P作出的切线段长度。"), tr("P의 방멱은 4×9=36입니다. 접선의 길이는 √36=6입니다.", "The power at P is 4×9=36. The tangent length is √36=6.", "点P的幂是4×9=36。切线段长度为√36=6。")),
+    circlePowerItem("03", "circlePowers", 144, tr("원 O의 반지름은 5이고 OP=13입니다. 이 원에 대한 P의 방멱을 구하세요.", "Circle O has radius 5, and OP=13. Find the power of P with respect to the circle.", "圆O的半径是5，OP=13。求P对该圆的幂。"), tr("OP²에서 반지름의 제곱을 빼면 13²−5²=144입니다.", "Subtract the squared radius from OP²: 13²−5²=144.", "从OP²中减去半径的平方，得13²−5²=144。")),
+    circlePowerItem("04", "circlePowers", 25, tr("원 밖 점 P에서 두 할선을 긋습니다. 첫째 할선에서 P부터 가까운 교점과 먼 교점까지의 길이가 5와 20입니다. 둘째 할선의 가까운 교점까지 길이가 4일 때 먼 교점까지의 길이를 구하세요.", "From an exterior point P, the first secant has near and far distances 5 and 20. The second secant has near distance 4. Find its far distance.", "从圆外点P作两条割线。第一条割线的近、远交点到P的距离为5、20。第二条割线的近交点到P的距离为4，求远交点到P的距离。"), tr("첫째 할선으로 구한 방멱은 5×20=100입니다. 둘째 먼 거리는 100÷4=25입니다.", "The first secant gives power 5×20=100. The far distance for the second secant is 100÷4=25.", "由第一条割线得点幂为5×20=100。第二条割线的远交点到P的距离为100÷4=25。")),
+    circlePowerItem("05", "radicalAxes", 3, tr("두 원의 중심은 (0, 0), (6, 0)이고 두 반지름은 모두 5입니다. 두 원에 대한 방멱이 같은 점의 x좌표를 구하세요.", "Two circles have centres (0, 0) and (6, 0), both with radius 5. Find the x-coordinate of points with equal powers.", "两个圆的圆心分别为(0, 0)、(6, 0)，半径均为5。求对两个圆的幂相等的点的横坐标。"), tr("반지름이 같으므로 두 중심까지의 거리 제곱이 같아야 합니다. x²+y²=(x−6)²+y²를 정리하면 12x=36, x=3입니다.", "Equal radii mean the squared distances from the centres must match. From x²+y²=(x−6)²+y², we get 12x=36 and x=3.", "半径相同，所以到两圆心的距离平方应相等。由x²+y²=(x−6)²+y²化简得12x=36，因此x=3。")),
+    circlePowerItem("06", "radicalAxes", "22/5", tr("중심이 (0, 0), (10, 0)이고 반지름이 각각 2, 4인 두 원이 있습니다. 두 원에 대한 방멱이 같은 점의 x좌표를 구하세요.", "Two circles have centres (0, 0) and (10, 0), with radii 2 and 4 respectively. Find the x-coordinate for equal powers.", "两个圆的圆心分别为(0, 0)、(10, 0)，半径分别为2、4。求两圆幂相等的点的横坐标。"), tr("x²+y²−4=(x−10)²+y²−16입니다. 공통항을 없애면 20x=88이므로 x=22/5입니다.", "Set x²+y²−4=(x−10)²+y²−16. Cancelling common terms gives 20x=88, so x=22/5.", "令x²+y²−4=(x−10)²+y²−16。消去公共项得20x=88，所以x=22/5。")),
+    circlePowerItem("07", "radicalAxes", -52, tr("첫째 원의 중심과 반지름은 (0, 0), 8이고 둘째는 (12, 0), 6입니다. 점 (5, 0)의 첫째 원에 대한 방멱에서 둘째 원에 대한 방멱을 빼세요.", "The first circle has centre (0, 0) and radius 8, and the second has centre (12, 0) and radius 6. At (5, 0), subtract the second power from the first.", "第一圆圆心为(0, 0)、半径为8，第二圆圆心为(12, 0)、半径为6。用点(5, 0)对第一圆的幂减去它对第二圆的幂。"), tr("첫째 방멱은 5²−8²=−39이고 둘째 방멱은 7²−6²=13입니다. 차는 −39−13=−52입니다.", "The first power is 5²−8²=−39 and the second is 7²−6²=13. The difference is −39−13=−52.", "第一圆的幂是5²−8²=−39，第二圆的幂是7²−6²=13。两者之差为−39−13=−52。")),
+    circlePowerItem("08", "radicalAxes", 60, tr("두 원의 중심 간 거리가 10입니다. 어떤 점이 두 원의 근축에서 수직으로 3만큼 떨어져 있을 때, 그 점의 두 방멱 차의 절댓값을 구하세요.", "Two circle centres are 10 units apart. A point is 3 units from their radical axis. Find the absolute difference of its powers.", "两个圆心相距10个单位。一点到两圆根轴的垂直距离为3个单位。求该点两圆幂差的绝对值。"), tr("근축에서는 차가 0이고 수직으로 1만큼 이동할 때 차가 2×10만큼 바뀝니다. 3만큼 이동하면 차의 절댓값은 20×3=60입니다.", "The difference is zero on the axis and changes by 2×10 per unit normal to it. Moving 3 units gives an absolute difference of 20×3=60.", "根轴上幂差为0。沿垂直根轴方向每移动1个单位，幂差改变2×10。移动3个单位，幂差的绝对值为20×3=60。"))
+  ], [
+    circlePowerItem("r01", "circlePowers", 6, tr("두 현이 원 안에서 만나 한 현은 길이 5와 12의 조각으로 나뉩니다. 다른 현의 한 조각이 10이면 나머지 길이는 얼마인가요?", "Two chords meet inside a circle. The first splits into lengths 5 and 12. One piece of the other is 10. Find the remaining length.", "两条弦在圆内相交，一条弦被分成长度为5和12的两段。另一条弦的一段长10，求余下的一段长度。"), tr("두 조각 길이의 곱은 같으므로 나머지 길이는 5×12÷10=6입니다.", "The products of the segment lengths agree, giving 5×12÷10=6.", "两段长度的乘积相等，所以余下的一段长5×12÷10=6。"), true),
+    circlePowerItem("r02", "circlePowers", 18, tr("원 밖 점에서 그은 접선의 길이는 12입니다. 같은 점에서 그은 할선의 가까운 교점까지 길이는 8입니다. 먼 교점까지의 길이를 구하세요.", "A tangent from an exterior point has length 12. A secant from the same point has near distance 8. Find the far distance.", "从圆外一点作出的切线段长度为12。同一点作出的割线，其近交点到这一点的距离为8。求远交点到这一点的距离。"), tr("먼 교점까지 길이에 8을 곱하면 접선 길이의 제곱 144와 같습니다. 따라서 144÷8=18입니다.", "Eight times the far distance is 12²=144, giving 144÷8=18.", "远交点的距离乘8等于切线段长度的平方12²=144，所以所求距离为144÷8=18。"), true),
+    circlePowerItem("r03", "radicalAxes", 5, tr("중심이 (0, 0), (6, 0)이고 반지름이 각각 7, 5인 두 원이 있습니다. 두 원에 대한 방멱이 같은 점의 x좌표를 구하세요.", "Two circles have centres (0, 0) and (6, 0), with radii 7 and 5. Find the x-coordinate where their powers are equal.", "两圆圆心分别为(0, 0)、(6, 0)，半径分别为7、5。求对两圆幂相等的点的横坐标。"), tr("x²+y²−49=(x−6)²+y²−25를 정리하면 12x=60, 따라서 x=5입니다.", "Set x²+y²−49=(x−6)²+y²−25. After cancellation, 12x=60 and x=5.", "由x²+y²−49=(x−6)²+y²−25化简得12x=60，所以x=5。"), true),
+    circlePowerItem("r04", "radicalAxes", 3, tr("두 원의 중심 간 거리가 7입니다. 어떤 점에서 첫째 원에 대한 방멱에서 둘째 원에 대한 방멱을 빼니 −42입니다. 그 점과 근축 사이의 거리를 구하세요.", "Two circle centres are 7 units apart. At a point, the first power minus the second is −42. Find the distance from that point to the radical axis.", "两圆圆心相距7个单位。某点对第一圆的幂减去它对第二圆的幂，结果为−42。求该点到根轴的距离。"), tr("근축에서 수직으로 1만큼 이동할 때 방멱 차는 2×7=14만큼 변합니다. 따라서 거리는 |−42|÷14=3입니다.", "The power difference changes by 2×7=14 per unit normal to the axis. The distance is |−42|÷14=3.", "沿垂直根轴方向每移动1个单位，幂差改变2×7=14。所求距离为|−42|÷14=3。"), true)
+  ], renderRadicalAxis);
+
   return Object.freeze({
     "contest-remainders": remainders, "contest-counting": arrangements,
     "contest-geometric-probability": geometricProbability, "contest-extrema": extrema,
@@ -914,6 +964,7 @@
     "contest-solid-measurement": solidMeasurements, "contest-polyhedron": polyhedronWorkbook,
     "contest-figure-transformations": figureTransformations, "contest-triangle-angles": triangleAngles,
     "contest-pairing": pairingWorkbook, "contest-recurrence": recurrenceWorkbook,
-    "contest-multisets": multisetsWorkbook, "contest-overlapping-counts": overlappingCounts
+    "contest-multisets": multisetsWorkbook, "contest-overlapping-counts": overlappingCounts,
+    "contest-circle-power": circlePowerWorkbook
   });
 });

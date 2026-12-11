@@ -764,10 +764,29 @@
     if (concepts) return "개념 연습이 연결된 문항에서 이어서 풀 수 있어요.";
     return reviewLead;
   }
+  function reviewCourseFor(graph, tags) {
+    for (const tag of tags) {
+      const path = graph?.forTags([tag])[0];
+      const node = path && graph.nodes.find(candidate => path.nodes.includes(candidate.id) && candidate.tags.includes(tag));
+      if (node?.href) return { path, node };
+    }
+    return null;
+  }
   function syncReportLinkLocale() {
     const locale = window.GFIELDContentI18n?.current() || "ko";
-    for (const id of ["report-roadmap-link", "report-concept-path-link", "report-follow-up-link", "report-mock-link"]) {
-      const link = $(id);
+    const displayLocale = locale === "en-SG" ? "en" : locale;
+    const rowLinks = Array.from(document.querySelectorAll("#report-review-items-list [data-review-course]"));
+    for (const link of rowLinks) {
+      const node = window.GFIELDConceptPaths?.nodes.find(entry => entry.id === link.dataset.reviewCourse);
+      if (!node) continue;
+      const title = node.title[displayLocale] || node.title.ko;
+      const label = displayLocale === "en" ? "Study" : displayLocale === "zh-Hans" ? "教材" : "교재";
+      const newTab = displayLocale === "en" ? "opens in a new tab" : displayLocale === "zh-Hans" ? "在新标签页打开" : "새 탭에서 열기";
+      link.textContent = label + " · " + title + " ↗";
+      link.setAttribute("aria-label", label + " · " + title + " (" + newTab + ")");
+    }
+    const reportLinks = ["report-roadmap-link", "report-concept-path-link", "report-follow-up-link", "report-mock-link"].map($);
+    for (const link of [...reportLinks, ...rowLinks]) {
       const href = link?.getAttribute("href");
       if (!href || link.hidden) continue;
       const url = new URL(link.href);
@@ -1359,6 +1378,11 @@
       ? result.reviewItems.map(function (item) { return item.number; })
       : Array.from({ length: (paperFormat && paperFormat.itemCount) || 25 }, function (_, index) { return index + 1; });
     const practicePaper = {program:selectedFormat().id, year:selectedYear, form:selectedForm};
+    const contest = practicePaper.program;
+    const conceptGraph = window.GFIELDConceptPaths;
+    const sourceConcepts = new Set();
+    const courseEvidence = new Map();
+    const studyContext = { sourceProgram: contest, sourceYear: String(selectedYear), sourceForm: selectedForm };
     const practiceTail = () => reviewPracticeTail(practicePaper, noteNumbers);
     const practiceNote = () => showItemResponses
       ? `직접 표시한 오답과 미응답입니다. ${responseCohortLabel}${cohortForYear.respondentCount == null ? " (응답자 수·지역 범위 미공개)" : ` ${cohortForYear.respondentCount.toLocaleString("en-US")}명`}의 문항별 응답 비율을 참고로 보여 줍니다. ${cohortForYear.availableQuestionCount < 25 ? `공개된 문항별 비율은 25문항 중 ${cohortForYear.availableQuestionCount}문항입니다. ` : ""}${selectedYear === 2009 && cohortForYear.respondentCount === 151367 ? "같은 보고서의 점수 요약과 집계 인원이 달라 문항별 응답표의 인원을 사용했어요." : isSchoolCohort ? "특정 학교 응시집단 표본이며 전국 학년 기준이 아닙니다." : "과거 응답 자료이며 학년별 비교나 현재 기준은 아닙니다."}${responseCohortQualityNote}`
@@ -1420,6 +1444,30 @@
             : `${responseTitle} 응답 집계${cohortSize} · 정답 ${itemReference.acceptedAnswers.join("·")} · 정답률 ${itemReference.correctResponsePercent.toFixed(2)}% · 최다 오답 ${commonDistractor.answer} ${commonDistractor.percent.toFixed(2)}%${acceptedAnswerNote}`;
         row.append(population);
       }
+      const reference = itemConceptReference?.referenceFor(contest, selectedYear, selectedForm, item.number);
+      const sourceTags = reference?.sourceConcepts || [];
+      const reviewedTags = conceptGraph?.reviewTags(reference) || sourceTags;
+      for (const tag of sourceTags) sourceConcepts.add(tag);
+      for (const tag of new Set(reviewedTags)) {
+        if (!courseEvidence.has(tag)) courseEvidence.set(tag, []);
+        courseEvidence.get(tag).push(item.number);
+      }
+      // Prefer a question-specific review match over a broad source tag.
+      const related = reviewCourseFor(conceptGraph, [...reviewedTags.slice(sourceTags.length), ...sourceTags]);
+      if (related) {
+        const link = document.createElement("a");
+        const url = new URL(related.node.href, location.href);
+        const evidence = new URLSearchParams({ ...studyContext, sourceQuestions: String(item.number), study: "1",
+          studyGrade: String(grade), conceptPath: related.path.id, conceptNode: related.node.id });
+        for (const [key, value] of evidence) url.searchParams.set(key, value);
+        link.href = url.pathname + url.search + url.hash;
+        link.className = "report-review-course-link";
+        link.dataset.reviewCourse = related.node.id;
+        link.dataset.contentOriginal = "";
+        link.target = "_blank";
+        link.rel = "noopener";
+        row.append(link);
+      }
       if (paperLibrary && ["amc8", "amc10", "amc12", "aime"].includes(selectedFormat().id)) {
         const year = Number($("archive-year").value || params.get("year"));
         const form = $("archive-form").value || params.get("form") || "";
@@ -1480,38 +1528,21 @@
     practiceParams.set("sourceYear", $("archive-year").value || params.get("year") || "");
     practiceParams.set("sourceForm", $("archive-form").value || params.get("form") || "");
     practiceParams.set("sourceQuestions", result.reviewItems.map(function (item) { return item.number; }).join(","));
-    const sourceConcepts = new Set();
-    const courseEvidence = new Map();
-    const conceptGraph = window.GFIELDConceptPaths;
-    const contest = selectedFormat().id;
-    if (itemConceptReference && ["amc8", "amc10", "amc12", "aime"].includes(contest)) {
-      for (const item of result.reviewItems) {
-        const reference = itemConceptReference.referenceFor(contest, selectedYear, selectedForm, item.number);
-        const sourceTags = reference?.sourceConcepts || [];
-        for (const concept of sourceTags) sourceConcepts.add(concept);
-        for (const concept of new Set(conceptGraph?.reviewTags?.(reference) || sourceTags)) {
-          if (!courseEvidence.has(concept)) courseEvidence.set(concept, []);
-          courseEvidence.get(concept).push(item.number);
-        }
-      }
-      if (sourceConcepts.size) practiceParams.set("sourceConcepts", [...sourceConcepts].join(","));
-    }
+    if (sourceConcepts.size) practiceParams.set("sourceConcepts", [...sourceConcepts].join(","));
     const conceptLink = $("report-concept-path-link");
     if (conceptLink) {
       // Use the recurring reviewed concept first. A tie keeps source order.
-      const ranked = [...courseEvidence].sort(([, a], [, b]) => b.length - a.length);
-      conceptLink.hidden = true;
-      conceptLink.removeAttribute("href");
-      for (const [tag] of ranked) {
-        const path = conceptGraph?.forTags([tag])[0];
-        if (!path) continue;
-        const node = conceptGraph.nodes.find(candidate => path.nodes.includes(candidate.id) && candidate.tags.includes(tag));
+      const ranked = [...courseEvidence].sort(([, a], [, b]) => b.length - a.length).map(([tag]) => tag);
+      const recommended = reviewCourseFor(conceptGraph, ranked);
+      conceptLink.hidden = !recommended;
+      if (recommended) {
+        const { node, path } = recommended;
         const questions = [...new Set(node.tags.flatMap(concept => courseEvidence.get(concept) || []))].sort((a, b) => a - b);
-        const query = new URLSearchParams({ grade: String(grade), conceptPath: path.id, conceptNode: node.id,
-          sourceProgram: contest, sourceYear: String(selectedYear), sourceForm: selectedForm, sourceQuestions: questions.join(",") });
+        const query = new URLSearchParams({ ...studyContext, sourceQuestions: questions.join(","),
+          grade: String(grade), conceptPath: path.id, conceptNode: node.id });
         conceptLink.href = "./boarding-roadmap.html?" + query.toString() + "#my-study";
-        conceptLink.hidden = false;
-        break;
+      } else {
+        conceptLink.removeAttribute("href");
       }
     }
     const followUpRoutes = {

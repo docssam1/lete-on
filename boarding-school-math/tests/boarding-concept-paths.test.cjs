@@ -8,7 +8,7 @@ const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "gra
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 56);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 57);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -198,4 +198,13 @@ test("overlapping counts uses individually verified evidence without broad compl
     assert.ok(!graph.reviewTags(reference.referenceFor(...unrelated)).includes(tag));
   }
   assert.equal(graph.forItem({ id: "contest-overlapping-counts" }).id, "counting");
+});
+
+test("point power links only confirmed AIME questions that use powers or radical axes", () => {
+  const reference = require("../competition/amc-original-item-concept-reference.js");
+  const tag = "verified-circle-power";
+  const matches = reference.entries.filter(entry => graph.reviewTags(entry).includes(tag))
+    .map(({ program, year, form, question }) => [program, year, form, question].join(":"));
+  assert.deepEqual(matches.sort(), ["aime:2019:I:15", "aime:2021:I:13", "aime:2023:II:9"]);
+  assert.equal(graph.forItem({ id: "contest-circle-power" }).id, "geometry");
 });

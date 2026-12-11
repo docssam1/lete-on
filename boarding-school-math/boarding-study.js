@@ -64,7 +64,8 @@
     ["contest-pairing", "짝을 지어 계산하고 경우 세기"],
     ["contest-recurrence", "점화식으로 수열과 경로 구하기"],
     ["contest-multisets", "같은 것이 있는 순열과 중복조합"],
-    ["contest-overlapping-counts", "포함배제와 두 가지 방법으로 세기"]
+    ["contest-overlapping-counts", "포함배제와 두 가지 방법으로 세기"],
+    ["contest-circle-power", "원의 방멱과 근축"]
   ].forEach(function ([id, title]) {
     register({ id, title, kind: "topic", workbook: true, label: "경시 개념 교재", description: "개념과 단원 연습", href: "./unit-workbook.html?cluster=" + id + "&mode=workbook&audience=student" });
   });
