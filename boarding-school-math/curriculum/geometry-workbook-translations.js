@@ -368,9 +368,9 @@ Object.assign(window.GFIELDContentTranslations, {
     "Apply relationships involving a circle’s chords and radii, tangents, or the angles of a cyclic quadrilateral.",
     "应用圆的弦与半径、切线或圆内接四边形的角之间的关系。"
   ],
-  "원의 중심에서 현에 내린 수선은 현을 이등분해요. 접선과 접점으로 향하는 반지름은 수직입니다. 내접 사각형의 마주 보는 각은 서로 보각이에요.": [
-    "A perpendicular from the centre of a circle to a chord bisects the chord. A radius to the point of tangency is perpendicular to the tangent. Opposite angles in a cyclic quadrilateral are supplementary.",
-    "从圆心向弦作的垂线平分这条弦。连接圆心与切点的半径垂直于切线。圆内接四边形的对角互补。"
+  "원의 중심에서 현에 내린 수선은 현을 이등분해요. 접선과 접점으로 향하는 반지름은 수직입니다. 내접 사각형의 마주 보는 각은 서로 보각이에요. 원 위 두 현의 끝점 순서가 번갈아 나오면 두 현이 원 안에서 만나요. 같은 원 위 정칠각형과 정구각형에서 꼭짓점은 서로 겹치지 않는다고 해요. 정칠각형의 각 변이 자르는 작은 호는 정구각형의 꼭짓점 간격보다 길고 반원보다 짧아요. 그 호 안의 꼭짓점은 한 덩어리로 이어집니다. 그 덩어리로 들어오는 변과 나가는 변만 정칠각형의 해당 변을 지나므로 교점은 7×2=14개입니다.": [
+    "A perpendicular from the centre of a circle to a chord bisects the chord. A radius to the point of tangency is perpendicular to the tangent. Opposite angles in a cyclic quadrilateral are supplementary. Two chords cross inside the circle when their endpoints alternate. Consider a regular heptagon and a regular nonagon on one circle, with no common vertices. The short arc of each heptagon side is longer than the gap between consecutive nonagon vertices and shorter than a semicircle. The nonagon vertices inside form one nonempty run. Only the side entering the run and the side leaving it cross the heptagon side, so there are 7×2=14 intersections.",
+    "从圆心向弦作的垂线平分这条弦。连接圆心与切点的半径垂直于切线。圆内接四边形的对角互补。 若两条弦的端点在圆周上交替出现，两弦就在圆内相交。考虑同圆上的正七边形和正九边形，两者没有重合顶点。正七边形每条边所对的劣弧比正九边形相邻顶点的间隔长，比半圆短。弧内的正九边形顶点连成一组，只有进入这一组和离开这一组的两边与对应的七边形边相交，所以交点共有7×2=14个。"
   ],
   "원에 내접한 사각형에서 한 내각이 113°입니다. 마주 보는 각을 구하세요.": [
     "One interior angle of a cyclic quadrilateral is 113°. Find the opposite angle.",
@@ -672,9 +672,9 @@ Object.assign(window.GFIELDContentTranslations, {
     "Choose the required measurements and units, represent the design situation as a mathematical expression, and check whether it is reasonable.",
     "确定所需的测量量和单位，用数学式表示设计情境，并检验其合理性。"
   ],
-  "기하 모델은 실제 대상을 단순한 도형과 측정값으로 나타내는 방법이에요. 계산 전에 사용할 도형, 단위, 필요한 양을 정하고 결과가 제약 조건을 만족하는지 확인합니다.": [
-    "A geometric model is a way of representing a real object using simple shapes and measurements. Before calculating, decide which shape, units, and quantities are needed, then check whether the result meets the constraints.",
-    "几何模型是用简单的图形和测量值表示实际物体的方法。计算前，先确定要使用的图形、单位和所需的量，再检查结果是否符合限制条件。"
+  "기하 모델은 실제 대상을 단순한 도형과 측정값으로 나타내는 방법이에요. 계산 전에 사용할 도형, 단위, 필요한 양을 정하고 결과가 제약 조건을 만족하는지 확인합니다. 직육면체에서 x방향 모서리와 y방향 모서리 하나씩의 연장선이 한 평면에 놓이는 경우를 세어 봐요. 방향이 다르므로 같은 평면에 있으려면 만나야 합니다. 두 연장선의 z좌표가 같을 때만 만나고, 그 교점은 직육면체의 꼭짓점입니다. 위와 아래 두 면 각각에서 x방향 두 개와 y방향 두 개가 만나므로 모두 2×2×2=8쌍입니다.": [
+    "A geometric model is a way of representing a real object using simple shapes and measurements. Before calculating, decide which shape, units, and quantities are needed, then check whether the result meets the constraints. Count pairs of supporting lines of box edges, one in the x-direction and one in the y-direction, that lie in a plane. The directions differ, so a coplanar pair must intersect. They intersect exactly when their z-coordinates agree, at a vertex. Each of the top and bottom faces has two x-edges meeting two y-edges, so there are 2×2×2=8 pairs.",
+    "几何模型是用简单的图形和测量值表示实际物体的方法。计算前，先确定要使用的图形、单位和所需的量，再检查结果是否符合限制条件。 数出长方体中一条x方向棱的延长线与一条y方向棱的延长线同平面的对数。两线方向不同，同平面就必相交。只有两线的z坐标相同时才相交，并交于长方体顶点。上、下两个面各有两条x方向棱与两条y方向棱相交，所以共有2×2×2=8对。"
   ],
   "바닥 면적이 24m²인 직사각형 화단을 만들려고 합니다. 한 변을 4m로 정할 때 둘레와 둘레 울타리에 필요한 길이를 구하세요.": [
     "A rectangular flower bed has an area of 24m². One side is to be 4m long. Find its perimeter and the length of fencing needed around it.",

@@ -504,9 +504,9 @@ Object.assign(window.GFIELDContentTranslations, {
     "Interpret what amplitude, period, and midline represent in a graph and in a periodic phenomenon.",
     "解读振幅、周期和中心线在图像及周期现象中所代表的意义。"
   ],
-  "y=A sin(B(x−h))+D에서 진폭은 |A|, 주기는 2π/|B|, 중심선은 y=D예요. 그래프를 자료와 맞출 때는 한 주기의 길이와 최고·최저값을 먼저 확인합니다.": [
-    "In y=A sin(B(x−h))+D, the amplitude is |A|, the period is 2π/|B|, and the midline is y=D. To match a graph to data, first check the length of one period and the maximum and minimum values.",
-    "在 y=A sin(B(x−h))+D 中，振幅为 |A|，周期为 2π/|B|，中心线为 y=D。将图像与数据对应时，先检查一个周期的长度以及最大值和最小值。"
+  "y=A sin(B(x−h))+D에서 진폭은 |A|, 주기는 2π/|B|, 중심선은 y=D예요. 그래프를 자료와 맞출 때는 한 주기의 길이와 최고·최저값을 먼저 확인합니다. 0≤x≤3π에서 y=tan x와 y=cos(x/3)의 교점 수를 구해 봐요. tan x의 세 수직점근선 x=π/2, 3π/2, 5π/2가 구간을 넷으로 나눕니다. 각 구간에서 tan x는 증가하고 cos(x/3)는 감소해 한 번만 만날 수 있어요. 가운데 두 구간에서는 tan x가 음의 무한대 쪽에서 양의 무한대 쪽으로 변합니다. 양 끝 구간에서도 0<1인 x=0과 0>−1인 x=3π의 함수값을 점근선 쪽과 비교하면 대소가 바뀌어요. 두 그래프가 연속인 각 구간에 교점이 하나씩, 모두 4개입니다.": [
+    "In y=A sin(B(x−h))+D, the amplitude is |A|, the period is 2π/|B|, and the midline is y=D. To match a graph to data, first check the length of one period and the maximum and minimum values. Count intersections of y=tan x and y=cos(x/3) on 0≤x≤3π. The asymptotes x=π/2, 3π/2 and 5π/2 give four intervals. On each, tangent increases and cosine decreases, so there is at most one intersection. On each middle interval the tangent goes from arbitrarily negative to arbitrarily positive. On the outer intervals the order reverses too, using 0<1 at x=0 and 0>−1 at x=3π and the one-sided behaviour near each asymptote. Both graphs are continuous on each interval, so there are four intersections.",
+    "在 y=A sin(B(x−h))+D 中，振幅为 |A|，周期为 2π/|B|，中心线为 y=D。将图像与数据对应时，先检查一个周期的长度以及最大值和最小值。 求0≤x≤3π内y=tan x与y=cos(x/3)的交点数。三条竖直渐近线x=π/2、3π/2、5π/2把区间分成四段。每段上正切递增、余弦递减，所以至多有一个交点。中间两段的正切都由负无穷一侧增至正无穷一侧。首尾两段用x=0时的0<1、x=3π时的0>−1，再比较靠近渐近线时的情况，可知大小关系也会反转。两函数在各段都连续，因此每段有一个交点，共4个。"
   ],
   "수위 모델 h(t)=3cos(πt/6)+5에서 진폭·주기·중심선을 구하세요.": [
     "Find the amplitude, period, and midline of the water-level model h(t)=3cos(πt/6)+5.",
@@ -600,9 +600,9 @@ Object.assign(window.GFIELDContentTranslations, {
     "Connect the rectangular coordinates of a complex number with its magnitude-and-angle representation, and explain the rotational effect of multiplication.",
     "联系复数的直角坐标表示与大小和角度表示，并说明乘法产生的旋转效果。"
   ],
-  "복소수 z=a+bi는 복소평면의 점 (a,b)예요. 크기 r과 편각 θ를 쓰면 z=r(cos θ+i sin θ)이고, 복소수의 곱은 크기를 곱하며 편각을 더합니다.": [
-    "A complex number z=a+bi is the point (a,b) on the complex plane. Using its modulus r and argument θ, write z=r(cos θ+i sin θ). When complex numbers are multiplied, their moduli are multiplied and their arguments are added.",
-    "复数 z=a+bi 是复平面上的点 (a,b)。用模 r 和幅角 θ 表示时，z=r(cos θ+i sin θ)。复数相乘时，模相乘，幅角相加。"
+  "복소수 z=a+bi는 복소평면의 점 (a,b)예요. 크기 r과 편각 θ를 쓰면 z=r(cos θ+i sin θ)이고, 복소수의 곱은 크기를 곱하며 편각을 더합니다. 거듭제곱하면 편각은 그 지수만큼 곱해져요. t=tan x가 정의될 때 1+it=(cos x+i sin x)/(cos x)입니다. 따라서 (1+it)⁵의 허수부를 실수부로 나눈 값은 그 몫이 정의될 때 tan(5x)입니다. 이항정리로 전개한 허수부는 5t−10t³+t⁵, 실수부는 1−10t²+5t⁴예요. 가장 높은 홀수 차수의 계수 1은 i⁵=i에서 나옵니다.": [
+    "A complex number z=a+bi is the point (a,b) on the complex plane. Using its modulus r and argument θ, write z=r(cos θ+i sin θ). When complex numbers are multiplied, their moduli are multiplied and their arguments are added. Raising a complex number to a power multiplies its argument. For defined t=tan x, write 1+it=(cos x+i sin x)/(cos x). The imaginary part of (1+it)⁵ divided by its real part is tan(5x), where the quotient is defined. The binomial expansion gives imaginary part 5t−10t³+t⁵ and real part 1−10t²+5t⁴. The leading odd coefficient is 1 because i⁵=i.",
+    "复数 z=a+bi 是复平面上的点 (a,b)。用模 r 和幅角 θ 表示时，z=r(cos θ+i sin θ)。复数相乘时，模相乘，幅角相加。 复数乘方时，辐角乘以指数。当t=tan x有定义时，1+it=(cos x+i sin x)/(cos x)。在商有定义时，(1+it)⁵的虚部除以实部就是tan(5x)。用二项式定理展开，虚部是5t−10t³+t⁵，实部是1−10t²+5t⁴。最高奇数次项的系数为1，因为i⁵=i。"
   ],
   "z=1+√3i의 크기와 0≤θ<2π에서 편각을 구하세요.": [
     "Find the modulus and the argument of z=1+√3i for 0≤θ<2π.",

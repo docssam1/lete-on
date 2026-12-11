@@ -44,9 +44,9 @@ Object.assign(window.GFIELDContentTranslations, {
     "Identify the terms, coefficients, and degree of a polynomial, and describe the structure represented by the expression.",
     "辨认多项式的项、系数和次数，并说明这个式子所表示的结构。"
   ],
-  "다항식은 더하기와 빼기로 이어진 항들의 합이에요. 항의 차수는 변수 지수의 합으로 정하고, 다항식의 차수는 가장 큰 항의 차수예요.": [
-    "A polynomial is a sum of terms connected by addition and subtraction. The degree of a term is the sum of its variable exponents, and the degree of a polynomial is the greatest degree among its terms.",
-    "多项式是由加法和减法连接起来的若干项的和。一项的次数是其中各变量指数的和；多项式的次数是各项次数中的最大值。"
+  "다항식은 더하기와 빼기로 이어진 항들의 합이에요. 항의 차수는 변수 지수의 합으로 정하고, 다항식의 차수는 가장 큰 항의 차수예요. 같은 두 문자가 곱해진 항끼리 묶어 전개를 거꾸로 읽을 수 있어요. 2(x²+y²+z²−xy−yz−zx)는 (x−y)²+(y−z)²+(z−x)²입니다. x, y, z가 정수이고 이 식의 값이 8이면 세 제곱은 4, 4, 0뿐이에요. 두 수가 같고 나머지 수는 그 수와 2만큼 차이 납니다.": [
+    "A polynomial is a sum of terms connected by addition and subtraction. The degree of a term is the sum of its variable exponents, and the degree of a polynomial is the greatest degree among its terms. Group matching products to recognise structure in reverse. The expression 2(x²+y²+z²−xy−yz−zx) equals (x−y)²+(y−z)²+(z−x)². For integers x, y and z, if this equals 8, the only possible squares are 4, 4 and 0. Two numbers are equal and the third differs by 2.",
+    "多项式是由加法和减法连接起来的若干项的和。一项的次数是其中各变量指数的和；多项式的次数是各项次数中的最大值。 可把相同变量的乘积归类，反过来识别结构。2(x²+y²+z²−xy−yz−zx)等于(x−y)²+(y−z)²+(z−x)²。若x、y、z为整数且此式等于8，三个平方数只能为4、4、0。所以两个数相等，第三个数与它们相差2。"
   ],
   "P(x) = 4x³ − 2x² + 7에서 항, x²의 계수, 차수를 각각 찾아보세요.": [
     "For P(x) = 4x³ − 2x² + 7, identify the terms, the coefficient of x², and the degree.",
@@ -268,9 +268,9 @@ Object.assign(window.GFIELDContentTranslations, {
     "Use vertex form and graphs to explain the maximum, minimum, and symmetry in terms of the units of the situation.",
     "利用顶点式和图像，根据情境中的单位说明最大值、最小值和对称性。"
   ],
-  "아래로 열린 포물선의 꼭짓점은 최댓값이고, 위로 열린 포물선의 꼭짓점은 최솟값이에요. 맥락에서는 정의역과 단위를 함께 확인해야 합니다.": [
-    "The vertex of a downward-opening parabola is its maximum, while the vertex of an upward-opening parabola is its minimum. In context, check the domain and units as well.",
-    "开口向下的抛物线，其顶点表示最大值；开口向上的抛物线，其顶点表示最小值。在实际情境中，也要同时确认定义域和单位。"
+  "아래로 열린 포물선의 꼭짓점은 최댓값이고, 위로 열린 포물선의 꼭짓점은 최솟값이에요. 맥락에서는 정의역과 단위를 함께 확인해야 합니다. 포물선 위 점은 초점과 준선까지의 거리가 같아요. 꼭짓점이 원점이고 초점이 (0,d), 준선이 y=−d이고 d>0이면 두 거리의 제곱을 같게 놓아 x²=4dy를 얻습니다. y≥0이므로 초점까지 18, 꼭짓점까지 20인 점에서는 y=18−d이고 x²+y²=400이므로 3d²−36d+76=0이에요. 이 이차식은 d=0과 18에서 양수, d=6에서 음수여서 두 근 모두 0<d<18을 만족합니다. 두 근의 합은 12입니다.": [
+    "The vertex of a downward-opening parabola is its maximum, while the vertex of an upward-opening parabola is its minimum. In context, check the domain and units as well. A point on a parabola is equally far from the focus and directrix. With vertex at the origin, focus (0,d) and directrix y=−d for d>0, equating squared distances gives x²=4dy. Since y≥0, a point 18 from the focus and 20 from the vertex has y=18−d and x²+y²=400. Substituting gives 3d²−36d+76=0. The expression is positive at 0 and 18 and negative at 6, so both roots lie in 0<d<18 and are valid. Their sum is 12.",
+    "开口向下的抛物线，其顶点表示最大值；开口向上的抛物线，其顶点表示最小值。在实际情境中，也要同时确认定义域和单位。 抛物线上任一点到焦点与准线的距离相等。若顶点在原点，焦点为(0,d)，准线为y=−d，且d>0，令两个距离的平方相等，得x²=4dy。由于y≥0，若一点到焦点距离为18、到顶点距离为20，则y=18−d，且x²+y²=400。代入得到3d²−36d+76=0。该式在d=0和18时为正、d=6时为负，所以两根都在0<d<18内，符合条件。两根之和为12。"
   ],
   "공의 높이가 s(t)=−5(t−2)²+20m일 때 최고 높이와 그 시각을 구하세요.": [
     "If the ball's height is s(t)=−5(t−2)²+20m, find its maximum height and the time when it occurs.",

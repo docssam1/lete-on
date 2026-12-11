@@ -93,6 +93,7 @@
     "부분분수와 소거되는 합": ["Partial fractions and telescoping sums", "部分分式与消项求和"],
     "대칭 전략과 바둑판 색칠": ["Symmetry strategies and checkerboard colouring", "对称策略与棋盘染色"],
     "조건에 맞게 거꾸로 계산하기": ["Work backwards using the rules", "根据条件倒推"],
+    "회전해서 같은 색칠 세기": ["Counting colourings up to rotation", "计算旋转下不同的涂色方案"],
     "그래프의 구간과 누적값": ["Intervals and cumulative counts", "图像区间与累计人数"],
     "벡터의 합과 내적으로 길이 구하기": ["Lengths with vectors and dot products", "用向量和数量积求长度"],
     "조건부확률과 기댓값": ["Conditional probability and expected value", "条件概率与期望值"],

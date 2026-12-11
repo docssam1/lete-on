@@ -3,12 +3,12 @@ const test = require("node:test"), assert = require("node:assert/strict"), fs = 
 const graph = require("../learning/boarding-concept-paths.js");
 const contestWorkbooks = require("../learning/contest-foundations-workbooks.js");
 const root = path.resolve(__dirname, "..");
-const courses = { prealgebra: require("../curriculum/prealgebra-course.js"), algebra1: require("../curriculum/algebra-1-course.js"), algebra2: require("../curriculum/algebra-2-course.js"), geometry: require("../curriculum/geometry-course.js") };
+const courses = { prealgebra: require("../curriculum/prealgebra-course.js"), algebra1: require("../curriculum/algebra-1-course.js"), algebra2: require("../curriculum/algebra-2-course.js"), geometry: require("../curriculum/geometry-course.js"), precalculus: require("../curriculum/precalculus-course.js") };
 const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "grade6-ns-c", "6.RP.A": "grade6-rp-a", "6.EE.A": "grade6-ee-a", "6.EE.B": "grade6-ee-b", "6.G.A": "grade6-g-a", "6.SP.B": "grade6-sp-b", "7.NS.A": "grade7-ns-a", "7.RP.A": "grade7-rp-a", "7.SP.C": "grade7-sp-c" };
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 70);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 77);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -293,4 +293,22 @@ test("reverse reasoning connects the last two AMC 8 questions to authored practi
     .map(({ program, year, form, question }) => [program, year, form, question].join(":")).sort();
   assert.deepEqual(matched, ["amc8:2020::22", "amc8:2022::11"]);
   assert.equal(graph.forItem({ id: "contest-reversing-changes" }).id, "counting");
+});
+
+test("rotation and linked course lessons match their exact seasons and questions", () => {
+  const reference = require("../competition/amc-original-item-concept-reference.js");
+  const forTag = tag => reference.entries.filter(entry => graph.reviewTags(entry).includes("verified-" + tag))
+    .map(({ program, year, form, question }) => [program, year, form, question].join(":")).sort();
+  const expected = {
+    "rotation-colouring": ["amc10:2021:D:24", "amc12:2021:D:20"],
+    "polygon-crossing-chords": ["amc10:2021:D:21", "amc12:2021:D:19"],
+    "squared-differences": ["amc10:2021:D:12"],
+    "digit-reversal": ["amc10:2023:B:16"],
+    "coplanar-edge-lines": ["amc12:2019:B:11"],
+    "trigonometric-intersections": ["amc12:2020:A:9"],
+    "focus-directrix-distances": ["amc12:2021:A:20"],
+    "complex-power-coefficients": ["amc12:2023:A:25"]
+  };
+  for (const [tag, questions] of Object.entries(expected)) assert.deepEqual(forTag(tag), questions, tag);
+  assert.equal(graph.forItem({ id: "contest-rotation-colouring" }).id, "counting");
 });

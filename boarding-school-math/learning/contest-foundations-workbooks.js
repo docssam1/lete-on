@@ -10,6 +10,8 @@
   const trackLabel = tr("경시 개념 교재", "Contest concept workbook", "竞赛概念练习册");
   const checkLabel = tr("새 문제로 다시 확인하기", "Recheck with new problems", "用新题巩固");
   const hints = {
+    polygonRotations: tr("돌려 겹칠 수 있는지 확인하고 두 꼭짓점 사이의 간격을 세어 보세요.", "Check which turns match and count the separation between marked vertices.", "检查旋转后能否重合，并数出涂色顶点的间隔。"),
+    cubeRotations: tr("회전으로 서로 옮겨지는 꼭짓점과 고정되는 꼭짓점을 구분하세요.", "Separate the vertices moved by a rotation from the vertices it fixes.", "区分旋转后换位置的顶点和不动的顶点。"),
     reverseBranches: tr("각 역연산 뒤에 원래 입력 조건도 확인하세요.", "After reversing each rule, check its original input condition.", "逆用每条规则后，检查相应的输入条件。"),
     pieceChanges: tr("조각이 늘어난 수와 잘라 낸 길이를 따로 적으세요.", "Record the increase in piece count and removed length separately.", "分别记录段数的增加量与剪去的长度。"),
     decomposition: tr("공통분모를 곱한 뒤 해당 인수를 0으로 만드는 값을 대입하세요.", "Clear the denominators, then substitute the value that makes the corresponding factor zero.", "先去分母，再代入使相应因式为零的值。"),
@@ -749,7 +751,7 @@
     conceptPages: [
       { title: tr("계산할 항을 겹치지 않게 묶기", "Group terms without overlap", "把各项分成互不重叠的组"),
         body: tr("일정한 간격으로 늘어나는 수는 처음과 끝, 두 번째와 끝에서 두 번째를 묶으면 쌍의 합이 같아요. 항의 개수가 홀수이면 가운데 수가 하나 남습니다. 부호가 섞이면 같은 값이 반대 부호로 나오는지, 일정한 항마다 부호가 반복되는지 살펴봐요.", "For equally spaced numbers, pair the first with the last and the second with the second last. Each pair has the same sum. An odd number of terms leaves a middle term. For signed terms, check for equal magnitudes with opposite signs or for repeating groups of signs.", "等差排列时，把首项与末项、第二项与倒数第二项配对，每对的和都相同。项数为奇数时，中间会剩下一项。有正负号时，检查是否有数值相同但符号相反的项，或符号是否分组重复。"),
-        example: tr("1부터 18까지는 합이 19인 아홉 쌍이므로 합이 171입니다. 1부터 19까지는 합이 20인 아홉 쌍과 가운데 수 10이므로 합이 190입니다.", "The sum from 1 to 18 is nine pairs of 19, giving 171. From 1 to 19 there are nine pairs of 20 and a middle term of 10, giving 190.", "1至18可组成9对，每对和为19，所以总和为171。1至19组成9对，每对和为20，再加中间的10，总和为190。") },
+        example: tr("1부터 18까지는 합이 19인 아홉 쌍이므로 합이 171입니다. 1부터 19까지는 합이 20인 아홉 쌍과 가운데 수 10이므로 합이 190입니다. 두 목록의 개수 차도 짝을 지어 구할 수 있어요. 숫자 0, 2, 4, 6으로 만든 두 자리 이상의 수에서 각 자리의 숫자가 왼쪽에서 오른쪽으로 갈수록 작아지는 수를 거꾸로 쓰면 증가하는 수가 됩니다. 끝자리가 0이면 뒤집은 수가 0으로 시작해 짝이 없어요. 2, 4, 6 중 하나 이상을 골라 내림차순으로 쓰고 0을 붙이는 2³−1=7가지가 남습니다.", "The sum from 1 to 18 is nine pairs of 19, giving 171. From 1 to 19 there are nine pairs of 20 and a middle term of 10, giving 190. Pairing also compares list sizes. Form numbers of at least two digits from 0, 2, 4 and 6. Reverse strictly decreasing digits to obtain increasing digits. A number ending in 0 has no partner because the reverse starts with 0. Choose any nonempty subset of 2, 4 and 6, write it in descending order and append 0. There are 2³−1=7 unmatched numbers.", "1至18可组成9对，每对和为19，所以总和为171。1至19组成9对，每对和为20，再加中间的10，总和为190。 配对也可比较两个集合的大小。用0、2、4、6组成至少两位的数。把各位数字严格递减的数逆序，得到数字递增的数。末位为0的数逆序后会以0开头，因此没有对应数。从2、4、6中选出非空子集，按降序写出再添0。这样的数有2³−1=7个。") },
       { title: tr("함께 고를 수 없는 두 수 찾기", "Pair numbers that cannot both be chosen", "配对不能同时选取的数"),
         body: tr("조건을 어기는 두 수를 한 쌍으로 묶으세요. 서로 겹치지 않는 쌍에서 하나씩만 고를 수 있다면 쌍의 개수가 상한입니다. 상한까지 고르는 실제 예를 만들어 확인하세요. 세 수가 앞뒤로 이어지는 경우에는 가운데 하나를 고르는 경우와 양 끝을 고르는 경우를 비교합니다.", "Pair numbers that would break the condition together. If the pairs are disjoint and each contributes at most one number, the number of pairs is an upper bound. Exhibit a choice that reaches it. In a chain of three where neighbours conflict, compare picking the middle with picking both ends.", "把同时选取就会违反条件的两个数配成一对。如果各对互不重叠，且每对最多选一个，配对数就是上界。再给出达到这个上界的选法。三个数连成一列且相邻两数不能同选时，比较选中间一个与选两端的情形。"),
         example: tr("1부터 16까지 두 수의 합이 17이면 함께 고를 수 없다고 해요. (1, 16)부터 (8, 9)까지 여덟 쌍이므로 최대 여덟 개입니다. 실제로 1부터 8까지를 고르면 조건을 지킬 수 있어요.", "From 1 to 16, suppose two numbers summing to 17 cannot both be chosen. The eight pairs from (1, 16) through (8, 9) allow at most eight choices. Taking 1 to 8 reaches that limit.", "从1至16选数，和为17的两个数不能同选。从(1, 16)到(8, 9)共有8对，所以最多选8个。选1至8就能达到上界。") }
@@ -1445,6 +1447,60 @@
     reversingItem("r04", "pieceChanges", 31, tr("끈 세 조각을 모두 여덟 번 잘라요. 한 조각의 가운데 2cm를 떼면 두 조각이 남고, 한 조각의 끝 1cm를 떼면 한 조각이 남아요. 마지막 아홉 조각의 총길이는 17cm입니다. 처음 총길이는 몇 cm인가요?", "Make eight trims, starting with three pieces of cord. A middle trim removes 2 cm and leaves two pieces. An end trim removes 1 cm and leaves one. Nine pieces remain, totalling 17 cm. Find the starting total in centimetres.", "起初有三段绳子，共剪切八次。每次从一段中间剪去2厘米会留下两段，从末端剪去1厘米会留下一段。最后剩九段，总长17厘米。原来的总长度是多少厘米？"), tr("조각이 6개 늘어서 가운데를 6번, 끝을 2번 잘랐어요. 처음 총길이는 17 + 6 × 2 + 2 × 1 = 31cm입니다.", "The increase of six pieces means six middle trims and two end trims. The starting total is 17 + 6 × 2 + 2 × 1 = 31 cm.", "段数增加6，说明中间剪6次，末端剪2次。原来的总长度为17 + 6 × 2 + 2 × 1 = 31厘米。"), true)
   ], renderReverseBranches);
 
+  const rotationItem = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("rotation-colouring-" + number, strand, answer, prompt, solution, recheck);
+
+  function renderRotationPairs(item, locale) {
+    if (item.id !== "rotation-colouring-01") return "";
+    const label = tr("정사각형의 두 꼭짓점을 파란색으로 칠한 두 예. 두 점이 이웃하거나 마주 봅니다.", "Two examples of colouring two square vertices blue. The blue pair is either adjacent or opposite.", "正方形两个顶点涂蓝的两种示例。蓝色顶点相邻或相对。");
+    return `<svg viewBox="0 0 196 88" role="img" aria-label="${text(label, locale)}" style="width:196px;max-width:100%;height:auto">
+      <path d="M22 16h54v54H22zM120 16h54v54h-54z" stroke="#546778" stroke-width="2" fill="none"/>
+      <g stroke="#244d73" stroke-width="1.6" fill="#447cb6">
+        <circle cx="22" cy="16" r="5"/><circle cx="76" cy="16" r="5"/><circle cx="120" cy="16" r="5"/><circle cx="174" cy="70" r="5"/>
+      </g><g stroke="#546778" stroke-width="1.6" fill="#fff">
+        <circle cx="22" cy="70" r="5"/><circle cx="76" cy="70" r="5"/><circle cx="120" cy="70" r="5"/><circle cx="174" cy="16" r="5"/>
+      </g>
+    </svg>`;
+  }
+
+  const rotationColouringWorkbook = workbook("contest-rotation-colouring", {
+    title: tr("회전해서 같은 색칠 세기", "Counting colourings up to rotation", "计算旋转下不同的涂色方案"),
+    subtitle: tr("회전으로 옮겨지는 자리를 따라 색칠이 그대로인지 확인하세요.", "Follow the positions moved by a rotation and check whether the colouring stays the same.", "追踪旋转后各位置的去向，检查涂色是否保持不变。"),
+    scopeNotice: tr("평면에서는 중심을, 정육면체에서는 중심을 지나는 축을 기준으로 돌려 겹치는 색칠을 한 가지로 셉니다.", "Count colourings as one if they match after a turn about the polygon's centre or a rotation about an axis through the cube's centre.", "平面图形绕中心旋转，正方体绕过中心的轴旋转。若旋转后重合，就视为同一种涂色。"),
+    conceptPages: [
+      {
+        title: tr("회전해도 색이 같은 자리를 묶기", "Group positions that must have the same colour", "把旋转后必须同色的位置分组"),
+        body: tr("회전으로 한 자리가 옮겨지는 곳을 계속 따라가면 처음 자리로 돌아와요. 색칠을 그대로 두려면 이 자리들의 색이 같아야 합니다. 모든 회전에 대해 그대로인 색칠 수를 구한 뒤 평균을 내면 서로 다른 색칠 수가 돼요. 한 종류의 색칠이 여러 자리에 놓일 수 있을수록, 각 배치를 그대로 두는 회전은 그만큼 적습니다.", "Follow a position through repeated copies of one rotation until it returns. Each such cycle must have one colour for the colouring to stay fixed. Average the numbers of fixed colourings over all rotations. For one family, more distinct arrangements mean proportionally fewer rotations fixing each one, so each family contributes one to the average.", "反复施加同一个旋转，沿一个位置的去向追踪，最后会回到起点。要让涂色不变，每个循环内必须同色。对所有旋转取不变涂色数的平均值。同类涂色的不同摆法越多，固定每一种摆法的旋转就成比例地越少，所以每类在平均值中贡献1。"),
+        example: tr("정사각형의 두 꼭짓점을 칠해요. 0°는 6가지, 90°와 270°는 각각 0가지, 180°는 맞은편 두 쌍 중 한 쌍을 골라 2가지를 그대로 둡니다. 평균은 (6 + 0 + 2 + 0) ÷ 4 = 2입니다.", "Colour two square vertices. The identity fixes six choices. A quarter-turn or a three-quarter turn fixes none. A half-turn pairs opposite vertices and fixes two choices. The average is (6 + 0 + 2 + 0) ÷ 4 = 2.", "给正方形的两个顶点涂色。旋转0°固定6种方案，旋转90°或270°固定0种。旋转180°时对顶点两两配对，固定2种。所以平均数为(6 + 0 + 2 + 0) ÷ 4 = 2。")
+      },
+      {
+        title: tr("정육면체에서 회전축과 각도 확인하기", "Identify the axes and angles of cube rotations", "辨认正方体的旋转轴和角度"),
+        body: tr("0° 이외에, 마주 보는 면의 중심을 잇는 세 축마다 90°·180°·270° 회전이 있어요. 마주 보는 모서리의 중점을 잇는 여섯 축마다 180° 회전, 마주 보는 꼭짓점을 잇는 네 축마다 120°·240° 회전이 있습니다. 모두 24개예요. 꼭짓점 축의 120° 회전에서는 두 꼭짓점이 그대로 있고 나머지는 세 자리씩 묶여요.", "Besides the identity, each of three face axes allows turns of 90°, 180° and 270°. Each of six edge axes allows a half-turn. Each of four vertex axes allows turns of 120° and 240°. There are 24 rotations in all. A 120° turn about a vertex axis fixes two vertices and cycles the others in triples.", "除恒等旋转外，对面中心连成的三条轴各有90°、180°、270°旋转；对棱中点连成的六条轴各有180°旋转；相对顶点连成的四条轴各有120°、240°旋转。共24个旋转。绕顶点轴转120°时，两个顶点不动，其余顶点分成两个长度为3的循环。"),
+        example: tr("한 꼭짓점만 칠하면 0°가 8가지, 꼭짓점 축을 도는 여덟 회전이 각각 2가지를 그대로 둡니다. 나머지 회전에는 그대로 있는 꼭짓점이 없으므로 (8 + 8 × 2) ÷ 24 = 1가지입니다.", "When just one vertex is coloured, the identity fixes eight choices and the eight nonidentity vertex-axis turns fix two choices each. The other rotations fix no vertices. The average is (8 + 8 × 2) ÷ 24 = 1.", "只涂一个顶点时，恒等旋转固定8种。绕顶点轴的8个非恒等旋转各固定2种。其他旋转没有固定顶点，所以平均为(8 + 8 × 2) ÷ 24 = 1。")
+      }
+    ],
+    teacherObservation: tr("회전마다 같은 색이어야 할 자리를 묶고, 필요한 꼭짓점 수를 묶음의 크기 합으로 만들게 하세요.", "For each rotation, group the positions that must share a colour and use the cycle sizes to reach the target count.", "请学生针对每个旋转圈出同色的位置，再用循环长度之和凑出所需顶点数。"),
+    reflection: tr("같은 색칠을 여러 번 세지 않으려면", "Avoid counting equivalent colourings twice", "怎样避免重复计算同类涂色"),
+    reflectionPrompt: tr("정사각형 두 꼭짓점을 칠할 때 이웃한 두 점과 마주 보는 두 점을 회전으로 겹칠 수 없는 이유를 설명하세요.", "When two vertices of a square are coloured, explain why a turn cannot match an adjacent pair to an opposite pair.", "在正方形上给两个顶点涂色，说明旋转为何不能把相邻的一对变成相对的一对。")
+  }, {
+    polygonRotations: tr("정다각형의 회전", "Rotations of regular polygons", "正多边形的旋转"),
+    cubeRotations: tr("정육면체의 회전", "Rotations of a cube", "正方体的旋转")
+  }, [
+    rotationItem("01", "polygonRotations", 2, tr("정사각형의 꼭짓점 두 개를 파란색으로 칠해요. 회전해서 겹치면 같은 경우로 셀 때 몇 가지인가요?", "Colour two vertices of a square blue. How many different colourings are there up to rotation?", "给正方形的两个顶点涂蓝色。能通过旋转重合的涂色算同一种，共有几种？"), tr("이웃한 두 점은 회전하면 한 가지이고, 마주 보는 두 점도 한 가지입니다. 회전은 두 점 사이의 거리를 바꾸지 않으므로 모두 2가지입니다.", "All adjacent pairs form one class, and all opposite pairs form another. Rotation preserves the distance between the blue vertices, so the two classes are distinct.", "相邻的两点属于一类，相对的两点属于另一类。旋转不改变两点间的距离，所以共有2类。")),
+    rotationItem("02", "polygonRotations", 4, tr("정육각형의 꼭짓점 세 개를 칠합니다. 회전해서 겹치는 색칠을 같은 것으로 보면 몇 가지인가요?", "Colour three vertices of a regular hexagon. How many colourings are there up to rotation?", "给正六边形的三个顶点涂色。按旋转合并相同涂色后，共有几种？"), tr("0°는 20가지를 그대로 둡니다. 120°와 240°는 꼭짓점이 세 개씩 두 묶음으로 나뉘어 각각 2가지를 그대로 둬요. 나머지 회전은 0가지여서 (20 + 2 + 2) ÷ 6 = 4입니다.", "The identity fixes 20 choices. Turns of 120° and 240° each give two cycles of length three and fix two choices. All other turns fix none, so the average is (20 + 2 + 2) ÷ 6 = 4.", "恒等旋转固定20种。旋转120°和240°都把顶点分成两个长度为3的循环，各固定2种。其他旋转固定0种，平均为(20 + 2 + 2) ÷ 6 = 4。")),
+    rotationItem("03", "polygonRotations", 3, tr("정칠각형에서 꼭짓점 두 개를 칠해요. 회전해서 겹치는 것을 한 가지로 세면 몇 가지인가요?", "Colour two vertices of a regular heptagon. How many colourings are there up to rotation?", "给正七边形的两个顶点涂色。旋转后重合的算作同一种，共有几种？"), tr("두 꼭짓점 사이의 짧은 호를 따라 세면 변의 수가 1개, 2개, 3개인 세 가지입니다. 각 거리에서는 같은 회전으로 서로 겹칠 수 있어요.", "On the shorter arc, the marked vertices are one, two or three edges apart. All pairs with the same separation are rotations of one another, so there are three classes.", "沿较短弧数边，两点之间可以相隔1、2或3条边。间隔相同的两点可通过旋转重合，所以有3种。")),
+    rotationItem("04", "polygonRotations", 7, tr("정팔각형에서 꼭짓점 세 개를 칠하고, 회전으로 겹치는 것을 한 가지로 셉니다. 몇 가지인가요?", "Colour three vertices of a regular octagon. How many colourings are there up to rotation?", "给正八边形的三个顶点涂色。旋转后重合的算同一种，共有几种？"), tr("0°에서는 8개 중 3개를 고르는 56가지가 그대로입니다. 다른 회전의 묶음 크기는 2, 4, 8 중 하나여서 3개를 만들 수 없어요. 56 ÷ 8 = 7입니다.", "The identity fixes all 56 choices of three vertices. Every other rotation has cycles of even length, so none can fix a colouring with three marked vertices. The answer is 56 ÷ 8 = 7.", "恒等旋转固定从8个顶点选3个的全部56种。其他旋转的循环长度均为偶数，无法选出正好3个同色顶点。答案为56 ÷ 8 = 7。")),
+    rotationItem("05", "cubeRotations", 1, tr("정육면체의 꼭짓점 한 개에 별표를 해요. 회전으로 겹칠 수 있으면 같은 것으로 볼 때 몇 가지인가요?", "Mark one vertex of a cube. How many different positions are there up to rotation?", "在正方体的一个顶点做记号。能通过旋转重合的算同一种，共有几种？"), tr("정육면체를 돌려 아무 꼭짓점이나 정해 둔 자리에 옮길 수 있으므로 한 가지입니다.", "A cube rotation can move any vertex to a chosen vertex position, so there is one class.", "旋转正方体可以把任一顶点移到指定位置，所以只有1种。")),
+    rotationItem("06", "cubeRotations", 3, tr("정육면체의 꼭짓점 두 개에 같은 색을 칠해요. 회전해서 겹치는 것을 같은 색칠로 보면 몇 가지인가요?", "Colour two vertices of a cube the same colour. How many colourings are there up to rotation?", "把正方体的两个顶点涂成同色。旋转后重合的算同一种，共有几种？"), tr("두 꼭짓점을 잇는 선분은 모서리, 한 면의 대각선, 또는 입체의 대각선입니다. 한 꼭짓점을 같은 자리로 옮긴 뒤 그 꼭짓점을 지나는 대각선 축으로 돌리면 같은 길이의 쌍은 겹쳐요. 따라서 3가지입니다.", "The two vertices are joined by an edge, a face diagonal or a space diagonal. After placing the first vertex in a fixed position, turning about its body diagonal brings any pair with that same distance into alignment. There are three classes.", "连接两点的线段可以是棱、面对角线或体对角线。先把第一个顶点转到指定位置，再绕经过该点的体对角线旋转，即可重合距离相同的一对。共有3类。")),
+    rotationItem("07", "cubeRotations", 3, tr("정육면체의 꼭짓점 여덟 개 중 세 개를 파란색으로 칠해요. 회전해서 겹치면 같은 경우로 셀 때 몇 가지인가요?", "Colour three of a cube's eight vertices blue. How many colourings are there up to rotation?", "给正方体八个顶点中的三个涂蓝色。旋转后重合的算同一种，共有几种？"), tr("0°는 56가지를 그대로 둡니다. 꼭짓점 축으로 도는 여덟 회전은 세 자리 묶음 하나를 고를 수 있어 각각 2가지예요. 나머지 회전은 짝수 크기의 묶음만 있어 0가지입니다. (56 + 8 × 2) ÷ 24 = 3입니다.", "The identity fixes 56 choices. Each of the eight nonidentity vertex-axis turns fixes two choices, one for each triple. Other rotations have only even cycles and fix no choices. The average is (56 + 8 × 2) ÷ 24 = 3.", "恒等旋转固定56种。绕顶点轴的8个非恒等旋转各固定2种，分别选一个三循环。其他旋转只有偶数长度的循环，固定0种。平均为(56 + 8 × 2) ÷ 24 = 3。")),
+    rotationItem("08", "cubeRotations", 7, tr("정육면체의 꼭짓점 중 두 개를 파란색, 다른 하나를 금색으로 칠해요. 회전해서 겹치는 색칠을 같은 것으로 세면 몇 가지인가요?", "Colour two cube vertices blue and a different vertex gold. How many colourings are there up to rotation?", "给正方体的两个顶点涂蓝色，再给另一个顶点涂金色。旋转后重合的算同一种，共有几种？"), tr("0°에서는 파란 꼭짓점 쌍 28가지마다 금색 자리 6개를 골라 168가지입니다. 금색 꼭짓점을 그대로 두는 0° 이외의 회전은 꼭짓점 축 회전뿐이에요. 남은 자리는 고정 자리 하나와 세 자리 묶음 두 개라 파란색 두 자리를 만들 수 없어요. 168 ÷ 24 = 7입니다.", "The identity fixes 28 choices for the blue pair and 6 remaining choices for gold, giving 168. Only vertex-axis turns can fix one gold vertex among nonidentity rotations. They leave one other single vertex and two triples, which cannot form a blue pair. The average is 168 ÷ 24 = 7.", "恒等旋转下，先选蓝色顶点对有28种，再选金色顶点有6种，共168种。非恒等旋转中，只有顶点轴旋转能固定一个金色顶点，余下只有一个固定点和两个三循环，无法选出两个蓝色顶点。平均为168 ÷ 24 = 7。"))
+  ], [
+    rotationItem("r01", "polygonRotations", 4, tr("정팔각형의 두 꼭짓점을 같은 색으로 칠해요. 회전으로 겹치면 한 가지로 셀 때 몇 가지인가요?", "Colour two vertices of a regular octagon. How many colourings are there up to rotation?", "给正八边形两个顶点涂成同色。旋转后重合的算同一种，共有几种？"), tr("짧은 호를 따라 두 점 사이의 변을 1, 2, 3, 4개로 나누면 각각 한 가지이므로 4가지입니다.", "The shorter arc between the marked vertices can contain one, two, three or four edges. Each separation gives one class, so there are four.", "沿较短弧，两点间可有1、2、3或4条边。每种间隔对应一类，共4类。"), true),
+    rotationItem("r02", "polygonRotations", 3, tr("정육각형 꼭짓점 네 개를 칠할 때, 회전해서 겹치는 것은 한 가지로 셉니다. 몇 가지인가요?", "Colour four vertices of a regular hexagon. How many colourings are there up to rotation?", "给正六边形的四个顶点涂色。旋转后重合的算同一种，共有几种？"), tr("칠하지 않은 두 꼭짓점 사이의 짧은 호를 보면 변의 수는 1, 2, 3개 중 하나입니다. 각각 다른 경우라 3가지입니다.", "Classify the two uncoloured vertices by their shorter arc. Its length is one, two or three edges, giving three distinct classes.", "看未涂色的两个顶点之间的较短弧，其中有1、2或3条边，分别对应3类。"), true),
+    rotationItem("r03", "cubeRotations", 3, tr("정육면체의 한 꼭짓점을 파란색, 다른 꼭짓점을 금색으로 칠해요. 회전으로 겹치면 한 가지로 셀 때 몇 가지인가요?", "Colour one cube vertex blue and another gold. How many colourings are there up to rotation?", "给正方体一个顶点涂蓝色，另一个涂金色。旋转后重合的算同一种，共有几种？"), tr("파란 꼭짓점을 같은 자리에 놓은 뒤 그 꼭짓점을 지나도록 돌려요. 금색 꼭짓점은 파란 점에서 모서리, 면의 대각선, 입체의 대각선 거리 중 하나에 있어요. 각 거리마다 같은 자리로 옮길 수 있어 3가지입니다.", "Place the blue vertex at a fixed position. Rotations about its body diagonal move the gold vertex within each of the edge-distance, face-diagonal-distance and body-diagonal-distance groups. There are three classes.", "先把蓝色顶点转到固定位置，再绕过它的体对角线旋转。金色顶点与蓝色顶点之间的距离可为棱长、面对角线长或体对角线长。同一距离的金色顶点可以互相重合，所以有3种。"), true),
+    rotationItem("r04", "cubeRotations", 2, tr("정육면체의 여섯 면 중 네 면을 칠해요. 회전해서 겹치는 색칠을 같은 경우로 보면 몇 가지인가요?", "Colour four of the six faces of a cube. How many colourings are there up to rotation?", "给正方体的六个面中的四个涂色。旋转后重合的算同一种，共有几种？"), tr("칠하지 않은 두 면은 한 모서리를 공유하거나 마주 봅니다. 회전으로 각 경우 안의 배치는 겹치므로 두 가지입니다.", "The two uncoloured faces are either adjacent or opposite. Rotations can match any two configurations within one case, giving two classes.", "两个未涂色的面要么共用一条棱，要么相对。同一情形下可以靠旋转重合，所以有2种。"), true)
+  ], renderRotationPairs);
+
   return Object.freeze({
     "contest-remainders": remainders, "contest-counting": arrangements,
     "contest-geometric-probability": geometricProbability, "contest-extrema": extrema,
@@ -1459,6 +1515,7 @@
     "contest-conditional-expectation": conditionalExpectationWorkbook, "contest-vector-geometry": vectorGeometryWorkbook,
     "contest-perfect-powers": perfectPowersWorkbook, "contest-reading-graph-ranges": graphRangesWorkbook,
     "contest-partial-fractions": partialFractionsWorkbook, "contest-symmetry-strategy": symmetryStrategyWorkbook,
-    "contest-reversing-changes": reversingChangesWorkbook
+    "contest-reversing-changes": reversingChangesWorkbook,
+    "contest-rotation-colouring": rotationColouringWorkbook
   });
 });
