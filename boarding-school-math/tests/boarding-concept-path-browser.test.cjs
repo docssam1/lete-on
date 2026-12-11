@@ -131,7 +131,10 @@ test("new contest concepts open the matching workbook lesson with its source que
     ["amc10&year=2024&form=B&grade=9", [14], "14", "geometric-probability", "unit", "contest-geometric-probability", 0, "zh-Hans", /卡片/],
     ["amc10&year=2024&form=A&grade=9", [4], "4", "extrema", "unit", "contest-extrema", 0, "en", /Find the maximum/],
     ["amc10&year=2025&form=B&grade=9", [1], "1", "floor-ceiling", "unit", "contest-floor-ceiling", 0, "zh-Hans", /求⌊/],
-    ["amc8&year=2022&grade=7", [25], "25", "recursive-probability", "unit", "contest-recursive-probability", 0, "ko", /공정한 동전/]
+    ["amc8&year=2022&grade=7", [25], "25", "recursive-probability", "unit", "contest-recursive-probability", 0, "ko", /공정한 동전/],
+    ["amc12&year=2024&form=A&grade=10", [10], "10", "trig-identities", "unit", "contest-trig-identities", 0, "ko", /예각/],
+    ["amc12&year=2024&form=B&grade=10", [22], "22", "triangle-rules", "unit", "contest-triangle-rules", 0, "zh-Hans", /已知A/],
+    ["amc10&year=2025&form=B&grade=9", [13], "13", "special-right-triangles", "geometry", "similarity-right-triangles", 3, "en", /Trigonometric Ratios/]
   ];
   try {
     for (const [paper, marks, matching, node, course, unit, lesson, locale, title] of cases) {
@@ -164,6 +167,11 @@ test("new contest concepts open the matching workbook lesson with its source que
         if (node === "difference-of-squares") {
           const content = page.locator("#lesson-polynomial-structure-3");
           assert.match(await content.innerText(), /middle terms.*cancel/);
+        }
+        if (node === "special-right-triangles") {
+          const content = page.locator("#lesson-similarity-right-triangles-3");
+          assert.match(await content.innerText(), /1 : √3 : 2/);
+          assert.match(await content.innerText(), /1 : 1 : √2/);
         }
       } else {
         assert.equal(addressed.searchParams.get("cluster"), unit);

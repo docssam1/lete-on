@@ -276,9 +276,9 @@ Object.assign(window.GFIELDContentTranslations, {
     "Choose a trigonometric ratio based on the reference angle in a right triangle, and find the required length.",
     "在直角三角形中，根据基准角选择三角比，并求出所需的长度。"
   ],
-  "기준각을 θ라고 하면 sin θ = (맞은편 변)/(빗변), cos θ = (이웃한 변)/(빗변), tan θ = (맞은편 변)/(이웃한 변)입니다. 문제의 각을 기준으로 변의 이름을 붙이고, 식을 세운 뒤 단위를 확인합니다.": [
-    "Let θ be the reference angle. Then sin θ = (opposite side)/(hypotenuse), cos θ = (adjacent side)/(hypotenuse), and tan θ = (opposite side)/(adjacent side). Label the sides relative to the angle in the problem, set up an equation, and then check the units.",
-    "设基准角为 θ，则 sin θ = (对边)/(斜边)，cos θ = (邻边)/(斜边)，tan θ = (对边)/(邻边)。根据题目中的角标出各边，列出方程，然后检查单位。"
+  "기준각을 θ라고 하면 sin θ = (맞은편 변)/(빗변), cos θ = (이웃한 변)/(빗변), tan θ = (맞은편 변)/(이웃한 변)입니다. 문제의 각을 기준으로 변의 이름을 붙이고, 식을 세운 뒤 단위를 확인합니다. 30°–60°–90° 삼각형은 정삼각형을 반으로 나누어 만들 수 있고, 각의 크기순으로 맞은편 변의 비는 1 : √3 : 2입니다. 45°–45°–90° 삼각형에서는 두 직각변의 길이가 같아 변의 비가 1 : 1 : √2입니다.": [
+    "Let θ be the reference angle. Then sin θ = (opposite side)/(hypotenuse), cos θ = (adjacent side)/(hypotenuse), and tan θ = (opposite side)/(adjacent side). Label the sides relative to the angle in the problem, set up an equation, and then check the units. Halve an equilateral triangle to get a 30°–60°–90° triangle with opposite sides in the ratio 1 : √3 : 2. In a 45°–45°–90° triangle, the two legs are equal, so the side ratio is 1 : 1 : √2.",
+    "设基准角为 θ，则 sin θ = (对边)/(斜边)，cos θ = (邻边)/(斜边)，tan θ = (对边)/(邻边)。根据题目中的角标出各边，列出方程，然后检查单位。把等边三角形平分可得30°、60°、90°的直角三角形，其对边长比为1 : √3 : 2。45°、45°、90°三角形的两条直角边相等，所以边长比为1 : 1 : √2。"
   ],
   "기준각이 30°이고 빗변이 12m인 직각삼각형에서 맞은편 변을 구하세요.": [
     "In a right triangle with a reference angle of 30° and a hypotenuse of 12 m, find the opposite side.",

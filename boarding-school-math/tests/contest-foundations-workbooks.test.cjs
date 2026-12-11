@@ -138,3 +138,47 @@ test("repeated-trial probabilities agree with enumerated paths and geometric ser
   assert.equal(source.evaluateResponse(items[6], "0.65625"), true);
   assert.match(source.renderVisual(items[6], "zh-Hans"), /<th scope="row">B<\/th><td>25%<\/td><td>75%/);
 });
+
+function compareTrigAnswers(cluster, expected) {
+  const source = workbooks[cluster];
+  const items = [...source.pack.workbookItems, ...source.pack.recheckItems];
+  assert.equal(source.validatePack(), true);
+  assert.equal(items.length, expected.length);
+  for (const [index, item] of items.entries()) {
+    const text = source.formatResult(item);
+    const [numerator, denominator = 1] = text.split("/").map(Number);
+    assert.ok(Math.abs(numerator / denominator - expected[index]) < 1e-10, item.id);
+    assert.equal(source.evaluateResponse(item, text), true, item.id);
+    assert.equal(source.evaluateResponse(item, String(expected[index] + 1)), false, item.id);
+  }
+  return { source, items };
+}
+
+test("trigonometric identities agree with direct angle calculations, including negative fractions", () => {
+  const { acos, asin, atan, cos, sin, tan, PI } = Math;
+  const { source, items } = compareTrigAnswers("contest-trig-identities", [
+    cos(asin(3 / 5)), sin(atan(5 / 12)), sin(acos(-8 / 17)), tan(asin(4 / 5)) ** 2,
+    cos(2 * asin(12 / 13)), sin(2 * acos(4 / 5)), cos(acos(3 / 5) - asin(5 / 13)), sin(asin(8 / 17) + asin(3 / 5)),
+    tan(2 * PI - acos(-7 / 25)), sin(acos(9 / 41)), sin(2 * asin(12 / 13)), cos(acos(15 / 17) + asin(5 / 13))
+  ]);
+  assert.equal(source.evaluateResponse(items[4], "−２３８／３３８"), true);
+  assert.equal(source.evaluateResponse(items[4], "119/169"), false);
+});
+
+test("triangle rules agree with coordinate distances and accept exact signed decimals", () => {
+  const radians = degrees => degrees * Math.PI / 180;
+  const sine = degrees => Math.sin(radians(degrees));
+  const oppositeSquare = (b, c, degrees) => Math.hypot(c - b * Math.cos(radians(degrees)), b * sine(degrees)) ** 2;
+  const acuteB = Math.asin(12 * sine(30) / 8);
+  const { source, items } = compareTrigAnswers("contest-triangle-rules", [
+    7 * sine(90) / sine(30), (10 * sine(60) / sine(45)) ** 2, 6 / (2 * sine(30)),
+    [acuteB, Math.PI - acuteB].filter(angle => angle + radians(30) < Math.PI).length,
+    oppositeSquare(7, 8, 60), oppositeSquare(5, 7, 120), (5 ** 2 + 6 ** 2 - 7 ** 2) / 60,
+    (5 ** 2 + 7 ** 2 - 9 ** 2) / 70, (6 * sine(120) / sine(30)) ** 2,
+    (5 * sine(45) / sine(30)) ** 2, oppositeSquare(6, 9, 60), (7 ** 2 + 8 ** 2 - 13 ** 2) / 112
+  ]);
+  assert.equal(source.evaluateResponse(items[7], "−.1"), true);
+  assert.equal(source.evaluateResponse(items[7], "1/-10"), false);
+  assert.equal(source.evaluateResponse(items[11], "-2/4"), true);
+  assert.match(source.renderVisual(items[4], "en"), /viewBox="0 0 195 158".*60 degrees/);
+});

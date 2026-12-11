@@ -21,17 +21,21 @@
     floorBounds: tr("수직선에서 주어진 수의 양옆에 있는 정수를 찾고 어느 끝을 포함하는지 보세요.", "Locate the neighbouring integers on a number line and check which endpoint is included.", "在数轴上找出相邻整数，并检查哪一边的端点包含在内。"),
     integerGroups: tr("함숫값이 같은 정수들을 구간별로 묶은 뒤, 각 구간에 몇 개가 있는지 확인하세요.", "Group inputs that give the same value, then count the integers in each group.", "把函数值相同的整数按区间分组，再数出各组有多少个整数。"),
     repeatedTrials: tr("첫 시행으로 끝나는 경우와 계속하는 경우를 나누세요. 같은 조건에서 다시 시작하면 같은 확률을 쓸 수 있어요.", "Separate the outcomes that end the process from those that continue it. If the same situation returns, reuse its probability.", "把立即结束与继续的情况分开。如果回到相同情形，就可以沿用相同的概率。"),
-    probabilityStates: tr("직전 결과나 현재 위치를 표시하세요. 다음 상태로 가는 확률을 곱하고, 같은 곳에 이르는 경로를 더하세요.", "Label the previous outcome or current position. Multiply along transitions and add the separate ways to reach the same state.", "标出上一次结果或当前位置。沿转移路径乘概率，再把到达同一状态的不同路径的概率相加。")
+    probabilityStates: tr("직전 결과나 현재 위치를 표시하세요. 다음 상태로 가는 확률을 곱하고, 같은 곳에 이르는 경로를 더하세요.", "Label the previous outcome or current position. Multiply along transitions and add the separate ways to reach the same state.", "标出上一次结果或当前位置。沿转移路径乘概率，再把到达同一状态的不同路径的概率相加。"),
+    trigSigns: tr("제곱의 합으로 크기를 찾고, 단위원에서 사분면에 맞는 부호를 고르세요.", "Find the magnitude using the sum of squares, then use the quadrant to choose the sign.", "用平方和求绝对值，再按所在象限选取符号。"),
+    angleSums: tr("필요한 사인과 코사인 값을 먼저 구한 뒤, 각의 합이나 차에 맞는 공식을 쓰세요.", "Find the needed sine and cosine values before using the correct angle sum or difference formula.", "先求所需的正弦与余弦值，再选用相应的和角或差角公式。"),
+    sineRule: tr("한 각과 그 맞은편 변을 짝짓고, 같은 비를 다른 각과 변의 짝에 쓰세요.", "Pair each angle with its opposite side and use the same ratio for another pair.", "把每个角与其对边配对，再把相同的比值用于另一组角与边。"),
+    cosineRule: tr("끼인각의 양쪽 변과 그 각의 맞은편 변을 표시한 뒤 코사인법칙을 쓰세요.", "Identify the sides around the included angle and the opposite side before using the cosine rule.", "先标出夹角两边与该角的对边，再用余弦定理。")
   };
   function exercise(id, strand, answer, prompt, solution, recheck = false, responseFormat = typeof answer === "number" ? "integer" : "decimal-or-fraction") {
     return Object.freeze({ id, section: recheck ? "recheck" : strand, strand, responseFormat, answer, prompt, solution });
   }
   function fractionParts(value) {
-    const fraction = /^(\d{1,8})\s*\/\s*([1-9]\d{0,7})$/.exec(value);
+    const fraction = /^([+-]?\d{1,8})\s*\/\s*([1-9]\d{0,7})$/.exec(value);
     if (fraction) return [BigInt(fraction[1]), BigInt(fraction[2])];
-    const decimal = /^(\d{0,8})\.(\d{1,8})$/.exec(value);
-    if (decimal) return [BigInt((decimal[1] || "0") + decimal[2]), 10n ** BigInt(decimal[2].length)];
-    if (/^\d{1,8}$/.test(value)) return [BigInt(value), 1n];
+    const decimal = /^([+-]?)(\d{0,8})\.(\d{1,8})$/.exec(value);
+    if (decimal) return [BigInt(decimal[1] + (decimal[2] || "0") + decimal[3]), 10n ** BigInt(decimal[3].length)];
+    if (/^[+-]?\d{1,8}$/.test(value)) return [BigInt(value), 1n];
     return null;
   }
   function workbook(clusterId, copy, strands, workbookItems, recheckItems, renderVisual) {
@@ -44,11 +48,8 @@
       ui: Object.freeze({ sectionLabels: Object.freeze({ ...strands, recheck: checkLabel }) })
     });
     function evaluateResponse(item, response) {
-      const value = String(response).normalize("NFKC").trim();
-      if (typeof item.answer === "number") {
-        const integer = value.replace(/^−/, "-");
-        return /^[+-]?\d{1,10}$/.test(integer) && Number(integer) === item.answer;
-      }
+      const value = String(response).normalize("NFKC").trim().replace(/^−/, "-");
+      if (typeof item.answer === "number") return /^[+-]?\d{1,10}$/.test(value) && Number(value) === item.answer;
       const entered = fractionParts(value);
       if (!entered) return false;
       const [numerator, denominator] = fractionParts(item.answer);
@@ -57,7 +58,7 @@
     function validatePack() {
       const items = [...pack.workbookItems, ...pack.recheckItems];
       if (new Set(items.map(item => item.id)).size !== items.length || items.some(item =>
-        (typeof item.answer === "number" ? !Number.isSafeInteger(item.answer) : !/^\d{1,8}\/[1-9]\d{0,7}$/.test(item.answer)) || !strands[item.strand] ||
+        (typeof item.answer === "number" ? !Number.isSafeInteger(item.answer) : !/^-?\d{1,8}\/[1-9]\d{0,7}$/.test(item.answer)) || !strands[item.strand] ||
         !["ko", "en", "zh-Hans"].every(locale => item.prompt[locale] && item.solution[locale]))) {
         throw new Error("CONTEST_FOUNDATIONS_INVALID_ITEM");
       }
@@ -321,9 +322,99 @@
     repeat("r04", "probabilityStates", "21/64", tr("공정한 동전을 여섯 번 독립적으로 던집니다. 앞면이 연속해서 나오지 않을 확률을 구하세요.", "Flip a fair coin independently six times. Find the probability of no consecutive heads.", "独立地抛一枚均匀的硬币六次。求正面不连续出现的概率。"), tr("가능한 나열 수를 cₙ이라 하면 c₀ = 1, c₁ = 2입니다. 첫 결과가 뒷면이거나 앞면 다음에 뒷면이 오므로 n ≥ 2에서 cₙ = cₙ₋₁ + cₙ₋₂입니다. c₂부터 c₆까지 3, 5, 8, 13, 21이므로 확률은 21/64입니다.", "Let cₙ count valid sequences, with c₀ = 1 and c₁ = 2. Start with tails or with heads followed by tails, giving cₙ = cₙ₋₁ + cₙ₋₂ for n ≥ 2. The counts c₂ through c₆ are 3, 5, 8, 13 and 21, so the probability is 21/64.", "设cₙ为符合条件的序列数，c₀ = 1、c₁ = 2。开头为反面，或先正面再反面，所以当n ≥ 2时，cₙ = cₙ₋₁ + cₙ₋₂。c₂至c₆依次为3、5、8、13、21，概率为21/64。"), true)
   ], renderTransitionTable);
 
+  const trig = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("trig-identity-" + number, strand, answer, prompt, solution, recheck);
+
+  const trigIdentities = workbook("contest-trig-identities", {
+    title: tr("삼각함수의 항등식과 덧셈정리", "Trigonometric identities and angle addition", "三角恒等式与和角公式"),
+    subtitle: tr("단위원에서 부호를 정하고, 두 각을 더하거나 뺀 삼각함수 값을 구해요.", "Use the unit circle to choose signs, then find sine and cosine for angle sums and differences.", "用单位圆确定符号，再求和角与差角的正弦和余弦。"),
+    scopeNotice: tr("사인·코사인·탄젠트의 관계, 덧셈정리와 두 배 각을 다룹니다. 답은 분수나 정확한 소수로 쓰세요.", "Practise the relationships between sine, cosine and tangent, including sum, difference and double-angle formulas. Give exact fractions or decimals.", "练习正弦、余弦、正切的关系，以及和角、差角与倍角公式。用分数或精确小数作答。"),
+    conceptPages: [
+      { title: tr("제곱으로 크기를 구하고 사분면으로 부호를 정하기", "Find the magnitude and choose the sign", "先求绝对值，再确定符号"),
+        body: tr("단위원의 좌표가 (cos θ, sin θ)이므로 sin² θ + cos² θ = 1입니다. 피타고라스 관계에서는 크기만 얻을 수 있어요. 사분면을 보고 각 좌표의 부호를 정합니다. cos θ가 0이 아니면 tan θ = sin θ ÷ cos θ입니다.", "The point (cos θ, sin θ) lies on the unit circle, so sin² θ + cos² θ = 1. Use the quadrant to choose the coordinate signs after finding their magnitudes. When cos θ is nonzero, tan θ = sin θ ÷ cos θ.", "单位圆上点的坐标为(cos θ, sin θ)，所以sin² θ + cos² θ = 1。用平方关系求出绝对值，再由象限确定坐标的符号。cos θ不为0时，tan θ = sin θ ÷ cos θ。"),
+        example: tr("제2사분면에서 sin θ = 5/13이면 cos² θ = 144/169예요. 가로 좌표가 음수이므로 cos θ = −12/13입니다.", "In quadrant II, if sin θ = 5/13 then cos² θ = 144/169. The horizontal coordinate is negative, so cos θ = −12/13.", "在第二象限，若sin θ = 5/13，则cos² θ = 144/169。横坐标为负，所以cos θ = −12/13。") },
+      { title: tr("두 각의 합·차와 두 배 각 구하기", "Find angle sums, differences and doubles", "求和角、差角与二倍角"),
+        body: tr("sin(α + β) = sin α cos β + cos α sin β이고 cos(α + β) = cos α cos β − sin α sin β입니다. β를 −β로 바꾸면 차의 공식을 얻고, β에 α를 넣으면 두 배 각의 공식을 얻어요.", "Use sin(α + β) = sin α cos β + cos α sin β and cos(α + β) = cos α cos β − sin α sin β. Replacing β with −β gives difference formulas. Setting β equal to α gives double-angle formulas.", "sin(α + β) = sin α cos β + cos α sin β，cos(α + β) = cos α cos β − sin α sin β。把β换成−β可得到差角公式，把β换成α可得到二倍角公式。"),
+        example: tr("cos 2θ = cos² θ − sin² θ = 1 − 2sin² θ예요. sin θ = 3/5이면 cos 2θ = 1 − 18/25 = 7/25입니다.", "Since cos 2θ = cos² θ − sin² θ = 1 − 2sin² θ, if sin θ = 3/5 then cos 2θ = 1 − 18/25 = 7/25.", "cos 2θ = cos² θ − sin² θ = 1 − 2sin² θ。若sin θ = 3/5，则cos 2θ = 1 − 18/25 = 7/25。") }
+    ],
+    teacherObservation: tr("사분면을 확인한 뒤 식의 어느 항에 부호가 붙는지 설명하게 하세요. 덧셈정리에서 두 배 각 공식을 만들어 보게 하세요.", "Ask the learner to justify each sign using the quadrant and derive one double-angle formula from an addition formula.", "让学生说明各项符号怎样由象限决定，并用和角公式推导一个二倍角公式。"),
+    reflection: tr("같은 항등식을 두 가지 식으로 나타내기", "Express an identity in two ways", "用两种形式表示同一恒等式"),
+    reflectionPrompt: tr("cos 2θ를 sin θ만 써서 나타내고, cos θ만 써서도 나타내세요. 어떤 값이 주어지면 어느 식이 편한지 설명하세요.", "Write cos 2θ first using only sin θ and then using only cos θ. Explain when each form is easier to use.", "分别只用sin θ和只用cos θ表示cos 2θ，并说明已知什么量时哪种形式更方便。")
+  }, {
+    trigSigns: tr("단위원과 사분면의 부호", "The unit circle and quadrant signs", "单位圆与象限符号"),
+    angleSums: tr("합·차와 두 배 각의 공식", "Sum, difference and double-angle formulas", "和角、差角与二倍角公式")
+  }, [
+    trig("01", "trigSigns", "4/5", tr("θ가 예각이고 sin θ = 3/5입니다. cos θ를 구하세요.", "Angle θ is acute and sin θ = 3/5. Find cos θ.", "θ为锐角，sin θ = 3/5。求cos θ。"), tr("cos² θ = 1 − 9/25 = 16/25입니다. θ가 예각이므로 cos θ = 4/5입니다.", "We have cos² θ = 1 − 9/25 = 16/25. Since θ is acute, cos θ = 4/5.", "cos² θ = 1 − 9/25 = 16/25。θ是锐角，所以cos θ = 4/5。")),
+    trig("02", "trigSigns", "5/13", tr("θ가 예각이고 tan θ = 5/12입니다. sin θ를 구하세요.", "Angle θ is acute and tan θ = 5/12. Find sin θ.", "θ为锐角，tan θ = 5/12。求sin θ。"), tr("직각삼각형에서 θ의 맞은편 변을 5, 빗변이 아닌 이웃 변을 12로 놓으면 빗변은 13입니다. 따라서 sin θ = 5/13입니다.", "Use a right triangle with opposite leg 5 and adjacent leg 12. Its hypotenuse is 13, so sin θ = 5/13.", "取一个直角三角形，θ的对边长为5、邻直角边长为12，则斜边长为13，所以sin θ = 5/13。")),
+    trig("03", "trigSigns", "15/17", tr("θ의 동경이 제2사분면에 있고 cos θ = −8/17입니다. sin θ를 구하세요.", "The terminal side of θ lies in quadrant II and cos θ = −8/17. Find sin θ.", "θ的终边在第二象限，cos θ = −8/17。求sin θ。"), tr("sin² θ = 1 − 64/289 = 225/289입니다. 제2사분면의 세로 좌표는 양수이므로 sin θ = 15/17입니다.", "Since sin² θ = 1 − 64/289 = 225/289 and the vertical coordinate in quadrant II is positive, sin θ = 15/17.", "sin² θ = 1 − 64/289 = 225/289。第二象限的纵坐标为正，所以sin θ = 15/17。")),
+    trig("04", "trigSigns", "16/9", tr("sin θ = 4/5일 때 tan² θ를 구하세요.", "Given sin θ = 4/5, find tan² θ.", "已知sin θ = 4/5，求tan² θ。"), tr("sin² θ = 16/25이므로 cos² θ = 9/25입니다. 두 제곱의 비는 (16/25) ÷ (9/25) = 16/9입니다.", "Since sin² θ = 16/25, cos² θ = 9/25. Their ratio is (16/25) ÷ (9/25) = 16/9.", "sin² θ = 16/25，因此cos² θ = 9/25。二者相除得(16/25) ÷ (9/25) = 16/9。")),
+    trig("05", "angleSums", "-119/169", tr("sin θ = 12/13일 때 cos 2θ를 구하세요.", "Given sin θ = 12/13, find cos 2θ.", "已知sin θ = 12/13，求cos 2θ。"), tr("cos 2θ = 1 − 2sin² θ이므로 1 − 288/169 = −119/169입니다.", "Use cos 2θ = 1 − 2sin² θ to get 1 − 288/169 = −119/169.", "用cos 2θ = 1 − 2sin² θ，得1 − 288/169 = −119/169。")),
+    trig("06", "angleSums", "24/25", tr("예각 θ에서 cos θ = 4/5일 때 sin 2θ를 구하세요.", "Angle θ is acute and cos θ = 4/5. Find sin 2θ.", "θ为锐角，cos θ = 4/5。求sin 2θ。"), tr("θ가 예각이므로 sin θ = 3/5입니다. sin 2θ = 2sin θ cos θ = 2 × 3/5 × 4/5 = 24/25입니다.", "The acute angle has sin θ = 3/5. Thus sin 2θ = 2sin θ cos θ = 2 × 3/5 × 4/5 = 24/25.", "θ为锐角，所以sin θ = 3/5。因此sin 2θ = 2sin θ cos θ = 2 × 3/5 × 4/5 = 24/25。")),
+    trig("07", "angleSums", "56/65", tr("α와 β는 예각입니다. cos α = 3/5, sin β = 5/13일 때 cos(α − β)를 구하세요.", "Acute angles α and β satisfy cos α = 3/5 and sin β = 5/13. Find cos(α − β).", "α与β均为锐角。已知cos α = 3/5、sin β = 5/13，求cos(α − β)。"), tr("sin α = 4/5, cos β = 12/13입니다. cos(α − β) = cos α cos β + sin α sin β = 36/65 + 20/65 = 56/65입니다.", "Here sin α = 4/5 and cos β = 12/13. Thus cos(α − β) = cos α cos β + sin α sin β = 36/65 + 20/65 = 56/65.", "sin α = 4/5，cos β = 12/13。cos(α − β) = cos α cos β + sin α sin β = 36/65 + 20/65 = 56/65。")),
+    trig("08", "angleSums", "77/85", tr("예각 α, β에서 sin α = 8/17, sin β = 3/5입니다. sin(α + β)를 구하세요.", "Acute angles α and β satisfy sin α = 8/17 and sin β = 3/5. Find sin(α + β).", "α与β均为锐角。已知sin α = 8/17、sin β = 3/5，求sin(α + β)。"), tr("cos α = 15/17, cos β = 4/5입니다. sin(α + β) = sin α cos β + cos α sin β = 32/85 + 45/85 = 77/85입니다.", "Here cos α = 15/17 and cos β = 4/5. Thus sin(α + β) = sin α cos β + cos α sin β = 32/85 + 45/85 = 77/85.", "cos α = 15/17，cos β = 4/5。sin(α + β) = sin α cos β + cos α sin β = 32/85 + 45/85 = 77/85。"))
+  ], [
+    trig("r01", "trigSigns", "24/7", tr("θ의 동경이 제3사분면에 있고 cos θ = −7/25입니다. tan θ를 구하세요.", "The terminal side of θ lies in quadrant III and cos θ = −7/25. Find tan θ.", "θ的终边在第三象限，cos θ = −7/25。求tan θ。"), tr("sin² θ = 576/625이고 제3사분면에서 sin θ는 음수이므로 sin θ = −24/25입니다. 두 음수를 나누면 tan θ = 24/7입니다.", "In quadrant III, sin θ is negative, so sin² θ = 576/625 gives sin θ = −24/25. Dividing by cos θ gives tan θ = 24/7.", "sin² θ = 576/625，第三象限的sin θ为负，所以sin θ = −24/25。除以cos θ得tan θ = 24/7。"), true),
+    trig("r02", "trigSigns", "40/41", tr("θ가 예각이고 cos θ = 9/41입니다. sin θ를 구하세요.", "Angle θ is acute and cos θ = 9/41. Find sin θ.", "θ为锐角，cos θ = 9/41。求sin θ。"), tr("sin² θ = 1 − 81/1681 = 1600/1681입니다. θ가 예각이므로 sin θ = 40/41입니다.", "Since sin² θ = 1 − 81/1681 = 1600/1681 and θ is acute, sin θ = 40/41.", "sin² θ = 1 − 81/1681 = 1600/1681。θ为锐角，取正值得40/41。"), true),
+    trig("r03", "angleSums", "120/169", tr("θ가 예각이고 sin θ = 12/13입니다. sin 2θ를 구하세요.", "Angle θ is acute and sin θ = 12/13. Find sin 2θ.", "θ为锐角，sin θ = 12/13。求sin 2θ。"), tr("cos θ = 5/13입니다. sin 2θ = 2 × 12/13 × 5/13 = 120/169입니다.", "The cosine is 5/13, so sin 2θ = 2 × 12/13 × 5/13 = 120/169.", "cos θ = 5/13，所以sin 2θ = 2 × 12/13 × 5/13 = 120/169。"), true),
+    trig("r04", "angleSums", "140/221", tr("α와 β는 예각입니다. cos α = 15/17, sin β = 5/13일 때 cos(α + β)를 구하세요.", "Acute angles α and β satisfy cos α = 15/17 and sin β = 5/13. Find cos(α + β).", "α与β均为锐角。已知cos α = 15/17、sin β = 5/13，求cos(α + β)。"), tr("sin α = 8/17, cos β = 12/13입니다. cos(α + β) = cos α cos β − sin α sin β = 180/221 − 40/221 = 140/221입니다.", "Here sin α = 8/17 and cos β = 12/13. Thus cos(α + β) = cos α cos β − sin α sin β = 180/221 − 40/221 = 140/221.", "sin α = 8/17，cos β = 12/13。cos(α + β) = cos α cos β − sin α sin β = 180/221 − 40/221 = 140/221。"), true)
+  ]);
+
+  const triangle = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("triangle-rule-" + number, strand, answer, prompt, solution, recheck);
+
+  function renderTriangleRule(item, locale) {
+    if (item.id !== "triangle-rule-05") return "";
+    const label = tr("삼각형 ABC에서 AB는 8, AC는 7이고 각 A는 60도입니다. 각 A의 맞은편 BC가 변 a입니다.", "In triangle ABC, AB is 8, AC is 7, and angle A is 60 degrees. BC is side a, opposite A.", "三角形ABC中，AB为8，AC为7，角A为60度。角A的对边BC记作a。");
+    // The shared figure kit generated the 60-degree mark and the text positions from the exact triangle.
+    return `<svg class="contest-triangle-figure" viewBox="0 0 195 158" role="img" aria-label="${text(label, locale)}">
+      <path d="M32 128H160L88 31.005Z" stroke="#1e4631" stroke-width="1.45" fill="none"/>
+      <path d="M52 128A20 20 0 0 0 42 110.7" fill="none" stroke="#222" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-angle='{"id":"32_128_0_60","vx":32,"vy":128,"from":0,"to":60}'/>
+      <g text-anchor="middle" font-size="12" font-weight="400" fill="#222" stroke="none">
+        <text x="59.9" y="115.9" font-size="11" data-angle-label="32_128_0_60">60°</text>
+        <text x="23.6" y="139.4">A</text><text x="168.7" y="139.1">B</text><text x="88" y="24.3">C</text>
+        <text x="49" y="80.3">7</text><text x="96" y="145.3">8</text><text x="134" y="79.3">a</text>
+      </g>
+    </svg>`;
+  }
+
+  const triangleRules = workbook("contest-triangle-rules", {
+    title: tr("사인법칙과 코사인법칙", "Law of sines and law of cosines", "正弦定理与余弦定理"),
+    subtitle: tr("주어진 각과 변을 확인하고 삼각형에 맞는 식을 세워요.", "Use the given angles and sides to choose a rule for the triangle.", "辨认已知的角和边，再选用合适的公式。"),
+    scopeNotice: tr("각 A, B, C의 맞은편 변의 길이를 각각 a, b, c라고 합니다. 답은 정수나 정확한 분수·소수로 쓰세요.", "Let a, b and c be the lengths of the sides opposite angles A, B and C. Give an integer, fraction or exact decimal.", "角A、B、C的对边长分别记作a、b、c。用整数、分数或精确小数作答。"),
+    conceptPages: [
+      { title: tr("사인법칙으로 각과 맞은편 변을 연결하기", "Pair opposite angles and sides with the law of sines", "用正弦定理联系角与对边"),
+        body: tr("한 삼각형에서 a ÷ sin A = b ÷ sin B = c ÷ sin C = 2R입니다. R은 외접원의 반지름이에요. 한 각의 사인값만 구했다면 같은 사인값을 갖는 보각도 확인하고, 삼각형의 내각의 합을 적용해요.", "In a triangle, a ÷ sin A = b ÷ sin B = c ÷ sin C = 2R, where R is the circumradius. When solving for an angle from its sine, also check the supplementary angle and the angle sum of a triangle.", "在三角形中，a ÷ sin A = b ÷ sin B = c ÷ sin C = 2R，其中R是外接圆半径。由正弦值求角时，还要检查它的补角是否符合三角形内角和。"),
+        example: tr("A = 30°, B = 90°, a = 4이면 a ÷ sin A = 8입니다. sin B = 1이므로 b = 8입니다.", "If A = 30°, B = 90° and a = 4, then a ÷ sin A = 8. Since sin B = 1, b = 8.", "若A = 30°、B = 90°、a = 4，则a ÷ sin A = 8。因为sin B = 1，所以b = 8。") },
+      { title: tr("코사인법칙에서 끼인각 확인하기", "Identify the included angle in the law of cosines", "在余弦定理中辨认夹角"),
+        body: tr("변 b와 c 사이의 각이 A이면, 그 맞은편 변은 a입니다. a² = b² + c² − 2bc cos A예요. 세 변을 알면 식을 cos A에 대해 정리할 수 있습니다. A가 직각이면 cos A = 0이라 피타고라스 정리가 됩니다.", "Angle A lies between sides b and c, so the opposite side is a. The law of cosines gives a² = b² + c² − 2bc cos A. With three sides, rearrange to find cos A. When A is a right angle, cos A is zero and the rule reduces to Pythagoras' theorem.", "角A是边b与c的夹角，边a在它的对面。余弦定理给出a² = b² + c² − 2bc cos A。已知三边时可变形求cos A。A为直角时cos A = 0，公式化为勾股定理。"),
+        example: tr("b = 5, c = 8, A = 60°이면 a² = 25 + 64 − 2 × 5 × 8 × 1/2 = 49이므로 a = 7입니다.", "If b = 5, c = 8 and A = 60°, then a² = 25 + 64 − 2 × 5 × 8 × 1/2 = 49, so a = 7.", "若b = 5、c = 8、A = 60°，则a² = 25 + 64 − 2 × 5 × 8 × 1/2 = 49，所以a = 7。") }
+    ],
+    teacherObservation: tr("계산하기 전에 어떤 각과 변이 짝인지 학생이 짚도록 하세요. 두 각 후보가 나오면 각의 합으로 둘 다 가능한지 확인하게 하세요.", "Ask the learner to point to the angle and side pairs before calculating. If two angles have the same sine, check both against the triangle angle sum.", "先请学生指出各角与对边，再计算。如果有两个角的正弦相同，就用内角和分别检验。"),
+    reflection: tr("같은 두 변으로 끼인각 바꾸기", "Change the included angle while keeping two sides fixed", "保持两边不变，改变夹角"),
+    reflectionPrompt: tr("b = 5, c = 8을 그대로 두고 각 A를 60°에서 120°로 바꾸세요. 변 a가 왜 길어지는지 코사인법칙으로 설명하세요.", "Keep b = 5 and c = 8, and change A from 60° to 120°. Explain with the law of cosines why side a gets longer.", "保持b = 5和c = 8，把A从60°改为120°。用余弦定理解释为什么边a变长。")
+  }, {
+    sineRule: tr("각과 맞은편 변", "Angles and opposite sides", "角与对边"),
+    cosineRule: tr("끼인각과 세 변", "The included angle and three sides", "夹角与三边")
+  }, [
+    triangle("01", "sineRule", 14, tr("A = 30°, B = 90°, a = 7입니다. b를 구하세요.", "Given A = 30°, B = 90° and a = 7, find b.", "已知A = 30°、B = 90°、a = 7。求b。"), tr("b = a × sin B ÷ sin A = 7 × 1 ÷ (1/2) = 14입니다.", "Use b = a × sin B ÷ sin A = 7 × 1 ÷ (1/2) = 14.", "b = a × sin B ÷ sin A = 7 × 1 ÷ (1/2) = 14。")),
+    triangle("02", "sineRule", 150, tr("A = 45°, B = 60°, a = 10입니다. b²을 구하세요.", "Given A = 45°, B = 60° and a = 10, find b².", "已知A = 45°、B = 60°、a = 10。求b²。"), tr("b = 10 × sin 60° ÷ sin 45°입니다. 제곱하면 b² = 100 × (3/4) ÷ (1/2) = 150입니다.", "Start with b = 10 × sin 60° ÷ sin 45°. Squaring gives b² = 100 × (3/4) ÷ (1/2) = 150.", "由b = 10 × sin 60° ÷ sin 45°，平方得b² = 100 × (3/4) ÷ (1/2) = 150。")),
+    triangle("03", "sineRule", 6, tr("B = 30°, b = 6입니다. 이 삼각형의 외접원 반지름을 구하세요.", "Given B = 30° and b = 6, find the circumradius of the triangle.", "已知B = 30°、b = 6。求这个三角形的外接圆半径。"), tr("지름 2R = b ÷ sin B = 6 ÷ (1/2) = 12입니다. 반지름은 6입니다.", "The diameter is 2R = b ÷ sin B = 6 ÷ (1/2) = 12, so the radius is 6.", "直径2R = b ÷ sin B = 6 ÷ (1/2) = 12，因此半径为6。")),
+    triangle("04", "sineRule", 2, tr("A = 30°, a = 8, b = 12입니다. 각 B의 크기로 가능한 값은 몇 개인가요?", "Given A = 30°, a = 8 and b = 12, how many values can angle B have?", "已知A = 30°、a = 8、b = 12。角B有多少个可能值？"), tr("sin B = 12 × (1/2) ÷ 8 = 3/4입니다. 예각 해는 30°와 90° 사이이며, 그 보각은 90°와 150° 사이입니다. 둘 다 150°보다 작아 내각 C를 양수로 만들 수 있습니다.", "We find sin B = 12 × (1/2) ÷ 8 = 3/4. The acute angle lies between 30° and 90°, and its supplement between 90° and 150°. Both are below 150°, so each leaves a positive angle C.", "sin B = 12 × (1/2) ÷ 8 = 3/4。锐角解在30°到90°之间，其补角在90°到150°之间。两个值都小于150°，所以都能使角C为正。")),
+    triangle("05", "cosineRule", 57, tr("b = 7, c = 8, A = 60°입니다. a²을 구하세요.", "Given b = 7, c = 8 and A = 60°, find a².", "已知b = 7、c = 8、A = 60°。求a²。"), tr("a² = 7² + 8² − 2 × 7 × 8 × cos 60°입니다. cos 60° = 1/2이므로 a² = 49 + 64 − 56 = 57입니다.", "Use a² = 7² + 8² − 2 × 7 × 8 × cos 60°. Since cos 60° = 1/2, a² = 49 + 64 − 56 = 57.", "a² = 7² + 8² − 2 × 7 × 8 × cos 60°。cos 60° = 1/2，所以a² = 49 + 64 − 56 = 57。")),
+    triangle("06", "cosineRule", 109, tr("b = 5, c = 7, A = 120°입니다. a²을 구하세요.", "Given b = 5, c = 7 and A = 120°, find a².", "已知b = 5、c = 7、A = 120°。求a²。"), tr("cos 120° = −1/2이므로 a² = 25 + 49 − 2 × 5 × 7 × (−1/2) = 109입니다.", "Use cos 120° = −1/2 to get a² = 25 + 49 − 2 × 5 × 7 × (−1/2) = 109.", "cos 120° = −1/2，所以a² = 25 + 49 − 2 × 5 × 7 × (−1/2) = 109。")),
+    triangle("07", "cosineRule", "1/5", tr("a = 7, b = 5, c = 6입니다. cos A를 구하세요.", "Given a = 7, b = 5 and c = 6, find cos A.", "已知a = 7、b = 5、c = 6。求cos A。"), tr("cos A = (b² + c² − a²) ÷ (2bc) = (25 + 36 − 49) ÷ 60 = 1/5입니다.", "Rearrange to get cos A = (b² + c² − a²) ÷ (2bc) = (25 + 36 − 49) ÷ 60 = 1/5.", "变形得cos A = (b² + c² − a²) ÷ (2bc) = (25 + 36 − 49) ÷ 60 = 1/5。")),
+    triangle("08", "cosineRule", "-1/10", tr("a = 9, b = 5, c = 7입니다. cos A를 구하세요.", "Given a = 9, b = 5 and c = 7, find cos A.", "已知a = 9、b = 5、c = 7。求cos A。"), tr("cos A = (25 + 49 − 81) ÷ 70 = −7/70 = −1/10입니다. 코사인값이 음수이므로 각 A는 둔각입니다.", "We get cos A = (25 + 49 − 81) ÷ 70 = −7/70 = −1/10. The negative cosine shows that angle A is obtuse.", "cos A = (25 + 49 − 81) ÷ 70 = −7/70 = −1/10。余弦为负，所以角A为钝角。"))
+  ], [
+    triangle("r01", "sineRule", 108, tr("A = 30°, C = 120°, a = 6입니다. c²을 구하세요.", "Given A = 30°, C = 120° and a = 6, find c².", "已知A = 30°、C = 120°、a = 6。求c²。"), tr("c = 6 × sin 120° ÷ sin 30°입니다. sin 120° = sin 60°이므로 c² = 36 × (3/4) ÷ (1/4) = 108입니다.", "Start with c = 6 × sin 120° ÷ sin 30°. As sin 120° = sin 60°, c² = 36 × (3/4) ÷ (1/4) = 108.", "c = 6 × sin 120° ÷ sin 30°。因为sin 120° = sin 60°，所以c² = 36 × (3/4) ÷ (1/4) = 108。"), true),
+    triangle("r02", "sineRule", 50, tr("A = 45°, B = 30°, b = 5입니다. a²을 구하세요.", "Given A = 45°, B = 30° and b = 5, find a².", "已知A = 45°、B = 30°、b = 5。求a²。"), tr("a = 5 × sin 45° ÷ sin 30°입니다. 이를 제곱하면 a² = 25 × (1/2) ÷ (1/4) = 50입니다.", "Use a = 5 × sin 45° ÷ sin 30°. Squaring gives a² = 25 × (1/2) ÷ (1/4) = 50.", "a = 5 × sin 45° ÷ sin 30°。平方得a² = 25 × (1/2) ÷ (1/4) = 50。"), true),
+    triangle("r03", "cosineRule", 63, tr("b = 6, c = 9, A = 60°입니다. a²을 구하세요.", "Given b = 6, c = 9 and A = 60°, find a².", "已知b = 6、c = 9、A = 60°。求a²。"), tr("a² = 36 + 81 − 2 × 6 × 9 × (1/2) = 63입니다.", "The law of cosines gives a² = 36 + 81 − 2 × 6 × 9 × (1/2) = 63.", "用余弦定理得a² = 36 + 81 − 2 × 6 × 9 × (1/2) = 63。"), true),
+    triangle("r04", "cosineRule", "-1/2", tr("삼각형의 세 변의 길이는 7, 8, 13입니다. 가장 큰 각의 코사인값을 구하세요.", "A triangle has sides 7, 8 and 13. Find the cosine of its largest angle.", "三角形的三边长为7、8、13。求最大角的余弦。"), tr("가장 큰 각은 가장 긴 변 13의 맞은편입니다. 코사인값은 (49 + 64 − 169) ÷ (2 × 7 × 8) = −1/2입니다.", "The largest angle is opposite the longest side 13. Its cosine is (49 + 64 − 169) ÷ (2 × 7 × 8) = −1/2.", "最大角是最长边13所对的角。它的余弦为(49 + 64 − 169) ÷ (2 × 7 × 8) = −1/2。"), true)
+  ], renderTriangleRule);
+
   return Object.freeze({
     "contest-remainders": remainders, "contest-counting": arrangements,
     "contest-geometric-probability": geometricProbability, "contest-extrema": extrema,
-    "contest-floor-ceiling": integerParts, "contest-recursive-probability": recursiveProbability
+    "contest-floor-ceiling": integerParts, "contest-recursive-probability": recursiveProbability,
+    "contest-trig-identities": trigIdentities, "contest-triangle-rules": triangleRules
   });
 });
