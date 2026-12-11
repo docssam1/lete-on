@@ -8,7 +8,7 @@ const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "gra
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 45);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 47);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -108,4 +108,21 @@ test("practice availability exactly matches existing authored banks; no empty ta
       assert.equal(graph.practiceCounts[node.id][program] || 0, count, node.id + ":" + program);
     }
   }
+});
+
+test("verified review routes use exact form and question without changing source classifications", () => {
+  const reference = require("../competition/amc-original-item-concept-reference.js");
+  const source = reference.referenceFor("amc10", 2022, "A", 18);
+  assert.deepEqual(graph.reviewTags(source), [...source.sourceConcepts, "plane-transformations"]);
+  assert.deepEqual(source.sourceConcepts, ["transformation", "pattern-recognition"]);
+  const spring = reference.referenceFor("amc12", 2021, "B", 5);
+  const fall = reference.referenceFor("amc12", 2021, "D", 5);
+  assert.ok(graph.reviewTags(spring).includes("plane-transformations"));
+  assert.ok(!graph.reviewTags(fall).includes("plane-transformations"));
+  const game = reference.referenceFor("amc10", 2020, "B", 16);
+  assert.deepEqual(graph.reviewTags(game), game.sourceConcepts);
+  assert.deepEqual(graph.forTags(graph.reviewTags(game)), []);
+  const triangle = reference.referenceFor("aime", 2020, "I", 1);
+  assert.ok(graph.reviewTags(triangle).includes("triangle-interior-exterior-angles"));
+  assert.deepEqual(graph.reviewTags(null), []);
 });

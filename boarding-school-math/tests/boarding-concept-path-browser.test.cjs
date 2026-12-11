@@ -142,7 +142,9 @@ test("new contest concepts open the matching workbook lesson with its source que
     ["amc10&year=2026&form=B&grade=9", [3], "3", "solid-measurement", "unit", "contest-solid-measurement", 0, "en", /radius of the circular slice/],
     ["amc8&year=2023&grade=7", [17], "17", "polyhedron-net", "unit", "contest-polyhedron", 0, "ko", /마주 보는 면/],
     ["amc10&year=2023&form=A&grade=9", [18], "18", "polyhedron-net", "unit", "contest-polyhedron", 0, "zh-Hans", /凸多面体/],
-    ["aime&year=2024&form=I&grade=10", [14], "14", "solid-measurement", "unit", "contest-solid-measurement", 0, "en", /space diagonal/]
+    ["aime&year=2024&form=I&grade=10", [14], "14", "solid-measurement", "unit", "contest-solid-measurement", 0, "en", /space diagonal/],
+    ["amc10&year=2022&form=A&grade=9", [18, 23], "18,23", "plane-transformations", "unit", "contest-figure-transformations", 0, "zh-Hans", /反射/],
+    ["aime&year=2020&form=I&grade=10", [1], "1", "triangle-angles", "unit", "contest-triangle-angles", 0, "en", /exterior angle/]
   ];
   try {
     for (const [paper, marks, matching, node, course, unit, lesson, locale, title] of cases) {
@@ -155,6 +157,11 @@ test("new contest concepts open the matching workbook lesson with its source que
       assert.equal(source.searchParams.get("sourceQuestions"), matching);
       const practice = new URL(await page.locator("#report-follow-up-link").getAttribute("href"), base);
       assert.equal(practice.searchParams.get("sourceQuestions"), marks.join(","));
+      if (node === "plane-transformations") {
+        const tags = practice.searchParams.get("sourceConcepts").split(",");
+        assert.ok(tags.includes("transformation") && tags.includes("symmetry"));
+        assert.ok(!tags.includes("plane-transformations"));
+      }
       await concept.click();
       await page.locator(`[data-concept-node="${node}"][aria-pressed="true"]`).waitFor();
       const contestPractice = page.locator('.concept-path-detail a[href*="practice.html"]');

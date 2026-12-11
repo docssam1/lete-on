@@ -258,3 +258,40 @@ test("polyhedron problems agree with incidence counts, cube layers and planar pa
     2 * (3 * 4 + 4 * 5 + 3 * 5), colouredCubes(5, 1), 10 - 2, 1 + selections(5, 2).length - 5 + selections(5, 4).length
   ]);
 });
+
+test("figure transformations agree with point reflections, rotation matrices and shaded-cell orbits", () => {
+  const reflect = (x, axis) => axis - (x - axis);
+  const firstReflection = reflect(-3, 2);
+  const turn = ([x, y], [cx, cy], angle) => {
+    const theta = angle * Math.PI / 180;
+    return [Math.round(cx + (x - cx) * Math.cos(theta) - (y - cy) * Math.sin(theta)),
+      Math.round(cy + (x - cx) * Math.sin(theta) + (y - cy) * Math.cos(theta))];
+  };
+  const undo = ([x, y]) => [-y - 4, -x + 2];
+  const sum = values => values.reduce((a, b) => a + b, 0);
+  function addedCells(rows, columns, given) {
+    const positions = given.flatMap(([r, c]) => [[r, c], [rows + 1 - r, c], [r, columns + 1 - c], [rows + 1 - r, columns + 1 - c]]);
+    return new Set(positions.map(pair => pair.join(":"))).size - given.length;
+  }
+  const repeated = Array.from({ length: 49 }).reduce(([x, y]) => turn([x, -y], [0, 0], 90), [2, -7]);
+  checkAnswers("contest-figure-transformations", [
+    firstReflection, sum(turn([5, 1], [2, -1], 90)), sum(undo([5, -3])), reflect(reflect(7, -2), 3) - 7,
+    addedCells(3, 5, [[1, 1], [2, 2]]), 1 + addedCells(4, 4, [[1, 2]]), 360 / 3, repeated[0],
+    turn([0, 5], [3, 1], 180)[1], sum(turn([8, -3], [0, 0], 180)), addedCells(5, 7, [[1, 4], [3, 2]]), 360 / 3
+  ]);
+});
+
+test("triangle angle answers agree with exhaustive angles and the given diagram", () => {
+  const degrees = Array.from({ length: 179 }, (_, i) => i + 1);
+  const missing = (a, b) => degrees.find(c => a + b + c === 180);
+  const base = vertex => degrees.find(deg => 2 * deg + vertex === 180);
+  checkAnswers("contest-triangle-angles", [
+    missing(48, 73), missing(180 - 134, 51), degrees.find(x => x + 10 + 2 * x + 3 * x - 10 === 360),
+    missing(58 / 2, missing(58, 44)), base(40), missing(180 - 128, 180 - 128), base(60) - 38, base(32) - 30,
+    missing(49, 63), 180 - missing(55, 67), missing(73, 73), missing(180 - 119, 180 - 119)
+  ]);
+  const source = workbooks["contest-triangle-angles"];
+  const svg = source.renderVisual(source.pack.workbookItems[4], "en");
+  const mark = JSON.parse(svg.match(/data-angle='([^']+)'/)[1]);
+  assert.deepEqual([mark.vx, mark.vy, mark.to - mark.from], [74, 16, 40]);
+});

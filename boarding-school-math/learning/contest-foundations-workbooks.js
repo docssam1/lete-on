@@ -34,6 +34,10 @@
     solidDimensions: tr("어떤 길이가 서로 수직인지 표시하고, 필요한 값이 길이인지 부피인지 확인하세요.", "Identify the perpendicular dimensions and check whether you need a length or a volume.", "找出相互垂直的长度，再确认所求的是长度还是体积。"),
     curvedSolids: tr("구·반구·원뿔 중 해당하는 부피 공식을 고르세요. 구의 단면에서는 중심부터 자르는 평면까지의 수선에 주목하세요.", "Choose the volume formula for the sphere, hemisphere or cone. For a sphere’s slice, look at the perpendicular from the centre to the cutting plane.", "选用球、半球或圆锥相应的体积公式。求球的截面时，先找球心到截平面的垂线。"),
     netsAndFaces: tr("전개도를 접었을 때 붙는 모서리와 마주 보는 면을 확인하세요.", "Track which edges meet and which faces end up opposite when the net folds.", "观察展开图折起时哪些棱相接、哪些面相对。"),
+    coordinateMoves: tr("이동을 차례대로 쓰고, 거꾸로 풀 때는 마지막 이동부터 되돌리세요.", "List the moves in order. To work backwards, undo the last move first.", "按次序写出每步变换。逆推时先撤销最后一步。"),
+    figureSymmetry: tr("축이나 중심을 표시하고, 옮긴 칸이나 꼭짓점이 어디에 놓이는지 확인하세요.", "Mark the axis or centre and track where each cell or vertex lands.", "标出对称轴或中心，检查每个格子或顶点移到哪里。"),
+    angleSums: tr("삼각형, 직선 또는 한 점 둘레 중 어떤 각의 합을 쓸지 확인하세요.", "Decide whether to add angles in a triangle, on a straight line, or around a point.", "判断要用三角形内角和、直线上的角度和，还是周角。"),
+    equalSideAngles: tr("길이가 같은 변에 표시하고, 각 변의 맞은편 각을 찾으세요.", "Mark the equal sides and find the angles opposite them.", "标出等长的边，再找各边所对的角。"),
     eulerCounts: tr("각 모서리는 두 면에 속합니다. 꼭짓점, 모서리, 면을 구분해 V − E + F = 2에 넣으세요.", "Each edge belongs to two faces. Distinguish vertices, edges and faces before using V − E + F = 2.", "每条棱属于两个面。区分顶点、棱、面，再代入V − E + F = 2。")
   };
   function exercise(id, strand, answer, prompt, solution, recheck = false, responseFormat = typeof answer === "number" ? "integer" : "decimal-or-fraction") {
@@ -613,12 +617,109 @@
     polyhedron("r04", "eulerCounts", 11, tr("정오각형에 대각선을 모두 긋습니다. 내부 교점에서는 대각선이 두 개씩 만납니다. 정오각형 안쪽은 몇 영역으로 나뉘나요?", "Draw all diagonals of a regular pentagon. Exactly two diagonals meet at each interior intersection. How many regions are inside the pentagon?", "画出正五边形的所有对角线。每个内部交点恰有两条对角线相交。五边形内部有多少个区域？"), tr("대각선 5개는 각각 다른 대각선 2개와 안쪽에서 만납니다. 교점을 두 번씩 셌으므로 내부 교점은 5개입니다. V = 5 + 5 = 10이고, E = 5 + 5 × 3 = 20입니다. 바깥쪽을 빼면 안쪽 영역은 20 − 10 + 1 = 11개입니다.", "Each of the five diagonals crosses two others inside, so there are five intersections. Thus V = 5 + 5 = 10 and E = 5 + 5 × 3 = 20. The number of bounded regions is 20 − 10 + 1 = 11.", "5条对角线各与另两条在内部相交，每个交点被数两次，所以有5个交点。V = 5 + 5 = 10，E = 5 + 5 × 3 = 20。去掉外部区域，内部区域数为20 − 10 + 1 = 11。"), true)
   ], renderPolyhedronFigure);
 
+  const move = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("figure-move-" + number, strand, answer, prompt, solution, recheck);
+
+  function renderSymmetryGrid(item, locale) {
+    if (item.id !== "figure-move-05") return "";
+    const label = tr("위에서 첫째 줄의 왼쪽 첫째 칸과 둘째 줄의 왼쪽 둘째 칸이 칠해진 3행 5열 격자입니다.", "Three rows and five columns. The first cell of the top row and the second cell of the middle row are shaded.", "这是3行5列的方格。从左数，第一行第1格和第二行第2格已涂色。");
+    return `<svg class="contest-symmetry-grid" viewBox="0 0 150 100" role="img" aria-label="${text(label, locale)}">
+      <rect x="15" y="14" width="24" height="24" fill="#7ea78c"/><rect x="39" y="38" width="24" height="24" fill="#7ea78c"/>
+      <path d="M15 14H135V86H15ZM39 14V86M63 14V86M87 14V86M111 14V86M15 38H135M15 62H135" fill="none" stroke="#1e4631" stroke-width="1.2"/>
+    </svg>`;
+  }
+
+  const figureTransformations = workbook("contest-figure-transformations", {
+    title: tr("평행이동·회전·대칭이동", "Translations, rotations and reflections", "平移、旋转与反射"),
+    subtitle: tr("대응하는 점을 표시하고, 도형이 어떻게 옮겨지는지 한 단계씩 확인해요.", "Mark corresponding points and track each move in order.", "标出对应点，按次序跟踪图形的每次变换。"),
+    scopeNotice: tr("좌표 변환, 여러 이동의 순서와 도형의 대칭을 연습합니다. 물음에서 요구하는 수만 쓰세요.", "Practise coordinate transformations, their order, and symmetry of figures. Enter only the requested number.", "练习坐标变换、变换次序和图形的对称。只填写所求的数。"),
+    conceptPages: [
+      { title: tr("이동을 한 단계씩 나타내기", "Track one move at a time", "逐步记录每次变换"),
+        body: tr("평행이동은 모든 점에 같은 이동량을 더해요. 직선에 대칭인 두 점은 그 직선에서 수직으로 같은 거리에 있어요. 회전할 때는 각 점과 회전 중심 사이의 거리가 그대로입니다. 원래 위치를 찾으려면 마지막 이동부터 거꾸로 적용해요.", "A translation adds the same displacement to every point. A point and its reflection are at equal perpendicular distances from the mirror line. A rotation preserves each point’s distance to its centre. To recover the start, undo the last move first.", "平移给每个点加上相同的位移。一个点和它的反射像到对称轴的垂直距离相同。旋转保持各点到旋转中心的距离。要找回原位置，先撤销最后一步变换。"),
+        example: tr("점 (5, 2)를 (2, 1)을 중심으로 90° 반시계 방향으로 회전해요. 중심에서 점까지의 이동량 (3, 1)을 (−1, 3)으로 돌린 뒤 중심 좌표를 더하면 (1, 4)입니다.", "Rotate (5, 2) 90° anticlockwise about (2, 1). The displacement (3, 1) from the centre turns into (−1, 3). Add the centre to get (1, 4).", "把(5, 2)绕(2, 1)逆时针旋转90°。相对旋转中心的位移(3, 1)变为(−1, 3)。加上中心坐标，得到(1, 4)。") },
+      { title: tr("옮긴 도형이 원래 도형과 겹치는지 확인하기", "Check which moves preserve the figure", "检查变换后的图形是否与原图重合"),
+        body: tr("대칭이 되는지 확인하려면 도형의 테두리와 안쪽 표시를 모두 비교해요. 격자에서 가로축·세로축 대칭을 모두 만들려면 한 칸을 각 축에 따로 대칭이동한 칸과 두 축에 차례로 대칭이동한 칸을 확인해요. 축 위에 있는 칸은 같은 자리에 남을 수 있습니다.", "Check the outline and every mark inside it. For both horizontal and vertical grid symmetry, find the images after each reflection and after both. A cell lying on an axis may stay in place.", "检查图形的外框和内部记号。要让方格同时关于横轴和纵轴对称，找出每格分别反射一次和依次反射两次的位置。在对称轴上的格子可能留在原处。"),
+        example: tr("가운데 가로축과 세로축을 가진 5행 5열 격자에서 맨 위 왼쪽 칸의 대응 칸은 나머지 세 모서리 칸입니다. 가운데 칸은 두 축 위에 있으므로 추가로 칠할 칸이 없어요.", "In a 5-by-5 grid, the top-left cell matches the other three corner cells. The centre lies on both axes, so it adds no new cells.", "在5×5的方格中，左上角的一格对应其余三个角格。中心格位于两条对称轴上，因此无需另涂格子。") }
+    ],
+    teacherObservation: tr("좌표를 계산하기 전에 대칭축 또는 회전 중심을 표시하게 하세요. 여러 이동을 거꾸로 적용할 때는 각 단계의 순서를 확인하세요.", "Have students mark the axis or centre before calculating coordinates. Ask them to name the order in which they undo the moves.", "让学生先标出对称轴或旋转中心，再计算坐标。请他们说出撤销各步变换的次序。"),
+    reflection: tr("이동의 순서를 바꾸면", "Change the order of the moves", "交换变换的次序"),
+    reflectionPrompt: tr("점 (1, 2)를 오른쪽으로 3만큼 평행이동한 뒤 y축에 대칭이동한 결과를 구하세요. 두 이동의 순서를 바꿔 결과를 비교하세요.", "Translate (1, 2) three units to the right, then reflect it in the y-axis. Reverse the order and compare the two results.", "把(1, 2)向右平移3个单位，再关于y轴反射。交换两步的次序，比较所得结果。")
+  }, {
+    coordinateMoves: tr("좌표와 이동의 순서", "Coordinates and order of moves", "坐标与变换次序"),
+    figureSymmetry: tr("도형의 대칭과 반복", "Symmetry and repetition", "图形的对称与重复")
+  }, [
+    move("01", "coordinateMoves", 7, tr("점 (−3, 2)를 직선 x = 2에 대하여 대칭이동합니다. 옮긴 점의 x좌표를 구하세요.", "Reflect (−3, 2) in the line x = 2. Find the x-coordinate of the image.", "把点(−3, 2)关于直线x = 2反射。求像的x坐标。"), tr("원래 점은 직선보다 왼쪽으로 5만큼 떨어져 있습니다. 옮긴 점은 오른쪽으로 같은 거리만큼 떨어져 있으므로 x좌표는 2 + 5 = 7입니다.", "The point is five units to the left of the line. Its image is five units to the right, so x = 2 + 5 = 7.", "原来的点位于直线左边5个单位，像在右边5个单位，所以x = 2 + 5 = 7。")),
+    move("02", "coordinateMoves", 2, tr("점 (5, 1)을 (2, −1)을 중심으로 90° 반시계 방향으로 회전합니다. 옮긴 점의 두 좌표의 합을 구하세요.", "Rotate (5, 1) 90° anticlockwise about (2, −1). Find the sum of the image coordinates.", "把(5, 1)绕(2, −1)逆时针旋转90°。求像的两个坐标之和。"), tr("중심에서 점까지의 이동량 (3, 2)를 (−2, 3)으로 돌립니다. 중심을 더하면 (0, 2)이므로 좌표의 합은 2입니다.", "Rotate the displacement (3, 2) to (−2, 3). Adding the centre gives (0, 2), so the sum is 2.", "把相对中心的位移(3, 2)旋转为(−2, 3)。加上中心坐标得(0, 2)，所以坐标之和为2。")),
+    move("03", "coordinateMoves", -4, tr("점을 오른쪽으로 4, 아래로 2만큼 평행이동한 뒤 직선 y = −x에 대하여 대칭이동했더니 (5, −3)이 되었습니다. 처음 점의 두 좌표의 합을 구하세요.", "Translate a point four units right and two units down, then reflect it in y = −x to reach (5, −3). Find the sum of the original coordinates.", "将一个点向右平移4个单位、向下平移2个单位，再关于y = −x反射，得到(5, −3)。求原来两个坐标之和。"), tr("대칭이동을 되돌리면 (5, −3)이 (3, −5)로 바뀝니다. 여기서 왼쪽으로 4, 위로 2만큼 이동하면 (−1, −3)이므로 합은 −4입니다.", "Undo the reflection to get (3, −5). Then move four units left and two up to (−1, −3). The sum is −4.", "先撤销反射，得到(3, −5)。再向左平移4个单位、向上平移2个单位，得到(−1, −3)，坐标和是−4。")),
+    move("04", "coordinateMoves", 10, tr("한 점을 직선 x = −2, x = 3에 차례로 대칭이동합니다. 최종 x좌표에서 처음 x좌표를 뺀 값을 구하세요.", "Reflect a point first in x = −2 and then in x = 3. Subtract the original x-coordinate from the final one.", "将一个点先关于x = −2反射，再关于x = 3反射。求最终x坐标减去原x坐标的值。"), tr("처음 x좌표를 x라고 하면 첫 단계는 −4 − x입니다. 다음 단계는 6 − (−4 − x) = x + 10입니다. 처음보다 10 커집니다.", "Starting with x, the first image has coordinate −4 − x. The second is 6 − (−4 − x) = x + 10. The increase is 10.", "原x坐标为x，第一次反射后为−4 − x，第二次为6 − (−4 − x) = x + 10，所以增加10。")),
+    move("05", "figureSymmetry", 4, tr("가운데 가로선과 세로선이 모두 대칭축이 되도록 칸을 더 칠합니다. 최소 몇 칸을 더 칠해야 하나요?", "Shade more cells so that both centre lines are symmetry axes. What is the least number of extra cells to shade?", "再涂一些格子，使中间的横线和竖线都是对称轴。最少还要涂几格？"), tr("맨 위 왼쪽 칸은 나머지 세 모서리 칸과 대응합니다. 가운데 줄의 칸은 가로축 위에 있고 세로축으로 대칭인 칸만 하나 더 필요합니다. 합은 3 + 1 = 4입니다.", "The top-left cell needs the other three corners. The cell in the middle row lies on the horizontal axis and needs one more cell across the vertical axis. That gives 3 + 1 = 4.", "左上角格需要补涂其他三个角格。中间一行的已涂格在横轴上，只需补涂其竖轴对称格。共需3 + 1 = 4格。")),
+    move("06", "figureSymmetry", 4, tr("직사각형 종이를 가로와 세로의 가운데 선을 따라 한 번씩 접습니다. 접은 종이의 안쪽에 구멍 하나를 뚫으면, 완전히 펼쳤을 때 구멍은 몇 개인가요?", "Fold a rectangle once along each centre line. Punch one hole strictly inside the folded piece. How many holes are visible after unfolding?", "沿长方形的横向和纵向中线各折一次，在折好的纸内部打一个孔。完全展开后有几个孔？"), tr("첫 번째로 펼치면 구멍과 그 대칭인 구멍 두 개가 됩니다. 나머지 접힌 선에서도 두 구멍이 한 번씩 대칭이동하므로 모두 4개입니다.", "The first unfolding gives the original hole and its mirror image. The second reflects both holes, giving four altogether.", "第一次展开得到原孔和它的对称孔。第二次展开时两个孔各自再得到一个对称孔，所以共有4个。")),
+    move("07", "figureSymmetry", 120, tr("표시가 없는 정삼각형을 중심에서 회전해 처음 도형에 포갭니다. 0°보다 큰 가장 작은 회전각은 몇 도인가요?", "Rotate an unmarked equilateral triangle about its centre so it matches its original position. Find the smallest positive angle in degrees.", "将没有记号的等边三角形绕中心旋转，使它与原图重合。最小的正旋转角是多少度？"), tr("가장 가까운 다른 꼭짓점까지 회전하면 처음으로 포개집니다. 꼭짓점 세 개가 한 바퀴를 같은 간격으로 나누므로 360° ÷ 3 = 120°입니다.", "The first match sends a vertex to its neighbouring vertex. The three vertices divide the full turn equally, so the angle is 360° ÷ 3 = 120°.", "最先重合时，每个顶点移到相邻顶点。三个顶点把一整圈平均分，因此旋转角为360° ÷ 3 = 120°。")),
+    move("08", "figureSymmetry", -7, tr("x축에 대칭이동한 뒤 원점 중심으로 90° 반시계 방향으로 회전하는 두 이동을 한 번의 동작으로 정합니다. 점 (2, −7)에 49번 동작을 적용한 뒤 x좌표를 구하세요.", "One operation reflects a point in the x-axis and then rotates it 90° anticlockwise about the origin. After 49 operations on (2, −7), find the x-coordinate.", "把关于x轴反射再绕原点逆时针旋转90°看作一次操作。对(2, −7)操作49次后，求x坐标。"), tr("한 번 적용하면 (x, y) → (x, −y) → (y, x)입니다. 두 번이면 처음으로 돌아옵니다. 49번은 한 번 적용한 것과 같으므로 x좌표는 −7입니다.", "One operation takes (x, y) to (x, −y), then to (y, x). Two operations restore the start. The odd count 49 gives the same result as one operation, so x = −7.", "一次操作使(x, y)变为(x, −y)，再变为(y, x)。两次回到原位。49是奇数，结果相当于一次，所以x = −7。"))
+  ], [
+    move("r01", "coordinateMoves", -3, tr("점 (0, 5)를 (3, 1)을 중심으로 180° 회전합니다. 옮긴 점의 y좌표를 구하세요.", "Rotate (0, 5) 180° about (3, 1). Find the y-coordinate of the image.", "把(0, 5)绕(3, 1)旋转180°。求像的y坐标。"), tr("원래 점은 중심보다 4만큼 위에 있습니다. 옮긴 점은 중심에서 4만큼 아래이므로 y좌표는 1 − 4 = −3입니다.", "The original point is four units above the centre. Its image is four below, so y = 1 − 4 = −3.", "原来的点在中心上方4个单位，像在下方4个单位。所以y = 1 − 4 = −3。"), true),
+    move("r02", "coordinateMoves", -5, tr("점 (8, −3)을 x축, y축에 차례로 대칭이동합니다. 마지막 점의 두 좌표의 합을 구하세요.", "Reflect (8, −3) first in the x-axis and then in the y-axis. Find the sum of the final coordinates.", "把(8, −3)先关于x轴反射，再关于y轴反射。求最后两个坐标之和。"), tr("x축으로 대칭이동하면 (8, 3), y축으로 대칭이동하면 (−8, 3)입니다. 좌표의 합은 −5입니다.", "The first image is (8, 3), and the second is (−8, 3). The sum is −5.", "第一次反射得到(8, 3)，第二次得到(−8, 3)。坐标之和为−5。"), true),
+    move("r03", "figureSymmetry", 2, tr("5행 7열 격자에서 맨 위 줄의 가운데 칸과 가운데 줄의 왼쪽 둘째 칸을 칠했습니다. 가운데 가로축·세로축에 모두 대칭이 되려면 최소 몇 칸을 더 칠해야 하나요?", "In a grid with five rows and seven columns, shade the middle cell in the top row and the second cell from the left in the middle row. How many extra cells are needed for both axes of symmetry?", "在5行7列的方格中涂上第一行的中间格和中间一行左起第2格。要同时关于两条中线对称，最少还需涂几格？"), tr("맨 위의 칸은 맨 아래 줄의 가운데 칸과 대응합니다. 가운데 줄의 왼쪽 둘째 칸은 오른쪽 둘째 칸과 대응합니다. 두 칸을 더 칠하면 됩니다.", "The top cell matches the middle cell in the bottom row. The other matches the second cell from the right in the middle row. Add two cells.", "第一行中间格对应最后一行中间格，另一格对应中间一行右起第2格。因此再涂两格。"), true),
+    move("r04", "figureSymmetry", 120, tr("정육각형의 꼭짓점에 빨강과 초록 표시를 번갈아 합니다. 중심에서 회전할 때 색까지 처음과 일치하는 가장 작은 양의 회전각을 도 단위로 구하세요.", "Mark the vertices of a regular hexagon alternately red and green. Find the smallest positive rotation, in degrees, that preserves the colours.", "将正六边形的顶点交替标成红色和绿色。求使各位置的颜色都不变的最小正旋转角，单位为度。"), tr("꼭짓점 하나를 건너가는 60° 회전은 색을 바꿉니다. 두 꼭짓점만큼 돌아가야 같은 색에 도달하므로 120°입니다.", "A turn of 60° moves each vertex to the next, which has a different colour. Moving two places gives the first match, at 120°.", "旋转60°会移到颜色不同的相邻顶点。移动两个顶点的位置才首次重合，所以为120°。"), true)
+  ], renderSymmetryGrid);
+
+  const triangleAngle = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("triangle-angle-" + number, strand, answer, prompt, solution, recheck);
+
+  function renderTriangleVertexAngle(item, locale) {
+    if (item.id !== "triangle-angle-05") return "";
+    const label = tr("꼭짓점 A가 위에 있고 B와 C가 아래에 있습니다. 두 변 AB와 AC의 길이가 같고 각 A는 40도입니다.", "Triangle ABC has A at the top. Sides AB and AC have equal lengths, and angle A is 40 degrees.", "三角形ABC的顶点A在上方，AB与AC等长，∠A为40度。");
+    return `<svg class="contest-triangle-angles" viewBox="0 0 148 130" role="img" aria-label="${text(label, locale)}">
+      <path d="M74 16L42.339 103H105.661Z" fill="#e9f0e7" stroke="#1e4631" stroke-width="1.3"/>
+      <path d="M54.4 57.9l7.5 2.7m23.7 0 7.5-2.7" fill="none" stroke="#1e4631" stroke-width="1.25"/>
+      <path d="M67.2 34.8A20 20 0 0 0 80.8 34.8" fill="none" stroke="#222" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" data-angle='{"id":"74_16_250_290","vx":74,"vy":16,"from":250,"to":290}'/><text x="74" y="50.9" text-anchor="middle" font-size="10" font-weight="400" fill="#222" stroke="none" data-angle-label="74_16_250_290">40°</text>
+      <g fill="#222" stroke="none" font-size="12" font-weight="400" text-anchor="middle">
+        <text x="74" y="12">A</text><text x="39" y="118">B</text><text x="109" y="118">C</text>
+      </g>
+    </svg>`;
+  }
+
+  const triangleAngles = workbook("contest-triangle-angles", {
+    title: tr("삼각형의 내각·외각과 이등변삼각형", "Triangle angles and isosceles triangles", "三角形的内角、外角与等腰三角形"),
+    subtitle: tr("어떤 각을 더할지 표시하고, 길이가 같은 두 변에서 같은 각을 찾아요.", "Mark the angles that add together, and find equal angles from equal sides.", "标出要相加的角，并由等长的边找出相等的角。"),
+    scopeNotice: tr("각의 크기를 도 단위로 구합니다. 답에는 숫자만 쓰세요.", "Find each angle in degrees. Enter the number only.", "以度为单位求角的大小。回答时只填数字。"),
+    conceptPages: [
+      { title: tr("어떤 각의 합을 쓸지 정하기", "Choose the angle sum that fits", "选择适用的角度和"),
+        body: tr("삼각형의 세 내각의 합은 180°예요. 한 변을 연장하여 만든 외각과 이웃한 내각의 합도 180°여서, 그 외각의 크기는 나머지 두 내각의 합과 같아요. 한 점 둘레를 빈틈없이 채운 각은 합이 360°입니다.", "A triangle’s interior angles sum to 180°. When a side is extended, the exterior angle and its adjacent interior angle also sum to 180°. So that exterior angle equals the sum of the other two interior angles. Angles around a point sum to 360°.", "三角形的三个内角和为180°。延长一边所得的外角与相邻内角的和也是180°，所以这个外角等于另外两个内角之和。围绕一点的角度和为360°。"),
+        example: tr("외각이 124°이고 그 외각과 이웃하지 않은 내각 하나가 57°라면, 다른 내각은 124° − 57° = 67°입니다.", "If an exterior angle is 124° and one non-adjacent interior angle is 57°, the other is 124° − 57° = 67°.", "如果一个外角是124°，与它不相邻的一个内角为57°，另一个就是124° − 57° = 67°。") },
+      { title: tr("같은 길이의 변과 그 맞은편 각 찾기", "Match equal sides with equal opposite angles", "找出等边所对的等角"),
+        body: tr("이등변삼각형에서 길이가 같은 두 변의 맞은편에 놓인 각의 크기는 같아요. 꼭지각을 알면 180°에서 꼭지각을 빼고 2로 나눠 밑각을 구합니다. 세 변이 모두 같은 정삼각형은 세 내각이 각각 60°입니다.", "In an isosceles triangle, the angles opposite the equal sides are equal. Subtract the vertex angle from 180° and halve the remainder to find each base angle. In an equilateral triangle all three angles are 60°.", "等腰三角形的两条等长边所对的角相等。用180°减去顶角，再将余下的角度除以2，就得到每个底角。等边三角形的三个内角各为60°。"),
+        example: tr("회전 중심에서 원래 점과 옮긴 점까지의 거리가 같아요. 두 선분이 50°를 이루면 이등변삼각형의 두 밑각은 각각 (180° − 50°) ÷ 2 = 65°입니다.", "A point and its rotated image are equally far from the rotation centre. If those two segments make 50°, each base angle of the isosceles triangle is (180° − 50°) ÷ 2 = 65°.", "一个点和它的旋转像到旋转中心的距离相同。若这两条线段夹角为50°，等腰三角形的每个底角是(180° − 50°) ÷ 2 = 65°。") }
+    ],
+    teacherObservation: tr("각의 이름을 세 글자로 읽게 하세요. 합이 180°인 이유가 삼각형의 내각인지, 직선 위의 이웃한 각인지 확인하세요.", "Have learners name angles with three letters. Ask why the angles total 180° in each step.", "让学生用三个字母读出角名，并说明每一步中角度和为180°的依据。"),
+    reflection: tr("각의 위치를 바꾸면", "Change the position of the given angle", "改变已知角的位置"),
+    reflectionPrompt: tr("이등변삼각형의 꼭지각이 48°일 때와 밑각 하나가 48°일 때를 그려 나머지 각을 비교하세요.", "Sketch an isosceles triangle with vertex angle 48°, and another with a base angle of 48°. Compare the remaining angles.", "分别画出顶角为48°与一个底角为48°的等腰三角形，比较其余各角。")
+  }, {
+    angleSums: tr("내각·외각과 각의 합", "Interior and exterior angle sums", "内角和外角的度数"),
+    equalSideAngles: tr("이등변삼각형과 정삼각형", "Isosceles and equilateral triangles", "等腰与等边三角形")
+  }, [
+    triangleAngle("01", "angleSums", 59, tr("삼각형의 두 내각이 48°와 73°입니다. 나머지 내각은 몇 도인가요?", "Two interior angles of a triangle are 48° and 73°. Find the third angle in degrees.", "三角形的两个内角是48°和73°。求第三个内角的度数。"), tr("세 내각의 합은 180°이므로 180° − 48° − 73° = 59°입니다.", "Subtract the given angles from 180° to get 59°.", "内角和为180°，所以180° − 48° − 73° = 59°。")),
+    triangleAngle("02", "angleSums", 83, tr("삼각형의 한 외각이 134°입니다. 이 외각과 이웃하지 않은 두 내각 중 하나는 51°입니다. 다른 하나는 몇 도인가요?", "A triangle has an exterior angle of 134°. One of the two non-adjacent interior angles is 51°. Find the other angle in degrees.", "三角形的一个外角为134°。与此不相邻的两个内角中有一个为51°。求另一个角的度数。"), tr("외각은 이웃하지 않은 두 내각의 합입니다. 134° − 51° = 83°입니다.", "The exterior angle equals the sum of the two non-adjacent interior angles. Subtract 51° from 134° to get 83°.", "外角等于两个不相邻内角之和，所以134° − 51° = 83°。")),
+    triangleAngle("03", "angleSums", 60, tr("한 점에서 뻗은 세 반직선이 점 둘레를 세 각으로 나눕니다. 각의 크기가 (x + 10)°, (2x)°, (3x − 10)°일 때 x를 구하세요.", "Three rays from a point form three angles around it, measuring (x + 10)°, (2x)° and (3x − 10)°. Find x.", "从一点出发的三条射线把点周围分为三个角，分别为(x + 10)°、(2x)°和(3x − 10)°。求x。"), tr("한 점 둘레의 각을 합하면 360°입니다. 세 식을 더하면 6x = 360이므로 x = 60입니다.", "Angles around a point total 360°. Adding the three expressions gives 6x = 360, so x = 60.", "围绕一点的角度和为360°。三式相加得6x = 360，所以x = 60。")),
+    triangleAngle("04", "angleSums", 73, tr("삼각형 ABC에서 ∠A = 58°, ∠C = 44°입니다. ∠A의 이등분선이 변 BC와 만나는 점을 D라 할 때 ∠ADB는 몇 도인가요?", "In triangle ABC, ∠A = 58° and ∠C = 44°. The bisector of ∠A meets BC at D. Find ∠ADB in degrees.", "在三角形ABC中，∠A = 58°，∠C = 44°。∠A的角平分线交BC于D。求∠ADB的度数。"), tr("∠B = 180° − 58° − 44° = 78°이고 ∠BAD = 29°입니다. 삼각형 ABD에서 ∠ADB = 180° − 78° − 29° = 73°입니다.", "First, ∠B = 78° and ∠BAD = 29°. In triangle ABD, ∠ADB = 180° − 78° − 29° = 73°.", "∠B = 180° − 58° − 44° = 78°，而∠BAD = 29°。在三角形ABD中，∠ADB = 180° − 78° − 29° = 73°。")),
+    triangleAngle("05", "equalSideAngles", 70, tr("그림에서 AB = AC이고 ∠BAC = 40°입니다. ∠ABC는 몇 도인가요?", "In the diagram, AB = AC and ∠BAC = 40°. Find ∠ABC in degrees.", "图中AB = AC，∠BAC = 40°。求∠ABC的度数。"), tr("같은 길이의 두 변 AB와 AC의 맞은편 각이 같아요. ∠ABC와 ∠ACB를 더하면 180° − 40° = 140°이므로 각각 70°입니다.", "Angles ABC and ACB are opposite equal sides, so they are equal. Their sum is 180° − 40° = 140°, giving 70° each.", "∠ABC和∠ACB是等长边所对的角，所以相等。它们的和为180° − 40° = 140°，各为70°。")),
+    triangleAngle("06", "equalSideAngles", 76, tr("이등변삼각형의 밑각과 이웃한 외각이 128°입니다. 꼭지각은 몇 도인가요?", "An exterior angle adjacent to the base angle of an isosceles triangle is 128°. Find the vertex angle in degrees.", "等腰三角形中，与一个底角相邻的外角是128°。求顶角的度数。"), tr("밑각은 180° − 128° = 52°이고 두 밑각이 같아요. 꼭지각은 180° − 52° − 52° = 76°입니다.", "Each base angle is 180° − 128° = 52°. The vertex angle is 180° − 52° − 52° = 76°.", "每个底角是180° − 128° = 52°，所以顶角是180° − 52° − 52° = 76°。")),
+    triangleAngle("07", "equalSideAngles", 22, tr("정삼각형 ABC에서 반직선 AD가 ∠BAC 안에 있고 ∠BAD = 38°입니다. ∠DAC는 몇 도인가요?", "In equilateral triangle ABC, ray AD lies inside ∠BAC and ∠BAD = 38°. Find ∠DAC in degrees.", "在等边三角形ABC中，射线AD位于∠BAC内，且∠BAD = 38°。求∠DAC的度数。"), tr("정삼각형이므로 ∠BAC = 60°입니다. 따라서 ∠DAC = 60° − 38° = 22°입니다.", "An equilateral triangle has ∠BAC = 60°. Therefore ∠DAC = 60° − 38° = 22°.", "等边三角形的∠BAC = 60°，所以∠DAC = 60° − 38° = 22°。")),
+    triangleAngle("08", "equalSideAngles", 44, tr("점 P를 중심 O에서 32° 회전하여 Q를 얻습니다. 반직선 PR이 ∠OPQ 안에 있고 ∠OPR = 30°입니다. ∠RPQ는 몇 도인가요?", "Rotate P through 32° about O to obtain Q. Ray PR lies inside ∠OPQ with ∠OPR = 30°. Find ∠RPQ in degrees.", "将点P绕O旋转32°得到Q。射线PR在∠OPQ内部，且∠OPR = 30°。求∠RPQ的度数。"), tr("OP = OQ이고 ∠POQ = 32°이므로 ∠OPQ = (180° − 32°) ÷ 2 = 74°입니다. 30°를 빼면 ∠RPQ = 44°입니다.", "Since OP = OQ and ∠POQ = 32°, ∠OPQ = (180° − 32°) ÷ 2 = 74°. Subtract 30° to get ∠RPQ = 44°.", "因为OP = OQ且∠POQ = 32°，所以∠OPQ = (180° − 32°) ÷ 2 = 74°。再减30°得到∠RPQ = 44°。"))
+  ], [
+    triangleAngle("r01", "angleSums", 68, tr("삼각형의 두 내각이 49°와 63°일 때 나머지 내각은 몇 도인가요?", "A triangle has angles of 49° and 63°. Find the third angle in degrees.", "三角形的两个内角为49°和63°。求第三个内角的度数。"), tr("180° − 49° − 63° = 68°입니다.", "The missing angle is 180° − 49° − 63° = 68°.", "所求的角为180° − 49° − 63° = 68°。"), true),
+    triangleAngle("r02", "angleSums", 122, tr("삼각형에서 한 외각과 이웃하지 않은 내각의 크기가 55°와 67°입니다. 외각은 몇 도인가요?", "The two interior angles non-adjacent to an exterior angle are 55° and 67°. Find the exterior angle in degrees.", "与三角形的一个外角不相邻的两个内角为55°和67°。求此外角的度数。"), tr("외각은 두 내각의 합인 55° + 67° = 122°입니다.", "The exterior angle is 55° + 67° = 122°.", "外角等于55° + 67° = 122°。"), true),
+    triangleAngle("r03", "equalSideAngles", 34, tr("이등변삼각형의 한 밑각이 73°이면 꼭지각은 몇 도인가요?", "One base angle of an isosceles triangle is 73°. Find the vertex angle in degrees.", "等腰三角形的一个底角是73°。求顶角的度数。"), tr("밑각이 두 개이므로 꼭지각은 180° − 2 × 73° = 34°입니다.", "Both base angles equal 73°, so the vertex angle is 180° − 2 × 73° = 34°.", "两个底角都是73°，所以顶角是180° − 2 × 73° = 34°。"), true),
+    triangleAngle("r04", "equalSideAngles", 58, tr("이등변삼각형의 밑각 하나와 이웃한 외각이 119°입니다. 꼭지각은 몇 도인가요?", "An exterior angle next to a base angle of an isosceles triangle is 119°. Find the vertex angle in degrees.", "等腰三角形的一个底角所邻的外角是119°。求顶角的度数。"), tr("밑각 하나는 180° − 119° = 61°입니다. 꼭지각은 180° − 2 × 61° = 58°입니다.", "Each base angle is 180° − 119° = 61°. The vertex angle is 180° − 2 × 61° = 58°.", "每个底角是180° − 119° = 61°，所以顶角是180° − 2 × 61° = 58°。"), true)
+  ], renderTriangleVertexAngle);
+
   return Object.freeze({
     "contest-remainders": remainders, "contest-counting": arrangements,
     "contest-geometric-probability": geometricProbability, "contest-extrema": extrema,
     "contest-floor-ceiling": integerParts, "contest-recursive-probability": recursiveProbability,
     "contest-trig-identities": trigIdentities, "contest-triangle-rules": triangleRules,
     "contest-place-value": placeValues, "contest-prime-factors": primeFactors,
-    "contest-solid-measurement": solidMeasurements, "contest-polyhedron": polyhedronWorkbook
+    "contest-solid-measurement": solidMeasurements, "contest-polyhedron": polyhedronWorkbook,
+    "contest-figure-transformations": figureTransformations, "contest-triangle-angles": triangleAngles
   });
 });

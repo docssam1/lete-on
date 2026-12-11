@@ -1480,30 +1480,33 @@
     practiceParams.set("sourceYear", $("archive-year").value || params.get("year") || "");
     practiceParams.set("sourceForm", $("archive-form").value || params.get("form") || "");
     practiceParams.set("sourceQuestions", result.reviewItems.map(function (item) { return item.number; }).join(","));
-    const conceptEvidence = new Map();
+    const sourceConcepts = new Set();
+    const courseEvidence = new Map();
+    const conceptGraph = window.GFIELDConceptPaths;
     const contest = selectedFormat().id;
     if (itemConceptReference && ["amc8", "amc10", "amc12", "aime"].includes(contest)) {
       for (const item of result.reviewItems) {
         const reference = itemConceptReference.referenceFor(contest, selectedYear, selectedForm, item.number);
-        for (const concept of new Set(reference?.sourceConcepts || [])) {
-          if (!conceptEvidence.has(concept)) conceptEvidence.set(concept, []);
-          conceptEvidence.get(concept).push(item.number);
+        const sourceTags = reference?.sourceConcepts || [];
+        for (const concept of sourceTags) sourceConcepts.add(concept);
+        for (const concept of new Set(conceptGraph?.reviewTags?.(reference) || sourceTags)) {
+          if (!courseEvidence.has(concept)) courseEvidence.set(concept, []);
+          courseEvidence.get(concept).push(item.number);
         }
       }
-      if (conceptEvidence.size) practiceParams.set("sourceConcepts", [...conceptEvidence.keys()].join(","));
+      if (sourceConcepts.size) practiceParams.set("sourceConcepts", [...sourceConcepts].join(","));
     }
-    const conceptGraph = window.GFIELDConceptPaths;
     const conceptLink = $("report-concept-path-link");
     if (conceptLink) {
       // Use the recurring reviewed concept first. A tie keeps source order.
-      const ranked = [...conceptEvidence].sort(([, a], [, b]) => b.length - a.length);
+      const ranked = [...courseEvidence].sort(([, a], [, b]) => b.length - a.length);
       conceptLink.hidden = true;
       conceptLink.removeAttribute("href");
       for (const [tag] of ranked) {
         const path = conceptGraph?.forTags([tag])[0];
         if (!path) continue;
         const node = conceptGraph.nodes.find(candidate => path.nodes.includes(candidate.id) && candidate.tags.includes(tag));
-        const questions = [...new Set(node.tags.flatMap(concept => conceptEvidence.get(concept) || []))].sort((a, b) => a - b);
+        const questions = [...new Set(node.tags.flatMap(concept => courseEvidence.get(concept) || []))].sort((a, b) => a - b);
         const query = new URLSearchParams({ grade: String(grade), conceptPath: path.id, conceptNode: node.id,
           sourceProgram: contest, sourceYear: String(selectedYear), sourceForm: selectedForm, sourceQuestions: questions.join(",") });
         conceptLink.href = "./boarding-roadmap.html?" + query.toString() + "#my-study";

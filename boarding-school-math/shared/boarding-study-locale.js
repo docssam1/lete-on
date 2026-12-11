@@ -87,6 +87,8 @@
     "소수·약수와 팩토리얼": ["Primes, divisors and factorials", "质数、因数与阶乘"],
     "입체도형의 부피와 구의 단면": ["Volumes of solids and slices of a sphere", "立体图形的体积与球的截面"],
     "전개도와 오일러의 다면체 공식": ["Nets and Euler’s polyhedron formula", "展开图与欧拉多面体公式"],
+    "평행이동·회전·대칭이동": ["Translations, rotations and reflections", "平移、旋转与反射"],
+    "삼각형의 내각·외각과 이등변삼각형": ["Triangle angles and isosceles triangles", "三角形的内角、外角与等腰三角形"],
     "경시 개념 교재": ["Contest concept workbook", "竞赛概念练习册"],
     "식과 대수": ["Expressions and algebra", "代数式与代数"],
     "수와 정수론": ["Numbers and number theory", "数与数论"],
