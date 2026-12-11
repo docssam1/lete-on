@@ -761,7 +761,8 @@ for(const [program,year,form,number,firstMark,lastMark] of [
  ['amc12',2022,'B',12,'four-dice-no-high-roll','four-dice-only-one-qualifies'],
  ['amc10',2021,'C',1,'square-difference-and-denominator','square-divide-before-squaring'],
  ['amc10',2021,'D',1,'places-add-digit-columns','places-weight-sums'],
- ['amc12',2021,'C',8,'lcm-current-maximum-powers','lcm-new-prime-power']
+ ['amc12',2021,'C',8,'lcm-current-maximum-powers','lcm-new-prime-power'],
+ ['amc12',2021,'D',12,'divisor-quotient-pairing','divisor-two-new-terms']
 ]){
 test(year+' AMC '+program.slice(3)+' '+form+' has a checked diagram for every worked step and shares it across both reviews',async()=>{
  const paper={program,year,form};

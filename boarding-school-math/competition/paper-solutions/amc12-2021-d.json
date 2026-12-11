@@ -152,7 +152,7 @@
           "title": "기약분모가 같은 분수끼리 정수 합 만들기",
           "steps": [
             "두 기약분수의 합이 정수라면 두 분모는 같아야 해. 하나를 정수에서 빼도 약분한 분모가 바뀌지 않기 때문이야. 특별한 분수는 (15 − b)/b이고 b는 1부터 14까지야.",
-            "기약분모가 1인 값은 14, 4, 2야. 두 값을 더해 4, 6, 8, 16, 18, 28을 얻어.",
+            "기약분모가 1인 값은 14, 4, 2야. 같은 값을 두 번 써도 되므로 합은 4, 6, 8, 16, 18, 28이야.",
             "기약분모가 2인 값은 13/2, 3/2, 1/2야. 그 합은 1, 2, 3, 7, 8, 13이야. 기약분모 4의 11/4와 1/4는 합 3만 보태는데, 이미 셌어.",
             "다른 분모는 각각 한 번만 나타나므로 자기 자신을 더하더라도 정수가 되지 않아. 두 목록에 공통인 8을 한 번만 세어 6 + 6 − 1 = 11개야."
           ],
@@ -161,7 +161,7 @@
         "en": {
           "title": "Group fractions by their reduced denominators",
           "steps": [
-            "If two reduced fractions add to an integer, their reduced denominators agree. Subtracting one from an integer leaves its reduced denominator unchanged. The special fractions are (15 − b)/b for b from 1 through 14.",
+            "If two reduced fractions add to an integer, their reduced denominators agree. Subtracting a fraction from an integer keeps the fraction’s reduced denominator. The special fractions are (15 − b)/b for b from 1 through 14.",
             "Those with denominator 1 are 14, 4 and 2. Their pairwise sums, allowing repetition, are 4, 6, 8, 16, 18 and 28.",
             "Those with denominator 2 are 13/2, 3/2 and 1/2, with sums 1, 2, 3, 7, 8 and 13. For denominator 4, the pair 11/4 and 1/4 adds only the already counted integer 3.",
             "Every other reduced denominator occurs once and is greater than 2, so no doubling produces an integer. The two lists overlap only at 8, giving 6 + 6 − 1 = 11."
@@ -171,10 +171,10 @@
         "zh-Hans": {
           "title": "按最简分母把分数分类",
           "steps": [
-            "两个最简分数的和若为整数，最简分母必相同。因为用整数减去一个最简分数，不改变所得分数的最简分母。特殊分数为 (15 − b)/b，b 取1至14。",
-            "最简分母为1的数是14、4、2。任取两个相加，允许重复，得到4、6、8、16、18、28。",
-            "最简分母为2的数是 13/2、3/2、1/2，其和可为1、2、3、7、8、13。最简分母为4的 11/4 与 1/4 相加得已计过的3。",
-            "其他最简分母都只出现一次且大于2，把同一分数加两次也不是整数。两个列表仅8重复，因此共有 6 + 6 − 1 = 11 个。"
+            "两个最简分数的和若为整数，约分后的分母必相同。因为用整数减去一个最简分数，不改变所得分数的约分后的分母。特殊分数为 (15 − b)/b，b 取1至14。",
+            "约分后的分母为1的数是14、4、2。任取两个相加，允许重复，得到4、6、8、16、18、28。",
+            "约分后的分母为2的数是 13/2、3/2、1/2，其和可为1、2、3、7、8、13。约分后的分母为4的 11/4 与 1/4 相加得已计过的3。",
+            "其他约分后的分母都只出现一次且大于2，把同一分数加两次也不是整数。两个列表仅8重复，因此共有 6 + 6 − 1 = 11 个。"
           ],
           "check": "为什么一个最简分母为3的分数与自己相加不能得到整数？"
         }
@@ -517,7 +517,7 @@
         "en": {
           "title": "Use the 30° rotational symmetry to split the outline into twelve pieces",
           "steps": [
-            "The vertex directions of the three squares occur at 30° intervals. Within 15° on either side of one direction, the outer boundary follows that vertex’s square. The boundary changes squares on the bisector between neighbouring vertex directions.",
+            "The vertex directions are 30° apart. The outer boundary follows the square whose vertex direction is nearest. It switches squares on the bisector, 15° away from each neighbouring vertex direction.",
             "The distance from the centre to a vertex is 3√2. The bisecting ray makes 30° with the perpendicular to the side it meets, so the intersection is 3 ÷ cos 30° = 2√3 from the centre.",
             "The piece for one vertex splits into two congruent triangles with included angle 15°. Their combined area is (3√2)(2√3) sin 15° = 9 − 3√3.",
             "There are twelve such pieces. Their total area is 108 − 36√3, giving a + b + c = 147."
@@ -546,7 +546,7 @@
           "title": "최대공약수 세 개의 조합을 먼저 제한하기",
           "steps": [
             "a, b, c의 공약수는 23을 나누어. 셋을 모두 23의 배수로 둘 수 없으므로 전체 최대공약수는 1이야. 두 수씩의 최대공약수 세 개는 어느 둘을 골라도 공약수가 a, b, c 모두를 나누므로 서로소야.",
-            "합이 9인 서로소 양의 정수 세 개를 크기순으로 나열하면 (1, 1, 7) 또는 (1, 3, 5)야. 예를 들어 가장 작은 수가 2이면 후보 (2, 2, 5), (2, 3, 4)는 서로소 조건을 어겨.",
+            "합이 9인 세 수를 작은 수부터 나열해 보자. (1, 2, 6), (1, 4, 4), (2, 2, 5), (2, 3, 4), (3, 3, 3)은 공약수가 있는 쌍을 포함해. 두 수씩 서로소인 조합은 (1, 1, 7)과 (1, 3, 5)야.",
             "첫 경우에는 두 수가 7의 배수라서 두 수는 7, 7이거나 7, 14야. 전자는 나머지가 9여서 가능하고 후자는 나머지 2와 14의 최대공약수가 2여서 제외돼.",
             "둘째 경우에는 3과 5가 붙은 두 쌍에 공통으로 들어가는 수가 15의 배수야. 나머지 두 수는 각각 3, 5 이상이어서 합이 23이 되려면 세 수가 15, 3, 5야.",
             "가능한 제곱합은 7² + 7² + 9² = 179와 15² + 3² + 5² = 259고, 둘의 합은 438이야."
@@ -556,8 +556,8 @@
         "en": {
           "title": "Restrict the three pairwise gcds before finding the numbers",
           "steps": [
-            "A common divisor of a, b and c divides their sum, 23. Since three positive multiples of 23 cannot sum to 23, the overall gcd is 1. Any common divisor of two of the pairwise gcds divides all three numbers, so these gcds are pairwise coprime.",
-            "The sorted triples of positive pairwise coprime gcds summing to 9 are (1, 1, 7) and (1, 3, 5). For example, the candidates (2, 2, 5) and (2, 3, 4) both fail pairwise coprimality.",
+            "The overall gcd divides 23, so it is 1: three positive multiples of 23 cannot sum to 23. Any divisor shared by two pairwise gcds divides all three numbers. Thus the pairwise gcds are pairwise coprime.",
+            "The sorted triples (1, 2, 6), (1, 4, 4), (2, 2, 5), (2, 3, 4) and (3, 3, 3) each contain a pair with a common factor greater than 1. Only (1, 1, 7) and (1, 3, 5) remain.",
             "For (1, 1, 7), two numbers are multiples of 7. The only choices are 7 and 7 with 9 left, or 7 and 14 with 2 left. The latter fails because gcd(14, 2) = 2.",
             "For (1, 3, 5), the number shared by the pairs with gcds 3 and 5 must be a multiple of 15. The other two are at least 3 and 5, so the total of 23 forces 15, 3 and 5.",
             "The two square sums are 7² + 7² + 9² = 179 and 15² + 3² + 5² = 259. They sum to 438."
@@ -568,7 +568,7 @@
           "title": "先限制三个两两最大公因数的组合",
           "steps": [
             "a、b、c 的公因数必整除它们的和23。三个正的23倍数的和不可能是23，所以三个数的最大公因数为1。任取两个两两最大公因数，它们的公因数会整除三个数，因此这三个最大公因数两两互质。",
-            "三个两两互质的正整数和为9，按从小到大排列只能是 (1, 1, 7) 或 (1, 3, 5)。例如最小数为2时，候选 (2, 2, 5) 与 (2, 3, 4) 都不能两两互质。",
+            "按从小到大排列，(1, 2, 6)、(1, 4, 4)、(2, 2, 5)、(2, 3, 4) 和 (3, 3, 3) 都有两项的公因数大于1。只有 (1, 1, 7) 和 (1, 3, 5) 符合。",
             "第一种情况中有两个数是7的倍数。它们只能是7、7而第三个数为9，或7、14而第三个数为2。后一组因 gcd(14, 2) = 2 被排除。",
             "第二种情况中，最大公因数分别为3和5的两对数共享一个15的倍数。另外两数分别至少为3、5，因此总和23只允许 15、3、5。",
             "两个平方和为 7² + 7² + 9² = 179 及 15² + 3² + 5² = 259，相加等于438。"
@@ -674,7 +674,7 @@
           "steps": [
             "For a pair with n < m sides, the short arc cut off by one edge of the n-gon has length 1/n of the circumference, greater than the gap 1/m between successive vertices of the m-gon.",
             "The arc therefore contains at least one vertex of the m-gon. It is shorter than a semicircle, so some vertices of the regularly spaced m-gon are outside it.",
-            "The vertices inside form one consecutive run around the circle. Exactly two m-gon edges connect an inside vertex to an outside vertex: the edge entering the run and the edge leaving it. Each crosses the n-gon edge, so the pair has 2n crossings.",
+            "The inside vertices form one run around the circle. Exactly two m-gon edges cross the n-gon edge, entering and leaving that run. Summing over all n edges gives 2n crossings.",
             "Among the six pairs, the smaller side count is 5 three times, 6 twice and 7 once. There is no triple intersection, so the total is 2(3 × 5 + 2 × 6 + 7) = 68."
           ],
           "check": "Mark the circular order of the endpoints of two chords that cross."
