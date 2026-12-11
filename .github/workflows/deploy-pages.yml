@@ -232,8 +232,16 @@ jobs:
         run: sleep 20
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           # deploy-pages v4 caps its timeout at 10 minutes, regardless of larger inputs.
+          timeout: 600000
+      # ~950 MB artifacts sometimes take Pages longer than 10 minutes to process.
+      - name: Retry Pages deploy once after a timeout
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           timeout: 600000
