@@ -782,7 +782,7 @@
       const title = node.title[displayLocale] || node.title.ko;
       const label = displayLocale === "en" ? "Study" : displayLocale === "zh-Hans" ? "教材" : "교재";
       const newTab = displayLocale === "en" ? "opens in a new tab" : displayLocale === "zh-Hans" ? "在新标签页打开" : "새 탭에서 열기";
-      link.textContent = label + " · " + title + " ↗";
+      link.textContent = label + " · " + title + "\u00a0↗";
       link.setAttribute("aria-label", label + " · " + title + " (" + newTab + ")");
     }
     const reportLinks = ["report-roadmap-link", "report-concept-path-link", "report-follow-up-link", "report-mock-link"].map($);

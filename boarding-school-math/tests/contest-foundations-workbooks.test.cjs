@@ -435,3 +435,30 @@ test("point-power practice checks signed values and equivalent forms of exact co
   assert.ok(book.evaluateResponse(items[6], "−52"));
   assert.match(book.renderVisual(items[4], "en"), /common chord/);
 });
+
+test("incircle practice accepts exact fractional radii and follows independently calculated geometry", () => {
+  const book = workbooks["contest-triangle-centres"];
+  assert.ok(book.validatePack());
+  const half = (a, b, c) => (a + b + c) / 2;
+  const area = (a, b, c) => {
+    const s = half(a, b, c);
+    return Math.sqrt(s * (s - a) * (s - b) * (s - c));
+  };
+  const expected = [6 * 8 / (6 + 8 + 10), area(13, 14, 15) / half(13, 14, 15),
+    half(8, 9, 13) - 13, "8/3", 13 ** 2 - 2 * 13 * 5, 2 ** 2 * 3, Math.sqrt(15 ** 2 - 9 ** 2), area(9, 10, 17),
+    area(5, 5, 6) / half(5, 5, 6), half(7, 8, 9) - 9, (10 ** 2 - 20) / 20, 24 / 4];
+  const items = [...book.pack.workbookItems, ...book.pack.recheckItems];
+  assert.equal(items.length, expected.length);
+  items.forEach((item, i) => {
+    assert.ok(book.evaluateResponse(item, String(expected[i])));
+    assert.ok(!book.evaluateResponse(item, "999"));
+    for (const locale of ["ko", "en", "zh-Hans"]) {
+      assert.ok(book.hintFor(item, locale));
+      assert.ok(book.solutionFor(item, locale));
+    }
+  });
+  assert.ok(book.evaluateResponse(items[3], "16/6"));
+  assert.ok(!book.evaluateResponse(items[3], "2.666"));
+  assert.ok(book.evaluateResponse(items[8], "3/2"));
+  assert.match(book.renderVisual(items[2], "en"), /incircle touches AB at T and AC at U/);
+});

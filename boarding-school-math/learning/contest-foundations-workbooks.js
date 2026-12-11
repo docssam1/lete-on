@@ -10,6 +10,8 @@
   const trackLabel = tr("경시 개념 교재", "Contest concept workbook", "竞赛概念练习册");
   const checkLabel = tr("새 문제로 다시 확인하기", "Recheck with new problems", "用新题巩固");
   const hints = {
+    incircleArea: tr("반둘레와 넓이를 구한 뒤 그 비를 확인하세요.", "Find the semiperimeter and area, then divide the area by the semiperimeter.", "先算出半周长与面积，再用面积除以半周长。"),
+    incircleGeometry: tr("접점의 직각과 각의 이등분선을 표시하세요.", "Mark the right angle at the point of tangency and the angle bisector.", "标出切点的直角和角平分线。"),
     circlePowers: tr("한 점에서 그은 두 선분 길이의 곱을 비교하세요.", "Compare the products of the two distances from the same point.", "比较同一点到各交点距离的乘积。"),
     radicalAxes: tr("두 방멱의 차를 구하고 중심을 잇는 방향의 좌표를 확인하세요.", "Subtract the two powers and look along the line joining the centres.", "用两圆幂相减，再看沿两圆心连线方向的坐标。"),
     inclusionExclusion: tr("두 번 이상 센 사람이나 수가 있는지 확인하세요.", "Find people or values counted more than once.", "找出被重复计算的人或数。"),
@@ -272,8 +274,8 @@
         body: tr("바닥 함수 ⌊x⌋는 x 이하인 가장 큰 정수, 천장 함수 ⌈x⌉는 x 이상인 가장 작은 정수예요. 수직선에서 내림은 왼쪽, 올림은 오른쪽의 정수를 찾습니다. x가 정수이면 둘 다 x예요.", "The floor ⌊x⌋ is the greatest integer at or below x. The ceiling ⌈x⌉ is the least integer at or above x. Look left for the floor and right for the ceiling on the number line. If x is an integer, both equal x.", "下取整⌊x⌋是不大于x的最大整数，上取整⌈x⌉是不小于x的最小整数。在数轴上，向左找下取整，向右找上取整。若x是整数，两者都等于x。"),
         example: tr("−2.6은 −3과 −2 사이에 있어요. ⌊−2.6⌋ = −3이고 ⌈−2.6⌉ = −2입니다.", "Since −2.6 lies between −3 and −2, its floor is −3 and its ceiling is −2.", "−2.6在−3与−2之间，所以下取整为−3，上取整为−2。") },
       { title: tr("함숫값이 같은 범위 찾기", "Find the interval for a given value", "求给定函数值对应的区间"),
-        body: tr("⌊x⌋ = k이면 k ≤ x < k + 1입니다. ⌈x⌉ = k이면 k − 1 < x ≤ k예요. 같은 함숫값이 나오는 정수들을 묶으면 큰 범위의 합도 짧게 계산할 수 있습니다.", "For ⌊x⌋ = k, the interval is k ≤ x < k + 1. For ⌈x⌉ = k, it is k − 1 < x ≤ k. Group integers with the same output to evaluate a longer sum.", "若⌊x⌋ = k，则k ≤ x < k + 1。若⌈x⌉ = k，则k − 1 < x ≤ k。把函数值相同的整数分组，可以简化较长的求和。"),
-        example: tr("⌈n ÷ 3⌉ = 2이면 1 < n ÷ 3 ≤ 2입니다. 따라서 3 < n ≤ 6이고, 가능한 정수는 4, 5, 6입니다.", "If ⌈n ÷ 3⌉ = 2, then 1 < n ÷ 3 ≤ 2. Hence 3 < n ≤ 6 and the possible integers are 4, 5 and 6.", "若⌈n ÷ 3⌉ = 2，则1 < n ÷ 3 ≤ 2，所以3 < n ≤ 6。满足条件的整数是4、5和6。") }
+        body: tr("⌊x⌋ = k이면 k ≤ x < k + 1입니다. ⌈x⌉ = k이면 k − 1 < x ≤ k예요. 같은 함숫값이 나오는 정수들을 묶으면 큰 범위의 합도 짧게 계산할 수 있습니다. 연속한 정수 d개마다 d의 배수가 하나씩 있어요. 그래서 연속한 정수 n개에 든 d의 배수는 ⌊n ÷ d⌋개 또는 ⌈n ÷ d⌉개입니다. 길이 d의 묶음을 먼저 세고 남은 정수에 배수가 있는지 확인합니다.", "For ⌊x⌋ = k, the interval is k ≤ x < k + 1. For ⌈x⌉ = k, it is k − 1 < x ≤ k. Group integers with the same output to evaluate a longer sum. Every block of d consecutive integers contains one multiple of d. So a block of n consecutive integers contains either ⌊n ÷ d⌋ or ⌈n ÷ d⌉ such multiples. Count the full blocks and check whether the leftover integers contain one more.", "若⌊x⌋ = k，则k ≤ x < k + 1。若⌈x⌉ = k，则k − 1 < x ≤ k。把函数值相同的整数分组，可以简化较长的求和。任意连续d个整数中恰有一个d的倍数。所以连续n个整数中有⌊n ÷ d⌋个或⌈n ÷ d⌉个d的倍数。先数完整的分组，再检查剩下的整数里是否还有一个倍数。"),
+        example: tr("⌈n ÷ 3⌉ = 2이면 1 < n ÷ 3 ≤ 2입니다. 따라서 3 < n ≤ 6이고, 가능한 정수는 4, 5, 6입니다. 1부터 32까지를 8개씩 네 묶음으로 나누면 각 묶음에는 5의 배수가 한 개 또는 두 개 있어요. ⌊32 ÷ 5⌋ = 6이므로, 한 개씩 먼저 세면 배수가 두 개 있는 묶음은 6 − 4 = 2개입니다.", "If ⌈n ÷ 3⌉ = 2, then 1 < n ÷ 3 ≤ 2. Hence 3 < n ≤ 6 and the possible integers are 4, 5 and 6. Split 1 through 32 into four blocks of eight. Each contains one or two multiples of 5. Since ⌊32 ÷ 5⌋ = 6, counting one per block first leaves 6 − 4 = 2 blocks with a second multiple.", "若⌈n ÷ 3⌉ = 2，则1 < n ÷ 3 ≤ 2，所以3 < n ≤ 6。满足条件的整数是4、5和6。将1至32每8个数分为一组，共四组。每组有一个或两个5的倍数。因为⌊32 ÷ 5⌋ = 6，每组先计一个后，还余6 − 4 = 2个倍数，所以有两组各有两个倍数。") }
     ],
     teacherObservation: tr("음수에서 내림과 올림을 수직선으로 설명하고, 부등식의 끝값을 하나씩 확인하게 하세요.", "Ask the learner to explain negative floors and ceilings on a number line, then check each endpoint of the inequality.", "让学生用数轴解释对负数的向下和向上取整，再逐一核对不等式的端点。"),
     reflection: tr("한쪽 끝을 포함하는 이유", "Explain why one endpoint is included", "解释为什么只包含一边的端点"),
@@ -955,6 +957,56 @@
     circlePowerItem("r04", "radicalAxes", 3, tr("두 원의 중심 간 거리가 7입니다. 어떤 점에서 첫째 원에 대한 방멱에서 둘째 원에 대한 방멱을 빼니 −42입니다. 그 점과 근축 사이의 거리를 구하세요.", "Two circle centres are 7 units apart. At a point, the first power minus the second is −42. Find the distance from that point to the radical axis.", "两圆圆心相距7个单位。某点对第一圆的幂减去它对第二圆的幂，结果为−42。求该点到根轴的距离。"), tr("근축에서 수직으로 1만큼 이동할 때 방멱 차는 2×7=14만큼 변합니다. 따라서 거리는 |−42|÷14=3입니다.", "The power difference changes by 2×7=14 per unit normal to the axis. The distance is |−42|÷14=3.", "沿垂直根轴方向每移动1个单位，幂差改变2×7=14。所求距离为|−42|÷14=3。"), true)
   ], renderRadicalAxis);
 
+  const triangleCentreItem = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("triangle-centres-" + number, strand, answer, prompt, solution, recheck);
+
+  function renderIncircleExample(item, locale) {
+    if (item.id !== "triangle-centres-03") return "";
+    const label = tr("삼각형 ABC와 내심 I를 그렸습니다. 내접원은 AB와 AC에 각각 T와 U에서 접합니다. A에서 두 접점까지의 거리를 비교하세요.", "Triangle ABC has incircle centre I. The incircle touches AB at T and AC at U. Compare the distances from A to the two points of tangency.", "三角形ABC的内心为I。内切圆分别在T、U处与AB、AC相切。比较A到两个切点的距离。");
+    return `<svg class="contest-incircle-diagram" viewBox="0 0 225 139" role="img" aria-label="${text(label, locale)}">
+      <path d="M104 39.6L22 116H204Z" fill="#fdfbf5" stroke="#405950" stroke-width="1.6"/>
+      <circle cx="106.1" cy="82.9" r="33.1" fill="#b2d4c6" fill-opacity=".18" stroke="#286251" stroke-width="1.4"/>
+      <path d="M104 39.6L83.5 58.7M104 39.6L126.2 56.6" stroke="#94502f" stroke-width="2.5"/>
+      <path d="M83.5 58.7L106.1 82.9L126.2 56.6" stroke="#516e80" stroke-width="1.1" fill="none" stroke-dasharray="3 2"/>
+      <g fill="#1e4238"><circle cx="106.1" cy="82.9" r="2.3"/><circle cx="83.5" cy="58.7" r="2.3"/><circle cx="126.2" cy="56.6" r="2.3"/></g>
+      <g fill="#252b22" font-size="11" text-anchor="middle">
+        <text x="104" y="32">A</text><text x="15" y="129">B</text><text x="211" y="129">C</text><text x="113" y="96">I</text><text x="76" y="55">T</text><text x="134" y="52">U</text>
+      </g>
+    </svg>`;
+  }
+
+  const triangleCentresWorkbook = workbook("contest-triangle-centres", {
+    title: tr("삼각형의 내접원과 넓이", "Triangle incircles and area", "三角形的内切圆与面积"),
+    subtitle: tr("반둘레와 넓이, 접점까지의 거리를 연결하세요.", "Relate the semiperimeter, area and tangent lengths.", "把半周长、面积与切线段长度联系起来。"),
+    scopeNotice: tr("내접원 반지름, 헤론 공식과 내심·외심의 거리 관계를 연습합니다.", "Use the inradius, Heron’s formula and the distance between the incenter and circumcenter.", "练习运用内切圆半径、海伦公式和内心到外心的距离关系。"),
+    conceptPages: [
+      { title: tr("내접원 반지름·반둘레·넓이", "The inradius, semiperimeter and area", "内切圆半径、半周长与面积"),
+        body: tr("내심에서 세 변에 내린 수선의 길이는 모두 반지름 r입니다. 내심과 세 꼭짓점을 잇고 세 작은 삼각형의 넓이를 더하면 전체 넓이는 K=rs예요. 여기서 s는 둘레의 절반입니다. 한 꼭짓점 A에서 내접원으로 그은 두 접선의 길이는 같습니다. BC=a라 하면 A에서 두 접점까지의 거리는 각각 s−a예요.", "The perpendicular distance from the incenter to each side is the inradius r. Joining the incenter to the vertices divides the triangle into three smaller triangles with height r. Adding their areas gives K=rs, where s is the semiperimeter. The two tangents from vertex A have equal lengths. If BC=a, each has length s−a.", "内心到三边的垂直距离都等于内切圆半径r。把内心与三个顶点相连，可得三个高为r的小三角形，面积相加为K=rs，其中s是半周长。从顶点A引出的两条切线段等长。若BC=a，则这两条切线段的长度都是s−a。"),
+        example: tr("변이 5, 12, 13인 직각삼각형의 넓이는 30이고 반둘레는 15입니다. 따라서 내접원 반지름은 30÷15=2입니다.", "A right triangle with sides 5, 12 and 13 has area 30 and semiperimeter 15. Its inradius is 30÷15=2.", "边长为5、12、13的直角三角形面积为30，半周长为15，所以内切圆半径为30÷15=2。") },
+      { title: tr("세 변의 길이와 내심·외심의 거리", "Three side lengths and distance between the centres", "三边长度与内心到外心的距离"),
+        body: tr("세 변 a, b, c를 알면 헤론 공식 K²=s(s−a)(s−b)(s−c)로 넓이를 구하고 r=K÷s를 쓸 수 있어요. 외심 O, 내심 I, 외접원 반지름 R 사이에는 오일러의 관계 OI²=R(R−2r)가 성립합니다. 한 변과 접하는 길이를 구할 때는 각의 이등분선과 접점의 직각을 표시해 반각의 삼각비를 사용해요.", "With side lengths a, b and c, Heron’s formula gives K²=s(s−a)(s−b)(s−c), then r=K÷s. The circumcenter O, incenter I and circumradius R satisfy Euler’s relation OI²=R(R−2r). To find a tangent length along a side, mark the angle bisector and the right angle at the contact point, then use a trigonometric ratio of the half-angle.", "已知三边a、b、c时，用海伦公式K²=s(s−a)(s−b)(s−c)求面积，再用r=K÷s求半径。外心O、内心I和外接圆半径R满足欧拉关系OI²=R(R−2r)。要求边上的切线段长度，可画出角平分线和切点处的直角，再用半角的三角比。"),
+        example: tr("세 변이 4, 13, 15이면 s=16입니다. K²=16×12×3×1=576이므로 K=24, r=24÷16=3/2입니다.", "For sides 4, 13 and 15, s=16. Then K²=16×12×3×1=576, so K=24 and r=24÷16=3/2.", "三边为4、13、15时，s=16。K²=16×12×3×1=576，所以K=24，r=24÷16=3/2。") }
+    ],
+    teacherObservation: tr("오일러의 관계를 설명할 때는 A의 각의 이등분선이 외접원과 다시 만나는 점을 D로 둡니다. 두 각 ∠DBI와 ∠BID가 모두 (A+B)/2여서 ID=BD입니다. 사인법칙으로 BD=2R sin(A/2)이고 IA sin(A/2)=r이므로 IA×ID=2Rr이에요. 외접원에 대한 I의 방멱으로 IA×ID=R²−OI²임을 확인하세요.", "For Euler’s relation, let the bisector of A meet the circumcircle again at D. Angles DBI and BID both equal (A+B)/2, so ID=BD. The sine rule gives BD=2R sin(A/2), while IA sin(A/2)=r. Hence IA×ID=2Rr. The power of I gives IA×ID=R²−OI².", "解释欧拉关系时，设A的角平分线再次交外接圆于D。∠DBI及∠BID均为(A+B)/2，所以ID=BD。正弦定理给出BD=2R sin(A/2)，且IA sin(A/2)=r。因此IA×ID=2Rr。用I对外接圆的幂也可得IA×ID=R²−OI²。")
+  }, {
+    incircleArea: tr("내접원과 넓이", "The incircle and area", "内切圆与面积"),
+    incircleGeometry: tr("반각·접선과 내심·외심", "Half-angles, tangents and triangle centres", "半角、切线与三角形的中心")
+  }, [
+    triangleCentreItem("01", "incircleArea", 2, tr("변이 6, 8, 10인 직각삼각형의 내접원 반지름을 구하세요.", "Find the inradius of a right triangle with sides 6, 8 and 10.", "求边长为6、8、10的直角三角形的内切圆半径。"), tr("직각을 끼는 두 변은 6과 8이라 넓이는 24입니다. 반둘레는 12이므로 반지름은 24÷12=2입니다.", "The legs are 6 and 8, so the area is 24. The semiperimeter is 12, giving inradius 24÷12=2.", "两条直角边为6、8，面积为24。半周长为12，所以内切圆半径为24÷12=2。")),
+    triangleCentreItem("02", "incircleArea", 4, tr("세 변이 13, 14, 15인 삼각형의 내접원 반지름을 구하세요.", "Find the inradius of a triangle with side lengths 13, 14 and 15.", "求边长为13、14、15的三角形的内切圆半径。"), tr("반둘레가 21이므로 헤론 공식에서 K²=21×8×7×6=7056입니다. K=84이므로 r=84÷21=4입니다.", "The semiperimeter is 21, so Heron’s formula gives K²=21×8×7×6=7056. Thus K=84 and r=84÷21=4.", "半周长为21。由海伦公式K²=21×8×7×6=7056，所以K=84，r=84÷21=4。")),
+    triangleCentreItem("03", "incircleGeometry", 2, tr("삼각형 ABC에서 AB=8, AC=9, BC=13입니다. 내접원이 AB에 접하는 점을 T라 할 때 AT를 구하세요.", "In triangle ABC, AB=8, AC=9 and BC=13. Its incircle touches AB at T. Find AT.", "三角形ABC中，AB=8、AC=9、BC=13。内切圆与AB相切于T，求AT。"), tr("A에서 그은 두 접선의 길이는 같아요. 반둘레가 (8+9+13)÷2=15이고 A의 맞은편 변이 13이므로 AT=15−13=2입니다.", "The tangents from A have equal length. The semiperimeter is (8+9+13)÷2=15, and the opposite side is 13, so AT=15−13=2.", "从A引出的两条切线段等长。半周长为(8+9+13)÷2=15，而A的对边长13，所以AT=15−13=2。")),
+    triangleCentreItem("04", "incircleArea", "8/3", tr("삼각형의 세 높이가 6, 8, 12입니다. 내접원 반지름을 구하세요.", "A triangle has altitudes 6, 8 and 12. Find its inradius.", "一个三角形的三条高的长度分别为6、8、12。求其内切圆半径。"), tr("넓이가 K면 세 변은 2K÷6, 2K÷8, 2K÷12입니다. 따라서 s=K×(1/6+1/8+1/12)=3K/8이므로 r=K÷s=8/3입니다.", "If the area is K, the sides are 2K÷6, 2K÷8 and 2K÷12. Hence s=K×(1/6+1/8+1/12)=3K/8, so r=K÷s=8/3.", "设面积为K，三边为2K÷6、2K÷8、2K÷12。因此s=K×(1/6+1/8+1/12)=3K/8，r=K÷s=8/3。")),
+    triangleCentreItem("05", "incircleGeometry", 39, tr("외접원 반지름이 13이고 내접원 반지름이 5인 삼각형이 있습니다. 내심과 외심 사이 거리의 제곱을 구하세요.", "A triangle has circumradius 13 and inradius 5. Find the square of the distance between its incenter and circumcenter.", "一个三角形的外接圆半径为13，内切圆半径为5。求其内心与外心之间距离的平方。"), tr("오일러의 관계를 사용하면 OI²=13×(13−2×5)=39입니다.", "Euler’s relation gives OI²=13×(13−2×5)=39.", "由欧拉关系OI²=13×(13−2×5)=39。")),
+    triangleCentreItem("06", "incircleGeometry", 12, tr("삼각형 ABC에서 ∠A=60°이고 내접원의 반지름은 2입니다. 내접원이 AB에 접하는 점을 T라 할 때 AT²을 구하세요.", "In triangle ABC, angle A is 60° and the inradius is 2. If the incircle touches AB at T, find AT².", "三角形ABC中，∠A=60°，内切圆半径为2。若内切圆与AB相切于T，求AT²。"), tr("내심을 I라 하면 ∠IAT=30°이고 ∠ATI=90°입니다. IT=2이므로 AT=2√3이고 AT²=12입니다.", "Let I be the incenter. Then angle IAT is 30° and angle ATI is 90°. With IT=2, we get AT=2√3 and AT²=12.", "设内心为I，则∠IAT=30°，∠ATI=90°。由IT=2得AT=2√3，所以AT²=12。")),
+    triangleCentreItem("07", "incircleGeometry", 12, tr("반지름이 3과 12인 두 원이 서로 외접하고, 두 원이 한 직선의 같은 쪽에서 그 직선에 접합니다. 그 직선 위의 두 접점 사이 거리를 구하세요.", "Two circles of radii 3 and 12 touch each other externally and are tangent to the same side of a line. Find the distance between their points of tangency on that line.", "半径为3与12的两个圆外切，并且在同一直线的同侧与该直线相切。求直线上两个切点的距离。"), tr("중심 간 거리는 15이고 직선에 수직인 높이 차는 12−3=9입니다. 접점의 간격은 √(15²−9²)=12입니다.", "The centres are 15 units apart, and their perpendicular distances from the line differ by 12−3=9. The gap along the line is √(15²−9²)=12.", "两圆心相距15，它们到直线的垂直距离之差为12−3=9。沿直线的切点间距为√(15²−9²)=12。")),
+    triangleCentreItem("08", "incircleArea", 36, tr("세 변이 9, 10, 17인 삼각형의 넓이를 구하세요.", "Find the area of a triangle with sides 9, 10 and 17.", "求三边为9、10、17的三角形的面积。"), tr("반둘레는 18입니다. 헤론 공식으로 K²=18×9×8×1=1296이므로 K=36입니다.", "The semiperimeter is 18. Heron’s formula gives K²=18×9×8×1=1296, so K=36.", "半周长为18。用海伦公式得K²=18×9×8×1=1296，因此K=36。"))
+  ], [
+    triangleCentreItem("r01", "incircleArea", "3/2", tr("변이 5, 5, 6인 이등변삼각형의 내접원 반지름을 구하세요.", "Find the inradius of an isosceles triangle with sides 5, 5 and 6.", "求边长为5、5、6的等腰三角形的内切圆半径。"), tr("길이 6인 밑변의 절반은 3이고 높이는 √(5²−3²)=4입니다. 넓이가 12, 반둘레가 8이므로 r=12÷8=3/2입니다.", "Half the base is 3 and the height is √(5²−3²)=4. The area is 12 and the semiperimeter is 8, so r=12÷8=3/2.", "底边的一半长3，高为√(5²−3²)=4。面积为12，半周长为8，所以r=12÷8=3/2。"), true),
+    triangleCentreItem("r02", "incircleGeometry", 3, tr("삼각형 ABC의 세 변은 AB=7, AC=8, BC=9입니다. A에서 AB에 있는 내접원의 접점까지의 거리를 구하세요.", "Triangle ABC has sides AB=7, AC=8 and BC=9. Find the distance from A to the point where the incircle touches AB.", "三角形ABC中，AB=7、AC=8、BC=9。求A到内切圆在AB上的切点的距离。"), tr("반둘레가 12이고 A의 맞은편 변 길이는 9입니다. 접선 길이는 12−9=3입니다.", "The semiperimeter is 12 and the side opposite A is 9. The tangent length is 12−9=3.", "半周长为12，A的对边长9，因此切线段长度为12−9=3。"), true),
+    triangleCentreItem("r03", "incircleGeometry", 4, tr("삼각형의 외접원 반지름이 10이고, 내심과 외심 사이 거리의 제곱이 20입니다. 내접원 반지름을 구하세요.", "A triangle has circumradius 10. The square of the distance between the incenter and circumcenter is 20. Find the inradius.", "三角形的外接圆半径为10，内心到外心的距离平方为20。求内切圆半径。"), tr("20=10×(10−2r)이므로 2=10−2r입니다. 따라서 r=4입니다.", "From 20=10×(10−2r) we get 2=10−2r, hence r=4.", "由20=10×(10−2r)得2=10−2r，所以r=4。"), true),
+    triangleCentreItem("r04", "incircleGeometry", 6, tr("같은 크기의 원 세 개가 한 직선의 같은 쪽에 나란히 놓여 있습니다. 각 원이 직선과 접하고 이웃한 두 원끼리도 접합니다. 맨 처음 원과 맨 마지막 원의 중심 사이 거리가 24일 때 원의 반지름을 구하세요.", "Three equal circles are in a row on the same side of a line. Each is tangent to the line, and neighbouring circles touch. The first and last centres are 24 units apart. Find the common radius.", "三个等大的圆在一条直线的同侧排成一列。每个圆都与直线相切，相邻两个圆也相切。第一个和最后一个圆心相距24，求半径。"), tr("이웃한 중심 사이 거리는 반지름의 두 배이고 중심 사이 간격이 두 번 이어집니다. 따라서 4r=24여서 r=6입니다.", "Each gap between neighbouring centres equals two radii. Two gaps give 4r=24, so r=6.", "相邻圆心的距离是半径的两倍。首尾之间有两个间隔，所以4r=24，r=6。"), true)
+  ], renderIncircleExample);
+
   return Object.freeze({
     "contest-remainders": remainders, "contest-counting": arrangements,
     "contest-geometric-probability": geometricProbability, "contest-extrema": extrema,
@@ -965,6 +1017,6 @@
     "contest-figure-transformations": figureTransformations, "contest-triangle-angles": triangleAngles,
     "contest-pairing": pairingWorkbook, "contest-recurrence": recurrenceWorkbook,
     "contest-multisets": multisetsWorkbook, "contest-overlapping-counts": overlappingCounts,
-    "contest-circle-power": circlePowerWorkbook
+    "contest-circle-power": circlePowerWorkbook, "contest-triangle-centres": triangleCentresWorkbook
   });
 });

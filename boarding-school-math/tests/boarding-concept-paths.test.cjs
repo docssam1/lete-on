@@ -8,7 +8,7 @@ const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "gra
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 57);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 58);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -207,4 +207,18 @@ test("point power links only confirmed AIME questions that use powers or radical
     .map(({ program, year, form, question }) => [program, year, form, question].join(":"));
   assert.deepEqual(matches.sort(), ["aime:2019:I:15", "aime:2021:I:13", "aime:2023:II:9"]);
   assert.equal(graph.forItem({ id: "contest-circle-power" }).id, "geometry");
+});
+
+test("incircle review links only confirmed incircle and tangent geometry questions", () => {
+  const reference = require("../competition/amc-original-item-concept-reference.js");
+  const tag = "verified-incircle-area";
+  const matches = reference.entries.filter(entry => graph.reviewTags(entry).includes(tag))
+    .map(({ program, year, form, question }) => [program, year, form, question].join(":"));
+  assert.deepEqual(matches.sort(), ["aime:2024:I:8", "aime:2024:II:10", "aime:2026:II:8", "amc12:2024:B:24", "amc12:2026:A:24"]);
+  assert.equal(graph.forItem({ id: "contest-triangle-centres" }).id, "geometry");
+  for (const [key, expected] of [
+    [["amc8", 2025, "", 24], "horizontal-projection"],
+    [["amc10", 2026, "A", 23], "floor-and-ceiling-functions"],
+    [["amc12", 2022, "B", 6], "floor-and-ceiling-functions"]
+  ]) assert.ok(graph.reviewTags(reference.referenceFor(...key)).includes(expected));
 });

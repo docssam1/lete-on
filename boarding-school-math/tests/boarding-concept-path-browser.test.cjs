@@ -159,7 +159,9 @@ test("new contest concepts open the matching workbook lesson with its source que
     ["amc8&year=2026&grade=7", [23], "23", "circle-and-sector-area", "geometry", "circles", 3, "en", /arc length/i],
     ["amc8&year=2019&grade=7", [11], "11", "overlapping-counts", "unit", "contest-overlapping-counts", 0, "ko", /두 반에 모두/],
     ["amc10&year=2021&form=A&grade=9", [24], "24", "parallel-line-distance", "geometry", "coordinate-geometry", 3, "en", /quadrilateral/i],
-    ["amc12&year=2021&form=B&grade=10", [3], "3", "rational-equations", "algebra2", "rational-expressions", 3, "zh-Hans", /有理方程/]
+    ["amc12&year=2021&form=B&grade=10", [3], "3", "rational-equations", "algebra2", "rational-expressions", 3, "zh-Hans", /有理方程/],
+    ["aime&year=2024&form=I&grade=10", [8], "8", "incircle-area", "unit", "contest-triangle-centres", 0, "en", /inradius/],
+    ["amc12&year=2024&form=B&grade=10", [24], "24", "incircle-area", "unit", "contest-triangle-centres", 0, "ko", /내접원/]
   ];
   try {
     for (const [paper, marks, matching, node, course, unit, lesson, locale, title] of cases) {
