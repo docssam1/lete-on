@@ -107,11 +107,11 @@
     '连接两个面的高，找出正四面体内部的三角形。'];
 
   function diskSweep(step,t,locale){
-    const a=[240,232],b=[109,58],unit=Math.hypot(b[0]-a[0],b[1]-a[1])/5;
+    const a=[229,223],b=[112,67],unit=Math.hypot(b[0]-a[0],b[1]-a[1])/5;
     const length=5*unit,angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
     const local=(x,y)=>[a[0]+x*Math.cos(angle*Math.PI/180)-y*Math.sin(angle*Math.PI/180),
       a[1]+x*Math.sin(angle*Math.PI/180)+y*Math.cos(angle*Math.PI/180)];
-    let scene=segment([48,232],[297,232],C.line,1.5)+segment([109,255],[109,28],C.line,1.5);
+    let scene=segment([48,223],[297,223],C.line,1.5)+segment([112,255],[112,28],C.line,1.5);
     if(step===1){
       const centre=local(length*part(t,0,1),0);
       scene+=mark('moving-unit-disk',dot(...centre,unit,{fill:'#d9eeea',stroke:C.teal})+dot(...centre,3,{fill:C.teal})+
@@ -209,9 +209,122 @@
     'Compare the two ways the tangent segment can meet the coordinate axes.',
     '比较与圆相切且两端落在坐标轴上的两类线段。'];
 
+  function nestedCubeRootExponents(step,t,locale){
+    let scene=mark('cube-roots-multiply-exponents',
+      ['1','1','1'].map((n,i)=>{
+        const x=99+142*i,d=[3,9,27][i];
+        return rect(x-56,68,112,72,{rx:7,fill:'#e7f0f9'})+
+          label(x-14,120,'10',C.blue,24)+frac(x+22,95,n,String(d),{color:C.teal,size:16});
+      }).join('')+label(240,44,words(locale,'10의 지수를 차례로 확인','Read the successive exponents of 10','依次读出10的指数'),C.muted,17));
+    if(step>=2)scene+=mark('cube-roots-geometric-sum',
+      label(76,191,'S =',C.muted,20)+frac(122,184,'1','3',{color:C.blue,size:18})+
+      label(187,191,'÷ (1 −',C.muted,20)+frac(246,184,'1','3',{color:C.blue,size:18})+
+      label(280,191,') =',C.muted,20)+frac(332,184,'1','2',{color:C.teal,size:20}));
+    if(step===3)scene+=mark('cube-roots-product-value',write(240,260,['√10'],t,{size:26}));
+    return scene;
+  }
+  nestedCubeRootExponents.prompt=['세제곱근을 한 번 씌울 때마다 지수가 어떻게 바뀌는지 확인하자.',
+    'Track how the exponent changes at each cube root.',
+    '跟踪每取一次立方根时指数怎样变化。'];
+
+  function distanceBetweenLogarithms(step,t,locale){
+    let scene=mark('log-distance-positive',label(240,50,'d = 2(log₆ 10 − 1) > 0',C.ink,23));
+    if(step>=2)scene+=mark('log-distance-two-symmetric-points',
+      segment([45,134],[435,134],C.line,2)+
+      [89,240,391].map((x,i)=>dot(x,134,5,{fill:i===1?C.muted:C.teal})+
+        label(x,167,['log₆ 9 − d','log₆ 9','log₆ 9 + d'][i],i===1?C.ink:C.blue,17)).join('')+
+      label(162,117,'d',C.teal,17)+label(318,117,'d',C.teal,17));
+    if(step===3)scene+=mark('log-distance-product',label(240,219,'2 log₆ 9 = log₆ 81',C.blue,22)+
+      write(240,270,['x₁x₂ = 81'],t,{size:25}));
+    return scene;
+  }
+  distanceBetweenLogarithms.prompt=['로그값의 수직선에서 기준점과 같은 거리에 있는 두 점을 찾자.',
+    'Find the two points at the given distance on the logarithmic number line.',
+    '在对数数轴上找出与基准点距离相同的两个点。'];
+
+  function commonLogCubicIdentity(step,t,locale){
+    let scene=mark('log-cubes-sum',label(240,49,'a + b = log 100 = 2',C.blue,23)+
+      label(240,87,'a³ + b³ = 8 − 6ab',C.ink,22));
+    if(step>=2)scene+=mark('log-cubes-product',
+      label(128,134,'log 8 = 3(1 − a)',C.blue,19)+label(354,134,'log 0.25 = −2(1 − a)',C.blue,17)+
+      label(240,178,'−6(1 − a)²',C.teal,23));
+    if(step===3)scene+=mark('log-cubes-final-combine',
+      label(240,222,'ab + (1 − a)² = 1',C.blue,20)+write(240,270,['8 − 6 = 2'],t,{size:25}));
+    return scene;
+  }
+  commonLogCubicIdentity.prompt=['두 로그의 합이 2라는 것을 대입해 세제곱의 합을 정리하자.',
+    'Use the sum of the logarithms to simplify the sum of their cubes.',
+    '利用两个对数的和来化简它们的立方和。'];
+
+  function squareTriangularDescent(step,t,locale){
+    let scene=mark('square-triangular-to-pell',
+      label(240,45,'n(n + 1) ÷ 2 = m²',C.ink,23)+label(240,86,'x² − 8y² = 1',C.blue,24));
+    if(step>=2)scene+=mark('square-triangular-descent',
+      label(240,130,'(x, y) → (3x − 8y, 3y − x)',C.blue,20)+
+      label(240,157,words(locale,'새 y는 0 이상이고 더 작아요.','The new y is smaller and nonnegative.','新 y 非负且更小。'),C.muted,17));
+    if(step>=3)scene+=mark('square-triangular-reverse',
+      label(240,199,'(x, y) → (3x + 8y, x + 3y)',C.teal,21));
+    if(step===4)scene+=mark('square-triangular-fourth',
+      label(240,237,'(3, 1) → (17, 6) → (99, 35) → (577, 204)',C.blue,17)+
+      write(241,280,['204² = 41616'],t,{size:21}));
+    return scene;
+  }
+  squareTriangularDescent.prompt=['더 작은 해로 내려간 뒤 변환을 거꾸로 써서 네 번째 해를 구하자.',
+    'Descend to the smallest solution, then reverse the step to reach the fourth.',
+    '先递降至最小解，再反向变换得到第四个解。'];
+
+  function twoCosineSolutions(step,t,locale){
+    let scene=mark('cosine-sine-positive',label(240,49,'0 < x < π  ⇒  sin x > 0',C.blue,23)+label(240,84,'u = cos x',C.muted,20));
+    if(step>=2)scene+=mark('cosine-factor-equation',
+      label(240,134,'(1 + 2u)(2u − 1 − a) = 0',C.ink,23)+
+      label(95,175,'u = −',C.blue,20)+frac(146,169,'1','2',{color:C.blue,size:18})+label(356,175,'u = (a + 1) ÷ 2',C.teal,20));
+    if(step>=3)scene+=mark('cosine-parameter-interval',
+      segment([81,220],[399,220],C.teal,2)+
+      [81,160,399].map((p,i)=>dot(p,220,5,{fill:'#fff',stroke:C.teal,width:2})+
+        label(p,249,['−3','−2','1'][i],C.teal,17)).join(''));
+    if(step===4)scene+=mark('cosine-endpoint-sum',write(240,284,['−3 − 2 + 1 = −4'],t,{size:22}));
+    return scene;
+  }
+  twoCosineSolutions.prompt=['공통인 인수를 남겨 해가 두 개가 되는 a의 범위를 찾자.',
+    'Keep the common factor and find when the equation has two distinct solutions.',
+    '保留公因式，找出方程有两个不同解时 a 的范围。'];
+
+  function factorNinthPowers(step,t,locale){
+    let scene=mark('polynomial-factor-ninth-power',label(240,61,'(x³ − 1)(x⁶ + x³ + 1) = x⁹ − 1',C.blue,24));
+    if(step>=2)scene+=mark('polynomial-exponents-mod-nine',
+      label(143,130,'1011 = 9 × 112 + 3',C.blue,19)+label(354,130,'2022 = 9 × 224 + 6',C.blue,19)+
+      label(139,169,'x¹⁰¹¹ → x³',C.teal,22)+label(351,169,'x²⁰²² → x⁶',C.teal,22));
+    if(step===3)scene+=mark('polynomial-factor-ninth-remainder',write(240,245,['x⁶ + x³ + 1'],t,{size:26}));
+    return scene;
+  }
+  factorNinthPowers.prompt=['x⁹이 1로 줄어드는 것을 이용해 높은 지수 두 개를 정리하자.',
+    'Use x⁹ having remainder 1 to reduce the two large exponents.',
+    '利用 x⁹ 的余式为1，把两个高次幂化简。'];
+
+  function harmonicDenominators(step,t,locale){
+    let scene=mark('harmonic-common-and-reduced-denominators',frac(115,67,'Nₙ','Lₙ',{color:C.blue,size:23})+
+      label(233,72,'→',C.muted,24)+frac(348,67,'Lₙ','gcd(Nₙ, Lₙ)',{color:C.teal,size:21}));
+    if(step>=2)scene+=mark('harmonic-recurrence',label(240,126,'Lₙ = lcm(Lₙ₋₁, n)',C.blue,20)+
+      label(240,158,'Nₙ = Nₙ₋₁(Lₙ ÷ Lₙ₋₁) + Lₙ ÷ n',C.blue,18));
+    if(step>=3)scene+=mark('harmonic-denominator-example',
+      frac(126,202,'137','60',{color:C.blue,size:17})+label(168,207,'→',C.muted,20)+
+      frac(211,202,'147','60',{color:C.blue,size:17})+label(256,207,'=',C.muted)+
+      frac(313,202,'49','20',{color:C.teal,size:19}));
+    if(step===4)scene+=mark('harmonic-denominator-index-count',
+      label(240,254,'6, 7, 8, 18, 19, 20, 21, 22',C.blue,19)+label(240,283,words(locale,'8개','8 indices','8 个下标'),C.teal,17));
+    return scene;
+  }
+  harmonicDenominators.prompt=['공통분모와 분자를 차례로 계산해 약분되는 곳을 찾아보자.',
+    'Update the common denominator and numerator, and check which fractions reduce.',
+    '逐次更新公分母和分子，检查哪些分数可以约分。'];
+
   const shared=window.GFIELDProcessAMC10A2022;
   window.GFIELDProcessAMC12A2022=Object.freeze({
-    3:tiledSquare,5:latticeLayers,10:pairTable,12:tetrahedron,13:diskSweep,20:shared?.[23],
-    22:reciprocalTrapezium,25:tangentSegments
+    1:shared?.[1],2:shared?.[3],3:tiledSquare,4:shared?.[7],5:latticeLayers,
+    6:shared?.[8],7:shared?.[9],8:nestedCubeRootExponents,9:shared?.[12],10:pairTable,
+    11:distanceBetweenLogarithms,12:tetrahedron,13:diskSweep,14:commonLogCubicIdentity,
+    15:shared?.[16],16:squareTriangularDescent,17:twoCosineSolutions,18:shared?.[18],
+    19:shared?.[22],20:shared?.[23],21:factorNinthPowers,22:reciprocalTrapezium,
+    23:harmonicDenominators,24:shared?.[24],25:tangentSegments
   });
 })();

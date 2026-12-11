@@ -464,13 +464,13 @@
       "sourceUrl": "https://live.poshenloh.com/past-contests/amc12/2022A/problem/14",
       "versions": {
         "ko": {
-          "title": "用两个对数的和化简三次式",
+          "title": "두 로그의 합으로 세제곱의 합 정리하기",
           "steps": [
             "a = log 5, b = log 20이라 두자. 5 × 20 = 100이므로 a + b = 2야. 세제곱의 합은 (a + b)³ − 3ab(a + b) = 8 − 6ab야.",
-            "log 2 = 1 − a，因此 log 8 = 3(1 − a)，而 log 0.25 = −2(1 − a)。这两个对数相乘得到 −6(1 − a)²。",
-            "把两部分相加得到 8 − 6[ab + (1 − a)²]。代入 b = 2 − a 后，方括号内化简为 1。所以原式值为 8 − 6 = 2。"
+            "log 2 = 1 − a야. 따라서 log 8 = 3(1 − a), log 0.25 = −2(1 − a)이고, 두 로그의 곱은 −6(1 − a)²이야.",
+            "두 부분을 더하면 8 − 6[ab + (1 − a)²]이야. b = 2 − a를 대입하면 대괄호 안은 1이므로 식의 값은 2야."
           ],
-          "check": "为什么 log 0.25 与 log 2 的符号相反？"
+          "check": "왜 log 0.25와 log 2의 부호가 서로 다를까?"
         },
         "en": {
           "title": "Use the sum of two logarithms to simplify the cubic terms",
@@ -839,7 +839,7 @@
           "title": "Sort the string before checking the digit conditions",
           "steps": [
             "Sort the five digits. The first four positions have upper limits 0, 1, 2 and 3, respectively. The fifth is at most 4. These bounds express all the original counting conditions.",
-            "Group the sorted strings by their multiplicities. For patterns (5), (4,1), (3,2), (3,1,1), (2,2,1), (2,1,1,1), and (1,1,1,1,1), the respective numbers of valid sorted strings are 1, 5, 5, 10, 10, 10, and 1. They can be listed by filling positions in nondecreasing order under the bounds.",
+            "Under the position limits, patterns (5), (4,1), (3,2), (3,1,1), (2,2,1), (2,1,1,1), and (1,1,1,1,1) give 1, 5, 5, 10, 10, 10, and 1 sorted strings, respectively.",
             "Each sorted string gives respectively 1, 5, 10, 20, 30, 60, or 120 distinct permutations. For example, multiplicities (3,1,1) give 10 choices for the three equal positions and 2 orders for the remaining digits.",
             "Multiply the matching counts and add: 1 + 25 + 50 + 200 + 300 + 600 + 120 = 1296."
           ],
@@ -878,9 +878,9 @@
         "en": {
           "title": "Turn the tangency condition into integer factor pairs",
           "steps": [
-            "The line with x-intercept b and y-intercept a has equation ax + by = ab, and the segment between the intercepts has length c = √(a² + b²). Its distance from (r, r) equals r, giving |r(a + b) − ab| = rc. Substituting ab = [(a + b)² − c²] ÷ 2 gives either a + b − c = 2r or a + b + c = 2r.",
+            "The line through the intercepts is ax + by = ab and the length is c = √(a² + b²). Distance r from (r, r) gives |r(a + b) − ab| = rc. Substitute 2ab = (a + b)² − c² to get a + b − c = 2r or a + b + c = 2r.",
             "In both cases c² = (a + b − 2r)², which rearranges to (a − 2r)(b − 2r) = 2r². In the minus-c case, each leg is shorter than c, so a and b both exceed 2r. A factor pair d, e then gives a = 2r + d, b = 2r + e and c = 2r + d + e.",
-            "In the plus-c case a and b are both less than 2r. We get a = 2r − d, b = 2r − e and c = d + e − 2r, with both factors below 2r. Conversely, the perpendicular foot has coordinates of the form r ± ra/c and r ± rb/c. Both are positive, so the point is on the segment between the axes.",
+            "When a + b + c = 2r, we have a = 2r − d, b = 2r − e and c = d + e − 2r, with d, e < 2r. The perpendicular foot has coordinates r ± ra/c and r ± rb/c. Both are positive since a, b < c, so it lies between the intercepts.",
             "No factor pair has equal entries, since d² = 2r² is impossible in positive integers. Each pair gives two distinct segments by swapping the legs, so at least seven pairs across the two cases are needed for 14 segments.",
             "For r = 1 through 5, the total pair counts are 1, 2, 3, 3 and 3. At r = 6, the smaller factors 1, 2, 3, 4, 6 and 8 of 72 give six pairs in the first case, and only (8, 9) gives a pair in the second case.",
             "With r = 6, the longest segment comes from (1, 72) in the first case, giving 12 + 1 + 72 = 85. The shortest comes from (8, 9) in the second case, giving 8 + 9 − 12 = 5. Their ratio is 85 ÷ 5 = 17."
