@@ -1,3 +1,9 @@
+### 2026-12-11 · AMC 8 최근 8회 책자 그림 및 AMC 10 A 원본 대조
+
+- MAA 책자 보존본과 대조해 2022 AMC 8 25번의 귀뚜라미 그림, 2025 AMC 8 22번의 옷걸이 그림을 세 언어에 추가했다. 2025년 그림은 원책자와 같은 구성을 필기 없는 재조판 자료에서 확인했다. 수정분 A4 12종 169쪽과 최근 8회차의 선택 A4 48종 631쪽에서 문항 순서 및 규격을 확인했다. 2019년은 표지·문항을 대조해 동명 링크에서 내려오는 2018년 책자를 식별했다. 외장 비공개 기록은 `source-approval-check/amc8-booklet-coverage.json`에 있다. [2022 책자](https://www.isinj.com/mt-amc8/2022-AMC8-Problems.pdf#page=11) · [2025 옷걸이 그림 대조본](https://www.thethinkacademy.com/blog/wp-content/uploads/2026/12/AMC8_2025_Problems_ThinkAcademy.pdf#page=12)
+- 2022 AMC 10 A의 공식 문제지 본문 그림 5개·보기 125개와 공식 풀이의 정답 25개를 확인했다. 8문항의 표현과 수식 문장부호를 보완해 A4 6종 79쪽을 재출력했다. 외장 해당 회차의 `booklet-review-20261211`에 보관한다. [공식 문제지](https://maa.org/wp-content/uploads/2024/08/2022_AMC10A-Problems.pdf) · [공식 풀이](https://maa.org/wp-content/uploads/2024/08/2022-AMC-10A-solutions.pdf)
+- Aside에서 2023 AMC 8 MAA 자료 페이지의 문제지 링크를 확인했다. 해당 PDF 요청은 검수 브라우저에서 HTTP 403을 반환했다. 이 작업은 외장 원고와 출력 검수, 인수인계 반영까지다.
+
 ### 2026-12-11 · Algebra 2 공개 확인과 AMC 8 그림 보완
 
 - Pages 실행 `48733472075`가 성공했다. 공개 파일 5개가 `4049a510`과 일치한다. 공개 390px 화면에서 영어로 시작해 한국어로 바꿔도 답이 유지됐고, 싱가포르 중국어로 제출해 40문항 결과와 같은 언어의 단원 교재를 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48733472075)
