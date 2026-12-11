@@ -1,3 +1,9 @@
+### 2026-12-11 · 2019~2024 AMC 10·12 답안 안내 수정
+
+- 외장 편집본에서 남은 답안 형식 안내 37문항을 세 언어로 수정했다. 2021년 봄 AMC 10 A 23번은 격자의 네 꼭짓점에 있는 칸임을 분명히 했다. 2024년 국제판의 문항 번호가 미국판과 다를 때는 지문과 A–E 보기를 대조했다. 해당 문항은 미국판 기준 AMC 10 B 10·21번과 AMC 12 A 19번이다. [2021 봄 AMC 10 A 자료](https://www.thethinkacademy.com/blog/wp-content/uploads/2025/10/2021-AMC-10A-Spring.pdf) · [2024 AMC 10 B 보존본](https://www.scribd.com/document/916531003/Amc10b-%C4%90%E1%BB%81-Thi-Ta-Tv-%C4%90a-2024) · [2024 AMC 12 A 보존본](https://www.scribd.com/document/934832364/2024-Amc-12a-Paper)
+- 15회차의 공개 정답표 375개와 일치했다. 한국어·영어·싱가포르 중국어 A4 90종 1,052쪽에서 문항 순서, 보기, 그림, 풀이 공간과 페이지 규격을 확인했다. 2021년 봄 A형 두 회차에서 추가 문구에만 들어 있던 기약비 수식도 제거했다.
+- 답안 안내 후보 37문항의 수정과 인쇄 검수가 끝났다. 그중 재조판 또는 번역본으로 교차 검토한 7회차 17문항은 영어 원책자 직접 대조가 남았다. 외장 `source-approval-check/booklet-text-review-20261211/answer-format-audit-candidates.json`의 확인 목록을 갱신했다. 번역본 공개 등록은 게시 권한 확인 대기 상태다. [2019 AMC 12 B 번역 보존본](https://www.scribd.com/document/537998851/2019-AMC12B-De-thi-TA-TV-Dap-an) · [2020 AMC 12 A 재조판](https://www.stemivy.com/2020-AMC%2012A%20Problems.pdf#page=5) · [2021 가을 AMC 12 B 대조본](https://shsmathteam.com/wp-content/uploads/2021/11/fall_2021_amc_12_b_solutions.pdf#page=1)
+
 ### 2026-12-11 · 2025·2026 AMC 10·12 답안 안내 및 A4 인쇄 검수
 
 - AMC 10·12 A/B 여덟 회차에서 객관식 원책자에 없는 답안 형식 안내 44건을 세 언어 시험지에서 제거했다. 2025 AMC 12 B 12번의 반올림 조건과 수직면 가정, 2025 AMC 10 A 13번과 AMC 12 A 5번에 공통으로 실린 정사각형의 올바른 변 길이 비를 유지했다. [2025 AMC 10 A 보존본](https://www.scribd.com/document/1015253383/G8jH8Z1-1) · [2025 AMC 12 B 보존본](https://www.scribd.com/document/951384619/AMC-12B-2025-olyemp) · [2026 AMC 12 B 보존본](https://www.thethinkacademy.com/blog/wp-content/uploads/2026/11/2026-AMC-12B-Paper.pdf)
