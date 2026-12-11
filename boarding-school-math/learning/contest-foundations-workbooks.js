@@ -10,6 +10,8 @@
   const trackLabel = tr("경시 개념 교재", "Contest concept workbook", "竞赛概念练习册");
   const checkLabel = tr("새 문제로 다시 확인하기", "Recheck with new problems", "用新题巩固");
   const hints = {
+    vectorAddition: tr("이동별 가로·세로 성분을 더하고 경로의 시작과 끝을 확인하세요.", "Add the horizontal and vertical components of each move. Check where the path starts and ends.", "分别相加每一步的横、纵分量，并检查路径的起点与终点。"),
+    perpendicularProjection: tr("목표 방향의 단위벡터나 밑변과 수직인 직선을 표시하세요.", "Mark the unit vector in the target direction or the line perpendicular to the base.", "标出所求方向的单位向量，或与底边垂直的直线。"),
     givenEvent: tr("조건을 만족하는 결과만 모아서 그중 몇 개가 구하는 사건에 속하는지 세세요.", "Restrict the sample to the given condition, then count the outcomes in the desired event.", "先把范围缩小到符合条件的结果，再数其中符合所求事件的结果。"),
     expectedCount: tr("각 결과의 값과 그 확률을 짝지어 더하세요. 기다리는 문제에서는 첫 시행으로 끝나는 경우를 따로 보세요.", "Weight each result by its probability. For a waiting problem, separate cases according to the first trial.", "将各结果按其概率加权。求等待次数时，按第一次试验的结果分类。"),
     incircleArea: tr("반둘레와 넓이를 구한 뒤 그 비를 확인하세요.", "Find the semiperimeter and area, then divide the area by the semiperimeter.", "先算出半周长与面积，再用面积除以半周长。"),
@@ -228,11 +230,11 @@
     scopeNotice: tr("조건에서 값의 범위를 찾고 정수 조건이나 주어진 구간을 확인합니다. 답은 정수로 쓰세요.", "Use the conditions to bound a value, then check the allowed interval or integer restriction. Give each answer as an integer.", "用条件确定取值的界，再检查区间或整数限制。用整数作答。"),
     conceptPages: [
       { title: tr("모든 값에 적용되는 한계와 그 값을 만드는 예", "A bound and an example that attains it", "找出界并举出达到界的例子"),
-        body: tr("모든 값이 어떤 수 이하이면 그 수는 상한입니다. 그 상한을 실제로 만드는 값이 있으면 그 상한이 최댓값이에요. 최솟값은 모든 값이 그 수 이상임을 보이고 실제로 그 수가 나오는 경우를 찾습니다.", "An upper bound is at least as large as every possible value. It is the maximum if an allowed choice attains it. To prove a minimum, show that every possible value is at least the proposed value and give a choice that reaches it.", "如果一个数不小于所有可能的值，它就是一个上界。如果有满足条件的取值达到这个上界，它就是最大值。要证明最小值，先证明所有可能的值都不小于它，再举出达到它的例子。"),
+        body: tr("모든 값이 어떤 수 이하이면 그 수는 상한입니다. 그 상한을 실제로 만드는 값이 있으면 그 상한이 최댓값이에요. 최솟값은 모든 값이 그 수 이상임을 보이고 실제로 그 수가 나오는 경우를 찾습니다. 예를 들어 세 행이 (2,7,3), (a,b,7), (x,c,2)이고 모든 행과 열의 합이 12인 정수 표를 생각해 보세요. x가 다른 빈칸보다 크면 a+x=10과 x>a에서 x>5입니다. (a,b,c)=(4,1,4), x=6을 넣으면 모든 행과 열의 합이 12이고 x가 다른 빈칸보다 커서 하한에 도달해요.", "An upper bound is at least as large as every possible value. It is the maximum if an allowed choice attains it. To prove a minimum, show that every possible value is at least the proposed value and give a choice that reaches it. For example, take rows (2,7,3), (a,b,7) and (x,c,2) in an integer grid with every row and column summing to 12. If x is greater than the other blanks, then a+x=10 and x>a give x>5. Choose (a,b,c)=(4,1,4) and x=6. Every sum is 12 and x exceeds every other blank, so the bound is attained.", "如果一个数不小于所有可能的值，它就是一个上界。如果有满足条件的取值达到这个上界，它就是最大值。要证明最小值，先证明所有可能的值都不小于它，再举出达到它的例子。例如，一个整数表的三行为(2,7,3)、(a,b,7)、(x,c,2)，每行、每列的和都是12。若x大于其他空格，由a+x=10和x>a得x>5。取(a,b,c)=(4,1,4)、x=6，各行与各列的和都是12，且x大于其他空格，所以达到下界。"),
         example: tr("x와 y가 0 이상이고 x + y = 9이면 2x + 5y = 45 − 3x ≤ 45입니다. x = 0, y = 9일 때 45가 되므로 최댓값은 45입니다.", "If x and y are nonnegative and x + y = 9, then 2x + 5y = 45 − 3x ≤ 45. The choice x = 0 and y = 9 attains 45, so 45 is the maximum.", "若x、y均为非负数且x + y = 9，则2x + 5y = 45 − 3x ≤ 45。当x = 0、y = 9时等号成立，所以最大值是45。") },
       { title: tr("완전제곱식으로 조건에 맞는 값 찾기", "Complete the square and check allowed values", "配方后检查允许的取值"),
         body: tr("x + y = s일 때 xy = (s ÷ 2)² − (x − s ÷ 2)²입니다. 빼는 제곱이 가장 작을 때 곱이 가장 커져요. x가 정수이거나 범위에 제한이 있으면, 그 조건을 만족하는 값 중 s ÷ 2에 가장 가까운 값을 고릅니다.", "When x + y = s, the product is (s ÷ 2)² − (x − s ÷ 2)². The product is largest when the subtracted square is smallest. With an integer or interval restriction, choose an allowed value of x closest to s ÷ 2.", "当x + y = s时，乘积为(s ÷ 2)² − (x − s ÷ 2)²。减去的平方最小时，乘积最大。如果x必须是整数或受区间限制，就在允许的取值中找最接近s ÷ 2的值。"),
-        example: tr("두 양의 정수의 합이 13이면 가운데 값은 6.5입니다. 가장 가까운 허용 정수는 6과 7이므로 곱의 최댓값은 6 × 7 = 42입니다.", "For two positive integers with sum 13, the midpoint is 6.5. The closest allowed integers are 6 and 7, giving a maximum product of 6 × 7 = 42.", "两个正整数的和为13时，中点是6.5。最接近它的整数是6和7，所以乘积的最大值为6 × 7 = 42。") }
+        example: tr("두 양의 정수의 합이 13이면 가운데 값은 6.5입니다. 가장 가까운 허용 정수는 6과 7이므로 곱의 최댓값은 6 × 7 = 42입니다. 두 양수 u, v에서는 (√u−√v)²≥0이므로 u+v≥2√(uv)이고 등호는 u=v일 때만 성립합니다. 또 4+u≥4√u에서 등호는 u=4일 때 성립해요. 두 하한을 곱해 (u+v)(4+u)≥8u√v를 얻습니다. 두 식의 등호가 동시에 성립하는 u=v=4에서 곱도 하한에 도달해요.", "For two positive integers with sum 13, the midpoint is 6.5. The closest allowed integers are 6 and 7, giving a maximum product of 6 × 7 = 42. For positive u and v, (√u−√v)²≥0 gives u+v≥2√(uv), with equality exactly when u=v. Also, 4+u≥4√u, with equality exactly when u=4. Multiplying the positive lower bounds gives (u+v)(4+u)≥8u√v. The product reaches that bound when both equalities hold, at u=v=4.", "两个正整数的和为13时，中点是6.5。最接近它的整数是6和7，所以乘积的最大值为6 × 7 = 42。对正数u、v，由(√u−√v)²≥0得u+v≥2√(uv)，仅当u=v时取等号。又有4+u≥4√u，仅当u=4时取等号。将两个正的下界相乘，得(u+v)(4+u)≥8u√v。当u=v=4时两个等号同时成立，乘积达到下界。") }
     ],
     teacherObservation: tr("학생이 한계를 보인 식과 그 한계에 도달하는 예를 따로 설명하게 하세요. 예가 모든 조건을 만족하는지 확인하세요.", "Ask the learner to explain the bound and give an example that attains it. Check the example against every condition.", "让学生说明怎样得到这个界，再举出达到它的例子，并逐一核对例子是否满足所有条件。"),
     reflection: tr("조건을 바꾸면 최댓값은 어떻게 될까요?", "Change a condition and find the new maximum", "改变条件后求新的最大值"),
@@ -790,7 +792,7 @@
         example: tr("처음 두 항이 1, 3이고 이후에는 앞 두 항의 합이라면 세 번째 항은 4, 네 번째 항은 7입니다. 다음은 4와 7을 더한 11이에요. 두 수 x, y가 모두 t²=5t−6을 만족하면 두 식에 각각 xⁿ⁻², yⁿ⁻²를 곱해 더합니다. n≥2에서 Sₙ=xⁿ+yⁿ은 앞 항의 5배에서 두 항 앞의 6배를 뺀 값이에요. 두 근이 2와 3이므로 처음 네 항은 2, 5, 13, 35입니다.", "If the first two terms are 1 and 3 and each later term is the sum of the preceding two, the next terms are 4, 7 and 11. If x and y both satisfy t²=5t−6, multiply their equations by xⁿ⁻² and yⁿ⁻², then add. For n≥2, Sₙ=xⁿ+yⁿ is five times the previous term minus six times the one before it. The roots are 2 and 3, so the first four terms are 2, 5, 13 and 35.", "若前两项是1与3，之后每项是前两项之和，那么后面的项依次是4、7、11。若x和y都满足t²=5t−6，将对应等式分别乘xⁿ⁻²和yⁿ⁻²再相加。当n≥2时，Sₙ=xⁿ+yⁿ等于前一项的5倍减去再前一项的6倍。两根为2和3，所以数列前四项是2、5、13、35。") },
       { title: tr("마지막 이동이나 처음 짝을 기준으로 경우 세기", "Count by the last move or the first matching pair", "按最后一步或第一组配对分类计数"),
         body: tr("경로는 한 칸에 들어오는 마지막 이동에 따라 나눠요. 시작에는 경로 1개를 쓰고, 갈 수 없는 칸은 0으로 놓은 뒤 앞 칸의 경로 수를 더합니다. 다음 이동이 직전 방향에 따라 다르면 위치와 직전 방향을 함께 기록하세요. 처음 선택 뒤 독립인 두 부분이 생기면 두 부분의 경우의 수를 곱하고, 처음 선택이 다른 경우를 모두 더합니다.", "For paths, split the count by the final move into each position. Put one path at the start and zero at blocked positions, then add the counts of possible predecessors. If the next move depends on the previous direction, record both location and previous direction. If a first choice splits the rest into two independent parts, multiply their counts and add across the different first choices.", "计数路径时，按到达某个位置的最后一步分类。起点记为1，不可到达的位置记为0，再加上各个可能前一位置的路径数。如果下一步取决于上一步的方向，就同时记录位置和上一步方向。若第一项选择使余下部分相互独立，就把两部分的选法数相乘，再将不同首选的结果相加。"),
-        example: tr("한 번에 한 칸 또는 두 칸 가면 0, 1, 2번째 칸에 가는 방법은 1, 1, 2개입니다. 3번째 칸에서는 1번째 칸에서 두 칸 온 경우와 2번째 칸에서 한 칸 온 경우를 더해 3개입니다.", "If moves have length 1 or 2, the counts for positions 0, 1 and 2 are 1, 1 and 2. Position 3 is reached by a move of length 2 from position 1 or of length 1 from position 2, giving three paths.", "每步走1格或2格时，到达0、1、2号格的方法数为1、1、2。到3号格，要么从1号格走2格，要么从2号格走1格，所以有3种方法。") }
+        example: tr("한 번에 한 칸 또는 두 칸 가면 0, 1, 2번째 칸에 가는 방법은 1, 1, 2개입니다. 3번째 칸에서는 1번째 칸에서 두 칸 온 경우와 2번째 칸에서 한 칸 온 경우를 더해 3개입니다. 지나는 지점의 순서가 정해진 길에서는 각 지점에 이르는 마지막 구간별 전체 거리를 비교해 가장 짧은 값을 남겨요. 출발점에서 B까지 5, C까지 8, B에서 C까지 2라면 C까지 최단 거리는 7입니다. B에서 도착점까지 9, C에서 3이면 도착점까지 최단 거리는 5+9와 7+3 중 작은 10입니다.", "If moves have length 1 or 2, the counts for positions 0, 1 and 2 are 1, 1 and 2. Position 3 is reached by a move of length 2 from position 1 or of length 1 from position 2, giving three paths. For directed roads with no loops, keep the shortest total among all final roads into each town. Suppose the start is 5 from B and 8 from C, and the road from B to C is 2. The best distance to C is 7. If the roads from B and C to the finish are 9 and 3, compare 5+9 with 7+3. The shortest distance is 10.", "每步走1格或2格时，到达0、1、2号格的方法数为1、1、2。到3号格，要么从1号格走2格，要么从2号格走1格，所以有3种方法。如果道路只沿规定方向通行且没有回路，就比较进入各点的最后一段路所对应的总距离，保留最短值。若起点到B为5、到C为8，B到C为2，则至C的最短距离为7。若B到终点为9，C到终点为3，比较5+9与7+3，得最短距离10。") }
     ],
     teacherObservation: tr("처음 값과 다음 값을 만드는 규칙을 구분하게 하세요. 경로 문제에서는 한 경로가 여러 경우에 들어가는지, 금지 칸을 언제 제외하는지 확인하세요.", "Ask students to distinguish the starting values from the rule. For paths, check when they exclude blocked positions and whether any path is counted twice.", "让学生区分初值与递推规则。数路径时，检查在哪一步排除禁行位置，并检查有没有重复计数。"),
     reflection: tr("처음 값이 달라지면", "What changes when the starting values change?", "初值改变时会怎样"),
@@ -1060,6 +1062,79 @@
     conditionalItem("r04", "expectedCount", "20/11", tr("구슬 12개가 원을 따라 놓여 있습니다. 모든 5개짜리 선택이 같은 확률이 되게 5개를 골라 표시합니다. 처음 원에서 서로 이웃하고 모두 표시된 구슬 쌍 개수의 기댓값을 구하세요.", "Twelve beads form a circle. Mark five chosen uniformly from all five-bead subsets. Find the expected number of neighbouring pairs in the original circle with both beads marked.", "12颗珠子围成一圈，从中等可能地选5颗作标记。求原圆圈中相邻且两颗都被标记的珠子对数的期望值。"), tr("원에서는 이웃한 쌍이 12개예요. 특정한 두 구슬을 다 고를 확률은 (5/12)×(4/11)입니다. 이 값을 12개 쌍에 더해 20/11을 얻습니다.", "The circle has 12 neighbouring pairs. Both beads of a fixed pair are marked with probability (5/12)×(4/11). Add over 12 pairs to get 20/11.", "圆圈中有12对相邻珠子。固定一对，两颗都被标记的概率为(5/12)×(4/11)。将12对的概率相加，得20/11。"), true)
   ], renderConditionalCounts);
 
+  const vectorGeometryItem = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("vector-geometry-" + number, strand, answer, prompt, solution, recheck);
+
+  function renderVectorGeometry(item, locale) {
+    if (item.id === "vector-geometry-01") {
+      const label = tr("A에서 첫 이동은 오른쪽 2와 위 3, 둘째 이동은 오른쪽 5와 아래 2입니다.", "The moves from A are 2 right and 3 up, then 5 right and 2 down.", "从A先向右2、向上3，再向右5、向下2。");
+      return `<svg class="contest-vector-geometry" viewBox="0 0 212 108" role="img" aria-label="${text(label, locale)}">
+        <path d="M26 81L66 21L166 61" fill="none" stroke="#286251" stroke-width="2.3" stroke-linecap="round"/>
+        <path d="M57 26L66 21L65 31M155 61L166 61L159 53" fill="none" stroke="#286251" stroke-width="2.3"/>
+        <path d="M26 81L166 61" fill="none" stroke="#94502f" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <g fill="#20322e"><circle cx="26" cy="81" r="3"/><circle cx="66" cy="21" r="3"/><circle cx="166" cy="61" r="3"/></g>
+        <g fill="#20322e" font-size="11"><text x="17" y="94">A</text><text x="174" y="66">B</text><text x="20" y="46">(2, 3)</text><text x="121" y="31">(5, −2)</text></g>
+      </svg>`;
+    }
+    if (item.id === "vector-geometry-08") {
+      const label = tr("정삼각형 내부점 P에서 세 변에 수선을 내렸습니다. 두 수선 길이는 3과 8입니다.", "Perpendiculars from an interior point P meet the three sides of an equilateral triangle. Two lengths are 3 and 8.", "从等边三角形内一点P向三边作垂线，已知两条垂线段的长度为3和8。");
+      return `<svg class="contest-vector-geometry" viewBox="0 0 205 128" role="img" aria-label="${text(label, locale)}">
+        <path d="M100 12L41.11 114H158.89Z" fill="#fdfbf5" stroke="#405950" stroke-width="1.7"/>
+        <path d="M89.61 66L74.02 57M89.61 66V114M89.61 66L120.79 48" fill="none" stroke="#286251" stroke-width="1.8"/>
+        <path d="M77.48 59L75.48 62.46L72.02 60.46M89.61 110H93.61V114M117.33 50L115.33 46.54L118.79 44.54" fill="none" stroke="#286251" stroke-width="1.2"/>
+        <circle cx="89.61" cy="66" r="2.5" fill="#20322e"/>
+        <g fill="#20322e" font-size="11"><text x="94" y="76">P</text><text x="79" y="51">3</text><text x="79" y="93">8</text><text x="102" y="52">?</text></g>
+      </svg>`;
+    }
+    return "";
+  }
+
+  const vectorGeometryWorkbook = workbook("contest-vector-geometry", {
+    title: tr("벡터의 합과 내적으로 길이 구하기", "Lengths with vectors and dot products", "用向量和数量积求长度"),
+    subtitle: tr("이동을 성분으로 기록하고, 수직인 방향에 투영해 길이를 구하세요.", "Record each move by its components, then use perpendicular directions to find lengths.", "用分量记录每一步移动，再沿垂直方向找出所需长度。"),
+    scopeNotice: tr("벡터의 성분과 크기를 배운 뒤, 다각형의 대각선과 삼각형의 높이에 적용하는 경시 연습입니다.", "Apply vector components and magnitudes to polygon diagonals and triangle altitudes.", "学过向量的分量与长度后，将它们用在多边形的对角线与三角形的高上。"),
+    conceptPages: [
+      { title: tr("변 벡터를 더해 대각선 구하기", "Add side vectors to find a diagonal", "把边向量相加求对角线"),
+        body: tr(
+          "두 이동을 연달아 하면 가로 성분끼리, 세로 성분끼리 더합니다. 처음 점으로 돌아오는 경로의 벡터 합은 0입니다. 두 벡터의 내적은 대응하는 성분의 곱을 더해 구합니다. |u+v|²=|u|²+|v|²+2(u·v)로 두 변을 잇는 대각선의 길이 제곱을 구할 수 있어요.",
+          "For two consecutive moves, add the horizontal components and the vertical components separately. The vectors on a closed path sum to zero. A dot product is the sum of the products of corresponding components. Use |u+v|²=|u|²+|v|²+2(u·v) for the squared length of the diagonal formed by two side vectors.",
+          "连续移动两次时，分别相加横分量与纵分量。回到起点的一圈向量之和为零。数量积等于对应分量乘积之和。两条边向量相加所得对角线的长度平方为|u+v|²=|u|²+|v|²+2(u·v)。"),
+        example: tr(
+          "(5,0)+(2,2)=(7,2)이므로 대각선의 길이 제곱은 53입니다. 내적으로는 25+8+2×10으로 구합니다. 두 끝점까지의 벡터를 더하면 중점까지의 벡터의 두 배가 됩니다. 예를 들어 (3,4)+(3,−4)=(6,0)이에요. 꼭짓점에서 두 반직선을 따라 (1,0)과 (3/5,4/5)만큼 이동하면 두 변의 길이가 1로 같아서, 합 (8/5,4/5)은 밑변의 중점을 향하며 꼭짓각을 이등분합니다.",
+          "(5,0)+(2,2)=(7,2) gives a squared length of 53. The dot-product check is 25+8+2×10. Vectors to two endpoints add to twice the vector to their midpoint. For instance, (3,4)+(3,−4)=(6,0). Two unit vectors (1,0) and (3/5,4/5) form equal sides of a triangle. Their sum (8/5,4/5) points towards the midpoint of its base and bisects the vertex angle.",
+          "(5,0)+(2,2)=(7,2)，因此对角线长度平方为53。用数量积核对得25+8+2×10。指向两个端点的向量之和是指向它们中点的向量的两倍，例如(3,4)+(3,−4)=(6,0)。单位向量(1,0)与(3/5,4/5)构成等腰三角形的两条等边，它们的和(8/5,4/5)指向底边中点，平分顶角。") },
+      { title: tr("수직인 방향으로 높이 구하기", "Find a height in the perpendicular direction", "沿垂直方向求高"),
+        body: tr(
+          "단위벡터와 내적하면 그 방향의 부호 있는 성분을 얻습니다. 120° 간격인 세 단위벡터의 합은 0이므로 세 방향 성분의 합도 0입니다. 삼각형의 외심을 원점으로 두면 수심 H의 위치벡터는 h=a+b+c입니다. (h−a)·(b−c)=|b|²−|c|²=0이므로 AH가 BC에 수직이고, 나머지 높이도 같은 방식으로 확인합니다.",
+          "A dot product with a unit vector gives the signed component in that direction. Three unit vectors spaced 120° apart sum to zero, so their components also sum to zero. With a triangle’s circumcentre at the origin, set h=a+b+c. Then (h−a)·(b−c)=|b|²−|c|²=0, so AH is perpendicular to BC. The other altitudes follow in the same way.",
+          "一个向量与单位向量的数量积给出该方向上的带符号分量。三个相隔120°的单位向量之和为零，所以对应分量之和也为零。把三角形外心放在原点，令h=a+b+c。由于(h−a)·(b−c)=|b|²−|c|²=0，AH垂直于BC，其余高线也同理。"),
+        example: tr(
+          "높이가 21인 정삼각형에서 내부점과 꼭짓점을 이으면 밑변 길이가 같은 세 작은 삼각형이 생깁니다. 넓이를 합하면 세 수선 길이의 합은 21이므로, 두 길이가 4와 8일 때 나머지는 9입니다. 선분이 변과 예각 θ를 이루고 수직 성분이 d라면 평행 성분의 길이는 d cot θ입니다. 공간에서 수평 성분 길이가 2, 4이고 사잇각이 120°이며 두 벡터가 각각 h만큼 내려가면 내적은 2×4×cos 120°+h²=−4+h²입니다. 수직이면 h=2입니다.",
+          "Join an interior point to the vertices of an equilateral triangle of height 21. The small triangles have equal bases. Adding their areas shows that the three distances to the sides sum to 21. If two distances are 4 and 8, the third is 9. A segment at an acute angle θ to a side with perpendicular component d has parallel component of length d cot θ. In space, two vectors descending h with horizontal lengths 2 and 4 at 120° have dot product −4+h². If they are perpendicular, h=2.",
+          "在高为21的等边三角形内，把一点与三个顶点相连，得到三个底边等长的小三角形。相加面积可知三个垂直距离之和为21。若其中两个为4与8，第三个就是9。若线段与边成锐角θ、垂直分量为d，则平行分量的长度为d cot θ。在空间中，若两向量都下降h、水平分量长度分别为2和4且夹角为120°，数量积为−4+h²。两向量垂直时，h=2。") }
+    ],
+    teacherObservation: tr("위치벡터의 시작점과 이동 벡터의 방향을 먼저 표시하게 하세요. 수심의 위치벡터를 더하기 전에 원점이 외심인지 확인하세요.", "Have learners mark origins and the directions of moves first. Check that the origin is the circumcentre before adding the vertex vectors to find the orthocentre.", "先请学生标出向量的起点与移动方向。用顶点向量求垂心前，检查原点是否为外心。"),
+    reflection: tr("수심은 어디에 있을까요?", "Where can the orthocentre lie?", "垂心可能在哪里？"),
+    reflectionPrompt: tr("둔각삼각형에서 밑변을 연장하고, 높이를 나타내는 직선과 변의 수직 관계가 유지되는 이유를 설명하세요.", "Extend a side of an obtuse triangle and explain why the altitude is still perpendicular to the line containing that side.", "延长钝角三角形的一条边，解释为何该边上的高线仍垂直于这条边所在的直线。")
+  }, {
+    vectorAddition: tr("이동의 합과 대각선", "Sums of moves and diagonals", "位移和与对角线"),
+    perpendicularProjection: tr("내적과 수선", "Dot products and perpendiculars", "数量积与垂线")
+  }, [
+    vectorGeometryItem("01", "vectorAddition", 50, tr("점 A에서 (2,3)만큼 이동한 뒤 (5,−2)만큼 더 이동해 점 B에 도착합니다. AB의 길이 제곱을 구하세요.", "From A, move by (2,3) and then by (5,−2) to reach B. Find the squared length AB².", "从A先移动(2,3)，再移动(5,−2)，到达B。求AB的长度平方。"), tr("성분을 더한 변위는 (7,1)입니다. AB²=7²+1²=50입니다.", "The displacement is (7,1), so AB²=7²+1²=50.", "相加得位移(7,1)，所以AB²=7²+1²=50。")),
+    vectorGeometryItem("02", "vectorAddition", 20, tr("처음 점으로 돌아오는 세 이동 중 앞의 두 변위가 (5,1), (−3,3)입니다. 마지막 변위의 크기 제곱을 구하세요.", "Three moves return to the starting point. The first two displacements are (5,1) and (−3,3). Find the squared magnitude of the last displacement.", "三次移动后回到起点。前两次的位移是(5,1)与(−3,3)。求最后一次位移的长度平方。"), tr("앞의 두 이동을 더하면 (2,4)입니다. 마지막은 (−2,−4)이므로 크기의 제곱은 4+16=20입니다.", "The first two moves add to (2,4). The last is (−2,−4), with squared magnitude 4+16=20.", "前两次位移之和是(2,4)。最后一次是(−2,−4)，长度平方为4+16=20。")),
+    vectorGeometryItem("03", "vectorAddition", 39, tr("두 벡터 u, v의 길이 제곱이 각각 13, 18이고 u·v=4입니다. u+v의 길이 제곱을 구하세요.", "The squared lengths of u and v are 13 and 18, and u·v=4. Find the squared length of u+v.", "向量u、v的长度平方分别为13、18，且u·v=4。求u+v的长度平方。"), tr("|u+v|²=(u+v)·(u+v)=13+18+2×4=39입니다.", "Expand |u+v|²=(u+v)·(u+v)=13+18+2×4=39.", "展开得|u+v|²=(u+v)·(u+v)=13+18+2×4=39。")),
+    vectorGeometryItem("04", "vectorAddition", 60, tr("다각형의 연속한 세 변을 따라 (3,0), (2,2), (0,6)만큼 이동했습니다. 처음 점과 마지막 점을 잇는 대각선 길이의 제곱에서 첫 두 이동만 이었을 때의 길이 제곱을 빼세요.", "Along three consecutive sides of a polygon, the moves are (3,0), (2,2) and (0,6). Find the squared displacement after all three moves minus the squared displacement after just the first two.", "沿一个多边形的连续三条边分别移动(3,0)、(2,2)、(0,6)。求三次移动总位移的长度平方与前两次总位移的长度平方之差。"), tr("세 이동의 합은 (5,8), 앞의 두 이동의 합은 (5,2)입니다. 차는 (25+64)−(25+4)=60입니다.", "The three moves sum to (5,8) and the first two to (5,2). The difference is (25+64)−(25+4)=60.", "三次位移之和是(5,8)，前两次之和是(5,2)。长度平方之差为(25+64)−(25+4)=60。")),
+    vectorGeometryItem("05", "perpendicularProjection", "28/5", tr("벡터 (8,1)을 단위벡터 (3/5,4/5) 방향으로 투영합니다. 부호 있는 성분을 구하세요.", "Project (8,1) in the unit direction (3/5,4/5). Find the signed component.", "求向量(8,1)在单位方向向量(3/5,4/5)上的带符号分量。"), tr("(8,1)과 단위벡터의 내적은 8×3/5+1×4/5=28/5입니다.", "The dot product with the unit vector is 8×3/5+1×4/5=28/5.", "与单位向量求数量积，得到8×3/5+1×4/5=28/5。")),
+    vectorGeometryItem("06", "perpendicularProjection", -3, tr("세 단위벡터가 120° 간격으로 배치되어 있습니다. 같은 벡터를 그 방향으로 각각 투영했더니 처음 두 방향 성분이 6, −3입니다. 셋째 성분을 구하세요.", "Three unit vectors are spaced 120° apart. The signed projections of the same vector in the first two directions are 6 and −3. Find the third projection.", "三个单位向量相隔120°。同一向量沿前两个方向的带符号分量是6和−3。求第三个方向的分量。"), tr("세 단위벡터의 합이 0이므로 투영 성분의 합도 0입니다. 셋째는 −(6−3)=−3입니다.", "The unit vectors sum to zero, so the projections also sum to zero. The third is −(6−3)=−3.", "三个单位向量之和为零，因此三个分量之和也为零。第三个分量是−(6−3)=−3。")),
+    vectorGeometryItem("07", "perpendicularProjection", 9, tr("삼각형의 꼭짓점은 (0,5), (−3,4), (3,4)입니다. 수심에서 밑변이 놓인 직선 y=4까지의 거리를 구하세요.", "A triangle’s vertices are (0,5), (−3,4) and (3,4). Find the distance from its orthocentre to the line y=4 containing the base.", "三角形顶点为(0,5)、(−3,4)、(3,4)。求垂心到底边所在直线y=4的距离。"), tr("세 꼭짓점이 원점에서 모두 5만큼 떨어져 있습니다. 수심 H는 세 위치벡터의 합 (0,13)이므로 y=4까지 거리는 9입니다. (0,8)은 H와 밑변 양 끝점에서 각각 거리 5에 있어 이 세 점을 지나는 원의 중심입니다.", "All three vertices are 5 units from the origin. Add the position vectors to get the orthocentre H=(0,13), which is 9 units from y=4. The point (0,8) is 5 units from H and both base endpoints, so it is the centre of the circle through those three points.", "三个顶点到原点的距离均为5。将位置向量相加得垂心H=(0,13)，它到直线y=4的距离为9。点(0,8)到H和底边两端点的距离均为5，所以它是经过这三点的圆的圆心。")),
+    vectorGeometryItem("08", "perpendicularProjection", 6, tr("높이가 17인 정삼각형 내부점에서 두 변까지의 거리가 3과 8입니다. 셋째 변까지의 거리를 구하세요.", "An interior point of an equilateral triangle of height 17 has perpendicular distances 3 and 8 to two sides. Find its distance to the third side.", "高为17的等边三角形内，一点到两边的距离分别为3与8。求它到第三边的距离。"), tr("내부점을 세 꼭짓점과 이으면 길이가 같은 밑변을 갖는 세 삼각형이 됩니다. 세 넓이의 합이 전체와 같으므로 세 수선 길이의 합은 17입니다. 셋째는 17−3−8=6입니다.", "Join the point to the vertices to make three triangles with equal bases. Adding their areas shows the three perpendicular distances sum to 17. The third is 17−3−8=6.", "连接该点与三个顶点，得到三个底边等长的三角形。相加面积可知三个垂直距离之和为17，所以第三个距离为17−3−8=6。"))
+  ], [
+    vectorGeometryItem("r01", "vectorAddition", 100, tr("네 번 이동하여 출발점으로 돌아왔습니다. 앞의 세 변위가 (2,3), (4,2), (0,3)일 때 마지막 변위의 크기 제곱을 구하세요.", "Four moves form a closed path. The first three displacements are (2,3), (4,2) and (0,3). Find the squared magnitude of the last one.", "四次移动后回到起点。前三次位移为(2,3)、(4,2)、(0,3)。求最后一次位移的长度平方。"), tr("앞의 세 이동을 더하면 (6,8)입니다. 마지막은 (−6,−8)이며 크기의 제곱은 36+64=100입니다.", "The first three moves add to (6,8). The closing displacement is (−6,−8), with squared magnitude 36+64=100.", "前三次位移之和是(6,8)，所以最后一次是(−6,−8)，长度平方为36+64=100。"), true),
+    vectorGeometryItem("r02", "vectorAddition", -2, tr("|u|²=10, |v|²=6, |u+v|²=12일 때 u·v를 구하세요.", "Given |u|²=10, |v|²=6 and |u+v|²=12, find u·v.", "已知|u|²=10、|v|²=6、|u+v|²=12，求u·v。"), tr("12=10+6+2(u·v)이므로 u·v=(12−16)÷2=−2입니다.", "From 12=10+6+2(u·v), get u·v=(12−16)÷2=−2.", "由12=10+6+2(u·v)，得u·v=(12−16)÷2=−2。"), true),
+    vectorGeometryItem("r03", "perpendicularProjection", 18, tr("삼각형의 꼭짓점은 (0,13), (−12,5), (12,5)입니다. 수심에서 밑변을 포함하는 직선까지의 거리를 구하세요.", "A triangle has vertices (0,13), (−12,5) and (12,5). Find the distance from the orthocentre to the line containing the base.", "三角形顶点为(0,13)、(−12,5)、(12,5)。求垂心到底边所在直线的距离。"), tr("원점이 외심이므로 수심의 위치벡터는 (0,23)입니다. 밑변이 놓인 직선의 식은 y=5이므로 거리는 23−5=18입니다.", "The origin is the circumcentre, so the orthocentre is (0,23). The base lies on y=5, giving a distance of 23−5=18.", "原点是外心，所以垂心为(0,23)。底边所在直线是y=5，所以距离为23−5=18。"), true),
+    vectorGeometryItem("r04", "perpendicularProjection", 4, tr("높이가 22인 정삼각형의 내부점에서 한 변까지 거리는 10입니다. 둘째 변까지의 거리는 셋째까지 거리의 두 배입니다. 셋째 변까지의 거리를 구하세요.", "An interior point of an equilateral triangle of height 22 is 10 units from one side. Its distance to the second side is twice its distance to the third. Find the distance to the third side.", "高为22的等边三角形内，一点到第一条边的距离为10。它到第二条边的距离是到第三条边的两倍。求点到第三条边的距离。"), tr("넓이를 나누면 세 수선 길이의 합이 22임을 알 수 있습니다. 셋째 거리를 d라 하면 10+2d+d=22이므로 d=4입니다.", "The area decomposition shows that the distances sum to 22. If the third distance is d, then 10+2d+d=22, so d=4.", "分割面积可知三个垂直距离之和为22。设第三个距离是d，则10+2d+d=22，所以d=4。"), true)
+  ], renderVectorGeometry);
+
   return Object.freeze({
     "contest-remainders": remainders, "contest-counting": arrangements,
     "contest-geometric-probability": geometricProbability, "contest-extrema": extrema,
@@ -1071,6 +1146,6 @@
     "contest-pairing": pairingWorkbook, "contest-recurrence": recurrenceWorkbook,
     "contest-multisets": multisetsWorkbook, "contest-overlapping-counts": overlappingCounts,
     "contest-circle-power": circlePowerWorkbook, "contest-triangle-centres": triangleCentresWorkbook,
-    "contest-conditional-expectation": conditionalExpectationWorkbook
+    "contest-conditional-expectation": conditionalExpectationWorkbook, "contest-vector-geometry": vectorGeometryWorkbook
   });
 });

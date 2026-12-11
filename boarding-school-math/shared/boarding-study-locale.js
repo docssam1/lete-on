@@ -89,6 +89,7 @@
     "전개도와 오일러의 다면체 공식": ["Nets and Euler’s polyhedron formula", "展开图与欧拉多面体公式"],
     "평행이동·회전·대칭이동": ["Translations, rotations and reflections", "平移、旋转与反射"],
     "점화식으로 수열과 경로 구하기": ["Recurrences for sequences and paths", "用递推式求数列与路径数"],
+    "벡터의 합과 내적으로 길이 구하기": ["Lengths with vectors and dot products", "用向量和数量积求长度"],
     "조건부확률과 기댓값": ["Conditional probability and expected value", "条件概率与期望值"],
     "삼각형의 내접원과 넓이": ["Triangle incircles and area", "三角形的内切圆与面积"],
     "원의 방멱과 근축": ["Power of a point and radical axes", "点的幂与根轴"],

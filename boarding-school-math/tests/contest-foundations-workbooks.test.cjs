@@ -503,3 +503,38 @@ test("conditional and expected counts agree with enumeration and accept equivale
     assert.match(book.renderVisual(practice[1], locale), /<caption>.+<\/caption>/);
   }
 });
+
+test("vector geometry answers match independent components, distances and area", () => {
+  const book = workbooks["contest-vector-geometry"];
+  assert.equal(book.validatePack(), true);
+  assert.equal(book.pack.workbookItems.length, 8);
+  assert.equal(book.pack.recheckItems.length, 4);
+  const [practice, recheck] = [book.pack.workbookItems, book.pack.recheckItems];
+  const add = (...vectors) => vectors.reduce(([x, y], [a, b]) => [x + a, y + b], [0, 0]);
+  const dot = ([x, y], [a, b]) => x * a + y * b;
+  const squared = v => dot(v, v);
+  function heightToBase(a, b, c) {
+    const [x, y] = add(a, b, c);
+    assert.equal(dot([x - a[0], y - a[1]], [b[0] - c[0], b[1] - c[1]]), 0);
+    assert.equal(dot([x - b[0], y - b[1]], [a[0] - c[0], a[1] - c[1]]), 0);
+    return Math.abs(y - b[1]);
+  }
+  const expected = [
+    squared(add([2, 3], [5, -2])), squared(add([5, 1], [-3, 3])),
+    13 + 18 + 2 * 4, squared(add([3, 0], [2, 2], [0, 6])) - squared(add([3, 0], [2, 2])),
+    dot([8, 1], [3, 4]) + "/5", -(6 - 3), heightToBase([0, 5], [-3, 4], [3, 4]), 17 - 3 - 8,
+    squared(add([2, 3], [4, 2], [0, 3])), (12 - 10 - 6) / 2, heightToBase([0, 13], [-12, 5], [12, 5]), (22 - 10) / 3
+  ];
+  const items = [...practice, ...recheck];
+  assert.deepEqual(items.map(book.formatResult), expected.map(String));
+  for (const [index, item] of items.entries()) {
+    assert.ok(book.evaluateResponse(item, String(expected[index])), item.id);
+    assert.ok(!book.evaluateResponse(item, "999"), item.id);
+  }
+  assert.ok(book.evaluateResponse(practice[4], "5.6"));
+  assert.ok(book.evaluateResponse(recheck[1], "−２"));
+  for (const locale of ["ko", "en", "zh-Hans"]) {
+    assert.match(book.renderVisual(practice[0], locale), /role="img" aria-label="[^"]+"/);
+    assert.match(book.renderVisual(practice[7], locale), /role="img" aria-label="[^"]+"/);
+  }
+});

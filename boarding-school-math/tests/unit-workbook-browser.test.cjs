@@ -543,3 +543,23 @@ test("long Chinese contest questions keep both practice cards within the A4 colu
     await page.close();
   }
 });
+
+test("vector concept explanations and teaching guidance fit the A4 page", async function () {
+  const page = await browser.newPage({ viewport: { width: 794, height: 1123 } });
+  try {
+    await page.emulateMedia({ media: "print" });
+    for (const locale of ["ko", "en", "zh-Hans"]) {
+      await page.goto(baseUrl + "?cluster=contest-vector-geometry&mode=workbook&audience=teacher&paper=A4&locale=" + locale);
+      const conceptPage = page.locator("#unit-concepts");
+      await conceptPage.locator(".teacher-observation").waitFor();
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      assert.equal(await conceptPage.locator(".concept-card").count(), 2);
+      assert.ok(await conceptPage.evaluate(sheet => {
+        const contentEnd = sheet.getBoundingClientRect().bottom - parseFloat(getComputedStyle(sheet).paddingBottom);
+        return [...sheet.children].every(child => child.getBoundingClientRect().bottom <= contentEnd + 1);
+      }), locale);
+    }
+  } finally {
+    await page.close();
+  }
+});

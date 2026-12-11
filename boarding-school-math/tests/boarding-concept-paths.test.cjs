@@ -8,7 +8,7 @@ const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "gra
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 60);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 61);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -240,5 +240,20 @@ test("conditional expectation and tangency attach to specific question and form 
     const item = reference.referenceFor(...question);
     assert.ok(!item.sourceConcepts.includes(tag));
     assert.ok(graph.reviewTags(item).includes(tag));
+  }
+});
+
+test("vector and equal-chord workbooks match their reviewed forms and questions", () => {
+  const reference = require("../competition/amc-original-item-concept-reference.js");
+  const matched = tag => reference.entries.filter(entry => graph.reviewTags(entry).includes(tag))
+    .map(({ program, year, form, question }) => [program, year, form, question].join(":")).sort();
+  assert.deepEqual(matched("verified-vector-geometry"), [
+    "aime:2020:I:15", "aime:2023:I:12", "aime:2026:I:14", "amc12:2021:C:13", "amc12:2024:A:7", "amc12:2024:B:23"
+  ]);
+  assert.deepEqual(matched("verified-equal-chords"), ["amc12:2021:D:10"]);
+  assert.equal(graph.forItem({ id: "contest-vector-geometry" }).id, "geometry");
+  assert.ok(graph.reviewTags(reference.referenceFor("amc8", 2024, "", 14)).includes("sequence-and-path-recurrence"));
+  for (const item of [["amc8", 2022, "", 20], ["amc12", 2023, "A", 23]]) {
+    assert.ok(graph.reviewTags(reference.referenceFor(...item)).includes("optimization"));
   }
 });

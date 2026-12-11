@@ -332,9 +332,9 @@ Object.assign(window.GFIELDContentTranslations, {
     "Compare the measures of a central angle and an inscribed angle that subtend the same arc, and find the angle measure.",
     "比较对着同一条弧的圆心角和圆周角的度数，并求角的度数。"
   ],
-  "같은 호를 보는 원주각의 크기는 중심각의 절반이에요. 지름을 보는 원주각은 90°입니다. 그림에서 두 각이 같은 호를 보는지 먼저 확인합니다.": [
-    "An inscribed angle subtending the same arc is half the central angle. An inscribed angle subtending a diameter is 90°. In a diagram, first check whether the two angles subtend the same arc.",
-    "对着同一条弧的圆周角等于圆心角的一半。对着直径的圆周角是 90°。看图时，先确认两个角是否对着同一条弧。"
+  "같은 호를 보는 원주각의 크기는 중심각의 절반이에요. 지름을 보는 원주각은 90°입니다. 그림에서 두 각이 같은 호를 보는지 먼저 확인합니다. 같은 원에서 길이가 같은 현은 작은 중심각의 크기가 같아요. 원 위 두 점 A, B의 위치각이 10°와 80°라면 현 AB의 작은 중심각은 70°입니다. 현 AT와 BT의 길이가 같을 때 T는 AB의 수직이등분선 위에 있어요. 두 호의 중점인 45°와 225°가 가능합니다. AB와 AT 또는 BT의 길이가 같을 때는 A나 B에서 70°씩 양쪽으로 이동해 새 점을 찾고, A와 B에 겹치는 경우를 제외합니다.": [
+    "An inscribed angle subtending the same arc is half the central angle. An inscribed angle subtending a diameter is 90°. In a diagram, first check whether the two angles subtend the same arc. Equal chords in a circle have equal smaller central angles. If positions A and B have angular coordinates 10° and 80°, chord AB has a smaller central angle of 70°. When AT and BT have equal lengths, T lies on the perpendicular bisector of AB. The arc midpoints at 45° and 225° both work. To match AT or BT with AB, step 70° in each direction from A or B and discard positions that coincide with A or B.",
+    "对着同一条弧的圆周角等于圆心角的一半。对着直径的圆周角是 90°。看图时，先确认两个角是否对着同一条弧。同一圆中，等长的弦所对的较小圆心角相等。若A、B的位置角分别为10°、80°，弦AB所对的较小圆心角为70°。当AT与BT等长时，T在AB的垂直平分线上，两个弧中点45°和225°均符合条件。若AT或BT要与AB等长，就从A或B向两个方向各转70°，再排除与A、B重合的位置。"
   ],
   "중심각이 104°인 호를 보는 원주각의 크기를 구하세요.": [
     "Find the measure of an inscribed angle that subtends an arc with a central angle of 104°.",
