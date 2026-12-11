@@ -10,6 +10,10 @@
   const trackLabel = tr("경시 개념 교재", "Contest concept workbook", "竞赛概念练习册");
   const checkLabel = tr("새 문제로 다시 확인하기", "Recheck with new problems", "用新题巩固");
   const hints = {
+    perfectPowerRanges: tr("양 끝을 확인하고 먼저 밑을 세세요.", "Check which endpoints are included, then count the bases.", "先检查端点是否包含，再数底数。"),
+    radicalSigns: tr("안쪽 제곱근부터 계산하고, 방정식에서는 오른쪽의 부호를 확인하세요.", "Start with the inner root. In an equation, check the sign of the expression equal to the square root.", "先算内层平方根。若求方程的解，再检查等于平方根的式子的符号。"),
+    timeIntervals: tr("조건에 맞는 그래프 부분을 찾고 시작과 끝을 가로축에서 읽으세요.", "Find the part of the graph that meets the condition, then read its starting and ending times.", "找出符合条件的图像部分，再从横轴读起点和终点。"),
+    cumulativeCounts: tr("두 누적 인원 중 한쪽에만 포함되는 구간을 표시하세요.", "Mark the range included in one cumulative group but not the other.", "标出只被其中一组累计人数包含的区间。"),
     vectorAddition: tr("이동별 가로·세로 성분을 더하고 경로의 시작과 끝을 확인하세요.", "Add the horizontal and vertical components of each move. Check where the path starts and ends.", "分别相加每一步的横、纵分量，并检查路径的起点与终点。"),
     perpendicularProjection: tr("목표 방향의 단위벡터나 밑변과 수직인 직선을 표시하세요.", "Mark the unit vector in the target direction or the line perpendicular to the base.", "标出所求方向的单位向量，或与底边垂直的直线。"),
     givenEvent: tr("조건을 만족하는 결과만 모아서 그중 몇 개가 구하는 사건에 속하는지 세세요.", "Restrict the sample to the given condition, then count the outcomes in the desired event.", "先把范围缩小到符合条件的结果，再数其中符合所求事件的结果。"),
@@ -1135,6 +1139,127 @@
     vectorGeometryItem("r04", "perpendicularProjection", 4, tr("높이가 22인 정삼각형의 내부점에서 한 변까지 거리는 10입니다. 둘째 변까지의 거리는 셋째까지 거리의 두 배입니다. 셋째 변까지의 거리를 구하세요.", "An interior point of an equilateral triangle of height 22 is 10 units from one side. Its distance to the second side is twice its distance to the third. Find the distance to the third side.", "高为22的等边三角形内，一点到第一条边的距离为10。它到第二条边的距离是到第三条边的两倍。求点到第三条边的距离。"), tr("넓이를 나누면 세 수선 길이의 합이 22임을 알 수 있습니다. 셋째 거리를 d라 하면 10+2d+d=22이므로 d=4입니다.", "The area decomposition shows that the distances sum to 22. If the third distance is d, then 10+2d+d=22, so d=4.", "分割面积可知三个垂直距离之和为22。设第三个距离是d，则10+2d+d=22，所以d=4。"), true)
   ], renderVectorGeometry);
 
+  const perfectPowerItem = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("perfect-powers-" + number, strand, answer, prompt, solution, recheck);
+
+  function renderPerfectPowerVisual(item, locale) {
+    if (item.id === "perfect-powers-05") {
+      const label = tr("9 곱하기 16의 제곱근 전체의 제곱근", "The square root of nine times the square root of sixteen", "9乘16的平方根所得积的平方根");
+      return `<math display="block" aria-label="${text(label, locale)}"><msqrt><mrow><mn>9</mn><mo>×</mo><msqrt><mn>16</mn></msqrt></mrow></msqrt></math>`;
+    }
+    if (item.id === "perfect-powers-06" || item.id === "perfect-powers-r03") {
+      const product = (multiplier, radicand) => `<msqrt><mrow><mn>${multiplier}</mn><mo>×</mo><msqrt><mn>${radicand}</mn></msqrt></mrow></msqrt>`;
+      const standard = item.id === "perfect-powers-06";
+      const numerator = standard ? product(8, 64) : product(4, 81);
+      const denominator = standard ? product(9, 81) : product(16, 16);
+      const label = standard
+        ? tr("분자는 8 곱하기 64의 제곱근 전체의 제곱근, 분모는 9 곱하기 81의 제곱근 전체의 제곱근", "The square root of eight times the square root of sixty-four, over the square root of nine times the square root of eighty-one", "分子是8乘64的平方根所得积的平方根，分母是9乘81的平方根所得积的平方根")
+        : tr("분자는 4 곱하기 81의 제곱근 전체의 제곱근, 분모는 16 곱하기 16의 제곱근 전체의 제곱근", "The square root of four times the square root of eighty-one, over the square root of sixteen times the square root of sixteen", "分子是4乘81的平方根所得积的平方根，分母是16乘16的平方根所得积的平方根");
+      return `<math display="block" aria-label="${text(label, locale)}"><mfrac>${numerator}${denominator}</mfrac></math>`;
+    }
+    if (item.id !== "perfect-powers-04") return "";
+    const label = tr("1이 가운데에 있습니다. 2는 바로 오른쪽이고 3은 그 아래입니다. 3×3 정사각형은 오른쪽 위 9에서 끝납니다.", "One is in the centre. Two is immediately to its right and three is below two. The three-by-three square ends at nine in the upper-right corner.", "1在中心格，2在它的右边，3在2的下方。3×3正方形的最后一个数9位于右上角。");
+    const rows = [[7,8,9], [6,1,2], [5,4,3]];
+    return `<svg class="contest-square-spiral" viewBox="0 0 128 108" role="img" aria-label="${text(label, locale)}">
+      <rect x="19" y="9" width="90" height="90" fill="#fdfbf5" stroke="#405950"/>
+      <rect x="79" y="9" width="30" height="30" fill="#e3ece6"/>
+      <path d="M49 9V99M79 9V99M19 39H109M19 69H109" fill="none" stroke="#405950"/>
+      <g fill="#20322e" text-anchor="middle" font-size="13">
+        ${rows.map((row,i) => row.map((number,j) => `<text x="${34+30*j}" y="${29+30*i}">${number}</text>`).join("")).join("")}
+      </g>
+    </svg>`;
+  }
+
+  const perfectPowersWorkbook = workbook("contest-perfect-powers", {
+    title: tr("완전제곱수·완전세제곱수와 제곱근", "Perfect squares, cubes and square roots", "完全平方数、完全立方数与平方根"),
+    subtitle: tr("범위에 들어오는 거듭제곱을 찾고 제곱근을 안쪽부터 계산하세요.", "Locate powers in a range and work from the innermost square root out.", "找出区间内的完全幂，并从最里面的平方根开始计算。"),
+    scopeNotice: tr("양의 정수의 제곱과 세제곱, 주어진 범위의 양 끝, 제곱근 식의 부호를 다룹니다.", "Work with squares and cubes of positive integers, interval endpoints and signs in equations with square roots.", "练习正整数的平方与立方、区间端点和含平方根方程的符号条件。"),
+    conceptPages: [
+      { title: tr("범위 안의 제곱과 세제곱을 밑으로 세기", "Count squares and cubes by their bases", "按底数数区间内的完全平方数与完全立方数"),
+        body: tr("양의 정수를 제곱하거나 세제곱하면 밑이 커질 때 값도 커져요. 범위에 들어오는 첫 값과 마지막 값의 밑이 m과 n이면, 양 끝을 포함해 n−m+1개입니다. (k−1)×(k−1) 정사각형에 한 행과 한 열을 붙여 k×k를 만들면 2k−1칸이 늘어요. 따라서 처음 k개의 홀수의 합은 k²입니다.", "Increasing a positive integer increases both its square and its cube. If the first and last powers in a range have bases m and n, count n−m+1 bases, including both endpoints. Growing a (k−1)-by-(k−1) square into a k-by-k square adds 2k−1 cells. The first k odd numbers therefore add to k².", "正整数越大，它的平方与立方也越大。若区间内第一个与最后一个完全幂的底数为m、n，包含两端共有n−m+1个。把边长k−1的方格正方形扩大到边长k，会增加2k−1格，所以前k个奇数的和是k²。"),
+        example: tr("40 이상 280 이하의 세제곱수는 4³부터 6³까지 세 개입니다. 첫 번째 정거장의 번호가 3이고 다음 정거장까지 간격이 1, 3, 5, 7이면 다섯 번째 번호는 3+4²=19예요. 그림과 같은 수의 나선에서는 한 바퀴를 완성할 때 홀수 변 길이의 제곱이 오른쪽 위에 놓입니다. 5×5의 오른쪽 위는 25, 그곳에서 위쪽 줄을 네 칸 왼쪽으로 가면 왼쪽 위는 21입니다.", "The cubes from 40 to 280 are 4³ through 6³, giving three cubes. If the first stop is numbered 3 and the gaps to successive stops are 1, 3, 5 and 7, the fifth is 3+4²=19. In the number spiral shown in the exercise, each completed square has its odd square number in the upper-right corner. A 5-by-5 square ends at 25, and moving four cells left along its top row gives 21 in the upper-left corner.", "40到280之间的完全立方数从4³到6³，共三个。若第一站编号为3，后续各站间隔依次为1、3、5、7，则第五站的编号是3+4²=19。练习图中的数字螺旋每绕完一圈，右上角就是该奇数边长的平方。5×5的右上角是25，向左移四格，左上角就是21。") },
+      { title: tr("겹제곱근과 제곱할 때의 부호", "Nested square roots and signs when squaring", "嵌套平方根与平方时的符号"),
+        body: tr("√a는 제곱해서 a가 되는 0 이상의 수예요. 제곱근 기호가 겹치면 가장 안쪽 값부터 계산합니다. 제곱근과 식이 같다면 그 식도 0 이상입니다. 이 조건을 적고 양변을 제곱한 뒤, 구한 값이 조건과 원래 등식을 함께 만족하는지 확인하세요.", "√a is the nonnegative number whose square is a. For nested roots, start with the innermost root. If an expression equals a square root, the expression must also be nonnegative. Record that condition, square both sides, then check each candidate in the original equation.", "√a是平方等于a的非负数。遇到嵌套根式，先算最里面的平方根。若一个式子等于平方根，该式也必须非负。先写出这个条件，再将两边平方，并把候选值代回原式检验。"),
+        example: tr("√(4 × √81)에서 √81=9이므로 전체 값은 √36=6입니다. √(t+3)=t+1에서는 t≥−1이어야 합니다. 제곱하면 (t+2)(t−1)=0이에요. t=−2는 오른쪽이 음수이고, t=1이면 양변이 2라서 해는 1입니다.", "In √(4 × √81), evaluate √81=9 first to get √36=6. For √(t+3)=t+1, require t≥−1. Squaring gives (t+2)(t−1)=0. At t=−2 the right side is negative. At t=1 both sides equal 2, so 1 is the solution.", "在√(4 × √81)中，先算√81=9，再得√36=6。解√(t+3)=t+1时，先要求t≥−1。平方得(t+2)(t−1)=0。代入t=−2时右边为负，代入t=1时两边均为2，所以解为1。") }
+    ],
+    teacherObservation: tr("거듭제곱을 셀 때 범위의 양 끝을 확인하게 하세요. 제곱근 방정식에서는 먼저 부호 조건을 적고 후보를 대입하게 하세요.", "Ask learners to check both interval endpoints when they count powers. For equations with square roots, ask them to state the sign condition and substitute each candidate.", "数完全幂时，请学生检查区间的两个端点。解含平方根的方程时，先写符号条件，再逐一代入候选解。"),
+    reflection: tr("끝값의 포함 여부", "Including an endpoint", "端点是否包含"),
+    reflectionPrompt: tr("64보다 크고 125 이하인 세제곱수를 센 뒤, 64를 포함하면 개수가 어떻게 달라지는지 설명하세요.", "Count the cubes greater than 64 and at most 125. Explain what changes if 64 is included.", "数出大于64且不超过125的完全立方数，并说明包含64后个数怎样变化。")
+  }, {
+    perfectPowerRanges: tr("제곱수·세제곱수의 범위", "Ranges of squares and cubes", "完全平方数与完全立方数的范围"),
+    radicalSigns: tr("제곱근의 값과 부호", "Square root values and signs", "平方根的值与符号")
+  }, [
+    perfectPowerItem("01", "perfectPowerRanges", 6, tr("29 이상 729 이하인 양의 정수의 세제곱수는 몇 개인가요?", "How many cubes of positive integers lie from 29 to 729 inclusive?", "29到729之间有多少个正整数的立方数？包含两端。"), tr("3³=27은 작고 4³부터 범위에 들어옵니다. 9³=729이고 10³은 큽니다. 밑 4부터 9까지 세면 6개입니다.", "The first cube is 4³ since 3³=27 falls below 29. The last is 9³=729. Bases 4 through 9 give six cubes.", "3³=27小于29，第一个是4³。最后一个是9³=729。从底数4数到9，共6个。")),
+    perfectPowerItem("02", "perfectPowerRanges", 6, tr("41보다 크고 168 이하인 양의 정수의 제곱수는 몇 개인가요?", "How many squares of positive integers are greater than 41 and at most 168?", "大于41且不超过168的正整数平方数有多少个？"), tr("6²=36 다음인 7²부터 들어오고, 13²=169 바로 앞인 12²까지 들어옵니다. 12−7+1=6입니다.", "The first square is 7² because 6²=36. The last is 12² because 13²=169. The count is 12−7+1=6.", "6²=36，因此从7²开始。13²=169，因此到12²为止。共12−7+1=6个。")),
+    perfectPowerItem("03", "perfectPowerRanges", 65, tr("9+11+13+15+17의 값을 두 제곱수의 차로 구하세요.", "Find 9+11+13+15+17 as a difference of squares.", "把9+11+13+15+17写成两个平方数的差并求值。"), tr("17은 아홉 번째 홀수이고 1, 3, 5, 7을 건너뜁니다. 9²−4²=81−16=65입니다.", "Seventeen is the ninth odd number. Remove the first four odd numbers, giving 9²−4²=81−16=65.", "17是第九个奇数，减去前四个奇数的和，得9²−4²=81−16=65。")),
+    perfectPowerItem("04", "perfectPowerRanges", 43, tr("그림의 숫자 나선을 같은 방향으로 이어 7×7 정사각형을 채웁니다. 가장 위쪽 줄의 맨 왼쪽 수를 구하세요.", "Continue the number spiral in the diagram in the same direction until it fills a 7-by-7 square. Find the leftmost number on the top row.", "按图中相同的方向延续数字螺旋，填满7×7正方形。求最上面一行最左边的数。"), tr("각 바깥 바퀴는 오른쪽 위에서 끝나므로 7×7의 오른쪽 위 수는 49입니다. 위쪽 줄에서 왼쪽으로 여섯 칸 가면 수가 6 작아져 43입니다.", "Each outer ring ends in the upper-right corner, so that corner contains 49 in the 7-by-7 square. The upper-left corner is six cells earlier along that row, giving 43.", "每一圈都在右上角结束，所以7×7的右上角为49。沿顶行向左走六格，得到43。")),
+    perfectPowerItem("05", "radicalSigns", 6, tr("아래 식의 값을 구하세요.", "Evaluate the expression below.", "求下式的值。"), tr("√16=4이므로 전체 값은 √(9×4)=√36=6입니다.", "First √16=4. Then √(9×4)=√36=6.", "先算√16=4，再算√(9×4)=√36=6。")),
+    perfectPowerItem("06", "radicalSigns", "8/9", tr("아래 분수의 값을 구하세요.", "Find the value of the fraction below.", "求下列分数的值。"), tr("√64=8, √81=9입니다. 분자는 √64=8, 분모는 √81=9여서 분수의 값은 8/9입니다.", "The inner roots are 8 and 9. The numerator becomes √64=8 and the denominator becomes √81=9, giving 8/9.", "内层平方根为8与9。分子化为√64=8，分母化为√81=9，所以值为8/9。")),
+    perfectPowerItem("07", "radicalSigns", 6, tr("√(5x+6)=x를 만족하는 실수 x를 구하세요.", "Solve √(5x+6)=x for real x.", "在实数范围内解√(5x+6)=x。"), tr("오른쪽은 0 이상이어야 해요. 제곱하여 정리하면 (x−6)(x+1)=0입니다. x=−1은 음수이고, x=6을 대입하면 √36=6이므로 해는 6입니다.", "The right side must be nonnegative. Squaring and rearranging gives (x−6)(x+1)=0. The value −1 has the wrong sign. Substituting 6 gives √36=6, so the solution is 6.", "右边必须非负。平方并整理得(x−6)(x+1)=0。−1为负数。将6代入得√36=6，所以解为6。")),
+    perfectPowerItem("08", "radicalSigns", 0, tr("√(p²+16)=p+4를 만족하는 실수 p를 구하세요.", "Solve √(p²+16)=p+4 for real p.", "在实数范围内解√(p²+16)=p+4。"), tr("p+4≥0에서 양변을 제곱하면 p²+16=p²+8p+16입니다. p=0이면 양변이 4이므로 해는 0입니다.", "Require p+4≥0. Squaring gives p²+16=p²+8p+16, so p=0. Both sides equal 4 when p=0.", "先要求p+4≥0。平方得p²+16=p²+8p+16，所以p=0。代入后两边都等于4。"))
+  ], [
+    perfectPowerItem("r01", "perfectPowerRanges", 4, tr("10 이상 220 이하인 양의 정수의 세제곱수는 몇 개인가요?", "How many cubes of positive integers lie from 10 to 220 inclusive?", "10到220之间有多少个正整数的立方数？包含两端。"), tr("2³=8은 범위 아래이고 7³=343은 범위 위입니다. 밑 3, 4, 5, 6의 세제곱이 들어오므로 4개입니다.", "Since 2³=8 is below the range and 7³=343 is above it, the bases 3, 4, 5 and 6 give four cubes.", "2³=8小于下限，7³=343大于上限，所以底数为3、4、5、6，共4个。"), true),
+    perfectPowerItem("r02", "perfectPowerRanges", 41, tr("첫 표지의 위치가 5이고, 다음 표지까지의 간격이 1, 3, 5, 7, …로 늘어납니다. 일곱 번째 표지의 위치를 구하세요.", "The first marker is at position 5. The gaps to successive markers are 1, 3, 5, 7, … . Find the position of the seventh marker.", "第一个标记位于5处，随后相邻标记的间隔依次为1、3、5、7、……。求第七个标记的位置。"), tr("일곱 번째까지 간격이 여섯 개입니다. 처음 여섯 홀수의 합이 6²이므로 일곱 번째 위치는 5+36=41입니다.", "There are six gaps. The first six odd numbers sum to 6², so the position is 5+36=41.", "到第七个标记共有六个间隔。前六个奇数的和是6²，所以位置为5+36=41。"), true),
+    perfectPowerItem("r03", "radicalSigns", "3/4", tr("아래 분수의 값을 구하세요.", "Find the value of the fraction below.", "求下列分数的值。"), tr("분자는 √(4×9)=6이고 분모는 √(16×4)=8입니다. 6/8=3/4입니다.", "The numerator is √(4×9)=6 and the denominator is √(16×4)=8. The resulting fraction is 6/8=3/4.", "分子为√(4×9)=6，分母为√(16×4)=8，所以6/8=3/4。"), true),
+    perfectPowerItem("r04", "radicalSigns", 4, tr("√(x+21)=x+1을 만족하는 실수 x를 구하세요.", "Solve √(x+21)=x+1 for real x.", "在实数范围内解√(x+21)=x+1。"), tr("x≥−1이어야 합니다. 제곱한 식을 정리하면 (x+5)(x−4)=0이에요. −5는 범위를 벗어나고, 4를 대입하면 양변이 5이므로 해는 4입니다.", "Require x≥−1. Squaring and rearranging gives (x+5)(x−4)=0. The value −5 fails the condition. Substituting 4 makes both sides 5, so the solution is 4.", "要求x≥−1。平方并整理得(x+5)(x−4)=0。−5不符合条件，代入4时两边均为5，所以解为4。"), true)
+  ], renderPerfectPowerVisual);
+
+  const graphRangeItem = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("graph-ranges-" + number, strand, answer, prompt, solution, recheck);
+
+  function renderHeightOverTime(item, locale) {
+    if (item.id !== "graph-ranges-01") return "";
+    const label = tr("시간 0, 2, 4, 6, 8, 10, 12초에서 높이는 각각 1, 5, 5, 1, 1, 5, 1미터입니다. 표시한 점은 직선으로 이어져 있고 높이 3미터에 점선이 있습니다.", "At 0, 2, 4, 6, 8, 10 and 12 seconds, the heights are 1, 5, 5, 1, 1, 5 and 1 metres. The points are joined by straight segments. A dashed line marks height 3 metres.", "在0、2、4、6、8、10、12秒时，高度依次为1、5、5、1、1、5、1米。各点以线段相连，虚线标出3米。");
+    const times = [0,2,4,6,8,10,12];
+    const values = [1,5,5,1,1,5,1];
+    const x = seconds => 36 + 18 * seconds;
+    const y = height => 131 - 18 * height;
+    return `<svg class="contest-height-time-graph" viewBox="0 0 282 163" role="img" aria-label="${text(label, locale)}">
+      <path d="M36 23V131H269" fill="none" stroke="#405950" stroke-width="1.2"/>
+      <path d="M36 ${y(3)}H252" fill="none" stroke="#94502f" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <polyline points="${times.map((time,i) => x(time)+","+y(values[i])).join(" ")}" fill="none" stroke="#286251" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <g fill="#20322e" font-size="11" text-anchor="middle">
+        ${times.map((time,i) => `<circle cx="${x(time)}" cy="${y(values[i])}" r="2.5"/><path d="M${x(time)} 131v4" stroke="#405950"/><text x="${x(time)}" y="149">${time}</text>`).join("")}
+        ${[1,3,5].map(height => `<path d="M32 ${y(height)}h4" stroke="#405950"/><text x="23" y="${y(height)+4}">${height}</text>`).join("")}
+        <text x="23" y="23">m</text><text x="267" y="147">s</text>
+      </g>
+    </svg>`;
+  }
+
+  const graphRangesWorkbook = workbook("contest-reading-graph-ranges", {
+    title: tr("그래프의 구간과 누적값", "Intervals and cumulative counts", "图像区间与累计人数"),
+    subtitle: tr("조건에 맞는 시간 구간과 자료가 속한 범위를 찾아보세요.", "Read the times that fit a condition and count values in a range.", "找出满足条件的时间区间，并数出给定范围内的资料。"),
+    scopeNotice: tr("시간에 따른 변화 그래프의 가로축과 누적 인원표의 기준을 읽습니다.", "Read the time axis of a graph and the cutoffs in a cumulative count table.", "练习读随时间变化的图像横轴，以及累计人数表中的临界值。"),
+    conceptPages: [
+      { title: tr("가로축에서 시간 구간을 읽기", "Read intervals on the time axis", "从时间轴读取区间"),
+        body: tr("높이나 온도 조건은 세로축에서 찾고, 그 조건을 만족하는 그래프 부분을 가로축에서 읽으세요. 기준을 넘나들면 구간을 따로 표시합니다. 각 구간의 끝 시각에서 시작 시각을 빼고 더하면 조건을 만족한 전체 시간을 얻습니다.", "Find the height or temperature condition on the vertical axis, then read the matching parts of the graph on the time axis. Mark separate intervals when the graph crosses the cutoff. Subtract each start time from its end time and add the durations.", "先在纵轴上找高度或温度的条件，再到时间轴上读出图像符合条件的部分。若图像多次穿过临界值，分别标出各个区间。各区间的结束时间减起始时间，再把时长相加。"),
+        example: tr("온도가 기준 이상인 때가 1분부터 4분까지, 다시 7분부터 9분까지라면 전체 시간은 (4−1)+(9−7)=5분입니다. 4분에서 7분까지 기준에 못 미친 시간은 더하지 않습니다.", "If the temperature meets the cutoff from minute 1 to minute 4 and again from minute 7 to minute 9, the total is (4−1)+(9−7)=5 minutes. Omit the gap from minute 4 to minute 7.", "若温度在第1到第4分钟及第7到第9分钟达到临界值，总时长为(4−1)+(9−7)=5分钟。第4到第7分钟未达条件，不计入。") },
+      { title: tr("누적 인원 두 값의 차로 구간 인원 구하기", "Subtract cumulative counts to find an interval count", "用累计人数之差求区间人数"),
+        body: tr("어떤 점수 이상인 전체 인원에는 더 높은 점수 이상인 인원도 들어 있습니다. 예를 들어 A 이상 B 미만의 인원은 A 이상 인원에서 B 이상 인원을 빼 구해요. A 초과 B 이하를 구할 때에는 B 이하 인원에서 A 이하 인원을 뺍니다. ‘이상·이하’는 경계를 포함합니다.", "A count of marks at or above a cutoff includes everyone at or above a higher cutoff. For the interval from A inclusive to B exclusive, subtract the count at or above B from the count at or above A. For above A and at most B, subtract the count at or below A from the count at or below B.", "达到某个分数的人数包含达到更高分数的人。求至少A分但低于B分的人数时，用至少A分的人数减去至少B分的人数。若求高于A分且不超过B分的人数，就用不超过B分的人数减去不超过A分的人数。"),
+        example: tr("40점 이상은 27명이고 60점 이상은 13명이에요. 40점 이상 60점 미만은 27−13=14명입니다. 정확히 60점인 사람은 두 번째 누적 인원에 들어 있어 뺍니다.", "There are 27 learners at or above 40 marks and 13 at or above 60. From 40 inclusive to 60 exclusive, there are 27−13=14 learners. A learner with exactly 60 belongs in the count being subtracted.", "至少40分的有27人，至少60分的有13人。所以40分及以上、低于60分的有27−13=14人。正好60分的人计入第二个累计人数，因此要减掉。") }
+    ],
+    teacherObservation: tr("시간은 구간의 길이로, 인원은 누적 인원의 차로 말하게 하세요. 경계값에 있는 자료 한 개를 어느 구간에 넣는지 확인하세요.", "Ask learners to explain a duration as an interval length and a group count as a difference of cumulative counts. Ask where a value exactly on a boundary belongs.", "让学生用区间长度解释时长，用累计人数之差解释组内人数，并说明恰好在边界上的数据属于哪一区间。"),
+    reflection: tr("경계의 포함 여부", "Including the cutoff", "临界值是否包含"),
+    reflectionPrompt: tr("온도가 기준보다 높은 시간과 그 이상인 시간이 달라지는 그래프를 하나 그리세요. 기준과 정확히 같은 상태가 계속되는 구간을 표시하세요.", "Sketch a graph where the time above a cutoff differs from the time at or above it. Mark a stretch where the graph stays exactly on the cutoff.", "画一幅图，使高于临界值的时长与达到或高于临界值的时长不同。标出图像一直等于临界值的一段。")
+  }, {
+    timeIntervals: tr("시간 그래프의 구간", "Intervals on a time graph", "时间图像上的区间"),
+    cumulativeCounts: tr("누적 인원과 구간 인원", "Cumulative and interval counts", "累计人数与区间人数")
+  }, [
+    graphRangeItem("01", "timeIntervals", 6, tr("그래프에서 높이가 3 m 이상인 시간은 모두 몇 초인가요?", "For how many seconds in total is the height at least 3 m?", "图中高度至少为3米的时长一共是多少秒？"), tr("3 m 점선과 만나는 시각은 1초, 5초, 9초, 11초입니다. 점선 위쪽 두 구간 길이의 합은 (5−1)+(11−9)=6초입니다.", "The graph meets 3 m at 1, 5, 9 and 11 seconds. The two intervals at or above the line total (5−1)+(11−9)=6 seconds.", "图像在第1、5、9、11秒与3米虚线相交。达到或高于虚线的两段时长之和为(5−1)+(11−9)=6秒。")),
+    graphRangeItem("02", "timeIntervals", 4, tr("용기에 물을 일정한 속도로 넣어 0분의 0 L에서 4분의 8 L로 늘렸습니다. 6분까지 그대로 두고, 일정한 속도로 빼서 10분에 0 L가 됐습니다. 물이 2 L 이상 6 L 이하인 시간은 몇 분인가요?", "A tank fills steadily from 0 L at minute 0 to 8 L at minute 4. It stays at 8 L until minute 6 and drains steadily to 0 L at minute 10. For how many minutes is there between 2 L and 6 L, inclusive?", "水箱从第0分钟的0升匀速注水到第4分钟的8升，保持到第6分钟，再匀速排到第10分钟的0升。水量在2至6升之间且包含两端的时长是多少分钟？"), tr("늘거나 줄 때 1분에 2 L씩 변합니다. 채울 때 1분부터 3분까지, 비울 때 7분부터 9분까지가 해당합니다. (3−1)+(9−7)=4분입니다.", "The volume changes by 2 L per minute while filling or draining. The matching intervals are minutes 1 to 3 and minutes 7 to 9. The total is (3−1)+(9−7)=4 minutes.", "注水或排水时每分钟变化2升。符合条件的时段为第1至3分钟及第7至9分钟，合计(3−1)+(9−7)=4分钟。")),
+    graphRangeItem("03", "timeIntervals", 6, tr("높이가 0초의 2 m에서 4초의 6 m로 일정하게 늘고 6초까지 6 m입니다. 이후 일정하게 줄어 10초의 높이는 2 m입니다. 높이가 4 m보다 높은 시간은 몇 초인가요?", "Height rises steadily from 2 m at 0 s to 6 m at 4 s, stays at 6 m until 6 s, then falls steadily to 2 m at 10 s. For how many seconds is the height greater than 4 m?", "高度从0秒的2米匀速升到4秒的6米，保持到6秒，再匀速降到10秒的2米。高度大于4米的时长是多少秒？"), tr("4 m는 2 m와 6 m의 가운데 높이예요. 올라갈 때 2초, 내려갈 때 8초에 4 m를 지납니다. 사이 구간의 길이는 8−2=6초입니다.", "Four metres is halfway from 2 m to 6 m. The height crosses it at 2 s on the way up and 8 s on the way down. The duration between crossings is 8−2=6 seconds.", "4米是2米与6米的中间高度。上升时第2秒达到4米，下降时第8秒达到4米，两次之间的时长为8−2=6秒。")),
+    graphRangeItem("04", "timeIntervals", 7, tr("기준 온도 이상인 구간이 2분부터 5분까지와 8분부터 12분까지입니다. 기준 온도 이상을 유지한 시간은 모두 몇 분인가요?", "The temperature meets a cutoff from minute 2 to minute 5 and from minute 8 to minute 12. Find the total time at or above the cutoff.", "温度达到临界值的时段是第2至5分钟及第8至12分钟。达到或高于临界值的时长共多少分钟？"), tr("두 구간의 길이를 더하면 (5−2)+(12−8)=7분입니다.", "Add the interval lengths (5−2)+(12−8)=7 minutes.", "把两个时段的长度相加，得(5−2)+(12−8)=7分钟。")),
+    graphRangeItem("05", "cumulativeCounts", 17, tr("점수가 70점 이상인 학생이 34명이고 85점 이상인 학생이 17명입니다. 70점 이상 85점 미만인 학생은 몇 명인가요?", "There are 34 students with at least 70 marks and 17 with at least 85. How many have at least 70 but less than 85?", "至少70分的学生有34人，至少85分的有17人。70分及以上但低于85分的学生有多少人？"), tr("70점 이상인 34명에서 85점 이상인 17명을 빼면 17명입니다.", "Subtract the 17 at or above 85 from the 34 at or above 70. The interval contains 17 students.", "用至少70分的34人减去至少85分的17人，得17人。")),
+    graphRangeItem("06", "cumulativeCounts", 13, tr("5 km 이하로 달린 사람이 20명이고 2 km 이하로 달린 사람이 7명입니다. 2 km 초과 5 km 이하로 달린 사람은 몇 명인가요?", "Twenty people ran at most 5 km and seven ran at most 2 km. How many ran more than 2 km and at most 5 km?", "跑步距离不超过5千米的有20人，不超过2千米的有7人。超过2千米且不超过5千米的有多少人？"), tr("5 km 이하에서 2 km 이하를 제외하면 20−7=13명입니다. 정확히 2 km를 달린 사람도 제외합니다.", "Remove the count at or below 2 km from the count at or below 5 km. This excludes those who ran exactly 2 km and leaves 20−7=13 people.", "从不超过5千米的人数中减去不超过2千米的人数。正好跑2千米的人也排除，剩下20−7=13人。")),
+    graphRangeItem("07", "cumulativeCounts", 11, tr("전체 60명 중 점수가 40점 이상인 학생은 49명입니다. 40점 미만인 학생은 몇 명인가요?", "Of 60 students, 49 have at least 40 marks. How many have less than 40?", "60名学生中，至少40分的有49人。低于40分的有多少人？"), tr("전체에서 40점 이상을 빼면 40점 미만이므로 60−49=11명입니다.", "Students below 40 are the complement of those at or above 40. There are 60−49=11.", "低于40分与至少40分是互补的两组，所以有60−49=11人。")),
+    graphRangeItem("08", "cumulativeCounts", 53, tr("90점 이상인 학생은 32명이고 75점 이상 90점 미만인 학생은 21명입니다. 75점 이상인 학생은 몇 명인가요?", "Thirty-two students have at least 90 marks and 21 have marks from 75 inclusive to 90 exclusive. How many have at least 75?", "至少90分的有32人，75分及以上但低于90分的有21人。至少75分的有多少人？"), tr("두 구간은 겹치지 않고 합치면 75점 이상 전체가 됩니다. 32+21=53명입니다.", "The groups are disjoint and together cover everyone with at least 75 marks. Their total is 32+21=53.", "两组互不重叠，合在一起就是至少75分的所有人，因此共有32+21=53人。"))
+  ], [
+    graphRangeItem("r01", "timeIntervals", 6, tr("물의 양이 0분의 0 L에서 6분의 12 L까지 일정하게 늘어났다가 8분까지 그대로입니다. 이후 일정하게 줄어 14분에 0 L가 됐습니다. 물이 4 L 이상 10 L 이하인 시간은 모두 몇 분인가요?", "The volume rises steadily from 0 L at minute 0 to 12 L at minute 6, stays there until minute 8 and falls steadily to 0 L at minute 14. For how many minutes is it between 4 L and 10 L, inclusive?", "水量从第0分钟的0升匀速升到第6分钟的12升，保持到第8分钟，再匀速降到第14分钟的0升。水量在4至10升之间且包含两端的时长共多少分钟？"), tr("올라갈 때와 내려갈 때 분당 2 L씩 변합니다. 2분부터 5분까지와 9분부터 12분까지가 해당하므로 (5−2)+(12−9)=6분입니다.", "The volume changes by 2 L per minute. The matching intervals are minutes 2 to 5 and minutes 9 to 12, giving (5−2)+(12−9)=6 minutes.", "水量每分钟变化2升，符合条件的是第2至5分钟和第9至12分钟，共(5−2)+(12−9)=6分钟。"), true),
+    graphRangeItem("r02", "timeIntervals", 10, tr("온도가 0분의 8°C에서 6분의 2°C까지 일정하게 내려갑니다. 10분까지 2°C를 유지한 뒤 16분의 8°C까지 일정하게 올라갑니다. 5°C 미만인 시간은 몇 분인가요?", "Temperature falls steadily from 8°C at minute 0 to 2°C at minute 6, stays there until minute 10, then rises steadily to 8°C at minute 16. For how many minutes is it below 5°C?", "温度从第0分钟的8°C匀速降到第6分钟的2°C，保持到第10分钟，再匀速回升到第16分钟的8°C。温度低于5°C的时长是多少分钟？"), tr("5°C에 닿는 시각은 내려갈 때 3분, 올라갈 때 13분입니다. 사이 시간은 13−3=10분입니다.", "The graph reaches 5°C at minute 3 on the way down and minute 13 on the way up. The interval is 13−3=10 minutes long.", "下降时第3分钟到达5°C，上升时第13分钟到达5°C，两次之间的时长为13−3=10分钟。"), true),
+    graphRangeItem("r03", "cumulativeCounts", 26, tr("55점 이상이 42명이고 68점 이상이 16명이에요. 55점 이상 68점 미만은 몇 명인가요?", "There are 42 students at or above 55 marks and 16 at or above 68. Find the number at or above 55 and below 68.", "至少55分的有42人，至少68分的有16人。55分及以上但低于68分的有多少人？"), tr("55점 이상 인원에서 68점 이상 인원을 빼면 42−16=26명입니다.", "Subtract the count at or above 68 from the count at or above 55. The interval contains 42−16=26 students.", "用至少55分的人数减去至少68分的人数，得42−16=26人。"), true),
+    graphRangeItem("r04", "cumulativeCounts", 16, tr("12일 이하 걸린 신청이 36건이고 9일 이하 걸린 신청이 20건입니다. 9일 초과 12일 이하 걸린 신청은 몇 건인가요?", "Thirty-six applications took at most 12 days and 20 took at most 9 days. How many took more than 9 and at most 12 days?", "用时不超过12天的申请有36件，不超过9天的有20件。用时超过9天且不超过12天的有多少件？"), tr("12일 이하에서 9일 이하를 빼면 36−20=16건입니다.", "Subtract the count at or below 9 days from the count at or below 12 days to get 36−20=16.", "用不超过12天的数量减去不超过9天的数量，得36−20=16件。"), true)
+  ], renderHeightOverTime);
+
   return Object.freeze({
     "contest-remainders": remainders, "contest-counting": arrangements,
     "contest-geometric-probability": geometricProbability, "contest-extrema": extrema,
@@ -1146,6 +1271,7 @@
     "contest-pairing": pairingWorkbook, "contest-recurrence": recurrenceWorkbook,
     "contest-multisets": multisetsWorkbook, "contest-overlapping-counts": overlappingCounts,
     "contest-circle-power": circlePowerWorkbook, "contest-triangle-centres": triangleCentresWorkbook,
-    "contest-conditional-expectation": conditionalExpectationWorkbook, "contest-vector-geometry": vectorGeometryWorkbook
+    "contest-conditional-expectation": conditionalExpectationWorkbook, "contest-vector-geometry": vectorGeometryWorkbook,
+    "contest-perfect-powers": perfectPowersWorkbook, "contest-reading-graph-ranges": graphRangesWorkbook
   });
 });

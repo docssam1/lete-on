@@ -8,7 +8,7 @@ const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "gra
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 61);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 64);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -256,4 +256,17 @@ test("vector and equal-chord workbooks match their reviewed forms and questions"
   for (const item of [["amc8", 2022, "", 20], ["amc12", 2023, "A", 23]]) {
     assert.ok(graph.reviewTags(reference.referenceFor(...item)).includes("optimization"));
   }
+});
+
+test("powers, graph ranges and cubes match the verified forms and not broad source labels", () => {
+  const reference = require("../competition/amc-original-item-concept-reference.js");
+  const matched = tag => reference.entries.filter(entry => graph.reviewTags(entry).includes(tag))
+    .map(({ program, year, form, question }) => [program, year, form, question].join(":")).sort();
+  assert.deepEqual(matched("verified-perfect-powers"), [
+    "amc10:2021:B:8", "amc10:2025:A:5", "amc12:2020:B:1", "amc12:2021:A:2", "amc8:2018::25", "amc8:2026::9"
+  ]);
+  assert.deepEqual(matched("verified-reading-graph-ranges"), ["amc8:2023::9", "amc8:2025::7"]);
+  assert.deepEqual(matched("verified-cubed-sums-and-differences"), ["amc10:2024:A:1", "amc12:2023:A:12", "amc12:2024:A:1"]);
+  assert.equal(graph.forItem({ id: "contest-perfect-powers" }).id, "number");
+  assert.equal(graph.forItem({ id: "contest-reading-graph-ranges" }).id, "data");
 });

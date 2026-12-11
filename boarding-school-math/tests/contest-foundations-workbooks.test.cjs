@@ -538,3 +538,83 @@ test("vector geometry answers match independent components, distances and area",
     assert.match(book.renderVisual(practice[7], locale), /role="img" aria-label="[^"]+"/);
   }
 });
+
+test("perfect powers match integer ranges, spiral positions and checked radical solutions", () => {
+  const book = workbooks["contest-perfect-powers"];
+  assert.equal(book.validatePack(), true);
+  const integers = Array.from({ length: 50 }, (_, index) => index + 1);
+  const bases = (power, low, high) => integers.filter(base => base ** power >= low && base ** power <= high).length;
+  const spiral = new Map([["0,0", 1]]);
+  let x = 0, y = 0, next = 1;
+  const moves = [[1, 0], [0, -1], [-1, 0], [0, 1]];
+  for (let direction = 0; next < 49; direction++) {
+    const [dx, dy] = moves[direction % 4];
+    for (let step = 0; step <= Math.floor(direction / 2) && next < 49; step++) {
+      x += dx;
+      y += dy;
+      spiral.set([x, y].join(","), ++next);
+    }
+  }
+  const quadraticCandidates = (linear, constant, shift) => {
+    const b = 2 * shift - linear;
+    const discriminant = b ** 2 - 4 * (shift ** 2 - constant);
+    return [-1, 1].map(sign => (-b + sign * Math.sqrt(discriminant)) / 2).filter(value =>
+      value + shift >= 0 && Math.sqrt(linear * value + constant) === value + shift
+    );
+  };
+  const positiveRoot = (left, right) => Math.sqrt(left * Math.sqrt(right));
+  const [practice, recheck] = [book.pack.workbookItems, book.pack.recheckItems];
+  assert.equal(practice.length, 8);
+  assert.equal(recheck.length, 4);
+  const expected = [
+    bases(3, 29, 729), bases(2, 42, 168), 9 + 11 + 13 + 15 + 17, spiral.get("-3,3"),
+    positiveRoot(9, 16), positiveRoot(8, 64) + "/" + positiveRoot(9, 81),
+    ...quadraticCandidates(5, 6, 0), (16 - 4 ** 2) / (2 * 4),
+    bases(3, 10, 220), 5 + 1 + 3 + 5 + 7 + 9 + 11,
+    positiveRoot(4, 81) + "/" + positiveRoot(16, 16), ...quadraticCandidates(1, 21, 1)
+  ];
+  assert.equal(expected.length, 12);
+  for (const [index, item] of [...practice, ...recheck].entries()) {
+    assert.equal(book.evaluateResponse(item, String(expected[index])), true, item.id);
+    assert.equal(book.evaluateResponse(item, "-999"), false, item.id);
+  }
+  assert.ok(book.evaluateResponse(recheck[2], "0.75"));
+  assert.ok(!book.evaluateResponse(practice[6], "−1"));
+  assert.ok(!book.evaluateResponse(recheck[3], "−5"));
+  for (const locale of ["ko", "en", "zh-Hans"]) {
+    assert.match(book.renderVisual(practice[3], locale), /role="img" aria-label="[^"]+"/);
+    assert.equal(book.renderVisual(practice[5], locale).match(/<msqrt>/g).length, 4);
+    assert.match(book.renderVisual(recheck[2], locale), /<mfrac>/);
+  }
+});
+
+test("graph ranges match piecewise durations and cumulative differences", () => {
+  function duration(points, minimum, maximum) {
+    let total = 0;
+    for (const [[start, h], [end, k]] of points.slice(1).map((point, i) => [points[i], point])) {
+      if (h === k) {
+        if (h >= minimum && h <= maximum) total += end - start;
+        continue;
+      }
+      const a = (minimum - h) / (k - h);
+      const b = (maximum - h) / (k - h);
+      total += (end - start) * Math.max(0, Math.min(1, Math.max(a, b)) - Math.max(0, Math.min(a, b)));
+    }
+    return Math.round(total);
+  }
+  checkAnswers("contest-reading-graph-ranges", [
+    duration([[0,1],[2,5],[4,5],[6,1],[8,1],[10,5],[12,1]], 3, Infinity),
+    duration([[0,0],[4,8],[6,8],[10,0]], 2, 6),
+    duration([[0,2],[4,6],[6,6],[10,2]], 4, Infinity),
+    (5 - 2) + (12 - 8), 34 - 17, 20 - 7, 60 - 49, 32 + 21,
+    duration([[0,0],[6,12],[8,12],[14,0]], 4, 10),
+    duration([[0,8],[6,2],[10,2],[16,8]], -Infinity, 5),
+    42 - 16, 36 - 20
+  ]);
+  const book = workbooks["contest-reading-graph-ranges"];
+  for (const locale of ["ko", "en", "zh-Hans"]) {
+    const visual = book.renderVisual(book.pack.workbookItems[0], locale);
+    assert.match(visual, /role="img" aria-label="[^"]+"/);
+    assert.equal(visual.match(/<circle/g).length, 7);
+  }
+});

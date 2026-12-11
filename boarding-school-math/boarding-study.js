@@ -68,7 +68,9 @@
     ["contest-circle-power", "원의 방멱과 근축"],
     ["contest-triangle-centres", "삼각형의 내접원과 넓이"],
     ["contest-conditional-expectation", "조건부확률과 기댓값"],
-    ["contest-vector-geometry", "벡터의 합과 내적으로 길이 구하기"]
+    ["contest-vector-geometry", "벡터의 합과 내적으로 길이 구하기"],
+    ["contest-perfect-powers", "완전제곱수·완전세제곱수와 제곱근"],
+    ["contest-reading-graph-ranges", "그래프의 구간과 누적값"]
   ].forEach(function ([id, title]) {
     register({ id, title, kind: "topic", workbook: true, label: "경시 개념 교재", description: "개념과 단원 연습", href: "./unit-workbook.html?cluster=" + id + "&mode=workbook&audience=student" });
   });
