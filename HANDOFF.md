@@ -2,7 +2,7 @@
 
 - 2022 AIME I의 보존 성적 기록 두 곳에서 중앙값 4점이 일치한다. 평균 표기가 달라 회차 채점 결과에는 내 점수와 중앙값을 표시한다. 응시 인원·지역 범위가 확인되기 전에는 점수별 인원·백분위와 합치지 않는다. [AoPS 회차 기록](https://artofproblemsolving.com/wiki/index.php/AMC_historical_results#AIME_I_2) · [회차별 성적 표](https://en.wikipedia.org/wiki/American_Invitational_Mathematics_Examination#Historical_results)
 - 2019 AMC 10A는 공개 기관의 상위 기준점과 MAA 지부의 전체 인원 자료를 다시 확인했다. MathDash는 전체 분포 미확보로 표시하고 자체 사용자 점수를 제공한다. MAA 공개 포털의 최신 학년도는 2025/2026이며, 최신 AMC 10·12는 2025년 가을이다. 최근 60회차의 점수별 인원 근거는 51회다. [MAA 지부 보고서](http://sections.maa.org/michigan/newsletters/Vol46no1_Fall_2019.pdf#page=19) · [MathDash](https://mathdash.com/official/2019-amc-10a) · [MAA 공개 점수표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
-- Aside로 원래 표를 대조했다. 한국어·영어·싱가포르 중국어에서 I/II 회차 구분, 전체 채점 전 표시 보류, 390px 화면을 확인했다. 회차별 자료 목록이 기존 근거와 일치하며 관련 검사 75건이 통과했다.
+- Aside로 원래 표를 대조했다. 한국어·영어·싱가포르 중국어에서 I/II 회차 구분, 전체 채점 전 표시 보류, 390px 화면을 확인했다. 회차별 자료 목록이 기존 근거와 일치하며 관련 검사 75건이 통과했다. `4ca7fa23`의 공개 파일 3개가 메인과 일치했고, Aside로 공개 390px 화면에서 채점 후 세 언어를 전환해 중앙값 표시를 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48729433722)
 
 ### 2026-12-11 · Grade 7 유리수 진단 교사 채점 연습
 
