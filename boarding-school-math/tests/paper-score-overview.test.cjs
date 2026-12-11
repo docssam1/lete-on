@@ -139,8 +139,54 @@ test("AIME uses its own original-paper score scale and published cohort", async 
   assert.equal(await page.locator(".paper-score-row.is-current").getAttribute("data-band"), "top10");
   assert.equal(await page.locator(".paper-score-row.is-current").getAttribute("data-threshold"), "10");
   assert.equal(await page.locator("#paper-score-cutoff").count(), 0);
+  assert.equal(await page.locator(".paper-score-grade").count(), 0);
+  assert.equal(await page.locator('.paper-score-fact a[href="#aime-score-counts"]').count(), 1);
   assert.match(await page.locator(".paper-score-paper").textContent(), /2025 AIME I/);
   await page.close();
+});
+
+test("AIME points directly to each paper's available cohort evidence without grade comparisons", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(base + "/competition-paper-review.html?grade=9&program=aime&year=2020&form=II&locale=ko");
+    await mark(page, 8, 15);
+    const overview = page.locator("#paper-score-overview");
+    const band = overview.locator("#paper-score-band");
+    const counts = page.locator("#aime-score-counts");
+    const countsLink = overview.locator('a[href="#aime-score-counts"]');
+    const summaryLink = overview.locator('a[href="#aime-archived-summary"]');
+    for (const [locale, label, summary] of [
+      ["ko", "성적 자료 보기", "평균 6.13 · 중앙값 6"],
+      ["en", "View archived results", "Mean 6.13 · Median 6"],
+      ["zh-Hans", "查看成绩存档", "平均分 6.13 · 中位数 6"]
+    ]) {
+      await page.locator("[data-boarding-content-locale]").selectOption(locale);
+      await page.evaluate(() => GFIELDContentI18n.refresh());
+      await page.waitForFunction(expected => document.getElementById("paper-score-band")?.textContent === expected, summary);
+      assert.equal(await band.textContent(), summary);
+      assert.equal(await summaryLink.textContent(), label);
+      assert.equal(await countsLink.count(), 0);
+      assert.equal(await overview.locator(".paper-score-grade, .paper-score-row").count(), 0);
+      if (locale !== "ko") assert.doesNotMatch(await overview.textContent(), /[가-힣]/);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    }
+    await summaryLink.click();
+    assert.equal(new URL(page.url()).hash, "#aime-archived-summary");
+
+    await page.locator("#archive-form").selectOption("I", { force: true });
+    await mark(page, 8, 15);
+    assert.equal(await summaryLink.count(), 0);
+    assert.equal(await band.textContent(), await page.locator("#aime-score-counts-position").textContent());
+    assert.equal(await countsLink.textContent(), "查看各分数的人数");
+    assert.equal(await counts.getAttribute("open"), null);
+    await countsLink.focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await counts.getAttribute("open"), "");
+    assert.equal(await counts.locator("tbody tr[aria-current=true] td").textContent(), "400");
+    assert.equal(new URL(page.url()).hash, "#aime-score-counts");
+  } finally {
+    await page.close();
+  }
 });
 
 test("the diagnostic overview switches language and fits phone, tablet and desktop widths", async function () {

@@ -1,3 +1,9 @@
+### 2026-12-11 · AIME 회차별 점수 비교
+
+- AIME 채점 결과 상단에서 해당 회차의 응시자 자료를 바로 연다. 점수별 인원이 있으면 표가 열리고, 평균이나 중앙값만 확보한 회차는 그 수치와 보존 자료를 표시한다. 표본의 범위를 함께 표시하며 AIME에는 동학년 비교 영역을 두지 않는다.
+- 최신 MAA 공개 보고서에서 AMC 10·12가 2025년 가을까지 제공됨을 확인했다. 2009–2019년 MAA 데이터를 쓴 Bahar 연구의 2019 AMC 10 A 표본 40,703명은 기존 MAA 지부 보고서의 42,101명과 다르다. 연구에는 점수별 인원이 실려 있지 않다. 두 표본을 합치지 않았으며 60회차 중 점수별 인원 또는 범위 자료가 있는 회차는 51개다. [MAA 공개 보고서](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561) · [Bahar 연구 표 3](https://doi.org/10.1177/0016986220960453) · [MAA 지부 보고서](http://sections.maa.org/michigan/newsletters/Vol46no1_Fall_2019.pdf#page=19)
+- 390px에서 2020 AIME I과 AOIME를 전환하고, 한국어·영어·싱가포르 중국어로 점수·표본 설명이 함께 바뀌며 키보드로 인원 표가 열리는지 확인했다. 점수 범위·회차별 인원·채점 화면을 포함한 검사 91건을 통과했다. Aside 브라우저·데이터 품질 검수·UX Writing 스킬을 적용했다.
+
 ### 2026-12-11 · AMC 10 영어 원책자 다섯 회차 연결
 
 - 2021년 봄 AMC 10 A의 영어 원책자 2쪽과 MAA 공식 해설 3쪽을 외장 편집 원고 6번에 대조했다. 지문·보기 순서·정답이 일치했다. 영어 원책자 직접 대조가 남은 범위는 6회차 16문항이다. 이 중 2문항은 MAA 디지털 원문으로 이미 확인했다. 원책자와 편집 원고의 해시는 외장 `english-booklet-candidates-20261211/2021-amc10-a-q6-verification.json`에 있다. [원책자](https://drive.google.com/file/d/1R1Z3utrq_DOufr2T2bFJawHMBOjO5QKM/view) · [공식 해설](https://www.isinj.com/mt-amc10/2021-AMC-10A-Solutions%28spring%29.pdf#page=3)

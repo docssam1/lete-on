@@ -61,7 +61,8 @@
       return window.GFIELDAMCOriginalPaperLibrary?.paperTitle(context.programId, year, form) ||
         [year, context.title, form].filter(Boolean).join(" ");
     }
-    const title = node("h3", "점수 분포와 등급 구간");
+    const isAime = context.programId === "aime";
+    const title = node("h3", isAime ? "점수와 응시자 비교" : "점수 분포와 등급 구간");
     title.id = "paper-score-overview-title";
     const identity = paperIdentity(context.year, context.form);
     host.append(title, node("p", "원본 시험지 · " + identity, "paper-score-paper"), node("p", "응시 날짜 · " + (context.examDate || "날짜 미입력"), "paper-score-attempt-date"));
@@ -76,10 +77,29 @@
 
     const overall = document.getElementById("amc8-overall-cohort-reference");
     const hasOverall = overall && !overall.hidden;
-    let bandText = hasOverall ? sourceText(document.getElementById("amc8-overall-cohort-result")) : "이 회차의 전체 응시자 기준점 자료가 아직 없어요.";
+    const aimeCounts = isAime && document.getElementById("aime-score-counts");
+    const hasAimeCounts = aimeCounts && !aimeCounts.hidden;
+    const aimeSummary = isAime && document.getElementById("aime-archived-summary");
+    const hasAimeSummary = aimeSummary && !aimeSummary.hidden;
+    let bandText = "이 회차의 전체 응시자 기준점 자료가 아직 없어요.";
+    if (hasOverall) bandText = sourceText(document.getElementById("amc8-overall-cohort-result"));
+    if (hasAimeSummary) bandText = document.getElementById("aime-archived-summary-cohort-stats").textContent;
+    if (hasAimeCounts) bandText = document.getElementById("aime-score-counts-position").textContent;
     if (!result.complete) bandText = "답안 입력 후 비교";
     if (position) bandText = position.reached ? position.reached.label + "점 이상" : position.minimum.label + "점 미만";
-    const bandCard = card(hasOverall && !position ? "전체 응시자 비교" : "분포 기준 구간", bandText, position ? "같은 연도·시험형의 전체 응시자 기준점" : "", "paper-score-band");
+    let bandLabel = "분포 기준 구간";
+    let bandNote = position ? "같은 연도·시험형의 전체 응시자 기준점" : "";
+    if (!position && hasOverall) bandLabel = "전체 응시자 비교";
+    if (!position && isAime) {
+      bandLabel = "같은 회차 비교";
+      if (hasAimeSummary) bandNote = document.getElementById("aime-archived-summary-scope").textContent;
+      if (hasAimeCounts) bandNote = document.getElementById("aime-score-counts-method").textContent;
+    }
+    const bandCard = card(bandLabel, bandText, bandNote, "paper-score-band");
+    if (!position && (hasAimeSummary || hasAimeCounts)) {
+      bandCard.querySelector("dd").setAttribute("data-content-original", "");
+      bandCard.querySelector("p").setAttribute("data-content-original", "");
+    }
     if (interval) {
       const bounds = node("p", intervalText(interval), "paper-score-bounds");
       bounds.id = "paper-score-bounds";
@@ -92,6 +112,12 @@
       bandCard.append(source);
     }
     if (hasOverall && !position) bandCard.append(link("전체 응시자 자료 자세히 보기", "#amc8-overall-cohort-reference"));
+    if (hasAimeCounts) {
+      const countsLink = link("점수별 인원 보기", "#aime-score-counts");
+      countsLink.addEventListener("click", function () { aimeCounts.open = true; });
+      bandCard.append(countsLink);
+    }
+    if (hasAimeSummary) bandCard.append(link("성적 자료 보기", "#aime-archived-summary"));
     facts.append(bandCard);
 
     const cutoffSection = document.getElementById("amc-aime-cutoff-reference");
@@ -161,32 +187,35 @@
       }
     }
 
-    const comparison = node("div", "", "paper-score-grade");
-    comparison.append(node("h4", "동학년 비교"));
-    const gradeSections = [
-      ["amc8-global-grade-score-reference", "amc8-global-grade-score-title", "amc8-global-grade-score-value", "amc8-global-grade-score-summary"],
-      ["amc-grade-percentile-reference", "amc-grade-percentile-title", "amc-grade-percentile-position", "amc-grade-percentile-summary"],
-      ["amc-grade-reference", null, "amc-grade-reference-delta", "amc-grade-reference-summary"],
-      ["amc8-korea-percentile-reference", null, "amc8-korea-percentile-value", "amc8-korea-percentile-summary"],
-      ["amc8-korea-grade-mean-reference", null, "amc8-korea-grade-mean-result", "amc8-korea-grade-mean-summary"],
-      ["aime-historical-grade-reference", null, "aime-historical-grade-result", "aime-historical-grade-summary"]
-    ];
-    let count = 0;
-    gradeSections.forEach(function (entry) {
-      const section = document.getElementById(entry[0]);
-      if (!section || section.hidden) return;
-      const heading = entry[1] ? document.getElementById(entry[1]) : section.querySelector("h3");
-      const value = document.getElementById(entry[2]);
-      if (!heading || !value || !value.textContent.trim()) return;
-      const row = node("div", "", "paper-score-grade-row");
-      row.append(link(sourceText(heading), "#" + entry[0]), node("p", sourceText(value)));
-      const population = document.getElementById(entry[3]);
-      if (population) row.append(node("small", sourceText(population), "paper-score-grade-context"));
-      comparison.append(row);
-      count += 1;
-    });
-    if (!count) comparison.append(node("p", result.complete ? "이 회차·학년의 비교 자료가 아직 없어요." : "답안 입력을 마치면 확인된 학년별 자료를 함께 보여 드려요."));
-    host.append(comparison);
+    if (!isAime) renderGradeComparison();
+
+    function renderGradeComparison() {
+      const comparison = node("div", "", "paper-score-grade");
+      comparison.append(node("h4", "동학년 비교"));
+      const gradeSections = [
+        ["amc8-global-grade-score-reference", "amc8-global-grade-score-title", "amc8-global-grade-score-value", "amc8-global-grade-score-summary"],
+        ["amc-grade-percentile-reference", "amc-grade-percentile-title", "amc-grade-percentile-position", "amc-grade-percentile-summary"],
+        ["amc-grade-reference", null, "amc-grade-reference-delta", "amc-grade-reference-summary"],
+        ["amc8-korea-percentile-reference", null, "amc8-korea-percentile-value", "amc8-korea-percentile-summary"],
+        ["amc8-korea-grade-mean-reference", null, "amc8-korea-grade-mean-result", "amc8-korea-grade-mean-summary"]
+      ];
+      let count = 0;
+      gradeSections.forEach(function (entry) {
+        const section = document.getElementById(entry[0]);
+        if (!section || section.hidden) return;
+        const heading = entry[1] ? document.getElementById(entry[1]) : section.querySelector("h3");
+        const value = document.getElementById(entry[2]);
+        if (!heading || !value || !value.textContent.trim()) return;
+        const row = node("div", "", "paper-score-grade-row");
+        row.append(link(sourceText(heading), "#" + entry[0]), node("p", sourceText(value)));
+        const population = document.getElementById(entry[3]);
+        if (population) row.append(node("small", sourceText(population), "paper-score-grade-context"));
+        comparison.append(row);
+        count += 1;
+      });
+      if (!count) comparison.append(node("p", result.complete ? "이 회차·학년의 비교 자료가 아직 없어요." : "답안 입력을 마치면 확인된 학년별 자료를 함께 보여 드려요."));
+      host.append(comparison);
+    }
 
     if (["amc8", "amc10", "amc12", "aime"].includes(context.programId) && (context.result.scoreEstimate || context.forecast && context.forecast.max)) {
       const forecast = context.forecast || { ready: false, count: 0, entries: [] };

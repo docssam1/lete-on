@@ -18649,6 +18649,22 @@ window.GFIELDContentTranslations = {
     "Score distribution and performance bands",
     "分数分布与表现区间"
   ],
+  "점수와 응시자 비교": [
+    "Your score and the cohort",
+    "你的分数与同场成绩"
+  ],
+  "같은 회차 비교": [
+    "Same-paper comparison",
+    "同场成绩比较"
+  ],
+  "점수별 인원 보기": [
+    "View counts by score",
+    "查看各分数的人数"
+  ],
+  "성적 자료 보기": [
+    "View archived results",
+    "查看成绩存档"
+  ],
   "이번 시험 점수": [
     "Score on this paper",
     "本次试卷得分"
