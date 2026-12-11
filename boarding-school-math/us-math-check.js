@@ -7,6 +7,7 @@
       intro: "풀어 본 문항을 바탕으로 복습할 단원을 찾으세요.",
       size: (questions, units) => `${units}개 단원 · ${questions}문항 · 시간 제한 없음`,
       start: "진단 시작", progress: (done, total) => `${total}문항 중 ${done}문항 응답`,
+      jumpUnit: "단원으로 이동", unitNumber: number => `${number}단원`,
       question: number => `${number}번`, unansweredHint: "건너뛴 문제는 미응답으로 표시됩니다.",
       submit: "답안 제출", results: "진단 결과", score: answered => `정답 · ${answered}문항 응답`,
       scope: "이번 문항의 결과를 보고 복습 순서를 정하세요.", units: "단원별 결과",
@@ -20,6 +21,7 @@
       intro: "Find which units to review based on the questions you try.",
       size: (questions, units) => `${units} units · ${questions} questions · No time limit`,
       start: "Start check", progress: (done, total) => `${done} of ${total} answered`,
+      jumpUnit: "Jump to unit", unitNumber: number => `Unit ${number}`,
       question: number => `Question ${number}`, unansweredHint: "Skipped questions are marked unanswered.",
       submit: "Submit answers", results: "Check results", score: answered => `correct · ${answered} answered`,
       scope: "Use this set of results to decide what to review first.", units: "Results by unit",
@@ -33,6 +35,7 @@
       intro: "根据这次的答题结果，找出需要复习的单元。",
       size: (questions, units) => `${units}个单元 · ${questions}道题 · 不限时`,
       start: "开始诊断", progress: (done, total) => `已答${done}题，共${total}题`,
+      jumpUnit: "跳转至单元", unitNumber: number => `第${number}单元`,
       question: number => `第${number}题`, unansweredHint: "跳过的题目会标为未作答。",
       submit: "提交答案", results: "诊断结果", score: answered => `答对题数 · 已答${answered}题`,
       scope: "根据这组题的结果安排复习顺序。", units: "各单元结果",
@@ -84,12 +87,37 @@
     $("check-submit").disabled = !answers.size;
   }
 
+  function unitTitle(unit) {
+    if (unit.id === "sequences-complex-extensions") {
+      return { ko: "수열과 복소수", en: "Sequences and complex numbers", "zh-Hans": "数列与复数" }[locale];
+    }
+    return unit.title[locale];
+  }
+
+  function renderUnitNavigation() {
+    const navigation = $("check-units");
+    navigation.replaceChildren(...course.units.map((unit, index) => {
+      const first = items.findIndex(item => item.unit === unit) + 1;
+      const button = element("button", String(index + 1));
+      button.type = "button";
+      button.title = `${copy[locale].unitNumber(index + 1)} · ${unitTitle(unit)}`;
+      button.setAttribute("aria-label", button.title);
+      button.addEventListener("click", () => {
+        const prompt = $(`check-question-${first}`);
+        prompt.focus({ preventScroll: true });
+        prompt.closest("article").scrollIntoView({ block: "start", behavior: "instant" });
+      });
+      return button;
+    }));
+  }
+
   function question(item, number) {
     const card = element("article", "", "mock-question");
     const header = element("header");
-    header.append(element("strong", copy[locale].question(number)), element("span", item.unit.title[locale]));
+    header.append(element("strong", copy[locale].question(number)), element("span", unitTitle(item.unit)));
     const prompt = math("h2", item.prompt[locales.indexOf(locale)]);
     prompt.id = `check-question-${number}`;
+    prompt.tabIndex = -1;
     const choices = element("div", "", "mock-choices");
     choices.setAttribute("role", "group");
     choices.setAttribute("aria-labelledby", prompt.id);
@@ -122,7 +150,7 @@
       const blankCount = entries.filter(entry => entry.answer === undefined).length;
       const card = element("article");
       card.dataset.unit = unit.id;
-      card.append(element("strong", unit.title[locale]), element("span", c.unitScore(correctCount, entries.length, blankCount)),
+      card.append(element("strong", unitTitle(unit)), element("span", c.unitScore(correctCount, entries.length, blankCount)),
         link(unit.href, correctCount === entries.length ? c.practiceUnit : c.reviewUnit));
       units.append(card);
     });
@@ -162,6 +190,7 @@
     $("check-size").textContent = c.size(items.length, course.units.length);
     if (view === "exam") {
       $("check-questions").replaceChildren(...items.map((item, index) => question(item, index + 1)));
+      renderUnitNavigation();
       updateProgress();
     }
     if (view === "results") renderResults();

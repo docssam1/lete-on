@@ -12,9 +12,6 @@ const diagnostics = {
   "pre-algebra": [
     { href: "./grade7-ns-a-mock-exam.html", title: { ko: "유리수 연산 진단", en: "Rational number operations check", "zh-Hans": "有理数运算诊断" } },
     { href: "./grade7-rp-a-mock-exam.html", title: { ko: "비례 관계 진단", en: "Proportional relationships check", "zh-Hans": "正比例关系诊断" } }
-  ],
-  "algebra-2": [
-    { href: "https://docssam1.github.io/algebra2/", title: { ko: "Algebra 2 · 40문항 진단", en: "Algebra 2 · 40-question check", "zh-Hans": "Algebra 2 · 40题诊断" } }
   ]
 };
 const checks = require("../assessment/us-course-check-items.js");

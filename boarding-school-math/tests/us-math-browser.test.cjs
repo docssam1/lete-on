@@ -5,7 +5,7 @@ test('available course units open their real workbook and preserve explicit stud
  assert.equal(await page.locator('[data-course]').count(),5);assert.equal(await page.locator('select').count(),0);assert.equal(await page.locator('.us-unit').count(),4);assert.equal(await page.locator('a[data-course-diagnostic]').count(),2);assert.equal(await page.locator('[data-course-lecture]').isDisabled(),true);
  const unit=page.locator('.us-unit').first(),unitId=await unit.getAttribute('data-unit');await unit.locator('a').click();assert.equal(new URL(page.url()).pathname,'/prealgebra-workbook.html');assert.equal(new URL(page.url()).searchParams.get('unit'),unitId);await page.goBack({waitUntil:'networkidle'});
  assert.equal(await page.locator('.us-unit').first().getAttribute('data-study-state'),'started');await page.locator('.us-unit').first().getByRole('button').click();assert.equal(await page.locator('.us-unit').first().getAttribute('data-study-state'),'complete');const colour=await page.locator('.us-unit').first().evaluate(e=>getComputedStyle(e).backgroundColor);await page.reload({waitUntil:'networkidle'});assert.equal(await page.locator('.us-unit').first().getAttribute('data-study-state'),'complete');assert.equal(await page.locator('.us-unit').first().evaluate(e=>getComputedStyle(e).backgroundColor),colour);
- await page.locator('[data-course="algebra-2"]').click();assert.equal(await page.locator('[data-course-diagnostic]').getAttribute('href'),'https://docssam1.github.io/algebra2/');assert.equal(await page.locator('.us-unit').count(),5);assert.deepEqual(errors,[]);await page.close();
+ await page.locator('[data-course="algebra-2"]').click();assert.equal(await page.locator('[data-course-diagnostic]').getAttribute('href'),base+'/us-math-check.html?course=algebra-2&locale=ko');assert.equal(await page.locator('.us-unit').count(),5);assert.deepEqual(errors,[]);await page.close();
 });
 test('course buttons, ready/pending actions and progress remain readable in all three languages and screen sizes',async()=>{
  const page=await browser.newPage();for(const locale of ['ko','en','zh-Hans']){await page.goto(base+'/us-math.html?locale='+locale+'&course=algebra-2',{waitUntil:'networkidle'});if(locale!=='ko')assert.doesNotMatch(await page.locator('main').innerText(),/[가-힣]/);for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);}}
@@ -25,7 +25,7 @@ test('the US curriculum preserves the selected language in the workbook and the 
  await page.close();
 });
 
-test('Algebra 1, Geometry and Precalculus diagnose every unit and link review to the same workbook and language', async () => {
+test('Algebra 1, Algebra 2, Geometry and Precalculus diagnose every unit and link review to the same workbook and language', async () => {
  const banks = require('../assessment/us-course-check-items.js');
  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
  const errors = [];
@@ -39,9 +39,15 @@ test('Algebra 1, Geometry and Precalculus diagnose every unit and link review to
    assert.equal(await page.locator('#check-review article').count(), 0);
    await page.locator('#check-start').click();
    const questions = page.locator('#check-questions .mock-question');
-   assert.equal(await questions.count(), 15);
+   const questionCount = course === 'algebra-2' ? 40 : 15;
+   assert.equal(await questions.count(), questionCount);
    assert.equal(await page.locator('#check-submit').isDisabled(), true);
    const [firstUnit, entries] = Object.entries(units)[0];
+   const jumpButtons = page.locator('#check-units button');
+   assert.equal(await jumpButtons.count(), 5);
+   await jumpButtons.last().click();
+   const lastUnitFirst = questionCount - entries.length + 1;
+   assert.equal(await page.locator(':focus').getAttribute('id'), 'check-question-' + lastUnitFirst);
    await questions.nth(0).locator('button').nth(entries[0].answer).click();
    await questions.nth(1).locator('button').nth((entries[1].answer + 1) % 4).click();
    const alternateLocale = locale === 'en' ? 'ko' : 'en';
@@ -49,11 +55,11 @@ test('Algebra 1, Geometry and Precalculus diagnose every unit and link review to
    assert.equal(await questions.nth(0).locator('button').nth(entries[0].answer).getAttribute('aria-pressed'), 'true');
    await page.locator('[data-locale="' + locale + '"]').click();
    await page.locator('#check-submit').click();
-   assert.equal(await page.locator('#check-summary .mock-score strong').innerText(), '1 / 15');
+   assert.equal(await page.locator('#check-summary .mock-score strong').innerText(), `1 / ${questionCount}`);
    assert.equal(await page.locator('#check-summary article').count(), 5);
    assert.equal(await page.locator('#check-review article[data-correct="true"]').count(), 1);
    assert.equal(await page.locator('#check-review article[data-correct="false"]').count(), 1);
-   assert.equal(await page.locator('#check-review article[data-correct="blank"]').count(), 13);
+   assert.equal(await page.locator('#check-review article[data-correct="blank"]').count(), questionCount - 2);
    if (locale !== 'ko') assert.doesNotMatch(await page.locator('main').innerText(), /[가-힣]/);
    for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 844 });
