@@ -114,6 +114,32 @@ test("grade comparison stays hidden for grouped grades and unavailable years", a
   await page.close();
 });
 
+test("2020 AMC 12 A reports the correct Grade 7–12 means in every interface language", async function () {
+  for (const locale of ["ko", "en", "zh-Hans"]) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      await page.goto(`${url}?grade=7&program=amc12&year=2020&form=A&locale=${locale}`, { waitUntil: "networkidle" });
+      for (let question = 1; question <= 25; question += 1) {
+        await page.locator(`[data-question="${question}"][data-field="status"]`).selectOption(question <= 15 ? "correct" : "wrong");
+      }
+      await page.locator(".review-submit").click();
+      const summary = page.locator("#amc-grade-reference-summary");
+      assert.equal(await page.locator("html").getAttribute("lang"), locale);
+      assert.match(await summary.innerText(), /\b32(?=명|\s)/);
+      assert.match(await page.locator("#amc-grade-reference-plot .is-mean").innerText(), /69\.61 \/ 150/);
+      const comparison = page.locator("#amc-grade-comparison-body");
+      assert.equal(await comparison.locator("tr").count(), 6);
+      assert.match(await comparison.locator("tr.is-current").innerText(), /69\.61[\s\S]*32/);
+      assert.match(await comparison.locator("tr").nth(3).innerText(), /62\.94[\s\S]*1,582/);
+      assert.match(await comparison.locator("tr").last().innerText(), /61\.83[\s\S]*10,075/);
+      assert.match(await page.locator("#amc-grade-reference-source").getAttribute("href"), /2020AMC10A12AReport\.pdf#page=15$/);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    } finally {
+      await page.close();
+    }
+  }
+});
+
 test("AMC 10/12 result shows the matching historical AIME score line", async function () {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = [];

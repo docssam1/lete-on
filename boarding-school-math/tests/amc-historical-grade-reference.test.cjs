@@ -42,6 +42,34 @@ test("AMC 10 and AMC 12 references require exact year, form, and grade", functio
   assert.equal(reference.referenceFor("amc12", 2010, "C", 10), null);
 });
 
+test("2020 AMC 12 A keeps the published grade rows and summary cohorts separate", function () {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const csv = fs.readFileSync(path.join(__dirname, "../competition/historical-amc-grade/amc10-12-grade-means-2020-99cef.csv"), "utf8");
+  const rows = csv.trim().split("\n").slice(1).map(line => line.split(",")).filter(row => row[1] === "AMC12");
+  const northAmerica = rows.filter(row => row[3] === "United States and Canada");
+  const taiwan = rows.filter(row => row[3] === "Taiwan");
+  const values = row => [row[4], Number(row[5]), Number(row[6])];
+  assert.deepEqual(northAmerica.map(values), [
+    ["13", 20, 61.73], ["12", 10075, 61.83], ["11", 14677, 60.81],
+    ["10", 1582, 62.94], ["9", 473, 66.37], ["8", 100, 73.17], ["7", 32, 69.61],
+    ["<=6", 7, 74.36], ["unknown", 450, 57.89]
+  ]);
+  assert.deepEqual(taiwan.map(values), [
+    ["12", 3051, 69.61], ["11", 1573, 66], ["10", 87, 66.33], ["9", 1, 49.5], ["8", 3, 96]
+  ]);
+  assert.equal(northAmerica.reduce((sum, row) => sum + Number(row[5]), 0), 27416);
+  assert.equal(taiwan.reduce((sum, row) => sum + Number(row[5]), 0), 4715);
+  const comparison = reference.comparisonFor("amc12", 2020, "A", 7);
+  assert.deepEqual(comparison.rows.map(row => [row.gradeGroup, row.participants, row.mean]), northAmerica.slice(1, 7).map(values).reverse());
+  assert.equal(comparison.rows.find(row => row.selected).participants, 32);
+  assert.equal(reference.referenceFor("amc12", 2020, "A", 7, "taiwan"), null);
+  for (const grade of [5, 6, 13]) assert.equal(reference.referenceFor("amc12", 2020, "A", grade), null);
+  const frequency = require("../competition/amc-grade-percentile-reference.js");
+  assert.equal(frequency.referenceFor("amc12", 2020, "A", 10).participantCount, 1583);
+  assert.equal(frequency.referenceFor("amc12", 2020, "A", 11).participantCount, 14678);
+});
+
 test("grouped and unknown grades never masquerade as exact-grade references", function () {
   const grouped = reference.entries.find((entry) => entry.program === "amc10" && entry.year === 2011 && entry.form === "A" && entry.gradeGroup === "<=8");
   const unknown = reference.entries.find((entry) => entry.program === "amc12" && entry.year === 2011 && entry.form === "A" && entry.gradeGroup === "unknown");
