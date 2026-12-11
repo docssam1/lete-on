@@ -863,6 +863,29 @@ test("AMC 8 uses the official report to tighten the same-paper comparison", asyn
   }
 });
 
+test("AMC 10 and 12 show the report-constrained range for the selected A or B paper", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    for (const [program, year, form, markable, correct, expected] of [
+      ["amc10", 2025, "B", 25, 15, "22,780–22,883 below your score · 146–152 at your score · 2,173–2,274 above your score"],
+      ["amc12", 2025, "A", 24, 14, "16,844–16,947 below your score · 210–216 at your score · 3,270–3,371 above your score"],
+    ]) {
+      await page.goto(`${url}?program=${program}&year=${year}&form=${form}&locale=en`);
+      for (let question = 1; question <= markable; question++) {
+        await page.locator(`[data-question="${question}"][data-field="status"]`).selectOption(question <= correct ? "correct" : "wrong");
+      }
+      await page.locator('.review-form-actions button[type="submit"]').click();
+      const panel = page.locator("#amc-historical-score-counts");
+      if (!await panel.evaluate(node => node.open)) await panel.locator("summary").click();
+      assert.equal(await panel.locator("#amc-historical-counts-position").innerText(), expected);
+      assert.match(await panel.locator("#amc-historical-counts-scope").innerText(), /published statistics/);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
 test("AIME review opens year/form archive, captures integer answers, and stays separate from roadmap diagnosis", async function () {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = [];

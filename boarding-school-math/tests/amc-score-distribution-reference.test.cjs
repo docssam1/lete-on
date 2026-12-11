@@ -344,6 +344,15 @@ test("EduView chart estimates use the matching paper and skip unidentifiable bar
     assert.deepEqual(charts.chartPositionFor(ref, 0).below, [0, 0]);
     assert.deepEqual(charts.chartPositionFor(ref, 25).above, [0, 0]);
   }
+  for (const [program, year, form, below, tied, above] of [
+    ["amc10", 2022, "A", [24678, 24792], [253, 259], [2364, 2476]],
+    ["amc10", 2025, "B", [22780, 22883], [146, 152], [2173, 2274]],
+    ["amc12", 2023, "B", [14079, 14121], [178, 180], [2355, 2397]],
+    ["amc12", 2025, "A", [16844, 16947], [210, 216], [3270, 3371]],
+  ]) {
+    const ref = charts.chartRangeFor(program, year, form);
+    assert.deepEqual(charts.chartPositionFor(ref, 90), { below, tied, above });
+  }
   assert.equal(charts.chartPositionFor(charts.chartRangeFor("amc10", 2022, "B"), 123), null);
   assert.equal(charts.chartRangeFor("amc12", 2026, "A"), null);
   assert.equal(charts.referenceFor("amc8", 2025), null);

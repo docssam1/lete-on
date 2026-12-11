@@ -1,7 +1,8 @@
-### 2026-12-11 · AIME I와 AMC 8 응시 인원 범위
+### 2026-12-11 · AMC·AIME 회차별 응시 인원 범위
 
 - 2023~2026 AIME I 네 회차의 MAA 공식 엑셀에서 총인원과 소수점 여섯 자리 평균을 확인했다. 그래프의 막대 범위와 공식 평균·표준편차를 함께 적용해 내 점수보다 낮거나 높은 인원 구간 86개를 좁혔다. 예를 들어 2026 AIME I에서 8점보다 낮은 인원은 3,146~3,151명, 동점은 376~378명, 높은 인원은 1,218~1,224명이다. AIME 학년별 분포는 사용하지 않는다. [MAA 2026 AIME I 보고서](https://maa.edvistas.com/eduview/report.aspx?view=1561&mode=6&r500=&schoolyear=2026&amccomp=81061&viewClicked=true)
 - 같은 방식으로 2023~2026 AMC 8 네 회차의 144개 인원 범위를 좁혔다. 2026 AMC 8에서 20점보다 낮은 인원은 74,328~74,468명, 동점은 1,904~1,936명, 높은 인원은 4,595~4,735명이다. 108개 누적 인원 경계와 원래 막대 구간 104개를 대조했고, 390px 채점 화면을 포함한 통합 검사 67건을 통과했다. 계산 근거는 외장 `distribution-recheck/amc8-export-bound-verification.json`에 있다. [MAA 2026 AMC 8 보고서](https://maa.edvistas.com/eduview/report.aspx?mode=6&r500=&view=1561&schoolyear=2026&amccomp=81060&viewClicked=true)
+- 2022~2025 AMC 10·12 A/B의 16개 공식 엑셀과 각 회차 그래프를 대조해 내 점수보다 낮거나 높은 인원 구간 2,063개를 좁혔다. 그래프에 눈금이 없는 막대도 가능한 점수와 정렬 조건을 적용해 합계에 포함했다. 화면은 점수가 확인된 막대만 표시한다. 2025 AMC 10 B에서 90점보다 낮은 인원은 22,780~22,883명, 동점은 146~152명, 높은 인원은 2,173~2,274명이다. AMC 10 B·AMC 12 A의 90점 화면을 포함해 검사 68건을 통과했다. 회차별 검수 기록은 외장 `distribution-recheck/amc-upper-division-export-bound-verification.json`에 있다. [MAA 공개 보고서](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
 - 2022 AIME II의 보존 자료에는 평균 4.40과 4.83이 각각 실려 있다. 어느 응시자 집단인지 확인되기 전까지 채점 화면은 중앙값 4를 보여 준다. 공개 MAA 목록의 최신 AMC 10·12는 2025년 가을이고 2026년 네 회차를 포함해 점수별 또는 구간별 인원이 미확보인 회차는 9개다. [AoPS 보존 자료](https://artofproblemsolving.com/wiki/index.php/AMC_historical_results#AIME_II_2) · [별도 보존 자료](https://amcaime.org.cn/fsx)
 - 390px에서 8점 결과와 세 언어 문구를 확인했고 채점·분포 검사 66건을 통과했다. 공식 엑셀과 68개 누적 인원 경계·64개 막대 구간을 대조한 기록은 외장 `distribution-recheck/aime-i-export-bound-verification.json`에 있다. 데이터 품질 검수와 스프레드시트, Aside, UX Writing 스킬을 적용했다.
 
