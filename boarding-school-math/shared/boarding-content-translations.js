@@ -19170,21 +19170,9 @@ window.GFIELDContentTranslations = {
     "Read the paper in the new tab and enter your answers here.",
     "请在新标签页阅读试卷，并在此处填写答案。"
   ],
-  "미리보기": [
-    "Preview",
-    "预览"
-  ],
-  "미리보기에는 일부 그림이 빠져 있어요. 응시하거나 인쇄하려면 공식 시험지를 여세요.": [
-    "This preview is missing some figures. Open the official paper to take the test or print it.",
-    "预览缺少部分图形。请打开官方试卷作答或打印。"
-  ],
-  "공식 시험지를 연 뒤 시작하세요.": [
-    "Open the official paper before starting the test.",
-    "请先打开官方试卷，再开始考试。"
-  ],
-  "그림을 포함한 시험지는 원본형에서 열고 인쇄하세요.": [
-    "Use the Original tab to open and print the paper with its figures.",
-    "请在原版选项卡打开并打印含图形的试卷。"
+  "화면용 시험지에는 일부 그림이 빠져 있어요.": [
+    "Some figures are missing from this preview.",
+    "此预览缺少部分图形。"
   ],
   "시험지를 펼치면 이곳에서 읽을 수 있어요.": [
     "Open the paper to read it here.",

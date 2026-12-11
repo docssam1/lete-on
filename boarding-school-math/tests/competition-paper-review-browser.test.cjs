@@ -40,7 +40,7 @@ test("the contest paper review has the right name in each interface language", a
   }
 });
 
-test("2023 AMC 8 preview cannot start a test and the official booklet preserves answers across refresh", async function () {
+test("2023 AMC 8 supports inline printing and the official booklet preserves answers across refresh", async function () {
   const official = "https://maa.org/wp-content/uploads/2024/08/2023-Problems-AMC8-PDF.pdf";
   for (const [locale, label] of [["ko", "공식 시험지 열기 ↗"], ["en", "Open official paper ↗"], ["zh-Hans", "打开官方试卷 ↗"]]) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -58,13 +58,8 @@ test("2023 AMC 8 preview cannot start a test and the official booklet preserves 
       assert.equal(await link.getAttribute("href"), official);
       await page.locator("#book-open").click();
       await page.waitForFunction(() => document.querySelector("#paper-book").dataset.renderState === "ready");
-      assert.equal(await start.isDisabled(), true);
-      assert.equal(await page.locator("#book-print").isHidden(), true);
-      await page.locator("#edition-edited").click();
-      await page.waitForFunction(() => document.querySelector("#paper-book").dataset.editionError === "incomplete-preview");
-      assert.equal(await page.locator("#edited-print").isDisabled(), true);
-      assert.equal(await start.isDisabled(), true);
-      await page.locator("#edition-original").click();
+      assert.equal(await start.isEnabled(), true);
+      assert.equal(await page.locator("#book-print").isVisible(), true);
       let action = link;
       if (locale === "en") {
         await page.locator(".archive-source-details summary").click();

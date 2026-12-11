@@ -207,7 +207,6 @@
   if(mode!=='edited')return;delete host.dataset.worksheetReady;if(printFrame){printFrame.remove();printFrame=null;}const version=++token;let measurement;delete host.dataset.editionError;busy=true;refresh();$('edited-paper-status').textContent=ui().loading;$('edited-paper-pages').replaceChildren();
   try{
    if(kind==='solutions'&&(!canSolve()||isRunning()))kind='questions';const local=pack(),own=kind==='solutions'&&solutionPacks.get(key()),useOwn=own&&own.readiness.languages.includes(contentLanguage()),useText=local&&local.readiness.languages.includes(contentLanguage());
-   if(!useOwn&&!useText&&host.hasAttribute('data-preview-incomplete'))throw Error('incomplete-preview');
    const originals=useOwn?own.data.items.map(item=>({number:item.number,article:solutionArticle(item)})):useText?local.data.items.map(item=>({number:item.number,article:textArticle(item,item.versions[contentLanguage()],kind==='solutions')})):(await croppedItems(version)).map(item=>Object.assign({},item,{article:sourceArticle(item)}));
    if(version!==token)return;
    // Measure actual text/images at physical A4 width before pagination. No
@@ -236,13 +235,7 @@
    $('edited-paper-status').textContent=useOwn?solutionCopy().notice:useText&&!local.published?ui().local+' · '+(kind==='solutions'?ui().solutions:ui().questions):ui().ready;
    if(kind==='questions')host.dataset.worksheetReady='true';
    document.dispatchEvent(new CustomEvent('gfield:paper-edition-ready',{detail:{paper:key(),language:contentLanguage(),kind,perPage:density,pages:groups.length,questions:new Set(items.map(i=>i.number)).size}}));
-  }catch(error){
-   if(version===token){
-    host.dataset.editionError=error.message;
-    const message=error.message==='incomplete-preview'?'그림을 포함한 시험지는 원본형에서 열고 인쇄하세요.':error.message==='question-too-tall'?ui().tooTall:ui().mapError;
-    $('edited-paper-status').textContent=message;
-   }
-  }
+  }catch(error){if(version===token)host.dataset.editionError=error.message;if(version===token)$('edited-paper-status').textContent=error.message==='question-too-tall'?ui().tooTall:ui().mapError;}
   finally{if(measurement)measurement.remove();if(version===token){busy=false;refresh();}}
  }
  function choose(next){token++;busy=false;delete host.dataset.worksheetReady;mode=next;if(mode==='edited'){language=editedLanguage();kind='questions';}if(mode==='original'){language=reader.currentLanguage();kind='questions';}refresh();if(next==='edited')render();else{reader.refreshView();fit();}document.dispatchEvent(new Event('gfield:paper-edition-language'));}

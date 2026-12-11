@@ -6,7 +6,6 @@
   const vendor = new URL("../vendor/pdfjs/", document.currentScript.src);
   const workspace = $("paper-reading-workspace");
   const draftPrefix = "gfield-paper-book-tab:v1:";
-  const incompletePreview = "미리보기에는 일부 그림이 빠져 있어요. 응시하거나 인쇄하려면 공식 시험지를 여세요.";
   let selected = null, pdf = null, loadingTask = null, libraryPromise = null;
   let generation = 0, renderVersion = 0, renderTask = null, pageNumber = 1, opened = false, printing = false, printFrame = null;
   let resizeTimer, printVersion = 0, viewer = "";
@@ -82,7 +81,6 @@
     $("book-tools").hidden = !ready;
     $("book-viewport").hidden = !ready;
     $("book-open").hidden = ready;
-    $("book-print").hidden = Boolean(selected?.booklet?.previewMissingFigures);
     if (ready) {
       $("book-page").max = String(pdf.numPages);
       $("book-page").value = String(pageNumber);
@@ -130,9 +128,7 @@
       $("book-sheet").dataset.page = String(pageNumber);
       $("book-viewport").scrollTop = 0;
       host.dataset.renderState = "ready";
-      say("book-status", selected.booklet?.previewMissingFigures
-        ? incompletePreview
-        : "원본 언어와 쪽 구성 그대로 보여 줍니다.");
+      say("book-status", "");
       $("book-render-error").hidden = true;
       setControls(true);
     } catch (error) {
@@ -222,7 +218,6 @@
       booklet: language === "en" ? library.officialBookletFor(config.programId, config.year, config.form) : null
     }) : null;
     host.toggleAttribute("data-official-booklet", Boolean(selected?.booklet));
-    host.toggleAttribute("data-preview-incomplete", Boolean(selected?.booklet?.previewMissingFigures));
     const officialLink = $("book-official");
     officialLink.hidden = !selected?.booklet;
     officialLink.removeAttribute("href");
@@ -232,9 +227,8 @@
     say("book-identity", config.title); say("book-print-identity", config.title);
     $("book-source").href = selected.url;
     host.dataset.renderState = "closed";
-    say("book-open", selected.booklet?.previewMissingFigures ? "미리보기" : selected.booklet ? "화면용 시험지 보기" : "시험지 펼쳐보기");
-    say("book-status", selected.booklet?.previewMissingFigures ? incompletePreview
-      : selected.booklet ? "" : "시험지를 펼치면 이곳에서 읽을 수 있어요.");
+    say("book-open", selected.booklet ? "화면용 시험지 보기" : "시험지 펼쳐보기");
+    say("book-status", selected.booklet ? "" : "시험지를 펼치면 이곳에서 읽을 수 있어요.");
   }
   function setGradeContext(grade) {
     if (!selected || !Number.isInteger(grade) || grade < 3 || grade > 12) return;
@@ -290,7 +284,7 @@
     return Array.from(pages).sort(function (a,b) { return a-b; });
   }
   async function printPages(event) {
-    event.preventDefault(); if (!pdf || printing || selected?.booklet?.previewMissingFigures) return;
+    event.preventDefault(); if (!pdf || printing) return;
     const scope = $("book-print-scope").value;
     let pages = scope === "review" ? [] : scope === "all" ? Array.from({ length: pdf.numPages }, function (_, n) { return n + 1; }) : scope === "current" ? [pageNumber] : parsePages($("book-print-pages").value, pdf.numPages);
     say("book-print-error", "");

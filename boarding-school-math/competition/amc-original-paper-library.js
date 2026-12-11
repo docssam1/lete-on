@@ -124,8 +124,7 @@
   const officialBooklets = Object.freeze({
     "amc8:2023:": Object.freeze({
       problems: "https://maa.org/wp-content/uploads/2024/08/2023-Problems-AMC8-PDF.pdf",
-      solutions: "https://maa.org/wp-content/uploads/2024/08/2023_AMC8_Solutions_.pdf",
-      previewMissingFigures: true
+      solutions: "https://maa.org/wp-content/uploads/2024/08/2023_AMC8_Solutions_.pdf"
     }),
     "amc10:2021:A": Object.freeze({
       problems: "https://drive.google.com/file/d/1R1Z3utrq_DOufr2T2bFJawHMBOjO5QKM/view",
