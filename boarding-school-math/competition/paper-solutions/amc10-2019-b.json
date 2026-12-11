@@ -502,7 +502,7 @@
           "title": "공통인 두 변이 어느 삼각형의 직각변인지 정하기",
           "steps": [
             "공통 두 변의 길이를 a < b라고 하자. 두 삼각형의 넓이가 다르므로 두 변이 양쪽에서 같은 역할일 수는 없어. 하나에서는 모두 직각변이고 다른 하나에서는 b가 빗변이야.",
-            "공통 두 변이 모두 직각변인 쪽의 넓이가 더 커서 (ab)/2 = 2야. 다른 쪽의 두 직각변은 a와 √(b² − a²)이므로 그 곱은 2야.",
+            "√(b² − a²) < b이므로 두 공통 변이 직각변인 삼각형이 더 넓어. 그래서 ab/2 = 2야. 다른 삼각형의 넓이는 1이므로 직각변의 곱 a√(b² − a²)는 2야.",
             "두 식에서 a²b² = 16과 a²(b² − a²) = 4를 얻어 a⁴ = 12야. 따라서 b⁴ = 16² ÷ 12 = 64/3이야.",
             "두 삼각형의 나머지 변의 길이 제곱은 b² − a²와 b² + a²야. 그 곱은 b⁴ − a⁴ = 64/3 − 12 = 28/3이야."
           ],
@@ -512,7 +512,7 @@
           "title": "Identify which triangle uses both shared sides as legs",
           "steps": [
             "Let the shared lengths be a < b. The triangles have different areas, so the two sides cannot play the same roles in both. They are legs in one triangle, while b is the hypotenuse in the other.",
-            "The triangle with two shared legs has the larger area, giving (ab)/2 = 2. The other triangle has legs a and √(b² − a²), whose product is 2.",
+            "Since √(b² − a²) < b, the triangle with legs a and b has the larger area: ab/2 = 2. The other has area 1, so its leg product a√(b² − a²) is 2.",
             "Squaring the leg products gives a²b² = 16 and a²(b² − a²) = 4. Thus a⁴ = 12 and b⁴ = 16² ÷ 12 = 64/3.",
             "The remaining side squares are b² − a² and b² + a². Their product is b⁴ − a⁴ = 64/3 − 12 = 28/3."
           ],
@@ -522,7 +522,7 @@
           "title": "确定哪一个三角形的两条公共边都是直角边",
           "steps": [
             "设两条公共边长为 a < b。两个三角形面积不同，所以公共边在两者中不可能起相同作用。一个三角形的公共边都是直角边，另一个以 b 为斜边。",
-            "两条公共边都是直角边的三角形面积较大，所以 (ab)/2 = 2。另一三角形的直角边为 a 和 √(b² − a²)，其乘积为2。",
+            "因为 √(b² − a²) < b，以 a 和 b 为直角边的三角形面积更大，故 ab/2 = 2。另一个三角形的面积为1，所以它的直角边乘积 a√(b² − a²) = 2。",
             "将两种直角边乘积平方，得 a²b² = 16、a²(b² − a²) = 4，所以 a⁴ = 12，b⁴ = 16² ÷ 12 = 64/3。",
             "两条未共用边的平方分别是 b² − a² 和 b² + a²。它们相乘得 b⁴ − a⁴ = 64/3 − 12 = 28/3。"
           ],
@@ -717,7 +717,7 @@
         "ko": {
           "title": "앞면과 뒷면의 교대와 마지막 두 앞면 이용하기",
           "steps": [
-            "멈추기 전까지는 앞면 H와 뒷면 T가 번갈아 나와야 해. 두 번째 T가 두 번째 H보다 먼저 나오려면 처음부터 T로 시작해야 해.",
+            "문제에서 구하는 경우는 연속 앞면 H H로 끝날 때야. 그 전에는 앞면 H와 뒷면 T가 번갈아 나오고, 두 번째 T가 두 번째 H보다 먼저 나오려면 첫 면이 T여야 해.",
             "처음 THT가 나오고 뒤이어 H가 두 번 연속 나오면 조건을 만족하는 가장 짧은 기록 THTHH야. 더 긴 기록은 마지막 HH 전에 TH가 한 쌍씩 더 붙는 경우야.",
             "확률은 1/32에서 시작해 공비가 1/4인 등비급수이므로 합은 (1/32) ÷ (3/4) = 1/24야."
           ],
@@ -726,7 +726,7 @@
         "en": {
           "title": "Use the alternating prefix and the final two heads",
           "steps": [
-            "Before stopping, heads H and tails T must alternate. To see a second tail before a second head, the first flip must be T.",
+            "We need the record to end in HH. Before the last flip, heads H and tails T alternate. The second T precedes the second H only when the first flip is T.",
             "The shortest qualifying record is THTHH. Every longer one adds one or more TH pairs before the final HH.",
             "The probabilities start with 1/32 and have common ratio 1/4, so the sum is (1/32) ÷ (3/4) = 1/24."
           ],
@@ -735,7 +735,7 @@
         "zh-Hans": {
           "title": "利用停止前的正反交替与末尾两个正面",
           "steps": [
-            "停止前正面 H 和反面 T 必须交替出现。为了让第二个 T 先于第二个 H，第一次必须抛出 T。",
+            "所求记录必须以 HH 结束。最后一次投掷之前，正面 H 与反面 T 交替出现。要使第二个 T 早于第二个 H，第一次必须是 T。",
             "最短的合格记录为 THTHH。更长的合格记录是在末尾 HH 前再插入若干对 TH。",
             "这些记录的概率首项为 1/32、公比为 1/4。求和得 (1/32) ÷ (3/4) = 1/24。"
           ],
