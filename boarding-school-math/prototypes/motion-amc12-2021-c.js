@@ -168,9 +168,125 @@
     'Shift the four entries together and follow the sum residue.',
     '将四项同时加1，观察总和的余数怎样变化。'];
 
+  function extendingLcm(step,t,locale){
+    let art=mark('lcm-current-maximum-powers',
+      note(240,46,locale,'10부터 30 사이에서 필요한 소인수','Prime powers already required','原有最小公倍数的质因数')+
+      label(130,104,'16 = 2⁴',C.blue,25)+label(350,104,'27 = 3³',C.blue,25));
+    if(step>=2)art+=mark('lcm-new-prime-power',
+      note(240,155,locale,'32부터 40까지 더 넣기','Include 32 through 40','再加入32至40')+
+      label(125,200,'32 = 2⁵',C.gold,25)+label(350,200,'37',C.gold,24));
+    if(step===3)art+=mark('lcm-factors-ratio',write(240,267,['N ÷ M = 2 × 37 = 74'],t,{size:23}));
+    return art;
+  }
+  extendingLcm.prompt=['기존 최소공배수에 곱해야 할 소인수만 찾아보자.',
+    'Look for the prime factors that must be added to the existing lcm.',
+    '只找出需要乘到原最小公倍数的质因数。'];
+
+  function logarithmicBox(step,t,locale){
+    const a=[46,118],b=[151,118],c=[197,83],d=[92,83];
+    const lift=([x,y])=>[x,y-55];
+    let art=mark('box-surface-divides-by-volume',
+      poly([a,b,c,d],C.blue,'#eef4f9')+poly([a,b,lift(b),lift(a)],C.blue,'#e2eef7')+
+      poly([b,c,lift(c),lift(b)],C.teal,'#deefe9')+
+      poly([lift(a),lift(b),lift(c),lift(d)],C.blue,'#f0f6fa')+
+      label(102,139,'a',C.blue,19)+label(179,115,'b',C.teal,19)+label(32,94,'c',C.gold,19)+
+      label(329,54,'2(ab + bc + ca) = abc',C.ink,18)+
+      label(327,105,'2(1 ÷ a + 1 ÷ b + 1 ÷ c) = 1',C.blue,17));
+    if(step>=2)art+=mark('box-change-logarithm-base',
+      label(241,184,'logₓ 2 + logₓ 3 + logₓ 4 = logₓ 24',C.blue,20)+
+      label(179,225,'logₓ 24 =',C.ink,19)+frac(250,219,'1','2',{color:C.teal,size:18}));
+    if(step===3)art+=mark('box-square-root-of-base',write(250,281,['√x = 24, x = 576'],t,{size:22}));
+    return art;
+  }
+  logarithmicBox.prompt=['겉넓이와 부피를 같게 놓고 길이의 역수를 로그로 나타내 보자.',
+    'Equate surface area and volume, then express the reciprocals as logarithms.',
+    '令表面积等于体积，再用对数表示各边长的倒数。'];
+
+  function rationalExpansionTerms(step,t,locale){
+    let art=mark('binomial-radical-exponents',
+      label(104,53,words(locale,'인수','Factor','因数'),C.muted,16)+
+      label(255,53,'2',C.blue,24)+label(386,53,'3',C.gold,24)+
+      label(105,113,words(locale,'원래 지수','Exponent','原指数'),C.muted,16)+
+      frac(254,105,'k','3',{color:C.blue,size:20})+
+      frac(386,105,'1000 − k','2',{color:C.gold,size:20}));
+    if(step>=2)art+=mark('binomial-sixth-power-integer',
+      label(104,173,words(locale,'6제곱의 지수','Sixth power','六次方的指数'),C.muted,16)+
+      label(255,173,'2k',C.blue,24)+label(386,173,'3(1000 − k)',C.gold,21)+
+      note(243,219,locale,'두 지수가 모두 6의 배수','Both exponents divisible by 6','两个指数都必须是6的倍数'));
+    if(step===3)art+=mark('binomial-count-multiples-of-six',write(239,273,['0, 6, …, 996: 167'],t,{size:22}));
+    return art;
+  }
+  rationalExpansionTerms.prompt=['6제곱한 뒤 각 소인수의 지수가 6의 배수인지 확인하자.',
+    'Raise the radical factor to the sixth power and check each prime exponent.',
+    '将根式部分取六次方，再检查各质因数的指数。'];
+
+  function conjugateRootProducts(step,t,locale){
+    let art=mark('quartic-vieta-products',
+      label(117,53,'P',C.muted,20)+
+      note(240,53,locale,'두 근씩 곱한 값의 합','Sum of pair products','两根乘积之和')+
+      note(392,53,locale,'네 근의 곱','Product of four roots','四根的乘积')+
+      label(240,103,'3',C.blue,26)+label(394,103,'1',C.gold,26)+
+      segment([61,128],[456,128],C.line,1.5));
+    if(step>=2)art+=mark('quartic-scale-pairs',
+      label(117,179,'Q',C.muted,20)+label(240,179,'(4i)² × 3',C.blue,24)+
+      label(240,214,'= −48',C.blue,22));
+    if(step===3)art+=mark('quartic-scale-four-roots',label(394,179,'(4i)⁴ × 1',C.gold,24)+
+      label(394,214,'= 256',C.gold,22)+write(241,275,['−48 + 256 = 208'],t,{size:22}));
+    return art;
+  }
+  conjugateRootProducts.prompt=['근의 개수에 맞춰 4i를 몇 번 곱할지 정해 보자.',
+    'Count how many factors of 4i occur in each product of roots.',
+    '数出每个根的乘积中有多少个因数 4i。'];
+
+  function disconnectedComputerNetwork(step,t,locale){
+    const x0=44,y0=58,u=8;
+    const rows=Array.from({length:20},(_,i)=>Math.floor(i/10));
+    const cells=missing=>rows.map((_,row)=>
+      Array.from({length:10},(_,col)=>rect(x0+u*col,y0+u*row,6,6,
+        {fill:missing(row,col)?'#f1dbbd':step===3?'#edf3f7':'#d7e9f4',stroke:'none'})).join('')
+    ).join('');
+    let art=mark('network-possible-cables',cells((row,col)=>step===2&&row===19||step===3&&col===(row<10?9:0)||step===4&&row===19&&col!==0)+
+      label(80,42,'10 B',C.blue,19)+label(79,239,'20 A',C.blue,19)+
+      label(305,75,'20 × 10 = 200',C.ink,26));
+    if(step===2)art+=mark('network-one-a-outside',
+      note(305,130,locale,'A 컴퓨터 한 대가 연결되지 않아요','One A computer is outside the group','一台 A 型电脑在连通组之外')+
+      label(305,182,'200 − 10 = 190',C.gold,24));
+    if(step===3)art+=mark('network-b-split',
+      note(305,130,locale,'A마다 빠진 연결이 하나 이상','At least one missing cable per A','每台 A 型电脑至少缺一条线')+
+      label(305,182,'200 − 20 = 180',C.gold,24));
+    if(step===4)art+=mark('network-last-connection',
+      rect(x0,y0+u*19,6,6,{fill:C.teal,stroke:'none'})+
+      write(305,177,['190 + 1 = 191'],t,{size:23}));
+    return art;
+  }
+  disconnectedComputerNetwork.prompt=['마지막 케이블을 꽂기 직전에 빠져 있어야 하는 연결을 세어 보자.',
+    'Count the missing cables just before the last connection.',
+    '数一数接上最后一条线前缺少多少条线。'];
+
+  function equalSineAngles(step,t,locale){
+    const x0=70,x1=410,y=200;
+    let art=mark('sine-angle-conditions',label(240,49,'sin(x²°) = sin(x°)',C.ink,24)+
+      label(240,93,'x² − x = 360k',C.blue,22)+label(240,136,'x² + x = 180 + 360k',C.gold,22));
+    if(step>=2)art+=mark('sine-sum-crossing',
+      segment([x0,y],[x1,y],C.line,2)+
+      [156,180,182].map((b,i)=>{
+        const x=mix(x0,x1,(b-156)/(182-156));
+        return dot(x,y,4,{fill:i===1?C.teal:C.gold})+label(x+(i===1?-10:0),y-14-(i===1?12:0),String(b),C.ink,17);
+      }).join('')+label(x0,y+25,'x = 12',C.gold,17)+label(x1,y+25,'x = 13',C.gold,17));
+    if(step===3)art+=mark('sine-round-up',label(126,272,'x =',C.ink,21)+frac(211,263,'√721 − 1','2',{color:C.blue,size:19})+
+      write(364,274,['⌈x⌉ = 13'],t,{size:22}));
+    return art;
+  }
+  equalSineAngles.prompt=['두 각의 차와 합 중 어느 쪽이 먼저 조건을 만족하는지 살펴보자.',
+    'Compare when the difference and the sum first meet their conditions.',
+    '比较两角的差与和，哪一个先满足条件。'];
+
   const prior=window.GFIELDProcessAMC10C2021;
   window.GFIELDProcessAMC12C2021=Object.freeze({
-    6:prior[7],11:concentricChord,13:slopeBisector,14:concaveHexagon,17:prior[20],
-    21:trapezoidHeights,22:ticTacToeCount,23:prior[25],24:arithmeticTrapezoid,25:residueTranslation
+    1:prior[1],2:prior[2],3:prior[4],4:prior[5],5:prior[6],6:prior[7],7:prior[10],
+    8:extendingLcm,9:logarithmicBox,10:prior[12],11:concentricChord,12:rationalExpansionTerms,
+    13:slopeBisector,14:concaveHexagon,15:conjugateRootProducts,16:disconnectedComputerNetwork,
+    17:prior[20],18:prior[21],19:equalSineAngles,20:prior[23],21:trapezoidHeights,
+    22:ticTacToeCount,23:prior[25],24:arithmeticTrapezoid,25:residueTranslation
   });
 })();
