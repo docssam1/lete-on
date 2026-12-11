@@ -53,7 +53,10 @@
       register({ id: program + "-" + topic[0], kind: "topic", program: program, title: topic[1], label: programNames[program] + " · 주제 연습", description: "지필드 문제로 개념과 풀이 연습", href: "./" + (program === "amc8" ? "amc8-topic" : program) + "-practice.html?grade=" + practiceGrades[program] + "&domains=" + topic[0] });
     });
   });
-  [["contest-remainders", "나머지와 합동식"], ["contest-counting", "곱의 법칙과 순열·조합"]].forEach(function ([id, title]) {
+  [
+    ["contest-remainders", "나머지와 합동식"], ["contest-counting", "곱의 법칙과 순열·조합"],
+    ["contest-geometric-probability", "넓이로 구하는 확률"], ["contest-extrema", "상한·하한과 최댓값·최솟값"]
+  ].forEach(function ([id, title]) {
     register({ id, title, kind: "topic", workbook: true, label: "경시 개념 교재", description: "개념과 단원 연습", href: "./unit-workbook.html?cluster=" + id + "&mode=workbook&audience=student" });
   });
   register({ id: "kangaroo", kind: "contest", program: "kangaroo", title: "매쓰 캥거루 · 지필드 연습", label: "경시 연습", description: "자체 문제로 유형 연습", href: "./competition-practice.html?program=kangaroo" });

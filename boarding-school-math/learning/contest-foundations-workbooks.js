@@ -13,12 +13,25 @@
     congruence: tr("나누는 수의 배수를 빼거나 더해 0 이상, 나누는 수 미만의 나머지로 정리하세요.", "Add or subtract a multiple of the divisor to get a remainder from zero up to one less than the divisor.", "加上或减去除数的倍数，把余数化到0至除数减1之间。"),
     cycles: tr("처음 몇 거듭제곱의 나머지를 써서 반복 길이를 찾고, 지수를 그 길이로 나누세요. 나머지가 0이면 한 주기의 마지막 항입니다.", "List the first few remainders to find the cycle length. Divide the exponent by that length. A remainder of zero points to the last term in the cycle.", "列出前几个幂的余数，找出周期。用指数除以周期长度。余数为0时，取周期的最后一项。"),
     product: tr("먼저 선택 순서를 정하세요. 앞에서 골랐을 때 다음 단계에서 몇 가지가 남는지 생각해 보세요.", "Choose an order for the stages. Count how many choices remain at each stage after the earlier choices.", "先定好每一步的选择顺序，再数清作出前面的选择后，这一步还有多少种选法。"),
-    selection: tr("순서를 바꿔도 같은 선택인지 살펴보세요. 같은 선택을 여러 번 셌다면 반복해서 세어진 횟수로 나누세요.", "Check whether changing the order gives the same selection. If so, divide by the number of times each selection was counted.", "检查改变顺序后是否还是同一种选法。如果同一种选法被重复计算，就除以重复计算的次数。")
+    selection: tr("순서를 바꿔도 같은 선택인지 살펴보세요. 같은 선택을 여러 번 셌다면 반복해서 세어진 횟수로 나누세요.", "Check whether changing the order gives the same selection. If so, divide by the number of times each selection was counted.", "检查改变顺序后是否还是同一种选法。如果同一种选法被重复计算，就除以重复计算的次数。"),
+    region: tr("가능한 전체 영역과 조건을 만족하는 영역의 넓이를 각각 구하세요.", "Find the area of the full region and the area that meets the condition.", "分别求出整个区域与符合条件的区域的面积。"),
+    coordinates: tr("두 값을 좌표로 놓고 조건의 경계선을 그으세요. 반대쪽 영역이 더 간단하면 1에서 그 확률을 빼세요.", "Use the two values as coordinates and draw the boundary. If the complement is easier to measure, subtract its probability from 1.", "把两个数作为坐标，画出条件的边界。若对立事件的区域更容易计算，就用1减去它的概率。"),
+    bound: tr("모든 후보에 적용되는 한계를 먼저 구한 뒤, 그 값이 실제로 가능한 예를 찾으세요.", "Find a bound that holds for every candidate, then give a feasible example that attains it.", "先找出对所有候选都成立的界，再找一个满足条件且达到这个界的例子。"),
+    balance: tr("합이 고정되어 있으면 가운데 값에서 얼마나 떨어져 있는지 보세요. 정수 조건과 허용 범위를 함께 확인하세요.", "When the sum is fixed, compare distances from the midpoint. Check any integer and domain restrictions.", "和固定时，比较取值到中点的距离，并检查整数条件和允许的范围。")
   };
   function exercise(id, strand, answer, prompt, solution, recheck = false) {
-    return Object.freeze({ id, section: recheck ? "recheck" : strand, strand, responseFormat: "integer", answer, prompt, solution });
+    const responseFormat = typeof answer === "number" ? "integer" : "decimal-or-fraction";
+    return Object.freeze({ id, section: recheck ? "recheck" : strand, strand, responseFormat, answer, prompt, solution });
   }
-  function workbook(clusterId, copy, strands, workbookItems, recheckItems) {
+  function fractionParts(value) {
+    const fraction = /^(\d{1,8})\s*\/\s*([1-9]\d{0,7})$/.exec(value);
+    if (fraction) return [BigInt(fraction[1]), BigInt(fraction[2])];
+    const decimal = /^(\d{0,8})\.(\d{1,8})$/.exec(value);
+    if (decimal) return [BigInt((decimal[1] || "0") + decimal[2]), 10n ** BigInt(decimal[2].length)];
+    if (/^\d{1,8}$/.test(value)) return [BigInt(value), 1n];
+    return null;
+  }
+  function workbook(clusterId, copy, strands, workbookItems, recheckItems, renderVisual) {
     const pack = Object.freeze({
       ...copy, clusterId, trackLabel, schemaVersion: 1, id: clusterId + "-v1", conceptDelivery: "embedded",
       contentOrigin: "gfield-original-authored-contest-workbook", studentSolutions: true,
@@ -29,19 +42,23 @@
     });
     function evaluateResponse(item, response) {
       const value = String(response).normalize("NFKC").trim();
-      return /^\+?\d{1,10}$/.test(value) && Number(value) === item.answer;
+      if (typeof item.answer === "number") return /^\+?\d{1,10}$/.test(value) && Number(value) === item.answer;
+      const entered = fractionParts(value);
+      if (!entered) return false;
+      const [numerator, denominator] = fractionParts(item.answer);
+      return entered[0] * denominator === numerator * entered[1];
     }
     function validatePack() {
       const items = [...pack.workbookItems, ...pack.recheckItems];
       if (new Set(items.map(item => item.id)).size !== items.length || items.some(item =>
-        !Number.isSafeInteger(item.answer) || item.answer < 0 || !strands[item.strand] ||
+        (typeof item.answer === "number" ? !Number.isSafeInteger(item.answer) || item.answer < 0 : !/^\d{1,8}\/[1-9]\d{0,7}$/.test(item.answer)) || !strands[item.strand] ||
         !["ko", "en", "zh-Hans"].every(locale => item.prompt[locale] && item.solution[locale]))) {
         throw new Error("CONTEST_FOUNDATIONS_INVALID_ITEM");
       }
       return true;
     }
     return Object.freeze({
-      pack, validatePack, evaluateResponse,
+      pack, validatePack, evaluateResponse, renderVisual,
       formatResult: item => String(item.answer),
       hintFor: (item, locale) => text(hints[item.strand], locale),
       solutionFor: (item, locale) => text(item.solution, locale)
@@ -121,5 +138,92 @@
     count("r04", "selection", 60, tr("A팀 4명과 B팀 5명 중 각 팀에서 2명씩 뽑는 방법은 몇 가지인가요?", "How many ways can you choose two people from team A of four and two people from team B of five?", "A队有4人，B队有5人。每队各选2人，有多少种选法？"), tr("A팀에서 6가지, B팀에서 10가지이므로 6 × 10 = 60가지입니다.", "There are 6 pairs from team A and 10 from team B, giving 6 × 10 = 60.", "A队有6种，B队有10种，所以共有6 × 10 = 60种。"), true)
   ]);
 
-  return Object.freeze({ "contest-remainders": remainders, "contest-counting": arrangements });
+  const geo = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("geo-prob-" + number, strand, answer, prompt, solution, recheck);
+  const bound = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("extrema-" + number, strand, answer, prompt, solution, recheck);
+
+  const areaDiagrams = Object.freeze({
+    "geo-prob-01": { shape: "rectangle", label: tr("가로 10, 세로 6인 직사각형 안의 가로 4, 세로 3인 영역", "A 4-by-3 marked region inside a 10-by-6 rectangle", "10×6的长方形中标出4×3的区域") },
+    "geo-prob-03": { shape: "disk", label: tr("반지름 6인 원 안의 반지름 3인 동심원", "A radius-3 disk marked inside a radius-6 disk with the same centre", "半径为6的圆内标出半径为3的同心圆") },
+    "geo-prob-06": { shape: "triangle", label: tr("한 변이 6인 정사각형의 왼쪽 아래에서 두 직각변이 4인 삼각형", "A square of side 6 with a triangle of legs 4 at its lower left corner", "边长为6的正方形左下角标出两条直角边长为4的三角形") }
+  });
+  function renderSampleRegion(item, locale) {
+    const diagram = areaDiagrams[item.id];
+    if (!diagram) return "";
+    return '<figure class="contest-region-diagram"><div class="contest-region ' + diagram.shape +
+      '" aria-hidden="true"><span></span></div><figcaption>' + text(diagram.label, locale) + '</figcaption></figure>';
+  }
+  const geometricProbability = workbook("contest-geometric-probability", {
+    title: tr("넓이로 구하는 확률", "Finding probability with area", "用面积求概率"),
+    subtitle: tr("가능한 결과를 영역으로 나타내고 넓이의 비를 구하세요.", "Draw the possible outcomes as a region and compare areas.", "用区域表示可能的结果，再比较面积。"),
+    scopeNotice: tr("점을 고르게 고르는 상황과 두 값을 독립적으로 고르는 상황을 다룹니다. 답은 분수나 정확한 소수로 쓰세요.", "Practise uniform point selection and two independent choices. Give each answer as a fraction or an exact decimal.", "练习在区域内均匀选点和两个独立随机取值的问题。用分数或精确小数作答。"),
+    conceptPages: [
+      { title: tr("조건을 만족하는 영역의 넓이", "Measure the region that meets the condition", "测量符合条件的区域"),
+        body: tr("점을 영역 전체에서 고르게 선택하면 넓이가 같은 부분들의 확률도 같아요. 조건을 만족하는 부분의 넓이를 전체 넓이로 나눕니다. 경계선의 넓이는 0이라 경계선을 포함해도 확률은 같아요.", "A point chosen uniformly gives equal probabilities to parts of equal area. Divide the area that meets the condition by the total area. A boundary line has zero area, so including it leaves the probability unchanged.", "在区域内均匀选点时，面积相同的部分所对应的概率相同。用符合条件的面积除以总面积。边界线的面积为0，把边界计入也不改变概率。"),
+        example: tr("반지름 5인 원 안에서 점을 고릅니다. 중심에서 3보다 멀리 있는 영역은 원에서 반지름 3인 원을 뺀 부분입니다. 확률은 (25π − 9π) ÷ 25π = 16/25입니다.", "Choose a point in a disk of radius 5. The points farther than 3 from the centre lie outside the disk of radius 3. The probability is (25π − 9π) ÷ 25π = 16/25.", "在半径为5的圆内选一点。离圆心超过3的点在半径为3的小圆外。概率是(25π − 9π) ÷ 25π = 16/25。") },
+      { title: tr("두 선택을 좌표로 나타내기", "Represent two choices by coordinates", "用坐标表示两个随机取值"),
+        body: tr("x와 y를 각각 일정한 구간에서 고르게, 서로 독립적으로 고르면 (x, y)는 직사각형에 고르게 놓입니다. 만족해야 하는 식을 경계선으로 그립니다. 제외되는 쪽이 더 간단하면 전체에서 그 넓이를 빼세요.", "Independent uniform choices of x and y from two intervals give a uniform point (x, y) in a rectangle. Use the condition to draw the boundary. If the excluded region is simpler, subtract its area from the total.", "在两个区间内分别独立、均匀地选取x与y，点(x, y)就在一个长方形内均匀分布。用条件画出边界。如果排除的区域更容易求面积，就从总面积中减去它。"),
+        example: tr("x와 y를 각각 0부터 4까지 고르면 전체 넓이는 16입니다. x + y ≤ 3인 쪽은 두 직각변이 3인 삼각형이라 넓이가 9/2입니다. 확률은 (9/2) ÷ 16 = 9/32입니다.", "Choose x and y independently from 0 to 4, giving total area 16. For x + y ≤ 3, the region is a right triangle with legs 3, so its area is 9/2. The probability is (9/2) ÷ 16 = 9/32.", "从0到4独立选取x与y，总面积是16。满足x + y ≤ 3的区域是两条直角边长均为3的三角形，面积是9/2。概率是(9/2) ÷ 16 = 9/32。") }
+    ],
+    teacherObservation: tr("전체 영역, 경계선, 조건을 만족하는 쪽을 학생이 각각 짚도록 하세요. 두 선택이 독립이라는 조건이 그림에 어떻게 반영되는지도 확인하세요.", "Ask the learner to point to the full region, the boundary and the side that meets the condition. Check how the two independent choices appear in the diagram.", "让学生分别指出整个区域、边界和符合条件的一侧，再检查图中怎样体现两次选择相互独立。"),
+    reflection: tr("반대쪽을 먼저 세기", "Measure the complement first", "先算对立事件的面积"),
+    reflectionPrompt: tr("직사각형 안에서 점을 골라 가장자리와의 거리를 묻는 문제를 만드세요. 조건을 만족하는 영역을 직접 구하는 방법과 반대쪽을 빼는 방법을 비교하세요.", "Write a problem about the distance of a point from the edge of a rectangle. Compare measuring the target region directly with using its complement.", "编一道关于长方形内的点到边缘距离的题。比较直接求目标区域面积和先求对立事件面积的方法。")
+  }, {
+    region: tr("영역의 넓이 비", "Ratios of areas", "面积之比"),
+    coordinates: tr("좌표와 여사건", "Coordinates and complements", "坐标与对立事件")
+  }, [
+    geo("01", "region", "1/5", tr("가로 10 cm, 세로 6 cm인 카드에서 점을 고르게 고릅니다. 카드 안의 가로 4 cm, 세로 3 cm인 표시 영역에 떨어질 확률은 얼마인가요?", "A point is chosen uniformly from a 10 cm by 6 cm card. What is the probability it lands in a marked 4 cm by 3 cm rectangle inside the card?", "在10厘米×6厘米的卡片上均匀选一点。点落在卡片上4厘米×3厘米的标记长方形内的概率是多少？"), tr("표시 영역 넓이는 4 × 3 = 12이고 전체는 10 × 6 = 60입니다. 확률은 12/60 = 1/5입니다.", "The marked area is 4 × 3 = 12 and the total area is 10 × 6 = 60. The probability is 12/60 = 1/5.", "标记区域面积为4 × 3 = 12，总面积为10 × 6 = 60。概率为12/60 = 1/5。")),
+    geo("02", "region", "3/8", tr("한 변이 8인 정사각형에서 점을 고르게 고릅니다. 밑변이 8이고 수직 높이가 6인 내부 삼각형에 속할 확률은 얼마인가요?", "A point is chosen uniformly from a square of side 8. A triangle inside it has base 8 and perpendicular height 6. What is the probability that the point lies inside the triangle?", "在边长为8的正方形内均匀选一点。里面有一个底为8、垂直高为6的三角形。点落在三角形内的概率是多少？"), tr("삼각형 넓이는 8 × 6 ÷ 2 = 24, 정사각형 넓이는 64입니다. 확률은 24/64 = 3/8입니다.", "The triangle has area 8 × 6 ÷ 2 = 24 and the square has area 64. The probability is 24/64 = 3/8.", "三角形面积为8 × 6 ÷ 2 = 24，正方形面积为64。概率为24/64 = 3/8。")),
+    geo("03", "region", "1/4", tr("반지름 6인 원 안에서 점을 고르게 고릅니다. 중심에서 거리가 3 이내일 확률은 얼마인가요?", "A point is chosen uniformly from a disk of radius 6. What is the probability that it is at most 3 units from the centre?", "在半径为6的圆内均匀选一点。它离圆心的距离不超过3的概率是多少？"), tr("조건을 만족하는 원의 넓이는 9π, 전체 넓이는 36π입니다. 확률은 9 ÷ 36 = 1/4입니다.", "The inner disk has area 9π and the full disk has area 36π. The probability is 9 ÷ 36 = 1/4.", "小圆面积为9π，大圆面积为36π。概率为9 ÷ 36 = 1/4。")),
+    geo("04", "region", "4/9", tr("반지름 6인 원 안에서 점을 고르게 고릅니다. 중심에서 거리가 3 이상 5 이하일 확률은 얼마인가요?", "A point is chosen uniformly from a disk of radius 6. What is the probability that its distance from the centre is between 3 and 5, inclusive?", "在半径为6的圆内均匀选一点。它离圆心的距离在3到5之间（含端点）的概率是多少？"), tr("고리의 넓이는 25π − 9π = 16π입니다. 전체 넓이는 36π이므로 확률은 16/36 = 4/9입니다.", "The ring has area 25π − 9π = 16π. The total area is 36π, so the probability is 16/36 = 4/9.", "圆环面积为25π − 9π = 16π，总面积是36π。概率为16/36 = 4/9。")),
+    geo("05", "coordinates", "2/5", tr("가로 10, 세로 8인 판에서 점을 고르게 고릅니다. 가장 가까운 변까지의 거리가 1 이하일 확률은 얼마인가요?", "A point is chosen uniformly from a 10-by-8 board. What is the probability that its distance from the nearest edge is at most 1?", "在长10、宽8的板上均匀选一点。它离最近一条边的距离不超过1的概率是多少？"), tr("네 변에서 1씩 안으로 들어간 직사각형의 넓이는 8 × 6 = 48입니다. 원하는 부분은 전체 80에서 48을 뺀 32이므로 확률은 32/80 = 2/5입니다.", "The inner rectangle one unit away from the edges has area 8 × 6 = 48. The desired area is 80 − 48 = 32, giving 32/80 = 2/5.", "每条边向内缩1，内部长方形的面积为8 × 6 = 48。目标面积为80 − 48 = 32，概率为32/80 = 2/5。")),
+    geo("06", "coordinates", "2/9", tr("x와 y를 각각 0부터 6까지 독립적으로 고르게 고릅니다. x + y ≤ 4일 확률은 얼마인가요?", "Choose x and y independently and uniformly from 0 to 6. What is the probability that x + y ≤ 4?", "从0到6独立且均匀地选取x和y。x + y ≤ 4的概率是多少？"), tr("가능한 점은 한 변이 6인 정사각형 안입니다. x + y = 4의 아래쪽 삼각형 넓이는 4 × 4 ÷ 2 = 8이므로 확률은 8/36 = 2/9입니다.", "The possible points form a square of side 6. The triangle below x + y = 4 has area 4 × 4 ÷ 2 = 8, so the probability is 8/36 = 2/9.", "所有可能的点组成边长为6的正方形。x + y = 4下方的三角形面积为4 × 4 ÷ 2 = 8，所以概率为8/36 = 2/9。")),
+    geo("07", "coordinates", "7/16", tr("x와 y를 각각 0부터 1까지 독립적으로 고르게 고릅니다. 두 값의 차의 절댓값이 1/4 이하일 확률은 얼마인가요?", "Choose x and y independently and uniformly from 0 to 1. What is the probability that their absolute difference is at most 1/4?", "从0到1独立且均匀地选取x和y。两数之差的绝对值不超过1/4的概率是多少？"), tr("띠의 바깥쪽은 두 직각변이 3/4인 삼각형 두 개입니다. 제외 넓이는 2 × (3/4)² ÷ 2 = 9/16입니다. 확률은 1 − 9/16 = 7/16입니다.", "The complement is two triangles, each with legs 3/4. Their combined area is 2 × (3/4)² ÷ 2 = 9/16. The desired probability is 1 − 9/16 = 7/16.", "带状区域外有两个三角形，每个三角形的两条直角边长为3/4。总排除面积为2 × (3/4)² ÷ 2 = 9/16。所求概率为1 − 9/16 = 7/16。")),
+    geo("08", "coordinates", "16/25", tr("두 친구가 약속 시각부터 20분 동안 서로 독립적으로 고르게 도착합니다. 먼저 도착한 친구가 8분간 기다릴 때 만날 확률은 얼마인가요?", "Two friends arrive independently and uniformly over the same 20-minute interval. The first to arrive waits 8 minutes. What is the probability they meet?", "两位朋友在同一个20分钟内独立、均匀地到达。先到的人等8分钟。两人碰面的概率是多少？"), tr("도착 시각의 차가 8을 넘는 부분은 두 직각변이 12인 삼각형 두 개입니다. 제외 넓이는 144, 전체는 400입니다. 확률은 (400 − 144) ÷ 400 = 16/25입니다.", "An arrival gap greater than 8 gives two right triangles with legs 12. The excluded area is 144 and the total is 400. The probability is (400 − 144) ÷ 400 = 16/25.", "到达时间差超过8对应两个直角边长为12的直角三角形。排除面积为144，总面积为400。概率为(400 − 144) ÷ 400 = 16/25。"))
+  ], [
+    geo("r01", "region", "5/44", tr("가로 11, 세로 8인 직사각형 안에 밑변 5, 수직 높이 4인 삼각형이 있습니다. 직사각형에서 점을 고르게 고를 때 삼각형에 속할 확률은 얼마인가요?", "An 11-by-8 rectangle contains a triangle of base 5 and perpendicular height 4. A point is chosen uniformly from the rectangle. What is the probability it lies inside the triangle?", "长11、宽8的长方形内有一个底为5、垂直高为4的三角形。在长方形内均匀选一点，点落在三角形内的概率是多少？"), tr("삼각형의 넓이는 10, 전체 넓이는 88이므로 확률은 10/88 = 5/44입니다.", "The triangle has area 10 and the rectangle has area 88. The probability is 10/88 = 5/44.", "三角形面积为10，长方形面积为88，所以概率为10/88 = 5/44。"), true),
+    geo("r02", "region", "7/16", tr("반지름 8인 원에서 점을 고르게 고릅니다. 중심에서 거리가 6 이상일 확률은 얼마인가요?", "Choose a point uniformly in a disk of radius 8. What is the probability it is at least 6 units from the centre?", "在半径为8的圆内均匀选一点。它离圆心的距离至少为6的概率是多少？"), tr("큰 원에서 반지름 6인 원을 빼면 넓이가 28π입니다. 전체가 64π이므로 확률은 28/64 = 7/16입니다.", "Remove the disk of radius 6 from the disk of radius 8 to get area 28π. The total area is 64π, giving 28/64 = 7/16.", "从大圆中去掉半径为6的小圆，面积为28π。总面积是64π，所以概率为28/64 = 7/16。"), true),
+    geo("r03", "coordinates", "9/32", tr("x와 y를 각각 0부터 8까지 독립적으로 고르게 고릅니다. x + y ≥ 10일 확률은 얼마인가요?", "Choose x and y independently and uniformly from 0 to 8. What is the probability that x + y ≥ 10?", "从0到8独立且均匀地选取x和y。x + y ≥ 10的概率是多少？"), tr("경계선은 (2, 8)과 (8, 2)를 지납니다. 오른쪽 위 삼각형 넓이는 6 × 6 ÷ 2 = 18이고, 전체는 64이므로 확률은 18/64 = 9/32입니다.", "The boundary meets the square at (2, 8) and (8, 2). The top-right triangle has area 6 × 6 ÷ 2 = 18. The total is 64, so the probability is 18/64 = 9/32.", "边界经过(2, 8)和(8, 2)。右上角三角形面积为6 × 6 ÷ 2 = 18。总面积为64，所以概率为18/64 = 9/32。"), true),
+    geo("r04", "coordinates", "4/7", tr("가로 14, 세로 10인 판에서 점을 고르게 고릅니다. 가장 가까운 변까지의 거리가 2 이하일 확률은 얼마인가요?", "A point is chosen uniformly from a 14-by-10 board. What is the probability that its distance from the nearest edge is at most 2?", "在长14、宽10的板上均匀选一点。它离最近一条边的距离不超过2的概率是多少？"), tr("안쪽 직사각형의 넓이는 10 × 6 = 60이고 전체는 140입니다. 가장자리 쪽 넓이는 80이므로 확률은 80/140 = 4/7입니다.", "The inner rectangle has area 10 × 6 = 60. The total is 140. The strip along the edges has area 80, so the probability is 80/140 = 4/7.", "内部长方形的面积为10 × 6 = 60，总面积为140。靠近边缘的面积为80，所以概率是80/140 = 4/7。"), true)
+  ], renderSampleRegion);
+
+  const extrema = workbook("contest-extrema", {
+    title: tr("상한·하한과 최댓값·최솟값", "Bounds, maximum and minimum values", "上界、下界、最大值与最小值"),
+    subtitle: tr("값이 어디까지 커지거나 작아질 수 있는지, 그 값이 실제로 가능한지 확인하세요.", "Find a bound and check whether an allowed choice attains it.", "找出取值的界，并检查是否有满足条件的取值达到这个界。"),
+    scopeNotice: tr("조건에서 값의 범위를 찾고 정수 조건이나 주어진 구간을 확인합니다. 답은 정수로 쓰세요.", "Use the conditions to bound a value, then check the allowed interval or integer restriction. Give each answer as an integer.", "用条件确定取值的界，再检查区间或整数限制。用整数作答。"),
+    conceptPages: [
+      { title: tr("모든 값에 적용되는 한계와 그 값을 만드는 예", "A bound and an example that attains it", "找出界并举出达到界的例子"),
+        body: tr("모든 값이 어떤 수 이하이면 그 수는 상한입니다. 그 상한을 실제로 만드는 값이 있으면 그 상한이 최댓값이에요. 최솟값은 모든 값이 그 수 이상임을 보이고 실제로 그 수가 나오는 경우를 찾습니다.", "An upper bound is at least as large as every possible value. It is the maximum if an allowed choice attains it. To prove a minimum, show that every possible value is at least the proposed value and give a choice that reaches it.", "如果一个数不小于所有可能的值，它就是一个上界。如果有满足条件的取值达到这个上界，它就是最大值。要证明最小值，先证明所有可能的值都不小于它，再举出达到它的例子。"),
+        example: tr("x와 y가 0 이상이고 x + y = 9이면 2x + 5y = 45 − 3x ≤ 45입니다. x = 0, y = 9일 때 45가 되므로 최댓값은 45입니다.", "If x and y are nonnegative and x + y = 9, then 2x + 5y = 45 − 3x ≤ 45. The choice x = 0 and y = 9 attains 45, so 45 is the maximum.", "若x、y均为非负数且x + y = 9，则2x + 5y = 45 − 3x ≤ 45。当x = 0、y = 9时等号成立，所以最大值是45。") },
+      { title: tr("완전제곱식으로 조건에 맞는 값 찾기", "Complete the square and check allowed values", "配方后检查允许的取值"),
+        body: tr("x + y = s일 때 xy = (s ÷ 2)² − (x − s ÷ 2)²입니다. 빼는 제곱이 가장 작을 때 곱이 가장 커져요. x가 정수이거나 범위에 제한이 있으면, 그 조건을 만족하는 값 중 s ÷ 2에 가장 가까운 값을 고릅니다.", "When x + y = s, the product is (s ÷ 2)² − (x − s ÷ 2)². The product is largest when the subtracted square is smallest. With an integer or interval restriction, choose an allowed value of x closest to s ÷ 2.", "当x + y = s时，乘积为(s ÷ 2)² − (x − s ÷ 2)²。减去的平方最小时，乘积最大。如果x必须是整数或受区间限制，就在允许的取值中找最接近s ÷ 2的值。"),
+        example: tr("두 양의 정수의 합이 13이면 가운데 값은 6.5입니다. 가장 가까운 허용 정수는 6과 7이므로 곱의 최댓값은 6 × 7 = 42입니다.", "For two positive integers with sum 13, the midpoint is 6.5. The closest allowed integers are 6 and 7, giving a maximum product of 6 × 7 = 42.", "两个正整数的和为13时，中点是6.5。最接近它的整数是6和7，所以乘积的最大值为6 × 7 = 42。") }
+    ],
+    teacherObservation: tr("학생이 한계를 보인 식과 그 한계에 도달하는 예를 따로 설명하게 하세요. 예가 모든 조건을 만족하는지 확인하세요.", "Ask the learner to explain the bound and give an example that attains it. Check the example against every condition.", "让学生说明怎样得到这个界，再举出达到它的例子，并逐一核对例子是否满足所有条件。"),
+    reflection: tr("조건을 바꾸면 최댓값은 어떻게 될까요?", "Change a condition and find the new maximum", "改变条件后求新的最大值"),
+    reflectionPrompt: tr("합이 18인 양의 정수 두 개의 곱을 생각해 보세요. 이제 한 수가 6 이하여야 할 때, 최댓값과 그 값을 만드는 두 수를 설명하세요.", "Find the maximum product of two positive integers with sum 18. Then require one number to be at most 6 and explain the new maximum and the pair that attains it.", "求和为18的两个正整数的最大乘积。再加上其中一个数不超过6的条件，说明新的最大值以及达到它的两个数。")
+  }, {
+    bound: tr("부등식과 가능한 값", "Inequalities and feasible values", "不等式与可行取值"),
+    balance: tr("완전제곱식과 허용 범위", "Completing the square and allowed values", "配方与取值范围")
+  }, [
+    bound("01", "bound", 36, tr("x와 y는 0 이상이고 x + y = 12입니다. 3x + 2y의 최댓값을 구하세요.", "Let x and y be nonnegative with x + y = 12. Find the maximum of 3x + 2y.", "已知x、y均为非负数且x + y = 12。求3x + 2y的最大值。"), tr("3x + 2y = 36 − y ≤ 36입니다. x = 12, y = 0일 때 36이 됩니다.", "Since 3x + 2y = 36 − y ≤ 36, and x = 12 and y = 0 give 36, the maximum is 36.", "3x + 2y = 36 − y ≤ 36。当x = 12、y = 0时等号成立，最大值是36。")),
+    bound("02", "bound", 8, tr("2 ≤ x ≤ 7일 때 x² + 4의 최솟값을 구하세요.", "Find the minimum of x² + 4 for 2 ≤ x ≤ 7.", "当2 ≤ x ≤ 7时，求x² + 4的最小值。"), tr("x ≥ 2이므로 x² ≥ 4입니다. x = 2는 주어진 범위에 속하고 x² + 4 = 8이 됩니다.", "Since x ≥ 2, its square is at least 4. The allowed value x = 2 gives x² + 4 = 8.", "因为x ≥ 2，所以x² ≥ 4。取符合条件的x = 2，得到x² + 4 = 8。")),
+    bound("03", "bound", 9, tr("n(n + 1) ≤ 100을 만족하는 가장 큰 양의 정수 n을 구하세요.", "Find the largest positive integer n for which n(n + 1) ≤ 100.", "求使n(n + 1) ≤ 100成立的最大正整数n。"), tr("n이 커질수록 두 양의 인수가 모두 커집니다. n = 9이면 90, n = 10이면 110이므로 가장 큰 n은 9입니다.", "Both positive factors increase with n. At n = 9 the product is 90, and at n = 10 it is 110. The largest allowed n is 9.", "n增大时两个正因数都增大。n = 9时乘积为90，n = 10时为110，所以符合条件的最大n是9。")),
+    bound("04", "bound", 6, tr("공 41개를 상자에 담습니다. 한 상자에 최대 7개를 넣을 수 있을 때 상자는 적어도 몇 개 필요한가요?", "Pack 41 balls into boxes that each hold at most 7. What is the smallest number of boxes needed?", "把41个球装进盒子，每盒最多装7个。至少需要多少个盒子？"), tr("다섯 상자에는 최대 35개만 들어갑니다. 다섯 상자에 7개씩 넣고 여섯 번째에 6개를 넣으면 41개를 모두 담을 수 있습니다.", "Five boxes hold at most 35 balls. Fill five boxes with 7 each and put the remaining 6 in a sixth box. The minimum is 6 boxes.", "5个盒子最多装35个球。前5个各装7个，第6个装余下的6个，正好装完，所以至少需要6个盒子。")),
+    bound("05", "balance", 64, tr("x와 y는 0 이상이고 x + y = 16입니다. xy의 최댓값을 구하세요.", "Let x and y be nonnegative with x + y = 16. Find the maximum of xy.", "已知x、y均为非负数且x + y = 16。求xy的最大值。"), tr("xy = 64 − (x − 8)² ≤ 64입니다. x = y = 8일 때 64가 됩니다.", "The product is 64 − (x − 8)² ≤ 64. The allowed choice x = y = 8 attains 64.", "xy = 64 − (x − 8)² ≤ 64。当x = y = 8时取到64。")),
+    bound("06", "balance", 72, tr("두 양의 정수의 합은 17입니다. 두 수의 곱의 최댓값을 구하세요.", "Two positive integers have sum 17. Find the maximum of their product.", "两个正整数的和为17。求它们的乘积的最大值。"), tr("곱은 8.5² − (x − 8.5)²입니다. 8.5에 가장 가까운 정수 8과 9를 쓰면 최댓값 72를 얻습니다.", "The product is 8.5² − (x − 8.5)². The closest integers to 8.5 are 8 and 9, giving the maximum 72.", "乘积为8.5² − (x − 8.5)²。离8.5最近的整数是8和9，所以最大乘积是72。")),
+    bound("07", "balance", 6, tr("x가 정수일 때 x² − 9x + 26의 최솟값을 구하세요.", "Find the minimum of x² − 9x + 26 when x is an integer.", "当x为整数时，求x² − 9x + 26的最小值。"), tr("식은 (x − 4.5)² + 5.75입니다. 4.5와 가장 가까운 정수 4와 5에서 제곱이 0.25이므로 최솟값은 6입니다.", "The expression equals (x − 4.5)² + 5.75. At the closest integers, 4 and 5, the square is 0.25, giving a minimum of 6.", "原式为(x − 4.5)² + 5.75。离4.5最近的整数是4和5，此时平方项为0.25，最小值为6。")),
+    bound("08", "balance", 66, tr("둘레가 34인 직사각형의 두 변의 길이는 양의 정수입니다. 가로 길이가 3 이상 6 이하일 때 넓이의 최댓값을 구하세요.", "A rectangle has perimeter 34 and positive integer side lengths. Its width is between 3 and 6, inclusive. Find the maximum area.", "一个长方形的周长为34，两边长度均为正整数，宽在3到6之间（含端点）。求面积的最大值。"), tr("두 변의 합은 17입니다. 넓이는 8.5² − (가로 − 8.5)²입니다. 허용된 가로 중 6이 8.5에 가장 가까워 넓이는 6 × 11 = 66입니다.", "The side lengths sum to 17, so the area is 8.5² − (width − 8.5)². The allowed width closest to 8.5 is 6, giving area 6 × 11 = 66.", "两边之和为17，面积为8.5² − (宽 − 8.5)²。允许的宽中6最接近8.5，最大面积为6 × 11 = 66。"))
+  ], [
+    bound("r01", "bound", 70, tr("x와 y는 0 이상이고 x + y = 10입니다. 4x + 7y의 최댓값을 구하세요.", "Let x and y be nonnegative with x + y = 10. Find the maximum of 4x + 7y.", "已知x、y均为非负数且x + y = 10。求4x + 7y的最大值。"), tr("4x + 7y = 70 − 3x ≤ 70입니다. x = 0, y = 10일 때 70에 도달합니다.", "4x + 7y = 70 − 3x ≤ 70. The choice x = 0 and y = 10 gives 70.", "4x + 7y = 70 − 3x ≤ 70。当x = 0、y = 10时取到70。"), true),
+    bound("r02", "bound", 8, tr("n(n − 1) ≥ 50을 만족하는 가장 작은 양의 정수 n을 구하세요.", "Find the smallest positive integer n for which n(n − 1) ≥ 50.", "求使n(n − 1) ≥ 50成立的最小正整数n。"), tr("n이 커지면 n(n − 1)도 커집니다. n = 7에서 42, n = 8에서 56이므로 가장 작은 n은 8입니다.", "The product increases for positive integers n. It is 42 at n = 7 and 56 at n = 8. The smallest allowed n is 8.", "对正整数n，n(n − 1)随n增大而增大。n = 7时为42，n = 8时为56，所以符合条件的最小n是8。"), true),
+    bound("r03", "balance", 3, tr("x가 정수일 때 2x² − 14x + 27의 최솟값을 구하세요.", "Find the minimum of 2x² − 14x + 27 for integer x.", "当x为整数时，求2x² − 14x + 27的最小值。"), tr("식은 2(x − 3.5)² + 2.5입니다. 가장 가까운 정수 3과 4에서 최솟값 2 × 0.25 + 2.5 = 3을 얻습니다.", "The expression is 2(x − 3.5)² + 2.5. At the closest integers, 3 and 4, the minimum is 2 × 0.25 + 2.5 = 3.", "原式为2(x − 3.5)² + 2.5。在最接近3.5的整数3和4处，最小值是2 × 0.25 + 2.5 = 3。"), true),
+    bound("r04", "balance", 209, tr("x와 y는 양의 정수이고 x + y = 30, x ≤ 11입니다. xy의 최댓값을 구하세요.", "Let x and y be positive integers with x + y = 30 and x ≤ 11. Find the maximum of xy.", "已知x、y为正整数且x + y = 30、x ≤ 11。求xy的最大值。"), tr("xy = 225 − (x − 15)²입니다. 15에 가장 가까운 허용 정수는 11이므로 y = 19, xy = 209입니다.", "The product is 225 − (x − 15)². The allowed integer closest to 15 is 11, so y = 19 and the maximum product is 209.", "xy = 225 − (x − 15)²。允许的整数中11最接近15，此时y = 19，乘积的最大值为209。"), true)
+  ]);
+
+  return Object.freeze({
+    "contest-remainders": remainders, "contest-counting": arrangements,
+    "contest-geometric-probability": geometricProbability, "contest-extrema": extrema
+  });
 });

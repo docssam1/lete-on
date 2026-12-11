@@ -48,3 +48,44 @@ test("counting practice and recheck match direct enumeration", () => {
     selections(4, 2).length * selections(5, 2).length
   ]);
 });
+
+test("geometric probability answers agree with areas and accept exact equivalent entries", () => {
+  const source = workbooks["contest-geometric-probability"];
+  assert.equal(source.validatePack(), true);
+  const items = [...source.pack.workbookItems, ...source.pack.recheckItems];
+  assert.equal(items.length, 12);
+  const areas = [
+    [4 * 3, 10 * 6], [8 * 6 / 2, 8 ** 2], [3 ** 2, 6 ** 2], [5 ** 2 - 3 ** 2, 6 ** 2],
+    [10 * 8 - 8 * 6, 10 * 8], [4 ** 2 / 2, 6 ** 2], [4 ** 2 - 3 ** 2, 4 ** 2], [20 ** 2 - 12 ** 2, 20 ** 2],
+    [5 * 4 / 2, 11 * 8], [8 ** 2 - 6 ** 2, 8 ** 2], [6 ** 2 / 2, 8 ** 2], [14 * 10 - 10 * 6, 14 * 10]
+  ];
+  items.forEach((item, index) => {
+    const [favourable, total] = areas[index];
+    assert.equal(item.responseFormat, "decimal-or-fraction");
+    assert.equal(source.evaluateResponse(item, favourable + "/" + total), true);
+    assert.equal(source.evaluateResponse(item, (favourable + 1) + "/" + total), false);
+    assert.equal(source.evaluateResponse(item, "1/0"), false);
+  });
+  assert.equal(source.evaluateResponse(items[2], ".25"), true);
+  assert.equal(source.evaluateResponse(items[2], "１／４"), true);
+  assert.equal(source.evaluateResponse(items[3], "0.44444444"), false);
+  assert.equal(items.filter(item => source.renderVisual(item, "en")).length, 3);
+});
+
+test("extrema practice and recheck agree with endpoints, feasible cases and nearest integers", () => {
+  const integers = (first, last) => Array.from({ length: last - first + 1 }, (_, index) => first + index);
+  checkAnswers("contest-extrema", [
+    Math.max(...[0, 12].map(x => 3 * x + 2 * (12 - x))),
+    2 ** 2 + 4,
+    Math.max(...integers(1, 100).filter(n => n * (n + 1) <= 100)),
+    Math.ceil(41 / 7),
+    (16 / 2) ** 2,
+    Math.max(...integers(1, 16).map(x => x * (17 - x))),
+    Math.min(...[4, 5].map(x => x ** 2 - 9 * x + 26)),
+    Math.max(...integers(3, 6).map(x => x * (34 / 2 - x))),
+    Math.max(...[0, 10].map(x => 4 * x + 7 * (10 - x))),
+    integers(1, 50).find(n => n * (n - 1) >= 50),
+    Math.min(...[3, 4].map(x => 2 * x ** 2 - 14 * x + 27)),
+    Math.max(...integers(1, 11).map(x => x * (30 - x)))
+  ]);
+});

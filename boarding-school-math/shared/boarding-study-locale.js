@@ -77,6 +77,8 @@
     "확률과 결과의 목록": ["Probability and possible outcomes", "概率与可能结果"],
     "나머지와 합동식": ["Remainders and congruences", "余数与同余式"],
     "곱의 법칙과 순열·조합": ["The product rule, permutations and combinations", "乘法原理、排列与组合"],
+    "넓이로 구하는 확률": ["Finding probability with area", "用面积求概率"],
+    "상한·하한과 최댓값·최솟값": ["Bounds, maximum and minimum values", "上界、下界、最大值与最小值"],
     "경시 개념 교재": ["Contest concept workbook", "竞赛概念练习册"],
     "식과 대수": ["Expressions and algebra", "代数式与代数"],
     "수와 정수론": ["Numbers and number theory", "数与数论"],

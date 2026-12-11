@@ -127,7 +127,9 @@ test("new contest concepts open the matching workbook lesson with its source que
     ["aime&year=2023&form=II&grade=10", [15], "15", "remainders", "unit", "contest-remainders", 0, "en", /remainder/],
     ["amc8&year=2025&grade=7", [23], "23", "difference-of-squares", "algebra2", "polynomial-structure", 3, "en", /factor/i],
     ["amc8&year=2018&grade=7", [15], "15", "circle-and-sector-area", "geometry", "circles", 3, "zh-Hans", /扇形/],
-    ["amc8&year=2019&grade=7", [9], "9", "prisms-and-cylinders", "geometry", "measurement-modeling", 2, "ko", /원기둥/]
+    ["amc8&year=2019&grade=7", [9], "9", "prisms-and-cylinders", "geometry", "measurement-modeling", 2, "ko", /원기둥/],
+    ["amc10&year=2024&form=B&grade=9", [14], "14", "geometric-probability", "unit", "contest-geometric-probability", 0, "zh-Hans", /卡片/],
+    ["amc10&year=2024&form=A&grade=9", [4], "4", "extrema", "unit", "contest-extrema", 0, "en", /Find the maximum/]
   ];
   try {
     for (const [paper, marks, matching, node, course, unit, lesson, locale, title] of cases) {
