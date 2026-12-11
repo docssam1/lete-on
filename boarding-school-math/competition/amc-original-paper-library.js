@@ -12,7 +12,7 @@
     amc12: Object.freeze({ title: "AMC 12", years: Object.freeze(Array.from({ length: 77 }, function (_, index) { return 2026 - index; })), forms: Object.freeze(["A", "B"]), archiveUrl: "https://live.poshenloh.com/past-contests", path: "amc12" }),
     aime: Object.freeze({ title: "AIME", years: Object.freeze(Array.from({ length: 44 }, function (_, index) { return 2026 - index; })), forms: Object.freeze(["I", "II"]), archiveUrl: "https://live.poshenloh.com/past-contests", path: "aime" })
   });
-  function archiveFor(programId) { return archives[programId] || null; }
+  function archiveFor(programId) { return Object.hasOwn(archives, programId) ? archives[programId] : null; }
 
   function formsFor(programId, year) {
     const archive = archiveFor(programId);
@@ -74,16 +74,43 @@
     return `https://live.poshenloh.com/past-contests/${archive.path}/${Number(year)}${suffix}`;
   }
 
-  function formLabel(programId, year, form) {
-    const selectedYear = Number(year);
-    const selectedForm = String(form || "").toUpperCase();
-    if (!selectedForm) return "단일 시험지";
-    if (selectedYear === 2021 && (programId === "amc10" || programId === "amc12")) {
-      const originalForm = selectedForm === "C" ? "A" : selectedForm === "D" ? "B" : selectedForm;
-      const session = selectedForm === "C" || selectedForm === "D" ? "가을" : "봄";
-      return `${originalForm}형 · ${session} (자료 코드 ${selectedForm})`;
-    }
-    return `${selectedForm}형`;
+  const seasons = Object.freeze({
+    spring: Object.freeze({ ko: "봄", en: "Spring", "zh-Hans": "春季" }),
+    fall: Object.freeze({ ko: "가을", en: "Fall", "zh-Hans": "秋季" })
+  });
+  const seasonalForms = Object.freeze({
+    A: Object.freeze({ letter: "A", season: "spring" }),
+    B: Object.freeze({ letter: "B", season: "spring" }),
+    C: Object.freeze({ letter: "A", season: "fall" }),
+    D: Object.freeze({ letter: "B", season: "fall" })
+  });
+
+  function seasonalForm(programId, year, form) {
+    const code = String(form || "").toUpperCase();
+    return Number(year) === 2021 && (programId === "amc10" || programId === "amc12") && Object.hasOwn(seasonalForms, code)
+      ? seasonalForms[code] : null;
+  }
+
+  function seasonName(session, locale) {
+    const labels = seasons[session.season];
+    return labels[locale === "en-SG" ? "en" : locale] || labels.ko;
+  }
+
+  function formLabel(programId, year, form, locale = "ko") {
+    const code = String(form || "").toUpperCase();
+    if (!code) return locale === "zh-Hans" ? "单场试卷" : locale.startsWith("en") ? "Single paper" : "단일 시험지";
+    const session = seasonalForm(programId, year, code);
+    const letter = session ? session.letter : code;
+    const suffix = locale === "zh-Hans" ? "卷" : locale.startsWith("en") ? "" : "형";
+    return letter + suffix + (session ? " · " + seasonName(session, locale) : "");
+  }
+
+  function paperTitle(programId, year, form, locale = "ko") {
+    const code = String(form || "").toUpperCase();
+    if (!formsFor(programId, year).includes(code)) return "";
+    const session = seasonalForm(programId, year, code);
+    const name = [Number(year), formatFor(programId, year, code).title, session ? session.letter : code].filter(Boolean).join(" ");
+    return name + (session ? " · " + seasonName(session, locale) : "");
   }
 
   function printRoute(programId, year, form) {
@@ -115,5 +142,5 @@
     return route && route !== "https://live.poshenloh.com/past-contests" ? `${route}/problem/${number}` : "";
   }
 
-  return Object.freeze({ schemaVersion: "2.5.0", archives: archives, archiveFor: archiveFor, studyYearsFor: studyYearsFor, formsFor: formsFor, contestCount: contestCount, formLabel: formLabel, archiveRoute: archiveRoute, printRoute: printRoute, answerRoute: answerRoute, solutionsRoute: solutionsRoute, problemRoute: problemRoute, formatFor: formatFor });
+  return Object.freeze({ schemaVersion: "2.5.0", archives: archives, archiveFor: archiveFor, studyYearsFor: studyYearsFor, formsFor: formsFor, contestCount: contestCount, seasonalForm: seasonalForm, formLabel: formLabel, paperTitle: paperTitle, archiveRoute: archiveRoute, printRoute: printRoute, answerRoute: answerRoute, solutionsRoute: solutionsRoute, problemRoute: problemRoute, formatFor: formatFor });
 });

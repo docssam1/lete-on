@@ -50,9 +50,9 @@ test("year and form routes preserve LIVE archives including all four 2026 forms"
   assert.equal(library.problemRoute("amc10", 2021, "D", 25), "https://live.poshenloh.com/past-contests/amc10/2021D/problem/25");
   assert.equal(library.problemRoute("amc12", 1950, "", 50), "https://live.poshenloh.com/past-contests/amc12/1950/problem/50");
   assert.equal(library.problemRoute("aime", 2026, "II", 15), "https://live.poshenloh.com/past-contests/aime/2026II/problem/15");
-  assert.equal(library.formLabel("amc10", 2021, "A"), "A형 · 봄 (자료 코드 A)");
-  assert.equal(library.formLabel("amc10", 2021, "C"), "A형 · 가을 (자료 코드 C)");
-  assert.equal(library.formLabel("amc12", 2021, "D"), "B형 · 가을 (자료 코드 D)");
+  assert.equal(library.formLabel("amc10", 2021, "A"), "A형 · 봄");
+  assert.equal(library.formLabel("amc10", 2021, "C"), "A형 · 가을");
+  assert.equal(library.formLabel("amc12", 2021, "D"), "B형 · 가을");
   assert.equal(library.formLabel("amc8", 2025, ""), "단일 시험지");
   assert.equal(library.formLabel("amc12", 2025, "B"), "B형");
   assert.equal(library.problemRoute("amc8", 2023, "", 26), "");
@@ -114,4 +114,23 @@ test("paper review points to the year-by-year archive without shipping contest c
   assert.doesNotMatch(html, /<(?:iframe|embed|object)\b/iu);
   const files = fs.readdirSync(path.join(projectRoot, "competition"));
   assert.deepEqual(files.filter((name) => /^(?:2022|2023).*amc.*\.pdf$/iu.test(name)), []);
+});
+
+test("2021 titles identify two A/B administrations without changing archive identities", function () {
+  for (const [program, name] of [["amc10", "AMC 10"], ["amc12", "AMC 12"]]) {
+    for (const [code, letter, ko, en, zh] of [
+      ["A", "A", "봄", "Spring", "春季"], ["B", "B", "봄", "Spring", "春季"],
+      ["C", "A", "가을", "Fall", "秋季"], ["D", "B", "가을", "Fall", "秋季"]
+    ]) {
+      assert.equal(library.paperTitle(program, "2021", code), `2021 ${name} ${letter} · ${ko}`);
+      assert.equal(library.paperTitle(program, 2021, code, "en-SG"), `2021 ${name} ${letter} · ${en}`);
+      assert.equal(library.paperTitle(program, 2021, code, "zh-Hans"), `2021 ${name} ${letter} · ${zh}`);
+      assert.equal(library.archiveRoute(program, 2021, code), `https://live.poshenloh.com/past-contests/${program}/2021${code}`);
+      assert.equal(library.printRoute(program, 2021, code), `https://live.poshenloh.com/images/past-contests/pdf/${program}-2021${code}-exam.pdf`);
+      assert.equal(library.answerRoute(program, 2021, code), `https://live.poshenloh.com/past-contests/${program}/2021${code}/answers`);
+    }
+  }
+  assert.equal(library.paperTitle("aime", 2021, "II"), "2021 AIME II");
+  assert.equal(library.paperTitle("amc10", 2022, "D"), "");
+  assert.equal(library.paperTitle("unlisted", 2021, "B"), "");
 });

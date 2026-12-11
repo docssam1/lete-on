@@ -13,9 +13,8 @@
   function conceptLabel(id) { return (window.GFIELDPaperConceptLabels || {})[id] || id.replace(/-/g, " "); }
   function paperTitle(record, attempt) {
     if (!attempt) return record.paperLabel || record.programTitle;
-    const seasonal = attempt.year === 2021 && ["amc10", "amc12"].includes(record.programId);
-    const form = seasonal ? attempt.form === "C" ? "A" : attempt.form === "D" ? "B" : attempt.form : attempt.form;
-    return [attempt.year, titles[record.programId], form].filter(Boolean).join(" ") + (seasonal ? ["C", "D"].includes(attempt.form) ? " · 가을" : " · 봄" : "");
+    return library.paperTitle(record.programId, attempt.year, attempt.form) ||
+      [attempt.year, titles[record.programId], attempt.form].filter(Boolean).join(" ");
   }
   function identityLabel(record) {
     const identity = range.identityFromDiagnostic(record, library);

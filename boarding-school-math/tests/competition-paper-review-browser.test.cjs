@@ -133,7 +133,7 @@ test("yearly AMC originals expose print, answer entry, and local self-marking", 
   assert.doesNotMatch(saved, /answer|responses|questionNumber/i);
   await page.locator("#review-program").selectOption("amc10", { force: true });
   await page.locator("#archive-year").selectOption("2021", { force: true });
-  assert.deepEqual(await page.locator("#archive-form option").allTextContents(), ["A형 · 봄 (자료 코드 A)", "B형 · 봄 (자료 코드 B)", "A형 · 가을 (자료 코드 C)", "B형 · 가을 (자료 코드 D)"]);
+  assert.deepEqual(await page.locator("#archive-form option").allTextContents(), ["A형 · 봄", "B형 · 봄", "A형 · 가을", "B형 · 가을"]);
   await page.locator("#archive-form").selectOption("D", { force: true });
   assert.equal(await page.locator("#archive-open-link").getAttribute("href"), "https://live.poshenloh.com/past-contests/amc10/2021D");
   assert.equal(await page.locator("#archive-print-link").getAttribute("href"), "https://live.poshenloh.com/images/past-contests/pdf/amc10-2021D-exam.pdf");
@@ -207,8 +207,40 @@ test("AMC 12 archive picker reaches the earliest listed year", async function ()
   assert.equal(await page.locator(".paper-mark-row").count(), 25);
   assert.equal(await page.locator("#archive-form-field").isHidden(), true);
   await page.locator("#archive-year").selectOption("2021", { force: true });
-  assert.deepEqual(await page.locator("#archive-form option").allTextContents(), ["A형 · 봄 (자료 코드 A)", "B형 · 봄 (자료 코드 B)", "A형 · 가을 (자료 코드 C)", "B형 · 가을 (자료 코드 D)"]);
+  assert.deepEqual(await page.locator("#archive-form option").allTextContents(), ["A형 · 봄", "B형 · 봄", "A형 · 가을", "B형 · 가을"]);
   await page.close();
+});
+
+test("2021 spring and fall reports grade with their own key after a language change", async function () {
+  const keys = require("../competition/amc-original-answer-key-reference.js");
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    for (const [program, grade, name] of [["amc10", 9, "AMC 10"], ["amc12", 10, "AMC 12"]]) {
+      for (const [spring, fall, letter] of [["A", "C", "A"], ["B", "D", "B"]]) {
+        const number = Array.from({ length: 25 }, (_, index) => index + 1).find(q =>
+          keys.answerFor(program, 2021, spring, q).correctAnswer !== keys.answerFor(program, 2021, fall, q).correctAnswer);
+        assert.ok(number);
+        const springAnswer = keys.answerFor(program, 2021, spring, number).correctAnswer;
+        for (const [code, season, status] of [[spring, "春季", "correct"], [fall, "秋季", "wrong"]]) {
+          await page.goto(`${url}?program=${program}&grade=${grade}&year=2021&form=${code}&locale=ko`);
+          const field = page.locator(`[data-question="${number}"][data-field="answer"]`);
+          await field.selectOption(springAnswer, { force: true });
+          await page.locator("[data-boarding-content-locale]").selectOption("zh-Hans");
+          assert.equal(await page.locator("#archive-form").inputValue(), code);
+          assert.equal(await field.inputValue(), springAnswer);
+          assert.equal(await page.locator("#archive-form option:checked").innerText(), `${letter}卷 · ${season}`);
+          assert.equal(await page.locator("#review-paper-label").inputValue(), `2021 ${name} ${letter} · ${season}`);
+          await page.locator("#apply-answer-key").click();
+          assert.equal(await page.locator(`[data-question="${number}"][data-field="status"]`).inputValue(), status);
+          await page.locator('.review-form-actions button[type="submit"]').click();
+          assert.equal(await page.locator("#answer-key-result-note a").getAttribute("href"), `https://live.poshenloh.com/past-contests/${program}/2021${code}/answers`);
+          assert.match(await page.locator(".paper-score-paper").innerText(), new RegExp(`2021 ${name} ${letter} · ${season}`));
+        }
+      }
+    }
+  } finally {
+    await page.close();
+  }
 });
 
 test("complete AMC papers compare only with the matching MAA year and form cohort", async function () {
@@ -333,7 +365,7 @@ test("AMC 12 original review routes into the complete GFIELD mock and then match
   await firstPractice.locator(".worked-solution summary").first().click();
   assert.ok((await firstPractice.locator(".worked-solution").first().innerText()).length > 30);
   await page.goto(`${new URL("./amc12-practice.html", url)}?grade=10&sourceYear=2021&sourceForm=D`, { waitUntil: "networkidle" });
-  assert.match(await page.locator("#targeted-practice-description").innerText(), /2021 AMC 12 D 원본/);
+  assert.match(await page.locator("#targeted-practice-description").innerText(), /2021 AMC 12 B · 가을 원본/);
   assert.equal(await page.locator("body").evaluate((node) => node.scrollWidth <= node.clientWidth), true);
   assert.deepEqual(errors, []);
   await page.close();
@@ -415,7 +447,7 @@ test("AMC 10 original review leads to a full mock and mock practice uses its ind
   assert.equal(target.searchParams.get("sourceForm"), "D");
   assert.equal(target.searchParams.get("sourceQuestions"), "3,8");
   await page.goto(new URL(href, url).href, { waitUntil: "networkidle" });
-  assert.match(await page.locator("#amc10-source-paper-note").innerText(), /2021 AMC 10 D 원본/);
+  assert.match(await page.locator("#amc10-source-paper-note").innerText(), /2021 AMC 10 B · 가을 원본/);
   assert.match(await page.locator("#amc10-mock-back").getAttribute("href"), /program=amc10&year=2021&form=D/);
   await page.locator("#mock-start").click();
   assert.equal(await page.locator(".mock-question").count(), 25);
@@ -440,7 +472,7 @@ test("AMC 10 original review leads to a full mock and mock practice uses its ind
   assert.equal(next.searchParams.get("mockWrongQuestions"), "3");
   await page.goto(new URL(nextStudy, url).href, { waitUntil: "networkidle" });
   assert.equal(await page.locator(".problem-card").count(), 1);
-  assert.match(await page.locator("#targeted-practice-description").innerText(), /지필드 모의고사 3번.*2021 AMC 10 D 원본에서 표시한 3, 8번 문항 이후 원본 풀이 개념.*연결된 GFIELD 창작 문항/);
+  assert.match(await page.locator("#targeted-practice-description").innerText(), /지필드 모의고사 3번.*2021 AMC 10 B · 가을 원본에서 표시한 3, 8번 문항 이후 원본 풀이 개념.*연결된 GFIELD 창작 문항/);
   assert.equal(await page.locator("#targeted-practice-return").getAttribute("href"), "./competition-paper-review.html?grade=9&program=amc10&year=2021&form=D");
   assert.equal(await page.locator("#targeted-source-paper").getAttribute("href"), "https://live.poshenloh.com/past-contests/amc10/2021D");
   assert.deepEqual(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]), [390, 390]);
@@ -459,7 +491,7 @@ test("AMC 10 direct filtering keeps the 2021 D paper route and links back to its
   assert.equal(await page.locator("#practice-count").innerText(), `${await page.locator(".problem-card").count()}문항`);
   assert.equal(await page.locator("#practice-progress").innerText(), `0 / ${await page.locator(".problem-card").count()}`);
   assert.equal(await page.locator("#targeted-practice-note").isVisible(), true);
-  assert.match(await page.locator("#targeted-practice-description").innerText(), /2021 AMC 10 D 원본에서 표시한 3, 8번 문항 이후 정수론·대수 영역/);
+  assert.match(await page.locator("#targeted-practice-description").innerText(), /2021 AMC 10 B · 가을 원본에서 표시한 3, 8번 문항 이후 정수론·대수 영역/);
   assert.equal(await page.locator("#targeted-practice-return").getAttribute("href"), "./competition-paper-review.html?grade=9&program=amc10&year=2021&form=D");
   assert.equal(await page.locator("#targeted-source-paper").getAttribute("href"), "https://live.poshenloh.com/past-contests/amc10/2021D");
   assert.equal(await page.locator("#targeted-source-paper").isVisible(), true);

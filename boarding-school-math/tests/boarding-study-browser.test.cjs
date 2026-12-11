@@ -263,7 +263,7 @@ test("language changes preserve the mixed study plan, paper selection and workbo
   await page.locator("#study-queue li").nth(1).getByRole("button", { name: "Study first", exact: true }).click();
   await page.reload();
   assert.equal(await page.locator("#study-home-title").textContent(), "My study");
-  assert.equal(await page.locator(".study-item-title").first().textContent(), "AMC 10 · 2021 D");
+  assert.equal(await page.locator(".study-item-title").first().textContent(), "2021 AMC 10 B · Fall");
   await page.locator("#study-locale").selectOption("zh-Hans");
   await page.locator('[id="study-item-7.NS.A"]').click();
   await page.locator("#study-current a").first().click();

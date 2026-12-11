@@ -98,7 +98,7 @@
     const format = library.formatFor(sourceProgram, sourceYear);
     const sourceQuestions = [...new Set((params.get("sourceQuestions") || "").split(",").map(Number).filter(n => Number.isInteger(n) && n > 0 && format && n <= format.itemCount))];
     if (sourceContextActive && format && library.formsFor(sourceProgram, sourceYear).includes(sourceForm) && sourceQuestions.length) {
-      const source = el("p", text("source") + ": " + format.title + " " + sourceYear + sourceForm + " / " + sourceQuestions.join(", "), "concept-path-source");
+      const source = el("p", text("source") + " · " + library.paperTitle(sourceProgram, sourceYear, sourceForm, language.current()) + " · " + sourceQuestions.join(", "), "concept-path-source");
       const sourceHref = "./competition-paper-review.html?" + new URLSearchParams({ grade: params.get("grade") || "7", program: sourceProgram, year: String(sourceYear), form: sourceForm });
       source.append(resource(sourceHref, language.current() === "ko" ? "회차 열기" : language.current() === "en" ? "Open paper" : "打开试卷", path, node));
       section.append(source);

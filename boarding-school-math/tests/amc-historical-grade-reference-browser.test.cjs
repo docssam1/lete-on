@@ -127,7 +127,7 @@ test("AMC 10/12 result shows the matching historical AIME score line", async fun
   await page.goto(`${url}?grade=8&program=amc10&year=2021&form=D`, { waitUntil: "networkidle" });
   for (let question = 1; question <= 25; question += 1) await page.locator(`[data-question="${question}"][data-field="status"]`).selectOption(question <= 8 ? "correct" : "blank");
   await page.getByRole("button", { name: "결과 보기" }).click();
-  assert.match(await page.locator("#amc-aime-cutoff-summary").innerText(), /2021 가을 AMC 10 B .*당시 AIME 진출 점수선 96점/);
+  assert.match(await page.locator("#amc-aime-cutoff-summary").innerText(), /2021 AMC 10 B · 가을 .*당시 AIME 진출 점수선 96점/);
   assert.deepEqual(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]), [390, 390]);
   assert.deepEqual(errors, []);
   await page.close();

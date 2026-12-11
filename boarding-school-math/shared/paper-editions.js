@@ -23,11 +23,8 @@
    return readiness.languages.includes(locale)?locale:readiness.languages[0];
  }
  function contentPaperTitle(p=identity(),lang=contentLanguage()){
-  if(p.year!==2021||!['amc10','amc12'].includes(p.program)||!['A','B','C','D'].includes(p.form))return $('book-identity').textContent;
-  const season=({ko:['봄','가을'],en:['Spring','Fall'],'zh-Hans':['春季','秋季']})[lang]||['Spring','Fall'];
-  const fall=p.form==='C'||p.form==='D',letter=p.form==='A'||p.form==='C'?'A':'B';
-  const title=window.GFIELDAMCOriginalPaperLibrary.formatFor(p.program,p.year,p.form).title;
-  return p.year+' '+title+' '+letter+' · '+season[Number(fall)];
+  const library=window.GFIELDAMCOriginalPaperLibrary;
+  return library.seasonalForm(p.program,p.year,p.form)?library.paperTitle(p.program,p.year,p.form,lang):$('book-identity').textContent;
  }
 
  function canSolve(){const p=pack(),own=solutionPacks.get(key()),lang=solutionLanguage||language;return Boolean(own&&own.readiness.languages.includes(lang)||p&&p.readiness.solutionLanguages.includes(lang));}

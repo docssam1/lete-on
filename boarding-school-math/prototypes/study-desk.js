@@ -20,7 +20,6 @@
     resultsEmpty:['아직 이 시험의 결과가 없어요.','No saved result for this paper yet.','此试卷暂无已保存的成绩。'],resultsHelp:['채점한 뒤 결과를 저장하면 이 기기에서 다시 볼 수 있어요.','Grade your answers and save the result to review it on this device.','批改后保存成绩，即可在此设备上复查。'],history:['저장된 진단 보기','View saved results','查看已保存的诊断'], attempts:['응시 기록','Saved attempts','作答记录'], score:['점수','Score','得分'],partial:['일부 입력','Partial entry','部分已填写'],
     myStudy:['내 공부','My study list','我的学习清单'],studyHelp:['교과 단원과 경시 기출을 담고, 공부할 순서를 바꿀 수 있어요.','Add course units and contest papers, then choose what to study first.','添加课程单元和竞赛真题，并调整学习顺序。'],gradeMap:['학년별 로드맵','Grade roadmap','各年级学习路线'],grade:['학년','Grade','年级'],
     board:['판서로 복습','Worked examples','板书讲解'],review:['문항별 복습','Review questions','逐题复习'],notebook:['내 오답노트','My corrections','我的错题本'],numbers:['문항 번호','Question numbers','题号'],practice:['유사문제 풀기','Try a related problem','做一道同类题'],conceptPractice:['같은 개념 연습','Practise the same concept','同一概念练习'],practicePending:['유사문제 준비 중','Related problem in preparation','同类题准备中'],amc2023q7:['직선과 직사각형의 교점','Where lines meet a rectangle','直线与长方形边界的交点'],aime1:['등차수열의 제10항','The tenth term of an arithmetic sequence','等差数列的第十项'],amc6:['직사각형 테두리의 넓이','Area of a rectangular border','长方形边框的面积'],amc22:['다섯 중앙값의 중앙값','The median of five medians','五个中位数的中位数'],
-    spring:['봄','Spring','春季'],fall:['가을','Fall','秋季']
   };
   let lang=langs[query.get('locale')] ?? 'ko';
   const title=(key)=>words[key][languages.indexOf(lang)];
@@ -38,8 +37,8 @@
   const url=(path,params,hash='')=>{const u=new URL(path,location.href);for(const [k,v] of Object.entries(params))if(v!=='')u.searchParams.set(k,v);u.hash=hash;return u.href;};
   const paperURL=(hash,g=gradeFor())=>url('../competition-paper-review.html',{program,grade:g,locale:lang,year,form},hash);
   const roadmapURL=(hash)=>url('../boarding-roadmap.html',{locale:lang,grade},hash);
-  const displayForm=(f)=>!f?'':year===2021 && /^amc1/.test(program)?([ 'A','C' ].includes(f)?'A':'B')+' ('+title(f==='A'||f==='B'?'spring':'fall')+')':f;
-  const identity=()=>year+' '+names[program]+(form?' '+displayForm(form):'');
+  const displayForm=(f)=>library.seasonalForm(program,year,f)?library.formLabel(program,year,f,lang):f;
+  const identity=()=>library.paperTitle(program,year,form,lang);
   const format=()=>library.formatFor(program,year,form);
   const btn=(cls,text,fn)=>{const b=el('button',cls,text);b.type='button';b.addEventListener('click',fn);return b;};
   const link=(cls,text,href)=>{const a=el('a',cls,text);a.href=href;return a;};

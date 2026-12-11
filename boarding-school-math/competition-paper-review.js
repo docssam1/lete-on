@@ -69,6 +69,21 @@
     return { title: format.title, itemCount: format.itemCount, durationMinutes: null, scoring: null, rawOnly: false, formatNote: "" };
   }
   function option(value, title) { const node = document.createElement("option"); node.value = value; node.textContent = title; return node; }
+  function syncArchiveLabels(format) {
+    const year = Number($("archive-year").value);
+    const formSelect = $("archive-form");
+    const locale = window.GFIELDContentI18n?.current() || "ko";
+    const title = paperLibrary?.paperTitle(format.id, year, formSelect.value, locale);
+    if (!title) return;
+    formSelect.dataset.contentOriginal = "";
+    Array.from(formSelect.options).forEach(function (choice) {
+      const label = paperLibrary.formLabel(format.id, year, choice.value, locale);
+      if (choice.textContent !== label) choice.textContent = label;
+    });
+    const memo = $("review-paper-label");
+    if (!memo.value.trim() || memo.value === memo.dataset.archiveDefault) memo.value = title;
+    memo.dataset.archiveDefault = title;
+  }
   function renderOfficialPaperSources(format) {
     const section = $("official-paper-sources");
     const picker = $("amc-archive-picker");
@@ -84,25 +99,17 @@
       archive.years.forEach(function (year) { yearSelect.append(option(String(year), String(year))); });
       const requestedYear = Number(params.get("year"));
       yearSelect.value = archive.years.includes(requestedYear) ? String(requestedYear) : String(archive.years[0]);
-      const syncArchivePaperLabel = function () {
-        const selectedPaperMeta = paperLibrary.formatFor(format.id, Number(yearSelect.value), formSelect.value);
-        const autoLabel = `${yearSelect.value} ${selectedPaperMeta ? selectedPaperMeta.title : format.title}${format.id === "amc8" ? "" : formSelect.value ? ` ${formSelect.value}` : ""}`;
-        const paperLabel = $("review-paper-label");
-        if (!paperLabel.value.trim() || paperLabel.value === paperLabel.dataset.archiveDefault) paperLabel.value = autoLabel;
-        paperLabel.dataset.archiveDefault = autoLabel;
-      };
       const syncArchiveActions = function () {
         const year = Number(yearSelect.value);
         const form = formSelect.value;
         const meta = paperLibrary.formatFor(format.id, year, form);
-        const label = `${year} ${meta ? meta.title : format.title}${form ? ` ${paperLibrary.formLabel(format.id, year, form)}` : ""}`;
+        const label = paperLibrary.paperTitle(format.id, year, form);
         $("archive-open-link").href = paperLibrary.archiveRoute(format.id, year, form);
         $("archive-open-link").textContent = `${label} · ${meta && meta.sourceStatus === "third-party-reproduction" ? "자료 출처" : "온라인 회차"} ↗`;
         $("archive-print-link").href = paperLibrary.printRoute(format.id, year, form);
         $("archive-print-link").textContent = "원본 파일 열기 ↗";
         if (window.GFIELDPaperBookReader) {
-          const canonical = window.GFIELDPaperLearningProfileUI.identityLabel({ programId: format.id, paper: { year: year, form: form } });
-          window.GFIELDPaperBookReader.selectPaper({ language: params.get("paperLanguage") || "en", grade: grade, programId: format.id, year: year, form: form, title: canonical && meta ? canonical.replace(format.title, meta.title) : label });
+          window.GFIELDPaperBookReader.selectPaper({ language: params.get("paperLanguage") || "en", grade: grade, programId: format.id, year: year, form: form, title: label });
         }
         $("archive-answer-link").href = paperLibrary.answerRoute(format.id, year, form);
         $("archive-answer-link").textContent = `${label} · 정답표 ↗`;
@@ -156,12 +163,12 @@
         const forms = paperLibrary.formsFor(format.id, year);
         $("archive-form-field").hidden = format.id === "amc8" || forms.length === 1;
         formSelect.replaceChildren();
-        forms.forEach(function (form) { formSelect.append(option(form, paperLibrary.formLabel(format.id, year, form))); });
+        forms.forEach(function (form) { formSelect.append(option(form, "")); });
         formSelect.value = forms.includes(params.get("form")) ? params.get("form") : forms[0];
+        syncArchiveLabels(format);
         syncResponsePopulation();
         syncArchiveActions();
         syncArchiveRouteNote();
-        syncArchivePaperLabel();
         updateReviewSourceNote(format);
         updateAimeSolutionCoverage();
         updateUrl();
@@ -179,7 +186,7 @@
         syncArchiveActions();
         updateAimeSolutionCoverage();
         syncArchiveRouteNote();
-        syncArchivePaperLabel();
+        syncArchiveLabels(format);
         updateUrl();
         renderMarks();
       };
@@ -284,6 +291,14 @@
       coverageNote.textContent = `2019–2026 AIME I·II 지필드 풀이 ${overall.reviewed}/${overall.total}문항을 검수했습니다. ${year} AIME ${form}은 ${coverage.reviewed}/${coverage.total}문항입니다. 검수한 풀이는 한국어·영어·중국어로 볼 수 있어요.`;
     }
   }
+  let archiveLabelLocale = window.GFIELDContentI18n?.current();
+  new MutationObserver(function () {
+    const locale = window.GFIELDContentI18n?.current();
+    if (locale === archiveLabelLocale) return;
+    archiveLabelLocale = locale;
+    const format = selectedFormat();
+    if (format && paperLibrary?.archiveFor(format.id)) syncArchiveLabels(format);
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   document.addEventListener("change", function (event) {
     if (event.target.matches("[data-boarding-content-locale], #locale-select")) {
       queueMicrotask(function () {
@@ -655,7 +670,13 @@
       const meta = document.createElement("p");
       const completion = record.summary.unmarked ? `일부 입력 ${record.summary.itemCount - record.summary.unmarked}/${record.summary.itemCount} · ` : `전체 입력 ${record.summary.itemCount}/${record.summary.itemCount} · `;
       meta.textContent = `${completion}정답 ${record.summary.correct} · 오답 ${record.summary.wrong} · 미응답 ${record.summary.blank} · 표시 안 함 ${record.summary.unmarked} · 영역 분류 ${record.summary.domainClassified}/${record.summary.itemCount}${record.officialPercentile == null ? "" : ` · 성적표 Grade ${record.grade} 전국 백분위 ${record.officialPercentile}%`}`;
-      if (record.paperLabel) {
+      const savedPaper = record.paper;
+      const seasonal = savedPaper && paperLibrary?.seasonalForm(record.programId, savedPaper.year, savedPaper.form);
+      const defaultNames = seasonal ? [
+        `${savedPaper.year} ${record.programTitle} ${savedPaper.form}`,
+        ...["ko", "en", "zh-Hans"].map(locale => paperLibrary.paperTitle(record.programId, savedPaper.year, savedPaper.form, locale))
+      ] : [];
+      if (record.paperLabel && !defaultNames.includes(record.paperLabel)) {
         const memoLabel = document.createElement("span"); memoLabel.textContent = "메모";
         const memo = document.createElement("span"); memo.textContent = record.paperLabel; memo.dataset.paperMemo = ""; memo.dataset.contentOriginal = "";
         meta.prepend(memoLabel, document.createTextNode(" · "), memo, document.createTextNode(" · "));
@@ -775,6 +796,9 @@
     const domains = [{ id: "unclassified", title: "영역 미분류" }].concat(analyzer.domainsFor(selectedFormat().id));
     const paperFormat = selectedPaperFormat(selectedFormat());
     const selectedYear = Number($("archive-year").value || params.get("year"));
+    const selectedForm = $("archive-form").value || params.get("form") || "";
+    const seasonalTitle = paperLibrary?.seasonalForm(selectedFormat().id, selectedYear, selectedForm)
+      ? paperLibrary.paperTitle(selectedFormat().id, selectedYear, selectedForm) : "";
     lastDiagnostic = result;
     $("report-roadmap-link").href = `./boarding-roadmap.html?grade=${encodeURIComponent(grade)}&program=${encodeURIComponent(selectedFormat().id)}#grade-map`;
     $("report-roadmap-link").textContent = `선택한 Grade ${grade} 학습 경로 보기 →`;
@@ -825,14 +849,13 @@
     }
     const amcReference = window.GFIELDAMCScoreDistributionReference;
     const amcCohortSection = $("amc-cohort-reference");
-    const selectedForm = $("archive-form").value || params.get("form") || "";
     const amcCohort = ["amc8", "amc10", "amc12"].includes(selectedFormat().id) && result.complete && result.scoreEstimate && amcReference
       ? amcReference.referenceFor(selectedFormat().id, selectedYear, selectedForm)
       : null;
     amcCohortSection.hidden = !amcCohort;
     if (amcCohort) {
       const cohortName = amcCohort.displayLabel || (selectedFormat().id === "amc8" ? "AMC 8" : `${selectedFormat().title} ${selectedForm}`);
-      setText("amc-cohort-summary", `${selectedYear} ${cohortName} · Grade ${grade}로 입력한 점수 ${result.scoreEstimate.points} / ${result.scoreEstimate.max} · 공개된 해당 회차 전체 응시자 기준과 대조합니다.`);
+      setText("amc-cohort-summary", `${seasonalTitle || `${selectedYear} ${cohortName}`} · Grade ${grade}로 입력한 점수 ${result.scoreEstimate.points} / ${result.scoreEstimate.max} · 공개된 해당 회차 전체 응시자 기준과 대조합니다.`);
       const cohortBands = $("amc-cohort-bands");
       cohortBands.replaceChildren();
       amcReference.bands.filter(function (band) { return Number.isFinite(amcCohort[band.id]); }).forEach(function (band) {
@@ -914,9 +937,7 @@
     aimeCutoffSection.hidden = !aimeCutoff;
     if (aimeCutoff) {
       const contestLabel = selectedFormat().id === "amc10" ? "AMC 10" : "AMC 12";
-      const administrationLabel = aimeCutoff.administration === "spring" ? "봄" : aimeCutoff.administration === "fall" ? "가을" : "";
-      const originalForm = selectedForm === "C" ? "A" : selectedForm === "D" ? "B" : selectedForm;
-      const paperLabel = `${selectedYear}${administrationLabel ? ` ${administrationLabel}` : ""} ${contestLabel}${originalForm ? ` ${originalForm}` : ""}`;
+      const paperLabel = seasonalTitle || `${selectedYear} ${contestLabel}${selectedForm ? ` ${selectedForm}` : ""}`;
       const score = result.scoreEstimate.points;
       const difference = score - aimeCutoff.cutoff;
       const fixedThreshold = aimeCutoff.sourceStatus === "maa-official-fixed-registration-threshold";
@@ -959,7 +980,7 @@
       const reproducedMaaImage = gradeReference.sourceStatus === "secondary-reproduction-of-MAA-grade-report-image-apple-vision-and-visual-check";
       const reportPopulation = regionalAdministratorReport ? "대만 참가자" : (globalReport || webIndexedAdministratorReport) && gradeReference.population.indexOf("United States and Canada") === 0 ? "미국·캐나다 참가자" : (globalReport || webIndexedAdministratorReport) ? "세계 참가자" : "";
       const maaImageScope = reproducedMaaImage && gradeReference.population.indexOf("MAA report Overall") === 0 ? " · MAA 보고서 Location: Overall" : "";
-      setText("amc-grade-reference-summary", `Grade ${grade} · ${selectedYear} ${formatLabel} · 기록된 학년 참가자 ${gradeReference.participants.toLocaleString("en-US")}명${isUsForumTranscription ? " · 미국 위치 기준" : reportPopulation ? ` · ${reportPopulation} 보고서` : maaImageScope}${gradeReference.note ? ` · ${gradeReference.note}` : ""}`);
+      setText("amc-grade-reference-summary", `Grade ${grade} · ${seasonalTitle || `${selectedYear} ${formatLabel}`} · 기록된 학년 참가자 ${gradeReference.participants.toLocaleString("en-US")}명${isUsForumTranscription ? " · 미국 위치 기준" : reportPopulation ? ` · ${reportPopulation} 보고서` : maaImageScope}${gradeReference.note ? ` · ${gradeReference.note}` : ""}`);
       const plot = $("amc-grade-reference-plot");
       plot.replaceChildren();
       plot.setAttribute("aria-label", `응시 점수 ${result.scoreEstimate.points}점과 해당 학년 평균 ${gradeReference.mean}점 비교`);
@@ -1254,7 +1275,7 @@
         return `Q${reference.question} 미응답률 ${reference.omittedPercent.toFixed(2)}%는 원문 인쇄값 ${reference.sourcePrintedOmittedPercent.toFixed(2)}%가 응답률 합계와 맞지 않아 나머지 비율에서 계산한 값입니다.`;
       });
       const inferredOmittedWarning = inferredOmittedNotes.length ? ` ${inferredOmittedNotes.join(" ")}` : "";
-      setText("item-response-summary", `${selectedYear} AMC ${itemResponseProgram === "amc10" ? "10" : "12"}${itemResponseForm} · ${responsePopulationLabel} · 오답·미응답 문항의 보기 선택을 나란히 표시합니다.${cohortSummaryWarning}${inferredOmittedWarning}`);
+      setText("item-response-summary", `${seasonalTitle || `${selectedYear} AMC ${itemResponseProgram === "amc10" ? "10" : "12"}${itemResponseForm}`} · ${responsePopulationLabel} · 오답·미응답 문항의 보기 선택을 나란히 표시합니다.${cohortSummaryWarning}${inferredOmittedWarning}`);
       setText("item-response-scope-copy", cohort.population.includes("AIME qualifier")
         ? "MAA High School Summary의 AIME 진출자 응답표입니다. 전체 응시자 분포가 아니며, 선발된 고득점 집단의 응답 참고 자료입니다. 학생 개인의 풀이 원인이나 AIME 진출 가능성을 판정하지 않습니다. "
         : "선택한 집단의 공개 응답 분포입니다. 표본의 범위는 원자료 표기를 따릅니다. 보기 선택만으로 개인의 풀이 원인이나 개념 숙달을 판정하지 않습니다. ");
@@ -1377,9 +1398,10 @@
         const commonDistractor = itemReference.mostCommonDistractor;
         const acceptedAnswerNote = itemReference.acceptedAnswers.length > 1 ? ` · 인정 답 ${itemReference.acceptedAnswers.join("·")}` : "";
         const cohortSize = itemReference.respondentCount == null ? " · 응답자 수 미공개" : ` · 전체 응답 ${itemReference.respondentCount.toLocaleString("en-US")}명`;
+        const responseTitle = itemReference.program ? seasonalTitle || `${selectedYear} ${selectedFormat().title} ${itemReference.form}` : selectedYear;
         population.textContent = item.answer
-            ? `${itemReference.program ? `${selectedYear} ${selectedFormat().title} ${itemReference.form}` : selectedYear} 응답 집계${cohortSize} · 정답률 ${itemReference.correctResponsePercent.toFixed(2)}% · ${item.answer} 선택 ${itemReference.selectedResponsePercent.toFixed(2)}%${acceptedAnswerNote}`
-            : `${itemReference.program ? `${selectedYear} ${selectedFormat().title} ${itemReference.form}` : selectedYear} 응답 집계${cohortSize} · 정답 ${itemReference.acceptedAnswers.join("·")} · 정답률 ${itemReference.correctResponsePercent.toFixed(2)}% · 최다 오답 ${commonDistractor.answer} ${commonDistractor.percent.toFixed(2)}%${acceptedAnswerNote}`;
+            ? `${responseTitle} 응답 집계${cohortSize} · 정답률 ${itemReference.correctResponsePercent.toFixed(2)}% · ${item.answer} 선택 ${itemReference.selectedResponsePercent.toFixed(2)}%${acceptedAnswerNote}`
+            : `${responseTitle} 응답 집계${cohortSize} · 정답 ${itemReference.acceptedAnswers.join("·")} · 정답률 ${itemReference.correctResponsePercent.toFixed(2)}% · 최다 오답 ${commonDistractor.answer} ${commonDistractor.percent.toFixed(2)}%${acceptedAnswerNote}`;
         row.append(population);
       }
       if (paperLibrary && ["amc8", "amc10", "amc12", "aime"].includes(selectedFormat().id)) {
@@ -1393,7 +1415,7 @@
           sourceLink.target = "_blank";
           sourceLink.rel = "noopener noreferrer";
           sourceLink.textContent = "원본 문항·개념·해설 ↗";
-          sourceLink.setAttribute("aria-label", `${year} ${selectedFormat().title} ${form ? `${form} ` : ""}${item.number}번 원본 문항, 개념, 해설 열기`);
+          sourceLink.setAttribute("aria-label", `${paperLibrary.paperTitle(selectedFormat().id, year, form)} · ${item.number}번 원본 문항, 개념, 해설 열기`);
           row.append(sourceLink);
         }
       }
@@ -1404,7 +1426,7 @@
         sourceLink.target = "_blank";
         sourceLink.rel = "noopener noreferrer";
         sourceLink.textContent = "문항 응답 집계 출처 ↗";
-        sourceLink.setAttribute("aria-label", `${selectedYear} ${selectedFormat().title}${selectedForm ? ` ${selectedForm}` : ""} ${item.number}번 문항 응답 집계 출처 열기`);
+        sourceLink.setAttribute("aria-label", `${seasonalTitle || `${selectedYear} ${selectedFormat().title}${selectedForm ? ` ${selectedForm}` : ""}`} · ${item.number}번 문항 응답 집계 출처 열기`);
         row.append(sourceLink);
       }
       reviewList.append(row);

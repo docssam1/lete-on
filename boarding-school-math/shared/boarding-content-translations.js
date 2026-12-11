@@ -5823,12 +5823,12 @@ window.GFIELDContentTranslations = {
     "__GFIELD_0__ 指向参考点"
   ],
   "봄": [
-    "spring",
-    "春天"
+    "Spring",
+    "春季"
   ],
   "가을": [
-    "autumn",
-    "秋天"
+    "Fall",
+    "秋季"
   ],
   "AIME 등록 자격 기준": [
     "AIME Registration Eligibility Criteria",

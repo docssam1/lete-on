@@ -9,7 +9,8 @@
   const back = document.getElementById("amc12-mock-back");
   document.querySelectorAll(".mock-brand, footer a").forEach(function (link) { link.href = `./boarding-roadmap.html?grade=${grade}#competition-diagnostic`; });
   if (year) {
-    const label = `${year} ${Number(year) < 2000 ? "AHSME" : "AMC 12"}${form ? ` ${form}형` : ""}`;
+    const library = window.GFIELDAMCOriginalPaperLibrary;
+    const label = library.seasonalForm("amc12", year, form) ? library.paperTitle("amc12", year, form) : `${year} ${Number(year) < 2000 ? "AHSME" : "AMC 12"}${form ? ` ${form}형` : ""}`;
     note.hidden = false;
     note.textContent = `앞서 확인한 ${label} 원본 다음에 푸는 지필드 자체 모의고사입니다.`;
     const url = new URL("./competition-paper-review.html", window.location.href);

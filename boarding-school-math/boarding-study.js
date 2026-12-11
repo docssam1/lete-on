@@ -24,6 +24,10 @@
   };
   const topics = [["algebra", "식과 대수"], ["number", "수와 정수론"], ["geometry", "기하"], ["counting", "경우의 수"]];
   function register(item) { catalog.set(item.id, item); }
+  function studyTitle(item) {
+    return library.seasonalForm(item.program, item.year, item.form)
+      ? library.paperTitle(item.program, item.year, item.form, language.current()) : item.title;
+  }
   Object.entries(units).forEach(function (entry) {
     entry[1].forEach(function (unit) {
       register({ id: unit[0], kind: "curriculum", grade: Number(entry[0]), title: unit[1], label: "교과 · Grade " + entry[0], description: "개념과 단원 연습", href: "./unit-workbook.html?cluster=" + unit[0] + "&mode=workbook&audience=student&locale=ko&paper=A4" });
@@ -104,7 +108,7 @@
     const item = catalog.get(id);
     save(function (state) {
       if (!state.items.includes(id)) state.items.push(id);
-    }, item.title + "을 내 공부에 담았어요.", "study-add-" + id);
+    }, studyTitle(item) + "을 내 공부에 담았어요.", "study-add-" + id);
   }
   function openLink(item, text, primary) {
     const node = link(text, item.href + "&study=1&studyGrade=" + initialGrade, primary);
@@ -145,7 +149,7 @@
     const label = element("span", item.label, "study-item-kind");
     const status = studyState(item);
     const prompt = status === "complete" ? "다시 공부하기" : status === "started" ? "이어서 공부하기" : "공부 시작하기";
-    scene.append(label, element("h2", item.title), element("p", item.description), openLink(item, prompt, true));
+    scene.append(label, element("h2", studyTitle(item)), element("p", item.description), openLink(item, prompt, true));
     decorateStudy(scene, item, label, status);
     if (["7.NS.A", "7.RP.A"].includes(item.id)) {
       const exam = item.id === "7.NS.A" ? "ns-a" : "rp-a";
@@ -158,7 +162,7 @@
     const stops = element("ol", "", "study-stops");
     const last = Object.entries(plan.opened).filter(function (entry) { return entry[0] !== item.id; }).sort(function (a, b) { return b[1] - a[1]; })[0];
     const next = catalog.get(plan.items[plan.items.indexOf(currentId) + 1]);
-    [["열어 본 공부", last ? catalog.get(last[0]).title : "아직 없어요"], ["지금 고른 공부", item.title], ["다음 공부", next ? next.title : "공부를 더 담아 보세요"]].forEach(function (entry) {
+    [["열어 본 공부", last ? studyTitle(catalog.get(last[0])) : "아직 없어요"], ["지금 고른 공부", studyTitle(item)], ["다음 공부", next ? studyTitle(next) : "공부를 더 담아 보세요"]].forEach(function (entry) {
       const stop = element("li", entry[0]);
       stop.append(element("strong", entry[1]));
       stops.append(stop);
@@ -175,33 +179,34 @@
       const label = element("span", item.label, "study-item-kind");
       row.append(label);
       decorateStudy(row, item, label);
-      const choose = button(item.title, function () { save(function (state) { state.active = id; }, item.title + "을 골랐어요.", choose.id); }, "study-item-title");
+      const title = studyTitle(item);
+      const choose = button(title, function () { save(function (state) { state.active = id; }, title + "을 골랐어요.", choose.id); }, "study-item-title");
       choose.id = "study-item-" + id;
       if (id === (plan.active || plan.items[0])) choose.setAttribute("aria-current", "true");
       row.append(choose);
       const controls = element("div", "", "study-controls");
       const up = button("위로", function () {
-        save(function (state) { model.move(state, id, -1); state.active = ""; }, item.title + "을 위로 옮겼어요.", choose.id);
+        save(function (state) { model.move(state, id, -1); state.active = ""; }, title + "을 위로 옮겼어요.", choose.id);
       });
-      up.setAttribute("aria-label", t(item.title + " 위로 옮기기"));
+      up.setAttribute("aria-label", t(title + " 위로 옮기기"));
       up.disabled = index === 0 || !storageAvailable;
       const down = button("아래로", function () {
-        save(function (state) { model.move(state, id, 1); state.active = ""; }, item.title + "을 아래로 옮겼어요.", choose.id);
+        save(function (state) { model.move(state, id, 1); state.active = ""; }, title + "을 아래로 옮겼어요.", choose.id);
       });
-      down.setAttribute("aria-label", t(item.title + " 아래로 옮기기"));
+      down.setAttribute("aria-label", t(title + " 아래로 옮기기"));
       down.disabled = index === plan.items.length - 1 || !storageAvailable;
       const first = button("먼저 하기", function () {
         save(function (state) {
           state.active = "";
           state.items = [id].concat(state.items.filter(function (value) { return value !== id; }));
-        }, item.title + "부터 공부해요.", choose.id);
+        }, title + "부터 공부해요.", choose.id);
       });
       first.disabled = index === 0 || !storageAvailable;
       const remove = button("빼기", function () {
         const nextFocus = plan.items[index + 1] || plan.items[index - 1];
-        save(function (state) { state.items = state.items.filter(function (value) { return value !== id; }); }, item.title + "을 목록에서 뺐어요.", nextFocus ? "study-item-" + nextFocus : "study-filter-kind-" + filters.kind);
+        save(function (state) { state.items = state.items.filter(function (value) { return value !== id; }); }, title + "을 목록에서 뺐어요.", nextFocus ? "study-item-" + nextFocus : "study-filter-kind-" + filters.kind);
       });
-      remove.setAttribute("aria-label", t(item.title + " 목록에서 빼기"));
+      remove.setAttribute("aria-label", t(title + " 목록에서 빼기"));
       remove.disabled = !storageAvailable;
       controls.append(up, down, first, remove);
       row.append(controls);
@@ -211,7 +216,8 @@
     history.replaceChildren();
     Object.entries(plan.opened).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 20).forEach(function (entry) {
       const row = element("li");
-      row.append(openLink(catalog.get(entry[0]), catalog.get(entry[0]).title));
+      const item = catalog.get(entry[0]);
+      row.append(openLink(item, studyTitle(item)));
       history.append(row);
     });
     $("study-recent").hidden = !history.children.length;
@@ -235,7 +241,7 @@
       const row = element("li");
       const copy = element("div", "", "study-resource-name");
       if (item.kind === "curriculum" && typeof item.grade === "number") copy.append(element("small", item.id));
-      const titleLink = openLink(item, item.title);
+      const titleLink = openLink(item, studyTitle(item));
       titleLink.className = "study-resource-link";
       titleLink.id = "study-resource-" + item.id;
       copy.append(titleLink);
@@ -284,7 +290,10 @@
   function drawForms() {
     const forms = filters.year ? library.formsFor(filters.program, Number(filters.year)) : [];
     if (!forms.includes(filters.form)) filters.form = forms[0] || "";
-    setOptions("form", forms.filter(Boolean).map(value => [value, value]));
+    setOptions("form", forms.filter(Boolean).map(value => [
+      value, library.seasonalForm(filters.program, filters.year, value)
+        ? library.formLabel(filters.program, filters.year, value, language.current()) : value
+    ]));
   }
   function drawYears() {
     const holder = $("study-year");

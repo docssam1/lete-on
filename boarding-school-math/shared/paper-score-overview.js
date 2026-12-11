@@ -58,9 +58,8 @@
       return range.lower + "점 이상 · " + range.upper + (range.upperInclusive ? "점 이하" : "점 미만");
     }
     function paperIdentity(year, form) {
-      const seasonal = year === 2021 && ["amc10", "amc12"].includes(context.programId);
-      const originalForm = seasonal ? form === "C" ? "A" : form === "D" ? "B" : form : form;
-      return [year, context.title, originalForm].filter(Boolean).join(" ") + (seasonal ? ["C", "D"].includes(form) ? " · 가을" : " · 봄" : "");
+      return window.GFIELDAMCOriginalPaperLibrary?.paperTitle(context.programId, year, form) ||
+        [year, context.title, form].filter(Boolean).join(" ");
     }
     const title = node("h3", "점수 분포와 등급 구간");
     title.id = "paper-score-overview-title";
