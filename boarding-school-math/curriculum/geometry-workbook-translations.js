@@ -408,9 +408,9 @@ Object.assign(window.GFIELDContentTranslations, {
     "Find the arc length and sector area using the fraction of the full circle represented by the central angle.",
     "根据圆心角占整个圆的比例求弧长和扇形面积。"
   ],
-  "중심각이 θ°일 때 호의 길이는 θ/360×2πr, 부채꼴 넓이는 θ/360×πr²예요. 각도와 반지름을 대입하고 필요한 경우 π를 남겨 정확히 나타냅니다. 중심이 같은 두 원 사이의 고리 넓이는 바깥 원에서 안쪽 원의 넓이를 빼서 구합니다. 고리 모양으로 감긴 띠를 펼쳐 단면의 넓이가 그대로라면 띠의 길이는 그 넓이를 일정한 두께로 나눈 값입니다.": [
-    "When the central angle is θ°, the arc length is θ/360×2πr, and the sector area is θ/360×πr². Substitute the angle and radius, and leave π in the exact answer when appropriate. To find the area between concentric circles, subtract the area of the inner circle from that of the outer circle. When a roll of constant-thickness material is unwound and its cross-sectional area is preserved, its length is that area divided by the thickness.",
-    "当圆心角为 θ° 时，弧长是 θ/360×2πr，扇形面积是 θ/360×πr²。代入角度和半径；适当时保留 π，以精确形式表示答案。 求同心圆之间的圆环面积时，用外圆面积减去内圆面积。若厚度均匀的带状材料展开前后的截面积相同，长度就是截面积除以厚度。"
+  "중심각이 θ°일 때 호의 길이는 θ/360×2πr, 부채꼴 넓이는 θ/360×πr²예요. 각도와 반지름을 대입하고 필요한 경우 π를 남겨 정확히 나타냅니다. 반지름이 같은 여러 호의 중심각을 합해 360°가 되면, 호 길이의 합은 원 한 바퀴의 둘레입니다. 중심이 같은 두 원 사이의 고리 넓이는 바깥 원에서 안쪽 원의 넓이를 빼서 구합니다. 고리 모양으로 감긴 띠를 펼쳐 단면의 넓이가 그대로라면 띠의 길이는 그 넓이를 일정한 두께로 나눈 값입니다.": [
+    "When the central angle is θ°, the arc length is θ/360×2πr, and the sector area is θ/360×πr². Substitute the angle and radius, and leave π in the exact answer when appropriate. For arcs with the same radius whose central angles add to 360°, their lengths add to the circumference of one circle. To find the area between concentric circles, subtract the area of the inner circle from that of the outer circle. When a roll of constant-thickness material is unwound and its cross-sectional area is preserved, its length is that area divided by the thickness.",
+    "当圆心角为 θ° 时，弧长是 θ/360×2πr，扇形面积是 θ/360×πr²。代入角度和半径；适当时保留 π，以精确形式表示答案。 若几段弧的半径相同，且圆心角之和为360°，这些弧长之和等于一个圆的周长。求同心圆之间的圆环面积时，用外圆面积减去内圆面积。若厚度均匀的带状材料展开前后的截面积相同，长度就是截面积除以厚度。"
   ],
   "반지름 8cm, 중심각 90°인 부채꼴의 호의 길이와 넓이를 구하세요.": [
     "Find the arc length and area of a sector with radius 8 cm and central angle 90°.",

@@ -52,6 +52,7 @@
     { id: "geometric-probability", title: tr("넓이로 구하는 확률", "Finding probability with area", "用面积求概率"), cluster: "contest-geometric-probability", standards: [], href: unit("contest-geometric-probability"), tags: ["geometric-probability"], evidence: tr("가능한 전체 영역과 조건을 만족하는 영역을 그리고 넓이의 비를 구해 보세요.", "Draw the full region and the part that meets the condition. Compare their areas.", "画出整个区域及符合条件的部分，再求两者的面积之比。") },
     { id: "extrema", title: tr("상한·하한과 최댓값·최솟값", "Bounds, maximum and minimum values", "上界、下界、最大值与最小值"), cluster: "contest-extrema", standards: [], href: unit("contest-extrema"), tags: ["optimization", "bounding-to-limit-cases"], evidence: tr("모든 경우에 적용되는 상한이나 하한을 찾고, 그 값에 도달하는 경우가 있는지 확인하세요.", "Find a bound that applies to every case, then check whether an allowed choice attains it.", "找出对全部情况都成立的界，再检查是否有满足条件的取值能达到这个界。") },
     { id: "floor-ceiling", title: tr("바닥 함수와 천장 함수", "Floor and ceiling functions", "向下取整与向上取整函数"), cluster: "contest-floor-ceiling", standards: [], href: unit("contest-floor-ceiling"), tags: ["floor-and-ceiling-functions"], evidence: tr("내림이나 올림의 조건을 부등식으로 바꾸고, 구간의 양 끝에서 값이 어떻게 바뀌는지 확인하세요.", "Rewrite the floor or ceiling condition as an inequality, then check both endpoints.", "把向下或向上取整的条件改写成不等式，再核对区间的两个端点。") },
+    { id: "multisets", title: tr("같은 것이 있는 순열과 중복조합", "Arrangements with repeats and combinations with repetition", "含相同元素的排列与可重复组合"), cluster: "contest-multisets", standards: [], href: unit("contest-multisets"), tags: ["identical-arrangements-and-distributions"], evidence: tr("같은 것이 놓일 자리를 고르거나, 같은 물건을 나눌 때 칸막이 자리를 표시하세요.", "Choose positions for identical objects, or mark dividers to count how identical objects can be distributed.", "为相同物品选位置，或标出隔板来数相同物品的分法。") },
     { id: "recurrence", title: tr("점화식으로 수열과 경로 구하기", "Recurrences for sequences and paths", "用递推式求数列与路径数"), cluster: "contest-recurrence", standards: [], href: unit("contest-recurrence"), tags: ["sequence-and-path-recurrence"], evidence: tr("처음 값을 쓰고, 다음 항이나 경로 수를 만드는 앞의 상태를 확인하세요.", "Write the starting values and identify the earlier states that determine the next term or path count.", "写出初值，再找出决定下一项或路径数的先前状态。") },
     { id: "recursive-probability", title: tr("반복 시행과 확률의 점화식", "Repeated trials and probability recurrences", "重复试验与概率递推"), cluster: "contest-recursive-probability", standards: [], href: unit("contest-recursive-probability"), tags: ["recursive-probability"], evidence: tr("현재 상태에서 일어날 일을 나누고, 다음 단계의 확률을 앞 단계의 확률로 나타내세요.", "Split the outcomes from the current state, then express the next probability in terms of earlier ones.", "把当前状态下可能发生的结果分类，再用前面的概率表示下一步的概率。") },
     { id: "special-right-triangles", title: tr("특수한 직각삼각형의 변의 비", "Side ratios of special right triangles", "特殊直角三角形的边长比"), standards: ["HSG-SRT.C.6", "HSG-SRT.C.8"], href: course("geometry", "similarity-right-triangles", 3), tags: ["special-right-triangle"], evidence: tr("30°·60°·90°와 45°·45°·90° 삼각형에서 맞은편 각에 따라 변의 길이 비를 연결하세요.", "Match opposite angles to side ratios in 30°–60°–90° and 45°–45°–90° triangles.", "把30°、60°、90°或45°、45°、90°的各角与对边的边长比对应起来。") },
@@ -97,6 +98,7 @@
     ["factors", "casework", "recommended", tr("짝수·홀수와 나누어떨어짐을 경우를 나누는 기준으로 써요.", "Use parity and divisibility as useful ways to split cases.", "把奇偶性和整除性用作分类依据。")],
     ["factors", "remainders", "recommended", tr("나누어떨어지는 수를 기준으로 나머지를 구해요.", "Use multiples of the divisor to find the remainder.", "利用除数的倍数求余数。")],
     ["casework", "product-and-arrangement", "recommended", tr("선택 수가 달라지는 경우를 나눠 세고 더해요.", "Separate cases with different numbers of choices, then add their counts.", "把选法数不同的情况分开计算，再相加。")],
+    ["unordered-selections", "multisets", "recommended", tr("자리를 고르는 조합을 같은 것이 있는 배열과 칸막이에 적용해요.", "Use combinations of positions to arrange identical objects or place dividers.", "用位置的组合来排列相同物品或放置隔板。")],
     ["sequences", "recurrence", "recommended", tr("앞의 항을 써서 다음 항을 만드는 규칙을 세워요.", "Build rules that use earlier terms to find the next term.", "用前面的项建立求下一项的规则。")],
     ["casework", "pairing", "recommended", tr("경우를 서로 겹치지 않게 나누어 세는 방법을 짝짓기에 적용해요.", "Apply disjoint casework to grouping and pairing.", "把互不重叠的分类计数用于分组与配对。")],
     ["product-and-arrangement", "unordered-selections", "required", tr("배열에서 같은 선택이 나오는 횟수로 나눠요.", "Divide the arrangement count by the number of orders for each selection.", "用排列总数除以每组选项的排列数。")]
@@ -108,28 +110,29 @@
     { id: "ratio", title: tr("비례와 함수", "Proportion and functions", "正比例与函数"), nodes: ["ratios", "proportions", "linear-functions"], domain: "number" },
     { id: "geometry", title: tr("도형과 좌표", "Shapes and coordinates", "图形与坐标"), nodes: ["area", "similarity", "coordinate-geometry", "circle-angles", "cyclic-quadrilaterals", "reflection", "plane-transformations", "triangle-angles", "circle-and-sector-area", "prisms-and-cylinders", "solid-measurement", "solid-diagonals", "polyhedron-net", "pythagorean-length", "right-triangle-projection", "special-right-triangles", "trig-identities", "triangle-rules"], domain: "geometry" },
     { id: "data", title: tr("자료·통계·확률", "Data, statistics and probability", "数据、统计与概率"), nodes: ["mean-and-median", "equally-likely-outcomes", "ordered-pair-probability", "geometric-probability", "recursive-probability"], domain: "data" },
-    { id: "counting", title: tr("수의 성질과 경우의 수", "Number properties and counting", "数的性质与计数"), nodes: ["factors", "remainders", "casework", "product-and-arrangement", "unordered-selections", "pairing", "recurrence", "primes-and-divisors", "factorial-factors"], domain: "counting" }
+    { id: "counting", title: tr("수의 성질과 경우의 수", "Number properties and counting", "数的性质与计数"), nodes: ["factors", "remainders", "casework", "product-and-arrangement", "unordered-selections", "multisets", "pairing", "recurrence", "primes-and-divisors", "factorial-factors"], domain: "counting" }
   ];
-  const practiceCounts = {"fractions":{"amc8":5,"amc10":4,"amc12":2},"signed-numbers":{"amc10":1,"amc12":1,"aime":1},"rational-operations":{"amc8":5,"amc10":4,"amc12":2},"expressions":{"amc10":1},"equations":{"amc8":9,"amc10":6,"amc12":3,"aime":1},"systems":{"amc8":2,"amc10":2,"amc12":2,"aime":1},"polynomials":{"amc10":3,"amc12":6,"aime":4},"quadratics":{"amc10":3,"amc12":3,"aime":3},"exponents":{"amc8":4,"amc10":2,"amc12":4,"aime":3},"logarithms":{"amc12":1,"aime":1},"sequences":{"amc8":6,"amc10":4,"amc12":3,"aime":3},"complex-numbers":{"amc12":1,"aime":1},"rational-equations":{"amc12":1},"ratios":{"amc8":10,"amc10":7,"amc12":2},"proportions":{"amc8":4,"amc10":3,"amc12":4},"linear-functions":{"amc12":1},"area":{"amc8":6,"amc10":8,"amc12":5,"aime":8},"similarity":{"amc8":4,"amc10":1,"amc12":2,"aime":1},"coordinate-geometry":{"amc8":4,"amc10":8,"amc12":7,"aime":9},"circle-angles":{},"cyclic-quadrilaterals":{"aime":1},"reflection":{},"mean-and-median":{"amc8":4,"amc10":2,"amc12":1},"equally-likely-outcomes":{"amc8":5,"amc10":2,"amc12":1,"aime":1},"ordered-pair-probability":{"amc8":2},"factors":{"amc8":17,"amc10":9,"amc12":5,"aime":9},"casework":{"amc8":13,"amc10":10,"amc12":5,"aime":9},"remainders":{"amc8":5,"amc10":2,"amc12":2,"aime":2},"product-and-arrangement":{"amc8":9,"amc10":4,"amc12":3,"aime":2},"unordered-selections":{"amc8":4,"amc10":1,"amc12":3,"aime":6},"difference-of-squares":{"amc8":1,"amc10":1,"amc12":1,"aime":1},"circle-and-sector-area":{"amc8":1,"amc10":3,"amc12":2},"prisms-and-cylinders":{"amc8":2,"amc12":1,"aime":1},"geometric-probability":{"amc10":1,"amc12":1},"extrema":{"amc8":1,"amc10":3,"amc12":4,"aime":3},"floor-ceiling":{"aime":1},"recursive-probability":{},"special-right-triangles":{"amc10":1,"amc12":1},"trig-identities":{"amc12":1,"aime":1},"triangle-rules":{"amc12":1,"aime":2},"place-value-bases":{"amc8":4,"amc10":1,"amc12":2,"aime":1},"primes-and-divisors":{"amc8":2,"amc10":1,"amc12":1,"aime":2},"factorial-factors":{"amc8":1,"amc10":1,"amc12":1,"aime":1},"solid-measurement":{"amc8":2,"amc10":1,"amc12":1,"aime":1},"polyhedron-net":{"amc8":1},"plane-transformations":{},"triangle-angles":{},"pairing":{},"evaluation-order":{"amc8":2},"solid-diagonals":{},"recurrence":{},"pythagorean-length":{},"right-triangle-projection":{}};
+  const practiceCounts = {"fractions":{"amc8":5,"amc10":4,"amc12":2},"signed-numbers":{"amc10":1,"amc12":1,"aime":1},"rational-operations":{"amc8":5,"amc10":4,"amc12":2},"expressions":{"amc10":1},"equations":{"amc8":9,"amc10":6,"amc12":3,"aime":1},"systems":{"amc8":2,"amc10":2,"amc12":2,"aime":1},"polynomials":{"amc10":3,"amc12":6,"aime":4},"quadratics":{"amc10":3,"amc12":3,"aime":3},"exponents":{"amc8":4,"amc10":2,"amc12":4,"aime":3},"logarithms":{"amc12":1,"aime":1},"sequences":{"amc8":6,"amc10":4,"amc12":3,"aime":3},"complex-numbers":{"amc12":1,"aime":1},"rational-equations":{"amc12":1},"ratios":{"amc8":10,"amc10":7,"amc12":2},"proportions":{"amc8":4,"amc10":3,"amc12":4},"linear-functions":{"amc12":1},"area":{"amc8":6,"amc10":8,"amc12":5,"aime":8},"similarity":{"amc8":4,"amc10":1,"amc12":2,"aime":1},"coordinate-geometry":{"amc8":4,"amc10":8,"amc12":7,"aime":9},"circle-angles":{},"cyclic-quadrilaterals":{"aime":1},"reflection":{},"mean-and-median":{"amc8":4,"amc10":2,"amc12":1},"equally-likely-outcomes":{"amc8":5,"amc10":2,"amc12":1,"aime":1},"ordered-pair-probability":{"amc8":2},"factors":{"amc8":17,"amc10":9,"amc12":5,"aime":9},"casework":{"amc8":13,"amc10":10,"amc12":5,"aime":9},"remainders":{"amc8":5,"amc10":2,"amc12":2,"aime":2},"product-and-arrangement":{"amc8":9,"amc10":4,"amc12":3,"aime":2},"unordered-selections":{"amc8":4,"amc10":1,"amc12":3,"aime":6},"difference-of-squares":{"amc8":1,"amc10":1,"amc12":1,"aime":1},"circle-and-sector-area":{"amc8":1,"amc10":3,"amc12":2},"prisms-and-cylinders":{"amc8":2,"amc12":1,"aime":1},"geometric-probability":{"amc10":1,"amc12":1},"extrema":{"amc8":1,"amc10":3,"amc12":4,"aime":3},"floor-ceiling":{"aime":1},"recursive-probability":{},"special-right-triangles":{"amc10":1,"amc12":1},"trig-identities":{"amc12":1,"aime":1},"triangle-rules":{"amc12":1,"aime":2},"place-value-bases":{"amc8":4,"amc10":1,"amc12":2,"aime":1},"primes-and-divisors":{"amc8":2,"amc10":1,"amc12":1,"aime":2},"factorial-factors":{"amc8":1,"amc10":1,"amc12":1,"aime":1},"solid-measurement":{"amc8":2,"amc10":1,"amc12":1,"aime":1},"polyhedron-net":{"amc8":1},"plane-transformations":{},"triangle-angles":{},"pairing":{},"evaluation-order":{"amc8":2},"solid-diagonals":{},"recurrence":{},"pythagorean-length":{},"right-triangle-projection":{},"multisets":{}};
   Object.values(practiceCounts).forEach(Object.freeze); Object.freeze(practiceCounts);
   nodes.forEach(n => { n.tags = Object.freeze(n.tags); n.standards = Object.freeze(n.standards); Object.freeze(n); });
   paths.forEach(p => { p.nodes = Object.freeze(p.nodes); Object.freeze(p); });
   // A source tag like symmetry can refer to a geometric move, an algebraic identity or a strategy.
   // Add a specific lesson only for papers and questions whose actual solution uses it.
   const verifiedReviewTags = {
+    "amc8:2019:": { 25: "identical-arrangements-and-distributions" },
     "amc8:2020:": { 21: "sequence-and-path-recurrence" },
     "amc8:2023:": { 2: "plane-transformations", 3: "numerical-substitution" },
     "amc8:2024:": { 4: "paired-sums-and-bounds", 20: "solid-diagonals", 22: "annulus-area" },
     "amc8:2025:": { 15: "paired-sums-and-bounds", 16: "paired-sums-and-bounds" },
-    "amc8:2026:": { 1: "paired-sums-and-bounds", 3: "right-triangle-length", 11: "arc-length" },
-    "amc10:2019:A": { 4: "paired-sums-and-bounds", 8: "plane-transformations" },
+    "amc8:2026:": { 1: "paired-sums-and-bounds", 3: "right-triangle-length", 11: "arc-length", 23: "arc-length" },
+    "amc10:2019:A": { 4: "paired-sums-and-bounds", 8: "plane-transformations", 17: "identical-arrangements-and-distributions" },
     "amc10:2019:B": { 16: "triangle-interior-exterior-angles" },
     "amc10:2020:A": { 8: "paired-sums-and-bounds" },
-    "amc10:2020:B": { 1: "signed-integer-operations" },
+    "amc10:2020:B": { 1: "signed-integer-operations", 5: "identical-arrangements-and-distributions" },
     "amc10:2021:B": { 4: "paired-sums-and-bounds", 5: "factor-pairs" },
     "amc10:2021:C": { 7: "triangle-interior-exterior-angles" },
     "amc10:2022:A": { 18: "plane-transformations", 23: "plane-transformations" },
-    "amc10:2022:B": { 14: "paired-sums-and-bounds" },
+    "amc10:2022:B": { 14: "paired-sums-and-bounds", 24: "optimization" },
     "amc10:2023:B": { 7: "triangle-interior-exterior-angles" },
     "amc10:2024:B": { 23: "sequence-and-path-recurrence" },
     "amc10:2025:A": { 6: "triangle-interior-exterior-angles", 19: "sequence-and-path-recurrence", 21: "paired-sums-and-bounds" },
@@ -137,8 +140,10 @@
     "amc12:2019:A": { 3: "paired-sums-and-bounds", 6: "plane-transformations" },
     "amc12:2019:B": { 8: "paired-sums-and-bounds" },
     "amc12:2020:A": { 6: "plane-transformations" },
+    "amc12:2020:B": { 24: "identical-arrangements-and-distributions" },
     "amc12:2021:B": { 5: "plane-transformations" },
     "amc12:2021:C": { 6: "triangle-interior-exterior-angles" },
+    "amc12:2021:D": { 18: "sequence-and-path-recurrence" },
     "amc12:2023:A": { 15: "horizontal-projection" },
     "amc12:2024:A": { 18: "plane-transformations" },
     "amc12:2024:B": { 18: "sequence-and-path-recurrence" },
@@ -147,7 +152,10 @@
     "amc12:2026:B": { 7: "recursive-probability", 19: "sequence-and-path-recurrence" },
     "aime:2020:I": { 1: "triangle-interior-exterior-angles" },
     "aime:2020:II": { 6: "sequence-and-path-recurrence" },
+    "aime:2021:I": { 4: "identical-arrangements-and-distributions" },
     "aime:2021:II": { 8: "sequence-and-path-recurrence" },
+    "aime:2022:II": { 13: "identical-arrangements-and-distributions" },
+    "aime:2024:I": { 6: "identical-arrangements-and-distributions" },
     "aime:2025:I": { 9: "plane-transformations" },
     "aime:2026:I": { 15: "sequence-and-path-recurrence" }
   };

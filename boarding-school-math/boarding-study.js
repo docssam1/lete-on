@@ -62,7 +62,8 @@
     ["contest-solid-measurement", "입체도형의 부피와 구의 단면"], ["contest-polyhedron", "전개도와 오일러의 다면체 공식"],
     ["contest-figure-transformations", "평행이동·회전·대칭이동"], ["contest-triangle-angles", "삼각형의 내각·외각과 이등변삼각형"],
     ["contest-pairing", "짝을 지어 계산하고 경우 세기"],
-    ["contest-recurrence", "점화식으로 수열과 경로 구하기"]
+    ["contest-recurrence", "점화식으로 수열과 경로 구하기"],
+    ["contest-multisets", "같은 것이 있는 순열과 중복조합"]
   ].forEach(function ([id, title]) {
     register({ id, title, kind: "topic", workbook: true, label: "경시 개념 교재", description: "개념과 단원 연습", href: "./unit-workbook.html?cluster=" + id + "&mode=workbook&audience=student" });
   });

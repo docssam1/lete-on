@@ -8,7 +8,7 @@ const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "gra
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 53);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 54);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -156,7 +156,7 @@ test("sequence and path review connects only questions whose solution uses the r
   const tag = "sequence-and-path-recurrence";
   for (const [program, year, form, number] of [
     ["amc8", 2020, "", 21], ["amc10", 2024, "B", 23], ["amc10", 2025, "A", 19],
-    ["amc10", 2026, "B", 24], ["amc12", 2024, "B", 18], ["amc12", 2026, "B", 19],
+    ["amc10", 2026, "B", 24], ["amc12", 2024, "B", 18], ["amc12", 2026, "B", 19], ["amc12", 2021, "D", 18],
     ["aime", 2020, "II", 6], ["aime", 2021, "II", 8], ["aime", 2026, "I", 15]
   ]) {
     const original = reference.referenceFor(program, year, form, number);
@@ -169,4 +169,20 @@ test("sequence and path review connects only questions whose solution uses the r
   }
   assert.equal(graph.forItem({ id: "contest-recurrence" }).id, "counting");
   assert.deepEqual(graph.forTags(["lattice-paths", "recursion", "recursive-counting"]), []);
+});
+
+test("repeated arrangements and distributions only link confirmed questions", () => {
+  const reference = require("../competition/amc-original-item-concept-reference.js");
+  const tag = "identical-arrangements-and-distributions";
+  const intendedQuestions = [
+    ["amc8", 2019, "", 25], ["amc10", 2019, "A", 17], ["amc10", 2020, "B", 5], ["amc12", 2020, "B", 24],
+    ["aime", 2021, "I", 4], ["aime", 2022, "II", 13], ["aime", 2024, "I", 6]
+  ];
+  const mappedQuestions = reference.entries.filter(entry => graph.reviewTags(entry).includes(tag))
+    .map(({ program, year, form, question }) => [program, year, form, question]);
+  assert.deepEqual(mappedQuestions.map(String).sort(), intendedQuestions.map(String).sort());
+  const misleadingTag = reference.referenceFor("amc8", 2018, "", 23);
+  assert.ok(misleadingTag.sourceConcepts.includes("stars-and-bars"));
+  assert.ok(!graph.reviewTags(misleadingTag).includes(tag));
+  assert.equal(graph.forItem({ id: "contest-multisets" }).id, "counting");
 });

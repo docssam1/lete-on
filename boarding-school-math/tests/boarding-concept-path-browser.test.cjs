@@ -152,7 +152,11 @@ test("new contest concepts open the matching workbook lesson with its source que
     ["aime&year=2021&form=II&grade=10", [8], "8", "recurrence", "unit", "contest-recurrence", 0, "zh-Hans", /路径/],
     ["amc8&year=2026&grade=7", [3], "3", "pythagorean-length", "geometry", "similarity-right-triangles", 2, "en", /similarity/i],
     ["amc12&year=2023&form=A&grade=10", [15], "15", "right-triangle-projection", "geometry", "similarity-right-triangles", 3, "ko", /삼각비/],
-    ["amc8&year=2024&grade=7", [22], "22", "circle-and-sector-area", "geometry", "circles", 3, "zh-Hans", /扇形/]
+    ["amc8&year=2024&grade=7", [22], "22", "circle-and-sector-area", "geometry", "circles", 3, "zh-Hans", /扇形/],
+    ["amc8&year=2019&grade=7", [25], "25", "multisets", "unit", "contest-multisets", 0, "ko", /칸막이/],
+    ["amc10&year=2020&form=B&grade=8", [5], "5", "multisets", "unit", "contest-multisets", 0, "en", /repetition/],
+    ["aime&year=2024&form=I&grade=10", [6], "6", "multisets", "unit", "contest-multisets", 0, "zh-Hans", /可重复组合/],
+    ["amc8&year=2026&grade=7", [23], "23", "circle-and-sector-area", "geometry", "circles", 3, "en", /arc length/i]
   ];
   try {
     for (const [paper, marks, matching, node, course, unit, lesson, locale, title] of cases) {

@@ -355,3 +355,33 @@ test("the recurrence workbook accepts exact values and agrees with path enumerat
   assert.ok(!book.evaluateResponse(items[1], "4.49"));
   assert.match(book.renderVisual(items[5], "en"), /blocked point \(2, 1\)/);
 });
+
+test("repeated arrangements and divider answers agree with directly enumerated outcomes", () => {
+  function orders(letters) {
+    if (!letters.length) return [""];
+    return [...new Set(letters)].flatMap(letter => orders(letters.replace(letter, "")).map(rest => letter + rest));
+  }
+  function distributions(total, allowed) {
+    let count = 0;
+    for (let first = 0; first <= total; first += 1) {
+      for (let second = 0; second <= total - first; second += 1) {
+        if (allowed(first, second, total - first - second)) count += 1;
+      }
+    }
+    return count;
+  }
+  checkAnswers("contest-multisets", [
+    orders("AABBC").length, orders("GGGBBW").filter(s => s.startsWith("W")).length,
+    orders("BBBGGX").filter(s => !s.includes("GG")).length, orders("00118").filter(s => !s.startsWith("0")).length,
+    distributions(6, () => true), distributions(7, (x, y, z) => Math.min(x, y, z) > 0),
+    distributions(10, first => first <= 3),
+    orders("RRRRUUUUU").filter(s => s.startsWith("R") && s.match(/R+|U+/g).length === 4).length,
+    orders("NNEESS").length, orders("RRRWWW").filter(s => s.startsWith("R") && s.endsWith("R")).length,
+    distributions(11, (x, y, z) => x >= 2 && y >= 1 && z >= 3),
+    distributions(12, (x, y, z) => x > 0 && x < y && y < z)
+  ]);
+  const book = workbooks["contest-multisets"];
+  const figureItem = book.pack.workbookItems[5];
+  assert.match(book.renderVisual(figureItem, "en"), /2, 1 and 4 from left to right/);
+  assert.match(book.hintFor(figureItem, "zh-Hans"), /最少数量/);
+});
