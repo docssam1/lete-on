@@ -290,7 +290,7 @@
           "steps": [
             "t = log₂ x라고 두면 log₄ x = t/2야. 변의 길이가 양수여야 하므로 t > 0이야.",
             "양의 넓이를 가지려면 두 변의 길이 합이 나머지 변보다 커야 해. t + t/2 > 3과 3 + t/2 > t에서 2 < t < 6을 얻어. 다른 하나는 t > 0일 때 성립해.",
-            "따라서 4 < x < 64이므로 가능한 정수는 5부터 63까지 59개야."
+            "따라서 4 < x < 64야. 문제에서 x는 정수이므로 5부터 63까지 모두 59개야."
           ],
           "check": "x = 4와 x = 64일 때 왜 넓이가 양수인 삼각형이 생기지 않는지 확인해 봐."
         },
@@ -299,7 +299,7 @@
           "steps": [
             "Let t = log₂ x, so log₄ x = t/2. Positive side lengths require t > 0.",
             "For positive area, the sum of any two sides must exceed the third. The inequalities t + t/2 > 3 and 3 + t/2 > t give 2 < t < 6. The third inequality follows from t > 0.",
-            "Thus 4 < x < 64, so the integers 5 through 63 give 59 choices."
+            "Thus 4 < x < 64. Since x is an integer, the 59 values are 5 through 63."
           ],
           "check": "Check why x = 4 and x = 64 do not form triangles of positive area."
         },
@@ -308,7 +308,7 @@
           "steps": [
             "设 t = log₂ x，则 log₄ x = t/2。边长必须为正，因此 t > 0。",
             "面积为正要求任意两边之和严格大于第三边。由 t + t/2 > 3 和 3 + t/2 > t 得 2 < t < 6。第三个不等式在 t > 0 时成立。",
-            "所以 4 < x < 64，符合条件的整数是5到63，共59个。"
+            "因此 4 < x < 64。题目要求 x 为整数，所以5至63共有59个值。"
           ],
           "check": "检查为什么 x = 4 和 x = 64 都不能得到面积为正的三角形。"
         }
@@ -722,33 +722,33 @@
           "steps": [
             "계수의 집합이 근의 집합과 같으므로 서로 다른 계수는 많아야 두 개야. 세 계수가 모두 같다면 0이 아닌 그 수로 나눈 식은 x² + x + 1이라 실근이 없어. 따라서 계수는 두 종류이고 근도 두 종류야.",
             "a = b라면 근은 a와 c야. 합이 −1이므로 c = −1 − a이고, 곱 조건 ac = c/a에서 c(a² − 1) = 0이야. 따라서 (a, c) = (−1, 0), (1, −2) 두 경우가 나와.",
-            "a = c라면 근은 a와 b야. 곱이 1이라 b = 1/a이고, 합 조건은 a³ + a + 1 = 0이야. 왼쪽은 실수 전체에서 증가하고 −1과 0 사이에서 부호가 바뀌므로 한 경우가 있어.",
+            "a = c이면 두 근의 곱이 1이라 b = 1/a야. 두 근의 합을 적용하면 a³ + a + 1 = 0이야. 좌변은 증가하므로 −1과 0 사이에 해가 하나 있어. 이때 b < −1이라 a와 달라.",
             "b = c라면 같은 곱 조건에서 b(a² − 1) = 0이야. b = 0은 합 조건에서 a = 0을 만들어 불가능해. a = ±1을 비교하면 a = 1, b = c = −1/2만 성립해.",
-            "각각 두 종류의 근과 계수를 실제로 갖고 경우들이 겹치지 않으므로 2 + 1 + 1 = 4개야."
+            "각 경우에서 얻은 계수는 근의 합과 곱을 모두 만족하고 서로 다른 두 근을 줘. 세 경우가 겹치지 않으므로 2 + 1 + 1 = 4개야."
           ],
-          "check": "a = b = 1일 때 다항식을 인수분해하여 두 근이 계수의 두 값과 같은지 확인해 봐."
+          "check": "a = b = 1, c = −2일 때 다항식을 인수분해해 근이 계수 집합과 같은지 확인해 봐."
         },
         "en": {
           "title": "Split according to the repeated coefficient and use the root relations",
           "steps": [
             "The coefficient set has at most two elements. If all three coefficients were equal, division by the nonzero leading coefficient would give x² + x + 1, with no real roots. Thus there are exactly two coefficient values and two distinct roots.",
             "For a = b, the roots are a and c. Their sum is −1, giving c = −1 − a. Their product condition ac = c/a gives c(a² − 1) = 0. The pairs (a, c) are (−1, 0) and (1, −2).",
-            "For a = c, the product of roots a and b is one, so b = 1/a. The sum condition becomes a³ + a + 1 = 0. The left side is strictly increasing and changes sign between −1 and 0, giving one case.",
+            "If a = c, the root product is 1, so b = 1/a. The root sum gives a³ + a + 1 = 0. The left side increases and has one zero in (−1, 0). Then b < −1, distinct from a.",
             "For b = c, the product condition gives b(a² − 1) = 0. The sum condition excludes b = 0 because it forces a = 0. Trying a = ±1 leaves only a = 1 and b = c = −1/2.",
-            "Each solution has two distinct values, so the cases are disjoint. There are 2 + 1 + 1 = 4 polynomials."
+            "The candidates all satisfy both root relations and have two distinct roots. The cases are disjoint, giving 2 + 1 + 1 = 4 polynomials."
           ],
-          "check": "Factor the polynomial when a = b = 1 and verify its root and coefficient sets."
+          "check": "For a = b = 1 and c = −2, factor the polynomial and compare its root set with its coefficient set."
         },
         "zh-Hans": {
           "title": "按重复系数的位置分类，利用根与系数的关系",
           "steps": [
             "系数集合至多有两个元素。若三个系数相同，除以非零的首项系数得到 x² + x + 1，没有实根。因此系数恰有两个不同的值，两根也不同。",
             "若 a = b，两根是 a 和 c。根的和为 −1，所以 c = −1 − a。根的积满足 ac = c/a，因此 c(a² − 1) = 0。得到 (a, c) = (−1, 0) 或 (1, −2)。",
-            "若 a = c，两根 a、b 的积为1，所以 b = 1/a。根的和给出 a³ + a + 1 = 0。左边严格递增，并在 −1 与0之间变号，所以有一种。",
+            "当 a = c 时，两根之积为1，所以 b = 1/a。代入根之和得 a³ + a + 1 = 0。左边递增，在 (−1, 0) 内恰有一解。此时 b < −1，与 a 不同。",
             "若 b = c，根的积给出 b(a² − 1) = 0。若 b = 0，由根的和又有 a = 0，不合题意。检验 a = ±1，只有 a = 1、b = c = −1/2 成立。",
-            "各个解中只有两个不同的系数值，所以三类互不重叠。共有 2 + 1 + 1 = 4 个。"
+            "所得各组系数都满足根之和与根之积的关系，且有两个不同的根。三种情况互不重叠，所以有 2 + 1 + 1 = 4 个多项式。"
           ],
-          "check": "当 a = b = 1 时，把所得多项式因式分解，核对两根的集合与系数集合。"
+          "check": "当 a = b = 1、c = −2 时，分解多项式并比较根的集合与系数的集合。"
         }
       }
     },

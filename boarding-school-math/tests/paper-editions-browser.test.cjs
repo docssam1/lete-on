@@ -773,7 +773,8 @@ for(const [program,year,form,number,firstMark,lastMark] of [
  ['amc12',2020,'B',1,'odd-sums-build-square-numbers','odd-sums-add-square-roots'],
  ['amc10',2019,'A',1,'powers-first-outside-equals-one','powers-second-and-total'],
  ['amc10',2019,'B',1,'water-equal-filled-volumes','water-capacity-ratio'],
- ['amc12',2019,'A',1,'circle-area-increase-from-radius','circle-area-percent-relative-to-original']
+ ['amc12',2019,'A',1,'circle-area-increase-from-radius','circle-area-percent-relative-to-original'],
+ ['amc12',2019,'B',8,'alternating-terms-equal-at-reflection','alternating-terms-opposite-parity']
 ]){
 test(year+' AMC '+program.slice(3)+' '+form+' has a checked diagram for every worked step and shares it across both reviews',async()=>{
  const paper={program,year,form};
