@@ -560,7 +560,7 @@
           "steps": [
             "Let A be the bottom vertex of the square and B its upper-left vertex in the original diagram. AB rises by 4, and AB = 5, so its horizontal displacement has length 3. A perpendicular square side swaps these horizontal and vertical lengths.",
             "Put the rectangle’s lower-left corner at the origin. The square’s right vertex D has horizontal coordinate 8, so A is (4, 0). This gives B = (1, 4), the upper vertex C = (5, 7), and D = (8, 3).",
-            "From D towards C, the top edge of the rectangle is one unit higher. The full side moves 3 left for 4 up, so at this intersection the x-coordinate is 8 − 3/4 = 29/4. The outer triangle has base 29/4 − 1 = 25/4 and height 3.",
+            "From D towards C, the top edge is one unit higher. The side moves 3 left for 4 up, so it meets the edge at x = 8 − 3/4 = 29/4. The outer triangle has base 25/4 and height 3.",
             "The common area is 25 − (25/4) × 3 ÷ 2 = 125/8."
           ],
           "check": "Read the two legs of the small right triangle between the top-edge intersection and D."
@@ -626,7 +626,7 @@
           "steps": [
             "아홉 계수가 각각 0 또는 1이라 계수행렬은 2⁹ = 512개야. 영벡터 이외의 해가 없는 것은 세 행벡터가 일차독립인 경우야.",
             "일차독립이려면 세 행이 모두 영벡터가 아니고 서로 달라야 해. 이러한 순서 있는 행 선택은 7 × 6 × 5 = 210가지야.",
-            "서로 다른 세 행이 일차종속이면 관계식의 한쪽에 두 행의 양의 배수의 합, 다른 쪽에 나머지 행의 양의 배수를 놓을 수 있어. 한쪽의 두 행에 1이 겹치면, 한쪽에만 1이 있는 위치와 비교할 때 합의 양수 성분이 서로 달라져. 그러므로 두 행의 1은 겹치지 않고, 세 번째 행은 두 행의 합이야.",
+            "세 행이 종속이면 한 행을 나머지 두 행의 양의 계수 결합으로 나타낼 수 있어. 그 결과도 0과 1인 행이므로 양의 성분은 모두 같아야 해. 1인 자리가 겹치면 합이 더 커져 불가능해. 겹치지 않을 때 두 계수는 모두 1이고, 세 번째 행은 두 행의 합이야.",
             "합인 행에 1이 두 개라면 그 자리 선택이 3가지야. 1이 세 개라면 홀로 1을 갖는 행의 자리 선택이 3가지야. 이런 종속인 세 행은 순서 없이 6가지, 순서를 세면 6 × 6 = 36가지야.",
             "일차독립 계수행렬은 210 − 36 = 174개야. 따라서 영이 아닌 해를 갖는 연립방정식은 512 − 174 = 338개야."
           ],
@@ -637,7 +637,7 @@
           "steps": [
             "Each of nine entries is 0 or 1, giving 2⁹ = 512 coefficient matrices. The system has only the zero solution exactly when the three rows are linearly independent.",
             "Independent rows must be distinct and nonzero. There are 7 × 6 × 5 = 210 ordered selections of that kind.",
-            "If three such rows are dependent, a positive multiple of one row is the sum of positive multiples of the other two. If the two summands had a shared 1, the resulting entry there would exceed an entry where just one has a 1. A multiple of a binary row cannot have unequal positive entries. Thus the 1s in the two summands are disjoint, and the third row is their sum.",
+            "One row is a positive combination of the other two. All nonzero entries in that combination must equal 1, so the two rows cannot share a 1. On disjoint supports both coefficients are 1. Thus the third row is their sum.",
             "For a sum row with two 1s, there are three choices of the two positions. For a sum row with three 1s, there are three choices of which position belongs to the singleton summand. The six dependent triples have 6 × 6 = 36 row orders.",
             "There are 210 − 36 = 174 independent matrices, so 512 − 174 = 338 systems have a nonzero solution."
           ],
@@ -648,7 +648,7 @@
           "steps": [
             "九个系数各取0或1，有 2⁹ = 512 个系数矩阵。方程组只有零解，当且仅当三个行向量线性无关。",
             "线性无关的三行必须非零且互不相同，共有 7 × 6 × 5 = 210 种有序选择。",
-            "若这样的三行线性相关，可把一行的正倍数写成另两行的正倍数之和。若相加的两行在某处都有1，该处的和会大于只有一行取1处的和。但一个只含0和1的行向量取正倍数后，所有正分量必须相等。因此相加的两行取1的位置不重叠，第三行就是两行之和。",
+            "若三行线性相关，一行可写成另两行的正系数线性组合。结果仍是0与1，所以所有非零分量都等于1。两行若在同一位置为1，该位置的和会较大，因此不能重叠。不重叠时两系数均为1，所以第三行是另外两行的和。",
             "和向量有两个1时，选这两个位置有3种。和向量有三个1时，选出只含一个1的加数所在位置有3种。这6组相关的三行共有 6 × 6 = 36 种排列。",
             "所以线性无关的矩阵有 210 − 36 = 174 个，有非零解的方程组有 512 − 174 = 338 个。"
           ],
@@ -669,7 +669,7 @@
             "세 칸이면 그 세 칸이 모두 자신의 3 × 3 이웃 영역에 들어오는 칸만 색칠돼. 영역에 자기 자신도 넣으면, 처음에 색칠한 칸은 다른 두 칸을 보아야 하고 빈 칸은 세 칸을 모두 보아야 하기 때문이야.",
             "따라서 중앙만 남으려면 세 칸이 안쪽 격자의 맨 윗줄, 맨 아랫줄, 맨 왼쪽 열, 맨 오른쪽 열에 모두 걸쳐야 해. 한쪽이라도 비면 그 반대 방향으로 중앙에서 한 칸 옮겨도 세 칸을 모두 볼 수 있어.",
             "안쪽 아홉 칸에서 세 칸을 고르는 경우는 84가지야. 바깥 줄이나 열 하나를 뺀 경우 4 × 20을 빼고, 이웃한 두 경계를 함께 뺀 경우 4 × 4와 마주 보는 두 경계를 뺀 경우 2 × 1을 더해. 세 경계를 빼면 남은 칸이 두 개 이하여서 84 − 80 + 16 + 2 = 22가지야.",
-            "네 칸이면 중앙 둘레의 세 칸은 서로 이웃하면 안 돼. 이미 중앙과 이웃하므로 서로 이웃하면 색칠이 남아. 변의 가운데 칸 두 개를 고르면 서로 마주 보아야 하고, 그러면 모든 꼭짓점 칸이 둘 중 하나와 이웃해. 따라서 꼭짓점 칸이 적어도 둘이고, 마주 보는 꼭짓점 두 칸은 모든 변의 가운데 칸과 이웃하므로 같은 변 양 끝의 꼭짓점 칸이 포함돼. 그 사이 칸은 양 끝과 중앙을 보아 새로 색칠되므로 네 칸인 경우는 없어."
+            "중앙 둘레의 세 칸은 서로 이웃할 수 없어. 마주 보는 변 가운데 두 칸은 모든 꼭짓점과 이웃해. 가운데 칸 하나면 두 꼭짓점은 반대편 같은 변에 있어. 꼭짓점 세 개 중에도 같은 변에 두 개가 있어. 그 사이 칸은 중앙과 양 끝을 보아 색칠돼."
           ],
           "check": "처음 세 칸 중 하나가 중앙이라면 어떤 두 칸을 함께 골라야 네 경계에 모두 걸칠까?"
         },
@@ -679,8 +679,8 @@
             "For the centre to be filled afterwards, the initial grid has either three filled cells in all or four filled cells including the centre.",
             "With three filled cells, a cell is filled after the change exactly when its 3 × 3 neighbourhood, including itself, contains all three. A filled cell then sees the other two, while an empty cell sees all three.",
             "Only the centre has this property exactly when the three cells reach the top, bottom, left and right sides of the inner grid. If a side is missed, moving one cell away from that side still leaves all three within the neighbourhood.",
-            "There are 84 ways to choose three of the nine cells. Subtract 4 × 20 ways that miss a specified side. Restore 4 × 4 for missing two adjacent sides and 2 × 1 for missing two opposite sides. Missing three leaves fewer than three cells. The count is 84 − 80 + 16 + 2 = 22.",
-            "With four filled cells the three neighbours of the centre must be pairwise nonadjacent: each already sees the centre. Two selected edge-middle cells would have to be opposite, leaving no possible corner. Hence there are at least two corners. Opposite corners would exclude all edge-middle cells, so some selected corners share a side. The intervening cell sees those two corners and the centre, so it also fills. No four-cell pattern works."
+            "Start with 84 choices. Subtract 4 × 20 for a missed side. Add back 4 × 4 for adjacent pairs of missed sides and 2 × 1 for opposite pairs. Three missed sides leave too few cells. The count is 84 − 80 + 16 + 2 = 22.",
+            "The three neighbours cannot touch. Two opposite edge middles block all corners. With one edge middle, both corners lie opposite it. With three corners, two share a side. The middle of that side sees three and fills."
           ],
           "check": "If the centre is one of the original three cells, which pairs of other cells reach all four sides?"
         },
@@ -691,7 +691,7 @@
             "初始有三个涂色格时，一个格子变换后涂色，当且仅当以它为中心、包含自身的 3 × 3 区域涵盖全部三个涂色格。原来有色就看到另外两个，原来无色就看到三个。",
             "要使只有中心满足条件，三个涂色格必须分别到达内方格的上、下、左、右四条边。若没到达某条边，从中心向那条边的反方向移一格，仍能看到三个格。",
             "九格选三格有84种。减去漏掉某一边的 4 × 20 种。漏掉相邻两边的 4 × 4 种及漏掉相对两边的 2 × 1 种各被多减一次，因此加回。漏掉三边不足三格。共 84 − 80 + 16 + 2 = 22 种。",
-            "初始有四个涂色格时，中心外的三个必须互不相邻，否则某格既与中心相邻，也与另一个涂色格相邻，便会保留。若选两个边中格，它们必须相对，却会排除每个角格，所以至少选了两个角格。相对的角格会排除所有边中格，因此必有同一边的两个角格，中间格看到两个角格及中心，便会涂色。因此四格情形没有解。"
+            "中心外的三格不能相邻。若选两个边中格，它们必须相对，此时四个角格都不能选。若只选一个边中格，两个角格都在它的对边。若选三个角格，也必有两个同边。两角的中间格与中心及两角相邻，所以也会被涂色。"
           ],
           "check": "若起初的三个格中有中心格，另外哪两格能使图案到达四条边？"
         }
@@ -796,7 +796,7 @@
             "Let r be a candidate radius and d its centre’s distance from the origin. Tangency to radius 2 requires d = r + 2 or d = |r − 2|. Tangency to radius 8 requires d = r + 8 or d = |r − 8|.",
             "The compatible pairs (r, d) are (3, 5) from r + 2 = 8 − r, and (5, 3) from |r − 2| = |r − 8|. The option r + 8 is larger than either distance allowed by the small circle.",
             "The third circle has centre (5, 0) and radius √3. For either candidate radius the distance to this centre is r + √3 or r − √3.",
-            "The possible centres are intersections of the circle of radius d about the origin with a circle of one of those distances about (5, 0). Both distances lie strictly between 0 and 10 for r = 3 and between 2 and 8 for r = 5. Thus each distance gives two intersections, or four circles per radius.",
+            "A candidate centre is at distance d from O and r ± √3 from (5, 0). The latter distances are between 0 and 10 for d = 5, and between 2 and 8 for d = 3. Each gives two intersections, so each radius gives four circles.",
             "The sum of the areas is 4 × 3²π + 4 × 5²π = 136π."
           ],
           "check": "What would happen to the count if the radii of the centre-location circles added to or differed by 5?"
@@ -835,7 +835,7 @@
           "steps": [
             "The first duration is less than 1, so she always takes a second step. She stops there if t₁ + t₂ > 1 and takes a third step if t₁ + t₂ < 1. The diagonal of the unit square gives probability 1/2 for each.",
             "The durations are independent of the distances. With two steps, the region x₁ + x₂ > 1 is half of a unit square, giving probability 1/2.",
-            "With three steps, the points with distance sum at most 1 form a tetrahedron in the unit cube whose three intercepts are 1. Its base area is 1/2 and height is 1, giving volume 1/6. The chance of exceeding 1 is 5/6.",
+            "With three steps, a total distance at most 1 forms a tetrahedron with unit intercepts. Its base area is 1/2 and height is 1, so the volume is 1/6. The probability of exceeding 1 is 5/6.",
             "Combining the cases gives (1/2) × (1/2) + (1/2) × (5/6) = 2/3."
           ],
           "check": "Why does knowing that she stops after step two leave the distributions of x₁ and x₂ unchanged?"

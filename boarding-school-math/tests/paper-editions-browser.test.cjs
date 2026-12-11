@@ -755,7 +755,8 @@ for(const [program,year,form,number,firstMark,lastMark] of [
  ['amc10',2023,'B',1,'juice-divide-four','juice-one-sixth'],
  ['amc12',2023,'A',6,'log-midpoint-chord','log-midpoint-product'],
  ['amc12',2023,'B',7,'radicand-change-variable','radicand-sign-chart'],
- ['amc10',2022,'A',1,'nested-fraction-start','nested-fraction-finish']
+ ['amc10',2022,'A',1,'nested-fraction-start','nested-fraction-finish'],
+ ['amc10',2022,'B',1,'operation-left-expression','operation-right-expression']
 ]){
 test(year+' AMC '+program.slice(3)+' '+form+' has a checked diagram for every worked step and shares it across both reviews',async()=>{
  const paper={program,year,form};
