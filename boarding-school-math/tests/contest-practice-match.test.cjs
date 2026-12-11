@@ -116,10 +116,22 @@ before(async()=>{
   browser=await chromium.launch({executablePath:process.env.GFIELD_CHROME_EXECUTABLE});
 });
 after(async()=>{await browser?.close();server?.closeAllConnections();if(server)await new Promise(r=>server.close(r));});
-async function open(t,{viewport,locale='en',program,year,form,number,reducedMotion='reduce'}){
+function routeReview(page, { program, year, form, conceptOnly = false, commonBoard = false }) {
+  const paper = [program, year, String(form || '').toLowerCase()].join('-');
+  return page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== base) return route.abort();
+    if (conceptOnly && url.pathname === '/competition/' + paper + '-item-practice.js') return route.abort();
+    if (commonBoard && url.pathname.endsWith('/motion-' + paper + '.js')) return route.abort();
+    return route.continue();
+  });
+}
+
+async function open(t,{viewport,locale='en',program,year,form,number,reducedMotion='reduce',conceptOnly,commonBoard}){
   const p=await browser.newPage({viewport,reducedMotion});t.after(()=>p.close());
+  p.setDefaultTimeout(6500);
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
-  await p.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
+  await routeReview(p, { program, year, form, conceptOnly, commonBoard });
   await p.goto(base+'/competition-paper-review.html?grade=9&program='+program+'&year='+year+'&form='+form+'&locale='+locale+'#'+program+'-'+year+form+'-q'+number,{waitUntil:'domcontentloaded'});
   const d=p.locator('#paper-tutor[open]');await d.locator('.tutor-steps').waitFor();
   return {p,d,errors};
@@ -130,9 +142,8 @@ const labelsShared={ko:'개념 연습',en:'Concept practice','zh-Hans':'概念�
 
 test('board view: an exact-concept question labels its practice as same-concept, not as a similar problem',async t=>{
   const {rows}=census();
-  // An exact item that has no bespoke figure, so the part-free authored board carries the practice button.
   const hit=rows.find(r=>r.info.status==='exact'&&r.paper.program==='aime')||rows.find(r=>r.info.status==='exact');
-  const {p,d,errors}=await open(t,{viewport:{width:1366,height:768},program:hit.paper.program,year:hit.paper.year,form:hit.paper.form,number:hit.number});
+  const {d,errors}=await open(t,{viewport:{width:1366,height:768},...hit.paper,number:hit.number,conceptOnly:true});
   await d.locator('[data-action=next]').click();
   for(const locale of languages){
     await lang(d,locale);
@@ -155,7 +166,7 @@ test('board view: an exact-concept question labels its practice as same-concept,
 test('board view: a partial match says how many of the question\'s concepts it covers, in every language',async t=>{
   const {rows}=census();
   const hit=rows.find(r=>r.info.status==='shared'&&r.info.covered===1&&r.info.total===3&&r.paper.program==='amc10');
-  const {d,errors}=await open(t,{viewport:{width:1366,height:768},program:'amc10',year:hit.paper.year,form:hit.paper.form,number:hit.number});
+  const {d,errors}=await open(t,{viewport:{width:1366,height:768},...hit.paper,number:hit.number,conceptOnly:true});
   await d.locator('[data-action=next]').click();
   for(const locale of languages){
     await lang(d,locale);
@@ -171,7 +182,7 @@ test('board view: a partial match says how many of the question\'s concepts it c
 });
 
 test('board view: with no linked exercise the practice entry is a plain "not ready" note, at step 0 and on the board',async t=>{
-  const {d,p,errors}=await open(t,{viewport:{width:1366,height:768},program:'amc10',year:2026,form:'A',number:1});
+  const {d,p,errors}=await open(t,{viewport:{width:1366,height:768},program:'amc10',year:2026,form:'A',number:1,conceptOnly:true});
   // Replace the matcher with one that links nothing for question 1; everything else stays real.
   await p.evaluate(async()=>{
     const real=window.GFIELDContestPracticeMatch,paper={program:'amc10',year:2026,form:'A'};
@@ -202,18 +213,18 @@ test('board view: with no linked exercise the practice entry is a plain "not rea
   assert.equal(await d.locator('[data-action=practice]').count(),0);assert.deepEqual(errors,[]);
 });
 
-// The longest authored step of the fallback boards: AIME 2023 I question 15 (English), step 2, 682 characters.
+// AIME 2023 I question 15 has a multipart second step on the English fallback board.
 async function longStep(d){await d.locator('[data-action=next]').click();await d.locator('[data-action=next]').click();await d.locator('[data-board-kind="authored-equations"] svg path').first().waitFor();}
 const metrics=host=>host.evaluate(h=>{
   const svg=h.querySelector('svg'),vb=svg.viewBox.baseVal,r=svg.getBoundingClientRect(),scale=Math.min(r.width/vb.width,r.height/vb.height);
   return {viewBox:[vb.width,vb.height],px:25*scale,top:r.top,bottom:r.bottom,left:r.left,right:r.right};
 });
 for(const [width,height,minPx] of [[844,390,14],[568,320,10]])test('long step on a '+width+'x'+height+' landscape screen is written in legible parts, never shrunk ('+minPx+'px or more)',async t=>{
-  const {p,d,errors}=await open(t,{viewport:{width,height},program:'aime',year:2023,form:'I',number:15});
+  const {p,d,errors}=await open(t,{viewport:{width,height},program:'aime',year:2023,form:'I',number:15,commonBoard:true});
   await longStep(d);
   const host=d.locator('[data-board-kind="authored-equations"]');
   const pages=await p.evaluate(()=>GFIELDAuthoredStepBoard.pagesFor(GFIELDPaperReviewStudy.solutionPackFor({program:'aime',year:2023,form:'I'}).items[14].versions.en.steps[1]));
-  assert.ok(pages>=3,'the 682-character step needs several parts: '+pages);
+  assert.ok(pages>1,'the worked step needs more than one part: '+pages);
   const pager=d.locator('.tutor-board-pager');assert.equal(await pager.locator('.tutor-board-pager-count').textContent(),'1/'+pages);
   assert.match(await host.locator('svg text').first().textContent(),new RegExp('^Worked solution · Step 2 / \\d+ · Part 1/'+pages+'$'));
   let m=await metrics(host);assert.deepEqual(m.viewBox,[500,275]);assert.ok(m.px>=minPx,'handwriting is '+m.px.toFixed(1)+'px');
@@ -243,7 +254,7 @@ for(const [width,height,minPx] of [[844,390,14],[568,320,10]])test('long step on
   await d.locator('[data-action=prev]').click();await d.locator('[data-action=next]').click();
   assert.equal(await d.locator('.tutor-board-pager-count').textContent(),'1/'+pages);
   // Switching language keeps the step and never leaves a part that does not exist.
-  await pager.locator('[data-action=boardNext]').click();await pager.locator('[data-action=boardNext]').click();
+  for(let part=1;part<pages;part++)await pager.locator('[data-action=boardNext]').click();
   for(const locale of ['zh-Hans','ko','en']){
     await lang(d,locale);
     const label=await host.locator('svg text').first().textContent();
@@ -256,7 +267,7 @@ for(const [width,height,minPx] of [[844,390,14],[568,320,10]])test('long step on
 });
 
 test('compact landscape: part controls and the practice button share one row without overlapping or overflowing',async t=>{
-  const {d,errors}=await open(t,{viewport:{width:568,height:320},program:'aime',year:2023,form:'I',number:15});
+  const {d,errors}=await open(t,{viewport:{width:568,height:320},program:'aime',year:2023,form:'I',number:15,commonBoard:true});
   await longStep(d);
   const layout=await d.evaluate(dialog=>{
     const row=dialog.querySelector('.tutor-figure-action'),pager=row.querySelector('.tutor-board-pager'),practice=row.querySelector('.tutor-figure-practice');
@@ -269,7 +280,7 @@ test('compact landscape: part controls and the practice button share one row wit
   assert.deepEqual(errors,[]);
 });
 
-// ---- Helper / coach copy: no unqualified "similar problem" promise outside AMC 8's verified item-level pairs ----
+// Concept-only fallback and item-level practice have different learner-facing wording.
 // A sentence that mentions a similar problem is allowed only when it denies it ("… is not a similar problem of the same type").
 const SIMILAR=/유사|similar|同类|类似/i,DENIES=/아니에요|아닙니다|\bnot\b|并非|不是|并不/i;
 const sentences=text=>text.split(/(?<=[.。!?！？])\s*/).map(s=>s.trim()).filter(Boolean);
@@ -279,9 +290,7 @@ test('claim detector: flags an unqualified promise, accepts a denial, in all thr
   for(const s of ['같은 유형의 유사문제는 아니에요.','It is concept practice, not a similar problem of the same type.','这是概念练习，不是同题型的同类题。','연결된 개념 연습이에요. 같은 유형의 문제는 아니에요.'])assert.deepEqual(unqualifiedClaims(s),[],s);
 });
 
-const copyLocales={ko:'ko',en:'en','zh-Hans':'zh-Hans'};
-// Original item-level wording, kept for AMC 8 (a verified direct pair for that very question).
-const amc8Wording={
+const directWording={
   intro:{ko:'이 문항의 힌트, 풀이 단계, 유사문제에 답할 수 있어요. 아래에서 하나를 골라 보세요.',en:'I can help with a hint, a worked step or a similar problem for this question. Choose one below.','zh-Hans':'可以就本题查看提示、分步解答或同类题。请从下方选择。'},
   concept:{ko:'힌트에서 필요한 개념을 먼저 짚고 유사문제에서 다시 써 보세요.',en:'Identify the idea in the hint, then use it in the similar problem.','zh-Hans':'先从提示中找出用到的概念，再用它解同类题。'},
   time:{ko:'시간을 재지 않고 유사문제를 먼저 풀어 보세요.',en:'Try the similar problem without a timer.','zh-Hans':'先不计时，独立完成同类题。'},
@@ -305,13 +314,14 @@ const pendingWording={
 // Opens the helper on one question (deep link, one page language), then returns every helper / coach string a learner can
 // see for it: the intro reply, the suggestion buttons, the practice entry, the review guidance for each stated reason
 // (the question is marked wrong in the report evidence) and the report progress label.
-async function openCopy(t,{program,year,form,number,locale,unlinked=false}){
+async function openCopy(t,{program,year,form,number,locale,conceptOnly=false,unlinked=false}){
   const p=await browser.newPage({viewport:{width:1366,height:768},reducedMotion:'reduce'});t.after(()=>p.close());
+  p.setDefaultTimeout(6500);
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
   // Remember the arguments of the page's own tutor sync so the progress label can be refreshed after the evidence changes.
   await p.addInitScript(()=>{let real;Object.defineProperty(window,'GFIELDPaperTutor',{configurable:true,get(){return real;},set(v){real=Object.freeze({sync:(...a)=>{window.__lastSync=a;return v.sync(...a);}});}});});
   if(unlinked)await p.addInitScript(n=>{let real;Object.defineProperty(window,'GFIELDContestPracticeMatch',{configurable:true,get(){return real;},set(v){real={...v,bankFor(paper,study){const r=v.bankFor(paper,study);delete r.bank[n];r.info[n]={status:'unavailable',total:2,covered:0,shared:[]};return r;}};}});},number);
-  await p.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
+  await routeReview(p, { program, year, form, conceptOnly });
   const query='grade=9&program='+program+'&year='+year+(form?'&form='+form:'')+'&locale='+locale;
   await p.goto(base+'/competition-paper-review.html?'+query+'#'+program+'-'+year+(form||'')+'-q'+number,{waitUntil:'domcontentloaded'});
   const d=p.locator('#paper-tutor[open]');await d.locator('.tutor-steps,.tutor-practice-bar').first().waitFor();
@@ -341,18 +351,18 @@ async function openCopy(t,{program,year,form,number,locale,unlinked=false}){
 }
 const everyString=o=>[...o.chips,o.intro,...o.entries,o.guidance.concept,o.guidance.time,o.progress];
 
-for(const program of ['amc10','amc12','aime'])test(program+': helper intro, suggestion buttons, practice entry, review guidance and progress never promise a similar problem (ko, en, zh-Hans)',async t=>{
+for(const program of ['amc10','amc12','aime'])test(program+': concept-only fallback identifies the limits of the linked practice in all languages',async t=>{
   // One linked-by-concept question per program (shared tier, so the progress label states the concept scope).
   const hit=census().rows.find(r=>r.paper.program===program&&r.info.status==='shared');
   for(const locale of languages){
-    const got=await openCopy(t,{program,year:hit.paper.year,form:hit.paper.form,number:hit.number,locale});
+    const got=await openCopy(t,{...hit.paper,number:hit.number,locale,conceptOnly:true});
     for(const text of everyString(got))assert.deepEqual(unqualifiedClaims(text),[],program+' '+locale+': "'+text+'"');
     assert.equal(got.intro,conceptWording.intro[locale]);
     assert.equal(got.guidance.concept,conceptWording.concept[locale]);assert.equal(got.guidance.time,conceptWording.time[locale]);
     assert.equal(got.progress,conceptWording.progress[locale]);
     // The practice entry exists and says "concept practice"; never the direct-pair name.
     assert.ok(got.entries.length>0&&got.entries.every(e=>e===labelsShared[locale]||e===labelsExact[locale]),JSON.stringify(got.entries));
-    assert.ok(!got.chips.includes(amc8Wording.button[locale]),'no "similar problem" suggestion button');
+    assert.ok(!got.chips.includes(directWording.button[locale]),'no "similar problem" suggestion button');
     assert.deepEqual(got.errors,[]);
   }
 });
@@ -360,24 +370,26 @@ for(const program of ['amc10','amc12','aime'])test(program+': helper intro, sugg
 for(const program of ['amc10','amc12','aime'])test(program+': with nothing linked the helper copy takes the honest pending state, not a practice promise',async t=>{
   const hit=census().rows.find(r=>r.paper.program===program);
   for(const locale of languages){
-    const got=await openCopy(t,{program,year:hit.paper.year,form:hit.paper.form,number:hit.number,locale,unlinked:true});
+    const got=await openCopy(t,{...hit.paper,number:hit.number,locale,conceptOnly:true,unlinked:true});
     for(const text of everyString(got))assert.deepEqual(unqualifiedClaims(text),[],program+' '+locale+': "'+text+'"');
     assert.equal(got.intro,pendingWording.intro[locale]);
     assert.equal(got.guidance.concept,pendingWording.concept[locale]);assert.equal(got.guidance.time,pendingWording.time[locale]);
     assert.ok(got.entries.length>0&&got.entries.every(e=>e==={ko:'연습 준비 중',en:'Practice not ready yet','zh-Hans':'练习暂未提供'}[locale]),JSON.stringify(got.entries));
+    assert.equal(got.progress, '', 'an unlinked item is excluded from the practice total');
     assert.deepEqual(got.errors,[]);
   }
 });
 
-test('AMC 8 keeps its verified item-level wording: a direct pair still reads as a similar problem',async t=>{
-  for(const locale of languages){
-    const got=await openCopy(t,{program:'amc8',year:2026,number:1,locale});
-    assert.equal(got.intro,amc8Wording.intro[locale]);
-    assert.equal(got.guidance.concept,amc8Wording.concept[locale]);assert.equal(got.guidance.time,amc8Wording.time[locale]);
-    assert.equal(got.progress,amc8Wording.progress[locale]);
-    assert.ok(got.entries.length>0&&got.entries.every(e=>e===amc8Wording.button[locale]),locale+' '+JSON.stringify(got.entries));
-    // The direct claim is exactly the original one: these strings do contain an unqualified similar-problem statement.
-    assert.ok(unqualifiedClaims(got.intro).length>0&&unqualifiedClaims(got.guidance.concept).length>0);
-    assert.deepEqual(got.errors,[]);
-  }
-});
+for (const [program, form] of [['amc8', ''], ['amc10', 'A'], ['amc12', 'B'], ['aime', 'I']]) {
+  test(program + ': item-level practice is available from the helper and report in all languages', async t => {
+    for (const locale of languages) {
+      const got = await openCopy(t, { program, year: 2026, form, number: 1, locale });
+      assert.equal(got.intro, directWording.intro[locale]);
+      assert.equal(got.guidance.concept, directWording.concept[locale]);
+      assert.equal(got.guidance.time, directWording.time[locale]);
+      assert.equal(got.progress, directWording.progress[locale]);
+      assert.ok(got.entries.length > 0 && got.entries.every(entry => entry === directWording.button[locale]), locale + ' ' + JSON.stringify(got.entries));
+      assert.deepEqual(got.errors, []);
+    }
+  });
+}

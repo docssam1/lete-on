@@ -124,7 +124,7 @@
   function numbers(rows=evidence()){return pack.items.map(q=>q.number).filter(i=>!missedOnly||rows.has(i));}
   function restore(){try{return JSON.parse(localStorage.getItem('gfield-reviewed-practice-v1:'+id))||{};}catch{return {};}}
   function save(){try{localStorage.setItem('gfield-reviewed-practice-v1:'+id,JSON.stringify(records));}catch{} updateProgress();}
-  // Item-specific practice is real only when the dedicated AMC 8 bank supplies this exact item and it is the entry in use.
+  // A direct pair must come from the current paper and item.
   function isDirect(no,p=pack?.paper){
     if(!p||!bank)return false;
     const authored = pack?.itemSpecific?.[no];
@@ -157,10 +157,11 @@
   }
   const pendingNote=()=>{const s=el('span','tutor-practice-pending',practiceCopy[lang].pending);s.setAttribute('role','note');s.dataset.practiceBasis='unavailable';return s;};
   function updateProgress(){
-    const e=$('tutor-report-progress'), rows=evidence(), language=document.documentElement.lang;
-    e.hidden=!id||!rows.size||locked();if(e.hidden){e.textContent='';return;}
-    const count=[...rows.keys()].filter(no=>records[no]===true).length;
-    const size=rows.size, directCount=[...rows.keys()].filter(no=>isDirect(no)).length;
+    const e=$('tutor-report-progress'), language=document.documentElement.lang;
+    const linkedQuestions=[...evidence().keys()].filter(no=>bank?.[no]);
+    e.hidden=!id||!linkedQuestions.length||locked();if(e.hidden){e.textContent='';return;}
+    const count=linkedQuestions.filter(no=>records[no]===true).length;
+    const size=linkedQuestions.length, directCount=linkedQuestions.filter(no=>isDirect(no)).length;
     const kind=directCount===size?'direct':directCount===0?'concept':'mixed';
     // Only an all-direct set says similar problems; concept practice states its scope; a mixed set is named neutrally.
     const scope=kind!=='concept'?'':practiceCopy[language.startsWith('en')?'en':language.startsWith('zh')?'zh-Hans':'ko'].progressScope;
