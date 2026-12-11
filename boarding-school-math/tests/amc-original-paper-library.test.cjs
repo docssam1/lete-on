@@ -39,6 +39,12 @@ test("year and form routes preserve LIVE archives including all four 2026 forms"
   assert.equal(library.printRoute("amc12", 1950, ""), "https://live.poshenloh.com/images/past-contests/pdf/amc12-1950-exam.pdf");
   assert.equal(library.printRoute("aime", 1983, ""), "https://live.poshenloh.com/images/past-contests/pdf/aime-1983-exam.pdf");
   assert.equal(library.printRoute("aime", 2024, "I"), "https://live.poshenloh.com/images/past-contests/pdf/aime-2024I-exam.pdf");
+  const aime2022 = library.officialBookletFor("aime", 2022, "II");
+  assert.equal(aime2022.problems, undefined);
+  assert.equal(new URL(aime2022.solutions).hostname, "hdgmvietnam.org");
+  assert.equal(new URL(aime2022.solutions).hash, "#page=11");
+  assert.equal(library.officialBookletFor("aime", 2022, "I"), null);
+  assert.equal(library.printRoute("aime", 2022, "II"), "https://live.poshenloh.com/images/past-contests/pdf/aime-2022II-exam.pdf");
   assert.equal(library.answerRoute("amc10", 2021, "D"), "https://live.poshenloh.com/past-contests/amc10/2021D/answers");
   assert.equal(library.solutionsRoute("amc12", 1950, ""), "https://live.poshenloh.com/past-contests/amc12/1950/solutions");
   assert.equal(library.printRoute("amc10", 2030, "A"), "");

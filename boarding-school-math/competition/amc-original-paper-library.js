@@ -156,6 +156,10 @@
     }),
     "aime:2021:I": Object.freeze({
       solutions: "https://www.isinj.com/mt-aime/2021AIME-ISolutions.pdf"
+    }),
+    // The archive PDF includes the answer table. Link to it only from the solutions entry.
+    "aime:2022:II": Object.freeze({
+      solutions: "https://hdgmvietnam.org/wp-content/uploads/2024/05/De-thi-kem-dap-an-chinh-thuc-ky-thi-Toan-hoc-Hoa-Ky-AIME.pdf#page=11"
     })
   });
 
