@@ -40,6 +40,49 @@ test("the contest paper review has the right name in each interface language", a
   }
 });
 
+test("the 2023 AMC 8 booklet opens in a new tab and keeps answers ready across refresh", async function () {
+  const official = "https://maa.org/wp-content/uploads/2024/08/2023-Problems-AMC8-PDF.pdf";
+  for (const [locale, label] of [["ko", "공식 시험지 열기 ↗"], ["en", "Open official paper ↗"], ["zh-Hans", "打开官方试卷 ↗"]]) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const context = page.context();
+    try {
+      await context.route(official, route => route.fulfill({ body: "Official booklet route under test" }));
+      await page.goto(`${url}?grade=7&program=amc8&year=2023&locale=${locale}`, { waitUntil: "networkidle" });
+      const link = page.locator("#book-official");
+      const start = page.locator("#original-exam-start");
+      await page.waitForFunction(expected => document.querySelector("#book-official").textContent === expected, label);
+      assert.equal(await start.isDisabled(), true);
+      assert.equal(await link.getAttribute("href"), official);
+      const [booklet] = await Promise.all([page.waitForEvent("popup"), link.click()]);
+      await booklet.waitForURL(official);
+      await booklet.close();
+      await start.waitFor();
+      await page.waitForFunction(() => !document.querySelector("#original-exam-start").disabled);
+      assert.equal(await page.locator("#book-viewport").isVisible(), false);
+      const answer = page.locator('[data-question="7"][data-field="answer"]');
+      await page.locator('.paper-mark-row:has([data-question="7"]) [data-omr-choice="B"]').click();
+      assert.equal(await answer.inputValue(), "B");
+      await page.reload();
+      await page.waitForFunction(() => document.querySelector("#paper-book").dataset.officialOpened === "true");
+      assert.equal(await answer.inputValue(), "B");
+      assert.equal(await page.locator("#book-viewport").isVisible(), false);
+      assert.equal(await start.isEnabled(), true);
+      await start.click();
+      assert.equal(await page.evaluate(() => GFIELDOriginalPaperExam.isRunning()), true);
+      await page.locator('.paper-mark-row:has([data-question="7"]) [data-omr-choice="B"]').click();
+      await page.locator('#paper-review-form button[type="submit"]:visible').click();
+      assert.equal(await page.evaluate(() => GFIELDOriginalPaperExam.isSubmitted()), true);
+      assert.equal(await page.locator('.paper-mark-row[data-state="correct"]').count(), 1);
+      await page.locator("#archive-year").selectOption("2022", { force: true });
+      assert.equal(await link.isVisible(), false);
+      assert.equal(await start.isDisabled(), true);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
 test("AMC original answer-key comparison is explicit, source-linked, and preserves manual review", async function () {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = [];
@@ -113,9 +156,9 @@ test("yearly AMC originals expose print, answer entry, and local self-marking", 
   assert.equal(await page.locator("#archive-year option").count(), 41);
   assert.equal(await page.locator("#archive-open-link").getAttribute("href"), "https://live.poshenloh.com/past-contests/amc8/2023");
   assert.match(await page.locator("#archive-open-link").textContent(), /2023 AMC 8.*온라인 회차/);
-  assert.equal(await page.locator("#archive-print-link").getAttribute("href"), "https://live.poshenloh.com/images/past-contests/pdf/amc8-2023-exam.pdf");
+  assert.equal(await page.locator("#archive-print-link").getAttribute("href"), "https://maa.org/wp-content/uploads/2024/08/2023-Problems-AMC8-PDF.pdf");
   assert.equal(await page.locator("#archive-answer-link").getAttribute("href"), "https://live.poshenloh.com/past-contests/amc8/2023/answers");
-  assert.equal(await page.locator("#archive-solutions-link").getAttribute("href"), "https://live.poshenloh.com/past-contests/amc8/2023/solutions");
+  assert.equal(await page.locator("#archive-solutions-link").getAttribute("href"), "https://maa.org/wp-content/uploads/2024/08/2023_AMC8_Solutions_.pdf");
   assert.match(await page.locator("#archive-route-note").textContent(), /시험지를 펼쳐 화면에서 읽거나 인쇄/);
   assert.equal(await page.locator(".paper-mark-row:first-child .mark-source-link").getAttribute("href"), "https://live.poshenloh.com/past-contests/amc8/2023/problem/1");
   assert.equal(await page.locator(".paper-mark-row:first-child .mark-source-link").getAttribute("target"), "_blank");

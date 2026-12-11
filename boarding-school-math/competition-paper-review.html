@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./academy-ui.css">
   <link rel="stylesheet" href="./shared/boarding-brand.css?v=20261202-1">
   <link rel="stylesheet" href="./competition-paper-review.css?v=20261211-1">
-  <link rel="stylesheet" href="./shared/paper-book-reader.css?v=20261117-1">
+  <link rel="stylesheet" href="./shared/paper-book-reader.css?v=20261211-1">
   <link rel="stylesheet" href="./shared/math-inline.css?v=20261203-10">
   <link rel="stylesheet" href="./shared/paper-tutor.css?v=20261211-1">
   <link rel="stylesheet" href="./shared/paper-editions.css?v=20261211-6">
@@ -33,7 +33,13 @@
 </section>
 <section id="paper-book" class="paper-book" aria-labelledby="paper-book-title" hidden>
   <div id="paper-edition-switch" class="paper-edition-switch" role="group" aria-label="시험지 형식"><button id="edition-original" type="button" aria-pressed="true">원본형</button><button id="edition-edited" type="button" aria-pressed="false">편집형</button><button id="edition-solutions" type="button" hidden aria-pressed="false" aria-controls="paper-edited-panel" data-content-original>문항별 해설</button><button type="button" id="paper-tutor-open" aria-haspopup="dialog" aria-controls="paper-tutor" data-content-original hidden>질문 도우미</button></div>
-  <header class="paper-book-heading"><div><h3 id="paper-book-title" tabindex="-1">원본 시험지</h3><p id="book-identity"></p></div><button id="book-open" type="button">시험지 펼쳐보기</button></header>
+  <header class="paper-book-heading">
+    <div><h3 id="paper-book-title" tabindex="-1">원본 시험지</h3><p id="book-identity"></p></div>
+    <div class="book-open-actions">
+      <a id="book-official" target="_blank" rel="noopener noreferrer" hidden>공식 시험지 열기 ↗</a>
+      <button id="book-open" type="button">시험지 펼쳐보기</button>
+    </div>
+  </header>
   <p id="book-status" class="book-status" role="status" aria-live="polite">시험지를 펼치면 이곳에서 읽을 수 있어요.</p>
   <div id="book-tools" class="book-tools" hidden>
     <div class="book-pagination"><button id="book-prev" type="button" aria-label="이전 쪽">‹</button><label for="book-page"><span>쪽</span><input id="book-page" type="number" min="1" value="1" inputmode="numeric"></label><span id="book-page-count" data-content-original></span><button id="book-next" type="button" aria-label="다음 쪽">›</button></div>
@@ -105,12 +111,12 @@
   </form>
 </dialog>
   <footer class="site-footer"><span>G·MAP · 경시 문제 복습</span></footer>
-    <script src="./shared/boarding-content-translations.js?v=20261211-8"></script>
+    <script src="./shared/boarding-content-translations.js?v=20261211-9"></script>
   <script src="./shared/boarding-content-i18n.js?v=20261203-1"></script>
 <script src="./learning/boarding-grade-roadmap.js?v=20261123-5"></script>
   <script src="./shared/gmap-local-learning-record.js?v=20261204-26"></script>
   <script src="./competition/amc-score-history.js?v=20261102-1"></script>
-      <script src="./competition/amc-original-paper-library.js?v=20261211-2"></script>
+      <script src="./competition/amc-original-paper-library.js?v=20261211-3"></script>
   <script src="./competition/amc-original-answer-key-reference.js?v=20261204-26"></script>
   <script src="./competition/amc-original-item-concept-reference.js?v=20261123-4"></script>
   <script src="./competition/amc-maa-strategy-resources.js?v=20261104-2"></script>
@@ -135,12 +141,12 @@
   <script src="./shared/paper-learning-profile.js?v=20261116-1"></script>
   <script src="./shared/paper-learning-profile-ui.js?v=20261211-2"></script>
   <script src="./competition/amc-paper-languages.js?v=20261126-1"></script>
-  <script src="./shared/paper-book-reader.js?v=20261203-1"></script>
+  <script src="./shared/paper-book-reader.js?v=20261211-1"></script>
   <script src="./competition/amc-study-paper-manifest.js?v=20261123-1"></script>
   <script src="./shared/paper-study-state.js?v=20261123-1"></script>
   <script src="./learning/boarding-concept-paths.js?v=20261202-1"></script>
   <script src="./competition/aime-chinese-solutions.js?v=20261211-22"></script>
-  <script src="./competition-paper-review.js?v=20261211-16"></script>
+  <script src="./competition-paper-review.js?v=20261211-17"></script>
   <script src="./shared/boarding-study-return.js?v=20261202-1"></script>
   <script src="./shared/paper-choice-buttons.js?v=20261211-2"></script>
   <script src="./shared/math-inline.js?v=20261204-20"></script>
@@ -206,7 +212,7 @@
   <script src="./prototypes/study-notebook.js"></script>
   <script src="./shared/contest-practice-match.js?v=20261205-2"></script>
   <script src="./shared/paper-tutor.js?v=20261211-62"></script>
-  <script src="./shared/original-paper-exam.js?v=20261211-3"></script>
+  <script src="./shared/original-paper-exam.js?v=20261211-4"></script>
   <script src="./shared/paper-editions.js?v=20261211-10"></script>
 </body>
 </html>

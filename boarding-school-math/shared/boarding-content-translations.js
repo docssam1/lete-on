@@ -5226,6 +5226,10 @@ window.GFIELDContentTranslations = {
     "__GFIELD_0__ · Full explanation ↗",
     "__GFIELD_0__ · 完整说明 ↗"
   ],
+  "__GFIELD_0__ · 공식 해설 ↗": [
+    "__GFIELD_0__ · Official solutions ↗",
+    "__GFIELD_0__ · 官方解析 ↗"
+  ],
   "· __GFIELD_0__명": [
     "· __GFIELD_0__ people",
     "· __GFIELD_0__ 人"
@@ -19045,6 +19049,22 @@ window.GFIELDContentTranslations = {
   "시험지 펼쳐보기": [
     "Open paper",
     "打开试卷"
+  ],
+  "공식 시험지 열기 ↗": [
+    "Open official paper ↗",
+    "打开官方试卷 ↗"
+  ],
+  "화면용 시험지 보기": [
+    "Read on this page",
+    "在此页阅读"
+  ],
+  "새 탭에서 시험지를 보고 이곳에 답을 입력하세요.": [
+    "Read the paper in the new tab and enter your answers here.",
+    "请在新标签页阅读试卷，并在此处填写答案。"
+  ],
+  "화면용 시험지에는 일부 그림이 빠져 있어요.": [
+    "Some figures are missing from this preview.",
+    "此预览缺少部分图形。"
   ],
   "시험지를 펼치면 이곳에서 읽을 수 있어요.": [
     "Open the paper to read it here.",

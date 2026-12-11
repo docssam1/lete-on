@@ -8,7 +8,7 @@
   const draftPrefix = "gfield-paper-book-tab:v1:";
   let selected = null, pdf = null, loadingTask = null, libraryPromise = null;
   let generation = 0, renderVersion = 0, renderTask = null, pageNumber = 1, opened = false, printing = false, printFrame = null;
-  let resizeTimer, printVersion = 0;
+  let resizeTimer, printVersion = 0, viewer = "";
   function say(id, text) { $(id).textContent = text; }
   function translated(text) { return window.GFIELDContentI18n ? window.GFIELDContentI18n.text(text) : text; }
   function draftKey() { return selected ? draftPrefix + [selected.grade, selected.programId, selected.year, selected.form].join(":") : ""; }
@@ -27,7 +27,7 @@
     try {
       const keys = Object.keys(sessionStorage).filter(function (key) { return key.startsWith(draftPrefix); });
       if (keys.length >= 20 && !keys.includes(draftKey())) sessionStorage.removeItem(keys[0]);
-      sessionStorage.setItem(draftKey(), JSON.stringify({ version: 1, page: pageNumber, opened: opened, answers: answers }));
+      sessionStorage.setItem(draftKey(), JSON.stringify({ version: 1, page: pageNumber, opened: opened, viewer: viewer, answers: answers }));
       say("book-draft-status", "이 탭에 답안을 임시 저장했어요.");
     } catch (_) { say("book-draft-status", "임시 저장을 사용할 수 없어요. 이 화면을 닫기 전에 채점해 주세요."); }
   }
@@ -80,6 +80,7 @@
     $("book-tools").hidden = !ready;
     $("book-viewport").hidden = !ready;
     $("book-open").hidden = ready;
+    $("book-print").hidden = Boolean(selected?.booklet?.previewMissingFigures);
     if (ready) {
       $("book-page").max = String(pdf.numPages);
       $("book-page").value = String(pageNumber);
@@ -127,7 +128,9 @@
       $("book-sheet").dataset.page = String(pageNumber);
       $("book-viewport").scrollTop = 0;
       host.dataset.renderState = "ready";
-      say("book-status", "원본 언어와 쪽 구성 그대로 보여 줍니다.");
+      say("book-status", selected.booklet?.previewMissingFigures
+        ? "화면용 시험지에는 일부 그림이 빠져 있어요."
+        : "원본 언어와 쪽 구성 그대로 보여 줍니다.");
       $("book-render-error").hidden = true;
       setControls(true);
     } catch (error) {
@@ -138,6 +141,7 @@
   }
   async function openBook() {
     if (!selected || loadingTask || pdf) return;
+    viewer = "inline";
     enterReading(); restoreAnswers();
     const currentGeneration = generation;
     host.dataset.renderState = "loading";
@@ -169,6 +173,15 @@
       if (currentGeneration === generation) { loadingTask = null; $("book-open").disabled = false; }
     }
   }
+  function useOfficialBooklet() {
+    if (!selected?.booklet) return;
+    if (!opened) { enterReading(); restoreAnswers(); }
+    viewer = "official";
+    host.dataset.officialOpened = "true";
+    if (!pdf && !loadingTask) say("book-status", "새 탭에서 시험지를 보고 이곳에 답을 입력하세요.");
+    mobilePane("answers");
+    saveDraft();
+  }
   async function sourceForEditing() {
     if (!selected) throw new Error("no-paper");
     const identity = selected;
@@ -192,20 +205,32 @@
     if (pdf) pdf.loadingTask.destroy().catch(function () {}); pdf = null;
     resetFrame(); if ($("book-print-dialog").open) $("book-print-dialog").close();
     printing = false; $("book-print-confirm").disabled = false;
-    opened = false; pageNumber = 1;
+    opened = false; pageNumber = 1; viewer = "";
+    delete host.dataset.officialOpened;
     workspace.classList.remove("is-book-open"); workspace.dataset.markDetail = "false";
     $("book-answer-heading").hidden = true; document.querySelector(".book-mobile-tabs").hidden = true;
     $("book-sheet").replaceChildren(); $("book-zoom").value = "fit";
     $("book-open").disabled = false; $("book-retry").hidden = true; $("book-render-error").hidden = true;
     say("book-draft-status", ""); say("book-print-error", ""); say("book-print-status", "");
     host.hidden = !valid; workspace.classList.toggle("has-paper-book", Boolean(valid));
-    selected = valid ? Object.assign({}, config, { key: key, language: language, url: version && version.url || library.printRoute(config.programId, config.year, config.form) }) : null;
+    selected = valid ? Object.assign({}, config, {
+      key: key,
+      language: language,
+      url: version && version.url || library.printRoute(config.programId, config.year, config.form),
+      booklet: language === "en" ? library.officialBookletFor(config.programId, config.year, config.form) : null
+    }) : null;
+    host.toggleAttribute("data-official-booklet", Boolean(selected?.booklet));
+    const officialLink = $("book-official");
+    officialLink.hidden = !selected?.booklet;
+    officialLink.removeAttribute("href");
+    if (selected?.booklet) officialLink.href = selected.booklet.problems;
     setControls(false); mobilePane("paper");
     if (!selected) return;
     say("book-identity", config.title); say("book-print-identity", config.title);
     $("book-source").href = selected.url;
     host.dataset.renderState = "closed";
-    say("book-status", "시험지를 펼치면 이곳에서 읽을 수 있어요.");
+    say("book-open", selected.booklet ? "화면용 시험지 보기" : "시험지 펼쳐보기");
+    say("book-status", selected.booklet ? "" : "시험지를 펼치면 이곳에서 읽을 수 있어요.");
   }
   function setGradeContext(grade) {
     if (!selected || !Number.isInteger(grade) || grade < 3 || grade > 12) return;
@@ -223,7 +248,12 @@
   function marksReady() {
     if (!selected) return;
     const draft = readDraft();
-    if (draft) { restoreAnswers(); if (!opened && draft.opened !== false) openBook(); }
+    if (!draft) return;
+    restoreAnswers();
+    if (!opened && draft.opened !== false) {
+      if (draft.viewer === "official" && selected.booklet) useOfficialBooklet();
+      else openBook();
+    }
   }
   function goTo(number) {
     if (!pdf || !Number.isInteger(number) || number < 1 || number > pdf.numPages) { $("book-page").value = String(pageNumber); return; }
@@ -298,6 +328,7 @@
     }
   }
   $("book-open").addEventListener("click", openBook);
+  $("book-official").addEventListener("click", useOfficialBooklet);
   $("book-retry").addEventListener("click", function () { if (pdf) renderPage(); else openBook(); });
   $("book-prev").addEventListener("click", function () { goTo(pageNumber - 1); });
   $("book-next").addEventListener("click", function () { goTo(pageNumber + 1); });

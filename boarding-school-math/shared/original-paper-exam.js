@@ -20,7 +20,7 @@
   }
   function questionPaperReady() {
     const state = $("paper-book").dataset;
-    return state.renderState === "ready" || state.worksheetReady === "true";
+    return state.renderState === "ready" || state.officialOpened === "true" || state.worksheetReady === "true";
   }
   function apply() {
     const paper = identity(), c = copy(), running = isRunning();
@@ -64,7 +64,7 @@
   panel.querySelectorAll('[data-paper-language]').forEach(function(button){button.addEventListener("click",function(){if(!isRunning()&&(window.GFIELDPaperEditions?window.GFIELDPaperEditions.selectLanguage(button.dataset.paperLanguage):window.GFIELDPaperBookReader.selectLanguage(button.dataset.paperLanguage))){const url=new URL(location.href);url.searchParams.set("paperLanguage",button.dataset.paperLanguage);history.replaceState(null,"",url);apply();}});});
   document.addEventListener("gfield:paper-marks-ready",sync);
   document.addEventListener("gfield:paper-edition-language",apply);
-  new MutationObserver(apply).observe($("paper-book"),{attributes:true,attributeFilter:["data-render-state","data-worksheet-ready"]});
+  new MutationObserver(apply).observe($("paper-book"),{attributes:true,attributeFilter:["data-render-state","data-official-opened","data-worksheet-ready"]});
   let language=document.documentElement.lang;new MutationObserver(function(){if(language!==document.documentElement.lang){language=document.documentElement.lang;apply();}}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
   window.GFIELDOriginalPaperExam=Object.freeze({isRunning, isSubmitted, start, finish, worksheetLanguage:()=>active?.worksheetLanguage});sync();
 })();

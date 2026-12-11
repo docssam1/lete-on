@@ -121,6 +121,20 @@
     return `https://live.poshenloh.com/images/past-contests/pdf/${archive.path}-${contestId}-exam.pdf`;
   }
 
+  const officialBooklets = Object.freeze({
+    "amc8:2023:": Object.freeze({
+      problems: "https://maa.org/wp-content/uploads/2024/08/2023-Problems-AMC8-PDF.pdf",
+      solutions: "https://maa.org/wp-content/uploads/2024/08/2023_AMC8_Solutions_.pdf",
+      previewMissingFigures: true
+    })
+  });
+
+  function officialBookletFor(programId, year, form) {
+    if (!formsFor(programId, year).includes(String(form || "").toUpperCase())) return null;
+    const key = [programId, Number(year), String(form || "").toUpperCase()].join(":");
+    return Object.hasOwn(officialBooklets, key) ? officialBooklets[key] : null;
+  }
+
   function answerRoute(programId, year, form) {
     const route = archiveRoute(programId, year, form);
     return route && route !== "https://live.poshenloh.com/past-contests" ? `${route}/answers` : "";
@@ -150,5 +164,5 @@
     return route ? route.replace("/past-contests/", "/zh/past-contests/") : "";
   }
 
-  return Object.freeze({ schemaVersion: "2.5.0", archives: archives, archiveFor: archiveFor, studyYearsFor: studyYearsFor, formsFor: formsFor, contestCount: contestCount, seasonalForm: seasonalForm, formLabel: formLabel, paperTitle: paperTitle, archiveRoute: archiveRoute, printRoute: printRoute, answerRoute: answerRoute, solutionsRoute: solutionsRoute, problemRoute: problemRoute, chineseStudyRoute: chineseStudyRoute, formatFor: formatFor });
+  return Object.freeze({ schemaVersion: "2.5.0", archives: archives, archiveFor: archiveFor, studyYearsFor: studyYearsFor, formsFor: formsFor, contestCount: contestCount, seasonalForm: seasonalForm, formLabel: formLabel, paperTitle: paperTitle, archiveRoute: archiveRoute, printRoute: printRoute, officialBookletFor: officialBookletFor, answerRoute: answerRoute, solutionsRoute: solutionsRoute, problemRoute: problemRoute, chineseStudyRoute: chineseStudyRoute, formatFor: formatFor });
 });

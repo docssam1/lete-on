@@ -104,17 +104,18 @@
         const form = formSelect.value;
         const meta = paperLibrary.formatFor(format.id, year, form);
         const label = paperLibrary.paperTitle(format.id, year, form);
+        const booklet = paperLibrary.officialBookletFor(format.id, year, form);
         $("archive-open-link").href = paperLibrary.archiveRoute(format.id, year, form);
         $("archive-open-link").textContent = `${label} · ${meta && meta.sourceStatus === "third-party-reproduction" ? "자료 출처" : "온라인 회차"} ↗`;
-        $("archive-print-link").href = paperLibrary.printRoute(format.id, year, form);
+        $("archive-print-link").href = booklet ? booklet.problems : paperLibrary.printRoute(format.id, year, form);
         $("archive-print-link").textContent = "원본 파일 열기 ↗";
         if (window.GFIELDPaperBookReader) {
           window.GFIELDPaperBookReader.selectPaper({ language: params.get("paperLanguage") || "en", grade: grade, programId: format.id, year: year, form: form, title: label });
         }
         $("archive-answer-link").href = paperLibrary.answerRoute(format.id, year, form);
         $("archive-answer-link").textContent = `${label} · 정답표 ↗`;
-        $("archive-solutions-link").href = paperLibrary.solutionsRoute(format.id, year, form);
-        $("archive-solutions-link").textContent = `${label} · 전문 풀이 ↗`;
+        $("archive-solutions-link").href = booklet ? booklet.solutions : paperLibrary.solutionsRoute(format.id, year, form);
+        $("archive-solutions-link").textContent = `${label} · ${booklet ? "공식 해설" : "전문 풀이"} ↗`;
       };
       const syncResponsePopulation = function () {
         const selectedForm = formSelect.value || "";
