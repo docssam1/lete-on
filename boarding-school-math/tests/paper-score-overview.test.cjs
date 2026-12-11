@@ -127,7 +127,7 @@ test("same-grade comparison keeps the matched chart population and source detail
   assert.equal(await row.count(), 1);
   assert.equal(await row.locator("p").textContent(), await page.locator("#amc-grade-percentile-position").textContent());
   assert.equal(await row.locator("small").textContent(), await page.locator("#amc-grade-percentile-summary").textContent());
-  assert.match(await row.textContent(), /Grade 7 · 2020 AMC 10 A · 차트 학년 표본 n=2,070/);
+  assert.match(await row.textContent(), /2020 AMC 10 A · 7학년 · 차트 학년 표본 n=2,070/);
   assert.match(await row.locator("p").textContent(), /낮은 점수 2,031명 · 동점 6명 · 높은 점수 33명/);
   assert.equal(await page.locator("#amc-grade-percentile-boundary").isVisible(), true);
   assert.equal(await page.locator("#amc-grade-percentile-source").getAttribute("href"), "https://www.testdaily.cn/12172/");
@@ -161,6 +161,41 @@ test("same-grade comparison keeps the matched chart population and source detail
   assert.equal(await page.locator("#amc-grade-percentile-boundary").isVisible(), false);
   assert.doesNotMatch(await row.locator("p").textContent(), /1,076/);
   await page.close();
+});
+
+test("same-grade feedback keeps the seasonal paper and distinguishes an exact cutoff", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(base + "/competition-paper-review.html?grade=12&program=amc12&year=2021&form=C&locale=ko");
+    const statuses = page.locator('[data-field="status"]');
+    for (let index = 0; index < 25; index++) {
+      await statuses.nth(index).selectOption(index < 12 ? "correct" : index < 14 ? "blank" : "wrong");
+    }
+    const submit = page.locator(".review-form-actions button[type=submit]");
+    await submit.click();
+    assert.equal(await page.locator("#paper-score-current").textContent(), "75 / 150");
+    const cutoff = page.locator("#amc-grade-percentile-boundary");
+    for (const [locale, season, wording] of [
+      ["ko", "가을", /75백분위 경계인 75점과 같아요/],
+      ["en", "Fall", /matches the 75th percentile cutoff of 75 points/],
+      ["zh-Hans", "秋季", /等于第 75 百分位的分数线 75 分/]
+    ]) {
+      await page.locator("[data-boarding-content-locale]").selectOption(locale);
+      await page.evaluate(function () { GFIELDContentI18n.refresh(); });
+      const paper = "2021 AMC 12 A · " + season;
+      assert.ok((await page.locator("#amc-grade-percentile-title").textContent()).startsWith(paper + " · "));
+      assert.ok((await page.locator("#amc-grade-percentile-summary").textContent()).includes(paper + " · "));
+      assert.match(await cutoff.textContent(), wording);
+      assert.equal(await page.evaluate(function () { return document.documentElement.scrollWidth <= innerWidth; }), true);
+    }
+    await page.locator("[data-boarding-content-locale]").selectOption("ko");
+    await statuses.nth(12).selectOption("correct");
+    await submit.click();
+    assert.equal(await page.locator("#paper-score-current").textContent(), "79.5 / 150");
+    assert.match(await cutoff.textContent(), /75백분위 경계\(75점\)를 넘었어요/);
+  } finally {
+    await page.close();
+  }
 });
 
 test("historical AMC8 keeps its complete score-frequency reference when percentile cutoffs are absent", async function () {

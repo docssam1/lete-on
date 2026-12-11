@@ -1538,7 +1538,7 @@ for(const [year,form,label,papers] of [
     const pack=require('../competition/paper-solutions/'+program+'-'+year+'-'+form.toLowerCase()+'.json');
     const titleLocale=locale=>({en:spring?'Spring':'Fall','zh-Hans':spring?'春季':'秋季',ko:spring?'봄':'가을'})[locale];
     const paperTitle=locale=>new RegExp(season?titleLocale(locale):year+' AMC '+program.slice(3)+' '+form);
-    const dialogTitle=locale=>new RegExp(season?titleLocale(locale)+' '+label:'AMC '+program.slice(3)+' '+form);
+    const dialogTitle=locale=>new RegExp(season?label+' · '+titleLocale(locale):'AMC '+program.slice(3)+' '+form);
     for(const locale of ['en','zh-Hans','ko']){
      await page.locator('[data-solution-language="'+locale+'"]').click();
      await page.waitForFunction(lang=>document.querySelector('.edited-sheet')?.lang===lang&&!document.querySelector('#edited-print').disabled,locale);

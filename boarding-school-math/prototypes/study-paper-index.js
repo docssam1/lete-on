@@ -21,12 +21,7 @@
     if (!source?.available || source.sourceUrl !== lib.archiveRoute(program, year, form)) return null;
     const spec = lib.formatFor(program, year, form);
     if (!Number.isInteger(spec?.itemCount) || spec.itemCount <= 0) return null;
-    // C/D are the archive codes for the fall A/B forms in 2021.
-    let suffix = form;
-    if (year === 2021 && (program === 'amc10' || program === 'amc12')) {
-      suffix = ({A:'A (Spring)', B:'B (Spring)', C:'A (Fall)', D:'B (Fall)'})[form];
-    }
-    return {program, year, form, count:spec.itemCount, label:[year, lib.archiveFor(program).title, suffix].filter(Boolean).join(' ')};
+    return {program, year, form, count:spec.itemCount, label:lib.paperTitle(program, year, form, 'en')};
   }
 
   function resolve(paper, number) {

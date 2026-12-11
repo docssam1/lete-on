@@ -5998,13 +5998,13 @@ window.GFIELDContentTranslations = {
     "This is the average of past test-taking groups for which the same year, test type, and record grade are confirmed. It is not a current reference point or ability level, and is not compared across different years or test types. Sample and range are based on linked sources.",
     "这是已确认的同一年份、考试类型和记录成绩的过去应试组的平均值。它不是当前的参考点或能力水平，并且不会在不同年份或测试类型之间进行比较。样本和范围基于链接来源。"
   ],
-  "__GFIELD_0__ __GFIELD_1____GFIELD_2__ · 학년별 점수 경계": [
-    "__GFIELD_0__ __GFIELD_1____GFIELD_2__ · Score boundaries for each grade",
-    "__GFIELD_0__ __GFIELD_1____GFIELD_2__ · 每个年级的分数界限"
+  "__GFIELD_0__ · 학년별 점수 경계": [
+    "__GFIELD_0__ · Score cutoffs by grade",
+    "__GFIELD_0__ · 各年级的分数线"
   ],
-  "Grade __GFIELD_0__ · __GFIELD_1__ __GFIELD_2____GFIELD_3__ __GFIELD_4__ · 차트 학년 표본 n=__GFIELD_5__ · 입력 점수 __GFIELD_6__/150점": [
-    "Grade __GFIELD_0__ · __GFIELD_1__ __GFIELD_2__ __GFIELD_3__ __GFIELD_4__ · Chart Grade Sample n= __GFIELD_5__ · Input Score __GFIELD_6__ / 150 Points",
-    "年级 __GFIELD_0__ · __GFIELD_1__ __GFIELD_2__ __GFIELD_3__ __GFIELD_4__ · 图表年级样本 n= __GFIELD_5__ · 输入分数 __GFIELD_6__ / 150 分数"
+  "__GFIELD_0__ · __GFIELD_1__학년 · 차트 학년 표본 n=__GFIELD_2__ · 입력 점수 __GFIELD_3__/150점": [
+    "__GFIELD_0__ · Grade __GFIELD_1__ · __GFIELD_2__ students in this grade · Your score __GFIELD_3__/150",
+    "__GFIELD_0__ · __GFIELD_1__ 年级 · 本年级样本共 __GFIELD_2__ 人 · 你的分数 __GFIELD_3__/150"
   ],
   "__GFIELD_0__백분위 경계": [
     "__GFIELD_0__Percentile Bounds",
@@ -6013,6 +6013,10 @@ window.GFIELDContentTranslations = {
   "__GFIELD_0__점": [
     "__GFIELD_0__points",
     "__GFIELD_0__ 点"
+  ],
+  "내 점수는 __GFIELD_0__백분위 경계인 __GFIELD_1__점과 같아요.": [
+    "Your score matches the __GFIELD_0__th percentile cutoff of __GFIELD_1__ points.",
+    "你的分数等于第 __GFIELD_0__ 百分位的分数线 __GFIELD_1__ 分。"
   ],
   "입력 점수는 __GFIELD_0__백분위 경계(__GFIELD_1__점)를 넘었어요.": [
     "The input score exceeded the __GFIELD_0__ percentile boundary (__GFIELD_1__ points).",
@@ -17562,9 +17566,9 @@ window.GFIELDContentTranslations = {
     "This MAA report records the scores for the same paper and grade. It does not specify the geographic area. Each cutoff is the first score at which the cumulative share reaches that percentile.",
     "美国数学协会的这份报告记录了同一场次、同一年级的成绩。报告未注明地理范围。累计比例首次达到相应百分位时的分数，就是该百分位的分数线。"
   ],
-  "Grade __GFIELD_0__ · __GFIELD_1__ 가을 __GFIELD_2__ __GFIELD_3__ · __GFIELD_4__점 이상 기록 __GFIELD_5__명 · 입력 점수 __GFIELD_6__/150점": [
-    "Grade __GFIELD_0__ · Fall __GFIELD_1__ __GFIELD_2__ __GFIELD_3__ · __GFIELD_5__ recorded at __GFIELD_4__ or higher · Your score __GFIELD_6__/150",
-    "__GFIELD_0__ 年级 · __GFIELD_1__ 年秋季 __GFIELD_2__ __GFIELD_3__ · __GFIELD_4__ 分及以上共记录 __GFIELD_5__ 人 · 你的分数 __GFIELD_6__/150"
+  "__GFIELD_0__ · __GFIELD_1__학년 · __GFIELD_2__점 이상 기록 __GFIELD_3__명 · 입력 점수 __GFIELD_4__/150점": [
+    "__GFIELD_0__ · Grade __GFIELD_1__ · __GFIELD_3__ scored __GFIELD_2__ or higher · Your score __GFIELD_4__/150",
+    "__GFIELD_0__ · __GFIELD_1__ 年级 · __GFIELD_2__ 分及以上共记录 __GFIELD_3__ 人 · 你的分数 __GFIELD_4__/150"
   ],
   "2020 AMC 8 · __GFIELD_0__ · __GFIELD_1__/25점 · 12점 이상 기록 __GFIELD_2__명": [
     "2020 AMC 8 · __GFIELD_0__ · __GFIELD_1__/25 · __GFIELD_2__ recorded at 12 or higher",

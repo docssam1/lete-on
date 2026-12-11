@@ -1044,15 +1044,14 @@
     if (gradePercentile) {
       const learnerScore = result.scoreEstimate.points;
       const scoreDisplay = Number.isInteger(learnerScore) ? String(learnerScore) : learnerScore.toFixed(1);
-      const paperForm = gradePercentile.form;
-      const administrationLabel = gradePercentile.administration === "fall" ? "가을 " : "";
+      const paperLabel = paperLibrary.paperTitle(gradePercentile.program, gradePercentile.year, gradePercentile.canonicalForm);
       const minimum = gradePercentile.minimumRecordedScore;
       const count = new Intl.NumberFormat("ko-KR");
       const headcount = count.format(gradePercentile.participantCount);
-      setText("amc-grade-percentile-title", `${gradePercentile.year} ${administrationLabel}${selectedFormat().title} · 학년별 점수 경계`);
+      setText("amc-grade-percentile-title", `${paperLabel} · 학년별 점수 경계`);
       setText("amc-grade-percentile-summary", minimum > 0
-        ? `Grade ${grade} · ${gradePercentile.year} 가을 ${selectedFormat().title} ${paperForm} · ${minimum}점 이상 기록 ${headcount}명 · 입력 점수 ${scoreDisplay}/150점`
-        : `Grade ${grade} · ${gradePercentile.year} ${administrationLabel}${selectedFormat().title} ${paperForm} · 차트 학년 표본 n=${headcount} · 입력 점수 ${scoreDisplay}/150점`);
+        ? `${paperLabel} · ${grade}학년 · ${minimum}점 이상 기록 ${headcount}명 · 입력 점수 ${scoreDisplay}/150점`
+        : `${paperLabel} · ${grade}학년 · 차트 학년 표본 n=${headcount} · 입력 점수 ${scoreDisplay}/150점`);
       gradePercentile.rows.forEach(function (benchmark) {
         const row = document.createElement("tr");
         const band = document.createElement("th"); band.scope = "row"; band.textContent = `${benchmark.percentile}백분위 경계`;
@@ -1063,7 +1062,12 @@
       const crossed = gradePercentile.rows.filter(function (benchmark) { return learnerScore >= benchmark.scoreThreshold; });
       const highest = crossed[crossed.length - 1];
       const next = gradePercentile.rows.find(function (benchmark) { return learnerScore < benchmark.scoreThreshold; });
-      let position = highest ? `입력 점수는 ${highest.percentile}백분위 경계(${highest.scoreThreshold}점)를 넘었어요.` : "입력 점수는 표의 50백분위 경계 아래에 있어요.";
+      let position = "입력 점수는 표의 50백분위 경계 아래에 있어요.";
+      if (highest) {
+        position = learnerScore === highest.scoreThreshold
+          ? `내 점수는 ${highest.percentile}백분위 경계인 ${highest.scoreThreshold}점과 같아요.`
+          : `입력 점수는 ${highest.percentile}백분위 경계(${highest.scoreThreshold}점)를 넘었어요.`;
+      }
       if (minimum === 0 && gradePercentile.participantCount < 100) position += ` 학년 표본이 ${gradePercentile.participantCount}명으로 적어 백분위 경계는 거친 참고치예요.`;
       if (highest && next) position += ` 다음 경계는 ${next.percentile}백분위 · ${next.scoreThreshold}점입니다.`;
       else if (highest && !next) position += " 표에 표시된 가장 높은 구간까지 도달했어요.";
