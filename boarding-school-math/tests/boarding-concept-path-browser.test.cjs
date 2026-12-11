@@ -82,8 +82,18 @@ test("actual past-paper review links exact year and question evidence to a conce
   await page.locator("#report-concept-path-link").waitFor({ state: "visible" });
   const href = new URL(await page.locator("#report-concept-path-link").getAttribute("href"), base);
   assert.equal(href.searchParams.get("sourceYear"), "2025"); assert.equal(href.searchParams.get("sourceQuestions"), String(number));
+  const selector = "[data-boarding-content-locale]";
+  for (const locale of ["zh-Hans", "ko", "en"]) {
+    await page.locator(selector).selectOption(locale);
+    for (const id of ["report-roadmap-link", "report-concept-path-link", "report-follow-up-link", "report-mock-link"]) {
+      const url = new URL(await page.locator("#" + id).getAttribute("href"), base);
+      assert.equal(url.searchParams.get("locale"), locale, id);
+    }
+    const resultLink = await page.locator(".paper-score-actions a").last().getAttribute("href");
+    assert.equal(new URL(resultLink, base).searchParams.get("locale"), locale);
+  }
   await page.locator("#report-concept-path-link").click(); await page.locator(".concept-path-source").waitFor();
-  assert.match(await page.locator(".concept-path-source").textContent(), /AMC 8 2025/);
+  assert.match(await page.locator(".concept-path-source").textContent(), /2025 AMC 8/);
   assert.equal(await page.locator("#study-locale").inputValue(), "en");
   assert.equal(await page.locator(".concept-path-badge").count(), 0);
   await page.locator("[data-concept-add]").click();

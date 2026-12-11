@@ -17739,6 +17739,26 @@ window.GFIELDContentTranslations = {
     "These are the questions you marked wrong or left blank.",
     "这些是您标记为答错或未作答的题目。"
   ],
+  "문항별 풀이와 유사문제를 확인하세요.": [
+    "Open a worked solution and try its similar problem.",
+    "查看每道题的解答，并做一道同类题。"
+  ],
+  "준비된 문항은 유사문제나 개념 연습으로 이어집니다.": [
+    "Where available, try a similar problem or practise the concept.",
+    "部分题目备有同类题或概念练习。"
+  ],
+  "유사문제가 있는 문항은 이어서 풀 수 있어요.": [
+    "Try the similar problems where available.",
+    "部分题目备有同类题，可以接着练习。"
+  ],
+  "각 문항의 풀이와 연결된 개념 연습을 확인하세요.": [
+    "Open the solution and practise the related concept.",
+    "查看每道题的解答，再做相关的概念练习。"
+  ],
+  "개념 연습이 연결된 문항에서 이어서 풀 수 있어요.": [
+    "Try the concept practice where available.",
+    "部分题目备有概念练习，可以接着练习。"
+  ],
   "각 문항의 원본 개념·힌트·해설을 확인하세요.": [
     "Check the original concept, hint, and explanation of each question.",
     "请查看每道题的原始概念、提示和解析。"

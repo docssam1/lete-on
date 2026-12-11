@@ -450,7 +450,7 @@ test("AMC 12 original review routes into the complete GFIELD mock and then match
   await page.locator('[data-question="5"][data-field="reason"]').selectOption("concept");
   await page.getByRole("button", { name: "결과 보기" }).click();
   const href = await page.locator("#report-mock-link").getAttribute("href");
-  assert.equal(href, "./amc12-gfield-mock-exam.html?grade=10&domains=functions&sourceYear=2025&sourceForm=A&sourceQuestions=5&sourceConcepts=geometric-sequence%2Carea-ratio");
+  assert.equal(href, "./amc12-gfield-mock-exam.html?grade=10&domains=functions&sourceYear=2025&sourceForm=A&sourceQuestions=5&sourceConcepts=geometric-sequence%2Carea-ratio&locale=ko");
   await page.goto(new URL(href, url).toString(), { waitUntil: "networkidle" });
   assert.match(await page.locator("#amc12-source-paper-note").innerText(), /2025 AMC 12 A형 원본 다음/);
   assert.equal(await page.locator("#amc12-mock-back").getAttribute("href"), "http://127.0.0.1:" + new URL(url).port + "/boarding-school-math/competition-paper-review.html?grade=10&program=amc12&year=2025&form=A");
@@ -752,7 +752,7 @@ test("Grade 7 paper marks yield partial learning review and no score estimate", 
   assert.match(await page.locator("#report-metrics").innerText(), /1\/2/);
   assert.match(await page.locator("#report-domains h3").innerText(), /풀이 영역 · 3\/25문항/);
   assert.match(await page.locator("#report-reasons h3").first().innerText(), /1\/1개 분류/);
-  assert.equal(await page.locator("#report-roadmap-link").getAttribute("href"), "./boarding-roadmap.html?grade=7&program=amc8#grade-map");
+  assert.equal(await page.locator("#report-roadmap-link").getAttribute("href"), "./boarding-roadmap.html?grade=7&program=amc8&locale=ko#grade-map");
   assert.equal(await page.locator("#report-roadmap-link").innerText(), "선택한 Grade 7 학습 경로 보기 →");
   assert.equal(await page.locator("#report-roadmap-link").getAttribute("aria-describedby"), "report-roadmap-note");
   assert.match(await page.locator("#report-roadmap-note").innerText(), /문항 분류와 정답률은 학년 수준을 판정하지 않습니다/);
@@ -815,7 +815,7 @@ test("2021 AIME I distinguishes the recorded positive scores from the uncertain 
       if (!await panel.evaluate(node => node.open)) await panel.locator("summary").click();
       assert.equal(await position.innerText(), positive);
       assert.equal(await panel.locator('[aria-current="true"] td').innerText(), "343");
-      assert.equal(await panel.locator("#aime-score-counts-archive-source").getAttribute("href"), "https://www.jingsailian.com/news/36883.html");
+      assert.equal(await panel.locator("#aime-score-counts-archive-source").getAttribute("href"), "https://img.jingsailian.com/wp-content/uploads/2022/02/1644128800-7-1644128800.png");
       assert.equal(await page.locator("#aime-cohort-reference").isHidden(), true);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     }
@@ -1096,7 +1096,7 @@ test("complete AMC 10 marks show the raw-score estimate without a qualification 
   await openReviewOptions(page);await page.locator("#review-exam-date").fill("2026-10-30");
   await page.locator("#save-diagnostic").click();
   assert.match(await page.locator("#diagnostic-save-status").innerText(), /AMC 10 참고 원점수는 저장된 응답 수로 다시 계산할 수 있어요/);
-  assert.equal(await page.locator("#report-roadmap-link").getAttribute("href"), "./boarding-roadmap.html?grade=9&program=amc10#grade-map");
+  assert.equal(await page.locator("#report-roadmap-link").getAttribute("href"), "./boarding-roadmap.html?grade=9&program=amc10&locale=ko#grade-map");
   assert.equal(await page.locator("#report-roadmap-link").innerText(), "선택한 Grade 9 학습 경로 보기 →");
   assert.equal(await page.locator("#report-roadmap-link").getAttribute("aria-describedby"), "report-roadmap-note");
   assert.equal(await page.locator("#score-estimate-note").isHidden(), true);
@@ -1192,7 +1192,7 @@ test("contest review opens the selected grade map from its result link", async f
   await page.locator('[data-question="1"][data-field="status"]').selectOption("correct");
   await page.getByRole("button", { name: "결과 보기" }).click();
   await page.locator("#report-roadmap-link").click();
-  await page.waitForURL(/boarding-roadmap\.html\?grade=9&program=amc10#grade-map$/);
+  await page.waitForURL(/boarding-roadmap\.html\?grade=9&program=amc10&locale=ko#grade-map$/);
   assert.match(await page.locator("#grade-map-title").innerText(), /9학년 수학/);
   assert.equal(await page.locator("#competition-paper-review-route").getAttribute("href"), "./competition-paper-review.html?grade=9&program=amc10");
   await page.waitForFunction(function () {
