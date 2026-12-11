@@ -25,3 +25,22 @@
 .edited-review-solution-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;margin-top:6px;border:1px solid #cab8df;border-radius:6px;background:#f7f3fb;color:#594177;font:inherit;font-size:.85rem;cursor:pointer}.edited-review-solution-link:focus-visible,.edited-own-solution:focus-visible{outline:2px solid #7953aa;outline-offset:3px}
 
 .paper-book[data-edition="edited"][data-paper-kind="solutions"] :is(#book-render-error,.book-source-note){display:none}
+
+.edited-picture-choices{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:4mm;
+}
+.edited-picture-choices li{
+ display:flex;
+ align-items:flex-start;
+ gap:2mm;
+ min-width:0;
+}
+.edited-choice-letter{flex:none}
+.edited-choice-image{
+ display:block;
+ max-width:calc(100% - 9mm);
+ max-height:32mm;
+ object-fit:contain;
+}

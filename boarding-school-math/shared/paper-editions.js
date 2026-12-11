@@ -2,7 +2,7 @@
  'use strict';
  const $=id=>document.getElementById(id),host=$('paper-book'),layout=window.GFIELDPaperEditionLayout,reader=window.GFIELDPaperBookReader;
  if(!host||!layout||!reader)return;
- const stylesheet=new URL('paper-editions.css?v=20261203-10',document.currentScript.src).href;
+ const stylesheet=new URL('paper-editions.css?v=20261211-1',document.currentScript.src).href;
  const packs=new Map(),solutionPacks=new Map();let solutionLanguage=null;let sourceKey='',mode='original',language='en',lastEditedLanguage='en',kind='questions',density=2,token=0,cache=null,printFrame=null,resizeTimer,busy=false,actualSize=false;
  const copies={ko:{zoom:'크게 보기',editionLabel:'시험지 형식',densityLabel:'쪽당 문항 수',kindLabel:'문제지와 해설지',original:'원본형',edited:'편집형',originalTitle:'원본 시험지',editedTitle:'편집형 시험지',two:'쪽당 최대 2문항',three:'쪽당 최대 3문항',questions:'문제지',solutions:'해설지',pending:'해설 · 준비 중',print:'편집형 인쇄',loading:'문항과 그림을 준비하고 있어요.',ready:'문항 번호와 내용은 원본 그대로입니다. 풀이 공간을 포함해 인쇄할 수 있어요.',mapError:'이 시험지는 문항 영역을 정확히 구분할 수 없습니다. 원본형으로 풀어 주세요.',tooTall:'이 문항은 풀이 공간과 함께 한 쪽에 들어가지 않습니다. 원본형으로 인쇄해 주세요.',printReady:'인쇄 창에서 A4, 배율 100%로 확인하세요.',printError:'인쇄를 준비하지 못했어요. 다시 시도해 주세요.',importTitle:'번역·해설 원고 불러오기',importDescription:'선택한 연도·회차의 원고를 이 화면에서만 사용합니다. 서버에 전송하거나 기기에 영구 저장하지 않습니다.',file:'원고 파일 (JSON)',imported:'원고를 불러왔어요. 시험지 언어를 선택하세요.',importError:'원고의 연도·회차·문항 수·정답·언어별 내용을 확인해 주세요.',local:'불러온 원고',printWait:'인쇄할 시험지를 준비하고 있어요.'},en:{zoom:'Read at full size',editionLabel:'Paper edition',densityLabel:'Questions per page',kindLabel:'Questions and solutions',original:'Original',edited:'Worksheet',originalTitle:'Original paper',editedTitle:'Worksheet edition',two:'Up to 2 questions per page',three:'Up to 3 questions per page',questions:'Question paper',solutions:'Worked solutions',pending:'Solutions · Coming soon',print:'Print worksheet',loading:'Preparing questions and diagrams.',ready:'Original question numbers and content are retained, with room for written work.',mapError:'Question boundaries cannot be identified reliably. Please use the original paper.',tooTall:'This question and its working space do not fit on one page. Please print the original paper.',printReady:'Check A4 and 100% scale in the print dialog.',printError:'Could not prepare printing. Please try again.',importTitle:'Import translated questions and solutions',importDescription:'Use a manuscript for this exact year and form in this page only. It is not uploaded or permanently stored.',file:'Manuscript file (JSON)',imported:'Manuscript loaded. Choose the paper language.',importError:'Check the year, form, question count, answers and complete language versions.',local:'Imported manuscript',printWait:'Preparing the worksheet for printing.'},'zh-Hans':{zoom:'放大阅读',editionLabel:'试卷版本',densityLabel:'每页题数',kindLabel:'试题与解答',original:'原卷版',edited:'练习版',originalTitle:'原版试卷',editedTitle:'练习版试卷',two:'每页最多2题',three:'每页最多3题',questions:'试题',solutions:'详细解答',pending:'解答 · 准备中',print:'打印练习版',loading:'正在准备题目与图形。',ready:'保留原题题号与内容，并留出解题空间。',mapError:'无法准确识别题目范围。请使用原卷版。',tooTall:'这道题和解题空间无法放在同一页。请打印原卷版。',printReady:'请在打印窗口中选择A4纸张和100%缩放。',printError:'无法准备打印，请重试。',importTitle:'导入翻译稿与解答',importDescription:'仅在此页面使用与年份、卷别一致的文稿，不会上传或永久保存。',file:'文稿文件（JSON）',imported:'已载入文稿，请选择试卷语言。',importError:'请检查年份、卷别、题数、答案与各语言内容是否完整。',local:'已导入文稿',printWait:'正在准备打印试卷。'}};
  function ui(){const lang=document.documentElement.lang||'ko';return copies[lang.startsWith('en')?'en':lang.startsWith('zh')?'zh-Hans':'ko'];}
@@ -106,7 +106,21 @@
   const language=contentLanguage(),article=node('article','edited-question');article.dataset.question=String(item.number);const meta=node('div','edited-question-meta');meta.append(node('span','',String(item.number).padStart(2,'0')),node('span','',language==='en'?'GFIELD Worksheet':language==='ko'?'지필드 학습용 편집본':'GFIELD 练习版'));article.append(meta);scoringNote(article,item.number);
   const stem=node('p','edited-text');math(stem,version.stem);article.append(stem);
   if(version.diagram){const image=node('img','edited-diagram');image.src=version.diagram;image.alt=language==='ko'?'문제의 그림':language==='en'?'Question diagram':'题目图形';article.append(image);}
-  if(version.choices){const choices=node('ol','edited-choices');version.choices.forEach((v,i)=>{const li=node('li');math(li,'('+String.fromCharCode(65+i)+') '+v);choices.append(li);});article.append(choices);}
+  if(version.choices){
+   const choices=node('ol',version.choiceImages?'edited-choices edited-picture-choices':'edited-choices');
+   version.choices.forEach((value,index)=>{
+    const letter=String.fromCharCode(65+index),li=node('li'),source=version.choiceImages?.[index];
+    if(source){
+     const name=language==='ko'?'그림 보기 '+letter:language==='zh-Hans'?'图形选项 '+letter:'Option '+letter+' diagram';
+     const image=node('img','edited-choice-image');
+     image.src=source;
+     image.alt=value===letter?name:value;
+     li.append(node('span','edited-choice-letter','('+letter+')'),image);
+    }else math(li,'('+letter+') '+value);
+    choices.append(li);
+   });
+   article.append(choices);
+  }
   if(showSolutions){
    if(item.answer!==null){const answer=node('p','edited-text');math(answer,(language==='ko'?'정답: ':language==='en'?'Answer: ':'答案：')+item.answer);article.append(answer);}
    const steps=node('ol','edited-solution-steps');version.steps.forEach(text=>{const li=node('li');math(li,text);steps.append(li);});article.append(steps);

@@ -5,6 +5,28 @@ async function open(extra='',count=25,programme='amc8',published=false,year=2025
 async function fold(modal,name){const d=modal.locator('details[data-fold="'+name+'"]');await d.waitFor({state:'visible'});if(!await d.evaluate(n=>n.open))await d.locator('summary').first().click();assert.equal(await d.evaluate(n=>n.open),true);return d;}
 async function ready(page,count){await page.waitForFunction(n=>document.querySelectorAll('.edited-sheet').length===n&&document.querySelector('#edited-print').disabled===false,count);}
 function manuscript(){return {schemaVersion:'gfield-paper-edition-v1',paper:{program:'amc8',year:2025,form:''},items:Array.from({length:25},(_,i)=>({number:i+1,answer:keys.answerFor('amc8',2025,'',i+1).correctAnswer,versions:{en:{stem:'Synthetic QA content: evaluate 1/2 + 1/2.',choices:['1','2','3','4','5'],steps:['Add the fractions with equal denominators.','The numerator sum equals the denominator.']},ko:{stem:'검수용 자체 문항: 1/2 + 1/2의 값을 구하시오.',choices:['1','2','3','4','5'],steps:['분모가 같은 분수의 분자를 더한다.','분자와 분모가 같으므로 1이다.']},'zh-Hans':{stem:'独立编写的测试题：求1/2 + 1/2的值。',choices:['1','2','3','4','5'],steps:['同分母分数相加，分子相加。','分子与分母相等，所以结果为1。']}}}))};}
+test('an illustrated multiple-choice item preserves A–E in the paper and print frame',async()=>{
+ const page=await open('&authoring=1');
+ try{
+  const data=manuscript(), version=data.items[0].versions.en;
+  const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aY5cAAAAASUVORK5CYII=';
+  version.choices=['A','B','C','D','E'];
+  version.choiceImages=Array(5).fill(png);
+  await page.evaluate(d=>{GFIELDPaperEditions.register(d);GFIELDPaperEditions.selectLanguage('en');},data);
+  await page.locator('#edition-edited').click();
+  const labels=['(A)','(B)','(C)','(D)','(E)'];
+  const choices=page.locator('.edited-picture-choices');
+  await choices.waitFor();
+  assert.deepEqual(await choices.locator('li').allTextContents(),labels);
+  assert.equal(await choices.locator('img').count(),5);
+  assert.equal(await choices.locator('img').first().getAttribute('alt'),'Option A diagram');
+  await page.locator('#edited-print').click();
+  const print=page.frameLocator('.edited-paper-print-frame').locator('.edited-picture-choices');
+  await print.waitFor({state:'attached'});
+  assert.deepEqual(await print.locator('li').allTextContents(),labels);
+  assert.equal(await print.locator('img').count(),5);
+ }finally{await page.close();}
+});
 test('original and 2/3-question worksheet editions share answers and source identity, with no answer hints during a timed attempt',async()=>{
  const page=await open(),errors=[];page.on('pageerror',e=>errors.push(e.message));assert.equal(await page.locator('#edited-import-options').isVisible(),false);await page.locator('#edition-edited').click();await ready(page,13);assert.equal(await page.locator('.edited-question').count(),25);assert.equal(await page.locator('.edited-source-image').count()>=25,true);assert.equal(await page.locator('.edited-workspace').count(),25);assert.equal(await page.locator('#book-viewport').isVisible(),false);
  await page.locator('[data-edited-density="3"]').click();await ready(page,9);assert.equal(await page.locator('.edited-sheet-items').first().locator('.edited-question').count(),3);
