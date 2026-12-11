@@ -256,3 +256,41 @@ test("2019 B chart ranges preserve the printed totals and exact number of perfec
     assert.equal(scores.chartRangeFor(program, 2019, "A"), null);
   }
 });
+
+test("EduView chart estimates use the matching paper and skip unidentifiable bar labels", function () {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const charts = require("../competition/amc-historical-score-count-reference.js");
+  const amc = require("../competition/amc-score-distribution-reference.js");
+  const aime = require("../competition/aime-score-distribution-reference.js");
+  const file = path.join(__dirname, "../competition/historical-amc-grade/maa-eduview-chart-count-ranges.csv");
+  const rows = fs.readFileSync(file, "utf8").trim().split("\n").slice(1).map(row => row.split(","));
+  const papers = new Set(rows.map(row => row.slice(0, 3).join("/")));
+  assert.equal(papers.size, 24);
+  for (const paper of papers) {
+    const [program, year, form] = paper.split("/");
+    const ref = charts.chartRangeFor(program, year, form);
+    const report = program === "aime" ? aime.referenceFor(year, form) : amc.referenceFor(program, year, form);
+    assert.equal(ref.participants, report.students);
+    assert.equal(ref.sourceUrl, report.sourceUrl);
+    const bars = rows.filter(row => row.slice(0, 3).join("/") === paper);
+    assert.deepEqual(ref.countRanges, bars.map(row => row.slice(6, 8).map(Number)));
+    assert.deepEqual(ref.plottedScores, bars.map(row => row[4] === "" ? null : Number(row[4])));
+    assert.ok(ref.countRanges.reduce((sum, [min]) => sum + min, 0) <= ref.participants);
+    assert.ok(ref.countRanges.reduce((sum, [, max]) => sum + max, 0) >= ref.participants);
+    const known = ref.plottedScores.filter(score => score !== null);
+    assert.ok(known.every((score, i) => i === 0 || score > known[i - 1]));
+    const max = program === "aime" ? 15 : program === "amc8" ? 25 : 150;
+    assert.ok(charts.chartPositionFor(ref, max).tied[0] >= 1);
+    for (const score of known) {
+      const position = charts.chartPositionFor(ref, score);
+      const parts = [position.below, position.tied, position.above];
+      assert.ok(parts.every(([min, max]) => 0 <= min && min <= max && max <= ref.participants));
+      assert.ok(parts.reduce((sum, [min]) => sum + min, 0) <= ref.participants);
+      assert.ok(parts.reduce((sum, [, max]) => sum + max, 0) >= ref.participants);
+    }
+  }
+  assert.equal(charts.chartPositionFor(charts.chartRangeFor("amc10", 2022, "B"), 123), null);
+  assert.equal(charts.chartRangeFor("amc12", 2026, "A"), null);
+  assert.equal(charts.referenceFor("amc8", 2025), null);
+});

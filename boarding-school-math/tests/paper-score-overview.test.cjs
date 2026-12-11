@@ -419,10 +419,20 @@ test("AIME II shows the selected paper's distribution counts and keeps ties sepa
   }
   await details.locator("summary").click();
   assert.equal(await details.locator("tbody tr").count(), 16);
+  await page.locator("[data-boarding-content-locale]").selectOption("ko");
   await page.locator("#archive-form").selectOption("I", { force: true });
   await mark(page, 10, 15);
-  assert.equal(await details.isVisible(), false);
-  assert.equal(await details.locator("tbody tr").count(), 0);
+  assert.equal(await details.isVisible(), true);
+  assert.match(await details.locator("summary").textContent(), /범위/);
+  assert.match(await details.locator("#aime-score-counts-method").textContent(), /4,747명/);
+  assert.match(await details.locator("#aime-score-counts-position").textContent(), /3,805–3,814명 · 동점 264–265명 · 높은 점수 669–677명/);
+  assert.equal(await details.locator("tbody tr").count(), 16);
+  assert.equal(await details.locator("tr[aria-current=true] td").textContent(), "264–265");
+  assert.match(await details.locator("a").getAttribute("href"), /amccomp=81061/);
+  for (const [locale, expected] of [["en", /264–265 at your score/], ["zh-Hans", /264–265 人与你同分/]]) {
+    await page.locator("[data-boarding-content-locale]").selectOption(locale);
+    await page.waitForFunction(pattern => new RegExp(pattern).test(document.querySelector("#aime-score-counts-position").textContent), expected.source);
+  }
   await page.close();
 });
 
@@ -520,5 +530,32 @@ test("2019 B report opens a labeled score-count range in each interface language
   await page.locator("#archive-form").selectOption("A", { force: true });
   await mark(page, 15, 25);
   assert.equal(await panel.isVisible(), false);
+  await page.close();
+});
+
+test("EduView chart ranges show scores with identified bars and keep official cutoffs visible", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const panel = page.locator("#amc-historical-score-counts");
+  const expected = [
+    { path: "amc8&year=2025", correct: 20, cohort: /79,524명/, score: "20", range: "1,245–1,280", rows: 26 },
+    { path: "amc10&year=2022&form=B", correct: 15, cohort: /22,885명.*확인할 수 있는 막대/, score: "90", range: "242–248", rows: 63 }
+  ];
+  for (const sample of expected) {
+    await page.goto(base + "/competition-paper-review.html?grade=9&program=" + sample.path + "&locale=ko");
+    await mark(page, sample.correct, 25);
+    await panel.locator("summary").click();
+    assert.match(await panel.locator("#amc-historical-counts-scope").textContent(), sample.cohort);
+    assert.equal(await panel.locator("tbody tr").count(), sample.rows);
+    assert.equal(await panel.locator("tr[aria-current=true] th").textContent(), sample.score);
+    assert.equal(await panel.locator("tr[aria-current=true] td").textContent(), sample.range);
+    assert.equal(await page.locator(".paper-score-row").count(), 7);
+  }
+  await page.locator('[data-question="21"][data-field="status"]').selectOption("blank");
+  for (let i = 1; i <= 20; i += 1) await page.locator(`[data-question="${i}"][data-field="status"]`).selectOption("correct");
+  await page.locator('[data-question="22"][data-field="status"]').selectOption("blank");
+  await page.locator(".review-form-actions button[type=submit]").click();
+  assert.equal(await page.locator("#paper-score-current").textContent(), "123 / 150");
+  assert.match(await panel.locator("#amc-historical-counts-position").textContent(), /확인할 수 없어요/);
+  assert.equal(await panel.locator("[aria-current=true]").count(), 0);
   await page.close();
 });
