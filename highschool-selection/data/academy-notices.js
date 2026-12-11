@@ -1,7 +1,7 @@
 // Generated from approved public channels. Do not add post bodies or personal data.
 globalThis.HIGHSELECT_ACADEMY_NOTICES = {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-10",
+  "checkedAt": "2026-12-11",
   "policy": {
     "branches": [
       "대치",
@@ -22,90 +22,90 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "academy": "DG",
       "branch": "분당",
       "url": "https://apply.dailystudy.com/parent-seminar/",
-      "checkedAt": "2026-12-10",
+      "checkedAt": "2026-12-11",
       "status": "ok",
-      "lastSuccessAt": "2026-12-10"
+      "lastSuccessAt": "2026-12-11"
     },
     {
       "id": "dg-bundang-tests",
       "academy": "DG",
       "branch": "분당",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=bundang",
-      "checkedAt": "2026-12-10",
+      "checkedAt": "2026-12-11",
       "status": "ok",
-      "lastSuccessAt": "2026-12-10"
+      "lastSuccessAt": "2026-12-11"
     },
     {
       "id": "dg-daechi-seminars",
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/parent-seminar/",
-      "checkedAt": "2026-12-10",
+      "checkedAt": "2026-12-11",
       "status": "ok",
-      "lastSuccessAt": "2026-12-10"
+      "lastSuccessAt": "2026-12-11"
     },
     {
       "id": "dg-daechi-tests",
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=master",
-      "checkedAt": "2026-12-10",
+      "checkedAt": "2026-12-11",
       "status": "ok",
-      "lastSuccessAt": "2026-12-10"
+      "lastSuccessAt": "2026-12-11"
     },
     {
       "id": "dk-blog",
       "academy": "DK",
       "branch": "대치",
       "url": "https://blog.naver.com/dkmath_",
-      "checkedAt": "2026-12-10",
+      "checkedAt": "2026-12-11",
       "status": "ok",
-      "lastSuccessAt": "2026-12-10"
+      "lastSuccessAt": "2026-12-11"
     },
     {
       "id": "dp-blog",
       "academy": "DP",
       "branch": "title",
       "url": "https://blog.naver.com/dpmath",
-      "checkedAt": "2026-12-10",
+      "checkedAt": "2026-12-11",
       "status": "ok",
-      "lastSuccessAt": "2026-12-10"
+      "lastSuccessAt": "2026-12-11"
     },
     {
       "id": "ed-blog",
       "academy": "ED",
       "branch": "대치",
       "url": "https://blog.naver.com/edenmath",
-      "checkedAt": "2026-12-10",
+      "checkedAt": "2026-12-11",
       "status": "ok",
-      "lastSuccessAt": "2026-12-10"
+      "lastSuccessAt": "2026-12-11"
     },
     {
       "id": "sh-blog",
       "academy": "SH",
       "branch": "대치",
       "url": "https://blog.naver.com/sharpedu",
-      "checkedAt": "2026-12-10",
+      "checkedAt": "2026-12-11",
       "status": "ok",
-      "lastSuccessAt": "2026-12-10"
+      "lastSuccessAt": "2026-12-11"
     },
     {
       "id": "sm-blog",
       "academy": "SM",
       "branch": "대치",
       "url": "https://blog.naver.com/won1934",
-      "checkedAt": "2026-12-10",
+      "checkedAt": "2026-12-11",
       "status": "ok",
-      "lastSuccessAt": "2026-12-10"
+      "lastSuccessAt": "2026-12-11"
     },
     {
       "id": "wm-blog",
       "academy": "WM",
       "branch": "대치",
       "url": "https://blog.naver.com/wonmath563",
-      "checkedAt": "2026-12-10",
+      "checkedAt": "2026-12-11",
       "status": "ok",
-      "lastSuccessAt": "2026-12-10"
+      "lastSuccessAt": "2026-12-11"
     }
   ],
   "calendarItems": [
@@ -249,34 +249,6 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
     }
   ],
   "items": [
-    {
-      "id": "dg-daechi-seminars-1380",
-      "sourceId": "dg-daechi-seminars",
-      "academy": "DG",
-      "branch": "대치",
-      "category": "seminar",
-      "title": "[대치] 2027 휘문고 2학년 학부모 설명회",
-      "url": "https://apply.dailystudy.com/parent-seminar/",
-      "publishedAt": null,
-      "eventDate": "2026-12-10",
-      "scheduleText": "2026-12-10 20:00 · 대치 고등수학 본원 501호"
-    },
-    {
-      "id": "dg-daechi-tests-c89b5a0df067",
-      "sourceId": "dg-daechi-tests",
-      "academy": "DG",
-      "branch": "대치",
-      "category": "test",
-      "title": "중2·중3 입학테스트",
-      "url": "https://apply.dailystudy.com/entrance-test/info/?academy=master",
-      "publishedAt": null,
-      "eventDate": "2026-12-13",
-      "grades": [
-        "중2",
-        "중3"
-      ],
-      "scheduleText": "2026-12-13 · 13:00 / 15:30"
-    },
     {
       "id": "dg-daechi-tests-68b6f6409200",
       "sourceId": "dg-daechi-tests",
