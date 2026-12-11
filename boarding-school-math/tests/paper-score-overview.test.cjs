@@ -474,8 +474,10 @@ test("historical AMC score tables keep full and partial cohorts separate from aw
   assert.equal(await panel.locator("[aria-current=true]").count(), 0);
   await page.locator("#archive-form").selectOption("A", { force: true });
   await mark(page, 15, 25);
-  assert.equal(await panel.isVisible(), false);
-  assert.equal(await panel.locator("tbody tr").count(), 0);
+  if (await panel.getAttribute("open") === null) await panel.locator("summary").click();
+  assert.match(await panel.locator("#amc-historical-counts-scope").textContent(), /그래프 표본 24,817명/);
+  assert.equal(await panel.locator("tr[aria-current=true] td").textContent(), "384–445");
+  assert.equal(await panel.locator("tbody tr").count(), 101);
   await page.close();
 });
 
