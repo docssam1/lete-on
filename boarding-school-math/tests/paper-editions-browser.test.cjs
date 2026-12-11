@@ -52,6 +52,25 @@ test('an AIME paper preserves structured fractions, summation limits and subscri
   assert.equal(await printed.locator('math msub').count(),1);
  }finally{await page.close();}
 });
+test('an AMC choice keeps nested MathML and its letter during printing',async()=>{
+ const page=await open('&authoring=1');
+ try{
+  const data=manuscript(),v=data.items[0].versions.en;
+  v.choices[0]=String.raw`\(\frac{\sqrt 3}{2}\)`;
+  v.choiceMath=[[['mfrac',{},['msqrt',{},['mn',{},'3']],['mn',{},'2']]],[],[],[],[]];
+  await page.evaluate(pack=>{GFIELDPaperEditions.register(pack);GFIELDPaperEditions.selectLanguage('en');},data);
+  await page.locator('#edition-edited').click();
+  const choice='.edited-question[data-question="1"] .edited-choices li:first-child';
+  const selected=page.locator(choice);
+  await selected.locator('math mfrac msqrt').waitFor();
+  assert.match(await selected.textContent(),/^\(A\)/);
+  assert.equal(await page.locator('.edited-question[data-question="1"] .edited-choices li').count(),5);
+  await page.locator('#edited-print').click();
+  const printed=page.frameLocator('.edited-paper-print-frame').locator(choice);
+  await printed.locator('math mfrac msqrt').waitFor({state:'attached'});
+  assert.match(await printed.textContent(),/^\(A\)/);
+ }finally{await page.close();}
+});
 test('original and 2/3-question worksheet editions share answers and source identity, with no answer hints during a timed attempt',async()=>{
  const page=await open(),errors=[];page.on('pageerror',e=>errors.push(e.message));assert.equal(await page.locator('#edited-import-options').isVisible(),false);await page.locator('#edition-edited').click();await ready(page,13);assert.equal(await page.locator('.edited-question').count(),25);assert.equal(await page.locator('.edited-source-image').count()>=25,true);assert.equal(await page.locator('.edited-workspace').count(),25);assert.equal(await page.locator('#book-viewport').isVisible(),false);
  await page.locator('[data-edited-density="3"]').click();await ready(page,9);assert.equal(await page.locator('.edited-sheet-items').first().locator('.edited-question').count(),3);

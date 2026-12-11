@@ -30,6 +30,17 @@ test('structured worksheet math must match every expression and use only inert n
  v.stemMath[1]=['mrow',{},['script',{},'malformed node']];
  assert.throws(()=>layout.validatePack(p,p.paper,keys),/invalid-stem-math/);
 });
+test('multiple-choice math matches the expressions in each option',()=>{
+ const p=pack(),v=p.items[0].versions.en;
+ v.choices=[String.raw`\(\frac{\sqrt 3}{2}\)`, 'Plain text', '3', '4', '5'];
+ const fraction=['mfrac',{},['msqrt',{},['mn',{},'3']],['mn',{},'2']];
+ v.choiceMath=[[fraction],[],[],[],[]];
+ assert.deepEqual(layout.validatePack(p,p.paper,keys).languages,['en','ko']);
+ v.choiceMath=[[],[fraction],[],[],[]];
+ assert.throws(()=>layout.validatePack(p,p.paper,keys),/invalid-choice-math/);
+ v.choiceMath=[[['mrow',{},['mtext',{href:'https://invalid.example'},'link']]],[],[],[],[]];
+ assert.throws(()=>layout.validatePack(p,p.paper,keys),/invalid-choice-math/);
+});
 test('a worksheet keeps a voided question and requires its official null answer',()=>{
  const manuscript=pack();
  const identity={program:'amc12',year:2025,form:'A'};
