@@ -20,12 +20,93 @@
     const identity = range.identityFromDiagnostic(record, library);
     return identity ? paperTitle(record, identity) : null;
   }
-  function bandText(attempt) {
-    if (!attempt) return "점수 비교는 원본 회차 확인 후 표시해요.";
-    const data = attempt.programId === "aime" ? window.GFIELDAimeScoreDistributionReference : window.GFIELDAMCScoreDistributionReference;
-    const ref = attempt.programId === "aime" ? data.referenceFor(attempt.year, attempt.form) : data.referenceFor(attempt.programId, attempt.year, attempt.form);
-    const interval = range.intervalFor(attempt.points, attempt.max, ref, data.bands);
-    return interval ? interval.lower + "점 이상 · " + interval.upper + (interval.upperInclusive ? "점 이하" : "점 미만") : "이 회차의 분포 기준점 자료가 아직 없어요.";
+  function countEvidence(attempt, reference) {
+    const { programId, year, form, points } = attempt;
+    const counts = window.GFIELDAMCHistoricalScoreCounts;
+    if (programId === "aime") {
+      const archive = window.GFIELDAimeScoreDistributionReference.archivedFrequencyFor(year, form);
+      const official = reference?.scoreCounts;
+      const frequencies = official || archive?.scoreCounts;
+      if (frequencies) {
+        const minimum = official ? 0 : archive.minimum;
+        const total = frequencies.reduce((sum, count) => sum + count, 0);
+        const table = { minimum, counts: frequencies, scoreStep: 1, participants: minimum ? null : total };
+        const position = points < minimum ? { below: null, tied: null, above: total } : counts.positionFor(table, points);
+        return { position, source: official ? reference.sourceUrl : archive.sourceUrl, partialZero: Boolean(minimum) };
+      }
+    }
+    const table = counts.referenceFor(programId, year, form);
+    if (table) return { position: counts.positionFor(table, points), source: table.sourceUrl };
+    const chart = counts.chartRangeFor(programId, year, form);
+    if (chart) return { position: counts.chartPositionFor(chart, points), source: chart.sourceUrl };
+    if (programId !== "amc8") return null;
+    const overall = window.GFIELDAMC8OverallCohortReference.referenceFor(year, points);
+    if (!overall?.distributionParticipants) return null;
+    const { belowLearner: below, scoreAtLearner: tied, distributionParticipants } = overall;
+    return { position: { below, tied, above: distributionParticipants - below - tied }, source: overall.sourceUrl };
+  }
+  function appendSource(row, url, label) {
+    if (!url) return;
+    const source = node("a", label);
+    source.href = url;
+    source.target = "_blank";
+    source.rel = "noopener noreferrer";
+    row.append(" · ", source);
+  }
+  function scoreComparison(attempt) {
+    const host = node("div", "", "paper-profile-band");
+    if (!attempt) return host;
+    const { programId, year, form, points, max } = attempt;
+    const isAime = programId === "aime";
+    const data = isAime ? window.GFIELDAimeScoreDistributionReference : window.GFIELDAMCScoreDistributionReference;
+    const reference = isAime ? data.referenceFor(year, form) : data.referenceFor(programId, year, form);
+    const interval = range.intervalFor(points, max, reference, data.bands);
+    const evidence = countEvidence(attempt, reference);
+    const summary = isAime && data.archivedSummaryFor(year, form);
+    if (interval) {
+      const bounds = interval.lower + "점 이상 · " + interval.upper + (interval.upperInclusive ? "점 이하" : "점 미만");
+      const row = node("p", "", "paper-profile-score-interval");
+      row.append(node("strong", "공개 기준 구간"), " · ", node("span", bounds));
+      if (reference.sourceUrl !== evidence?.source) appendSource(row, reference.sourceUrl, "기준점 출처");
+      host.append(row);
+    }
+    if (evidence) {
+      const { position } = evidence;
+      const format = new Intl.NumberFormat("en-US");
+      function count(value) {
+        if (!Array.isArray(value)) return format.format(value);
+        return value[0] === value[1] ? format.format(value[0]) : value.map(n => format.format(n)).join("–");
+      }
+      let text = "자료에서 내 점수의 인원은 확인되지 않아요.";
+      if (position) {
+        const sections = [];
+        if (position.below !== null) sections.push("낮은 점수 " + count(position.below) + "명");
+        if (position.tied !== null) sections.push("동점 " + count(position.tied) + "명");
+        sections.push("높은 점수 " + count(position.above) + "명");
+        text = sections.join(" · ");
+      }
+      const row = node("p", "", "paper-profile-count-position");
+      row.append(node("span", text));
+      appendSource(row, evidence.source, "인원 자료 출처");
+      host.append(row);
+      if (evidence.partialZero) host.append(node("p", "이 자료에서 0점 인원은 확인되지 않아요.", "paper-profile-note"));
+    }
+    if (summary && !evidence) {
+      const parts = [Number.isFinite(summary.average) ? "평균 " + summary.average.toFixed(2) : "", "중앙값 " + summary.median].filter(Boolean);
+      const row = node("p", "", "paper-profile-score-summary");
+      row.append(node("strong", "보존 성적 요약"), " · ", node("span", parts.join(" · ")));
+      appendSource(row, summary.sourceUrl, "성적 자료 출처");
+      host.append(row);
+    }
+    if (!host.childElementCount) host.append(node("p", "이 회차의 분포 기준점 자료가 아직 없어요."));
+    return host;
+  }
+  function paperLink(record, identity) {
+    const params = new URLSearchParams({ grade: String(record.grade), program: record.programId, year: String(identity.year) });
+    if (identity.form) params.set("form", identity.form);
+    const link = node("a", "이 시험지 열기", "paper-profile-practice");
+    link.href = "./competition-paper-review.html?" + params.toString();
+    return link;
   }
   function forecastAt(record, records) {
     const attempt = range.attemptFromDiagnostic(record, library);
@@ -82,10 +163,11 @@
     const attempt = range.attemptFromDiagnostic(record, library);
     const identity = range.identityFromDiagnostic(record, library);
     const score = node("p", attempt ? "이번 점수 " + attempt.points + " / " + attempt.max : identity ? record.summary.unmarked ? "답안 입력을 마쳐 주세요" : "이 회차는 정답 수로 확인해요." : "점수 비교는 원본 회차 확인 후 표시해요.", "paper-profile-score");
-    const band = node("p", identity && !attempt ? "" : bandText(attempt), "paper-profile-band");
     if (!identity) host.append(node("p", "원본 회차 미확인", "paper-profile-note"));
-    host.append(score, band);
+    host.append(score);
+    if (identity) host.append(paperLink(record, identity));
     if (attempt) {
+      host.append(scoreComparison(attempt));
       const forecast = node("p", "이 회차까지의 예상 범위", "paper-profile-forecast-label");
       forecast.append(node("strong", forecastText(forecastAt(record, records)))); host.append(forecast);
     }
@@ -142,7 +224,9 @@
       group.records.forEach(function (record, index) {
         const row = node("li"); row.dataset.recordId = record.id;
         const date = node("time", "응시 날짜 · " + record.examDate, "paper-profile-attempt-date"); date.dateTime = record.examDate;
-        row.append(node("strong", paperTitle(record, group.attempts[index])), date, node("p", group.attempts[index].points + " / " + group.attempts[index].max + " · " + bandText(group.attempts[index])), node("p", forecastText(forecastAt(record, records)), "paper-profile-history-forecast"));
+        const attempt = group.attempts[index];
+        row.append(node("strong", paperTitle(record, attempt)), date, node("p", "이번 점수 " + attempt.points + " / " + attempt.max),
+          scoreComparison(attempt), node("p", forecastText(forecastAt(record, records)), "paper-profile-history-forecast"));
         entries.append(row);
       });
       timeline.append(entries, node("p", "예상 범위는 각 회차까지의 최근 성적에서 계산해요. 이후 회차 점수는 앞선 기록에 섞지 않아요.", "paper-profile-note")); section.append(timeline); host.append(section);

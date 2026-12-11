@@ -211,11 +211,12 @@
     $("book-open").disabled = false; $("book-retry").hidden = true; $("book-render-error").hidden = true;
     say("book-draft-status", ""); say("book-print-error", ""); say("book-print-status", "");
     host.hidden = !valid; workspace.classList.toggle("has-paper-book", Boolean(valid));
+    const booklet = valid && language === "en" ? library.officialBookletFor(config.programId, config.year, config.form) : null;
     selected = valid ? Object.assign({}, config, {
       key: key,
       language: language,
       url: version && version.url || library.printRoute(config.programId, config.year, config.form),
-      booklet: language === "en" ? library.officialBookletFor(config.programId, config.year, config.form) : null
+      booklet: booklet?.problems ? booklet : null
     }) : null;
     host.toggleAttribute("data-official-booklet", Boolean(selected?.booklet));
     const officialLink = $("book-official");

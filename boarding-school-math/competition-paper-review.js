@@ -106,8 +106,8 @@
         const booklet = paperLibrary.officialBookletFor(format.id, year, form);
         $("archive-open-link").href = paperLibrary.archiveRoute(format.id, year, form);
         $("archive-open-link").textContent = "웹에서 시험지 보기 ↗";
-        $("archive-print-link").href = booklet ? booklet.problems : paperLibrary.printRoute(format.id, year, form);
-        $("archive-print-link").textContent = booklet ? "영어 원본 PDF ↗" : "영어 시험지 PDF ↗";
+        $("archive-print-link").href = booklet?.problems || paperLibrary.printRoute(format.id, year, form);
+        $("archive-print-link").textContent = booklet?.problems ? "영어 원본 PDF ↗" : "영어 시험지 PDF ↗";
         if (window.GFIELDPaperBookReader) {
           window.GFIELDPaperBookReader.selectPaper({ language: params.get("paperLanguage") || "en", grade: grade, programId: format.id, year: year, form: form, title: label });
         }
@@ -670,9 +670,8 @@
       const completion = record.summary.unmarked ? `일부 입력 ${record.summary.itemCount - record.summary.unmarked}/${record.summary.itemCount} · ` : `전체 입력 ${record.summary.itemCount}/${record.summary.itemCount} · `;
       meta.textContent = `${completion}정답 ${record.summary.correct} · 오답 ${record.summary.wrong} · 미응답 ${record.summary.blank} · 표시 안 함 ${record.summary.unmarked} · 영역 분류 ${record.summary.domainClassified}/${record.summary.itemCount}${record.officialPercentile == null ? "" : ` · 성적표 Grade ${record.grade} 전국 백분위 ${record.officialPercentile}%`}`;
       const savedPaper = record.paper;
-      const seasonal = savedPaper && paperLibrary?.seasonalForm(record.programId, savedPaper.year, savedPaper.form);
-      const defaultNames = seasonal ? [
-        `${savedPaper.year} ${record.programTitle} ${savedPaper.form}`,
+      const defaultNames = savedPaper ? [
+        [savedPaper.year, record.programTitle, savedPaper.form].filter(Boolean).join(" "),
         ...["ko", "en", "zh-Hans"].map(locale => paperLibrary.paperTitle(record.programId, savedPaper.year, savedPaper.form, locale))
       ] : [];
       if (record.paperLabel && !defaultNames.includes(record.paperLabel)) {

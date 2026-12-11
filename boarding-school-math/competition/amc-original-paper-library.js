@@ -108,6 +108,7 @@
   function paperTitle(programId, year, form, locale = "ko") {
     const code = String(form || "").toUpperCase();
     if (!formsFor(programId, year).includes(code)) return "";
+    if (programId === "aime" && Number(year) === 2020 && code === "II") return "2020 AOIME";
     const session = seasonalForm(programId, year, code);
     const name = [Number(year), formatFor(programId, year, code).title, session ? session.letter : code].filter(Boolean).join(" ");
     return name + (session ? " · " + seasonName(session, locale) : "");
@@ -143,6 +144,18 @@
     }),
     "amc10:2022:B": Object.freeze({
       problems: "https://www.isinj.com/mt-amc10/2022-AMC-10B-Problems.pdf"
+    }),
+    "aime:2019:I": Object.freeze({
+      solutions: "https://www.isinj.com/mt-aime/2019AIME-ISolutions.pdf"
+    }),
+    "aime:2020:I": Object.freeze({
+      problems: "https://www.isinj.com/mt-aime/2020AIME-IProblems.pdf"
+    }),
+    "aime:2020:II": Object.freeze({
+      solutions: "https://www.isinj.com/mt-aime/2020AOIME-IISolutions.pdf"
+    }),
+    "aime:2021:I": Object.freeze({
+      solutions: "https://www.isinj.com/mt-aime/2021AIME-ISolutions.pdf"
     })
   });
 

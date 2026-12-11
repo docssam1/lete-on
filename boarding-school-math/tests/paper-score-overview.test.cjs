@@ -51,6 +51,57 @@ async function mark(page, correct, count, blank = 0) {
   await page.locator(".review-form-actions button[type=submit]").click();
 }
 
+test("saved paper comparisons preserve the scores, coverage and sources of the selected paper", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    for (const [program, year, form, correct, count, selector, expected, source] of [
+      ["aime", 2020, "I", 8, 15, ".paper-profile-count-position", "낮은 점수 3,210명 · 동점 400명 · 높은 점수 629명", "p2.itc.cn"],
+      ["aime", 2021, "I", 0, 15, ".paper-profile-count-position", "높은 점수 4,610명", "www.jingsailian.com"],
+      ["aime", 2020, "II", 8, 15, ".paper-profile-score-summary", "평균 6.13 · 중앙값 6", "www.ivytrack.org"],
+      ["amc8", 2019, "", 20, 25, ".paper-profile-count-position", "낮은 점수 91,676명 · 동점 918명 · 높은 점수 2,040명", "web.archive.org"],
+      ["amc10", 2025, "B", 15, 25, ".paper-profile-count-position", "낮은 점수 22,780–22,883명 · 동점 146–152명 · 높은 점수 2,173–2,274명", "maa.edvistas.com"]
+    ]) {
+      const grade = program === "amc8" ? 7 : 9;
+      await page.goto(base + `/competition-paper-review.html?grade=${grade}&program=${program}&year=${year}&form=${form}&locale=ko`);
+      await mark(page, correct, count);
+      await page.locator("#save-diagnostic").click();
+      const card = page.locator(".saved-diagnostic-entry").filter({ has: page.locator(`a[href*="year=${year}"][href*="program=${program}"]${form ? '[href*="form=' + form + '"]' : ""}`) }).first();
+      const row = card.locator(selector);
+      assert.equal(await row.count(), 1, [program, year, form, await page.locator("#saved-diagnostic-list").innerText()].join("\n"));
+      assert.equal(await card.locator("[data-paper-memo]").count(), 0);
+      assert.equal(await row.locator("span").textContent(), expected);
+      assert.equal(new URL(await row.locator("a").getAttribute("href")).hostname, source);
+      assert.equal(await card.locator('a[href*="competition-paper-review.html?"]').count(), 1);
+      if (year === 2021) assert.match(await card.textContent(), /0점 인원은 확인되지 않아요/);
+      if (program === "aime" && year === 2020 && form === "II") assert.match(await card.locator("h3").textContent(), /2020 AOIME/);
+      if (program === "amc10") assert.match(await card.locator(".paper-profile-score-interval").textContent(), /점 이상.*점 미만/);
+      if (program === "aime" && year === 2020) {
+        const original = page.locator("#book-official");
+        assert.equal(await original.isVisible(), form === "I");
+        assert.match(await page.locator("#archive-print-link").getAttribute("href"),
+          form === "I" ? /isinj\.com\/mt-aime\/2020AIME-IProblems\.pdf$/ : /live\.poshenloh\.com.*aime-2020ii-exam\.pdf$/i);
+        assert.match(await page.locator("#archive-solutions-link").getAttribute("href"),
+          form === "I" ? /live\.poshenloh\.com.*2020I\/solutions$/ : /isinj\.com\/mt-aime\/2020AOIME-IISolutions\.pdf$/);
+      }
+      await page.reload();
+      assert.equal(await card.locator(selector + " > span").textContent(), expected);
+      const timeline = page.locator(`.paper-cumulative-group[data-program="${program}"] .paper-profile-timeline`);
+      await timeline.locator("summary").click();
+      assert.equal(await timeline.locator(selector + " > span").filter({ hasText: expected }).count(), 1);
+      for (const locale of ["en", "zh-Hans"]) {
+        await page.locator("[data-boarding-content-locale]").selectOption(locale);
+        await page.evaluate(() => GFIELDContentI18n.refresh());
+        assert.doesNotMatch(await row.textContent(), /[가-힣]/);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      }
+    }
+    await page.locator(".saved-diagnostic-entry").filter({ hasText: "2025 AMC 10 B" }).getByRole("link", { name: "打开本场试卷" }).click();
+    await page.waitForURL(/program=amc10&year=2025&form=B&locale=zh-Hans/);
+  } finally {
+    await page.close();
+  }
+});
+
 test("2026 AMC 10 and 12 display attainable score ranges without implying a published distribution", async function () {
   const page = await browser.newPage({ viewport: { width: 390, height: 840 } });
   try {
@@ -551,7 +602,7 @@ test("AIME II shows the selected paper's distribution counts and keeps ties sepa
   assert.equal(await details.isVisible(), true);
   assert.match(await details.locator("summary").textContent(), /범위/);
   assert.match(await details.locator("#aime-score-counts-method").textContent(), /4,747명/);
-  assert.match(await details.locator("#aime-score-counts-position").textContent(), /3,805–3,814명 · 동점 264–265명 · 높은 점수 669–677명/);
+  assert.match(await details.locator("#aime-score-counts-position").textContent(), /3,807–3,812명 · 동점 264–265명 · 높은 점수 671–676명/);
   assert.equal(await details.locator("tbody tr").count(), 16);
   assert.equal(await details.locator("tr[aria-current=true] td").textContent(), "264–265");
   assert.match(await details.locator("a").getAttribute("href"), /amccomp=81061/);

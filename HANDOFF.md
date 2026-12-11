@@ -1,3 +1,10 @@
+### 2026-12-12 · 기출 저장 기록의 회차별 점수 비교
+
+- 저장한 시험지와 누적 진단의 회차별 목록에 공개 기준 구간, 낮은 점수·동점·높은 점수 인원, 자료 출처를 함께 표시한다. 2021 AIME I은 0점 인원이 확인되지 않아 1점 이상 인원만 쓴다. 2020 AOIME의 보존 평균·중앙값은 별도 요약으로 표시한다. 같은 시험지의 기록에서 해당 연도·회차를 다시 열 수 있다. 자동으로 붙은 시험지 제목은 메모에서 숨기고 직접 입력한 메모를 보존한다.
+- 2019 AMC 8의 원래 출처 URL이 404를 반환했다. 보존 자료 4쪽에서 20점 동점 918명, 20점보다 높은 인원 2,040명, 미국·캐나다 응시자 94,634명을 확인하고 링크를 교체했다. 2026 AIME I 10점의 검사 기대값은 이미 배포된 보정값인 낮은 점수 3,807–3,812명, 동점 264–265명, 높은 점수 671–676명으로 맞췄다. [2019 AMC 8 점수표](https://web.archive.org/web/20210121214419id_/https://www.99cef.org.tw/userfiles/2019AMC8Report.pdf#page=4) · [2026 AIME I 보고서](https://maa.edvistas.com/eduview/report.aspx?view=1561&mode=6&r500=&schoolyear=2026&amccomp=81061&viewClicked=true)
+- AIME 2020 I 원본 문제지와 2019 I·2021 I·2020 AOIME 공식 해설의 표지와 시행일을 대조했다. 확인한 문제지와 해설만 해당 링크에 지정했다. 2020년 II로 저장했던 온라인 시험은 학습 화면과 기록에서 2020 AOIME로 표시한다. 원본 사본과 비교 화면은 외장 `saved-cohort-review-20261212`에 있다. 데이터 품질 검수, UX Writing, Aside와 PDF 스킬을 적용했다. [AIME 원책자·해설 보존 목록](https://www.isinj.com/mt-aime/) · [2020 AOIME 공식 해설](https://www.isinj.com/mt-aime/2020AOIME-IISolutions.pdf#page=1)
+- 스캔 해설 두 개는 Apple Vision, 2021 AIME I은 PDF 텍스트를 사용했다. 세 회차의 공식 해설에 나온 정답 45개가 현재 채점표와 일치했다. 회차 변경, 새로고침, 세 언어, 범위 계산·누적 진단과 원본형 인쇄를 포함해 검사 117건이 통과했다.
+
 ### 2026-12-12 · 미국 수학 교재 표지와 판본 이름
 
 - Pre-Algebra, Algebra 1, Algebra 2, Geometry, Precalculus의 전체 교재 표지와 브라우저 제목에 선택한 언어를 적용했다. 판본은 영어 Student edition·Teacher edition과 싱가포르 중국어 学生版·教师版으로 표시한다. 단원을 고르면 단원 제목을 사용하며, 언어와 판본은 다시 열어도 유지된다.

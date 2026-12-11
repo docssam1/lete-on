@@ -68,7 +68,7 @@
   // 99CEF's 2019 report prints the exact U.S./Canada 0–25 counts (n=94,634).
   // The separate MAA grade-group transcription remains in its own file (n=94,620).
   const amc8_2019_global_score_counts = Object.freeze([406,364,1219,2839,4999,7424,9178,9778,9765,8719,7453,6273,5233,4352,3641,2923,2425,1992,1543,1150,918,698,523,395,273,151]);
-  const amc8_2019_source_url = "https://www.99cef.org.tw/userfiles/2019AMC8Report.pdf";
+  const amc8_2019_source_url = "https://web.archive.org/web/20210121214419id_/https://www.99cef.org.tw/userfiles/2019AMC8Report.pdf#page=4";
   const amc8_2022_overall_score_counts = Object.freeze([2528,484,965,1863,3116,4232,5156,5982,6300,6130,5887,5274,4544,3946,3198,2669,2186,1760,1315,1078,790,599,401,290,193,131]);
   const amc8_2022_source_url = "https://yach-doc-shimo.zhiyinlou.com/uploader/f/Ua2Ju3KZtSXEM7uP.png";
 
@@ -93,12 +93,11 @@
       : selectedYear === 2019 ? amc8_2019_global_score_counts
       : selectedYear === 2022 ? amc8_2022_overall_score_counts : null;
     const distributionParticipants = scoreCountData ? scoreCountData.reduce(function (sum, count) { return sum + count; }, 0) : null;
-    const strictlyLowerShare = scoreCountData
-      ? scoreCountData.slice(0, points).reduce(function (sum, count) { return sum + count; }, 0) / distributionParticipants * 100
-      : null;
+    const belowLearner = scoreCountData ? scoreCountData.slice(0, points).reduce(function (sum, count) { return sum + count; }, 0) : null;
+    const strictlyLowerShare = distributionParticipants ? belowLearner / distributionParticipants * 100 : null;
     return Object.freeze({ year: selectedYear, population: values[0], participants: values[1], perfectScores: values[2],
       scoreAtLeast20: values[3], meanScore: values[4], learnerScore: points, differenceFromMean: points - values[4],
-      strictlyLowerShare: strictlyLowerShare, distributionParticipants: distributionParticipants, scoreAtLearner: scoreCountData ? scoreCountData[points] : null,
+      strictlyLowerShare: strictlyLowerShare, distributionParticipants: distributionParticipants, belowLearner: belowLearner, scoreAtLearner: scoreCountData ? scoreCountData[points] : null,
       sourceUrl: selectedYear === 2005 ? amc8_2005_source_url
         : selectedYear === 2006 ? amc8_2006_source_url
         : selectedYear === 2007 || selectedYear === 2008 ? amc8_2007_2008_source_url

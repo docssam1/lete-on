@@ -19019,6 +19019,18 @@ window.GFIELDContentTranslations = {
     "Distribution cutoffs are not available for this paper yet.",
     "此场次暂无分布分数线资料。"
   ],
+  "이 시험지 열기": ["Open this paper", "打开本场试卷"],
+  "공개 기준 구간": ["Published score band", "已公布的分数区间"],
+  "기준점 출처": ["Score band source", "分数线出处"],
+  "인원 자료 출처": ["Contestant count source", "人数资料出处"],
+  "성적 자료 출처": ["Score summary source", "成绩摘要出处"],
+  "낮은 점수 __GFIELD_0__명": ["__GFIELD_0__ below your score", "__GFIELD_0__ 人分数较低"],
+  "동점 __GFIELD_0__명": ["__GFIELD_0__ at your score", "__GFIELD_0__ 人与你同分"],
+  "높은 점수 __GFIELD_0__명": ["__GFIELD_0__ above your score", "__GFIELD_0__ 人分数较高"],
+  "자료에서 내 점수의 인원은 확인되지 않아요.": ["This source does not identify the count at your score.", "资料未注明你所得分数的人数。"],
+  "이 자료에서 0점 인원은 확인되지 않아요.": ["This source does not give the number of zero scores.", "这份资料未确认 0 分人数。"],
+  "보존 성적 요약": ["Archived score summary", "存档成绩摘要"],
+  "중앙값 __GFIELD_0__": ["Median __GFIELD_0__", "中位数 __GFIELD_0__"],
   "이번 점수 __GFIELD_0__ / __GFIELD_1__": [
     "Score on this paper: __GFIELD_0__ / __GFIELD_1__",
     "本场次分数：__GFIELD_0__ / __GFIELD_1__"
