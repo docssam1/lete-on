@@ -22,6 +22,19 @@
     "2026I": Object.freeze({ sourceUrl: paperUrl(2026, 81061), top1: 14, top2_5: 14, top5: 13, top10: 11, top25: 9, top50: 6, top75: 4, average: 6.26, standardDeviation: 3.58, students: 4747, schools: 1063 }),
     "2026II": Object.freeze({ sourceUrl: paperUrl(2026, 81062), scoreCounts: Object.freeze([31, 44, 49, 46, 45, 67, 66, 62, 58, 45, 36, 39, 24, 28, 22, 11]), top1: 15, top2_5: 14, top5: 13, top10: 12, top25: 9, top50: 6, top75: 3, average: 6.55, standardDeviation: 3.90, students: 673, schools: 228 })
   });
+  // Historical reproductions are available separately from EduView references.
+  // The 2021 I graphic is not used because it may include absent entrants at 0.
+  const archived = {
+    "2019I": ["us-chart", [38, 85, 159, 273, 321, 408, 400, 350, 248, 154, 135, 81, 34, 14, 17, 13]],
+    "2020I": ["us-chart", [88, 107, 230, 453, 565, 591, 601, 480, 391, 265, 158, 84, 64, 26, 11, 10]],
+    "2021II": ["forum-transcription", [19, 69, 117, 169, 258, 251, 204, 133, 106, 96, 53, 32, 20, 13, 7, 4]]
+  };
+  const archivedEntries = Object.freeze(Object.fromEntries(Object.entries(archived).map(function ([key, [kind, counts]]) {
+    return [key, Object.freeze({ kind, scoreCounts: Object.freeze(counts),
+      sourceUrl: kind === "us-chart"
+        ? "https://www.jingsailian.com/news/36883.html"
+        : "https://artofproblemsolving.com/community/c5h2668158p26966389" })];
+  })));
   const bands = Object.freeze([
     Object.freeze({ id: "top1", label: "상위 1% 기준" }),
     Object.freeze({ id: "top2_5", label: "상위 2.5% 기준" }),
@@ -32,5 +45,6 @@
     Object.freeze({ id: "top75", label: "상위 75% 기준" })
   ]);
   function referenceFor(year, form) { return entries[`${Number(year)}${String(form || "").toUpperCase()}`] || null; }
-  return Object.freeze({ sourceUrl: sourceUrl, entries: entries, bands: bands, referenceFor: referenceFor });
+  function archivedFrequencyFor(year, form) { return archivedEntries[`${Number(year)}${String(form || "").toUpperCase()}`] || null; }
+  return Object.freeze({ sourceUrl, entries, bands, referenceFor, archivedFrequencyFor });
 });

@@ -1494,9 +1494,14 @@
   }
   function refreshAimeScoreCounts() {
     const context = lastOverviewContext;
-    const counts = context?.programId === "aime" && context.reference?.scoreCounts;
+    const useAime = context?.programId === "aime" && context.result.complete && context.result.scoreEstimate;
+    const official = useAime && context.reference?.scoreCounts;
+    const archive = useAime && !official && window.GFIELDAimeScoreDistributionReference?.archivedFrequencyFor(context.year, context.form);
+    const counts = official || archive?.scoreCounts;
     const details = $("aime-score-counts");
+    const sourceLink = $("aime-score-counts-archive-source");
     details.hidden = !counts;
+    sourceLink.hidden = !archive;
     if (!counts) {
       details.open = false;
       $("aime-score-counts-rows").replaceChildren();
@@ -1507,13 +1512,19 @@
     const labels = {
       ko: { title: "점수별 응시 인원", score: "정답 수", people: "응시 인원",
         position: (below, tied) => `내 점수보다 낮은 점수 ${below}명 · 같은 점수 ${tied}명`,
-        method: "MAA가 공개한 해당 회차 분포 그래프에서 인원을 환산했습니다." },
+        method: "MAA가 공개한 해당 회차 분포 그래프에서 인원을 환산했습니다.",
+        chart: n => `공개 자료의 미국 표본 ${n}명. 누적 비율을 인원으로 환산했어요.`,
+        copyOfReport: n => `AoPS에 게시된 집계 ${n}명. 게시자는 MAA에서 받은 수치라고 밝혔으며 표본의 지역은 확인되지 않았어요.`, source: "게시 자료 ↗" },
       en: { title: "Number of contestants by score", score: "Correct answers", people: "Contestants",
         position: (below, tied) => `${below} below your score · ${tied} at your score`,
-        method: "Counts were recovered from the MAA distribution chart for this paper." },
+        method: "Counts were recovered from the MAA distribution chart for this paper.",
+        chart: n => `Published U.S. cohort of ${n}. Counts were recovered from cumulative percentages.`,
+        copyOfReport: n => `AoPS transcription covering ${n}. The poster attributes the counts to the MAA. The geographic scope is unspecified.`, source: "Published source ↗" },
       "zh-Hans": { title: "各分数的参赛人数", score: "答对题数", people: "参赛人数",
         position: (below, tied) => `${below}人的分数低于你的分数 · ${tied}人与你同分`,
-        method: "人数根据美国数学协会公布的本场分布图换算。" }
+        method: "人数根据美国数学协会公布的本场分布图换算。",
+        chart: n => `公开资料中的美国样本共 ${n} 人。人数由累计百分比换算。`,
+        copyOfReport: n => `AoPS 帖文收录 ${n} 人。发帖人称数据来自美国数学协会，地理范围未注明。`, source: "资料出处 ↗" }
     };
     const copy = labels[locale === "en-SG" ? "en" : locale] || labels.ko;
     const points = context.result.scoreEstimate.points;
@@ -1522,7 +1533,13 @@
     setText("aime-score-counts-score", copy.score);
     setText("aime-score-counts-people", copy.people);
     setText("aime-score-counts-position", copy.position(format.format(lower), format.format(counts[points])));
-    setText("aime-score-counts-method", copy.method);
+    const participants = counts.reduce((sum, count) => sum + count, 0);
+    setText("aime-score-counts-method", !archive ? copy.method : archive.kind === "us-chart"
+      ? copy.chart(format.format(participants)) : copy.copyOfReport(format.format(participants)));
+    if (archive) {
+      sourceLink.href = archive.sourceUrl;
+      sourceLink.textContent = copy.source;
+    }
     const values = counts.map(function (count, score) {
       const row = document.createElement("tr");
       if (score === points) { row.className = "is-current"; row.setAttribute("aria-current", "true"); }

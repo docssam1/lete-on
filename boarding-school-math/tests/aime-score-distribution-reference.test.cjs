@@ -33,3 +33,27 @@ test("AIME II chart counts reconcile with the published population, mean and sam
     assert.equal(reference.referenceFor(year, "I").scoreCounts, undefined);
   }
 });
+
+test("older published AIME score counts are separate from official percentile references", function () {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const csv = fs.readFileSync(path.join(__dirname, "../competition/historical-amc-grade/aime-archival-score-counts.csv"), "utf8");
+  const rows = csv.trim().split("\n").slice(1).map(line => line.split(","));
+  for (const [year, form, total] of [[2019, "I", 2730], [2020, "I", 4124], [2021, "II", 1551]]) {
+    const old = reference.archivedFrequencyFor(year, form);
+    assert.equal(reference.referenceFor(year, form), null);
+    assert.equal(old.scoreCounts.length, 16);
+    const sourceRows = rows.filter(([y, f]) => Number(y) === year && f === form);
+    assert.deepEqual(old.scoreCounts, sourceRows.map(row => Number(row[3])));
+    assert.equal(old.scoreCounts.reduce((sum, n) => sum + n, 0), total);
+    if (old.kind === "us-chart") {
+      for (const [,, score,, percent] of sourceRows) {
+        const atOrAbove = old.scoreCounts.slice(Number(score)).reduce((sum, n) => sum + n, 0);
+        assert.equal(Math.floor(atOrAbove * 10000 / total), Math.round(Number(percent) * 100));
+      }
+    }
+  }
+  assert.equal(reference.archivedFrequencyFor(2021, "I"), null);
+  assert.equal(reference.archivedFrequencyFor(2020, "II"), null);
+  assert.equal(reference.archivedFrequencyFor(2026, "II"), null);
+});

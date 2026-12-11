@@ -446,3 +446,24 @@ test("the recovered 2009 MAA item row appears for the selected national report c
   assert.match(await page.locator("#report-review-items-note").textContent(), /151,367명/);
   await page.close();
 });
+
+test("older AIME counts identify the archived sample and do not show official bands", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 850 } });
+  for (const [year, form, total, host] of [[2019, "I", "2,730", "jingsailian.com"], [2021, "II", "1,551", "artofproblemsolving.com"]]) {
+    await page.goto(base + `/competition-paper-review.html?grade=8&program=aime&year=${year}&form=${form}&locale=ko`);
+    await mark(page, 10, 15);
+    const details = page.locator("#aime-score-counts");
+    await details.locator("summary").click();
+    assert.ok((await details.textContent()).includes(total));
+    assert.match(await details.locator("a").getAttribute("href"), new RegExp(host));
+    assert.equal(await details.locator("tbody tr").count(), 16);
+    assert.equal(await page.locator("#aime-cohort-reference").isVisible(), false);
+    assert.equal(await page.locator(".paper-score-row").count(), 0);
+    await page.locator("[data-boarding-content-locale]").selectOption("en");
+    assert.match(await details.locator("a").textContent(), /Published source/);
+  }
+  await page.locator("#archive-form").selectOption("I", { force: true });
+  await mark(page, 10, 15);
+  assert.equal(await page.locator("#aime-score-counts").isVisible(), false);
+  await page.close();
+});
