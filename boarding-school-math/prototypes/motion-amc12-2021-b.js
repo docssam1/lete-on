@@ -167,10 +167,103 @@
     'Project each diagonal onto the other and use the resulting lengths with the area formula.',
     '把两条对角线分别投影到另一条上，再结合面积列式。'];
 
+  function logarithmsSameBase(step,t,locale){
+    let art=mark('logs-reciprocals-change-base',
+      frac(95,67,'1','log₄₀ 2',{color:C.blue,size:19})+label(220,74,'= log₂ 40',C.blue,22)+
+      frac(95,134,'1','log₂₀ 2',{color:C.gold,size:19})+label(220,142,'= log₂ 20',C.gold,22)+
+      label(366,109,'t = log₂ 5',C.ink,23));
+    if(step>=2)art+=mark('logs-match-terms',
+      label(240,203,'(4 + t)(3 + t) − (5 + t)(2 + t)',C.ink,22));
+    if(step===3)art+=mark('logs-quadratic-terms-cancel',write(240,265,['12 − 10 = 2'],t,{size:25}));
+    return art;
+  }
+  logarithmsSameBase.prompt=['로그의 밑을 2로 맞추고 두 곱에서 공통으로 나오는 항을 찾아보자.',
+    'Use base 2 throughout and identify the common terms in the products.',
+    '统一用2作底，找出两个乘积展开后的相同项。'];
+
+  function removedNumbersFactor(step,t,locale){
+    let art=mark('number-pair-use-original-sum',label(240,61,'1 + 2 + ⋯ + 37 = 703',C.blue,23)+
+      label(240,106,'703 − a − b = ab',C.ink,23));
+    if(step>=2)art+=mark('number-pair-add-one-and-factor',
+      label(240,165,'(a + 1)(b + 1) = 704',C.teal,24)+
+      label(240,209,'704 = 2⁶ × 11',C.gold,22));
+    if(step===3)art+=mark('number-pair-unique-difference',
+      label(126,265,'22 × 32 = 704',C.blue,20)+write(365,265,['31 − 21 = 10'],t,{size:20}));
+    return art;
+  }
+  removedNumbersFactor.prompt=['a와 b를 포함한 식을 두 인수의 곱으로 바꿔 보자.',
+    'Rewrite the equation as a product of two factors.',
+    '把含 a 和 b 的方程改写成两个因数的乘积。'];
+
+  function reversePolynomialCoefficients(step,t,locale){
+    let art=mark('polynomial-reciprocal-root',
+      label(125,67,'f(r) = 0',C.blue,24)+label(241,67,'⇒',C.muted,24)+
+      label(359,68,'x = 1 ÷ r',C.teal,22));
+    if(step>=2)art+=mark('polynomial-reverse-four-coefficients',
+      label(240,147,'f(x) = x³ + ax² + bx + c',C.blue,23)+
+      label(240,191,'x³f(1 ÷ x) = 1 + ax + bx² + cx³',C.teal,20));
+    if(step===3)art+=mark('polynomial-evaluate-at-one',
+      label(129,263,'g(1) =',C.ink,22)+frac(297,255,'1 + a + b + c','c',{color:C.teal,size:22}));
+    return art;
+  }
+  reversePolynomialCoefficients.prompt=['근의 역수를 대입한 뒤 분모가 없어지도록 x³을 곱해 보자.',
+    'Substitute the reciprocal and multiply by x³ to clear denominators.',
+    '代入倒数，再乘以 x³ 消去分母。'];
+
+  function squaredComplexModuli(step,t,locale){
+    let art=mark('complex-moduli-real-variables',
+      label(119,53,'p = z z̄',C.blue,25)+label(350,53,'s = z + z̄',C.gold,25));
+    if(step>=2)art+=mark('complex-moduli-expand-with-conjugates',
+      label(240,110,'|z + 2|² = p + 2s + 4',C.blue,22)+
+      label(240,150,'|z² + 1|² = p² + s² − 2p + 1',C.gold,21));
+    if(step>=3)art+=mark('complex-moduli-complete-squares',
+      label(240,204,'(p − 6)² + (s + 2)² = 0',C.teal,23));
+    if(step===4)art+=mark('complex-moduli-final-real-sum',
+      label(115,263,'6 ÷ z = z̄',C.ink,23)+write(355,264,['s = −2'],t,{size:24}));
+    return art;
+  }
+  squaredComplexModuli.prompt=['복소수와 켤레복소수의 합과 곱을 쓰면 어떤 제곱식이 나올까?',
+    'Express the moduli with the sum and product of the conjugate pair.',
+    '用共轭复数对的和与积来表示各个模。'];
+
+  function polynomialRemaindersInCycle(step,t,locale){
+    let art=mark('remainder-factor-cubic-minus-one',
+      label(240,55,'z³ − 1 = (z − 1)(z² + z + 1)',C.ink,22)+
+      label(240,96,'z³ ≡ 1',C.blue,25));
+    if(step>=2)art+=mark('remainder-exponent-mod-three',
+      label(240,155,'2021 = 3 × 673 + 2',C.gold,23)+label(240,194,'z²⁰²¹ + 1 ≡ z² + 1',C.blue,21));
+    if(step===3)art+=mark('remainder-degree-less-than-two',
+      label(180,258,'z² + 1 = (z² + z + 1) − z',C.ink,18)+write(397,259,['−z'],t,{size:25}));
+    return art;
+  }
+  polynomialRemaindersInCycle.prompt=['z³을 나누었을 때의 나머지를 이용하여 높은 지수를 낮추어 보자.',
+    'Use the remainder of z³ to reduce the high power.',
+    '利用 z³ 的余式化简高次幂。'];
+
+  function equallySpacedBins(step,t,locale){
+    let art=mark('bins-choose-spacing',
+      [95,240,385].map((x,i)=>rect(x-40,53,80,53,{fill:'#e2eef7',stroke:C.blue})+
+        label(x,86,['a','a + d','a + 2d'][i],C.blue,20)).join('')+
+      note(240,137,locale,'세 상자 사이의 간격이 같아요','Three equally spaced bins','三个编号等距的箱子'));
+    if(step>=2)art+=mark('bins-orders-and-geometric-factors',
+      label(126,182,'3! = 6',C.gold,23)+frac(281,174,'1','8ᵃ',{color:C.blue,size:20})+
+      label(327,181,'×',C.muted,19)+frac(375,174,'1','8ᵈ',{color:C.teal,size:20}));
+    if(step===3)art+=mark('bins-geometric-series-total',
+      label(109,254,'6 ×',C.ink,21)+frac(178,246,'1','7²',{color:C.blue,size:20})+
+      label(225,253,'=',C.muted,19)+frac(269,246,'6','49',{color:C.teal,size:21})+
+      write(385,255,['6 + 49 = 55'],t,{size:18}));
+    return art;
+  }
+  equallySpacedBins.prompt=['첫 상자 번호와 간격을 정하고 두 값에 대해 각각 더해 보자.',
+    'Choose the first bin and the spacing, then sum over those two quantities.',
+    '选出第一个箱子的编号和间距，再分别对这两个量求和。'];
+
   const amc10=window.GFIELDProcessAMC10B2021;
   window.GFIELDProcessAMC12B2021=Object.freeze({
-    3:continuedFraction,5:amc10[9],6:amc10[10],8:amc10[14],11:trapezoidIntersections,
-    13:trigonometricSignChanges,14:pyramidHeight,15:amc10[20],17:trapezoidAreas,
-    19:diceOutcomeGrid,21:logarithmRootRange,22:amc10[24],24:diagonalProjections,25:amc10[25]
+    1:amc10[1],2:amc10[4],3:continuedFraction,4:amc10[6],5:amc10[9],6:amc10[10],
+    7:amc10[12],8:amc10[14],9:logarithmsSameBase,10:removedNumbersFactor,11:trapezoidIntersections,
+    12:amc10[19],13:trigonometricSignChanges,14:pyramidHeight,15:amc10[20],16:reversePolynomialCoefficients,
+    17:trapezoidAreas,18:squaredComplexModuli,19:diceOutcomeGrid,20:polynomialRemaindersInCycle,
+    21:logarithmRootRange,22:amc10[24],23:equallySpacedBins,24:diagonalProjections,25:amc10[25]
   });
 })();

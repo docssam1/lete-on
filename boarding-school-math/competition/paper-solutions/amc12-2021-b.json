@@ -303,7 +303,7 @@
         "en": {
           "title": "Put all logarithms in one base and cancel like terms",
           "steps": [
-            "Changing bases gives 1 divided by log base 40 of 2 as log₂40. Similarly the reciprocal of log base 20 of 2 is log₂20.",
+            "The reciprocals of log₄₀ 2 and log₂₀ 2 are log₂ 40 and log₂ 20, respectively.",
             "Set t = log₂5. Factor each argument as a power of 2 times 5. The expression becomes (4 + t)(3 + t) − (5 + t)(2 + t).",
             "The t² and 7t terms cancel, leaving 12 − 10 = 2."
           ],
@@ -554,7 +554,7 @@
         "ko": {
           "title": "다항식의 계수 순서를 뒤집어 역수인 근 만들기",
           "steps": [
-            "f의 근 r은 0이 아니야. x = 1/r라 하면 f(1/x) = 0이므로 x³f(1/x)도 0이 돼.",
+            "조건에서 c > 1이므로 f(0) = c는 0이 아니야. f의 근 r에 대해 x = 1/r이면 f(1/x) = 0이므로 x³f(1/x) = 0이야.",
             "전개하면 x³f(1/x) = 1 + ax + bx² + cx³이야. 이 식을 c로 나누면 최고차항의 계수가 1이면서 원하는 근을 모두 갖는 g가 돼.",
             "따라서 g(1) = (1 + a + b + c)/c야."
           ],
@@ -563,7 +563,7 @@
         "en": {
           "title": "Reverse the coefficients to obtain reciprocal roots",
           "steps": [
-            "No root r of f is zero. At x = 1/r, we have f(1/x) = 0, so x³f(1/x) is zero too.",
+            "Since c > 1, f(0) is nonzero. If r is a root, then x = 1/r gives f(1/x) = 0 and therefore x³f(1/x) = 0.",
             "Expanding gives x³f(1/x) = 1 + ax + bx² + cx³. Dividing by c makes it monic and preserves the three reciprocal roots, so this is g.",
             "Substitution gives g(1) = (1 + a + b + c)/c."
           ],
@@ -572,7 +572,7 @@
         "zh-Hans": {
           "title": "把多项式系数倒序，得到根的倒数",
           "steps": [
-            "f 的根 r 不为0。若 x = 1/r，则 f(1/x) = 0，因此 x³f(1/x) 也为0。",
+            "由 c > 1 可知 f(0) 不为0。若 r 是 f 的一个根，则在 x = 1/r 时 f(1/x) = 0，所以 x³f(1/x) = 0。",
             "展开得 x³f(1/x) = 1 + ax + bx² + cx³。除以 c 后，首项系数为1且保留三个倒数根，所以就是 g。",
             "代入得 g(1) = (1 + a + b + c)/c。"
           ],
@@ -647,7 +647,7 @@
         "zh-Hans": {
           "title": "展开复数的模，配成两个平方之和",
           "steps": [
-            "记 z 与其共轭复数的乘积为 p，即 p = |z|²，两者的和为 s。p 和 s 都是实数。",
+            "令 p 为 z 与其共轭复数之积，即 p = |z|²。再令 s = z + z̄。p 与 s 都是实数。",
             "利用复数与其共轭的乘积展开，得 |z + 2|² = p + 2s + 4，以及 |z² + 1|² = p² + s² − 2p + 1。",
             "代入原式得 p² − 12p + s² + 4s + 40 = 0。配方得 (p − 6)² + (s + 2)² = 0，所以 p = 6、s = −2。",
             "由于 |z|² = 6，6/z 就是 z 的共轭复数，所以所求之和为 s = −2。"
@@ -704,7 +704,7 @@
           "title": "세제곱마다 되풀이되는 나머지 이용하기",
           "steps": [
             "z³ − 1 = (z − 1)(z² + z + 1)이므로 z³을 z² + z + 1로 나눈 나머지는 1이야.",
-            "2021 = 3 × 673 + 2이므로 세제곱 인수를 모두 1로 바꾸면 z² + 1과 나머지가 같아.",
+            "z² + z + 1로 나눈 나머지를 기준으로 z³ ≡ 1이야. 2021 = 3 × 673 + 2이므로 z²⁰²¹ + 1과 z² + 1의 나머지는 같아.",
             "z² + 1 = (z² + z + 1) − z이므로 차수가 2 미만인 나머지는 −z야."
           ],
           "check": "같은 방법으로 z²⁰²² + 1의 나머지를 구해 봐."
@@ -788,7 +788,7 @@
           "steps": [
             "Write g(j) for the game value of a wall of length j, with g(0) = 0. After removing one brick or two adjacent bricks, the leftover lengths a and b have combined value g(a) XOR g(b). Here XOR is bitwise exclusive or.",
             "Define g(j) as the least nonnegative integer missing among its reachable values. For lengths 0 through 6, the values are 0, 1, 2, 3, 1, 4, 3. For example, length 4 reaches values 0, 2 and 3, so g(4) = 1.",
-            "A zero XOR across the walls is a losing position for the player to move. Any move changes one wall value, breaking zero. If the XOR is nonzero, choose a wall with a set bit at the highest set bit of the XOR. Reducing its value to its XOR with the total is possible by the least-missing rule and makes the total zero.",
+            "Every move changes one wall value, so zero XOR cannot stay zero. For nonzero XOR T, choose a wall value v sharing the highest set bit of T. Then v XOR T < v, so it is reachable by the least-missing rule and makes the total zero.",
             "Only the option (6, 2, 1) has zero XOR, since its wall values are 3, 2 and 1. Beth can win from that position as the second player."
           ],
           "check": "Explain why the value assigned to a wall never equals the value immediately after a move on it."
@@ -815,7 +815,7 @@
           "title": "등차수열의 첫 항과 공차를 따로 합하기",
           "steps": [
             "작은 번호부터 세 통을 a, a + d, a + 2d라 하자. a와 d는 양의 정수야. 세 공을 이 통들에 넣는 순서를 정하면 확률은 2의 −3(a + d)제곱이야.",
-            "세 통은 서로 다르므로 공을 배정하는 순서는 3! = 6가지야. 각 확률은 a와 d에 대해 각각 8의 음의 거듭제곱을 곱한 형태야.",
+            "서로 다른 세 공을 세 상자에 하나씩 대응시키는 방법은 3! = 6가지야. 각 배치의 확률은 8의 a제곱의 역수와 8의 d제곱의 역수를 곱한 값이야.",
             "따라서 전체 확률은 6 × (1/8 + 1/64 + ⋯)²야. 괄호 안의 등비급수 합은 1/7이므로 확률은 6/49, p + q = 55야."
           ],
           "check": "(3, 10, 17)인 경우 a와 d가 무엇인지 찾아 한 순서의 확률을 써 봐."
@@ -824,7 +824,7 @@
           "title": "Sum separately over the first bin and the common difference",
           "steps": [
             "Three distinct equally spaced bins are a, a + d and a + 2d for positive integers a and d. In a specified assignment the product of the three probabilities is 2 raised to −3(a + d).",
-            "The three distinct bins can receive the labelled balls in 3! = 6 orders. The probability for each order factors into the reciprocal of 8 raised to a times the reciprocal of 8 raised to d.",
+            "The three labelled balls can be assigned one-to-one to the three bins in 3! = 6 ways. The probability of each assignment factors as 8 to the power −a times 8 to the power −d.",
             "The total is 6 × (1/8 + 1/64 + ⋯)². This geometric series equals 1/7, giving probability 6/49 and p + q = 55."
           ],
           "check": "For bins (3, 10, 17), identify a and d and find the probability for one specified assignment."
@@ -833,7 +833,7 @@
           "title": "按等差数列的首项与公差分别求和",
           "steps": [
             "把三个等距且不同的箱号从小到大写成 a、a + d、a + 2d，其中 a、d 都是正整数。固定球的放置顺序时，三个概率的乘积是2的 −3(a + d) 次方。",
-            "三个箱子不同，三个球共有 3! = 6 种放法。每一种的概率都可拆为8的 a 次方的倒数与8的 d 次方的倒数的乘积。",
+            "把三个有编号的球与三个箱子一一对应，有 3! = 6 种分配。每种分配的概率可写为 8 的 −a 次幂乘以 8 的 −d 次幂。",
             "因此总概率为 6 × (1/8 + 1/64 + ⋯)²。括号内的等比级数和为 1/7，得到概率 6/49，且 p + q = 55。"
           ],
           "check": "对箱号 (3, 10, 17)，找出 a、d，并算出某一种指定放法的概率。"
@@ -899,7 +899,7 @@
           "steps": [
             "At m = 2/3, column x contains ⌊2x/3⌋ points on or below the line. For x = 3k − 2, 3k − 1 and 3k, these counts are 2k − 2, 2k − 1 and 2k. Summing for k from 1 to 10 gives 300.",
             "Moving below m = 2/3 loses points on that line, including (3, 2). The upper endpoint is the least point slope y/x greater than 2/3.",
-            "Write the gap as (3y − 2x)/(3x). If the numerator is at least 2, the gap is at least 2/90. With numerator 1, x must leave remainder 1 modulo 3, so its maximum is 28. This gives y = 19 and a smaller gap, 1/84.",
+            "The gap is (3y − 2x)/(3x). A numerator of at least 2 gives a gap of at least 2/90. For numerator 1, x has remainder 1 mod 3. Its largest value is 28, giving y = 19 and the smaller gap 1/84.",
             "Thus 2/3 ≤ m < 19/28. The interval length is 1/84, giving a + b = 85."
           ],
           "check": "Explain why (28, 19) is already counted at the upper endpoint."
