@@ -4,6 +4,8 @@
   const {write}=window.GFIELDHandwriting;
   const mark=(name,body)=>group(body,'data-mark="'+name+'"');
   const label=(x,y,value,color=C.ink,size=18)=>text(x,y,value,{color,size});
+  const words=(i,ko,en,zh)=>[ko,en,zh][i];
+  const note=(x,y,locale,ko,en,zh)=>label(x,y,words(locale,ko,en,zh),C.muted,16);
   const segment=(a,b,color=C.ink,width=2,dash)=>line(...a,...b,{color,width,dash});
   const atProgress=(step,n,t)=>step===n?part(t,0,.83):1;
   const draw=(a,b,t,color,width=3)=>segment(a,[mix(a[0],b[0],t),mix(a[1],b[1],t)],color,width);
@@ -175,7 +177,262 @@
   }
   mixedChoices.prompt=['두 끝점은 꼭짓점, 한 수만 균등 선택인 경우는 변, 두 수 모두 균등 선택인 경우는 내부에서 확인해 보자.','Use vertices for two endpoints, edges for one uniform value, and the interior for two uniform values.','用顶点、边和内部，分别表示两个端点、一个均匀值和两个均匀值。'];
 
+  function nestedSingleDigitPowers(step,t,locale){
+    let art=mark('powers-first-outside-equals-one',
+      label(117,76,'1⁹ = 1',C.blue,23)+label(241,76,'0¹ = 0',C.gold,23)+label(365,76,'2⁰ = 1',C.teal,23));
+    if(step===2)art+=mark('powers-second-and-total',
+      label(241,149,'2⁰ = 1  ⇒  1¹ = 1  ⇒  1⁹ = 1',C.blue,21)+write(241,247,['1 + 1 = 2'],t,{size:26}));
+    return art;
+  }
+  nestedSingleDigitPowers.prompt=['가장 안쪽 거듭제곱부터 하나씩 계산해 보자.',
+    'Evaluate each expression from the innermost power outward.',
+    '从最内层的幂开始逐层计算。'];
+
+  function hundredsDigitOfFactorialDifference(step,t,locale){
+    let art=mark('factorial-multiple-of-one-thousand',
+      label(241,56,'15! = 1 × 2 × ⋯ × 15',C.ink,23)+
+      label(122,113,'5, 10, 15',C.gold,24)+label(359,113,'1000 = 2³ × 5³',C.blue,22));
+    if(step===2)art+=mark('factorial-difference-hundreds-digit',
+      label(240,179,'1000 | (20! − 15!)',C.teal,25)+
+      note(241,216,locale,'백의 자리는 0','The hundreds digit is 0','百位数字是0'));
+    return art;
+  }
+  hundredsDigitOfFactorialDifference.prompt=['두 계승에 모두 1000이 인수로 들어 있는지 확인하자.',
+    'Check that both factorials have 1000 as a factor.',
+    '检验两个阶乘是否都有因数1000。'];
+
+  function agesOneYearApart(step,t,locale){
+    let art=mark('ages-table-before-and-after',
+      label(241,30,'Bonita',C.blue,17)+label(359,30,'Ana',C.gold,17)+
+      note(98,62,locale,'작년','Last year','去年')+note(98,117,locale,'올해','This year','今年')+
+      label(241,62,'b',C.blue,25)+label(359,62,'5b',C.gold,25)+
+      label(241,117,'b + 1',C.blue,23)+label(359,117,'5b + 1',C.gold,23));
+    if(step>=2)art+=mark('ages-square-and-factor',
+      label(132,184,'(b + 1)² = 5b + 1',C.blue,21)+label(357,184,'b(b − 3) = 0',C.gold,21));
+    if(step===3)art+=mark('ages-positive-difference',
+      label(140,254,'b = 3',C.teal,23)+write(344,256,['15 − 3 = 12'],t,{size:24}));
+    return art;
+  }
+  agesOneYearApart.prompt=['작년 나이와 올해 나이를 표에 적고 두 조건을 식으로 나타내 보자.',
+    'Put last year’s and this year’s ages in a table, then write the equations.',
+    '先列表写出去年和今年的年龄，再根据条件列式。'];
+
+  function guaranteeFifteenOfAColour(step,t,locale){
+    const counts=[14,14,14,13,11,9],colours=['#e6a2a0','#a4c9ac','#eed9a1','#a6c5de','#fcfafa','#8596a3'];
+    let art=mark('draw-limit-for-each-colour',counts.map((n,i)=>{
+      const x=57+73*i;
+      return rect(x-17,177-n*7,34,n*7,{fill:colours[i],stroke:C.line})+label(x,200,String(n),C.blue,20);
+    }).join('')+segment([28,177],[450,177],C.line,1.8));
+    if(step>=2)art+=mark('draw-seventy-five-without-fifteen',label(241,234,'14 + 14 + 14 + 13 + 11 + 9 = 75',C.ink,19));
+    if(step===3)art+=mark('draw-next-guarantees-fifteen',write(241,276,['75 + 1 = 76'],t,{size:23}));
+    return art;
+  }
+  guaranteeFifteenOfAColour.prompt=['어느 색도 15개가 되지 않게 가장 많이 뽑는 경우를 세자.',
+    'Count the most draws possible before any colour reaches fifteen.',
+    '数出每种颜色都还不到15个时最多能取多少个。'];
+
+  function consecutiveSumLength(step,t,locale){
+    let art=mark('integer-sequence-use-endpoints',
+      label(240,59,'a, a + 1, …, a + k − 1',C.blue,23)+
+      frac(199,119,'k(2a + k − 1)','2',{color:C.blue,size:21})+label(348,124,'= 45',C.teal,23));
+    if(step>=2)art+=mark('integer-sequence-length-divides-ninety',label(240,184,'k(2a + k − 1) = 90',C.gold,23));
+    if(step===3)art+=mark('integer-sequence-longest-example',
+      label(134,257,'k = 90',C.teal,23)+write(344,257,['−44, …, 45'],t,{size:22}));
+    return art;
+  }
+  consecutiveSumLength.prompt=['합을 시작 수와 항의 개수로 나타내고 가능한 가장 큰 개수를 찾아보자.',
+    'Express the sum in terms of the first term and length, then find the longest list.',
+    '用首项与项数表示总和，再找出最大的项数。'];
+
+  function cyclicQuadrilateralTypes(step,t,locale){
+    const o=[117,139],r=83,pts=[20,117,199,285].map(a=>polar(o,r,a));
+    let art=mark('cyclic-opposite-angles-supplementary',
+      circle(o,r,C.line,'#eef4fa',1.8)+poly(pts,C.blue,'none',2.4)+
+      label(354,86,'∠A + ∠C = 180°',C.blue,21)+
+      vertex(pts[0],'A',13,-5)+vertex(pts[2],'C',-13,9));
+    if(step>=2)art+=mark('cyclic-parallelogram-right-angles',
+      note(352,152,locale,'정사각형과 직사각형','Square and rectangle','正方形与长方形')+
+      label(352,184,'90° + 90°',C.teal,22));
+    if(step===3)art+=mark('cyclic-isosceles-trapezoid',
+      note(354,231,locale,'등변사다리꼴도 가능','Isosceles trapezium also fits','等腰梯形也符合')+
+      write(353,272,['2 + 1 = 3'],t,{size:20}));
+    return art;
+  }
+  cyclicQuadrilateralTypes.prompt=['원에 내접하려면 마주 보는 각의 합이 어떻게 되어야 할까?',
+    'What must the opposite angles add to for the vertices to lie on one circle?',
+    '四个顶点同在一个圆上时，对角之和应是多少？'];
+
+  function productDividedBySum(step,t,locale){
+    let art=mark('factorial-quotient-simplify',
+      frac(117,65,'n!','n(n + 1) ÷ 2',{color:C.blue,size:19})+
+      label(237,72,'=',C.muted,22)+frac(359,65,'2(n − 1)!','n + 1',{color:C.teal,size:21}));
+    if(step>=2)art+=mark('factorial-quotient-three-integers',
+      label(115,147,'999 → 500',C.blue,20)+label(241,147,'998 → 999',C.gold,20)+
+      label(372,147,'997 → 499',C.blue,20)+label(240,184,'999 = 27 × 37',C.gold,21));
+    if(step===3)art+=mark('factorial-quotient-prime-obstruction',
+      note(241,231,locale,'997은 소수','997 is prime','997 是质数')+write(241,274,['n = 996'],t,{size:24}));
+    return art;
+  }
+  productDividedBySum.prompt=['먼저 n을 약분한 뒤 분모의 인수가 계승에 들어 있는지 확인하자.',
+    'Cancel n first, then check whether the denominator divides the factorial product.',
+    '先约掉 n，再判断分母能否整除阶乘。'];
+
+  function divisorsThatAreSquaresOrCubes(step,t,locale){
+    let art=mark('divisors-two-prime-exponents',
+      label(240,58,'201⁹ = 3⁹ × 67⁹',C.ink,25));
+    if(step>=2)art+=mark('divisors-square-and-cube-counts',
+      note(128,117,locale,'완전제곱수','Perfect squares','完全平方数')+note(353,117,locale,'완전세제곱수','Perfect cubes','完全立方数')+
+      label(128,163,'5² = 25',C.blue,24)+label(353,163,'4² = 16',C.gold,24));
+    if(step===3)art+=mark('divisors-subtract-overlap',
+      label(240,213,'{0, 6} ⇒ 2² = 4',C.teal,21)+write(240,270,['25 + 16 − 4 = 37'],t,{size:23}));
+    return art;
+  }
+  divisorsThatAreSquaresOrCubes.prompt=['소인수의 지수에 따라 제곱수, 세제곱수, 두 조건을 모두 만족하는 경우를 세자.',
+    'Count square divisors, cube divisors and their overlap by prime exponents.',
+    '按质因数的指数分别数出平方数约数、立方数约数及其重叠部分。'];
+
+  function calendarDistribution(step,t,locale){
+    let art=mark('calendar-all-first-twenty-eight-modes',
+      label(240,51,'1, 2, …, 28',C.blue,23)+note(240,83,locale,'각각 12번씩','Each occurs 12 times','每个数出现12次')+
+      label(240,126,'d = (14 + 15) ÷ 2 = 14.5',C.teal,22));
+    if(step>=2)art+=mark('calendar-median-count-boundaries',
+      label(113,176,'180',C.blue,20)+label(241,176,'183',C.gold,24)+label(365,176,'192',C.blue,20)+
+      label(240,210,'M = 16',C.teal,22));
+    if(step===3)art+=mark('calendar-compare-three-statistics',
+      label(151,263,'μ ≈ 15.72',C.blue,21)+write(354,262,['d < μ < M'],t,{size:24}));
+    return art;
+  }
+  calendarDistribution.prompt=['날짜 숫자가 몇 번 등장하는지 세어 최빈값, 중앙값, 평균을 비교하자.',
+    'Count the date frequencies to compare the modes, median and mean.',
+    '按日期数字出现的次数，比较众数、中位数和平均数。'];
+
+  function reciprocalArithmeticSequence(step,t,locale){
+    let art=mark('recurrence-reciprocal-values',
+      label(242,54,'bₙ = 1 ÷ aₙ',C.blue,24)+label(241,103,'bₙ = 2bₙ₋₁ − bₙ₋₂',C.ink,23));
+    if(step>=2)art+=mark('recurrence-common-difference',
+      frac(123,169,'7','3',{color:C.blue,size:22})+label(222,175,'− 1 =',C.muted,22)+
+      frac(338,169,'4','3',{color:C.teal,size:22}));
+    if(step===3)art+=mark('recurrence-last-reciprocal-and-sum',
+      label(85,263,'a₂₀₁₉ =',C.ink,20)+frac(183,255,'3','8075',{color:C.teal,size:20})+
+      write(371,264,['3 + 8075 = 8078'],t,{size:19}));
+    return art;
+  }
+  reciprocalArithmeticSequence.prompt=['각 항의 역수를 취한 뒤 연속한 두 항의 차를 비교해 보자.',
+    'Take reciprocals and compare the successive differences.',
+    '对各项取倒数，再比较相邻两项之差。'];
+
+  function cubeTowerBijection(step,t,locale){
+    const colors=['#ce7270','#ce7270','#6a9cc5','#6a9cc5','#6a9cc5','#75a58e','#75a58e','#75a58e','#75a58e'];
+    const tower=(x,n)=>colors.slice(0,n).map((c,i)=>rect(x,245-22*i,30,20,{fill:c,stroke:C.line})).join('');
+    let art=mark('tower-add-unused-cube',
+      tower(89,8)+rect(49,59,30,20,{fill:colors[8],stroke:C.line})+
+      note(151,64,locale,'남은 정육면체 한 개','One cube remains','剩一个正方体'));
+    if(step>=2)art+=mark('tower-remove-top-to-invert',
+      tower(185,9)+label(152,142,'↔',C.teal,22));
+    if(step===3)art+=mark('tower-choose-colour-positions',
+      label(348,130,'C(9, 2) = 36',C.gold,19)+label(348,174,'C(7, 3) = 35',C.blue,19)+
+      write(349,246,['36 × 35 = 1260'],t,{size:19}));
+    return art;
+  }
+  cubeTowerBijection.prompt=['남은 정육면체를 맨 위에 올리고, 이 과정을 되돌릴 수 있는지 확인하자.',
+    'Place the unused cube on top and check that the step can be reversed.',
+    '把剩余的正方体放在顶端，再确认这个操作可以逆转。'];
+
+  function repeatingDigitsInBaseK(step,t,locale){
+    let art=mark('base-k-shift-two-places',
+      label(241,57,'k²x − x = (23)ₖ',C.ink,24)+label(241,105,'(k² − 1)x = 2k + 3',C.blue,23));
+    if(step>=2)art+=mark('base-k-factor-quadratic',
+      label(241,166,'7(k² − 1) = 51(2k + 3)',C.blue,21)+
+      label(241,211,'(k − 16)(7k + 10) = 0',C.gold,22));
+    if(step===3)art+=mark('base-k-positive-integer-base',write(240,270,['k = 16'],t,{size:25}));
+    return art;
+  }
+  repeatingDigitsInBaseK.prompt=['k²을 곱해 소수점을 두 자리 옮긴 뒤 반복되는 부분을 없애 보자.',
+    'Shift two places by multiplying by k², then subtract to cancel the repeating tail.',
+    '乘以 k² 将小数点右移两位，再相减消去循环部分。'];
+
+  function symmetricQuarticFactors(step,t,locale){
+    let art=mark('quartic-pair-inner-and-outer-factors',
+      label(241,57,'x² + 5x + 4',C.blue,23)+label(241,105,'x² + 5x + 6',C.gold,23));
+    if(step>=2)art+=mark('quartic-use-symmetric-substitution',
+      label(241,163,'u = x² + 5x + 5',C.teal,22)+label(241,212,'(u − 1)(u + 1) + 2019 = u² + 2018',C.ink,19));
+    if(step===3)art+=mark('quartic-attain-minimum',write(240,272,['u = 0 ⇒ 2018'],t,{size:23}));
+    return art;
+  }
+  symmetricQuarticFactors.prompt=['가운데 값에서 1씩 차이 나는 두 식으로 묶어 보자.',
+    'Pair the factors so both products are one unit from the same expression.',
+    '配对因式，使两个乘积与同一个式子的差分别为1和 −1。'];
+
+  function sphereAndIncircleSection(step,t,locale){
+    const o=[135,184],top=[135,134],left=[15,224],right=[255,224];
+    let art=mark('sphere-section-triangle-area',
+      poly([top,left,right],C.blue,'#e5eff9')+segment(top,[135,224],C.gold,1.7,'4 4')+
+      label(134,249,'24',C.blue,22)+label(69,170,'15',C.blue,19)+label(153,163,'9',C.gold,19)+
+      label(351,79,'A = 108,  s = 27',C.blue,20));
+    if(step>=2)art+=mark('sphere-section-incircle-radius',
+      circle(o,40,C.teal,'none',2.2)+dot(...o,4,{fill:C.teal})+
+      label(352,126,'r = 108 ÷ 27 = 4',C.teal,20));
+    if(step===3)art+=mark('sphere-section-right-triangle',
+      poly([[298,220],[367,220],[367,164]],C.gold,'#f5ead8')+
+      label(332,241,'4',C.teal,19)+label(319,183,'6',C.blue,19)+
+      write(409,268,['2√5'],t,{size:21}));
+    return art;
+  }
+  sphereAndIncircleSection.prompt=['평면에서 내접원의 반지름을 구하고 구의 중심과 연결해 보자.',
+    'Find the inradius of the plane section and connect it to the sphere’s centre.',
+    '求出平面截面内切圆的半径，再把它与球心连起来。'];
+
+  function countingGameRounds(step,t,locale){
+    let art=mark('counting-round-lengths',
+      label(119,60,'Tadd',C.muted,21)+label(347,60,'3k − 2',C.blue,22)+
+      label(119,104,words(locale,'세 사람 전체','All three','三人合计'),C.muted,18)+label(347,104,'9k − 3',C.gold,22));
+    if(step>=2)art+=mark('counting-find-target-round',
+      label(241,166,'1926 < 2019 ≤ 2035',C.teal,23)+
+      note(241,197,locale,'37번째 차례','Round 37','第37轮'));
+    if(step===3)art+=mark('counting-previous-total-plus-offset',write(240,267,['5886 + 93 = 5979'],t,{size:24}));
+    return art;
+  }
+  countingGameRounds.prompt=['세 사람이 한 번씩 말하는 것을 한 묶음으로 보고 목표 숫자가 있는 묶음을 찾자.',
+    'Group one turn from each child into a round and locate the round containing the target.',
+    '把三人各一次报数合为一轮，找出目标数所在的轮次。'];
+
+  function partialFractionAtEachRoot(step,t,locale){
+    let art=mark('partial-fraction-clear-denominators',
+      label(240,54,'1 = A(s − q)(s − r) + B(s − p)(s − r)',C.blue,18)+
+      label(240,92,'+ C(s − p)(s − q)',C.blue,21));
+    if(step>=2)art+=mark('partial-fraction-substitute-root',
+      label(241,152,'s = p',C.gold,23)+label(241,198,'1 = A(p − q)(p − r)',C.teal,22));
+    if(step===3)art+=mark('partial-fraction-root-sums',
+      label(242,238,'(p + q + r)² − 3(pq + qr + rp)',C.ink,19)+
+      write(241,276,['22² − 3 × 80 = 244'],t,{size:22}));
+    return art;
+  }
+  partialFractionAtEachRoot.prompt=['먼저 분모를 없앤 뒤 세 근을 하나씩 대입해 보자.',
+    'Clear the denominators first, then substitute the three roots.',
+    '先消去分母，再依次代入三个根。'];
+
+  function factorialIntegerClassification(step,t,locale){
+    let art=mark('factorial-primes-and-four-fail',
+      note(123,56,locale,'소수 n','Prime n','质数 n')+label(350,56,'n = 4',C.gold,22)+
+      label(123,103,'n − 1 < n',C.blue,23)+label(350,103,'11 < 12',C.gold,23));
+    if(step>=2)art+=mark('factorial-unordered-group-count',
+      frac(240,145,'(n²)!','(n!)ⁿ × n!',{color:C.blue,size:21}));
+    if(step>=3)art+=mark('factorial-composite-divides-smaller-factorial',
+      label(240,217,'n | (n − 1)!',C.teal,24));
+    if(step===4)art+=mark('factorial-count-valid-integers',write(240,275,['50 − (15 + 1) = 34'],t,{size:23}));
+    return art;
+  }
+  factorialIntegerClassification.prompt=['소수와 합성수를 나누어 필요한 인수가 계승에 들어 있는지 확인해 보자.',
+    'Separate primes and composites and check the required factors in each factorial.',
+    '分开讨论质数和合数，检查阶乘是否含有所需因数。'];
+
   window.GFIELDProcessAMC10A2019=Object.freeze({
-    7:lineTriangle,8:recurringSquares,10:tileDiagonal,13:crossingChords,14:fourLines,16:packedCircles,20:parityCross,22:mixedChoices
+    1:nestedSingleDigitPowers,2:hundredsDigitOfFactorialDifference,3:agesOneYearApart,
+    4:guaranteeFifteenOfAColour,5:consecutiveSumLength,6:cyclicQuadrilateralTypes,7:lineTriangle,
+    8:recurringSquares,9:productDividedBySum,10:tileDiagonal,11:divisorsThatAreSquaresOrCubes,
+    12:calendarDistribution,13:crossingChords,14:fourLines,15:reciprocalArithmeticSequence,16:packedCircles,
+    17:cubeTowerBijection,18:repeatingDigitsInBaseK,19:symmetricQuarticFactors,20:parityCross,
+    21:sphereAndIncircleSection,22:mixedChoices,23:countingGameRounds,24:partialFractionAtEachRoot,
+    25:factorialIntegerClassification
   });
 })();

@@ -197,7 +197,7 @@
           "steps": [
             "A point equidistant from all four vertices is the centre of a circle through them. The opposite angles of a cyclic quadrilateral add to 180°.",
             "A parallelogram has equal opposite angles, so it satisfies this condition only if all angles are right angles. Squares and rectangles qualify, but the other rhombi and parallelograms listed do not.",
-            "In an isosceles trapezium, the angles along either base are equal. The angles at the ends of one leg add to 180° because the bases are parallel, so the opposite angles also add to 180°. This gives a third cyclic type."
+            "In an isosceles trapezium, the angles along either base are equal. The angles at the ends of one leg add to 180° because the bases are parallel, so the opposite angles also add to 180°. This is the third listed category that qualifies."
           ],
           "check": "Mark the point equidistant from all vertices of a square or rectangle."
         },
@@ -267,7 +267,7 @@
           "steps": [
             "A translation parallel to ℓ by one period between successive upper squares maps the whole pattern onto itself.",
             "The midpoint between the base midpoints of a nearest upper and lower square lies on ℓ. A half turn about it exchanges the squares and also matches the attached segments.",
-            "Reflection across ℓ switches above and below but preserves left and right. Reflection in a perpendicular line reverses left and right but preserves above and below. Neither matches the attachment directions, so two types work."
+            "Reflection in ℓ swaps above and below but keeps left and right. A perpendicular reflection swaps left and right but keeps above and below. Neither matches the attached segments, so only two types work."
           ],
           "check": "Mark a segment attached to an upper square and track where each motion carries it."
         },
@@ -866,7 +866,7 @@
           "steps": [
             "For prime n, the numerator (n² − 1)! contains n − 1 factors of n, while the denominator contains n. For n = 4, the powers of 2 have exponents 7 + 3 + 1 = 11 and 12 respectively, so this case also fails.",
             "The factorial (n²)! divided by the (n + 1)st power of n! counts partitions of n² distinct objects into n unordered groups of size n. The desired expression is this integer multiplied by ((n − 1)!)/n.",
-            "A composite n > 4 is either a product ab of distinct factors greater than one, or the square of an odd prime p. The factors a and b occur in (n − 1)! in the first case, and p and 2p occur there in the second. Thus n divides (n − 1)! in both cases.",
+            "For composite n > 4, distinct factors a and b occur in (n − 1)!. If no such factors exist, n is an odd prime square p². Then p and 2p both occur in (n − 1)!. Either way n divides (n − 1)!.",
             "The expression is also 1 at n = 1. Exclude the 15 primes up to 50 and the number 4, leaving 50 − 16 = 34."
           ],
           "check": "Verify the factorial divisibility at n = 9 using the factors 3 and 6."
