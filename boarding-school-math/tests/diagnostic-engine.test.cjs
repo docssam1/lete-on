@@ -215,6 +215,8 @@ test("every lost point needs an error type and every constructed response needs 
     return index === 0 ? { awardedPoints: 0 } : { awardedPoints: sourceItem.maxPoints };
   });
   assert.throws(function () { engine.validateAttempt(source, missingError); }, /errorType is required/);
+  missingError.itemResults[0].omitted = true;
+  assert.throws(function () { engine.validateAttempt(source, missingError); }, /omitted requires a unit-screener result/);
 
   const unreviewed = attemptFor(source, function (sourceItem) { return { awardedPoints: sourceItem.maxPoints }; });
   const teacherIndex = source.items.findIndex(function (sourceItem) { return sourceItem.scoringMode === "teacher"; });

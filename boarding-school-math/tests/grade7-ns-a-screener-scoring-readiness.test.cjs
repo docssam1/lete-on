@@ -162,3 +162,52 @@ test("readiness rejects response leakage, cross-mode scores, and unbound or stal
   duplicateReview.teacherReviews[1].scoringReview.reviewId = duplicateReview.teacherReviews[0].scoringReview.reviewId;
   assert.throws(function () { readiness.inspectScoringReadiness(source, duplicateReview); }, /review IDs are duplicated/);
 });
+
+test("omitted answers remain zero in the score and contribute no observation or error to the diagnosis", function () {
+  const source = blueprint();
+  const reviewed = draft(source, 4);
+  function omit(result) {
+    const { errorType, ...rest } = result;
+    return { ...rest, awardedPoints: 0, omitted: true };
+  }
+  const allOmitted = {
+    ...reviewed,
+    automaticResults: reviewed.automaticResults.map(omit),
+    teacherReviews: reviewed.teacherReviews.map(omit)
+  };
+  const missingReview = { ...allOmitted, teacherReviews: allOmitted.teacherReviews.slice(1) };
+  assert.throws(() => readiness.buildFinalAttempt(source, missingReview), /pending teacher review/);
+
+  const attempt = readiness.buildFinalAttempt(source, allOmitted);
+  const analysis = engine.analyzeUnitScreener(source, attempt);
+  assert.deepEqual(analysis.score, { earnedPoints: 0, maxPoints: 18, percentage: 0 });
+  assert.equal(analysis.interpretation.missingObservationFocusIds.length, 9);
+  assert.ok(analysis.focuses.every(focus => focus.itemCount === 0 && focus.percentage === null && !Object.keys(focus.errorCounts).length));
+  assert.ok(analysis.itemFeedback.every(item => item.outcomeCode === "unanswered" && item.errorType === null));
+  assert.equal(projections.validateStudentReport(projections.buildStudentReport(analysis)), true);
+  assert.equal(projections.validateTeacherReport(projections.buildTeacherReport(analysis)), true);
+
+  const mixed = { ...reviewed, automaticResults: [allOmitted.automaticResults[0], ...reviewed.automaticResults.slice(1)] };
+  const mixedAnalysis = engine.analyzeUnitScreener(source, readiness.buildFinalAttempt(source, mixed));
+  const focus = mixedAnalysis.focuses.find(row => row.standardFocus === source.items[0].standardFocus);
+  assert.equal(mixedAnalysis.score.maxPoints, 18);
+  assert.equal(focus.itemCount, 1);
+  assert.equal(focus.maxPoints, 1);
+  assert.equal(focus.minimumObservationsMet, false);
+  const report = projections.buildTeacherReport(mixedAnalysis);
+  assert.equal(report.itemFeedback[0].comment.ko, engine.FEEDBACK.unanswered.ko);
+  assert.ok(report.itemFeedback.slice(1).some(row => row.outcomeCode === "no-credit" && row.errorType));
+  assert.equal(projections.validateTeacherReport(report), true);
+  const altered = structuredClone(report);
+  altered.interpretation.state = "ready-for-teacher-interpretation";
+  altered.interpretation.missingObservationFocusIds = [];
+  assert.throws(() => projections.validateTeacherReport(altered), /interpretation does not match focus evidence/);
+
+  for (const fields of [{ awardedPoints: 1 }, { errorType: "calculation-error" }, { omitted: false }]) {
+    const invalid = {
+      ...allOmitted,
+      automaticResults: [{ ...allOmitted.automaticResults[0], ...fields }, ...allOmitted.automaticResults.slice(1)]
+    };
+    assert.throws(() => readiness.inspectScoringReadiness(source, invalid), /omitted requires/);
+  }
+});
