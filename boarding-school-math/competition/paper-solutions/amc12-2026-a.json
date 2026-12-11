@@ -552,7 +552,7 @@
             "Each piece of three squares is straight or L-shaped. An L covers at most one board corner, and a middle row or column covers none. To cover four corners with three pieces, some piece must form an entire outer row or column.",
             "Removing that outer strip leaves a 2 × 3 rectangle. It can split into two straight pieces in one way or two Ls in two ways. The four outer strips give 4 × 3 counts, with the all-row and all-column partitions counted twice, leaving 10.",
             "There are only four Xs, so a win needs two pieces with two Xs each and one piece with three Os. The only all-O choices are the bottom row and the lower-right L.",
-            "The bottom-row case gives two winning splits. The lower-right L also gives two: the top row or the left column, each paired with an L. Thus 4 of the 10 partitions win, for 2/5."
+            "Removing the bottom row leaves two winning splits. Removing the lower-right L leaves two more: the top row plus an L, or the left column plus an L. Thus 4/10 = 2/5 win."
           ],
           "check": "List the X counts of the two pieces in each tiling after removing the bottom row."
         },

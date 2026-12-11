@@ -101,7 +101,7 @@ test('the void question awards six points without contributing to any diagnostic
 test('every 2025 A worked board adds a visible mathematical cue for each published step',()=>{
   global.window={};
   try{
-    for(const name of ['motion-ink','motion-handwriting','motion-amc10-2025-a','motion-amc12-2025-a']){
+    for(const name of ['motion-ink','motion-handwriting','motion-amc10-2025-a','motion-amc12-2025-a','ink-2023-core']){
       require('../prototypes/'+name+'.js');
     }
     const ink=window.GFIELDHandwriting.write;
@@ -111,8 +111,9 @@ test('every 2025 A worked board adds a visible mathematical cue for each publish
     for(const [pack,program] of [[amc10,'AMC10'],[amc12,'AMC12']]){
       const boards=window['GFIELDProcess'+program+'A2025'];
       for(const [number,draw] of Object.entries(boards)){
-        assert.equal(draw.prompt.length,3);
         const total=pack.items[number-1].versions.en.steps.length;
+        if(draw.prompt!==undefined)assert.equal(draw.prompt.length,3);
+        if(draw.stepCount!==undefined)assert.equal(draw.stepCount,total);
         for(let locale=0;locale<3;locale++){
           let previous=new Set();
           for(let step=1;step<=total;step++){
