@@ -1524,6 +1524,47 @@ test('2022 AMC 12 B prints localized solutions and draws the four removed corner
  }finally{await page.close();}
 });
 
+test('2019 AMC 12 B question 16 draws the two predecessors of the same lily pad in each review', async () => {
+ const paper = await open('&locale=ko&form=B#amc12-2019B-q16', 25, 'amc12', true, 2019);
+ const desk = await browser.newPage({ viewport: { width: 844, height: 390 }, reducedMotion: 'reduce' });
+ try {
+  await paper.emulateMedia({ reducedMotion: 'reduce' });
+  await desk.goto(base+'/prototypes/study-desk.html?program=amc12&year=2019&form=B&number=16&locale=ko&board=review&explain=1');
+  const tutor = paper.locator('#paper-tutor'), study = desk.locator('#study-board-window');
+  await tutor.locator('[data-action=next]').click();
+  const reviews = [
+   { dialog: tutor, next: '[data-action=next]', back: '[data-action=prev]', languages: 'data-tutor-lang', step: '.tutor-current-text[aria-current=step]' },
+   { dialog: study, next: '[data-sb=workedNext]', back: '[data-sb=workedBack]', languages: 'data-locale', step: '.sb-diagram-steps [aria-current=step]' }
+  ];
+  const jumps = async (board, marker) => board.locator(`[data-mark="${marker}"] [data-jump-from]`).evaluateAll(
+   routes => routes.map(route => [route.dataset.jumpFrom, route.dataset.jumpTo]));
+  for (const { dialog, next, back, languages, step } of reviews) {
+   await dialog.locator('[data-mark=lily-pad-predator-states]').waitFor({ state: 'attached' });
+   assert.deepEqual(await jumps(dialog, 'lily-pad-two-incoming-jumps'), []);
+   await dialog.locator(next).click();
+   for (const [locale, explanation, label] of [
+    ['ko', /독립적으로/, /0번에서 두 칸, 1번에서 한 칸/],
+    ['en', /Each jump is independent/, /Two pads from 0, or one pad from 1/],
+    ['zh-Hans', /与之前的跳跃独立/, /从第 0 片跳两片，或从第 1 片跳一片/]
+   ]) {
+    await dialog.locator(`[${languages}="${locale}"]`).click();
+    assert.match(await dialog.locator(step).innerText(), explanation);
+    const incoming = dialog.locator('[data-mark=lily-pad-two-incoming-jumps]');
+    assert.match(await incoming.textContent(), label);
+    assert.match(await incoming.textContent(), /p₂ =/);
+    assert.deepEqual(await jumps(dialog, 'lily-pad-two-incoming-jumps'), [['0','2'], ['1','2']]);
+   }
+   await dialog.locator(next).click();
+   assert.deepEqual(await jumps(dialog, 'lily-pad-target-probability'), [['8','10'], ['9','10']]);
+   await dialog.locator(back).click();
+   assert.deepEqual(await jumps(dialog, 'lily-pad-target-probability'), []);
+  }
+ } finally {
+  await desk.close();
+  await paper.close();
+ }
+});
+
 for(const [year,form,label,papers] of [
  [2019,'A','A',[
   ['amc10',16,['circles-centre-rhombus','circles-height-interval','circles-shaded-area']],

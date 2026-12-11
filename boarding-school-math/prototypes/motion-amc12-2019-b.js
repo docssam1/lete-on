@@ -104,16 +104,27 @@
       const [x,y]=p[n];
       return seg([x-14,y-9],[x+14,y+9],C.gold,1.8)+seg([x+14,y-9],[x-14,y+9],C.gold,1.8)+label(x,y+39,'0',C.gold,16);
     }).join('')+label(p[0][0],105,'1',C.blue,16));
-    const arrows=(a,b,rise)=>{
-      const x1=a[0]+12,x2=b[0]-12,y=a[1]-15;
-      return '<path d="M '+x1+' '+y+' Q '+((x1+x2)/2)+' '+(y-rise)+' '+x2+' '+y+'" fill="none" stroke="'+C.gold+'" stroke-width="1.5"/>'+
-        path([[x2-7,y-1],[x2,y],[x2-3,y-7]],C.gold,1.5);
+    const incoming=(from,to,rise,offset,color,strokeProgress)=>{
+      const x1=p[from][0]+8,x2=p[to][0]+offset,y=p[to][1]-17;
+      const curve='<path d="M '+x1+' '+y+' Q '+((x1+x2)/2)+' '+(y-rise)+' '+x2+' '+y+
+        '" fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round" pathLength="100" '+
+        'stroke-dasharray="100" stroke-dashoffset="'+(100*(1-strokeProgress))+'"/>';
+      const head=strokeProgress>=.94?path([[x2-8,y-2],[x2,y],[x2-3,y-8]],color,2):'';
+      return group(curve+head,'data-jump-from="'+from+'" data-jump-to="'+to+'"');
     };
     const number=(n,c)=>frac(p[n][0],p[n][1]+30,...values[n],{color:c,size:15});
-    if(step>=2)art+=mark('lily-pad-two-incoming-jumps',arrows(p[0],p[1],27)+arrows(p[0],p[2],68)+
-      [1,2,4,5].map(n=>number(n,C.blue)).join('')+
-      label(249,137,['앞의 두 확률을 더해 2로 나눠요','Add the two previous probabilities and divide by 2','前两个概率相加，再除以 2'][locale],C.blue,16));
-    if(step===3)art+=mark('lily-pad-target-probability',[7,8,9,10].map(n=>number(n,n===10?C.teal:C.blue)).join(''));
+    if(step>=2)art+=mark('lily-pad-two-incoming-jumps',
+      incoming(0,2,56,-10,C.gold,progress(step,2,t))+
+      incoming(1,2,26,9,C.blue,progress(step,2,t))+
+      [1,2,4,5].map(n=>number(n,n===2?C.teal:C.blue)).join('')+
+      label(145,135,'p₂ =',C.teal,18)+frac(178,130,1,2,{color:C.gold,size:15})+
+      label(215,135,'· p₀ +',C.gold,17)+frac(253,130,1,2,{color:C.blue,size:15})+
+      label(290,135,'· p₁ =',C.blue,17)+frac(328,130,3,4,{color:C.teal,size:15})+
+      label(248,165,['0번에서 두 칸, 1번에서 한 칸','Two pads from 0, or one pad from 1','从第 0 片跳两片，或从第 1 片跳一片'][locale],C.ink,15));
+    if(step===3)art+=mark('lily-pad-target-probability',
+      incoming(8,10,30,-10,C.gold,progress(step,3,t))+
+      incoming(9,10,15,9,C.blue,progress(step,3,t))+
+      [7,8,9,10].map(n=>number(n,n===10?C.teal:C.blue)).join(''));
     return art;
   }
   lilyPads.prompt=['포식자가 있는 연잎의 확률을 0으로 두고, 앞 두 연잎에서 오는 확률을 더해 보자.','Set the predator pads’ probabilities to zero and add the two possible incoming jumps.','把有捕食者的荷叶的概率设为零，再合并两种跳入的概率。'];
