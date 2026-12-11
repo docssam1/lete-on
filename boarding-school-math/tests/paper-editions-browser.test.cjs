@@ -1531,6 +1531,9 @@ test('2019 AMC 12 B question 16 draws the two predecessors of the same lily pad 
   await paper.emulateMedia({ reducedMotion: 'reduce' });
   await desk.goto(base+'/prototypes/study-desk.html?program=amc12&year=2019&form=B&number=16&locale=ko&board=review&explain=1');
   const tutor = paper.locator('#paper-tutor'), study = desk.locator('#study-board-window');
+  await tutor.locator('.tutor-art-empty').waitFor();
+  assert.match(await tutor.locator('[data-action=next]').innerText(), /시작하기/);
+  assert.equal(await tutor.locator('.tutor-note').count(), 0);
   await tutor.locator('[data-action=next]').click();
   const reviews = [
    { dialog: tutor, next: '[data-action=next]', back: '[data-action=prev]', languages: 'data-tutor-lang', step: '.tutor-current-text[aria-current=step]' },
@@ -1559,6 +1562,13 @@ test('2019 AMC 12 B question 16 draws the two predecessors of the same lily pad 
    await dialog.locator(back).click();
    assert.deepEqual(await jumps(dialog, 'lily-pad-target-probability'), []);
   }
+  await tutor.locator('[data-tutor-lang=ko]').click();
+  await paper.evaluate(() => {
+   window.GFIELDProcessPlayer.mount = () => { throw new Error('Simulated drawing failure'); };
+  });
+  await tutor.locator('[data-action=next]').click();
+  assert.match(await tutor.locator('.tutor-current-text').innerText(), /p₁₀/);
+  assert.match(await tutor.locator('.tutor-note').innerText(), /단계의 그림을 불러오지 못했어요/);
  } finally {
   await desk.close();
   await paper.close();

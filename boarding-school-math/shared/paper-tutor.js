@@ -353,8 +353,12 @@
     }
     const art=el('div','tutor-art');let mounted=false;
     if(found?.scene&&tab!=='practice'){
-      if(visual){const fig=figure(found.scene,visual,item);art.append(fig);mounted=true;addFigureActions(fig,found.scene,twin);}
-      else{
+      if(visual){
+        let fig;
+        try{fig=figure(found.scene,visual,item);}catch{clearMotion();}
+        mounted=Boolean(fig?.querySelector('.tutor-motion svg'));
+        if(mounted){art.append(fig);addFigureActions(fig,found.scene,twin);}
+      }else{
         const base=baseFigure(found.scene,item);
         if(base){art.append(base);addFigureActions(base,found.scene,twin);}
         // No base drawing: the single Begin button lives in the step row beside the explanation, not here.
@@ -632,6 +636,8 @@
         if(!found?.scene&&paperLoads.get(paperKey(pack.paper))===true){
           card.append(el('p','tutor-note',t('noScene')));
           if(found?.registered)card.append(deskLink(item));
+        }else if(found?.scene&&!mounted&&tab==='ask'){
+          card.append(el('p','tutor-note',t('noArt')));
         }
         if(v.grid){const grid=el('table','edited-solution-grid');for(const r of v.grid){const tr=el('tr');for(const cell of r){const td=el('td','',cell);td.dataset.tile=cell;tr.append(td);}grid.append(tr);}card.append(grid);}
         if(short){const full=disclosure('full',t('fullStep'));full.append(math(el('p','tutor-full-step'),v.steps[stage-1]));card.append(full);}
@@ -641,7 +647,7 @@
           prior.append(list);card.append(prior);
         }
         board.append(card);
-      }else if(v&&!mounted&&found?.scene&&!stageEl?.querySelector('.tutor-motion svg')){board.append(el('p','tutor-note',t('noArt')));}
+      }
       // Question disclosure. It uses only this question's prepared steps; no model, no network.
       const askBox=disclosure('ask',t('askOpen'));
       askBox.append(el('p','tutor-limit',t('limit')));
