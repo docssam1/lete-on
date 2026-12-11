@@ -1,3 +1,9 @@
+### 2026-12-11 · 2025·2026 AMC 10·12 답안 안내 및 A4 인쇄 검수
+
+- AMC 10·12 A/B 여덟 회차에서 객관식 원책자에 없는 답안 형식 안내 44건을 세 언어 시험지에서 제거했다. 2025 AMC 12 B 12번의 반올림 조건과 수직면 가정, 2025 AMC 10 A 13번과 AMC 12 A 5번에 공통으로 실린 정사각형의 올바른 변 길이 비를 유지했다. [2025 AMC 10 A 보존본](https://www.scribd.com/document/1015253383/G8jH8Z1-1) · [2025 AMC 12 B 보존본](https://www.scribd.com/document/951384619/AMC-12B-2025-olyemp) · [2026 AMC 12 B 보존본](https://www.thethinkacademy.com/blog/wp-content/uploads/2026/11/2026-AMC-12B-Paper.pdf)
+- 채점에 쓰는 정답 199개를 MAA 허가 아카이브와 대조했고 2025 AMC 12 A 25번의 무효 처리를 유지했다. A4 48종 600쪽에서 문항 순서·보기·그림·풀이 공간을 확인했다. 외장 비공개 목록은 각 회차의 `official-text-review-20261211`을 가리킨다. [2025 AMC 12 A 25번 정정 기록](https://live.poshenloh.com/past-contests/amc12/2025A/problem/25)
+- 답안 안내 후보는 15회차 37문항으로, AMC 10 9문항과 AMC 12 28문항이 남았다. 번역 시험지의 공개 등록은 게시 권한 확인 대기 상태다.
+
 ### 2026-12-11 · AMC 10·12 열다섯 회차의 답안 안내 대조
 
 - 2021년 가을 AMC 10 A/B, 2023년 AMC 10 A/B, 2024년 AMC 10 A의 원책자 보존본에서 원문에 없는 답안 안내 22건을 확인했다. 스캔은 Apple Vision, 학교 보존본은 페이지의 색인 본문을 사용했다. 2023년 AMC 10 A 8번의 화씨 단위도 `°F`로 바로잡았다. [2021 가을 A형](https://www.isinj.com/mt-amc10/2021-AMC-10A-Problems%28fall%29.pdf) · [2021 가을 B형](https://www.isinj.com/mt-amc10/2021-AMC-10B-Problems%28fall%29.pdf) · [2023 A형](https://crsouth.crsd.org/uploaded/AMC_10A_2023.pdf#page=2) · [2023 B형](https://www.thethinkacademy.com/blog/wp-content/uploads/2025/10/2023AMC10B-1.pdf) · [2024 A형](https://crsouth.crsd.org/uploaded/AMC_10A_2024.pdf#page=6)
