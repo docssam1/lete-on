@@ -3,12 +3,14 @@
 - Pre-Algebra, Algebra 1, Algebra 2, Geometry, Precalculus의 전체 교재 표지와 브라우저 제목에 선택한 언어를 적용했다. 판본은 영어 Student edition·Teacher edition과 싱가포르 중국어 学生版·教师版으로 표시한다. 단원을 고르면 단원 제목을 사용하며, 언어와 판본은 다시 열어도 유지된다.
 - 다섯 교재의 세 언어와 학생용·교사용을 조합한 A4 PDF 30종에서 각 첫 4쪽, 총 120쪽의 규격과 제목을 대조했다. 표지와 첫 연습·해설 페이지 60쪽을 렌더링해 잘림과 글자 표시를 눈으로 확인했다. 검수 기록은 외장 `workbook-localization-20261212`에 있다. PDF와 UX Writing 스킬을 적용했다.
 - 로드맵·교재 회귀 검사 40건이 통과했다. Algebra 2의 세 언어, 판본 변경, 단원 변경과 새로고침 시 제목도 검사한다.
+- Pages 실행 `48819530942`가 초트 과목 안내와 교재 변경을 포함한 `046d1ebc7`을 배포했다. 공개 파일 9개가 배포 커밋과 일치했다. 공개 320px에서 초트 안내의 세 언어와 중국어 Algebra 2 연결, 교재 5종의 중국어 표지·판본 제목을 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48819530942)
 
 ### 2026-12-12 · 초트 과목 순서와 졸업 요건
 
 - 현재 온라인 과목 안내에서 Algebra II 속진반과 심화반의 선수 과목을 열어 확인했다. 속진반은 Algebra I·Geometry, 심화반은 Algebra I·Geometry Honors를 먼저 이수해야 하고, 두 반 모두 수학과 승인이 필요하다. 2026–27 학교 자료의 Algebra II 졸업 요건도 보딩 로드맵에 추가했다. [초트 과목 안내](https://www.choate.edu/academics/curriculum/courses) · [초트 2026–27 학교 자료](https://resources.finalsite.net/images/v1759157056/choate/xot0zloyj9ckufbdd8qj/College-Profile-25-26.pdf#page=2)
 - 320px에서 세 언어의 교과 안내·공식 링크, 44px 링크 높이, 가로 넘침과 중국어 Algebra 2 교재 연결을 확인했다. Aside와 UX Writing 스킬을 적용했다.
 - 로드맵과 경시 복습 브라우저 회귀 검사 91건이 통과했다.
+- 학교 진학 상담 페이지가 연결하는 2026–27 자료와 로드맵의 PDF 링크를 내려받아 대조했다. 두 URL의 파일 내용과 SHA-256이 일치했다. [초트 진학 상담](https://www.choate.edu/academics/college-counseling) · [현재 학교 자료](https://resources.finalsite.net/images/v1791298289/choate/xot0zloyj9ckufbdd8qj/College-Profile26-27.pdf#page=2)
 
 ### 2026-12-12 · 2023 AMC 8 원본형 인쇄와 그림 재확인
 
@@ -17,6 +19,8 @@
 - 실제 LIVE PDF 6·13쪽을 A4 2쪽으로 출력했다. 편집형 25문항을 펼쳐 7번 좌표 격자와 15번 통학로 그림을 확인했다. 세 언어의 인쇄·응시·복원과 교사 원고를 포함한 집중 검사 8건이 통과했다. Aside, PDF와 UX Writing 스킬을 적용했다.
 - 최종 회귀 검사 68건이 통과했다. Google Drive에서 남은 네 회차와 이름이 같은 PDF 4개를 찾아 머리말의 편집 출처를 확인했다. 모두 LIVE가 재조판한 사본이다. 2021년 봄 AMC 10 A 원책자는 기존에 검수한 A형이며 B형과 별개다. 영어 원책자 직접 대조 범위는 4회차 11문항이다.
 - Pages 실행 `48815298894`가 `e8ef42731`을 배포했다. 공개 HTML과 스크립트 3개가 배포 커밋과 일치했다. 공개 390px 화면에서 2023 AMC 8 시험지 렌더링과 인쇄 버튼, 2026 AIME II의 2027년 시험 안내 세 언어를 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48815298894)
+- 이어 공개 390px 화면에서 최근 60회차의 선택 연도·회차와 시험지 첫 쪽·마지막 쪽 렌더링을 확인했다. 인쇄와 답안 입력 버튼이 전 회차에서 활성화됐고 페이지 가로 넘침이 없었다. 회차별 검수 언어를 한국어·영어·싱가포르 중국어로 순환했으며, 외장 `live-access-20261212/all-round-reader-audit.json`에 결과를 남겼다.
+- 최근 60회차 각각에서 본문 한 쪽을 실제 인쇄 기능으로 A4 PDF에 출력하고 렌더링을 확인했다. 답안 한 개를 입력해 같은 탭을 새로고침한 뒤 복원했고, AIME의 선행 0도 유지됐다. 2026 AMC 12 B 첫 검사에서 PDF 검사 명령이 시간 제한에 걸려 파일 입력으로 재검수했다. 최종 근거는 외장 `live-access-20261212/all-round-print-and-draft-final.json`과 15쪽씩 모은 이미지 4개다.
 
 ### 2026-12-12 · AIME 기출 연습 시간과 2027년 공식 시험
 
