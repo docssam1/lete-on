@@ -515,7 +515,7 @@ test("older AIME counts identify the archived sample and do not show official ba
   await page.close();
 });
 
-test("2019 B report opens a labeled score-count range in each interface language", async function () {
+test("2019 score-count ranges follow the selected form and source in each interface language", async function () {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.goto(base + "/competition-paper-review.html?grade=9&program=amc10&year=2019&form=B&locale=ko");
   await mark(page, 15, 25);
@@ -537,6 +537,12 @@ test("2019 B report opens a labeled score-count range in each interface language
   await panel.locator("summary").click();
   assert.match(await position.textContent(), /19,106명 · 동점 10명 · 높은 점수 0명/);
   await page.locator("#archive-form").selectOption("A", { force: true });
+  await mark(page, 15, 25);
+  if (await panel.getAttribute("open") === null) await panel.locator("summary").click();
+  assert.match(await panel.locator("#amc-historical-counts-scope").textContent(), /그래프 표본 34,476명/);
+  assert.equal(await panel.locator("tr[aria-current=true] td").textContent(), "84–153");
+  assert.equal(await panel.locator("a").getAttribute("href"), "https://www.testdaily.cn/12172/");
+  await page.goto(base + "/competition-paper-review.html?grade=9&program=amc10&year=2019&form=A&locale=ko");
   await mark(page, 15, 25);
   assert.equal(await panel.isVisible(), false);
   await page.close();
