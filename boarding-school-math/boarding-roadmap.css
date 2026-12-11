@@ -133,6 +133,7 @@ body { margin: 0; color: #182230; background: #f5f6f8; word-break: keep-all; ove
 .school-course-comparison .course-path-card { display: flex; min-height: 0; flex-direction: column; }
 .school-course-comparison .course-path-card h3 { margin-top: 0; }
 .school-course-workbooks { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: auto; padding-top: 10px; }
+.school-course-sources { display: flex; flex-wrap: wrap; column-gap: 12px; }
 .school-course-workbooks a, .school-course-source { display: inline-flex; min-height: 44px; align-items: center; font-size: .825rem; text-underline-offset: 3px; }
 .school-course-workbooks a { color: #244471; font-weight: 800; }
 .school-course-source { align-self: flex-start; color: #566274; }

@@ -1,3 +1,8 @@
+### 2026-12-12 · 초트 과목 순서와 졸업 요건
+
+- 현재 온라인 과목 안내에서 Algebra II 속진반과 심화반의 선수 과목을 열어 확인했다. 속진반은 Algebra I·Geometry, 심화반은 Algebra I·Geometry Honors를 먼저 이수해야 하고, 두 반 모두 수학과 승인이 필요하다. 2026–27 학교 자료의 Algebra II 졸업 요건도 보딩 로드맵에 추가했다. [초트 과목 안내](https://www.choate.edu/academics/curriculum/courses) · [초트 2026–27 학교 자료](https://resources.finalsite.net/images/v1759157056/choate/xot0zloyj9ckufbdd8qj/College-Profile-25-26.pdf#page=2)
+- 320px에서 세 언어의 교과 안내·공식 링크, 44px 링크 높이, 가로 넘침과 중국어 Algebra 2 교재 연결을 확인했다. Aside와 UX Writing 스킬을 적용했다.
+
 ### 2026-12-12 · 2023 AMC 8 원본형 인쇄와 그림 재확인
 
 - 최근 60회차의 LIVE 영어 PDF가 응답하고 GFIELD 화면에서 읽을 수 있도록 교차 출처 헤더를 제공한다. 영어 원책자 직접 대조가 남은 네 회차와 2026 AIME II는 실제 공개 PDF를 열어 지정한 쪽을 A4로 출력하고 390px의 답안을 새로고침 뒤 복원했다. 영어 원책자 직접 대조 범위는 4회차 11문항이다.

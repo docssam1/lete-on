@@ -126,16 +126,20 @@ test("upper-grade school comparison follows grade, locale and workbook navigatio
   await shortcut.click();
   assert.equal(await comparison.evaluate(function (node) { return node.open; }), true);
   assert.deepEqual(await comparison.locator("h3").allInnerTexts(), ["Phillips Academy Andover", "Phillips Exeter Academy", "Choate Rosemary Hall"]);
-  assert.match(await comparison.innerText(), /배치 평가[\s\S]*Math 3[\s\S]*일반 Algebra II/);
-  assert.equal(await comparison.locator('a[target="_blank"][rel="noopener noreferrer"]').count(), 3);
+  assert.match(await comparison.innerText(), /배치 평가[\s\S]*Math 3[\s\S]*Algebra II 속진반은 Algebra I과 Geometry, 심화반은 Algebra I과 Geometry 심화반/);
+  const sources = comparison.locator('a[target="_blank"][rel="noopener noreferrer"]');
+  assert.equal(await sources.count(), 4);
+  assert.equal(await sources.nth(2).getAttribute("href"), "https://www.choate.edu/academics/curriculum/courses");
+  assert.match(await sources.nth(3).getAttribute("href"), /College-Profile-25-26\.pdf#page=2$/);
   assert.equal(await page.locator("#current-course-select").inputValue(), "");
-  for (const [locale, heading, passage] of [
-    ["en", "Compare school course sequences", /placement test[\s\S]*discrete mathematics[\s\S]*requires both/],
-    ["zh-Hans", "比较各校的修课顺序", /分班测试[\s\S]*离散数学[\s\S]*先修课程/]
+  for (const [locale, heading, passage, requirements] of [
+    ["en", "Compare school course sequences", /discrete mathematics[\s\S]*Algebra II, Honors requires Algebra I and Geometry, Honors\. Both courses require department approval/, "Choate 2026–27 graduation requirements ↗"],
+    ["zh-Hans", "比较各校的修课顺序", /离散数学[\s\S]*代数 II 荣誉课程的先修课程为代数 I 和几何荣誉课程。两门课程均须获数学部门批准/, "Choate 2026–27 毕业要求 ↗"]
   ]) {
     await page.locator("#study-locale").selectOption(locale);
     await page.getByText(heading, { exact: true }).waitFor();
     assert.match(await comparison.innerText(), passage);
+    assert.equal(await sources.nth(3).innerText(), requirements);
     assert.equal(await comparison.evaluate(function (node) { return node.open; }), true);
     assert.equal(await comparison.evaluate(function (node) { return node.scrollWidth <= node.clientWidth; }), true);
   }
