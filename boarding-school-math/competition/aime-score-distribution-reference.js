@@ -36,6 +36,13 @@
         ? "https://www.jingsailian.com/news/36883.html"
         : "https://artofproblemsolving.com/community/c5h2668158p26966389") })];
   })));
+  // These reproduced summaries have no verified headcount or geographic scope.
+  const summarySource = "https://www.ivytrack.org/forum.php?mod=viewthread&tid=19383";
+  const summaries = Object.freeze({
+    "2019II": Object.freeze({ title: "2019 AIME II", average: 6.47, median: 6, sourceUrl: summarySource }),
+    "2020II": Object.freeze({ title: "2020 AOIME", average: 6.13, median: 6, sourceUrl: summarySource }),
+    "2022II": Object.freeze({ title: "2022 AIME II", average: 4.40, median: 4, sourceUrl: "https://artofproblemsolving.com/wiki/index.php/AMC_historical_results#AIME_II_2" })
+  });
   const bands = Object.freeze([
     Object.freeze({ id: "top1", label: "상위 1% 기준" }),
     Object.freeze({ id: "top2_5", label: "상위 2.5% 기준" }),
@@ -47,5 +54,6 @@
   ]);
   function referenceFor(year, form) { return entries[`${Number(year)}${String(form || "").toUpperCase()}`] || null; }
   function archivedFrequencyFor(year, form) { return archivedEntries[`${Number(year)}${String(form || "").toUpperCase()}`] || null; }
-  return Object.freeze({ sourceUrl, entries, bands, referenceFor, archivedFrequencyFor });
+  function archivedSummaryFor(year, form) { return summaries[`${Number(year)}${String(form || "").toUpperCase()}`] || null; }
+  return Object.freeze({ sourceUrl, entries, bands, referenceFor, archivedFrequencyFor, archivedSummaryFor });
 });

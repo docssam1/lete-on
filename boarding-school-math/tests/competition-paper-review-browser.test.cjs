@@ -667,6 +667,41 @@ test("2021 AIME I distinguishes the recorded positive scores from the uncertain 
   }
 });
 
+test("AIME shows an archived mean and median only for the matching paper", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    for (const [year, form, locale, title, scores, sourceHost] of [
+      [2019, "II", "ko", "2019 AIME II", "내 점수 8/15 · 평균 6.47 · 중앙값 6", "www.ivytrack.org"],
+      [2020, "II", "en", "2020 AOIME", "Your score 8/15 · Mean 6.13 · Median 6", "www.ivytrack.org"],
+      [2020, "II", "zh-Hans", "2020 AOIME", "你的分数 8/15 · 平均分 6.13 · 中位数 6", "www.ivytrack.org"],
+      [2022, "II", "en", "2022 AIME II", "Your score 8/15 · Mean 4.40 · Median 4", "artofproblemsolving.com"],
+      [2022, "I", "ko", null],
+    ]) {
+      await page.goto(`${url}?grade=9&program=aime&year=${year}&form=${form}&locale=${locale}`);
+      const submit = page.locator('.review-form-actions button[type="submit"]');
+      const summary = page.locator("#aime-archived-summary");
+      for (let number = 1; number <= 15; number++) {
+        await page.locator(`[data-question="${number}"][data-field="status"]`).selectOption(number <= 8 ? "correct" : "wrong");
+        if (number === 8) {
+          await submit.click();
+          assert.equal(await summary.isHidden(), true);
+        }
+      }
+      await submit.click();
+      assert.equal(await summary.isVisible(), Boolean(title));
+      if (!title) continue;
+      assert.ok((await summary.locator("h3").innerText()).startsWith(title));
+      assert.equal(await summary.locator("#aime-archived-summary-scores").innerText(), scores);
+      assert.equal(new URL(await summary.locator("a").getAttribute("href")).hostname, sourceHost);
+      assert.equal(await page.locator("#aime-cohort-reference").isHidden(), true);
+      assert.equal(await page.locator("#aime-score-counts").isHidden(), true);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
 test("AIME review opens year/form archive, captures integer answers, and stays separate from roadmap diagnosis", async function () {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = [];

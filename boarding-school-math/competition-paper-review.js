@@ -288,6 +288,7 @@
     if (event.target.matches("[data-boarding-content-locale], #locale-select")) {
       queueMicrotask(function () {
         updateAimeSolutionCoverage();
+        refreshAimeArchivedSummary();
         refreshAimeScoreCounts();
         refreshAmcHistoricalScoreCounts();
       });
@@ -1543,6 +1544,30 @@
   function formatCountRange(format, [low, high]) {
     return low === high ? format.format(low) : `${format.format(low)}–${format.format(high)}`;
   }
+  function refreshAimeArchivedSummary() {
+    const context = lastOverviewContext;
+    const summary = context?.programId === "aime" && context.result.complete && context.result.scoreEstimate
+      && window.GFIELDAimeScoreDistributionReference?.archivedSummaryFor(context.year, context.form);
+    $("aime-archived-summary").hidden = !summary;
+    if (!summary) return;
+    const locale = window.GFIELDContentI18n?.current() || "ko";
+    const labels = {
+      ko: { title: "같은 회차 성적 요약", score: "내 점수", average: "평균", median: "중앙값",
+        scope: "보존 자료의 응시 인원과 지역 범위는 확인되지 않았어요.", source: "성적 자료 ↗" },
+      en: { title: "Scores from the same paper", score: "Your score", average: "Mean", median: "Median",
+        scope: "The archived summary gives no verified headcount or geographic scope.", source: "Archived scores ↗" },
+      "zh-Hans": { title: "同场考试成绩摘要", score: "你的分数", average: "平均分", median: "中位数",
+        scope: "存档资料的参赛总人数和地区范围未获确认。", source: "成绩存档 ↗" }
+    };
+    const copy = labels[locale === "en-SG" ? "en" : locale] || labels.ko;
+    const mean = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(summary.average);
+    setText("aime-archived-summary-title", `${summary.title} · ${copy.title}`);
+    setText("aime-archived-summary-scores", `${copy.score} ${context.result.scoreEstimate.points}/15 · ${copy.average} ${mean} · ${copy.median} ${summary.median}`);
+    setText("aime-archived-summary-scope", copy.scope);
+    const link = $("aime-archived-summary-source");
+    link.href = summary.sourceUrl;
+    link.textContent = copy.source;
+  }
   function refreshAimeScoreCounts() {
     const context = lastOverviewContext;
     const useAime = context?.programId === "aime" && context.result.complete && context.result.scoreEstimate;
@@ -1705,6 +1730,7 @@
   }
   function refreshScoreOverview() {
     if (!lastOverviewContext) return;
+    refreshAimeArchivedSummary();
     refreshAimeScoreCounts();
     refreshAmcHistoricalScoreCounts();
     const range = window.GFIELDPaperScoreRange;
