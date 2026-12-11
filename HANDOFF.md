@@ -1,3 +1,9 @@
+### 2026-12-11 · AMC 8 최근 8회 답안 형식과 막대그래프 번역
+
+- 2018·2019·2020·2022·2023·2024·2025·2026 AMC 8의 답안 형식 안내 32개를 원책자와 대조했다. 세 언어에서 원문에 없는 지시를 제거하고, 2018년 8번의 반올림 조건은 유지했다. 같은 문항의 막대값 7개를 보존해 한국어와 싱가포르 중국어 축 이름을 넣었다. 2023년 23번은 예시 그림 안내를 원책자와 맞췄다.
+- 스캔본은 Apple Vision으로 문구를 찾고 책자 페이지를 대조했다. MAA 허가 아카이브 정답 200개와 일치했다. 최신 삼언어 A4 48종 630쪽에서 문항 순서, A–E 보기와 그림, 인쇄 여백을 확인했다. 외장 비공개 검수 목록은 회차별 `official-text-review-20261211` 판본을 가리킨다. 번역 시험지의 공개 등록은 게시 권한 확인 대기 상태다. [2018 AMC 8 책자](https://www.isinj.com/mt-amc8/2018-AMC8-Problems.pdf#page=4) · [2023 AMC 8 정답표](https://live.poshenloh.com/past-contests/amc8/2023/answers) · [2026 AMC 8 정답표](https://live.poshenloh.com/past-contests/amc8/2026/answers)
+- 답안 형식 대조 후보는 AMC 10의 53문항과 AMC 12의 72문항이다. 외장 `source-approval-check/booklet-text-review-20261211/answer-format-audit-candidates.json`에 회차·문항별로 기록했다.
+
 ### 2026-12-11 · AMC 10 여섯 회차의 답안 형식 문구 검수
 
 - 2019·2020·2022 AMC 10 A/B의 원책자에서 답안 형식을 따로 지정하지 않은 19문항을 확인했다. 세 언어 원고에서 분수·소수·비·정수로 답하라는 추가 문장을 제거하고 문항 순서와 A–E 보기·그림은 유지했다. 2020 AMC 10 A 1번 한국어·싱가포르 중국어에서는 질문 다음에 분수식이 나오도록 배치를 바로잡았다. [2019 A형 책자](https://www.isinj.com/mt-amc10/2019-AMC-10-A-Problems.pdf) · [2019 B형 책자](https://www.isinj.com/mt-amc10/2019-AMC-10-B-Problems.pdf) · [2020 A형 책자](https://www.isinj.com/mt-amc10/2020-AMC-10-A-Problems.pdf) · [2020 B형 책자](https://www.isinj.com/mt-amc10/2020-AMC-10-B-Problems.pdf) · [2022 A형 책자](https://maa.org/wp-content/uploads/2024/08/2022_AMC10A-Problems.pdf) · [2022 B형 책자](https://www.isinj.com/mt-amc10/2022-AMC-10B-Problems.pdf)
