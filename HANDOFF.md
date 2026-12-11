@@ -3,6 +3,7 @@
 - 보딩 로드맵에서 앤도버·엑서터·초트의 과목 순서와 선수 조건을 비교할 수 있다. 앤도버의 대수·기하 통합과 배치 평가, 엑서터 Math 3 이후 선택 과목, 초트의 Algebra I·Geometry·Algebra II 순서를 각 학교 문서에 대조했다. 초트는 확인한 2025–26 과정표를 표시한다. [앤도버 2026–27 과정표](https://d2e3a5v56wj8r4.cloudfront.net/files/CourseOfStudy.pdf#page=60) · [엑서터 수학 과정](https://exeter.edu/academics/departments/mathematics/) · [초트 2025–26 과정표](https://resources.finalsite.net/images/v1741789384/choate/j6zwjfc6frnfrwof05dq/Choate-Rosemary-Hall--Course-Catalogue-25-26--optimized.pdf#page=67)
 - 한국어·영어·싱가포르 중국어 안내와 관련 지필드 교재를 연결했다. 320px에서 바로가기의 넘침을 확인했고, 휴대전화 화면에서 학교 비교 열기, 언어 전환, 같은 언어로 교재 열기를 확인했다. 로드맵·언어 전환·모의고사·공식 점수 자료 검사 78건이 통과했다. 교수설계, UX Writing, Aside, PDF 스킬을 적용했다.
 - Grade 7 공개 모의고사의 삼언어 비례식·분수 계산·화폐 단위 설명을 맞췄다. 원점 문항에는 주어진 점의 비례상수를 넣고, 표 비교 문항에는 x가 0이 아닐 때의 비를 사용했다.
+- Pages 실행 `48783491879`에서 배포했다. 공개 파일 9개가 `742b5c09a`와 일치했고, 공개 390px 화면에서 세 언어 전환과 싱가포르 중국어 Precalculus 교재 열기를 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48783491879)
 
 ### 2026-12-11 · 보딩 수학 잔여 작업 확인
 
