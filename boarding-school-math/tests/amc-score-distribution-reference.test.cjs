@@ -131,3 +131,35 @@ test("recovered 2021 fall report fields retain paper and source identity without
   assert.equal(row.top10,undefined);
  }
 });
+
+test("historical AMC frequency ranges match the transcribed tables for each year and form", function () {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const counts = require("../competition/amc-historical-score-count-reference.js");
+  const raw = fs.readFileSync(path.join(__dirname, "../competition/historical-amc-grade/amc10-12-historical-score-counts.csv"), "utf8");
+  const rows = raw.trim().split("\n").slice(1).map(function (line) {
+    const [program, year, form, score, count] = line.split(",");
+    return { program, year: Number(year), form, score: Number(score), count: Number(count) };
+  });
+  for (const [program, year, form, minimum, total, visible] of [
+    ["amc10", 2020, "A", 0, 36010, 36010], ["amc12", 2020, "A", 0, 27418, 27418],
+    ["amc10", 2021, "C", 52.5, null, 17798], ["amc10", 2021, "D", 54, null, 12415],
+    ["amc12", 2021, "C", 52.5, null, 14489], ["amc12", 2021, "D", 52.5, null, 9865],
+  ]) {
+    const source = counts.referenceFor(program, year, form);
+    assert.equal(source.minimum, minimum);
+    assert.equal(source.participants, total);
+    assert.equal(source.counts.reduce((sum, count) => sum + count, 0), visible);
+    const matching = rows.filter(r => r.program === program && r.year === year && r.form === form);
+    const byScore = new Map(matching.map(r => [r.score, r.count]));
+    assert.equal(byScore.size, matching.length);
+    assert.deepEqual(source.counts, source.counts.map((_, i) => byScore.get(minimum + i * counts.step) || 0));
+    assert.equal(counts.positionFor(source, minimum - counts.step), null);
+    assert.equal(counts.positionFor(source, 150).above, 0);
+    assert.equal(counts.positionFor(source, 151.5), null);
+    assert.equal(counts.positionFor(source, minimum).below, total === null ? null : 0);
+  }
+  assert.equal(counts.referenceFor("amc10", 2021, "A"), null);
+  assert.equal(counts.referenceFor("amc12", 2020, "B"), null);
+  assert.equal(counts.referenceFor("amc10", 2026, "A"), null);
+});

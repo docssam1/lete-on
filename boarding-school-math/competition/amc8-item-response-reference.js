@@ -180,21 +180,21 @@
   const raw2009MAANational = `
 1,E,0.15,0.24,2.64,2.03,94.76,0.18,0.01
 2,D,2.58,3.33,3.47,87.50,2.59,0.51,0.01
-3,C,,,,,,,
-4,B,,,,,,,
+3,C,11.82,2.73,82.13,1.57,1.45,0.27,0.02
+4,B,9.07,68.31,2.54,9.96,9.37,0.69,0.05
 5,D,5.64,14.17,16.12,58.18,4.09,1.78,0.04
 6,A,68.34,8.54,7.78,5.39,8.48,1.42,0.04
 7,C,2.52,8.80,39.33,19.54,27.33,2.40,0.08
 8,B,26.99,27.22,35.27,3.88,5.34,1.25,0.05
-9,B,,,,,,,
+9,B,14.73,37.82,17.98,18.16,8.00,3.25,0.06
 10,D,3.62,25.94,13.68,47.92,7.57,1.23,0.04
 11,D,6.16,15.46,23.64,33.21,16.56,4.91,0.06
-12,D,,,,,,,
+12,D,18.00,24.77,5.42,43.10,7.07,1.56,0.07
 13,B,6.97,74.82,5.43,8.20,2.84,1.68,0.06
 14,B,5.47,12.89,70.17,5.19,3.46,2.77,0.05
 15,D,15.75,13.22,16.26,32.38,17.79,4.50,0.10
 16,D,32.06,15.96,18.65,14.57,13.69,4.98,0.08
-17,B,,,,,,,
+17,B,15.54,23.75,22.79,18.32,11.52,8.00,0.09
 18,C,21.62,11.02,39.88,12.41,9.32,5.62,0.12
 19,D,12.01,15.27,18.58,22.96,23.54,7.39,0.25
 20,D,18.74,29.19,13.00,18.86,12.33,7.77,0.10
@@ -533,7 +533,7 @@
     2008: Object.freeze({ raw: raw2008, respondentCount: 148731, population: "2008 AMC 8 MAA-reported national response cohort", sourceUrl: "https://studylib.net/doc/8198989/maa-amc-8---mathematical-association-of-america", sourceStatus: "MAA-authored annual report Table 5 in secondary-hosted copy; extracted D/E block verified against LIVE key and source stars" }),
     2007: Object.freeze({ raw: raw2007, respondentCount: 150618, population: "2007 AMC 8 MAA-reported national response cohort", sourceUrl: "https://studylib.net/doc/8198991/2007-amc-8-summary-of-results-and-awards", sourceStatus: "MAA-authored annual report Table 5 in secondary-hosted copy; answer key cross-checked with LIVE" }),
     2006: Object.freeze({ raw: raw2006, respondentCount: 147210, population: "2006 AMC 8 reported MAA response cohort", sourceUrl: "https://www.judymlevine.com/uploads/5/4/6/7/5467082/2006_amc_8_ws-25.pdf", sourceStatus: "MAA-authored item-response table in secondary-hosted report; non-reconciling rows suppressed; rows 18–19 have multiple marked keys", excludedQuestions: Object.freeze([18, 19]) }),
-    2009: Object.freeze({ raw: raw2009, respondentCount: 741, population: "2009 AMC 8 South Korea reported participant cohort", sourceUrl: "https://www.amcstudy.net/43", sourceStatus: "secondary-html-transcription-of-MAA-result-table", alternatePopulations: Object.freeze({ "maa-national": Object.freeze({ raw: raw2009MAANational, respondentCount: 151367, population: "2009 AMC 8 MAA annual report item-response cohort", sourceUrl: "https://pdfcoffee.com/maa-amc-8-25-annual-pdf-free.html", sourceStatus: "MAA annual summary Table 8 as web-indexed text; PDF scan viewer failed; 20 complete rows retained; questions 3, 4, 9, 12, and 17 suppressed because cell extraction is incomplete or ambiguous; Table 1 reports 150,733 answer forms received, discrepant from Table 8 count" }) }) }),
+    2009: Object.freeze({ raw: raw2009, respondentCount: 741, population: "2009 AMC 8 South Korea reported participant cohort", sourceUrl: "https://www.amcstudy.net/43", sourceStatus: "secondary-html-transcription-of-MAA-result-table", alternatePopulations: Object.freeze({ "maa-national": Object.freeze({ raw: raw2009MAANational, respondentCount: 151367, population: "2009 AMC 8 MAA annual report item-response cohort", sourceUrl: "https://data.docslib.org/img/0dfcf986bf86080b2ab2466a93a928a8-163.jpg", sourceStatus: "MAA-authored annual summary Table 8, printed page 161; all 25 rows checked against the scan using Apple Vision; Table 1 reports 150,733 answer forms received, distinct from the 151,367 response-table cohort" }) }) }),
     2010: Object.freeze({ raw: raw2010, respondentCount: 153211, population: "2010 AMC 8 MAA-reported student response cohort", sourceUrl: "https://www.amcstudy.net/71", sourceStatus: "secondary-image-transcription-apple-vision-reviewed" }),
     2011: Object.freeze({ raw: raw2011, respondentCount: 899, population: "2011 AMC 8 South Korea reported participant cohort", sourceUrl: "https://www.amcstudy.net/79", sourceStatus: "secondary-html-transcription-of-MAA-result-table" }),
     2012: Object.freeze({ raw: raw2012, respondentCount: 151117, population: "2012 AMC 8 global participant response cohort", sourceUrl: "https://www.99cef.org.tw/userfiles/2012_AMC8_Report.pdf", sourceStatus: "99CEF AMC 8 analysis report; Global response cohort" }),

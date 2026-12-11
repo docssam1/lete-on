@@ -398,3 +398,51 @@ test("AIME II shows the selected paper's distribution counts and keeps ties sepa
   assert.equal(await details.locator("tbody tr").count(), 0);
   await page.close();
 });
+
+test("historical AMC score tables keep full and partial cohorts separate from award thresholds", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
+  await page.goto(base + "/competition-paper-review.html?grade=9&program=amc10&year=2020&form=A&locale=ko");
+  await mark(page, 15, 25);
+  const panel = page.locator("#amc-historical-score-counts");
+  const position = panel.locator("#amc-historical-counts-position");
+  await panel.locator("summary").click();
+  assert.match(await panel.textContent(), /36,010/);
+  assert.match(await position.textContent(), /31,557.*479/);
+  assert.match(await page.locator("#amc-cohort-stats").textContent(), /36,152/);
+  assert.equal(await panel.locator("tr[aria-current=true] th").textContent(), "90");
+  assert.equal(await panel.locator("tbody tr").count(), 101);
+  assert.equal(await panel.locator("a").getAttribute("href"), "https://www.testdaily.cn/12172/");
+  for (const [locale, expected] of [["en", /below your score/], ["zh-Hans", /低于你的分数/], ["ko", /낮은 점수/]]) {
+    await page.locator("[data-boarding-content-locale]").selectOption(locale);
+    await page.waitForFunction(pattern => new RegExp(pattern).test(document.querySelector("#amc-historical-counts-position").textContent), expected.source);
+    assert.match(await position.textContent(), expected);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  }
+  await page.goto(base + "/competition-paper-review.html?grade=9&program=amc10&year=2021&form=C&locale=ko");
+  await mark(page, 15, 25);
+  await panel.locator("summary").click();
+  assert.match(await panel.textContent(), /52.5점부터/);
+  assert.match(await position.textContent(), /높은 점수 2,852명.*344명/);
+  await mark(page, 5, 25);
+  assert.match(await position.textContent(), /내 점수의 응시 인원은 보존본에서 확인할 수 없어요/);
+  assert.equal(await panel.locator("[aria-current=true]").count(), 0);
+  await page.locator("#archive-form").selectOption("A", { force: true });
+  await mark(page, 15, 25);
+  assert.equal(await panel.isVisible(), false);
+  assert.equal(await panel.locator("tbody tr").count(), 0);
+  await page.close();
+});
+
+test("the recovered 2009 MAA item row appears for the selected national report cohort", async function () {
+  const page = await browser.newPage();
+  await page.goto(base + "/competition-paper-review.html?grade=7&program=amc8&year=2009&population=maa-national&locale=ko");
+  await page.locator('[data-question="3"][data-field="status"]').selectOption("wrong");
+  await page.locator(".paper-mark-row").nth(2).locator('[data-omr-choice="A"]').click();
+  await page.locator(".review-form-actions button[type=submit]").click();
+  const row = page.locator('[data-review-question="3"]');
+  assert.match(await row.textContent(), /82.13%/);
+  assert.match(await row.textContent(), /11.82%/);
+  assert.equal(await row.locator('a[href*="docslib.org"]').count(), 1);
+  assert.match(await page.locator("#report-review-items-note").textContent(), /151,367명/);
+  await page.close();
+});

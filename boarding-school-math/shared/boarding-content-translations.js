@@ -6378,9 +6378,9 @@ window.GFIELDContentTranslations = {
     "The ratio of each question revealed is __GFIELD_0__ out of 25 questions.",
     "每个问题的显示比例为 __GFIELD_0__（共 25 个问题）。"
   ],
-  "MAA 보고서 Table 8은 151,367명, 같은 보고서 Table 1은 150,733명으로 서로 다르게 적습니다. 셀 추출이 불완전한 5문항은 표시하지 않습니다.": [
-    "Table 8 of the MAA report lists 151,367 people, while Table 1 of the same report lists 150,733 people. The 5 questions with incomplete cell extraction are not displayed.",
-    "MAA 报告的表 8 列出了 151,367 人，而同一报告的表 1 列出了 150,733 人。不显示细胞提取不完全的 5 个问题。"
+  "같은 보고서의 점수 요약과 집계 인원이 달라 문항별 응답표의 인원을 사용했어요.": [
+    "This comparison uses the item-response table’s cohort. The same report uses a different count in its score summary.",
+    "本比较采用作答统计表中的参赛人数。该报告的成绩摘要采用另一组人数。"
   ],
   "특정 학교 응시집단 표본이며 전국 학년 기준이 아닙니다.": [
     "This is a sample of a specific school test taker group and is not a national grade standard.",

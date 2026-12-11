@@ -130,6 +130,7 @@
         } else {
           if (format.id === "amc8" && Number(yearSelect.value) === 2009) {
             responsePopulationSelect.replaceChildren(option("korea", "한국 참가자 표본 · 741명"), option("maa-national", "MAA 보고서 Table 8 · 151,367명"));
+            responsePopulationSelect.value = params.get("population") === "maa-national" ? "maa-national" : "korea";
             responsePopulationField.childNodes[0].textContent = "2009 문항 응답 비교 집단";
             responsePopulationField.querySelector("small").textContent = "MAA Table 8 표본 수는 같은 보고서의 Table 1 수치(150,733명)와 다르게 적혀 있어요.";
           } else {
@@ -285,7 +286,11 @@
   }
   document.addEventListener("change", function (event) {
     if (event.target.matches("[data-boarding-content-locale], #locale-select")) {
-      queueMicrotask(function () { updateAimeSolutionCoverage(); refreshAimeScoreCounts(); });
+      queueMicrotask(function () {
+        updateAimeSolutionCoverage();
+        refreshAimeScoreCounts();
+        refreshAmcHistoricalScoreCounts();
+      });
     }
   });
   function appendSolutionMath(node, text, locale) {
@@ -1293,7 +1298,7 @@
       : Array.from({ length: (paperFormat && paperFormat.itemCount) || 25 }, function (_, index) { return index + 1; });
     const practiceTail = reviewPracticeTail(selectedFormat().id, selectedYear, selectedForm, noteNumbers) || reviewPracticeCopy.legacy;
     $("report-review-items-note").textContent = showItemResponses
-      ? `직접 표시한 오답과 미응답입니다. ${responseCohortLabel}${cohortForYear.respondentCount == null ? " (응답자 수·지역 범위 미공개)" : ` ${cohortForYear.respondentCount.toLocaleString("en-US")}명`}의 문항별 응답 비율을 참고로 보여 줍니다. ${cohortForYear.availableQuestionCount < 25 ? `공개된 문항별 비율은 25문항 중 ${cohortForYear.availableQuestionCount}문항입니다. ` : ""}${selectedYear === 2009 && cohortForYear.respondentCount === 151367 ? "MAA 보고서 Table 8은 151,367명, 같은 보고서 Table 1은 150,733명으로 서로 다르게 적습니다. 셀 추출이 불완전한 5문항은 표시하지 않습니다." : isSchoolCohort ? "특정 학교 응시집단 표본이며 전국 학년 기준이 아닙니다." : "과거 응답 자료이며 학년별 비교나 현재 기준은 아닙니다."}${responseCohortQualityNote}`
+      ? `직접 표시한 오답과 미응답입니다. ${responseCohortLabel}${cohortForYear.respondentCount == null ? " (응답자 수·지역 범위 미공개)" : ` ${cohortForYear.respondentCount.toLocaleString("en-US")}명`}의 문항별 응답 비율을 참고로 보여 줍니다. ${cohortForYear.availableQuestionCount < 25 ? `공개된 문항별 비율은 25문항 중 ${cohortForYear.availableQuestionCount}문항입니다. ` : ""}${selectedYear === 2009 && cohortForYear.respondentCount === 151367 ? "같은 보고서의 점수 요약과 집계 인원이 달라 문항별 응답표의 인원을 사용했어요." : isSchoolCohort ? "특정 학교 응시집단 표본이며 전국 학년 기준이 아닙니다." : "과거 응답 자료이며 학년별 비교나 현재 기준은 아닙니다."}${responseCohortQualityNote}`
       : `직접 표시한 오답과 미응답입니다. ${["amc8", "amc10", "amc12"].includes(selectedFormat().id) ? "이 연도·시험지의 공개 문항별 응답 통계가 없어 집단 정답률 비교는 표시하지 않습니다. " : ""}${practiceTail}`;
     result.reviewItems.forEach(function (item) {
       const itemReference = showItemResponses ? responseForItem(item.number, item.answer) : null;
@@ -1528,9 +1533,71 @@
     });
     $("aime-score-counts-rows").replaceChildren(...values);
   }
+  function refreshAmcHistoricalScoreCounts() {
+    const context = lastOverviewContext;
+    const library = window.GFIELDAMCHistoricalScoreCounts;
+    const ref = context?.result.complete && context.result.scoreEstimate &&
+      library?.referenceFor(context.programId, context.year, context.form);
+    const panel = $("amc-historical-score-counts");
+    const rows = $("amc-historical-counts-rows");
+    panel.hidden = !ref;
+    if (!ref) {
+      panel.open = false;
+      rows.replaceChildren();
+      return;
+    }
+    const locale = window.GFIELDContentI18n?.current() || "ko";
+    const format = new Intl.NumberFormat(locale);
+    const labels = {
+      ko: { title: "점수별 응시 인원", score: "점수", people: "응시 인원", source: "MAA 보존본 ↗",
+        full: n => `MAA 점수표 표본 ${n}명`, partial: minimum => `MAA 보존본은 ${minimum}점부터 확인할 수 있어요.`,
+        below: (count, ties) => `내 점수보다 낮은 점수 ${count}명 · 같은 점수 ${ties}명`,
+        above: (count, ties) => `내 점수보다 높은 점수 ${count}명 · 같은 점수 ${ties}명`,
+        unavailable: "내 점수의 응시 인원은 보존본에서 확인할 수 없어요." },
+      en: { title: "Number of contestants by score", score: "Score", people: "Contestants", source: "Archived MAA report ↗",
+        full: n => `${n} contestants in this MAA table`, partial: minimum => `Archived MAA table covers scores from ${minimum} upward.`,
+        below: (count, ties) => `${count} below your score · ${ties} at your score`,
+        above: (count, ties) => `${count} above your score · ${ties} at your score`,
+        unavailable: "Your score is outside the available range." },
+      "zh-Hans": { title: "各分数的参赛人数", score: "分数", people: "参赛人数", source: "美国数学协会存档 ↗",
+        full: n => `这份美国数学协会表格涵盖 ${n} 名参赛者`, partial: minimum => `存档表格收录 ${minimum} 分及以上的数据。`,
+        below: (count, ties) => `${count} 人的分数低于你的分数 · ${ties} 人与你同分`,
+        above: (count, ties) => `${count} 人的分数高于你的分数 · ${ties} 人与你同分`,
+        unavailable: "存档表格未收录你的分数。" },
+    };
+    const copy = labels[locale === "en-SG" ? "en" : locale] || labels.ko;
+    const points = context.result.scoreEstimate.points;
+    const position = library.positionFor(ref, points);
+    const renderNumber = value => format.format(value);
+    const description = ref.participants === null ? copy.partial(renderNumber(ref.minimum)) : copy.full(renderNumber(ref.participants));
+    setText("amc-historical-counts-title", copy.title);
+    setText("amc-historical-counts-score", copy.score);
+    setText("amc-historical-counts-people", copy.people);
+    setText("amc-historical-counts-scope", description);
+    setText("amc-historical-counts-position", !position ? copy.unavailable
+      : position.below === null ? copy.above(renderNumber(position.above), renderNumber(position.tied))
+      : copy.below(renderNumber(position.below), renderNumber(position.tied)));
+    const link = $("amc-historical-counts-source");
+    link.href = ref.sourceUrl;
+    link.textContent = copy.source;
+    const entries = ref.counts.map(function (count, index) {
+      const score = ref.minimum + index * library.step;
+      const row = document.createElement("tr");
+      if (score === points) { row.className = "is-current"; row.setAttribute("aria-current", "true"); }
+      const scoreCell = document.createElement("th");
+      scoreCell.scope = "row";
+      scoreCell.textContent = renderNumber(score);
+      const countCell = document.createElement("td");
+      countCell.textContent = renderNumber(count);
+      row.append(scoreCell, countCell);
+      return row;
+    });
+    rows.replaceChildren(...entries);
+  }
   function refreshScoreOverview() {
     if (!lastOverviewContext) return;
     refreshAimeScoreCounts();
+    refreshAmcHistoricalScoreCounts();
     const range = window.GFIELDPaperScoreRange;
     const context = lastOverviewContext;
     const format = paperLibrary && paperLibrary.formatFor(context.programId, context.year, context.form);

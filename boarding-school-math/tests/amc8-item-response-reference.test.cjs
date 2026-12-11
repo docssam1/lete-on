@@ -100,11 +100,24 @@ assert.equal(reference.responseFor(2009, 1, "", undefined, "maa-national").respo
 assert.equal(reference.responseFor(2009, 1, "", undefined, "maa-national").population, "2009 AMC 8 MAA annual report item-response cohort");
 assert.equal(reference.responseFor(2009, 1, "A", undefined, "maa-national").correctResponsePercent, 94.76);
 assert.equal(reference.responseFor(2009, 1, "A", undefined, "maa-national").selectedResponsePercent, 0.15);
-assert.equal(reference.responseFor(2009, 3, "", undefined, "maa-national"), null);
-assert.equal(reference.responseFor(2009, 4, "", undefined, "maa-national"), null);
-assert.equal(reference.responseFor(2009, 9, "", undefined, "maa-national"), null);
-assert.equal(reference.responseFor(2009, 12, "", undefined, "maa-national"), null);
-assert.equal(reference.responseFor(2009, 17, "", undefined, "maa-national"), null);
+for (const [question, key, rate, omitted, unreadable] of [
+  [3, "C", 82.13, 0.27, 0.02], [4, "B", 68.31, 0.69, 0.05], [9, "B", 37.82, 3.25, 0.06],
+  [12, "D", 43.10, 1.56, 0.07], [17, "B", 23.75, 8, 0.09],
+]) {
+  const response = reference.responseFor(2009, question, key, undefined, "maa-national");
+  assert.equal(response.correctAnswer, key);
+  assert.equal(response.correctResponsePercent, rate);
+  assert.equal(response.omittedPercent, omitted);
+  assert.equal(response.unreadablePercent, unreadable);
+  assert.match(response.sourceUrl, /docslib.*-163\.jpg$/);
+}
+for (let question = 1; question <= 25; question++) {
+  const response = reference.responseFor(2009, question, "", undefined, "maa-national");
+  assert.ok(response);
+  const total = Object.values(response.responsePercent).reduce((sum, value) => sum + value,
+    response.omittedPercent + response.unreadablePercent);
+  assert.ok(Math.abs(total - 100) < 0.05, `2009 Table 8 question ${question}: ${total}`);
+}
 assert.equal(reference.responseFor(2009, 3, "", undefined, "unknown-population").respondentCount, 741);
 assert.equal(reference.responseFor(2009, 3, "A").respondentCount, 741);
 assert.deepEqual(reference.responseFor(2009, 12, "A").acceptedAnswers, ["D", "E"]);
