@@ -924,9 +924,20 @@ test("AIME review opens year/form archive, captures integer answers, and stays s
   assert.equal(await page.locator("#archive-year").inputValue(), "2026");
   assert.equal(await page.locator("#archive-form").inputValue(), "II");
   assert.equal(await page.locator("#archive-open-link").getAttribute("href"), "https://live.poshenloh.com/past-contests/aime/2026II");
-  assert.equal(await page.locator("#aime-review-note").isVisible(), true);
-  assert.match(await page.locator("#aime-review-note").innerText(), /초대·응시 자격·선발을 판단하지 않습니다/);
-  assert.equal(await page.locator('#aime-review-note a').getAttribute("href"), "https://maa.org/maa-invitational-competitions/");
+  const aimeNote = page.locator("#aime-review-note");
+  assert.equal(await aimeNote.isVisible(), true);
+  assert.equal(await aimeNote.locator("a").getAttribute("href"), "https://maa.org/maa-invitational-competitions/");
+  for (const [locale, expected] of [
+    ["en", /180-minute timer.*2027 AIME.*90-minute sections.*8 questions in section 1.*7 in section 2/],
+    ["zh-Hans", /180 分钟.*2027 年 AIME.*90 分钟.*第 1 部分有 8 题.*第 2 部分有 7 题/],
+    ["ko", /180분.*2027 AIME.*90분씩.*1구간 8문항.*2구간 7문항/]
+  ]) {
+    await page.locator("[data-boarding-content-locale]").selectOption(locale);
+    assert.match(await aimeNote.innerText(), expected);
+    assert.equal(await page.locator("#archive-year").inputValue(), "2026");
+    assert.equal(await page.locator("#archive-form").inputValue(), "II");
+  }
+  assert.equal(await page.locator('#archive-year option[value="2027"]').count(), 0);
   await openReviewOptions(page);await page.locator("#review-paper-label").fill("2026 AIME II");
   await openReviewOptions(page);await page.locator("#review-exam-date").fill("2026-11-03");
   for (let question = 1; question <= 15; question += 1) {

@@ -60,7 +60,7 @@
 <div class="book-mobile-tabs" role="group" aria-label="시험지와 답안 전환" hidden><button id="book-tab-paper" type="button" aria-pressed="true">시험지</button><button id="book-tab-answers" type="button" aria-pressed="false">답안</button></div>
 <section id="paper-answer-panel" class="paper-answer-panel" aria-labelledby="book-answers-title">
   <div id="book-answer-heading" class="book-answer-heading" hidden><h3 id="book-answers-title">내 답안</h3><button id="book-detail-marks" type="button" aria-pressed="false">풀이 기록 표시</button><p id="book-draft-status" role="status" aria-live="polite"></p><p class="book-draft-note">답안은 이 탭에 임시 저장해요. 복습 요약에는 문항별 답을 넣지 않아요.</p></div>
-<p class="review-source-note" id="review-source-note"></p><p id="aime-review-note" class="review-source-note" hidden>채점한 AIME 문제나 개인 연습 세트를 다시 보는 용도예요. 이 결과는 AIME 초대·응시 자격·선발을 판단하지 않습니다. <a href="https://maa.org/maa-invitational-competitions/" target="_blank" rel="noopener noreferrer">MAA 공식 형식·해당 연도 안내 ↗</a></p><p id="aime-solution-coverage" class="review-source-note" role="status" aria-live="polite" aria-atomic="true" hidden></p><p id="kangaroo-percentile-source" class="review-source-note" hidden>Math Kangaroo는 순위와 백분위를 학년별로 계산해요. <a href="https://mathkangaroo.org/mks/resources/math-kangaroo-scoring/" target="_blank" rel="noopener noreferrer">공식 채점·백분위 안내 ↗</a></p><p class="review-change-note" hidden>대회나 회차를 바꾸면 새 답안을 입력합니다.</p>
+<p class="review-source-note" id="review-source-note"></p><p id="aime-review-note" class="review-source-note" hidden>기출 타이머는 한 번에 180분입니다. 미국·캐나다의 2027 AIME는 90분씩 두 구간으로 나뉘며, 1구간 8문항과 2구간 7문항을 풉니다. <a href="https://maa.org/maa-invitational-competitions/" target="_blank" rel="noopener noreferrer">MAA 시험 안내 ↗</a></p><p id="aime-solution-coverage" class="review-source-note" role="status" aria-live="polite" aria-atomic="true" hidden></p><p id="kangaroo-percentile-source" class="review-source-note" hidden>Math Kangaroo는 순위와 백분위를 학년별로 계산해요. <a href="https://mathkangaroo.org/mks/resources/math-kangaroo-scoring/" target="_blank" rel="noopener noreferrer">공식 채점·백분위 안내 ↗</a></p><p class="review-change-note" hidden>대회나 회차를 바꾸면 새 답안을 입력합니다.</p>
           <div class="answer-entry-guide" id="answer-entry-guide" hidden><strong>답을 입력하고 공개 정답표와 대조해요</strong><p>AMC는 A–E, AIME는 0–999 정수로 답을 입력하세요. 정답표 대조를 누르면 해당 회차의 공개 답안 키로 자동 채점하고, 빈칸은 미응답 처리합니다. 풀이 영역과 오답 이유는 결과 화면에서 직접 조정할 수 있어요.</p><button id="apply-answer-key" class="review-clear" type="button">정답표 대조 · 빈칸은 미응답 처리</button><p id="answer-key-action-status" role="status" aria-live="polite"></p></div>
           <p id="mark-progress" class="mark-progress" role="status" aria-live="polite" hidden></p>
           <div class="mark-head" aria-hidden="true" hidden><span>번호</span><span>내 답</span><span>정답 확인</span><span>풀이 영역</span><span>오류 이유</span></div>
@@ -118,7 +118,7 @@
   </form>
 </dialog>
   <footer class="site-footer"><span>G·MAP · 경시 문제 복습</span></footer>
-    <script src="./shared/boarding-content-translations.js?v=20261211-10"></script>
+    <script src="./shared/boarding-content-translations.js?v=20261212-1"></script>
   <script src="./shared/boarding-content-i18n.js?v=20261203-1"></script>
 <script src="./learning/boarding-grade-roadmap.js?v=20261123-5"></script>
   <script src="./shared/gmap-local-learning-record.js?v=20261204-26"></script>

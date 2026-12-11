@@ -17466,13 +17466,13 @@ window.GFIELDContentTranslations = {
     "Enter only the national percentile for the grade listed on the Math Kangaroo official report card.",
     "仅输入袋鼠数学官方成绩单上所列成绩的全国百分位数。"
   ],
-  "채점한 AIME 문제나 개인 연습 세트를 다시 보는 용도예요. 이 결과는 AIME 초대·응시 자격·선발을 판단하지 않습니다.": [
-    "It is used to review graded AIME problems or personal practice sets. These results do not determine AIME invitation, eligibility, or selection.",
-    "它用于复习评分的 AIME 问题或个人练习集。这些结果并不决定 AIME 的邀请、资格或选择。"
+  "기출 타이머는 한 번에 180분입니다. 미국·캐나다의 2027 AIME는 90분씩 두 구간으로 나뉘며, 1구간 8문항과 2구간 7문항을 풉니다.": [
+    "Past papers use a single 180-minute timer. In the U.S. and Canada, the 2027 AIME has two 90-minute sections, with 8 questions in section 1 and 7 in section 2.",
+    "历年试卷的计时为一次 180 分钟。美国和加拿大的 2027 年 AIME 分为两个 90 分钟的部分，第 1 部分有 8 题，第 2 部分有 7 题。"
   ],
-  "MAA 공식 형식·해당 연도 안내 ↗": [
-    "MAA official format/year information ↗",
-    "MAA 官方格式/年份信息 ↗"
+  "MAA 시험 안내 ↗": [
+    "MAA exam guide ↗",
+    "MAA 考试指南 ↗"
   ],
   "Math Kangaroo는 순위와 백분위를 학년별로 계산해요.": [
     "Math Kangaroo calculates ranks and percentiles by grade.",
