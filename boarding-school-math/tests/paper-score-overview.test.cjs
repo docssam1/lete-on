@@ -128,11 +128,28 @@ test("same-grade comparison keeps the matched chart population and source detail
   assert.equal(await row.locator("p").textContent(), await page.locator("#amc-grade-percentile-position").textContent());
   assert.equal(await row.locator("small").textContent(), await page.locator("#amc-grade-percentile-summary").textContent());
   assert.match(await row.textContent(), /Grade 7 · 2020 AMC 10 A · 차트 학년 표본 n=2,070/);
-  for (const locale of ["en", "zh-Hans"]) {
+  assert.match(await row.locator("p").textContent(), /낮은 점수 2,031명 · 동점 6명 · 높은 점수 33명/);
+  assert.equal(await page.locator("#amc-grade-percentile-boundary").isVisible(), true);
+  assert.equal(await page.locator("#amc-grade-percentile-source").getAttribute("href"), "https://www.testdaily.cn/12172/");
+  for (const [locale, expected] of [["en", /2,031 below your score · 6 at your score · 33 above your score/],
+    ["zh-Hans", /2,031 人分数较低 · 6 人与你同分 · 33 人分数较高/]]) {
     await page.locator("[data-boarding-content-locale]").selectOption(locale);
     await page.evaluate(function () { GFIELDContentI18n.refresh(); });
     assert.doesNotMatch(await page.locator("#paper-score-overview").textContent(), /[가-힣]/);
+    assert.match(await row.locator("p").textContent(), expected);
+    assert.match(await page.locator("#amc-grade-percentile-position").textContent(), expected);
   }
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await page.evaluate(function () { return document.documentElement.scrollWidth <= innerWidth; }), true);
+  await page.goto(base + "/competition-paper-review.html?grade=12&program=amc12&year=2020&form=A&locale=ko");
+  await mark(page, 15, 25);
+  assert.match(await row.locator("p").textContent(), /낮은 점수 9,091명 · 동점 98명 · 높은 점수 886명/);
+  await page.locator("#archive-year").selectOption("2021", { force: true });
+  await page.locator("#archive-form").selectOption("C", { force: true });
+  await mark(page, 15, 25);
+  assert.equal(await row.count(), 1);
+  assert.doesNotMatch(await row.locator("p").textContent(), /9,091/);
+  assert.equal(await page.locator("#amc-grade-percentile-boundary").isVisible(), false);
   await page.close();
 });
 

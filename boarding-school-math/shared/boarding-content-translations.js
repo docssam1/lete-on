@@ -17534,9 +17534,13 @@ window.GFIELDContentTranslations = {
     "Cumulative percentage printed in table",
     "表格中打印的累计百分比"
   ],
-  "MAA 점수·학년 백분위 차트의 표시값입니다. “Location: Overall”의 지리적 범위는 공개돼 있지 않아요. 위 표본 수는 차트에 학년별로 실린 점수 인원을 합산한 값이며 별도 총원 표기는 아닙니다. 각 경계는 가장 낮은 표시 점수 중 표의 누적 백분율이 목표 누적 백분위에 도달한 점수예요. 이 과거 표본 비교는 공식 개인 백분위, 현재 실력 등급, 수상·진출 판정이 아닙니다.": [
-    "This is the displayed value of the MAA score/grade percentile chart. The geographic scope of “Location: Overall” is not disclosed. The sample number above is the sum of the number of scores listed by grade in the chart and is not a separate total number. Each boundary is the cumulative percentage of the lowest displayed scores in the table that reached the target cumulative percentile. This historical sample comparison is not an official individual percentile, current skill level, or award or advancement decision.",
-    "这是 MAA 分数/年级百分位数图表的显示值。 “位置：总体”的地理范围并未披露。上面的样本数是图表中按年级列出的分数数的总和，而不是单独的总数。每个边界是表中显​​示的最低分数达到目标累积百分位的累积百分比。此历史样本比较不是官方的个人百分位数、当前技能水平或奖励或晋升决定。"
+  "MAA 자료에 기록된 해당 회차·학년의 점수 분포입니다. 지역 범위는 명시돼 있지 않아요. 각 경계는 누적 비율이 해당 백분위에 처음 도달하는 점수입니다.": [
+    "This MAA report records the scores for the same paper and grade. It does not specify the geographic area. Each cutoff is the first score at which the cumulative share reaches that percentile.",
+    "美国数学协会的这份报告记录了同一场次、同一年级的成绩。报告未注明地理范围。累计比例首次达到相应百分位时的分数，就是该百分位的分数线。"
+  ],
+  "같은 학년에서 내 점수보다 낮은 점수 __GFIELD_0__명 · 동점 __GFIELD_1__명 · 높은 점수 __GFIELD_2__명": [
+    "In your grade · __GFIELD_0__ below your score · __GFIELD_1__ at your score · __GFIELD_2__ above your score",
+    "同年级 · __GFIELD_0__ 人分数较低 · __GFIELD_1__ 人与你同分 · __GFIELD_2__ 人分数较高"
   ],
   "MAA 차트 재게시 원문 ↗": [
     "MAA chart repost original text ↗",

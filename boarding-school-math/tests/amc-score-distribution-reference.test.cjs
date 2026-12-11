@@ -163,3 +163,40 @@ test("historical AMC frequency ranges match the transcribed tables for each year
   assert.equal(counts.referenceFor("amc12", 2020, "B"), null);
   assert.equal(counts.referenceFor("amc10", 2026, "A"), null);
 });
+
+test("2020 MAA grade frequencies reconcile to every published overall score and percentile boundary", function () {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const grades = require("../competition/amc-grade-percentile-reference.js");
+  const counts = require("../competition/amc-historical-score-count-reference.js");
+  const csv = fs.readFileSync(path.join(__dirname, "../competition/historical-amc-grade/amc10-12-2020-grade-score-counts.csv"), "utf8");
+  const rows = csv.trim().split("\n").slice(1).map(line => line.split(","));
+  for (const [program, maxGrade] of [["amc10", 10], ["amc12", 12]]) {
+    const byScore = new Map(rows.filter(row => row[0] === program).map(row => [Number(row[3]), row.slice(4, 14).map(Number)]));
+    assert.equal(byScore.size, 94);
+    const overall = counts.referenceFor(program, 2020, "A");
+    for (const [score, cells] of byScore) {
+      assert.equal(cells.slice(0, 9).reduce((total, n) => total + n, 0), cells[9], program + " " + score);
+      assert.equal(cells[9], counts.positionFor(overall, score).tied);
+    }
+    for (let grade = 7; grade <= maxGrade; grade += 1) {
+      const ref = grades.referenceFor(program, 2020, "A", grade);
+      let below = 0;
+      for (let i = 0; i <= 100; i += 1) {
+        const score = i * 1.5;
+        const tied = byScore.get(score)?.[grade - 6] || 0;
+        assert.deepEqual(grades.scorePositionFor(ref, score), { below, tied, above: ref.participantCount - below - tied });
+        below += tied;
+      }
+      assert.equal(below, ref.participantCount);
+      for (const row of ref.rows) {
+        const placement = grades.scorePositionFor(ref, row.scoreThreshold);
+        assert.ok(placement.below * 100 < row.percentile * ref.participantCount);
+        assert.ok((placement.below + placement.tied) * 100 >= row.percentile * ref.participantCount);
+        assert.equal(Math.ceil((placement.below + placement.tied) * 10000 / ref.participantCount) / 100, row.reportedCumulativePercent);
+      }
+    }
+  }
+  assert.equal(grades.scorePositionFor(grades.referenceFor("amc10", 2021, "C", 8), 90), null);
+  assert.equal(grades.scorePositionFor(grades.referenceFor("amc12", 2020, "A", 12), 91), null);
+});

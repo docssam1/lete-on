@@ -1013,6 +1013,8 @@
     gradePercentileSection.hidden = !gradePercentile;
     const gradePercentileRows = $("amc-grade-percentile-rows");
     gradePercentileRows.replaceChildren();
+    const gradeBoundary = $("amc-grade-percentile-boundary");
+    gradeBoundary.hidden = true;
     if (gradePercentile) {
       const learnerScore = result.scoreEstimate.points;
       const scoreDisplay = Number.isInteger(learnerScore) ? String(learnerScore) : learnerScore.toFixed(1);
@@ -1034,7 +1036,16 @@
       if (gradePercentile.participantCount < 100) position += ` 학년 표본이 ${gradePercentile.participantCount}명으로 적어 백분위 경계는 거친 참고치예요.`;
       if (highest && next) position += ` 다음 경계는 ${next.percentile}백분위 · ${next.scoreThreshold}점입니다.`;
       else if (highest && !next) position += " 표에 표시된 가장 높은 구간까지 도달했어요.";
-      setText("amc-grade-percentile-position", position);
+      const exactPosition = gradePercentileReference.scorePositionFor(gradePercentile, learnerScore);
+      if (exactPosition) {
+        const { below, tied, above } = exactPosition;
+        const count = new Intl.NumberFormat("ko-KR");
+        setText("amc-grade-percentile-position", `같은 학년에서 내 점수보다 낮은 점수 ${count.format(below)}명 · 동점 ${count.format(tied)}명 · 높은 점수 ${count.format(above)}명`);
+        gradeBoundary.textContent = position;
+        gradeBoundary.hidden = false;
+      } else {
+        setText("amc-grade-percentile-position", position);
+      }
       $("amc-grade-percentile-source").href = gradePercentile.sourceUrl;
     }
     const overallCohortReference = window.GFIELDAMC8OverallCohortReference;
@@ -1160,7 +1171,7 @@
       });
     }
     const gradeComparisonUnavailable = $("amc-grade-comparison-unavailable");
-    const hasGradeComparisonReference = Boolean(gradeReference || koreaPercentile || koreaGradeMean || globalGradeScore);
+    const hasGradeComparisonReference = Boolean(gradeReference || gradePercentile || koreaPercentile || koreaGradeMean || globalGradeScore);
     gradeComparisonUnavailable.hidden = !(result.complete && result.scoreEstimate && ["amc8", "amc10", "amc12"].includes(selectedFormat().id) && !hasGradeComparisonReference);
     const aimeReference = window.GFIELDAimeScoreDistributionReference;
     const aimeCohort = $("aime-cohort-reference");
