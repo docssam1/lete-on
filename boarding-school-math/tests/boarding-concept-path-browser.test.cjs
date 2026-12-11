@@ -147,7 +147,12 @@ test("new contest concepts open the matching workbook lesson with its source que
     ["aime&year=2020&form=I&grade=10", [1], "1", "triangle-angles", "unit", "contest-triangle-angles", 0, "en", /exterior angle/],
     ["amc8&year=2025&grade=7", [15, 16], "15,16", "pairing", "unit", "contest-pairing", 0, "zh-Hans", /选取|选数/],
     ["amc8&year=2023&grade=7", [1, 3], "1,3", "evaluation-order", "unit", "6.EE.A", 0, "ko", /거듭제곱|값을/],
-    ["amc12&year=2026&form=B&grade=11", [7], "7", "recursive-probability", "unit", "contest-recursive-probability", 0, "en", /fair coin/]
+    ["amc12&year=2026&form=B&grade=11", [7], "7", "recursive-probability", "unit", "contest-recursive-probability", 0, "en", /fair coin/],
+    ["amc8&year=2020&grade=7", [21], "21", "recurrence", "unit", "contest-recurrence", 0, "ko", /이동 순서/],
+    ["aime&year=2021&form=II&grade=10", [8], "8", "recurrence", "unit", "contest-recurrence", 0, "zh-Hans", /路径/],
+    ["amc8&year=2026&grade=7", [3], "3", "pythagorean-length", "geometry", "similarity-right-triangles", 2, "en", /similarity/i],
+    ["amc12&year=2023&form=A&grade=10", [15], "15", "right-triangle-projection", "geometry", "similarity-right-triangles", 3, "ko", /삼각비/],
+    ["amc8&year=2024&grade=7", [22], "22", "circle-and-sector-area", "geometry", "circles", 3, "zh-Hans", /扇形/]
   ];
   try {
     for (const [paper, marks, matching, node, course, unit, lesson, locale, title] of cases) {
@@ -186,6 +191,15 @@ test("new contest concepts open the matching workbook lesson with its source que
         await linked.waitFor();
         assert.match(await linked.textContent(), title);
         assert.equal(addressed.hash, "#lesson-" + unit + "-" + lesson);
+        if (node === "pythagorean-length") {
+          assert.match(await page.locator("#lesson-similarity-right-triangles-2").innerText(), /hypotenuse.*13/);
+        }
+        if (node === "right-triangle-projection") {
+          assert.match(await page.locator("#lesson-similarity-right-triangles-3").innerText(), /수평으로 이동한 거리/);
+        }
+        if (node === "circle-and-sector-area" && locale === "zh-Hans") {
+          assert.match(await page.locator("#lesson-circles-3").innerText(), /截面积/);
+        }
         if (node === "difference-of-squares") {
           const content = page.locator("#lesson-polynomial-structure-3");
           assert.match(await content.innerText(), /middle terms.*cancel/);

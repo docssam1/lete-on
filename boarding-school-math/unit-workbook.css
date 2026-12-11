@@ -106,7 +106,7 @@ button, select { font:inherit; }
 .problem-question { margin:0 0 4mm; color:var(--ink); font:9.5pt/1.5 Georgia,"Noto Serif KR",serif; }
 .problem-visual { min-height:35mm; margin:0 0 4mm; display:grid; place-items:center; overflow:hidden; border:1px solid #d5deea; background:#f7f9fc; }
 .problem-visual svg { display:block; width:100%; max-height:39mm; }
-.problem-visual:has(.contest-triangle-figure, .contest-sphere-slice, .contest-cube-net, .contest-euler-diagram, .contest-symmetry-grid, .contest-triangle-angles) { background:#fdfbf5; border-color:#e2d9c6; }
+.problem-visual:has(.contest-triangle-figure, .contest-sphere-slice, .contest-cube-net, .contest-euler-diagram, .contest-symmetry-grid, .contest-triangle-angles, .contest-path-lattice) { background:#fdfbf5; border-color:#e2d9c6; }
 .problem-visual:has(.contest-region-diagram) { background:#fdfbf5; border-color:#e2d9c6; padding:2mm; }
 .contest-region-diagram { margin:0; text-align:center; width:min(100%, 90mm); }
 .contest-region-diagram figcaption { margin-top:1.5mm; font-size:.8em; }

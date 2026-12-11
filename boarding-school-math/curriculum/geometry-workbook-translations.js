@@ -240,9 +240,9 @@ Object.assign(window.GFIELDContentTranslations, {
     "Use two pairs of corresponding angles to determine similarity, and explain why the Pythagorean relationship follows from similarity.",
     "根据两组对应角判断相似，并解释为什么相似关系会得出勾股关系。"
   ],
-  "삼각형 두 쌍의 대응각이 같으면 세 번째 각도 같고, 두 삼각형은 AA로 닮음이에요. 직각삼각형에서 빗변에 내린 높이는 원래 삼각형과 두 작은 삼각형을 닮게 합니다. 두 닮음에서 각 직각변의 제곱은 빗변과 그 변에 붙은 빗변 조각의 곱이고, 두 식을 더하면 a²+b²=c²가 됩니다.": [
-    "If two pairs of corresponding angles in two triangles are equal, then the third pair of angles is also equal, so the triangles are similar by AA. In a right triangle, the altitude to the hypotenuse makes the original triangle and the two smaller triangles similar. For each leg, the square of its length equals the product of the hypotenuse and the adjacent segment of the hypotenuse; adding the two equations gives a²+b²=c².",
-    "如果两个三角形有两组对应角相等，那么第三组角也相等，因此这两个三角形按 AA 判定相似。在直角三角形中，斜边上的高使原三角形与两个较小的三角形相似。每条直角边的平方等于斜边与这条直角边相邻的斜边线段的乘积；将两个等式相加，得 a²+b²=c²。"
+  "삼각형 두 쌍의 대응각이 같으면 세 번째 각도 같고, 두 삼각형은 AA로 닮음이에요. 직각삼각형에서 빗변에 내린 높이는 원래 삼각형과 두 작은 삼각형을 닮게 합니다. 두 닮음에서 각 직각변의 제곱은 빗변과 그 변에 붙은 빗변 조각의 곱이고, 두 식을 더하면 a²+b²=c²가 됩니다. 두 직각변이 5와 12라면 빗변의 길이는 √(5² + 12²) = 13입니다.": [
+    "If two pairs of corresponding angles in two triangles are equal, then the third pair of angles is also equal, so the triangles are similar by AA. In a right triangle, the altitude to the hypotenuse makes the original triangle and the two smaller triangles similar. For each leg, the square of its length equals the product of the hypotenuse and the adjacent segment of the hypotenuse; adding the two equations gives a²+b²=c². If the two legs measure 5 and 12, the hypotenuse is √(5² + 12²) = 13.",
+    "如果两个三角形有两组对应角相等，那么第三组角也相等，因此这两个三角形按 AA 判定相似。在直角三角形中，斜边上的高使原三角形与两个较小的三角形相似。每条直角边的平方等于斜边与这条直角边相邻的斜边线段的乘积；将两个等式相加，得 a²+b²=c²。 若两条直角边长为5和12，斜边长就是√(5² + 12²) = 13。"
   ],
   "△ABC에서 D는 AB 위, E는 AC 위에 있고 DE∥BC입니다. AD=4, DB=2, AE=6일 때 EC를 구하세요.": [
     "In △ABC, D lies on AB, E lies on AC, and DE∥BC. If AD=4, DB=2, and AE=6, find EC.",
@@ -276,9 +276,9 @@ Object.assign(window.GFIELDContentTranslations, {
     "Choose a trigonometric ratio based on the reference angle in a right triangle, and find the required length.",
     "在直角三角形中，根据基准角选择三角比，并求出所需的长度。"
   ],
-  "기준각을 θ라고 하면 sin θ = (맞은편 변)/(빗변), cos θ = (이웃한 변)/(빗변), tan θ = (맞은편 변)/(이웃한 변)입니다. 문제의 각을 기준으로 변의 이름을 붙이고, 식을 세운 뒤 단위를 확인합니다. 30°–60°–90° 삼각형은 정삼각형을 반으로 나누어 만들 수 있고, 각의 크기순으로 맞은편 변의 비는 1 : √3 : 2입니다. 45°–45°–90° 삼각형에서는 두 직각변의 길이가 같아 변의 비가 1 : 1 : √2입니다.": [
-    "Let θ be the reference angle. Then sin θ = (opposite side)/(hypotenuse), cos θ = (adjacent side)/(hypotenuse), and tan θ = (opposite side)/(adjacent side). Label the sides relative to the angle in the problem, set up an equation, and then check the units. Halve an equilateral triangle to get a 30°–60°–90° triangle with opposite sides in the ratio 1 : √3 : 2. In a 45°–45°–90° triangle, the two legs are equal, so the side ratio is 1 : 1 : √2.",
-    "设基准角为 θ，则 sin θ = (对边)/(斜边)，cos θ = (邻边)/(斜边)，tan θ = (对边)/(邻边)。根据题目中的角标出各边，列出方程，然后检查单位。把等边三角形平分可得30°、60°、90°的直角三角形，其对边长比为1 : √3 : 2。45°、45°、90°三角形的两条直角边相等，所以边长比为1 : 1 : √2。"
+  "기준각을 θ라고 하면 sin θ = (맞은편 변)/(빗변), cos θ = (이웃한 변)/(빗변), tan θ = (맞은편 변)/(이웃한 변)입니다. 문제의 각을 기준으로 변의 이름을 붙이고, 식을 세운 뒤 단위를 확인합니다. 30°–60°–90° 삼각형은 정삼각형을 반으로 나누어 만들 수 있고, 각의 크기순으로 맞은편 변의 비는 1 : √3 : 2입니다. 45°–45°–90° 삼각형에서는 두 직각변의 길이가 같아 변의 비가 1 : 1 : √2입니다. 길이 ℓ인 선분이 수평선과 θ를 이루면 수평으로 이동한 거리는 ℓ cos θ입니다.": [
+    "Let θ be the reference angle. Then sin θ = (opposite side)/(hypotenuse), cos θ = (adjacent side)/(hypotenuse), and tan θ = (opposite side)/(adjacent side). Label the sides relative to the angle in the problem, set up an equation, and then check the units. Halve an equilateral triangle to get a 30°–60°–90° triangle with opposite sides in the ratio 1 : √3 : 2. In a 45°–45°–90° triangle, the two legs are equal, so the side ratio is 1 : 1 : √2. A segment of length ℓ at an angle θ to the horizontal advances a horizontal distance of ℓ cos θ.",
+    "设基准角为 θ，则 sin θ = (对边)/(斜边)，cos θ = (邻边)/(斜边)，tan θ = (对边)/(邻边)。根据题目中的角标出各边，列出方程，然后检查单位。把等边三角形平分可得30°、60°、90°的直角三角形，其对边长比为1 : √3 : 2。45°、45°、90°三角形的两条直角边相等，所以边长比为1 : 1 : √2。 长度为ℓ的线段与水平线夹角为θ，沿水平方向前进的距离为ℓ cos θ。"
   ],
   "기준각이 30°이고 빗변이 12m인 직각삼각형에서 맞은편 변을 구하세요.": [
     "In a right triangle with a reference angle of 30° and a hypotenuse of 12 m, find the opposite side.",
@@ -408,9 +408,9 @@ Object.assign(window.GFIELDContentTranslations, {
     "Find the arc length and sector area using the fraction of the full circle represented by the central angle.",
     "根据圆心角占整个圆的比例求弧长和扇形面积。"
   ],
-  "중심각이 θ°일 때 호의 길이는 θ/360×2πr, 부채꼴 넓이는 θ/360×πr²예요. 각도와 반지름을 대입하고 필요한 경우 π를 남겨 정확히 나타냅니다.": [
-    "When the central angle is θ°, the arc length is θ/360×2πr, and the sector area is θ/360×πr². Substitute the angle and radius, and leave π in the exact answer when appropriate.",
-    "当圆心角为 θ° 时，弧长是 θ/360×2πr，扇形面积是 θ/360×πr²。代入角度和半径；适当时保留 π，以精确形式表示答案。"
+  "중심각이 θ°일 때 호의 길이는 θ/360×2πr, 부채꼴 넓이는 θ/360×πr²예요. 각도와 반지름을 대입하고 필요한 경우 π를 남겨 정확히 나타냅니다. 중심이 같은 두 원 사이의 고리 넓이는 바깥 원에서 안쪽 원의 넓이를 빼서 구합니다. 고리 모양으로 감긴 띠를 펼쳐 단면의 넓이가 그대로라면 띠의 길이는 그 넓이를 일정한 두께로 나눈 값입니다.": [
+    "When the central angle is θ°, the arc length is θ/360×2πr, and the sector area is θ/360×πr². Substitute the angle and radius, and leave π in the exact answer when appropriate. To find the area between concentric circles, subtract the area of the inner circle from that of the outer circle. When a roll of constant-thickness material is unwound and its cross-sectional area is preserved, its length is that area divided by the thickness.",
+    "当圆心角为 θ° 时，弧长是 θ/360×2πr，扇形面积是 θ/360×πr²。代入角度和半径；适当时保留 π，以精确形式表示答案。 求同心圆之间的圆环面积时，用外圆面积减去内圆面积。若厚度均匀的带状材料展开前后的截面积相同，长度就是截面积除以厚度。"
   ],
   "반지름 8cm, 중심각 90°인 부채꼴의 호의 길이와 넓이를 구하세요.": [
     "Find the arc length and area of a sector with radius 8 cm and central angle 90°.",

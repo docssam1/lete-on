@@ -8,7 +8,7 @@ const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "gra
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 50);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 53);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -149,4 +149,24 @@ test("grouped terms and choice bounds connect only the verified contest question
   const substitution = reference.referenceFor("amc8", 2023, "", 3);
   assert.ok(graph.reviewTags(substitution).includes("numerical-substitution"));
   assert.deepEqual(graph.forTags(["substitution"]), []);
+});
+
+test("sequence and path review connects only questions whose solution uses the recurrence", () => {
+  const reference = require("../competition/amc-original-item-concept-reference.js");
+  const tag = "sequence-and-path-recurrence";
+  for (const [program, year, form, number] of [
+    ["amc8", 2020, "", 21], ["amc10", 2024, "B", 23], ["amc10", 2025, "A", 19],
+    ["amc10", 2026, "B", 24], ["amc12", 2024, "B", 18], ["amc12", 2026, "B", 19],
+    ["aime", 2020, "II", 6], ["aime", 2021, "II", 8], ["aime", 2026, "I", 15]
+  ]) {
+    const original = reference.referenceFor(program, year, form, number);
+    assert.deepEqual(graph.reviewTags(original), [...original.sourceConcepts, tag]);
+  }
+  for (const question of [["aime", 2024, "I", 6], ["amc12", 2020, "B", 24], ["aime", 2020, "I", 6]]) {
+    const original = reference.referenceFor(...question);
+    assert.ok(original);
+    assert.ok(!graph.reviewTags(original).includes(tag));
+  }
+  assert.equal(graph.forItem({ id: "contest-recurrence" }).id, "counting");
+  assert.deepEqual(graph.forTags(["lattice-paths", "recursion", "recursive-counting"]), []);
 });

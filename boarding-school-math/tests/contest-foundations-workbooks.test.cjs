@@ -322,3 +322,36 @@ test("grouped sums and choice bounds use each term once and have exact answers",
   assert.match(book.hintFor(book.pack.workbookItems[0], "en"), /repeating pattern of signs/);
   assert.match(book.hintFor(book.pack.workbookItems[4], "en"), /disjoint group/);
 });
+
+test("the recurrence workbook accepts exact values and agrees with path enumeration", () => {
+  const book = workbooks["contest-recurrence"];
+  const items = [...book.pack.workbookItems, ...book.pack.recheckItems];
+  assert.ok(book.validatePack());
+  const moves = (target, blocked, position = 0) => {
+    if (position > target || position === blocked) return 0;
+    if (position === target) return 1;
+    return moves(target, blocked, position + 1) + moves(target, blocked, position + 2);
+  };
+  const grid = (x = 0, y = 0) => {
+    if (x > 4 || y > 3 || (x === 2 && y === 1)) return 0;
+    return x === 4 && y === 3 ? 1 : grid(x + 1, y) + grid(x, y + 1);
+  };
+  const walk = (position, remaining) => {
+    if (position === 0) return 0;
+    if (remaining === 0) return Number(position === 3);
+    return walk(position + 1, remaining - 1) + walk(position - 1, remaining - 1);
+  };
+  const expected = [26, "9/2", 3, 3, moves(6), grid(), walk(1, 6), 14, 17, 2, moves(6, 3), 5];
+  assert.deepEqual(items.map(book.formatResult), expected.map(String));
+  items.forEach((item, index) => {
+    assert.ok(book.evaluateResponse(item, String(expected[index])));
+    assert.ok(!book.evaluateResponse(item, "999"));
+    for (const locale of ["ko", "en", "zh-Hans"]) {
+      assert.ok(book.hintFor(item, locale));
+      assert.ok(book.solutionFor(item, locale));
+    }
+  });
+  assert.ok(book.evaluateResponse(items[1], "4.5"));
+  assert.ok(!book.evaluateResponse(items[1], "4.49"));
+  assert.match(book.renderVisual(items[5], "en"), /blocked point \(2, 1\)/);
+});

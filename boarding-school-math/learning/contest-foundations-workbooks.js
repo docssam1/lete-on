@@ -10,6 +10,8 @@
   const trackLabel = tr("경시 개념 교재", "Contest concept workbook", "竞赛概念练习册");
   const checkLabel = tr("새 문제로 다시 확인하기", "Recheck with new problems", "用新题巩固");
   const hints = {
+    recursiveSequences: tr("처음 값을 쓰고, 어떤 앞 항으로 다음 항을 만드는지 확인하세요.", "Write the starting values and identify the preceding terms used at each step.", "写出初值，确认每一步需要用到前面的哪些项。"),
+    recursivePaths: tr("마지막 이동이나 처음 선택이 어디인지를 기준으로 나누세요.", "Split the count by the last move or the first choice.", "按最后一步或第一项选择分类计数。"),
     groupedSums: tr("같은 합을 이루는 짝이나 반복되는 부호를 찾아보세요.", "Look for equal pair sums or a repeating pattern of signs.", "找出和相同的数对或重复的正负号。"),
     limitedChoices: tr("겹치지 않는 묶음마다 최대 몇 개를 고를 수 있는지 확인하고, 그만큼 고르는 실제 예를 만들어 보세요.", "Find how many choices each disjoint group allows, then exhibit choices reaching your bound.", "先求每组最多能选几个，再给出达到上界的选法。"),
     congruence: tr("나누는 수의 배수를 빼거나 더해 0 이상, 나누는 수 미만의 나머지로 정리하세요.", "Add or subtract a multiple of the divisor to get a remainder from zero up to one less than the divisor.", "加上或减去除数的倍数，把余数化到0至除数减1之间。"),
@@ -752,6 +754,56 @@
     paired("r04", "limitedChoices", 3, tr("표시한 구슬 14개와 표시하지 않은 구슬 6개를 주머니 10개에 두 개씩 나누어 넣습니다. 표시한 구슬이 두 개 들어 있는 주머니 수의 최댓값과 최솟값의 차를 구하세요.", "Put 14 marked beads and 6 unmarked beads into 10 bags, two beads in each bag. Find the difference between the greatest and least possible numbers of bags with two marked beads.", "把14颗有记号的珠子和6颗没有记号的珠子放进10个袋子，每袋两颗。求装有两颗有记号珠子的袋数的最大值与最小值之差。"), tr("표시한 구슬끼리 두 개씩 모으면 최대 7주머니입니다. 표시한 구슬을 주머니마다 하나씩 먼저 넣으면 남은 4개만 다른 표시 구슬과 함께 들어가므로 최소 4주머니입니다. 차는 3입니다.", "Pair all marked beads together to reach the maximum of seven bags. For the minimum, put one marked bead in every bag first. The remaining four marked beads make exactly four bags with two. The difference is three.", "有记号的珠子两两放在一起，最多得到7袋。要使袋数最少，先给每个袋子放一颗有记号的珠子，剩余4颗恰好使4袋各有两颗。两者之差是3。"), true)
   ]);
 
+  const recurrenceItem = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("recurrence-" + number, strand, answer, prompt, solution, recheck);
+
+  function renderRecurrenceGrid(item, locale) {
+    if (item.id !== "recurrence-06") return "";
+    const label = tr("왼쪽 아래 (0, 0)에서 오른쪽 위 (4, 3)으로 가는 격자. (2, 1)은 X 표시가 된 금지 지점입니다.", "Grid from the lower left (0, 0) to the upper right (4, 3). The cross marks the blocked point (2, 1).", "方格图从左下(0, 0)到右上(4, 3)，交叉记号标出禁行点(2, 1)。");
+    return `<svg class="contest-path-lattice" viewBox="0 0 154 112" role="img" aria-label="${text(label, locale)}">
+      <path d="M30 16H126V88H30ZM54 16V88M78 16V88M102 16V88M30 40H126M30 64H126" fill="none" stroke="#64776a" stroke-width="1"/>
+      <circle cx="30" cy="88" r="3.2" fill="#1e4631"/><circle cx="126" cy="16" r="3.2" fill="#1e4631"/>
+      <path d="M74 60L82 68M82 60L74 68" fill="none" stroke="#75351f" stroke-width="2.6"/>
+      <g fill="#222" stroke="none" font-size="10" font-weight="400" text-anchor="middle">
+        <text x="25" y="104">(0, 0)</text><text x="130" y="10">(4, 3)</text><text x="90" y="78" font-size="8">(2, 1)</text>
+      </g>
+    </svg>`;
+  }
+
+  const recurrenceWorkbook = workbook("contest-recurrence", {
+    title: tr("점화식으로 수열과 경로 구하기", "Recurrences for sequences and paths", "用递推式求数列与路径数"),
+    subtitle: tr("처음 값을 쓰고, 다음 값에 영향을 주는 앞의 상태를 찾으세요.", "Write the starting values and identify the earlier states that determine the next value.", "写出初值，再找出决定下一项的先前状态。"),
+    scopeNotice: tr("수열의 다음 항과 조건에 맞는 경로의 개수를 구합니다. 답은 정수나 정확한 분수로 쓰세요.", "Find later terms in a sequence or count paths under given conditions. Give an integer or an exact fraction.", "求数列的后续项，或数出符合条件的路径。用整数或精确分数作答。"),
+    conceptPages: [
+      { title: tr("처음 값과 다음 항의 규칙", "Starting values and the rule for the next term", "初值与下一项的规则"),
+        body: tr("점화식은 다음 항을 앞의 항으로 나타낸 식입니다. 앞의 두 항이 필요하면 처음 두 항을 써야 첫 계산을 할 수 있어요. 같은 항 하나가 다시 나와도 다음 항은 달라질 수 있습니다. 앞의 두 항을 함께 썼다면 그 순서쌍이 다시 나올 때부터 같은 계산이 반복됩니다.", "A recurrence expresses a term using earlier terms. A rule that uses the previous two needs two starting values. A single repeated value need not determine the next term. When both values repeat in the same order, all later steps repeat.", "递推式用前面的项表示下一项。若规则用到前两项，就要先写出两个初值。只重复一个值时，下一项仍可能不同。若有序的两项都重现，之后的计算就会重复。"),
+        example: tr("처음 두 항이 1, 3이고 이후에는 앞 두 항의 합이라면 세 번째 항은 4, 네 번째 항은 7입니다. 다음은 4와 7을 더한 11이에요.", "If the first two terms are 1 and 3 and each later term is the sum of the preceding two, the next terms are 4, 7 and 11.", "若前两项是1与3，之后每项是前两项之和，那么后面的项依次是4、7、11。") },
+      { title: tr("마지막 이동이나 처음 짝을 기준으로 경우 세기", "Count by the last move or the first matching pair", "按最后一步或第一组配对分类计数"),
+        body: tr("경로는 한 칸에 들어오는 마지막 이동에 따라 나눠요. 시작에는 경로 1개를 쓰고, 갈 수 없는 칸은 0으로 놓은 뒤 앞 칸의 경로 수를 더합니다. 다음 이동이 직전 방향에 따라 다르면 위치와 직전 방향을 함께 기록하세요. 처음 선택 뒤 독립인 두 부분이 생기면 두 부분의 경우의 수를 곱하고, 처음 선택이 다른 경우를 모두 더합니다.", "For paths, split the count by the final move into each position. Put one path at the start and zero at blocked positions, then add the counts of possible predecessors. If the next move depends on the previous direction, record both location and previous direction. If a first choice splits the rest into two independent parts, multiply their counts and add across the different first choices.", "计数路径时，按到达某个位置的最后一步分类。起点记为1，不可到达的位置记为0，再加上各个可能前一位置的路径数。如果下一步取决于上一步的方向，就同时记录位置和上一步方向。若第一项选择使余下部分相互独立，就把两部分的选法数相乘，再将不同首选的结果相加。"),
+        example: tr("한 번에 한 칸 또는 두 칸 가면 0, 1, 2번째 칸에 가는 방법은 1, 1, 2개입니다. 3번째 칸에서는 1번째 칸에서 두 칸 온 경우와 2번째 칸에서 한 칸 온 경우를 더해 3개입니다.", "If moves have length 1 or 2, the counts for positions 0, 1 and 2 are 1, 1 and 2. Position 3 is reached by a move of length 2 from position 1 or of length 1 from position 2, giving three paths.", "每步走1格或2格时，到达0、1、2号格的方法数为1、1、2。到3号格，要么从1号格走2格，要么从2号格走1格，所以有3种方法。") }
+    ],
+    teacherObservation: tr("처음 값과 다음 값을 만드는 규칙을 구분하게 하세요. 경로 문제에서는 한 경로가 여러 경우에 들어가는지, 금지 칸을 언제 제외하는지 확인하세요.", "Ask students to distinguish the starting values from the rule. For paths, check when they exclude blocked positions and whether any path is counted twice.", "让学生区分初值与递推规则。数路径时，检查在哪一步排除禁行位置，并检查有没有重复计数。"),
+    reflection: tr("처음 값이 달라지면", "What changes when the starting values change?", "初值改变时会怎样"),
+    reflectionPrompt: tr("앞의 두 항을 더하는 수열을 처음 두 항 1, 2와 2, 4로 각각 만들어 네 항을 구하세요. 대응하는 항의 관계가 이후에도 유지되는 이유를 말해 보세요.", "Use the sum-of-two rule with starts (1, 2) and (2, 4). Write the first four terms of each, then explain why the relationship between corresponding terms continues.", "分别以(1, 2)与(2, 4)为初值，每一项取前两项之和。写出各自的前四项，并说明对应项的关系为何会保持。")
+  }, {
+    recursiveSequences: tr("수열의 규칙과 반복", "Rules and cycles in sequences", "数列的规则与周期"),
+    recursivePaths: tr("경로와 배치의 경우 세기", "Counting paths and arrangements", "路径与排列的递推计数")
+  }, [
+    recurrenceItem("01", "recursiveSequences", 26, tr("a₀ = 2, a₁ = 4이고 n ≥ 2에서 aₙ은 앞 두 항의 합입니다. a₅를 구하세요.", "Let a₀ = 2 and a₁ = 4. For n ≥ 2, aₙ is the sum of its two preceding terms. Find a₅.", "已知a₀ = 2、a₁ = 4。当n ≥ 2时，aₙ等于前两项之和。求a₅。"), tr("a₂ = 6, a₃ = 10, a₄ = 16, a₅ = 26입니다.", "The next terms are a₂ = 6, a₃ = 10, a₄ = 16 and a₅ = 26.", "随后各项为a₂ = 6、a₃ = 10、a₄ = 16、a₅ = 26。")),
+    recurrenceItem("02", "recursiveSequences", "9/2", tr("b₁ = 2, b₂ = 6이고 이후의 각 항은 앞 두 항의 평균입니다. b₅를 구하세요.", "Let b₁ = 2 and b₂ = 6. Each later term is the average of its two preceding terms. Find b₅.", "已知b₁ = 2、b₂ = 6，以后每项都是前两项的平均数。求b₅。"), tr("b₃ = (2 + 6) ÷ 2 = 4, b₄ = (6 + 4) ÷ 2 = 5입니다. b₅ = (4 + 5) ÷ 2 = 9/2입니다.", "We get b₃ = (2 + 6) ÷ 2 = 4 and b₄ = (6 + 4) ÷ 2 = 5. Then b₅ = (4 + 5) ÷ 2 = 9/2.", "b₃ = (2 + 6) ÷ 2 = 4，b₄ = (6 + 4) ÷ 2 = 5，因此b₅ = (4 + 5) ÷ 2 = 9/2。")),
+    recurrenceItem("03", "recursiveSequences", 3, tr("순서쌍 (x, y)를 (y, 5 − x)로 바꾸는 연산을 (1, 2)에 2027번 합니다. 마지막 순서쌍의 첫째 수를 구하세요.", "Apply the rule (x, y) → (y, 5 − x) 2027 times, starting from (1, 2). Find the first coordinate of the result.", "从(1, 2)开始，将(x, y)变为(y, 5 − x)，共操作2027次。求最后有序对的第一个数。"), tr("(1, 2) → (2, 4) → (4, 3) → (3, 1) → (1, 2)여서 네 번마다 처음으로 돌아옵니다. 2027을 4로 나눈 나머지가 3이므로 첫째 수는 3입니다.", "The sequence is (1, 2) → (2, 4) → (4, 3) → (3, 1) → (1, 2). Since 2027 leaves remainder 3 when divided by 4, the first coordinate is 3.", "有序对依次为(1, 2) → (2, 4) → (4, 3) → (3, 1) → (1, 2)。2027除以4余3，所以第一个数是3。")),
+    recurrenceItem("04", "recursiveSequences", 3, tr("두 수열의 처음 세 항은 각각 (12, 0, 9)와 (6, 4, 5)입니다. 네 번째 항부터는 각 수열에서 앞의 세 항을 평균 내요. 모든 n ≥ k에서 첫째 수열의 n번째 항이 더 클 때 가장 작은 k를 구하세요.", "Two sequences start with (12, 0, 9) and (6, 4, 5). In each sequence, every later term is the average of the preceding three. Find the least k such that the first sequence has a larger term for every n ≥ k.", "两个数列的前三项分别是(12, 0, 9)与(6, 4, 5)。从第四项起，每项都是各自数列前三项的平均数。求最小的k，使所有n ≥ k时第一个数列的第n项更大。"), tr("대응하는 항의 차는 6, −4, 4로 시작합니다. 차에도 같은 평균 규칙을 적용하면 넷째와 다섯째 차는 2와 2/3입니다. 셋째부터 다섯째 차가 모두 양수이므로 이후에도 평균은 계속 양수입니다. 둘째 차는 음수여서 답은 3입니다.", "The differences start 6, −4, 4 and follow the same averaging rule. The fourth and fifth differences are 2 and 2/3. Three consecutive positive differences make every later average positive. The second difference was negative, so k = 3.", "对应项的差从6、−4、4开始，且满足同样的平均规则。第四和第五个差分别是2和2/3。第三至第五个差都为正，之后每次取平均也为正。第二个差为负，所以k = 3。")),
+    recurrenceItem("05", "recursivePaths", 13, tr("0번째 계단에서 한 번에 1칸 또는 2칸 올라갑니다. 6번째 계단에 가는 서로 다른 이동 순서는 몇 가지인가요?", "Start at step 0. Each move goes up one or two steps. How many move sequences reach step 6?", "从第0级台阶出发，每次向上走1级或2级。到达第6级的走法有几种？"), tr("계단 n에 오는 마지막 이동은 n − 1에서 한 칸, 또는 n − 2에서 두 칸입니다. 0과 1에 가는 경로 수는 각각 1입니다. 이어서 2, 3, 5, 8, 13개이므로 답은 13입니다.", "A path to n arrives from n − 1 or n − 2. Starting with one path at step 0 and one at step 1, the counts are 2, 3, 5, 8 and 13.", "到达第n级的最后一步来自第n − 1或第n − 2级。第0级与第1级各有1种走法，随后依次为2、3、5、8、13种。")),
+    recurrenceItem("06", "recursivePaths", 17, tr("좌표 (0, 0)에서 (4, 3)으로 한 번에 오른쪽이나 위로 한 칸씩 갑니다. (2, 1)을 지나지 않는 경로는 몇 개인가요?", "Move from (0, 0) to (4, 3), one unit right or up at a time. How many paths avoid (2, 1)?", "从(0, 0)走到(4, 3)，每次向右或向上走一个单位。不经过(2, 1)的路径有几条？"), tr("왼쪽과 아래 점의 경로 수를 더하되 (2, 1)은 0으로 놓습니다. y = 2인 줄의 경로 수는 왼쪽부터 1, 3, 3, 4, 6이고, y = 3인 줄은 1, 4, 7, 11, 17입니다. 따라서 답은 17개입니다.", "Add the counts from the left and below, setting (2, 1) to zero. Row y = 2 has 1, 3, 3, 4, 6 and row y = 3 has 1, 4, 7, 11, 17. The last entry is the answer.", "把来自左边与下方的路径数相加，将(2, 1)记为0。第y = 2行依次为1、3、3、4、6；第y = 3行为1、4、7、11、17。答案为最后一项17。")),
+    recurrenceItem("07", "recursivePaths", 9, tr("수직선의 1에서 출발해 한 번에 오른쪽이나 왼쪽으로 한 칸씩 여섯 번 이동합니다. 도중에 0에 닿지 않고 3에 도착하는 이동 순서는 몇 가지인가요?", "Start at 1 on a number line. Take six steps of one unit, left or right. How many step sequences finish at 3 without touching 0?", "从数轴的1出发，每次向左或向右走一格，共走六步。途中不碰到0且最后到3的走法有几种？"), tr("각 위치의 경로 수는 앞 단계 양옆 위치에서 온 수를 더하고, 0의 경로는 버립니다. 다섯 번째 이동 뒤 2에 이른 경로가 5개, 4에 이른 경로가 4개예요. 여섯 번째에 3으로 올 수 있는 경로는 5 + 4 = 9개입니다.", "Add the counts at the two adjacent positions from the preceding step and discard paths reaching 0. After five steps there are five paths at 2 and four at 4. Thus 5 + 4 = 9 paths finish at 3.", "每步把前一步相邻两处的路径数相加，并舍去到达0的路径。走五步后，到2的有5条，到4的有4条，因此最后到3的有5 + 4 = 9条。")),
+    recurrenceItem("08", "recursivePaths", 14, tr("열린 괄호 네 개와 닫힌 괄호 네 개를 올바르게 짝짓도록 한 줄로 배열합니다. 가능한 괄호 배열은 몇 개인가요?", "Arrange four opening and four closing parentheses in a line so that every opening parenthesis is matched correctly. How many different strings are possible?", "将四个左括号和四个右括号排成一行，使每个括号都正确匹配。共有多少种括号串？"), tr("첫 여는 괄호와 짝이 되는 닫는 괄호를 고르면 그 안과 그 뒤의 배열을 따로 셀 수 있습니다. 0, 1, 2, 3쌍의 배열 수는 1, 1, 2, 5입니다. 네 쌍에서 첫 쌍 안에 0, 1, 2, 3쌍이 들어갈 때를 더하면 1 × 5 + 1 × 2 + 2 × 1 + 5 × 1 = 14입니다.", "Match the first opening parenthesis. Count the strings inside and after that pair independently. The counts for 0, 1, 2 and 3 pairs are 1, 1, 2 and 5. For four pairs, split by 0 through 3 pairs inside to obtain 1 × 5 + 1 × 2 + 2 × 1 + 5 × 1 = 14.", "给第一个左括号找配对的右括号。配对内外可分别计数。0、1、2、3对的排列数为1、1、2、5。四对时按第一对内含0至3对分类，总数是1 × 5 + 1 × 2 + 2 × 1 + 5 × 1 = 14。"))
+  ], [
+    recurrenceItem("r01", "recursiveSequences", 17, tr("a₀ = 1, a₁ = 2입니다. 이후 각 항은 바로 앞 항을 두 배 하고 두 항 앞 값을 뺀 뒤 2를 더해 구합니다. a₄를 구하세요.", "Let a₀ = 1 and a₁ = 2. Form each next term by doubling the previous term, subtracting the term before it and adding 2. Find a₄.", "a₀ = 1、a₁ = 2。以后每项等于前一项的两倍减去前两项中较早的一项，再加2。求a₄。"), tr("a₂ = 2 × 2 − 1 + 2 = 5, a₃ = 2 × 5 − 2 + 2 = 10입니다. a₄ = 2 × 10 − 5 + 2 = 17입니다.", "We obtain a₂ = 5, then a₃ = 10 and a₄ = 2 × 10 − 5 + 2 = 17.", "依次得a₂ = 5、a₃ = 10，最后a₄ = 2 × 10 − 5 + 2 = 17。"), true),
+    recurrenceItem("r02", "recursiveSequences", 2, tr("순서쌍 (x, y)를 (y, 2 − x)로 바꾸는 연산을 (0, 1)에 46번 합니다. 마지막 순서쌍의 첫째 수를 구하세요.", "Apply (x, y) → (y, 2 − x) 46 times starting at (0, 1). Find the first coordinate of the result.", "从(0, 1)开始，将(x, y)变为(y, 2 − x)，共操作46次。求最后有序对的第一个数。"), tr("(0, 1) → (1, 2) → (2, 1) → (1, 0) → (0, 1)이므로 주기는 4입니다. 46을 4로 나눈 나머지가 2이므로 최종 순서쌍은 (2, 1)입니다.", "The cycle is (0, 1) → (1, 2) → (2, 1) → (1, 0) → (0, 1). The remainder of 46 modulo 4 is 2, giving (2, 1).", "有序对依次是(0, 1) → (1, 2) → (2, 1) → (1, 0) → (0, 1)，周期为4。46除以4余2，结果是(2, 1)。"), true),
+    recurrenceItem("r03", "recursivePaths", 4, tr("0번째 계단에서 한 번에 1칸 또는 2칸씩 올라 6번째에 가려고 합니다. 3번째 계단을 밟지 않는 이동 순서는 몇 가지인가요?", "Take moves of one or two steps from step 0 to step 6 without landing on step 3. How many move sequences are possible?", "从第0级到第6级，每次走1级或2级，不能踏到第3级。共有几种走法？"), tr("3에 가는 방법을 0개로 놓습니다. 0부터 6까지의 경로 수는 1, 1, 2, 0, 2, 2, 4이므로 답은 4개입니다.", "Set the count at step 3 to zero. The counts from step 0 to 6 are 1, 1, 2, 0, 2, 2 and 4.", "把第3级的方法数设为0。第0至第6级的方法数依次是1、1、2、0、2、2、4。"), true),
+    recurrenceItem("r04", "recursivePaths", 5, tr("열린 괄호 세 개와 닫힌 괄호 세 개를 올바르게 짝짓도록 한 줄로 배열합니다. 첫 번째 괄호와 짝이 되는 괄호의 위치를 기준으로 나누어 전체 배열 수를 구하세요.", "Form correctly matched strings with three opening and three closing parentheses. Use the position matching the first opening parenthesis to count all strings.", "用三个左括号和三个右括号排成正确匹配的括号串。按与第一个左括号匹配的位置分类，求总数。"), tr("첫 쌍 안에 0, 1, 2쌍이 들어가는 세 경우가 있습니다. 각각 1 × 2, 1 × 1, 2 × 1가지이므로 합은 5입니다.", "The first matched pair can contain 0, 1 or 2 pairs, giving 1 × 2, 1 × 1 and 2 × 1 possibilities, respectively. Their sum is 5.", "第一对括号内可以有0、1或2对，分别对应1 × 2、1 × 1和2 × 1种。相加得5。"), true)
+  ], renderRecurrenceGrid);
+
   return Object.freeze({
     "contest-remainders": remainders, "contest-counting": arrangements,
     "contest-geometric-probability": geometricProbability, "contest-extrema": extrema,
@@ -760,6 +812,6 @@
     "contest-place-value": placeValues, "contest-prime-factors": primeFactors,
     "contest-solid-measurement": solidMeasurements, "contest-polyhedron": polyhedronWorkbook,
     "contest-figure-transformations": figureTransformations, "contest-triangle-angles": triangleAngles,
-    "contest-pairing": pairingWorkbook
+    "contest-pairing": pairingWorkbook, "contest-recurrence": recurrenceWorkbook
   });
 });
