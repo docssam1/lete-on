@@ -257,7 +257,7 @@
           "title": "두 목록에서 중앙값보다 작거나 같은 항 세기",
           "steps": [
             "4040개를 오름차순으로 놓으면 가운데는 2020번째와 2021번째 항이야. 첫 목록에서 2020까지의 정수는 하나씩 나오고, 둘째 목록에서 44² = 1936과 45² = 2025 사이에는 제곱수가 없어.",
-            "1976까지 첫 목록에 1976개, 둘째 목록에 44개가 있어. 따라서 1976이 2020번째야. 다음 정수 1977을 포함하면 한 항만 추가되므로 1977이 2021번째야.",
+            "같은 수가 두 목록에 있어도 각각 한 항으로 세어. 1976 이하에는 첫 목록 1976항과 둘째 목록 44항이 있어 1976이 2020번째야. 다음 항인 1977이 2021번째야.",
             "중앙값은 (1976 + 1977) ÷ 2 = 1976.5야."
           ],
           "check": "어떤 제곱수는 두 목록에 한 번씩 나온다는 점이 이 개수에 어떻게 반영되는지 말해 봐."
@@ -266,7 +266,7 @@
           "title": "Count the entries at or below each candidate middle value",
           "steps": [
             "The middle positions of the sorted list of 4040 entries are 2020 and 2021. The first list has each integer through 2020. The second has no squares strictly between 44² = 1936 and 45² = 2025.",
-            "Through 1976 there are 1976 entries from the first list and 44 from the second, making 1976 the 2020th entry. Including 1977 adds exactly one entry, so 1977 is the 2021st.",
+            "Count duplicates from the two lists as separate entries. Up to 1976 there are 1976 integers and 44 squares, making it the 2020th entry. The next entry is 1977.",
             "Their mean gives the median (1976 + 1977) ÷ 2 = 1976.5."
           ],
           "check": "Explain how this count handles values that occur in both lists."
@@ -275,7 +275,7 @@
           "title": "分别统计两个列表中不超过候选值的项",
           "steps": [
             "4040项从小到大排列，中间是第2020项与第2021项。第一个列表包含1到2020的每个整数；第二个列表在 44² = 1936 与 45² = 2025 之间没有平方数。",
-            "到1976为止，第一个列表有1976项，第二个有44项，所以1976在第2020位。加入1977只多一项，因此1977在第2021位。",
+            "同时在两表出现的数按两项计算。不超过1976的整数有1976项，平方数有44项，所以1976是第2020项。下一项是1977。",
             "中位数是 (1976 + 1977) ÷ 2 = 1976.5。"
           ],
           "check": "说明若同一个数在两个列表都出现，这种计数怎样处理。"
@@ -373,7 +373,7 @@
         "en": {
           "title": "Use reflection symmetry after the first jump",
           "steps": [
-            "Starting on a diagonal, reflection in that diagonal exchanges horizontal and vertical exit sides without changing path probabilities. The frog almost surely reaches a side because any block of three leftward steps forces an exit. Thus the vertical exit probability from a diagonal is 1/2.",
+            "From a diagonal, reflection swaps horizontal and vertical exits. The frog exits almost surely because three consecutive left jumps force an exit. Each type of exit thus has probability 1/2.",
             "From (1, 2) a left jump lands directly on the vertical side at (0, 2). The other moves lead to (2, 2), (1, 1) and (1, 3), all on diagonals.",
             "The first jump is left with probability 1/4 and in one of the other directions with probability 3/4. So the vertical exit probability is 1/4 + 3/4 × 1/2 = 5/8."
           ],
@@ -759,7 +759,7 @@
           "title": "제곱의 허수부를 이용해 등비급수 더하기",
           "steps": [
             "(aₙ + bₙi)²의 허수부는 2aₙbₙ이야. 또 (2 + i)² = 3 + 4i이므로 이 제곱은 (3 + 4i)ⁿ과 같아.",
-            "따라서 구할 값은 첫째항이 1이고 공비가 (3 + 4i)/7인 복소수 등비급수의 허수부를 2로 나눈 값이야. 공비의 절댓값은 5/7로 1보다 작아.",
+            "구하는 합은 첫째 항이 1, 공비가 (3 + 4i)/7인 등비급수의 허수부를 2로 나눈 값이야. 첫째 항의 허수부는 0이고 공비의 절댓값은 5/7이라 급수가 수렴해.",
             "전체 급수의 합은 7/(4 − 4i) = 7/8 + (7/8)i야. 허수부의 절반인 7/16이 답이야."
           ],
           "check": "n = 1을 넣어 (3 + 4i)의 허수부와 2a₁b₁이 서로 같은지 확인해 봐."
@@ -768,7 +768,7 @@
           "title": "Use the imaginary part of a square to sum a geometric series",
           "steps": [
             "The imaginary part of (aₙ + bₙi)² is 2aₙbₙ. Since (2 + i)² = 3 + 4i, that square is (3 + 4i)ⁿ.",
-            "The required sum is therefore half the imaginary part of the geometric series with first term 1 and ratio (3 + 4i)/7. The ratio has modulus 5/7, below 1.",
+            "Take half the imaginary part of the geometric series with ratio (3 + 4i)/7. Its n = 0 term is 1 with zero imaginary part. The series converges because the modulus of its ratio is 5/7.",
             "The complex sum is 7/(4 − 4i) = 7/8 + (7/8)i. Half its imaginary part is 7/16."
           ],
           "check": "Use n = 1 to check the equality of the imaginary part of 3 + 4i and 2a₁b₁."
@@ -777,7 +777,7 @@
           "title": "取平方的虚部，把原式化为等比级数",
           "steps": [
             "(aₙ + bₙi)² 的虚部是 2aₙbₙ。因为 (2 + i)² = 3 + 4i，该平方也等于 (3 + 4i)ⁿ。",
-            "所以所求和等于首项为1、公比为 (3 + 4i)/7 的复数等比级数之和的虚部的一半。公比的模为 5/7，小于1。",
+            "所求和是公比为 (3 + 4i)/7 的等比级数虚部的一半。n = 0 的项为1，虚部是0。公比的模是 5/7，所以级数收敛。",
             "复数级数的和为 7/(4 − 4i) = 7/8 + (7/8)i。虚部的一半是 7/16。"
           ],
           "check": "取 n = 1，检验 3 + 4i 的虚部是否等于 2a₁b₁。"
@@ -794,7 +794,7 @@
           "title": "한 개·두 개·세 개를 다시 굴릴 때의 확률 비교하기",
           "steps": [
             "처음 합이 7이면 그대로 두어. 그 외에 가장 작은 두 눈의 합이 6 이하이면 그 두 주사위를 고정해 한 개를 다시 굴릴 때 1/6의 확률로 이겨. 두 개를 다시 굴릴 때의 최고 확률 5/36보다 커.",
-            "가장 작은 두 눈의 합이 7 이상이면 하나만 바꾸어 이길 수 없어. 두 개를 다시 굴릴 때에는 가장 작은 눈 u를 남겨. u = 1, 2, 3이면 각각 5/36, 4/36, 3/36이고, u ≥ 4이면 2/36 이하야. 세 개를 다시 굴릴 때는 합이 7인 세 눈의 순서가 15가지라 확률은 15/216이야.",
+            "가장 작은 두 눈의 합이 7 이상이면 한 개만 다시 굴려서는 못 이겨. 두 개를 다시 굴릴 때 최솟값 u를 남기면 u = 1, 2, 3에서 확률은 5/36, 4/36, 3/36이고 그 이상은 2/36 이해야. 세 개를 다시 굴리면 15/216이야.",
             "따라서 두 개를 다시 굴리는 경우는 가장 작은 두 눈의 합이 7 이상이고 u가 1, 2, 3인 경우야. u = 1이면 나머지는 6, 6이라 순서가 3가지야. u = 2이면 다른 두 눈은 5나 6이고 u의 자리까지 세면 3 × 2² = 12가지야. u = 3이면 나머지는 4, 5, 6이 가능해 3 × 3² = 27가지야.",
             "모두 42가지이므로 확률은 42/216 = 7/36이야."
           ],
@@ -803,9 +803,9 @@
         "en": {
           "title": "Compare the chances from rerolling one, two or three dice",
           "steps": [
-            "Keep an initial sum of 7. Otherwise, if the two smallest faces sum to at most 6, keeping those two and rerolling one succeeds with probability 1/6. This exceeds the best two-dice reroll probability, 5/36.",
-            "If the two smallest faces sum to at least 7, one reroll cannot win. The best two-dice strategy keeps the smallest face u. Its probabilities for u = 1, 2 and 3 are 5/36, 4/36 and 3/36, and for u ≥ 4 the probability is at most 2/36. Rerolling all three gives 15/216, counting the 15 ordered rolls with sum 7.",
-            "So both conditions are needed: the two smallest sum to at least 7, and u is 1, 2 or 3. If u = 1, the other faces are both 6, giving three orders. If u = 2, the others are 5 or 6, giving 3 × 2² = 12 orders. If u = 3, the others are 4, 5 or 6, giving 3 × 3² = 27.",
+            "Keep a sum of 7. Otherwise, if the two smallest faces sum to at most 6, reroll the third die for a win chance of 1/6. The best two-dice reroll chance is 5/36.",
+            "If one reroll cannot win, keep the smallest face u for two rerolls. For u = 1, 2, 3, the chances are 5/36, 4/36 and 3/36. A larger u gives at most 2/36. Three rerolls give 15/216.",
+            "Two rerolls win the comparison for u = 1, 2, 3 when both other faces are at least 7 − u. The smallest face is unique. Counting its three positions gives 3, 3 × 2² = 12, and 3 × 3² = 27.",
             "Thus 42 of the 216 initial ordered rolls qualify. The probability is 7/36."
           ],
           "check": "Starting from (1, 6, 6), compare the win probabilities to check why keeping the 1 is best."
@@ -870,10 +870,10 @@
           "title": "정수 부분마다 어느 근이 구간에 들어가는지 확인하기",
           "steps": [
             "x < 0이면 왼쪽이 0 이하이고 오른쪽은 양수라 해가 없어. x = 0은 해이고, 0 < x < 1에서는 왼쪽이 0이라 해가 아니야.",
-            "이제 n ≤ x < n + 1인 양의 정수 n마다 y = x/n을 놓으면 식은 ay² − y + 1 = 0이야. 두 근의 합과 곱이 둘 다 1/a라서 두 근에서 각각 1을 뺀 값의 곱은 1이야. 양의 해에 해당하는 y가 1보다 크므로 두 근 모두 1보다 커. 따라서 작은 근을 1 + 1/u, 큰 근을 1 + u로 쓸 수 있어. 여기서 u ≥ 1이야.",
-            "큰 근은 2 이상이라 해당 구간에 들어갈 수 없어. 작은 근이 들어갈 조건은 n < u야. 가장 큰 그런 정수를 N이라 하면 N < u ≤ N + 1이고, 해의 합은 (1 + 1/u) × (N(N + 1))/2 = 420이야.",
+            "n ≤ x < n + 1에서 y = x/n이면 ay² − y + 1 = 0이야. a > 0이므로 y > 1이고, 근과 계수의 관계로 (y₁ − 1)(y₂ − 1) = 1이야. 두 근은 1 + 1/u와 1 + u로 쓸 수 있어. u ≥ 1이야.",
+            "가능한 y는 1 + 1/n보다 작아서 2 이상인 큰 근은 제외해. 작은 근은 n < u일 때 들어가. 최대 정수 N에 대해 N < u ≤ N + 1이고 해의 합은 (1 + 1/u) × N(N + 1)/2 = 420이야.",
             "이 범위를 합의 식에 넣으면 (N(N + 2))/2 ≤ 420 < ((N + 1)²)/2이므로 N = 28이야. 따라서 406(1 + 1/u) = 420에서 u = 29야.",
-            "근의 곱이 1/a이므로 a = u/((u + 1)²) = 29/900이고 p + q = 929야."
+            "두 근의 곱은 1/a이므로 a = u/((u + 1)²) = 29/900이야. 기약분수이므로 p + q = 929야."
           ],
           "check": "가장 큰 n = 28을 대입해 x가 29보다 작은지도 검산해 봐."
         },
@@ -881,10 +881,10 @@
           "title": "Fix the integer part and determine which roots fit",
           "steps": [
             "For x < 0 the left side is nonpositive and the right side is positive, so there is no solution. The value x = 0 works, and 0 < x < 1 does not.",
-            "For a positive integer n with n ≤ x < n + 1, put y = x/n. The equation becomes ay² − y + 1 = 0. Its two roots have sum and product both equal to 1/a. Subtracting 1 from each root makes their product 1. A positive solution requires y > 1, so both roots exceed 1. Thus the roots are 1 + 1/u and 1 + u with u ≥ 1.",
-            "The larger root is at least 2 and never fits. The smaller root fits exactly when n < u. For the largest such integer N we have N < u ≤ N + 1, and the solution sum is (1 + 1/u) × (N(N + 1))/2 = 420.",
+            "For n ≥ 1, put y = x/n. Then ay² − y + 1 = 0, so y > 1 since a > 0. By the coefficient relations, (y₁ − 1)(y₂ − 1) = 1. Write the roots as 1 + 1/u and 1 + u, with u ≥ 1.",
+            "Since y < 1 + 1/n ≤ 2, the larger root cannot fit. The smaller root fits when n < u. For the largest such N, N < u ≤ N + 1 and the solution sum is (1 + 1/u) × N(N + 1)/2 = 420.",
             "The bounds on u imply (N(N + 2))/2 ≤ 420 < ((N + 1)²)/2, which gives N = 28. Then 406(1 + 1/u) = 420 gives u = 29.",
-            "Using the product of the roots, a = u/((u + 1)²) = 29/900 and p + q = 929."
+            "Using the root product, a = u/((u + 1)²) = 29/900. The fraction is reduced, so p + q = 929."
           ],
           "check": "Check that the solution for n = 28 is strictly below 29."
         },
@@ -892,10 +892,10 @@
           "title": "固定整数部分，再判断哪些根落在对应区间",
           "steps": [
             "x < 0 时左边非正、右边为正，所以无解。x = 0 是解，0 < x < 1 时左边为0，没有解。",
-            "在正整数 n 对应的区间 n ≤ x < n + 1 中，令 y = x/n，方程化为 ay² − y + 1 = 0。两根的和与积都是 1/a，所以两根各减1后乘积为1。正的解对应 y > 1，因此两根都大于1。于是两根可写成 1 + 1/u 与 1 + u，其中 u ≥ 1。",
-            "较大根至少为2，不能落入对应区间。较小根满足区间的条件是 n < u。设符合条件的最大整数为 N，则 N < u ≤ N + 1，所有解的和为 (1 + 1/u) × (N(N + 1))/2 = 420。",
+            "在 n ≤ x < n + 1 时令 y = x/n，得到 ay² − y + 1 = 0。因为 a > 0，所以 y > 1。由根与系数的关系，(y₁ − 1)(y₂ − 1) = 1。两根可写为 1 + 1/u 和 1 + u，其中 u ≥ 1。",
+            "因为 y < 1 + 1/n ≤ 2，较大根不能落入区间。较小根当且仅当 n < u 时可取。最大整数 N 满足 N < u ≤ N + 1，解之和为 (1 + 1/u) × N(N + 1)/2 = 420。",
             "代入 u 的上下界可得 (N(N + 2))/2 ≤ 420 < ((N + 1)²)/2，因此 N = 28。由 406(1 + 1/u) = 420 得 u = 29。",
-            "由两根的积，a = u/((u + 1)²) = 29/900，所以 p + q = 929。"
+            "由两根的积得 a = u/((u + 1)²) = 29/900。分数已约至最简，所以 p + q = 929。"
           ],
           "check": "检验 n = 28 的解确实小于29。"
         }
