@@ -1,11 +1,13 @@
 ### 2026-12-12 · AIME 기출 연습 시간과 2027년 공식 시험
 
 - AIME 화면에 기출 타이머의 180분과 미국·캐나다 2027년 공식 시험의 두 90분 구간을 안내했다. 공식 시험에서는 첫 구간에 8문항, 둘째 구간에 7문항을 푼다. 과거 기출 타이머와 회차 선택은 기존 형식을 사용한다. 세 언어와 2026 AIME II 선택 상태를 검수했다. [MAA 공식 안내](https://maa.org/maa-invitational-competitions/)
+- `c07ea44c6`의 로드맵·기출·언어 전환 검사 63건이 통과했다. 이 커밋은 `main`에 반영됐다. Pages 실행 `48810548372`의 첫 실행은 `syncing_files`에서 시간 제한에 걸렸다. 같은 커밋의 두 번째 실행이 진행 중이다. [AIME 안내 배포](https://github.com/docssam1/lete-on/actions/runs/48810548372)
 
 ### 2026-12-11 · 기출 시험지·정답·해설 메뉴
 
 - 회차 자료 메뉴에서 영어 원본 PDF, 영어 시험지 PDF, 정답표, 공식 해설 또는 해설, 웹 시험지의 역할을 세 언어로 표시했다. 메뉴가 이미 알려 주는 안내 문구는 줄였다. 2016 AMC 10 B 18번의 외부 인쇄 답안 오기 안내는 해당 회차에만 표시한다.
 - 390px에서 2021년 봄 AMC 10 A와 B를 번갈아 선택하며 세 언어 버튼과 시험지·해설 링크를 대조했다. 2023 AMC 8 인쇄·답안 입력, 2016 AMC 10의 A/B 정정 안내, 채점·학년 지도 언어 회귀 검사도 통과했다. Aside, UX Writing, PDF 스킬을 적용했다.
+- Pages 실행 `48808146349`가 성공했다. 공개 HTML·스크립트 3개가 `baa6c3a0b`와 일치했다. 390px에서 2021년 봄 AMC 10 A의 세 언어 메뉴, 2021년 봄 B의 일반 해설 링크, 2016년 B의 18번 오기 안내를 확인했다. [기출 메뉴 배포](https://github.com/docssam1/lete-on/actions/runs/48808146349)
 - Gonit의 2019 AMC 12 B, 2020 AMC 12 A, 2021년 봄 AMC 12 B PDF 세 개는 LIVE 웹 인쇄본이다. Ivy League Education Center의 2021년 봄 AMC 10·12 B는 자체 편집 PDF다. 2019 AMC 12 B 중국어·영어 미리보기는 재편집판으로 확인했다. 외장 `english-booklet-candidates-20261211/source-review-round2/sources.json`에 해시와 판본 확인을 남겼다. 영어 원책자 직접 대조는 4회차 11문항이 남았다. [Gonit 목록](https://gonit.app/amc-past-papers/) · [Ivy League 보존 목록](https://ivyleaguecenter.org/2021/02/02/2021-amc-10b-12b-problems-and-answers/) · [2019 중·영 미리보기](https://amc12.org.cn/news/302.html)
 
 ### 2026-12-11 · Grade 7 유리수 진단 접근성 검수
