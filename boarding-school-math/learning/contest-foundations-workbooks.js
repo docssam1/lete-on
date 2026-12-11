@@ -30,7 +30,11 @@
     numberBases: tr("오른쪽부터 1, b, b² 순으로 자릿값을 쓰세요. 각 자리의 숫자는 0 이상 b 미만입니다.", "From right to left, write the place values 1, b, b² and so on. Every digit is at least 0 and less than b.", "从右到左写出位值1、b、b²等。各位数字都不小于0且小于b。"),
     primeTest: tr("주어진 수의 제곱근 이하인 소수부터 나누어 보세요. 나누어떨어질 때마다 같은 소수가 몇 번 들어가는지 세세요.", "Test prime divisors up to the square root. When a prime divides the number, count how many copies of it occur.", "先用不超过所给数平方根的质数试除。遇到能整除的质数，数清它作为因数出现了几次。"),
     divisorPowers: tr("약수에 넣을 수 있는 각 소인수의 지수를 먼저 쓰고, 선택 수를 곱하세요.", "List the possible exponents of each prime in a divisor, then multiply the counts of choices.", "先列出因数中各个质因数可以取的指数，再把各自的选法数相乘。"),
-    factorialFactors: tr("팩토리얼끼리 나눌 때는 공통 인수를 약분하세요. 큰 팩토리얼에서 소인수를 셀 때는 그 소수의 거듭제곱의 배수부터 확인하세요.", "Cancel common factors in a factorial quotient. For a prime in a large factorial, count multiples of its successive powers.", "两个阶乘相除时，先约去公因数。求质因数在大阶乘中的指数时，依次计算它的各次幂有多少个倍数。")
+    factorialFactors: tr("팩토리얼끼리 나눌 때는 공통 인수를 약분하세요. 큰 팩토리얼에서 소인수를 셀 때는 그 소수의 거듭제곱의 배수부터 확인하세요.", "Cancel common factors in a factorial quotient. For a prime in a large factorial, count multiples of its successive powers.", "两个阶乘相除时，先约去公因数。求质因数在大阶乘中的指数时，依次计算它的各次幂有多少个倍数。"),
+    solidDimensions: tr("어떤 길이가 서로 수직인지 표시하고, 필요한 값이 길이인지 부피인지 확인하세요.", "Identify the perpendicular dimensions and check whether you need a length or a volume.", "找出相互垂直的长度，再确认所求的是长度还是体积。"),
+    curvedSolids: tr("구·반구·원뿔 중 해당하는 부피 공식을 고르세요. 구의 단면에서는 중심부터 자르는 평면까지의 수선에 주목하세요.", "Choose the volume formula for the sphere, hemisphere or cone. For a sphere’s slice, look at the perpendicular from the centre to the cutting plane.", "选用球、半球或圆锥相应的体积公式。求球的截面时，先找球心到截平面的垂线。"),
+    netsAndFaces: tr("전개도를 접었을 때 붙는 모서리와 마주 보는 면을 확인하세요.", "Track which edges meet and which faces end up opposite when the net folds.", "观察展开图折起时哪些棱相接、哪些面相对。"),
+    eulerCounts: tr("각 모서리는 두 면에 속합니다. 꼭짓점, 모서리, 면을 구분해 V − E + F = 2에 넣으세요.", "Each edge belongs to two faces. Distinguish vertices, edges and faces before using V − E + F = 2.", "每条棱属于两个面。区分顶点、棱、面，再代入V − E + F = 2。")
   };
   function exercise(id, strand, answer, prompt, solution, recheck = false, responseFormat = typeof answer === "number" ? "integer" : "decimal-or-fraction") {
     return Object.freeze({ id, section: recheck ? "recheck" : strand, strand, responseFormat, answer, prompt, solution });
@@ -475,7 +479,7 @@
         body: tr("합성수에는 그 수의 제곱근 이하인 소인수가 있어요. 두 인수가 모두 제곱근보다 크면 곱이 원래 수보다 커지기 때문입니다. 소인수분해한 뒤 각 소수의 지수를 0부터 원래 지수까지 골라 약수를 만듭니다. 선택 수를 곱하면 양의 약수의 개수가 되고, 제곱수인 약수는 짝수 지수만 골라 셉니다.", "To test for prime factors, check primes up to the square root. Two factors above the square root would give a product that is too large. Once factored, choose each prime’s exponent from zero up to its original exponent, and multiply the numbers of choices. Use even exponents to count square divisors.", "试除不超过原数平方根的质数。若两个因数都大于平方根，它们的积就会超过原数。分解质因数后，各质因数的指数可从0取到原指数。把各自的选法数相乘即得正因数个数。求完全平方数因数时只选偶数指数。"),
         example: tr("72 = 2³ × 3²입니다. 2의 지수는 4가지, 3의 지수는 3가지입니다. 양의 약수는 4 × 3 = 12개예요.", "Since 72 = 2³ × 3², there are 4 choices for the exponent of 2 and 3 for the exponent of 3. There are 4 × 3 = 12 positive divisors.", "72 = 2³ × 3²。2的指数有4种选法，3的指数有3种选法，所以共有4 × 3 = 12个正因数。") },
       { title: tr("팩토리얼에서 같은 소인수 세기", "Count prime factors in a factorial", "求阶乘中质因数的指数"),
-        body: tr("n!은 1부터 n까지의 자연수를 모두 곱한 값입니다. p의 배수는 p를 한 번 이상, p²의 배수는 한 번 더 보탭니다. p³ 이상의 배수도 같은 방식으로 세어요. 이렇게 각 배수의 개수를 더해 지수를 구하는 방법을 레장드르 공식이라고 합니다.", "The factorial n! is the product of the whole numbers from 1 to n. Every multiple of p contributes one copy of p. Every multiple of p² contributes one more. Continue with p³ and higher powers, then add the counts. This is Legendre’s formula for the exponent.", "n!是从1到n的所有正整数的积。p的每个倍数至少提供一个p，p²的每个倍数再提供一个。继续计算p³及更高次幂的倍数，把各个数量相加。这个求指数的方法叫勒让德公式。"),
+        body: tr("n!은 1부터 n까지의 자연수를 모두 곱한 값입니다. p의 배수는 p를 한 번 이상, p²의 배수는 한 번 더 보탭니다. p³ 이상의 배수도 같은 방식으로 세어요. 이렇게 각 배수의 개수를 더해 지수를 구하는 방법을 르장드르의 공식이라고 합니다.", "The factorial n! is the product of the whole numbers from 1 to n. Every multiple of p contributes one copy of p. Every multiple of p² contributes one more. Continue with p³ and higher powers, then add the counts. This is Legendre’s formula for the exponent.", "n!是从1到n的所有正整数的积。p的每个倍数至少提供一个p，p²的每个倍数再提供一个。继续计算p³及更高次幂的倍数，把各个数量相加。这个求指数的方法叫勒让德公式。"),
         example: tr("20!에서 5의 배수는 5, 10, 15, 20 네 개입니다. 25의 배수는 없으므로 5의 지수는 4입니다.", "In 20!, there are four multiples of 5: 5, 10, 15 and 20. There are no multiples of 25, so the exponent of 5 is 4.", "在20!中，5的倍数有5、10、15、20这4个。没有25的倍数，所以5的指数是4。") }
     ],
     teacherObservation: tr("학생이 약수의 지수 0을 포함하는 이유와, 팩토리얼에서 제곱의 배수를 한 번 더 세는 이유를 설명하게 하세요.", "Ask why zero is an allowed exponent in a divisor and why a multiple of p² must contribute a second copy of p.", "让学生解释为什么因数的指数可以为0，以及为什么p²的倍数要再多算一个p。"),
@@ -501,11 +505,120 @@
     factors("r04", "factorialFactors", 13, tr("12ᵏ가 30!의 약수가 되도록 하는 가장 큰 정수 k를 구하세요.", "Find the largest integer k for which 12ᵏ divides 30!.", "求使12ᵏ整除30!的最大整数k。"), tr("30!에서 2의 지수는 15 + 7 + 3 + 1 = 26이고 3의 지수는 10 + 3 + 1 = 14입니다. 12 = 2² × 3이므로 k는 13과 14를 모두 넘을 수 없습니다. 답은 13입니다.", "In 30!, the exponent of 2 is 15 + 7 + 3 + 1 = 26, and the exponent of 3 is 10 + 3 + 1 = 14. Each 12 needs two twos and one three, so the largest possible k is 13.", "30!中2的指数为15 + 7 + 3 + 1 = 26，3的指数为10 + 3 + 1 = 14。每个12需要两个2和一个3，因此最大的k是13。"), true)
   ]);
 
+  const solids = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("solid-measure-" + number, strand, answer, prompt, solution, recheck);
+
+  function renderSphereSlice(item, locale) {
+    if (item.id !== "solid-measure-08") return "";
+    const label = tr("중심을 지나는 평면에서 본 구입니다. 구의 중심에서 자르는 평면까지의 수선 길이는 5, 구의 반지름은 13, 단면 원의 반지름은 x입니다.", "An axial view through the centre of the sphere. The perpendicular distance to the cutting plane is 5, the sphere radius is 13, and the radius of the slice is x.", "过球心的轴截面。球心到截平面的垂直距离为5，球的半径为13，截面圆的半径为x。");
+    // The shared figure kit generated the right-angle mark at the slice centre.
+    return `<svg class="contest-sphere-slice" viewBox="0 0 160 145" role="img" aria-label="${text(label, locale)}">
+      <circle cx="80" cy="74" r="52" fill="none" stroke="#1e4631" stroke-width="1.45"/>
+      <path d="M32 54H80" fill="none" stroke="#2f6b4a" stroke-dasharray="3 3"/>
+      <path d="M80 54H128L80 74Z" fill="#e9f0e7" stroke="#1e4631" stroke-width="1.45"/>
+      <path d="M86 54L86 60L80 60" fill="none" stroke="#222" stroke-width="0.9" stroke-linejoin="miter"/>
+      <circle cx="80" cy="74" r="2" fill="#1e4631"/>
+      <g text-anchor="middle" font-size="12" font-weight="400" fill="#222" stroke="none">
+        <text x="70" y="66">5</text><text x="108" y="77">13</text><text x="104" y="46">x</text>
+      </g>
+    </svg>`;
+  }
+
+  const solidMeasurements = workbook("contest-solid-measurement", {
+    title: tr("입체도형의 부피와 구의 단면", "Volumes of solids and slices of a sphere", "立体图形的体积与球的截面"),
+    subtitle: tr("입체에서 서로 수직인 길이를 찾고, 알맞은 부피나 단면의 넓이를 구해요.", "Find perpendicular dimensions and use them to calculate a volume or cross-sectional area.", "找出互相垂直的长度，再计算体积或截面面积。"),
+    scopeNotice: tr("부피, 공간대각선, 구를 자른 평면의 단면을 다룹니다. 물음에서 요구하는 값의 수치만 쓰세요.", "Practise volumes, space diagonals and plane slices through spheres. Enter the requested numerical value without units.", "练习体积、空间对角线和过球的平面截面。只输入所求的数值，不写单位。"),
+    conceptPages: [
+      { title: tr("높이, 대각선, 부피를 구분하기", "Distinguish height, diagonals and volume", "区分高、对角线与体积"),
+        body: tr("직육면체의 공간대각선은 밑면 대각선과 높이가 이루는 직각삼각형의 빗변이에요. 부피는 기둥이면 밑넓이와 수직 높이의 곱, 뿔이면 그 3분의 1입니다. 닮은 입체에서 대응하는 길이가 k배이면 부피는 세 방향으로 늘어나 k³배가 돼요.", "A box’s space diagonal is the hypotenuse of a right triangle formed by a base diagonal and the height. A prism’s volume is base area times perpendicular height. A pyramid has a third of that volume. Scaling all lengths by k multiplies the volume by k³.", "长方体的底面对角线和高组成直角三角形，空间对角线是它的斜边。棱柱体积等于底面积乘垂直高，棱锥体积是它的三分之一。相似立体的对应长度变为k倍时，体积变为k³倍。"),
+        example: tr("가로 3, 세로 4, 높이 12인 직육면체에서 밑면 대각선의 길이는 5예요. 공간대각선은 5² + 12² = 13²이므로 13입니다. 부피는 3 × 4 × 12 = 144입니다.", "A box of dimensions 3, 4 and 12 has base diagonal 5. Since 5² + 12² = 13², the space diagonal is 13. The volume is 3 × 4 × 12 = 144.", "长、宽、高为3、4、12的长方体，底面对角线长为5。由5² + 12² = 13²得空间对角线长为13。体积为3 × 4 × 12 = 144。") },
+      { title: tr("구의 부피와 평면으로 자른 원", "Sphere volumes and circular slices", "球的体积与圆形截面"),
+        body: tr("반지름 r인 구의 부피는 (4/3)πr³이고 반구의 부피는 그 절반입니다. 구의 중심에서 d만큼 떨어진 평면으로 구를 자르면, 0 ≤ d < r일 때 단면은 원이에요. 단면의 반지름을 x라 하면 d, x, r이 직각삼각형을 이루므로 x² = r² − d²입니다.", "A sphere of radius r has volume (4/3)πr³. A hemisphere has half that volume. A slice at distance d from the centre is a circle when 0 ≤ d < r. If its radius is x, the lengths d, x and r form a right triangle, so x² = r² − d².", "半径为r的球体积为(4/3)πr³，半球体积是它的一半。当0 ≤ d < r时，离球心距离d的平面截球所得截面是圆。若截面半径为x，则d、x、r组成直角三角形，所以x² = r² − d²。"),
+        example: tr("반지름 5인 구를 중심에서 4 떨어진 평면으로 자르면 단면의 반지름은 √(25 − 16) = 3, 넓이는 9π입니다.", "A plane 4 units from the centre of a sphere of radius 5 cuts a circle of radius √(25 − 16) = 3, with area 9π.", "用离球心距离4的平面截半径为5的球，截面半径为√(25 − 16) = 3，面积为9π。") }
+    ],
+    teacherObservation: tr("그림에서 높이와 기울어진 선분을 구분하게 하세요. 공식을 쓰기 전에 부피 단위 또는 넓이 단위를 확인하세요.", "Ask the learner to distinguish perpendicular heights from sloping edges and to check whether the answer needs square or cubic units.", "让学生区分垂直高与斜线，再检查答案应使用面积单位还是体积单位。"),
+    reflection: tr("구의 한가운데와 가장자리에서 자르기", "Compare slices near the centre and the edge", "比较球心附近与边缘附近的截面"),
+    reflectionPrompt: tr("반지름 5인 구에서 단면을 만드는 평면이 중심에서 0, 3, 4만큼 떨어져 있을 때 단면의 넓이를 비교하세요.", "In a sphere of radius 5, compare the cross-sectional areas at distances 0, 3 and 4 from the centre.", "对半径为5的球，比较截平面离球心0、3、4时的截面面积。")
+  }, {
+    solidDimensions: tr("직육면체·뿔과 닮은 입체", "Boxes, pyramids and similar solids", "长方体、棱锥与相似立体"),
+    curvedSolids: tr("구·반구·원뿔과 단면", "Spheres, hemispheres, cones and slices", "球、半球、圆锥与截面")
+  }, [
+    solids("01", "solidDimensions", 192, tr("모서리 길이가 6인 정육면체의 한 꼭짓점 부분에서 가로 2, 세로 3, 높이 4인 직육면체를 잘라 냅니다. 남은 입체의 부피는 얼마인가요?", "From one corner of a cube of side 6, cut out a box measuring 2 by 3 by 4. What volume remains?", "从棱长为6的正方体的一个顶角处切去长、宽、高为2、3、4的长方体。剩余体积是多少？"), tr("정육면체의 부피에서 잘라 낸 부분의 부피를 뺍니다. 6³ − 2 × 3 × 4 = 216 − 24 = 192입니다.", "Subtract the box’s volume from the cube’s volume: 6³ − 2 × 3 × 4 = 216 − 24 = 192.", "从正方体体积中减去切掉部分的体积：6³ − 2 × 3 × 4 = 216 − 24 = 192。")),
+    solids("02", "solidDimensions", 48, tr("모서리 길이가 4인 정육면체의 공간대각선 길이를 제곱한 값을 구하세요.", "A cube has side length 4. Find the square of its space diagonal.", "正方体的棱长为4。求它的空间对角线长度的平方。"), tr("밑면 대각선 길이의 제곱은 4² + 4² = 32입니다. 공간대각선 길이의 제곱은 32 + 4² = 48입니다.", "The square of the base diagonal is 4² + 4² = 32. Add the square of the height to get 32 + 4² = 48.", "底面对角线长度的平方为4² + 4² = 32。再加上高的平方，得到32 + 4² = 48。")),
+    solids("03", "solidDimensions", 250, tr("닮은 두 직육면체의 대응하는 모서리 길이의 비가 작은 것부터 3 : 5입니다. 작은 것의 부피가 54일 때 큰 것의 부피를 구하세요.", "Two similar boxes have corresponding side lengths in the ratio 3 to 5, small to large. The smaller volume is 54. Find the larger volume.", "两个相似长方体对应棱长之比为3比5（小比大）。小长方体的体积为54，求大长方体的体积。"), tr("길이의 확대 비율은 5/3이므로 부피는 (5/3)³배가 됩니다. 54 × 125/27 = 250입니다.", "The length scale factor is 5/3, so the volume scale factor is (5/3)³. Then 54 × 125/27 = 250.", "长度扩大为5/3倍，体积扩大为(5/3)³倍，所以54 × 125/27 = 250。")),
+    solids("04", "solidDimensions", 72, tr("삼각뿔의 밑면은 두 직각변의 길이가 6과 8인 직각삼각형입니다. 삼각뿔의 수직 높이가 9일 때 부피를 구하세요.", "A triangular pyramid has a right triangular base with legs 6 and 8, and perpendicular height 9. Find its volume.", "一个三棱锥的底面是两条直角边分别长6和8的直角三角形，垂直高为9。求体积。"), tr("밑면의 넓이는 6 × 8 ÷ 2 = 24입니다. 삼각뿔의 부피는 24 × 9 ÷ 3 = 72입니다.", "The base area is 6 × 8 ÷ 2 = 24. The volume is 24 × 9 ÷ 3 = 72.", "底面积为6 × 8 ÷ 2 = 24，所以三棱锥的体积是24 × 9 ÷ 3 = 72。")),
+    solids("05", "curvedSolids", 36, tr("반지름이 3인 구의 부피를 π로 나눈 값을 구하세요.", "Find the volume of a sphere of radius 3 divided by π.", "求半径为3的球的体积除以π所得的值。"), tr("구의 부피는 (4/3)π × 3³ = 36π입니다. π로 나누면 36입니다.", "The volume is (4/3)π × 3³ = 36π. Dividing by π gives 36.", "球的体积为(4/3)π × 3³ = 36π。除以π得36。")),
+    solids("06", "curvedSolids", 144, tr("반지름이 6인 반구의 부피를 π로 나눈 값을 구하세요.", "Find the volume of a hemisphere of radius 6 divided by π.", "求半径为6的半球的体积除以π所得的值。"), tr("반구의 부피는 구 부피의 절반이므로 (2/3)π × 6³ = 144π입니다. π로 나누면 144입니다.", "The hemisphere has half the sphere’s volume, so its volume is (2/3)π × 6³ = 144π. Dividing by π gives 144.", "半球的体积是球体积的一半，因此为(2/3)π × 6³ = 144π。除以π得144。")),
+    solids("07", "curvedSolids", 24, tr("밑면의 반지름이 3이고 높이가 8인 원뿔의 부피를 π로 나눈 값을 구하세요.", "Find the volume of a cone of base radius 3 and height 8 divided by π.", "圆锥的底面半径为3，高为8。求它的体积除以π所得的值。"), tr("원뿔의 부피는 밑넓이와 높이의 곱의 3분의 1입니다. 9π × 8 ÷ 3 = 24π를 π로 나누면 24입니다.", "A cone has a third of the product of its base area and height. Its volume is 9π × 8 ÷ 3 = 24π, which gives 24 when divided by π.", "圆锥体积为底面积乘高的三分之一，等于9π × 8 ÷ 3 = 24π。除以π得24。")),
+    solids("08", "curvedSolids", 12, tr("반지름이 13인 구를 중심에서 거리가 5인 평면으로 자릅니다. 단면인 원의 반지름은 얼마인가요?", "A sphere of radius 13 is cut by a plane 5 units from its centre. Find the radius of the circular slice.", "用离球心距离5的平面截半径为13的球。求圆形截面的半径。"), tr("구의 중심, 단면의 중심, 단면 둘레 위의 점을 이으면 직각삼각형입니다. 단면의 반지름의 제곱은 13² − 5² = 144이므로 반지름은 12입니다.", "The sphere centre, slice centre and a point on the slice circumference form a right triangle. The slice radius squared is 13² − 5² = 144, so the radius is 12.", "球心、截面圆心以及截面圆周上的点组成直角三角形。截面半径的平方是13² − 5² = 144，所以半径为12。"))
+  ], [
+    solids("r01", "solidDimensions", 7, tr("가로 2, 세로 3, 높이 6인 직육면체의 공간대각선 길이를 구하세요.", "Find the space diagonal of a box measuring 2 by 3 by 6.", "求长、宽、高为2、3、6的长方体的空间对角线长度。"), tr("공간대각선 길이의 제곱은 2² + 3² + 6² = 49입니다. 길이는 7입니다.", "The square of the space diagonal is 2² + 3² + 6² = 49, so the length is 7.", "空间对角线长度的平方为2² + 3² + 6² = 49，所以长为7。"), true),
+    solids("r02", "solidDimensions", 216, tr("모서리 길이가 8인 정육면체의 여섯 면에서 각각 두께 1만큼을 안쪽으로 깎아 냅니다. 남은 정육면체의 부피를 구하세요.", "Each face of a cube of side 8 is moved 1 unit inward by cutting away the outside. Find the volume of the remaining cube.", "把棱长为8的正方体的六个面分别向内削去1的厚度。求剩下的正方体体积。"), tr("마주 보는 두 면에서 각각 1씩 깎았으므로 새 모서리 길이는 8 − 2 = 6입니다. 남은 부피는 6³ = 216입니다.", "Each pair of opposite faces moves in by a total of 2, leaving side length 8 − 2 = 6. The remaining volume is 6³ = 216.", "一对相对的面共缩进2，剩下的棱长为8 − 2 = 6，所以体积为6³ = 216。"), true),
+    solids("r03", "curvedSolids", 156, tr("반지름이 5인 구에서 중심이 같은 반지름 2인 구 모양의 공간을 파냈습니다. 남은 입체의 부피를 π로 나눈 값을 구하세요.", "A spherical cavity of radius 2 is removed from the centre of a sphere of radius 5. Find the remaining volume divided by π.", "在半径为5的球中挖去一个半径为2的同心球形空腔。求剩余体积除以π所得的值。"), tr("두 구의 부피 차를 π로 나누면 (4/3)(5³ − 2³) = (4/3) × 117 = 156입니다.", "Subtract the inner sphere’s volume and divide by π to get (4/3)(5³ − 2³) = (4/3) × 117 = 156.", "从外球体积中减去内球体积，再除以π，得到(4/3)(5³ − 2³) = (4/3) × 117 = 156。"), true),
+    solids("r04", "curvedSolids", 81, tr("반지름이 15인 구를 중심에서 거리가 12인 평면으로 자릅니다. 단면의 넓이를 π로 나눈 값은 얼마인가요?", "A sphere of radius 15 is cut by a plane 12 units from its centre. Find the area of the slice divided by π.", "用离球心距离12的平面截半径为15的球。求截面面积除以π所得的值。"), tr("단면 원의 반지름을 제곱하면 15² − 12² = 81입니다. 단면의 넓이는 81π이므로 π로 나눈 값은 81입니다.", "The square of the slice radius is 15² − 12² = 81. The area is 81π, so the answer is 81.", "截面圆半径的平方为15² − 12² = 81。截面面积为81π，除以π得81。"), true)
+  ], renderSphereSlice);
+
+  const polyhedron = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("polyhedron-" + number, strand, answer, prompt, solution, recheck);
+
+  const cubeNetFaces = Object.freeze([[1, 0, 1], [2, 1, 0], [3, 1, 1], [4, 2, 1], [5, 3, 1], [6, 1, 2]]);
+  function renderPolyhedronFigure(item, locale) {
+    if (item.id === "polyhedron-01") {
+      const label = tr("가운데 가로줄에 1, 3, 4, 5가 왼쪽부터 있습니다. 3의 바로 위가 2, 바로 아래가 6입니다.", "The horizontal row is 1, 3, 4, 5 from left to right. Face 2 is directly above 3 and face 6 is directly below 3.", "横排从左到右是1、3、4、5。3的正上方是2，正下方是6。");
+      const cells = cubeNetFaces.map(([value, col, row]) => {
+        const x = 10 + col * 28;
+        const y = 10 + row * 28;
+        return `<rect x="${x}" y="${y}" width="28" height="28" fill="#e9f0e7" stroke="#1e4631"/><text x="${x + 14}" y="${y + 18}" stroke="none">${value}</text>`;
+      }).join("");
+      return `<svg class="contest-cube-net" viewBox="0 0 132 104" role="img" aria-label="${text(label, locale)}"><g text-anchor="middle" font-size="12" fill="#222">${cells}</g></svg>`;
+    }
+    if (item.id === "polyhedron-07") {
+      const label = tr("정사각형의 두 대각선이 중앙의 한 점에서 만납니다.", "The two diagonals of the square meet at its centre.", "正方形的两条对角线在中心相交。");
+      return `<svg class="contest-euler-diagram" viewBox="0 0 125 104" role="img" aria-label="${text(label, locale)}"><path d="M20 10H104V94H20ZM20 10L104 94M104 10L20 94" fill="none" stroke="#1e4631" stroke-width="1.45"/><circle cx="62" cy="52" r="2" fill="#1e4631"/></svg>`;
+    }
+    return "";
+  }
+
+  const polyhedronWorkbook = workbook("contest-polyhedron", {
+    title: tr("전개도와 오일러의 다면체 공식", "Nets and Euler’s polyhedron formula", "展开图与欧拉多面体公式"),
+    subtitle: tr("면 사이의 관계를 살펴보고, 꼭짓점·모서리·면의 개수를 구해요.", "Use the way faces fit together to count vertices, edges and faces.", "利用面的连接关系，计算顶点、棱和面的个数。"),
+    scopeNotice: tr("전개도를 접어 생기는 면과 볼록다면체의 모서리를 다룹니다. 답은 정수로 쓰세요.", "Practise folding nets and counting edges of convex polyhedra. Give integer answers.", "练习折叠展开图以及数出凸多面体的棱。用整数作答。"),
+    conceptPages: [
+      { title: tr("전개도에서 접혀 만나는 부분", "Find what meets when a net folds", "辨认展开图折起后相接的部分"),
+        body: tr("전개도를 접으면 면의 변 두 개가 만나 모서리 하나가 됩니다. 접기 전의 변과 접은 뒤의 모서리를 구분하세요. 원뿔의 옆면을 펼친 부채꼴에서 반지름은 모선의 길이, 호의 길이는 밑면 원의 둘레입니다.", "A polyhedron’s edge joins two sides of its net when it folds. Track which sides meet. In a cone’s net, the sector’s radius is the slant height and its arc length is the circumference of the base.", "多面体展开图的两条边折起后相接，成为一条棱。要辨认哪些边相接。在圆锥展开图中，侧面扇形的半径是母线长，弧长等于底面圆的周长。"),
+        example: tr("정육면체 전개도가 정사각형 6개로 이루어져요. 각 면의 변을 세면 24개지만, 접은 뒤에는 두 변이 모서리 하나를 이루므로 모서리는 12개입니다.", "A cube net has six squares. Counting four sides per square gives 24 sides. After folding, they pair up along 12 edges.", "正方体展开图由6个正方形组成。每个正方形有4条边，共数到24条边。折起后两条边合成一条棱，所以有12条棱。") },
+      { title: tr("꼭짓점과 모서리, 면의 관계", "The relationship between vertices, edges and faces", "顶点、棱与面之间的关系"),
+        body: tr("볼록다면체에서 꼭짓점 V, 모서리 E, 면 F의 개수는 V − E + F = 2를 만족해요. 연결된 평면 그림에서도 같은 식을 쓰되 그림 바깥쪽 영역을 F에 넣습니다. 선이 교차하면 교점을 꼭짓점으로 세고, 그 점에서 선을 여러 변으로 나누세요.", "For a convex polyhedron, the vertex, edge and face counts satisfy V − E + F = 2. The same equation holds for a connected planar drawing when F includes the outside region. Count intersections as vertices and split each line there into separate edges.", "凸多面体的顶点数V、棱数E和面数F满足V − E + F = 2。这个等式也适用于连通的平面图，但F要包括外部区域。把交点计为顶点，并把线在交点处分成不同的边。"),
+        example: tr("면이 모두 삼각형이면 각 모서리는 두 면에 속하므로 3F = 2E입니다. 예를 들어 V = 6이면 6 − 3F ÷ 2 + F = 2이므로 F = 8입니다.", "When all faces are triangles, every edge is shared by two faces, so 3F = 2E. For V = 6, the equation 6 − 3F ÷ 2 + F = 2 gives F = 8.", "若每个面都是三角形，由于每条棱由两个面共用，得3F = 2E。例如V = 6时，由6 − 3F ÷ 2 + F = 2得到F = 8。") }
+    ],
+    teacherObservation: tr("학생이 접히기 전의 변과 접은 뒤의 모서리를 나누어 설명하게 하세요. 평면 그림을 셀 때 바깥쪽 영역도 포함하는지 확인하세요.", "Ask the learner to distinguish sides of a net from edges of the folded solid, and to include the outside region when using the planar formula.", "让学生区分展开图的边与立体的棱，并检查使用平面图公式时是否计入外部区域。"),
+    reflection: tr("그림에 대각선을 하나 더 그리면", "Add a diagonal to the drawing", "在图中再画一条对角线"),
+    reflectionPrompt: tr("정사각형에 대각선을 하나 그린 경우와 두 개 그린 경우에 꼭짓점, 변, 안쪽 영역의 개수를 각각 세고 비교하세요.", "Draw one diagonal of a square, then add the other diagonal. Compare the vertex, edge and bounded-region counts in the two drawings.", "先在正方形中画一条对角线，再画另一条。比较两种图的顶点数、边数和内部区域数。")
+  }, {
+    netsAndFaces: tr("전개도와 면의 관계", "Nets and face relationships", "展开图与面的关系"),
+    eulerCounts: tr("꼭짓점·모서리·면 세기", "Count vertices, edges and faces", "数顶点、棱和面")
+  }, [
+    polyhedron("01", "netsAndFaces", 4, tr("그림과 같은 전개도를 정육면체로 접습니다. 1번 면과 마주 보는 면은 몇 번인가요?", "Fold the net shown into a cube. Which numbered face is opposite face 1?", "把图中的展开图折成正方体，与1号面相对的是几号面？"), tr("3번 면을 바닥으로 놓으면 1번과 4번은 3번의 왼쪽과 오른쪽에서 위로 접힙니다. 두 면은 서로 마주 보므로 4번입니다.", "Use face 3 as the base. Faces 1 and 4 fold up from its left and right edges, so they are opposite. The answer is 4.", "以3号面为底，1号和4号分别从左边与右边向上折起，因此它们相对。答案是4号。")),
+    polyhedron("02", "netsAndFaces", 216, tr("밑면의 반지름이 3이고 모선의 길이가 5인 원뿔이 있습니다. 옆면을 펼친 부채꼴의 중심각은 몇 도인가요?", "A cone has base radius 3 and slant height 5. Find the angle in degrees of the sector that forms its curved surface.", "圆锥底面半径为3，母线长为5。将侧面展开成扇形，求圆心角的度数。"), tr("부채꼴의 호는 밑면의 둘레와 같아 6π입니다. 반지름이 5인 원의 둘레 10π 중 3/5에 해당하므로 중심각은 360° × 3/5 = 216°입니다.", "The sector arc is the base circumference, 6π. That is 3/5 of the full circumference 10π at radius 5, so the angle is 360° × 3/5 = 216°.", "扇形弧长等于底面圆的周长6π，占半径为5的整圆周长10π的3/5，所以圆心角为360° × 3/5 = 216°。")),
+    polyhedron("03", "netsAndFaces", 12, tr("정사각형 6개로 이루어진 정육면체의 전개도를 접습니다. 정육면체의 모서리는 몇 개인가요?", "Fold a net of six squares into a cube. How many edges does the cube have?", "把由6个正方形组成的展开图折成正方体。正方体有多少条棱？"), tr("각 정사각형에는 변이 4개 있어 6 × 4 = 24개입니다. 모서리 하나에 두 면의 변이 오므로 24 ÷ 2 = 12개입니다.", "The six squares have 6 × 4 = 24 sides in total. Two sides meet at each edge, so there are 24 ÷ 2 = 12 edges.", "6个正方形共有6 × 4 = 24条边。两条边相接形成一条棱，所以有24 ÷ 2 = 12条棱。")),
+    polyhedron("04", "netsAndFaces", 24, tr("모서리마다 작은 정육면체 4개가 놓인 큰 정육면체를 만듭니다. 바깥의 여섯 면을 모두 칠한 뒤 분리합니다. 정확히 두 면만 칠해진 작은 정육면체는 몇 개인가요?", "A large cube is made from small cubes, four along each edge. Paint its six outside faces, then separate the cubes. How many small cubes have exactly two painted faces?", "用小正方体拼成一个大正方体，每条棱有4个小正方体。将外面6个面涂色后拆开。恰有两个面涂色的小正方体有多少个？"), tr("모서리 위에 있으면서 양 끝의 꼭짓점에 닿지 않는 작은 정육면체만 두 면이 칠해집니다. 12개 모서리마다 4 − 2 = 2개씩 있어 24개입니다.", "Each edge contributes the cubes between its two corners. Those have exactly two painted faces. The 12 edges contribute 12 × (4 − 2) = 24 cubes.", "边棱上去掉两端顶角的小正方体恰有两个面涂色。12条棱各有4 − 2 = 2个，共24个。")),
+    polyhedron("05", "eulerCounts", 12, tr("정팔면체는 삼각형 면 8개로 이루어집니다. 모서리는 몇 개인가요?", "A regular octahedron has eight triangular faces. How many edges does it have?", "正八面体有8个三角形面。一共有多少条棱？"), tr("각 면의 변을 세면 8 × 3 = 24개입니다. 모서리 하나를 인접한 두 면에서 세었으므로 24 ÷ 2 = 12개입니다.", "Counting the sides of all faces gives 8 × 3 = 24. Each edge is counted twice, so there are 24 ÷ 2 = 12 edges.", "各三角形面的边共数到8 × 3 = 24条。每条棱被数了两次，所以有24 ÷ 2 = 12条。")),
+    polyhedron("06", "eulerCounts", 7, tr("볼록다면체에 꼭짓점이 10개, 모서리가 15개 있습니다. 면은 몇 개인가요?", "A convex polyhedron has 10 vertices and 15 edges. How many faces does it have?", "一个凸多面体有10个顶点、15条棱。它有多少个面？"), tr("오일러 공식에 넣으면 10 − 15 + F = 2입니다. 따라서 F = 7입니다.", "Euler’s formula gives 10 − 15 + F = 2. Thus F = 7.", "代入欧拉公式，10 − 15 + F = 2，得F = 7。")),
+    polyhedron("07", "eulerCounts", 4, tr("정사각형에 그림과 같이 두 대각선을 그립니다. 정사각형 안쪽은 몇 개의 영역으로 나뉘나요?", "Draw both diagonals of the square as shown. How many regions are inside the square?", "如图，在正方形中画出两条对角线。正方形内部被分成多少个区域？"), tr("정사각형의 네 꼭짓점과 두 대각선의 교점을 합하면 V = 5입니다. 정사각형의 변 4개와 교점에서 나뉜 대각선 조각 4개를 합하면 E = 8입니다. F = 2 − 5 + 8 = 5에는 바깥쪽 영역도 포함되므로 안쪽은 4개입니다.", "There are four corners and one intersection, giving V = 5. The perimeter has four edges and the split diagonals add four, so E = 8. Euler’s formula gives F = 2 − 5 + 8 = 5 including the outside region. There are four inside regions.", "4个角和1个交点共给出V = 5。正方形的4条边与两条对角线分成的4条边共给出E = 8。由欧拉公式得F = 2 − 5 + 8 = 5，包含外部区域，所以内部有4个区域。")),
+    polyhedron("08", "eulerCounts", 14, tr("어떤 볼록다면체에는 꼭짓점이 9개 있고 면은 모두 삼각형입니다. 면은 몇 개인가요?", "A convex polyhedron has 9 vertices and every face is a triangle. How many faces does it have?", "一个凸多面体有9个顶点，每个面都是三角形。它有多少个面？"), tr("각 삼각형은 모서리 3개에 닿고 각 모서리는 두 면에 닿으므로 3F = 2E입니다. 9 − 3F ÷ 2 + F = 2를 풀면 F = 14입니다.", "Each face has three edges and every edge is counted twice, so 3F = 2E. Solve 9 − 3F ÷ 2 + F = 2 to get F = 14.", "每个三角形有3条棱，每条棱属于2个面，所以3F = 2E。解9 − 3F ÷ 2 + F = 2得F = 14。"))
+  ], [
+    polyhedron("r01", "netsAndFaces", 94, tr("가로 3, 세로 4, 높이 5인 직육면체의 겉넓이를 구하세요.", "Find the surface area of a box with dimensions 3, 4 and 5.", "求长、宽、高为3、4、5的长方体的表面积。"), tr("마주 보는 두 면의 넓이가 같아요. 겉넓이는 2 × (3 × 4 + 4 × 5 + 3 × 5) = 94입니다.", "Opposite faces have equal areas. The surface area is 2 × (3 × 4 + 4 × 5 + 3 × 5) = 94.", "相对的面面积相等。表面积为2 × (3 × 4 + 4 × 5 + 3 × 5) = 94。"), true),
+    polyhedron("r02", "netsAndFaces", 54, tr("모서리마다 작은 정육면체 5개가 놓인 큰 정육면체를 만듭니다. 여섯 겉면을 칠한 뒤 분리하면, 정확히 한 면만 칠해진 작은 정육면체는 몇 개인가요?", "A large cube has five small cubes along each edge. Paint all its outside faces, then separate the cubes. How many small cubes have exactly one painted face?", "一个大正方体由小正方体拼成，每条棱有5个。将六个外表面涂色后拆开。恰有一个面涂色的小正方体有多少个？"), tr("각 면에서 모서리에 놓인 작은 정육면체를 제외하면 한 줄에 5 − 2 = 3개씩, 3줄이 남습니다. 전체 여섯 면에서 6 × 3² = 54개입니다.", "On each face, remove the outer rows and columns that touch the edges. The middle has 3 × 3 cubes. Across the six faces there are 6 × 3² = 54 cubes.", "每个面去掉接触棱的外圈，留下3 × 3个小正方体。六个面共有6 × 3² = 54个。"), true),
+    polyhedron("r03", "eulerCounts", 8, tr("어떤 볼록다면체에는 꼭짓점이 10개 있고 면은 모두 사각형입니다. 면의 개수를 구하세요.", "A convex polyhedron has 10 vertices and only quadrilateral faces. Find the number of faces.", "一个凸多面体有10个顶点，每个面都是四边形。求面的个数。"), tr("각 면의 모서리를 합하면 4F이고, 모서리마다 두 번씩 세므로 4F = 2E입니다. 따라서 10 − 2F + F = 2이고 면은 8개입니다.", "Counting face edges gives 4F = 2E, so E = 2F. Euler’s formula becomes 10 − 2F + F = 2, giving F = 8.", "把各面的边相加，每条棱被数两次，所以4F = 2E。代入10 − 2F + F = 2，得F = 8。"), true),
+    polyhedron("r04", "eulerCounts", 11, tr("정오각형에 대각선을 모두 긋습니다. 내부 교점에서는 대각선이 두 개씩 만납니다. 정오각형 안쪽은 몇 영역으로 나뉘나요?", "Draw all diagonals of a regular pentagon. Exactly two diagonals meet at each interior intersection. How many regions are inside the pentagon?", "画出正五边形的所有对角线。每个内部交点恰有两条对角线相交。五边形内部有多少个区域？"), tr("대각선 5개는 각각 다른 대각선 2개와 안쪽에서 만납니다. 교점을 두 번씩 셌으므로 내부 교점은 5개입니다. V = 5 + 5 = 10이고, E = 5 + 5 × 3 = 20입니다. 바깥쪽을 빼면 안쪽 영역은 20 − 10 + 1 = 11개입니다.", "Each of the five diagonals crosses two others inside, so there are five intersections. Thus V = 5 + 5 = 10 and E = 5 + 5 × 3 = 20. The number of bounded regions is 20 − 10 + 1 = 11.", "5条对角线各与另两条在内部相交，每个交点被数两次，所以有5个交点。V = 5 + 5 = 10，E = 5 + 5 × 3 = 20。去掉外部区域，内部区域数为20 − 10 + 1 = 11。"), true)
+  ], renderPolyhedronFigure);
+
   return Object.freeze({
     "contest-remainders": remainders, "contest-counting": arrangements,
     "contest-geometric-probability": geometricProbability, "contest-extrema": extrema,
     "contest-floor-ceiling": integerParts, "contest-recursive-probability": recursiveProbability,
     "contest-trig-identities": trigIdentities, "contest-triangle-rules": triangleRules,
-    "contest-place-value": placeValues, "contest-prime-factors": primeFactors
+    "contest-place-value": placeValues, "contest-prime-factors": primeFactors,
+    "contest-solid-measurement": solidMeasurements, "contest-polyhedron": polyhedronWorkbook
   });
 });

@@ -138,7 +138,11 @@ test("new contest concepts open the matching workbook lesson with its source que
     ["amc8&year=2025&grade=7", [2], "2", "place-value-bases", "unit", "contest-place-value", 0, "ko", /57,402/],
     ["aime&year=2024&form=II&grade=10", [6], "6", "place-value-bases", "unit", "contest-place-value", 0, "zh-Hans", /五进制数/],
     ["amc8&year=2023&grade=7", [4], "4", "primes-and-divisors", "unit", "contest-prime-factors", 0, "en", /How many primes/],
-    ["amc8&year=2026&grade=7", [24], "24", "factorial-factors", "unit", "contest-prime-factors", 0, "zh-Hans", /48!/]
+    ["amc8&year=2026&grade=7", [24], "24", "factorial-factors", "unit", "contest-prime-factors", 0, "zh-Hans", /48!/],
+    ["amc10&year=2026&form=B&grade=9", [3], "3", "solid-measurement", "unit", "contest-solid-measurement", 0, "en", /radius of the circular slice/],
+    ["amc8&year=2023&grade=7", [17], "17", "polyhedron-net", "unit", "contest-polyhedron", 0, "ko", /마주 보는 면/],
+    ["amc10&year=2023&form=A&grade=9", [18], "18", "polyhedron-net", "unit", "contest-polyhedron", 0, "zh-Hans", /凸多面体/],
+    ["aime&year=2024&form=I&grade=10", [14], "14", "solid-measurement", "unit", "contest-solid-measurement", 0, "en", /space diagonal/]
   ];
   try {
     for (const [paper, marks, matching, node, course, unit, lesson, locale, title] of cases) {

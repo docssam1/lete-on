@@ -225,3 +225,36 @@ test("prime and factorial problems agree with integer enumeration and full facto
     assert.equal(workbookItems[index].section, workbookItems[index + 1].section, "the two printed questions share a section heading");
   }
 });
+
+test("solid measurements agree with coordinate lengths and independent volume computations", () => {
+  const box = (a, b, c) => a * b * c;
+  const sphereDividedByPi = radius => 4 * radius ** 3 / 3;
+  checkAnswers("contest-solid-measurement", [
+    box(6, 6, 6) - box(2, 3, 4), Math.round(Math.hypot(4, 4, 4) ** 2), box(5, 5, 10), box(6, 8, 9) / 6,
+    sphereDividedByPi(3), sphereDividedByPi(6) / 2, 3 ** 2 * 8 / 3, Math.sqrt(13 ** 2 - 5 ** 2),
+    Math.hypot(2, 3, 6), (8 - 1 - 1) ** 3, sphereDividedByPi(5) - sphereDividedByPi(2), 15 ** 2 - 12 ** 2
+  ]);
+  const source = workbooks["contest-solid-measurement"];
+  const graphic = source.renderVisual(source.pack.workbookItems[7], "en");
+  assert.match(graphic, /cx="80" cy="74" r="52"/);
+  assert.match(graphic, /M80 54H128L80 74Z/);
+});
+
+test("polyhedron problems agree with incidence counts, cube layers and planar partitions", () => {
+  const colouredCubes = (n, faces) => {
+    const positions = Array.from({ length: n }, (_, i) => i);
+    return positions.flatMap(x => positions.flatMap(y => positions.map(z => [x, y, z])))
+      .filter(coords => coords.filter(axis => axis === 0 || axis === n - 1).length === faces).length;
+  };
+  const source = workbooks["contest-polyhedron"];
+  const net = source.renderVisual(source.pack.workbookItems[0], "en");
+  const faceEntries = [...net.matchAll(/<rect x="(\d+)" y="(\d+)"[^>]*\/><text[^>]*>(\d+)<\/text>/g)];
+  const strip = faceEntries.filter(entry => Number(entry[2]) === 38).sort((a, b) => Number(a[1]) - Number(b[1]));
+  assert.equal(faceEntries.length, 6);
+  assert.deepEqual(strip.map(entry => Number(entry[3])), [1, 3, 4, 5]);
+  checkAnswers("contest-polyhedron", [
+    Number(strip[2][3]), Math.round(360 * (2 * Math.PI * 3) / (2 * Math.PI * 5)), 6 * 4 / 2, colouredCubes(4, 2),
+    8 * 3 / 2, 2 - 10 + 15, 4, 2 * 9 - 4,
+    2 * (3 * 4 + 4 * 5 + 3 * 5), colouredCubes(5, 1), 10 - 2, 1 + selections(5, 2).length - 5 + selections(5, 4).length
+  ]);
+});

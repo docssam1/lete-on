@@ -58,7 +58,8 @@
     ["contest-geometric-probability", "넓이로 구하는 확률"], ["contest-extrema", "상한·하한과 최댓값·최솟값"],
     ["contest-floor-ceiling", "바닥 함수와 천장 함수"], ["contest-recursive-probability", "반복 시행과 확률의 점화식"],
     ["contest-trig-identities", "삼각함수의 항등식과 덧셈정리"], ["contest-triangle-rules", "사인법칙과 코사인법칙"],
-    ["contest-place-value", "자릿값과 진법"], ["contest-prime-factors", "소수·약수와 팩토리얼"]
+    ["contest-place-value", "자릿값과 진법"], ["contest-prime-factors", "소수·약수와 팩토리얼"],
+    ["contest-solid-measurement", "입체도형의 부피와 구의 단면"], ["contest-polyhedron", "전개도와 오일러의 다면체 공식"]
   ].forEach(function ([id, title]) {
     register({ id, title, kind: "topic", workbook: true, label: "경시 개념 교재", description: "개념과 단원 연습", href: "./unit-workbook.html?cluster=" + id + "&mode=workbook&audience=student" });
   });

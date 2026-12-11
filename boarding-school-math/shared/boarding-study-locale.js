@@ -85,6 +85,8 @@
     "사인법칙과 코사인법칙": ["Law of sines and law of cosines", "正弦定理与余弦定理"],
     "자릿값과 진법": ["Place value and number bases", "位值与进制"],
     "소수·약수와 팩토리얼": ["Primes, divisors and factorials", "质数、因数与阶乘"],
+    "입체도형의 부피와 구의 단면": ["Volumes of solids and slices of a sphere", "立体图形的体积与球的截面"],
+    "전개도와 오일러의 다면체 공식": ["Nets and Euler’s polyhedron formula", "展开图与欧拉多面体公式"],
     "경시 개념 교재": ["Contest concept workbook", "竞赛概念练习册"],
     "식과 대수": ["Expressions and algebra", "代数式与代数"],
     "수와 정수론": ["Numbers and number theory", "数与数论"],
