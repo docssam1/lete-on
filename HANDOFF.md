@@ -6,6 +6,7 @@
 
 - Pages 실행 `48885264044`에서 `6094432f4`를 배포했다. 공개 파일 9개가 커밋과 일치했다. 공개 320px에서 세 언어의 기출 8문항 교재 열기·복귀 24경로와 내접원 교재 12문항의 연습·재확인을 확인했다. 로컬 A4 60쪽에서 내접원 학생용과 교사용, 바닥 함수 교재 세 언어의 예를 대조했다. 외장 `contest-triangle-centres-20261212-*`과 `contest-triangle-centres-linked-floor-pdfs`에 검수가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48885264044)
 - 경시 개념 교재 20종을 세 언어의 학생용·교사용 A4 120개 조합으로 점검하니, 입체도형의 4번이 중국어에서 가로로 10.3px 벗어났다. 인쇄 시 두 문항 열의 폭을 일정하게 유지해 가로 넘침 2건이 0건이 됐다. 해당 학생용·교사용 A4 13쪽을 렌더링해 여백을 대조했다. 단원 교재 화면과 인쇄의 회귀 검사 51건을 통과했다. 검수는 외장 `audit-contest-workbook-a4-width-20261212.cjs`, `contest-workbook-a4-width-20261212-*.log`, `contest-workbook-solid-a4-width-20261212-pdfs`에 있다.
+- 인쇄 열 너비 수정 커밋 `16a6d212e`는 Pages 실행 `48886069398`에서 확인했다. 공개 HTML·CSS가 커밋과 일치하고 입체도형과 내접원 교재의 세 언어·두 용도 12개 조합에서 인쇄 열과 문항 안쪽이 가로로 넘치지 않았다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48886069398)
 - 다음 「조건부확률과 기댓값」은 외장 `contest-conditional-expectation-workbook-20261212.jsfrag`에 연습 8문항과 재확인 4문항을 세 언어로 작성했다. 12개 답을 실제 표본과 인접한 쌍의 경우로 검산하고, 세 언어의 320px 채점과 재확인, 학생용·교사용 A4 6종 39쪽을 확인했다. 기출 3문항 연결과 내 공부 등록이 남았다. 후보와 검수는 `contest-conditional-expectation-candidates-20261212.md`, `verify-contest-conditional-expectation-draft-20261212.cjs`에 있다. 직접 교재 연결이 남은 AIME 5문항의 중심 풀이도 `contest-aime-remaining-geometry-20261212.md`에 정리했다.
 
 ### 2026-12-12 · 오답별 교재와 원의 방멱
