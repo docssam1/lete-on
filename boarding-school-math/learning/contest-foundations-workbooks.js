@@ -10,6 +10,10 @@
   const trackLabel = tr("경시 개념 교재", "Contest concept workbook", "竞赛概念练习册");
   const checkLabel = tr("새 문제로 다시 확인하기", "Recheck with new problems", "用新题巩固");
   const hints = {
+    decomposition: tr("공통분모를 곱한 뒤 해당 인수를 0으로 만드는 값을 대입하세요.", "Clear the denominators, then substitute the value that makes the corresponding factor zero.", "先去分母，再代入使相应因式为零的值。"),
+    telescoping: tr("몇 칸씩 밀려 같은 분수가 나타나는지 확인하고 남는 두 끝을 표시하세요.", "Find the shift between matching fractions and mark the terms left at both ends.", "找出相同分式错开的项数，再标出两端留下的项。"),
+    mirroredMoves: tr("두 자리 사이의 중점이나 회전 중심을 확인하세요.", "Locate the midpoint of paired positions or the centre of rotation.", "先找对应点的中点或旋转中心。"),
+    colouringBounds: tr("겹치지 않는 배치로 하한을 찾고, 한 색으로 가능한지 확인하세요.", "Find a lower bound from disjoint placements and check whether one colour attains it.", "用互不重叠的摆放找下界，再检查一种颜色能否达到它。"),
     perfectPowerRanges: tr("양 끝을 확인하고 먼저 밑을 세세요.", "Check which endpoints are included, then count the bases.", "先检查端点是否包含，再数底数。"),
     radicalSigns: tr("안쪽 제곱근부터 계산하고, 방정식에서는 오른쪽의 부호를 확인하세요.", "Start with the inner root. In an equation, check the sign of the expression equal to the square root.", "先算内层平方根。若求方程的解，再检查等于平方根的式子的符号。"),
     timeIntervals: tr("조건에 맞는 그래프 부분을 찾고 시작과 끝을 가로축에서 읽으세요.", "Find the part of the graph that meets the condition, then read its starting and ending times.", "找出符合条件的图像部分，再从横轴读起点和终点。"),
@@ -1260,6 +1264,128 @@
     graphRangeItem("r04", "cumulativeCounts", 16, tr("12일 이하 걸린 신청이 36건이고 9일 이하 걸린 신청이 20건입니다. 9일 초과 12일 이하 걸린 신청은 몇 건인가요?", "Thirty-six applications took at most 12 days and 20 took at most 9 days. How many took more than 9 and at most 12 days?", "用时不超过12天的申请有36件，不超过9天的有20件。用时超过9天且不超过12天的有多少件？"), tr("12일 이하에서 9일 이하를 빼면 36−20=16건입니다.", "Subtract the count at or below 9 days from the count at or below 12 days to get 36−20=16.", "用不超过12天的数量减去不超过9天的数量，得36−20=16件。"), true)
   ], renderHeightOverTime);
 
+  const partialFractionItem = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("partial-fractions-" + number, strand, answer, prompt, solution, recheck);
+
+  const partialFractionDecompositions = Object.freeze({
+    "01": [6, [-2, 1]], "02": [10, [-1, 4]], "03": [1, [1, -3, -5]],
+    "04": [1, [-1, -2, 3]], "r01": [6, [2, -4]], "r02": [1, [-1, -2, -3]]
+  });
+  const telescopingSums = Object.freeze({
+    "05": [1, 5, [0, 1]], "06": [1, 4, [0, 2]], "07": [1, "∞", [0, 3, 6]],
+    "08": [1, 3, [0, 2]], "r03": [1, 7, [1, 2]], "r04": [2, "∞", [0, 2, 4]]
+  });
+  function renderPartialFractionExpression(item) {
+    const suffix = item.id.split("-").at(-1);
+    const fraction = (numerator, denominator) => `<mfrac>${numerator}<mrow>${denominator}</mrow></mfrac>`;
+    const sign = offset => offset > 0 ? "+" : "−";
+    function factor(letter, offset, parenthesize = true) {
+      if (!offset) return `<mi>${letter}</mi>`;
+      const term = `<mi>${letter}</mi><mo>${sign(offset)}</mo><mn>${Math.abs(offset)}</mn>`;
+      return parenthesize ? `<mo>(</mo>${term}<mo>)</mo>` : term;
+    }
+    const decomposition = partialFractionDecompositions[suffix];
+    if (decomposition) {
+      const [numerator, offsets] = decomposition;
+      const left = fraction(`<mn>${numerator}</mn>`, offsets.map(offset => factor("x", offset)).join(""));
+      const right = offsets.map((offset, index) =>
+        fraction(`<mi>${["A", "B", "C"][index]}</mi>`, factor("x", offset, false))).join("<mo>+</mo>");
+      const equality = offsets.length === 3
+        ? `<mtable columnalign="center"><mtr><mtd>${left}</mtd></mtr><mtr><mtd><mrow><mo>=</mo>${right}</mrow></mtd></mtr></mtable>`
+        : `<mrow>${left}<mo>=</mo>${right}</mrow>`;
+      return `<math display="block">${equality}</math>`;
+    }
+    const [from, through, offsets] = telescopingSums[suffix];
+    const upper = through === "∞" ? "<mo>∞</mo>" : `<mn>${through}</mn>`;
+    const summation = `<munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>${from}</mn></mrow>${upper}</munderover>`;
+    const one = "<mn>1</mn>";
+    const terms = suffix === "06"
+      ? `<mo>(</mo>${fraction(one, factor("k", 0))}<mo>−</mo>${fraction(one, factor("k", 2, false))}<mo>)</mo>`
+      : fraction(one, offsets.map(offset => factor("k", offset)).join(""));
+    return `<math display="block"><mrow>${summation}${terms}</mrow></math>`;
+  }
+
+  const partialFractionsWorkbook = workbook("contest-partial-fractions", {
+    title: tr("부분분수와 소거되는 합", "Partial fractions and telescoping sums", "部分分式与消项求和"),
+    subtitle: tr("분모를 인수로 나누고, 합에서 서로 없어지는 항을 찾아보세요.", "Factor denominators and find which terms cancel across the sum.", "把分母因式分解，并找出求和时相互抵消的项。"),
+    scopeNotice: tr("서로 다른 일차인수를 갖는 유리식과 소거되는 유한합·무한합을 다룹니다.", "Work with rational expressions with distinct linear factors, and finite and infinite telescoping sums.", "练习分母含不同一次因式的有理式，以及可消项的有限和与无穷和。"),
+    conceptPages: [
+      { title: tr("분모를 없앤 식에 근을 대입하기", "Clear denominators and substitute the roots", "通分去掉分母，再代入各根"),
+        body: tr("분모에 서로 다른 일차인수가 있으면 인수마다 분수를 하나씩 놓습니다. 양변에 공통분모를 곱해 얻은 다항식은 항등식이므로, 원래 분모를 0으로 만드는 값을 그 식에 대입할 수 있습니다. 한 근을 대입하면 해당 분수의 계수만 남습니다. 세 근이 a, b, c이고 전체 분자가 1이라면, 첫 계수의 역수는 (a−b)(a−c)입니다.", "Use one fraction for each distinct linear factor. Multiplying by the common denominator gives a polynomial identity. You can substitute a value that made the original denominator zero into this identity, leaving one coefficient. For three roots a, b and c and an overall numerator of 1, the reciprocal of the first coefficient is (a−b)(a−c).", "分母有不同的一次因式时，一个因式对应一个分式。将等式两边乘以公分母，得到多项式恒等式。此时可以代入原分母等于零的值，只留下一个系数。若三个根为a、b、c且总分子为1，第一个系数的倒数就是(a−b)(a−c)。"),
+        example: tr("계수의 역수를 세 개 더하면 각 근의 제곱이 한 번씩, 서로 다른 두 근의 곱이 음수로 한 번씩 나와 (a+b+c)²−3(ab+bc+ca)가 됩니다. 예를 들어 x³−4x²−x+4에서는 근의 합이 4, 두 근씩 곱한 합이 −1이므로 역수의 합은 16−3×(−1)=19입니다.", "Adding the three reciprocals gives the sum of the squared roots minus the sum of the pairwise products. This equals (a+b+c)²−3(ab+bc+ca). For x³−4x²−x+4, the root sum is 4 and the pairwise product sum is −1, so the reciprocals sum to 16−3×(−1)=19.", "将三个倒数相加，得到各根的平方和减去两两乘积的和，即(a+b+c)²−3(ab+bc+ca)。对x³−4x²−x+4，各根的和为4，两两乘积的和为−1，因此倒数之和为16−3×(−1)=19。") },
+      { title: tr("몇 칸씩 밀려 소거되는지 확인하기", "Track the shift that makes terms cancel", "观察错位几项后抵消"),
+        body: tr("분수의 차를 통분하면 분자에 인수의 간격이 나오는 경우가 있습니다. 예를 들어 1/k와 1/(k+3)의 차는 3 ÷ [k(k+3)]입니다. 합에서 두 번째 분수의 번호가 첫 번째보다 3만큼 크므로, 부호가 다른 같은 분수가 만나 가운데 항들이 소거됩니다. 시작과 끝에 몇 항이 남는지 먼저 확인하세요.", "After putting a difference of fractions over a common denominator, the numerator can be the gap between the factors. For example, the difference between 1/k and 1/(k+3) is 3 ÷ [k(k+3)]. Summing these differences makes each second fraction match a first fraction three terms later. Check how many terms survive at both ends.", "两个分式相减并通分时，分子可能等于两个因式之间的差。例如1/k与1/(k+3)之差为3 ÷ [k(k+3)]。求和时，后一组分式比前一组错开三项，中间相同但符号相反的项彼此抵消。要先确认两端分别剩下几项。"),
+        example: tr("세 인수 k, k+3, k+6을 곱한 것이 분모이면, 분모가 k(k+3)과 (k+3)(k+6)인 두 분수의 차를 6으로 나눠 나타낼 수 있습니다. 유한합에서는 맨 앞 세 항과 맨 뒤 세 항을 남기고, 무한합에서는 뒤 세 항이 0으로 가까워지는지 확인합니다.", "With denominator k(k+3)(k+6), take the difference of the unit fractions with denominators k(k+3) and (k+3)(k+6), then divide by 6. In a finite sum, keep three terms at each end. For an infinite sum, check that the three final fractions tend to zero.", "分母为k(k+3)(k+6)时，先把分母分别为k(k+3)和(k+3)(k+6)的两个单位分数相减，再除以6。有限和两端各剩三项。求无穷和时，检查最后三个分式是否趋近于零。") }
+    ],
+    teacherObservation: tr("근을 대입하는 단계의 식에 분모가 남아 있는지 확인하세요. 소거할 때는 앞이나 뒤에 남는 항을 학생이 표시하게 하세요.", "Check that no denominator remains in the identity before learners substitute a root. Have them mark the terms left at each end after cancellation.", "先检查代根前的恒等式已没有分母。消项后，请学生标出两端留下的项。"),
+    reflection: tr("유한합에서 남는 항", "Terms that remain in a finite sum", "有限和中剩下的项"),
+    reflectionPrompt: tr("1/k와 1/(k+3)의 차를 k=1부터 5까지 더한다고 할 때, 앞과 뒤에 남는 항을 각각 표시하세요.", "In the sum of the differences between 1/k and 1/(k+3) for k from 1 to 5, mark the fractions that remain at each end.", "将k从1到5的1/k与1/(k+3)之差相加，分别标出两端剩下的分式。")
+  }, {
+    decomposition: tr("부분분수의 계수", "Coefficients of partial fractions", "部分分式的系数"),
+    telescoping: tr("소거되는 합", "Telescoping sums", "消项求和")
+  }, [
+    partialFractionItem("01", "decomposition", 2, tr("아래 항등식의 계수 A를 구하세요.", "Find coefficient A in the identity below.", "求下列恒等式中的系数A。"), tr("공통분모를 곱하면 6=A(x+1)+B(x−2)입니다. x=2를 대입하면 6=3A이므로 A=2입니다.", "Clear denominators to get 6=A(x+1)+B(x−2). Substituting x=2 gives 6=3A, so A=2.", "去掉分母得6=A(x+1)+B(x−2)。代入x=2，得到6=3A，所以A=2。")),
+    partialFractionItem("02", "decomposition", -2, tr("아래 항등식의 계수 B를 구하세요.", "Find coefficient B in the identity below.", "求下列恒等式中的系数B。"), tr("공통분모를 곱하면 10=A(x+4)+B(x−1)입니다. x=−4를 대입하면 10=−5B여서 B=−2입니다.", "Clear denominators to get 10=A(x+4)+B(x−1). At x=−4, 10=−5B, hence B=−2.", "去掉分母得10=A(x+4)+B(x−1)。当x=−4时，10=−5B，因此B=−2。")),
+    partialFractionItem("03", "decomposition", "-1/8", tr("아래 항등식의 계수 B를 구하세요.", "Find coefficient B in the identity below.", "求下列恒等式中的系数B。"), tr("공통분모를 곱하고 x=3을 대입하면 B를 제외한 항이 사라져요. 1=B×4×(−2)이므로 B=−1/8입니다.", "Clear denominators and set x=3. Only the term with B remains. Since 1=B×4×(−2), B=−1/8.", "去分母后代入x=3，只剩下含B的一项。由1=B×4×(−2)得B=−1/8。")),
+    partialFractionItem("04", "decomposition", 21, tr("아래 항등식에서 A, B, C의 역수의 합을 구하세요. 왼쪽 분모를 전개하면 x³−7x+6입니다.", "Find the sum of the reciprocals of A, B and C in the identity below. The denominator on the left expands to x³−7x+6.", "求下列恒等式中A、B、C三个倒数的和。左边分母展开为x³−7x+6。"), tr("근의 합은 0, 두 근씩 곱한 합은 −7입니다. 따라서 세 계수의 역수의 합은 0²−3×(−7)=21입니다.", "The roots sum to 0 and their pairwise products sum to −7. The reciprocals therefore sum to 0²−3×(−7)=21.", "各根之和为0，两两乘积之和为−7，因此三个倒数的和是0²−3×(−7)=21。")),
+    partialFractionItem("05", "telescoping", "5/6", tr("아래 유한합의 값을 구하세요.", "Evaluate the finite sum below.", "求下列有限和的值。"), tr("각 항은 분모가 k와 k+1인 두 단위분수의 차입니다. 가운데 항이 소거돼 1−1/6=5/6입니다.", "Each term is the difference of unit fractions with denominators k and k+1. The middle terms cancel, giving 1−1/6=5/6.", "每项是分母为k与k+1的两个单位分数之差。中间各项抵消，得到1−1/6=5/6。")),
+    partialFractionItem("06", "telescoping", "17/15", tr("아래 유한합의 값을 구하세요.", "Evaluate the finite sum below.", "求下列有限和的值。"), tr("부호가 다른 분수가 두 칸씩 밀려 소거됩니다. 남은 값은 1+1/2−1/5−1/6=17/15입니다.", "Terms with opposite signs cancel two positions apart. The remaining sum is 1+1/2−1/5−1/6=17/15.", "符号相反的分式相隔两项后抵消，剩下1+1/2−1/5−1/6=17/15。")),
+    partialFractionItem("07", "telescoping", "73/1080", tr("아래 무한합의 값을 구하세요.", "Evaluate the infinite sum below.", "求下列无穷和的值。"), tr("분모가 k(k+3)과 (k+3)(k+6)인 단위분수의 차를 6으로 나누면 각 항이 됩니다. 끝의 세 분수는 0에 가까워지므로 남는 값은 (1/4+1/10+1/18) ÷ 6=73/1080입니다.", "Write each term as one sixth of the difference of the unit fractions with denominators k(k+3) and (k+3)(k+6). The last three fractions tend to zero, leaving (1/4+1/10+1/18) ÷ 6=73/1080.", "每项等于分母分别为k(k+3)和(k+3)(k+6)的单位分数之差再除以6。末尾三个分式趋于零，剩下(1/4+1/10+1/18) ÷ 6=73/1080。")),
+    partialFractionItem("08", "telescoping", "21/40", tr("아래 유한합의 값을 구하세요.", "Evaluate the finite sum below.", "求下列有限和的值。"), tr("분모가 k와 k+2인 단위분수의 차를 2로 나누면 각 항이 됩니다. 남는 합은 (1+1/2−1/4−1/5) ÷ 2=21/40입니다.", "Each term is half the difference of unit fractions with denominators k and k+2. The sum is (1+1/2−1/4−1/5) ÷ 2=21/40.", "每项是分母为k和k+2的单位分数之差再除以2，故和为(1+1/2−1/4−1/5) ÷ 2=21/40。"))
+  ], [
+    partialFractionItem("r01", "decomposition", -1, tr("아래 항등식의 계수 A를 구하세요.", "Find coefficient A in the identity below.", "求下列恒等式中的系数A。"), tr("공통분모를 곱한 뒤 x=−2를 대입하면 6=−6A이므로 A=−1입니다.", "After clearing the denominators, substituting x=−2 gives 6=−6A, so A=−1.", "去分母后代入x=−2，得6=−6A，所以A=−1。"), true),
+    partialFractionItem("r02", "decomposition", 3, tr("아래 항등식에서 A, B, C의 역수의 합을 구하세요. 왼쪽 분모를 전개하면 x³−6x²+11x−6입니다.", "Find the sum of the reciprocals of A, B and C below. The denominator on the left expands to x³−6x²+11x−6.", "求下列恒等式中A、B、C三个倒数的和。左边分母展开为x³−6x²+11x−6。"), tr("근의 합은 6이고 두 근씩 곱한 합은 11입니다. 따라서 6²−3×11=3입니다.", "The root sum is 6 and the pairwise product sum is 11, giving 6²−3×11=3.", "根的和是6，两两乘积的和是11，所以6²−3×11=3。"), true),
+    partialFractionItem("r03", "telescoping", "7/18", tr("아래 유한합의 값을 구하세요.", "Evaluate the finite sum below.", "求下列有限和的值。"), tr("분모가 k+1과 k+2인 단위분수의 차로 바꾸면 가운데 항이 없어져 1/2−1/9=7/18입니다.", "Use the difference of unit fractions with denominators k+1 and k+2. After cancellation the sum is 1/2−1/9=7/18.", "化成分母为k+1与k+2的单位分数之差，中间抵消后得1/2−1/9=7/18。"), true),
+    partialFractionItem("r04", "telescoping", "23/480", tr("아래 무한합의 값을 구하세요.", "Evaluate the infinite sum below.", "求下列无穷和的值。"), tr("분모가 k(k+2)와 (k+2)(k+4)인 단위분수의 차를 4로 나눕니다. 두 칸씩 밀려 소거되고 k=2와 3에서 시작한 항만 남으므로 (1/8+1/15) ÷ 4=23/480입니다.", "Divide the difference of unit fractions with denominators k(k+2) and (k+2)(k+4) by 4. The shift is two positions. The terms starting at k=2 and k=3 give (1/8+1/15) ÷ 4=23/480.", "把分母分别为k(k+2)与(k+2)(k+4)的单位分数相减后除以4。错开两项后相互抵消，只剩下从k=2、3开始的项，结果为(1/8+1/15) ÷ 4=23/480。"), true)
+  ], renderPartialFractionExpression);
+
+  const symmetryStrategyItem = (number, strand, answer, prompt, solution, recheck) =>
+    exercise("symmetry-strategy-" + number, strand, answer, prompt, solution, recheck);
+
+  function renderStrategyBoard(item, locale) {
+    if (item.id !== "symmetry-strategy-05") return "";
+    const label = tr("가로 5칸, 세로 4칸의 직사각형입니다. 변을 공유하는 칸은 색을 달리했습니다.", "A rectangle is five columns wide and four rows high. Cells sharing a side have different colours.", "长方形有5列、4行。共边的格子用不同颜色标出。");
+    const cells = Array.from({length:20}, (_, index) => {
+      const row = Math.floor(index / 5), col = index % 5;
+      return `<rect x="${14 + 27 * col}" y="${12 + 27 * row}" width="27" height="27" fill="${(row + col) % 2 ? "#aec5c0" : "#fff9eb"}" stroke="#405950"/>`;
+    }).join("");
+    return `<svg class="contest-strategy-board" viewBox="0 0 163 132" role="img" aria-label="${text(label, locale)}">${cells}</svg>`;
+  }
+
+  const symmetryStrategyWorkbook = workbook("contest-symmetry-strategy", {
+    title: tr("대칭 전략과 바둑판 색칠", "Symmetry strategies and checkerboard colouring", "对称策略与棋盘染色"),
+    subtitle: tr("상대와 짝을 이루는 수를 찾고, 색칠로 언제나 맞히는 방법을 설명하세요.", "Pair moves by symmetry and use colouring to guarantee a hit.", "用对称把着法配对，再用染色说明怎样保证找到目标。"),
+    scopeNotice: tr("대칭으로 응수하는 순서와 두 색을 이용해 가릴 수 있는 배치를 다룹니다.", "Practise symmetric replies and two-colour arguments for finding hidden placements.", "练习对称应对，以及利用双色染色寻找隐藏的摆放方式。"),
+    conceptPages: [
+      { title: tr("대칭인 자리로 응수하기", "Reply with the symmetric move", "用对称的着法应对"),
+        body: tr("먼저 중심이나 서로 대응되는 자리를 확인합니다. 이미 고른 자리들이 대칭이면 새로 고른 자리의 대칭 자리도 기존 자리들과 같은 거리 관계를 가집니다. 응수하려는 자리가 상대가 방금 고른 자리와 충분히 떨어져 있는지도 확인해야 합니다. 마지막에 수를 둔 사람이 이기는 유한 게임에서는 상대가 둘 때마다 응수할 수 있으면 마지막 수를 둘 수 있어요.", "Find the centre or the pairs of matching positions. When the selected positions are symmetric, reflecting a legal move preserves its distances from the earlier selections. Also check its distance from the position just chosen. In a finite game where the last move wins, having a legal reply to every opponent move ensures that you make the last move.", "先找出中心或互相对应的位置。已选位置成对称时，合法着法的对称点与先前所选各点之间的距离也满足条件。还要检查它与对方刚选的位置之间的距离。若游戏有限且最后一步获胜，每次都能合法应对就能走最后一步。"),
+        example: tr("0부터 18까지의 구간에서 이전 점과 거리가 2보다 커야 한다고 합시다. 9를 먼저 고르고 상대가 5를 고르면 13으로 응수합니다. 이후에도 상대의 새 점은 9에서 2보다 멀므로, 그 점과 대칭점 사이 거리는 4보다 커서 두 점을 모두 놓을 수 있습니다.", "On the interval from 0 to 18, require new points to be more than 2 units from earlier ones. Start at 9. If the opponent chooses 5, reply at 13. In later moves, any legal new point is more than 2 from 9, so its reflection is more than 4 away from it.", "在0到18的区间里，要求新点与先前各点相距超过2。先选9。若对方选5，就选13。以后合法的新点离9超过2，因此新点与其对称点的距离超过4。") },
+      { title: tr("서로 겹치지 않는 배치와 두 색", "Disjoint placements and two colours", "互不重叠的摆放与两种颜色"),
+        body: tr("숨어 있는 도미노가 변을 공유하는 두 칸을 덮는다고 합시다. 서로 겹치지 않는 배치가 n개 있으면, 한 칸을 확인하여 놓쳤을 때 그 배치들 중 최대 하나만 없앨 수 있습니다. 따라서 n칸보다 적게 확인해서는 항상 찾을 수 없어요. 바둑판처럼 칠하면 도미노는 두 색을 한 칸씩 덮으므로, 한 색의 칸을 모두 확인하면 도미노를 항상 찾습니다.", "A hidden domino covers two cells sharing a side. If you can exhibit n disjoint placements, a miss can rule out at most one of them. Therefore fewer than n checks cannot guarantee a hit. In a checkerboard colouring every domino covers one cell of each colour. Checking every cell of one colour guarantees a hit.", "一个隐藏的骨牌覆盖两个共边的格子。若能给出n种互不重叠的摆放，检查一个格子未找到时，这n种摆放中至多排除一种。因此少于n次检查无法保证找到骨牌。按棋盘格染色，每个骨牌各覆盖两色的一格，检查一个颜色的所有格子即可保证找到。"),
+        example: tr("2×6 직사각형에는 세로 도미노 여섯 개를 겹치지 않게 놓을 수 있고, 한 색의 칸은 여섯 개입니다. 따라서 필요한 확인은 최소 여섯 번이에요. 격자에 쌓은 정육면체에서도 면을 건너면 한 좌표가 1씩 바뀌어 좌표합의 홀짝이 뒤집힙니다. 면을 따라 돌아오는 순환의 길이는 짝수입니다. 각 칸에 면을 맞댄 이웃이 두 개 이상이면 직전 칸을 되밟지 않고 이동할 수 있어요. 칸이 유한하면 언젠가 방금까지 지나온 칸 중 하나를 만나 순환이 생깁니다.", "On a 2-by-6 rectangle, six vertical dominoes are disjoint and either colour has six cells. The minimum number of checks is six. Cubes on a three-dimensional grid also switch the parity of their coordinate sum when crossing a shared face. A closed loop along shared faces must have even length. When each occupied cell has at least two neighbours, you can keep moving without immediately retracing a step. In a finite arrangement this eventually repeats a cell, forming a loop.", "在2×6长方形上可竖放六个互不重叠的骨牌，两种颜色各有六格，所以最少检查六次。对三维格点上的正方体，跨过公共面时，坐标和的奇偶性会改变。因此沿公共面走完一个回路时，步数必为偶数。若每个已占格至少有两个邻格，就可以一直前进而不马上折返。格子有限时，终会遇到走过的格子，形成回路。") }
+    ],
+    teacherObservation: tr("대칭 응수가 왜 가능한지 상대의 새 수와의 거리까지 확인하게 하세요. 보장 횟수는 하한을 만드는 배치와 그 횟수를 만족하는 색칠을 따로 말하게 하세요.", "Ask why a reflected reply is legal, including its distance from the opponent’s new move. For a guaranteed number of checks, ask for both disjoint placements giving a lower bound and a colouring that meets it.", "请学生解释对称应对为何合法，包括它与对方新着法的距离。求保证次数时，让学生分别给出建立下界的互不重叠摆放和达到下界的染色方法。"),
+    reflection: tr("대칭 조건이 바뀌면", "Change the symmetry condition", "改变对称条件"),
+    reflectionPrompt: tr("먼저 중심을 고를 수 없는 경우에는 중심이 다른 선택의 대칭점이 될 수 있는지 확인하세요. 중심이 제외된 0부터 12까지의 정수에서 대응하는 두 수를 예로 드세요.", "If you cannot choose the centre first, check whether the centre could be a different move’s reflection. Give a matching pair among the integers from 0 to 12 with the centre removed.", "若第一步不能选中心，检查中心能否是其他位置的对称点。在0到12去掉中心后的整数中，举出一对对应的数。")
+  }, {
+    mirroredMoves: tr("대칭을 유지하는 응수", "Replies preserving symmetry", "保持对称的应对"),
+    colouringBounds: tr("두 색과 확인 횟수", "Two colours and the number of checks", "双色染色与检查次数")
+  }, [
+    symmetryStrategyItem("01", "mirroredMoves", 18, tr("0에서 22까지의 수직선 구간에서 11을 먼저 골랐습니다. 상대가 4를 선택하면 11에 대해 대칭인 수는 무엇인가요?", "On the number line from 0 to 22, you select 11 first. If the opponent selects 4, what is its reflection about 11?", "在0到22的数轴上，你先选11。若对方选4，它关于11的对称点是什么？"), tr("두 수의 중점이 11이므로 대응하는 수는 2×11−4=18입니다.", "The midpoint is 11, so the matching number is 2×11−4=18.", "两个数的中点为11，所以对应的数为2×11−4=18。")),
+    symmetryStrategyItem("02", "mirroredMoves", 4, tr("0에서 16까지의 구간에서 8을 먼저 골랐고, 상대는 12를 골랐습니다. 12의 대칭점으로 응수했을 때, 응수점과 먼저 놓인 두 점 사이 거리 중 짧은 거리는 얼마인가요?", "On the interval from 0 to 16, you chose 8 first and the opponent chose 12. You reply with the reflection of 12 about 8. What is the smaller distance from your reply to the two earlier points?", "在0到16的区间里，你先选8，对方选12。若以12关于8的对称点应对，求该点到前两个点的两段距离中较短的一段。"), tr("대칭점은 4입니다. 8까지의 거리는 4, 12까지의 거리는 8이므로 짧은 거리는 4입니다.", "The reflection is 4. Its distances to 8 and 12 are 4 and 8, so the smaller distance is 4.", "对称点是4，它到8和12的距离分别为4与8，所以较短的是4。")),
+    symmetryStrategyItem("03", "mirroredMoves", 10, tr("두 더미에 토큰이 각각 7개 있습니다. 상대가 한 더미에서 토큰 2개를 뺐습니다. 두 더미의 개수가 다시 같게 응수하면 전체에 몇 개 남나요?", "Two piles each contain seven tokens. The opponent removes two tokens from one pile. After your reply restores equal pile sizes, how many tokens remain in total?", "两堆代币各有7枚。对方从一堆取走2枚。你应对使两堆数量再次相同后，共剩多少枚？"), tr("다른 더미에서도 2개를 빼면 두 더미 모두 5개가 남습니다. 합은 10입니다.", "Remove two tokens from the other pile as well. Each pile has five left, giving ten in total.", "从另一堆也取走2枚，两堆各剩5枚，共10枚。")),
+    symmetryStrategyItem("04", "mirroredMoves", 7, tr("직사각형 판 윗줄에 왼쪽부터 1, 2, 3, 4가 있고 아랫줄에 5, 6, 7, 8이 있습니다. 중심을 기준으로 180° 돌리면 2는 어느 수의 위치로 가나요?", "A rectangular board is numbered 1, 2, 3, 4 across the top row and 5, 6, 7, 8 across the bottom row, left to right. Where does 2 go after a half-turn about the centre?", "长方形上排从左至右为1、2、3、4，下排从左至右为5、6、7、8。绕中心旋转180°后，2到达哪个数的位置？"), tr("윗줄 왼쪽 둘째 칸은 아랫줄 오른쪽 둘째 칸으로 옮겨지므로 7의 위치입니다.", "The second cell from the left on top moves to the second cell from the right on the bottom, which is 7.", "上排左起第二格转到下排右起第二格，即7的位置。")),
+    symmetryStrategyItem("05", "colouringBounds", 10, tr("그림의 4×5 판에 변을 공유하는 두 칸을 가린 도미노 하나가 숨어 있습니다. 한 번에 한 칸을 확인할 때, 도미노가 있는 칸을 반드시 찾는 최소 확인 횟수는 몇 번인가요?", "A hidden domino covers two cells sharing a side on the 4-by-5 board. If you check one cell at a time, what is the minimum number of checks that guarantees a hit?", "一个隐藏的骨牌覆盖图中4×5棋盘上两个共边的格子。每次检查一格，要保证至少找到骨牌的一格，最少检查几次？"), tr("세로 두 칸씩 짝지으면 열마다 두 개, 모두 10개의 겹치지 않는 배치가 나옵니다. 한 색의 10칸을 모두 확인하면 반드시 한 칸이 맞으므로 최소는 10번입니다.", "Pair adjacent cells vertically to get two disjoint placements per column, ten altogether. Checking the ten cells of one colour guarantees a hit, so the minimum is ten.", "将每列相邻格子竖着配对，每列两种互不重叠的摆放，共十种。检查一种颜色的十格必能找到，所以最少十次。")),
+    symmetryStrategyItem("06", "colouringBounds", 7, tr("3×5 판에 변을 공유하는 두 칸을 덮는 도미노가 하나 숨어 있습니다. 한 번에 한 칸씩 확인할 때 반드시 찾으려면 최소 몇 칸을 확인해야 하나요?", "A domino hides on two cells sharing a side in a 3-by-5 rectangle. How many single-cell checks are needed to guarantee a hit?", "一个骨牌藏在3×5长方形的两个共边格中。每次检查一格，保证找到骨牌最少需要检查几格？"), tr("윗줄 두 줄에 세로로 5개, 아랫줄에 가로로 2개를 겹치지 않게 놓을 수 있습니다. 따라서 최소 7번이 필요합니다. 두 색 중 7칸인 색을 전부 확인하면 반드시 찾습니다.", "Five vertical placements fit in the top two rows and two horizontal placements fit in the bottom row. These seven disjoint placements give a lower bound. Checking the colour with seven cells guarantees a hit.", "上面两行可竖放5个，底行可横放2个，七种摆放互不重叠，所以下界为7。检查只有7格的颜色即可保证找到。")),
+    symmetryStrategyItem("07", "colouringBounds", 4, tr("3×3 판의 가운데 칸은 막혀 있습니다. 나머지 칸 중 변을 공유하는 두 칸을 도미노 하나가 덮습니다. 반드시 맞히는 최소 확인 횟수는 몇 번인가요?", "The centre of a 3-by-3 board is blocked. A hidden domino covers two remaining cells sharing a side. Find the minimum number of checks that guarantees a hit.", "3×3棋盘的中心格被封住。隐藏的骨牌覆盖余下两个共边的格子。求保证找到所需的最少检查次数。"), tr("둘레 여덟 칸은 차례로 변을 공유해, 이웃끼리 짝지어 겹치지 않는 배치를 4개 만들 수 있습니다. 두 색의 칸 수가 각각 4여서 한 색을 모두 확인하면 됩니다.", "The eight perimeter cells form a cycle. Pair consecutive cells to produce four disjoint placements. Each colour has four cells, so checking one entire colour meets the bound.", "周围八格首尾共边连接。将相邻两格依次配对，可得四种互不重叠的摆放。两种颜色各有四格，检查其中一种颜色的四格即可。")),
+    symmetryStrategyItem("08", "colouringBounds", 4, tr("공간의 정육면체 격자에서 서로 다른 칸을 거쳐 처음 칸으로 돌아옵니다. 이동할 때마다 두 칸은 한 면을 공유합니다. 적어도 세 칸을 지날 때 가능한 가장 적은 이동 횟수는 얼마인가요?", "Trace a closed loop of distinct cells in a three-dimensional cube grid, moving across a shared face each time. If at least three cells are visited, what is the shortest possible loop length?", "在三维正方体格网中，经过不同格子后回到起点，每次跨过一个公共面。若至少经过三个格子，最短的回路有几步？"), tr("한 면을 건널 때마다 좌표합의 홀짝이 바뀌어서 처음 칸으로 돌아오려면 짝수 번 이동해야 합니다. 한 층의 2×2 배치를 둘러가면 4번이 가능하므로 답은 4입니다.", "Crossing a face changes the parity of the coordinate sum, so a closed loop has even length. A 2-by-2 square in one layer gives a loop of length 4, which is shortest.", "每跨过一个面，坐标和的奇偶性就改变，所以回到起点所用的步数必须是偶数。同一层的2×2方格可绕成四步回路，因此最短为4步。"))
+  ], [
+    symmetryStrategyItem("r01", "mirroredMoves", 16, tr("3과 19를 양 끝으로 하는 구간의 중점을 기준으로 6의 대칭점을 구하세요.", "Reflect 6 about the midpoint of the interval from 3 to 19.", "找出6关于区间3至19的中点的对称点。"), tr("중점은 (3+19) ÷ 2=11입니다. 대칭점은 2×11−6=16입니다.", "The midpoint is (3+19) ÷ 2=11. The reflection is 2×11−6=16.", "中点为(3+19) ÷ 2=11，对称点为2×11−6=16。"), true),
+    symmetryStrategyItem("r02", "mirroredMoves", 12, tr("두 더미에 각각 9개가 있습니다. 한 더미에서 상대가 3개를, 내가 다른 더미에서 같은 만큼 뺐습니다. 남은 수의 합을 구하세요.", "Two piles contain nine tokens each. The opponent removes three from one pile and you remove the same number from the other. How many remain in total?", "两堆各有9枚。对方从一堆取走3枚，你从另一堆取走同样多的代币。求剩下的总数。"), tr("각각 9−3=6개가 남아 두 더미에 12개가 남습니다.", "Each pile has 9−3=6 tokens, so 12 remain in total.", "每堆剩下9−3=6枚，两堆一共剩12枚。"), true),
+    symmetryStrategyItem("r03", "colouringBounds", 15, tr("5×6 판에서 변을 공유하는 두 칸을 덮는 도미노가 하나 숨어 있습니다. 반드시 찾는 데 필요한 최소 확인 횟수를 구하세요.", "A hidden domino covers two cells sharing a side on a 5-by-6 board. Find the minimum number of single-cell checks that guarantees a hit.", "一个隐藏的骨牌覆盖5×6棋盘上两个共边的格子。求保证找到所需的最少检查次数。"), tr("행마다 가로로 세 개씩, 전체에 겹치지 않는 배치 15개를 만들 수 있습니다. 한 색의 15칸을 모두 확인하면 되므로 최소 횟수는 15입니다.", "Place three disjoint horizontal dominoes in each row to get fifteen placements. Checking all fifteen cells of one colour meets the lower bound.", "每行可横放三个互不重叠的骨牌，共十五种摆放。检查一种颜色的十五格即可达到下界。"), true),
+    symmetryStrategyItem("r04", "colouringBounds", 5, tr("세로 3칸, 가로 4칸인 판에서 왼쪽 위 한 칸을 뺐습니다. 남은 판에서 변을 공유하는 두 칸을 덮는 도미노를 반드시 찾으려면 최소 몇 칸을 확인해야 하나요?", "Remove the upper-left cell of a board with three rows and four columns. A domino hides on two remaining cells sharing a side. Find the minimum number of checks for a guaranteed hit.", "有三行四列的棋盘去掉左上角一格。骨牌藏在余下两个共边的格子上。要保证找到，最少检查几格？"), tr("아래 두 줄에 세로 도미노 4개, 윗줄에 가로 도미노 1개를 겹치지 않게 놓을 수 있어요. 한 칸을 뺀 색은 5칸이 남으므로 그 색을 모두 확인하면 됩니다. 최소는 5번입니다.", "Four disjoint vertical placements fit in the bottom two rows, and one horizontal placement fits in the top row. The colour of the removed cell has five cells left. Checking all five meets the lower bound.", "下面两行可竖放四个，上面一行可横放一个，五种摆放互不重叠。被去掉那格的颜色还剩五格，检查同色的五格即可达到下界。"), true)
+  ], renderStrategyBoard);
+
   return Object.freeze({
     "contest-remainders": remainders, "contest-counting": arrangements,
     "contest-geometric-probability": geometricProbability, "contest-extrema": extrema,
@@ -1272,6 +1398,7 @@
     "contest-multisets": multisetsWorkbook, "contest-overlapping-counts": overlappingCounts,
     "contest-circle-power": circlePowerWorkbook, "contest-triangle-centres": triangleCentresWorkbook,
     "contest-conditional-expectation": conditionalExpectationWorkbook, "contest-vector-geometry": vectorGeometryWorkbook,
-    "contest-perfect-powers": perfectPowersWorkbook, "contest-reading-graph-ranges": graphRangesWorkbook
+    "contest-perfect-powers": perfectPowersWorkbook, "contest-reading-graph-ranges": graphRangesWorkbook,
+    "contest-partial-fractions": partialFractionsWorkbook, "contest-symmetry-strategy": symmetryStrategyWorkbook
   });
 });

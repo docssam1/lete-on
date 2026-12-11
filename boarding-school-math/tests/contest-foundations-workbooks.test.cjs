@@ -618,3 +618,67 @@ test("graph ranges match piecewise durations and cumulative differences", () => 
     assert.equal(visual.match(/<circle/g).length, 7);
   }
 });
+
+test("partial fractions match cover-up calculations and direct sums", () => {
+  const book = workbooks["contest-partial-fractions"];
+  assert.equal(book.validatePack(), true);
+  const [practice, recheck] = [book.pack.workbookItems, book.pack.recheckItems];
+  assert.equal(practice.length, 8);
+  assert.equal(recheck.length, 4);
+  const sum = (first, last, term) => Array.from({ length: last - first + 1 }, (_, index) => term(first + index))
+    .reduce((total, value) => total + value, 0);
+  const expected = [
+    6 / (2 + 1), 10 / (-4 - 1), 1 / ((3 + 1) * (3 - 5)), sum(1, 3, index => 3 * [1, 2, -3][index - 1] ** 2 - 7),
+    sum(1, 5, k => 1 / (k * (k + 1))), sum(1, 4, k => 1 / k - 1 / (k + 2)),
+    sum(1, 20000, k => 1 / (k * (k + 3) * (k + 6))), sum(1, 3, k => 1 / (k * (k + 2))),
+    6 / (-2 - 4), sum(1, 3, n => 3 * n ** 2 - 12 * n + 11), sum(1, 7, k => 1 / ((k + 1) * (k + 2))),
+    sum(2, 20000, k => 1 / (k * (k + 2) * (k + 4)))
+  ];
+  for (const [index, item] of [...practice, ...recheck].entries()) {
+    const [numerator, denominator = 1] = book.formatResult(item).split("/").map(Number);
+    assert.ok(Math.abs(numerator / denominator - expected[index]) < 1e-8, item.id);
+    assert.equal(book.evaluateResponse(item, String(item.answer)), true, item.id);
+  }
+  assert.ok(book.evaluateResponse(practice[2], "−2/16"));
+  assert.ok(book.evaluateResponse(practice[7], "0.525"));
+  assert.match(book.renderVisual(practice[2], "en"), /<mtable/);
+  assert.match(book.renderVisual(practice[6], "en"), /<mo>∞<\/mo>/);
+});
+
+test("symmetry strategy answers match reflections and disjoint grid matchings", () => {
+  function minimumChecks(rows, cols, excluded = []) {
+    const cells = Array.from({ length: rows * cols }, (_, index) => [Math.floor(index / cols), index % cols])
+      .filter(([r, c]) => !excluded.includes(r * cols + c));
+    const light = cells.filter(([r, c]) => (r + c) % 2 === 0);
+    const dark = cells.filter(([r, c]) => (r + c) % 2 === 1);
+    const matches = new Map();
+    function match(cell, seen) {
+      for (const other of dark) {
+        if (seen.has(other) || Math.abs(cell[0] - other[0]) + Math.abs(cell[1] - other[1]) !== 1) continue;
+        seen.add(other);
+        if (!matches.has(other) || match(matches.get(other), seen)) {
+          matches.set(other, cell);
+          return true;
+        }
+      }
+      return false;
+    }
+    const lowerBound = light.filter(cell => match(cell, new Set())).length;
+    assert.equal(lowerBound, Math.min(light.length, dark.length));
+    return lowerBound;
+  }
+  const reflect = (left, right, point) => left + right - point;
+  const answerOnRow = [8, 7, 6, 5];
+  const neighbors = ([x,y,z]) => [[x+1,y,z],[x-1,y,z],[x,y+1,z],[x,y-1,z],[x,y,z+1],[x,y,z-1]];
+  const same = (a,b) => a.every((value,index) => value === b[index]);
+  function closes(path, length) {
+    const next = neighbors(path.at(-1));
+    if (path.length === length) return next.some(cell => same(cell, path[0]));
+    return next.filter(cell => !path.some(previous => same(previous, cell))).some(cell => closes([...path, cell], length));
+  }
+  checkAnswers("contest-symmetry-strategy", [
+    reflect(0, 22, 4), Math.min(Math.abs(reflect(0, 16, 12) - 8), Math.abs(reflect(0, 16, 12) - 12)),
+    2 * (7 - 2), answerOnRow[1], minimumChecks(4,5), minimumChecks(3,5), minimumChecks(3,3,[4]),
+    [3,4,5].find(length => closes([[0,0,0]], length)), reflect(3,19,6), 2 * (9 - 3), minimumChecks(5,6), minimumChecks(3,4,[0])
+  ]);
+});

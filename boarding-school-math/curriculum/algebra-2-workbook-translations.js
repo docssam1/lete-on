@@ -88,9 +88,9 @@ Object.assign(window.GFIELDContentTranslations, {
     "Combine like terms and apply the distributive property to expand sums, differences, and products of polynomials.",
     "合并同类项并运用分配律，展开多项式的和、差与积。"
   ],
-  "동류항은 변수와 지수가 같은 항이에요. 곱에서는 한 인수가 가진 각 항이 다른 인수의 모든 항과 곱해집니다.": [
-    "Like terms have the same variables raised to the same exponents. In a product, each term in one factor is multiplied by every term in the other factor.",
-    "同类项所含的变量及其指数都相同。两个多项式相乘时，一个因式中的每一项都要与另一个因式中的每一项相乘。"
+  "동류항은 변수와 지수가 같은 항이에요. 곱에서는 한 인수가 가진 각 항이 다른 인수의 모든 항과 곱해집니다. (x−a)(x−b)(x−c)를 전개하면 x²의 계수는 −(a+b+c), x의 계수는 ab+bc+ca, 상수항은 −abc입니다. 근의 합이 0이면 a²b+ab²=ab(a+b)=−abc예요. 같은 방식으로 b, c와 c, a의 항을 각각 짝짓고 더하면 −3abc가 됩니다. 예를 들어 x³−7x+6에서는 abc=−6이므로 그 합이 18입니다.": [
+    "Like terms have the same variables raised to the same exponents. In a product, each term in one factor is multiplied by every term in the other factor. Expanding (x−a)(x−b)(x−c) gives coefficient −(a+b+c) for x², coefficient ab+bc+ca for x, and constant −abc. If the roots sum to zero, a²b+ab²=ab(a+b)=−abc. Grouping the terms for b, c and c, a gives the same contribution, and the three contributions sum to −3abc. For x³−7x+6, abc=−6, so the sum is 18.",
+    "同类项所含的变量及其指数都相同。两个多项式相乘时，一个因式中的每一项都要与另一个因式中的每一项相乘。展开(x−a)(x−b)(x−c)，x²项系数为−(a+b+c)，x项系数为ab+bc+ca，常数项为−abc。若根的和为0，则a²b+ab²=ab(a+b)=−abc。把b、c以及c、a对应的项同样配对，三组之和为−3abc。例如x³−7x+6的根的积为−6，所求的和为18。"
   ],
   "(2x − 3)(x + 5)를 전개하세요.": [
     "Expand (2x − 3)(x + 5).",
@@ -388,9 +388,9 @@ Object.assign(window.GFIELDContentTranslations, {
     "Use factoring and common denominators to perform operations on rational expressions, and record the restrictions from each denominator.",
     "利用因式分解和通分对有理式进行运算，并记录每个分母所带来的限制。"
   ],
-  "곱셈과 나눗셈은 인수분해 후 공통인수를 정리하고, 덧셈과 뺄셈은 공통분모를 만들어 계산해요. 원래 식에서 분모가 0이 되는 값은 계속 제외합니다.": [
-    "For multiplication and division, factor first and simplify common factors. For addition and subtraction, find a common denominator before calculating. Continue to exclude values that make a denominator in the original expression 0.",
-    "做乘法和除法时，先因式分解，再约去公因式；做加法和减法时，先通分再计算。仍要排除使原式中的分母为0的值。"
+  "곱셈과 나눗셈은 인수분해 후 공통인수를 정리하고, 덧셈과 뺄셈은 공통분모를 만들어 계산해요. 원래 식에서 분모가 0이 되는 값은 계속 제외합니다. x≠0일 때 x+1/x=3이라면 양변을 제곱해 x²+2+1/x²=9, 따라서 x²+1/x²=7을 얻어요. 이 합을 다시 제곱하면 x⁴+2+1/x⁴=49이므로 x⁴+1/x⁴=47입니다. x와 그 역수를 곱하면 1이어서 매번 가운데 항은 2입니다.": [
+    "For multiplication and division, factor first and simplify common factors. For addition and subtraction, find a common denominator before calculating. Continue to exclude values that make a denominator in the original expression 0. With x≠0 and x+1/x=3, squaring gives x²+2+1/x²=9, hence x²+1/x²=7. Square that sum again to get x⁴+2+1/x⁴=49, so x⁴+1/x⁴=47. Each cross term is 2 because a number and its reciprocal multiply to 1.",
+    "做乘法和除法时，先因式分解，再约去公因式；做加法和减法时，先通分再计算。仍要排除使原式中的分母为0的值。当x≠0且x+1/x=3时，平方得x²+2+1/x²=9，所以x²+1/x²=7。再将这个和平方，得x⁴+2+1/x⁴=49，因此x⁴+1/x⁴=47。每次的中间项都是2，因为一个数与它的倒数相乘为1。"
   ],
   "1/x + 1/(x + 2)를 하나의 분수로 나타내세요.": [
     "Write 1/x + 1/(x + 2) as a single fraction.",
@@ -636,9 +636,9 @@ Object.assign(window.GFIELDContentTranslations, {
     "In a·b^t, distinguish the initial value from the growth or decay factor, and explain the units and rate of change.",
     "在 a·b^t 中，区分初始值与增长因子或衰减因子，并说明单位和变化率。"
   ],
-  "a는 t=0일 때의 초기값이고 b는 입력이 한 단위 늘 때마다 곱해지는 인자예요. b가 1보다 크면 성장, 0과 1 사이면 감소입니다.": [
-    "a is the initial value when t=0, and b is the factor multiplied by each time the input increases by one unit. If b is greater than 1, it is growth; if b is between 0 and 1, it is decay.",
-    "a 是 t=0 时的初始值；每当输入增加一个单位，就乘以因子 b。若 b 大于 1，表示增长；若 b 在 0 和 1 之间，表示衰减。"
+  "a는 t=0일 때의 초기값이고 b는 입력이 한 단위 늘 때마다 곱해지는 인자예요. b가 1보다 크면 성장, 0과 1 사이면 감소입니다. 두 지수 항의 자리가 맞바뀌어도 함수값이 같다면 그 두 입력의 중점을 살펴보세요. 예를 들어 f(x)=2^(x+4)+2^(−x)에서 x를 −4−x로 바꾸면 두 지수 x+4와 −x가 서로 바뀝니다. 입력 x와 −4−x의 중점은 언제나 −2이므로 그래프의 대칭축은 x=−2입니다. f(−1)과 f(−3)은 둘 다 10이에요.": [
+    "a is the initial value when t=0, and b is the factor multiplied by each time the input increases by one unit. If b is greater than 1, it is growth; if b is between 0 and 1, it is decay. If a change of input swaps the two exponential terms, their sum stays the same. For f(x)=2^(x+4)+2^(−x), replacing x by −4−x swaps the exponents x+4 and −x. The inputs x and −4−x always have midpoint −2, giving the axis x=−2. For instance, f(−1) and f(−3) both equal 10.",
+    "a 是 t=0 时的初始值；每当输入增加一个单位，就乘以因子 b。若 b 大于 1，表示增长；若 b 在 0 和 1 之间，表示衰减。若输入值改变后两个指数项交换位置，它们的和不变。对f(x)=2^(x+4)+2^(−x)，把x换成−4−x，指数x+4与−x就交换了。x与−4−x的中点总是−2，所以图像的对称轴为x=−2。例如f(−1)与f(−3)都等于10。"
   ],
   "수조의 물이 V(t)=80(0.75)^t L로 줄어듭니다. 초기 양과 시간당 감소율을 구하세요.": [
     "The amount of water in a tank decreases according to V(t)=80(0.75)^t L. Find the initial amount and the rate of decrease per hour.",

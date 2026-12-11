@@ -8,7 +8,7 @@ const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "gra
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 64);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 69);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -120,8 +120,9 @@ test("verified review routes use exact form and question without changing source
   assert.ok(graph.reviewTags(spring).includes("plane-transformations"));
   assert.ok(!graph.reviewTags(fall).includes("plane-transformations"));
   const game = reference.referenceFor("amc10", 2020, "B", 16);
-  assert.deepEqual(graph.reviewTags(game), game.sourceConcepts);
-  assert.deepEqual(graph.forTags(graph.reviewTags(game)), []);
+  assert.deepEqual(graph.forTags(game.sourceConcepts), []);
+  assert.deepEqual(graph.reviewTags(game), [...game.sourceConcepts, "verified-symmetry-strategy"]);
+  assert.deepEqual(graph.forTags(graph.reviewTags(game)).map(path => path.id), ["counting"]);
   const triangle = reference.referenceFor("aime", 2020, "I", 1);
   assert.ok(graph.reviewTags(triangle).includes("triangle-interior-exterior-angles"));
   assert.deepEqual(graph.reviewTags(null), []);
@@ -269,4 +270,19 @@ test("powers, graph ranges and cubes match the verified forms and not broad sour
   assert.deepEqual(matched("verified-cubed-sums-and-differences"), ["amc10:2024:A:1", "amc12:2023:A:12", "amc12:2024:A:1"]);
   assert.equal(graph.forItem({ id: "contest-perfect-powers" }).id, "number");
   assert.equal(graph.forItem({ id: "contest-reading-graph-ranges" }).id, "data");
+});
+
+test("partial fractions, symmetry strategies and Algebra 2 use exact reviewed questions", () => {
+  const reference = require("../competition/amc-original-item-concept-reference.js");
+  const matched = tag => reference.entries.filter(entry => graph.reviewTags(entry).includes(tag))
+    .map(({ program, year, form, question }) => [program, year, form, question].join(":")).sort();
+  assert.deepEqual(matched("verified-partial-fractions"), ["amc10:2019:A:24", "amc10:2025:B:15"]);
+  assert.deepEqual(matched("verified-symmetry-strategy"), [
+    "amc10:2020:B:16", "amc10:2023:B:10", "amc12:2020:B:14", "amc12:2023:B:5", "amc8:2026::15"
+  ]);
+  assert.deepEqual(matched("verified-cubic-root-relations"), ["amc12:2025:A:19"]);
+  assert.deepEqual(matched("verified-reciprocal-power-sums"), ["amc10:2021:B:15"]);
+  assert.deepEqual(matched("verified-exponential-term-symmetry"), ["amc12:2024:A:13"]);
+  assert.equal(graph.forItem({ id: "contest-partial-fractions" }).id, "advanced-algebra");
+  assert.equal(graph.forItem({ id: "contest-symmetry-strategy" }).id, "counting");
 });

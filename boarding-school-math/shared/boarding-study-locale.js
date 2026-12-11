@@ -90,6 +90,8 @@
     "평행이동·회전·대칭이동": ["Translations, rotations and reflections", "平移、旋转与反射"],
     "점화식으로 수열과 경로 구하기": ["Recurrences for sequences and paths", "用递推式求数列与路径数"],
     "완전제곱수·완전세제곱수와 제곱근": ["Perfect squares, cubes and square roots", "完全平方数、完全立方数与平方根"],
+    "부분분수와 소거되는 합": ["Partial fractions and telescoping sums", "部分分式与消项求和"],
+    "대칭 전략과 바둑판 색칠": ["Symmetry strategies and checkerboard colouring", "对称策略与棋盘染色"],
     "그래프의 구간과 누적값": ["Intervals and cumulative counts", "图像区间与累计人数"],
     "벡터의 합과 내적으로 길이 구하기": ["Lengths with vectors and dot products", "用向量和数量积求长度"],
     "조건부확률과 기댓값": ["Conditional probability and expected value", "条件概率与期望值"],
