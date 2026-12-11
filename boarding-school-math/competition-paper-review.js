@@ -1562,18 +1562,27 @@
       ko: { title: "점수별 응시 인원", score: "정답 수", people: "응시 인원",
         position: (below, tied, above) => `낮은 점수 ${below}명 · 동점 ${tied}명 · 높은 점수 ${above}명`,
         method: "MAA가 공개한 해당 회차 분포 그래프에서 인원을 환산했습니다.",
+        partialPosition: (tied, above) => `동점 ${tied}명 · 높은 점수 ${above}명`,
+        zeroPosition: above => `0점 동점 인원 미확인 · 1점 이상 ${above}명`,
+        partialChart: n => `공개 자료의 미국 표본에서 1점 이상 ${n}명을 확인했어요. 0점에 결시자가 포함됐을 수 있어요.`,
         chart: n => `공개 자료의 미국 표본 ${n}명. 누적 비율을 인원으로 환산했어요.`,
         overallTable: n => `MAA 전체 성적표에 기록된 ${n}명이에요.`,
         copyOfReport: n => `AoPS에 게시된 집계 ${n}명. 게시자는 MAA에서 받은 수치라고 밝혔으며 표본의 지역은 확인되지 않았어요.`, source: "게시 자료 ↗" },
       en: { title: "Number of contestants by score", score: "Correct answers", people: "Contestants",
         position: (below, tied, above) => `${below} below your score · ${tied} at your score · ${above} above your score`,
         method: "Counts were recovered from the MAA distribution chart for this paper.",
+        partialPosition: (tied, above) => `${tied} at your score · ${above} above your score`,
+        zeroPosition: above => `Count at zero unavailable · ${above} scored 1 or higher`,
+        partialChart: n => `The published U.S. data identifies ${n} people with scores of 1 or higher. The zero-score group may include absences.`,
         chart: n => `Published U.S. cohort of ${n}. Counts were recovered from cumulative percentages.`,
         overallTable: n => `The MAA overall score report lists ${n} contestants.`,
         copyOfReport: n => `AoPS transcription covering ${n}. The poster attributes the counts to the MAA. The geographic scope is unspecified.`, source: "Published source ↗" },
       "zh-Hans": { title: "各分数的参赛人数", score: "答对题数", people: "参赛人数",
         position: (below, tied, above) => `${below} 人低于你的分数 · ${tied} 人与你同分 · ${above} 人高于你的分数`,
         method: "人数根据美国数学协会公布的本场分布图换算。",
+        partialPosition: (tied, above) => `${tied} 人与你同分 · ${above} 人高于你的分数`,
+        zeroPosition: above => `0 分人数未确认 · ${above} 人得 1 分或以上`,
+        partialChart: n => `公开的美国样本中有 ${n} 人得 1 分或以上。0 分组可能包括缺考者。`,
         chart: n => `公开资料中的美国样本共 ${n} 人。人数由累计百分比换算。`,
         overallTable: n => `美国数学协会的总成绩表记录了 ${n} 名参赛者。`,
         copyOfReport: n => `AoPS 帖文收录 ${n} 人。发帖人称数据来自美国数学协会，地理范围未注明。`, source: "资料出处 ↗" }
@@ -1582,6 +1591,7 @@
     const copy = labels[language] || labels.ko;
     const rangeCopy = countRangeCopy[language] || countRangeCopy.ko;
     const points = context.result.scoreEstimate.points;
+    const minimum = archive?.minimum ?? 0;
     setText("aime-score-counts-title", range ? rangeCopy.title : copy.title);
     setText("aime-score-counts-score", copy.score);
     setText("aime-score-counts-people", range ? rangeCopy.people : copy.people);
@@ -1590,12 +1600,16 @@
       setText("aime-score-counts-position", rangeCopy.position(...[below, tied, above].map(value => formatCountRange(format, value))));
       setText("aime-score-counts-method", rangeCopy.scope(format.format(range.participants)));
     } else {
-      const lower = counts.slice(0, points).reduce((sum, value) => sum + value, 0);
-      const tied = counts[points];
+      const index = points - minimum;
+      const lower = counts.slice(0, Math.max(0, index)).reduce((sum, value) => sum + value, 0);
+      const tied = counts[index] ?? 0;
       const participants = counts.reduce((sum, count) => sum + count, 0);
-      const position = [lower, tied, participants - lower - tied].map(count => format.format(count));
-      setText("aime-score-counts-position", copy.position(...position));
-      const archiveMethods = { "us-chart": copy.chart, "overall-table": copy.overallTable, "forum-transcription": copy.copyOfReport };
+      const above = format.format(participants - lower - tied);
+      const tiedCount = format.format(tied);
+      const position = minimum === 0 ? copy.position(format.format(lower), tiedCount, above)
+        : index < 0 ? copy.zeroPosition(above) : copy.partialPosition(tiedCount, above);
+      setText("aime-score-counts-position", position);
+      const archiveMethods = { "us-chart": minimum ? copy.partialChart : copy.chart, "overall-table": copy.overallTable, "forum-transcription": copy.copyOfReport };
       const describeArchive = archive && archiveMethods[archive.kind];
       setText("aime-score-counts-method", describeArchive ? describeArchive(format.format(participants)) : copy.method);
     }
@@ -1603,7 +1617,8 @@
       sourceLink.href = (archive || range).sourceUrl;
       sourceLink.textContent = range ? rangeCopy.source : copy.source;
     }
-    const values = counts.map(function (count, score) {
+    const values = counts.map(function (count, index) {
+      const score = index + minimum;
       const row = document.createElement("tr");
       if (score === points) { row.className = "is-current"; row.setAttribute("aria-current", "true"); }
       const scoreCell = document.createElement("th"); scoreCell.scope = "row"; scoreCell.textContent = format.format(score);

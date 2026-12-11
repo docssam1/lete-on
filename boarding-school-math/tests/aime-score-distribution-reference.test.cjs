@@ -53,7 +53,6 @@ test("older published AIME score counts are separate from official percentile re
       }
     }
   }
-  assert.equal(reference.archivedFrequencyFor(2021, "I"), null);
   assert.equal(reference.archivedFrequencyFor(2020, "II"), null);
   assert.equal(reference.archivedFrequencyFor(2026, "II"), null);
 });
@@ -82,4 +81,32 @@ test("2020 AIME I uses the complete MAA Overall table without combining the dome
     assert.equal(Math.ceil(cumulative * 10000 / 4239), Math.round(Number(printed) * 100));
   }
   assert.equal(cumulative, 4239);
+});
+
+test("2021 AIME I exposes only the uniquely recoverable positive counts in the U.S. chart", function () {
+  const fs = require("node:fs"), path = require("node:path");
+  const csv = fs.readFileSync(path.join(__dirname, "../competition/historical-amc-grade/aime-2021-i-us-positive-score-counts.csv"), "utf8");
+  const rows = csv.trim().split("\n").slice(1).map(line => line.split(","));
+  const archived = reference.archivedFrequencyFor(2021, "I");
+  assert.equal(reference.referenceFor(2021, "I"), null);
+  assert.equal(archived.minimum, 1);
+  assert.equal(archived.scoreCounts.length, 15);
+  assert.equal(archived.scoreCounts.reduce((sum, count) => sum + count, 0), 4610);
+  for (const [year, form, score, count, totalAtOrAbove, printedPercent, denominator, sourceUrl] of rows) {
+    assert.equal(year, "2021");
+    assert.equal(form, "I");
+    assert.equal(denominator, "5945");
+    assert.equal(sourceUrl, archived.sourceUrl);
+    const index = Number(score) - archived.minimum;
+    const atOrAbove = archived.scoreCounts.slice(index).reduce((sum, count) => sum + count, 0);
+    assert.equal(atOrAbove, Number(totalAtOrAbove));
+    assert.equal(archived.scoreCounts[index], Number(count));
+    const percent100 = Math.round(Number(printedPercent) * 100);
+    const lowest = Math.ceil(percent100 * 5945 / 10000);
+    const highest = Math.ceil((percent100 + 1) * 5945 / 10000) - 1;
+    assert.equal(lowest, atOrAbove);
+    assert.equal(highest, atOrAbove);
+  }
+  assert.equal(archived.scoreCounts[14], 6);
+  assert.equal(reference.archivedFrequencyFor(2021, "II").minimum, 0);
 });

@@ -628,6 +628,45 @@ test("2010 AIME shows the answer count without a grade distribution or an unsupp
   await page.close();
 });
 
+test("2021 AIME I distinguishes the recorded positive scores from the uncertain zero-score group", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    for (const [locale, zero, positive] of [
+      ["ko", "0점 동점 인원 미확인 · 1점 이상 4,610명", "동점 343명 · 높은 점수 591명"],
+      ["en", "Count at zero unavailable · 4,610 scored 1 or higher", "343 at your score · 591 above your score"],
+      ["zh-Hans", "0 分人数未确认 · 4,610 人得 1 分或以上", "343 人与你同分 · 591 人高于你的分数"],
+    ]) {
+      await page.goto(`${url}?grade=9&program=aime&year=2021&form=I&locale=${locale}`);
+      for (let question = 1; question <= 15; question += 1) {
+        await page.locator(`[data-question="${question}"][data-field="status"]`).selectOption("wrong");
+      }
+      const submit = page.locator('.review-form-actions button[type="submit"]');
+      await submit.click();
+      const panel = page.locator("#aime-score-counts");
+      await panel.locator("summary").click();
+      const position = panel.locator("#aime-score-counts-position");
+      const rows = panel.locator("tbody tr");
+      assert.equal(await position.innerText(), zero);
+      assert.equal(await rows.count(), 15);
+      assert.equal(await rows.first().locator("th").innerText(), "1");
+      assert.equal(await rows.last().locator("th").innerText(), "15");
+      assert.equal(await panel.locator('[aria-current="true"]').count(), 0);
+      for (let question = 1; question <= 8; question += 1) {
+        await page.locator(`[data-question="${question}"][data-field="status"]`).selectOption("correct");
+      }
+      await submit.click();
+      if (!await panel.evaluate(node => node.open)) await panel.locator("summary").click();
+      assert.equal(await position.innerText(), positive);
+      assert.equal(await panel.locator('[aria-current="true"] td').innerText(), "343");
+      assert.equal(await panel.locator("#aime-score-counts-archive-source").getAttribute("href"), "https://www.jingsailian.com/news/36883.html");
+      assert.equal(await page.locator("#aime-cohort-reference").isHidden(), true);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
 test("AIME review opens year/form archive, captures integer answers, and stays separate from roadmap diagnosis", async function () {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = [];
