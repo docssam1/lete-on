@@ -1,3 +1,9 @@
+### 2026-12-11 · Grade 7 유리수 정식 진단 답안 확인·제출 검수
+
+- 기존 비공개 검수 화면에 응답·미응답 수, 번호별 문항 이동과 제출 확인을 추가했다. 한국어·영어·싱가포르 중국어와 320px·390px를 조합한 6개 키보드 흐름에서 18문항 접근, 빈 답안 이동, 취소, 제출 확인과 새로고침 초기화를 확인했다. 320px에서도 확인 창의 18개 번호가 두 열로 표시된다.
+- Chrome 접근성 트리에서 세 언어 각 18문항의 입력 이름과 설명을 확인했다. 기존 그림 대체 설명과 단답형 안내·서술형 지시문을 각각 관련 입력에 연결했다. 외부 요청은 0건이었다. A4·Letter 6개 인쇄본 108쪽은 이전 비공개 검수본과 72dpi에서 일치한다. Grade 7 진단 관련 공용 코드 검사 27건도 통과했다.
+- 원고 18문항과 승인 상태는 그대로다. 실제 보조기술 검수, 실물 인쇄, 독립 심사, 학생 파일럿과 공개 승인이 남았다. 검수 화면·자료는 Mac 외장 비공개 경로에 보관한다.
+
 ### 2026-12-11 · 2019 AMC 10A 응시 인원과 만점자
 
 - MAA 미시간 지부의 2019년 11월 소식지 PDF 19쪽에서 2019 AMC 10A 세계 응시자 42,101명과 학교 1,920곳을 확인했다. 공개 요약 자료 두 곳의 평균 51.66점이 일치했다. 만점자 22명은 두 기관의 공개 자료가 일치한다. 기존 상위 기준점과 함께 회차별 진단 요약에 표시하고, 출처도 연결했다. [MAA 지부 보고서](http://sections.maa.org/michigan/newsletters/Vol46no1_Fall_2019.pdf#page=19) · [TestDaily](https://www.testdaily.cn/amc-20200310/) · [Think Matrix](https://www.think-matrix.com/math_planet/awards_setting_and_historical_result) · [Ivy League Education Center](https://ivyleaguecenter.org/2020/02/08/amc-10-12-prep-for-rising-7th-to-12th-graders-summer-weekend-course-starting-june-20/) · [美藤国际](https://www.mt100edu.com/h/576.html)
