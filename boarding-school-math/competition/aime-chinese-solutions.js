@@ -3245,26 +3245,26 @@
         ]
       }),
     "2020|II|15": reviewedEntry(2020,"II",15,717,
-      {"zh-Hans":"切线、圆内接四边形与余弦定理",ko:"접선·원주사각형과 코사인 법칙",en:"Tangents, cyclic quadrilaterals, and the law of cosines"},
-      {"zh-Hans":["切线弦定理","正弦定理","两次余弦定理相减"],ko:["접선과 현 정리","사인 법칙","코사인 법칙 비교"],en:["tangent-chord theorem","law of sines","paired cosine-law equations"]},
+      {"zh-Hans":"切线与平行四边形",ko:"접선과 평행사변형",en:"Tangents and a parallelogram"},
+      {"zh-Hans":["弦切角定理","圆内接四边形","平行四边形的对角线"],ko:["접선과 현이 이루는 각","원에 내접하는 사각형","평행사변형의 대각선"],en:["tangent–chord theorem","cyclic quadrilaterals","parallelogram diagonals"]},
       {
         "zh-Hans": [
-          "由弦切角关系，∠TBC 与 A 对应。因为 TBC 为等腰三角形，cos A=22/32=11/16，所以 256sin²A=135。",
-          "利用弦切角得 TX=16sin C、TY=16sin B。设 S=TX²+TY²。对 ABC 联用正弦定理和余弦定理，得 S−2TX·TYcos A=135。",
-          "由于 ∠TBA=180°−C，X 在过 B 的延长线上，同理 Y 在过 C 的延长线上。因此 ∠XAY=A。四点共圆，所以 ∠XTY=180°−A，得 XY²=S+2TX·TYcos A。",
-          "设 D=XY²，将前两式相加得 D=2S−135。再利用 S+D=1143，解得 D=717。"
+          "取 BC 的中点 M。由于 TB=TC，等腰三角形 TBC 的中线 TM 垂直于 BC。BM=11，勾股定理给出 TM²=16²−11²=135。",
+          "∠BXT=∠BMT=90°，所以 B、X、M、T 同在以 BT 为直径的圆上。由弦切角定理，∠TBA>90°，所以 X 在 B 外侧。∠MXA 与 ∠MTB 同对弦 MB，且 ∠MTB=90°−∠BAC，所以 MX⊥AC。同理 MY⊥AB。",
+          "MX 和 TY 都垂直于 AC，MY 和 TX 都垂直于 AB，所以 MXTY 是平行四边形。对角线 MT、XY 的长度平方之和等于四条边的长度平方之和，即 TM²+XY²=2(TX²+TY²)。",
+          "设 D=XY²。题目给出 TX²+TY²=1143−D，所以 135+D=2(1143−D)。解得 3D=2151，因此 XY²=717。"
         ],
         "ko": [
-          "접선과 현이 이루는 각을 이용하면 ∠TBC의 코사인은 cos A와 같습니다. 이등변삼각형 TBC에서 cos A=22/32=11/16이므로 256sin²A=135입니다.",
-          "접선과 현이 이루는 각으로 TX=16sin C, TY=16sin B입니다. S=TX²+TY²라 두고 삼각형 ABC에 사인 법칙과 코사인 법칙을 적용하면 S−2TX·TYcos A=135입니다.",
-          "∠TBA=180°−C이므로 X는 B를 지난 연장선 위이고, 같은 이유로 Y는 C를 지납니다. 따라서 ∠XAY=A입니다. 네 점 A,X,T,Y가 한 원 위에 있어 XY²=S+2TX·TYcos A입니다.",
-          "D=XY²라 두고 앞의 두 식을 더하면 D=2S−135입니다. S+D=1143과 함께 풀면 D=717입니다."
+          "BC의 중점을 M이라 둡니다. TB=TC이므로 이등변삼각형 TBC에서 TM은 BC에 수직입니다. BM=11이고, 피타고라스 정리를 쓰면 TM²=16²−11²=135입니다.",
+          "∠BXT=∠BMT=90°이므로 B, X, M, T는 BT를 지름으로 하는 원 위에 있습니다. 접선과 현의 성질에서 ∠TBA>90°이므로 X는 B 너머에 있습니다. 같은 현 MB를 보면 ∠MXA=∠MTB=90°−∠BAC입니다. 따라서 MX⊥AC이고, 같은 방법으로 MY⊥AB입니다.",
+          "MX와 TY는 모두 AC에, MY와 TX는 모두 AB에 수직이므로 MXTY는 평행사변형입니다. 대각선 MT, XY의 길이 제곱의 합은 네 변의 길이 제곱의 합과 같습니다. 따라서 TM²+XY²=2(TX²+TY²)입니다.",
+          "D=XY²라 두면 문제의 조건에서 TX²+TY²=1143−D입니다. 따라서 135+D=2(1143−D)이고, 3D=2151이므로 XY²=717입니다."
         ],
         "en": [
-          "The tangent–chord theorem relates ∠TBC to A. Since TBC is isosceles, cos A=22/32=11/16 and 256sin²A=135.",
-          "The tangent–chord angles give TX=16sin C and TY=16sin B. Set S=TX²+TY². Combining the sine and cosine rules in ABC gives S−2TX·TYcos A=135.",
-          "Since ∠TBA=180°−C, X lies beyond B. Likewise Y lies beyond C. Thus ∠XAY=A. The cyclic quadrilateral gives ∠XTY=180°−A, so XY²=S+2TX·TYcos A.",
-          "Set D=XY² and add the two equations to obtain D=2S−135. With S+D=1143, solve to get D=717."
+          "Mark the midpoint M of BC. Since TB=TC, the median TM of isosceles triangle TBC is perpendicular to BC. With BM=11, the Pythagorean theorem gives TM²=16²−11²=135.",
+          "Both right angles put B, X, M, T on the circle with diameter BT. The tangent–chord theorem gives ∠TBA>90°, placing X beyond B. Chord MB gives ∠MXA=∠MTB=90°−∠BAC, so MX⊥AC. Likewise MY⊥AB.",
+          "Since MX and TY are perpendicular to AC, they are parallel. Likewise MY ∥ TX. So MXTY is a parallelogram. Its diagonal squares sum to its four side squares: TM²+XY²=2(TX²+TY²).",
+          "Let D=XY². The given sum yields TX²+TY²=1143−D. Substitution gives 135+D=2(1143−D), so 3D=2151 and XY²=717."
         ]
       }),
     "2020|I|1": reviewedEntry(2020,"I",1,547,

@@ -861,7 +861,7 @@ test('2020 AIME II shares all fifteen localized diagram sequences across both re
   [12,["numbered-grid-centers-in-top-and-bottom-rows","numbered-grid-row-and-column-from-division","numbered-grid-overlap-the-open-column-interval","numbered-grid-valid-counts-by-rows"],/248/,["定位三个方格","Locate the three squares","세 칸의 위치를 잡기"]],
   [13,["pentagon-tangent-lengths-by-side-sums","pentagon-half-exterior-tangent-identity","pentagon-two-pairs-of-complementary-angles","pentagon-area-from-inradius"],/60/,["把每条边分成两段切线","Split each side into tangent lengths","변 길이를 두 접선의 합으로"]],
   [14,["iterated-fractional-part-one-branch-range","iterated-fractional-part-inverse-chain","iterated-fractional-part-endpoint-2020","iterated-fractional-part-count-repeated-choices"],/10/,["观察函数在一个区间上的图像","Read the function on a single interval","한 구간에서 함수가 그리는 부분"]],
-  [15,["tangent-projection-tangent-chord-cosine","tangent-projection-lengths-from-sine-rule","tangent-projection-cyclic-opposite-angles","tangent-projection-compute-xy-square"],/717/,["利用弦切角","Use the tangent and chord angle","접선과 현이 이루는 각"]]
+  [15,["tangent-projection-midpoint","tangent-projection-circle-and-perpendiculars","tangent-projection-parallelogram-diagonals","tangent-projection-compute-xy-square"],/717/,["由 BC 的中点求 TM²","Use the midpoint of BC to find TM²","BC의 중점을 잡고 TM² 구하기"]]
  ];
  await checkAimeBoards(2020,'II',cases);
 });

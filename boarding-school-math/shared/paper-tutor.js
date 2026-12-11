@@ -199,7 +199,7 @@
       if(p.year===2019&&p.form==='I')return ['motion-aime-2019-i.js?v=20261211-1'];
       if(p.year===2019&&p.form==='II')return ['motion-aime-2019-ii.js?v=20261211-1'];
       if(p.year===2020&&p.form==='I')return ['motion-aime-2020-i.js?v=20261211-1'];
-      if(p.year===2020&&p.form==='II')return ['motion-aime-2020-ii.js?v=20261211-1'];
+      if(p.year===2020&&p.form==='II')return ['motion-aime-2020-ii.js?v=20261212-1'];
       if(p.year===2021&&p.form==='I')return ['motion-aime-2021-i.js?v=20261211-1'];
       if(p.year===2021&&p.form==='II')return ['motion-aime-2021-ii.js?v=20261211-1'];
       if(p.year===2022&&p.form==='I')return ['motion-aime-2022-i.js?v=20261211-1'];

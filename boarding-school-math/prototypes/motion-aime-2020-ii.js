@@ -367,42 +367,74 @@
   }
 
   const projectionLabels=[
-    ['접선과 현이 이루는 각','두 수선 길이와 코사인 법칙','네 점이 만드는 원과 맞은편 각','XY의 제곱 계산']
-    ,['Use the tangent and chord angle','Relate both perpendicular lengths','Use the opposite angles in the cyclic quadrilateral','Solve for the square of XY']
-    ,['利用弦切角','联系两条垂线的长度','利用圆内接四边形的对角','求 XY 的平方']
+    ['BC의 중점을 잡고 TM² 구하기','같은 원 위의 점과 수선','평행사변형의 두 대각선','XY² 구하기'],
+    ['Use the midpoint of BC to find TM²','Use a circle to prove the perpendiculars','The two diagonals of the parallelogram','Find XY²'],
+    ['由 BC 的中点求 TM²','用共圆证明两组垂直关系','平行四边形的两条对角线','求 XY²']
   ];
   function tangentProjections(step,t,locale){
     const h=title(projectionLabels[locale][step-1]);
-    const B=[-11,0],D=[11,0],T=[0,-Math.sqrt(135)],sum=426,p=291*8/11;
-    const tx=Math.sqrt((sum+Math.sqrt(sum*sum-4*p*p))/2),ty=p/tx;
-    const a=Math.acos(11/16),b=Math.asin(ty/16),c=Math.asin(tx/16);
-    const len=22*Math.sin(c)/Math.sin(a), A=[B[0]+len*Math.cos(b),len*Math.sin(b)];
-    const toFoot=(from,p,q)=>{
+    const B=[-11,0],M=[0,0],D=[11,0],T=[0,-Math.sqrt(135)];
+    const center=[0,121/Math.sqrt(135)],radius=Math.hypot(11,center[1]);
+    // A is an illustrative point on the circumcircle. X and Y are exact feet in this drawing.
+    const aX=-4, A=[aX,center[1]+Math.sqrt(radius**2-aX**2)];
+    const foot=(from,p,q)=>{
       const v=q.map((z,i)=>z-p[i]),k=v.reduce((value,z,i)=>value+z*(from[i]-p[i]),0)/v.reduce((value,z)=>value+z*z,0);
       return p.map((z,i)=>z+k*v[i]);
     };
-    const X=toFoot(T,A,B),Y=toFoot(T,A,D),center=[0,121/Math.sqrt(135)],radius=Math.hypot(11,center[1]);
-    const at=([x,y])=>[146+4.15*x,200-4.15*y],edge=(p,q,ink=C.line)=>segment(at(p),at(q),ink);
-    const fig=h+dot(...at(center),4.15*radius,{fill:'none',stroke:C.line})+
-      edge(A,B,C.ink)+edge(B,D,C.ink)+edge(D,A,C.ink)+edge(T,B,C.gold)+edge(T,D,C.gold)+
-      [[A,'A',0,-9],[B,'B',-9,12],[D,'C',8,12],[T,'T',0,6]]
-        .map(([p,n,x,y])=>node(...at(p),n,x,y)).join('');
-    if(step===1)return marker('tangent-projection-tangent-chord-cosine',fig+
-      formula(375,90,['cos A = ',['22','32'],' = ',['11','16']],part(t,0,.59),20)+
-      formula(375,191,['256 sin²A = 135'],part(t,.43,1),21));
-    const feet=pen(at(T),at(X),t)+pen(at(T),at(Y),t,C.gold)+
-      node(...at(X),'X',-9,7)+node(...at(Y),'Y',11,7);
-    if(step===2)return marker('tangent-projection-lengths-from-sine-rule',fig+feet+
-      formula(375,78,['TX=16sin C'],part(t,0,.39),20)+
-      formula(375,147,['TY=16sin B'],part(t,.29,.74),20)+
-      formula(375,220,['S−2TX·TY cos A=135'],part(t,.60,1),16));
-    if(step===3)return marker('tangent-projection-cyclic-opposite-angles',fig+feet+edge(X,Y,C.teal)+
-      formula(374,91,['∠XTY=180°−A'],part(t,0,.55),18)+
-      formula(374,184,['D=S+2TX·TYcos A'],part(t,.43,1),17));
-    return marker('tangent-projection-compute-xy-square',h+
-      formula(250,77,['D=2S−135'],part(t,0,.39),25)+
-      formula(250,148,['S+D=1143'],part(t,.29,.73),24)+
-      formula(250,225,['D = 717'],part(t,.59,1),27));
+    const X=foot(T,A,B),Y=foot(T,A,D);
+    const scale=4.25,at=([x,y])=>[121+scale*x,184-scale*y];
+    const edge=(p,q,color=C.line,width=2)=>segment(at(p),at(q),color,width);
+    const draw=(p,q,progress,color)=>pen(at(p),at(q),progress,color);
+    const right=(v,a,b)=>{
+      const vertex=at(v),along=q=>{
+        const d=at(q).map((n,i)=>n-vertex[i]),len=Math.hypot(...d);
+        return d.map(n=>n*6/len);
+      };
+      const u=along(a),w=along(b);
+      const p=vertex.map((n,i)=>n+u[i]),q=p.map((n,i)=>n+w[i]),r=vertex.map((n,i)=>n+w[i]);
+      return segment(p,q,C.blue,1.35)+segment(q,r,C.blue,1.35);
+    };
+    const label=([p,n,x,y])=>node(...at(p),n,x,y);
+    const points=[[A,'A',0,-9],[B,'B',-12,2],[D,'C',12,2],[M,'M',0,-8],[T,'T',0,15]].map(label).join('');
+    const base=dot(...at(center),scale*radius,{fill:'none',stroke:C.line})+
+      edge(A,B,C.ink)+edge(B,D,C.ink)+edge(D,A,C.ink)+edge(T,B,C.gold,1.6)+edge(T,D,C.gold,1.6);
+    const midpoint=draw(M,T,step===1?part(t,0,.53):1,C.blue);
+    if(step===1)return marker('tangent-projection-midpoint',h+base+midpoint+right(M,B,T)+points+
+      formula(359,83,['BT=CT=16'],part(t,.2,.5),23)+
+      formula(359,145,['BM=MC=11'],part(t,.4,.72),23)+
+      formula(359,212,['TM²=16²−11²=135'],part(t,.6,1),21));
+
+    const feet=edge(B,X,C.ink)+edge(D,Y,C.ink)+
+      draw(T,X,step===2?part(t,0,.43):1,step===2?C.blue:C.teal)+
+      draw(T,Y,step===2?part(t,0,.43):1,C.gold);
+    const footLabels=[[X,'X',-10,13],[Y,'Y',12,14]].map(label).join('');
+    if(step===2){
+      const centerBT=B.map((n,i)=>(n+T[i])/2);
+      const diameterCircle=dot(...at(centerBT),8*scale,{fill:'none',stroke:C.blue,width:1.4});
+      return marker('tangent-projection-circle-and-perpendiculars',h+base+diameterCircle+midpoint+feet+
+        draw(M,X,part(t,.33,.68),C.gold)+draw(M,Y,part(t,.52,.85),C.teal)+
+        right(M,B,T)+right(X,B,T)+right(Y,D,T)+points+footLabels+
+        formula(359,85,['∠BXT=∠BMT=90°'],part(t,.16,.55),20)+
+        formula(359,145,['∠MXA=90°−∠BAC'],part(t,.42,.79),20)+
+        formula(359,210,['MX ⟂ AC, MY ⟂ AB'],part(t,.63,1),19));
+    }
+
+    const shape=[M,X,T,Y].map(p=>at(p).join(',')).join(' ');
+    const diagonal=step===3?part(t,.30,.65):1;
+    const xyEnd=at(X).map((n,i)=>mix(n,at(Y)[i],diagonal));
+    const markedXY=line(...at(X),...xyEnd,{color:C.blue,width:2.5,dash:'4 4'})+
+      (step===4?draw(X,Y,part(t,0,.33),C.blue):'');
+    const parallelogram=base+'<polygon points="'+shape+'" fill="'+C.light+'"/>'+
+      feet+edge(M,X,C.gold,2.8)+edge(M,Y,C.teal,2.8)+
+      draw(M,T,diagonal,C.blue)+group(markedXY,'data-diagonal="XY"')+points+footLabels;
+    if(step===3)return marker('tangent-projection-parallelogram-diagonals',h+parallelogram+
+      formula(361,91,['MX ∥ TY, MY ∥ TX'],part(t,0,.55),20)+
+      formula(361,181,['TM²+XY²=2(TX²+TY²)'],part(t,.48,1),19));
+    return marker('tangent-projection-compute-xy-square',h+parallelogram+
+      formula(359,78,['D=XY²'],part(t,0,.32),21)+
+      formula(359,141,['135+D=2(1143−D)'],part(t,.25,.63),20)+
+      write(359,206,['D=717'],part(t,.60,.91),{size:28,color:C.teal})+
+      window.GFIELDInk2023.ring(359,209,50,17,part(t,.87,1),C.gold));
   }
 
   const scenes={1:exponentPairs,2:squareSlopeProbability,3:logEquation,4:findRotationCenter,
