@@ -1586,9 +1586,14 @@
         scope: "存档资料的参赛总人数和地区范围未获确认。", source: "成绩存档 ↗" }
     };
     const copy = labels[locale === "en-SG" ? "en" : locale] || labels.ko;
-    const mean = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(summary.average);
+    const scores = [`${copy.score} ${context.result.scoreEstimate.points}/15`];
+    if (Number.isFinite(summary.average)) {
+      const mean = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(summary.average);
+      scores.push(`${copy.average} ${mean}`);
+    }
+    scores.push(`${copy.median} ${summary.median}`);
     setText("aime-archived-summary-title", `${summary.title} · ${copy.title}`);
-    setText("aime-archived-summary-scores", `${copy.score} ${context.result.scoreEstimate.points}/15 · ${copy.average} ${mean} · ${copy.median} ${summary.median}`);
+    setText("aime-archived-summary-scores", scores.join(" · "));
     setText("aime-archived-summary-scope", copy.scope);
     const link = $("aime-archived-summary-source");
     link.href = summary.sourceUrl;
