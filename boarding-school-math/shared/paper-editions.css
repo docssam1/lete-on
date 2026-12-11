@@ -54,10 +54,17 @@
   max-width: 100%;
   break-inside: avoid;
 }
-.edited-labeled-diagram .edited-diagram {
+.edited-picture-choices .edited-labeled-diagram {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: calc(100% - 9mm);
+  margin: 0;
+}
+.edited-labeled-diagram img {
   width: 100%;
   height: auto;
   max-height: none;
+  max-width: 100%;
   margin: 0;
 }
 .edited-labeled-diagram > svg {

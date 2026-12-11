@@ -53,6 +53,7 @@
    label.width > 0 && label.width <= Math.max(layout.width, layout.height) &&
    label.height >= 1 && label.height <= Math.min(layout.width, layout.height) &&
    [0, -45, -90, 90].includes(label.angle ?? 0) &&
+   (label.fontSize === undefined || Number.isFinite(label.fontSize) && label.fontSize >= 1 && label.fontSize <= label.height * 1.5) &&
    typeof label.text === 'string' && label.text.trim().length > 0 && label.text.length <= 60);
  }
  // These tokens keep prepared expressions separate from surrounding prose.
@@ -96,6 +97,8 @@
    for(const lang of languages){const v=item.versions[lang];if(!v)continue;if(typeof v.stem!=='string'||!v.stem.trim()||v.stem.length>14000)throw Error('invalid-text');if(identity.program!=='aime'&&(!Array.isArray(v.choices)||v.choices.length!==5||v.choices.some(c=>typeof c!=='string'||!c.trim()||c.length>2000)))throw Error('invalid-choices');if(v.steps!==undefined&&(!Array.isArray(v.steps)||!v.steps.length||v.steps.length>30||v.steps.some(s=>typeof s!=='string'||!s.trim()||s.length>6000)))throw Error('invalid-solution');if(v.diagram!==undefined&&!validDiagram(v.diagram))throw Error('invalid-diagram');
     if(v.diagramLabels!==undefined&&(!v.diagram||!validDiagramLabels(v.diagramLabels)))throw Error('invalid-diagram-labels');
     if(v.choiceImages!==undefined&&(identity.program==='aime'||!Array.isArray(v.choiceImages)||v.choiceImages.length!==5||!v.choiceImages.every(validDiagram)))throw Error('invalid-choice-images');
+    if(v.choiceImageLabels!==undefined&&(!v.choiceImages||!Array.isArray(v.choiceImageLabels)||
+     v.choiceImageLabels.length!==v.choiceImages.length||!v.choiceImageLabels.every(labels=>labels===null||validDiagramLabels(labels))))throw Error('invalid-choice-image-labels');
     if(v.stemMath!==undefined&&(!v.stemMath?.length||!matchesPreparedMath(v.stem,v.stemMath)))throw Error('invalid-stem-math');
     if(v.choiceMath!==undefined&&(identity.program==='aime'||v.choiceImages||!Array.isArray(v.choiceMath)||
      v.choiceMath.length!==v.choices.length||

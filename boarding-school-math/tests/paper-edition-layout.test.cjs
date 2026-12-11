@@ -18,8 +18,13 @@ test('diagram labels require a raster figure and bounded drawing coordinates', (
 });
 test('picture choices keep their own checked A–E images',()=>{
  const p=pack(), version=p.items[0].versions.en, png='data:image/png;base64,YQ==';
+ version.choiceImageLabels=[{width:120,height:80,labels:[{x:25,y:40,width:40,height:20,text:'거리'}]},null,null,null,null];
+ assert.throws(()=>layout.validatePack(p,p.paper,keys),/invalid-choice-image-labels/);
  version.choiceImages=Array(5).fill(png);
  assert.deepEqual(layout.validatePack(p,p.paper,keys).languages,['en','ko']);
+ version.choiceImageLabels[0].labels[0].x=121;
+ assert.throws(()=>layout.validatePack(p,p.paper,keys),/invalid-choice-image-labels/);
+ version.choiceImageLabels[0].labels[0].x=25;
  version.choiceImages.pop();
  assert.throws(()=>layout.validatePack(p,p.paper,keys),/invalid-choice-images/);
  version.choiceImages.push('https://example.com/choice.png');
