@@ -222,7 +222,7 @@
           "title": "기약분모가 같은 분수끼리 정수 합 만들기",
           "steps": [
             "두 기약분수의 합이 정수라면 두 분모는 같아야 해. 하나를 정수에서 빼도 약분한 분모가 바뀌지 않기 때문이야. 특별한 분수는 (15 − b)/b이고 b는 1부터 14까지야.",
-            "기약분모가 1인 값은 14, 4, 2야. 두 값을 더해 4, 6, 8, 16, 18, 28을 얻어.",
+            "기약분모가 1인 값은 14, 4, 2야. 같은 값을 두 번 써도 되므로 합은 4, 6, 8, 16, 18, 28이야.",
             "기약분모가 2인 값은 13/2, 3/2, 1/2야. 그 합은 1, 2, 3, 7, 8, 13이야. 기약분모 4의 11/4와 1/4는 합 3만 보태는데, 이미 셌어.",
             "다른 분모는 각각 한 번만 나타나므로 자기 자신을 더하더라도 정수가 되지 않아. 두 목록에 공통인 8을 한 번만 세어 6 + 6 − 1 = 11개야."
           ],
@@ -231,7 +231,7 @@
         "en": {
           "title": "Group fractions by their reduced denominators",
           "steps": [
-            "If two reduced fractions add to an integer, their reduced denominators agree. Subtracting one from an integer leaves its reduced denominator unchanged. The special fractions are (15 − b)/b for b from 1 through 14.",
+            "If two reduced fractions add to an integer, their reduced denominators agree. Subtracting a fraction from an integer keeps the fraction’s reduced denominator. The special fractions are (15 − b)/b for b from 1 through 14.",
             "Those with denominator 1 are 14, 4 and 2. Their pairwise sums, allowing repetition, are 4, 6, 8, 16, 18 and 28.",
             "Those with denominator 2 are 13/2, 3/2 and 1/2, with sums 1, 2, 3, 7, 8 and 13. For denominator 4, the pair 11/4 and 1/4 adds only the already counted integer 3.",
             "Every other reduced denominator occurs once and is greater than 2, so no doubling produces an integer. The two lists overlap only at 8, giving 6 + 6 − 1 = 11."
@@ -239,14 +239,14 @@
           "check": "Why does adding a reduced fraction of denominator 3 to itself fail to give an integer?"
         },
         "zh-Hans": {
-          "title": "按最简分母把分数分类",
+          "title": "按约分后的分母把分数分类",
           "steps": [
-            "两个最简分数的和若为整数，最简分母必相同。因为用整数减去一个最简分数，不改变所得分数的最简分母。特殊分数为 (15 − b)/b，b 取1至14。",
-            "最简分母为1的数是14、4、2。任取两个相加，允许重复，得到4、6、8、16、18、28。",
-            "最简分母为2的数是 13/2、3/2、1/2，其和可为1、2、3、7、8、13。最简分母为4的 11/4 与 1/4 相加得已计过的3。",
-            "其他最简分母都只出现一次且大于2，把同一分数加两次也不是整数。两个列表仅8重复，因此共有 6 + 6 − 1 = 11 个。"
+            "两个最简分数的和若为整数，约分后的分母必相同。因为用整数减去一个最简分数，不改变所得分数的约分后的分母。特殊分数为 (15 − b)/b，b 取1至14。",
+            "约分后的分母为1的数是14、4、2。任取两个相加，允许重复，得到4、6、8、16、18、28。",
+            "约分后的分母为2的数是 13/2、3/2、1/2，其和可为1、2、3、7、8、13。约分后的分母为4的 11/4 与 1/4 相加得已计过的3。",
+            "其他约分后的分母都只出现一次且大于2，把同一分数加两次也不是整数。两个列表仅8重复，因此共有 6 + 6 − 1 = 11 个。"
           ],
-          "check": "为什么一个最简分母为3的分数与自己相加不能得到整数？"
+          "check": "为什么一个约分后的分母为3的分数与自己相加不能得到整数？"
         }
       }
     },
@@ -331,7 +331,7 @@
           "steps": [
             "앨리스가 처음에 대소를 모른다는 말은 1이나 40을 뽑지 않았다는 뜻이야. 밥은 이제 앨리스의 수가 2부터 39까지임을 알아.",
             "이 범위 안에서 밥이 3부터 38까지의 수를 뽑았다면 자기보다 큰 수도 작은 수도 앨리스에게 가능해. 따라서 밥이 대소를 알려면 1, 2, 39, 40 중 하나여야 해. 소수인 것은 2뿐이야.",
-            "밥의 수를 100배 한 200에 앨리스의 수를 더한 값은 202부터 239 사이의 완전제곱수야. 이 사이에 있는 것은 15² = 225뿐이므로 앨리스의 수는 25야.",
+            "밥의 수를 100배 한 200에 앨리스의 수를 더한 값은 203부터 239 사이의 완전제곱수야. 이 사이에 있는 것은 15² = 225뿐이므로 앨리스의 수는 25야.",
             "두 수의 합은 2 + 25 = 27이야."
           ],
           "check": "밥의 수가 2일 때 본인이 더 작은 수를 뽑았다고 확신한 근거를 찾아봐."
@@ -341,7 +341,7 @@
           "steps": [
             "Alice’s uncertainty rules out both 1 and 40 for her number. Bob can then restrict her number to the range 2 through 39.",
             "If Bob had a number from 3 through 38, Alice could still be above or below it. To know the order, Bob must have 1, 2, 39 or 40. The only prime in this list is 2.",
-            "The square formed by adding Alice’s number to 200 lies from 202 through 239. The only square there is 15² = 225, so Alice has 25.",
+            "The square formed by adding Alice’s number to 200 lies from 203 through 239. The only square there is 15² = 225, so Alice has 25.",
             "The sum of their numbers is 2 + 25 = 27."
           ],
           "check": "Why is Bob certain he has the smaller number when he holds 2?"
@@ -351,7 +351,7 @@
           "steps": [
             "Alice 起初不能判断大小，所以她没有抽到1或40。Bob 因此知道她的数在2到39之间。",
             "若 Bob 抽到3到38中的数，则 Alice 仍可比他大或比他小。要能判断大小，Bob 只能持有1、2、39、40中的一个，其中只有2是质数。",
-            "将 Alice 的数加到200，得到202到239之间的完全平方数。只有 15² = 225 符合，所以 Alice 抽到25。",
+            "将 Alice 的数加到200，得到203到239之间的完全平方数。只有 15² = 225 符合，所以 Alice 抽到25。",
             "两数之和为 2 + 25 = 27。"
           ],
           "check": "Bob 抽到2时，为什么能够确定他的数较小？"
@@ -628,7 +628,7 @@
         "en": {
           "title": "Use the 30° rotational symmetry to split the outline into twelve pieces",
           "steps": [
-            "The vertex directions of the three squares occur at 30° intervals. Within 15° on either side of one direction, the outer boundary follows that vertex’s square. The boundary changes squares on the bisector between neighbouring vertex directions.",
+            "The vertex directions are 30° apart. The outer boundary follows the square whose vertex direction is nearest. It switches squares on the bisector, 15° away from each neighbouring vertex direction.",
             "The distance from the centre to a vertex is 3√2. The bisecting ray makes 30° with the perpendicular to the side it meets, so the intersection is 3 ÷ cos 30° = 2√3 from the centre.",
             "The piece for one vertex splits into two congruent triangles with included angle 15°. Their combined area is (3√2)(2√3) sin 15° = 9 − 3√3.",
             "There are twelve such pieces. Their total area is 108 − 36√3, giving a + b + c = 147."
@@ -744,7 +744,7 @@
           "steps": [
             "For a pair with n < m sides, the short arc cut off by one edge of the n-gon has length 1/n of the circumference, greater than the gap 1/m between successive vertices of the m-gon.",
             "The arc therefore contains at least one vertex of the m-gon. It is shorter than a semicircle, so some vertices of the regularly spaced m-gon are outside it.",
-            "The vertices inside form one consecutive run around the circle. Exactly two m-gon edges connect an inside vertex to an outside vertex: the edge entering the run and the edge leaving it. Each crosses the n-gon edge, so the pair has 2n crossings.",
+            "The inside vertices form one run around the circle. Exactly two m-gon edges cross the n-gon edge, entering and leaving that run. Summing over all n edges gives 2n crossings.",
             "Among the six pairs, the smaller side count is 5 three times, 6 twice and 7 once. There is no triple intersection, so the total is 2(3 × 5 + 2 × 6 + 7) = 68."
           ],
           "check": "Mark the circular order of the endpoints of two chords that cross."
@@ -818,7 +818,7 @@
         "en": {
           "title": "Count the colourings with no monochromatic triangle",
           "steps": [
-            "If three edges of one colour meet at a vertex, consider their other endpoints. An edge of the same colour between them completes a triangle through the vertex. If none has that colour, the three endpoints form a triangle of the other colour.",
+            "Take three same-colour edges at a vertex. If two far endpoints are joined by that colour, they form a triangle with the vertex. Otherwise the three endpoints form a triangle of the other colour.",
             "Therefore a colouring with no monochromatic triangle must give each vertex two red and two blue edges. The red graph is one cycle through all five vertices, since there are too few vertices for two cycles of length at least three.",
             "The remaining blue edges also form a five-cycle, so every red five-cycle works. Fix the starting point and order the remaining four points. Reversing the order gives the same red edges, so there are 4! ÷ 2 = 12 such colourings.",
             "Out of 2¹⁰ colourings the requested probability is 1 − 12/1024 = 253/256."
@@ -889,7 +889,7 @@
           "steps": [
             "큰 정사각형 왼쪽 아래를 원점으로 잡자. 1×3 직사각형의 왼쪽 아래에서 왼쪽 위로 가는 변의 가로·세로 성분을 x, y라 두면 x² + y² = 1이야. 긴 변의 가로·세로 이동은 오른쪽으로 3y, 아래로 3x야.",
             "그림을 따라 큰 정사각형의 폭은 x + 3y, 높이는 4x + 2y야. 높이는 아래 직사각형 왼쪽 아래의 높이 3x에서 길이 1인 평행한 변 두 개를 따라 y씩 올라가고, 작은 정사각형의 윗변 방향으로 x만큼 더 올라가 얻어. 따라서 y = 3x, 한 변은 10x, x² = 1/10이야.",
-            "작은 정사각형과 R이 공유하는 꼭짓점은 (4x, 7x)야. 이 점에서 아래 직사각형의 윗변에 놓인 R의 꼭짓점까지 오른쪽으로 t 이동하면, 그 윗변의 기울기가 −1/3이므로 세로로 2x + t/3 내려가. R의 다른 변은 위로 3x, 오른쪽으로 6x − t 이동해. 반대 꼭짓점이 큰 정사각형의 오른쪽 변에 닿기 때문이야.",
+            "공통 꼭짓점 (4x, 7x)에서 오른쪽으로 t만큼 가면 기울기 −1/3인 직선 위에 닿아. 세로 이동은 −2x − t/3이야. 다른 변은 정사각형의 위와 오른쪽에 닿으므로 이동량이 (6x − t, 3x)야.",
             "두 변이 수직이므로 t(6x − t) = 3x(2x + t/3)이야. 정리하면 (t − 2x)(t − 3x) = 0이야. t = 2x이면 R의 변 길이는 5x, 10x/3이고, t = 3x이면 둘 다 3√2x야. 두 경우 모두 네 꼭짓점이 그림의 해당 변 위에 있어.",
             "두 넓이의 합은 (50/3 + 18)x² = 52/15이므로 m + n = 67이야."
           ],
@@ -898,9 +898,9 @@
         "en": {
           "title": "Find both rectangle areas using coordinates and perpendicular sides",
           "steps": [
-            "Put the bottom-left corner of the large square at the origin. Let the short edge from the lower-left to the upper-left corner of the 1-by-3 rectangle have displacement (x, y). Then x² + y² = 1 and the long edge has displacement (3y, −3x) to the right.",
-            "Following the pictured contacts, the large square has width x + 3y and height 4x + 2y. For the height, start at height 3x, then add y along each of two parallel short sides and x along the last edge of the small square. Equating gives y = 3x, side 10x and x² = 1/10.",
-            "The corner shared by R and the small square is (4x, 7x). Moving right by t to reach the corner on the top of the lower rectangle also moves down by 2x + t/3, because that supporting line has slope −1/3. The other side of R moves up 3x and right 6x − t, using the top and right contacts with the large square.",
+            "Use the large square’s bottom-left corner as the origin. The 1-by-3 rectangle’s short edge moves (x, y), so x² + y² = 1. Its long edge moves (3y, −3x).",
+            "The width is x + 3y. To get the height, start at 3x, add y twice along the short edges, then x along the small square. Equating gives y = 3x, side 10x and x² = 1/10.",
+            "Start at (4x, 7x). The lower edge lies on a line of slope −1/3, so its displacement is (t, −2x − t/3). The top and right contacts give the adjacent edge (6x − t, 3x).",
             "Perpendicularity gives t(6x − t) = 3x(2x + t/3), or (t − 2x)(t − 3x) = 0. The two solutions put the vertices on the pictured sides. The side lengths are 5x and 10x/3 for t = 2x, and 3√2x and 3√2x for t = 3x.",
             "The areas sum to (50/3 + 18)x² = 52/15, giving m + n = 67."
           ],
@@ -911,7 +911,7 @@
           "steps": [
             "以大正方形左下角为原点。设 1×3 长方形从左下角到左上角的短边位移为 (x, y)，则 x² + y² = 1。它的长边向右的位移为 (3y, −3x)。",
             "根据图中的相接位置，大正方形的宽为 x + 3y、高为 4x + 2y。算高时从高度 3x 出发，经两条平行短边各增加 y，再沿小正方形最后一条边增加 x。因此 y = 3x，边长为 10x，且 x² = 1/10。",
-            "矩形 R 与小正方形的公共顶点为 (4x, 7x)。若沿 R 的一条边向右移动 t 到下方长方形的上边，由于该支撑线斜率为 −1/3，此时下降 2x + t/3。R 的另一条边向上移动 3x、向右移动 6x − t，这用到了 R 与大正方形上边和右边的接触位置。",
+            "从公共顶点 (4x, 7x) 出发，下方边所在直线的斜率为 −1/3，所以位移是 (t, −2x − t/3)。由上方与右方的接触位置可得另一条边的位移为 (6x − t, 3x)。",
             "由两边垂直，t(6x − t) = 3x(2x + t/3)，即 (t − 2x)(t − 3x) = 0。两种解的顶点均在图示各边上。t = 2x 时，R 的边长是 5x、10x/3；t = 3x 时，两边都是 3√2x。",
             "两种面积之和是 (50/3 + 18)x² = 52/15，所以 m + n = 67。"
           ],
