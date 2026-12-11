@@ -540,7 +540,7 @@
           "title": "안전하게 각 연잎에 도착할 확률을 차례로 구하기",
           "steps": [
             "연잎 k에 안전하게 닿을 확률을 pₖ라 하자. 출발 연잎에서 p₀ = 1이고 포식자가 있는 3과 6에서는 p₃ = p₆ = 0으로 두어 그 뒤 계산에서 세지 않아.",
-            "안전한 연잎 k에는 k − 1이나 k − 2에서 각각 확률 1/2로 뛰어올 수 있어. 두 경우를 더하면 pₖ = (pₖ₋₁ + pₖ₋₂)/2야. p₁ = 1/2, p₂ = 3/4, p₄ = 3/8, p₅ = 3/16이야.",
+            "매번 독립적으로 한 칸이나 두 칸을 각각 확률 1/2로 뛰어. k − 1과 k − 2에서 연잎 k로 오는 확률을 더하면 pₖ = (pₖ₋₁ + pₖ₋₂)/2야. p₁ = 1/2, p₂ = 3/4, p₄ = 3/8, p₅ = 3/16이야.",
             "같은 방식으로 p₇ = 3/32, p₈ = 3/64, p₉ = 9/128이고, 목표 연잎에서 p₁₀ = 15/256이야."
           ],
           "check": "7번 연잎에 안전하게 도착하는 마지막 점프가 왜 5번에서만 올 수 있는지 설명해 봐."
@@ -549,7 +549,7 @@
           "title": "Compute safe arrival probabilities pad by pad",
           "steps": [
             "Let pₖ be the probability of reaching pad k safely. Use p₀ = 1, and set p₃ = p₆ = 0 so that a route reaching a predator cannot contribute later.",
-            "A safe pad k can be reached from k − 1 or k − 2, each by a jump with probability 1/2. Thus pₖ = (pₖ₋₁ + pₖ₋₂)/2. This gives p₁ = 1/2, p₂ = 3/4, p₄ = 3/8 and p₅ = 3/16.",
+            "Each jump is independent, with probability 1/2 for either length. Adding the contributions from pads k − 1 and k − 2 gives pₖ = (pₖ₋₁ + pₖ₋₂)/2. This gives p₁ = 1/2, p₂ = 3/4, p₄ = 3/8 and p₅ = 3/16.",
             "Continuing gives p₇ = 3/32, p₈ = 3/64, p₉ = 9/128 and the desired p₁₀ = 15/256."
           ],
           "check": "Explain why a safe arrival on pad 7 can only come from pad 5."
@@ -558,7 +558,7 @@
           "title": "逐片求安全跳到睡莲叶的概率",
           "steps": [
             "设 pₖ 为安全到达第 k 片叶的概率。起点 p₀ = 1，并令 p₃ = p₆ = 0，使遇到捕食者的路线不能再贡献概率。",
-            "安全的第 k 片可由第 k − 1 或第 k − 2 片分别以 1/2 的概率跳到。因此 pₖ = (pₖ₋₁ + pₖ₋₂)/2。先得 p₁ = 1/2、p₂ = 3/4、p₄ = 3/8、p₅ = 3/16。",
+            "每次跳跃都与之前的跳跃独立，向前跳一片或两片的概率各为 1/2。把从第 k − 1 片和第 k − 2 片跳到第 k 片的概率相加，得到 pₖ = (pₖ₋₁ + pₖ₋₂)/2。先得 p₁ = 1/2、p₂ = 3/4、p₄ = 3/8、p₅ = 3/16。",
             "继续得 p₇ = 3/32、p₈ = 3/64、p₉ = 9/128，所求为 p₁₀ = 15/256。"
           ],
           "check": "说明为什么安全到达第7片的最后一跳只能来自第5片。"
