@@ -4812,6 +4812,8 @@ window.GFIELDContentTranslations = {
     "Compare the learning topics and concept connections between __GFIELD_0__ and __GFIELD_1__ grades.",
     "比较 __GFIELD_0__ 和 __GFIELD_1__ 年级之间的学习主题和概念联系。"
   ],
+  "지필드 7.SP.C 확률과 결과의 목록 단원 워크북": ["GFIELD 7.SP.C Probability and possible outcomes workbook", "GFIELD 7.SP.C 概率与可能结果练习册"],
+  "확률과 결과의 목록 · 8문항 →": ["Probability and possible outcomes · 8 questions →", "概率与可能结果 · 8题 →"],
   "단원 워크북": [
     "unit workbook",
     "单元作业簿"

@@ -14,6 +14,7 @@
     "6.SP.A": window.GFIELDGrade6SPAUnitWorkbook,
     "6.SP.B": window.GFIELDGrade6SPBUnitWorkbook,
     "7.RP.A": window.GFIELDGrade7RPAUnitWorkbook,
+    "7.SP.C": window.GFIELDGrade7SPCUnitWorkbook,
     "7.NS.A": window.GFIELDGrade7NSAUnitWorkbook
   };
   const source = sources[requestedCluster];

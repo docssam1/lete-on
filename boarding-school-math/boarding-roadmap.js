@@ -24,7 +24,7 @@
       ["6.NS.B", "소수와 계산"], ["6.NS.C", "음수와 좌표"], ["6.EE.B", "방정식·부등식"],
       ["6.EE.C", "두 양의 관계"], ["6.G.A", "도형과 넓이"], ["6.SP.A", "자료 읽기"], ["6.SP.B", "자료 요약"]
     ],
-    7: [["7.NS.A", "유리수 연산"], ["7.RP.A", "비례 관계"]]
+    7: [["7.NS.A", "유리수 연산"], ["7.RP.A", "비례 관계"], ["7.SP.C", "확률과 결과의 목록", 8]]
   };
 
   function setText(id, value) {
@@ -753,7 +753,7 @@
     const moreLinks = $("grade-practice-more-links");
     section.hidden = items.length === 0;
     section.querySelector("h4").textContent = grade === 7 ? "단원 워크북" : "지금 풀어 볼 수 있어요";
-    section.querySelector("p").textContent = grade === 7 ? "7.NS.A와 7.RP.A 공개 워크북은 연습용이에요. 개인 진단은 별도 검수 중이에요." : "배운 개념을 문제로 확인해 보세요.";
+    section.querySelector("p").textContent = "배운 개념을 문제로 확인해 보세요.";
     primary.replaceChildren();
     moreLinks.replaceChildren();
     more.hidden = items.length <= 3;
@@ -761,7 +761,7 @@
     items.forEach(function (item, index) {
       const link = document.createElement("a");
       link.href = `./unit-workbook.html?cluster=${encodeURIComponent(item[0])}&mode=workbook&audience=student&locale=ko`;
-      link.textContent = `${item[1]} · 36문항 →`;
+      link.textContent = `${item[1]} · ${item[2] || 36}문항 →`;
       (index < 3 ? primary : moreLinks).append(link);
     });
   }

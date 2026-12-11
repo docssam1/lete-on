@@ -74,6 +74,7 @@
     "자료 요약": ["Summarising data", "数据概括"],
     "유리수의 연산": ["Operations with rational numbers", "有理数运算"],
     "비례 관계": ["Proportional relationships", "正比例关系"],
+    "확률과 결과의 목록": ["Probability and possible outcomes", "概率与可能结果"],
     "식과 대수": ["Expressions and algebra", "代数式与代数"],
     "수와 정수론": ["Numbers and number theory", "数与数论"],
     "기하": ["Geometry", "几何"],

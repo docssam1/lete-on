@@ -20,7 +20,7 @@
   const practiceGrades = { amc8: 7, amc10: 8, amc12: 10, aime: 8 };
   const units = {
     6: [["6.NS.A", "분수의 나눗셈"], ["6.NS.B", "소수와 계산"], ["6.NS.C", "음수와 좌표"], ["6.RP.A", "비와 비율"], ["6.EE.A", "문자와 식"], ["6.EE.B", "방정식과 부등식"], ["6.EE.C", "두 양의 관계"], ["6.G.A", "도형과 넓이"], ["6.SP.A", "자료 읽기"], ["6.SP.B", "자료 요약"]],
-    7: [["7.NS.A", "유리수의 연산"], ["7.RP.A", "비례 관계"]]
+    7: [["7.NS.A", "유리수의 연산"], ["7.RP.A", "비례 관계"], ["7.SP.C", "확률과 결과의 목록"]]
   };
   const topics = [["algebra", "식과 대수"], ["number", "수와 정수론"], ["geometry", "기하"], ["counting", "경우의 수"]];
   function register(item) { catalog.set(item.id, item); }

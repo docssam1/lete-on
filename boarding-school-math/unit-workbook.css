@@ -236,6 +236,10 @@ button, select { font:inherit; }
 .g7rpa-table { width:min(62mm,96%); border-collapse:collapse; color:var(--ink); background:#fff; font:800 10pt/1.25 var(--workbook-math); text-align:center; }
 .g7rpa-table th,.g7rpa-table td { min-width:10mm; padding:2.2mm; border:1px solid #8090a4; }
 .g7rpa-table th { color:var(--primary); background:var(--primary-soft); font-family:var(--gf-font-body); }
+.probability-outcomes { width:100%; max-width:75mm; border-collapse:collapse; color:var(--ink); background:#fff; font:700 9pt/1.15 var(--workbook-math); text-align:center; }
+.probability-outcomes th,.probability-outcomes td { padding:.65mm .25mm; border:1px solid #8090a4; white-space:nowrap; }
+.probability-outcomes th { color:var(--primary); background:var(--primary-soft); }
+.probability-outcomes td[aria-label] { color:var(--muted); background:#edf1f7; }
 .g7rpa-rate-model,.g7rpa-percent-flow { width:min(66mm,96%); min-height:25mm; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:3mm; padding:4mm; border:1px solid #c9d4e2; background:#fff; color:var(--ink); font:800 12pt/1.2 var(--workbook-math); text-align:center; }
 .g7rpa-rate-model i,.g7rpa-percent-flow i { flex-basis:100%; color:var(--muted); font:800 7.4pt/1.25 var(--workbook-sans); }
 .g7rpa-rate-model .g7rpa-quantity { min-width:19mm; display:grid; gap:1mm; padding:2mm 2.5mm; border:1px solid #d5deea; background:#fbfcfe; }

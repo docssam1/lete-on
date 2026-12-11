@@ -19,8 +19,18 @@
   Object.entries(evidencePatterns).forEach(function (entry) {
     if (params.has(entry[0]) && entry[1].test(params.get(entry[0]))) returnUrl.searchParams.set(entry[0], params.get(entry[0]));
   });
-  link.href = returnUrl.href;
-  link.textContent = locale === "en" ? "← Back to my study" : locale === "zh-Hans" ? "← 返回我的学习" : "← 내 공부로 돌아가기";
+  let renderedLocale;
+  function setReturnLocale(value) {
+    const selected = ["ko", "en", "zh-Hans"].includes(value) ? value : locale;
+    if (selected === renderedLocale) return;
+    renderedLocale = selected;
+    returnUrl.searchParams.set("locale", selected);
+    link.href = returnUrl.href;
+    link.textContent = selected === "en" ? "← Back to my study" : selected === "zh-Hans" ? "← 返回我的学习" : "← 내 공부로 돌아가기";
+  }
+  setReturnLocale(locale);
+  new MutationObserver(() => setReturnLocale(document.documentElement.lang))
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   bar.append(link);
   const header = document.querySelector("header");
   if (header) header.after(bar);

@@ -3,11 +3,11 @@ const test = require("node:test"), assert = require("node:assert/strict"), fs = 
 const graph = require("../learning/boarding-concept-paths.js");
 const root = path.resolve(__dirname, "..");
 const courses = { prealgebra: require("../curriculum/prealgebra-course.js"), algebra1: require("../curriculum/algebra-1-course.js"), algebra2: require("../curriculum/algebra-2-course.js"), geometry: require("../curriculum/geometry-course.js") };
-const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "grade6-ns-c", "6.RP.A": "grade6-rp-a", "6.EE.A": "grade6-ee-a", "6.EE.B": "grade6-ee-b", "6.G.A": "grade6-g-a", "6.SP.B": "grade6-sp-b", "7.NS.A": "grade7-ns-a", "7.RP.A": "grade7-rp-a" };
+const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "grade6-ns-c", "6.RP.A": "grade6-rp-a", "6.EE.A": "grade6-ee-a", "6.EE.B": "grade6-ee-b", "6.G.A": "grade6-g-a", "6.SP.B": "grade6-sp-b", "7.NS.A": "grade7-ns-a", "7.RP.A": "grade7-rp-a", "7.SP.C": "grade7-sp-c" };
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 25);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 27);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -66,6 +66,9 @@ test("exact source tags and selected course choose relevant connections without 
   assert.equal(graph.forTags(["rational-equation"])[0].id, "advanced-algebra");
   assert.equal(graph.forTags(["least-common-multiple"])[0].id, "counting");
   assert.deepEqual(graph.forTags(["transformation", "symmetry"]), []);
+  assert.equal(graph.forTags(["basic-probability"])[0].id, "data");
+  assert.equal(graph.forTags(["complementary-probability"])[0].id, "data");
+  assert.deepEqual(graph.forTags(["geometric-probability", "binomial-probability"]), []);
   assert.equal(graph.forItem({ id: "amc10-counting" }).id, "counting");
   assert.deepEqual(graph.forTags(["unknown-tag"]), []);
   assert.equal(graph.forTags(["ratio-and-proportion"])[0].id, "ratio");

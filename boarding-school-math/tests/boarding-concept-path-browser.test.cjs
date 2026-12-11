@@ -118,7 +118,9 @@ test("new contest concepts open the matching workbook lesson with its source que
     ["amc8&year=2024&grade=7", [23], "23", "factors", "unit", "6.NS.B", 0, "ko", /최대공약수/],
     ["amc8&year=2022&grade=7", [4], "4", "reflection", "geometry", "transformations-congruence", 1, "en", /reflection/i],
     ["amc10&year=2022&form=A&grade=9", [15], "15", "cyclic-quadrilaterals", "geometry", "circles", 2, "zh-Hans", /圆内接四边形/],
-    ["amc10&year=2026&form=B&grade=9", [4], "4", "rational-equations", "algebra2", "rational-expressions", 3, "en", /rational equation/i]
+    ["amc10&year=2026&form=B&grade=9", [4], "4", "rational-equations", "algebra2", "rational-expressions", 3, "en", /rational equation/i],
+    ["amc8&year=2022&grade=7", [12], "12", "equally-likely-outcomes", "unit", "7.SP.C", 0, "ko", /확률/],
+    ["amc10&year=2022&form=B&grade=9", [12], "12", "ordered-pair-probability", "unit", "7.SP.C", 0, "zh-Hans", /概率/]
   ];
   try {
     for (const [paper, marks, matching, node, course, unit, lesson, locale, title] of cases) {
@@ -157,6 +159,44 @@ test("new contest concepts open the matching workbook lesson with its source que
       await page.locator(`[data-concept-node="${node}"][aria-pressed="true"]`).waitFor();
       assert.equal(new URL(page.url()).searchParams.get("sourceQuestions"), matching);
     }
+  } finally {
+    await page.close();
+  }
+});
+
+test("probability practice checks equivalent answers, unlocks fresh items and returns in the selected language", async () => {
+  const page = await browser.newPage({ viewport: { width: 320, height: 800 } });
+  await page.route("https://**/*", route => route.abort());
+  try {
+    await page.goto(base + "/unit-workbook.html?cluster=7.SP.C&locale=en&study=1&studyGrade=7&conceptPath=data&conceptNode=equally-likely-outcomes&sourceProgram=amc8&sourceYear=2022&sourceQuestions=12");
+    await page.locator("#unit-concepts").waitFor();
+    assert.equal(await page.locator(".book-problem").count(), 8);
+    assert.equal(await page.locator(".teacher-key").count(), 0);
+    assert.equal(await page.locator(".book-problem[data-item-id='g7spc-07'] td[aria-label='Impossible']").count(), 4);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.equal(await page.locator("#unit-concepts mfrac").count(), 4);
+    assert.equal(await page.locator("[data-mode='recheck']").isDisabled(), true);
+    const first = page.locator(".book-problem").first();
+    await first.locator("input").fill("1/3");
+    await first.locator("input").press("Enter");
+    assert.match(await first.locator(".choice-feedback.wrong").textContent(), /numerator/);
+    const answers = [".25", "4/10", "０", "7/9", "1/9", "1/3", "1/3", "5/9"];
+    for (const [index, answer] of answers.entries()) {
+      const card = page.locator(".book-problem").nth(index);
+      await card.locator("input").fill(answer);
+      await card.locator("input").press("Enter");
+      await card.locator(".choice-feedback.correct").waitFor();
+    }
+    await page.locator("[data-mode='recheck']").click();
+    assert.deepEqual(await page.locator(".book-problem").evaluateAll(cards => cards.map(card => card.dataset.itemId)), ["g7spc-r01", "g7spc-r02", "g7spc-r03", "g7spc-r04"]);
+    await page.locator("#locale-select").selectOption("zh-Hans");
+    await page.locator("#study-return-link").filter({ hasText: "返回我的学习" }).click();
+    await page.locator('[data-concept-node="equally-likely-outcomes"][aria-pressed="true"]').waitFor();
+    const url = new URL(page.url());
+    assert.equal(url.searchParams.get("locale"), "zh-Hans");
+    assert.equal(url.searchParams.get("sourceQuestions"), "12");
+    assert.equal(url.searchParams.get("sourceYear"), "2022");
+    assert.equal(await page.locator(".concept-path-badge").count(), 2);
   } finally {
     await page.close();
   }

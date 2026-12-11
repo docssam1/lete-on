@@ -435,9 +435,10 @@ test("grade map, level comparison, and GFIELD mock diagnosis stay honest and int
   assert.deepEqual(await page.locator("#grade-focus-list strong").allInnerTexts(), ["학교 수학", "경시 · 선택", "SAT · 맛보기"]);
   assert.match(await page.locator(".level-boundary").innerText(), /진단 결과가 없어서/);
   assert.match(await page.locator("#grade-note").innerText(), /7.NS.A·7.RP.A 워크북은 연습용.*개인 진단은 별도 검수 중/);
-  assert.equal(await page.locator("#grade-practice-links a").count(), 2);
+  assert.equal(await page.locator("#grade-practice-links a").count(), 3);
   assert.match(await page.locator("#grade-practice-links a").first().innerText(), /36문항/);
   assert.match(await page.locator("#grade-practice-links a").first().getAttribute("href"), /cluster=7.NS.A/);
+  assert.match(await page.locator('#grade-practice-links a[href*="7.SP.C"]').innerText(), /8문항/);
   assert.deepEqual(await page.locator(".route-button[aria-pressed='true']").allInnerTexts(), []);
   assert.equal(await page.locator(".route-explanation").isHidden(), true);
   assert.equal(await page.locator("#route-check-block").isHidden(), true);
@@ -548,7 +549,7 @@ test("released unit practice is reachable without exposing the private Grade 7 d
   assert.deepEqual(await page.evaluate(function () { return [document.documentElement.scrollWidth, document.documentElement.clientWidth]; }), [390, 390]);
   await page.locator(".grade-track > summary").click();
   await page.getByRole("button", { name: "Grade 7 지도 보기" }).click();
-  assert.equal(await page.locator("#grade-practice-links a").count(), 2);
+  assert.equal(await page.locator("#grade-practice-links a").count(), 3);
   assert.equal(await page.locator("#grade-practice-more").isHidden(), true);
   await page.locator("#grade-practice-links a").first().click();
   await page.waitForURL(/unit-workbook\.html\?cluster=7.NS.A/);
