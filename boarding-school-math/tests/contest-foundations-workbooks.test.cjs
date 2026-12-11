@@ -295,3 +295,12 @@ test("triangle angle answers agree with exhaustive angles and the given diagram"
   const mark = JSON.parse(svg.match(/data-angle='([^']+)'/)[1]);
   assert.deepEqual([mark.vx, mark.vy, mark.to - mark.from], [74, 16, 40]);
 });
+
+test("general triangle angle and trigonometric identity hints remain distinct", () => {
+  const angles = workbooks["contest-triangle-angles"];
+  const identities = workbooks["contest-trig-identities"];
+  const angleItem = angles.pack.workbookItems[0];
+  const identityItem = identities.pack.workbookItems.find(item => item.strand === "angleSums");
+  assert.match(angles.hintFor(angleItem, "en"), /straight line.*around a point/);
+  assert.match(identities.hintFor(identityItem, "en"), /sine and cosine.*sum or difference/);
+});
