@@ -7,6 +7,8 @@
   const printButton = document.getElementById("print-workbook");
   const status = document.getElementById("workbook-status");
   if (!course || !host) throw new Error("GFIELD_MATH_WORKBOOK_SOURCE_MISSING");
+  const heading = document.getElementById("workbook-title");
+  const workbookTitle = window.GFIELDContentI18n?.sourceText(heading) || heading?.textContent || course.title;
   const query = new URLSearchParams(location.search);
 
   const checkAttempt = query.get("checkAttempt");
@@ -67,7 +69,7 @@
     const cover = page("cover-page");
     cover.append(node("p", "series-mark", "GFIELD MATH · 지필드 자체 과정"));
     cover.append(node("p", "course-label", course.shortTitle || course.title));
-    cover.append(node("h1", "", units.length === 1 ? units[0].title : course.title));
+    cover.append(node("h1", "", units.length === 1 ? units[0].title : workbookTitle));
     cover.append(node("p", "cover-subtitle", units.length === 1 ? units[0].question : course.scope));
     const count = units.reduce(function (sum, unit) { return sum + unit.lessons.length; }, 0);
     cover.append(node("p", "cover-count", units.length + "개 단원 · " + count + "차시 · " + (edition === "teacher" ? "교사용 풀이 포함" : "연습 공간 포함")));
@@ -168,7 +170,7 @@
     url.searchParams.set("edition", edition);
     if (url.hash.startsWith("#lesson-") && !linkedLesson()) url.hash = "";
     history.replaceState({}, "", url);
-    document.title = (units.length === 1 ? units[0].title : course.title) + " · " + (edition === "teacher" ? "교사용" : "학생용") + " · GFIELD Math";
+    document.title = (units.length === 1 ? units[0].title : workbookTitle) + " · " + (edition === "teacher" ? "교사용" : "학생용") + " · GFIELD Math";
     printButton.textContent = edition === "teacher" ? "교사용 자료 인쇄 · PDF 저장" : "학생용 교재 인쇄 · PDF 저장";
     printButton.disabled = false;
     if (checkReturn) (linkedLesson() || document.querySelector(".workbook-controls")).prepend(checkReturn);

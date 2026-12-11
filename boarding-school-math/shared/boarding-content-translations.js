@@ -6872,12 +6872,12 @@ window.GFIELDContentTranslations = {
     "GFIELD 解决您原创题并使用本地问题助手。这是与实际考试分开的练习材料。"
   ],
   "학생용": [
-    "For students",
-    "对于学生"
+    "Student edition",
+    "学生版"
   ],
   "교사용": [
-    "For teachers",
-    "对于教师"
+    "Teacher edition",
+    "教师版"
   ],
   "인쇄": [
     "print",

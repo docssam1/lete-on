@@ -1,7 +1,14 @@
+### 2026-12-12 · 미국 수학 교재 표지와 판본 이름
+
+- Pre-Algebra, Algebra 1, Algebra 2, Geometry, Precalculus의 전체 교재 표지와 브라우저 제목에 선택한 언어를 적용했다. 판본은 영어 Student edition·Teacher edition과 싱가포르 중국어 学生版·教师版으로 표시한다. 단원을 고르면 단원 제목을 사용하며, 언어와 판본은 다시 열어도 유지된다.
+- 다섯 교재의 세 언어와 학생용·교사용을 조합한 A4 PDF 30종에서 각 첫 4쪽, 총 120쪽의 규격과 제목을 대조했다. 표지와 첫 연습·해설 페이지 60쪽을 렌더링해 잘림과 글자 표시를 눈으로 확인했다. 검수 기록은 외장 `workbook-localization-20261212`에 있다. PDF와 UX Writing 스킬을 적용했다.
+- 로드맵·교재 회귀 검사 40건이 통과했다. Algebra 2의 세 언어, 판본 변경, 단원 변경과 새로고침 시 제목도 검사한다.
+
 ### 2026-12-12 · 초트 과목 순서와 졸업 요건
 
 - 현재 온라인 과목 안내에서 Algebra II 속진반과 심화반의 선수 과목을 열어 확인했다. 속진반은 Algebra I·Geometry, 심화반은 Algebra I·Geometry Honors를 먼저 이수해야 하고, 두 반 모두 수학과 승인이 필요하다. 2026–27 학교 자료의 Algebra II 졸업 요건도 보딩 로드맵에 추가했다. [초트 과목 안내](https://www.choate.edu/academics/curriculum/courses) · [초트 2026–27 학교 자료](https://resources.finalsite.net/images/v1759157056/choate/xot0zloyj9ckufbdd8qj/College-Profile-25-26.pdf#page=2)
 - 320px에서 세 언어의 교과 안내·공식 링크, 44px 링크 높이, 가로 넘침과 중국어 Algebra 2 교재 연결을 확인했다. Aside와 UX Writing 스킬을 적용했다.
+- 로드맵과 경시 복습 브라우저 회귀 검사 91건이 통과했다.
 
 ### 2026-12-12 · 2023 AMC 8 원본형 인쇄와 그림 재확인
 
