@@ -1,8 +1,12 @@
 ### 2026-12-11 · 2019 AMC 12 B 16번 점프 조건
 
 - 2019 AMC 12 B 16번의 영상과 보존본에서 매번의 점프가 앞선 점프와 독립이라는 조건을 확인했다. 이 조건을 한국어·영어·싱가포르 중국어 편집형 시험지와 질문 도우미 풀이에 반영했다. 가능한 이동 경로를 모두 세어 기존 정답과 일치함을 확인했다. [문항 화면 28:33](https://www.youtube.com/watch?v=j3nBg9HgXzM&t=1713s) · [ZIML 보존본 11쪽](https://ziml.areteem.org/zimlresources/AMC12/ZIML_Download_2019_AMC_12B.pdf#page=11)
-- 세 언어 A4 6종 69쪽에서 25문항·보기 125개·그림 3개를 확인했다. 모바일 가로 844×390에서 세 언어의 해설과 판서 2단계가 함께 표시됐다. 정답표·판서·인쇄 검사 18건을 통과했다. 비공개 판본은 외장 `2019-amc12-b/jump-independence-review-20261211`에 있다.
+- 세 언어 A4 6종 69쪽에서 25문항·보기 125개·그림 3개를 확인했다. 모바일 가로 844×390에서 세 언어의 해설과 판서 2단계가 함께 표시됐다. 정답표·판서·인쇄 검사 18건과 경시 채점·학습 화면 추가 검사 79건을 통과했다. 최신 비공개 원고 60회차, A4 360종 3,874쪽의 규격과 문항 순서·정답도 다시 확인했다. 비공개 판본은 외장 `2019-amc12-b/jump-independence-review-20261211`에 있다.
 - 같은 회차 12번의 직각 표시·변 길이·보기와 2020 AMC 12 A 22번의 수식·보기도 당시 풀이 영상으로 확인했다. 표지와 본문을 함께 대조할 영어 원책자 네 회차 11문항과 번역본 게시 권한은 계속 확인 중이다. [2019 12번 화면](https://www.youtube.com/watch?v=j3nBg9HgXzM&t=194s) · [2020 22번 화면](https://www.youtube.com/watch?v=vMPm-hbkJZs&t=812s)
+
+- 2021년 봄 AMC 10 B 10·12·18·19번과 AMC 12 B 3·6·7·12번의 영문 조건·수식·A–E 보기 순서를 학교 수학팀 보존본에서 대조했다. 8문항의 정답을 직접 계산해 현재 원고와 일치함을 확인했다. 두 원본 대조 항목은 유지했고, 보존본의 검수 기록은 외장 `english-booklet-candidates-20261211/secondary-index-20261211/sem-spring-2021-b-cross-check.json`에 남겼다. [AMC 10 B 보존본](https://semamc.club/Exams/2021-AMC-10B.pdf) · [AMC 12 B 보존본](https://semamc.club/Exams/2021-AMC-12B.pdf)
+
+- Pages 실행 `48791253762`에서 `a84853f08`을 배포했다. 공개 풀이 JSON과 메인 파일의 해시가 일치했다. 캐시를 비운 844×390 공개 화면에서 한국어·영어·싱가포르 중국어의 16번 풀이와 2단계 그림 표시를 모두 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48791253762) · [2019 AMC 12 B 풀이](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=amc12&year=2019&form=B&view=solutions)
 
 ### 2026-12-11 · AMC 12 영어 원책자 두 회차 대조
 
