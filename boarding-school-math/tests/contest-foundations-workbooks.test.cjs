@@ -462,3 +462,44 @@ test("incircle practice accepts exact fractional radii and follows independently
   assert.ok(book.evaluateResponse(items[8], "3/2"));
   assert.match(book.renderVisual(items[2], "en"), /incircle touches AB at T and AC at U/);
 });
+
+test("conditional and expected counts agree with enumeration and accept equivalent answers", () => {
+  const book = workbooks["contest-conditional-expectation"];
+  assert.equal(book.validatePack(), true);
+  const [practice, recheck] = [book.pack.workbookItems, book.pack.recheckItems];
+  assert.equal(practice.length, 8);
+  assert.equal(recheck.length, 4);
+  const die = [1, 2, 3, 4, 5, 6];
+  const rollsWithFive = die.flatMap(first => die.map(second => [first, second])).filter(pair => pair.includes(5));
+  const ballPairs = arrangements(["R1", "R2", "R3", "R4", "B1", "B2", "B3"], 2)
+    .filter(([first]) => first.startsWith("R"));
+  const expectedNeighbours = (size, amount, circle) => {
+    const groups = selections(size, amount);
+    const count = groups.reduce((total, numbers) => total + numbers.filter(value =>
+      numbers.includes(circle ? (value + 1) % size : value + 1)
+    ).length, 0);
+    return [count, groups.length];
+  };
+  const givenFirstOdd = arrangements([1, 2, 3, 4, 5, 6, 7, 8, 9], 2).filter(([first]) => first % 2);
+  const answers = [
+    [6, 18], [6, 15], [ballPairs.filter(([, second]) => second.startsWith("R")).length, ballPairs.length],
+    [rollsWithFive.filter(([first, second]) => first + second === 8).length, rollsWithFive.length],
+    [die.reduce((coins, roll) => coins + (roll === 6 ? 5 : -1), 0), die.length],
+    expectedNeighbours(10, 4, false), [8, 3], [12 + 3 * 12 + 4, 12],
+    [7, 14], [givenFirstOdd.filter(([, second]) => second % 2 === 0).length, givenFirstOdd.length],
+    [2 + 1 - 5, 3], expectedNeighbours(12, 5, true)
+  ];
+  [...practice, ...recheck].forEach((item, index) => {
+    const [numerator, denominator] = answers[index];
+    const answer = item.responseFormat === "integer" ? String(numerator / denominator) : numerator + "/" + denominator;
+    const incorrect = item.responseFormat === "integer" ? String(numerator / denominator + 1) : (numerator + 1) + "/" + denominator;
+    assert.equal(book.evaluateResponse(item, answer), true, item.id);
+    assert.equal(book.evaluateResponse(item, incorrect), false, item.id);
+    assert.equal(book.evaluateResponse(item, "1/0"), false);
+  });
+  assert.equal(book.evaluateResponse(practice[1], "0.4"), true);
+  assert.equal(book.evaluateResponse(recheck[2], "−２／３"), true);
+  for (const locale of ["ko", "en", "zh-Hans"]) {
+    assert.match(book.renderVisual(practice[1], locale), /<caption>.+<\/caption>/);
+  }
+});

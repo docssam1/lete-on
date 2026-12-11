@@ -265,7 +265,11 @@ test("probability practice checks equivalent answers, unlocks fresh items and re
     assert.equal(await page.locator(".teacher-key").count(), 0);
     assert.equal(await page.locator(".book-problem[data-item-id='g7spc-07'] td[aria-label='Impossible']").count(), 4);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
-    assert.equal(await page.locator("#unit-concepts mfrac").count(), 4);
+    const conceptFractions = page.locator("#unit-concepts mfrac");
+    assert.equal(await conceptFractions.count(), 7);
+    const fractions = await conceptFractions.evaluateAll(elements =>
+      elements.map(fraction => [...fraction.children].map(part => part.textContent.trim()).join("/")));
+    for (const value of ["25/36", "6/36", "5/36"]) assert.ok(fractions.includes(value));
     assert.equal(await page.locator("[data-mode='recheck']").isDisabled(), true);
     const first = page.locator(".book-problem").first();
     await first.locator("input").fill("1/3");
@@ -366,7 +370,7 @@ test("a mixed paper review opens each matched workbook in a separate tab with th
     }
     await page.locator(".review-form-actions button[type=submit]").click();
     const linked = question => page.locator(`[data-review-question="${question}"] [data-review-course]`);
-    assert.equal(await linked(15).count(), 0);
+    assert.match(await linked(15).textContent(), /조건부확률과 기댓값/);
     assert.ok(await page.locator('[data-review-question="15"] .report-review-source-link[href*="/problem/"]').isVisible());
     assert.match(await linked(11).textContent(), /포함배제/);
     assert.match(await linked(25).textContent(), /중복조합/);
@@ -374,7 +378,11 @@ test("a mixed paper review opens each matched workbook in a separate tab with th
     await page.locator("[data-boarding-content-locale]").selectOption("zh-Hans");
     await page.waitForFunction(() => document.querySelector('[data-review-question="11"] [data-review-course]').textContent.includes("容斥原理"));
     assert.match(await linked(25).getAttribute("aria-label"), /新标签页/);
-    const fixtures = [[11, "contest-overlapping-counts", "overlap-02", "4"], [25, "contest-multisets", "multisets-06", "15"]];
+    const fixtures = [
+      [11, "contest-overlapping-counts", "overlap-02", "4"],
+      [15, "contest-conditional-expectation", "conditional-expectation-02", "2/5"],
+      [25, "contest-multisets", "multisets-06", "15"]
+    ];
     for (const [question, cluster, exercise, answer] of fixtures) {
       const [workbook] = await Promise.all([page.waitForEvent("popup"), linked(question).click()]);
       const row = workbook.locator(`[data-item-id="${exercise}"]`);
@@ -394,6 +402,11 @@ test("a mixed paper review opens each matched workbook in a separate tab with th
     assert.equal(await page.locator('[data-question="11"][data-field="status"]').inputValue(), "wrong");
     assert.equal(await page.locator('[data-question="25"][data-field="status"]').inputValue(), "blank");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    await page.goto(base + "/competition-paper-review.html?program=amc8&year=2022&grade=8&locale=ko");
+    await page.locator('[data-question="11"][data-field="status"]').selectOption("wrong");
+    await page.locator(".review-form-actions button[type=submit]").click();
+    assert.equal(await linked(11).count(), 0);
+    assert.ok(await page.locator('[data-review-question="11"] .report-review-source-link[href*="/problem/"]').isVisible());
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

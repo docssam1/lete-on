@@ -232,9 +232,9 @@ Object.assign(window.GFIELDContentTranslations, {
     "Choose factoring, taking square roots, or the quadratic formula to match the structure of the equation, and check the solutions.",
     "根据方程的结构选择因式分解法、开平方根法或求根公式，并检验解。"
   ],
-  "모든 이차방정식에 같은 풀이가 가장 효율적인 것은 아니에요. 완전제곱 꼴은 제곱근, 인수분해가 쉬운 식은 영곱 성질, 그 밖의 식은 근의 공식을 고려해요.": [
-    "The same method is not the most efficient way to solve every quadratic equation. For a perfect-square form, consider taking square roots; for an expression that is easy to factor, use the zero-product property; for other expressions, consider the quadratic formula.",
-    "并非所有一元二次方程都适合用同一种方法来解。对于完全平方形式的方程，可以考虑开平方根；对于容易因式分解的式子，可以使用零乘积性质；其他式子则可以考虑使用求根公式。"
+  "모든 이차방정식에 같은 풀이가 가장 효율적인 것은 아니에요. 완전제곱 꼴은 제곱근, 인수분해가 쉬운 식은 영곱 성질, 그 밖의 식은 근의 공식을 고려해요. 교점 문제에도 인수분해와 완전제곱을 이용할 수 있어요. 포물선 y=x² 위의 점과 원의 중심 (0, 2) 사이 거리의 제곱은 x²+(x²−2)²=(x²−3/2)²+7/4입니다. 이를 반지름의 제곱 r²와 같다고 놓아요. 이 예에서 두 곡선이 만나고 기울기도 같으면 교점 식에 중근이 생깁니다. r²=7/4이면 x²=3/2인 두 점에서 원과 포물선이 접합니다. r²=4이면 교점 식은 x²(x²−3)=0이고, x=0인 점에서 접하면서 x=±√3인 점에서도 만나요. 다른 양의 반지름에서는 교점 식에 실수 중근이 생기지 않습니다.": [
+    "The same method is not the most efficient way to solve every quadratic equation. For a perfect-square form, consider taking square roots; for an expression that is easy to factor, use the zero-product property; for other expressions, consider the quadratic formula. Factoring and completing the square also help with intersections. The squared distance from a point on y=x² to the circle centre (0, 2) is x²+(x²−2)²=(x²−3/2)²+7/4. Set it equal to the squared radius r². In this example an intersection with matching slopes gives a repeated root. When r²=7/4, the circle is tangent at the two points where x²=3/2. When r²=4, the intersection equation is x²(x²−3)=0. It is tangent at x=0 and also meets the parabola at x=±√3. The intersection equation has no real repeated root for other positive radii.",
+    "并非所有一元二次方程都适合用同一种方法来解。对于完全平方形式的方程，可以考虑开平方根；对于容易因式分解的式子，可以使用零乘积性质；其他式子则可以考虑使用求根公式。因式分解与配方也能用来求交点。抛物线y=x²上一点到圆心(0, 2)的距离平方为x²+(x²−2)²=(x²−3/2)²+7/4。令它等于半径平方r²。在这个例子中，两曲线在交点的斜率相等时，交点方程出现重根。当r²=7/4时，圆在满足x²=3/2的两点与抛物线相切。当r²=4时，交点方程为x²(x²−3)=0。圆在x=0处相切，并与抛物线在x=±√3处相交。其他正半径的交点方程没有实数重根。"
   ],
   "2x² − 5x − 3 = 0을 풀고 대입해 확인하세요.": [
     "Solve 2x² − 5x − 3 = 0 and check your answer by substitution.",

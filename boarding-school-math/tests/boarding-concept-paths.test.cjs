@@ -8,7 +8,7 @@ const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "gra
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 58);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 60);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -221,4 +221,24 @@ test("incircle review links only confirmed incircle and tangent geometry questio
     [["amc10", 2026, "A", 23], "floor-and-ceiling-functions"],
     [["amc12", 2022, "B", 6], "floor-and-ceiling-functions"]
   ]) assert.ok(graph.reviewTags(reference.referenceFor(...key)).includes(expected));
+});
+
+test("conditional expectation and tangency attach to specific question and form evidence", () => {
+  const reference = require("../competition/amc-original-item-concept-reference.js");
+  const conditionalTag = "verified-conditional-expectation";
+  const tangentTag = "verified-circle-parabola-tangency";
+  const matching = tag => reference.entries.filter(entry => graph.reviewTags(entry).includes(tag))
+    .map(({ program, year, form, question }) => [program, year, form, question].join(":")).sort();
+  assert.deepEqual(matching(conditionalTag), ["amc12:2021:D:23", "amc12:2025:B:18", "amc8:2019::15"]);
+  assert.deepEqual(matching(tangentTag), ["aime:2026:II:6"]);
+  assert.equal(graph.forItem({ id: "contest-conditional-expectation" }).id, "data");
+  for (const [question, tag] of [
+    [["amc12", 2022, "B", 12], "complementary-probability"],
+    [["amc12", 2023, "B", 16], "modular-arithmetic"],
+    [["aime", 2022, "I", 3], "triangle-interior-exterior-angles"]
+  ]) {
+    const item = reference.referenceFor(...question);
+    assert.ok(!item.sourceConcepts.includes(tag));
+    assert.ok(graph.reviewTags(item).includes(tag));
+  }
 });
