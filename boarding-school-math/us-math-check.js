@@ -12,7 +12,7 @@
       submit: "답안 제출", results: "진단 결과", score: answered => `정답 · ${answered}문항 응답`,
       scope: "이번 문항의 결과를 보고 복습 순서를 정하세요.", units: "단원별 결과",
       unitScore: (correct, total, blank) => `${correct}/${total} 정답 · 미응답 ${blank}문항`,
-      reviewUnit: "단원 복습", practiceUnit: "단원 더 풀기",
+      reviewUnit: "단원 복습", practiceUnit: "단원 더 풀기", reviewLesson: "관련 개념 복습",
       review: "문항별 풀이", mine: "내 답", answer: "정답", unanswered: "미응답",
       right: "정답", wrong: "오답", retry: "다시 풀기", missing: "과정 목록에서 진단할 과정을 고르세요."
     },
@@ -26,7 +26,7 @@
       submit: "Submit answers", results: "Check results", score: answered => `correct · ${answered} answered`,
       scope: "Use this set of results to decide what to review first.", units: "Results by unit",
       unitScore: (correct, total, blank) => `${correct} of ${total} correct · ${blank} unanswered`,
-      reviewUnit: "Review unit", practiceUnit: "Practise this unit",
+      reviewUnit: "Review unit", practiceUnit: "Practise this unit", reviewLesson: "Review this concept",
       review: "Worked solutions", mine: "Your answer", answer: "Correct answer", unanswered: "Unanswered",
       right: "Correct", wrong: "Incorrect", retry: "Try again", missing: "Choose a course from the course list."
     },
@@ -40,7 +40,7 @@
       submit: "提交答案", results: "诊断结果", score: answered => `答对题数 · 已答${answered}题`,
       scope: "根据这组题的结果安排复习顺序。", units: "各单元结果",
       unitScore: (correct, total, blank) => `答对${correct}题，共${total}题 · 未作答${blank}题`,
-      reviewUnit: "复习单元", practiceUnit: "继续练习",
+      reviewUnit: "复习单元", practiceUnit: "继续练习", reviewLesson: "复习相关概念",
       review: "逐题解析", mine: "你的答案", answer: "正确答案", unanswered: "未作答",
       right: "答对", wrong: "答错", retry: "再做一次", missing: "请从课程列表选择要诊断的课程。"
     }
@@ -81,6 +81,66 @@
   }
 
   const items = bank ? course.units.flatMap(unit => bank[unit.id].map(item => ({ ...item, unit }))) : [];
+
+  const attemptKey = bank && `gfield:us-course-check:v1:${course.id}`;
+  const signature = bank && JSON.stringify(items.map(item => [item.prompt[1], item.choices, item.answer]));
+  let attemptId = null;
+
+  function readAttempt() {
+    if (!attemptKey) return null;
+    try {
+      return JSON.parse(sessionStorage.getItem(attemptKey));
+    } catch (_error) {
+      return null;
+    }
+  }
+
+  function updateAttemptUrl(id) {
+    const url = new URL(location.href);
+    if (id) url.searchParams.set("attempt", id);
+    else url.searchParams.delete("attempt");
+    url.searchParams.delete("question");
+    history.replaceState(null, "", url);
+  }
+
+  function saveAttempt() {
+    const id = globalThis.crypto?.randomUUID?.() ?? String(Date.now());
+    try {
+      sessionStorage.setItem(attemptKey, JSON.stringify({ id, signature, answers: [...answers] }));
+    } catch (_error) {
+      return;
+    }
+    attemptId = id;
+    updateAttemptUrl(id);
+  }
+
+  function restoreAttempt(id) {
+    const saved = readAttempt();
+    if (!saved || saved.id !== id || saved.signature !== signature || !Array.isArray(saved.answers) ||
+        !saved.answers.length || saved.answers.length > items.length || !saved.answers.every(entry => Array.isArray(entry) && entry.length === 2 &&
+          Number.isInteger(entry[0]) && items[entry[0] - 1]?.choices[entry[1]] !== undefined &&
+          Number.isInteger(entry[1]))) return false;
+    saved.answers.forEach(([number, choice]) => answers.set(number, choice));
+    attemptId = id;
+    showResults();
+    return true;
+  }
+
+  function workbookLink(unit, title, lesson, number) {
+    const node = link(unit.href, title);
+    const url = new URL(node.href);
+    if (lesson) url.hash = `lesson-${unit.id}-${lesson}`;
+    if (attemptId) {
+      url.searchParams.set("checkAttempt", attemptId);
+      if (number) url.searchParams.set("checkQuestion", String(number));
+    } else {
+      node.target = "_blank";
+      node.rel = "noopener";
+    }
+    node.href = url.href;
+    return node;
+  }
+
 
   function updateProgress() {
     $("check-progress").textContent = copy[locale].progress(answers.size, items.length);
@@ -151,7 +211,7 @@
       const card = element("article");
       card.dataset.unit = unit.id;
       card.append(element("strong", unitTitle(unit)), element("span", c.unitScore(correctCount, entries.length, blankCount)),
-        link(unit.href, correctCount === entries.length ? c.practiceUnit : c.reviewUnit));
+        workbookLink(unit, correctCount === entries.length ? c.practiceUnit : c.reviewUnit));
       units.append(card);
     });
     $("check-summary").replaceChildren(score, element("p", c.scope, "mock-result-boundary"), element("h3", c.units), units);
@@ -159,10 +219,13 @@
       const card = element("article");
       card.dataset.correct = answer === undefined ? "blank" : String(right);
       const status = answer === undefined ? c.unanswered : right ? c.right : c.wrong;
-      card.append(element("h3", `${c.question(number)} · ${status}`), math("p", item.prompt[locales.indexOf(locale)]));
+      const heading = element("h3", `${c.question(number)} · ${status}`);
+      heading.id = `check-result-${number}`;
+      heading.tabIndex = -1;
+      card.append(heading, math("p", item.prompt[locales.indexOf(locale)]));
       if (answer !== undefined) card.append(math("p", `${c.mine} · ${item.choices[answer]}`));
       card.append(math("p", `${c.answer} · ${item.choices[item.answer]}`), math("p", item.solution[locales.indexOf(locale)]));
-      if (!right) card.append(link(item.unit.href, c.reviewUnit));
+      if (!right) card.append(workbookLink(item.unit, c.reviewLesson, item.lesson, number));
       return card;
     }));
   }
@@ -208,8 +271,7 @@
     render();
     $("check-questions").querySelector("button").focus();
   });
-  $("check-submit").addEventListener("click", () => {
-    if (!answers.size || view !== "exam") return;
+  function showResults() {
     result = items.map((item, index) => {
       const number = index + 1;
       const answer = answers.get(number);
@@ -217,14 +279,31 @@
     });
     view = "results";
     render();
+  }
+
+  $("check-submit").addEventListener("click", () => {
+    if (!answers.size || view !== "exam") return;
+    saveAttempt();
+    showResults();
     $("check-result-title").focus();
   });
   $("check-retry").addEventListener("click", () => {
+    if (attemptId && readAttempt()?.id === attemptId) {
+      try { sessionStorage.removeItem(attemptKey); } catch (_error) {}
+    }
+    attemptId = null;
+    updateAttemptUrl(null);
     answers.clear();
     result = null;
     view = "start";
     render();
     $("check-start").focus();
   });
-  render();
+  if (q.has("attempt") && restoreAttempt(q.get("attempt"))) {
+    const number = Number(q.get("question"));
+    if (Number.isInteger(number) && items[number - 1]) $(`check-result-${number}`).focus();
+  } else {
+    if (q.has("attempt")) updateAttemptUrl(null);
+    render();
+  }
 })();

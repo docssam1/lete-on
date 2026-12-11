@@ -5,6 +5,8 @@ html, body { margin:0; background:#f6f4f8; color:var(--book-ink); font-family:va
 .skip-link:focus { left:8px; }
 .workbook-header { min-height:54px; padding:0 max(24px,calc((100% - 1100px)/2)); display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--book-rule); background:#fff; color:var(--book-violet-dark); font-size:14px; font-weight:750; }
 .workbook-header a { color:inherit; text-decoration:none; }
+.workbook-check-return { display:inline-flex; align-items:center; min-height:44px; margin-bottom:8px; color:var(--book-violet-dark); text-underline-offset:3px; }
+.workbook-check-return:focus-visible { outline:3px solid #a789d1; outline-offset:3px; }
 .workbook-language { display:flex; flex-wrap:wrap; gap:4px; padding:6px 0; }
 .workbook-language button { min-height:44px; padding:4px 10px; border:1px solid transparent; border-radius:6px; background:transparent; color:inherit; font:inherit; cursor:pointer; }
 .workbook-language button[aria-pressed="true"] { border-color:var(--book-rule); background:var(--book-lavender); }

@@ -25,6 +25,23 @@ test('the US curriculum preserves the selected language in the workbook and the 
  await page.close();
 });
 
+test('all course check questions point to a lesson in their own published workbook unit', () => {
+ const banks = require('../assessment/us-course-check-items.js');
+ let count = 0;
+ for (const [id, units] of Object.entries(banks)) {
+  const course = require('../curriculum/' + id + '-course.js');
+  for (const [unitId, questions] of Object.entries(units)) {
+   const unit = course.units.find(entry => entry.id === unitId);
+   assert.ok(unit, id + ' ' + unitId);
+   for (const question of questions) {
+    assert.ok(Number.isInteger(question.lesson) && unit.lessons[question.lesson - 1], id + ' ' + question.prompt[1]);
+    count++;
+   }
+  }
+ }
+ assert.equal(count, 85);
+});
+
 test('Algebra 1, Algebra 2, Geometry and Precalculus diagnose every unit and link review to the same workbook and language', async () => {
  const banks = require('../assessment/us-course-check-items.js');
  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -69,10 +86,39 @@ test('Algebra 1, Algebra 2, Geometry and Precalculus diagnose every unit and lin
    const href = new URL(await reviewLink.getAttribute('href'));
    assert.equal(href.searchParams.get('unit'), firstUnit);
    assert.equal(href.searchParams.get('locale'), locale);
-   await reviewLink.click();
+   assert.equal(href.hash, '');
+   assert.match(href.searchParams.get('checkAttempt'), /^[a-f0-9-]{8,40}$/);
+   const question = page.locator('#check-review article[data-correct="false"]');
+   const lessonLink = question.locator('a');
+   const expectedLessonId = 'lesson-' + firstUnit + '-' + entries[1].lesson;
+   assert.equal(new URL(await lessonLink.getAttribute('href')).hash, '#' + expectedLessonId);
+   await lessonLink.click();
    await page.waitForURL(/workbook\.html/);
    assert.equal(await page.locator('html').getAttribute('lang'), locale);
    assert.equal(new URL(page.url()).searchParams.get('unit'), firstUnit);
+   assert.equal(await page.locator('#edition-select').inputValue(), 'student');
+   const lesson = page.locator('#' + expectedLessonId);
+   const back = lesson.locator('a.workbook-check-return');
+   await page.waitForFunction(id => document.activeElement.closest('.lesson-page')?.id === id, expectedLessonId);
+   assert.equal(await page.locator('#' + expectedLessonId + ' + .practice-page').count(), 1);
+   if (locale !== 'ko') assert.doesNotMatch(await lesson.locator('.lesson-title').innerText(), /[가-힣]/);
+   await page.emulateMedia({ media: 'print' });
+   assert.equal(await back.isVisible(), false);
+   await page.emulateMedia({ media: 'screen' });
+   await page.locator('[data-locale="' + alternateLocale + '"]').click();
+   assert.equal(new URL(await back.getAttribute('href')).searchParams.get('locale'), alternateLocale);
+   await back.click();
+   await page.waitForURL(/us-math-check/);
+   assert.equal(await page.locator('html').getAttribute('lang'), alternateLocale);
+   assert.equal(await page.locator('#check-summary .mock-score strong').innerText(), `1 / ${questionCount}`);
+   assert.equal(await page.locator(':focus').getAttribute('id'), 'check-result-2');
+   await page.reload();
+   assert.equal(await page.locator('#check-review article[data-correct="false"]').count(), 1);
+   await page.locator('#check-retry').click();
+   const expiredUrl = new URL(base + '/us-math-check.html');
+   expiredUrl.search = new URLSearchParams({course,locale,attempt:href.searchParams.get('checkAttempt')});
+   await page.goto(expiredUrl.href);
+   assert.equal(await page.locator('#check-start').isVisible(), true);
   }
  }
  assert.deepEqual(errors, []);

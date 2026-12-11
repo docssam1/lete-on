@@ -9,6 +9,36 @@
   if (!course || !host) throw new Error("GFIELD_MATH_WORKBOOK_SOURCE_MISSING");
   const query = new URLSearchParams(location.search);
 
+  const checkAttempt = query.get("checkAttempt");
+  const checkCourse = course.id === "gfield-algebra-1-v1" ? "algebra-1" : course.id;
+  const fromCheck = /^[a-f0-9-]{8,40}$/.test(checkAttempt || "") &&
+    ["algebra-1", "algebra-2", "geometry", "precalculus"].includes(checkCourse);
+  const checkReturn = fromCheck ? node("a", "workbook-check-return screen-only") : null;
+  const linkedLesson = () => document.getElementById(location.hash.slice(1))?.closest(".lesson-page");
+
+  function updateCheckReturn(language) {
+    const locale = language === "en-SG" ? "en" : language;
+    const labels = { ko: "← 진단 결과로 돌아가기", en: "← Back to check results", "zh-Hans": "← 返回诊断结果" };
+    const url = new URL("./us-math-check.html", location.href);
+    url.searchParams.set("course", checkCourse);
+    url.searchParams.set("attempt", checkAttempt);
+    url.searchParams.set("locale", Object.hasOwn(labels, locale) ? locale : "ko");
+    const question = query.get("checkQuestion");
+    if (/^[1-9]\d?$/.test(question || "")) url.searchParams.set("question", question);
+    checkReturn.href = url.href;
+    checkReturn.textContent = labels[locale] || labels.ko;
+  }
+
+  if (checkReturn) {
+    checkReturn.dataset.contentOriginal = "";
+    updateCheckReturn(window.GFIELDContentI18n?.current() || document.documentElement.lang);
+    document.querySelector("[data-boarding-language-buttons]")?.addEventListener("click", event => {
+      const language = event.target.closest("button[data-locale]")?.dataset.locale;
+      if (language) updateCheckReturn(language);
+    });
+  }
+
+
   function node(tag, className, content) {
     const element = document.createElement(tag);
     if (className) element.className = className;
@@ -62,8 +92,9 @@
     labelPage(sheet);
     host.append(sheet);
   }
-  function addLessonPage(unitIndex, lesson, lessonIndex, edition) {
+  function addLessonPage(unit, unitIndex, lesson, lessonIndex, edition) {
     const sheet = page("lesson-page");
+    sheet.id = `lesson-${unit.id}-${lessonIndex + 1}`;
     sheet.append(node("p", "running-label", "단원 " + String(unitIndex + 1).padStart(2, "0") + " · 차시 " + String(lessonIndex + 1).padStart(2, "0")));
     sheet.append(node("h2", "lesson-title", lesson.title));
     sheet.append(node("p", "objective", lesson.objective));
@@ -125,7 +156,7 @@
     units.forEach(function (unit) {
       const unitIndex = course.units.indexOf(unit);
       addUnitPage(unit, unitIndex);
-      unit.lessons.forEach(function (lesson, lessonIndex) { addLessonPage(unitIndex, lesson, lessonIndex, edition); });
+      unit.lessons.forEach(function (lesson, lessonIndex) { addLessonPage(unit, unitIndex, lesson, lessonIndex, edition); });
     });
     const lessonCount = units.reduce(function (sum, unit) { return sum + unit.lessons.length; }, 0);
     const questionCount = units.reduce(function (sum, unit) { return sum + unit.lessons.reduce(function (subtotal, lesson) { return subtotal + lesson.practice.length; }, 0); }, 0);
@@ -135,10 +166,12 @@
     const url = new URL(location.href);
     if (unitSelect.value === "all") url.searchParams.delete("unit"); else url.searchParams.set("unit", unitSelect.value);
     url.searchParams.set("edition", edition);
+    if (url.hash.startsWith("#lesson-") && !linkedLesson()) url.hash = "";
     history.replaceState({}, "", url);
     document.title = (units.length === 1 ? units[0].title : course.title) + " · " + (edition === "teacher" ? "교사용" : "학생용") + " · GFIELD Math";
     printButton.textContent = edition === "teacher" ? "교사용 자료 인쇄 · PDF 저장" : "학생용 교재 인쇄 · PDF 저장";
     printButton.disabled = false;
+    if (checkReturn) (linkedLesson() || document.querySelector(".workbook-controls")).prepend(checkReturn);
   }
   course.units.forEach(function (unit, index) {
     const option = node("option", "", String(index + 1).padStart(2, "0") + " · " + unit.title);
@@ -150,4 +183,12 @@
   editionSelect.addEventListener("change", render);
   printButton.addEventListener("click", function () { window.print(); });
   render();
+  const startLesson = linkedLesson();
+  if (startLesson) {
+    startLesson.tabIndex = -1;
+    requestAnimationFrame(() => {
+      startLesson.focus({ preventScroll: true });
+      startLesson.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+  }
 })();
