@@ -654,7 +654,14 @@ test("2019 score-count ranges follow the selected form and source in each interf
   await mark(page, 15, 25);
   const panel = page.locator("#amc-historical-score-counts");
   const position = panel.locator("#amc-historical-counts-position");
-  await panel.locator("summary").click();
+  const countsLink = page.locator('#paper-score-overview a[href="#amc-historical-score-counts"]');
+  const summaryLink = page.locator('#paper-score-overview a[href="#amc-cohort-reference"]');
+  assert.equal(await countsLink.textContent(), "점수별 인원 보기");
+  assert.equal(await panel.getAttribute("open"), null);
+  await countsLink.focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await panel.getAttribute("open"), "");
+  assert.equal(new URL(page.url()).hash, "#amc-historical-score-counts");
   assert.match(await panel.locator("summary").textContent(), /응시 인원 범위/);
   assert.match(await panel.locator("#amc-historical-counts-scope").textContent(), /그래프 표본 23,832명/);
   assert.match(await position.textContent(), /20,883–21,051명 · 동점 281–286명 · 높은 점수 2,500–2,663명/);
@@ -678,6 +685,10 @@ test("2019 score-count ranges follow the selected form and source in each interf
   await page.goto(base + "/competition-paper-review.html?grade=9&program=amc10&year=2019&form=A&locale=ko");
   await mark(page, 15, 25);
   assert.equal(await panel.isVisible(), false);
+  assert.equal(await countsLink.count(), 0);
+  assert.equal(await summaryLink.textContent(), "성적 자료 보기");
+  await summaryLink.click();
+  assert.equal(new URL(page.url()).hash, "#amc-cohort-reference");
   const stats = page.locator("#amc-cohort-stats");
   const note = page.locator("#amc-cohort-source-note");
   assert.match(await stats.textContent(), /전체 응시 42,101명 · 학교 1,920곳 · 평균 51.66 · 만점 22명/);
@@ -691,8 +702,35 @@ test("2019 score-count ranges follow the selected form and source in each interf
     await page.locator("[data-boarding-content-locale]").selectOption(locale);
     await page.waitForFunction(pattern => new RegExp(pattern).test(document.querySelector("#amc-cohort-stats").textContent), expected.source);
     assert.match(await note.textContent(), sourceNote);
+    assert.equal(await summaryLink.textContent(), locale === "en" ? "View archived results" : "查看成绩存档");
   }
   await page.close();
+});
+
+test("exact AMC score counts show all three positions in the same cohort", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(base + "/competition-paper-review.html?grade=9&program=amc10&year=2020&form=A&locale=ko");
+    await mark(page, 15, 25);
+    const countsLink = page.locator('#paper-score-overview a[href="#amc-historical-score-counts"]');
+    await countsLink.click();
+    const position = page.locator("#amc-historical-counts-position");
+    for (const [locale, label, expected] of [
+      ["ko", "점수별 인원 보기", /낮은 점수 31,557명 · 같은 점수 479명 · 높은 점수 3,974명/],
+      ["en", "View counts by score", /31,557 below your score · 479 at your score · 3,974 above your score/],
+      ["zh-Hans", "查看各分数的人数", /31,557 人低于你的分数 · 479 人与你同分 · 3,974 人高于你的分数/]
+    ]) {
+      await page.locator("[data-boarding-content-locale]").selectOption(locale);
+      await page.waitForFunction(pattern => new RegExp(pattern).test(document.querySelector("#amc-historical-counts-position").textContent), expected.source);
+      assert.match(await position.textContent(), expected);
+      assert.equal(await countsLink.textContent(), label);
+      assert.equal(await page.locator('#amc-historical-score-counts [aria-current="true"] th').textContent(), "90");
+    }
+    assert.match(await page.locator("#amc-historical-counts-scope").textContent(), /36,010/);
+    assert.equal(await page.locator('.paper-score-fact a[href="#amc-cohort-reference"]').count(), 0);
+  } finally {
+    await page.close();
+  }
 });
 
 test("EduView chart ranges show scores with identified bars and keep official cutoffs visible", async function () {

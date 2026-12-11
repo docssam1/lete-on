@@ -77,26 +77,32 @@
 
     const overall = document.getElementById("amc8-overall-cohort-reference");
     const hasOverall = overall && !overall.hidden;
-    const aimeCounts = isAime && document.getElementById("aime-score-counts");
-    const hasAimeCounts = aimeCounts && !aimeCounts.hidden;
+    const scoreCounts = document.getElementById(isAime ? "aime-score-counts" : "amc-historical-score-counts");
+    const amcSummary = !isAime && document.getElementById("amc-cohort-reference");
+    const hasScoreCounts = scoreCounts && !scoreCounts.hidden && (isAime || amcSummary && !amcSummary.hidden);
     const aimeSummary = isAime && document.getElementById("aime-archived-summary");
     const hasAimeSummary = aimeSummary && !aimeSummary.hidden;
     let bandText = "이 회차의 전체 응시자 기준점 자료가 아직 없어요.";
     if (hasOverall) bandText = sourceText(document.getElementById("amc8-overall-cohort-result"));
     if (hasAimeSummary) bandText = document.getElementById("aime-archived-summary-cohort-stats").textContent;
-    if (hasAimeCounts) bandText = document.getElementById("aime-score-counts-position").textContent;
+    const showCountSummary = hasScoreCounts && !position && (isAime || !hasOverall);
+    if (showCountSummary) {
+      const id = isAime ? "aime-score-counts-position" : "amc-historical-counts-position";
+      bandText = document.getElementById(id).textContent;
+    }
     if (!result.complete) bandText = "답안 입력 후 비교";
     if (position) bandText = position.reached ? position.reached.label + "점 이상" : position.minimum.label + "점 미만";
     let bandLabel = "분포 기준 구간";
     let bandNote = position ? "같은 연도·시험형의 전체 응시자 기준점" : "";
     if (!position && hasOverall) bandLabel = "전체 응시자 비교";
-    if (!position && isAime) {
-      bandLabel = "같은 회차 비교";
-      if (hasAimeSummary) bandNote = document.getElementById("aime-archived-summary-scope").textContent;
-      if (hasAimeCounts) bandNote = document.getElementById("aime-score-counts-method").textContent;
+    if (!position && (isAime || showCountSummary)) bandLabel = "같은 회차 비교";
+    if (!position && hasAimeSummary) bandNote = document.getElementById("aime-archived-summary-scope").textContent;
+    if (showCountSummary) {
+      const id = isAime ? "aime-score-counts-method" : "amc-historical-counts-scope";
+      bandNote = document.getElementById(id).textContent;
     }
     const bandCard = card(bandLabel, bandText, bandNote, "paper-score-band");
-    if (!position && (hasAimeSummary || hasAimeCounts)) {
+    if (!position && (hasAimeSummary || showCountSummary)) {
       bandCard.querySelector("dd").setAttribute("data-content-original", "");
       bandCard.querySelector("p").setAttribute("data-content-original", "");
     }
@@ -112,12 +118,15 @@
       bandCard.append(source);
     }
     if (hasOverall && !position) bandCard.append(link("전체 응시자 자료 자세히 보기", "#amc8-overall-cohort-reference"));
-    if (hasAimeCounts) {
-      const countsLink = link("점수별 인원 보기", "#aime-score-counts");
-      countsLink.addEventListener("click", function () { aimeCounts.open = true; });
+    if (hasScoreCounts) {
+      const countsLink = link("점수별 인원 보기", "#" + scoreCounts.id);
+      countsLink.addEventListener("click", function () { scoreCounts.open = true; });
       bandCard.append(countsLink);
     }
     if (hasAimeSummary) bandCard.append(link("성적 자료 보기", "#aime-archived-summary"));
+    if (amcSummary && !amcSummary.hidden && !hasScoreCounts && !hasOverall) {
+      bandCard.append(link("성적 자료 보기", "#amc-cohort-reference"));
+    }
     facts.append(bandCard);
 
     const cutoffSection = document.getElementById("amc-aime-cutoff-reference");

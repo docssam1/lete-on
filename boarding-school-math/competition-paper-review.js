@@ -1728,17 +1728,17 @@
     const labels = {
       ko: { title: "점수별 응시 인원", score: "점수", people: "응시 인원", source: "MAA 보존본 ↗",
         full: n => `MAA 점수표 표본 ${n}명`, partial: minimum => `MAA 보존본은 ${minimum}점부터 확인할 수 있어요.`,
-        below: (count, ties) => `내 점수보다 낮은 점수 ${count}명 · 같은 점수 ${ties}명`,
+        position: (below, tied, above) => `내 점수보다 낮은 점수 ${below}명 · 같은 점수 ${tied}명 · 높은 점수 ${above}명`,
         above: (count, ties) => `내 점수보다 높은 점수 ${count}명 · 같은 점수 ${ties}명`,
         unavailable: "내 점수의 응시 인원은 보존본에서 확인할 수 없어요." },
       en: { title: "Number of contestants by score", score: "Score", people: "Contestants", source: "Archived MAA report ↗",
         full: n => `${n} contestants in this MAA table`, partial: minimum => `Archived MAA table covers scores from ${minimum} upward.`,
-        below: (count, ties) => `${count} below your score · ${ties} at your score`,
+        position: (below, tied, above) => `${below} below your score · ${tied} at your score · ${above} above your score`,
         above: (count, ties) => `${count} above your score · ${ties} at your score`,
         unavailable: "Your score is outside the available range." },
       "zh-Hans": { title: "各分数的参赛人数", score: "分数", people: "参赛人数", source: "美国数学协会存档 ↗",
         full: n => `这份美国数学协会表格涵盖 ${n} 名参赛者`, partial: minimum => `存档表格收录 ${minimum} 分及以上的数据。`,
-        below: (count, ties) => `${count} 人的分数低于你的分数 · ${ties} 人与你同分`,
+        position: (below, tied, above) => `${below} 人低于你的分数 · ${tied} 人与你同分 · ${above} 人高于你的分数`,
         above: (count, ties) => `${count} 人的分数高于你的分数 · ${ties} 人与你同分`,
         unavailable: "存档表格未收录你的分数。" },
     };
@@ -1760,7 +1760,7 @@
     setText("amc-historical-counts-position", !position ? (isChartRange ? rangeCopy.unavailable : copy.unavailable)
       : isChartRange ? rangeCopy.position(renderRange(position.below), renderRange(position.tied), renderRange(position.above))
       : position.below === null ? copy.above(renderNumber(position.above), renderNumber(position.tied))
-      : copy.below(renderNumber(position.below), renderNumber(position.tied)));
+      : copy.position(renderNumber(position.below), renderNumber(position.tied), renderNumber(position.above)));
     const link = $("amc-historical-counts-source");
     link.href = ref.sourceUrl;
     link.textContent = isChartRange ? rangeCopy.source : copy.source;

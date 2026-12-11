@@ -1,3 +1,9 @@
+### 2026-12-11 · AMC 채점 결과의 회차별 응시 인원
+
+- AMC 8·10·12 채점 결과에서 해당 회차의 점수별 응시 인원표를 바로 열 수 있다. 전체 표가 있으면 내 점수보다 낮은 인원, 같은 점수 인원, 높은 인원을 표시한다. 일부 점수만 남아 있는 성적표와 그래프에서 읽은 인원 범위는 각 자료의 범위를 함께 표시한다.
+- 2019 AMC 10 A는 42,101명과 평균 51.66점이 있는 회차 통계로 연결하고, B는 23,832명 자료에서 점수별 인원 범위를 연다. 2020 AMC 10 A에서 90점의 아래·동점·위 인원 합이 자료 표본 36,010명과 일치했다. 세 언어, 회차 전환, 키보드로 인원표 열기와 관련 자동 검사 52건이 통과했다.
+- MAA 규정은 2026 AMC 10·12 성적 확정과 AIME 초대를 12월 중순 일정으로 안내한다. 중국·대만의 개인 성적 조회 공지와 공개 통계 목록을 대조했다. 점수별 인원 또는 인원 범위를 확보한 회차는 최근 60개 중 51개다. [MAA 규정 2쪽](https://maa.org/wp-content/uploads/2026/10/2026-2027-AMC-8-10-12-Policies.pdf#page=2) · [중국 주관처 공지](https://amcclub.org.cn/news/4698/) · [대만 주관처 공지](https://www.99cef.org.tw/16438/)
+
 ### 2026-12-11 · Grade 9–12 학교별 과목 순서 비교
 
 - 보딩 로드맵에서 앤도버·엑서터·초트의 과목 순서와 선수 조건을 비교할 수 있다. 앤도버의 대수·기하 통합과 배치 평가, 엑서터 Math 3 이후 선택 과목, 초트의 Algebra I·Geometry·Algebra II 순서를 각 학교 문서에 대조했다. 초트는 확인한 2025–26 과정표를 표시한다. [앤도버 2026–27 과정표](https://d2e3a5v56wj8r4.cloudfront.net/files/CourseOfStudy.pdf#page=60) · [엑서터 수학 과정](https://exeter.edu/academics/departments/mathematics/) · [초트 2025–26 과정표](https://resources.finalsite.net/images/v1741789384/choate/j6zwjfc6frnfrwof05dq/Choate-Rosemary-Hall--Course-Catalogue-25-26--optimized.pdf#page=67)
