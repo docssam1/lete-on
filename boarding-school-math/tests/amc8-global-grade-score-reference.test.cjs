@@ -187,3 +187,33 @@ test("review results keep the 2009 all-school distribution separate from the Kor
   assert.match(script, /2019 MAA Overall 성적 보고서 이미지/);
   assert.match(script, /2022 MAA Overall 점수×학년 보고서 이미지/);
 });
+
+test("2020 AMC 8 validates each recorded grade against the published upper-band cohort", function () {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const grade = require("../competition/amc8-global-grade-score-reference.js");
+  const overall = require("../competition/amc-historical-score-count-reference.js");
+  const csv = fs.readFileSync(path.join(__dirname, "../competition/historical-amc-grade/amc8-2020-overall-and-grade-upper-counts.csv"), "utf8");
+  const rows = csv.trim().split("\n").slice(1).map(line => line.split(","));
+  const source = overall.referenceFor("amc8", 2020, "");
+  assert.equal(source.scoreStep, 1);
+  assert.equal(source.counts.reduce((a, b) => a + b, 0), 21036);
+  assert.equal(rows.length, 14);
+  const totals = [0, 0, 0, 0];
+  for (const [p, y, score, g5, g6, g7, g8, unknown, all] of rows) {
+    assert.deepEqual([p, Number(y)], ["amc8", 2020]);
+    const scoreNumber = Number(score);
+    const groupCounts = [g5, g6, g7, g8].map(Number);
+    assert.equal(groupCounts.reduce((a, b) => a + b, Number(unknown)), Number(all));
+    assert.equal(overall.positionFor(source, scoreNumber).tied, Number(all));
+    for (const [i, n] of groupCounts.entries()) {
+      const r = grade.upperReferenceFor(2020, i + 5, scoreNumber);
+      assert.equal(r.participantsAtScore, n);
+      assert.equal(r.strictlyHigherCount, totals[i]);
+      totals[i] += n;
+    }
+  }
+  assert.equal(grade.upperReferenceFor(2020, 8, 11), null);
+  assert.equal(grade.upperReferenceFor(2020, 9, 20), null);
+  assert.equal(grade.upperReferenceFor(2020, 4, 20).gradeGroup, "<=5");
+});

@@ -148,5 +148,28 @@
     });
   }
 
-  return Object.freeze({ referenceFor: referenceFor, comparisonFor: comparisonFor });
+  const upper2020 = Object.freeze({
+    "<=5": Object.freeze([262, 218, 169, 136, 106, 89, 52, 41, 11, 15, 9, 7, 7, 3]),
+    "6": Object.freeze([889, 756, 583, 423, 321, 211, 138, 84, 41, 26, 12, 11, 7, 2]),
+    "7": Object.freeze([1550, 1369, 1148, 889, 654, 439, 326, 234, 125, 83, 48, 38, 30, 13]),
+    "8": Object.freeze([1931, 1725, 1550, 1171, 958, 662, 499, 327, 221, 160, 85, 57, 62, 39]),
+  });
+  function upperReferenceFor(year, grade, score) {
+    const number = Number(grade);
+    const group = number === 4 || number === 5 ? "<=5" : String(number);
+    const minimum = 12;
+    const counts = upper2020[group];
+    const index = Number(score) - minimum;
+    if (Number(year) !== 2020 || !counts || !Number.isInteger(index) || index < 0 || index >= counts.length) return null;
+    return Object.freeze({
+      year: 2020, score: Number(score), minimum, gradeGroup: group,
+      gradeLabel: group === "<=5" ? "5학년 이하" : `${group}학년`,
+      participantsAtScore: counts[index],
+      recordedParticipants: counts.reduce((total, count) => total + count, 0),
+      strictlyHigherCount: counts.slice(index + 1).reduce((total, count) => total + count, 0),
+      sourceUrl: "https://p4.itc.cn/q_70/images03/20211102/a4ad87e8dd784c70ac8254329c93a1e0.png",
+      reportUrl: "https://www.testdaily.cn/52247/"
+    });
+  }
+  return Object.freeze({ referenceFor, comparisonFor, upperReferenceFor });
 });

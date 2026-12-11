@@ -1139,6 +1139,7 @@
     const globalGradeScoreSection = $("amc8-global-grade-score-reference");
     const globalGradeScore = selectedFormat().id === "amc8" && result.complete && result.scoreEstimate && globalGradeScoreReference
       ? globalGradeScoreReference.referenceFor(selectedYear, grade, result.scoreEstimate.points)
+        || globalGradeScoreReference.upperReferenceFor(selectedYear, grade, result.scoreEstimate.points)
       : null;
     const globalGradeComparison = selectedFormat().id === "amc8" && result.complete && result.scoreEstimate && globalGradeScoreReference
       ? globalGradeScoreReference.comparisonFor(selectedYear, grade, result.scoreEstimate.points)
@@ -1148,7 +1149,16 @@
     const globalGradeComparisonBody = $("amc8-global-grade-comparison-body");
     globalGradeComparisonWrap.hidden = !globalGradeComparison;
     globalGradeComparisonBody.replaceChildren();
-    if (globalGradeScore) {
+    const upperGrade = globalGradeScore?.minimum;
+    $("amc8-global-grade-full-note").hidden = Boolean(upperGrade);
+    if (upperGrade) {
+      const count = new Intl.NumberFormat("ko-KR");
+      setText("amc8-global-grade-score-summary", `2020 AMC 8 · ${globalGradeScore.gradeLabel} · ${globalGradeScore.score}/25점 · 12점 이상 기록 ${count.format(globalGradeScore.recordedParticipants)}명`);
+      setText("amc8-global-grade-score-value", `이 학년 그룹에서 내 점수보다 높은 점수 ${count.format(globalGradeScore.strictlyHigherCount)}명 · 동점 ${count.format(globalGradeScore.participantsAtScore)}명`);
+      setText("amc8-global-grade-score-note", "보존된 MAA 학년별 점수표는 12점부터 확인할 수 있어요.");
+      $("amc8-global-grade-score-source").href = globalGradeScore.sourceUrl;
+      $("amc8-global-grade-report-source").href = globalGradeScore.reportUrl;
+    } else if (globalGradeScore) {
       setText("amc8-global-grade-score-summary", `${globalGradeScore.year} AMC 8 · ${globalGradeScore.gradeLabel} · ${globalGradeScore.score}/25점 · 해당 점수 ${globalGradeScore.participantsAtScore.toLocaleString("en-US")}명 · 학년 표본 ${globalGradeScore.gradeParticipants.toLocaleString("en-US")}명`);
       setText("amc8-global-grade-score-value", `점수보다 낮은 응시자 ${globalGradeScore.strictlyLowerShare.toFixed(2)}% · ${globalGradeScore.strictlyLowerCount.toLocaleString("en-US")}/${globalGradeScore.gradeParticipants.toLocaleString("en-US")}명`);
       const globalScoreNote = {
@@ -1654,7 +1664,7 @@
     link.textContent = isChartRange ? rangeCopy.source : copy.source;
     const entries = [];
     (ref.countRanges || ref.counts).forEach(function (count, index) {
-      const score = ref.plottedScores ? ref.plottedScores[index] : ref.minimum + index * library.step;
+      const score = ref.plottedScores ? ref.plottedScores[index] : ref.minimum + index * (ref.scoreStep || library.step);
       if (score === null) return;
       const row = document.createElement("tr");
       if (score === points) { row.className = "is-current"; row.setAttribute("aria-current", "true"); }

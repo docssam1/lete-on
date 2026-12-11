@@ -1,3 +1,8 @@
+### 2026-12-11 · 2020 AMC 8 전체·학년별 상위 점수표
+
+- MAA 보존 점수표에서 12–25점의 14개 행을 찾았다. 표시 구간은 전체 21,036명이며 학년 열의 합이 모든 점수 행의 전체 인원과 일치한다. 답안을 채점한 뒤 전체와 선택 학년 그룹에서 동점 인원과 더 높은 점수를 받은 인원을 확인할 수 있다. [MAA 학년 점수표 보존본](https://www.testdaily.cn/52247)
+- 누적 백분율에 맞는 전체 분모는 56,095–56,101명이다. 별도 요약과 문항 응답표의 참가자 수를 합치지 않았다. 18–25점 인원은 공개 Honor Roll 및 Distinguished Honor Roll의 점수별 집계와도 일치한다. [Honor Roll](https://ivyleaguecenter.org/wp-content/uploads/2020/12/2020-amc-8-honor-roll.pdf) · [Distinguished Honor Roll](https://ivyleaguecenter.org/wp-content/uploads/2020/12/2020-amc-8-dist-honor-roll.pdf)
+
 ### 2026-12-11 · 2020 AMC 10B·12B 점수별 인원표
 
 - Sohu에 보존된 MAA 점수표에서 AMC 10B 100.5점 이상 30행·1,575명, AMC 12B 85.5점 이상 41행·2,363명을 확인했다. Apple Vision을 사용하고 원본 이미지의 숫자와 누적 비율을 대조했다. 결과 화면은 보존 범위 안에서 동점자 수와 더 높은 점수를 받은 인원을 보여 준다. [MAA 점수표 보존본](https://www.sohu.com/a/403665922_120086105)

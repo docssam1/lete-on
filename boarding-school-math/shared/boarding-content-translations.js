@@ -17542,6 +17542,18 @@ window.GFIELDContentTranslations = {
     "Grade __GFIELD_0__ · Fall __GFIELD_1__ __GFIELD_2__ __GFIELD_3__ · __GFIELD_5__ recorded at __GFIELD_4__ or higher · Your score __GFIELD_6__/150",
     "__GFIELD_0__ 年级 · __GFIELD_1__ 年秋季 __GFIELD_2__ __GFIELD_3__ · __GFIELD_4__ 分及以上共记录 __GFIELD_5__ 人 · 你的分数 __GFIELD_6__/150"
   ],
+  "2020 AMC 8 · __GFIELD_0__ · __GFIELD_1__/25점 · 12점 이상 기록 __GFIELD_2__명": [
+    "2020 AMC 8 · __GFIELD_0__ · __GFIELD_1__/25 · __GFIELD_2__ recorded at 12 or higher",
+    "2020 AMC 8 · __GFIELD_0__ · __GFIELD_1__/25 分 · 12 分及以上共记录 __GFIELD_2__ 人"
+  ],
+  "이 학년 그룹에서 내 점수보다 높은 점수 __GFIELD_0__명 · 동점 __GFIELD_1__명": [
+    "In this grade group · __GFIELD_0__ above your score · __GFIELD_1__ at your score",
+    "此年级组 · __GFIELD_0__ 人分数较高 · __GFIELD_1__ 人与你同分"
+  ],
+  "보존된 MAA 학년별 점수표는 12점부터 확인할 수 있어요.": [
+    "The archived MAA grade table covers scores of 12 or higher.",
+    "美国数学协会的年级存档表收录 12 分及以上的成绩。"
+  ],
   "같은 학년에서 내 점수보다 높은 점수 __GFIELD_0__명 · 동점 __GFIELD_1__명": [
     "In your grade · __GFIELD_0__ above your score · __GFIELD_1__ at your score",
     "同年级 · __GFIELD_0__ 人分数较高 · __GFIELD_1__ 人与你同分"

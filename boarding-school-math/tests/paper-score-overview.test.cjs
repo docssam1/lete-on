@@ -568,3 +568,26 @@ test("EduView chart ranges show scores with identified bars and keep official cu
   assert.equal(await panel.locator("[aria-current=true]").count(), 0);
   await page.close();
 });
+
+test("2020 AMC 8 shows upper score counts overall and for the selected grade", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto(base + "/competition-paper-review.html?grade=7&program=amc8&year=2020&locale=ko");
+  const chart = page.locator("#amc-historical-score-counts");
+  const grade = page.locator("#amc8-global-grade-score-reference");
+  await mark(page, 20, 25);
+  assert.equal(await chart.locator("tbody tr").count(), 14);
+  assert.equal(await chart.locator("tr[aria-current=true] th").textContent(), "20");
+  assert.equal(await chart.locator("tr[aria-current=true] td").textContent(), "398");
+  assert.match(await chart.locator("#amc-historical-counts-position").textContent(), /높은 점수 714명.*398명/);
+  assert.match(await grade.locator("#amc8-global-grade-score-value").textContent(), /높은 점수 212명 · 동점 125명/);
+  assert.match(await grade.locator("#amc8-global-grade-score-summary").textContent(), /12점 이상 기록 6,946명/);
+  for (const [locale, expected] of [["en", /212 above your score/], ["zh-Hans", /212 人分数较高/]]) {
+    await page.locator("[data-boarding-content-locale]").selectOption(locale);
+    await page.evaluate(function () { GFIELDContentI18n.refresh(); });
+    assert.match(await grade.locator("#amc8-global-grade-score-value").textContent(), expected);
+  }
+  await mark(page, 10, 25);
+  assert.equal(await grade.isVisible(), false);
+  assert.equal(await chart.locator("tr[aria-current=true]").count(), 0);
+  await page.close();
+});

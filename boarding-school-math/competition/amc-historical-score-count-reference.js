@@ -11,6 +11,7 @@
   // The count-table population is distinct from the separate cutoff report.
   const step = 1.5;
   const rows = {
+    "amc8-2020": [12, null, [4634, 4071, 3452, 2623, 2042, 1401, 1015, 686, 398, 284, 154, 113, 106, 57]],
     "amc10-2020-a": [0, 36010, [7, 0, 0, 0, 5, 3, 1, 0, 21, 3, 2, 10, 52, 16, 24, 13, 135, 62, 63, 68, 308, 174, 175, 213, 589, 490, 449, 540, 958, 775, 828, 882, 1368, 1105, 1063, 1089, 1604, 1222, 1089, 1118, 1427, 1006, 1061, 939, 1167, 878, 836, 718, 997, 701, 599, 669, 735, 533, 547, 483, 558, 460, 395, 324, 479, 317, 256, 254, 334, 220, 220, 191, 238, 209, 160, 149, 182, 129, 113, 143, 117, 77, 89, 60, 68, 68, 53, 26, 61, 34, 22, 27, 39, 11, 21, 9, 19, 17, 9, 0, 17, 2, 0, 0, 13]],
     "amc10-2020-b": [100.5, null, [142, 192, 117, 117, 123, 106, 89, 99, 62, 91, 54, 62, 38, 50, 30, 30, 13, 37, 16, 9, 11, 25, 7, 14, 4, 13, 5, 6, 0, 8, 0, 0, 0, 5]],
     "amc10-2021-c": [52.5, null, [755, 1200, 702, 685, 699, 1003, 635, 638, 578, 772, 611, 501, 516, 644, 471, 469, 417, 513, 445, 443, 367, 438, 388, 410, 302, 344, 278, 297, 241, 266, 222, 186, 143, 161, 173, 97, 83, 115, 70, 65, 55, 54, 35, 38, 24, 33, 27, 29, 9, 27, 18, 12, 17, 21, 7, 15, 4, 5, 8, 5, 0, 3, 4, 0, 0, 5]],
@@ -21,9 +22,11 @@
     "amc12-2021-d": [52.5, null, [543, 755, 504, 502, 510, 605, 411, 347, 290, 413, 317, 249, 229, 315, 241, 218, 211, 236, 224, 169, 166, 216, 164, 128, 126, 169, 118, 91, 106, 133, 67, 66, 58, 86, 62, 68, 36, 75, 40, 34, 36, 73, 28, 29, 41, 40, 25, 27, 16, 32, 22, 17, 30, 25, 8, 17, 13, 23, 11, 5, 0, 22, 9, 0, 0, 18]],
   };
   const entries = Object.freeze(Object.fromEntries(Object.entries(rows).map(function ([key, [minimum, participants, counts]]) {
-    const sourceUrl = key.endsWith("-2020-b") ? "https://www.sohu.com/a/403665922_120086105"
+    const scoreStep = key.startsWith("amc8-") ? 1 : step;
+    const sourceUrl = key === "amc8-2020" ? "https://www.testdaily.cn/52247/"
+      : key.endsWith("-2020-b") ? "https://www.sohu.com/a/403665922_120086105"
       : key.endsWith("-2020-a") ? "https://www.testdaily.cn/12172/" : "https://www.testdaily.cn/55839/";
-    return [key, Object.freeze({ minimum, participants, counts: Object.freeze(counts), sourceUrl })];
+    return [key, Object.freeze({ minimum, scoreStep, participants, counts: Object.freeze(counts), sourceUrl })];
   })));
 
   // The MAA report PDFs preserve these two histograms as raster images.
@@ -298,7 +301,7 @@
 
   function positionFor(reference, score) {
     if (!reference || typeof score !== "number") return null;
-    const index = (score - reference.minimum) / step;
+    const index = (score - reference.minimum) / reference.scoreStep;
     if (!Number.isInteger(index) || index < 0 || index >= reference.counts.length) return null;
     const { counts, participants } = reference;
     const above = counts.slice(index + 1).reduce((sum, count) => sum + count, 0);
