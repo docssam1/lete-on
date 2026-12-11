@@ -26,14 +26,14 @@
   // The 2021 I graphic is not used because it may include absent entrants at 0.
   const archived = {
     "2019I": ["us-chart", [38, 85, 159, 273, 321, 408, 400, 350, 248, 154, 135, 81, 34, 14, 17, 13]],
-    "2020I": ["us-chart", [88, 107, 230, 453, 565, 591, 601, 480, 391, 265, 158, 84, 64, 26, 11, 10]],
+    "2020I": ["overall-table", [92, 109, 234, 471, 586, 608, 614, 496, 400, 268, 164, 84, 65, 27, 11, 10], "https://p2.itc.cn/images01/20210620/0528b7d9f176420da01b2482ad9d4b96.jpeg"],
     "2021II": ["forum-transcription", [19, 69, 117, 169, 258, 251, 204, 133, 106, 96, 53, 32, 20, 13, 7, 4]]
   };
-  const archivedEntries = Object.freeze(Object.fromEntries(Object.entries(archived).map(function ([key, [kind, counts]]) {
+  const archivedEntries = Object.freeze(Object.fromEntries(Object.entries(archived).map(function ([key, [kind, counts, reportUrl]]) {
     return [key, Object.freeze({ kind, scoreCounts: Object.freeze(counts),
-      sourceUrl: kind === "us-chart"
+      sourceUrl: reportUrl || (kind === "us-chart"
         ? "https://www.jingsailian.com/news/36883.html"
-        : "https://artofproblemsolving.com/community/c5h2668158p26966389" })];
+        : "https://artofproblemsolving.com/community/c5h2668158p26966389") })];
   })));
   const bands = Object.freeze([
     Object.freeze({ id: "top1", label: "상위 1% 기준" }),

@@ -230,19 +230,21 @@ test("fall 2021 reports provide same-grade ties and upper counts only in the pre
   }
 });
 
-test("2019 chart ranges preserve each form’s printed total and perfect-score count", function () {
+test("archived chart ranges preserve each form’s printed total and perfect-score count", function () {
   const fs = require("node:fs");
   const path = require("node:path");
   const scores = require("../competition/amc-historical-score-count-reference.js");
-  const files = ["amc10-12-2019-b-chart-count-ranges.csv", "amc12a-2019-chart-count-ranges.csv"];
+  const files = ["amc10-12-2019-b-chart-count-ranges.csv", "amc12a-2019-chart-count-ranges.csv", "amc10-12-2021-spring-chart-count-ranges.csv"];
   const rows = files.flatMap(file => fs.readFileSync(path.join(__dirname, "../competition/historical-amc-grade", file), "utf8")
     .trim().split("\n").slice(1).map(row => row.split(",")));
-  for (const [program, form, participants, perfect, ties90] of [
-    ["amc10", "B", 23832, 9, [281, 286]], ["amc12", "A", 34476, 23, [84, 153]], ["amc12", "B", 19116, 10, [153, 158]],
+  for (const [program, year, form, participants, perfect, ties90] of [
+    ["amc10", 2019, "B", 23832, 9, [281, 286]], ["amc12", 2019, "A", 34476, 23, [84, 153]], ["amc12", 2019, "B", 19116, 10, [153, 158]],
+    ["amc10", 2021, "A", 24817, 27, [384, 445]], ["amc10", 2021, "B", 19719, 2, [230, 277]],
+    ["amc12", 2021, "A", 16887, 17, [231, 270]], ["amc12", 2021, "B", 13677, 7, [257, 295]]
   ]) {
-    const ref = scores.chartRangeFor(program, 2019, form);
+    const ref = scores.chartRangeFor(program, year, form);
     assert.equal(ref.participants, participants);
-    const bins = rows.filter(row => row[0] === program && row[2] === form);
+    const bins = rows.filter(row => row[0] === program && Number(row[1]) === year && row[2] === form);
     assert.equal(bins.length, 101);
     assert.deepEqual(ref.countRanges, bins.map(row => row.slice(5, 7).map(Number)));
     assert.ok(bins.every(row => Number(row[7]) === ref.participants && row[8] === ref.sourceUrl));
@@ -257,9 +259,27 @@ test("2019 chart ranges preserve each form’s printed total and perfect-score c
     assert.deepEqual(scores.chartPositionFor(ref, 150),
       { below: [participants - perfect, participants - perfect], tied: [perfect, perfect], above: [0, 0] });
     assert.equal(scores.chartPositionFor(ref, 149), null);
-    assert.equal(scores.referenceFor(program, 2019, form), null);
+    assert.equal(scores.referenceFor(program, year, form), null);
   }
   assert.equal(scores.chartRangeFor("amc10", 2019, "A"), null);
+});
+
+test("2021 spring reports link the right form and distinguish AIME cutoffs from percentile bands", function () {
+  const keys = ["students", "schools", "perfectScores", "standardDeviation", "top25", "top50", "top75", "aimeCutoff"];
+  for (const [program, form, expected] of [
+    ["amc10", "A", [24817, 1519, 27, 27.97, 84, 64.5, 49.5, 103.5]],
+    ["amc10", "B", [19719, 1206, 2, 27.67, 79.5, 61.5, 46.5, 102]],
+    ["amc12", "A", [16887, 1406, 17, 28.19, 84, 66, 52.5, 93]],
+    ["amc12", "B", [13677, 1206, 7, 29.71, 81, 60, 43.5, 91.5]]
+  ]) {
+    const spring = reference.referenceFor(program, 2021, form);
+    const fall = reference.referenceFor(program, 2021, form === "A" ? "C" : "D");
+    assert.deepEqual(keys.map(key => spring[key]), expected);
+    assert.equal(spring.reportAsOf, form === "A" ? "2021-03-25" : "2021-03-26");
+    assert.match(spring.scoreReportImageUrl, /images01\/20210620\//);
+    assert.equal(spring.top2_5, undefined);
+    assert.ok(spring.top5 > spring.aimeCutoff && spring.students !== fall.students);
+  }
 });
 
 test("EduView chart estimates use the matching paper and skip unidentifiable bar labels", function () {
