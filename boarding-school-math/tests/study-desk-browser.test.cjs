@@ -75,6 +75,11 @@ test('review requests only the chosen form, keeps its practice cached, and loads
   await action(dlg,'close').click();
   await practice.click();
   await dlg.locator('.sb-twin-figure svg').waitFor();
+  await action(dlg,'close').click();
+  await page.locator('[data-choices=contest]').getByRole('button',{name:'AMC 10',exact:true}).click();
+  await page.locator('[data-choices=year]').getByRole('button',{name:'2026',exact:true}).click();
+  await page.waitForFunction(()=>window.GFIELDAMCItemPractice?.forPaper('amc10',2026,'A'));
+  assert.equal(await page.evaluate(()=>window.GFIELDStudyPaperIndex.practice({program:'aime',year:2022,form:'II'},15).practiceVersion),'cyclic-trapezoid-v2');
 });
 
 test('a slow practice file cannot reopen a form the student has left', async t => {
