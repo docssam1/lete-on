@@ -15,6 +15,10 @@
       "7-8": {
         grade: 7, hash: "6a973c1e7b14dbba4fd3d861d2a3edab6079b540e6a5bae35327a52e0c063b51",
         items: commonJS ? require("./kangaroo-2026-g78-board.js") : root.GFIELDKangaroo2026Grade78
+      },
+      "9-10": {
+        grade: 9, hash: "cda14ce2ab0a0c135c99fab43cb0bf399e46a567503a2865edd93ea655594c19",
+        items: commonJS ? require("./kangaroo-2026-g910-board.js") : root.GFIELDKangaroo2026Grade910
       }
     }
   };
