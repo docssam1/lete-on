@@ -178,5 +178,18 @@ window.GFIELDContentTranslations = Object.freeze({
   "각 문항의 배점·이번 득점·문항 형식·다음 확인 행동을 봅니다. 수학 영역은 가분류이며, 검수 대기 문항은 강점·약점 판단에 사용하지 않습니다.": ["See the marks available, your score this time, the question type and what to check next for each question. Maths topic classifications are provisional. Questions awaiting review are not used to identify strengths or areas to improve.","查看每题的分值、本次得分、题型和下一步检查内容。数学主题分类为暂定分类。待审核的题目不会用于判断你的强项或待加强领域。"],
   "SASMO 프로그램으로 돌아가기": ["Back to the SASMO programme","返回 SASMO 课程"],
   "불러오는 중": ["Loading","正在加载"],
-  "__GFIELD_0__쪽": ["__GFIELD_0__ pages","__GFIELD_0__页"]
+  "__GFIELD_0__쪽": ["__GFIELD_0__ pages","__GFIELD_0__页"],
+  "회차별 기록": ["Exam history","各场考试记录"],
+  "이 기기에 저장된 Grade 6 첫 응시 점수입니다. 답과 정답은 저장하지 않았습니다.": ["First-attempt Grade 6 scores saved on this device. Answers and answer keys are not saved.","此设备保存的小六首次作答成绩。系统不会保存作答内容或答案。"],
+  "__GFIELD_0__년 SASMO Grade 6": ["SASMO Grade 6 · __GFIELD_0__","SASMO 六年级 · __GFIELD_0__年"],
+  "__GFIELD_0__ / __GFIELD_1__점": ["__GFIELD_0__ / __GFIELD_1__ points","__GFIELD_0__ / __GFIELD_1__ 分"],
+  "오답 __GFIELD_0__문항": ["__GFIELD_0__ incorrect","答错 __GFIELD_0__题"],
+  "미응답 __GFIELD_0__문항": ["__GFIELD_0__ unanswered","未作答 __GFIELD_0__题"],
+  "오답 집계 없음 · 미응답 집계 없음": ["Incorrect and unanswered totals unavailable","答错与未作答数量未记录"],
+  "__GFIELD_0__번 오답": ["Question __GFIELD_0__ · Incorrect","第__GFIELD_0__题 · 答错"],
+  "__GFIELD_0__번 미응답": ["Question __GFIELD_0__ · Unanswered","第__GFIELD_0__题 · 未作答"],
+  "__GFIELD_0__년 __GFIELD_1__번 __GFIELD_2__ 복습 열기": ["Open review · __GFIELD_2__ · __GFIELD_0__ Question __GFIELD_1__","打开复习 · __GFIELD_0__年 第__GFIELD_1__题 · __GFIELD_2__"],
+  "__GFIELD_0__년 __GFIELD_1__번 __GFIELD_2__ 복습을 열려면 시험지 PDF와 검증된 채점팩을 모두 선택하세요.": ["Select both the __GFIELD_0__ paper PDF and verified marking file to review Question __GFIELD_1__ (__GFIELD_2__).","请选择__GFIELD_0__年试卷 PDF 和已核对的评分文件，以复习第__GFIELD_1__题。"],
+  "__GFIELD_0__년 __GFIELD_1__번 __GFIELD_2__ 복습을 엽니다.": ["Opening review for __GFIELD_0__ Question __GFIELD_1__ (__GFIELD_2__).","正在打开__GFIELD_0__年第__GFIELD_1__题的复习。"],
+  "이 문항의 풀이 자료는 준비되어 있지 않습니다.": ["Worked material for this question is not available.","此题的解题资料尚未提供。"]
 });

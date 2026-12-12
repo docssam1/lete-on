@@ -61,6 +61,44 @@ function verifiedPack() {
   };
 }
 
+function syntheticPublicPack(formId) {
+  const form = catalog.getForm(formId);
+  const round = catalog.roundInfo(form.year);
+  return {
+    schemaVersion: session.PACK_SCHEMA_VERSION,
+    paper: {
+      programId: "sasmo", year: form.year, levelId: "G6", sourceType: "verified-private-reference",
+      sourcePageUrl: "https://example.invalid/synthetic-sasmo-paper.pdf",
+      sourceFingerprintSha256: form.sourceFingerprintSha256, rightsState: "private-reference-only"
+    },
+    items: form.items.map(function (entry, index) {
+      const multipleChoice = index < 15;
+      return {
+        itemId: `sasmo-${form.year}-g6-q${String(index + 1).padStart(2, "0")}`,
+        sourceLocator: form.year === 2020 ? `p. ${round.questionPages[index]}, Q${index + 1}` : `synthetic question ${index + 1}`,
+        axisId: entry.axisId, skillId: entry.skillId,
+        responseType: multipleChoice ? "multiple-choice" : "numeric-exact",
+        primaryErrorType: "reasoning-error",
+        answerProof: form.year === 2020
+          ? { answerProof: "publisher-solution-transcription", publishedSolutionLocator: `p. ${round.solutionPages[index]}, Q${index + 1}` }
+          : { answerProof: "printed-key-transcription", printedKeyLocator: `synthetic key Q${index + 1}`, correctionVerified: index + 1 === 22 },
+        privateScoring: { answerKind: multipleChoice ? "option-id" : "numeric-exact", answerValue: multipleChoice ? "B" : String(index + 1) }
+      };
+    })
+  };
+}
+
+function syntheticEvidence(formId, wrongNumbers, blankNumbers) {
+  const pack = formId === session.FORM_ID ? verifiedPack() : syntheticPublicPack(formId);
+  const responses = pack.items.map(function (item) { return item.privateScoring.answerValue; });
+  (wrongNumbers || []).forEach(function (number) {
+    const index = number - 1;
+    responses[index] = index < 15 ? pack.items[index].privateScoring.answerValue === "A" ? "B" : "A" : "0";
+  });
+  (blankNumbers || []).forEach(function (number) { responses[number - 1] = ""; });
+  return session.analyze(pack, responses, { catalog, readiness }).localEvidence;
+}
+
 test.before(async function () {
   server = http.createServer(function (request, response) {
     const file = path.resolve(root, `.${decodeURIComponent(new URL(request.url, "http://127.0.0.1").pathname)}`);
@@ -153,6 +191,159 @@ test("worked steps can turn PDF pages and show only the current calculation", as
     assert.deepEqual(await pixel(), [255, 0, 0, 255]);
     assert.match(await stage("count").innerText(), /Paper page 1/);
   } finally { await page.close(); }
+});
+
+test("public SASMO history opens only a saved queued question after both synthetic files match", async function () {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", function (error) { pageErrors.push(error.message); });
+  const legacy = JSON.parse(JSON.stringify(syntheticEvidence(session.FORM_ID, [], [])));
+  legacy.schemaVersion = "gfield-competition-evidence-v1";
+  delete legacy.reviewQueue;
+  const evidence2020 = syntheticEvidence("sasmo-2020-g6-local-a", [1, 16], [3]);
+  const evidence2023 = syntheticEvidence("sasmo-2023-g6-local-a", [2], [4]);
+  const attempts = [legacy, evidence2020, evidence2023];
+  const digestTable = Object.fromEntries(catalog.availableFor("G6").map(function (form) {
+    return [form.year, { source: form.sourceFingerprintSha256, pack: form.packFingerprintSha256 }];
+  }));
+  const externalRequests = [];
+  page.on("request", function (request) {
+    if (new URL(request.url()).origin !== new URL(baseUrl).origin) externalRequests.push(request.url());
+  });
+  await page.addInitScript(function (fixture) {
+    if (!sessionStorage.getItem("sasmo-history-fixture-initialised")) {
+      localStorage.setItem("gmap-local-learning-record-v1:competition-first-attempts-v2", JSON.stringify({
+        schemaVersion: "gfield-competition-first-attempts-v2", programId: "sasmo", attempts: fixture.attempts
+      }));
+      sessionStorage.setItem("sasmo-history-fixture-initialised", "1");
+    }
+    const nativeDigest = crypto.subtle.digest.bind(crypto.subtle);
+    function digestBuffer(hex) {
+      return Uint8Array.from(hex.match(/.{2}/g), function (byte) { return parseInt(byte, 16); }).buffer;
+    }
+    Object.defineProperty(crypto.subtle, "digest", {
+      configurable: true,
+      value: async function (algorithm, input) {
+        const bytes = input instanceof ArrayBuffer ? new Uint8Array(input) : new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+        const text = new TextDecoder().decode(bytes);
+        const pdfMatch = /^%PDF-SYNTHETIC:(\d{4})$/.exec(text);
+        if (pdfMatch && fixture.digests[pdfMatch[1]]) return digestBuffer(fixture.digests[pdfMatch[1]].source);
+        if (text.startsWith("{")) {
+          try {
+            const value = JSON.parse(text);
+            const year = String(value.paper?.year || "");
+            if (value.schemaVersion === "gfield-private-sasmo-diagnostic-v2" && fixture.digests[year]) return digestBuffer(fixture.digests[year].pack);
+          } catch (_error) {}
+        }
+        return nativeDigest(algorithm, input);
+      }
+    });
+  }, { attempts, digests: digestTable });
+  await page.route("**/vendor/pdfjs/pdf.min.js?*", function (route) {
+    route.fulfill({
+      contentType: "text/javascript",
+      body: `window.pdfjsLib = {
+        GlobalWorkerOptions: {},
+        getDocument: function () {
+          return { promise: Promise.resolve({
+            numPages: 20,
+            async getPage(number) {
+              return {
+                getViewport: function ({ scale }) { return { width: 600 * scale, height: 800 * scale }; },
+                render: function () { return { promise: Promise.resolve(), cancel: function () {} }; }
+              };
+            },
+            destroy: async function () {}
+          }) };
+        }
+      };`
+    });
+  });
+
+  try {
+    await page.goto(`${baseUrl}sasmo-real-paper.html?year=2023&locale=zh-Hans`, { waitUntil: "networkidle" });
+    assert.equal(await page.locator("#paper-history").isVisible(), true);
+    const oldRound = page.locator('.paper-history-record[data-year="2019"]');
+    assert.match(await oldRound.innerText(), /70 \/ 70/);
+    assert.equal(await oldRound.locator(".paper-history-queue").count(), 0);
+    const recentCounts = await page.locator('.paper-history-record[data-year="2020"] .paper-history-counts').innerText();
+    assert.match(recentCounts, /答错 2题/u);
+    assert.match(recentCounts, /未作答 1题/u);
+    await page.locator('.paper-history-record[data-year="2020"] > summary').click();
+    const crossRound = page.locator('.paper-history-record[data-year="2020"] a[href*="reviewQuestion=1&locale"]');
+    assert.equal(await crossRound.count(), 1);
+    const targetUrl = new URL(await crossRound.getAttribute("href"), page.url());
+    assert.equal(targetUrl.searchParams.get("year"), "2020");
+    assert.equal(targetUrl.searchParams.get("reviewQuestion"), "1");
+    assert.equal(targetUrl.searchParams.get("locale"), "zh-Hans");
+    await crossRound.click();
+    await page.waitForURL(/year=2020.*locale=zh-Hans/u);
+    await page.waitForFunction(function () { return document.activeElement?.id === "paper-file"; });
+    assert.match(await page.locator("#answer-status").innerText(), /第1题/);
+    assert.equal(await page.locator("#score-button").isDisabled(), true);
+
+    await page.locator("#paper-file").setInputFiles({ name: "wrong-round.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-SYNTHETIC:2023") });
+    await page.waitForTimeout(300);
+    const wrongPaperState = await page.evaluate(function () {
+      return { file: document.getElementById("paper-file").files.length, label: document.getElementById("paper-file-name").innerText, state: document.getElementById("source-state").dataset.state, empty: document.getElementById("paper-empty").innerText };
+    });
+    assert.match(wrongPaperState.label, /원본 불일치|文件不匹配/u, JSON.stringify({ wrongPaperState, pageErrors }));
+    assert.equal(await page.locator("#paper-board").isVisible(), false);
+    await page.locator("#paper-file").setInputFiles({ name: "synthetic-2020.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-SYNTHETIC:2020") });
+    await page.locator("#source-state[data-state=waiting]").waitFor();
+    await page.waitForFunction(function () { return document.activeElement?.id === "pack-file"; });
+    const wrongPack = syntheticPublicPack("sasmo-2023-g6-local-a");
+    await page.locator("#pack-file").setInputFiles({ name: "wrong-round.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(wrongPack)) });
+    await page.locator("#source-state[data-state=error]").waitFor();
+    assert.equal(await page.locator("#paper-board").isVisible(), false);
+    const pack2020 = syntheticPublicPack("sasmo-2020-g6-local-a");
+    await page.locator("#pack-file").setInputFiles({ name: "synthetic-2020.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(pack2020)) });
+    const board = page.locator("#paper-board");
+    await board.waitFor({ state: "visible" });
+    assert.equal(await board.getAttribute("data-question"), "1");
+    assert.equal(await board.locator('[data-board="answer"]').isHidden(), true);
+    assert.equal(await page.locator("#results").isHidden(), true);
+    assert.equal(await page.locator("#score-button").isEnabled(), true);
+    await board.locator('[data-board="close"]').click();
+    await board.waitFor({ state: "hidden" });
+    await page.waitForFunction(function () { return document.activeElement.matches(".paper-history-record[data-year='2020'] > summary"); });
+
+    await page.locator('.paper-history-record[data-year="2020"] > summary').click();
+    await page.locator("input[name=q17]").fill("123");
+    const beforeSameRound = page.url();
+    await page.locator('.paper-history-record[data-year="2020"] button').filter({ hasText: "3" }).click();
+    await board.waitFor({ state: "visible" });
+    assert.equal(await board.getAttribute("data-question"), "3");
+    assert.equal(page.url(), beforeSameRound);
+    await board.locator('[data-board="close"]').click();
+    assert.equal(await page.locator("input[name=q17]").inputValue(), "123");
+    assert.equal(await page.locator("#pdf-stage").isVisible(), true);
+
+    const plan = await context.newPage();
+    await plan.goto(`${baseUrl}learning-plan.html?goal=sasmo-primary6&audience=teacher&locale=zh-Hans`, { waitUntil: "networkidle" });
+    assert.equal(await plan.locator("#review-queue").isVisible(), true);
+    assert.equal(await plan.locator(".review-item a").count(), 2);
+    const planHref = new URL(await plan.locator(".review-item a").first().getAttribute("href"), plan.url());
+    assert.equal(planHref.searchParams.get("year"), "2023");
+    assert.ok(planHref.searchParams.has("reviewQuestion"));
+    assert.equal(planHref.searchParams.get("locale"), "zh-Hans");
+    assert.equal(planHref.searchParams.get("audience"), "teacher");
+    assert.equal(planHref.searchParams.has("token"), false);
+    await plan.close();
+
+    page.once("dialog", dialog => dialog.accept());
+    await page.locator("#clear-session").click();
+    assert.equal(await page.locator("#paper-history").isHidden(), true);
+    assert.equal(new URL(page.url()).searchParams.has("reviewQuestion"), false);
+    assert.equal(await page.evaluate(function () { return localStorage.getItem("gmap-local-learning-record-v1:competition-first-attempts-v2"); }), null);
+    await page.goto(`${baseUrl}sasmo-real-paper.html?year=2023&reviewQuestion=1&locale=zh-Hans`, { waitUntil: "networkidle" });
+    assert.equal(await page.locator("#paper-board").isVisible(), false);
+    assert.equal(new URL(page.url()).searchParams.has("reviewQuestion"), false);
+    assert.deepEqual(externalRequests, []);
+  } finally {
+    await context.close();
+  }
 });
 
 test("a verified local paper scores in-browser, stores only answer-safe evidence, and drives the learning plan", { skip: !hasPrivatePaper }, async function () {

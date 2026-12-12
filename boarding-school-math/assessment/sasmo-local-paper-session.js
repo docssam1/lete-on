@@ -9,8 +9,10 @@
 
   const PACK_SCHEMA_VERSION = "gfield-private-sasmo-diagnostic-v2";
   const EVIDENCE_SCHEMA_VERSION = "gfield-competition-evidence-v6";
+  const REVIEW_QUEUE_EVIDENCE_SCHEMA_VERSION = "gfield-competition-evidence-v7";
   const REPORT_SCHEMA_VERSION = "gfield-sasmo-local-paper-report-v6";
   const FORM_ID = "sasmo-2019-g6-baseline-a";
+  const REVIEW_QUEUE_FORM_IDS = Object.freeze(["sasmo-2020-g6-local-a", "sasmo-2023-g6-local-a"]);
   const ITEM_COUNT = 25;
   // All 25 printed-key outcomes remain in the historical score. Q9 has a
   // language-determinacy issue, Q15 has a source-rule determinacy issue,
@@ -181,7 +183,8 @@
 
   function answerSafeEvidence(analysis, questionEvidence) {
     const historical = analysis.form.year === 2019;
-    const reviewQueue = questionEvidence.filter(function (item) {
+    const queueEnabled = historical || REVIEW_QUEUE_FORM_IDS.includes(analysis.form.formId);
+    const reviewQueue = queueEnabled ? questionEvidence.filter(function (item) {
       return item.outcome !== "correct";
     }).map(function (item) {
       return Object.freeze({
@@ -192,9 +195,9 @@
         diagnosticEligibility: item.diagnosticEligibility,
         reviewCommentCode: item.reviewCommentCode
       });
-    });
+    }) : null;
     const evidence = {
-      schemaVersion: historical ? EVIDENCE_SCHEMA_VERSION : "gfield-competition-evidence-v1",
+      schemaVersion: historical ? EVIDENCE_SCHEMA_VERSION : queueEnabled ? REVIEW_QUEUE_EVIDENCE_SCHEMA_VERSION : "gfield-competition-evidence-v1",
       programId: "sasmo",
       formId: analysis.form.formId,
       formVersion: analysis.form.formVersion,
@@ -241,7 +244,7 @@
       reviewRequiredQuestionNumbers: historical ? REVIEW_REQUIRED_QUESTION_NUMBERS.slice() : [],
       // A neutral first-attempt queue only. It deliberately excludes answers,
       // answer keys, taxonomy labels, error types, and source locators.
-      ...(historical ? { reviewQueue } : {}),
+      ...(queueEnabled ? { reviewQueue } : {}),
       // The 2019 paper's primary-axis mapping is still under curriculum review.
       // Preserve per-axis observations, but never turn them into prescriptions.
       strengths: [],
@@ -322,6 +325,8 @@
   return Object.freeze({
     PACK_SCHEMA_VERSION,
     EVIDENCE_SCHEMA_VERSION,
+    REVIEW_QUEUE_EVIDENCE_SCHEMA_VERSION,
+    REVIEW_QUEUE_FORM_IDS,
     REPORT_SCHEMA_VERSION,
     FORM_ID,
     ITEM_COUNT,

@@ -35,6 +35,9 @@
   const answerSheet = document.getElementById("answer-sheet");
   const results = document.getElementById("results");
   const runtimeNote = document.getElementById("runtime-note");
+  const paperHistory = document.getElementById("paper-history");
+  const paperHistoryRecords = document.getElementById("paper-history-records");
+
   const pageParameters = new URLSearchParams(window.location.search);
   const pageAudience = pageParameters.get("audience") === "teacher" ? "teacher" : "student";
   const runtimeToken = pageParameters.get("runtime") === "local-private" ? pageParameters.get("token") : null;
@@ -51,6 +54,126 @@
   const paperTitle = `${form.year} Grade 6`;
   const paperInputLabel = `${paperTitle} 원본 PDF 선택`;
   const packInputLabel = `${form.year} G6 검증팩 선택`;
+  let activePack = null;
+  let paperFingerprint = null;
+  let paperUrl = null;
+  let activePdf = null;
+  let activePageNumber = 1;
+  let activeRenderTask = null;
+  let resizeTimer = null;
+  let paperSelectionVersion = 0;
+  let packSelectionVersion = 0;
+  let privateReviewBaseUrl = null;
+  let pendingReview = null;
+  let reviewDialogOpener = null;
+  const workedQuestions = window.GFIELDSASMOWorkedReview[form.year];
+  const contentI18n = window.GFIELDContentI18n;
+  const boardLanguage = () => contentI18n.current() === "en-SG" ? "en" : contentI18n.current();
+  let currentBoardLanguage = boardLanguage();
+
+  function navigationLocale() {
+    const locale = contentI18n.current();
+    return ["ko", "en", "en-SG", "zh-Hans"].includes(locale) ? locale : "ko";
+  }
+  function reviewUrl(year, questionNumber) {
+    const query = new URLSearchParams({ year: String(year), reviewQuestion: String(questionNumber), locale: navigationLocale(), audience: pageAudience });
+    return `./sasmo-real-paper.html?${query.toString()}`;
+  }
+  function queueEntryFor(year, questionNumber) {
+    const yearForm = forms.find(function (option) { return option.year === year; });
+    if (!yearForm || !Number.isInteger(questionNumber)) return null;
+    const saved = localRecord.storage.getComparableCompetitionSeries(catalog, "G6").find(function (entry) { return entry.formId === yearForm.formId; });
+    if (!saved || !["gfield-competition-evidence-v6", "gfield-competition-evidence-v7"].includes(saved.schemaVersion) || !Array.isArray(saved.reviewQueue)) return null;
+    return saved.reviewQueue.find(function (entry) { return entry.questionNumber === questionNumber && ["incorrect", "blank"].includes(entry.outcome); }) || null;
+  }
+  function hasWorkedQuestion(year, questionNumber) {
+    return Boolean(window.GFIELDSASMOWorkedReview?.[year]?.[questionNumber]);
+  }
+  function paperHistoryCount(record) {
+    const incorrect = Number.isInteger(record.score.incorrect) ? record.score.incorrect : null;
+    const blank = Number.isInteger(record.score.blank) ? record.score.blank : null;
+    const counts = document.createElement("span");
+    counts.className = "paper-history-counts";
+    if (incorrect == null || blank == null) {
+      counts.textContent = "오답 집계 없음 · 미응답 집계 없음";
+      return counts;
+    }
+    const wrong = document.createElement("span");
+    wrong.className = "incorrect";
+    wrong.textContent = `오답 ${incorrect}문항`;
+    const unanswered = document.createElement("span");
+    unanswered.className = "blank";
+    unanswered.textContent = `미응답 ${blank}문항`;
+    counts.append(wrong, unanswered);
+    return counts;
+  }
+  function historyHeading(record) {
+    const year = document.createElement("span");
+    year.className = "paper-history-year";
+    year.textContent = `${record.year}년 SASMO Grade 6`;
+    const score = document.createElement("strong");
+    score.className = "paper-history-score";
+    const offset = catalog.roundInfo(record.year)?.startingPoints || 0;
+    score.textContent = `${record.score.rawScore + offset} / ${record.score.maxScore + offset}점`;
+    return [year, score, paperHistoryCount(record)];
+  }
+  function renderPaperHistory() {
+    const openedYears = new Set(Array.from(paperHistoryRecords.querySelectorAll("details[open]"), function (node) { return node.dataset.year; }));
+    const comparable = !privateRuntime ? localRecord.storage.getComparableCompetitionSeries(catalog, "G6") : [];
+    const records = comparable.slice().sort(function (left, right) { return left.year - right.year; });
+    paperHistory.hidden = privateRuntime || records.length === 0;
+    if (paperHistory.hidden) {
+      paperHistoryRecords.replaceChildren();
+      return;
+    }
+    paperHistoryRecords.replaceChildren(...records.map(function (record) {
+      const queue = ["gfield-competition-evidence-v6", "gfield-competition-evidence-v7"].includes(record.schemaVersion) && Array.isArray(record.reviewQueue)
+        ? record.reviewQueue
+        : null;
+      const host = document.createElement(queue?.length ? "details" : "article");
+      host.className = "paper-history-record";
+      host.dataset.year = String(record.year);
+      const heading = historyHeading(record);
+      if (queue?.length) {
+        const summary = document.createElement("summary");
+        summary.append(...heading);
+        host.append(summary);
+        host.open = openedYears.has(String(record.year));
+        const list = document.createElement("ul");
+        list.className = "paper-history-queue";
+        queue.forEach(function (entry) {
+          const item = document.createElement("li");
+          item.className = entry.outcome;
+          const outcome = entry.outcome === "incorrect" ? "오답" : "미응답";
+          const label = `${entry.questionNumber}번 ${outcome}`;
+          if (hasWorkedQuestion(record.year, entry.questionNumber)) {
+            const sameRound = record.year === form.year;
+            const action = document.createElement(sameRound ? "button" : "a");
+            if (sameRound) {
+              action.type = "button";
+              action.addEventListener("click", function (event) { requestSavedReview(record.year, entry.questionNumber, event.currentTarget); });
+            } else action.href = reviewUrl(record.year, entry.questionNumber);
+            action.textContent = label;
+            action.setAttribute("aria-label", `${record.year}년 ${label} 복습 열기`);
+            item.append(action);
+          } else {
+            const text = document.createElement("span");
+            text.textContent = label;
+            item.append(text);
+          }
+          list.append(item);
+        });
+        host.append(list);
+      } else {
+        const headingNode = document.createElement("div");
+        headingNode.className = "paper-history-record-heading";
+        headingNode.append(...heading);
+        host.append(headingNode);
+      }
+      return host;
+    }));
+  }
+
   function renderRoundChoices() {
     const host = document.getElementById("paper-rounds");
     host.hidden = Boolean(privateRuntime);
@@ -58,7 +181,7 @@
     const records = localRecord.storage.getComparableCompetitionSeries(catalog, "G6");
     host.replaceChildren(...forms.map(function (option) {
       const link = document.createElement("a");
-      link.href = `?year=${option.year}&audience=${pageAudience}`;
+      link.href = `?year=${option.year}&audience=${pageAudience}&locale=${encodeURIComponent(navigationLocale())}`;
       link.textContent = option.year;
       if (option.year === form.year) link.setAttribute("aria-current", "page");
       const saved = records.find(record => record.formId === option.formId);
@@ -89,8 +212,6 @@
     document.getElementById("score-caption").textContent = "답안 기준 연습 점수";
     scoreButton.textContent = "채점하기";
   }
-  applyRoundLabels();
-  renderRoundChoices();
   document.body.dataset.audience = pageAudience;
   if (privateRuntime) {
     const planUrl = new URL("./learning-plan.html", window.location.href);
@@ -109,20 +230,6 @@
     if (round.solutionUrl && !historicalPaper) reviewCopy = "문항마다 득점과 공식 해설을 확인할 수 있습니다.";
     document.getElementById("question-review-copy").textContent = reviewCopy;
   }
-  let activePack = null;
-  let paperFingerprint = null;
-  let paperUrl = null;
-  let activePdf = null;
-  let activePageNumber = 1;
-  let activeRenderTask = null;
-  let resizeTimer = null;
-  let paperSelectionVersion = 0;
-  let packSelectionVersion = 0;
-  let privateReviewBaseUrl = null;
-  const workedQuestions = window.GFIELDSASMOWorkedReview[form.year];
-  const contentI18n = window.GFIELDContentI18n;
-  const boardLanguage = () => contentI18n.current() === "en-SG" ? "en" : contentI18n.current();
-  let currentBoardLanguage = boardLanguage();
   const workedBoard = window.GFIELDSASMOPaperBoard.create(document.getElementById("paper-board"), currentBoardLanguage, {
     onLocale: locale => {
       currentBoardLanguage = locale;
@@ -131,14 +238,116 @@
   });
   const boardLocaleObserver = new MutationObserver(() => {
     const locale = boardLanguage();
-    if (locale === currentBoardLanguage) return;
-    currentBoardLanguage = locale;
-    workedBoard.setLocale(locale);
+    if (locale !== currentBoardLanguage) {
+      currentBoardLanguage = locale;
+      workedBoard.setLocale(locale);
+    }
+    document.querySelectorAll("#paper-history a, #paper-rounds a").forEach(function (link) {
+      const url = new URL(link.href);
+      url.searchParams.set("locale", navigationLocale());
+      link.href = url.href;
+    });
   });
   boardLocaleObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
-  function openWorkedBoard(question) {
-    if (results.hidden || !activePdf || activePack?.paper.sourceFingerprintSha256 !== paperFingerprint) return;
+  const paperBoardDialog = document.getElementById("paper-board");
+  let ignoreNextDialogCloseFocus = false;
+  function historySummaryFor(year) {
+    const record = Array.from(paperHistoryRecords.querySelectorAll(".paper-history-record")).find(function (node) { return node.dataset.year === String(year); });
+    return record?.querySelector("summary") || document.getElementById("paper-history-title");
+  }
+  function clearReviewQuestionFromUrl(questionNumber) {
+    const url = new URL(window.location.href);
+    if (questionNumber != null && url.searchParams.get("reviewQuestion") !== String(questionNumber)) return;
+    url.searchParams.delete("reviewQuestion");
+    window.history.replaceState(window.history.state, "", url.href);
+  }
+  function reviewAssetsReady(formId) {
+    if (!activePack || !activePdf || !paperFingerprint || paperFingerprint !== activePack.paper.sourceFingerprintSha256 || activePack.paper.year !== form.year) return false;
+    try { return session.validatePack(activePack).formId === formId && formId === form.formId; }
+    catch (_error) { return false; }
+  }
+  function focusPendingSetup() {
+    const target = !activePdf || paperFingerprint !== form.sourceFingerprintSha256 ? paperFile : !activePack ? packFile : null;
+    if (target && !target.disabled) target.focus();
+  }
+  function pendingReviewPrompt(entry) {
+    const outcome = entry.outcome === "incorrect" ? "오답" : "미응답";
+    return `${form.year}년 ${entry.questionNumber}번 ${outcome} 복습을 열려면 시험지 PDF와 검증된 채점팩을 모두 선택하세요.`;
+  }
+  function updatePendingReviewPrompt() {
+    if (!pendingReview) return;
+    const entry = queueEntryFor(pendingReview.year, pendingReview.questionNumber);
+    if (!entry || pendingReview.formId !== form.formId || !hasWorkedQuestion(pendingReview.year, pendingReview.questionNumber)) return;
+    document.getElementById("answer-status").textContent = pendingReviewPrompt(entry);
+  }
+  function requestSavedReview(year, questionNumber, opener) {
+    if (privateRuntime || year !== form.year || !hasWorkedQuestion(year, questionNumber)) return;
+    const entry = queueEntryFor(year, questionNumber);
+    if (!entry) return;
+    pendingReview = { year: year, formId: form.formId, questionNumber: questionNumber, opener: opener || null };
+    updatePendingReviewPrompt();
+    if (reviewAssetsReady(form.formId)) maybeOpenPendingReview();
+    else focusPendingSetup();
+  }
+  function maybeOpenPendingReview() {
+    if (!pendingReview) return;
+    const request = pendingReview;
+    const entry = queueEntryFor(request.year, request.questionNumber);
+    if (!entry || request.formId !== form.formId || !hasWorkedQuestion(request.year, request.questionNumber)) {
+      pendingReview = null;
+      clearReviewQuestionFromUrl(request.questionNumber);
+      return;
+    }
+    if (!reviewAssetsReady(request.formId)) {
+      updatePendingReviewPrompt();
+      focusPendingSetup();
+      return;
+    }
+    pendingReview = null;
+    clearReviewQuestionFromUrl(request.questionNumber);
+    const label = entry.outcome === "incorrect" ? "오답" : "미응답";
+    document.getElementById("answer-status").textContent = `${form.year}년 ${request.questionNumber}번 ${label} 복습을 엽니다.`;
+    openWorkedBoard(request.questionNumber, request.opener || historySummaryFor(request.year));
+  }
+  function initializePendingReview() {
+    const requested = pageParameters.getAll("reviewQuestion");
+    if (!requested.length) return;
+    const validNumber = requested.length === 1 && /^(?:[1-9]|1[0-9]|2[0-5])$/u.test(requested[0]);
+    const questionNumber = validNumber ? Number(requested[0]) : null;
+    const exactYearRoute = pageParameters.get("year") === String(form.year) && forms.some(function (entry) { return entry.formId === form.formId && String(entry.year) === pageParameters.get("year"); });
+    const queued = !privateRuntime && exactYearRoute && questionNumber != null ? queueEntryFor(form.year, questionNumber) : null;
+    if (!queued || !hasWorkedQuestion(form.year, questionNumber)) {
+      clearReviewQuestionFromUrl();
+      return;
+    }
+    pendingReview = { year: form.year, formId: form.formId, questionNumber: questionNumber, opener: null };
+    updatePendingReviewPrompt();
+    window.requestAnimationFrame(focusPendingSetup);
+  }
+  function closeBoardInternally() {
+    if (paperBoardDialog.open) ignoreNextDialogCloseFocus = true;
+    reviewDialogOpener = null;
+    workedBoard.close();
+  }
+  paperBoardDialog.addEventListener("close", function () {
+    if (ignoreNextDialogCloseFocus) {
+      ignoreNextDialogCloseFocus = false;
+      reviewDialogOpener = null;
+      return;
+    }
+    const opener = reviewDialogOpener;
+    reviewDialogOpener = null;
+    const target = opener && opener.isConnected && !opener.closest("[hidden]") ? opener : !paperHistory.hidden ? historySummaryFor(form.year) : null;
+    if (target && !target.closest("[hidden]")) target.focus();
+    else if (!privateRuntime) focusPendingSetup();
+  });
+
+  function openWorkedBoard(question, opener) {
+    const savedQueueAccess = !results.hidden && Boolean(activePdf && activePack?.paper.sourceFingerprintSha256 === paperFingerprint);
+    const queuedAccess = !privateRuntime && Boolean(queueEntryFor(form.year, question)) && reviewAssetsReady(form.formId);
+    if ((!savedQueueAccess && !queuedAccess) || !activePdf || !activePack || !workedQuestions?.[question]) return;
+    reviewDialogOpener = opener || null;
     workedBoard.open({
       year: form.year,
       pdf: activePdf,
@@ -153,7 +362,7 @@
     button.className = "paper-board-entry";
     button.textContent = panel ? `${number}번` : "그림판서";
     button.setAttribute("aria-label", `${number}번 그림판서 열기`);
-    button.addEventListener("click", () => openWorkedBoard(number));
+    button.addEventListener("click", event => openWorkedBoard(number, event.currentTarget));
     return button;
   }
 
@@ -238,6 +447,7 @@
     }
     else if (activePack) setSourceState("waiting", "원본 PDF 대기", `등록된 ${paperTitle} 문제 PDF를 선택하면 답안 입력이 열립니다.`);
     else if (paperFingerprint) setSourceState("waiting", "채점팩 대기", "원본 PDF를 확인했습니다. 이 회차의 검증된 채점팩을 선택하세요.");
+    updatePendingReviewPrompt();
   }
   function responseValues() {
     return Array.from({ length: session.ITEM_COUNT }, function (_, index) {
@@ -255,6 +465,7 @@
     activePack = pack;
     document.getElementById("pack-file-name").textContent = fileName;
     updateDiagnosticReady();
+    maybeOpenPendingReview();
   }
   async function loadPackBytes(bytes, fileName, stillCurrent) {
     if (!(bytes instanceof ArrayBuffer) || bytes.byteLength <= 0 || bytes.byteLength > 1024 * 1024) throw new Error("PACK_SIZE_INVALID");
@@ -269,6 +480,7 @@
     activePack = null;
     setAnswerInputsEnabled(false);
     setSourceState("error", "채점팩을 사용할 수 없습니다", message);
+    updatePendingReviewPrompt();
   }
   function revokePaperUrl() {
     if (paperUrl) URL.revokeObjectURL(paperUrl);
@@ -279,7 +491,7 @@
     paperEmpty.querySelector("p").textContent = "파일 지문을 대조한 뒤 문제와 답안표가 열립니다. 화면 또는 인쇄물로 풀 수 있으며 파일은 이 기기를 벗어나지 않습니다.";
   }
   async function releasePdf() {
-    workedBoard.close();
+    closeBoardInternally();
     if (activeRenderTask) {
       try { activeRenderTask.cancel(); } catch (error) { /* no-op */ }
       activeRenderTask = null;
@@ -373,6 +585,7 @@
       paperFingerprint = fingerprint;
       updateDiagnosticReady();
       setPaperFileStatus(file.name, `${activePdf.numPages}쪽`);
+      maybeOpenPendingReview();
     } catch (error) {
       if (selectionVersion !== paperSelectionVersion) return;
       paperFingerprint = null;
@@ -385,6 +598,8 @@
       paperEmpty.querySelector("strong").textContent = mismatch ? "이 회차의 원본 PDF가 아닙니다." : "문제 PDF를 화면에 표시하지 못했습니다.";
       paperEmpty.querySelector("p").textContent = mismatch ? `${paperTitle} 시험지 PDF를 불러오세요. 정답표나 다른 회차가 포함된 파일은 다시 확인해 주세요.` : "파일을 다시 선택하세요. 답안 입력은 열리지 않습니다.";
       document.getElementById("paper-file-name").textContent = mismatch ? "원본 불일치 · 다시 선택" : "PDF 표시 실패 · 다시 선택";
+      updatePendingReviewPrompt();
+      if (pendingReview) focusPendingSetup();
     }
   }
   function axisCard(axis) {
@@ -537,10 +752,15 @@
   }
   function clearSession() {
     if (!window.confirm(contentI18n.text("이 기기의 답안과 SASMO 기출 진단 결과를 지울까요? 원본 PDF 파일은 삭제되지 않습니다."))) return;
+    pendingReview = null;
+    clearReviewQuestionFromUrl();
+    closeBoardInternally();
     if (privateRuntime && activePack && activePdf && paperFingerprint === activePack.paper.sourceFingerprintSha256) {
       answerForm.reset();
       results.hidden = true;
       localRecord.storage.clearCompetitionEvidence();
+      renderPaperHistory();
+      renderRoundChoices();
       updateAnsweredCount();
       updateDiagnosticReady();
       document.getElementById("answer-status").textContent = "답안과 이번 진단 결과를 지웠습니다. 검증된 로컬 자료는 연결된 상태입니다.";
@@ -564,16 +784,21 @@
     results.hidden = true;
     localRecord.storage.clearCompetitionEvidence();
     renderRoundChoices();
+    renderPaperHistory();
     setSourceState("waiting", "채점 대기", "원본 PDF와 검증팩을 선택하면 25문항 답안표가 활성화됩니다.");
     setAnswerInputsEnabled(false);
     updateAnsweredCount();
   }
 
   renderAnswerSheet();
+  applyRoundLabels();
+  renderRoundChoices();
+  renderPaperHistory();
   setAnswerInputsEnabled(false);
+  initializePendingReview();
   paperFile.addEventListener("change", function () { showPaper(paperFile.files && paperFile.files[0]); });
   packFile.addEventListener("change", async function () {
-    workedBoard.close();
+    closeBoardInternally();
     const selectionVersion = ++packSelectionVersion;
     const file = packFile.files && packFile.files[0];
     results.hidden = true;
@@ -605,6 +830,7 @@
       const saveOutcome = localRecord.storage.saveCompetitionFirstAttempt(report.localEvidence);
       document.getElementById("answer-status").textContent = `채점 완료 · ${report.student.score.rawScore + basePoints} / ${fullScore}`;
       renderRoundChoices();
+      renderPaperHistory();
       renderReport(report, saveOutcome);
     } catch (error) {
       document.getElementById("answer-status").textContent = `채점을 중단했습니다: ${error.code || "INVALID"}`;

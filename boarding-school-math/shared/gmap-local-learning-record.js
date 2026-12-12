@@ -237,12 +237,13 @@
     };
   }
   function sanitizedCompetitionEvidence(value) {
-    if (!object(value) || !["gfield-competition-evidence-v1", "gfield-competition-evidence-v2", "gfield-competition-evidence-v3", "gfield-competition-evidence-v4", "gfield-competition-evidence-v5", "gfield-competition-evidence-v6"].includes(value.schemaVersion) || value.programId !== "sasmo" || value.verifiedRealPaper !== true || value.officialAwardPrediction !== false || !object(value.score)) return null;
+    if (!object(value) || !["gfield-competition-evidence-v1", "gfield-competition-evidence-v2", "gfield-competition-evidence-v3", "gfield-competition-evidence-v4", "gfield-competition-evidence-v5", "gfield-competition-evidence-v6", "gfield-competition-evidence-v7"].includes(value.schemaVersion) || value.programId !== "sasmo" || value.verifiedRealPaper !== true || value.officialAwardPrediction !== false || !object(value.score)) return null;
     const versionTwo = value.schemaVersion === "gfield-competition-evidence-v2";
     const versionThree = value.schemaVersion === "gfield-competition-evidence-v3";
     const versionFour = value.schemaVersion === "gfield-competition-evidence-v4";
     const versionFive = value.schemaVersion === "gfield-competition-evidence-v5";
     const versionSix = value.schemaVersion === "gfield-competition-evidence-v6";
+    const versionSeven = value.schemaVersion === "gfield-competition-evidence-v7";
     const versionedDiagnostics = versionTwo || versionThree || versionFour || versionFive || versionSix;
     if (typeof value.formId !== "string" || !/^sasmo-[0-9]{4}-g(?:[2-9]|10)-[a-z0-9-]{3,64}$/.test(value.formId) || !Number.isInteger(value.year) || typeof value.levelId !== "string") return null;
     const identity = /^sasmo-([0-9]{4})-g([2-9]|10)-/.exec(value.formId);
@@ -269,6 +270,7 @@
     if (axes.length === 6 && ["correct", "incorrect", "blank"].some(function (field) { return axes.reduce(function (total, axis) { return total + axis[field]; }, 0) !== value.score[field]; })) return null;
     const taxonomyPending2019 = value.formId === "sasmo-2019-g6-baseline-a";
     const taxonomyPending = taxonomyPending2019 || ["sasmo-2020-g6-local-a", "sasmo-2023-g6-local-a"].includes(value.formId);
+    if (versionSeven && value.formId !== "sasmo-2020-g6-local-a" && value.formId !== "sasmo-2023-g6-local-a") return null;
     const diagnosticAxes = versionedDiagnostics ? sanitizeAxes(value.diagnosticAxes) : [];
     if (versionedDiagnostics) {
       if (value.formId !== "sasmo-2019-g6-baseline-a" || value.sourceFingerprintSha256 !== REVIEWED_2019_G6_SOURCE_SHA256) return null;
@@ -304,7 +306,7 @@
       if (diagnosticAxes.some(function (axis, index) { return axes[index].itemCount - axis.itemCount !== (expectedAxisExclusions[axis.axisId] || 0); })) return null;
     }
     function expectedReviewEntry(questionNumber, outcome) {
-      const diagnosticEligibility = [9, 15, 21].includes(questionNumber) ? "review-required" : questionNumber === 19 ? "score-only" : "eligible";
+      const diagnosticEligibility = !versionSix ? "eligible" : [9, 15, 21].includes(questionNumber) ? "review-required" : questionNumber === 19 ? "score-only" : "eligible";
       return {
         questionNumber,
         sectionId: questionNumber <= 15 ? "A" : "B",
@@ -315,7 +317,7 @@
       };
     }
     let reviewQueue = [];
-    if (versionSix) {
+    if (versionSix || versionSeven) {
       if (!Array.isArray(value.reviewQueue) || value.reviewQueue.length > 25) return null;
       const allowedKeys = ["diagnosticEligibility", "outcome", "pointsEarned", "questionNumber", "reviewCommentCode", "sectionId"];
       reviewQueue = value.reviewQueue.map(function (entry, index) {
@@ -330,12 +332,16 @@
       const blank = reviewQueue.filter(function (entry) { return entry.outcome === "blank"; }).length;
       if (value.score.incorrect !== incorrect || value.score.blank !== blank || value.score.correct !== 25 - reviewQueue.length) return null;
       const queued = new Map(reviewQueue.map(function (entry) { return [entry.questionNumber, entry]; }));
-      const expectedRawScore = REVIEWED_2019_G6_AXIS_BY_QUESTION.reduce(function (total, axisId, index) {
-        const questionNumber = index + 1;
-        const entry = queued.get(questionNumber);
-        return total + (entry ? entry.pointsEarned : questionNumber <= 15 ? 2 : 4);
-      }, 0);
+      const expectedRawScore = reviewQueue.reduce(function (score, entry) {
+        return score + entry.pointsEarned - (entry.sectionId === "A" ? 2 : 4);
+      }, 70);
       if (expectedRawScore !== value.score.rawScore) return null;
+      if (versionSeven && (
+        !Array.isArray(value.diagnosticExcludedQuestionNumbers) || value.diagnosticExcludedQuestionNumbers.length !== 0 ||
+        !Array.isArray(value.scoreOnlyQuestionNumbers) || value.scoreOnlyQuestionNumbers.length !== 0 ||
+        !Array.isArray(value.reviewRequiredQuestionNumbers) || value.reviewRequiredQuestionNumbers.length !== 0 ||
+        value.score.percentOfMax !== Math.round(1000 * expectedRawScore / 70) / 10
+      )) return null;
       function expectedAxisRows(excludedNumbers) {
         const excluded = new Set(excludedNumbers);
         const rows = Object.keys(AXIS_PRIORITIES).map(function (axisId) { return { axisId, itemCount: 0, correct: 0, incorrect: 0, blank: 0 }; });
@@ -354,9 +360,11 @@
           });
         });
       }
-      const expectedAxes = expectedAxisRows([]);
-      const expectedDiagnosticAxes = expectedAxisRows([9, 15, 19, 21]);
-      if (JSON.stringify(axes) !== JSON.stringify(expectedAxes) || JSON.stringify(diagnosticAxes) !== JSON.stringify(expectedDiagnosticAxes)) return null;
+      if (versionSix) {
+        const expectedAxes = expectedAxisRows([]);
+        const expectedDiagnosticAxes = expectedAxisRows([9, 15, 19, 21]);
+        if (JSON.stringify(axes) !== JSON.stringify(expectedAxes) || JSON.stringify(diagnosticAxes) !== JSON.stringify(expectedDiagnosticAxes)) return null;
+      }
     } else if (Object.prototype.hasOwnProperty.call(value, "reviewQueue")) return null;
     const prediction = object(value.prediction) ? {
       state: typeof value.prediction.state === "string" ? value.prediction.state.slice(0, 60) : "collect-another-real-paper",
@@ -390,7 +398,7 @@
       diagnosticExcludedQuestionNumbers: versionFive || versionSix ? [9, 15, 19, 21] : versionFour ? [9, 15, 19] : versionThree ? [15, 19] : versionTwo ? [19] : [],
       scoreOnlyQuestionNumbers: versionedDiagnostics ? [19] : [],
       reviewRequiredQuestionNumbers: versionFive || versionSix ? [9, 15, 21] : versionFour ? [9, 15] : versionThree ? [15] : [],
-      ...(versionSix ? { reviewQueue } : {}),
+      ...(versionSix || versionSeven ? { reviewQueue } : {}),
       diagnosticState: taxonomyPending2019 && !(versionFive || versionSix) ? "legacy-diagnostic-superseded" : taxonomyPending ? "taxonomy-review-pending" : "legacy",
       strengths: taxonomyPending ? [] : Array.isArray(value.strengths) ? value.strengths.filter(function (axisId) { return Boolean(AXIS_PRIORITIES[axisId]) && (!versionedDiagnostics || diagnosticAxes.some(function (axis) { return axis.axisId === axisId && axis.evidenceState === "sufficient"; })); }).slice(0, 2) : [],
       weaknesses: taxonomyPending ? [] : Array.isArray(value.weaknesses) ? value.weaknesses.filter(function (axisId) { return Boolean(AXIS_PRIORITIES[axisId]) && (!versionedDiagnostics || diagnosticAxes.some(function (axis) { return axis.axisId === axisId && axis.evidenceState === "sufficient"; })); }).slice(0, 2) : [],

@@ -346,7 +346,9 @@
     const section = document.getElementById("review-queue");
     const list = document.getElementById("review-queue-list");
     list.replaceChildren();
-    const queue = evidence && evidence.schemaVersion === "gfield-competition-evidence-v6" && Array.isArray(evidence.reviewQueue) ? evidence.reviewQueue : [];
+    const queueVersion = evidence && ["gfield-competition-evidence-v6", "gfield-competition-evidence-v7"].includes(evidence.schemaVersion);
+    const v7Form = evidence && ["sasmo-2020-g6-local-a", "sasmo-2023-g6-local-a"].includes(evidence.formId);
+    const queue = queueVersion && (evidence.schemaVersion !== "gfield-competition-evidence-v7" || v7Form) && Array.isArray(evidence.reviewQueue) ? evidence.reviewQueue : [];
     section.hidden = queue.length === 0;
     if (!queue.length) return;
     text("review-queue-title", `최초 응시 다시 보기 ${queue.length}문항`);
@@ -369,6 +371,19 @@
           ? "점수만 반영 · 영역 판정 제외"
           : document.body.dataset.audience === "teacher" ? "풀이의 첫 이탈 지점 확인" : "답을 보지 않고 다시 풀기";
       item.append(number, detail, boundary);
+      if (!privateRuntime && evidence.schemaVersion === "gfield-competition-evidence-v7" && v7Form) {
+        const query = new URLSearchParams({
+          year: String(evidence.year),
+          reviewQuestion: String(entry.questionNumber),
+          locale: ["ko", "en", "zh-Hans"].includes(roadmapLocale.value) ? roadmapLocale.value : "ko",
+          audience: document.body.dataset.audience === "teacher" ? "teacher" : "student"
+        });
+        const action = document.createElement("a");
+        action.href = `./sasmo-real-paper.html?${query.toString()}`;
+        action.textContent = roadmapText("SASMO에서 이 문항 복습 열기", "Review this question in SASMO", "在 SASMO 复习此题");
+        action.setAttribute("aria-label", roadmapText(`${evidence.year}년 ${entry.questionNumber}번 SASMO 복습 열기`, `Open SASMO review for ${evidence.year} Question ${entry.questionNumber}`, `打开 SASMO ${evidence.year}年第${entry.questionNumber}题复习`));
+        item.append(action);
+      }
       list.append(item);
     });
   }
@@ -500,7 +515,10 @@
     render(plan);
   });
   goalId.addEventListener("change", syncPriorityFields);
-  roadmapLocale.addEventListener("change", function () { renderRoadmap(currentPlan); });
+  roadmapLocale.addEventListener("change", function () {
+    renderRoadmap(currentPlan);
+    renderCompetitionReviewQueue(linkedCompetitionEvidence());
+  });
   roadmapObservations.addEventListener("change", function () {
     if (Number(roadmapObservations.value) < 2) roadmapRetention.checked = false;
     renderRoadmap(currentPlan);

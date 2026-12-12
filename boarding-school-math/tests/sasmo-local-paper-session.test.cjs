@@ -6,15 +6,16 @@ const session = require("../assessment/sasmo-local-paper-session.js");
 const catalog = require("../competition/sasmo-mock-catalog.js");
 const readiness = require("../assessment/sasmo-mock-readiness.js");
 
-function pack() {
-  const form = catalog.getForm(session.FORM_ID);
+function pack(formId) {
+  const form = catalog.getForm(formId || session.FORM_ID);
+  const round = catalog.roundInfo(form.year);
   return {
     schemaVersion: session.PACK_SCHEMA_VERSION,
     paper: {
       programId: "sasmo",
-      year: 2019,
+      year: form.year,
       levelId: "G6",
-      sourceType: "third-party-public-reference",
+      sourceType: form.year === 2019 ? "third-party-public-reference" : "verified-private-reference",
       sourcePageUrl: "https://www.k12mathcontests.com/download/sasmo/2019/primary6",
       sourceFingerprintSha256: form.sourceFingerprintSha256,
       rightsState: "private-reference-only"
@@ -22,18 +23,22 @@ function pack() {
     items: form.items.map(function (entry, index) {
       const multipleChoice = index < 15;
       return {
-        itemId: `sasmo-2019-g6-q${String(index + 1).padStart(2, "0")}`,
-        sourceLocator: `private paper question ${index + 1}`,
+        itemId: `sasmo-${form.year}-g6-q${String(index + 1).padStart(2, "0")}`,
+        sourceLocator: form.year === 2020 ? `p. ${round.questionPages[index]}, Q${index + 1}` : `synthetic source question ${index + 1}`,
         axisId: entry.axisId,
         skillId: entry.skillId,
         responseType: multipleChoice ? "multiple-choice" : "numeric-exact",
         primaryErrorType: "reasoning-error",
-        answerProof: {
-          answerProof: "published-solution-plus-independent",
-          publishedSolutionLocator: `private solution ${index + 1}`,
-          independentSolveMethod: "independent arithmetic or exhaustive check",
-          independentSolveConfirmed: true
-        },
+        answerProof: form.year === 2020
+          ? { answerProof: "publisher-solution-transcription", publishedSolutionLocator: `p. ${round.solutionPages[index]}, Q${index + 1}` }
+          : form.year === 2023
+            ? { answerProof: "printed-key-transcription", printedKeyLocator: `synthetic key Q${index + 1}`, correctionVerified: index + 1 === 22 }
+            : {
+              answerProof: "published-solution-plus-independent",
+              publishedSolutionLocator: `private solution ${index + 1}`,
+              independentSolveMethod: "independent arithmetic or exhaustive check",
+              independentSolveConfirmed: true
+            },
         privateScoring: { answerKind: multipleChoice ? "option-id" : "numeric-exact", answerValue: multipleChoice ? "B" : index === 15 ? "1/2" : String(index + 1) }
       };
     })
@@ -111,6 +116,31 @@ test("v6 exports only a neutral first-attempt review queue and reconciles it to 
   ]);
   assert.equal(result.localEvidence.reviewQueue.length, result.localEvidence.score.incorrect + result.localEvidence.score.blank);
   assert.doesNotMatch(JSON.stringify(result.localEvidence.reviewQueue), /answer|axis|skill|error|source|locator/i);
+});
+
+test("2020 and 2023 first attempts use the answer-free v7 queue while 2019 remains v6", function () {
+  for (const formId of session.REVIEW_QUEUE_FORM_IDS) {
+    const source = pack(formId);
+    const responses = source.items.map(function (item) { return item.privateScoring.answerValue; });
+    responses[0] = source.items[0].privateScoring.answerValue === "A" ? "B" : "A";
+    responses[1] = "";
+    responses[15] = source.items[15].privateScoring.answerValue === "0" ? "1" : "0";
+    const result = session.analyze(source, responses, { catalog, readiness });
+    assert.equal(result.localEvidence.schemaVersion, "gfield-competition-evidence-v7");
+    assert.equal(result.localEvidence.score.rawScore, 61);
+    assert.deepEqual(result.localEvidence.reviewQueue, [
+      { questionNumber: 1, sectionId: "A", outcome: "incorrect", pointsEarned: -1, diagnosticEligibility: "eligible", reviewCommentCode: "locate-first-divergence" },
+      { questionNumber: 2, sectionId: "A", outcome: "blank", pointsEarned: 0, diagnosticEligibility: "eligible", reviewCommentCode: "identify-starting-barrier" },
+      { questionNumber: 16, sectionId: "B", outcome: "incorrect", pointsEarned: 0, diagnosticEligibility: "eligible", reviewCommentCode: "locate-first-divergence" }
+    ]);
+    assert.equal(result.localEvidence.reviewQueue.length, result.localEvidence.score.incorrect + result.localEvidence.score.blank);
+    assert.deepEqual(result.localEvidence.strengths, []);
+    assert.deepEqual(result.localEvidence.weaknesses, []);
+    assert.equal(result.localEvidence.priorityAxis, null);
+    assert.doesNotMatch(JSON.stringify(result.localEvidence.reviewQueue), /answer|axis|skill|error|source|locator/i);
+    assert.doesNotMatch(JSON.stringify(result.localEvidence), /answerValue|sourceLocator|publishedSolutionLocator|privateScoring|sourcePageUrl/);
+  }
+  assert.equal(session.analyze(pack(), Array(25).fill(""), { catalog, readiness }).localEvidence.schemaVersion, "gfield-competition-evidence-v6");
 });
 
 test("Q9, Q15, Q19, and Q21 change the printed-key score but cannot change diagnostic evidence", function () {

@@ -46,6 +46,37 @@ function mixedV6Evidence() {
   return session.analyze(pack, responses, { catalog, readiness }).localEvidence;
 }
 
+function syntheticV7Evidence(formId) {
+  const form = catalog.getForm(formId);
+  const round = catalog.roundInfo(form.year);
+  const pack = {
+    schemaVersion: session.PACK_SCHEMA_VERSION,
+    paper: {
+      programId: "sasmo", year: form.year, levelId: "G6", sourceType: "verified-private-reference",
+      sourcePageUrl: "https://example.invalid/synthetic-sasmo-paper.pdf",
+      sourceFingerprintSha256: form.sourceFingerprintSha256, rightsState: "private-reference-only"
+    },
+    items: form.items.map(function (entry, index) {
+      const multipleChoice = index < 15;
+      return {
+        itemId: `sasmo-${form.year}-g6-q${String(index + 1).padStart(2, "0")}`,
+        sourceLocator: form.year === 2020 ? `p. ${round.questionPages[index]}, Q${index + 1}` : `synthetic question ${index + 1}`,
+        axisId: entry.axisId, skillId: entry.skillId, responseType: multipleChoice ? "multiple-choice" : "numeric-exact",
+        primaryErrorType: "reasoning-error",
+        answerProof: form.year === 2020
+          ? { answerProof: "publisher-solution-transcription", publishedSolutionLocator: `p. ${round.solutionPages[index]}, Q${index + 1}` }
+          : { answerProof: "printed-key-transcription", printedKeyLocator: `synthetic key Q${index + 1}`, correctionVerified: index + 1 === 22 },
+        privateScoring: { answerKind: multipleChoice ? "option-id" : "numeric-exact", answerValue: multipleChoice ? "B" : String(index + 1) }
+      };
+    })
+  };
+  const responses = pack.items.map(function (item) { return item.privateScoring.answerValue; });
+  responses[0] = "A";
+  responses[1] = "";
+  responses[15] = "0";
+  return session.analyze(pack, responses, { catalog, readiness }).localEvidence;
+}
+
 test("practice records retain only sanitized local first-attempt evidence", function () {
   const store = records.create(memoryStorage());
   store.savePractice("sasmo-g6", new Map([
@@ -681,6 +712,53 @@ test("v6 keeps a score-reconciled answer-free first-attempt review queue and rej
   rejected(function (value) { value.reviewQueue.reverse(); });
   rejected(function (value) { value.reviewQueue.pop(); });
   rejected(function (value) { value.score.rawScore = 62; });
+});
+
+test("v7 2020 and 2023 evidence round-trips the exact neutral queue and rejects malformed queues", function () {
+  for (const formId of session.REVIEW_QUEUE_FORM_IDS) {
+    const evidence = syntheticV7Evidence(formId);
+    const storage = memoryStorage();
+    const store = records.create(storage);
+    assert.equal(evidence.schemaVersion, "gfield-competition-evidence-v7");
+    assert.equal(evidence.score.rawScore, 61);
+    assert.deepEqual(store.saveCompetitionFirstAttempt(evidence), { saved: true, count: 1 });
+    const saved = store.loadCompetitionEvidenceSeries()[0];
+    assert.equal(saved.schemaVersion, "gfield-competition-evidence-v7");
+    assert.equal(saved.formId, formId);
+    assert.deepEqual(saved.reviewQueue, evidence.reviewQueue);
+    assert.deepEqual(saved.strengths, []);
+    assert.deepEqual(saved.weaknesses, []);
+    assert.equal(saved.priorityAxis, null);
+    assert.deepEqual(store.getComparableCompetitionSeries(catalog, "G6").map(function (entry) { return entry.formId; }), [formId]);
+    assert.doesNotMatch(storage.getItem("gmap-local-learning-record-v1:competition-first-attempts-v2"), /answerValue|sourceLocator|publishedSolutionLocator|privateScoring|sourcePageUrl/);
+
+    function rejected(mutator) {
+      const malformed = structuredClone(evidence);
+      mutator(malformed);
+      assert.deepEqual(records.create(memoryStorage()).saveCompetitionFirstAttempt(malformed), { saved: false, reason: "invalid-evidence" });
+    }
+    rejected(function (value) { value.reviewQueue[0].answerValue = "B"; });
+    rejected(function (value) { value.reviewQueue[0].diagnosticEligibility = "score-only"; });
+    rejected(function (value) { value.reviewQueue[0].reviewCommentCode = "diagnostic-exclusion"; });
+    rejected(function (value) { value.reviewQueue[0].sectionId = "B"; });
+    rejected(function (value) { value.reviewQueue[0].pointsEarned = 0; });
+    rejected(function (value) { value.reviewQueue.reverse(); });
+    rejected(function (value) { value.reviewQueue[1].questionNumber = value.reviewQueue[0].questionNumber; });
+    rejected(function (value) { value.score.rawScore = 62; });
+    rejected(function (value) { value.score.incorrect += 1; });
+    rejected(function (value) { value.formId = "sasmo-2021-g6-local-a"; value.year = 2021; });
+  }
+});
+
+test("legacy v1 score-only evidence remains readable without inferring a review queue", function () {
+  const evidence = { ...structuredClone(syntheticV7Evidence("sasmo-2020-g6-local-a")), schemaVersion: "gfield-competition-evidence-v1" };
+  delete evidence.reviewQueue;
+  const store = records.create(memoryStorage());
+  assert.deepEqual(store.saveCompetitionFirstAttempt(evidence), { saved: true, count: 1 });
+  const saved = store.loadCompetitionEvidenceSeries()[0];
+  assert.equal(saved.score.rawScore, 61);
+  assert.equal(saved.schemaVersion, "gfield-competition-evidence-v1");
+  assert.equal("reviewQueue" in saved, false);
 });
 
 test("first verified paper is retained once and only catalog-matched forms enter the prediction series", function () {
