@@ -64,6 +64,10 @@
     url: "https://thalescyprus.com/wp-content/uploads/2019/08/KANGOUROU-MATHEMATICS-2019-_-CORRECT-ANSWERS-1.pdf",
     fingerprint: "321f80d66af1cac609c2104a107424a12debeaaaa0092f8afd7d3346679d0f4e"
   };
+  const cyprus2026Key = {
+    url: "https://thalescyprus.com/wp-content/uploads/2026/04/KANGOUROU-MATHS-2025-2026_EN-GR-CORRECT-ANS-1.pdf",
+    fingerprint: "d06a3188e9f6749bd4c6f57bf8f8542def26ec68b959366aa093c7d1694edea8"
+  };
   const cyprusPrintEditions = Object.freeze({
     2019: {
       folder: "2019/08",
@@ -149,13 +153,18 @@
       3: "MATHS-LEVEL-3-4-_Greek.pdf",
       5: "MATHS-LEVEL-5-6-_Greek.pdf",
       7: "MATHS-LEVEL-7-8-_Greek.pdf",
-      9: "MATHS-LEVEL-9-10-_Greek.pdf"
+      9: "MATHS-LEVEL-9-10-_Greek.pdf",
+      11: "MATHS-LEVEL-11-12-_Greek.pdf"
     }, officialKeys: {
       3: Object.freeze({
         band: 3,
-        url: "https://thalescyprus.com/wp-content/uploads/2026/04/KANGOUROU-MATHS-2025-2026_EN-GR-CORRECT-ANS-1.pdf",
-        fingerprint: "d06a3188e9f6749bd4c6f57bf8f8542def26ec68b959366aa093c7d1694edea8",
+        ...cyprus2026Key,
         answers: Object.freeze(Array.from("ABEDADACBDEDBCDBCDDCEBBA"))
+      }),
+      11: Object.freeze({
+        band: 11,
+        ...cyprus2026Key,
+        answers: Object.freeze(Array.from("CBAAEBDDCEECDBCDACBACABBBBEEBA"))
       })
     }, notes: {
       9: {

@@ -173,6 +173,11 @@
       "9-10": {
         grade: 9, hash: "cda14ce2ab0a0c135c99fab43cb0bf399e46a567503a2865edd93ea655594c19",
         items: commonJS ? require("./kangaroo-2026-g910-board.js") : root.GFIELDKangaroo2026Grade910
+      },
+      "11-12": {
+        grade: 11, hash: "9ed57c4e0540124ba5c93adbb2ac06ff47c8f994ca55846166cfea0b7cc52ad3",
+        bytes: 467434, publisher: "cyprus",
+        items: commonJS ? require("./kangaroo-2026-g1112-board.js") : root.GFIELDKangaroo2026Grade1112
       }
     }
   };
