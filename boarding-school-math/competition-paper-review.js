@@ -540,7 +540,10 @@
     return locale === "en-SG" ? "en" : locale || "ko";
   }
   function setKangarooBoardLink(link, number, locale) {
-    link.href = `./kangaroo-worked-paper.html?${new URLSearchParams({ number, locale })}`;
+    const form = selectedKangarooPaper().form;
+    const query = new URLSearchParams({ number, locale });
+    if (form !== "5-6") query.set("form", form);
+    link.href = `./kangaroo-worked-paper.html?${query}`;
     link.textContent = kangarooReviewCopy[locale].board;
   }
   function syncKangarooPracticeLocale() {

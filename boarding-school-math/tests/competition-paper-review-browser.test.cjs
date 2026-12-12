@@ -1608,7 +1608,7 @@ test("2025 Kangaroo Grades 5–6 links each review item to the matching practice
   try {
     await page.route(/kangaroo-answer-key\.js/, route => route.fulfill({
       contentType: "text/javascript",
-      body: 'window.GFIELDKangarooAnswerKey = { sourceFor: () => "https://example.test/key.pdf", read: async () => ({ 5: Array(30).fill("A") }) };'
+      body: 'window.GFIELDKangarooAnswerKey = { sourceFor: () => "https://example.test/key.pdf", read: async () => ({ 5: Array(30).fill("A"), 7: Array(30).fill("A") }) };'
     }));
     await page.goto(`${url}?program=kangaroo&grade=6&year=2025&locale=ko`);
     assert.match(await page.locator("#kangaroo-paper").getAttribute("href"), /2025Grades56corrected031725-1\.pdf$/);
@@ -1643,6 +1643,15 @@ test("2025 Kangaroo Grades 5–6 links each review item to the matching practice
     assert.deepEqual(saved.concepts.find(({ id }) => id === "basic-probability"), { id: "basic-probability", correct: 0, wrong: 1, blank: 0 });
     assert.equal(Object.hasOwn(saved, "answers"), false);
     await page.locator("#review-grade").selectOption("7");
+    assert.equal(await page.locator("[data-kangaroo-practice]").count(), 0);
+    assert.match(await page.locator("#kangaroo-worked-paper").getAttribute("href"), /form=7-8$/);
+    assert.match(await page.locator("#kangaroo-paper").getAttribute("href"), /2025Grades78print\.pdf$/);
+    await page.locator(".review-form-actions button[type=submit]").click();
+    const gradeSevenCard = page.locator('[data-kangaroo-practice="17"]');
+    assert.equal(await page.locator("[data-kangaroo-practice]").count(), 30);
+    assert.match(await gradeSevenCard.locator("..").locator(".kangaroo-board-link").getAttribute("href"), /number=17&locale=zh-Hans&form=7-8$/);
+    assert.match(await gradeSevenCard.locator(".report-review-source-link").getAttribute("href"), /2025Grades78print\.pdf#page=3$/);
+    await page.locator("#review-grade").selectOption("9");
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 0);
     assert.equal(await page.locator("#kangaroo-worked-paper").isVisible(), false);
   } finally {

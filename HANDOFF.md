@@ -1,3 +1,10 @@
+### 2026-12-12 · Math Kangaroo 2025 Grade 7–8 기출과 학년군별 원본
+
+- 주최 측 공개 미디어에서 2025 미국 개인전 여섯 학년군의 영어 원본을 찾았다. 각 PDF의 시행일·학년 표제·쪽수와 SHA-256을 외장 `kangaroo-official-keys-20261212/kangaroo-2025-g78-board/publisher-exams-2025-intake.json`에 기록했다. 보딩 수학의 Grade 3–4·5–6·7–8·9–10·11–12에서는 시험지 버튼이 공식 PDF를 직접 연다. Grade 1–2는 자료 확인 기록에 있다. [공식 시험지 목록](https://mathkangaroo.org/mks/practice/pdf-exams/) · [공식 Grade 7–8 시험지](https://mathkangaroo.org/mks/wp-content/uploads/2026/11/2025Grades78print.pdf)
+- Grade 7–8의 원본 30문항에서 한국어·영어·싱가포르 중국어 그림판서 65단계와 창작 유사문제 30개를 제공한다. 교육 과정에 맞춰 11번은 격자의 각 칸 위에 도착 경로 수, 14번은 수직 방향을 기준으로 두 각, 17번은 세 기호가 이어질 때 강제되는 다음 칸을 표시한다. 24번은 색칠한 사각형 밖 삼각형 세 개를 빼고, 29번은 공유한 변을 지나며 정팔면체에서 마주 보는 꼭짓점의 색을 옮긴다. 30번은 한 상자만 열고 금색을 정하는 네 경우를 보인다.
+- 공식 인쇄 답안표를 기준으로 원본 문항·선지와 정답 30개를 대조했다. 17번 배치를 전수 확인했고, 28번의 새 27마리와 29번의 연한 회색을 각각 줄별 경우와 전개도의 공유 변으로 검산했다. 주최 측 공개 해설 요약에는 실제 원고와 다른 문항이 있어 요약을 그림판서의 근거로 사용하지 않았다. 구매 뒤 열리는 상세 해설의 대조가 남았다. [공식 답안표](https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2025.pdf) · [공개 해설 요약](https://mathkangaroo.oasis-lms.com/AssetListing/2025-Solutions-Grades-7-8-23083/2025Solutions78edAOG041425-32386)
+- PDF·교수설계 스킬과 지필드 판서 기술서를 적용했다. Grade 7과 8 채점 결과에 같은 시험지를 연결하고, Grade 5–6 PDF나 답안표를 올리면 판서에서 거부하는 것을 확인했다. 시험지·정답표는 외장에 보관하고 판서는 브라우저에서 불러온 원본 위에 그린다. 외장 `board-g78-browser-verified.log`, `board-g78-layout-verified.log`, `independent-math.log`에 검수 근거가 있다.
+
 ### 2026-12-12 · Math Kangaroo 2025 Grade 5–6 기출 그림판서
 
 - 2025 Grade 5–6 채점 결과에서 문항별 그림판서를 바로 연다. 원본 파일을 브라우저에 불러오면 왼쪽에서 문항을 고르고, 다음·이전 단계마다 원본 위 표시와 설명을 함께 볼 수 있다. 한국어·영어·싱가포르 중국어 30문항 67단계와 지필드 유사문제 30개를 제공한다. 원본을 열어 인쇄하는 링크를 유지하고, 브라우저에서 SHA-256을 대조한 원본만 판서에 사용한다. 시험지·답안표 파일은 외장에 보관한다. [공식 시험지](https://mathkangaroo.org/mks/wp-content/uploads/2026/11/2025Grades56corrected031725-1.pdf)

@@ -129,11 +129,20 @@
     function drawMarks() {
       overlay.replaceChildren();
       if (rasterState !== "ready" || step < 0) return;
-      for (const coordinates of lesson.steps[step].marks) {
+      const current = lesson.steps[step];
+      for (const coordinates of current.marks) {
         const path = document.createElementNS(svgNS, "path");
         path.setAttribute("d", coordinates);
         path.setAttribute("pathLength", "1");
         overlay.append(path);
+      }
+      for (const label of current.labels || []) {
+        const text = document.createElementNS(svgNS, "text");
+        text.setAttribute("x", label.x);
+        text.setAttribute("y", label.y);
+        text.setAttribute("class", "paper-board-mark-label");
+        text.textContent = typeof label.text === "string" ? label.text : label.text[language];
+        overlay.append(text);
       }
     }
     function refreshLabels() {
@@ -338,7 +347,10 @@
     function setLocale(value) {
       if (!Object.hasOwn(strings, value)) return;
       language = value;
-      if (access) refreshLabels();
+      if (access) {
+        if (lesson?.steps[step]?.labels) drawMarks();
+        refreshLabels();
+      }
     }
     window.addEventListener("resize", revealActiveQuestion);
     el("close").addEventListener("click", close);

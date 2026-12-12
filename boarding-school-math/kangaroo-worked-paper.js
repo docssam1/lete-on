@@ -1,12 +1,24 @@
 const $ = id => document.getElementById(id);
-const exam = window.GFIELDKangarooPaperLibrary.paperFor(5, 2025);
-const lessons = window.GFIELDKangaroo2025Grade56Board;
 const params = new URLSearchParams(location.search);
-const expectedHash = "625066db7206d2c5558dc6634e3c537df09c44d1da9a26150c17f1f73744bac7";
+const papers = {
+  "5-6": { grade: 5, hash: "625066db7206d2c5558dc6634e3c537df09c44d1da9a26150c17f1f73744bac7", async lessons() {
+    await import("./competition/kangaroo-2025-g56-board.js?v=1");
+    return window.GFIELDKangaroo2025Grade56Board;
+  } },
+  "7-8": { grade: 7, hash: "18dcf8795cbc19c064b1d94a53266c6e02894306bad695e0b5a7621676963121", async lessons() {
+    await import("./competition/kangaroo-2025-g78-board.js?v=1");
+    return window.GFIELDKangaroo2025Grade78Board;
+  } }
+};
+const form = Object.hasOwn(papers, params.get("form")) ? params.get("form") : "5-6";
+const paper = papers[form];
+const exam = window.GFIELDKangarooPaperLibrary.paperFor(paper.grade, 2025);
+const band = form.replace("-", "–");
+const chineseBand = form === "7-8" ? "七至八" : "五至六";
 const copy = {
-  ko: ["언어", "원본 시험지 PDF를 불러오면 문제 위에 그림판서가 나옵니다.", "시험지 PDF 불러오기", "시험지 열기", "그림판서", "불러오는 중", "2025 Grade 5–6 원본 시험지 PDF를 선택해 주세요.", "시험지를 표시하지 못했습니다. 다시 불러와 주세요."],
-  en: ["Language", "Load the exam PDF to see the worked steps marked on each question.", "Load exam PDF", "Open exam paper", "Worked solutions", "Loading the paper…", "Choose the original 2025 Grade 5–6 exam PDF.", "The paper could not be displayed. Please load it again."],
-  "zh-Hans": ["语言", "载入原版试卷 PDF 后，可以在题目上查看分步板书。", "载入试卷 PDF", "打开试卷", "图解板书", "正在载入试卷……", "请选择2025年五至六年级原版试卷 PDF。", "无法显示试卷，请重新载入。"]
+  ko: ["언어", "원본 시험지 PDF를 불러오면 문제 위에 그림판서가 나옵니다.", "시험지 PDF 불러오기", "시험지 열기", "그림판서", "불러오는 중", `2025 Grade ${band} 원본 시험지 PDF를 선택해 주세요.`, "시험지를 표시하지 못했습니다. 다시 불러와 주세요."],
+  en: ["Language", "Load the exam PDF to see the worked steps marked on each question.", "Load exam PDF", "Open exam paper", "Worked solutions", "Loading the paper…", `Choose the original 2025 Grade ${band} exam PDF.`, "The paper could not be displayed. Please load it again."],
+  "zh-Hans": ["语言", "载入原版试卷 PDF 后，可以在题目上查看分步板书。", "载入试卷 PDF", "打开试卷", "图解板书", "正在载入试卷……", `请选择2025年${chineseBand}年级原版试卷 PDF。`, "无法显示试卷，请重新载入。"]
 };
 const source = $("kangaroo-paper-source");
 const input = $("kangaroo-paper-file");
@@ -15,13 +27,16 @@ const openButton = $("kangaroo-board-open");
 const statusNode = $("kangaroo-paper-status");
 const languages = $("kangaroo-paper-languages");
 let locale = Object.hasOwn(copy, params.get("locale")) ? params.get("locale") : "ko";
-let number = lessons[Number(params.get("number"))] ? Number(params.get("number")) : 1;
+const requestedNumber = Number(params.get("number"));
+let number = window.GFIELDKangarooPaperPractice.referenceFor(2025, form, requestedNumber) ? requestedNumber : 1;
 let task;
 let pdf;
 let board;
 let statusIndex;
 
 source.href = exam.paperUrl;
+document.title = exam.title;
+$("kangaroo-worked-title").textContent = exam.title;
 
 function updateUrl() {
   const url = new URL(location.href);
@@ -95,9 +110,9 @@ async function getBoard() {
 }
 
 async function showBoard() {
-  const currentBoard = await getBoard();
+  const [currentBoard, lessons] = await Promise.all([getBoard(), paper.lessons()]);
   currentBoard.setLocale(locale);
-  currentBoard.open({ title: "2025 Math Kangaroo · Grade 5–6", pdf, lessons }, number);
+  currentBoard.open({ title: exam.title, pdf, lessons }, number);
 }
 
 languages.addEventListener("click", event => {
@@ -127,7 +142,7 @@ input.addEventListener("change", async () => {
     if (file.size > 8 * 1024 * 1024) throw Error("paper-mismatch");
     const bytes = await file.arrayBuffer();
     const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-    if (Array.from(hash, byte => byte.toString(16).padStart(2, "0")).join("") !== expectedHash) throw Error("paper-mismatch");
+    if (Array.from(hash, byte => byte.toString(16).padStart(2, "0")).join("") !== paper.hash) throw Error("paper-mismatch");
     const pdfjs = await import("./vendor/pdfjs/pdf.min.mjs");
     pdfjs.GlobalWorkerOptions.workerSrc = new URL("./vendor/pdfjs/pdf.worker.min.mjs", import.meta.url).href;
     candidate = pdfjs.getDocument({ data: bytes, isEvalSupported: false,
