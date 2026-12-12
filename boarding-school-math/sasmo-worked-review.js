@@ -8,6 +8,13 @@
       close: "닫기", questions: "문항", languages: "언어", number: n => `${n}번`, round: "Grade 6",
       loading: "문제지를 불러오는 중입니다.", failed: "문제지를 표시하지 못했습니다. 문항 번호를 눌러 다시 열어 주세요.",
       hint: "힌트", step: (n, total) => `${n} / ${total}단계`, page: n => `원본 ${n}쪽`, answer: "정답", before: "이전 단계",
+      question: "질문하기", questionLabel: "판서에서 궁금한 점",
+      questionExample: "“첫 힌트가 뭐예요?” 또는 “2단계는 어떻게 시작해요?”", questionSubmit: "확인",
+      questionEmpty: "질문을 입력해 주세요.", questionStart: hint => `첫 힌트: ${hint}`,
+      questionStep: (n, title) => `${n}단계 · ${title}`,
+      questionFuture: (n, title) => `먼저 ${n}단계 · ${title}`,
+      questionJump: "판서에서 보기", questionRange: total => `이 풀이는 ${total}단계까지 있어요. 단계 번호를 확인해 주세요.`,
+      questionFallback: "첫 힌트를 묻거나 단계 번호 또는 제목을 입력해 주세요.",
       next: "다음 단계", practise: "유사문제 풀기", back: "판서로 돌아가기", prompt: "내 답", numerator: "분자", denominator: "분모",
       check: "답 확인", correct: "맞았어요.", complete: "완료", completed: "유사문제 연습도 완료했어요.", invalid: "정수 또는 분수를 입력하세요.",
       retry: "다시 풀어 보세요.", choose: "보기를 고르세요.", printedKey: "지필드 풀이 · 인쇄 정답표 대조"
@@ -16,6 +23,13 @@
       close: "Close", questions: "Questions", languages: "Language", number: n => `Question ${n}`, round: "Primary 6",
       loading: "Opening the exam paper…", failed: "The exam paper could not be displayed. Select the question to try again.",
       hint: "Hint", step: (n, total) => `Step ${n} of ${total}`, page: n => `Paper page ${n}`, answer: "Answer", before: "Previous step",
+      question: "Ask a question", questionLabel: "Your question about the solution",
+      questionExample: "Try “What is the first hint?” or “How do I start Step 2?”", questionSubmit: "Ask",
+      questionEmpty: "Enter a question.", questionStart: hint => `First hint: ${hint}`,
+      questionStep: (n, title) => `Step ${n} · ${title}`,
+      questionFuture: (n, title) => `Start with Step ${n} · ${title}`,
+      questionJump: "Show on board", questionRange: total => `This solution ends at Step ${total}. Check the step number.`,
+      questionFallback: "Ask for the first hint or enter a step number or title.",
       next: "Next step", practise: "Try a similar problem", back: "Back to the board", prompt: "Your answer", numerator: "Numerator", denominator: "Denominator",
       check: "Check answer", correct: "Correct.", complete: "Complete", completed: "Similar-problem practice is complete.", invalid: "Enter a whole number or a fraction.", retry: "Try again.", choose: "Choose an answer.", printedKey: "GFIELD solution · checked against the printed key"
     },
@@ -23,6 +37,13 @@
       close: "关闭", questions: "题号", languages: "语言", number: n => `第${n}题`, round: "小六",
       loading: "正在打开试卷……", failed: "无法显示试卷。请点击题号重试。",
       hint: "提示", step: (n, total) => `第${n}步，共${total}步`, page: n => `试卷第${n}页`, answer: "答案", before: "上一步",
+      question: "提问", questionLabel: "你对解法有什么疑问？",
+      questionExample: "例如“第一个提示是什么？”或“第2步怎么开始？”", questionSubmit: "确认",
+      questionEmpty: "请输入问题。", questionStart: hint => `第一个提示：${hint}`,
+      questionStep: (n, title) => `第${n}步 · ${title}`,
+      questionFuture: (n, title) => `先看第${n}步 · ${title}`,
+      questionJump: "查看板书", questionRange: total => `这道题共有${total}步。请检查步骤编号。`,
+      questionFallback: "你可以询问第一个提示，或输入步骤编号或标题。",
       next: "下一步", practise: "做同类题", back: "返回板书", prompt: "我的答案", numerator: "分子", denominator: "分母",
       check: "核对答案", correct: "答对了。", complete: "已完成", completed: "相似题练习也完成了。", invalid: "请输入整数或分数。", retry: "再试一次。", choose: "请选择一个答案。", printedKey: "GFIELD解法 · 已对照印刷答案表"
     }
@@ -50,13 +71,19 @@
     const numerator = el("numerator");
     const denominator = el("denominator");
     const inputs = [input, numerator, denominator];
+    const questionPanel = el("question-panel");
+    const questionForm = el("question-form");
+    const questionInput = el("question-input");
+    const questionResponse = el("question-response");
     let language = Object.hasOwn(strings, initialLocale) ? initialLocale : "ko";
     let access = null;
     let question = null;
     let lesson = null;
     let step = -1;
+    let maxReached = -1;
     let mode = "board";
     let feedback = null;
+    let questionResolution = null;
     let practiceCompletionSaved = false;
     let rasterState = "loading";
     let activeCrop = null;
@@ -196,6 +223,12 @@
       setText("answer", answer ? `${ui.answer} ${answer}` : "");
       el("answer").hidden = !answer;
       el("explanation").hidden = inPractice;
+      questionPanel.hidden = inPractice || rasterState !== "ready";
+      setText("question-summary", ui.question);
+      setText("question-label-text", ui.questionLabel);
+      setText("question-example", ui.questionExample);
+      setText("question-submit", ui.questionSubmit);
+      if (questionResolution) renderQuestionResolution();
       el("practice").hidden = !inPractice;
       el("previous").hidden = inPractice;
       el("previous").disabled = step < 0;
@@ -250,6 +283,108 @@
       else response.textContent = message;
       typeset(el("practice-solution"), feedback === "correct" ? practice.solutionMath : undefined);
       renderDiagram("solution-diagram", feedback === "correct" ? practice.solutionDiagram : null);
+    }
+    function normalizeQuestionText(value) {
+      return String(value).normalize("NFKC").toLowerCase().replace(/\s+/gu, " ").trim();
+    }
+    function titleTerms(value) {
+      const normalized = normalizeQuestionText(value);
+      const terms = new Set();
+      for (const match of normalized.matchAll(/[\p{Script=Han}\p{Script=Hangul}]{2,}|[\p{Script=Latin}][\p{Script=Latin}\p{M}'’’-]{3,}/gu)) {
+        const term = match[0].trim();
+        if (term.length >= 2 && !["find", "make", "step", "then", "with", "from", "each", "number", "using"].includes(term)) terms.add(term);
+      }
+      return [...terms];
+    }
+    function includesTitleTerm(query, term) {
+      if (/^\p{Script=Latin}[\p{Script=Latin}\p{M}'’’-]*$/u.test(term)) {
+        const escaped = term.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+        return new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}(?=$|[^\\p{L}\\p{N}])`, "u").test(query);
+      }
+      return query.includes(term);
+    }
+    function stepResolution(index) {
+      const future = index > maxReached;
+      return { kind: "step", targetIndex: future ? maxReached + 1 : index, future };
+    }
+    function classifyQuestion(value) {
+      const query = normalizeQuestionText(value);
+      const total = lesson.steps.length;
+      if (!query) return { kind: "empty" };
+      const explicit = [];
+      const patterns = [
+        /(?:^|[^\p{L}\p{N}])(?:제\s*)?(\d{1,2})\s*단계(?:에서는|부터|에서|까지|에는|로|가|를|에|는|의|도|만)?(?=$|[^\p{L}\p{N}])/gu,
+        /\bstep\s*(\d{1,2})\b/gu,
+        /第\s*(\d{1,2})\s*步/gu
+      ];
+      for (const pattern of patterns) {
+        for (const match of query.matchAll(pattern)) explicit.push(Number(match[1]));
+      }
+      const requestedSteps = [...new Set(explicit)];
+      if (requestedSteps.length > 1) return { kind: "fallback" };
+      if (requestedSteps.length === 1) {
+        const requested = requestedSteps[0];
+        if (requested < 1 || requested > total) return { kind: "range" };
+        return stepResolution(requested - 1);
+      }
+      if (/첫\s*힌트|처음\s*힌트|어떻게\s*시작|어디부터\s*(?:풀|시작)|어디서\s*시작|시작하는\s*방법/u.test(query)
+        || /\bfirst hint\b|\bhow(?: do i| can i| should i| to)? start\b|\bwhere do i start\b|\bstarting point\b/u.test(query)
+        || /第一(?:个|条)?提示|怎么开始|如何开始|从哪里开始|从哪儿开始|先从哪里/u.test(query)) return { kind: "hint" };
+      const fullMatches = new Set();
+      const matches = new Set();
+      lesson.steps.forEach((item, index) => {
+        const titles = Object.values(item.title || {});
+        if (titles.some(title => {
+          const normalized = normalizeQuestionText(title);
+          return normalized.length >= 2 && /\p{L}/u.test(normalized) && includesTitleTerm(query, normalized);
+        })) fullMatches.add(index);
+        if (titles.some(title => titleTerms(title).some(term => includesTitleTerm(query, term)))) matches.add(index);
+      });
+      if (fullMatches.size === 1) return stepResolution([...fullMatches][0]);
+      if (fullMatches.size > 1) return { kind: "fallback" };
+      if (matches.size === 1) return stepResolution([...matches][0]);
+      return { kind: "fallback" };
+    }
+    function renderQuestionResolution() {
+      const ui = strings[language];
+      const resolution = questionResolution;
+      questionResponse.replaceChildren();
+      if (!resolution) return;
+      const total = lesson.steps.length;
+      let message = "";
+      if (resolution.kind === "empty") message = ui.questionEmpty;
+      else if (resolution.kind === "hint") message = ui.questionStart(lesson.hint[language]);
+      else if (resolution.kind === "range") message = ui.questionRange(total);
+      else if (resolution.kind === "fallback") message = ui.questionFallback;
+      else if (resolution.kind === "step") {
+        const number = resolution.targetIndex + 1;
+        const title = lesson.steps[resolution.targetIndex].title[language];
+        message = resolution.future ? ui.questionFuture(number, title) : ui.questionStep(number, title);
+      }
+      const text = document.createElement("p");
+      if (options.formatText) options.formatText(text, message);
+      else text.textContent = message;
+      questionResponse.append(text);
+      if (resolution.kind !== "step") return;
+      const jump = document.createElement("button");
+      jump.type = "button";
+      jump.textContent = ui.questionJump;
+      jump.addEventListener("click", () => {
+        if (!lesson || mode !== "board" || rasterState !== "ready") return;
+        clearQuestion();
+        step = resolution.targetIndex;
+        maxReached = Math.max(maxReached, step);
+        refreshStep();
+        dialog.querySelector(".paper-board-content").scrollTop = 0;
+        el("step-title").focus({ preventScroll: true });
+      });
+      questionResponse.append(jump);
+    }
+    function clearQuestion() {
+      questionPanel.open = false;
+      questionInput.value = "";
+      questionResolution = null;
+      questionResponse.replaceChildren();
     }
     function refreshStep() {
       const ink = el("ink");
@@ -313,9 +448,11 @@
       question = number;
       lesson = (access.lessons || study[access.year])[question];
       step = -1;
+      maxReached = -1;
       mode = "board";
       feedback = null;
       practiceCompletionSaved = false;
+      clearQuestion();
       activeCrop = null;
       activePageNumber = null;
       for (const field of inputs) field.value = "";
@@ -358,6 +495,7 @@
     }
     function close() {
       cancelRender();
+      clearQuestion();
       access = null;
       pageCanvas.width = 0;
       pageCanvas.height = 0;
@@ -388,24 +526,39 @@
       options.onLocale?.(language);
     }));
     el("previous").addEventListener("click", function () {
+      if (step < 0 || mode !== "board") return;
+      clearQuestion();
       step -= 1;
       refreshStep();
       if (step < 0) el("next").focus();
     });
     el("next").addEventListener("click", function () {
-      if (rasterState !== "ready") return;
+      if (rasterState !== "ready" || mode !== "board" || step >= lesson.steps.length - 1) return;
+      clearQuestion();
       step += 1;
+      maxReached = Math.max(maxReached, step);
       refreshStep();
       if (el("next").hidden) el("practice-toggle").focus();
     });
     el("practice-toggle").addEventListener("click", function () {
       mode = mode === "board" ? "practice" : "board";
+      clearQuestion();
       refreshLabels();
       dialog.querySelector(".paper-board-content").scrollTop = 0;
       if (mode === "practice" && !window.matchMedia("(pointer: coarse)").matches) {
         const firstChoice = el("choices").querySelector("input");
         (firstChoice || (lesson.practice.answer.includes("/") ? numerator : input)).focus({ preventScroll: true });
       }
+    });
+    questionForm.addEventListener("submit", event => {
+      event.preventDefault();
+      if (!access || !questionPanel.open || questionPanel.hidden) return;
+      questionResolution = classifyQuestion(questionInput.value);
+      renderQuestionResolution();
+    });
+    questionInput.addEventListener("input", () => {
+      questionResolution = null;
+      questionResponse.replaceChildren();
     });
     el("practice").addEventListener("submit", function (event) {
       event.preventDefault();

@@ -42,7 +42,7 @@ const BOARD_MODULES = Object.freeze({
 });
 const CYPRUS_BOARD_DATA_URL = "./competition/kangaroo-cyprus-board-data.js?v=4";
 const KANGAROO_PRACTICE_URL = "./competition/kangaroo-paper-practice.js?v=20261213-4";
-const PAPER_BOARD_URL = "./sasmo-worked-review.js?v=20261213-similar-practice-2";
+const PAPER_BOARD_URL = "./sasmo-worked-review.js?v=20261213-ask-step-1";
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -314,7 +314,7 @@ async function getBoard() {
   if (board) return board;
   if (boardPromise) return boardPromise;
   boardPromise = (async () => {
-    const response = await fetch("./sasmo-real-paper.html?v=20261213-similar-practice-1");
+    const response = await fetch("./sasmo-real-paper.html?v=20261213-ask-step-1");
     if (!response.ok) throw Error("board unavailable");
     const doc = new DOMParser().parseFromString(await response.text(), "text/html");
     const template = doc.querySelector("dialog#paper-board");
