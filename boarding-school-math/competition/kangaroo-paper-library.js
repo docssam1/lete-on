@@ -18,7 +18,7 @@
     }),
     5: Object.freeze({
       2026: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=PB5T98JZsEZjoayE4Vny7Q%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=DNT3VStZdmXnJBDy1GSY8Q%3d%3d"]),
-      2025: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=ztlXXBtN7XzVEaoKJVrIZQ%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=Jjz4lM%2b9HKh%2fhugmpyE%2fyw%3d%3d"]),
+      2025: Object.freeze(["https://mathkangaroo.org/mks/wp-content/uploads/2026/11/2025Grades56corrected031725-1.pdf", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=Jjz4lM%2b9HKh%2fhugmpyE%2fyw%3d%3d"]),
       2024: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=U0l5hJRk%2fuLAorPVnEz4Xw%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=kDB7V9fH0c1koSB2buAW4A%3d%3d"]),
       2023: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=ITYUavsi1dAUwDqKCXS6Aw%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=Qxdh8lDv5TorSDnd%2f9CSQg%3d%3d"]),
       2022: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=GjNE6i3QbL38Tla6%2bzcQQQ%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=HaS0%2fhPgAwn8A2YaTf8NRQ%3d%3d"]),

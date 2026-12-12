@@ -110,6 +110,25 @@ body { margin: 0; color: #182230; background: #f5f6f8; word-break: keep-all; ove
 .report-review-source-link, .report-review-course-link { min-height: 40px; margin-top: 2px; display: inline-flex; align-items: center; color: var(--review-accent-strong); font-size: .76rem; font-weight: 800; text-decoration: none; }
 .report-review-source-link:hover, .report-review-course-link:hover { text-decoration: underline; }
 .report-review-course-link { display: flex; width: fit-content; max-width: 100%; overflow-wrap: anywhere; }
+.report-review-items:has(.kangaroo-practice-card) ol { list-style: none; padding-inline-start: 0; }
+.kangaroo-practice-card { margin: 4px 0 9px; padding: 0 10px; border: 1px solid #cedbd8; border-radius: 6px; }
+.kangaroo-practice-card > summary, .kangaroo-practice-solution > summary { min-height: 44px; padding: 10px 0; color: #155b51; font-weight: 750; cursor: pointer; overflow-wrap: anywhere; }
+.kangaroo-practice-hint { margin: 0 0 12px; padding: 8px 10px; border-inline-start: 2px solid #327469; background: #f4f8f7; }
+.kangaroo-practice-hint .report-review-source-link, .kangaroo-practice-answer .review-clear { color: #155b51; }
+.report-review-items .kangaroo-practice-hint p { margin: 2px 0 0; }
+.report-review-items .kangaroo-practice-prompt { color: #172331; font-size: .9rem; }
+.kangaroo-practice-answer, .kangaroo-practice-answer label { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+.kangaroo-practice-answer input { width: 5rem; min-height: 44px; padding: 4px 8px; border: 1px solid #526775; border-radius: 4px; font: inherit; }
+.kangaroo-practice-answer button { min-height: 44px; }
+.kangaroo-practice-feedback { display: block; margin-top: 5px; color: #862d1e; font-weight: 750; }
+.kangaroo-practice-feedback[data-result="correct"] { color: #17604b; }
+.kangaroo-practice-grid { border-collapse: collapse; margin: 8px 0 12px; }
+.kangaroo-practice-grid td { width: 1.65rem; height: 1.65rem; border: 1px solid #526775; text-align: center; print-color-adjust: exact; }
+.kangaroo-practice-grid [data-square="closed"] { background: #263f4a; }
+@media (max-width: 420px) {
+  .report-review-items:has(.kangaroo-practice-card) { padding-inline: 7px; }
+  .kangaroo-practice-card { padding-inline: 8px; }
+}
 .gfield-authored-solution { margin: 7px 0 5px; padding: 10px 12px; border: 1px solid #d8d1f1; border-radius: 10px; background: #f8f6ff; color: #2d244c; }
 .gfield-authored-solution summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; color: #4d3190; font-weight: 850; }
 .gfield-authored-solution .gfield-solution-meta { margin: 2px 0 8px; color: #66578b; font-size: .8rem; font-weight: 750; }

@@ -6,6 +6,7 @@
   const paperLibrary = window.GFIELDAMCOriginalPaperLibrary;
   const kangarooLibrary = window.GFIELDKangarooPaperLibrary;
   const kangarooAnswerKey = window.GFIELDKangarooAnswerKey;
+  const kangarooPractice = window.GFIELDKangarooPaperPractice;
   const answerKeyReference = window.GFIELDAMCOriginalAnswerKeyReference;
   const itemConceptReference = window.GFIELDAMCOriginalItemConceptReference;
   const localRecords = window.GFIELDLocalLearningRecord;
@@ -136,6 +137,10 @@
     return kangarooCopy[locale === "en-SG" ? "en" : locale] || kangarooCopy.ko;
   }
   function selectedKangarooPaper() { return kangarooLibrary?.paperFor(grade, kangarooYear); }
+  function selectedKangarooPractice(number) {
+    const paper = selectedKangarooPaper();
+    return kangarooPractice?.referenceFor(paper?.year, paper?.form, number);
+  }
   function selectedKangarooAnswers() { return kangarooKeysByYear.get(kangarooYear)?.[kangarooLibrary.bandFor(grade)]; }
   function renderKangarooKeyControls() {
     const labels = kangarooLabels();
@@ -479,6 +484,7 @@
       setText("kangaroo-result-solutions", labels.solutions);
       renderAnswerKeyNote(lastAutoGradeSummary, true);
       renderKangarooRank(selectedKangarooPaper(), score?.points);
+      syncKangarooPracticeLocale();
     }
     if (!document.querySelector(".review-report").hidden) {
       syncReportLinkLocale();
@@ -511,6 +517,97 @@
       fraction.append(numerator, denominator);
       node.append(fraction);
     });
+  }
+  const kangarooReviewCopy = {
+    ko: { practice: "유사문제", hint: "기출 풀이 실마리", answer: "내 답", check: "확인",
+      solution: "유사문제 풀이", correct: "맞았어요.", wrong: "다시 계산해 보세요.", invalid: "0 이상의 정수를 입력하세요.",
+      grid: "유사문제 격자", closed: "검은 칸", open: "빈칸", wrongItem: "오답", blankItem: "미응답", key: "정답", source: "시험지에서 보기 ↗",
+      note: "다시 볼 문항에서 풀이 실마리와 지필드 유사문제를 확인하세요." },
+    en: { practice: "Similar problem", hint: "Where to start on the original", answer: "My answer", check: "Check",
+      solution: "Similar problem solution", correct: "Correct.", wrong: "Try again.", invalid: "Enter a whole number.",
+      grid: "Practice grid", closed: "Black square", open: "Open square", wrongItem: "Incorrect", blankItem: "Blank", key: "Answer", source: "Find in the original paper ↗",
+      note: "Open a question to find a starting hint and try a similar GFIELD problem." },
+    "zh-Hans": { practice: "相似题", hint: "原题解题提示", answer: "我的答案", check: "检查",
+      solution: "相似题解答", correct: "答对了。", wrong: "再试一次。", invalid: "请输入非负整数。",
+      grid: "练习方格图", closed: "黑格", open: "空格", wrongItem: "答错", blankItem: "未作答", key: "正确答案", source: "在原试卷中查看 ↗",
+      note: "打开要复习的题目，查看原题提示并练习 GFIELD 相似题。" }
+  };
+  function kangarooReviewLocale() {
+    const locale = window.GFIELDContentI18n?.current();
+    return locale === "en-SG" ? "en" : locale || "ko";
+  }
+  function syncKangarooPracticeLocale() {
+    const locale = kangarooReviewLocale();
+    const copy = kangarooReviewCopy[locale];
+    const cards = $("report-review-items-list").querySelectorAll("[data-kangaroo-practice]");
+    if (cards.length) setText("report-review-items-note", copy.note);
+    for (const card of cards) {
+      const item = selectedKangarooPractice(Number(card.dataset.kangarooPractice));
+      const row = card.parentElement;
+      const state = row.dataset.reviewStatus === "wrong" ? copy.wrongItem : copy.blankItem;
+      const reasonOptions = row.dataset.reviewStatus === "wrong" ? reasons : blankReasons;
+      const reason = reasonOptions.find(value => value.id !== "none" && value.id === row.dataset.reviewReason);
+      row.querySelector(".kangaroo-review-summary").textContent = [card.dataset.kangarooPractice, state,
+        row.dataset.reviewAnswer && `${copy.answer} ${row.dataset.reviewAnswer}`,
+        row.dataset.reviewExpectedAnswer && `${copy.key} ${row.dataset.reviewExpectedAnswer}`,
+        reason && (window.GFIELDContentI18n?.text(reason.title) || reason.title)].filter(Boolean).join(" · ");
+      card.querySelector("summary").textContent = item.title[locale] + " · " + copy.practice;
+      card.querySelector(".kangaroo-practice-hint strong").textContent = copy.hint;
+      card.querySelector(".kangaroo-practice-hint p").textContent = item.hint[locale];
+      card.querySelector(".kangaroo-practice-hint a").textContent = copy.source;
+      for (const [selector, text] of [[".kangaroo-practice-prompt", item.prompt[locale]], [".kangaroo-practice-solution p", item.solution[locale]]]) {
+        const field = card.querySelector(selector);
+        field.replaceChildren();
+        appendSolutionMath(field, text, locale);
+      }
+      card.querySelector("label span").textContent = copy.answer;
+      card.querySelector("button").textContent = copy.check;
+      card.querySelector(".kangaroo-practice-solution summary").textContent = copy.solution;
+      const grid = card.querySelector("table");
+      if (grid) {
+        grid.setAttribute("aria-label", copy.grid);
+        for (const cell of grid.querySelectorAll("[data-square]")) cell.setAttribute("aria-label", copy[cell.dataset.square]);
+      }
+      const feedback = card.querySelector("output");
+      feedback.textContent = copy[feedback.dataset.result] || "";
+    }
+  }
+  function renderKangarooPractice(item, number) {
+    const card = document.createElement("details");
+    card.dataset.kangarooPractice = String(number);
+    card.dataset.contentOriginal = "";
+    card.className = "kangaroo-practice-card";
+    card.innerHTML = '<summary></summary><div class="kangaroo-practice-hint"><strong></strong><p></p><a class="report-review-source-link" target="_blank" rel="noopener noreferrer"></a></div><p class="kangaroo-practice-prompt"></p>'
+      + '<form class="kangaroo-practice-answer"><label><span></span><input type="text" inputmode="numeric" maxlength="8" autocomplete="off"></label><button type="submit" class="review-clear"></button></form>'
+      + '<output class="kangaroo-practice-feedback" aria-live="polite"></output><details class="kangaroo-practice-solution"><summary></summary><p></p></details>';
+    const paper = selectedKangarooPaper();
+    card.querySelector(".kangaroo-practice-hint a").href = `${paper.paperUrl}#page=${kangarooPractice.sourcePageFor(paper.year, paper.form, number)}`;
+    if (item.grid) {
+      const grid = document.createElement("table");
+      grid.className = "kangaroo-practice-grid";
+      const body = grid.createTBody();
+      for (const pattern of item.grid) {
+        const row = body.insertRow();
+        for (const mark of pattern) {
+          const cell = row.insertCell();
+          if (mark === "#" || mark === ".") {
+            cell.dataset.square = mark === "#" ? "closed" : "open";
+          } else cell.textContent = mark;
+        }
+      }
+      card.querySelector(".kangaroo-practice-prompt").after(grid);
+    }
+    const form = card.querySelector("form");
+    const input = form.querySelector("input");
+    const feedback = card.querySelector("output");
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const value = input.value.trim().normalize("NFKC");
+      const result = /^\d+$/.test(value) ? Number(value) === item.answer ? "correct" : "wrong" : "invalid";
+      feedback.dataset.result = result;
+      feedback.textContent = kangarooReviewCopy[kangarooReviewLocale()][result];
+    });
+    return card;
   }
   function renderSettings() {
     const gradeSelect = $("review-grade");
@@ -550,6 +647,7 @@
     const list = $("paper-mark-list");
     list.replaceChildren();
     const format = selectedFormat();
+    const isKangaroo = format?.id === "kangaroo";
     const kangarooAuto = format?.id === "kangaroo" && !kangarooManual;
     const hasChoiceAnswers = Boolean(kangarooAuto || format && ["amc8", "amc10", "amc12"].includes(format.id));
     const hasIntegerAnswers = Boolean(format && format.id === "aime");
@@ -581,7 +679,9 @@
       const adjustedPoints = paperFormat?.scoreAdjustment?.pointsByQuestion[number];
       const voided = Number.isFinite(adjustedPoints);
       if (voided) li.dataset.state = "voided";
-      const concept = !voided && itemConceptReference ? itemConceptReference.referenceFor(format.id, selectedYear, selectedForm, number) : null;
+      const concept = voided ? null : isKangaroo ? selectedKangarooPractice(number)
+        : itemConceptReference?.referenceFor(format.id, selectedYear, selectedForm, number);
+      if (isKangaroo && concept) li.dataset.kangarooConcept = String(number);
       li.dataset.suggestedDomain = concept ? concept.domain : "unclassified";
       li.dataset.domainOrigin = concept ? "source-mapped" : "unclassified";
       const marker = document.createElement("strong");
@@ -648,7 +748,7 @@
           });
           field.append(choices); select.addEventListener("change", syncChoiceButtons);
         }
-        if (config.field === "domain" && concept) {
+        if (config.field === "domain" && concept && !isKangaroo) {
           const suggestion = document.createElement("small");
           suggestion.className = "mark-concept-suggestion";
           const mappingCopy = concept.mappingStatus === "teacher-review-override"
@@ -770,6 +870,7 @@
   }
 
   function conceptLabelFor(li) {
+    if (li.dataset.kangarooConcept) return selectedKangarooPractice(Number(li.dataset.kangarooConcept))?.title[kangarooReviewLocale()] || "";
     const suggestion = li.querySelector(".mark-concept-suggestion");
     if (!suggestion) return "";
     return suggestion.firstChild ? suggestion.firstChild.textContent.replace(/^개념 /, "").replace(/ · (?:영역 제안|원본 태그 기반 영역 제안|자동 영역 제안 · 교사 검토 필요|교사 검토 분류) · $/, "") : "";
@@ -1539,7 +1640,9 @@
     domainHost.replaceChildren();
     const heading = document.createElement("h3"); heading.textContent = `풀이 영역 · ${result.domainClassified}/${result.itemCount - result.voidedCount}문항`; domainHost.append(heading);
     const domainNote = document.createElement("p"); domainNote.className = "report-evidence-note";
-    const mappingNote = result.sourceConceptReferenceCount ? ` LIVE 문항 개념 자료 ${result.sourceConceptReferenceCount}개가 연결되어 있어요. 이 중 ${result.sourceMappedCount}문항은 제안 영역을 사용했고 ${result.manualDomainCount}문항은 직접 분류했어요. 영역은 문항마다 바꿀 수 있습니다.` : " 원본 풀이의 문항별 개념 태그 연결 자료가 없는 회차는 직접 분류한 영역만 사용합니다.";
+    const mappingNote = result.sourceConceptReferenceCount
+      ? ` ${kangarooPaper ? "지필드 문항 개념" : "LIVE 문항 개념 자료"} ${result.sourceConceptReferenceCount}개가 연결되어 있어요. 이 중 ${result.sourceMappedCount}문항은 제안 영역을 사용했고 ${result.manualDomainCount}문항은 직접 분류했어요. 영역은 문항마다 바꿀 수 있습니다.`
+      : " 원본 풀이의 문항별 개념 태그 연결 자료가 없는 회차는 직접 분류한 영역만 사용합니다.";
     domainNote.textContent = `정답률은 표시한 풀이 문항만으로 계산하고, 미응답은 따로 보여 드려요.${mappingNote} 3문제 미만은 비교하지 않습니다.`;
     domainHost.append(domainNote);
     result.domains.forEach(function (domain) {
@@ -1585,7 +1688,9 @@
       ? `직접 표시한 오답과 미응답입니다. ${responseCohortLabel}${cohortForYear.respondentCount == null ? " (응답자 수·지역 범위 미공개)" : ` ${cohortForYear.respondentCount.toLocaleString("en-US")}명`}의 문항별 응답 비율을 참고로 보여 줍니다. ${cohortForYear.availableQuestionCount < 25 ? `공개된 문항별 비율은 25문항 중 ${cohortForYear.availableQuestionCount}문항입니다. ` : ""}${selectedYear === 2009 && cohortForYear.respondentCount === 151367 ? "같은 보고서의 점수 요약과 집계 인원이 달라 문항별 응답표의 인원을 사용했어요." : isSchoolCohort ? "특정 학교 응시집단 표본이며 전국 학년 기준이 아닙니다." : "과거 응답 자료이며 학년별 비교나 현재 기준은 아닙니다."}${responseCohortQualityNote}`
       : `직접 표시한 오답과 미응답입니다. ${["amc8", "amc10", "amc12"].includes(selectedFormat().id) ? "이 연도·시험지의 공개 문항별 응답 통계가 없어 집단 정답률 비교는 표시하지 않습니다. " : ""}${practiceTail()}`;
     const practiceAssets = window.GFIELDContestPracticeLoader;
-    const needsPractice = !showItemResponses && practiceAssets && !practiceAssets.ready(practicePaper);
+    const hasKangarooPractice = Boolean(kangarooPaper && selectedKangarooPractice(1));
+    $("report-review-items-note").toggleAttribute("data-content-original", hasKangarooPractice);
+    const needsPractice = !hasKangarooPractice && !showItemResponses && practiceAssets && !practiceAssets.ready(practicePaper);
     $("report-review-items-note").textContent = needsPractice ? "직접 표시한 오답과 미응답입니다." : practiceNote();
     if (needsPractice) practiceAssets.ensure(practicePaper).then(function () {
       if (lastDiagnostic === result) $("report-review-items-note").textContent = practiceNote();
@@ -1599,6 +1704,16 @@
       row.dataset.reviewStatus = item.status;
       row.dataset.reviewAnswer = item.answer || "";
       row.dataset.reviewReason = item.reason || "";
+      const kangarooExercise = kangarooPaper && selectedKangarooPractice(item.number);
+      if (kangarooExercise) {
+        if (autoGradeSummary && selectedKangarooAnswers()) row.dataset.reviewExpectedAnswer = selectedKangarooAnswers()[item.number - 1];
+        const summary = document.createElement("span");
+        summary.className = "kangaroo-review-summary";
+        summary.dataset.contentOriginal = "";
+        row.append(summary, renderKangarooPractice(kangarooExercise, item.number));
+        reviewList.append(row);
+        return;
+      }
       const itemState = item.status === "wrong" ? "오답" : "미응답";
       const blankReason = blankReasons.find(function (entry) { return entry.id === item.reason; });
       const selectedForm = $("archive-form").value || params.get("form") || "";
@@ -1692,6 +1807,7 @@
       }
       reviewList.append(row);
     });
+    syncKangarooPracticeLocale();
     $("report-review-items").hidden = result.reviewItems.length === 0;
     const reasonHost = $("report-reasons");
     reasonHost.replaceChildren();
@@ -2052,6 +2168,7 @@
   function localToday() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
   function collectConceptEvidence(program, year, form) {
     return window.GFIELDPaperLearningProfile.conceptsFromMarks(readMarks(), function (number) {
+      if (program === "kangaroo") return kangarooPractice?.referenceFor(year, form, number);
       if (answerKeyReference?.answerFor(program, year, form, number)?.voided) return null;
       return itemConceptReference ? itemConceptReference.referenceFor(program, year, form, number) : null;
     });
@@ -2158,7 +2275,7 @@
         unmarked: lastDiagnostic.counts.unmarked, attempted: lastDiagnostic.attempted, domainClassified: lastDiagnostic.domainClassified, reasonClassified: lastDiagnostic.reasonClassified },
       domains: lastDiagnostic.domains.map(function (domain) { return { id: domain.id, attempted: domain.attempted, correct: domain.correct, wrong: domain.wrong, blank: domain.blank }; }),
       reasons: lastDiagnostic.reasons.filter(function (reason) { return reason.count > 0; }).map(function (reason) { return { id: reason.id, count: reason.count }; }),
-      concepts: collectConceptEvidence(format.id, Number($("archive-year").value), $("archive-form").value || ""),
+      concepts: collectConceptEvidence(format.id, kangarooPaper?.year ?? Number($("archive-year").value), kangarooPaper?.form ?? ($("archive-form").value || "")),
       blankReasons: lastDiagnostic.blankReasons.filter(function (reason) { return reason.count > 0; }).map(function (reason) { return { id: reason.id, count: reason.count }; })
     });
     const amcResultDisclosure = lastDiagnostic.complete && ["amc8", "amc10", "amc12"].includes(format.id)
