@@ -1550,7 +1550,8 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
         }
         if ([2024, 2026].includes(year)) {
           const worked = page.locator("#kangaroo-worked-paper");
-          const supported = [5, 7].includes(studentGrade) || (year === 2026 && studentGrade === 9);
+          const workedBands = year === 2024 ? [3, 5, 7] : [5, 7, 9];
+          const supported = workedBands.includes(studentGrade);
           assert.equal(await worked.isVisible(), supported);
           if (supported) {
             const link = new URL(await worked.getAttribute("href"), page.url());
