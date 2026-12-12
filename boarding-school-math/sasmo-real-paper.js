@@ -75,9 +75,15 @@
     const locale = contentI18n.current();
     return ["ko", "en", "en-SG", "zh-Hans"].includes(locale) ? locale : "ko";
   }
+  function studyContextSuffix() {
+    if (privateRuntime || pageParameters.get("study") !== "1") return "";
+    const requestedGrade = Number(pageParameters.get("studyGrade"));
+    const grade = Number.isInteger(requestedGrade) && requestedGrade >= 3 && requestedGrade <= 12 ? requestedGrade : null;
+    return "&study=1" + (grade ? "&studyGrade=" + grade : "");
+  }
   function reviewUrl(year, questionNumber) {
     const query = new URLSearchParams({ year: String(year), reviewQuestion: String(questionNumber), locale: navigationLocale(), audience: pageAudience });
-    return `./sasmo-real-paper.html?${query.toString()}`;
+    return `./sasmo-real-paper.html?${query.toString()}${studyContextSuffix()}`;
   }
   function queueEntryFor(year, questionNumber) {
     const yearForm = forms.find(function (option) { return option.year === year; });
@@ -181,7 +187,7 @@
     const records = localRecord.storage.getComparableCompetitionSeries(catalog, "G6");
     host.replaceChildren(...forms.map(function (option) {
       const link = document.createElement("a");
-      link.href = `?year=${option.year}&audience=${pageAudience}&locale=${encodeURIComponent(navigationLocale())}`;
+      link.href = `?year=${option.year}&audience=${pageAudience}&locale=${encodeURIComponent(navigationLocale())}${studyContextSuffix()}`;
       link.textContent = option.year;
       if (option.year === form.year) link.setAttribute("aria-current", "page");
       const saved = records.find(record => record.formId === option.formId);

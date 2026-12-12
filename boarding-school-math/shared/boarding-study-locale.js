@@ -113,6 +113,9 @@
     "확률": ["Probability", "概率"],
     "함수와 삼각함수": ["Functions and trigonometry", "函数与三角学"],
     "매쓰 캥거루": ["Math Kangaroo", "袋鼠数学"],
+    "SASMO 원본 시험지": ["SASMO original paper", "SASMO原卷"],
+    "지필드 연습": ["GFIELD practice", "GFIELD练习"],
+    "SASMO 주제별 자료를 준비하고 있어요.": ["SASMO topic practice is being prepared.", "SASMO专题练习正在准备中。"],
     "경시 연습": ["Competition practice", "竞赛练习"],
     "개념과 단원 연습": ["Concepts and unit practice", "概念学习与单元练习"],
     "지필드 개념 수업과 단원 연습": ["GFIELD concept lessons and unit practice", "GFIELD概念课程与单元练习"],
@@ -137,6 +140,18 @@
     if (!value || locale === "ko") return value;
     const index = locale === "en" ? 0 : 1;
     if (dictionary[value]) return dictionary[value][index];
+    const gradeLabel = /^Grade (\d+)$/u.exec(value);
+    if (gradeLabel) return index === 0 ? value : gradeLabel[1] + "年级";
+    const kangarooTitle = /^매쓰 캥거루 · (\d{4}) · (\d+)학년$/u.exec(value);
+    if (kangarooTitle) return index === 0
+      ? "Math Kangaroo · " + kangarooTitle[1] + " · Grade " + kangarooTitle[2]
+      : "袋鼠数学 · " + kangarooTitle[1] + " · " + kangarooTitle[2] + "年级";
+    const sasmoTitle = /^SASMO · (\d{4}) · (\d+)학년$/u.exec(value);
+    if (sasmoTitle) return "SASMO · " + sasmoTitle[1] + " · " + (index === 0 ? "Grade " : "") + sasmoTitle[2] + (index === 1 ? "年级" : "");
+    const kangarooBand = /^(\d+)–(\d+)학년 시험지$/u.exec(value);
+    if (kangarooBand) return index === 0
+      ? "Grade " + kangarooBand[1] + "–" + kangarooBand[2] + " paper"
+      : kangarooBand[1] + "–" + kangarooBand[2] + "年级试卷";
     const patterns = [
       [/^(.*)을 내 공부에 담았어요\.$/, ["Added {x} to your study list.", "已将{x}加入学习清单。"]],
       [/^(.*)을 골랐어요\.$/, ["Selected {x}.", "已选择{x}。"]],

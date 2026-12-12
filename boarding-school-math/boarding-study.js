@@ -4,19 +4,26 @@
   const language = window.GFIELDStudyLocale;
   const t = language.text;
   const library = window.GFIELDAMCOriginalPaperLibrary;
+  const kangarooLibrary = window.GFIELDKangarooPaperLibrary;
+  const scoreRange = window.GFIELDPaperScoreRange;
+  const sasmoCatalog = window.GFIELDSASMOMockCatalog;
   const paperState = window.GFIELDPaperStudyState;
   const localRecords = window.GFIELDLocalLearningRecord;
   const competitionDiagnosticHistoryKey = localRecords ? localRecords.VERSION + ":competition-diagnostic-history-v1" : "";
+  const competitionSeriesStorageKey = localRecords ? localRecords.VERSION + ":competition-first-attempts-v2" : "";
   const paperId = (program, year, form) => [program, year, form].join(":");
   let paperProgress;
   let paperStates = {};
   let completedPapers = new Set();
+  let completedKangarooPapers = new Set();
+  let completedSasmoForms = new Set();
   const $ = function (id) { return document.getElementById(id); };
   const catalog = new Map();
   const params = new URLSearchParams(location.search);
-  const initialGrade = Number(params.get("grade")) || 7;
-  const grade = initialGrade === 6 ? 6 : 7;
-  const programNames = { amc8: "AMC 8", amc10: "AMC 10", amc12: "AMC 12", aime: "AIME", kangaroo: "매쓰 캥거루" };
+  const requestedRoadmapGrade = Number(params.get("grade"));
+  const roadmapGrade = Number.isInteger(requestedRoadmapGrade) && requestedRoadmapGrade >= 3 && requestedRoadmapGrade <= 12 ? requestedRoadmapGrade : 7;
+  const curriculumGrade = roadmapGrade === 6 ? 6 : 7;
+  const programNames = { amc8: "AMC 8", amc10: "AMC 10", amc12: "AMC 12", aime: "AIME", kangaroo: "매쓰 캥거루", sasmo: "SASMO" };
   const practiceGrades = { amc8: 7, amc10: 8, amc12: 10, aime: 8 };
   const units = {
     6: [["6.NS.A", "분수의 나눗셈"], ["6.NS.B", "소수와 계산"], ["6.NS.C", "음수와 좌표"], ["6.RP.A", "비와 비율"], ["6.EE.A", "문자와 식"], ["6.EE.B", "방정식과 부등식"], ["6.EE.C", "두 양의 관계"], ["6.G.A", "도형과 넓이"], ["6.SP.A", "자료 읽기"], ["6.SP.B", "자료 요약"]],
@@ -24,6 +31,12 @@
   };
   const topics = [["algebra", "식과 대수"], ["number", "수와 정수론"], ["geometry", "기하"], ["counting", "경우의 수"]];
   function register(item) { catalog.set(item.id, item); }
+  function kangarooIdentity(grade, year, form, edition) {
+    return ["kangaroo", grade, year, form, edition || "us"].join(":");
+  }
+  function kangarooItemIdentity(item) {
+    return kangarooIdentity(item.grade, item.year, item.form, item.edition);
+  }
   function studyTitle(item) {
     return library.seasonalForm(item.program, item.year, item.form)
       ? library.paperTitle(item.program, item.year, item.form, language.current()) : item.title;
@@ -79,7 +92,27 @@
   ].forEach(function ([id, title]) {
     register({ id, title, kind: "topic", workbook: true, label: "경시 개념 교재", description: "개념과 단원 연습", href: "./unit-workbook.html?cluster=" + id + "&mode=workbook&audience=student" });
   });
-  register({ id: "kangaroo", kind: "contest", program: "kangaroo", title: "매쓰 캥거루 · 지필드 연습", label: "경시 연습", description: "자체 문제로 유형 연습", href: "./competition-practice.html?program=kangaroo" });
+  (sasmoCatalog?.availableFor("G6") || []).forEach(function (form) {
+    register({ id: "sasmo-g6-" + form.year, kind: "contest", program: "sasmo", formId: form.formId, year: form.year,
+      title: "SASMO · " + form.year + " · 6학년", label: "SASMO 원본 시험지", description: "원본 시험지 · 답 입력 · 결과와 풀이",
+      href: "./sasmo-real-paper.html?year=" + form.year });
+  });
+  if (kangarooLibrary?.paperFor) {
+    for (let schoolGrade = 3; schoolGrade <= 12; schoolGrade += 1) {
+      kangarooLibrary.years.forEach(function (year) {
+        const paper = kangarooLibrary.paperFor(schoolGrade, year);
+        if (!paper) return;
+        const edition = paper.officialKey ? paper.printPublisher : "";
+        const band = kangarooLibrary.bandFor(schoolGrade);
+        register({ id: "kangaroo-" + schoolGrade + "-" + year + (edition ? "-" + edition : ""), kind: "contest", program: "kangaroo",
+          grade: schoolGrade, year: year, form: paper.form, edition: edition,
+          title: "매쓰 캥거루 · " + year + " · " + schoolGrade + "학년", label: band + "–" + (band + 1) + "학년 시험지",
+          description: "원본 시험지 · 답 입력 · 결과와 풀이",
+          href: "./competition-paper-review.html?program=kangaroo&grade=" + schoolGrade + "&year=" + year });
+      });
+    }
+  }
+  register({ id: "kangaroo", kind: "contest", program: "kangaroo", title: "매쓰 캥거루 · 지필드 연습", label: "지필드 연습", description: "자체 문제로 유형 연습", href: "./competition-practice.html?program=kangaroo" });
 
   let plan;
   let storageAvailable = true;
@@ -137,7 +170,7 @@
     }, studyTitle(item) + "을 내 공부에 담았어요.", "study-add-" + id);
   }
   function openLink(item, text, primary) {
-    const node = link(text, item.href + "&study=1&studyGrade=" + initialGrade, primary);
+    const node = link(text, item.href + "&study=1&studyGrade=" + roadmapGrade, primary);
     node.addEventListener("click", function () {
       // Opening a resource records a visit, never a completion or a diagnostic result.
       save(function (state) { state.opened[item.id] = Date.now(); }, "");
@@ -145,10 +178,16 @@
     return node;
   }
   function studyState(item) {
-    if (Number.isInteger(item.grade) || item.workbook) {
+    if ((item.kind === "curriculum" && Number.isInteger(item.grade)) || item.workbook) {
       try {
         if (localStorage.getItem(model.workbookCompletionKey(item.id)) === "complete-v1") return "complete";
       } catch (_error) { /* The saved list can still show visits. */ }
+    }
+    if (item.program === "sasmo") {
+      return completedSasmoForms.has(item.formId) ? "complete" : plan.opened[item.id] ? "started" : "new";
+    }
+    if (item.program === "kangaroo" && item.year) {
+      return completedKangarooPapers.has(kangarooItemIdentity(item)) ? "complete" : plan.opened[item.id] ? "started" : "new";
     }
     if (item.year) {
       const id = paperId(item.program, item.year, item.form);
@@ -180,7 +219,7 @@
     if (["7.NS.A", "7.RP.A"].includes(item.id)) {
       const exam = item.id === "7.NS.A" ? "ns-a" : "rp-a";
       const actions = element("div", "", "study-actions");
-      actions.append(link("단원 모의고사 풀기", "./grade7-" + exam + "-mock-exam.html?study=1&studyGrade=" + initialGrade));
+      actions.append(link("단원 모의고사 풀기", "./grade7-" + exam + "-mock-exam.html?study=1&studyGrade=" + roadmapGrade));
       scene.append(actions);
 
     }
@@ -251,16 +290,22 @@
   function renderCatalog() {
     const { kind, grade, program, year, form } = filters;
     const archive = library.archiveFor(program);
+    const shortYears = program === "kangaroo"
+      ? (kangarooLibrary?.years || []).filter(value => kangarooLibrary.paperFor(Number(filters.kangarooGrade), value))
+      : program === "sasmo" ? (sasmoCatalog?.availableFor("G6") || []).map(entry => entry.year) : null;
     $("study-grade-field").hidden = kind !== "curriculum";
+    if (kind === "contest" && program === "kangaroo") $("study-grade-field").hidden = false;
     $("study-program-field").hidden = kind === "curriculum";
-    $("study-year-field").hidden = kind !== "contest" || !archive;
-    $("study-form-field").hidden = kind !== "contest" || !year || !form;
+    $("study-year-field").hidden = kind !== "contest" || (!archive && !shortYears);
+    $("study-form-field").hidden = kind !== "contest" || !archive || !year || !form;
     const items = Array.from(catalog.values()).filter(function (item) {
       if (kind === "curriculum") return item.kind === kind && String(item.grade) === grade;
       if (item.kind !== kind) return false;
       if (kind === "topic" && item.workbook) return Boolean(archive);
       if (item.program !== program) return false;
       if (kind === "topic") return true;
+      if (program === "kangaroo") return item.id === "kangaroo" || item.grade === Number(filters.kangarooGrade) && (!year || item.year === Number(year));
+      if (program === "sasmo") return !year || item.year === Number(year);
       return year ? item.year === Number(year) && item.form === form : !item.year;
     });
     const target = $("study-catalog");
@@ -291,29 +336,38 @@
       target.append(row);
     });
     if (!items.length) {
-      const empty = element("li", "이 대회의 주제별 자료를 준비하고 있어요.", "study-muted");
-      empty.append(openLink(catalog.get("kangaroo"), "매쓰 캥거루 연습 열기"));
+      const empty = element("li", program === "sasmo" ? "SASMO 주제별 자료를 준비하고 있어요." : "이 대회의 주제별 자료를 준비하고 있어요.", "study-muted");
+      if (program !== "sasmo") empty.append(openLink(catalog.get("kangaroo"), "매쓰 캥거루 연습 열기"));
       target.append(empty);
     }
   }
   const filters = {
     kind: programNames[params.get("program")] ? "contest" : "curriculum",
-    grade: String(grade), program: programNames[params.get("program")] ? params.get("program") : "amc8",
+    grade: String(curriculumGrade), kangarooGrade: String(roadmapGrade), program: programNames[params.get("program")] ? params.get("program") : "amc8",
     year: "", form: ""
   };
-  function radio(name, value, label) {
+  function radio(name, value, label, selectedValue = filters[name]) {
     const wrap = element("label");
     const input = element("input");
     input.type = "radio";
     input.name = "study-filter-" + name;
     input.id = input.name + "-" + value;
     input.value = value;
-    input.checked = value === filters[name];
+    input.checked = value === selectedValue;
     wrap.append(input, element("span", label));
     return wrap;
   }
-  function setOptions(name, entries) {
-    $("study-" + name).replaceChildren(...entries.map(([value, label]) => radio(name, value, label)));
+  function setOptions(name, entries, selectedValue = filters[name]) {
+    $("study-" + name).replaceChildren(...entries.map(([value, label]) => radio(name, value, label, selectedValue)));
+  }
+  function drawGrades() {
+    const kangaroo = filters.kind === "contest" && filters.program === "kangaroo";
+    $("study-grade-field").hidden = filters.kind !== "curriculum" && !kangaroo;
+    if (kangaroo) setOptions("grade", Array.from({ length: 10 }, function (_value, index) {
+      const value = String(index + 3);
+      return [value, "Grade " + value];
+    }), filters.kangarooGrade);
+    else setOptions("grade", [["6", "Grade 6"], ["7", "Grade 7"], ["course", "과목별 교재"]], filters.grade);
   }
   function drawForms() {
     const forms = filters.year ? library.formsFor(filters.program, Number(filters.year)) : [];
@@ -327,13 +381,16 @@
     const holder = $("study-year");
     const wasOpen = holder.querySelector("details[open]");
     const archive = library.archiveFor(filters.program);
+    const years = filters.program === "kangaroo"
+      ? (kangarooLibrary?.years || []).filter(value => kangarooLibrary.paperFor(Number(filters.kangarooGrade), value))
+      : filters.program === "sasmo" ? (sasmoCatalog?.availableFor("G6") || []).map(entry => entry.year) : archive?.years;
     holder.replaceChildren();
-    if (!archive) return;
+    if (!years) return;
     holder.append(radio("year", "", "회차 목록"));
     const older = element("details", "", "study-earlier-years");
     older.append(element("summary", "이전 연도"));
     const group = element("div", "", "study-options");
-    archive.years.forEach(function (year, index) {
+    years.forEach(function (year, index) {
       const value = String(year);
       const choice = radio("year", value, value);
       if (index < 8) holder.append(choice);
@@ -352,16 +409,25 @@
   }
   function drawFilters() {
     drawKinds(location.hash === "#study-contests");
-    setOptions("grade", [["6", "Grade 6"], ["7", "Grade 7"], ["course", "과목별 교재"]]);
+    drawGrades();
     setOptions("program", Object.entries(programNames));
     drawYears();
     drawForms();
   }
   function render() {
     paperStates = paperProgress ? paperProgress.snapshot() : {};
-    completedPapers = new Set((localRecords?.storage.loadCompetitionDiagnosticHistory() || [])
+    const history = localRecords?.storage.loadCompetitionDiagnosticHistory() || [];
+    completedPapers = new Set(history
       .filter(record => record.paper && record.summary.unmarked === 0 && record.summary.attempted > 0)
       .map(record => paperId(record.programId, record.paper.year, record.paper.form)));
+    completedKangarooPapers = new Set();
+    history.forEach(function (record) {
+      if (record.programId !== "kangaroo") return;
+      const paper = scoreRange?.attemptFromDiagnostic(record, library, kangarooLibrary);
+      if (paper) completedKangarooPapers.add(kangarooIdentity(paper.grade, paper.year, paper.form, paper.edition));
+    });
+    completedSasmoForms = new Set(sasmoCatalog && localRecords?.storage.getComparableCompetitionSeries
+      ? localRecords.storage.getComparableCompetitionSeries(sasmoCatalog, "G6").map(entry => entry.formId) : []);
     renderCurrent(); renderQueue(); renderCatalog();
     if (window.GFIELDConceptPathView) window.GFIELDConceptPathView.render({
       item: catalog.get(plan.items.includes(plan.active) ? plan.active : plan.items[0]),
@@ -402,6 +468,7 @@
     if (!contests && status.parentElement !== $("my-study")) document.querySelector(".study-layout").before(status);
     if (contests && filters.kind === "curriculum") filters.kind = "contest";
     drawKinds(contests);
+    drawGrades();
     renderCatalog();
     document.querySelectorAll("[data-study-view]").forEach(function (node) {
       const active = node.dataset.studyView === (home ? "home" : contests ? "contests" : "curriculum");
@@ -413,12 +480,16 @@
     const input = event.target;
     if (!input.matches('input[type="radio"]')) return;
     const name = input.name.slice("study-filter-".length);
-    filters[name] = input.value;
+    if (name === "grade" && filters.kind === "contest" && filters.program === "kangaroo") filters.kangarooGrade = input.value;
+    else filters[name] = input.value;
+    if (name === "kind") drawGrades();
     if (name === "program") {
       filters.year = "";
       filters.form = "";
+      drawGrades();
       drawYears();
     }
+    if (name === "grade" && filters.kind === "contest" && filters.program === "kangaroo") drawYears();
     if (name === "program" || name === "year") drawForms();
     renderCatalog();
   });
@@ -430,7 +501,7 @@
     showView();
   });
   window.addEventListener("storage", function (event) {
-    if (event.key === paperState?.storageKey || event.key === competitionDiagnosticHistoryKey ||
+    if (event.key === paperState?.storageKey || event.key === competitionDiagnosticHistoryKey || event.key === competitionSeriesStorageKey ||
         event.key?.startsWith("gfield-unit-workbook:") || event.key?.startsWith("gfield-clinic-workbook:")) {
       render();
       return;

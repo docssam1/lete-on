@@ -214,6 +214,45 @@ test("the mixed list reads completion from the exact paper and workbook", async 
   }
 });
 
+test("Kangaroo and SASMO original papers share the ordered study list with school units", async function () {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    await page.goto(base + "/boarding-roadmap.html?grade=7");
+    await page.locator('[id="study-add-7.NS.A"]').click();
+    await page.locator("#study-filter-kind-contest").check();
+    await page.locator("#study-filter-program-kangaroo").check();
+    await page.locator("#study-filter-grade-8").check();
+    await page.locator("#study-filter-year-2023").check();
+    const kangaroo = page.locator("#study-catalog li", { has: page.locator('a[href*="program=kangaroo&grade=8&year=2023"]') });
+    await kangaroo.getByRole("button").click();
+    await page.locator("#study-filter-program-sasmo").check();
+    await page.locator("#study-filter-year-2023").check();
+    await page.locator("#study-add-sasmo-g6-2023").click();
+    const sasmo = page.locator("#study-queue li", { has: page.locator("#study-item-sasmo-g6-2023") });
+    await sasmo.getByRole("button", { name: "먼저 하기", exact: true }).click();
+    await page.reload();
+    assert.deepEqual(await page.locator(".study-item-title").allTextContents(), [
+      "SASMO · 2023 · 6학년", "유리수의 연산", "매쓰 캥거루 · 2023 · 8학년"
+    ]);
+    await page.locator("#study-current .study-primary").click();
+    await page.waitForURL(/sasmo-real-paper\.html/);
+    const alternate = new URL(await page.locator('#paper-rounds a[href*="year=2020"]').getAttribute("href"), page.url());
+    assert.deepEqual([alternate.searchParams.get("study"), alternate.searchParams.get("studyGrade")], ["1", "7"]);
+    await page.locator("#study-return-link").click();
+    await page.locator("#my-study").waitFor();
+    await page.locator("#study-queue li").last().locator(".study-item-title").click();
+    await page.locator("#study-current .study-primary").click();
+    await page.waitForURL(/competition-paper-review\.html/);
+    assert.equal(await page.locator("#review-grade").inputValue(), "8");
+    const back = new URL(await page.locator("#study-return-link").getAttribute("href"));
+    assert.equal(back.searchParams.get("grade"), "7");
+    assert.equal(back.hash, "#my-study");
+  } finally {
+    await context.close();
+  }
+});
+
 test("phone layouts retain usable controls and paper form selection", async function () {
   for (const width of [320, 390, 768]) {
     const context = await browser.newContext({ viewport: { width: width, height: 850 } });
