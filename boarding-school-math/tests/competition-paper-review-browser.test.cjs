@@ -1520,11 +1520,12 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
     await page.locator("#kangaroo-mode").click();
     const grade = page.locator("#review-grade");
     const years = page.locator("#kangaroo-years button");
-    const verifiedPrintBands = { 2019: [3, 5], 2020: [3, 5, 7, 9, 11], 2021: [3, 5, 7, 9, 11], 2022: [3, 5, 7, 9, 11], 2023: [3, 5, 7, 9, 11], 2024: [3, 5, 7, 9, 11], 2026: [5, 7, 9] };
+    const verifiedPrintBands = { 2019: [3, 5, 7], 2020: [3, 5, 7, 9, 11], 2021: [3, 5, 7, 9, 11], 2022: [3, 5, 7, 9, 11], 2023: [3, 5, 7, 9, 11], 2024: [3, 5, 7, 9, 11], 2026: [5, 7, 9] };
     const printNotices = {
       2019: {
         3: [["ko", /작은 조각 하나를 한 번 더 반으로/u], ["en", /final halving of one small piece/u], ["zh-Hans", /再对半切一次/u]],
-        5: [["ko", /29번은 아래 보기/u], ["en", /options for question 29/u], ["zh-Hans", /第29题请使用以下选项/u]]
+        5: [["ko", /29번은 아래 보기/u], ["en", /options for question 29/u], ["zh-Hans", /第29题请使用以下选项/u]],
+        7: [["ko", /6번을 무효 처리/u], ["en", /voided question 6/u], ["zh-Hans", /取消了第6题/u]]
       },
       2020: { 7: [["ko", /보기 A와 B의 순서/u], ["en", /Options A and B are in a different order/u], ["zh-Hans", /选项.*顺序不同/u]] },
       2021: {
@@ -1562,6 +1563,14 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
             if (year === 2019 && studentGrade === 5) {
               assert.equal(paper.officialKey.answers[2], "D");
               assert.equal(paper.officialKey.answers[17], "D");
+            } else if (year === 2019 && studentGrade === 7) {
+              assert.deepEqual(paper.officialKey.voidedQuestions, [6]);
+              const sixth = page.locator('.paper-mark-row:has([data-field="status"][data-question="6"])');
+              assert.equal(await sixth.getAttribute("data-state"), "voided");
+              assert.equal(await sixth.locator('[data-field="status"]').isDisabled(), true);
+              const voidLabel = sixth.locator(".kangaroo-void-label");
+              assert.equal(await voidLabel.isVisible(), true);
+              assert.equal(await voidLabel.innerText(), "무효 문항");
             } else {
               const officialQuestion = { 2019: 11, 2020: 13, 2021: 27 }[year];
               assert.equal(paper.officialKey.answers[officialQuestion - 1], "A");

@@ -228,6 +228,20 @@ test("Math Kangaroo can diagnose all questions in the 2020 Grades 5 through 12 w
   }
 });
 
+test("Math Kangaroo excludes the voided 2019 Cyprus Cadet item from score and review", function () {
+  const marks = Array.from({ length: 30 }, () => entry("correct", "number"));
+  marks[5] = entry("wrong", "number", "calculation");
+  const result = analyze(marks, 30, "kangaroo", { scoreAdjustment: { pointsByQuestion: { 6: 0 } } });
+  assert.equal(result.complete, true);
+  assert.deepEqual(result.counts, { correct: 29, wrong: 0, blank: 0, unmarked: 0 });
+  assert.equal(result.voidedCount, 1);
+  assert.equal(result.questionBands[0].total, 9);
+  assert.equal(result.scoreEstimate.points, 117);
+  assert.equal(result.scoreEstimate.max, 117);
+  assert.deepEqual(result.reviewItems, []);
+  assert.equal(result.domainClassified, 29);
+});
+
 test("Math Kangaroo published ranks match year and grade and do not interpolate missing scores", function () {
   const ranks = require("../competition/kangaroo-rank-reference.js");
   assert.equal(ranks.referenceFor(2024, 7, 75).percentile, 68.6);

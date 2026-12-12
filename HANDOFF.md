@@ -1,3 +1,9 @@
+### 2026-12-12 · Math Kangaroo 2019 Grade 7–8 그림판서와 6번 무효 처리
+
+- 키프로스 공식 A4 시험지 8쪽과 같은 판본의 정답표를 연결했다. 6번의 영어 질문은 시작할 때 가진 수 40개, 그리스어 질문은 먹은 수 20개를 묻는다. 주최 측 정답표의 무효 표시를 따라 채점·약점 분석에서 뺐다. 유효 29문항만 합산한 117점 만점을 지필드 진단 점수로 표시한다. 주최 측의 공식 성적 환산은 확인하지 못했다. 기존 미국판 120점 만점 기록과 Grade 7·8 기록은 각각 유지된다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=7&year=2019) · [공식 시험지](https://thalescyprus.com/wp-content/uploads/2019/08/LEVEL-7-8.pdf) · [공식 정답표](https://thalescyprus.com/wp-content/uploads/2019/08/KANGOUROU-MATHEMATICS-2019-_-CORRECT-ANSWERS-1.pdf)
+- Hermes Luna(`gpt-6-luna`, `openai-api`)가 지필드 판서 61단계와 유사문제 30개를 집필했다. 원본 대조에서 11번에 보이는 일의 자리 숫자 7을 다시 읽어 세 수의 합을 10,126으로 수정했다. 23번에는 일부만 표시했던 막대를 네 색으로 모두 칠한 그림까지 넣었다. 24번은 세 접합부, 29번은 두 삼각형과 교점의 높이를 원본에 표시한다. 주최 측의 상세 해설 원고는 미확보다. [11번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=7-8&number=11&locale=ko) · [23번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2019&form=7-8&number=23&locale=ko)
+- 원본으로 A4 규격, 61단계 세 언어와 유사문제 30개, 320px 세로·740×360 가로·1280px 화면을 검수했다. 채점 화면에서 6번 입력을 비활성화했고 유효 문항의 복습 링크 87개를 확인했다. 자동 및 수동 채점에서 미응답 0점, 유효 문항 전부 정답 117점, 미국판과 키프로스판 기록 분리를 확인했다. 단위 검사 69건과 경시 브라우저 회귀 4건을 통과했다. 외장 `cyprus-2019-intake`의 `browser-2019-g78-local.log`, `unit-2019-g78.log`, `regression-2019-g78.log`에 근거를 남겼다.
+
 ### 2026-12-12 · Math Kangaroo 2019 Grade 5–6 그림판서와 키프로스판 채점
 
 - 키프로스 공식 A4 시험지 8쪽의 30문항을 같은 판본의 정답표로 채점한다. 3·18번은 미국판 답안과 달라 키프로스판의 D를 적용한다. 기존 미국판 점수와 Grade 5·6 기록을 나눠 저장한다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=5&year=2019) · [공식 시험지](https://thalescyprus.com/wp-content/uploads/2019/08/LEVEL-5-6.pdf) · [공식 정답표](https://thalescyprus.com/wp-content/uploads/2019/08/KANGOUROU-MATHEMATICS-2019-_-CORRECT-ANSWERS-1.pdf)
@@ -283,7 +289,7 @@
 - **AMC·AIME** 최근 60회차 1,340문항의 판서·유사문제·개념 연결과 외장 세 언어 A4 검수는 완료했다. 번역 시험지의 공개 등록 권한, 영어 원책자 4회차 11문항 직접 대조, 점수별·구간별 인원 9회차 보완이 남았다.
 - **미국 교과** 다섯 과정 109차시·218문항은 공개 상태다. Grade 7 유리수 공개 모의고사와 정식 진단 잠금 관련 회귀 검사 57건을 다시 통과했다. 정식 진단 18문항은 독립 교사 2인 승인, 실제 스크린리더 사용자 검수, 인증 환경의 응시·채점 및 학생 파일럿이 남았다. 외장 `2026-statistics-audit/grade7-status-regression.log`에 근거가 있다.
 - **SASMO** 2020·2023 Grade 6 보호 기출은 채점 및 문항별 복습을 제공한다. 2019 보강판과 2021·2022는 검수에 쓴 판본과 게시 조건 확인이 남았다. 2024·2025년 Grade 6는 외장 검수판에서 각각 25문항 판서·유사문제를 연다. 두 회차의 공식 답안표 대조와 게시 조건 확인이 남았다. [SIMCC 2024 공식 과정](https://sasmo.simcc.org/courses/sasmo-past-papers-year-2024/)
-- **Math Kangaroo** 2019–2026년 40개 연도·학년군 조합에 공식 답안표 채점이 있다. 바로 인쇄할 PDF 링크는 35개, 기출 판서·유사문제는 35개 조합 1,008문항에 있다. 2019년은 Grade 3–4·5–6, 2020–2025년은 다섯 학년군 전체, 2026년은 Grade 5–6·7–8·9–10에서 판서를 연다. 인쇄·판서가 남은 5개 조합은 2019년 Grade 7–8·9–10·11–12와 2026년 Grade 3–4·11–12다. 공식 상세 해설 대조, 2026 전국 백분위와 2025 Grade 10 96점의 공식 백분위 정정 확인도 남아 있다. [주최 측 Grade 7–8 자료 목록](https://mathkangaroo.org/mks/practice/grades-7-8/)
+- **Math Kangaroo** 2019–2026년 40개 연도·학년군 조합에 공식 답안표 채점이 있다. 바로 인쇄할 PDF 링크는 36개, 기출 판서·유사문제는 36개 조합 1,038문항에 있다. 2019년은 Grade 3–4·5–6·7–8, 2020–2025년은 다섯 학년군 전체, 2026년은 Grade 5–6·7–8·9–10에서 판서를 연다. 인쇄·판서가 남은 4개 조합은 2019년 Grade 9–10·11–12와 2026년 Grade 3–4·11–12다. 공식 상세 해설 대조, 2026 전국 백분위와 2025 Grade 10 96점의 공식 백분위 정정 확인도 남아 있다. [주최 측 Grade 7–8 자료 목록](https://mathkangaroo.org/mks/practice/grades-7-8/)
 
 ### 2026-12-12 · Math Kangaroo 2025 Grade 11–12 그림판서와 유사문제
 

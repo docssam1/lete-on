@@ -406,7 +406,10 @@
     if (value.officialPercentile != null && (value.programId !== "kangaroo" || !Number.isFinite(value.officialPercentile) || value.officialPercentile < 0 || value.officialPercentile > 100)) return null;
     if (!["itemCount", "correct", "wrong", "blank", "unmarked", "attempted", "domainClassified", "reasonClassified"].every(function (key) { return Number.isInteger(summary[key]) && summary[key] >= 0; })) return null;
     const voided = summary.voided ?? 0;
-    if (voided !== 0 && (voided !== 1 || value.programId !== "amc12" || value.paper?.year !== 2025 || value.paper.form !== "A")) return null;
+    const cyprus2019Cadet = value.programId === "kangaroo" && value.paper?.edition === "cyprus"
+      && value.paper.year === 2019 && value.paper.form === "7-8" && [7, 8].includes(value.grade);
+    const allowedVoided = cyprus2019Cadet || (value.programId === "amc12" && value.paper?.year === 2025 && value.paper.form === "A");
+    if ((voided !== 0 && (voided !== 1 || !allowedVoided)) || (cyprus2019Cadet && (voided !== 1 || summary.itemCount !== 30))) return null;
     if (summary.itemCount < 1 || summary.itemCount > 30 || summary.correct + summary.wrong + summary.blank + summary.unmarked + voided !== summary.itemCount || summary.attempted !== summary.correct + summary.wrong || summary.domainClassified > summary.itemCount || summary.reasonClassified > summary.wrong) return null;
     const legacyAmc8Domains = value.programId === "amc8" && value.domains.length === 4;
     const domains = value.domains.slice(0, 6).map(function (domain) {
@@ -418,6 +421,11 @@
     const kangarooBand = value.grade - (value.grade % 2 === 0 ? 1 : 0);
     const kangarooPaper = value.programId === "kangaroo" && summary.itemCount === (value.grade <= 4 ? 24 : 30) &&
       value.paper?.form === `${kangarooBand}-${kangarooBand + 1}`;
+    const scoreMax = kangarooPaper ? (cyprus2019Cadet ? 117 : summary.itemCount * 4)
+      : value.programId === "amc8" ? 25 : value.programId === "aime" ? 15 : 150;
+    const correct = summary.correct;
+    const low = 3 * Math.min(9, correct) + 4 * Math.min(10, Math.max(0, correct - 9)) + 5 * Math.max(0, correct - 19);
+    const high = 5 * Math.min(10, correct) + 4 * Math.min(10, Math.max(0, correct - 10)) + 3 * Math.max(0, correct - 20);
     const reasons = value.reasons.slice(0, 5).map(function (reason) {
       return object(reason) && COMPETITION_REASON_IDS.has(reason.id) && Number.isInteger(reason.count) && reason.count > 0 && reason.count <= summary.wrong ? { id: reason.id, count: reason.count } : null;
     }).filter(Boolean);
@@ -442,7 +450,7 @@
         ? { paper: { year: value.paper.year, form: value.paper.form,
           ...(kangarooPaper && ["mawhiba", "cyprus"].includes(value.paper.edition) ? { edition: value.paper.edition } : {}),
           ...(summary.unmarked === 0 && Number.isFinite(value.paper.points) && value.paper.points >= 0
-            && value.paper.max === (kangarooPaper ? summary.itemCount * 4 : value.programId === "amc8" ? 25 : value.programId === "aime" ? 15 : 150)
+            && value.paper.max === scoreMax && (!cyprus2019Cadet || (value.paper.points >= low && value.paper.points <= high))
             && value.paper.points <= value.paper.max && Number.isInteger(value.paper.points * (kangarooPaper ? 1 : 2))
             ? { points: value.paper.points, max: value.paper.max } : {}) } } : {}),
       examDate: typeof value.examDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.examDate) && !Number.isNaN(Date.parse(`${value.examDate}T00:00:00Z`)) && new Date(`${value.examDate}T00:00:00Z`).toISOString().slice(0, 10) === value.examDate ? value.examDate : null,

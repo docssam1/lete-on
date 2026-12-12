@@ -76,7 +76,10 @@
     const archive = paperLibrary && paperLibrary.archiveFor(format.id);
     const selectedYear = archive ? Number($("archive-year").value || params.get("year")) : NaN;
     if (archive && Number.isInteger(selectedYear)) return paperLibrary.formatFor(format.id, selectedYear, $("archive-form").value || params.get("form") || "");
-    return { title: format.title, itemCount: format.itemCount, durationMinutes: null, scoring: null, rawOnly: false, formatNote: "" };
+    const paper = { title: format.title, itemCount: format.itemCount, durationMinutes: null, scoring: null, rawOnly: false, formatNote: "" };
+    const voided = format.id === "kangaroo" ? selectedKangarooPaper()?.officialKey?.voidedQuestions : null;
+    if (voided?.length) paper.scoreAdjustment = { pointsByQuestion: Object.fromEntries(voided.map(number => [number, 0])) };
+    return paper;
   }
   function option(value, title) { const node = document.createElement("option"); node.value = value; node.textContent = title; return node; }
   function syncArchiveLabels(format) {
@@ -97,7 +100,7 @@
   const kangarooCopy = {
     ko: { instructions: "연도와 학년을 고르고 시험지를 열어요.", grade: "응시 학년", date: "풀이 날짜",
       paper: "시험지 열기 ↗", printEdition: "키프로스판 PDF 인쇄 ↗", printMawhiba: "사우디판 PDF 인쇄 ↗", printEditionSource: "미국판 문항 ↗", solutions: "해설 열기 ↗", scoring: "Math Kangaroo 채점 기준 ↗",
-      score: "내 점수", scoreNote: "직접 표시한 정답에 문항별 3·4·5점 배점을 적용했어요.",
+      score: "내 점수", adjustedScore: "지필드 진단 점수", voided: "무효 문항", scoreNote: "직접 표시한 정답에 문항별 3·4·5점 배점을 적용했어요.",
       key: "공식 정답표 PDF ↗", load: "PDF 불러오기", ready: year => `${year}년 공식 정답표를 불러왔어요.`,
       waiting: "공식 정답표 PDF를 불러와 입력한 답을 채점하세요.", reading: "정답표를 읽고 있어요.",
       wrongYear: "다른 연도의 정답표예요. 선택한 연도의 PDF를 불러와 주세요.",
@@ -111,7 +114,7 @@
       band: (start, end, weight) => `${start}–${end}번 · 각 ${weight}점` },
     en: { instructions: "Choose a year and grade, then open the paper.", grade: "Student grade", date: "Practice date",
       paper: "Open paper ↗", printEdition: "Print Cyprus edition ↗", printMawhiba: "Print Mawhiba edition ↗", printEditionSource: "US question ↗", solutions: "Open solutions ↗", scoring: "Math Kangaroo scoring ↗",
-      score: "Your score", scoreNote: "Your marked correct answers are worth 3, 4 or 5 points each.",
+      score: "Your score", adjustedScore: "GFIELD review score", voided: "Voided question", scoreNote: "Your marked correct answers are worth 3, 4 or 5 points each.",
       key: "Official answer key PDF ↗", load: "Open PDF", ready: year => `The official ${year} answer key is ready.`,
       waiting: "Open the official answer key PDF to score your answers.", reading: "Reading the answer key…",
       wrongYear: "This answer key is for a different year. Open the PDF for the year you selected.",
@@ -125,7 +128,7 @@
       band: (start, end, weight) => `Questions ${start}–${end} · ${weight} points each` },
     "zh-Hans": { instructions: "选择年份和年级，再打开试卷。", grade: "学生年级", date: "练习日期",
       paper: "打开试卷 ↗", printEdition: "打印塞浦路斯版 ↗", printMawhiba: "打印沙特版 ↗", printEditionSource: "美国版题目 ↗", solutions: "打开解答 ↗", scoring: "Math Kangaroo 评分规则 ↗",
-      score: "你的分数", scoreNote: "每道标记为答对的题目按原卷计3分、4分或5分。",
+      score: "你的分数", adjustedScore: "GFIELD诊断分数", voided: "不计分题目", scoreNote: "每道标记为答对的题目按原卷计3分、4分或5分。",
       key: "官方答案表 PDF ↗", load: "打开 PDF", ready: year => `已读入 ${year} 年官方答案表。`,
       waiting: "打开官方答案表 PDF，为你的答案评分。", reading: "正在读取答案表……",
       wrongYear: "此答案表属于其他年份。请打开所选年份的 PDF。",
@@ -533,12 +536,14 @@
     if (format && paperLibrary?.archiveFor(format.id)) syncArchiveLabels(format);
     renderKangarooPaperSources(format);
     updateAimeSolutionCoverage();
+    if (format?.id === "kangaroo") {
+      document.querySelectorAll(".kangaroo-void-label").forEach(label => { label.textContent = kangarooLabels().voided; });
+    }
     if (format?.id === "kangaroo" && lastDiagnostic) {
       const score = lastDiagnostic.scoreEstimate;
       const labels = kangarooLabels();
       if (score) {
-        setText("score-estimate-value", `${labels.score} · ${score.points} / ${score.max}`);
-        $("score-estimate").querySelector("span").textContent = lastAutoGradeSummary ? labels.autoScore : labels.scoreNote;
+        renderKangarooScore(lastDiagnostic, selectedKangarooPaper(), lastAutoGradeSummary);
         setText("score-estimate-policy", labels.scoring);
       }
       document.querySelectorAll("#paper-question-bands .paper-question-band strong").forEach(function (label, index) {
@@ -761,6 +766,13 @@
       const marker = document.createElement("strong");
       marker.textContent = `Q${String(number).padStart(2, "0")}`;
       li.append(marker);
+      if (isKangaroo && voided) {
+        const label = document.createElement("span");
+        label.className = "kangaroo-void-label";
+        label.dataset.contentOriginal = "";
+        label.textContent = kangarooLabels().voided;
+        li.append(label);
+      }
       [
         ...(hasChoiceAnswers ? [{ field: "answer", values: answerChoices, label: "내 답" }] : []),
         ...(hasIntegerAnswers ? [{ field: "answer", label: "내 답" }] : []),
@@ -784,7 +796,7 @@
           select.autocomplete = "off";
         } else (config.values || []).forEach(function (entry) { select.append(option(entry.id, entry.title)); });
         if (config.field === "reason" || voided || kangarooAuto && config.field === "status") select.disabled = true;
-        if (voided && config.field === "status") select.replaceChildren(option("unmarked", `무효 문항 · ${adjustedPoints}점`));
+        if (voided && config.field === "status") select.replaceChildren(option("unmarked", isKangaroo ? kangarooLabels().voided : `무효 문항 · ${adjustedPoints}점`));
         if (config.field === "domain" && concept) select.value = concept.domain;
         select.addEventListener("change", function () {
           if (config.field === "status") {
@@ -901,6 +913,7 @@
     const kangaroo = format.id === "kangaroo";
     if (!kangaroo && (!answerKeyReference || !["amc8", "amc10", "amc12", "aime"].includes(format.id))) return null;
     const answers = kangaroo ? selectedKangarooAnswers() : null;
+    const voidedQuestions = kangaroo ? selectedKangarooPaper()?.officialKey?.voidedQuestions : null;
     const year = Number($("archive-year").value || params.get("year"));
     const form = $("archive-form").value || params.get("form") || "";
     const formReference = kangaroo
@@ -919,7 +932,8 @@
       const row = rows[index];
       const answerInput = answerInputs[index];
       const answer = answerInput ? answerInput.value.trim() : "";
-      const reference = kangaroo ? { answer: answers[index] } : answerKeyReference.answerFor(format.id, year, form, index + 1);
+      const reference = kangaroo ? { answer: answers[index], voided: voidedQuestions?.includes(index + 1) }
+        : answerKeyReference.answerFor(format.id, year, form, index + 1);
       if (!reference) return null;
       if (reference.voided) { voidedCount += 1; continue; }
       const matches = kangaroo ? answer === reference.answer : answerKeyReference.accepts(reference, answer);
@@ -1180,6 +1194,15 @@
       `${summary.sourceLabel || "LIVE 공개 정답표"}로 ${summary.itemCount}문항을 대조했어요. 정답 ${summary.correctCount} · 오답 ${summary.wrongCount} · 미응답 ${summary.blankCount}${summary.adjusted ? " · 이후 답안 상태를 직접 수정" : ""} ·`;
     note.append(message, " ", link);
   }
+  function renderKangarooScore(result, paper, autoGradeSummary) {
+    const { points, max } = result.scoreEstimate;
+    const labels = kangarooLabels();
+    const adjusted = Boolean(result.voidedCount);
+    const details = adjusted ? paper.printEditionNote.text[kangarooReviewLocale()]
+      : autoGradeSummary ? labels.autoScore : labels.scoreNote;
+    setText("score-estimate-value", `${adjusted ? labels.adjustedScore : labels.score} · ${points} / ${max}`);
+    $("score-estimate").querySelector("span").textContent = details;
+  }
   function renderResult(result, autoGradeSummary) {
     const kangarooPaper = selectedFormat().id === "kangaroo" ? selectedKangarooPaper() : null;
     const label = kangarooPaper ? kangarooPaperTitle(kangarooPaper) : $("review-paper-label").value.trim();
@@ -1213,11 +1236,12 @@
         : "https://maa.org/wp-content/uploads/2026/10/2026-2027-AMC-8-10-12-Policies.pdf";
       scorePolicyLink.textContent = kangarooPaper ? kangarooLabels().scoring : isHistoricalAhsm ? "AHSME 시험 형식의 역사 · AMS/MAA ↗" : "MAA 2026–27 공식 채점 안내 ↗";
     }
-    if (result.scoreEstimate) setText("score-estimate-value", `${kangarooPaper ? kangarooLabels().score : result.scoreEstimate.label} · ${result.scoreEstimate.points} / ${result.scoreEstimate.max}`);
-    const scoreEstimateDetails = $("score-estimate").querySelector("span");
-    if (scoreEstimateDetails) scoreEstimateDetails.textContent = kangarooPaper ? (autoGradeSummary ? kangarooLabels().autoScore : kangarooLabels().scoreNote) : result.scoreEstimate && result.scoreEstimate.adjustmentNote
-      ? `${result.scoreEstimate.adjustmentNote}`
-      : "선택한 원본 시험지의 답안에 직접 대조해 입력한 참고 집계예요. 공식 성적과 응시 자격은 해당 연도·지역의 MAA 안내를 확인하세요.";
+    if (result.scoreEstimate && kangarooPaper) renderKangarooScore(result, kangarooPaper, autoGradeSummary);
+    else if (result.scoreEstimate) {
+      setText("score-estimate-value", `${result.scoreEstimate.label} · ${result.scoreEstimate.points} / ${result.scoreEstimate.max}`);
+      $("score-estimate").querySelector("span").textContent = result.scoreEstimate.adjustmentNote
+        || "선택한 원본 시험지의 답안에 직접 대조해 입력한 참고 집계예요. 공식 성적과 응시 자격은 해당 연도·지역의 MAA 안내를 확인하세요.";
+    }
     const scoreAdjustmentSource = $("score-estimate-adjustment-source");
     if (scoreAdjustmentSource) {
       scoreAdjustmentSource.hidden = !result.scoreEstimate || !result.scoreEstimate.adjustmentSourceUrl;
@@ -2242,7 +2266,7 @@
     const kangaroo = context.programId === "kangaroo";
     const paper = kangaroo ? selectedKangarooPaper() : null;
     const edition = paper?.officialKey ? paper.printPublisher : null;
-    const scoringKey = kangaroo ? ["3-4-5", context.result.itemCount / 3, edition].filter(Boolean).join(":") : range.scoringKey(format);
+    const scoringKey = kangaroo ? (context.result.voidedCount ? null : ["3-4-5", context.result.itemCount / 3, edition].filter(Boolean).join(":")) : range.scoringKey(format);
     if (context.result.complete && current && scoringKey) attempts.push({ programId: context.programId, grade: grade, year: context.year, form: context.form,
       points: current.points, max: current.max, scoringKey, examDate: $("review-exam-date").value || (kangaroo ? localToday() : ""), savedAt: "~current", complete: true });
     const asOf = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -2254,8 +2278,9 @@
   }
   function localToday() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
   function collectConceptEvidence(program, year, form) {
+    const excluded = program === "kangaroo" ? selectedKangarooPaper()?.officialKey?.voidedQuestions : null;
     return window.GFIELDPaperLearningProfile.conceptsFromMarks(readMarks(), function (number) {
-      if (program === "kangaroo") return kangarooPractice?.referenceFor(year, form, number);
+      if (program === "kangaroo") return excluded?.includes(number) ? null : kangarooPractice?.referenceFor(year, form, number);
       if (answerKeyReference?.answerFor(program, year, form, number)?.voided) return null;
       return itemConceptReference ? itemConceptReference.referenceFor(program, year, form, number) : null;
     });

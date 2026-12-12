@@ -457,4 +457,7 @@ body.academy-page.page-paper-review { color: #182230; background: #f5f6f8; backg
 #kangaroo-mode { justify-self: start; padding: 0; border: 0; color: var(--review-accent-strong); background: none; font: inherit; font-size: .82rem; text-decoration: underline; cursor: pointer; }
 
 .is-kangaroo-auto .paper-mark-row[data-state="unmarked"] :is(.mark-status, .mark-domain, .mark-reason) { display: none; }
+.paper-mark-row:has(> .kangaroo-void-label) .mark-field { display: none; }
+.paper-mark-row:has(> .kangaroo-void-label) > strong { grid-row: 1; padding-top: 0; align-self: center; }
+.kangaroo-void-label { grid-column: 2 / -1; grid-row: 1; padding-block: 10px; color: #566274; font-size: .84rem; }
 #kangaroo-key-open { padding: 5px 10px; border: 1px solid #c2b8d0; border-radius: 6px; font: inherit; font-size: .84rem; cursor: pointer; }

@@ -120,7 +120,8 @@
       scoreEstimate = Object.freeze({ points: counts.correct, max: itemCount, label: "AMC 8 정답 수" });
     } else if (counts.unmarked === 0 && kangaroo) {
       const points = questionBands.reduce((sum, band) => sum + band.weight * band.correct, 0);
-      scoreEstimate = Object.freeze({ points, max: itemCount * 4, label: "Math Kangaroo 점수" });
+      const max = questionBands.reduce((sum, band) => sum + band.weight * band.total, 0);
+      scoreEstimate = Object.freeze({ points, max, label: "Math Kangaroo 점수" });
     } else if (counts.unmarked === 0 && paperFormat && paperFormat.rawOnly) {
       scoreEstimate = null;
     } else if (counts.unmarked === 0 && (program === "amc10" || program === "amc12") && paperFormat && paperFormat.scoring) {
