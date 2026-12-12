@@ -1,3 +1,11 @@
+### 2026-12-13 · 2026 Math Kangaroo 미국판 수상자 점수 분포
+
+- 미국판의 채점 결과와 저장한 회차, 누적 진단의 회차별 기록에서 같은 학년의 전국 수상자 점수표를 연다. Grade 7 공개 명단에는 98–120점의 285명이 있다. 105점과 같은 점수는 36명, 더 높은 점수는 115명이다. 최저점보다 낮은 점수에서는 명단 범위만 안내한다. [공식 Grade 7 수상자 명단](https://mathkangaroo.org/mks/national-and-state-winners/grade-7-national-winners/)
+- 주최 측 요약은 전체 학년 수상자 7,680명을 발표했으며, 현재 12개 학년 페이지에서 세어 본 행은 7,676개다. 4명 차이는 확인되지 않았다. 화면에는 Grade 3–12의 공개 행 6,293개를 점수별 200개 행으로 집계했다. 전체 응시자 분포는 공식 통계 페이지에서 제목만 확인된다. [수상자 발표](https://mathkangaroo.org/mks/national-and-state-winners/) · [주최 측 통계](https://mathkangaroo.org/mks/about-math-kangaroo/statistics/)
+- Hermes의 OpenAI API 모델 `gpt-6-luna`가 표와 표시 코드를 작성했다. Codex가 점수표 범위를 설계하고, 식별 정보를 저장하지 않는 HTML·Chrome 집계 두 경로로 12개 표를 대조했다. 초안의 전역 이름, 재번역, 현재·저장 점수 연결을 검수했다. 단위 36건과 브라우저 88건이 통과했다. 2026 Grade 3 키프로스판에서 미국판 수상자 표가 표시되지 않는 것도 확인했다.
+- 커밋 `47f43225f`를 배포했다. 공개 파일 5개의 SHA-256을 대조하고, 105점의 표시와 저장·새로고침, 세 언어 및 320px·740px·1280px 화면, 기존 AMC 개념 복습과 2019 키프로스판 117점 저장을 다시 검수했다. 외장 `contest-source-followup-20261213`에 `kangaroo-2026-nationals-aggregate.json`과 출처·브라우저 검수 로그를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49006284967)
+- AMC·AIME는 영어 원책자 4회차 11문항, 점수별·구간별 인원 자료 9회차가 남았다. 2019 AMC 10 A 전체 인원은 MAA 지부 보고서에서 재확인했다. 추가 후보에서 해당 A형 분포는 확인되지 않았다. 자료실에서 발견한 원책자 후보는 게시본 출처에 따른 대조가 더 필요하다. [MAA 지부 보고서 19쪽](http://sections.maa.org/michigan/newsletters/Vol46no1_Fall_2019.pdf#page=19)
+
 ### 2026-12-13 · Math Kangaroo 판본별 기록과 2019년 키프로스판 진단
 
 - 같은 연도·학년군에서 미국판, 키프로스판, 사우디판의 저장 결과를 해당 시험지에 연결한다. 판본과 배점이 같은 시험지를 다시 풀면 첫 완료 기록이 누적 진단에 들어간다. 저장된 미국판과 지금 제공하는 판본이 다르면 주최 측 미국판 자료 페이지를 연다.
