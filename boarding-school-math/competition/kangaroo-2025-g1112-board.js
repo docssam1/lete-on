@@ -270,20 +270,18 @@
   ]);
   const hex=[321,939,168,147];
   add(26,[54,940,434,183],[
-    step(tr("가운데 삼각형으로 sh 구하기","Find sh from the middle triangle","用中间三角形求sh"),
-      tr("변 길이를 s, 가운데 기준선에서 윗변까지 높이를 h라 둡니다. 삼각형 PEF는 밑변 s, 높이 2h이므로 넓이가 sh＝64입니다.","Let the side be s and the altitude from the midline to EF be h. Triangle PEF has base s and height 2h, so its area is sh＝64.","设边长s，中线到上边的高度h。PEF底为s、高为2h，面积sh＝64。"),
-      [path([377,961],[435,961],[417,1064],[377,961]),path([417,961],[417,1064])], [math("sh=64")],hex),
-    step(tr("왼쪽 삼각형의 좌표와 넓이","Use coordinates for the left triangle","用坐标计算左侧三角形面积"),
-      tr("가운데 기준선의 중심을 원점으로 두면 A는 (−s,0), F는 (−s/2,h), P는 (x,−h)입니다. AF와 AP의 행렬식 절댓값을 반으로 나누면 넓이가 됩니다.","With the midline centre at the origin, A=(−s,0), F=(−s/2,h) and P=(x,−h). Half the absolute determinant of AF and AP is the area.","以中线中心为原点，A=(−s,0)、F=(−s/2,h)、P=(x,−h)。向量AF、AP所成行列式的绝对值的一半就是面积。"),
-      [...arrow([347,1013],[377,961]),...arrow([347,1013],[417,1064]),path([347,1013],[466,1013])],
-      [math("AF=(")+frac("s","2")+math(",h)"),math("AP=(s+x,−h)")],hex),
-    step(tr("두 바깥 삼각형의 넓이 합","Add the two outer triangle areas","相加两个外侧三角形的面积"),
-      tr("왼쪽 행렬식을 계산하면 APF의 넓이는 h(3s/2＋x)/2, PDE는 h(3s/2−x)/2입니다. 합에서는 x가 사라져 3sh/2＝96입니다.","The determinant gives h(3s/2＋x)/2 on the left. Reflecting x to −x gives h(3s/2−x)/2 on the right. The x terms cancel, leaving 3sh/2＝96.","设P的横坐标为x，两面积分别是h(3s/2＋x)/2和h(3s/2−x)/2。含x项相消，和为3sh/2＝96。"),
-      [path([347,1013],[377,961],[417,1064],[347,1013]),path([466,1013],[435,961],[417,1064],[466,1013]),path([347,1013],[466,1013])],
-      [frac("3sh","2")+math("=96")],hex),
-    step(tr("오른쪽 넓이를 빼기","Subtract the known right-hand area","减去已知右侧面积"),
-      tr("두 삼각형의 합 96에서 오른쪽 PDE의 넓이 42를 빼면 왼쪽 APF는 54입니다.","The two outer areas sum to 96. Subtract the known right-hand area 42 to get 54 for APF.","两外侧三角形面积和为96，减去右侧PDE的42，左侧APF为54。"),
-      [path([347,1013],[377,961],[417,1064],[347,1013])], [math("96−42=54")],hex)
+    step(tr("중심에서 나눈 여섯 삼각형","Split the hexagon at its centre","从中心把六边形分成六个三角形"),
+      tr("중심 O에서 꼭짓점을 이으면 넓이가 같은 정삼각형 여섯 개가 생깁니다. 같은 밑변 EF에서 P의 높이는 O의 두 배입니다. △PEF가 64이므로 △OEF는 32, 정육각형은 192입니다.","Join O to the vertices to make six equal triangles. On base EF, P is twice as high as O. Since △PEF has area 64, △OEF has area 32 and the hexagon has area 192.","连接中心O与各顶点，得到六个面积相等的三角形。以EF为底，P到EF的距离是O的两倍。△PEF面积为64，所以△OEF面积为32，正六边形面积为192。"),
+      [path([347,1013],[466,1013]),path([377,961],[435,1064]),path([435,961],[377,1064]),path([377,961],[406.5,1013],[435,961],[377,961]),path([417,1064],[417,961]),path([406.5,1013],[406.5,961])],
+      [math("64÷2=32"),math("6×32=192")],hex,null,[label("O",416,1027)]),
+    step(tr("아래쪽 삼각형의 넓이","Find the area below AD","求AD下方三角形的面积"),
+      tr("AD의 위와 아래는 각각 96입니다. △ABC와 △OBC는 밑변 BC와 높이가 같아 둘 다 32입니다. 아래쪽에서 32를 빼면 △ADC는 64입니다. C와 P는 AD와 평행한 BC 위에 있어 △ADP도 64입니다.","Each half of the hexagon has area 96. Triangles ABC and OBC share base BC and have the same height, so both have area 32. This leaves 64 for △ADC. P and C lie on BC parallel to AD, so △ADP also has area 64.","AD上下两半的面积各为96。△ABC与△OBC同底同高，面积都是32。下半部分减去32，△ADC的面积就是64。P和C都在与AD平行的BC上，所以△ADP面积也是64。"),
+      [path([347,1013],[466,1013]),path([347,1013],[377,1064],[435,1064],[347,1013]),path([406.5,1013],[377,1064],[435,1064],[406.5,1013]),path([347,1013],[417,1064],[466,1013])],
+      [math("192÷2=96"),math("96−32=64")],hex,null,[label("O",416,1027)]),
+    step(tr("다각형을 세 삼각형으로 나누기","Split the polygon into three triangles","把多边形分成三个三角形"),
+      tr("다각형 APDEF의 넓이는 AD 위쪽 96과 △ADP의 64를 더한 160입니다. △PEF의 64와 △PDE의 42를 빼면 △APF의 넓이는 54입니다.","Add the upper half, 96, and △ADP, 64, to get 160 for APDEF. Subtract the areas of △PEF and △PDE, 64 and 42, to get 54 for △APF.","AD上半部的96与△ADP的64相加，得APDEF的面积160。减去△PEF的64与△PDE的42，△APF的面积是54。"),
+      [path([347,1013],[417,1064],[466,1013],[435,961],[377,961],[347,1013]),path([347,1013],[417,1064],[377,961],[347,1013]),path([417,1064],[435,961],[377,961],[417,1064]),path([417,1064],[466,1013],[435,961],[417,1064])],
+      [math("96+64=160"),math("160−64−42=54")],hex)
   ]);
   add(27,[497,91,433,247],[
     step(tr("라벨이 모두 틀리는 두 배치","List the two derangements of labels","列出标签全错的两种排法"),
@@ -320,17 +318,22 @@
   ]);
   const quads=[545,941,337,201];
   add(30,[497,796,435,386],[
-    step(tr("넓이 차를 대각선 벡터로 쓰기","Express the difference along the diagonals","用对角线向量表示面积差"),
-      tr("M에서 A와 E로 가는 벡터를 u와 v라 두면, MP＝−pu, MD＝−qv입니다. 맞은편 두 삼각형의 넓이 차는 (q−p)|det(u,v)|/2입니다.","Let u＝MA and v＝ME. Then MP＝−pu and MD＝−qv. The opposite triangles have area difference (q−p)|det(u,v)|/2.","设u＝MA、v＝ME，则MP＝−pu、MD＝−qv。相对三角形的面积差为(q−p)|det(u,v)|/2。"),
-      [path([578,958],[628,1110]),path([559,1130],[673,967]),ring(612,1054,8)], [],quads),
-    step(tr("윗변과 아랫변 벡터로 바꾸기","Relate the difference to the two side vectors","把面积差写成上下两边向量的式子"),
-      tr("AE＝v−u, DP＝qv−pu이므로 det(AE,DP)＝(p−q)det(u,v)입니다. 두 사각형의 대응 벡터와 방향이 같아 왼쪽에서 오른쪽을 뺀 넓이 차도 같습니다.","AE＝v−u and DP＝qv−pu give det(AE,DP)＝(p−q)det(u,v). Equal corresponding vectors and the same orientation preserve the left-minus-right area difference.","AE＝v−u，DP＝qv−pu，因此det(AE,DP)＝(p−q)det(u,v)。两四边形对应边向量相同且方向一致，左减右的面积差相同。"),
-      [...arrow([578,958],[673,967]),...arrow([559,1130],[628,1110]),...arrow([769,978],[864,987]),...arrow([694,1092],[762,1073])],
-      [math("AE=FB"),math("DP=QC")],quads),
-    step(tr("같은 넓이 차를 오른쪽에 적용","Apply the same difference on the right","把同一面积差用于右边四边形"),
-      tr("왼쪽 사각형의 넓이 차는 154−112＝42입니다. 오른쪽에서도 왼쪽 삼각형 넓이 99에서 42를 빼면 BCN은 57입니다.","The difference in the left quadrilateral is 154−112＝42. On the right, subtract the same 42 from 99 to get area 57 for BCN.","左边四边形的面积差为154−112＝42。右边从99减去同样的42，得到BCN面积57。"),
-      [path([769,978],[694,1092],[765,1048],[769,978]),path([864,987],[762,1073],[765,1048],[864,987])],
-      [math("154−112=42"),math("99−42=57")],quads)
+    step(tr("첫 번째 삼각형 쌍의 넓이 합","Compare the first pair of triangles","比较第一对三角形的面积和"),
+      tr("[XYZ]는 △XYZ의 넓이입니다. 높이가 같으므로 [ADP]는 [ADC]의 3분의 1, [FBC]는 [ABC]의 3분의 1입니다. △ADC와 △ABC를 합하면 ABCD가 됩니다.","[XYZ] is the area of △XYZ. With equal heights, [ADP] is one third of [ADC] and [FBC] is one third of [ABC]. Triangles ADC and ABC make up ABCD.","用[XYZ]表示△XYZ的面积。同高时，[ADP]是[ADC]的三分之一，[FBC]是[ABC]的三分之一。△ADC与△ABC合起来就是ABCD。"),
+      [path([578,958],[559,1130],[628,1110],[578,958]),path([769,978],[864,987],[762,1073],[769,978]),path([578,958],[762,1073])],
+      [math("DP:DC=FB:AB=1:3"),math("[ADP]+[FBC]=")+frac("[ABCD]","3")],quads),
+    step(tr("두 번째 삼각형 쌍의 넓이 합","Compare the second pair of triangles","比较第二对三角形的面积和"),
+      tr("P는 DQ의 중점이고 F는 EB의 중점입니다. 같은 높이에서 [DEP]와 [FBQ]는 각각 [DEQ]와 [EBQ]의 절반입니다. 따라서 두 넓이의 합은 사각형 DEBQ 넓이의 절반입니다.","P is the midpoint of DQ and F is the midpoint of EB. With equal heights, [DEP] and [FBQ] are half of [DEQ] and [EBQ], respectively. Their sum is half the area of DEBQ.","P是DQ的中点，F是EB的中点。同高时，[DEP]与[FBQ]分别是[DEQ]与[EBQ]的一半。因此这两个面积之和等于四边形DEBQ面积的一半。"),
+      [path([559,1130],[673,967],[628,1110],[559,1130]),path([769,978],[864,987],[694,1092],[769,978]),path([673,967],[694,1092])],
+      [math("DP:DQ=FB:EB=1:2"),math("[DEP]+[FBQ]=")+frac("[DEBQ]","2")],quads),
+    step(tr("두 번째 합도 전체의 3분의 1","Show the second sum is one third of the whole","证明第二组之和也是整体的三分之一"),
+      tr("DB를 기준으로 △DBQ는 △DBC의 넓이의 3분의 2, △DEB는 △DAB의 3분의 2입니다. 따라서 DEBQ는 ABCD 넓이의 3분의 2이고, 그 절반은 전체의 3분의 1입니다.","Along DB, △DBQ has two thirds the area of △DBC and △DEB has two thirds the area of △DAB. Thus DEBQ is two thirds of ABCD, and its half is one third of the whole.","以DB分割，△DBQ的面积是△DBC的三分之二，△DEB的面积是△DAB的三分之二。因此DEBQ的面积是ABCD的三分之二，其一半是整体的三分之一。"),
+      [path([559,1130],[673,967],[864,987],[694,1092],[559,1130]),path([559,1130],[864,987])],
+      [math("DQ:DC=EB:AB=2:3"),frac("[DEBQ]","2")+math("=")+frac("[ABCD]","3")],quads),
+    step(tr("겹치는 삼각형을 빼고 BCN 구하기","Cancel the shared triangles to find BCN","扣除重叠三角形，求BCN面积"),
+      tr("두 쌍의 넓이 합이 같아 [ADP]−[DEP]=[FBQ]−[FBC]입니다. 왼쪽에서 겹치는 △DMP를 빼면 [AMD]−[EMP], 오른쪽에서 △FBN을 빼면 [FNQ]−[BCN]이 남습니다.","The pair sums are equal, so [ADP]−[DEP]=[FBQ]−[FBC]. Cancel △DMP on the left to leave [AMD]−[EMP], and △FBN on the right to leave [FNQ]−[BCN].","两组面积之和相等，所以[ADP]−[DEP]=[FBQ]−[FBC]。左边消去重叠的△DMP，剩下[AMD]−[EMP]；右边消去△FBN，剩下[FNQ]−[BCN]。"),
+      [path([578,958],[612,1054],[559,1130],[578,958]),path([673,967],[612,1054],[628,1110],[673,967]),path([769,978],[765,1048],[694,1092],[769,978]),path([864,987],[762,1073],[765,1048],[864,987])],
+      [math("154−112=99−[BCN]"),math("[BCN]=57")],quads)
   ]);
 
   window.GFIELDKangaroo2025Grade1112Board=Object.freeze(lessons);

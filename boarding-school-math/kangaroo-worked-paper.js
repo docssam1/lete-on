@@ -58,7 +58,7 @@ const papers2025 = {
     return window.GFIELDKangaroo2025Grade910Board;
   } },
   "11-12": { grade: 11, hash: "c2faa3b7f6312bb8c941272f18b343bd5df053767e65703b5ddc621fbbbcdeba", async lessons() {
-    await import("./competition/kangaroo-2025-g1112-board.js?v=1");
+    await import("./competition/kangaroo-2025-g1112-board.js?v=2");
     return window.GFIELDKangaroo2025Grade1112Board;
   } }
 };

@@ -14,7 +14,8 @@ test("public SASMO practice entry redirects to the verified original-paper flow"
   const page=await browser.newPage({viewport:{width:1280,height:900}});
   await page.goto(`${url}?program=sasmo&audience=student&locale=ko`,{waitUntil:"networkidle"});
   assert.match(page.url(),/sasmo-real-paper\.html\?audience=student$/);
-  assert.match(await page.locator("h1").innerText(),/실제 기출을 풀고/);
+  assert.ok(await page.getByRole("heading",{name:"SASMO Grade 6 기출",exact:true}).isVisible());
+  assert.equal(await page.locator("#paper-file").getAttribute("type"),"file");
   await page.close();
 });
 
