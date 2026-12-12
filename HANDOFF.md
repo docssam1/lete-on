@@ -1,3 +1,8 @@
+### 2026-12-12 · 공개 검수와 최신 Math Kangaroo 상품 주소
+
+- Pages `48902177403`에서 19개 전국 순위표를 배포했다. 변경 공개 파일 다섯 개가 커밋과 일치한다. 111건 회귀 검사와 공개 결과 일곱 사례를 검수했다. 동일 75점도 2024·2025 Grade 7·8마다 공식 백분위가 다르고, 미등재 점수·불일치가 있는 2025 Grade 10·자료 미확보 2026은 자동 비교에서 제외된다. 외장 `other-contest-full-final-20261212.log`, `kangaroo-ranking-seven-cases-live-20261212.log`에 있다. [순위표 배포 기록](https://github.com/docssam1/lete-on/actions/runs/48902177403)
+- 2026 Grade 11–12 해설의 주최 측 목록 단축 주소는 상품 목록으로 이동했다. 주최 측 상품 검색에서 해당 해설의 개별 상세 주소를 찾아 실제 표제를 확인했다. Grade 3–12의 2025·2026 시험지와 해설 20개를 각각의 개별 상품 주소로 연결했다. [2026 Grade 11–12 실제 해설 상품](https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=ukYYLmKQ0jHjmSAQCAiReg%3d%3d)
+
 ### 2026-12-12 · Math Kangaroo 전국 점수표 비교
 
 - 2024 Grade 3–12와 2025 Grade 3–9·11–12의 공식 점수별 전국 순위·백분위 19개 학년표에서 1,835행을 대조했다. 같은 연도와 학년의 점수가 원표에 있을 때만 참조값을 표시한다. 2025 Grade 10은 원본 96점·17위의 두 백분위가 일치하지 않아 표 전체를 보류했다. 2023 공개 목록의 가상 응시 순위와 2026 수상자 표를 전국 백분위 기준으로 섞지 않았다. [주최 측 전국 순위 목록](https://mathkangaroo.org/mks/national-and-state-winners/) · [2025 Grade 10 원표](https://mathkangaroo.org/mks/wp-content/uploads/2025/05/2025_Grade-10_National-Ranking.pdf)
