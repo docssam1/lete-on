@@ -1,3 +1,9 @@
+### 2026-12-12 · Math Kangaroo 2023 Grade 9–10 그림판서와 유사문제
+
+- Grade 9·10 채점 결과에 기출 30문항의 원본 위 판서 63단계와 지필드 창작 유사문제 30개를 연결했다. 한국어·영어·싱가포르 중국어로 전환한다. 인쇄 링크와 그림판서가 사우디 주최 측 영어·아랍어 A4 원본 34쪽을 연다. 미국·사우디 공식 답안표의 30개 선택지·3·4·5점 배점을 대조했다. 키프로스 인쇄본에 7/10으로 나온 11번 E는 사우디 원본의 7/16을 사용한다. [시험지](https://www.kangarooksa.org/media/o0xbsgfx/kangaroomath2023910.pdf) · [사우디 정답표](https://www.kangarooksa.org/media/iw0nwj01/answerkey2023910kangaroo.pdf)
+- 지필드 LEVEL UP 판서 기술서에 따라 6번의 외곽선, 14번의 다섯 삼각형, 26번의 접어 붙인 변의 끝점, 28번의 중간 칸별 경로 수, 29번의 안쪽과 바깥쪽 경계를 표시했다. 사우디 공식 상세 해설 32쪽을 대조했다. 5번 영문 해설 첫머리의 요일은 원본과 나머지 계산에 맞춰 목요일로 사용했다. 미국판 상세 해설 전편은 미확인이다. [사우디 상세 해설](https://www.kangarooksa.org/en/about-kangaroo/questions-samples/)
+- 실제 18.3 MB 시험지와 미국 답안표로 63단계·세 언어, 유사문제 30개, 채점 결과 링크 90개, 두 학년의 분리 기록, 11번 정답 E·4점, 세로 분수를 확인했다. 다른 판본과 같은 크기의 변경본은 해시로 거부했다. 320px 세로·740×360 가로·1280px 데스크톱 검수, 단위 21건과 Math Kangaroo 브라우저 회귀 4건을 통과했다. 외장 `board-2023-g910`의 `source-intake.log`, `independent-solutions.log`, `math-content.log`, `browser-local-final.log`, `unit.log`, `regression.log`에 기록했다.
+
 ### 2026-12-12 · Math Kangaroo 2023 Grade 7–8 그림판서와 유사문제
 
 - Grade 7·8 채점 결과에 기출 30문항의 원본 위 판서 65단계와 지필드 창작 유사문제 30개를 연결했다. 한국어·영어·싱가포르 중국어로 전환한다. 미국 공식 정답표와 사우디 주최 측 답안표의 30개 선택지와 3·4·5점 배점이 일치해, 사우디 영어·아랍어 A4 원본 34쪽을 인쇄와 판서에 연결했다. 키프로스판에서 무효 처리한 28번은 미국·사우디 기준대로 A로 채점한다. [사우디 시험지](https://www.kangarooksa.org/media/omzbz4t5/kangaroomath782023.pdf) · [사우디 답안표](https://www.kangarooksa.org/media/d11bhjns/78answerkey2023.pdf) · [키프로스 답안표](https://thalescyprus.com/wp-content/uploads/2023/05/KANGOUROU-MATHEMATICS-COMPETITION-2023-CORRECT-ANSWERS.pdf)
@@ -124,7 +130,7 @@
 - **AMC·AIME** 최근 60회차 1,340문항의 판서·유사문제·개념 연결과 외장 세 언어 A4 검수는 완료했다. 번역 시험지의 공개 등록 권한, 영어 원책자 4회차 11문항 직접 대조, 점수별·구간별 인원 9회차 보완이 남았다.
 - **미국 교과** 다섯 과정 109차시·218문항은 공개 상태다. Grade 7 유리수 공개 모의고사와 정식 진단 잠금 관련 회귀 검사 57건을 다시 통과했다. 정식 진단 18문항은 독립 교사 2인 승인, 실제 스크린리더 사용자 검수, 인증 환경의 응시·채점 및 학생 파일럿이 남았다. 외장 `2026-statistics-audit/grade7-status-regression.log`에 근거가 있다.
 - **SASMO** 2020·2023 Grade 6 보호 기출은 채점 및 문항별 복습을 제공한다. 2019 보강판과 2021·2022는 검수에 쓴 판본과 게시 조건 확인이 남았다. 2024·2025년 Grade 6는 외장 검수판에서 각각 25문항 판서·유사문제를 연다. 두 회차의 공식 답안표 대조와 게시 조건 확인이 남았다. [SIMCC 2024 공식 과정](https://sasmo.simcc.org/courses/sasmo-past-papers-year-2024/)
-- **Math Kangaroo** 2019–2026년 40개 연도·학년군 조합에 공식 답안표 채점이 있다. 바로 인쇄할 PDF 링크는 20개, 기출 판서·유사문제는 16개 조합 462문항에 있다. 2024·2025년은 보딩 수학이 사용하는 Grade 3–12 다섯 학년군 모두에 판서가 있고 2023 Grade 3–4·5–6·7–8을 추가했다. 다음은 2023 Grade 9–10의 원본·공식 해설 대조와 판서다. 나머지 회차의 인쇄·판서, 공식 상세 해설 대조, 2026 전국 백분위 확보와 2025 Grade 10 96점 백분위의 공식 정정 확인이 남았다. [주최 측 Grade 7–8 자료 목록](https://mathkangaroo.org/mks/practice/grades-7-8/)
+- **Math Kangaroo** 2019–2026년 40개 연도·학년군 조합에 공식 답안표 채점이 있다. 바로 인쇄할 PDF 링크는 20개, 기출 판서·유사문제는 17개 조합 492문항에 있다. 2024·2025년은 보딩 수학이 사용하는 Grade 3–12 다섯 학년군 모두에 판서가 있고 2023 Grade 3–4·5–6·7–8·9–10을 추가했다. 다음은 2023 Grade 11–12의 원본·공식 해설 대조와 판서다. 나머지 회차의 인쇄·판서, 공식 상세 해설 대조, 2026 전국 백분위 확보와 2025 Grade 10 96점 백분위의 공식 정정 확인이 남았다. [주최 측 Grade 7–8 자료 목록](https://mathkangaroo.org/mks/practice/grades-7-8/)
 
 ### 2026-12-12 · Math Kangaroo 2025 Grade 11–12 그림판서와 유사문제
 

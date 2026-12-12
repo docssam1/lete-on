@@ -65,7 +65,6 @@
     2023: { folder: "2023/05", files: {
       3: "KANG-MATHS-LEVEL-3-4-2023.pdf",
       5: "KANG-MATHS-LEVEL-5-6-2023.pdf",
-      9: "KANG-MATHS-LEVEL-9-10-2023.pdf",
       11: "KANG-MATHS-LEVEL-11-12-2023.pdf"
     } },
     2024: { folder: "2024/04", files: {
@@ -90,6 +89,10 @@
       }
     } }
   });
+  const mawhibaPrintEditions = Object.freeze({
+    7: "https://www.kangarooksa.org/media/omzbz4t5/kangaroomath782023.pdf",
+    9: "https://www.kangarooksa.org/media/o0xbsgfx/kangaroomath2023910.pdf"
+  });
   function bandFor(grade) { return Number.isInteger(grade) && grade >= 3 && grade <= 12 ? grade - (grade % 2 === 0 ? 1 : 0) : null; }
   function paperFor(grade, year) {
     const band = bandFor(grade);
@@ -97,10 +100,8 @@
     if (!urls) return null;
     const edition = cyprusPrintEditions[year];
     const file = edition?.files[band];
-    const mawhiba = Number(year) === 2023 && band === 7;
-    const printEditionUrl = mawhiba
-      ? "https://www.kangarooksa.org/media/omzbz4t5/kangaroomath782023.pdf"
-      : file && `https://thalescyprus.com/wp-content/uploads/${edition.folder}/${file}`;
+    const mawhiba = Number(year) === 2023 && mawhibaPrintEditions[band];
+    const printEditionUrl = mawhiba || (file && `https://thalescyprus.com/wp-content/uploads/${edition.folder}/${file}`);
     const note = edition?.notes?.[band];
     return { year: Number(year), form: band + "-" + (band + 1), title: year + " Math Kangaroo · Grade " + band + "–" + (band + 1),
       paperUrl: urls[0], solutionUrl: urls[1],

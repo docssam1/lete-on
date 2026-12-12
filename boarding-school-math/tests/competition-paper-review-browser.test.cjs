@@ -1533,8 +1533,8 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
         assert.equal(await printEdition.isVisible(), verifiedPrintBands[year]?.includes(studentGrade) ?? false);
         if (paper.printEditionUrl) {
           assert.equal(await printEdition.getAttribute("href"), paper.printEditionUrl);
-          if (year === 2023 && studentGrade === 7) {
-            assert.match(paper.printEditionUrl, /kangarooksa\.org\/media\/.+kangaroomath782023\.pdf$/u);
+          if (year === 2023 && [7, 9].includes(studentGrade)) {
+            assert.match(paper.printEditionUrl, /kangarooksa\.org\/media\/.+kangaroomath(?:782023|2023910)\.pdf$/u);
             for (const [locale, label] of [["ko", "사우디판 PDF 인쇄 ↗"], ["en", "Print Mawhiba edition ↗"], ["zh-Hans", "打印沙特版 ↗"]]) {
               await page.locator("[data-boarding-content-locale]").selectOption(locale);
               assert.equal(await printEdition.innerText(), label);
@@ -1559,7 +1559,7 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
         }
         if ([2023, 2024, 2026].includes(year)) {
           const worked = page.locator("#kangaroo-worked-paper");
-          const workedBands = { 2023: [3, 5, 7], 2024: [3, 5, 7, 9, 11], 2026: [5, 7, 9] }[year];
+          const workedBands = { 2023: [3, 5, 7, 9], 2024: [3, 5, 7, 9, 11], 2026: [5, 7, 9] }[year];
           const supported = workedBands.includes(studentGrade);
           assert.equal(await worked.isVisible(), supported);
           if (supported) {
