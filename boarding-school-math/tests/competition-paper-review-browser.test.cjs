@@ -1520,8 +1520,9 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
     await page.locator("#kangaroo-mode").click();
     const grade = page.locator("#review-grade");
     const years = page.locator("#kangaroo-years button");
-    const verifiedPrintBands = { 2020: [3, 5, 7, 9, 11], 2021: [3, 5, 7, 9, 11], 2022: [3, 5, 7, 9, 11], 2023: [3, 5, 7, 9, 11], 2024: [3, 5, 7, 9, 11], 2026: [5, 7, 9] };
+    const verifiedPrintBands = { 2019: [3], 2020: [3, 5, 7, 9, 11], 2021: [3, 5, 7, 9, 11], 2022: [3, 5, 7, 9, 11], 2023: [3, 5, 7, 9, 11], 2024: [3, 5, 7, 9, 11], 2026: [5, 7, 9] };
     const printNotices = {
+      2019: { 3: [["ko", /작은 조각 하나를 한 번 더 반으로/u], ["en", /final halving of one small piece/u], ["zh-Hans", /再对半切一次/u]] },
       2020: { 7: [["ko", /보기 A와 B의 순서/u], ["en", /Options A and B are in a different order/u], ["zh-Hans", /选项.*顺序不同/u]] },
       2021: {
         3: [["ko", /작은 수에서 큰 수/u], ["en", /from a smaller number to a larger one/u], ["zh-Hans", /从较小的数指向较大的数/u]],
@@ -1555,7 +1556,8 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
           if (paper.officialKey) {
             assert.equal(await page.locator("#kangaroo-paper").isVisible(), false);
             assert.equal(await page.locator("#kangaroo-key-source").getAttribute("href"), paper.officialKey.url);
-            assert.equal(paper.officialKey.answers[year === 2020 ? 12 : 26], "A");
+            const officialQuestion = { 2019: 11, 2020: 13, 2021: 27 }[year];
+            assert.equal(paper.officialKey.answers[officialQuestion - 1], "A");
           }
           const mawhibaFile = mawhibaFiles[year]?.[studentGrade];
           if (mawhibaFile) {

@@ -101,8 +101,8 @@
       key: "공식 정답표 PDF ↗", load: "PDF 불러오기", ready: year => `${year}년 공식 정답표를 불러왔어요.`,
       waiting: "공식 정답표 PDF를 불러와 입력한 답을 채점하세요.", reading: "정답표를 읽고 있어요.",
       wrongYear: "다른 연도의 정답표예요. 선택한 연도의 PDF를 불러와 주세요.",
-      wrongEdition: "이 시험지는 사우디판이에요. 위의 사우디 공식 정답표를 불러오세요.",
-      editionName: "사우디판", editionKey: "사우디 공식 정답표 PDF ↗",
+      mawhiba: { name: "사우디판", key: "사우디 공식 정답표 PDF ↗", wrongEdition: "위의 사우디 공식 정답표를 불러오세요." },
+      cyprus: { name: "키프로스판", key: "키프로스 공식 정답표 PDF ↗", wrongEdition: "위의 키프로스 공식 정답표를 불러오세요." },
       invalid: "이 PDF를 확인할 수 없어요. 위의 공식 정답표를 다시 내려받아 주세요.",
       manual: "채점 결과 직접 표시", auto: "답안으로 채점", gradeAction: "채점하기", results: "결과 보기",
       graded: ({correctCount, wrongCount, blankCount}) => `공식 정답표로 채점했어요. 정답 ${correctCount} · 오답 ${wrongCount} · 미응답 ${blankCount}.`,
@@ -115,8 +115,8 @@
       key: "Official answer key PDF ↗", load: "Open PDF", ready: year => `The official ${year} answer key is ready.`,
       waiting: "Open the official answer key PDF to score your answers.", reading: "Reading the answer key…",
       wrongYear: "This answer key is for a different year. Open the PDF for the year you selected.",
-      wrongEdition: "This paper uses the Mawhiba edition. Open its official answer key above.",
-      editionName: "Mawhiba edition", editionKey: "Mawhiba official answer key PDF ↗",
+      mawhiba: { name: "Mawhiba edition", key: "Mawhiba official answer key PDF ↗", wrongEdition: "Open the Mawhiba answer key above." },
+      cyprus: { name: "Cyprus edition", key: "Cyprus official answer key PDF ↗", wrongEdition: "Open the Cyprus answer key above." },
       invalid: "This PDF could not be verified. Download the official answer key above and try again.",
       manual: "Mark answers yourself", auto: "Score from answers", gradeAction: "Score answers", results: "See results",
       graded: ({correctCount, wrongCount, blankCount}) => `Scored with the official key. Correct ${correctCount} · incorrect ${wrongCount} · blank ${blankCount}.`,
@@ -129,8 +129,8 @@
       key: "官方答案表 PDF ↗", load: "打开 PDF", ready: year => `已读入 ${year} 年官方答案表。`,
       waiting: "打开官方答案表 PDF，为你的答案评分。", reading: "正在读取答案表……",
       wrongYear: "此答案表属于其他年份。请打开所选年份的 PDF。",
-      wrongEdition: "这份试卷是沙特版。请载入上方的沙特版官方答案表。",
-      editionName: "沙特版", editionKey: "沙特版官方答案表 PDF ↗",
+      mawhiba: { name: "沙特版", key: "沙特版官方答案表 PDF ↗", wrongEdition: "请载入上方的沙特版官方答案表。" },
+      cyprus: { name: "塞浦路斯版", key: "塞浦路斯版官方答案表 PDF ↗", wrongEdition: "请载入上方的塞浦路斯版官方答案表。" },
       invalid: "无法核实此 PDF。请从上方下载官方答案表后重试。",
       manual: "手动标记结果", auto: "按答案评分", gradeAction: "评分", results: "查看结果",
       graded: ({correctCount, wrongCount, blankCount}) => `已按官方答案表评分。答对 ${correctCount} · 答错 ${wrongCount} · 未作答 ${blankCount}。`,
@@ -158,21 +158,23 @@
     return kangarooKeys.get(kangarooKeyScope(paper))?.[kangarooLibrary.bandFor(grade)];
   }
   function kangarooPaperTitle(paper) {
-    return paper.officialKey ? `${paper.title} · ${kangarooLabels().editionName}` : paper.title;
+    return paper.officialKey ? `${paper.title} · ${kangarooLabels()[paper.printPublisher].name}` : paper.title;
   }
   function renderKangarooKeyControls() {
     const labels = kangarooLabels();
     const paper = selectedKangarooPaper();
     const source = kangarooKeySource(paper);
+    const edition = paper.officialKey && labels[paper.printPublisher];
     $("kangaroo-key-source").href = source || "#";
-    setText("kangaroo-key-source", paper.officialKey ? labels.editionKey : labels.key);
+    setText("kangaroo-key-source", edition?.key ?? labels.key);
     setText("kangaroo-key-open", labels.load);
     setText("kangaroo-mode", kangarooManual ? labels.auto : labels.manual);
     document.querySelector(".kangaroo-key-actions").hidden = !source;
     $("kangaroo-key-open").hidden = kangarooManual;
-    setText("kangaroo-key-state", kangarooManual ? "" :
-      keyState?.scope === kangarooKeyScope(paper) ? labels[keyState.message] :
-      selectedKangarooAnswers() ? labels.ready(kangarooYear) : labels.waiting);
+    const keyMessage = keyState?.scope === kangarooKeyScope(paper)
+      ? edition?.[keyState.message] ?? labels[keyState.message]
+      : selectedKangarooAnswers() ? labels.ready(kangarooYear) : labels.waiting;
+    setText("kangaroo-key-state", kangarooManual ? "" : keyMessage);
     $("kangaroo-key-state").hidden = kangarooManual;
     const submit = document.querySelector(".review-form-actions button[type=submit]");
     submit.dataset.contentOriginal = "";
@@ -291,7 +293,10 @@
     } else {
       printEdition.removeAttribute("aria-describedby");
     }
-    $("kangaroo-solutions").href = paper.solutionUrl;
+    const solutions = $("kangaroo-solutions");
+    solutions.hidden = !paper.solutionUrl;
+    if (paper.solutionUrl) solutions.href = paper.solutionUrl;
+    else solutions.removeAttribute("href");
     setText("kangaroo-paper", labels.paper);
     setText("kangaroo-solutions", labels.solutions);
     const boardLink = $("kangaroo-worked-paper");
@@ -1164,7 +1169,8 @@
     link.href = summary.sourceUrl;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    link.textContent = kangaroo ? (selectedKangarooPaper().officialKey ? labels.editionKey : labels.key) : "정답표 출처 ↗";
+    const paper = kangaroo ? selectedKangarooPaper() : null;
+    link.textContent = paper ? (paper.officialKey ? labels[paper.printPublisher].key : labels.key) : "정답표 출처 ↗";
     if (kangaroo) note.dataset.contentOriginal = "";
     else note.removeAttribute("data-content-original");
     const message = kangaroo ? labels.graded(summary) :
@@ -1197,7 +1203,8 @@
     if (scorePolicyLink) {
       const paperYear = Number($("archive-year").value || params.get("year"));
       const isHistoricalAhsm = selectedFormat().id === "amc12" && paperYear < 2000;
-      scorePolicyLink.hidden = selectedFormat().id === "aime";
+      scorePolicyLink.hidden = selectedFormat().id === "aime" ||
+        Boolean(kangarooPaper?.officialKey && kangarooPaper.printPublisher === "cyprus");
       scorePolicyLink.href = kangarooPaper ? kangarooLibrary.scoringUrl : isHistoricalAhsm
         ? "https://www.ams.org/bookstore/pspdf/prb-34-pref.pdf"
         : "https://maa.org/wp-content/uploads/2026/10/2026-2027-AMC-8-10-12-Policies.pdf";
@@ -1950,8 +1957,10 @@
         title: "지필드 Math Kangaroo 연습", copy: "5–6학년의 3·4·5점 유형을 연습해요." };
     }
     setText("kangaroo-result-solutions", kangarooLabels().solutions);
-    $("kangaroo-result-solutions").hidden = !kangarooPaper;
-    if (kangarooPaper) $("kangaroo-result-solutions").href = kangarooPaper.solutionUrl;
+    const solutionsLink = $("kangaroo-result-solutions");
+    solutionsLink.hidden = !kangarooPaper?.solutionUrl;
+    if (kangarooPaper?.solutionUrl) solutionsLink.href = kangarooPaper.solutionUrl;
+    else solutionsLink.removeAttribute("href");
     $("report-follow-up").hidden = !followUpConfig;
     if (followUpConfig) {
       setText("report-follow-up-copy", followUpConfig.copy);

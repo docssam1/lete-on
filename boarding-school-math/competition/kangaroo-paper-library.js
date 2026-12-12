@@ -59,8 +59,27 @@
   });
   const years = Object.freeze([2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019]);
   const scoringUrl = "https://mathkangaroo.org/mks/resources/math-kangaroo-scoring/";
-  // These complete print editions have matching item numbers, keyed answers and weights in both publishers' tables.
+  // Print editions can use their own official key when the papers differ.
   const cyprusPrintEditions = Object.freeze({
+    2019: {
+      folder: "2019/08",
+      files: { 3: "LEVEL-3-4.pdf" },
+      officialKeys: {
+        3: Object.freeze({
+          band: 3,
+          url: "https://thalescyprus.com/wp-content/uploads/2019/08/KANGOUROU-MATHEMATICS-2019-_-CORRECT-ANSWERS-1.pdf",
+          fingerprint: "321f80d66af1cac609c2104a107424a12debeaaaa0092f8afd7d3346679d0f4e",
+          answers: Object.freeze(Array.from("ECADAADBBCAEBADCECBEBABD"))
+        })
+      },
+      notes: {
+        3: { text: {
+          ko: "4번은 그림처럼 작은 조각 하나를 한 번 더 반으로 나누는 마지막 과정까지 포함하세요.",
+          en: "In question 4, include the final halving of one small piece shown in the diagram.",
+          "zh-Hans": "第4题请按图把其中一小块再对半切一次，算上这最后一步。"
+        } }
+      }
+    },
     2022: { folder: "2022/04", files: { 7: "7-8-Cadet-Finalized.pdf", 11: "11-12-Student-Finalized.pdf" } },
     2023: { folder: "2023/05", files: {
       3: "KANG-MATHS-LEVEL-3-4-2023.pdf",
@@ -178,10 +197,10 @@
     const file = edition?.files[band];
     const mawhiba = mawhibaPrintEditions[year]?.[band];
     const printEditionUrl = mawhiba || (file && `https://thalescyprus.com/wp-content/uploads/${edition.folder}/${file}`);
-    const officialKey = mawhiba && mawhibaScoring[year]?.[band];
+    const officialKey = mawhiba ? mawhibaScoring[year]?.[band] : edition?.officialKeys?.[band];
     const note = mawhiba ? mawhibaPrintNotes[year]?.[band] : edition?.notes?.[band];
     return { year: Number(year), form: band + "-" + (band + 1), title: year + " Math Kangaroo · Grade " + band + "–" + (band + 1),
-      paperUrl: urls[0], solutionUrl: officialKey?.solutionsUrl || urls[1],
+      paperUrl: urls[0], solutionUrl: officialKey ? officialKey.solutionsUrl ?? null : urls[1],
       ...(officialKey && { officialKey }),
       ...(printEditionUrl && { printEditionUrl, printPublisher: mawhiba ? "mawhiba" : "cyprus" }),
       ...(note && { printEditionNote: note }) };
