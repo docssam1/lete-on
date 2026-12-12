@@ -94,7 +94,12 @@
       Object.freeze({ questionNumber: index + 1, axisId, skillId })))
   });
   const roundDetails = Object.freeze({
-    2019: Object.freeze({ startingPoints: 0 }),
+    2019: Object.freeze({
+      startingPoints: 0,
+      questionPages: Object.freeze([3, 3, 4, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14]),
+      solutionPages: Object.freeze([36, 36, 36, 36, 37, 37, 37, 38, 38, 38, 38, 39, 39, 40, 40, 40, 41, 41, 42, 42, 43, 43, 44, 44, 45]),
+      solutionUrl: "https://simcc.org/wp-content/uploads/2025/03/2019-SASMO-G6.pdf"
+    }),
     2020: Object.freeze({
       startingPoints: STANDARD_STARTING_POINTS,
       questionPages: Object.freeze([2, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13]),

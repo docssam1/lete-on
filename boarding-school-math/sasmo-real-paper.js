@@ -44,6 +44,7 @@
     : null;
   const forms = catalog.availableFor("G6");
   const form = (!privateRuntime && forms.find(row => String(row.year) === pageParameters.get("year"))) || catalog.getForm(session.FORM_ID);
+  const historicalPaper = form.year === 2019;
   const round = catalog.roundInfo(form.year);
   const basePoints = round.startingPoints;
   const fullScore = form.sections.reduce((sum, section) => sum + section.correctPoints * section.itemCount, basePoints);
@@ -105,7 +106,7 @@
     document.getElementById("question-review-summary").textContent = "교사용 문항별 득점·관찰표와 복습 열기";
     let reviewCopy = "각 문항의 실제 득점과 학생에게 확인할 다음 행동을 봅니다. 9번·15번·19번·21번은 점수에만 포함합니다.";
     if (round.correctionQuestion) reviewCopy = "단답형은 답안 득점과 별도로 풀이 과정을 확인하세요. 22번은 인쇄본의 정정 안내를 적용합니다.";
-    if (round.solutionUrl) reviewCopy = "문항마다 득점과 공식 해설을 확인할 수 있습니다.";
+    if (round.solutionUrl && !historicalPaper) reviewCopy = "문항마다 득점과 공식 해설을 확인할 수 있습니다.";
     document.getElementById("question-review-copy").textContent = reviewCopy;
   }
   let activePack = null;
@@ -205,7 +206,12 @@
   function updateDiagnosticReady() {
     const ready = Boolean(activePack && activePdf && paperFingerprint && paperFingerprint === activePack.paper.sourceFingerprintSha256);
     setAnswerInputsEnabled(ready);
-    if (ready) setSourceState("ready", `${paperTitle} 원본 대조 완료`, privateRuntime ? "로컬 스튜디오가 문제지·채점팩·문항별 복습의 검증값을 모두 확인했습니다. 자료와 답안은 이 컴퓨터를 벗어나지 않습니다." : round.questionPages ? "시험지와 25문항 채점팩을 확인했습니다." : "선택한 PDF가 문항별로 대조한 제3자 공개 보관본의 파일 지문과 일치하고 25문항 채점팩 형식을 확인했습니다.");
+    if (ready) {
+      let detail = "시험지와 25문항 채점팩을 확인했습니다.";
+      if (historicalPaper) detail = "선택한 PDF가 문항별로 대조한 제3자 공개 보관본의 파일 지문과 일치하고 25문항 채점팩 형식을 확인했습니다.";
+      if (privateRuntime) detail = "로컬 스튜디오가 문제지·채점팩·문항별 복습의 검증값을 모두 확인했습니다. 자료와 답안은 이 컴퓨터를 벗어나지 않습니다.";
+      setSourceState("ready", `${paperTitle} 원본 대조 완료`, detail);
+    }
     else if (activePack) setSourceState("waiting", "원본 PDF 대기", `등록된 ${paperTitle} 문제 PDF를 선택하면 답안 입력이 열립니다.`);
     else if (paperFingerprint) setSourceState("waiting", "채점팩 대기", "원본 PDF를 확인했습니다. 이 회차의 검증된 채점팩을 선택하세요.");
   }
@@ -476,9 +482,9 @@
     const sectionB = student.score.sections.find(function (section) { return section.id === "B"; });
     if (!sectionA || !sectionB) throw new Error("SASMO section score summary is unavailable");
     document.getElementById("section-score-summary").textContent = `${basePoints ? `기본 ${basePoints}점 · ` : ""}A영역 ${sectionA.rawScore} / ${sectionA.maxScore} · B영역 ${sectionB.rawScore} / ${sectionB.maxScore}`;
-    document.getElementById("axis-boundary").textContent = round.questionPages
-      ? report.teacher.followUpRule
-      : `25문항은 모두 인쇄 정답 기준 점수에 포함합니다. 9번은 공동 최솟값 표현, 15번은 그림 규칙의 비유일성, ${student.scoreOnlyQuestionNumbers.join("·")}번은 유한 수열 규칙의 비유일성, 21번은 원문의 ‘whole numbers’가 0을 포함하는지 불명확해 영역 관찰에서 제외합니다. 나머지 ${25 - student.diagnosticExcludedQuestionNumbers.length}문항만 관찰하며, 영역 분류 검수가 끝날 때까지 자동 약점 처방에는 사용하지 않습니다.`;
+    document.getElementById("axis-boundary").textContent = historicalPaper
+      ? `25문항은 모두 인쇄 정답 기준 점수에 포함합니다. 9번은 공동 최솟값 표현, 15번은 그림 규칙의 비유일성, ${student.scoreOnlyQuestionNumbers.join("·")}번은 유한 수열 규칙의 비유일성, 21번은 원문의 ‘whole numbers’가 0을 포함하는지 불명확해 영역 관찰에서 제외합니다. 나머지 ${25 - student.diagnosticExcludedQuestionNumbers.length}문항만 관찰하며, 영역 분류 검수가 끝날 때까지 자동 약점 처방에는 사용하지 않습니다.`
+      : report.teacher.followUpRule;
     const axisGrid = document.getElementById("axis-grid");
     axisGrid.replaceChildren.apply(axisGrid, student.axes.map(axisCard));
     const priority = report.localEvidence.priorityAxis;
