@@ -10,7 +10,18 @@
     if (className) el.className = className;
     return el;
   }
-  function conceptLabel(id) { return (window.GFIELDPaperConceptLabels || {})[id] || id.replace(/-/g, " "); }
+  function workbookForConcept(id) {
+    // Original tags keep their existing practice destinations.
+    if (Object.hasOwn(window.GFIELDPaperConceptLabels || {}, id)) return null;
+    const related = window.GFIELDConceptPaths?.studyForTags([id]);
+    return related?.node.href.split(/[?#]/, 1)[0].endsWith("-workbook.html") ? related : null;
+  }
+  function conceptLabel(id, related = workbookForConcept(id)) {
+    const title = related?.node.title;
+    const translations = window.GFIELDContentTranslations;
+    if (title && translations) translations[title.ko] ??= [title.en, title["zh-Hans"]];
+    return title?.ko || window.GFIELDPaperConceptLabels?.[id] || id.replace(/-/g, " ");
+  }
   function paperTitle(record, attempt) {
     if (!attempt) return record.paperLabel || record.programTitle;
     if (record.programId === "kangaroo") return record.paperLabel || `${attempt.year} Math Kangaroo · Grade ${attempt.form.replace("-", "–")}`;
@@ -117,13 +128,23 @@
     return range.forecast(attempts, { programId: record.programId, grade: record.grade, max: attempt.max, scoringKey: attempt.scoringKey, asOf: record.examDate });
   }
   function forecastText(forecast) { return forecast && forecast.ready ? forecast.lower + "–" + forecast.upper + " / " + forecast.max + "점" : "서로 다른 시험지 3회가 필요해요."; }
-  function practiceLink(record, domainIds, conceptIds) {
+  function practiceLink(record, conceptId, related) {
     const routes = { amc8: "amc8-topic-practice.html", amc10: "amc10-practice.html", amc12: "amc12-practice.html", aime: "aime-practice.html" };
     if (!routes[record.programId]) return null;
-    const params = new URLSearchParams({ grade: String(record.grade) });
-    if (domainIds.length) params.set("domains", domainIds.join(","));
-    if (conceptIds.length) params.set("sourceConcepts", conceptIds.join(","));
     const attempt = range.identityFromDiagnostic(record, library);
+    if (related && attempt) {
+      const params = new URLSearchParams({ study: "1", studyGrade: String(record.grade), conceptPath: related.path.id,
+        conceptNode: related.node.id, sourceProgram: record.programId, sourceYear: String(attempt.year), sourceForm: attempt.form || "" });
+      const link = node("a", "교재 열기", "paper-profile-practice");
+      const url = new URL(related.node.href, location.href);
+      for (const [key, value] of params) url.searchParams.set(key, value);
+      link.href = url.pathname + url.search + url.hash;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.setAttribute("aria-label", "교재 열기 (새 탭)");
+      return link;
+    }
+    const params = new URLSearchParams({ grade: String(record.grade), sourceConcepts: conceptId });
     if (attempt) { params.set("sourceYear", String(attempt.year)); params.set("sourceForm", attempt.form); }
     const link = node("a", "복습 문제 풀기", "paper-profile-practice");
     link.href = "./" + routes[record.programId] + "?" + params.toString();
@@ -150,8 +171,9 @@
     const extraList = node("ul");
     weak.forEach(function (row, index) {
       const item = node("li"); item.dataset.concept = row.id;
-      item.append(node("span", conceptLabel(row.id)), node("small", "오답 " + row.wrong + " · 미응답 " + row.blank));
-      const link = practiceLink(record, [], [row.id]); if (link) item.append(link);
+      const related = workbookForConcept(row.id);
+      item.append(node("span", conceptLabel(row.id, related)), node("small", "오답 " + row.wrong + " · 미응답 " + row.blank));
+      const link = practiceLink(record, row.id, related); if (link) item.append(link);
       (index < 5 ? list : extraList).append(item);
     });
     host.append(list);
@@ -209,8 +231,9 @@
       const extraList = node("ul");
       group.recurring.forEach(function (row, index) {
         const item = node("li"); item.dataset.concept = row.id;
-        item.append(node("strong", conceptLabel(row.id)), node("span", "오답·미응답이 나온 회차 " + row.reviewPapers + "회"));
-        const link = practiceLink(row.latestRecord, [], [row.id]); if (link) item.append(link); (index < 8 ? list : extraList).append(item);
+        const related = workbookForConcept(row.id);
+        item.append(node("strong", conceptLabel(row.id, related)), node("span", "오답·미응답이 나온 회차 " + row.reviewPapers + "회"));
+        const link = practiceLink(row.latestRecord, row.id, related); if (link) item.append(link); (index < 8 ? list : extraList).append(item);
       });
       recurring.append(list);
       if (group.recurring.length > 8) { const more = node("details"); more.append(node("summary", "다른 복습 개념 보기"), extraList); recurring.append(more); }

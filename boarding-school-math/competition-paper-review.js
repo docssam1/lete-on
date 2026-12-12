@@ -1157,14 +1157,6 @@
     if (concepts) return "개념 연습이 연결된 문항에서 이어서 풀 수 있어요.";
     return reviewLead;
   }
-  function reviewCourseFor(graph, tags) {
-    for (const tag of tags) {
-      const path = graph?.forTags([tag])[0];
-      const node = path && graph.nodes.find(candidate => path.nodes.includes(candidate.id) && candidate.tags.includes(tag));
-      if (node?.href) return { path, node };
-    }
-    return null;
-  }
   function reviewCourseLabel(node, locale) {
     const displayLocale = locale === "en-SG" ? "en" : locale;
     const title = node.title[displayLocale] || node.title.ko;
@@ -1177,7 +1169,7 @@
     const reference = itemConceptReference?.referenceFor(paper.program, paper.year, paper.form, number);
     const sourceTags = reference?.sourceConcepts || [];
     const tags = reviewedTags || graph?.reviewTags(reference) || sourceTags;
-    const related = reviewCourseFor(graph, [...tags.slice(sourceTags.length), ...sourceTags]);
+    const related = graph?.studyForTags([...tags.slice(sourceTags.length), ...sourceTags]);
     if (!related) return null;
     const url = new URL(related.node.href, location.href);
     const evidence = new URLSearchParams({ sourceProgram: paper.program, sourceYear: String(paper.year), sourceForm: paper.form || "",
@@ -1983,7 +1975,7 @@
     if (conceptLink) {
       // Use the recurring reviewed concept first. A tie keeps source order.
       const ranked = [...courseEvidence].sort(([, a], [, b]) => b.length - a.length).map(([tag]) => tag);
-      const recommended = reviewCourseFor(conceptGraph, ranked);
+      const recommended = conceptGraph?.studyForTags(ranked);
       conceptLink.hidden = !recommended;
       if (recommended) {
         const { node, path } = recommended;
@@ -2304,7 +2296,7 @@
       scoringKey, asOf });
     const kangarooRank = kangaroo ? kangarooRankNote(paper, current?.points) : null;
     window.GFIELDPaperScoreOverview.render(Object.assign({}, context, { forecast: forecast, examDate: $("review-exam-date").value, kangarooRank: kangarooRank }));
-    window.GFIELDPaperLearningProfileUI.current({ programId: context.programId, grade: grade, domains: context.result.domains,
+    window.GFIELDPaperLearningProfileUI.current({ programId: context.programId, grade: grade, paper: { year: context.year, form: context.form }, domains: context.result.domains,
       concepts: collectConceptEvidence(context.programId, context.year, context.form) });
   }
   function localToday() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
@@ -2313,7 +2305,9 @@
     return window.GFIELDPaperLearningProfile.conceptsFromMarks(readMarks(), function (number) {
       if (program === "kangaroo") return excluded?.includes(number) ? null : kangarooPractice?.referenceFor(year, form, number);
       if (answerKeyReference?.answerFor(program, year, form, number)?.voided) return null;
-      return itemConceptReference ? itemConceptReference.referenceFor(program, year, form, number) : null;
+      const reference = itemConceptReference ? itemConceptReference.referenceFor(program, year, form, number) : null;
+      const primary = window.GFIELDConceptPaths?.reviewedTagFor(reference);
+      return primary ? { sourceConcepts: [primary] } : reference;
     });
   }
   document.addEventListener("gfield:paper-answers-restored", function () { syncChoiceButtons(); updateProgress(); });

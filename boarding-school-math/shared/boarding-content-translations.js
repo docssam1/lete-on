@@ -2,6 +2,8 @@
  * Scoring IDs, answers and source records stay in their original modules.
  * Translations are stored locally and require no translation service at runtime. */
 window.GFIELDContentTranslations = {
+  "교재 열기": ["Open workbook", "打开练习册"],
+  "교재 열기 (새 탭)": ["Open workbook (new tab)", "在新标签页打开练习册"],
   "학교별 과목": ["School courses", "各校课程"],
   "학교별 과목 순서 비교": ["Compare school course sequences", "比较各校的修课顺序"],
   "입학 전에 배운 내용과 학교의 배치 결과에 따라 시작 과목이 달라져요.": ["Your first course depends on what you have studied and your school’s placement decision.", "起修课程取决于入学前所学的内容和学校的分班结果。"],

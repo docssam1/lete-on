@@ -219,15 +219,28 @@
     "aime:2026:I": { 14: "verified-vector-geometry", 15: "sequence-and-path-recurrence" },
     "aime:2026:II": { 6: "verified-circle-parabola-tangency", 8: "verified-incircle-area" }
   };
+  function reviewedTagFor(reference) {
+    if (!reference) return null;
+    const { program, year, form, question } = reference;
+    return verifiedReviewTags[`${program}:${year}:${form}`]?.[question] || null;
+  }
   function reviewTags(reference) {
     if (!reference) return [];
-    const { program, year, form, question, sourceConcepts = [] } = reference;
-    const verifiedTag = verifiedReviewTags[`${program}:${year}:${form}`]?.[question];
+    const { sourceConcepts = [] } = reference;
+    const verifiedTag = reviewedTagFor(reference);
     return verifiedTag ? [...sourceConcepts, verifiedTag] : sourceConcepts;
   }
   function forTags(tags) {
     const selected = new Set(tags || []);
     return paths.filter(p => p.nodes.some(id => nodes.find(n => n.id === id).tags.some(tag => selected.has(tag))));
+  }
+  function studyForTags(tags) {
+    for (const tag of tags || []) {
+      const path = forTags([tag])[0];
+      const node = path && nodes.find(candidate => path.nodes.includes(candidate.id) && candidate.tags.includes(tag));
+      if (node?.href) return { path, node };
+    }
+    return null;
   }
   function forItem(item) {
     if (!item) return paths[0];
@@ -240,5 +253,5 @@
     if (domain === "probability") domain = "counting";
     return paths.find(p => p.id === domain) || paths[0];
   }
-  return Object.freeze({ schemaVersion: 1, origin: "gfield-original-instructional-connections", practiceCounts, nodes: Object.freeze(nodes), edges: Object.freeze(edges), paths: Object.freeze(paths), forTags, forItem, reviewTags });
+  return Object.freeze({ schemaVersion: 1, origin: "gfield-original-instructional-connections", practiceCounts, nodes: Object.freeze(nodes), edges: Object.freeze(edges), paths: Object.freeze(paths), forTags, forItem, reviewTags, reviewedTagFor, studyForTags });
 });

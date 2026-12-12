@@ -19,7 +19,7 @@ test.before(async function () {
     fs.createReadStream(file).pipe(res);
   });
   await new Promise(function (resolve) { server.listen(0, "127.0.0.1", resolve); });
-  base = "http://127.0.0.1:" + server.address().port;
+  base = process.env.GFIELD_PAPER_QA_BASE || "http://127.0.0.1:" + server.address().port;
   browser = await chromium.launch({ headless: true, executablePath: process.env.GFIELD_CHROME_EXECUTABLE });
 });
 test.after(async function () {
@@ -833,4 +833,82 @@ test("2020 AMC 8 shows upper score counts overall and for the selected grade", a
   assert.equal(await grade.isVisible(), false);
   assert.equal(await chart.locator("tr[aria-current=true]").count(), 0);
   await page.close();
+});
+
+test("verified concepts connect distinct original papers to the same workbook and preserve the score range", async function () {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await context.route("https://**/*", route => new URL(route.request().url()).origin === new URL(base).origin
+    ? route.continue() : route.abort());
+  await page.clock.install({time: new Date("2026-11-16T03:00:00Z")});
+  try {
+    const entries = [
+      { year: 2020, missed: 22, date: "2026-11-01", points: 24 },
+      { year: 2022, missed: 11, date: "2026-11-02", points: 24 },
+      { year: 2025, missed: null, date: "2026-11-03", points: 25 },
+    ];
+    const tag = "verified-reversing-changes";
+    const row = page.locator('#paper-learning-accumulated .paper-recurring-concepts [data-concept="' + tag + '"]');
+    const current = page.locator('#current-paper-learning-profile [data-concept="' + tag + '"]');
+    for (const entry of entries) {
+      await page.goto(base + "/competition-paper-review.html?grade=7&program=amc8&year=" + entry.year + "&locale=ko");
+      await openReviewOptions(page);
+      await page.locator("#review-exam-date").fill(entry.date);
+      const answers = await page.evaluate(({year, missed}) =>
+        Array.from({length:25}, (_, index) => {
+          const {acceptedAnswers} = GFIELDAMCOriginalAnswerKeyReference.answerFor("amc8",year,"",index+1);
+          return index+1 === missed ? [..."ABCDE"].find(answer => !acceptedAnswers.includes(answer)) : acceptedAnswers[0];
+        }), entry);
+      for (const [index, answer] of answers.entries()) {
+        await page.locator('[data-question="' + (index + 1) + '"][data-field="answer"]').selectOption(answer,{force:true});
+      }
+      await page.locator("#apply-answer-key").click();
+      await page.locator(".review-form-actions button[type=submit]").click();
+      assert.equal(await page.locator("#paper-score-current").textContent(), entry.points + " / 25");
+      if (entry.missed) {
+        assert.equal(await current.count(), 1, "the graded paper should show its verified concept");
+        const currentLink = new URL(await current.locator("a").getAttribute("href"), base);
+        assert.equal(currentLink.searchParams.get("sourceYear"), String(entry.year));
+        assert.equal(currentLink.searchParams.get("cluster"), "contest-reversing-changes");
+      }
+      await page.locator("#save-diagnostic").click();
+    }
+    assert.equal(await page.locator("#paper-score-forecast-value").textContent(), "24–25 / 25점");
+    assert.equal(await row.count(),1);
+    assert.match(await row.textContent(),/조건에 맞게 거꾸로 계산하기.*2회/);
+    for (const [locale, label] of [["en",/Work backwards using the rules/],["zh-Hans",/根据条件倒推/]]) {
+      await page.locator("[data-boarding-content-locale]").selectOption(locale);
+      assert.match(await row.textContent(),label);
+      assert.doesNotMatch(await row.textContent(), /[가-힣]/);
+      const [workbook] = await Promise.all([page.waitForEvent("popup"), row.locator("a").click()]);
+      await workbook.locator("#unit-concepts").waitFor();
+      const query = new URL(workbook.url()).searchParams;
+      assert.equal(query.get("sourceProgram"),"amc8");
+      assert.equal(query.get("sourceYear"),"2022");
+      assert.equal(query.get("studyGrade"),"7");
+      assert.equal(query.get("locale"),locale);
+      assert.equal(query.get("cluster"),"contest-reversing-changes");
+      assert.equal(query.has("sourceQuestions"),false);
+      const practice = workbook.locator('[data-item-id="reversing-changes-01"]');
+      await practice.locator("input").fill("37");
+      await practice.locator("input").press("Enter");
+      await practice.locator(".choice-feedback.correct").waitFor();
+      await workbook.close();
+    }
+    await page.reload();
+    assert.equal(await row.count(),1);
+    const data = await page.evaluate(() => GFIELDLocalLearningRecord.storage.loadCompetitionDiagnosticHistory(7,"amc8"));
+    for (const year of [2020,2022]) {
+      const stored = data.find(record => record.paper.year === year);
+      assert.deepEqual(stored.concepts.find(c => c.id === tag),{id:tag,correct:0,wrong:1,blank:0});
+    }
+    assert.doesNotMatch(JSON.stringify(data), /"answer"|"responses"|"questionNumber"/);
+    await page.locator('[data-remove-diagnostic="' + data.find(record => record.paper.year === 2020).id + '"]').click();
+    assert.equal(await row.count(),0);
+    assert.deepEqual(errors,[]);
+  } finally {
+    await context.close();
+  }
 });
