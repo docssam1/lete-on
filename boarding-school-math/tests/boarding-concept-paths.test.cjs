@@ -8,7 +8,7 @@ const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "gra
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 94);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 102);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -38,6 +38,96 @@ test("seven paths reference unique public nodes and original trilingual explanat
     }
     if (node.animation) assert.ok(animation.lessons.some(l => l.id === node.animation));
   }
+});
+
+test("new Grade 6 concept tags resolve to their exact workbook lessons", () => {
+  const specs = [
+    ["truth-count-casework", "rule-truth-cases", "contest-checking-rules", "#unit-concept-1", 6, 3],
+    ["compare-matching-patterns", "rule-compare-patterns", "contest-checking-rules", "#unit-concept-2", 6, 3],
+    ["calendar-month-rule", "rule-calendar-inputs", "contest-checking-rules", "#unit-concept-3", 6, 3],
+    ["digit-occurrence-by-place", "digit-target-count", "contest-digit-occurrences", "#unit-concept-1", 2, 1],
+    ["nested-fraction-extrema", "nested-reciprocal-bounds", "contest-nested-fraction-bounds", "#unit-concept-1", 2, 1],
+    ["rectangle-area-common-perimeter", "rectangle-common-perimeters", "contest-common-perimeters", "#unit-concept-1", 2, 1],
+    ["disjoint-exchange-cycles", "exchange-permutation-cycles", "contest-cycle-paths", "#unit-concept-1", 4, 2],
+    ["unduplicated-directed-pairs", "directed-pair-walks", "contest-cycle-paths", "#unit-concept-2", 4, 2]
+  ];
+  const strandsByCluster = {
+    "contest-checking-rules": ["truthCases", "comparePatterns", "calendarInputs"],
+    "contest-digit-occurrences": ["digitOccurrence"],
+    "contest-nested-fraction-bounds": ["nestedBounds"],
+    "contest-common-perimeters": ["rectanglePerimeter"],
+    "contest-cycle-paths": ["exchangeCycles", "directedWalks"]
+  };
+  const titleByCluster = {
+    "contest-checking-rules": "조건의 참·거짓과 규칙 확인",
+    "contest-digit-occurrences": "특정 숫자가 나타나는 횟수",
+    "contest-nested-fraction-bounds": "역수를 포함한 분수의 크기",
+    "contest-common-perimeters": "직사각형의 넓이와 공통 둘레",
+    "contest-cycle-paths": "교환 규칙과 방향이 있는 경로"
+  };
+  for (const [tag, conceptId, cluster, anchor, regularCount, recheckCount] of specs) {
+    const matches = graph.nodes.filter(node => node.tags.includes(tag));
+    assert.equal(matches.length, 1, tag);
+    const node = matches[0];
+    assert.equal(node.cluster, cluster);
+    assert.equal(new URL(node.href, "https://local.test/").hash, anchor);
+    assert.equal(graph.studyForTags([tag]).node.id, conceptId);
+    const pack = contestWorkbooks[cluster];
+    assert.equal(pack.validatePack(), true, cluster);
+    assert.equal(pack.pack.title.ko, titleByCluster[cluster]);
+    assert.equal(pack.pack.conceptPages[Number(anchor.slice(-1)) - 1].id, conceptId, cluster);
+    assert.equal(pack.pack.workbookItems.length, regularCount, cluster);
+    assert.equal(pack.pack.recheckItems.length, recheckCount, cluster);
+    for (const strand of strandsByCluster[cluster]) {
+      assert.equal(pack.pack.workbookItems.filter(item => item.strand === strand).length, 2, cluster + ":" + strand + " regular");
+      assert.equal(pack.pack.recheckItems.filter(item => item.strand === strand).length, 1, cluster + ":" + strand + " recheck");
+    }
+    for (const locale of ["ko", "en", "zh-Hans"]) {
+      for (const concept of pack.pack.conceptPages) for (const field of ["title", "body", "example"]) {
+        assert.ok(concept[field][locale], cluster + ":" + field + ":" + locale);
+        if (locale !== "ko") assert.doesNotMatch(concept[field][locale], /[가-힣]/);
+      }
+      for (const field of ["title", "subtitle", "scopeNotice", "teacherObservation", "reflection", "reflectionPrompt"]) {
+        assert.ok(pack.pack[field][locale], cluster + ":" + field + ":" + locale);
+        if (locale !== "ko") assert.doesNotMatch(pack.pack[field][locale], /[가-힣]/);
+      }
+      for (const strand of Object.values(pack.pack.strands)) assert.ok(strand[locale]);
+      for (const item of [...pack.pack.workbookItems, ...pack.pack.recheckItems]) {
+        for (const field of ["prompt", "solution"]) {
+          assert.ok(item[field][locale], item.id + ":" + field + ":" + locale);
+          if (locale !== "ko") assert.doesNotMatch(item[field][locale], /[가-힣]/);
+        }
+      }
+    }
+  }
+  for (const [cluster, itemId] of [["contest-checking-rules","fnd-rules-truth-01"],["contest-checking-rules","fnd-rules-calendar-01"],["contest-digit-occurrences","fnd-digit-occurrence-01"],["contest-cycle-paths","fnd-directed-pairs-01"]]) {
+    const pack = contestWorkbooks[cluster], item = pack.pack.workbookItems.find(candidate => candidate.id === itemId);
+    for (const locale of ["ko", "en", "zh-Hans"]) assert.match(pack.renderVisual(item, locale, "student"), /<table class="contest-data-table"/);
+  }
+});
+
+test("nested-fraction exercises match an independent exact permutation enumeration", () => {
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const rat = (n, d = 1n) => { const g = gcd(n < 0n ? -n : n, d); return [n / g, d / g]; };
+  const add = (x, y) => rat(x[0] * y[1] + y[0] * x[1], x[1] * y[1]);
+  const greater = (x, y) => x[0] * y[1] > y[0] * x[1];
+  function permutations(values, size = values.length) {
+    if (size === 0) return [[]];
+    return values.flatMap((value, index) => permutations(values.filter((_, i) => i !== index), size - 1).map(rest => [value, ...rest]));
+  }
+  const nestedMaximum = digits => permutations(digits).map(([a,b,c,d]) => {
+    const inner = add([BigInt(b),1n],rat(BigInt(c),BigInt(d)));
+    return add([BigInt(a),1n],rat(inner[1],inner[0]));
+  }).reduce((best,value) => greater(value,best) ? value : best);
+  const simpleMaximum = digits => permutations(digits,3).map(([a,b,c]) => add([BigInt(a),1n],rat(BigInt(b),BigInt(c))))
+    .reduce((best,value) => greater(value,best) ? value : best);
+  const value = ([n,d]) => `${n}/${d}`;
+  assert.equal(value(nestedMaximum([2,3,5,7])), "96/13");
+  assert.equal(value(simpleMaximum([1,2,4,6])), "10/1");
+  assert.equal(value(nestedMaximum([1,3,4,8])), "60/7");
+  const items = contestWorkbooks["contest-nested-fraction-bounds"].pack;
+  assert.deepEqual(items.workbookItems.map(item => item.answer), ["96/13", 10]);
+  assert.deepEqual(items.recheckItems.map(item => item.answer), ["60/7"]);
 });
 
 test("prerequisites are acyclic, typed, explained and never learner mastery claims", () => {

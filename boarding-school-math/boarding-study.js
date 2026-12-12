@@ -100,7 +100,12 @@
     ["contest-clue-tables", "조건표로 후보 좁히기", "sasmo"],
     ["contest-decimal-digits", "자릿수와 배수 판별", "sasmo"],
     ["contest-fraction-inversion", "가분수의 정수 부분과 역수", "sasmo"],
-    ["contest-clock-relative-motion", "시곗바늘의 각도와 반복 간격", "sasmo"]
+    ["contest-clock-relative-motion", "시곗바늘의 각도와 반복 간격", "sasmo"],
+    ["contest-checking-rules", "조건의 참·거짓과 규칙 확인", "sasmo"],
+    ["contest-digit-occurrences", "특정 숫자가 나타나는 횟수", "sasmo"],
+    ["contest-nested-fraction-bounds", "역수를 포함한 분수의 크기", "sasmo"],
+    ["contest-common-perimeters", "직사각형의 넓이와 공통 둘레", "sasmo"],
+    ["contest-cycle-paths", "교환 규칙과 방향이 있는 경로", "sasmo"]
   ].forEach(function ([id, title, program]) {
     register({ id, title, program, kind: "topic", workbook: true, label: "경시 개념 교재", description: "개념과 단원 연습", href: "./unit-workbook.html?cluster=" + id + "&mode=workbook&audience=student" });
   });

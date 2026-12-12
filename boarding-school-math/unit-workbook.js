@@ -126,11 +126,28 @@
     const ns="http://www.w3.org/1998/Math/MathML";
     const math=document.createElementNS(ns,"math"),row=document.createElementNS(ns,"mrow"),negative=!expression && /^[-−]/.test(numerator),signLabel=negative?(state.locale==="ko"?"음의 ":state.locale==="zh-Hans"?"负":"negative "):""; math.classList.add("math-inline-fraction"); math.setAttribute("display","inline"); math.setAttribute("aria-label",signLabel+fractionLabel(negative ? numerator.slice(1) : numerator,denominator)+(factor?" × "+factor:""));row.classList.add("math-fraction-row");
     const fraction=document.createElementNS(ns,"mfrac");
-    function number(value){const row=document.createElementNS(ns,"mrow"),numberNode=document.createElementNS(ns,"mn");numberNode.textContent=value.replace(/^[-−]/,"");row.append(numberNode);return row;}
+    function number(value) {
+      const row = document.createElementNS(ns, "mrow");
+      const symbol = document.createElementNS(ns, /^[a-z]$/i.test(value) ? "mi" : "mn");
+      symbol.textContent = value.replace(/^[-−]/, "");
+      row.append(symbol);
+      return row;
+    }
     if(negative){const minus=document.createElementNS(ns,"mo"),space=document.createElementNS(ns,"mspace");minus.textContent="−";minus.classList.add("math-fraction-sign");minus.setAttribute("form","prefix");minus.setAttribute("lspace","0em");minus.setAttribute("rspace","0em");space.classList.add("math-fraction-sign-gap");space.setAttribute("width","0.2em");row.append(minus,space);}
     const top = expression ? document.createElementNS(ns,"mtext") : number(numerator);
     if (expression) top.textContent = numerator;
     fraction.append(top,number(denominator)); row.append(fraction); if(factor){const identifier=document.createElementNS(ns,"mi");identifier.textContent=factor;row.append(identifier);} math.append(row);return math;
+  }
+  function mathNestedFraction(numerator, whole, partNumerator, partDenominator) {
+    const outer = mathFraction(numerator, whole);
+    const fraction = outer.querySelector("mfrac");
+    const plus = document.createElementNS(fraction.namespaceURI, "mo");
+    plus.textContent = "+";
+    fraction.lastElementChild.append(plus, mathFraction(partNumerator, partDenominator).querySelector("mfrac"));
+    const plusText = state.locale === "ko" ? " 더하기 " : state.locale === "zh-Hans" ? " 加 " : " plus ";
+    const denominator = "(" + whole + plusText + fractionLabel(partNumerator, partDenominator) + ")";
+    outer.setAttribute("aria-label", fractionLabel(numerator, denominator));
+    return outer;
   }
   function repeatingBlock(value) {
     const digits=String(value).replace(/\u0305/g,""),span=el("span","math-repeating-block",digits);span.dataset.repeatBlock=digits;
@@ -140,11 +157,19 @@
     return String(value).replace(/(^|[\s(=:+×÷,])-(?=\d)/g,"$1−");
   }
   function appendMathText(node,value) {
-    const content=String(value==null?"":value),pattern=/\(([0-9A-Za-zπθ +−-]+)\)\s*\/\s*([1-9]\d*)|([−-]?\d+)\s*([xX])\s*\/\s*([1-9]\d*)|([−-]?\d+)\s*\/\s*([1-9]\d*)|((?:\d\u0305)+)/g; let cursor=0,match;
+    const content = String(value == null ? "" : value);
+    const ordinaryMath = /\(([0-9A-Za-zπθ +−-]+)\)\s*\/\s*([1-9]\d*)|([−-]?\d+)\s*([xX])\s*\/\s*([1-9]\d*)|([−-]?\d+)\s*\/\s*([1-9]\d*)|((?:\d\u0305)+)/;
+    const nestedMath = /(?<![\w\/])([1-9]\d*)\s*\/\s*\(\s*([a-d]|[1-9]\d*)\s*\+\s*([a-d]|[1-9]\d*)\s*\/\s*([a-d]|[1-9]\d*)\s*\)|\b([a-d]|[1-9]\d*)\s*\/\s*([a-dx])\b/;
+    const showNestedFractions = state.cluster === "contest-nested-fraction-bounds";
+    const pattern = new RegExp(showNestedFractions ? nestedMath.source + "|" + ordinaryMath.source : ordinaryMath.source, "g");
+    let cursor = 0, match;
     while ((match = pattern.exec(content))) {
       if (match.index > cursor) node.append(document.createTextNode(formalMathText(content.slice(cursor, match.index))));
-      const [, expression, expressionDenominator, scaled, factor, scaledDenominator, numerator, denominator, repeating] = match;
-      if (expression) node.append(mathFraction(formalMathText(expression), expressionDenominator, "", true));
+      const [, outer, whole, partNumerator, partDenominator, symbolNumerator, symbolDenominator] = showNestedFractions ? match : [];
+      const [expression, expressionDenominator, scaled, factor, scaledDenominator, numerator, denominator, repeating] = match.slice(showNestedFractions ? 7 : 1);
+      if (outer) node.append(mathNestedFraction(outer, whole, partNumerator, partDenominator));
+      else if (symbolNumerator) node.append(mathFraction(symbolNumerator, symbolDenominator));
+      else if (expression) node.append(mathFraction(formalMathText(expression), expressionDenominator, "", true));
       else if (scaled) node.append(mathFraction(scaled, scaledDenominator, factor));
       else if (numerator) node.append(mathFraction(numerator, denominator));
       else node.append(repeatingBlock(repeating));
