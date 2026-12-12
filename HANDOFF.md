@@ -3,7 +3,8 @@
 - Grade 3과 4의 2025 기출 채점 결과에서 24문항의 그림판서 48단계와 지필드 창작 유사문제 24개를 연다. 한국어·영어·싱가포르 중국어를 바꿔도 문항과 단계가 유지된다. 원본 PDF는 직접 열어 인쇄할 수 있고, 판서는 브라우저에서 해시를 확인한 원본 위에 표시한다. [공식 시험지](https://mathkangaroo.org/mks/wp-content/uploads/2026/11/2025Grades34printCorr012725.pdf)
 - 공식 인쇄 답안 24개를 대조했다. 12번은 두 체스판 빈칸의 회전과 색을, 14번은 네 자름선 양쪽의 토마토 수를, 16번은 6×6 조각의 실제 배치를 검산했다. 19번은 위에서 보이는 16칸의 색을 층별로 계산해 선택지와 맞췄다. 2번의 공개 요약에는 결과를 5202로 읽는 설명이 있어 시험지의 연산식으로 검산한 9를 사용했다. 구매 뒤 열리는 주최 측 상세 풀이의 단계별 대조는 남았다. [공식 답안표](https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2025.pdf) · [공개 풀이 요약](https://mathkangaroo.oasis-lms.com/AssetListing/2025-Solutions-Grades-3-4-23081/2025Solutions34edAOG012225-32384)
 - 지필드 LEVEL UP 판서 기준과 PDF·교수설계 스킬을 적용했다. 로컬 Chrome에서 48단계와 표시를 세 언어로 확인했고, 유사문제의 오답·정답 24쌍과 결과 링크 72경로를 검수했다. 320px·740×360·1280px의 대표 10문항과 Grade 4 성적표에서 판서를 여는 흐름도 확인했다. 공식 답안 PDF로 Grade 3의 96점, Grade 4의 12점과 학년별 개념 기록, 시험지·답안표 혼용 거부를 확인했다. 단위 회귀 25건과 경시 화면 회귀 3건이 통과했다. 외장 `kangaroo-official-keys-20261212/kangaroo-2025-g34-board`에 검수 기록과 캡처가 있다.
-- 다음 2025 Grade 9–10과 11–12는 공식 시험지 링크와 공식 정답표 채점까지 제공한다. 문항별 그림판서와 유사문제, 나머지 연도별 복습 확대가 남았다.
+- Pages 실행 `48932614650`에서 `de8e26bea`를 배포했다. 공개 파일 다섯 개의 SHA-256을 커밋과 대조했다. 공개 주소에서 실제 원본과 정답표를 사용해 24문항·48단계, 세 언어, 유사문제 24개, 결과 링크 72경로, 3개 화면 크기, Grade 3·4의 별도 성적을 다시 확인했다. `published-g34-hashes.log`, `board-g34-browser-live.log`, `board-g34-layout-live.log`, `both-grades-live.log`에 기록했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48932614650)
+- 2025 Grade 9–10 및 11–12 원본은 네 쪽씩 있으며 각 원본의 해시와 공식 정답표 30개씩을 확인했다. Grade 9–10은 30문항의 검산 원고를 작성했고 16번 연속수 배치, 24번 배수, 27번 꼭짓점의 합 등은 별도로 전수 계산했다. 외장 `kangaroo-2025-g910-board/review-notes.private.md` 및 `independent-round-math.log`가 근거다. 이 두 학년군의 그림판서·유사문제와 다른 연도별 복습 확대가 남았다.
 
 ### 2026-12-12 · Math Kangaroo 2025 Grade 7–8 기출과 학년군별 원본
 
