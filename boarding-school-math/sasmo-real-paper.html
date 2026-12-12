@@ -6,7 +6,7 @@
   <meta name="description" content="SASMO Grade 6 실제 기출을 이 기기 안에서 채점하고, 검수 중인 영역 관찰과 학습계획을 분리해 보여주는 GFIELD 로컬 진단실">
   <title>SASMO 실제 기출 진단실 | GFIELD Math</title>
   <link rel="stylesheet" href="./gfield-tokens.css?v=20260922-1">
-  <link rel="stylesheet" href="./sasmo-real-paper.css?v=20261212-10">
+  <link rel="stylesheet" href="./sasmo-real-paper.css?v=20261213-1">
 </head>
 <body class="gfield-ui">
   <a class="skip-link" href="#main">진단실로 바로 가기</a>
@@ -17,13 +17,17 @@
       <a id="paper-nav-link" href="#paper-title" aria-current="page">2019 원본 시험</a>
       <a id="learning-plan-nav" href="./learning-plan.html?goal=sasmo-primary6">학습계획</a>
     </nav>
+    <div class="paper-language-control" data-boarding-language-buttons data-content-original role="group" aria-label="언어">
+      <button type="button" lang="ko" data-locale="ko" aria-pressed="true">한국어</button>
+      <button type="button" lang="en-SG" data-locale="en" aria-pressed="false">English</button>
+      <button type="button" lang="zh-Hans-SG" data-locale="zh-Hans" aria-pressed="false">中文（新加坡）</button>
+    </div>
   </header>
 
   <main id="main" tabindex="-1">
     <section class="intro-shell" aria-labelledby="page-title">
       <div>
-        <p class="section-label">REAL PAPER · LOCAL DIAGNOSTIC</p>
-        <h1 id="page-title">실제 기출을 풀고,<br>바로 다음 수업까지.</h1>
+        <h1 id="page-title">SASMO Grade 6 기출</h1>
         <p class="intro-copy">2019 SASMO Grade 6 원본 PDF를 선택해 파일 지문을 확인한 뒤 화면 또는 인쇄물로 풀고 답을 입력합니다. 현재 등록본은 제3자 공개 보관본과 문항별로 대조한 사본이며, 주최기관 공식 호스팅 여부와는 구분합니다. 채점 자료와 학생 답안은 서버로 전송하지 않습니다. 점수는 계산하되, 영역 분류는 검수 중이라 자동 약점 처방에 사용하지 않습니다.</p>
       </div>
       <dl class="format-facts" aria-label="진단 형식">
@@ -145,7 +149,7 @@
     </section>
   </main>
 
-  <dialog class="paper-board" id="paper-board" aria-labelledby="paper-board-title">
+  <dialog class="paper-board" id="paper-board" aria-labelledby="paper-board-title" data-content-original>
     <div class="paper-board-shell">
       <header class="paper-board-header">
         <h2 id="paper-board-title" data-board="title"></h2>
@@ -217,6 +221,8 @@
   <script src="../reading-world/vendor/pdfjs/pdf.min.js?v=20260922-1"></script>
   <script src="./competition/sasmo-worked-review.js?v=20261212-10"></script>
   <script src="./sasmo-worked-review.js?v=20261212-13"></script>
-  <script src="./sasmo-real-paper.js?v=20261212-11"></script>
+  <script src="./shared/sasmo-real-paper-translations.js?v=20261213-1"></script>
+  <script src="./shared/boarding-content-i18n.js?v=20261203-1"></script>
+  <script src="./sasmo-real-paper.js?v=20261213-1"></script>
 </body>
 </html>

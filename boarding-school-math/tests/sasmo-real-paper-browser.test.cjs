@@ -1307,3 +1307,81 @@ test("2023 SASMO Grade 6 opens worked lessons from the results and distinguishes
     }
   } finally { await page.close(); }
 });
+
+test("the SASMO paper and round picker follow the requested language on a narrow screen", async function () {
+  const page = await browser.newPage({ viewport: { width: 320, height: 740 }, reducedMotion: "reduce" });
+  try {
+    await page.goto(baseUrl + "sasmo-real-paper.html?year=2020&locale=en");
+    const language = page.locator(".paper-header [data-locale]");
+    assert.equal(await language.count(), 3);
+    assert.match(await page.locator("#setup-title").textContent(), /Prepare|materials|paper/i);
+    assert.equal(await page.locator('html').getAttribute("lang"), "en");
+    assert.ok(await page.locator("#score-button").isDisabled());
+    await language.filter({ hasText: "中文（新加坡）" }).click();
+    assert.equal(await page.locator('html').getAttribute("lang"), "zh-Hans");
+    assert.doesNotMatch(await page.locator("#setup-title").textContent(), /[가-힣]/);
+    await page.locator('#paper-rounds a[href*="2023"]').click();
+    assert.equal(new URL(page.url()).searchParams.get("locale"), "zh-Hans");
+    assert.match(await page.locator("#selected-round").textContent(), /2023/);
+    assert.equal(await page.locator("#format-max-score").textContent(), "85");
+    assert.doesNotMatch(await page.locator("#start-points-rule").textContent(), /[가-힣]/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  } finally {
+    await page.close();
+  }
+});
+
+test("the same real SASMO answers, PDF and worked step remain when the study language changes", { skip: !hasPrivate2023 }, async function () {
+  const page = await browser.newPage({ viewport: { width: 740, height: 360 }, reducedMotion: "reduce" });
+  const failures = [];
+  page.on("pageerror", error => failures.push(error.message));
+  const restrictedUploads = [];
+  page.on("request", request => {
+    if (request.method() !== "GET" && request.method() !== "HEAD") restrictedUploads.push(request.url());
+  });
+  try {
+    await page.goto(baseUrl + "sasmo-real-paper.html?year=2023&locale=ko");
+    await page.locator("#paper-file").setInputFiles(paper2023);
+    await page.locator("#pack-file").setInputFiles(pack2023);
+    await page.locator("#source-state[data-state=ready]").waitFor();
+    await page.locator("#next-page").click();
+    const progress = await page.locator("#page-indicator").textContent();
+    const expected = JSON.parse(fs.readFileSync(pack2023, "utf8")).items[0].privateScoring.answerValue;
+    const choice = page.locator('input[name="q1"][value="' + expected + '"]');
+    await page.locator("label").filter({ has: choice }).click();
+    await page.locator('.paper-header [data-locale="en"]').click();
+    assert.equal(await page.locator("html").getAttribute("lang"), "en");
+    assert.equal(await choice.isChecked(), true);
+    assert.equal(await page.locator("#page-indicator").textContent(), progress);
+    assert.ok((await page.locator("#paper-file-name").textContent()).includes(path.basename(paper2023)));
+    assert.match(await page.locator("#paper-file-name").textContent(), /pages/i);
+    assert.match(await page.locator("#answered-count").textContent(), /1\s*\/\s*25/);
+    await page.locator("#score-button").click();
+    await page.locator("#results").waitFor();
+    assert.equal(await page.locator("#raw-score").textContent(), "17");
+    assert.doesNotMatch(await page.locator("#section-score-summary").textContent(), /[가-힣]/);
+    assert.doesNotMatch(await page.locator(".prediction-boundary").textContent(), /[가-힣]/);
+    await page.locator('.paper-header [data-locale="zh-Hans"]').click();
+    assert.equal(await page.locator("html").getAttribute("lang"), "zh-Hans");
+    assert.equal(await page.locator("#raw-score").textContent(), "17");
+    assert.doesNotMatch(await page.locator("#answer-status").textContent(), /[가-힣]/);
+    const opener = page.locator("#paper-board-openers button").first();
+    await opener.click();
+    const board = page.locator("#paper-board[open]");
+    assert.equal(await board.getAttribute("lang"), "zh-Hans-SG");
+    await board.locator('[data-board="next"]').click();
+    const count = board.locator('[data-board="count"]');
+    assert.match(await count.textContent(), /第1步/);
+    await board.locator('[data-board-locale="en"]').click();
+    assert.equal(await board.getAttribute("lang"), "en-SG");
+    assert.equal(await page.locator("html").getAttribute("lang"), "en");
+    assert.match(await count.textContent(), /Step 1 of/);
+    await board.locator('[data-board="close"]').click();
+    assert.equal(await page.locator("#raw-score").textContent(), "17");
+    assert.equal(await choice.isChecked(), true);
+    assert.deepEqual(failures, []);
+    assert.deepEqual(restrictedUploads, []);
+  } finally {
+    await page.close();
+  }
+});

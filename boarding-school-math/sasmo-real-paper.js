@@ -120,7 +120,22 @@
   let packSelectionVersion = 0;
   let privateReviewBaseUrl = null;
   const workedQuestions = window.GFIELDSASMOWorkedReview[form.year];
-  const workedBoard = window.GFIELDSASMOPaperBoard.create(document.getElementById("paper-board"), pageParameters.get("locale"));
+  const contentI18n = window.GFIELDContentI18n;
+  const boardLanguage = () => contentI18n.current() === "en-SG" ? "en" : contentI18n.current();
+  let currentBoardLanguage = boardLanguage();
+  const workedBoard = window.GFIELDSASMOPaperBoard.create(document.getElementById("paper-board"), currentBoardLanguage, {
+    onLocale: locale => {
+      currentBoardLanguage = locale;
+      contentI18n.setLocale(locale);
+    }
+  });
+  const boardLocaleObserver = new MutationObserver(() => {
+    const locale = boardLanguage();
+    if (locale === currentBoardLanguage) return;
+    currentBoardLanguage = locale;
+    workedBoard.setLocale(locale);
+  });
+  boardLocaleObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
   function openWorkedBoard(question) {
     if (results.hidden || !activePdf || activePack?.paper.sourceFingerprintSha256 !== paperFingerprint) return;
@@ -142,6 +157,15 @@
     return button;
   }
 
+  function setPaperFileStatus(name, status) {
+    const label = document.getElementById("paper-file-name");
+    const fileName = document.createElement("span");
+    fileName.dataset.contentOriginal = "";
+    fileName.textContent = name;
+    const statusText = document.createElement("span");
+    statusText.textContent = status;
+    label.replaceChildren(fileName, " · ", statusText);
+  }
   function setSourceState(state, title, detail) {
     sourceState.dataset.state = state;
     sourceState.querySelector("b").textContent = title;
@@ -329,7 +353,7 @@
       return;
     }
     try {
-      document.getElementById("paper-file-name").textContent = `${file.name} · 불러오는 중`;
+      setPaperFileStatus(file.name, "불러오는 중");
       const bytes = await file.arrayBuffer();
       if (selectionVersion !== paperSelectionVersion) return;
       const fingerprint = await sha256Hex(bytes);
@@ -348,7 +372,7 @@
       if (selectionVersion !== paperSelectionVersion) return;
       paperFingerprint = fingerprint;
       updateDiagnosticReady();
-      document.getElementById("paper-file-name").textContent = `${file.name} · ${activePdf.numPages}쪽`;
+      setPaperFileStatus(file.name, `${activePdf.numPages}쪽`);
     } catch (error) {
       if (selectionVersion !== paperSelectionVersion) return;
       paperFingerprint = null;
@@ -512,7 +536,7 @@
     results.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }
   function clearSession() {
-    if (!window.confirm("이 기기의 답안과 SASMO 기출 진단 결과를 지울까요? 원본 PDF 파일은 삭제되지 않습니다.")) return;
+    if (!window.confirm(contentI18n.text("이 기기의 답안과 SASMO 기출 진단 결과를 지울까요? 원본 PDF 파일은 삭제되지 않습니다."))) return;
     if (privateRuntime && activePack && activePdf && paperFingerprint === activePack.paper.sourceFingerprintSha256) {
       answerForm.reset();
       results.hidden = true;

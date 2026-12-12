@@ -52,6 +52,8 @@ test("token-gated localhost routes serve only the four verified private artifact
       "/boarding-school-math/learning-plan.html",
       "/boarding-school-math/competition/sasmo-worked-review.js",
       "/boarding-school-math/sasmo-worked-review.js",
+      "/boarding-school-math/shared/boarding-content-i18n.js",
+      "/boarding-school-math/shared/sasmo-real-paper-translations.js",
       "/boarding-school-math/concept-learning.html",
       "/boarding-school-math/unit-workbook.html",
       "/geometry/worksheet/render.js"
