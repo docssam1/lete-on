@@ -1517,6 +1517,7 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
   const library = require("../competition/kangaroo-paper-library.js");
   try {
     await page.goto(`${url}?grade=7&program=kangaroo&year=2024&locale=ko`);
+    await page.locator("#kangaroo-mode").click();
     const grade = page.locator("#review-grade");
     const years = page.locator("#kangaroo-years button");
     assert.equal(await years.count(), 8);
@@ -1565,6 +1566,38 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
     assert.match(await page.locator('[data-kangaroo-year="2024"]').innerText(), /110\/120/);
     assert.equal(await page.locator('[data-kangaroo-year="2024"]').getAttribute("aria-pressed"), "true");
     assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test("Kangaroo PDF grading saves the weighted result and keeps an entered review reason", async function () {
+  const page = await browser.newPage({ viewport: { width: 320, height: 740 } });
+  try {
+    await page.route(/kangaroo-answer-key\.js/, route => route.fulfill({
+      contentType: "text/javascript",
+      body: `window.GFIELDKangarooAnswerKey = {
+        sourceFor: () => "https://example.test/official.pdf",
+        read: async () => ({ 7: Array(30).fill("A") })
+      };`
+    }));
+    await page.goto(`${url}?program=kangaroo&grade=7&year=2025&locale=ko`);
+    const upload = page.locator("#kangaroo-key-file");
+    await upload.setInputFiles({ name: "fixture.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF fixture") });
+    await page.locator("#kangaroo-key-state").filter({ hasText: "2025년 공식 정답표" }).waitFor();
+    for (const question of [1, 11, 21]) await page.locator(`.paper-mark-row:has([data-question="${question}"]) [data-omr-choice="A"]`).click();
+    await page.locator('.paper-mark-row:has([data-question="30"]) [data-omr-choice="B"]').click();
+    const submit = page.getByRole("button", { name: "채점하기", exact: true });
+    await submit.click();
+    assert.match(await page.locator("#score-estimate-value").innerText(), /12 \/ 120/);
+    const reason = page.locator('[data-field="reason"][data-question="30"]');
+    await reason.selectOption("calculation");
+    await submit.click();
+    const saved = await page.evaluate(() => GFIELDLocalLearningRecord.storage.loadCompetitionDiagnosticHistory(7, "kangaroo")[0]);
+    assert.deepEqual(saved.reasons, [{ id: "calculation", count: 1 }]);
+    assert.equal(saved.summary.blank, 26);
+    assert.equal(saved.paper.points, 12);
+    assert.equal(await page.locator('[data-kangaroo-year="2025"] .paper-complete-badge').innerText(), "✓ 12/120");
   } finally {
     await page.close();
   }

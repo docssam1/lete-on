@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./gfield-tokens.css">
   <link rel="stylesheet" href="./academy-ui.css">
   <link rel="stylesheet" href="./shared/boarding-brand.css?v=20261202-1">
-  <link rel="stylesheet" href="./competition-paper-review.css?v=20261212-kangaroo-3">
+  <link rel="stylesheet" href="./competition-paper-review.css?v=20261212-kangaroo-4">
   <link rel="stylesheet" href="./shared/paper-book-reader.css?v=20261211-1">
   <link rel="stylesheet" href="./shared/math-inline.css?v=20261203-10">
   <link rel="stylesheet" href="./shared/paper-tutor.css?v=20261212-1">
@@ -34,6 +34,15 @@
     <a id="kangaroo-paper" class="archive-print-link" target="_blank" rel="noopener noreferrer"></a>
     <a id="kangaroo-solutions" target="_blank" rel="noopener noreferrer"></a>
   </nav>
+  <div id="kangaroo-grading" data-content-original>
+    <p id="kangaroo-key-state" role="status" aria-live="polite"></p>
+    <div class="kangaroo-key-actions">
+      <a id="kangaroo-key-source" target="_blank" rel="noopener noreferrer"></a>
+      <button id="kangaroo-key-open" class="review-clear" type="button"></button>
+      <input id="kangaroo-key-file" type="file" accept="application/pdf,.pdf" hidden>
+    </div>
+    <button id="kangaroo-mode" type="button"></button>
+  </div>
 </section>
 <details id="review-extra-options" class="review-extra-options"><summary>학년별 비교·풀이 기록 설정</summary><div class="review-settings"><label id="review-grade-label" for="review-grade">학년별 비교<select id="review-grade"></select></label><label for="review-paper-label" id="review-paper-label-field" hidden>메모<input id="review-paper-label" type="text" maxlength="80" placeholder="예: 2025 AMC 8 연습 A"></label><label for="review-exam-date" id="review-exam-date-field" hidden>풀이 날짜<input id="review-exam-date" type="date"></label></div></details><div id="paper-reading-workspace" class="paper-reading-workspace" data-mobile-pane="paper">
 
@@ -165,7 +174,8 @@
   <script src="./competition/aime-chinese-solutions.js?v=20261212-2"></script>
   <script src="./competition/kangaroo-paper-library.js?v=20261212-2"></script>
   <script src="./competition/kangaroo-rank-reference.js"></script>
-  <script src="./competition-paper-review.js?v=20261212-11"></script>
+  <script src="./competition/kangaroo-answer-key.js?v=20261212-1"></script>
+  <script src="./competition-paper-review.js?v=20261212-12"></script>
   <script src="./shared/boarding-study-return.js?v=20261202-1"></script>
   <script src="./shared/paper-choice-buttons.js?v=20261211-2"></script>
   <script src="./shared/math-inline.js?v=20261204-20"></script>

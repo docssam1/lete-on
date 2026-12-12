@@ -427,3 +427,13 @@ body.academy-page.page-paper-review { color: #182230; background: #f5f6f8; backg
     grid-template-columns: 34px minmax(0,1fr) minmax(0,1fr);
   }
 }
+
+#kangaroo-grading { display: grid; gap: 8px; padding: 12px; border: 1px solid #e0d8eb; border-radius: 6px; }
+#kangaroo-key-state { margin: 0; font-size: .83rem; }
+.kangaroo-key-actions { display: flex; align-items: stretch; flex-wrap: wrap; gap: 7px; }
+.kangaroo-key-actions > a, .kangaroo-key-actions > button, #kangaroo-mode { min-height: 44px; }
+.kangaroo-key-actions > a { display: inline-flex; align-items: center; padding: 6px 8px; color: var(--review-accent-strong); }
+#kangaroo-mode { justify-self: start; padding: 0; border: 0; color: var(--review-accent-strong); background: none; font: inherit; font-size: .82rem; text-decoration: underline; cursor: pointer; }
+
+.is-kangaroo-auto .paper-mark-row[data-state="unmarked"] :is(.mark-status, .mark-domain, .mark-reason) { display: none; }
+#kangaroo-key-open { padding: 5px 10px; border: 1px solid #c2b8d0; border-radius: 6px; font: inherit; font-size: .84rem; cursor: pointer; }

@@ -1,3 +1,10 @@
+### 2026-12-12 · Math Kangaroo 공식 정답표 PDF 자동채점
+
+- 2019–2026 미국 Math Kangaroo 개인전 공식 정답표 PDF 8개와 40개 학년군·연도 조합을 연결했다. 시험지 선택 뒤 A–E 답을 입력하고 해당 연도의 정답표 PDF를 불러오면 이 브라우저에서 채점한다. Grade 3–4는 24문항·96점, Grade 5–12는 30문항·120점이다. 오답과 미응답은 0점이며 정답은 문항별 3·4·5점이다. 수동 채점도 선택할 수 있다. [공식 정답표 예시](https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2025.pdf) · [채점 기준](https://mathkangaroo.org/mks/resources/math-kangaroo-scoring/)
+- 주최 측 PDF 응답은 지필드에서 직접 읽을 수 있는 교차 출처 헤더를 제공하지 않는다. 연결된 공식 PDF를 내려받아 불러오도록 했다. 확인된 공식 파일의 연도를 SHA-256으로 대조하고 기존 PDF.js를 사용한다. 공개 파일에는 정답표 URL과 파일 확인값만 넣었다. PDF와 문항별 답은 전송·저장하지 않으며, 회차 기록에 총점·정오답 수와 영역·오답 이유 합계만 저장한다.
+- PDFKit 독립 추출과 PDF.js를 대조해 정답 1,152칸을 확인했다. 2023년 표의 번호 열에 겹친 선택 가능 문자는 렌더링과 셀 위치로 대조했다. 320px의 실제 40회차, 세 언어, 정답·오답·미응답 배점, 회차 저장과 재접속, 잘못된 연도와 손상 PDF 거부를 검수했다. 회귀 111건과 최종 집중 검사 6건을 통과했다. 검수는 외장 `kangaroo-official-keys-20261212/real-rounds-local.log`, `regression.log`, `targeted-final.log`에 있다.
+- 남은 범위는 Math Kangaroo 문항별 개념 태그·판서·유사문제, SASMO 보호 자료에 대한 같은 방식의 회차별 채점 확대, AMC·AIME 공개 권리와 원자료 보완, Grade 7 진단의 독립 교사 승인과 학생 시범 운영이다. 다른 저작물과 원본 시험지는 주최 측 연결을 따른다.
+
 ### 2026-12-12 · 공개 검수와 최신 Math Kangaroo 상품 주소
 
 - Pages `48902177403`에서 19개 전국 순위표를 배포했다. 변경 공개 파일 다섯 개가 커밋과 일치한다. 111건 회귀 검사와 공개 결과 일곱 사례를 검수했다. 동일 75점도 2024·2025 Grade 7·8마다 공식 백분위가 다르고, 미등재 점수·불일치가 있는 2025 Grade 10·자료 미확보 2026은 자동 비교에서 제외된다. 외장 `other-contest-full-final-20261212.log`, `kangaroo-ranking-seven-cases-live-20261212.log`에 있다. [순위표 배포 기록](https://github.com/docssam1/lete-on/actions/runs/48902177403)
