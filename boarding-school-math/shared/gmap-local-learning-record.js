@@ -408,6 +408,40 @@
       recordedAt: typeof value.recordedAt === "string" && /^\d{4}-\d{2}-\d{2}T/.test(value.recordedAt) ? value.recordedAt : new Date().toISOString()
     };
   }
+  function sanitizedKangarooReviewQuestions(value, summary, kangarooPaper, scoreMax, cyprus2019Cadet) {
+    const questions = value.reviewQuestions;
+    const paper = value.paper;
+    if (!kangarooPaper || !object(paper) || !object(questions)
+      || JSON.stringify(Object.keys(questions).sort()) !== JSON.stringify(["blank", "wrong"])
+      || summary.unmarked !== 0 || !Number.isInteger(paper.points) || paper.max !== scoreMax
+      || (paper.edition != null && !["us", "cyprus", "mawhiba"].includes(paper.edition))) return null;
+    if (summary.wrong + summary.blank === 0) return null;
+    const voided = cyprus2019Cadet ? new Set([6]) : new Set();
+    if ((summary.voided ?? 0) !== voided.size) return null;
+    function validNumbers(numbers) {
+      return Array.isArray(numbers) && numbers.length <= summary.itemCount
+        && Array.from(numbers).every(function (number, index) {
+          return Number.isInteger(number) && number >= 1 && number <= summary.itemCount
+            && !voided.has(number) && (!index || number > numbers[index - 1]);
+        });
+    }
+    if (!validNumbers(questions.wrong) || !validNumbers(questions.blank)
+      || questions.wrong.length !== summary.wrong || questions.blank.length !== summary.blank) return null;
+    const missed = new Set(questions.wrong.concat(questions.blank));
+    if (missed.size !== questions.wrong.length + questions.blank.length
+      || summary.correct !== summary.itemCount - voided.size - missed.size) return null;
+    const bandSize = summary.itemCount / 3;
+    let points = 0;
+    let max = 0;
+    for (let number = 1; number <= summary.itemCount; number += 1) {
+      if (voided.has(number)) continue;
+      const weight = 3 + Math.floor((number - 1) / bandSize);
+      max += weight;
+      if (!missed.has(number)) points += weight;
+    }
+    if (paper.max !== max || paper.points !== points) return null;
+    return { wrong: questions.wrong.slice(), blank: questions.blank.slice() };
+  }
   function sanitizedCompetitionDiagnostic(value) {
     if (!object(value) || value.schemaVersion !== "gfield-competition-diagnostic-v1" || !["amc8", "amc10", "amc12", "aime", "kangaroo", "sasmo"].includes(value.programId) || !Number.isInteger(value.grade) || value.grade < 3 || value.grade > 12 || (value.programId === "amc8" && (value.grade < 6 || value.grade > 8)) || (value.programId === "amc10" && (value.grade < 7 || value.grade > 10)) || (value.programId === "amc12" && value.grade < 8) || (value.programId === "aime" && value.grade < 8) || !object(value.summary) || !Array.isArray(value.domains) || !Array.isArray(value.reasons)) return null;
     const summary = value.summary;
@@ -431,6 +465,7 @@
       value.paper?.form === `${kangarooBand}-${kangarooBand + 1}`;
     const scoreMax = kangarooPaper ? (cyprus2019Cadet ? 117 : summary.itemCount * 4)
       : value.programId === "amc8" ? 25 : value.programId === "aime" ? 15 : 150;
+    const reviewQuestions = sanitizedKangarooReviewQuestions(value, summary, kangarooPaper, scoreMax, cyprus2019Cadet);
     const correct = summary.correct;
     const low = 3 * Math.min(9, correct) + 4 * Math.min(10, Math.max(0, correct - 9)) + 5 * Math.max(0, correct - 19);
     const high = 5 * Math.min(10, correct) + 4 * Math.min(10, Math.max(0, correct - 10)) + 3 * Math.max(0, correct - 20);
@@ -475,6 +510,7 @@
         && value.blankReasons.every(function (row) { return object(row) && ["time", "skipped", "could-not-start"].includes(row.id) && Number.isInteger(row.count) && row.count > 0; })
         && value.blankReasons.reduce(function (sum, row) { return sum + row.count; }, 0) <= summary.blank
         ? { blankReasons: value.blankReasons.map(function (row) { return { id: row.id, count: row.count }; }) } : {}),
+      ...(reviewQuestions ? { reviewQuestions: reviewQuestions } : {}),
       savedAt: typeof value.savedAt === "string" && /^\d{4}-\d{2}-\d{2}T/.test(value.savedAt) ? value.savedAt : new Date().toISOString()
     };
   }

@@ -22,7 +22,7 @@
     if (title && translations) translations[title.ko] ??= [title.en, title["zh-Hans"]];
     return title?.ko || window.GFIELDPaperConceptLabels?.[id] || id.replace(/-/g, " ");
   }
-  function resolveKangarooConcept(record, id) {
+  function resolveKangarooScope(record) {
     const kangarooLibrary = window.GFIELDKangarooPaperLibrary;
     const practice = window.GFIELDKangarooPaperPractice;
     const identity = range.identityFromDiagnostic(record, library, kangarooLibrary);
@@ -31,6 +31,12 @@
     const libraryEdition = paper?.officialKey ? paper.printPublisher : "us";
     const bankEdition = practice.editionFor(identity.year, identity.form)?.publisher || "us";
     if (!paper || identity.edition !== libraryEdition || identity.edition !== bankEdition) return null;
+    return { identity: identity, paper: paper, practice: practice, bankEdition: bankEdition };
+  }
+  function resolveKangarooConcept(record, id) {
+    const scope = resolveKangarooScope(record);
+    if (!scope) return null;
+    const { identity, paper, practice, bankEdition } = scope;
     const voided = paper.officialKey?.voidedQuestions || [];
     const itemCount = identity.form === "3-4" ? 24 : 30;
     for (let number = 1; number <= itemCount; number += 1) {
@@ -48,22 +54,80 @@
     const locale = window.GFIELDContentI18n?.current();
     return locale === "en-SG" ? "en" : locale || "ko";
   }
-  function kangarooBoardLink(match) {
+  function kangarooBoardLink(match, label, ariaLabel) {
     const params = new URLSearchParams({ year: String(match.identity.year), form: match.identity.form, number: String(match.number), locale: profileLocale() });
-    const link = node("a", "같은 개념 판서", "paper-profile-practice kangaroo-board-link");
+    const link = node("a", label || "같은 개념 판서", "paper-profile-practice kangaroo-board-link");
     link.href = "./kangaroo-worked-paper.html?" + params.toString();
     link.target = "_blank";
     link.rel = "noopener";
     link.dataset.kangarooProfileLink = "";
+    if (ariaLabel) link.setAttribute("aria-label", ariaLabel);
     const translations = window.GFIELDContentTranslations;
     if (translations) translations["같은 개념 판서"] ??= ["Review the same concept", "复习同一概念的板书"];
     return link;
   }
+  function kangarooQuestionCopy() {
+    const copy = {
+      ko: { heading: "다시 볼 문항", wrong: "오답", blank: "미응답", number: n => `${n}번`, link: (state, n) => `${state} ${n}번 문항 그림판서 열기` },
+      en: { heading: "Questions to review", wrong: "Incorrect", blank: "Unanswered", number: n => `Q${n}`, link: (state, n) => `Open worked solution for question ${n} (${state.toLowerCase()})` },
+      "zh-Hans": { heading: "复习题目", wrong: "答错", blank: "未作答", number: n => `第${n}题`, link: (state, n) => `查看第${n}题${state}的图解板书` }
+    };
+    return copy[profileLocale()] || copy.ko;
+  }
+  function savedKangarooQuestionReview(record) {
+    const scope = resolveKangarooScope(record);
+    const questions = record.reviewQuestions;
+    if (!scope || !questions || !range.attemptFromDiagnostic(record, library, window.GFIELDKangarooPaperLibrary)) return null;
+    const numbers = questions.wrong.concat(questions.blank);
+    const voided = scope.paper.officialKey?.voidedQuestions || [];
+    if (!numbers.length || numbers.some(function (number) {
+      return voided.includes(number) || !scope.practice.referenceFor(scope.identity.year, scope.identity.form, number);
+    })) return null;
+    const copy = kangarooQuestionCopy();
+    const host = node("details", "", "paper-profile-question-review");
+    host.dataset.kangarooQuestionReview = "";
+    const heading = node("summary", copy.heading);
+    heading.dataset.kangarooReviewHeading = "";
+    host.append(heading);
+    [["wrong", questions.wrong], ["blank", questions.blank]].forEach(function ([state, values]) {
+      if (!values.length) return;
+      const row = node("p", "", "paper-profile-question-group");
+      const label = node("span", copy[state]);
+      label.className = "paper-profile-question-status";
+      label.dataset.kangarooReviewState = state;
+      const links = node("span", "", "paper-profile-question-links");
+      values.forEach(function (number) {
+        const ariaLabel = copy.link(copy[state], number);
+        const link = kangarooBoardLink({ identity: scope.identity, number: number }, copy.number(number), ariaLabel);
+        link.dataset.kangarooReviewNumber = String(number);
+        link.dataset.kangarooReviewState = state;
+        links.append(link);
+      });
+      row.append(label, links);
+      host.append(row);
+    });
+    return host;
+  }
   function syncKangarooLocale() {
+    const copy = kangarooQuestionCopy();
     document.querySelectorAll("[data-kangaroo-profile-link]").forEach(function (link) {
       const url = new URL(link.href);
       url.searchParams.set("locale", profileLocale());
       link.href = url.href;
+    });
+    document.querySelectorAll("[data-kangaroo-question-review]").forEach(function (review) {
+      const heading = review.querySelector("[data-kangaroo-review-heading]");
+      if (heading) heading.textContent = copy.heading;
+      review.querySelectorAll("[data-kangaroo-review-state]").forEach(function (label) {
+        const state = label.dataset.kangarooReviewState;
+        if (label.matches(".paper-profile-question-status")) label.textContent = copy[state];
+      });
+      review.querySelectorAll("a[data-kangaroo-review-number]").forEach(function (link) {
+        const number = Number(link.dataset.kangarooReviewNumber);
+        const state = link.dataset.kangarooReviewState;
+        link.textContent = copy.number(number);
+        link.setAttribute("aria-label", copy.link(copy[state], number));
+      });
     });
   }
   function conceptResources(record, id) {
@@ -282,6 +346,8 @@
       const link = paperLink(record, identity);
       if (link) host.append(link);
     }
+    const questionReview = record.programId === "kangaroo" ? savedKangarooQuestionReview(record) : null;
+    if (questionReview) host.append(questionReview);
     if (attempt && !attempt.adjusted) {
       host.append(scoreComparison(attempt));
       const forecast = node("p", "이 회차까지의 예상 범위", "paper-profile-forecast-label");

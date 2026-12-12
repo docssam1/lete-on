@@ -138,6 +138,7 @@
   function openFrom(anchor) {
     var request = normalizedRequest(anchor);
     if (!request) return false;
+    if (!window.HTMLDialogElement || typeof window.HTMLDialogElement.prototype.showModal !== "function") return false;
     ensureDialog();
     activeOpener = anchor;
     activeRequest = request;

@@ -451,6 +451,57 @@ test("Math Kangaroo paper-review summaries persist for cross-grade same-paper co
   assert.equal(grade11.find(item => item.id === "us-grade11").paper.edition, undefined);
 });
 
+test("Math Kangaroo saved question numbers are score-reconciled and invalid optional data stays legacy", function () {
+  const diagnostic = {
+    schemaVersion: "gfield-competition-diagnostic-v1", id: "diag-kangaroo-review-questions",
+    programId: "kangaroo", programTitle: "Math Kangaroo", grade: 7, examDate: "2026-03-19",
+    paper: { year: 2019, form: "7-8", edition: "cyprus", points: 108, max: 117 },
+    summary: { itemCount: 30, voided: 1, correct: 26, wrong: 2, blank: 1, unmarked: 0, attempted: 28, domainClassified: 0, reasonClassified: 0 },
+    domains: [
+      { id: "algebra", attempted: 0, correct: 0, wrong: 0, blank: 0 },
+      { id: "number", attempted: 0, correct: 0, wrong: 0, blank: 0 },
+      { id: "geometry", attempted: 0, correct: 0, wrong: 0, blank: 0 },
+      { id: "counting", attempted: 0, correct: 0, wrong: 0, blank: 0 }
+    ],
+    reasons: [], reviewQuestions: { wrong: [1, 7], blank: [8] }
+  };
+  const storage = memoryStorage();
+  const saved = records.create(storage).saveCompetitionDiagnostic(diagnostic);
+  assert.deepEqual(saved.reviewQuestions, { wrong: [1, 7], blank: [8] });
+  assert.equal(saved.paper.points, 108);
+  assert.equal(saved.paper.max, 117);
+  assert.doesNotMatch(storage.getItem("gmap-local-learning-record-v1:competition-diagnostic-history-v1"), /answerValue|answerKey|studentName|fileName|solution/);
+
+  const invalidPayloads = [
+    { wrong: [7, 1], blank: [8] },
+    { wrong: [1, 7], blank: [1] },
+    { wrong: [1, 6], blank: [8] },
+    { wrong: [1, 7], blank: [8], answers: ["A"] },
+    { wrong: [1], blank: [8] },
+    { wrong: Array(2), blank: [8] },
+    { wrong: [11, 21], blank: [22] }
+  ];
+  invalidPayloads.forEach(function (reviewQuestions, index) {
+    const malformed = structuredClone(diagnostic);
+    malformed.id += "-invalid-" + index;
+    malformed.reviewQuestions = reviewQuestions;
+    const result = records.create(memoryStorage()).saveCompetitionDiagnostic(malformed);
+    assert.equal(result.summary.itemCount, 30);
+    assert.equal(result.summary.correct, 26);
+    assert.equal(result.paper.points, malformed.paper.points);
+    assert.equal(Object.hasOwn(result, "reviewQuestions"), false);
+  });
+
+  const empty = structuredClone(diagnostic);
+  empty.id = "diag-kangaroo-no-misses";
+  empty.summary = { ...empty.summary, correct: 29, wrong: 0, blank: 0, attempted: 29 };
+  empty.paper.points = 117;
+  empty.reviewQuestions = { wrong: [], blank: [] };
+  const noMisses = records.create(memoryStorage()).saveCompetitionDiagnostic(empty);
+  assert.equal(noMisses.summary.correct, 29);
+  assert.equal(Object.hasOwn(noMisses, "reviewQuestions"), false);
+});
+
 test("legacy assessment summaries retain only source-score inputs and cannot feed the learning plan", function () {
   const storage = memoryStorage();
   storage.setItem("gmap-local-learning-record-v1:external-assessment", JSON.stringify({

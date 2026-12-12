@@ -29,6 +29,7 @@
   const answerChoices = [{ id: "", title: "미입력" }, { id: "A", title: "A" }, { id: "B", title: "B" }, { id: "C", title: "C" }, { id: "D", title: "D" }, { id: "E", title: "E" }];
   let scoreHistory = [];
   let lastDiagnostic = null;
+  let lastKangarooGrading = null;
   let lastOverviewContext = null;
   let lastAutoGradeSummary = null;
   let lastSavedDiagnosticId = null;
@@ -502,6 +503,7 @@
     $("save-diagnostic").disabled = false;
     $("diagnostic-save-status").textContent = "";
     lastDiagnostic = null;
+    lastKangarooGrading = null;
     lastSavedDiagnosticId = null;
   }
   function updateReviewSourceNote(format) {
@@ -1241,6 +1243,9 @@
     const paperFormat = selectedPaperFormat(selectedFormat());
     const selectedYear = kangarooPaper?.year ?? Number($("archive-year").value || params.get("year"));
     const selectedForm = kangarooPaper?.form ?? ($("archive-form").value || params.get("form") || "");
+    lastKangarooGrading = kangarooPaper && result.complete && autoGradeSummary && selectedKangarooAnswers()
+      && autoGradeSummary.sourceUrl === kangarooKeySource(kangarooPaper)
+      ? { grade, scope: kangarooKeyScope(kangarooPaper), form: kangarooPaper.form, autoGradeSummary } : null;
     const seasonalTitle = paperLibrary?.seasonalForm(selectedFormat().id, selectedYear, selectedForm)
       ? paperLibrary.paperTitle(selectedFormat().id, selectedYear, selectedForm) : "";
     lastDiagnostic = result;
@@ -2327,6 +2332,30 @@
       return primary ? { sourceConcepts: [primary] } : reference;
     });
   }
+  function savedKangarooReviewQuestions(paper) {
+    const context = lastKangarooGrading;
+    if (!paper || !context || kangarooManual || context.grade !== grade || context.form !== paper.form
+      || context.scope !== kangarooKeyScope(paper) || context.autoGradeSummary !== lastAutoGradeSummary
+      || !selectedKangarooAnswers() || !lastDiagnostic.scoreEstimate) return null;
+    const publisher = paper.officialKey ? paper.printPublisher : "us";
+    const authoredPublisher = kangarooPractice?.editionFor(paper.year, paper.form)?.publisher || "us";
+    if (publisher !== authoredPublisher || !kangarooPractice?.referenceFor(paper.year, paper.form, 1)) return null;
+    const reviewQuestions = { wrong: [], blank: [] };
+    lastDiagnostic.reviewItems.forEach(function (item) {
+      if (item.status === "wrong") reviewQuestions.wrong.push(item.number);
+      else if (item.status === "blank") reviewQuestions.blank.push(item.number);
+    });
+    reviewQuestions.wrong.sort(function (a, b) { return a - b; });
+    reviewQuestions.blank.sort(function (a, b) { return a - b; });
+    return reviewQuestions.wrong.length || reviewQuestions.blank.length ? reviewQuestions : null;
+  }
+  const kangarooQuestionsSaved = "이 기기에 결과와 복습할 문항 번호를 저장했어요.";
+  if (window.GFIELDContentTranslations) {
+    window.GFIELDContentTranslations[kangarooQuestionsSaved] = [
+      "Results and question numbers to review were saved on this device.",
+      "成绩和需复习的题号已保存在此设备。"
+    ];
+  }
   document.addEventListener("gfield:paper-answers-restored", function () { syncChoiceButtons(); updateProgress(); });
   $("review-exam-date").addEventListener("change", function () { if (!document.querySelector(".review-report").hidden) refreshScoreOverview(); });
   $("review-grade").addEventListener("change", function (event) {
@@ -2421,6 +2450,7 @@
     const kangarooPaper = format.id === "kangaroo" ? selectedKangarooPaper() : null;
     const examDate = $("review-exam-date").value || (kangarooPaper ? localToday() : "");
     if (!examDate) { $("review-extra-options").open = true; $("diagnostic-save-status").textContent = "풀이 날짜를 입력한 뒤 저장해 주세요."; $("review-exam-date").focus(); return; }
+    const reviewQuestions = savedKangarooReviewQuestions(kangarooPaper);
     const record = localRecords.storage.saveCompetitionDiagnostic({
       schemaVersion: "gfield-competition-diagnostic-v1", id: makeHistoryId(), programId: format.id, programTitle: format.title,
       grade: grade, paperLabel: kangarooPaper ? kangarooPaperTitle(kangarooPaper) : $("review-paper-label").value.trim(), examDate: examDate,
@@ -2433,13 +2463,17 @@
       domains: lastDiagnostic.domains.map(function (domain) { return { id: domain.id, attempted: domain.attempted, correct: domain.correct, wrong: domain.wrong, blank: domain.blank }; }),
       reasons: lastDiagnostic.reasons.filter(function (reason) { return reason.count > 0; }).map(function (reason) { return { id: reason.id, count: reason.count }; }),
       concepts: collectConceptEvidence(format.id, kangarooPaper?.year ?? Number($("archive-year").value), kangarooPaper?.form ?? ($("archive-form").value || "")),
-      blankReasons: lastDiagnostic.blankReasons.filter(function (reason) { return reason.count > 0; }).map(function (reason) { return { id: reason.id, count: reason.count }; })
+      blankReasons: lastDiagnostic.blankReasons.filter(function (reason) { return reason.count > 0; }).map(function (reason) { return { id: reason.id, count: reason.count }; }),
+      ...(reviewQuestions ? { reviewQuestions: reviewQuestions } : {})
     });
     const amcResultDisclosure = lastDiagnostic.complete && ["amc8", "amc10", "amc12"].includes(format.id)
       ? `${format.title} 참고 원점수는 저장된 응답 수로 다시 계산할 수 있어요.`
       : "저장한 정답·오답·미응답 수와 영역별 합계로 입력 결과 일부를 유추할 수 있어요.";
     lastSavedDiagnosticId = record ? record.id : null;
-    $("diagnostic-save-status").textContent = record ? `${record.programTitle} · Grade ${record.grade} 복습 요약을 이 기기에 저장했어요. 정답·오답·미응답 수와 영역별 합계를 저장합니다. ${amcResultDisclosure} 문항별 답과 번호는 저장하지 않습니다.` : "저장하지 못했어요. 입력한 학년과 문항 결과를 확인해 주세요.";
+    $("diagnostic-save-status").textContent = record ? record.reviewQuestions
+      ? kangarooQuestionsSaved
+      : `${record.programTitle} · Grade ${record.grade} 복습 요약을 이 기기에 저장했어요. 정답·오답·미응답 수와 영역별 합계를 저장합니다. ${amcResultDisclosure} 문항별 답과 번호는 저장하지 않습니다.`
+      : "저장하지 못했어요. 입력한 학년과 문항 결과를 확인해 주세요.";
     $("save-diagnostic").disabled = Boolean(record);
     renderSavedDiagnosticHistory();
     refreshScoreOverview();
