@@ -67,7 +67,7 @@
   const cyprusPrintEditions = Object.freeze({
     2019: {
       folder: "2019/08",
-      files: { 3: "LEVEL-3-4.pdf", 5: "LEVEL-5-6.pdf", 7: "LEVEL-7-8.pdf", 9: "LEVEL-9-10.pdf" },
+      files: { 3: "LEVEL-3-4.pdf", 5: "LEVEL-5-6.pdf", 7: "LEVEL-7-8.pdf", 9: "LEVEL-9-10.pdf", 11: "LEVEL-11-12.pdf" },
       officialKeys: {
         3: Object.freeze({
           band: 3,
@@ -89,6 +89,11 @@
           band: 9,
           ...cyprus2019Key,
           answers: Object.freeze(Array.from("DBECBBCBABCCEBDBAADEBEBDCCDBAC"))
+        }),
+        11: Object.freeze({
+          band: 11,
+          ...cyprus2019Key,
+          answers: Object.freeze(Array.from("AEEDCBBCCDDBEEECABAEBBCEADACBC"))
         })
       },
       notes: {
@@ -119,7 +124,12 @@
             "zh-Hans": "第12题请使用以下选项。"
           },
           options: "(A) 2/10　(B) 3/19　(C) 14/45　(D) 29/90　(E) 25/72"
-        }
+        },
+        11: { text: {
+          ko: "9번 보기 B와 D의 [4]는 네제곱근을 뜻해요. 22번 보기 A는 a ≤ −1, 보기 C는 a ≥ 1로 읽으세요.",
+          en: "In options B and D of question 9, [4] marks a fourth root. In question 22, read option A as a ≤ −1 and option C as a ≥ 1.",
+          "zh-Hans": "第9题选项B和D中的[4]表示四次方根。第22题选项A应读作 a ≤ −1，选项C应读作 a ≥ 1。"
+        } }
       }
     },
     2022: { folder: "2022/04", files: { 7: "7-8-Cadet-Finalized.pdf", 11: "11-12-Student-Finalized.pdf" } },
