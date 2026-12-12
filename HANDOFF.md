@@ -2,6 +2,14 @@
 
 - 2026년 Grade 3–12 채점 결과에 공식 전국 수상자 표의 같은 학년·점수에 해당하는 1–20위 200개를 연결했다. 표에 점수가 없으면 비교할 점수가 없다고 표시한다. 2026 공식 통계에서는 전국 점수별 인원표가 확인되지 않아 백분위가 제공되지 않는다. [공식 전국 순위](https://mathkangaroo.org/mks/national-and-state-winners/) · [공식 통계](https://mathkangaroo.org/mks/about-math-kangaroo/statistics/)
 - Chrome에서 공식 점수·순위 200개와 표에 없는 학년·점수 조합 962개를 대조했다. 실제 2026 답안 PDF 채점, 수동 채점 미완료, 같은 105점의 Grade 7·11 비교, 320px의 한·영·싱가포르 중국어 전환, 2025년 백분위 표시를 확인했다. 단위 검사 15건과 경시 브라우저 회귀 3건이 통과했다. 외장 `2026-statistics-audit/browser-ranks-local.log`에 근거가 있다.
+- Pages 실행 `48935889269`에서 `47bb0c0c0`을 배포했다. 공개 파일 세 개의 SHA-256과 실제 주소에서 같은 채점 검수를 확인했다. 외장 `2026-statistics-audit`의 `published-ranks-hashes.log`, `browser-ranks-live.log`에 로그를 저장했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48935889269)
+
+### 현재 남은 작업
+
+- **AMC·AIME** 최근 60회차 1,340문항의 판서·유사문제·개념 연결과 외장 세 언어 A4 검수는 완료했다. 번역 시험지의 공개 등록 권한, 영어 원책자 4회차 11문항 직접 대조, 점수별·구간별 인원 9회차 보완이 남았다.
+- **미국 교과** 다섯 과정 109차시·218문항은 공개 상태다. Grade 7 유리수 공개 모의고사와 정식 진단 잠금 관련 회귀 검사 57건을 다시 통과했다. 정식 진단 18문항은 독립 교사 2인 승인, 실제 스크린리더 사용자 검수, 인증 환경의 응시·채점 및 학생 파일럿이 남았다. 외장 `2026-statistics-audit/grade7-status-regression.log`에 근거가 있다.
+- **SASMO** 2020·2023 Grade 6 보호 기출은 채점 및 문항별 복습을 제공한다. 2019 보강판과 2021·2022는 검수에 쓴 판본과 게시 조건 확인이 남았다. 2024는 검수판 25문항을 공식 답안표와 대조해야 하며, 2025는 원고와 답안 확인이 남았다. [SIMCC 2024 공식 과정](https://sasmo.simcc.org/courses/sasmo-past-papers-year-2024/)
+- **Math Kangaroo** 2025 Grade 3–12 판서·유사문제 144개를 연결했다. 다른 회차의 기출 인쇄본과 공식 상세 풀이 대조, 2026 전국 백분위와 2025 Grade 10 백분위 원표 불일치 확인이 남았다. [주최 측 Grade 7–8 자료 목록](https://mathkangaroo.org/mks/practice/grades-7-8/)
 
 ### 2026-12-12 · Math Kangaroo 2025 Grade 11–12 그림판서와 유사문제
 
