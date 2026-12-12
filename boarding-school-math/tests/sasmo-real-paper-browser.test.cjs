@@ -768,7 +768,14 @@ test("2020 SASMO boards reveal the sequence, school clues, and vote comparison o
     await page.setViewportSize({ width: 740, height: 360 });
     assert.equal(await table.evaluate(node => node.getBoundingClientRect().bottom <= node.closest(".paper-board-content").getBoundingClientRect().bottom), true);
     assert.equal(await answerField.evaluate(node => node.getBoundingClientRect().bottom <= node.closest(".paper-board-content").getBoundingClientRect().bottom), true);
-    assert.equal(await stage("questions").getByRole("button", { name: "Question 14", exact: true }).evaluate(node => node.getBoundingClientRect().bottom <= node.closest(".paper-board-questions").getBoundingClientRect().bottom), true);
+    await page.waitForFunction(() => {
+      const rail = document.querySelector("#paper-board .paper-board-questions");
+      const button = rail.querySelector('[aria-current="true"]').getBoundingClientRect();
+      const bounds = rail.getBoundingClientRect();
+      const content = rail.closest(".paper-board-content").getBoundingClientRect();
+      return button.top >= Math.max(bounds.top, content.top) - 1 &&
+        button.bottom <= Math.min(bounds.bottom, content.bottom) + 1;
+    }, undefined, { timeout: 1500 });
     if (captureDir) await board.screenshot({ path: path.join(captureDir, "sasmo-2020-board-q14-landscape.png") });
     await stage("practice-toggle").click();
     assert.equal(await stage("practice-clues").locator("li").count(), 4);
