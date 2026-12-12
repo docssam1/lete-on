@@ -1,7 +1,7 @@
 // Generated from approved public channels. Do not add post bodies or personal data.
 globalThis.HIGHSELECT_ACADEMY_NOTICES = {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-11",
+  "checkedAt": "2026-12-12",
   "policy": {
     "branches": [
       "대치",
@@ -22,90 +22,90 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
       "academy": "DG",
       "branch": "분당",
       "url": "https://apply.dailystudy.com/parent-seminar/",
-      "checkedAt": "2026-12-11",
+      "checkedAt": "2026-12-12",
       "status": "ok",
-      "lastSuccessAt": "2026-12-11"
+      "lastSuccessAt": "2026-12-12"
     },
     {
       "id": "dg-bundang-tests",
       "academy": "DG",
       "branch": "분당",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=bundang",
-      "checkedAt": "2026-12-11",
+      "checkedAt": "2026-12-12",
       "status": "ok",
-      "lastSuccessAt": "2026-12-11"
+      "lastSuccessAt": "2026-12-12"
     },
     {
       "id": "dg-daechi-seminars",
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/parent-seminar/",
-      "checkedAt": "2026-12-11",
+      "checkedAt": "2026-12-12",
       "status": "ok",
-      "lastSuccessAt": "2026-12-11"
+      "lastSuccessAt": "2026-12-12"
     },
     {
       "id": "dg-daechi-tests",
       "academy": "DG",
       "branch": "대치",
       "url": "https://apply.dailystudy.com/entrance-test/info/?academy=master",
-      "checkedAt": "2026-12-11",
+      "checkedAt": "2026-12-12",
       "status": "ok",
-      "lastSuccessAt": "2026-12-11"
+      "lastSuccessAt": "2026-12-12"
     },
     {
       "id": "dk-blog",
       "academy": "DK",
       "branch": "대치",
       "url": "https://blog.naver.com/dkmath_",
-      "checkedAt": "2026-12-11",
+      "checkedAt": "2026-12-12",
       "status": "ok",
-      "lastSuccessAt": "2026-12-11"
+      "lastSuccessAt": "2026-12-12"
     },
     {
       "id": "dp-blog",
       "academy": "DP",
       "branch": "title",
       "url": "https://blog.naver.com/dpmath",
-      "checkedAt": "2026-12-11",
+      "checkedAt": "2026-12-12",
       "status": "ok",
-      "lastSuccessAt": "2026-12-11"
+      "lastSuccessAt": "2026-12-12"
     },
     {
       "id": "ed-blog",
       "academy": "ED",
       "branch": "대치",
       "url": "https://blog.naver.com/edenmath",
-      "checkedAt": "2026-12-11",
+      "checkedAt": "2026-12-12",
       "status": "ok",
-      "lastSuccessAt": "2026-12-11"
+      "lastSuccessAt": "2026-12-12"
     },
     {
       "id": "sh-blog",
       "academy": "SH",
       "branch": "대치",
       "url": "https://blog.naver.com/sharpedu",
-      "checkedAt": "2026-12-11",
+      "checkedAt": "2026-12-12",
       "status": "ok",
-      "lastSuccessAt": "2026-12-11"
+      "lastSuccessAt": "2026-12-12"
     },
     {
       "id": "sm-blog",
       "academy": "SM",
       "branch": "대치",
       "url": "https://blog.naver.com/won1934",
-      "checkedAt": "2026-12-11",
+      "checkedAt": "2026-12-12",
       "status": "ok",
-      "lastSuccessAt": "2026-12-11"
+      "lastSuccessAt": "2026-12-12"
     },
     {
       "id": "wm-blog",
       "academy": "WM",
       "branch": "대치",
       "url": "https://blog.naver.com/wonmath563",
-      "checkedAt": "2026-12-11",
+      "checkedAt": "2026-12-12",
       "status": "ok",
-      "lastSuccessAt": "2026-12-11"
+      "lastSuccessAt": "2026-12-12"
     }
   ],
   "calendarItems": [
@@ -227,8 +227,8 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
         "2026-12-23"
       ],
       "grades": [],
-      "scheduleText": "26. 12/23(수) 오후 4:00 ~ 6:40",
-      "revision": "cf68376341185fe4"
+      "scheduleText": "",
+      "revision": "0d3460733e435580"
     },
     {
       "id": "wm-blog-224505581266-대치",
@@ -297,8 +297,8 @@ globalThis.HIGHSELECT_ACADEMY_NOTICES = {
         "2026-12-23"
       ],
       "grades": [],
-      "scheduleText": "26. 12/23(수) 오후 4:00 ~ 6:40",
-      "revision": "cf68376341185fe4"
+      "scheduleText": "",
+      "revision": "0d3460733e435580"
     },
     {
       "id": "dg-daechi-tests-b48b92b0b1a6",
