@@ -103,6 +103,59 @@ for(const [locale,width,height] of [['ko',844,390],['en',390,844],['zh-Hans',136
     await open.click();assert.equal(await input.inputValue(),exercise.answer);
   });
 }
+test('an open paper and notebook reflect practice solved from another study tab',async t=>{
+  const context=await browser.newContext({viewport:{width:844,height:390},reducedMotion:'reduce'});
+  t.after(()=>context.close());
+  const paper=await context.newPage();
+  paper.setDefaultTimeout(6500);
+  const query='program=amc8&year=2023&locale=en';
+  await paper.goto(base+'/competition-paper-review.html?grade=7&'+query,{waitUntil:'networkidle'});
+  const official=await paper.evaluate(()=>GFIELDAMCOriginalAnswerKeyReference.answerFor('amc8',2023,'',1).correctAnswer);
+  await paper.locator('[data-question="1"][data-field="answer"]').selectOption(official,{force:true});
+  await paper.locator('#apply-answer-key').click();
+  await paper.locator('.review-form-actions button[type="submit"]').click();
+  const report=paper.locator('#tutor-report-progress');
+  assert.match(await report.innerText(),/0 of 24/);
+  await paper.locator('#tutor-report-open').click();
+  const tutor=paper.locator('#paper-tutor[open]');
+  const question=tutor.locator('[data-number="7"]');
+  await question.click();
+  await tutor.locator('[data-action="next"]').click();
+  const ink=tutor.locator('.tutor-motion[data-stage="1"] svg');
+  await ink.waitFor();
+  const more=tutor.locator('details[data-fold="more"]');
+  await more.locator('summary').click();
+  await more.getByRole('button',{name:'Add to notebook'}).click();
+  const [notebook]=await Promise.all([
+    paper.waitForEvent('popup'),more.getByRole('link',{name:/Open my notebook/}).click()
+  ]);
+  const practice=await context.newPage();
+  practice.setDefaultTimeout(6500);
+  const note=notebook.locator('[data-note-number="7"]');
+  const noteText=note.locator('textarea');
+  await noteText.fill('Sketch the rectangle first.');
+  const ask=tutor.locator('details[data-fold="ask"]');
+  await ask.locator('summary').click();
+  const questionDraft=ask.locator('input[name="question"]');
+  await questionDraft.fill('Why does x equal 15?');
+  await questionDraft.focus();
+  await practice.goto(base+'/prototypes/study-desk.html?board=review&'+query+'&number=7&explain=1',
+    {waitUntil:'networkidle'});
+  const practiceBoard=practice.locator('#study-board-window[open]');
+  await practiceBoard.locator('[data-sb="twin"]:visible').click();
+  const practiceForm=practiceBoard.locator('.sb-answer');
+  await practiceForm.locator('input[name="response"]').fill('3');
+  await practiceForm.locator('button[type="submit"]').click();
+  await practiceBoard.locator('.sb-verdict[data-status="right"]').waitFor();
+  await tutor.locator('[data-number="7"][data-done="true"]').waitFor({timeout:3500});
+  assert.match(await report.textContent(),/1 of 24/);
+  assert.equal(await ink.count(),1);
+  assert.equal(await questionDraft.inputValue(),'Why does x equal 15?');
+  assert.ok(await questionDraft.evaluate(node=>document.activeElement===node));
+  assert.equal(await tutor.locator('[data-number="8"][data-done="true"]').count(),0);
+  await note.locator('.sb-solved').waitFor({timeout:3500});
+  assert.equal(await noteText.inputValue(),'Sketch the rectangle first.');
+});
 test('the tutor saves the current question in the shared notebook and records its solved practice',async t=>{
   const p=await pageFor(t);
   await resize(p,{width:844,height:390});

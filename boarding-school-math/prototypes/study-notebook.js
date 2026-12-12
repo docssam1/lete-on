@@ -47,6 +47,11 @@
   function markPractice(p,n,correct){if(typeof correct!=='boolean')return false;return change(p,n,(rows,k)=>{if(!rows[k])return false;rows[k].practice=correct;return true;});}
   const practiceKey = (n, version) => version ? n + ':' + version : String(n);
   const progressKey = id => 'gfield-reviewed-practice-v1:' + id.key.slice(prefix.length);
+  function isPracticeChange(p,event) {
+    const id=identity(p);
+    if(!id || !event || event.type!=='storage' || event.storageArea!==root.localStorage)return false;
+    return event.key===null || event.key===id.key || event.key===progressKey(id);
+  }
   function practiceResults(p) {
     const id=identity(p);
     if(!id)return clean();
@@ -73,5 +78,5 @@
     }catch{return false;}
   }
   function practiced(p,n,version){return practiceResults(p)[practiceKey(n,version)]===true;}
-  root.GFIELDStudyNotebook=Object.freeze({entries,get,add,remove,write,markPractice,practiceKey,practiceResults,recordPractice,practiced});
+  root.GFIELDStudyNotebook=Object.freeze({entries,get,add,remove,write,markPractice,practiceKey,practiceResults,recordPractice,practiced,isPracticeChange});
 })(typeof window==='undefined'?globalThis:window);

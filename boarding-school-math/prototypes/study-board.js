@@ -388,15 +388,31 @@
     }
     return pane;
   }
+  function notePracticeDone(num,entry,exercise,completed){
+    const version=exercise?.practiceVersion;
+    return completed[notes.practiceKey(num,version)]===true||(!version&&entry.practice);
+  }
+  function syncNoteSolved(){
+    if(!dlg.open||!inNotebook||running(current))return;
+    const entries=notes.entries(current),completed=notes.practiceResults(current);
+    for(const row of screen.querySelectorAll('.sb-note-row[data-note-number]')){
+      const num=row.dataset.noteNumber,entry=entries[num];
+      const solved=entry&&notePracticeDone(num,entry,index.practice(current,Number(num)),completed);
+      const title=row.querySelector('.sb-note-row-title'),badge=title.querySelector('.sb-solved');
+      if(solved&&!badge){const mark=el('span','sb-solved','✓ '+t('solved'));title.insertBefore(mark,title.querySelector('.sb-remove'));}
+      else if(!solved)badge?.remove();
+    }
+  }
   function notePanel(){
     const pane=el('article','sb-practice sb-note-page');pane.append(el('span','sb-practice-meta',paperTitle(current)),el('h2','',t('notebook')));
     const entries=Object.entries(notes.entries(current)).sort((a,b)=>Number(a[0])-Number(b[0]));
     if(!entries.length){pane.append(el('h3','',t('notesEmpty')),el('p','sb-note-help',t('notesHelp')),button('again',t('pickPaper'),'sb-primary'));return pane;}
+    const completed=notes.practiceResults(current);
     for(const [num,entry] of entries){const row=el('section','sb-note-row');row.dataset.noteNumber=num;
       const heading=el('h3','',qno(Number(num)));
       if(Number(num)===no){row.setAttribute('aria-current','true');heading.tabIndex=-1;}
       const exercise=index.practice(current,Number(num));
-      const practiced=exercise?.practiceVersion?notes.practiced(current,num,exercise.practiceVersion):entry.practice;
+      const practiced=notePracticeDone(num,entry,exercise,completed);
       const title=el('div','sb-note-row-title');title.append(heading);if(practiced)title.append(el('span','sb-solved','✓ '+t('solved')));
       const remove=button('remove',t('remove'),'sb-remove');remove.dataset.number=num;title.append(remove);
       const label=el('label','',t('noteLabel'));const memo=el('textarea');memo.maxLength=4000;memo.rows=2;memo.value=entry.note;memo.dataset.memo=num;memo.id='sb-note-'+num;label.htmlFor=memo.id;
@@ -457,6 +473,10 @@
     }
     redrawSolution(hadAutoFocus?(timer?'auto':'answer'):'');
   }
+  window.addEventListener('storage',event=>{
+    if(!current||!notes.isPracticeChange(current,event))return;
+    syncNoteSolved();
+  });
   dlg.addEventListener('input',e=>{if(e.target.hasAttribute('data-memo')){const ok=notes.write(current,Number(e.target.dataset.memo),e.target.value);e.target.parentElement.querySelector('.sb-save-msg').textContent=t(ok?'saved':'failed');return;}if(e.target.name==='response'){if(view==='twin')practiceDraft=e.target.value;else draft=e.target.value;}});
   dlg.addEventListener('submit',e=>{if(!e.target.matches('.sb-answer'))return;e.preventDefault();const v=e.target.elements.response.value.normalize('NFKC').trim();
     const twin=view==='twin',result=twin?practice().answer:s().result;

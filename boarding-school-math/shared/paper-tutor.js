@@ -550,6 +550,19 @@
       open(Number(initialTarget[4]));
     }
   }
+  function updateQuestionButton(b,no,rows){
+    const marks=[labelQ(no)];
+    if(rows.has(no)){b.dataset.status=rows.get(no).reviewStatus;marks.push(t(b.dataset.status));}else delete b.dataset.status;
+    if(isPracticed(no)){b.dataset.done='true';marks.push(t('done'));}else delete b.dataset.done;
+    b.setAttribute('aria-label',marks.join(' · '));b.title=marks.join(' · ');
+  }
+  function syncPracticeCompletion(){
+    if(tab!=='practice')return;
+    const note=board.querySelector(':scope > .tutor-note');if(!note)return;
+    const badge=board.querySelector(':scope > .tutor-complete');
+    if(!isPracticed(n))badge?.remove();
+    else if(!badge)board.insertBefore(el('p','tutor-complete','✓ '+t('done')),note);
+  }
   function drawNav(rows){
     const top=nav.scrollTop;
     nav.replaceChildren();nav.setAttribute('aria-label',t('list'));
@@ -566,7 +579,7 @@
     }
     const grid=el('div','tutor-numbers');
     for(const no of numbers(rows)){const b=button('pick',String(no));b.dataset.number=no;b.setAttribute('aria-current',no===n?'true':'false');
-      const marks=[labelQ(no)];if(rows.has(no)){b.dataset.status=rows.get(no).reviewStatus;marks.push(t(b.dataset.status));}if(isPracticed(no)){b.dataset.done='true';marks.push(t('done'));}b.setAttribute('aria-label',marks.join(' · '));b.title=marks.join(' · ');grid.append(b);}
+      updateQuestionButton(b,no,rows);grid.append(b);}
     panel.append(filters,grid);
     nav.append(toggle,panel);
     nav.scrollTop=top;
@@ -709,8 +722,8 @@
         worked.tabIndex=-1;
         board.append(worked);
       }
-      if(isPracticed(n))board.append(el('p','tutor-complete','✓ '+t('done')));
       board.append(el('small','tutor-note',t('separate')));
+      syncPracticeCompletion();
     }
     if(!mounted)clearMotion();
     sceneShown=mounted;animate=false;dlg.dataset.art=String(mounted);
@@ -900,6 +913,13 @@
   $('tutor-language-group')?.addEventListener('click', event => {
     const b = event.target.closest('[data-tutor-lang]');
     if (b && b.dataset.tutorLang !== lang) { setLanguage(b.dataset.tutorLang); b.focus(); }
+  });
+  window.addEventListener('storage',event=>{
+    if(locked()||!pack?.paper||!practiceProgress.isPracticeChange(pack.paper,event))return;
+    records=restore(pack.paper);updateProgress();
+    const rows=evidence();
+    for(const b of nav.querySelectorAll('.tutor-numbers button[data-number]'))updateQuestionButton(b,Number(b.dataset.number),rows);
+    if(dlg.open)syncPracticeCompletion();
   });
   trigger.addEventListener('click',()=>open());$('tutor-close').addEventListener('click',close);
   window.GFIELDPaperTutor=Object.freeze({sync});
