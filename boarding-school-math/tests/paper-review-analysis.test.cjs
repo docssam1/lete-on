@@ -215,9 +215,9 @@ test("Math Kangaroo uses the question's weight and distinguishes wrong, blank an
   }
 });
 
-test("Math Kangaroo can diagnose all questions in both 2020 upper elementary and middle school worked papers", function () {
+test("Math Kangaroo can diagnose all questions in the 2020 Grades 5 through 10 worked papers", function () {
   const practice = require("../competition/kangaroo-paper-practice.js");
-  for (const form of ["5-6", "7-8"]) {
+  for (const form of ["5-6", "7-8", "9-10"]) {
     const paper = practice.editionFor(2020, form);
     const marks = paper.items.map(item => entry("blank", item.domain));
     const result = analyze(marks, 30, "kangaroo");
