@@ -4,6 +4,7 @@
 - 메인 학습지도·검색·영역별 목록의 Grade 7 워크북 상태를 실제 공개 자료에 맞췄다. 7.NS.A 유리수 연산, 7.RP.A 비와 비례 관계, 7.SP.C 확률 세 워크북이 학생용 인쇄 화면까지 열린다. Grade 7 정식 진단 18문항은 교사 승인과 학생 파일럿 전 단계다. [메인 학습지도](https://lete-on.gfieldacademy.net/boarding-school-math/)
 - 미검수 AMC 4회차를 다시 찾았다. Gonit이 연결한 2021년 봄 AMC 10B PDF는 LIVE 웹판을 인쇄해 만든 17쪽 자료다. 2019 AMC 12B, 2020 AMC 12A, 2021년 봄 AMC 12B의 다른 링크도 기존에 확인한 웹 인쇄본 또는 재편집본으로 남는다. 직접 대조에는 당시 시험 책자 4회차의 11문항이 필요하다. [Gonit 링크 목록](https://gonit.app/amc-past-papers/) · [LIVE 인쇄판](https://live.poshenloh.com/past-contests)
 - Hermes Luna가 수정본을 작성하고 Codex가 설계·코드 검토·원본 및 실화면 검수를 담당했다. 자료실·학습지도 회귀 10건과 기존 SASMO 보호 자료·채점 회귀 28건을 통과했다. 별도 브라우저 검사에서 Grade 6 인쇄 링크 3개와 320px·740×360·1280px 화면, Grade 7 학생용 워크북 3개를 확인했다. 외장 `booklet-recheck-20261213`에 검수 로그를 보관한다.
+- Pages 실행 `48994996921`에서 커밋 `cd65a5d77`을 배포했다. 공개 파일 6개의 SHA-256, 세 화면 크기에서 인쇄 링크 9개, 세 외부 PDF 뷰어와 워크북 3개 진입을 공개 주소에서 다시 검수했다. 2019년 외장 검수판에서는 70점 채점, 25문항의 56단계 판서, 세 언어·유사문제·학습계획 연결을 확인했다. 외장 재작성 채점팩은 공개 화면 등록 해시와 달라 공개 화면의 2019 실물 채점은 기존 등록 팩이 필요하다. `sasmo-published-hashes.log`, `sasmo-print-live.log`, `grade7-home-live.log`, `sasmo-2019-private-regression.log`에 기록했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48994996921)
 
 ### 2026-12-13 · 공개 모의고사 키보드 동선과 영·중 수학 용어
 
