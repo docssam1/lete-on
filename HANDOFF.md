@@ -4,6 +4,7 @@
 - 14번은 네 개의 들어가는 배치와 D의 양끝 조건을 확인했다. 15번은 PDF 눈금을 확대해 각 선수 시간을 초 단위로 다시 계산했다. 25번은 45° 꼭짓점을 채우는 조각의 넓이 상한을 사용해 최소 13개를 구하고, 그림에서 13개로 실제 덮는 방법을 표시했다. 28번은 바닥의 세 조각과 두 돌출 칸을 대응시켰다. 분수는 MathML로 표시한다.
 - 공식 인쇄 정답표와 주최 측 공개 해설 요약을 대조했다. 요약에서 21번만 다르다. 원래 바나나 9개와 배 6개로 마지막 사과 15개를 모두 만들어야 하므로 원래 사과에서 온 바나나는 7개다. 판서는 인쇄 정답표 E와 독립 검산을 따른다. 구매 뒤 열리는 공식 상세 해설은 대조가 남았다. [공식 답안표](https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2025.pdf) · [주최 측 해설 요약](https://mathkangaroo.oasis-lms.com/AssetListing/2025-Solutions-Grades-5-6-23082/2025Solutions56edAOG01082-32385)
 - PDF·교수설계 스킬과 지필드 LEVEL UP 판서 기술서를 적용했다. 외장 `kangaroo-official-keys-20261212/kangaroo-2025-g56-board`에 전체 문항의 세 언어 표시·유사문제 채점, 잘못된 파일 거부, 결과 링크 90경로, 320px 세로·740×360 가로·1280px 검수 기록과 21번 출처 대조가 있다. 다음 학년군 후보인 2025 Grade 7–8 시험지는 무료 강좌로 표시되며 원고는 등록 화면 뒤에 있다. [2025 Grade 7–8 시험지](https://mathkangaroo.oasis-lms.com/Listing/2025-Questions-Grades-7-8-23078)
+- Pages 실행 `48929210010`에서 `6f591d929`를 배포했다. 공개 파일 7개의 SHA-256이 커밋과 일치했다. 실제 공개 주소에서 시험지 PDF를 읽어 30문항·67단계와 세 언어, 유사문제 30개 채점과 결과 링크 90경로를 다시 확인했다. 세 화면 크기와 세 언어에서 계시·조각 맞추기·쌓기나무를 검수했고, 실제 결과의 25번 링크가 해당 언어로 열리며 채점 탭이 유지되는지 확인했다. `published-hashes.log`, `browser-2025-live.log`, `layout-live-verified.log`에 기록했다. 외장 작업본의 일부 Git 객체를 불러오지 않아 전체 Git 이력 감사는 완료되지 않았다. 이 커밋 및 공개 파일의 범위는 별도로 대조했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48929210010) · [공개 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?number=1&locale=ko)
 
 ### 2026-12-12 · 보딩 수학 잔여 작업과 SASMO 2024 Grade 6 검수판
 
