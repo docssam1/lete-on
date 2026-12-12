@@ -47,6 +47,7 @@
     : null;
   const forms = catalog.availableFor("G6");
   const form = (!privateRuntime && forms.find(row => String(row.year) === pageParameters.get("year"))) || catalog.getForm(session.FORM_ID);
+  const practiceCompletion = window.GFIELDSimilarPracticeCompletion;
   const historicalPaper = form.year === 2019;
   const round = catalog.roundInfo(form.year);
   const basePoints = round.startingPoints;
@@ -70,6 +71,46 @@
   const contentI18n = window.GFIELDContentI18n;
   const boardLanguage = () => contentI18n.current() === "en-SG" ? "en" : contentI18n.current();
   let currentBoardLanguage = boardLanguage();
+  let workedBoard = null;
+
+  function sasmoCompletionScope(formId, formVersion, year) {
+    if (!practiceCompletion || privateRuntime || pageAudience !== "student") return null;
+    const canonical = catalog.getForm(formId);
+    if (!canonical || canonical.formId !== formId || canonical.formVersion !== formVersion || canonical.year !== year
+      || !forms.includes(canonical)) return null;
+    return practiceCompletion.sasmo(canonical.formId, canonical.formVersion);
+  }
+  const currentPracticeScope = sasmoCompletionScope(form.formId, form.formVersion, form.year);
+  const practiceCompletionCopy = {
+    ko: { complete: "완료", incorrect: "오답", blank: "미응답" },
+    en: { complete: "Complete", incorrect: "Incorrect", blank: "Unanswered" },
+    "zh-Hans": { complete: "已完成", incorrect: "答错", blank: "未作答" }
+  };
+  function syncSasmoPracticeMarkers() {
+    if (!practiceCompletion || privateRuntime || pageAudience !== "student") return;
+    const locale = practiceCompletionCopy[boardLanguage()] ? boardLanguage() : "ko";
+    const copy = practiceCompletionCopy[locale];
+    document.querySelectorAll("[data-sasmo-practice-question]").forEach(function (node) {
+      const question = Number(node.dataset.sasmoPracticeQuestion);
+      const scope = sasmoCompletionScope(node.dataset.sasmoPracticeFormId, node.dataset.sasmoPracticeFormVersion, Number(node.dataset.sasmoPracticeYear));
+      const completed = Boolean(scope?.has(question));
+      node.dataset.practiceComplete = String(completed);
+      let label;
+      if (node.dataset.sasmoPracticeKind === "history") {
+        const state = copy[node.dataset.sasmoPracticeOutcome] || "";
+        label = locale === "ko" ? `${node.dataset.sasmoPracticeYear}년 ${question}번 ${state} 복습 열기`
+          : locale === "zh-Hans" ? `${node.dataset.sasmoPracticeYear}年SASMO第${question}题${state}复习`
+            : `${node.dataset.sasmoPracticeYear} SASMO Grade 6, Question ${question}, ${state} review`;
+      } else {
+        label = locale === "ko" ? `${question}번 그림판서 열기`
+          : locale === "zh-Hans" ? `打开第${question}题图解板书`
+            : `Open worked solution for question ${question}`;
+      }
+      const accessibleLabel = label + (completed ? ` · ${copy.complete}` : "");
+      if (node.getAttribute("aria-label") !== accessibleLabel) node.setAttribute("aria-label", accessibleLabel);
+    });
+    workedBoard?.refreshPracticeStatus();
+  }
 
   function navigationLocale() {
     const locale = contentI18n.current();
@@ -159,6 +200,12 @@
               action.type = "button";
               action.addEventListener("click", function (event) { requestSavedReview(record.year, entry.questionNumber, event.currentTarget); });
             } else action.href = reviewUrl(record.year, entry.questionNumber);
+            action.dataset.sasmoPracticeQuestion = String(entry.questionNumber);
+            action.dataset.sasmoPracticeFormId = record.formId;
+            action.dataset.sasmoPracticeFormVersion = record.formVersion;
+            action.dataset.sasmoPracticeYear = String(record.year);
+            action.dataset.sasmoPracticeKind = "history";
+            action.dataset.sasmoPracticeOutcome = entry.outcome;
             action.textContent = label;
             action.setAttribute("aria-label", `${record.year}년 ${label} 복습 열기`);
             item.append(action);
@@ -178,6 +225,7 @@
       }
       return host;
     }));
+    syncSasmoPracticeMarkers();
   }
 
   function renderRoundChoices() {
@@ -236,14 +284,23 @@
     if (round.solutionUrl && !historicalPaper) reviewCopy = "문항마다 득점과 공식 해설을 확인할 수 있습니다.";
     document.getElementById("question-review-copy").textContent = reviewCopy;
   }
-  const workedBoard = window.GFIELDSASMOPaperBoard.create(document.getElementById("paper-board"), currentBoardLanguage, {
+  const boardCompletionOptions = currentPracticeScope ? {
+    hasPracticed(question, access) { return Boolean(access?.verifiedForPractice && currentPracticeScope.has(question)); },
+    onPracticeCorrect(question, access) { return Boolean(access?.verifiedForPractice && currentPracticeScope.mark(question)); }
+  } : {};
+  workedBoard = window.GFIELDSASMOPaperBoard.create(document.getElementById("paper-board"), currentBoardLanguage, {
+    ...boardCompletionOptions,
     onLocale: locale => {
       currentBoardLanguage = locale;
       contentI18n.setLocale(locale);
     }
   });
+  if (practiceCompletion) practiceCompletion.subscribe(syncSasmoPracticeMarkers);
+  let observedBoardLocale = currentBoardLanguage;
   const boardLocaleObserver = new MutationObserver(() => {
     const locale = boardLanguage();
+    if (locale === observedBoardLocale) return;
+    observedBoardLocale = locale;
     if (locale !== currentBoardLanguage) {
       currentBoardLanguage = locale;
       workedBoard.setLocale(locale);
@@ -253,6 +310,7 @@
       url.searchParams.set("locale", navigationLocale());
       link.href = url.href;
     });
+    syncSasmoPracticeMarkers();
   });
   boardLocaleObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
@@ -351,12 +409,14 @@
 
   function openWorkedBoard(question, opener) {
     const savedQueueAccess = !results.hidden && Boolean(activePdf && activePack?.paper.sourceFingerprintSha256 === paperFingerprint);
-    const queuedAccess = !privateRuntime && Boolean(queueEntryFor(form.year, question)) && reviewAssetsReady(form.formId);
+    const verifiedForPractice = Boolean(currentPracticeScope && reviewAssetsReady(form.formId));
+    const queuedAccess = !privateRuntime && Boolean(queueEntryFor(form.year, question)) && (verifiedForPractice || reviewAssetsReady(form.formId));
     if ((!savedQueueAccess && !queuedAccess) || !activePdf || !activePack || !workedQuestions?.[question]) return;
     reviewDialogOpener = opener || null;
     workedBoard.open({
       year: form.year,
       pdf: activePdf,
+      verifiedForPractice,
       page: number => round.questionPages[number - 1],
       answer: number => activePack.items[number - 1].privateScoring.answerValue,
       printedKey: number => activePack.items[number - 1].answerProof?.answerProof === "printed-key-transcription"
@@ -366,6 +426,10 @@
     const button = document.createElement("button");
     button.type = "button";
     button.className = "paper-board-entry";
+    button.dataset.sasmoPracticeQuestion = String(number);
+    button.dataset.sasmoPracticeFormId = form.formId;
+    button.dataset.sasmoPracticeFormVersion = form.formVersion;
+    button.dataset.sasmoPracticeYear = String(form.year);
     button.textContent = panel ? `${number}번` : "그림판서";
     button.setAttribute("aria-label", `${number}번 그림판서 열기`);
     button.addEventListener("click", event => openWorkedBoard(number, event.currentTarget));
@@ -753,6 +817,7 @@
     } else {
       boundary.textContent = "이 기기에 최초 응시 기록을 저장하지 못했습니다. 이번 채점은 향후 점수 예상에 사용되지 않습니다.";
     }
+    syncSasmoPracticeMarkers();
     results.hidden = false;
     results.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }

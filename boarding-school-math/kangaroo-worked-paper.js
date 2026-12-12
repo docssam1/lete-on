@@ -36,7 +36,7 @@ import "./competition/kangaroo-2026-g56-board.js?v=1";
 import "./competition/kangaroo-2026-g78-board.js?v=2";
 import "./competition/kangaroo-2026-g910-board.js?v=1";
 import "./competition/kangaroo-paper-practice.js?v=20261213-2";
-import "./sasmo-worked-review.js?v=20261212-kangaroo-3";
+import "./sasmo-worked-review.js?v=20261213-similar-practice-1";
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -82,6 +82,9 @@ const requestedYear = params.get("year");
 const registeredEdition = window.GFIELDKangarooPaperPractice.editionFor(requestedYear, form);
 const year = registeredEdition ? Number(requestedYear) : 2025;
 const paper = registeredEdition ? registeredPaper(registeredEdition) : papers2025[form];
+const practicePublisher = window.GFIELDKangarooPaperPractice.editionFor(year, form)?.publisher || "us";
+const practiceCompletion = window.GFIELDKangarooPaperPractice.referenceFor(year, form, 1)
+  && window.GFIELDSimilarPracticeCompletion?.kangaroo(year, form, practicePublisher);
 const exam = window.GFIELDKangarooPaperLibrary.paperFor(paper.grade, year);
 const band = form.replace("-", "–");
 const chineseBand = { "3-4": "三至四", "5-6": "五至六", "7-8": "七至八", "9-10": "九至十", "11-12": "十一至十二" }[form];
@@ -177,7 +180,7 @@ async function getBoard() {
   if (board) return board;
   if (boardPromise) return boardPromise;
   boardPromise = (async () => {
-    const response = await fetch("./sasmo-real-paper.html");
+    const response = await fetch("./sasmo-real-paper.html?v=20261213-similar-practice-1");
     if (!response.ok) throw Error("board unavailable");
     const doc = new DOMParser().parseFromString(await response.text(), "text/html");
     const template = doc.querySelector("dialog#paper-board");
@@ -190,7 +193,12 @@ async function getBoard() {
     });
     document.body.append(dialog);
     const kangarooPractice = window.GFIELDKangarooPaperPractice;
+    const completionOptions = practiceCompletion ? {
+      hasPracticed(question) { return Boolean(pdf && practiceCompletion.has(question)); },
+      onPracticeCorrect(question) { return Boolean(pdf && practiceCompletion.mark(question)); }
+    } : {};
     board = window.GFIELDSASMOPaperBoard.create(dialog, locale, {
+      ...completionOptions,
       formatText: inlineFractions,
       normalizeAnswer: kangarooPractice.normalizeAnswer,
       answerInputMode: kangarooPractice.answerInputMode,
@@ -198,6 +206,7 @@ async function getBoard() {
       onLocale: selectLocale,
       onQuestion(value) { number = value; updateUrl(); }
     });
+    if (practiceCompletion) window.GFIELDSimilarPracticeCompletion.subscribe(() => board?.refreshPracticeStatus());
     return board;
   })();
   try {

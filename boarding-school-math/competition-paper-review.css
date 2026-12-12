@@ -117,6 +117,7 @@ body { margin: 0; color: #182230; background: #f5f6f8; word-break: keep-all; ove
 .kangaroo-practice-hint .report-review-source-link, .kangaroo-practice-answer .review-clear { color: #155b51; }
 .kangaroo-review-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; }
 .kangaroo-board-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--gf-action); font-weight: 750; }
+.kangaroo-practice-completion { color: #17604b; font-size: .72rem; font-weight: 850; white-space: nowrap; }
 .report-review-items .kangaroo-practice-hint p { margin: 2px 0 0; }
 .report-review-items .kangaroo-practice-prompt { color: #172331; font-size: .9rem; }
 .kangaroo-practice-answer, .kangaroo-practice-answer label { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }

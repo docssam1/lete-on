@@ -9,7 +9,7 @@
       loading: "문제지를 불러오는 중입니다.", failed: "문제지를 표시하지 못했습니다. 문항 번호를 눌러 다시 열어 주세요.",
       hint: "힌트", step: (n, total) => `${n} / ${total}단계`, page: n => `원본 ${n}쪽`, answer: "정답", before: "이전 단계",
       next: "다음 단계", practise: "유사문제 풀기", back: "판서로 돌아가기", prompt: "내 답", numerator: "분자", denominator: "분모",
-      check: "답 확인", correct: "맞았어요.", invalid: "정수 또는 분수를 입력하세요.",
+      check: "답 확인", correct: "맞았어요.", complete: "완료", completed: "유사문제 연습도 완료했어요.", invalid: "정수 또는 분수를 입력하세요.",
       retry: "다시 풀어 보세요.", choose: "보기를 고르세요.", printedKey: "지필드 풀이 · 인쇄 정답표 대조"
     },
     en: {
@@ -17,14 +17,14 @@
       loading: "Opening the exam paper…", failed: "The exam paper could not be displayed. Select the question to try again.",
       hint: "Hint", step: (n, total) => `Step ${n} of ${total}`, page: n => `Paper page ${n}`, answer: "Answer", before: "Previous step",
       next: "Next step", practise: "Try a similar problem", back: "Back to the board", prompt: "Your answer", numerator: "Numerator", denominator: "Denominator",
-      check: "Check answer", correct: "Correct.", invalid: "Enter a whole number or a fraction.", retry: "Try again.", choose: "Choose an answer.", printedKey: "GFIELD solution · checked against the printed key"
+      check: "Check answer", correct: "Correct.", complete: "Complete", completed: "Similar-problem practice is complete.", invalid: "Enter a whole number or a fraction.", retry: "Try again.", choose: "Choose an answer.", printedKey: "GFIELD solution · checked against the printed key"
     },
     "zh-Hans": {
       close: "关闭", questions: "题号", languages: "语言", number: n => `第${n}题`, round: "小六",
       loading: "正在打开试卷……", failed: "无法显示试卷。请点击题号重试。",
       hint: "提示", step: (n, total) => `第${n}步，共${total}步`, page: n => `试卷第${n}页`, answer: "答案", before: "上一步",
       next: "下一步", practise: "做同类题", back: "返回板书", prompt: "我的答案", numerator: "分子", denominator: "分母",
-      check: "核对答案", correct: "答对了。", invalid: "请输入整数或分数。", retry: "再试一次。", choose: "请选择一个答案。", printedKey: "GFIELD解法 · 已对照印刷答案表"
+      check: "核对答案", correct: "答对了。", complete: "已完成", completed: "相似题练习也完成了。", invalid: "请输入整数或分数。", retry: "再试一次。", choose: "请选择一个答案。", printedKey: "GFIELD解法 · 已对照印刷答案表"
     }
   };
   const svgNS = "http://www.w3.org/2000/svg";
@@ -47,6 +47,7 @@
     let step = -1;
     let mode = "board";
     let feedback = null;
+    let practiceCompletionSaved = false;
     let rasterState = "loading";
     let activeCrop = null;
     let activePageNumber = null;
@@ -145,6 +146,17 @@
         overlay.append(text);
       }
     }
+    function refreshPracticeStatus(selectedQuestion) {
+      const ui = strings[language];
+      for (const button of questionNav.querySelectorAll("button")) {
+        const number = Number(button.dataset.question);
+        if (selectedQuestion != null && number !== selectedQuestion) continue;
+        const practiced = Boolean(access && options.hasPracticed?.(number, access));
+        button.dataset.practiceComplete = String(practiced);
+        const label = practiced ? `${ui.number(number)} · ${ui.complete}` : ui.number(number);
+        if (button.getAttribute("aria-label") !== label) button.setAttribute("aria-label", label);
+      }
+    }
     function refreshLabels() {
       const ui = strings[language];
       const finalStep = step === lesson.steps.length - 1;
@@ -166,9 +178,7 @@
       questionNav.setAttribute("aria-label", ui.questions);
       el("languages").setAttribute("aria-label", ui.languages);
       for (const button of languages) button.setAttribute("aria-pressed", String(button.dataset.boardLocale === language));
-      for (const button of questionNav.querySelectorAll("button")) {
-        button.setAttribute("aria-label", ui.number(Number(button.dataset.question)));
-      }
+      refreshPracticeStatus();
       pageCanvas.setAttribute("aria-label", `${ui.number(question)} · ${lesson.title[language]}`);
       setText("pdf-status", rasterState === "loading" ? ui.loading : rasterState === "failed" ? ui.failed : "");
       source.hidden = rasterState !== "ready";
@@ -219,7 +229,7 @@
       const response = el("feedback");
       response.dataset.result = feedback || "";
       const invalid = practice.options ? ui.choose : options.invalidAnswer?.[language] || ui.invalid;
-      const message = !feedback ? "" : feedback === "correct" ? `${ui.correct} ${practice.solution[language]}`
+      const message = !feedback ? "" : feedback === "correct" ? `${ui.correct}${practiceCompletionSaved ? ` ${ui.completed}` : ""} ${practice.solution[language]}`
         : feedback === "invalid" ? invalid : `${ui.retry} ${practice.hint[language]}`;
       if (options.formatText) options.formatText(response, message);
       else response.textContent = message;
@@ -290,6 +300,7 @@
       step = -1;
       mode = "board";
       feedback = null;
+      practiceCompletionSaved = false;
       activeCrop = null;
       activePageNumber = null;
       for (const field of inputs) field.value = "";
@@ -393,14 +404,21 @@
       const answer = multipleChoice ? el("choices").querySelector("input:checked")?.value : normalizeAnswer(normalized);
       const expected = multipleChoice ? correct : normalizeAnswer(correct);
       feedback = !answer ? "invalid" : answer === expected ? "correct" : "retry";
+      practiceCompletionSaved = false;
+      if (feedback === "correct" && typeof options.onPracticeCorrect === "function") {
+        try { practiceCompletionSaved = options.onPracticeCorrect(question, access) === true; }
+        catch (_error) { practiceCompletionSaved = false; }
+      }
       refreshFeedback();
+      refreshPracticeStatus(question);
     });
     el("practice").addEventListener("input", function () {
       if (!feedback) return;
       feedback = null;
+      practiceCompletionSaved = false;
       refreshFeedback();
     });
-    return Object.freeze({ open, close, setLocale });
+    return Object.freeze({ open, close, setLocale, refreshPracticeStatus });
   }
 
   root.GFIELDSASMOPaperBoard = Object.freeze({ create });

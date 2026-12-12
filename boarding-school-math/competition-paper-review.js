@@ -7,6 +7,7 @@
   const kangarooLibrary = window.GFIELDKangarooPaperLibrary;
   const kangarooAnswerKey = window.GFIELDKangarooAnswerKey;
   const kangarooPractice = window.GFIELDKangarooPaperPractice;
+  const practiceCompletion = window.GFIELDSimilarPracticeCompletion;
   const answerKeyReference = window.GFIELDAMCOriginalAnswerKeyReference;
   const itemConceptReference = window.GFIELDAMCOriginalItemConceptReference;
   const localRecords = window.GFIELDLocalLearningRecord;
@@ -150,6 +151,18 @@
   function selectedKangarooPractice(number) {
     const paper = selectedKangarooPaper();
     return kangarooPractice?.referenceFor(paper?.year, paper?.form, number);
+  }
+  function kangarooPracticeCompletionIdentity(paper) {
+    if (!paper || !kangarooPractice || !practiceCompletion) return null;
+    const publisher = kangarooPractice.editionFor(paper.year, paper.form)?.publisher || "us";
+    const printedPublisher = paper.officialKey ? paper.printPublisher : "us";
+    if (printedPublisher !== publisher) return null;
+    const scope = practiceCompletion.kangaroo(paper.year, paper.form, publisher);
+    return scope ? { year: paper.year, form: paper.form, publisher: publisher, scope: scope } : null;
+  }
+  function kangarooPracticeCompletionScope(node) {
+    if (!practiceCompletion || !node?.dataset.kangarooCompletionYear) return null;
+    return practiceCompletion.kangaroo(Number(node.dataset.kangarooCompletionYear), node.dataset.kangarooCompletionForm, node.dataset.kangarooCompletionPublisher);
   }
   function kangarooKeyScope(paper) {
     return paper.officialKey ? `${paper.year}:${paper.form}:${paper.printPublisher}` : paper.year;
@@ -602,15 +615,15 @@
     });
   }
   const kangarooReviewCopy = {
-    ko: { practice: "유사문제", hint: "기출 풀이 실마리", answer: "내 답", check: "확인",
+    ko: { practice: "유사문제", hint: "기출 풀이 실마리", answer: "내 답", check: "확인", complete: "유사문제 완료",
       solution: "유사문제 풀이", correct: "맞았어요.", wrong: "다시 계산해 보세요.", invalid: kangarooPractice?.invalidAnswer?.ko,
       grid: "유사문제 격자", closed: "검은 칸", open: "빈칸", wrongItem: "오답", blankItem: "미응답", key: "정답", source: "시험지에서 보기 ↗",
       board: "그림판서", note: "다시 볼 문항에서 그림판서를 열거나 유사문제를 풀 수 있어요." },
-    en: { practice: "Similar problem", hint: "Where to start on the original", answer: "My answer", check: "Check",
+    en: { practice: "Similar problem", hint: "Where to start on the original", answer: "My answer", check: "Check", complete: "Practice complete",
       solution: "Similar problem solution", correct: "Correct.", wrong: "Try again.", invalid: kangarooPractice?.invalidAnswer?.en,
       grid: "Practice grid", closed: "Black square", open: "Open square", wrongItem: "Incorrect", blankItem: "Blank", key: "Answer", source: "Find in the original paper ↗",
       board: "Worked solutions", note: "Open a worked solution or try a similar problem." },
-    "zh-Hans": { practice: "相似题", hint: "原题解题提示", answer: "我的答案", check: "检查",
+    "zh-Hans": { practice: "相似题", hint: "原题解题提示", answer: "我的答案", check: "检查", complete: "相似题已完成",
       solution: "相似题解答", correct: "答对了。", wrong: "再试一次。", invalid: kangarooPractice?.invalidAnswer?.["zh-Hans"],
       grid: "练习方格图", closed: "黑格", open: "空格", wrongItem: "答错", blankItem: "未作答", key: "正确答案", source: "在原试卷中查看 ↗",
       board: "图解板书", note: "选择要复习的题目，查看板书或练习相似题。" }
@@ -663,8 +676,21 @@
       const feedback = card.querySelector("output");
       feedback.textContent = copy[feedback.dataset.result] || "";
     }
+    syncKangarooPracticeCompletion();
   }
-  function renderKangarooPractice(item, number) {
+  function syncKangarooPracticeCompletion() {
+    const locale = kangarooReviewLocale();
+    const copy = kangarooReviewCopy[locale];
+    document.querySelectorAll("[data-kangaroo-completion-question]").forEach(function (marker) {
+      const scope = kangarooPracticeCompletionScope(marker);
+      const completed = Boolean(scope?.has(Number(marker.dataset.kangarooCompletionQuestion)));
+      marker.dataset.practiceComplete = String(completed);
+      marker.hidden = !completed;
+      marker.textContent = completed ? copy.complete : "";
+    });
+  }
+  if (practiceCompletion) practiceCompletion.subscribe(syncKangarooPracticeCompletion);
+  function renderKangarooPractice(item, number, paper) {
     const card = document.createElement("details");
     card.dataset.kangarooPractice = String(number);
     card.dataset.contentOriginal = "";
@@ -672,7 +698,7 @@
     card.innerHTML = '<summary></summary><div class="kangaroo-practice-hint"><strong></strong><p></p><a class="report-review-source-link" target="_blank" rel="noopener noreferrer"></a></div><p class="kangaroo-practice-prompt"></p>'
       + '<form class="kangaroo-practice-answer"><label><span></span><input type="text" inputmode="numeric" maxlength="8" autocomplete="off"></label><button type="submit" class="review-clear"></button></form>'
       + '<output class="kangaroo-practice-feedback" aria-live="polite"></output><details class="kangaroo-practice-solution"><summary></summary><p></p></details>';
-    const paper = selectedKangarooPaper();
+    const identity = kangarooPracticeCompletionIdentity(paper);
     card.querySelector(".report-review-source-link").href = `${paper.printEditionUrl || paper.paperUrl}#page=${kangarooPractice.sourcePageFor(paper.year, paper.form, number)}`;
     if (item.grid) {
       const grid = document.createElement("table");
@@ -697,6 +723,7 @@
       event.preventDefault();
       const value = kangarooPractice.normalizeAnswer(input.value);
       const result = value === null ? "invalid" : value === String(item.answer) ? "correct" : "wrong";
+      if (result === "correct") identity?.scope.mark(number);
       feedback.dataset.result = result;
       feedback.textContent = kangarooReviewCopy[kangarooReviewLocale()][result];
     });
@@ -1814,6 +1841,7 @@
       ? result.reviewItems.map(function (item) { return item.number; })
       : Array.from({ length: (paperFormat && paperFormat.itemCount) || 25 }, function (_, index) { return index + 1; });
     const practicePaper = {program:selectedFormat().id, year:selectedYear, form:selectedForm};
+    const kangarooPracticeIdentity = kangarooPaper && kangarooPracticeCompletionIdentity(kangarooPaper);
     const contest = practicePaper.program;
     const conceptGraph = window.GFIELDConceptPaths;
     const sourceConcepts = new Set();
@@ -1851,10 +1879,19 @@
         boardLink.setAttribute("aria-haspopup", "dialog");
         boardLink.target = "_blank";
         boardLink.rel = "noopener noreferrer";
+        const completionMarker = document.createElement("span");
+        completionMarker.className = "kangaroo-practice-completion";
+        completionMarker.dataset.kangarooCompletionQuestion = String(item.number);
+        completionMarker.hidden = true;
+        if (kangarooPracticeIdentity) {
+          completionMarker.dataset.kangarooCompletionYear = String(kangarooPracticeIdentity.year);
+          completionMarker.dataset.kangarooCompletionForm = kangarooPracticeIdentity.form;
+          completionMarker.dataset.kangarooCompletionPublisher = kangarooPracticeIdentity.publisher;
+        }
         const heading = document.createElement("div");
         heading.className = "kangaroo-review-heading";
-        heading.append(summary, boardLink);
-        row.append(heading, renderKangarooPractice(kangarooExercise, item.number));
+        heading.append(summary, boardLink, completionMarker);
+        row.append(heading, renderKangarooPractice(kangarooExercise, item.number, kangarooPaper));
         reviewList.append(row);
         return;
       }

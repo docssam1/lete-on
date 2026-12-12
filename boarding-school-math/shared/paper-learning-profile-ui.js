@@ -3,6 +3,7 @@
   const engine = window.GFIELDPaperLearningProfile;
   const range = window.GFIELDPaperScoreRange;
   const library = window.GFIELDAMCOriginalPaperLibrary;
+  const practiceCompletion = window.GFIELDSimilarPracticeCompletion;
   const titles = { amc8: "AMC 8", amc10: "AMC 10", amc12: "AMC 12", aime: "AIME", kangaroo: "Math Kangaroo", sasmo: "SASMO" };
   function node(tag, text, className) {
     const el = document.createElement(tag);
@@ -68,11 +69,24 @@
   }
   function kangarooQuestionCopy() {
     const copy = {
-      ko: { heading: "다시 볼 문항", wrong: "오답", blank: "미응답", number: n => `${n}번`, link: (state, n) => `${state} ${n}번 문항 그림판서 열기` },
-      en: { heading: "Questions to review", wrong: "Incorrect", blank: "Unanswered", number: n => `Q${n}`, link: (state, n) => `Open worked solution for question ${n} (${state.toLowerCase()})` },
-      "zh-Hans": { heading: "复习题目", wrong: "答错", blank: "未作答", number: n => `第${n}题`, link: (state, n) => `查看第${n}题${state}的图解板书` }
+      ko: { heading: "다시 볼 문항", wrong: "오답", blank: "미응답", complete: "유사문제 완료", number: n => `${n}번`, link: (state, n) => `${state} ${n}번 문항 그림판서 열기` },
+      en: { heading: "Questions to review", wrong: "Incorrect", blank: "Unanswered", complete: "Practice complete", number: n => `Q${n}`, link: (state, n) => `Open worked solution for question ${n} (${state.toLowerCase()})` },
+      "zh-Hans": { heading: "复习题目", wrong: "答错", blank: "未作答", complete: "相似题已完成", number: n => `第${n}题`, link: (state, n) => `查看第${n}题${state}的图解板书` }
     };
     return copy[profileLocale()] || copy.ko;
+  }
+  function syncKangarooReviewLink(link, copy) {
+    const number = Number(link.dataset.kangarooReviewNumber);
+    const state = link.dataset.kangarooReviewState;
+    const scope = practiceCompletion?.kangaroo(
+      Number(link.dataset.kangarooCompletionYear), link.dataset.kangarooCompletionForm, link.dataset.kangarooCompletionPublisher
+    );
+    const completed = Boolean(scope?.has(number));
+    link.dataset.practiceComplete = String(completed);
+    const label = copy.number(number);
+    const accessibleLabel = copy.link(copy[state], number) + (completed ? ` · ${copy.complete}` : "");
+    if (link.textContent !== label) link.textContent = label;
+    if (link.getAttribute("aria-label") !== accessibleLabel) link.setAttribute("aria-label", accessibleLabel);
   }
   function savedKangarooQuestionReview(record) {
     const scope = resolveKangarooScope(record);
@@ -101,6 +115,10 @@
         const link = kangarooBoardLink({ identity: scope.identity, number: number }, copy.number(number), ariaLabel);
         link.dataset.kangarooReviewNumber = String(number);
         link.dataset.kangarooReviewState = state;
+        link.dataset.kangarooCompletionYear = String(scope.identity.year);
+        link.dataset.kangarooCompletionForm = scope.identity.form;
+        link.dataset.kangarooCompletionPublisher = scope.bankEdition;
+        syncKangarooReviewLink(link, copy);
         links.append(link);
       });
       row.append(label, links);
@@ -123,13 +141,16 @@
         if (label.matches(".paper-profile-question-status")) label.textContent = copy[state];
       });
       review.querySelectorAll("a[data-kangaroo-review-number]").forEach(function (link) {
-        const number = Number(link.dataset.kangarooReviewNumber);
-        const state = link.dataset.kangarooReviewState;
-        link.textContent = copy.number(number);
-        link.setAttribute("aria-label", copy.link(copy[state], number));
+        syncKangarooReviewLink(link, copy);
       });
     });
   }
+  if (practiceCompletion) practiceCompletion.subscribe(function () {
+    const copy = kangarooQuestionCopy();
+    document.querySelectorAll("a[data-kangaroo-review-number]").forEach(function (link) {
+      syncKangarooReviewLink(link, copy);
+    });
+  });
   function conceptResources(record, id) {
     if (record.programId !== "kangaroo") {
       const related = workbookForConcept(id);
