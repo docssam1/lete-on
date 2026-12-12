@@ -105,7 +105,7 @@ test("learning directory connects diagnosis, prescription, concepts, workbooks, 
   assert.equal(await page.locator('[data-goal="sasmo"]').getAttribute("aria-selected"), "true");
   assert.equal(await page.locator("#goal-title").textContent(), "SASMO · Grade 6 준비");
   assert.equal(await page.locator("#goal-primary").getAttribute("href"), "./sasmo-real-paper.html?audience=student");
-  assert.match(await page.locator("#goal-status-note").innerText(), /2019 Grade 6 원본 25문항/);
+  assert.match(await page.locator("#goal-status-note").innerText(), /2019년, 2020년, 2023년 Grade 6 시험지와 채점팩[\s\S]*25문항/);
   assert.match(await page.locator("#goal-route").innerText(), /원본 확인[\s\S]*25문항 풀이·OMR[\s\S]*실제 배점 채점/);
   const original = page.locator("#goal-original");
   assert.equal(await original.getAttribute("href"), "https://form.simcc.org/2019-sasmo-year-paper/");
@@ -141,14 +141,14 @@ test("learning directory connects diagnosis, prescription, concepts, workbooks, 
 
   await page.locator('[data-goal="school"]').click();
   await page.locator("#goal-grade-select").selectOption("7");
-  assert.match(await page.locator("#goal-status-note").innerText(), /비례 관계 워크북 1개가 공개[\s\S]*유리수 연산 워크북은 검수 시안/);
+  assert.match(await page.locator("#goal-status-note").innerText(), /비와 비례 관계, 유리수 연산, 확률 워크북[\s\S]*정식 진단은 검수 중/);
   await page.locator("#goal-grade-select").selectOption("5");
   assert.equal(await page.locator("#goal-primary").getAttribute("href"), "./catalog.html?role=student&grade=5");
   await page.locator('[data-goal="singapore"]').click();
   await page.locator("#goal-grade-select").selectOption("6");
   assert.equal(await page.locator("#goal-primary").getAttribute("href"), "./concept-learning.html");
   await page.locator("#goal-grade-select").selectOption("7");
-  assert.match(await page.locator("#goal-status-note").innerText(), /비례 관계 워크북 1개가 공개[\s\S]*유리수 연산 워크북은 검수 시안/);
+  assert.match(await page.locator("#goal-status-note").innerText(), /비와 비례 관계, 유리수 연산, 확률 워크북[\s\S]*정식 진단은 검수 중/);
 
   await page.locator('[data-goal="kangaroo"]').focus();
   await page.keyboard.press("ArrowDown");
@@ -162,7 +162,7 @@ test("learning directory connects diagnosis, prescription, concepts, workbooks, 
   await page.locator("#learning-search").fill("Grade 6 비와 비율");
   assert.match(await page.locator("#search-results").innerText(), /비와 비율[\s\S]*개념 공개/);
   await page.locator("#learning-search").fill("7.NS.A");
-  assert.match(await page.locator("#search-results").innerText(), /유리수 연산[\s\S]*워크북 시안/);
+  assert.match(await page.locator("#search-results").innerText(), /유리수 연산[\s\S]*워크북 공개/);
   assert.match(await page.locator("#search-results .search-result").first().getAttribute("href"), /unit-workbook\.html\?cluster=7.NS.A/);
 
   await page.locator('[data-grade-tab="8"]').click();
@@ -175,12 +175,12 @@ test("learning directory connects diagnosis, prescription, concepts, workbooks, 
   assert.match(await page.locator("#grade-reasoning-lanes").innerText(), /학교 수학[\s\S]*사고력 연습[\s\S]*경시 문제[\s\S]*AMC 8 → AMC 10 가교/);
   assert.equal(await page.locator("#skill-rows .unit-reasoning").count(), 10);
   await page.locator('[data-grade-tab="7"]').click();
-  assert.equal(await page.locator("#grade-title").innerText(), "7학년 · 워크북 1개 · 검수 시안 1개");
-  assert.match(await page.locator("#map-footnote").innerText(), /워크북 1개와 검수 시안 1개 · 진단은 검수 중/);
+  assert.equal(await page.locator("#grade-title").innerText(), "7학년 · 공개 워크북 3개");
+  assert.match(await page.locator("#map-footnote").innerText(), /공개 워크북 3개 · 정식 진단은 검수 중/);
   const gradeSevenNs = page.locator("#skill-rows .unit-row").filter({ hasText: "7.NS.A" });
-  assert.equal(await gradeSevenNs.locator(".search-result-status").textContent(), "워크북 시안");
+  assert.equal(await gradeSevenNs.locator(".search-result-status").textContent(), "워크북 공개");
   assert.match(await gradeSevenNs.locator(".unit-action").getAttribute("href"), /unit-workbook\.html\?cluster=7.NS.A/);
-  assert.equal(await page.locator('#skill-rows .search-result-status.public').count(), 1);
+  assert.equal(await page.locator('#skill-rows .search-result-status.public').count(), 3);
   await page.locator('[data-role-target="teacher"]').click();
   assert.match(await page.locator("#skill-rows .unit-row").filter({ hasText: "7.NS.A" }).locator(".unit-action").getAttribute("href"), /audience=teacher/);
   await page.locator('[data-role-target="student"]').click();
@@ -195,7 +195,7 @@ test("learning directory connects diagnosis, prescription, concepts, workbooks, 
 
   await page.locator('[data-map-view="domain"]').click();
   assert.equal(await page.locator("#domain-directory").isVisible(), true);
-  assert.match(await page.locator('[data-domain-grade="7"][data-domain-code="NS"]').innerText(), /워크북 시안/);
+  assert.match(await page.locator('[data-domain-grade="7"][data-domain-code="NS"]').innerText(), /워크북 공개/);
   assert.match(await page.locator('[data-domain-grade="7"][data-domain-code="RP"]').innerText(), /워크북 공개/);
   const gradeEightDomain = page.locator('[data-domain-grade="8"]').first();
   const selectedDomain = await gradeEightDomain.getAttribute("data-domain-code");
@@ -260,15 +260,29 @@ test("dedicated SASMO page exposes year-grade source files and a K2-G12 preparat
   assert.equal(await page.locator("#edugain-topic-count").textContent(), "158");
   await page.locator('#archive-year-list[data-ready="true"]').waitFor();
   assert.equal(await page.locator("#archive-grade-filter").inputValue(), "6");
-  assert.equal(await page.locator("#archive-year-list .archive-year-card").count(), 11);
-  assert.equal(await page.locator("#archive-year-list .archive-record-row").count(), 11);
-  assert.equal(await page.locator("#archive-year-list .archive-file-link").count(), 19);
+  assert.equal(await page.locator("#archive-year-list .archive-year-card").count(), 13);
+  assert.equal(await page.locator("#archive-year-list .archive-record-row").count(), 17);
+  assert.equal(await page.locator("#archive-year-list .archive-file-link").count(), 25);
   const gradeSixProblem = page.locator('a[href="https://files.k12mathcontests.com/sasmo_2024_primary6.pdf"]');
   assert.equal(await gradeSixProblem.count(), 1);
   assert.equal(await gradeSixProblem.textContent(), "문제");
   assert.equal(await gradeSixProblem.getAttribute("target"), "_blank");
   assert.match(await gradeSixProblem.getAttribute("rel"), /noopener/);
   assert.match(await gradeSixProblem.getAttribute("rel"), /noreferrer/);
+  const partnerPapers = [
+    { year: 2024, pages: 11, id: "1Fe8dx_ke79VjU-ZfPwhnxeYQaUkfORYR" },
+    { year: 2025, pages: 17, id: "1PsRB263qRRgnjdwGfy6_4tPw6qwXlwPi" },
+    { year: 2026, pages: 16, id: "1Ohl1kQdugxTS0rDWNkpq8gJ2z4f05SEk" }
+  ];
+  for (const paper of partnerPapers) {
+    const link = page.locator(`a[href="https://drive.google.com/file/d/${paper.id}/view"]`);
+    assert.equal(await link.count(), 1);
+    assert.equal(await link.textContent(), "시험지 열기");
+    assert.equal(await link.getAttribute("aria-label"), `${paper.year} Grade 6 시험지 열기, ${paper.pages}쪽, A4 인쇄`);
+    assert.equal(await link.getAttribute("target"), "_blank");
+    assert.match(await link.getAttribute("rel"), /noopener/);
+    assert.match(await link.getAttribute("rel"), /noreferrer/);
+  }
   assert.match(await page.locator(".official-format-grid").innerText(), /K2[\s\S]*15문항 · 60분[\s\S]*G1–G12[\s\S]*25문항 · 90분/);
   assert.equal(await page.locator("#journey-list li").count(), 6);
   assert.match(await page.locator("#journey-list").innerText(), /진단[\s\S]*영역·문항 분석[\s\S]*약점 클리닉[\s\S]*개념 학습[\s\S]*맞춤 워크북[\s\S]*재확인/);
@@ -313,22 +327,25 @@ test("dedicated SASMO page exposes year-grade source files and a K2-G12 preparat
   assert.match(await page.locator("#role-title").textContent(), /실제 시험지를 그대로/);
   assert.equal((await page.locator("body").innerText()).includes("학부모"), false);
   await page.locator("#archive-grade-filter").selectOption("1");
-  assert.equal(await page.locator("#archive-year-list .archive-year-card").count(), 3);
-  assert.equal(await page.locator("#archive-year-list .archive-record-row").count(), 3);
-  assert.equal(await page.locator("#archive-year-list .archive-file-link").count(), 4);
-  assert.match(await page.locator("#archive-summary").textContent(), /Grade 1 · 3개 연도·학년 묶음 · 연결 자료 4개/);
+  for (const paper of partnerPapers) {
+    assert.equal(await page.locator(`a[href="https://drive.google.com/file/d/${paper.id}/view"]`).count(), 0);
+  }
+  assert.equal(await page.locator("#archive-year-list .archive-year-card").count(), 4);
+  assert.equal(await page.locator("#archive-year-list .archive-record-row").count(), 6);
+  assert.equal(await page.locator("#archive-year-list .archive-file-link").count(), 7);
+  assert.equal(await page.locator("#archive-summary").textContent(), "Grade 1 · 4개 연도·학년 묶음 · 연결 자료 7개");
   await page.locator("#archive-grade-filter").selectOption("11");
   assert.equal(await page.locator("#archive-year-list .archive-year-card").count(), 3);
   assert.equal(await page.locator("#archive-year-list .archive-record-row").count(), 3);
   assert.equal(await page.locator("#archive-year-list .archive-file-official-lms").count(), 3);
-  assert.equal(await page.locator('a[href="https://sasmo.simcc.org/courses/sasmo-2025-grade-11/"]').count(), 2);
+  assert.equal(await page.locator('a[href="https://sasmo.simcc.org/courses/sasmo-2025-grade-11/"]').count(), 1);
   await page.locator("#archive-grade-filter").selectOption("12");
   assert.equal(await page.locator("#archive-year-list .archive-unavailable").count(), 1);
   assert.match(await page.locator("#archive-status").textContent(), /Grade 12.*현재 자료실에 없습니다/);
   await page.locator("#archive-grade-filter").selectOption("all");
-  assert.equal(await page.locator("#archive-year-list .archive-year-card").count(), 12);
-  assert.equal(await page.locator("#archive-year-list .archive-record-row").count(), 91);
-  assert.equal(await page.locator("#archive-year-list .archive-file-link").count(), 147);
+  assert.equal(await page.locator("#archive-year-list .archive-year-card").count(), 13);
+  assert.equal(await page.locator("#archive-year-list .archive-record-row").count(), 124);
+  assert.equal(await page.locator("#archive-year-list .archive-file-link").count(), 180);
   const duplicateIds = await page.locator("[id]").evaluateAll(function (elements) {
     const counts = elements.reduce(function (result, element) {
       result[element.id] = (result[element.id] || 0) + 1;

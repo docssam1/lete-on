@@ -56,6 +56,47 @@ test("SASMO public archive exposes only verified source-hosted links", function 
   });
 });
 
+test("SASMO public archive includes the three external Brazil partner print-paper records", function () {
+  assert.deepEqual(archive.partnerPaperRecords.map(function (record) {
+    return {
+      id: record.id,
+      year: record.year,
+      grade: record.grade,
+      pages: record.pages,
+      url: record.url
+    };
+  }), [
+    {
+      id: "sasmo-brazil-2024-g6",
+      year: 2024,
+      grade: 6,
+      pages: 11,
+      url: "https://drive.google.com/file/d/1Fe8dx_ke79VjU-ZfPwhnxeYQaUkfORYR/view"
+    },
+    {
+      id: "sasmo-brazil-2025-g6",
+      year: 2025,
+      grade: 6,
+      pages: 17,
+      url: "https://drive.google.com/file/d/1PsRB263qRRgnjdwGfy6_4tPw6qwXlwPi/view"
+    },
+    {
+      id: "sasmo-brazil-2026-g6",
+      year: 2026,
+      grade: 6,
+      pages: 16,
+      url: "https://drive.google.com/file/d/1Ohl1kQdugxTS0rDWNkpq8gJ2z4f05SEk/view"
+    }
+  ]);
+  archive.partnerPaperRecords.forEach(function (record) {
+    assert.deepEqual(Object.keys(record).sort(), ["grade", "id", "pages", "url", "year"]);
+    assert.equal(record.grade, 6);
+    assert.ok(Number.isInteger(record.year));
+    assert.ok(Number.isInteger(record.pages) && record.pages > 0);
+    assert.doesNotMatch(JSON.stringify(record), /\.pdf|answer.?key|solution|questionText|embedded/i);
+  });
+});
+
 test("SASMO public archive contains no private inventory or question payload", function () {
   const serialized = JSON.stringify(archive);
   [

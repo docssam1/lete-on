@@ -132,7 +132,8 @@
     ps: "문제+해설",
     a: "정답",
     pa: "문제+정답",
-    "official-lms": "공식 기출 ↗"
+    "official-lms": "공식 기출 ↗",
+    "print-paper": "시험지 열기"
   });
   let publicArchive = null;
 
@@ -329,7 +330,7 @@
   }
 
   function validPublicArchive(data) {
-    if (!data || !data.coverage || !Array.isArray(data.records) || !Array.isArray(data.officialLmsRecords)) return false;
+    if (!data || !data.coverage || !Array.isArray(data.records) || !Array.isArray(data.partnerPaperRecords) || !Array.isArray(data.officialLmsRecords)) return false;
     if (data.coverage.recordCount !== data.records.length || data.coverage.assetCount !== 144 || data.coverage.officialLmsRecordCount !== data.officialLmsRecords.length) return false;
     const sourceHostedRecordsAreValid = data.records.every(function (record) {
       if (!Number.isInteger(record.year) || !Number.isInteger(record.grade) || !Array.isArray(record.assets)) return false;
@@ -346,6 +347,15 @@
         return false;
       }
     });
+    const partnerPaperRecordsAreValid = data.partnerPaperRecords.every(function (record) {
+      return Boolean(record)
+        && Number.isInteger(record.year)
+        && record.grade === 6
+        && Number.isInteger(record.pages)
+        && record.pages > 0
+        && typeof record.url === "string"
+        && /^https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_-]+\/view$/.test(record.url);
+    });
     const officialLmsRecordsAreValid = data.officialLmsRecords.every(function (record) {
       try {
         const source = new URL(record.url);
@@ -361,7 +371,7 @@
         return false;
       }
     });
-    return sourceHostedRecordsAreValid && officialLmsRecordsAreValid;
+    return sourceHostedRecordsAreValid && partnerPaperRecordsAreValid && officialLmsRecordsAreValid;
   }
 
   function renderArchiveFilter() {
@@ -403,6 +413,18 @@
     const sourceHosted = publicArchive.records.map(function (record) {
       return { ...record, sourceKind: "source-hosted-pdf", sourceLabel: "자료 페이지 ↗" };
     });
+    const partnerPapers = publicArchive.partnerPaperRecords.map(function (record) {
+      return {
+        id: record.id,
+        year: record.year,
+        grade: record.grade,
+        division: "브라질판 · 영어·포르투갈어",
+        sourcePageUrl: "https://olimpiadasinternacionais.org/sasmo/",
+        sourceKind: "partner-paper",
+        sourceLabel: "Mathletes ↗",
+        assets: [{ type: "print-paper", url: record.url, pages: record.pages, access: "A4 인쇄" }]
+      };
+    });
     const officialLms = publicArchive.officialLmsRecords.map(function (record) {
       return {
         id: record.id,
@@ -415,7 +437,7 @@
         assets: [{ type: "official-lms", url: record.url, access: record.access }]
       };
     });
-    return sourceHosted.concat(officialLms).filter(function (record) {
+    return partnerPapers.concat(sourceHosted, officialLms).filter(function (record) {
       return state.archiveGrade === "all" || String(record.grade) === state.archiveGrade;
     });
   }
@@ -476,7 +498,8 @@
         grade.textContent = `Grade ${record.grade}`;
         division.textContent = record.sourceKind === "official-lms"
           ? "로그인 또는 과정 등록"
-          : record.division.startsWith("primary") ? `Primary ${record.division.replace("primary", "")}` : `Secondary ${record.division.replace("secondary", "")}`;
+          : record.sourceKind === "partner-paper" ? record.division
+            : record.division.startsWith("primary") ? `Primary ${record.division.replace("primary", "")}` : `Secondary ${record.division.replace("secondary", "")}`;
         label.append(grade, division);
         const links = document.createElement("div");
         links.className = "archive-file-links";

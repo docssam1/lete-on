@@ -36,6 +36,29 @@
       "10": 8
     }
   },
+  "partnerPaperRecords": [
+    {
+      "id": "sasmo-brazil-2024-g6",
+      "year": 2024,
+      "grade": 6,
+      "pages": 11,
+      "url": "https://drive.google.com/file/d/1Fe8dx_ke79VjU-ZfPwhnxeYQaUkfORYR/view"
+    },
+    {
+      "id": "sasmo-brazil-2025-g6",
+      "year": 2025,
+      "grade": 6,
+      "pages": 17,
+      "url": "https://drive.google.com/file/d/1PsRB263qRRgnjdwGfy6_4tPw6qwXlwPi/view"
+    },
+    {
+      "id": "sasmo-brazil-2026-g6",
+      "year": 2026,
+      "grade": 6,
+      "pages": 16,
+      "url": "https://drive.google.com/file/d/1Ohl1kQdugxTS0rDWNkpq8gJ2z4f05SEk/view"
+    }
+  ],
   "officialLmsRecords": [
     {
       "id": "sasmo-official-lms-2023-g1",
