@@ -3,6 +3,8 @@
 - 사우디 공식 A4 시험지 28쪽에 한국어·영어·싱가포르 중국어 판서 50단계와 지필드 유사문제 24개를 연결했다. 24문항 모두 공식 상세 해설의 해당 쪽을 대조했고, 사우디와 미국 공식 답안표의 답이 모두 일치한다. 기존 미국 공식 답안표 채점 흐름을 사용한다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=3&year=2020) · [사우디 공식 원본](https://www.kangarooksa.org/media/zdfmrc4u/3-4.pdf) · [사우디 공식 답안표](https://www.kangarooksa.org/media/3ypglg41/3-4-1.pdf)
 - 원본 6쪽의 3번과 4번은 각 문항 영역을 따로 표시한다. 15번은 맞닿은 변의 수를 따라가고, 23번은 연결된 다섯 칸과 반 바퀴 회전을 비교하며, 24번은 자리값으로 최댓값을 구한다. 교수설계와 PDF 검수 스킬, 지필드 LEVEL UP 그림판서 방식을 적용했다. [3번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2020&form=3-4&number=3&locale=ko) · [4번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2020&form=3-4&number=4&locale=ko)
 - 실제 PDF로 50단계·세 언어·유사문제 24개, 성적표의 문항별 링크 72개, Grade 3·4 별도 기록, 원본과 같은 크기의 변경 파일 거부, 모바일 320px·740×360 및 데스크톱 1280px를 검수했다. 단위 검사 51건과 Math Kangaroo 브라우저 회귀 4건을 통과했다. 외장 `mawhiba-2020-intake`의 `independent-g34.log`, `a4-g34.log`, `browser-g34-local.log`, `regression-g34.log`에 근거가 있다.
+- Pages 실행 `48975667102`에서 `69226ddf8`를 배포했다. 공개 파일 37개의 SHA-256이 일치한다. 운영 주소에서 실제 PDF로 24문항·50단계, 세 언어, 유사문제 24개, 결과 링크 72개와 같은 쪽에 있는 3번과 4번의 표시 범위 분리, 학년별 채점 기록을 확인했다. 외장의 `published-g34-hashes.log`와 `browser-g34-live.log`에 근거가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48975667102)
+- 다음 2020년 Grade 5–6의 원본 32쪽과 공식 상세 해설 33쪽을 렌더링했다. 사우디와 미국의 답안 30개가 일치한다. 4·5번, 6·7번, 15·16번은 각각 같은 원본 쪽을 쓴다. 외장에 1–7번 세 언어 판서·유사문제 초안을 작성했다.
 
 ### 2026-12-12 · Math Kangaroo 2021 Grade 11–12 그림판서와 판본별 채점
 
