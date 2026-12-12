@@ -2,6 +2,8 @@
 
 - Pages `48902177403`에서 19개 전국 순위표를 배포했다. 변경 공개 파일 다섯 개가 커밋과 일치한다. 111건 회귀 검사와 공개 결과 일곱 사례를 검수했다. 동일 75점도 2024·2025 Grade 7·8마다 공식 백분위가 다르고, 미등재 점수·불일치가 있는 2025 Grade 10·자료 미확보 2026은 자동 비교에서 제외된다. 외장 `other-contest-full-final-20261212.log`, `kangaroo-ranking-seven-cases-live-20261212.log`에 있다. [순위표 배포 기록](https://github.com/docssam1/lete-on/actions/runs/48902177403)
 - 2026 Grade 11–12 해설의 주최 측 목록 단축 주소는 상품 목록으로 이동했다. 주최 측 상품 검색에서 해당 해설의 개별 상세 주소를 찾아 실제 표제를 확인했다. Grade 3–12의 2025·2026 시험지와 해설 20개를 각각의 개별 상품 주소로 연결했다. [2026 Grade 11–12 실제 해설 상품](https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=ukYYLmKQ0jHjmSAQCAiReg%3d%3d)
+- 마지막 Pages 실행 `48902812718`에서 최신 주소를 배포했다. 공개 화면에서 2025·2026년의 시험지·해설 주소 20개와 2026 Grade 11–12 싱가포르 중국어 진입을 대조했다. 전체 2019–2026년의 주최 측 상품 80개는 연도·학년군·시험지 또는 해설 종류가 실제 상세 화면 표제와 일치했다. 이 검수는 상품 진입과 점수 기록까지이며, 등록 후 원고와 답안의 문항별 대조는 다음 범위다. 외장 `kangaroo-publisher-product-destinations-20261212.log`에 80/80 대조를 남겼다. [최신 배포 기록](https://github.com/docssam1/lete-on/actions/runs/48902812718)
+
 
 ### 2026-12-12 · Math Kangaroo 전국 점수표 비교
 
