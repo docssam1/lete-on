@@ -3,7 +3,8 @@
 - 사우디 공식 시험지 32쪽과 상세 해설 35쪽을 대조해 30문항의 한국어·영어·싱가포르 중국어 그림판서 63단계와 지필드 창작 유사문제 30개를 연결했다. 사우디판과 미국 공식 답안 30개가 모두 일치한다. A4 인쇄는 사우디 PDF를 열고 채점은 기존 공식 미국 답안표를 사용한다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=9&year=2020) · [사우디 원본](https://www.kangarooksa.org/media/ckzf4chx/9-10.pdf) · [사우디 답안표](https://www.kangarooksa.org/media/1mppcvt2/9-10-1.pdf)
 - 1·2번, 6·7번, 21·22번은 같은 PDF 쪽에서 문항별 범위를 잘랐다. 20번은 공식 해설에 19번으로 인쇄됐으나 창문 그림과 보기로 대응시켰다. 25번은 꼭짓점이 옆면에 나오는 횟수, 26번은 색칠한 면이 마주 보는지, 29번은 대칭으로 만든 평행한 현과 원주각을 표시한다. 교수설계와 PDF 검수 스킬, 지필드 LEVEL UP 그림판서 방식을 적용했다. [29번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2020&form=9-10&number=29&locale=ko)
 - 공식 시험지 PDF의 A4 규격 32쪽, 답안 일치, 세 언어 판서와 유사문제, 90개 결과 링크, Grade 9·10 기록 분리와 320px·740×360·1280px 화면을 확인했다. 관련 자동 검사 68건과 Math Kangaroo 브라우저 회귀 4건이 통과했다. 외장 `mawhiba-2020-intake`의 `a4-g910.log`, `independent-g910.log`, `browser-g910-local.log`, `unit-g910.log`, `regression-g910.log`에 근거가 있다.
-- 다음 2020년 Grade 11–12의 공식 시험지 A4 32쪽과 공식 상세 해설 44쪽을 외장에 렌더링했다. 사우디와 미국 답안의 일치를 확인했다. [사우디 원본](https://www.kangarooksa.org/media/3dxj4pt4/11-12.pdf)
+- Pages 실행 `48979875442`에서 `f25836a93`을 배포했다. 공개 파일 40개의 SHA-256이 배포 커밋과 일치한다. 공개 주소에서 원본 PDF로 30문항·63단계와 세 언어, 유사문제 30개, 결과 링크 90개, Grade 9·10 별도 채점 기록과 세 화면 크기를 다시 확인했다. 외장 `published-g910-hashes.log`와 `browser-g910-live.log`에 근거를 남겼다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48979875442)
+- 다음 2020년 Grade 11–12의 공식 시험지 A4 32쪽과 상세 해설 44쪽을 렌더링하고 Apple Vision으로 읽었다. 30문항의 원본·해설 쪽과 사우디·미국 공식 답안이 일치하는 것을 확인했다. 원본 8·9·10쪽에는 두 문항씩 있다. 외장 `g1112-page-crosswalk.private.json`과 1–8번의 세 언어 판서 16단계·유사문제 초안을 작성했다. 9–30번 제작과 전체 브라우저 검수가 남았다. [사우디 원본](https://www.kangarooksa.org/media/3dxj4pt4/11-12.pdf)
 
 ### 2026-12-12 · Math Kangaroo 2020 Grade 7–8 그림판서와 사우디판 채점
 
