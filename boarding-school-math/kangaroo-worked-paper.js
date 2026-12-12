@@ -36,10 +36,15 @@ import "./competition/kangaroo-2026-g56-board.js?v=1";
 import "./competition/kangaroo-2026-g78-board.js?v=3";
 import "./competition/kangaroo-2026-g910-board.js?v=3";
 import "./competition/kangaroo-paper-practice.js?v=20261213-2";
-import "./sasmo-worked-review.js?v=20261213-similar-practice-1";
+import "./sasmo-worked-review.js?v=20261213-similar-practice-2";
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
+function gradeForForm(value, selectedForm) {
+  const [lower, upper] = selectedForm.split("-").map(Number);
+  const requested = Number(value);
+  return Number.isInteger(requested) && requested >= lower && requested <= upper ? requested : lower;
+}
 const papers2025 = {
   "3-4": { grade: 3, hash: "62f678dbc9b63386d1efee468bcc925d0896d764b10d2795985c70530885a9c8", async lessons() {
     await import("./competition/kangaroo-2025-g34-board.js?v=1");
@@ -78,19 +83,21 @@ function registeredPaper({ grade, hash, bytes, items }) {
   };
 }
 const form = Object.hasOwn(papers2025, params.get("form")) ? params.get("form") : "5-6";
+let grade = gradeForForm(params.get("grade"), form);
 const requestedYear = params.get("year");
 const registeredEdition = window.GFIELDKangarooPaperPractice.editionFor(requestedYear, form);
 const year = registeredEdition ? Number(requestedYear) : 2025;
 const paper = registeredEdition ? registeredPaper(registeredEdition) : papers2025[form];
 const practicePublisher = window.GFIELDKangarooPaperPractice.editionFor(year, form)?.publisher || "us";
+const exam = window.GFIELDKangarooPaperLibrary.paperFor(paper.grade, year);
+const scoringPublisher = exam.officialKey ? exam.printPublisher : "us";
 const practiceCompletion = window.GFIELDKangarooPaperPractice.referenceFor(year, form, 1)
   && window.GFIELDSimilarPracticeCompletion?.kangaroo(year, form, practicePublisher);
-const exam = window.GFIELDKangarooPaperLibrary.paperFor(paper.grade, year);
 const band = form.replace("-", "–");
 const chineseBand = { "3-4": "三至四", "5-6": "五至六", "7-8": "七至八", "9-10": "九至十", "11-12": "十一至十二" }[form];
-const edition = registeredEdition?.publisher === "mawhiba"
+const edition = scoringPublisher === "mawhiba"
   ? { ko: "사우디판", en: "Mawhiba edition", "zh-Hans": "沙特版" }
-  : registeredEdition && { ko: "키프로스판", en: "Cyprus edition", "zh-Hans": "塞浦路斯版" };
+  : scoringPublisher === "cyprus" ? { ko: "키프로스판", en: "Cyprus edition", "zh-Hans": "塞浦路斯版" } : null;
 const copy = {
   ko: ["언어", "원본 시험지 PDF를 불러오면 문제 위에 그림판서가 나옵니다.", "시험지 PDF 불러오기", "시험지 열기", "그림판서", "불러오는 중", `${year} Grade ${band} ${edition?.ko ?? "원본"} 시험지 PDF를 선택해 주세요.`, "시험지를 표시하지 못했습니다. 다시 불러와 주세요.", "결과로 돌아가기"],
   en: ["Language", "Load the exam PDF to see the worked steps marked on each question.", "Load exam PDF", "Open exam paper", "Worked solutions", "Loading the paper…", `Choose the ${year} Grade ${band} ${edition?.en ?? "original"} exam PDF.`, "The paper could not be displayed. Please load it again.", "Return to results"],
@@ -127,6 +134,7 @@ function updateUrl() {
   const url = new URL(location.href);
   url.searchParams.set("locale", locale);
   url.searchParams.set("number", number);
+  url.searchParams.set("grade", String(grade));
   history.replaceState(null, "", url);
 }
 
@@ -204,6 +212,32 @@ async function getBoard() {
       answerInputMode: kangarooPractice.answerInputMode,
       invalidAnswer: kangarooPractice.invalidAnswer,
       onLocale: selectLocale,
+      renderStudyLink({ link, question: currentQuestion, locale: boardLocale, isFinalStep, isBoardMode, rasterReady }) {
+        link.removeAttribute("href");
+        link.removeAttribute("aria-label");
+        link.textContent = "";
+        if (!isFinalStep || !isBoardMode || !rasterReady || scoringPublisher !== practicePublisher
+          || exam.officialKey?.voidedQuestions?.includes(currentQuestion)) return false;
+        const reference = kangarooPractice.referenceFor(year, form, currentQuestion);
+        const tag = reference && window.GFIELDKangarooStudyTags?.tagFor(year, form, scoringPublisher, currentQuestion, reference.sourceConcepts);
+        const related = tag && window.GFIELDConceptPaths?.studyForTags([tag]);
+        if (!related) return false;
+        const destination = new URL(related.node.href, location.href);
+        const source = new URLSearchParams({ sourceProgram: "kangaroo", sourceYear: String(year), sourceForm: form,
+          sourceQuestions: String(currentQuestion), study: "1", studyGrade: String(grade),
+          conceptPath: related.path.id, conceptNode: related.node.id, locale: boardLocale || "ko" });
+        for (const [key, value] of source) destination.searchParams.set(key, value);
+        const displayLocale = boardLocale === "en-SG" ? "en" : boardLocale;
+        const title = related.node.title[displayLocale] || related.node.title.ko;
+        const label = displayLocale === "en" ? "Study" : displayLocale === "zh-Hans" ? "教材" : "교재";
+        const newTab = displayLocale === "en" ? "opens in a new tab" : displayLocale === "zh-Hans" ? "在新标签页打开" : "새 탭에서 열기";
+        link.href = destination.pathname + destination.search + destination.hash;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = `${label} · ${title}\u00a0↗`;
+        link.setAttribute("aria-label", `${label} · ${title} (${newTab})`);
+        return true;
+      },
       onQuestion(value) { number = value; updateUrl(); }
     });
     if (practiceCompletion) window.GFIELDSimilarPracticeCompletion.subscribe(() => board?.refreshPracticeStatus());
@@ -244,6 +278,7 @@ window.addEventListener("message", event => {
   if (!Object.hasOwn(copy, message.locale)) return;
   const maxNumber = form === "3-4" ? 24 : 30;
   if (!Number.isInteger(message.number) || message.number < 1 || message.number > maxNumber) return;
+  grade = gradeForForm(message.grade ?? grade, form);
   selectLocale(message.locale);
   number = message.number;
   updateUrl();

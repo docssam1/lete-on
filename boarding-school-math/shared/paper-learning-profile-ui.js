@@ -47,7 +47,7 @@
       const rawTags = reference.sourceConcepts || [];
       const mapped = window.GFIELDKangarooStudyTags?.tagFor(identity.year, identity.form, bankEdition, number, rawTags);
       const related = mapped === id ? window.GFIELDConceptPaths?.studyForTags([id]) : null;
-      return rawTags.includes(id) || related ? { identity, number, title: reference.title, related } : null;
+      return rawTags.includes(id) || related ? { identity, grade: record.grade, number, title: reference.title, related } : null;
     }
     const questions = record.reviewQuestions;
     if (questions) {
@@ -69,7 +69,7 @@
     return locale === "en-SG" ? "en" : locale || "ko";
   }
   function kangarooBoardLink(match, label, ariaLabel) {
-    const params = new URLSearchParams({ year: String(match.identity.year), form: match.identity.form, number: String(match.number), locale: profileLocale() });
+    const params = new URLSearchParams({ year: String(match.identity.year), form: match.identity.form, grade: String(match.grade), number: String(match.number), locale: profileLocale() });
     const link = node("a", label || "같은 개념 판서", "paper-profile-practice kangaroo-board-link");
     link.href = "./kangaroo-worked-paper.html?" + params.toString();
     link.target = "_blank";
@@ -125,7 +125,7 @@
       const links = node("span", "", "paper-profile-question-links");
       values.forEach(function (number) {
         const ariaLabel = copy.link(copy[state], number);
-        const link = kangarooBoardLink({ identity: scope.identity, number: number }, copy.number(number), ariaLabel);
+        const link = kangarooBoardLink({ identity: scope.identity, grade: record.grade, number: number }, copy.number(number), ariaLabel);
         link.dataset.kangarooReviewNumber = String(number);
         link.dataset.kangarooReviewState = state;
         link.dataset.kangarooCompletionYear = String(scope.identity.year);

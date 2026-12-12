@@ -3,6 +3,11 @@
 
   var allowedLocales = ["ko", "en", "zh-Hans"];
   var allowedForms = ["3-4", "5-6", "7-8", "9-10", "11-12"];
+  function gradeForForm(value, form) {
+    var bounds = form.split("-").map(Number);
+    var grade = Number(value);
+    return Number.isInteger(grade) && grade >= bounds[0] && grade <= bounds[1] ? grade : bounds[0];
+  }
   var copy = {
     ko: { title: "그림판서", loading: "그림판서를 여는 중입니다.", close: "닫기", fallback: "새 탭에서 그림판서 열기" },
     en: { title: "Worked solutions", loading: "Opening worked solutions…", close: "Close", fallback: "Open solutions in a new tab" },
@@ -45,7 +50,7 @@
     var requestedNumber = Number(url.searchParams.get("number"));
     var maxNumber = form === "3-4" ? 24 : 30;
     var number = Number.isInteger(requestedNumber) && requestedNumber >= 1 && requestedNumber <= maxNumber ? requestedNumber : 1;
-    return { url: url, locale: locale, form: form, year: year, number: number, pair: year + "|" + form };
+    return { url: url, locale: locale, form: form, year: year, grade: gradeForForm(url.searchParams.get("grade"), form), number: number, pair: year + "|" + form };
   }
 
   function ensureDialog() {
@@ -97,6 +102,7 @@
     frame.contentWindow.postMessage({
       type: "gfield:kangaroo-board-open",
       number: request.number,
+      grade: request.grade,
       locale: request.locale
     }, window.location.origin);
   }
@@ -158,6 +164,7 @@
       childUrl.searchParams.set("year", String(request.year));
       childUrl.searchParams.set("form", request.form);
       childUrl.searchParams.set("number", String(request.number));
+      childUrl.searchParams.set("grade", String(request.grade));
       childUrl.searchParams.set("locale", request.locale);
       childUrl.searchParams.set("embedded", "1");
       frame.src = childUrl.href;

@@ -36,6 +36,16 @@
     const overlay = el("marks");
     const languages = [...dialog.querySelectorAll("[data-board-locale]")];
     const questionNav = el("questions");
+    const studyLinkHost = typeof options.renderStudyLink === "function" ? document.createElement("p") : null;
+    const studyLink = studyLinkHost ? document.createElement("a") : null;
+    if (studyLinkHost) {
+      studyLinkHost.className = "paper-board-study-link";
+      studyLinkHost.hidden = true;
+      studyLink.target = "_blank";
+      studyLink.rel = "noopener noreferrer";
+      studyLinkHost.append(studyLink);
+      el("explanation").after(studyLinkHost);
+    }
     const input = el("input");
     const numerator = el("numerator");
     const denominator = el("denominator");
@@ -222,6 +232,11 @@
       numerator.placeholder = ui.numerator;
       denominator.placeholder = ui.denominator;
       refreshFeedback();
+      if (studyLinkHost) {
+        const visible = options.renderStudyLink({ link: studyLink, question: question, locale: language,
+          isFinalStep: finalStep, isBoardMode: !inPractice, rasterReady: rasterState === "ready" });
+        studyLinkHost.hidden = visible !== true;
+      }
     }
     function refreshFeedback() {
       const ui = strings[language];

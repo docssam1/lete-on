@@ -634,7 +634,7 @@
   }
   function setKangarooBoardLink(link, number, locale) {
     const { form, year } = selectedKangarooPaper();
-    const query = new URLSearchParams({ number, locale });
+    const query = new URLSearchParams({ number, locale, grade: String(grade) });
     if (form !== "5-6") query.set("form", form);
     if (year !== 2025) query.set("year", year);
     link.href = `./kangaroo-worked-paper.html?${query}`;

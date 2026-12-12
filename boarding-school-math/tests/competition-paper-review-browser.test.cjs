@@ -1832,7 +1832,12 @@ test("2025 Kangaroo Grades 3–12 link review items to the matching practice in 
     const card = page.locator('[data-kangaroo-practice="13"]');
     assert.match(await card.locator("..").locator(".kangaroo-review-summary").innerText(), /내 답 B · 정답 A/);
     const boardLink = card.locator("..").locator(".kangaroo-board-link");
-    assert.match(await boardLink.getAttribute("href"), /kangaroo-worked-paper\.html\?number=13&locale=ko$/);
+    const assertWorkedRoute = async (link, expected) => {
+      const workedUrl = new URL(await link.getAttribute("href"), page.url());
+      assert.match(workedUrl.pathname, /kangaroo-worked-paper\.html$/);
+      assert.deepEqual(Object.fromEntries(workedUrl.searchParams), expected);
+    };
+    await assertWorkedRoute(boardLink, { number: "13", locale: "ko", grade: "6" });
     await card.locator(":scope > summary").click();
     assert.match(await card.locator(".kangaroo-practice-hint a").getAttribute("href"), /2025Grades56corrected031725-1\.pdf#page=2$/);
     await card.locator("input").fill("3");
@@ -1860,7 +1865,7 @@ test("2025 Kangaroo Grades 3–12 link review items to the matching practice in 
     await page.locator(".review-form-actions button[type=submit]").click();
     const gradeSevenCard = page.locator('[data-kangaroo-practice="17"]');
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 30);
-    assert.match(await gradeSevenCard.locator("..").locator(".kangaroo-board-link").getAttribute("href"), /number=17&locale=zh-Hans&form=7-8$/);
+    await assertWorkedRoute(gradeSevenCard.locator("..").locator(".kangaroo-board-link"), { number: "17", locale: "zh-Hans", grade: "7", form: "7-8" });
     assert.match(await gradeSevenCard.locator(".report-review-source-link").getAttribute("href"), /2025Grades78print\.pdf#page=3$/);
     await page.locator("#review-grade").selectOption("4");
     assert.match(await page.locator("#kangaroo-paper").getAttribute("href"), /2025Grades34printCorr012725\.pdf$/);
@@ -1868,21 +1873,21 @@ test("2025 Kangaroo Grades 3–12 link review items to the matching practice in 
     assert.match(await page.locator("#score-estimate-value").innerText(), /0 \/ 96/);
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 24);
     const gradeFourCard = page.locator('[data-kangaroo-practice="19"]');
-    assert.match(await gradeFourCard.locator("..").locator(".kangaroo-board-link").getAttribute("href"), /number=19&locale=zh-Hans&form=3-4$/);
+    await assertWorkedRoute(gradeFourCard.locator("..").locator(".kangaroo-board-link"), { number: "19", locale: "zh-Hans", grade: "4", form: "3-4" });
     assert.match(await gradeFourCard.locator(".report-review-source-link").getAttribute("href"), /2025Grades34printCorr012725\.pdf#page=4$/);
     await page.locator("#review-grade").selectOption("10");
     await page.locator(".review-form-actions button[type=submit]").click();
     assert.match(await page.locator("#score-estimate-value").innerText(), /0 \/ 120/);
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 30);
     const gradeTenCard = page.locator('[data-kangaroo-practice="29"]');
-    assert.match(await gradeTenCard.locator("..").locator(".kangaroo-board-link").getAttribute("href"), /number=29&locale=zh-Hans&form=9-10$/);
+    await assertWorkedRoute(gradeTenCard.locator("..").locator(".kangaroo-board-link"), { number: "29", locale: "zh-Hans", grade: "10", form: "9-10" });
     assert.match(await gradeTenCard.locator(".report-review-source-link").getAttribute("href"), /2025Grades910printCorr012725\.pdf#page=4$/);
     await page.locator("#review-grade").selectOption("12");
     await page.locator(".review-form-actions button[type=submit]").click();
     assert.match(await page.locator("#score-estimate-value").innerText(), /0 \/ 120/);
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 30);
     const gradeTwelveCard = page.locator('[data-kangaroo-practice="29"]');
-    assert.match(await gradeTwelveCard.locator("..").locator(".kangaroo-board-link").getAttribute("href"), /number=29&locale=zh-Hans&form=11-12$/);
+    await assertWorkedRoute(gradeTwelveCard.locator("..").locator(".kangaroo-board-link"), { number: "29", locale: "zh-Hans", grade: "12", form: "11-12" });
     assert.match(await gradeTwelveCard.locator(".report-review-source-link").getAttribute("href"), /2025Grades1112printCorr012725\.pdf#page=4$/);
     await page.locator('[data-kangaroo-year="2024"]').click();
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 0);
