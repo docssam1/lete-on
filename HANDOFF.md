@@ -1,8 +1,21 @@
+### 2026-12-13 · Math Kangaroo 2019 키프로스판 Grade 7–8 재검수
+
+- 30문항 가운데 28문항은 같은 조건으로 풀리는 대회 주최 측 해설과 대조했다. 6번은 영문과 그리스어가 서로 다른 수를 묻는 무효 문항이다. 16번은 키프로스판과 세르비아판에 같은 식 다섯 개가 나온다. 세르비아판은 최솟값을 묻고 키프로스판은 최댓값을 묻는다. 다섯 식을 직접 계산해 키프로스 공식 답안과 대조했다. 외장 `boarding-kangaroo-2019-official-review-20261213`의 `verified-cyprus-g78-2019-*.tsv`에 문항과 쪽, 판본 차이, 근거 파일을 기록했다. [키프로스 주최 측 자료](https://thalescyprus.com/past-competitions/) · [크로아티아 2019 공식 자료](https://old.matematika.hr/klokan/2019/zadaci-rjesenja-rang-liste/) · [프랑스 공식 해설](https://www.mathkang.org/pdf/kangourou2019c4corr.pdf) · [노르웨이 공식 해설](https://www.matematikksenteret.no/sites/default/files/attachments/Kenguru/Cadet%202019%20l%C3%B8sninger.pdf) · [UKMT 공식 해설](https://ukmt.org.uk/wp-content/uploads/2023/08/grey-2019-s.pdf) · [세르비아 공식 판본](https://dms.rs/wp-content/uploads/2019/06/cadetFinale2019lat.pdf#page=3)
+- Hermes OpenAI API의 `gpt-6-luna`가 5·8·11번을 보완했다. 5번은 원본에서 흐린 두 변을 표시하고 네 꼭짓점에 각각 세 선분이 만난다는 근거로 한붓그리기 여부를 판단한다. 8번은 가능한 두 쪽수 중 선택지에 있는 답을 고르는 이유를 설명한다. 11번은 시험지의 그리스어 문장 오자를 그림과 영문으로 확인했다. Codex가 5번의 결론 단계 표시 위치와 10번 유사문제의 한국어 계산 설명을 바로잡았다.
+- 메인 `54defc21a`의 공개 파일 4개 SHA-256이 일치했다. 회귀 검사 6건, 실제 원본의 단계별 그림·설명 동기화와 유사문제 채점을 한국어·영어·싱가포르 중국어에서 확인했다. 외장에 `2019-g78-browser-live.log`와 `2019-g78-sha-live.log`를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49022019221)
+- 2019년 다섯 학년군 144문항의 등록 정답 문자가 키프로스 공식 표와 일치했다. Grade 3–4 A4 원본 10쪽을 다시 렌더링했다. 외장에 `2019-all-bands-official-answer-letters.log`와 `2019-g34-paper-a4.log`를 보관한다. Grade 3–4의 문항별 공식 상세 해설 대조를 시작했다.
+
+### 2026-12-13 · Math Kangaroo 2025 미국판 다섯 학년군 검수
+
+- Grade 9–10과 Grade 11–12 각각 30문항의 원문·그림·보기와 미국 공식 답을 주최 측 해설과 대조했다. 앞서 확인한 Grade 3–8의 84문항을 포함해 144문항 전체에 대조 근거가 있다. 후기 두 학년군의 문항·쪽·판본 차이와 PDF 체크섬은 외장 `boarding-kangaroo-2025-official-review-20261213`의 검증표에 기록했다. [크로아티아 주최 측 자료](https://matematika.hr/klokan/2025/) · [오스트리아 Junior 해설](https://www.kaenguru.at/files/problems/2025_Junior_Loesungen.pdf) · [오스트리아 Student 해설](https://www.kaenguru.at/files/problems/2025_Student_Loesungen.pdf) · [네덜란드 wizEXPERT 해설](https://www.w4kangoeroe.nl/kangoeroe/application/files/4317/4531/4133/Uitwerkingen_wizEXPERT_2025.pdf) · [러시아 지역 주최 측 해설](https://drschool.ru/wp-content/uploads/2025/08/2024-2025_Kenguru_razbor.pdf#page=30)
+- Grade 11–12 26번과 30번은 삼각형의 밑변과 높이를 써서 넓이를 비교하는 공식 해설을 참고해 그림판서를 바꿨다. Hermes OpenAI API의 `gpt-6-luna`가 작성하고 Codex가 넓이 관계, 그림 표시와 좁은 화면을 검수해 정리했다. SASMO 회귀 검사는 현재 제목과 시험지 선택 동작을 확인하도록 갱신했다.
+- 메인 `a55d905af`을 배포했다. 공개 파일 3개의 SHA-256이 일치했고 회귀 71건이 통과했다. 다섯 학년군의 공개 화면에서 실제 미국판 PDF, 문항 144개, 한국어·영어·싱가포르 중국어 판서 309단계, 유사문제 144개와 채점 결과 링크 432개를 확인했다. 마지막 두 판서는 320×740, 740×360, 1280×800 화면으로 별도 검수했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49021365110)
+
 ### 2026-12-13 · Math Kangaroo 2025 미국판 Grade 3–8 대조
 
 - Grade 3–4 24문항, Grade 5–6 30문항, Grade 7–8 30문항의 원문·그림·보기와 미국 공식 정답표를 확인했다. 84문항 모두 다른 국가의 같은 문제에 대한 주최 측 상세 해설 또는 미국 주최 측 해설과 대조했다. 보기 순서, 점 이름, 그림 회전 등 판본 차이는 외장 `boarding-kangaroo-2025-official-review-20261213`의 `verified-g*-2025-*.tsv`에 기록했다. [크로아티아 주최 측 자료](https://matematika.hr/klokan/2025/) · [러시아 지역 주최 측 해설](https://drschool.ru/wp-content/uploads/2025/08/2024-2025_Kenguru_razbor.pdf) · [오스트리아 Benjamin 해설](https://www.kaenguru.at/files/problems/2025_Benjamin_Loesungen.pdf) · [네덜란드 주최 측 자료](https://www.w4kangoeroe.nl/kangoeroe/index.php/historie/antwoorden-en-uitwerkingen) · [미국 주최 측 5–6학년 29번 풀이](https://mathkangaroo.org/mks/engaging-problems-and-enjoyable-solutions/)
 - 공개 화면에 실제 미국판 시험지와 미국 공식 정답표를 넣어 세 언어에서 84문항의 판서 180단계와 채점 결과의 문항별 링크 252개를 검증했다. 84개 유사문제의 오답·정답 입력을 확인했다. 브라우저에는 완료 표시만 저장됐다. 320×740 세로와 740×360 가로를 확인했다. 외장 `2025-g*-completion-live.log`에 실제 결과가 있다.
-- Hermes OpenAI API `gpt-6-luna`가 크로아티아판 대응 후보를 작성했다. Codex가 원본 그림과 조건을 확인하며 Grade 5–6 19번의 격자 크기를 4×4로 바로잡고 후보와 확정 목록을 구분했다. Grade 9–10과 11–12는 후보 목록과 추가 공식 PDF를 확보했으며 문항별 판본 대조를 이어간다.
+- Hermes OpenAI API `gpt-6-luna`가 크로아티아판 대응 후보를 작성했다. Codex가 원본 그림과 조건을 확인하며 Grade 5–6 19번의 격자 크기를 4×4로 바로잡고 후보와 확정 목록을 구분했다.
 
 ### 2026-12-13 · Math Kangaroo 2026 판서 배포와 2025 Grade 7–8 대조
 
