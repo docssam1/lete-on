@@ -74,6 +74,9 @@ test("year and form routes preserve LIVE archives including all four 2026 forms"
     return forms.map((form) => ({ programId, year, form, route: library.archiveRoute(programId, year, form) }));
   }));
   assert.equal(contests.length, 270);
+  assert.equal(contests.reduce((total, contest) => total + library.formatFor(contest.programId, contest.year, contest.form).itemCount, 0), 6600);
+  const catalogRows = fs.readFileSync(path.join(__dirname, "../competition/amc-original-source-catalog.csv"), "utf8").trimEnd().split(/\r?\n/);
+  assert.equal(catalogRows.length - 1, contests.length);
   assert.equal(new Set(contests.map((contest) => contest.route)).size, 270);
   contests.forEach(({ programId, year, form, route }) => {
     assert.match(route, /^https:\/\/live\.poshenloh\.com\/past-contests\/(?:amc8|amc10|amc12|aime)\//);
@@ -108,6 +111,23 @@ test("Chinese web routes retain all checked paper and question identities withou
   assert.equal(library.chineseStudyRoute("amc8", 2017, ""), "");
   assert.equal(library.chineseStudyRoute("amc10", 2021, "E"), "");
   assert.equal(library.chineseStudyRoute("aime", 2025, "II", 0), "");
+});
+
+test("2026 English problem PDFs are registered for exactly the four AMC 10/12 forms while LIVE routes remain unchanged", function () {
+  const pdfs = {
+    "amc10:2026:A": "https://www.thethinkacademy.com/blog/wp-content/uploads/2026/11/2026-AMC-10A-Paper.pdf",
+    "amc10:2026:B": "https://www.thethinkacademy.com/blog/wp-content/uploads/2026/11/2026-AMC-10B-Paper.pdf",
+    "amc12:2026:A": "https://www.thethinkacademy.com/blog/wp-content/uploads/2026/11/2026-AMC-12A-Paper.pdf",
+    "amc12:2026:B": "https://www.thethinkacademy.com/blog/wp-content/uploads/2026/11/2026-AMC-12B-Paper.pdf"
+  };
+  for (const [key, url] of Object.entries(pdfs)) {
+    const [program, year, form] = key.split(":");
+    assert.deepEqual(library.officialBookletFor(program, year, form), { problems: url });
+    assert.equal(library.archiveRoute(program, year, form), `https://live.poshenloh.com/past-contests/${program}/${year}${form}`);
+    assert.equal(library.printRoute(program, year, form), `https://live.poshenloh.com/images/past-contests/pdf/${program}-${year}${form}-exam.pdf`);
+    assert.equal(library.answerRoute(program, year, form), `https://live.poshenloh.com/past-contests/${program}/${year}${form}/answers`);
+    assert.equal(library.solutionsRoute(program, year, form), `https://live.poshenloh.com/past-contests/${program}/${year}${form}/solutions`);
+  }
 });
 
 test("AMC 12 yearly formats preserve historical item counts, time, and score rules", function () {

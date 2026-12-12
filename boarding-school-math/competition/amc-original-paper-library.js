@@ -145,6 +145,18 @@
     "amc10:2022:B": Object.freeze({
       problems: "https://www.isinj.com/mt-amc10/2022-AMC-10B-Problems.pdf"
     }),
+    "amc10:2026:A": Object.freeze({
+      problems: "https://www.thethinkacademy.com/blog/wp-content/uploads/2026/11/2026-AMC-10A-Paper.pdf"
+    }),
+    "amc10:2026:B": Object.freeze({
+      problems: "https://www.thethinkacademy.com/blog/wp-content/uploads/2026/11/2026-AMC-10B-Paper.pdf"
+    }),
+    "amc12:2026:A": Object.freeze({
+      problems: "https://www.thethinkacademy.com/blog/wp-content/uploads/2026/11/2026-AMC-12A-Paper.pdf"
+    }),
+    "amc12:2026:B": Object.freeze({
+      problems: "https://www.thethinkacademy.com/blog/wp-content/uploads/2026/11/2026-AMC-12B-Paper.pdf"
+    }),
     "aime:2019:I": Object.freeze({
       solutions: "https://www.isinj.com/mt-aime/2019AIME-ISolutions.pdf"
     }),
