@@ -169,18 +169,24 @@
     const locale = document.documentElement.lang || "ko";
     const lexicon = locale.startsWith("en")
       ? { exact: (rank, percentile) => `Published results · national rank ${rank} · percentile ${percentile}`, missing: "This score does not appear in the published table.",
-          withheld: "The published table lists conflicting percentiles. Comparison is pending.", source: "National score table ↗" }
+          withheld: "The published table lists conflicting percentiles. Comparison is pending.", source: "National score table ↗",
+          awardMatch: rank => `Same score on the winners list · national rank ${rank}`, awardMissing: "This score is absent from the published top 20 ranks.", awardSource: "National winners list ↗" }
       : locale.startsWith("zh")
       ? { exact: (rank, percentile) => `往届成绩对照 · 全国第 ${rank} 名 · 百分位数 ${percentile}`, missing: "公布的成绩表未列出该分数。",
-          withheld: "公布的成绩表存在不一致的百分位数，暂缓对照。", source: "全国成绩表 ↗" }
+          withheld: "公布的成绩表存在不一致的百分位数，暂缓对照。", source: "全国成绩表 ↗",
+          awardMatch: rank => `全国获奖名单同分名次 · 第 ${rank} 名`, awardMissing: "公布的前20名中未列出该分数。", awardSource: "全国获奖名单 ↗" }
       : { exact: (rank, percentile) => `공개 성적 기준 · 전국 ${rank}위 · 백분위 ${percentile}`, missing: "공개 점수표에 이 점수가 없어요.",
-          withheld: "공식 표의 백분위가 서로 달라 비교를 보류했어요.", source: "전국 점수표 ↗" };
-    const text = reference.withheld ? lexicon.withheld : reference.rank == null ? lexicon.missing : lexicon.exact(reference.rank, reference.percentile);
+          withheld: "공식 표의 백분위가 서로 달라 비교를 보류했어요.", source: "전국 점수표 ↗",
+          awardMatch: rank => `전국 수상자 표의 같은 점수 · ${rank}위`, awardMissing: "공개 1–20위 표에 같은 점수가 없어요.", awardSource: "전국 수상자 표 ↗" };
+    let text;
+    if (reference.rankOnly) text = reference.rank == null ? lexicon.awardMissing : lexicon.awardMatch(reference.rank);
+    else if (reference.withheld) text = lexicon.withheld;
+    else text = reference.rank == null ? lexicon.missing : lexicon.exact(reference.rank, reference.percentile);
     const link = document.createElement("a");
     link.href = reference.sourceUrl;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    link.textContent = lexicon.source;
+    link.textContent = reference.rankOnly ? lexicon.awardSource : lexicon.source;
     host.dataset.contentOriginal = "";
     host.append(`${reference.year} · Grade ${reference.grade} · ${text} `, link);
   }

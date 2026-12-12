@@ -245,8 +245,29 @@
       ],
     },
   };
+  // Each 2026 list is ordered by the published national rank, from 1 to 20.
+  const awardScores2026 = {
+    3: [96,93,92,91,90,89,88,87,86,85,84,83,82,81,80,79,78,77,76,75],
+    4: [96,93,92,91,90,89,88,87,86,85,84,83,82,81,80,79,78,77,76,75],
+    5: [120,117,116,115,114,113,112,111,110,109,108,107,106,105,104,103,102,101,100,99],
+    6: [120,117,116,115,114,113,112,111,110,109,108,107,106,105,104,103,102,101,100,99],
+    7: [120,117,116,115,113,112,111,110,109,108,107,106,105,104,103,102,101,100,99,98],
+    8: [120,117,116,115,113,112,111,110,109,108,107,106,105,104,103,102,101,100,99,98],
+    9: [120,117,116,115,113,112,111,110,108,107,106,105,104,103,102,101,100,99,98,97],
+    10: [120,117,116,115,114,112,111,110,106,104,103,102,101,100,98,97,96,95,94,93],
+    11: [120,117,116,115,112,111,110,108,107,106,105,102,101,100,99,98,97,96,95,94],
+    12: [120,117,115,111,110,107,105,101,100,94,93,92,91,90,89,88,87,86,84,83],
+  };
   function referenceFor(year, grade, score) {
     if (![year, grade, score].every(Number.isInteger) || score < 0 || score > (grade <= 4 ? 96 : 120)) return null;
+    const awardScores = year === 2026 ? awardScores2026[grade] : undefined;
+    if (awardScores) {
+      const index = awardScores.indexOf(score);
+      const sourceUrl = `https://mathkangaroo.org/mks/national-and-state-winners/grade-${grade}-national-winners/`;
+      return {
+        year, grade, score, rank: index < 0 ? null : index + 1, percentile: null, rankOnly: true, sourceUrl,
+      };
+    }
     const table = tables[year]?.[grade];
     const withheld = year === 2025 && grade === 10;
     if (!table && !withheld) return null;

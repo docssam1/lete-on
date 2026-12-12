@@ -1,3 +1,8 @@
+### 2026-12-12 · Math Kangaroo 2026 전국 순위 비교
+
+- 2026년 Grade 3–12 채점 결과에 공식 전국 수상자 표의 같은 학년·점수에 해당하는 1–20위 200개를 연결했다. 표에 점수가 없으면 비교할 점수가 없다고 표시한다. 2026 공식 통계에서는 전국 점수별 인원표가 확인되지 않아 백분위가 제공되지 않는다. [공식 전국 순위](https://mathkangaroo.org/mks/national-and-state-winners/) · [공식 통계](https://mathkangaroo.org/mks/about-math-kangaroo/statistics/)
+- Chrome에서 공식 점수·순위 200개와 표에 없는 학년·점수 조합 962개를 대조했다. 실제 2026 답안 PDF 채점, 수동 채점 미완료, 같은 105점의 Grade 7·11 비교, 320px의 한·영·싱가포르 중국어 전환, 2025년 백분위 표시를 확인했다. 단위 검사 15건과 경시 브라우저 회귀 3건이 통과했다. 외장 `2026-statistics-audit/browser-ranks-local.log`에 근거가 있다.
+
 ### 2026-12-12 · Math Kangaroo 2025 Grade 11–12 그림판서와 유사문제
 
 - Grade 11·12의 공식 기출 채점 결과에 한국어·영어·싱가포르 중국어 그림판서 30문항 64단계와 지필드 창작 유사문제 30개를 연결했다. Grade 3–4부터 11–12까지 2025년 다섯 학년군에 같은 흐름을 제공한다. 시험지는 주최 측 PDF를 열어 인쇄하고, 판서는 그 PDF의 해시를 브라우저에서 대조한 뒤 원본 위에 표시한다. [공식 시험지](https://mathkangaroo.org/mks/wp-content/uploads/2026/11/2025Grades1112printCorr012725.pdf)

@@ -224,6 +224,15 @@ test("Math Kangaroo published ranks match year and grade and do not interpolate 
   assert.equal(ranks.referenceFor(2025, 8, 3).rank, null);
   assert.equal(ranks.referenceFor(2025, 10, 96).rank, null);
   assert.equal(ranks.referenceFor(2025, 10, 96).withheld, true);
-  assert.equal(ranks.referenceFor(2026, 7, 75), null);
+  const award = ranks.referenceFor(2026, 7, 105);
+  assert.equal(award.rankOnly, true);
+  assert.equal(award.rank, 13);
+  assert.equal(award.percentile, null);
+  assert.match(award.sourceUrl, /grade-7-national-winners\/$/);
+  assert.equal(ranks.referenceFor(2026, 11, 105).rank, 11);
+  assert.equal(ranks.referenceFor(2026, 7, 75).rank, null);
+  assert.equal(ranks.referenceFor(2026, 7, 114).rank, null);
+  assert.equal(ranks.referenceFor(2026, 3, 97), null);
+  assert.equal(ranks.referenceFor(2026, 13, 120), null);
   assert.equal(ranks.referenceFor(2025, 3, 120), null);
 });

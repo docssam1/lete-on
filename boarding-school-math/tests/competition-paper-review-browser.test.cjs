@@ -1546,7 +1546,11 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
       await page.getByRole("button", { name: "결과 보기" }).click();
       assert.match(await page.locator("#score-estimate-value").innerText(), new RegExp(points + " / 120"));
       const comparison = page.locator("#official-percentile-result");
-      if (year === 2026) assert.equal(await comparison.isHidden(), true);
+      if (year === 2026) {
+        assert.match(await comparison.innerText(), /Grade 7 · 전국 수상자 표의 같은 점수 · 1위/);
+        assert.doesNotMatch(await comparison.innerText(), /백분위/);
+        assert.match(await comparison.locator("a").getAttribute("href"), /grade-7-national-winners\/$/);
+      }
       if (year === 2025) assert.match(await comparison.innerText(), /Grade 7 · 공개 성적 기준 · 전국 4위 · 백분위 97.8/);
       if (year === 2024) assert.match(await comparison.innerText(), /Grade 7 · 공개 성적 기준 · 전국 8위 · 백분위 97.7/);
       assert.equal(await page.locator("#kangaroo-result-solutions").getAttribute("href"), library.paperFor(7, year).solutionUrl);
