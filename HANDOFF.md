@@ -2,6 +2,8 @@
 
 - 2025년 Grade 10의 공식 전국표와 지역별 표 49개의 전국 순위·백분위 열을 대조했다. 92개 점수의 전국 순위가 모두 일치한다. 91개 점수는 백분위도 일치한다. 96점의 전국 순위는 17위이며, 전국 PDF와 지역별 표에 실린 백분위는 77.4와 83.2로 갈린다. 96점에는 순위와 공식 표의 불일치 안내를 표시한다. 괌 링크에서는 2025년 표를 확인하지 못했다. [전국표](https://mathkangaroo.org/mks/wp-content/uploads/2025/05/2025_Grade-10_National-Ranking.pdf) · [일리노이 표](https://mathkangaroo.org/mks/national-and-state-winners/il-state-ranking/) · [매사추세츠 표](https://mathkangaroo.org/mks/national-and-state-winners/ma-state-ranking/) · [버지니아 표](https://mathkangaroo.org/mks/national-and-state-winners/va-state-ranking/)
 - 공식 2025 시험 답안 PDF로 96점을 채점해 320px에서 한·영·싱가포르 중국어로 확인했다. 표 전체 92개 점수와 미등재 29개 점수, 70점의 백분위 51.9, 같은 점수의 다른 학년·회차 비교를 검수했다. 단위 15건과 브라우저 회귀 3건을 통과했다. PDF·데이터 검수 스킬을 사용했다. 외장 `official-catalogues-20261212/grade10-2025-crosscheck`에 출처 대조와 브라우저 검수 로그가 있다.
+- Pages 실행 `48936503442`에서 `f1e032870`을 배포했다. 공개 파일 세 개가 커밋과 SHA-256이 일치한다. 실제 공개 주소에서 공식 답안 PDF 채점과 92개 점수 대조, 29개 미등재 점수, 320px 세 언어, 다른 학년과 연도의 비교를 다시 확인했다. 2024–2026 세 해의 Grade 3–12 전체 조회 3,486건을 공식 자료와도 대조했다. 공개 검사와 전체 조회 로그는 같은 외장 폴더에 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48936503442)
+- MAA 공개 성적표 학년도 선택은 2025–26까지다. 2026년 가을 AMC 10·12 A/B 네 회차의 점수별 인원 근거는 여전히 미확보다. [MAA 공개 성적표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
 
 ### 2026-12-12 · Math Kangaroo 2026 전국 순위 비교
 
