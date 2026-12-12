@@ -80,6 +80,61 @@ test.after(async function () {
   await new Promise(function (resolve) { server.close(resolve); });
 });
 
+test("a worked step can show a different PDF page without changing crop coordinates", async function () {
+  const page = await browser.newPage({ viewport: { width: 320, height: 740 }, reducedMotion: "reduce" });
+  try {
+    await page.route("**/competition/sasmo-worked-review.js?*", route => route.fulfill({
+      contentType: "text/javascript",
+      body: `
+        const text = { ko: "도형", en: "Diagram", "zh-Hans": "图" };
+        const next = { ko: "다음 쪽 도형", en: "Diagram on the next page", "zh-Hans": "下一页的图" };
+        window.GFIELDSASMOWorkedReview = { 2022: { 3: {
+          title: text, hint: text, crop: [10, 10, 85, 85],
+          steps: [{ page: 2, title: next, text: next, marks: ["M10 10 H80"] }],
+          practice: { question: text, answer: "4" }
+        } } };
+      `
+    }));
+    await page.goto(`${baseUrl}sasmo-real-paper.html`);
+    await page.evaluate(() => {
+      const board = window.GFIELDSASMOPaperBoard.create(document.getElementById("paper-board"), "ko");
+      board.open({
+        year: 2022,
+        pdf: {
+          async getPage(number) {
+            return {
+              getViewport() { return {}; },
+              render({ canvasContext }) {
+                canvasContext.fillStyle = number === 1 ? "#ff0000" : "#0000ff";
+                canvasContext.fillRect(0, 0, canvasContext.canvas.width, canvasContext.canvas.height);
+                return { promise: Promise.resolve(), cancel() {} };
+              }
+            };
+          }
+        },
+        page: () => 1, answer: () => "A", printedKey: () => false
+      }, 3);
+    });
+    const board = page.locator("#paper-board");
+    const stage = name => board.locator(`[data-board="${name}"]`);
+    const pixel = () => stage("canvas").evaluate(canvas => Array.from(canvas.getContext("2d").getImageData(0, 0, 1, 1).data));
+    await stage("source").waitFor();
+    assert.deepEqual(await pixel(), [255, 0, 0, 255]);
+    assert.match(await stage("count").innerText(), /원본 1쪽/);
+    await stage("next").click();
+    await stage("source").waitFor();
+    assert.deepEqual(await pixel(), [0, 0, 255, 255]);
+    assert.equal(await stage("marks").locator("path").count(), 1);
+    await board.getByRole("button", { name: "English", exact: true }).click();
+    assert.match(await stage("count").innerText(), /Paper page 2/);
+    assert.equal(await stage("step-text").innerText(), "Diagram on the next page");
+    await stage("previous").click();
+    await stage("source").waitFor();
+    assert.deepEqual(await pixel(), [255, 0, 0, 255]);
+    assert.match(await stage("count").innerText(), /Paper page 1/);
+  } finally { await page.close(); }
+});
+
 test("a verified local paper scores in-browser, stores only answer-safe evidence, and drives the learning plan", { skip: !hasPrivatePaper }, async function () {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();

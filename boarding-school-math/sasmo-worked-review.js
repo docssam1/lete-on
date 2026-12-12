@@ -7,7 +7,7 @@
     ko: {
       close: "닫기", questions: "문항", languages: "언어", number: n => `${n}번`, round: "Grade 6",
       loading: "문제지를 불러오는 중입니다.", failed: "문제지를 표시하지 못했습니다. 문항 번호를 눌러 다시 열어 주세요.",
-      hint: "힌트", step: (n, total) => `${n} / ${total}단계`, answer: "정답", before: "이전 단계",
+      hint: "힌트", step: (n, total) => `${n} / ${total}단계`, page: n => `원본 ${n}쪽`, answer: "정답", before: "이전 단계",
       next: "다음 단계", practise: "유사문제 풀기", back: "판서로 돌아가기", prompt: "내 답", numerator: "분자", denominator: "분모",
       check: "답 확인", correct: "맞았어요.", invalid: "정수 또는 분수를 입력하세요.",
       retry: "다시 풀어 보세요.", choose: "보기를 고르세요.", printedKey: "지필드 풀이 · 인쇄 정답표 대조"
@@ -15,14 +15,14 @@
     en: {
       close: "Close", questions: "Questions", languages: "Language", number: n => `Question ${n}`, round: "Primary 6",
       loading: "Opening the exam paper…", failed: "The exam paper could not be displayed. Select the question to try again.",
-      hint: "Hint", step: (n, total) => `Step ${n} of ${total}`, answer: "Answer", before: "Previous step",
+      hint: "Hint", step: (n, total) => `Step ${n} of ${total}`, page: n => `Paper page ${n}`, answer: "Answer", before: "Previous step",
       next: "Next step", practise: "Try a similar problem", back: "Back to the board", prompt: "Your answer", numerator: "Numerator", denominator: "Denominator",
       check: "Check answer", correct: "Correct.", invalid: "Enter a whole number or a fraction.", retry: "Try again.", choose: "Choose an answer.", printedKey: "GFIELD solution · checked against the printed key"
     },
     "zh-Hans": {
       close: "关闭", questions: "题号", languages: "语言", number: n => `第${n}题`, round: "小六",
       loading: "正在打开试卷……", failed: "无法显示试卷。请点击题号重试。",
-      hint: "提示", step: (n, total) => `第${n}步，共${total}步`, answer: "答案", before: "上一步",
+      hint: "提示", step: (n, total) => `第${n}步，共${total}步`, page: n => `试卷第${n}页`, answer: "答案", before: "上一步",
       next: "下一步", practise: "做同类题", back: "返回板书", prompt: "我的答案", numerator: "分子", denominator: "分母",
       check: "核对答案", correct: "答对了。", invalid: "请输入整数或分数。", retry: "再试一次。", choose: "请选择一个答案。", printedKey: "GFIELD解法 · 已对照印刷答案表"
     }
@@ -49,6 +49,7 @@
     let feedback = null;
     let rasterState = "loading";
     let activeCrop = null;
+    let activePageNumber = null;
     let renderGeneration = 0;
     let renderTask = null;
 
@@ -145,7 +146,8 @@
       dialog.dataset.paper = rasterState;
       setText("title", `${access.year} SASMO ${ui.round} · ${ui.number(question)}`);
       const progress = step < 0 ? ui.hint : ui.step(step + 1, lesson.steps.length);
-      setText("count", access.printedKey(question) ? `${progress} · ${ui.printedKey}` : progress);
+      const pageLabel = lesson.steps.some(item => item.page !== undefined) ? ui.page(activePageNumber) : "";
+      setText("count", [progress, pageLabel, access.printedKey(question) ? ui.printedKey : ""].filter(Boolean).join(" · "));
       setText("step-title", currentStep ? currentStep.title[language] : lesson.title[language]);
       setText("step-text", currentStep ? currentStep.text[language] : lesson.hint[language]);
       el("close").setAttribute("aria-label", ui.close);
@@ -212,10 +214,13 @@
       const ink = el("ink");
       const current = lesson.steps[step];
       const crop = current?.crop || lesson.crop;
-      const needsCrop = !activeCrop || crop.some((value, index) => value !== activeCrop[index]);
+      const pageNumber = current?.page ?? lesson.page ?? access.page(question);
+      const needsCrop = activePageNumber !== pageNumber || !activeCrop
+        || crop.some((value, index) => value !== activeCrop[index]);
       if (needsCrop) {
         cancelRender();
         activeCrop = crop;
+        activePageNumber = pageNumber;
         rasterState = "loading";
         dialog.querySelector(".paper-board-content").scrollTop = 0;
       }
@@ -228,18 +233,18 @@
       }
       drawMarks();
       refreshLabels();
-      if (needsCrop) cropPdf(crop);
+      if (needsCrop) cropPdf(pageNumber, crop);
     }
     function cancelRender() {
       renderGeneration += 1;
       if (renderTask) renderTask.cancel();
       renderTask = null;
     }
-    async function cropPdf(crop) {
+    async function cropPdf(pageNumber, crop) {
       const generation = renderGeneration;
       const [left, top, width, height] = crop;
       try {
-        const page = await access.pdf.getPage(access.page(question));
+        const page = await access.pdf.getPage(pageNumber);
         if (generation !== renderGeneration) return;
         const scale = 2.5;
         const viewport = page.getViewport({ scale, offsetX: -left * scale, offsetY: -top * scale });
@@ -269,6 +274,7 @@
       mode = "board";
       feedback = null;
       activeCrop = null;
+      activePageNumber = null;
       for (const field of inputs) field.value = "";
       renderOptions();
       typeset(el("practice-math"), lesson.practice.math);
