@@ -281,7 +281,10 @@
     const noteLink = noteElement.querySelector("a");
     noteElement.hidden = !note;
     if (note) {
-      noteElement.querySelector("span").textContent = note.text[kangarooReviewLocale()];
+      const locale = kangarooReviewLocale();
+      const noteCopy = noteElement.querySelector("span");
+      noteCopy.textContent = note.text[locale];
+      if (note.options) appendSolutionMath(noteCopy, " " + note.options, locale);
       noteLink.hidden = !note.url;
       if (note.url) {
         noteLink.href = note.url;

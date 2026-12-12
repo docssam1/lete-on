@@ -60,16 +60,24 @@
   const years = Object.freeze([2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019]);
   const scoringUrl = "https://mathkangaroo.org/mks/resources/math-kangaroo-scoring/";
   // Print editions can use their own official key when the papers differ.
+  const cyprus2019Key = {
+    url: "https://thalescyprus.com/wp-content/uploads/2019/08/KANGOUROU-MATHEMATICS-2019-_-CORRECT-ANSWERS-1.pdf",
+    fingerprint: "321f80d66af1cac609c2104a107424a12debeaaaa0092f8afd7d3346679d0f4e"
+  };
   const cyprusPrintEditions = Object.freeze({
     2019: {
       folder: "2019/08",
-      files: { 3: "LEVEL-3-4.pdf" },
+      files: { 3: "LEVEL-3-4.pdf", 5: "LEVEL-5-6.pdf" },
       officialKeys: {
         3: Object.freeze({
           band: 3,
-          url: "https://thalescyprus.com/wp-content/uploads/2019/08/KANGOUROU-MATHEMATICS-2019-_-CORRECT-ANSWERS-1.pdf",
-          fingerprint: "321f80d66af1cac609c2104a107424a12debeaaaa0092f8afd7d3346679d0f4e",
+          ...cyprus2019Key,
           answers: Object.freeze(Array.from("ECADAADBBCAEBADCECBEBABD"))
+        }),
+        5: Object.freeze({
+          band: 5,
+          ...cyprus2019Key,
+          answers: Object.freeze(Array.from("BCDEEDDCBACCCBACBDADCEDCBBDADC"))
         })
       },
       notes: {
@@ -77,7 +85,15 @@
           ko: "4번은 그림처럼 작은 조각 하나를 한 번 더 반으로 나누는 마지막 과정까지 포함하세요.",
           en: "In question 4, include the final halving of one small piece shown in the diagram.",
           "zh-Hans": "第4题请按图把其中一小块再对半切一次，算上这最后一步。"
-        } }
+        } },
+        5: {
+          text: {
+            ko: "29번은 아래 보기로 풀어 보세요.",
+            en: "Use these options for question 29.",
+            "zh-Hans": "第29题请使用以下选项。"
+          },
+          options: "(A) 1/4　(B) 1/2　(C) 2/3　(D) 3/4　(E) 3/8"
+        }
       }
     },
     2022: { folder: "2022/04", files: { 7: "7-8-Cadet-Finalized.pdf", 11: "11-12-Student-Finalized.pdf" } },
