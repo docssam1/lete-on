@@ -3,6 +3,8 @@
 - 2022년 5–6학년 원본 30문항에 한국어·영어·싱가포르 중국어 그림판서 60단계와 지필드 유사문제 30개를 연결했다. 사우디 A4 원본 34쪽을 사용한다. 14번 원본 그림의 물 깊이 표기가 지문과 달라 응시 화면과 판서 힌트에서 지문대로 25 cm를 적용한다. 16번과 25번은 미국·사우디 공식 답안표 및 사우디 원본 보기와 대조했다. [시험지](https://www.kangarooksa.org/media/cajhppn2/kangaroo2022_5_6_questions.pdf) · [공식 답안표](https://www.kangarooksa.org/media/5edes1gj/kangaroo2022_5_6_answers.pdf) · [사우디 공식 해설 목록](https://www.kangarooksa.org/en/about-kangaroo/questions-samples/)
 - 거울 경로, 주차장 차량 이동의 최소 수, 투명 종이 두 번 접기, 원 연결 숫자, 비밀번호, 전개도 다섯 개의 접힘과 줄무늬 방향, 위·앞·옆에서 본 쌓기 높이를 별도로 계산했다. 27번 B는 앞면과 더하기 표시가 맞을 때 윗면 두 줄이 긴 모서리와 평행해진다. 29번은 두 옆모양이 허용하는 낮은 높이를 윗모양 각 칸에 써서 두 옆모양을 모두 만족하는 19개를 구성한다.
 - 지필드 LEVEL UP 그림 판서 기술서와 PDF·교수설계 스킬을 적용했다. 공식 원본을 불러와 세 화면 크기에서 채점·단계 이동·유사문제·세 언어 결과 링크 90개를 검수했다. 외장 `mawhiba-2022-remaining`에 `independent-g56-solutions.log`, `browser-g56-local-final.log`, 캡처와 회귀 검사 로그가 있다.
+- Pages 실행 `48965755394`에서 `e1927a786`을 배포했다. 공개 파일 27개의 SHA-256이 커밋과 일치한다. 공개 화면에서 실제 시험지로 30문항 60단계의 세 언어와 유사문제, 결과 링크 90개, 화면 크기 세 가지를 다시 확인했다. `browser-g56-live.log`, `published-g56-hashes.log`에 근거가 있다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=5&year=2022) · [27번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2022&number=27&locale=ko) · [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48965755394)
+- 같은 해 Grade 9–10은 1–12번 판서 25단계와 유사문제 초안을 세 언어로 작성했다. 3번의 대칭 도형 세 개, 7번 마름모의 넓이 비, 12번 벌집 경로 다섯 가지를 별도로 검산했다. 외장 `mawhiba-2022-remaining`의 `g910-lessons-*.private.jsfrag`, `g910-first-twelve.log`에 근거가 있다. 13–30번 제작과 전 문항 브라우저 검수가 남았다.
 
 ### 2026-12-12 · Math Kangaroo 2022 Grade 3–4 그림판서
 
