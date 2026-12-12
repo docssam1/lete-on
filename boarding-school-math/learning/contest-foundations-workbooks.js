@@ -91,7 +91,13 @@
     appendBlocks: tr("폭이 k인 숫자 묶음을 뒤에 붙이는 것은 원래 수에 10ᵏ를 곱하고 묶음의 값을 더하는 것입니다. 앞의 0도 폭을 알려 주면 자릿수에 포함됩니다.", "Appending a block of width k multiplies the current number by 10ᵏ, then adds the block's value. A leading zero counts as a place only when the block width is stated.", "在整数后接上宽度为k的数字块，相当于原数乘10ᵏ再加上数字块的值。只有明确给出数字块宽度时，开头的0才占位。"),
     digitDivisibility: tr("4의 배수인지는 끝 두 자리로, 3이나 9의 배수인지는 각 자리 숫자의 합으로 확인하세요. 가장 큰 수를 만들 때는 큰 앞자리부터 정하고 끝 두 자리가 조건에 맞는지 살펴봅니다.", "Use the last two digits to test divisibility by 4, and the digit sum for 3 or 9. To make the greatest number, choose the largest possible prefix first, then test the final pair.", "用末两位判断能否被4整除，用各位数字和判断能否被3或9整除。求最大数时先尽量选大的前缀，再检查末两位。"),
     fractionPart: tr("분자를 분모로 나눠 정수 몫과 나머지를 찾으세요. 나머지가 있으면 진분수 부분만 뒤집고, 나머지가 0이면 정수에서 멈춥니다.", "Divide the numerator by the denominator to find the quotient and remainder. Invert only a nonzero fractional part; if the remainder is zero, stop at the integer.", "用分子除以分母，找出整数商和余数。只有余数非零时才倒置分数部分；余数为零就停在整数。"),
-    clockMotion: tr("분침은 시간당 360°, 시침은 30° 움직여 두 바늘 사이의 상대각은 시간당 330° 늘어납니다. 시작각을 더한 뒤 90°와 270°를 차례로 지나는 때를 세세요.", "The minute hand moves 360° per hour and the hour hand 30°, so their relative angle gains 330° per hour. Add the starting angle, then count crossings of 90° and 270°.", "分针每小时转360°，时针转30°，所以两针的相对角每小时增加330°。先加上初始角，再数经过90°和270°的时刻。")
+    clockMotion: tr("분침은 시간당 360°, 시침은 30° 움직여 두 바늘 사이의 상대각은 시간당 330° 늘어납니다. 시작각을 더한 뒤 90°와 270°를 차례로 지나는 때를 세세요.", "The minute hand moves 360° per hour and the hour hand 30°, so their relative angle gains 330° per hour. Add the starting angle, then count crossings of 90° and 270°.", "分针每小时转360°，时针转30°，所以两针的相对角每小时增加330°。先加上初始角，再数经过90°和270°的时刻。"),
+    primarySumDifference: tr("합에서 차이를 한 번 빼고 남은 양을 둘로 똑같이 나누세요. 작은 수를 구한 뒤 차이를 더해 큰 수도 구하고, 두 수의 합과 차를 확인하세요.", "Subtract the difference once from the sum, then split the remainder into two equal parts. Add the difference back to find the greater number, and check both the sum and difference.", "先从总和中减去一次差，再把剩下的数平均分成两份。加回这个差就得到较大的数，最后分别检验总和与差。"),
+    primaryUnitSquares: tr("행마다 실제로 차지한 단위 정사각형을 세세요. 겹친 칸은 한 번만 세고 빈칸은 세지 마세요. 테두리의 넓이는 바깥 직사각형의 칸 수에서 안쪽 직사각형의 칸 수를 빼세요.", "Count the unit squares that are covered, one row at a time. Count an overlapped square once and do not count a gap. For a border, subtract the inner rectangle's squares from the outer rectangle's.", "逐行统计被占用的单位正方形。重叠的格子只算一次，空格不计。求边框面积时，用外部长方形的方格数减去内部空长方形的方格数。"),
+    primaryGridPaths: tr("시작 칸과 바라보는 방향을 먼저 표시하세요. 한 칸 이동할 때마다 화살표 하나를 세고, 왼쪽·오른쪽 회전은 현재 진행 방향을 기준으로 해석하세요.", "Mark the starting cell and heading. Count one arrow for each square moved; left and right turns are relative to the direction you are facing.", "先标出起始格和朝向。每移动一格计一支箭头；左转和右转都以当前前进方向为准。"),
+    primaryTurnReflect: tr("행과 열을 1부터 세고 회전 방향이나 대칭축을 표시하세요. 회전 뒤에도 점 이름과 순서를 유지하고, 세로축에 반사하면 같은 행의 반대편 열을 찾으세요.", "Number rows from the top and columns from the left, starting at 1. Keep each point's name and order after a turn; reflection over a vertical line keeps the row and swaps the matching columns.", "行号从上到下、列号从左到右，均从1开始。旋转后保留点的名称和顺序；关于竖直轴反射时，行号不变，列号换到另一侧对应的位置。"),
+    primaryPlaceValue: tr("천·백·십·일의 자릿값을 구분하세요. 같은 자리의 10개를 다음 자리의 1개로 바꿔 올립니다. 가장 큰 수를 만들 때는 0이 아닌 가장 큰 숫자를 첫 자리에 두세요.", "Distinguish the thousands, hundreds, tens and ones places. Regroup 10 units of one place as 1 unit in the next place. To make the greatest number, put the greatest nonzero digit first.", "区分千位、百位、十位和个位。某一位满10个单位时，换成高一位的1个单位。组成最大数时，把最大的非零数字放在首位。"),
+    primaryPerimeter: tr("둘레는 도형 바깥을 따라 한 바퀴 잰 길이예요. 칸 도형은 칸마다 네 변을 더한 뒤, 안쪽 공용 변 하나마다 2를 빼세요. 또는 바깥에 드러난 변만 세어도 됩니다. 길이가 n칸인 열린 직선에는 양 끝을 포함해 기둥이 n+1개 필요해요.", "Perimeter is one complete lap around the outside. For a shape made of cells, count four sides per cell, then subtract 2 for each shared inside side. Or count only the exposed outside sides. An open straight run of n unit lengths needs n+1 posts, including both ends.", "周长是沿图形外侧走一圈的长度。格子图形先按每格四条边计数，再对每条内部共用边减去2；也可以只数外露边。长度为n个单位的开放直线段，连同两端需要n+1根柱子。")
   };
   function exercise(id, strand, answer, prompt, solution, recheck = false, responseFormat = typeof answer === "number" ? "integer" : "decimal-or-fraction") {
     return Object.freeze({ id, section: recheck ? "recheck" : strand, strand, responseFormat, answer, prompt, solution });
@@ -2063,7 +2069,286 @@
       tr("앞의 두 추2g와4g로 가능한 부호 차는0、±2、±4、±6입니다. 7g를 사용하지 않으면 d를 유지하고, 물체 반대쪽에 놓으면 d+7, 물체와 같은 쪽에 놓으면 d−7이에요. 절댓값을 취하고 0과 중복을 빼면 1、2、3、4、5、6、7、9、11、13g입니다. 따라서 10가지입니다.", "The first two weights give signed differences 0, ±2, ±4 and ±6. If 7g is unused, keep d; on the pan opposite the object form d+7, and on the object's pan form d−7. Take absolute values and remove zero and duplicates to get 1, 2, 3, 4, 5, 6, 7, 9, 11 and 13g. There are 10.", "前两个砝码2g和4g可形成0、±2、±4、±6。7g不用时保留d；放在物体对侧得到d+7，放在物体同侧得到d−7。取绝对值并去掉0和重复值，得到1、2、3、4、5、6、7、9、11、13g，共10种。"), true)
   ], renderMiniWorkbookVisual);
 
+  const primaryGridVisuals = Object.freeze({
+    "fnd-primary-sum-difference-01": { kind: "sum-bars", total: 59, difference: 17, label: tr("합과 차를 같은 부분과 남는 부분으로 보기", "Show a sum and difference as equal parts plus an extra part", "把和与差看成相等部分加多出部分") },
+    "fnd-primary-sum-difference-02": { kind: "sum-bars", total: 76, difference: 24, label: tr("큰 수에서 차이만큼 더한 부분", "The extra part in the greater number", "较大数多出的部分") },
+    "fnd-primary-sum-difference-r01": { kind: "sum-bars", total: 91, difference: 35, label: tr("합에서 차이를 빼고 같은 부분으로 나누기", "Split the sum after removing the difference", "减去差后平分总和") },
+    "fnd-primary-unit-squares-01": { kind: "area-border", rows: 5, columns: 6, inner: { top: 2, left: 2, bottom: 4, right: 5 }, label: tr("바깥 직사각형과 안쪽 빈 직사각형", "Outer rectangle and inner empty rectangle", "外部长方形与内部空长方形") },
+    "fnd-primary-unit-squares-02": { kind: "area-compare", a: { rows: 4, columns: 4, frameRows: 4, frameColumns: 5, missing: [[1, 1], [4, 4]], overlap: [[2, 2]], cellSize: 18 }, b: { rows: 3, columns: 5, frameRows: 4, frameColumns: 5, missing: [[1, 1], [3, 5]], overlap: [[2, 3]], cellSize: 18 }, label: tr("빠진 칸과 겹친 조각이 있는 두 그림", "Two grids with gaps and overlapping pieces", "有缺格和重叠拼片的两幅方格图") },
+    "fnd-primary-unit-squares-r01": { kind: "area-border", rows: 4, columns: 7, inner: { top: 2, left: 3, bottom: 3, right: 5 }, label: tr("바깥 직사각형과 안쪽 빈 직사각형", "Outer rectangle and inner empty rectangle", "外部长方形与内部空长方形") },
+    "fnd-primary-grid-paths-01": { kind: "grid", rows: 4, columns: 4, columnNames: "letters", start: [4, 2], markerText: "S", startHeading: "right", label: tr("시작 칸 B4와 종이 방향", "Starting cell B4 and page directions", "起始格B4与纸面方向") },
+    "fnd-primary-grid-paths-02": { kind: "grid", rows: 4, columns: 5, columnNames: "letters", start: [4, 2], markerText: "S", startHeading: "right", label: tr("시작 칸과 바라보는 방향", "Starting cell and facing direction", "起始格与面向方向") },
+    "fnd-primary-grid-paths-r01": { kind: "grid", rows: 4, columns: 5, columnNames: "letters", start: [4, 3], markerText: "S", startHeading: "up", label: tr("시작 칸과 바라보는 방향", "Starting cell and facing direction", "起始格与面向方向") },
+    "fnd-primary-turn-reflect-01": { kind: "grid", rows: 4, columns: 4, start: [2, 1], columnNames: "numbers", turn: "clockwise", label: tr("점 P가 있는 시작 칸과 시계 방향", "Starting cell P and clockwise turn", "点P的起始格与顺时针方向") },
+    "fnd-primary-turn-reflect-02": { kind: "grid", rows: 4, columns: 4, start: [3, 1], columnNames: "numbers", betweenColumns: 2, label: tr("세로 대칭축과 점 P", "Vertical mirror line and point P", "竖直对称轴与点P") },
+    "fnd-primary-turn-reflect-r01": { kind: "grid", rows: 4, columns: 4, start: [4, 2], columnNames: "numbers", turn: "clockwise", label: tr("점 P가 있는 시작 칸과 시계 방향", "Starting cell P and clockwise turn", "点P的起始格与顺时针方向") },
+    "fnd-primary-perimeter-01": { kind: "grid", rows: 3, columns: 4, occupied: [[1,1],[1,2],[1,3],[1,4],[2,1],[2,2],[2,3],[2,4],[3,1],[3,2],[3,3],[3,4]], outline: true, label: tr("단위 칸으로 된 직사각형의 바깥 경계", "Outside boundary of a unit-square rectangle", "单位方格长方形的外边界") },
+    "fnd-primary-perimeter-02": { kind: "grid", rows: 2, columns: 3, occupied: [[1,1],[1,2],[1,3],[2,1]], outline: true, label: tr("단위 칸 네 개로 만든 L자", "L shape made of four unit squares", "由四个单位方格组成的L形") },
+    "fnd-primary-perimeter-r01": { kind: "grid", rows: 3, columns: 3, occupied: [[1,2],[1,3],[2,1],[2,2],[2,3],[3,1],[3,2],[3,3]], outline: true, label: tr("한 모서리 칸이 빠진 정사각형 배열", "Square arrangement with one corner missing", "缺少一个角格的方格排列") }
+  });
+
+  function primaryGridSvg(model, locale) {
+    const cell = model.cellSize || 25;
+    const left = model.columnNames ? 32 : 12;
+    const top = 25;
+    const width = left + (model.frameColumns || model.columns) * cell + 12;
+    const height = top + (model.frameRows || model.rows) * cell + 24;
+    const occupied = new Set((model.occupied || []).map(([row, column]) => row + ":" + column));
+    const missing = new Set((model.missing || []).map(([row, column]) => row + ":" + column));
+    const arrows = { up: [0, -1], right: [1, 0], down: [0, 1], left: [-1, 0] };
+    const isOccupied = (row, column) => model.kind === "area-border" || !model.occupied || occupied.has(row + ":" + column);
+    const isBorderCell = (row, column) => {
+      if (model.kind !== "area-border") return true;
+      const inner = model.inner;
+      return row < inner.top || row > inner.bottom || column < inner.left || column > inner.right;
+    };
+    const marks = [];
+    for (let row = 1; row <= model.rows; row += 1) {
+      for (let column = 1; column <= model.columns; column += 1) {
+        const x = left + (column - 1) * cell;
+        const y = top + (row - 1) * cell;
+        const key = row + ":" + column;
+        const present = isOccupied(row, column) && !missing.has(key);
+        const fill = present && isBorderCell(row, column) ? "#d8e8dc" : "#fff";
+        marks.push(`<rect x="${x}" y="${y}" width="${cell}" height="${cell}" fill="${fill}" stroke="#53685b" stroke-width="1.2"/>`);
+        if (missing.has(key)) marks.push(`<path d="M${x + 5} ${y + 5}L${x + cell - 5} ${y + cell - 5}M${x + cell - 5} ${y + 5}L${x + 5} ${y + cell - 5}" stroke="#9d5548" stroke-width="1.5"/>`);
+        if ((model.overlap || []).some(point => point[0] === row && point[1] === column)) {
+          marks.push(`<path d="M${x + 4} ${y + cell - 4}L${x + cell - 4} ${y + 4}M${x + 8} ${y + cell - 4}L${x + cell - 4} ${y + 8}" stroke="#526d9b" stroke-width="2"/>`);
+        }
+        if (model.outline && present) {
+          const edges = [
+            [0, -1, `M${x} ${y}H${x + cell}`], [0, 1, `M${x} ${y + cell}H${x + cell}`],
+            [-1, 0, `M${x} ${y}V${y + cell}`], [1, 0, `M${x + cell} ${y}V${y + cell}`]
+          ];
+          edges.forEach(([dr, dc, path]) => {
+            const neighbour = row + dr + ":" + (column + dc);
+            if (!isOccupied(row + dr, column + dc) || missing.has(neighbour)) marks.push(`<path d="${path}" fill="none" stroke="#9d5548" stroke-width="3"/>`);
+          });
+        }
+      }
+    }
+    const labels = [];
+    if (model.panelLabel) labels.push(`<text x="${left}" y="16" font-size="12" font-weight="700" fill="#293b32">${model.panelLabel}</text>`);
+    if (model.columnNames) {
+      for (let column = 1; column <= model.columns; column += 1) {
+        const name = model.columnNames === "letters" ? String.fromCharCode(64 + column) : String(column);
+        labels.push(`<text x="${left + (column - .5) * cell}" y="15" text-anchor="middle" font-size="11" fill="#293b32">${name}</text>`);
+      }
+      for (let row = 1; row <= model.rows; row += 1) {
+        labels.push(`<text x="${left - 9}" y="${top + (row - .5) * cell + 4}" text-anchor="middle" font-size="11" fill="#293b32">${row}</text>`);
+      }
+    }
+    let marker = "";
+    if (model.start) {
+      const [row, column] = model.start;
+      const cx = left + (column - .5) * cell;
+      const cy = top + (row - .5) * cell;
+      marker = `<circle cx="${cx}" cy="${cy}" r="8" fill="#2456c4"/><text x="${cx}" y="${cy + 3.5}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${model.markerText || "P"}</text>`;
+      if (model.startHeading) {
+        const [dx, dy] = arrows[model.startHeading];
+        const ex = cx + dx * 14;
+        const ey = cy + dy * 14;
+        const sideX = -dy * 3.2;
+        const sideY = dx * 3.2;
+        marker += `<line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="#172c36" stroke-width="2"/><path d="M${ex} ${ey}L${ex - dx * 6 + sideX} ${ey - dy * 6 + sideY}L${ex - dx * 6 - sideX} ${ey - dy * 6 - sideY}Z" fill="#172c36"/>`;
+      }
+    }
+    const axis = model.betweenColumns ? `<line x1="${left + model.betweenColumns * cell}" y1="${top - 5}" x2="${left + model.betweenColumns * cell}" y2="${top + model.rows * cell + 5}" stroke="#9d5548" stroke-width="2.5" stroke-dasharray="5 3"/>` : "";
+    const turn = model.turn === "clockwise" ? `<text x="${width - 9}" y="${height - 5}" text-anchor="end" font-size="19" fill="#2456c4">↻</text>` : "";
+    const accessible = markupText(text(model.label, locale));
+    return `<svg class="contest-primary-grid" viewBox="0 0 ${width} ${height}" role="img" aria-label="${accessible}" style="width:100%;height:auto"><title>${accessible}</title>${labels.join("")}${marks.join("")}${axis}${marker}${turn}</svg>`;
+  }
+
+  function primarySumBarsSvg(model, locale) {
+    const common = (model.total - model.difference) / 2;
+    const unit = 120 / common;
+    const commonWidth = common * unit;
+    const extraWidth = model.difference * unit;
+    const left = 112;
+    const label = markupText(text(model.label, locale));
+    const small = markupText(text(tr("작은 수", "Smaller number", "较小数"), locale));
+    const large = markupText(text(tr("큰 수", "Greater number", "较大数"), locale));
+    const shared = markupText(text(tr("같은 부분", "Equal part", "相同部分"), locale));
+    const extra = markupText(text(tr("차이만큼 더", "Extra difference", "多出的差"), locale));
+    const width = left + commonWidth + extraWidth + 16;
+    return `<svg class="contest-primary-grid" viewBox="0 0 ${width} 88" role="img" aria-label="${label}" style="width:100%;height:auto"><title>${label}</title><text x="4" y="37" font-size="11" fill="#293b32">${small}</text><text x="4" y="71" font-size="11" fill="#293b32">${large}</text><rect x="${left}" y="24" width="${commonWidth}" height="18" fill="#b9d8c2" stroke="#53685b"/><rect x="${left}" y="58" width="${commonWidth}" height="18" fill="#b9d8c2" stroke="#53685b"/><rect x="${left + commonWidth}" y="58" width="${extraWidth}" height="18" fill="#f0d797" stroke="#53685b"/><text x="${left + commonWidth / 2}" y="53" text-anchor="middle" font-size="10" fill="#293b32">${shared}</text><text x="${left + commonWidth + extraWidth / 2}" y="87" text-anchor="middle" font-size="10" fill="#293b32">${extra}</text></svg>`;
+  }
+
+  function renderPrimaryVisual(item, locale) {
+    const model = primaryGridVisuals[item.id];
+    if (model?.kind === "sum-bars") return primarySumBarsSvg(model, locale);
+    if (model?.kind === "area-compare") {
+      const a = primaryGridSvg({ ...model.a, kind: "grid", panelLabel: "A", label: tr("그림 A", "Mosaic A", "拼图A") }, locale);
+      const b = primaryGridSvg({ ...model.b, kind: "grid", panelLabel: "B", label: tr("그림 B", "Mosaic B", "拼图B") }, locale);
+      return `<div class="contest-primary-compare" role="group" aria-label="${markupText(text(model.label, locale))}" style="display:flex;align-items:center;justify-content:center;gap:2%;width:100%">${a.replace('style="width:100%;height:auto"', 'style="width:49%;height:auto"')}${b.replace('style="width:100%;height:auto"', 'style="width:49%;height:auto"')}</div>`;
+    }
+    if (model) return primaryGridSvg(model, locale);
+    if (item.id === "fnd-primary-place-value-01") return renderMiniWorkbookTable(
+      tr("덧셈을 자릿값 칸에 맞춰 쓰기", "Align the addition by place", "按数位对齐加法"),
+      [tr("수", "Number", "数"), tr("천", "Thousands", "千位"), tr("백", "Hundreds", "百位"), tr("십", "Tens", "十位"), tr("일", "Ones", "个位")],
+      [[tr("첫째 수", "First number", "第一个数"), "2", "5", "8", "6"], [tr("둘째 수", "Second number", "第二个数"), "1", "7", "4", "9"], [tr("합", "Sum", "和"), "□", "□", "□", "□"]], locale);
+    if (item.id === "fnd-primary-place-value-02") return renderMiniWorkbookTable(
+      tr("한 번씩 사용할 숫자 카드", "Digit cards to use once", "各使用一次的数字卡"),
+      [tr("카드", "Card", "卡片"), tr("숫자", "Digit", "数字")],
+      [[tr("카드 1", "Card 1", "卡片1"), "0"], [tr("카드 2", "Card 2", "卡片2"), "3"], [tr("카드 3", "Card 3", "卡片3"), "6"], [tr("카드 4", "Card 4", "卡片4"), "9"]], locale);
+    if (item.id === "fnd-primary-place-value-r01") return renderMiniWorkbookTable(
+      tr("빈 자릿값을 찾아요", "Find the missing place-value digit", "找出缺少的数位数字"),
+      [tr("수", "Number", "数"), tr("천", "Thousands", "千位"), tr("백", "Hundreds", "百位"), tr("십", "Tens", "十位"), tr("일", "Ones", "个位")],
+      [[tr("첫째 수", "First number", "第一个数"), "2", "7", "□", "6"], [tr("둘째 수", "Second number", "第二个数"), "1", "4", "5", "8"], [tr("합", "Sum", "和"), "4", "2", "3", "4"]], locale);
+    return "";
+  }
+
+  const primarySumDifferenceWorkbook = foundationWorkbook("contest-primary-sum-difference", {
+    title: tr("합과 차로 두 수 구하기", "Find two numbers from their sum and difference", "已知和与差，求两个数"),
+    subtitle: tr("차이를 한 번 덜어 내고, 남은 같은 부분을 나눠요.", "Remove the extra part once, then split the equal remainder.", "先减去一次多出的部分，再平分剩下的相等部分。"),
+    scopeNotice: tr("두 수는 양의 정수입니다. 답은 ‘작은 수’ 또는 ‘큰 수’ 가운데 문제에서 묻는 수 하나만 쓰세요. 문자로 된 방정식은 필요하지 않습니다.", "Both numbers are positive integers. Give only the requested smaller or greater number. No equation with a letter is needed.", "两个数都是正整数。只填写题目所求的较小数或较大数，不需要列含字母的方程。"),
+    conceptPages: [{
+      id: "primary-sum-difference", title: tr("같은 부분을 찾아 두 수 만들기", "Find the equal parts, then rebuild both numbers", "找出相等部分，再还原两个数"),
+      body: tr("두 수의 합에는 작은 수와 큰 수가 함께 들어 있어요. 큰 수에는 작은 수보다 차이만큼 더 들어 있습니다. 합에서 차이를 한 번 빼면 같은 부분 두 개가 남아요. 이를 똑같이 나누면 작은 수를 얻고, 여기에 차이를 더하면 큰 수가 됩니다. 마지막에는 두 수의 합과 차를 각각 확인하세요.", "The sum contains both numbers. The greater number has one extra part equal to the difference. Subtract the difference once from the sum to leave two equal parts. Split them equally to find the smaller number, then add the difference to find the greater number. Check both the sum and the difference.", "总和由两个数组成，较大的数比小的数多出一个等于差的部分。先从总和减去一次差，剩下两个相等的部分。平均分成两份得到较小数，再加上差得到较大数。最后分别检验和与差。"),
+      example: tr("두 수의 합은 42, 차는 10입니다. 42−10=32는 같은 부분 두 개의 합입니다. 32를 반으로 나누면 작은 수는 16입니다. 큰 수는 16+10=26입니다. 확인하면 16+26=42, 26−16=10입니다.", "The sum is 42 and the difference is 10. Since 42−10=32 is the total of the equal parts, half is 16, the smaller number. The greater number is 16+10=26. Check: 16+26=42 and 26−16=10.", "两个数的和是42，差是10。42−10=32是两个相等部分的总和，平均分成两份得到较小数16。较大数是16+10=26。验算：16+26=42，26−16=10。")
+    }],
+    teacherObservation: tr("학생이 차이를 한 번만 빼는지, 남은 수를 공평하게 나누는지 살펴보세요. 답이 작은 수인지 큰 수인지 표시하고, 합과 차를 각각 되돌려 확인하게 하세요.", "Check that the learner subtracts the difference once, splits the remainder equally, labels the requested number and verifies both conditions.", "检查学生是否只减去一次差、是否把余数平均分成两份、是否标明所求的是较小数还是较大数，并分别验算和与差。"),
+    reflection: tr("두 조건으로 확인하기", "Use both conditions to check", "用两个条件验算"),
+    reflectionPrompt: tr("합이 64이고 차가 18인 두 수를 구한 뒤, 더하기와 빼기로 각각 확인하세요.", "Find two numbers with sum 64 and difference 18, then check them using both addition and subtraction.", "求和为64、差为18的两个数，再分别用加法和减法验算。")
+  }, { primarySumDifference: tr("합과 차", "Sum and difference", "和与差") }, [
+    foundation("primary-sum-difference-01", "primarySumDifference", 21,
+      tr("두 수의 합은 59이고 큰 수는 작은 수보다 17만큼 큽니다. 작은 수는 얼마인가요?", "Two numbers have a sum of 59. The greater number is 17 more than the smaller one. What is the smaller number?", "两个数的和是59，较大数比较小数多17。较小数是多少？"),
+      tr("59−17=42는 같은 부분 두 개의 합입니다. 42를 반으로 나누면 작은 수는 21입니다. 큰 수는 21+17=38입니다. 확인하면 21+38=59, 38−21=17입니다.", "59−17=42 is the total of the equal parts. Half of 42 is 21. The greater number is 21+17=38. They check: 21+38=59 and 38−21=17.", "59−17=42是两个相等部分的总和。42的一半是21。较大数是21+17=38。验算：21+38=59，38−21=17。")),
+    foundation("primary-sum-difference-02", "primarySumDifference", 50,
+      tr("두 수의 합은 76이고 차는 24입니다. 큰 수를 구하세요.", "Two numbers have a sum of 76 and a difference of 24. Find the greater number.", "两个数的和是76，差是24。求较大数。"),
+      tr("76−24=52는 같은 부분 두 개의 합입니다. 한 부분은 52÷2=26입니다. 여기에 차 24를 더하면 큰 수는 50입니다. 작은 수 26과 더하면 합은 76, 차는 24입니다.", "76−24=52 is the total of the equal parts. One part is 52÷2=26. Add the difference: the greater number is 26+24=50. The pair sums to 76 and differs by 24.", "76−24=52是两个相等部分的总和。每部分是52÷2=26。加上差24，较大数为26+24=50。两数的和为76，差为24。")),
+    foundation("primary-sum-difference-r01", "primarySumDifference", 28,
+      tr("두 수의 합은 91이고 큰 수와 작은 수의 차는 35입니다. 작은 수는 얼마인가요?", "Two numbers have a sum of 91 and a difference of 35. What is the smaller number?", "两个数的和是91，较大数与较小数相差35。较小数是多少？"),
+      tr("91−35=56은 같은 부분 두 개의 합입니다. 56÷2=28이므로 작은 수는 28입니다. 큰 수는 28+35=63입니다. 확인하면 28+63=91, 63−28=35입니다.", "91−35=56 is the total of the equal parts. Since 56÷2=28, the smaller number is 28. The greater number is 28+35=63; 28+63=91 and 63−28=35.", "91−35=56是两个相等部分的总和。56÷2=28，所以较小数是28。较大数为28+35=63；28+63=91，63−28=35。"), true)
+  ], renderPrimaryVisual);
+
+  const primaryUnitSquaresWorkbook = foundationWorkbook("contest-primary-unit-squares", {
+    title: tr("한 칸씩 세어 넓이 구하기", "Count unit squares to find area", "数单位正方形求面积"),
+    subtitle: tr("행마다 세고, 빠진 칸과 겹친 칸을 구별해요.", "Count by rows and handle gaps and overlaps carefully.", "逐行统计，并留意缺格与重叠。"),
+    scopeNotice: tr("한 칸의 넓이는 1제곱 단위입니다. 답은 넓이를 이루는 단위 정사각형의 수로 쓰세요.", "Each small square is one square unit. Give the number of unit squares that make up the area.", "每个小方格的面积是1平方单位。答案写组成该面积的单位正方形个数。"),
+    conceptPages: [{
+      id: "primary-count-unit-squares", title: tr("한 줄씩 세고, 안쪽 넓이 빼기", "Count row by row; subtract an inner rectangle", "逐行计数，再减去内部长方形"),
+      body: tr("넓이는 도형이 덮는 단위 정사각형의 수예요. 행마다 왼쪽에서 오른쪽으로 세면 빠뜨리거나 두 번 세는 일을 줄일 수 있어요. 두 조각이 한 칸에서 겹쳐도 그 칸은 한 번만 세고, 빈칸은 세지 않아요. 가운데가 빈 테두리 도형은 바깥 직사각형의 칸 수에서 안쪽 직사각형의 칸 수를 빼면 됩니다. 길이는 단위 선분의 수, 넓이는 단위 정사각형의 수예요.", "Area counts the unit squares covered by a shape. Counting across one row at a time helps prevent missed or repeated cells. If two pieces overlap on one cell, that cell still counts once; an empty cell counts zero. For a border with a rectangular hole, subtract the inner rectangle's squares from the full outer rectangle. Length counts unit segments, while area counts unit squares, so their units are different.", "面积是图形覆盖的单位正方形个数。逐行从左向右数，可以减少漏数或重复计数。两块材料重叠在同一格，这格仍只算一个；空格不计。若边框内部是长方形空洞，就用外部长方形的方格数减去内部方格数。长度数单位线段，面积数单位正方形，单位不同。"),
+      example: tr("바깥 직사각형은 5열 4행이므로 5×4=20칸입니다. 안쪽 빈 곳은 3열 2행이므로 3×2=6칸입니다. 테두리는 20−6=14칸이고, 넓이는 14제곱 단위입니다.", "The outer rectangle has 5 columns and 4 rows: 5×4=20 squares. The inner opening has 3 columns and 2 rows: 3×2=6 squares. The border has 20−6=14 square units, or 14 unit squares.", "外部长方形有5列、4行，共5×4=20格。内部空洞有3列、2行，共3×2=6格。边框面积为20−6=14平方单位，也就是14个单位正方形。")
+    }],
+    teacherObservation: tr("학생이 실제로 차지한 칸을 행별로 세는지 확인하세요. 겹친 칸은 한 번만 세고 빈칸은 제외하며, 넓이를 제곱 단위로 말하는지 살펴보세요.", "Check that the learner counts covered cells row by row, counts an overlap once, excludes a gap and names a square unit for area.", "检查学生是否逐行统计占用格、重叠处只计一次、空格不计，并用平方单位表示面积。"),
+    reflection: tr("길이와 넓이의 단위", "Units for length and area", "长度与面积的单位"),
+    reflectionPrompt: tr("한 변의 길이가 5단위인 정사각형의 둘레와 넓이를 구하세요. 두 답의 단위가 왜 다른지도 설명하세요.", "Find the perimeter and area of a square with side length 5 units. Explain why the units in your answers differ.", "求边长为5个单位长度的正方形的周长和面积，并说明两个答案的单位为什么不同。")
+  }, { primaryUnitSquares: tr("단위 정사각형으로 넓이 세기", "Area by counting unit squares", "数单位正方形求面积") }, [
+    foundation("primary-unit-squares-01", "primaryUnitSquares", 18,
+      tr("5행 6열 직사각형의 가운데에서 3행 4열을 비워 테두리만 남겼습니다. 테두리의 넓이는 몇 제곱 단위인가요?", "A 6-column by 5-row rectangle has a 4-column by 3-row opening removed from its middle. What is the border's area in square units?", "从6列5行的长方形中间挖去4列3行的部分，只留下边框。边框面积是多少平方单位？"),
+      tr("바깥 직사각형은 6×5=30칸이고 안쪽 빈 곳은 4×3=12칸입니다. 따라서 테두리는 30−12=18칸이고, 넓이는 18제곱 단위입니다.", "The outer rectangle has 6×5=30 squares. The opening has 4×3=12. The border contains 30−12=18 squares, so its area is 18 square units.", "外部长方形有6×5=30格，内部空洞有4×3=12格。边框有30−12=18个方格，所以面积是18平方单位。")),
+    foundation("primary-unit-squares-02", "primaryUnitSquares", 1,
+      tr("색칠한 그림 A는 4행 4열에서 두 칸이 비어 있고, 그림 B는 3행 5열에서 두 칸이 비어 있습니다. 각 그림에는 조각이 겹친 칸이 하나 있지만, 겹친 칸도 한 칸으로 셉니다. 두 그림의 넓이를 같게 하려면 B에 단위 정사각형을 몇 개 더 붙여야 하나요?", "Grid A is a 4-by-4 rectangle with two squares missing; grid B is 3 by 5 with two missing. One cell on each grid has overlapping pieces, but it still counts as one square. How many unit squares must be added to B to match A's area?", "图A是4行4列，缺少2格；图B是3行5列，也缺少2格。每幅图各有一格被拼片重叠覆盖，但仍只算一个方格。要使B与A面积相同，B还要增加几个单位正方形？"),
+      tr("A는 4×4−2=14칸입니다. B는 3×5−2=13칸입니다. 겹친 칸도 각각 한 번만 세므로 넓이 차는 14−13=1칸입니다. B에 1칸을 더 붙이면 두 넓이가 같아집니다.", "A has 4×4−2=14 squares. B has 3×5−2=13. Each overlapped cell counts once, so the difference is 14−13=1 square. Add 1 to B to make the areas equal.", "A有4×4−2=14格，B有3×5−2=13格。重叠的格子各只计一次，所以相差14−13=1格。B再增加1格，两者面积就相同。")),
+    foundation("primary-unit-squares-r01", "primaryUnitSquares", 22,
+      tr("4행 7열 직사각형의 가운데에서 2행 3열을 비워 테두리만 남겼습니다. 테두리의 넓이는 몇 제곱 단위인가요?", "A 7-column by 4-row rectangle has a 3-column by 2-row opening removed from its middle. Find the border's area in square units.", "从7列4行的长方形中间挖去3列2行的部分，只留下边框。边框面积是多少平方单位？"),
+      tr("바깥 직사각형은 7×4=28칸입니다. 안쪽 빈 곳은 3×2=6칸이므로 28−6=22칸이 남습니다. 넓이는 22제곱 단위입니다.", "The outer rectangle has 7×4=28 squares. The inner opening has 3×2=6, leaving 28−6=22 squares. The area is 22 square units.", "外部长方形有7×4=28格，内部空洞有3×2=6格，剩下28−6=22格。面积是22平方单位。"), true)
+  ], renderPrimaryVisual);
+
+  const primaryGridPathsWorkbook = foundationWorkbook("contest-primary-grid-paths", {
+    title: tr("격자에서 길 따라가기", "Follow a path on a grid", "沿方格路线走"),
+    subtitle: tr("시작 칸, 한 칸씩의 이동, 방향을 차례로 기록해요.", "Track the starting cell, each square moved and the direction.", "依次记录起始格、每一步和行进方向。"),
+    scopeNotice: tr("행은 위에서 아래로, 열은 왼쪽에서 오른쪽으로 1부터 셉니다. '오른쪽'과 '위쪽'은 종이에서의 방향입니다. 시작 표시는 칸 가운데에 둡니다. 답은 도착한 칸의 행이나 열 번호로 쓰세요.", "Number rows from top to bottom and columns from left to right, starting at 1. 'Right' and 'up' refer to the page. Put the starting marker at the centre of its cell. Give the row or column of the destination cell.", "行号从上到下、列号从左到右，均从1开始。“右”和“上”指纸面方向。起始标记放在所在格子的中心。答案填写终点格的行号或列号。"),
+    conceptPages: [{
+      id: "primary-trace-grid-paths", title: tr("한 칸을 한 번씩 옮기기", "Move one square at a time", "每次移动一格"),
+      body: tr("먼저 시작 칸과 말이 바라보는 방향을 확인해요. '종이에서 오른쪽'이나 '위쪽'은 종이의 가장자리를 기준으로 움직이고, '왼쪽으로 돌아'는 현재 가는 방향에서 왼쪽으로 방향을 바꾸라는 뜻이에요. 한 칸 갈 때마다 화살표 하나를 세세요. 방향을 바꾸는 모서리는 이동 횟수에 더하지 않아요. 끝난 뒤 행과 열을 읽어 도착한 칸을 확인해요. 시작 표시는 칸 가운데에 있어요.", "Find the starting cell and the direction the token faces. 'Page-right' and 'page-up' follow the page edges; a left turn changes the heading to the left from the current direction. Count one arrow for each square moved. A corner changes direction but is not an extra move. Read the row and column at the end to identify the destination cell. The starting marker is at the centre of its cell.", "先确认起始格和棋子的朝向。“纸面向右”和“纸面向上”按页面边缘确定；左转是相对当前方向向左改变朝向。每移动一格计一支箭头。转角只改变方向，不另算一步。结束后读取行号和列号，确定终点格。起始标记位于格子中心。"),
+      example: tr("B3 칸에서 종이 오른쪽으로 2칸, 위쪽으로 1칸, 종이 왼쪽으로 1칸 갑니다. B3→C3→D3→D2→C2이므로 도착한 칸은 C2입니다. 이동 화살표는 4개이고 방향을 바꾼 모서리는 2곳입니다.", "Start at cell B3. Go 2 squares page-right, 1 square page-up, then 1 square page-left: B3→C3→D3→D2→C2. The destination is C2. There are 4 arrows and 2 turns.", "从B3格出发，按纸面方向向右走2格、向上走1格、向左走1格：B3→C3→D3→D2→C2。终点是C2，共有4支箭头、2个转角。")
+    }],
+    teacherObservation: tr("시작 칸과 바라보는 방향을 먼저 확인하게 하세요. 한 칸씩 옮겨 세고, 종이 방향과 현재 진행 방향을 기준으로 한 회전을 구분한 뒤 도착한 칸을 찾게 하세요.", "Have the learner identify the starting cell and heading, count each square, distinguish page directions from relative turns, and locate the destination cell.", "先让学生确认起始格和朝向，再逐格计数，区分纸面方向与相对转向，最后找出终点格。"),
+    reflection: tr("이동 수와 방향 바꾸기", "Moves and turns are different", "步数与转向不同"),
+    reflectionPrompt: tr("격자에서 방향을 바꾸지 않고 5칸 가는 길과, 두 번 방향을 바꾸며 5칸 가는 길을 그리세요. 화살표 수와 모서리 수를 비교하세요.", "Draw one five-square path with no turns and another with two turns. Compare their arrows and corners.", "画一条不转弯走5格的路线，再画一条转两次也走5格的路线。比较箭头数与转角数。")
+  }, { primaryGridPaths: tr("격자 경로", "Grid paths", "方格路线") }, [
+    foundation("primary-grid-paths-01", "primaryGridPaths", 3,
+      tr("B4 칸에서 시작해 종이 오른쪽으로 2칸, 위쪽으로 1칸, 종이 왼쪽으로 1칸 이동합니다. 도착한 칸은 위에서 몇 번째 행인가요?", "Start at cell B4. Move 2 squares page-right, 1 square page-up and 1 square page-left. What is the final row number, counting from the top?", "从B4格出发，按纸面方向向右走2格、向上走1格、向左走1格。终点是从上往下数第几行？"),
+      tr("B4에서 종이 오른쪽으로 2칸 가면 D4, 위쪽으로 1칸 가면 D3, 종이 왼쪽으로 1칸 가면 C3입니다. 도착한 칸은 3행입니다. 이동 화살표는 2+1+1=4개입니다.", "From B4, two squares right reach D4, one up reaches D3, and one left reaches C3. The final row is row 3. The route uses 2+1+1=4 arrows.", "从B4向右两格到D4，向上一格到D3，再向左一格到C3。终点是第3行。路线共有2+1+1=4步。")),
+    foundation("primary-grid-paths-02", "primaryGridPaths", 5,
+      tr("말은 B4 칸에서 종이 오른쪽을 바라봅니다. 앞으로 2칸 가고, 진행 방향에서 왼쪽으로 돌아 1칸, 다시 오른쪽으로 돌아 1칸 갑니다. 도착한 칸은 왼쪽에서 몇 번째 열인가요?", "A token starts at cell B4 facing right. Move forward 2 squares, turn left relative to your heading and move 1 square, then turn right and move 1 square. What is the final column number from the left?", "棋子从B4格出发并朝向右方。向前走2格，相对前进方向向左转并走1格，再向右转并走1格。终点是从左数第几列？"),
+      tr("종이 오른쪽으로 2칸 가면 D4입니다. 왼쪽으로 돌아 위쪽을 향해 1칸 가면 D3입니다. 다시 오른쪽으로 돌아 종이 오른쪽으로 1칸 가면 E3입니다. 도착한 칸은 왼쪽에서 5번째 열입니다. 모두 4칸 이동했고, 방향을 바꾼 모서리는 이동 횟수에 더하지 않습니다.", "Two steps right reach D4. A left turn points up, so one step reaches D3. A right turn then points right; one step reaches E3, column 5. Four squares were moved; the two corners add no moves.", "向右走2格到D4。左转后朝上，走1格到D3。再向右转后朝右，走1格到E3，即第5列。共移动4格，两个转角不另计步数。")),
+    foundation("primary-grid-paths-r01", "primaryGridPaths", 4,
+      tr("말은 C4 칸에서 위쪽을 바라봅니다. 앞으로 1칸 가고, 진행 방향에서 오른쪽으로 돌아 2칸, 다시 오른쪽으로 돌아 1칸 이동합니다. 도착한 칸은 위에서 몇 번째 행인가요?", "A token starts at cell C4 facing up. Move forward 1 square, turn right relative to your heading and move 2 squares, then turn right again and move 1 square. What is the final row number from the top?", "棋子从C4格出发并朝向上方。向前走1格，相对前进方向向右转并走2格，再向右转并走1格。终点是从上往下数第几行？"),
+      tr("처음 위쪽으로 1칸 가면 C3입니다. 오른쪽으로 돌아 종이 오른쪽을 향해 2칸 가면 E3입니다. 다시 오른쪽으로 돌아 아래쪽으로 1칸 가면 E4입니다. 도착한 칸은 4행이고, 이동은 1+2+1=4칸입니다.", "One square up from C4 reaches C3. Turn right to face east and move two squares to E3. Turn right again to face south and move one square to E4. The final row is row 4, after 1+2+1=4 moves.", "从C4向上走一格到C3。向右转面朝东，走两格到E3。再向右转面朝南，走一格到E4。终点是第4行，共走1+2+1=4格。"), true)
+  ], renderPrimaryVisual);
+
+  const primaryTurnReflectWorkbook = foundationWorkbook("contest-primary-turn-reflect", {
+    title: tr("도형을 돌리고 뒤집기", "Turn and reflect shapes", "旋转和翻转图形"),
+    subtitle: tr("행과 열을 읽으며 표시한 점을 따라가요.", "Track marked points by their row and column.", "按行号和列号追踪标记点。"),
+    scopeNotice: tr("행과 열은 각각 1부터 셉니다. 회전은 정사각형 모눈의 가운데를 기준으로 시계 방향으로 90° 돌리는 것입니다. 반사는 표시한 세로 대칭축을 기준으로 뒤집습니다. 점은 각 칸의 가운데에 표시합니다.", "Rows and columns are numbered from 1. A rotation turns the square grid 90° clockwise about its centre. A reflection flips it across the marked vertical mirror line. Treat each point as the centre of its cell.", "行号和列号都从1开始。旋转是以方格中心为中心顺时针旋转90°；反射是沿标出的竖直对称轴翻转。每个点都标在所在格子的中心。"),
+    conceptPages: [{
+      id: "primary-turns-and-reflections", title: tr("표시를 따라 돌리고 거울에 비추기", "Track marks through a turn or mirror", "追踪标记的旋转与镜像"),
+      body: tr("정사각형 모눈을 시계 방향으로 90° 돌리면 각 칸의 가운데도 새 자리로 옮겨요. 행은 위에서 아래로, 열은 왼쪽에서 오른쪽으로 1부터 셉니다. P, Q, R은 각 칸의 가운데에 표시하고, 회전 뒤에도 점 이름과 순서를 그대로 둬요. 세로 대칭축에 반사하면 각 점은 축에서 같은 거리만큼 떨어진 반대편 칸의 가운데로 옮겨집니다. 축이 어느 두 열 사이에 있는지 먼저 확인하세요.", "A 90° clockwise turn of a square grid moves each cell centre to a new position. Number rows from the top and columns from the left, starting at 1. Mark P, Q and R at cell centres; keep each name and the order after the turn. Reflection across a vertical mirror line sends each point to the centre of the opposite cell at the same distance from the line. First identify which columns the line lies between.", "正方形方格顺时针旋转90°后，各格中心会移到新位置。行号从上到下、列号从左到右，均从1开始。P、Q、R标在各格中心；旋转后保留点名和顺序。关于竖直对称轴反射时，各点移到轴另一侧距离相同的格子中心。先确认对称轴位于哪两列之间。"),
+      example: tr("행은 위에서 아래로, 열은 왼쪽에서 오른쪽으로 1부터 셉니다. 4×4 모눈에서 각 칸 가운데에 P, Q, R을 표시하고 시계 방향으로 90° 돌리면 P는 2행 1열에서 1행 3열로, Q는 2행 2열에서 2행 3열로, R은 4행 1열에서 1행 1열로 옮겨집니다. 점 이름과 P→Q→R 순서는 그대로입니다. 세로축이 2열과 3열 사이에 있으면 3행 1열과 3행 4열의 가운데가 서로 대응합니다. 두 점의 중심은 축에서 각각 1.5칸 너비만큼 떨어져 있습니다.", "Number rows from the top and columns from the left, starting at 1. Mark P, Q and R at cell centres on a 4×4 grid. After a 90° clockwise turn, P moves from row 2, column 1 to row 1, column 3; Q moves from row 2, column 2 to row 2, column 3; and R moves from row 4, column 1 to row 1, column 1. The point names and order P→Q→R stay the same. If the vertical mirror line lies between columns 2 and 3, the centres of cells in row 3, columns 1 and 4 match. Each centre is 1.5 cell widths from the line.", "行号从上到下、列号从左到右，均从1开始。在4×4方格的各格中心标出P、Q、R，顺时针旋转90°后，P从第2行第1列移到第1行第3列；Q从第2行第2列移到第2行第3列；R从第4行第1列移到第1行第1列。点名和P→Q→R顺序不变。若竖直轴在第2列和第3列之间，第3行第1列与第3行第4列的格子中心相互对应。两个格子中心到对称轴的距离都是1.5个格宽。"),
+    }],
+    teacherObservation: tr("행과 열을 1부터 세고, 회전 뒤 P, Q, R의 새 자리를 순서대로 확인하게 하세요. 반사에서는 대칭축의 위치와 같은 행의 반대편 칸을 짚게 하세요.", "Have the learner use 1-based row and column numbers, track P, Q and R in order after a turn, and identify the reflected cell across the mirror line.", "检查学生是否使用从1开始的行列号、是否按顺序追踪旋转后的P、Q、R，并指出关于对称轴反射后的对应格。"),
+    reflection: tr("회전과 반사에서 대응하는 자리", "Corresponding positions", "旋转与反射的对应位置"),
+    reflectionPrompt: tr("4×4 모눈의 3행 1열 가운데에 점 P를 표시하세요. 시계 방향으로 90° 돌린 자리와 2열·3열 사이 세로축에 반사한 자리를 각각 적으세요. 어느 변환에서 행 번호가 그대로인가요?", "Mark P at the centre of cell row 3, column 1 on a 4×4 grid. Record its position after a 90° clockwise turn and after reflection over the line between columns 2 and 3. Which transformation keeps its row?", "在4×4方格第3行第1列的中心标出P，分别记录顺时针旋转90°及关于第2列和第3列之间竖线反射后的位置。哪种变换保持行号不变？")
+  }, { primaryTurnReflect: tr("모눈에서 회전하고 반사하기", "Grid turns and reflections", "方格旋转与反射") }, [
+    foundation("primary-turn-reflect-01", "primaryTurnReflect", 3,
+      tr("4×4 모눈에서 P는 2행 1열의 가운데에 있습니다. 모눈을 가운데를 중심으로 시계 방향으로 90° 돌리면 P는 몇 번째 열로 옮겨지나요?", "Point P is at the centre of cell row 2, column 1 on a 4×4 grid. After a 90° clockwise turn about the grid's centre, what is P's column number?", "点P在4×4方格第2行第1列的中心。方格绕中心顺时针旋转90°后，P移到第几列？"),
+      tr("2행 1열의 가운데는 90° 회전 뒤 1행 3열의 가운데로 옮겨집니다. 따라서 P는 3열에 있습니다.", "The centre of cell row 2, column 1 moves to the centre of row 1, column 3 after the turn. P is in column 3.", "第2行第1列的中心旋转后移到第1行第3列的中心，因此P位于第3列。")),
+    foundation("primary-turn-reflect-02", "primaryTurnReflect", 4,
+      tr("4×4 모눈에서 세로 대칭축은 2열과 3열 사이에 있습니다. 점 P는 3행 1열의 가운데에 있습니다. 이 축에 반사하면 P는 몇 번째 열로 옮겨지나요?", "A 4×4 grid has a vertical mirror line between columns 2 and 3. Point P is at the centre of cell row 3, column 1. What is its column after reflection?", "4×4方格的竖直对称轴在第2列和第3列之间。点P在第3行第1列的中心。反射后P移到第几列？"),
+      tr("3행 1열과 3행 4열의 가운데는 대칭축에서 각각 1.5칸 너비만큼 떨어져 있습니다. 축 양쪽에 2열과 3열이 한 열씩 끼어 있으므로 P는 같은 행 4열의 가운데로 옮겨집니다. 답은 4열입니다.", "The centres of cells in row 3, columns 1 and 4 are each 1.5 cell widths from the mirror line. One column lies between the line and each centre, so P reflects to the centre of row 3, column 4. The answer is column 4.", "第3行第1列和第4列的中心到对称轴的距离都是1.5个格宽。轴与两侧中心之间各隔着一列，因此P反射到第3行第4列的中心。答案是第4列。")),
+    foundation("primary-turn-reflect-r01", "primaryTurnReflect", 2,
+      tr("4×4 모눈에서 P는 4행 2열의 가운데에 있습니다. 모눈을 가운데를 중심으로 시계 방향으로 90° 돌리면 P는 몇 번째 행에 놓이나요?", "Point P is at the centre of cell row 4, column 2 on a 4×4 grid. After a 90° clockwise turn about the centre, what is its row number?", "点P在4×4方格第4行第2列的中心。方格绕中心顺时针旋转90°后，P位于第几行？"),
+      tr("4행 2열의 가운데는 90° 회전 뒤 2행 1열의 가운데로 옮겨집니다. 행 번호는 위에서부터 세므로 답은 2행입니다.", "After the turn, the centre of row 4, column 2 moves to the centre of row 2, column 1. Counting from the top, the row number is 2.", "旋转后，第4行第2列的中心移到第2行第1列的中心。从上往下数，行号是第2行。"), true)
+  ], renderPrimaryVisual);
+
+  const primaryPlaceValueWorkbook = foundationWorkbook("contest-primary-place-value", {
+    title: tr("자릿값과 받아올림", "Use place value and carrying", "运用数位和进位"),
+    subtitle: tr("각 자리의 크기를 살피고, 열 개를 한 묶음으로 바꿔요.", "Compare place values and regroup ten units as one.", "理解各数位的大小，并把十个低位单位换成一个高位单位。"),
+    scopeNotice: tr("천·백·십·일의 자릿값을 사용합니다. 덧셈 문제는 합을, 숫자 카드 문제는 만들 수 있는 가장 큰 수를 답하세요.", "Use thousands, hundreds, tens and ones. Give the sum in an addition problem, or the greatest number possible from the digit cards.", "使用千位、百位、十位和个位。加法题填写和；数字卡题填写能组成的最大数。"),
+    conceptPages: [{
+      id: "primary-place-value-carry", title: tr("10개를 한 묶음 위 자리로", "Regroup ten units into the next place", "十个低位单位换成一个高位单位"),
+      body: tr("숫자의 크기는 놓인 자리에 따라 달라요. 2,785에서 천의 자리 숫자는 2, 백의 자리는 7, 십의 자리는 8, 일의 자리는 5예요. 더할 때 한 자리의 합이 10 이상이면 그 자리에는 한 자리 숫자를 쓰고, 나머지 1을 다음 자리로 올려요. 숫자 카드로 가장 큰 네 자리 수를 만들 때는 0이 아닌 가장 큰 숫자를 천의 자리에 놓고, 나머지를 큰 순서대로 놓습니다. 0은 첫 자리에 둘 수 없어요.", "A digit's value depends on its place. In 2,785, the thousands digit is 2, the hundreds digit is 7, the tens digit is 8, and the ones digit is 5. In addition, when a place total is 10 or more, write one digit in that place and regroup the rest as a unit in the next place. To make the greatest four-digit number from cards, put the greatest nonzero digit in the thousands place, then arrange the others in descending order. Zero cannot go first.", "数字所在的数位决定它表示的数量。2,785的千位数字是2，百位是7，十位是8，个位是5。加法中，某一位的和达到10或更多时，在这一位写一个数字，并把其余的1个十、百或千换到高一位。用数字卡组成最大的四位数时，把最大的非零数字放在千位，再把其余数字从大到小排列。0不能放在首位。"),
+      example: tr("2,785+1,468을 계산해요. 일의 자리: 5+8=13이므로 3을 쓰고 십의 자리로 1을 올립니다. 십의 자리: 8+6+1=15이므로 5를 쓰고 백의 자리로 1을 올립니다. 백의 자리: 7+4+1=12이므로 2를 쓰고 천의 자리로 1을 올립니다. 천의 자리: 2+1+1=4입니다. 따라서 합은 4,253입니다.", "Add 2,785+1,468. Ones: 5+8=13, so write 3 in the ones place and carry 1 ten. Tens: 8+6+1=15, so write 5 and carry 1 hundred. Hundreds: 7+4+1=12, so write 2 and carry 1 thousand. Thousands: 2+1+1=4. The sum is 4,253.", "计算2,785+1,468。个位：5+8=13，在个位写3并向十位进1。十位：8+6+1=15，写5并向百位进1。百位：7+4+1=12，写2并向千位进1。千位：2+1+1=4。和是4,253。")
+    }],
+    teacherObservation: tr("각 숫자를 천·백·십·일의 자릿값과 연결하는지 확인하세요. 같은 자리의 10개를 다음 자리의 1개로 바꾸고, 가장 큰 수를 만들 때 0을 첫 자리에 두지 않는지도 살펴보세요.", "Check that each digit is linked to its place, that 10 units are regrouped as 1 in the next place, and that zero is not placed first when maximizing.", "检查学生是否把数字与千、百、十、个位联系起来，是否把低位的10个单位换成高一位的1个单位，以及组成最大数时是否避免0在首位。"),
+    reflection: tr("숫자와 자릿값", "Digits and their place values", "数字与数位"),
+    reflectionPrompt: tr("숫자 3은 3,042와 2,340에서 각각 얼마를 나타내나요? 숫자는 같지만 값이 달라지는 까닭을 설명하세요.", "State the value of digit 3 in 3,042 and in 2,340. Explain why the same digit has different values.", "说出数字3在3,042和2,340中分别表示多少，并解释同一个数字为什么会有不同的值。")
+  }, { primaryPlaceValue: tr("자릿값과 받아올림", "Place value and carrying", "位值与进位") }, [
+    foundation("primary-place-value-01", "primaryPlaceValue", 4335,
+      tr("2,586+1,749를 계산하세요. 올림한 수를 다음 자리 계산에 더하세요.", "Find 2,586+1,749. Add each regrouped unit in the next place.", "计算2,586+1,749。把每次进位的1加到高一位。"),
+      tr("일의 자리: 6+9=15이므로 5를 쓰고 십의 자리로 1을 올립니다. 십의 자리: 8+4+1=13, 백의 자리: 5+7+1=13, 천의 자리: 2+1+1=4입니다. 합은 4,335입니다.", "Ones: 6+9=15, write 5 and carry 1 ten. Tens: 8+4+1=13, write 3 and carry 1 hundred. Hundreds: 5+7+1=13, write 3 and carry 1 thousand. Thousands: 2+1+1=4. The sum is 4,335.", "个位：6+9=15，写5并向十位进1。十位：8+4+1=13，写3并向百位进1。百位：5+7+1=13，写3并向千位进1。千位：2+1+1=4。和是4,335。")),
+    foundation("primary-place-value-02", "primaryPlaceValue", 9630,
+      tr("숫자 카드 0, 3, 6, 9를 한 번씩 써서 만들 수 있는 가장 큰 네 자리 수를 구하세요.", "Use the digit cards 0, 3, 6 and 9 once each to make the greatest four-digit number.", "把数字卡0、3、6、9各用一次，组成最大的四位数。"),
+      tr("천의 자리에 0이 아닌 가장 큰 숫자 9를 둡니다. 나머지 숫자 6, 3, 0을 큰 순서로 놓으면 가장 큰 수는 9,630입니다. 0은 첫 자리에 둘 수 없습니다.", "Put the greatest nonzero digit, 9, in the thousands place. Arrange the remaining digits from greatest to least: 6, 3, 0. The greatest number is 9,630. Zero cannot start a four-digit number.", "把最大的非零数字9放在千位。其余数字按从大到小排列为6、3、0。最大数是9,630。0不能放在四位数的首位。")),
+    foundation("primary-place-value-r01", "primaryPlaceValue", 7,
+      tr("2,7□6+1,458=4,234입니다. □에 들어갈 십의 자리 숫자를 구하세요.", "In 2,7□6+1,458=4,234, find the missing tens digit □.", "在2,7□6+1,458=4,234中，求十位上缺少的数字□。"),
+      tr("일의 자리에서 6+8=14이므로 4를 쓰고 십의 자리로 1을 올립니다. 십의 자리에서는 □+5+1=13이어야 3을 쓰고 백의 자리로 1을 올릴 수 있습니다. 따라서 □=7입니다. 백의 자리 7+4+1=12, 천의 자리 2+1+1=4로 주어진 합과도 맞습니다.", "Ones: 6+8=14, so carry 1 ten. In the tens place, □+5+1 must be 13 to write 3 and carry 1 hundred. Therefore □=7. The hundreds give 7+4+1=12, and the thousands give 2+1+1=4, matching the stated sum.", "个位：6+8=14，向十位进1。十位上□+5+1必须等于13，才能写3并向百位进1，所以□=7。百位7+4+1=12，千位2+1+1=4，与给出的和一致。"), true)
+  ], renderPrimaryVisual);
+
+  const primaryPerimeterWorkbook = foundationWorkbook("contest-primary-perimeter", {
+    title: tr("단위 길이로 둘레 구하기", "Find perimeter in unit lengths", "用单位长度求周长"),
+    subtitle: tr("바깥 경계를 따라 세고, 안쪽 공용 변은 빼요.", "Trace the outside and leave shared inside edges out.", "沿外边界计数，不计内部相邻的边。"),
+    scopeNotice: tr("각 격자 변의 길이는 1단위입니다. 답은 바깥 경계의 단위 길이 수로 쓰세요.", "Each grid edge is one unit of length. Give the number of unit lengths on the outside boundary.", "每条网格边长为1个单位长度。答案写外边界包含的单位长度数。"),
+    conceptPages: [{
+      id: "primary-count-perimeter-length", title: tr("바깥 선을 따라 한 바퀴", "Take one lap around the outside", "沿外边界走一圈"),
+      body: tr("둘레는 도형 바깥을 따라 한 바퀴 잰 길이예요. 단위 정사각형 한 칸에는 변이 네 개 있습니다. 칸이 n개면 먼저 변을 4n개로 세고, 안쪽에서 맞닿은 공용 변 하나마다 2를 빼세요. 공용 변은 이웃한 두 칸에서 각각 한 번씩 세었지만 바깥 경계가 아니기 때문이에요. 직사각형은 (가로+세로)×2로 구하고, 오목한 모양은 바깥의 모든 꺾임을 따라가며 드러난 변을 세세요. 둘레는 길이 단위로 씁니다. 닫힌 울타리는 시작 기둥과 끝 기둥이 같지만, 길이가 n칸인 열린 직선에는 양 끝이 따로 있어 기둥이 n+1개 필요해요.", "Perimeter is one complete lap around the outside. Each unit square has four sides. For n cells, start with 4n sides, then subtract 2 for every shared inside side. Each shared side was counted once from each of its two cells, but it is not on the outside boundary. For a rectangle, use 2×(length+width). For a concave shape, trace every bend and count each exposed side. Perimeter uses length units. A closed fence has the same start and end post; an open straight run of n unit lengths has n+1 posts because its ends are separate.", "周长是沿图形外侧走一圈的长度。每个单位方格有四条边。若有n格，先数4n条边，再对每条内部共用边减去2。共用边在相邻两格中各数了一次，但不属于外边界。长方形用2×(长+宽)计算；凹形要沿外侧逐个转角，数出所有外露边。周长使用长度单位。闭合围栏的起点和终点是同一根柱子；长度为n个单位的开放直线段两端分开，所以有n+1根柱子。"),
+      example: tr("가로 3칸, 세로 2칸인 직사각형의 둘레는 3+2+3+2=10단위 길이입니다. 6칸의 변은 모두 6×4=24개입니다. 안쪽 공용 변 7개는 각각 두 번 세었으므로 2×7=14개를 빼요. 24−14=10단위 길이입니다.", "A rectangle 3 cells wide and 2 cells high has perimeter 3+2+3+2=10 unit lengths. Six cells have 6×4=24 sides. Each of the 7 shared inside sides was counted twice, so subtract 2×7=14. Then 24−14=10 unit lengths.", "一个宽3格、高2格的长方形，周长是3+2+3+2=10个单位长度。6格共有6×4=24条边。7条内部共用边各被数了两次，因此减去2×7=14。24−14=10个单位长度。")
+    }],
+    teacherObservation: tr("학생이 공용 변 하나마다 2를 빼는 이유를 설명하는지 확인하세요. L자 모양의 모든 바깥 변을 따라 세게 하고, 열린 직선의 기둥 수와 닫힌 둘레를 구분하는지도 살펴보세요.", "Check that the learner explains why 2 is subtracted for each shared side, traces every outside edge of the L-shape, and distinguishes posts on an open line from a closed perimeter.", "检查学生是否能说明每条共用边为何减去2、是否沿L形的所有外边计数，以及是否区分开放直线的柱子与闭合周长。"),
+    reflection: tr("공용 변은 바깥에 없어요", "Shared sides are inside", "共用边在图形内部"),
+    reflectionPrompt: tr("정사각형 한 칸과 서로 변을 맞댄 정사각형 두 칸을 그리세요. 칸의 네 변을 모두 더한 수에서 바깥 둘레에 남지 않는 변을 찾아 설명하세요.", "Draw one square and then two squares sharing a side. Explain which sides disappear from the outside perimeter when the cells are joined.", "先画一个方格，再画两个共边相邻的方格。说明拼在一起后哪些边不再属于外周长。")
+  }, { primaryPerimeter: tr("단위 변으로 둘레 세기", "Perimeter in unit lengths", "用单位边长计算周长") }, [
+    foundation("primary-perimeter-01", "primaryPerimeter", 14,
+      tr("4칸 너비, 3칸 높이인 직사각형입니다. 각 칸의 변은 1단위 길이입니다. 둘레는 몇 단위 길이인가요?", "A rectangle is 4 cells wide and 3 cells high. Each cell side is one unit length. Find its perimeter in unit lengths.", "长方形宽4格、高3格，每格边长为1个单位长度。周长是多少个单位长度？"),
+      tr("가로 변은 각각 4단위, 세로 변은 각각 3단위입니다. 4+3+4+3=14이므로 둘레는 14단위 길이입니다.", "The two horizontal sides are 4 units each, and the two vertical sides are 3 units each. 4+3+4+3=14, so the perimeter is 14 unit lengths.", "两条横边各长4个单位，两条竖边各长3个单位。4+3+4+3=14，所以周长是14个单位长度。")),
+    foundation("primary-perimeter-02", "primaryPerimeter", 10,
+      tr("윗줄에 3칸, 아랫줄 왼쪽에 1칸을 붙인 L자 도형입니다. 각 칸의 변은 1단위 길이입니다. 바깥 둘레는 몇 단위 길이인가요?", "An L shape has 3 cells in its top row and 1 cell below the leftmost cell. Each side is one unit length. Find the outside perimeter.", "一个L形由上排3格和下排最左侧1格组成。每格边长为1个单位长度。外周长是多少？"),
+      tr("네 칸의 변은 모두 4×4=16개입니다. 안쪽 공용 변은 윗줄에 2개, 왼쪽에 세로로 1개로 모두 3개입니다. 공용 변 하나마다 두 번 세었으므로 2×3=6개를 빼요. 16−6=10이므로 둘레는 10단위 길이입니다.", "Four cells have 4×4=16 sides in total. Three sides are shared inside: two along the top row and one vertically on the left. Each shared side was counted twice but is not outside, so subtract 2×3. The perimeter is 16−6=10 unit lengths.", "四格共有4×4=16条边。内部共用边有3条：上排两条、左侧竖向一条。每条共用边被数了两次，但不在外面，因此减去2×3。周长是16−6=10个单位长度。")),
+    foundation("primary-perimeter-r01", "primaryPerimeter", 12,
+      tr("3×3 격자에서 왼쪽 위 한 칸을 빼고 나머지 8칸을 붙인 도형입니다. 각 작은 변의 길이는 1단위입니다. 바깥 둘레는 몇 단위 길이인가요?", "Remove the top-left cell from a 3×3 square of cells. The remaining 8 cells form one shape. Each small side is one unit length. Find the perimeter around the outside.", "从3×3方格中去掉左上角一格，剩下8格连成一个图形。每条小边长为1个单位长度。沿外边界走一圈，周长是多少？"),
+      tr("8칸의 변은 8×4=32개입니다. 꽉 찬 3×3 격자에는 가로 공용 변 6개와 세로 공용 변 6개가 있습니다. 왼쪽 위 칸을 빼면 공용 변 2개도 사라져 10개가 남습니다. 공용 변 하나마다 2를 빼므로 둘레는 32−2×10=12단위 길이입니다.", "The 8 cells have 8×4=32 sides. A full 3×3 grid has 6 horizontal and 6 vertical shared sides. Removing one corner cell removes two shared sides, leaving 10. Subtract both sides of every shared edge: 32−2×10=12 unit lengths.", "8格共有8×4=32条边。完整3×3方格有6条横向和6条纵向共用边。去掉一个角格后，少了两条共用边，剩下10条。每条内部共用边要减去两侧，因此32−2×10=12个单位长度。"), true)
+  ], renderPrimaryVisual);
+
   return Object.freeze({
+    "contest-primary-sum-difference": primarySumDifferenceWorkbook,
+    "contest-primary-unit-squares": primaryUnitSquaresWorkbook,
+    "contest-primary-grid-paths": primaryGridPathsWorkbook,
+    "contest-primary-turn-reflect": primaryTurnReflectWorkbook,
+    "contest-primary-place-value": primaryPlaceValueWorkbook,
+    "contest-primary-perimeter": primaryPerimeterWorkbook,
     "contest-alternating-row-numbering": alternatingRowsWorkbook,
     "contest-decimal-rounding-boundaries": decimalBoundariesWorkbook,
     "contest-exposed-cube-faces": exposedCubeFacesWorkbook,

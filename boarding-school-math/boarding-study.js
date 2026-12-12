@@ -44,6 +44,12 @@
       const number = locale === "ko" ? item.number + "번" : locale === "en" ? "Question " + item.number : "第" + item.number + "题";
       return library.paperTitle(item.program, item.year, item.form, locale) + " · " + number;
     }
+    if (item.workbook && item.program === "kangaroo" && item.gradeScope) {
+      const locale = language.current();
+      const node = window.GFIELDConceptPaths?.nodes?.find(candidate => candidate.cluster === item.id);
+      const localizedTitle = node?.title?.[locale];
+      return typeof localizedTitle === "string" && localizedTitle.trim() ? localizedTitle : item.title;
+    }
     return library.seasonalForm(item.program, item.year, item.form)
       ? library.paperTitle(item.program, item.year, item.form, language.current()) : item.title;
   }
@@ -109,9 +115,15 @@
     ["contest-alternating-row-numbering", "방향이 번갈아 바뀌는 행의 번호", "sasmo", 6],
     ["contest-decimal-rounding-boundaries", "반올림하기 전 수의 범위", "sasmo", 6],
     ["contest-exposed-cube-faces", "겉으로 드러난 면과 층별 세기", "sasmo", 6],
-    ["contest-balance-weight-differences", "양팔저울로 잴 수 있는 무게", "sasmo", 6]
-  ].forEach(function ([id, title, program, grade]) {
-    register({ id, title, program, ...(Number.isInteger(grade) ? { grade: grade } : {}), kind: "topic", workbook: true, label: "경시 개념 교재", description: "개념과 단원 연습", href: "./unit-workbook.html?cluster=" + id + "&mode=workbook&audience=student" });
+    ["contest-balance-weight-differences", "양팔저울로 잴 수 있는 무게", "sasmo", 6],
+    ["contest-primary-sum-difference", "합과 차로 두 수 구하기", "kangaroo", null, [3, 4]],
+    ["contest-primary-unit-squares", "한 칸씩 세어 넓이 구하기", "kangaroo", null, [3, 4]],
+    ["contest-primary-grid-paths", "격자에서 길 따라가기", "kangaroo", null, [3, 4]],
+    ["contest-primary-turn-reflect", "도형을 돌리고 뒤집기", "kangaroo", null, [3, 4]],
+    ["contest-primary-place-value", "자릿값과 받아올림", "kangaroo", null, [3, 4]],
+    ["contest-primary-perimeter", "단위 길이로 둘레 구하기", "kangaroo", null, [3, 4]]
+  ].forEach(function ([id, title, program, grade, gradeScope]) {
+    register({ id, title, program, ...(Number.isInteger(grade) ? { grade: grade } : {}), ...(Array.isArray(gradeScope) ? { gradeScope: Object.freeze(gradeScope.slice()) } : {}), kind: "topic", workbook: true, label: "경시 개념 교재", description: "개념과 단원 연습", href: "./unit-workbook.html?cluster=" + id + "&mode=workbook&audience=student" });
   });
   (sasmoCatalog?.availableFor("G6") || []).forEach(function (form) {
     register({ id: "sasmo-g6-" + form.year, kind: "contest", program: "sasmo", formId: form.formId, year: form.year,
@@ -366,7 +378,7 @@
       if (item.kind !== kind) return false;
       if (kind === "topic" && item.workbook && !item.program) return Boolean(archive);
       if (item.program !== program) return false;
-      if (kind === "topic") return true;
+      if (kind === "topic") return !Array.isArray(item.gradeScope) || item.gradeScope.includes(roadmapGrade);
       if (program === "kangaroo") return item.id === "kangaroo" || item.grade === Number(filters.kangarooGrade) && (!year || item.year === Number(year));
       if (program === "sasmo") return !year || item.year === Number(year);
       return year ? item.year === Number(year) && item.form === form : !item.year;

@@ -22,6 +22,10 @@
     "11-12": 30
   });
   const KANGAROO_PUBLISHERS = Object.freeze(["us", "cyprus", "mawhiba"]);
+  const LEGACY_CYPRUS_STORAGE_FORMS = Object.freeze({
+    2023: Object.freeze(["3-4", "5-6", "11-12"]),
+    2024: Object.freeze(["3-4", "5-6", "7-8", "9-10", "11-12"])
+  });
 
   function storage() {
     try { return root.localStorage || null; }
@@ -70,7 +74,10 @@
     if (!Number.isInteger(year) || year < 2019 || year > 2026
       || !Object.hasOwn(KANGAROO_FORMS, form)
       || !KANGAROO_PUBLISHERS.includes(publisher)) return null;
-    return makeScope(PREFIX + "kangaroo:" + year + ":" + form + ":" + publisher, KANGAROO_FORMS[form]);
+    // These verified Cyprus editions already used the legacy US completion namespace.
+    const legacyForms = LEGACY_CYPRUS_STORAGE_FORMS[year];
+    const storagePublisher = publisher === "cyprus" && legacyForms?.includes(form) ? "us" : publisher;
+    return makeScope(PREFIX + "kangaroo:" + year + ":" + form + ":" + storagePublisher, KANGAROO_FORMS[form]);
   }
 
   function sasmo(formId, formVersion) {

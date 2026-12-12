@@ -200,7 +200,7 @@
       27: ["bound-square-roots-between-consecutive-integers", "verified-perfect-powers"],
       28: ["combine-the-even-and-odd-recurrences", "sequence-and-path-recurrence"],
     },
-    "2023:5-6:us": {
+    "2023:5-6:cyprus": {
       16: ["colour-a-rectangular-layout-by-fixing-its-central-colour", "multiplication-principle"],
       24: ["space-stakes-by-the-greatest-common-divisor", "greatest-common-divisor"],
       27: ["compare-bundle-prices-using-a-common-unit", "rate"],
@@ -226,7 +226,7 @@
       28: ["sum-labelled-routes-grid-one-letter-at-a-time", "sequence-and-path-recurrence"],
       30: ["count-permutations-by-repeating-residue-classes", "modular-arithmetic"],
     },
-    "2023:11-12:us": {
+    "2023:11-12:cyprus": {
       2: ["bound-six-count-using-the-smallest-other-rolls", "bounding-to-limit-cases"],
       4: ["multiply-colour-choices-by-adjacency", "multiplication-principle"],
       14: ["solve-a-sum-that-appears-in-each-term", "linear-equation"],
@@ -238,7 +238,7 @@
       27: ["find-a-sharp-common-divisor-of-consecutive-products", "greatest-common-divisor"],
       30: ["combine-divisibility-by-ten-and-nine", "divisibility"],
     },
-    "2024:5-6:us": {
+    "2024:5-6:cyprus": {
       15: ["compare-shaded-fractions-of-equal-squares", "area-decomposition"],
       16: ["count-two-digit-codes-by-dot-totals", "multiplication-principle"],
       18: ["find-the-shared-number-in-three-line-sums", "inclusion-exclusion-and-double-counting"],
@@ -246,7 +246,7 @@
       28: ["count-distinct-fractional-cut-marks", "inclusion-exclusion-and-double-counting"],
       29: ["count-caterpillars-by-connector-types", "multiplication-principle"],
     },
-    "2024:7-8:us": {
+    "2024:7-8:cyprus": {
       3: ["area-increase-by-equal-parts", "area-decomposition"],
       4: ["order-within-a-fraction", "order-of-operations"],
       19: ["double-counting-shared-edges", "inclusion-exclusion-and-double-counting"],
@@ -256,7 +256,7 @@
       26: ["divisibility-of-the-remainder", "modular-arithmetic"],
       30: ["areas-in-equal-width-roof-strips", "area-decomposition"],
     },
-    "2024:9-10:us": {
+    "2024:9-10:cyprus": {
       8: ["maximise-a-divisible-palindrome", "divisibility"],
       10: ["maximise-area-with-prime-side-lengths", "optimization"],
       11: ["find-a-trapezoid-base-using-equal-areas", "right-triangle-length"],
@@ -264,7 +264,7 @@
       29: ["bound-line-counts-with-parallel-classes", "bounding-to-limit-cases"],
       30: ["turn-coordinate-area-into-factor-pairs", "factor-counting"],
     },
-    "2024:11-12:us": {
+    "2024:11-12:cyprus": {
       6: ["combine-equal-exponential-terms", "exponent-laws"],
       10: ["compare-equal-halves-with-a-shared-region", "area-decomposition"],
       13: ["reflect-an-endpoint-to-minimise-a-broken-path", "reflection-geometry"],
@@ -378,6 +378,59 @@
       24: ["compare-sums-of-consecutive-integers", "mean"],
       27: ["count-noncoplanar-point-sets", "combinations"],
       28: ["pair-an-alternating-sum-of-integer-square-roots", "floor-and-ceiling-functions"],
+    },
+    // Cyprus paper editions
+    "2019:3-4:cyprus": {
+      7: ["count-unit-sticks-along-a-perimeter", "primary-count-perimeter-length"],
+      10: ["remove-one-cell-and-rotate-the-remaining-shape", "primary-turns-and-reflections"],
+      14: ["use-place-value-to-maximise-a-sum", "primary-place-value-carry"],
+      18: ["count-a-one-square-wide-picture-frame", "primary-count-unit-squares"],
+      20: ["sum-horizontal-and-vertical-centreline-distances", "primary-trace-grid-paths"],
+      22: ["trace-a-single-thread-through-mirrored-holes", "primary-turns-and-reflections"],
+    },
+    "2023:3-4:cyprus": {
+      4: ["fill-the-square-by-matching-a-polyomino-complement", "primary-count-unit-squares"],
+      6: ["reflect-and-combine-strokes-across-a-fold", "primary-turns-and-reflections"],
+      18: ["unfold-a-corner-cut-along-two-folds", "primary-turns-and-reflections"],
+      22: ["order-rotations-and-stamping-by-orientation", "primary-turns-and-reflections"],
+    },
+    "2024:3-4:cyprus": {
+      3: ["count-unpainted-cells-by-row-and-column", "primary-count-unit-squares"],
+      8: ["count-checkerboard-tiles-behind-a-poster", "primary-count-unit-squares"],
+      15: ["match-opposite-sides-of-flipped-cards", "primary-turns-and-reflections"],
+      17: ["use-column-addition-to-find-missing-digits", "primary-place-value-carry"],
+    },
+    "2026:3-4:cyprus": {
+      3: ["trace-a-route-through-a-maze", "primary-trace-grid-paths"],
+      10: ["count-unit-squares-to-select-pieces", "primary-count-unit-squares"],
+      12: ["trace-one-way-arrows-without-revisiting", "primary-trace-grid-paths"],
+      18: ["use-a-fixed-difference-and-a-midpoint", "primary-sum-difference-bars"],
+      20: ["complete-a-partly-covered-calculation", "primary-place-value-carry"],
+    },
+    // Mawhiba paper editions
+    "2020:3-4:mawhiba": {
+      4: ["compare-unshaded-parts-in-equal-grids", "primary-count-unit-squares"],
+      16: ["test-square-sticks-by-the-total-length", "primary-count-perimeter-length"],
+      23: ["split-a-key-into-connected-groups-of-five", "primary-turns-and-reflections"],
+      24: ["assign-digits-by-place-value-and-repeated-letters", "primary-place-value-carry"],
+    },
+    "2021:3-4:mawhiba": {
+      4: ["match-the-order-length-and-shading-of-sun-rays", "primary-turns-and-reflections"],
+      7: ["remove-the-extra-amount-and-share-equally", "primary-sum-difference-bars"],
+      18: ["balance-two-sums-by-turning-one-card", "primary-turns-and-reflections"],
+    },
+    "2022:3-4:mawhiba": {
+      1: ["trace-a-grid-route-with-six-moves", "primary-trace-grid-paths"],
+      14: ["undo-folds-by-mirroring-the-punched-cell", "primary-turns-and-reflections"],
+      19: ["add-horizontal-and-vertical-path-lengths", "primary-trace-grid-paths"],
+      20: ["rotate-a-road-tile-to-match-the-exits", "primary-turns-and-reflections"],
+    },
+    // US paper editions
+    "2025:3-4:us": {
+      4: ["rotation-pattern", "primary-turns-and-reflections"],
+      7: ["grid-route", "primary-trace-grid-paths"],
+      12: ["pattern-boundaries", "primary-turns-and-reflections"],
+      18: ["reflection-geometry", "primary-turns-and-reflections"],
     },
   };
   function entryFor(year, form, edition, number) {

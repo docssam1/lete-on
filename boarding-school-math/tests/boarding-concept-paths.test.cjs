@@ -8,7 +8,7 @@ const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "gra
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 106);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 112);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -123,6 +123,37 @@ test("new Grade 6 concept tags resolve to their exact workbook lessons", () => {
     assert.ok(item, cluster + ":" + itemId);
     for (const locale of ["ko", "en", "zh-Hans"]) assert.match(pack.renderVisual(item, locale, "student"), /<table class="contest-data-table"/);
   }
+});
+
+test("primary concept routes are Grade 3–4 Math Kangaroo workbooks only", () => {
+  const specs = [
+    ["primary-sum-difference", "primary-sum-difference-bars", "contest-primary-sum-difference", "number", "합과 차로 두 수 구하기"],
+    ["primary-unit-squares", "primary-count-unit-squares", "contest-primary-unit-squares", "geometry", "한 칸씩 세어 넓이 구하기"],
+    ["primary-grid-paths", "primary-trace-grid-paths", "contest-primary-grid-paths", "geometry", "격자에서 길 따라가기"],
+    ["primary-turn-reflect", "primary-turns-and-reflections", "contest-primary-turn-reflect", "geometry", "도형을 돌리고 뒤집기"],
+    ["primary-place-value", "primary-place-value-carry", "contest-primary-place-value", "number", "자릿값과 받아올림"],
+    ["primary-perimeter", "primary-count-perimeter-length", "contest-primary-perimeter", "geometry", "단위 길이로 둘레 구하기"]
+  ];
+  const studySource = fs.readFileSync(path.join(root, "boarding-study.js"), "utf8");
+  for (const [id, tag, cluster, pathId, title] of specs) {
+    const matches = graph.nodes.filter(node => node.id === id);
+    assert.equal(matches.length, 1, id);
+    const node = matches[0];
+    assert.equal(node.cluster, cluster);
+    assert.deepEqual(node.grades, [3, 4]);
+    assert.equal(Object.isFrozen(node.grades), true);
+    assert.equal(node.title.ko, title);
+    assert.deepEqual(node.tags, [tag]);
+    const paths = graph.paths.filter(candidate => candidate.nodes.includes(id));
+    assert.equal(paths.length, 1, id + " must appear on one path");
+    assert.equal(paths[0].id, pathId);
+    assert.deepEqual(graph.forTags([tag]).map(candidate => candidate.id), [pathId]);
+    assert.equal(graph.studyForTags([tag]).node.id, id);
+    assert.equal(graph.studyForTags([tag]).node.href, "./unit-workbook.html?cluster=" + cluster + "&audience=student&mode=workbook#unit-concept-1");
+    assert.ok(studySource.includes(`["${cluster}", "${title}", "kangaroo", null, [3, 4]]`), cluster + " catalog scope");
+  }
+  assert.match(studySource, /item\.gradeScope\.includes\(roadmapGrade\)/);
+  assert.match(studySource, /"contest-primary-sum-difference"[\s\S]*?"contest-primary-perimeter"/);
 });
 
 test("nested-fraction exercises match an independent exact permutation enumeration", () => {

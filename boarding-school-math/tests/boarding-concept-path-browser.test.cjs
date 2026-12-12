@@ -540,3 +540,44 @@ test("Math Kangaroo workbook return keeps the reviewed question and selected les
     await context.close();
   }
 });
+
+test("Grade 3–4 Math Kangaroo returns to the exact reviewed question and concept", async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    const sources = [
+      { grade: "3", year: "2019", number: "7", node: "primary-perimeter", conceptPath: "geometry", locale: "en" },
+      { grade: "4", year: "2024", number: "17", node: "primary-place-value", conceptPath: "number", locale: "zh-Hans" }
+    ];
+    for (const { grade, year, number, node, conceptPath, locale } of sources) {
+      const query = { grade, locale, conceptPath, conceptNode: node, sourceProgram: "kangaroo",
+        sourceYear: year, sourceForm: "3-4", sourceQuestions: number };
+      await page.goto(base + "/boarding-roadmap.html?" + new URLSearchParams(query) + "#my-study");
+      const lesson = page.locator(".concept-path-detail");
+      assert.equal(await lesson.getByRole("button", { name: /^AMC/ }).count(), 0);
+      await lesson.locator("a.study-link").first().click();
+      const back = page.locator("#study-return-link");
+      const roadmap = new URL(await back.getAttribute("href"), page.url());
+      for (const [key, value] of Object.entries(query)) assert.equal(roadmap.searchParams.get(key), value);
+      assert.equal(roadmap.searchParams.get("program"), "kangaroo");
+      await back.click();
+      await page.locator('[data-concept-node="' + node + '"][aria-pressed="true"]').waitFor();
+      const board = page.locator(".concept-path-source a");
+      assert.deepEqual(Object.fromEntries(new URL(await board.getAttribute("href"), page.url()).searchParams),
+        { year, form: "3-4", grade, number, locale });
+    }
+
+    const invalid = { study: "1", studyGrade: "4", locale: "en", cluster: "contest-primary-place-value",
+      sourceProgram: "kangaroo", sourceYear: "2024", sourceForm: "3-4" };
+    for (const sourceQuestions of ["024", "25", "30", "17,18"]) {
+      await page.goto(base + "/unit-workbook.html?" + new URLSearchParams({ ...invalid, sourceQuestions }));
+      const back = new URL(await page.locator("#study-return-link").getAttribute("href"), page.url());
+      assert.equal(back.searchParams.has("sourceProgram"), false, sourceQuestions);
+    }
+    await page.goto(base + "/unit-workbook.html?" + new URLSearchParams({ ...invalid, sourceQuestions: "24" }));
+    const back = new URL(await page.locator("#study-return-link").getAttribute("href"), page.url());
+    assert.equal(back.searchParams.get("sourceQuestions"), "24");
+  } finally {
+    await context.close();
+  }
+});

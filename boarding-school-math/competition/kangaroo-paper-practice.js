@@ -112,10 +112,12 @@
     2023: {
       "3-4": {
         grade: 3, hash: "4442c728618adc49d6c98a8353c94be8518a7f73b6793718e94850676023412b",
+        publisher: "cyprus",
         items: commonJS ? require("./kangaroo-2023-g34-board.js") : root.GFIELDKangaroo2023Grade34
       },
       "5-6": {
         grade: 5, hash: "e05c673647e0b4827f13d8d3eadcdddd7316074385d7f7746440bca32f65183b",
+        publisher: "cyprus",
         items: commonJS ? require("./kangaroo-2023-g56-board.js") : root.GFIELDKangaroo2023Grade56
       },
       "7-8": {
@@ -130,6 +132,7 @@
       },
       "11-12": {
         grade: 11, hash: "bd195bdb1727ace3aca5d1cfa8bf8f152e62ad5e042edd63b9329f05ab5a932c",
+        publisher: "cyprus",
         bytes: 591321,
         items: commonJS ? require("./kangaroo-2023-g1112-board.js") : root.GFIELDKangaroo2023Grade1112
       }
@@ -137,22 +140,27 @@
     2024: {
       "3-4": {
         grade: 3, hash: "5d668116f6362dc591f3ad0f312d5808367378d1ab8fb2187eef2fcd89a22615",
+        publisher: "cyprus",
         items: commonJS ? require("./kangaroo-2024-g34-board.js") : root.GFIELDKangaroo2024Grade34
       },
       "5-6": {
         grade: 5, hash: "b9cfb1dfaaeb8db70fcc8310bf9907897f4e2bbf42ce1869b302d65b052dab7f",
+        publisher: "cyprus",
         items: commonJS ? require("./kangaroo-2024-g56-board.js") : root.GFIELDKangaroo2024Grade56
       },
       "7-8": {
         grade: 7, hash: "cc3a9dadad3aa52cba94549fc9d129aebb21b61611e342d214ce87065b358607",
+        publisher: "cyprus",
         items: commonJS ? require("./kangaroo-2024-g78-board.js") : root.GFIELDKangaroo2024Grade78
       },
       "9-10": {
         grade: 9, hash: "d26b183504f94bf6c55b2262c07d1a1d552efcb20cd1b83e474864ca0290d800",
+        publisher: "cyprus",
         items: commonJS ? require("./kangaroo-2024-g910-board.js") : root.GFIELDKangaroo2024Grade910
       },
       "11-12": {
         grade: 11, hash: "966626c8ac906406792f107a5c008e75790b856c8d010b28b97c6a2a80def7e5",
+        publisher: "cyprus",
         items: commonJS ? require("./kangaroo-2024-g1112-board.js") : root.GFIELDKangaroo2024Grade1112
       }
     },

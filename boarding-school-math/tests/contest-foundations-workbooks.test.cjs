@@ -849,3 +849,55 @@ test("balance masses use signed differences, exclude zero and count overlaps onc
   assert.ok(signedMasses([2, 3, 5]).ways.get(5) > 1, "5g can be formed by one weight or a sum");
   assert.ok(signedMasses([2, 4, 7]).ways.get(2) > 1, "2g can be formed by one weight or a difference");
 });
+
+test("Grade 3–4 workbooks have readable hints and solutions in all three languages", () => {
+  const expectedAnswers = {
+    "sum-difference": [21, 50, 28],
+    "unit-squares": [18, 1, 22],
+    "grid-paths": [3, 5, 4],
+    "turn-reflect": [3, 4, 2],
+    "place-value": [4335, 9630, 7],
+    perimeter: [14, 10, 12]
+  };
+  const language = {
+    ko: [/\p{Script=Hangul}/u, /\p{Script=Han}/u],
+    en: [/[a-z]/i, /\p{Script=Han}|\p{Script=Hangul}/u],
+    "zh-Hans": [/\p{Script=Han}/u, /\p{Script=Hangul}/u]
+  };
+  for (const [topic, answers] of Object.entries(expectedAnswers)) {
+    const source = workbooks["contest-primary-" + topic];
+    assert.equal(source.validatePack(), true);
+    assert.equal(source.pack.conceptPages.length, 1);
+    assert.equal(source.pack.workbookItems.length, 2);
+    assert.equal(source.pack.recheckItems.length, 1);
+    const items = [...source.pack.workbookItems, ...source.pack.recheckItems];
+    assert.deepEqual(items.map(source.formatResult), answers.map(String), topic);
+    for (const [locale, [required, forbidden]] of Object.entries(language)) {
+      const concept = source.pack.conceptPages[0];
+      const copies = [source.pack.title[locale], source.pack.subtitle[locale], source.pack.scopeNotice[locale],
+        source.pack.teacherObservation[locale], source.pack.reflectionPrompt[locale],
+        concept.title[locale], concept.body[locale], concept.example[locale],
+        ...items.flatMap(item => [item.prompt[locale], source.solutionFor(item, locale), source.hintFor(item, locale)])];
+      for (const copy of copies) {
+        assert.match(copy, required, topic + " " + locale);
+        assert.doesNotMatch(copy, forbidden, topic + " " + locale);
+      }
+    }
+    items.forEach((item, index) => {
+      assert.equal(source.evaluateResponse(item, answers[index]), true, item.id);
+      assert.equal(source.evaluateResponse(item, answers[index] + 1), false, item.id);
+      assert.match(source.renderVisual(item, "ko"), /<(?:svg|table)\b/, item.id);
+    });
+  }
+});
+
+test("Grade 3–4 area diagrams keep a common unit square and show the full border", () => {
+  const workbook = workbooks["contest-primary-unit-squares"];
+  const comparison = workbook.renderVisual(workbook.pack.workbookItems[1], "en");
+  const viewBoxes = [...comparison.matchAll(/viewBox="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(viewBoxes.length, 2);
+  assert.equal(viewBoxes[0], viewBoxes[1]);
+  const border = workbook.renderVisual(workbook.pack.recheckItems[0], "ko");
+  assert.equal([...border.matchAll(/<rect\b/g)].length, 28);
+  assert.equal([...border.matchAll(/<rect[^>]+fill="#d8e8dc"/g)].length, 22);
+});

@@ -1588,6 +1588,13 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
             } else if (year === 2026 && studentGrade === 11) {
               assert.equal(paper.officialKey.answers.length, 30);
               assert.equal(paper.officialKey.answers[19], "A");
+            } else if ([2023, 2024].includes(year) && paper.printPublisher === "cyprus") {
+              const board = practiceBank.editionFor(year, paper.form);
+              assert.equal(board.publisher, "cyprus");
+              assert.equal(paper.officialKey.answers.length, studentGrade === 3 ? 24 : 30);
+              assert.deepEqual(paper.officialKey.answers, board.items.map(item => item.source.answer));
+              assert.deepEqual(paper.officialKey.voidedQuestions ?? [], []);
+              if (studentGrade === 3) assert.equal(paper.officialKey.answers[10], year === 2023 ? "E" : "B");
             } else if (paper.printPublisher === "mawhiba") {
               const board = practiceBank.editionFor(year, paper.form);
               assert.equal(board.publisher, "mawhiba");
@@ -1662,27 +1669,28 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
       await page.getByRole("button", { name: "결과 보기" }).click();
       assert.match(await page.locator("#score-estimate-value").innerText(), new RegExp(points + " / 120"));
       const comparison = page.locator("#paper-score-overview .paper-score-grade #official-percentile-result");
-      assert.equal(await page.locator("#official-percentile-result").count(), 1);
+      assert.equal(await comparison.count(), year === 2024 ? 0 : 1);
       if (year === 2026) {
         assert.match(await comparison.innerText(), /Grade 7 · 미국 전국 수상자 표의 같은 점수 · 1위/);
         assert.doesNotMatch(await comparison.innerText(), /백분위/);
         assert.match(await comparison.locator("a").getAttribute("href"), /grade-7-national-winners\/$/);
       }
       if (year === 2025) assert.match(await comparison.innerText(), /Grade 7 · 미국 전국 4위 · 백분위 97.8/);
-      if (year === 2024) assert.match(await comparison.innerText(), /Grade 7 · 미국 전국 8위 · 백분위 97.7/);
       assert.equal(await page.locator("#kangaroo-result-solutions").getAttribute("href"), library.paperFor(7, year).solutionUrl);
       await page.locator("#save-diagnostic").click();
       assert.match(await page.locator(`[data-kangaroo-year="${year}"]`).innerText(), new RegExp(points + "/120"));
     }
-    assert.match(await page.locator('.paper-cumulative-group[data-program="kangaroo"] > summary').innerText(), /누적 3회/);
-    assert.match(await page.locator("#paper-score-forecast-value").innerText(), /110–120/);
+    const groups = page.locator('.paper-cumulative-group[data-program="kangaroo"]');
+    assert.equal(await groups.count(), 2);
+    assert.match(await groups.locator('xpath=self::*[@data-edition="us"]/summary').innerText(), /누적 2회/);
+    assert.match(await groups.locator('xpath=self::*[@data-edition="cyprus"]/summary').innerText(), /누적 1회/);
+    assert.match(await page.locator("#paper-score-forecast-value").innerText(), /3회가 필요/);
     await page.locator("[data-boarding-content-locale]").selectOption("en");
-    await page.locator("#kangaroo-solutions").filter({ hasText: "Open solutions" }).waitFor();
+    await page.locator("#kangaroo-print-edition").filter({ hasText: "Print Cyprus edition" }).waitFor();
     await page.locator("#score-estimate-value").filter({ hasText: "Your score" }).waitFor();
     await page.locator("[data-boarding-content-locale]").selectOption("zh-Hans");
-    await page.locator("#kangaroo-paper").filter({ hasText: "打开试卷" }).waitFor();
+    await page.locator("#kangaroo-print-edition").filter({ hasText: "打印塞浦路斯版" }).waitFor();
     await page.locator("#score-estimate-value").filter({ hasText: "你的分数" }).waitFor();
-    await page.locator("#paper-score-overview #official-percentile-result").filter({ hasText: "美国全国第 8 名" }).waitFor();
     await page.reload();
     assert.match(await page.locator('[data-kangaroo-year="2024"]').innerText(), /110\/120/);
     assert.equal(await page.locator('[data-kangaroo-year="2024"]').getAttribute("aria-pressed"), "true");

@@ -64,6 +64,14 @@
     url: "https://thalescyprus.com/wp-content/uploads/2019/08/KANGOUROU-MATHEMATICS-2019-_-CORRECT-ANSWERS-1.pdf",
     fingerprint: "321f80d66af1cac609c2104a107424a12debeaaaa0092f8afd7d3346679d0f4e"
   };
+  const cyprus2023Key = {
+    url: "https://thalescyprus.com/wp-content/uploads/2023/05/KANGOUROU-MATHEMATICS-COMPETITION-2023-CORRECT-ANSWERS.pdf",
+    fingerprint: "9ef546259b7b0b226f800785acf92e1933bcb834231fbfbec366267493f7e2c6"
+  };
+  const cyprus2024Key = {
+    url: "https://thalescyprus.com/wp-content/uploads/2024/04/KANG-MATHS-2024-CORRECT-ANS.pdf",
+    fingerprint: "1e59bb1d9962ef5d711ffca1913173e5dbcc811fff43c5f03e907bada2a6bb92"
+  };
   const cyprus2026Key = {
     url: "https://thalescyprus.com/wp-content/uploads/2026/04/KANGOUROU-MATHS-2025-2026_EN-GR-CORRECT-ANS-1.pdf",
     fingerprint: "d06a3188e9f6749bd4c6f57bf8f8542def26ec68b959366aa093c7d1694edea8"
@@ -141,6 +149,22 @@
       3: "KANG-MATHS-LEVEL-3-4-2023.pdf",
       5: "KANG-MATHS-LEVEL-5-6-2023.pdf",
       11: "KANG-MATHS-LEVEL-11-12-2023.pdf"
+    }, officialKeys: {
+      3: Object.freeze({
+        band: 3,
+        ...cyprus2023Key,
+        answers: Object.freeze(Array.from("DCBCCECEAAEADDBACBBDBBDE"))
+      }),
+      5: Object.freeze({
+        band: 5,
+        ...cyprus2023Key,
+        answers: Object.freeze(Array.from("CDDBDBDBCCCCDBDDBEABDDBCEBCCCB"))
+      }),
+      11: Object.freeze({
+        band: 11,
+        ...cyprus2023Key,
+        answers: Object.freeze(Array.from("CCEDBADBEECAEBBDCDCCABBEDAEECC"))
+      })
     } },
     2024: { folder: "2024/04", files: {
       3: "LEVEL-3-4-v2.pdf",
@@ -148,6 +172,32 @@
       7: "LEVEL-7-8v2.pdf",
       9: "LEVEL-9-10v2.pdf",
       11: "LEVEL-11-12v2.pdf"
+    }, officialKeys: {
+      3: Object.freeze({
+        band: 3,
+        ...cyprus2024Key,
+        answers: Object.freeze(Array.from("ECCCDCEBCABDABBDDAEDDCED"))
+      }),
+      5: Object.freeze({
+        band: 5,
+        ...cyprus2024Key,
+        answers: Object.freeze(Array.from("BCCDBBCCBCBEEABCCDBACEABDCCAED"))
+      }),
+      7: Object.freeze({
+        band: 7,
+        ...cyprus2024Key,
+        answers: Object.freeze(Array.from("BCEDDBECCCBAADADBCDEAEBDDEDBCA"))
+      }),
+      9: Object.freeze({
+        band: 9,
+        ...cyprus2024Key,
+        answers: Object.freeze(Array.from("AEDCBBDEACBBDBCBCDEBCCBDDABCBB"))
+      }),
+      11: Object.freeze({
+        band: 11,
+        ...cyprus2024Key,
+        answers: Object.freeze(Array.from("CCEDDBCBBBCCDEACAEBADEBDAAAEDB"))
+      })
     } },
     2026: { folder: "2026/04", files: {
       3: "MATHS-LEVEL-3-4-_Greek.pdf",

@@ -20,16 +20,21 @@
   const kangarooSourceFields = ["sourceProgram", "sourceYear", "sourceForm", "sourceQuestions"];
   function validKangarooSource() {
     if (kangarooSourceFields.some(key => params.getAll(key).length !== 1)
-        || params.getAll("studyGrade").length !== 1 || !/^(?:[5-9]|1[0-2])$/.test(params.get("studyGrade"))) return false;
+        || params.getAll("studyGrade").length !== 1 || !/^(?:[3-9]|1[0-2])$/.test(params.get("studyGrade"))) return false;
     const yearText = params.get("sourceYear");
     const year = Number(yearText);
     const band = grade % 2 ? grade : grade - 1;
+    const maximum = grade <= 4 ? 24 : 30;
     return /^\d{4}$/.test(yearText) && year >= 2019 && year <= 2026
       && params.get("sourceForm") === band + "-" + (band + 1)
-      && /^(?:[1-9]|[12]\d|30)$/.test(params.get("sourceQuestions"));
+      && /^(?:[1-9]|[12]\d|30)$/.test(params.get("sourceQuestions"))
+      && Number(params.get("sourceQuestions")) <= maximum;
   }
   if (params.get("sourceProgram") === "kangaroo") {
-    if (validKangarooSource()) kangarooSourceFields.forEach(function (key) { returnUrl.searchParams.set(key, params.get(key)); });
+    if (validKangarooSource()) {
+      kangarooSourceFields.forEach(function (key) { returnUrl.searchParams.set(key, params.get(key)); });
+      if (grade <= 4) returnUrl.searchParams.set("program", "kangaroo");
+    }
   } else {
     Object.entries(evidencePatterns).forEach(function (entry) {
       if (params.has(entry[0]) && entry[1].test(params.get(entry[0]))) returnUrl.searchParams.set(entry[0], params.get(entry[0]));

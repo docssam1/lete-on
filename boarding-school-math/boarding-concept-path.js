@@ -42,13 +42,13 @@
     const yearText = params.get("sourceYear");
     const form = params.get("sourceForm");
     const numberText = params.get("sourceQuestions");
-    if (grade < 5 || grade > 12 || String(grade) !== params.get("grade")
+    if (grade < 3 || grade > 12 || String(grade) !== params.get("grade")
         || !/^\d{4}$/.test(yearText || "") || !/^(?:[1-9]|[12]\d|30)$/.test(numberText || "")) return null;
     const year = Number(yearText);
     const library = window.GFIELDKangarooPaperLibrary;
     const paper = library?.paperFor(grade, year);
     if (!paper || paper.year !== year || paper.form !== form) return null;
-    const maximum = paper.officialKey?.answers?.length ?? 30;
+    const maximum = Math.min(grade <= 4 ? 24 : 30, paper.officialKey?.answers?.length ?? 30);
     const number = Number(numberText);
     if (number > maximum || paper.officialKey?.voidedQuestions?.includes(number)) return null;
     const edition = paper.officialKey ? paper.printPublisher : "us";
@@ -114,8 +114,14 @@
     lastItem = itemId;
     const path = graph.paths.find(p => p.id === pathId) || graph.forItem(options.item);
     pathId = path.id;
-    const node = graph.nodes.find(n => path.nodes.includes(n.id) && n.id === nodeId) || graph.nodes.find(n => path.nodes.includes(n.id) && n.cluster === itemId) || graph.nodes.find(n => n.id === path.nodes[0]);
+    const grade = Number(resourceGrade());
+    const elementaryGrade = grade === 3 || grade === 4;
+    const gradeScope = id => options.catalog.get(graph.nodes.find(candidate => candidate.id === id)?.cluster)?.gradeScope;
+    const pathNodes = path.nodes.filter(id => gradeScope(id)?.includes(grade) ?? true);
+    const node = graph.nodes.find(n => pathNodes.includes(n.id) && n.id === nodeId) || graph.nodes.find(n => pathNodes.includes(n.id) && n.cluster === itemId) || graph.nodes.find(n => n.id === pathNodes[0]);
     nodeId = node.id;
+    const availableAtGrade = id => gradeScope(id)?.includes(grade);
+    const elementaryCourse = elementaryGrade && availableAtGrade(node.id);
     const stateUrl = new URL(location.href);
     stateUrl.searchParams.set("conceptPath", path.id); stateUrl.searchParams.set("conceptNode", node.id);
     const changedSourceGrade = kangarooSourceRequested && stateUrl.searchParams.get("grade") !== params.get("grade");
@@ -126,10 +132,10 @@
     const heading = el("h2", text("title")); heading.id = "concept-path-title";
     section.append(heading, el("p", text("prompt"), "study-muted"));
     const routes = el("div", "", "concept-path-routes"); routes.setAttribute("role", "group"); routes.setAttribute("aria-label", text("title"));
-    graph.paths.forEach(p => {
+    graph.paths.filter(p => !elementaryCourse || p.nodes.some(availableAtGrade)).forEach(p => {
       const button = el("button", pick(p.title), "study-button"); button.type = "button";
       button.dataset.conceptPath = p.id; button.setAttribute("aria-pressed", String(p.id === path.id));
-      button.addEventListener("click", () => { select(p); host.querySelector('[data-concept-path="' + p.id + '"]').focus(); });
+      button.addEventListener("click", () => { select(p, elementaryCourse ? p.nodes.find(availableAtGrade) : undefined); host.querySelector('[data-concept-path="' + p.id + '"]').focus(); });
       routes.append(button);
     });
     section.append(routes);
@@ -158,10 +164,11 @@
       section.append(source);
     }
     const stops = el("ol", "", "concept-path-stops");
-    path.nodes.forEach((id, index) => {
+    const visibleStops = elementaryCourse ? pathNodes.filter(availableAtGrade) : pathNodes;
+    visibleStops.forEach((id, index) => {
       const n = graph.nodes.find(candidate => candidate.id === id);
       const li = el("li");
-      if (index > 0) li.dataset.connection = graph.edges.some(edge => edge.from === path.nodes[index - 1] && edge.to === id) ? "forward" : "parallel";
+      if (index > 0) li.dataset.connection = graph.edges.some(edge => edge.from === visibleStops[index - 1] && edge.to === id) ? "forward" : "parallel";
       const button = el("button", pick(n.title), "concept-path-stop"); button.type = "button";
       button.dataset.conceptNode = id; button.setAttribute("aria-pressed", String(id === node.id));
       button.addEventListener("click", () => { select(path, id); host.querySelector('[data-concept-node="' + id + '"]').focus(); });
@@ -183,13 +190,13 @@
     if (node.animation) actions.append(resource("./animated-math.html?lesson=" + node.animation, text("animation"), path, node));
     const requestedProgram = options.item && options.item.program || params.get("sourceProgram");
     const program = ["amc8", "amc10", "amc12", "aime"].includes(requestedProgram) ? requestedProgram : "amc8";
-    if (graph.practiceCounts[node.id][program]) {
+    if (!elementaryGrade && graph.practiceCounts[node.id][program]) {
       const target = program === "amc8" ? "amc8-topic-practice" : program + "-practice";
       const grade = params.get("grade") || { amc8: "7", amc10: "8", amc12: "10", aime: "8" }[program];
       const query = new URLSearchParams({ grade, sourceConcepts: node.tags.join(",") });
       actions.append(resource("./" + target + ".html?" + query, ({amc8: "AMC 8", amc10: "AMC 10", amc12: "AMC 12", aime: "AIME"}[program]) + " · " + text("contest"), path, node));
     }
-    else if (node.tags.length) {
+    else if (!elementaryGrade && node.tags.length) {
       const pending = el("button", ({amc8: "AMC 8", amc10: "AMC 10", amc12: "AMC 12", aime: "AIME"}[program]) + " · " + text("pending"), "study-button"); pending.type = "button"; pending.disabled = true; actions.append(pending);
     }
     if (node.cluster && options.catalog.has(node.cluster)) {
