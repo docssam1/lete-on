@@ -64,9 +64,21 @@
     const scoring = format && format.scoring;
     return scoring ? [scoring.base || 0, scoring.correct, scoring.wrong, scoring.blank, scoring.max, format.itemCount].join(":") : null;
   }
-  function identityFromDiagnostic(record, library) {
-    if (!record || !library) return null;
+  function identityFromDiagnostic(record, library, kangarooLibrary) {
+    if (!record) return null;
     let paper = record.paper;
+    if (record.programId === "kangaroo") {
+      if (!paper || !Number.isInteger(record.grade) || record.grade < 3 || record.grade > 12
+        || !Number.isInteger(paper.year) || paper.year < 2019 || typeof paper.form !== "string") return null;
+      const band = record.grade - (record.grade % 2 === 0 ? 1 : 0);
+      const edition = paper.edition || "us";
+      if (paper.form !== `${band}-${band + 1}` || !["us", "cyprus", "mawhiba"].includes(edition)) return null;
+      const archived = kangarooLibrary?.paperFor(record.grade, paper.year);
+      if (kangarooLibrary && !archived) return null;
+      if (edition !== "us" && (!archived?.officialKey || archived.printPublisher !== edition)) return null;
+      return { year: paper.year, form: paper.form, edition: edition };
+    }
+    if (!library) return null;
     if (!paper) {
       // Legacy labels are free text. Recover only exact, identifiable paper labels.
       const match = /^(\d{4}) (AMC 8|AMC 10|AMC 12|AIME)(?: ([ABCD]|I|II))?$/.exec(record.paperLabel || "");
@@ -75,27 +87,41 @@
       paper = { year: Number(match[1]), form: match[3] || "" };
     }
     if (!Number.isInteger(paper.year) || typeof paper.form !== "string") return null;
-    if (record.programId === "kangaroo") {
-      const band = record.grade - (record.grade % 2 === 0 ? 1 : 0);
-      if (band < 3 || band > 11 || paper.form !== `${band}-${band + 1}` || paper.year < 2019) return null;
-    } else if (!library.formsFor(record.programId, paper.year).includes(paper.form)) return null;
+    if (!library.formsFor(record.programId, paper.year).includes(paper.form)) return null;
     return { year: paper.year, form: paper.form };
   }
-  function attemptFromDiagnostic(record, library) {
-    if (!record || !record.summary || record.summary.unmarked !== 0 || !library) return null;
-    const identity = identityFromDiagnostic(record, library);
+  function attemptFromDiagnostic(record, library, kangarooLibrary) {
+    if (!record || !record.summary || record.summary.unmarked !== 0) return null;
+    const identity = identityFromDiagnostic(record, library, kangarooLibrary);
     if (!identity) return null;
     const paper = record.paper || identity;
     if (record.programId === "kangaroo") {
-      const { year, form, points, max } = paper;
       const size = record.grade <= 4 ? 8 : 10;
+      const itemCount = size * 3;
       const correct = record.summary.correct;
-      if (record.summary.itemCount !== size * 3 || max !== size * 12 || !Number.isInteger(points) ||
-        !Number.isInteger(correct) || correct < 0 || correct > size * 3) return null;
-      const spread = Math.min(size, correct, size * 3 - correct);
-      if (points < correct * 4 - spread || points > correct * 4 + spread) return null;
-      return { programId: record.programId, grade: record.grade, year, form, points, max,
-        scoringKey: ["3-4-5", size, paper.edition].filter(Boolean).join(":"), examDate: record.examDate, savedAt: record.savedAt, complete: true };
+      const wrong = record.summary.wrong;
+      const blank = record.summary.blank;
+      const officialKey = identity.edition === "us" ? null : kangarooLibrary.paperFor(record.grade, identity.year).officialKey;
+      const voided = new Set(officialKey?.voidedQuestions || []);
+      if (!Number.isInteger(record.summary.itemCount) || record.summary.itemCount !== itemCount
+        || !Number.isInteger(correct) || correct < 0 || !Number.isInteger(wrong) || wrong < 0
+        || !Number.isInteger(blank) || blank < 0 || (record.summary.voided ?? 0) !== voided.size
+        || correct + wrong + blank + voided.size !== itemCount) return null;
+      const weights = [];
+      for (let question = 1; question <= itemCount; question += 1) {
+        if (!voided.has(question)) weights.push(3 + Math.floor((question - 1) / size));
+      }
+      const max = weights.reduce(function (sum, weight) { return sum + weight; }, 0);
+      const points = paper.points;
+      if (!Number.isInteger(paper.max) || paper.max !== max || !Number.isInteger(points)) return null;
+      const minimum = weights.slice(0, correct).reduce(function (sum, weight) { return sum + weight; }, 0);
+      const maximum = weights.slice(weights.length - correct).reduce(function (sum, weight) { return sum + weight; }, 0);
+      if (points < minimum || points > maximum) return null;
+      const adjusted = voided.size > 0;
+      const scoringKey = "3-4-5:" + size + (identity.edition === "us" ? "" : ":" + identity.edition) + (adjusted ? ":adjusted" : "");
+      return { programId: record.programId, grade: record.grade, year: identity.year, form: identity.form, points: points, max: max,
+        edition: identity.edition, adjusted: adjusted,
+        scoringKey: scoringKey, examDate: record.examDate, savedAt: record.savedAt, complete: true };
     }
     const format = library.formatFor(record.programId, paper.year, paper.form);
     if (!format || !format.scoring || format.itemCount !== record.summary.itemCount || !library.formsFor(record.programId, paper.year).includes(paper.form)) return null;
@@ -126,12 +152,12 @@
     const date = context && context.asOf;
     if (!context || !validDate(date) || !Array.isArray(records) || !["amc8", "amc10", "amc12", "aime", "kangaroo"].includes(context.programId)
       || !Number.isInteger(context.grade) || typeof context.scoringKey !== "string" || !context.scoringKey
-      || !Number.isFinite(context.max) || context.max <= 0) return { ready: false, count: 0, entries: [] };
+      || !Number.isFinite(context.max) || context.max <= 0 || context.adjusted === true) return { ready: false, count: 0, entries: [] };
     const end = Date.parse(date + "T00:00:00Z");
     const start = end - 180 * 86400000;
     const firstByPaper = new Map();
     records.filter(function (entry) {
-      return entry && entry.programId === context.programId && entry.grade === context.grade && entry.scoringKey === context.scoringKey
+      return entry && entry.adjusted !== true && entry.programId === context.programId && entry.grade === context.grade && entry.scoringKey === context.scoringKey
         && entry.max === context.max && Number.isFinite(entry.points) && entry.points >= 0 && entry.points <= entry.max
         && Number.isInteger(entry.points * (["amc8", "aime", "kangaroo"].includes(entry.programId) ? 1 : 2))
         && Number.isInteger(entry.year) && entry.year >= 1950 && entry.year <= Number(date.slice(0, 4))

@@ -69,11 +69,12 @@
     const identity = paperIdentity(context.year, context.form);
     host.append(title, node("p", "원본 시험지 · " + identity, "paper-score-paper"), node("p", "응시 날짜 · " + (context.examDate || "날짜 미입력"), "paper-score-attempt-date"));
 
+    const adjustedKangaroo = isKangaroo && result.voidedCount > 0;
     const facts = node("dl", "", "paper-score-facts");
     facts.append(card(
-      "이번 시험 점수",
+      adjustedKangaroo ? "지필드 진단 점수" : "이번 시험 점수",
       complete ? score + " / " + maximum : result.complete ? "정답 " + result.counts.correct + " / " + result.itemCount : "답안 입력을 마쳐 주세요",
-      complete ? "선택한 원본 시험지의 채점 결과" : result.complete ? "확인된 정답 수를 보여 드려요. 이 시험지의 배점은 원본 안내를 확인해 주세요." : "모든 문항의 정답·오답·미응답을 표시하면 점수를 확인할 수 있어요.",
+      complete ? adjustedKangaroo ? "무효 문항을 제외한 점수" : "선택한 원본 시험지의 채점 결과" : result.complete ? "확인된 정답 수를 보여 드려요. 이 시험지의 배점은 원본 안내를 확인해 주세요." : "모든 문항의 정답·오답·미응답을 표시하면 점수를 확인할 수 있어요.",
       "paper-score-current"
     ));
 
@@ -233,7 +234,7 @@
       host.append(comparison);
     }
 
-    if (["amc8", "amc10", "amc12", "aime", "kangaroo"].includes(context.programId) && (context.result.scoreEstimate || context.forecast && context.forecast.max)) {
+    if (["amc8", "amc10", "amc12", "aime", "kangaroo"].includes(context.programId) && !adjustedKangaroo && (context.result.scoreEstimate || context.forecast && context.forecast.max)) {
       const forecast = context.forecast || { ready: false, count: 0, entries: [] };
       const section = node("section", "", "paper-score-forecast");
       section.id = "paper-score-forecast";

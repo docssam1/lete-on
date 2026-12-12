@@ -38,3 +38,31 @@ test("legacy records without concept counts still contribute domain results with
  const row=record(2023,"2026-11-01");delete row.concepts;delete row.paper;
  const group=engine.groups([row],opts)[0];assert.equal(group.count,1);assert.equal(group.conceptPaperCount,0);assert.equal(group.recurring.length,0);
 });
+
+test("Kangaroo keeps editions and adjusted scoring separate when grouping attempts", () => {
+ const kangarooLibrary = require("../competition/kangaroo-paper-library.js");
+ const base = {
+  programId: "kangaroo", grade: 7, examDate: "2026-11-01", domains: domains(3, 0),
+  summary: { itemCount: 30, correct: 30, wrong: 0, blank: 0, unmarked: 0 },
+  paper: { year: 2019, form: "7-8", points: 120, max: 120 }
+ };
+ const cyprus = { ...base,
+  summary: { ...base.summary, correct: 29, voided: 1 },
+  paper: { ...base.paper, edition: "cyprus", points: 117, max: 117 }
+ };
+ const repeat = { ...cyprus, examDate: "2026-11-02", domains: domains(5, 0) };
+ const mawhiba = { ...base, paper: { ...base.paper, year: 2020, edition: "mawhiba" } };
+ const adjusted = range.attemptFromDiagnostic(cyprus, library, kangarooLibrary);
+ assert.deepEqual([adjusted.points, adjusted.max, adjusted.adjusted], [117, 117, true]);
+ assert.equal(range.attemptFromDiagnostic({ ...cyprus, paper: { ...cyprus.paper, points: 116 } }, library, kangarooLibrary), null);
+ assert.equal(range.attemptFromDiagnostic({ ...cyprus, paper: { ...cyprus.paper, edition: "mawhiba" } }, library, kangarooLibrary), null);
+ assert.equal(range.attemptFromDiagnostic({ ...cyprus, paper: { ...cyprus.paper, edition: undefined } }, library, kangarooLibrary), null);
+ assert.equal(range.attemptFromDiagnostic({ ...cyprus, summary: { ...cyprus.summary, wrong: 1 } }, library, kangarooLibrary), null);
+ assert.equal(range.forecast([adjusted], { ...adjusted, asOf: opts.asOf }).count, 0);
+ const groups = engine.groups([repeat, base, cyprus, mawhiba], { ...opts, kangarooLibrary });
+ const adjustedGroup = groups.find(group => group.adjusted);
+ assert.deepEqual([adjustedGroup.edition, adjustedGroup.count, adjustedGroup.repeats, adjustedGroup.domains[0].correct], ["cyprus", 1, 1, 3]);
+ assert.equal(groups.find(group => group.edition === "us").attempts[0].points, 120);
+ assert.equal(groups.find(group => group.edition === "mawhiba" && !group.adjusted).attempts[0].year, 2020);
+ assert.equal(groups.length, 3);
+});

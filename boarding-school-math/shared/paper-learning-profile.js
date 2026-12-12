@@ -40,13 +40,15 @@
     }));
   }
   function groups(records, options) {
-    const range = options.range, library = options.library;
+    const range = options.range, library = options.library, kangarooLibrary = options.kangarooLibrary;
     const grouped = new Map();
     records.forEach(function (record) {
-      const attempt = range.attemptFromDiagnostic(record, library);
+      const attempt = range.attemptFromDiagnostic(record, library, kangarooLibrary);
       if (!attempt || !/^\d{4}-\d{2}-\d{2}$/.test(attempt.examDate || "") || !Number.isFinite(Date.parse(attempt.examDate + "T00:00:00Z"))
         || new Date(attempt.examDate + "T00:00:00Z").toISOString().slice(0, 10) !== attempt.examDate || attempt.examDate > options.asOf) return;
-      const key = record.grade + ":" + record.programId;
+      const groupKey = [record.grade, record.programId];
+      if (record.programId === "kangaroo") groupKey.push(attempt.scoringKey, attempt.max);
+      const key = groupKey.join(":");
       if (!grouped.has(key)) grouped.set(key, []);
       grouped.get(key).push({ record: record, attempt: attempt });
     });
@@ -85,6 +87,7 @@
       });
       return { grade: selected[0].grade, programId: selected[0].programId, records: selected, attempts: unique.map(function (entry) { return entry.attempt; }),
         count: selected.length, repeats: entries.length - selected.length, domains: domains, reasons: reasons,
+        ...(selected[0].programId === "kangaroo" ? { edition: unique[0].attempt.edition, adjusted: unique[0].attempt.adjusted } : {}),
         conceptPaperCount: selected.filter(function (record) { return Array.isArray(record.concepts) && record.concepts.length > 0; }).length,
         recurring: conceptRows.filter(function (row) { return row.reviewPapers >= 2 && row.latest.wrong + row.latest.blank > 0; }).sort(function (a, b) { return b.reviewPapers - a.reviewPapers || b.wrong + b.blank - a.wrong - a.blank || a.id.localeCompare(b.id); }),
         recovered: conceptRows.filter(function (row) { return row.reviewPapers >= 1 && row.latest.correct > 0 && row.latest.wrong + row.latest.blank === 0; }) };

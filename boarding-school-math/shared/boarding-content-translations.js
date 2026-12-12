@@ -2,6 +2,14 @@
  * Scoring IDs, answers and source records stay in their original modules.
  * Translations are stored locally and require no translation service at runtime. */
 window.GFIELDContentTranslations = {
+  "미국판": ["US edition", "美国版"],
+  "키프로스판": ["Cyprus edition", "塞浦路斯版"],
+  "사우디판": ["Mawhiba edition", "沙特版"],
+  "미국판 시험지 열기": ["Open US edition", "打开美国版试卷"],
+  "지필드 진단 점수": ["GFIELD review score", "GFIELD诊断分数"],
+  "무효 문항을 제외한 점수": ["Score for the valid questions", "有效题目得分"],
+  "무효 문항 제외": ["Voided question excluded", "已扣除不计分题目"],
+  "회차별 점수": ["Scores by paper", "各场试卷得分"],
   "교재 열기": ["Open workbook", "打开练习册"],
   "교재 열기 (새 탭)": ["Open workbook (new tab)", "在新标签页打开练习册"],
   "학교별 과목": ["School courses", "各校课程"],

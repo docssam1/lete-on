@@ -24,12 +24,13 @@
   }
   function paperTitle(record, attempt) {
     if (!attempt) return record.paperLabel || record.programTitle;
-    if (record.programId === "kangaroo") return record.paperLabel || `${attempt.year} Math Kangaroo · Grade ${attempt.form.replace("-", "–")}`;
+    if (record.programId === "kangaroo") return window.GFIELDKangarooPaperLibrary?.paperFor(record.grade, attempt.year)?.title ||
+      `${attempt.year} Math Kangaroo · Grade ${attempt.form.replace("-", "–")}`;
     return library.paperTitle(record.programId, attempt.year, attempt.form) ||
       [attempt.year, titles[record.programId], attempt.form].filter(Boolean).join(" ");
   }
   function identityLabel(record) {
-    const identity = range.identityFromDiagnostic(record, library);
+    const identity = range.identityFromDiagnostic(record, library, window.GFIELDKangarooPaperLibrary);
     return identity ? paperTitle(record, identity) : null;
   }
   function countEvidence(attempt, reference) {
@@ -113,7 +114,21 @@
     if (!host.childElementCount) host.append(node("p", "이 회차의 분포 기준점 자료가 아직 없어요."));
     return host;
   }
+  function editionLabel(edition) {
+    return edition === "cyprus" ? "키프로스판" : edition === "mawhiba" ? "사우디판" : "미국판";
+  }
   function paperLink(record, identity) {
+    if (record.programId === "kangaroo") {
+      const active = window.GFIELDKangarooPaperLibrary?.paperFor(record.grade, identity.year);
+      if (!active) return null;
+      if (identity.edition === "us" && active.officialKey) {
+        const external = node("a", "미국판 시험지 열기", "paper-profile-practice");
+        external.href = active.paperUrl;
+        external.target = "_blank";
+        external.rel = "noopener noreferrer";
+        return external;
+      }
+    }
     const params = new URLSearchParams({ grade: String(record.grade), program: record.programId, year: String(identity.year) });
     if (identity.form) params.set("form", identity.form);
     const link = node("a", "이 시험지 열기", "paper-profile-practice");
@@ -121,11 +136,12 @@
     return link;
   }
   function forecastAt(record, records) {
-    const attempt = range.attemptFromDiagnostic(record, library);
+    const kangarooLibrary = window.GFIELDKangarooPaperLibrary;
+    const attempt = range.attemptFromDiagnostic(record, library, kangarooLibrary);
     if (!attempt) return null;
     const attempts = records.filter(function (row) { return row.examDate < record.examDate || row.examDate === record.examDate && String(row.savedAt || "") <= String(record.savedAt || ""); })
-      .map(function (row) { return range.attemptFromDiagnostic(row, library); }).filter(Boolean);
-    return range.forecast(attempts, { programId: record.programId, grade: record.grade, max: attempt.max, scoringKey: attempt.scoringKey, asOf: record.examDate });
+      .map(function (row) { return range.attemptFromDiagnostic(row, library, kangarooLibrary); }).filter(Boolean);
+    return range.forecast(attempts, { programId: record.programId, grade: record.grade, max: attempt.max, scoringKey: attempt.scoringKey, adjusted: attempt.adjusted, asOf: record.examDate });
   }
   function forecastText(forecast) { return forecast && forecast.ready ? forecast.lower + "–" + forecast.upper + " / " + forecast.max + "점" : "서로 다른 시험지 3회가 필요해요."; }
   function practiceLink(record, conceptId, related) {
@@ -183,13 +199,20 @@
   function criteria() { return node("p", "영역별 표시 문항 3개 이상에서 정답률 80% 이상은 강점, 60% 이하는 복습 대상으로 표시해요. 미응답도 포함하며, 학년 수준을 판정하는 기준은 아니에요.", "paper-profile-note"); }
   function card(record, records) {
     const host = node("section", "", "saved-paper-learning-profile");
-    const attempt = range.attemptFromDiagnostic(record, library);
-    const identity = range.identityFromDiagnostic(record, library);
-    const score = node("p", attempt ? "이번 점수 " + attempt.points + " / " + attempt.max : identity ? record.summary.unmarked ? "답안 입력을 마쳐 주세요" : "이 회차는 정답 수로 확인해요." : "점수 비교는 원본 회차 확인 후 표시해요.", "paper-profile-score");
+    const kangarooLibrary = window.GFIELDKangarooPaperLibrary;
+    const attempt = range.attemptFromDiagnostic(record, library, kangarooLibrary);
+    const identity = range.identityFromDiagnostic(record, library, kangarooLibrary);
+    if (identity?.edition) host.append(node("span", editionLabel(identity.edition), "paper-profile-edition"));
+    const score = node("p", attempt && !attempt.adjusted ? "이번 점수 " + attempt.points + " / " + attempt.max : "", "paper-profile-score");
+    if (attempt?.adjusted) score.append(node("span", "지필드 진단 점수"), " " + attempt.points + " / " + attempt.max);
+    if (!attempt) score.textContent = identity ? record.summary.unmarked ? "답안 입력을 마쳐 주세요" : "이 회차는 정답 수로 확인해요." : "점수 비교는 원본 회차 확인 후 표시해요.";
     if (!identity) host.append(node("p", "원본 회차 미확인", "paper-profile-note"));
     host.append(score);
-    if (identity) host.append(paperLink(record, identity));
-    if (attempt) {
+    if (identity) {
+      const link = paperLink(record, identity);
+      if (link) host.append(link);
+    }
+    if (attempt && !attempt.adjusted) {
       host.append(scoreComparison(attempt));
       const forecast = node("p", "이 회차까지의 예상 범위", "paper-profile-forecast-label");
       forecast.append(node("strong", forecastText(forecastAt(record, records)))); host.append(forecast);
@@ -210,13 +233,17 @@
   function accumulated(records, context) {
     const host = document.getElementById("paper-learning-accumulated"); if (!host) return;
     host.replaceChildren();
-    const groups = engine.groups(records, { range: range, library: library, asOf: context.asOf });
+    const groups = engine.groups(records, { range: range, library: library, kangarooLibrary: window.GFIELDKangarooPaperLibrary, asOf: context.asOf });
     if (!groups.length) { host.append(node("p", "원본 회차가 확인되는 기출의 전체 채점 결과를 저장하면 누적 진단을 보여 드려요.")); return; }
     host.append(node("h3", "누적 강점·약점"), node("p", "대회와 학년별로 모았어요. 같은 시험지는 첫 완료 기록 1회만 반영하고, 일부 입력·미확인 회차·미래 날짜 기록은 제외해요.", "paper-profile-note"));
     groups.forEach(function (group) {
       const section = node("details", "", "paper-cumulative-group"); section.dataset.program = group.programId; section.dataset.grade = String(group.grade);
+      if (group.programId === "kangaroo") section.dataset.edition = group.edition;
       section.open = group.grade === context.grade && group.programId === context.programId;
-      section.append(node("summary", titles[group.programId] + " · Grade " + group.grade + " · 누적 " + group.count + "회"));
+      const summary = node("summary", titles[group.programId] + " · Grade " + group.grade + " · 누적 " + group.count + "회");
+      if (group.edition) summary.append(" · ", node("span", editionLabel(group.edition), "paper-profile-edition"));
+      if (group.adjusted) summary.append(" · ", node("span", "무효 문항 제외"));
+      section.append(summary);
       section.append(strengths(group.domains));
       const domainList = node("ul", "", "paper-profile-domain-list");
       group.domains.forEach(function (row) {
@@ -243,17 +270,21 @@
       const reasonNames = { concept: "개념", approach: "접근 아이디어", calculation: "계산", reading: "조건 읽기", time: "시간", "blank:time": "시간 부족", "blank:skipped": "건너뜀", "blank:could-not-start": "시작 못 함" };
       const reasons = Object.keys(group.reasons).sort(function (a, b) { return group.reasons[b] - group.reasons[a]; });
       if (reasons.length) { const box = node("details"); box.append(node("summary", "직접 선택한 오답·미응답 이유")); reasons.forEach(function (id) { box.append(node("p", (reasonNames[id] || id) + " · " + group.reasons[id] + "문항")); }); section.append(box); }
-      const timeline = node("details", "", "paper-profile-timeline"); timeline.append(node("summary", "회차별 점수·구간·예상 범위"));
+      const timeline = node("details", "", "paper-profile-timeline"); timeline.append(node("summary", group.adjusted ? "회차별 점수" : "회차별 점수·구간·예상 범위"));
       const entries = node("ol");
       group.records.forEach(function (record, index) {
         const row = node("li"); row.dataset.recordId = record.id;
         const date = node("time", "응시 날짜 · " + record.examDate, "paper-profile-attempt-date"); date.dateTime = record.examDate;
         const attempt = group.attempts[index];
-        row.append(node("strong", paperTitle(record, attempt)), date, node("p", "이번 점수 " + attempt.points + " / " + attempt.max),
-          scoreComparison(attempt), node("p", forecastText(forecastAt(record, records)), "paper-profile-history-forecast"));
+        const score = node("p", attempt.adjusted ? "" : "이번 점수 " + attempt.points + " / " + attempt.max);
+        if (attempt.adjusted) score.append(node("span", "지필드 진단 점수"), " " + attempt.points + " / " + attempt.max);
+        row.append(node("strong", paperTitle(record, attempt)), date, score);
+        if (!attempt.adjusted) row.append(scoreComparison(attempt), node("p", forecastText(forecastAt(record, records)), "paper-profile-history-forecast"));
         entries.append(row);
       });
-      timeline.append(entries, node("p", "예상 범위는 각 회차까지의 최근 성적에서 계산해요. 이후 회차 점수는 앞선 기록에 섞지 않아요.", "paper-profile-note")); section.append(timeline); host.append(section);
+      timeline.append(entries);
+      if (!group.adjusted) timeline.append(node("p", "예상 범위는 각 회차까지의 최근 성적에서 계산해요. 이후 회차 점수는 앞선 기록에 섞지 않아요.", "paper-profile-note"));
+      section.append(timeline); host.append(section);
     });
   }
   window.GFIELDPaperLearningProfileUI = Object.freeze({ card: card, current: current, accumulated: accumulated, identityLabel: identityLabel });

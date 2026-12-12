@@ -1053,10 +1053,15 @@
       const date = document.createElement("time"); date.textContent = `응시 날짜 · ${record.examDate || "날짜 미입력"}`; if (record.examDate) date.dateTime = record.examDate;
       heading.append(title, date);
       const meta = document.createElement("p");
-      const completion = record.summary.unmarked ? `일부 입력 ${record.summary.itemCount - record.summary.unmarked}/${record.summary.itemCount} · ` : `전체 입력 ${record.summary.itemCount}/${record.summary.itemCount} · `;
-      meta.textContent = `${completion}정답 ${record.summary.correct} · 오답 ${record.summary.wrong} · 미응답 ${record.summary.blank} · 표시 안 함 ${record.summary.unmarked} · 영역 분류 ${record.summary.domainClassified}/${record.summary.itemCount}${record.officialPercentile == null ? "" : ` · 성적표 Grade ${record.grade} 전국 백분위 ${record.officialPercentile}%`}`;
+      const gradableCount = record.summary.itemCount - (record.programId === "kangaroo" ? record.summary.voided || 0 : 0);
+      const completion = record.summary.unmarked ? `일부 입력 ${gradableCount - record.summary.unmarked}/${gradableCount} · ` : `전체 입력 ${gradableCount}/${gradableCount} · `;
+      meta.textContent = `${completion}정답 ${record.summary.correct} · 오답 ${record.summary.wrong} · 미응답 ${record.summary.blank} · 표시 안 함 ${record.summary.unmarked} · 영역 분류 ${record.summary.domainClassified}/${gradableCount}${record.officialPercentile == null ? "" : ` · 성적표 Grade ${record.grade} 전국 백분위 ${record.officialPercentile}%`}`;
       const savedPaper = record.paper;
-      const defaultNames = savedPaper && record.programId === "kangaroo" ? [window.GFIELDKangarooPaperLibrary?.paperFor(record.grade, savedPaper.year)?.title] : savedPaper ? [
+      const archived = savedPaper && record.programId === "kangaroo" ? kangarooLibrary?.paperFor(record.grade, savedPaper.year) : null;
+      const defaultNames = archived ? [archived.title, ...Object.values(kangarooCopy).map(copy => {
+        const name = copy[savedPaper.edition]?.name;
+        return name ? archived.title + " · " + name : archived.title;
+      })] : savedPaper ? [
         [savedPaper.year, record.programTitle, savedPaper.form].filter(Boolean).join(" "),
         ...["ko", "en", "zh-Hans"].map(locale => paperLibrary.paperTitle(record.programId, savedPaper.year, savedPaper.form, locale))
       ] : [];
@@ -2283,7 +2288,7 @@
     const context = lastOverviewContext;
     const format = paperLibrary && paperLibrary.formatFor(context.programId, context.year, context.form);
     const records = localRecords ? localRecords.storage.loadCompetitionDiagnosticHistory(grade, context.programId) : [];
-    const attempts = records.map(function (record) { return range.attemptFromDiagnostic(record, paperLibrary); }).filter(Boolean);
+    const attempts = records.map(function (record) { return range.attemptFromDiagnostic(record, paperLibrary, kangarooLibrary); }).filter(Boolean);
     const current = context.result.scoreEstimate;
     const kangaroo = context.programId === "kangaroo";
     const paper = kangaroo ? selectedKangarooPaper() : null;

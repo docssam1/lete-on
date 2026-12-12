@@ -913,3 +913,84 @@ test("verified concepts connect distinct original papers to the same workbook an
     await context.close();
   }
 });
+
+test("Kangaroo restores the correct edition and the 117-point result after reload", async function () {
+  const page = await browser.newPage({ viewport: { width: 320, height: 740 } });
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  try {
+    await page.goto(base + "/competition-paper-review.html?grade=7&program=kangaroo&year=2019&locale=ko");
+    const originalUrl = await page.evaluate(function () {
+      const paper = GFIELDKangarooPaperLibrary.paperFor(7, 2019);
+      const seeded = GFIELDLocalLearningRecord.storage.saveCompetitionDiagnostic({
+        schemaVersion: "gfield-competition-diagnostic-v1", id: "legacy-us", programId: "kangaroo", programTitle: "Math Kangaroo", grade: 7, paperLabel: paper.title,
+        paper: { year: 2019, form: "7-8", points: 120, max: 120 }, examDate: "2026-11-01",
+        summary: { itemCount: 30, correct: 30, wrong: 0, blank: 0, unmarked: 0, attempted: 30, domainClassified: 0, reasonClassified: 0 },
+        domains: ["algebra", "number", "geometry", "counting", "data", "functions"].map(id => ({ id, correct: 0, wrong: 0, blank: 0, attempted: 0 })),
+        reasons: [], blankReasons: []
+      });
+      if (!seeded) throw Error("Could not seed a legacy US record");
+      return paper.paperUrl;
+    });
+
+    const keyPdf = process.env.GFIELD_KANGAROO_2019_KEY_PDF;
+    if (keyPdf) {
+      const answers = await page.evaluate(() => GFIELDKangarooPaperLibrary.paperFor(7, 2019).officialKey.answers);
+      await page.locator("#kangaroo-key-file").setInputFiles(keyPdf);
+      await page.locator("#kangaroo-key-state").filter({ hasText: "2019년 공식 정답표" }).waitFor();
+      for (const [index, choice] of answers.entries()) {
+        if (index === 5) continue;
+        await page.locator(`.paper-mark-row:has([data-question="${index + 1}"]) [data-omr-choice="${choice}"]`).click();
+      }
+      await page.locator(".review-form-actions button[type=submit]").click();
+    } else {
+      await page.locator("#kangaroo-mode").click();
+      for (let number = 1; number <= 30; number += 1) {
+        const input = page.locator(`[data-field="status"][data-question="${number}"]`);
+        if (number === 6) assert.equal(await input.isDisabled(), true);
+        else await input.selectOption("correct");
+      }
+      await page.locator(".review-form-actions button[type=submit]").click();
+    }
+    assert.equal(await page.locator("#paper-score-current").textContent(), "117 / 117");
+    assert.equal(await page.locator("#paper-score-forecast").count(), 0);
+    if (!keyPdf) await page.locator("#save-diagnostic").click();
+    const stored = await page.evaluate(() => GFIELDLocalLearningRecord.storage.loadCompetitionDiagnosticHistory(7, "kangaroo"));
+    assert.equal(stored.length, 2);
+    const saved = stored.find(record => record.paper.edition === "cyprus");
+    assert.deepEqual([saved.paper.points, saved.paper.max, saved.summary.correct, saved.summary.voided], [117, 117, 29, 1]);
+    await page.reload();
+
+    const legacy = page.locator(".saved-diagnostic-entry").filter({ has: page.locator(`a[href="${originalUrl}"]`) });
+    const current = page.locator(".saved-diagnostic-entry").filter({ has: page.locator('a[href*="year=2019"][href*="form=7-8"]') });
+    assert.match(await legacy.locator(".paper-profile-score").textContent(), /120 \/ 120/);
+    assert.match(await current.locator(".paper-profile-score").textContent(), /117 \/ 117/);
+    assert.equal(await current.locator(".paper-profile-forecast-label").count(), 0);
+    assert.equal(await page.locator('[data-kangaroo-year="2019"] .paper-complete-badge').textContent(), "✓ 117/117");
+    const groups = page.locator('.paper-cumulative-group[data-program="kangaroo"]');
+    assert.equal(await groups.count(), 2);
+    const adjusted = groups.locator("xpath=self::*[@data-edition='cyprus']");
+    const timeline = adjusted.locator(".paper-profile-timeline");
+    await timeline.locator("summary").click();
+    assert.match(await timeline.innerText(), /117 \/ 117/);
+    assert.equal(await timeline.locator(".paper-profile-history-forecast").count(), 0);
+    assert.equal(await page.locator("#saved-diagnostic-list [data-paper-memo]").count(), 0);
+
+    for (const [locale, us, cyprus, score] of [
+      ["ko", "미국판", "키프로스판", "지필드 진단 점수"],
+      ["en", "US edition", "Cyprus edition", "GFIELD review score"],
+      ["zh-Hans", "美国版", "塞浦路斯版", "GFIELD诊断分数"]
+    ]) {
+      await page.locator("[data-boarding-content-locale]").selectOption(locale);
+      await page.evaluate(() => GFIELDContentI18n.refresh());
+      assert.match(await groups.locator("xpath=self::*[@data-edition='us']").locator(":scope > summary").innerText(), new RegExp(us));
+      assert.match(await adjusted.locator(":scope > summary").innerText(), new RegExp(cyprus));
+      assert.match(await current.locator(".paper-profile-score").innerText(), new RegExp(score));
+      if (locale !== "ko") assert.doesNotMatch(await adjusted.locator(":scope > summary").innerText(), /[가-힣]/u);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
