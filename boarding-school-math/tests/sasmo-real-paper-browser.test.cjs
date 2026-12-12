@@ -524,3 +524,79 @@ test("2023 SASMO Grade 6 imports its protected paper, scores on the 85-point sca
     assert.equal(await score.isDisabled(), true);
   } finally { await page.close(); }
 });
+
+const paper2020 = process.env.GFIELD_SASMO_2020_G6_PDF;
+const pack2020 = process.env.GFIELD_SASMO_2020_G6_PACK;
+const hasPrivate2020 = Boolean(paper2020 && pack2020 && fs.existsSync(paper2020) && fs.existsSync(pack2020));
+
+test("2020 SASMO Grade 6 links 25 official solutions and makes the third distinct score count", { skip: !hasPrivate2020 || !hasPrivate2023 }, async function () {
+  const page = await browser.newPage({ viewport: { width: 320, height: 740 } });
+  try {
+    await page.goto(`${baseUrl}sasmo-real-paper.html?year=2020`);
+    const blank = Array(25).fill("");
+    const newerPack = JSON.parse(fs.readFileSync(pack2023, "utf8"));
+    const newerWrong = newerPack.items.map((item, index) => index < 15
+      ? (item.privateScoring.answerValue === "A" ? "B" : "A")
+      : "");
+    const prior = [
+      session.analyze(verifiedPack(), blank, { catalog, readiness }).localEvidence,
+      session.analyze(newerPack, newerWrong, { catalog, readiness }).localEvidence
+    ];
+    assert.deepEqual(await page.evaluate(rows => rows.map(row => GFIELDLocalLearningRecord.storage.saveCompetitionFirstAttempt(row).saved), prior), [true, true]);
+
+    const score = page.locator("#score-button");
+    assert.equal(await page.getByRole("link", { name: /공식 해설 보기/ }).count(), 0);
+    await page.locator("#paper-file").setInputFiles(paper2023);
+    await page.getByText("원본 불일치 · 다시 선택", { exact: true }).waitFor();
+    assert.equal(await score.isDisabled(), true);
+    await page.locator("#pack-file").setInputFiles(pack2020);
+    assert.equal(await score.isDisabled(), true);
+    await page.locator("#paper-file").setInputFiles(paper2020);
+    await page.locator("#source-state[data-state=ready]").waitFor();
+    assert.match(await page.locator("#page-indicator").innerText(), /1 \/ 13/);
+    assert.equal(await page.locator("#start-points-rule").innerText(), "기본점수 15점");
+
+    const pack = JSON.parse(fs.readFileSync(pack2020, "utf8"));
+    const answers = pack.items.map(item => item.privateScoring.answerValue);
+    async function fill(questionNumber, value) {
+      const field = `input[name=q${questionNumber}]`;
+      if (questionNumber <= 15) await page.locator(`label:has(${field}[value=${value}])`).click();
+      else await page.locator(field).fill(value);
+    }
+    for (const [index, answer] of answers.entries()) {
+      const value = index === 0 ? (answer === "A" ? "B" : "A")
+        : index === 15 ? (answer === "0" ? "1" : "0") : answer;
+      await fill(index + 1, value);
+    }
+    await score.click();
+    assert.equal(await page.locator("#raw-score").innerText(), "78");
+    assert.match(await page.locator("#section-score-summary").innerText(), /기본 15점.*A영역 27 \/ 30.*B영역 36 \/ 40/);
+    assert.match(await page.locator(".prediction-boundary").innerText(), /3회 기준 예상 0–72점 \/ 85점/);
+    await page.locator(".teacher-evidence > summary").click();
+
+    const publisher = "https://simcc.org/wp-content/uploads/2025/03/2020-SASMO-G6.pdf";
+    const solutionPages = [14,14,14,15,15,15,16,16,16,17,18,18,18,19,19,20,20,21,22,22,23,23,24,24,25];
+    const officialLinks = page.getByRole("link", { name: /공식 해설 보기/ });
+    assert.deepEqual(await officialLinks.evaluateAll(links => links.map(link => link.href)), solutionPages.map(number => `${publisher}#page=${number}`));
+    assert.equal(await officialLinks.first().getAttribute("target"), "_blank");
+    await page.locator(".question-chip").last().getByRole("link", { name: "시험지에서 보기" }).click();
+    assert.match(await page.locator("#page-indicator").innerText(), /13 \/ 13/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+
+    await fill(1, answers[0]);
+    await fill(16, answers[15]);
+    await score.click();
+    assert.equal(await page.locator("#raw-score").innerText(), "85");
+    assert.match(await page.locator(".prediction-boundary").innerText(), /저장된 최초 점수/);
+    const rows = await page.evaluate(() => GFIELDLocalLearningRecord.storage.getComparableCompetitionSeries(GFIELDSASMOMockCatalog, "G6"));
+    assert.deepEqual(rows.map(row => [row.year, row.score.rawScore]), [[2019, 0], [2023, -15], [2020, 63]]);
+    assert.equal(rows[2].diagnosticState, "taxonomy-review-pending");
+    assert.equal(rows[2].priorityAxis, null);
+    assert.doesNotMatch(JSON.stringify(rows), /answerValue|privateScoring|publishedSolutionLocator|sourcePageUrl/);
+
+    await page.locator("#plan-link").click();
+    await page.waitForURL(/learning-plan\.html/);
+    assert.match(await page.locator("#prediction-copy").innerText(), /78 \/ 85점.*3회 기준 예상 0–72점 \/ 85점/);
+    assert.match(await page.locator("#diagnostic-action").getAttribute("href"), /year=2020/);
+  } finally { await page.close(); }
+});

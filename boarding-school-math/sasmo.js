@@ -82,7 +82,7 @@
     student: Object.freeze({
       kicker: "학생용 · 원본 시험과 OMR",
       title: "실제 시험지를 그대로 풉니다.",
-      description: "2019·2023 Grade 6 원본 시험지를 화면이나 인쇄물로 풀고, 답안을 입력해 회차별로 채점합니다.",
+      description: "2019·2020·2023 Grade 6 원본 시험지를 화면이나 인쇄물로 풀고, 답안을 입력해 회차별로 채점합니다.",
       previewKicker: "ORIGINAL PAPER · STUDENT",
       cta: "Grade 6 시험 고르기",
       href: "./sasmo-real-paper.html?audience=student",
@@ -237,7 +237,7 @@
     });
     document.getElementById("diagnostic-title").textContent = `${levelLabel(state.level)} · ${goal.diagnostic}`;
     document.getElementById("diagnostic-description").textContent = state.level === "G6"
-      ? "Grade 6의 2019년과 2023년 시험을 선택할 수 있습니다. 회차에 맞는 시험지와 검증팩을 불러와 25문항을 채점합니다."
+      ? "Grade 6의 2019년, 2020년, 2023년 시험을 선택할 수 있습니다. 회차에 맞는 시험지와 검증팩을 불러와 25문항을 채점합니다."
       : goal.diagnosticDescription;
     const heroLevel = document.getElementById("hero-level-label");
     const heroAction = document.getElementById("hero-action-text");

@@ -268,8 +268,7 @@
     if (axes.some(function (axis) { return axis.itemCount < 0 || axis.correct < 0 || axis.incorrect < 0 || axis.blank < 0 || axis.correct + axis.incorrect + axis.blank !== axis.itemCount || axis.percentage < 0 || axis.percentage > 100; })) return null;
     if (axes.length === 6 && ["correct", "incorrect", "blank"].some(function (field) { return axes.reduce(function (total, axis) { return total + axis[field]; }, 0) !== value.score[field]; })) return null;
     const taxonomyPending2019 = value.formId === "sasmo-2019-g6-baseline-a";
-    const taxonomyPending2023 = value.formId === "sasmo-2023-g6-local-a";
-    const taxonomyPending = taxonomyPending2019 || taxonomyPending2023;
+    const taxonomyPending = taxonomyPending2019 || ["sasmo-2020-g6-local-a", "sasmo-2023-g6-local-a"].includes(value.formId);
     const diagnosticAxes = versionedDiagnostics ? sanitizeAxes(value.diagnosticAxes) : [];
     if (versionedDiagnostics) {
       if (value.formId !== "sasmo-2019-g6-baseline-a" || value.sourceFingerprintSha256 !== REVIEWED_2019_G6_SOURCE_SHA256) return null;

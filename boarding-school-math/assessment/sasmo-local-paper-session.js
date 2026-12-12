@@ -95,7 +95,13 @@
     if (!text(item.sourceLocator) || !AXIS_IDS.includes(item.axisId) || !text(item.skillId) || !ERROR_TYPE_IDS.includes(item.primaryErrorType)) fail("ITEM_METADATA_INVALID");
     if (!RESPONSE_TYPES.includes(item.responseType)) fail("ITEM_RESPONSE_INVALID");
     if ((number <= 15 && item.responseType !== "multiple-choice") || (number > 15 && item.responseType !== "numeric-exact")) fail("ITEM_SECTION_RESPONSE_INVALID");
-    if (year === 2023) {
+    if (year === 2020) {
+      const details = catalog.roundInfo(year);
+      onlyKeys(item.answerProof, ["answerProof", "publishedSolutionLocator"], "ANSWER_PROOF_SHAPE_INVALID");
+      if (item.answerProof.answerProof !== "publisher-solution-transcription" ||
+          item.answerProof.publishedSolutionLocator !== `p. ${details.solutionPages[index]}, Q${number}` ||
+          item.sourceLocator !== `p. ${details.questionPages[index]}, Q${number}`) fail("ANSWER_PROOF_UNVERIFIED");
+    } else if (year === 2023) {
       onlyKeys(item.answerProof, ["answerProof", "printedKeyLocator", "correctionVerified"], "ANSWER_PROOF_SHAPE_INVALID");
       if (item.answerProof.answerProof !== "printed-key-transcription" || !text(item.answerProof.printedKeyLocator) || item.answerProof.correctionVerified !== (number === 22)) fail("ANSWER_PROOF_UNVERIFIED");
     } else {
@@ -303,7 +309,9 @@
         questionEvidence,
         followUpRule: historical
           ? "9번·15번·19번·21번은 인쇄 정답 기준 점수에는 포함하지만 영역 진단에서는 제외합니다. 9번은 공동 최솟값 표현, 15번은 그림 규칙의 비유일성, 19번은 유한 수열 규칙의 비유일성, 21번은 원문의 ‘whole numbers’가 0을 포함하는지 검토해야 합니다. 다른 영역 이름도 원본 대비 분류 검수 중이므로 자동 약점 처방에 사용하지 않습니다."
-          : "22번은 정오부터 밤 11시까지를 기준으로 채점합니다. 단답형에서 답을 맞힌 경우에도 풀이 과정은 따로 확인하세요."
+          : form.year === 2023
+            ? "22번은 정오부터 밤 11시까지를 기준으로 채점합니다. 단답형에서 답을 맞힌 경우에도 풀이 과정은 따로 확인하세요."
+            : "단답형은 답안으로 채점합니다. 문항별 공식 해설에서 풀이 과정을 비교할 수 있습니다."
       }
     };
     result.localEvidence = answerSafeEvidence(analysis, questionEvidence);

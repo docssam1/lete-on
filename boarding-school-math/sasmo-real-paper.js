@@ -44,8 +44,8 @@
     : null;
   const forms = catalog.availableFor("G6");
   const form = (!privateRuntime && forms.find(row => String(row.year) === pageParameters.get("year"))) || catalog.getForm(session.FORM_ID);
-  const correctedPaper = form.year === 2023;
-  const basePoints = correctedPaper ? 15 : 0;
+  const round = catalog.roundInfo(form.year);
+  const basePoints = round.startingPoints;
   const fullScore = form.sections.reduce((sum, section) => sum + section.correctPoints * section.itemCount, basePoints);
   const paperTitle = `${form.year} Grade 6`;
   const paperInputLabel = `${paperTitle} 원본 PDF 선택`;
@@ -63,7 +63,7 @@
       const saved = records.find(record => record.formId === option.formId);
       if (saved) {
         const score = document.createElement("span");
-        const offset = option.year === 2023 ? 15 : 0;
+        const offset = catalog.roundInfo(option.year).startingPoints;
         score.textContent = `✓ ${saved.score.rawScore + offset}/${saved.score.maxScore + offset}`;
         link.append(score);
       }
@@ -77,9 +77,14 @@
     document.getElementById("score-total").textContent = fullScore;
     document.getElementById("paper-file-name").textContent = paperInputLabel;
     document.getElementById("pack-file-name").textContent = packInputLabel;
-    document.getElementById("start-points-rule").hidden = !correctedPaper;
-    if (!correctedPaper) return;
-    document.querySelector(".intro-copy").textContent = "2023 Grade 6 시험지와 검증팩을 불러와 채점하세요. 인쇄본 마지막 쪽에 22번 정정 안내가 있습니다. 답안 기준으로 채점하고 단답형의 풀이 과정은 따로 확인합니다.";
+    const startRule = document.getElementById("start-points-rule");
+    startRule.hidden = !basePoints;
+    if (!basePoints) return;
+    startRule.textContent = `기본점수 ${basePoints}점${round.correctionQuestion ? " · 22번의 시작 시각은 정오입니다." : ""}`;
+    const reviewNote = round.correctionQuestion
+      ? "인쇄본 마지막 쪽에 22번 정정 안내가 있습니다."
+      : "채점한 뒤 문항별 공식 해설을 열 수 있습니다.";
+    document.querySelector(".intro-copy").textContent = `${paperTitle} 시험지와 검증팩을 불러와 채점하세요. ${reviewNote}`;
     document.getElementById("score-caption").textContent = "답안 기준 연습 점수";
     scoreButton.textContent = "채점하기";
   }
@@ -98,9 +103,10 @@
   document.getElementById("setup-label").textContent = pageAudience === "teacher" ? "TEACHER SETUP" : "STUDENT SETUP";
   if (pageAudience === "teacher") {
     document.getElementById("question-review-summary").textContent = "교사용 문항별 득점·관찰표와 복습 열기";
-    document.getElementById("question-review-copy").textContent = correctedPaper
-      ? "단답형은 답안 득점과 별도로 풀이 과정을 확인하세요. 22번은 인쇄본의 정정 안내를 적용합니다."
-      : "각 문항의 실제 득점과 학생에게 확인할 다음 행동을 봅니다. 정오만으로 오류 유형을 확정하지 않습니다. 9번·15번·19번·21번은 점수에는 포함하지만 영역 관찰에는 사용하지 않으며, 다른 영역 이름도 원본 대비 분류 검수 중입니다.";
+    let reviewCopy = "각 문항의 실제 득점과 학생에게 확인할 다음 행동을 봅니다. 9번·15번·19번·21번은 점수에만 포함합니다.";
+    if (round.correctionQuestion) reviewCopy = "단답형은 답안 득점과 별도로 풀이 과정을 확인하세요. 22번은 인쇄본의 정정 안내를 적용합니다.";
+    if (round.solutionUrl) reviewCopy = "문항마다 득점과 공식 해설을 확인할 수 있습니다.";
+    document.getElementById("question-review-copy").textContent = reviewCopy;
   }
   let activePack = null;
   let paperFingerprint = null;
@@ -177,7 +183,7 @@
   function updateDiagnosticReady() {
     const ready = Boolean(activePack && activePdf && paperFingerprint && paperFingerprint === activePack.paper.sourceFingerprintSha256);
     setAnswerInputsEnabled(ready);
-    if (ready) setSourceState("ready", `${paperTitle} 원본 대조 완료`, privateRuntime ? "로컬 스튜디오가 문제지·채점팩·문항별 복습의 검증값을 모두 확인했습니다. 자료와 답안은 이 컴퓨터를 벗어나지 않습니다." : correctedPaper ? "시험지와 25문항 채점팩을 확인했습니다." : "선택한 PDF가 문항별로 대조한 제3자 공개 보관본의 파일 지문과 일치하고 25문항 채점팩 형식을 확인했습니다.");
+    if (ready) setSourceState("ready", `${paperTitle} 원본 대조 완료`, privateRuntime ? "로컬 스튜디오가 문제지·채점팩·문항별 복습의 검증값을 모두 확인했습니다. 자료와 답안은 이 컴퓨터를 벗어나지 않습니다." : round.questionPages ? "시험지와 25문항 채점팩을 확인했습니다." : "선택한 PDF가 문항별로 대조한 제3자 공개 보관본의 파일 지문과 일치하고 25문항 채점팩 형식을 확인했습니다.");
     else if (activePack) setSourceState("waiting", "원본 PDF 대기", `등록된 ${paperTitle} 문제 PDF를 선택하면 답안 입력이 열립니다.`);
     else if (paperFingerprint) setSourceState("waiting", "채점팩 대기", "원본 PDF를 확인했습니다. 이 회차의 검증된 채점팩을 선택하세요.");
   }
@@ -410,18 +416,27 @@
       const action = document.createElement("small");
       action.textContent = item.diagnosticEligibility === "eligible" ? "원문·개념 복습 열기 →" : "원문·검수 설명 열기 →";
       chip.append(action);
-    } else if (correctedPaper) {
-      const sourcePages = [2,2,3,3,4,4,5,5,6,6,7,8,9,9,10,11,11,12,12,13,13,17,14,15,15];
+    } else if (round.questionPages) {
       const source = document.createElement("a");
       source.className = "source-page-link";
       source.href = "#paper-title";
-      source.textContent = item.questionNumber === 22 ? "22번 정정 보기" : "시험지에서 보기";
+      source.textContent = item.questionNumber === round.correctionQuestion ? "22번 정정 보기" : "시험지에서 보기";
       source.addEventListener("click", function () {
-        activePageNumber = sourcePages[item.questionNumber - 1];
+        activePageNumber = round.questionPages[item.questionNumber - 1];
         updatePageControls();
         renderPdfPage();
       });
       chip.append(source);
+      if (round.solutionUrl) {
+        const solution = document.createElement("a");
+        solution.className = "source-page-link";
+        solution.href = `${round.solutionUrl}#page=${round.solutionPages[item.questionNumber - 1]}`;
+        solution.target = "_blank";
+        solution.rel = "noopener noreferrer";
+        solution.textContent = "공식 해설 보기 ↗";
+        solution.setAttribute("aria-label", `${item.questionNumber}번 공식 해설 보기 (새 탭)`);
+        chip.append(solution);
+      }
     }
     chip.setAttribute("aria-label", `${item.questionNumber}번 ${outcomeLabels[item.outcome]}, 이번 득점 ${signedPoints(item.pointsEarned)}. ${reviewComment(item)}`);
     return chip;
@@ -432,12 +447,12 @@
     document.getElementById("correct-count").textContent = String(student.score.correct);
     document.getElementById("incorrect-count").textContent = String(student.score.incorrect);
     document.getElementById("blank-count").textContent = String(student.score.blank);
-    document.getElementById("readiness-label").textContent = correctedPaper ? "단답형 풀이 과정은 별도 확인" : `${student.readiness.band.label} · 공식 수상 등급 아님`;
+    document.getElementById("readiness-label").textContent = basePoints ? "단답형 풀이 과정은 별도 확인" : `${student.readiness.band.label} · 공식 수상 등급 아님`;
     const sectionA = student.score.sections.find(function (section) { return section.id === "A"; });
     const sectionB = student.score.sections.find(function (section) { return section.id === "B"; });
     if (!sectionA || !sectionB) throw new Error("SASMO section score summary is unavailable");
-    document.getElementById("section-score-summary").textContent = `${basePoints ? "기본 15점 · " : ""}A영역 ${sectionA.rawScore} / ${sectionA.maxScore} · B영역 ${sectionB.rawScore} / ${sectionB.maxScore}`;
-    document.getElementById("axis-boundary").textContent = correctedPaper
+    document.getElementById("section-score-summary").textContent = `${basePoints ? `기본 ${basePoints}점 · ` : ""}A영역 ${sectionA.rawScore} / ${sectionA.maxScore} · B영역 ${sectionB.rawScore} / ${sectionB.maxScore}`;
+    document.getElementById("axis-boundary").textContent = round.questionPages
       ? report.teacher.followUpRule
       : `25문항은 모두 인쇄 정답 기준 점수에 포함합니다. 9번은 공동 최솟값 표현, 15번은 그림 규칙의 비유일성, ${student.scoreOnlyQuestionNumbers.join("·")}번은 유한 수열 규칙의 비유일성, 21번은 원문의 ‘whole numbers’가 0을 포함하는지 불명확해 영역 관찰에서 제외합니다. 나머지 ${25 - student.diagnosticExcludedQuestionNumbers.length}문항만 관찰하며, 영역 분류 검수가 끝날 때까지 자동 약점 처방에는 사용하지 않습니다.`;
     const axisGrid = document.getElementById("axis-grid");
@@ -449,7 +464,8 @@
     evidence.replaceChildren.apply(evidence, report.teacher.questionEvidence.map(questionChip));
     const boundary = document.querySelector(".prediction-boundary");
     if (saveOutcome.saved && Array.isArray(student.prediction.expectedNextScoreRange)) {
-      boundary.textContent = `서로 다른 검증 기출 ${student.prediction.evidenceCount}회 기준, 다음 70점 시험 예상 범위 ${student.prediction.expectedNextScoreRange[0]}–${student.prediction.expectedNextScoreRange[1]}점 · 신뢰도 낮음. 공식 수상 등급이나 합격선 예측이 아닙니다.`;
+      const range = student.prediction.expectedNextScoreRange.map(score => score + catalog.STANDARD_STARTING_POINTS);
+      boundary.textContent = `서로 다른 기출 ${student.prediction.evidenceCount}회 기준 예상 ${range.join("–")}점 / 85점 · 신뢰도 낮음`;
     } else if (saveOutcome.saved) {
       boundary.textContent = `최초 응시 ${saveOutcome.count}/3회 기록. 서로 다른 동일 학년 검증 기출 3회부터 다음 시험의 점수 범위를 계산합니다. 공식 수상 등급 예측은 제공하지 않습니다.`;
     } else if (saveOutcome.reason === "duplicate-form") {

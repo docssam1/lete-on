@@ -8,8 +8,9 @@
   /*
    * Public, answer-free catalogue. It declares only the scoring shape and
    * learning map for a private year-paper intake. It never contains a prompt,
-   * option, answer, source file path, or delivery URL.
+   * option, answer, or private delivery path. Publisher links are public.
    */
+  const STANDARD_STARTING_POINTS = 15;
   const FORM_SCHEMA_VERSION = "gfield-sasmo-mock-readiness-v1";
   const ITEMS = Object.freeze([
     ["number-operations", "digit-product-sum"], ["data-probability", "two-set-inclusion-exclusion"], ["geometry-spatial", "polyhedron-edge-count"], ["combinatorics-logic", "adjacent-block-arrangements"], ["number-operations", "reverse-percent-total"],
@@ -71,7 +72,45 @@
     items: Object.freeze(gradeSix2023Topics.map(([axisId, skillId], index) =>
       Object.freeze({ questionNumber: index + 1, axisId, skillId })))
   });
-  const forms = Object.freeze([g6Baseline2019, gradeSix2023]);
+  const gradeSix2020Topics = [
+    ["number-operations", "difference-of-products"], ["patterns-algebra", "consecutive-square-differences"], ["combinatorics-logic", "largest-unattainable-pack-total"],
+    ["geometry-spatial", "circular-area-decomposition"], ["geometry-spatial", "packing-rectangles-and-area-bound"], ["data-probability", "relative-frequencies-from-bar-chart"],
+    ["number-operations", "volume-adjusted-work-rates"], ["number-operations", "divisibility-by-five-and-nine"], ["geometry-spatial", "projecting-a-cube-from-above"],
+    ["patterns-algebra", "conserved-total-across-ratio-changes"], ["geometry-spatial", "distance-travelled-by-clock-hand-tips"], ["number-operations", "common-factor-and-trailing-zeros"],
+    ["geometry-spatial", "perimeters-after-rectangle-rearrangement"], ["combinatorics-logic", "consistent-class-and-school-assignments"], ["geometry-spatial", "comparing-the-clock-hands-angular-separation"],
+    ["number-operations", "cycling-units-digits-of-products"], ["geometry-spatial", "counting-triangles-by-size-and-orientation"], ["number-operations", "telescoping-reciprocal-products"],
+    ["patterns-algebra", "combining-ratios-and-percentage-of-total"], ["number-operations", "page-numbering-digit-count"], ["patterns-algebra", "remaining-fractions-at-fixed-burning-rates"],
+    ["combinatorics-logic", "worst-case-votes-needed-to-win"], ["geometry-spatial", "area-with-perpendicular-segments"], ["combinatorics-logic", "place-value-constraints-in-reversed-product"],
+    ["problem-solving-strategies", "equal-place-value-multiplicity-around-a-circle"]
+  ];
+  const gradeSix2020 = Object.freeze({
+    ...g6Baseline2019,
+    formId: "sasmo-2020-g6-local-a",
+    formVersion: "2020-g6-r1",
+    year: 2020,
+    sourceFingerprintSha256: "6c009d600ad95d3672033d5dd3e6dfdcf24e3e932b5e9d225b5aebe5b0033dd5",
+    packFingerprintSha256: "306f5e31799803da084fa3cb38a0e3b5bb83483f86285e00ec8e0c19fad39023",
+    items: Object.freeze(gradeSix2020Topics.map(([axisId, skillId], index) =>
+      Object.freeze({ questionNumber: index + 1, axisId, skillId })))
+  });
+  const roundDetails = Object.freeze({
+    2019: Object.freeze({ startingPoints: 0 }),
+    2020: Object.freeze({
+      startingPoints: STANDARD_STARTING_POINTS,
+      questionPages: Object.freeze([2, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13]),
+      solutionPages: Object.freeze([14, 14, 14, 15, 15, 15, 16, 16, 16, 17, 18, 18, 18, 19, 19, 20, 20, 21, 22, 22, 23, 23, 24, 24, 25]),
+      solutionUrl: "https://simcc.org/wp-content/uploads/2025/03/2020-SASMO-G6.pdf"
+    }),
+    2023: Object.freeze({
+      startingPoints: STANDARD_STARTING_POINTS,
+      questionPages: Object.freeze([2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8, 9, 9, 10, 11, 11, 12, 12, 13, 13, 17, 14, 15, 15]),
+      correctionQuestion: 22
+    })
+  });
+  const forms = Object.freeze([g6Baseline2019, gradeSix2020, gradeSix2023]);
+  function roundInfo(year) {
+    return roundDetails[year] || null;
+  }
   function getForm(formId) {
     return forms.find(function (form) { return form.formId === formId; }) || null;
   }
@@ -81,5 +120,5 @@
   function getPrivateReview(formId) {
     return PRIVATE_REVIEWS[formId] || null;
   }
-  return Object.freeze({ FORM_SCHEMA_VERSION, forms, getForm, availableFor, getPrivateReview });
+  return Object.freeze({ FORM_SCHEMA_VERSION, forms, getForm, availableFor, getPrivateReview, roundInfo, STANDARD_STARTING_POINTS });
 });

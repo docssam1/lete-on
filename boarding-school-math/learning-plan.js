@@ -387,13 +387,17 @@
     const competitionEvidence = linkedCompetitionEvidence();
     const competitionSeries = linkedCompetitionSeries();
     const trend = competitionPrediction(competitionSeries);
-    const scoreOutlook = trend && trend.state === "preliminary-real-paper-trend" ? `서로 다른 검증 기출 ${competitionSeries.length}회 기준 다음 70점 시험 예상 범위 ${trend.expectedNextScoreRange[0]}–${trend.expectedNextScoreRange[1]}점 · 신뢰도 낮음. 공식 수상 등급이나 배정 기준이 아닙니다.` : `서로 다른 비교 가능 기출 최초 응시 ${competitionSeries.length}/3회. 3회가 모일 때까지 다음 점수 범위를 표시하지 않습니다. 공식 수상 등급 예측이 아닙니다.`;
+    const expectedRange = trend?.expectedNextScoreRange?.map(score => score + catalog.STANDARD_STARTING_POINTS);
+    const scoreOutlook = expectedRange
+      ? `서로 다른 기출 ${competitionSeries.length}회 기준 예상 ${expectedRange.join("–")}점 / 85점 · 신뢰도 낮음`
+      : `서로 다른 기출 최초 응시 ${competitionSeries.length}/3회. 세 회차를 풀면 다음 시험의 예상 점수 범위가 표시됩니다.`;
     const assessmentEvidence = linkedAssessmentEvidence();
     const grade6Diagnostic = linkedGrade6DiagnosticEvidence();
     const competitionPriorityConfirmed = Boolean(competitionEvidence && competitionEvidence.priorityAxis);
-    const contestScore = competitionEvidence?.year === 2023
-      ? `${competitionEvidence.score.rawScore + 15} / 85점 (기본 15점 포함)`
-      : `${competitionEvidence?.score.rawScore} / 70`;
+    const startingPoints = catalog?.roundInfo(competitionEvidence?.year)?.startingPoints || 0;
+    const contestScore = competitionEvidence
+      ? `${competitionEvidence.score.rawScore + startingPoints} / ${competitionEvidence.score.maxScore + startingPoints}점${startingPoints ? ` (기본 ${startingPoints}점 포함)` : ""}`
+      : "";
     const competitionLegacy = Boolean(competitionEvidence && ["legacy-unreviewed", "legacy-diagnostic-superseded"].includes(competitionEvidence.diagnosticState));
     const competitionTaxonomyPending = Boolean(competitionEvidence && competitionEvidence.diagnosticState === "taxonomy-review-pending");
     const competitionScoreOnly = competitionLegacy || competitionTaxonomyPending;

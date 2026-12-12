@@ -10,7 +10,7 @@ test("the public SASMO mock catalogue exposes a validated score map without cont
   assert.equal(form.items.length, 25);
   const serialized = JSON.stringify(form);
   assert.doesNotMatch(serialized, /answer|option|questionText|sourceLocator|\.pdf/i);
-  assert.deepEqual(catalog.availableFor("G6").map(entry => entry.year), [2019, 2023]);
+  assert.deepEqual(catalog.availableFor("G6").map(entry => entry.year), [2019, 2020, 2023]);
   const newer = catalog.getForm("sasmo-2023-g6-local-a");
   assert.equal(readiness.validateForm(newer), true);
   assert.doesNotMatch(JSON.stringify(newer), /answerValue|privateScoring|questionText|sourceLocator|\.pdf/i);
