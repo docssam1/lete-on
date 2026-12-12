@@ -68,7 +68,14 @@
   }
   function scoreComparison(attempt) {
     const host = node("div", "", "paper-profile-band");
-    if (!attempt || attempt.programId === "kangaroo") return host;
+    if (!attempt) return host;
+    if (attempt.programId === "kangaroo") {
+      if (attempt.edition === "us") {
+        const awardCounts = window.GFIELDPaperScoreOverview.renderKangarooAwardCounts(attempt.year, attempt.grade, attempt.points, true);
+        if (awardCounts) host.append(awardCounts);
+      }
+      return host;
+    }
     const { programId, year, form, points, max } = attempt;
     const isAime = programId === "aime";
     const data = isAime ? window.GFIELDAimeScoreDistributionReference : window.GFIELDAMCScoreDistributionReference;

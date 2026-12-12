@@ -271,3 +271,19 @@ test("Math Kangaroo published ranks match year and grade and do not interpolate 
   assert.equal(ranks.referenceFor(2026, 13, 120), null);
   assert.equal(ranks.referenceFor(2025, 3, 120), null);
 });
+
+test("2026 Kangaroo award counts stay scoped to the listed scores and exact grade", function () {
+  const ranks = require("../competition/kangaroo-rank-reference.js");
+  const grade7 = ranks.awardListFor(2026, 7);
+  const grade8 = ranks.awardListFor(2026, 8);
+  assert.equal(grade7.listed, 285);
+  assert.equal(grade7.minimumScore, 98);
+  assert.equal(grade7.rows.length, 20);
+  assert.deepEqual(grade7.rows.find(row => row.score === 105), { rank: 13, score: 105, count: 36 });
+  assert.equal(grade7.rows.filter(row => row.score > 105).reduce((total, row) => total + row.count, 0), 115);
+  assert.equal(grade8.listed, 315);
+  assert.deepEqual(grade8.rows[0], { rank: 1, score: 120, count: 11 });
+  assert.equal(ranks.awardListFor(2025, 7), null);
+  assert.equal(ranks.awardListFor(2026, 13), null);
+  assert.equal(ranks.awardListFor(2026, 1), null);
+});

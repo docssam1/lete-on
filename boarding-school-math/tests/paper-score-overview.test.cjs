@@ -994,3 +994,56 @@ test("Kangaroo restores the correct edition and the 117-point result after reloa
     await page.close();
   }
 });
+
+test("Kangaroo shows the 2026 published award-list counts with the saved U.S. paper", async function () {
+  const page = await browser.newPage({ viewport: { width: 320, height: 740 } });
+  const widths = [320, 740, 1280];
+  try {
+    await page.goto(base + "/competition-paper-review.html?grade=7&program=kangaroo&year=2026&locale=ko");
+    await page.locator("#kangaroo-mode").click();
+    await page.locator('[data-field="status"]').evaluateAll(controls => {
+      controls.forEach((control, index) => {
+        control.value = index < 27 ? "correct" : "blank";
+        control.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    });
+    await page.locator(".review-form-actions button[type=submit]").click();
+    assert.equal(await page.locator("#paper-score-current").textContent(), "105 / 120");
+    const current = page.locator("#paper-score-overview .kangaroo-award-counts");
+    assert.match(await current.innerText(), /같은 수상자 36명 · 더 높은 점수 115명/u);
+    assert.match(await current.innerText(), /공개 명단 285명 · 최저 98점/u);
+    await current.locator("summary").click();
+    const match = current.locator("tr.is-current");
+    assert.deepEqual(await match.locator("th,td").allTextContents(), ["13", "105", "36"]);
+    assert.equal(await current.locator("tbody tr").count(), 20);
+    await page.locator("#save-diagnostic").click();
+    await page.reload();
+
+    const saved = page.locator("#saved-diagnostic-list .kangaroo-award-counts");
+    assert.equal(await saved.count(), 1);
+    const summary = saved.locator("summary");
+    await summary.click();
+    assert.deepEqual(await saved.locator("tr.is-current th, tr.is-current td").allTextContents(), ["13", "105", "36"]);
+    assert.match(await saved.locator("a").getAttribute("href"), /grade-7-national-winners\/$/u);
+    for (const [index, [locale, label]] of [
+      ["ko", /전국 수상자 명단 속 점수 분포/u],
+      ["en", /Scores on the national winners list/u],
+      ["zh-Hans", /全国获奖名单中的分数分布/u]
+    ].entries()) {
+      await page.setViewportSize({ width: widths[index], height: index === 1 ? 360 : 740 });
+      await page.locator("[data-boarding-content-locale]").selectOption(locale);
+      await page.evaluate(() => GFIELDContentI18n.refresh());
+      assert.match(await summary.innerText(), label);
+      if (locale !== "ko") assert.doesNotMatch(await saved.innerText(), /[가-힣]/u);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    }
+
+    await page.goto(base + "/competition-paper-review.html?grade=3&program=kangaroo&year=2026&locale=ko");
+    await page.locator("#kangaroo-mode").click();
+    await mark(page, 24, 24);
+    assert.equal(await page.locator("#paper-score-current").textContent(), "96 / 96");
+    assert.equal(await page.locator("#paper-score-overview .kangaroo-award-counts").count(), 0);
+  } finally {
+    await page.close();
+  }
+});

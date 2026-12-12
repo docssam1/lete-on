@@ -17,6 +17,74 @@
     return { bands: available, reached: reached, next: next, minimum: available[available.length - 1] };
   }
 
+  function node(tag, text, className) {
+    const item = document.createElement(tag);
+    if (text) item.textContent = text;
+    if (className) item.className = className;
+    return item;
+  }
+  function link(text, href) {
+    const item = node("a", text);
+    item.href = href;
+    return item;
+  }
+
+  function renderKangarooAwardCounts(year, grade, score, showSource) {
+    if (![year, grade, score].every(Number.isInteger)) return null;
+    const reference = window.GFIELDKangarooRankReference;
+    if (!reference || typeof reference.awardListFor !== "function") return null;
+    const maximumScore = grade <= 4 ? 96 : 120;
+    if (score < 0 || score > maximumScore) return null;
+    const awardList = reference.awardListFor(year, grade);
+    if (!awardList) return null;
+
+    const host = node("div", "", "kangaroo-award-counts");
+    host.append(node("p", `공개 명단 ${awardList.listed}명 · 최저 ${awardList.minimumScore}점`));
+
+    if (score >= awardList.minimumScore) {
+      const tied = awardList.rows.find((row) => row.score === score);
+      const tiedCount = tied ? tied.count : 0;
+      const higherCount = awardList.rows.reduce((total, row) => total + (row.score > score ? row.count : 0), 0);
+      host.append(node("p", `이 점수와 같은 수상자 ${tiedCount}명 · 더 높은 점수 ${higherCount}명`));
+    }
+
+    const details = node("details", "", "paper-score-intervals");
+    details.append(node("summary", "전국 수상자 명단 속 점수 분포"));
+    const table = document.createElement("table");
+    const caption = document.createElement("caption");
+    caption.textContent = "2026 Math Kangaroo · Grade " + grade;
+    table.append(caption);
+    const thead = document.createElement("thead");
+    const headerRow = document.createElement("tr");
+    ["수상자 순위", "점수", "공개 인원"].forEach((label) => {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = label;
+      headerRow.append(th);
+    });
+    thead.append(headerRow);
+    table.append(thead);
+    const tbody = document.createElement("tbody");
+    awardList.rows.forEach((row) => {
+      const tr = node("tr", "", row.score === score ? "is-current" : "");
+      const rank = node("th", String(row.rank));
+      rank.scope = "row";
+      tr.append(rank, node("td", String(row.score)), node("td", String(row.count)));
+      tbody.append(tr);
+    });
+    table.append(tbody);
+    details.append(table);
+
+    if (showSource) {
+      const source = link("전국 수상자 명단 열기", awardList.sourceUrl);
+      source.target = "_blank";
+      source.rel = "noopener noreferrer";
+      details.append(source);
+    }
+    host.append(details);
+    return host;
+  }
+
   function render(context) {
     const host = document.getElementById("paper-score-overview");
     if (!host) return;
@@ -32,17 +100,6 @@
     function sourceText(item) {
       return window.GFIELDContentI18n && window.GFIELDContentI18n.sourceText
         ? window.GFIELDContentI18n.sourceText(item) : item.textContent;
-    }
-    function node(tag, text, className) {
-      const item = document.createElement(tag);
-      if (text) item.textContent = text;
-      if (className) item.className = className;
-      return item;
-    }
-    function link(text, href) {
-      const item = node("a", text);
-      item.href = href;
-      return item;
     }
     function card(label, value, note, id) {
       const item = node("div", "", "paper-score-fact");
@@ -206,6 +263,8 @@
       comparison.append(node("h4", "동학년 비교"));
       if (context.kangarooRank) {
         comparison.append(context.kangarooRank);
+        const awardCounts = renderKangarooAwardCounts(context.year, context.grade, score, false);
+        if (awardCounts) comparison.append(awardCounts);
         host.append(comparison);
         return;
       }
@@ -268,5 +327,5 @@
     if (followUp && !followUp.hidden && followUpLink.getAttribute("href")) actions.append(link("다음 연습 시작", followUpLink.getAttribute("href")));
     host.append(actions);
   }
-  return Object.freeze({ positionFor: positionFor, render: render });
+  return Object.freeze({ positionFor: positionFor, render: render, renderKangarooAwardCounts: renderKangarooAwardCounts });
 });
