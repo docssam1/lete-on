@@ -1,19 +1,15 @@
 (function (root, factory) {
   "use strict";
-  const data = factory();
+  const builder = typeof module === "object" && module.exports
+    ? require("./kangaroo-cyprus-board-data.js") : root.GFIELDKangarooCyprusBoardData;
+  const data = factory(builder);
   if (typeof module === "object" && module.exports) module.exports = data;
   if (root) root.GFIELDKangaroo2026Grade78 = data;
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (builder) {
   "use strict";
 
   // Original GFIELD explanations and exercises. Coordinates reference only the
   // English/Greek Thales Foundation Grade 7–8 PDF, rendered at 708 × 1000.
-  const toPage = ([x, y]) => [x * 595.32 / 708, y * 841.92 / 1000].map(value => +value.toFixed(2));
-  const crop = ([x, y, right, bottom]) => [...toPage([x, y]), ...toPage([right - x, bottom - y])];
-  const rect = (x, y, right, bottom) => [[x, y], [right, y], [right, bottom], [x, bottom], [x, y]];
-  const line = (x, y, right, bottom) => [[x, y], [right, bottom]];
-  const tr = (ko, en, zh) => ({ ko, en, "zh-Hans": zh });
-  const practice = (prompt, answer, solution) => ({ prompt, answer, solution });
   const pageEnds = [4, 8, 10, 15, 20, 25, 30];
   const sourceAnswers = "EBBEADEDCCCAEECDBACADCBBDDBDAE";
   const questionFrames = [
@@ -25,36 +21,7 @@
     [73,97,674,277], [73,289,669,456], [73,475,671,585], [73,592,677,728], [73,735,671,875],
     [73,97,677,217], [73,225,620,360], [73,369,680,483], [73,494,687,699], [73,702,680,945]
   ];
-  const chars = { "<": "&lt;", ">": "&gt;", "&": "&amp;" };
-  function notation(expression) {
-    return (expression.match(/\d+\/\d+|\d+(?:\.\d+)?|[A-Za-z]+|[^\s]/gu) || []).map(token => {
-      if (/^\d+\/\d+$/u.test(token)) {
-        const [a, b] = token.split("/");
-        return `<mfrac><mn>${a}</mn><mn>${b}</mn></mfrac>`;
-      }
-      if (/^\d/u.test(token)) return `<mn>${token}</mn>`;
-      if (/^[A-Za-zπ]+$/u.test(token)) return `<mi>${token}</mi>`;
-      return `<mo>${chars[token] || token}</mo>`;
-    }).join("");
-  }
-  function step(title, text, frame, paths, math = [], labels = []) {
-    return {
-      title, text, crop: crop(frame), showOnlyStepMath: true,
-      marks: paths.map(points => points.map((point, i) => (i ? "L" : "M") + toPage(point).join(" ")).join(" ")),
-      math: math.map(notation),
-      labels: labels.map(([x, y, text]) => {
-        const [pageX, pageY] = toPage([x, y]);
-        return { x: pageX, y: pageY, text };
-      })
-    };
-  }
-  function lesson(number, domain, skill, title, hint, steps, similar) {
-    return {
-      sourceConcepts: [skill], domain, title, hint, ...similar,
-      source: { page: pageEnds.findIndex(end => number <= end) + 1, answer: sourceAnswers[number - 1],
-        crop: crop(questionFrames[number - 1]), steps }
-    };
-  }
+  const { lesson, step, tr, line, rect, practice } = builder.forPaper(pageEnds, sourceAnswers, questionFrames);
 
   return [
     lesson(1, "geometry", "compare-areas-of-circle-parts",

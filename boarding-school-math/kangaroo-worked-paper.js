@@ -1,7 +1,9 @@
 import "./competition/kangaroo-paper-library.js?v=20261212-7";
 import "./competition/kangaroo-2024-g78-board.js?v=1";
-import "./competition/kangaroo-2026-g78-board.js?v=1";
-import "./competition/kangaroo-paper-practice.js?v=20261212-7";
+import "./competition/kangaroo-cyprus-board-data.js?v=1";
+import "./competition/kangaroo-2026-g56-board.js?v=1";
+import "./competition/kangaroo-2026-g78-board.js?v=2";
+import "./competition/kangaroo-paper-practice.js?v=20261212-8";
 import "./sasmo-worked-review.js?v=20261212-kangaroo-2";
 
 const $ = id => document.getElementById(id);
@@ -28,9 +30,9 @@ const papers2025 = {
     return window.GFIELDKangaroo2025Grade1112Board;
   } }
 };
-function cyprusPaper(hash, items) {
+function cyprusPaper({ grade, hash, items }) {
   return {
-    grade: 7,
+    grade,
     hash,
     lessons() {
       return Object.fromEntries(items.map((item, index) => [index + 1, {
@@ -42,15 +44,12 @@ function cyprusPaper(hash, items) {
     }
   };
 }
-const cyprusPapers = {
-  2024: cyprusPaper("cc3a9dadad3aa52cba94549fc9d129aebb21b61611e342d214ce87065b358607", window.GFIELDKangaroo2024Grade78),
-  2026: cyprusPaper("6a973c1e7b14dbba4fd3d861d2a3edab6079b540e6a5bae35327a52e0c063b51", window.GFIELDKangaroo2026Grade78)
-};
 const form = Object.hasOwn(papers2025, params.get("form")) ? params.get("form") : "5-6";
 const requestedYear = params.get("year");
-const useCyprusEdition = form === "7-8" && Object.hasOwn(cyprusPapers, requestedYear);
+const cyprusEdition = window.GFIELDKangarooPaperPractice.editionFor(requestedYear, form);
+const useCyprusEdition = Boolean(cyprusEdition);
 const year = useCyprusEdition ? Number(requestedYear) : 2025;
-const paper = useCyprusEdition ? cyprusPapers[year] : papers2025[form];
+const paper = useCyprusEdition ? cyprusPaper(cyprusEdition) : papers2025[form];
 const exam = window.GFIELDKangarooPaperLibrary.paperFor(paper.grade, year);
 const band = form.replace("-", "–");
 const chineseBand = { "3-4": "三至四", "5-6": "五至六", "7-8": "七至八", "9-10": "九至十", "11-12": "十一至十二" }[form];

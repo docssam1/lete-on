@@ -1,8 +1,22 @@
 (function (root, factory) {
   const commonJS = typeof module === "object" && module.exports;
   const cyprusPapers = {
-    2024: commonJS ? require("./kangaroo-2024-g78-board.js") : root.GFIELDKangaroo2024Grade78,
-    2026: commonJS ? require("./kangaroo-2026-g78-board.js") : root.GFIELDKangaroo2026Grade78
+    2024: {
+      "7-8": {
+        grade: 7, hash: "cc3a9dadad3aa52cba94549fc9d129aebb21b61611e342d214ce87065b358607",
+        items: commonJS ? require("./kangaroo-2024-g78-board.js") : root.GFIELDKangaroo2024Grade78
+      }
+    },
+    2026: {
+      "5-6": {
+        grade: 5, hash: "965296e94c358a0ab0791cb5b3f6bba3635a8604edfe825b64946b498443db30",
+        items: commonJS ? require("./kangaroo-2026-g56-board.js") : root.GFIELDKangaroo2026Grade56
+      },
+      "7-8": {
+        grade: 7, hash: "6a973c1e7b14dbba4fd3d861d2a3edab6079b540e6a5bae35327a52e0c063b51",
+        items: commonJS ? require("./kangaroo-2026-g78-board.js") : root.GFIELDKangaroo2026Grade78
+      }
+    }
   };
   const api = factory(cyprusPapers);
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -762,13 +776,17 @@
     "11-12": { items: paper2025Grade1112, pageEnds: [9, 15, 22, 30] }
   });
 
+  function editionFor(year, form) {
+    const forms = cyprusPapers[Number(year)];
+    const edition = forms && Object.hasOwn(forms, form) ? forms[form] : null;
+    return edition?.items ? edition : null;
+  }
+
   function referenceFor(year, form, number) {
     if (!Number.isInteger(number)) return null;
-    const examYear = Number(year);
-    if (form === "7-8" && Object.hasOwn(cyprusPapers, examYear)) {
-      return cyprusPapers[examYear]?.[number - 1] || null;
-    }
-    return examYear === 2025 && Object.hasOwn(papers2025, form)
+    const edition = editionFor(year, form);
+    if (edition) return edition.items[number - 1] || null;
+    return Number(year) === 2025 && Object.hasOwn(papers2025, form)
       ? papers2025[form].items[number - 1] || null
       : null;
   }
@@ -779,5 +797,5 @@
     return item.source?.page ?? (papers2025[form].pageEnds.findIndex(lastNumber => number <= lastNumber) + 1);
   }
 
-  return Object.freeze({ referenceFor, sourcePageFor });
+  return Object.freeze({ editionFor, referenceFor, sourcePageFor });
 });
