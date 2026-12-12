@@ -9,7 +9,8 @@
   bar.className = "study-return-bar screen-only";
   const link = document.createElement("a");
   link.id = "study-return-link";
-  link.href = "./boarding-roadmap.html?grade=" + grade + "&locale=" + encodeURIComponent(locale) + "#my-study";
+  const roadmapPath = location.pathname.endsWith("/prototypes/study-desk.html") ? "../boarding-roadmap.html" : "./boarding-roadmap.html";
+  link.href = roadmapPath + "?grade=" + grade + "&locale=" + encodeURIComponent(locale) + "#my-study";
   const returnUrl = new URL(link.href, location.href);
   ["conceptPath", "conceptNode"].forEach(function (key) {
     const value = params.get(key);
@@ -29,8 +30,15 @@
     link.textContent = selected === "en" ? "← Back to my study" : selected === "zh-Hans" ? "← 返回我的学习" : "← 내 공부로 돌아가기";
   }
   setReturnLocale(locale);
-  new MutationObserver(() => setReturnLocale(document.documentElement.lang))
+  function activeLocale() {
+    const board = document.getElementById("study-board-window");
+    return board?.open && ["ko", "en", "zh-Hans"].includes(board.lang) ? board.lang : document.documentElement.lang;
+  }
+  const refreshLocale = () => setReturnLocale(activeLocale());
+  new MutationObserver(refreshLocale)
     .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  const board = document.getElementById("study-board-window");
+  if (board) new MutationObserver(refreshLocale).observe(board, { attributes: true, attributeFilter: ["lang"] });
   bar.append(link);
   const header = document.querySelector("header");
   if (header) header.after(bar);

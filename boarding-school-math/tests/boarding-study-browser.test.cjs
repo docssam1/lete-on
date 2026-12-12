@@ -441,3 +441,87 @@ test("each US math workbook has three languages in both print editions", async f
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test("saved question notes join My Study without copying note text; queue edits preserve notes and visit history", async function () {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto(base + "/boarding-roadmap.html?grade=8");
+  await page.locator('[id="study-add-7.NS.A"]').click();
+  await page.evaluate(function () {
+    return GFIELDPaperStudyState.create(localStorage, GFIELDAMCOriginalPaperLibrary, GFIELDAMCOriginalAnswerKeyReference)
+      .mark("amc8", 2023, "", "complete", { points: 25, max: 25 });
+  });
+  assert.equal(await page.locator("#study-filter-kind-notebook-question").count(), 0);
+
+  const peer = await context.newPage();
+  await peer.goto(base + "/prototypes/study-desk.html");
+  const marker = "PUBLIC_NOTE_FIXTURE_MUST_NOT_LEAK";
+  await peer.evaluate(async function (privateText) {
+    const notes = GFIELDStudyNotebook;
+    const older = { program: "amc10", year: 2021, form: "D" };
+    const recent = { program: "amc8", year: 2023, form: "" };
+    notes.add(older, 8);
+    notes.write(older, 8, "older fixture");
+    await new Promise(resolve => setTimeout(resolve, 25));
+    notes.add(recent, 7);
+    notes.write(recent, 7, privateText);
+  }, marker);
+  await page.locator("#study-filter-kind-notebook-question").waitFor();
+  await page.locator("#study-filter-kind-notebook-question").check();
+  const rows = page.locator("#study-catalog li");
+  assert.equal(await rows.count(), 2);
+  assert.equal(await rows.nth(0).locator("a").textContent(), "2023 AMC 8 · 7번");
+  assert.match(await rows.nth(1).locator("a").textContent(), /^2021 AMC 10 B · 가을 · 8번$/);
+  assert.doesNotMatch(await page.locator("#study-catalog").textContent(), new RegExp(marker));
+
+  const questionId = "notebook-question:amc8:2023:-:7";
+  await page.locator('[id="study-add-' + questionId + '"]').click();
+  const planAfterAdd = await page.evaluate(() => JSON.parse(localStorage.getItem("gfield-boarding-study-plan:v1")));
+  assert.ok(planAfterAdd.items.includes(questionId));
+  assert.doesNotMatch(JSON.stringify(planAfterAdd), new RegExp(marker));
+  const questionRow = page.locator("#study-queue li", { has: page.locator('[id="study-item-' + questionId + '"]') });
+  assert.equal(await questionRow.getAttribute("data-study-state"), "new");
+  await page.locator('[id="study-resource-' + questionId + '"]').click();
+  await page.waitForURL(/prototypes\/study-desk\.html/);
+  const route = new URL(page.url());
+  assert.deepEqual([route.searchParams.get("board"), route.searchParams.get("program"), route.searchParams.get("year"),
+    route.searchParams.get("form"), route.searchParams.get("number"), route.searchParams.get("explain"), route.searchParams.get("practice")],
+  ["review", "amc8", "2023", "", "7", "1", null]);
+  assert.equal(route.searchParams.get("studyGrade"), "8");
+  await page.waitForFunction(() => document.querySelector("#study-board-window")?.open === true);
+  assert.equal(await page.locator("#study-board-window .sb-printed-no").textContent(), "7번");
+  assert.doesNotMatch(await page.locator("body").textContent(), new RegExp(marker));
+  await page.locator('#study-board-window [data-sb="language"][data-locale="en"]').click();
+  await page.getByRole("link", { name: "← Back to my study" }).waitFor();
+  const returnUrl = new URL(await page.locator("#study-return-link").getAttribute("href"), page.url());
+  assert.deepEqual([returnUrl.searchParams.get("grade"), returnUrl.searchParams.get("locale"), returnUrl.hash], ["8", "en", "#my-study"]);
+  assert.equal(returnUrl.pathname, new URL(base + "/boarding-roadmap.html").pathname);
+  await page.locator('#study-board-window [data-sb="close"]').click();
+  await page.locator("#study-return-link").click();
+  await page.waitForURL(/boarding-roadmap\.html.*#my-study/);
+  const queuedQuestion = page.locator("#study-queue li", { has: page.locator('[id="study-item-' + questionId + '"]') });
+  assert.equal(await queuedQuestion.getAttribute("data-study-state"), "started");
+  assert.doesNotMatch(await page.locator("#study-queue").textContent(), new RegExp(marker));
+  await page.locator("#study-filter-kind-notebook-question").check();
+  await queuedQuestion.locator(".study-controls button").last().click();
+  assert.deepEqual(await page.locator(".study-item-title").allTextContents(), ["Operations with rational numbers"]);
+  const preserved = await page.evaluate(function () {
+    return GFIELDStudyNotebook.entries({ program: "amc8", year: 2023, form: "" })[7]?.note;
+  });
+  assert.equal(preserved, marker);
+  assert.equal(await page.evaluate(id => JSON.parse(localStorage.getItem("gfield-boarding-study-plan:v1")).opened[id] > 0, questionId), true);
+
+  await page.locator("#study-filter-kind-notebook-question").focus();
+  await peer.evaluate(function () {
+    GFIELDStudyNotebook.remove({ program: "amc10", year: 2021, form: "D" }, 8);
+    GFIELDStudyNotebook.remove({ program: "amc8", year: 2023, form: "" }, 7);
+  });
+  await page.getByText("No saved questions. Add a past-paper question to your mistake notebook to see it here.").waitFor();
+  assert.equal(await page.locator("#study-filter-kind-notebook-question").isChecked(), true);
+  assert.equal(await page.evaluate(() => document.activeElement.id), "study-filter-kind-notebook-question");
+  assert.deepEqual(await page.locator(".study-item-title").allTextContents(), ["Operations with rational numbers"]);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

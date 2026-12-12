@@ -4,6 +4,7 @@
   const language = window.GFIELDStudyLocale;
   const t = language.text;
   const library = window.GFIELDAMCOriginalPaperLibrary;
+  const notebook = window.GFIELDStudyNotebook;
   const kangarooLibrary = window.GFIELDKangarooPaperLibrary;
   const scoreRange = window.GFIELDPaperScoreRange;
   const sasmoCatalog = window.GFIELDSASMOMockCatalog;
@@ -38,6 +39,11 @@
     return kangarooIdentity(item.grade, item.year, item.form, item.edition);
   }
   function studyTitle(item) {
+    if (item.kind === "notebook-question") {
+      const locale = language.current();
+      const number = locale === "ko" ? item.number + "번" : locale === "en" ? "Question " + item.number : "第" + item.number + "题";
+      return library.paperTitle(item.program, item.year, item.form, locale) + " · " + number;
+    }
     return library.seasonalForm(item.program, item.year, item.form)
       ? library.paperTitle(item.program, item.year, item.form, language.current()) : item.title;
   }
@@ -114,6 +120,40 @@
   }
   register({ id: "kangaroo", kind: "contest", program: "kangaroo", title: "매쓰 캥거루 · 지필드 연습", label: "지필드 연습", description: "자체 문제로 유형 연습", href: "./competition-practice.html?program=kangaroo" });
 
+  const notebookQuestionId = (program, year, form, number) => ["notebook-question", program, year, form || "-", number].join(":");
+  const notebookPapers = [];
+  const studyManifest = window.GFIELDAMCStudyPapers;
+  (studyManifest?.papers || []).forEach(function (source) {
+    const program = source?.program;
+    if (!source || source.available !== true || !["amc8", "amc10", "amc12", "aime"].includes(program)) return;
+    const year = source.year;
+    const form = source.form;
+    const canonicalForms = program === "amc8" ? [""] : program === "aime" ? ["I", "II"] : ["A", "B", "C", "D"];
+    if (typeof year !== "number" || !Number.isInteger(year) || typeof form !== "string" || !canonicalForms.includes(form)
+        || !library.formsFor(program, year).includes(form)) return;
+    const paper = studyManifest.paperFor(program, year, form);
+    const format = library.formatFor(program, year, form);
+    const expectedCount = program === "aime" ? 15 : 25;
+    if (paper !== source || paper.sourceUrl !== library.archiveRoute(program, year, form)
+        || !Number.isInteger(format?.itemCount) || format.itemCount !== expectedCount) return;
+    notebookPapers.push({ program: program, year: year, form: form });
+    for (let number = 1; number <= format.itemCount; number += 1) {
+      if (Object.hasOwn(format.scoreAdjustment?.pointsByQuestion || {}, number)) continue;
+      const id = notebookQuestionId(program, year, form, number);
+      const query = new URLSearchParams({ board: "review", program: program, year: String(year), form: form,
+        number: String(number), explain: "1", grade: String(roadmapGrade) });
+      const item = { id: id, kind: "notebook-question", program: program, year: year, form: form, number: number,
+        label: "오답노트", href: "./prototypes/study-desk.html?" + query.toString() };
+      register(item);
+    }
+  });
+  function savedNotebookQuestions() {
+    return (notebook?.savedQuestions?.(notebookPapers) || []).filter(function (entry) {
+      if (!Number.isSafeInteger(entry.addedAt) || entry.addedAt <= 0) return false;
+      return catalog.has(notebookQuestionId(entry.program, entry.year, entry.form, entry.number));
+    }).sort(function (a, b) { return b.addedAt - a.addedAt; });
+  }
+
   let plan;
   let storageAvailable = true;
   try {
@@ -165,9 +205,10 @@
   }
   function add(id) {
     const item = catalog.get(id);
+    const message = item.kind === "notebook-question" ? "문항을 내 공부에 담았어요." : studyTitle(item) + "을 내 공부에 담았어요.";
     save(function (state) {
       if (!state.items.includes(id)) state.items.push(id);
-    }, studyTitle(item) + "을 내 공부에 담았어요.", "study-add-" + id);
+    }, message, "study-add-" + id);
   }
   function openLink(item, text, primary) {
     const node = link(text, item.href + "&study=1&studyGrade=" + roadmapGrade, primary);
@@ -178,6 +219,7 @@
     return node;
   }
   function studyState(item) {
+    if (item.kind === "notebook-question") return plan.opened[item.id] ? "started" : "new";
     if ((item.kind === "curriculum" && Number.isInteger(item.grade)) || item.workbook) {
       try {
         if (localStorage.getItem(model.workbookCompletionKey(item.id)) === "complete-v1") return "complete";
@@ -214,7 +256,9 @@
     const label = element("span", item.label, "study-item-kind");
     const status = studyState(item);
     const prompt = status === "complete" ? "다시 공부하기" : status === "started" ? "이어서 공부하기" : "공부 시작하기";
-    scene.append(label, element("h2", studyTitle(item)), element("p", item.description), openLink(item, prompt, true));
+    scene.append(label, element("h2", studyTitle(item)));
+    if (item.description) scene.append(element("p", item.description));
+    scene.append(openLink(item, prompt, true));
     decorateStudy(scene, item, label, status);
     if (["7.NS.A", "7.RP.A"].includes(item.id)) {
       const exam = item.id === "7.NS.A" ? "ns-a" : "rp-a";
@@ -289,16 +333,20 @@
   }
   function renderCatalog() {
     const { kind, grade, program, year, form } = filters;
+    const target = $("study-catalog");
+    const notebookSelected = kind === "notebook-question";
     const archive = library.archiveFor(program);
     const shortYears = program === "kangaroo"
       ? (kangarooLibrary?.years || []).filter(value => kangarooLibrary.paperFor(Number(filters.kangarooGrade), value))
       : program === "sasmo" ? (sasmoCatalog?.availableFor("G6") || []).map(entry => entry.year) : null;
     $("study-grade-field").hidden = kind !== "curriculum";
     if (kind === "contest" && program === "kangaroo") $("study-grade-field").hidden = false;
-    $("study-program-field").hidden = kind === "curriculum";
+    $("study-program-field").hidden = kind === "curriculum" || notebookSelected;
     $("study-year-field").hidden = kind !== "contest" || (!archive && !shortYears);
     $("study-form-field").hidden = kind !== "contest" || !archive || !year || !form;
-    const items = Array.from(catalog.values()).filter(function (item) {
+    const items = notebookSelected ? savedNotebookQuestions().map(function (entry) {
+      return catalog.get(notebookQuestionId(entry.program, entry.year, entry.form, entry.number));
+    }) : Array.from(catalog.values()).filter(function (item) {
       if (kind === "curriculum") return item.kind === kind && String(item.grade) === grade;
       if (item.kind !== kind) return false;
       if (kind === "topic" && item.workbook) return Boolean(archive);
@@ -308,7 +356,6 @@
       if (program === "sasmo") return !year || item.year === Number(year);
       return year ? item.year === Number(year) && item.form === form : !item.year;
     });
-    const target = $("study-catalog");
     target.replaceChildren();
     items.forEach(function (item) {
       const row = element("li");
@@ -336,10 +383,21 @@
       target.append(row);
     });
     if (!items.length) {
+      if (notebookSelected) {
+        target.append(element("li", "저장한 문항이 없어요. 기출 문항을 오답노트에 담으면 여기에 보여요.", "study-muted"));
+        return;
+      }
       const empty = element("li", program === "sasmo" ? "SASMO 주제별 자료를 준비하고 있어요." : "이 대회의 주제별 자료를 준비하고 있어요.", "study-muted");
       if (program !== "sasmo") empty.append(openLink(catalog.get("kangaroo"), "매쓰 캥거루 연습 열기"));
       target.append(empty);
     }
+  }
+  function refreshNotebookCatalog() {
+    const focusedId = document.activeElement?.id || "";
+    drawKinds(location.hash === "#study-contests");
+    renderCatalog();
+    const target = focusedId && $(focusedId) || focusedId && $("study-filter-kind-" + filters.kind);
+    if (target) target.focus({ preventScroll: true });
   }
   const filters = {
     kind: programNames[params.get("program")] ? "contest" : "curriculum",
@@ -405,6 +463,7 @@
   function drawKinds(contests) {
     const kinds = [["contest", "경시 기출"], ["topic", "경시 주제"]];
     if (!contests) kinds.unshift(["curriculum", "교과 단원"]);
+    if (!contests && (filters.kind === "notebook-question" || savedNotebookQuestions().length)) kinds.push(["notebook-question", "오답노트"]);
     setOptions("kind", kinds);
   }
   function drawFilters() {
@@ -466,7 +525,7 @@
     const status = $("study-status");
     if (contests && status.parentElement !== parent) picker.before(status);
     if (!contests && status.parentElement !== $("my-study")) document.querySelector(".study-layout").before(status);
-    if (contests && filters.kind === "curriculum") filters.kind = "contest";
+    if (contests && !["contest", "topic"].includes(filters.kind)) filters.kind = "contest";
     drawKinds(contests);
     drawGrades();
     renderCatalog();
@@ -482,7 +541,7 @@
     const name = input.name.slice("study-filter-".length);
     if (name === "grade" && filters.kind === "contest" && filters.program === "kangaroo") filters.kangarooGrade = input.value;
     else filters[name] = input.value;
-    if (name === "kind") drawGrades();
+    if (name === "kind" && filters.kind !== "notebook-question") drawGrades();
     if (name === "program") {
       filters.year = "";
       filters.form = "";
@@ -501,16 +560,21 @@
     showView();
   });
   window.addEventListener("storage", function (event) {
+    const notebookChanged = notebook?.isNotebookChange?.(event);
+    if (notebookChanged && event.key !== null) {
+      refreshNotebookCatalog();
+      return;
+    }
     if (event.key === paperState?.storageKey || event.key === competitionDiagnosticHistoryKey || event.key === competitionSeriesStorageKey ||
         event.key?.startsWith("gfield-unit-workbook:") || event.key?.startsWith("gfield-clinic-workbook:")) {
       render();
       return;
     }
     if (event.key !== model.key && event.key !== null) return;
-    try { plan = model.load(localStorage, catalog); render(); }
+    try { plan = model.load(localStorage, catalog); render(); if (notebookChanged) refreshNotebookCatalog(); }
     catch (_error) { $("study-status").textContent = t("목록을 다시 읽지 못했어요. 새로고침해 주세요."); }
   });
-  window.addEventListener("pageshow", render);
+  window.addEventListener("pageshow", function () { render(); refreshNotebookCatalog(); });
   drawFilters();
   render();
   showView();

@@ -31,6 +31,22 @@
   }
   function entries(p) { const id=identity(p); try { return id ? read(id) : clean(); } catch {return clean();} }
   function get(p,n) {const id=identity(p); return id&&validNo(n,id.max)?entries(p)[n]||null:null;}
+  function savedQuestions(papers) {
+    const result=[];
+    if(!Array.isArray(papers))return result;
+    for(const paper of papers) {
+      const id=identity(paper);
+      const forms=paper?.program==='amc8'?['']:paper?.program==='aime'?['I','II']:['A','B','C','D'];
+      if(!id || paper.program!==paper.program.toLowerCase() || typeof paper.year!=='number' || !Number.isInteger(paper.year)
+          || typeof paper.form!=='string' || !forms.includes(paper.form))continue;
+      try {
+        for(const [number,value] of Object.entries(read(id))) {
+          result.push({program:paper.program,year:paper.year,form:paper.form,number:Number(number),addedAt:value.addedAt});
+        }
+      }catch { /* An invalid paper notebook is not a supported saved entry. */ }
+    }
+    return result;
+  }
   function change(p,n,update) {
     const id=identity(p);
     if(!id || !validNo(n,id.max))return false;
@@ -51,6 +67,10 @@
     const id=identity(p);
     if(!id || !event || event.type!=='storage' || event.storageArea!==root.localStorage)return false;
     return event.key===null || event.key===id.key || event.key===progressKey(id);
+  }
+  function isNotebookChange(event) {
+    if(!event || event.type!=='storage' || event.storageArea!==root.localStorage)return false;
+    return event.key===null || typeof event.key==='string' && event.key.startsWith(prefix);
   }
   function practiceResults(p) {
     const id=identity(p);
@@ -78,5 +98,5 @@
     }catch{return false;}
   }
   function practiced(p,n,version){return practiceResults(p)[practiceKey(n,version)]===true;}
-  root.GFIELDStudyNotebook=Object.freeze({entries,get,add,remove,write,markPractice,practiceKey,practiceResults,recordPractice,practiced,isPracticeChange});
+  root.GFIELDStudyNotebook=Object.freeze({entries,get,savedQuestions,add,remove,write,markPractice,practiceKey,practiceResults,recordPractice,practiced,isPracticeChange,isNotebookChange});
 })(typeof window==='undefined'?globalThis:window);
