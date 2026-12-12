@@ -89,9 +89,9 @@ const edition = registeredEdition?.publisher === "mawhiba"
   ? { ko: "사우디판", en: "Mawhiba edition", "zh-Hans": "沙特版" }
   : registeredEdition && { ko: "키프로스판", en: "Cyprus edition", "zh-Hans": "塞浦路斯版" };
 const copy = {
-  ko: ["언어", "원본 시험지 PDF를 불러오면 문제 위에 그림판서가 나옵니다.", "시험지 PDF 불러오기", "시험지 열기", "그림판서", "불러오는 중", `${year} Grade ${band} ${edition?.ko ?? "원본"} 시험지 PDF를 선택해 주세요.`, "시험지를 표시하지 못했습니다. 다시 불러와 주세요."],
-  en: ["Language", "Load the exam PDF to see the worked steps marked on each question.", "Load exam PDF", "Open exam paper", "Worked solutions", "Loading the paper…", `Choose the ${year} Grade ${band} ${edition?.en ?? "original"} exam PDF.`, "The paper could not be displayed. Please load it again."],
-  "zh-Hans": ["语言", "载入原版试卷 PDF 后，可以在题目上查看分步板书。", "载入试卷 PDF", "打开试卷", "图解板书", "正在载入试卷……", `请选择${year}年${chineseBand}年级${edition?.["zh-Hans"] ?? "原版"}试卷 PDF。`, "无法显示试卷，请重新载入。"]
+  ko: ["언어", "원본 시험지 PDF를 불러오면 문제 위에 그림판서가 나옵니다.", "시험지 PDF 불러오기", "시험지 열기", "그림판서", "불러오는 중", `${year} Grade ${band} ${edition?.ko ?? "원본"} 시험지 PDF를 선택해 주세요.`, "시험지를 표시하지 못했습니다. 다시 불러와 주세요.", "결과로 돌아가기"],
+  en: ["Language", "Load the exam PDF to see the worked steps marked on each question.", "Load exam PDF", "Open exam paper", "Worked solutions", "Loading the paper…", `Choose the ${year} Grade ${band} ${edition?.en ?? "original"} exam PDF.`, "The paper could not be displayed. Please load it again.", "Return to results"],
+  "zh-Hans": ["语言", "载入原版试卷 PDF 后，可以在题目上查看分步板书。", "载入试卷 PDF", "打开试卷", "图解板书", "正在载入试卷……", `请选择${year}年${chineseBand}年级${edition?.["zh-Hans"] ?? "原版"}试卷 PDF。`, "无法显示试卷，请重新载入。", "返回结果"]
 };
 const source = $("kangaroo-paper-source");
 const input = $("kangaroo-paper-file");
@@ -99,12 +99,23 @@ const loadButton = $("kangaroo-paper-open");
 const openButton = $("kangaroo-board-open");
 const statusNode = $("kangaroo-paper-status");
 const languages = $("kangaroo-paper-languages");
+const embedded = /^https?:$/.test(location.protocol) && params.get("embedded") === "1" && window.parent !== window;
+const setupCloseButton = document.createElement("button");
+setupCloseButton.type = "button";
+setupCloseButton.className = "kangaroo-embedded-close";
+setupCloseButton.hidden = !embedded;
+document.querySelector("main.kangaroo-paper").prepend(setupCloseButton);
+setupCloseButton.addEventListener("click", () => {
+  if (embedded) window.parent.postMessage({ type: "gfield:kangaroo-board-close" }, location.origin);
+});
 let locale = Object.hasOwn(copy, params.get("locale")) ? params.get("locale") : "ko";
 const requestedNumber = Number(params.get("number"));
 let number = Number.isInteger(requestedNumber) && requestedNumber >= 1 && requestedNumber <= (form === "3-4" ? 24 : 30) ? requestedNumber : 1;
 let task;
 let pdf;
 let board;
+let boardDialog;
+let boardPromise;
 let statusIndex;
 
 source.href = exam.printEditionUrl || exam.paperUrl;
@@ -128,6 +139,8 @@ function updateLabels() {
   source.textContent = paper;
   openButton.textContent = worked;
   statusNode.textContent = copy[locale][statusIndex] || "";
+  setupCloseButton.textContent = copy[locale][8];
+  setupCloseButton.hidden = !embedded;
   statusNode.toggleAttribute("data-error", statusIndex >= 6);
   for (const label of languages.querySelectorAll("button")) {
     label.setAttribute("aria-pressed", String(label.dataset.locale === locale));
@@ -162,35 +175,82 @@ function inlineFractions(target, text) {
 
 async function getBoard() {
   if (board) return board;
-  const response = await fetch("./sasmo-real-paper.html");
-  if (!response.ok) throw Error("board unavailable");
-  const doc = new DOMParser().parseFromString(await response.text(), "text/html");
-  const template = doc.querySelector("dialog#paper-board");
-  if (!template) throw Error("missing board");
-  const dialog = document.importNode(template, true);
-  dialog.classList.add("kangaroo-worked-board");
-  document.body.append(dialog);
-  const kangarooPractice = window.GFIELDKangarooPaperPractice;
-  board = window.GFIELDSASMOPaperBoard.create(dialog, locale, {
-    formatText: inlineFractions,
-    normalizeAnswer: kangarooPractice.normalizeAnswer,
-    answerInputMode: kangarooPractice.answerInputMode,
-    invalidAnswer: kangarooPractice.invalidAnswer,
-    onLocale: selectLocale,
-    onQuestion(value) { number = value; updateUrl(); }
-  });
-  return board;
+  if (boardPromise) return boardPromise;
+  boardPromise = (async () => {
+    const response = await fetch("./sasmo-real-paper.html");
+    if (!response.ok) throw Error("board unavailable");
+    const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+    const template = doc.querySelector("dialog#paper-board");
+    if (!template) throw Error("missing board");
+    const dialog = document.importNode(template, true);
+    dialog.classList.add("kangaroo-worked-board");
+    boardDialog = dialog;
+    if (embedded) dialog.addEventListener("close", () => {
+      window.parent.postMessage({ type: "gfield:kangaroo-board-close" }, location.origin);
+    });
+    document.body.append(dialog);
+    const kangarooPractice = window.GFIELDKangarooPaperPractice;
+    board = window.GFIELDSASMOPaperBoard.create(dialog, locale, {
+      formatText: inlineFractions,
+      normalizeAnswer: kangarooPractice.normalizeAnswer,
+      answerInputMode: kangarooPractice.answerInputMode,
+      invalidAnswer: kangarooPractice.invalidAnswer,
+      onLocale: selectLocale,
+      onQuestion(value) { number = value; updateUrl(); }
+    });
+    return board;
+  })();
+  try {
+    return await boardPromise;
+  } finally {
+    boardPromise = undefined;
+  }
 }
 
 async function showBoard() {
+  if (!pdf) {
+    loadButton.focus();
+    return;
+  }
   const [currentBoard, lessons] = await Promise.all([getBoard(), paper.lessons()]);
   currentBoard.setLocale(locale);
-  currentBoard.open({ title: exam.title, pdf, lessons,
-    ...(registeredEdition && { answer: question => exam.officialKey?.voidedQuestions?.includes(question) ? "" : lessons[question]?.answer }) }, number);
+  const questionSelector = `[data-board="questions"] button[data-question="${number}"]`;
+  if (boardDialog.open) {
+    boardDialog.querySelector(questionSelector)?.click();
+  } else {
+    currentBoard.open({ title: exam.title, pdf, lessons,
+      ...(registeredEdition && { answer: question => exam.officialKey?.voidedQuestions?.includes(question) ? "" : lessons[question]?.answer }) }, number);
+  }
+  if (embedded) boardDialog.querySelector(questionSelector)?.focus();
 }
 
 languages.addEventListener("click", event => {
   if (event.target.dataset.locale) selectLocale(event.target.dataset.locale);
+});
+
+window.addEventListener("message", event => {
+  if (!embedded || event.origin !== location.origin || event.source !== window.parent) return;
+  const message = event.data;
+  if (!message || typeof message !== "object" || message.type !== "gfield:kangaroo-board-open") return;
+  if (!Object.hasOwn(copy, message.locale)) return;
+  const maxNumber = form === "3-4" ? 24 : 30;
+  if (!Number.isInteger(message.number) || message.number < 1 || message.number > maxNumber) return;
+  selectLocale(message.locale);
+  number = message.number;
+  updateUrl();
+  if (!pdf) {
+    loadButton.focus();
+    return;
+  }
+  showBoard().catch(() => {
+    statusIndex = 7;
+    updateLabels();
+  });
+});
+if (embedded) window.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || event.defaultPrevented || boardDialog?.open) return;
+  event.preventDefault();
+  setupCloseButton.click();
 });
 loadButton.addEventListener("click", () => input.click());
 openButton.addEventListener("click", async () => {
@@ -239,3 +299,4 @@ input.addEventListener("change", async () => {
   }
 });
 updateLabels();
+if (embedded) window.parent.postMessage({ type: "gfield:kangaroo-board-ready" }, location.origin);

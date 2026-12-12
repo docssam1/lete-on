@@ -16,6 +16,8 @@
     .kangaroo-paper .paper-board-languages button { min-height: 44px; border: 1px solid var(--gf-line); border-radius: 6px; background: #fff; color: var(--gf-ink); }
     .kangaroo-paper .paper-board-languages button[aria-pressed="true"] { color: var(--gf-action); border-color: var(--gf-action); background: var(--gf-selected); }
     #kangaroo-paper-status[data-error] { color: var(--gf-error); }
+    .kangaroo-embedded-close { width: auto; min-height: 44px; margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--gf-line); border-radius: 6px; background: #fff; color: var(--gf-ink); font: inherit; cursor: pointer; }
+    .kangaroo-embedded-close[hidden] { display: none; }
     .paper-board-mark-label { fill: var(--ink-blue); stroke: white; stroke-width: 3px; paint-order: stroke; font: 800 11px var(--gf-font-body); text-anchor: middle; }
     @media (min-width: 641px) {
       .kangaroo-worked-board .paper-board-questions { position: sticky; top: 0; align-self: start; max-height: calc(100dvh - 142px); overflow-y: auto; }
@@ -27,7 +29,7 @@
       }
     }
   </style>
-  <script type="module" src="./kangaroo-worked-paper.js?v=41"></script>
+  <script type="module" src="./kangaroo-worked-paper.js?v=42"></script>
 </head>
 <body class="gfield-ui">
   <main class="kangaroo-paper">

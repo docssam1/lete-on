@@ -1812,6 +1812,7 @@
         summary.dataset.contentOriginal = "";
         const boardLink = document.createElement("a");
         boardLink.className = "kangaroo-board-link";
+        boardLink.setAttribute("aria-haspopup", "dialog");
         boardLink.target = "_blank";
         boardLink.rel = "noopener noreferrer";
         const heading = document.createElement("div");
