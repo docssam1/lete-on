@@ -2,7 +2,8 @@
 
 - 지필드 Grade 7 유리수 연산·비와 비례 관계, AMC 8·10·12 자체 모의고사 다섯 화면에서 시작하면 첫 문항에, 직접 제출하거나 시간이 끝나면 결과 제목에 초점이 간다. 첫 문항 다음 Tab은 첫 선지로 이동한다. 관련 연습을 마치고 돌아오면 응시 결과의 해당 문항에 초점이 간다. 타이머 이름과 결과의 정답·응답 수를 브라우저 접근성 트리에서 확인했다. [유리수 연산 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-ns-a-mock-exam.html) · [W3C 초점 순서](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html)
 - 영어·싱가포르 중국어 시험명과 결과 문구를 정리했다. 공용 영·중 용어 11개를 다시 확인해 거듭제곱은 幂, 계승은 阶乘, 정수해는 整数解, 점화식은 递推关系로 표시한다. 자료가 없는 0점 인원의 영문 표기에서도 숫자 0을 유지한다.
-- Hermes Luna가 수정본을 작성했다. Codex가 증상을 재현하고 설계, 코드 검토, 세 언어·세 화면 크기의 브라우저 검사와 채점·복습 회귀 검수를 맡았다. 외장 `boarding-mock-keyboard-20261213`의 `browser-local.log`와 `regression-final.log`에 근거를 보관한다. Grade 7 정식 진단 18문항의 교사 승인, 실제 스크린리더 사용 검수, 인증 응시·채점 및 학생 파일럿은 별도 진행 항목이다.
+- Hermes Luna가 수정본을 작성했다. Codex가 증상을 재현하고 설계, 코드 검토, 세 언어·세 화면 크기의 브라우저 검사와 채점·복습 회귀 검수를 맡았다. 외장 `boarding-mock-keyboard-20261213`의 `browser-local.log`와 `regression-final.log`에 근거를 보관한다. Grade 7 정식 진단 18문항의 교사 승인, 실제 스크린리더 사용 검수, 인증 응시·채점 및 학생 파일럿은 별도 진행 항목이다.- 회귀 검사 25건을 통과했다. Pages 실행 `48992902248`이 커밋 `1be41e380`을 배포했다. 공개 파일 20개의 SHA-256을 커밋과 대조하고, 공개 주소에서 다섯 모의고사와 세 언어의 15개 조합, 결과 새로고침, 시간 종료를 다시 검사했다. 같은 외장 폴더의 `published-hashes.log`와 `browser-live.log`에 기록했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48992902248)
+
 
 ### 2026-12-13 · Math Kangaroo 2026 Grade 11–12 그림판서와 판본별 채점
 
