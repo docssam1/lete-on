@@ -21,6 +21,8 @@ const STATIC_ROUTE_FILES = Object.freeze({
   "/boarding-school-math/assessment/sasmo-local-paper-session.js": "boarding-school-math/assessment/sasmo-local-paper-session.js",
   "/boarding-school-math/shared/gmap-local-learning-record.js": "boarding-school-math/shared/gmap-local-learning-record.js",
   "/boarding-school-math/sasmo-real-paper.js": "boarding-school-math/sasmo-real-paper.js",
+  "/boarding-school-math/competition/sasmo-worked-review.js": "boarding-school-math/competition/sasmo-worked-review.js",
+  "/boarding-school-math/sasmo-worked-review.js": "boarding-school-math/sasmo-worked-review.js",
   "/boarding-school-math/learning-plan.html": "boarding-school-math/learning-plan.html",
   "/boarding-school-math/favicon.svg": "boarding-school-math/favicon.svg",
   "/boarding-school-math/academy-ui.css": "boarding-school-math/academy-ui.css",

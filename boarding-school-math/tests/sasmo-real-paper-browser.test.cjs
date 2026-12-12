@@ -600,3 +600,104 @@ test("2020 SASMO Grade 6 links 25 official solutions and makes the third distinc
     assert.match(await page.locator("#diagnostic-action").getAttribute("href"), /year=2020/);
   } finally { await page.close(); }
 });
+
+test("2020 SASMO board crops the verified paper and keeps annotations, explanation, and similar problems in sync", { skip: !hasPrivate2020 }, async function () {
+  const page = await browser.newPage({ viewport: { width: 320, height: 740 }, reducedMotion: "reduce" });
+  const paperErrors = [];
+  page.on("pageerror", error => paperErrors.push(error.message));
+  const captureDir = process.env.GFIELD_SASMO_BOARD_CAPTURES;
+  try {
+    const board = page.locator("#paper-board");
+    const stage = name => board.locator(`[data-board="${name}"]`);
+    await page.goto(`${baseUrl}sasmo-real-paper.html?year=2020`);
+    assert.equal(await page.locator("#paper-board-links").isHidden(), true);
+    await page.locator("#paper-file").setInputFiles(paper2020);
+    await page.locator("#pack-file").setInputFiles(pack2020);
+    await page.locator("#source-state[data-state=ready]").waitFor();
+    assert.equal(await page.locator("#paper-board-links").isHidden(), true);
+    await page.locator("#score-button").click();
+    await page.locator("#paper-board-links").getByRole("button", { name: "16번 그림판서 열기" }).click();
+    await board.locator("[data-board=source]:not([hidden])").waitFor();
+    assert.equal(await board.getAttribute("data-question"), "16");
+    assert.equal(await board.getAttribute("data-step"), "-1");
+    assert.equal(await stage("answer").innerText(), "");
+    assert.equal(await stage("marks").locator("path").count(), 0);
+    const canvasSample = await stage("canvas").evaluate(canvas => {
+      const image = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+      const dark = image.filter((channel, index) => index % 4 === 0 && channel < 150).length;
+      return { width: canvas.width, height: canvas.height, dark };
+    });
+    assert.deepEqual([canvasSample.width, canvasSample.height], [775, 250]);
+    assert.ok(canvasSample.dark > 150, "the crop contains rendered problem ink");
+    await stage("next").click();
+    assert.match(await stage("step-title").innerText(), /인수의 개수/);
+    assert.equal(await stage("marks").locator("path").count(), 2);
+    const firstMark = await stage("marks").locator("path").first().getAttribute("d");
+    await stage("next").click();
+    assert.notEqual(await stage("marks").locator("path").first().getAttribute("d"), firstMark);
+    await board.getByRole("button", { name: "English", exact: true }).click();
+    assert.match(await stage("step-title").innerText(), /Pair each 2 with a 3/);
+    assert.equal(await board.getAttribute("data-step"), "1");
+    await stage("next").click();
+    assert.match(await stage("answer").innerText(), /Answer \d+/);
+    await stage("practice-toggle").click();
+    await stage("input").fill("3");
+    await stage("check").click();
+    assert.equal(await stage("feedback").getAttribute("data-result"), "retry");
+    await stage("input").fill("2");
+    await stage("check").click();
+    assert.equal(await stage("feedback").getAttribute("data-result"), "correct");
+    await stage("practice-toggle").click();
+    assert.equal(await stage("answer").isVisible(), true);
+    await stage("previous").click();
+    assert.equal(await stage("answer").innerText(), "");
+
+    await stage("questions").getByRole("button", { name: "Question 18", exact: true }).click();
+    await board.locator("[data-board=source]:not([hidden])").waitFor();
+    assert.equal(await board.getAttribute("data-step"), "-1");
+    assert.deepEqual(await stage("canvas").evaluate(canvas => [canvas.width, canvas.height]), [975, 260]);
+    await board.getByRole("button", { name: "中文（新加坡）", exact: true }).click();
+    await stage("next").click();
+    assert.match(await stage("step-title").innerText(), /分数的差/);
+    assert.ok(await stage("ink").locator("mfrac").count() >= 3);
+    assert.equal(await stage("marks").locator("path").count(), 2);
+    await stage("next").click();
+    await stage("next").click();
+    assert.equal(await stage("answer").isVisible(), true);
+    assert.equal(await board.evaluate(node => node.scrollWidth <= node.clientWidth), true);
+    if (captureDir) await board.screenshot({ path: path.join(captureDir, "sasmo-2020-board-320.png") });
+    await page.setViewportSize({ width: 740, height: 360 });
+    const landscape = await board.evaluate(node => {
+      const rect = selector => node.querySelector(selector).getBoundingClientRect();
+      return {
+        fits: node.getBoundingClientRect().bottom <= innerHeight,
+        railLeft: rect("[data-board=questions]").right <= rect(".paper-board-sheet").left,
+        panelRight: rect(".paper-board-sheet").right <= rect(".paper-board-copy").left,
+        noHorizontalScroll: node.querySelector(".paper-board-content").scrollWidth <= node.querySelector(".paper-board-content").clientWidth,
+        inkVisible: rect("[data-board=ink]").bottom <= rect(".paper-board-content").bottom
+      };
+    });
+    assert.deepEqual(landscape, { fits: true, railLeft: true, panelRight: true, noHorizontalScroll: true, inkVisible: true });
+    if (captureDir) await board.screenshot({ path: path.join(captureDir, "sasmo-2020-board-landscape.png") });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await board.getByRole("button", { name: "한국어", exact: true }).click();
+    if (captureDir) await board.screenshot({ path: path.join(captureDir, "sasmo-2020-board-desktop.png") });
+    const beforePractice = await page.evaluate(() => JSON.stringify(GFIELDLocalLearningRecord.storage.getComparableCompetitionSeries(GFIELDSASMOMockCatalog, "G6")));
+    await stage("practice-toggle").click();
+    await stage("numerator").fill("14");
+    await stage("denominator").fill("00");
+    await stage("check").click();
+    assert.equal(await stage("feedback").getAttribute("data-result"), "invalid");
+    await stage("denominator").fill("256");
+    await stage("check").click();
+    assert.equal(await stage("feedback").getAttribute("data-result"), "correct");
+    await board.getByRole("button", { name: "English", exact: true }).click();
+    assert.equal(await stage("numerator").inputValue(), "14");
+    assert.match(await stage("feedback").innerText(), /^Correct\./);
+    assert.equal(await page.evaluate(() => JSON.stringify(GFIELDLocalLearningRecord.storage.getComparableCompetitionSeries(GFIELDSASMOMockCatalog, "G6"))), beforePractice);
+    await page.keyboard.press("Escape");
+    assert.equal(await board.isHidden(), true);
+    assert.equal(await stage("answer").innerText(), "");
+    assert.deepEqual(paperErrors, []);
+  } finally { await page.close(); }
+});

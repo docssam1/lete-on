@@ -56,12 +56,13 @@
   function normalizedRational(value) {
     if (typeof value !== "string") return null;
     const match = /^([+-]?\d+)(?:\/(\d+))?$/.exec(value.trim());
-    if (!match || match[2] === "0") return null;
+    if (!match) return null;
     let numerator;
     let denominator;
     try {
       numerator = BigInt(match[1]);
       denominator = BigInt(match[2] || "1");
+      if (denominator === 0n) return null;
     } catch (error) {
       return null;
     }
@@ -331,6 +332,7 @@
     DIAGNOSTIC_REASON_CODES,
     validatePack,
     normalizeResponses,
+    normalizedRational,
     outcomeFor,
     buildQuestionEvidence,
     analyze

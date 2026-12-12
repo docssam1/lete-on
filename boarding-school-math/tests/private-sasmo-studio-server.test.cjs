@@ -50,6 +50,8 @@ test("token-gated localhost routes serve only the four verified private artifact
     assert.match(await page.text(), /SASMO 실제 기출 진단실/u);
     for (const route of [
       "/boarding-school-math/learning-plan.html",
+      "/boarding-school-math/competition/sasmo-worked-review.js",
+      "/boarding-school-math/sasmo-worked-review.js",
       "/boarding-school-math/concept-learning.html",
       "/boarding-school-math/unit-workbook.html",
       "/geometry/worksheet/render.js"

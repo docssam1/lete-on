@@ -118,6 +118,27 @@
   let paperSelectionVersion = 0;
   let packSelectionVersion = 0;
   let privateReviewBaseUrl = null;
+  const workedQuestions = window.GFIELDSASMOWorkedReview[form.year];
+  const workedBoard = window.GFIELDSASMOPaperBoard.create(document.getElementById("paper-board"), pageParameters.get("locale"));
+
+  function openWorkedBoard(question) {
+    if (results.hidden || !activePdf || activePack?.paper.sourceFingerprintSha256 !== paperFingerprint) return;
+    workedBoard.open({
+      year: form.year,
+      pdf: activePdf,
+      page: number => round.questionPages[number - 1],
+      answer: number => activePack.items[number - 1].privateScoring.answerValue
+    }, question);
+  }
+  function boardButton(number, panel) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "paper-board-entry";
+    button.textContent = panel ? `${number}번` : "그림판서";
+    button.setAttribute("aria-label", `${number}번 그림판서 열기`);
+    button.addEventListener("click", () => openWorkedBoard(number));
+    return button;
+  }
 
   function setSourceState(state, title, detail) {
     sourceState.dataset.state = state;
@@ -227,6 +248,7 @@
     paperEmpty.querySelector("p").textContent = "파일 지문을 대조한 뒤 문제와 답안표가 열립니다. 화면 또는 인쇄물로 풀 수 있으며 파일은 이 기기를 벗어나지 않습니다.";
   }
   async function releasePdf() {
+    workedBoard.close();
     if (activeRenderTask) {
       try { activeRenderTask.cancel(); } catch (error) { /* no-op */ }
       activeRenderTask = null;
@@ -436,6 +458,7 @@
         solution.textContent = "공식 해설 보기 ↗";
         solution.setAttribute("aria-label", `${item.questionNumber}번 공식 해설 보기 (새 탭)`);
         chip.append(solution);
+        if (workedQuestions?.[item.questionNumber]) chip.append(boardButton(item.questionNumber, false));
       }
     }
     chip.setAttribute("aria-label", `${item.questionNumber}번 ${outcomeLabels[item.outcome]}, 이번 득점 ${signedPoints(item.pointsEarned)}. ${reviewComment(item)}`);
@@ -462,6 +485,11 @@
     document.getElementById("priority-copy").textContent = priority ? "개념 교재, 수업용 워크북, 독립 연습, 재확인을 같은 영역으로 연결합니다." : "기출 점수는 이력에 남기되, 영역 분류가 확정되기 전에는 임의의 약점을 배정하지 않습니다. 교사 관찰이나 별도 점검 결과로 학습 영역을 선택할 수 있습니다.";
     const evidence = document.getElementById("question-evidence");
     evidence.replaceChildren.apply(evidence, report.teacher.questionEvidence.map(questionChip));
+    if (workedQuestions) {
+      const questions = Object.keys(workedQuestions).map(key => boardButton(Number(key), true));
+      document.getElementById("paper-board-openers").replaceChildren(...questions);
+      document.getElementById("paper-board-links").hidden = false;
+    }
     const boundary = document.querySelector(".prediction-boundary");
     if (saveOutcome.saved && Array.isArray(student.prediction.expectedNextScoreRange)) {
       const range = student.prediction.expectedNextScoreRange.map(score => score + catalog.STANDARD_STARTING_POINTS);
@@ -514,6 +542,7 @@
   setAnswerInputsEnabled(false);
   paperFile.addEventListener("change", function () { showPaper(paperFile.files && paperFile.files[0]); });
   packFile.addEventListener("change", async function () {
+    workedBoard.close();
     const selectionVersion = ++packSelectionVersion;
     const file = packFile.files && packFile.files[0];
     results.hidden = true;
