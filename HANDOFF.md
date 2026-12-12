@@ -3,6 +3,8 @@
 - 2021년 3–4학년 공식 원본 24문항에 한국어·영어·싱가포르 중국어 그림판서 49단계와 지필드 유사문제 24개를 연결했다. 사우디 A4 시험지 28쪽을 사용하며 24개 선택지가 미국·사우디 공식 답안표와 모두 일치한다. [사우디 시험지](https://www.kangarooksa.org/media/mj2m53f1/3-4-2.pdf) · [공식 답안표](https://www.kangarooksa.org/media/pvpi0k2a/3-4-3.pdf)
 - 원본 23번 영어 지면에 다른 문제의 문장이 인쇄되어 있다. 같은 지면의 아랍어 문제와 그림을 대조해 세 언어로 1부터 9까지 한 번씩 쓰고 화살표가 작은 수에서 큰 수를 가리킨다는 안내를 넣었다. 고정된 5와 7을 포함한 배치 전체를 검산해 물음표의 수는 모두 6임을 확인했다. 원본 파일은 보존했다. [23번 지면](https://www.kangarooksa.org/media/mj2m53f1/3-4-2.pdf#page=25)
 - 지필드 LEVEL UP 그림 판서 기술서와 기존 PDF·교수설계 기준을 적용했다. 실제 원본의 문항별 표시·설명·정답 공개 시점, 유사문제 정답·재시도, 세 언어 결과 링크 72개, 320px·740×360·1280px와 3·4학년 채점 기록 분리를 검수했다. 23번의 정답으로 배점 5점이 반영되는 것을 확인했다. 외장 `mawhiba-2021-intake`의 `independent-g34-solutions.log`, `browser-g34-local.log`, 단위 15건과 브라우저 4건 결과를 참고한다. 다음은 2021년 Grade 5–6이다.
+- Pages 실행 `48968259955`에서 `d55762b2e`를 배포했다. 공개 파일 29개의 SHA-256이 커밋과 일치했고, 공식 PDF의 28쪽 전체가 A4이며 주최 측 주소에서 받은 파일의 해시가 검수 원본과 일치한다. 공개 주소에서 세 언어 판서·연습·채점 링크 및 세 화면 크기를 다시 통과했다. 외장 `browser-g34-live.log`, `published-g34-hashes.log`, `g34-a4-all-pages.log`에 근거가 있다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=3&year=2021) · [23번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2021&form=3-4&number=23&locale=ko) · [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48968259955)
+- 2021년 Grade 5–6 원본 34쪽과 미국·사우디 공식 답안 30개를 대조하고 1–11번의 세 언어 판서·유사문제 초안을 외장에 작성했다. 7번은 도형의 문 통과 경로, 11번은 종이의 두 절단 위치 36가지를 검산했다. 12번의 순환로 조건 검토를 `mawhiba-2021-intake/g56-progress.private.md`에 남겼다. 12–30번 초안과 전체 브라우저 검수가 남았다.
 
 ### 2026-12-12 · Math Kangaroo 2022 Grade 9–10 그림판서
 
