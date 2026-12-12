@@ -53,7 +53,7 @@
       2023: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=Pef1wT3E4JA4XSgSF7sIwA%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=4IX%2fdWPh3dnEmzMoVJYcSA%3d%3d"]),
       2022: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=d%2bfDnEr8Pi3I6FRXxkjRCw%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=h5LO29yPNpaBS6qnsFx4bw%3d%3d"]),
       2021: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=ukrjzY1udGQlyRUIGmKTLA%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=DpPeheWaDc4Lr%2bFQUsE%2b%2fw%3d%3d"]),
-      2020: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=1uKWKF8Gjf5EKuP%2b36Lm%2fQ%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=wCgwzZX9q%2bjdtDtnmIOiWQ%3d%3d"]),
+      2020: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=1uKWKF8Gjf5EKuP%2b36Lm%2fQ%3d%3d", "https://kangarooksa.org/media/3y5hqazw/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-11-12-2020.pdf"]),
       2019: Object.freeze(["https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=LxRkzfxPNOfrkDFPYRqMFg%3d%3d", "https://mathkangaroo.oasis-lms.com/Public/Catalog/Details.aspx?id=DWZgFi0mE02FJFaBEE55zg%3d%3d"]),
     }),
   });
@@ -94,7 +94,8 @@
       3: "https://www.kangarooksa.org/media/zdfmrc4u/3-4.pdf",
       5: "https://www.kangarooksa.org/media/aagd402t/5-6.pdf",
       7: "https://www.kangarooksa.org/media/ri5hznyv/78cadetbookfinal.pdf",
-      9: "https://www.kangarooksa.org/media/ckzf4chx/9-10.pdf"
+      9: "https://www.kangarooksa.org/media/ckzf4chx/9-10.pdf",
+      11: "https://www.kangarooksa.org/media/3dxj4pt4/11-12.pdf"
     },
     2021: {
       3: "https://www.kangarooksa.org/media/mj2m53f1/3-4-2.pdf",

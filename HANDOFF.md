@@ -1,3 +1,10 @@
+### 2026-12-12 · Math Kangaroo 2020 Grade 11–12 그림판서와 인쇄
+
+- 사우디 공식 A4 시험지 32쪽과 상세 해설 44쪽의 30문항을 대조했다. 한국어·영어·싱가포르 중국어 그림판서 62단계와 지필드 창작 유사문제 30개를 연결했다. 사우디판과 미국 공식 답안 30개가 일치해 기존 미국 답안표 채점을 사용한다. 2020년의 다섯 학년군이 모두 원본 인쇄와 그림판서까지 연결된다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=11&year=2020) · [사우디 원본](https://www.kangarooksa.org/media/3dxj4pt4/11-12.pdf) · [사우디 공식 답안표](https://www.kangarooksa.org/media/qwnp11tp/11-12-1.pdf)
+- 원본 한 쪽을 공유하는 5·6번, 7·8번, 9·10번의 표시 범위를 나눴다. 17번은 닮은 직각삼각형, 20번은 맞닿은 면의 모서리, 27번은 접어서 만든 삼각형을 원본 그림에 표시한다. 30번은 사우디 상세 해설의 빨강·파랑 대신 실제 인쇄본에서 보이는 회색·진한 색을 사용했다. 교수설계·PDF 검수 스킬과 지필드 LEVEL UP 판서 방식을 적용했다. [20번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2020&form=11-12&number=20&locale=ko) · [27번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2020&form=11-12&number=27&locale=ko)
+- 원본 PDF와 공식 답안표로 A4 규격 32쪽, 62단계·세 언어·유사문제, 90개 결과 링크, Grade 11·12 채점 기록 분리, 320px·740×360·1280px 화면을 확인했다. 관련 검사 68건과 Math Kangaroo 브라우저 회귀 4건이 통과했다. 외장 `mawhiba-2020-intake`의 `independent-g1112.log`, `a4-g1112.log`, `browser-g1112-local.log`, `browser-g1112-q2.log`, `unit-g1112.log`, `regression-g1112.log`에 근거가 있다.
+- 2019 키프로스 공식 A4 시험지 5종과 답안표를 외장 `cyprus-2019-intake`에 확보했다. 다섯 학년군에서 144문항의 답안과 3·4·5점 배점을 추출했다. 미국 답안과 다르게 표기된 14문항에는 Grade 7–8의 6번 무효가 포함된다. 판본별 점수 처리 및 문항 대응은 외장 `matched-cyprus-usa-keys.private.json`을 기준으로 검수한다. 2026년의 나머지 두 키프로스판도 외장 `cyprus-2026-remaining`에 확보했다. [키프로스 공식 시험지와 답안표 목록](https://thalescyprus.com/past-competitions/)
+
 ### 2026-12-12 · Math Kangaroo 2020 Grade 9–10 그림판서와 인쇄
 
 - 사우디 공식 시험지 32쪽과 상세 해설 35쪽을 대조해 30문항의 한국어·영어·싱가포르 중국어 그림판서 63단계와 지필드 창작 유사문제 30개를 연결했다. 사우디판과 미국 공식 답안 30개가 모두 일치한다. A4 인쇄는 사우디 PDF를 열고 채점은 기존 공식 미국 답안표를 사용한다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=9&year=2020) · [사우디 원본](https://www.kangarooksa.org/media/ckzf4chx/9-10.pdf) · [사우디 답안표](https://www.kangarooksa.org/media/1mppcvt2/9-10-1.pdf)
@@ -257,7 +264,7 @@
 - **AMC·AIME** 최근 60회차 1,340문항의 판서·유사문제·개념 연결과 외장 세 언어 A4 검수는 완료했다. 번역 시험지의 공개 등록 권한, 영어 원책자 4회차 11문항 직접 대조, 점수별·구간별 인원 9회차 보완이 남았다.
 - **미국 교과** 다섯 과정 109차시·218문항은 공개 상태다. Grade 7 유리수 공개 모의고사와 정식 진단 잠금 관련 회귀 검사 57건을 다시 통과했다. 정식 진단 18문항은 독립 교사 2인 승인, 실제 스크린리더 사용자 검수, 인증 환경의 응시·채점 및 학생 파일럿이 남았다. 외장 `2026-statistics-audit/grade7-status-regression.log`에 근거가 있다.
 - **SASMO** 2020·2023 Grade 6 보호 기출은 채점 및 문항별 복습을 제공한다. 2019 보강판과 2021·2022는 검수에 쓴 판본과 게시 조건 확인이 남았다. 2024·2025년 Grade 6는 외장 검수판에서 각각 25문항 판서·유사문제를 연다. 두 회차의 공식 답안표 대조와 게시 조건 확인이 남았다. [SIMCC 2024 공식 과정](https://sasmo.simcc.org/courses/sasmo-past-papers-year-2024/)
-- **Math Kangaroo** 2019–2026년 40개 연도·학년군 조합에 공식 답안표 채점이 있다. 바로 인쇄할 PDF 링크는 32개, 기출 판서·유사문제는 32개 조합 924문항에 있다. 2020년 Grade 3–4·5–6·7–8·9–10, 2021–2025년 다섯 학년군, 2026년 Grade 5–6·7–8·9–10에서 판서를 연다. 인쇄·판서가 남은 8개 조합은 2019년 전체, 2020년 Grade 11–12, 2026년 Grade 3–4·11–12다. 공식 상세 해설 대조, 2026 전국 백분위와 2025 Grade 10 96점의 공식 백분위 정정 확인도 남아 있다. [주최 측 Grade 7–8 자료 목록](https://mathkangaroo.org/mks/practice/grades-7-8/)
+- **Math Kangaroo** 2019–2026년 40개 연도·학년군 조합에 공식 답안표 채점이 있다. 바로 인쇄할 PDF 링크는 33개, 기출 판서·유사문제는 33개 조합 954문항에 있다. 2020–2025년은 다섯 학년군 전체, 2026년은 Grade 5–6·7–8·9–10에서 판서를 연다. 인쇄·판서가 남은 7개 조합은 2019년 전체와 2026년 Grade 3–4·11–12다. 공식 상세 해설 대조, 2026 전국 백분위와 2025 Grade 10 96점의 공식 백분위 정정 확인도 남아 있다. [주최 측 Grade 7–8 자료 목록](https://mathkangaroo.org/mks/practice/grades-7-8/)
 
 ### 2026-12-12 · Math Kangaroo 2025 Grade 11–12 그림판서와 유사문제
 

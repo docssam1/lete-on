@@ -1520,7 +1520,7 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
     await page.locator("#kangaroo-mode").click();
     const grade = page.locator("#review-grade");
     const years = page.locator("#kangaroo-years button");
-    const verifiedPrintBands = { 2020: [3, 5, 7, 9], 2021: [3, 5, 7, 9, 11], 2022: [3, 5, 7, 9, 11], 2023: [3, 5, 7, 9, 11], 2024: [3, 5, 7, 9, 11], 2026: [5, 7, 9] };
+    const verifiedPrintBands = { 2020: [3, 5, 7, 9, 11], 2021: [3, 5, 7, 9, 11], 2022: [3, 5, 7, 9, 11], 2023: [3, 5, 7, 9, 11], 2024: [3, 5, 7, 9, 11], 2026: [5, 7, 9] };
     const printNotices = {
       2020: { 7: [["ko", /보기 A와 B의 순서/u], ["en", /Options A and B are in a different order/u], ["zh-Hans", /选项.*顺序不同/u]] },
       2021: {
@@ -1535,7 +1535,7 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
       2026: { 9: [["ko", /2026년을 포함/u], ["en", /include 2026/u], ["zh-Hans", /把2026年也算进去/u]] }
     };
     const mawhibaFiles = {
-      2020: { 3: "3-4.pdf", 5: "5-6.pdf", 7: "78cadetbookfinal.pdf", 9: "9-10.pdf" },
+      2020: { 3: "3-4.pdf", 5: "5-6.pdf", 7: "78cadetbookfinal.pdf", 9: "9-10.pdf", 11: "11-12.pdf" },
       2021: { 3: "3-4-2.pdf", 5: "5-6-2.pdf", 7: "7-8.pdf", 9: "9-10-2.pdf", 11: "11-12-2.pdf" },
       2022: { 3: "kangaroo2022_3_4_questions.pdf", 5: "kangaroo2022_5_6_questions.pdf", 9: "9-10kangaro2023jan30.pdf" },
       2023: { 7: "kangaroomath782023.pdf", 9: "kangaroomath2023910.pdf" }
