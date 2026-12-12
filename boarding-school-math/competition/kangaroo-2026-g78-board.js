@@ -398,14 +398,31 @@
 
     lesson(27, "counting", "test-two-truth-cases",
       tr("참과 거짓이 일치하는 경우", "Find a consistent truth assignment", "找出前后一致的真假组合"),
-      tr("2번과 3번은 같은 참·거짓 값을 가져요. 두 경우를 확인하세요.", "Statements 2 and 3 must have the same truth value. Test both cases.", "第2、3句的真假必须相同。试两种情况。"), [
-      step(tr("2번과 3번이 참이면 모순이에요", "If 2 and 3 are true, a contradiction follows", "若第2、3句为真，会出现矛盾"),
-        tr("2번과 3번이 참이면 4번은 거짓이에요. 1번도 거짓이라면 거짓이 정확히 두 개여서 1번이 참이 돼요. 1번이 참이라면 거짓은 4번뿐이라 1번이 거짓이 돼요.", "If 2 and 3 are true, 4 is false. If 1 is false, exactly two are false, which would make 1 true. If 1 is true, only 4 is false, which would make 1 false.", "若第2、3句为真，第4句为假。若第1句为假，恰有两句为假，第1句反而为真。若第1句为真，就只有第4句为假，第1句反而为假。"),
+      tr("3번은 바로 앞의 2번이 참이라고 말해요. 따라서 2번과 3번이 둘 다 참인 경우와 둘 다 거짓인 경우만 확인하면 돼요.", "Statement 3 says that the previous statement is true. So check two cases: 2 and 3 are both true, or both false.", "第3句说前一句是真的，所以只需检查两种情况：第2、3句都为真，或都为假。"), [
+      { ...step(tr("2번과 3번이 참일 때", "When statements 2 and 3 are true", "第2、3句为真时"),
+        tr("2번과 3번이 참이면 4번은 거짓이에요. 1번은 거짓인 문장이 두 개라고 말해요. 표에서 1번을 참으로 놓으면 거짓이 한 개, 거짓으로 놓으면 거짓이 두 개여서 두 가정이 모두 성립하지 않아요.", "If statements 2 and 3 are true, statement 4 is false. Statement 1 claims there are exactly two false statements. In the table, assuming 1 is true gives one false statement, and assuming 1 is false gives two. Both rows contradict the assumption.", "第2、3句为真时，第4句为假。第1句说恰有两句是假的。看表，若第1句为真，就有一句假话；若第1句为假，就有两句假话。两种假设都矛盾。"),
         [97,259,628,328], [line(106,290,415,290),line(106,305,458,305),line(106,322,524,322)]),
-      step(tr("4번만 참인 경우를 확인해요", "Check the case with only statement 4 true", "验证只有第4句为真的情况"),
-        tr("2번과 3번이 거짓일 때 1번이 참이면 4번은 거짓이고 거짓이 세 개라 모순이에요. 1번도 거짓이면 4번은 참이고 거짓이 세 개여서 네 문장의 내용과 들어맞아요.", "With 2 and 3 false, making 1 true also makes 4 false. That gives three false statements, contradicting 1. Making 1 false leaves 4 true and three false statements, so all the statements are consistent.", "若第2、3句为假而第1句为真，第4句为假，就有三句为假，与第1句矛盾。若第1句也为假，第4句为真，共三句为假，四句都自洽。"),
+        table: {
+          caption: tr("2번과 3번은 참", "Statements 2 and 3 are true", "第2、3句为真"),
+          columns: [tr("1번 가정", "Assume 1", "假设第1句"), tr("4번", "4", "第4句"), tr("거짓 수", "False", "假话数")],
+          rows: [
+            [tr("참", "True", "真"), tr("거짓", "False", "假"), tr("1개 · 모순", "1 · contradiction", "1句·矛盾")],
+            [tr("거짓", "False", "假"), tr("거짓", "False", "假"), tr("2개 · 모순", "2 · contradiction", "2句·矛盾")]
+          ]
+        } },
+      { ...step(tr("4번만 참이에요", "Only statement 4 is true", "只有第4句为真"),
+        tr("이번에는 2번과 3번이 거짓이라고 놓아요. 표에서 1번이 참이면 4번도 거짓이 되어 거짓이 세 개라 모순이에요. 1번이 거짓이면 4번은 참이고, 거짓은 세 개라 내용과 맞아요. 따라서 참인 문장은 4번 하나예요.", "Now assume statements 2 and 3 are false. If 1 is true, 4 is false and there are three false statements, a contradiction. If 1 is false, 4 is true; three statements are false, so the claims are consistent. Thus statement 4 is the only true one.", "现在假设第2、3句为假。若第1句为真，第4句也为假，便有三句假话，出现矛盾。若第1句为假，第4句为真，三句假话与内容相符。因此只有第4句为真。"),
         [97,259,628,328], [line(106,275,364,275),line(106,322,532,322)], [],
-        [[604,276,"×"],[604,293,"×"],[604,308,"×"],[604,323,"✓"]])
+        [[604,276,"×"],[604,293,"×"],[604,308,"×"],[604,323,"✓"]]),
+        table: {
+          caption: tr("2번과 3번은 거짓", "Statements 2 and 3 are false", "第2、3句为假"),
+          columns: [tr("1번 가정", "Assume 1", "假设第1句"), tr("4번", "4", "第4句"), tr("거짓 수", "False", "假话数")],
+          rows: [
+            [tr("참", "True", "真"), tr("거짓", "False", "假"), tr("3개 · 모순", "3 · contradiction", "3句·矛盾")],
+            [tr("거짓", "False", "假"), tr("참", "True", "真"), tr("3개 · 일치", "3 · consistent", "3句·一致")]
+          ],
+          marked: [1]
+        } }
       ], practice(
         tr("P: 세 문장이 모두 참이다. Q: R은 참이다. R: P는 거짓이다. 참인 문장은 몇 개인가요?", "P: All three statements are true. Q: R is true. R: P is false. How many statements are true?", "P：三句话都是真的。Q：R是真的。R：P是假的。有几句话是真的？"), 2,
         tr("P가 참이면 R이 거짓이라 모순이에요. P가 거짓이면 R과 Q가 참이고, 참인 문장은 두 개예요.", "If P were true, R would be false, a contradiction. So P is false and both R and Q are true: two true statements.", "若P为真，R为假，与P矛盾。因此P为假，R和Q为真，共两句真话。"))),

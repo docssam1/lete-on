@@ -30,11 +30,11 @@ import "./competition/kangaroo-2024-g34-board.js?v=1";
 import "./competition/kangaroo-2024-g56-board.js?v=1";
 import "./competition/kangaroo-2024-g910-board.js?v=1";
 import "./competition/kangaroo-2024-g1112-board.js?v=1";
-import "./competition/kangaroo-2026-g34-board.js?v=1";
+import "./competition/kangaroo-2026-g34-board.js?v=2";
 import "./competition/kangaroo-2026-g1112-board.js?v=1";
 import "./competition/kangaroo-2026-g56-board.js?v=1";
-import "./competition/kangaroo-2026-g78-board.js?v=2";
-import "./competition/kangaroo-2026-g910-board.js?v=1";
+import "./competition/kangaroo-2026-g78-board.js?v=3";
+import "./competition/kangaroo-2026-g910-board.js?v=2";
 import "./competition/kangaroo-paper-practice.js?v=20261213-2";
 import "./sasmo-worked-review.js?v=20261213-similar-practice-1";
 

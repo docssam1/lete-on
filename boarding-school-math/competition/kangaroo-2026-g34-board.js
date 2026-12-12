@@ -203,11 +203,19 @@
     ], practice(tr("3×3 표의 각 행과 열에는 0, 6, 2가 하나씩 있어요. 표가 [0, 6, 2], [6, ?, 0], [2, 0, 6]일 때 물음표는 무엇인가요?", "Each row and column of a 3×3 grid has one 0, one 6, and one 2. The rows are [0, 6, 2], [6, ?, 0], [2, 0, 6]. What is the missing number?", "一个3×3方格的每行和每列都各有一个0、一个6和一个2。三行分别是[0, 6, 2]、[6, ?, 0]、[2, 0, 6]。问号是多少？"), 2, tr("가운데 행에는 6과 0이 있으므로 빠진 수는 2예요. 가운데 열에도 6과 0이 있으므로 확인할 수 있어요.", "The middle row has 6 and 0, so the missing number is 2. The middle column confirms it.", "中间一行已有6和0，所以缺少的数是2。中间一列也能确认这一点。"))),
     lesson(18, "number", "use-a-fixed-difference-and-a-midpoint", tr("물고기 양동이", "Fish Buckets", "鱼桶"), tr("리사가 물고기 두 마리를 준 뒤 같아졌다면, 처음에는 몇 마리 더 많았을까요?", "If Lisa gives away two fish and then has the same number as Karen, how many more did she start with?", "如果丽莎送出两条鱼后和凯伦的数量一样，她一开始多几条？"), [
       step(tr("처음 물고기 수", "Starting Counts", "一开始的数量"),
-        tr("리사는 처음에 카렌보다 4마리 더 많아요. 두 마리를 주면 둘의 수가 같아지니까요.", "Lisa started with 4 more fish than Karen, because giving away two made their counts equal.", "丽莎一开始比凯伦多4条，因为送出两条后她们的数量就一样了。"),
-        [93, 466, 386, 578], [rect(124, 522, 157, 559), rect(279, 521, 320, 559)], ["2 + 4 = 6"]),
-      step(tr("가운데 수 찾기", "Find the Middle Count", "找中间的数量"),
-        tr("마리는 리사와 카렌 수의 평균이므로 카렌보다 2마리 많아요. 2, 4, 6에서 리사는 6마리를 가졌어요.", "Marie has the average, 2 more than Karen. Of 2, 4, 6, Lisa must have had 6.", "玛丽的数量是丽莎和凯伦的平均数，比凯伦多2条。在2、4、6中，丽莎一开始有6条。"),
-        [93, 466, 386, 578], [rect(218, 521, 253, 559), rect(279, 521, 320, 559)], ["(2 + 6) ÷ 2 = 4"])
+        tr("양동이 A, B, C, D, E에는 각각 2, 3, 4, 6, 7마리가 있어요. 리사는 2마리를 주고 카렌은 2마리를 받으면 같아지므로, 처음 차이는 4마리예요. 따라서 두 후보는 카렌 2마리·리사 6마리 또는 카렌 3마리·리사 7마리예요.", "Buckets A, B, C, D and E hold 2, 3, 4, 6 and 7 fish. Lisa gives away two while Karen gains two, so Lisa started four ahead. The only pairs are Karen 2 and Lisa 6, or Karen 3 and Lisa 7.", "桶A、B、C、D、E分别有2、3、4、6、7条鱼。丽莎少2条、凯伦多2条后数量相同，所以丽莎原来多4条。候选只有凯伦2条、丽莎6条，或凯伦3条、丽莎7条。"),
+        [93, 466, 386, 578], [rect(124, 522, 157, 559), rect(171, 522, 205, 559), rect(279, 521, 320, 559), rect(330, 522, 367, 559)], ["6 − 2 = 4", "7 − 3 = 4"]),
+      { ...step(tr("평균으로 양동이를 찾아요", "Use the mean to choose the bucket", "用平均数确定鱼桶"),
+        tr("첫 번째 후보의 평균은 4라 양동이 C와 맞아요. 두 번째 후보의 평균은 5인데, 5마리가 든 양동이는 없어요. 따라서 리사의 양동이는 물고기가 6마리 든 D예요.", "The first pair has a mean of 4, which matches bucket C. The second mean is 5, and no bucket has 5 fish. Lisa has 6 fish, so her bucket is D.", "第一组候选的平均数是4，对应C桶。第二组的平均数是5，但没有5条鱼的桶。因此丽莎有6条，选D桶。"),
+        [93, 466, 386, 578], [rect(218, 521, 253, 559), rect(279, 521, 320, 559)], ["(2 + 6) ÷ 2 = 4", "(3 + 7) ÷ 2 = 5"]),
+        table: {
+          caption: tr("두 후보의 평균", "Mean of each candidate pair", "两组候选的平均数"),
+          columns: [tr("카렌·리사", "Karen · Lisa", "凯伦·丽莎"), tr("마리의 평균", "Marie’s mean", "玛丽的平均数"), tr("해당 양동이", "Matching bucket", "对应的桶")],
+          rows: [
+            ["A 2 · D 6", "4", tr("C", "C", "C")],
+            ["B 3 · E 7", "5", tr("없음", "None", "没有")]
+          ]
+        } }
     ], practice(tr("양동이 세 개에 물고기 3, 5, 7마리가 있어요. 리사는 카렌에게 물고기 두 마리를 주었더니 둘의 수가 같아졌어요. 마리의 물고기 수는 리사와 카렌이 처음 가진 수의 평균이에요. 리사는 처음에 몇 마리였나요?", "Three buckets hold 3, 5, and 7 fish. Lisa gives two fish to Karen, and then they have the same number. Marie's count is the average of Lisa's and Karen's starting counts. How many fish did Lisa start with?", "三个桶里分别有3、5、7条鱼。丽莎送给凯伦两条后，她们的数量一样。玛丽的数量是丽莎和凯伦一开始数量的平均数。丽莎一开始有几条鱼？"), 7, tr("같아지려면 리사는 처음에 카렌보다 4마리 많아야 해요. 3과 7이 그 차이를 만들고, 평균은 5예요. 따라서 리사는 7마리였어요.", "Lisa must start with 4 more fish than Karen. The counts 7 and 3 fit, and their average is 5. Lisa started with 7 fish.", "丽莎一开始必须比凯伦多4条。7和3符合条件，平均数是5。因此丽莎一开始有7条鱼。"))),
     lesson(19, "counting", "read-left-and-right-around-a-circle", tr("원형 자리 바꾸기", "Circle of Friends", "围成一圈"), tr("시계 방향으로 한 자리씩 놓아 보세요. 이미 정해진 이웃부터 시작해요.", "Place everyone one seat at a time clockwise. Start with the neighbors you already know.", "按顺时针方向一个座位一个座位地安排，先放好已知的邻座。"), [
       step(tr("아는 순서 놓기", "Place the Known Neighbors", "先安排已知的邻座"),
@@ -246,10 +254,10 @@
     ], practice(tr("무늬에 노란 정사각형이 12개 있습니다. 앞면에 3개, 윗면에 4개, 오른쪽 면에 2개가 보이고, 모두 서로 다른 정사각형입니다. 보이지 않는 노란 정사각형은 몇 개일까요?", "A design has 12 yellow squares. You can see 3 on the front, 4 on top, and 2 on the right; these are all different squares. How many yellow squares are hidden?", "一个图案有12个黄色方格。正面露出3个，顶面露出4个，右面露出2个；这些方格彼此不同。还有几个黄色方格被遮住？"), 3, tr("보이는 정사각형은 모두 3+4+2=9개입니다. 그러면 12−9=3개가 보이지 않습니다.", "The visible squares total 3+4+2=9. Then 12−9=3 squares are hidden.", "看得见的方格共有3+4+2=9个。12−9=3，所以有3个方格被遮住。"))),
     lesson(23, "counting", "reason-about-neighbour-switches", tr("무늬를 바꾸는 버튼", "Pattern-Flipping Buttons", "翻转图案的按钮"), tr("이웃한 모양을 비교해 보세요. 서로 다르면 둘 중 하나는 뒤집어야 합니다.", "Compare neighboring shapes. If they differ, one of them must be flipped.", "比较相邻的图形。如果它们不同，就必须翻转其中一个。"), [
       step(tr("꼭 눌러야 하는 버튼 찾기", "Find the Necessary Buttons", "找出必须按的按钮"),
-        tr("첫 번째 자리와 두 번째 자리는 처음에 서로 달라요. 세 번째 버튼만 한쪽에는 영향을 주고 다른 쪽에는 주지 않으니, 세 번째 버튼을 눌러야 해요.", "Positions 1 and 2 start different. Only pressing button 3 affects one but not the other, so button 3 is required.", "第1格和第2格一开始不同。只有按下按钮3才会影响其中一格而不影响另一格，所以必须按按钮3。"),
+        tr("처음 모양은 삼각형, 원, 삼각형, 원이에요. 1번과 2번 자리를 같은 모양으로 만들려면, 둘 중 한쪽에만 영향을 주는 3번 버튼을 홀수 번 눌러야 해요.", "The starting shapes are triangle, circle, triangle, circle. Positions 1 and 2 must end with the same shape. Only button 3 changes one without changing the other, so press it an odd number of times.", "初始图形依次是三角形、圆形、三角形、圆形。要让第1、2格变成相同的图形，必须把只影响其中一格的按钮3按奇数次。"),
         [503, 159, 667, 207], [rect(507, 164, 586, 203), rect(587, 164, 665, 203)], []),
       { ...step(tr("마지막 모양 고치기", "Fix the Last Shape", "调整最后一个图形"),
-        tr("3번 자리와 4번 자리도 달라요. 2번 버튼만 누르면 한 모양만 뒤집혀요. 3번 버튼은 4번 자리 모양을 뒤집으니 4번 버튼도 필요해요.", "Positions 3 and 4 also differ: only button 2 flips one without the other. Button 3 flips position 4, so button 4 is needed too.", "第 3 和第 4 个位置也不同：只有按钮 2 能单独翻转其中一个。按按钮 3 会翻转第 4 个位置，所以还需要按钮 4。"),
+        tr("3번과 4번 자리는 처음에 다르므로 한쪽만 바꾸는 2번 버튼을 홀수 번 눌러야 해요. 4번 자리는 처음에 원이고, 3번 버튼은 이 자리를 뒤집지만 2번 버튼은 건드리지 않아요. 3번을 홀수 번 눌러 원이 삼각형으로 바뀌므로, 원으로 되돌리려면 4번도 홀수 번 눌러야 해요.", "Positions 3 and 4 start different, so button 2—which affects only one of them—must be pressed an odd number of times. Position 4 starts as a circle. Button 3 flips it, but button 2 does not; since button 3 is pressed an odd number of times, button 4 must also be pressed an odd number of times to restore the circle.", "第3、4格一开始不同，因此只影响其中一格的按钮2必须按奇数次。第4格开始是圆形。按钮3会翻转它，按钮2不会；按钮3按了奇数次后，要把它变回圆形，按钮4也必须按奇数次。"),
         [503, 159, 667, 207], [rect(546, 164, 665, 203)], []), diagram: switches },
       step(tr("세 번 누른 결과 확인하기", "Check the three presses.", "检查这三次按键。"),
         tr("2번, 3번, 4번 버튼을 차례로 눌러요. 네 모양이 모두 원이 돼요. 각 버튼이 필요하니 가장 적게 눌러도 3번이에요.", "Press buttons 2, 3, and 4 in order. All four shapes become circles. Each press is needed, so the minimum is 3.", "依次按按钮 2、3、4，四个图形都会变成圆形。每次按键都必不可少，所以最少要按 3 次。"),
