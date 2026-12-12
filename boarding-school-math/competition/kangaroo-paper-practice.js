@@ -157,6 +157,11 @@
       }
     },
     2026: {
+      "3-4": {
+        grade: 3, hash: "55d2c4b3b535f6987a553c18a8a9a286354980db873486204e4e8dec5dedbde6",
+        bytes: 1270858, publisher: "cyprus",
+        items: commonJS ? require("./kangaroo-2026-g34-board.js") : root.GFIELDKangaroo2026Grade34
+      },
       "5-6": {
         grade: 5, hash: "965296e94c358a0ab0791cb5b3f6bba3635a8604edfe825b64946b498443db30",
         items: commonJS ? require("./kangaroo-2026-g56-board.js") : root.GFIELDKangaroo2026Grade56

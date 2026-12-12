@@ -146,9 +146,17 @@
       11: "LEVEL-11-12v2.pdf"
     } },
     2026: { folder: "2026/04", files: {
+      3: "MATHS-LEVEL-3-4-_Greek.pdf",
       5: "MATHS-LEVEL-5-6-_Greek.pdf",
       7: "MATHS-LEVEL-7-8-_Greek.pdf",
       9: "MATHS-LEVEL-9-10-_Greek.pdf"
+    }, officialKeys: {
+      3: Object.freeze({
+        band: 3,
+        url: "https://thalescyprus.com/wp-content/uploads/2026/04/KANGOUROU-MATHS-2025-2026_EN-GR-CORRECT-ANS-1.pdf",
+        fingerprint: "d06a3188e9f6749bd4c6f57bf8f8542def26ec68b959366aa093c7d1694edea8",
+        answers: Object.freeze(Array.from("ABEDADACBDEDBCDBCDDCEBBA"))
+      })
     }, notes: {
       9: {
         url: "https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2026-MK-Sample-Questions.pdf#page=9",

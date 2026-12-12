@@ -1520,7 +1520,7 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
     await page.locator("#kangaroo-mode").click();
     const grade = page.locator("#review-grade");
     const years = page.locator("#kangaroo-years button");
-    const verifiedPrintBands = { 2019: [3, 5, 7, 9, 11], 2020: [3, 5, 7, 9, 11], 2021: [3, 5, 7, 9, 11], 2022: [3, 5, 7, 9, 11], 2023: [3, 5, 7, 9, 11], 2024: [3, 5, 7, 9, 11], 2026: [5, 7, 9] };
+    const verifiedPrintBands = { 2019: [3, 5, 7, 9, 11], 2020: [3, 5, 7, 9, 11], 2021: [3, 5, 7, 9, 11], 2022: [3, 5, 7, 9, 11], 2023: [3, 5, 7, 9, 11], 2024: [3, 5, 7, 9, 11], 2026: [3, 5, 7, 9] };
     const printNotices = {
       2019: {
         3: [["ko", /작은 조각 하나를 한 번 더 반으로/u], ["en", /final halving of one small piece/u], ["zh-Hans", /再对半切一次/u]],
@@ -1581,6 +1581,9 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
               assert.equal(paper.officialKey.answers[8], "C");
               assert.equal(paper.officialKey.answers[14], "E");
               assert.equal(paper.officialKey.answers[26], "A");
+            } else if (year === 2026 && studentGrade === 3) {
+              assert.equal(paper.officialKey.answers.length, 24);
+              assert.equal(paper.officialKey.answers[15], "B");
             } else {
               const officialQuestion = { 2019: 11, 2020: 13, 2021: 27 }[year];
               assert.equal(paper.officialKey.answers[officialQuestion - 1], "A");
