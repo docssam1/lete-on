@@ -380,11 +380,22 @@
       28: ["pair-an-alternating-sum-of-integer-square-roots", "floor-and-ceiling-functions"],
     },
   };
+  function entryFor(year, form, edition, number) {
+    const paperKey = [year, form, edition].join(":");
+    if (!Object.hasOwn(byPaper, paperKey)) return null;
+    const questions = byPaper[paperKey];
+    if (!Object.hasOwn(questions, number)) return null;
+    return questions[number];
+  }
+  function courseTagFor(year, form, edition, number) {
+    const match = entryFor(year, form, edition, number);
+    return match ? match[1] : null;
+  }
   function tagFor(year, form, edition, number, rawTags) {
-    const match = byPaper[[year, form, edition].join(":")]?.[number];
+    const match = entryFor(year, form, edition, number);
     return match && rawTags?.includes(match[0]) ? match[1] : null;
   }
-  const api = Object.freeze({ tagFor });
+  const api = Object.freeze({ courseTagFor, tagFor });
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.GFIELDKangarooStudyTags = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

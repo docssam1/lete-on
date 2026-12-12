@@ -4,6 +4,8 @@
   const language = window.GFIELDStudyLocale;
   if (!graph || !language) return;
   const params = new URLSearchParams(location.search);
+  const KANGAROO_SOURCE_FIELDS = ["sourceProgram", "sourceYear", "sourceForm", "sourceQuestions"];
+  const kangarooSourceRequested = params.get("sourceProgram") === "kangaroo";
   const copy = {
     title: ["개념을 연결해 공부하기", "Connect the concepts", "把概念联系起来学"],
     prompt: ["지점을 골라 개념과 연습을 확인하세요.", "Choose a point to open concepts and practice.", "选择一个学习点，查看概念与练习。"],
@@ -24,6 +26,41 @@
   };
   const pick = value => Array.isArray(value) ? value[language.current() === "ko" ? 0 : language.current() === "en" ? 1 : 2] : value[language.current()] || value.ko;
   const text = key => pick(copy[key]);
+  function currentRoadmapGrade() {
+    const current = new URLSearchParams(location.search);
+    const values = current.getAll("grade");
+    if (values.length !== 1 || !/^(?:[3-9]|1[0-2])$/.test(values[0])) return null;
+    return Number(values[0]);
+  }
+  function resourceGrade() {
+    return currentRoadmapGrade() || params.get("grade") || "7";
+  }
+  function kangarooSourceFor(selectedPath, selectedNode) {
+    if (!sourceContextActive || !kangarooSourceRequested || KANGAROO_SOURCE_FIELDS.some(key => params.getAll(key).length !== 1)
+        || new URLSearchParams(location.search).get("sourceProgram") !== "kangaroo") return null;
+    const grade = currentRoadmapGrade();
+    const yearText = params.get("sourceYear");
+    const form = params.get("sourceForm");
+    const numberText = params.get("sourceQuestions");
+    if (grade < 5 || grade > 12 || String(grade) !== params.get("grade")
+        || !/^\d{4}$/.test(yearText || "") || !/^(?:[1-9]|[12]\d|30)$/.test(numberText || "")) return null;
+    const year = Number(yearText);
+    const library = window.GFIELDKangarooPaperLibrary;
+    const paper = library?.paperFor(grade, year);
+    if (!paper || paper.year !== year || paper.form !== form) return null;
+    const maximum = paper.officialKey?.answers?.length ?? 30;
+    const number = Number(numberText);
+    if (number > maximum || paper.officialKey?.voidedQuestions?.includes(number)) return null;
+    const edition = paper.officialKey ? paper.printPublisher : "us";
+    const tag = window.GFIELDKangarooStudyTags?.courseTagFor(year, form, edition, number);
+    if (!tag) return null;
+    const related = graph.studyForTags([tag]);
+    const sourcePath = params.get("conceptPath");
+    const sourceNode = params.get("conceptNode");
+    if (!related || related.path.id !== sourcePath || related.node.id !== sourceNode
+        || selectedPath.id !== sourcePath || selectedNode.id !== sourceNode) return null;
+    return { year, form, grade, number };
+  }
   let pathId = graph.paths.some(p => p.id === params.get("conceptPath")) ? params.get("conceptPath") : "";
   let nodeId = graph.nodes.some(n => n.id === params.get("conceptNode")) ? params.get("conceptNode") : "";
   let lastItem = null;
@@ -35,17 +72,21 @@
     if (className) node.className = className;
     return node;
   }
-  function resource(href, label, selectedPath, selectedNode) {
+  function resource(href, label, selectedPath, selectedNode, kangarooSource) {
     const url = new URL(href, location.href);
     url.searchParams.set("locale", language.current());
     url.searchParams.set("study", "1");
-    url.searchParams.set("studyGrade", params.get("grade") || "7");
+    url.searchParams.set("studyGrade", String(resourceGrade()));
     url.searchParams.set("conceptPath", selectedPath.id);
     url.searchParams.set("conceptNode", selectedNode.id);
     const evidencePatterns = { sourceProgram: /^(amc8|amc10|amc12|aime)$/, sourceYear: /^\d{4}$/, sourceForm: /^(A|B|C|D|I|II)?$/, sourceQuestions: /^\d{1,2}(,\d{1,2}){0,24}$/ };
-    Object.entries(evidencePatterns).forEach(([key, pattern]) => {
-      if (sourceContextActive && params.has(key) && pattern.test(params.get(key))) url.searchParams.set(key, params.get(key));
-    });
+    if (!kangarooSourceRequested) {
+      Object.entries(evidencePatterns).forEach(([key, pattern]) => {
+        if (sourceContextActive && params.has(key) && pattern.test(params.get(key))) url.searchParams.set(key, params.get(key));
+      });
+    } else if (kangarooSource) {
+      KANGAROO_SOURCE_FIELDS.forEach(key => url.searchParams.set(key, params.get(key)));
+    }
     const a = el("a", label, "study-link"); a.href = url.href;
     return a;
   }
@@ -77,7 +118,8 @@
     nodeId = node.id;
     const stateUrl = new URL(location.href);
     stateUrl.searchParams.set("conceptPath", path.id); stateUrl.searchParams.set("conceptNode", node.id);
-    if (!sourceContextActive) ["sourceProgram", "sourceYear", "sourceForm", "sourceQuestions"].forEach(key => stateUrl.searchParams.delete(key));
+    const changedSourceGrade = kangarooSourceRequested && stateUrl.searchParams.get("grade") !== params.get("grade");
+    if (!sourceContextActive || changedSourceGrade) KANGAROO_SOURCE_FIELDS.forEach(key => stateUrl.searchParams.delete(key));
     history.replaceState({}, "", stateUrl);
     const section = el("section", "", "concept-path");
     section.setAttribute("aria-labelledby", "concept-path-title");
@@ -103,6 +145,18 @@
       source.append(resource(sourceHref, language.current() === "ko" ? "회차 열기" : language.current() === "en" ? "Open paper" : "打开试卷", path, node));
       section.append(source);
     }
+    const kangarooSource = kangarooSourceFor(path, node);
+    if (kangarooSource) {
+      const locale = language.current();
+      const numberLabel = locale === "ko" ? kangarooSource.number + "번" : locale === "en" ? "Question " + kangarooSource.number : "第" + kangarooSource.number + "题";
+      const source = el("p", kangarooSource.year + " Math Kangaroo · " + numberLabel, "concept-path-source");
+      const link = el("a", locale === "ko" ? "그림판서" : locale === "en" ? "Worked solution" : "图解板书", "study-link");
+      const href = new URLSearchParams({ year: String(kangarooSource.year), form: kangarooSource.form,
+        grade: String(kangarooSource.grade), number: String(kangarooSource.number), locale: locale });
+      link.href = "./kangaroo-worked-paper.html?" + href.toString();
+      source.append(link);
+      section.append(source);
+    }
     const stops = el("ol", "", "concept-path-stops");
     path.nodes.forEach((id, index) => {
       const n = graph.nodes.find(candidate => candidate.id === id);
@@ -124,7 +178,7 @@
       detail.append(p);
     });
     const actions = el("div", "", "study-actions");
-    if (node.href) actions.append(resource(node.href, text("study"), path, node));
+    if (node.href) actions.append(resource(node.href, text("study"), path, node, kangarooSource));
     else actions.append(el("span", text("pending"), "study-muted"));
     if (node.animation) actions.append(resource("./animated-math.html?lesson=" + node.animation, text("animation"), path, node));
     const requestedProgram = options.item && options.item.program || params.get("sourceProgram");
@@ -149,7 +203,7 @@
           if (selected) selected.focus();
         }); actions.append(add);
       }
-      if (completed(node, options.storage)) actions.append(resource(node.href.replace("mode=workbook", "mode=recheck"), text("check"), path, node));
+      if (completed(node, options.storage)) actions.append(resource(node.href.replace("mode=workbook", "mode=recheck"), text("check"), path, node, kangarooSource));
     }
     detail.append(actions);
     if (node.standards.length) detail.append(el("p", text("standard") + ": " + node.standards.join(", "), "concept-path-standards"));
@@ -157,4 +211,7 @@
     host.append(section);
   }
   window.GFIELDConceptPathView = Object.freeze({ render });
+  const gradeLabel = document.getElementById("grade-label");
+  if (gradeLabel && kangarooSourceRequested) new MutationObserver(() => { if (currentOptions) render(currentOptions); })
+    .observe(gradeLabel, { childList: true, characterData: true, subtree: true });
 })();

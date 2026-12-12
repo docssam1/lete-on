@@ -468,3 +468,72 @@ test("the question helper opens the same workbook without losing the current boa
     await context.close();
   }
 });
+
+test("Math Kangaroo workbook return keeps the reviewed question and selected lesson", async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    const evidence = {
+      sourceProgram: "kangaroo", sourceYear: "2020", sourceForm: "7-8", sourceQuestions: "5",
+      conceptPath: "geometry", conceptNode: "area"
+    };
+    const workbook = new URL(base + "/unit-workbook.html");
+    workbook.search = new URLSearchParams({
+      cluster: "6.G.A", audience: "student", mode: "workbook", study: "1", studyGrade: "8", locale: "en", ...evidence
+    });
+    await page.goto(workbook.href);
+    const back = page.locator("#study-return-link");
+    const roadmap = new URL(await back.getAttribute("href"), page.url());
+    for (const [key, value] of Object.entries(evidence)) assert.equal(roadmap.searchParams.get(key), value, key);
+    assert.equal(roadmap.searchParams.get("grade"), "8");
+    assert.equal(roadmap.hash, "#my-study");
+    await back.click();
+
+    const source = page.locator(".concept-path-source");
+    await source.waitFor();
+    assert.match(await source.innerText(), /2020 Math Kangaroo · Question 5/);
+    assert.equal(await page.locator('[data-concept-node="area"]').getAttribute("aria-pressed"), "true");
+    const localized = { ko: "그림판서", "zh-Hans": "图解板书", en: "Worked solution" };
+    for (const [locale, name] of Object.entries(localized)) {
+      await page.locator("#study-locale").selectOption(locale);
+      const link = source.getByRole("link", { name, exact: true });
+      const board = new URL(await link.getAttribute("href"), page.url());
+      assert.match(board.pathname, /\/kangaroo-worked-paper\.html$/);
+      assert.deepEqual(Object.fromEntries(board.searchParams), {
+        year: "2020", form: "7-8", grade: "8", number: "5", locale
+      });
+    }
+    await page.locator('.concept-path-stops button[aria-pressed="false"]').first().click();
+    assert.equal(await source.count(), 0);
+    for (const href of await page.locator(".concept-path-detail a").evaluateAll(links => links.map(link => link.href))) {
+      assert.equal(new URL(href).searchParams.has("sourceProgram"), false, href);
+    }
+    await page.locator('[data-concept-node="area"]').click();
+    await source.getByRole("link", { name: "Worked solution" }).waitFor();
+    assert.equal(await page.locator(".concept-path-badge").count(), 0);
+
+    await page.locator('[data-study-view="curriculum"]').click();
+    await page.locator(".grade-track:not([open]) > summary").click();
+    await page.locator("#grade-buttons button").filter({ hasText: /^G7$/ }).click();
+    await page.locator('[data-study-view="home"]').click();
+    assert.equal(new URL(page.url()).searchParams.get("grade"), "7");
+    assert.equal(new URL(page.url()).searchParams.has("sourceProgram"), false);
+    assert.equal(await source.count(), 0);
+
+    for (const invalid of [
+      { grade: "10" },
+      { sourceQuestions: "5,6" },
+      { sourceQuestions: "6", sourceYear: "2019" },
+      { sourceQuestions: "31" },
+      { sourceForm: "9-10" }
+    ]) {
+      const rejected = new URL(roadmap);
+      for (const [key, value] of Object.entries(invalid)) rejected.searchParams.set(key, value);
+      await page.goto(rejected.href);
+      await page.locator("#concept-path-title").waitFor();
+      assert.equal(await source.count(), 0, JSON.stringify(invalid));
+    }
+  } finally {
+    await context.close();
+  }
+});
