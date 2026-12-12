@@ -2,15 +2,25 @@
   const $ = id => document.getElementById(id);
   const BOOKS = { ilpum: { title: "일품" }, silryeok: { title: "실력" }, simwha: { title: "심화" } };
   const SECTION_ORDER = { exploration: 0, example: 1, similar: 2, mission: 3, practice: 4 };
-  const SECTION_NAME = { exploration: "개념탐구", example: "예제", similar: "유사문항", mission: "미션", practice: "확인학습" };
+  const SECTION_NAME = { exploration: "개념탐구", example: "예제", similar: "유사문항", mission: "미션", practice: "확인학습", "creative-practice": "창작 연습" };
+  const FILTER_TYPES = [{ key: "exploration", label: "개탐", name: "개념탐구" }, { key: "example", label: "예제", name: "예제" }, { key: "mission", label: "미션", name: "미션" }, { key: "practice", label: "확인", name: "확인학습" }];
   let bank = null, book = "ilpum", selectedType = null, currentQuestion = null, currentSeed = 0, toastTimer, requestId = 0;
   let bankLoadPromise = null, bankStyles = [], bankBase = "";
+  const unitKindFilters = new Map();
   const seedFrom = text => { let value = 2166136261; for (const char of text) value = Math.imul(value ^ char.charCodeAt(0), 16777619); return value >>> 0; };
   const normalized = value => String(value ?? "").replace(/<\/?[a-z][\w:-]*(?:\s[^<>]*?)?\s*\/?>/giu, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
   const announce = message => { const toast = $("toast"); toast.textContent = message; toast.classList.add("is-visible"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2600); };
   function setApiStatus(ready, text) { $("apiDot").classList.toggle("is-ready", ready); $("apiStatus").textContent = text; }
   async function checkApi() { try { const response = await fetch("/api/health", { headers: { Accept: "application/json" } }); const health = await response.json(); setApiStatus(Boolean(health.ready), health.ready ? "선생님과 풀이할 수 있어요" : "저장된 풀이로 공부할 수 있어요"); } catch { setApiStatus(false, "저장된 풀이로 공부할 수 있어요"); } }
   function accessFor(grade, term) { try { return Boolean(bank?.access?.canAccess(Number(grade), Number(term))); } catch { return false; } }
+  function filterKind(type) {
+    const label = String(type.sourceItemLabel || "");
+    if (type.sourceSection === "exploration" || /^개념탐구/u.test(label)) return "exploration";
+    if (type.sourceSection === "example" || /^예제/u.test(label)) return "example";
+    if (type.sourceSection === "mission" || /^(?:Mission|미션)/iu.test(label)) return "mission";
+    if (type.sourceSection === "practice" || /^확인학습/u.test(label)) return "practice";
+    return null;
+  }
   function listTypes(grade, term) {
     if (!bank) return [];
     const semester = bank.curriculum.semesters.find(item => item.grade === Number(grade) && item.term === Number(term));
@@ -19,6 +29,7 @@
       const type = { ...raw, grade: semester.grade, term: semester.term, semesterId: semester.id, unitId: unit.id, unitNumber: unit.number,
         unitName: unit.name, book: unit.book || "simwha", subunitId: subunit.id, subunitNumber: subunit.number, subunitName: subunit.name };
       type.generator = bank.generators.generatorKey(type);
+      type.filterKind = filterKind(type);
       return { type, unit };
     }))).filter(({ type }) => type.book === book && type.generator && !type.reviewLocked);
   }
@@ -32,20 +43,24 @@
     return 5;
   }
   function sectionLabel(type) { return SECTION_NAME[type.sourceSection] || (type.sourceItemLabel?.match(/^(개념탐구|예제|Mission|미션|확인학습)/u)?.[1] || "유형"); }
-  function itemOrder(type) { const match = String(type.sourceItemLabel || "").match(/\d+(?:[-–]\d+)*/u); return match ? match[0].split(/[-–]/u).map(Number) : [Number(type.typeNumber || type.number || 0)]; }
+  function itemOrder(type) { const numbers = String(type.sourceItemLabel || "").match(/\d+/gu); return numbers ? numbers.map(Number) : [Number(type.typeNumber || type.number || 0)]; }
   function compareTypes(a, b) {
-    const ar = sectionRank(a), br = sectionRank(b);
-    if (ar < 3 && br < 3) {
-      const group = type => Number((String(type.sourceItemLabel || "").match(/(?:개념탐구|예제)\s*(\d+)/u) || [])[1] || type.subunitNumber || 0);
-      const groupDelta = group(a) - group(b); if (groupDelta) return groupDelta;
-    }
-    if (ar !== br) return ar - br;
-    const sourceGroupOrder = (a.subunitNumber || 0) - (b.subunitNumber || 0);
-    if (sourceGroupOrder && ar >= 3) return sourceGroupOrder;
-    if (ar === 3 && a.book === "ilpum") { const pageDelta = (a.sourcePrintedPage || 0) - (b.sourcePrintedPage || 0); if (pageDelta) return pageDelta; }   // 일품 Mission은 쪽마다 1번부터 시작한다
+    const pageDelta = Number(a.sourcePrintedPage || 0) - Number(b.sourcePrintedPage || 0);
+    if (pageDelta) return pageDelta;
+    const rankDelta = sectionRank(a) - sectionRank(b);
+    if (rankDelta) return rankDelta;
     const an = itemOrder(a), bn = itemOrder(b);
     for (let i = 0; i < Math.max(an.length, bn.length); i++) { const d = (an[i] || 0) - (bn[i] || 0); if (d) return d; }
-    return String(a.name || "").localeCompare(String(b.name || ""), "ko");
+    return 0;
+  }
+  function sortTypesByPage(types) {
+    const pageSlots = [], pagedTypes = [];
+    types.forEach((type, index) => {
+      if (Number(type.sourcePrintedPage) > 0) { pageSlots.push(index); pagedTypes.push(type); }
+    });
+    if (pagedTypes.length < 2) return;
+    pagedTypes.sort(compareTypes);
+    pageSlots.forEach((slot, index) => { types[slot] = pagedTypes[index]; });
   }
   function renderFilters() {
     const semesters = bank?.curriculum.semesters || [], available = semesters.filter(s => accessFor(s.grade, s.term) && (book !== "ilpum" || (s.grade === 4 && s.term === 1)));
@@ -80,10 +95,13 @@
     if (!byUnit.size) { $("unitList").innerHTML = '<div class="empty-library">선택한 교재에서 생성 가능한 검증 문항을 찾지 못했습니다.</div>'; $("bankNotice").textContent = "잠금 문항은 표시하거나 열지 않습니다."; return; }
     $("bankNotice").textContent = `${grade}학년 ${term}학기 · 잠금 해제된 문항만 연결했습니다.`;
     $("unitList").innerHTML = [...byUnit.values()].map(({ unit, types }) => {
-      types.sort(compareTypes);
-      return `<section class="unit-block"><button class="unit-toggle" type="button" aria-expanded="false" aria-controls="unit-${unit.id}" data-unit-toggle="${unit.id}"><span class="unit-num">단원 ${unit.number}</span><span>${unit.name}</span><span class="chevron" aria-hidden="true">›</span></button><div class="unit-types" id="unit-${unit.id}" hidden>${types.map(type => {
+      sortTypesByPage(types);
+      const filterKey = `${book}:${grade}-${term}:${unit.id}`, selectedKinds = unitKindFilters.get(filterKey) || new Set();
+      const filters = FILTER_TYPES.filter(({ key }) => types.some(type => type.filterKind === key));
+      return `<section class="unit-block" data-filter-key="${filterKey}"><div class="unit-heading"><button class="unit-toggle" type="button" aria-expanded="false" aria-controls="unit-${unit.id}" data-unit-toggle="${unit.id}"><span class="unit-num">단원 ${unit.number}</span><span>${unit.name}</span><span class="chevron" aria-hidden="true">›</span></button><div class="unit-kind-filters" aria-label="${unit.name} 종류 필터">${filters.map(({ key, label, name }) => `<button class="unit-kind-filter${selectedKinds.has(key) ? " is-active" : ""}" type="button" data-kind-filter="${key}" aria-label="${name} 유형만 보기" aria-pressed="${selectedKinds.has(key)}" title="${name} 유형만 보기">${label}</button>`).join("")}</div></div><div class="unit-types" id="unit-${unit.id}" hidden>${types.map(type => {
         const label = type.sourceItemLabel || `유형 ${String(type.typeNumber || type.number).padStart(2,"0")}`;
-        return `<button class="type-row" data-type-id="${type.id}" type="button"><span class="type-number">${label}</span><span class="type-info"><strong>${type.label || type.name}</strong><small>${type.book === "ilpum" && type.sourcePrintedPage ? `${type.sourcePrintedPage}쪽 · ` : ""}${sectionLabel(type)} · ${type.subunitName || unit.name}</small></span><span class="type-state">검증</span></button>`;
+        const hidden = selectedKinds.size > 0 && !selectedKinds.has(type.filterKind);
+        return `<button class="type-row" data-type-id="${type.id}" data-type-kind="${type.filterKind || ""}" type="button"${hidden ? " hidden" : ""}><span class="type-number">${label}</span><span class="type-info"><strong>${type.label || type.name}</strong><small>${type.book === "ilpum" && type.sourcePrintedPage ? `${type.sourcePrintedPage}쪽 · ` : ""}${sectionLabel(type)} · ${type.subunitName || unit.name}</small></span><span class="type-state">검증</span></button>`;
       }).join("")}</div></section>`;
     }).join("");
   }
@@ -388,6 +406,18 @@
   $("gradeFilter").addEventListener("click", event => { const button = event.target.closest(".choice-button"); if (!button) return; setChoice("gradeFilter", button.dataset.value); renderTerms(button.dataset.value); });
   $("termFilter").addEventListener("click", event => { const button = event.target.closest(".choice-button"); if (!button) return; setChoice("termFilter", button.dataset.value); renderUnits(); });
   $("unitList").addEventListener("click", event => {
+    const kindToggle = event.target.closest("[data-kind-filter]");
+    if (kindToggle) {
+      const block = kindToggle.closest(".unit-block"), filterKey = block.dataset.filterKey, selectedKinds = new Set(unitKindFilters.get(filterKey) || []), kind = kindToggle.dataset.kindFilter;
+      if (selectedKinds.has(kind)) selectedKinds.delete(kind); else selectedKinds.add(kind);
+      if (selectedKinds.size) unitKindFilters.set(filterKey, selectedKinds); else unitKindFilters.delete(filterKey);
+      block.querySelectorAll("[data-kind-filter]").forEach(button => {
+        const active = selectedKinds.has(button.dataset.kindFilter);
+        button.classList.toggle("is-active", active); button.setAttribute("aria-pressed", String(active));
+      });
+      block.querySelectorAll("[data-type-id]").forEach(row => { row.hidden = selectedKinds.size > 0 && !selectedKinds.has(row.dataset.typeKind); });
+      return;
+    }
     const toggle = event.target.closest("[data-unit-toggle]");
     if (toggle) { const panel = document.getElementById(`unit-${toggle.dataset.unitToggle}`), open = toggle.getAttribute("aria-expanded") !== "true"; toggle.setAttribute("aria-expanded", String(open)); panel.hidden = !open; return; }
     const row = event.target.closest("[data-type-id]"); if (row) chooseType(row.dataset.typeId);
