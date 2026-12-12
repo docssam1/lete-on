@@ -92,7 +92,8 @@
   const mawhibaPrintEditions = Object.freeze({
     2020: {
       3: "https://www.kangarooksa.org/media/zdfmrc4u/3-4.pdf",
-      5: "https://www.kangarooksa.org/media/aagd402t/5-6.pdf"
+      5: "https://www.kangarooksa.org/media/aagd402t/5-6.pdf",
+      7: "https://www.kangarooksa.org/media/ri5hznyv/78cadetbookfinal.pdf"
     },
     2021: {
       3: "https://www.kangarooksa.org/media/mj2m53f1/3-4-2.pdf",
@@ -111,8 +112,15 @@
       9: "https://www.kangarooksa.org/media/o0xbsgfx/kangaroomath2023910.pdf"
     }
   });
-  // This edition differs from the U.S. answer key. Use the matching official PDF.
+  // Editions with their own choice order use the matching official key.
   const mawhibaScoring = Object.freeze({
+    2020: { 7: Object.freeze({
+      band: 7,
+      url: "https://www.kangarooksa.org/media/wrwf0neq/kangaroomawhiba78.pdf",
+      fingerprint: "d73c171a8eace9666dc6cfdcced63c8a11a197a8be4b331d5c00c2ef31b7e5d5",
+      answers: Object.freeze(Array.from("BACAEEDBDBACACCCADBEAADBCCEDDC")),
+      solutionsUrl: "https://kangarooksa.org/media/lrxkgrnj/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-7-8-2020.pdf"
+    }) },
     2021: { 11: Object.freeze({
       band: 11,
       url: "https://www.kangarooksa.org/media/ajoo2y2o/11-12-3.pdf",
@@ -122,6 +130,13 @@
     }) }
   });
   const mawhibaPrintNotes = Object.freeze({
+    2020: {
+      7: { text: {
+        ko: "13번은 사우디 시험지와 상세 해설에서 보기 A와 B의 순서가 바뀌어 있어요. 채점할 때는 시험지의 보기 글자를 입력하세요.",
+        en: "Options A and B are in a different order in question 13 of the Mawhiba exam and the detailed solutions. Enter the option letter shown on your exam.",
+        "zh-Hans": "第13题的A、B选项在沙特试卷和详细解答中的顺序不同。请按试卷上的选项字母作答。"
+      } }
+    },
     2021: {
       3: { text: {
         ko: "사우디판 23번은 그림을 보고 1부터 9까지 한 번씩 쓰세요. 화살표는 작은 수에서 큰 수를 가리킵니다. 5와 7은 그림에 나온 자리 그대로 두세요.",

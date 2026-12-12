@@ -215,15 +215,17 @@ test("Math Kangaroo uses the question's weight and distinguishes wrong, blank an
   }
 });
 
-test("Math Kangaroo can diagnose all questions in the 2020 Grades 5–6 worked paper", function () {
+test("Math Kangaroo can diagnose all questions in both 2020 upper elementary and middle school worked papers", function () {
   const practice = require("../competition/kangaroo-paper-practice.js");
-  const paper = practice.editionFor(2020, "5-6");
-  const marks = paper.items.map(item => entry("blank", item.domain));
-  const result = analyze(marks, 30, "kangaroo");
-  assert.equal(result.valid, true);
-  assert.equal(result.counts.blank, 30);
-  assert.equal(result.domainClassified, 30);
-  assert.equal(result.reviewItems.length, 30);
+  for (const form of ["5-6", "7-8"]) {
+    const paper = practice.editionFor(2020, form);
+    const marks = paper.items.map(item => entry("blank", item.domain));
+    const result = analyze(marks, 30, "kangaroo");
+    assert.equal(result.valid, true);
+    assert.equal(result.counts.blank, 30);
+    assert.equal(result.domainClassified, 30);
+    assert.equal(result.reviewItems.length, 30);
+  }
 });
 
 test("Math Kangaroo published ranks match year and grade and do not interpolate missing scores", function () {
