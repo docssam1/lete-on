@@ -81,6 +81,8 @@
     return practiceCompletion.sasmo(canonical.formId, canonical.formVersion);
   }
   const currentPracticeScope = sasmoCompletionScope(form.formId, form.formVersion, form.year);
+  const hasStudyLookup = typeof window.GFIELDSASMOSTUDYTags?.tagFor === "function"
+    && typeof window.GFIELDConceptPaths?.studyForTags === "function";
   const requestedStudyGrade = pageParameters.get("study") === "1" ? Number(pageParameters.get("studyGrade")) : 6;
   const studyGrade = Number.isInteger(requestedStudyGrade) && requestedStudyGrade >= 3 && requestedStudyGrade <= 12 ? requestedStudyGrade : 6;
   const practiceCompletionCopy = {
@@ -292,7 +294,7 @@
   } : {};
   workedBoard = window.GFIELDSASMOPaperBoard.create(document.getElementById("paper-board"), currentBoardLanguage, {
     ...boardCompletionOptions,
-    ...(currentPracticeScope && { renderStudyLink: renderBoardStudyLink }),
+    ...(hasStudyLookup && { renderStudyLink: renderBoardStudyLink }),
     onLocale: locale => {
       currentBoardLanguage = locale;
       contentI18n.setLocale(locale);
@@ -340,10 +342,10 @@
     return ["ko", "en", "zh-Hans"].includes(locale) ? locale : "ko";
   }
   function studyDestination(question, locale) {
-    if (!currentPracticeScope || !workedQuestions?.[question]) return null;
+    if (!hasStudyLookup || !Number.isInteger(question) || !workedQuestions?.[question]) return null;
     const tag = window.GFIELDSASMOSTUDYTags?.tagFor(form.formId, form.formVersion, question);
     const related = tag && window.GFIELDConceptPaths?.studyForTags([tag]);
-    if (!related || !reviewAssetsReady(form.formId)) return null;
+    if (!related?.node?.href || !related.path?.id || !reviewAssetsReady(form.formId)) return null;
     const displayLocale = studyLocale(locale);
     const title = related.node.title[displayLocale] || related.node.title.ko;
     const prefix = displayLocale === "en" ? "Study · " : displayLocale === "zh-Hans" ? "教材 · " : "교재 · ";
