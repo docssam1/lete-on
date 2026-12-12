@@ -40,14 +40,27 @@
     const { identity, paper, practice, bankEdition } = scope;
     const voided = paper.officialKey?.voidedQuestions || [];
     const itemCount = identity.form === "3-4" ? 24 : 30;
-    for (let number = 1; number <= itemCount; number += 1) {
-      if (voided.includes(number)) continue;
+    function matchQuestion(number) {
+      if (!Number.isInteger(number) || number < 1 || number > itemCount || voided.includes(number)) return null;
       const reference = practice.referenceFor(identity.year, identity.form, number);
-      if (!reference) continue;
+      if (!reference) return null;
       const rawTags = reference.sourceConcepts || [];
       const mapped = window.GFIELDKangarooStudyTags?.tagFor(identity.year, identity.form, bankEdition, number, rawTags);
       const related = mapped === id ? window.GFIELDConceptPaths?.studyForTags([id]) : null;
-      if (rawTags.includes(id) || related) return { identity, number, title: reference.title, related };
+      return rawTags.includes(id) || related ? { identity, number, title: reference.title, related } : null;
+    }
+    const questions = record.reviewQuestions;
+    if (questions) {
+      const missed = (Array.isArray(questions.wrong) ? questions.wrong : [])
+        .concat(Array.isArray(questions.blank) ? questions.blank : []);
+      for (const number of missed) {
+        const match = matchQuestion(number);
+        if (match) return match;
+      }
+    }
+    for (let number = 1; number <= itemCount; number += 1) {
+      const match = matchQuestion(number);
+      if (match) return match;
     }
     return null;
   }
@@ -288,7 +301,7 @@
     return range.forecast(attempts, { programId: record.programId, grade: record.grade, max: attempt.max, scoringKey: attempt.scoringKey, adjusted: attempt.adjusted, asOf: record.examDate });
   }
   function forecastText(forecast) { return forecast && forecast.ready ? forecast.lower + "–" + forecast.upper + " / " + forecast.max + "점" : "서로 다른 시험지 3회가 필요해요."; }
-  function practiceLink(record, conceptId, related) {
+  function practiceLink(record, conceptId, related, kangarooMatch) {
     const routes = { amc8: "amc8-topic-practice.html", amc10: "amc10-practice.html", amc12: "amc12-practice.html", aime: "aime-practice.html" };
     const attempt = range.identityFromDiagnostic(record, library, window.GFIELDKangarooPaperLibrary);
     if (related && attempt) {
@@ -296,6 +309,12 @@
         conceptNode: related.node.id });
       const link = node("a", "교재 열기", "paper-profile-practice");
       if (record.programId === "kangaroo") {
+        if (kangarooMatch) {
+          params.set("sourceProgram", "kangaroo");
+          params.set("sourceYear", String(kangarooMatch.identity.year));
+          params.set("sourceForm", kangarooMatch.identity.form);
+          params.set("sourceQuestions", String(kangarooMatch.number));
+        }
         params.set("locale", profileLocale());
         link.dataset.kangarooProfileLink = "";
       } else {
@@ -344,7 +363,7 @@
       const item = node("li"); item.dataset.concept = row.id;
       item.append(node("span", resources.label), node("small", "오답 " + row.wrong + " · 미응답 " + row.blank));
       if (resources.match) item.append(kangarooBoardLink(resources.match));
-      const link = practiceLink(record, row.id, resources.related); if (link) item.append(link);
+      const link = practiceLink(record, row.id, resources.related, resources.match); if (link) item.append(link);
       (index < 5 ? list : extraList).append(item);
     });
     host.append(list);
@@ -428,7 +447,7 @@
         const item = node("li"); item.dataset.concept = row.id;
         item.append(node("strong", resources.label), node("span", "오답·미응답이 나온 회차 " + row.reviewPapers + "회"));
         if (resources.match) item.append(kangarooBoardLink(resources.match));
-        const link = practiceLink(row.latestRecord, row.id, resources.related); if (link) item.append(link);
+        const link = practiceLink(row.latestRecord, row.id, resources.related, resources.match); if (link) item.append(link);
         (index < 8 ? list : extraList).append(item);
       });
       recurring.append(list);

@@ -1204,7 +1204,9 @@
     const reference = itemConceptReference?.referenceFor(paper.program, paper.year, paper.form, number);
     const sourceTags = reference?.sourceConcepts || [];
     const tags = reviewedTags || graph?.reviewTags(reference) || sourceTags;
-    const related = graph?.studyForTags([...tags.slice(sourceTags.length), ...sourceTags]);
+    return reviewCourseDestination(paper, number, locale, graph?.studyForTags([...tags.slice(sourceTags.length), ...sourceTags]));
+  }
+  function reviewCourseDestination(paper, number, locale, related) {
     if (!related) return null;
     const url = new URL(related.node.href, location.href);
     const evidence = new URLSearchParams({ sourceProgram: paper.program, sourceYear: String(paper.year), sourceForm: paper.form || "",
@@ -1213,6 +1215,19 @@
     for (const [key, value] of evidence) url.searchParams.set(key, value);
     const label = reviewCourseLabel(related.node, locale || "ko");
     return { href: url.pathname + url.search + url.hash, node: related.node, text: label.text, ariaLabel: label.ariaLabel };
+  }
+  function appendReviewCourseLink(row, related) {
+    if (!related) return;
+    const link = document.createElement("a");
+    link.href = related.href;
+    link.className = "report-review-course-link";
+    link.dataset.reviewCourse = related.node.id;
+    link.dataset.contentOriginal = "";
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = related.text;
+    link.setAttribute("aria-label", related.ariaLabel);
+    row.append(link);
   }
   window.GFIELDPaperReviewCourse = Object.freeze({
     linkFor: function (paper, number, locale) { return reviewCourseLinkFor(paper, number, locale); }
@@ -1891,7 +1906,11 @@
         const heading = document.createElement("div");
         heading.className = "kangaroo-review-heading";
         heading.append(summary, boardLink, completionMarker);
-        row.append(heading, renderKangarooPractice(kangarooExercise, item.number, kangarooPaper));
+        row.append(heading);
+        const studyEvidence = kangarooStudyEvidenceFor(kangarooPaper, item.number);
+        const source = { program: "kangaroo", year: kangarooPaper.year, form: kangarooPaper.form };
+        appendReviewCourseLink(row, reviewCourseDestination(source, item.number, kangarooReviewLocale(), studyEvidence?.course));
+        row.append(renderKangarooPractice(kangarooExercise, item.number, kangarooPaper));
         reviewList.append(row);
         return;
       }
@@ -1947,16 +1966,7 @@
       }
       // Prefer a question-specific review match over a broad source tag.
       const related = reviewCourseLinkFor(practicePaper, item.number, window.GFIELDContentI18n?.current() || "ko", reviewedTags);
-      if (related) {
-        const link = document.createElement("a");
-        link.href = related.href;
-        link.className = "report-review-course-link";
-        link.dataset.reviewCourse = related.node.id;
-        link.dataset.contentOriginal = "";
-        link.target = "_blank";
-        link.rel = "noopener";
-        row.append(link);
-      }
+      appendReviewCourseLink(row, related);
       if (paperLibrary && ["amc8", "amc10", "amc12", "aime"].includes(selectedFormat().id)) {
         const year = Number($("archive-year").value || params.get("year"));
         const form = $("archive-form").value || params.get("form") || "";
@@ -2346,22 +2356,30 @@
     window.GFIELDPaperScoreOverview.render(Object.assign({}, context, { forecast: forecast, examDate: $("review-exam-date").value, kangarooRank: kangarooRank }));
     window.GFIELDPaperLearningProfileUI.current({ programId: context.programId, grade: grade, paper: { year: context.year, form: context.form,
       edition: edition || undefined }, domains: context.result.domains,
+      reviewQuestions: kangaroo ? savedKangarooReviewQuestions(paper) : null,
       concepts: collectConceptEvidence(context.programId, context.year, context.form) });
   }
   function localToday() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
+  function kangarooStudyEvidenceFor(paper, number) {
+    if (!paper || paper.officialKey?.voidedQuestions?.includes(number)) return null;
+    const publisher = paper.officialKey ? paper.printPublisher : "us";
+    const bankPublisher = kangarooPractice?.editionFor(paper.year, paper.form)?.publisher || "us";
+    if (publisher !== bankPublisher) return null;
+    const reference = kangarooPractice?.referenceFor(paper.year, paper.form, number);
+    if (!reference) return null;
+    const tag = window.GFIELDKangarooStudyTags?.tagFor(paper.year, paper.form, publisher, number, reference.sourceConcepts);
+    const course = tag ? window.GFIELDConceptPaths?.studyForTags([tag]) : null;
+    return { reference, tag, course };
+  }
   function collectConceptEvidence(program, year, form) {
     const paper = program === "kangaroo" ? selectedKangarooPaper() : null;
-    const excluded = paper?.officialKey?.voidedQuestions;
     const edition = paper?.officialKey ? paper.printPublisher : "us";
     const bankEdition = kangarooPractice?.editionFor(year, form)?.publisher || "us";
     if (program === "kangaroo" && (!paper || paper.year !== year || paper.form !== form || edition !== bankEdition)) return [];
     return window.GFIELDPaperLearningProfile.conceptsFromMarks(readMarks(), function (number) {
       if (program === "kangaroo") {
-        if (excluded?.includes(number)) return null;
-        const reference = kangarooPractice?.referenceFor(year, form, number);
-        const rawTags = reference?.sourceConcepts || [];
-        const tag = window.GFIELDKangarooStudyTags?.tagFor(year, form, edition, number, rawTags);
-        return tag && window.GFIELDConceptPaths?.studyForTags([tag]) ? { sourceConcepts: [tag] } : reference;
+        const evidence = kangarooStudyEvidenceFor(paper, number);
+        return evidence?.course ? { sourceConcepts: [evidence.tag] } : evidence?.reference;
       }
       if (answerKeyReference?.answerFor(program, year, form, number)?.voided) return null;
       const reference = itemConceptReference ? itemConceptReference.referenceFor(program, year, form, number) : null;
