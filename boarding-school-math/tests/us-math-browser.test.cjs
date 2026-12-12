@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 let server,browser,base;test.before(async()=>{const root=path.resolve(__dirname,'..');server=http.createServer((req,res)=>{const p=new URL(req.url,'http://localhost').pathname;const file=path.resolve(root,'.'+p);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404).end();return;}res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'})[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);});await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port;browser=await chromium.launch({headless:true,executablePath:process.env.GFIELD_CHROME_EXECUTABLE});});test.after(async()=>{await browser.close();await new Promise(r=>server.close(r));});
 test('available course units open their real workbook and preserve explicit study completion',async()=>{
  const page=await browser.newPage({viewport:{width:390,height:844}});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(base+'/us-math.html',{waitUntil:'networkidle'});
- assert.equal(await page.locator('[data-course]').count(),5);assert.equal(await page.locator('select').count(),0);assert.equal(await page.locator('.us-unit').count(),4);assert.equal(await page.locator('a[data-course-diagnostic]').count(),2);assert.equal(await page.locator('[data-course-lecture]').isDisabled(),true);
+ assert.equal(await page.locator('[data-course]').count(),5);assert.equal(await page.locator('select').count(),0);assert.equal(await page.locator('.us-unit').count(),4);assert.equal(await page.locator('a[data-course-diagnostic]').count(),3);assert.equal(await page.locator('[data-course-lecture]').isDisabled(),true);
  const unit=page.locator('.us-unit').first(),unitId=await unit.getAttribute('data-unit');await unit.locator('a').click();assert.equal(new URL(page.url()).pathname,'/prealgebra-workbook.html');assert.equal(new URL(page.url()).searchParams.get('unit'),unitId);await page.goBack({waitUntil:'networkidle'});
  assert.equal(await page.locator('.us-unit').first().getAttribute('data-study-state'),'started');await page.locator('.us-unit').first().getByRole('button').click();assert.equal(await page.locator('.us-unit').first().getAttribute('data-study-state'),'complete');const colour=await page.locator('.us-unit').first().evaluate(e=>getComputedStyle(e).backgroundColor);await page.reload({waitUntil:'networkidle'});assert.equal(await page.locator('.us-unit').first().getAttribute('data-study-state'),'complete');assert.equal(await page.locator('.us-unit').first().evaluate(e=>getComputedStyle(e).backgroundColor),colour);
  await page.locator('[data-course="algebra-2"]').click();assert.equal(await page.locator('[data-course-diagnostic]').getAttribute('href'),base+'/us-math-check.html?course=algebra-2&locale=ko');assert.equal(await page.locator('.us-unit').count(),5);assert.deepEqual(errors,[]);await page.close();
@@ -29,7 +29,9 @@ test('all course check questions point to a lesson in their own published workbo
  const banks = require('../assessment/us-course-check-items.js');
  let count = 0;
  for (const [id, units] of Object.entries(banks)) {
-  const course = require('../curriculum/' + id + '-course.js');
+  const fileId = id === 'pre-algebra' ? 'prealgebra' : id;
+  const course = require('../curriculum/' + fileId + '-course.js');
+  assert.deepEqual(Object.keys(units), course.units.map(unit => unit.id), id);
   for (const [unitId, questions] of Object.entries(units)) {
    const unit = course.units.find(entry => entry.id === unitId);
    assert.ok(unit, id + ' ' + unitId);
@@ -39,10 +41,10 @@ test('all course check questions point to a lesson in their own published workbo
    }
   }
  }
- assert.equal(count, 85);
+ assert.equal(count, 101);
 });
 
-test('Algebra 1, Algebra 2, Geometry and Precalculus diagnose every unit and link review to the same workbook and language', async () => {
+test('all five courses diagnose every workbook unit and link review to the same lesson and language', async () => {
  const banks = require('../assessment/us-course-check-items.js');
  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
  const errors = [];
@@ -50,20 +52,21 @@ test('Algebra 1, Algebra 2, Geometry and Precalculus diagnose every unit and lin
  for (const [course, units] of Object.entries(banks)) {
   for (const locale of ['ko', 'en', 'zh-Hans']) {
    await page.goto(base + '/us-math.html?course=' + course + '&locale=' + locale);
-   await page.locator('a[data-course-diagnostic]').click();
+   await page.locator('a[data-course-diagnostic]').first().click();
    await page.waitForURL(/us-math-check/);
    assert.equal(await page.locator('html').getAttribute('lang'), locale);
    assert.equal(await page.locator('#check-review article').count(), 0);
    await page.locator('#check-start').click();
    const questions = page.locator('#check-questions .mock-question');
-   const questionCount = course === 'algebra-2' ? 40 : 15;
+   const questionCount = { 'pre-algebra': 16, 'algebra-1': 15, 'algebra-2': 40, geometry: 15, precalculus: 15 }[course];
+   const checkUnits = Object.values(units);
    assert.equal(await questions.count(), questionCount);
    assert.equal(await page.locator('#check-submit').isDisabled(), true);
    const [firstUnit, entries] = Object.entries(units)[0];
    const jumpButtons = page.locator('#check-units button');
-   assert.equal(await jumpButtons.count(), 5);
+   assert.equal(await jumpButtons.count(), checkUnits.length);
    await jumpButtons.last().click();
-   const lastUnitFirst = questionCount - entries.length + 1;
+   const lastUnitFirst = questionCount - checkUnits.at(-1).length + 1;
    assert.equal(await page.locator(':focus').getAttribute('id'), 'check-question-' + lastUnitFirst);
    await questions.nth(0).locator('button').nth(entries[0].answer).click();
    await questions.nth(1).locator('button').nth((entries[1].answer + 1) % 4).click();
@@ -73,7 +76,7 @@ test('Algebra 1, Algebra 2, Geometry and Precalculus diagnose every unit and lin
    await page.locator('[data-locale="' + locale + '"]').click();
    await page.locator('#check-submit').click();
    assert.equal(await page.locator('#check-summary .mock-score strong').innerText(), `1 / ${questionCount}`);
-   assert.equal(await page.locator('#check-summary article').count(), 5);
+   assert.equal(await page.locator('#check-summary article').count(), checkUnits.length);
    assert.equal(await page.locator('#check-review article[data-correct="true"]').count(), 1);
    assert.equal(await page.locator('#check-review article[data-correct="false"]').count(), 1);
    assert.equal(await page.locator('#check-review article[data-correct="blank"]').count(), questionCount - 2);

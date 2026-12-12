@@ -7,6 +7,64 @@
   }
 
   const banks = {
+    "pre-algebra": {
+      "expressions-and-equivalence": [
+        item(1, ["21", "−21", "15", "−15"], "C",
+          ["x = −3일 때 2x² + x의 값을 구하세요.", "Find the value of 2x² + x when x = −3.", "当 x = −3 时，求 2x² + x 的值。"],
+          ["x에 −3을 대입하면 2 × (−3)² + (−3)이에요. (−3)² = 9이므로 18 − 3 = 15예요.", "Substitute −3 for x. The square of −3 is 9, so 2 × 9 − 3 = 15.", "把 −3 代入 x。因为 (−3)² = 9，所以 2 × 9 − 3 = 15。"]),
+        item(2, ["13", "14", "16", "22"], "A",
+          ["24 ÷ 2³ + 5 × 2를 계산하세요.", "Evaluate 24 ÷ 2³ + 5 × 2.", "计算 24 ÷ 2³ + 5 × 2。"],
+          ["먼저 2³ = 8을 구해요. 나눗셈과 곱셈을 하면 24 ÷ 8 + 5 × 2 = 3 + 10 = 13이에요.", "Evaluate the power first to get 2³ = 8. Divide and multiply, then add to get 24 ÷ 8 + 5 × 2 = 3 + 10 = 13.", "先算乘方，2³ = 8。接着算除法和乘法，最后相加，得 24 ÷ 8 + 5 × 2 = 3 + 10 = 13。"]),
+        item(3, ["4(n − 7)", "4n + 7", "n + 4 − 7", "4n − 7"], "D",
+          ["책장 선반 4칸에 책이 각각 n권씩 있어요. 책을 모두 합쳐 7권을 꺼냈을 때 남은 책의 수를 나타내는 식은 무엇인가요?", "Four shelves each hold n books. Seven books are taken away in total. Which expression gives the number of books left?", "四层书架每层有 n 本书，一共取走7本。哪个式子表示剩下的书本数？"],
+          ["처음에는 선반 4칸에 n권씩 있으므로 4n권이에요. 전체에서 7권을 빼면 4n − 7권이에요.", "There are 4n books at first. Subtract the 7 books taken away to get 4n − 7.", "原来有 4n 本书。从总数减去取走的7本，剩下 4n − 7 本。"]),
+        item(6, ["3x − 2", "7x − 2", "7x + 10", "7x − 6"], "B",
+          ["5x − 2(3 − x) + 4를 간단히 하세요.", "Simplify 5x − 2(3 − x) + 4.", "化简 5x − 2(3 − x) + 4。"],
+          ["−2를 분배하면 5x − 6 + 2x + 4가 돼요. x항과 상수항을 각각 모으면 7x − 2예요.", "Distribute −2 to get 5x − 6 + 2x + 4. Combine the x-terms and constants to get 7x − 2.", "用分配律得 5x − 6 + 2x + 4。分别合并含 x 的项与常数项，得 7x − 2。"])
+      ],
+      "equations-and-inequalities": [
+        item(1, ["3", "4", "5", "6"], "C",
+          ["보기를 n에 대입해 보세요. 2n + 1 = 11을 만족하는 수는 무엇인가요?", "Substitute the choices for n. Which value satisfies 2n + 1 = 11?", "把选项中的数代入 n。哪个数满足方程 2n + 1 = 11？"],
+          ["5를 대입하면 2 × 5 + 1 = 11이에요. 왼쪽과 오른쪽이 같으므로 5가 해예요.", "Substituting 5 gives 2 × 5 + 1 = 11. Both sides are equal, so 5 is the solution.", "代入 5，得 2 × 5 + 1 = 11。等式两边相等，所以 5 是方程的解。"]),
+        item(2, ["−19", "−12", "5", "−5"], "D",
+          ["방정식 x − 7 = −12를 푸세요.", "Solve x − 7 = −12.", "解方程 x − 7 = −12。"],
+          ["양변에 7을 더해요. 그러면 x = −12 + 7 = −5예요.", "Add 7 to both sides. This gives x = −12 + 7 = −5.", "两边同时加 7，得 x = −12 + 7 = −5。"]),
+        item(3, ["27/5", "15", "27", "12"], "B",
+          ["3/5 × p = 9일 때 p를 구하세요.", "Find p if 3/5 × p = 9.", "若 3/5 × p = 9，求 p。"],
+          ["양변에 3/5의 역수인 5/3을 곱하면 p = 9 × 5/3 = 15예요.", "Multiply both sides by 5/3, the reciprocal of 3/5. Then p = 9 × 5/3 = 15.", "两边同时乘 3/5 的倒数 5/3，得 p = 9 × 5/3 = 15。"]),
+        item(5, ["s ≥ 18", "s > 18", "s ≤ 18", "s < 18"], "A",
+          ["활동에 참여하려면 도장이 적어도 18개 필요해요. 모은 도장의 개수를 s라고 할 때 이 조건을 나타내는 부등식은 무엇인가요?", "You need at least 18 stamps to join an activity. If s is the number of stamps collected, which inequality represents this requirement?", "参加活动至少需要18枚印章。用 s 表示收集到的印章数，哪个不等式表示这个条件？"],
+          ["‘적어도 18개’는 18개도 되고 그보다 많아도 된다는 뜻이에요. 따라서 s ≥ 18이에요.", "At least 18 means 18 or more, so s ≥ 18.", "“至少18枚”包含18枚，也允许更多，所以 s ≥ 18。"])
+      ],
+      "rational-number-operations": [
+        item(2, ["−13/12", "7/12", "−7/12", "−1/2"], "C",
+          ["−5/6 + 1/4를 계산하세요.", "Evaluate −5/6 + 1/4.", "计算 −5/6 + 1/4。"],
+          ["두 분수를 −10/12와 3/12로 나타내요. 수직선에서 −10/12부터 오른쪽으로 1/12씩 3칸 이동하면 −7/12예요.", "Rewrite the fractions as −10/12 and 3/12. Start at −10/12 on the number line and move three steps of 1/12 to the right, reaching −7/12.", "把两个分数写成 −10/12 和 3/12。在数轴上从 −10/12 向右移动3格，每格是 1/12，到达 −7/12。"]),
+        item(3, ["−1/2", "7/6", "1/2", "−7/6"], "B",
+          ["1/3 − (−5/6)을 계산하세요.", "Evaluate 1/3 − (−5/6).", "计算 1/3 − (−5/6)。"],
+          ["−5/6을 빼는 것은 그 반대인 수 5/6을 더하는 것과 같아요. 2/6 + 5/6 = 7/6이에요.", "Subtracting −5/6 is the same as adding its opposite. The result is 2/6 + 5/6 = 7/6.", "减去 −5/6 等于加上它的相反数 5/6，得 2/6 + 5/6 = 7/6。"]),
+        item(5, ["1/4", "−1/4", "1/2", "7/20"], "A",
+          ["(−7/10) × (−5/14)를 계산하세요.", "Evaluate (−7/10) × (−5/14).", "计算 (−7/10) × (−5/14)。"],
+          ["두 음수의 곱은 양수예요. 절댓값끼리 곱하면 35/140이고, 약분하면 1/4이에요.", "The product of two negative numbers is positive. Multiply their absolute values to get 35/140, which simplifies to 1/4.", "两个负数的积是正数。把绝对值相乘得 35/140，约分得 1/4。"]),
+        item(6, ["−27/40", "5/6", "−6/5", "−5/6"], "D",
+          ["(−3/4) ÷ 9/10을 계산하세요.", "Evaluate (−3/4) ÷ 9/10.", "计算 (−3/4) ÷ 9/10。"],
+          ["9/10으로 나누는 것은 10/9를 곱하는 것과 같아요. (−3/4) × 10/9 = −30/36 = −5/6이에요.", "Dividing by 9/10 is the same as multiplying by 10/9. Then (−3/4) × 10/9 = −30/36 = −5/6.", "除以 9/10 等于乘 10/9，所以 (−3/4) × 10/9 = −30/36 = −5/6。"])
+      ],
+      "ratio-proportional-relationships": [
+        item(3, ["1/6 m/s", "5 m/s", "45 m/s", "6 m/s"], "D",
+          ["한 학생이 45초 동안 270 m를 달렸어요. 평균 속력은 몇 m/s인가요?", "A student ran 270 m in 45 seconds. What was the average speed in metres per second?", "一名学生用45秒跑了270 m。平均速度是多少米每秒？"],
+          ["1초에 이동한 거리를 구하려면 270을 45로 나눠요. 270 ÷ 45 = 6이므로 평균 속력은 6 m/s예요.", "Divide the distance by the time in seconds. Since 270 ÷ 45 = 6, the average speed was 6 m/s.", "路程除以时间，270 ÷ 45 = 6，所以平均速度是 6 m/s。"]),
+        item(2, ["3", "6", "10", "15"], "B",
+          ["주스를 만들 때 원액과 물의 비는 2 : 5예요. 물을 15컵 넣으면 원액은 몇 컵 넣어야 하나요?", "To make juice, the ratio of concentrate to water is 2 : 5. How many cups of concentrate go with 15 cups of water?", "调果汁时，浓缩果汁与水的比是 2 : 5。用15杯水，需要几杯浓缩果汁？"],
+          ["물 5컵을 15컵으로 늘리려면 3배를 해야 해요. 원액도 3배로 늘리면 2 × 3 = 6컵이에요.", "15 cups of water is three times 5 cups. Multiply the concentrate by the same factor to get 2 × 3 = 6 cups.", "15杯水是5杯水的3倍。浓缩果汁也要乘3，所以需要 2 × 3 = 6 杯。"]),
+        item(5, ["y = 5/2 × x", "y = 2/5 × x", "y = x + 9", "y = 15x"], "A",
+          ["y는 x에 정비례해요. x = 6일 때 y = 15라면 y를 x로 나타낸 식은 무엇인가요?", "y is directly proportional to x. If y = 15 when x = 6, which equation gives y in terms of x?", "y 与 x 成正比例。当 x = 6 时，y = 15。哪个方程表示 y 与 x 的关系？"],
+          ["정비례식은 y = kx예요. 비례상수 k는 15 ÷ 6 = 5/2이므로 y = 5/2 × x예요.", "Write y = kx. The constant of proportionality is k = 15 ÷ 6 = 5/2, so y = 5/2 × x.", "正比例关系可写成 y = kx。比例常数 k = 15 ÷ 6 = 5/2，所以 y = 5/2 × x。"]),
+        item(6, ["16%", "25%", "20%", "80%"], "C",
+          ["정가가 80달러인 가방을 64달러에 팔아요. 할인율은 얼마인가요?", "A bag originally priced at $80 is on sale for $64. What is the percentage discount?", "一个书包原价80元，现价64元。降价的百分率是多少？"],
+          ["할인 금액은 80 − 64 = 16달러예요. 정가를 기준으로 16 ÷ 80 = 0.2이므로 할인율은 20%예요.", "The price has dropped by $16. Divide by the original price: 16 ÷ 80 = 0.2, so the discount is 20%.", "降价 80 − 64 = 16 元。以原价为基准，16 ÷ 80 = 0.2，所以降价20%。"])
+      ]
+    },
     "algebra-1": {
       "expressions-equations": [
         item(4, ["5x − 12", "5x − 4", "5x + 12", "x − 12"], "A",

@@ -14,7 +14,7 @@
   const checkAttempt = query.get("checkAttempt");
   const checkCourse = course.id === "gfield-algebra-1-v1" ? "algebra-1" : course.id;
   const fromCheck = /^[a-f0-9-]{8,40}$/.test(checkAttempt || "") &&
-    ["algebra-1", "algebra-2", "geometry", "precalculus"].includes(checkCourse);
+    ["pre-algebra", "algebra-1", "algebra-2", "geometry", "precalculus"].includes(checkCourse);
   const checkReturn = fromCheck ? node("a", "workbook-check-return screen-only") : null;
   const linkedLesson = () => document.getElementById(location.hash.slice(1))?.closest(".lesson-page");
 
