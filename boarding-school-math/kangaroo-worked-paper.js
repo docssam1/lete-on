@@ -1,6 +1,10 @@
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const papers = {
+  "3-4": { grade: 3, hash: "62f678dbc9b63386d1efee468bcc925d0896d764b10d2795985c70530885a9c8", async lessons() {
+    await import("./competition/kangaroo-2025-g34-board.js?v=1");
+    return window.GFIELDKangaroo2025Grade34Board;
+  } },
   "5-6": { grade: 5, hash: "625066db7206d2c5558dc6634e3c537df09c44d1da9a26150c17f1f73744bac7", async lessons() {
     await import("./competition/kangaroo-2025-g56-board.js?v=1");
     return window.GFIELDKangaroo2025Grade56Board;
@@ -14,7 +18,7 @@ const form = Object.hasOwn(papers, params.get("form")) ? params.get("form") : "5
 const paper = papers[form];
 const exam = window.GFIELDKangarooPaperLibrary.paperFor(paper.grade, 2025);
 const band = form.replace("-", "–");
-const chineseBand = form === "7-8" ? "七至八" : "五至六";
+const chineseBand = { "3-4": "三至四", "5-6": "五至六", "7-8": "七至八" }[form];
 const copy = {
   ko: ["언어", "원본 시험지 PDF를 불러오면 문제 위에 그림판서가 나옵니다.", "시험지 PDF 불러오기", "시험지 열기", "그림판서", "불러오는 중", `2025 Grade ${band} 원본 시험지 PDF를 선택해 주세요.`, "시험지를 표시하지 못했습니다. 다시 불러와 주세요."],
   en: ["Language", "Load the exam PDF to see the worked steps marked on each question.", "Load exam PDF", "Open exam paper", "Worked solutions", "Loading the paper…", `Choose the original 2025 Grade ${band} exam PDF.`, "The paper could not be displayed. Please load it again."],
