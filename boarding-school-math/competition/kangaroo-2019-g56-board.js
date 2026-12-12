@@ -60,10 +60,10 @@
     ],practice(tr("남자아이 8명과 여자아이 14명 중 절반이 체험에 참가해요. 여자아이는 적어도 몇 명 참가하나요?","Half of eight boys and fourteen girls take part. At least how many girls take part?","8名男孩和14名女孩中有一半参加活动。至少有几名女孩参加？"),3,tr("11명 중 남자아이를 8명 모두 넣어도 여자아이가 세 명 필요해요.","Eleven take part. Even with all eight boys, three girls are needed.","共有11人参加。即使8名男孩都参加，也需3名女孩。"))),
     lesson(5,"geometry","exclude-opposite-die-faces-at-a-visible-corner",tr("서로 마주 보는 눈을 이용해 주사위 찾기","Exclude opposite faces visible at the same corner","利用骰子的相对面排除不可能的选项"),tr("서로 마주 보는 두 면은 같은 꼭짓점에서 볼 수 없어요.","Two opposite faces cannot be seen around the same corner.","相对的两个面不可能在同一个顶点相接。"),[
       step(tr("마주 보는 눈을 세 쌍으로 맞춰요","Pair the opposite faces","把相对的点数组成三对"),
-        tr("두 면의 눈을 더하면 7이므로 마주 보는 쌍은 1과 6, 2와 5, 3과 4예요. 한 그림에 이런 쌍이 같이 보이면 그 주사위는 조건에 맞지 않아요.","The opposite pairs are 1 and 6, 2 and 5, and 3 and 4. A picture cannot show both numbers from any of those pairs.","相对两面的点数和为7，所以相对的三对是1与6、2与5、3与4。图中若同时看到其中一对，就不符合条件。"),[76,826,602,895],
-        [rect(97,830,144,888),rect(219,829,269,887),rect(329,827,393,887),rect(455,829,524,886)],["1 + 6 = 7","2 + 5 = 7","3 + 4 = 7"]),
+        tr("두 면의 눈을 더하면 7이므로 마주 보는 쌍은 1과 6, 2와 5, 3과 4예요. A는 2와 5, B와 C는 3과 4, D는 1과 6이 한 꼭짓점에서 함께 보여요. 마주 보는 두 면은 한 꼭짓점에서 만날 수 없어요.","Opposite faces are 1 and 6, 2 and 5, and 3 and 4. A shows 2 and 5 together, B and C show 3 and 4, and D shows 1 and 6. Opposite faces cannot meet at a corner.","相对面的点数和是7，所以相对面是1与6、2与5、3与4。A同时显示2和5，B和C同时显示3和4，D同时显示1和6。相对面不能在一个顶点相接。"),[76,826,602,895],
+        [rect(97,830,144,888),rect(219,829,269,887),rect(329,827,393,887),rect(455,829,524,886)],["A: 2 + 5 = 7","B, C: 3 + 4 = 7","D: 1 + 6 = 7"]),
       step(tr("E에서는 마주 보는 두 면이 함께 보이지 않아요","E shows one face from each opposite pair","E只显示每对相对面中的一个面"),
-        tr("A부터 D까지는 같은 그림에서 합이 7인 두 면이 보여요. E에서는 그런 쌍이 없으므로 주사위 꼭짓점에서 보일 수 있어요.","A through D each show two faces whose numbers add to 7. E contains no such pair, so it can show a corner of the die.","A到D都能看到两个点数和为7的面，E没有这样的面，因此可能是骰子的一个角。"),[520,818,628,897],
+        tr("E는 윗면에 6, 앞면에 2, 오른쪽 면에 4를 보여 줘요. 보이지 않는 맞은편은 각각 1, 5, 3이므로 세 면은 모두 서로 만날 수 있어요. 따라서 E가 답이에요.","E shows 6 on top, 2 in front and 4 on the right. Their unseen opposite faces are 1, 5 and 3, so these three visible faces can meet. E is the answer.","E的顶面是6，前面是2，右面是4。它们看不见的相对面分别是1、5、3，因此这三个可见面可以相邻相接。答案是E。"),[520,818,628,897],
         [rect(568,824,623,894)],[])
     ],practice(tr("한 주사위에서 마주 보는 면의 눈의 합은 7이에요. 눈이 4인 면의 맞은편에는 눈이 몇 개 있나요?","Opposite faces on a die sum to 7. How many dots are opposite the face with four dots?","骰子相对面的点数和是7。4点的对面是几点？"),3,tr("4와 3을 더하면 7이라 답은 3이에요.","Four and three make seven, so the answer is three.","4加3等于7，所以对面是3点。"))),
     lesson(6,"geometry","use-edge-directions-to-rule-out-a-regular-polygon",tr("선분의 방향을 보고 그릴 수 없는 정다각형 찾기","Use the edge directions to rule out a regular polygon","根据线段方向排除一个正多边形"),tr("정팔각형의 변을 따라 한 꼭짓점씩 돌 때 방향이 몇 도씩 바뀌나요?","How far do you turn at each corner of a regular octagon?","沿正八边形的边走，每经过一个顶点转过多少度？"),[
@@ -207,7 +207,7 @@
         tr("아들 바실의 자매가 셋이면 딸은 셋이에요. 딸 앤의 자매가 둘이면 앤을 포함해 딸은 셋이에요. 거짓말은 하나뿐이므로 같은 뜻인 A와 C는 모두 참이에요.","Basil's three sisters are three daughters. Ann's two sisters plus Ann are also three daughters. A and C agree, so with only one false statement they must both be true.","巴兹尔有三个姐妹，表示家里有三个女儿。安有两个姐妹，加上安本人，也是三个女儿。A和C含义相同，只有一句是假，所以它们都是真的。"),[77,421,593,515],
         [line(86,440,472,440),line(86,471,495,471)],[]),
       step(tr("아들이 둘이므로 바실의 형제는 한 명이에요","With two sons, Basil has one brother","家里有两个儿子，巴兹尔只有一个兄弟"),
-        tr("B는 아들이 둘, D는 바실을 포함해 아들이 셋이라는 뜻이라 둘 다 참일 수 없어요. 따라서 유일한 거짓은 B와 D 중 하나이고, 다섯 자녀라는 E는 참이에요. 딸이 셋이니 아들은 둘이에요.","B says there are two sons. D implies three including Basil. One of these is the only false statement, so E is true. Five children with three daughters leaves two sons, giving Basil one brother.","B表示有两个儿子。D把巴兹尔也算上，表示有三个儿子。唯一的假话就在B和D中，E是真的。五个孩子中有三个女儿，所以有两个儿子。"),[77,421,605,512],
+        tr("B는 아들이 둘, D는 바실을 포함해 아들이 셋이라는 뜻이라 둘 다 참일 수 없어요. 따라서 유일한 거짓은 B와 D 중 하나이고, 다섯 자녀라는 E는 참이에요. 딸이 셋이니 아들은 둘이에요.","B gives two sons and D gives three. One is false, so E is true. Five children minus three daughters leaves two sons. D is false.","B表示有两个儿子。D把巴兹尔也算上，表示有三个儿子。唯一的假话就在B和D中，E是真的。五个孩子中有三个女儿，所以有两个儿子。"),[77,421,605,512],
         [line(86,454,439,454),rect(80,474,504,490)],["5 − 3 = 2","2 − 1 = 1"])
     ],practice(tr("한 가족에 딸이 3명, 자녀가 모두 5명이에요. 아들 한 명에게 남자 형제는 몇 명인가요?","A family has five children including three daughters. How many brothers does one of the sons have?","一个家庭有五个孩子，其中三个是女儿。家中的一个儿子有几个兄弟？"),1,tr("아들은 둘이에요. 자기 자신을 세지 않으므로 남자 형제는 한 명이에요.","There are two sons. Each has one brother because he does not count himself.","家里有两个儿子。每个儿子不算自己，所以有一个兄弟。"))),
     lesson(24,"number","track-multiples-of-three-through-operations",tr("계산 순서에 따라 3의 배수인 수 찾기","Track multiples of three through the operations","沿运算步骤找出3的倍数"),tr("연속한 정수 세 개에는 3의 배수가 몇 개 있나요?","How many multiples of three are in any three consecutive integers?","任意三个连续整数中有几个3的倍数？"),[
@@ -215,7 +215,7 @@
         tr("두 번 연속으로 1을 더하므로 처음 세 원에 연속한 세 정수가 들어가요. 3으로 나눈 나머지가 0, 1, 2인 정수가 하나씩 있어요.","The first two arrows each add one, giving three consecutive integers. Exactly one has each remainder 0, 1 and 2 when divided by three.","前两个箭头各加1，得到三个连续整数。除以3后的余数0、1、2各出现一次。"),[78,642,434,710],
         [rect(84,649,242,697)],[]),
       step(tr("넷째 원만 3의 배수 하나를 더 보태요","Only the fourth circle adds another multiple of three","后面只有第四个圆再提供一个3的倍数"),
-        tr("셋째 수에 3을 곱한 넷째 수는 3의 배수예요. 그 수에 2를 더한 다섯째는 나머지가 2, 다섯째를 두 배 한 여섯째는 나머지가 1이에요. 따라서 모두 두 원이에요.","The fourth number is a multiple because it is the third number times three. Adding two leaves remainder two in the fifth. Doubling it leaves remainder one in the sixth. Exactly two circles qualify.","第四个数是第三个数乘3，一定是3的倍数。第五个数加2后余2，第六个数再乘2后余1。总共有两个圆符合。"),[76,642,440,710],
+        tr("셋째 수에 3을 곱한 넷째 수는 3의 배수예요. 그 수에 2를 더한 다섯째는 나머지가 2, 다섯째를 두 배 한 여섯째는 나머지가 1이에요. 따라서 모두 두 원이에요.","Multiplying by 3 gives a multiple. Adding 2 leaves remainder 2. Doubling gives remainder 1. Exactly two circles qualify.","第四个数是第三个数乘3，一定是3的倍数。第五个数加2后余2，第六个数再乘2后余1。总共有两个圆符合。"),[76,642,440,710],
         [rect(274,650,311,696),line(320,689,414,689)],[])
     ],practice(tr("5부터 10까지의 연속한 정수 중에서 3의 배수는 몇 개인가요?","How many integers from 5 to 10 inclusive are multiples of three?","从5到10（含两端）的整数中，有几个是3的倍数？"),2,tr("5, 6, 7 중에서는 6이고, 8, 9, 10 중에서는 9예요. 모두 두 개예요.","Six is the multiple in 5–7, and nine is the multiple in 8–10. There are two.","5至7中有6，8至10中有9，共两个。"))),
     lesson(25,"geometry","match-shading-to-the-long-faces-of-a-box",tr("상자의 긴 면에 나타날 수 없는 색 배열 찾기","Find the impossible colour pattern on a long face","找出长方体侧面上不可能出现的颜色排列"),tr("전개도에서 흰색 칸 세 개가 각각 어느 면으로 접히는지 보세요.","Track the three white squares as you fold the net.","追踪展开图中三个白格折叠后分别在哪个面。"),[
@@ -254,11 +254,25 @@
         [rect(104,436,198,479)],["23:47 + 3:45 → 03:32"])
     ],practice(tr("지금 22시 40분이에요. 3시간 45분이 지나면 몇 분인가요? 시는 빼고 분만 쓰세요.","It is 22:40 now. After 3 hours and 45 minutes, how many minutes past the hour is it?","现在是22时40分。3小时45分钟后是几分？只写分钟。"),25,tr("3시간 뒤는 다음 날 1시 40분이에요. 45분 더하면 2시 25분이에요.","Three hours later is 01:40. Another 45 minutes gives 02:25.","加3小时是次日01时40分，再加45分钟是02时25分。"))),
     lesson(29,"geometry","maximize-exposed-area-with-corners-and-edges",tr("꼭짓점과 모서리부터 채워 흰색 넓이 최대화하기","Maximise white area using corners and edges first","先填顶点和棱，让白色外表面积最大"),tr("꼭짓점, 모서리 가운데, 면 가운데에 둔 작은 정육면체는 각각 몇 면이 보이나요?","How many faces are visible on a small cube in a corner, on a non-corner edge, or in the middle of a face?","小立方体放在顶点、棱上非顶点处、面中央时，分别露出几个面？"),[
-      step(tr("꼭짓점 8개와 모서리의 나머지 24곳에 흰색을 놓아요","Place white cubes at 8 corners and 24 other edge positions","把白色小立方体放在8个顶点和棱上的其余24个位置"),
-        tr("꼭짓점에 놓으면 작은 면이 세 개 보이고, 꼭짓점을 뺀 모서리에는 두 개씩 보여요. 꼭짓점 8곳과 모서리 12개에 두 곳씩이 있어 흰색 32개가 모두 들어가요.","A corner shows three unit faces and another edge position shows two. There are 8 corners and two other positions on each of 12 edges. The 32 white cubes fill these positions exactly.","顶点处露出3个小面，棱上的非顶点处露出2个。8个顶点加上12条棱各2处，正好放完32个白色小立方体。"),[78,637,647,690],
+      {
+        ...step(tr("꼭짓점 8개와 모서리의 나머지 24곳에 흰색을 놓아요","Place white cubes at 8 corners and 24 other edge positions","把白色小立方体放在8个顶点和棱上的其余24个位置"),
+        tr("꼭짓점에서는 작은 면 세 개, 모서리의 중간에서는 두 개가 보여요. 다른 자리에서는 많아야 한 면이 보여요. 꼭짓점 8곳과 모서리 12개의 중간 두 곳씩에 흰색 정육면체 32개를 놓아요.","A corner cube shows three small faces. A cube between two corners on an edge shows two. All other positions show at most one. Place the 32 white cubes at the 8 corners and the two positions between corners on each of the 12 edges.","顶点处的小立方体露出3个小面，棱上两个顶点之间的露出2个，其余位置最多露出1个。把32个白色小立方体放在8个顶点和12条棱中间的各两个位置。"),[78,588,647,675],
         [line(181,651,637,651)],["8 + 12 × 2 = 32","8 × 3 + 24 × 2 = 72"]),
+        diagram: {
+          viewBox: [0, 0, 56, 56],
+          label: tr("완성된 큰 정육면체의 한 면. 여섯 면 모두 흰색 테두리와 검은색 가운데 네 칸으로 이루어져요.", "One face of the finished cube. Each of the six faces has a white border and four black squares in the centre.", "完成后大立方体的一个面。六个面都有白色外框和四个黑色中央方格。"),
+          shapes: [
+            ["rect", { x: 4, y: 4, width: 48, height: 48, fill: "#ffffff", stroke: "#334155", "stroke-width": 1.2 }],
+            ["rect", { x: 16, y: 16, width: 24, height: 24, style: "fill:#64748b", stroke: "#334155", "stroke-width": 1.2 }],
+            ...[16, 28, 40].flatMap((p) => [
+              ["path", { d: `M${p} 4v48`, stroke: "#334155", "stroke-width": 0.65 }],
+              ["path", { d: `M4 ${p}h48`, stroke: "#334155", "stroke-width": 0.65 }]
+            ])
+          ]
+        }
+      },
       step(tr("흰색 작은 면 72개는 전체의 4분의 3이에요","The 72 white faces cover three quarters of the surface","72个白色小面占整个外表面的四分之三"),
-        tr("큰 정육면체에 넓이가 16인 면이 여섯 개라 작은 면은 96개예요. 흰색 면 72개를 전체 96개와 비교해요. 이 판본의 D 분수 표기에 오자가 있고, 올바른 값은 4분의 3이에요.","The large cube has six faces of 16 unit squares, so 96 in total. The white area covers 72 of them. This print edition has a typo in option D; the value is three quarters.","大立方体的六个面各有16格，总计96格，其中白色占72格。本版D选项的分数印错了，正确值是四分之三。"),[78,637,648,708],
+        tr("큰 정육면체의 여섯 면에는 작은 정사각형이 모두 96개 있고, 그중 흰색은 72개예요. 흰색 넓이는 전체의 4분의 3이에요. 키프로스 원본에 인쇄된 다섯 분수는 모두 잘못되어 있어요. 바로잡은 보기 D는 4분의 3이에요.","Six faces give 96 small squares, with 72 white. The printed fractions are wrong. Choice D should be three quarters.","大立方体六个面共有96个小正方形，其中72个是白色，白色面积占四分之三。塞浦路斯原题印出的五个分数全都写错了。选项D更正为四分之三。"),[78,588,648,708],
         [rect(339,680,402,708)],["6 × 4 × 4 = 96","72/96 = 3/4"])
     ],practice(tr("작은 정육면체로 만든 3×3×3 정육면체에 흰색 작은 정육면체를 8개 써요. 흰색인 겉면의 작은 정사각형 수는 최대 몇 개인가요?","A 3 × 3 × 3 cube contains eight white unit cubes. At most how many unit squares on the outside can be white?","一个3×3×3的大立方体里有8个白色单位立方体。外表面上最多有几个白色单位正方形？"),24,tr("흰색 8개를 꼭짓점에 놓으면 각각 3면씩 드러나 24면이에요.","Place all eight white cubes at the corners. Three faces per cube give 24 exposed faces.","8个白色小立方体全放在顶点，每个露出3面，共24面。"))),
     lesson(30,"algebra","count-exchanges-by-differences-in-token-totals",tr("전체 개수의 증가량으로 두 기계를 쓴 횟수 찾기","Use how the total grows to count each type of exchange","利用代币总数的增量求两种兑换次数"),tr("기계에 넣은 한 개는 사라져요. 나오는 수에서 그 한 개를 빼 보세요.","One token is used up in each exchange. Subtract it from the number received.","每次兑换都用掉一枚代币。用换出的数量减去这一枚。"),[
