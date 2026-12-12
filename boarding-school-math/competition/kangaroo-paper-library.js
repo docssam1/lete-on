@@ -90,6 +90,9 @@
     } }
   });
   const mawhibaPrintEditions = Object.freeze({
+    2021: {
+      3: "https://www.kangarooksa.org/media/mj2m53f1/3-4-2.pdf"
+    },
     2022: {
       3: "https://www.kangarooksa.org/media/yv2b3e12/kangaroo2022_3_4_questions.pdf",
       5: "https://www.kangarooksa.org/media/cajhppn2/kangaroo2022_5_6_questions.pdf",
@@ -101,6 +104,13 @@
     }
   });
   const mawhibaPrintNotes = Object.freeze({
+    2021: {
+      3: { text: {
+        ko: "사우디판 23번은 그림을 보고 1부터 9까지 한 번씩 쓰세요. 화살표는 작은 수에서 큰 수를 가리킵니다. 5와 7은 그림에 나온 자리 그대로 두세요.",
+        en: "For question 23 of the Mawhiba edition, use the diagram. Write 1 to 9 once each, with each arrow pointing from a smaller number to a larger one. Keep 5 and 7 in their marked squares.",
+        "zh-Hans": "沙特版第23题请看图。1至9各用一次，箭头从较小的数指向较大的数。5和7保留在图示位置。"
+      } }
+    },
     2022: {
       3: { text: {
         ko: "사우디판 19번 영어 보기 E는 90 cm로 읽으세요.",
