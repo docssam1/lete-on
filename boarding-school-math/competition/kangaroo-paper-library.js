@@ -79,6 +79,15 @@
       5: "MATHS-LEVEL-5-6-_Greek.pdf",
       7: "MATHS-LEVEL-7-8-_Greek.pdf",
       9: "MATHS-LEVEL-9-10-_Greek.pdf"
+    }, notes: {
+      9: {
+        url: "https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2026-MK-Sample-Questions.pdf#page=9",
+        text: {
+          ko: "키프로스판 4번은 미국판 문구에 맞춰 2026년을 포함해 세세요.",
+          en: "For question 4 in the Cyprus edition, include 2026 as in the US wording.",
+          "zh-Hans": "做塞浦路斯版第4题时，请按美国版题意把2026年也算进去。"
+        }
+      }
     } }
   });
   function bandFor(grade) { return Number.isInteger(grade) && grade >= 3 && grade <= 12 ? grade - (grade % 2 === 0 ? 1 : 0) : null; }
@@ -88,9 +97,11 @@
     if (!urls) return null;
     const edition = cyprusPrintEditions[year];
     const file = edition?.files[band];
+    const note = edition?.notes?.[band];
     return { year: Number(year), form: band + "-" + (band + 1), title: year + " Math Kangaroo · Grade " + band + "–" + (band + 1),
       paperUrl: urls[0], solutionUrl: urls[1],
-      ...(file && { printEditionUrl: `https://thalescyprus.com/wp-content/uploads/${edition.folder}/${file}` }) };
+      ...(file && { printEditionUrl: `https://thalescyprus.com/wp-content/uploads/${edition.folder}/${file}` }),
+      ...(note && { printEditionNote: note }) };
   }
   return Object.freeze({ years, paperFor, bandFor, scoringUrl });
 });

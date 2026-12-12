@@ -1535,6 +1535,19 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
           assert.equal(await printEdition.getAttribute("href"), paper.printEditionUrl);
           assert.match(paper.printEditionUrl, new RegExp(`thalescyprus\\.com/wp-content/uploads/${year}/`, "u"));
         }
+        const note = page.locator("#kangaroo-print-edition-note");
+        const hasNote = year === 2026 && studentGrade === 9;
+        assert.equal(await note.isVisible(), hasNote);
+        assert.equal(await printEdition.getAttribute("aria-describedby"), hasNote ? "kangaroo-print-edition-note" : null);
+        if (hasNote) {
+          for (const [locale, match] of [["ko", /2026년을 포함/u], ["en", /include 2026/u], ["zh-Hans", /把2026年也算进去/u]]) {
+            await page.locator("[data-boarding-content-locale]").selectOption(locale);
+            await note.filter({ hasText: match }).waitFor();
+            assert.match(await note.locator("a").getAttribute("href"), /mathkangaroo\.org.+2026-MK-Sample-Questions\.pdf#page=9$/u);
+            assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+          }
+          await page.locator("[data-boarding-content-locale]").selectOption("ko");
+        }
         if ([2024, 2026].includes(year)) {
           const worked = page.locator("#kangaroo-worked-paper");
           const supported = studentGrade === 7 || (year === 2026 && studentGrade === 5);
