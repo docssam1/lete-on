@@ -59,13 +59,21 @@
   });
   const years = Object.freeze([2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019]);
   const scoringUrl = "https://mathkangaroo.org/mks/resources/math-kangaroo-scoring/";
+  const cyprus2024Files = Object.freeze({
+    3: "LEVEL-3-4-v2.pdf",
+    5: "LEVEL-5-6v2.pdf",
+    7: "LEVEL-7-8v2.pdf",
+    9: "LEVEL-9-10v2.pdf",
+    11: "LEVEL-11-12v2.pdf"
+  });
   function bandFor(grade) { return Number.isInteger(grade) && grade >= 3 && grade <= 12 ? grade - (grade % 2 === 0 ? 1 : 0) : null; }
   function paperFor(grade, year) {
     const band = bandFor(grade);
     const urls = byBand[band]?.[year];
     if (!urls) return null;
     return { year: Number(year), form: band + "-" + (band + 1), title: year + " Math Kangaroo · Grade " + band + "–" + (band + 1),
-      paperUrl: urls[0], solutionUrl: urls[1] };
+      paperUrl: urls[0], solutionUrl: urls[1],
+      ...(Number(year) === 2024 && { printEditionUrl: "https://thalescyprus.com/wp-content/uploads/2024/04/" + cyprus2024Files[band] }) };
   }
   return Object.freeze({ years, paperFor, bandFor, scoringUrl });
 });

@@ -96,7 +96,7 @@
   }
   const kangarooCopy = {
     ko: { instructions: "연도와 학년을 고르고 시험지를 열어요.", grade: "응시 학년", date: "풀이 날짜",
-      paper: "시험지 열기 ↗", solutions: "해설 열기 ↗", scoring: "Math Kangaroo 채점 기준 ↗",
+      paper: "시험지 열기 ↗", printEdition: "키프로스판 PDF 인쇄 ↗", solutions: "해설 열기 ↗", scoring: "Math Kangaroo 채점 기준 ↗",
       score: "내 점수", scoreNote: "직접 표시한 정답에 문항별 3·4·5점 배점을 적용했어요.",
       key: "공식 정답표 PDF ↗", load: "PDF 불러오기", ready: year => `${year}년 공식 정답표를 불러왔어요.`,
       waiting: "공식 정답표 PDF를 불러와 입력한 답을 채점하세요.", reading: "정답표를 읽고 있어요.",
@@ -108,7 +108,7 @@
       answers: items => `${items}문항 · A–E에서 답을 고르세요. 빈칸은 미응답으로 채점해요.`,
       band: (start, end, weight) => `${start}–${end}번 · 각 ${weight}점` },
     en: { instructions: "Choose a year and grade, then open the paper.", grade: "Student grade", date: "Practice date",
-      paper: "Open paper ↗", solutions: "Open solutions ↗", scoring: "Math Kangaroo scoring ↗",
+      paper: "Open paper ↗", printEdition: "Print Cyprus edition ↗", solutions: "Open solutions ↗", scoring: "Math Kangaroo scoring ↗",
       score: "Your score", scoreNote: "Your marked correct answers are worth 3, 4 or 5 points each.",
       key: "Official answer key PDF ↗", load: "Open PDF", ready: year => `The official ${year} answer key is ready.`,
       waiting: "Open the official answer key PDF to score your answers.", reading: "Reading the answer key…",
@@ -120,7 +120,7 @@
       answers: items => `${items} questions · Choose A–E. Blank responses receive no points.`,
       band: (start, end, weight) => `Questions ${start}–${end} · ${weight} points each` },
     "zh-Hans": { instructions: "选择年份和年级，再打开试卷。", grade: "学生年级", date: "练习日期",
-      paper: "打开试卷 ↗", solutions: "打开解答 ↗", scoring: "Math Kangaroo 评分规则 ↗",
+      paper: "打开试卷 ↗", printEdition: "打印塞浦路斯版 ↗", solutions: "打开解答 ↗", scoring: "Math Kangaroo 评分规则 ↗",
       score: "你的分数", scoreNote: "每道标记为答对的题目按原卷计3分、4分或5分。",
       key: "官方答案表 PDF ↗", load: "打开 PDF", ready: year => `已读入 ${year} 年官方答案表。`,
       waiting: "打开官方答案表 PDF，为你的答案评分。", reading: "正在读取答案表……",
@@ -245,6 +245,11 @@
       }
     });
     $("kangaroo-paper").href = paper.paperUrl;
+    const printEdition = $("kangaroo-print-edition");
+    printEdition.hidden = !paper.printEditionUrl;
+    if (paper.printEditionUrl) printEdition.href = paper.printEditionUrl;
+    else printEdition.removeAttribute("href");
+    printEdition.textContent = labels.printEdition;
     $("kangaroo-solutions").href = paper.solutionUrl;
     setText("kangaroo-paper", labels.paper);
     setText("kangaroo-solutions", labels.solutions);
@@ -547,9 +552,10 @@
     return locale === "en-SG" ? "en" : locale || "ko";
   }
   function setKangarooBoardLink(link, number, locale) {
-    const form = selectedKangarooPaper().form;
+    const { form, year } = selectedKangarooPaper();
     const query = new URLSearchParams({ number, locale });
     if (form !== "5-6") query.set("form", form);
+    if (year !== 2025) query.set("year", year);
     link.href = `./kangaroo-worked-paper.html?${query}`;
     link.textContent = kangarooReviewCopy[locale].board;
   }
@@ -599,7 +605,7 @@
       + '<form class="kangaroo-practice-answer"><label><span></span><input type="text" inputmode="numeric" maxlength="8" autocomplete="off"></label><button type="submit" class="review-clear"></button></form>'
       + '<output class="kangaroo-practice-feedback" aria-live="polite"></output><details class="kangaroo-practice-solution"><summary></summary><p></p></details>';
     const paper = selectedKangarooPaper();
-    card.querySelector(".report-review-source-link").href = `${paper.paperUrl}#page=${kangarooPractice.sourcePageFor(paper.year, paper.form, number)}`;
+    card.querySelector(".report-review-source-link").href = `${paper.printEditionUrl || paper.paperUrl}#page=${kangarooPractice.sourcePageFor(paper.year, paper.form, number)}`;
     if (item.grid) {
       const grid = document.createElement("table");
       grid.className = "kangaroo-practice-grid";
