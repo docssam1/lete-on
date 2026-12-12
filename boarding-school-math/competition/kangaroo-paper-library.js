@@ -204,20 +204,111 @@
   });
   // Editions with their own choice order use the matching official key.
   const mawhibaScoring = Object.freeze({
-    2020: { 7: Object.freeze({
-      band: 7,
-      url: "https://www.kangarooksa.org/media/wrwf0neq/kangaroomawhiba78.pdf",
-      fingerprint: "d73c171a8eace9666dc6cfdcced63c8a11a197a8be4b331d5c00c2ef31b7e5d5",
-      answers: Object.freeze(Array.from("BACAEEDBDBACACCCADBEAADBCCEDDC")),
-      solutionsUrl: "https://kangarooksa.org/media/lrxkgrnj/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-7-8-2020.pdf"
-    }) },
-    2021: { 11: Object.freeze({
-      band: 11,
-      url: "https://www.kangarooksa.org/media/ajoo2y2o/11-12-3.pdf",
-      fingerprint: "56cda6e6fd55a0707dbfeb888a30cd5be72c264448e767e9b096d593b62b9f7d",
-      answers: Object.freeze(Array.from("EADEABECCDDDDABABBECEBEDBAACBB")),
-      solutionsUrl: "https://www.kangarooksa.org/media/rq4bqot3/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-11-12-2021.pdf"
-    }) }
+    2020: {
+      3: Object.freeze({
+        band: 3,
+        url: "https://www.kangarooksa.org/media/3ypglg41/3-4-1.pdf",
+        fingerprint: "037f47fccf54f57ae315f55c0009c0cb457a19c0cb79af34b76d6646631eef5a",
+        answers: Object.freeze(Array.from("EEAAEDECCCDEDADBBCADDDBD")),
+        solutionsUrl: byBand[3][2020][1]
+      }),
+      5: Object.freeze({
+        band: 5,
+        url: "https://www.kangarooksa.org/media/k2oni4xo/5-6-1.pdf",
+        fingerprint: "353d4ad59be3f8c6bbd3b29e0b5a73fcd50571a80a2e1e6d93883b1b40203a25",
+        answers: Object.freeze(Array.from("EEDBECABCEAEABCCEDBABEBCDDBAEB")),
+        solutionsUrl: byBand[5][2020][1]
+      }),
+      7: Object.freeze({
+        band: 7,
+        url: "https://www.kangarooksa.org/media/wrwf0neq/kangaroomawhiba78.pdf",
+        fingerprint: "d73c171a8eace9666dc6cfdcced63c8a11a197a8be4b331d5c00c2ef31b7e5d5",
+        answers: Object.freeze(Array.from("BACAEEDBDBACACCCADBEAADBCCEDDC")),
+        solutionsUrl: "https://kangarooksa.org/media/lrxkgrnj/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-7-8-2020.pdf"
+      }),
+      9: Object.freeze({
+        band: 9,
+        url: "https://www.kangarooksa.org/media/1mppcvt2/9-10-1.pdf",
+        fingerprint: "9886263a9af43dc21e96e401c29a0f9e16bb1efbef30b6c7f4920158a3cdf66b",
+        answers: Object.freeze(Array.from("BDEABCBECADBBBACEDADBCEDCCCABD")),
+        solutionsUrl: byBand[9][2020][1]
+      }),
+      11: Object.freeze({
+        band: 11,
+        url: "https://www.kangarooksa.org/media/qwnp11tp/11-12-1.pdf",
+        fingerprint: "4e6f7eec122836cf4f01fd1edb87ee36acdba34c7c41fc513e7bf5313a98d5f6",
+        answers: Object.freeze(Array.from("DBBACEDDEDEBBBBABACBDEDDECAACC")),
+        solutionsUrl: byBand[11][2020][1]
+      })
+    },
+    2021: {
+      3: Object.freeze({
+        band: 3,
+        url: "https://www.kangarooksa.org/media/pvpi0k2a/3-4-3.pdf",
+        fingerprint: "cee630aa5e7928bf66c7e464ad3ad39f85fb124d922eea1f3a061b222318ecbb",
+        answers: Object.freeze(Array.from("CCBBECDCAEECCEDBDEDADEDA"))
+      }),
+      5: Object.freeze({
+        band: 5,
+        url: "https://www.kangarooksa.org/media/xo4p5t54/5-6-3.pdf",
+        fingerprint: "48c2b215937413f43cddf26bc6767b59c65d9275b9bb5e482db3f1056f0dba16",
+        answers: Object.freeze(Array.from("DAEDBCBEEDBBDBCAECDBABACECDBBE"))
+      }),
+      7: Object.freeze({
+        band: 7,
+        url: "https://www.kangarooksa.org/media/er0nuxvr/7-8-1.pdf",
+        fingerprint: "2991ce4f240f4464f800c4b0cf52179352a7bb45a04e18bd00b5a17d133c3652",
+        answers: Object.freeze(Array.from("AEDBAABEBEDECBDCBCECCDBBDBCDAC"))
+      }),
+      9: Object.freeze({
+        band: 9,
+        url: "https://www.kangarooksa.org/media/wewdnr1n/9-10-3.pdf",
+        fingerprint: "fc7996dde86736580b00d8c299c0ed9d23fc4ea4fc21f429ac0877f3f8d3bb17",
+        answers: Object.freeze(Array.from("CBBBBCCCDEBCAAAEECCEEEAEBDDDCD"))
+      }),
+      11: Object.freeze({
+        band: 11,
+        url: "https://www.kangarooksa.org/media/ajoo2y2o/11-12-3.pdf",
+        fingerprint: "56cda6e6fd55a0707dbfeb888a30cd5be72c264448e767e9b096d593b62b9f7d",
+        answers: Object.freeze(Array.from("EADEABECCDDDDABABBECEBEDBAACBB")),
+        solutionsUrl: "https://www.kangarooksa.org/media/rq4bqot3/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-11-12-2021.pdf"
+      })
+    },
+    2022: {
+      3: Object.freeze({
+        band: 3,
+        url: "https://www.kangarooksa.org/media/tr5bvaiy/kangaroo2022_3_4_answers.pdf",
+        fingerprint: "f6aa95b1f373388a79a58bbb4b3e808047510196c28de0073bdf6fff5efd795e",
+        answers: Object.freeze(Array.from("ABCCEDACBCABEBEBBDEECBAD"))
+      }),
+      5: Object.freeze({
+        band: 5,
+        url: "https://www.kangarooksa.org/media/5edes1gj/kangaroo2022_5_6_answers.pdf",
+        fingerprint: "339f0835acf411b920b85f5b0a5fa49dc01246e0241946e99d0fb7a9a3455830",
+        answers: Object.freeze(Array.from("EEBDBCCCADCBEDABDBAEDCDCEDBDBD"))
+      }),
+      9: Object.freeze({
+        band: 9,
+        url: "https://www.kangarooksa.org/media/td1fckds/kangaroo2022_9_10_answers.pdf",
+        fingerprint: "e17ff79a70d838c00935ee29ddd880fa3ebc21ab87d079c1d55d979af514d9fe",
+        answers: Object.freeze(Array.from("DACCDBBCCDBDDDEAAECBBDDECCEDAC"))
+      })
+    },
+    2023: {
+      7: Object.freeze({
+        band: 7,
+        url: "https://www.kangarooksa.org/media/d11bhjns/78answerkey2023.pdf",
+        fingerprint: "27e3b36a628e6d761f7b068f30c9812a2b28c53f6e48edbcf0981b629a7e5cce",
+        answers: Object.freeze(Array.from("EAABCDBBDEECBCEDDDBABCCEDBEAAC"))
+      }),
+      9: Object.freeze({
+        band: 9,
+        url: "https://www.kangarooksa.org/media/iw0nwj01/answerkey2023910kangaroo.pdf",
+        fingerprint: "063d551f15141f07178fc6827e8c39697c617718f43304ecbcb9701840dd40da",
+        answers: Object.freeze(Array.from("ADDDCDDBEEEBCCDEDDBCBCADACDDBA")),
+        solutionsUrl: "https://www.kangarooksa.org/media/kgnj0sos/_%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-9-10-2023.pdf"
+      })
+    }
   });
   const mawhibaPrintNotes = Object.freeze({
     2020: {

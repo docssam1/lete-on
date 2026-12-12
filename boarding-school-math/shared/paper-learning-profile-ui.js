@@ -16,11 +16,63 @@
     const related = window.GFIELDConceptPaths?.studyForTags([id]);
     return related?.node.href.split(/[?#]/, 1)[0].endsWith("-workbook.html") ? related : null;
   }
-  function conceptLabel(id, related = workbookForConcept(id)) {
-    const title = related?.node.title;
+  function conceptLabel(id, related = workbookForConcept(id), authoredTitle = null) {
+    const title = related?.node.title || authoredTitle;
     const translations = window.GFIELDContentTranslations;
     if (title && translations) translations[title.ko] ??= [title.en, title["zh-Hans"]];
     return title?.ko || window.GFIELDPaperConceptLabels?.[id] || id.replace(/-/g, " ");
+  }
+  function resolveKangarooConcept(record, id) {
+    const kangarooLibrary = window.GFIELDKangarooPaperLibrary;
+    const practice = window.GFIELDKangarooPaperPractice;
+    const identity = range.identityFromDiagnostic(record, library, kangarooLibrary);
+    if (!identity || !practice || !kangarooLibrary) return null;
+    const paper = kangarooLibrary.paperFor(record.grade, identity.year);
+    const libraryEdition = paper?.officialKey ? paper.printPublisher : "us";
+    const bankEdition = practice.editionFor(identity.year, identity.form)?.publisher || "us";
+    if (!paper || identity.edition !== libraryEdition || identity.edition !== bankEdition) return null;
+    const voided = paper.officialKey?.voidedQuestions || [];
+    const itemCount = identity.form === "3-4" ? 24 : 30;
+    for (let number = 1; number <= itemCount; number += 1) {
+      if (voided.includes(number)) continue;
+      const reference = practice.referenceFor(identity.year, identity.form, number);
+      if (!reference) continue;
+      const rawTags = reference.sourceConcepts || [];
+      const mapped = window.GFIELDKangarooStudyTags?.tagFor(identity.year, identity.form, bankEdition, number, rawTags);
+      const related = mapped === id ? window.GFIELDConceptPaths?.studyForTags([id]) : null;
+      if (rawTags.includes(id) || related) return { identity, number, title: reference.title, related };
+    }
+    return null;
+  }
+  function profileLocale() {
+    const locale = window.GFIELDContentI18n?.current();
+    return locale === "en-SG" ? "en" : locale || "ko";
+  }
+  function kangarooBoardLink(match) {
+    const params = new URLSearchParams({ year: String(match.identity.year), form: match.identity.form, number: String(match.number), locale: profileLocale() });
+    const link = node("a", "같은 개념 판서", "paper-profile-practice kangaroo-board-link");
+    link.href = "./kangaroo-worked-paper.html?" + params.toString();
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.dataset.kangarooProfileLink = "";
+    const translations = window.GFIELDContentTranslations;
+    if (translations) translations["같은 개념 판서"] ??= ["Review the same concept", "复习同一概念的板书"];
+    return link;
+  }
+  function syncKangarooLocale() {
+    document.querySelectorAll("[data-kangaroo-profile-link]").forEach(function (link) {
+      const url = new URL(link.href);
+      url.searchParams.set("locale", profileLocale());
+      link.href = url.href;
+    });
+  }
+  function conceptResources(record, id) {
+    if (record.programId !== "kangaroo") {
+      const related = workbookForConcept(id);
+      return { related: related, label: conceptLabel(id, related) };
+    }
+    const match = resolveKangarooConcept(record, id);
+    return match && { match: match, related: match.related, label: conceptLabel(id, match.related, match.title) };
   }
   function paperTitle(record, attempt) {
     if (!attempt) return record.paperLabel || record.programTitle;
@@ -153,12 +205,19 @@
   function forecastText(forecast) { return forecast && forecast.ready ? forecast.lower + "–" + forecast.upper + " / " + forecast.max + "점" : "서로 다른 시험지 3회가 필요해요."; }
   function practiceLink(record, conceptId, related) {
     const routes = { amc8: "amc8-topic-practice.html", amc10: "amc10-practice.html", amc12: "amc12-practice.html", aime: "aime-practice.html" };
-    if (!routes[record.programId]) return null;
-    const attempt = range.identityFromDiagnostic(record, library);
+    const attempt = range.identityFromDiagnostic(record, library, window.GFIELDKangarooPaperLibrary);
     if (related && attempt) {
       const params = new URLSearchParams({ study: "1", studyGrade: String(record.grade), conceptPath: related.path.id,
-        conceptNode: related.node.id, sourceProgram: record.programId, sourceYear: String(attempt.year), sourceForm: attempt.form || "" });
+        conceptNode: related.node.id });
       const link = node("a", "교재 열기", "paper-profile-practice");
+      if (record.programId === "kangaroo") {
+        params.set("locale", profileLocale());
+        link.dataset.kangarooProfileLink = "";
+      } else {
+        params.set("sourceProgram", record.programId);
+        params.set("sourceYear", String(attempt.year));
+        params.set("sourceForm", attempt.form || "");
+      }
       const url = new URL(related.node.href, location.href);
       for (const [key, value] of params) url.searchParams.set(key, value);
       link.href = url.pathname + url.search + url.hash;
@@ -167,6 +226,7 @@
       link.setAttribute("aria-label", "교재 열기 (새 탭)");
       return link;
     }
+    if (!routes[record.programId]) return null;
     const params = new URLSearchParams({ grade: String(record.grade), sourceConcepts: conceptId });
     if (attempt) { params.set("sourceYear", String(attempt.year)); params.set("sourceForm", attempt.form); }
     const link = node("a", "복습 문제 풀기", "paper-profile-practice");
@@ -187,16 +247,19 @@
   }
   function conceptReview(record) {
     const host = node("div", "", "paper-profile-concepts");
-    const weak = (record.concepts || []).filter(function (row) { return row.wrong + row.blank > 0; }).sort(function (a, b) { return b.wrong + b.blank - a.wrong - a.blank || a.id.localeCompare(b.id); });
+    const weak = (record.concepts || []).filter(function (row) { return row.wrong + row.blank > 0; })
+      .sort(function (a, b) { return b.wrong + b.blank - a.wrong - a.blank || a.id.localeCompare(b.id); })
+      .map(row => ({ row, resources: conceptResources(record, row.id) }))
+      .filter(entry => entry.resources);
     if (!weak.length) return host;
     host.append(node("h4", "다시 볼 개념"));
     const list = node("ul");
     const extraList = node("ul");
-    weak.forEach(function (row, index) {
+    weak.forEach(function ({row, resources}, index) {
       const item = node("li"); item.dataset.concept = row.id;
-      const related = workbookForConcept(row.id);
-      item.append(node("span", conceptLabel(row.id, related)), node("small", "오답 " + row.wrong + " · 미응답 " + row.blank));
-      const link = practiceLink(record, row.id, related); if (link) item.append(link);
+      item.append(node("span", resources.label), node("small", "오답 " + row.wrong + " · 미응답 " + row.blank));
+      if (resources.match) item.append(kangarooBoardLink(resources.match));
+      const link = practiceLink(record, row.id, resources.related); if (link) item.append(link);
       (index < 5 ? list : extraList).append(item);
     });
     host.append(list);
@@ -230,9 +293,18 @@
   }
   function current(record) {
     const host = document.getElementById("current-paper-learning-profile"); if (!host) return;
+    const identity = [record.programId, record.grade, record.paper?.year, record.paper?.form, record.paper?.edition].join(":");
+    const conceptsOpen = host.dataset.identity === identity && host.querySelector("[data-concept-details]")?.open;
+    host.dataset.identity = identity;
     host.replaceChildren(); host.append(node("h3", "이번 회차 강점·약점"), strengths(engine.domainsFor(record.domains)));
     const concepts = conceptReview(record);
-    if (concepts.childElementCount) { const conceptDetails = node("details"); conceptDetails.append(node("summary", "개념별 복습 보기"), concepts); host.append(conceptDetails); }
+    if (concepts.childElementCount) {
+      const conceptDetails = node("details");
+      conceptDetails.dataset.conceptDetails = "";
+      conceptDetails.open = Boolean(conceptsOpen);
+      conceptDetails.append(node("summary", "개념별 복습 보기"), concepts);
+      host.append(conceptDetails);
+    }
     const details = node("details"); details.append(node("summary", "판단 기준 보기"), criteria(), node("p", "한 문항에 여러 개념 태그가 붙을 수 있어요. 개념별 오답 수를 합쳐 전체 오답 수로 읽지는 않아요.", "paper-profile-note")); host.append(details);
     const link = node("a", "회차별 기록과 누적 진단 보기", "paper-profile-practice"); link.href = "#saved-diagnostic-history"; if (!document.getElementById("saved-diagnostic-history").hidden) host.append(link);
     else host.append(node("p", "결과를 저장하면 회차별 기록과 누적 진단에 반영해요.", "paper-profile-note"));
@@ -263,16 +335,24 @@
       const recurring = node("section", "", "paper-recurring-concepts"); recurring.append(node("h4", "여러 회차에서 다시 볼 개념"));
       const list = node("ul");
       const extraList = node("ul");
-      group.recurring.forEach(function (row, index) {
+      const rows = group.recurring.map(row => ({ row, resources: conceptResources(row.latestRecord, row.id) }))
+        .filter(entry => entry.resources);
+      rows.forEach(function ({row, resources}, index) {
         const item = node("li"); item.dataset.concept = row.id;
-        const related = workbookForConcept(row.id);
-        item.append(node("strong", conceptLabel(row.id, related)), node("span", "오답·미응답이 나온 회차 " + row.reviewPapers + "회"));
-        const link = practiceLink(row.latestRecord, row.id, related); if (link) item.append(link); (index < 8 ? list : extraList).append(item);
+        item.append(node("strong", resources.label), node("span", "오답·미응답이 나온 회차 " + row.reviewPapers + "회"));
+        if (resources.match) item.append(kangarooBoardLink(resources.match));
+        const link = practiceLink(row.latestRecord, row.id, resources.related); if (link) item.append(link);
+        (index < 8 ? list : extraList).append(item);
       });
       recurring.append(list);
-      if (group.recurring.length > 8) { const more = node("details"); more.append(node("summary", "다른 복습 개념 보기"), extraList); recurring.append(more); }
-      if (!group.recurring.length) recurring.append(node("p", group.conceptPaperCount ? "여러 회차에서 반복된 복습 개념이 아직 없어요." : "이전 기록에는 개념별 집계가 없어요. 다음 채점부터 함께 저장해요."));
-      if (group.recovered.length) recurring.append(node("p", "최근 맞힌 복습 개념", "paper-profile-note"), node("p", group.recovered.slice(0, 5).map(function (row) { return conceptLabel(row.id); }).join(" · "), "paper-profile-recovered"));
+      if (rows.length > 8) { const more = node("details"); more.append(node("summary", "다른 복습 개념 보기"), extraList); recurring.append(more); }
+      if (!rows.length) recurring.append(node("p", group.conceptPaperCount ? "여러 회차에서 반복된 복습 개념이 아직 없어요." : "이전 기록에는 개념별 집계가 없어요. 다음 채점부터 함께 저장해요."));
+      const recovered = group.recovered.map(row => conceptResources(row.latestRecord, row.id)?.label).filter(Boolean).slice(0, 5);
+      if (recovered.length) {
+        const labels = node("p", "", "paper-profile-recovered");
+        recovered.forEach(function (label, index) { if (index) labels.append(" · "); labels.append(node("span", label)); });
+        recurring.append(node("p", "최근 맞힌 복습 개념", "paper-profile-note"), labels);
+      }
       section.append(recurring);
       const reasonNames = { concept: "개념", approach: "접근 아이디어", calculation: "계산", reading: "조건 읽기", time: "시간", "blank:time": "시간 부족", "blank:skipped": "건너뜀", "blank:could-not-start": "시작 못 함" };
       const reasons = Object.keys(group.reasons).sort(function (a, b) { return group.reasons[b] - group.reasons[a]; });
@@ -294,5 +374,5 @@
       section.append(timeline); host.append(section);
     });
   }
-  window.GFIELDPaperLearningProfileUI = Object.freeze({ card: card, current: current, accumulated: accumulated, identityLabel: identityLabel });
+  window.GFIELDPaperLearningProfileUI = Object.freeze({ card: card, current: current, accumulated: accumulated, identityLabel: identityLabel, syncKangarooLocale: syncKangarooLocale });
 })();

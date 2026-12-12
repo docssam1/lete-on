@@ -570,6 +570,7 @@
       syncReportLinkLocale();
       refreshScoreOverview();
     }
+    window.GFIELDPaperLearningProfileUI.syncKangarooLocale();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   function appendSolutionMath(node, text, locale) {
     const parts = String(text).split(/([-−]?\d+\/\d+)/g);
@@ -2301,14 +2302,25 @@
       scoringKey, asOf });
     const kangarooRank = kangaroo ? kangarooRankNote(paper, current?.points) : null;
     window.GFIELDPaperScoreOverview.render(Object.assign({}, context, { forecast: forecast, examDate: $("review-exam-date").value, kangarooRank: kangarooRank }));
-    window.GFIELDPaperLearningProfileUI.current({ programId: context.programId, grade: grade, paper: { year: context.year, form: context.form }, domains: context.result.domains,
+    window.GFIELDPaperLearningProfileUI.current({ programId: context.programId, grade: grade, paper: { year: context.year, form: context.form,
+      edition: edition || undefined }, domains: context.result.domains,
       concepts: collectConceptEvidence(context.programId, context.year, context.form) });
   }
   function localToday() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
   function collectConceptEvidence(program, year, form) {
-    const excluded = program === "kangaroo" ? selectedKangarooPaper()?.officialKey?.voidedQuestions : null;
+    const paper = program === "kangaroo" ? selectedKangarooPaper() : null;
+    const excluded = paper?.officialKey?.voidedQuestions;
+    const edition = paper?.officialKey ? paper.printPublisher : "us";
+    const bankEdition = kangarooPractice?.editionFor(year, form)?.publisher || "us";
+    if (program === "kangaroo" && (!paper || paper.year !== year || paper.form !== form || edition !== bankEdition)) return [];
     return window.GFIELDPaperLearningProfile.conceptsFromMarks(readMarks(), function (number) {
-      if (program === "kangaroo") return excluded?.includes(number) ? null : kangarooPractice?.referenceFor(year, form, number);
+      if (program === "kangaroo") {
+        if (excluded?.includes(number)) return null;
+        const reference = kangarooPractice?.referenceFor(year, form, number);
+        const rawTags = reference?.sourceConcepts || [];
+        const tag = window.GFIELDKangarooStudyTags?.tagFor(year, form, edition, number, rawTags);
+        return tag && window.GFIELDConceptPaths?.studyForTags([tag]) ? { sourceConcepts: [tag] } : reference;
+      }
       if (answerKeyReference?.answerFor(program, year, form, number)?.voided) return null;
       const reference = itemConceptReference ? itemConceptReference.referenceFor(program, year, form, number) : null;
       const primary = window.GFIELDConceptPaths?.reviewedTagFor(reference);

@@ -1515,6 +1515,7 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   const library = require("../competition/kangaroo-paper-library.js");
+  const practiceBank = require("../competition/kangaroo-paper-practice.js");
   try {
     await page.goto(`${url}?grade=7&program=kangaroo&year=2024&locale=ko`);
     await page.locator("#kangaroo-mode").click();
@@ -1587,9 +1588,12 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
             } else if (year === 2026 && studentGrade === 11) {
               assert.equal(paper.officialKey.answers.length, 30);
               assert.equal(paper.officialKey.answers[19], "A");
+            } else if (paper.printPublisher === "mawhiba") {
+              const board = practiceBank.editionFor(year, paper.form);
+              assert.equal(board.publisher, "mawhiba");
+              assert.deepEqual(paper.officialKey.answers, board.items.map(item => item.source.answer));
             } else {
-              const officialQuestion = { 2019: 11, 2020: 13, 2021: 27 }[year];
-              assert.equal(paper.officialKey.answers[officialQuestion - 1], "A");
+              assert.equal(paper.officialKey.answers[10], "A");
             }
           }
           const mawhibaFile = mawhibaFiles[year]?.[studentGrade];
@@ -1715,6 +1719,47 @@ test("Kangaroo PDF grading saves the weighted result and keeps an entered review
     assert.equal(saved.summary.blank, 26);
     assert.equal(saved.paper.points, 12);
     assert.equal(await page.locator('[data-kangaroo-year="2025"] .paper-complete-badge').innerText(), "✓ 12/120");
+  } finally {
+    await page.close();
+  }
+});
+
+test("Kangaroo concept review keeps the authored title and the matching board across languages and saved results", async function () {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.route(/kangaroo-answer-key\.js/, route => route.fulfill({
+      contentType: "text/javascript",
+      body: 'window.GFIELDKangarooAnswerKey = { sourceFor: () => "https://example.test/key.pdf", read: async () => ({ 7: Array(30).fill("A") }) };'
+    }));
+    await page.goto(`${url}?program=kangaroo&grade=7&year=2025&locale=ko`, { waitUntil: "networkidle" });
+    await page.locator("#kangaroo-key-file").setInputFiles({ name: "fixture.pdf", mimeType: "application/pdf", buffer: Buffer.from("fixture") });
+    await page.locator("#kangaroo-key-state").filter({ hasText: "2025년 공식 정답표" }).waitFor();
+    await page.locator('.paper-mark-row:has([data-question="17"]) [data-omr-choice="B"]').click();
+    await page.locator(".review-form-actions button[type=submit]").click();
+    const current = page.locator('#current-paper-learning-profile [data-concept="forbidden-run-constraints"]');
+    const saved = page.locator('#saved-diagnostic-list [data-concept="forbidden-run-constraints"]');
+    const rational = page.locator('#current-paper-learning-profile [data-concept="signed-integer-operations"]');
+    const titles = await page.evaluate(() => GFIELDKangarooPaperPractice.referenceFor(2025, "7-8", 17).title);
+    for (const locale of ["ko", "en", "zh-Hans"]) {
+      await page.locator("[data-boarding-content-locale]").selectOption(locale);
+      await page.waitForFunction(({ locale, expected }) => {
+        const row = document.querySelector('#current-paper-learning-profile [data-concept="forbidden-run-constraints"]');
+        return row?.textContent.includes(expected) && new URL(row.querySelector(".kangaroo-board-link")?.href || location.href).searchParams.get("locale") === locale;
+      }, { locale, expected: titles[locale] }, { timeout: 4500 });
+      for (const item of [current, saved]) {
+        assert.ok((await item.textContent()).includes(titles[locale]));
+        const destination = new URL(await item.locator(".kangaroo-board-link").getAttribute("href"), page.url());
+        assert.deepEqual(["year", "form", "number", "locale"].map(key => destination.searchParams.get(key)),
+          ["2025", "7-8", "17", locale]);
+      }
+      const course = new URL(await rational.locator('a:not(.kangaroo-board-link)').getAttribute("href"), page.url());
+      assert.match(course.pathname, /unit-workbook\.html$/);
+      assert.deepEqual(["cluster", "conceptNode", "study", "locale"].map(key => course.searchParams.get(key)),
+        ["7.NS.A", "rational-operations", "1", locale]);
+    }
+    await page.reload({ waitUntil: "networkidle" });
+    assert.equal(await saved.count(), 1);
+    assert.match(await saved.locator(".kangaroo-board-link").getAttribute("href"), /number=17/);
   } finally {
     await page.close();
   }
