@@ -412,3 +412,59 @@ test("a mixed paper review opens each matched workbook in a separate tab with th
     await context.close();
   }
 });
+
+test("the question helper opens the same workbook without losing the current board step", async () => {
+  const context = await browser.newContext({ viewport: { width: 740, height: 360 }, reducedMotion: "reduce" });
+  const page = await context.newPage(), errors = [];
+  context.setDefaultTimeout(12000);
+  page.on("pageerror", error => errors.push(error.message));
+  await context.route("https://**/*", route => route.abort());
+  try {
+    const paper = "/competition-paper-review.html?program=amc8&year=2019&grade=8&locale=ko";
+    await page.goto(base + paper + "#amc8-2019-q11", { waitUntil: "domcontentloaded" });
+    const tutor = page.locator("#paper-tutor[open]");
+    const more = tutor.locator('[data-fold="more"]');
+    const link = more.locator(".tutor-course-link");
+    await tutor.locator('#tutor-board [data-action="next"]').click();
+    await more.locator("summary").click();
+    const languages = [
+      ["ko", /포함배제/, /새 탭/],
+      ["en", /Inclusion-exclusion/, /new tab/],
+      ["zh-Hans", /容斥原理/, /新标签页/],
+    ];
+    const mainStep = tutor.locator(".tutor-current-text");
+    let reportTarget;
+    for (const [locale, title, newTab] of languages) {
+      await tutor.locator('[data-tutor-lang="' + locale + '"]').click();
+      await link.waitFor();
+      assert.match(await link.textContent(), title);
+      assert.match(await link.getAttribute("aria-label"), newTab);
+      if (locale === "ko") reportTarget = new URL(await link.getAttribute("href"), base).href;
+      const before = await mainStep.textContent();
+      const [workbook] = await Promise.all([page.waitForEvent("popup"), link.click()]);
+      await workbook.locator('[data-item-id="overlap-02"]').waitFor();
+      const query = new URL(workbook.url()).searchParams;
+      const matching = { cluster: "contest-overlapping-counts", study: "1", studyGrade: "8", conceptPath: "counting",
+        conceptNode: "overlapping-counts", sourceProgram: "amc8", sourceYear: "2019", sourceForm: "", sourceQuestions: "11", locale };
+      for (const [key, value] of Object.entries(matching)) assert.equal(query.get(key), value, key);
+      await workbook.close();
+      assert.equal(await mainStep.textContent(), before);
+      assert.equal(await tutor.locator('[data-number="11"]').getAttribute("aria-current"), "true");
+      assert.ok(await tutor.evaluate(el => el.scrollWidth <= el.clientWidth + 2));
+    }
+    await tutor.locator('[data-number="15"]').click();
+    await more.locator("summary").click();
+    const second = new URL(await link.getAttribute("href"), base);
+    assert.equal(second.searchParams.get("sourceQuestions"), "15");
+    assert.equal(second.searchParams.get("cluster"), "contest-conditional-expectation");
+    assert.equal(second.searchParams.get("locale"), "zh-Hans");
+    await tutor.locator("#tutor-close").click();
+    await page.locator('[data-question="11"][data-field="status"]').selectOption("wrong");
+    await page.locator(".review-form-actions button[type=submit]").click();
+    const resultLink = page.locator('[data-review-question="11"] [data-review-course]');
+    assert.equal(new URL(await resultLink.getAttribute("href"), base).href, reportTarget);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});

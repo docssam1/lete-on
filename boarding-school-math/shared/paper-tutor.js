@@ -669,13 +669,25 @@
         board.append(answerBox);
       }
       const notebook=notebookFor(pack.paper);
-      if(v||step||response||notebook){
+      const course=window.GFIELDPaperReviewCourse?.linkFor(pack.paper,n,lang);
+      if(v||step||response||notebook||course){
         const moreBox=disclosure('more',t('more')),row=el('div','tutor-chips');
         if(v)row.append(button(playing?'pausePlay':'continue',t(playing?'pause':'cont')));
         if(v)row.lastChild.disabled=step>=v.steps.length&&!playing;
         if(step||response){const b=button('reset',t('reset'));b.className='tutor-text';row.append(b);}
         if(row.childElementCount)moreBox.append(row);
         if(notebook)moreBox.append(notebookActions(pack.paper,n,notebook));
+        if(course){
+          const link=el('a','tutor-notebook-link tutor-course-link',course.text);
+          link.href=course.href;
+          link.setAttribute('aria-label',course.ariaLabel);
+          link.dataset.reviewCourse=course.node.id;
+          link.dataset.contentOriginal='';
+          link.dataset.readingLocale=lang;
+          link.target='_blank';
+          link.rel='noopener';
+          moreBox.append(link);
+        }
         board.append(moreBox);
       }
     }else{

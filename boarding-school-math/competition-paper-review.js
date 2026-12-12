@@ -1165,18 +1165,40 @@
     }
     return null;
   }
+  function reviewCourseLabel(node, locale) {
+    const displayLocale = locale === "en-SG" ? "en" : locale;
+    const title = node.title[displayLocale] || node.title.ko;
+    const label = displayLocale === "en" ? "Study" : displayLocale === "zh-Hans" ? "教材" : "교재";
+    const newTab = displayLocale === "en" ? "opens in a new tab" : displayLocale === "zh-Hans" ? "在新标签页打开" : "새 탭에서 열기";
+    return { text: label + " · " + title + "\u00a0↗", ariaLabel: label + " · " + title + " (" + newTab + ")" };
+  }
+  function reviewCourseLinkFor(paper, number, locale, reviewedTags) {
+    const graph = window.GFIELDConceptPaths;
+    const reference = itemConceptReference?.referenceFor(paper.program, paper.year, paper.form, number);
+    const sourceTags = reference?.sourceConcepts || [];
+    const tags = reviewedTags || graph?.reviewTags(reference) || sourceTags;
+    const related = reviewCourseFor(graph, [...tags.slice(sourceTags.length), ...sourceTags]);
+    if (!related) return null;
+    const url = new URL(related.node.href, location.href);
+    const evidence = new URLSearchParams({ sourceProgram: paper.program, sourceYear: String(paper.year), sourceForm: paper.form || "",
+      sourceQuestions: String(number), study: "1", studyGrade: String(grade), conceptPath: related.path.id,
+      conceptNode: related.node.id, locale: locale || "ko" });
+    for (const [key, value] of evidence) url.searchParams.set(key, value);
+    const label = reviewCourseLabel(related.node, locale || "ko");
+    return { href: url.pathname + url.search + url.hash, node: related.node, text: label.text, ariaLabel: label.ariaLabel };
+  }
+  window.GFIELDPaperReviewCourse = Object.freeze({
+    linkFor: function (paper, number, locale) { return reviewCourseLinkFor(paper, number, locale); }
+  });
   function syncReportLinkLocale() {
     const locale = window.GFIELDContentI18n?.current() || "ko";
-    const displayLocale = locale === "en-SG" ? "en" : locale;
     const rowLinks = Array.from(document.querySelectorAll("#report-review-items-list [data-review-course]"));
     for (const link of rowLinks) {
       const node = window.GFIELDConceptPaths?.nodes.find(entry => entry.id === link.dataset.reviewCourse);
       if (!node) continue;
-      const title = node.title[displayLocale] || node.title.ko;
-      const label = displayLocale === "en" ? "Study" : displayLocale === "zh-Hans" ? "教材" : "교재";
-      const newTab = displayLocale === "en" ? "opens in a new tab" : displayLocale === "zh-Hans" ? "在新标签页打开" : "새 탭에서 열기";
-      link.textContent = label + " · " + title + "\u00a0↗";
-      link.setAttribute("aria-label", label + " · " + title + " (" + newTab + ")");
+      const label = reviewCourseLabel(node, locale);
+      link.textContent = label.text;
+      link.setAttribute("aria-label", label.ariaLabel);
     }
     const reportLinks = ["report-roadmap-link", "report-concept-path-link", "report-follow-up-link", "report-mock-link"].map($);
     for (const link of [...reportLinks, ...rowLinks]) {
@@ -1884,14 +1906,10 @@
         courseEvidence.get(tag).push(item.number);
       }
       // Prefer a question-specific review match over a broad source tag.
-      const related = reviewCourseFor(conceptGraph, [...reviewedTags.slice(sourceTags.length), ...sourceTags]);
+      const related = reviewCourseLinkFor(practicePaper, item.number, window.GFIELDContentI18n?.current() || "ko", reviewedTags);
       if (related) {
         const link = document.createElement("a");
-        const url = new URL(related.node.href, location.href);
-        const evidence = new URLSearchParams({ ...studyContext, sourceQuestions: String(item.number), study: "1",
-          studyGrade: String(grade), conceptPath: related.path.id, conceptNode: related.node.id });
-        for (const [key, value] of evidence) url.searchParams.set(key, value);
-        link.href = url.pathname + url.search + url.hash;
+        link.href = related.href;
         link.className = "report-review-course-link";
         link.dataset.reviewCourse = related.node.id;
         link.dataset.contentOriginal = "";
