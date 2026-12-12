@@ -1535,11 +1535,11 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
           assert.equal(await printEdition.getAttribute("href"), paper.printEditionUrl);
           assert.match(paper.printEditionUrl, new RegExp(`thalescyprus\\.com/wp-content/uploads/${year}/`, "u"));
         }
-        if (year === 2024) {
+        if ([2024, 2026].includes(year)) {
           const worked = page.locator("#kangaroo-worked-paper");
           assert.equal(await worked.isVisible(), studentGrade === 7);
           if (studentGrade === 7) {
-            assert.match(await worked.getAttribute("href"), /form=7-8&year=2024$/u);
+            assert.match(await worked.getAttribute("href"), new RegExp(`form=7-8&year=${year}$`, "u"));
           }
         }
         assert.equal(new URL(page.url()).searchParams.get("year"), String(year));

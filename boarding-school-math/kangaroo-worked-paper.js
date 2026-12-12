@@ -1,6 +1,7 @@
 import "./competition/kangaroo-paper-library.js?v=20261212-7";
 import "./competition/kangaroo-2024-g78-board.js?v=1";
-import "./competition/kangaroo-paper-practice.js?v=20261212-6";
+import "./competition/kangaroo-2026-g78-board.js?v=1";
+import "./competition/kangaroo-paper-practice.js?v=20261212-7";
 import "./sasmo-worked-review.js?v=20261212-kangaroo-2";
 
 const $ = id => document.getElementById(id);
@@ -27,28 +28,36 @@ const papers2025 = {
     return window.GFIELDKangaroo2025Grade1112Board;
   } }
 };
+function cyprusPaper(hash, items) {
+  return {
+    grade: 7,
+    hash,
+    lessons() {
+      return Object.fromEntries(items.map((item, index) => [index + 1, {
+        title: item.title,
+        hint: item.hint,
+        ...item.source,
+        practice: { question: item.prompt, hint: item.hint, answer: String(item.answer), solution: item.solution }
+      }]));
+    }
+  };
+}
+const cyprusPapers = {
+  2024: cyprusPaper("cc3a9dadad3aa52cba94549fc9d129aebb21b61611e342d214ce87065b358607", window.GFIELDKangaroo2024Grade78),
+  2026: cyprusPaper("6a973c1e7b14dbba4fd3d861d2a3edab6079b540e6a5bae35327a52e0c063b51", window.GFIELDKangaroo2026Grade78)
+};
 const form = Object.hasOwn(papers2025, params.get("form")) ? params.get("form") : "5-6";
-const year = form === "7-8" && params.get("year") === "2024" ? 2024 : 2025;
-const paper = year === 2024 ? {
-  grade: 7,
-  hash: "cc3a9dadad3aa52cba94549fc9d129aebb21b61611e342d214ce87065b358607",
-  async lessons() {
-    const items = window.GFIELDKangaroo2024Grade78;
-    return Object.fromEntries(items.map((item, index) => [index + 1, {
-      title: item.title,
-      hint: item.hint,
-      ...item.source,
-      practice: { question: item.prompt, hint: item.hint, answer: String(item.answer), solution: item.solution }
-    }]));
-  }
-} : papers2025[form];
+const requestedYear = params.get("year");
+const useCyprusEdition = form === "7-8" && Object.hasOwn(cyprusPapers, requestedYear);
+const year = useCyprusEdition ? Number(requestedYear) : 2025;
+const paper = useCyprusEdition ? cyprusPapers[year] : papers2025[form];
 const exam = window.GFIELDKangarooPaperLibrary.paperFor(paper.grade, year);
 const band = form.replace("-", "–");
 const chineseBand = { "3-4": "三至四", "5-6": "五至六", "7-8": "七至八", "9-10": "九至十", "11-12": "十一至十二" }[form];
 const copy = {
-  ko: ["언어", "원본 시험지 PDF를 불러오면 문제 위에 그림판서가 나옵니다.", "시험지 PDF 불러오기", "시험지 열기", "그림판서", "불러오는 중", `${year} Grade ${band} ${year === 2024 ? "키프로스판" : "원본"} 시험지 PDF를 선택해 주세요.`, "시험지를 표시하지 못했습니다. 다시 불러와 주세요."],
-  en: ["Language", "Load the exam PDF to see the worked steps marked on each question.", "Load exam PDF", "Open exam paper", "Worked solutions", "Loading the paper…", `Choose the ${year} Grade ${band} ${year === 2024 ? "Cyprus edition" : "original"} exam PDF.`, "The paper could not be displayed. Please load it again."],
-  "zh-Hans": ["语言", "载入原版试卷 PDF 后，可以在题目上查看分步板书。", "载入试卷 PDF", "打开试卷", "图解板书", "正在载入试卷……", `请选择${year}年${chineseBand}年级${year === 2024 ? "塞浦路斯版" : "原版"}试卷 PDF。`, "无法显示试卷，请重新载入。"]
+  ko: ["언어", "원본 시험지 PDF를 불러오면 문제 위에 그림판서가 나옵니다.", "시험지 PDF 불러오기", "시험지 열기", "그림판서", "불러오는 중", `${year} Grade ${band} ${useCyprusEdition ? "키프로스판" : "원본"} 시험지 PDF를 선택해 주세요.`, "시험지를 표시하지 못했습니다. 다시 불러와 주세요."],
+  en: ["Language", "Load the exam PDF to see the worked steps marked on each question.", "Load exam PDF", "Open exam paper", "Worked solutions", "Loading the paper…", `Choose the ${year} Grade ${band} ${useCyprusEdition ? "Cyprus edition" : "original"} exam PDF.`, "The paper could not be displayed. Please load it again."],
+  "zh-Hans": ["语言", "载入原版试卷 PDF 后，可以在题目上查看分步板书。", "载入试卷 PDF", "打开试卷", "图解板书", "正在载入试卷……", `请选择${year}年${chineseBand}年级${useCyprusEdition ? "塞浦路斯版" : "原版"}试卷 PDF。`, "无法显示试卷，请重新载入。"]
 };
 const edition = { ko: "키프로스판", en: "Cyprus edition", "zh-Hans": "塞浦路斯版" };
 const source = $("kangaroo-paper-source");
@@ -76,7 +85,7 @@ function updateUrl() {
 
 function updateLabels() {
   const [language, intro, load, paper, worked] = copy[locale];
-  const title = year === 2024 ? `${exam.title} · ${edition[locale]}` : exam.title;
+  const title = useCyprusEdition ? `${exam.title} · ${edition[locale]}` : exam.title;
   document.title = title;
   $("kangaroo-worked-title").textContent = title;
   languages.setAttribute("aria-label", language);
@@ -145,7 +154,7 @@ async function showBoard() {
   const [currentBoard, lessons] = await Promise.all([getBoard(), paper.lessons()]);
   currentBoard.setLocale(locale);
   currentBoard.open({ title: exam.title, pdf, lessons,
-    ...(year === 2024 && { answer: question => lessons[question]?.answer }) }, number);
+    ...(useCyprusEdition && { answer: question => lessons[question]?.answer }) }, number);
 }
 
 languages.addEventListener("click", event => {

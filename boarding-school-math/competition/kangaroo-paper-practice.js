@@ -1,10 +1,13 @@
 (function (root, factory) {
-  const cyprus2024 = typeof module === "object" && module.exports
-    ? require("./kangaroo-2024-g78-board.js") : root.GFIELDKangaroo2024Grade78;
-  const api = factory(cyprus2024);
+  const commonJS = typeof module === "object" && module.exports;
+  const cyprusPapers = {
+    2024: commonJS ? require("./kangaroo-2024-g78-board.js") : root.GFIELDKangaroo2024Grade78,
+    2026: commonJS ? require("./kangaroo-2026-g78-board.js") : root.GFIELDKangaroo2026Grade78
+  };
+  const api = factory(cyprusPapers);
   if (typeof module === "object" && module.exports) module.exports = api;
   if (root) root.GFIELDKangarooPaperPractice = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function (cyprus2024) {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (cyprusPapers) {
   "use strict";
 
   const tr = (ko, en, zh) => Object.freeze({ ko, en, "zh-Hans": zh });
@@ -760,8 +763,12 @@
   });
 
   function referenceFor(year, form, number) {
-    if (Number(year) === 2024 && form === "7-8" && Number.isInteger(number)) return cyprus2024?.[number - 1] || null;
-    return Number(year) === 2025 && Object.hasOwn(papers2025, form) && Number.isInteger(number)
+    if (!Number.isInteger(number)) return null;
+    const examYear = Number(year);
+    if (form === "7-8" && Object.hasOwn(cyprusPapers, examYear)) {
+      return cyprusPapers[examYear]?.[number - 1] || null;
+    }
+    return examYear === 2025 && Object.hasOwn(papers2025, form)
       ? papers2025[form].items[number - 1] || null
       : null;
   }
@@ -769,8 +776,7 @@
   function sourcePageFor(year, form, number) {
     const item = referenceFor(year, form, number);
     if (!item) return null;
-    if (Number(year) === 2024) return item.source.page;
-    return papers2025[form].pageEnds.findIndex(lastNumber => number <= lastNumber) + 1;
+    return item.source?.page ?? (papers2025[form].pageEnds.findIndex(lastNumber => number <= lastNumber) + 1);
   }
 
   return Object.freeze({ referenceFor, sourcePageFor });
