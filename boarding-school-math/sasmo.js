@@ -82,9 +82,9 @@
     student: Object.freeze({
       kicker: "학생용 · 원본 시험과 OMR",
       title: "실제 시험지를 그대로 풉니다.",
-      description: "2019 Grade 6 원본 문제지를 화면 또는 인쇄물로 보고, 별도 OMR에 답을 입력해 실제 배점으로 채점합니다.",
+      description: "2019·2023 Grade 6 원본 시험지를 화면이나 인쇄물로 풀고, 답안을 입력해 회차별로 채점합니다.",
       previewKicker: "ORIGINAL PAPER · STUDENT",
-      cta: "2019 G6 원본 시험 시작",
+      cta: "Grade 6 시험 고르기",
       href: "./sasmo-real-paper.html?audience=student",
       liveNote: "원본 PDF·검증팩을 이 기기에서 선택해 사용",
       previewNote: "원본 문항은 바꾸지 않고, 답안과 채점 기록만 로컬 브라우저에서 처리합니다.",
@@ -100,7 +100,7 @@
       title: "원본 답안 근거로 수업을 준비합니다.",
       description: "강사는 실제 배점 결과와 문항별 정오를 보고, 풀이 흔적을 확인한 뒤에만 오류 유형과 다음 수업을 정합니다.",
       previewKicker: "ORIGINAL PAPER · INSTRUCTOR",
-      cta: "2019 G6 채점·관찰 화면 열기",
+      cta: "Grade 6 채점·관찰 열기",
       href: "./sasmo-real-paper.html?audience=teacher",
       liveNote: "원본 PDF·검증팩 기반 · 학생 기록은 이 기기에만 저장",
       previewNote: "한 회 점수만으로 공식 수상 등급이나 영역 실력을 단정하지 않습니다.",
@@ -237,7 +237,7 @@
     });
     document.getElementById("diagnostic-title").textContent = `${levelLabel(state.level)} · ${goal.diagnostic}`;
     document.getElementById("diagnostic-description").textContent = state.level === "G6"
-      ? "2019 Grade 6 원본 25문항은 문항·그림·선택지·순서를 바꾸지 않고 실제 배점으로 채점합니다. 영역 분류와 자동 처방 워크북은 원본 대조 검수가 끝날 때까지 잠급니다."
+      ? "Grade 6의 2019년과 2023년 시험을 선택할 수 있습니다. 회차에 맞는 시험지와 검증팩을 불러와 25문항을 채점합니다."
       : goal.diagnosticDescription;
     const heroLevel = document.getElementById("hero-level-label");
     const heroAction = document.getElementById("hero-action-text");

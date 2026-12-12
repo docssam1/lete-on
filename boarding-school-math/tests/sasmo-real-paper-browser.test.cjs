@@ -7,6 +7,8 @@ const path = require("node:path");
 const test = require("node:test");
 const { chromium } = require("playwright");
 const catalog = require("../competition/sasmo-mock-catalog.js");
+const session = require("../assessment/sasmo-local-paper-session.js");
+const readiness = require("../assessment/sasmo-mock-readiness.js");
 const privateStudio = require("../scripts/serve-private-sasmo-studio.cjs");
 
 const root = path.resolve(__dirname, "..", "..");
@@ -16,6 +18,9 @@ let baseUrl;
 const privatePaper = process.env.GFIELD_SASMO_2019_G6_PDF;
 const privatePack = process.env.GFIELD_SASMO_2019_G6_PACK;
 const hasPrivatePaper = Boolean(privatePaper && fs.existsSync(privatePaper) && privatePack && fs.existsSync(privatePack));
+const paper2023 = process.env.GFIELD_SASMO_2023_G6_PDF;
+const pack2023 = process.env.GFIELD_SASMO_2023_G6_PACK;
+const hasPrivate2023 = Boolean(paper2023 && pack2023 && fs.existsSync(paper2023) && fs.existsSync(pack2023));
 const privateStudentReview = process.env.GFIELD_SASMO_2019_G6_STUDENT_REVIEW;
 const privateTeacherReview = process.env.GFIELD_SASMO_2019_G6_TEACHER_REVIEW;
 const hasPrivateStudio = Boolean(hasPrivatePaper && privateStudentReview && fs.existsSync(privateStudentReview) && privateTeacherReview && fs.existsSync(privateTeacherReview));
@@ -64,8 +69,10 @@ test.before(async function () {
     fs.createReadStream(file).pipe(response);
   });
   await new Promise(function (resolve) { server.listen(0, "127.0.0.1", resolve); });
-  baseUrl = `http://127.0.0.1:${server.address().port}/boarding-school-math/`;
-  browser = await chromium.launch({ headless: true });
+  baseUrl = process.env.GFIELD_SASMO_QA_ORIGIN
+    ? new URL("/boarding-school-math/", process.env.GFIELD_SASMO_QA_ORIGIN).href
+    : `http://127.0.0.1:${server.address().port}/boarding-school-math/`;
+  browser = await chromium.launch({ headless: true, executablePath: process.env.GFIELD_CHROME_EXECUTABLE || undefined });
 });
 
 test.after(async function () {
@@ -460,4 +467,60 @@ test("a different PDF is rejected before OMR input and cannot create a real-pape
   assert.equal(await page.locator("#score-button").isDisabled(), true);
   assert.equal(await page.evaluate(function () { return localStorage.getItem("gmap-local-learning-record-v1:competition-first-attempts-v2"); }), null);
   await page.close();
+});
+
+test("2023 SASMO Grade 6 imports its protected paper, scores on the 85-point scale and saves a distinct first attempt", { skip: !hasPrivate2023 }, async function () {
+  const page = await browser.newPage({ viewport: { width: 320, height: 740 } });
+  try {
+    const pack = JSON.parse(fs.readFileSync(pack2023, "utf8"));
+    const answers = pack.items.map(item => item.privateScoring.answerValue);
+    const pageUrl = `${baseUrl}sasmo-real-paper.html?year=2023&audience=teacher`;
+    await page.goto(pageUrl);
+    const older = session.analyze(verifiedPack(), Array(25).fill(""), { catalog, readiness }).localEvidence;
+    assert.equal(await page.evaluate(evidence => GFIELDLocalLearningRecord.storage.saveCompetitionFirstAttempt(evidence).saved, older), true);
+    const score = page.locator("#score-button");
+    await page.locator("#pack-file").setInputFiles(pack2023);
+    assert.equal(await score.isDisabled(), true);
+    await page.locator("#paper-file").setInputFiles(paper2023);
+    await page.locator("#source-state[data-state=ready]").waitFor();
+    assert.match(await page.locator("#page-indicator").innerText(), /1 \/ 17/);
+    assert.equal(await page.locator("#format-max-score").innerText(), "85");
+    for (let index = 0; index < 15; index += 1) {
+      const wrong = answers[index] === "A" ? "B" : "A";
+      await page.locator(`label:has(input[name=q${index + 1}][value=${wrong}])`).click();
+    }
+    await score.click();
+    assert.equal(await page.locator("#raw-score").innerText(), "0");
+    assert.match(await page.locator("#section-score-summary").innerText(), /기본 15점.*A영역 -15 \/ 30.*B영역 0 \/ 40/);
+    assert.match(await page.locator(".prediction-boundary").innerText(), /최초 응시 2\/3회 기록/);
+    for (const [index, answer] of answers.entries()) {
+      const field = `input[name=q${index + 1}]`;
+      if (index < 15) await page.locator(`label:has(${field}[value=${answer}])`).click();
+      else await page.locator(field).fill(answer);
+    }
+    await score.click();
+    assert.equal(await page.locator("#raw-score").innerText(), "85");
+    assert.equal(await page.locator("#score-total").evaluate(node => getComputedStyle(node).display), "inline");
+    if (process.env.GFIELD_SASMO_QA_CAPTURE) {
+      await page.locator(".score-overview").screenshot({ path: process.env.GFIELD_SASMO_QA_CAPTURE });
+    }
+    assert.match(await page.locator(".prediction-boundary").innerText(), /저장된 최초 점수/);
+    await page.locator(".teacher-evidence > summary").click();
+    await page.getByRole("link", { name: "22번 정정 보기", exact: true }).click();
+    assert.match(await page.locator("#page-indicator").innerText(), /17 \/ 17/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    const records = await page.evaluate(() => GFIELDLocalLearningRecord.storage.getComparableCompetitionSeries(GFIELDSASMOMockCatalog, "G6"));
+    assert.deepEqual(records.map(record => [record.year, record.score.rawScore]), [[2019, 0], [2023, -15]]);
+    assert.equal(records[1].diagnosticState, "taxonomy-review-pending");
+    assert.doesNotMatch(JSON.stringify(records), /answerValue|privateScoring|printedKeyLocator/);
+    await page.goto(`${baseUrl}learning-plan.html?goal=sasmo-primary6`);
+    assert.match(await page.locator("#plan-description").innerText(), /2023 SASMO Grade 6.*0 \/ 85점/);
+    assert.match(await page.locator("#diagnostic-action").getAttribute("href"), /year=2023/);
+    await page.goto(pageUrl);
+    await page.locator("#paper-rounds a").filter({ hasText: "2019" }).click();
+    await page.waitForURL(/year=2019/);
+    await page.locator("#pack-file").setInputFiles(pack2023);
+    await page.locator("#source-state[data-state=error]").waitFor();
+    assert.equal(await score.isDisabled(), true);
+  } finally { await page.close(); }
 });

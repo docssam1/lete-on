@@ -47,6 +47,11 @@ h1 { margin-bottom: 20px; font-family: var(--gf-font-cover); font-size: clamp(2.
 .source-state b { font-size: .82rem; }
 .source-state p { margin: 4px 0 0; color: var(--gf-muted); font-size: .72rem; line-height: 1.55; }
 .setup-rules { margin: 0 0 20px; padding-left: 18px; color: var(--gf-muted); font-size: .72rem; line-height: 1.7; }
+.paper-rounds { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.paper-rounds a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--gf-control-border); border-radius: var(--gf-control-radius); color: var(--gf-action); text-decoration: none; font-weight: 750; }
+.paper-rounds a[aria-current] { background: var(--gf-selected); border-color: var(--gf-action); }
+.paper-rounds a span { font-size: .72rem; }
+.source-page-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--gf-action); font-weight: 750; }
 .secondary-action, .primary-action { min-height: var(--gf-control-min-size); border-radius: var(--gf-control-radius); cursor: pointer; font-weight: 800; }
 .secondary-action { width: 100%; padding: 9px 12px; border: 1px solid var(--gf-control-border); color: var(--gf-ink); background: var(--gf-paper); }
 .primary-action { width: 100%; padding: 12px 16px; border: 1px solid var(--gf-action); color: #fff; background: var(--gf-action); }
@@ -88,7 +93,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .score-overview { display: grid; grid-template-columns: minmax(220px, .8fr) minmax(280px, 1fr) minmax(280px, 1.2fr); border-bottom: 1px solid var(--gf-line); }
 .score-overview > * { min-width: 0; margin: 0; padding: 26px 24px; border-right: 1px solid var(--gf-line); }
 .score-overview > *:last-child { border-right: 0; }
-.score-main span, .score-main small { display: block; color: var(--gf-muted); font-size: .74rem; }
+.score-main > span, .score-main small { display: block; color: var(--gf-muted); font-size: .74rem; }
 .score-main strong { display: block; margin: 8px 0; font-size: 1.35rem; }
 .score-main b { color: var(--gf-action); font-size: 3rem; line-height: 1; }
 .score-main .section-score-summary { margin-top: 10px; color: var(--gf-ink); font-weight: 750; line-height: 1.45; }

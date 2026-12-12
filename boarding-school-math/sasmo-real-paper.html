@@ -6,7 +6,7 @@
   <meta name="description" content="SASMO Grade 6 실제 기출을 이 기기 안에서 채점하고, 검수 중인 영역 관찰과 학습계획을 분리해 보여주는 GFIELD 로컬 진단실">
   <title>SASMO 실제 기출 진단실 | GFIELD Math</title>
   <link rel="stylesheet" href="./gfield-tokens.css?v=20260922-1">
-  <link rel="stylesheet" href="./sasmo-real-paper.css?v=20261009-2">
+  <link rel="stylesheet" href="./sasmo-real-paper.css?v=20261212-1">
 </head>
 <body class="gfield-ui">
   <a class="skip-link" href="#main">진단실로 바로 가기</a>
@@ -14,7 +14,7 @@
     <a class="paper-brand" href="./sasmo.html"><span>G·MAP</span><strong>SASMO</strong></a>
     <nav aria-label="SASMO 진단실 탐색">
       <a href="./sasmo.html">프로그램 소개</a>
-      <a href="#paper-title" aria-current="page">2019 원본 시험</a>
+      <a id="paper-nav-link" href="#paper-title" aria-current="page">2019 원본 시험</a>
       <a id="learning-plan-nav" href="./learning-plan.html?goal=sasmo-primary6">학습계획</a>
     </nav>
   </header>
@@ -28,7 +28,7 @@
       </div>
       <dl class="format-facts" aria-label="진단 형식">
         <div><dt>문항</dt><dd>25</dd></div>
-        <div><dt>만점</dt><dd>70</dd></div>
+        <div><dt>만점</dt><dd id="format-max-score">70</dd></div>
         <div><dt>시간</dt><dd>90분</dd></div>
         <div><dt>영역 분류</dt><dd>검수 중</dd></div>
       </dl>
@@ -47,9 +47,10 @@
           <div><p class="section-label" id="setup-label">STUDENT SETUP</p><h2 id="setup-title">기출 자료 준비</h2></div>
         </div>
         <p class="runtime-note" id="runtime-note" hidden><strong>로컬 스튜디오 자동 연결</strong><span>검증된 문제지·채점팩·문항별 복습을 이 컴퓨터에서만 불러옵니다.</span></p>
+        <nav id="paper-rounds" class="paper-rounds" aria-label="Grade 6 회차"></nav>
 
         <label class="file-control" for="paper-file">
-          <span>2019 원본 문제 PDF <small>필수</small></span>
+          <span>시험지 PDF <small>필수</small></span>
           <strong id="paper-file-name">2019 Grade 6 원본 PDF 선택</strong>
           <input id="paper-file" type="file" accept="application/pdf,.pdf">
         </label>
@@ -64,9 +65,10 @@
           <p>원본 PDF와 검증팩을 선택하면 25문항 답안표가 활성화됩니다.</p>
         </div>
         <ul class="setup-rules">
-          <li>현재 검증 완료: 2019 · Grade 6</li>
+          <li id="selected-round">2019 · Grade 6</li>
           <li>Section A: 정답 +2, 오답 −1</li>
           <li>Section B: 정답 +4, 오답 감점 없음</li>
+          <li id="start-points-rule" hidden>기본점수 15점 · 22번의 시작 시각은 정오입니다.</li>
         </ul>
         <button class="secondary-action" id="clear-session" type="button">이 기기의 진단 내용 지우기</button>
       </aside>
@@ -112,7 +114,7 @@
         <span class="evidence-chip">검증 기출 1회</span>
       </header>
       <div class="score-overview">
-        <div class="score-main"><span>실제 취득점수</span><strong><b id="raw-score">—</b> / 70</strong><small id="readiness-label">채점 전</small><small class="section-score-summary" id="section-score-summary">A영역 — / 30 · B영역 — / 40</small></div>
+        <div class="score-main"><span id="score-caption">실제 취득점수</span><strong><b id="raw-score">—</b> / <span id="score-total">70</span></strong><small id="readiness-label">채점 전</small><small class="section-score-summary" id="section-score-summary">A영역 — / 30 · B영역 — / 40</small></div>
         <dl>
           <div><dt>정답</dt><dd id="correct-count">—</dd></div>
           <div><dt>오답</dt><dd id="incorrect-count">—</dd></div>
@@ -140,11 +142,11 @@
 
   <footer><span>GFIELD BOARDING SCHOOL MATHEMATICS</span><a href="./sasmo.html">SASMO 프로그램으로 돌아가기</a></footer>
 
-  <script src="./competition/sasmo-mock-catalog.js?v=20261009-1"></script>
+  <script src="./competition/sasmo-mock-catalog.js?v=20261212-1"></script>
   <script src="./assessment/sasmo-mock-readiness.js?v=20261007-1"></script>
-  <script src="./assessment/sasmo-local-paper-session.js?v=20261009-2"></script>
-  <script src="./shared/gmap-local-learning-record.js?v=20261104-4"></script>
+  <script src="./assessment/sasmo-local-paper-session.js?v=20261212-1"></script>
+  <script src="./shared/gmap-local-learning-record.js?v=20261212-1"></script>
   <script src="../reading-world/vendor/pdfjs/pdf.min.js?v=20260922-1"></script>
-  <script src="./sasmo-real-paper.js?v=20261009-2"></script>
+  <script src="./sasmo-real-paper.js?v=20261212-1"></script>
 </body>
 </html>

@@ -50,7 +50,28 @@
     })
   });
 
-  const forms = Object.freeze([g6Baseline2019]);
+  const gradeSix2023Topics = [
+    ["number-operations", "difference-of-products"], ["number-operations", "fraction-and-percentage-of-a-whole"], ["data-probability", "mean-of-four-values"],
+    ["number-operations", "decimal-time-conversion"], ["patterns-algebra", "number-pattern-in-a-grid"], ["number-operations", "mean-of-consecutive-integers"],
+    ["geometry-spatial", "rotation-corresponding-vertices"], ["number-operations", "digit-sum-divisibility-by-nine"], ["number-operations", "savings-as-a-fraction-of-total"],
+    ["patterns-algebra", "differences-of-consecutive-square-increments"], ["number-operations", "missing-digit-in-a-square"], ["patterns-algebra", "square-grid-growth"],
+    ["geometry-spatial", "counting-tiles-along-boundary"], ["number-operations", "continued-fraction-decomposition"], ["problem-solving-strategies", "periodic-weekday-from-difference"],
+    ["geometry-spatial", "counting-squares-of-many-sizes"], ["number-operations", "counting-common-multiples"], ["number-operations", "largest-multiple-with-even-digits"],
+    ["number-operations", "largest-multiple-from-distinct-digits"], ["patterns-algebra", "equal-used-quantities-with-fraction-remainders"], ["geometry-spatial", "square-area-by-decomposition"],
+    ["geometry-spatial", "right-angles-of-clock-hands"], ["geometry-spatial", "area-with-angle-bisector-and-midpoint"], ["number-operations", "four-digit-number-and-its-digit-sum"],
+    ["combinatorics-logic", "digit-assignments-in-multiplication"]
+  ];
+  const gradeSix2023 = Object.freeze({
+    ...g6Baseline2019,
+    formId: "sasmo-2023-g6-local-a",
+    formVersion: "2023-g6-r1",
+    year: 2023,
+    sourceFingerprintSha256: "176ad31f8004b0773ba512888e4ec4fccf7cb2946a9f3274e59ca3f059a21eab",
+    packFingerprintSha256: "1ca288e8146afcbe79ce3f9da8b945de44784e66f1aee1972f2a0ac5d7403d78",
+    items: Object.freeze(gradeSix2023Topics.map(([axisId, skillId], index) =>
+      Object.freeze({ questionNumber: index + 1, axisId, skillId })))
+  });
+  const forms = Object.freeze([g6Baseline2019, gradeSix2023]);
   function getForm(formId) {
     return forms.find(function (form) { return form.formId === formId; }) || null;
   }

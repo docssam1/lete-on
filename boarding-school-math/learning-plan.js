@@ -157,10 +157,11 @@
   }
   function paperProfile() {
     if (goalId.value === "sasmo-primary6") {
-      const form = catalog.getForm("sasmo-2019-g6-baseline-a");
+      const selected = linkedCompetitionEvidence();
+      const form = catalog.getForm(selected?.formId) || catalog.getForm("sasmo-2019-g6-baseline-a");
       return {
-        id: "sasmo-primary6-25",
-        label: roadmapText("SASMO Primary 6 · 25문항", "SASMO Primary 6 · 25 items", "SASMO Primary 6 · 25题"),
+        id: form.year === 2019 ? "sasmo-primary6-25" : `sasmo-primary6-${form.year}-25`,
+        label: form.year + " " + roadmapText("SASMO Primary 6 · 25문항", "SASMO Primary 6 · 25 items", "SASMO Primary 6 · 25题"),
         entries: form.items.map(function (item) { return { id: `sasmo-${item.questionNumber}`, number: item.questionNumber, domainId: item.axisId }; })
       };
     }
@@ -390,6 +391,9 @@
     const assessmentEvidence = linkedAssessmentEvidence();
     const grade6Diagnostic = linkedGrade6DiagnosticEvidence();
     const competitionPriorityConfirmed = Boolean(competitionEvidence && competitionEvidence.priorityAxis);
+    const contestScore = competitionEvidence?.year === 2023
+      ? `${competitionEvidence.score.rawScore + 15} / 85점 (기본 15점 포함)`
+      : `${competitionEvidence?.score.rawScore} / 70`;
     const competitionLegacy = Boolean(competitionEvidence && ["legacy-unreviewed", "legacy-diagnostic-superseded"].includes(competitionEvidence.diagnosticState));
     const competitionTaxonomyPending = Boolean(competitionEvidence && competitionEvidence.diagnosticState === "taxonomy-review-pending");
     const competitionScoreOnly = competitionLegacy || competitionTaxonomyPending;
@@ -399,7 +403,7 @@
     text("goal-program", plan.goal.label);
     text("plan-title", `${plan.calendar.calendarWeeks}주 학습 계획`);
     const scheduleCopy = `주 ${plan.availability.studyDaysPerWeek}일, 하루 ${plan.availability.minutesPerDay}분을 기준으로 했어요. 빠진 수업과 복습을 위해 시간의 80%만 계획에 넣었어요.`;
-    text("plan-description", grade7Goal ? `${scheduleCopy} 학습 주제는 직접 선택합니다. 개인 진단과 결과 기반 수준 비교는 검수 중입니다.` : grade6Diagnostic ? `${scheduleCopy} 교사 검토가 끝난 Grade 6 42문항 진단의 점수 요약과 우선 약점을 반영했습니다. 학생 응답, 정답, 풀이 원문은 이 계획에 저장하지 않습니다.` : assessmentEvidence ? `${scheduleCopy} ${assessmentEvidence.source.label}의 입력 점수를 참고란에 연결했습니다. 현재·목표 과정과 학습 영역은 사용자가 선택하며, 외부 점수로 약점이나 배정을 자동 판정하지 않습니다.` : competitionEvidence ? competitionScoreOnly ? `${scheduleCopy} ${competitionEvidence.year} SASMO Grade 6 기출 최초 응시 ${competitionEvidence.score.rawScore} / 70은 점수 이력으로만 연결했습니다. 영역 분류는 재검수 대상이어서 자동 약점 처방에 사용하지 않습니다.` : competitionPriorityConfirmed ? `${scheduleCopy} ${competitionEvidence.year} SASMO Grade 6 기출 최초 응시 ${competitionEvidence.score.rawScore} / 70과 영역별 약점을 반영해 오늘의 우선 학습을 골랐습니다.` : `${scheduleCopy} ${competitionEvidence.year} SASMO Grade 6 기출 최초 응시 ${competitionEvidence.score.rawScore} / 70을 연결했습니다. 충분한 약점 신호가 없어 현재 선택한 영역을 유지 학습으로 구성합니다.` : scheduleCopy);
+    text("plan-description", grade7Goal ? `${scheduleCopy} 학습 주제는 직접 선택합니다. 개인 진단과 결과 기반 수준 비교는 검수 중입니다.` : grade6Diagnostic ? `${scheduleCopy} 교사 검토가 끝난 Grade 6 42문항 진단의 점수 요약과 우선 약점을 반영했습니다. 학생 응답, 정답, 풀이 원문은 이 계획에 저장하지 않습니다.` : assessmentEvidence ? `${scheduleCopy} ${assessmentEvidence.source.label}의 입력 점수를 참고란에 연결했습니다. 현재·목표 과정과 학습 영역은 사용자가 선택하며, 외부 점수로 약점이나 배정을 자동 판정하지 않습니다.` : competitionEvidence ? competitionScoreOnly ? `${scheduleCopy} ${competitionEvidence.year} SASMO Grade 6 기출 최초 응시 ${contestScore}은 점수 이력으로만 연결했습니다. 영역 분류는 재검수 대상이어서 자동 약점 처방에 사용하지 않습니다.` : competitionPriorityConfirmed ? `${scheduleCopy} ${competitionEvidence.year} SASMO Grade 6 기출 최초 응시 ${contestScore}과 영역별 약점을 반영해 오늘의 우선 학습을 골랐습니다.` : `${scheduleCopy} ${competitionEvidence.year} SASMO Grade 6 기출 최초 응시 ${contestScore}을 연결했습니다. 충분한 약점 신호가 없어 현재 선택한 영역을 유지 학습으로 구성합니다.` : scheduleCopy);
     text("days-remaining", plural(plan.calendar.daysRemaining, "일", "일"));
     text("study-day-count", plural(plan.calendar.studyDays, "일", "일"));
     text("capacity-minutes", `${plan.calendar.usableMinutes.toLocaleString("ko-KR")}분`);
@@ -408,7 +412,7 @@
     state.className = `state-chip ${evidence ? "connected" : "waiting"}`;
     text("prediction-label", grade7Goal ? "진단 진행 상태" : "예상 점수");
     text("prediction-title", grade7Goal ? "7.NS.A 개인 진단은 검수 중입니다." : grade6Diagnostic ? "42문항 진단이 오늘의 개념과 문제 수로 이어졌습니다." : assessmentEvidence ? "학교 평가 결과가 오늘의 학습에 반영되었습니다." : competitionScoreOnly ? "기출 점수만 학습계획에 연결했습니다." : competitionEvidence ? "검증된 기출 결과가 오늘의 학습에 반영되었습니다." : "예상 성적은 진단 후 계산합니다.");
-    text("prediction-copy", grade7Goal ? "현재는 공개 단원 워크북과 직접 고른 학습 주제로 계획을 만듭니다. 성적·등급·경시 수준은 추정하지 않습니다." : grade6Diagnostic ? `${grade6Diagnostic.score.earnedPoints} / ${grade6Diagnostic.score.maxPoints}점 · ${grade6Diagnostic.score.percentage}% · ${grade6Diagnostic.priorities.length ? `우선 보완 ${plan.priorities[0].label}` : "자동 확인된 약점 없음"}. 이 결과는 학교의 공식 배정·승급 판정이나 실전 예상 점수가 아닙니다.` : assessmentEvidence ? `${assessmentEvidence.source.label} · 현재 과정 ${assessmentEvidence.currentCourse.label} · 학습 영역 ${plan.priorities[0].label} (직접 선택). 학교의 공식 배정이나 약점 판정이 아니며, 실전 예상 점수도 계산하지 않습니다.` : competitionEvidence ? `실제 점수 ${competitionEvidence.score.rawScore} / 70 · ${competitionScoreOnly ? `영역 판정 재검수 중 · ${plan.priorities[0].label} 학습` : competitionPriorityConfirmed ? `우선 보완 ${plan.priorities[0].label}` : `자동 확정 약점 없음 · ${plan.priorities[0].label} 유지 학습`}. ${scoreOutlook}` : `${plan.diagnostic.actionLabel}의 최초 응시 결과와 이후 실전 모의 기록이 있어야 점수 범위와 신뢰도를 계산합니다.`);
+    text("prediction-copy", grade7Goal ? "현재는 공개 단원 워크북과 직접 고른 학습 주제로 계획을 만듭니다. 성적·등급·경시 수준은 추정하지 않습니다." : grade6Diagnostic ? `${grade6Diagnostic.score.earnedPoints} / ${grade6Diagnostic.score.maxPoints}점 · ${grade6Diagnostic.score.percentage}% · ${grade6Diagnostic.priorities.length ? `우선 보완 ${plan.priorities[0].label}` : "자동 확인된 약점 없음"}. 이 결과는 학교의 공식 배정·승급 판정이나 실전 예상 점수가 아닙니다.` : assessmentEvidence ? `${assessmentEvidence.source.label} · 현재 과정 ${assessmentEvidence.currentCourse.label} · 학습 영역 ${plan.priorities[0].label} (직접 선택). 학교의 공식 배정이나 약점 판정이 아니며, 실전 예상 점수도 계산하지 않습니다.` : competitionEvidence ? `실제 점수 ${contestScore} · ${competitionScoreOnly ? `영역 판정 재검수 중 · ${plan.priorities[0].label} 학습` : competitionPriorityConfirmed ? `우선 보완 ${plan.priorities[0].label}` : `자동 확정 약점 없음 · ${plan.priorities[0].label} 유지 학습`}. ${scoreOutlook}` : `${plan.diagnostic.actionLabel}의 최초 응시 결과와 이후 실전 모의 기록이 있어야 점수 범위와 신뢰도를 계산합니다.`);
     const diagnosticAction = document.getElementById("diagnostic-action");
     if (grade7Goal) diagnosticAction.href = document.body.dataset.audience === "teacher" ? plan.materials.teacherWorkbookHref : plan.materials.studentWorkbookHref;
     else if (grade6Diagnostic) diagnosticAction.href = "./diagnostic.html?runtime=local-qa";
@@ -420,7 +424,7 @@
       returnUrl.searchParams.set("token", privateRuntime.token);
       returnUrl.searchParams.set("audience", document.body.dataset.audience === "teacher" ? "teacher" : "student");
       diagnosticAction.href = returnUrl.href;
-    } else diagnosticAction.href = competitionEvidence ? "./sasmo-real-paper.html" : plan.diagnostic.actionHref;
+    } else diagnosticAction.href = competitionEvidence ? `./sasmo-real-paper.html?year=${competitionEvidence.year}&audience=${document.body.dataset.audience}` : plan.diagnostic.actionHref;
     diagnosticAction.textContent = grade7Goal ? document.body.dataset.audience === "teacher" ? "7.NS.A 교사용 지도서 열기" : "7.NS.A 학생용 워크북 열기" : grade6Diagnostic ? "42문항 진단 결과 다시 보기" : assessmentEvidence ? "학교 평가 결과 다시 보기" : competitionEvidence ? "SASMO 기출 진단 다시 열기" : `${plan.diagnostic.actionLabel} 시작`;
     renderCompetitionReviewQueue(competitionEvidence);
     renderToday(plan);

@@ -1,15 +1,16 @@
 (function (root, factory) {
-  const api = factory();
+  const catalog = typeof module === "object" && module.exports
+    ? require("../competition/sasmo-mock-catalog.js") : root.GFIELDSASMOMockCatalog;
+  const api = factory(catalog);
   if (typeof module === "object" && module.exports) module.exports = api;
   if (root) root.GFIELDSASMOLocalPaperSession = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (catalog) {
   "use strict";
 
   const PACK_SCHEMA_VERSION = "gfield-private-sasmo-diagnostic-v2";
   const EVIDENCE_SCHEMA_VERSION = "gfield-competition-evidence-v6";
   const REPORT_SCHEMA_VERSION = "gfield-sasmo-local-paper-report-v6";
   const FORM_ID = "sasmo-2019-g6-baseline-a";
-  const SOURCE_FINGERPRINT_SHA256 = "a2e7191c21d29fdfb5b9f8a0d08018df6d7c1b318d0e05207dcc522696074d6b";
   const ITEM_COUNT = 25;
   // All 25 printed-key outcomes remain in the historical score. Q9 has a
   // language-determinacy issue, Q15 has a source-rule determinacy issue,
@@ -77,22 +78,30 @@
 
   function validatePaper(paper) {
     onlyKeys(paper, ["programId", "year", "levelId", "sourceType", "sourcePageUrl", "sourceFingerprintSha256", "rightsState"], "PAPER_SHAPE_INVALID");
-    if (paper.programId !== "sasmo" || paper.year !== 2019 || paper.levelId !== "G6") fail("PAPER_NOT_SUPPORTED");
-    if (paper.sourceType !== "third-party-public-reference" || paper.rightsState !== "private-reference-only") fail("PAPER_RIGHTS_INVALID");
+    const form = paper.programId === "sasmo" && catalog?.availableFor(paper.levelId).find(row => row.year === paper.year);
+    if (!form || paper.levelId !== "G6") fail("PAPER_NOT_SUPPORTED");
+    const sourceType = form.year === 2019 ? "third-party-public-reference" : "verified-private-reference";
+    if (paper.sourceType !== sourceType || paper.rightsState !== "private-reference-only") fail("PAPER_RIGHTS_INVALID");
     if (!text(paper.sourcePageUrl) || !/^https:\/\//.test(paper.sourcePageUrl)) fail("PAPER_SOURCE_INVALID");
     if (!/^[a-f0-9]{64}$/.test(paper.sourceFingerprintSha256)) fail("PAPER_FINGERPRINT_INVALID");
-    if (paper.sourceFingerprintSha256 !== SOURCE_FINGERPRINT_SHA256) fail("PAPER_SOURCE_MISMATCH");
+    if (paper.sourceFingerprintSha256 !== form.sourceFingerprintSha256) fail("PAPER_SOURCE_MISMATCH");
+    return form;
   }
 
-  function validateItem(item, index) {
+  function validateItem(item, index, year) {
     const number = index + 1;
     onlyKeys(item, ["itemId", "sourceLocator", "axisId", "skillId", "responseType", "primaryErrorType", "answerProof", "privateScoring"], "ITEM_SHAPE_INVALID");
-    if (item.itemId !== `sasmo-2019-g6-q${String(number).padStart(2, "0")}`) fail("ITEM_ID_INVALID");
+    if (item.itemId !== `sasmo-${year}-g6-q${String(number).padStart(2, "0")}`) fail("ITEM_ID_INVALID");
     if (!text(item.sourceLocator) || !AXIS_IDS.includes(item.axisId) || !text(item.skillId) || !ERROR_TYPE_IDS.includes(item.primaryErrorType)) fail("ITEM_METADATA_INVALID");
     if (!RESPONSE_TYPES.includes(item.responseType)) fail("ITEM_RESPONSE_INVALID");
     if ((number <= 15 && item.responseType !== "multiple-choice") || (number > 15 && item.responseType !== "numeric-exact")) fail("ITEM_SECTION_RESPONSE_INVALID");
-    onlyKeys(item.answerProof, ["answerProof", "publishedSolutionLocator", "independentSolveMethod", "independentSolveConfirmed"], "ANSWER_PROOF_SHAPE_INVALID");
-    if (item.answerProof.answerProof !== "published-solution-plus-independent" || !text(item.answerProof.publishedSolutionLocator) || !text(item.answerProof.independentSolveMethod) || item.answerProof.independentSolveConfirmed !== true) fail("ANSWER_PROOF_UNVERIFIED");
+    if (year === 2023) {
+      onlyKeys(item.answerProof, ["answerProof", "printedKeyLocator", "correctionVerified"], "ANSWER_PROOF_SHAPE_INVALID");
+      if (item.answerProof.answerProof !== "printed-key-transcription" || !text(item.answerProof.printedKeyLocator) || item.answerProof.correctionVerified !== (number === 22)) fail("ANSWER_PROOF_UNVERIFIED");
+    } else {
+      onlyKeys(item.answerProof, ["answerProof", "publishedSolutionLocator", "independentSolveMethod", "independentSolveConfirmed"], "ANSWER_PROOF_SHAPE_INVALID");
+      if (item.answerProof.answerProof !== "published-solution-plus-independent" || !text(item.answerProof.publishedSolutionLocator) || !text(item.answerProof.independentSolveMethod) || item.answerProof.independentSolveConfirmed !== true) fail("ANSWER_PROOF_UNVERIFIED");
+    }
     onlyKeys(item.privateScoring, ["answerKind", "answerValue"], "PRIVATE_SCORING_SHAPE_INVALID");
     if (!text(item.privateScoring.answerValue)) fail("PRIVATE_SCORING_INVALID");
     if (item.responseType === "multiple-choice" && (item.privateScoring.answerKind !== "option-id" || !/^[A-E]$/.test(item.privateScoring.answerValue))) fail("PRIVATE_SCORING_INVALID");
@@ -102,10 +111,10 @@
   function validatePack(pack) {
     onlyKeys(pack, ["schemaVersion", "paper", "items"], "PACK_SHAPE_INVALID");
     if (pack.schemaVersion !== PACK_SCHEMA_VERSION) fail("PACK_SCHEMA_INVALID");
-    validatePaper(pack.paper);
-    dense(pack.items, ITEM_COUNT, "PAPER_ITEM_COUNT_INVALID").forEach(validateItem);
+    const form = validatePaper(pack.paper);
+    dense(pack.items, ITEM_COUNT, "PAPER_ITEM_COUNT_INVALID").forEach((item, index) => validateItem(item, index, form.year));
     if (new Set(pack.items.map(function (item) { return item.itemId; })).size !== ITEM_COUNT) fail("ITEM_IDS_DUPLICATE");
-    return Object.freeze({ valid: true, formId: FORM_ID, year: 2019, levelId: "G6", itemCount: ITEM_COUNT, sourceFingerprintSha256: pack.paper.sourceFingerprintSha256 });
+    return Object.freeze({ valid: true, formId: form.formId, year: form.year, levelId: "G6", itemCount: ITEM_COUNT, sourceFingerprintSha256: pack.paper.sourceFingerprintSha256 });
   }
 
   function normalizeResponses(responses) {
@@ -134,8 +143,9 @@
         return item.questionNumber >= entry.firstQuestionNumber && item.questionNumber < entry.firstQuestionNumber + entry.itemCount;
       });
       if (!section) fail("QUESTION_EVIDENCE_SECTION_MISSING");
-      const reviewRequired = REVIEW_REQUIRED_QUESTION_NUMBERS.includes(item.questionNumber);
-      const scoreOnly = SCORE_ONLY_QUESTION_NUMBERS.includes(item.questionNumber);
+      const historical = form.year === 2019;
+      const reviewRequired = historical && REVIEW_REQUIRED_QUESTION_NUMBERS.includes(item.questionNumber);
+      const scoreOnly = historical && SCORE_ONLY_QUESTION_NUMBERS.includes(item.questionNumber);
       const diagnosticEligibility = reviewRequired ? "review-required" : scoreOnly ? "score-only" : "eligible";
       return Object.freeze({
         questionNumber: item.questionNumber,
@@ -146,9 +156,9 @@
         axisId: item.axisId,
         skillId: item.skillId,
         outcome,
-        diagnosticUse: !DIAGNOSTIC_EXCLUDED_QUESTION_NUMBERS.includes(item.questionNumber),
+        diagnosticUse: diagnosticEligibility === "eligible",
         diagnosticEligibility,
-        diagnosticReasonCode: DIAGNOSTIC_REASON_CODES[item.questionNumber] || null,
+        diagnosticReasonCode: historical ? DIAGNOSTIC_REASON_CODES[item.questionNumber] || null : null,
         reviewCommentCode: diagnosticEligibility !== "eligible"
           ? "diagnostic-exclusion"
           : outcome === "correct"
@@ -163,6 +173,7 @@
   }
 
   function answerSafeEvidence(analysis, questionEvidence) {
+    const historical = analysis.form.year === 2019;
     const reviewQueue = questionEvidence.filter(function (item) {
       return item.outcome !== "correct";
     }).map(function (item) {
@@ -176,7 +187,7 @@
       });
     });
     const evidence = {
-      schemaVersion: EVIDENCE_SCHEMA_VERSION,
+      schemaVersion: historical ? EVIDENCE_SCHEMA_VERSION : "gfield-competition-evidence-v1",
       programId: "sasmo",
       formId: analysis.form.formId,
       formVersion: analysis.form.formVersion,
@@ -219,11 +230,11 @@
         };
       }),
       diagnosticExcludedQuestionNumbers: analysis.diagnostic.diagnosticExcludedQuestionNumbers.slice(),
-      scoreOnlyQuestionNumbers: SCORE_ONLY_QUESTION_NUMBERS.slice(),
-      reviewRequiredQuestionNumbers: REVIEW_REQUIRED_QUESTION_NUMBERS.slice(),
+      scoreOnlyQuestionNumbers: historical ? SCORE_ONLY_QUESTION_NUMBERS.slice() : [],
+      reviewRequiredQuestionNumbers: historical ? REVIEW_REQUIRED_QUESTION_NUMBERS.slice() : [],
       // A neutral first-attempt queue only. It deliberately excludes answers,
       // answer keys, taxonomy labels, error types, and source locators.
-      reviewQueue,
+      ...(historical ? { reviewQueue } : {}),
       // The 2019 paper's primary-axis mapping is still under curriculum review.
       // Preserve per-axis observations, but never turn them into prescriptions.
       strengths: [],
@@ -244,19 +255,19 @@
   }
 
   function analyze(pack, responses, dependencies, options) {
-    validatePack(pack);
+    const paper = validatePack(pack);
     const normalized = normalizeResponses(responses);
     const catalog = dependencies && dependencies.catalog;
     const readiness = dependencies && dependencies.readiness;
     if (!catalog || !readiness || typeof catalog.getForm !== "function" || typeof readiness.analyzeAttempt !== "function") fail("DEPENDENCIES_MISSING");
-    const form = catalog.getForm(FORM_ID);
+    const form = catalog.getForm(paper.formId);
     if (!form) fail("FORM_CATALOG_NOT_READY");
     if (form.sourceFingerprintSha256 !== pack.paper.sourceFingerprintSha256) fail("FORM_SOURCE_MISMATCH");
     pack.items.forEach(function (item, index) {
       if (!form.items[index] || item.axisId !== form.items[index].axisId || item.skillId !== form.items[index].skillId) fail("FORM_TAXONOMY_MISMATCH");
     });
     const attempt = {
-      formId: FORM_ID,
+      formId: form.formId,
       outcomes: pack.items.map(function (item, index) { return { questionNumber: index + 1, outcome: outcomeFor(item, normalized[index]) }; })
     };
     const settings = options || {};
@@ -268,7 +279,8 @@
         { id: "challenge", minPercent: 82, label: "상위권 도전" }
       ]
     };
-    const analysis = readiness.analyzeAttempt(form, attempt, policy, { history: settings.history || null, targetScore: settings.targetScore == null ? null : settings.targetScore, diagnosticExcludedQuestionNumbers: DIAGNOSTIC_EXCLUDED_QUESTION_NUMBERS });
+    const historical = form.year === 2019;
+    const analysis = readiness.analyzeAttempt(form, attempt, policy, { history: settings.history || null, targetScore: settings.targetScore == null ? null : settings.targetScore, diagnosticExcludedQuestionNumbers: historical ? DIAGNOSTIC_EXCLUDED_QUESTION_NUMBERS : [] });
     const questionEvidence = buildQuestionEvidence(form, pack.items, attempt.outcomes);
     if (questionEvidence.reduce(function (sum, item) { return sum + item.pointsEarned; }, 0) !== analysis.score.rawScore) {
       fail("ITEM_SCORE_RECONCILIATION_FAILED");
@@ -280,8 +292,8 @@
         readiness: analysis.readiness,
         axes: analysis.diagnostic.axes,
         diagnosticExcludedQuestionNumbers: analysis.diagnostic.diagnosticExcludedQuestionNumbers,
-        scoreOnlyQuestionNumbers: SCORE_ONLY_QUESTION_NUMBERS,
-        reviewRequiredQuestionNumbers: REVIEW_REQUIRED_QUESTION_NUMBERS,
+        scoreOnlyQuestionNumbers: historical ? SCORE_ONLY_QUESTION_NUMBERS : [],
+        reviewRequiredQuestionNumbers: historical ? REVIEW_REQUIRED_QUESTION_NUMBERS : [],
         taxonomyReviewState: "pending",
         strengths: [],
         weaknesses: [],
@@ -289,7 +301,9 @@
       },
       teacher: {
         questionEvidence,
-        followUpRule: "9번·15번·19번·21번은 인쇄 정답 기준 점수에는 포함하지만 영역 진단에서는 제외합니다. 9번은 공동 최솟값 표현, 15번은 그림 규칙의 비유일성, 19번은 유한 수열 규칙의 비유일성, 21번은 원문의 ‘whole numbers’가 0을 포함하는지 검토해야 합니다. 다른 영역 이름도 원본 대비 분류 검수 중이므로 자동 약점 처방에 사용하지 않습니다."
+        followUpRule: historical
+          ? "9번·15번·19번·21번은 인쇄 정답 기준 점수에는 포함하지만 영역 진단에서는 제외합니다. 9번은 공동 최솟값 표현, 15번은 그림 규칙의 비유일성, 19번은 유한 수열 규칙의 비유일성, 21번은 원문의 ‘whole numbers’가 0을 포함하는지 검토해야 합니다. 다른 영역 이름도 원본 대비 분류 검수 중이므로 자동 약점 처방에 사용하지 않습니다."
+          : "22번은 정오부터 밤 11시까지를 기준으로 채점합니다. 단답형에서 답을 맞힌 경우에도 풀이 과정은 따로 확인하세요."
       }
     };
     result.localEvidence = answerSafeEvidence(analysis, questionEvidence);
