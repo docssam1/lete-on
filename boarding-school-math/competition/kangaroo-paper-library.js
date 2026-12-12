@@ -90,8 +90,15 @@
     } }
   });
   const mawhibaPrintEditions = Object.freeze({
-    7: "https://www.kangarooksa.org/media/omzbz4t5/kangaroomath782023.pdf",
-    9: "https://www.kangarooksa.org/media/o0xbsgfx/kangaroomath2023910.pdf"
+    2022: {
+      3: "https://www.kangarooksa.org/media/yv2b3e12/kangaroo2022_3_4_questions.pdf",
+      5: "https://www.kangarooksa.org/media/cajhppn2/kangaroo2022_5_6_questions.pdf",
+      9: "https://www.kangarooksa.org/media/o2bokuex/9-10kangaro2023jan30.pdf"
+    },
+    2023: {
+      7: "https://www.kangarooksa.org/media/omzbz4t5/kangaroomath782023.pdf",
+      9: "https://www.kangarooksa.org/media/o0xbsgfx/kangaroomath2023910.pdf"
+    }
   });
   function bandFor(grade) { return Number.isInteger(grade) && grade >= 3 && grade <= 12 ? grade - (grade % 2 === 0 ? 1 : 0) : null; }
   function paperFor(grade, year) {
@@ -100,7 +107,7 @@
     if (!urls) return null;
     const edition = cyprusPrintEditions[year];
     const file = edition?.files[band];
-    const mawhiba = Number(year) === 2023 && mawhibaPrintEditions[band];
+    const mawhiba = mawhibaPrintEditions[year]?.[band];
     const printEditionUrl = mawhiba || (file && `https://thalescyprus.com/wp-content/uploads/${edition.folder}/${file}`);
     const note = edition?.notes?.[band];
     return { year: Number(year), form: band + "-" + (band + 1), title: year + " Math Kangaroo · Grade " + band + "–" + (band + 1),

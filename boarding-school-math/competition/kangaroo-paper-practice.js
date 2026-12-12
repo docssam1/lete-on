@@ -6,6 +6,11 @@
         grade: 7, hash: "a47c767096250fa39ba34cd4e1dc4d977901e1ab44b1c1b59e140c1d3ee7d5ea",
         bytes: 1031869,
         items: commonJS ? require("./kangaroo-2022-g78-board.js") : root.GFIELDKangaroo2022Grade78
+      },
+      "11-12": {
+        grade: 11, hash: "a50ca2b1945f9bd246f96efa907c9cb6408bc1b49ca8b68e2e86913610007179",
+        bytes: 1085665,
+        items: commonJS ? require("./kangaroo-2022-g1112-board.js") : root.GFIELDKangaroo2022Grade1112
       }
     },
     2023: {
