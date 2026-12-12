@@ -16,6 +16,11 @@
         grade: 7, hash: "8a2fb69fa5c4ba6cc8ad2331578cf351e1aeab9de90df71f5f4ed95244928e7a",
         bytes: 456732, publisher: "cyprus",
         items: commonJS ? require("./kangaroo-2019-g78-board.js") : root.GFIELDKangaroo2019Grade78
+      },
+      "9-10": {
+        grade: 9, hash: "05b1c423ce18476f17ba9a17cc35f8d8c0c674d28daf456cb0699cb146014576",
+        bytes: 376329, publisher: "cyprus",
+        items: commonJS ? require("./kangaroo-2019-g910-board.js") : root.GFIELDKangaroo2019Grade910
       }
     },
     2020: {

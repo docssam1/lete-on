@@ -67,7 +67,7 @@
   const cyprusPrintEditions = Object.freeze({
     2019: {
       folder: "2019/08",
-      files: { 3: "LEVEL-3-4.pdf", 5: "LEVEL-5-6.pdf", 7: "LEVEL-7-8.pdf" },
+      files: { 3: "LEVEL-3-4.pdf", 5: "LEVEL-5-6.pdf", 7: "LEVEL-7-8.pdf", 9: "LEVEL-9-10.pdf" },
       officialKeys: {
         3: Object.freeze({
           band: 3,
@@ -84,6 +84,11 @@
           ...cyprus2019Key,
           answers: Object.freeze(Array.from("EECBDDABDAABEBCEDBCEBBCEEACEED")),
           voidedQuestions: Object.freeze([6])
+        }),
+        9: Object.freeze({
+          band: 9,
+          ...cyprus2019Key,
+          answers: Object.freeze(Array.from("DBECBBCBABCCEBDBAADEBEBDCCDBAC"))
         })
       },
       notes: {
@@ -106,6 +111,14 @@
             en: "The organiser voided question 6. The GFIELD review scores the other 29 questions out of 117.",
             "zh-Hans": "主办方取消了第6题的计分。GFIELD诊断只计算其余29题，满分117分。"
           }
+        },
+        9: {
+          text: {
+            ko: "12번은 아래 보기로 풀어 보세요.",
+            en: "Use these options for question 12.",
+            "zh-Hans": "第12题请使用以下选项。"
+          },
+          options: "(A) 2/10　(B) 3/19　(C) 14/45　(D) 29/90　(E) 25/72"
         }
       }
     },

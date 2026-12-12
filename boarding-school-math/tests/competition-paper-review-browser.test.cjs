@@ -1520,12 +1520,13 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
     await page.locator("#kangaroo-mode").click();
     const grade = page.locator("#review-grade");
     const years = page.locator("#kangaroo-years button");
-    const verifiedPrintBands = { 2019: [3, 5, 7], 2020: [3, 5, 7, 9, 11], 2021: [3, 5, 7, 9, 11], 2022: [3, 5, 7, 9, 11], 2023: [3, 5, 7, 9, 11], 2024: [3, 5, 7, 9, 11], 2026: [5, 7, 9] };
+    const verifiedPrintBands = { 2019: [3, 5, 7, 9], 2020: [3, 5, 7, 9, 11], 2021: [3, 5, 7, 9, 11], 2022: [3, 5, 7, 9, 11], 2023: [3, 5, 7, 9, 11], 2024: [3, 5, 7, 9, 11], 2026: [5, 7, 9] };
     const printNotices = {
       2019: {
         3: [["ko", /작은 조각 하나를 한 번 더 반으로/u], ["en", /final halving of one small piece/u], ["zh-Hans", /再对半切一次/u]],
         5: [["ko", /29번은 아래 보기/u], ["en", /options for question 29/u], ["zh-Hans", /第29题请使用以下选项/u]],
-        7: [["ko", /6번을 무효 처리/u], ["en", /voided question 6/u], ["zh-Hans", /取消了第6题/u]]
+        7: [["ko", /6번을 무효 처리/u], ["en", /voided question 6/u], ["zh-Hans", /取消了第6题/u]],
+        9: [["ko", /12번은 아래 보기/u], ["en", /options for question 12/u], ["zh-Hans", /第12题请使用以下选项/u]]
       },
       2020: { 7: [["ko", /보기 A와 B의 순서/u], ["en", /Options A and B are in a different order/u], ["zh-Hans", /选项.*顺序不同/u]] },
       2021: {
@@ -1571,6 +1572,10 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
               const voidLabel = sixth.locator(".kangaroo-void-label");
               assert.equal(await voidLabel.isVisible(), true);
               assert.equal(await voidLabel.innerText(), "무효 문항");
+            } else if (year === 2019 && studentGrade === 9) {
+              assert.equal(paper.officialKey.answers[11], "C");
+              assert.equal(paper.officialKey.answers[17], "A");
+              assert.equal(paper.officialKey.answers[20], "B");
             } else {
               const officialQuestion = { 2019: 11, 2020: 13, 2021: 27 }[year];
               assert.equal(paper.officialKey.answers[officialQuestion - 1], "A");
@@ -1604,7 +1609,7 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
             assert.equal(await noteLink.isVisible(), hasSourceNote);
             if (hasSourceNote) assert.match(await noteLink.getAttribute("href"), /mathkangaroo\.org.+2026-MK-Sample-Questions\.pdf#page=9$/u);
             else assert.equal(await noteLink.getAttribute("href"), null);
-            if (year === 2019 && studentGrade === 5) assert.equal(await note.locator(".math-fraction").count(), 5);
+            if (year === 2019 && [5, 9].includes(studentGrade)) assert.equal(await note.locator(".math-fraction").count(), 5);
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
           }
           await page.locator("[data-boarding-content-locale]").selectOption("ko");
