@@ -19,6 +19,11 @@
         grade: 9, hash: "d78c93df11057ed64750ec70c7336ef6f4ab2e8f1b80f8a5f5f42692300d65fd",
         bytes: 18277145, publisher: "mawhiba",
         items: commonJS ? require("./kangaroo-2023-g910-board.js") : root.GFIELDKangaroo2023Grade910
+      },
+      "11-12": {
+        grade: 11, hash: "bd195bdb1727ace3aca5d1cfa8bf8f152e62ad5e042edd63b9329f05ab5a932c",
+        bytes: 591321,
+        items: commonJS ? require("./kangaroo-2023-g1112-board.js") : root.GFIELDKangaroo2023Grade1112
       }
     },
     2024: {
