@@ -500,7 +500,8 @@ test("each saved paper retains its profile and as-of forecast while cumulative w
  assert.match(await group.locator('.paper-profile-timeline li').nth(2).textContent(),/30–30/);
  assert.match(await group.locator('.paper-profile-timeline li').nth(3).textContent(),/30–150/);
  if(!await recurring.locator('a').first().isVisible())await group.locator('.paper-recurring-concepts > details > summary').click();
- await recurring.locator('a').first().click();assert.match(page.url(),/amc10-practice.html/);assert.ok(await page.locator('.problem-card').count()>0);
+ await recurring.locator('a').first().click();assert.match(page.url(),/amc10-practice.html/);
+ await page.locator('.problem-card').first().waitFor();
  await page.goBack();
  for(const locale of ['en','zh-Hans','ko']){
   await page.locator('[data-boarding-content-locale]').selectOption(locale);await page.evaluate(()=>GFIELDContentI18n.refresh());
