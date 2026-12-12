@@ -106,6 +106,11 @@
         ko: "사우디판 19번 영어 보기 E는 90 cm로 읽으세요.",
         en: "In the Mawhiba edition, read option E of question 19 as 90 cm.",
         "zh-Hans": "沙特版第19题英文选项E应为90厘米。"
+      } },
+      5: { text: {
+        ko: "사우디판 14번 그림의 물 깊이는 지문대로 25 cm로 읽으세요.",
+        en: "In question 14 of the Mawhiba edition, use the depth of 25 cm given in the text.",
+        "zh-Hans": "做沙特版第14题时，图中的水深按题干读作25厘米。"
       } }
     }
   });

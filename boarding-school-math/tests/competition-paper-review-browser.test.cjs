@@ -1521,6 +1521,13 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
     const grade = page.locator("#review-grade");
     const years = page.locator("#kangaroo-years button");
     const verifiedPrintBands = { 2022: [3, 5, 7, 9, 11], 2023: [3, 5, 7, 9, 11], 2024: [3, 5, 7, 9, 11], 2026: [5, 7, 9] };
+    const printNotices = {
+      2022: {
+        3: [["ko", /19번 영어 보기 E는 90 cm/u], ["en", /option E of question 19 as 90 cm/u], ["zh-Hans", /第19题英文选项E应为90厘米/u]],
+        5: [["ko", /14번 그림의 물 깊이는 지문대로 25 cm/u], ["en", /use the depth of 25 cm/u], ["zh-Hans", /第14题时，图中的水深按题干读作25厘米/u]]
+      },
+      2026: { 9: [["ko", /2026년을 포함/u], ["en", /include 2026/u], ["zh-Hans", /把2026年也算进去/u]] }
+    };
     const mawhibaFiles = {
       2022: { 3: "kangaroo2022_3_4_questions.pdf", 5: "kangaroo2022_5_6_questions.pdf", 9: "9-10kangaro2023jan30.pdf" },
       2023: { 7: "kangaroomath782023.pdf", 9: "kangaroomath2023910.pdf" }
@@ -1553,14 +1560,11 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
         }
         const note = page.locator("#kangaroo-print-edition-note");
         const hasSourceNote = year === 2026 && studentGrade === 9;
-        const hasCorrection = year === 2022 && studentGrade === 3;
-        const hasNote = hasSourceNote || hasCorrection;
+        const noteTexts = printNotices[year]?.[studentGrade] || [];
+        const hasNote = noteTexts.length > 0;
         assert.equal(await note.isVisible(), hasNote);
         assert.equal(await printEdition.getAttribute("aria-describedby"), hasNote ? "kangaroo-print-edition-note" : null);
         if (hasNote) {
-          const noteTexts = hasSourceNote
-            ? [["ko", /2026년을 포함/u], ["en", /include 2026/u], ["zh-Hans", /把2026年也算进去/u]]
-            : [["ko", /19번 영어 보기 E는 90 cm/u], ["en", /option E of question 19 as 90 cm/u], ["zh-Hans", /第19题英文选项E应为90厘米/u]];
           for (const [locale, match] of noteTexts) {
             await page.locator("[data-boarding-content-locale]").selectOption(locale);
             await note.filter({ hasText: match }).waitFor();
@@ -1574,7 +1578,7 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
         }
         if ([2022, 2023, 2024, 2026].includes(year)) {
           const worked = page.locator("#kangaroo-worked-paper");
-          const workedBands = { 2022: [3, 7, 11], 2023: [3, 5, 7, 9, 11], 2024: [3, 5, 7, 9, 11], 2026: [5, 7, 9] }[year];
+          const workedBands = { 2022: [3, 5, 7, 11], 2023: [3, 5, 7, 9, 11], 2024: [3, 5, 7, 9, 11], 2026: [5, 7, 9] }[year];
           const supported = workedBands.includes(studentGrade);
           assert.equal(await worked.isVisible(), supported);
           if (supported) {
