@@ -1,3 +1,8 @@
+### 2026-12-12 · Math Kangaroo 2025 Grade 10 전국 성적 비교
+
+- 2025년 Grade 10의 공식 전국표와 지역별 표 49개의 전국 순위·백분위 열을 대조했다. 92개 점수의 전국 순위가 모두 일치한다. 91개 점수는 백분위도 일치한다. 96점의 전국 순위는 17위이며, 전국 PDF와 지역별 표에 실린 백분위는 77.4와 83.2로 갈린다. 96점에는 순위와 공식 표의 불일치 안내를 표시한다. 괌 링크에서는 2025년 표를 확인하지 못했다. [전국표](https://mathkangaroo.org/mks/wp-content/uploads/2025/05/2025_Grade-10_National-Ranking.pdf) · [일리노이 표](https://mathkangaroo.org/mks/national-and-state-winners/il-state-ranking/) · [매사추세츠 표](https://mathkangaroo.org/mks/national-and-state-winners/ma-state-ranking/) · [버지니아 표](https://mathkangaroo.org/mks/national-and-state-winners/va-state-ranking/)
+- 공식 2025 시험 답안 PDF로 96점을 채점해 320px에서 한·영·싱가포르 중국어로 확인했다. 표 전체 92개 점수와 미등재 29개 점수, 70점의 백분위 51.9, 같은 점수의 다른 학년·회차 비교를 검수했다. 단위 15건과 브라우저 회귀 3건을 통과했다. PDF·데이터 검수 스킬을 사용했다. 외장 `official-catalogues-20261212/grade10-2025-crosscheck`에 출처 대조와 브라우저 검수 로그가 있다.
+
 ### 2026-12-12 · Math Kangaroo 2026 전국 순위 비교
 
 - 2026년 Grade 3–12 채점 결과에 공식 전국 수상자 표의 같은 학년·점수에 해당하는 1–20위 200개를 연결했다. 표에 점수가 없으면 비교할 점수가 없다고 표시한다. 2026 공식 통계에서는 전국 점수별 인원표가 확인되지 않아 백분위가 제공되지 않는다. [공식 전국 순위](https://mathkangaroo.org/mks/national-and-state-winners/) · [공식 통계](https://mathkangaroo.org/mks/about-math-kangaroo/statistics/)
@@ -9,7 +14,7 @@
 - **AMC·AIME** 최근 60회차 1,340문항의 판서·유사문제·개념 연결과 외장 세 언어 A4 검수는 완료했다. 번역 시험지의 공개 등록 권한, 영어 원책자 4회차 11문항 직접 대조, 점수별·구간별 인원 9회차 보완이 남았다.
 - **미국 교과** 다섯 과정 109차시·218문항은 공개 상태다. Grade 7 유리수 공개 모의고사와 정식 진단 잠금 관련 회귀 검사 57건을 다시 통과했다. 정식 진단 18문항은 독립 교사 2인 승인, 실제 스크린리더 사용자 검수, 인증 환경의 응시·채점 및 학생 파일럿이 남았다. 외장 `2026-statistics-audit/grade7-status-regression.log`에 근거가 있다.
 - **SASMO** 2020·2023 Grade 6 보호 기출은 채점 및 문항별 복습을 제공한다. 2019 보강판과 2021·2022는 검수에 쓴 판본과 게시 조건 확인이 남았다. 2024는 검수판 25문항을 공식 답안표와 대조해야 하며, 2025는 원고와 답안 확인이 남았다. [SIMCC 2024 공식 과정](https://sasmo.simcc.org/courses/sasmo-past-papers-year-2024/)
-- **Math Kangaroo** 2025 Grade 3–12 판서·유사문제 144개를 연결했다. 다른 회차의 기출 인쇄본과 공식 상세 풀이 대조, 2026 전국 백분위와 2025 Grade 10 백분위 원표 불일치 확인이 남았다. [주최 측 Grade 7–8 자료 목록](https://mathkangaroo.org/mks/practice/grades-7-8/)
+- **Math Kangaroo** 2025 Grade 3–12 판서·유사문제 144개를 연결했다. 다른 회차의 기출 인쇄본과 공식 상세 풀이 대조, 2026 전국 백분위 확보와 2025 Grade 10 96점 백분위의 공식 정정 확인이 남았다. [주최 측 Grade 7–8 자료 목록](https://mathkangaroo.org/mks/practice/grades-7-8/)
 
 ### 2026-12-12 · Math Kangaroo 2025 Grade 11–12 그림판서와 유사문제
 
