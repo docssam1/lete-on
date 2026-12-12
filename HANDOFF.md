@@ -4,6 +4,8 @@
 - 2025 Grade 10의 96점은 전국 PDF에서 17위에 백분위 83.2와 77.4가 함께 적혀 있다. 매사추세츠주와 버지니아주 공식 표의 전국 순위·백분위 열은 모두 17위·83.2다. 전국표의 95점 82.5와 97점 84.1 사이에 있는 83.2를 표시하고 중복 값 77.4와 대조 출처도 안내한다. [미국 전국표](https://mathkangaroo.org/mks/wp-content/uploads/2025/05/2025_Grade-10_National-Ranking.pdf) · [매사추세츠주 공식 표](https://mathkangaroo.org/mks/national-and-state-winners/ma-state-ranking/) · [버지니아주 공식 표](https://mathkangaroo.org/mks/national-and-state-winners/va-state-ranking/)
 - Hermes Luna가 동학년 비교 연결과 자료 표기를 구현했다. Codex가 데이터 품질 스킬을 적용해 원표의 연도·학년·점수·전국 백분위 열을 대조하고 가상 답안으로 실제 공식 답안표 채점과 세 언어의 결과를 검수했다. 외장 `contest-score-evidence-20261213`에 자료와 로그가 있다.
 - AMC·AIME의 MAA 공개 점수표 학년도는 2025–26까지다. 2026년 AMC 10·12 네 회차에 대해 확인한 학교와 교육기관 집계는 각각 그 기관의 참가자 범위다. 최근 60회차의 점수별·구간별 인원 자료는 51회차에 있다. [MAA 공개 점수표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561) · [학교 집계](https://ccamathteam.wordpress.com/2026/12/06/2026-amc-series-results/) · [교육기관 집계](https://en.amcclub.org.cn/blogs/1800.html)
+- Dr. Xue의 공개 자료실에서 2019 AMC 12 B, 2020 AMC 12 A, 2021년 봄 AMC 12 B 시험지 후보 세 개를 확인했다. 출제 당시 MAA 표지 없이 문항부터 시작하는 TeX 편집본이고, 2019 AMC 12 B 16번에는 기존에 확인한 독립 시행 문구가 빠져 있다. 이 사본은 영어 원책자 직접 대조에 포함하지 않는다. 네 회차의 11문항이 남아 있다. 외장에 파일별 SHA-256과 판본 확인 기록을 보관한다. [영어 자료실](https://www.xuemath.org/amc12-resources)
+- Pages 실행 `48999911102`가 커밋 `690f12ac0`을 배포했다. 공개 파일 네 개를 SHA-256으로 대조했다. 320px 공개 화면에서 공식 답안표로 다섯 가지 결과를 채점하고 세 언어의 15개 조합을 검수했다. 그림판서 40개 연결과 실제 원본을 불러온 뒤 문항 전환도 다시 통과했다. 점수·복습 회귀 48건을 통과했고 `kangaroo-grade-live.log`와 `kangaroo-inline-recheck-live.log`에 기록했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48999911102)
 
 ### 2026-12-13 · Math Kangaroo 채점 화면에서 그림판서 이어 보기
 
