@@ -1,10 +1,11 @@
-import "./competition/kangaroo-paper-library.js?v=20261212-15";
+import "./competition/kangaroo-paper-library.js?v=20261212-16";
 import "./competition/kangaroo-2024-g78-board.js?v=1";
 import "./competition/kangaroo-cyprus-board-data.js?v=3";
 import "./competition/kangaroo-2022-g78-board.js?v=1";
 import "./competition/kangaroo-2022-g1112-board.js?v=1";
 import "./competition/kangaroo-2021-g34-board.js?v=1";
 import "./competition/kangaroo-2021-g56-board.js?v=1";
+import "./competition/kangaroo-2021-g78-board.js?v=1";
 import "./competition/kangaroo-2022-g34-board.js?v=1";
 import "./competition/kangaroo-2022-g56-board.js?v=1";
 import "./competition/kangaroo-2022-g910-board.js?v=1";
@@ -20,7 +21,7 @@ import "./competition/kangaroo-2024-g1112-board.js?v=1";
 import "./competition/kangaroo-2026-g56-board.js?v=1";
 import "./competition/kangaroo-2026-g78-board.js?v=2";
 import "./competition/kangaroo-2026-g910-board.js?v=1";
-import "./competition/kangaroo-paper-practice.js?v=20261212-25";
+import "./competition/kangaroo-paper-practice.js?v=20261212-26";
 import "./sasmo-worked-review.js?v=20261212-kangaroo-3";
 
 const $ = id => document.getElementById(id);

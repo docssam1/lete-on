@@ -92,7 +92,8 @@
   const mawhibaPrintEditions = Object.freeze({
     2021: {
       3: "https://www.kangarooksa.org/media/mj2m53f1/3-4-2.pdf",
-      5: "https://www.kangarooksa.org/media/qidgnohx/5-6-2.pdf"
+      5: "https://www.kangarooksa.org/media/qidgnohx/5-6-2.pdf",
+      7: "https://www.kangarooksa.org/media/325bu1ip/7-8.pdf"
     },
     2022: {
       3: "https://www.kangarooksa.org/media/yv2b3e12/kangaroo2022_3_4_questions.pdf",
@@ -115,6 +116,11 @@
         ko: "사우디판 12번은 같은 길을 되짚지 않고 A, B, C를 차례로 지나는 순환로를 구하세요.",
         en: "For question 12 of the Mawhiba edition, find a loop through A, B and C in order without retracing a road.",
         "zh-Hans": "沙特版第12题请找一条依次经过A、B、C且不走回头路的闭合路线。"
+      } },
+      7: { text: {
+        ko: "사우디판 28번에서 정직하다고 지목된 사람은 2000명, 거짓말쟁이라고 지목된 사람은 20명이에요.",
+        en: "For question 28 of the Mawhiba edition, read the final counts as 2000 people called knights and 20 people called knaves.",
+        "zh-Hans": "沙特版第28题的计数为：2000人被称为诚实者，20人被称为说谎者。"
       } }
     },
     2022: {

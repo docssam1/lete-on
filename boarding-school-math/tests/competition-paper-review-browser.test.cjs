@@ -1520,11 +1520,12 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
     await page.locator("#kangaroo-mode").click();
     const grade = page.locator("#review-grade");
     const years = page.locator("#kangaroo-years button");
-    const verifiedPrintBands = { 2021: [3, 5], 2022: [3, 5, 7, 9, 11], 2023: [3, 5, 7, 9, 11], 2024: [3, 5, 7, 9, 11], 2026: [5, 7, 9] };
+    const verifiedPrintBands = { 2021: [3, 5, 7], 2022: [3, 5, 7, 9, 11], 2023: [3, 5, 7, 9, 11], 2024: [3, 5, 7, 9, 11], 2026: [5, 7, 9] };
     const printNotices = {
       2021: {
         3: [["ko", /작은 수에서 큰 수/u], ["en", /from a smaller number to a larger one/u], ["zh-Hans", /从较小的数指向较大的数/u]],
-        5: [["ko", /같은 길을 되짚지 않고/u], ["en", /without retracing a road/u], ["zh-Hans", /不走回头路/u]]
+        5: [["ko", /같은 길을 되짚지 않고/u], ["en", /without retracing a road/u], ["zh-Hans", /不走回头路/u]],
+        7: [["ko", /거짓말쟁이라고 지목된 사람은 20명/u], ["en", /20 people called knaves/u], ["zh-Hans", /20人被称为说谎者/u]]
       },
       2022: {
         3: [["ko", /19번 영어 보기 E는 90 cm/u], ["en", /option E of question 19 as 90 cm/u], ["zh-Hans", /第19题英文选项E应为90厘米/u]],
@@ -1533,7 +1534,7 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
       2026: { 9: [["ko", /2026년을 포함/u], ["en", /include 2026/u], ["zh-Hans", /把2026年也算进去/u]] }
     };
     const mawhibaFiles = {
-      2021: { 3: "3-4-2.pdf", 5: "5-6-2.pdf" },
+      2021: { 3: "3-4-2.pdf", 5: "5-6-2.pdf", 7: "7-8.pdf" },
       2022: { 3: "kangaroo2022_3_4_questions.pdf", 5: "kangaroo2022_5_6_questions.pdf", 9: "9-10kangaro2023jan30.pdf" },
       2023: { 7: "kangaroomath782023.pdf", 9: "kangaroomath2023910.pdf" }
     };
