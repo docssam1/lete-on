@@ -80,7 +80,7 @@ test.after(async function () {
   await new Promise(function (resolve) { server.close(resolve); });
 });
 
-test("a worked step can show a different PDF page without changing crop coordinates", async function () {
+test("worked steps can turn PDF pages and show only the current calculation", async function () {
   const page = await browser.newPage({ viewport: { width: 320, height: 740 }, reducedMotion: "reduce" });
   try {
     await page.route("**/competition/sasmo-worked-review.js?*", route => route.fulfill({
@@ -90,7 +90,11 @@ test("a worked step can show a different PDF page without changing crop coordina
         const next = { ko: "다음 쪽 도형", en: "Diagram on the next page", "zh-Hans": "下一页的图" };
         window.GFIELDSASMOWorkedReview = { 2022: { 3: {
           title: text, hint: text, crop: [10, 10, 85, 85],
-          steps: [{ page: 2, title: next, text: next, marks: ["M10 10 H80"] }],
+          steps: [
+            { page: 2, title: next, text: next, marks: ["M10 10 H80"], math: ["<mn>10</mn>"] },
+            { page: 2, title: next, text: next, marks: ["M10 10 H60"], math: ["<mn>20</mn>"] },
+            { page: 2, title: next, text: next, marks: ["M10 10 H40"], math: ["<mn>30</mn>"], showOnlyStepMath: true }
+          ],
           practice: { question: text, answer: "4" }
         } } };
       `
@@ -128,6 +132,14 @@ test("a worked step can show a different PDF page without changing crop coordina
     await board.getByRole("button", { name: "English", exact: true }).click();
     assert.match(await stage("count").innerText(), /Paper page 2/);
     assert.equal(await stage("step-text").innerText(), "Diagram on the next page");
+    assert.deepEqual(await stage("ink").locator("math").allTextContents(), ["10"]);
+    await stage("next").click();
+    assert.deepEqual(await stage("ink").locator("math").allTextContents(), ["10", "20"]);
+    await stage("next").click();
+    assert.deepEqual(await stage("ink").locator("math").allTextContents(), ["30"]);
+    await stage("previous").click();
+    assert.deepEqual(await stage("ink").locator("math").allTextContents(), ["10", "20"]);
+    await stage("previous").click();
     await stage("previous").click();
     await stage("source").waitFor();
     assert.deepEqual(await pixel(), [255, 0, 0, 255]);

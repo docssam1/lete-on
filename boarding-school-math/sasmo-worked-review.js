@@ -224,7 +224,8 @@
         rasterState = "loading";
         dialog.querySelector(".paper-board-content").scrollTop = 0;
       }
-      const rows = lesson.steps.slice(0, step + 1).flatMap(item => item.math || []);
+      const inkSteps = current?.showOnlyStepMath ? [current] : lesson.steps.slice(0, step + 1);
+      const rows = inkSteps.flatMap(item => item.math || []);
       typeset(ink, rows);
       if (rows.length && current?.appendAnswer) {
         const answer = document.createElementNS("http://www.w3.org/1998/Math/MathML", "mn");
