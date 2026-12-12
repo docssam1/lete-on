@@ -343,7 +343,10 @@ test("320–1440px, parallel prerequisites, keyboard focus and prepared material
   await page.goto(base + "/boarding-roadmap.html?grade=7&conceptPath=number&conceptNode=rational-operations#my-study");
   await page.locator("#concept-path-title").waitFor();
   const parallel = page.locator('.concept-path-stops li[data-connection="parallel"] [data-concept-node]');
-  assert.deepEqual(await parallel.evaluateAll(nodes => nodes.map(node => node.dataset.conceptNode)), ["signed-numbers", "place-value-bases", "perfect-powers"]);
+  assert.deepEqual(await parallel.evaluateAll(nodes => nodes.map(node => node.dataset.conceptNode)), [
+    "signed-numbers", "place-value-bases", "decimal-rounding-boundaries", "perfect-powers",
+    "sasmo-digit-count-2020", "nested-reciprocal-bounds", "sasmo-append-blocks-2023", "sasmo-fraction-part-2023"
+  ]);
   for (const width of [320,390,768,1440]) {
     await page.setViewportSize({width,height:1000});
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, String(width));

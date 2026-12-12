@@ -105,9 +105,13 @@
     ["contest-digit-occurrences", "특정 숫자가 나타나는 횟수", "sasmo"],
     ["contest-nested-fraction-bounds", "역수를 포함한 분수의 크기", "sasmo"],
     ["contest-common-perimeters", "직사각형의 넓이와 공통 둘레", "sasmo"],
-    ["contest-cycle-paths", "교환 규칙과 방향이 있는 경로", "sasmo"]
-  ].forEach(function ([id, title, program]) {
-    register({ id, title, program, kind: "topic", workbook: true, label: "경시 개념 교재", description: "개념과 단원 연습", href: "./unit-workbook.html?cluster=" + id + "&mode=workbook&audience=student" });
+    ["contest-cycle-paths", "교환 규칙과 방향이 있는 경로", "sasmo"],
+    ["contest-alternating-row-numbering", "방향이 번갈아 바뀌는 행의 번호", "sasmo", 6],
+    ["contest-decimal-rounding-boundaries", "반올림하기 전 수의 범위", "sasmo", 6],
+    ["contest-exposed-cube-faces", "겉으로 드러난 면과 층별 세기", "sasmo", 6],
+    ["contest-balance-weight-differences", "양팔저울로 잴 수 있는 무게", "sasmo", 6]
+  ].forEach(function ([id, title, program, grade]) {
+    register({ id, title, program, ...(Number.isInteger(grade) ? { grade: grade } : {}), kind: "topic", workbook: true, label: "경시 개념 교재", description: "개념과 단원 연습", href: "./unit-workbook.html?cluster=" + id + "&mode=workbook&audience=student" });
   });
   (sasmoCatalog?.availableFor("G6") || []).forEach(function (form) {
     register({ id: "sasmo-g6-" + form.year, kind: "contest", program: "sasmo", formId: form.formId, year: form.year,

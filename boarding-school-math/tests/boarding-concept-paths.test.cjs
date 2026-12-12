@@ -8,7 +8,7 @@ const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "gra
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 102);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 106);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -49,21 +49,33 @@ test("new Grade 6 concept tags resolve to their exact workbook lessons", () => {
     ["nested-fraction-extrema", "nested-reciprocal-bounds", "contest-nested-fraction-bounds", "#unit-concept-1", 2, 1],
     ["rectangle-area-common-perimeter", "rectangle-common-perimeters", "contest-common-perimeters", "#unit-concept-1", 2, 1],
     ["disjoint-exchange-cycles", "exchange-permutation-cycles", "contest-cycle-paths", "#unit-concept-1", 4, 2],
-    ["unduplicated-directed-pairs", "directed-pair-walks", "contest-cycle-paths", "#unit-concept-2", 4, 2]
+    ["unduplicated-directed-pairs", "directed-pair-walks", "contest-cycle-paths", "#unit-concept-2", 4, 2],
+    ["alternate-row-numbering", "alternating-row-numbering", "contest-alternating-row-numbering", "#unit-concept-1", 2, 1],
+    ["nearest-decimal-boundaries", "decimal-rounding-boundaries", "contest-decimal-rounding-boundaries", "#unit-concept-1", 2, 1],
+    ["count-exposed-cube-faces-by-layer", "exposed-cube-faces", "contest-exposed-cube-faces", "#unit-concept-1", 2, 1],
+    ["distinct-balance-differences", "balance-weight-differences", "contest-balance-weight-differences", "#unit-concept-1", 2, 1]
   ];
   const strandsByCluster = {
     "contest-checking-rules": ["truthCases", "comparePatterns", "calendarInputs"],
     "contest-digit-occurrences": ["digitOccurrence"],
     "contest-nested-fraction-bounds": ["nestedBounds"],
     "contest-common-perimeters": ["rectanglePerimeter"],
-    "contest-cycle-paths": ["exchangeCycles", "directedWalks"]
+    "contest-cycle-paths": ["exchangeCycles", "directedWalks"],
+    "contest-alternating-row-numbering": ["alternateRows"],
+    "contest-decimal-rounding-boundaries": ["roundingBoundaries"],
+    "contest-exposed-cube-faces": ["exposedLayers"],
+    "contest-balance-weight-differences": ["balanceDifferences"]
   };
   const titleByCluster = {
     "contest-checking-rules": "조건의 참·거짓과 규칙 확인",
     "contest-digit-occurrences": "특정 숫자가 나타나는 횟수",
     "contest-nested-fraction-bounds": "역수를 포함한 분수의 크기",
     "contest-common-perimeters": "직사각형의 넓이와 공통 둘레",
-    "contest-cycle-paths": "교환 규칙과 방향이 있는 경로"
+    "contest-cycle-paths": "교환 규칙과 방향이 있는 경로",
+    "contest-alternating-row-numbering": "방향이 번갈아 바뀌는 행의 번호",
+    "contest-decimal-rounding-boundaries": "반올림하기 전 수의 범위",
+    "contest-exposed-cube-faces": "겉으로 드러난 면과 층별 세기",
+    "contest-balance-weight-differences": "양팔저울로 잴 수 있는 무게"
   };
   for (const [tag, conceptId, cluster, anchor, regularCount, recheckCount] of specs) {
     const matches = graph.nodes.filter(node => node.tags.includes(tag));
@@ -75,6 +87,11 @@ test("new Grade 6 concept tags resolve to their exact workbook lessons", () => {
     const pack = contestWorkbooks[cluster];
     assert.equal(pack.validatePack(), true, cluster);
     assert.equal(pack.pack.title.ko, titleByCluster[cluster]);
+    if (cluster.startsWith("contest-alternating-row-numbering") || cluster.startsWith("contest-decimal-rounding-boundaries") ||
+        cluster.startsWith("contest-exposed-cube-faces") || cluster.startsWith("contest-balance-weight-differences")) {
+      assert.equal(pack.pack.conceptPages.length, 1, cluster);
+      assert.equal(pack.pack.contentOrigin, "gfield-original-authored-contest-workbook");
+    }
     assert.equal(pack.pack.conceptPages[Number(anchor.slice(-1)) - 1].id, conceptId, cluster);
     assert.equal(pack.pack.workbookItems.length, regularCount, cluster);
     assert.equal(pack.pack.recheckItems.length, recheckCount, cluster);
@@ -100,8 +117,10 @@ test("new Grade 6 concept tags resolve to their exact workbook lessons", () => {
       }
     }
   }
-  for (const [cluster, itemId] of [["contest-checking-rules","fnd-rules-truth-01"],["contest-checking-rules","fnd-rules-calendar-01"],["contest-digit-occurrences","fnd-digit-occurrence-01"],["contest-cycle-paths","fnd-directed-pairs-01"]]) {
-    const pack = contestWorkbooks[cluster], item = pack.pack.workbookItems.find(candidate => candidate.id === itemId);
+  for (const [cluster, itemId] of [["contest-checking-rules","fnd-rules-truth-01"],["contest-checking-rules","fnd-rules-calendar-01"],["contest-digit-occurrences","fnd-digit-occurrence-01"],["contest-cycle-paths","fnd-directed-pairs-01"],
+    ["contest-alternating-row-numbering","fnd-alternating-row-numbering-01"],["contest-exposed-cube-faces","fnd-exposed-cube-faces-01"],["contest-exposed-cube-faces","fnd-exposed-cube-faces-02"],["contest-exposed-cube-faces","fnd-exposed-cube-faces-r01"],["contest-balance-weight-differences","fnd-balance-weight-differences-01"]]) {
+    const pack = contestWorkbooks[cluster], item = [...pack.pack.workbookItems, ...pack.pack.recheckItems].find(candidate => candidate.id === itemId);
+    assert.ok(item, cluster + ":" + itemId);
     for (const locale of ["ko", "en", "zh-Hans"]) assert.match(pack.renderVisual(item, locale, "student"), /<table class="contest-data-table"/);
   }
 });

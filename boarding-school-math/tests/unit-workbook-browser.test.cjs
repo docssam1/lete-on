@@ -18,6 +18,7 @@ const geometrySource=require("../learning/grade6-g-a-unit-workbook.js");
 const distributionSource=require("../learning/grade6-sp-b-unit-workbook.js");
 const grade7RatioSource=require("../learning/grade7-rp-a-unit-workbook.js");
 const grade7NumberSource=require("../learning/grade7-ns-a-unit-workbook.js");
+const contestFoundationSources=require("../learning/contest-foundations-workbooks.js");
 const root=path.resolve(__dirname,"..","..");
 let server,browser,baseUrl;
 function type(file){if(file.endsWith(".html"))return"text/html; charset=utf-8";if(file.endsWith(".css"))return"text/css; charset=utf-8";if(file.endsWith(".js"))return"text/javascript; charset=utf-8";return"application/octet-stream";}
@@ -581,5 +582,52 @@ test("a third contest concept prints on a new page with continuous numbering", a
     assert.deepEqual(await fraction.locator(":scope > *").allTextContents(), ["100a+10b+c", "999"]);
   } finally {
     await page.close();
+  }
+});
+
+test("four original Grade 6 mini-workbooks store completion locally and hide worked answers from student print", async function () {
+  const context = await browser.newContext({ viewport: { width: 794, height: 1123 } });
+  const page = await context.newPage();
+  const errors = errorsFor(page);
+  const clusters = ["contest-alternating-row-numbering", "contest-decimal-rounding-boundaries", "contest-exposed-cube-faces", "contest-balance-weight-differences"];
+  try {
+    for (const cluster of clusters) {
+      const source = contestFoundationSources[cluster];
+      await page.emulateMedia({ media: "screen" });
+      await page.goto(baseUrl + "?cluster=" + cluster + "&mode=workbook&audience=student&paper=A4&locale=ko");
+      await page.waitForFunction(() => document.getElementById("print-book")?.dataset.ready === "true");
+      assert.equal(await page.locator(".concept-card").count(), 1, cluster);
+      assert.equal(await page.locator(".book-problem").count(), 2, cluster);
+      assert.equal(await page.locator(".student-worked-solution").count(), 2, cluster);
+      assert.equal(await page.locator(".teacher-key,.teacher-move").count(), 0, cluster);
+      for (const item of source.pack.workbookItems) {
+        const card = page.locator('[data-item-id="' + item.id + '"]');
+        await card.locator(".answer-input").fill(source.formatResult(item));
+        await card.locator(".check-button").click();
+        assert.equal(await card.locator(".choice-feedback.correct").count(), 1, item.id);
+      }
+      assert.equal(await page.locator("#progress-chip").textContent(), "2 / 2", cluster);
+      assert.equal(await page.evaluate(key => localStorage.getItem(key), source.pack.completionKey), "complete-v1", cluster);
+      assert.equal(await page.locator('[data-mode="recheck"]').isEnabled(), true, cluster);
+      await page.locator('[data-mode="recheck"]').click();
+      assert.equal(await page.locator(".book-problem").count(), 1, cluster);
+
+      await page.goto(baseUrl + "?cluster=" + cluster + "&mode=workbook&audience=student&paper=A4&locale=en");
+      await page.waitForFunction(() => document.getElementById("print-book")?.dataset.ready === "true");
+      await page.emulateMedia({ media: "print" });
+      assert.equal(await page.locator(".student-worked-solution").evaluateAll(nodes => nodes.filter(node => getComputedStyle(node).display !== "none").length), 0, cluster);
+      assert.deepEqual(await page.locator(".book-page").evaluateAll(nodes => nodes.filter(node => node.scrollHeight > node.clientHeight + 1).length), 0, cluster);
+
+      await page.emulateMedia({ media: "screen" });
+      await page.goto(baseUrl + "?cluster=" + cluster + "&mode=workbook&audience=teacher&paper=A4&locale=zh-Hans");
+      await page.locator(".teacher-key").first().waitFor();
+      assert.equal(await page.locator(".teacher-key").count(), 2, cluster);
+      assert.equal(await page.locator(".answer-input,.student-worked-solution").count(), 0, cluster);
+      await page.emulateMedia({ media: "print" });
+      assert.deepEqual(await page.locator(".book-page").evaluateAll(nodes => nodes.filter(node => node.scrollHeight > node.clientHeight + 1).length), 0, cluster + " teacher");
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
   }
 });

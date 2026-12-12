@@ -10,6 +10,10 @@
   const trackLabel = tr("경시 개념 교재", "Contest concept workbook", "竞赛概念练习册");
   const checkLabel = tr("새 문제로 다시 확인하기", "Recheck with new problems", "用新题巩固");
   const hints = {
+    alternateRows: tr("앞 행에 번호를 몇 개 붙였는지 세고, 현재 행은 어느 쪽 끝에서 시작하는지 확인하세요.", "Count the labels in all earlier rows, then locate the starting end of the current row.", "先数前面各行一共有多少个编号，再找当前行从哪一端开始。"),
+    roundingBoundaries: tr("반올림한 자리의 단위부터 구하세요. 단위의 절반만큼 내려가고 올라가 경계를 확인해요.", "Find the place value used for rounding. Move half that unit down and up to find the boundaries.", "先确定舍入数位的单位，再向下和向上各移动半个单位找边界。"),
+    exposedLayers: tr("단면에서 맞닿은 면을 먼저 표시하세요. 길이 방향으로 붙어 있는 면도 확인해요.", "Mark the faces touching cubes within a slice, then check the faces along the length.", "先标出同一层内相贴的面，再检查沿长度方向相贴的面。"),
+    balanceDifferences: tr("추를 한 개씩 추가하며 두 접시의 추 무게 차를 써 보세요. 같은 무게는 한 번만 셉니다.", "Add the weights one at a time and record the difference between the pans. Count each mass once.", "逐个加进砝码，记录两盘砝码的质量差。相同质量只数一次。"),
     truthCases: tr("각 배열에서 참인 진술을 하나씩 표시하고, 개수가 조건과 같은지 확인하세요.", "Mark each true statement for an arrangement and check that the count is exactly the one required.", "在每一种排列中逐条标出真陈述，再检查数量是否恰好符合条件。"),
     comparePatterns: tr("두 규칙을 같은 첫 항에 적용하고 항 번호를 맞춰 비교하세요.", "Start both rules at the same first term and compare the values at matching term numbers.", "两条规则从相同的第1项开始，比较相同项号上的值。"),
     calendarInputs: tr("월 번호와 그달의 날짜 수를 서로 다른 칸에 적고, 해당 월에 적용할 규칙을 확인하세요.", "Write the month number and its length in separate cells, then check which rule applies to that month.", "把月份编号和该月天数分开填写，再确认这个月适用的规则。"),
@@ -120,7 +124,7 @@
     function validatePack() {
       const items = [...pack.workbookItems, ...pack.recheckItems];
       if (new Set(items.map(item => item.id)).size !== items.length || items.some(item =>
-        (typeof item.answer === "number" ? !Number.isSafeInteger(item.answer) : !/^-?\d{1,8}\/[1-9]\d{0,7}$/.test(item.answer)) || !strands[item.strand] ||
+        (typeof item.answer === "number" ? !Number.isSafeInteger(item.answer) : !/^-?\d{1,8}\/[1-9]\d{0,7}$/.test(item.answer) && !/^-?\d{1,8}\.\d{1,8}$/.test(item.answer)) || !strands[item.strand] ||
         !["ko", "en", "zh-Hans"].every(locale => item.prompt[locale] && item.solution[locale]))) {
         throw new Error("CONTEST_FOUNDATIONS_INVALID_ITEM");
       }
@@ -1674,7 +1678,7 @@
     conceptPages: [
       { title: tr("양의 정수에 적힌 숫자 수","Count digits written in positive integers","统计正整数写出的数字位数"), body: tr("수를 이어 쓸 때 숫자의 개수는 수 자체의 합과 다릅니다. 자릿수가 바뀌는 9|10, 99|100 같은 경계에서 범위를 나눈 뒤, 각 묶음의 정수 개수에 자릿수를 곱하세요. 마지막으로 묶음별 숫자 수를 더합니다.","The number of digits written is different from the sum of the integers. Split a range at digit changes such as 9|10 and 99|100. Multiply the count of integers in each group by its number of digits, then add.","连续书写整数时，数字位数总数并不是这些整数的和。先在9|10、99|100等位数变化处划分范围，再用每组整数个数乘以该组的位数，最后相加。"), example: tr("1부터 37까지는 한 자리 수 9개와 두 자리 수 28개입니다. 적힌 숫자는 9×1+28×2=65개예요.","From 1 to 37 there are 9 one-digit integers and 28 two-digit integers. The written digit count is 9×1+28×2=65.","从1到37有9个一位数和28个两位数，因此写出的数字共有9×1+28×2=65位。") },
       { title: tr("폭을 정해 숫자 묶음 붙이기","Append a block with a stated width","按指定宽度拼接数字块"), body: tr("현재 수 뒤에 폭 k인 숫자 묶음을 붙이면 현재 수의 각 자리가 왼쪽으로 k칸 이동합니다. 새 수는 현재 수×10ᵏ+묶음의 값이에요. 예를 들어 폭 2인 06은 6을 더하되 두 자리를 차지하므로 100을 곱합니다. 폭이 따로 없으면 한 자리 숫자로 읽고, 앞의 0을 임의로 만들지 않습니다.","Appending a width-k block shifts every current digit k places left: new value = current value × 10ᵏ + block value. A width-2 block 06 adds six but occupies two places, so multiply by 100. Without a stated width, read a single digit as one place; do not invent a leading zero.","拼接宽度为k的数字块时，原数各位向左移动k位：新数=原数×10ᵏ+数字块的值。例如宽度为2的06，数值是6但占两位，所以原数要乘100。若未说明宽度，就按一位数字处理，不要自行补前导零。"), example: tr("26 뒤에 한 자리 8을 붙이면 26×10+8=268입니다. 그 뒤 폭 2인 03을 붙이면 268×100+3=26803이 됩니다.","Append the one-digit block 8 to 26: 26×10+8=268. Then append the width-2 block 03: 268×100+3=26803.","在26后拼接一位数字8，得26×10+8=268。再拼接宽度为2的03，得268×100+3=26803。") },
-      { title: tr("4의 배수와 3·9의 배수","Divisibility by 4 and by 3 or 9","判断能否被4、3或9整除"), body: tr("정수는 끝 두 자리가 4의 배수이면 4로 나누어떨어지고, 각 자리 숫자의 합이 3 또는 9의 배수이면 각각 3 또는 9로 나누어떨어집니다. 가장 큰 수를 만들 때는 큰 앞자리를 먼저 고정하고 남은 숫자로 끝 두 자리 후보를 검사하세요. 숫자를 서로 다르게 쓰라는 조건이 없으면 중복을 제한하지 않습니다. 이 책의 배열 문제는 서로 다른 0이 아닌 숫자를 한 번씩 쓰라고 명시합니다.","An integer is divisible by 4 when its last two digits form a multiple of 4. It is divisible by 3 or 9 when its digit sum is a multiple of 3 or 9 respectively. To find the greatest arrangement, fix the largest possible prefix first and test final pairs from the remaining digits. Do not assume digits must be distinct unless stated; these exercises explicitly require distinct nonzero digits used once each.","整数的末两位组成4的倍数时，原数能被4整除；各位数字和是3或9的倍数时，原数分别能被3或9整除。求最大排列时先确定尽可能大的前缀，再用剩余数字检查末两位。除非题目说明，否则不要假设数字必须不同；本组排列题明确要求互不相同的非零数字各用一次。"), example: tr("1, 3, 6, 8을 한 번씩 써서 4와 3의 공배수인 가장 큰 수를 만들어요. 숫자의 합은 18이어서 3의 배수예요. 86으로 시작하면 끝의 13과 31이 모두 4의 배수가 아니에요. 다음으로 큰 83에 16을 붙이면 4의 배수가 되므로 8316이 가장 큽니다.","Use 1, 3, 6 and 8 once each to make the greatest number divisible by both 4 and 3. The digit sum is 18. Prefix 86 leaves 1 and 3, neither ending pair divisible by 4; prefix 83 can end in 16, giving 8316.","用1、3、6、8各一次组成最大的4和3的公倍数。数字和为18，满足3的条件。最大前缀86后剩1和3，末两位不能被4整除；前缀83可接16，得到8316。") }
+      { title: tr("4의 배수와 3·9의 배수","Divisibility by 4 and by 3 or 9","判断能否被4、3或9整除"), body: tr("정수는 끝 두 자리가 4의 배수이면 4로 나누어떨어지고, 각 자리 숫자의 합이 3 또는 9의 배수이면 각각 3 또는 9로 나누어떨어집니다. 가장 큰 수를 찾을 때는 앞자리가 큰 후보부터, 가장 작은 수를 찾을 때는 앞자리가 작은 후보부터 살펴보세요. 각 경우에 끝 두 자리와 각 자리 숫자의 합이 조건을 만족하는지 확인해요. 숫자를 서로 다르게 쓰라는 조건이 없으면 중복을 제한하지 않습니다. 이 책의 배열 문제는 서로 다른 0이 아닌 숫자를 한 번씩 쓰라고 명시합니다.","An integer is divisible by 4 when its last two digits form a multiple of 4. It is divisible by 3 or 9 when its digit sum is a multiple of 3 or 9 respectively. For the greatest number, start with the largest possible leading digits. For the smallest, try the smallest first. Check the last two digits and the digit sum for each candidate. Do not assume digits must be distinct unless stated; these exercises explicitly require distinct nonzero digits used once each.","整数的末两位组成4的倍数时，原数能被4整除；各位数字和是3或9的倍数时，原数分别能被3或9整除。求最大数时先试较大的开头数字，求最小数时先试较小的开头数字。对每个候选数检查末两位和各位数字和。除非题目说明，否则不要假设数字必须不同；本组排列题明确要求互不相同的非零数字各用一次。"), example: tr("1, 3, 6, 8을 한 번씩 써서 4와 3의 공배수인 가장 큰 수를 만들어요. 숫자의 합은 18이어서 3의 배수예요. 86으로 시작하면 끝의 13과 31이 모두 4의 배수가 아니에요. 다음으로 큰 83에 16을 붙이면 4의 배수가 되므로 8316이 가장 큽니다.","Use 1, 3, 6 and 8 once each to make the greatest number divisible by both 4 and 3. The digit sum is 18. Prefix 86 leaves 1 and 3, neither ending pair divisible by 4; prefix 83 can end in 16, giving 8316.","用1、3、6、8各一次组成最大的4和3的公倍数。数字和为18，满足3的条件。最大前缀86后剩1和3，末两位不能被4整除；前缀83可接16，得到8316。") }
     ],
     teacherObservation: tr("숫자 수 문제에서 9|10·99|100의 경계를 놓치지 않는지, 붙이기에서 폭과 값의 차이를 설명하는지, 가장 큰 수에서 앞자리 후보를 순서대로 검토하는지 확인하세요.","Check that learners split ranges at 9|10 and 99|100, distinguish block width from block value, and test prefixes in descending order when maximizing.","检查学生是否在9|10、99|100处划分范围，能否区分数字块的宽度与数值，以及求最大数时是否按前缀从大到小检验。"),
     reflection: tr("경계와 자릿값","Boundaries and place value","分界与位值"),
@@ -1884,7 +1888,186 @@
     foundation("directed-pairs-r01", "directedWalks", 2, tr("P, Q, R의 서로 다른 두 지점을 잇는 모든 방향 이동을 한 번씩 해야 합니다. 이미 P→Q→R→P→R을 걸었어요. 다시 지나온 방향으로 이동할 수 없을 때 몇 번 더 이동하면 되나요?", "Use every directed move between P, Q and R once. You have walked P→Q→R→P→R. How many more moves are needed if no arrow can be repeated?", "P、Q、R之间每种不同起终点的有向移动都要走一次。已走P→Q→R→P→R。每个方向只能用一次，还需走几步？"), tr("이미 PQ, QR, RP, PR을 지나왔어요. 남은 방향 이동은 RQ와 QP입니다. 현재 R에 있으므로 R→Q→P로 두 번 더 가면 됩니다.", "PQ, QR, RP and PR have already been used. The remaining arrows are RQ and QP. From R, walk R→Q→P, taking two more moves.", "已走PQ、QR、RP、PR。还剩RQ与QP。从R沿R→Q→P再走两步即可。"), true)
   ],renderFoundationsVisual);
 
+  function renderMiniWorkbookTable(caption, headings, rows, locale) {
+    const label = text(caption, locale);
+    const header = headings.map(heading => `<th scope="col">${markupText(text(heading, locale))}</th>`).join("");
+    const body = rows.map(row => `<tr>${row.map((value, column) => {
+      const cell = markupText(typeof value === "string" ? value : text(value, locale));
+      return column === 0 ? `<th scope="row">${cell}</th>` : `<td>${cell}</td>`;
+    }).join("")}</tr>`).join("");
+    return `<table class="contest-data-table" aria-label="${markupText(label)}"><caption>${markupText(label)}</caption><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table>`;
+  }
+
+  const miniWorkbookVisuals = Object.freeze({
+    "fnd-alternating-row-numbering-01": { kind: "row-grid", width: 5, rowCount: 3 },
+    "fnd-alternating-row-numbering-02": { kind: "row-grid", width: 8, rowCount: 2 },
+    "fnd-alternating-row-numbering-r01": { kind: "row-grid", width: 6, rowCount: 4 },
+    "fnd-exposed-cube-faces-01": { kind: "stepped-layers" },
+    "fnd-exposed-cube-faces-02": { kind: "cuboid-slices", length: 3 },
+    "fnd-exposed-cube-faces-r01": { kind: "cuboid-slices", length: 5 },
+    "fnd-balance-weight-differences-01": { kind: "signed-weight" },
+    "fnd-balance-weight-differences-02": { kind: "signed-weight" },
+    "fnd-balance-weight-differences-r01": { kind: "signed-weight" }
+  });
+  function renderMiniWorkbookVisual(item, locale) {
+    const model = miniWorkbookVisuals[item.id];
+    if (!model) return "";
+    if (model.kind === "row-grid") {
+      const caption = tr(`위에서 아래로 세는 ${model.rowCount}행 격자 · 열은 왼쪽부터`,
+        `${model.rowCount} rows from top to bottom · columns from the left`,
+        `从上到下共${model.rowCount}行 · 列从左侧开始`);
+      const headings = [tr("행", "Row", "行"), ...Array.from({ length: model.width }, (_, index) => tr(String(index + 1), String(index + 1), String(index + 1)))];
+      const rows = Array.from({ length: model.rowCount }, (_, index) => {
+        const rowNumber = index + 1;
+        const direction = rowNumber % 2 ? "→" : "←";
+        return [tr(`${rowNumber}행 ${direction}`, `Row ${rowNumber} ${direction}`, `第${rowNumber}行 ${direction}`), ...Array.from({ length: model.width }, () => tr("□", "□", "□"))];
+      });
+      return renderMiniWorkbookTable(caption, headings, rows, locale);
+    }
+    if (model.kind === "stepped-layers") {
+      const caption = tr("길이 방향으로 반복되는 L자 단면", "Repeated L-shaped cross-sections along the length", "沿长度方向重复的L形截面");
+      const rows = [1, 2, 3].map(layer => [tr(`${layer}층`, `Layer ${layer}`, `第${layer}层`),
+        tr("1행: 1·2·3열; 2행: 1열; 3행: 1열", "Row 1: columns 1, 2, 3; row 2: column 1; row 3: column 1", "第1行：第1、2、3列；第2行：第1列；第3行：第1列")]);
+      return renderMiniWorkbookTable(caption,
+        [tr("길이 방향 x층", "Length layer x", "沿长度方向的x层"), tr("단면에서 차지하는 칸", "Occupied cells in the cross-section", "截面中的占用格")], rows, locale);
+    }
+    if (model.kind === "cuboid-slices") {
+      const caption = tr("길이 방향 끝층과 안쪽층", "End and interior slices along the length", "沿长度方向的端层与内部层");
+      const interiorPositions = Array.from({ length: model.length - 2 }, (_, index) => index + 2).join("·");
+      const rows = [
+        [tr("끝층", "End slices", "端层"), `1·${model.length}`, tr("길이 방향 면 1개가 드러나요", "1 face from the length direction is exposed", "沿长度方向露出1个面")],
+        [tr("안쪽층", "Interior slices", "内部层"), interiorPositions, tr("길이 방향 면은 드러나지 않아요", "No face from the length direction is exposed", "沿长度方向没有露出的面")]
+      ];
+      return renderMiniWorkbookTable(caption,
+        [tr("층", "Slice", "层"), tr("층 번호", "Slice numbers", "层号"), tr("길이 방향의 면", "Faces along the length", "长度方向的面")], rows, locale);
+    }
+    const caption = tr("마지막 추 c를 놓는 위치에 따른 부호 차", "Update a signed difference when adding the final weight c", "加入最后一个砝码c时如何更新带符号的差");
+    const rows = [
+      [tr("사용하지 않음", "Unused", "不使用"), tr("d를 그대로 둬요", "Keep d", "保留d")],
+      [tr("물체 반대쪽 접시", "Pan opposite the object", "物体对侧的秤盘"), "d + c"],
+      [tr("물체가 있는 접시", "Pan with the object", "放物体的秤盘"), "d − c"]
+    ];
+    return renderMiniWorkbookTable(caption,
+      [tr("마지막 추", "Final weight", "最后一个砝码"), tr("새 부호 차", "New signed difference", "新的带符号差")], rows, locale);
+  }
+
+  const alternatingRowsWorkbook = foundationWorkbook("contest-alternating-row-numbering", {
+    title: tr("방향이 번갈아 바뀌는 행의 번호", "Number rows in alternating directions", "按交替方向给各行编号"),
+    subtitle: tr("행을 위에서 아래로 세고, 짝수 행은 반대쪽에서 시작해요.", "Number rows from top to bottom, starting at the opposite end on even rows.", "从上到下排列各行，偶数行从另一端开始编号。"),
+    scopeNotice: tr("모든 행의 칸 수가 같고, 행과 열 번호는 1부터 시작합니다. 답에는 문제에서 요구한 번호나 열만 쓰세요.", "Every row has the same width. Row and column numbers start at 1. Give only the requested number or column.", "每行宽度相同，行号和列号都从1开始。只填写题目所求的编号或列号。"),
+    conceptPages: [{
+      id: "alternating-row-numbering", title: tr("행마다 방향을 바꾸어 세기", "Reverse direction on every other row", "每隔一行改变计数方向"),
+      body: tr("행은 위에서 아래로, 열은 왼쪽에서 오른쪽으로 1부터 세어요. 한 행을 다 채우면 다음 행으로 내려갑니다. 홀수 행은 왼쪽에서 오른쪽으로, 짝수 행은 오른쪽에서 왼쪽으로 번호를 붙여요. 각 행이 완전히 차 있으므로 앞 행들이 차지한 칸 수를 먼저 세고, 현재 행에서 방향에 맞게 위치를 찾아요.",
+        "Count rows from top to bottom and columns from left to right, starting at 1. Finish one row before moving down. Number odd rows from left to right and even rows from right to left. Since every row is full, count the cells in all earlier rows first, then locate the requested position in the current direction.",
+        "行从上到下编号，列从左到右编号，均从1开始。先排满一行，再移到下一行。奇数行从左向右编号，偶数行从右向左编号。每行都排满，所以先数完前面各行的格子，再按当前行的方向找位置。"),
+      example: tr("한 행에 5칸이면 첫째 행은 1, 2, 3, 4, 5입니다. 둘째 행은 오른쪽 끝부터 6, 7, 8, 9, 10으로 붙어요. 왼쪽부터 둘째 칸은 9입니다. 한 행이 5칸이므로 둘째 행을 시작하기 전에 5칸을 세었다는 점을 먼저 확인해요.",
+        "With 5 seats in a row, the first row is 1, 2, 3, 4, 5. The second row is numbered from the right: 6, 7, 8, 9, 10. The second seat from the left is 9. First account for the 5 seats in the completed row.",
+        "每行有5个座位时，第一行从左到右是1、2、3、4、5。第二行从右端开始编号，依次为6、7、8、9、10。从左数第2个座位是9。先数完已经排满的第一行，共5个座位。")
+    }],
+    teacherObservation: tr("행을 먼저 위에서 아래로 찾은 뒤, 현재 행이 홀수인지 짝수인지 확인하게 하세요. 열은 항상 왼쪽부터 센다는 점도 확인하세요.", "Have the learner locate the row first, check whether it is odd or even, and remember that columns are always counted from the left.", "先让学生从上到下确定行，再判断行号是奇数还是偶数，并提醒列号始终从左侧开始。"),
+    reflection: tr("행 번호와 열 번호", "Row and column numbers", "行号与列号"),
+    reflectionPrompt: tr("행의 폭을 바꾸면 앞 행들이 차지하는 칸 수가 어떻게 달라지는지 설명하세요.", "Explain how changing the row width changes the number of cells in earlier rows.", "说明改变每行宽度后，前面各行所占的格子数怎样变化。")
+  }, { alternateRows: tr("번갈아 세는 행 번호", "Alternating-row numbering", "交替方向的行编号") }, [
+    foundation("alternating-row-numbering-01", "alternateRows", 12,
+      tr("전시실 좌석은 한 줄에 5개씩 있습니다. 좌석 번호는 첫째 줄 왼쪽부터 시작해 홀수 줄은 왼쪽에서, 짝수 줄은 오른쪽에서 붙입니다. 셋째 줄에서 왼쪽부터 둘째 좌석의 번호는 무엇인가요?", "An exhibition hall has 5 seats in each row. Number the first row from the left, then number odd rows left to right and even rows right to left. What is the number of the second seat from the left in row 3?", "展厅每行有5个座位。第一行从左侧开始编号，奇数行从左向右，偶数行从右向左。第3行从左数第2个座位的编号是多少？"),
+      tr("첫 두 행에는 2×5=10개 좌석이 있어요. 셋째 행은 홀수 행이라 왼쪽부터 11, 12, 13, 14, 15입니다. 둘째 좌석 번호는 12입니다.", "The first two rows contain 2×5=10 seats. Row 3 is odd, so its labels from the left are 11, 12, 13, 14, 15. The second seat is number 12.", "前两行共有2×5=10个座位。第3行是奇数行，从左向右编号为11、12、13、14、15。第2个座位的编号是12。")),
+    foundation("alternating-row-numbering-02", "alternateRows", 5,
+      tr("행사장의 등록 좌석은 한 줄에 8개씩입니다. 첫째 줄은 왼쪽부터, 둘째 줄은 오른쪽부터 이어서 번호를 붙여요. 번호 12는 둘째 줄에서 왼쪽부터 몇 번째 자리에 있나요?", "A check-in table has 8 places in each row. The first row is numbered from left to right, and the second row starts at the right. In which column from the left is label 12 in row 2?", "登记桌每行有8个位置。第一行从左向右编号，第二行从右端开始。第2行的编号12在从左数第几列？"),
+      tr("첫째 줄에는 1부터 8까지, 둘째 줄에는 9부터 16까지 번호를 붙여요. 둘째 줄을 왼쪽부터 읽으면 16, 15, 14, 13, 12, 11, 10, 9입니다. 번호 12는 왼쪽에서 다섯 번째 자리에 있어요.", "Row 1 uses 1 to 8, so row 2 uses 9 to 16. From the left, row 2 reads 16, 15, 14, 13, 12, 11, 10, 9. Label 12 is in column 5.", "第1行使用1至8，所以第2行使用9至16。从左向右看，第2行依次是16、15、14、13、12、11、10、9。编号12在第5列。")),
+    foundation("alternating-row-numbering-r01", "alternateRows", 3,
+      tr("정원 표찰은 한 행에 6개씩 놓고 첫째 행은 왼쪽부터 번호를 붙입니다. 넷째 행은 오른쪽에서 왼쪽으로 번호를 붙였어요. 표찰 22는 넷째 행에서 왼쪽부터 몇 번째 열인가요?", "Garden labels are arranged 6 to a row. Row 1 is numbered from the left, so row 4 is numbered from the right. In which column from the left is label 22 in row 4?", "花园标签每行摆放6个。第1行从左侧开始编号，因此第4行从右向左编号。第4行的标签22在从左数第几列？"),
+      tr("앞 세 행에는 3×6=18개 표찰이 있습니다. 넷째 행은 왼쪽부터 24, 23, 22, 21, 20, 19이므로 22는 셋째 열입니다.", "The first three rows contain 3×6=18 labels. Row 4 reads 24, 23, 22, 21, 20, 19 from the left, so 22 is in column 3.", "前三行共有3×6=18个标签。第4行从左向右是24、23、22、21、20、19，所以22在第3列。"), true)
+  ], renderMiniWorkbookVisual);
+
+  const decimalBoundariesWorkbook = foundationWorkbook("contest-decimal-rounding-boundaries", {
+    title: tr("반올림하기 전 수의 범위", "Find the range before rounding", "求四舍五入前的数值范围"),
+    subtitle: tr("반올림 결과를 만드는 수의 아래끝과 위끝을 찾아요.", "Find the lower and upper boundaries that give a rounded value.", "找出会得到指定四舍五入结果的下界和上界。"),
+    scopeNotice: tr("0 이상의 소수를 다루며, 정확히 중간에 있는 수는 위로 반올림합니다. 답은 정확한 소수 또는 정수로 쓰세요.", "Use nonnegative decimals and round an exact halfway value up. Give an exact decimal or integer.", "只考虑非负小数，恰好在中间的数向上舍入。答案写精确小数或整数。"),
+    conceptPages: [{
+      id: "decimal-rounding-boundaries", title: tr("반 단위만큼 아래와 위로", "Move half a unit either way", "向下与向上各取半个单位"),
+      body: tr("소수 첫째 자리까지 반올림할 때 한 단위는 0.1이고 그 절반은 0.05예요. 반올림한 값에서 0.05를 빼면 범위의 낮은 쪽 끝이, 0.05를 더하면 높은 쪽 끝이 나와요. 0 이상인 수만 다룰 때는 음수를 범위에서 뺍니다. 중간값은 위로 반올림하므로 아래끝은 포함하고 위끝은 포함하지 않아요. 따라서 6.3으로 반올림되는 수는 6.25 ≤ x < 6.35입니다. 이 구간 안의 수는 모두 6.3으로 반올림되고, 6.35는 6.4로 반올림돼요.",
+        "When rounding to the nearest tenth, one unit is 0.1 and half a unit is 0.05. Subtract 0.05 for the lower boundary and add 0.05 for the upper boundary. With nonnegative inputs, exclude any values below zero. A halfway value rounds up, so include the lower endpoint but exclude the upper one. Thus 6.25 ≤ x < 6.35 rounds to 6.3; 6.35 rounds to 6.4.",
+        "四舍五入到最接近的十分位时，一个单位是0.1，半个单位是0.05。把舍入后的数减去0.05得到下界，加上0.05得到上界。如果只考虑非负数，就舍去小于0的部分。中间值向上舍入，因此包含下界、不包含上界。所以6.25 ≤ x < 6.35的数会舍入为6.3，而6.35会舍入为6.4。"),
+      example: tr("6.3의 아래끝은 6.3−0.05=6.25이고 위끝은 6.3+0.05=6.35예요. 6.25는 6.3으로 올라가지만 6.35는 6.4로 올라가므로 범위는 6.25 ≤ x < 6.35입니다.",
+        "For 6.3, the boundaries are 6.3−0.05=6.25 and 6.3+0.05=6.35. The lower midpoint rounds up to 6.3, while the upper midpoint rounds up to 6.4. The range is 6.25 ≤ x < 6.35.",
+        "6.3的下界是6.3−0.05=6.25，上界是6.3+0.05=6.35。下端中间值向上舍入为6.3，上端中间值向上舍入为6.4。因此范围是6.25 ≤ x < 6.35。")
+    }],
+    teacherObservation: tr("요청한 자리의 절반 단위를 사용했는지, 아래끝을 포함하고 위끝을 제외했는지 확인하세요. 연속 구간에는 가장 큰 수가 없으며, 소수 자리의 정밀도가 주어진 경우에만 가장 큰 기록값을 찾을 수 있어요.", "Check the half-unit for the requested place, include the lower endpoint and exclude the upper endpoint. A continuous interval has no greatest value; ask for one only when a decimal precision is specified.", "检查是否使用了所求数位的半个单位，并确认包含下界、不包含上界。连续区间没有最大值；只有题目指定小数精度时才求最大的可记录值。"),
+    reflection: tr("어느 끝의 수가 범위에 들어갈까요?", "Check the endpoints", "检查端点是否包含"),
+    reflectionPrompt: tr("범위의 양 끝에 있는 수를 각각 반올림하고, 둘 중 어느 수가 범위에 들어가는지 설명하세요.", "Explain why both halfway values cannot belong to the same rounding interval.", "说明为什么两个中间值不能同时属于同一个四舍五入范围。")
+  }, { roundingBoundaries: tr("반올림 전 범위", "Range before rounding", "四舍五入前的范围") }, [
+    foundation("decimal-rounding-boundaries-01", "roundingBoundaries", "4.75",
+      tr("어떤 수를 소수 첫째 자리까지 반올림하면 4.8입니다. 반올림하기 전 수 중 가장 작은 수를 소수로 쓰세요.", "A number rounds to 4.8 to the nearest tenth. Write the lower boundary before rounding as a decimal.", "某个数四舍五入到十分位后是4.8。用小数写出原来的数的最小可能值。"),
+      tr("0.1의 절반은 0.05입니다. 4.8−0.05=4.75이고, 이 중간값은 위로 반올림되어 4.8이 되므로 아래끝을 포함합니다.", "Half of 0.1 is 0.05. The lower boundary is 4.8−0.05=4.75. It rounds up to 4.8, so the lower endpoint is included.", "0.1的一半是0.05。下界为4.8−0.05=4.75。这个中间值向上舍入为4.8，因此包含下界。")),
+    foundation("decimal-rounding-boundaries-02", "roundingBoundaries", "2.44",
+      tr("소수 둘째 자리까지 있는 수 x를 소수 첫째 자리까지 반올림하면 2.4입니다. x가 될 수 있는 가장 큰 수는 얼마인가요?", "The number x has two decimal places. It rounds to 2.4 to the nearest tenth. What is the greatest possible value of x?", "两位小数x四舍五入到十分位后是2.4。x的最大可能值是多少？"),
+      tr("2.4로 반올림되는 범위는 2.35 ≤ x < 2.45입니다. 소수 둘째 자리 수는 0.01씩 움직여요. 위끝 2.45는 포함되지 않으므로 그 바로 전 값인 2.44가 가장 큽니다.", "The interval is 2.35 ≤ x < 2.45. Hundredth-place values increase by 0.01. Since 2.45 is excluded, the greatest recorded value is 2.44.", "范围是2.35 ≤ x < 2.45。百分位数每次增加0.01。上界2.45不包含，所以最大的记录值是2.44。")),
+    foundation("decimal-rounding-boundaries-r01", "roundingBoundaries", 10,
+      tr("소수 둘째 자리까지 기록한 값들을 가장 가까운 0.1로 반올림합니다. 8.2가 되는 값의 범위는 8.15 ≤ x < 8.25입니다. 이 범위에 들어가는 소수 둘째 자리 값은 몇 개인가요?", "Values recorded to the nearest hundredth are rounded to the nearest tenth. The values that round to 8.2 satisfy 8.15 ≤ x < 8.25. How many hundredth-place values are in this interval?", "把记录到百分位的数四舍五入到最接近的十分位。舍入为8.2的范围是8.15 ≤ x < 8.25。这个范围内有多少个百分位数？"),
+      tr("아래끝 8.15는 포함하고 위끝 8.25는 빼요. 따라서 8.15, 8.16, …, 8.24를 셉니다. 8.15부터 8.24까지는 10개입니다.", "Include 8.15 and exclude 8.25. The hundredth-place values are 8.15, 8.16, …, 8.24. There are 10 values.", "包含8.15但不包含8.25。百分位数为8.15、8.16、……、8.24，共10个。"), true)
+  ]);
+
+  const exposedCubeFacesWorkbook = foundationWorkbook("contest-exposed-cube-faces", {
+    title: tr("겉으로 드러난 면과 층별 세기", "Count exposed cube faces by layers", "按层数小正方体露在外面的面"),
+    subtitle: tr("붙어 있는 면은 빼고, 끝층과 안쪽층을 나누어 세어요.", "Exclude joined faces and count end and interior layers separately.", "不计相贴的面，分别统计端层与内部层。"),
+    scopeNotice: tr("작은 정육면체를 면끼리 맞닿게 붙입니다. 바깥으로 드러난 모든 면만 칠하고, 붙어 맞닿은 단위 면은 칠하지 않습니다. 답은 작은 정육면체의 개수입니다.", "Unit cubes are joined face to face. Paint every exterior face; do not paint faces glued against another cube. Give the number of unit cubes.", "小正方体沿整面粘在一起。只涂外露的面，不涂与其他小正方体相贴的单位面。答案写小正方体的个数。"),
+    conceptPages: [{
+      id: "exposed-cube-faces", title: tr("끝층과 안쪽층을 나누기", "Separate end and interior layers", "区分端层与内部层"),
+      body: tr("작은 정육면체 하나마다 위·아래·앞·뒤·왼쪽·오른쪽 이웃을 확인해요. 이웃이 없는 면은 바깥으로 드러나 칠해지고, 다른 정육면체와 붙은 면은 칠해지지 않아요. 이웃이 k개이면 드러난 면은 6−k개입니다. 같은 단면이 길이 방향으로 반복되면, 끝층에는 그 방향으로 바깥 면이 하나 더 있고 안쪽층의 해당 면은 다른 층과 맞닿아요. 층을 차례로 세면 같은 정육면체를 두 번 세지 않습니다.",
+        "For each unit cube, check its neighbours above, below, in front, behind, left and right. A face with no neighbouring cube is exterior and painted; a joined face is not. If a cube has k neighbours, it has 6−k painted faces. If all slices have the same cross-section, each end slice has one extra exposed face along the length. In the interior, those faces touch adjoining slices. Counting one layer at a time counts each cube once.",
+        "逐个检查小正方体上、下、前、后、左、右的邻居。没有邻居的一面露在外面并被涂色；与其他小正方体相贴的一面不涂色。若一个小正方体有k个邻居，它露在外面的面数是6−k。如果各层的截面相同，端层沿长度方向多一个外露面，内部层在这个方向的面与相邻层相贴。逐层统计，每个小正方体只数一次。"),
+      example: tr("가로 4, 세로 3, 높이 3인 완전한 직육면체를 생각해요. 길이 4인 방향으로 네 층을 나눕니다. 두 끝층에는 길이 방향의 바깥 면이 하나씩 더 있어요. 각 3×3 끝층에서는 네 모서리와 네 변 가운데 칸, 모두 8개가 적어도 두 면 칠해집니다. 두 안쪽층에서는 모서리 블록 네 개씩이 정확히 두 면 칠해져요. 적어도 두 면 칠해진 블록은 2×8+2×4=24개이고, 정확히 두 면 칠해진 블록은 끝층 변 가운데 8개와 안쪽층 모서리 8개를 합쳐 16개입니다.",
+        "A full 4×3×3 cuboid has four slices along its length. Each end slice has one extra exterior face. In each 3×3 end slice, four corner cubes and four non-corner edge cubes have at least two painted faces: 8 per end. In each of the two interior slices, the four corner cubes have exactly two painted faces. Thus 2×8+2×4=24 cubes have at least two painted faces. Exactly two painted faces occur on 8 end-edge cubes and 8 interior-corner cubes, giving 16.",
+        "用小正方体拼成4×3×3的完整长方体，沿长度方向分成4层。两个端层各多一个外露面。每个3×3端层中，四个角块和四个非角边块至少有两个涂色面，每端层共8个。两个内部层中，每层四个角块恰有两个涂色面。因此，至少有两个涂色面的共有2×8+2×4=24个。恰有两个涂色面的有端层边中块8个和内部角块8个，共16个。")
+    }],
+    teacherObservation: tr("각 정육면체에서 다른 정육면체와 맞닿는 면을 먼저 표시하게 하세요. 끝층과 안쪽층을 나누어 세고, 두 면 이상인 경우와 정확히 두 면인 경우를 구분하는지 확인하세요.", "Ask learners to check the six possible neighbours of each cube, then separate end and interior slices. Check that each cube is counted once and that ‘at least two’ is not confused with ‘exactly two’.", "先让学生检查每个小正方体六个方向的邻居，再按端层与内部层分类。检查每个小正方体是否只计一次，并区分“至少两个”和“恰好两个”。"),
+    reflection: tr("이웃이 없는 면", "Faces without neighbours", "没有邻居的面"),
+    reflectionPrompt: tr("입체도형의 모서리와 면 한가운데에 있는 정육면체를 비교해요. 서로 맞닿은 면의 수와 드러난 면의 수가 각각 어떻게 다른지 설명하세요.", "Compare the neighbours of an edge cube and a face-centre cube. Explain why their numbers of exposed faces differ.", "比较棱边块与面中间块的邻居数，并说明它们露出的面数为什么不同。")
+  }, { exposedLayers: tr("층별로 드러난 면", "Exposed faces by layer", "各层的外露面") }, [
+    foundation("exposed-cube-faces-01", "exposedLayers", 3,
+      tr("작은 정육면체로 길이 방향 3층을 만들었습니다. 각 층의 단면은 똑같은 L자 모양으로, 1행에는 1·2·3열, 2행에는 1열, 3행에는 1열이 있습니다. 바깥 면을 모두 칠하고 붙은 면은 칠하지 않았을 때, 칠해진 면이 정확히 두 개인 작은 정육면체는 몇 개인가요?", "A stepped solid has 3 layers along its length. Each cross-section is the same L shape: row 1 occupies columns 1, 2 and 3; rows 2 and 3 occupy column 1. After painting all exterior faces but not joined faces, how many unit cubes have exactly two painted faces?", "一个阶梯形立体沿长度方向有3层。每层截面都是相同的L形：第1行占第1、2、3列，第2、3行各占第1列。涂完所有外露面且不涂相贴面后，恰有两个涂色面的小正方体有多少个？"),
+      tr("먼저 가운데층을 봅니다. 각 블록에는 길이 방향 이웃이 두 개 있어요. L자 단면에서 첫째 행의 왼쪽 두 칸과 둘째 행 첫 칸은 단면 이웃도 두 개씩 있어, 이웃이 모두 네 개이고 칠해진 면은 두 개입니다. 나머지 두 칸은 단면 이웃이 하나라 칠해진 면이 세 개예요. 가운데층에서 목표 블록은 3개입니다. 끝층은 길이 방향 면이 하나 더 드러나므로 목표 블록이 없습니다. 답은 3개입니다.", "In the middle layer, every cube has two neighbours along the length. The first two cells of row 1 and the first cell of row 2 each have two more cross-section neighbours, making four neighbours and two painted faces. The other two cells have one cross-section neighbour, so each has three painted faces. The middle layer contributes 3 cubes. Each end layer has one extra exposed face, so it contributes none. The answer is 3.", "先看中间层：每个小正方体沿长度方向都有两个邻居。第1行前两格和第2行第1格各有两个截面邻居，因此共有4个邻居、露出2个涂色面。其余两格各有一个截面邻居，因此露出3个涂色面。中间层有3个目标小正方体。两个端层各多一个外露面，不增加目标数量。答案是3个。")),
+    foundation("exposed-cube-faces-02", "exposedLayers", 12,
+      tr("완전한 3×3×3 정육면체의 바깥 면을 모두 칠하고 작은 정육면체를 분리했습니다. 정확히 두 면이 칠해진 작은 정육면체는 몇 개인가요?", "Paint every exterior face of a full 3×3×3 cuboid, then separate the unit cubes. How many have exactly two painted faces?", "把完整的3×3×3长方体所有外表面涂色，再拆开小正方体。恰有两个涂色面的小正方体有多少个？"),
+      tr("길이 방향으로 두 끝층과 가운데층을 봅니다. 각 3×3 끝층에는 길이 방향 면이 하나 더 칠해져요. 단면의 변 가운데 네 칸은 단면에서 면 하나가 드러나므로 전체 두 면이 칠해져, 두 끝층에서 2×4=8개입니다. 가운데층에는 길이 방향 면이 없고 네 모서리만 단면의 두 면이 드러나므로 4개입니다. 모두 8+4=12개입니다.", "Consider the two end slices and the middle slice. Each 3×3 end slice has one painted face along the length. Its four non-corner edge cubes have one more exposed face in the cross-section, giving 2×4=8. The middle slice has no painted length face; its four corners have two exposed cross-section faces. Total: 8+4=12.", "沿长度方向看两个端层和中间层。每个3×3端层多一个长度方向的涂色面；截面边中间的4个小正方体各再露出一个截面面，两端层共2×4=8个。中间层没有长度方向的涂色面，只有4个角块露出两个截面面。共8+4=12个。")),
+    foundation("exposed-cube-faces-r01", "exposedLayers", 24,
+      tr("완전한 5×3×4 직육면체의 바깥 면을 모두 칠했습니다. 길이 방향은 5층입니다. 작은 정육면체 중 정확히 두 면이 칠해진 것은 몇 개인가요? 끝층과 안쪽층을 나누어 세고, 각 정육면체는 한 번만 세세요.", "Paint every exterior face of a full 5×3×4 cuboid, with 5 layers along its length. How many unit cubes have exactly two painted faces? Count end and interior slices separately, counting each cube once.", "把完整的5×3×4长方体所有外表面涂色，长度方向有5层。恰有两个涂色面的小正方体有多少个？请分别统计端层和内部层，每个小正方体只数一次。"),
+      tr("단면은 3×4입니다. 끝층은 길이 방향 면이 하나 더 칠해지므로, 단면의 변 위에서 꼭짓점을 뺀 칸에 놓인 정육면체만 두 면이 칠해져요. 끝층마다 6개씩 있어 2×6=12개입니다. 안쪽층에는 길이 방향으로 칠해진 면이 없으므로 단면의 네 꼭짓점에 있는 정육면체만 두 면이 칠해집니다. 안쪽층은 3개이고 각 층에 4개씩 있어 3×4=12개예요. 합은 12+12=24개입니다.", "The cross-section is 3×4. An end slice adds one painted face along the length, so cubes with exactly one exposed cross-section face—non-corner edge cubes—have exactly two in total. There are 6 in each end slice, giving 2×6=12. Interior slices have no painted length face, so only the four cross-section corners have exactly two painted faces. There are 3 interior slices, giving 3×4=12. Total: 12+12=24.", "截面是3×4。端层沿长度方向多一个涂色面，因此截面恰有一个外露面的非角边块总共恰有两个涂色面。每个端层有6个，共2×6=12个。内部层沿长度方向没有涂色面，只有截面四个角块恰有两个涂色面。3个内部层共有3×4=12个。总数为12+12=24个。"), true)
+  ], renderMiniWorkbookVisual);
+
+  const balanceDifferencesWorkbook = foundationWorkbook("contest-balance-weight-differences", {
+    title: tr("양팔저울로 잴 수 있는 무게", "Find weights with a two-pan balance", "用天平求可称出的质量"),
+    subtitle: tr("추의 부호 있는 차를 만들고 같은 양은 한 번만 세어요.", "Form signed differences and count each measurable mass once.", "计算砝码的带符号差，并把相同质量只计一次。"),
+    scopeNotice: tr("물체는 한쪽 접시에 둡니다. 각 추는 한 번씩만 사용하고, 어느 접시에 놓거나 사용하지 않을 수 있습니다. 양수인 차의 크기가 잴 수 있는 질량이며 0은 세지 않습니다. 단위는 g입니다.", "Place the object on one pan. Use each weight at most once, on either pan or not at all. The magnitude of a nonzero signed difference is a measurable mass; exclude zero. Use g throughout.", "把物体放在一个秤盘上。每个砝码最多使用一次，可以放在任一秤盘，也可以不用。非零带符号差的绝对值是可称出的质量；不计0。全程使用g作单位。"),
+    conceptPages: [{
+      id: "balance-weight-differences", title: tr("두 추의 부호 차에서 시작하기", "Start with signed differences from two weights", "从两个砝码的带符号差开始"),
+      body: tr("물체가 있는 쪽의 추 무게를 물체 반대쪽의 추 무게에서 뺀 값을 d라고 해요. d가 양수이면 물체가 그만큼 무거울 때 저울이 균형을 이룹니다. d가 음수이면 추의 위치를 모두 서로 바꿔 |d|만큼 잴 수 있어요. 처음 두 추로 가능한 부호 차를 적고, 새 추 c를 더할 때는 각 기존 차 d에 대해 그대로 두기, d+c, d−c를 만듭니다. 마지막에 절댓값을 취하고 0을 빼며 중복된 양수 질량을 하나로 합쳐요.",
+        "Let d be the mass of the weights on the opposite pan minus the mass of the weights on the object's pan. If d is positive, an object of mass d balances the scale. If d is negative, swap all weights between the two pans to measure |d|. List the signed differences from the first two weights. When adding a new weight c, keep each old difference d, form d+c and form d−c. Finally take absolute values, remove zero and merge repeated positive masses.",
+        "把物体对侧秤盘上砝码的总质量减去物体同侧砝码的总质量，记为d。若d为正，质量为d的物体能使天平平衡。若d为负，把两侧的砝码全部对调就能称出|d|。先列出前两个砝码形成的带符号差；加入新砝码c时，对每个旧差d分别保留d、计算d+c和d−c。最后取绝对值，去掉0，并把重复的正质量合并为一个。"),
+      example: tr("추는 2g와 5g입니다. 두 추를 반대쪽 접시에 놓으면 2−5=−3g이고, 질량은 절댓값인 3g예요. 같은 쪽에 놓으면 2+5=7g입니다. 한 추씩 쓰면 2g와 5g도 잴 수 있어요. 0을 빼고 중복을 합치면 2g, 3g, 5g, 7g입니다.",
+        "With weights of 2g and 5g, placing them on opposite pans gives 2−5=−3g, whose magnitude is 3g. Placing them on the same side gives 2+5=7g. Using one at a time gives 2g and 5g. Excluding zero and duplicates, the measurable masses are 2g, 3g, 5g and 7g.",
+        "使用2g和5g砝码时，把它们放在不同秤盘可得2−5=−3g，质量为3g；放在同一侧可得2+5=7g。单独使用可称得2g或5g。排除0并去重后，可称出的质量是2g、3g、5g、7g。")
+    }],
+    teacherObservation: tr("물체를 한쪽 접시에 두었는지, 각 추를 한 번 이하로 사용했는지 확인하세요. 음수 차도 절댓값을 취하면 양수 질량이 될 수 있으며, 여러 배치가 같은 질량을 만들면 한 번만 셉니다.", "Check that the object stays on one pan and each weight is used at most once. A negative signed difference can give a positive mass by its magnitude; count a repeated mass once.", "检查物体是否始终放在一个秤盘上、每个砝码是否最多使用一次。带符号差为负时仍可取其绝对值得到正质量；重复的质量只计一次。"),
+    reflection: tr("다른 배치, 같은 질량", "Different placements, same mass", "不同摆法，相同质量"),
+    reflectionPrompt: tr("세 추를 사용할 때 서로 다른 배치가 같은 질량을 만드는 예를 찾고, 왜 한 번만 세는지 설명하세요.", "Find a mass made by two different placements of three weights, and explain why it is counted once.", "找出一个由三枚砝码的两种不同摆法得到的质量，并说明为什么只计一次。")
+  }, { balanceDifferences: tr("양팔저울과 부호 있는 차", "Balance weights and signed differences", "天平与带符号的差") }, [
+    foundation("balance-weight-differences-01", "balanceDifferences", 8,
+      tr("물체를 한쪽 접시에 놓고 1g, 3g, 4g 추를 한 번씩만 쓸 수 있습니다. 추는 어느 쪽에 놓거나 사용하지 않아도 됩니다. 서로 다른 양수 질량은 모두 몇 가지인가요?", "Place an object on one pan. You have 1g, 3g and 4g weights; each may be used once, on either pan, or not used. How many distinct positive masses can be measured?", "把物体放在一个秤盘上。有1g、3g、4g砝码，每个最多使用一次，可放任一侧或不用。能称出的不同正质量有多少种？"),
+      tr("각 추에 +, −, 0을 붙여 부호 차를 만들고 절댓값을 취하면 1、2、3、4、5、6、7、8g입니다. 4g는 4g 추만 놓거나 1g와3g를 같은 쪽에 놓아 얻고, 3g도 3g 추만 쓰거나 4g와1g를 서로 반대쪽에 놓아 얻습니다. 같은 질량은 한 번만 세므로 8가지입니다.", "Give each weight a sign of +, − or 0, then take absolute values. The positive masses are 1, 2, 3, 4, 5, 6, 7 and 8g. The 4g mass comes from the 4g weight alone or 1g+3g on one side. The 3g mass also has two placements. Count each mass once: 8.", "给每个砝码标上+、−或0，再取绝对值。不同正质量为1、2、3、4、5、6、7、8g。4g既可单独使用4g砝码得到，也可把1g和3g放在同一侧得到；3g也有两种摆法。相同质量只计一次，共8种。")),
+    foundation("balance-weight-differences-02", "balanceDifferences", 9,
+      tr("물체를 한쪽 접시에 놓고 2g, 3g, 5g 추를 한 번씩만 사용할 수 있습니다. 추는 양쪽 접시 중 한 곳에 놓거나 쓰지 않습니다. 잴 수 있는 서로 다른 양수 질량은 몇 가지인가요?", "Keep the object on one pan. Use each of the 2g, 3g and 5g weights at most once, on either pan or not at all. How many distinct positive masses can be measured?", "物体放在一个秤盘上。2g、3g、5g砝码各最多使用一次，可放任一侧或不用。能称出的不同正质量有多少种？"),
+      tr("부호 차의 절댓값을 구하고 중복을 지우면 1、2、3、4、5、6、7、8、10g입니다. 5g는 5g 추 하나로도, 2g와3g를 같은 쪽에 놓아도 만들어져요. 두 배치는 같은 질량이므로 한 번만 셉니다. 서로 다른 질량은 9가지입니다.", "Take absolute values of the signed differences and remove repeats. The distinct masses are 1, 2, 3, 4, 5, 6, 7, 8 and 10g. The 5g mass comes from the 5g weight alone and from 2g+3g on the same side, but it counts once. There are 9 masses.", "把带符号差取绝对值并去重，得到1、2、3、4、5、6、7、8、10g。5g既可用5g砝码单独称出，也可把2g和3g放在同一侧得到；这两种摆法只算一种质量。共有9种。")),
+    foundation("balance-weight-differences-r01", "balanceDifferences", 10,
+      tr("물체는 한쪽 접시에 둡니다. 2g, 4g, 7g 추를 각각 한 번까지 사용해 양쪽 접시의 부호 있는 차를 만들 수 있어요. 0을 빼고, 서로 다른 양수 질량은 몇 가지인가요?", "Place the object on one pan. Form signed differences using the 2g, 4g and 7g weights, each at most once on either pan or unused. Excluding zero and duplicates, how many positive masses are measurable?", "把物体放在一个秤盘上。用2g、4g、7g砝码形成带符号的差，每个最多使用一次，可放任一侧或不用。排除0并去重后，能称出的正质量有多少种？"),
+      tr("앞의 두 추2g와4g로 가능한 부호 차는0、±2、±4、±6입니다. 7g를 사용하지 않으면 d를 유지하고, 물체 반대쪽에 놓으면 d+7, 물체와 같은 쪽에 놓으면 d−7이에요. 절댓값을 취하고 0과 중복을 빼면 1、2、3、4、5、6、7、9、11、13g입니다. 따라서 10가지입니다.", "The first two weights give signed differences 0, ±2, ±4 and ±6. If 7g is unused, keep d; on the pan opposite the object form d+7, and on the object's pan form d−7. Take absolute values and remove zero and duplicates to get 1, 2, 3, 4, 5, 6, 7, 9, 11 and 13g. There are 10.", "前两个砝码2g和4g可形成0、±2、±4、±6。7g不用时保留d；放在物体对侧得到d+7，放在物体同侧得到d−7。取绝对值并去掉0和重复值，得到1、2、3、4、5、6、7、9、11、13g，共10种。"), true)
+  ], renderMiniWorkbookVisual);
+
   return Object.freeze({
+    "contest-alternating-row-numbering": alternatingRowsWorkbook,
+    "contest-decimal-rounding-boundaries": decimalBoundariesWorkbook,
+    "contest-exposed-cube-faces": exposedCubeFacesWorkbook,
+    "contest-balance-weight-differences": balanceDifferencesWorkbook,
     "contest-checking-rules": checkingRulesWorkbook,
     "contest-digit-occurrences": digitOccurrencesWorkbook,
     "contest-nested-fraction-bounds": nestedBoundsWorkbook,

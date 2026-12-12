@@ -525,3 +525,37 @@ test("saved question notes join My Study without copying note text; queue edits 
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test("the four Grade 6 concept workbooks are available through the SASMO topic picker and My Study", async function () {
+  const context = await browser.newContext({ viewport: { width: 1180, height: 840 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  const clusters = ["contest-alternating-row-numbering", "contest-decimal-rounding-boundaries", "contest-exposed-cube-faces", "contest-balance-weight-differences"];
+  try {
+    await page.goto(base + "/boarding-roadmap.html?grade=6");
+    await page.locator("#my-study").waitFor({ state: "visible" });
+    await page.locator("#study-filter-kind-topic").check();
+    await page.locator("#study-filter-program-sasmo").check();
+    for (const cluster of clusters) {
+      const resource = page.locator('[id="study-resource-' + cluster + '"]');
+      assert.equal(await resource.count(), 1, cluster);
+      const href = new URL(await resource.getAttribute("href"), page.url());
+      assert.equal(href.searchParams.get("cluster"), cluster);
+      assert.equal(href.searchParams.get("audience"), "student");
+      assert.equal(href.searchParams.get("mode"), "workbook");
+    }
+    const first = clusters[0];
+    await page.locator('[id="study-add-' + first + '"]').click();
+    const plan = await page.evaluate(() => JSON.parse(localStorage.getItem("gfield-boarding-study-plan:v1")));
+    assert.ok(plan.items.includes(first));
+    await page.locator("#study-current a").first().click();
+    await page.waitForURL(/unit-workbook\.html/);
+    assert.equal(new URL(page.url()).searchParams.get("cluster"), first);
+    assert.equal(await page.locator(".concept-card").count(), 1);
+    assert.equal(await page.locator(".book-problem").count(), 2);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});

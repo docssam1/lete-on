@@ -705,3 +705,147 @@ test("reverse candidates satisfy forward rules and piece counts recover the orig
     17 + (9 - 3) * 2 + (8 - (9 - 3))
   ]);
 });
+
+test("four Grade 6 original mini-workbooks validate their answers, explanations and data tables", () => {
+  const locales = ["ko", "en", "zh-Hans"];
+  const cases = [
+    ["contest-alternating-row-numbering", [12, 5, 3], "alternateRows"],
+    ["contest-decimal-rounding-boundaries", ["4.75", "2.44", 10], "roundingBoundaries"],
+    ["contest-exposed-cube-faces", [3, 12, 24], "exposedLayers"],
+    ["contest-balance-weight-differences", [8, 9, 10], "balanceDifferences"]
+  ];
+  for (const [cluster, expected, strand] of cases) {
+    const source = workbooks[cluster];
+    assert.equal(source.validatePack(), true, cluster);
+    assert.equal(source.pack.conceptPages.length, 1, cluster);
+    assert.equal(source.pack.workbookItems.length, 2, cluster);
+    assert.equal(source.pack.recheckItems.length, 1, cluster);
+    assert.equal(source.pack.workbookItems.concat(source.pack.recheckItems).every(item => item.strand === strand), true, cluster);
+    for (const locale of locales) {
+      const concept = source.pack.conceptPages[0];
+      for (const field of ["title", "body", "example"]) assert.ok(concept[field][locale], cluster + ":" + field + ":" + locale);
+      for (const field of ["title", "subtitle", "scopeNotice", "teacherObservation", "reflection", "reflectionPrompt"]) {
+        assert.ok(source.pack[field][locale], cluster + ":" + field + ":" + locale);
+      }
+      for (const item of [...source.pack.workbookItems, ...source.pack.recheckItems]) {
+        assert.ok(item.prompt[locale] && item.solution[locale], cluster + ":" + item.id + ":" + locale);
+        if (locale !== "ko") assert.doesNotMatch(item.prompt[locale] + item.solution[locale], /[가-힣]/, item.id + ":" + locale);
+      }
+    }
+    const items = [...source.pack.workbookItems, ...source.pack.recheckItems];
+    assert.deepEqual(items.map(source.formatResult), expected.map(String), cluster);
+    items.forEach((item, index) => {
+      assert.equal(source.evaluateResponse(item, String(expected[index])), true, item.id);
+      assert.equal(source.evaluateResponse(item, "999"), false, item.id);
+      for (const locale of locales) assert.ok(source.solutionFor(item, locale).length > 30, item.id + ":" + locale);
+    });
+  }
+});
+
+test("alternating row numbers count full rows first and reverse even rows", () => {
+  const source = workbooks["contest-alternating-row-numbering"];
+  const items = [...source.pack.workbookItems, ...source.pack.recheckItems];
+  const numberAt = (width, row, column) => (row - 1) * width + (row % 2 ? column : width - column + 1);
+  const columnOf = (width, row, number) => row % 2 ? number - (row - 1) * width : row * width + 1 - number;
+  const expected = [numberAt(5, 3, 2), columnOf(8, 2, 12), columnOf(6, 4, 22)];
+  assert.deepEqual(items.map(source.formatResult), expected.map(String));
+  assert.equal(numberAt(5, 2, 2), 9, "the worked example uses row 2, column 2");
+  assert.equal(expected[1], 5, "inverse lookup in an even row returns the column from the left");
+  for (const [index, item] of items.entries()) {
+    for (const locale of ["ko", "en", "zh-Hans"]) {
+      const table = source.renderVisual(item, locale);
+      assert.match(table, /<table class="contest-data-table"/);
+      assert.match(table, /□/);
+      assert.equal((table.match(/<td>□<\/td>/g) || []).length, [15, 16, 24][index]);
+    }
+    assert.equal(source.evaluateResponse(item, String(expected[index])), true, item.id);
+  }
+});
+
+test("rounding-boundary exercises include the lower midpoint and respect discrete hundredths", () => {
+  const source = workbooks["contest-decimal-rounding-boundaries"];
+  const [lower, greatest, count] = [...source.pack.workbookItems, ...source.pack.recheckItems];
+  const roundTenth = value => Math.floor(value * 10 + 0.5) / 10;
+  assert.equal(roundTenth(6.25), 6.3);
+  assert.equal(roundTenth(6.35), 6.4);
+  assert.equal(source.evaluateResponse(lower, "4.75"), true);
+  assert.equal(source.evaluateResponse(lower, "19/4"), true);
+  assert.equal(source.evaluateResponse(lower, "6.24"), false);
+  assert.equal(roundTenth(2.44), 2.4);
+  assert.equal(roundTenth(2.45), 2.5);
+  assert.equal(source.evaluateResponse(greatest, "2.44"), true);
+  assert.equal(source.evaluateResponse(greatest, "2.45"), false);
+  const hundredths = Array.from({ length: 100 }, (_, index) => (index + 815) / 100)
+    .filter(value => value >= 8.15 && value < 8.25 && roundTenth(value) === 8.2);
+  assert.equal(hundredths.length, 10);
+  assert.equal(source.evaluateResponse(count, String(hundredths.length)), true);
+  assert.equal(source.evaluateResponse(count, "9"), false);
+});
+
+test("painted cube faces match absent neighbours on a three-dimensional integer grid", () => {
+  const key = ([x, y, z]) => [x, y, z].join(",");
+  const neighbours = ([x, y, z]) => [[x + 1, y, z], [x - 1, y, z], [x, y + 1, z], [x, y - 1, z], [x, y, z + 1], [x, y, z - 1]];
+  function countPainted(positions) {
+    const occupied = new Set(positions.map(key));
+    let atLeastTwo = 0;
+    let exactlyTwo = 0;
+    positions.forEach(function (cube) {
+      const painted = neighbours(cube).filter(neighbour => !occupied.has(key(neighbour))).length;
+      if (painted >= 2) atLeastTwo += 1;
+      if (painted === 2) exactlyTwo += 1;
+    });
+    return { atLeastTwo, exactlyTwo };
+  }
+  const cuboid = (length, rows, columns) => Array.from({ length }, (_, x) =>
+    Array.from({ length: rows }, (_, y) => Array.from({ length: columns }, (_, z) => [x, y, z])).flat()).flat();
+  const repeatedL = Array.from({ length: 3 }, (_, x) => [[0, 0], [0, 1], [0, 2], [1, 0], [2, 0]].map(([y, z]) => [x, y, z])).flat();
+  const example = countPainted(cuboid(4, 3, 3));
+  const stepped = countPainted(repeatedL);
+  const smallCuboid = countPainted(cuboid(3, 3, 3));
+  const recheck = countPainted(cuboid(5, 3, 4));
+  const source = workbooks["contest-exposed-cube-faces"];
+  assert.deepEqual(example, { atLeastTwo: 24, exactlyTwo: 16 });
+  assert.equal(stepped.exactlyTwo, 3);
+  assert.equal(smallCuboid.exactlyTwo, 12);
+  assert.equal(recheck.exactlyTwo, 24);
+  assert.deepEqual([...source.pack.workbookItems, ...source.pack.recheckItems].map(source.formatResult), ["3", "12", "24"]);
+  for (const item of [...source.pack.workbookItems, ...source.pack.recheckItems]) {
+    for (const locale of ["ko", "en", "zh-Hans"]) assert.match(source.renderVisual(item, locale), /<table class="contest-data-table"/);
+  }
+});
+
+test("balance masses use signed differences, exclude zero and count overlaps once", () => {
+  function signedMasses(weights) {
+    const ways = new Map();
+    for (let code = 0; code < 3 ** weights.length; code += 1) {
+      let remainder = code;
+      let difference = 0;
+      for (const weight of weights) {
+        const place = remainder % 3;
+        remainder = Math.floor(remainder / 3);
+        difference += place === 1 ? weight : place === 2 ? -weight : 0;
+      }
+      const mass = Math.abs(difference);
+      if (mass > 0) ways.set(mass, (ways.get(mass) || 0) + 1);
+    }
+    return { masses: [...ways.keys()].sort((a, b) => a - b), ways };
+  }
+  assert.deepEqual(signedMasses([2, 5]).masses, [2, 3, 5, 7]);
+  const cases = [
+    [[1, 3, 4], 8],
+    [[2, 3, 5], 9],
+    [[2, 4, 7], 10]
+  ];
+  const source = workbooks["contest-balance-weight-differences"];
+  for (const [index, [weights, expectedCount]] of cases.entries()) {
+    const result = signedMasses(weights);
+    const item = [...source.pack.workbookItems, ...source.pack.recheckItems][index];
+    assert.equal(result.masses.length, expectedCount);
+    assert.equal(result.masses.includes(0), false);
+    assert.equal(source.evaluateResponse(item, String(result.masses.length)), true, item.id);
+    for (const locale of ["ko", "en", "zh-Hans"]) assert.match(source.renderVisual(item, locale), /<table class="contest-data-table"/);
+  }
+  assert.ok(signedMasses([1, 3, 4]).ways.get(4) > 1, "4g can be formed by one weight or a sum");
+  assert.ok(signedMasses([2, 3, 5]).ways.get(5) > 1, "5g can be formed by one weight or a sum");
+  assert.ok(signedMasses([2, 4, 7]).ways.get(2) > 1, "2g can be formed by one weight or a difference");
+});
