@@ -1603,12 +1603,12 @@ test("Kangaroo PDF grading saves the weighted result and keeps an entered review
   }
 });
 
-test("2025 Kangaroo Grades 3–8 link review items to the matching practice in all three languages", async function () {
+test("2025 Kangaroo Grades 3–10 link review items to the matching practice in all three languages", async function () {
   const page = await browser.newPage({ viewport: { width: 320, height: 740 } });
   try {
     await page.route(/kangaroo-answer-key\.js/, route => route.fulfill({
       contentType: "text/javascript",
-      body: 'window.GFIELDKangarooAnswerKey = { sourceFor: () => "https://example.test/key.pdf", read: async () => ({ 3: Array(24).fill("A"), 5: Array(30).fill("A"), 7: Array(30).fill("A") }) };'
+      body: 'window.GFIELDKangarooAnswerKey = { sourceFor: () => "https://example.test/key.pdf", read: async () => ({ 3: Array(24).fill("A"), 5: Array(30).fill("A"), 7: Array(30).fill("A"), 9: Array(30).fill("A") }) };'
     }));
     await page.goto(`${url}?program=kangaroo&grade=6&year=2025&locale=ko`);
     assert.match(await page.locator("#kangaroo-paper").getAttribute("href"), /2025Grades56corrected031725-1\.pdf$/);
@@ -1659,9 +1659,38 @@ test("2025 Kangaroo Grades 3–8 link review items to the matching practice in a
     const gradeFourCard = page.locator('[data-kangaroo-practice="19"]');
     assert.match(await gradeFourCard.locator("..").locator(".kangaroo-board-link").getAttribute("href"), /number=19&locale=zh-Hans&form=3-4$/);
     assert.match(await gradeFourCard.locator(".report-review-source-link").getAttribute("href"), /2025Grades34printCorr012725\.pdf#page=4$/);
-    await page.locator("#review-grade").selectOption("9");
+    await page.locator("#review-grade").selectOption("10");
+    await page.locator(".review-form-actions button[type=submit]").click();
+    assert.match(await page.locator("#score-estimate-value").innerText(), /0 \/ 120/);
+    assert.equal(await page.locator("[data-kangaroo-practice]").count(), 30);
+    const gradeTenCard = page.locator('[data-kangaroo-practice="29"]');
+    assert.match(await gradeTenCard.locator("..").locator(".kangaroo-board-link").getAttribute("href"), /number=29&locale=zh-Hans&form=9-10$/);
+    assert.match(await gradeTenCard.locator(".report-review-source-link").getAttribute("href"), /2025Grades910printCorr012725\.pdf#page=4$/);
+    await page.locator("#review-grade").selectOption("11");
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 0);
     assert.equal(await page.locator("#kangaroo-worked-paper").isVisible(), false);
+  } finally {
+    await page.close();
+  }
+});
+
+
+test("Kangaroo worked paper waits for its library before showing the selected source", async function () {
+  const page = await browser.newPage();
+  try {
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.route("**/kangaroo-paper-library.js*", async function (route) {
+      await new Promise(resolve => setTimeout(resolve, 350));
+      await route.continue();
+    });
+    const target = new URL("kangaroo-worked-paper.html?form=9-10&number=30&locale=zh-Hans", url);
+    await page.goto(target.href);
+    const source = page.locator("#kangaroo-paper-source[href]");
+    await source.waitFor();
+    assert.match(await source.getAttribute("href"), /2025Grades910printCorr012725\.pdf$/);
+    assert.equal(await page.locator("html").getAttribute("lang"), "zh-Hans-SG");
+    assert.deepEqual(errors, []);
   } finally {
     await page.close();
   }
