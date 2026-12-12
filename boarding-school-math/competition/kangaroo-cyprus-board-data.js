@@ -6,10 +6,6 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  // The matched 2026 Cyprus A4 editions are 595.32 × 841.92 PDF points.
-  // Authoring coordinates refer to their 708 × 1000 raster for easy alignment.
-  const toPage = ([x, y]) => [x * 595.32 / 708, y * 841.92 / 1000].map(value => +value.toFixed(2));
-  const crop = ([x, y, right, bottom]) => [...toPage([x, y]), ...toPage([right - x, bottom - y])];
   const rect = (x, y, right, bottom) => [[x, y], [right, y], [right, bottom], [x, bottom], [x, y]];
   const line = (x, y, right, bottom) => [[x, y], [right, bottom]];
   const tr = (ko, en, zh) => ({ ko, en, "zh-Hans": zh });
@@ -28,22 +24,29 @@
       return `<mo>${chars[token] || token}</mo>`;
     }).join("");
   }
-  function step(title, text, frame, paths, math = [], labels = []) {
-    return {
-      title, text, crop: crop(frame), showOnlyStepMath: true,
-      marks: paths.map(points => points.map((point, i) => (i ? "L" : "M") + toPage(point).join(" ")).join(" ")),
-      math: math.map(notation),
-      labels: labels.map(([x, y, text]) => {
-        const [pageX, pageY] = toPage([x, y]);
-        return { x: pageX, y: pageY, text };
-      })
-    };
-  }
-  function forPaper(pageEnds, sourceAnswers, questionFrames) {
+  function forPaper(pageEnds, sourceAnswers, questionFrames, {
+    firstPage = 1,
+    pointsPerPixel = [595.32 / 708, 841.92 / 1000]
+  } = {}) {
+    const toPage = point => point.map((value, axis) => +(value * pointsPerPixel[axis]).toFixed(2));
+    const crop = ([x, y, right, bottom]) => [...toPage([x, y]), ...toPage([right - x, bottom - y])];
+
+    function step(title, text, frame, paths, math = [], labels = []) {
+      return {
+        title, text, crop: crop(frame), showOnlyStepMath: true,
+        marks: paths.map(points => points.map((point, i) => (i ? "L" : "M") + toPage(point).join(" ")).join(" ")),
+        math: math.map(notation),
+        labels: labels.map(([x, y, text]) => {
+          const [pageX, pageY] = toPage([x, y]);
+          return { x: pageX, y: pageY, text };
+        })
+      };
+    }
+
     function lesson(number, domain, skill, title, hint, steps, similar) {
       return {
         sourceConcepts: [skill], domain, title, hint, ...similar,
-        source: { page: pageEnds.findIndex(end => number <= end) + 1, answer: sourceAnswers[number - 1],
+        source: { page: pageEnds.findIndex(end => number <= end) + firstPage, answer: sourceAnswers[number - 1],
           crop: crop(questionFrames[number - 1]), steps }
       };
     }

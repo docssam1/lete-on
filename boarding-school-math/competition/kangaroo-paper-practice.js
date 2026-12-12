@@ -1,6 +1,6 @@
 (function (root, factory) {
   const commonJS = typeof module === "object" && module.exports;
-  const cyprusPapers = {
+  const printPapers = {
     2023: {
       "3-4": {
         grade: 3, hash: "4442c728618adc49d6c98a8353c94be8518a7f73b6793718e94850676023412b",
@@ -9,6 +9,11 @@
       "5-6": {
         grade: 5, hash: "e05c673647e0b4827f13d8d3eadcdddd7316074385d7f7746440bca32f65183b",
         items: commonJS ? require("./kangaroo-2023-g56-board.js") : root.GFIELDKangaroo2023Grade56
+      },
+      "7-8": {
+        grade: 7, hash: "af11ff25e557ecb08bd15b57d14f1e2b259898e6dfbc39985333c2ab643eb409",
+        bytes: 19406057, publisher: "mawhiba",
+        items: commonJS ? require("./kangaroo-2023-g78-board.js") : root.GFIELDKangaroo2023Grade78
       }
     },
     2024: {
@@ -48,10 +53,10 @@
       }
     }
   };
-  const api = factory(cyprusPapers);
+  const api = factory(printPapers);
   if (typeof module === "object" && module.exports) module.exports = api;
   if (root) root.GFIELDKangarooPaperPractice = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function (cyprusPapers) {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (printPapers) {
   "use strict";
 
   const tr = (ko, en, zh) => Object.freeze({ ko, en, "zh-Hans": zh });
@@ -807,7 +812,7 @@
   });
 
   function editionFor(year, form) {
-    const forms = cyprusPapers[Number(year)];
+    const forms = printPapers[Number(year)];
     const edition = forms && Object.hasOwn(forms, form) ? forms[form] : null;
     return edition?.items ? edition : null;
   }

@@ -97,10 +97,14 @@
     if (!urls) return null;
     const edition = cyprusPrintEditions[year];
     const file = edition?.files[band];
+    const mawhiba = Number(year) === 2023 && band === 7;
+    const printEditionUrl = mawhiba
+      ? "https://www.kangarooksa.org/media/omzbz4t5/kangaroomath782023.pdf"
+      : file && `https://thalescyprus.com/wp-content/uploads/${edition.folder}/${file}`;
     const note = edition?.notes?.[band];
     return { year: Number(year), form: band + "-" + (band + 1), title: year + " Math Kangaroo · Grade " + band + "–" + (band + 1),
       paperUrl: urls[0], solutionUrl: urls[1],
-      ...(file && { printEditionUrl: `https://thalescyprus.com/wp-content/uploads/${edition.folder}/${file}` }),
+      ...(printEditionUrl && { printEditionUrl, printPublisher: mawhiba ? "mawhiba" : "cyprus" }),
       ...(note && { printEditionNote: note }) };
   }
   return Object.freeze({ years, paperFor, bandFor, scoringUrl });
