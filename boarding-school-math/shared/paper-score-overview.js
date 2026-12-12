@@ -203,6 +203,11 @@
     function renderGradeComparison() {
       const comparison = node("div", "", "paper-score-grade");
       comparison.append(node("h4", "동학년 비교"));
+      if (context.kangarooRank) {
+        comparison.append(context.kangarooRank);
+        host.append(comparison);
+        return;
+      }
       const gradeSections = [
         ["amc8-global-grade-score-reference", "amc8-global-grade-score-title", "amc8-global-grade-score-value", "amc8-global-grade-score-summary"],
         ["amc-grade-percentile-reference", "amc-grade-percentile-title", "amc-grade-percentile-position", "amc-grade-percentile-summary"],

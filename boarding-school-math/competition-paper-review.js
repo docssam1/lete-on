@@ -184,36 +184,47 @@
     submit.textContent = kangarooManual ? labels.results : labels.gradeAction;
     updateReviewSourceNote(selectedFormat());
   }
-  function renderKangarooRank(paper, score) {
-    const host = $("official-percentile-result");
+  function kangarooRankNote(paper, score) {
     const reference = paper && !paper.officialKey && Number.isInteger(score) && window.GFIELDKangarooRankReference?.referenceFor(paper.year, grade, score);
-    host.replaceChildren();
-    host.hidden = !reference;
-    if (!reference) return;
+    if (!reference) return null;
     const locale = document.documentElement.lang || "ko";
     const lexicon = locale.startsWith("en")
-      ? { exact: (rank, percentile) => `Published results · national rank ${rank} · percentile ${percentile}`, missing: "This score does not appear in the published table.",
-          percentileConflict: rank => `Published results · national rank ${rank} · conflicting percentile values`, source: "National score table ↗",
-          awardMatch: rank => `Same score on the winners list · national rank ${rank}`, awardMissing: "This score is absent from the published top 20 ranks.", awardSource: "National winners list ↗" }
+      ? { exact: (rank, percentile) => `U.S. national rank ${rank} · percentile ${percentile}`, missing: "The U.S. score table does not list this score.",
+          source: "U.S. score table ↗",
+          crosscheck: percentile => `The national PDF also lists ${percentile}. Official state tables agree on the national percentile shown here.`, crosscheckSource: "Massachusetts score table ↗",
+          awardMatch: rank => `Same score on the winners list · U.S. national rank ${rank}`, awardMissing: "This score does not appear in the U.S. top 20 ranks.", awardSource: "U.S. winners list ↗" }
       : locale.startsWith("zh")
-      ? { exact: (rank, percentile) => `往届成绩对照 · 全国第 ${rank} 名 · 百分位数 ${percentile}`, missing: "公布的成绩表未列出该分数。",
-          percentileConflict: rank => `往届成绩对照 · 全国第 ${rank} 名 · 公布的百分位数不一致`, source: "全国成绩表 ↗",
-          awardMatch: rank => `全国获奖名单同分名次 · 第 ${rank} 名`, awardMissing: "公布的前20名中未列出该分数。", awardSource: "全国获奖名单 ↗" }
-      : { exact: (rank, percentile) => `공개 성적 기준 · 전국 ${rank}위 · 백분위 ${percentile}`, missing: "공개 점수표에 이 점수가 없어요.",
-          percentileConflict: rank => `공개 성적 기준 · 전국 ${rank}위 · 공식 표의 백분위가 서로 달라요`, source: "전국 점수표 ↗",
-          awardMatch: rank => `전국 수상자 표의 같은 점수 · ${rank}위`, awardMissing: "공개 1–20위 표에 같은 점수가 없어요.", awardSource: "전국 수상자 표 ↗" };
+      ? { exact: (rank, percentile) => `美国全国第 ${rank} 名 · 百分位数 ${percentile}`, missing: "美国全国成绩表未列出该分数。",
+          source: "美国全国成绩表 ↗",
+          crosscheck: percentile => `全国成绩表还列有 ${percentile}。此处显示的全国百分位数已与州级官方表格核对。`, crosscheckSource: "马萨诸塞州成绩表 ↗",
+          awardMatch: rank => `获奖名单中的同分名次 · 美国全国第 ${rank} 名`, awardMissing: "美国全国前20名中未列出该分数。", awardSource: "美国获奖名单 ↗" }
+      : { exact: (rank, percentile) => `미국 전국 ${rank}위 · 백분위 ${percentile}`, missing: "미국 전국 점수표에 이 점수가 없어요.",
+          source: "미국 전국 점수표 ↗",
+          crosscheck: percentile => `전국표에는 백분위 ${percentile}도 적혀 있어요. 이 화면의 값은 주별 공식 표의 전국 백분위와 대조했어요.`, crosscheckSource: "매사추세츠주 점수표 ↗",
+          awardMatch: rank => `미국 전국 수상자 표의 같은 점수 · ${rank}위`, awardMissing: "미국 전국 1–20위 표에 같은 점수가 없어요.", awardSource: "미국 전국 수상자 표 ↗" };
     let text;
     if (reference.rankOnly) text = reference.rank == null ? lexicon.awardMissing : lexicon.awardMatch(reference.rank);
     else if (reference.rank == null) text = lexicon.missing;
-    else if (reference.percentile == null) text = lexicon.percentileConflict(reference.rank);
     else text = lexicon.exact(reference.rank, reference.percentile);
+    const note = document.createElement("p");
+    note.id = "official-percentile-result";
+    note.className = "score-estimate-note";
+    note.dataset.contentOriginal = "";
     const link = document.createElement("a");
     link.href = reference.sourceUrl;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.textContent = reference.rankOnly ? lexicon.awardSource : lexicon.source;
-    host.dataset.contentOriginal = "";
-    host.append(`${reference.year} · Grade ${reference.grade} · ${text} `, link);
+    note.append(`${reference.year} · Grade ${reference.grade} · ${text} `, link);
+    if (reference.percentileCrosscheck) {
+      const crosscheckLink = document.createElement("a");
+      crosscheckLink.href = reference.percentileCrosscheck.sourceUrl;
+      crosscheckLink.target = "_blank";
+      crosscheckLink.rel = "noopener noreferrer";
+      crosscheckLink.textContent = lexicon.crosscheckSource;
+      note.append(" ", lexicon.crosscheck(reference.percentileCrosscheck.alternatePercentile), " ", crosscheckLink);
+    }
+    return note;
   }
   function renderKangarooPaperSources(format) {
     const section = $("kangaroo-paper-sources");
@@ -552,7 +563,7 @@
       });
       setText("kangaroo-result-solutions", labels.solutions);
       renderAnswerKeyNote(lastAutoGradeSummary, true);
-      renderKangarooRank(selectedKangarooPaper(), score?.points);
+
       syncKangarooPracticeLocale();
     }
     if (!document.querySelector(".review-report").hidden) {
@@ -1223,7 +1234,7 @@
     const historicalName = selectedFormat().id === "amc12" && selectedYear < 2000 ? `AHSME ${selectedYear} · ` : "";
     setText("report-intro", `${label ? `${label} · ` : historicalName}${paperFormat && paperFormat.durationMinutes ? `${paperFormat.durationMinutes}분 · ` : ""}${result.itemCount - result.voidedCount}문제 중 ${result.counts.unmarked}문제는 표시하지 않았습니다.${result.voidedCount ? ` 무효 ${result.voidedCount}문항은 분석에서 제외했습니다.` : ""} ${result.attempted < 3 ? "푼 문제가 3개 미만이어서 비율 비교는 보류했습니다." : `정답률은 실제로 푼 ${result.attempted}문제 기준입니다.`}`);
     renderAnswerKeyNote(autoGradeSummary, Boolean(kangarooPaper));
-    renderKangarooRank(kangarooPaper, result.scoreEstimate?.points);
+
     $("score-estimate").hidden = !result.scoreEstimate;
     const scorePolicyLink = $("score-estimate-policy");
     if (scorePolicyLink) {
@@ -2273,7 +2284,8 @@
     const asOf = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     const forecast = range.forecast(attempts, { programId: context.programId, grade: grade, max: current?.max || format?.scoring?.max,
       scoringKey, asOf });
-    window.GFIELDPaperScoreOverview.render(Object.assign({}, context, { forecast: forecast, examDate: $("review-exam-date").value }));
+    const kangarooRank = kangaroo ? kangarooRankNote(paper, current?.points) : null;
+    window.GFIELDPaperScoreOverview.render(Object.assign({}, context, { forecast: forecast, examDate: $("review-exam-date").value, kangarooRank: kangarooRank }));
     window.GFIELDPaperLearningProfileUI.current({ programId: context.programId, grade: grade, domains: context.result.domains,
       concepts: collectConceptEvidence(context.programId, context.year, context.form) });
   }

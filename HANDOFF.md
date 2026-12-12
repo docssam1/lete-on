@@ -1,3 +1,10 @@
+### 2026-12-13 · Math Kangaroo 동학년 비교와 2025 Grade 10의 96점
+
+- 공개 미국 순위표가 있어도 상단 동학년 비교에 자료가 없다고 표시되는 문제를 재현했다. 같은 연도·학년의 순위, 확보된 백분위, 공식 표 링크를 상단에 한 번만 보여 준다. 2026년 수상자 표에서는 순위만, 공개 순위에 같은 점수가 없는 경우에는 표에 점수가 없다고 표시한다.
+- 2025 Grade 10의 96점은 전국 PDF에서 17위에 백분위 83.2와 77.4가 함께 적혀 있다. 매사추세츠주와 버지니아주 공식 표의 전국 순위·백분위 열은 모두 17위·83.2다. 전국표의 95점 82.5와 97점 84.1 사이에 있는 83.2를 표시하고 중복 값 77.4와 대조 출처도 안내한다. [미국 전국표](https://mathkangaroo.org/mks/wp-content/uploads/2025/05/2025_Grade-10_National-Ranking.pdf) · [매사추세츠주 공식 표](https://mathkangaroo.org/mks/national-and-state-winners/ma-state-ranking/) · [버지니아주 공식 표](https://mathkangaroo.org/mks/national-and-state-winners/va-state-ranking/)
+- Hermes Luna가 동학년 비교 연결과 자료 표기를 구현했다. Codex가 데이터 품질 스킬을 적용해 원표의 연도·학년·점수·전국 백분위 열을 대조하고 가상 답안으로 실제 공식 답안표 채점과 세 언어의 결과를 검수했다. 외장 `contest-score-evidence-20261213`에 자료와 로그가 있다.
+- AMC·AIME의 MAA 공개 점수표 학년도는 2025–26까지다. 2026년 AMC 10·12 네 회차에 대해 확인한 학교와 교육기관 집계는 각각 그 기관의 참가자 범위다. 최근 60회차의 점수별·구간별 인원 자료는 51회차에 있다. [MAA 공개 점수표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561) · [학교 집계](https://ccamathteam.wordpress.com/2026/12/06/2026-amc-series-results/) · [교육기관 집계](https://en.amcclub.org.cn/blogs/1800.html)
+
 ### 2026-12-13 · Math Kangaroo 채점 화면에서 그림판서 이어 보기
 
 - 회차 목록과 채점 결과의 그림판서를 같은 화면에 연다. 선택한 회차의 PDF를 한 번 불러오면 같은 회차의 다른 문항도 바로 열린다. 판서를 닫으면 열었던 문항 버튼으로 초점이 돌아오고 답안·결과·학습 기록이 유지된다. 연도나 학년군이 바뀌면 그 시험지의 파일을 확인한다. 별도 탭으로 여는 주소도 제공한다.
@@ -355,7 +362,7 @@
 - **AMC·AIME** 최근 60회차 1,340문항의 판서·유사문제·개념 연결과 외장 세 언어 A4 검수는 완료했다. 번역 시험지의 공개 등록 권한, 영어 원책자 4회차 11문항 직접 대조, 점수별·구간별 인원 9회차 보완이 남았다.
 - **미국 교과** 다섯 과정 109차시·218문항은 공개 상태다. Grade 7 유리수 공개 모의고사와 정식 진단 잠금 관련 회귀 검사 57건을 다시 통과했다. 정식 진단 18문항은 독립 교사 2인 승인, 실제 스크린리더 사용자 검수, 인증 환경의 응시·채점 및 학생 파일럿이 남았다. 외장 `2026-statistics-audit/grade7-status-regression.log`에 근거가 있다.
 - **SASMO** 2020·2023 Grade 6 보호 기출은 채점 및 문항별 복습을 제공한다. 2019 보강판과 2021·2022는 검수에 쓴 판본과 게시 조건 확인이 남았다. 2024~2026년 Grade 6는 외장 검수판에서 각각 25문항 판서·유사문제를 연다. 세 회차의 같은 판본 공식 답안표 대조와 게시 조건 확인이 남았다. [SIMCC 2024 공식 과정](https://sasmo.simcc.org/courses/sasmo-past-papers-year-2024/)
-- **Math Kangaroo** 2019–2026년의 40개 연도·학년군 조합 모두 원본 A4 인쇄 링크, 공식 답안표 채점, 기출 판서·유사문제를 연다. 1,152문항의 판서와 연습은 한국어·영어·싱가포르 중국어로 전환된다. 공식 상세 해설 대조와 미국 전국 백분위 자료는 별도 범위다. 2026년은 주최 측 수상자 표에 실린 점수의 순위를 제공한다. 미국 공식 통계의 2026년 점수 분포는 지금도 제목만 확인되고, 2025 Grade 10의 96점 백분위는 전국·지역별 원표의 값이 다르다. [미국 공식 통계](https://mathkangaroo.org/mks/about-math-kangaroo/statistics/) · [미국 전국 수상자 표](https://mathkangaroo.org/mks/national-and-state-winners/)
+- **Math Kangaroo** 2019–2026년의 40개 연도·학년군 조합 모두 원본 A4 인쇄 링크, 공식 답안표 채점, 기출 판서·유사문제를 연다. 1,152문항의 판서와 연습은 한국어·영어·싱가포르 중국어로 전환된다. 공식 상세 해설 대조가 남았다. 미국의 2026년은 주최 측 수상자 표에 실린 점수의 순위를 제공하며 점수 분포는 아직 확인되지 않는다. 2025 Grade 10의 96점 백분위는 주별 공식 표와 대조한 값 83.2를 보여 준다. [미국 공식 통계](https://mathkangaroo.org/mks/about-math-kangaroo/statistics/) · [미국 전국 수상자 표](https://mathkangaroo.org/mks/national-and-state-winners/)
 
 ### 2026-12-12 · Math Kangaroo 2025 Grade 11–12 그림판서와 유사문제
 

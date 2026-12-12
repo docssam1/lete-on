@@ -227,7 +227,7 @@
       ],
       10: [
         [120,1,98.8],[117,2,98.3],[116,3,98.1],[115,4,95.7],[112,5,95.2],[111,6,94.2],[110,7,92.1],[109,8,91.6],[107,9,91.3],[106,10,90.6],
-        [105,11,89.4],[102,12,88.2],[101,13,86.8],[100,14,86.1],[98,15,84.9],[97,16,84.1],[96,17,null],[95,18,82.5],[93,19,82.2],[92,20,80],
+        [105,11,89.4],[102,12,88.2],[101,13,86.8],[100,14,86.1],[98,15,84.9],[97,16,84.1],[96,17,83.2],[95,18,82.5],[93,19,82.2],[92,20,80],
         [91,21,79.1],[90,22,78.1],[89,23,77.4],[88,24,76.4],[87,25,74.8],[86,26,73.3],[85,27,73.1],[84,28,72.4],[83,29,70.9],[82,30,68.8],
         [81,31,67.3],[80,32,66.3],[79,33,65.6],[78,34,64.4],[77,35,63.5],[76,36,62],[75,37,59.6],[74,38,57.2],[73,39,55.3],[72,40,54.8],
         [71,41,53.4],[70,42,51.9],[69,43,50.5],[68,44,49.5],[67,45,48.6],[66,46,47.6],[65,47,46.9],[64,48,45],[63,49,44.2],[62,50,42.1],
@@ -285,7 +285,10 @@
     if (!table) return null;
     const row = table.find(entry => entry[0] === score);
     const sourceUrl = `https://mathkangaroo.org/mks/wp-content/uploads/${year}/05/${year}_Grade-${grade}_National-Ranking.pdf`;
-    return { year, grade, score, rank: row?.[1] ?? null, percentile: row?.[2] ?? null, sourceUrl };
+    const percentileCrosscheck = year === 2025 && grade === 10 && score === 96
+      ? { alternatePercentile: 77.4, sourceUrl: "https://mathkangaroo.org/mks/national-and-state-winners/ma-state-ranking/" }
+      : undefined;
+    return { year, grade, score, rank: row?.[1] ?? null, percentile: row?.[2] ?? null, sourceUrl, ...(percentileCrosscheck ? { percentileCrosscheck } : {}) };
   }
   return Object.freeze({ referenceFor });
 });
