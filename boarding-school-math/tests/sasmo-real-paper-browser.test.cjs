@@ -1132,7 +1132,10 @@ test("2023 SASMO Grade 6 opens worked lessons from the results and distinguishes
     await page.locator("#source-state[data-state=ready]").waitFor();
     await page.locator("#score-button").click();
     const questions = page.locator("#question-evidence");
-    const exercises = ["16", "21", "24", "9090", "2013", "65", "B", "73692", "22/70", "95", "2", "256", "36", "10", "C"];
+    const exercises = [
+      "16", "21", "24", "9090", "2013", "65", "B", "73692", "22/70", "95", "2", "256", "36", "10", "C",
+      "18", "37", "8880", "9852", "672", "49", "7", "252", "2005", "13"
+    ];
     assert.deepEqual(await entries.getByRole("button").allTextContents(), exercises.map((_, index) => `${index + 1}번`));
     assert.equal(await page.getByRole("link", { name: /공식 해설 보기/ }).count(), 0);
     await page.locator(".teacher-evidence > summary").click();
@@ -1141,9 +1144,10 @@ test("2023 SASMO Grade 6 opens worked lessons from the results and distinguishes
     await cropReady();
     assert.equal(await board.getAttribute("data-question"), "1");
     await stage("close").click();
-    await questions.getByRole("button", { name: "15번 그림판서 열기", exact: true }).click();
+    assert.deepEqual(catalog.roundInfo(2023).questionPages[21], 17);
+    await questions.getByRole("button", { name: "25번 그림판서 열기", exact: true }).click();
     await cropReady();
-    assert.equal(await board.getAttribute("data-question"), "15");
+    assert.equal(await board.getAttribute("data-question"), "25");
     await stage("close").click();
 
     for (const [index, value] of exercises.entries()) {
@@ -1152,7 +1156,7 @@ test("2023 SASMO Grade 6 opens worked lessons from the results and distinguishes
       await cropReady();
       assert.equal(await stage("answer").isHidden(), true);
       assert.match(await stage("count").innerText(), /지필드 풀이/);
-      const stepCount = question === 7 ? 4 : 3;
+      const stepCount = [7, 25].includes(question) ? 4 : 3;
       for (let step = 1; step <= stepCount; step += 1) {
         await stage("next").click();
         await cropReady();
@@ -1173,7 +1177,9 @@ test("2023 SASMO Grade 6 opens worked lessons from the results and distinguishes
         assert.equal(await stage("answer").innerText(), `${answer} ${pack.items[index].privateScoring.answerValue}`);
         assert.ok(await board.locator(".paper-board-content").evaluate(node => node.scrollWidth <= node.clientWidth));
       }
-      if (captures && question === 2) await board.screenshot({ path: path.join(captures, "sasmo-2023-q02-live-landscape.png") });
+      if (captures && [2, 16, 21, 22, 23, 25].includes(question)) {
+        await board.screenshot({ path: path.join(captures, `sasmo-2023-q${String(question).padStart(2, "0")}-live-landscape.png`) });
+      }
       await stage("practice-toggle").click();
       const choice = /^[A-D]$/.test(value);
       const fraction = value.includes("/");
@@ -1197,9 +1203,15 @@ test("2023 SASMO Grade 6 opens worked lessons from the results and distinguishes
         await stage("check").click();
         assert.equal(await stage("feedback").getAttribute("data-result"), "correct");
       }
-      if (question === 5 || question === 7 || question === 14) {
+      if ([5, 7, 14, 16, 25].includes(question)) {
         await page.setViewportSize({ width: 320, height: 740 });
-        if (question === 14) {
+        if (question === 25) {
+          assert.match(await stage("practice-math").innerText(), /2034/u);
+          assert.ok(await stage("practice-math").locator("math").isVisible());
+        } else if (question === 16) {
+          assert.equal(await stage("practice-diagram").locator("rect").count(), 2);
+          assert.ok(await stage("practice-diagram").getByRole("img").isVisible());
+        } else if (question === 14) {
           assert.equal(await stage("practice-math").locator("mfrac").count(), 4);
         } else {
           assert.ok(await stage("practice-diagram").getByRole("img").isVisible());

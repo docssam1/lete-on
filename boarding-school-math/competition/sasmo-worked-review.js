@@ -1759,6 +1759,375 @@
         solution: tr("80÷5=16일이 지났습니다. 2주가 지나면 화요일이고, 이틀을 더 가면 목요일입니다.", "80÷5=16 days have elapsed. Two full weeks return to Tuesday, and two more days give Thursday.", "80÷5＝16天。两周后还是星期二，再过两天就是星期四。")
       }
     },
+    16: {
+      crop: [27, 66, 382, 266],
+      title: tr("정사각형을 크기와 방향으로 나누어 세기", "Count squares by size and orientation", "按大小和方向数正方形"),
+      hint: tr("가로세로 변을 쓰는 정사각형을 먼저 세고, 기울어진 네 변도 찾아보세요.", "Count squares with horizontal and vertical sides first. Then look for squares made of slanting sides.", "先数横边、竖边组成的正方形，再找四条斜边组成的正方形。"),
+      steps: [
+        {
+          title: tr("가장 작은 정사각형 16개", "Find the 16 unit squares", "数16个最小的正方形"),
+          text: tr("맨 위와 맨 아래에 5개씩 있습니다. 그 두 줄에 들어간 모서리를 제외하고 양쪽에 3개씩 더하면 16개입니다.", "There are five unit squares in each of the top and bottom rows. Away from the already counted corners, three more appear on each side, giving 16.", "最上和最下各有5个一格大的正方形。两边各再数3个，角上的不重复数，因此共有16个。"),
+          crop: [203, 157, 174, 180],
+          marks: ["M212 168 H368 V199 H212 Z M212 292 H368 V324 H212 Z", "M212 199 H243 V292 H212 Z M336 199 H368 V292 H336 Z"],
+          math: [number(5) + multiply + number(2) + plus + number(3) + multiply + number(2) + equals + number(16)]
+        },
+        {
+          title: tr("가로세로로 더 큰 정사각형 찾기", "Find the larger upright squares", "找更大的横平竖直正方形"),
+          text: tr("가운데는 한 변이 3칸인 정사각형입니다. 한 변이 4칸인 정사각형은 시작점을 가로와 세로로 각각 한 칸 움직여 네 개 만들 수 있습니다. 전체 테두리는 한 변이 5칸입니다. 한 변이 2칸인 경우는 네 변이 모두 그려진 곳이 없습니다.", "The middle gives one square of side 3. For side 4, the top left corner can move one step horizontally, vertically or both, giving four squares. The whole frame has side 5. No square of side 2 has all four sides drawn.", "中间有一个边长3格的正方形。边长4格的正方形可以把左上角向右、向下或同时各移一格，加上原位共有四个。最外框的边长是5格。边长2格的正方形没有四边都画出的。"),
+          crop: [203, 157, 174, 180],
+          marks: ["M243 199 H336 V292 H243 Z", "M212 168 H336 V292 H212 Z M243 199 H368 V324 H243 Z", "M243 168 H368 V292 H243 Z M212 199 H336 V324 H212 Z", "M212 168 H368 V324 H212 Z"]
+        },
+        {
+          title: tr("비스듬히 놓인 정사각형 두 개", "Find the two tilted squares", "找两个倾斜的正方形"),
+          text: tr("비스듬한 선은 모두 한 쪽으로 4칸 갈 때 다른 쪽으로 1칸 움직입니다. 같은 길이의 네 변이 서로 직각으로 이어지는 두 테두리를 찾을 수 있습니다.", "Each slanting side runs four grid spaces in one direction and one across. Two sets of four such equal sides turn at right angles and form closed squares.", "每条斜边都沿一个方向走4格，另一个方向走1格。能找到两组四条等长边，每次转直角并围成正方形。"),
+          crop: [203, 157, 174, 180],
+          marks: ["M212 199 L336 168 L368 292 L243 324 Z", "M212 292 L243 168 L368 199 L336 324 Z"],
+          math: [number(16) + plus + number(1) + plus + number(4) + plus + number(1) + plus + number(2) + equals + number(24)]
+        }
+      ],
+      practice: {
+        question: tr("그림에 네 변이 모두 그려진 정사각형은 몇 개인가요? 가운데 빈 부분도 테두리가 모두 그려졌으면 셉니다.", "How many squares have all four sides drawn? Include an empty region if its whole boundary is drawn.", "四条边都画出的正方形有多少个？如果中间空白区域的四边都画出了，也要数。"),
+        answer: "18",
+        diagram: {
+          viewBox: [0, 0, 120, 120],
+          label: tr("한 변이 네 칸인 격자의 바깥 한 줄만 그려진 정사각형 테두리", "The outer row of cells in a four-by-four square grid, with a two-by-two empty centre", "四乘四方格最外一层的边框，中间是两乘两的空白"),
+          shapes: [rect(8,8,104,104), rect(34,34,52,52),
+            ...[34,60,86].flatMap(x => [line(x,8,x,34),line(x,86,x,112), line(8,x,34,x),line(86,x,112,x)])]
+        },
+        hint: tr("한 변이 1칸, 2칸, 3칸, 4칸인 경우를 차례로 세어 보세요.", "Count squares of side 1, 2, 3 and 4 in turn.", "按边长1格、2格、3格、4格依次数。"),
+        solution: tr("작은 정사각형 12개, 가운데 2×2 한 개, 모서리마다 3×3 한 개씩 네 개, 가장 큰 4×4 한 개입니다. 모두 18개입니다.", "There are 12 unit squares, one central 2×2 square, four 3×3 squares and one outer 4×4 square. The total is 18.", "有12个一格正方形、1个中间的2×2正方形、4个3×3正方形和1个最外面的4×4正方形，共18个。")
+      }
+    },
+    17: {
+      crop: [27, 452, 378, 94],
+      title: tr("두 수의 공배수를 범위 안에서 세기", "Count common multiples within a range", "数指定范围内的公倍数"),
+      hint: tr("6과 9에 모두 나누어지는 수는 어떤 수의 배수인가요?", "Numbers divisible by both 6 and 9 are multiples of what number?", "同时能被6和9整除的数，一定是什么数的倍数？"),
+      steps: [
+        {
+          title: tr("6과 9의 최소공배수", "Find the least common multiple of 6 and 9", "求6和9的最小公倍数"),
+          text: tr("6과 9에 모두 나누어지는 수는 18의 배수입니다.", "A number divisible by both 6 and 9 is a multiple of 18.", "同时能被6和9整除的数是18的倍数。"),
+          crop: [28, 474, 289, 27],
+          marks: ["M266 492 H284 M297 492 H307"],
+          math: [number(6) + multiply + number(3) + equals + number(18) + mathGap + number(9) + multiply + number(2) + equals + number(18)]
+        },
+        {
+          title: tr("가장 작은 것과 가장 큰 것 찾기", "Find the first and last qualifying numbers", "找出最小和最大的符合条件的数"),
+          text: tr("18의 배수 중 100 이상인 첫 수는 108, 999 이하인 마지막 수는 990입니다.", "The first multiple of 18 at least 100 is 108, and the last one at most 999 is 990.", "18的倍数中，第一个不小于100的是108，最后一个不超过999的是990。"),
+          crop: [28, 474, 289, 27],
+          marks: ["M80 491 H150"],
+          math: [number(18) + multiply + number(6) + equals + number(108) + mathGap + number(18) + multiply + number(55) + equals + number(990)]
+        },
+        {
+          title: tr("6번째부터 55번째까지", "Count the indices from 6 through 55", "数从第6个到第55个"),
+          text: tr("곱하는 수가 6부터 55까지입니다. 양끝을 모두 포함하므로 55에서 6을 빼고 1을 더합니다.", "The multipliers run from 6 to 55. Since both endpoints count, subtract 6 from 55 and add 1.", "乘数从6到55。两端都算，所以用55减6再加1。"),
+          crop: [28, 474, 289, 27],
+          marks: ["M34 493 H80 M190 493 H240"],
+          math: [number(55) + minus + number(6) + plus + number(1) + equals + number(50)]
+        }
+      ],
+      practice: {
+        question: tr("8과 12에 모두 나누어지는 세 자리 수는 몇 개인가요?", "How many three-digit numbers are divisible by both 8 and 12?", "同时能被8和12整除的三位数有多少个？"),
+        answer: "37",
+        hint: tr("8과 12의 최소공배수로 100과 999 사이의 첫 배수와 마지막 배수를 찾으세요.", "Use the least common multiple of 8 and 12 to find the first and last multiples between 100 and 999.", "先求8和12的最小公倍数，再找100到999之间的第一个和最后一个倍数。"),
+        solution: tr("24×5부터 24×41까지 모두 되므로 41−5+1=37개입니다.", "The multiples run from 24×5 to 24×41, so there are 41−5+1=37.", "从24×5到24×41都符合，共41−5＋1＝37个。")
+      }
+    },
+    18: {
+      crop: [40, 47, 481, 93],
+      title: tr("짝수 숫자로 가장 큰 36의 배수 만들기", "Build the largest multiple of 36 with even digits", "用偶数字组成最大的36的倍数"),
+      hint: tr("36의 배수가 되려면 끝 두 자리와 자릿수 합이 각각 어떤 조건을 만족해야 하나요?", "What must the last two digits and the digit sum satisfy for a multiple of 36?", "要成为36的倍数，末两位与各位数字和分别要符合什么条件？"),
+      steps: [
+        {
+          title: tr("4의 배수 조건과 9의 배수 조건", "Use the rules for divisibility by 4 and 9", "使用4和9的整除规则"),
+          text: tr("36은 4와 9의 곱입니다. 끝 두 자리 수는 4의 배수여야 하고 자릿수의 합은 9의 배수입니다.", "36 is 4×9. The number made by the last two digits must be divisible by 4, and the digit sum must be divisible by 9.", "36等于4乘9。末两位组成的数要能被4整除，各位数字和要能被9整除。"),
+          crop: [40, 73, 366, 21],
+          marks: ["M243 88 H259"],
+          math: [number(36) + equals + number(4) + multiply + number(9)]
+        },
+        {
+          title: tr("가장 큰 두 자리 88로 시작하기", "Start with the largest possible first two digits", "从最大的前两位88开始试"),
+          text: tr("짝수 숫자 중 가장 큰 수가 8이므로 88로 시작하는 수를 먼저 봅니다. 전체 자릿수의 합은 16부터 32 사이의 짝수입니다. 그중 9의 배수는 18뿐입니다.", "The largest allowed digit is 8, so try a prefix of 88. The digit sum is an even number from 16 to 32. Only 18 is both even and divisible by 9 in this range.", "最大的偶数字是8，所以先试88开头。各位数字的和在16到32之间而且是偶数，其中符合9的倍数的只有18。"),
+          crop: [40, 73, 366, 21],
+          marks: ["M87 88 Q108 93 125 88", "M315 87 H382"],
+          math: [number(18) + minus + open + number(8) + plus + number(8) + close + equals + number(2)]
+        },
+        {
+          title: tr("끝자리 두 수의 합이 2인 경우", "Check the endings whose digits sum to 2", "检查末两位数字和为2的情形"),
+          text: tr("끝 두 자리는 02나 20입니다. 20은 4의 배수이고 02보다 크므로 8820입니다. 88로 시작하는 수가 가능하므로 앞 숫자를 줄일 이유가 없습니다.", "The endings are 02 and 20. Only 20 is divisible by 4, so 8820 works. Since the largest prefix 88 works, no smaller prefix can give a larger answer.", "末两位只能是02或20。只有20能被4整除，因此8820符合条件。既然最大的开头88可以成立，就不用换成更小的开头。"),
+          crop: [40, 73, 366, 21],
+          marks: ["M139 88 Q180 93 222 88", "M243 88 H259"],
+          math: [number(8820) + divide + number(36) + equals + number(245)]
+        }
+      ],
+      practice: {
+        question: tr("모든 자리의 숫자가 짝수인 네 자리 수 중, 24의 배수인 가장 큰 수를 구하세요.", "Find the largest four-digit multiple of 24 whose digits are all even.", "找出各位都是偶数字的最大四位数，并且它是24的倍数。"),
+        answer: "8880",
+        hint: tr("888로 시작하는 수 중에서 3과 8에 모두 나누어지는 수를 찾으세요.", "Try starting with 888. Check divisibility by both 3 and 8.", "先试888开头的数，检查是否同时能被3和8整除。"),
+        solution: tr("888로 시작할 때 자릿수 합을 3의 배수로 만드는 끝 숫자는 0이나 6입니다. 880은 8의 배수이고 886은 아니므로 8880입니다.", "For a prefix of 888 the last digit must be 0 or 6 to make the digit sum a multiple of 3. The final three digits 880 are divisible by 8, while 886 are not. The answer is 8880.", "以888开头时，要使各位数字和是3的倍数，个位只能是0或6。末三位880能被8整除，886不能，因此是8880。")
+      }
+    },
+    19: {
+      crop: [38, 400, 525, 158],
+      title: tr("큰 자리부터 정하고 끝자리 검사하기", "Fix the largest leading digits and check the ending", "先确定最大的前几位，再检查末两位"),
+      hint: tr("가장 큰 두 숫자 8, 7을 먼저 놓고, 끝 두 자리로 만들 수 있는 4의 배수를 찾아보세요.", "Start with the two largest digits, 8 and 7. Which endings from the remaining digits are divisible by 4?", "先把最大的两个数字8、7放在前面。余下数字能组成哪些能被4整除的末两位？"),
+      steps: [
+        {
+          title: tr("12의 배수 조건 확인하기", "Use both divisibility rules for 12", "同时使用12的两项整除条件"),
+          text: tr("12의 배수는 3과 4에 모두 나누어집니다. 숫자의 합으로 3을, 끝 두 자리 수로 4를 검사합니다.", "A multiple of 12 is divisible by both 3 and 4. Use the digit sum for 3 and the final two digits for 4.", "12的倍数能同时被3和4整除。用各位数字和检查3，再用末两位检查4。"),
+          crop: [39, 427, 522, 34],
+          marks: ["M436 443 H449"]
+        },
+        {
+          title: tr("87로 시작할 때 끝 두 자리", "List the endings after 87", "列出87开头时的末两位"),
+          text: tr("남은 숫자는 1, 2, 3, 5입니다. 4의 배수는 짝수이므로 끝 숫자는 2이고, 가능한 끝 두 자리 수는 12, 32, 52입니다.", "The remaining digits are 1, 2, 3 and 5. Divisibility by 4 forces the last digit to be 2, giving possible endings 12, 32 and 52.", "剩下1、2、3、5。4的倍数是偶数，所以个位只能是2。可能的末两位是12、32、52。"),
+          crop: [39, 427, 522, 34],
+          marks: ["M156 443 H264"],
+          table: {
+            columns: [tr("끝 두 자리", "Ending", "末两位"), tr("두 자리 수가 4의 배수인지", "Divisible by 4", "能被4整除")],
+            rows: [["12", "✓"], ["32", "✓"], ["52", "✓"]]
+          }
+        },
+        {
+          title: tr("자릿수 합으로 마지막 후보 고르기", "Choose the ending using the digit sum", "用各位数字和选出答案"),
+          text: tr("앞자리의 합 8+7=15를 더하면 자릿수의 합은 18, 20, 22입니다. 18만 3의 배수이므로 8712가 가능하며, 앞 두 자리 87이 가장 크므로 이 수가 최댓값입니다.", "Adding 8+7=15 gives digit sums 18, 20 and 22. Only 18 is divisible by 3. Thus 8712 works, and no smaller prefix can beat it.", "加上前两位8＋7＝15以后，各位数字和是18、20、22。只有18是3的倍数，所以8712符合条件，且前两位87最大。"),
+          crop: [39, 427, 522, 34],
+          marks: ["M43 458 H195 M268 458 H449"],
+          math: [number(8712) + divide + number(12) + equals + number(726)]
+        }
+      ],
+      practice: {
+        question: tr("1, 2, 3, 5, 8, 9 중 서로 다른 네 숫자를 골라 12의 배수를 만듭니다. 만들 수 있는 가장 큰 네 자리 수는 무엇인가요?", "Choose four different digits from 1, 2, 3, 5, 8 and 9 to form a multiple of 12. What is the largest possible four-digit number?", "从1、2、3、5、8、9中选4个不同的数字，组成12的倍数。最大的四位数是多少？"),
+        answer: "9852",
+        hint: tr("98로 시작해서 남은 숫자로 4의 배수인 끝 두 자리 수를 만드세요.", "Start with 98. Use the remaining digits to make an ending divisible by 4.", "先从98开头，再用剩下的数字组成能被4整除的末两位。"),
+        solution: tr("가장 큰 앞 두 자리는 98입니다. 9852의 끝 두 자리 52는 4의 배수이고 자릿수 합은 24입니다. 98로 시작하는 4의 배수 중 52보다 큰 끝자리는 만들 수 없으므로 9852가 최대입니다.", "98 is the largest prefix. For 9852, the ending 52 is divisible by 4 and the digit sum is 24. No larger ending divisible by 4 can be made from the remaining digits, so 9852 is maximal.", "最大的开头是98。9852的末两位52能被4整除，各位数字和为24。用剩下的数字不能组成比52更大的、能被4整除的末两位，所以9852最大。")
+      }
+    },
+    20: {
+      crop: [30, 46, 526, 179],
+      title: tr("같이 사용한 개수로 처음 두 양 비교하기", "Compare the starting amounts using equal amounts used", "用相同的使用量比较原有数量"),
+      hint: tr("남은 분수에서 각각 사용한 분수를 구하세요. 사용한 나사와 못의 개수는 같습니다.", "Find the fraction used from the fraction remaining. The same number of screws and nails were used.", "由剩下的分数求用掉的分数。用掉的螺丝和钉子数量相同。"),
+      steps: [
+        {
+          title: tr("남은 분수를 사용한 분수로 바꾸기", "Convert the remaining fractions into fractions used", "由剩下的分数求用掉的分数"),
+          text: tr("나사는 3분의 1이 남아서 3분의 2를 썼습니다. 못은 4분의 3이 남아서 4분의 1을 썼습니다.", "One third of the screws remain, so two thirds were used. Three quarters of the nails remain, so one quarter was used.", "螺丝剩三分之一，用掉三分之二。钉子剩四分之三，用掉四分之一。"),
+          crop: [30, 71, 526, 54],
+          marks: ["M242 106 H250", "M412 106 H421"],
+          math: [number(1) + minus + frac(1,3) + equals + frac(2,3) + mathGap + number(1) + minus + frac(3,4) + equals + frac(1,4)]
+        },
+        {
+          title: tr("사용한 개수를 두 칸으로 맞추기", "Use the same two parts for each amount used", "把相同的使用量都画成两份"),
+          text: tr("사용한 양을 각각 두 칸으로 놓으면, 처음 나사는 세 칸입니다. 못의 네 부분 중 하나가 두 칸이므로 처음 못은 여덟 칸입니다.", "Let two equal parts represent the amount used for each. The original screw count is three parts. One quarter of the nail count is two parts, so the original nail count is eight parts.", "用两格表示各自用掉的数量。螺丝原来有三格。钉子的四分之一是两格，所以钉子原来有八格。"),
+          crop: [30, 71, 526, 54],
+          marks: ["M259 84 Q345 88 463 84"],
+          diagram: {
+            viewBox: [0, 0, 190, 70],
+            label: tr("나사는 세 칸과 못은 여덟 칸입니다. 두 막대의 파란 처음 두 칸은 사용한 양입니다. 못이 다섯 칸 더 깁니다.", "Screws span three parts and nails span eight. The first two blue parts are used in each. Nails have five extra parts.", "螺丝有三格、钉子有八格。两条中前两格蓝色是用掉的。钉子多五格。"),
+            shapes: [
+              ...[3,8].flatMap((total,row) => {
+                const y=6+row*23;
+                return Array.from({length:total},(_,index) => rect(45+17*index,y,17,15,index<2?"blue":"shade"));
+              }),
+              label(23,17,tr("나사","Screws","螺丝")), label(23,40,tr("못","Nails","钉子")),
+              line(96,49,181,49), line(96,47,96,53), line(181,47,181,53), label(137,64,"525")
+            ]
+          }
+        },
+        {
+          title: tr("다섯 칸이 525개", "Five parts represent 525 nails", "五格代表525个"),
+          text: tr("못은 나사보다 다섯 칸 많습니다. 다섯 칸이 525개이므로 한 칸은 105개, 여덟 칸은 840개입니다.", "Nails exceed screws by five parts. Since five parts are 525, one part is 105 and eight parts are 840.", "钉子比螺丝多五格。五格是525个，每格105个，八格就是840个。"),
+          crop: [30, 71, 526, 54],
+          marks: ["M90 83 H113 M118 83 H229"],
+          math: [number(525) + divide + number(5) + equals + number(105) + mathGap + number(105) + multiply + number(8) + equals + number(840)]
+        }
+      ],
+      practice: {
+        question: tr("못이 나사보다 420개 많았습니다. 같은 개수의 못과 나사를 사용하고 나니 처음 못의 4분의 3과 처음 나사의 3분의 1이 남았습니다. 처음 못은 몇 개였나요?", "There were 420 more nails than screws. After using the same number of each, three quarters of the nails and one third of the screws remained. How many nails were there at first?", "钉子比螺丝多420个。两种都用掉相同个数后，钉子剩四分之三，螺丝剩三分之一。原来有多少个钉子？"),
+        answer: "672",
+        hint: tr("사용한 양을 두 칸으로 놓으면 나사는 원래 세 칸, 못은 여덟 칸입니다.", "Take the amount used as two parts. Screws started with three parts and nails with eight.", "把用掉的量设为两格。螺丝原有三格，钉子原有八格。"),
+        solution: tr("다섯 칸이 420개라 한 칸은 84개입니다. 처음 못은 여덟 칸이므로 672개입니다.", "Five parts are 420, so one part is 84. The original eight parts are 672 nails.", "五格是420个，一格是84个。钉子原有八格，也就是672个。")
+      }
+    },
+    21: {
+      crop: [29, 392, 527, 326],
+      title: tr("큰 정사각형에서 직각삼각형 네 개 빼기", "Subtract four right triangles from the outer square", "从大正方形中减去四个直角三角形"),
+      hint: tr("바깥 정사각형의 한 변은 직각삼각형의 빗변입니다. 두 직각변의 곱을 어떻게 구할까요?", "Each side of the outer square is a triangle's hypotenuse. How can you find the product of the two legs?", "大正方形的每条边都是一个三角形的斜边。怎样求两条直角边的乘积？"),
+      steps: [
+        {
+          title: tr("빗변과 두 직각변 확인하기", "Identify the hypotenuse and the two legs", "认出斜边和两条直角边"),
+          text: tr("바깥 정사각형 한 변 20 cm는 삼각형 하나의 빗변입니다. 두 직각변을 a와 b라 하면 a+b=28이고, 피타고라스 정리에 따라 a²+b²=400입니다.", "The 20 cm outer side is a triangle's hypotenuse. If a and b are its two legs, a+b=28 and the Pythagorean theorem gives a²+b²=400.", "外边20厘米是三角形的斜边。设两条直角边为a和b，则a＋b＝28，勾股定理给出a²＋b²＝400。"),
+          crop: [215, 571, 152, 152],
+          marks: ["M228 583 H355", "M228 583 L254 635 L355 583 Z"],
+          math: ["<mi>a</mi>" + plus + "<mi>b</mi>" + equals + number(28) + mathGap + "<msup><mi>a</mi><mn>2</mn></msup>" + plus + "<msup><mi>b</mi><mn>2</mn></msup>" + equals + power(20,2)]
+        },
+        {
+          title: tr("네 삼각형의 넓이 합", "Find the combined area of the four triangles", "求四个三角形的面积和"),
+          text: tr("한 삼각형의 넓이는 ab의 절반입니다. 네 삼각형의 넓이 합 2ab는 (a+b)²에서 a²+b²를 빼면 구할 수 있습니다.", "Each triangle has area ab/2. The four triangles have area 2ab. Find this by subtracting a²+b² from (a+b)².", "一个三角形的面积是ab的一半，四个合起来是2ab。用(a＋b)²减去a²＋b²，就得到2ab。"),
+          crop: [215, 571, 152, 152],
+          marks: ["M228 583 L254 635 L355 583 Z M355 583 L304 609 L355 712 Z", "M355 712 L329 661 L228 712 Z M228 712 L279 686 L228 583 Z"],
+          math: [number(2) + "<mi>a</mi><mi>b</mi>" + equals + power(28,2) + minus + power(20,2) + equals + number(384)]
+        },
+        {
+          title: tr("가운데 정사각형의 넓이", "Find the area left in the middle", "求中间剩下的正方形面积"),
+          text: tr("큰 정사각형의 넓이는 400 cm²입니다. 네 삼각형의 384 cm²를 빼면 가운데 정사각형은 16 cm²입니다.", "The outer square has area 400 cm². Subtract the four triangles' 384 cm² to get 16 cm² for the middle square.", "大正方形面积是400平方厘米。减去四个三角形共384平方厘米，中间是16平方厘米。"),
+          crop: [215, 571, 152, 152],
+          marks: ["M254 635 L304 609 L329 661 L279 686 Z", "M228 583 H355 V712 H228 Z"],
+          math: [power(20,2) + minus + number(384) + equals + number(16) + unit("cm²")]
+        }
+      ],
+      practice: {
+        question: tr("큰 정사각형의 네 변이 합동인 직각삼각형 네 개의 빗변입니다. 삼각형 사이에 작은 정사각형 하나가 남습니다. 큰 정사각형의 한 변은 13 cm, 삼각형 두 직각변의 합은 17 cm입니다. 작은 정사각형의 넓이를 구하세요.", "Four identical right triangles sit along the sides of a larger square, each with its hypotenuse on an outside edge, leaving a small square in the centre. The outer side is 13 cm and the two legs of each triangle add to 17 cm. Find the area of the small square in square centimetres.", "四个全等直角三角形的斜边分别与大正方形的四条边重合，中间留下一个小正方形。大正方形边长13厘米，每个直角三角形的两条直角边共17厘米。求小正方形的面积，单位是平方厘米。"),
+        answer: "49",
+        hint: tr("17²−13²는 네 직각삼각형 넓이의 합입니다.", "17²−13² is the combined area of the four triangles.", "17²−13²就是四个直角三角形的面积和。"),
+        solution: tr("네 삼각형의 넓이는 289−169=120 cm²입니다. 큰 정사각형에서 빼면 169−120=49 cm²입니다.", "The triangles cover 289−169=120 cm². The rest of the outer square is 169−120=49 cm².", "四个三角形共289−169＝120平方厘米。剩下169−120＝49平方厘米。")
+      }
+    },
+    22: {
+      crop: [64, 104, 458, 91],
+      title: tr("움직이는 시곗바늘이 직각이 되는 횟수", "Count right angles made by two clock hands", "数时针和分针形成直角的次数"),
+      hint: tr("정정 안내의 시작은 정오입니다. 12시 정각에는 두 바늘이 겹칩니다.", "The correction sets the start at noon. At 12:00 the hands coincide.", "更正说明把起始时刻定为中午12点。两根针在12点整重合。"),
+      steps: [
+        {
+          title: tr("정오에서 오후 11시까지", "Read the corrected interval", "按更正后的时段计算"),
+          text: tr("정정된 시간은 정오 12시부터 오후 11시까지 11시간입니다. 분침은 한 시간에 360°, 시침은 30° 도므로 분침이 한 시간에 330°씩 앞섭니다.", "The corrected interval is 11 hours, from noon to 11 pm. The minute hand turns 360° in an hour and the hour hand turns 30°, so the minute hand gains 330° per hour.", "更正后的时段是中午12点到晚上11点，共11小时。分针每小时转360°，时针转30°，所以分针每小时多转330°。"),
+          crop: [66, 122, 447, 70],
+          marks: ["M378 144 H489", "M72 165 Q127 169 187 165"],
+          math: [number(360) + minus + number(30) + equals + number(330)]
+        },
+        {
+          title: tr("직각이 되는 누적 각의 규칙", "Find the pattern of right-angle gains", "找出形成直角时的累计角度规律"),
+          text: tr("처음으로 90° 앞서는 때와 270° 앞서는 때 모두 두 바늘 사이의 작은 각은 90°입니다. 이후 누적 각이 180° 늘어날 때마다 직각이 다시 생깁니다.", "When the minute hand gains 90° or 270°, the smaller angle between the hands is 90°. Another right angle occurs each time the gain increases by 180°.", "分针多转90°或270°时，两针之间较小的角都是90°。此后累计多转每增加180°，就再形成一次直角。"),
+          crop: [66, 122, 447, 70],
+          marks: ["M342 145 H369 M329 166 H360"],
+          math: [[90,270,450,630].map(number).join("<mo>,</mo>") + "<mo>,…</mo>"]
+        },
+        {
+          title: tr("3630° 안에 들어오는 경우 세기", "Count the right angles up to 3630°", "数3630°以内形成直角的次数"),
+          text: tr("11시간 뒤 누적 차이는 3630°입니다. 마지막 직각은 3510°에서, 그다음 직각은 3690°에서 생깁니다. 90°부터 3510°까지는 180° 간격이 19개이므로 직각은 20번입니다.", "After 11 hours the gain is 3630°. The last right angle occurs at 3510°, and the next would be at 3690°. There are 19 gaps of 180° from 90° to 3510°, giving 20 right angles.", "11小时后，分针累计多转3630°。最后一次直角出现在3510°，下一次要到3690°。从90°到3510°有19个180°的间隔，因此共有20次。"),
+          crop: [66, 122, 447, 70],
+          marks: ["M382 144 Q441 149 490 143"],
+          math: [number(330) + multiply + number(11) + equals + number(3630) + mathGap + number(90) + plus + number(19) + multiply + number(180) + equals + number(3510)]
+        }
+      ],
+      practice: {
+        question: tr("정오부터 오후 4시까지 시침과 분침이 직각을 이루는 때는 몇 번인가요?", "From noon until 4 pm, how many times do the clock hands form a right angle?", "从中午12点到下午4点，时针和分针一共形成多少次直角？"),
+        answer: "7",
+        hint: tr("4시간 동안 분침은 시침보다 1320° 더 돕니다. 처음 90°부터 180°씩 더하세요.", "The minute hand gains 1320° in four hours. Count from the first 90° in steps of 180°.", "四小时里分针多转1320°。从第一次90°起，每次加180°。"),
+        solution: tr("90°부터 1170°까지 180° 간격이 여섯 개이고, 그다음 1350°는 1320°를 넘습니다. 따라서 일곱 번입니다.", "From 90° to 1170° there are six gaps of 180°. The next gain of 1350° exceeds 1320°. So there are seven right angles.", "从90°到1170°有六个180°的间隔。下一次是1350°，超过1320°，所以共有七次。")
+      }
+    },
+    23: {
+      crop: [32, 329, 524, 379],
+      title: tr("각의 이등분선에서 넓이의 비 구하기", "Use the angle bisector to compare areas", "用角平分线求面积比"),
+      hint: tr("CE와 DB의 교점을 F라 하고, CE를 접는 선으로 생각하세요. B와 D가 어떻게 겹치나요?", "Call the intersection of CE and DB point F. Imagine folding along CE. How do B and D line up?", "设CE与DB交于F。沿CE对折，看看B和D怎样重合。"),
+      steps: [
+        {
+          title: tr("이등분선 양쪽의 대칭", "Match B and D across the angle bisector", "在角平分线两侧配对B和D"),
+          text: tr("CE는 C에서 각을 이등분하고 DB에 수직입니다. 따라서 CE를 기준으로 B와 D가 대칭이고 F는 DB의 가운데입니다. CE에 잰 두 높이 DF와 BF가 같습니다.", "CE bisects the angle at C and is perpendicular to DB. Reflecting across CE matches B with D, so F is the midpoint of DB. The heights DF and BF are equal.", "CE平分C处的角且垂直于DB。沿CE翻折时B与D重合，F是DB的中点，因此DF与BF相等。"),
+          crop: [223, 505, 185, 203],
+          marks: ["M243 683 L348 630", "M294 602 L350 683 M322 641 h7 m-7 0 v10 m0 -5 h5"]
+        },
+        {
+          title: tr("F에서 E까지가 CF의 3분의 1", "Show that FE is one third of CF", "证明FE是CF的三分之一"),
+          text: tr("A에서 CE의 연장선에 수선을 내려 발을 H라 둡니다. D가 AC의 중점이라 CH는 CF의 두 배, AH는 DF의 두 배입니다. E를 중심으로 생기는 두 직각삼각형에서 EH는 FE의 두 배입니다. 따라서 FH=CF가 세 개의 FE와 같습니다.", "Drop a perpendicular from A to the extension of CE, meeting it at H. The midpoint D gives CH=2CF and AH=2DF. The two right triangles at E are similar, so EH=2FE. Thus FH=CF=3FE.", "从A向CE的延长线作垂线，垂足记为H。D是AC的中点，所以CH是CF的两倍，AH是DF的两倍。E处两个直角三角形相似，EH是FE的两倍，因此FH＝CF＝3FE。"),
+          crop: [223, 505, 185, 203],
+          marks: ["M344 525 L387 610 M243 683 L387 610", "M390 608 V618 M397 608 V618 M390 613 H397"]
+        },
+        {
+          title: tr("색칠 넓이와 전체 넓이 비교", "Compare the shaded and total areas", "比较涂色部分与总面积"),
+          text: tr("삼각형 CDF와 EFB는 높이가 같고 밑변의 비는 3:1입니다. CFB의 넓이는 CDF와 같습니다. 넓이를 칸으로 나타내면 색칠 부분은 3+1=4칸, CDB는 3+3=6칸입니다. ABC는 CDB의 두 배인 12칸입니다. 전체는 색칠한 넓이의 세 배입니다.", "Triangles CDF and EFB have equal heights and bases in the ratio 3:1. CFB has the same area as CDF. In these units the shaded area is 3+1=4 and CDB is 3+3=6. ABC is twice CDB, so it is three times the shaded area.", "三角形CDF和EFB的高相等，底的比是3:1。CFB与CDF面积相同。按这个单位，涂色部分是3＋1＝4，CDB是3＋3＝6。ABC是CDB的两倍，因此是涂色部分的三倍。"),
+          crop: [223, 505, 185, 203],
+          marks: ["M243 683 L294 602 L322 643 Z M322 643 L348 630 L350 683 Z", "M344 525 L350 683 H243 Z"],
+          math: [number(125) + multiply + number(3) + equals + number(375) + unit("cm²")]
+        }
+      ],
+      practice: {
+        question: tr("D는 AC의 가운데이고 E는 AB 위에 있습니다. CE는 C의 각을 이등분하며 DB에 수직입니다. F는 CE와 DB가 만나는 점입니다. 삼각형 CDF와 EFB의 넓이 합이 84 cm²일 때 삼각형 ABC의 넓이는 몇 cm²인가요?", "In triangle ABC, D is the midpoint of AC and CE is the angle bisector from C to AB, perpendicular to DB at F. The areas of triangles CDF and EFB add to 84 cm². What is the area of triangle ABC in square centimetres?", "在三角形ABC中，D是AC中点，CE是角C的平分线，E在AB上，CE在F点垂直DB。三角形CDF与EFB的面积和为84平方厘米。三角形ABC的面积是多少平方厘米？"),
+        answer: "252",
+        hint: tr("CE 양쪽의 대칭을 먼저 찾고, 같은 높이를 가진 두 색칠 삼각형의 밑변 비를 구하세요.", "Use the reflection across CE first. Then compare the bases of the equal-height shaded triangles.", "先利用CE两侧的对称，再比较两个等高涂色三角形的底。"),
+        solution: tr("두 삼각형의 넓이 비가 3:1이라 색칠 부분은 넓이 4칸입니다. CDB는 6칸, ABC는 12칸이므로 84의 세 배인 252 cm²입니다.", "The shaded triangles have area ratio 3:1, so their sum is four parts. CDB has six parts and ABC has twelve, so the whole is three times 84, or 252 cm².", "两个涂色三角形的面积比是3:1，合共4份。CDB是6份，ABC是12份，因此是84的三倍，即252平方厘米。")
+      }
+    },
+    24: {
+      crop: [31, 45, 524, 120],
+      title: tr("자릿수 합을 이용해 후보 범위 좁히기", "Narrow the candidates using the digit sum", "用各位数字和缩小范围"),
+      hint: tr("네 자리 수의 자릿수 합은 최대 36입니다. 2023에서 그 합을 빼면 원래 수의 범위를 알 수 있습니다.", "The digit sum of a four-digit number is at most 36. Subtract the digit sum from 2023 to bound the original number.", "四位数的各位数字和最多为36。从2023减去数字和，可以确定原数的范围。"),
+      steps: [
+        {
+          title: tr("1987에서 2022까지 후보 좁히기", "Restrict the candidates to 1987 through 2022", "把候选范围缩到1987至2022"),
+          text: tr("네 자리 수의 자릿수 합은 1 이상 36 이하입니다. 원래 수는 2023에서 이 합을 뺀 값이므로 1987부터 2022까지만 확인하면 됩니다.", "A four-digit number has a digit sum between 1 and 36. Subtracting it from 2023 leaves a number from 1987 to 2022.", "四位数的各位数字和至少是1，最多是36。用2023减去数字和，原数只可能在1987和2022之间。"),
+          crop: [31, 71, 525, 30],
+          marks: ["M180 85 H242", "M305 85 H337"],
+          math: [number(2023) + minus + number(36) + equals + number(1987) + mathGap + number(2023) + minus + number(1) + equals + number(2022)]
+        },
+        {
+          title: tr("19로 시작하는 수 확인하기", "Check numbers starting with 19", "检查以19开头的数"),
+          text: tr("십의 숫자를 t, 일의 숫자를 u라 두면 1900+10t+u에 자릿수 합 10+t+u를 더합니다. 따라서 11t+2u=113입니다. t는 8 또는 9이고, t=8이면 2u가 홀수여서 안 됩니다. t=9일 때 u=7이므로 1997입니다.", "Let t be the tens digit and u the ones digit. Add the digit sum 10+t+u to 1900+10t+u. This gives 11t+2u=113. If t=8, 2u would be odd. With t=9, u=7, giving 1997.", "设十位为t，个位为u。把数字和10＋t＋u加到1900＋10t＋u，得到11t＋2u＝113。若t为8，2u会是奇数，不成立；t为9时，u为7，得到1997。"),
+          crop: [31, 71, 525, 30],
+          marks: ["M44 86 Q160 90 250 85"],
+          math: [number(11) + "<mi>t</mi>" + plus + number(2) + "<mi>u</mi>" + equals + number(113)]
+        },
+        {
+          title: tr("20으로 시작하는 수를 찾아 평균 구하기", "Check numbers starting with 20, then take the mean", "检查以20开头的数，再求平均数"),
+          text: tr("같은 방식으로 2000+10t+u와 자릿수 합 2+t+u를 더하면 11t+2u=21입니다. t=0,1,2를 확인하면 t=1, u=5인 2015만 가능합니다. 1997과 2015의 평균은 2006입니다.", "For a prefix of 20, adding the digit sum 2+t+u gives 11t+2u=21. For t=0, 1 or 2, only t=1 and u=5 works. The mean of 1997 and 2015 is 2006.", "以20开头时加上数字和2＋t＋u，得到11t＋2u＝21。t可为0、1、2，只有t＝1、u＝5符合，得到2015。1997与2015的平均数是2006。"),
+          crop: [31, 71, 525, 30],
+          marks: ["M345 85 Q391 90 448 85", "M34 99 H86"],
+          math: [number(11) + "<mi>t</mi>" + plus + number(2) + "<mi>u</mi>" + equals + number(21),
+            "<mfrac><mrow>" + number(1997) + plus + number(2015) + "</mrow><mn>2</mn></mfrac>" + equals + number(2006)]
+        }
+      ],
+      practice: {
+        question: tr("어떤 네 자리 수에 그 수에 쓰인 각 자리 숫자를 모두 더했더니 2021이 되었습니다. 조건을 만족하는 모든 수의 평균을 구하세요.", "A four-digit number plus the sum of its four digits equals 2021. Find the mean of all numbers that satisfy the condition.", "一个四位数加上它的四个数字之和等于2021。求所有符合条件的四位数的平均数。"),
+        answer: "2005",
+        hint: tr("1985부터 2020까지의 수를 19로 시작하는 경우와 20으로 시작하는 경우로 나누세요.", "Split the interval 1985 to 2020 into numbers beginning with 19 and with 20.", "把1985到2020分成以19和以20开头的两类。"),
+        solution: tr("19로 시작하면 11t+2u=111이고, 20으로 시작하면 11t+2u=19입니다. 각 식에서 가능한 자릿수를 찾으면 1996과 2014가 나오므로 평균은 2005입니다.", "For a prefix of 19 the condition gives 11t+2u=111. For a prefix of 20 it gives 11t+2u=19. Checking the allowed digits gives 1996 and 2014, with mean 2005.", "以19开头时得11t＋2u＝111；以20开头时得11t＋2u＝19。检查符合范围的数位，得到1996与2014，平均为2005。")
+      }
+    },
+    25: {
+      crop: [31, 270, 523, 383],
+      title: tr("문자 덧셈에서 올림을 추적하기", "Track carries in a letter addition", "逐列追踪字母加法的进位"),
+      hint: tr("가장 왼쪽 A가 S로 바뀝니다. 아래 자릿수에서 얼마나 올라왔는지 생각하세요.", "The leading digit changes from A to S. What could have carried into that column?", "最高位从A变成S。想一想，从下一位进上来的数是多少。"),
+      steps: [
+        {
+          title: tr("만의 자리로 올라가는 1 이용하기", "Use the carry into the ten-thousands column", "利用进到万位的1"),
+          text: tr("맨 왼쪽의 A와 S가 다르므로 천의 자리에서 1이 올라와 S=A+1입니다. 따라서 A는 8 이하입니다. 백의 자리에서 A에 많아야 1을 더해도 다시 올림이 생기지 않습니다.", "A and S differ, so the thousands column carries 1 and S=A+1. Thus A is at most 8. In the hundreds column, adding at most 1 to A cannot produce another carry.", "A与S不同，所以千位进1到万位，S＝A＋1，A最多是8。百位中的A最多加1，因此不会再向千位进位。"),
+          crop: [201, 540, 182, 115],
+          marks: ["M260 597 H271 M260 629 H272", "M307 596 H318 M309 630 H320"]
+        },
+        {
+          title: tr("천의 자리에서 A, W, S 결정하기", "Use the thousands column to find A, W and S", "从千位确定A、W、S"),
+          text: tr("천의 자리에서 W에 2를 더해 10+A가 됩니다. W는 9 이하이고 A는 0이 될 수 없어 W=9, A=1입니다. 그러면 S는 2입니다. 백의 자리 A에서 S=2가 되려면 십의 자리에서도 1이 올라옵니다.", "The thousands column gives W+2=10+A. Since W is at most 9 and A is nonzero, W=9 and A=1. Then S=2. The hundreds column needs a carry of 1 from the tens column to change A to S.", "千位是W＋2＝10＋A。因为W不超过9，A又不能为0，所以W＝9，A＝1，S＝2。百位由A变成S，说明十位也进了1。"),
+          crop: [201, 540, 182, 115],
+          marks: ["M282 564 H295 M282 597 H295 M282 630 H295", "M306 630 H319"],
+          math: ["<mi>W</mi>" + plus + number(2) + equals + number(10) + plus + "<mi>A</mi>"]
+        },
+        {
+          title: tr("D의 홀수 후보에서 하나 고르기", "Check the remaining odd choices for D", "检查D剩下的奇数候选"),
+          text: tr("D는 3, 5, 7 중 하나입니다. D=3이면 O=6이고 십의 자리에서 R=8, M=0으로 맞습니다. D=5이면 O와 R이 둘 다 8입니다. D=7이면 O=0이고 십의 자리에서 R=7 또는 8인데, 7은 D와 같고 8을 쓰면 M이 A와 같습니다.", "D can be 3, 5 or 7. D=3 gives O=6 and allows R=8, M=0. D=5 gives both O and R as 8. D=7 gives O=0 and requires R=7 or 8, but 7 repeats D and 8 makes M equal to A.", "D可以是3、5或7。D＝3时O＝6，R＝8、M＝0可行。D＝5会使O和R都是8。D＝7时O＝0，R只能是7或8；7与D重复，取8又会使M与A相同。"),
+          crop: [201, 540, 182, 115],
+          marks: ["M350 597 H367 M351 631 H368", "M330 596 H342 M331 630 H345"],
+          table: {
+            columns: [tr("D 후보", "D candidate", "D的候选"), tr("O", "O", "O"), tr("십의 자리로 올림", "Carry to tens", "进到十位")],
+            rows: [["3","6","0"],["5","8","0"],["7","0","1"]], marked: [0]
+          }
+        },
+        {
+          title: tr("덧셈을 확인하고 다섯 숫자 더하기", "Check the addition and sum the five digits", "核对加法并相加五个数字"),
+          text: tr("19183에 2023을 더하면 21206입니다. 문제에서 묻는 S+A+S+M+O는 2+1+2+0+6=11입니다.", "Adding 2023 to 19183 gives 21206. Thus S+A+S+M+O is 2+1+2+0+6=11.", "19183加2023等于21206。因此S＋A＋S＋M＋O＝2＋1＋2＋0＋6＝11。"),
+          crop: [201, 540, 182, 115],
+          marks: ["M257 633 H372"],
+          math: [number(19183) + plus + number(2023) + equals + number(21206),
+            [2,1,2,0,6].map(number).join(plus) + equals + number(11)]
+        }
+      ],
+      practice: {
+        question: tr("서로 다른 문자는 서로 다른 숫자이고 D는 짝수입니다. 덧셈을 만족할 때 S+A+S+M+O를 구하세요.", "Different letters represent different digits and D is even. Use the addition to find S+A+S+M+O.", "不同字母代表不同数字，且D是偶数。根据加法求S＋A＋S＋M＋O。"),
+        math: [segment("AWARD") + plus + number(2034) + equals + segment("SASMO")],
+        answer: "13",
+        hint: tr("천의 자리에서 W+2=10+A이므로 A=1, W=9, S=2입니다. 일의 자리와 십의 자리를 차례로 보세요.", "In the thousands column W+2=10+A, so A=1, W=9 and S=2. Now check the ones and tens columns.", "千位满足W＋2＝10＋A，所以A＝1，W＝9，S＝2。再依次看个位和十位。"),
+        solution: tr("D=0은 M이 D 또는 A와 같고, D=6은 M이 O, A, S 중 하나와 같습니다. D=8은 O가 S와 같습니다. 따라서 D=4, O=8, R=7, M=0이 가능하고 결과 21208의 숫자 합은 13입니다.", "If D=0, M repeats D or A. If D=6, M repeats O, A or S. If D=8, O repeats S. With D=4 the remaining digits are O=8, R=7 and M=0. The result is 21208, whose digit sum is 13.", "若D＝0，M与D或A重复；若D＝6，M与O、A或S重复；若D＝8，O与S重复。只有D＝4可行，此时O＝8、R＝7、M＝0。结果为21208，各位和是13。"),
+        solutionMath: [number(19174) + plus + number(2034) + equals + number(21208)]
+      }
+    },
   };
 
   root.GFIELDSASMOWorkedReview = Object.freeze({ 2020: questions2020, 2023: questions2023 });
