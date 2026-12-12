@@ -142,7 +142,7 @@ window.GFIELDContentTranslations = {
   ],
   "숫자와 자릿수": [
     "numbers and digits",
-    "数字和数字"
+    "数字与数位"
   ],
   "경우 나누기": [
     "Casework",
@@ -150,23 +150,23 @@ window.GFIELDContentTranslations = {
   ],
   "별과 막대": [
     "stars and bars",
-    "星星和酒吧"
+    "隔板法"
   ],
   "조합": [
     "combination",
     "组合"
   ],
   "계승": [
-    "succession",
-    "继承"
+    "factorial",
+    "阶乘"
   ],
   "거듭제곱": [
     "power",
-    "电源"
+    "幂"
   ],
   "거듭제곱의 나머지": [
-    "remainder of power",
-    "剩余电量"
+    "remainder of a power",
+    "幂的余数"
   ],
   "포함·배제": [
     "Inclusion/Exclusion",
@@ -181,8 +181,8 @@ window.GFIELDContentTranslations = {
     "正方形"
   ],
   "넓이 분할": [
-    "Area division",
-    "区域划分"
+    "area partitioning",
+    "面积分割"
   ],
   "좌표기하": [
     "coordinate geometry",
@@ -193,16 +193,16 @@ window.GFIELDContentTranslations = {
     "联立方程组"
   ],
   "대입과 치환": [
-    "Assignment and substitution",
-    "分配和替换"
+    "substitution and change of variable",
+    "代入与换元"
   ],
   "삼각함수 항등식": [
     "Trigonometric identity",
     "三角恒等式"
   ],
   "삼각함수": [
-    "trigonometry",
-    "三角学"
+    "trigonometric functions",
+    "三角函数"
   ],
   "최댓값·최솟값": [
     "Maximum/minimum value",
@@ -217,8 +217,8 @@ window.GFIELDContentTranslations = {
     "复数"
   ],
   "로그": [
-    "log",
-    "日志"
+    "logarithm",
+    "对数"
   ],
   "이차방정식": [
     "Quadratic equations",
@@ -233,12 +233,12 @@ window.GFIELDContentTranslations = {
     "面积比"
   ],
   "정수해": [
-    "Jeongseohae",
-    "正西海"
+    "integer solution",
+    "整数解"
   ],
   "점화식": [
-    "ignition type",
-    "点火类型"
+    "recurrence relation",
+    "递推关系"
   ],
   "대칭": [
     "symmetry",
@@ -657,8 +657,8 @@ window.GFIELDContentTranslations = {
     "通过包含或排除来计算 2、3 和 5 的倍数。要除的数是 500+333+200−166−100−66+33=734。有 266 个余数，所以概率为 266/1000=133/500。"
   ],
   "지필드 AMC 10 범위 모의고사 · 1회": [
-    "Gfield AMC 10 Range Mock Test · 1 time",
-    "Gfield AMC 10 范围模拟测试 · 1 次"
+    "GFIELD AMC 10 Practice · Mock Test 1",
+    "GFIELD AMC 10 模拟测验（第1份）"
   ],
   "지필드 AMC 10 개념 연습으로 이어가기 →": [
     "Continue with Gfield AMC 10 Concept Practice →",
@@ -1109,8 +1109,8 @@ window.GFIELDContentTranslations = {
     "总共有 C(12,3)=220 个三角形。钝角或直角三角形的顶点之间有一条弧，该弧的长度至少为 6 个正方形。弧的起始顶点有12个，当弧长为6、7、8、9、10时，第三个顶点分别为5、4、3、2、1，所以有12(5+4+3+2+1)=180个非锐角三角形。有40个锐角三角形，所以概率是40/220=2/11。"
   ],
   "지필드 AMC 12 범위 개념 모의고사 · 1회": [
-    "Gfield AMC 12 Scope Concept Mock Test · 1 time",
-    "Gfield AMC 12 Scope 概念模拟测试 · 1 次"
+    "GFIELD AMC 12 Concepts · Mock Test 1",
+    "GFIELD AMC 12 概念模拟测验（第1份）"
   ],
   "지필드 AMC 12 개념 연습으로 이어가기 →": [
     "Continue with Gfield AMC 12 Concept Practice →",
@@ -3697,8 +3697,8 @@ window.GFIELDContentTranslations = {
     "如果你要找的数字加1，它是2、3、4、5的公倍数，所以是60减1的倍数。59不是7的倍数，下一个候选是119=7×17，所以答案是119。"
   ],
   "지필드 AMC 8 스타일 모의고사 · 2회": [
-    "Gfield AMC 8 Style Mock Test · 2 times",
-    "Gfield AMC 8式模拟测试 · 2次"
+    "GFIELD AMC 8 Practice · Mock Test 2",
+    "GFIELD AMC 8 模拟测验（第2份）"
   ],
   "지필드 AMC 8 개념 연습으로 이어가기 →": [
     "Continue with Gfield AMC 8 Concept Practice →",
@@ -14710,8 +14710,8 @@ window.GFIELDContentTranslations = {
     "存入的总额为 $2.50 × 4 = $10。因为 −18 + 10 = −8，所以新的余额是 −$8.00。"
   ],
   "7.NS.A 유리수 연산 단원 모의고사 · 1회": [
-    "7.NS.A Rational number operations unit mock test · 1 time",
-    "7.NS.A 有理数运算单元模拟测试·1次"
+    "7.NS.A Rational Number Operations · Mock Test 1",
+    "7.NS.A 有理数运算模拟测验（第1份）"
   ],
   "문항 __GFIELD_0__": [
     "Question __GFIELD_0__",
@@ -14722,16 +14722,16 @@ window.GFIELDContentTranslations = {
     "__GFIELD_0__ / __GFIELD_1__ 响应"
   ],
   "제한 시간 종료 · 결과": [
-    "Time limit ends · Result",
-    "时限结束·结果"
+    "Time limit reached · Results",
+    "作答时间结束 · 成绩"
   ],
   "제출 완료 · 결과": [
-    "Submission completed · Result",
-    "提交完成·结果"
+    "Submitted · Results",
+    "已提交 · 成绩"
   ],
   "이번 회차 정답 · __GFIELD_0__문항 응답": [
-    "Correct answer for this session · __GFIELD_0__Question response",
-    "本次会议的正确答案 · __GFIELD_0__问题回复"
+    "correct · __GFIELD_0__ answered",
+    "题答对 · 已作答 __GFIELD_0__ 题"
   ],
   "이번 지필드 모의고사의 결과 요약을 이 기기에 저장했어요. 이름·학교 성적·문항별 답은 저장하지 않습니다. 이 점수는 다른 회차·학년과 같은 기준으로 비교한 값이 아니며, 학년 등급을 판정하지 않아요.": [
     "I saved a summary of the results of this GFIELD mock test on this device. Names, school grades, and answers to each question are not saved. This score is not compared to other rounds and grades, and does not determine grade level.",
@@ -15026,8 +15026,8 @@ window.GFIELDContentTranslations = {
     "会员增加了 50 − 40 = 10 人。增加的人数除以原来的人数，得到 10/40 = 0.25，所以增长百分率为 25%。"
   ],
   "7.RP.A 비와 비례 관계 단원 모의고사 · 1회": [
-    "7.RP.A Ratio and proportionality unit mock test · 1 time",
-    "7.RP.A比率和比例单位模拟测试·1次"
+    "7.RP.A Ratios and Proportional Relationships · Mock Test 1",
+    "7.RP.A 比与比例关系模拟测验（第1份）"
   ],
   "유리수": [
     "rational number",
@@ -18426,12 +18426,12 @@ window.GFIELDContentTranslations = {
     "按照您想要的顺序解决并选择答案。"
   ],
   "남은 시간": [
-    "time remaining",
+    "Time remaining",
     "剩余时间"
   ],
   "답을 고르지 않은 문항은 미응답으로 제출됩니다.": [
-    "Questions for which you do not select an answer will be submitted as unresponsive.",
-    "您未选择答案的问题将被视为无响应而提交。"
+    "Unanswered questions will be left blank.",
+    "未作答的题目将按空白提交。"
   ],
   "답안 제출": [
     "Submit your answer",
@@ -19050,7 +19050,7 @@ window.GFIELDContentTranslations = {
   "동점 __GFIELD_0__명": ["__GFIELD_0__ at your score", "__GFIELD_0__ 人与你同分"],
   "높은 점수 __GFIELD_0__명": ["__GFIELD_0__ above your score", "__GFIELD_0__ 人分数较高"],
   "자료에서 내 점수의 인원은 확인되지 않아요.": ["This source does not identify the count at your score.", "资料未注明你所得分数的人数。"],
-  "이 자료에서 0점 인원은 확인되지 않아요.": ["This source does not give the number of zero scores.", "这份资料未确认 0 分人数。"],
+  "이 자료에서 0점 인원은 확인되지 않아요.": ["The number of candidates who scored 0 is not available in this source.", "这份资料未确认 0 分人数。"],
   "보존 성적 요약": ["Archived score summary", "存档成绩摘要"],
   "중앙값 __GFIELD_0__": ["Median __GFIELD_0__", "中位数 __GFIELD_0__"],
   "이번 점수 __GFIELD_0__ / __GFIELD_1__": [

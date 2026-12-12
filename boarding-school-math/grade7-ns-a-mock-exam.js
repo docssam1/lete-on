@@ -81,12 +81,15 @@
     card.dataset.itemId = item.id;
     const header = document.createElement("header");
     const number = document.createElement("strong");
+    number.id = `mock-question-number-${item.id}`;
     number.textContent = `문항 ${index + 1}`;
     const scope = document.createElement("span");
     scope.textContent = `${item.standard} · ${item.focus}`;
     header.append(number, scope);
     const prompt = document.createElement("h2");
     prompt.id = `mock-prompt-${item.id}`;
+    prompt.setAttribute("aria-describedby", number.id);
+    if (index === 0) prompt.tabIndex = -1;
     addMath(prompt, item.prompt);
     const dataTable = createDataTable(item.dataTable);
     const choices = document.createElement("div");
@@ -188,11 +191,15 @@
     const attemptId = restored ? restored.id : saveAttempt(timeExpired, Boolean(savedResult));
     const heading = document.createElement("p");
     heading.className = "mock-kicker";
+    heading.id = "mock-results-kicker";
     heading.textContent = timeExpired ? "제한 시간 종료 · 결과" : "제출 완료 · 결과";
     const title = document.createElement("h2");
     title.id = "mock-results-title";
+    title.tabIndex = -1;
+    title.setAttribute("aria-describedby", "mock-results-kicker mock-results-score");
     title.textContent = exam.title;
     const score = document.createElement("div");
+    score.id = "mock-results-score";
     score.className = "mock-score";
     const scoreNumber = document.createElement("strong");
     scoreNumber.textContent = `${correctCount} / ${exam.items.length}`;
@@ -320,9 +327,16 @@
     resultPanel.replaceChildren(heading, title, score, boundary, standards, nextStudy, review, retry);
     const target = focusItem && document.getElementById(`mock-result-${focusItem}`);
     if (target) {
+      window.GFIELDContentI18n?.refresh();
       target.focus({ preventScroll: true });
       target.scrollIntoView({ behavior: "instant", block: "start" });
-    } else resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      resultPanel.scrollIntoView({ behavior: "instant", block: "start" });
+      if (!restored) {
+        window.GFIELDContentI18n?.refresh();
+        title.focus({ preventScroll: true });
+      }
+    }
   }
   document.getElementById("mock-start").addEventListener("click", function () {
     startPanel.hidden = true;
@@ -334,7 +348,10 @@
       showTime();
       if (secondsLeft <= 0) renderResults(true);
     }, 1000);
-    document.getElementById("mock-question-" + exam.items[0].id).scrollIntoView({ behavior: "smooth", block: "start" });
+    const firstPrompt = document.getElementById(`mock-prompt-${exam.items[0].id}`);
+    window.GFIELDContentI18n?.refresh();
+    firstPrompt.focus({ preventScroll: true });
+    firstPrompt.closest(".mock-question").scrollIntoView({ behavior: "instant", block: "start" });
   });
   document.getElementById("mock-submit").addEventListener("click", function () { renderResults(false); });
   updateProgress();

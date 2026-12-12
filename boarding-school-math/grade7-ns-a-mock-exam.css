@@ -15,3 +15,5 @@
   .mock-header:has(.mock-languages){flex-wrap:wrap;gap:4px 10px}
   .mock-languages{order:1;width:100%;margin:0}
 }
+
+.mock-question-list > .mock-question:first-child > h2:focus-visible,#mock-results-title:focus-visible{outline:3px solid var(--plum);outline-offset:4px}

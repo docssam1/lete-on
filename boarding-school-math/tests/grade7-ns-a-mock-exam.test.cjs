@@ -424,3 +424,78 @@ test("7.NS.A and 7.RP.A keep answers when switching languages from test to revie
     await page.close();
   }
 });
+
+
+test("public mock exams move keyboard focus accessibly", async function () {
+  const shells = [
+    "grade7-ns-a-mock-exam.html",
+    "grade7-rp-a-mock-exam.html",
+    "amc8-grade7-mock-exam.html",
+    "amc10-gfield-mock-exam.html",
+    "amc12-gfield-mock-exam.html"
+  ];
+  const localizedShells = new Set([
+    "grade7-ns-a-mock-exam.html",
+    "grade7-rp-a-mock-exam.html"
+  ]);
+
+  for (const file of shells) {
+    const locales = localizedShells.has(file) ? ["ko", "en", "zh-Hans"] : ["ko"];
+    for (const locale of locales) {
+      const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+      try {
+        await page.goto(new URL(file + "?locale=ko", url).href);
+        if (locale !== "ko") {
+          await page.locator('.mock-languages [data-locale="' + locale + '"]').click();
+        }
+
+        await page.locator("#mock-start").press("Enter");
+        const prompt = page.locator(".mock-question").first().locator("h2");
+        await page.waitForFunction(function () {
+          return document.activeElement === document.querySelector(".mock-question:first-child h2");
+        });
+        assert.equal(await prompt.getAttribute("tabindex"), "-1");
+        assert.equal(await prompt.evaluate(function (node) {
+          const id = node.getAttribute("aria-describedby");
+          return Boolean(id && document.getElementById(id));
+        }), true);
+
+        const examTitle = (await page.locator("#mock-exam-title").innerText()).trim();
+        assert.equal(await page.getByRole("region", { name: examTitle }).count(), 1);
+
+        const timerLabel = (await page.locator("#mock-timer-label").innerText()).trim();
+        assert.equal(await page.getByRole("timer", { name: timerLabel }).count(), 1);
+
+        await page.keyboard.press("Tab");
+        await page.waitForFunction(function () {
+          return document.activeElement === document.querySelector(
+            ".mock-question:first-child .mock-choice"
+          );
+        });
+
+        assert.equal(
+          await page.locator("#mock-submit").getAttribute("aria-describedby"),
+          "mock-submit-note"
+        );
+        await page.locator("#mock-submit").focus();
+        await page.keyboard.press("Enter");
+
+        await page.waitForFunction(function () {
+          return document.activeElement?.id === "mock-results-title";
+        });
+        const resultTitle = page.locator("#mock-results-title");
+        assert.equal(await resultTitle.getAttribute("tabindex"), "-1");
+        const describedScore = await resultTitle.evaluate(function (node) {
+          const ids = (node.getAttribute("aria-describedby") || "").split(/\s+/);
+          return ids.map(function (id) {
+            return document.getElementById(id)?.innerText || "";
+          }).join(" ");
+        });
+        const scoreText = await page.locator(".mock-score").innerText();
+        assert.ok(describedScore.includes(scoreText));
+      } finally {
+        await page.close();
+      }
+    }
+  }
+});
