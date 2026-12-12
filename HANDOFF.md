@@ -5,6 +5,9 @@
 - 실제 시험지와 미국 답안 PDF로 전 문항·세 언어·90개 결과 링크와 쪽 링크, 다른 파일 거부, 320px·740×360 화면을 검수했다. PDF·교수설계 스킬을 적용했다. 외장 `kangaroo-g78-source-review`의 `independent-math-and-print.log`, `browser-2024-local-final.log`와 `browser-regression-final.log`에 근거를 보관한다.
 - 2022년 Grade 7–8·11–12, 2023년 Grade 3–4·5–6·9–10·11–12, 2026년 Grade 5–6·7–8·9–10의 키프로스판 9개를 추가했다. 양쪽 공식 답안표에서 전 문항의 정답과 배점을 대조했다. 시험지 66쪽의 A4 규격과 264개 문항의 순서를 확인했다. 이 회차의 문항별 판서와 상세 풀이 검수는 남았다. 외장 `publisher-key-comparison.json`, `candidate-papers/source-intake.json`, `browser-print-14-local.log`에 근거를 기록했다.
 
+- Pages 실행 `48941451553`에서 `593f6a473`을 배포했고, 실행 `48941693159`에서 9개 인쇄 링크를 더한 `ea74660c2`를 배포했다. 최종 공개 파일 7개의 SHA-256을 대조했다. 공개 화면에서 40개 연도·학년군 조합, PDF 인쇄 링크 14개와 세 언어, 2024년 Grade 7–8 판서 30문항·60단계·유사문제와 채점 결과 링크 90개를 재검수했다. 기존 2025 Grade 7–8 판서 65단계 회귀도 통과했다. 외장 `published-14-hashes.log`, `browser-print-14-live.log`, `browser-2024-live-final.log`, `browser-2025-retained-final.log`에 기록했다. [최종 배포 기록](https://github.com/docssam1/lete-on/actions/runs/48941693159)
+- 2026 Grade 7–8 판서 제작을 위해 키프로스 시험지의 26문항을 독립 검산했다. 11번의 우회전 최소 횟수, 26번의 바깥 면에 닿는 모서리 아닌 큐브 제거, 27번의 자기 지시 진술, 29번의 평행사변형 제외, 30번의 두 번 후보 지우기를 확인했다. 3·7·9·19번의 그림 풀이와 전 문항 판서·유사문제 연결은 남았다. 외장 `candidate-papers/2026-g78-math.log`와 `2026-g78-last-five.log`에 근거가 있다.
+
 ### 2026-12-12 · SASMO 2025 Grade 6 외장 그림판서
 
 - 브라질 운영처에서 영어·포르투갈어 기출 17쪽을 확보했다. 외장 `sasmo-grade6-source-review-20261212/sources-2024-2025-verified/2025 SASMO 판서 검수판 열기.command`에서 원본을 열어 A4로 인쇄하고 한국어·영어·싱가포르 중국어 판서와 지필드 유사문제를 연다. 25문항 판서 50단계와 유사문제 25개를 검산했다. 원본 PDF는 제공처 판본의 두 언어를 사용한다. [운영처 자료 목록](https://olimpiadasinternacionais.org/sasmo/) · [2025 Grade 6 시험지](https://drive.google.com/file/d/1PsRB263qRRgnjdwGfy6_4tPw6qwXlwPi/view)
