@@ -1719,6 +1719,15 @@ test("Kangaroo PDF grading saves the weighted result and keeps an entered review
     assert.equal(saved.summary.blank, 26);
     assert.equal(saved.paper.points, 12);
     assert.equal(await page.locator('[data-kangaroo-year="2025"] .paper-complete-badge').innerText(), "✓ 12/120");
+    assert.deepEqual(saved.reviewQuestions.wrong, [30]);
+    assert.equal(saved.reviewQuestions.blank.length, 26);
+    await page.reload();
+    const review = page.locator("#saved-diagnostic-list [data-kangaroo-question-review]").first();
+    await review.locator("summary").click();
+    const restored = review.locator('a[data-kangaroo-review-number="30"]');
+    const target = new URL(await restored.getAttribute("href"), page.url());
+    assert.deepEqual(["year", "form", "number", "locale"].map(key => target.searchParams.get(key)), ["2025", "7-8", "30", "ko"]);
+    assert.equal(await restored.getAttribute("data-kangaroo-review-state"), "wrong");
   } finally {
     await page.close();
   }
