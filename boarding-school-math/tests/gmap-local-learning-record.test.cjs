@@ -406,6 +406,18 @@ test("Math Kangaroo paper-review summaries persist for cross-grade same-paper co
   assert.equal(store.loadCompetitionDiagnosticHistory(8, "kangaroo").length, 0);
   const invalidPercentile = Object.assign({}, saved, { id: "diag-kangaroo-invalid-percentile", officialPercentile: 100.1 });
   assert.equal(store.saveCompetitionDiagnostic(invalidPercentile), false);
+
+  const attempt = {
+    ...saved, grade: 11,
+    paper: { year: 2021, form: "11-12", points: 5, max: 120 },
+    summary: { ...saved.summary, blank: 29, unmarked: 0 }
+  };
+  store.saveCompetitionDiagnostic({ ...attempt, id: "us-grade11" });
+  store.saveCompetitionDiagnostic({ ...attempt, id: "mawhiba-grade11", paper: { ...attempt.paper, edition: "mawhiba" } });
+  const grade11 = store.loadCompetitionDiagnosticHistory(11, "kangaroo");
+  assert.equal(grade11.length, 2);
+  assert.equal(grade11.find(item => item.id === "mawhiba-grade11").paper.edition, "mawhiba");
+  assert.equal(grade11.find(item => item.id === "us-grade11").paper.edition, undefined);
 });
 
 test("legacy assessment summaries retain only source-score inputs and cannot feed the learning plan", function () {

@@ -49,12 +49,18 @@
     }
     return Object.freeze(byBand);
   }
-  async function read(file, year) {
+  async function read(file, year, editionKey) {
     if (!sourceFor(year) || !file || file.size > 2 * 1024 * 1024) throw Error("invalid-key");
     const bytes = await file.arrayBuffer();
     const digest = await crypto.subtle.digest("SHA-256", bytes);
     const fingerprint = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-    if (fingerprint !== sources[year]) throw Error(Object.values(sources).includes(fingerprint) ? "wrong-year" : "invalid-key");
+    if (editionKey && fingerprint === editionKey.fingerprint) {
+      return Object.freeze({ [editionKey.band]: editionKey.answers });
+    }
+    if (editionKey && fingerprint === sources[year]) throw Error("wrong-edition");
+    if (editionKey || fingerprint !== sources[year]) {
+      throw Error(Object.values(sources).includes(fingerprint) ? "wrong-year" : "invalid-key");
+    }
     const pdfjs = await import(new URL("pdf.min.mjs", pdfBase).href);
     pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdf.worker.min.mjs", pdfBase).href;
     const doc = pdfjs.getDocument({ data: bytes, isEvalSupported: false,

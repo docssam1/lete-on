@@ -18,7 +18,7 @@
   let programId = params.get("program") || "";
   let kangarooYear = kangarooLibrary?.years.includes(Number(params.get("year"))) ? Number(params.get("year")) : kangarooLibrary?.years[0];
   let kangarooManual = false;
-  const kangarooKeysByYear = new Map();
+  const kangarooKeys = new Map();
   let keyReadVersion = 0;
   let keyState = null;
   const reviewGradeLabel = $("review-grade-label");
@@ -101,6 +101,8 @@
       key: "공식 정답표 PDF ↗", load: "PDF 불러오기", ready: year => `${year}년 공식 정답표를 불러왔어요.`,
       waiting: "공식 정답표 PDF를 불러와 입력한 답을 채점하세요.", reading: "정답표를 읽고 있어요.",
       wrongYear: "다른 연도의 정답표예요. 선택한 연도의 PDF를 불러와 주세요.",
+      wrongEdition: "이 시험지는 사우디판이에요. 위의 사우디 공식 정답표를 불러오세요.",
+      editionName: "사우디판", editionKey: "사우디 공식 정답표 PDF ↗",
       invalid: "이 PDF를 확인할 수 없어요. 위의 공식 정답표를 다시 내려받아 주세요.",
       manual: "채점 결과 직접 표시", auto: "답안으로 채점", gradeAction: "채점하기", results: "결과 보기",
       graded: ({correctCount, wrongCount, blankCount}) => `공식 정답표로 채점했어요. 정답 ${correctCount} · 오답 ${wrongCount} · 미응답 ${blankCount}.`,
@@ -113,6 +115,8 @@
       key: "Official answer key PDF ↗", load: "Open PDF", ready: year => `The official ${year} answer key is ready.`,
       waiting: "Open the official answer key PDF to score your answers.", reading: "Reading the answer key…",
       wrongYear: "This answer key is for a different year. Open the PDF for the year you selected.",
+      wrongEdition: "This paper uses the Mawhiba edition. Open its official answer key above.",
+      editionName: "Mawhiba edition", editionKey: "Mawhiba official answer key PDF ↗",
       invalid: "This PDF could not be verified. Download the official answer key above and try again.",
       manual: "Mark answers yourself", auto: "Score from answers", gradeAction: "Score answers", results: "See results",
       graded: ({correctCount, wrongCount, blankCount}) => `Scored with the official key. Correct ${correctCount} · incorrect ${wrongCount} · blank ${blankCount}.`,
@@ -125,6 +129,8 @@
       key: "官方答案表 PDF ↗", load: "打开 PDF", ready: year => `已读入 ${year} 年官方答案表。`,
       waiting: "打开官方答案表 PDF，为你的答案评分。", reading: "正在读取答案表……",
       wrongYear: "此答案表属于其他年份。请打开所选年份的 PDF。",
+      wrongEdition: "这份试卷是沙特版。请载入上方的沙特版官方答案表。",
+      editionName: "沙特版", editionKey: "沙特版官方答案表 PDF ↗",
       invalid: "无法核实此 PDF。请从上方下载官方答案表后重试。",
       manual: "手动标记结果", auto: "按答案评分", gradeAction: "评分", results: "查看结果",
       graded: ({correctCount, wrongCount, blankCount}) => `已按官方答案表评分。答对 ${correctCount} · 答错 ${wrongCount} · 未作答 ${blankCount}。`,
@@ -141,18 +147,31 @@
     const paper = selectedKangarooPaper();
     return kangarooPractice?.referenceFor(paper?.year, paper?.form, number);
   }
-  function selectedKangarooAnswers() { return kangarooKeysByYear.get(kangarooYear)?.[kangarooLibrary.bandFor(grade)]; }
+  function kangarooKeyScope(paper) {
+    return paper.officialKey ? `${paper.year}:${paper.form}:${paper.printPublisher}` : paper.year;
+  }
+  function kangarooKeySource(paper) {
+    return paper.officialKey?.url || kangarooAnswerKey?.sourceFor(paper.year);
+  }
+  function selectedKangarooAnswers() {
+    const paper = selectedKangarooPaper();
+    return kangarooKeys.get(kangarooKeyScope(paper))?.[kangarooLibrary.bandFor(grade)];
+  }
+  function kangarooPaperTitle(paper) {
+    return paper.officialKey ? `${paper.title} · ${kangarooLabels().editionName}` : paper.title;
+  }
   function renderKangarooKeyControls() {
     const labels = kangarooLabels();
-    const source = kangarooAnswerKey?.sourceFor(kangarooYear);
+    const paper = selectedKangarooPaper();
+    const source = kangarooKeySource(paper);
     $("kangaroo-key-source").href = source || "#";
-    setText("kangaroo-key-source", labels.key);
+    setText("kangaroo-key-source", paper.officialKey ? labels.editionKey : labels.key);
     setText("kangaroo-key-open", labels.load);
     setText("kangaroo-mode", kangarooManual ? labels.auto : labels.manual);
     document.querySelector(".kangaroo-key-actions").hidden = !source;
     $("kangaroo-key-open").hidden = kangarooManual;
     setText("kangaroo-key-state", kangarooManual ? "" :
-      keyState?.year === kangarooYear ? labels[keyState.message] :
+      keyState?.scope === kangarooKeyScope(paper) ? labels[keyState.message] :
       selectedKangarooAnswers() ? labels.ready(kangarooYear) : labels.waiting);
     $("kangaroo-key-state").hidden = kangarooManual;
     const submit = document.querySelector(".review-form-actions button[type=submit]");
@@ -162,7 +181,7 @@
   }
   function renderKangarooRank(paper, score) {
     const host = $("official-percentile-result");
-    const reference = paper && Number.isInteger(score) && window.GFIELDKangarooRankReference?.referenceFor(paper.year, grade, score);
+    const reference = paper && !paper.officialKey && Number.isInteger(score) && window.GFIELDKangarooRankReference?.referenceFor(paper.year, grade, score);
     host.replaceChildren();
     host.hidden = !reference;
     if (!reference) return;
@@ -220,7 +239,7 @@
       }
       return;
     }
-    setText("kangaroo-paper-title", paper.title);
+    setText("kangaroo-paper-title", kangarooPaperTitle(paper));
     const yearList = $("kangaroo-years");
     if (!yearList.childElementCount) kangarooLibrary.years.forEach(function (year) {
       const button = document.createElement("button");
@@ -233,7 +252,10 @@
     const history = localRecords?.storage.loadCompetitionDiagnosticHistory(grade, "kangaroo") || [];
     yearList.querySelectorAll("button").forEach(function (button) {
       const year = Number(button.dataset.kangarooYear);
-      const result = history.find(record => record.paper?.year === year && record.paper.form === paper.form && record.paper.points != null);
+      const yearPaper = kangarooLibrary.paperFor(grade, year);
+      const edition = yearPaper.officialKey ? yearPaper.printPublisher : undefined;
+      const result = history.find(record => record.paper?.year === year && record.paper.form === paper.form &&
+        record.paper.edition === edition && record.paper.points != null);
       button.setAttribute("aria-pressed", String(year === paper.year));
       button.classList.toggle("is-complete", Boolean(result));
       button.textContent = String(year);
@@ -245,8 +267,10 @@
       }
     });
     $("kangaroo-paper").href = paper.paperUrl;
+    $("kangaroo-paper").hidden = Boolean(paper.officialKey);
     const printEdition = $("kangaroo-print-edition");
     printEdition.hidden = !paper.printEditionUrl;
+    printEdition.classList.toggle("archive-print-link", Boolean(paper.officialKey));
     if (paper.printEditionUrl) printEdition.href = paper.printEditionUrl;
     else printEdition.removeAttribute("href");
     printEdition.textContent = paper.printPublisher === "mawhiba" ? labels.printMawhiba : labels.printEdition;
@@ -872,7 +896,7 @@
     const year = Number($("archive-year").value || params.get("year"));
     const form = $("archive-form").value || params.get("form") || "";
     const formReference = kangaroo
-      ? answers && { itemCount: answers.length, sourceUrl: kangarooAnswerKey.sourceFor(kangarooYear) }
+      ? answers && { itemCount: answers.length, sourceUrl: kangarooKeySource(selectedKangarooPaper()) }
       : answerKeyReference.formFor(format.id, year, form);
     const rows = Array.from($("paper-mark-list").children);
     if (!formReference || formReference.itemCount !== rows.length) return null;
@@ -1140,7 +1164,7 @@
     link.href = summary.sourceUrl;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    link.textContent = kangaroo ? labels.key : "정답표 출처 ↗";
+    link.textContent = kangaroo ? (selectedKangarooPaper().officialKey ? labels.editionKey : labels.key) : "정답표 출처 ↗";
     if (kangaroo) note.dataset.contentOriginal = "";
     else note.removeAttribute("data-content-original");
     const message = kangaroo ? labels.graded(summary) :
@@ -1149,7 +1173,7 @@
   }
   function renderResult(result, autoGradeSummary) {
     const kangarooPaper = selectedFormat().id === "kangaroo" ? selectedKangarooPaper() : null;
-    const label = kangarooPaper?.title || $("review-paper-label").value.trim();
+    const label = kangarooPaper ? kangarooPaperTitle(kangarooPaper) : $("review-paper-label").value.trim();
     const domains = [{ id: "unclassified", title: "영역 미분류" }].concat(analyzer.domainsFor(selectedFormat().id));
     const paperFormat = selectedPaperFormat(selectedFormat());
     const selectedYear = kangarooPaper?.year ?? Number($("archive-year").value || params.get("year"));
@@ -2204,7 +2228,9 @@
     const attempts = records.map(function (record) { return range.attemptFromDiagnostic(record, paperLibrary); }).filter(Boolean);
     const current = context.result.scoreEstimate;
     const kangaroo = context.programId === "kangaroo";
-    const scoringKey = kangaroo ? "3-4-5:" + context.result.itemCount / 3 : range.scoringKey(format);
+    const paper = kangaroo ? selectedKangarooPaper() : null;
+    const edition = paper?.officialKey ? paper.printPublisher : null;
+    const scoringKey = kangaroo ? ["3-4-5", context.result.itemCount / 3, edition].filter(Boolean).join(":") : range.scoringKey(format);
     if (context.result.complete && current && scoringKey) attempts.push({ programId: context.programId, grade: grade, year: context.year, form: context.form,
       points: current.points, max: current.max, scoringKey, examDate: $("review-exam-date").value || (kangaroo ? localToday() : ""), savedAt: "~current", complete: true });
     const asOf = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -2236,20 +2262,22 @@
     const file = event.target.files[0];
     event.target.value = "";
     if (!file) return;
-    const year = kangarooYear;
+    const paper = selectedKangarooPaper();
+    const scope = kangarooKeyScope(paper);
     const version = ++keyReadVersion;
-    kangarooKeysByYear.delete(year);
-    keyState = { year, message: "reading" };
+    kangarooKeys.delete(scope);
+    keyState = { scope, message: "reading" };
     renderKangarooKeyControls();
     try {
-      const key = await kangarooAnswerKey.read(file, year);
+      const key = await kangarooAnswerKey.read(file, paper.year, paper.officialKey);
       if (version !== keyReadVersion) return;
-      kangarooKeysByYear.set(year, key);
+      kangarooKeys.set(scope, key);
       keyState = null;
       clearAlert("paper-error");
     } catch (error) {
       if (version !== keyReadVersion) return;
-      keyState = { year, message: error.message === "wrong-year" ? "wrongYear" : "invalid" };
+      const errorMessages = { "wrong-year": "wrongYear", "wrong-edition": "wrongEdition" };
+      keyState = { scope, message: errorMessages[error.message] || "invalid" };
     }
     if (selectedFormat()?.id === "kangaroo") renderKangarooKeyControls();
   });
@@ -2316,9 +2344,10 @@
     if (!examDate) { $("review-extra-options").open = true; $("diagnostic-save-status").textContent = "풀이 날짜를 입력한 뒤 저장해 주세요."; $("review-exam-date").focus(); return; }
     const record = localRecords.storage.saveCompetitionDiagnostic({
       schemaVersion: "gfield-competition-diagnostic-v1", id: makeHistoryId(), programId: format.id, programTitle: format.title,
-      grade: grade, paperLabel: kangarooPaper?.title || $("review-paper-label").value.trim(), examDate: examDate,
+      grade: grade, paperLabel: kangarooPaper ? kangarooPaperTitle(kangarooPaper) : $("review-paper-label").value.trim(), examDate: examDate,
       paper: kangarooPaper || (paperLibrary && paperLibrary.archiveFor(format.id))
         ? { year: kangarooPaper?.year ?? Number($("archive-year").value), form: kangarooPaper?.form ?? ($("archive-form").value || ""),
+          ...(kangarooPaper?.officialKey ? { edition: kangarooPaper.printPublisher } : {}),
           ...(lastDiagnostic.complete && lastDiagnostic.scoreEstimate ? { points: lastDiagnostic.scoreEstimate.points, max: lastDiagnostic.scoreEstimate.max } : {}) } : null,
       summary: { itemCount: lastDiagnostic.itemCount, ...(lastDiagnostic.voidedCount ? { voided: lastDiagnostic.voidedCount } : {}), correct: lastDiagnostic.counts.correct, wrong: lastDiagnostic.counts.wrong, blank: lastDiagnostic.counts.blank,
         unmarked: lastDiagnostic.counts.unmarked, attempted: lastDiagnostic.attempted, domainClassified: lastDiagnostic.domainClassified, reasonClassified: lastDiagnostic.reasonClassified },

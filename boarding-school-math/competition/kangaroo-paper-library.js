@@ -94,7 +94,8 @@
       3: "https://www.kangarooksa.org/media/mj2m53f1/3-4-2.pdf",
       5: "https://www.kangarooksa.org/media/qidgnohx/5-6-2.pdf",
       7: "https://www.kangarooksa.org/media/325bu1ip/7-8.pdf",
-      9: "https://www.kangarooksa.org/media/5ijadvoi/9-10-2.pdf"
+      9: "https://www.kangarooksa.org/media/5ijadvoi/9-10-2.pdf",
+      11: "https://www.kangarooksa.org/media/3rbec2sy/11-12-2.pdf"
     },
     2022: {
       3: "https://www.kangarooksa.org/media/yv2b3e12/kangaroo2022_3_4_questions.pdf",
@@ -105,6 +106,16 @@
       7: "https://www.kangarooksa.org/media/omzbz4t5/kangaroomath782023.pdf",
       9: "https://www.kangarooksa.org/media/o0xbsgfx/kangaroomath2023910.pdf"
     }
+  });
+  // This edition differs from the U.S. answer key. Use the matching official PDF.
+  const mawhibaScoring = Object.freeze({
+    2021: { 11: Object.freeze({
+      band: 11,
+      url: "https://www.kangarooksa.org/media/ajoo2y2o/11-12-3.pdf",
+      fingerprint: "56cda6e6fd55a0707dbfeb888a30cd5be72c264448e767e9b096d593b62b9f7d",
+      answers: Object.freeze(Array.from("EADEABECCDDDDABABBECEBEDBAACBB")),
+      solutionsUrl: "https://www.kangarooksa.org/media/rq4bqot3/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-11-12-2021.pdf"
+    }) }
   });
   const mawhibaPrintNotes = Object.freeze({
     2021: {
@@ -146,9 +157,11 @@
     const file = edition?.files[band];
     const mawhiba = mawhibaPrintEditions[year]?.[band];
     const printEditionUrl = mawhiba || (file && `https://thalescyprus.com/wp-content/uploads/${edition.folder}/${file}`);
+    const officialKey = mawhiba && mawhibaScoring[year]?.[band];
     const note = mawhiba ? mawhibaPrintNotes[year]?.[band] : edition?.notes?.[band];
     return { year: Number(year), form: band + "-" + (band + 1), title: year + " Math Kangaroo · Grade " + band + "–" + (band + 1),
-      paperUrl: urls[0], solutionUrl: urls[1],
+      paperUrl: urls[0], solutionUrl: officialKey?.solutionsUrl || urls[1],
+      ...(officialKey && { officialKey }),
       ...(printEditionUrl && { printEditionUrl, printPublisher: mawhiba ? "mawhiba" : "cyprus" }),
       ...(note && { printEditionNote: note }) };
   }

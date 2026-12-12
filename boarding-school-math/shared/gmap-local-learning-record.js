@@ -440,6 +440,7 @@
         && Number.isInteger(value.paper.year) && value.paper.year >= 1950 && value.paper.year <= 2100
         && typeof value.paper.form === "string" && (kangarooPaper || /^(?:|A|B|C|D|I|II)$/.test(value.paper.form))
         ? { paper: { year: value.paper.year, form: value.paper.form,
+          ...(kangarooPaper && ["mawhiba", "cyprus"].includes(value.paper.edition) ? { edition: value.paper.edition } : {}),
           ...(summary.unmarked === 0 && Number.isFinite(value.paper.points) && value.paper.points >= 0
             && value.paper.max === (kangarooPaper ? summary.itemCount * 4 : value.programId === "amc8" ? 25 : value.programId === "aime" ? 15 : 150)
             && value.paper.points <= value.paper.max && Number.isInteger(value.paper.points * (kangarooPaper ? 1 : 2))
@@ -580,7 +581,8 @@
           const titles = { amc8: "AMC 8", amc10: "AMC 10", amc12: "AMC 12", aime: "AIME" };
           if (match && titles[entry.programId] === match[2]) paper = { year: Number(match[1]), form: match[3] || "" };
         }
-        return [entry.grade, entry.programId, entry.examDate, paper ? "paper:" + paper.year + ":" + paper.form : "memo:" + entry.paperLabel].join(":");
+        const paperIdentity = paper ? ["paper", paper.year, paper.form, paper.edition || ""].join(":") : "memo:" + entry.paperLabel;
+        return [entry.grade, entry.programId, entry.examDate, paperIdentity].join(":");
       }
       const identity = identityFor(sanitized);
       const next = records.filter(function (entry) { return !identity || identityFor(entry) !== identity; });

@@ -95,7 +95,7 @@
       const spread = Math.min(size, correct, size * 3 - correct);
       if (points < correct * 4 - spread || points > correct * 4 + spread) return null;
       return { programId: record.programId, grade: record.grade, year, form, points, max,
-        scoringKey: "3-4-5:" + size, examDate: record.examDate, savedAt: record.savedAt, complete: true };
+        scoringKey: ["3-4-5", size, paper.edition].filter(Boolean).join(":"), examDate: record.examDate, savedAt: record.savedAt, complete: true };
     }
     const format = library.formatFor(record.programId, paper.year, paper.form);
     if (!format || !format.scoring || format.itemCount !== record.summary.itemCount || !library.formsFor(record.programId, paper.year).includes(paper.form)) return null;
