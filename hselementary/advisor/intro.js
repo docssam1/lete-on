@@ -6,7 +6,7 @@
   const root = document.getElementById('programIntro'); if (!root) return;
   const scenes = [...root.querySelectorAll('.pi-scene')], tabs = [...root.querySelectorAll('.pi-tab')], pauseBtn = root.querySelector('.pi-pause');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const durOf = i => Number(scenes[i].dataset.dur) || 7500;
+  const durOf = i => Number(scenes[i].dataset.dur) || 6250;
   let index = 0, timer = 0, startedAt = 0, left = durOf(0), paused = false, visible = false, seenOnce = false;
 
   function show(n) {
@@ -15,7 +15,7 @@
     const cur = scenes[index];
     if (prev !== cur && prev.classList.contains('on')) {   // 꺼지는 장면은 사라지는 동안만 계속 움직인다
       prev.classList.remove('on'); prev.classList.add('was');
-      setTimeout(() => prev.classList.remove('was'), 450);
+      setTimeout(() => prev.classList.remove('was'), 375);
     }
     cur.classList.remove('on', 'was'); void cur.getBoundingClientRect(); cur.classList.add('on');
     scenes.forEach(el => el.setAttribute('aria-hidden', String(el !== cur)));
