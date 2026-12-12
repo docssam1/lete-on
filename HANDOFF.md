@@ -4,6 +4,8 @@
 - Grade 7–8의 원본 30문항에서 한국어·영어·싱가포르 중국어 그림판서 65단계와 창작 유사문제 30개를 제공한다. 교육 과정에 맞춰 11번은 격자의 각 칸 위에 도착 경로 수, 14번은 수직 방향을 기준으로 두 각, 17번은 세 기호가 이어질 때 강제되는 다음 칸을 표시한다. 24번은 색칠한 사각형 밖 삼각형 세 개를 빼고, 29번은 공유한 변을 지나며 정팔면체에서 마주 보는 꼭짓점의 색을 옮긴다. 30번은 한 상자만 열고 금색을 정하는 네 경우를 보인다.
 - 공식 인쇄 답안표를 기준으로 원본 문항·선지와 정답 30개를 대조했다. 17번 배치를 전수 확인했고, 28번의 새 27마리와 29번의 연한 회색을 각각 줄별 경우와 전개도의 공유 변으로 검산했다. 주최 측 공개 해설 요약에는 실제 원고와 다른 문항이 있어 요약을 그림판서의 근거로 사용하지 않았다. 구매 뒤 열리는 상세 해설의 대조가 남았다. [공식 답안표](https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2025.pdf) · [공개 해설 요약](https://mathkangaroo.oasis-lms.com/AssetListing/2025-Solutions-Grades-7-8-23083/2025Solutions78edAOG041425-32386)
 - PDF·교수설계 스킬과 지필드 판서 기술서를 적용했다. Grade 7과 8 채점 결과에 같은 시험지를 연결하고, Grade 5–6 PDF나 답안표를 올리면 판서에서 거부하는 것을 확인했다. 시험지·정답표는 외장에 보관하고 판서는 브라우저에서 불러온 원본 위에 그린다. 외장 `board-g78-browser-verified.log`, `board-g78-layout-verified.log`, `independent-math.log`에 검수 근거가 있다.
+- Pages 실행 `48930962248`에서 `3ffe4acae`를 배포했다. 공개 파일 8개의 SHA-256이 일치했다. 공개 7–8학년 원본에서 세 언어의 30문항·65단계, 30개 유사문제 채점, 결과 링크 90경로와 파일 혼용 거부를 확인했다. 공개 320px·740×360·1280px에서 대표 여섯 문항과 Grade 8 점수표에서 여는 29번 판서를 검사했다. Grade 5–6의 67단계와 30개 유사문제도 로컬에서 다시 확인했다. 단위 검사 25건과 경시 집중 회귀 3건이 통과했다. 전체 회귀 실행은 경시 결과 59건 통과를 기록한 뒤 테스트 종료가 지연되어 중단했다. 외장 `published-g78-hashes.log`, `board-g78-browser-live.log`, `board-g78-layout-live.log`, `grade56-browser-verified.log`, `contest-unit-verified.log`, `score-regression-2025.log`가 근거다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48930962248)
+- 다음 Grade 3–4 원본 24문항을 쪽별로 읽어 인쇄 답안표와 대조했다. 체스판의 회전·색 조건, 직사각형 조각의 6×6 배치, 무당벌레 사진 집계, 과일과 저울의 답을 별도로 검산했다. 외장 `kangaroo-2025-g34-board/review-notes.private.md`와 `independent-next-round.log`를 이어서 쓴다.
 
 ### 2026-12-12 · Math Kangaroo 2025 Grade 5–6 기출 그림판서
 
