@@ -128,12 +128,20 @@ test("worked steps can turn PDF pages and show only the current calculation", as
     await stage("next").click();
     await stage("source").waitFor();
     assert.deepEqual(await pixel(), [0, 0, 255, 255]);
-    assert.equal(await stage("marks").locator("path").count(), 1);
+    const highlight = stage("marks").locator("path");
+    assert.equal(await highlight.count(), 1);
+    assert.equal(await highlight.evaluate(path => getComputedStyle(path).strokeDasharray), "none");
     await board.getByRole("button", { name: "English", exact: true }).click();
     assert.match(await stage("count").innerText(), /Paper page 2/);
     assert.equal(await stage("step-text").innerText(), "Diagram on the next page");
     assert.deepEqual(await stage("ink").locator("math").allTextContents(), ["10"]);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await stage("next").click();
+    await highlight.waitFor({ state: "attached" });
+    assert.equal(await highlight.evaluate(async path => {
+      await Promise.all(path.getAnimations().map(animation => animation.finished));
+      return getComputedStyle(path).strokeDasharray;
+    }), "none");
     assert.deepEqual(await stage("ink").locator("math").allTextContents(), ["10", "20"]);
     await stage("next").click();
     assert.deepEqual(await stage("ink").locator("math").allTextContents(), ["30"]);
