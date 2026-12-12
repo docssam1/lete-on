@@ -2,6 +2,7 @@
 
 - 키프로스 원본 A4 8쪽과 해당 주최 측 정답표로 24문항을 채점한다. 16번에서 헬렌은 바닐라 한 스쿱을 선택하므로 이 판본의 답은 B다. 같은 해 미국판 정답표의 E와 구분해 기록한다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=3&year=2026) · [키프로스 시험지](https://thalescyprus.com/wp-content/uploads/2026/04/MATHS-LEVEL-3-4-_Greek.pdf) · [키프로스 공식 답안](https://thalescyprus.com/wp-content/uploads/2026/04/KANGOUROU-MATHS-2025-2026_EN-GR-CORRECT-ANS-1.pdf)
 - Hermes Luna가 52단계와 유사문제 24개를 집필했다. Codex는 원본 그림에 미로 경로, 8번 종이 자르기, 15번에 보이는 탑, 24번의 사탕 수를 맞춰 검수했다. 외장 `cyprus-2026-remaining`의 `a4-2026-g34.log`, `independent-2026-g34.log`, `browser-2026-g34-local.log`에 시험지 해시, 세 언어, 결과 복습 링크 72개, 320px·740×360·1280px 화면과 판본·학년별 기록 검수를 보관한다. 단위 검사 27건과 경시 브라우저 회귀 5건을 통과했다. [미로 판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2026&form=3-4&number=3&locale=ko) · [사탕 표 판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2026&form=3-4&number=24&locale=ko)
+- Pages 실행 `48990167335`에서 `de244e0de`를 배포했다. 공개 파일 50개의 SHA-256과 실제 시험지·정답표로 세 언어, 세 화면 크기, 72개 결과 링크를 다시 검수했다. 외장 `published-2026-g34-hashes.log`와 `browser-2026-g34-live.log`에 결과를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48990167335)
 
 ### 2026-12-13 · Math Kangaroo 2019 Grade 11–12 그림판서와 키프로스판 채점
 
