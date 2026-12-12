@@ -1170,6 +1170,51 @@
       }
     },
   };
+  function sasmoCubes(cells, left, top, scale) {
+    const occupied = new Set(cells.map(cube => cube.join(",")));
+    const faceData = [
+      { axis: 0, color: "cube-right", vertices: [[1,0,0], [1,1,0], [1,1,1], [1,0,1]] },
+      { axis: 1, color: "cube-left", vertices: [[0,1,0], [1,1,0], [1,1,1], [0,1,1]] },
+      { axis: 2, color: "cube-top", vertices: [[0,0,1], [1,0,1], [1,1,1], [0,1,1]] }
+    ];
+    const depth = ([x, y, z]) => x + y + z;
+    return cells.slice().sort((a, b) => depth(a) - depth(b) || a[2] - b[2]).flatMap(cell =>
+      faceData.flatMap(face => {
+        const neighbour = cell.map((coordinate, axis) => coordinate + Number(axis === face.axis));
+        if (occupied.has(neighbour.join(","))) return [];
+        const points = face.vertices.map(vertex => {
+          const [x, y, z] = vertex.map((coordinate, index) => coordinate + cell[index]);
+          return [left + scale * (x - y), top + scale * (.35 * (x + y) - 1.25 * z)];
+        });
+        const outline = points.map(point => point.join(" ")).join(" L");
+        return [path("M" + outline + " Z", face.color)];
+      })
+    );
+  }
+  const rotationPractice = {
+    viewBox: [0, 0, 270, 143],
+    label: tr(
+      "기준 도형의 모서리에서 오른쪽 아래로 세 칸, 왼쪽 아래로 두 칸, 위로 네 칸이 이어집니다. A는 처음 모양, B는 네 칸이 왼쪽 아래로 놓인 모양, C는 네 칸이 오른쪽 위로 놓인 모양, D는 네 칸이 왼쪽 위로 놓인 모양입니다.",
+      "From the corner, the reference has an arm of three cubes down-right, two down-left, and four up. Option A shows the initial shape. B has the four-cube arm towards the lower left, C towards the upper right, and D towards the upper left.",
+      "参照图从共同角伸出三条：右下方向三个小立方体、左下方向两个、向上四个。A是起始形状。B的四个小立方体伸向左下，C伸向右上，D伸向左上。"
+    ),
+    shapes: (() => {
+      const starting = [[0,0,0],[1,0,0],[2,0,0],[0,1,0],[0,0,1],[0,0,2],[0,0,3]];
+      const turned = starting.map(([x,y,z]) => [x,z,1-y]);
+      const reversed = starting.map(([x,y,z]) => [x,3-z,y]);
+      const otherAxis = starting.map(([x,y,z]) => [3-z,y,x]);
+      return [
+        ...sasmoCubes(starting, 43, 68, 10),
+        ...sasmoCubes(starting, 124, 54, 8),
+        ...sasmoCubes(turned, 225, 40, 8),
+        ...sasmoCubes(reversed, 145, 100, 8),
+        ...sasmoCubes(otherAxis, 204, 99, 8),
+        label(43, 96, tr("기준", "Start", "起始")), label(128, 72, "A"), label(212, 72, "B"),
+        label(128, 136, "C"), label(210, 136, "D")
+      ];
+    })()
+  };
+
   const questions2023 = {
     1: {
       crop: [31, 76, 342, 198],
@@ -1385,6 +1430,335 @@
         solution: tr("가운데 수는 558÷9=62입니다. 아홉 수는 58부터 66까지이며 가장 큰 홀수는 65입니다.", "The middle number is 558÷9=62. The integers run from 58 to 66, so the largest odd one is 65.", "中间数是558÷9=62。九个数从58到66，最大的奇数是65。")
       }
     }
+,
+    7: {
+      crop: [35, 50, 495, 393],
+      title: tr("쌓기나무의 회전 방향 비교하기", "Track the rotation of a block figure", "跟踪小立方体组合的转动"),
+      hint: tr("보기의 첫 두 그림에서 같은 모서리가 어느 방향으로 옮겨졌는지 찾아보세요.", "Match an edge on the first shape to the same edge after turning.", "在示例的两幅图中找同一条棱，看看转动后它指向哪里。"),
+      steps: [
+        {
+          title: tr("방향이 그대로인 모서리 찾기", "Find the edge that keeps its direction", "找出方向不变的棱"),
+          text: tr("첫째와 둘째 그림에서 오른쪽 아래로 비스듬히 뻗은 긴 모서리를 표시합니다. 이 방향과 나란한 축을 기준으로 모양이 돌아갔습니다.", "Mark the long edge slanting down to the right in both reference pictures. The shape turns about an axis parallel to that edge.", "标出示例两图中斜向右下的长棱。组合绕着与这条棱平行的轴转动。"),
+          crop: [67, 100, 434, 116],
+          marks: ["M119 107 L176 123", "M442 112 L495 130"]
+        },
+        {
+          title: tr("윗방향과 옆방향이 어떻게 바뀌는지 보기", "See how up and sideways change", "观察向上和侧向怎样改变"),
+          text: tr("위로 길게 뻗은 줄은 왼쪽 아래 방향으로 눕습니다. 처음에 그 왼쪽 아래로 이어졌던 줄은 세로 아래 방향으로 옮겨갑니다.", "The upright row tips towards the lower left. The row that pointed towards the lower left now points down.", "原来向上的一排转向左下。原来朝左下的一排转向竖直下方。"),
+          crop: [67, 100, 434, 116],
+          marks: ["M175 189 V123 l-3 5 m3 -5 l3 5", "M442 113 L395 129 l7 0 m-7 0 l5 -4"]
+        },
+        {
+          title: tr("새 도형에 똑같이 적용하기", "Apply the same turn to the new shape", "对新图形做同样的转动"),
+          text: tr("새 도형에서 위로 네 칸 이어지는 줄이 왼쪽 아래 방향으로 놓입니다. 오른쪽 아래를 향한 한 칸의 방향은 그대로이고 왼쪽 아래를 향한 한 칸은 아래가 됩니다.", "The four-cube column tips towards the lower left. The down-right extension keeps its direction, and the lower-left extension points down after turning.", "新图形中向上四格的一排转向左下。右下方多出的一格方向不变，左下方多出的一格转到下方。"),
+          crop: [247, 214, 66, 101],
+          marks: ["M280 294 V226 l-3 5 m3 -5 l3 5", "M280 250 L296 259 M280 250 L266 259"]
+        },
+        {
+          title: tr("길이와 튀어나온 방향을 모두 비교하기", "Match both the lengths and the directions", "核对长度和伸出的方向"),
+          text: tr("네 칸짜리 줄의 방향, 가로로 남는 한 칸, 아래로 내려간 줄을 확인하면 E와 일치합니다.", "The direction of the four-cube row, the sideways extension and the lower row all agree with option E.", "四格长的一排、向侧面伸出的一格和转到下方的一排都与E相同。"),
+          crop: [433, 331, 92, 106],
+          marks: ["M502 340 L444 355", "M473 362 V385 M478 432 H492"]
+        }
+      ],
+      practice: {
+        question: tr("왼쪽 쌓기나무를 오른쪽 아래로 향하는 줄과 평행한 축을 기준으로 돌립니다. 위로 향한 줄이 왼쪽 아래로 향하게 돌렸을 때의 모양을 고르세요.", "Turn the left shape about an axis parallel to its down-right row, bringing the upright row towards the lower left. Which result matches?", "把左面的组合绕与右下方那一排平行的轴转动，使原来向上的一排转向左下。选出转动后的形状。"),
+        diagram: rotationPractice,
+        options: ["A", "B", "C", "D"],
+        answer: "B",
+        hint: tr("위로 네 칸 이어진 줄과 오른쪽 아래로 세 칸 이어진 줄을 먼저 찾으세요.", "First track the upright row of four and the down-right row of three.", "先跟踪向上的四格和右下方的三格。"),
+        solution: tr("네 칸은 왼쪽 아래, 세 칸은 처음과 같은 오른쪽 아래에 놓입니다. 원래 왼쪽 아래로 놓인 두 칸은 세로 아래로 향합니다. 모두 일치하는 보기는 B입니다.", "The four-cube row now points lower left, the three-cube row still points lower right, and the two-cube row points down. B matches all three.", "四格的一排转向左下，三格的一排仍朝右下，原来朝左下的两格改为向下。只有B同时符合。")
+      }
+    },
+    8: {
+      crop: [33, 487, 442, 187],
+      title: tr("9의 배수와 가장 큰 숫자", "Use the rule for 9 to find the largest digit", "用9的整除规则找最大数字"),
+      hint: tr("A를 빼고 나머지 네 자리의 숫자를 더하세요.", "Add the four known digits first.", "先把四个已知数字相加。"),
+      steps: [
+        {
+          title: tr("이미 아는 숫자 더하기", "Add the known digits", "相加已知数字"),
+          text: tr("8, 4, 5, 1을 더하면 18입니다. 전체 자릿수 합은 18+A입니다.", "The known digits 8, 4, 5 and 1 sum to 18. The digit sum of the number is 18+A.", "已知数字8、4、5、1相加等于18，因此各位数字的和是18＋A。"),
+          crop: [33, 510, 391, 42],
+          marks: ["M270 530 H273 M281 530 H284 M289 530 H292 M300 530 H303"],
+          math: [number(8) + plus + number(4) + plus + number(5) + plus + number(1) + equals + number(18)]
+        },
+        {
+          title: tr("18부터 27까지의 9의 배수", "Find multiples of 9 from 18 to 27", "找18到27之间9的倍数"),
+          text: tr("A는 0부터 9까지 한 자리 숫자입니다. 18+A가 될 수 있는 값 중 9의 배수는 18과 27입니다.", "Since A is one digit, 18+A lies between 18 and 27. The multiples of 9 in this range are 18 and 27.", "A是一位数字，所以18＋A在18到27之间。这个范围内9的倍数是18和27。"),
+          crop: [33, 510, 391, 42],
+          marks: ["M292 531 H300 M348 530 Q380 534 412 530"],
+          math: [number(18) + plus + number(0) + equals + number(18) + mathGap + number(18) + plus + number(9) + equals + number(27)]
+        },
+        {
+          title: tr("조건을 만족하는 가장 큰 숫자", "Choose the larger possible digit", "选满足条件的较大数字"),
+          text: tr("가능한 숫자는 0과 9입니다. 최대는 9이고 수가 적힌 네 보기에는 없으므로 E입니다.", "Both 0 and 9 work. The larger is 9. None of the four numerical options is 9, so select E.", "0和9都满足条件。较大的是9，四个数字选项中没有9，因此选E。"),
+          crop: [48, 585, 340, 88],
+          marks: ["M55 666 H184"]
+        }
+      ],
+      practice: {
+        question: tr("다섯 자리 수 736B2가 9의 배수일 때 만들 수 있는 가장 큰 다섯 자리 수를 구하세요.", "The five-digit number 736B2 is divisible by 9. Find the largest possible five-digit number.", "五位数736B2能被9整除。求符合条件的最大五位数。"),
+        answer: "73692",
+        hint: tr("알려진 네 숫자의 합은 18입니다. B에 들어가는 수를 모두 구하세요.", "The four known digits sum to 18. Find all possible digits B.", "四个已知数字的和是18。先找出B的所有可能值。"),
+        solution: tr("B가 0 또는 9일 때 자릿수 합이 9의 배수이므로 73602와 73692가 가능합니다. 가장 큰 수는 73692입니다.", "The digit sum is divisible by 9 when B is 0 or 9. Of 73602 and 73692, the larger is 73692.", "B取0或9时，各位数字的和是9的倍数。73602和73692中，较大的是73692。")
+      }
+    },
+    9: {
+      crop: [41, 51, 526, 273],
+      title: tr("두 달의 용돈과 저축액 비교하기", "Compare allowance and savings over two months", "比较两个月的零用钱与储蓄"),
+      hint: tr("1월 용돈을 100칸으로 두면 2월 용돈과 매달 쓴 금액을 몇 칸으로 나타낼 수 있나요?", "If January's allowance is 100 units, how many units are February's allowance and the amount spent each month?", "把一月的零用钱设为100份。二月的零用钱和每月花掉的数各有多少份？"),
+      steps: [
+        {
+          title: tr("용돈과 지출을 같은 단위로", "Use one unit for both months", "用同一单位表示两个月的量"),
+          text: tr("1월 용돈은 100칸이고 그중 75칸을 썼습니다. 2월 용돈은 20% 줄어 80칸이고, 쓴 금액은 1월과 같은 75칸입니다.", "Use 100 units for January and 75 for the amount spent. February's allowance falls by 20% to 80 units, but the amount spent stays at 75.", "一月有100份零用钱，花掉75份。二月的零用钱减少20%，剩80份，但花掉的量还是75份。"),
+          crop: [41, 70, 522, 51],
+          marks: ["M101 92 H130", "M508 88 H538"],
+          table: {
+            columns: [tr("월", "Month", "月份"), tr("용돈", "Allowance", "零用钱"), tr("쓴 금액", "Spent", "花费")],
+            rows: [[tr("1월", "January", "一月"), "100", "75"], [tr("2월", "February", "二月"), "80", "75"]]
+          }
+        },
+        {
+          title: tr("각 달에 남은 금액 더하기", "Add the savings from each month", "合计两个月的结余"),
+          text: tr("1월에는 25칸, 2월에는 5칸이 남습니다. 두 달을 합치면 30칸을 모았습니다.", "There are 25 units left in January and 5 in February. Together the savings are 30 units.", "一月剩25份，二月剩5份，两个月共存下30份。"),
+          crop: [41, 70, 522, 51],
+          marks: ["M45 105 Q111 109 206 105"],
+          math: [number(100) + minus + number(75) + equals + number(25) + mathGap + number(80) + minus + number(75) + equals + number(5)]
+        },
+        {
+          title: tr("전체 용돈 중 저축한 비율", "Compare the savings with the full allowance", "求储蓄占总零用钱的几分之几"),
+          text: tr("두 달 용돈은 180칸입니다. 저축액 30칸을 전체 180칸으로 나누면 6분의 1입니다.", "The two allowances total 180 units. The savings are 30 out of 180, which is one sixth.", "两个月的零用钱共有180份。存下30份，也就是180分之30，约分后为六分之一。"),
+          crop: [58, 219, 43, 66],
+          marks: ["M63 264 H92"],
+          math: [frac(30, 180) + equals + frac(1, 6)]
+        }
+      ],
+      practice: {
+        question: tr("첫달 용돈의 60%를 썼습니다. 다음 달 용돈은 25% 줄었지만 쓴 금액은 첫달과 같습니다. 두 달 용돈 중 저축한 비율을 분수로 쓰세요.", "You spend 60% of your first month's allowance. The next month's allowance falls by 25%, but you spend the same amount. What fraction of the two months' allowance is saved?", "第一个月花掉零用钱的60%。第二个月零用钱减少25%，但花的钱与第一个月相同。存下的钱占两个月零用钱的几分之几？"),
+        answer: "11/35",
+        hint: tr("첫달 용돈을 100칸으로 두고 두 달에 남은 칸을 따로 구하세요.", "Use 100 units for the first month's allowance and find what is left each month.", "把第一个月的零用钱设为100份，分别求两个月剩多少。"),
+        solution: tr("두 달의 용돈은 100칸과 75칸이고 매달 60칸을 씁니다. 저축액은 40+15=55칸이므로 전체 175칸 중 55칸을 약분합니다.", "The allowances are 100 and 75 units. Spending 60 each month leaves 40+15=55 out of 175 units. Simplify the fraction.", "两个月的零用钱分别为100份、75份，每月花60份。共存下40＋15＝55份，占175分之55，再约分。"),
+        solutionMath: [frac(55, 175) + equals + frac(11, 35)]
+      }
+    },
+    10: {
+      crop: [44, 471, 334, 200],
+      title: tr("이웃한 두 항의 차에서 규칙 찾기", "Look for a rule in consecutive differences", "从相邻两项的差找规律"),
+      hint: tr("오른쪽 항에서 바로 왼쪽 항을 빼 보세요.", "Subtract each term from the one immediately after it.", "用每一项减去它前面的一项。"),
+      steps: [
+        {
+          title: tr("항과 항 사이의 차 쓰기", "Write the changes between terms", "写出相邻两项的差"),
+          text: tr("1에서 2로 갈 때 1, 2에서 6으로 갈 때 4가 늘어납니다. 같은 방식으로 나머지도 계산하면 1, 4, 9, 16, 25입니다.", "The first two increases are 1 and 4. Applying the same subtraction to the remaining terms gives 1, 4, 9, 16 and 25.", "前两次分别增加1和4。其余各项也这样相减，得到1、4、9、16、25。"),
+          crop: [250, 563, 114, 37],
+          marks: ["M260 579 Q265 587 271 579 M272 579 Q278 587 284 579 M284 579 Q291 588 299 579 M300 579 Q310 588 318 579 M318 579 Q328 588 338 579"],
+          math: [[1,4,9,16,25].map(number).join("<mo>,</mo>")]
+        },
+        {
+          title: tr("차를 제곱으로 나타내기", "Recognise the squares", "把各个差写成平方"),
+          text: tr("차가 1의 제곱에서 5의 제곱까지 순서대로 이어집니다. 같은 규칙이라면 다음 차는 6의 제곱인 36입니다.", "The increases are the squares of 1 through 5. If this rule continues, the next increase is 6²=36.", "各个差依次是1到5的平方。按这个规律，接下来增加6的平方，也就是36。"),
+          crop: [250, 563, 114, 37],
+          marks: ["M254 586 H339"],
+          math: [[1,2,3,4,5,6].map(value => power(value,2)).join("<mo>,</mo>")]
+        },
+        {
+          title: tr("마지막 항에 36 더하기", "Add 36 to the last shown term", "在最后已知的一项加36"),
+          text: tr("마지막에 주어진 수 56에 36을 더하면 다음 항은 92입니다.", "Add 36 to the last shown term, 56, to get 92.", "最后给出的项是56，加36得到92。"),
+          crop: [250, 563, 114, 37],
+          marks: ["M327 579 Q339 586 353 580"],
+          math: [number(56) + plus + number(36) + equals + number(92)]
+        }
+      ],
+      practice: {
+        question: tr("4, 5, 9, 18, 34, 59에서 이웃한 두 항의 차가 이루는 규칙을 찾아 같은 방식으로 이어질 다음 항을 구하세요.", "In 4, 5, 9, 18, 34, 59, find a rule for the consecutive differences and use it to find the next term.", "在数列4、5、9、18、34、59中，找出相邻两项的差的规律，并求下一项。"),
+        answer: "95",
+        hint: tr("각 차를 같은 수끼리 곱한 꼴로 써 보세요.", "Write each difference as a number multiplied by itself.", "把每个差写成同一个数乘自己的形式。"),
+        solution: tr("차가 1, 4, 9, 16, 25이므로 다음에는 36을 더해 95입니다.", "The increases are 1, 4, 9, 16 and 25. Add the next square, 36, to get 95.", "各个差是1、4、9、16、25，下一个差是36，因此下一项为95。")
+      }
+    },
+    11: {
+      crop: [32, 47, 457, 251],
+      title: tr("범위 안에서 제곱수 찾기", "Find the square in a short interval", "在小范围内找完全平方数"),
+      hint: tr("빈 자리에 0과 9를 넣어 각각 가능한 가장 작은 수와 가장 큰 수를 만들 수 있습니다.", "Fill the blank with 0 and 9 to get the smallest and largest candidates.", "在空格里分别填0和9，就得到可能的最小数和最大数。"),
+      steps: [
+        {
+          title: tr("숫자 하나가 바뀌는 범위", "Find the range of possible values", "确定可能的取值范围"),
+          text: tr("십의 자리에 한 자리 숫자를 넣으므로 가능한 수는 66009에서 66099 사이입니다.", "The blank is in the tens place, so the value lies from 66009 to 66099.", "空格在十位，因此这个数在66009到66099之间。"),
+          crop: [200, 140, 184, 68],
+          marks: ["M308 193 Q318 199 328 193"],
+          math: [number(66009) + "<mo>≤</mo><mi>n</mi><mo>≤</mo>" + number(66099)]
+        },
+        {
+          title: tr("범위의 아래쪽과 위쪽 제곱 확인하기", "Find squares just below and above the interval", "找范围两侧的平方数"),
+          text: tr("256의 제곱 65536은 범위보다 작고 258의 제곱 66564는 범위보다 큽니다. 가능한 정수의 제곱은 257의 제곱뿐입니다.", "256²=65536 is below the interval and 258²=66564 is above it. Only 257² could be in the interval.", "256的平方65536小于下限，258的平方66564大于上限。只有257的平方可能在范围内。"),
+          crop: [200, 140, 184, 68],
+          marks: ["M234 191 H352"],
+          math: [power(256,2) + equals + number(65536) + mathGap + power(258,2) + equals + number(66564)]
+        },
+        {
+          title: tr("257을 제곱하고 십의 자리 확인하기", "Square 257 and read the tens digit", "求257的平方并读出十位"),
+          text: tr("257을 제곱하면 66049입니다. 빈 십의 자리에 들어가는 숫자는 4입니다.", "257²=66049. Its tens digit, 4, fills the blank.", "257的平方是66049。十位上的4正是空格里的数字。"),
+          crop: [200, 140, 184, 68],
+          marks: ["M309 180 Q319 174 329 180 M309 195 H329"],
+          math: [power(257,2) + equals + number(66049)]
+        }
+      ],
+      practice: {
+        question: tr("756□5는 제곱수입니다. □에 들어가는 숫자를 구하세요.", "756□5 is a perfect square. Which digit fills □?", "756□5是一个完全平方数。□里应填哪个数字？"),
+        answer: "2",
+        hint: tr("범위는 75605부터 75695까지입니다. 274, 275, 276의 제곱을 비교하세요.", "The value lies from 75605 to 75695. Compare the squares of 274, 275 and 276.", "这个数在75605到75695之间。比较274、275和276的平方。"),
+        solution: tr("274의 제곱은 75076, 276의 제곱은 76176입니다. 그 사이의 275의 제곱은 75625이므로 빈자리는 2입니다.", "274²=75076 and 276²=76176. Between them is 275²=75625, so the missing digit is 2.", "274的平方为75076，276的平方为76176。其间275的平方是75625，所以缺少的数字是2。")
+      }
+    },
+    12: {
+      crop: [36, 49, 524, 410],
+      title: tr("대각선에서 겹치는 한 칸 빼기", "Count diagonal cells without counting the middle twice", "数对角线方格时去掉重复的中心格"),
+      hint: tr("한 변의 칸 수부터 세고, 색칠한 두 대각선이 어디에서 겹치는지 보세요.", "Count the cells along a side and locate where the two shaded diagonals meet.", "先数每边的格数，再看两条涂色对角线在哪一格相交。"),
+      steps: [
+        {
+          title: tr("한 변의 칸 수 변화", "Track the side length", "看边长的格数怎样变化"),
+          text: tr("첫째 정사각형의 한 변은 3칸, 둘째는 5칸, 셋째는 7칸입니다. 그림 번호에 2를 곱해 1을 더하면 한 변의 칸 수가 됩니다.", "The first three grids are 3, 5 and 7 cells wide. Double the figure number and add 1 to find the side length.", "前三个图的边长依次是3格、5格、7格。用图号乘2再加1，就得到一边的格数。"),
+          crop: [64, 198, 346, 152],
+          marks: ["M72 238 H125", "M168 222 H254", "M278 202 H398"],
+          math: [number(2) + multiply + number(24) + plus + number(1) + equals + number(49)]
+        },
+        {
+          title: tr("대각선 두 개에서 가운데 한 칸 제외하기", "Correct for the common centre square", "减去两条对角线重复的中心格"),
+          text: tr("한 대각선마다 한 변의 길이와 같은 수만큼 색칠합니다. 두 대각선에서 가운데 한 칸이 겹쳐서, 각 49칸을 더한 뒤 1칸을 빼야 합니다.", "Each diagonal has as many cells as one side. The centre cell is shared, so count 49+49 and subtract one.", "每条对角线上的格数与一边相同。两条对角线共用中心一格，所以用49＋49再减1。"),
+          crop: [271, 198, 135, 133],
+          marks: ["M279 207 L397 326", "M398 207 L279 326 M330 258 H347 V275 H330 Z"],
+          math: [number(49) + plus + number(49) + minus + number(1) + equals + number(97)]
+        },
+        {
+          title: tr("전체에서 색칠한 칸 빼기", "Subtract the shaded cells from the whole", "从总格数中减去涂色格数"),
+          text: tr("전체는 49×49=2401칸입니다. 색칠한 97칸을 빼면 2304칸입니다.", "The 49 by 49 grid has 2401 cells. Subtract the 97 shaded cells to get 2304.", "49乘49共2401格。减去97个涂色方格，得到2304格。"),
+          crop: [271, 198, 135, 133],
+          marks: ["M278 207 H398 V326 H278 Z"],
+          math: [power(49,2) + minus + number(97) + equals + number(2304)]
+        }
+      ],
+      practice: {
+        question: tr("한 변이 17칸인 정사각형에서 두 대각선을 따라 각각 17칸을 칠합니다. 색칠하지 않은 칸은 모두 몇 개인가요?", "A square is 17 cells wide. Shade the 17 cells on each diagonal. How many cells remain unshaded?", "一个正方形每边有17格。分别给两条对角线上的17格涂色。没有涂色的方格共有多少个？"),
+        answer: "256",
+        hint: tr("두 대각선의 가운데 칸은 같은 칸입니다.", "The two diagonals share their centre cell.", "两条对角线共用中心的一格。"),
+        solution: tr("색칠한 칸은 17+17−1=33칸이고 전체는 289칸입니다. 색칠하지 않은 칸은 289−33=256칸입니다.", "There are 17+17−1=33 shaded cells and 289 cells in all. The number unshaded is 289−33=256.", "涂色方格有17＋17−1＝33格，总共有289格。未涂色的有289−33＝256格。")
+      }
+    },
+    13: {
+      crop: [24, 46, 516, 244],
+      title: tr("벽에 닿는 타일을 모서리 중복 없이 세기", "Count wall tiles without repeating corners", "数靠墙瓷砖时不重复计算角上的砖"),
+      hint: tr("먼저 방의 길이와 너비를 각각 타일의 한 변으로 나누세요.", "First divide both room dimensions by the side of one tile.", "用房间的长和宽分别除以一块砖的边长。"),
+      steps: [
+        {
+          title: tr("가로와 세로의 타일 수 구하기", "Find the number of tiles along each side", "求横竖各有多少块砖"),
+          text: tr("타일 한 변은 13 cm입니다. 가로 351 cm에는 27장, 세로 195 cm에는 15장이 놓입니다.", "One tile measures 13 cm. The 351 cm side holds 27 tiles and the 195 cm side holds 15.", "每块砖的边长是13厘米。351厘米的一边排27块，195厘米的一边排15块。"),
+          crop: [24, 71, 517, 38],
+          marks: ["M421 85 H437 M519 85 H538", "M173 102 H193"],
+          math: [number(351) + divide + number(13) + equals + number(27) + mathGap + number(195) + divide + number(13) + equals + number(15)]
+        },
+        {
+          title: tr("위아래와 양옆 나누어 세기", "Count top and bottom first", "先数上下两边"),
+          text: tr("위와 아래에 27장씩 세면 네 모서리 타일이 모두 들어갑니다. 이제 양쪽 벽에서는 모서리 타일을 빼고 13장씩 셉니다.", "Counting 27 tiles on both top and bottom includes the four corners. Count only 13 more tiles along each side wall.", "上下各数27块时，四块角砖都已经数过。所以左右两边各只需再数13块。"),
+          crop: [24, 71, 517, 38],
+          marks: ["M298 101 Q368 105 438 101"],
+          diagram: {
+            viewBox: [0, 0, 171, 88],
+            label: tr("위·아래에 27장, 양옆에서 모서리를 제외하고 13장씩", "27 along the top and bottom, 13 along each remaining side", "上下各27块，左右去掉角砖后各13块"),
+            shapes: [
+              rect(21, 9, 125, 67), rect(21,9,125,13,"blue"), rect(21,63,125,13,"blue"),
+              rect(21,22,14,41,"warm"), rect(132,22,14,41,"warm"),
+              label(84,19,"27"), label(84,73,"27"), label(11,47,"13"), label(157,47,"13")
+            ]
+          }
+        },
+        {
+          title: tr("네 변의 타일 수를 합치기", "Combine the four side counts", "合计四边的砖"),
+          text: tr("27장 두 줄과 13장 두 줄을 더하면 80장입니다.", "Add two rows of 27 and two strips of 13 to get 80 wall tiles.", "将两排27块和两条13块相加，共80块。"),
+          crop: [40, 199, 58, 72],
+          marks: ["M43 217 H78"],
+          math: [number(27) + multiply + number(2) + plus + number(13) + multiply + number(2) + equals + number(80)]
+        }
+      ],
+      practice: {
+        question: tr("144 cm × 96 cm인 직사각형 방 바닥을 한 변이 12 cm인 정사각형 타일로 빈틈없이 덮습니다. 적어도 벽 한 곳에 닿는 타일은 몇 장인가요?", "A 144 cm by 96 cm room is covered by square tiles of side 12 cm. How many tiles touch at least one wall?", "用边长12厘米的正方形瓷砖铺满144厘米乘96厘米的长方形房间。至少靠一面墙的瓷砖有多少块？"),
+        answer: "36",
+        hint: tr("위와 아래를 먼저 센 뒤, 양옆에서 모서리를 빼세요.", "Count top and bottom first, then leave the corners out of the side counts.", "先数上下两边，再从左右去掉角砖。"),
+        solution: tr("가로는 12장, 세로는 8장입니다. 위아래 24장과 양옆 6장씩을 더해 36장입니다.", "There are 12 tiles across and 8 down. Count 24 on top and bottom and 6 more on each side, for 36 tiles.", "横排12块，竖排8块。上下共24块，左右各再加6块，一共36块。")
+      }
+    },
+    14: {
+      crop: [25, 383, 348, 310],
+      title: tr("겹분수에서 정수 부분과 나머지 읽기", "Read the whole parts in a continued fraction", "逐步读出连分数的整数部分"),
+      hint: tr("53을 7로 나누어 몫과 나머지를 먼저 구하세요.", "Start by dividing 53 by 7 to find the quotient and remainder.", "先用53除以7，求商和余数。"),
+      steps: [
+        {
+          title: tr("53을 7로 나누어 A 구하기", "Divide 53 by 7 to find A", "用53除以7求A"),
+          text: tr("53÷7의 몫은 7, 나머지는 4입니다. 첫 정수 A는 7이고 남은 분수는 7분의 4입니다.", "53 divided by 7 is 7 with remainder 4. A is 7 and the fractional part is 4/7.", "53除以7商7余4。所以A是7，余下的分数是七分之四。"),
+          crop: [223, 470, 123, 67],
+          marks: ["M230 510 H245", "M259 500 H271"],
+          math: [frac(53,7) + equals + number(7) + plus + frac(4,7)]
+        },
+        {
+          title: tr("남은 분수를 뒤집어 B 구하기", "Invert the fractional part to find B", "把余下的分数取倒数求B"),
+          text: tr("7분의 4의 역수는 4분의 7입니다. 7을 4로 나누면 몫 1과 나머지 3이므로 B는 1입니다.", "The reciprocal of 4/7 is 7/4. Dividing 7 by 4 gives whole part 1 and remainder 3, so B is 1.", "七分之四的倒数是四分之七。7除以4商1余3，因此B是1。"),
+          crop: [223, 470, 123, 67],
+          marks: ["M281 511 Q286 515 293 512"],
+          math: [frac(7,4) + equals + number(1) + plus + frac(3,4)]
+        },
+        {
+          title: tr("마지막 부분을 읽고 모두 더하기", "Read the remaining parts and add", "读出剩余各项并相加"),
+          text: tr("4분의 3을 뒤집은 3분의 4는 1과 3분의 1입니다. C는 1, D는 3이므로 A, B, C, D의 합은 7+1+1+3=12입니다.", "The reciprocal of 3/4 is 4/3, or 1 plus 1/3. Thus C=1 and D=3. The four whole parts add to 12.", "四分之三的倒数是三分之四，即1加三分之一。因此C=1，D=3，四个数的和是12。"),
+          crop: [223, 470, 123, 67],
+          marks: ["M305 528 H316 M326 533 H338"],
+          math: [frac(4,3) + equals + number(1) + plus + frac(1,3), number(7) + plus + number(1) + plus + number(1) + plus + number(3) + equals + number(12)]
+        }
+      ],
+      practice: {
+        question: tr("A, B, C, D에 들어갈 양의 정수를 구하고 네 수를 더하세요.", "Find the positive integers A, B, C and D, then add them.", "求正整数A、B、C、D，再把它们相加。"),
+        math: [frac(47,17) + equals + "<mi>A</mi>" + plus + "<mfrac><mn>1</mn><mrow><mi>B</mi><mo>+</mo><mfrac><mn>1</mn><mrow><mi>C</mi><mo>+</mo><mfrac><mn>1</mn><mi>D</mi></mfrac></mrow></mfrac></mrow></mfrac>"],
+        answer: "10",
+        hint: tr("47을 17로 나누되 나머지를 버리지 마세요.", "Divide 47 by 17 and keep the remainder.", "用47除以17，并保留余数。"),
+        solution: tr("47÷17은 몫 2, 나머지 13입니다. 이어서 17÷13은 몫 1, 나머지 4입니다. 마지막 13÷4는 몫 3, 나머지 1입니다. 네 수의 합은 2+1+3+4=10입니다.", "47÷17 gives 2 remainder 13. Then 17÷13 gives 1 remainder 4, and 13÷4 gives 3 remainder 1. The four numbers are 2, 1, 3 and 4, with sum 10.", "47除以17商2余13；17除以13商1余4；13除以4商3余1。四个数是2、1、3、4，和为10。")
+      }
+    },
+    15: {
+      crop: [35, 46, 521, 266],
+      title: tr("지난 날 수를 구한 뒤 요일 세기", "Find the elapsed days and then the weekday", "先算经过的天数，再推算星期几"),
+      hint: tr("몇 장 줄었는지 구한 뒤 하루에 줄어드는 7장으로 나누세요.", "Find the change in the sticker count, then divide by the daily decrease of 7.", "先算贴纸少了多少张，再除以每天少买的7张。"),
+      steps: [
+        {
+          title: tr("첫날과 나중에 산 개수의 차", "Find the difference in counts", "求第一天和后来购买数量的差"),
+          text: tr("268장에서 51장까지 217장이 줄었습니다. 매일 7장씩 줄어듭니다.", "The count drops by 217 from 268 to 51. It decreases by 7 each day.", "贴纸从268张减到51张，少了217张，每天少7张。"),
+          crop: [35, 70, 521, 47],
+          marks: ["M188 86 H215", "M37 116 H51"],
+          math: [number(268) + minus + number(51) + equals + number(217)]
+        },
+        {
+          title: tr("월요일부터 31일 지났음을 확인하기", "Count 31 days after Monday", "求从星期一开始经过的天数"),
+          text: tr("217을 하루에 줄어드는 7로 나누면 31일입니다. 첫 월요일에는 아직 하루도 지나지 않았습니다.", "Divide 217 by the daily decrease of 7 to get 31 elapsed days. On the starting Monday, zero days have elapsed.", "用217除以每天减少的7，得到经过31天。起始的星期一还没有经过任何一天。"),
+          crop: [35, 70, 521, 47],
+          marks: ["M250 103 Q350 107 422 103"],
+          math: [number(217) + divide + number(7) + equals + number(31)]
+        },
+        {
+          title: tr("한 주를 빼고 세 칸 이동하기", "Use the remainder to move three weekdays", "用余数往后数三天"),
+          text: tr("31일은 4주와 3일입니다. 한 주가 지나면 같은 요일로 돌아오므로 월요일에서 세 칸 뒤인 목요일입니다.", "31 days are four full weeks plus three days. Each full week returns to Monday. Moving three days from Monday gives Thursday.", "31天是四个星期再加3天。整周过后仍是星期一，再往后三天就是星期四。"),
+          crop: [52, 216, 151, 75],
+          marks: ["M56 250 H131"],
+          math: [number(31) + equals + number(4) + multiply + number(7) + plus + number(3)]
+        }
+      ],
+      practice: {
+        question: tr("화요일에 스티커를 123장 샀습니다. 다음 날부터는 날마다 전날보다 5장씩 적게 샀습니다. 43장을 산 날의 요일을 고르세요.", "On Tuesday you buy 123 stickers. Each day thereafter you buy 5 fewer than the day before. On which weekday do you buy 43 stickers?", "星期二买了123张贴纸。以后每天比前一天少买5张。买43张的那天是星期几？"),
+        options: ["A", "B", "C", "D"],
+        clues: [
+          tr("A. 화요일", "A. Tuesday", "A. 星期二"), tr("B. 수요일", "B. Wednesday", "B. 星期三"),
+          tr("C. 목요일", "C. Thursday", "C. 星期四"), tr("D. 금요일", "D. Friday", "D. 星期五")
+        ],
+        answer: "C",
+        hint: tr("123과 43의 차를 5로 나누면 화요일부터 지난 날 수를 알 수 있습니다.", "Divide the difference between 123 and 43 by 5 to find the number of days after Tuesday.", "用123与43的差除以5，就知道从星期二起过了多少天。"),
+        solution: tr("80÷5=16일이 지났습니다. 2주가 지나면 화요일이고, 이틀을 더 가면 목요일입니다.", "80÷5=16 days have elapsed. Two full weeks return to Tuesday, and two more days give Thursday.", "80÷5＝16天。两周后还是星期二，再过两天就是星期四。")
+      }
+    },
   };
 
   root.GFIELDSASMOWorkedReview = Object.freeze({ 2020: questions2020, 2023: questions2023 });

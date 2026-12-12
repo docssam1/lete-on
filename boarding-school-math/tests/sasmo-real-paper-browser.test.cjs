@@ -1132,7 +1132,7 @@ test("2023 SASMO Grade 6 opens worked lessons from the results and distinguishes
     await page.locator("#source-state[data-state=ready]").waitFor();
     await page.locator("#score-button").click();
     const questions = page.locator("#question-evidence");
-    const exercises = ["16", "21", "24", "9090", "2013", "65"];
+    const exercises = ["16", "21", "24", "9090", "2013", "65", "B", "73692", "22/70", "95", "2", "256", "36", "10", "C"];
     assert.deepEqual(await entries.getByRole("button").allTextContents(), exercises.map((_, index) => `${index + 1}번`));
     assert.equal(await page.getByRole("link", { name: /공식 해설 보기/ }).count(), 0);
     await page.locator(".teacher-evidence > summary").click();
@@ -1141,6 +1141,10 @@ test("2023 SASMO Grade 6 opens worked lessons from the results and distinguishes
     await cropReady();
     assert.equal(await board.getAttribute("data-question"), "1");
     await stage("close").click();
+    await questions.getByRole("button", { name: "15번 그림판서 열기", exact: true }).click();
+    await cropReady();
+    assert.equal(await board.getAttribute("data-question"), "15");
+    await stage("close").click();
 
     for (const [index, value] of exercises.entries()) {
       const question = index + 1;
@@ -1148,7 +1152,8 @@ test("2023 SASMO Grade 6 opens worked lessons from the results and distinguishes
       await cropReady();
       assert.equal(await stage("answer").isHidden(), true);
       assert.match(await stage("count").innerText(), /지필드 풀이/);
-      for (let step = 1; step <= 3; step += 1) {
+      const stepCount = question === 7 ? 4 : 3;
+      for (let step = 1; step <= stepCount; step += 1) {
         await stage("next").click();
         await cropReady();
         const marksFit = await stage("marks").locator("path").evaluateAll(paths => {
@@ -1160,7 +1165,7 @@ test("2023 SASMO Grade 6 opens worked lessons from the results and distinguishes
           });
         });
         assert.ok(marksFit, `Q${question} step ${step} must mark the visible original`);
-        assert.equal(await stage("answer").isHidden(), step !== 3);
+        assert.equal(await stage("answer").isHidden(), step !== stepCount);
       }
       for (const [language, answer, source] of languages) {
         await locale(language);
@@ -1170,22 +1175,44 @@ test("2023 SASMO Grade 6 opens worked lessons from the results and distinguishes
       }
       if (captures && question === 2) await board.screenshot({ path: path.join(captures, "sasmo-2023-q02-live-landscape.png") });
       await stage("practice-toggle").click();
-      await stage("input").fill("9999");
+      const choice = /^[A-D]$/.test(value);
+      const fraction = value.includes("/");
+      const fields = fraction ? [stage("numerator"), stage("denominator")] : [stage("input")];
+      async function enter(answer) {
+        if (choice) {
+          await stage("choices").getByText(answer, { exact: true }).click();
+          return;
+        }
+        for (const [index, part] of answer.split("/").entries()) await fields[index].fill(part);
+      }
+      await enter(choice ? "A" : fraction ? "1/1" : "9999");
       await stage("check").click();
       assert.equal(await stage("feedback").getAttribute("data-result"), "retry");
-      await stage("input").fill(value);
+      await enter(value);
       for (const [language] of languages) {
         await locale(language);
-        assert.equal(await stage("input").inputValue(), value);
+        const entered = choice ? await stage("choices").locator("input:checked").inputValue() :
+          (await Promise.all(fields.map(field => field.inputValue()))).join("/");
+        assert.equal(entered, value);
         await stage("check").click();
         assert.equal(await stage("feedback").getAttribute("data-result"), "correct");
       }
-      if (question === 5) {
+      if (question === 5 || question === 7 || question === 14) {
         await page.setViewportSize({ width: 320, height: 740 });
-        assert.ok(await stage("practice-diagram").getByRole("img").isVisible());
-        assert.equal(await stage("practice-diagram").locator("circle").count(), 3);
+        if (question === 14) {
+          assert.equal(await stage("practice-math").locator("mfrac").count(), 4);
+        } else {
+          assert.ok(await stage("practice-diagram").getByRole("img").isVisible());
+          if (question === 5) {
+            assert.equal(await stage("practice-diagram").locator("circle").count(), 3);
+          } else {
+            assert.ok(await stage("practice-diagram").locator("path.cube-top").count() > 0);
+            const rows = await stage("choices").locator("label").evaluateAll(labels => new Set(labels.map(label => label.offsetTop)).size);
+            assert.equal(rows, 1);
+          }
+        }
         assert.ok(await board.locator(".paper-board-content").evaluate(node => node.scrollWidth <= node.clientWidth));
-        if (captures) await board.screenshot({ path: path.join(captures, "sasmo-2023-q05-live-portrait.png") });
+        if (captures) await board.screenshot({ path: path.join(captures, `sasmo-2023-q${String(question).padStart(2, "0")}-live-portrait.png`) });
         await page.setViewportSize({ width: 740, height: 360 });
       }
       await locale("ko");

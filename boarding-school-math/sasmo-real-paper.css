@@ -495,3 +495,11 @@ footer { min-height: 80px; padding: 20px max(20px, calc((100vw - 1240px) / 2)); 
     max-width: calc(var(--paper-crop-ratio, 1) * 88px);
   }
 }
+
+.paper-board-diagram .cube-left { fill: #817b7c; }
+.paper-board-diagram .cube-right { fill: #b9b4b4; }
+.paper-board-diagram .cube-top { fill: #fff; }
+.paper-board [data-board="practice-diagram"] svg:has(.cube-top) { max-height: 145px; }
+.paper-board:has([data-board="practice-diagram"] .cube-top) .paper-board-choices > div {
+  grid-template-columns: repeat(4, minmax(44px, 1fr));
+}
