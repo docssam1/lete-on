@@ -13,10 +13,13 @@
 
   const chars = { "<": "&lt;", ">": "&gt;", "&": "&amp;" };
   function notation(expression) {
-    return (expression.match(/\d+\/\d+|√\d+|\d+(?:\.\d+)?|[A-Za-z]+|[^\s]/gu) || []).map(token => {
-      if (/^\d+\/\d+$/u.test(token)) {
-        const [a, b] = token.split("/");
-        return `<mfrac><mn>${a}</mn><mn>${b}</mn></mfrac>`;
+    return (expression.match(/(?:√)?\d+\/\d+|√\d+|\d+(?:\.\d+)?|[A-Za-z]+|[^\s]/gu) || []).map(token => {
+      if (/^√?\d+\/\d+$/u.test(token)) {
+        const [numerator, denominator] = token.split("/");
+        const top = numerator.startsWith("√")
+          ? `<msqrt><mn>${numerator.slice(1)}</mn></msqrt>`
+          : `<mn>${numerator}</mn>`;
+        return `<mfrac>${top}<mn>${denominator}</mn></mfrac>`;
       }
       if (/^√\d+$/u.test(token)) return `<msqrt><mn>${token.slice(1)}</mn></msqrt>`;
       if (/^\d/u.test(token)) return `<mn>${token}</mn>`;

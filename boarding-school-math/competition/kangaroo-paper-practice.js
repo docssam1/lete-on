@@ -16,6 +16,11 @@
         grade: 7, hash: "a331bc78fc38181f946b907622a59d331b7f8004d7922db99f27f0a521ff9a48",
         bytes: 4376749, publisher: "mawhiba",
         items: commonJS ? require("./kangaroo-2021-g78-board.js") : root.GFIELDKangaroo2021Grade78
+      },
+      "9-10": {
+        grade: 9, hash: "50b62c0262cf865d1b10c343cd349935ed969b66b8a547ceadf069c9e42d021a",
+        bytes: 3610453, publisher: "mawhiba",
+        items: commonJS ? require("./kangaroo-2021-g910-board.js") : root.GFIELDKangaroo2021Grade910
       }
     },
     2022: {

@@ -93,7 +93,8 @@
     2021: {
       3: "https://www.kangarooksa.org/media/mj2m53f1/3-4-2.pdf",
       5: "https://www.kangarooksa.org/media/qidgnohx/5-6-2.pdf",
-      7: "https://www.kangarooksa.org/media/325bu1ip/7-8.pdf"
+      7: "https://www.kangarooksa.org/media/325bu1ip/7-8.pdf",
+      9: "https://www.kangarooksa.org/media/5ijadvoi/9-10-2.pdf"
     },
     2022: {
       3: "https://www.kangarooksa.org/media/yv2b3e12/kangaroo2022_3_4_questions.pdf",
