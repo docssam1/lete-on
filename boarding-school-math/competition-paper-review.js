@@ -256,8 +256,13 @@
     noteElement.hidden = !note;
     if (note) {
       noteElement.querySelector("span").textContent = note.text[kangarooReviewLocale()];
-      noteLink.href = note.url;
-      noteLink.textContent = labels.printEditionSource;
+      noteLink.hidden = !note.url;
+      if (note.url) {
+        noteLink.href = note.url;
+        noteLink.textContent = labels.printEditionSource;
+      } else {
+        noteLink.removeAttribute("href");
+      }
       printEdition.setAttribute("aria-describedby", noteElement.id);
     } else {
       printEdition.removeAttribute("aria-describedby");

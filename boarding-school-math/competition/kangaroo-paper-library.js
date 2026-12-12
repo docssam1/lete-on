@@ -100,6 +100,15 @@
       9: "https://www.kangarooksa.org/media/o0xbsgfx/kangaroomath2023910.pdf"
     }
   });
+  const mawhibaPrintNotes = Object.freeze({
+    2022: {
+      3: { text: {
+        ko: "사우디판 19번 영어 보기 E는 90 cm로 읽으세요.",
+        en: "In the Mawhiba edition, read option E of question 19 as 90 cm.",
+        "zh-Hans": "沙特版第19题英文选项E应为90厘米。"
+      } }
+    }
+  });
   function bandFor(grade) { return Number.isInteger(grade) && grade >= 3 && grade <= 12 ? grade - (grade % 2 === 0 ? 1 : 0) : null; }
   function paperFor(grade, year) {
     const band = bandFor(grade);
@@ -109,7 +118,7 @@
     const file = edition?.files[band];
     const mawhiba = mawhibaPrintEditions[year]?.[band];
     const printEditionUrl = mawhiba || (file && `https://thalescyprus.com/wp-content/uploads/${edition.folder}/${file}`);
-    const note = edition?.notes?.[band];
+    const note = mawhiba ? mawhibaPrintNotes[year]?.[band] : edition?.notes?.[band];
     return { year: Number(year), form: band + "-" + (band + 1), title: year + " Math Kangaroo · Grade " + band + "–" + (band + 1),
       paperUrl: urls[0], solutionUrl: urls[1],
       ...(printEditionUrl && { printEditionUrl, printPublisher: mawhiba ? "mawhiba" : "cyprus" }),

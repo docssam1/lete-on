@@ -2,6 +2,11 @@
   const commonJS = typeof module === "object" && module.exports;
   const printPapers = {
     2022: {
+      "3-4": {
+        grade: 3, hash: "e449915d0c43367c1f1802ac31668191c624c8248abd0eddfa66380719581496",
+        bytes: 2490143, publisher: "mawhiba",
+        items: commonJS ? require("./kangaroo-2022-g34-board.js") : root.GFIELDKangaroo2022Grade34
+      },
       "7-8": {
         grade: 7, hash: "a47c767096250fa39ba34cd4e1dc4d977901e1ab44b1c1b59e140c1d3ee7d5ea",
         bytes: 1031869,

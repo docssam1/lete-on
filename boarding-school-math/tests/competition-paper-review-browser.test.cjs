@@ -1552,30 +1552,38 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
           }
         }
         const note = page.locator("#kangaroo-print-edition-note");
-        const hasNote = year === 2026 && studentGrade === 9;
+        const hasSourceNote = year === 2026 && studentGrade === 9;
+        const hasCorrection = year === 2022 && studentGrade === 3;
+        const hasNote = hasSourceNote || hasCorrection;
         assert.equal(await note.isVisible(), hasNote);
         assert.equal(await printEdition.getAttribute("aria-describedby"), hasNote ? "kangaroo-print-edition-note" : null);
         if (hasNote) {
-          for (const [locale, match] of [["ko", /2026년을 포함/u], ["en", /include 2026/u], ["zh-Hans", /把2026年也算进去/u]]) {
+          const noteTexts = hasSourceNote
+            ? [["ko", /2026년을 포함/u], ["en", /include 2026/u], ["zh-Hans", /把2026年也算进去/u]]
+            : [["ko", /19번 영어 보기 E는 90 cm/u], ["en", /option E of question 19 as 90 cm/u], ["zh-Hans", /第19题英文选项E应为90厘米/u]];
+          for (const [locale, match] of noteTexts) {
             await page.locator("[data-boarding-content-locale]").selectOption(locale);
             await note.filter({ hasText: match }).waitFor();
-            assert.match(await note.locator("a").getAttribute("href"), /mathkangaroo\.org.+2026-MK-Sample-Questions\.pdf#page=9$/u);
+            const noteLink = note.locator("a");
+            assert.equal(await noteLink.isVisible(), hasSourceNote);
+            if (hasSourceNote) assert.match(await noteLink.getAttribute("href"), /mathkangaroo\.org.+2026-MK-Sample-Questions\.pdf#page=9$/u);
+            else assert.equal(await noteLink.getAttribute("href"), null);
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
           }
           await page.locator("[data-boarding-content-locale]").selectOption("ko");
         }
         if ([2022, 2023, 2024, 2026].includes(year)) {
           const worked = page.locator("#kangaroo-worked-paper");
-          const workedBands = { 2022: [7, 11], 2023: [3, 5, 7, 9, 11], 2024: [3, 5, 7, 9, 11], 2026: [5, 7, 9] }[year];
+          const workedBands = { 2022: [3, 7, 11], 2023: [3, 5, 7, 9, 11], 2024: [3, 5, 7, 9, 11], 2026: [5, 7, 9] }[year];
           const supported = workedBands.includes(studentGrade);
           assert.equal(await worked.isVisible(), supported);
           if (supported) {
             const link = new URL(await worked.getAttribute("href"), page.url());
             assert.equal(link.searchParams.get("year"), String(year));
             assert.equal(link.searchParams.get("form") || "5-6", paper.form);
-            if (year === 2022 && studentGrade === 11) {
+            if (year === 2022) {
               const domains = await page.locator('[data-field="domain"]').evaluateAll(controls => controls.map(control => control.value));
-              assert.equal(domains.length, 30);
+              assert.equal(domains.length, studentGrade === 3 ? 24 : 30);
               assert.ok(domains.every(Boolean));
             }
           }
