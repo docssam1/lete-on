@@ -1550,7 +1550,7 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
         }
         if ([2024, 2026].includes(year)) {
           const worked = page.locator("#kangaroo-worked-paper");
-          const workedBands = year === 2024 ? [3, 5, 7, 9] : [5, 7, 9];
+          const workedBands = year === 2024 ? [3, 5, 7, 9, 11] : [5, 7, 9];
           const supported = workedBands.includes(studentGrade);
           assert.equal(await worked.isVisible(), supported);
           if (supported) {
@@ -1710,7 +1710,24 @@ test("2025 Kangaroo Grades 3–12 link review items to the matching practice in 
     assert.match(await gradeTwelveCard.locator(".report-review-source-link").getAttribute("href"), /2025Grades1112printCorr012725\.pdf#page=4$/);
     await page.locator('[data-kangaroo-year="2024"]').click();
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 0);
-    assert.equal(await page.locator("#kangaroo-worked-paper").isVisible(), false);
+    assert.match(await page.locator("#kangaroo-worked-paper").getAttribute("href"), /form=11-12&year=2024$/);
+    await page.locator("#kangaroo-key-file").setInputFiles({ name: "fixture.pdf", mimeType: "application/pdf", buffer: Buffer.from("fixture") });
+    await page.locator("#kangaroo-key-state").filter({ hasText: "2024" }).waitFor();
+    await page.locator(".review-form-actions button[type=submit]").click();
+    assert.equal(await page.locator("[data-kangaroo-practice]").count(), 30);
+    for (const [number, mode, answer] of [[5, "decimal", "３７．５０"], [21, "text", "−２"]]) {
+      const card = page.locator(`[data-kangaroo-practice="${number}"]`);
+      const input = card.locator("input");
+      const submit = card.locator("button[type=submit]");
+      await card.locator("summary").first().click();
+      assert.equal(await input.getAttribute("inputmode"), mode);
+      await input.fill("?");
+      await submit.click();
+      assert.equal(await card.locator("output").getAttribute("data-result"), "invalid");
+      await input.fill(answer);
+      await submit.click();
+      assert.equal(await card.locator("output").getAttribute("data-result"), "correct");
+    }
   } finally {
     await page.close();
   }

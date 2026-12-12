@@ -547,15 +547,15 @@
   }
   const kangarooReviewCopy = {
     ko: { practice: "유사문제", hint: "기출 풀이 실마리", answer: "내 답", check: "확인",
-      solution: "유사문제 풀이", correct: "맞았어요.", wrong: "다시 계산해 보세요.", invalid: "0 이상의 정수를 입력하세요.",
+      solution: "유사문제 풀이", correct: "맞았어요.", wrong: "다시 계산해 보세요.", invalid: kangarooPractice?.invalidAnswer?.ko,
       grid: "유사문제 격자", closed: "검은 칸", open: "빈칸", wrongItem: "오답", blankItem: "미응답", key: "정답", source: "시험지에서 보기 ↗",
       board: "그림판서", note: "다시 볼 문항에서 그림판서를 열거나 유사문제를 풀 수 있어요." },
     en: { practice: "Similar problem", hint: "Where to start on the original", answer: "My answer", check: "Check",
-      solution: "Similar problem solution", correct: "Correct.", wrong: "Try again.", invalid: "Enter a whole number.",
+      solution: "Similar problem solution", correct: "Correct.", wrong: "Try again.", invalid: kangarooPractice?.invalidAnswer?.en,
       grid: "Practice grid", closed: "Black square", open: "Open square", wrongItem: "Incorrect", blankItem: "Blank", key: "Answer", source: "Find in the original paper ↗",
       board: "Worked solutions", note: "Open a worked solution or try a similar problem." },
     "zh-Hans": { practice: "相似题", hint: "原题解题提示", answer: "我的答案", check: "检查",
-      solution: "相似题解答", correct: "答对了。", wrong: "再试一次。", invalid: "请输入非负整数。",
+      solution: "相似题解答", correct: "答对了。", wrong: "再试一次。", invalid: kangarooPractice?.invalidAnswer?.["zh-Hans"],
       grid: "练习方格图", closed: "黑格", open: "空格", wrongItem: "答错", blankItem: "未作答", key: "正确答案", source: "在原试卷中查看 ↗",
       board: "图解板书", note: "选择要复习的题目，查看板书或练习相似题。" }
   };
@@ -635,11 +635,12 @@
     }
     const form = card.querySelector("form");
     const input = form.querySelector("input");
+    input.inputMode = kangarooPractice.answerInputMode(item.answer);
     const feedback = card.querySelector("output");
     form.addEventListener("submit", function (event) {
       event.preventDefault();
-      const value = input.value.trim().normalize("NFKC");
-      const result = /^\d+$/.test(value) ? Number(value) === item.answer ? "correct" : "wrong" : "invalid";
+      const value = kangarooPractice.normalizeAnswer(input.value);
+      const result = value === null ? "invalid" : value === String(item.answer) ? "correct" : "wrong";
       feedback.dataset.result = result;
       feedback.textContent = kangarooReviewCopy[kangarooReviewLocale()][result];
     });

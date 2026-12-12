@@ -191,6 +191,7 @@
       setText("check", ui.check);
       const fraction = lesson.practice.answer.includes("/");
       const multipleChoice = Boolean(lesson.practice.options);
+      input.inputMode = options.answerInputMode?.(lesson.practice.answer) || "numeric";
       el("integer-field").hidden = multipleChoice || fraction;
       el("fraction-field").hidden = !fraction;
       el("choices-field").hidden = !multipleChoice;
@@ -217,8 +218,9 @@
       const practice = lesson.practice;
       const response = el("feedback");
       response.dataset.result = feedback || "";
+      const invalid = practice.options ? ui.choose : options.invalidAnswer?.[language] || ui.invalid;
       const message = !feedback ? "" : feedback === "correct" ? `${ui.correct} ${practice.solution[language]}`
-        : feedback === "invalid" ? (practice.options ? ui.choose : ui.invalid) : `${ui.retry} ${practice.hint[language]}`;
+        : feedback === "invalid" ? invalid : `${ui.retry} ${practice.hint[language]}`;
       if (options.formatText) options.formatText(response, message);
       else response.textContent = message;
       typeset(el("practice-solution"), feedback === "correct" ? practice.solutionMath : undefined);

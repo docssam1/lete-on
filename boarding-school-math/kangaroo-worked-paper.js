@@ -4,11 +4,12 @@ import "./competition/kangaroo-cyprus-board-data.js?v=2";
 import "./competition/kangaroo-2024-g34-board.js?v=1";
 import "./competition/kangaroo-2024-g56-board.js?v=1";
 import "./competition/kangaroo-2024-g910-board.js?v=1";
+import "./competition/kangaroo-2024-g1112-board.js?v=1";
 import "./competition/kangaroo-2026-g56-board.js?v=1";
 import "./competition/kangaroo-2026-g78-board.js?v=2";
 import "./competition/kangaroo-2026-g910-board.js?v=1";
-import "./competition/kangaroo-paper-practice.js?v=20261212-12";
-import "./sasmo-worked-review.js?v=20261212-kangaroo-2";
+import "./competition/kangaroo-paper-practice.js?v=20261212-13";
+import "./sasmo-worked-review.js?v=20261212-kangaroo-3";
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -130,10 +131,6 @@ function inlineFractions(target, text) {
   target.append(text.slice(start));
 }
 
-function normalizeInteger(value) {
-  return /^\d+$/u.test(value) ? String(BigInt(value)) : null;
-}
-
 async function getBoard() {
   if (board) return board;
   const response = await fetch("./sasmo-real-paper.html");
@@ -144,9 +141,12 @@ async function getBoard() {
   const dialog = document.importNode(template, true);
   dialog.classList.add("kangaroo-worked-board");
   document.body.append(dialog);
+  const kangarooPractice = window.GFIELDKangarooPaperPractice;
   board = window.GFIELDSASMOPaperBoard.create(dialog, locale, {
     formatText: inlineFractions,
-    normalizeAnswer: normalizeInteger,
+    normalizeAnswer: kangarooPractice.normalizeAnswer,
+    answerInputMode: kangarooPractice.answerInputMode,
+    invalidAnswer: kangarooPractice.invalidAnswer,
     onLocale: selectLocale,
     onQuestion(value) { number = value; updateUrl(); }
   });

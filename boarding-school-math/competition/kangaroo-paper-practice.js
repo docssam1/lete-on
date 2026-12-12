@@ -17,6 +17,10 @@
       "9-10": {
         grade: 9, hash: "d26b183504f94bf6c55b2262c07d1a1d552efcb20cd1b83e474864ca0290d800",
         items: commonJS ? require("./kangaroo-2024-g910-board.js") : root.GFIELDKangaroo2024Grade910
+      },
+      "11-12": {
+        grade: 11, hash: "966626c8ac906406792f107a5c008e75790b856c8d010b28b97c6a2a80def7e5",
+        items: commonJS ? require("./kangaroo-2024-g1112-board.js") : root.GFIELDKangaroo2024Grade1112
       }
     },
     2026: {
@@ -813,5 +817,22 @@
     return item.source?.page ?? (papers2025[form].pageEnds.findIndex(lastNumber => number <= lastNumber) + 1);
   }
 
-  return Object.freeze({ editionFor, referenceFor, sourcePageFor });
+  function normalizeAnswer(value) {
+    const input = String(value).normalize("NFKC").trim().replace(/−/gu, "-");
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/u.test(input)) return null;
+    const [integer, fractional = ""] = input.replace(/^[+-]/u, "").split(".");
+    const whole = integer.replace(/^0+/u, "") || "0";
+    const decimal = fractional.replace(/0+$/u, "");
+    const sign = input.startsWith("-") && (whole !== "0" || decimal) ? "-" : "";
+    return sign + whole + (decimal ? "." + decimal : "");
+  }
+
+  function answerInputMode(answer) {
+    const number = Number(answer);
+    if (number < 0) return "text";
+    return Number.isInteger(number) ? "numeric" : "decimal";
+  }
+
+  const invalidAnswer = Object.freeze(tr("숫자로 입력하세요.", "Enter a number.", "请输入数字。"));
+  return Object.freeze({ editionFor, referenceFor, sourcePageFor, normalizeAnswer, answerInputMode, invalidAnswer });
 });
