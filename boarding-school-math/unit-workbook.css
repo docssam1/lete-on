@@ -51,6 +51,11 @@ button, select { font:inherit; }
 .local-progress-note[hidden], .local-progress-clear[hidden] { display:none; }
 .local-progress-clear { min-height:44px; padding:8px 11px; border:1px solid var(--line); border-radius:var(--gf-control-radius); color:var(--ink); background:#fff; font-size:.72rem; font-weight:800; cursor:pointer; }
 .standard-empty { width:min(760px,calc(100% - 32px)); margin:40px auto; padding:20px; border:1px solid var(--line); border-radius:8px; color:var(--muted); background:#fff; line-height:1.6; }
+.workbook-load-message { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; }
+.workbook-load-message p { margin:0; }
+.workbook-load-message button, .workbook-load-message a { min-height:44px; padding:10px 14px; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--primary); border-radius:var(--gf-control-radius); color:#fff; background:var(--primary); font:inherit; font-weight:800; text-decoration:none; cursor:pointer; }
+.workbook-load-message button:hover, .workbook-load-message a:hover { border-color:var(--primary-hover); background:var(--primary-hover); }
+.print-button[hidden] { display:none !important; }
 .visually-hidden { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
 .print-button { margin-left:auto; color:#fff; border-color:var(--primary); background:var(--primary); font-weight:900; cursor:pointer; }
 .print-button:hover { border-color:var(--primary-hover); background:var(--primary-hover); }

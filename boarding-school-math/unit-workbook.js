@@ -2,24 +2,162 @@
   "use strict";
   const query = new URLSearchParams(location.search);
   const requestedCluster = query.get("cluster") || "6.SP.A";
-  const sources = {
-    "6.RP.A": window.GFIELDGrade6RPAUnitWorkbook,
-    "6.NS.A": window.GFIELDGrade6NSAUnitWorkbook,
-    "6.NS.B": window.GFIELDGrade6NSBUnitWorkbook,
-    "6.NS.C": window.GFIELDGrade6NSCUnitWorkbook,
-    "6.EE.A": window.GFIELDGrade6EEAUnitWorkbook,
-    "6.EE.B": window.GFIELDGrade6EEBUnitWorkbook,
-    "6.EE.C": window.GFIELDGrade6EECUnitWorkbook,
-    "6.G.A": window.GFIELDGrade6GAUnitWorkbook,
-    "6.SP.A": window.GFIELDGrade6SPAUnitWorkbook,
-    "6.SP.B": window.GFIELDGrade6SPBUnitWorkbook,
-    "7.RP.A": window.GFIELDGrade7RPAUnitWorkbook,
-    "7.SP.C": window.GFIELDGrade7SPCUnitWorkbook,
-    ...window.GFIELDContestFoundationsWorkbooks,
-    "7.NS.A": window.GFIELDGrade7NSAUnitWorkbook
+  const GEOMETRY_RENDERER = Object.freeze({ src: "../geometry/worksheet/render.js?v=20260909-1", global: "GW_RENDER" });
+  const CURRICULUM_DEPENDENCIES = Object.freeze({
+    "6.RP.A": Object.freeze([
+      Object.freeze({ src: "./learning/grade6-rp-clinic-pack.js?v=20260909-1", global: "GFIELDGrade6RPClinicPack" }),
+      Object.freeze({ src: "./learning/grade6-rp-a-unit-workbook.js?v=20260909-2", global: "GFIELDGrade6RPAUnitWorkbook" })
+    ]),
+    "6.NS.A": Object.freeze([
+      Object.freeze({ src: "./learning/grade6-ns-a-clinic-pack.js?v=20260909-1", global: "GFIELDGrade6NSAClinicPack" }),
+      Object.freeze({ src: "./learning/grade6-ns-a-unit-workbook.js?v=20260909-1", global: "GFIELDGrade6NSAUnitWorkbook" })
+    ]),
+    "6.NS.B": Object.freeze([
+      Object.freeze({ src: "./learning/grade6-ns-b-clinic-pack.js?v=20260909-1", global: "GFIELDGrade6NSBClinicPack" }),
+      Object.freeze({ src: "./learning/grade6-ns-b-unit-workbook.js?v=20260909-1", global: "GFIELDGrade6NSBUnitWorkbook" })
+    ]),
+    "6.NS.C": Object.freeze([
+      GEOMETRY_RENDERER,
+      Object.freeze({ src: "./learning/grade6-ns-c-clinic-pack.js?v=20260909-1", global: "GFIELDGrade6NSCClinicPack" }),
+      Object.freeze({ src: "./learning/grade6-ns-c-unit-workbook.js?v=20260909-1", global: "GFIELDGrade6NSCUnitWorkbook" })
+    ]),
+    "6.EE.A": Object.freeze([
+      Object.freeze({ src: "./learning/grade6-ee-a-clinic-pack.js?v=20261123-5", global: "GFIELDGrade6EEAClinicPack" }),
+      Object.freeze({ src: "./learning/grade6-ee-a-unit-workbook.js?v=20261123-5", global: "GFIELDGrade6EEAUnitWorkbook" })
+    ]),
+    "6.EE.B": Object.freeze([
+      Object.freeze({ src: "./learning/grade6-ee-b-clinic-pack.js?v=20260909-1", global: "GFIELDGrade6EEBClinicPack" }),
+      Object.freeze({ src: "./learning/grade6-ee-b-unit-workbook.js?v=20260909-2", global: "GFIELDGrade6EEBUnitWorkbook" })
+    ]),
+    "6.EE.C": Object.freeze([
+      Object.freeze({ src: "./learning/grade6-ee-c-clinic-pack.js?v=20260909-1", global: "GFIELDGrade6EECClinicPack" }),
+      Object.freeze({ src: "./learning/grade6-ee-c-unit-workbook.js?v=20260909-1", global: "GFIELDGrade6EECUnitWorkbook" })
+    ]),
+    "6.G.A": Object.freeze([
+      GEOMETRY_RENDERER,
+      Object.freeze({ src: "./learning/grade6-g-a-clinic-pack.js?v=20260909-1", global: "GFIELDGrade6GAClinicPack" }),
+      Object.freeze({ src: "./learning/grade6-g-a-unit-workbook.js?v=20260909-1", global: "GFIELDGrade6GAUnitWorkbook" })
+    ]),
+    "6.SP.A": Object.freeze([
+      Object.freeze({ src: "./learning/grade6-sp-a-unit-workbook.js?v=20260909-1", global: "GFIELDGrade6SPAUnitWorkbook" })
+    ]),
+    "6.SP.B": Object.freeze([
+      Object.freeze({ src: "./learning/grade6-sp-b-unit-workbook.js?v=20261003-1", global: "GFIELDGrade6SPBUnitWorkbook" })
+    ]),
+    "7.RP.A": Object.freeze([
+      Object.freeze({ src: "./learning/grade7-rp-a-unit-workbook.js?v=20261103-2", global: "GFIELDGrade7RPAUnitWorkbook" })
+    ]),
+    "7.NS.A": Object.freeze([
+      GEOMETRY_RENDERER,
+      Object.freeze({ src: "./learning/grade7-ns-a-unit-workbook.js?v=20261014-1", global: "GFIELDGrade7NSAUnitWorkbook" })
+    ]),
+    "7.SP.C": Object.freeze([
+      Object.freeze({ src: "./learning/grade7-sp-c-unit-workbook.js?v=20261212-2", global: "GFIELDGrade7SPCUnitWorkbook" })
+    ])
+  });
+  const CONTEST_DEPENDENCY = Object.freeze({ src: "./learning/contest-foundations-workbooks.js?v=20261213-25", global: "GFIELDContestFoundationsWorkbooks" });
+  const MOCK_REVIEW_DEPENDENCY = Object.freeze({ src: "./learning/grade7-mock-review-practice.js?v=20261211-1", global: "GFIELDGrade7MockReviewPractice" });
+  const FAILURE_COPY = {
+    ko: { load: "교재를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.", retry: "다시 불러오기", missing: "요청한 교재를 찾을 수 없어요.", study: "내 공부로 돌아가기" },
+    en: { load: "The workbook could not be loaded. Please try again.", retry: "Retry", missing: "This workbook could not be found.", study: "Back to my study" },
+    "zh-Hans": { load: "练习册加载失败，请稍后重试。", retry: "重新加载", missing: "找不到所请求的练习册。", study: "返回我的学习" }
   };
-  const source = sources[requestedCluster];
-  if (!source) throw new Error("UNIT_WORKBOOK_SOURCE_MISSING");
+  function failureLocale() {
+    const locale = query.get("locale");
+    return locale === "en-SG" ? "en" : Object.hasOwn(FAILURE_COPY, locale) ? locale : "ko";
+  }
+  function setToolbarLoading(loading) {
+    document.querySelectorAll(".workbook-toolbar button, .workbook-toolbar select").forEach(function (control) {
+      if (loading) {
+        if (!Object.hasOwn(control.dataset, "loadDisabled")) control.dataset.loadDisabled = String(control.disabled);
+        control.disabled = true;
+      } else {
+        control.disabled = control.dataset.loadDisabled === "true";
+        delete control.dataset.loadDisabled;
+      }
+    });
+  }
+  function showIssue(kind, retryable) {
+    const locale = failureLocale();
+    document.documentElement.lang = locale;
+    const copy = FAILURE_COPY[locale];
+    const message = kind === "load" ? copy.load : copy.missing;
+    const host = document.getElementById("book-content");
+    const status = document.getElementById("workbook-status");
+    const printButton = document.getElementById("print-book");
+    if (printButton) { printButton.disabled = true; printButton.hidden = true; }
+    if (status) status.textContent = message;
+    if (!host) return;
+    const panel = document.createElement("section");
+    panel.className = "standard-empty workbook-load-message";
+    const text = document.createElement("p");
+    text.textContent = message;
+    panel.append(text);
+    if (retryable) {
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.textContent = copy.retry;
+      retry.addEventListener("click", function () { location.reload(); });
+      panel.append(retry);
+    } else {
+      const study = document.createElement("a");
+      study.href = "./boarding-roadmap.html";
+      study.textContent = copy.study;
+      panel.append(study);
+    }
+    host.replaceChildren(panel);
+  }
+  function isSupportedMockQuestion() {
+    const audience = ["student", "teacher"].includes(query.get("audience")) ? query.get("audience") : "student";
+    if (audience !== "student") return false;
+    return Boolean(query.get("mockQuestion")) && ["7.NS.A", "7.RP.A"].includes(requestedCluster);
+  }
+  function loadClassicScript(dependency) {
+    return new Promise(function (resolve, reject) {
+      const script = document.createElement("script");
+      script.async = false;
+      script.src = dependency.src;
+      script.onload = function () {
+        if (dependency.global && window[dependency.global] == null) {
+          reject(new Error("WORKBOOK_SCRIPT_GLOBAL_MISSING"));
+          return;
+        }
+        resolve();
+      };
+      script.onerror = function () { reject(new Error("WORKBOOK_SCRIPT_LOAD_FAILED")); };
+      document.body.append(script);
+    });
+  }
+  async function boot() {
+    setToolbarLoading(true);
+    const curriculumChain = Object.hasOwn(CURRICULUM_DEPENDENCIES, requestedCluster) ? CURRICULUM_DEPENDENCIES[requestedCluster] : null;
+    const contestRoute = !curriculumChain && requestedCluster.startsWith("contest-");
+    if (!curriculumChain && !contestRoute) {
+      showIssue("missing", false);
+      return;
+    }
+    const dependencies = curriculumChain ? Array.from(curriculumChain) : [CONTEST_DEPENDENCY];
+    if (isSupportedMockQuestion()) dependencies.push(MOCK_REVIEW_DEPENDENCY);
+    try {
+      for (const dependency of dependencies) await loadClassicScript(dependency);
+    } catch (_error) {
+      showIssue("load", true);
+      return;
+    }
+    const registry = window.GFIELDContestFoundationsWorkbooks;
+    const source = contestRoute
+      ? Object.hasOwn(registry, requestedCluster) && registry[requestedCluster]
+      : window[curriculumChain.at(-1).global];
+    if (!source) {
+      showIssue("missing", false);
+      return;
+    }
+    setToolbarLoading(false);
+    try { initializeWorkbook(source); }
+    catch (_error) { setToolbarLoading(true); showIssue("load", true); }
+  }
+
+  function initializeWorkbook(source) {
   source.validatePack();
   const exactStandards = Array.from(new Set(source.pack.workbookItems.flatMap(function (item) { return item.standardIds || []; }))).sort();
   const standardOptions = Array.from(new Set(exactStandards.concat(exactStandards.map(function (standard) { return standard.replace(/(\d)[a-z]$/, "$1"); })))).sort();
@@ -389,4 +527,6 @@
       target.scrollIntoView({ block: "start", behavior: "instant" });
     });
   }
+  }
+  boot().catch(function () { setToolbarLoading(true); showIssue("load", true); });
 })();

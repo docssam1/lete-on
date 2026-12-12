@@ -631,3 +631,61 @@ test("four original Grade 6 mini-workbooks store completion locally and hide wor
     await context.close();
   }
 });
+
+test("opening a workbook requests only its own lesson assets", async function () {
+  const page = await browser.newPage();
+  const lessonFiles = [];
+  page.on("request", request => {
+    if (request.resourceType() !== "script") return;
+    const file = new URL(request.url()).pathname;
+    if (file.includes("/learning/") || file.includes("/geometry/")) lessonFiles.push(path.posix.basename(file));
+  });
+  const routes = [
+    ["", ["grade6-sp-a-unit-workbook.js"]],
+    ["?cluster=6.NS.C", ["grade6-ns-c-clinic-pack.js", "grade6-ns-c-unit-workbook.js", "render.js"]],
+    ["?cluster=7.NS.A&audience=student&mockQuestion=ns-a-m01", ["grade7-mock-review-practice.js", "grade7-ns-a-unit-workbook.js", "render.js"]],
+    ["?cluster=7.NS.A&audience=teacher&mockQuestion=ns-a-m01", ["grade7-ns-a-unit-workbook.js", "render.js"]],
+    ["?cluster=contest-primary-unit-squares", ["contest-foundations-workbooks.js"]]
+  ];
+  try {
+    for (const [query, expected] of routes) {
+      lessonFiles.length = 0;
+      await page.goto(baseUrl + query);
+      await page.locator('.book-problem').first().waitFor();
+      assert.deepEqual(lessonFiles.slice().sort(), expected, query);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+test("a failed workbook request can be retried without changing its study link", async function () {
+  const page = await browser.newPage();
+  try {
+    const query = "?cluster=contest-primary-unit-squares&locale=zh-Hans&study=1&studyGrade=4&paper=A4#unit-concept-1";
+    let attempts = 0;
+    await page.route("**/contest-foundations-workbooks.js*", async route => {
+      attempts += 1;
+      if (attempts === 1) await route.fulfill({ status: 503 });
+      else await route.continue();
+    });
+    await page.goto(baseUrl + query);
+    const retry = page.locator("#book-content").getByRole("button");
+    await retry.waitFor();
+    assert.equal(await page.locator(".book-page").count(), 0);
+    assert.equal(await page.locator("#print-book").isEnabled(), false);
+    assert.equal(attempts, 1);
+    assert.equal(page.url(), baseUrl + query);
+    await retry.click();
+    await page.locator(".book-cover h1").filter({ hasText: "数单位正方形求面积" }).waitFor();
+    const expected = new URL(baseUrl + query);
+    const restored = new URL(page.url());
+    for (const [key, value] of expected.searchParams) assert.equal(restored.searchParams.get(key), value);
+    assert.equal(restored.hash, expected.hash);
+    assert.equal(attempts, 2);
+    assert.equal(await page.locator("#study-return-link").count(), 1);
+    await page.waitForFunction(() => document.getElementById("print-book").dataset.ready === "true");
+  } finally {
+    await page.close();
+  }
+});

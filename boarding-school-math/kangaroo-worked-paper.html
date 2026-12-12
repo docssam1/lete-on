@@ -12,6 +12,8 @@
     .kangaroo-paper h1 { font: 800 clamp(1.45em, 5vw, 2.1em)/1.2 var(--gf-font-body); letter-spacing: -.035em; margin: 0 0 16px; }
     .kangaroo-paper-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
     .kangaroo-paper-actions button { width: auto; }
+    .kangaroo-paper-actions button:disabled { cursor: wait; opacity: .65; }
+    #kangaroo-paper-retry[hidden] { display: none; }
     .kangaroo-paper .paper-board-languages { margin-bottom: 14px; }
     .kangaroo-paper .paper-board-languages button { min-height: 44px; border: 1px solid var(--gf-line); border-radius: 6px; background: #fff; color: var(--gf-ink); }
     .kangaroo-paper .paper-board-languages button[aria-pressed="true"] { color: var(--gf-action); border-color: var(--gf-action); background: var(--gf-selected); }
@@ -35,7 +37,7 @@
   <script src="./shared/similar-practice-completion.js?v=20261213-similar-practice-2"></script>
   <script src="./learning/boarding-concept-paths.js?v=20261213-28"></script>
   <script src="./competition/kangaroo-study-tags.js?v=20261213-5"></script>
-  <script type="module" src="./kangaroo-worked-paper.js?v=54"></script>
+  <script type="module" src="./kangaroo-worked-paper.js?v=55"></script>
 </head>
 <body class="gfield-ui">
   <main class="kangaroo-paper">
@@ -47,10 +49,11 @@
     <h1 id="kangaroo-worked-title">Math Kangaroo</h1>
     <p id="kangaroo-paper-intro">원본 시험지 PDF를 불러오면 문제 위에 그림판서가 나옵니다.</p>
     <div class="kangaroo-paper-actions">
-      <button class="primary-action" id="kangaroo-paper-open" type="button">시험지 PDF 불러오기</button>
-      <input id="kangaroo-paper-file" type="file" accept="application/pdf,.pdf" hidden>
+      <button class="primary-action" id="kangaroo-paper-open" type="button" disabled>시험지 PDF 불러오기</button>
+      <input id="kangaroo-paper-file" type="file" accept="application/pdf,.pdf" hidden disabled>
       <a class="source-page-link" id="kangaroo-paper-source" target="_blank" rel="noopener noreferrer">시험지 열기</a>
       <button class="secondary-action" id="kangaroo-board-open" type="button" hidden>그림판서</button>
+      <button class="secondary-action" id="kangaroo-paper-retry" type="button" hidden>다시 시도</button>
     </div>
     <p id="kangaroo-paper-status" role="status"></p>
   </main>

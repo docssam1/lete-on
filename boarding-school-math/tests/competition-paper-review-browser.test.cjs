@@ -1510,6 +1510,38 @@ test("a void AMC question stays out of answer and concept results while its six 
   } finally { await page.close(); }
 });
 
+test("Math Kangaroo retries a selected board without loading another paper", async function () {
+  const page = await browser.newPage({ viewport: { width: 740, height: 360 } });
+  try {
+    const requested = new URL("kangaroo-worked-paper.html?year=2022&form=7-8&number=4&grade=8&locale=en", url);
+    const boards = [];
+    page.on("request", request => {
+      const asset = new URL(request.url()).pathname;
+      if (/kangaroo-\d{4}-g\d+-board\.js$/.test(asset)) boards.push(path.posix.basename(asset));
+    });
+    let attempts = 0;
+    await page.route("**/kangaroo-2022-g78-board.js*", route => {
+      attempts += 1;
+      return attempts === 1 ? route.fulfill({ status: 503 }) : route.continue();
+    });
+    await page.goto(requested.href);
+    const retry = page.locator("#kangaroo-paper-retry");
+    await retry.waitFor();
+    assert.equal(await page.locator("#kangaroo-paper-open").isDisabled(), true);
+    assert.match(await page.locator("#kangaroo-worked-title").innerText(), /^2022 Math Kangaroo/);
+    assert.equal(page.url(), requested.href);
+    assert.deepEqual(boards, ["kangaroo-2022-g78-board.js"]);
+    await retry.click();
+    await page.locator("#kangaroo-paper-open:enabled").waitFor();
+    assert.equal(await retry.isVisible(), false);
+    assert.equal(attempts, 2);
+    assert.deepEqual(boards, ["kangaroo-2022-g78-board.js", "kangaroo-2022-g78-board.js"]);
+    assert.equal(page.url(), requested.href);
+  } finally {
+    await page.close();
+  }
+});
+
 test("Math Kangaroo years use matched papers and keep weighted records distinct", async function () {
   const page = await browser.newPage({ viewport: { width: 320, height: 740 } });
   const errors = [];
