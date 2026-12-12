@@ -27,7 +27,12 @@
     22: "optimization",
     23: "similar-triangles",
     24: "place-value",
-    25: "place-value"
+    25: "place-value",
+    9: "sasmo-2020-g6-q09-top-view",
+    13: "sasmo-2020-g6-q13-perimeter",
+    14: "sasmo-2020-g6-q14-clue-table",
+    17: "sasmo-2020-g6-q17-triangle-grid",
+    20: "sasmo-2020-g6-q20-digit-count"
   });
   const tags2023 = Object.freeze({
     1: "distributive-property",
@@ -47,7 +52,14 @@
     21: "area-decomposition",
     23: "area-ratio",
     24: "place-value",
-    25: "place-value"
+    25: "place-value",
+    5: "sasmo-2023-g6-q05-append-blocks",
+    7: "sasmo-2023-g6-q07-axis-rotation",
+    14: "sasmo-2023-g6-q14-fraction-part",
+    16: "sasmo-2023-g6-q16-grid-squares",
+    18: "sasmo-2023-g6-q18-q19-digit-divisibility",
+    19: "sasmo-2023-g6-q18-q19-digit-divisibility",
+    22: "sasmo-2023-g6-q22-clock-relative-motion"
   });
   const mappings = Object.freeze({
     "sasmo-2020-g6-local-a": Object.freeze({ "2020-g6-r1": tags2020 }),

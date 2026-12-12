@@ -94,9 +94,15 @@
     ["contest-symmetry-strategy", "대칭 전략과 바둑판 색칠"],
     ["contest-reversing-changes", "조건에 맞게 거꾸로 계산하기"],
     ["contest-rotation-colouring", "회전해서 같은 색칠 세기"],
-    ["contest-nim-games", "님 게임과 이기는 자리"]
-  ].forEach(function ([id, title]) {
-    register({ id, title, kind: "topic", workbook: true, label: "경시 개념 교재", description: "개념과 단원 연습", href: "./unit-workbook.html?cluster=" + id + "&mode=workbook&audience=student" });
+    ["contest-nim-games", "님 게임과 이기는 자리"],
+    ["contest-spatial-views", "입체도형을 보는 방향과 회전", "sasmo"],
+    ["contest-grid-boundaries", "도형의 둘레와 격자에서 도형 세기", "sasmo"],
+    ["contest-clue-tables", "조건표로 후보 좁히기", "sasmo"],
+    ["contest-decimal-digits", "자릿수와 배수 판별", "sasmo"],
+    ["contest-fraction-inversion", "가분수의 정수 부분과 역수", "sasmo"],
+    ["contest-clock-relative-motion", "시곗바늘의 각도와 반복 간격", "sasmo"]
+  ].forEach(function ([id, title, program]) {
+    register({ id, title, program, kind: "topic", workbook: true, label: "경시 개념 교재", description: "개념과 단원 연습", href: "./unit-workbook.html?cluster=" + id + "&mode=workbook&audience=student" });
   });
   (sasmoCatalog?.availableFor("G6") || []).forEach(function (form) {
     register({ id: "sasmo-g6-" + form.year, kind: "contest", program: "sasmo", formId: form.formId, year: form.year,
@@ -349,7 +355,7 @@
     }) : Array.from(catalog.values()).filter(function (item) {
       if (kind === "curriculum") return item.kind === kind && String(item.grade) === grade;
       if (item.kind !== kind) return false;
-      if (kind === "topic" && item.workbook) return Boolean(archive);
+      if (kind === "topic" && item.workbook && !item.program) return Boolean(archive);
       if (item.program !== program) return false;
       if (kind === "topic") return true;
       if (program === "kangaroo") return item.id === "kangaroo" || item.grade === Number(filters.kangarooGrade) && (!year || item.year === Number(year));

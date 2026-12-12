@@ -47,6 +47,41 @@ test("SASMO workbook links bind to the exact reviewed form and question", functi
     assert.equal(tags.tagFor(form.formId, form.formVersion, question + 25), null);
   }
   assert.equal(tags.tagFor("sasmo-2019-g6-baseline-a", "2019-g6-r1", 10), null);
-  assert.equal(tags.tagFor("sasmo-2023-g6-local-a", "2023-g6-r1", 22), null);
   assert.equal(tags.tagFor("__proto__", "__proto__", 10), null);
+});
+
+test("every 2020 and 2023 question reaches a workbook for its reviewed skill", function () {
+  const tags = require("../competition/sasmo-study-tags.js");
+  const graph = require("../learning/boarding-concept-paths.js");
+  const additions = [
+    [2020, 9, "spatial-views"],
+    [2020, 13, "grid-boundaries"],
+    [2020, 14, "clue-tables"],
+    [2020, 17, "grid-boundaries"],
+    [2020, 20, "decimal-digits"],
+    [2023, 5, "decimal-digits"],
+    [2023, 7, "spatial-views"],
+    [2023, 14, "fraction-inversion"],
+    [2023, 16, "grid-boundaries"],
+    [2023, 18, "decimal-digits"],
+    [2023, 19, "decimal-digits"],
+    [2023, 22, "clock-relative-motion"]
+  ];
+  function lessonFor(year, question) {
+    const form = catalog.getForm(`sasmo-${year}-g6-local-a`);
+    return graph.studyForTags([tags.tagFor(form.formId, form.formVersion, question)]);
+  }
+  for (const year of [2020, 2023]) {
+    for (let question = 1; question <= 25; question += 1) {
+      assert.ok(lessonFor(year, question)?.node.href, `${year} #${question}`);
+    }
+  }
+  const focus = additions.map(([year, question, cluster]) => {
+    const lesson = lessonFor(year, question);
+    const url = new URL(lesson.node.href, "https://example.test/");
+    assert.equal(url.searchParams.get("cluster"), `contest-${cluster}`);
+    return lesson.node.id;
+  });
+  assert.equal(focus[9], focus[10]);
+  assert.equal(new Set(focus).size, 11);
 });

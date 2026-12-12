@@ -228,6 +228,7 @@
       const grid = el("div", "concept-grid");
       concepts.slice(offset, offset + perPage).forEach(function (concept, index) {
         const card = el("article", "concept-card");
+        card.id = "unit-concept-" + (offset + index + 1);
         card.append(el("span", "concept-number", String(offset + index + 1)), mathEl("h3", "", text(concept.title)),
           mathEl("p", "", text(concept.body)), mathEl("p", "concept-example", text(concept.example)));
         grid.append(card);
