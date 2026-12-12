@@ -127,7 +127,8 @@
       year: form.year,
       pdf: activePdf,
       page: number => round.questionPages[number - 1],
-      answer: number => activePack.items[number - 1].privateScoring.answerValue
+      answer: number => activePack.items[number - 1].privateScoring.answerValue,
+      printedKey: number => activePack.items[number - 1].answerProof?.answerProof === "printed-key-transcription"
     }, question);
   }
   function boardButton(number, panel) {
@@ -458,8 +459,8 @@
         solution.textContent = "공식 해설 보기 ↗";
         solution.setAttribute("aria-label", `${item.questionNumber}번 공식 해설 보기 (새 탭)`);
         chip.append(solution);
-        if (workedQuestions?.[item.questionNumber]) chip.append(boardButton(item.questionNumber, false));
       }
+      if (workedQuestions?.[item.questionNumber]) chip.append(boardButton(item.questionNumber, false));
     }
     chip.setAttribute("aria-label", `${item.questionNumber}번 ${outcomeLabels[item.outcome]}, 이번 득점 ${signedPoints(item.pointsEarned)}. ${reviewComment(item)}`);
     return chip;

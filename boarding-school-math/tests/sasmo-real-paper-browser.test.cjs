@@ -1109,3 +1109,87 @@ test("2020 SASMO boards open all 25 items and teach the final nine from the veri
     }
   } finally { await page.close(); }
 });
+
+test("2023 SASMO Grade 6 opens worked lessons from the results and distinguishes their source", { skip: !hasPrivate2023 }, async function () {
+  const page = await browser.newPage({ viewport: { width: 740, height: 360 }, reducedMotion: "reduce" });
+  const pack = JSON.parse(fs.readFileSync(pack2023, "utf8"));
+  const captures = process.env.GFIELD_SASMO_BOARD_CAPTURES;
+  const board = page.locator("#paper-board");
+  const stage = name => board.locator(`[data-board="${name}"]`);
+  const locale = code => board.locator(`[data-board-locale="${code}"]`).click();
+  const cropReady = () => board.locator("[data-board=source]:not([hidden])").waitFor();
+  const languages = [
+    ["ko", "정답", "지필드 풀이 · 인쇄 정답표 대조"],
+    ["en", "Answer", "GFIELD solution · checked against the printed key"],
+    ["zh-Hans", "答案", "GFIELD解法 · 已对照印刷答案表"]
+  ];
+  try {
+    await page.goto(`${baseUrl}sasmo-real-paper.html?year=2023`);
+    const entries = page.locator("#paper-board-links");
+    assert.equal(await entries.isHidden(), true);
+    await page.locator("#paper-file").setInputFiles(paper2023);
+    await page.locator("#pack-file").setInputFiles(pack2023);
+    await page.locator("#source-state[data-state=ready]").waitFor();
+    await page.locator("#score-button").click();
+    const questions = page.locator("#question-evidence");
+    const exercises = ["16", "21", "24", "9090", "2013", "65"];
+    assert.deepEqual(await entries.getByRole("button").allTextContents(), exercises.map((_, index) => `${index + 1}번`));
+    assert.equal(await page.getByRole("link", { name: /공식 해설 보기/ }).count(), 0);
+    await page.locator(".teacher-evidence > summary").click();
+    assert.equal(await questions.getByRole("button", { name: /그림판서 열기/ }).count(), exercises.length);
+    await questions.getByRole("button", { name: "1번 그림판서 열기", exact: true }).click();
+    await cropReady();
+    assert.equal(await board.getAttribute("data-question"), "1");
+    await stage("close").click();
+
+    for (const [index, value] of exercises.entries()) {
+      const question = index + 1;
+      await entries.getByRole("button", { name: `${question}번 그림판서 열기`, exact: true }).click();
+      await cropReady();
+      assert.equal(await stage("answer").isHidden(), true);
+      assert.match(await stage("count").innerText(), /지필드 풀이/);
+      for (let step = 1; step <= 3; step += 1) {
+        await stage("next").click();
+        await cropReady();
+        const marksFit = await stage("marks").locator("path").evaluateAll(paths => {
+          if (!paths.length) return false;
+          const [left, top, width, height] = paths[0].parentNode.getAttribute("viewBox").split(" ").map(Number);
+          return paths.every(mark => {
+            const { x, y, width: w, height: h } = mark.getBBox();
+            return x >= left - 1 && y >= top - 1 && x + w <= left + width + 1 && y + h <= top + height + 1;
+          });
+        });
+        assert.ok(marksFit, `Q${question} step ${step} must mark the visible original`);
+        assert.equal(await stage("answer").isHidden(), step !== 3);
+      }
+      for (const [language, answer, source] of languages) {
+        await locale(language);
+        assert.ok((await stage("count").innerText()).endsWith(source));
+        assert.equal(await stage("answer").innerText(), `${answer} ${pack.items[index].privateScoring.answerValue}`);
+        assert.ok(await board.locator(".paper-board-content").evaluate(node => node.scrollWidth <= node.clientWidth));
+      }
+      if (captures && question === 2) await board.screenshot({ path: path.join(captures, "sasmo-2023-q02-live-landscape.png") });
+      await stage("practice-toggle").click();
+      await stage("input").fill("9999");
+      await stage("check").click();
+      assert.equal(await stage("feedback").getAttribute("data-result"), "retry");
+      await stage("input").fill(value);
+      for (const [language] of languages) {
+        await locale(language);
+        assert.equal(await stage("input").inputValue(), value);
+        await stage("check").click();
+        assert.equal(await stage("feedback").getAttribute("data-result"), "correct");
+      }
+      if (question === 5) {
+        await page.setViewportSize({ width: 320, height: 740 });
+        assert.ok(await stage("practice-diagram").getByRole("img").isVisible());
+        assert.equal(await stage("practice-diagram").locator("circle").count(), 3);
+        assert.ok(await board.locator(".paper-board-content").evaluate(node => node.scrollWidth <= node.clientWidth));
+        if (captures) await board.screenshot({ path: path.join(captures, "sasmo-2023-q05-live-portrait.png") });
+        await page.setViewportSize({ width: 740, height: 360 });
+      }
+      await locale("ko");
+      await stage("close").click();
+    }
+  } finally { await page.close(); }
+});

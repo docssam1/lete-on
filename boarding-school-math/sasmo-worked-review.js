@@ -10,21 +10,21 @@
       hint: "힌트", step: (n, total) => `${n} / ${total}단계`, answer: "정답", before: "이전 단계",
       next: "다음 단계", practise: "유사문제 풀기", back: "판서로 돌아가기", prompt: "내 답", numerator: "분자", denominator: "분모",
       check: "답 확인", correct: "맞았어요.", invalid: "정수 또는 분수를 입력하세요.",
-      retry: "다시 풀어 보세요.", choose: "보기를 고르세요."
+      retry: "다시 풀어 보세요.", choose: "보기를 고르세요.", printedKey: "지필드 풀이 · 인쇄 정답표 대조"
     },
     en: {
       close: "Close", questions: "Questions", languages: "Language", number: n => `Question ${n}`, round: "Primary 6",
       loading: "Opening the exam paper…", failed: "The exam paper could not be displayed. Select the question to try again.",
       hint: "Hint", step: (n, total) => `Step ${n} of ${total}`, answer: "Answer", before: "Previous step",
       next: "Next step", practise: "Try a similar problem", back: "Back to the board", prompt: "Your answer", numerator: "Numerator", denominator: "Denominator",
-      check: "Check answer", correct: "Correct.", invalid: "Enter a whole number or a fraction.", retry: "Try again.", choose: "Choose an answer."
+      check: "Check answer", correct: "Correct.", invalid: "Enter a whole number or a fraction.", retry: "Try again.", choose: "Choose an answer.", printedKey: "GFIELD solution · checked against the printed key"
     },
     "zh-Hans": {
       close: "关闭", questions: "题号", languages: "语言", number: n => `第${n}题`, round: "小六",
       loading: "正在打开试卷……", failed: "无法显示试卷。请点击题号重试。",
       hint: "提示", step: (n, total) => `第${n}步，共${total}步`, answer: "答案", before: "上一步",
       next: "下一步", practise: "做同类题", back: "返回板书", prompt: "我的答案", numerator: "分子", denominator: "分母",
-      check: "核对答案", correct: "答对了。", invalid: "请输入整数或分数。", retry: "再试一次。", choose: "请选择一个答案。"
+      check: "核对答案", correct: "答对了。", invalid: "请输入整数或分数。", retry: "再试一次。", choose: "请选择一个答案。", printedKey: "GFIELD解法 · 已对照印刷答案表"
     }
   };
   const svgNS = "http://www.w3.org/2000/svg";
@@ -144,7 +144,8 @@
       dialog.dataset.step = String(step);
       dialog.dataset.paper = rasterState;
       setText("title", `${access.year} SASMO ${ui.round} · ${ui.number(question)}`);
-      setText("count", step < 0 ? ui.hint : ui.step(step + 1, lesson.steps.length));
+      const progress = step < 0 ? ui.hint : ui.step(step + 1, lesson.steps.length);
+      setText("count", access.printedKey(question) ? `${progress} · ${ui.printedKey}` : progress);
       setText("step-title", currentStep ? currentStep.title[language] : lesson.title[language]);
       setText("step-text", currentStep ? currentStep.text[language] : lesson.hint[language]);
       el("close").setAttribute("aria-label", ui.close);

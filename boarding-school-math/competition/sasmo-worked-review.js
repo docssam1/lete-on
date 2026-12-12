@@ -1170,5 +1170,222 @@
       }
     },
   };
-  root.GFIELDSASMOWorkedReview = Object.freeze({ 2020: questions2020 });
+  const questions2023 = {
+    1: {
+      crop: [31, 76, 342, 198],
+      title: tr("가운데 수를 기준으로 곱셈 비교하기", "Compare the products using their midpoint", "用中间数比较两个乘积"),
+      hint: tr("2020과 2026은 2023보다 각각 얼마나 작거나 큰가요?", "How far are 2020 and 2026 from 2023?", "2020和2026分别与2023相差多少？"),
+      steps: [
+        {
+          title: tr("가운데 수에서 차이가 3인 두 수", "Find the two offsets from 2023", "找出两数与2023的差"),
+          text: tr("2020은 2023에서 3을 뺀 수, 2026은 2023에 3을 더한 수입니다.", "The factors 2020 and 2026 are 3 below and 3 above 2023, respectively.", "2020比2023少3，2026比2023多3。"),
+          crop: [205, 164, 174, 23],
+          marks: ["M296 182 Q309 186 323 182", "M337 183 Q351 187 367 182"],
+          math: [number(2020) + equals + number(2023) + minus + number(3) + mathGap + number(2026) + equals + number(2023) + plus + number(3)]
+        },
+        {
+          title: tr("두 괄호를 펼치기", "Expand the two factors", "展开两个因式"),
+          text: tr("2023−3과 2023+3을 곱하면 3×2023을 한 번 더하고 한 번 빼므로 서로 지워집니다. 2023의 제곱에서 3의 제곱을 뺀 값이 남습니다.", "When you multiply 2023−3 by 2023+3, the two terms 3×2023 cancel. The product is the square of 2023 minus the square of 3.", "用2023−3乘2023＋3时，一个3×2023要加，一个要减，刚好抵消。乘积是2023的平方减去3的平方。"),
+          crop: [205, 164, 174, 23],
+          marks: ["M296 182 H367"],
+          math: [number(2020) + multiply + number(2026) + equals + power(2023, 2) + minus + power(3, 2)]
+        },
+        {
+          title: tr("같은 제곱을 빼고 남은 값", "Subtract the shared square", "消去相同的平方项"),
+          text: tr("2023의 제곱에서 그보다 3의 제곱만큼 작은 수를 빼면 3의 제곱인 9가 남습니다.", "Subtracting a number that is 3² below 2023² from 2023² leaves 3², or 9.", "从2023的平方中减去比它小3的平方的数，差就是3的平方，即9。"),
+          crop: [205, 164, 174, 23],
+          marks: ["M213 182 H285", "M295 183 H367"],
+          math: [power(2023, 2) + minus + open + power(2023, 2) + minus + power(3, 2) + close + equals + number(9)]
+        }
+      ],
+      practice: {
+        question: tr("두 곱을 각각 끝까지 계산하지 않고 식의 값을 구하세요.", "Find the value without working out both products in full.", "不必分别算出两个乘积，求这个算式的值。"),
+        math: [power(37, 2) + minus + number(33) + multiply + number(41)],
+        answer: "16",
+        hint: tr("33과 41은 각각 37보다 4만큼 작거나 큽니다.", "The factors 33 and 41 are 4 below and 4 above 37.", "33比37少4，41比37多4。"),
+        solution: tr("33×41은 37의 제곱에서 4의 제곱을 뺀 값이므로 처음 식은 4의 제곱인 16입니다.", "Since 33×41 is 37²−4², the difference is 4², or 16.", "33×41等于37的平方减去4的平方，所以原式等于4的平方，即16。")
+      }
+    },
+    2: {
+      crop: [36, 446, 338, 193],
+      title: tr("분수와 백분율만큼 차례대로 구하기", "Apply each fraction and percentage in turn", "依次求分数和百分比对应的量"),
+      hint: tr("전체 480에서 먼저 8분의 3에 해당하는 양을 구하세요.", "From the original 480, find three eighths first.", "先求480的八分之三。"),
+      steps: [
+        {
+          title: tr("480의 8분의 3", "Find three eighths of 480", "求480的八分之三"),
+          text: tr("480을 8등분하면 한 부분은 60입니다. 세 부분은 180입니다.", "Divide 480 into 8 equal parts of 60. Three parts make 180.", "把480平均分成8份，每份60，3份是180。"),
+          crop: [37, 471, 168, 26],
+          marks: ["M145 495 H154", "M169 491 H198"],
+          math: [number(480) + multiply + frac(3, 8) + equals + number(180)]
+        },
+        {
+          title: tr("180의 20퍼센트", "Find 20% of 180", "求180的20%"),
+          text: tr("20%는 100분의 20, 즉 5분의 1입니다. 방금 구한 180을 5로 나눕니다.", "20% is twenty hundredths, or one fifth. Divide the 180 you just found by 5.", "20%是百分之二十，也就是五分之一。把刚求得的180除以5。"),
+          crop: [37, 471, 168, 26],
+          marks: ["M107 491 H131"],
+          math: [number(180) + multiply + frac(1, 5) + equals + number(36)]
+        },
+        {
+          title: tr("36의 절반", "Find half of 36", "求36的一半"),
+          text: tr("36에서 절반을 구하면 18입니다. 단계마다 직전에 구한 양을 기준으로 삼습니다.", "Half of 36 is 18. At each step, use the amount just calculated as the new whole.", "36的一半是18。每一步以刚算出的量为基础。"),
+          crop: [37, 471, 168, 26],
+          marks: ["M82 495 H93"],
+          math: [number(36) + multiply + frac(1, 2) + equals + number(18)]
+        }
+      ],
+      practice: {
+        question: tr("350의 5분의 2를 구합니다. 그 값의 20%를 구한 뒤 그 결과의 4분의 3을 구하세요.", "Find two fifths of 350, then 20% of that amount, then three quarters of the result.", "先求350的五分之二，再求所得数的20%，最后求这个结果的四分之三。"),
+        answer: "21",
+        hint: tr("350의 5분의 2부터 순서대로 계산하세요.", "Start with two fifths of 350.", "先求350的五分之二。"),
+        solution: tr("350의 5분의 2는 140, 그 20%는 28, 그 4분의 3은 21입니다.", "Two fifths of 350 is 140. 20% of 140 is 28. Three quarters of 28 is 21.", "350的五分之二是140，140的20%是28，28的四分之三是21。")
+      }
+    },
+    3: {
+      crop: [33, 47, 522, 175],
+      title: tr("나머지 네 수의 평균 찾기", "Find the mean of the other four numbers", "找出其余四个数的平均数"),
+      hint: tr("평균과 같은 수를 자료에 하나 더 넣으면 평균이 달라지나요?", "Does a mean change if you add one more value equal to it?", "在一组数中加入一个等于平均数的数，平均数会变吗？"),
+      steps: [
+        {
+          title: tr("평균을 추가해도 평균은 일정", "Adding the mean preserves the mean", "加入平均数不改变平均数"),
+          text: tr("나머지 네 수의 평균과 같은 후보 하나를 다시 넣으면 다섯 수의 평균도 그 후보와 같습니다. 따라서 보기 다섯 개를 한 번에 비교할 수 있습니다.", "If one option is the mean of the other four, adding it back keeps the mean the same. So find the mean of all five options.", "如果某个选项等于其余四数的平均数，把它加回去，平均数仍相同。因此可以一次求五个选项的平均数。"),
+          crop: [48, 140, 48, 81],
+          marks: ["M51 143 H48 V216 H51"]
+        },
+        {
+          title: tr("다섯 보기의 평균 구하기", "Find the mean of all five options", "求五个选项的平均数"),
+          text: tr("다섯 수의 합은 270입니다. 5로 나누면 평균은 54입니다.", "The five values sum to 270. Dividing by 5 gives a mean of 54.", "五个数相加是270，除以5得到54。"),
+          crop: [48, 140, 48, 81],
+          marks: ["M60 183 H87"],
+          math: [[52, 50, 54, 61, 53].map(number).join(plus) + equals + number(270), number(270) + divide + number(5) + equals + number(54)]
+        },
+        {
+          title: tr("54를 뺀 네 수로 확인하기", "Verify with the four other values", "用另外四个数核对"),
+          text: tr("54를 제외한 네 수의 합은 216이고, 평균은 216÷4=54입니다.", "Without 54, the other four values sum to 216 and their mean is 216÷4=54.", "去掉54后，其余四个数的和为216，平均数为216÷4=54。"),
+          crop: [48, 140, 48, 81],
+          marks: ["M72 154 H87 M72 170 H87 M72 201 H87 M72 217 H87"],
+          math: [number(216) + divide + number(4) + equals + number(54)]
+        }
+      ],
+      practice: {
+        question: tr("21, 24, 20, 28, 27 중 나머지 네 수의 평균과 같은 수를 찾으세요.", "Which of 21, 24, 20, 28 and 27 equals the mean of the other four?", "21、24、20、28、27中，哪个数等于其余四个数的平均数？"),
+        answer: "24",
+        hint: tr("다섯 수를 더한 뒤 5로 나누세요.", "Add all five values and divide by 5.", "把五个数相加，再除以5。"),
+        solution: tr("다섯 수의 합은 120이라 평균은 24입니다. 24를 뺀 네 수의 합 96을 4로 나눠도 24입니다.", "The total is 120, so the mean is 24. Removing 24 leaves a total of 96, and 96÷4 is also 24.", "五个数的和为120，平均数是24。去掉24后总数是96，96÷4也是24。")
+      }
+    },
+    4: {
+      crop: [33, 437, 332, 178],
+      title: tr("시간과 분을 초로 바꾸기", "Convert hours and minutes to seconds", "把小时和分钟换算成秒"),
+      hint: tr("1시간과 1분이 각각 몇 초인지 먼저 확인하세요.", "Start by finding how many seconds there are in one hour and one minute.", "先确定1小时和1分钟各等于多少秒。"),
+      steps: [
+        {
+          title: tr("시간을 초로 바꾸기", "Convert the hours", "换算小时"),
+          text: tr("1시간은 3600초이므로 1.8시간에는 3600을 곱합니다.", "One hour equals 3600 seconds. Multiply 1.8 by 3600.", "1小时等于3600秒。用1.8乘3600。"),
+          crop: [33, 463, 327, 19],
+          marks: ["M192 479 H261"],
+          math: [number(1.8) + multiply + number(3600) + equals + number(6480) + unit("s")]
+        },
+        {
+          title: tr("분을 초로 바꾸기", "Convert the minutes", "换算分钟"),
+          text: tr("1분은 60초이므로 8.8분에는 60을 곱합니다.", "One minute equals 60 seconds. Multiply 8.8 by 60.", "1分钟等于60秒。用8.8乘60。"),
+          crop: [33, 463, 327, 19],
+          marks: ["M283 479 H354"],
+          math: [number(8.8) + multiply + number(60) + equals + number(528) + unit("s")]
+        },
+        {
+          title: tr("초로 맞춘 두 값 더하기", "Add the two amounts in seconds", "把两个秒数相加"),
+          text: tr("같은 단위가 된 두 수 6480과 528을 더하면 7008초입니다.", "Now that both amounts are in seconds, add 6480 and 528 to get 7008 seconds.", "两个量都换成秒后，用6480加528，得到7008秒。"),
+          crop: [33, 463, 327, 19],
+          marks: ["M125 479 Q151 483 179 479", "M192 479 H354"],
+          math: [number(6480) + plus + number(528) + equals + number(7008) + unit("s")]
+        }
+      ],
+      practice: {
+        question: tr("2.4시간과 7.5분을 합하면 몇 초인가요?", "How many seconds are there in 2.4 hours plus 7.5 minutes?", "2.4小时加7.5分钟共多少秒？"),
+        answer: "9090",
+        hint: tr("시간에는 3600을, 분에는 60을 곱하세요.", "Multiply the hours by 3600 and the minutes by 60.", "小时数乘3600，分钟数乘60。"),
+        solution: tr("2.4시간은 8640초이고 7.5분은 450초이므로 합은 9090초입니다.", "2.4 hours is 8640 seconds and 7.5 minutes is 450 seconds. Their sum is 9090 seconds.", "2.4小时是8640秒，7.5分钟是450秒，合计9090秒。")
+      }
+    },
+    5: {
+      crop: [37, 55, 470, 272],
+      title: tr("계산한 두 수의 숫자를 이어 쓰기", "Join the digits of two calculated numbers", "把算出的两个数接起来"),
+      hint: tr("첫째 원의 아래 수를 12와 15로 나누어 보면, 위의 두 수로 어떻게 만들 수 있나요?", "Split the number below the first circle into 12 and 15. How can the top pair make those two numbers?", "把第一个圆下方的数分成12和15。怎样用上面的两个数得到它们？"),
+      steps: [
+        {
+          title: tr("앞부분과 뒷부분으로 나누기", "Split the first result into two parts", "把第一个结果分成两部分"),
+          text: tr("첫째 원의 1215를 12와 15로 나눕니다. 12는 오른쪽의 3에 4를 곱한 값이고, 15는 위의 두 수 12와 3을 더한 값입니다.", "Read 1215 as 12 followed by 15. The 12 is the right-hand 3 multiplied by 4. The 15 is the sum of the top numbers, 12 and 3.", "把1215看成12后面接15。12是右上角的3乘4，15是上方的12和3的和。"),
+          crop: [39, 146, 88, 90],
+          marks: ["M96 185 H108", "M61 218 H106"]
+        },
+        {
+          title: tr("나머지 예에 같은 방법 적용하기", "Check the same rule against the other examples", "用其余图案检查同一规律"),
+          text: tr("둘째 원은 2×4=8과 8+2=10, 셋째 원은 4×4=16과 7+4=11입니다. 넷째 원도 1×4=4와 5+1=6을 이어 쓰면 맞습니다.", "The second circle gives 2×4=8 and 8+2=10. The third gives 4×4=16 and 7+4=11. The fourth also fits, with 1×4=4 followed by 5+1=6.", "第二个圆得到2×4=8和8+2=10。第三个圆得到4×4=16和7+4=11。第四个圆是1×4=4后面接5+1=6，也符合。"),
+          crop: [132, 146, 269, 90],
+          marks: ["M155 219 H196", "M246 219 H292 M344 217 H373"],
+          table: {
+            columns: [tr("오른쪽 수 × 4", "Right number × 4", "右数 × 4"), tr("위의 두 수의 합", "Sum of the top numbers", "上方两数的和"), tr("이어 쓴 수", "Joined digits", "接成的数")],
+            rows: [["8", "10", "810"], ["16", "11", "1611"], ["4", "6", "46"]]
+          }
+        },
+        {
+          title: tr("마지막 원에서 두 결과 이어 쓰기", "Join the two results for the last circle", "把最后一个圆的两个结果接起来"),
+          text: tr("마지막 원에서는 오른쪽 수 5에 4를 곱해 20을, 위의 2와 5를 더해 7을 만듭니다. 20 뒤에 7을 쓰면 207입니다.", "The right number is 5, so 5×4 gives 20. The top numbers 2 and 5 sum to 7. Write 7 after 20 to get 207.", "最后一个圆的右数是5，乘4得20。上方2与5相加得7。把7接在20后面，得到207。"),
+          crop: [406, 143, 89, 91],
+          marks: ["M428 183 H443", "M458 182 H472 M444 217 H460"],
+          math: [number(5) + multiply + number(4) + equals + number(20) + mathGap + number(2) + plus + number(5) + equals + number(7)]
+        }
+      ],
+      practice: {
+        question: tr("첫째와 둘째 원에서 찾은 같은 규칙을 셋째 원에 적용하세요. 물음표에 들어갈 수는 무엇인가요?", "Find a rule that fits both completed circles. Use it to find the missing number in the third circle.", "找出符合前两个圆的规律，再求第三个圆中问号处的数。"),
+        diagram: {
+          viewBox: [0, 0, 168, 59],
+          label: tr("첫째 원은 위에 9, 2와 아래에 811, 둘째 원은 위에 4, 3과 아래에 127, 셋째 원은 위에 8, 5와 아래에 물음표", "First circle: 9 and 2 above, 811 below. Second: 4 and 3 above, 127 below. Third: 8 and 5 above, missing value below.", "第一个圆上方是9和2，下方是811；第二个圆上方是4和3，下方是127；第三个圆上方是8和5，下方是问号。"),
+          shapes: [[9, 2, "811"], [4, 3, "127"], [8, 5, "?"]].flatMap(([left, right, below], index) => {
+            const x = 28 + index * 56;
+            return [circle(x, 28, 24), line(x - 24, 28, x + 24, 28), line(x, 4, x, 28),
+              label(x - 10, 21, String(left)), label(x + 10, 21, String(right)), label(x, 43, below)];
+          })
+        },
+        answer: "2013",
+        hint: tr("첫째 원의 811은 8 뒤에 11을 이어 쓴 것입니다.", "Read 811 as an 8 followed by 11.", "把811看成8后面接11。"),
+        solution: tr("8과 5가 있을 때 오른쪽 수 5×4=20, 두 수의 합은 8+5=13입니다. 20 뒤에 13을 써서 2013입니다.", "With 8 and 5 above, 5×4=20 and 8+5=13. Joining 20 and 13 gives 2013.", "上方是8和5时，5×4=20，8+5=13。把13接在20后面，得到2013。")
+      }
+    },
+    6: {
+      crop: [38, 473, 522, 211],
+      title: tr("가운데 수와 양끝 수 짝짓기", "Use the middle value and pair the outside values", "用中间项和两端配对"),
+      hint: tr("일곱 수를 순서대로 놓고 양끝을 짝지으면 각 쌍의 평균은 가운데 수가 됩니다.", "Put the seven consecutive numbers in order. Find the mean of each pair taken from opposite ends.", "把七个连续数按顺序排好。把两端的数配成一对，看看每对的平均数。"),
+      steps: [
+        {
+          title: tr("합을 7로 나누어 가운데 수 구하기", "Divide the sum by 7 to find the middle number", "用总和除以7求中间的数"),
+          text: tr("가운데 수에서 같은 거리만큼 떨어진 두 수를 짝지으면 각 쌍의 평균이 가운데 수입니다. 일곱 수 전체의 평균도 같으므로 2023을 7로 나눕니다.", "Pair the numbers equally far from the middle. Each pair has the middle number as its mean, so the mean of all seven is 2023 divided by 7.", "把与中间数距离相等的两数配成一对，每对的平均数都是中间数。七个数的平均数因此是2023除以7。"),
+          crop: [41, 498, 519, 34],
+          marks: ["M86 513 H91", "M303 512 H331"],
+          math: [number(2023) + divide + number(7) + equals + number(289)]
+        },
+        {
+          title: tr("289의 좌우에 세 수씩 놓기", "List the three numbers on each side of 289", "列出289左右各三个数"),
+          text: tr("289에서 1, 2, 3만큼 작은 수와 큰 수를 각각 놓으면 286부터 292까지 이어집니다.", "Put three consecutive numbers below 289 and three above it. The range is 286 to 292.", "在289的两边分别列出三个连续的数，就得到286到292。"),
+          crop: [41, 498, 519, 34],
+          marks: ["M120 512 H225"],
+          table: { columns: [tr("가운데보다 작음", "Below the middle", "比中间数小"), tr("가운데", "Middle", "中间数"), tr("가운데보다 큼", "Above the middle", "比中间数大")], rows: [["286, 287, 288", "289", "290, 291, 292"]] }
+        },
+        {
+          title: tr("맨 끝에서 첫 홀수 찾기", "Find the first odd number from the right", "从最大数往回找第一个奇数"),
+          text: tr("가장 큰 수 292는 짝수입니다. 바로 앞의 291이 이 일곱 수 중 가장 큰 홀수입니다.", "The largest number, 292, is even. The next number down, 291, is the largest odd number in the group.", "最大的数292是偶数。比它小1的291是这七个数中最大的奇数。"),
+          crop: [52, 596, 70, 85],
+          marks: ["M61 661 H105"]
+        }
+      ],
+      practice: {
+        question: tr("연속하는 정수 9개의 합이 558입니다. 그중 가장 큰 홀수를 구하세요.", "Nine consecutive integers sum to 558. Find the largest odd integer among them.", "九个连续整数的和是558。求其中最大的奇数。"),
+        answer: "65",
+        hint: tr("가운데 수를 먼저 찾고 그 양쪽에 네 수씩 놓으세요.", "Find the middle number and then the four on each side.", "先求中间数，再列出它左右各四个数。"),
+        solution: tr("가운데 수는 558÷9=62입니다. 아홉 수는 58부터 66까지이며 가장 큰 홀수는 65입니다.", "The middle number is 558÷9=62. The integers run from 58 to 66, so the largest odd one is 65.", "中间数是558÷9=62。九个数从58到66，最大的奇数是65。")
+      }
+    }
+  };
+
+  root.GFIELDSASMOWorkedReview = Object.freeze({ 2020: questions2020, 2023: questions2023 });
 })(window);
