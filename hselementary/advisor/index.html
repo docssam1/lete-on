@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#f7f7f7">
   <title>HS 어드바이저 학습도우미</title>
   <link rel="stylesheet" href="./styles.css?v=20261209-preview2">
-  <link rel="stylesheet" href="./board.css?v=20261208-opt"><link rel="stylesheet" href="./vivid.css"><link rel="stylesheet" href="./stage.css"><link rel="stylesheet" href="./paper.css?v=20261207-silfix3"><link rel="stylesheet" href="./note.css?v=20261207c"><link rel="stylesheet" href="./intro.css?v=20261207b">
+  <link rel="stylesheet" href="./board.css?v=20261208-opt"><link rel="stylesheet" href="./vivid.css"><link rel="stylesheet" href="./stage.css"><link rel="stylesheet" href="./paper.css?v=20261207-silfix3"><link rel="stylesheet" href="./note.css?v=20261210-exam2"><link rel="stylesheet" href="./intro.css?v=20261207b">
   <script defer src="./figure-marks.js?v=20261208-opt2"></script><script defer src="./boards-u2.js?v=20261209-fix1"></script><script defer src="./boards-s2a.js?v=20261208-sil2b"></script><script defer src="./boards-s2b.js?v=20261208-sil2b"></script><script defer src="./boards-s2c.js?v=20261208-sil2b"></script><script defer src="./boards-s5.js?v=20261208-u5e24"></script><script defer src="./boards-o-sil2a.js?v=20261208-s1fix"></script><script defer src="./boards-o-sil2b.js?v=20261208-sifix"></script><script defer src="./boards-o-mov.js?v=20261208-sifix"></script><script defer src="./boards-o-sim2.js?v=20261208-sim5"></script><script defer src="./boards-o-fix3.js?v=20261208-fig"></script><script defer src="./boards-o-add-a.js?v=20261208-add13"></script><script defer src="./boards-o-add-b.js?v=20261208-add13"></script><script defer src="./boards-o-sim-u2a.js?v=20261208-simorig2"></script><script defer src="./boards-o-sim-u2b.js?v=20261208-simorig"></script><script defer src="./boards-o-sim-u3a.js?v=20261208-u3"></script><script defer src="./boards-o-sim-u3b.js?v=20261208-u3"></script><script defer src="./boards-o-sim-u4a.js?v=20261208-u4c"></script><script defer src="./boards-o-sim-u4b.js?v=20261209-fix1"></script><script defer src="./boards-o-sim-u5.js?v=20261208-u5"></script><script defer src="./boards-o-sim-u6a.js?v=20261209-u6a1"></script><script defer src="./boards-o-sim-u6b.js?v=20261210-u6b2"></script><script defer src="./boards-o-sim-u6c.js?v=20261209-u6c1"></script><script defer src="./boards-o-sim-u6d.js?v=20261209-u6d1"></script><script defer src="./boards-o-sim-u6e.js?v=20261210-u6e2"></script><script defer src="./boards-o-sim-u6f.js?v=20261209-u6f1"></script><script defer src="./boards-o-sim-u1.js?v=20261209-u1"></script><script defer src="./board.js?v=20261209-u6t1"></script>
   <script defer src="./splash.js"></script><script defer src="./intro.js?v=20261207b"></script>
-  <script defer src="./app.js?v=20261209-preview1"></script>
+  <script defer src="./app.js?v=20261210-exam3"></script>
 </head>
 <body>
   <div class="splash" id="splash" aria-hidden="true">
@@ -541,14 +541,15 @@
       <div class="note-list" id="noteList" aria-live="polite"></div>
       <div class="note-print-row" id="noteMaker">
         <div class="np-line"><label><input type="checkbox" id="npOriginal" checked> 틀린 문제</label><label>유사문제 <select id="npSimilarCount"><option value="0">0개 (틀린 문제만)</option><option value="3" selected>3개씩</option><option value="4">4개씩</option></select></label><label><input type="checkbox" id="npAnswers" checked> 정답 쪽</label></div>
-        <div class="np-line"><label class="np-name">파일 이름 <input type="text" id="npName" maxlength="40" autocomplete="off" placeholder="오답노트 이름"></label><button class="primary-button" id="notePrintOpen" type="button" disabled>오답노트 만들기</button></div>
+        <div class="np-line"><label class="np-name">파일 이름 <input type="text" id="npName" maxlength="40" autocomplete="off" placeholder="비우면 형식별 기본 이름"></label></div>
+        <div class="np-actions" role="group" aria-label="출력 형식 고르기"><button class="primary-button" id="examPrintOpen" type="button" disabled>시험지 만들기</button><button class="primary-button" id="notePrintOpen" type="button" disabled>오답노트 만들기</button></div>
         <p class="np-local">만들면 이 이름으로 <b>이 기기(이 브라우저)에만</b> 저장돼요. 다른 기기로는 옮겨지지 않아요.</p>
       </div>
-      <p class="note-foot">A4 한 장에 6문제. 점선을 따라 잘라 공책에 붙여 쓰세요.</p>
+      <p class="note-foot">오답노트형은 A4에 6문제씩, 시험지형은 한 쪽에 4문제씩 풀이 공간을 두어 인쇄해요.</p>
     </div>
   </section>
   <section class="note-print" id="notePrint" role="dialog" aria-modal="true" aria-label="오답노트 인쇄 미리보기" hidden>
-    <header class="note-print-head"><b>오답노트 인쇄</b><span id="notePrintInfo"></span><button class="primary-button" id="notePrintRun" type="button">인쇄</button><button class="text-button" id="notePrintClose" type="button">닫기</button></header>
+    <header class="note-print-head"><b id="notePrintHeading">오답노트 인쇄</b><span id="notePrintInfo"></span><button class="primary-button" id="notePrintRun" type="button">인쇄</button><button class="text-button" id="notePrintClose" type="button">닫기</button></header>
     <iframe id="notePrintFrame" title="오답노트 인쇄 면"></iframe>
   </section>
 
