@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2025 Math Kangaroo · Grade 5–6</title>
+  <link rel="icon" href="./favicon.svg">
+  <link rel="stylesheet" href="./gfield-tokens.css">
+  <link rel="stylesheet" href="./sasmo-real-paper.css?v=20261212-9">
+  <style>
+    .kangaroo-paper { width: min(560px, calc(100% - 32px)); margin: clamp(24px, 9vw, 84px) auto; }
+    .kangaroo-paper h1 { font: 800 clamp(1.45em, 5vw, 2.1em)/1.2 var(--gf-font-body); letter-spacing: -.035em; margin: 0 0 16px; }
+    .kangaroo-paper-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+    .kangaroo-paper-actions button { width: auto; }
+    .kangaroo-paper .paper-board-languages { margin-bottom: 14px; }
+    .kangaroo-paper .paper-board-languages button { min-height: 44px; border: 1px solid var(--gf-line); border-radius: 6px; background: #fff; color: var(--gf-ink); }
+    .kangaroo-paper .paper-board-languages button[aria-pressed="true"] { color: var(--gf-action); border-color: var(--gf-action); background: var(--gf-selected); }
+    #kangaroo-paper-status[data-error] { color: var(--gf-error); }
+    @media (min-width: 641px) {
+      .kangaroo-worked-board .paper-board-questions { position: sticky; top: 0; align-self: start; max-height: calc(100dvh - 142px); overflow-y: auto; }
+    }
+    @media (max-height: 480px) and (orientation: landscape) {
+      .kangaroo-worked-board[data-focused] .paper-board-source { max-width: min(100%, calc(var(--paper-crop-ratio) * 140px)); }
+      .kangaroo-worked-board[data-focused]:has(.paper-board-table) .paper-board-source { max-width: min(100%, calc(var(--paper-crop-ratio) * 104px)); }
+    }
+  </style>
+  <script defer src="./competition/kangaroo-paper-library.js?v=20261212-4"></script>
+  <script defer src="./competition/kangaroo-paper-practice.js?v=20261212-1"></script>
+  <script defer src="./competition/kangaroo-2025-g56-board.js?v=1"></script>
+  <script defer src="./sasmo-worked-review.js?v=20261212-kangaroo-1"></script>
+  <script type="module" src="./kangaroo-worked-paper.js?v=1"></script>
+</head>
+<body class="gfield-ui">
+  <main class="kangaroo-paper">
+    <div class="paper-board-languages" id="kangaroo-paper-languages" role="group" aria-label="언어">
+      <button type="button" data-locale="ko" lang="ko">한국어</button>
+      <button type="button" data-locale="en" lang="en-SG">English</button>
+      <button type="button" data-locale="zh-Hans" lang="zh-Hans-SG" aria-label="中文（新加坡）">中文</button>
+    </div>
+    <h1>2025 Math Kangaroo · Grade 5–6</h1>
+    <p id="kangaroo-paper-intro">원본 시험지 PDF를 불러오면 문제 위에 그림판서가 나옵니다.</p>
+    <div class="kangaroo-paper-actions">
+      <button class="primary-action" id="kangaroo-paper-open" type="button">시험지 PDF 불러오기</button>
+      <input id="kangaroo-paper-file" type="file" accept="application/pdf,.pdf" hidden>
+      <a class="source-page-link" id="kangaroo-paper-source" target="_blank" rel="noopener noreferrer">시험지 열기</a>
+      <button class="secondary-action" id="kangaroo-board-open" type="button" hidden>그림판서</button>
+    </div>
+    <p id="kangaroo-paper-status" role="status"></p>
+  </main>
+</body>
+</html>

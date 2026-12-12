@@ -241,6 +241,9 @@
     $("kangaroo-solutions").href = paper.solutionUrl;
     setText("kangaroo-paper", labels.paper);
     setText("kangaroo-solutions", labels.solutions);
+    const boardLink = $("kangaroo-worked-paper");
+    boardLink.hidden = !selectedKangarooPractice(1);
+    if (!boardLink.hidden) setKangarooBoardLink(boardLink, 1, kangarooReviewLocale());
     renderKangarooKeyControls();
   }
   function renderOfficialPaperSources(format) {
@@ -522,19 +525,23 @@
     ko: { practice: "유사문제", hint: "기출 풀이 실마리", answer: "내 답", check: "확인",
       solution: "유사문제 풀이", correct: "맞았어요.", wrong: "다시 계산해 보세요.", invalid: "0 이상의 정수를 입력하세요.",
       grid: "유사문제 격자", closed: "검은 칸", open: "빈칸", wrongItem: "오답", blankItem: "미응답", key: "정답", source: "시험지에서 보기 ↗",
-      note: "다시 볼 문항에서 풀이 실마리와 지필드 유사문제를 확인하세요." },
+      board: "그림판서", note: "다시 볼 문항에서 그림판서를 열거나 유사문제를 풀 수 있어요." },
     en: { practice: "Similar problem", hint: "Where to start on the original", answer: "My answer", check: "Check",
       solution: "Similar problem solution", correct: "Correct.", wrong: "Try again.", invalid: "Enter a whole number.",
       grid: "Practice grid", closed: "Black square", open: "Open square", wrongItem: "Incorrect", blankItem: "Blank", key: "Answer", source: "Find in the original paper ↗",
-      note: "Open a question to find a starting hint and try a similar GFIELD problem." },
+      board: "Worked solutions", note: "Open a worked solution or try a similar problem." },
     "zh-Hans": { practice: "相似题", hint: "原题解题提示", answer: "我的答案", check: "检查",
       solution: "相似题解答", correct: "答对了。", wrong: "再试一次。", invalid: "请输入非负整数。",
       grid: "练习方格图", closed: "黑格", open: "空格", wrongItem: "答错", blankItem: "未作答", key: "正确答案", source: "在原试卷中查看 ↗",
-      note: "打开要复习的题目，查看原题提示并练习 GFIELD 相似题。" }
+      board: "图解板书", note: "选择要复习的题目，查看板书或练习相似题。" }
   };
   function kangarooReviewLocale() {
     const locale = window.GFIELDContentI18n?.current();
     return locale === "en-SG" ? "en" : locale || "ko";
+  }
+  function setKangarooBoardLink(link, number, locale) {
+    link.href = `./kangaroo-worked-paper.html?${new URLSearchParams({ number, locale })}`;
+    link.textContent = kangarooReviewCopy[locale].board;
   }
   function syncKangarooPracticeLocale() {
     const locale = kangarooReviewLocale();
@@ -554,7 +561,8 @@
       card.querySelector("summary").textContent = item.title[locale] + " · " + copy.practice;
       card.querySelector(".kangaroo-practice-hint strong").textContent = copy.hint;
       card.querySelector(".kangaroo-practice-hint p").textContent = item.hint[locale];
-      card.querySelector(".kangaroo-practice-hint a").textContent = copy.source;
+      card.querySelector(".kangaroo-practice-hint .report-review-source-link").textContent = copy.source;
+      setKangarooBoardLink(row.querySelector(".kangaroo-board-link"), Number(card.dataset.kangarooPractice), locale);
       for (const [selector, text] of [[".kangaroo-practice-prompt", item.prompt[locale]], [".kangaroo-practice-solution p", item.solution[locale]]]) {
         const field = card.querySelector(selector);
         field.replaceChildren();
@@ -581,7 +589,7 @@
       + '<form class="kangaroo-practice-answer"><label><span></span><input type="text" inputmode="numeric" maxlength="8" autocomplete="off"></label><button type="submit" class="review-clear"></button></form>'
       + '<output class="kangaroo-practice-feedback" aria-live="polite"></output><details class="kangaroo-practice-solution"><summary></summary><p></p></details>';
     const paper = selectedKangarooPaper();
-    card.querySelector(".kangaroo-practice-hint a").href = `${paper.paperUrl}#page=${kangarooPractice.sourcePageFor(paper.year, paper.form, number)}`;
+    card.querySelector(".report-review-source-link").href = `${paper.paperUrl}#page=${kangarooPractice.sourcePageFor(paper.year, paper.form, number)}`;
     if (item.grid) {
       const grid = document.createElement("table");
       grid.className = "kangaroo-practice-grid";
@@ -1710,7 +1718,14 @@
         const summary = document.createElement("span");
         summary.className = "kangaroo-review-summary";
         summary.dataset.contentOriginal = "";
-        row.append(summary, renderKangarooPractice(kangarooExercise, item.number));
+        const boardLink = document.createElement("a");
+        boardLink.className = "kangaroo-board-link";
+        boardLink.target = "_blank";
+        boardLink.rel = "noopener noreferrer";
+        const heading = document.createElement("div");
+        heading.className = "kangaroo-review-heading";
+        heading.append(summary, boardLink);
+        row.append(heading, renderKangarooPractice(kangarooExercise, item.number));
         reviewList.append(row);
         return;
       }

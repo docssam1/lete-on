@@ -29,7 +29,7 @@
   };
   const svgNS = "http://www.w3.org/2000/svg";
 
-  function create(dialog, initialLocale) {
+  function create(dialog, initialLocale, options = {}) {
     const el = name => dialog.querySelector(`[data-board="${name}"]`);
     const pageCanvas = el("canvas");
     const source = el("source");
@@ -54,7 +54,9 @@
     let renderTask = null;
 
     function setText(name, value) {
-      el(name).textContent = value;
+      const target = el(name);
+      if (options.formatText && ["step-text", "practice-question"].includes(name)) options.formatText(target, value);
+      else target.textContent = value;
     }
     function typeset(target, rows = []) {
       // Static lesson markup contains only authored MathML. The verified key is added as text.
@@ -144,10 +146,11 @@
       dialog.dataset.mode = mode;
       dialog.dataset.step = String(step);
       dialog.dataset.paper = rasterState;
-      setText("title", `${access.year} SASMO ${ui.round} · ${ui.number(question)}`);
+      dialog.toggleAttribute("data-focused", Boolean(currentStep?.crop));
+      setText("title", `${access.title || `${access.year} SASMO ${ui.round}`} · ${ui.number(question)}`);
       const progress = step < 0 ? ui.hint : ui.step(step + 1, lesson.steps.length);
       const pageLabel = lesson.steps.some(item => item.page !== undefined) ? ui.page(activePageNumber) : "";
-      setText("count", [progress, pageLabel, access.printedKey(question) ? ui.printedKey : ""].filter(Boolean).join(" · "));
+      setText("count", [progress, pageLabel, access.printedKey?.(question) ? ui.printedKey : ""].filter(Boolean).join(" · "));
       setText("step-title", currentStep ? currentStep.title[language] : lesson.title[language]);
       setText("step-text", currentStep ? currentStep.text[language] : lesson.hint[language]);
       el("close").setAttribute("aria-label", ui.close);
@@ -160,8 +163,9 @@
       pageCanvas.setAttribute("aria-label", `${ui.number(question)} · ${lesson.title[language]}`);
       setText("pdf-status", rasterState === "loading" ? ui.loading : rasterState === "failed" ? ui.failed : "");
       source.hidden = rasterState !== "ready";
-      setText("answer", finalStep ? `${ui.answer} ${access.answer(question)}` : "");
-      el("answer").hidden = !finalStep;
+      const answer = finalStep ? access.answer?.(question) : "";
+      setText("answer", answer ? `${ui.answer} ${answer}` : "");
+      el("answer").hidden = !answer;
       el("explanation").hidden = inPractice;
       el("practice").hidden = !inPractice;
       el("previous").hidden = inPractice;
@@ -206,7 +210,8 @@
       response.dataset.result = feedback || "";
       const message = !feedback ? "" : feedback === "correct" ? `${ui.correct} ${practice.solution[language]}`
         : feedback === "invalid" ? (practice.options ? ui.choose : ui.invalid) : `${ui.retry} ${practice.hint[language]}`;
-      response.textContent = message;
+      if (options.formatText) options.formatText(response, message);
+      else response.textContent = message;
       typeset(el("practice-solution"), feedback === "correct" ? practice.solutionMath : undefined);
       renderDiagram("solution-diagram", feedback === "correct" ? practice.solutionDiagram : null);
     }
@@ -270,7 +275,7 @@
     function selectQuestion(number) {
       cancelRender();
       question = number;
-      lesson = study[access.year][question];
+      lesson = (access.lessons || study[access.year])[question];
       step = -1;
       mode = "board";
       feedback = null;
@@ -285,6 +290,7 @@
       }
       refreshStep();
       revealActiveQuestion();
+      options.onQuestion?.(number);
     }
     function revealActiveQuestion() {
       const selected = questionNav.querySelector('[aria-current="true"]');
@@ -301,7 +307,7 @@
     }
     function open(sourceAccess, number) {
       access = sourceAccess;
-      const buttons = Object.keys(study[access.year]).map(key => {
+      const buttons = Object.keys(access.lessons || study[access.year]).map(key => {
         const button = document.createElement("button");
         button.type = "button";
         button.dataset.question = key;
@@ -329,12 +335,17 @@
       for (const field of inputs) field.value = "";
       if (dialog.open) dialog.close();
     }
+    function setLocale(value) {
+      if (!Object.hasOwn(strings, value)) return;
+      language = value;
+      if (access) refreshLabels();
+    }
     window.addEventListener("resize", revealActiveQuestion);
     el("close").addEventListener("click", close);
     dialog.addEventListener("cancel", event => { event.preventDefault(); close(); });
     languages.forEach(button => button.addEventListener("click", () => {
-      language = button.dataset.boardLocale;
-      refreshLabels();
+      setLocale(button.dataset.boardLocale);
+      options.onLocale?.(language);
     }));
     el("previous").addEventListener("click", function () {
       step -= 1;
@@ -364,8 +375,9 @@
         : normalize(input);
       const correct = lesson.practice.answer;
       const multipleChoice = Boolean(lesson.practice.options);
-      const answer = multipleChoice ? el("choices").querySelector("input:checked")?.value : session.normalizedRational(normalized);
-      const expected = multipleChoice ? correct : session.normalizedRational(correct);
+      const normalizeAnswer = options.normalizeAnswer || session?.normalizedRational;
+      const answer = multipleChoice ? el("choices").querySelector("input:checked")?.value : normalizeAnswer(normalized);
+      const expected = multipleChoice ? correct : normalizeAnswer(correct);
       feedback = !answer ? "invalid" : answer === expected ? "correct" : "retry";
       refreshFeedback();
     });
@@ -374,7 +386,7 @@
       feedback = null;
       refreshFeedback();
     });
-    return Object.freeze({ open, close });
+    return Object.freeze({ open, close, setLocale });
   }
 
   root.GFIELDSASMOPaperBoard = Object.freeze({ create });

@@ -1620,6 +1620,8 @@ test("2025 Kangaroo Grades 5–6 links each review item to the matching practice
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 30);
     const card = page.locator('[data-kangaroo-practice="13"]');
     assert.match(await card.locator("..").locator(".kangaroo-review-summary").innerText(), /내 답 B · 정답 A/);
+    const boardLink = card.locator("..").locator(".kangaroo-board-link");
+    assert.match(await boardLink.getAttribute("href"), /kangaroo-worked-paper\.html\?number=13&locale=ko$/);
     await card.locator(":scope > summary").click();
     assert.match(await card.locator(".kangaroo-practice-hint a").getAttribute("href"), /2025Grades56corrected031725-1\.pdf#page=2$/);
     await card.locator("input").fill("3");
@@ -1633,6 +1635,7 @@ test("2025 Kangaroo Grades 5–6 links each review item to the matching practice
       assert.equal(await card.locator("output").innerText(), feedback);
       assert.equal(await card.locator("input").inputValue(), "3");
       assert.equal(await card.locator(".kangaroo-practice-solution").getAttribute("open"), "");
+      assert.equal(new URL(await boardLink.getAttribute("href"), url).searchParams.get("locale"), locale);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     }
     const saved = await page.evaluate(() => GFIELDLocalLearningRecord.storage.loadCompetitionDiagnosticHistory(6, "kangaroo")[0]);
@@ -1641,6 +1644,7 @@ test("2025 Kangaroo Grades 5–6 links each review item to the matching practice
     assert.equal(Object.hasOwn(saved, "answers"), false);
     await page.locator("#review-grade").selectOption("7");
     assert.equal(await page.locator("[data-kangaroo-practice]").count(), 0);
+    assert.equal(await page.locator("#kangaroo-worked-paper").isVisible(), false);
   } finally {
     await page.close();
   }

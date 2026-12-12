@@ -1,0 +1,152 @@
+const $ = id => document.getElementById(id);
+const exam = window.GFIELDKangarooPaperLibrary.paperFor(5, 2025);
+const lessons = window.GFIELDKangaroo2025Grade56Board;
+const params = new URLSearchParams(location.search);
+const expectedHash = "625066db7206d2c5558dc6634e3c537df09c44d1da9a26150c17f1f73744bac7";
+const copy = {
+  ko: ["언어", "원본 시험지 PDF를 불러오면 문제 위에 그림판서가 나옵니다.", "시험지 PDF 불러오기", "시험지 열기", "그림판서", "불러오는 중", "2025 Grade 5–6 원본 시험지 PDF를 선택해 주세요.", "시험지를 표시하지 못했습니다. 다시 불러와 주세요."],
+  en: ["Language", "Load the exam PDF to see the worked steps marked on each question.", "Load exam PDF", "Open exam paper", "Worked solutions", "Loading the paper…", "Choose the original 2025 Grade 5–6 exam PDF.", "The paper could not be displayed. Please load it again."],
+  "zh-Hans": ["语言", "载入原版试卷 PDF 后，可以在题目上查看分步板书。", "载入试卷 PDF", "打开试卷", "图解板书", "正在载入试卷……", "请选择2025年五至六年级原版试卷 PDF。", "无法显示试卷，请重新载入。"]
+};
+const source = $("kangaroo-paper-source");
+const input = $("kangaroo-paper-file");
+const loadButton = $("kangaroo-paper-open");
+const openButton = $("kangaroo-board-open");
+const statusNode = $("kangaroo-paper-status");
+const languages = $("kangaroo-paper-languages");
+let locale = Object.hasOwn(copy, params.get("locale")) ? params.get("locale") : "ko";
+let number = lessons[Number(params.get("number"))] ? Number(params.get("number")) : 1;
+let task;
+let pdf;
+let board;
+let statusIndex;
+
+source.href = exam.paperUrl;
+
+function updateUrl() {
+  const url = new URL(location.href);
+  url.searchParams.set("locale", locale);
+  url.searchParams.set("number", number);
+  history.replaceState(null, "", url);
+}
+
+function updateLabels() {
+  const [language, intro, load, paper, worked] = copy[locale];
+  languages.setAttribute("aria-label", language);
+  document.documentElement.lang = { ko: "ko", en: "en-SG", "zh-Hans": "zh-Hans-SG" }[locale];
+  $("kangaroo-paper-intro").textContent = intro;
+  loadButton.textContent = load;
+  source.textContent = paper;
+  openButton.textContent = worked;
+  statusNode.textContent = copy[locale][statusIndex] || "";
+  statusNode.toggleAttribute("data-error", statusIndex >= 6);
+  for (const label of languages.querySelectorAll("button")) {
+    label.setAttribute("aria-pressed", String(label.dataset.locale === locale));
+  }
+}
+
+function selectLocale(value) {
+  locale = value;
+  updateLabels();
+  updateUrl();
+}
+
+function inlineFractions(target, text) {
+  const namespace = "http://www.w3.org/1998/Math/MathML";
+  let start = 0;
+  target.replaceChildren();
+  for (const match of text.matchAll(/(\d+)\/(\d+)/gu)) {
+    target.append(text.slice(start, match.index));
+    const math = document.createElementNS(namespace, "math");
+    const fraction = document.createElementNS(namespace, "mfrac");
+    for (const value of match.slice(1)) {
+      const term = document.createElementNS(namespace, "mn");
+      term.textContent = value;
+      fraction.append(term);
+    }
+    math.append(fraction);
+    target.append(math);
+    start = match.index + match[0].length;
+  }
+  target.append(text.slice(start));
+}
+
+function normalizeInteger(value) {
+  return /^\d+$/u.test(value) ? String(BigInt(value)) : null;
+}
+
+async function getBoard() {
+  if (board) return board;
+  const response = await fetch("./sasmo-real-paper.html");
+  if (!response.ok) throw Error("board unavailable");
+  const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+  const template = doc.querySelector("dialog#paper-board");
+  if (!template) throw Error("missing board");
+  const dialog = document.importNode(template, true);
+  dialog.classList.add("kangaroo-worked-board");
+  document.body.append(dialog);
+  board = window.GFIELDSASMOPaperBoard.create(dialog, locale, {
+    formatText: inlineFractions,
+    normalizeAnswer: normalizeInteger,
+    onLocale: selectLocale,
+    onQuestion(value) { number = value; updateUrl(); }
+  });
+  return board;
+}
+
+async function showBoard() {
+  const currentBoard = await getBoard();
+  currentBoard.setLocale(locale);
+  currentBoard.open({ title: "2025 Math Kangaroo · Grade 5–6", pdf, lessons }, number);
+}
+
+languages.addEventListener("click", event => {
+  if (event.target.dataset.locale) selectLocale(event.target.dataset.locale);
+});
+loadButton.addEventListener("click", () => input.click());
+openButton.addEventListener("click", async () => {
+  try {
+    await showBoard();
+    statusIndex = undefined;
+  }
+  catch {
+    statusIndex = 7;
+  }
+  updateLabels();
+});
+input.addEventListener("change", async () => {
+  const [file] = input.files;
+  input.value = "";
+  if (!file) return;
+  loadButton.disabled = true;
+  openButton.disabled = true;
+  statusIndex = 5;
+  updateLabels();
+  let candidate;
+  try {
+    if (file.size > 8 * 1024 * 1024) throw Error("paper-mismatch");
+    const bytes = await file.arrayBuffer();
+    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    if (Array.from(hash, byte => byte.toString(16).padStart(2, "0")).join("") !== expectedHash) throw Error("paper-mismatch");
+    const pdfjs = await import("./vendor/pdfjs/pdf.min.mjs");
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL("./vendor/pdfjs/pdf.worker.min.mjs", import.meta.url).href;
+    candidate = pdfjs.getDocument({ data: bytes, isEvalSupported: false,
+      standardFontDataUrl: new URL("./vendor/pdfjs/standard_fonts/", import.meta.url).href });
+    const original = await candidate.promise;
+    if (task) await task.destroy();
+    task = candidate;
+    pdf = original;
+    candidate = null;
+    openButton.hidden = false;
+    await showBoard();
+    statusIndex = undefined;
+  } catch (error) {
+    if (candidate) await candidate.destroy();
+    statusIndex = error.message === "paper-mismatch" ? 6 : 7;
+  } finally {
+    loadButton.disabled = false;
+    openButton.disabled = false;
+    updateLabels();
+  }
+});
+updateLabels();
