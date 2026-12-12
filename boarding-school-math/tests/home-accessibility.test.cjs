@@ -102,7 +102,7 @@ test("official source links are external, isolated, and never embedded", async f
   assert.equal(await page.locator('#directory-details').evaluate(el => el.open), true);
   await page.locator('[data-goal="sasmo"]').click();
   assert.match(await page.locator("#goal-primary").getAttribute("href"), /^\.\/sasmo-real-paper\.html\?audience=(student|teacher)$/);
-  assert.match(await page.locator("#goal-status-note").innerText(), /2019 Grade 6 원본 25문항/);
+  assert.match(await page.locator("#goal-status-note").innerText(), /2019년, 2020년, 2023년 Grade 6.*25문항/);
   const original = page.locator("#goal-original");
   assert.equal(await original.getAttribute("target"), "_blank");
   const rel = await original.getAttribute("rel");
@@ -121,6 +121,7 @@ test("official source links are external, isolated, and never embedded", async f
 test("first-screen programmes are six distinct, directly connected study routes", async function () {
  const page=await browser.newPage({viewport:{width:1440,height:1000}});await page.goto(url,{waitUntil:"networkidle"});
  const entries=page.locator('[data-program-entry]');assert.equal(await entries.count(),6);
+ assert.equal(await page.locator('[data-entry-copy="sasmoAction"]').innerText(), '6학년 기출 고르기');
  assert.deepEqual(await entries.locator('h2,h3').allTextContents(),['U.S. Math Curriculum','AMC','AIME','SASMO','Math Kangaroo','보딩 로드맵']);
  assert.equal(await page.locator("#directory-details").evaluate(el => el.open), false);
  assert.ok(await page.locator(".entry-world").evaluate(img => img.complete && img.naturalWidth > 0));

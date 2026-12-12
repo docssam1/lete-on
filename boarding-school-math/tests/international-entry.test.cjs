@@ -47,6 +47,7 @@ test("English entry makes the G·MAP student, teacher, US Curriculum, and SASMO-
   assert.equal(response.status(), 200);
   assert.equal(await page.locator("html").getAttribute("lang"), "en");
   assert.equal(await page.locator("h1").innerText(), "What would you like to study?");
+  assert.equal(await page.locator('[data-entry-copy="sasmoAction"]').innerText(), "Choose a Primary 6 paper");
   assert.match(await page.locator(".entry-brand").innerText(), /G·MAP/);
   assert.equal(await page.locator('[data-route="student"]').first().getAttribute("href"), "./catalog.html?locale=en&role=student");
   assert.equal(await page.locator('[data-route="teacher"]').first().getAttribute("href"), "./catalog.html?locale=en&role=teacher");
@@ -70,6 +71,7 @@ test("Singapore Simplified Chinese entry uses natural student-teacher and learni
   await page.goto(`${baseUrl}international.html?locale=zh-Hans`, { waitUntil: "networkidle" });
   assert.equal(await page.locator("html").getAttribute("lang"), "zh-Hans");
   assert.equal(await page.locator("h1").innerText(), "想学习什么？");
+  assert.equal(await page.locator('[data-entry-copy="sasmoAction"]').innerText(), "选择小六试卷");
   assert.equal(await page.locator("[data-entry-study]").innerText(), "我的学习");
   await page.locator("#directory-details > summary").click();
   assert.match(await page.locator("body").innerText(), /学生版[\s\S]*教师版[\s\S]*SASMO 历届试题/);

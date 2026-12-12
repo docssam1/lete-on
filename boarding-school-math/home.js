@@ -200,11 +200,11 @@
 
   function localStatus(goalId, grade) {
     if (goalId === "school" && String(grade) === "6") return "6학년 개념 수업 10개와 공개 단원 워크북 6개를 이용할 수 있어요. 42문항 진단과 자동 배정은 검수 중이에요.";
-    if (goalId === "school" && String(grade) === "7") return "7학년 비례 관계 워크북 1개가 공개되어 있어요. 유리수 연산 워크북은 검수 시안이며 진단은 잠겨 있어요.";
+    if (goalId === "school" && String(grade) === "7") return "7학년 비례 관계와 유리수 연산 워크북을 이용할 수 있어요. 유리수 연산 정식 진단은 검수 중이에요.";
     if (goalId === "school" && (String(grade) === "K" || Number(grade) <= 8)) return "영역·클러스터 구조만 공개되었습니다. 학습 문항과 워크북은 검수 전까지 잠금입니다.";
     if (goalId === "school") return "고등 과정은 학교별 실제 과목 순서가 설정될 때까지 공식 개념 범주만 표시합니다.";
     if (goalId === "singapore" && String(grade) === "6") return "6학년 개념 수업 10개와 공개 단원 워크북 6개를 순서대로 볼 수 있어요. 별도 진단과 평가는 검수 중이에요.";
-    if (goalId === "singapore" && String(grade) === "7") return "7학년 비례 관계 워크북 1개가 공개되어 있어요. 유리수 연산 워크북은 검수 시안이며 별도 진단은 잠겨 있어요.";
+    if (goalId === "singapore" && String(grade) === "7") return "7학년 비례 관계와 유리수 연산 워크북을 이용할 수 있어요. 유리수 연산 정식 진단은 검수 중이에요.";
     if (goalId === "singapore" && Number(grade) <= 8) return "숙달 학습의 구현 경계만 확인되었습니다. 이 학년의 공개 단원·문항은 아직 없습니다.";
     if (goalId === "singapore") return "G9–12 교차표와 학교 과정 설정은 검수 대기입니다.";
     return "";
@@ -220,6 +220,7 @@
     const program = findProgram(programId);
     const gradeSixCompetition = String(grade) === "6" && ["kangaroo", "sasmo", "amc"].includes(state.goalId);
     const gradeSixSasmo = String(grade) === "6" && state.goalId === "sasmo";
+    const sasmoStatus = "2019년, 2020년, 2023년 Grade 6 시험지와 채점팩을 불러와 25문항을 채점할 수 있습니다.";
 
     if (!record) {
       anchor.hidden = true;
@@ -233,7 +234,7 @@
         return;
       }
       status.textContent = gradeSixSasmo
-        ? "2019 Grade 6 원본 25문항을 파일 지문 확인 후 그대로 표시하고, 별도 OMR로 실제 배점 채점을 할 수 있습니다."
+        ? sasmoStatus
         : gradeSixCompetition
         ? `${gradeName(grade)} GFIELD 자체 제작 실제 유형 10개를 학생용·교사용으로 풀 수 있습니다. 공식 원문 제공 여부는 주최기관에서 따로 확인합니다.`
         : programId === "sasmo-k2-8"
@@ -256,7 +257,7 @@
     anchor.textContent = `${yearLabel} ${gradeName(grade)} 공식 원본 접근 ↗`;
     const coverageLabel = record.coverageLabelKo || record.coverageLabel;
     status.textContent = gradeSixSasmo
-      ? `${coverageLabel}. 2019 Grade 6 원본 25문항은 별도 OMR과 실제 배점 채점으로 연결됩니다.`
+      ? `${coverageLabel}. ${sasmoStatus}`
       : gradeSixCompetition
       ? `${coverageLabel}. 공식 원문은 주최기관에서 확인하고, GFIELD 자체 제작 실제 유형 10개는 지금 학생용·교사용으로 풀 수 있습니다.`
       : record.sourceKind === "organizer-lms"

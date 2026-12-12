@@ -24,7 +24,7 @@
         curriculumAction: "选择单元", amcDescription: "练习 AMC 8、10 和 12 的历届试题，并查看逐步解答。",
         aimeDescription: "美国数学邀请赛，凭 AMC 10 或 AMC 12 成绩获邀，题目涉及代数、几何、数论和组合数学。", sasmoDescription: "新加坡与亚洲学校数学奥林匹克竞赛，题目涵盖校内数学、数的规律和逻辑推理。",
         kangarooDescription: "国际袋鼠数学竞赛，题目要求观察图形的对称性，分析哪些情况符合条件。", amcAction: "做历届试题",
-        aimeAction: "做历届试题", sasmoAction: "做 2019 年小六试题", kangarooAction: "选择历届试卷",
+        aimeAction: "做历届试题", sasmoAction: "选择小六试卷", kangarooAction: "选择历届试卷",
         orderHint: "拖动或用箭头调整顺序",
         boardingDescription: "查看各年级的学习内容和后续课程。",
         boardingAction: "打开学习路线图"
