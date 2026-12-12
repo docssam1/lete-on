@@ -22,10 +22,12 @@
     }
     @media (max-height: 480px) and (orientation: landscape) {
       .kangaroo-worked-board[data-focused] .paper-board-source { max-width: min(100%, calc(var(--paper-crop-ratio) * 140px)); }
-      .kangaroo-worked-board[data-focused]:has(.paper-board-table) .paper-board-source { max-width: min(100%, calc(var(--paper-crop-ratio) * 104px)); }
+      .kangaroo-worked-board[data-focused]:has(.paper-board-table, [data-board="diagram"] svg) .paper-board-source {
+        max-width: min(100%, calc(var(--paper-crop-ratio) * 104px));
+      }
     }
   </style>
-  <script type="module" src="./kangaroo-worked-paper.js?v=12"></script>
+  <script type="module" src="./kangaroo-worked-paper.js?v=13"></script>
 </head>
 <body class="gfield-ui">
   <main class="kangaroo-paper">

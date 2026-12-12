@@ -17,11 +17,12 @@
 
   const chars = { "<": "&lt;", ">": "&gt;", "&": "&amp;" };
   function notation(expression) {
-    return (expression.match(/\d+\/\d+|\d+(?:\.\d+)?|[A-Za-z]+|[^\s]/gu) || []).map(token => {
+    return (expression.match(/\d+\/\d+|√\d+|\d+(?:\.\d+)?|[A-Za-z]+|[^\s]/gu) || []).map(token => {
       if (/^\d+\/\d+$/u.test(token)) {
         const [a, b] = token.split("/");
         return `<mfrac><mn>${a}</mn><mn>${b}</mn></mfrac>`;
       }
+      if (/^√\d+$/u.test(token)) return `<msqrt><mn>${token.slice(1)}</mn></msqrt>`;
       if (/^\d/u.test(token)) return `<mn>${token}</mn>`;
       if (/^[A-Za-zπ]+$/u.test(token)) return `<mi>${token}</mi>`;
       return `<mo>${chars[token] || token}</mo>`;
