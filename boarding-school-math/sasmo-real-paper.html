@@ -6,7 +6,7 @@
   <meta name="description" content="SASMO Grade 6 실제 기출을 이 기기 안에서 채점하고, 검수 중인 영역 관찰과 학습계획을 분리해 보여주는 GFIELD 로컬 진단실">
   <title>SASMO 실제 기출 진단실 | GFIELD Math</title>
   <link rel="stylesheet" href="./gfield-tokens.css?v=20260922-1">
-  <link rel="stylesheet" href="./sasmo-real-paper.css?v=20261212-4">
+  <link rel="stylesheet" href="./sasmo-real-paper.css?v=20261212-5">
 </head>
 <body class="gfield-ui">
   <a class="skip-link" href="#main">진단실로 바로 가기</a>
@@ -166,6 +166,7 @@
           </figure>
           <p class="paper-board-status" data-board="pdf-status" role="status"></p>
           <div class="paper-board-ink" data-board="ink"></div>
+          <div data-board="table"></div>
         </div>
         <div class="paper-board-copy">
           <section data-board="explanation" aria-live="polite" aria-atomic="true">
@@ -177,12 +178,17 @@
           <form data-board="practice" novalidate hidden>
             <h3 data-board="practice-title"></h3>
             <p data-board="practice-question"></p>
+            <ul class="paper-board-clues" data-board="practice-clues" hidden></ul>
             <div class="paper-board-practice-math" data-board="practice-math"></div>
             <label data-board="integer-field"><span data-board="input-label"></span><input data-board="input" inputmode="numeric" autocomplete="off" maxlength="20" spellcheck="false"></label>
             <fieldset class="paper-board-fraction" data-board="fraction-field">
               <legend data-board="fraction-label"></legend>
               <input data-board="numerator" inputmode="numeric" autocomplete="off" maxlength="20" spellcheck="false">
               <input data-board="denominator" inputmode="numeric" autocomplete="off" maxlength="20" spellcheck="false">
+            </fieldset>
+            <fieldset class="paper-board-choices" data-board="choices-field" hidden>
+              <legend data-board="choices-label"></legend>
+              <div data-board="choices"></div>
             </fieldset>
             <button type="submit" class="paper-board-primary" data-board="check"></button>
             <p data-board="feedback" aria-live="polite"></p>
@@ -205,8 +211,8 @@
   <script src="./assessment/sasmo-local-paper-session.js?v=20261212-4"></script>
   <script src="./shared/gmap-local-learning-record.js?v=20261212-3"></script>
   <script src="../reading-world/vendor/pdfjs/pdf.min.js?v=20260922-1"></script>
-  <script src="./competition/sasmo-worked-review.js?v=20261212-4"></script>
-  <script src="./sasmo-worked-review.js?v=20261212-4"></script>
+  <script src="./competition/sasmo-worked-review.js?v=20261212-5"></script>
+  <script src="./sasmo-worked-review.js?v=20261212-5"></script>
   <script src="./sasmo-real-paper.js?v=20261212-4"></script>
 </body>
 </html>

@@ -10,21 +10,21 @@
       hint: "힌트", step: (n, total) => `${n} / ${total}단계`, answer: "정답", before: "이전 단계",
       next: "다음 단계", practise: "유사문제 풀기", back: "판서로 돌아가기", prompt: "내 답", numerator: "분자", denominator: "분모",
       check: "답 확인", correct: "맞았어요.", invalid: "정수 또는 분수를 입력하세요.",
-      retry: "다시 계산해 보세요."
+      retry: "다시 풀어 보세요.", choose: "보기를 고르세요."
     },
     en: {
       close: "Close", questions: "Questions", languages: "Language", number: n => `Question ${n}`, round: "Primary 6",
       loading: "Opening the exam paper…", failed: "The exam paper could not be displayed. Select the question to try again.",
       hint: "Hint", step: (n, total) => `Step ${n} of ${total}`, answer: "Answer", before: "Previous step",
       next: "Next step", practise: "Try a similar problem", back: "Back to the board", prompt: "Your answer", numerator: "Numerator", denominator: "Denominator",
-      check: "Check answer", correct: "Correct.", invalid: "Enter a whole number or a fraction.", retry: "Try the calculation again."
+      check: "Check answer", correct: "Correct.", invalid: "Enter a whole number or a fraction.", retry: "Try again.", choose: "Choose an answer."
     },
     "zh-Hans": {
       close: "关闭", questions: "题号", languages: "语言", number: n => `第${n}题`, round: "小六",
       loading: "正在打开试卷……", failed: "无法显示试卷。请点击题号重试。",
       hint: "提示", step: (n, total) => `第${n}步，共${total}步`, answer: "答案", before: "上一步",
       next: "下一步", practise: "做同类题", back: "返回板书", prompt: "我的答案", numerator: "分子", denominator: "分母",
-      check: "核对答案", correct: "答对了。", invalid: "请输入整数或分数。", retry: "再算一次。"
+      check: "核对答案", correct: "答对了。", invalid: "请输入整数或分数。", retry: "再试一次。", choose: "请选择一个答案。"
     }
   };
   const svgNS = "http://www.w3.org/2000/svg";
@@ -48,15 +48,64 @@
     let mode = "board";
     let feedback = null;
     let rasterState = "loading";
+    let activeCrop = null;
     let renderGeneration = 0;
     let renderTask = null;
 
     function setText(name, value) {
       el(name).textContent = value;
     }
-    function typeset(target, rows) {
+    function typeset(target, rows = []) {
       // Static lesson markup contains only authored MathML. The verified key is added as text.
       target.innerHTML = rows.map(row => `<math display="block"><mrow>${row}</mrow></math>`).join("");
+    }
+    function renderTable(data) {
+      const holder = el("table");
+      holder.replaceChildren();
+      if (!data) return;
+      const local = value => typeof value === "string" ? value : value[language];
+      const table = document.createElement("table");
+      table.className = "paper-board-table";
+      if (data.caption) table.createCaption().textContent = local(data.caption);
+      const headings = table.createTHead().insertRow();
+      for (const column of data.columns) {
+        const heading = document.createElement("th");
+        heading.scope = "col";
+        heading.textContent = local(column);
+        headings.append(heading);
+      }
+      const body = table.createTBody();
+      data.rows.forEach((cells, index) => {
+        const row = body.insertRow();
+        const heading = document.createElement("th");
+        heading.scope = "row";
+        heading.textContent = local(cells[0]);
+        row.append(heading);
+        for (const value of cells.slice(1)) row.insertCell().textContent = local(value);
+        if (data.marked?.includes(index)) {
+          row.classList.add("paper-board-table-marked");
+          if (data.status) {
+            const status = document.createElement("small");
+            status.textContent = local(data.status);
+            heading.append(status);
+          }
+        }
+      });
+      holder.append(table);
+    }
+    function renderOptions() {
+      const labels = (lesson.practice.options || []).map(value => {
+        const label = document.createElement("label");
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "paper-board-practice-choice";
+        radio.value = value;
+        const text = document.createElement("span");
+        text.textContent = value;
+        label.append(radio, text);
+        return label;
+      });
+      el("choices").replaceChildren(...labels);
     }
     function drawMarks() {
       overlay.replaceChildren();
@@ -98,7 +147,7 @@
       el("previous").hidden = inPractice;
       el("previous").disabled = step < 0;
       el("next").hidden = finalStep || inPractice;
-      el("next").disabled = rasterState !== "ready";
+      el("next").setAttribute("aria-disabled", String(rasterState !== "ready"));
       el("practice-toggle").hidden = !finalStep;
       setText("previous", ui.before);
       setText("next", ui.next);
@@ -108,8 +157,19 @@
       setText("input-label", ui.prompt);
       setText("check", ui.check);
       const fraction = lesson.practice.answer.includes("/");
-      el("integer-field").hidden = fraction;
+      const multipleChoice = Boolean(lesson.practice.options);
+      el("integer-field").hidden = multipleChoice || fraction;
       el("fraction-field").hidden = !fraction;
+      el("choices-field").hidden = !multipleChoice;
+      setText("choices-label", ui.prompt);
+      const clues = (lesson.practice.clues || []).map(clue => {
+        const li = document.createElement("li");
+        li.textContent = clue[language];
+        return li;
+      });
+      el("practice-clues").replaceChildren(...clues);
+      el("practice-clues").hidden = clues.length === 0;
+      renderTable(!inPractice && currentStep ? currentStep.table : null);
       setText("fraction-label", ui.prompt);
       numerator.setAttribute("aria-label", ui.numerator);
       denominator.setAttribute("aria-label", ui.denominator);
@@ -123,30 +183,40 @@
       const response = el("feedback");
       response.dataset.result = feedback || "";
       const message = !feedback ? "" : feedback === "correct" ? `${ui.correct} ${practice.solution[language]}`
-        : feedback === "invalid" ? ui.invalid : `${ui.retry} ${practice.hint[language]}`;
+        : feedback === "invalid" ? (practice.options ? ui.choose : ui.invalid) : `${ui.retry} ${practice.hint[language]}`;
       response.textContent = message;
-      typeset(el("practice-solution"), feedback === "correct" ? practice.solutionMath : []);
+      typeset(el("practice-solution"), feedback === "correct" ? practice.solutionMath : undefined);
     }
     function refreshStep() {
       const ink = el("ink");
-      const rows = mode === "board" ? lesson.steps.slice(0, step + 1).flatMap(item => item.math) : [];
+      const current = lesson.steps[step];
+      const crop = current?.crop || lesson.crop;
+      const needsCrop = !activeCrop || crop.some((value, index) => value !== activeCrop[index]);
+      if (needsCrop) {
+        cancelRender();
+        activeCrop = crop;
+        rasterState = "loading";
+        dialog.querySelector(".paper-board-content").scrollTop = 0;
+      }
+      const rows = mode === "board" ? lesson.steps.slice(0, step + 1).flatMap(item => item.math || []) : [];
       typeset(ink, rows);
-      if (rows.length && step === lesson.steps.length - 1) {
+      if (rows.length && current?.appendAnswer) {
         const answer = document.createElementNS("http://www.w3.org/1998/Math/MathML", "mn");
         answer.textContent = access.answer(question);
         ink.lastElementChild.firstElementChild.append(answer);
       }
       drawMarks();
       refreshLabels();
+      if (needsCrop) cropPdf(crop);
     }
     function cancelRender() {
       renderGeneration += 1;
       if (renderTask) renderTask.cancel();
       renderTask = null;
     }
-    async function cropPdf() {
+    async function cropPdf(crop) {
       const generation = renderGeneration;
-      const [left, top, width, height] = lesson.crop;
+      const [left, top, width, height] = crop;
       try {
         const page = await access.pdf.getPage(access.page(question));
         if (generation !== renderGeneration) return;
@@ -154,7 +224,7 @@
         const viewport = page.getViewport({ scale, offsetX: -left * scale, offsetY: -top * scale });
         pageCanvas.width = Math.ceil(width * scale);
         pageCanvas.height = Math.ceil(height * scale);
-        overlay.setAttribute("viewBox", lesson.crop.join(" "));
+        overlay.setAttribute("viewBox", crop.join(" "));
         renderTask = page.render({ canvasContext: pageCanvas.getContext("2d", { alpha: false }), viewport });
         await renderTask.promise;
         if (generation !== renderGeneration) return;
@@ -176,16 +246,24 @@
       step = -1;
       mode = "board";
       feedback = null;
-      rasterState = "loading";
+      activeCrop = null;
       for (const field of inputs) field.value = "";
+      renderOptions();
       typeset(el("practice-math"), lesson.practice.math);
       for (const button of questionNav.querySelectorAll("button")) {
         if (Number(button.dataset.question) === number) button.setAttribute("aria-current", "true");
         else button.removeAttribute("aria-current");
       }
-      dialog.querySelector(".paper-board-content").scrollTop = 0;
       refreshStep();
-      cropPdf();
+      revealActiveQuestion();
+    }
+    function revealActiveQuestion() {
+      const selected = questionNav.querySelector('[aria-current="true"]');
+      if (!selected || !dialog.open) return;
+      const button = selected.getBoundingClientRect();
+      const rail = questionNav.getBoundingClientRect();
+      questionNav.scrollLeft += Math.min(0, button.left - rail.left) + Math.max(0, button.right - rail.right);
+      questionNav.scrollTop += Math.min(0, button.top - rail.top) + Math.max(0, button.bottom - rail.bottom);
     }
     function open(sourceAccess, number) {
       access = sourceAccess;
@@ -209,10 +287,12 @@
       el("answer").replaceChildren();
       el("answer").hidden = true;
       el("ink").replaceChildren();
+      renderTable(null);
       overlay.replaceChildren();
       for (const field of inputs) field.value = "";
       if (dialog.open) dialog.close();
     }
+    window.addEventListener("resize", revealActiveQuestion);
     el("close").addEventListener("click", close);
     dialog.addEventListener("cancel", event => { event.preventDefault(); close(); });
     languages.forEach(button => button.addEventListener("click", () => {
@@ -225,6 +305,7 @@
       if (step < 0) el("next").focus();
     });
     el("next").addEventListener("click", function () {
+      if (rasterState !== "ready") return;
       step += 1;
       refreshStep();
       if (el("next").hidden) el("practice-toggle").focus();
@@ -232,7 +313,10 @@
     el("practice-toggle").addEventListener("click", function () {
       mode = mode === "board" ? "practice" : "board";
       refreshStep();
-      if (mode === "practice") (lesson.practice.answer.includes("/") ? numerator : input).focus();
+      if (mode === "practice") {
+        const firstChoice = el("choices").querySelector("input");
+        (firstChoice || (lesson.practice.answer.includes("/") ? numerator : input)).focus();
+      }
     });
     el("practice").addEventListener("submit", function (event) {
       event.preventDefault();
@@ -240,11 +324,14 @@
       const normalized = lesson.practice.answer.includes("/")
         ? normalize(numerator) + "/" + normalize(denominator)
         : normalize(input);
-      const answer = session.normalizedRational(normalized);
-      feedback = !answer ? "invalid" : answer === session.normalizedRational(lesson.practice.answer) ? "correct" : "retry";
+      const correct = lesson.practice.answer;
+      const multipleChoice = Boolean(lesson.practice.options);
+      const answer = multipleChoice ? el("choices").querySelector("input:checked")?.value : session.normalizedRational(normalized);
+      const expected = multipleChoice ? correct : session.normalizedRational(correct);
+      feedback = !answer ? "invalid" : answer === expected ? "correct" : "retry";
       refreshFeedback();
     });
-    for (const field of inputs) field.addEventListener("input", function () {
+    el("practice").addEventListener("input", function () {
       if (!feedback) return;
       feedback = null;
       refreshFeedback();
