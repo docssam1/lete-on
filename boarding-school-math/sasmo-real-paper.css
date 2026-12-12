@@ -305,6 +305,9 @@ footer { min-height: 80px; padding: 20px max(20px, calc((100vw - 1240px) / 2)); 
 .paper-board-copy p { margin: 0 0 .55rem; overflow-wrap: anywhere; }
 .paper-board-copy .paper-board-count { color: var(--gf-muted); font-weight: 700; font-size: .78rem; }
 .paper-board-source { position: relative; margin: 0 auto; }
+.paper-board:not([data-step="-1"]) .paper-board-source {
+  max-width: calc(var(--paper-crop-ratio, 3) * clamp(120px, 31dvh, 260px));
+}
 .paper-board-source canvas { display: block; width: 100%; height: auto; background: #fff; }
 .paper-board-source svg {
   position: absolute;
@@ -365,8 +368,10 @@ footer { min-height: 80px; padding: 20px max(20px, calc((100vw - 1240px) / 2)); 
   .paper-board-header { flex-wrap: wrap; justify-content: space-between; }
   .paper-board-tools { margin-inline-start: auto; }
   .paper-board-content { grid-template-columns: minmax(0, 1fr); }
-  .paper-board-questions { flex-direction: row; padding: 5px 10px; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--gf-line); }
+  .paper-board-questions { position: sticky; top: 0; z-index: 1; flex-direction: row; min-height: 55px; padding: 5px 10px; overflow-x: auto; overflow-y: hidden; border-right: 0; border-bottom: 1px solid var(--gf-line); }
   .paper-board-copy { border-left: 0; border-top: 1px solid var(--gf-line); }
+  .paper-board[data-mode="practice"] .paper-board-sheet { display: none; }
+  .paper-board-copy .paper-board-diagram svg { max-height: 128px; }
   .paper-board-navigation button { padding-inline: 8px; font-size: .9rem; }
 }
 @media (max-height: 480px) and (orientation: landscape) {
@@ -377,6 +382,9 @@ footer { min-height: 80px; padding: 20px max(20px, calc((100vw - 1240px) / 2)); 
   .paper-board-copy h3 { font-size: 1.02rem; line-height: 1.28; }
   .paper-board-copy p { margin-bottom: .42rem; }
   .paper-board-source { max-width: 365px; }
+  .paper-board:not([data-step="-1"]) .paper-board-source {
+    max-width: min(365px, calc(var(--paper-crop-ratio, 3) * 108px));
+  }
   .paper-board-ink { gap: 2px; font-size: 1rem; line-height: 1.05; }
   .paper-board-ink math { padding: 0; }
 }
@@ -433,4 +441,47 @@ footer { min-height: 80px; padding: 20px max(20px, calc((100vw - 1240px) / 2)); 
   .paper-board-table { margin-top: 2px; font-size: .78rem; line-height: 1.17; }
   .paper-board-table th, .paper-board-table td { padding: 2px 5px; }
   .paper-board-table caption { padding-block: 2px; }
+}
+
+.paper-board-diagram:empty { display: none; }
+.paper-board-diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 170px;
+  margin: 6px auto 8px;
+  color: var(--gf-ink);
+}
+.paper-board-diagram :is(path, rect, circle, line) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.paper-board-diagram .guide { stroke: #9aaabe; stroke-dasharray: 3 3; }
+.paper-board-diagram .blue { fill: #e2edfd; stroke: #2456a7; }
+.paper-board-diagram .warm { fill: #fceadd; stroke: #9a3f38; }
+.paper-board-diagram text { fill: currentColor; font: 700 10px var(--gf-font-body); }
+@media (max-height: 480px) and (orientation: landscape) {
+  .paper-board-diagram svg { max-height: 76px; margin-block: 4px; }
+}
+
+.paper-board-diagram .shade { fill: #dbe3ef; }
+.paper-board-diagram text.mini-label { font-size: 3px; }
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .paper-board[data-question="17"] .paper-board-sheet:has(.paper-board-table) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-areas: "figure counts" "calculation calculation";
+    align-content: start;
+    align-items: start;
+    gap: 4px 8px;
+  }
+  .paper-board[data-question="17"] .paper-board-source { grid-area: figure; width: 100%; }
+  .paper-board[data-question="17"] .paper-board-status { grid-area: figure; }
+  .paper-board[data-question="17"] .paper-board-ink { grid-area: calculation; }
+  .paper-board[data-question="17"] [data-board="table"] { grid-area: counts; }
 }

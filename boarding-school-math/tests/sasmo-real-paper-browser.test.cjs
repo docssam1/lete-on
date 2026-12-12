@@ -833,7 +833,7 @@ test("2020 SASMO boards handle four more arithmetic lessons from the result list
     await page.locator("#source-state[data-state=ready]").waitFor();
     await page.locator("#score-button").click();
     const links = page.locator("#paper-board-links");
-    assert.deepEqual(await links.getByRole("button").allTextContents(), ["1번", "2번", "3번", "8번", "12번", "14번", "16번", "18번", "22번"]);
+    assert.deepEqual(await links.getByRole("button").allTextContents(), [1, 2, 3, 4, 5, 6, 7, 8, 12, 13, 14, 16, 17, 18, 22, 23].map(number => number + "번"));
 
     const board = page.locator("#paper-board");
     const stage = name => board.locator(`[data-board="${name}"]`);
@@ -872,6 +872,142 @@ test("2020 SASMO boards handle four more arithmetic lessons from the result list
       await stage("check").click();
       assert.equal(await stage("feedback").getAttribute("data-result"), "correct");
       await page.keyboard.press("Escape");
+      assert.equal(await board.isHidden(), true);
+    }
+  } finally { await page.close(); }
+});
+
+test("2020 SASMO boards align seven original crops with explanations and similar problems", { skip: !hasPrivate2020 }, async function () {
+  const page = await browser.newPage({ viewport: { width: 740, height: 360 }, reducedMotion: "reduce" });
+  const captureDir = process.env.GFIELD_SASMO_BOARD_CAPTURES;
+  const pack = JSON.parse(fs.readFileSync(pack2020, "utf8"));
+  const cases = [
+    { number: 4, practice: "942", exercise: /반지름|radius|半径/u, fraction: true },
+    { number: 5, practice: "7", exercise: /타일|tiles|瓷砖/u },
+    { number: 6, practice: "25", exercise: /퍼센트|percentage|百分/u, fraction: true, shapes: "rect", count: 5 },
+    { number: 7, practice: "4", exercise: /구덩이|hole|洞/u, fraction: true },
+    { number: 13, practice: "12", exercise: /둘레|perimeters|周长/u, shapes: "rect.shade", count: 2 },
+    { number: 17, practice: "8", exercise: /대각선|diagonals|对角线/u, shapes: "line", count: 2, steps: 6 },
+    { number: 23, practice: "18", exercise: /직각|right angles|直角/u, fraction: true, shapes: "path", count: 2 }
+  ];
+  const locales = [
+    { key: "ko", answer: "정답" },
+    { key: "en", answer: "Answer" },
+    { key: "zh-Hans", answer: "答案" }
+  ];
+  try {
+    await page.goto(`${baseUrl}sasmo-real-paper.html?year=2020`);
+    await page.locator("#paper-file").setInputFiles(paper2020);
+    await page.locator("#pack-file").setInputFiles(pack2020);
+    await page.locator("#source-state[data-state=ready]").waitFor();
+    await page.locator("#score-button").click();
+    const links = page.locator("#paper-board-links");
+    const board = page.locator("#paper-board");
+    const stage = name => board.locator(`[data-board="${name}"]`);
+    const waitForCrop = () => board.locator("[data-board=source]:not([hidden])").waitFor();
+    const locale = key => board.locator(`[data-board-locale="${key}"]`).click();
+    for (const row of cases) {
+      await links.getByRole("button", { name: `${row.number}번 그림판서 열기`, exact: true }).click();
+      await waitForCrop();
+      assert.equal(await stage("answer").isHidden(), true);
+      assert.equal(await stage("marks").locator("path").count(), 0);
+      const marks = [];
+      for (let index = 0; index < (row.steps || 3); index += 1) {
+        await stage("next").click();
+        await waitForCrop();
+        assert.equal(await board.getAttribute("data-step"), String(index));
+        assert.equal(await stage("answer").isHidden(), index < (row.steps || 3) - 1);
+        const paths = await stage("marks").locator("path").evaluateAll(nodes => nodes.map(node => node.getAttribute("d")));
+        assert.ok(paths.length, `Q${row.number}, step ${index + 1}`);
+        assert.notDeepEqual(paths, marks.at(-1));
+        marks.push(paths);
+        if (row.number === 4 && index === 1) {
+          assert.equal(paths.length, 4);
+          assert.equal(await stage("diagram").locator("path").count(), 4);
+        }
+        if (row.number === 5 && index > 0) {
+          assert.equal(await stage("diagram").locator("rect.blue, rect.warm").count(), index === 1 ? 6 : 10);
+        }
+        if (row.number === 17) {
+          assert.equal(await stage("table").locator("tbody tr").count(), index + 1);
+        }
+      }
+      if (row.number === 17) {
+        assert.deepEqual(await stage("table").locator("tbody td").allTextContents(), ["11", "12", "6", "6", "3", "4"]);
+      }
+      if (row.number === 23) {
+        assert.ok(marks[0].some(mark => mark.includes("M420 510 V533")));
+        assert.ok(marks[0].some(mark => mark.includes("M423 539 V547")));
+      }
+      if (row.fraction) assert.ok(await stage("ink").locator("mfrac").count());
+      const answer = pack.items[row.number - 1].privateScoring.answerValue;
+      for (const choice of locales) {
+        await locale(choice.key);
+        assert.equal(await stage("answer").innerText(), `${choice.answer} ${answer}`);
+        const layout = await board.evaluate(dialog => {
+          const content = dialog.querySelector(".paper-board-content");
+          const bottom = content.getBoundingClientRect().bottom;
+          const end = selector => content.querySelector(selector).getBoundingClientRect().bottom;
+          const ink = content.querySelector(".paper-board-ink").lastElementChild;
+          return [
+            content.scrollWidth <= content.clientWidth,
+            end("[data-board=source]") <= bottom + 1,
+            end("[data-board=answer]") <= bottom + 1,
+            !ink || ink.getBoundingClientRect().bottom <= bottom + 1,
+            end("[data-board=table]") <= bottom + 1
+          ];
+        });
+        assert.deepEqual(layout, [true, true, true, true, true], `Q${row.number}, ${choice.key} landscape`);
+      }
+      if (captureDir) await board.screenshot({ path: path.join(captureDir, `sasmo-2020-board-q${row.number}-landscape.png`) });
+      await stage("practice-toggle").click();
+      assert.equal(await stage("marks").locator("path").count(), marks.at(-1).length);
+      await stage("input").fill("9999");
+      await stage("check").click();
+      assert.equal(await stage("feedback").getAttribute("data-result"), "retry");
+      assert.equal(await stage("solution-diagram").locator("svg").count(), 0);
+      await stage("input").fill(row.practice);
+      for (const choice of locales) {
+        await locale(choice.key);
+        assert.match(await stage("practice-question").innerText(), row.exercise);
+        assert.equal(await stage("input").inputValue(), row.practice);
+        if (row.shapes) {
+          assert.equal(await stage("practice-diagram").locator(row.shapes).count(), row.count);
+          assert.ok(await stage("practice-diagram").getByRole("img").getAttribute("aria-label"));
+        }
+        await stage("check").click();
+        assert.equal(await stage("feedback").getAttribute("data-result"), "correct");
+      }
+      if (row.number === 5) assert.equal(await stage("solution-diagram").locator("rect.blue, rect.warm").count(), 7);
+      if (row.number === 23) {
+        assert.match(await stage("practice-diagram").locator("path").first().getAttribute("d"), /^M20 8 V98/);
+        for (const viewport of [{ width: 320, height: 740 }, { width: 1280, height: 800 }]) {
+          await page.setViewportSize(viewport);
+          await page.waitForFunction(() => {
+            const content = document.querySelector(".paper-board-content");
+            const questionNav = document.querySelector("[data-board=questions]");
+            if (content.scrollWidth > content.clientWidth) return false;
+            if (innerWidth !== 320) return getComputedStyle(questionNav).flexDirection === "column";
+            const selected = questionNav.querySelector('[aria-current="true"]').getBoundingClientRect();
+            const rail = questionNav.getBoundingClientRect();
+            const pane = content.getBoundingClientRect();
+            return getComputedStyle(questionNav).flexDirection === "row"
+              && selected.left >= rail.left - 1 && selected.right <= rail.right + 1
+              && selected.top >= pane.top - 1 && selected.bottom <= pane.bottom + 1;
+          });
+          assert.equal(await stage("source").isVisible(), viewport.width > 620);
+          if (viewport.width > 620) {
+            assert.equal(await board.evaluate(dialog => {
+              const content = dialog.querySelector(".paper-board-content");
+              const answer = dialog.querySelector("[data-board=ink] math:last-child");
+              return answer.getBoundingClientRect().bottom <= content.getBoundingClientRect().bottom;
+            }), true, "desktop keeps the original diagram and final calculation visible beside practice");
+          }
+          if (captureDir) await board.screenshot({ path: path.join(captureDir, `sasmo-2020-board-q23-practice-${viewport.width}.png`) });
+        }
+      }
+      await locale("ko");
+      await stage("close").click();
       assert.equal(await board.isHidden(), true);
     }
   } finally { await page.close(); }

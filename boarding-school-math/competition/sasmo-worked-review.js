@@ -40,6 +40,94 @@
   const tiedVotes = [tr("동률", "Tie", "同票"), "90 + 44 = 134", "78 + 56 = 134"];
   const winningVotes = [tr("승리", "Win", "胜出"), "90 + 45 = 135", "78 + 55 = 133"];
 
+  const divide = "<mo>÷</mo>";
+  const mathGap = '<mspace width=".85em"/>';
+  const percent = "<mo>%</mo>";
+  const unit = value => `<mtext> ${value}</mtext>`;
+  const line = (x1, y1, x2, y2, ink = "") => ["line", { x1, y1, x2, y2, class: ink }];
+  const rect = (x, y, width, height, ink = "") => ["rect", { x, y, width, height, class: ink }];
+  const path = (d, ink = "") => ["path", { d, class: ink }];
+  const label = (x, y, value) => ["text", { x, y, "text-anchor": "middle" }, value];
+  const twoCircles = {
+    viewBox: [0, 0, 132, 48],
+    label: tr("반원 두 쌍을 각각 붙여 작은 원 두 개 만들기", "Four semicircles regrouped to make two small circles", "四个半圆两两合成两个小圆"),
+    shapes: [
+      path("M35 6 A18 18 0 0 1 35 42 Z", "blue"), path("M35 42 A18 18 0 0 1 35 6 Z", "blue"),
+      path("M97 6 A18 18 0 0 1 97 42 Z", "warm"), path("M97 42 A18 18 0 0 1 97 6 Z", "warm")
+    ]
+  };
+  const semicircleMarks = [
+    "M449.1 112.6 A36.3 36.3 0 0 1 449.1 185.2",
+    "M449.1 257.6 A36.2 36.2 0 0 1 449.1 185.2",
+    "M521.4 185.2 A36.15 36.15 0 0 1 449.1 185.2",
+    "M376.6 185.2 A36.25 36.25 0 0 1 449.1 185.2"
+  ];
+  const circleCrop = [368, 103, 161, 163];
+  const floorCrop = [65, 434, 463, 70];
+  const floorLeft = [0, 7].flatMap(x => [0, 3, 6].map(y => rect(x, y, 7, 3, "blue")));
+  const floorRight = [...[14, 17, 20].map(x => rect(x, 0, 3, 7, "warm")), rect(14, 7, 7, 3, "blue")];
+  const examFloor = (tiles, caption) => ({
+    viewBox: [-.5, -.5, 24, 11], label: caption,
+    shapes: [rect(0, 0, 23, 10), line(14, 0, 14, 10, "guide"), ...tiles]
+  });
+  const smallFloor = (tiles, caption) => ({
+    viewBox: [-.4, -.4, 11.8, 7.8], label: caption, shapes: [rect(0, 0, 11, 7), ...tiles]
+  });
+  const barCenters = [145, 221, 297, 374, 450];
+  const barHeights = [6, 2, 4, 5, 3];
+  const chartCrop = [95, 241, 398, 193];
+  const practiceChart = {
+    viewBox: [0, 0, 180, 100],
+    label: tr("막대의 높이. A 7칸, B 4칸, C 2칸, D 5칸, E 2칸", "Bar heights in grid spaces: A 7, B 4, C 2, D 5, E 2", "直条的高度：A 7格，B 4格，C 2格，D 5格，E 2格"),
+    shapes: [
+      ...Array.from({ length: 8 }, (_, i) => line(12, 84 - i * 10, 168, 84 - i * 10, "guide")),
+      ...[7, 4, 2, 5, 2].flatMap((height, i) => [
+        rect(18 + 30 * i, 84 - 10 * height, 18, height * 10, i === 3 ? "warm" : "blue"),
+        label(27 + 30 * i, 97, "ABCDE"[i])
+      ]),
+      line(12, 84, 168, 84)
+    ]
+  };
+  const workCrop = [65, 590, 462, 72];
+
+  const perimeterCrop = [98, 438, 400, 162];
+  const elbowBoundary = "M110 558 H255 V461 H280 V582 H110 Z";
+  const twoPerimeters = ["M315 534 H412 V582 H315 Z", "M412 461 H485 V485 H412 Z"];
+  const perimeterPractice = {
+    viewBox: [-1, -1, 51, 22],
+    label: tr("A는 세운 직사각형 네 장을 왼쪽 위에 나란히 놓고, B는 가로로 놓은 두 장을 왼쪽 위에, 세운 두 장을 오른쪽 아래에 놓은 그림", "A has four upright rectangles at the top left. B has two horizontal rectangles at the top left and two upright rectangles at the bottom right.", "A在左上方竖放四块。B在左上方横放两块，在右下方竖放两块。"),
+    shapes: [
+      rect(0, 0, 22, 16), path("M0 14 H16 V0 H22 V16 H0 Z", "shade"),
+      ...[4, 8, 12].map(x => line(x, 0, x, 14)),
+      rect(27, 0, 22, 16), rect(27, 8, 14, 8, "shade"), rect(41, 0, 8, 2, "shade"),
+      line(27, 4, 41, 4), line(45, 2, 45, 16),
+      ["text", { x: 11, y: 20, "text-anchor": "middle", class: "mini-label" }, "A"],
+      ["text", { x: 38, y: 20, "text-anchor": "middle", class: "mini-label" }, "B"]
+    ]
+  };
+  const triangleCrop = [223, 486, 149, 147];
+  const triangleRows = [["1", "11"], ["2", "12"], ["3", "6"], ["4", "6"], ["5", "3"], ["7", "4"]];
+  const triangleColumns = [tr("포함한 작은 영역 수", "Small regions inside", "包含的小区域数"), tr("삼각형 개수", "Triangles", "三角形数量")];
+  const crossedSquare = {
+    viewBox: [0, 0, 80, 80],
+    label: tr("두 대각선이 그어진 정사각형", "A square with both diagonals drawn", "画了两条对角线的正方形"),
+    shapes: [rect(8, 8, 64, 64), line(8, 8, 72, 72), line(72, 8, 8, 72)]
+  };
+  const heightCrop = [359, 399, 153, 151];
+  const triangleHeight = "M420 510 V533 M420 527 H426 V533 M423 539 H428 M423 539 V547 H428 M423 543 H427";
+  const halfProduct = (a, b) => `<mfrac><mrow>${a}${multiply}${b}</mrow><mn>2</mn></mfrac>`;
+  const segment = letters => `<mi mathvariant="normal">${letters}</mi>`;
+  const segmentRatio = (a, b) => `<mfrac>${segment(a)}${segment(b)}</mfrac>`;
+  const heightPractice = {
+    viewBox: [0, 0, 124, 111],
+    label: tr("A, B, C, D가 표시된 도형. B와 D에 직각 표시가 있습니다.", "Diagram labelled A, B, C and D with right-angle marks at B and D.", "图中标出A、B、C、D，并在B和D处画了直角标记。"),
+    shapes: [
+      path("M20 8 V98 H110 L63.2 65.6 Z M20 98 L63.2 65.6"),
+      path("M20 91 H27 V98 M60.2 61.6 L56.2 64.6 L59.2 68.6"),
+      label(14, 12, "A"), label(14, 106, "B"), label(109, 109, "C"), label(65, 80, "D")
+    ]
+  };
+
   const questions2020 = {
     1: {
       crop: [65, 123, 370, 163],
@@ -146,6 +234,147 @@
         solution: tr("24, 25, 26, 27은 각각 4×6, 9+4×4, 9×2+4×2, 9×3으로 만들 수 있습니다. 각각에 4를 반복해서 더하면 24 이상은 모두 가능합니다. 23에서는 9를 0번, 1번, 2번 쓸 때 남는 수가 23, 14, 5입니다. 어느 수도 4의 배수가 아니므로 답은 23입니다.", "Make 24, 25, 26 and 27 as 4×6, 9+4×4, 9×2+4×2 and 9×3. Repeatedly adding 4 covers every total from 24 onwards. With zero, one or two packs of 9, the amounts left to make 23 are 23, 14 and 5. None is a multiple of 4, so 23 is the answer.", "24、25、26、27可以分别写成4×6、9+4×4、9×2+4×2、9×3。接着不断加4，就能凑出24以上的每个整数。要凑23张，用0、1或2包9张的，分别还差23、14、5。它们都不是4的倍数，所以答案是23。")
       }
     },
+    4: {
+      crop: [65, 76, 464, 243],
+      title: tr("반원을 짝지어 넓이 구하기", "Pair semicircles to find the area", "把半圆配对求面积"),
+      hint: tr("작은 반원의 지름은 큰 원의 어느 선분과 길이가 같나요?", "Which segment of the large circle is the diameter of a small semicircle?", "小半圆的直径和大圆的哪一条线段一样长？"),
+      steps: [
+        {
+          title: tr("두 반지름 구하기", "Find the two radii", "求两个半径"),
+          text: tr("큰 원의 지름은 28 cm입니다. 큰 원의 반지름 14 cm가 작은 반원의 지름이므로 작은 반원의 반지름은 7 cm입니다.", "The large circle has diameter 28 cm. Its radius of 14 cm is the diameter of each small semicircle, so each small semicircle has radius 7 cm.", "大圆的直径是28厘米。大圆的半径14厘米就是每个小半圆的直径，所以小半圆的半径是7厘米。"),
+          crop: circleCrop,
+          marks: ["M376.6 185.2 H449.1", "M412.85 185.2 V149"],
+          math: [number(28) + divide + number(2) + equals + number(14) + '<mspace width="1em"/>' + number(14) + divide + number(2) + equals + number(7)]
+        },
+        {
+          title: tr("반원 네 개를 두 원으로", "Turn four semicircles into two circles", "四个半圆合成两个圆"),
+          text: tr("반지름이 같은 반원 두 개의 넓이를 더하면 원 하나의 넓이가 됩니다. 흰 부분의 반원 네 개를 두 쌍으로 묶습니다.", "The areas of two semicircles of the same radius add up to the area of one circle. Group the four unshaded semicircles into two pairs.", "两个半径相同的半圆面积相加，等于一个圆的面积。把未涂色的四个半圆两两配对。"),
+          crop: circleCrop,
+          marks: semicircleMarks,
+          diagram: twoCircles,
+          math: [number(2) + multiply + frac(22, 7) + multiply + power(7, 2) + equals + number(308) + unit("cm²")]
+        },
+        {
+          title: tr("큰 원에서 흰 부분 빼기", "Subtract the unshaded area", "减去未涂色的面积"),
+          text: tr("큰 원의 넓이는 616 cm²입니다. 흰 부분 308 cm²를 빼면 색칠한 부분의 넓이가 나옵니다.", "The large circle has area 616 cm². Subtract the unshaded area of 308 cm² to get the shaded area.", "大圆的面积是616平方厘米。减去未涂色部分的308平方厘米，就得到涂色部分的面积。"),
+          crop: circleCrop,
+          marks: ["M449.1 112.6 A72.4 72.4 0 1 1 449.1 257.6 A72.4 72.4 0 1 1 449.1 112.6", ...semicircleMarks],
+          math: [frac(22, 7) + multiply + power(14, 2) + minus + number(308) + equals + number(308) + unit("cm²")]
+        }
+      ],
+      practice: {
+        question: tr("반지름이 20 m인 원형 공원 안에 지름이 20 m인 반원 연못 두 개가 있습니다. 두 연못은 겹치지 않습니다. 연못을 뺀 공원 넓이는 몇 m²인가요? 원주율은 3.14로 계산하세요.", "A circular park of radius 20 m contains two non-overlapping semicircular ponds, each with diameter 20 m. What area, in square metres, lies outside the ponds? Use 3.14 for π.", "一个半径20米的圆形公园有两个不重叠的半圆形池塘，每个池塘的直径都是20米。圆周率取3.14，求池塘以外的公园面积，单位用平方米。"),
+        answer: "942",
+        hint: tr("두 연못을 붙여 만든 원의 반지름부터 구하세요.", "Find the radius of the circle made by joining the two ponds.", "先求两个半圆形池塘拼成的圆的半径。"),
+        solution: tr("두 연못을 붙이면 반지름 10 m인 원과 넓이가 같습니다. 반지름 20 m인 전체 공원 넓이에서 이 값을 뺍니다.", "Together the ponds have the area of a circle of radius 10 m. Subtract it from the area of the park, whose radius is 20 m.", "两个池塘的面积之和等于一个半径10米的圆的面积。用半径20米的公园面积减去它。"),
+        solutionMath: [number(3.14) + multiply + open + power(20, 2) + minus + power(10, 2) + close + equals + number(942) + unit("m²")]
+      }
+    },
+    5: {
+      crop: [65, 405, 464, 215],
+      title: tr("가장 많이 놓을 수 있는 타일", "Find the greatest number of tiles", "最多能放几块砖"),
+      hint: tr("넓이로 몇 장까지 들어갈 수 있는지 구하고, 그 수만큼 실제로 놓아 보세요.", "Use area to find an upper limit, then try to fit that many tiles.", "先用面积找出最多可能铺几块，再试着摆出这么多块。"),
+      steps: [
+        {
+          title: tr("넓이로 가능한 최대 개수 알아보기", "Find the limit using area", "用面积找出上限"),
+          text: tr("바닥 넓이는 230 cm²이고 타일 하나는 21 cm²입니다. 11장은 231 cm²이므로 바닥에 놓을 수 있는 타일은 10장 이하입니다.", "The floor has area 230 cm², and each tile has area 21 cm². Eleven tiles would take 231 cm², so at most ten can fit.", "地面面积是230平方厘米，一块砖的面积是21平方厘米。11块砖需要231平方厘米，因此最多只能放10块。"),
+          crop: floorCrop,
+          marks: ["M190 454 Q225 460 262 454", "M486 454 L505 454 M72 476 Q102 480 131 476"],
+          math: [number(23) + multiply + number(10) + equals + number(230), number(11) + multiply + number(21) + equals + number(231)]
+        },
+        {
+          title: tr("왼쪽에 가로로 여섯 장", "Lay six horizontal tiles on the left", "在左边横放六块"),
+          text: tr("바닥을 폭 14 cm와 9 cm로 나눕니다. 왼쪽에 한 줄에 두 장씩 세 줄을 놓으면 가로 타일 여섯 장이 들어갑니다.", "Split the floor into strips 14 cm and 9 cm wide. On the left, place two horizontal tiles in each of three rows.", "把地面分成宽14厘米和9厘米的两部分。左边横着每排放两块，共放三排。"),
+          crop: floorCrop,
+          marks: ["M190 454 Q225 460 262 454"],
+          diagram: examFloor(floorLeft, tr("왼쪽에 가로 타일 여섯 장을 놓은 바닥", "Six horizontal tiles on the left side of the floor", "地面左边横放六块砖"))
+        },
+        {
+          title: tr("오른쪽에 네 장 더 놓기", "Fit four more tiles on the right", "在右边再放四块"),
+          text: tr("오른쪽에는 세로 타일 세 장을 놓습니다. 그 아래 남은 자리에 가로 타일 한 장이 들어갑니다. 실제로 열 장을 놓을 수 있습니다.", "On the right, place three upright tiles and one horizontal tile in the space below. The arrangement fits ten tiles.", "右边竖着放三块，下方空处横放一块。这个摆法一共能放十块。"),
+          crop: floorCrop,
+          marks: ["M190 454 Q225 460 262 454", "M148 476 Q211 480 285 476"],
+          diagram: examFloor([...floorLeft, ...floorRight], tr("왼쪽 여섯 장과 오른쪽 네 장을 놓은 바닥", "The floor with six tiles on the left and four on the right", "左边六块、右边四块，一共十块"))
+        }
+      ],
+      practice: {
+        question: tr("가로 11 cm, 세로 7 cm인 판에 2 cm × 5 cm 타일을 놓습니다. 타일을 자르거나 겹치게 놓을 수 없다면 최대 몇 장을 놓을 수 있나요?", "Fit 2 cm by 5 cm tiles onto an 11 cm by 7 cm board without cutting or overlapping them. What is the greatest number of tiles that fit?", "在一块11厘米乘7厘米的板上摆放2厘米乘5厘米的瓷砖。瓷砖不能重叠，也不能切开。最多能放几块？"),
+        answer: "7",
+        hint: tr("판의 넓이는 77 cm²입니다. 타일 여덟 장의 넓이와 비교해 보세요.", "The board has area 77 cm². Compare it with the area of eight tiles.", "板的面积是77平方厘米。把它和八块砖的总面积比较。"),
+        solution: tr("여덟 장은 80 cm²이므로 들어가지 않습니다. 폭 5 cm 부분에 가로로 세 장, 폭 6 cm 부분에 세로로 세 장과 가로로 한 장을 놓으면 일곱 장이 들어갑니다.", "Eight tiles would take 80 cm². Put three horizontal tiles in the 5 cm wide strip. In the 6 cm wide strip, place three upright tiles and one horizontal tile below. That makes seven.", "八块砖需要80平方厘米，放不下。在宽5厘米的部分横放三块，在宽6厘米的部分竖放三块，下方再横放一块，一共七块。"),
+        solutionDiagram: smallFloor([...[0, 2, 4].map(y => rect(0, y, 5, 2, "blue")), ...[5, 7, 9].map(x => rect(x, 0, 2, 5, "warm")), rect(5, 5, 5, 2, "blue")], tr("판에 타일 일곱 장을 배치한 모습", "An arrangement of seven tiles on the board", "板上七块砖的摆法"))
+      }
+    },
+    6: {
+      crop: [65, 76, 461, 459],
+      title: tr("막대 높이로 백분율 구하기", "Find a percentage from bar heights", "根据直条高度求百分比"),
+      hint: tr("모든 가로선의 간격이 같습니다. 먼저 C 막대가 몇 칸 높이인지 세어 보세요.", "The horizontal lines are equally spaced. Start by counting how many grid spaces high bar C is.", "所有横线之间的间距都相同。先数C的直条高几格。"),
+      steps: [
+        {
+          title: tr("C 막대의 높이 세기", "Count the spaces in bar C", "数C的直条有几格"),
+          text: tr("C 막대는 네 칸 높이입니다. 한 칸은 언제나 같은 수의 학생을 나타냅니다.", "Bar C is four grid spaces high. Each space represents the same number of students.", "C的直条高四格。每格都代表同样多的学生。"),
+          crop: chartCrop,
+          marks: ["M284 414 V316 H310 V414 Z", "M317 414 H324 V316 H317 M319 389 H324 M319 365 H324 M319 341 H324"]
+        },
+        {
+          title: tr("막대 다섯 개의 높이 더하기", "Add all five bar heights", "把五根直条的高度相加"),
+          text: tr("다섯 막대는 6칸, 2칸, 4칸, 5칸, 3칸입니다. 모두 더하면 전체 응답을 나타내는 높이는 20칸입니다.", "The five bars are 6, 2, 4, 5 and 3 spaces high. Adding them gives 20 spaces for all the responses.", "五根直条分别高6、2、4、5、3格。加起来共20格，代表所有回答。"),
+          crop: chartCrop,
+          marks: barCenters.map((x, index) => `M${x - 11} ${Math.round(414 - 24.3 * barHeights[index])} h22`),
+          math: [barHeights.map(number).join(plus) + equals + number(20)]
+        },
+        {
+          title: tr("전체 중 네 칸을 백분율로", "Express 4 out of 20 as a percentage", "把20格中的4格写成百分比"),
+          text: tr("전체 20칸에서 C는 4칸입니다. 그 비율을 분모가 100인 분수로 바꾸어 백분율을 구합니다.", "C accounts for 4 of the 20 spaces. Rewrite the fraction with denominator 100 to find the percentage.", "20格中有4格属于C。把这个分数化成分母是100的分数，就得到百分比。"),
+          crop: chartCrop,
+          marks: ["M284 414 V316 H310 V414 Z", "M107 417 Q295 420 487 417"],
+          math: [frac(4, 20) + equals + frac(20, 100) + equals + number(20) + percent]
+        }
+      ],
+      practice: {
+        question: tr("학생들이 다섯 활동에 한 번씩 투표했습니다. 막대그래프에서 D에 투표한 학생은 전체의 몇 퍼센트인가요?", "Each student voted for one of the five activities in the bar chart. What percentage chose D?", "每位学生从直条图的五项活动中选一项投票。选择D的学生占百分之几？"),
+        answer: "25",
+        diagram: practiceChart,
+        hint: tr("D 막대의 높이를 전체 막대 높이의 합과 비교하세요.", "Compare the height of D with the sum of all the heights.", "比较D的高度和所有直条的高度之和。"),
+        solution: tr("막대 다섯 개를 더하면 전체는 20칸입니다. D는 5칸이므로 전체의 4분의 1입니다.", "The five bars make 20 spaces in total. D makes up 5 spaces, one quarter of the total.", "五根直条共高20格，D占5格，是总数的四分之一。"),
+        solutionMath: [frac(5, 20) + equals + frac(25, 100) + equals + number(25) + percent]
+      }
+    },
+    7: {
+      crop: [65, 562, 462, 196],
+      title: tr("부피와 한 시간의 작업량", "Volume and work done in one hour", "体积与一小时的工作量"),
+      hint: tr("두 작업자가 판 구덩이는 크기가 다릅니다. 두 부피를 먼저 비교하세요.", "The two workers dug holes of different sizes. Compare the two volumes first.", "两个人挖的洞大小不同。先比较两个洞的体积。"),
+      steps: [
+        {
+          title: tr("각 구덩이의 부피 구하기", "Find both volumes", "求两个洞的体积"),
+          text: tr("각 구덩이의 가로, 세로, 깊이를 곱합니다. Ryan은 125 m³, Castel은 500 m³를 팠습니다.", "Multiply length, width and depth for each hole. Ryan dug 125 m³ and Castel dug 500 m³.", "分别用长、宽、深相乘。Ryan挖了125立方米，Castel挖了500立方米。"),
+          crop: workCrop,
+          marks: ["M236 612 Q286 618 338 612", "M80 634 Q138 639 206 634"],
+          math: [[5, 5, 5].map(number).join(multiply) + equals + number(125) + mathGap + [10, 10, 5].map(number).join(multiply) + equals + number(500)]
+        },
+        {
+          title: tr("시간당 작업량으로 바꾸기", "Find each person's hourly rate", "求每个人每小时挖的量"),
+          text: tr("부피를 걸린 시간으로 나눕니다. Ryan은 한 시간에 6분의 125 m³, Castel은 12분의 500 m³를 팝니다.", "Divide each volume by the time taken. Ryan digs 125 over 6 cubic metres per hour, and Castel digs 500 over 12.", "分别用体积除以时间。Ryan每小时挖六分之一百二十五立方米，Castel每小时挖十二分之五百立方米。"),
+          crop: workCrop,
+          marks: ["M358 612 Q386 617 409 612", "M201 634 Q236 639 268 634"],
+          math: [number(125) + divide + number(6) + equals + frac(125, 6) + mathGap + number(500) + divide + number(12) + equals + frac(250, 6)]
+        },
+        {
+          title: tr("함께 일하는 시간 구하기", "Find the time working together", "求两人一起工作的时间"),
+          text: tr("한 시간에 두 사람이 파는 양을 더합니다. 목표 부피 125 m³를 두 사람의 시간당 작업량으로 나누면 필요한 시간이 나옵니다.", "Add the amounts they dig in one hour. Divide the target volume of 125 m³ by that combined hourly rate.", "把两个人一小时挖的量相加，再用目标体积125立方米除以合起来的工作效率。"),
+          crop: workCrop,
+          marks: ["M93 655 Q227 660 378 655"],
+          math: [frac(125, 6) + plus + frac(250, 6) + equals + frac(375, 6) + mathGap + number(125) + divide + frac(375, 6) + equals + number(2) + unit("h")]
+        }
+      ],
+      practice: {
+        question: tr("첫 작업자는 가로 4 m, 세로 5 m, 깊이 6 m인 구덩이를 12시간에 팝니다. 둘째는 8 m × 5 m × 6 m인 구덩이를 12시간에 팝니다. 두 사람이 각자의 작업 속도를 유지하며 함께 일하면 첫 구덩이만 한 부피를 몇 시간에 팝니까?", "One worker digs a 4 m by 5 m by 6 m hole in 12 hours. Another digs an 8 m by 5 m by 6 m hole in 12 hours. At the same rates, how many hours do they need together to dig a hole the size of the first one?", "第一位工人12小时挖完长4米、宽5米、深6米的洞。第二位工人12小时挖完长8米、宽5米、深6米的洞。两人保持各自的工作效率，一起挖一个和第一个同样大的洞，需要多少小时？"),
+        answer: "4",
+        hint: tr("둘째 작업자는 같은 12시간에 두 배의 부피를 팝니다. 한 시간에 함께 얼마나 팔 수 있을까요?", "The second worker digs twice the volume in the same 12 hours. How much do they dig together in one hour?", "第二位工人在同样的12小时里挖的体积是第一位的两倍。两人一小时共挖多少？"),
+        solution: tr("두 부피는 120 m³와 240 m³입니다. 한 시간의 작업량은 10 m³와 20 m³로 합이 30 m³입니다. 120을 30으로 나누면 4시간입니다.", "The volumes are 120 m³ and 240 m³. Their hourly rates are 10 m³ and 20 m³. Together they dig 30 m³ per hour, so 120 m³ takes 4 hours.", "两个洞的体积分别是120和240立方米。两人的工作效率分别是每小时10和20立方米，合起来每小时挖30立方米，所以挖120立方米需要4小时。"),
+        solutionMath: [number(120) + divide + open + number(10) + plus + number(20) + close + equals + number(4)]
+      }
+    },
     8: {
       crop: [65, 76, 399, 174],
       title: tr("5의 배수와 9의 배수", "Divisibility by 5 and 9", "5和9的倍数"),
@@ -214,6 +443,42 @@
         hint: tr("19!로 묶은 뒤 인수 5가 몇 개인지 세어 보세요.", "Factor out 19!, then count the factors of 5 in the product.", "提取19!，再数一数乘积中有几个因数5。"),
         solution: tr("19!로 묶으면 19! × 21입니다. 5, 10, 15가 인수 5를 하나씩 제공합니다. 21에는 인수 5가 없고 인수 2는 충분하므로 끝에 0이 세 개 생깁니다.", "The sum is 19! × 21. The factors 5, 10 and 15 each provide one factor of 5. There is no factor of 5 in 21 and there are enough factors of 2. The product ends in three zeros.", "提取19!后得到19! × 21。5、10、15各提供一个因数5。21没有因数5，而因数2足够，所以积的末尾有三个0。"),
         solutionMath: [factorial(19) + plus + factorial(20) + equals + factorial(19) + multiply + open + number(1) + plus + number(20) + close + equals + factorial(19) + multiply + number(21)]
+      }
+    },
+    13: {
+      crop: [65, 355, 463, 330],
+      title: tr("색칠한 부분의 둘레 비교", "Compare the shaded perimeters", "比较涂色部分的周长"),
+      hint: tr("색칠한 경계선을 따라 한 바퀴 돌며 가로 길이와 세로 길이를 따로 모으세요.", "Trace the shaded boundaries. Group the horizontal and vertical lengths separately.", "沿涂色部分的边界走一圈，把横边和竖边的长度分开合计。"),
+      steps: [
+        {
+          title: tr("A의 경계선 따라가기", "Trace the boundary in A", "沿图A的边界走一圈"),
+          text: tr("A의 안쪽 가로변과 바깥쪽 위의 짧은 변을 합하면 전체 가로 길이입니다. 세로변도 같은 방법으로 모으면 A의 둘레는 96 cm입니다.", "In A, the inner horizontal edge and the short top edge add up to the full width. Group the vertical edges in the same way. The perimeter of A is 96 cm.", "图A内侧的横边与顶部的短边合起来，等于整张纸的宽。竖边也可以这样合计，所以A的周长是96厘米。"),
+          crop: perimeterCrop,
+          marks: [elbowBoundary],
+          math: [number(2) + multiply + open + number(28) + plus + number(20) + close + equals + number(96)]
+        },
+        {
+          title: tr("B의 분리된 두 둘레", "Count two separate perimeters in B", "合计图B中两块的周长"),
+          text: tr("B의 두 색칠한 직사각형은 가로 길이의 합이 28 cm입니다. 두 세로 길이를 합하면 전체 높이 40 cm에서 긴 변 하나와 짧은 변 두 개를 뺀 12 cm가 됩니다.", "The widths of the two shaded rectangles in B add up to 28 cm. Their combined heights are 40 cm minus one long side and two short sides. Those three sides add up to 28 cm, leaving 12 cm.", "图B中两个涂色长方形的横边合计28厘米。两块的竖边合计是40厘米减去一条长边和两条短边。这三条边合起来是28厘米，所以竖边合计12厘米。"),
+          crop: perimeterCrop,
+          marks: twoPerimeters,
+          math: [number(2) + multiply + open + number(28) + plus + number(12) + close + equals + number(80)]
+        },
+        {
+          title: tr("두 둘레의 차", "Find the difference", "求两个周长的差"),
+          text: tr("A의 둘레 96 cm에서 B의 둘레 80 cm를 뺍니다.", "Subtract B's perimeter of 80 cm from A's perimeter of 96 cm.", "用A的周长96厘米减去B的周长80厘米。"),
+          crop: perimeterCrop,
+          marks: [elbowBoundary, ...twoPerimeters],
+          math: [number(96) + minus + number(80) + equals + number(16) + unit("cm")]
+        }
+      ],
+      practice: {
+        question: tr("가로 22 cm, 세로 16 cm인 두 판에 각각 14 cm × 4 cm 직사각형 네 장을 그림처럼 놓았습니다. A와 B에서 색칠한 영역의 둘레는 몇 cm 차이 나나요?", "Four 14 cm by 4 cm rectangles are laid on each of two 22 cm by 16 cm boards, as shown. What is the difference, in centimetres, between the two shaded perimeters?", "两块板都是长22厘米、宽16厘米。每块板上按图放着四个14厘米乘4厘米的长方形。A与B涂色部分的周长相差多少厘米？"),
+        diagram: perimeterPractice,
+        answer: "12",
+        hint: tr("A에서는 안쪽과 바깥쪽 변을 모으세요. B에서는 색칠한 두 직사각형의 가로와 세로를 따로 더해 보세요.", "Group the inner and outer edges in A. In B, add the shaded rectangles' widths separately from their heights.", "在A中，把内边与外边分组合计。在B中，分别合计两个涂色长方形的横边和竖边。"),
+        solution: tr("A는 전체 가로와 세로를 두 번씩 세어 76 cm입니다. B의 폭의 합은 22 cm, 높이의 합은 32 − 22 = 10 cm입니다. B의 둘레는 64 cm이고 차이는 12 cm입니다.", "A includes the full width and height twice, giving 76 cm. In B the widths add up to 22 cm, and the heights add up to 32 − 22 = 10 cm. B has perimeter 64 cm, so the difference is 12 cm.", "A的横边总长是22的两倍，竖边总长是16的两倍，周长是76厘米。B的横边合计22厘米，竖边合计32 − 22 = 10厘米，周长是64厘米，所以相差12厘米。"),
+        solutionMath: [number(76) + minus + number(64) + equals + number(12) + unit("cm")]
       }
     },
     14: {
@@ -291,6 +556,64 @@
         solutionMath: [power(3, 7) + multiply + power(2, 10) + multiply + power(7, 2) + equals + power(6, 7) + multiply + "<mn>392</mn>"]
       }
     },
+    17: {
+      crop: [65, 428, 312, 207],
+      title: tr("여러 크기의 삼각형 세기", "Count triangles of different sizes", "数面积大小不同的三角形"),
+      hint: tr("가장 작은 삼각형을 먼저 찾으세요. 작은 영역 여러 개를 합쳐 만든 삼각형도 있습니다.", "Start with the smallest triangles. A larger triangle may contain several small regions.", "先找最小的三角形。较大的三角形也可能由几个小区域组成。"),
+      steps: [
+        {
+          title: tr("작은 영역 하나인 삼각형", "Triangles made of one region", "只含一个小区域的三角形"),
+          text: tr("한 칸만 포함하고 경계가 세 변인 영역을 셉니다. 표시한 왼쪽 아래 도형처럼 한 칸짜리 삼각형이 11개 있습니다.", "Count regions that have three sides and contain just one small region. There are 11, including the one marked at the bottom left.", "数边界有三条边、只包含一个小区域的图形。例如左下方标出的这个三角形。这样的三角形有11个。"),
+          crop: triangleCrop,
+          marks: ["M229.31 627.4 L270.116 613.852 L274.65 627.4 Z"],
+          table: { columns: triangleColumns, rows: triangleRows.slice(0, 1) }
+        },
+        {
+          title: tr("작은 영역 여러 개를 묶기", "Join small regions", "合并几个小区域"),
+          text: tr("두 영역을 묶은 뒤 바깥 경계가 세 개의 곧은 변인지 확인합니다. 이런 삼각형은 12개입니다. 묶는 순서가 달라도 꼭짓점이 같으면 한 번만 셉니다.", "Join two regions and check whether the outer boundary has three straight sides. This gives 12 triangles. Count the same three vertices only once.", "把两个小区域合起来，再检查外边界是否是三条直边。这样可以找到12个三角形。同一组三个顶点只数一次。"),
+          crop: triangleCrop,
+          marks: ["M229.31 627.4 L229.31 582.24 L297.32 604.82 Z"],
+          table: { columns: triangleColumns, rows: triangleRows.slice(0, 2) }
+        },
+        {
+          title: tr("작은 영역 세 개 묶기", "Join three small regions", "合并三个小区域"),
+          text: tr("아래쪽에서 세 영역을 한데 묶은 예입니다. 안쪽의 선은 세지 않고, 바깥쪽 경계가 곧은 변 세 개로 이루어졌는지 봅니다. 이 크기의 삼각형은 6개입니다.", "The outline joins three regions near the bottom. Ignore the lines inside and check that the boundary has exactly three straight sides. There are six triangles in this group.", "下方的轮廓把三个小区域合起来。略过内部的线，检查边界是不是恰好由三条直边组成。这一组有6个三角形。"),
+          crop: triangleCrop,
+          marks: ["M229.31 627.4 L297.32 604.82 L319.99 627.4 Z"],
+          table: { columns: triangleColumns, rows: triangleRows.slice(0, 3) }
+        },
+        {
+          title: tr("작은 영역 네 개 묶기", "Join four small regions", "合并四个小区域"),
+          text: tr("긴 변 중간에 교점이 있어도 같은 직선 위에 있으면 한 변입니다. 표시한 도형은 작은 영역 네 개를 포함합니다. 이 크기의 삼각형은 6개입니다.", "An intersection on a straight side does not split it into two sides. The outline contains four small regions. There are six triangles in this group.", "一条直边上的交点不会把它变成两条边。标出的图形包含四个小区域。这一组有6个三角形。"),
+          crop: triangleCrop,
+          marks: ["M229.31 627.4 L229.31 537.08 L297.32 604.82 Z"],
+          table: { columns: triangleColumns, rows: triangleRows.slice(0, 4) }
+        },
+        {
+          title: tr("작은 영역 다섯 개 묶기", "Join five small regions", "合并五个小区域"),
+          text: tr("그림 아래쪽 전체를 밑변으로 쓰는 예입니다. 같은 밑변을 쓰더라도 셋째 꼭짓점이 다르면 다른 삼각형입니다. 작은 영역 다섯 개를 포함하는 삼각형은 3개입니다.", "This example uses the entire bottom edge as its base. Even with the same base, a different third vertex makes a different triangle. Three triangles contain five small regions.", "这个例子以整条底边为底。即使底相同，第三个顶点不同就是另一个三角形。包含五个小区域的三角形有3个。"),
+          crop: triangleCrop,
+          marks: ["M229.31 627.4 L297.32 604.82 L365.33 627.4 Z"],
+          table: { columns: triangleColumns, rows: triangleRows.slice(0, 5) }
+        },
+        {
+          title: tr("일곱 영역을 포함하는 삼각형과 전체 개수", "Count the seven-region triangles and add the groups", "数包含七个小区域的三角形并求总数"),
+          text: tr("표시한 도형처럼 작은 영역 일곱 개를 포함하는 삼각형은 4개입니다. 여섯 영역을 포함하는 삼각형은 없습니다. 표의 오른쪽 열을 모두 더합니다.", "Four triangles contain seven small regions, including the one shown. No triangle contains exactly six regions. Add the counts in the right column.", "包含七个小区域的三角形有4个，图中标出了其中一个。没有三角形恰好包含六个小区域。把右栏的数量相加。"),
+          crop: triangleCrop,
+          marks: ["M229.31 627.4 L229.31 582.24 L365.33 627.4 Z"],
+          table: { columns: triangleColumns, rows: triangleRows },
+          math: [[11, 12, 6, 6, 3, 4].map(number).join(plus) + equals + number(42)]
+        }
+      ],
+      practice: {
+        question: tr("정사각형에 두 대각선을 그었습니다. 그림에서 크고 작은 삼각형은 모두 몇 개인가요?", "Both diagonals are drawn inside a square. How many triangles of all sizes are in the figure?", "在正方形中画了两条对角线。图中一共有多少个大小不同的三角形？"),
+        diagram: crossedSquare,
+        answer: "8",
+        hint: tr("대각선이 만나는 점을 꼭짓점으로 쓰는 삼각형과 쓰지 않는 삼각형을 따로 세세요.", "Count triangles using the centre as a vertex separately from triangles that do not.", "分别数以中心为顶点的三角形和不以中心为顶点的三角形。"),
+        solution: tr("가운데 점과 정사각형 한 변을 쓰는 작은 삼각형이 4개입니다. 정사각형의 꼭짓점 세 개로 만든 큰 삼각형도 4개입니다. 합하면 8개입니다.", "There are four small triangles using the centre and one side of the square, and four large triangles using three corners of the square. That makes eight in total.", "以中心和正方形一条边组成的小三角形有4个。用正方形的三个顶点组成的大三角形也有4个。所以一共有8个。"),
+        solutionMath: [number(4) + plus + number(4) + equals + number(8)]
+      }
+    },
     18: {
       crop: [65, 75, 390, 104],
       title: tr("분수의 합에서 같은 항 지우기", "Cancelling terms in a sum of fractions", "用相消法计算分数的和"),
@@ -356,6 +679,42 @@
         answer: "29",
         hint: tr("나래가 받지 못한 표를 현재 2위가 모두 받는다고 생각해 보세요.", "Give all the votes Nara does not receive to the current runner-up.", "把娜拉没拿到的票全算给目前排名第二的人。"),
         solution: tr("남은 표 74개를 나래 28표, 민준 46표로 나누면 두 사람 모두 100표입니다. 한 표를 나래에게 옮기면 101표 대 99표가 됩니다. 나래에게 필요한 새 표는 29표입니다.", "There are 74 votes left. If Nara gets 28 and Minjun gets the other 46, both finish with 100. Move one vote to Nara and she wins 101 to 99. She needs 29 new votes.", "还剩74票。娜拉再得28票，民俊拿到其余46票时，两人都是100票。把一张票改给娜拉，她就以101票对99票胜出。娜拉至少需要29张新票。")
+      }
+    },
+    23: {
+      crop: [65, 364, 455, 187],
+      title: tr("닮음으로 삼각형 넓이 구하기", "Use similar triangles to find area", "利用相似三角形求面积"),
+      hint: tr("BC를 밑변으로 잡으세요. 꼭짓점 D에서 BC까지의 높이는 어떻게 표시할까요?", "Use BC as the base. How can you draw the height from D to BC?", "把BC当作底。从顶点D到BC的高要怎么画？"),
+      steps: [
+        {
+          title: tr("밑변과 높이 표시하기", "Mark the base and height", "标出底和高"),
+          text: tr("D에서 BC에 수직선을 내려 E를 표시합니다. 삼각형 BDC에서 밑변은 BC, 높이는 DE입니다.", "Draw a perpendicular from D to BC and label its foot E. Triangle BDC has base BC and height DE.", "从D向BC作垂线，垂足记为E。三角形BDC的底是BC，高是DE。"),
+          crop: heightCrop,
+          marks: ["M374 533 H502", triangleHeight],
+          math: [halfProduct(segment("BC"), segment("DE"))]
+        },
+        {
+          title: tr("두 직각삼각형의 닮음 찾기", "Find the two similar right triangles", "找出两个相似的直角三角形"),
+          text: tr("각 DBE와 각 DAB는 둘 다 각 DBA의 여각입니다. D와 E의 직각도 대응하므로 두 삼각형이 닮았습니다.", "Angles DBE and DAB are both complementary to angle DBA. The right angles at D and E also match, so the triangles are similar.", "角DBE和角DAB都与角DBA互余，D和E处的直角也对应，所以两个三角形相似。"),
+          crop: heightCrop,
+          marks: ["M374 405 L420 510 L374 533 Z", triangleHeight, "M374 533 H420 L420 510 Z"],
+          math: [segmentRatio("DE", "DB") + equals + segmentRatio("DB", "AB")]
+        },
+        {
+          title: tr("높이와 밑변의 곱에서 넓이 구하기", "Turn the base–height product into an area", "用底和高的乘积求面积"),
+          text: tr("비례식을 정리하면 AB × DE는 BD의 제곱입니다. AB와 BC가 같으므로 삼각형의 넓이는 BD의 제곱의 절반입니다.", "The proportion gives AB × DE = BD squared. Since AB and BC are equal, the triangle's area is half of BD squared.", "由比例式可得AB × DE等于BD的平方。AB与BC相等，所以三角形面积是BD平方的一半。"),
+          crop: heightCrop,
+          marks: ["M374 533 H502 L420 510 Z", triangleHeight, "M366 406 V533"],
+          math: ["<mfrac>" + power(4, 2) + number(2) + "</mfrac>" + equals + number(8) + unit("cm²")]
+        }
+      ],
+      practice: {
+        question: tr("그림에서 각 ABC와 각 ADB는 직각이고 AB = BC입니다. BD = 6 cm, AD = 8 cm일 때 삼각형 BDC의 넓이는 몇 cm²인가요?", "In the diagram, angles ABC and ADB are right angles, and AB = BC. Given BD = 6 cm and AD = 8 cm, find the area of triangle BDC in square centimetres.", "图中，角ABC和角ADB都是直角，AB = BC。已知BD = 6厘米、AD = 8厘米，三角形BDC的面积是多少平方厘米？"),
+        diagram: heightPractice,
+        answer: "18",
+        hint: tr("D에서 BC에 수선을 내려 보세요. 두 직각삼각형에서 대응하는 변의 비를 찾으세요.", "Draw a perpendicular from D to BC. Match corresponding sides in the two right triangles.", "从D向BC作垂线，再找两个直角三角形的对应边。"),
+        solution: tr("D에서 내린 높이를 DE라 하면 두 직각삼각형의 닮음에서 AB × DE = BD²입니다. AB = BC이므로 넓이는 6²의 절반인 18 cm²입니다.", "Let DE be the height from D. The two similar right triangles give AB × DE = BD². As AB = BC, the area is half of 6², or 18 cm².", "设D到BC的高为DE。由两个相似直角三角形得AB × DE = BD²。因为AB = BC，面积是6²的一半，也就是18平方厘米。"),
+        solutionMath: ["<mfrac>" + power(6, 2) + number(2) + "</mfrac>" + equals + number(18) + unit("cm²")]
       }
     }
   };

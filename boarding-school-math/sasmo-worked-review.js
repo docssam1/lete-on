@@ -59,6 +59,22 @@
       // Static lesson markup contains only authored MathML. The verified key is added as text.
       target.innerHTML = rows.map(row => `<math display="block"><mrow>${row}</mrow></math>`).join("");
     }
+    function renderDiagram(name, diagram) {
+      const holder = el(name);
+      holder.replaceChildren();
+      if (!diagram) return;
+      const graphic = document.createElementNS(svgNS, "svg");
+      graphic.setAttribute("viewBox", diagram.viewBox.join(" "));
+      graphic.setAttribute("role", "img");
+      graphic.setAttribute("aria-label", diagram.label[language]);
+      for (const [tag, attrs, label] of diagram.shapes) {
+        const shape = document.createElementNS(svgNS, tag);
+        for (const [key, value] of Object.entries(attrs)) shape.setAttribute(key, value);
+        if (label) shape.textContent = typeof label === "string" ? label : label[language];
+        graphic.append(shape);
+      }
+      holder.append(graphic);
+    }
     function renderTable(data) {
       const holder = el("table");
       holder.replaceChildren();
@@ -109,7 +125,7 @@
     }
     function drawMarks() {
       overlay.replaceChildren();
-      if (rasterState !== "ready" || mode !== "board" || step < 0) return;
+      if (rasterState !== "ready" || step < 0) return;
       for (const coordinates of lesson.steps[step].marks) {
         const path = document.createElementNS(svgNS, "path");
         path.setAttribute("d", coordinates);
@@ -124,6 +140,7 @@
       const currentStep = lesson.steps[step];
       dialog.lang = { ko: "ko", en: "en-SG", "zh-Hans": "zh-Hans-SG" }[language];
       dialog.dataset.question = String(question);
+      dialog.dataset.mode = mode;
       dialog.dataset.step = String(step);
       dialog.dataset.paper = rasterState;
       setText("title", `${access.year} SASMO ${ui.round} · ${ui.number(question)}`);
@@ -169,7 +186,9 @@
       });
       el("practice-clues").replaceChildren(...clues);
       el("practice-clues").hidden = clues.length === 0;
-      renderTable(!inPractice && currentStep ? currentStep.table : null);
+      renderTable(currentStep?.table);
+      renderDiagram("diagram", currentStep?.diagram);
+      renderDiagram("practice-diagram", inPractice ? lesson.practice.diagram : null);
       setText("fraction-label", ui.prompt);
       numerator.setAttribute("aria-label", ui.numerator);
       denominator.setAttribute("aria-label", ui.denominator);
@@ -186,6 +205,7 @@
         : feedback === "invalid" ? (practice.options ? ui.choose : ui.invalid) : `${ui.retry} ${practice.hint[language]}`;
       response.textContent = message;
       typeset(el("practice-solution"), feedback === "correct" ? practice.solutionMath : undefined);
+      renderDiagram("solution-diagram", feedback === "correct" ? practice.solutionDiagram : null);
     }
     function refreshStep() {
       const ink = el("ink");
@@ -198,7 +218,7 @@
         rasterState = "loading";
         dialog.querySelector(".paper-board-content").scrollTop = 0;
       }
-      const rows = mode === "board" ? lesson.steps.slice(0, step + 1).flatMap(item => item.math || []) : [];
+      const rows = lesson.steps.slice(0, step + 1).flatMap(item => item.math || []);
       typeset(ink, rows);
       if (rows.length && current?.appendAnswer) {
         const answer = document.createElementNS("http://www.w3.org/1998/Math/MathML", "mn");
@@ -224,6 +244,7 @@
         const viewport = page.getViewport({ scale, offsetX: -left * scale, offsetY: -top * scale });
         pageCanvas.width = Math.ceil(width * scale);
         pageCanvas.height = Math.ceil(height * scale);
+        source.style.setProperty("--paper-crop-ratio", String(width / height));
         overlay.setAttribute("viewBox", crop.join(" "));
         renderTask = page.render({ canvasContext: pageCanvas.getContext("2d", { alpha: false }), viewport });
         await renderTask.promise;
@@ -262,8 +283,13 @@
       if (!selected || !dialog.open) return;
       const button = selected.getBoundingClientRect();
       const rail = questionNav.getBoundingClientRect();
-      questionNav.scrollLeft += Math.min(0, button.left - rail.left) + Math.max(0, button.right - rail.right);
-      questionNav.scrollTop += Math.min(0, button.top - rail.top) + Math.max(0, button.bottom - rail.bottom);
+      if (getComputedStyle(questionNav).flexDirection === "row") {
+        questionNav.scrollTop = 0;
+        questionNav.scrollLeft += Math.min(0, button.left - rail.left) + Math.max(0, button.right - rail.right);
+      } else {
+        questionNav.scrollLeft = 0;
+        questionNav.scrollTop += Math.min(0, button.top - rail.top) + Math.max(0, button.bottom - rail.bottom);
+      }
     }
     function open(sourceAccess, number) {
       access = sourceAccess;
@@ -288,6 +314,9 @@
       el("answer").hidden = true;
       el("ink").replaceChildren();
       renderTable(null);
+      renderDiagram("diagram", null);
+      renderDiagram("practice-diagram", null);
+      renderDiagram("solution-diagram", null);
       overlay.replaceChildren();
       for (const field of inputs) field.value = "";
       if (dialog.open) dialog.close();
@@ -312,10 +341,11 @@
     });
     el("practice-toggle").addEventListener("click", function () {
       mode = mode === "board" ? "practice" : "board";
-      refreshStep();
-      if (mode === "practice") {
+      refreshLabels();
+      dialog.querySelector(".paper-board-content").scrollTop = 0;
+      if (mode === "practice" && !window.matchMedia("(pointer: coarse)").matches) {
         const firstChoice = el("choices").querySelector("input");
-        (firstChoice || (lesson.practice.answer.includes("/") ? numerator : input)).focus();
+        (firstChoice || (lesson.practice.answer.includes("/") ? numerator : input)).focus({ preventScroll: true });
       }
     });
     el("practice").addEventListener("submit", function (event) {
