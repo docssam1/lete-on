@@ -1,8 +1,10 @@
 ### 2026-12-12 · Math Kangaroo 2021 Grade 5–6 그림판서
 
 - 5–6학년 공식 기출 30문항을 한국어·영어·싱가포르 중국어 그림판서 65단계와 지필드 유사문제 30개에 연결했다. 사우디 시험지 34쪽의 문항 번호·A4 규격과 미국·사우디 공식 답안표의 모든 선택지를 대조했다. [시험지](https://www.kangarooksa.org/media/qidgnohx/5-6-2.pdf) · [사우디 공식 답안표](https://www.kangarooksa.org/media/xo4p5t54/5-6-3.pdf)
-- 7번은 문의 폭과 실제 평행이동 경로, 11번은 맨 앞 숫자가 0인 조각을 포함한 36개 절단 방법, 17번은 두 더미의 교대 순서, 23번은 톱니가 맞물리는 순서와 방향, 25번은 대칭인 칸 묶음, 28번은 꼭짓점에서 중복되는 작은 정육면체, 30번은 카드 7개 배치와 A–D가 등장하는 예를 검산했다. 12번은 공식 해설의 외곽 순환로 조건을 적용해 같은 길을 되짚지 않는다는 안내를 시험 선택 화면과 판서에 넣었다. 원본 PDF는 보존했다. [12번 지면](https://www.kangarooksa.org/media/qidgnohx/5-6-2.pdf#page=14)
+- 7번은 문의 폭과 실제 평행이동 경로, 11번은 맨 앞 숫자가 0인 조각을 포함한 36개 절단 방법, 17번은 두 더미의 교대 순서, 23번은 톱니가 맞물리는 순서와 방향, 25번은 대칭인 칸 묶음, 28번은 꼭짓점에서 중복되는 작은 정육면체, 30번은 카드 배열 일곱 가지와 A–D가 등장하는 예를 검산했다. 12번은 공식 해설의 외곽 순환로 조건을 적용해 같은 길을 되짚지 않는다는 안내를 시험 선택 화면과 판서에 넣었다. 원본 PDF는 보존했다. [12번 지면](https://www.kangarooksa.org/media/qidgnohx/5-6-2.pdf#page=14)
 - 지필드 LEVEL UP 기술서와 기존 PDF·교수설계 기준을 적용했다. 실제 원본 위 그림판서, 30개 유사문제 채점·재시도, 결과 링크 90개, 5·6학년 기록 분리, 320px·740×360·1280px, 원본 해시 및 잘못된 PDF 거부를 확인했다. 외장 `mawhiba-2021-intake`의 `independent-g56-solutions.log`, `browser-g56-local.log`, `g56-a4-all-pages.log`에 근거를 보관한다.
+- Pages 실행 `48969713419`에서 `c3fbfc207`을 배포했다. 공개 파일 30개의 SHA-256이 일치했다. 공개 주소에서 공식 원본으로 세 언어 판서 65단계와 유사문제 30개, 결과 링크 90개, 세 화면 크기와 점수 분리를 다시 확인했다. 외장 `browser-g56-live.log`, `published-g56-hashes.log`에 근거가 있다. [시험지·채점](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?program=kangaroo&grade=5&year=2021) · [30번 그림판서](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2021&form=5-6&number=30&locale=ko) · [배포 기록](https://github.com/docssam1/lete-on/actions/runs/48969713419)
+- 다음 2021년 Grade 7–8은 외장 `mawhiba-2021-intake`의 사우디 시험지 34쪽과 미국·사우디 정답표 30개를 대조했다. 별도 문항 번호가 없는 시험지 30쪽은 공식 해설의 영어 지문과 대응시켰으며 3번은 수식과 보기를 직접 확인했다. 같은 폴더에 `g78-page-crosswalk.private.json`과 1–12번의 세 언어 판서·유사문제 초안 `g78-lessons-*.private.jsfrag`를 보관한다. 13–30번 작성과 전체 학생 화면 검수가 남았다.
 
 ### 2026-12-12 · Math Kangaroo 2021 Grade 3–4 그림판서
 
