@@ -1520,6 +1520,7 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
     await page.locator("#kangaroo-mode").click();
     const grade = page.locator("#review-grade");
     const years = page.locator("#kangaroo-years button");
+    const verifiedPrintBands = { 2022: [7, 11], 2023: [3, 5, 9, 11], 2024: [3, 5, 7, 9, 11], 2026: [5, 7, 9] };
     assert.equal(await years.count(), 8);
     for (const studentGrade of [3, 5, 7, 9, 11]) {
       await grade.selectOption(String(studentGrade));
@@ -1529,9 +1530,12 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
         assert.equal(await page.locator("#kangaroo-paper").getAttribute("href"), paper.paperUrl);
         assert.equal(await page.locator("#kangaroo-solutions").getAttribute("href"), paper.solutionUrl);
         const printEdition = page.locator("#kangaroo-print-edition");
-        assert.equal(await printEdition.isVisible(), year === 2024);
+        assert.equal(await printEdition.isVisible(), verifiedPrintBands[year]?.includes(studentGrade) ?? false);
+        if (paper.printEditionUrl) {
+          assert.equal(await printEdition.getAttribute("href"), paper.printEditionUrl);
+          assert.match(paper.printEditionUrl, new RegExp(`thalescyprus\\.com/wp-content/uploads/${year}/`, "u"));
+        }
         if (year === 2024) {
-          assert.match(await printEdition.getAttribute("href"), /thalescyprus\.com\/.+\.pdf$/u);
           const worked = page.locator("#kangaroo-worked-paper");
           assert.equal(await worked.isVisible(), studentGrade === 7);
           if (studentGrade === 7) {

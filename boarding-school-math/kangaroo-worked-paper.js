@@ -1,4 +1,4 @@
-import "./competition/kangaroo-paper-library.js?v=20261212-6";
+import "./competition/kangaroo-paper-library.js?v=20261212-7";
 import "./competition/kangaroo-2024-g78-board.js?v=1";
 import "./competition/kangaroo-paper-practice.js?v=20261212-6";
 import "./sasmo-worked-review.js?v=20261212-kangaroo-2";
