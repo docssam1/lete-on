@@ -94,6 +94,7 @@
       basisShared:(k,total)=>'只覆盖本题 '+total+' 个概念中的 '+k+' 个。这是概念练习，不是同题型的同类题。',
       part:'解题部分',partPrev:'上一部分',partNext:'下一部分'}
   };
+  const stepRangeCopy={ko:n=>'이 풀이에는 '+n+'단계까지 있어요.',en:n=>'This solution has '+n+' steps.','zh-Hans':n=>'这道题的解答共 '+n+' 步。'};
   const indices = ['title','close','q','all','miss','original','start','next','check','practice','askLabel','ask','fallback','my','submit','empty','yes','no','retry','hint','worked','done','wrong','blank','step','answer','nextQ','myReason','about','reset','past','own','separate','none','concept','approach','calculation','reading','time','skipped','could-not-start','cancel','list','prev','look','fig','noScene','cont','pause','desk','source','drawScene','stepOf','begin','fullStep','prior','askOpen','limit','noArt','more','answerArea','seeAbove','back','showQ'];
   let pack=null, bank=null, id='', lang='ko', n=1, missedOnly=false, step=0, tab='ask', response='', showHint=false, showWork=false, feedback='', draft='', records={};
   // How each question's practice was matched (AMC 10/12/AIME only): number -> {status:'exact'|'shared'|'unavailable', total, covered}.
@@ -641,6 +642,7 @@
       askBox.append(options);
       const talk=el('div','tutor-reply');talk.setAttribute('aria-live',playing?'off':'polite');
       if(response==='fallback')talk.append(el('p','',v?introText(n):copy.fallback));
+      if(response==='stepRange'&&v)talk.append(el('p','',stepRangeCopy[lang](v.steps.length)));
       if(response==='noPractice')talk.append(el('p','',practiceCopy[lang].none));
       // The first hint never shows an authored step when that step is the only (final-answer) step.
       if(response==='hint'){
@@ -750,14 +752,15 @@
       else if(step<v.steps.length){stepForward(v);playing=step<v.steps.length;}
     }
     else if(action==='prev'){step=Math.max(0,step-1);boardPage=0;answerOpen=false;response=step?'steps':'';}
-    else if(action==='explain'&&solution()&&matchedLine>=0){step=Math.min(matchedLine+1,solution().steps.length);boardPage=0;response='explain';animate=true;nonce++;}
+    else if(action==='explain'&&solution()&&matchedLine>=0&&matchedLine<solution().steps.length){step=matchedLine+1;answerOpen=false;boardPage=0;response='explain';animate=true;nonce++;}
+    else if(action==='stepRange')response='stepRange';
     else if(action==='check')response='check';
     else if(action==='hint')showHint=!showHint;
     else if(action==='worked')showWork=!showWork;
     else if(action==='reset'){resetItem();}
     else if(action==='retry'){draft='';feedback='';showWork=false;showHint=false;}
     else response='fallback';
-    const stageNav=compactMQ.matches&&(action==='next'||action==='prev'||action==='drawScene'||action==='continue');
+    const stageNav=compactMQ.matches&&(action==='next'||action==='prev'||action==='explain'||action==='drawScene'||action==='continue');
     // A "Show question" overlay left open must not cover the newly drawn step.
     if(stageNav)promptOpen=false;
     render();
@@ -766,26 +769,39 @@
     if(action==='continue'&&playing)schedule(solution());
   }
   function questionTerms(text) {
-    return text.toLowerCase()
+    return text.normalize('NFKC').toLowerCase()
       .replace(/서로\s*만나는\s*점|만나는\s*점/g, '교점')
       .replace(/\bintersections\b/g, 'intersection')
       .replace(/相交点/g, '交点');
   }
-  function intent(text){const s=text.trim().toLowerCase();
-    if(/유사|비슷|연습|similar|practice|同类|类似|练习/.test(s))return 'practice';
-    if(/검산|확인|점검|check|verify|检查|检验/.test(s))return 'check';
-    if(/다음|단계|next|step|下一步|步骤/.test(s))return 'next';
-    if(/처음|시작|힌트|어디서|어디부터|모르겠|start|hint|begin|提示|开始|入手/.test(s))return 'start';
-    // Match question words against this item's own steps. No model or network fallback.
+  function intent(text) {
+    const s=questionTerms(text.trim());
+    const explicit=s.match(/(?:\bstep\s*(-?\d+(?:\.\d+)?)\b|\b(\d+)(?:st|nd|rd|th)?\s+step\b|단계\s*(-?\d+(?:\.\d+)?)|第\s*(-?\d+(?:\.\d+)?)\s*步|步骤\s*(-?\d+(?:\.\d+)?)|(-?\d+(?:\.\d+)?)\s*(?:번째\s*)?단계)/u);
     const v=solution();
-    if(!v)return 'fallback';
-    const normalized=questionTerms(s).replace(/(에서는|에서|에는|까지|인가요|이에요|예요|으로|은|는|을|를|가|이|의|에|과|와)(?=\s|[?？.,]|$)/g,' ');
-    const words=(normalized.match(/\d+(?:[./]\d+)?%?|[a-z]{3,}|[가-힣]{2,}|[\u3400-\u9fff]+/g)||[])
+    if(explicit){
+      if(!v)return 'fallback';
+      const number=Number(explicit.slice(1).find(Boolean));
+      if(!Number.isInteger(number)||number<1||number>v.steps.length)return 'stepRange';
+      matchedLine=number-1;
+      return 'explain';
+    }
+    if(/^(?:이전\s*단계|previous step(?: please)?|上一步)[?？!., ]*$/u.test(s))return 'prev';
+    if(/^(?:다음\s*단계|next step(?: please)?|下一步)[?？!., ]*$/u.test(s))return 'next';
+    if(/유사(?:한)?\s*문제|비슷한\s*문제|연습\s*문제|\b(?:similar (?:problem|question|exercise|one)|practice (?:problem|question|exercise))\b|(?:同类|类似|练习)(?:的)?题/.test(s) ||
+      /^(?:유사|비슷|연습|similar|practice|同类|类似|练习)[?？!., ]*$/u.test(s))return 'practice';
+    if(/^(?:검산|확인|점검|check|verify|检查|检验)[?？!., ]*$/u.test(s))return 'check';
+    if(/^(?:힌트(?:\s*주세요)?|hint(?: please)?|提示|start|begin|처음부터)[?？!., ]*$/u.test(s) ||
+      /어디서\s*시작|어디부터|모르겠|\b(?:how|where) (?:do|should|can) i (?:start|begin)\b|\b(?:give me|have) a hint\b|怎么开始|如何入手|给我(?:一个)?提示/u.test(s))return 'start';
+    if(!v || /^(?:question\s*\d+|\d+\s*번\s*(?:문제|문항)|第\s*\d+\s*题)[?？!., ]*$/u.test(s))return 'fallback';
+    // Reuse the authored explanation. Match whole numbers, not digits inside a different score or value.
+    const normalized=s.replace(/(에서는|에서|에는|까지|인가요|이에요|예요|으로|은|는|을|를|가|이|의|에|과|와)(?=\s|[?？.,]|$)/g,' ');
+    const words=[...new Set((normalized.match(/\d+(?:[./]\d+)?%?|[a-z]{3,}|[가-힣]{2,}|[\u3400-\u9fff]+/g)||[])
       .flatMap(word=>/^[\u3400-\u9fff]{3,}$/.test(word)?Array.from({length:word.length-1},(_,i)=>word.slice(i,i+2)):[word])
-      .filter(word=>!['why','how','the','what','this','that','does','can','you','are','explain','왜','어떻게','설명','이유','풀이','나요','为什么','什么'].includes(word));
-    const scores = v.steps.map(function (line) {
-      const indexed = questionTerms(line);
-      return words.reduce((sum, word) => sum + (indexed.includes(word) ? 1 : 0), 0);
+      .filter(word=>!['why','how','the','what','this','that','does','can','you','are','explain','왜','어떻게','설명','이유','풀이','나요','为什么','什么'].includes(word)))];
+    const scores=v.steps.map(function (line) {
+      const indexed=questionTerms(line);
+      const numbers=new Set(indexed.match(/\d+(?:[./]\d+)?%?/g)||[]);
+      return words.reduce((sum,word)=>sum+((/^\d/.test(word)?numbers.has(word):indexed.includes(word))?1:0),0);
     });
     const best=Math.max(...scores);
     if(best>0){matchedLine=scores.indexOf(best);return 'explain';}
@@ -830,7 +846,27 @@
     if(a==='askMode'){const fp=stageEl?.querySelector('.tutor-figure-practice');if(fp){fp.focus({preventScroll:true});fp.scrollIntoView({block:'center',inline:'nearest'});return;}}
     const to=a==='continue'?'pausePlay':a==='pausePlay'?'continue':a==='practice'?'askMode':a==='askMode'?'practice':a,next=board.querySelector('[data-action="'+to+'"]:not(:disabled)')||(a==='continue'||a==='pausePlay'?board.querySelector('[data-action="prev"]:not(:disabled)'):null);(next||board).focus({preventScroll:true});});
   board.addEventListener('submit',e=>{e.preventDefault();if(!pack||locked()){close();return;}
-    if(e.target.hasAttribute('data-ask')){const text=e.target.elements.question.value.trim();if(!text)return;folds.ask=true;act(intent(text));if(tab==='practice'){(board.querySelector('[data-action="askMode"]')||board).focus();return;}}
+    if(e.target.hasAttribute('data-ask')){
+      const text=e.target.elements.question.value.trim();
+      if(!text)return;
+      folds.ask=true;
+      const action=intent(text);
+      act(action);
+      if(tab==='practice'){
+        (board.querySelector('[data-action="askMode"]')||board).focus();
+        return;
+      }
+      if(['explain','next','prev'].includes(action)){
+        const current=board.querySelector('.tutor-current-text[aria-current="step"]');
+        if(current){
+          current.tabIndex=-1;
+          current.focus({preventScroll:compactMQ.matches});
+          return;
+        }
+      }
+      board.querySelector('input[name="question"]')?.focus();
+      return;
+    }
     else if(e.target.hasAttribute('data-original-answer')){
       originalDraft=e.target.elements.originalAnswer.value;
       const value=originalDraft.normalize('NFKC').trim();

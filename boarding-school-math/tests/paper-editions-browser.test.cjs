@@ -1846,3 +1846,88 @@ test('edited AIME preserves all questions when the original ends in a separate s
   await page.close();
  }
 });
+
+test('the offline helper can answer a named solution step and keep its drawing in sync', async () => {
+ const page = await open('&locale=ko#amc8-2023-q7', 25, 'amc8', true, 2023);
+ await page.setViewportSize({ width: 844, height: 390 });
+ await page.emulateMedia({ reducedMotion: 'reduce' });
+ const requests = [];
+ try {
+  const modal = page.locator('#paper-tutor');
+  await modal.locator('.tutor-motion [data-ink="problem-geometry"]').waitFor();
+  page.on('request', request => {
+   if (request.method() !== 'GET' || !request.url().startsWith(base)) requests.push(request.url());
+  });
+  const stage = modal.locator('.tutor-motion');
+  const current = modal.locator('.tutor-current-text[aria-current="step"]');
+  async function ask(text) {
+   const question = await fold(modal, 'ask');
+   await question.locator('input[name="question"]').fill(text);
+   await question.locator('[data-action="send"]').click();
+  }
+  for (const [locale, stepTwo, invalid, previous, next, range] of [
+   ['ko', '2단계를 설명해 줘', '단계 99', '이전 단계', '다음 단계', /이 풀이에는 3단계까지 있어요/],
+   ['en', 'Explain step ２', 'Explain step 99', 'Previous step', 'Next step', /This solution has 3 steps/],
+   ['zh-Hans', '请解释第2步', '步骤99', '上一步', '下一步', /这道题的解答共\s*3\s*步/]
+  ]) {
+   await modal.locator('[data-tutor-lang="' + locale + '"]').click();
+   await ask(stepTwo);
+   assert.equal(await stage.getAttribute('data-stage'), '2', stepTwo);
+   assert.equal(await current.evaluate(node => document.activeElement === node), true);
+   const before = await current.innerText();
+   await ask(invalid);
+   assert.equal(await stage.getAttribute('data-stage'), '2', invalid);
+   assert.equal(await current.innerText(), before);
+   assert.match(await modal.locator('.tutor-reply').innerText(), range);
+   assert.equal(await modal.locator('[data-action="showAnswer"]').count(), 0);
+   await ask(previous);
+   assert.equal(await stage.getAttribute('data-stage'), '1', previous);
+   await ask(next);
+   assert.equal(await stage.getAttribute('data-stage'), '2', next);
+  }
+  await modal.locator('[data-tutor-lang="en"]').click();
+  await ask('Explain step 3');
+  assert.equal(await stage.getAttribute('data-stage'), '3');
+  await fold(modal, 'answer');
+  await modal.locator('[data-action="showAnswer"]').click();
+  assert.equal(await modal.locator('.tutor-key').count(), 1);
+  await ask('Go to step 1');
+  assert.equal(await stage.getAttribute('data-stage'), '1');
+  assert.equal(await modal.locator('.tutor-key').count(), 0);
+  await ask('Explain step 1.5');
+  assert.equal(await stage.getAttribute('data-stage'), '1');
+  assert.match(await modal.locator('.tutor-reply').innerText(), /This solution has 3 steps/);
+  assert.deepEqual(requests, []);
+ } finally {
+  await page.close();
+ }
+});
+
+test('numbered questions open the corresponding authored ink in AMC 10, AMC 12 and AIME', async () => {
+ for (const [program, year, form, number, mark] of [
+  ['amc10', 2024, 'A', 24, 'one-face-path'],
+  ['amc12', 2024, 'A', 22, 'full-height-crossings'],
+  ['aime', 2026, 'II', 2, 'square-root']
+ ]) {
+  const link = '&form=' + form + '#' + program + '-' + year + form + '-q' + number;
+  const page = await open(link, program === 'aime' ? 15 : 25, program, true, year);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  try {
+   const modal = page.locator('#paper-tutor');
+   for (const [locale, question] of [
+    ['ko', '2번째 단계'], ['en', 'Could you explain step 2?'], ['zh-Hans', '步骤2']
+   ]) {
+    await modal.locator('[data-tutor-lang="' + locale + '"]').click();
+    const ask = await fold(modal, 'ask');
+    await ask.locator('input[name="question"]').fill(question);
+    await ask.locator('[data-action="send"]').click();
+    const stage = modal.locator('.tutor-motion[data-stage="2"]');
+    await stage.locator('svg').first().waitFor();
+    assert.equal(await modal.locator('.tutor-current-text[aria-current="step"]').count(), 1);
+    await stage.locator('svg [data-mark="' + mark + '"]').first().waitFor({state:'attached'});
+   }
+  } finally {
+   await page.close();
+  }
+ }
+});
