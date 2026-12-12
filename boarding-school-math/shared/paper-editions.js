@@ -33,7 +33,7 @@
  async function openSolution(number){if(isRunning()||!solutionPacks.has(key())||!canSolve())return;mode='edited';kind='solutions';refresh();await render();if(kind!=='solutions'||isRunning())return;const target=$('edited-paper-pages').querySelector('.edited-own-solution[data-question="'+number+'"]');if(target){target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'center',behavior:'instant'});}}
  function linkReview(){const list=$('report-review-items-list');if(!list)return;const own=solutionPacks.get(key()),c=ui(),label=c===copies.ko?'지필드 해설 보기':c===copies.en?'GFIELD solution':'GFIELD 解答';if(!own||isRunning()){list.querySelectorAll('[data-solution-question]').forEach(b=>b.remove());return;}list.querySelectorAll('li').forEach(row=>{const number=Number(row.dataset.reviewQuestion);if(!Number.isInteger(number)||number<1)return;let button=row.querySelector('[data-solution-question]');if(!button){button=node('button','edited-review-solution-link');button.type='button';button.dataset.solutionQuestion=number;button.dataset.contentOriginal='';button.addEventListener('click',()=>openSolution(Number(button.dataset.solutionQuestion)));row.append(button);}button.textContent=label;button.setAttribute('aria-label',number+' · '+label);});}
  function node(tag,className,text){const e=document.createElement(tag);if(className)e.className=className;if(text!==undefined)e.textContent=text;return e;}
- function math(e,text){const language=contentLanguage();if(window.GFIELDMathText)window.GFIELDMathText.append(e,text,{preserveLanguage:true});else e.textContent=text;e.querySelectorAll('.math-fraction').forEach(f=>{const n=f.querySelector('.math-fraction-numerator').textContent,d=f.querySelector('.math-fraction-denominator').textContent;f.setAttribute('aria-label',language==='ko'?d+'분의 '+n:language==='zh-Hans'?d+'分之'+n:n+' over '+d);});}
+ function math(e,text,language=contentLanguage()){if(window.GFIELDMathText)window.GFIELDMathText.append(e,text,{preserveLanguage:true});else e.textContent=text;e.querySelectorAll('.math-fraction').forEach(f=>{const n=f.querySelector('.math-fraction-numerator').textContent,d=f.querySelector('.math-fraction-denominator').textContent;f.setAttribute('aria-label',language==='ko'?d+'분의 '+n:language==='zh-Hans'?d+'分之'+n:n+' over '+d);});}
  function refresh(){
   const c=ui();$('edited-zoom').textContent=c.zoom;$('edited-zoom').setAttribute('aria-pressed',String(actualSize));$('paper-edition-switch').setAttribute('aria-label',c.editionLabel);$('paper-edited-panel').setAttribute('aria-label',kind==='solutions'?c.solutions:c.editedTitle);$('edited-density').setAttribute('aria-label',c.densityLabel);$('edited-kind').setAttribute('aria-label',c.kindLabel);$('edition-original').textContent=c.original;$('edition-edited').textContent=c.edited;$('paper-book-title').textContent=mode==='original'?c.originalTitle:kind==='solutions'?c.solutions:c.editedTitle;
   const solutionView=mode==='edited'&&kind==='solutions',shortcut=$('edition-solutions');
@@ -103,7 +103,7 @@
   }
   if(start){const part=document.createElement('canvas');part.width=canvas.width;part.height=canvas.height-start;part.getContext('2d').drawImage(canvas,0,start,part.width,part.height,0,0,part.width,part.height);parts.push({url:part.toDataURL('image/png'),width:part.width,height:part.height,widthMm:180});part.width=0;part.height=0;}canvas.width=0;canvas.height=0;return parts.length?parts:[piece];
  }
- function scoringNote(article,number){const language=contentLanguage(),p=identity(),format=window.GFIELDAMCOriginalPaperLibrary.formatFor(p.program,p.year,p.form),points=format.scoreAdjustment&&format.scoreAdjustment.pointsByQuestion[number];if(Number.isFinite(points))article.append(node('p','edited-score-note',language==='ko'?'공식 채점 정정: 답안과 관계없이 '+points+'점이 반영됩니다.':language==='zh-Hans'?'官方评分更正：无论是否作答，本题均计'+points+'分。':'Official scoring adjustment: '+points+' points regardless of the response.'));}
+ function scoringNote(article,number,language=contentLanguage()){const p=identity(),format=window.GFIELDAMCOriginalPaperLibrary.formatFor(p.program,p.year,p.form),points=format.scoreAdjustment&&format.scoreAdjustment.pointsByQuestion[number];if(Number.isFinite(points))article.append(node('p','edited-score-note',language==='ko'?'공식 채점 정정: 답안과 관계없이 '+points+'점이 반영됩니다.':language==='zh-Hans'?'官方评分更正：无论是否作答，本题均计'+points+'分。':'Official scoring adjustment: '+points+' points regardless of the response.'));}
  const mathNamespace='http://www.w3.org/1998/Math/MathML';
  function mathNode(tree){
   if(typeof tree==='string')return document.createTextNode(tree);
@@ -113,11 +113,11 @@
   for(const child of children)element.append(mathNode(child));
   return element;
  }
- function appendPreparedMath(target,text,trees){
-  if(!trees?.length){math(target,text);return;}
+ function appendPreparedMath(target,text,trees,language){
+  if(!trees?.length){math(target,text,language);return;}
   let index=0;
   for(const part of layout.splitStemMath(text)){
-   if(part.tex===undefined){math(target,part.text);continue;}
+   if(part.tex===undefined){math(target,part.text,language);continue;}
    const expression=document.createElementNS(mathNamespace,'math');
    if(part.display)expression.setAttribute('display','block');
    expression.append(mathNode(trees[index++]));
@@ -157,9 +157,9 @@
   box.append(image, svg);
   return box;
  }
- function textArticle(item,version,showSolutions){
-  const language=contentLanguage(),article=node('article','edited-question');article.dataset.question=String(item.number);const meta=node('div','edited-question-meta');meta.append(node('span','',String(item.number).padStart(2,'0')),node('span','',language==='en'?'GFIELD Worksheet':language==='ko'?'지필드 학습용 편집본':'GFIELD 练习版'));article.append(meta);scoringNote(article,item.number);
-  const stem=node('p','edited-text');appendPreparedMath(stem,version.stem,version.stemMath);article.append(stem);
+ function textArticle(item,version,showSolutions,language=contentLanguage()){
+  const article=node('article','edited-question');article.dataset.question=String(item.number);const meta=node('div','edited-question-meta');meta.append(node('span','',String(item.number).padStart(2,'0')),node('span','',language==='en'?'GFIELD Worksheet':language==='ko'?'지필드 학습용 편집본':'GFIELD 练习版'));article.append(meta);scoringNote(article,item.number,language);
+  const stem=node('p','edited-text');appendPreparedMath(stem,version.stem,version.stemMath,language);article.append(stem);
   if(version.diagram){
    const description=language==='ko'?'문제의 그림':language==='en'?'Question diagram':'题目图形';
    article.append(worksheetPicture(version.diagram,description,version.diagramLabels));
@@ -172,7 +172,7 @@
      const name=language==='ko'?'그림 보기 '+letter:language==='zh-Hans'?'图形选项 '+letter:'Option '+letter+' diagram';
      li.append(node('span','edited-choice-letter','('+letter+')'),
       worksheetPicture(source,value===letter?name:value,version.choiceImageLabels?.[index],true));
-    }else appendPreparedMath(li,'('+letter+') '+value,version.choiceMath?.[index]);
+    }else appendPreparedMath(li,'('+letter+') '+value,version.choiceMath?.[index],language);
     choices.append(li);
    });
    article.append(choices);
@@ -181,6 +181,15 @@
    if(item.answer!==null){const answer=node('p','edited-text');math(answer,(language==='ko'?'정답: ':language==='en'?'Answer: ':'答案：')+item.answer);article.append(answer);}
    const steps=node('ol','edited-solution-steps');version.steps.forEach(text=>{const li=node('li');math(li,text);steps.append(li);});article.append(steps);
   }
+  return article;
+ }
+ function questionArticleFor(paper,number,language){
+  if(isRunning()||!paper||[paper.program,paper.year,paper.form||''].join(':')!==key())return null;
+  const local=pack();
+  const item=local?.data.items[number-1];
+  if(!item||item.number!==number||!local.readiness.languages.includes(language))return null;
+  const article=textArticle(item,item.versions[language],false,language);
+  article.lang=language;article.dataset.contentOriginal='';
   return article;
  }
  function sourceArticle(item){const article=node('article','edited-question');article.dataset.question=String(item.number);scoringNote(article,item.number);if(item.part>1)article.append(node('div','edited-question-meta',String(item.number).padStart(2,'0')+(language==='ko'?' · 계속':language==='zh-Hans'?' · 续':' · continued')));const transcript=node('p','visually-hidden',item.accessibleText||'');transcript.dataset.contentOriginal='';article.append(transcript);for(const piece of item.pieces){const image=node('img','edited-source-image');image.src=piece.url;image.alt=$('book-identity').textContent+' · '+item.number;image.style.width=(180*(item.scale||1))+'mm';article.append(image);}if(item.choices&&item.choices.length){const choices=node('div','edited-source-choices');for(const group of item.choices){const option=node('div','edited-source-choice');for(const piece of group){const image=node('img');image.src=piece.url;image.alt='';image.style.width=(piece.widthMm*(item.scale||1))+'mm';option.append(image);}choices.append(option);}article.append(choices);}return article;}
@@ -233,7 +242,10 @@
    measurement.remove();if(version!==token)return;
    host.dataset.editionItemHeights=items.map(i=>Math.round(i.heightMm)).join(',');const groups=layout.paginate(items,density,kind),fragment=document.createDocumentFragment();groups.forEach((group,i)=>{const wrapper=node('div','edited-sheet-wrap'),page=sheet(i,groups.length),body=page.querySelector('.edited-sheet-items');group.forEach(item=>{const article=item.article;article.style.flex='1 0 auto';if(kind==='questions'){const work=node('div','edited-workspace');work.style.minHeight=(item.minWorkMm|| (density===2?28:22))+'mm';work.append(node('span','',page.dataset.workLabel));article.append(work);}body.append(article);});wrapper.append(page);fragment.append(wrapper);});$('edited-paper-pages').append(fragment);fit();
    $('edited-paper-status').textContent=useOwn?solutionCopy().notice:useText&&!local.published?ui().local+' · '+(kind==='solutions'?ui().solutions:ui().questions):ui().ready;
-   if(kind==='questions')host.dataset.worksheetReady='true';
+   if(kind==='questions'){
+    reader.showWorksheet();
+    host.dataset.worksheetReady='true';
+   }
    document.dispatchEvent(new CustomEvent('gfield:paper-edition-ready',{detail:{paper:key(),language:contentLanguage(),kind,perPage:density,pages:groups.length,questions:new Set(items.map(i=>i.number)).size}}));
   }catch(error){if(version===token)host.dataset.editionError=error.message;if(version===token)$('edited-paper-status').textContent=error.message==='question-too-tall'?ui().tooTall:ui().mapError;}
   finally{if(measurement)measurement.remove();if(version===token){busy=false;refresh();}}
@@ -241,7 +253,14 @@
  function choose(next){token++;busy=false;delete host.dataset.worksheetReady;mode=next;if(mode==='edited'){language=editedLanguage();kind='questions';}if(mode==='original'){language=reader.currentLanguage();kind='questions';}refresh();if(next==='edited')render();else{reader.refreshView();fit();}document.dispatchEvent(new Event('gfield:paper-edition-language'));}
  function selectLanguage(next){const local=pack();if(next==='en'){if(kind==='solutions')solutionLanguage=next;language='en';lastEditedLanguage='en';if(mode==='edited')render();else reader.selectLanguage('en');refresh();return true;}if(!local||!local.readiness.languages.includes(next)||isRunning())return false;if(kind==='solutions')solutionLanguage=next;language=next;lastEditedLanguage=next;mode='edited';if(kind==='solutions'&&!canSolve())kind='questions';refresh();render();document.dispatchEvent(new Event('gfield:paper-edition-language'));return true;}
  function registerPack(data,published){const p=identity(),readiness=layout.validatePack(data,p,window.GFIELDAMCOriginalAnswerKeyReference);if(packs.size>=5&&!packs.has(key()))packs.delete(packs.keys().next().value);packs.set(key(),{data,readiness,published});window.GFIELDPaperLanguages.registerLocal(p,readiness.languages);refresh();document.dispatchEvent(new Event('gfield:paper-edition-language'));return readiness;}
- function register(data){return registerPack(data,false);}
+ function restoreRunningWorksheet(readiness){
+  if(!isRunning()||mode!=='original')return;
+  const saved=window.GFIELDOriginalPaperExam.worksheetLanguage();
+  if(!readiness.languages.includes(saved))return;
+  language=lastEditedLanguage=saved;mode='edited';kind='questions';render();
+  document.dispatchEvent(new Event('gfield:paper-edition-language'));
+ }
+ function register(data){const readiness=registerPack(data,false);restoreRunningWorksheet(readiness);return readiness;}
  async function print(){if(busy||!$('edited-paper-pages').children.length)return;const current=token;busy=true;refresh();$('edited-paper-status').textContent=ui().printWait;try{if(printFrame)printFrame.remove();const frame=node('iframe','edited-paper-print-frame');printFrame=frame;frame.title=ui().print;frame.setAttribute('aria-hidden','true');document.body.append(frame);const doc=frame.contentDocument;doc.open();doc.write('<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#fff}</style></head><body></body></html>');doc.close();doc.title=contentPaperTitle()+' · '+(kind==='solutions'?solutionCopy().own:ui().edited);const css=doc.createElement('link');css.rel='stylesheet';css.href=stylesheet;const loaded=new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=reject;});doc.head.append(css);await loaded;
    doc.documentElement.lang=contentLanguage();$('edited-paper-pages').querySelectorAll('.edited-sheet').forEach(page=>{const clone=page.cloneNode(true);clone.style.transform='none';clone.querySelectorAll('.edited-animation-link').forEach(a=>a.replaceWith(doc.createTextNode(solutionCopy().own)));doc.body.append(clone);});await Promise.all(Array.from(doc.images).map(img=>img.decode()));await doc.fonts.ready;if(current!==token||!frame.isConnected)return;
    const sheets=Array.from(doc.querySelectorAll('.edited-sheet'));if(sheets.some(page=>page.querySelector('.edited-sheet-items').scrollHeight>page.querySelector('.edited-sheet-items').clientHeight+2))throw Error('overflow');frame.dataset.paper=key();frame.dataset.pages=String(sheets.length);frame.dataset.kind=kind;document.dispatchEvent(new CustomEvent('gfield:paper-edition-print-ready',{detail:{paper:key(),pages:sheets.length,language:contentLanguage(),kind}}));$('edited-paper-status').textContent=ui().printReady;frame.contentWindow.focus();frame.contentWindow.print();
@@ -261,11 +280,7 @@
  }
  function showApprovedQuestions(){
   if(isRunning()){
-   const saved=window.GFIELDOriginalPaperExam.worksheetLanguage();
-   if(mode==='original'&&pack().readiness.languages.includes(saved)){
-    language=lastEditedLanguage=saved;mode='edited';kind='questions';render();
-    document.dispatchEvent(new Event('gfield:paper-edition-language'));
-   }
+   restoreRunningWorksheet(pack().readiness);
    return;
   }
   const requested=new URLSearchParams(location.search).get('paperLanguage');
@@ -305,5 +320,5 @@
  document.addEventListener('gfield:paper-marks-ready',sync);document.addEventListener('gfield:paper-study-result',refresh);
  new MutationObserver(()=>{if(isRunning()&&kind==='solutions'){kind='questions';render();}refresh();}).observe(document.body,{attributes:true,attributeFilter:['class']});
  new MutationObserver(refresh).observe(host,{attributes:true,attributeFilter:['data-render-state']});let locale=document.documentElement.lang;new MutationObserver(()=>{if(locale!==document.documentElement.lang){locale=document.documentElement.lang;refresh();}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(fit,120);});
- window.GFIELDPaperEditions=Object.freeze({currentLanguage:()=>mode==='edited'?language:reader.currentLanguage(),selectLanguage,register,registerSolutions,mode:()=>mode});sync();
+ window.GFIELDPaperEditions=Object.freeze({currentLanguage:()=>mode==='edited'?language:reader.currentLanguage(),selectLanguage,register,registerSolutions,questionArticleFor,mode:()=>mode});sync();
 })();

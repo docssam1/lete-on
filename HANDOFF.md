@@ -1,3 +1,9 @@
+### 2026-12-12 · AMC·AIME 세 언어 편집형 외장 검수판
+
+- 외장 `source-approval-check/release-readiness-20261211/private-worksheet/경시 세 언어 검수판 열기.command`를 열면 보딩 채점 화면이 이 Mac에서 시작된다. 선택한 최근 60회차의 검수 원고가 자동으로 열리며 한·영·싱가포르 중국어, 쪽당 최대 2·3문항과 기존 인쇄 버튼을 쓴다. 검수 A4 링크는 해시가 일치한 PDF를 연다. 원고는 외장의 파일을 사용하며 공개 번역 목록은 게시 권한 확인을 기다린다.
+- 편집형을 펼치면 모바일에서도 시험지·답안 탭을 쓸 수 있다. 번역 원고를 다시 불러오는 중에 시간이 진행 중이면 저장된 번역 언어로 복귀한다. 질문 도우미의 원문을 열면 등록한 해당 회차·문항의 언어를 그림과 함께 사용한다. 원문 창에는 해설이나 정답을 넣지 않는다.
+- PDF 스킬을 적용했다. 390px 화면에서 60회차 1,340문항을 세 언어, 두 배치로 열어 360개 표시의 번호·배치와 인쇄 PDF 해시를 확인했다. 2023 AMC 8 회차 전환, 중국어 타이머·답안 복원, 채점과 7번 질문 도우미의 세 언어를 실제 외장 원고로 확인했다. 이 흐름에서 외부 요청은 없었다. 검수 로그는 외장 `private-worksheet/audit-all-final.log`, `review-flow.log`에 있다. 회귀 검사 14개 단위, 10개 브라우저 검사가 통과했다.
+
 ### 2026-12-12 · Math Kangaroo 2025 Grade 10 전국 성적 비교
 
 - 2025년 Grade 10의 공식 전국표와 지역별 표 49개의 전국 순위·백분위 열을 대조했다. 92개 점수의 전국 순위가 모두 일치한다. 91개 점수는 백분위도 일치한다. 96점의 전국 순위는 17위이며, 전국 PDF와 지역별 표에 실린 백분위는 77.4와 83.2로 갈린다. 96점에는 순위와 공식 표의 불일치 안내를 표시한다. 괌 링크에서는 2025년 표를 확인하지 못했다. [전국표](https://mathkangaroo.org/mks/wp-content/uploads/2025/05/2025_Grade-10_National-Ranking.pdf) · [일리노이 표](https://mathkangaroo.org/mks/national-and-state-winners/il-state-ranking/) · [매사추세츠 표](https://mathkangaroo.org/mks/national-and-state-winners/ma-state-ranking/) · [버지니아 표](https://mathkangaroo.org/mks/national-and-state-winners/va-state-ranking/)

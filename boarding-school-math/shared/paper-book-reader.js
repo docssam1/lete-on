@@ -77,6 +77,12 @@
     $("book-answer-heading").hidden = false;
     document.querySelector(".book-mobile-tabs").hidden = false;
   }
+  function showWorksheet() {
+    if (!selected || opened) return;
+    viewer = "worksheet";
+    enterReading();
+    restoreAnswers();
+  }
   function setControls(ready) {
     $("book-tools").hidden = !ready;
     $("book-viewport").hidden = !ready;
@@ -251,7 +257,8 @@
     restoreAnswers();
     if (selected.booklet && draft.officialOpened === true) host.dataset.officialOpened = "true";
     if (!opened && draft.opened !== false) {
-      if (draft.viewer === "official" && selected.booklet) useOfficialBooklet();
+      if (draft.viewer === "worksheet") showWorksheet();
+      else if (draft.viewer === "official" && selected.booklet) useOfficialBooklet();
       else openBook();
     }
   }
@@ -355,5 +362,5 @@
   $("book-print-form").addEventListener("submit", printPages);
   document.addEventListener("gfield:paper-marks-ready", marksReady);
   window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { if (pdf && $("book-zoom").value === "fit") renderPage(); }, 150); });
-  window.GFIELDPaperBookReader = Object.freeze({ refreshView: function () { if (pdf) renderPage(); }, sourceForEditing: sourceForEditing, selectPaper: selectPaper, selectLanguage: selectLanguage, currentLanguage: function () { return selected && selected.language || "en"; }, setGradeContext: setGradeContext, parsePages: parsePages });
+  window.GFIELDPaperBookReader = Object.freeze({ refreshView: function () { if (pdf) renderPage(); }, showWorksheet, sourceForEditing: sourceForEditing, selectPaper: selectPaper, selectLanguage: selectLanguage, currentLanguage: function () { return selected && selected.language || "en"; }, setGradeContext: setGradeContext, parsePages: parsePages });
 })();

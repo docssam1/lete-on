@@ -217,6 +217,54 @@ test('worksheet controls reflow on phones in all interface languages and zoom st
  await page.setViewportSize({width:390,height:844});await page.locator('#edited-zoom').click();assert.equal(await page.locator('#edited-zoom').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('#edited-paper-pages').evaluate(n=>n.scrollWidth>n.clientWidth),true);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.close();
 });
 test('a complete translated manuscript can open directly and start the same original-paper timer',async()=>{const page=await open();await page.evaluate(data=>{GFIELDPaperEditions.register(data);GFIELDPaperEditions.selectLanguage('ko');},manuscript());await page.waitForFunction(()=>document.querySelectorAll('.edited-sheet').length>0&&!document.querySelector('#edited-print').disabled);assert.equal(await page.locator('#original-exam-start').isEnabled(),true);await page.locator('#original-exam-start').click();assert.equal(await page.evaluate(()=>GFIELDOriginalPaperExam.isRunning()),true);assert.equal(await page.evaluate(()=>GFIELDPaperEditions.currentLanguage()),'ko');assert.equal(await page.locator('#edited-solutions').isDisabled(),true);await page.close();});
+test('reimporting a local worksheet resumes the saved timer and question language', async () => {
+ const page = await open();
+ try {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.evaluate(data => {
+   GFIELDPaperEditions.register(data);
+   GFIELDPaperEditions.selectLanguage('zh-Hans');
+  }, manuscript());
+  await page.locator('#original-exam-start').click();
+  await page.locator('#book-tab-answers').click();
+  const response = page.locator('.paper-mark-row:has([data-question="1"]) [data-omr-choice="A"]');
+  await response.click();
+  await page.reload();
+  assert.equal(await page.evaluate(() => GFIELDOriginalPaperExam.worksheetLanguage()), 'zh-Hans');
+  await page.evaluate(data => GFIELDPaperEditions.register(data), manuscript());
+  await page.waitForFunction(() => document.querySelector('#paper-book').dataset.worksheetReady === 'true' &&
+    GFIELDPaperEditions.currentLanguage() === 'zh-Hans');
+  assert.equal(await page.evaluate(() => GFIELDOriginalPaperExam.isRunning()), true);
+  assert.equal(await page.locator('#edited-solutions').isDisabled(), true);
+  assert.equal(await page.locator('[data-paper-language="ko"]').isDisabled(), true);
+  assert.equal(await page.evaluate(() =>
+    GFIELDPaperEditions.questionArticleFor({program:'amc8',year:2025,form:''},1,'ko') === null), true);
+  await page.locator('#book-tab-answers').click();
+  assert.equal(await response.getAttribute('aria-pressed'), 'true');
+ } finally {
+  await page.close();
+ }
+});
+test('the question drawer uses the validated local language and keeps the answer out of the question', async () => {
+ const page = await open();
+ try {
+  const result = await page.evaluate(async data => {
+   GFIELDPaperEditions.register(data);
+   const container = document.createElement('div');
+   await GFIELDStudyOriginalQuestion.mount(container, data.paper, 1, 'zh-Hans');
+   return {
+    language: container.firstElementChild.lang,
+    choices: container.querySelectorAll('.edited-choices li').length,
+    fractions: container.querySelectorAll('.math-fraction[aria-label="2分之1"]').length,
+    steps: container.querySelectorAll('.edited-solution-steps').length,
+    otherPaper: GFIELDPaperEditions.questionArticleFor({ ...data.paper, year: 2024 },1,'zh-Hans') === null
+   };
+  }, manuscript());
+  assert.deepEqual(result, {language:'zh-Hans',choices:5,fractions:2,steps:0,otherPaper:true});
+ } finally {
+  await page.close();
+ }
+});
 test('ordinary AMC 10/12 questions never receive a null scoring-adjustment notice; only the official corrected question is annotated',async()=>{const page=await open('&form=A',25,'amc10');await page.locator('#edition-edited').click();await ready(page,13);assert.equal(await page.locator('.edited-score-note').count(),0);assert.deepEqual(await page.locator('.edited-scoring').first().locator('td').allTextContents(),['6','0','1.5']);await page.locator('#review-program').selectOption('amc12',{force:true});await page.locator('#archive-year').selectOption('2025',{force:true});await page.locator('#archive-form').selectOption('A',{force:true});await page.locator('#edition-edited').click();await ready(page,13);assert.equal(await page.locator('.edited-score-note').count(),1);assert.match(await page.locator('.edited-score-note').textContent(),/6 points/);assert.equal(await page.locator('.edited-question:has(.edited-score-note)').getAttribute('data-question'),'25');await page.close();});
 
 test('the published full AMC8 solution set has three independent explanation languages without claiming translated questions',async()=>{

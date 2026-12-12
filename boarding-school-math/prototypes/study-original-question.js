@@ -104,8 +104,12 @@
   async function mount(host,paper,n,lang='ko'){
     if(!host||host.nodeType!==1)return false;
     const no=(typeof n==='number'||typeof n==='string'&&/^[1-9]\d?$/.test(n))?Number(n):NaN;
-    const token={},m=source(paper,no),copy=words[lang]||words.ko;
-    runs.set(host,token);host.replaceChildren();if(!m)return false;
+    const token={};
+    runs.set(host,token);host.replaceChildren();
+    const prepared=root.GFIELDPaperEditions?.questionArticleFor?.(paper,no,lang);
+    if(prepared){host.append(prepared);return true;}
+    const m=source(paper,no),copy=words[lang]||words.ko;
+    if(!m)return false;
     const box=document.createElement('div'), status=document.createElement('p'), link=document.createElement('a');
     const chineseLink=lang==='zh-Hans'
       ? root.GFIELDAMCOriginalPaperLibrary.chineseStudyRoute(paper.program,paper.year,paper.form,no) : '';
