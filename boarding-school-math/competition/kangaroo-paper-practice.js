@@ -1,6 +1,12 @@
 (function (root, factory) {
   const commonJS = typeof module === "object" && module.exports;
   const cyprusPapers = {
+    2023: {
+      "5-6": {
+        grade: 5, hash: "e05c673647e0b4827f13d8d3eadcdddd7316074385d7f7746440bca32f65183b",
+        items: commonJS ? require("./kangaroo-2023-g56-board.js") : root.GFIELDKangaroo2023Grade56
+      }
+    },
     2024: {
       "3-4": {
         grade: 3, hash: "5d668116f6362dc591f3ad0f312d5808367378d1ab8fb2187eef2fcd89a22615",
