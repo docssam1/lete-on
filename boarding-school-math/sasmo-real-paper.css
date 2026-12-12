@@ -546,3 +546,31 @@ footer { min-height: 80px; padding: 20px max(20px, calc((100vw - 1240px) / 2)); 
 .paper-board:has([data-board="practice-diagram"] .cube-top) .paper-board-choices > div {
   grid-template-columns: repeat(4, minmax(44px, 1fr));
 }
+
+.paper-board-study-link { margin: .65rem 0 0; }
+.paper-board-study-link a, .study-course-link {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 7px 11px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--gf-control-border);
+  border-radius: var(--gf-control-radius);
+  color: var(--gf-action);
+  background: var(--gf-paper);
+  font-size: .76rem;
+  font-weight: 800;
+  line-height: 1.35;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.paper-board-study-link a:hover, .study-course-link:hover,
+.paper-board-study-link a:focus-visible, .study-course-link:focus-visible {
+  border-color: var(--gf-action);
+  background: var(--gf-selected);
+}
+.paper-board-study-link a:focus-visible, .study-course-link:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--gf-focus) 35%, transparent);
+  outline-offset: 2px;
+}

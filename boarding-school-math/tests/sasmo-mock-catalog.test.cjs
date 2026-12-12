@@ -27,3 +27,26 @@ test("2019 review uses the archived exam page and the SIMCC solution page for th
   assert.deepEqual(pagePairs, [[4, 37], [7, 38], [8, 39], [10, 40], [13, 43], [14, 45]]);
   assert.equal(new URL(round.solutionUrl).hostname, "simcc.org");
 });
+
+test("SASMO workbook links bind to the exact reviewed form and question", function () {
+  const tags = require("../competition/sasmo-study-tags.js");
+  const graph = require("../learning/boarding-concept-paths.js");
+  const cases = [
+    ["sasmo-2020-g6-local-a", 10, "ratios"],
+    ["sasmo-2023-g6-local-a", 3, "mean-and-median"],
+    ["sasmo-2023-g6-local-a", 12, "overlapping-counts"]
+  ];
+  for (const [formId, question, nodeId] of cases) {
+    const form = catalog.getForm(formId);
+    const tag = tags.tagFor(form.formId, form.formVersion, question);
+    const lesson = graph.studyForTags([tag]);
+    assert.equal(lesson?.node.id, nodeId);
+    assert.match(lesson.node.href, /-workbook\.html/);
+    assert.equal(tags.tagFor(form.formId, "wrong-version", question), null);
+    assert.equal(tags.tagFor(form.formId, form.formVersion, String(question)), null);
+    assert.equal(tags.tagFor(form.formId, form.formVersion, question + 25), null);
+  }
+  assert.equal(tags.tagFor("sasmo-2019-g6-baseline-a", "2019-g6-r1", 10), null);
+  assert.equal(tags.tagFor("sasmo-2023-g6-local-a", "2023-g6-r1", 22), null);
+  assert.equal(tags.tagFor("__proto__", "__proto__", 10), null);
+});

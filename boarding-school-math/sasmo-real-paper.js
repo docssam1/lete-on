@@ -81,6 +81,8 @@
     return practiceCompletion.sasmo(canonical.formId, canonical.formVersion);
   }
   const currentPracticeScope = sasmoCompletionScope(form.formId, form.formVersion, form.year);
+  const requestedStudyGrade = pageParameters.get("study") === "1" ? Number(pageParameters.get("studyGrade")) : 6;
+  const studyGrade = Number.isInteger(requestedStudyGrade) && requestedStudyGrade >= 3 && requestedStudyGrade <= 12 ? requestedStudyGrade : 6;
   const practiceCompletionCopy = {
     ko: { complete: "완료", incorrect: "오답", blank: "미응답" },
     en: { complete: "Complete", incorrect: "Incorrect", blank: "Unanswered" },
@@ -290,6 +292,7 @@
   } : {};
   workedBoard = window.GFIELDSASMOPaperBoard.create(document.getElementById("paper-board"), currentBoardLanguage, {
     ...boardCompletionOptions,
+    ...(currentPracticeScope && { renderStudyLink: renderBoardStudyLink }),
     onLocale: locale => {
       currentBoardLanguage = locale;
       contentI18n.setLocale(locale);
@@ -310,6 +313,7 @@
       url.searchParams.set("locale", navigationLocale());
       link.href = url.href;
     });
+    refreshReportStudyLinks();
     syncSasmoPracticeMarkers();
   });
   boardLocaleObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
@@ -330,6 +334,71 @@
     if (!activePack || !activePdf || !paperFingerprint || paperFingerprint !== activePack.paper.sourceFingerprintSha256 || activePack.paper.year !== form.year) return false;
     try { return session.validatePack(activePack).formId === formId && formId === form.formId; }
     catch (_error) { return false; }
+  }
+  function studyLocale(locale) {
+    if (locale === "en-SG") return "en";
+    return ["ko", "en", "zh-Hans"].includes(locale) ? locale : "ko";
+  }
+  function studyDestination(question, locale) {
+    if (!currentPracticeScope || !workedQuestions?.[question]) return null;
+    const tag = window.GFIELDSASMOSTUDYTags?.tagFor(form.formId, form.formVersion, question);
+    const related = tag && window.GFIELDConceptPaths?.studyForTags([tag]);
+    if (!related || !reviewAssetsReady(form.formId)) return null;
+    const displayLocale = studyLocale(locale);
+    const title = related.node.title[displayLocale] || related.node.title.ko;
+    const prefix = displayLocale === "en" ? "Study · " : displayLocale === "zh-Hans" ? "教材 · " : "교재 · ";
+    const newTab = displayLocale === "en" ? "opens in a new tab" : displayLocale === "zh-Hans" ? "在新标签页打开" : "새 탭에서 열기";
+    const url = new URL(related.node.href, window.location.href);
+    const context = new URLSearchParams({
+      study: "1",
+      studyGrade: String(studyGrade),
+      conceptPath: related.path.id,
+      conceptNode: related.node.id,
+      locale: displayLocale
+    });
+    for (const [key, value] of context) url.searchParams.set(key, value);
+    return {
+      href: url.pathname + url.search + url.hash,
+      text: prefix + title,
+      ariaLabel: `${prefix}${title} (${newTab})`
+    };
+  }
+  function updateStudyAnchor(link, question, locale) {
+    const related = studyDestination(question, locale);
+    if (!related) {
+      link.removeAttribute("href");
+      link.removeAttribute("aria-label");
+      link.removeAttribute("data-content-original");
+      link.removeAttribute("target");
+      link.removeAttribute("rel");
+      link.textContent = "";
+      return false;
+    }
+    link.href = related.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.dataset.contentOriginal = "";
+    link.textContent = related.text;
+    link.setAttribute("aria-label", related.ariaLabel);
+    return true;
+  }
+  function refreshReportStudyLinks() {
+    document.querySelectorAll("#question-evidence [data-sasmo-study-question]").forEach(function (link) {
+      updateStudyAnchor(link, Number(link.dataset.sasmoStudyQuestion), boardLanguage());
+    });
+  }
+  function reportStudyLink(question) {
+    const link = document.createElement("a");
+    link.className = "source-page-link study-course-link";
+    link.dataset.sasmoStudyQuestion = String(question);
+    return updateStudyAnchor(link, question, boardLanguage()) ? link : null;
+  }
+  function renderBoardStudyLink({ link, question, locale, isFinalStep, isBoardMode, rasterReady }) {
+    if (!isFinalStep || !isBoardMode || !rasterReady) {
+      updateStudyAnchor(link, null, locale);
+      return false;
+    }
+    return updateStudyAnchor(link, question, locale);
   }
   function focusPendingSetup() {
     const target = !activePdf || paperFingerprint !== form.sourceFingerprintSha256 ? paperFile : !activePack ? packFile : null;
@@ -776,6 +845,8 @@
         chip.append(solution);
       }
       if (workedQuestions?.[item.questionNumber]) chip.append(boardButton(item.questionNumber, false));
+      const studyLink = reportStudyLink(item.questionNumber);
+      if (studyLink) chip.append(studyLink);
     }
     chip.setAttribute("aria-label", `${item.questionNumber}번 ${outcomeLabels[item.outcome]}, 이번 득점 ${signedPoints(item.pointsEarned)}. ${reviewComment(item)}`);
     return chip;
