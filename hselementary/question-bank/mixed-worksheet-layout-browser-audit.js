@@ -105,7 +105,8 @@ async function inspect(page, label, columns) {
       await page.locator("#typeSearchInput").fill(name);
       await page.locator(`input[data-type-id="${id}"]`).check();
     }
-    await page.locator("#questionCountInput").fill("12");
+    await page.locator("#compositionOriginalCount").selectOption("0");
+    await page.locator("#compositionSimilarCount").selectOption("3");
     await page.locator("#generateButton").click();
     await page.evaluate(() => document.fonts.ready);
     snapshots.push(await inspect(page, "desktop", 2));

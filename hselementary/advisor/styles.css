@@ -35,3 +35,5 @@ button{min-height:44px}.type-row{min-height:48px}.text-button{min-height:44px;pa
 /* 2026-12-09: 문항을 고른 뒤(수업 화면)에 열린 단원이 눌려 아래 단원·유형으로 내려갈 수 없던 것을 고침 */
 .unit-list{grid-auto-rows:max-content;align-content:start}
 .unit-block{min-height:max-content}
+.unit-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px}.unit-toggle{min-width:0}.unit-kind-filters{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;padding:0 8px 0 0}.unit-kind-filter{min-height:27px;padding:2px 6px;border:1px solid #d4d0c4;border-radius:3px;background:#fffefb;color:#6d756a;font-size:10px;font-weight:750;line-height:1;white-space:nowrap;cursor:pointer}.unit-kind-filter:hover{border-color:#8fa18c;color:var(--green)}.unit-kind-filter.is-active{border-color:var(--green);background:var(--green);color:white}.unit-kind-filter:focus-visible{outline:2px solid #bf765a;outline-offset:2px}
+@media(max-width:700px){.unit-heading{grid-template-columns:minmax(0,1fr)}.unit-kind-filters{justify-content:flex-start;padding:0 8px 7px}}

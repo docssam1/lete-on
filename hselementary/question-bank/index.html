@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f3f5f4">
   <title>LETE-ON | 황소 초등 문제은행</title>
-  <link rel="stylesheet" href="./styles.css?v=20261207-silfix2">
+  <link rel="stylesheet" href="./styles.css?v=20261210-worksheet-composition">
   <link rel="stylesheet" href="./worksheet-tools.css?v=bank-20261015j">
   <link rel="stylesheet" href="./typography.css?v=bank-20260924a">
   <link rel="stylesheet" href="./source-5-2-u3-page25-mission2-copy-synthetic.css?v=grade52-u3-mission23-copy-20261030">
@@ -273,45 +273,26 @@
             <div class="catalog-empty" id="catalogEmpty" hidden>조건에 맞는 유형이 없습니다.</div>
           </section>
 
-          <aside class="composition-pane" id="workspacePanel" aria-label="문제 구성 설정">
+          <aside class="composition-pane" id="workspacePanel" aria-label="학습지 구성 설정">
             <header class="composition-head">
-              <span class="panel-kicker">문제 구성</span>
-              <h3>선택한 유형</h3>
+              <span class="panel-kicker">학습지 만들기</span>
+              <h3>학습지 구성</h3>
             </header>
+            <div class="composition-config" aria-label="학습지 문항 구성">
+              <p class="composition-sentence"><span class="composition-step">1)</span><span>대상 문제의 원본 문제</span><label class="sr-only" for="compositionOriginalCount">원본 문제 개수</label><select id="compositionOriginalCount" class="input-select"><option value="1" selected>1</option><option value="0">0</option></select><span>개와</span></p>
+              <p class="composition-sentence"><span class="composition-step">2)</span><span>유사문제</span><label class="sr-only" for="compositionSimilarCount">유사문제 개수</label><select id="compositionSimilarCount" class="input-select"><option value="0">0</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="30">30</option><option value="50">50</option><option value="100">100</option><option value="150">150</option></select><span>개로 학습지를 만듭니다.</span></p>
+              <p class="composition-sentence"><span class="composition-step">3)</span><span>유사문제 난이도는</span><label class="sr-only" for="compositionDifficulty">유사문제 난이도</label><select id="compositionDifficulty" class="input-select"><option value="-1">더 쉽게</option><option value="0" selected>그대로</option><option value="1">더 어렵게</option></select><span>출제합니다.</span></p>
+            </div>
+            <p id="compositionNotice" class="composition-notice" role="status" aria-live="polite" hidden></p>
+            <details class="difficulty-support-details" id="difficultySupportDetails">
+              <summary>난이도 변경 지원 현황</summary>
+              <p>생성기가 실제로 바꾸는 유형만 지원으로 셉니다. 지원하지 않는 유형은 그대로 출제합니다.</p>
+              <div id="difficultySupportStats" aria-live="polite">학년·학기·책별 지원 현황을 확인하려면 여기를 여세요.</div>
+            </details>
             <div class="selection-metrics" aria-label="선택 요약">
-              <div><span>유형</span><strong id="selectedTypeSummary">0개</strong></div>
-              <div><span>문항</span><strong id="selectedQuestionSummary">0문항</strong></div>
+              <div><span>선택한 유형</span><strong id="selectedTypeSummary">0개</strong></div>
+              <div><span>예상 문항</span><strong id="selectedQuestionSummary">0문항</strong></div>
             </div>
-
-            <div class="field-group count-field">
-              <div class="field-label">문항 수</div>
-              <div class="count-control">
-                <div class="count-presets" role="group" aria-label="문항 수 빠른 선택">
-                  <button type="button" data-count="8">8</button>
-                  <button type="button" data-count="12" class="is-active">12</button>
-                  <button type="button" data-count="20">20</button>
-                  <button type="button" data-count="25">25</button>
-                  <button type="button" data-count="30">30</button>
-                  <button type="button" data-count="40">40</button>
-                  <button type="button" data-count="50">50</button>
-                  <button type="button" data-count="75">75</button>
-                  <button type="button" data-count="100">100</button>
-                </div>
-                <label class="count-range" for="questionCountRange"><span class="sr-only">문항 수 슬라이더</span><input id="questionCountRange" type="range" min="1" max="150" step="1" value="12"><span class="count-range-scale" aria-hidden="true"><i>1</i><i>150</i></span></label>
-                <label class="count-input" for="questionCountInput"><span>직접 입력</span><input id="questionCountInput" class="input-number" type="number" min="1" max="150" step="1" value="12"></label>
-              </div>
-            </div>
-
-            <div class="field-group">
-              <span class="field-label">심화 문제 변형 단계</span>
-              <div class="segmented" id="difficultyFilter" role="group" aria-label="심화 문제 변형 단계">
-                <button type="button" class="segment" data-difficulty="-1">심화 쉬움</button>
-                <button type="button" class="segment is-active" data-difficulty="0">심화 기준</button>
-                <button type="button" class="segment" data-difficulty="1">심화 어려움</button>
-              </div>
-              <label class="mix-toggle" for="difficultyMixToggle"><input id="difficultyMixToggle" type="checkbox"><span>여러 난이도 섞기</span></label>
-            </div>
-
             <label class="field-group" for="studentNameInput">
               <span class="field-label">학생 이름</span>
               <input id="studentNameInput" class="input-text" type="text" maxlength="20" placeholder="로그인 이름 자동 입력" readonly aria-readonly="true">
@@ -327,7 +308,7 @@
         </div>
 
         <footer class="selection-footer">
-          <div class="selection-total"><span>선택한 유형</span><strong id="selectedTypeCount">0개</strong><i></i><span>생성 문항</span><strong id="selectedQuestionCount">0문항</strong></div>
+          <div class="selection-total"><span>선택한 유형</span><strong id="selectedTypeCount">0개</strong><i></i><span>예상 문항</span><strong id="selectedQuestionCount">0문항</strong></div>
           <p id="selectionCapacityNotice" class="selection-capacity-notice" role="status" aria-live="polite" hidden></p>
           <button id="mobileSettingsButton" class="mobile-settings-button" type="button">문제 설정</button>
           <button id="generateButton" class="primary-button generate-button" type="button">문제 구성하기 →</button>
@@ -359,7 +340,7 @@
       <div class="review-layout">
         <aside class="review-sidebar" aria-label="선택한 문제 목록">
           <header class="worksheet-head">
-            <div><span>LETE-ON ELEMENTARY</span><h2 id="worksheetTitle">맞춤 유사문제</h2><p id="worksheetMeta"></p></div>
+            <div><span>LETE-ON ELEMENTARY</span><h2 id="worksheetTitle">학습지</h2><p id="worksheetMeta"></p><p id="worksheetCompositionNotice" class="worksheet-composition-notice" role="status" aria-live="polite" hidden></p></div>
             <dl><div><dt>이름</dt><dd id="worksheetStudent"></dd></div></dl>
           </header>
           <section class="review-selected">
@@ -1272,6 +1253,6 @@
   <script defer src="./source-4-1-simhwa-originals-u6e.js?v=20261210-u6e3"></script>
   <script defer src="./source-4-1-simhwa-originals-u6f.js?v=20261209-u6f1"></script>
   <script defer src="./source-4-1-simhwa-u6f-generator.js?v=20261209-u6f1"></script>
-  <script defer src="./app.js?v=20261208-textbook-original"></script>
+  <script defer src="./app.js?v=20261210-worksheet-composition"></script>
 </body>
 </html>

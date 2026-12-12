@@ -1886,3 +1886,31 @@ svg.geometry-diagram.source62-overlap-area{aspect-ratio:280/320;width:min(230px,
 .geometry-diagram.polygon-diagonal[data-outline-visible="false"]{width:min(190px,100%);height:auto}
 /* 묶음(g)에 정한 얼굴 칠이 공통 도형 규칙(fill:none)에 지워지지 않게 한다. */
 .geometry-diagram g[data-pet] :where(circle,ellipse,path,polygon):not([fill]){fill:inherit}.geometry-diagram g[data-pet] circle[fill="#353535"]{fill:#353535}
+
+/* Per-type worksheet composition controls; the tint is confined to the settings panel. */
+.composition-config{display:grid;gap:7px;margin:14px 0 8px;padding:12px;border:1px solid #d5dfdc;border-radius:5px;background:#f2f5f4}
+.composition-sentence{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0;margin:0;color:#263d40;font-size:12px;font-weight:700;line-height:1.55}
+.composition-step{flex:0 0 23px;color:#58716e;font-variant-numeric:tabular-nums}
+.composition-sentence .input-select{flex:0 0 auto;width:auto;min-width:62px;max-width:100%;min-height:34px;padding:0 25px 0 9px;border-color:#b9c9c5;border-radius:3px;background-color:#fff;text-align:center}
+.composition-sentence label.sr-only{position:absolute}
+.composition-notice,.worksheet-composition-notice{margin:8px 0 0;color:#8b4028;font-size:11px;font-weight:750;line-height:1.5;overflow-wrap:anywhere}
+.composition-notice[hidden],.worksheet-composition-notice[hidden]{display:none}
+.difficulty-support-details{margin:8px 0 2px;padding:8px 10px;border:1px solid #dbe3e0;border-radius:4px;background:#fff;color:#526568;font-size:10px;line-height:1.5}
+.difficulty-support-details summary{color:#31545a;font-weight:850;cursor:pointer}
+.difficulty-support-details>p{margin:7px 0;color:#738284}
+#difficultySupportStats{display:grid;gap:5px;max-height:210px;overflow:auto}
+.difficulty-support-row{padding-top:5px;border-top:1px solid #e8edeb}
+.difficulty-support-row strong,.difficulty-support-row span{display:block}
+.difficulty-support-row strong{color:#31484b;font-size:10px}
+.difficulty-support-row span{color:#637477;font-variant-numeric:tabular-nums}
+@media screen and (max-width:700px){
+  .composition-config{margin-top:12px;padding:11px 9px}
+  .composition-sentence{gap:4px;font-size:12px}
+  .composition-step{flex-basis:22px}
+  .composition-sentence .input-select{min-width:58px;min-height:36px;padding-right:22px;padding-left:7px}
+  .difficulty-support-details{font-size:11px}
+  #difficultySupportStats{max-height:120px}
+  .composition-pane>.selected-types{order:1;margin-top:12px}
+  .composition-pane>label[for="studentNameInput"]{order:2}
+  .composition-pane>.switch-row{order:3}
+}
