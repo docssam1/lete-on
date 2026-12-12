@@ -485,3 +485,13 @@ footer { min-height: 80px; padding: 20px max(20px, calc((100vw - 1240px) / 2)); 
   .paper-board[data-question="17"] .paper-board-ink { grid-area: calculation; }
   .paper-board[data-question="17"] [data-board="table"] { grid-area: counts; }
 }
+
+.paper-board-diagram text.dial-label { font-size: 5px; }
+.paper-board[data-question="9"] [data-board="practice-diagram"] svg { max-height: 158px; }
+.paper-board[data-question="9"] .paper-board-choices > div { grid-template-columns: repeat(4, minmax(44px, 1fr)); }
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .paper-board[data-question="15"][data-step="2"] .paper-board-source {
+    max-width: calc(var(--paper-crop-ratio, 1) * 88px);
+  }
+}

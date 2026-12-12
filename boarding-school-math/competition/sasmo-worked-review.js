@@ -128,6 +128,126 @@
     ]
   };
 
+  // A face is identified by the positions of the two hands and small disc relative to its printed dial.
+  const topViewPoints = {
+    north: [0, -14], northEast: [11, -11], east: [14, 0], southEast: [10, 10],
+    south: [0, 14], southWest: [-10, 10], west: [-14, 0], northWest: [-10, -10]
+  };
+  function clockView(originX, originY, positions, oblique) {
+    const project = ([x, y], depth = 0) => oblique
+      ? [originX + .82 * (x - y), originY + .4 * (x + y) + depth]
+      : [originX + x, originY + y + depth];
+    const outline = [[-24, -24], [24, -24], [24, 24], [-24, 24]];
+    const edge = (a, b) => line(...project(a), ...project(b));
+    const fillSide = (a, b) => path("M" + [
+      project(a), project(b), project(b, 9), project(a, 9)
+    ].map(pair => pair.join(" ")).join(" L") + " Z", "shade");
+    const face = path("M" + outline.map(point => project(point).join(" ")).join(" L") + " Z");
+    const dial = [
+      [[0, -21], "12"], [[21, 0], "3"], [[0, 21], "6"], [[-21, 0], "9"]
+    ].map(([position, numeral]) => {
+      const [x, y] = project(position);
+      return ["text", { x, y: y + 1.5, "text-anchor": "middle", class: "dial-label" }, numeral];
+    });
+    const [longHand, shortHand, smallDisc] = positions.map(position => topViewPoints[position]);
+    const [discX, discY] = project(smallDisc.map(value => value * .75));
+    return [
+      ...(oblique ? [fillSide(outline[1], outline[2]), fillSide(outline[2], outline[3])] : []),
+      face,
+      ...[edge([-16, -16], [16, -16]), edge([16, -16], [16, 16]), edge([16, 16], [-16, 16]), edge([-16, 16], [-16, -16])],
+      ...dial,
+      line(...project([0, 0]), ...project(longHand), "blue"),
+      line(...project([0, 0]), ...project(shortHand.map(value => value * .65)), "warm"),
+      ["circle", { cx: discX, cy: discY, r: 2.8, class: "shade" }]
+    ];
+  }
+  const clockPractice = {
+    viewBox: [0, 0, 232, 145],
+    label: tr(
+      "기준은 긴 바늘이 12, 짧은 바늘이 3, 작은 원이 왼쪽 아래입니다. A는 긴 바늘이 12, 짧은 바늘이 6, 작은 원이 왼쪽 아래입니다. B는 긴 바늘이 12, 짧은 바늘이 3, 작은 원이 오른쪽 아래입니다. C는 긴 바늘이 12, 짧은 바늘이 3, 작은 원이 왼쪽 아래입니다. D는 긴 바늘이 9, 짧은 바늘이 3, 작은 원이 왼쪽 아래입니다.",
+      "The reference has the long hand at 12, the short hand at 3 and the disc below left. A has the hands at 12 and 6 with the disc below left. B has the hands at 12 and 3 with the disc below right. C has the hands at 12 and 3 with the disc below left. D has the hands at 9 and 3 with the disc below left.",
+      "参照图的长针指12、短针指3，小圆片在左下方。A的两根针分别指12和6，小圆片在左下方；B的两根针分别指12和3，小圆片在右下方；C的两根针分别指12和3，小圆片在左下方；D的两根针分别指9和3，小圆片在左下方。"
+    ),
+    shapes: [
+      ...clockView(30, 58, ["north", "east", "southWest"], false),
+      ...clockView(101, 29, ["north", "south", "southWest"], true),
+      ...clockView(186, 29, ["north", "east", "southEast"], true),
+      ...clockView(101, 97, ["north", "east", "southWest"], true),
+      ...clockView(186, 97, ["west", "east", "southWest"], true),
+      label(101, 69, "A"), label(186, 69, "B"), label(101, 137, "C"), label(186, 137, "D")
+    ]
+  };
+
+  const clockChanges = [48, 49, 50];
+  const polar = (cx, cy, radius, degrees) => {
+    const angle = degrees * Math.PI / 180;
+    return [cx + radius * Math.sin(angle), cy - radius * Math.cos(angle)];
+  };
+  const circle = (cx, cy, r, ink = "") => ["circle", { cx, cy, r, class: ink }];
+  const clockComparison = {
+    viewBox: [0, 0, 184, 69],
+    label: tr("시계. 9시 48분에는 6도, 9시 49분에는 0.5도, 9시 50분에는 5도 차이가 납니다.", "Clock hand gaps: 6° at 9:48, 0.5° at 9:49 and 5° at 9:50.", "两针夹角：9点48分为6°，9点49分为0.5°，9点50分为5°。"),
+    shapes: clockChanges.flatMap((minute, index) => {
+      const x = 32 + 60 * index;
+      const y = 23;
+      const hourAngle = 270 + minute / 2;
+      const minuteAngle = 6 * minute;
+      return [
+        circle(x, y, 21),
+        ...Array.from({ length: 12 }, (_, i) => line(...polar(x, y, 17, i * 30), ...polar(x, y, 20, i * 30))),
+        line(x, y, ...polar(x, y, 18, minuteAngle), "blue"),
+        line(x, y, ...polar(x, y, 12, hourAngle), "warm"),
+        label(x, 55, "9:" + minute),
+        label(x, 64, Math.abs(hourAngle - minuteAngle) + "°")
+      ];
+    })
+  };
+  const fruitColumns = [tr("오렌지", "Oranges", "橙子"), tr("사과", "Apples", "苹果"), tr("배", "Pears", "梨"), tr("바나나", "Bananas", "香蕉")];
+  const fruitDifference = {
+    viewBox: [0, 0, 152, 48],
+    label: tr("나머지 과일 21칸과 바나나 29칸을 맞대어 오른쪽에 남는 8칸을 표시했습니다.", "The other fruits span 21 parts. The bananas span 29. The extra 8 parts are marked at the right.", "其他水果共21份，香蕉有29份，右侧标出多出的8份。"),
+    shapes: [
+      rect(4, 4, 50, 13, "blue"), label(29, 14, "10"),
+      rect(54, 4, 40, 13, "blue"), label(74, 14, "8"),
+      rect(94, 4, 15, 13, "blue"), label(101.5, 14, "3"),
+      rect(4, 24, 105, 13, "shade"), label(56, 34, "21"),
+      rect(109, 24, 40, 13, "warm"), label(129, 34, "+8"),
+      line(109, 2, 109, 41, "guide")
+    ]
+  };
+  const variableX = "<mi>x</mi>";
+  const pageColumns = [tr("쪽번호", "Page number", "页码"), tr("쪽수", "Pages", "页数"), tr("숫자 개수", "Digits used", "数字个数")];
+  const pageRows = [["1–9", "9", "9"], ["10–99", "90", "180"], ["100–x", "x − 99", "3(x − 99)"]];
+  const candleParts = {
+    viewBox: [0, 0, 146, 34],
+    label: tr("8칸 가운데 7칸이 남고 1칸이 탄 B의 높이", "Candle B, split into eight equal parts with seven remaining and one burnt", "蜡烛B分成八等份，剩下七份，烧掉一份"),
+    shapes: [
+      ...Array.from({ length: 8 }, (_, index) => rect(5 + 17 * index, 4, 17, 13, index === 7 ? "warm" : "blue")),
+      line(5, 22, 124, 22),
+      line(5, 18, 5, 22),
+      line(124, 18, 124, 22),
+      label(64.5, 32, "154 mm")
+    ]
+  };
+  const placeColumns = [tr("백의 자리", "Hundreds", "百位"), tr("십의 자리", "Tens", "十位"), tr("일의 자리", "Ones", "个位")];
+  const digitWindows = ["891", "912", "123"];
+  const digitRing = {
+    viewBox: [0, 0, 133, 77],
+    label: tr("원 위에 1부터 9까지 시계 방향으로 놓은 예. 891, 912, 123에서 1이 들어가는 자리가 다릅니다.", "Digits 1 to 9 arranged clockwise. The digit 1 has a different place in 891, 912 and 123.", "1到9按顺时针排成一圈。891、912、123中的1在不同数位。"),
+    shapes: [
+      circle(43, 38, 32),
+      ...Array.from({ length: 9 }, (_, index) => {
+        const [x, y] = polar(43, 38, 25, index * 40);
+        return index ? [label(x, y + 3, String(index + 1))] : [circle(x, y, 6.5, "warm"), label(x, y + 3.5, "1")];
+      }).flat(),
+      ...digitWindows.flatMap((digits, row) => [...digits].flatMap((digit, col) => {
+        const x = 93 + col * 13;
+        const y = 20 + row * 18;
+        return digit === "1" ? [rect(x - 6, y - 9, 12, 12, "warm"), label(x, y, digit)] : [label(x, y, digit)];
+      }))
+    ]
+  };
+
   const questions2020 = {
     1: {
       crop: [65, 123, 370, 163],
@@ -410,6 +530,128 @@
         solutionMath: [digitSum + equals + number(18) + minus + number(12) + equals + number(6)]
       }
     },
+    9: {
+      crop: [63, 284, 457, 431],
+      title: tr("위에서 본 시계 고르기", "Match the clock from above", "找出相同的俯视图"),
+      hint: tr("위에서 내려다보면 옆면은 보이지 않습니다. 시계 숫자를 기준으로 바늘과 작은 원의 위치를 살펴보세요.", "From above, the side faces disappear. Use the dial numbers to compare the hands and the small disc.", "从上方看时，侧面看不见。参照钟面数字，比较钟针和小圆盘的位置。"),
+      steps: [
+        {
+          title: tr("기준 시계에서 네 곳을 찾기", "Find four features on the reference", "找出参照图上的四个特征"),
+          text: tr("분침은 XII, 시침은 II를 가리킵니다. 가는 초침은 XI와 XII 사이에 있고 작은 원은 중심에서 왼쪽 아래에 있습니다.", "The minute hand points to XII, the hour hand to II, and the thin second hand lies between XI and XII. The small disc is below and to the left of the centre.", "分针指向XII，时针指向II，细秒针在XI与XII之间。小圆盘在钟面中心的左下方。"),
+          crop: [389, 295, 130, 125],
+          marks: ["M455 351 V322 M459 351 L479 339", "M451 352 L442 323 M432 374 a11 11 0 1 1 22 0 a11 11 0 1 1 -22 0"]
+        },
+        {
+          title: tr("A의 초침과 B의 작은 원 비교하기", "Compare A's second hand and B's small disc", "比较A的秒针和B的小圆盘"),
+          text: tr("A의 초침은 V와 VI 사이에 있습니다. B의 작은 원은 V와 VI 쪽에 있습니다. 각각 기준 시계와 다른 위치입니다.", "In A the second hand lies between V and VI. In B the small disc is near V and VI. Both positions differ from the reference.", "A的秒针在V和VI之间。B的小圆盘靠近V和VI。这两个位置分别与参照图不同。"),
+          crop: [74, 412, 249, 146],
+          marks: ["M117 431 Q128 425 138 428", "M266 449 a9 6 0 1 1 18 0 a9 6 0 1 1 -18 0"]
+        },
+        {
+          title: tr("C의 시침 확인하기", "Check the hour hand in C", "检查C的时针"),
+          text: tr("C의 시침은 VI를 가리킵니다. 기준 시계의 시침은 II를 가리키므로 C를 제외합니다.", "The hour hand in C points to VI. The reference hour hand points to II, so C does not match.", "C的时针指向VI，而参照图的时针指向II，因此排除C。"),
+          crop: [325, 412, 119, 146],
+          marks: ["M385 448 L395 439 M391 432 Q397 431 403 436"]
+        },
+        {
+          title: tr("E의 분침 확인하기", "Check the minute hand in E", "检查E的分针"),
+          text: tr("E의 분침은 II를 가리킵니다. 기준 시계의 분침은 XII를 가리킵니다.", "The minute hand in E points to II. The reference minute hand points to XII.", "E的分针指向II，参照图的分针指向XII。"),
+          crop: [199, 567, 123, 146],
+          marks: ["M262 600 L280 595 M276 591 Q282 592 284 597"]
+        },
+        {
+          title: tr("D의 네 위치 맞춰 보기", "Check all four features in D", "核对D的四个特征"),
+          text: tr("D에서는 분침과 시침, 초침과 작은 원이 모두 기준 시계와 같은 위치에 있습니다. 숫자를 기준으로 맞추면 위에서 본 모양이 같습니다.", "In D all three hands and the small disc match the reference when you line up the dial numbers. The top views match.", "对齐钟面数字后，D的三根针和小圆盘位置都与参照图相同，所以俯视图一致。"),
+          crop: [73, 567, 123, 146],
+          marks: ["M130 605 L157 605 M135 628 L146 638", "M115 601 a9 7 0 1 1 18 0 a9 7 0 1 1 -18 0"]
+        }
+      ],
+      practice: {
+        question: tr("왼쪽 기준 시계에 맞는 것을 고르세요. 보기의 시계를 위에서 보았을 때, 숫자를 기준으로 두 바늘과 작은 원의 위치가 모두 같아야 합니다.", "Which clock matches the reference on the left when viewed from above? Compare both hands and the small disc using the dial numbers.", "从上面看，哪一个钟与左边的参照图相同？请按钟面数字比较两根钟针和小圆盘。"),
+        diagram: clockPractice,
+        options: ["A", "B", "C", "D"],
+        answer: "C",
+        hint: tr("12를 찾은 다음 두 바늘이 각각 어느 숫자를 가리키는지 살펴보세요.", "Find 12 first, then compare the number each hand points to.", "先找出12，再比较每根针指向哪个数字。"),
+        solution: tr("C는 긴 바늘이 12, 짧은 바늘이 3을 가리키고 작은 원은 왼쪽 아래에 있습니다. 세 위치가 모두 일치합니다.", "In C the long hand is at 12, the short hand is at 3 and the small disc is below left. All three features match.", "C的长针指12，短针指3，小圆盘在左下方。三个位置都相同。")
+      }
+    },
+    10: {
+      crop: [65, 76, 465, 240],
+      title: tr("전체를 같은 칸 수로 놓고 비 비교하기", "Compare ratios using the same whole", "把总数化成相同份数再比较"),
+      hint: tr("초콜릿을 더 먹어도 처음 봉지에 들어 있던 전체 개수는 바뀌지 않습니다.", "Eating more pieces changes the two parts. The total originally in the bag stays the same.", "多吃几颗会改变已吃和剩下的数量，袋里原有的总数不变。"),
+      steps: [
+        {
+          title: tr("먹은 양과 남은 양을 표로", "Put the eaten and remaining parts in a table", "用表表示已吃和剩下的份数"),
+          text: tr("처음 비는 3:5이므로 전체는 8칸입니다. 더 먹은 뒤에는 7:5이므로 전체는 12칸입니다. 표의 전체 두 칸은 같은 개수를 뜻합니다.", "The first ratio is 3:5, giving 8 parts. The second is 7:5, giving 12 parts. Both totals represent the same number of pieces.", "第一次的比是3:5，总共8份。多吃后，比是7:5，总共12份。两次的总数代表相同的颗数。"),
+          crop: [65, 107, 465, 83],
+          marks: ["M409 146 Q424 152 439 146", "M276 168 Q290 173 302 168"],
+          table: {
+            columns: [tr("때", "Stage", "时刻"), tr("먹은 양", "Eaten", "已吃"), tr("남은 양", "Left", "剩下"), tr("전체", "Total", "总数")],
+            rows: [[tr("처음", "First", "第一次"), "3", "5", "8"], [tr("더 먹은 뒤", "After", "多吃后"), "7", "5", "12"]]
+          }
+        },
+        {
+          title: tr("전체를 24칸으로 맞추기", "Make both totals 24 parts", "把总数都化成24份"),
+          text: tr("첫째 줄의 수에 3을, 둘째 줄의 수에 2를 곱합니다. 전체가 24칸으로 같아지니 먹은 양은 9칸에서 14칸으로 늘었습니다.", "Multiply the first row by 3 and the second by 2. Both totals are now 24 parts, and the eaten share increases from 9 parts to 14.", "第一行各数乘3，第二行各数乘2。总数都是24份时，已吃的量从9份增加到14份。"),
+          crop: [65, 107, 465, 83],
+          marks: ["M409 145 H438", "M276 168 H304", "M499 146 H518"],
+          table: {
+            columns: [tr("때", "Stage", "时刻"), tr("먹은 양", "Eaten", "已吃"), tr("남은 양", "Left", "剩下"), tr("전체", "Total", "总数")],
+            rows: [[tr("처음", "First", "第一次"), "9", "15", "24"], [tr("더 먹은 뒤", "After", "多吃后"), "14", "10", "24"]]
+          }
+        },
+        {
+          title: tr("한 칸의 개수에서 전체 구하기", "Use one part to find the total", "先求一份，再求总数"),
+          text: tr("늘어난 5칸이 50개에 해당합니다. 한 칸은 10개이므로 전체 24칸은 240개입니다.", "The extra 5 parts represent 50 pieces. Each part is 10 pieces, so 24 parts represent 240 pieces.", "增加的5份是50颗，所以每份10颗，24份就是240颗。"),
+          crop: [65, 107, 465, 83],
+          marks: ["M499 146 Q509 151 518 146"],
+          math: [number(50) + divide + open + number(14) + minus + number(9) + close + equals + number(10),
+            number(24) + multiply + number(10) + equals + number(240)]
+        }
+      ],
+      practice: {
+        question: tr("한 봉지에서 먹은 초콜릿과 남은 초콜릿의 개수의 비는 1:3이었습니다. 45개를 더 먹은 뒤에는 5:3이 되었습니다. 처음 봉지에 초콜릿이 몇 개 있었나요?", "The ratio of pieces eaten to pieces left in a bag was 1:3. After 45 more pieces were eaten, the ratio was 5:3. How many pieces were in the bag at the start?", "一袋巧克力中，已吃颗数与剩下颗数的比是1:3。再吃45颗后，这个比变成5:3。袋里原来有多少颗？"),
+        answer: "120",
+        hint: tr("두 경우 모두 처음 봉지의 전체를 8칸으로 맞추세요.", "Use 8 parts for the original total in both ratios.", "把两个比的总份数都化成8份。"),
+        solution: tr("전체를 8칸으로 맞추면 먹은 양은 2칸에서 5칸이 됩니다. 늘어난 3칸이 45개이므로 8칸은 120개입니다.", "Out of 8 parts, the amount eaten grows from 2 to 5 parts. The extra 3 parts are 45 pieces, so 8 parts are 120 pieces.", "总份数化成8份后，已吃的量从2份变成5份。增加的3份是45颗，所以8份是120颗。"),
+        solutionMath: [number(45) + divide + number(3) + multiply + number(8) + equals + number(120)]
+      }
+    },
+    11: {
+      crop: [65, 408, 465, 224],
+      title: tr("시곗바늘 끝이 지나간 거리", "Distance travelled by the tips of clock hands", "钟针尖端走过的距离"),
+      hint: tr("시곗바늘 끝이 한 바퀴 돌면 바늘 길이를 반지름으로 하는 원의 둘레만큼 이동합니다.", "In one turn, a hand's tip travels around a circle whose radius is the length of the hand.", "钟针转一圈，针尖走完一个圆的周长。圆的半径就是针长。"),
+      steps: [
+        {
+          title: tr("두 바늘 길이를 반지름으로 쓰기", "Use each hand as a radius", "用两根钟针的长度表示半径"),
+          text: tr("시침이 r cm라면 분침은 3r cm입니다. 한 바퀴에 시침 끝은 2πr cm, 분침 끝은 6πr cm를 이동합니다.", "If the hour hand is r cm long, the minute hand is 3r cm long. In one turn their tips travel 2πr cm and 6πr cm, respectively.", "设时针长r厘米，分针就长3r厘米。各转一圈时，时针尖走2πr厘米，分针尖走6πr厘米。"),
+          crop: [65, 437, 465, 65],
+          marks: ["M271 457 Q312 462 358 457"],
+          math: [number(2) + "<mi>π</mi><mi>r</mi>" + mathGap + number(2) + "<mi>π</mi>" + multiply + number(3) + "<mi>r</mi>" + equals + number(6) + "<mi>π</mi><mi>r</mi>"]
+        },
+        {
+          title: tr("24시간에 도는 횟수 구하기", "Count the turns in 24 hours", "数24小时内转过的圈数"),
+          text: tr("시침은 12시간에 한 바퀴 돌아 24시간에 2회 돕니다. 분침은 한 시간에 한 바퀴 돌아 24회 돕니다. 각각 원 둘레에 회전 수를 곱해 더합니다.", "The hour hand turns once every 12 hours, making 2 turns. The minute hand turns once an hour, making 24. Multiply each circumference by its turns and add.", "时针每12小时转一圈，24小时转2圈。分针每小时转一圈，转24圈。用各自的周长乘圈数，再相加。"),
+          crop: [65, 437, 465, 65],
+          marks: ["M454 457 Q481 462 511 457"],
+          math: [number(2) + multiply + number(2) + "<mi>π</mi><mi>r</mi>" + plus + number(24) + multiply + number(6) + "<mi>π</mi><mi>r</mi>" + equals + number(148) + "<mi>π</mi><mi>r</mi>"]
+        },
+        {
+          title: tr("거리 합에서 시침 길이 구하기", "Find the hour-hand length from the total distance", "根据总路程求时针长"),
+          text: tr("거리의 합은 1036π cm입니다. 양쪽을 π로 나눈 뒤 1036을 148로 나누면 시침 길이는 7 cm입니다.", "The total distance is 1036π cm. Divide both sides by π, then divide 1036 by 148 to find 7 cm.", "总路程为1036π厘米。两边先除以π，再用1036除以148，时针长7厘米。"),
+          crop: [65, 437, 465, 65],
+          marks: ["M302 478 Q327 482 355 478"],
+          math: [number(1036) + equals + number(148) + "<mi>r</mi>", "<mi>r</mi>" + equals + number(1036) + divide + number(148) + equals + number(7) + unit("cm")]
+        }
+      ],
+      practice: {
+        question: tr("어느 시계의 분침 길이는 시침의 4배입니다. 24시간 동안 두 바늘의 끝이 이동한 거리의 합이 980π cm일 때 시침 길이는 몇 cm인가요?", "A clock's minute hand is four times as long as its hour hand. In 24 hours the two tips together travel 980π cm. How long, in centimetres, is the hour hand?", "一只钟的分针长度是时针的4倍。24小时内，两根针的针尖共走过980π厘米。时针长多少厘米？"),
+        answer: "5",
+        hint: tr("시침 길이를 r cm로 두고 두 원의 둘레와 회전 수를 함께 생각하세요.", "Call the hour-hand length r cm. Use the two circumferences and their respective turn counts.", "设时针长r厘米。分别找两个圆的周长与对应的圈数。"),
+        solution: tr("시침 끝은 2πr cm를 두 번, 분침 끝은 8πr cm를 24번 이동합니다. 그 합인 196πr이 980π이므로 시침은 5 cm입니다.", "The hour tip travels 2πr cm twice. The minute tip travels 8πr cm 24 times. The sum is 196πr, so 980 ÷ 196 gives 5 cm.", "时针尖每圈走2πr厘米，共两圈；分针尖每圈走8πr厘米，共24圈。合计196πr等于980π，所以时针长5厘米。"),
+        solutionMath: [number(980) + divide + number(196) + equals + number(5) + unit("cm")]
+      }
+    },
     12: {
       crop: [65, 76, 462, 218],
       title: tr("공통인수로 끝의 0 세기", "Use a common factor to count trailing zeros", "提取公因数，数末尾的零"),
@@ -520,6 +762,40 @@
         answer: "D",
         hint: tr("A가 결선에 오르지 않았어요. 그러면 E와 F는 둘 다 결선에 올랐을까요?", "A is not a finalist. What does that tell you about E and F?", "A没入围。想一想，E和F都入围了吗？"),
         solution: tr("A와 B가 빠지므로 E와 F는 둘 다 결선에 올랐습니다. 결선의 파란 카드는 하나뿐이라 같은 색인 E와 F는 둘 다 노란색입니다. B도 노란색입니다. A와 D까지 노란색이면 C만 파란색이 되어 파란 카드가 두 장이라는 조건에 어긋납니다. A와 D가 파란색이고, A는 결선에 오르지 않았으므로 답은 D입니다.", "A and B are out, so E and F are both finalists. They share a colour and only one finalist has a blue card, so both have yellow cards. B is yellow too. If A and D were also yellow, only C could be blue. There are two blue cards, so A and D must be blue. A is out, leaving D.", "A和B都没入围，所以E和F都入围。E和F的卡同色，入围作品中只有1件贴蓝卡，所以E和F都贴黄卡。B也贴黄卡。如果A和D也贴黄卡，就只有C贴蓝卡。因为蓝卡有两张，A和D都贴蓝卡。A没入围，所以答案是D。")
+      }
+    },
+    15: {
+      crop: [65, 438, 440, 178],
+      title: tr("시침과 분침이 가장 가까운 시각", "When the clock hands are closest", "时针与分针最接近的时刻"),
+      hint: tr("시침도 분침이 움직이는 동안 조금씩 움직입니다. 두 바늘이 1분 동안 각각 몇 도 움직이는지 구하세요.", "The hour hand moves while the minute hand is moving. Find how many degrees each turns in one minute.", "分针转动时时针也在转动。先求两根针每分钟各转多少度。"),
+      steps: [
+        {
+          title: tr("두 바늘의 1분 회전각", "Find how far each hand turns in one minute", "求两根针每分钟转过的角度"),
+          text: tr("분침은 60분에 360°, 시침은 60분에 30° 움직입니다. 1분 동안 움직이는 각은 각각 6°와 0.5°입니다.", "In 60 minutes the minute hand turns 360° and the hour hand turns 30°. In one minute they turn 6° and 0.5°, respectively.", "60分钟内，分针转360°，时针转30°。所以每分钟分别转6°和0.5°。"),
+          crop: [65, 459, 440, 45],
+          marks: ["M334 479 Q397 483 468 479"],
+          math: [number(360) + divide + number(60) + equals + number(6) + unit("°") + mathGap + number(30) + divide + number(60) + equals + number(0.5) + unit("°")]
+        },
+        {
+          title: tr("9시부터 벌어진 각을 좁히기", "Close the starting gap at 9 o’clock", "缩小9点整时的角度差"),
+          text: tr("12시 방향에서 시계 방향으로 잰 시침의 각은 270°에서 시작합니다. 분침이 1분에 5.5°씩 따라잡으므로 처음 만나는 때는 9시에서 49분보다 약간 지난 때입니다.", "Measured clockwise from 12, the hour hand starts at 270°. The minute hand gains 5.5° a minute. Its first catch-up is just over 49 minutes after 9 o’clock.", "从12点方向顺时针量，时针从270°开始。分针每分钟追近5.5°，所以两针第一次重合是在9点过了略多于49分钟时。"),
+          crop: [77, 501, 66, 111],
+          marks: ["M110 516 V604"],
+          math: [number(270) + divide + number(5.5) + equals + frac(540, 11)]
+        },
+        {
+          title: tr("보기의 시각에서 두 바늘 각 비교하기", "Compare the gaps at the listed times", "比较各选项中的两针夹角"),
+          text: tr("9시 49분에는 두 바늘 사이가 0.5°입니다. 앞뒤인 9시 48분의 6°, 9시 50분의 5°보다 작고 그보다 더 떨어진 시각의 각은 더 큽니다.", "At 9:49 the gap is 0.5°. It is smaller than 6° at 9:48 or 5° at 9:50. The times farther away have larger gaps.", "9点49分两针相差0.5°，比9点48分的6°和9点50分的5°都小。离重合时刻更远，角度差也较大。"),
+          crop: [77, 521, 66, 70],
+          marks: ["M89 564 Q108 568 136 564"],
+          diagram: clockComparison
+        }
+      ],
+      practice: {
+        question: tr("7시 36분, 37분, 38분, 39분, 40분 중 두 시곗바늘 사이의 각이 가장 작은 때는 7시 몇 분인가요? 분만 쓰세요.", "Of 7:36, 7:37, 7:38, 7:39 and 7:40, at which time is the angle between the hands smallest? Enter just the minutes.", "7点36分、37分、38分、39分和40分中，哪一刻两根钟针的夹角最小？只填分钟数。"),
+        answer: "38",
+        hint: tr("7시 정각에 시침은 12시 방향에서 시계 방향으로 210°만큼 떨어져 있습니다.", "At 7 o’clock the hour hand is 210° clockwise from 12.", "7点整时，从12点方向顺时针量到时针是210°。"),
+        solution: tr("분침이 1분에 5.5°씩 따라잡습니다. 38분 동안 209°를 따라잡아 1°가 남고, 39분에는 4.5°만큼 앞섭니다. 나머지 시각은 더 멉니다.", "The minute hand gains 5.5° each minute. After 38 minutes it has gained 209°, leaving 1°. At 39 minutes it is already 4.5° ahead. The other times have larger gaps.", "分针每分钟追近5.5°。38分钟追近209°，还相差1°；到39分钟已领先4.5°。其余时刻的夹角更大。")
       }
     },
     16: {
@@ -650,6 +926,112 @@
         solutionMath: [frac(1, 4) + multiply + open + frac(1, 4) + minus + frac(1, 32) + close + equals + frac(7, 128)]
       }
     },
+    19: {
+      crop: [65, 326, 467, 140],
+      title: tr("과일의 개수를 같은 단위로 나타내기", "Use the same unit for every fruit", "用相同的份数表示水果数量"),
+      hint: tr("사과가 두 비에 모두 들어갑니다. 두 곳에서 사과의 칸 수를 8로 맞추세요.", "Apples occur in both ratios. Give apples 8 parts in both.", "苹果出现在两个比中。先把两个比中的苹果都化成8份。"),
+      steps: [
+        {
+          title: tr("사과 8칸에 다른 과일 맞추기", "Match both ratios at 8 parts for apples", "让两个比中的苹果都是8份"),
+          text: tr("오렌지 5칸에 사과 4칸이라는 비를 두 배로 바꿉니다. 사과 8칸에 오렌지는 10칸, 배는 3칸입니다.", "Double the ratio of 5 parts oranges to 4 parts apples. With 8 parts apples there are 10 parts oranges and 3 parts pears.", "把橙子5份、苹果4份的比同时乘2。苹果是8份时，橙子是10份，梨是3份。"),
+          crop: [65, 350, 463, 52],
+          marks: ["M264 376 H273", "M304 398 H332"],
+          table: { columns: fruitColumns, rows: [["10", "8", "3", "—"]] }
+        },
+        {
+          title: tr("전체와 바나나 칸 수 구하기", "Find the whole and the banana share", "求总份数和香蕉的份数"),
+          text: tr("오렌지 10칸은 전체의 20%, 즉 5분의 1입니다. 전체가 50칸이므로 나머지 바나나는 29칸입니다.", "The 10 orange parts are 20%, or one fifth, of the whole. The whole is 50 parts, leaving 29 parts for bananas.", "橙子10份占总数的20%，也就是五分之一。总数是50份，剩下的香蕉占29份。"),
+          crop: [65, 400, 465, 66],
+          marks: ["M94 420 Q107 424 121 420"],
+          table: { columns: fruitColumns, rows: [["10", "8", "3", "29"]] },
+          math: [number(50) + minus + open + number(10) + plus + number(8) + plus + number(3) + close + equals + number(29)]
+        },
+        {
+          title: tr("8칸 차이를 실제 개수로 바꾸기", "Use the 8-part difference to find the count", "用相差的8份求实际数量"),
+          text: tr("바나나와 나머지 과일의 차는 29−21=8칸이고, 실제로는 48개 차이입니다. 한 칸에 6개이므로 전체 50칸은 300개입니다.", "Bananas exceed the other fruits by 29−21=8 parts, which is 48 fruits. Each part is 6 fruits, so 50 parts are 300 fruits.", "香蕉比其他水果多29−21=8份，实际多48个。每份有6个，所以50份有300个。"),
+          crop: [65, 400, 465, 66],
+          marks: ["M494 421 Q502 427 511 421", "M76 442 H261"],
+          diagram: fruitDifference,
+          math: [number(48) + divide + number(8) + multiply + number(50) + equals + number(300)]
+        }
+      ],
+      practice: {
+        question: tr("사과는 오렌지 개수의 4분의 3, 배는 사과 개수의 3분의 2입니다. 오렌지는 전체의 20%이고 나머지는 바나나입니다. 바나나가 다른 과일을 모두 더한 것보다 18개 많으면 전체는 몇 개인가요?", "There are three quarters as many apples as oranges and two thirds as many pears as apples. Oranges are 20% of all the fruit. The rest are bananas, which outnumber all other fruit combined by 18. How many fruits are there altogether?", "苹果数是橙子数的四分之三，梨数是苹果数的三分之二。橙子占总数的20%，其余是香蕉。香蕉比其他水果加起来多18个。共有多少个水果？"),
+        answer: "180",
+        hint: tr("오렌지, 사과, 배를 각각 4칸, 3칸, 2칸으로 두고 전체를 구하세요.", "Use 4 parts oranges, 3 parts apples and 2 parts pears. Find the total number of parts.", "把橙子、苹果、梨分别设为4份、3份、2份，再求总份数。"),
+        solution: tr("전체는 20칸이고 바나나는 11칸입니다. 나머지 과일 9칸과 2칸 차이가 나며, 그 차이가 18개입니다. 한 칸이 9개이므로 모두 180개입니다.", "The total is 20 parts, so bananas are 11 parts and all other fruits are 9. The difference of 2 parts represents 18 fruits. Each part is 9 fruits, and 20 parts are 180 fruits.", "总共20份，香蕉11份，其他水果9份。相差的2份是18个，所以每份9个，20份一共180个。")
+      }
+    },
+    20: {
+      crop: [65, 76, 465, 101],
+      title: tr("쪽번호의 자릿수 세기", "Count the digits in page numbers", "数页码中的数字"),
+      hint: tr("1~9쪽에는 한 자리, 10~99쪽에는 두 자리씩 씁니다. 세 자리 쪽번호는 100부터 시작합니다.", "Use one digit per page from 1 to 9 and two from 10 to 99. Three-digit page numbers begin at 100.", "第1到9页各用一位数字，第10到99页各用两位数。从第100页开始，每页要用三位数。"),
+      steps: [
+        {
+          title: tr("쪽번호를 세 구간으로 나누기", "Split the page numbers into three ranges", "按位数把页码分成三段"),
+          text: tr("마지막 쪽번호를 x라 하면, 한 자리 번호는 9개, 두 자리 번호는 90개, 세 자리 번호는 x−99개입니다.", "With x as the last page number, there are 9 one-digit numbers, 90 two-digit numbers and x−99 three-digit numbers.", "设最后一页的页码为x。一位数页码有9个，两位数有90个，三位数有x−99个。"),
+          crop: [65, 105, 465, 65],
+          marks: ["M381 147 H493"],
+          table: { columns: pageColumns, rows: pageRows }
+        },
+        {
+          title: tr("번호에 쓰인 숫자 개수 더하기", "Add the digits used in the three ranges", "加总三段页码使用的数字"),
+          text: tr("각 구간의 쪽수에 쪽번호의 자릿수를 곱합니다. 구간별 숫자 개수를 더하면 3x−108입니다.", "Multiply the number of pages in each range by the digits per page. Adding the three counts gives 3x−108.", "每一段用页数乘每个页码的位数。三段相加得到3x−108。"),
+          crop: [65, 105, 465, 65],
+          marks: ["M132 127 H294"],
+          math: [number(9) + plus + number(180) + plus + number(3) + open + variableX + minus + number(99) + close + equals + number(3) + variableX + minus + number(108)]
+        },
+        {
+          title: tr("두 배라는 조건 쓰기", "Use the twice-the-page-count condition", "用数字个数等于页数两倍的条件"),
+          text: tr("쪽번호에 쓴 숫자 개수는 쪽수의 두 배입니다. 3x−108=2x에서 양쪽의 2x를 빼면 책은 108쪽입니다.", "The digit count is twice the number of pages. Subtract 2x from both sides of 3x−108=2x to get 108 pages.", "数字个数是页数的两倍。在3x−108=2x两边减去2x，得到这本书有108页。"),
+          crop: [65, 105, 465, 65],
+          marks: ["M351 127 Q401 132 451 127"],
+          math: [number(3) + variableX + minus + number(108) + equals + number(2) + variableX + mathGap + variableX + equals + number(108)]
+        }
+      ],
+      practice: {
+        question: tr("책의 쪽수는 세 자리입니다. 1쪽부터 마지막 쪽까지 번호를 적는 데 쓴 숫자의 개수는 전체 쪽수의 두 배보다 27개 많습니다. 책은 몇 쪽인가요?", "A book has a three-digit number of pages. It takes 27 more digits to print all page numbers starting from 1 than twice the number of pages. How many pages are there?", "一本书的页数是三位数。从第1页开始编号，所用的数字个数比页数的两倍多27个。这本书有多少页？"),
+        answer: "135",
+        hint: tr("100쪽부터는 번호 하나를 적을 때 숫자를 세 개씩 씁니다.", "From page 100 onward, each page number uses three digits.", "从第100页开始，一个页码要用三位数字。"),
+        solution: tr("한 자리 번호에 9개, 두 자리 번호에 180개, 세 자리 번호에 3(x−99)개를 써서 3x−108개를 씁니다. 이 값이 2x+27이므로 x=135입니다.", "There are 9 digits in the one-digit numbers, 180 in the two-digit numbers and 3(x−99) in the three-digit numbers. Thus 3x−108=2x+27, so x=135.", "一位数页码用9个数字，两位数用180个，三位数用3(x−99)个。由3x−108=2x+27，解得x=135。")
+      }
+    },
+    21: {
+      crop: [65, 385, 463, 122],
+      title: tr("타고 남은 길이에서 처음 높이 구하기", "Find the original height from what remains", "由剩下的高度求原来的高度"),
+      hint: tr("두 초는 2시간 뒤 같은 높이입니다. A가 시간당 몇 mm 줄어드는지 먼저 구하세요.", "The candles have equal heights after 2 hours. First find how many millimetres candle A loses per hour.", "两根蜡烛点燃2小时后一样高。先求蜡烛A每小时缩短多少毫米。"),
+      steps: [
+        {
+          title: tr("A가 2시간 뒤 남긴 높이", "Find the height of A after 2 hours", "求蜡烛A在2小时后剩下的高度"),
+          text: tr("A는 24시간 동안 일정하게 타므로 한 시간에 7 mm씩 짧아집니다. 2시간 뒤에는 154 mm가 남고 그때 B도 같은 높이입니다.", "Candle A burns evenly over 24 hours and loses 7 mm per hour. After 2 hours it is 154 mm high, the same as candle B at that time.", "蜡烛A均匀燃烧24小时，每小时缩短7毫米。经过2小时还剩154毫米，此时B也是154毫米。"),
+          crop: [65, 437, 465, 68],
+          marks: ["M87 460 H106", "M484 482 H505"],
+          math: [number(168) + divide + number(24) + equals + number(7) + mathGap + number(168) + minus + number(2) + multiply + number(7) + equals + number(154)]
+        },
+        {
+          title: tr("B에서 남은 몫 표시하기", "Mark the fraction left on B", "标出蜡烛B剩下的部分"),
+          text: tr("B는 16시간 동안 탑니다. 2시간이 지나면 전체 높이의 8분의 1이 타고 8분의 7이 남습니다.", "Candle B burns in 16 hours. After 2 hours it has lost one eighth of its height, so seven eighths remain.", "蜡烛B要16小时烧完。经过2小时，烧掉原来高度的八分之一，剩下八分之七。"),
+          crop: [65, 437, 465, 68],
+          marks: ["M291 460 H308", "M228 481 Q259 485 283 481"],
+          math: [frac(2, 16) + equals + frac(1, 8)],
+          diagram: candleParts
+        },
+        {
+          title: tr("일곱 칸에서 여덟 칸으로", "Restore the eighth part", "从七份还原到八份"),
+          text: tr("남은 일곱 칸이 154 mm입니다. 154를 7로 나누어 한 칸의 높이를 구한 뒤 8을 곱합니다.", "Seven equal parts have a total height of 154 mm. Divide by 7 to find one part, then multiply by 8.", "剩下的7份高154毫米。先除以7求一份，再乘8求原来的高度。"),
+          crop: [65, 437, 465, 68],
+          marks: ["M118 482 H281", "M103 502 H227"],
+          math: [number(154) + divide + frac(7, 8) + equals + number(176) + unit("mm")]
+        }
+      ],
+      practice: {
+        question: tr("초 A는 처음 높이가 200 mm이고 30시간 동안 일정하게 탑니다. 초 B는 18시간 동안 일정하게 탑니다. 동시에 켠 지 3시간 뒤 높이가 같을 때 B의 처음 높이는 몇 mm인가요?", "Candle A starts at 200 mm and burns evenly in 30 hours. Candle B burns evenly in 18 hours. They are the same height 3 hours after being lit together. What was B's original height in millimetres?", "蜡烛A原来高200毫米，均匀燃烧30小时。蜡烛B均匀燃烧18小时。同时点燃3小时后，两根一样高。B原来高多少毫米？"),
+        answer: "216",
+        hint: tr("3시간 뒤 A는 180 mm입니다. 그 높이는 B의 처음 높이의 몇 분의 몇일까요?", "After 3 hours A is 180 mm high. What fraction of B's original height is that?", "3小时后，A还高180毫米。这个高度占B原来高度的几分之几？"),
+        solution: tr("A는 처음 높이에서 10분의 1인 20 mm가 줄어 180 mm입니다. B는 6분의 5가 남았으므로 처음에는 180÷5×6=216 mm였습니다.", "A has lost one tenth, 20 mm, leaving 180 mm. That is five sixths of B's original height, so B started at 180÷5×6=216 mm.", "A烧掉原来高度的十分之一，也就是20毫米，剩下180毫米。180毫米是B原来高度的六分之五，所以B原来高180÷5×6=216毫米。"),
+        solutionMath: [number(180) + divide + frac(5, 6) + equals + number(216) + unit("mm")]
+      }
+    },
     22: {
       crop: [65, 76, 460, 113],
       title: tr("동률과 승리", "A tie and an outright win", "同票与单独胜出"),
@@ -716,7 +1098,77 @@
         solution: tr("D에서 내린 높이를 DE라 하면 두 직각삼각형의 닮음에서 AB × DE = BD²입니다. AB = BC이므로 넓이는 6²의 절반인 18 cm²입니다.", "Let DE be the height from D. The two similar right triangles give AB × DE = BD². As AB = BC, the area is half of 6², or 18 cm².", "设D到BC的高为DE。由两个相似直角三角形得AB × DE = BD²。因为AB = BC，面积是6²的一半，也就是18平方厘米。"),
         solutionMath: ["<mfrac>" + power(6, 2) + number(2) + "</mfrac>" + equals + number(18) + unit("cm²")]
       }
-    }
+    },
+    24: {
+      crop: [65, 76, 461, 155],
+      title: tr("일의 자리부터 올림 추적하기", "Track carries from the units column", "从个位开始追踪进位"),
+      hint: tr("곱이 네 자리이므로 처음 수는 2000보다 작습니다. 9를 곱한 일의 자리가 맨 앞 숫자와 같다는 점을 이용하세요.", "The product has four digits, so the starting number is below 2000. Use the fact that the units digit of the product equals the starting number's first digit.", "乘积是四位数，原数小于2000。再看乘积的个位，它等于原数的首位。"),
+      steps: [
+        {
+          title: tr("첫 자리 P와 끝 자리 S 구하기", "Find the outside digits P and S", "求首位P和末位S"),
+          text: tr("맨 앞 P가 2 이상이면 2000×9만으로도 다섯 자리이므로 P=1입니다. 곱의 일의 자리가 P이므로 9S의 일의 자리는 1입니다. 따라서 S=9이고 8이 올라갑니다.", "If P were at least 2, even 2000×9 would have five digits. Thus P=1. The units digit of 9S must be 1, which gives S=9 and a carry of 8.", "如果P至少是2，2000×9就已经是五位数。所以P=1。9S的个位必须是1，因此S=9，要向十位进8。"),
+          crop: [225, 130, 139, 61],
+          marks: ["M262 150 H272", "M339 150 H351 M339 184 H351"],
+          math: [number(9) + multiply + number(9) + equals + number(81)]
+        },
+        {
+          title: tr("백의 자리 Q가 0인 이유", "Find why Q is zero", "确定百位Q为0"),
+          text: tr("Q가 2 이상이면 원래 수가 1200 이상이고 그 9배는 다섯 자리입니다. Q는 1도 될 수 없습니다. 이미 P가 1이기 때문입니다. 따라서 Q=0입니다.", "If Q were at least 2, the original number would be at least 1200, and its product by 9 would have five digits. Q cannot be 1 because P is 1. Thus Q=0.", "如果Q至少是2，原数至少是1200，乘9就会得到五位数。P已经是1，所以Q也不能是1。因此Q=0。"),
+          crop: [225, 130, 139, 61],
+          marks: ["M288 150 H299 M315 183 H325"],
+          math: [number(1200) + multiply + number(9) + equals + number(10800)]
+        },
+        {
+          title: tr("십의 자리 R과 전체 곱 확인하기", "Find R and check the full multiplication", "求十位R并检查整个乘法"),
+          text: tr("십의 자리의 계산은 9R+8입니다. 곱에서 십의 자리 Q는 0이므로 이 식은 0으로 끝나야 합니다. R=8이면 9×8+8=80이고, 전체 곱에서도 자리 순서가 거꾸로 됩니다.", "The tens column is 9R+8. Since Q is 0 in the product, this column must end in 0. R=8 gives 80. Check the reversal by multiplying the entire number.", "十位计算是9R+8。乘积的十位Q=0，所以这个计算必须以0结尾。R=8时得到80，再用完整乘法核对数字确实倒过来了。"),
+          crop: [225, 130, 139, 61],
+          marks: ["M314 150 H325 M315 183 H326", "M257 166 H353"],
+          math: [number(1089) + multiply + number(9) + equals + number(9801)]
+        }
+      ],
+      practice: {
+        question: tr("서로 다른 숫자 네 개로 이루어진 네 자리 수에 4를 곱하니, 원래 숫자의 자리 순서가 거꾸로 된 수가 나왔습니다. 원래 수를 구하세요.", "A four-digit number has four different digits. Multiplying by 4 reverses their order. Find the original number.", "一个四位数的四个数字互不相同。乘以4后，所得的数刚好是原数倒过来的数。求原数。"),
+        answer: "2178",
+        hint: tr("곱의 일의 자리는 짝수이고 원래 수는 2500보다 작습니다. 두 조건을 함께 쓰면 첫 숫자를 정할 수 있습니다.", "The product has an even units digit, and the original number is below 2500. Use both facts to fix the first digit.", "乘积的个位是偶数，原数小于2500。结合这两个条件确定首位。"),
+        solution: tr("첫 숫자는 짝수이고 2 이하이므로 2입니다. 곱의 첫 숫자는 8이나 9이며 4를 곱한 끝자리가 2여야 하므로 마지막 숫자는 8입니다. 곱이 8로 시작하므로 원래 백의 자리는 2 이하입니다. 십의 자리 계산에 올림 3을 더하면 홀수가 되므로 그 백의 자리는 1입니다. 4를 곱하고 3을 더해 1로 끝나는 십의 자리는 2 또는 7인데, 2를 이미 썼으므로 7입니다.", "The first digit is even and at most 2, so it is 2. The product begins with 8 or 9, and four times the last digit must end in 2, so the last digit is 8. A product beginning with 8 puts the original hundreds digit at most 2. That hundreds digit is odd because it appears in the product's tens column after a carry of 3, so it is 1. Four times the tens digit plus 3 ends in 1 for 2 or 7. Since 2 is already used, the tens digit is 7.", "原数的首位是偶数且不超过2，所以是2。乘积以8或9开头，而原数末位乘4后个位必须是2，因此原数末位是8。乘积以8开头，所以原数百位不超过2。乘积的十位要加上进位3，因此作为乘积十位的原数百位是奇数，只能是1。原数十位乘4再加3，结果个位是1，原数十位可为2或7；2已经用过，所以取7。"),
+        solutionMath: [number(2178) + multiply + number(4) + equals + number(8712)]
+      }
+    },
+    25: {
+      crop: [65, 344, 468, 103],
+      title: tr("원에서 읽은 수를 자리별로 더하기", "Add the circular numbers by place value", "按数位把圆圈中读出的数相加"),
+      hint: tr("같은 숫자를 보면서 읽기 시작하는 위치를 한 칸씩 옮기세요. 그 숫자는 어떤 자리에 들어가나요?", "Keep an eye on one digit as you move the starting position around the circle. Which place values does it occupy?", "盯住一个数字，每次把起点向前移一格。这个数字会在哪些数位出现？"),
+      steps: [
+        {
+          title: tr("세 칸씩 읽는 시작점 옮기기", "Move the start of a three-digit window", "移动读取三位数的起点"),
+          text: tr("예로 1부터 9까지 차례로 적으면 1은 891의 일의 자리, 912의 십의 자리, 123의 백의 자리에 한 번씩 들어갑니다. 어떤 순서로 놓아도 시작점 세 곳은 같은 역할을 합니다.", "If the digits are placed in order, 1 occurs in the units place of 891, the tens place of 912 and the hundreds place of 123. The same three starting positions relative to 1 exist in any order.", "例如把1到9依次排好，1在891中是个位，在912中是十位，在123中是百位。无论怎样排列，相对于1的这三种起点都存在。"),
+          crop: [65, 377, 465, 67],
+          marks: ["M235 398 Q267 402 298 398"],
+          diagram: digitRing
+        },
+        {
+          title: tr("각 자리에서 숫자 합 구하기", "Add the digits in each place", "分别求各数位上的数字和"),
+          text: tr("다른 숫자도 세 자리에 한 번씩 나타납니다. 따라서 일의 자리, 십의 자리, 백의 자리의 숫자 합은 각각 1부터 9까지 더한 45입니다.", "Every digit occurs once in each of the three places. The digit sum for each place is 1 through 9 added together, which is 45.", "每个数字在三个数位上都各出现一次，所以个位、十位、百位的数字和都是1加到9，等于45。"),
+          crop: [65, 377, 465, 67],
+          marks: ["M73 420 H229"],
+          table: { columns: placeColumns, rows: [["45", "45", "45"]] }
+        },
+        {
+          title: tr("자릿값을 곱해서 합 구하기", "Multiply by the place values", "乘上各自的数位值"),
+          text: tr("백의 자리 숫자 합에는 100을, 십의 자리에는 10을, 일의 자리에는 1을 곱해 더합니다.", "Multiply the hundreds sum by 100, the tens sum by 10 and the units sum by 1. Add the three amounts.", "把百位数字和乘100、十位数字和乘10、个位数字和乘1，再把三项相加。"),
+          crop: [65, 377, 465, 67],
+          marks: ["M194 442 Q263 448 331 442"],
+          math: [number(45) + multiply + open + number(100) + plus + number(10) + plus + number(1) + close + equals + number(4995)]
+        }
+      ],
+      practice: {
+        question: tr("1부터 6까지를 원에 한 번씩 적습니다. 각 자리에서 시계 방향으로 이어지는 네 숫자를 읽어 네 자리 수를 하나씩 만들면 모두 여섯 수가 됩니다. 그 합을 구하세요.", "Write the digits 1 to 6 once each around a circle. Starting at each of the six positions, read four consecutive digits clockwise to form a four-digit number. Find the sum of the six numbers.", "把1到6各写一次，排成一圈。从六个位置分别出发，按顺时针读连续四个数字，得到六个四位数。求这六个数的和。"),
+        answer: "23331",
+        hint: tr("한 숫자가 천의 자리, 백의 자리, 십의 자리, 일의 자리에 각각 몇 번 들어가는지 확인하세요.", "Count how often a single digit appears in each of the four place values.", "看同一个数字会在千位、百位、十位和个位分别出现几次。"),
+        solution: tr("각 숫자가 네 자리에 한 번씩 나오므로 각 자리의 숫자 합은 1+2+3+4+5+6=21입니다. 21에 1000+100+10+1을 곱하면 23331입니다.", "Every digit appears once in each of the four places, so the digit sum in each place is 21. Multiply 21 by 1000+100+10+1 to get 23331.", "每个数字在四个数位上各出现一次，各数位的数字和都是21。用21乘1000+100+10+1，得到23331。"),
+        solutionMath: [number(21) + multiply + number(1111) + equals + number(23331)]
+      }
+    },
   };
   root.GFIELDSASMOWorkedReview = Object.freeze({ 2020: questions2020 });
 })(window);
