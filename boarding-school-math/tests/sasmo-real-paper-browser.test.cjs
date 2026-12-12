@@ -1351,6 +1351,9 @@ test("the same real SASMO answers, PDF and worked step remain when the study lan
     await page.locator("label").filter({ has: choice }).click();
     await page.locator('.paper-header [data-locale="en"]').click();
     assert.equal(await page.locator("html").getAttribute("lang"), "en");
+    const languageRows = await page.locator(".paper-header [data-locale]").evaluateAll(buttons =>
+      new Set(buttons.map(button => Math.round(button.getBoundingClientRect().top))).size);
+    assert.equal(languageRows, 1);
     assert.equal(await choice.isChecked(), true);
     assert.equal(await page.locator("#page-indicator").textContent(), progress);
     assert.ok((await page.locator("#paper-file-name").textContent()).includes(path.basename(paper2023)));
