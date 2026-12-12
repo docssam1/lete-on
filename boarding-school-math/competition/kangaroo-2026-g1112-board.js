@@ -114,13 +114,19 @@
         tr("이동할 수 있는 각 칸에는 바로 앞 행과 열의 경로 수를 더합니다. F의 바로 앞 칸의 경로 수는 3과 2이므로, 3+2=5개의 경로가 있습니다.", "At each open cell, add the counts from the preceding row and column. F's predecessors have counts 3 and 2, giving 3+2=5 paths.", "每个畅通点的路径数等于前一行和前一列的路径数之和。F 的两个前驱数为 3 和 2，因此共有 3+2=5 条路径。"),
         [542, 104, 687, 256], [rect(651, 153, 666, 166), rect(650, 196, 665, 211), rect(671, 174, 687, 190)], ["3 + 2 = 5"]), diagram: pathCounts }
     ], practice(tr("(0,0)에서 (2,2)까지 오른쪽이나 위쪽으로 한 칸씩 이동합니다. (1,1)은 막혀 있습니다. 경로는 몇 개일까요?", "From (0,0) to (2,2), each move is right or up, and (1,1) is blocked. How many paths are there?", "从 (0,0) 到 (2,2)，每步只能向右或向上，且 (1,1) 是障碍点。共有多少条路径？"), 2.0, tr("장애물이 없으면 경로는 6개입니다. 그중 4개는 (1,1)을 지나므로 6−4=2개가 남습니다.", "Without the obstacle there are 6 paths. Four pass through (1,1), so 6−4=2 remain.", "没有障碍时共有 6 条路径，其中 4 条经过 (1,1)，所以剩下 6−4=2 条。"))),
-    lesson(5, "number", "compare-exponential-expressions", tr("지수식 최댓값", "Maximising an exponential expression", "指数式的最大值"), tr("밑과 지수에 어떤 숫자 쌍이 들어가는지 모두 비교하세요.", "Compare the possible digit pairs used in the base and exponent.", "比较数字配对放入底数和指数时的所有可能。"), [
-      step(tr("가능한 짝짓기", "Possible pairings", "可能的配对"),
-        tr("숫자 2, 0, 2, 6을 (a+b)^(c−d)에 넣으면 가능한 값은 4^6=4096, 8^2=64, 6^0=1, 2^4=16입니다.", "Using 2, 0, 2, 6 in (a+b)^(c−d) gives 4^6=4096, 8^2=64, 6^0=1, and 2^4=16.", "把 2、0、2、6 放入 (a+b)^(c−d)，可得 4^6=4096、8^2=64、6^0=1、2^4=16。"),
-        [121, 277, 647, 322], [line(127, 315, 223, 315), line(232, 315, 292, 315)], ["4⁶ , 8² , 6⁰ , 2⁴"]),
+    lesson(5, "number", "compare-exponential-expressions", tr("지수식 최댓값", "Maximising an exponential expression", "指数式的最大值"), tr("먼저 밑을 정하고, 남은 두 숫자로 가장 큰 지수를 만드세요.", "Fix the base first, then use the remaining digits to make the largest exponent.", "先确定底数，再用剩下的两个数字组成最大的指数。"), [
+      { ...step(tr("밑마다 가장 큰 값 찾기", "Find the maximum for each base", "逐个底数求最大值"),
+        tr("a+b가 2, 4, 6, 8 중 하나로 정해지면 밑은 모두 1보다 커요. 남은 두 숫자 중 큰 수를 c에, 작은 수를 d에 두면 지수 c−d가 가장 커져요. 밑별로 얻는 최대 거듭제곱은 아래와 같아요.", "Once a+b is fixed, the base is 2, 4, 6, or 8, all greater than 1. Put the larger remaining digit in c and the smaller in d to maximise c−d. The largest power for each base is shown below.", "固定 a+b 后，底数只能是2、4、6或8，均大于1。把剩下两位中较大的数字放在 c，较小的放在 d，才能使指数 c−d 最大。每个底数对应的最大幂如下。"),
+        [121, 277, 647, 322], [line(127, 315, 223, 315), line(232, 315, 292, 315)], []),
+        math: [
+          "<msup><mn>2</mn><mn>4</mn></msup><mo>=</mo><mn>16</mn>",
+          "<msup><mn>4</mn><mn>6</mn></msup><mo>=</mo><mn>4096</mn>",
+          "<msup><mn>6</mn><mn>0</mn></msup><mo>=</mo><mn>1</mn>",
+          "<msup><mn>8</mn><mn>2</mn></msup><mo>=</mo><mn>64</mn>"
+        ] },
       step(tr("최댓값", "The maximum", "最大值"),
-        tr("네 값을 비교하면 4096이 가장 큽니다. 4096=2^12이므로 최댓값은 2^12입니다.", "Of these values, 4096 is greatest. Since 4096=2^12, the maximum is 2^12.", "比较这四个值，最大的是 4096。由于 4096=2^12，最大值是 2^12。"),
-        [122, 372, 535, 394], [rect(467, 374, 514, 392)], ["4⁶ = (2²)⁶ = 2¹²"])
+        tr("밑 4는 2+2이고, 남은 0과 6은 6−0으로 놓아요. 따라서 4⁶=4096=2¹²가 가장 커서 정답은 E예요.", "The base 4 comes from 2+2; put the remaining digits in the order 6−0. Thus 4⁶=4096=2¹² is the greatest, so the answer is E.", "底数4由2+2得到；剩下的数字按6−0排列。因此4⁶=4096=2¹²最大，答案是E。"),
+        [122, 372, 535, 394], [rect(467, 374, 514, 392)], ["4⁶ = 4096 = 2¹²"])
     ], practice(tr("숫자 1, 2, 3, 4를 각각 한 번씩 사용해 (a+b)^(c−d)의 최댓값을 구하세요. 지수는 양수여야 합니다.", "Use 1, 2, 3, and 4 once each to maximise (a+b)^(c−d). The exponent must be positive.", "将 1、2、3、4 各用一次，使 (a+b)^(c−d) 最大。指数必须为正数。"), 125.0, tr("각 쌍을 비교하면 2+3=5를 밑으로, 4−1=3을 지수로 놓을 때 5^3=125입니다. 다른 쌍의 값은 이보다 작습니다.", "The best pairing is base 2+3=5 and exponent 4−1=3, giving 5^3=125. The other pairings give less.", "比较各配对，底数取 2+3=5，指数取 4−1=3，得到 5^3=125。其他配对的值都更小。"))),
     lesson(6, "number", "maximise-the-free-items-under-a-price-rule", tr("무료 상품의 가격", "The value of free items", "免费商品的价格"), tr("무료가 되는 상품의 가격을 가능한 크게 하세요.", "Arrange the groups to make the free items as valuable as possible.", "安排分组，让免费商品的总价尽可能高。"), [
       step(tr("첫 번째 무료 상품", "The first free item", "第一个免费商品"),
@@ -264,14 +270,14 @@
         tr("두 역수의 합은 log₉₈₀₁(9×11)=log₉₈₀₁99입니다. 9801=99²이므로 이 값은 1/2입니다.", "Their sum is log₉₈₀₁(9·11)=log₉₈₀₁99. Since 9801=99², the sum is 1/2.", "两倒数之和为 log₉₈₀₁(9×11)=log₉₈₀₁99。因为 9801=99²，所以结果是 1/2。"),
         [121, 899, 525, 930], [rect(125, 904, 165, 926)], ["1/a + 1/b = 1/2"]), math: ["<mfrac><mn>1</mn><mi>a</mi></mfrac><mo>+</mo><mfrac><mn>1</mn><mi>b</mi></mfrac><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac>"] }
     ], practice(tr("a=log₃144, b=log₄144입니다. 1/a+1/b를 기약분수로 나타냈을 때 분모는 얼마인가요?", "Let a=log₃144 and b=log₄144. What is the denominator when 1/a+1/b is written as a reduced fraction?", "设 a=log₃144、b=log₄144。将 1/a+1/b 写成最简分数时，分母是多少？"), 2.0, tr("1/a+1/b=log₁₄₄3+log₁₄₄4=log₁₄₄12입니다. 144=12²이므로 값은 1/2이고 분모는 2입니다.", "1/a+1/b=log₁₄₄3+log₁₄₄4=log₁₄₄12. Since 144=12², this is 1/2, whose denominator is 2.", "1/a+1/b=log₁₄₄3+log₁₄₄4=log₁₄₄12。因 144=12²，结果为 1/2，分母是 2。"))),
-    lesson(23, "geometry", "cover-a-grid-with-straight-cuts", tr("두 번의 직선 자르기", "Two straight cuts", "两条直线切割"), tr("각 직선이 지나는 칸의 수를 먼저 세어 보세요.", "First count how many cells one line can cross.", "先数一条直线最多经过多少个小格。"), [
+    lesson(23, "geometry", "cover-a-grid-with-straight-cuts", tr("직선으로 자르는 최소 횟수", "Minimum number of straight cuts", "最少直线切割次数"), tr("한 직선이 최대 몇 칸의 내부를 지나는지 세어 보세요.", "First count the greatest number of cell interiors one straight line can cross.", "先数一条直线最多能穿过多少个格子的内部。"), [
       step(tr("한 직선의 한계", "The limit for one line", "一条直线的上限"),
         tr("직선 하나는 최대 7개의 칸을 지난다. 한 칸에서 시작해 각 방향의 내부 격자선을 최대 3개씩 가로지르기 때문이다. 따라서 직선 두 개는 최대 14개의 칸을 지난다.", "A straight cut passes through at most 7 cells: it starts in one cell, then crosses at most 3 internal grid lines in each direction. So two cuts reach at most 14 cells.", "一条直线最多经过7个格子：它从一个格子开始，在每个方向上最多穿过3条内部网格线。因此两条直线最多经过14个格子。"),
         [551, 94, 660, 201], [rect(557, 101, 654, 196)], ["2 × 7 = 14 < 16"]),
       step(tr("세 직선으로 모두 덮기", "Cover all cells with three lines", "用三条直线覆盖全部方格"),
-        tr("그림의 세 획은 모든 칸을 지난다. 두 획으로는 최대 16칸 중 14칸까지만 지날 수 있으므로, 최소 세 획이 필요하다.", "The three strokes in the figure cross every cell. Since two strokes can reach at most 14 of the 16 cells, at least three are needed.", "图中的三笔经过了每一个格子。两笔最多只能经过16个格子中的14个，因此至少需要三笔。"),
+        tr("그림의 세 직선은 16개 칸의 내부를 모두 지나므로 세 번이면 충분해요. 앞에서 두 직선은 최대 14칸만 지날 수 있음을 확인했어요. 따라서 최소는 3회예요.", "The three drawn lines cross the interiors of all 16 cells, so three cuts suffice. The lower bound above rules out two; therefore the minimum is three.", "图中的三条直线都穿过方格内部，合起来经过全部16格，所以三刀可行。前面已证明两刀最多经过14格，因此最少是三刀。"),
         [551, 94, 660, 201], [[[654, 113], [598, 196]], [[612, 101], [563, 196]], [[558, 113], [654, 176]]], ["3"])
-    ], practice(tr("5×5 격자에서 하나의 직선이 셀 내부를 최대 몇 개 지날 수 있나요?", "In a 5×5 grid, what is the greatest number of cell interiors one straight line can cross?", "在5×5方格中，一条直线最多能穿过多少个小格的内部？"), 9, tr("직선은 각 방향의 내부 선을 4개씩 지날 수 있으므로 최대 4+4+1=9개의 셀을 지납니다.", "It can cross 4 internal lines in each direction, so it passes through at most 4+4+1=9 cells.", "直线最多各穿过4条内部横线和竖线，所以最多经过4+4+1=9格。"))),
+    ], practice(tr("5×5 격자에서 하나의 직선이 최대 몇 개의 칸 내부를 지날 수 있나요?", "In a 5×5 grid, how many cell interiors can one straight line cross at most?", "在5×5方格中，一条直线最多能穿过多少个小格的内部？"), 9, tr("5×5 단위 격자에서 왼쪽 위 꼭짓점을 (0,0)으로 두고 한 칸 너비를 1로 놓아요. 왼쪽 위 칸 안의 (0.2, 0.1)에서 오른쪽 아래 칸 안의 (4.8, 4.5)까지 선분을 그리면, 안쪽 세로선 네 개와 가로선 네 개를 서로 다른 점에서 지나 9개 칸의 내부를 지나요. 한 직선은 내부선을 각각 최대 네 개씩 지날 수 있어 최대 4+4+1=9개예요.", "Measure in cell-width units, with the grid's upper-left corner at (0,0). A segment from (0.2, 0.1) inside the top-left cell to (4.8, 4.5) inside the bottom-right cell crosses the four interior vertical and four interior horizontal lines at eight distinct points, so it passes through 9 cell interiors. A line can cross at most four interior lines in each direction, giving the upper bound 4+4+1=9.", "以网格左上角为(0,0)，每格边长为1个单位。从左上格内的(0.2,0.1)到右下格内的(4.8,4.5)画一条线段，它会在八个不同的点穿过四条内部竖线和四条内部横线，因此经过9个方格内部。一条直线在两个方向上各最多穿过四条内部线，所以最多经过4+4+1=9格。"))),
     lesson(24, "algebra", "compare-sums-of-consecutive-integers", tr("두 집단의 평균", "Averages of two groups", "两组数的平均数"), tr("가장 작은 정수를 n으로 나타내 보세요.", "Represent the integers using the smallest one, n.", "先用最小的整数n表示这组连续整数。"), [
       step(tr("두 평균을 나타내기", "Write the two averages", "写出两组平均数"),
         tr("처음 15개 정수의 평균은 n+7이고, 그다음 9개 정수의 평균은 n+19입니다.", "The first 15 integers average n+7; the next 9 average n+19.", "最初15个整数的平均数是n+7；接下来的9个是n+19。"),
@@ -323,13 +329,25 @@
         tr("표시된 여섯 번의 뒤집기로 모든 칸이 밝아진다. 훑어 보는 과정에서 각 동작이 필요하다고 확인했으므로, 최소 횟수는 6회이다.", "The six marked flips leave every cell light. The scan shows that each flip is necessary, so six is the minimum.", "标出的六次翻转能使所有格子变亮。逐行检查可知每次翻转都不可少，因此最少需要六次。"),
         [122, 384, 526, 424], [rect(212, 387, 263, 407)], ["6"]), diagram: switchResult }
     ], practice(tr("4×4 판에는 어두운 칸이 8개 있으며, 왼쪽 위와 오른쪽 아래 모서리에 서로 겹치지 않는 2×2 블록을 이룬다. 나머지 칸은 모두 밝다. 한 번의 동작으로 2×2 블록 하나를 뒤집을 수 있다. 모든 칸을 밝게 만드는 최소 동작 횟수를 구하시오.", "An 4×4 board has eight dark cells, forming two disjoint 2×2 blocks in the upper-left and lower-right corners. All other cells are light. A move flips one 2×2 block. Find the minimum number of moves needed to make every cell light.", "一个4×4棋盘上有8个暗格，分别组成左上角和右下角两个互不重叠的2×2方块。其余格子都是亮的。每次操作可以翻转一个2×2方块。求使所有格子变亮所需的最少操作次数。"), 2, tr("한 번의 동작으로는 네 칸만 바꿀 수 있으므로, 어두운 칸 여덟 개를 모두 밝게 만들려면 최소 두 번이 필요하다. 두 2×2 블록을 각각 뒤집으면 모두 밝아지므로 최소 횟수는 2회이다.", "One move can change only four cells, so at least two moves are needed to change all eight dark cells. Flipping each 2×2 block once makes every cell light, so the minimum is 2.", "一次操作只能改变4个格子，因此要改变8个暗格至少需要两次操作。分别翻转两个2×2方块各一次，就能使所有格子变亮，所以最少需要2次。"))),
-    lesson(30, "algebra", "apply-an-inverse-function-definition", tr("삼각수의 근", "The triangular-number root", "三角数的根"), tr("먼저 x를 삼각수로 나타내어라.", "First write x as a triangular number.", "先把x表示成三角数。"), [
-      step(tr("s를 사용하여 x 나타내기", "Express x using s", "用s表示x"),
-        tr("x의 삼각수 제곱근을 s라 하자. x=s(s+1)/2를 대입하면 4x−s=2s²+s이다.", "Let s be the triangular root of x. Substituting x=s(s+1)/2 gives 4x−s=2s²+s.", "设s为x的三角数根。代入x=s(s+1)/2，得到4x−s=2s²+s。"),
-        [122, 439, 640, 484], [line(549, 457, 636, 457)], ["x = s(s + 1) ÷ 2"]),
-      step(tr("새로운 근 구하기", "Read off the new root", "读出新的根"),
-        tr("(2s)(2s+1)/2로 다시 나타내어라. 새로운 삼각수의 근은 원래 근의 두 배인 2s이다.", "Rewrite it as (2s)(2s+1)/2. The new triangular root is 2s, twice the original root.", "可写成(2s)(2s+1)/2，所以新三角数的正整数根是2s，是原来根的两倍。"),
-        [122, 553, 566, 585], [rect(124, 560, 181, 581)], ["4x − s = 2s² + s", "2s(2s + 1) ÷ 2"])
-    ], practice(tr("양의 정수 s에 대하여 x=21=s(s+1)/2일 때, 4x−s에 대응하는 삼각수의 근은 무엇인가?", "If x=21=s(s+1)/2 for a positive integer s, what is the triangular-number root corresponding to 4x−s?", "若x=21=s(s+1)/2，s为正整数，那么4x−s所对应的三角数根是多少？"), 12, tr("21=6×7/2이므로 s=6이다. 새로운 근은 2s=12이다.", "Since 21=6×7/2, s=6. The new root is 2s=12.", "因为21=6×7/2，所以s=6。新根为2s=12。")))
+    lesson(30, "algebra", "apply-an-inverse-function-definition", tr("삼각근 정의의 적용", "Using the triangular-root definition", "应用三角根的定义"), tr("정의에 대입한 뒤, 양의 실수에서 그 값에 대응하는 삼각근이 하나뿐임을 확인하세요.", "Substitute into the definition, then use uniqueness for positive real inputs.", "先代入定义，再利用正实数范围内三角根的唯一性。"), [
+      {
+        ...step(tr("삼각근의 정의", "Definition of the triangular root", "三角根的定义"),
+          tr("이 문제에서는 아래 식을 만족하는 양의 실수 s를 x의 삼각근이라고 해요.", "The triangular root of x is the positive real number s that satisfies the equation below.", "本题把满足下列等式的正实数s称为x的三角根。"),
+          [122, 439, 640, 484], [line(549, 457, 636, 457)], []),
+        math: [
+          "<mi>s</mi><mo>&gt;</mo><mn>0</mn>",
+          "<mi>x</mi><mo>=</mo><mfrac><mrow><mi>s</mi><mo>(</mo><mi>s</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></mfrac>"
+        ]
+      },
+      {
+        ...step(tr("대입하고 유일성을 확인해요", "Substitute and use uniqueness", "代入并利用唯一性"),
+          tr("대입해 정리하면 첫째 식이 돼요. 이를 정의의 꼴로 다시 쓰면 둘째 식이에요. s>0이므로 2s도 양수예요. 정의식의 값은 양의 실수 입력이 커질수록 엄격히 커지므로, 그 값을 만드는 양의 삼각근은 하나뿐이에요. 따라서 4x−s의 삼각근은 2s예요.", "Substitution gives the first line, and rewriting it in the defining form gives the second. Since s>0, 2s is positive. The defining value strictly increases as its positive real input increases, so it has only one positive triangular root. Therefore the triangular root of 4x−s is 2s.", "代入并整理得到第一行，再改写成定义的形式得到第二行。因为s>0，所以2s也为正。定义式的值随正实数输入严格递增，因此对应的正三角根只有一个。所以4x−s的三角根是2s。"),
+          [122, 553, 566, 585], [rect(124, 560, 181, 581)], []),
+        math: [
+          "<mn>4</mn><mi>x</mi><mo>−</mo><mi>s</mi><mo>=</mo><mn>2</mn><mi>s</mi><mo>(</mo><mi>s</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>−</mo><mi>s</mi><mo>=</mo><mn>2</mn><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><mi>s</mi>",
+          "<mn>4</mn><mi>x</mi><mo>−</mo><mi>s</mi><mo>=</mo><mfrac><mrow><mo>(</mo><mn>2</mn><mi>s</mi><mo>)</mo><mo>(</mo><mn>2</mn><mi>s</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></mfrac>"
+        ]
+      }
+    ], practice(tr("양의 정수 s에 대하여 x=21이고, x는 s와 바로 다음 수를 곱한 뒤 2로 나눈 값입니다. 4x−s의 삼각근은 얼마인가요?", "Let s be a positive integer. Suppose x=21 and x is the product of s and the next integer, divided by 2. What is the triangular root of 4x−s?", "设s为正整数，x=21，且x等于s与紧接着的下一个整数相乘后再除以2。4x−s的三角根是多少？"), 12, tr("21=6×7÷2이므로 s=6이에요. 4x−s의 삼각근은 2s=12예요.", "Since 21=6×7÷2, s=6. The triangular root of 4x−s is 2s=12.", "因为21=6×7÷2，所以s=6。4x−s的三角根是2s=12。")))
   ];
 });

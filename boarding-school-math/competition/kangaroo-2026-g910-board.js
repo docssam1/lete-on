@@ -43,8 +43,8 @@
         tr("DD.MM.YYYY에서 월은 여덟 숫자 중 셋째와 넷째예요. 뒤집으면 각각 여섯째와 다섯째, 즉 해의 앞 두 자리와 짝이 돼요.", "The month occupies positions 3 and 4. Their mirror positions are 6 and 5, the first two year digits in reverse.", "月份占第3、4位，分别与第6、5位对应，也就是年份开头两位的倒序。"),
         [98,199,663,237], [line(359,215,447,215)], ["3 ↔ 6", "4 ↔ 5"]),
       step(tr("해의 앞 두 자리를 거꾸로 읽어요", "Reverse the first two year digits", "倒读年份的前两位"),
-        tr("최근 생일의 해는 20으로 시작해요. 월은 그 순서를 뒤집은 02이므로 2월이에요.", "The recent year starts with 20. The month is its reverse, 02, which is February.", "近年的年份以20开头。月份是倒序后的02，所以是二月。"),
-        [99,299,654,341], [rect(251,304,423,324)], ["20 → 02"])
+        tr("연도가 19로 시작하면 거꾸로 읽은 월은 91이에요. 월은 01부터 12까지만 가능하므로 이 경우는 안 돼요. 20으로 시작하면 월은 02, 곧 2월이에요.", "If the year begins with 19, reversing those digits gives month 91, outside 01–12. If it begins with 20, the month is 02, or February.", "若年份以19开头，倒序后月份是91，超出01至12的范围；若以20开头，月份是02，也就是二月。"),
+        [99,299,654,341], [rect(251,304,423,324)], ["19 → 91 > 12", "20 → 02"])
       ], practice(
         tr("2101년부터 2199년 사이에 DD.MM.YYYY가 회문인 날짜가 있어요. 그 날짜의 월은 몇 월인가요?", "A date between the years 2101 and 2199 is palindromic in DD.MM.YYYY. What is its month number?", "2101年至2199年间有一个日期，写成DD.MM.YYYY时为回文。它是几月？"),12,
         tr("월의 두 자리는 해의 앞자리 21을 거꾸로 쓴 12예요.", "The month is the reverse of the year’s first two digits, 21, so it is 12.", "月份是年份开头21的倒序，所以是12。"))),
@@ -427,7 +427,7 @@
         tr("한 칸씩 옮기며 세 자리 수를 만들면 각 숫자가 백·십·일의 자리에 한 번씩 나와요. 따라서 순서에 관계없이 모두 더하면 111×45＝4995예요.", "Sliding the three-digit window one place at a time puts each digit in the hundreds, tens and units once. The total is 111×45＝4995 in any order.", "三位窗口每次移动一格，每个数字在百位、十位、个位各出现一次。因此无论怎么排列，总和都是111×45＝4995。"),
         [548,309,690,452], [line(584,346,619,335),line(619,335,654,347),line(654,347,673,378)], ["(100 + 10 + 1) × 45 = 4995"]),
       step(tr("a가 될 수 있는 약수만 골라요", "Filter the divisors for eligible digits", "筛选符合数位条件的因数"),
-        tr("a가 나머지 합의 약수이면, a 자체를 더한 4995의 약수예요. 세 자리 약수 중에서 0 없이 서로 다른 숫자로 된 것은 135와 185예요. 둘 다 세 숫자를 이어 놓아 만들 수 있어요.", "If a divides the rest of the sum, it also divides 4995 after adding itself. Among the three-digit divisors, only 135 and 185 have different nonzero digits. Each can be placed as a consecutive triple.", "若a整除其余八数的和，那么加上a后也整除4995。三位因数中，数字非零且互不相同的只有135和185。两者都可作为连续三位排在圆上。"),
+        tr("나머지 합은 4995−a예요. a 자체는 a의 배수이므로, 4995−a가 a의 배수인지 알아보려면 4995가 a의 배수인지 확인하면 돼요. 4995의 세 자리 약수는 111, 135, 185, 333, 555, 999예요. 같은 숫자가 반복되는 수를 빼면 135와 185가 남아요. 어느 쪽도 세 숫자를 원에 이웃하게 놓아 만들 수 있어요.", "The remaining sum is 4995−a. It is divisible by a exactly when 4995 is. The three-digit divisors are 111, 135, 185, 333, 555 and 999. Removing the numbers with repeated digits leaves 135 and 185. Either can be made by placing its three digits next to each other around the circle.", "其余八数的和是4995−a。它能被a整除的条件与4995相同。4995的三位因数有111、135、185、333、555和999。去掉数字重复的数，只剩135和185。把相应的三个数字相邻排在圆上，就能得到其中任意一个。"),
         [92,508,470,535], [rect(165,512,201,530)], ["4995 = 3³ × 5 × 37", "135, 185"]),
       ], practice(
         tr("1부터 8까지를 원에 한 번씩 놓아요. 각 자리에서 시계 방향의 연속 세 숫자를 읽어 세 자리 수를 하나씩 만들어요. 그중 나머지 일곱 수 합의 약수가 될 수 있는 세 자리 수는 모두 몇 개예요?", "Place digits 1–8 once each around a circle. Read a three-digit number clockwise from each slot. How many different three-digit values could divide the sum of the other seven?", "把1至8各用一次绕圆排列。从每个位置顺时针读三位数。可能整除其余七个三位数之和的三位数有多少个？"),1,

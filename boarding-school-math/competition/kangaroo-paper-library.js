@@ -170,9 +170,9 @@
       9: {
         url: "https://mathkangaroo.org/mks/wp-content/uploads/2026/04/2026-MK-Sample-Questions.pdf#page=9",
         text: {
-          ko: "키프로스판 4번은 미국판 문구에 맞춰 2026년을 포함해 세세요.",
-          en: "For question 4 in the Cyprus edition, include 2026 as in the US wording.",
-          "zh-Hans": "做塞浦路斯版第4题时，请按美国版题意把2026年也算进去。"
+          ko: "4번의 인쇄 문구대로 2026년을 빼면 D예요. 키프로스와 미국 공식 정답표는 2026년을 포함한 E로 채점해요.",
+          en: "In question 4, the printed wording excludes 2026, giving D. The Cyprus and US official keys include 2026 and score E as correct.",
+          "zh-Hans": "第4题按印刷题干要排除2026年，因此选D。塞浦路斯和美国的官方答案都把2026年也算进去，按E评分。"
         }
       }
     } }
