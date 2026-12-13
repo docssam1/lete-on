@@ -4,7 +4,8 @@
   const language = window.GFIELDStudyLocale;
   if (!graph || !language) return;
   const params = new URLSearchParams(location.search);
-  const KANGAROO_SOURCE_FIELDS = ["sourceProgram", "sourceYear", "sourceForm", "sourceQuestions"];
+  const SOURCE_FIELDS = ["sourceProgram", "sourceYear", "sourceForm", "sourceQuestions"];
+  const sourceRequested = SOURCE_FIELDS.some(key => params.has(key));
   const kangarooSourceRequested = params.get("sourceProgram") === "kangaroo";
   const copy = {
     title: ["개념을 연결해 공부하기", "Connect the concepts", "把概念联系起来学"],
@@ -36,7 +37,7 @@
     return currentRoadmapGrade() || params.get("grade") || "7";
   }
   function kangarooSourceFor(selectedPath, selectedNode) {
-    if (!sourceContextActive || !kangarooSourceRequested || KANGAROO_SOURCE_FIELDS.some(key => params.getAll(key).length !== 1)
+    if (!sourceContextActive || !kangarooSourceRequested || SOURCE_FIELDS.some(key => params.getAll(key).length !== 1)
         || new URLSearchParams(location.search).get("sourceProgram") !== "kangaroo") return null;
     const grade = currentRoadmapGrade();
     const yearText = params.get("sourceYear");
@@ -65,6 +66,9 @@
   let nodeId = graph.nodes.some(n => n.id === params.get("conceptNode")) ? params.get("conceptNode") : "";
   let lastItem = null;
   let sourceContextActive = true;
+  const initialGrade = params.get("grade");
+  const initialPathId = params.get("conceptPath");
+  const initialNodeId = params.get("conceptNode");
   let currentOptions;
   function el(tag, value, className) {
     const node = document.createElement(tag);
@@ -72,23 +76,54 @@
     if (className) node.className = className;
     return node;
   }
-  function resource(href, label, selectedPath, selectedNode, kangarooSource) {
+  function resource(href, label, selectedPath, selectedNode, source) {
     const url = new URL(href, location.href);
     url.searchParams.set("locale", language.current());
     url.searchParams.set("study", "1");
     url.searchParams.set("studyGrade", String(resourceGrade()));
     url.searchParams.set("conceptPath", selectedPath.id);
     url.searchParams.set("conceptNode", selectedNode.id);
-    const evidencePatterns = { sourceProgram: /^(amc8|amc10|amc12|aime)$/, sourceYear: /^\d{4}$/, sourceForm: /^(A|B|C|D|I|II)?$/, sourceQuestions: /^\d{1,2}(,\d{1,2}){0,24}$/ };
-    if (!kangarooSourceRequested) {
-      Object.entries(evidencePatterns).forEach(([key, pattern]) => {
-        if (sourceContextActive && params.has(key) && pattern.test(params.get(key))) url.searchParams.set(key, params.get(key));
-      });
-    } else if (kangarooSource) {
-      KANGAROO_SOURCE_FIELDS.forEach(key => url.searchParams.set(key, params.get(key)));
-    }
+    if (source) SOURCE_FIELDS.forEach(key => url.searchParams.set(key, params.get(key)));
     const a = el("a", label, "study-link"); a.href = url.href;
     return a;
+  }
+  function amcSourceFor(path, node) {
+    if (!sourceContextActive || !sourceRequested || kangarooSourceRequested
+        || SOURCE_FIELDS.some(key => params.getAll(key).length !== 1)) return null;
+    const grade = currentRoadmapGrade();
+    if (!grade || String(grade) !== initialGrade || path.id !== initialPathId || node.id !== initialNodeId) return null;
+    const program = params.get("sourceProgram");
+    const yearText = params.get("sourceYear");
+    const form = params.get("sourceForm");
+    const questionText = params.get("sourceQuestions");
+    if (!/^(?:amc8|amc10|amc12|aime)$/.test(program) || !/^\d{4}$/.test(yearText)
+        || !/^[1-9]\d?(,[1-9]\d?){0,49}$/.test(questionText)) return null;
+
+    const year = Number(yearText);
+    const library = window.GFIELDAMCOriginalPaperLibrary;
+    const format = library?.formatFor(program, year, form);
+    if (!format || !library.formsFor(program, year).includes(form)) return null;
+
+    const numbers = questionText.split(",").map(Number);
+    if (new Set(numbers).size !== numbers.length || numbers.some(number => number > format.itemCount
+        || Object.hasOwn(format.scoreAdjustment?.pointsByQuestion || {}, number))) return null;
+    const paper = window.GFIELDAMCStudyPapers?.paperFor(program, year, form);
+    return { program, year, form, grade, numbers, recent: paper?.available === true };
+  }
+  function amcSourceLink(source, path, node) {
+    const { program, year, form, grade, numbers, recent } = source;
+    const locale = language.current();
+    const url = new URL("./competition-paper-review.html", location.href);
+    url.search = new URLSearchParams({ grade, program, year, form, locale });
+    if (recent && numbers.length === 1) {
+      const [number] = numbers;
+      url.hash = program + "-" + year + form + "-q" + number;
+      const label = pick([number + "번 그림판서", "Question " + number + " worked solution", "第" + number + "题板书讲解"]);
+      const link = el("a", label, "study-link");
+      link.href = url.href;
+      return link;
+    }
+    return resource(url, pick(["회차 열기", "Open paper", "打开试卷"]), path, node, source);
   }
   function completed(node, storage) {
     if (!node.cluster) return false;
@@ -124,8 +159,11 @@
     const elementaryCourse = elementaryGrade && availableAtGrade(node.id);
     const stateUrl = new URL(location.href);
     stateUrl.searchParams.set("conceptPath", path.id); stateUrl.searchParams.set("conceptNode", node.id);
-    const changedSourceGrade = kangarooSourceRequested && stateUrl.searchParams.get("grade") !== params.get("grade");
-    if (!sourceContextActive || changedSourceGrade) KANGAROO_SOURCE_FIELDS.forEach(key => stateUrl.searchParams.delete(key));
+    const amcSource = amcSourceFor(path, node);
+    if (sourceRequested && (!sourceContextActive || stateUrl.searchParams.get("grade") !== initialGrade || (!kangarooSourceRequested && !amcSource))) {
+      sourceContextActive = false;
+      SOURCE_FIELDS.forEach(key => stateUrl.searchParams.delete(key));
+    }
     history.replaceState({}, "", stateUrl);
     const section = el("section", "", "concept-path");
     section.setAttribute("aria-labelledby", "concept-path-title");
@@ -139,16 +177,11 @@
       routes.append(button);
     });
     section.append(routes);
-    const sourceProgram = params.get("sourceProgram");
-    const sourceYear = Number(params.get("sourceYear"));
-    const sourceForm = params.get("sourceForm") || "";
-    const library = window.GFIELDAMCOriginalPaperLibrary;
-    const format = library.formatFor(sourceProgram, sourceYear);
-    const sourceQuestions = [...new Set((params.get("sourceQuestions") || "").split(",").map(Number).filter(n => Number.isInteger(n) && n > 0 && format && n <= format.itemCount))];
-    if (sourceContextActive && format && library.formsFor(sourceProgram, sourceYear).includes(sourceForm) && sourceQuestions.length) {
-      const source = el("p", text("source") + " · " + library.paperTitle(sourceProgram, sourceYear, sourceForm, language.current()) + " · " + sourceQuestions.join(", "), "concept-path-source");
-      const sourceHref = "./competition-paper-review.html?" + new URLSearchParams({ grade: params.get("grade") || "7", program: sourceProgram, year: String(sourceYear), form: sourceForm });
-      source.append(resource(sourceHref, language.current() === "ko" ? "회차 열기" : language.current() === "en" ? "Open paper" : "打开试卷", path, node));
+    if (amcSource) {
+      const { program, year, form, numbers } = amcSource;
+      const label = window.GFIELDAMCOriginalPaperLibrary.paperTitle(program, year, form, language.current());
+      const source = el("p", text("source") + " · " + label + " · " + numbers.join(", "), "concept-path-source");
+      source.append(amcSourceLink(amcSource, path, node));
       section.append(source);
     }
     const kangarooSource = kangarooSourceFor(path, node);
@@ -185,16 +218,16 @@
       detail.append(p);
     });
     const actions = el("div", "", "study-actions");
-    if (node.href) actions.append(resource(node.href, text("study"), path, node, kangarooSource));
+    if (node.href) actions.append(resource(node.href, text("study"), path, node, amcSource || kangarooSource));
     else actions.append(el("span", text("pending"), "study-muted"));
-    if (node.animation) actions.append(resource("./animated-math.html?lesson=" + node.animation, text("animation"), path, node));
+    if (node.animation) actions.append(resource("./animated-math.html?lesson=" + node.animation, text("animation"), path, node, amcSource));
     const requestedProgram = options.item && options.item.program || params.get("sourceProgram");
     const program = ["amc8", "amc10", "amc12", "aime"].includes(requestedProgram) ? requestedProgram : "amc8";
     if (!elementaryGrade && graph.practiceCounts[node.id][program]) {
       const target = program === "amc8" ? "amc8-topic-practice" : program + "-practice";
       const grade = params.get("grade") || { amc8: "7", amc10: "8", amc12: "10", aime: "8" }[program];
       const query = new URLSearchParams({ grade, sourceConcepts: node.tags.join(",") });
-      actions.append(resource("./" + target + ".html?" + query, ({amc8: "AMC 8", amc10: "AMC 10", amc12: "AMC 12", aime: "AIME"}[program]) + " · " + text("contest"), path, node));
+      actions.append(resource("./" + target + ".html?" + query, ({amc8: "AMC 8", amc10: "AMC 10", amc12: "AMC 12", aime: "AIME"}[program]) + " · " + text("contest"), path, node, amcSource));
     }
     else if (!elementaryGrade && node.tags.length) {
       const pending = el("button", ({amc8: "AMC 8", amc10: "AMC 10", amc12: "AMC 12", aime: "AIME"}[program]) + " · " + text("pending"), "study-button"); pending.type = "button"; pending.disabled = true; actions.append(pending);
@@ -210,7 +243,7 @@
           if (selected) selected.focus();
         }); actions.append(add);
       }
-      if (completed(node, options.storage)) actions.append(resource(node.href.replace("mode=workbook", "mode=recheck"), text("check"), path, node, kangarooSource));
+      if (completed(node, options.storage)) actions.append(resource(node.href.replace("mode=workbook", "mode=recheck"), text("check"), path, node, amcSource || kangarooSource));
     }
     detail.append(actions);
     if (node.standards.length) detail.append(el("p", text("standard") + ": " + node.standards.join(", "), "concept-path-standards"));
@@ -219,6 +252,6 @@
   }
   window.GFIELDConceptPathView = Object.freeze({ render });
   const gradeLabel = document.getElementById("grade-label");
-  if (gradeLabel && kangarooSourceRequested) new MutationObserver(() => { if (currentOptions) render(currentOptions); })
+  if (gradeLabel && sourceRequested) new MutationObserver(() => { if (currentOptions) render(currentOptions); })
     .observe(gradeLabel, { childList: true, characterData: true, subtree: true });
 })();

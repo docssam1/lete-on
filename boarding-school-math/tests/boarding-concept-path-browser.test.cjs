@@ -582,3 +582,99 @@ test("Grade 3–4 Math Kangaroo returns to the exact reviewed question and conce
     await context.close();
   }
 });
+
+test("a contest workbook returns to the exact AMC or AIME question and its similar problem", async () => {
+  const target = process.env.GFIELD_CONTEST_RETURN_QA_BASE || base;
+  const cases = [
+    ["amc8", 2019, "", 11, 8, "ko", 320, 760],
+    ["amc10", 2021, "C", 3, 9, "en", 740, 360],
+    ["amc12", 2025, "A", 24, 10, "zh-Hans", 1280, 840],
+    ["aime", 2022, "II", 13, 9, "en", 390, 844]
+  ];
+  for (const [program, year, form, number, grade, locale, width, height] of cases) {
+    const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
+    const page = await context.newPage();
+    context.setDefaultTimeout(18000);
+    if (target === base) await context.route("https://**/*", route => route.abort());
+    try {
+      const source = new URLSearchParams({ program, year, form, grade, locale: "ko" });
+      const hash = "#" + program + "-" + year + form + "-q" + number;
+      await page.goto(target + "/competition-paper-review.html?" + source + hash, { waitUntil: "domcontentloaded" });
+      const tutor = page.locator("#paper-tutor[open]");
+      const active = '[data-number="' + number + '"][aria-current="true"]';
+      await tutor.locator(active).waitFor({ state: "attached" });
+      const options = tutor.locator('[data-fold="more"]');
+      await options.locator("summary").click();
+      const [workbook] = await Promise.all([page.waitForEvent("popup"), options.locator(".tutor-course-link").click()]);
+      await workbook.locator("#study-return-link").click();
+      const sourceLink = workbook.locator(".concept-path-source a");
+      await sourceLink.waitFor();
+      const selected = await workbook.locator("[data-concept-node][aria-pressed=true]").getAttribute("data-concept-node");
+      if (locale !== "ko") await workbook.locator("#study-locale").selectOption(locale);
+      const url = new URL(await sourceLink.getAttribute("href"), workbook.url());
+      assert.equal(url.hash, hash);
+      assert.deepEqual(Object.fromEntries(url.searchParams), { grade: String(grade), program, year: String(year), form, locale });
+      assert.match(await sourceLink.textContent(), new RegExp(String(number)));
+      assert.equal(await workbook.locator('[data-concept-node="' + selected + '"][aria-pressed=true]').count(), 1);
+      await sourceLink.click();
+      const returned = workbook.locator("#paper-tutor[open]");
+      await returned.locator(active).waitFor({ state: "attached" });
+      assert.equal(await returned.getAttribute("lang"), locale);
+      await returned.locator('[data-action="next"]').click();
+      assert.ok(await returned.locator(".tutor-current-text").isVisible());
+      await returned.locator('[data-action="practice"]').click();
+      const answer = await workbook.evaluate(({ program, year, form, number }) => {
+        const bank = program === "amc8" ? window.GFIELDAMC8ReviewPractice : window.GFIELDAMCItemPractice;
+        return bank.forPaper(program, year, form)[number].answer;
+      }, { program, year, form, number });
+      await returned.locator('input[name="answer"]').fill(answer);
+      await returned.locator('[data-action="grade"]').click();
+      assert.equal(await returned.locator('input[name="answer"]').isDisabled(), true);
+      assert.equal(await tutor.locator(active).count(), 1, "the original board stays open");
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test("contest return keeps group and older papers at the paper and rejects invalid question evidence", async () => {
+  const target = process.env.GFIELD_CONTEST_RETURN_QA_BASE || base;
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const route = { grade: "9", locale: "en", conceptPath: "geometry", conceptNode: "trig-identities",
+    sourceProgram: "amc12", sourceYear: "2025", sourceForm: "A", sourceQuestions: "24" };
+  const sources = [
+    [{ sourceQuestions: "22,24" }, "paper"],
+    [{ sourceYear: "2010" }, "paper"],
+    [{ sourceQuestions: "25" }, "missing"],
+    [{ sourceQuestions: "26" }, "missing"],
+    [{ sourceQuestions: "24,26" }, "missing"],
+    [{ sourceQuestions: "024" }, "missing"],
+    [{ sourceYear: "2025x" }, "missing"],
+    [{ sourceForm: "C" }, "missing"],
+    [{ extra: "&sourceQuestions=23" }, "missing"]
+  ];
+  if (target === base) await context.route("https://**/*", r => r.abort());
+  try {
+    for (const [{ extra, ...changes }, expected] of sources) {
+      await page.goto(target + "/boarding-roadmap.html?" + new URLSearchParams({ ...route, ...changes }) + (extra || "") + "#my-study", { waitUntil: "domcontentloaded" });
+      await page.locator(".concept-path-detail").waitFor();
+      const link = page.locator(".concept-path-source a");
+      if (expected === "missing") assert.equal(await link.count(), 0, JSON.stringify(changes));
+      else {
+        const url = new URL(await link.getAttribute("href"), page.url());
+        assert.equal(url.hash, "");
+        assert.equal(url.searchParams.get("year"), changes.sourceYear || route.sourceYear);
+      }
+    }
+    await page.goto(target + "/boarding-roadmap.html?" + new URLSearchParams(route) + "#my-study");
+    const link = page.locator(".concept-path-source a");
+    await link.waitFor();
+    const alternate = page.locator("[data-concept-node][aria-pressed=false]").first();
+    await alternate.click();
+    assert.equal(await link.count(), 0);
+    assert.equal(await page.locator(".concept-path-detail a.study-link").first().evaluate(el => new URL(el.href).searchParams.has("sourceQuestions")), false);
+  } finally {
+    await context.close();
+  }
+});
