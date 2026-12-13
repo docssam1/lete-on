@@ -1,3 +1,10 @@
+### 2026-12-13 · 매쓰 캥거루 2022·2024·2026년 공식 해설 4문항
+
+- 2026년 키프로스 11–12학년 6번은 네덜란드 주최 측 wizEXPERT 3번과 조건, 가격, 선택지 순서와 정답이 일치한다. 판서 마지막 단계에서 해설 1쪽을 연다. 원본 문항의 물건이 양말이라는 점과 두 묶음의 가격을 비교하는 풀이는 한국어·영어·싱가포르 중국어로 바로잡았다. [네덜란드 공식 해설](https://www.w4kangoeroe.nl/kangoeroe/application/files/2317/7675/5769/Uitwerkingen_wizEXPERT_2026.pdf#page=1)
+- 2022년 11–12학년 5번, 2024년 7–8학년 30번과 11–12학년 26번은 문제 조건, 도형, 정답 값이 같은 주최 측 해설을 연결했다. 오답 선택지가 일부 달라 세 언어로 ‘다른 판본 해설’과 선택지 차이를 표시한다. 채점은 각 키프로스 공식 정답표를 사용한다. [2022년 5번 해설](https://matematika.hr/wp-content/uploads/2026/03/MATEMATICKI-KLOKAN-S-2022-rjesenja.pdf#page=1) · [2024년 30번 해설](https://ukmt.org.uk/wp-content/uploads/2024/04/Grey-Kangaroo-2024-Solutions.pdf#page=13) · [2024년 26번 해설](https://matematika.hr/wp-content/uploads/2024/04/MATEMATICKI-KLOKAN-S-2024-rjesenja.pdf#page=6)
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex가 PDF와 정답표를 대조하고 두 번째 무료 양말의 상한을 설명하는 문장을 다듬었다. 등록 시험지 40개의 1,152문항 중 1,133문항에 같은 선택지의 공식 해설, 3문항에 선택지가 일부 다른 판본의 공식 해설을 제공한다. 15문항은 대응하는 상세 해설을 더 찾아야 하고 2019년 7–8학년 6번은 공식 무효다.
+- 메인 `629f2f567`와 `907e12783`을 배포했다. 운영에서 2022·2024년 대상 시행지 3개 전 문항의 링크 90개와 2026년 시행지 5개 링크 141개를 세 언어로 확인했다. 새 링크 네 개는 각각 지정된 쪽의 PDF를 열었다. 공개 파일 SHA-256, 자료 연결 검사 5건과 경시 브라우저 회귀 61건이 통과했다. 원본 대조는 외장 `.scratch/kangaroo-variant-solutions-20261213`에 보관한다. [다른 판본 배포](https://github.com/docssam1/lete-on/actions/runs/49054917436) · [2026년 배포](https://github.com/docssam1/lete-on/actions/runs/49055203939)
+
 ### 2026-12-13 · 매쓰 캥거루 2026년 9–10학년 공식 해설 추가
 
 - 키프로스판 7번은 영국수학신탁 Pink Kangaroo 4번 해설 3쪽, 30번은 25번 해설 14쪽에 연결했다. 키프로스 시행지와 공식 정답표를 기준으로 식·도형·보기 순서·정답을 대조했다. 판서 마지막 단계에서 두 쪽을 열 수 있다. [영국수학신탁 공식 해설](https://ukmt.org.uk/wp-content/uploads/2026/04/Pink_Kangaroo_Solutions_2026-1-1.pdf)
