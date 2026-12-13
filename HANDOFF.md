@@ -1,3 +1,11 @@
+### 2026-12-13 · Grade 7 통계·확률 단원 모의고사
+
+- 7학년 로드맵의 ‘자료·통계·확률’에 7.SP.A 표본과 모집단, 7.SP.B 두 집단의 분포 비교, 7.SP.C 확률 모형과 모의실험의 모의고사를 추가했다. 각 8문항이고 20분 타이머를 선택할 수 있다. 학년 비교, 자체 모의고사 목록과 ‘내 공부’에서도 같은 시험을 연다. 기존 7.SP.C 확률과 결과의 목록은 별도 응시로 저장된다. [7학년 로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7#grade-map) · [7학년 통계·확률 기준](https://www.thecorestandards.org/Math/Content/7/SP/)
+- 결과에서 기준별 정답 수, 문항별 풀이와 관련 워크북 연습을 연다. 같은 응시로 돌아오면 복습 완료가 보인다. 분포 문항의 점그래프 두 줄에 같은 눈금을 사용하고, 모의실험에서 02처럼 앞에 0이 붙는 숫자 쌍도 그대로 표시한다. 각 시험은 한국어·영어·싱가포르 중국어로 A4 네 쪽에 두 문제씩 인쇄한다. [표본과 모집단](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-sp-a-mock-exam.html?locale=ko) · [두 집단의 분포 비교](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-sp-b-mock-exam.html?locale=ko) · [확률 모형과 모의실험](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-sp-c-models-mock-exam.html?locale=ko)
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. 수업 설계 스킬을 따랐고 Codex가 24문항의 정답과 복습 링크를 대조했다. 겹치는 점의 값과 정확히 한 번 성공한 숫자 쌍 목록을 고쳤다. 종합 회귀 검사 209건과 최종 분포·모의실험 및 기존 식·방정식 인쇄 검사 2건을 통과했다.
+- 메인 `40125d46f` 배포를 마쳤다. 공개 파일 36개의 SHA-256이 일치했다. 운영의 세 언어에서 이어 풀기·제출·오답과 미응답 복습·타이머 만료·같은 응시로 돌아오기, 320px 화면의 키보드 초점과 점그래프 눈금을 확인했다. A4 인쇄본 9종 36쪽을 대조했다. 외장 `.scratch/boarding-grade7-statistics-mocks-20261213`에 최종 출력과 검사 기록이 있다. 초기 점그래프 미리보기 1개를 정리했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49105979814)
+- MAA 공개 점수 분포는 2025/2026학년도까지 조회된다. 11월 30일 Hanlin 자료의 인원은 자사 지도 학생 모둠에 한정된다. 2026 AMC 10·12를 포함한 9회차의 전국 점수별 인원표, 4회차 영어 시행 책자 대조, 전체 번역본 공개 승인, 7.NS.A 정식 진단의 독립 교사 검토와 학생 파일럿이 남아 있다. [MAA 점수 분포](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561) · [Hanlin 표본 설명](https://en.amcclub.org.cn/blogs/1800.html)
+
 ### 2026-12-13 · Grade 7 기하 단원 모의고사
 
 - 7학년 로드맵의 ‘기하·혼합 문제’에서 7.G.A 축척·삼각형·단면과 7.G.B 원·각·넓이와 부피 단원 모의고사를 연다. 학년 비교, 자체 모의고사 목록과 ‘내 공부’에 담은 교재에서도 열 수 있다. 각 8문항이고 20분 타이머를 선택할 수 있다. [7학년 로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7#grade-map) · [Grade 7 기하 학습 기준](https://www.thecorestandards.org/Math/Content/7/G/)
