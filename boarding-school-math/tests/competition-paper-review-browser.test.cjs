@@ -1505,8 +1505,19 @@ test("a void AMC question stays out of answer and concept results while its six 
     assert.equal(await page.locator('[data-review-question="25"]').count(), 0);
     assert.match(await page.locator("#paper-question-bands .paper-question-band").last().innerText(), /0 \/ 4 정답/);
     await page.locator("#save-diagnostic").click();
-    assert.match(await page.locator("#diagnostic-save-status").innerText(), /복습 요약을 이 기기에 저장/);
+    assert.equal(await page.locator("#diagnostic-save-status").innerText(), "이 기기에 결과와 복습할 문항 번호를 저장했어요.");
     assert.match(await page.locator("#saved-diagnostic-list").innerText(), /AMC 12/);
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("gmap-local-learning-record-v1:competition-diagnostic-history-v1")).records[0]);
+    assert.deepEqual(stored.reviewQuestions, { wrong: [], blank: Array.from({ length: 23 }, (_, index) => index + 2) });
+    const review = page.locator('#saved-diagnostic-list [data-authored-question-review]');
+    await review.locator('summary').click();
+    const blankLink = review.locator('a[data-authored-question-number="2"][data-authored-question-state="blank"]');
+    assert.match(await blankLink.getAttribute("href"), /#amc12-2025A-q2$/);
+    const [tutor] = await Promise.all([page.waitForEvent("popup"), blankLink.click()]);
+    try {
+      await tutor.locator('#paper-tutor[open] [data-number="2"][aria-current="true"]').waitFor();
+      assert.match(tutor.url(), /#amc12-2025A-q2$/);
+    } finally { await tutor.close(); }
   } finally { await page.close(); }
 });
 

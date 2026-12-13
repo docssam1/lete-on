@@ -34,6 +34,7 @@
   let lastKangarooGrading = null;
   let lastOverviewContext = null;
   let lastAutoGradeSummary = null;
+  let lastAutoGradeScope = null;
   let lastSavedDiagnosticId = null;
   let savedDiagnosticAnnouncementVersion = 0;
   let diagnosticSaveStatusVersion = 0;
@@ -775,6 +776,7 @@
   function renderMarks() {
     kangarooDraftAnswers = null;
     lastAutoGradeSummary = null;
+    lastAutoGradeScope = null;
     $("answer-key-action-status").textContent = "";
     const list = $("paper-mark-list");
     list.replaceChildren();
@@ -868,6 +870,7 @@
           if (config.field === "domain") li.dataset.domainOrigin = concept && select.value === concept.domain ? "source-mapped" : select.value === "unclassified" ? "unclassified" : "manual";
           if (config.field === "answer" && (lastAutoGradeSummary || kangarooAuto && li.dataset.state !== "unmarked")) {
             lastAutoGradeSummary = null;
+            lastAutoGradeScope = null;
             li.querySelector('[data-field="status"]').value = "unmarked";
             li.dataset.state = "unmarked";
             syncReasonField(li, "unmarked");
@@ -2479,6 +2482,45 @@
     reviewQuestions.blank.sort(function (a, b) { return a - b; });
     return reviewQuestions.wrong.length || reviewQuestions.blank.length ? reviewQuestions : null;
   }
+  function rememberAutoGrade(graded, format) {
+    lastAutoGradeSummary = graded;
+    lastAutoGradeScope = { program: format.id, year: Number($("archive-year").value || params.get("year")), form: $("archive-form").value || params.get("form") || "" };
+  }
+  function savedAuthoredReviewQuestions(format) {
+    const program = format?.id;
+    if (!["amc8", "amc10", "amc12", "aime"].includes(program) || !lastDiagnostic?.complete
+      || !lastAutoGradeSummary || lastAutoGradeSummary.adjusted || !lastAutoGradeScope) return null;
+    const year = Number($("archive-year").value || params.get("year"));
+    const form = $("archive-form").value || params.get("form") || "";
+    const voidedCount = Number(lastAutoGradeSummary.voidedCount || 0);
+    if (lastAutoGradeScope.program !== program || lastAutoGradeScope.year !== year || lastAutoGradeScope.form !== form
+      || !lastDiagnostic.scoreEstimate
+      || lastAutoGradeSummary.itemCount + voidedCount !== lastDiagnostic.itemCount
+      || voidedCount !== Number(lastDiagnostic.voidedCount || 0)
+      || voidedCount !== (program === "amc12" && year === 2025 && form === "A" ? 1 : 0)
+      || lastAutoGradeSummary.correctCount !== lastDiagnostic.counts.correct
+      || lastAutoGradeSummary.wrongCount !== lastDiagnostic.counts.wrong
+      || lastAutoGradeSummary.blankCount !== lastDiagnostic.counts.blank || lastDiagnostic.counts.unmarked !== 0) return null;
+    const keyForm = answerKeyReference?.formFor(program, year, form);
+    const authored = window.GFIELDAMCStudyPapers?.paperFor(program, year, form);
+    if (!keyForm || !authored?.available || keyForm.itemCount !== lastDiagnostic.itemCount) return null;
+    let keyedVoids = 0;
+    for (let number = 1; number <= keyForm.itemCount; number += 1) {
+      const answer = answerKeyReference.answerFor(program, year, form, number);
+      if (!answer) return null;
+      if (answer.voided) keyedVoids += 1;
+    }
+    if (keyedVoids !== voidedCount || lastDiagnostic.reviewItems.some(function (item) {
+      return answerKeyReference.answerFor(program, year, form, item.number)?.voided === true;
+    })) return null;
+    const result = { wrong: [], blank: [] };
+    lastDiagnostic.reviewItems.forEach(function (item) {
+      if (item.status === "wrong") result.wrong.push(item.number);
+      else if (item.status === "blank") result.blank.push(item.number);
+    });
+    result.wrong.sort((a, b) => a - b); result.blank.sort((a, b) => a - b);
+    return result.wrong.length || result.blank.length ? result : null;
+  }
   const kangarooQuestionsSaved = "이 기기에 결과와 복습할 문항 번호를 저장했어요.";
   if (window.GFIELDContentTranslations) {
     window.GFIELDContentTranslations[kangarooQuestionsSaved] = [
@@ -2561,14 +2603,14 @@
         else $("kangaroo-grading-summary").focus();
         return;
       }
-      lastAutoGradeSummary = graded;
+      rememberAutoGrade(graded, format);
     }
     const originalExam = window.GFIELDOriginalPaperExam;
     const submittedOriginal = Boolean(originalExam && originalExam.isRunning());
     if (submittedOriginal) {
       const graded = applyPublicAnswerKey(format, { allowBlank: true });
       if (!graded) { showAlert("paper-error", "선택한 회차의 정답표를 확인할 수 없습니다."); return; }
-      lastAutoGradeSummary = graded; originalExam.finish();
+      rememberAutoGrade(graded, format); originalExam.finish();
     }
     const paperFormat = selectedPaperFormat(format);
     const result = analyzer.analyze(readMarks(), paperFormat ? paperFormat.itemCount : format.itemCount, format.id, paperFormat);
@@ -2584,7 +2626,7 @@
       $("answer-key-action-status").textContent = "먼저 답을 하나 이상 입력하고, 선택한 연도·시험형의 공개 정답표가 있는지 확인하세요.";
       return;
     }
-    lastAutoGradeSummary = result;
+    rememberAutoGrade(result, format);
     $("answer-key-action-status").textContent = `LIVE 답안 대조 완료 · 정답 ${result.correctCount} · 오답 ${result.wrongCount} · 미응답 ${result.blankCount}. 아래 ‘결과 보기’를 누르면 영역별 진단이 나옵니다.`;
     clearAlert("paper-error");
     resetReport("답안을 대조했어요");
@@ -2595,7 +2637,7 @@
     const kangarooPaper = format.id === "kangaroo" ? selectedKangarooPaper() : null;
     const examDate = $("review-exam-date").value || (kangarooPaper ? localToday() : "");
     if (!examDate) { $("review-extra-options").open = true; $("diagnostic-save-status").textContent = "풀이 날짜를 입력한 뒤 저장해 주세요."; $("review-exam-date").focus(); return; }
-    const reviewQuestions = savedKangarooReviewQuestions(kangarooPaper);
+    const reviewQuestions = format.id === "kangaroo" ? savedKangarooReviewQuestions(kangarooPaper) : savedAuthoredReviewQuestions(format);
     const record = localRecords.storage.saveCompetitionDiagnostic({
       schemaVersion: "gfield-competition-diagnostic-v1", id: makeHistoryId(), programId: format.id, programTitle: format.title,
       grade: grade, paperLabel: kangarooPaper ? kangarooPaperTitle(kangarooPaper) : $("review-paper-label").value.trim(), examDate: examDate,
