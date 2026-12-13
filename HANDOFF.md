@@ -1,3 +1,11 @@
+### 2026-12-13 · Grade 7 확률 모델과 모의실험
+
+- 보딩 로드맵 ‘자료·통계·확률’에서 확률의 크기, 상대도수와 예상 횟수, 자료에 따른 확률 모델, 복합사건 모의실험을 연다. 7.SP.C.5·6·7b·8c 기준별 연습 2문항과 재확인 1문항을 각각 제공한다. 기존 ‘확률과 결과의 목록’은 .7a·.8a–b와 자체 모의고사 복습을 이어 간다. 두 교재를 서로 오갈 수 있고, ‘내 공부’에서 경시 자료와 함께 순서를 바꿀 수 있다. [로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7#grade-map) · [확률 워크북](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=7.SP.C.models&locale=ko) · [7학년 통계와 확률 기준](https://www.thecorestandards.org/Math/Content/7/SP/)
+- 학생용 화면에서는 한 쌍을 한 번의 시행으로 세어 20번씩 반복하며 누적 상대도수를 구한다. 학생용·교사용 인쇄본에서는 숫자를 적고 다시 넣어 뽑는 규칙, 네 번의 기록표와 상대도수 분수칸을 제공한다. 한국어·영어·싱가포르 중국어 전환을 지원한다. 모의실험 실행은 문항 채점·완료 기록과 별개다.
+- 외장 Mac에서 Hermes OpenAI API의 `gpt-6-luna`가 워크북·모의실험·진입점을 만들었다. Codex가 12문항을 독립 검산했다. 연습 8번에서 81을 포함한 3/6을 정답으로 바로잡고, 개념 지도에서 경시 연습 수를 읽는 오류와 영어 A4 3쪽 넘침을 수정했다. 회귀 검사 212건과 기존 정식 진단 공개 로직 검사 33건이 통과했다. 세 언어 A4 12종 63쪽과 Letter 학생용·교사용 6조합을 확인했다.
+- 매쓰 캥거루 2019년 미확보 공식 해설 7문항과 AMC·AIME 영어 시행 책자 4회차 11문항, 점수별 인원표 9회차, 번역본 공개 승인, SASMO 6학년 공식 정답표 및 공개 범위, Grade 7 정식 진단의 독립 교사 검토·실제 사용 검수와 학생 파일럿이 남아 있다. 이번 공개 웹 확인에서는 매쓰 캥거루 러시아·폴란드 2019 정답표와 SIMCC의 회원용 자료 안내를 확인했다. 외장 검수 폴더 `.scratch/boarding-grade7-probability-models-20261213`에 자료별 근거를 남겼다.
+- 메인 `5a9f47053` 배포를 마쳤다. 공개 파일 13개의 SHA-256, 세 언어의 기준별 연결·모의실험·채점·복습, 운영 A4 12종을 확인했다. 초기 로컬 출력물 12개를 정리하고 운영 출력물을 비교 자료로 남겼다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49100923190)
+
 ### 2026-12-13 · Grade 7 표본과 두 집단의 분포
 
 - 7학년 로드맵에 ‘자료·통계·확률’ 지점을 추가했다. 7.SP.A 표본과 모집단, 7.SP.B 두 집단의 분포 비교, 기존 7.SP.C 확률 교재와 모의고사를 함께 연다. 새 교재는 각각 개념 세 차시, 연습 8문항, 재확인 4문항이다. 학년 비교·월별 계획·개념 지도에서도 열 수 있다. [보딩 로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7#grade-map) · [7학년 통계와 확률 기준](https://www.thecorestandards.org/Math/Content/7/SP/)
