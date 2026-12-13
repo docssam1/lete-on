@@ -606,6 +606,7 @@
   }
 
   function renderPublicArchive() {
+    renderGrade6Actions();
     if (!publicArchive) return;
     const list = document.getElementById("archive-year-list");
     const summary = document.getElementById("archive-summary");
@@ -699,7 +700,6 @@
     });
     list.dataset.ready = "true";
     renderArchiveRouteNotice(records);
-    renderGrade6Actions();
     if (!archiveYearScrollDone && requestedArchiveYears.length === 1 && requestedArchiveYear && /^\d{4}$/u.test(requestedArchiveYear)) {
       archiveYearScrollDone = true;
       const requestedRecord = records.some(record => Number(record.year) === Number(requestedArchiveYear)

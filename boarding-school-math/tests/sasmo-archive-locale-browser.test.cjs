@@ -183,6 +183,12 @@ test("archive survives blocked local storage and gives a localized fetch failure
     await page.waitForFunction(() => document.getElementById("archive-year-list").dataset.ready === "error");
     assert.equal(await page.locator("#past-papers").getAttribute("lang"), "zh-Hans-SG");
     assert.match(await page.locator("#archive-status").innerText(), /无法加载历年资料清单/u);
+    assert.equal(await page.locator("#archive-grade-filter").inputValue(), "6");
+    assert.equal(await page.locator("#archive-grade6-links").isVisible(), true);
+    await page.locator("#archive-grade-filter").selectOption("7");
+    assert.equal(await page.locator("#archive-grade6-links").isVisible(), false);
+    await page.locator("#archive-grade-filter").selectOption("6");
+    assert.equal(await page.locator("#archive-grade6-links").isVisible(), true);
     await page.locator('[data-archive-locale="en"]').click();
     assert.match(await page.locator("#archive-status").innerText(), /Could not load the year-by-year list/u);
     assert.equal(new URL(page.url()).searchParams.get("locale"), "en");
