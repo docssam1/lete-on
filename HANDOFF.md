@@ -1,3 +1,10 @@
+### 2026-12-13 · 지필드 SAT Math 기초 연습 세 언어 전환
+
+- Grade 6–10 보딩 로드맵에서 지필드 자체 SAT Math 기초 연습 20문항을 한국어·영어·싱가포르 중국어로 연다. 문항, 보기, 힌트, 풀이 단계와 이어서 생각할 질문을 함께 전환한다. 언어와 주제를 바꾸어도 이 화면에서 고른 답, 정답 확인 개수, 펼쳐 둔 풀이를 유지한다. 다시 시작하면 기록을 비운다. [Grade 7 기초 연습](https://lete-on.gfieldacademy.net/boarding-school-math/sat-foundation-practice.html?grade=7&locale=ko)
+- Hermes OpenAI API의 `gpt-6-luna`가 구현했다. Codex가 UX Writing·교수설계·PDF 스킬로 문항 순서, 보기 100개, 정답과 계산, 분수 표기, 키보드 포커스 및 A4를 검수했다. 320px 세로·740px 가로·데스크톱에서 가로 잘림 없이 열리는 것을 확인했다. 인쇄본은 한국어와 싱가포르 중국어 각각 6쪽, 영어 7쪽이며 열린 해설과 선택 색은 인쇄에서 숨긴다. 외장 `.scratch/boarding-sat-trilingual-20261213`에 검수 스크립트와 로그를 보관한다.
+- 메인 `4e4530365`를 배포했다. 회귀 검사 62건이 통과했다. 운영 파일 5개의 SHA-256을 대조했고 운영 화면에서 세 언어의 20문항 채점, 학년별 로드맵 복귀와 A4 인쇄를 다시 확인했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49074047583)
+- SASMO 2025 Grade 6 공식 과정은 무료 수강 등록과 로그인을 안내한다. 2024–2026년 같은 판본 공식 답안표의 직접 대조는 남아 있다. [SIMCC 2025 Grade 6](https://sasmo.simcc.org/courses/sasmo-2025-grade-6/)
+
 ### 2026-12-13 · 매쓰 캥거루 3–4학년 쌓기나무와 나눗셈 교재
 
 - ‘쌓기나무를 층별로 세기’는 층마다 이미 있는 수를 세고 완성된 모양에 더 필요한 수를 구한다. ‘같은 크기의 묶음으로 나누기’는 묶음 수와 한 묶음의 크기를 구별한다. 두 차시는 개념·예제, 지필드 창작 연습 2문항, 다시 확인 1문항을 한국어·영어·싱가포르 중국어로 제공한다. 3·4학년 ‘내 공부’에 담을 수 있다. [초등 매쓰 캥거루 내 공부](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=4&program=kangaroo&locale=ko#my-study)
