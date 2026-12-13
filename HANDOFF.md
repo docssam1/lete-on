@@ -1,3 +1,9 @@
+### 2026-12-13 · 7학년 단원 모의고사 10종에서 복습 계획 열기
+
+- 기존 유리수·비례 관계·확률과 결과의 목록에 더해 식과 상황 표현, 방정식과 부등식, 축척 도면과 기하, 원·각·넓이·부피, 표본과 모집단, 두 집단의 분포 비교, 확률 모델과 모의실험까지 복습 계획을 연결했다. 추가한 7종의 56문항을 19개 주제로 대조했다. 채점 결과에서 오답·미응답에 해당하는 주제를 한 번씩 보여 주고, 선택한 워크북 개념과 같은 학습 기준의 연습·재확인 자료를 연다. 전부 맞힌 경우에는 해당 단원의 일반 계획을 연다. [7.EE.B 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-ee-b-mock-exam.html?locale=ko) · [확률 모델과 모의실험](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-sp-c-models-mock-exam.html?locale=ko) · [7학년 학습 기준](https://www.thecorestandards.org/Math/Content/7/)
+- 복습 계획 상단의 ‘이 모의고사 결과로 돌아가기’는 같은 탭에서 제출한 응시를 연다. 학생용·교사용 전환과 ‘내 공부’에서 들어온 학년을 유지한다. 계획 주소에는 답안과 점수를 넣지 않는다. 7.NS.A 정식 진단의 공개 조건은 기존 인수인계를 따른다.
+- 외장 Mac의 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 교수설계·UX Writing 스킬을 적용하고 과정 선택을 공용 주제 목록에서 생성하도록 정리했다. 7.SP.B에서는 평균·평균절대편차 예제부터 열고, 7.EE.B의 세 번째 개념 번호를 바로잡았다. 회귀 검사 99건과 복귀 버튼 배치 변경 뒤 34건을 통과했다. 메인 `14d4f96e2`의 공개 파일 23개 SHA-256을 대조하고, 운영에서 복습 검사 17건과 320px 세로·740px 가로·1280px 데스크톱의 교재 연결을 다시 확인했다. 외장 `.scratch/boarding-grade7-all-mock-plans-20261213`에 56문항 대조표와 검수 로그가 있다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49115228393)
+
 ### 2026-12-13 · AMC 10·12 물의 부피 판서와 기출 인쇄 쪽 선택
 
 - 2021년 봄 AMC 10 B 10번과 AMC 12 B 6번은 같은 판서를 사용한다. 원뿔과 원기둥의 단면에서 반지름과 물 높이를 치수선으로 구분한다. 첫 단계는 원뿔의 반지름·높이와 물의 부피, 둘째 단계는 원기둥의 반지름·물 높이와 부피가 같은 식, 마지막 단계는 분수 약분과 1.5cm를 보여 준다. [AMC 10 B 10번](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=9&program=amc10&year=2021&form=B&locale=ko#amc10-2021B-q10) · [AMC 12 B 6번](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=9&program=amc12&year=2021&form=B&locale=ko#amc12-2021B-q6)
