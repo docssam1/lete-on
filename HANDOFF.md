@@ -1,3 +1,10 @@
+### 2026-12-13 · Grade 7 공개 단원 모의고사 복습과 완료 표시
+
+- 7.NS.A 유리수 연산, 7.RP.A 비례 관계의 공개 모의고사에서 오답·미응답에 연결된 28문항의 관련 연습을 푼다. 맞힌 연습은 현재 탭의 같은 응시에 완료로 남고, 복습 결과의 ‘다음 관련 연습’이 첫 미완료 문항을 연다. 같은 결과 문항으로 돌아올 때 언어, 초점, 응시 점수와 문항 응답이 유지된다. 새 응시는 그 회차의 연습 완료를 새로 센다. [유리수 연산 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-ns-a-mock-exam.html) · [비례 관계 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-rp-a-mock-exam.html)
+- 기존 워크북 연습 15문항에 해당 풀이를 보여 주고, 별도 화면 연습 13문항에는 한국어·영어·싱가포르 중국어 풀이를 추가했다. 새 풀이의 계산과 정답을 독립 검산했다. 관련 연습 완료 표시와 화면 전용 풀이는 시험 점수나 등급 산정에 쓰지 않는다. 한·영·중 A4 출력물 6종 39쪽을 이전판과 비교해 텍스트와 렌더링이 같았다.
+- Hermes OpenAI API의 `gpt-6-luna`가 기능과 풀이를 작성했다. Codex가 교수설계와 PDF 스킬을 사용해 구현을 검수하고 언어 전환 갱신, 워크북 기존 문항의 완료 처리, 세 언어 풀이를 교정했다. 85개 회귀와 최종 모의고사 14개 검사, 세 언어 28문항의 오답·정답 처리, 결과 복귀, 최초 점수 유지, 새 응시 분리를 확인했다. 외장 `.scratch/boarding-grade7-mock-review-20261213`에 검수 근거를 보관한다. 정식 7.NS.A 진단의 독립 교사 승인, 실제 스크린리더 검수, 인증 응시·채점과 학생 파일럿은 남아 있다.
+- 메인 `61c098a08`을 배포했다. 운영 파일 8개의 SHA-256이 일치했다. 운영 주소에서 28문항의 풀이와 복습 완료, 언어·시험 점수·응시 구분의 유지, 320px 브라우저 뒤로 가기와 다음 미완료 문항을 다시 확인했다. 외장 `production.log`, `print-comparison.log`, `session-isolation.log`에 근거를 보관한다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49061429703)
+
 ### 2026-12-13 · 미국 수학 다섯 과정 학습 진도와 이어서 공부하기
 
 - Pre-Algebra 27차시, Algebra 1 32차시, Geometry 16차시, Algebra 2 18차시, Precalculus 16차시에서 학생이 연습을 마치면 해당 차시를 완료로 표시할 수 있다. 표시와 취소는 현재 브라우저에 저장된다. 내 공부의 과정별 차시 수와 완료 배지가 갱신되고, 이어서 공부하기는 첫 미완료 차시를 연다. 방문만 하면 ‘열어 봄’으로 표시한다. 세 언어를 바꾸거나 다른 탭에서 내 공부를 열어도 진도와 교과·경시의 목록 순서가 유지된다. [보딩스쿨 내 공부](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=9#my-study)
