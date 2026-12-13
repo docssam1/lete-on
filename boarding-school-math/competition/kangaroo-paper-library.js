@@ -333,19 +333,22 @@
         band: 3,
         url: "https://www.kangarooksa.org/media/tr5bvaiy/kangaroo2022_3_4_answers.pdf",
         fingerprint: "f6aa95b1f373388a79a58bbb4b3e808047510196c28de0073bdf6fff5efd795e",
-        answers: Object.freeze(Array.from("ABCCEDACBCABEBEBBDEECBAD"))
+        answers: Object.freeze(Array.from("ABCCEDACBCABEBEBBDEECBAD")),
+        solutionsUrl: "https://kangarooksa.org/media/wzbgsy03/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-3-4-2022.pdf"
       }),
       5: Object.freeze({
         band: 5,
         url: "https://www.kangarooksa.org/media/5edes1gj/kangaroo2022_5_6_answers.pdf",
         fingerprint: "339f0835acf411b920b85f5b0a5fa49dc01246e0241946e99d0fb7a9a3455830",
-        answers: Object.freeze(Array.from("EEBDBCCCADCBEDABDBAEDCDCEDBDBD"))
+        answers: Object.freeze(Array.from("EEBDBCCCADCBEDABDBAEDCDCEDBDBD")),
+        solutionsUrl: "https://kangarooksa.org/media/aozlsgo4/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-5-6-2022.pdf"
       }),
       9: Object.freeze({
         band: 9,
         url: "https://www.kangarooksa.org/media/td1fckds/kangaroo2022_9_10_answers.pdf",
         fingerprint: "e17ff79a70d838c00935ee29ddd880fa3ebc21ab87d079c1d55d979af514d9fe",
-        answers: Object.freeze(Array.from("DACCDBBCCDBDDDEAAECBBDDECCEDAC"))
+        answers: Object.freeze(Array.from("DACCDBBCCDBDDDEAAECBBDDECCEDAC")),
+        solutionsUrl: "https://kangarooksa.org/media/gnsdoxbh/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-9-10-2022.pdf"
       })
     },
     2023: {
