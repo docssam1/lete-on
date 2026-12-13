@@ -1,4 +1,4 @@
-import "./competition/kangaroo-paper-library.js?v=20261213-5";
+import "./competition/kangaroo-paper-library.js?v=20261213-6";
 
 const boardModule = (globalName, load, usesCyprusData = true) => Object.freeze({
   globalName, load, usesCyprusData
@@ -43,31 +43,55 @@ const BOARD_MODULES = Object.freeze({
 const CYPRUS_BOARD_DATA_URL = "./competition/kangaroo-cyprus-board-data.js?v=4";
 const KANGAROO_PRACTICE_URL = "./competition/kangaroo-paper-practice.js?v=20261213-4";
 const PAPER_BOARD_URL = "./sasmo-worked-review.js?v=20261213-ask-step-1";
-const MAWHIBA_2020_SOLUTIONS = Object.freeze({
-  "3-4": Object.freeze({
-    examSha256: "d588aec1c1c4a900e402cae5cfdf3e3e19b93822002b326a2f106a21d2b8048a",
-    pages: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]
+const MAWHIBA_SOLUTIONS = Object.freeze({
+  2020: Object.freeze({
+    "3-4": Object.freeze({
+      examSha256: "d588aec1c1c4a900e402cae5cfdf3e3e19b93822002b326a2f106a21d2b8048a",
+      pages: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]
+    }),
+    "5-6": Object.freeze({
+      examSha256: "54ea0e902f277e822d1b7dd94e137ec4e2effa5bf0ab4e8d514502114473d8a2",
+      pages: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 33]
+    }),
+    "7-8": Object.freeze({
+      examSha256: "f432e93ce746ed7b83e1d3e17ddc62a025c78391f9551b4c32e1e737172bbd39",
+      // The official explanation swaps A and B for question 13.
+      pages: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, null, 16, 17, 18, 20, 22, 23, 25, 26, 28, 29, 30, 34, 36, 38, 40, 42, 43]
+    }),
+    "9-10": Object.freeze({
+      examSha256: "5424e9272f30457158878e67b3ef634d1cabe860a52d2b65883c7e0d547f10f",
+      pages: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 31, 32, 33, 35]
+    }),
+    "11-12": Object.freeze({
+      examSha256: "12c15ec94bd784329e35f50d79b93b08731e685d5cbf6703f9efbbde6e0ecc53",
+      pages: [2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 19, 20, 22, 23, 24, 26, 28, 29, 31, 33, 34, 35, 36, 38, 40, 43]
+    })
   }),
-  "5-6": Object.freeze({
-    examSha256: "54ea0e902f277e822d1b7dd94e137ec4e2effa5bf0ab4e8d514502114473d8a2",
-    pages: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 33]
-  }),
-  "7-8": Object.freeze({
-    examSha256: "f432e93ce746ed7b83e1d3e17ddc62a025c78391f9551b4c32e1e737172bbd39",
-    // The official explanation swaps A and B for question 13.
-    pages: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, null, 16, 17, 18, 20, 22, 23, 25, 26, 28, 29, 30, 34, 36, 38, 40, 42, 43]
-  }),
-  "9-10": Object.freeze({
-    examSha256: "5424e9272f30457158878e67b3bef634d1cabe860a52d2b65883c7e0d547f10f",
-    pages: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 31, 32, 33, 35]
-  }),
-  "11-12": Object.freeze({
-    examSha256: "12c15ec94bd784329e35f50d79b93b08731e685d5cbf6703f9efbbde6e0ecc53",
-    pages: [2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 19, 20, 22, 23, 24, 26, 28, 29, 31, 33, 34, 35, 36, 38, 40, 43]
+  2021: Object.freeze({
+    "3-4": Object.freeze({
+      examSha256: "7702439a075799e73a26fb405a81cefcf1b8729e6e3bf13419e8829b5e5ef187",
+      pages: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25, 26, 28]
+    }),
+    "5-6": Object.freeze({
+      examSha256: "eeb782665fbb541466d9eb4dd5aec5da2095de2b292b53e4a4698b1ee6170548",
+      pages: [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 17, 18, 19, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 34, 36, 37, 38]
+    }),
+    "7-8": Object.freeze({
+      examSha256: "a331bc78fc38181f946b907622a59d331b7f8004d7922db99f27f0a521ff9a48",
+      pages: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22, 24, 25, 27, 28, 30, 31, 33, 35, 37, 39]
+    }),
+    "9-10": Object.freeze({
+      examSha256: "50b62c0262cf865d1b10c343cd349935ed969b66b8a547ceadf069c9e42d021a",
+      pages: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 28, 29, 30, 31, 32, 33]
+    }),
+    "11-12": Object.freeze({
+      examSha256: "510fe51f024e09f15cb1cd308db9376f33b17f9671ad38ad619af6ab757c659f",
+      pages: [2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 29, 30, 32, 33, 34, 36]
+    })
   })
 });
 
-const MAWHIBA_2020_SOLUTION_LABELS = {
+const MAWHIBA_SOLUTION_LABELS = {
   ko: { text: "공식 해설 (아랍어)", newTab: "새 탭에서 열기" },
   en: { text: "Official solution (Arabic)", newTab: "opens in a new tab" },
   "zh-Hans": { text: "官方解答（阿拉伯语）", newTab: "在新标签页打开" }
@@ -360,7 +384,7 @@ async function getBoard() {
       hasPracticed(question) { return Boolean(pdf && practiceCompletion.has(question)); },
       onPracticeCorrect(question) { return Boolean(pdf && practiceCompletion.mark(question)); }
     } : {};
-    const officialSolutions = year === 2020 ? MAWHIBA_2020_SOLUTIONS[form] : null;
+    const officialSolutions = MAWHIBA_SOLUTIONS[year]?.[form];
     const matchesOfficialSolutions = officialSolutions?.examSha256 === paper.hash
       && exam.printPublisher === "mawhiba" && Boolean(exam.solutionUrl);
     const officialSolutionRow = matchesOfficialSolutions ? document.createElement("p") : null;
@@ -392,7 +416,7 @@ async function getBoard() {
         if (officialSolutionRow) {
           const page = officialSolutions.pages[currentQuestion - 1];
           if (isFinalStep && isBoardMode && rasterReady && page && !exam.officialKey?.voidedQuestions?.includes(currentQuestion)) {
-            const label = MAWHIBA_2020_SOLUTION_LABELS[boardLocale];
+            const label = MAWHIBA_SOLUTION_LABELS[boardLocale];
             const destination = new URL(exam.solutionUrl);
             destination.hash = `page=${page}`;
             officialSolutionLink.href = destination.href;

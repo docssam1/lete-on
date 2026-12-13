@@ -296,25 +296,29 @@
         band: 3,
         url: "https://www.kangarooksa.org/media/pvpi0k2a/3-4-3.pdf",
         fingerprint: "cee630aa5e7928bf66c7e464ad3ad39f85fb124d922eea1f3a061b222318ecbb",
-        answers: Object.freeze(Array.from("CCBBECDCAEECCEDBDEDADEDA"))
+        answers: Object.freeze(Array.from("CCBBECDCAEECCEDBDEDADEDA")),
+        solutionsUrl: "https://www.kangarooksa.org/media/qqent1ft/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-3-4-2021.pdf"
       }),
       5: Object.freeze({
         band: 5,
         url: "https://www.kangarooksa.org/media/xo4p5t54/5-6-3.pdf",
         fingerprint: "48c2b215937413f43cddf26bc6767b59c65d9275b9bb5e482db3f1056f0dba16",
-        answers: Object.freeze(Array.from("DAEDBCBEEDBBDBCAECDBABACECDBBE"))
+        answers: Object.freeze(Array.from("DAEDBCBEEDBBDBCAECDBABACECDBBE")),
+        solutionsUrl: "https://www.kangarooksa.org/media/s0nfge5h/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-5-6-2021.pdf"
       }),
       7: Object.freeze({
         band: 7,
         url: "https://www.kangarooksa.org/media/er0nuxvr/7-8-1.pdf",
         fingerprint: "2991ce4f240f4464f800c4b0cf52179352a7bb45a04e18bd00b5a17d133c3652",
-        answers: Object.freeze(Array.from("AEDBAABEBEDECBDCBCECCDBBDBCDAC"))
+        answers: Object.freeze(Array.from("AEDBAABEBEDECBDCBCECCDBBDBCDAC")),
+        solutionsUrl: "https://www.kangarooksa.org/media/taxdwoks/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-7-8-2021.pdf"
       }),
       9: Object.freeze({
         band: 9,
         url: "https://www.kangarooksa.org/media/wewdnr1n/9-10-3.pdf",
         fingerprint: "fc7996dde86736580b00d8c299c0ed9d23fc4ea4fc21f429ac0877f3f8d3bb17",
-        answers: Object.freeze(Array.from("CBBBBCCCDEBCAAAEECCEEEAEBDDDCD"))
+        answers: Object.freeze(Array.from("CBBBBCCCDEBCAAAEECCEEEAEBDDDCD")),
+        solutionsUrl: "https://www.kangarooksa.org/media/4iia4fyk/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-9-10-2021.pdf"
       }),
       11: Object.freeze({
         band: 11,
