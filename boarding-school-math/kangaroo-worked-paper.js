@@ -1,4 +1,4 @@
-import "./competition/kangaroo-paper-library.js?v=20261213-7";
+import "./competition/kangaroo-paper-library.js?v=20261213-8";
 
 const boardModule = (globalName, load, usesCyprusData = true) => Object.freeze({
   globalName, load, usesCyprusData
@@ -101,6 +101,16 @@ const MAWHIBA_SOLUTIONS = Object.freeze({
     "9-10": Object.freeze({
       examSha256: "5473e712c3b16ae2f7e6357faa66479f2b6d63627e322570d0bb2ed2a8e7b507",
       pages: [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]
+    })
+  }),
+  2023: Object.freeze({
+    "7-8": Object.freeze({
+      examSha256: "af11ff25e557ecb08bd15b57d14f1e2b259898e6dfbc39985333c2ab643eb409",
+      pages: [2,3,null,5,6,7,8,9,10,11,12,13,15,16,17,18,19,20,21,22,23,24,25,27,29,30,31,33,35,36]
+    }),
+    "9-10": Object.freeze({
+      examSha256: "d78c93df11057ed64750ec70c7336ef6f4ab2e8f1b80f8a5f5f42692300d65fd",
+      pages: [2,3,4,5,null,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,26,27,28,29,30,31,32]
     })
   })
 });

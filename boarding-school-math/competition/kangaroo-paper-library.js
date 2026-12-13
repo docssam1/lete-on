@@ -356,7 +356,8 @@
         band: 7,
         url: "https://www.kangarooksa.org/media/d11bhjns/78answerkey2023.pdf",
         fingerprint: "27e3b36a628e6d761f7b068f30c9812a2b28c53f6e48edbcf0981b629a7e5cce",
-        answers: Object.freeze(Array.from("EAABCDBBDEECBCEDDDBABCCEDBEAAC"))
+        answers: Object.freeze(Array.from("EAABCDBBDEECBCEDDDBABCCEDBEAAC")),
+        solutionsUrl: "https://kangarooksa.org/media/vu1jdls2/_%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-7-8-2023.pdf"
       }),
       9: Object.freeze({
         band: 9,
