@@ -131,7 +131,7 @@
       const cur = isAnswer ? null : s.steps[index];
       u.svg.replaceChildren();
       this._markQuestion();
-      document.getElementById('answerWrap').hidden = !isAnswer;
+      document.getElementById('answerWrap').hidden = !isAnswer || Boolean(s.spec && s.spec.answerInPrompt);
       let delay = 0;
       /* 레벨업 판서와 같은 글씨: 설명 문장은 고딕, 식과 정답은 손글씨(나눔 펜) */
       /* 글자 하나씩 쓰되 분수(3/4)는 문제은행처럼 쌓은 분수로, 제곱 단위는 위첨자로 쓴다 */
@@ -173,13 +173,13 @@
         const work = html('div', 'ad-work ad-hand'); work.setAttribute('aria-hidden', 'true');
         const promptEl = document.getElementById('questionPrompt'); promptEl.after(work);
         s.steps.slice(0, upto).forEach((st, k) => {
-          const lines = workLines(st.t); if (!lines.length) return;
+          const lines = Array.isArray(st.work) ? st.work.map(String).map(x => x.trim()).filter(Boolean) : workLines(st.t); if (!lines.length) return;
           const now = !isAnswer && k === index;
           const block = html('div', 'ad-work-block' + (now ? ' is-now' : ''), work);
           html('i', 'ad-work-no', block, String(k + 1));
           const body = html('div', 'ad-work-body', block);
           lines.forEach(line => putText(html('div', 'ad-work-line', body), line, now, 34));
-          if (now) current = block;
+          if (now || (isAnswer && s.spec && s.spec.answerInPrompt && !s.answer)) current = block;
         });
         if (isAnswer && s.answer) {
           const block = html('div', 'ad-work-block is-answer is-now', work);
@@ -187,8 +187,32 @@
           current = block;
         }
         if (current) {
-          const box = scroller.getBoundingClientRect(), r = current.getBoundingClientRect();
-          if (r.bottom > box.bottom) scroller.scrollTop += r.bottom - box.bottom + 8;
+          const drawingSteps = s.steps.some(step => step && ((step.ops && step.ops.length) || (step.hl && step.hl.length) || (step.opts && step.opts.length)));
+          const hasDrawing = s.spec && (s.spec.keepDrawingVisible || drawingSteps || (s.spec.answerStep?.ops && s.spec.answerStep.ops.length));
+          if (isAnswer && hasDrawing) {
+            const targets = [...document.querySelectorAll('#questionPrompt svg[data-board-target]')];
+            const box = scroller.getBoundingClientRect();
+            const fallbackTarget = !targets.length && s.spec.keepDrawingVisible ? document.querySelector('#questionPrompt svg') : null;
+            const top = targets.length ? Math.min(...targets.map(target => target.getBoundingClientRect().top))
+              : fallbackTarget ? fallbackTarget.getBoundingClientRect().top : NaN;
+            if (Number.isFinite(top)) scroller.scrollTop = Math.max(0, scroller.scrollTop + top - box.top - 4);
+            else {
+              const rect = current.getBoundingClientRect();
+              if (rect.bottom > box.bottom) scroller.scrollTop += rect.bottom - box.bottom + 8;
+            }
+          }
+          else {
+            const box = scroller.getBoundingClientRect(), r = current.getBoundingClientRect();
+            if (r.bottom > box.bottom) scroller.scrollTop += r.bottom - box.bottom + 8;
+            if (s.spec && s.spec.alignWorkBlocks) {
+              const start = scroller.getBoundingClientRect().top + 6;
+              const partial = [...work.querySelectorAll('.ad-work-block')].find(block => {
+                const rect = block.getBoundingClientRect();
+                return rect.top < start && rect.bottom > start;
+              });
+              if (partial) scroller.scrollTop += partial.getBoundingClientRect().bottom - start + 6;
+            }
+          }
           if (!isAnswer && current === work.firstElementChild) this._arrow(scroller, current);
         }
       }
@@ -227,16 +251,19 @@
       const prompt = document.getElementById('questionPrompt'), s = this._state;
       if (!prompt || !s) return;
       const cur = s.index >= s.steps.length ? (s.spec && s.spec.answerStep) : s.steps[s.index];
-      if (cur && (cur.ops || cur.hl) && root.FigureMarks) {
-        const steps = s.steps.concat(s.spec && s.spec.answerStep ? [s.spec.answerStep] : []);
+      const steps = s.steps.concat(s.spec && s.spec.answerStep ? [s.spec.answerStep] : []);
+      const upto = s.index >= s.steps.length ? steps.length : s.index + 1;
+      const hasMarks = steps.slice(0, upto).some(step => step && ((step.ops && step.ops.length) || (step.hl && step.hl.length) || (step.opts && step.opts.length)));
+      if (cur && hasMarks && root.FigureMarks) {
         const fresh = this._fresh !== false;
-        root.FigureMarks.paintFigure(prompt, steps.map((x, k) => (k === s.steps.length ? { ops: [...(s.steps[s.steps.length - 1].ops || []), ...(x.ops || [])] } : x)), s.index, null);
+        root.FigureMarks.paintFigure(prompt, steps, s.index, null, s.index >= s.steps.length);
         const overlay = el('svg', { class: 'ad-question-marks', 'aria-hidden': 'true' }, prompt);
         overlay.style.width = `${prompt.scrollWidth}px`; overlay.style.height = `${prompt.scrollHeight}px`;
         overlay.setAttribute('viewBox', `0 0 ${prompt.scrollWidth} ${prompt.scrollHeight}`);
         root.FigureMarks.highlight(prompt, overlay, (cur.hl || []).concat(s.index === 0 && s.spec && s.spec.ask ? [s.spec.ask] : []), fresh);
         /* 글로 적힌 보기의 ○·×는 한 번 그으면 다음 단계에도 남는다 */
         root.FigureMarks.markOptions(prompt, overlay, steps.slice(0, s.index + 1).flatMap((x, k) => (x.opts || []).map(([key, kind]) => [key, kind, fresh && k === s.index])));
+        if (!overlay.childElementCount) overlay.remove();
         const noteEl = document.getElementById('promptNoteStep');
         if (noteEl) { noteEl.textContent = cur.note || ''; noteEl.parentElement.hidden = !cur.note; }
         return;
@@ -274,6 +301,7 @@
           if (marked >= 3) break;
         }
       });
+      if (!overlay.childElementCount) overlay.remove();
     }
   };
 
