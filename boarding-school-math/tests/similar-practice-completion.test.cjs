@@ -47,6 +47,34 @@ test("completion markers stay separate by exact competition scope and question",
   });
 });
 
+test("Cyprus boards retain the five former US completion-marker scopes only", function () {
+  const store = new MemoryStorage();
+  withStorage(store, function () {
+    const legacyBoards = [
+      [2022, "7-8"], [2022, "11-12"],
+      [2026, "5-6"], [2026, "7-8"], [2026, "9-10"]
+    ];
+    for (const [year, form] of legacyBoards) {
+      const oldKey = `gfield-similar-practice:v1:kangaroo:${year}:${form}:us:q4`;
+      store.setItem(oldKey, "1");
+      const cyprus = completion.kangaroo(year, form, "cyprus");
+      const us = completion.kangaroo(year, form, "us");
+      assert.equal(cyprus.has(4), true, `${year} ${form} Cyprus sees its former marker`);
+      assert.equal(us.has(4), true, `${year} ${form} US history marker remains available`);
+      assert.equal(cyprus.mark(5), true);
+      assert.equal(store.getItem(oldKey), "1");
+      assert.equal(store.getItem(`gfield-similar-practice:v1:kangaroo:${year}:${form}:us:q5`), "1");
+    }
+
+    store.setItem("gfield-similar-practice:v1:kangaroo:2026:3-4:us:q4", "1");
+    const unlistedCyprus = completion.kangaroo(2026, "3-4", "cyprus");
+    assert.equal(unlistedCyprus.has(4), false);
+    assert.equal(unlistedCyprus.mark(5), true);
+    assert.equal(store.getItem("gfield-similar-practice:v1:kangaroo:2026:3-4:cyprus:q5"), "1");
+    assert.equal(store.getItem("gfield-similar-practice:v1:kangaroo:2026:3-4:us:q4"), "1");
+  });
+});
+
 test("unsupported identities and out-of-range questions cannot be marked", function () {
   const store = new MemoryStorage();
   withStorage(store, function () {

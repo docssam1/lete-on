@@ -1,4 +1,4 @@
-import "./competition/kangaroo-paper-library.js?v=20261213-8";
+import "./competition/kangaroo-paper-library.js?v=20261213-9";
 
 const boardModule = (globalName, load, usesCyprusData = true) => Object.freeze({
   globalName, load, usesCyprusData
@@ -41,7 +41,7 @@ const BOARD_MODULES = Object.freeze({
   "2026:11-12": boardModule("GFIELDKangaroo2026Grade1112", () => import("./competition/kangaroo-2026-g1112-board.js?v=2"))
 });
 const CYPRUS_BOARD_DATA_URL = "./competition/kangaroo-cyprus-board-data.js?v=4";
-const KANGAROO_PRACTICE_URL = "./competition/kangaroo-paper-practice.js?v=20261213-4";
+const KANGAROO_PRACTICE_URL = "./competition/kangaroo-paper-practice.js?v=20261213-5";
 const PAPER_BOARD_URL = "./sasmo-worked-review.js?v=20261213-ask-step-1";
 const MAWHIBA_SOLUTIONS = Object.freeze({
   2020: Object.freeze({

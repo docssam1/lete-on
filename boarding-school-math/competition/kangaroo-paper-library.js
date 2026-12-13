@@ -64,6 +64,10 @@
     url: "https://thalescyprus.com/wp-content/uploads/2019/08/KANGOUROU-MATHEMATICS-2019-_-CORRECT-ANSWERS-1.pdf",
     fingerprint: "321f80d66af1cac609c2104a107424a12debeaaaa0092f8afd7d3346679d0f4e"
   };
+  const cyprus2022Key = {
+    url: "https://thalescyprus.com/wp-content/uploads/2022/04/KANGOUROU-MATHEMATICS-ANSWERS-2022-Cyprus-1.pdf",
+    fingerprint: "aabf1d5f5ac4c20f31c9f6a11c0080734aa50c1450d7c0de81b4abc095db53f6"
+  };
   const cyprus2023Key = {
     url: "https://thalescyprus.com/wp-content/uploads/2023/05/KANGOUROU-MATHEMATICS-COMPETITION-2023-CORRECT-ANSWERS.pdf",
     fingerprint: "9ef546259b7b0b226f800785acf92e1933bcb834231fbfbec366267493f7e2c6"
@@ -144,7 +148,18 @@
         } }
       }
     },
-    2022: { folder: "2022/04", files: { 7: "7-8-Cadet-Finalized.pdf", 11: "11-12-Student-Finalized.pdf" } },
+    2022: { folder: "2022/04", files: { 7: "7-8-Cadet-Finalized.pdf", 11: "11-12-Student-Finalized.pdf" }, officialKeys: {
+      7: Object.freeze({
+        band: 7,
+        ...cyprus2022Key,
+        answers: Object.freeze(Array.from("EBCBCADBACDDEACBDBDBBCDADBACEB"))
+      }),
+      11: Object.freeze({
+        band: 11,
+        ...cyprus2022Key,
+        answers: Object.freeze(Array.from("EBBDDBADEADDEBADCBBDCAECBCCDAB"))
+      })
+    } },
     2023: { folder: "2023/05", files: {
       3: "KANG-MATHS-LEVEL-3-4-2023.pdf",
       5: "KANG-MATHS-LEVEL-5-6-2023.pdf",
@@ -210,6 +225,21 @@
         band: 3,
         ...cyprus2026Key,
         answers: Object.freeze(Array.from("ABEDADACBDEDBCDBCDDCEBBA"))
+      }),
+      5: Object.freeze({
+        band: 5,
+        ...cyprus2026Key,
+        answers: Object.freeze(Array.from("DCDEABECCDCDADABDECBBCEDCDBBCC"))
+      }),
+      7: Object.freeze({
+        band: 7,
+        ...cyprus2026Key,
+        answers: Object.freeze(Array.from("EBBEADEDCCCAEECDBACADCBBDDBDAE"))
+      }),
+      9: Object.freeze({
+        band: 9,
+        ...cyprus2026Key,
+        answers: Object.freeze(Array.from("ABDEDCCBCBDCCCBCCDADCDBEDCCDBB"))
       }),
       11: Object.freeze({
         band: 11,

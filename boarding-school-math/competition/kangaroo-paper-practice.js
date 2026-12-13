@@ -95,7 +95,7 @@
       },
       "7-8": {
         grade: 7, hash: "a47c767096250fa39ba34cd4e1dc4d977901e1ab44b1c1b59e140c1d3ee7d5ea",
-        bytes: 1031869,
+        bytes: 1031869, publisher: "cyprus",
         items: commonJS ? require("./kangaroo-2022-g78-board.js") : root.GFIELDKangaroo2022Grade78
       },
       "9-10": {
@@ -105,7 +105,7 @@
       },
       "11-12": {
         grade: 11, hash: "a50ca2b1945f9bd246f96efa907c9cb6408bc1b49ca8b68e2e86913610007179",
-        bytes: 1085665,
+        bytes: 1085665, publisher: "cyprus",
         items: commonJS ? require("./kangaroo-2022-g1112-board.js") : root.GFIELDKangaroo2022Grade1112
       }
     },
@@ -172,14 +172,17 @@
       },
       "5-6": {
         grade: 5, hash: "965296e94c358a0ab0791cb5b3f6bba3635a8604edfe825b64946b498443db30",
+        publisher: "cyprus",
         items: commonJS ? require("./kangaroo-2026-g56-board.js") : root.GFIELDKangaroo2026Grade56
       },
       "7-8": {
         grade: 7, hash: "6a973c1e7b14dbba4fd3d861d2a3edab6079b540e6a5bae35327a52e0c063b51",
+        publisher: "cyprus",
         items: commonJS ? require("./kangaroo-2026-g78-board.js") : root.GFIELDKangaroo2026Grade78
       },
       "9-10": {
         grade: 9, hash: "cda14ce2ab0a0c135c99fab43cb0bf399e46a567503a2865edd93ea655594c19",
+        publisher: "cyprus",
         items: commonJS ? require("./kangaroo-2026-g910-board.js") : root.GFIELDKangaroo2026Grade910
       },
       "11-12": {

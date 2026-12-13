@@ -163,7 +163,7 @@
       25: ["rewrite-the-blank-equation-as-two-equal-sums", "linear-equation"],
       27: ["track-stripe-orientation-while-folding-a-net", "net-3d-geometry"],
     },
-    "2022:7-8:us": {
+    "2022:7-8:cyprus": {
       4: ["rotate-paired-characters-through-half-a-turn", "plane-transformations"],
       7: ["replace-one-plus-by-minus", "signed-integer-operations"],
       13: ["recover-an-omitted-age-from-a-pair-average", "mean"],
@@ -191,7 +191,7 @@
       29: ["solve-for-circle-radii-from-adjacent-sums", "inclusion-exclusion-and-double-counting"],
       30: ["find-the-distance-between-adjacent-face-centres", "right-triangle-length"],
     },
-    "2022:11-12:us": {
+    "2022:11-12:cyprus": {
       13: ["factor-powers-before-finding-the-gcd", "greatest-common-divisor"],
       14: ["cover-corners-with-disjoint-neighbourhoods", "bounding-to-limit-cases"],
       17: ["pair-new-faces-from-each-cutting-plane", "surface-area"],
@@ -324,13 +324,13 @@
       29: ["zero-sum-overlapping-grids", "inclusion-exclusion-and-double-counting"],
       30: ["quadrilateral-diagonal-area-difference", "area-decomposition"],
     },
-    "2026:5-6:us": {
+    "2026:5-6:cyprus": {
       8: ["minimum-cover-on-a-ring", "bounding-to-limit-cases"],
       16: ["sum-overlapping-pairs-after-folds", "paired-sums-and-bounds"],
       22: ["compare-areas-on-a-unit-grid", "area-decomposition"],
       25: ["choose-digits-then-order", "arrangements-with-restrictions"],
     },
-    "2026:7-8:us": {
+    "2026:7-8:cyprus": {
       1: ["compare-areas-of-circle-parts", "sector-area"],
       4: ["multiply-route-options", "multiplication-principle"],
       11: ["minimum-right-turns", "bounding-to-limit-cases"],
@@ -347,7 +347,7 @@
       28: ["enumerate-divisible-consecutive-triples", "divisibility"],
       29: ["equal-legs-and-parallel-base-angles", "triangle-interior-exterior-angles"],
     },
-    "2026:9-10:us": {
+    "2026:9-10:cyprus": {
       5: ["half-of-a-trapezium-in-a-similar-triangle", "area-ratio"],
       6: ["combine-two-divisibility-tests", "divisibility"],
       9: ["add-three-sixty-degree-arcs", "arc-length"],

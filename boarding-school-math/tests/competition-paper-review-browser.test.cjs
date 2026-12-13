@@ -1620,6 +1620,26 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
             } else if (year === 2026 && studentGrade === 11) {
               assert.equal(paper.officialKey.answers.length, 30);
               assert.equal(paper.officialKey.answers[19], "A");
+            } else if ((year === 2022 && [7, 11].includes(studentGrade))
+              || (year === 2026 && [5, 7].includes(studentGrade))) {
+              const board = practiceBank.editionFor(year, paper.form);
+              assert.equal(paper.printPublisher, "cyprus");
+              assert.equal(board.publisher, "cyprus");
+              assert.equal(paper.officialKey.answers.length, 30);
+              assert.deepEqual(paper.officialKey.answers, board.items.map(item => item.source.answer));
+              assert.deepEqual(paper.officialKey.voidedQuestions ?? [], []);
+            } else if (year === 2026 && studentGrade === 9) {
+              const board = practiceBank.editionFor(year, paper.form);
+              assert.equal(paper.printPublisher, "cyprus");
+              assert.equal(board.publisher, "cyprus");
+              assert.equal(paper.officialKey.answers.length, 30);
+              assert.deepEqual(paper.officialKey.voidedQuestions ?? [], []);
+              assert.equal(paper.officialKey.answers[3], "E");
+              assert.equal(board.items[3].source.answer, "D");
+              assert.deepEqual(paper.officialKey.answers
+                .map((answer, index) => answer === board.items[index].source.answer ? null : index + 1)
+                .filter(Boolean), [4]);
+              assert.match(paper.printEditionNote.text.ko, /인쇄 문구대로 2026년을 빼면 D.*공식 정답표는 2026년을 포함한 E/u);
             } else if ([2023, 2024].includes(year) && paper.printPublisher === "cyprus") {
               const board = practiceBank.editionFor(year, paper.form);
               assert.equal(board.publisher, "cyprus");
@@ -1701,12 +1721,7 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
       await page.getByRole("button", { name: "결과 보기" }).click();
       assert.match(await page.locator("#score-estimate-value").innerText(), new RegExp(points + " / 120"));
       const comparison = page.locator("#paper-score-overview .paper-score-grade #official-percentile-result");
-      assert.equal(await comparison.count(), year === 2024 ? 0 : 1);
-      if (year === 2026) {
-        assert.match(await comparison.innerText(), /Grade 7 · 미국 전국 수상자 표의 같은 점수 · 1위/);
-        assert.doesNotMatch(await comparison.innerText(), /백분위/);
-        assert.match(await comparison.locator("a").getAttribute("href"), /grade-7-national-winners\/$/);
-      }
+      assert.equal(await comparison.count(), year === 2025 ? 1 : 0);
       if (year === 2025) assert.match(await comparison.innerText(), /Grade 7 · 미국 전국 4위 · 백분위 97.8/);
       assert.equal(await page.locator("#kangaroo-result-solutions").getAttribute("href"), library.paperFor(7, year).solutionUrl);
       await page.locator("#save-diagnostic").click();
@@ -1714,8 +1729,8 @@ test("Math Kangaroo years use matched papers and keep weighted records distinct"
     }
     const groups = page.locator('.paper-cumulative-group[data-program="kangaroo"]');
     assert.equal(await groups.count(), 2);
-    assert.match(await groups.locator('xpath=self::*[@data-edition="us"]/summary').innerText(), /누적 2회/);
-    assert.match(await groups.locator('xpath=self::*[@data-edition="cyprus"]/summary').innerText(), /누적 1회/);
+    assert.match(await groups.locator('xpath=self::*[@data-edition="us"]/summary').innerText(), /누적 1회/);
+    assert.match(await groups.locator('xpath=self::*[@data-edition="cyprus"]/summary').innerText(), /누적 2회/);
     assert.match(await page.locator("#paper-score-forecast-value").innerText(), /3회가 필요/);
     await page.locator("[data-boarding-content-locale]").selectOption("en");
     await page.locator("#kangaroo-print-edition").filter({ hasText: "Print Cyprus edition" }).waitFor();

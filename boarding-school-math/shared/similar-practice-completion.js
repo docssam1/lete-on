@@ -23,8 +23,10 @@
   });
   const KANGAROO_PUBLISHERS = Object.freeze(["us", "cyprus", "mawhiba"]);
   const LEGACY_CYPRUS_STORAGE_FORMS = Object.freeze({
+    2022: Object.freeze(["7-8", "11-12"]),
     2023: Object.freeze(["3-4", "5-6", "11-12"]),
-    2024: Object.freeze(["3-4", "5-6", "7-8", "9-10", "11-12"])
+    2024: Object.freeze(["3-4", "5-6", "7-8", "9-10", "11-12"]),
+    2026: Object.freeze(["5-6", "7-8", "9-10"])
   });
 
   function storage() {
