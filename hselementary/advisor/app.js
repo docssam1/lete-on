@@ -3,7 +3,8 @@
   const BOOKS = { ilpum: { title: "일품" }, silryeok: { title: "실력" }, simwha: { title: "심화" } };
   const SECTION_ORDER = { exploration: 0, example: 1, similar: 2, mission: 3, practice: 4 };
   const SECTION_NAME = { exploration: "개념탐구", example: "예제", similar: "유사문항", mission: "미션", practice: "확인학습", "creative-practice": "창작 연습" };
-  const FILTER_TYPES = [{ key: "exploration", label: "개탐", name: "개념탐구" }, { key: "example", label: "예제", name: "예제" }, { key: "mission", label: "미션", name: "미션" }, { key: "practice", label: "확인", name: "확인학습" }];
+  const FILTER_TYPES = [{ key: "exploration", label: "개탐", name: "개념탐구" }, { key: "example", label: "예제", name: "예제" }, { key: "mission", label: "미션", name: "미션" }, { key: "practice", label: "확인", name: "확인학습" }, { key: "similar", label: "유사", name: "유사문제" }];
+  const SPECIAL_SIMILAR_IDS = new Set(["4-1i-u1-p6-exploration-2"]);
   let bank = null, book = "ilpum", selectedType = null, currentQuestion = null, currentSeed = 0, toastTimer, requestId = 0;
   let bankLoadPromise = null, bankStyles = [], bankBase = "";
   const unitKindFilters = new Map();
@@ -21,6 +22,9 @@
     if (type.sourceSection === "practice" || /^확인학습/u.test(label)) return "practice";
     return null;
   }
+  function hasSimilar(type, question = null) {
+    return SPECIAL_SIMILAR_IDS.has(type.id) || Number(question?.verifiedVariantCount ?? type.verifiedVariantCount) > 1;
+  }
   function listTypes(grade, term) {
     if (!bank) return [];
     const semester = bank.curriculum.semesters.find(item => item.grade === Number(grade) && item.term === Number(term));
@@ -30,6 +34,7 @@
         unitName: unit.name, book: unit.book || "simwha", subunitId: subunit.id, subunitNumber: subunit.number, subunitName: subunit.name };
       type.generator = bank.generators.generatorKey(type);
       type.filterKind = filterKind(type);
+      type.filterKinds = [type.filterKind, ...(hasSimilar(type) ? ["similar"] : [])].filter(Boolean);
       return { type, unit };
     }))).filter(({ type }) => type.book === book && type.generator && !type.reviewLocked);
   }
@@ -98,11 +103,11 @@
     $("unitList").innerHTML = [...byUnit.values()].map(({ unit, types }) => {
       sortTypesByPage(types);
       const filterKey = `${book}:${grade}-${term}:${unit.id}`, selectedKinds = unitKindFilters.get(filterKey) || new Set();
-      const filters = FILTER_TYPES.filter(({ key }) => types.some(type => type.filterKind === key));
+      const filters = FILTER_TYPES.filter(({ key }) => types.some(type => type.filterKinds.includes(key)));
       return `<section class="unit-block" data-filter-key="${filterKey}"><div class="unit-heading"><button class="unit-toggle" type="button" aria-expanded="false" aria-controls="unit-${unit.id}" data-unit-toggle="${unit.id}"><span class="unit-num">단원 ${unit.number}</span><span>${unit.name}</span><span class="chevron" aria-hidden="true">›</span></button><div class="unit-kind-filters" aria-label="${unit.name} 종류 필터">${filters.map(({ key, label, name }) => `<button class="unit-kind-filter${selectedKinds.has(key) ? " is-active" : ""}" type="button" data-kind-filter="${key}" aria-label="${name} 유형만 보기" aria-pressed="${selectedKinds.has(key)}" title="${name} 유형만 보기">${label}</button>`).join("")}</div></div><div class="unit-types" id="unit-${unit.id}" hidden>${types.map(type => {
         const label = type.sourceItemLabel || `유형 ${String(type.typeNumber || type.number).padStart(2,"0")}`;
-        const hidden = selectedKinds.size > 0 && !selectedKinds.has(type.filterKind);
-        return `<button class="type-row" data-type-id="${type.id}" data-type-kind="${type.filterKind || ""}" type="button"${hidden ? " hidden" : ""}><span class="type-number">${label}</span><span class="type-info"><strong>${type.label || type.name}</strong><small>${type.book === "ilpum" && type.sourcePrintedPage ? `${type.sourcePrintedPage}쪽 · ` : ""}${sectionLabel(type)} · ${type.subunitName || unit.name}</small></span><span class="type-state">검증</span></button>`;
+        const hidden = selectedKinds.size > 0 && !type.filterKinds.some(kind => selectedKinds.has(kind));
+        return `<button class="type-row" data-type-id="${type.id}" data-type-kind="${type.filterKind || ""}" data-type-kinds="${type.filterKinds.join(" ")}" type="button"${hidden ? " hidden" : ""}><span class="type-number">${label}</span><span class="type-info"><strong>${type.label || type.name}</strong><small>${type.book === "ilpum" && type.sourcePrintedPage ? `${type.sourcePrintedPage}쪽 · ` : ""}${sectionLabel(type)} · ${type.subunitName || unit.name}</small></span><span class="type-state">검증</span></button>`;
       }).join("")}</div></section>`;
     }).join("");
   }
@@ -175,7 +180,7 @@
     window.AdvisorBoard.reset();
     if (!practice) { originalQuestion = question; originalSeed = nextSeed; }
     currentPractice = practice; currentPoolIndex = practice ? poolIndex : null;
-    $("similarButton").hidden = type.id !== "4-1i-u1-p6-exploration-2" && question.verifiedVariantCount === 1;
+    $("similarButton").hidden = !hasSimilar(type, question);
     $("returnOriginal").hidden = !practice;
     $("answerInputWrap").hidden = !practice;
     $("answerInput").value = "";
@@ -416,7 +421,10 @@
         const active = selectedKinds.has(button.dataset.kindFilter);
         button.classList.toggle("is-active", active); button.setAttribute("aria-pressed", String(active));
       });
-      block.querySelectorAll("[data-type-id]").forEach(row => { row.hidden = selectedKinds.size > 0 && !selectedKinds.has(row.dataset.typeKind); });
+      block.querySelectorAll("[data-type-id]").forEach(row => {
+        const kinds = (row.dataset.typeKinds || row.dataset.typeKind || "").split(/\s+/u).filter(Boolean);
+        row.hidden = selectedKinds.size > 0 && !kinds.some(kind => selectedKinds.has(kind));
+      });
       return;
     }
     const toggle = event.target.closest("[data-unit-toggle]");

@@ -228,9 +228,22 @@
       if (!prompt || !s) return;
       const cur = s.index >= s.steps.length ? (s.spec && s.spec.answerStep) : s.steps[s.index];
       if (cur && (cur.ops || cur.hl) && root.FigureMarks) {
-        const steps = s.steps.concat(s.spec && s.spec.answerStep ? [s.spec.answerStep] : []);
+        const answerStep = s.spec && s.spec.answerStep;
+        const steps = s.steps.concat(answerStep ? [answerStep] : []);
         const fresh = this._fresh !== false;
-        root.FigureMarks.paintFigure(prompt, steps.map((x, k) => (k === s.steps.length ? { ops: [...(s.steps[s.steps.length - 1].ops || []), ...(x.ops || [])] } : x)), s.index, null);
+        const paintedSteps = s.steps.slice();
+        let paintedIndex = s.index;
+        if (s.index >= s.steps.length && answerStep) {
+          if (paintedSteps.length) {
+            const last = paintedSteps.length - 1;
+            paintedSteps[last] = { ...paintedSteps[last], ops: [...(paintedSteps[last].ops || []), ...(answerStep.ops || [])] };
+            paintedIndex = last;
+          } else {
+            paintedSteps.push(answerStep);
+            paintedIndex = 0;
+          }
+        }
+        root.FigureMarks.paintFigure(prompt, paintedSteps, paintedIndex, null);
         const overlay = el('svg', { class: 'ad-question-marks', 'aria-hidden': 'true' }, prompt);
         overlay.style.width = `${prompt.scrollWidth}px`; overlay.style.height = `${prompt.scrollHeight}px`;
         overlay.setAttribute('viewBox', `0 0 ${prompt.scrollWidth} ${prompt.scrollHeight}`);
