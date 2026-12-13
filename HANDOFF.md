@@ -1,3 +1,10 @@
+### 2026-12-13 · 7학년 확률·결과의 목록 모의고사와 오답 복습
+
+- 같은 가능성의 결과, 두 시행의 결과와 순서쌍을 확인하는 자체 8문항을 연다. 적용 기준은 7.SP.C.7a와 7.SP.C.8a–b다. 제한 시간은 켜면 20분이다. 한국어·영어·싱가포르 중국어를 풀이 중이나 제출 후에 바꿀 수 있다. [확률과 결과의 목록 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-sp-c-mock-exam.html?locale=ko) · [7학년 확률 기준](https://www.thecorestandards.org/Math/Content/7/SP/)
+- 오답·미응답마다 해당 워크북 문항을 연다. 맞힌 뒤 같은 탭에서 돌아오면 복습 완료가 표시된다. 문항별 답안은 같은 탭에, 정답 수와 기준별 요약은 이 기기에 저장된다. 학년 비교에서는 기존 교재 둘과 확률 모의고사·워크북을 함께 열 수 있다. [7학년 로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=7#competition-diagnostic)
+- 외장 Mac에서 Hermes OpenAI API gpt-6-luna가 구현했다. Codex가 각 정답을 독립적으로 검산하고, 8개 워크북 대응, 점수 저장과 세 언어 전환, 320px 세로·740px 가로·1280px 데스크톱, 20분 자동 제출을 검수했다. 회귀 138건을 통과했고, 공개 주소에서도 세 언어의 채점·복습 경로와 배포 파일 해시를 대조했다.
+- 이 세트의 결과는 해당 8문항의 복습에 사용한다. 단원 전체 평가와 정식 진단 검수는 기존 인수인계 항목을 따른다. 배포 커밋 9fd9e48a7 · [GitHub Pages 배포](https://github.com/docssam1/lete-on/actions/runs/49088287085)
+
 ### 2026-12-13 · SASMO 6학년 공식 결과표와 2026 수상 기준
 
 - 2019–2026년 Grade 6 자료실에서 해당 연도의 주최 측 결과표를 연다. 2026년 링크는 주최 측 최종 발표 목록의 6학년 자료를 연다. 2019·2020·2023년 채점 결과에서도 같은 회차의 결과표를 열 수 있다. 각 회차에서 결과표, 시험지와 A4 답안지를 바로 열 수 있다. [지필드 SASMO 6학년 자료실](https://lete-on.gfieldacademy.net/boarding-school-math/sasmo.html?grade=6&locale=ko#past-papers) · [SIMCC 과거 결과](https://sasmo.simcc.org/sasmo-past-year-results/) · [SIMCC 2026 결과](https://sasmo.simcc.org/sasmo-results/)
