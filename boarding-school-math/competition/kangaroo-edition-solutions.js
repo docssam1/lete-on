@@ -2000,7 +2000,7 @@ const EDITION_BOOKS = Object.freeze({
         { "source": "croatia-S-2026-solutions.pdf", "page": 1 },
         { "source": "austria-student-2026-solutions.pdf", "page": 2 },
         { "source": "croatia-S-2026-solutions.pdf", "page": 2 },
-        null,
+        { "source": "dutch-wizexpert-2026-solutions.pdf", "page": 1 },
         { "source": "croatia-S-2026-solutions.pdf", "page": 2 },
         { "source": "croatia-S-2026-solutions.pdf", "page": 3 },
         { "source": "croatia-S-2026-solutions.pdf", "page": 2 },

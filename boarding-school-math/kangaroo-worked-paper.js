@@ -1,4 +1,4 @@
-import "./competition/kangaroo-paper-library.js?v=20261213-9";
+import "./competition/kangaroo-paper-library.js?v=20261213-10";
 
 const boardModule = (globalName, load, usesCyprusData = true) => Object.freeze({
   globalName, load, usesCyprusData
@@ -38,7 +38,7 @@ const BOARD_MODULES = Object.freeze({
   "2026:5-6": boardModule("GFIELDKangaroo2026Grade56", () => import("./competition/kangaroo-2026-g56-board.js?v=1")),
   "2026:7-8": boardModule("GFIELDKangaroo2026Grade78", () => import("./competition/kangaroo-2026-g78-board.js?v=3")),
   "2026:9-10": boardModule("GFIELDKangaroo2026Grade910", () => import("./competition/kangaroo-2026-g910-board.js?v=3")),
-  "2026:11-12": boardModule("GFIELDKangaroo2026Grade1112", () => import("./competition/kangaroo-2026-g1112-board.js?v=2"))
+  "2026:11-12": boardModule("GFIELDKangaroo2026Grade1112", () => import("./competition/kangaroo-2026-g1112-board.js?v=3"))
 });
 const CYPRUS_BOARD_DATA_URL = "./competition/kangaroo-cyprus-board-data.js?v=4";
 const KANGAROO_PRACTICE_URL = "./competition/kangaroo-paper-practice.js?v=20261213-5";
@@ -432,7 +432,7 @@ async function getBoard() {
     let supplementalSolutionQuestions = null;
     if (eligible2025 || eligible2019Cyprus || eligible2022Cyprus || eligible2023Cyprus || eligible2024Cyprus || eligible2026Cyprus || eligibleMawhibaSupplement) {
       try {
-        const referenceModule = await import("./competition/kangaroo-edition-solutions.js?v=9");
+        const referenceModule = await import("./competition/kangaroo-edition-solutions.js?v=10");
         const referenceBook = referenceModule.solutionBook(year, form);
         if (referenceBook?.examSha256 === paper.hash) supplementalSolutionQuestions = referenceBook.questions;
       } catch {

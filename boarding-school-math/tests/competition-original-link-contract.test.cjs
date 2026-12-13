@@ -203,7 +203,7 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
     }
   }
 
-  const exclusions2026 = { "3-4": [16], "5-6": [], "7-8": [], "9-10": [3, 4], "11-12": [6] };
+  const exclusions2026 = { "3-4": [16], "5-6": [], "7-8": [], "9-10": [3, 4], "11-12": [] };
   const reordered2026 = { "3-4": [19], "5-6": [12], "7-8": [7], "9-10": [26, 27] };
   for (const [form, exclusions] of Object.entries(exclusions2026)) {
     const book = solutionBook(2026, form);
@@ -225,6 +225,12 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
   for (const [question, page] of [[7, 3], [30, 14]]) {
     assert.deepEqual(pink2026[question - 1], { url: pink2026Url, language: "en", page, choicesReordered: false });
   }
+  assert.deepEqual(solutionBook(2026, "11-12").questions[5], {
+    url: "https://www.w4kangoeroe.nl/kangoeroe/application/files/2317/7675/5769/Uitwerkingen_wizEXPERT_2026.pdf",
+    language: "nl",
+    page: 1,
+    choicesReordered: false
+  });
 
   const alternate2023 = {
     "3-4:9": { hostname: "matematika.hr", language: "hr", page: 3 },
