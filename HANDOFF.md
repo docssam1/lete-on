@@ -1,3 +1,11 @@
+### 2026-12-13 · 매쓰 캥거루 경우 나누기 교재
+
+- 2025년 미국판 5–6학년 30번·7–8학년 30번과 2026년 키프로스판 5–6학년 23번·7–8학년 27번·9–10학년 4·17번·11–12학년 14번의 원본과 답을 대조했다. 문항별 판서의 마지막 단계와 채점 결과에서 해당 개념 교재를 열고 같은 판본·회차·문항으로 돌아간다. 매쓰 캥거루에서 원본 판서·유사문제로 연결되는 유효 문항은 1,151문항이며 그중 개념 교재를 직접 여는 문항은 384개다. [키프로스 공식 자료실](https://thalescyprus.com/past-competitions/)
+- 지필드 자체 교재 ‘조건을 기준으로 경우 나누기’는 두 개념 설명, 연습 4문항, 재확인 2문항을 담았다. 5–12학년 ‘내 공부’에 담을 수 있다. [교재](https://lete-on.gfieldacademy.net/boarding-school-math/unit-workbook.html?cluster=contest-organised-casework&locale=ko)
+- 외장 Mac에서 Hermes OpenAI API gpt-6-luna가 구현했다. Codex가 일곱 문항의 답을 독립 검산하고 한국어·영어·싱가포르 중국어, 320px 세로·740px 가로·1280px 데스크톱, 학생용·교사용 교재와 재확인지 A4 12종을 확인했다. 교사용 힌트 누락을 고쳤고, 채점 화면에서 판서와 교재 링크가 함께 표시되는 경우 교재를 정확히 선택하도록 기존 검사도 수정했다. 회귀 검사 94건이 통과했다.
+- 메인에 `93e5e2e61`을 배포했다. 기존 방문자가 이전 개념 지도를 불러오는 문제를 막기 위해 참조하는 경로를 `ee02ef7b1`로 갱신했다. 배포 기록과 검수 파일은 외장 `.scratch/boarding-kangaroo-casework-20261213`에 있다. [교재 배포](https://github.com/docssam1/lete-on/actions/runs/49091052178) · [개념 지도 갱신](https://github.com/docssam1/lete-on/actions/runs/49091453654)
+- MAA 공개 자료에는 아직 2026년 AMC 10·12 네 회차의 점수별 인원이 없다. 최근 60회차 중 51회차의 공식 또는 근거가 확인된 전체·일부 인원 자료를 사용한다. SIMCC는 2024·2025년 시험지와 정답표를 LMS에서 제공한다고 안내한다. 같은 판본의 정답표 대조는 남아 있다. [MAA 점수 보고서](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561) · [SIMCC 등록 안내](https://sasmo.simcc.org/register/)
+
 ### 2026-12-13 · 7학년 확률 모의고사에서 주제별 복습 계획 열기
 
 - 7.SP.C 모의고사의 오답·미응답을 ‘가능성이 같은 결과’와 ‘두 시행의 결과와 확률’에 연결했다. 관련 주제는 각각 한 번만 표시한다. 모두 맞으면 주제를 직접 고르는 확률 계획을 연다. [확률 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-sp-c-mock-exam.html?locale=ko) · [확률 학습계획](https://lete-on.gfieldacademy.net/boarding-school-math/learning-plan.html?goal=school-g7-spc&locale=ko)
