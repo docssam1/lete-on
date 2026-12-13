@@ -82,18 +82,19 @@
     url.searchParams.set("studyGrade", String(resourceGrade()));
     url.searchParams.set("conceptPath", selectedPath.id);
     url.searchParams.set("conceptNode", selectedNode.id);
-    if (source) SOURCE_FIELDS.forEach(key => url.searchParams.set(key, params.get(key)));
+    if (source) SOURCE_FIELDS.forEach(key => url.searchParams.set(key, key === "sourceForm" ? source.form : params.get(key)));
     const a = el("a", label, "study-link"); a.href = url.href;
     return a;
   }
   function amcSourceFor(path, node) {
-    if (!sourceContextActive || !sourceRequested || kangarooSourceRequested
-        || SOURCE_FIELDS.some(key => params.getAll(key).length !== 1)) return null;
+    if (!sourceContextActive || !sourceRequested || kangarooSourceRequested) return null;
+    const requiredFields = ["sourceProgram", "sourceYear", "sourceQuestions"];
+    if (requiredFields.some(key => params.getAll(key).length !== 1) || params.getAll("sourceForm").length > 1) return null;
     const grade = currentRoadmapGrade();
     if (!grade || String(grade) !== initialGrade || path.id !== initialPathId || node.id !== initialNodeId) return null;
     const program = params.get("sourceProgram");
     const yearText = params.get("sourceYear");
-    const form = params.get("sourceForm");
+    const form = params.get("sourceForm") ?? "";
     const questionText = params.get("sourceQuestions");
     if (!/^(?:amc8|amc10|amc12|aime)$/.test(program) || !/^\d{4}$/.test(yearText)
         || !/^[1-9]\d?(,[1-9]\d?){0,49}$/.test(questionText)) return null;
