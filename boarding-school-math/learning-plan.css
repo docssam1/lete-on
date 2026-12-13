@@ -25,7 +25,7 @@ body.academy-page.page-learning-plan { color: #182230; background: #f5f6f8; back
 .plan-intro h1 { max-width: 760px; margin: 10px 0 0; font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1.18; letter-spacing: -.04em; }
 .plan-intro h1 .headline-line { display: block; color: inherit; white-space: nowrap; }
 .plan-intro h1 .headline-line.accent { color: inherit; }
-.plan-intro p:last-child { max-width: 660px; margin: 14px 0 0; color: #566274; font-size: 1rem; line-height: 1.6; }
+.plan-intro #plan-audience-description { max-width: 660px; margin: 14px 0 0; color: #566274; font-size: 1rem; line-height: 1.6; }
 .plan-intro .eyebrow { color: #2456c4; }
 .plan-workspace { margin-top: 0; display: grid; grid-template-columns: minmax(0, .93fr) minmax(330px, .77fr); align-items: start; border: 1px solid #d8dee8; background: #fff; }
 .plan-form, .plan-summary { padding: clamp(24px, 4vw, 42px); }
@@ -140,7 +140,7 @@ html[lang="zh-Hans"] body.g7-locale-active { word-break: normal; }
   html[lang="zh-Hans"] body.g7-locale-active .plan-locale-switch button { min-height: 44px; }
 }
 html body.g7-locale-active .site-footer > span:last-child { display: none; }
-@media print { @page { size: A4; margin: 12mm; }.skip-link, .plan-header, .plan-form, .diagnostic-action, .audience-switch { display: none !important; }.plan-shell { width: 100%; }.plan-intro { padding: 18px 0 22px; background: #fff; color: #182230; }.plan-intro h1, .plan-intro h1 span { color: #182230; }.plan-intro h1 { font-size: 33pt; }.plan-intro p:last-child { color: #566274; }.plan-workspace { display: block; margin-top: 0; box-shadow: none; }.plan-summary { padding: 18px 0 0; background: #fff; }.plan-numbers { margin-top: 15px; }.review-queue { break-inside: avoid; }.review-queue ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }.roadmap-section { padding: 10mm 0 0; break-before: page; }.roadmap-heading { display: block; }.roadmap-heading > p { margin-top: 3mm; }.roadmap-controls,.roadmap-stage,.paper-ox-panel { display: none !important; }.roadmap-layout { display: block; margin-top: 5mm; border-top: 1px solid #d8dee8; break-inside: avoid; }.roadmap-analysis { padding: 6mm; border: 0; }.roadmap-branches { grid-template-columns: repeat(2,minmax(0,1fr)); }.today-section { padding: 22px 0; break-before: page; }.teacher-section { padding: 22px 0; }.today-layout { grid-template-columns: 190px minmax(0, 1fr); break-inside: avoid; }.today-total { padding: 20px; }.today-total strong { font-size: 34pt; }.today-total p { margin-top: 15px; }.today-blocks a { display: inline; min-height: 0; }.today-blocks a:focus-visible { outline: none; }.today-blocks li { min-height: 54px; padding: 9px 12px; grid-template-columns: 26px minmax(0,1fr) auto; }.learning-loop { padding: 22px 0; break-inside: avoid; }.learning-loop .plan-shell { padding-inline: 6mm; }.learning-loop ol { margin-top: 16px; grid-template-columns: repeat(5, 1fr); border-bottom: 0; }.learning-loop li, .learning-loop li:first-child { min-height: 86px; padding: 12px; border-right: 1px solid rgba(255,255,255,.18); border-bottom: 0; }.learning-loop li:first-child { padding-left: 0; }.learning-loop li:last-child { border-right: 0; }.teacher-section { break-inside: avoid; }.teacher-grid { grid-template-columns: repeat(4, 1fr); }.teacher-grid article { min-height: 135px; padding: 14px; }.teacher-grid h3 { margin-top: 11px; }.teacher-grid a { padding-top: 12px; }.site-footer { display: none; } }
+@media print { @page { size: A4; margin: 12mm; }.skip-link, .plan-header, .plan-form, .diagnostic-action, .audience-switch { display: none !important; }.plan-shell { width: 100%; }.plan-intro { padding: 18px 0 22px; background: #fff; color: #182230; }.plan-intro h1, .plan-intro h1 span { color: #182230; }.plan-intro h1 { font-size: 33pt; }.plan-intro #plan-audience-description { color: #566274; }.plan-workspace { display: block; margin-top: 0; box-shadow: none; }.plan-summary { padding: 18px 0 0; background: #fff; }.plan-numbers { margin-top: 15px; }.review-queue { break-inside: avoid; }.review-queue ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }.roadmap-section { padding: 10mm 0 0; break-before: page; }.roadmap-heading { display: block; }.roadmap-heading > p { margin-top: 3mm; }.roadmap-controls,.roadmap-stage,.paper-ox-panel { display: none !important; }.roadmap-layout { display: block; margin-top: 5mm; border-top: 1px solid #d8dee8; break-inside: avoid; }.roadmap-analysis { padding: 6mm; border: 0; }.roadmap-branches { grid-template-columns: repeat(2,minmax(0,1fr)); }.today-section { padding: 22px 0; break-before: page; }.teacher-section { padding: 22px 0; }.today-layout { grid-template-columns: 190px minmax(0, 1fr); break-inside: avoid; }.today-total { padding: 20px; }.today-total strong { font-size: 34pt; }.today-total p { margin-top: 15px; }.today-blocks a { display: inline; min-height: 0; }.today-blocks a:focus-visible { outline: none; }.today-blocks li { min-height: 54px; padding: 9px 12px; grid-template-columns: 26px minmax(0,1fr) auto; }.learning-loop { padding: 22px 0; break-inside: avoid; }.learning-loop .plan-shell { padding-inline: 6mm; }.learning-loop ol { margin-top: 16px; grid-template-columns: repeat(5, 1fr); border-bottom: 0; }.learning-loop li, .learning-loop li:first-child { min-height: 86px; padding: 12px; border-right: 1px solid rgba(255,255,255,.18); border-bottom: 0; }.learning-loop li:first-child { padding-left: 0; }.learning-loop li:last-child { border-right: 0; }.teacher-section { break-inside: avoid; }.teacher-grid { grid-template-columns: repeat(4, 1fr); }.teacher-grid article { min-height: 135px; padding: 14px; }.teacher-grid h3 { margin-top: 11px; }.teacher-grid a { padding-top: 12px; }.site-footer { display: none; } }
 @media print {
   .g7-locale-active .roadmap-section { padding: 0; break-before: auto; }
   .g7-locale-active .roadmap-section > #roadmap-import,
@@ -166,4 +166,17 @@ html body.g7-locale-active .site-footer > span:last-child { display: none; }
   .g7-locale-active .learning-loop .section-heading h2 { font-size: 18pt; }
   .g7-locale-active .teacher-section { padding-block: 8mm; }
   .g7-locale-active .teacher-section .section-heading h2 { font-size: 18pt; }
+}
+
+#grade7-mock-return:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 10px;
+  color: #2456c4;
+  font-weight: 750;
+  text-underline-offset: 3px;
+}
+@media print {
+  #grade7-mock-return { display: none !important; }
 }

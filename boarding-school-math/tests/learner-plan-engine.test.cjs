@@ -78,3 +78,18 @@ test("all seven diagnostic error types produce a complete daily learning budget"
     });
   });
 });
+
+test("the probability models plan accepts its workbook key and cannot produce a diagnostic prediction", function () {
+  const input = baseInput();
+  input.goalId = "school-g7-spc-models";
+  input.priorities = [{ label: "상대도수로 확률 추정", errorType: "concept-gap", difficulty: "core", clusterId: "7.SP.C.models" }];
+  const plan = engine.buildPlan(input);
+  assert.equal(plan.materials.clusterId, "7.SP.C.models");
+  assert.equal(plan.diagnostic.state, "not-included");
+  assert.equal(plan.prediction.range, null);
+  assert.match(plan.today.blocks.find(block => block.id === "independent").detail, /선택한 개념/);
+  assert.throws(() => engine.buildPlan({ ...input, prediction: { range: [52, 58], confidence: "medium" } }), /prediction is unavailable/);
+  for (const clusterId of ["7.SP.C.unknown", "7.SP.C"]) {
+    assert.throws(() => engine.buildPlan({ ...input, priorities: [{ ...input.priorities[0], clusterId }] }), /clusterId is invalid/);
+  }
+});

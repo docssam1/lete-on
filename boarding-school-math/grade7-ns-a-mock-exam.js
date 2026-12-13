@@ -7,9 +7,8 @@
   const geometryMock = ["7.G.A", "7.G.B"].includes(exam.clusterId);
   const localizedUnitMock = geometryMock || ["7.SP.A", "7.SP.B", "7.SP.C.models"].includes(exam.clusterId);
   const practicePlan = window.GFIELDGrade7MockReviewPractice?.[exam.clusterId];
-  const studyTopics = ["7.NS.A", "7.RP.A", "7.SP.C"].includes(exam.clusterId) && window.GFIELDGrade7NSAStudyTopics
-    ? window.GFIELDGrade7NSAStudyTopics : null;
-  const course = studyTopics && studyTopics.courseForCluster(exam.clusterId);
+  const studyTopics = window.GFIELDGrade7NSAStudyTopics || null;
+  const course = studyTopics?.courseForCluster(exam.clusterId) || null;
   const reviewSession = window.GFIELDGrade7MockReviewSession;
   const localeCopy = {
     ko: { title: "문항 복습", practice: "관련 연습 풀기", count: (n, total) => `관련 연습 ${n} / ${total}문항 완료`,
@@ -450,7 +449,7 @@
     timer.textContent = `${minutes}:${seconds}`;
   }
   function createGrade7StudyPlan(reviewFocuses, attemptId) {
-    if (!studyTopics || !practicePlan) return null;
+    if (!studyTopics || !course || !practicePlan) return null;
     const selected = new Set(reviewFocuses.map(function (focus) {
       const item = exam.items.find(candidate => candidate.id === focus.itemId);
       return item ? studyTopics.topicForMockCourse(exam.clusterId, item, practicePlan.targetIds[item.id]) : null;

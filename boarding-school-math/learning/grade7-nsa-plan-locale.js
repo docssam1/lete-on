@@ -439,6 +439,7 @@
         "sasmo-primary6": "SASMO Primary 6",
         "promotion-g6": "Grade 6 승급·선발 대비",
       };
+      for (const course of studyTopics.publicCourses) inactiveGoalLabels[course.goalId] = course.goalLabel[2];
       Array.from($("#goal-id").options).forEach(function (option) {
         if (inactiveGoalLabels[option.value]) option.textContent = inactiveGoalLabels[option.value];
       });
@@ -475,7 +476,8 @@
       courseTopics = course.topics,
       c = Object.assign({}, copy[locale]),
       teacher = document.body.dataset.audience === "teacher",
-      topic = getTopic(),
+      selectedTopic = getTopic(),
+      topic = courseTopics[locale][selectedTopic] ? selectedTopic : course.topicOrder[0],
       topicCopy = courseTopics[locale][topic];
     const plan = getPlan();
     const rpa = cluster === "7.RP.A";
@@ -540,14 +542,77 @@
       c.recheckCopy = locale === "en" ? "Revisit the selected topic with workbook practice." : locale === "zh-Hans" ? "用练习册再次学习所选主题。" : "워크북에서 선택한 주제를 다시 살펴봐요.";
       c.loopTitle = copyByLocale.loopTitle; c.loopSteps = copyByLocale.steps;
     }
+    if (course.publicPlan) {
+      const courseName = course.courseLabel[locale === "en" ? 0 : locale === "zh-Hans" ? 1 : 2];
+      const generic = {
+        ko: {
+          studentHero: ["7학년 공개 학습 계획", courseName], teacherHero: ["7학년 수업 자료", courseName],
+          studentIntro: "주제와 시간을 고르고 해당 공개 워크북에서 공부해요.", teacherIntro: "수업 주제와 시간을 정하고 연결된 공개 자료를 살펴보세요.",
+          state: "공개 단원 학습 계획", noticeTitle: "선택한 주제로 공부해요.", noticeCopy: "공개 워크북의 개념·연습·재확인 자료를 이용할 수 있어요. 점수나 수준을 판정하지 않습니다.",
+          roadmap: "공개 워크북 학습", roadmapCopy: "직접 고른 학습 주제와 시간에 맞춰 공개 워크북을 안내해요.", footer: "G·MAP · 7학년 공개 학습 계획",
+          teacherState: "주제별 수업 자료", teacherHelp: "선택한 주제의 개념, 연습 문제, 교사용 풀이를 열어요.",
+          conceptOpen: "워크북 개념 열기", guideOpen: "교사용 자료 열기", workbookOpen: "학생용 워크북 열기",
+          setupHelp: "주제와 목표일, 학습 시간을 정해요. 이 공개 계획은 점수나 수준을 판정하지 않습니다.",
+          conceptDetail: `${topicCopy[0]}의 개념과 예제를 살펴봐요.`, contextDetail: `${topicCopy[0]}을(를) 예제와 연습에 적용해요.`,
+          guide: "교사용 자료", guideCopy: "수업에 쓸 풀이와 지도 안내예요.", workbook: "학생용 워크북", workbookCopy: "선택한 주제의 연습 문제예요.",
+          recheck: "재확인 워크북", recheckCopy: "같은 주제의 재확인 문제를 풀어요.",
+          loopTitle: "개념을 살펴보고 워크북에서 연습해요.",
+          loopSteps: [["주제 선택", "직접 고른 공개 학습 주제"], ["개념 살펴보기", "해당 워크북의 개념과 예제"], ["함께 풀기", "풀이 과정을 확인해요"], ["혼자 풀기", "선택한 주제의 연습 문제"], ["다시 확인", "같은 주제의 재확인 문제"]]
+        },
+        en: {
+          studentHero: ["Public Grade 7 plan", courseName], teacherHero: ["Grade 7 teaching resources", courseName],
+          studentIntro: "Choose a topic and schedule, then study in its public workbook.", teacherIntro: "Choose a topic and class schedule, then review the linked public resources.",
+          state: "Public unit study plan", noticeTitle: "Study the selected topic.", noticeCopy: "Use the public workbook's concepts, practice, and recheck materials. This plan does not assign a score or level.",
+          roadmap: "Public workbook study", roadmapCopy: "Open the public workbook for the topic and schedule you choose.", footer: "G·MAP · Grade 7 public study plan",
+          teacherState: "Public materials for the selected standard", teacherHelp: "Student concepts and practice connect to the corresponding teacher guidance. No student record or answers are stored.",
+          conceptOpen: "Open workbook concepts", guideOpen: "Open teacher resources", workbookOpen: "Open student workbook",
+          setupHelp: "Choose a topic, target date, and study schedule. This public plan does not assign a score or level.",
+          conceptDetail: `Review concepts and examples for ${topicCopy[0].toLowerCase()}.`, contextDetail: `Apply ${topicCopy[0].toLowerCase()} in examples and practice.`,
+          guide: "Teacher resources", guideCopy: "Public guidance linked to the selected standard.", workbook: "Student workbook", workbookCopy: "Practice items linked to the selected standard.",
+          recheck: "Recheck workbook", recheckCopy: "Revisit the selected standard with recheck items.",
+          loopTitle: "Review the ideas and practise in the workbook.",
+          loopSteps: [["Choose a topic", "A public topic you select"], ["Review concepts", "Concepts and examples in the workbook"], ["Solve with guidance", "Check the worked steps"], ["Practise independently", "Work on the selected standard"], ["Check again", "Revisit the same topic"]]
+        },
+        "zh-Hans": {
+          studentHero: ["七年级公开学习计划", courseName], teacherHero: ["七年级教学资料", courseName],
+          studentIntro: "选择主题和时间，使用对应的公开练习册学习。", teacherIntro: "选择主题和授课时间，查看相应的公开资料。",
+          state: "公开单元学习计划", noticeTitle: "学习所选主题。", noticeCopy: "可使用公开练习册中的概念、练习和复习资料。本计划不评定分数或水平。",
+          roadmap: "公开练习册学习", roadmapCopy: "根据自行选择的主题和时间打开公开练习册。", footer: "G·MAP · 七年级公开学习计划",
+          teacherState: "所选标准的公开资料", teacherHelp: "学生概念和练习连接到对应的教师指导，不保存学生记录或答案。",
+          conceptOpen: "打开练习册概念", guideOpen: "打开教师资料", workbookOpen: "打开学生练习册",
+          setupHelp: "选择主题、目标日期和学习时间。本公开计划不评定分数或水平。",
+          conceptDetail: `学习${topicCopy[0]}的概念与例题。`, contextDetail: `在例题和练习中应用${topicCopy[0]}。`,
+          guide: "教师资料", guideCopy: "与所选标准对应的公开教学提示。", workbook: "学生练习册", workbookCopy: "与所选标准对应的练习题。",
+          recheck: "复习练习册", recheckCopy: "用复习题再次检查所选标准。",
+          loopTitle: "学习概念并在练习册中练习。",
+          loopSteps: [["选择主题", "自行选择公开学习主题"], ["学习概念", "练习册中的概念与例题"], ["引导练习", "查看解题步骤"], ["独立练习", "练习所选标准"], ["再次检查", "复习同一主题"]]
+        }
+      }[locale];
+      c.plan = locale === "en" ? "Learning plan" : locale === "zh-Hans" ? "学习计划" : "학습 계획";
+      c.summary = c.plan;
+      c.studentHero = generic.studentHero; c.teacherHero = generic.teacherHero;
+      c.studentIntro = generic.studentIntro; c.teacherIntro = generic.teacherIntro;
+      c.state = generic.state; c.noticeTitle = generic.noticeTitle; c.noticeCopy = generic.noticeCopy;
+      c.roadmap = generic.roadmap; c.roadmapCopy = generic.roadmapCopy; c.footer = generic.footer;
+      c.teacherState = generic.teacherState; c.teacherHelp = generic.teacherHelp;
+      c.conceptOpen = generic.conceptOpen; c.guideOpen = generic.guideOpen; c.workbookOpen = generic.workbookOpen;
+      c.setupHelp = generic.setupHelp; c.conceptDetail = generic.conceptDetail; c.contextDetail = generic.contextDetail;
+      c.guide = generic.guide; c.guideCopy = generic.guideCopy; c.workbook = generic.workbook; c.workbookCopy = generic.workbookCopy;
+      c.recheck = generic.recheck; c.recheckCopy = generic.recheckCopy;
+      c.loopTitle = generic.loopTitle; c.loopSteps = generic.loopSteps;
+    }
     document.documentElement.lang = locale;
-    document.title = spc
+    document.title = course.publicPlan
+      ? locale === "en" ? `Grade 7 ${course.courseLabel[0]} learning plan | G·MAP` : locale === "zh-Hans" ? `七年级 ${course.courseLabel[1]}学习计划 | G·MAP` : `${course.courseLabel[2]} 학습 계획 | G·MAP`
+      : spc
       ? locale === "en" ? "Grade 7 7.SP.C Probability Learning Plan | G·MAP" : locale === "zh-Hans" ? "七年级 7.SP.C 概率学习计划 | G·MAP" : "7.SP.C 확률 학습 계획 | G·MAP"
       : rpa
       ? locale === "en" ? "Grade 7 7.RP.A Learning Plan | G·MAP" : locale === "zh-Hans" ? "七年级 7.RP.A 学习计划 | G·MAP" : "7.RP.A 학습 계획 | G·MAP"
       : locale === "en" ? "My Learning Plan | G·MAP" : locale === "zh-Hans" ? "学习计划 | G·MAP" : "나의 학습 계획 | G·MAP";
     const description = document.querySelector('meta[name="description"]');
-    description.content = spc
+    description.content = course.publicPlan
+      ? locale === "en" ? `A public Grade 7 ${course.courseLabel[0]} study plan linked to its standard-filtered workbook.` : locale === "zh-Hans" ? `七年级${course.courseLabel[1]}公开学习计划，链接到按标准筛选的练习册。` : `${course.courseLabel[2]} 공개 학습 계획과 기준별 워크북 링크`
+      : spc
       ? locale === "en" ? "A public Grade 7 7.SP.C study plan with topic-filtered probability workbook links." : locale === "zh-Hans" ? "七年级 7.SP.C 公开学习计划，提供按主题筛选的概率练习册链接。" : "7.SP.C 공개 학습 계획과 주제별 확률 워크북 링크"
       : rpa
       ? locale === "en" ? "A public Grade 7 7.RP.A study plan with topic-filtered workbook links." : locale === "zh-Hans" ? "七年级 7.RP.A 公开学习计划，提供按主题筛选的练习册链接。" : "7.RP.A 공개 학습 계획과 주제별 단원 워크북 링크"
@@ -635,6 +700,9 @@
       "sasmo-primary6": ["SASMO Primary 6", "SASMO 小学六年级", "SASMO Primary 6"],
       "promotion-g6": ["Grade 6 promotion", "六年级升学", "Grade 6 승급"],
     };
+    (studyTopics.publicCourses || []).forEach(function (course) {
+      goalLabels[course.goalId] = course.goalLabel;
+    });
     Array.from(goalOptions).forEach(function (option) {
       const labels = goalLabels[option.value];
       if (labels) option.textContent = labels[locale === "en" ? 0 : locale === "zh-Hans" ? 1 : 2];
@@ -689,8 +757,12 @@
       : c.studentSubmit;
     set("#plan-state", c.state);
     set("#plan-title", c.summary);
-    if (plan && ["school-g7-nsa", "school-g7-rpa", "school-g7-spc"].includes(plan.goal.id)) {
-      const schedule = rpa || spc
+    if (plan && (["school-g7-nsa", "school-g7-rpa", "school-g7-spc"].includes(plan.goal.id) || course.publicPlan)) {
+      const schedule = course.publicPlan
+        ? locale === "en" ? `Planned for ${plan.availability.studyDaysPerWeek} days per week and ${plan.availability.minutesPerDay} minutes per day. You choose the topic and use its public workbook; this plan does not assign a score or level.`
+          : locale === "zh-Hans" ? `计划按每周 ${plan.availability.studyDaysPerWeek} 天、每天 ${plan.availability.minutesPerDay} 分钟安排。主题由你选择，并使用对应的公开练习册；本计划不评定分数或水平。`
+            : `주 ${plan.availability.studyDaysPerWeek}일, 하루 ${plan.availability.minutesPerDay}분을 기준으로 했어요. 주제는 직접 고르고 해당 공개 워크북에서 공부하며, 점수나 수준을 판정하지 않아요.`
+        : rpa || spc
         ? locale === "en" ? `Planned for ${plan.availability.studyDaysPerWeek} days per week and ${plan.availability.minutesPerDay} minutes per day. You choose the topic; this public plan does not predict results or assess ability.`
           : locale === "zh-Hans" ? `计划按每周 ${plan.availability.studyDaysPerWeek} 天、每天 ${plan.availability.minutesPerDay} 分钟安排。主题由你选择；本公开计划不预测结果或评估能力。`
             : `주 ${plan.availability.studyDaysPerWeek}일, 하루 ${plan.availability.minutesPerDay}분을 기준으로 한 공개 계획이에요. 주제는 직접 고르며 성적을 예측하거나 능력을 평가하지 않아요.`
@@ -733,18 +805,20 @@
             ? `${plan.calendar.usableMinutes.toLocaleString("zh-Hans")} 分钟`
             : `${plan.calendar.usableMinutes.toLocaleString("ko-KR")}분`,
       );
-      set("#goal-program", `Grade 7 · ${cluster}`);
+      set("#goal-program", course.publicPlan ? course.courseLabel[locale === "en" ? 0 : locale === "zh-Hans" ? 1 : 2] : `Grade 7 · ${cluster}`);
       $(".plan-numbers dt").textContent = c.remaining;
       $(".plan-numbers div:nth-child(2) dt").textContent = c.studyDays;
       $(".plan-numbers div:nth-child(3) dt").textContent = c.available;
     }
     set(
       "#prediction-label",
-      locale === "en"
-        ? "Diagnostic access"
-        : locale === "zh-Hans"
-          ? "诊断权限"
-          : "진단 진행 상태",
+      course.publicPlan
+        ? locale === "en" ? "Workbook materials" : locale === "zh-Hans" ? "练习册资料" : "워크북 자료"
+        : locale === "en"
+          ? "Diagnostic access"
+          : locale === "zh-Hans"
+            ? "诊断权限"
+            : "진단 진행 상태",
     );
     set("#prediction-title", c.noticeTitle);
     set("#prediction-copy", c.noticeCopy);
@@ -787,7 +861,9 @@
           : "02 · 학습 준비";
     set(
       "#grade7-plan-notice",
-      spc
+      course.publicPlan
+        ? topicCopy[1]
+        : spc
         ? c.noticeCopy
         : cluster === "7.NS.A"
           ? c.noticeCopy

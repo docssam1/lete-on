@@ -279,3 +279,168 @@ test("probability review suggests distinct topics and opens the matching concept
     assert.equal(await page.locator("html").getAttribute("lang"), "zh-Hans");
   } finally { await page.close(); }
 });
+
+const additionalMocks = {
+  ...require("../grade7-ee-mock-bank.js"),
+  ...require("../grade7-g-mock-bank.js"),
+  ...require("../grade7-sp-unit-mock-bank.js")
+};
+const additionalBooks = {
+  ...require("../learning/grade7-ee-unit-workbooks.js"),
+  ...Object.fromEntries(["g-a", "g-b", "sp-a", "sp-b", "sp-c-models"].map(function (unit) {
+    const workbook = require("../learning/grade7-" + unit + "-unit-workbook.js");
+    return [workbook.pack.clusterId, workbook];
+  }))
+};
+const practiceByCourse = require("../learning/grade7-mock-review-practice.js");
+require("../learning/grade7-nsa-study-topics.js");
+const allGrade7Topics = globalThis.GFIELDGrade7StudyTopics;
+const additionalCourseCases = [
+  ["7.EE.A", "school-g7-eea", [["7.EE.A.1", 1], ["7.EE.A.2", 2]]],
+  ["7.EE.B", "school-g7-eeb", [["7.EE.B.3", 1], ["7.EE.B.4a", 2], ["7.EE.B.4b", 3]]],
+  ["7.G.A", "school-g7-ga", [["7.G.A.1", 1], ["7.G.A.2", 2], ["7.G.A.3", 3]]],
+  ["7.G.B", "school-g7-gb", [["7.G.B.4", 1], ["7.G.B.5", 2], ["7.G.B.6", 3]]],
+  ["7.SP.A", "school-g7-spa", [["7.SP.A.1", 1], ["7.SP.A.2", 3]]],
+  ["7.SP.B", "school-g7-spb", [["7.SP.B.3", 1], ["7.SP.B.4", 2]]],
+  ["7.SP.C.models", "school-g7-spc-models", [["7.SP.C.5", 1], ["7.SP.C.6", 2], ["7.SP.C.7b", 3], ["7.SP.C.8c", 4]]]
+];
+const grade7PlanLocales = ["ko", "en", "zh-Hans"];
+
+test("each of 56 additional mock questions leads to an existing matching workbook standard and concept", function () {
+  const planEngine = require("../learning/learner-plan-engine.js");
+  for (const [cluster, goal, expected] of additionalCourseCases) {
+    const course = allGrade7Topics.courseForCluster(cluster);
+    assert.equal(course.goalId, goal);
+    assert.equal(planEngine.GOALS[goal].clusterId, cluster);
+    assert.equal(course.mockPage, practiceByCourse[cluster].mockPage);
+    assert.deepEqual(course.topicOrder.map(topic => course.standards[topic]), expected.map(([standard]) => standard));
+    const { pack } = additionalBooks[cluster];
+    for (const item of additionalMocks[cluster].items) {
+      const practiceId = practiceByCourse[cluster].targetIds[item.id];
+      const topic = allGrade7Topics.topicForMockCourse(cluster, item, practiceId);
+      assert.equal(course.standards[topic], item.standard, item.id);
+      const [, conceptIndex] = expected.find(([standard]) => standard === item.standard);
+      const anchor = allGrade7Topics.anchorForCourse(cluster, topic);
+      assert.ok(anchor === "unit-concept-" + conceptIndex || (conceptIndex === 1 && anchor === "unit-concepts"), item.id + " " + anchor);
+      assert.ok(pack.conceptPages[conceptIndex - 1]);
+      for (const locale of grade7PlanLocales) assert.ok(course.topics[locale][topic].every(text => Boolean(text.trim())));
+      assert.ok(pack.workbookItems.some(candidate => candidate.id === practiceId && candidate.standardIds.includes(item.standard)));
+      assert.ok(pack.recheckItems.some(candidate => candidate.standardIds.includes(item.standard)));
+      assert.equal(allGrade7Topics.topicForMockCourse(cluster, item, ""), null);
+    }
+  }
+});
+
+for (const [cluster, goal, expected] of additionalCourseCases) {
+  test(cluster + " takes a mock result through a matching workbook and back to the same attempt", async function () {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    try {
+      const course = allGrade7Topics.courseForCluster(cluster);
+      const items = additionalMocks[cluster].items;
+      const distinctStandards = new Set();
+      await page.goto(base + course.mockPage + "?locale=ko&study=1&studyGrade=7");
+      await page.locator("#mock-use-timer").uncheck();
+      await page.locator("#mock-start").click();
+      for (const item of items) {
+        if (distinctStandards.has(item.standard)) {
+          await page.locator("#mock-question-" + item.id + " .mock-choice").nth(item.answer).click();
+        }
+        distinctStandards.add(item.standard);
+      }
+      await page.locator("#mock-submit").click();
+      const originalScore = await page.locator(".mock-score strong").innerText();
+      const attempt = new URL(page.url()).searchParams.get("mockAttempt");
+      assert.ok(attempt);
+      const links = page.locator(".mock-study-plan-links a");
+      assert.deepEqual(await links.evaluateAll(nodes => nodes.map(node => node.dataset.topic)), course.topicOrder);
+      for (const locale of grade7PlanLocales) {
+        await page.locator('.mock-languages [data-locale="' + locale + '"]').click();
+        assert.deepEqual(await links.allInnerTexts(), course.topicOrder.map(topic => course.topics[locale][topic][0]));
+      }
+      const urls = await links.evaluateAll(nodes => nodes.map(node => node.href));
+      for (const [index, link] of urls.entries()) {
+        const topic = course.topicOrder[index];
+        const [standard, conceptIndex] = expected[index];
+        const url = new URL(link);
+        assert.deepEqual([...url.searchParams.keys()].sort(), ["goal", "locale", "mockAttempt", "study", "studyGrade", "topic"]);
+        assert.equal(url.searchParams.get("topic"), topic);
+        assert.equal(url.searchParams.get("goal"), goal);
+        await page.goto(url.href);
+        const chosen = page.locator('input[name="priority-g7"]:checked');
+        await chosen.waitFor();
+        assert.equal(await chosen.inputValue(), topic);
+        assert.equal(await page.locator("#goal-id").inputValue(), goal);
+        assert.equal(await page.locator("html").getAttribute("lang"), "zh-Hans");
+        const back = page.locator(".plan-intro #grade7-mock-return");
+        assert.equal(await back.isVisible(), true);
+        assert.ok(await back.evaluate(element => element.getBoundingClientRect().bottom < innerHeight));
+        if (index === 0) {
+          for (const locale of grade7PlanLocales) {
+            await page.locator('[data-plan-locale="' + locale + '"]').click();
+            assert.equal(await page.locator("html").getAttribute("lang"), locale);
+            assert.equal(await chosen.inputValue(), topic);
+            assert.equal(await chosen.locator("..").locator("b").textContent(), course.topics[locale][topic][0]);
+            assert.doesNotMatch(await page.locator("#footer-tagline").textContent(), /7\.NS\.A/);
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+          }
+        }
+        const concept = new URL(await page.locator("#teacher-grid a").first().getAttribute("href"), page.url());
+        assert.equal(concept.searchParams.get("cluster"), cluster);
+        assert.equal(concept.searchParams.get("standard"), standard);
+        assert.equal(concept.searchParams.get("locale"), "zh-Hans");
+        const recheck = new URL(await page.locator("#teacher-grid a").last().getAttribute("href"), page.url());
+        assert.equal(recheck.searchParams.get("standard"), standard);
+        assert.equal(recheck.searchParams.get("mode"), "recheck");
+        await page.goto(concept.href);
+        await page.locator("#unit-concept-" + conceptIndex).waitFor();
+        assert.equal(await page.locator("#standard-filter").inputValue(), standard);
+        const count = additionalBooks[cluster].pack.workbookItems.filter(item => item.standardIds.includes(standard)).length;
+        assert.equal(await page.locator(".book-problem").count(), count);
+      }
+      await page.goto(urls.at(-1));
+      await page.locator("#teacher-workspace-link").click();
+      await page.locator("#grade7-mock-return").click();
+      assert.equal(new URL(page.url()).searchParams.get("mockAttempt"), attempt);
+      assert.equal(new URL(page.url()).searchParams.get("studyGrade"), "7");
+      assert.equal(await page.locator(".mock-score strong").innerText(), originalScore);
+      assert.deepEqual(errors, []);
+    } finally { await page.close(); }
+  });
+}
+
+test("a full-credit probability-model result opens its own general plan without sharing another course's or tab's attempt", async function () {
+  const context = await browser.newContext({ viewport: { width: 740, height: 450 } });
+  const page = await context.newPage();
+  try {
+    const cluster = "7.SP.C.models";
+    const course = allGrade7Topics.courseForCluster(cluster);
+    await page.goto(base + course.mockPage + "?locale=en");
+    await page.locator("#mock-use-timer").uncheck();
+    await page.locator("#mock-start").click();
+    for (const item of additionalMocks[cluster].items) {
+      await page.locator("#mock-question-" + item.id + " .mock-choice").nth(item.answer).click();
+    }
+    await page.locator("#mock-submit").click();
+    const general = page.locator(".mock-study-plan-links a");
+    assert.equal(await general.count(), 1);
+    const route = new URL(await general.getAttribute("href"));
+    assert.equal(route.searchParams.get("goal"), course.goalId);
+    assert.ok(!route.searchParams.has("topic"));
+    await general.click();
+    assert.equal(await page.locator('input[name="priority-g7"]:checked').inputValue(), course.topicOrder[0]);
+    assert.equal(await page.locator("#grade7-mock-return").isVisible(), true);
+    const other = await context.newPage();
+    route.searchParams.set("topic", "unit-rates");
+    await other.goto(route.href);
+    assert.equal(await other.locator('input[name="priority-g7"]:checked').inputValue(), course.topicOrder[0]);
+    assert.equal(await other.locator("#grade7-mock-return").isHidden(), true);
+    await page.locator("#goal-id").selectOption("school-g7-spc");
+    assert.equal(await page.locator("#grade7-mock-return").isHidden(), true);
+    assert.equal(await page.locator('input[name="priority-g7"]:checked').inputValue(), "equally-likely-outcomes");
+    await page.locator("#goal-id").selectOption(course.goalId);
+    await page.locator("#grade7-mock-return").click();
+    assert.equal(await page.locator(".mock-score strong").innerText(), "8 / 8");
+  } finally { await context.close(); }
+});

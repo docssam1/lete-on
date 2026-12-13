@@ -1,12 +1,26 @@
 (function (root, factory) {
-  const api = factory();
+  let studyTopics = root && root.GFIELDGrade7NSAStudyTopics;
+  if (!studyTopics && typeof module === "object" && module.exports) studyTopics = require("./grade7-nsa-study-topics.js");
+  const api = factory(studyTopics);
   if (typeof module === "object" && module.exports) module.exports = api;
   if (root) root.GFIELDLearnerPlanEngine = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (studyTopics) {
   "use strict";
 
   const SCHEMA_VERSION = "gfield-learner-plan-v1";
   const RETENTION_DAYS = Object.freeze([1, 3, 7, 14]);
+  const PUBLIC_G7_GOALS = Object.freeze(Object.fromEntries((studyTopics?.publicCourses || []).map(function (course) {
+    return [course.goalId, Object.freeze({
+      id: course.goalId,
+      label: course.goalLabel[2],
+      program: "school-curriculum",
+      clusterId: course.clusterId,
+      clusterLabel: course.clusterLabel[2],
+      conceptDelivery: "embedded",
+      assessmentState: "public-only",
+      scoreUnit: null
+    })];
+  })));
   const GOALS = Object.freeze({
     "school-g6": Object.freeze({
       id: "school-g6",
@@ -73,7 +87,8 @@
       conceptDelivery: "embedded",
       assessmentState: "preparing",
       scoreUnit: null
-    })
+    }),
+    ...PUBLIC_G7_GOALS
   });
   const ERROR_PROFILES = Object.freeze({
     "prerequisite-gap": Object.freeze({ label: "선수개념부터 다시 연결할 약점", weights: Object.freeze({ review: 0.12, concept: 0.36, guided: 0.34, independent: 0.13, check: 0.05 }) }),
@@ -117,10 +132,14 @@
       if (!record(priority) || typeof priority.label !== "string" || !priority.label.trim()) fail(`priorities[${index}] is invalid`);
       if (!ERROR_PROFILES[priority.errorType]) fail(`priorities[${index}].errorType is invalid`);
       if (!DIFFICULTY_MINUTES[priority.difficulty]) fail(`priorities[${index}].difficulty is invalid`);
-      if (priority.clusterId != null && !/^\d+\.[A-Z]+\.[A-Z]+$/.test(priority.clusterId)) fail(`priorities[${index}].clusterId is invalid`);
+      if (priority.clusterId != null && (
+        (!/^\d+\.[A-Z]+\.[A-Z]+$/.test(priority.clusterId) && !studyTopics?.courseForCluster(priority.clusterId)) ||
+        (GOALS[input.goalId].assessmentState === "public-only" && priority.clusterId !== GOALS[input.goalId].clusterId)
+      )) fail(`priorities[${index}].clusterId is invalid`);
     });
     if (input.prediction != null) {
       if (GOALS[input.goalId].assessmentState === "preparing") fail("prediction is unavailable while this assessment is being prepared");
+      if (GOALS[input.goalId].assessmentState === "public-only") fail("prediction is unavailable for this goal");
       if (!record(input.prediction) || !Array.isArray(input.prediction.range) || input.prediction.range.length !== 2 || !Number.isFinite(input.prediction.range[0]) || !Number.isFinite(input.prediction.range[1]) || input.prediction.range[0] > input.prediction.range[1] || !["low", "medium", "high"].includes(input.prediction.confidence)) fail("prediction is invalid");
     }
     return true;
@@ -149,7 +168,7 @@
     return Math.max(floor, Math.min(ceiling, Math.round(minutes / DIFFICULTY_MINUTES[difficulty])));
   }
   function buildDailySession(goal, availability, priority) {
-    const profile = goal.assessmentState === "preparing"
+    const profile = ["preparing", "public-only"].includes(goal.assessmentState)
       ? { weights: NEUTRAL_LEARNING_WEIGHTS }
       : ERROR_PROFILES[priority.errorType];
     const minutes = allocateMinutes(availability.minutesPerDay, profile.weights);
@@ -157,7 +176,7 @@
     const conceptHref = goal.conceptDelivery === "embedded"
       ? `${href(clusterId, "student", "workbook")}#unit-concepts`
       : `./concept-learning.html?cluster=${encodeURIComponent(clusterId)}&from=diagnostic`;
-    const preparingAssessment = goal.assessmentState === "preparing";
+    const preparingAssessment = ["preparing", "public-only"].includes(goal.assessmentState);
     const guidedCount = estimateProblems(minutes.guided, priority.difficulty, 2, 6);
     const independentCount = estimateProblems(minutes.independent, priority.difficulty, 2, 8);
     return Object.freeze({
@@ -189,8 +208,8 @@
       goal,
       calendar: Object.freeze({ startDate: input.startDate, targetDate: input.targetDate, daysRemaining, calendarWeeks, studyDays, usableMinutes, planningRule: "80-percent-buffer" }),
       availability: Object.freeze({ studyDaysPerWeek: input.availability.studyDaysPerWeek, minutesPerDay: input.availability.minutesPerDay }),
-      diagnostic: Object.freeze({ state: input.prediction ? "evidence-connected" : goal.assessmentState || "diagnostic-required", actionLabel: goal.assessmentLabel, actionHref: goal.assessmentHref }),
-      prediction: input.prediction ? Object.freeze({ state: "available", range: Object.freeze(input.prediction.range.slice()), confidence: input.prediction.confidence, scoreUnit: goal.scoreUnit }) : Object.freeze({ state: "diagnostic-required", range: null, confidence: null, scoreUnit: goal.scoreUnit }),
+      diagnostic: Object.freeze({ state: input.prediction ? "evidence-connected" : goal.assessmentState === "public-only" ? "not-included" : goal.assessmentState || "diagnostic-required", actionLabel: goal.assessmentLabel, actionHref: goal.assessmentHref }),
+      prediction: input.prediction ? Object.freeze({ state: "available", range: Object.freeze(input.prediction.range.slice()), confidence: input.prediction.confidence, scoreUnit: goal.scoreUnit }) : Object.freeze({ state: goal.assessmentState === "public-only" ? "not-included" : "diagnostic-required", range: null, confidence: null, scoreUnit: goal.scoreUnit }),
       priorities: Object.freeze(input.priorities.map(function (priority, index) {
         const selectedCluster = priority.clusterId || goal.clusterId;
         return Object.freeze({ rank: index + 1, label: priority.label.trim(), errorType: priority.errorType, errorLabel: ERROR_PROFILES[priority.errorType].label, difficulty: priority.difficulty, clusterId: selectedCluster });

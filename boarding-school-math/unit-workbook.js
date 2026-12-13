@@ -67,10 +67,10 @@
       Object.freeze({ src: "./learning/grade7-sp-b-unit-workbook.js?v=20261216-1", global: "GFIELDGrade7SPBUnitWorkbook" })
     ]),
     "7.EE.A": Object.freeze([
-      Object.freeze({ src: "./learning/grade7-ee-unit-workbooks.js?v=20261214-1", global: "GFIELDGrade7EEAUnitWorkbook" })
+      Object.freeze({ src: "./learning/grade7-ee-unit-workbooks.js?v=20261218-1", global: "GFIELDGrade7EEAUnitWorkbook" })
     ]),
     "7.EE.B": Object.freeze([
-      Object.freeze({ src: "./learning/grade7-ee-unit-workbooks.js?v=20261214-1", global: "GFIELDGrade7EEBUnitWorkbook" })
+      Object.freeze({ src: "./learning/grade7-ee-unit-workbooks.js?v=20261218-1", global: "GFIELDGrade7EEBUnitWorkbook" })
     ]),
     "7.G.A": Object.freeze([
       Object.freeze({ src: "./learning/grade7-geometry-workbook-core.js?v=20261217-1", global: "GFIELDGrade7GeometryWorkbookCore" }),
@@ -730,7 +730,10 @@
   document.getElementById("clear-local-progress").addEventListener("click",function(){if(!progressKey||!window.confirm(c().clearProgressConfirm))return;state.correct.clear();state.selected.clear();try{localStorage.removeItem(progressKey);localStorage.removeItem(completionKey);}catch(_error){}if(state.mode==="recheck")state.mode="workbook";render();document.getElementById("workbook-status").textContent=c().progressCleared;});
   document.getElementById("print-book").addEventListener("click",function(){window.print();});
   render();
-  if (["#unit-concepts", "#unit-concept-2", "#unit-practice"].includes(location.hash)) {
+  const conceptAnchor = /^#unit-concept-([1-9]\d*)$/.exec(location.hash);
+  const isRenderedConceptAnchor = source.pack.conceptDelivery === "embedded" && state.mode === "workbook" &&
+    (location.hash === "#unit-concepts" || Boolean(conceptAnchor && Number(conceptAnchor[1]) <= source.pack.conceptPages.length));
+  if (isRenderedConceptAnchor || location.hash === "#unit-practice") {
     const anchorId = location.hash.slice(1);
     requestAnimationFrame(function () {
       const target = document.getElementById(anchorId);
