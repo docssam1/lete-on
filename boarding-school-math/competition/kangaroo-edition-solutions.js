@@ -44,6 +44,26 @@ const SOURCE_DOCS = Object.freeze({
     "url": "https://www.kangarooksa.org/media/5p0bukq4/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-7-8-2022.pdf",
     "language": "ar"
   },
+  "cyprus-2024-3-4": {
+    "url": "https://www.kangarooksa.org/media/ihub13fz/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-3-4-2024.pdf",
+    "language": "ar"
+  },
+  "cyprus-2024-5-6": {
+    "url": "https://www.kangarooksa.org/media/cenbqs3d/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-5-6-2024.pdf",
+    "language": "ar"
+  },
+  "cyprus-2024-7-8": {
+    "url": "https://www.kangarooksa.org/media/rtupjdqe/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-7-8-2024.pdf",
+    "language": "ar"
+  },
+  "cyprus-2024-9-10": {
+    "url": "https://www.kangarooksa.org/media/smohmbru/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-9-10-2024.pdf",
+    "language": "ar"
+  },
+  "cyprus-2024-11-12": {
+    "url": "https://www.kangarooksa.org/media/etlhtmpe/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-11-12-2024.pdf",
+    "language": "ar"
+  },
   "dutch-wizbrain-2025-solutions.pdf": {
     "url": "https://www.w4kangoeroe.nl/kangoeroe/application/files/3717/4531/4133/Uitwerkingen_wizBRAIN_2025.pdf",
     "language": "nl"
@@ -311,6 +331,33 @@ const EDITION_BOOKS = Object.freeze({
           "page": 42
         }
       ]
+    }
+  },
+  "2024": {
+    "3-4": {
+      "examSha256": "5d668116f6362dc591f3ad0f312d5808367378d1ab8fb2187eef2fcd89a22615",
+      "source": "cyprus-2024-3-4",
+      "pages": [2, 3, 4, 5, 7, 8, 9, 10, 12, 14, 16, 18, 19, 21, 22, 24, 25, 26, 27, 28, 29, 31, 32, 33]
+    },
+    "5-6": {
+      "examSha256": "b9cfb1dfaaeb8db70fcc8310bf9907897f4e2bbf42ce1869b302d65b052dab7f",
+      "source": "cyprus-2024-5-6",
+      "pages": [2, 3, 4, 5, 6, 8, 9, 11, 12, 13, 14, 15, 17, 18, 20, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32, 33, 35, 36, null, 38]
+    },
+    "7-8": {
+      "examSha256": "cc3a9dadad3aa52cba94549fc9d129aebb21b61611e342d214ce87065b358607",
+      "source": "cyprus-2024-7-8",
+      "pages": [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 16, 17, 18, 19, 20, 21, 23, 24, 26, 28, 29, 31, 32, 33, 34, 35, 37, null]
+    },
+    "9-10": {
+      "examSha256": "d26b183504f94bf6c55b2262c07d1a1d552efcb20cd1b83e474864ca0290d800",
+      "source": "cyprus-2024-9-10",
+      "pages": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+    },
+    "11-12": {
+      "examSha256": "966626c8ac906406792f107a5c008e75790b856c8d010b28b97c6a2a80def7e5",
+      "source": "cyprus-2024-11-12",
+      "pages": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 23, 25, 27, 28, 30, 31, null, 33, 34, 35, 36]
     }
   },
   "2025": {
@@ -923,9 +970,12 @@ const EDITION_BOOKS = Object.freeze({
 export function solutionBook(year, form) {
   const entry = EDITION_BOOKS[String(year)]?.[form];
   if (!entry) return null;
+  const questions = entry.pages
+    ? entry.pages.map(page => page === null ? null : ({ source: entry.source, page }))
+    : entry.questions;
   return {
     examSha256: entry.examSha256,
-    questions: entry.questions.map(reference => {
+    questions: questions.map(reference => {
       if (reference === null) return null;
       const source = SOURCE_DOCS[reference.source];
       if (!source) return null;

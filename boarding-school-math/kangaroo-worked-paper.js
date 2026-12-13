@@ -409,10 +409,11 @@ async function getBoard() {
   boardPromise = (async () => {
     const eligible2025 = year === 2025;
     const eligible2022Cyprus = year === 2022 && ["7-8", "11-12"].includes(form) && exam.printPublisher === "cyprus";
+    const eligible2024Cyprus = year === 2024 && exam.printPublisher === "cyprus";
     let supplementalSolutionQuestions = null;
-    if (eligible2025 || eligible2022Cyprus) {
+    if (eligible2025 || eligible2022Cyprus || eligible2024Cyprus) {
       try {
-        const referenceModule = await import("./competition/kangaroo-edition-solutions.js?v=1");
+        const referenceModule = await import("./competition/kangaroo-edition-solutions.js?v=2");
         const referenceBook = referenceModule.solutionBook(year, form);
         if (referenceBook?.examSha256 === paper.hash) supplementalSolutionQuestions = referenceBook.questions;
       } catch {
