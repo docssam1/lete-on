@@ -394,6 +394,9 @@
     },
     // Cyprus paper editions
     "2019:3-4:cyprus": {
+      11: ["fill-the-complement-of-a-block-stack", "primary-count-cube-layers"],
+      13: ["group-marble-trades-in-whole-batches", "primary-use-equal-groups"],
+      16: ["subtract-the-cubes-already-in-a-three-by-three-stack", "primary-count-cube-layers"],
       7: ["count-unit-sticks-along-a-perimeter", "primary-count-perimeter-length"],
       10: ["remove-one-cell-and-rotate-the-remaining-shape", "primary-turns-and-reflections"],
       14: ["use-place-value-to-maximise-a-sum", "primary-place-value-carry"],
@@ -403,12 +406,15 @@
       22: ["trace-a-single-thread-through-mirrored-holes", "primary-turns-and-reflections"],
     },
     "2023:3-4:cyprus": {
+      2: ["split-a-remaining-total-between-two-equal-coins", "primary-use-equal-groups"],
+      21: ["split-a-total-into-one-part-and-two-parts", "primary-use-equal-groups"],
       4: ["fill-the-square-by-matching-a-polyomino-complement", "primary-count-unit-squares"],
       6: ["reflect-and-combine-strokes-across-a-fold", "primary-turns-and-reflections"],
       18: ["unfold-a-corner-cut-along-two-folds", "primary-turns-and-reflections"],
       22: ["order-rotations-and-stamping-by-orientation", "primary-turns-and-reflections"],
     },
     "2024:3-4:cyprus": {
+      7: ["restore-one-cube-to-a-stack", "primary-count-cube-layers"],
       3: ["count-unpainted-cells-by-row-and-column", "primary-count-unit-squares"],
       8: ["count-checkerboard-tiles-behind-a-poster", "primary-count-unit-squares"],
       15: ["match-opposite-sides-of-flipped-cards", "primary-turns-and-reflections"],
@@ -429,11 +435,14 @@
       24: ["assign-digits-by-place-value-and-repeated-letters", "primary-place-value-carry"],
     },
     "2021:3-4:mawhiba": {
+      11: ["subtract-known-cube-colours-from-the-whole", "primary-count-cube-layers"],
+      22: ["split-a-total-into-one-part-and-three-parts", "primary-use-equal-groups"],
       4: ["match-the-order-length-and-shading-of-sun-rays", "primary-turns-and-reflections"],
       7: ["remove-the-extra-amount-and-share-equally", "primary-sum-difference-bars"],
       18: ["balance-two-sums-by-turning-one-card", "primary-turns-and-reflections"],
     },
     "2022:3-4:mawhiba": {
+      16: ["subtract-coloured-block-volumes-from-a-cube", "primary-count-cube-layers"],
       1: ["trace-a-grid-route-with-six-moves", "primary-trace-grid-paths"],
       14: ["undo-folds-by-mirroring-the-punched-cell", "primary-turns-and-reflections"],
       19: ["add-horizontal-and-vertical-path-lengths", "primary-trace-grid-paths"],
@@ -441,6 +450,9 @@
     },
     // US paper editions
     "2025:3-4:us": {
+      1: ["cube-layers", "primary-count-cube-layers"],
+      10: ["equal-sharing", "primary-use-equal-groups"],
+      13: ["ratio-sharing", "primary-use-equal-groups"],
       4: ["rotation-pattern", "primary-turns-and-reflections"],
       7: ["grid-route", "primary-trace-grid-paths"],
       12: ["pattern-boundaries", "primary-turns-and-reflections"],

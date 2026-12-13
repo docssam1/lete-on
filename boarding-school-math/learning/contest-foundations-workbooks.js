@@ -14,6 +14,8 @@
     roundingBoundaries: tr("반올림한 자리의 단위부터 구하세요. 단위의 절반만큼 내려가고 올라가 경계를 확인해요.", "Find the place value used for rounding. Move half that unit down and up to find the boundaries.", "先确定舍入数位的单位，再向下和向上各移动半个单位找边界。"),
     exposedLayers: tr("단면에서 맞닿은 면을 먼저 표시하세요. 길이 방향으로 붙어 있는 면도 확인해요.", "Mark the faces touching cubes within a slice, then check the faces along the length.", "先标出同一层内相贴的面，再检查沿长度方向相贴的面。"),
     balanceDifferences: tr("추를 한 개씩 추가하며 두 접시의 추 무게 차를 써 보세요. 같은 무게는 한 번만 셉니다.", "Add the weights one at a time and record the difference between the pans. Count each mass once.", "逐个加进砝码，记录两盘砝码的质量差。相同质量只数一次。"),
+    primaryCubeLayers: tr("아래층부터 위층까지 세고, 그 수가 이미 있는 것인지 완성할 수인지 표시하세요. 완성할 수에서 이미 있는 수를 빼면 더 놓을 수가 나와요.", "Count from bottom to top and label each count as cubes present or cubes needed for the full shape. Subtract the present count from the full count.", "从底层往上数，并标明是已有数量还是完整形状所需数量。用完整数量减去已有数量。"),
+    primaryEqualGroups: tr("문제에서 주어진 것이 한 묶음의 크기인지 묶음의 수인지 동그라미 치세요. 곱셈으로 나눈 수를 확인하고, 나머지가 있으면 함께 확인하세요.", "Circle whether the given number is the size of each group or the number of groups. Verify with multiplication, and check any remainder.", "圈出题目给出的是每组的数量还是组数。用乘法验算；如果有余数，也要一并检查。"),
     truthCases: tr("각 배열에서 참인 진술을 하나씩 표시하고, 개수가 조건과 같은지 확인하세요.", "Mark each true statement for an arrangement and check that the count is exactly the one required.", "在每一种排列中逐条标出真陈述，再检查数量是否恰好符合条件。"),
     comparePatterns: tr("두 규칙을 같은 첫 항에 적용하고 항 번호를 맞춰 비교하세요.", "Start both rules at the same first term and compare the values at matching term numbers.", "两条规则从相同的第1项开始，比较相同项号上的值。"),
     calendarInputs: tr("월 번호와 그달의 날짜 수를 서로 다른 칸에 적고, 해당 월에 적용할 규칙을 확인하세요.", "Write the month number and its length in separate cells, then check which rule applies to that month.", "把月份编号和该月天数分开填写，再确认这个月适用的规则。"),
@@ -1913,11 +1915,33 @@
     "fnd-exposed-cube-faces-r01": { kind: "cuboid-slices", length: 5 },
     "fnd-balance-weight-differences-01": { kind: "signed-weight" },
     "fnd-balance-weight-differences-02": { kind: "signed-weight" },
-    "fnd-balance-weight-differences-r01": { kind: "signed-weight" }
+    "fnd-balance-weight-differences-r01": { kind: "signed-weight" },
+    "fnd-primary-cube-layers-01": { kind: "layer-count", values: [7, 4, 3] },
+    "fnd-primary-cube-layers-02": { kind: "layer-count", values: [6, 3, 1] },
+    "fnd-primary-cube-layers-r01": { kind: "layer-count", values: [8, 6, 3] },
+    "fnd-primary-equal-groups-01": { kind: "equal-groups-counts", total: 23, groupSize: 4 },
+    "fnd-primary-equal-groups-02": { kind: "equal-groups" },
+    "fnd-primary-equal-groups-r01": { kind: "equal-groups-counts", total: 29, setAside: 5, groupCount: 4 }
   });
   function renderMiniWorkbookVisual(item, locale) {
     const model = miniWorkbookVisuals[item.id];
     if (!model) return "";
+    if (model.kind === "layer-count") return renderMiniWorkbookTable(
+      tr("아래층부터 위층까지 쌓기나무 수", "Cubes present, bottom to top", "从底层到顶层已有的小正方体数"),
+      [tr("층", "Layer", "层"), tr("이미 있는 쌓기나무", "Cubes already present", "已有小正方体")],
+      model.values.map((value, index) => [tr(["아래층", "가운데층", "위층"][index], ["Bottom layer", "Middle layer", "Top layer"][index], ["底层", "中间层", "顶层"][index]), String(value)]), locale);
+    if (model.kind === "equal-groups") return renderMiniWorkbookTable(
+      tr("색깔별 묶음 수", "Groups by colour", "各种颜色的组数"),
+      [tr("색깔", "Colour", "颜色"), tr("묶음 수", "Groups", "组")],
+      [[tr("파랑", "Blue", "蓝色"), "2"], [tr("초록", "Green", "绿色"), "3"]], locale);
+    if (model.kind === "equal-groups-counts") {
+      const rows = [[tr("전체 물건", "Total items", "物品总数"), String(model.total)]];
+      if (model.groupSize !== undefined) rows.push([tr("한 묶음의 크기", "Items in each group", "每组物品数"), String(model.groupSize)]);
+      if (model.setAside !== undefined) rows.push([tr("따로 둔 물건", "Items set aside", "暂放一旁的物品"), String(model.setAside)]);
+      if (model.groupCount !== undefined) rows.push([tr("같은 묶음 수", "Number of equal groups", "相同大小的组数"), String(model.groupCount)]);
+      return renderMiniWorkbookTable(tr("문제에 주어진 수", "Numbers given in the problem", "题目给出的数量"),
+        [tr("항목", "Item", "项目"), tr("수", "Count", "数量")], rows, locale);
+    }
     if (model.kind === "row-grid") {
       const caption = tr(`위에서 아래로 세는 ${model.rowCount}행 격자 · 열은 왼쪽부터`,
         `${model.rowCount} rows from top to bottom · columns from the left`,
@@ -2342,6 +2366,28 @@
       tr("8칸의 변은 8×4=32개입니다. 꽉 찬 3×3 격자에는 가로 공용 변 6개와 세로 공용 변 6개가 있습니다. 왼쪽 위 칸을 빼면 공용 변 2개도 사라져 10개가 남습니다. 공용 변 하나마다 2를 빼므로 둘레는 32−2×10=12단위 길이입니다.", "The 8 cells have 8×4=32 sides. A full 3×3 grid has 6 horizontal and 6 vertical shared sides. Removing one corner cell removes two shared sides, leaving 10. Subtract both sides of every shared edge: 32−2×10=12 unit lengths.", "8格共有8×4=32条边。完整3×3方格有6条横向和6条纵向共用边。去掉一个角格后，少了两条共用边，剩下10条。每条内部共用边要减去两侧，因此32−2×10=12个单位长度。"), true)
   ], renderPrimaryVisual);
 
+  const cubeLayersWorkbook = foundationWorkbook("contest-primary-cube-layers", {
+    title: tr("쌓기나무를 층별로 세기", "Count cubes by layer", "分层数小正方体"), subtitle: tr("한 층씩 세고, 전체에서 이미 있는 수를 빼요.", "Count one layer at a time; subtract cubes present from the whole.", "逐层计数，再用整体数量减去已有数量。"),
+    scopeNotice: tr("속이 꽉 찬 직육면체라면 가려진 쌓기나무도 포함해요. ‘전체’, ‘이미 있는’, ‘더 필요한’을 구별하세요.", "For a completely filled block, include hidden cubes. Distinguish the whole, already present and still needed.", "内部填满的长方体也要计入隐藏的小正方体。区分整体数量、已有数量和还需要的数量。"),
+    conceptPages: [{ id: "primary-cube-layers", title: tr("층별로 세기", "Count by layers", "逐层计数"), body: tr("쌓기나무를 아래층부터 세어요. 속이 찬 모양이라고 했거나, 보이는 쌓기나무가 숨은 자리를 받치고 있을 때 그 자리를 포함해요.", "Count cubes from the bottom. Include a hidden cube when the stated shape or visible supports show it must be there.", "从底层开始数。只有题目说明形状已填满，或可见小正方体支撑着隐藏位置时，才计入隐藏的小正方体。"), example: tr("완성된 모양은 4열×2행×3층이에요. 현재 각 층에는 8개, 5개, 2개가 있어요. 완성된 모양은 24개이고, 현재 15개예요.", "The completed shape is 4 columns by 2 rows by 3 layers. The current layers contain 8, 5 and 2 cubes. The completed shape has 24 cubes; 15 are present now.", "完成后的形状是4列、2行、3层。现在各层有8、5、2个。完成后共24个，现在有15个。") }],
+    teacherObservation: tr("모양 조건이나 보이는 받침이 뒷받침할 때만 숨은 쌓기나무를 세게 하세요.", "Count hidden cubes only when the stated shape or visible supports justify them.", "只有题目给出的形状或可见支撑能说明时，才计入隐藏的小正方体。"), reflection: tr("층마다 살펴보기", "Check each layer", "逐层检查"), reflectionPrompt: tr("위층이 아래층에 놓이려면 아래에 어떤 받침이 있어야 할까요? 그림의 근거를 들어 설명하세요.", "What support must be below an upper cube? Explain using evidence in the diagram.", "上层小正方体下面需要什么支撑？请根据图中的信息说明。")
+  }, { primaryCubeLayers: tr("쌓기나무 층별 세기", "Cube layers", "小正方体分层计数") }, [
+    foundation("primary-cube-layers-01", "primaryCubeLayers", 14, tr("아래층부터 쌓기나무가 7개, 4개, 3개 있어요. 이미 있는 쌓기나무는 모두 몇 개인가요?", "From bottom to top, 7, 4 and 3 cubes are present. How many are present altogether?", "从底层到顶层已有7、4、3个小正方体。一共有多少个？"), tr("층별로 더해요: 7+4+3=14개입니다. 이것은 이미 있는 수예요.", "Add the layers: 7+4+3=14 cubes present.", "逐层相加：7+4+3=14个，这是已有数量。")),
+    foundation("primary-cube-layers-02", "primaryCubeLayers", 8, tr("완성된 모양은 3열×2행×3층이에요. 현재 아래층부터 6개, 3개, 1개가 있어요. 몇 개를 더 놓아 완성할까요?", "The completed shape is 3 columns by 2 rows by 3 layers. The current layers have 6, 3 and 1 cubes. How many more complete it?", "完成后的形状是3列、2行、3层。现在从底层到顶层有6、3、1个。还要放多少个才能完成？"), tr("완성하면 3×2×3=18개예요. 지금은 6+3+1=10개라서 18−10=8개 더 필요해요.", "The completed shape has 3×2×3=18 cubes. There are 6+3+1=10 now, so 18−10=8 more are needed.", "完成后有3×2×3=18个。现在有6+3+1=10个，还需要18−10=8个。")),
+    foundation("primary-cube-layers-r01", "primaryCubeLayers", 7, tr("속이 꽉 찬 4열×2행×3층 직육면체예요. 아래층부터 8개, 6개, 3개가 이미 있어요. 몇 개를 더 놓아야 하나요?", "A filled block has 4 columns, 2 rows and 3 layers. From bottom to top, 8, 6 and 3 are present. How many more are needed?", "一个内部填满的长方体有4列、2行、3层。从底层到顶层已有8、6、3个。还需要多少个？"), tr("한 층은 4×2=8개, 전체는 8×3=24개예요. 이미 있는 수는 17개입니다. 더 필요한 수는 24−17=7개예요. 확인: 17+7=24입니다.", "One layer has 8; the whole has 24. There are 17 present, so 24−17=7 more are needed. Check: 17+7=24.", "每层8个，整体24个。已有17个，还需要24−17=7个。验算：17+7=24。"), true)
+  ], renderMiniWorkbookVisual);
+
+  const equalGroupsWorkbook = foundationWorkbook("contest-primary-equal-groups", {
+    title: tr("같은 크기의 묶음으로 나누기", "Divide into equal groups", "分成大小相同的组"), subtitle: tr("묶음 크기나 묶음 수를 보고 나누어요.", "Use group size or number of groups to share equally.", "根据每组数量或组数进行平均分组。"),
+    scopeNotice: tr("묶음 수와 한 묶음의 수를 구별하세요. 나머지는 완성된 묶음에 들어가지 않은 수입니다.", "Distinguish groups from items per group. A remainder cannot make another full group.", "区分组数与每组数量。余数不能再组成一整组。"),
+    conceptPages: [{ id: "primary-equal-groups", title: tr("묶음 수와 한 묶음의 수", "Number of groups and size of each group", "组数与每组数量"), body: tr("한 묶음에 몇 개씩 넣을지 알면 같은 크기의 묶음을 만들고 완성된 묶음 수를 세어요. 남은 것은 나머지예요. 묶음 수를 알 때는 전체를 그 수만큼 똑같이 나누어 한 묶음의 수를 찾아요. 나눗셈의 답은 묻는 것에 따라 묶음 수 또는 한 묶음의 수입니다.", "If each group’s size is given, make full equal groups and count them; what is left is the remainder. If the number of groups is given, share equally to find the size of each. The quotient can mean groups or items per group, depending on the question.", "已知每组数量时，分成完整等组并数组数；剩下的是余数。已知组数时，把总数平均分配，求每组数量。商可能表示组数或每组数量，要看题目问什么。"), example: tr("19자루를 4자루씩 묶으면 19=4×4+3이므로 완성된 묶음은 4개이고 3자루가 남아요. 연필 20자루를 4묶음에 똑같이 나누면 20÷4=5라서 한 묶음에 5자루예요. 확인: 4×5=20.", "With 19 pencils in groups of 4, 19=4×4+3: four full groups and 3 left. Share 20 pencils among 4 groups: 20÷4=5 in each. Check: 4×5=20.", "19支铅笔每4支一组：19=4×4+3，有4组，剩3支。20支平均分成4组，每组20÷4=5支。验算：4×5=20。") }],
+    teacherObservation: tr("완성된 묶음 수인지 한 묶음의 수인지 짚게 하세요. 나머지가 묶음 크기보다 작은지, 곱셈으로 확인하는지 살펴보세요.", "Ask whether the task seeks full groups or items per group. Check the remainder and verify by multiplication.", "让学生指出题目求完整组数还是每组数量；检查余数并用乘法验算。"), reflection: tr("나머지와 곱셈으로 확인", "Check the remainder with multiplication", "用乘法检验余数"), reflectionPrompt: tr("23개를 5개씩 묶을 때 완성된 묶음 수와 나머지를 구하고, 묶음 수×5+나머지가 23인지 확인하세요.", "Group 23 items in fives. Find full groups and remainder; check groups×5+remainder=23.", "把23个物品每5个分一组，求完整组数和余数，再检验组数×5+余数是否等于23。")
+  }, { primaryEqualGroups: tr("같은 크기의 묶음", "Equal groups", "相同大小的组") }, [
+    foundation("primary-equal-groups-01", "primaryEqualGroups", 5, tr("23개를 4개씩 묶을 때 완성되는 묶음은 몇 개인가요?", "How many full packets of 4 can be made from 23 items?", "23个物品每4个装一袋，能装满几袋？"), tr("23=4×5+3이므로 완성되는 묶음은 5개예요. 3개가 남아요.", "23=4×5+3, so 5 full packets can be made, with 3 left over.", "23=4×5+3，所以能装满5袋，还剩3个。")),
+    foundation("primary-equal-groups-02", "primaryEqualGroups", 14, tr("35개의 바둑돌을 파란 묶음 2개와 초록 묶음 3개에 똑같이 나눠요. 파란 묶음에 있는 바둑돌은 모두 몇 개인가요?", "Share 35 counters equally among 2 blue groups and 3 green groups. How many are in the blue groups altogether?", "把35颗棋子平均分到2个蓝色组和3个绿色组。蓝色组一共有多少颗？"), tr("모두 2+3=5묶음이고, 한 묶음에 35÷5=7개예요. 파란 묶음은 2×7=14개입니다. 확인: 초록 묶음은 3×7=21개이고 14+21=35개예요.", "There are 2+3=5 groups, with 35÷5=7 counters each. The blue groups have 2×7=14. Check: 3×7=21 green and 14+21=35 altogether.", "共有5组，每组7颗。蓝色组有2×7=14颗。验算：绿色组3×7=21颗，14+21=35颗。")),
+    foundation("primary-equal-groups-r01", "primaryEqualGroups", 6, tr("스티커 29장 중 5장은 따로 두고, 나머지를 4명에게 똑같이 나눠요. 한 명은 몇 장을 받나요?", "Set aside 5 of 29 stickers and share the rest equally among 4 people. How many does each get?", "29张贴纸中先拿出5张，再把其余贴纸平均分给4个人。每人分到几张？"), tr("나눌 수는 29−5=24장입니다. 24÷4=6이므로 한 명은 6장을 받아요. 확인: 4×6+5=29장입니다.", "The shared amount is 29−5=24. Then 24÷4=6 per person. Check: 4×6+5=29.", "平均分的是29−5=24张。24÷4=6，所以每人分到6张。验算：4×6+5=29。"), true)
+  ], renderMiniWorkbookVisual);
+
   return Object.freeze({
     "contest-primary-sum-difference": primarySumDifferenceWorkbook,
     "contest-primary-unit-squares": primaryUnitSquaresWorkbook,
@@ -2349,6 +2395,8 @@
     "contest-primary-turn-reflect": primaryTurnReflectWorkbook,
     "contest-primary-place-value": primaryPlaceValueWorkbook,
     "contest-primary-perimeter": primaryPerimeterWorkbook,
+    "contest-primary-cube-layers": cubeLayersWorkbook,
+    "contest-primary-equal-groups": equalGroupsWorkbook,
     "contest-alternating-row-numbering": alternatingRowsWorkbook,
     "contest-decimal-rounding-boundaries": decimalBoundariesWorkbook,
     "contest-exposed-cube-faces": exposedCubeFacesWorkbook,

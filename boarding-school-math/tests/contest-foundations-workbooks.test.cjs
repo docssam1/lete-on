@@ -857,7 +857,9 @@ test("Grade 3–4 workbooks have readable hints and solutions in all three langu
     "grid-paths": [3, 5, 4],
     "turn-reflect": [3, 4, 2],
     "place-value": [4335, 9630, 7],
-    perimeter: [14, 10, 12]
+    perimeter: [14, 10, 12],
+    "cube-layers": [14, 8, 7],
+    "equal-groups": [5, 14, 6]
   };
   const language = {
     ko: [/\p{Script=Hangul}/u, /\p{Script=Han}/u],

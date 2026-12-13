@@ -4,7 +4,7 @@ const boardModule = (globalName, load, usesCyprusData = true) => Object.freeze({
   globalName, load, usesCyprusData
 });
 const BOARD_MODULES = Object.freeze({
-  "2019:3-4": boardModule("GFIELDKangaroo2019Grade34", () => import("./competition/kangaroo-2019-g34-board.js?v=1")),
+  "2019:3-4": boardModule("GFIELDKangaroo2019Grade34", () => import("./competition/kangaroo-2019-g34-board.js?v=2")),
   "2019:5-6": boardModule("GFIELDKangaroo2019Grade56", () => import("./competition/kangaroo-2019-g56-board.js?v=2")),
   "2019:7-8": boardModule("GFIELDKangaroo2019Grade78", () => import("./competition/kangaroo-2019-g78-board.js?v=4")),
   "2019:9-10": boardModule("GFIELDKangaroo2019Grade910", () => import("./competition/kangaroo-2019-g910-board.js?v=3")),

@@ -123,7 +123,9 @@
     ["contest-primary-grid-paths", "격자에서 길 따라가기", "kangaroo", null, [3, 4]],
     ["contest-primary-turn-reflect", "도형을 돌리고 뒤집기", "kangaroo", null, [3, 4]],
     ["contest-primary-place-value", "자릿값과 받아올림", "kangaroo", null, [3, 4]],
-    ["contest-primary-perimeter", "단위 길이로 둘레 구하기", "kangaroo", null, [3, 4]]
+    ["contest-primary-perimeter", "단위 길이로 둘레 구하기", "kangaroo", null, [3, 4]],
+    ["contest-primary-cube-layers", "쌓기나무를 층별로 세기", "kangaroo", null, [3, 4]],
+    ["contest-primary-equal-groups", "같은 크기의 묶음으로 나누기", "kangaroo", null, [3, 4]]
   ].forEach(function ([id, title, program, grade, gradeScope]) {
     register({ id, title, program, ...(Number.isInteger(grade) ? { grade: grade } : {}), ...(Array.isArray(gradeScope) ? { gradeScope: Object.freeze(gradeScope.slice()) } : {}), kind: "topic", workbook: true, label: "경시 개념 교재", description: "개념과 단원 연습", href: "./unit-workbook.html?cluster=" + id + "&mode=workbook&audience=student" });
   });

@@ -8,7 +8,7 @@ const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "gra
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 112);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 114);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -132,7 +132,9 @@ test("primary concept routes are Grade 3–4 Math Kangaroo workbooks only", () =
     ["primary-grid-paths", "primary-trace-grid-paths", "contest-primary-grid-paths", "geometry", "격자에서 길 따라가기"],
     ["primary-turn-reflect", "primary-turns-and-reflections", "contest-primary-turn-reflect", "geometry", "도형을 돌리고 뒤집기"],
     ["primary-place-value", "primary-place-value-carry", "contest-primary-place-value", "number", "자릿값과 받아올림"],
-    ["primary-perimeter", "primary-count-perimeter-length", "contest-primary-perimeter", "geometry", "단위 길이로 둘레 구하기"]
+    ["primary-perimeter", "primary-count-perimeter-length", "contest-primary-perimeter", "geometry", "단위 길이로 둘레 구하기"],
+    ["primary-cube-layers", "primary-count-cube-layers", "contest-primary-cube-layers", "geometry", "쌓기나무를 층별로 세기"],
+    ["primary-equal-groups", "primary-use-equal-groups", "contest-primary-equal-groups", "number", "같은 크기의 묶음으로 나누기"]
   ];
   const studySource = fs.readFileSync(path.join(root, "boarding-study.js"), "utf8");
   for (const [id, tag, cluster, pathId, title] of specs) {
