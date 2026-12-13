@@ -316,6 +316,7 @@
     const mockRoutes = {
       "7.NS.A": { page: "grade7-ns-a-mock-exam.html", title: "단원 모의고사 풀기" },
       "7.RP.A": { page: "grade7-rp-a-mock-exam.html", title: "단원 모의고사 풀기" },
+      "7.SP.C": { page: "grade7-sp-c-mock-exam.html", title: "단원 모의고사 풀기" },
       "7.EE.A": { page: "grade7-ee-a-mock-exam.html", title: { ko: "식과 상황 표현 모의고사 풀기", en: "Take the Expressions and Contexts mock exam", "zh-Hans": "参加代数式与情境模拟测验" } },
       "7.EE.B": { page: "grade7-ee-b-mock-exam.html", title: { ko: "방정식과 부등식 모의고사 풀기", en: "Take the Equations and Inequalities mock exam", "zh-Hans": "参加方程与不等式模拟测验" } },
       "7.G.A": { page: "grade7-g-a-mock-exam.html", title: { ko: "축척·삼각형·단면 모의고사 풀기", en: "Take the Scale, Triangles and Cross Sections mock exam", "zh-Hans": "参加比例图、三角形与截面模拟测验" } },
@@ -329,7 +330,15 @@
       const actions = element("div", "", "study-actions");
       const locale = language.current();
       const title = typeof exam.title === "string" ? t(exam.title) : exam.title[locale] || exam.title.en;
-      actions.append(link(title, "./" + exam.page + "?study=1&studyGrade=" + roadmapGrade));
+      let pointer = null;
+      try { pointer = window.GFIELDGrade7MockReviewSession?.readAttemptPointer?.(window.sessionStorage, item.id) || null; }
+      catch (_error) { pointer = null; }
+      const activeAttempt = pointer && pointer.stage === "active";
+      const submittedAttempt = pointer && pointer.stage === "submitted";
+      const actionTitle = activeAttempt ? "모의고사 이어서 풀기" : submittedAttempt ? "모의고사 결과 보기" : title;
+      const query = new URLSearchParams({ study: "1", studyGrade: String(roadmapGrade) });
+      if (pointer) query.set("mockAttempt", pointer.id);
+      actions.append(link(actionTitle, "./" + exam.page + "?" + query.toString()));
       scene.append(actions);
     }
     target.append(scene);

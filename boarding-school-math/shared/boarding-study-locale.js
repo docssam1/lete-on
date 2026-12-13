@@ -40,6 +40,8 @@
     "경시 고르기": ["Choose a competition", "选择竞赛"],
     "단원 진단은 한국어로 제공돼요.": ["The unit check is currently in Korean.", "单元诊断目前使用韩语。"],
     "단원 모의고사 풀기": ["Take the unit practice test", "做单元模拟测验"],
+    "모의고사 이어서 풀기": ["Resume mock exam", "继续模拟测验"],
+    "모의고사 결과 보기": ["View mock exam results", "查看模拟测验结果"],
     "열어 봄": ["Opened", "已打开"],
     "시험 완료": ["Paper completed", "试卷已完成"],
     "워크북 완료": ["Workbook completed", "练习册已完成"],

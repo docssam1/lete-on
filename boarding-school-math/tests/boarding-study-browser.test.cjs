@@ -145,6 +145,44 @@ test("learner studies school and contest items, returns to the ordered plan and 
   await context.close();
 });
 
+test("My Study resumes the exact probability mock and opens its submitted result in the same tab", async function () {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    const entry = base + "/boarding-roadmap.html?grade=7&locale=ko#my-study";
+    await page.goto(entry);
+    await page.locator('[id="study-add-7.SP.C"]').click();
+    await page.locator('[id="study-item-7.SP.C"]').click();
+    const examLink = page.locator('#study-current a[href*="grade7-sp-c-mock-exam.html"]');
+    await examLink.click();
+    await page.locator("#mock-use-timer").uncheck();
+    await page.locator("#mock-start").click();
+    const choice = page.locator(".mock-question").first().locator(".mock-choice").first();
+    await choice.click();
+    const attempt = new URL(page.url()).searchParams.get("mockAttempt");
+    assert.match(attempt, /^[a-f\d-]{8,40}$/);
+    await page.locator("#study-return-link").click();
+    assert.equal(await examLink.innerText(), "모의고사 이어서 풀기");
+    assert.equal(new URL(await examLink.getAttribute("href"), page.url()).searchParams.get("mockAttempt"), attempt);
+    await examLink.click();
+    assert.equal(await choice.getAttribute("aria-pressed"), "true");
+    await page.locator("#mock-submit").click();
+    const score = await page.locator("#mock-results-score strong").innerText();
+    await page.locator("#study-return-link").click();
+    await page.locator("#study-locale").selectOption("en");
+    assert.equal(await examLink.innerText(), "View mock exam results");
+    const peer = await context.newPage();
+    await peer.goto(entry);
+    const peerExam = peer.locator('#study-current a[href*="grade7-sp-c-mock-exam.html"]');
+    assert.equal(new URL(await peerExam.getAttribute("href"), peer.url()).searchParams.has("mockAttempt"), false);
+    await examLink.click();
+    assert.equal(await page.locator("#mock-results-score strong").innerText(), score);
+    assert.equal(new URL(page.url()).searchParams.get("mockAttempt"), attempt);
+  } finally {
+    await context.close();
+  }
+});
+
 test("the mixed list reads completion from the exact paper and workbook", async function () {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   try {

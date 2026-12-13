@@ -860,9 +860,18 @@
       setGeometryLanguage(locale);
       if (submitted) renderResults(resultTimeExpired, null, null, true);
       else if (!examPanel.hidden) {
+        const focusedPromptId = document.activeElement && questionList.contains(document.activeElement) &&
+          document.activeElement.id.startsWith("mock-prompt-") ? document.activeElement.id : null;
         questionList.replaceChildren(...exam.items.map(function (item, index) { return createQuestion(item, index); }));
         updateProgress();
         window.GFIELDContentI18n?.refresh();
+        if (focusedPromptId) {
+          const focusedPrompt = document.getElementById(focusedPromptId);
+          if (focusedPrompt) {
+            focusedPrompt.tabIndex = -1;
+            focusedPrompt.focus({ preventScroll: true });
+          }
+        }
       }
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   }
