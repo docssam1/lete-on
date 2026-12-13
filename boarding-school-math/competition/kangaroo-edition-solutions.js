@@ -116,6 +116,30 @@ const SOURCE_DOCS = Object.freeze({
     "url": "https://www.kangarooksa.org/media/5p0bukq4/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-7-8-2022.pdf",
     "language": "ar"
   },
+  "croatia-E-2023": {
+    "url": "https://matematika.hr/wp-content/uploads/2026/03/MATEMATICKI-KLOKAN-E-2023-rjesenja.pdf",
+    "language": "hr"
+  },
+  "croatia-B-2023": {
+    "url": "https://matematika.hr/wp-content/uploads/2026/03/MATEMATICKI-KLOKAN-B-2023-rjesenja.pdf",
+    "language": "hr"
+  },
+  "norway-benjamin-2023": {
+    "url": "https://www.matematikksenteret.no/sites/default/files/attachments/Kenguru/Benajmin%202023%20l%C3%B8sninger.pdf",
+    "language": "no"
+  },
+  "mawhiba-2023-3-4": {
+    "url": "https://www.kangarooksa.org/media/ernhrays/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-3-4-2023.pdf",
+    "language": "ar"
+  },
+  "mawhiba-2023-5-6": {
+    "url": "https://www.kangarooksa.org/media/jrlfag5l/_%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-5-6-2023.pdf",
+    "language": "ar"
+  },
+  "mawhiba-2023-11-12": {
+    "url": "https://www.kangarooksa.org/media/exkfdhdg/_%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-11-12-2023.pdf",
+    "language": "ar"
+  },
   "cyprus-2024-3-4": {
     "url": "https://www.kangarooksa.org/media/ihub13fz/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-3-4-2024.pdf",
     "language": "ar"
@@ -1030,6 +1054,107 @@ const EDITION_BOOKS = Object.freeze({
           "source": "cyprus-2022-7-8",
           "page": 42
         }
+      ]
+    }
+  },
+  "2023": {
+    "3-4": {
+      "examSha256": "4442c728618adc49d6c98a8353c94be8518a7f73b6793718e94850676023412b",
+      "questions": [
+        { "source": "mawhiba-2023-3-4", "page": 2 },
+        { "source": "mawhiba-2023-3-4", "page": 3 },
+        { "source": "mawhiba-2023-3-4", "page": 4 },
+        { "source": "mawhiba-2023-3-4", "page": 5 },
+        { "source": "mawhiba-2023-3-4", "page": 6 },
+        { "source": "mawhiba-2023-3-4", "page": 7 },
+        { "source": "mawhiba-2023-3-4", "page": 8 },
+        { "source": "mawhiba-2023-3-4", "page": 9 },
+        { "source": "croatia-E-2023", "page": 3 },
+        { "source": "mawhiba-2023-3-4", "page": 11 },
+        { "source": "mawhiba-2023-3-4", "page": 12 },
+        { "source": "mawhiba-2023-3-4", "page": 13 },
+        { "source": "mawhiba-2023-3-4", "page": 14 },
+        { "source": "mawhiba-2023-3-4", "page": 15 },
+        { "source": "mawhiba-2023-3-4", "page": 16 },
+        { "source": "mawhiba-2023-3-4", "page": 17 },
+        { "source": "mawhiba-2023-3-4", "page": 18 },
+        { "source": "mawhiba-2023-3-4", "page": 19 },
+        { "source": "mawhiba-2023-3-4", "page": 20 },
+        { "source": "mawhiba-2023-3-4", "page": 21 },
+        { "source": "mawhiba-2023-3-4", "page": 22 },
+        { "source": "mawhiba-2023-3-4", "page": 23 },
+        { "source": "mawhiba-2023-3-4", "page": 24 },
+        { "source": "mawhiba-2023-3-4", "page": 25 }
+      ]
+    },
+    "5-6": {
+      "examSha256": "e05c673647e0b4827f13d8d3eadcdddd7316074385d7f7746440bca32f65183b",
+      "questions": [
+        { "source": "mawhiba-2023-5-6", "page": 2 },
+        { "source": "mawhiba-2023-5-6", "page": 3 },
+        { "source": "mawhiba-2023-5-6", "page": 4 },
+        { "source": "mawhiba-2023-5-6", "page": 5 },
+        { "source": "mawhiba-2023-5-6", "page": 6 },
+        { "source": "mawhiba-2023-5-6", "page": 8 },
+        { "source": "mawhiba-2023-5-6", "page": 9 },
+        { "source": "mawhiba-2023-5-6", "page": 10 },
+        { "source": "mawhiba-2023-5-6", "page": 11 },
+        { "source": "mawhiba-2023-5-6", "page": 12 },
+        { "source": "mawhiba-2023-5-6", "page": 13 },
+        { "source": "mawhiba-2023-5-6", "page": 14 },
+        { "source": "mawhiba-2023-5-6", "page": 15 },
+        { "source": "mawhiba-2023-5-6", "page": 16 },
+        { "source": "mawhiba-2023-5-6", "page": 18 },
+        { "source": "mawhiba-2023-5-6", "page": 19 },
+        { "source": "mawhiba-2023-5-6", "page": 21 },
+        { "source": "mawhiba-2023-5-6", "page": 22 },
+        { "source": "croatia-B-2023", "page": 5 },
+        { "source": "mawhiba-2023-5-6", "page": 24 },
+        { "source": "mawhiba-2023-5-6", "page": 26 },
+        { "source": "mawhiba-2023-5-6", "page": 28 },
+        { "source": "mawhiba-2023-5-6", "page": 30 },
+        { "source": "mawhiba-2023-5-6", "page": 32 },
+        { "source": "mawhiba-2023-5-6", "page": 33 },
+        { "source": "mawhiba-2023-5-6", "page": 34 },
+        { "source": "norway-benjamin-2023", "page": 5 },
+        { "source": "mawhiba-2023-5-6", "page": 36 },
+        { "source": "mawhiba-2023-5-6", "page": 37 },
+        { "source": "mawhiba-2023-5-6", "page": 38 }
+      ]
+    },
+    "11-12": {
+      "examSha256": "bd195bdb1727ace3aca5d1cfa8bf8f152e62ad5e042edd63b9329f05ab5a932c",
+      "questions": [
+        { "source": "mawhiba-2023-11-12", "page": 2 },
+        { "source": "mawhiba-2023-11-12", "page": 3 },
+        { "source": "mawhiba-2023-11-12", "page": 4 },
+        { "source": "mawhiba-2023-11-12", "page": 5 },
+        { "source": "mawhiba-2023-11-12", "page": 6 },
+        { "source": "mawhiba-2023-11-12", "page": 7 },
+        { "source": "mawhiba-2023-11-12", "page": 8 },
+        { "source": "mawhiba-2023-11-12", "page": 9 },
+        { "source": "mawhiba-2023-11-12", "page": 11 },
+        { "source": "mawhiba-2023-11-12", "page": 13 },
+        { "source": "mawhiba-2023-11-12", "page": 14 },
+        { "source": "mawhiba-2023-11-12", "page": 16 },
+        { "source": "mawhiba-2023-11-12", "page": 17 },
+        { "source": "mawhiba-2023-11-12", "page": 18 },
+        { "source": "mawhiba-2023-11-12", "page": 19 },
+        { "source": "mawhiba-2023-11-12", "page": 20 },
+        { "source": "mawhiba-2023-11-12", "page": 21 },
+        { "source": "mawhiba-2023-11-12", "page": 22 },
+        { "source": "mawhiba-2023-11-12", "page": 23 },
+        { "source": "mawhiba-2023-11-12", "page": 24 },
+        { "source": "mawhiba-2023-11-12", "page": 25 },
+        { "source": "mawhiba-2023-11-12", "page": 26 },
+        { "source": "mawhiba-2023-11-12", "page": 28 },
+        { "source": "mawhiba-2023-11-12", "page": 30 },
+        { "source": "mawhiba-2023-11-12", "page": 31 },
+        { "source": "mawhiba-2023-11-12", "page": 32 },
+        { "source": "mawhiba-2023-11-12", "page": 34 },
+        { "source": "mawhiba-2023-11-12", "page": 35 },
+        { "source": "mawhiba-2023-11-12", "page": 37 },
+        { "source": "mawhiba-2023-11-12", "page": 39 }
       ]
     }
   },

@@ -192,4 +192,33 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
       assert.ok(Number.isInteger(item.page) && item.page > 0, form);
     }
   }
+
+  const alternate2023 = {
+    "3-4:9": { hostname: "matematika.hr", language: "hr", page: 3 },
+    "5-6:19": { hostname: "matematika.hr", language: "hr", page: 5 },
+    "5-6:27": { hostname: "www.matematikksenteret.no", language: "no", page: 5 }
+  };
+  for (const form of ["3-4", "5-6", "11-12"]) {
+    const book = solutionBook(2023, form);
+    assert.equal(book.examSha256, practice.editionFor(2023, form).hash, form);
+    assert.equal(book.questions.length, form === "3-4" ? 24 : 30, form);
+    for (const [index, item] of book.questions.entries()) {
+      const context = `${form}:${index + 1}`;
+      const url = new URL(item.url);
+      assert.equal(url.protocol, "https:", context);
+      assert.match(decodeURIComponent(url.pathname), /\.pdf$/u, context);
+      assert.ok(Number.isInteger(item.page) && item.page > 1, context);
+      assert.equal(item.choicesReordered, false, context);
+      const alternate = alternate2023[context];
+      if (alternate) {
+        assert.deepEqual({ hostname: url.hostname, language: item.language, page: item.page }, alternate, context);
+      } else {
+        assert.equal(url.hostname, "www.kangarooksa.org", context);
+        assert.ok(decodeURIComponent(url.pathname).endsWith(`-${form}-2023.pdf`), context);
+        assert.equal(item.language, "ar", context);
+      }
+    }
+  }
+  assert.equal(solutionBook(2023, "7-8"), null);
+  assert.equal(solutionBook(2023, "9-10"), null);
 });
