@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 const links = require("../competition/official-original-links.js");
 const profiles = require("../competition/k8-competition-profiles.js");
 
@@ -77,4 +78,34 @@ test("public home links to organizer sources without embedding a contest copy", 
   }
   walk(projectRoot);
   assert.deepEqual(trackedPublicFiles.filter(function (file) { return /sasmo.*\.pdf$/iu.test(path.basename(file)); }), []);
+});
+
+test("Math Kangaroo solution pages match the registered Mawhiba booklet fingerprints", function () {
+  const library = require("../competition/kangaroo-paper-library.js");
+  const practice = require("../competition/kangaroo-paper-practice.js");
+  const boardScript = fs.readFileSync(path.join(projectRoot, "kangaroo-worked-paper.js"), "utf8");
+  const start = boardScript.indexOf("const MAWHIBA_SOLUTIONS = ");
+  const end = boardScript.indexOf("const MAWHIBA_SOLUTION_LABELS = ", start);
+  assert.ok(start >= 0 && end > start);
+  const sources = vm.runInNewContext(boardScript.slice(start, end) + "MAWHIBA_SOLUTIONS", {}, { timeout: 500 });
+
+  for (const [year, forms] of Object.entries(sources)) {
+    for (const [form, source] of Object.entries(forms)) {
+      const context = `${year} Grade ${form}`;
+      const edition = practice.editionFor(year, form);
+      const exam = library.paperFor(Number(form.split("-")[0]), Number(year));
+      assert.equal(edition.publisher, "mawhiba", context);
+      assert.equal(exam.printPublisher, "mawhiba", context);
+      assert.equal(source.examSha256, edition.hash, context);
+      assert.equal(source.pages.length, edition.items.length, context);
+      assert.ok(source.pages.every(page => page === null || Number.isInteger(page) && page > 0), context);
+      const officialUrl = new URL(exam.solutionUrl);
+      assert.equal(officialUrl.protocol, "https:", context);
+      assert.match(officialUrl.hostname, /^(?:www\.)?kangarooksa\.org$/u, context);
+      assert.match(officialUrl.pathname, /\.pdf$/u, context);
+    }
+  }
+
+  assert.equal(sources[2020]["7-8"].pages[12], null);
+  assert.equal(sources[2020]["9-10"].pages[19], 23);
 });

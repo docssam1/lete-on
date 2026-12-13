@@ -1,3 +1,12 @@
+### 2026-12-13 · 매쓰 캥거루 그림판서에서 공식 해설 열기
+
+- 사우디 시행 시험지를 바탕으로 만든 그림판서의 마지막 단계에 해당 문항 공식 해설을 연결했다. 판서와 링크 이름은 한국어·영어·싱가포르 중국어로 제공하고, 주최 측 아랍어 해설은 해당 PDF 쪽에서 새 탭으로 열린다. 학생 화면에서 유사문제로 이동하거나 판서를 닫으면 링크를 지운다. 판본은 실제 원본 PDF의 SHA-256과 대조한다. [Mawhiba 공식 자료](https://www.kangarooksa.org/en/about-kangaroo/questions-samples/)
+- 2020년 5개 학년군 143문항을 메인 `c2db9c50f`로 배포했다. 7–8학년 13번은 원본 시험지 A와 공식 상세 해설 B가 같은 그림이라 선택지 혼동을 피하기 위해 링크를 표시하지 않는다. 그 판본의 정답은 A이며 기존 세 언어 판서에서 볼 수 있다. 9–10학년 20번은 창문 그림이 있는 해설 PDF 23쪽과 대조했다. [2020년 배포](https://github.com/docssam1/lete-on/actions/runs/49044685044)
+- 2021년 5개 학년군 144문항을 연결했다. 3–4학년 23번은 잘못 인쇄된 영어 문구를 같은 쪽 아랍어 문구와 화살표 그림으로 대조해 해설 PDF 26쪽에 연결했다. 7–8학년 28번의 빠진 인원 수는 기존 판서에서 설명한다. 11–12학년 27번은 사우디판 정답 A와 해설 32쪽을 대조했다. 2020년 9–10학년군 해시 오타를 사전 검수에서 발견해 2021년 첫 배포를 취소하고 `8cfc65cca`에서 수정했다. [2021년 배포](https://github.com/docssam1/lete-on/actions/runs/49045061900)
+- Hermes OpenAI API `gpt-6-luna`가 외장 작업본의 연결을 구현했다. Codex가 원본과 해설 쪽, 자료 주소와 SHA-256, 세 언어, 320px·740×360·1280px의 판서 이동, 유사문제 전환과 잘못된 파일 거부를 검수했다. 관련 자동 검사 43건과 브라우저 회귀 9건이 통과했다. 비공개 원본, 쪽 대조표와 검수 로그는 외장 `.scratch/boarding-kangaroo-mawhiba-solution-pages-20261213` 및 `mawhiba-2020-intake`, `mawhiba-2021-intake`에 있다.
+- 2022년은 현재 사용 중인 사우디판 3–4·5–6·9–10학년 84문항을 메인 `0e9a19acc`로 배포했다. 9–10학년 16번의 직사각형 그림과 공식 해설 17쪽을 대조했고, 링크를 눌러도 원래 판서 위치가 유지된다. 키프로스판 7–8·11–12학년의 실제 원본에서는 사우디 해설이 표시되지 않는다. 운영 파일 3개가 커밋의 SHA-256과 일치했고, 운영 화면에서 2022년 84문항과 두 판본을 다시 확인했다. 등록 시험지 해시와 해설 쪽 등록부를 비교하는 자동 검사로 2020년 9–10학년군과 같은 오류를 잡는다. [2022년 배포](https://github.com/docssam1/lete-on/actions/runs/49045373692) · [2022년 9–10학년 16번](https://lete-on.gfieldacademy.net/boarding-school-math/kangaroo-worked-paper.html?year=2022&form=9-10&number=16&locale=ko)
+- 2023년 사우디판 7–8·9–10학년 60문항의 해설 쪽 대조표 초안을 외장에 작성했다. 7–8학년 3번은 공식 해설의 영어 선택지가 다르고, 9–10학년 5번은 공식 해설 영어 머리말의 요일 표기가 실제 시행지와 다르다. 두 문항은 링크 후보에서 제외했다. 58문항의 자료 연결과 브라우저 검수는 남아 있다. `2023-public-page-map-review-pending.json`에 쪽 번호와 시행지 SHA-256을 기록했다.
+
 ### 2026-12-13 · 2026 AMC 10·12 영어 시행 시험지
 
 - 2026 AMC 10 A·B, AMC 12 A·B의 복습 화면에 MAA 표지가 있는 영어 시험지 PDF를 연결했다. ‘공식 시험지 열기’에서 Think Academy 재게시 PDF를 새 탭으로 열고, ‘화면용 시험지 보기’에서는 LIVE 시험지 쪽 넘김과 인쇄를 쓴다. 재게시 PDF에는 워터마크와 일부 빈 표지 안내 칸이 있다. [10A](https://www.thethinkacademy.com/blog/2026-amc-10a-problems-solutions/) · [10B](https://www.thethinkacademy.com/blog/2026-amc-10b-problems-solutions/) · [12A](https://www.thethinkacademy.com/blog/2026-amc-12a-problems-solutions/) · [12B](https://www.thethinkacademy.com/blog/2026-amc-12b-problems-solutions/)
