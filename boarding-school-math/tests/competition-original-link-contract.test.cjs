@@ -109,3 +109,37 @@ test("Math Kangaroo solution pages match the registered Mawhiba booklet fingerpr
   assert.equal(sources[2020]["7-8"].pages[12], null);
   assert.equal(sources[2020]["9-10"].pages[19], 23);
 });
+
+test("Kangaroo edition references preserve booklet hashes and known choice differences", async function () {
+  const practice = require("../competition/kangaroo-paper-practice.js");
+  const file = path.join(projectRoot, "competition", "kangaroo-edition-solutions.js");
+  const { solutionBook } = await import("data:text/javascript;base64," + fs.readFileSync(file).toString("base64"));
+  const board = fs.readFileSync(path.join(projectRoot, "kangaroo-worked-paper.js"), "utf8");
+  const start = board.indexOf("const papers2025 = ");
+  const end = board.indexOf("function registeredPaper", start);
+  assert.ok(start >= 0 && end > start);
+  const papers2025 = vm.runInNewContext(board.slice(start, end) + "papers2025", {}, { timeout: 500 });
+
+  const counted = [];
+  for (const form of Object.keys(papers2025)) {
+    const book = solutionBook(2025, form);
+    assert.equal(book.examSha256, papers2025[form].hash, form);
+    assert.equal(book.questions.length, form === "3-4" ? 24 : 30, form);
+    for (const item of book.questions) {
+      assert.equal(new URL(item.url).protocol, "https:");
+      assert.ok(item.page === null ? item.language === "en" : Number.isInteger(item.page) && item.page > 0);
+    }
+    counted.push(...book.questions.flatMap((item, index) => item.choicesReordered ? [`${form} #${index + 1}`] : []));
+  }
+  assert.deepEqual(counted, ["11-12 #17", "11-12 #19"]);
+  assert.equal(solutionBook(2025, "5-6").questions[28].page, null);
+
+  for (const form of ["7-8", "11-12"]) {
+    const book = solutionBook(2022, form);
+    assert.equal(book.examSha256, practice.editionFor(2022, form).hash, form);
+    assert.equal(book.questions.length, 30, form);
+    const absent = book.questions.flatMap((item, index) => item === null ? [index + 1] : []);
+    assert.deepEqual(absent, form === "11-12" ? [5, 8] : []);
+  }
+  assert.equal(solutionBook(2022, "9-10"), null);
+});

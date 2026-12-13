@@ -1,0 +1,940 @@
+// Supplemental public worked-solution references. Pages are physical PDF pages.
+const SOURCE_DOCS = Object.freeze({
+  "austria-benjamin-2025-solutions.pdf": {
+    "url": "https://www.kaenguru.at/files/problems/2025_Benjamin_Loesungen.pdf",
+    "language": "de"
+  },
+  "austria-junior-2025-solutions.pdf": {
+    "url": "https://www.kaenguru.at/files/problems/2025_Junior_Loesungen.pdf",
+    "language": "de"
+  },
+  "austria-kadett-2025-solutions.pdf": {
+    "url": "https://www.kaenguru.at/files/problems/2025_Kadett_Loesungen.pdf",
+    "language": "de"
+  },
+  "austria-student-2025-solutions.pdf": {
+    "url": "https://www.kaenguru.at/files/problems/2025_Student_Loesungen.pdf",
+    "language": "de"
+  },
+  "croatia-B-2025-solutions.pdf": {
+    "url": "https://matematika.hr/wp-content/uploads/2025/04/LEKT-KLOKAN-B-2025-rjesenja.pdf",
+    "language": "hr"
+  },
+  "croatia-C-2025-solutions.pdf": {
+    "url": "https://matematika.hr/wp-content/uploads/2025/04/LEKT-KLOKAN-C-2025-rjesenja.pdf",
+    "language": "hr"
+  },
+  "croatia-E-2025-solutions.pdf": {
+    "url": "https://matematika.hr/wp-content/uploads/2025/04/LEKT-KLOKAN-E-2025-rjesenja.pdf",
+    "language": "hr"
+  },
+  "croatia-J-2025-solutions.pdf": {
+    "url": "https://matematika.hr/wp-content/uploads/2025/04/LEKT-KLOKAN-J-2025-rjesenja.pdf",
+    "language": "hr"
+  },
+  "croatia-S-2025-solutions.pdf": {
+    "url": "https://matematika.hr/wp-content/uploads/2025/04/LEKT-KLOKAN-S-2025-rjesenja.pdf",
+    "language": "hr"
+  },
+  "cyprus-2022-11-12": {
+    "url": "https://www.kangarooksa.org/media/p0hi0zg3/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%8811-12-2022.pdf",
+    "language": "ar"
+  },
+  "cyprus-2022-7-8": {
+    "url": "https://www.kangarooksa.org/media/5p0bukq4/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%88-7-8-2022.pdf",
+    "language": "ar"
+  },
+  "dutch-wizbrain-2025-solutions.pdf": {
+    "url": "https://www.w4kangoeroe.nl/kangoeroe/application/files/3717/4531/4133/Uitwerkingen_wizBRAIN_2025.pdf",
+    "language": "nl"
+  },
+  "dutch-wizexpert-2025-solutions.pdf": {
+    "url": "https://www.w4kangoeroe.nl/kangoeroe/application/files/4317/4531/4133/Uitwerkingen_wizEXPERT_2025.pdf",
+    "language": "nl"
+  },
+  "dutch-wizsmart-2025-solutions.pdf": {
+    "url": "https://www.w4kangoeroe.nl/kangoeroe/application/files/4017/4531/4134/Uitwerkingen_wizSMART_2025.pdf",
+    "language": "nl"
+  },
+  "russia-2025-solutions.pdf": {
+    "url": "https://drschool.ru/wp-content/uploads/2025/08/2024-2025_Kenguru_razbor.pdf",
+    "language": "ru"
+  },
+  "us-g56-q29": {
+    "url": "https://mathkangaroo.org/mks/engaging-problems-and-enjoyable-solutions/",
+    "language": "en"
+  }
+});
+
+const EDITION_BOOKS = Object.freeze({
+  "2022": {
+    "11-12": {
+      "examSha256": "a50ca2b1945f9bd246f96efa907c9cb6408bc1b49ca8b68e2e86913610007179",
+      "questions": [
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 2
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 3
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 4
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 5
+        },
+        null,
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 7
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 8
+        },
+        null,
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 10
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 11
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 12
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 13
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 14
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 15
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 17
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 18
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 19
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 20
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 21
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 22
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 23
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 24
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 25
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 26
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 27
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 28
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 29
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 30
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 31
+        },
+        {
+          "source": "cyprus-2022-11-12",
+          "page": 33
+        }
+      ]
+    },
+    "7-8": {
+      "examSha256": "a47c767096250fa39ba34cd4e1dc4d977901e1ab44b1c1b59e140c1d3ee7d5ea",
+      "questions": [
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 2
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 3
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 4
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 5
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 6
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 7
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 8
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 9
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 11
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 12
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 13
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 15
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 17
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 18
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 20
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 21
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 22
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 24
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 25
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 27
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 29
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 30
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 31
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 33
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 35
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 37
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 38
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 39
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 40
+        },
+        {
+          "source": "cyprus-2022-7-8",
+          "page": 42
+        }
+      ]
+    }
+  },
+  "2025": {
+    "11-12": {
+      "examSha256": "c2faa3b7f6312bb8c941272f18b343bd5df053767e65703b5ddc621fbbbcdeba",
+      "questions": [
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "dutch-wizexpert-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "dutch-wizexpert-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "dutch-wizexpert-2025-solutions.pdf",
+          "page": 3,
+          "choicesReordered": true
+        },
+        {
+          "source": "austria-student-2025-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "dutch-wizexpert-2025-solutions.pdf",
+          "page": 3,
+          "choicesReordered": true
+        },
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "dutch-wizexpert-2025-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 7
+        },
+        {
+          "source": "dutch-wizexpert-2025-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 7
+        },
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 7
+        },
+        {
+          "source": "croatia-S-2025-solutions.pdf",
+          "page": 8
+        }
+      ]
+    },
+    "3-4": {
+      "examSha256": "62f678dbc9b63386d1efee468bcc925d0896d764b10d2795985c70530885a9c8",
+      "questions": [
+        {
+          "source": "croatia-E-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-E-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "russia-2025-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "croatia-E-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-E-2025-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "russia-2025-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "croatia-E-2025-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "russia-2025-solutions.pdf",
+          "page": 7
+        },
+        {
+          "source": "croatia-E-2025-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-E-2025-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-E-2025-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "russia-2025-solutions.pdf",
+          "page": 8
+        },
+        {
+          "source": "croatia-E-2025-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "croatia-E-2025-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "croatia-E-2025-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "croatia-E-2025-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "croatia-E-2025-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "russia-2025-solutions.pdf",
+          "page": 9
+        },
+        {
+          "source": "croatia-E-2025-solutions.pdf",
+          "page": 7
+        },
+        {
+          "source": "croatia-E-2025-solutions.pdf",
+          "page": 8
+        },
+        {
+          "source": "croatia-E-2025-solutions.pdf",
+          "page": 8
+        },
+        {
+          "source": "russia-2025-solutions.pdf",
+          "page": 10
+        },
+        {
+          "source": "russia-2025-solutions.pdf",
+          "page": 10
+        },
+        {
+          "source": "russia-2025-solutions.pdf",
+          "page": 10
+        }
+      ]
+    },
+    "5-6": {
+      "examSha256": "625066db7206d2c5558dc6634e3c537df09c44d1da9a26150c17f1f73744bac7",
+      "questions": [
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "russia-2025-solutions.pdf",
+          "page": 11
+        },
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "austria-benjamin-2025-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "austria-benjamin-2025-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "austria-benjamin-2025-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "russia-2025-solutions.pdf",
+          "page": 14
+        },
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 7
+        },
+        {
+          "source": "dutch-wizsmart-2025-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 7
+        },
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 7
+        },
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 8
+        },
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 8
+        },
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 9
+        },
+        {
+          "source": "us-g56-q29",
+          "page": null
+        },
+        {
+          "source": "croatia-B-2025-solutions.pdf",
+          "page": 9
+        }
+      ]
+    },
+    "7-8": {
+      "examSha256": "18dcf8795cbc19c064b1d94a53266c6e02894306bad695e0b5a7621676963121",
+      "questions": [
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "dutch-wizbrain-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "dutch-wizbrain-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "austria-kadett-2025-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "dutch-wizbrain-2025-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "dutch-wizbrain-2025-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 7
+        },
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 7
+        },
+        {
+          "source": "dutch-wizbrain-2025-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 7
+        },
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 8
+        },
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 8
+        },
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 8
+        },
+        {
+          "source": "croatia-C-2025-solutions.pdf",
+          "page": 9
+        },
+        {
+          "source": "dutch-wizbrain-2025-solutions.pdf",
+          "page": 4
+        }
+      ]
+    },
+    "9-10": {
+      "examSha256": "6471a57c14c57bf9855b9470f76be35f57efcec179dfa0e877290d0960555201",
+      "questions": [
+        {
+          "source": "austria-junior-2025-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "croatia-J-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-J-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-J-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "croatia-J-2025-solutions.pdf",
+          "page": 1
+        },
+        {
+          "source": "austria-junior-2025-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "croatia-J-2025-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "croatia-J-2025-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "croatia-J-2025-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "croatia-J-2025-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "austria-junior-2025-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "croatia-J-2025-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "austria-junior-2025-solutions.pdf",
+          "page": 3
+        },
+        {
+          "source": "croatia-J-2025-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "austria-junior-2025-solutions.pdf",
+          "page": 2
+        },
+        {
+          "source": "croatia-J-2025-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "croatia-J-2025-solutions.pdf",
+          "page": 4
+        },
+        {
+          "source": "croatia-J-2025-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "croatia-J-2025-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "austria-junior-2025-solutions.pdf",
+          "page": 8
+        },
+        {
+          "source": "croatia-J-2025-solutions.pdf",
+          "page": 5
+        },
+        {
+          "source": "austria-junior-2025-solutions.pdf",
+          "page": 11
+        },
+        {
+          "source": "croatia-J-2025-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "croatia-J-2025-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "croatia-J-2025-solutions.pdf",
+          "page": 6
+        },
+        {
+          "source": "croatia-J-2025-solutions.pdf",
+          "page": 7
+        },
+        {
+          "source": "croatia-J-2025-solutions.pdf",
+          "page": 7
+        },
+        {
+          "source": "croatia-J-2025-solutions.pdf",
+          "page": 7
+        },
+        {
+          "source": "croatia-J-2025-solutions.pdf",
+          "page": 8
+        },
+        {
+          "source": "russia-2025-solutions.pdf",
+          "page": 30
+        }
+      ]
+    }
+  }
+});
+
+export function solutionBook(year, form) {
+  const entry = EDITION_BOOKS[String(year)]?.[form];
+  if (!entry) return null;
+  return {
+    examSha256: entry.examSha256,
+    questions: entry.questions.map(reference => {
+      if (reference === null) return null;
+      const source = SOURCE_DOCS[reference.source];
+      if (!source) return null;
+      return {
+        url: source.url,
+        language: source.language,
+        page: reference.page,
+        choicesReordered: Boolean(reference.choicesReordered)
+      };
+    })
+  };
+}

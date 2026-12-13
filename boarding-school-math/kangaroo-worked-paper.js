@@ -120,6 +120,22 @@ const MAWHIBA_SOLUTION_LABELS = {
   en: { text: "Official solution (Arabic)", newTab: "opens in a new tab" },
   "zh-Hans": { text: "官方解答（阿拉伯语）", newTab: "在新标签页打开" }
 };
+const KANGAROO_SOLUTION_PREFIX = { ko: "공식 해설", en: "Official solution", "zh-Hans": "官方解答" };
+const KANGAROO_SOLUTION_SOURCE_LANGUAGES = {
+  hr: { ko: "크로아티아어", en: "Croatian", "zh-Hans": "克罗地亚语" },
+  ru: { ko: "러시아어", en: "Russian", "zh-Hans": "俄语" },
+  de: { ko: "독일어", en: "German", "zh-Hans": "德语" },
+  nl: { ko: "네덜란드어", en: "Dutch", "zh-Hans": "荷兰语" },
+  en: { ko: "영어", en: "English", "zh-Hans": "英语" },
+  ar: { ko: "아랍어", en: "Arabic", "zh-Hans": "阿拉伯语" }
+};
+const KANGAROO_SOLUTION_REORDERED_NOTE = {
+  ko: " · 선택지 순서가 다름", en: " · choice order differs", "zh-Hans": " · 选项顺序不同"
+};
+const OFFICIAL_SOLUTION_NEW_TAB = { ko: "새 탭에서 열기", en: "opens in a new tab", "zh-Hans": "在新标签页打开" };
+function solutionLocale(value) {
+  return value === "en-SG" ? "en" : value === "zh-Hans-SG" ? "zh-Hans" : value;
+}
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -391,6 +407,18 @@ async function getBoard() {
   if (board) return board;
   if (boardPromise) return boardPromise;
   boardPromise = (async () => {
+    const eligible2025 = year === 2025;
+    const eligible2022Cyprus = year === 2022 && ["7-8", "11-12"].includes(form) && exam.printPublisher === "cyprus";
+    let supplementalSolutionQuestions = null;
+    if (eligible2025 || eligible2022Cyprus) {
+      try {
+        const referenceModule = await import("./competition/kangaroo-edition-solutions.js?v=1");
+        const referenceBook = referenceModule.solutionBook(year, form);
+        if (referenceBook?.examSha256 === paper.hash) supplementalSolutionQuestions = referenceBook.questions;
+      } catch {
+        // Supplementary references must never prevent the board from opening.
+      }
+    }
     const response = await fetch("./sasmo-real-paper.html?v=20261213-ask-step-1");
     if (!response.ok) throw Error("board unavailable");
     const doc = new DOMParser().parseFromString(await response.text(), "text/html");
@@ -408,15 +436,21 @@ async function getBoard() {
       hasPracticed(question) { return Boolean(pdf && practiceCompletion.has(question)); },
       onPracticeCorrect(question) { return Boolean(pdf && practiceCompletion.mark(question)); }
     } : {};
-    const officialSolutions = MAWHIBA_SOLUTIONS[year]?.[form];
-    const matchesOfficialSolutions = officialSolutions?.examSha256 === paper.hash
+    const legacyMawhibaSolutions = MAWHIBA_SOLUTIONS[year]?.[form];
+    const matchesLegacyMawhiba = legacyMawhibaSolutions?.examSha256 === paper.hash
       && exam.printPublisher === "mawhiba" && Boolean(exam.solutionUrl);
-    const officialSolutionRow = matchesOfficialSolutions ? document.createElement("p") : null;
+    const solutionQuestions = supplementalSolutionQuestions || (matchesLegacyMawhiba
+      ? legacyMawhibaSolutions.pages.map(page => page === null ? null : ({
+        url: exam.solutionUrl, language: "ar", page, choicesReordered: false
+      }))
+      : null);
+    const officialSolutionRow = solutionQuestions ? document.createElement("p") : null;
     const officialSolutionLink = officialSolutionRow ? document.createElement("a") : null;
     function hideOfficialSolution() {
       officialSolutionRow.hidden = true;
       officialSolutionLink.removeAttribute("href");
       officialSolutionLink.removeAttribute("aria-label");
+      officialSolutionLink.removeAttribute("hreflang");
       officialSolutionLink.textContent = "";
     }
     if (officialSolutionRow) {
@@ -424,7 +458,6 @@ async function getBoard() {
       officialSolutionRow.hidden = true;
       officialSolutionLink.target = "_blank";
       officialSolutionLink.rel = "noopener noreferrer";
-      officialSolutionLink.hreflang = "ar";
       officialSolutionRow.append(officialSolutionLink);
       dialog.querySelector('[data-board="explanation"]').after(officialSolutionRow);
       dialog.addEventListener("close", hideOfficialSolution);
@@ -438,14 +471,21 @@ async function getBoard() {
       onLocale: selectLocale,
       renderStudyLink({ link, question: currentQuestion, locale: boardLocale, isFinalStep, isBoardMode, rasterReady }) {
         if (officialSolutionRow) {
-          const page = officialSolutions.pages[currentQuestion - 1];
-          if (isFinalStep && isBoardMode && rasterReady && page && !exam.officialKey?.voidedQuestions?.includes(currentQuestion)) {
-            const label = MAWHIBA_SOLUTION_LABELS[boardLocale];
-            const destination = new URL(exam.solutionUrl);
-            destination.hash = `page=${page}`;
+          const sourceReference = solutionQuestions?.[currentQuestion - 1];
+          if (isFinalStep && isBoardMode && rasterReady && sourceReference
+            && !exam.officialKey?.voidedQuestions?.includes(currentQuestion)) {
+            const displayLocale = solutionLocale(boardLocale);
+            const language = sourceReference.language;
+            const label = language === "ar" ? MAWHIBA_SOLUTION_LABELS[displayLocale].text
+              : `${KANGAROO_SOLUTION_PREFIX[displayLocale]} (${KANGAROO_SOLUTION_SOURCE_LANGUAGES[language][displayLocale]})`;
+            const text = label + (sourceReference.choicesReordered ? KANGAROO_SOLUTION_REORDERED_NOTE[displayLocale] : "");
+            const destination = new URL(sourceReference.url);
+            if (Number.isInteger(sourceReference.page)) destination.hash = `page=${sourceReference.page}`;
+            else destination.hash = "";
             officialSolutionLink.href = destination.href;
-            officialSolutionLink.textContent = label.text;
-            officialSolutionLink.setAttribute("aria-label", `${label.text}, ${label.newTab}`);
+            officialSolutionLink.hreflang = language;
+            officialSolutionLink.textContent = text;
+            officialSolutionLink.setAttribute("aria-label", `${text}, ${language === "ar" ? MAWHIBA_SOLUTION_LABELS[displayLocale].newTab : OFFICIAL_SOLUTION_NEW_TAB[displayLocale]}`);
             officialSolutionRow.hidden = false;
           } else {
             hideOfficialSolution();
