@@ -28,7 +28,7 @@
   const practiceGrades = { amc8: 7, amc10: 8, amc12: 10, aime: 8 };
   const units = {
     6: [["6.NS.A", "분수의 나눗셈"], ["6.NS.B", "소수와 계산"], ["6.NS.C", "음수와 좌표"], ["6.RP.A", "비와 비율"], ["6.EE.A", "문자와 식"], ["6.EE.B", "방정식과 부등식"], ["6.EE.C", "두 양의 관계"], ["6.G.A", "도형과 넓이"], ["6.SP.A", "자료 읽기"], ["6.SP.B", "자료 요약"]],
-    7: [["7.NS.A", "유리수의 연산"], ["7.RP.A", "비례 관계"], ["7.SP.C", "확률과 결과의 목록"]]
+    7: [["7.NS.A", "유리수의 연산"], ["7.RP.A", "비례 관계"], ["7.SP.C", "확률과 결과의 목록"], ["7.EE.A", { ko:"7.EE.A 식과 상황 표현", en:"7.EE.A Expressions and contexts", "zh-Hans":"7.EE.A 代数式与情境" }], ["7.EE.B", { ko:"7.EE.B 방정식과 부등식", en:"7.EE.B Equations and inequalities", "zh-Hans":"7.EE.B 方程与不等式" }]]
   };
   const topics = [["algebra", "식과 대수"], ["number", "수와 정수론"], ["geometry", "기하"], ["counting", "경우의 수"]];
   function register(item) { catalog.set(item.id, item); }
@@ -39,6 +39,7 @@
     return kangarooIdentity(item.grade, item.year, item.form, item.edition);
   }
   function studyTitle(item) {
+    if (item.kind === "curriculum" && item.title && typeof item.title === "object") return item.title[language.current()] || item.title.en || item.title.ko;
     if (item.kind === "notebook-question") {
       const locale = language.current();
       const number = locale === "ko" ? item.number + "번" : locale === "en" ? "Question " + item.number : "第" + item.number + "题";

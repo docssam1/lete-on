@@ -70,7 +70,7 @@ test("course pathway is selected by course and links Grade 7 Algebra 1 to GFIELD
   assert.deepEqual(await page.locator("#course-path-cards h3").allInnerTexts(), ["Pre-Algebra", "Algebra 1", "Geometry"]);
   assert.deepEqual(await page.locator(".course-path-material-link").evaluateAll(function (nodes) { return nodes.map(function (node) { return node.getAttribute("href"); }); }), ["./prealgebra-path.html", "./algebra1-workbook.html", "./geometry-workbook.html"]);
   assert.match(await page.locator("#course-path-cards").innerText(), /Pre-Algebra 4단원·27차시·54문항 공개[\s\S]*5단원·32차시·64문항 공개[\s\S]*5단원·16차시·32문항 공개/);
-  await page.locator("#annual-plan-periods a").first().click();
+  await page.locator('#annual-plan-periods a[href*="algebra1-workbook.html"]').click();
   await page.waitForURL(/algebra1-workbook\.html\?edition=student$/);
   assert.equal(await page.locator("#workbook-title").innerText(), "Algebra 1 단원 교재");
   assert.match(await page.locator("#workbook-status").innerText(), /5개 단원 · .*차시 · 연습 .*문항 · A4/);
@@ -530,7 +530,9 @@ test("roadmap routes families to GFIELD-authored practice by grade", async funct
     "./algebra1-workbook.html",
     "./geometry-workbook.html",
     "./grade7-sp-c-mock-exam.html",
-    "./unit-workbook.html?cluster=7.SP.C&mode=workbook&audience=student&locale=ko&paper=A4"
+    "./unit-workbook.html?cluster=7.SP.C&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./unit-workbook.html?cluster=7.EE.A&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./unit-workbook.html?cluster=7.EE.B&mode=workbook&audience=student&locale=ko&paper=A4"
   ]);
   assert.ok(await page.locator("#comparison-practice-target-links a").count() > 0);
   assert.equal(await page.locator('#grade-comparison a[href*="assessment-entry.html"]').count(), 0);
@@ -552,7 +554,9 @@ test("released unit practice is reachable without exposing the private Grade 7 d
   await page.locator(".grade-track > summary").click();
   await page.getByRole("button", { name: "Grade 7 지도 보기" }).click();
   assert.equal(await page.locator("#grade-practice-links a").count(), 3);
-  assert.equal(await page.locator("#grade-practice-more").isHidden(), true);
+  assert.equal(await page.locator("#grade-practice-more").isHidden(), false);
+  await page.locator("#grade-practice-more summary").click();
+  assert.deepEqual(await page.locator("#grade-practice-more-links a").allInnerTexts(), ["식과 상황 표현 · 8문항 →", "방정식과 부등식 · 8문항 →"]);
   await page.locator("#grade-practice-links a").first().click();
   await page.waitForURL(/unit-workbook\.html\?cluster=7.NS.A/);
   assert.match(await page.locator("body").innerText(), /단원 워크북/);
@@ -898,7 +902,15 @@ test("roadmap checkpoints open their matching course references", async function
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
   await page.goto(`${url}?grade=7#grade-map`, { waitUntil: "networkidle" });
   const cases = [
-    { stage: 3, name: /살펴볼 지점 3, 식·방정식/, titles: ["지필드 Algebra 1 원본 수업·A4 교재"], urls: ["./algebra1-workbook.html"] },
+    {
+      stage: 3, name: /살펴볼 지점 3, 식·방정식/, open: true,
+      titles: ["지필드 7.EE.A 식과 상황 표현 · 워크북", "지필드 7.EE.B 방정식과 부등식 · 워크북", "지필드 Algebra 1 원본 수업·A4 교재"],
+      urls: [
+        "./unit-workbook.html?cluster=7.EE.A&mode=workbook&audience=student&locale=ko&paper=A4",
+        "./unit-workbook.html?cluster=7.EE.B&mode=workbook&audience=student&locale=ko&paper=A4",
+        "./algebra1-workbook.html"
+      ]
+    },
     { stage: 4, name: /살펴볼 지점 4, 기하·혼합 문제/, titles: ["지필드 Geometry 원본 수업·A4 교재"], urls: ["./geometry-workbook.html"] }
   ];
   for (const item of cases) {
@@ -907,8 +919,8 @@ test("roadmap checkpoints open their matching course references", async function
     assert.equal(await disclosure.isVisible(), true);
     assert.deepEqual(await disclosure.locator("summary").innerText(), "단계별 참고 자료");
     assert.ok((await disclosure.locator("summary").boundingBox()).height >= 44);
-    assert.equal(await disclosure.evaluate(function (node) { return node.open; }), false);
-    await disclosure.locator("summary").click();
+    assert.equal(await disclosure.evaluate(function (node) { return node.open; }), Boolean(item.open));
+    if (!item.open) await disclosure.locator("summary").click();
     assert.equal(await disclosure.evaluate(function (node) { return node.open; }), true);
     assert.deepEqual(await disclosure.locator("ul a").allInnerTexts(), item.titles);
     const links = await disclosure.locator("ul a").evaluateAll(function (nodes) { return nodes.map(function (node) { return { href: node.getAttribute("href"), target: node.target, rel: node.rel }; }); });

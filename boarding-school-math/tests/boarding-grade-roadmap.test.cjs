@@ -109,9 +109,14 @@ test("Grade 7 route names checkpoints and identifies its public workbooks", func
   assert.ok(roadmap.grade7Stops.every(function (stop) { return Boolean(stop.check || (stop.checks && stop.checks.length)); }));
   assert.equal(roadmap.grade7Stops[0].checks.length, 4);
   assert.ok(roadmap.grade7Stops.slice(2).every(function (stop) { return !stop.clusterId; }));
-  assert.deepEqual(roadmap.grade7Stops.slice(2).map(function (stop) { return stop.resources.length; }), [1, 1]);
-  assert.deepEqual(roadmap.grade7Stops.slice(2).flatMap(function (stop) { return stop.resources.map(function (resource) { return resource.url; }); }), ["./algebra1-workbook.html", "./geometry-workbook.html"]);
-  assert.ok(roadmap.grade7Stops.slice(2).flatMap(function (stop) { return stop.resources; }).every(function (resource) { return /지필드/.test(resource.title); }));
+  assert.deepEqual(roadmap.grade7Stops.slice(2).map(function (stop) { return stop.resources.length; }), [3, 1]);
+  assert.deepEqual(roadmap.grade7Stops.slice(2).flatMap(function (stop) { return stop.resources.map(function (resource) { return resource.url; }); }), [
+    "./unit-workbook.html?cluster=7.EE.A&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./unit-workbook.html?cluster=7.EE.B&mode=workbook&audience=student&locale=ko&paper=A4",
+    "./algebra1-workbook.html",
+    "./geometry-workbook.html"
+  ]);
+  assert.ok(roadmap.grade7Stops.slice(2).flatMap(function (stop) { return stop.resources; }).every(function (resource) { return /지필드/.test(resource.title.ko || resource.title); }));
   assert.ok(roadmap.grade7Stops.slice(2).every(function (stop) { return Object.isFrozen(stop.resources) && stop.resources.every(Object.isFrozen); }));
 });
 
@@ -129,7 +134,7 @@ test("upper-grade course references cover high-school stages and keep Grade 9 in
   assert.deepEqual(roadmap.annualPlanResourceLinks[6][1].map(function (resource) { return resource.url; }), ["./competition-practice.html?program=amc8", "https://maa.org/student-programs/amc/"]);
   assert.deepEqual(roadmap.annualPlanResourceLinks[6][2].map(function (resource) { return resource.url; }), ["./sat-foundation-practice.html?grade=6", "./concept-learning.html?cluster=6.RP.A", "https://satsuite.collegeboard.org/practice/student-question-bank/math"]);
   assert.deepEqual(roadmap.annualPlanResourceLinks[6][3].map(function (resource) { return resource.url; }), ["./concept-learning.html", "./competition-practice.html?program=amc8"]);
-  assert.equal(roadmap.annualPlanResourceLinks[7][0][0].url, "./algebra1-workbook.html");
+  assert.deepEqual(roadmap.annualPlanResourceLinks[7][0], roadmap.grade7Stops[2].resources);
   assert.deepEqual(roadmap.annualPlanResourceLinks[7][1].map(function (resource) { return resource.url; }), ["./geometry-workbook.html", "./amc10-practice.html?grade=7", "https://maa.org/student-programs/amc/"]);
   assert.deepEqual(roadmap.annualPlanResourceLinks[7][2].map(function (resource) { return resource.url; }), ["./sat-foundation-practice.html?grade=7", "https://www.khanacademy.org/digital-sat", "https://satsuite.collegeboard.org/practice/student-question-bank/math"]);
   assert.equal(roadmap.courseStageResources[8][0][0].url, "./geometry-workbook.html");

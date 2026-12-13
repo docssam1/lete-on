@@ -53,6 +53,12 @@
     ]),
     "7.SP.C": Object.freeze([
       Object.freeze({ src: "./learning/grade7-sp-c-unit-workbook.js?v=20261212-2", global: "GFIELDGrade7SPCUnitWorkbook" })
+    ]),
+    "7.EE.A": Object.freeze([
+      Object.freeze({ src: "./learning/grade7-ee-unit-workbooks.js?v=20261214-1", global: "GFIELDGrade7EEAUnitWorkbook" })
+    ]),
+    "7.EE.B": Object.freeze([
+      Object.freeze({ src: "./learning/grade7-ee-unit-workbooks.js?v=20261214-1", global: "GFIELDGrade7EEBUnitWorkbook" })
     ])
   });
   const CONTEST_DEPENDENCY = Object.freeze({ src: "./learning/contest-foundations-workbooks.js?v=20261213-29", global: "GFIELDContestFoundationsWorkbooks" });

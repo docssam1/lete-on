@@ -24,7 +24,7 @@
       ["6.NS.B", "소수와 계산"], ["6.NS.C", "음수와 좌표"], ["6.EE.B", "방정식·부등식"],
       ["6.EE.C", "두 양의 관계"], ["6.G.A", "도형과 넓이"], ["6.SP.A", "자료 읽기"], ["6.SP.B", "자료 요약"]
     ],
-    7: [["7.NS.A", "유리수 연산"], ["7.RP.A", "비례 관계"], ["7.SP.C", "확률과 결과의 목록", 8]]
+    7: [["7.NS.A", "유리수 연산"], ["7.RP.A", "비례 관계"], ["7.SP.C", "확률과 결과의 목록", 8], ["7.EE.A", "식과 상황 표현", 8], ["7.EE.B", "방정식과 부등식", 8]]
   };
 
   function setText(id, value) {
@@ -112,6 +112,11 @@
       button.setAttribute("aria-pressed", String(data.grades[index].grade === grade));
     });
   }
+  function localizedResource(resource) {
+    if (typeof resource.title === "string") return resource;
+    const locale = currentCompetitionLocale();
+    return { title: resource.title[locale] || resource.title.ko, url: resource.url.replace("locale=ko", "locale=" + encodeURIComponent(locale)) };
+  }
   function renderAnnualPlan() {
     const plan = data.getAnnualPlan(grade);
     const list = $("annual-plan-periods");
@@ -146,7 +151,7 @@
         linkLabel.textContent = "온라인 자료";
         const linkList = document.createElement("span");
         linkList.className = "annual-plan-resource-links";
-        links.forEach(function (resource) {
+        links.map(localizedResource).forEach(function (resource) {
           const link = document.createElement("a");
           link.href = resource.url;
           if (/^https?:/.test(resource.url)) {
@@ -281,12 +286,16 @@
       : (gradeResources && gradeResources[stage]) || [];
     const externalDisclosure = $("stage-external-resources");
     externalDisclosure.hidden = externalResources.length === 0;
+    if (grade7 && externalDisclosure.dataset.stop !== stop.id) {
+      externalDisclosure.dataset.stop = stop.id;
+      externalDisclosure.open = stop.id === "ee";
+    }
     const resourceNote = gradeResources && ((gradeResources.stageNotes && gradeResources.stageNotes[stage]) || gradeResources.note);
     if (resourceNote) {
       $("stage-external-resource-note").textContent = resourceNote;
       $("stage-external-resource-note").hidden = false;
     }
-    externalResources.forEach(function (resource) {
+    externalResources.map(localizedResource).forEach(function (resource) {
       const item = document.createElement("li");
       const link = document.createElement("a");
       link.href = resource.url;
@@ -343,7 +352,8 @@
     });
     const stageLinks = data.annualPlanResourceLinks && data.annualPlanResourceLinks[selectedGrade];
     Object.values(stageLinks || {}).flat().forEach(function (resource) {
-      if (resource && resource.url.startsWith("./") && resource.title.startsWith("지필드")) resources.push(resource);
+      if (selectedGrade === 7 && /^\.\/unit-workbook\.html\?cluster=7\.EE\.[AB]/.test(resource && resource.url || "")) return;
+      if (resource && resource.url.startsWith("./") && (typeof resource.title === "string" ? resource.title.startsWith("지필드") : true)) resources.push(localizedResource(resource));
     });
     const seen = new Set();
     const baseResources = resources.filter(function (resource) {
@@ -355,6 +365,10 @@
       { title: "지필드 7.SP.C 확률과 결과의 목록 모의고사 · 1회", url: "./grade7-sp-c-mock-exam.html" },
       { title: "지필드 7.SP.C 확률과 결과의 목록 단원 워크북", url: "./unit-workbook.html?cluster=7.SP.C&mode=workbook&audience=student&locale=ko&paper=A4" }
     );
+    if (selectedGrade === 7) {
+      const eeStop = data.grade7Stops.find(function (stop) { return stop.id === "ee"; });
+      baseResources.push(...(eeStop && eeStop.resources || []).filter(function (resource) { return typeof resource.title !== "string"; }).map(localizedResource));
+    }
     return baseResources;
   }
   function renderOwnPracticeEntry() {
@@ -765,7 +779,8 @@
     more.open = false;
     items.forEach(function (item, index) {
       const link = document.createElement("a");
-      link.href = `./unit-workbook.html?cluster=${encodeURIComponent(item[0])}&mode=workbook&audience=student&locale=ko`;
+      const locale = /^7\.EE\./.test(item[0]) ? currentCompetitionLocale() : "ko";
+      link.href = `./unit-workbook.html?cluster=${encodeURIComponent(item[0])}&mode=workbook&audience=student&locale=${encodeURIComponent(locale)}`;
       link.textContent = `${item[1]} · ${item[2] || 36}문항 →`;
       (index < 3 ? primary : moreLinks).append(link);
     });
@@ -946,5 +961,10 @@
     competitionLocale = locale;
     refreshCompetitionReviewLinks();
     renderGrade7ContestBranch();
+    if (grade !== 7) return;
+    renderAnnualPlan();
+    renderPracticeLinks();
+    if (data.grade7Stops[stage]?.id === "ee") renderStages(data.getGrade(grade));
+    if (comparisonGrade !== null) renderComparison();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 })();

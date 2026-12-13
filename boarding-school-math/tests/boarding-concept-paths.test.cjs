@@ -2,13 +2,14 @@
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
 const graph = require("../learning/boarding-concept-paths.js");
 const contestWorkbooks = require("../learning/contest-foundations-workbooks.js");
+const grade7EEWorkbooks = require("../learning/grade7-ee-unit-workbooks.js");
 const root = path.resolve(__dirname, "..");
 const courses = { prealgebra: require("../curriculum/prealgebra-course.js"), algebra1: require("../curriculum/algebra-1-course.js"), algebra2: require("../curriculum/algebra-2-course.js"), geometry: require("../curriculum/geometry-course.js"), precalculus: require("../curriculum/precalculus-course.js") };
 const files = { "6.NS.A": "grade6-ns-a", "6.NS.B": "grade6-ns-b", "6.NS.C": "grade6-ns-c", "6.RP.A": "grade6-rp-a", "6.EE.A": "grade6-ee-a", "6.EE.B": "grade6-ee-b", "6.G.A": "grade6-g-a", "6.SP.B": "grade6-sp-b", "7.NS.A": "grade7-ns-a", "7.RP.A": "grade7-rp-a", "7.SP.C": "grade7-sp-c" };
 const animation = require("../learning/animated-math-lessons.js");
 
 test("seven paths reference unique public nodes and original trilingual explanation criteria", () => {
-  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 119);
+  assert.equal(graph.paths.length, 7); assert.equal(graph.nodes.length, 121);
   const ids = new Set(graph.nodes.map(n => n.id)); assert.equal(ids.size, graph.nodes.length);
   assert.deepEqual(new Set(graph.paths.flatMap(p => p.nodes)), ids);
   for (const node of graph.nodes) {
@@ -22,7 +23,7 @@ test("seven paths reference unique public nodes and original trilingual explanat
     assert.ok(fs.existsSync(path.join(root, url.pathname)));
     assert.notEqual(url.searchParams.get("edition"), "teacher"); assert.notEqual(url.searchParams.get("audience"), "teacher");
     if (node.cluster) {
-      const source = contestWorkbooks[node.cluster] || require("../learning/" + files[node.cluster] + "-unit-workbook.js");
+      const source = contestWorkbooks[node.cluster] || grade7EEWorkbooks[node.cluster] || require("../learning/" + files[node.cluster] + "-unit-workbook.js");
       assert.equal(source.pack.clusterId, node.cluster);
       const standards = source.pack.workbookItems.flatMap(i => i.standardIds || []);
       for (const standard of node.standards) assert.ok(standards.some(id => id === standard || id.startsWith(standard) && /^[a-z]$/.test(id.slice(standard.length))), standard);

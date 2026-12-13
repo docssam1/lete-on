@@ -164,8 +164,10 @@ button, select { font:inherit; }
 .choice-button::before { content:attr(data-choice); display:grid; grid-column:1; width:7mm; height:7mm; place-items:center; border:1px solid var(--ink); border-radius:50%; font:800 7pt/1 var(--workbook-sans); }
 .choice-label { display:block; grid-column:2; min-width:0; }
 .choice-label .math-inline-fraction { font-size:1.1em; vertical-align:-.18em; }
-.choice-button.is-selected { border-color:var(--primary); background:var(--primary-soft); box-shadow:inset 3px 0 var(--primary); }
-.choice-button.is-correct { color:var(--success); border-color:var(--success); background:#e8f5ee; box-shadow:inset 3px 0 var(--success); }
+@media screen {
+  .choice-button.is-selected { border-color:var(--primary); background:var(--primary-soft); box-shadow:inset 3px 0 var(--primary); }
+  .choice-button.is-correct { color:var(--success); border-color:var(--success); background:#e8f5ee; box-shadow:inset 3px 0 var(--success); }
+}
 .choice-feedback { min-height:5mm; margin:2mm 0 0; font-size:7.4pt; line-height:1.35; }
 .choice-feedback.wrong { color:var(--error); }
 .choice-feedback.correct { color:var(--success); font-weight:850; }
@@ -390,6 +392,7 @@ button, select { font:inherit; }
   .cover-grid div + div { border-top:0; border-left:1px solid var(--ink); }
   .choice-button { cursor:default; }
   [data-audience="student"] .choice-button { min-height:9mm; }
+  .page-unit-workbook .choice-button:focus-visible { outline:none; }
   .book-problem[data-item-id^="g7rpa"] { min-height:100mm; }
   [data-item-id^="g7rpa"] .problem-visual { min-height:31mm; margin:2mm 0; }
   [data-item-id^="g7rpa"] .g7rpa-rate-model,[data-item-id^="g7rpa"] .g7rpa-percent-flow { min-height:16mm; padding:2mm; gap:1.5mm; font-size:10pt; }
