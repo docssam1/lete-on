@@ -139,7 +139,7 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
     assert.equal(book.examSha256, practice.editionFor(2022, form).hash, form);
     assert.equal(book.questions.length, 30, form);
     const absent = book.questions.flatMap((item, index) => item === null ? [index + 1] : []);
-    assert.deepEqual(absent, form === "11-12" ? [5, 8] : []);
+    assert.deepEqual(absent, form === "11-12" ? [5] : []);
   }
   assert.equal(solutionBook(2022, "9-10"), null);
 
@@ -219,6 +219,23 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
       }
     }
   }
-  assert.equal(solutionBook(2023, "7-8"), null);
-  assert.equal(solutionBook(2023, "9-10"), null);
+  const recovered = [
+    [2020, "7-8", 13, "old.matematika.hr", "hr", 3, true],
+    [2022, "11-12", 8, "matematika.hr", "hr", 2, false],
+    [2023, "7-8", 3, "www.matematikksenteret.no", "no", 2, true],
+    [2023, "9-10", 5, "ukmt.org.uk", "en", 2, false]
+  ];
+  for (const [year, form, question, hostname, language, page, choicesReordered] of recovered) {
+    const book = solutionBook(year, form);
+    assert.equal(book.examSha256, practice.editionFor(year, form).hash);
+    assert.equal(book.questions.length, 30);
+    const item = book.questions[question - 1];
+    const url = new URL(item.url);
+    assert.equal(url.protocol, "https:");
+    assert.deepEqual({ hostname: url.hostname, language: item.language, page: item.page, choicesReordered: item.choicesReordered },
+      { hostname, language, page, choicesReordered });
+    if (year !== 2022) {
+      assert.equal(book.questions.filter(Boolean).length, 1);
+    }
+  }
 });

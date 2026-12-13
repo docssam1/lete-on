@@ -108,6 +108,22 @@ const SOURCE_DOCS = Object.freeze({
     "url": "https://matematika.hr/wp-content/uploads/2025/04/LEKT-KLOKAN-S-2025-rjesenja.pdf",
     "language": "hr"
   },
+  "croatia-C-2020": {
+    "url": "https://old.matematika.hr/files/9916/0286/2129/MATEMATICKI_KLOKAN_C_2020_-_rjesenja.pdf",
+    "language": "hr"
+  },
+  "croatia-S-2022": {
+    "url": "https://matematika.hr/wp-content/uploads/2026/03/MATEMATICKI-KLOKAN-S-2022-rjesenja.pdf",
+    "language": "hr"
+  },
+  "norway-cadet-2023": {
+    "url": "https://www.matematikksenteret.no/sites/default/files/attachments/Kenguru/Cadet%202023%20l%C3%B8sninger.pdf",
+    "language": "no"
+  },
+  "ukmt-pink-2023": {
+    "url": "https://ukmt.org.uk/wp-content/uploads/2023/08/Pink_Kangaroo_2023_Solutions-1.pdf",
+    "language": "en"
+  },
   "cyprus-2022-11-12": {
     "url": "https://www.kangarooksa.org/media/p0hi0zg3/_%D8%A7%D9%84%D8%AD%D9%84%D9%88%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%84%D9%83%D8%A7%D9%86%D8%AC%D8%A7%D8%B1%D9%8811-12-2022.pdf",
     "language": "ar"
@@ -811,6 +827,14 @@ const EDITION_BOOKS = Object.freeze({
       ]
     }
   },
+  "2020": {
+    "7-8": {
+      "examSha256": "f432e93ce746ed7b83e1d3e17ddc62a025c78391f9551b4c32e1e737172bbd39",
+      "questions": Array.from({ length: 30 }, (_, index) => index === 12
+        ? { "source": "croatia-C-2020", "page": 3, "choicesReordered": true }
+        : null)
+    }
+  },
   "2022": {
     "11-12": {
       "examSha256": "a50ca2b1945f9bd246f96efa907c9cb6408bc1b49ca8b68e2e86913610007179",
@@ -840,7 +864,10 @@ const EDITION_BOOKS = Object.freeze({
           "source": "cyprus-2022-11-12",
           "page": 8
         },
-        null,
+        {
+          "source": "croatia-S-2022",
+          "page": 2
+        },
         {
           "source": "cyprus-2022-11-12",
           "page": 10
@@ -1058,6 +1085,18 @@ const EDITION_BOOKS = Object.freeze({
     }
   },
   "2023": {
+    "7-8": {
+      "examSha256": "af11ff25e557ecb08bd15b57d14f1e2b259898e6dfbc39985333c2ab643eb409",
+      "questions": Array.from({ length: 30 }, (_, index) => index === 2
+        ? { "source": "norway-cadet-2023", "page": 2, "choicesReordered": true }
+        : null)
+    },
+    "9-10": {
+      "examSha256": "d78c93df11057ed64750ec70c7336ef6f4ab2e8f1b80f8a5f5f42692300d65fd",
+      "questions": Array.from({ length: 30 }, (_, index) => index === 4
+        ? { "source": "ukmt-pink-2023", "page": 2 }
+        : null)
+    },
     "3-4": {
       "examSha256": "4442c728618adc49d6c98a8353c94be8518a7f73b6793718e94850676023412b",
       "questions": [

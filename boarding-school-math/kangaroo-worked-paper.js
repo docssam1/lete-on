@@ -416,10 +416,13 @@ async function getBoard() {
     const eligible2023Cyprus = year === 2023 && ["3-4", "5-6", "11-12"].includes(form) && exam.printPublisher === "cyprus";
     const eligible2024Cyprus = year === 2024 && exam.printPublisher === "cyprus";
     const eligible2026Cyprus = year === 2026 && exam.printPublisher === "cyprus";
+    const eligibleMawhibaSupplement = exam.printPublisher === "mawhiba"
+      && ["2020:7-8", "2023:7-8", "2023:9-10"].includes(`${year}:${form}`)
+      && MAWHIBA_SOLUTIONS[year]?.[form]?.examSha256 === paper.hash;
     let supplementalSolutionQuestions = null;
-    if (eligible2025 || eligible2019Cyprus || eligible2022Cyprus || eligible2023Cyprus || eligible2024Cyprus || eligible2026Cyprus) {
+    if (eligible2025 || eligible2019Cyprus || eligible2022Cyprus || eligible2023Cyprus || eligible2024Cyprus || eligible2026Cyprus || eligibleMawhibaSupplement) {
       try {
-        const referenceModule = await import("./competition/kangaroo-edition-solutions.js?v=5");
+        const referenceModule = await import("./competition/kangaroo-edition-solutions.js?v=6");
         const referenceBook = referenceModule.solutionBook(year, form);
         if (referenceBook?.examSha256 === paper.hash) supplementalSolutionQuestions = referenceBook.questions;
       } catch {
@@ -446,11 +449,15 @@ async function getBoard() {
     const legacyMawhibaSolutions = MAWHIBA_SOLUTIONS[year]?.[form];
     const matchesLegacyMawhiba = legacyMawhibaSolutions?.examSha256 === paper.hash
       && exam.printPublisher === "mawhiba" && Boolean(exam.solutionUrl);
-    const solutionQuestions = supplementalSolutionQuestions || (matchesLegacyMawhiba
+    const legacyMawhibaQuestionReferences = matchesLegacyMawhiba
       ? legacyMawhibaSolutions.pages.map(page => page === null ? null : ({
         url: exam.solutionUrl, language: "ar", page, choicesReordered: false
       }))
-      : null);
+      : null;
+    const solutionQuestions = supplementalSolutionQuestions
+      ? supplementalSolutionQuestions.map((reference, index) => reference
+        ?? (matchesLegacyMawhiba ? legacyMawhibaQuestionReferences[index] : null))
+      : legacyMawhibaQuestionReferences;
     const officialSolutionRow = solutionQuestions ? document.createElement("p") : null;
     const officialSolutionLink = officialSolutionRow ? document.createElement("a") : null;
     function hideOfficialSolution() {
