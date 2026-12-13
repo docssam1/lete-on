@@ -1,3 +1,11 @@
+### 2026-12-13 · 2026 AMC 10·12 영어 시행 시험지
+
+- 2026 AMC 10 A·B, AMC 12 A·B의 복습 화면에 MAA 표지가 있는 영어 시험지 PDF를 연결했다. ‘공식 시험지 열기’에서 Think Academy 재게시 PDF를 새 탭으로 열고, ‘화면용 시험지 보기’에서는 LIVE 시험지 쪽 넘김과 인쇄를 쓴다. 재게시 PDF에는 워터마크와 일부 빈 표지 안내 칸이 있다. [10A](https://www.thethinkacademy.com/blog/2026-amc-10a-problems-solutions/) · [10B](https://www.thethinkacademy.com/blog/2026-amc-10b-problems-solutions/) · [12A](https://www.thethinkacademy.com/blog/2026-amc-12a-problems-solutions/) · [12B](https://www.thethinkacademy.com/blog/2026-amc-12b-problems-solutions/)
+- Hermes OpenAI API `gpt-6-luna`가 외장 작업본에서 기존 PDF 연결과 자료 색인을 갱신했다. Codex가 PDF 스킬을 적용해 실제 PDF 4개, 문항 번호 100개, 선택지 500개, 미국판 정답표와 앱 채점 키 100개를 대조했다. 대만 시행 답안에는 다른 선택지 문자가 있어 미국판 채점에 사용하지 않는다. US Letter 원본 25쪽을 A4에 맞춰 인쇄할 때 쪽 크기와 여백을 확인했다. [대만 A](https://www.99cef.org.tw/16213/) · [대만 B](https://www.99cef.org.tw/16258/)
+- 네 회차를 390px·1280px에서 한국어·영어·싱가포르 중국어로 바꾸며 같은 PDF가 유지되는지 확인했다. 답안 25개를 한 회차씩 입력해 150점이 나오는지 검사했고, 다른 시험형으로 이동하면 앞 회차 답안이 따라오지 않는 것도 확인했다. 링크·PDF 체크섬·출력 검수는 외장 `amc-administered-booklets-20261213`에 기록했다.
+- MAA 공개 분포표에는 여전히 2025/26학년도까지만 있다. 최근 60회차 중 분포 미확보 9회차와 전체 번역 시험지의 공개 승인 범위를 유지한다. 2021년 봄 AMC 10 B의 10·12·18·19번은 새로 공개된 Think Academy 편집본을 Apple Vision으로 읽어 추가 참고 자료로 보관했다. 해당 편집본에는 시행 표지가 없어 영어 시행 책자 4회차 11문항 직접 대조는 남아 있다. [MAA 공개 점수표](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561) · [2021년 봄 편집 자료](https://www.thethinkacademy.com/blog/amc-10-past-papers-and-solutions-by-year/)
+- 커밋 `d9421be97` 배포 뒤 운영 HTML·라이브러리의 SHA-256을 대조했다. 운영 네 회차에서 실제 PDF, 세 언어, 화면용 인쇄, 150점 채점과 회차 전환을 다시 확인했다. 출판·열람에 직접 관련된 회귀 6건과 문항·점수 참조 검사 19건이 통과했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49043135282)
+
 ### 2026-12-13 · SASMO·매쓰 캥거루 판서에서 질문하기
 
 - 판서의 ‘질문하기’를 펼쳐 첫 힌트, 단계 번호, 단계 제목을 물을 수 있다. ‘판서에서 보기’를 누르면 해당 단계의 원본 그림, 표시, 식과 설명이 함께 바뀐다. 처음 보는 풀이는 순서대로 이어진다. 휴대폰 가로 화면에서 질문 영역만 스크롤해도 왼쪽 원본 그림이 보인다.
