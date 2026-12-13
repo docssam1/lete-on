@@ -1,3 +1,10 @@
+### 2026-12-13 · AMC 10·12 물의 부피 판서와 기출 인쇄 쪽 선택
+
+- 2021년 봄 AMC 10 B 10번과 AMC 12 B 6번은 같은 판서를 사용한다. 원뿔과 원기둥의 단면에서 반지름과 물 높이를 치수선으로 구분한다. 첫 단계는 원뿔의 반지름·높이와 물의 부피, 둘째 단계는 원기둥의 반지름·물 높이와 부피가 같은 식, 마지막 단계는 분수 약분과 1.5cm를 보여 준다. [AMC 10 B 10번](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=9&program=amc10&year=2021&form=B&locale=ko#amc10-2021B-q10) · [AMC 12 B 6번](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=9&program=amc12&year=2021&form=B&locale=ko#amc12-2021B-q6)
+- 기출 시험지 열람 창에서 인쇄할 쪽을 `1–2, 4`, `１－２，４`, `１、３`처럼 입력할 수 있다. 올바른 범위는 오름차순으로 출력하며 중복 쪽은 한 번만 나온다. 시험지 범위를 벗어난 입력은 기존대로 오류를 표시한다. 2025 AMC 8의 공개 영어 시험지 1·2쪽을 한국어·영어·싱가포르 중국어 화면에서 골라 A4 2쪽으로 인쇄했다. [2025 AMC 8](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=7&program=amc8&year=2025&locale=ko)
+- Hermes OpenAI API `gpt-6-luna`가 외장 작업본에서 구현했다. Codex가 교수설계·PDF 스킬을 적용해 단면 치수, 식의 위치, 판서 시작 그림을 정리하고 두 화면을 대조했다. 공용 판서 로더 이동 후 깨진 52회차 검사를 현재 로더에 맞췄다. 회귀 93건과 마지막 배치 수정 뒤 검사 2건을 통과했다. 메인 `cc78880f1` 배포 후 공개 파일 5개의 SHA-256, 휴대전화 가로 화면의 판서 6건, 학습 데스크 2건, 세 언어 화면의 A4 출력을 재검수했다. 외장 `.scratch/boarding-amc-spring-volume-a4-20261213`에 검수 로그를 두고 바이트가 같은 로컬 이미지 5개를 정리했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49113616977)
+- 추가 검색에서는 AMC Club의 공개 미리보기, SEM의 재조판, 국내 자료 목록을 확인했다. 영어 시행 책자 4회차 11문항 대조, 회차별 점수 인원표 9건, 전체 번역 시험지 공개 승인은 남아 있다. [AMC Club 회차 목록](https://amcclub.org.cn/amc12llztjda/) · [MAA 점수 분포](https://maa.edvistas.com/eduview/report.aspx?mode=6&view=1561)
+
 ### 2026-12-13 · Grade 7 복습 계획에서 같은 모의고사 결과로 돌아가기
 
 - 공개 7.NS.A 유리수 연산과 7.RP.A 비례 관계의 결과에서 주제별 복습 계획을 열고 ‘이 모의고사 결과로 돌아가기’를 누르면 같은 응시가 열린다. 모두 맞혀 일반 계획으로 이동한 경우와 기존 7.SP.C 확률에도 같은 경로가 있다. 현재 탭에 저장된 제출 결과만 연결하며, 학생·교사용 전환 및 ‘내 공부’에서 진입한 학년을 유지한다. 계획 주소에는 답안과 점수를 넣지 않는다. [유리수 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-ns-a-mock-exam.html?locale=ko) · [비례 모의고사](https://lete-on.gfieldacademy.net/boarding-school-math/grade7-rp-a-mock-exam.html?locale=ko)
