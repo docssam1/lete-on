@@ -948,7 +948,8 @@ test("verified concepts connect distinct original papers to the same workbook an
       await page.locator("[data-boarding-content-locale]").selectOption(locale);
       assert.match(await row.textContent(),label);
       assert.doesNotMatch(await row.textContent(), /[가-힣]/);
-      const [workbook] = await Promise.all([page.waitForEvent("popup"), row.locator("a").click()]);
+      const workbookLink = row.locator('a[href*="cluster=contest-reversing-changes"]');
+      const [workbook] = await Promise.all([page.waitForEvent("popup"), workbookLink.click()]);
       await workbook.locator("#unit-concepts").waitFor();
       const query = new URL(workbook.url()).searchParams;
       assert.equal(query.get("sourceProgram"),"amc8");
