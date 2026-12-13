@@ -150,7 +150,8 @@ const KANGAROO_SOLUTION_EDITION_NOTES = Object.freeze({
   printedDenominator: { ko: "키프로스판 C의 분모에 오자가 있어요", en: "Cyprus option C has a misprinted denominator", "zh-Hans": "塞浦路斯版C选项的分母有误" },
   mawhiba2021Choices: { ko: "2021년판은 선택지가 일부 달라요", en: "2021 edition has some different choices", "zh-Hans": "2021年版的部分选项不同" },
   allPlums: { ko: "자두 19개를 모두 먹은 경우예요", en: "assumes all 19 plums were eaten", "zh-Hans": "假设19个李子全部吃完" },
-  includes2026: { ko: "2026년을 포함해 세어요", en: "counts 2026 as well", "zh-Hans": "把2026年也计入" }
+  includes2026: { ko: "2026년을 포함해 세어요", en: "counts 2026 as well", "zh-Hans": "把2026年也计入" },
+  thirdGirl: { ko: "세 번째 아이의 아이스크림을 물어요", en: "asks about the third girl", "zh-Hans": "问的是第三个女孩选的冰淇淋" }
 });
 const OFFICIAL_SOLUTION_NEW_TAB = { ko: "새 탭에서 열기", en: "opens in a new tab", "zh-Hans": "在新标签页打开" };
 function solutionLocale(value) {
@@ -439,7 +440,7 @@ async function getBoard() {
     let supplementalSolutionQuestions = null;
     if (eligible2025 || eligible2019Cyprus || eligible2022Cyprus || eligible2023Cyprus || eligible2024Cyprus || eligible2026Cyprus || eligibleMawhibaSupplement) {
       try {
-        const referenceModule = await import("./competition/kangaroo-edition-solutions.js?v=11");
+        const referenceModule = await import("./competition/kangaroo-edition-solutions.js?v=12");
         const referenceBook = referenceModule.solutionBook(year, form);
         if (referenceBook?.examSha256 === paper.hash) supplementalSolutionQuestions = referenceBook.questions;
       } catch {

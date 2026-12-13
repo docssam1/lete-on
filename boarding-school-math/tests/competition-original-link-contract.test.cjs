@@ -236,6 +236,7 @@ test("Kangaroo edition references preserve booklet hashes and known choice diffe
     [2019, "3-4", 4, "https://www.mathkang.org/pdf/kangourou2019e4corr.pdf", "fr", 2, "fourCakeCuts"],
     [2019, "9-10", 12, "https://www.mathkang.org/pdf/kangourou2019j5corr.pdf", "fr", 2, "printedDenominator"],
     [2019, "9-10", 21, "https://www.kangarooksa.org/media/taxdwoks/_الحلول-الكاملة-لكانجارو-7-8-2021.pdf", "ar", 24, "mawhiba2021Choices"],
+    [2026, "3-4", 16, "https://ukmt.org.uk/wp-content/uploads/2026/04/Primary_Kangaroo_Solutions_2026.pdf", "en", 14, "thirdGirl"],
     [2026, "9-10", 3, "https://matematika.hr/wp-content/uploads/2026/04/LEKT-KLOKAN-J-2026-rjesenja.pdf", "hr", 1, "allPlums"],
     [2026, "9-10", 4, "https://matematika.hr/wp-content/uploads/2026/04/LEKT-KLOKAN-J-2026-rjesenja.pdf", "hr", 1, "includes2026"]
   ];

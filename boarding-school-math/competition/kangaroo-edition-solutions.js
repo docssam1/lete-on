@@ -1880,7 +1880,7 @@ const EDITION_BOOKS = Object.freeze({
         { "source": "croatia-E-2026-solutions.pdf", "page": 5 },
         { "source": "croatia-E-2026-solutions.pdf", "page": 7 },
         { "source": "croatia-E-2026-solutions.pdf", "page": 5 },
-        null,
+        { "source": "ukmt-primary-2026-solutions.pdf", "page": 14, "editionNote": "thirdGirl" },
         { "source": "croatia-E-2026-solutions.pdf", "page": 6 },
         { "source": "croatia-E-2026-solutions.pdf", "page": 7 },
         { "source": "ukmt-primary-2026-solutions.pdf", "page": 15, "choicesReordered": true },
