@@ -69,7 +69,11 @@
         [79, 740, 163, 869], [line(87, 866, 120, 768), line(120, 768, 151, 866), line(87, 867, 151, 867)], ["b = 60 − 2a", "15 < a < 30"]),
       step(tr("가능한 정수 세기", "Count the possible integers", "数出符合条件的整数"),
         tr("따라서 a는 16부터 29까지의 정수로 모두 14개입니다. 정삼각형은 이 범위에서 한 번만 세며, 전체 종류 수는 14개입니다.", "Thus a can be any integer from 16 through 29, giving 14 values. The equilateral triangle is included once, so there are 14 different triangles.", "因此 a 可以是 16 到 29 之间的整数，共 14 个值。正三角形只计算一次，所以共有 14 种不同的三角形。"),
-        [78, 871, 651, 903], [rect(183, 881, 224, 900)], ["a = 16, 17, …, 29", "29 − 16 + 1 = 14"])
+        [78, 871, 651, 903], [rect(183, 881, 224, 900)], ["a = 16, 17, …, 29", "29 − 16 + 1 = 14"]),
+      step(tr("셋째 변으로 세기", "Count by the third side", "按第三边计数"),
+        tr("셋째 변을 b라고 하면 b=60−2a이므로 양의 짝수예요. 길이가 같은 두 변의 길이의 합이 b보다 커야 하니 b<30이고, b=2,4,…,28마다 삼각형이 하나씩 있어요. 28÷2=14개이므로 정답은 B예요.", "Let the third side be b. Since b=60−2a, it is a positive even integer. The sum of the two equal sides must be greater than b, so b<30. Each value b=2,4,…,28 gives one triangle: 28÷2=14, so the answer is B.", "设第三边为 b。因为 b=60−2a，所以 b 是正偶数。两条相等的边长之和必须大于 b，因此 b<30。b=2,4,…,28 每个值对应一个三角形：28÷2=14 个，所以选 B。"),
+        [79, 740, 246, 903], [line(87, 867, 151, 867), rect(169, 881, 210, 900)],
+        ["60 − b > b", "b = 2, 4, …, 28", "28 ÷ 2 = 14"])
     ], practice(tr("둘레가 48이고 변의 길이가 정수인 이등변삼각형은 몇 종류입니까? 정삼각형도 이등변삼각형에 포함하여 한 번 셉니다.", "How many isosceles triangles with integer side lengths have perimeter 48? Include an equilateral triangle once.", "周长为 48、边长为整数的等腰三角形有多少种？正三角形也算作等腰三角形，并只计算一次。"), 11, tr("같은 변을 a라고 하면 나머지 변은 48 − 2a입니다. 삼각형 조건에서 12 < a < 24이므로 a는 13부터 23까지, 모두 11개의 정수입니다.", "If the equal sides are a, the third side is 48 − 2a. The triangle condition gives 12 < a < 24, so a can be any integer from 13 to 23: 11 values.", "设相等的两边为 a，第三边就是 48 − 2a。三角形条件给出 12 < a < 24，因此 a 可以是 13 到 23 的整数，共 11 个。"))),
     lesson(5, "geometry", "one-stroke-drawing", tr("선 위에 있는 점마다 만나는 선분의 수를 세어 한 번에 그릴 수 있는지 판단합시다.", "Count the line segments meeting at each point to decide whether a diagram can be drawn in one stroke.", "数一数每个点连接的线段数，判断图形能否一笔画成。"), tr("먼저 선분이 만나는 개수를 세고, 그다음 홀수 차수라는 용어를 알아봅니다.", "First count the lines meeting at each point; then use the term odd degree.", "先数每个点连接的线段，再认识奇数度数这个术语。"), [
       step(tr("홀수 차수인 꼭짓점을 센다", "Count the odd-degree vertices", "数一数奇数度顶点"),
@@ -166,9 +170,33 @@
       step(tr("연산 기호의 뜻 읽기", "Read the Operation Definition", "理解运算定义"),
         tr("기호 ⋆는 두 번째 수에서 첫 번째 수를 뺀 값이다. 괄호 안의 연산부터 계산하자.", "The symbol ⋆ means second number minus first number. Evaluate operations inside parentheses first.", "符号⋆表示第二个数减第一个数。先计算括号里的运算。"),
         [80, 465, 562, 496], [line(173, 493, 286, 493)], ["a⋆b=b−a"]),
-      step(tr("선택지 비교하기", "Compare the Options", "比较各选项的结果"),
-        tr("E의 가장 안쪽 괄호부터 계산하면 2⋆3=1, 이어서 1⋆1=0, 마지막으로 0⋆4=4다. 다섯 선택지의 값은 차례대로 0, 2, −2, 2, 4이므로 E가 가장 크다.", "Start with E’s innermost parentheses: 2⋆3=1, then 1⋆1=0, and finally 0⋆4=4. The five options are 0, 2, −2, 2, and 4, so E is largest.", "先从E最里面的括号算起：2⋆3=1，再算1⋆1=0，最后算0⋆4=4。五个选项依次为0、2、−2、2、4，所以E最大。"),
-        [79, 499, 555, 562], [line(256, 558, 367, 558)], ["2 ⋆ 3 = 1", "1 ⋆ 1 = 0", "0 ⋆ 4 = 4"])
+      { ...step(tr("괄호 안부터 계산해요", "Start with the parentheses", "先从括号里面算起"),
+        tr("먼저 괄호 안의 ⋆부터 계산하고, A·B·C를 차례로 간단히 해 봐요. C에서 2⋆1은 두 번째 수에서 첫 번째 수를 빼므로 1−2=−1이에요.", "First, work out the ⋆ inside the parentheses, then simplify A, B, and C in order. For C, 2⋆1 is the second number minus the first, so 1−2=−1.", "先算括号里面的 ⋆，再依次化简 A、B 和 C。C 中的 2⋆1 是第二个数减第一个数，所以 1−2=−1。"),
+        [79, 502, 626, 539], [line(86, 522, 195, 522), line(258, 522, 376, 522), line(430, 522, 554, 522)],
+        ["2 ⋆ 1 = 1 − 2 = −1"]),
+        table: {
+          caption: tr("계산 결과", "Results", "结果"),
+          columns: [tr("선택지", "Choice", "选项"), tr("계산", "Calculation", "计算")],
+          rows: [
+            ["A", "1⋆2=1, 3⋆4=1 → 1⋆1=0"],
+            ["B", "2⋆3=1 → 1⋆4=3 → 1⋆3=2"],
+            ["C", "3⋆4=1 → 2⋆1=−1 → 1⋆(−1)=−2"]
+          ]
+        } },
+      { ...step(tr("A부터 E까지 비교해요", "Compare A through E", "比较 A 到 E"),
+        tr("E의 값은 4예요. A부터 D까지의 값은 모두 2 이하이므로 E가 가장 커요.", "E gives 4. Choices A through D give 2 or less, so E is greatest.", "E 的结果是 4。A 到 D 的结果都不大于 2，所以 E 最大。"),
+        [79, 531, 390, 559], [line(86, 554, 195, 554), rect(254, 535, 370, 557)],
+        ["2 ⋆ 3 = 1", "1 ⋆ 1 = 0", "0 ⋆ 4 = 4"]),
+        table: {
+          caption: tr("계산 결과", "Results", "结果"),
+          columns: [tr("선택지", "Choice", "选项"), tr("계산", "Calculation", "计算")],
+          rows: [
+            ["D", "1⋆2=1 → 1⋆3=2 → 2⋆4=2"],
+            ["E", "2⋆3=1 → 1⋆1=0 → 0⋆4=4"]
+          ],
+          marked: [1],
+          status: tr("가장 큼", "Greatest", "最大")
+        } }
     ], practice(tr("a⋆b=b−a일 때, 4⋆(9⋆17)을 계산하자.", "If a⋆b=b−a, evaluate 4⋆(9⋆17).", "若a⋆b=b−a，求4⋆(9⋆17)。"), 4, tr("먼저 9⋆17=8이다. 이어서 4⋆8=4이다.", "First, 9⋆17=8; then 4⋆8=4.", "先算9⋆17=8，再算4⋆8=4。"))),
     lesson(17, "number", "complements-and-counting", tr("여집합으로 수 구하기", "Count Using Complements", "用补数求动物数量"), tr("동물이 아닌 비율을 동물인 비율로 바꾼 뒤, 전체 수를 곱하자.", "Convert each fraction that is not an animal into the fraction that is, then multiply by the total.", "先把“不是某种动物”的比例换成“是这种动物”的比例，再乘总数。"), [
       step(tr("소와 고양이의 수 구하기", "Find the Numbers of Cows and Cats", "先求牛和猫的数量"),
