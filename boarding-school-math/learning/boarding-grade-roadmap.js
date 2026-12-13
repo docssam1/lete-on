@@ -138,7 +138,7 @@
   });
   const courseStageResources = Object.freeze({
     8: Object.freeze({
-      stageNotes: Object.freeze({ 2: "AIME형 문제를 공부하는 것과 실제 응시는 달라요. 미국·캐나다의 2027 AIME는 만 13세 이상과 AMC 10 100점 또는 AMC 12 85점 등 자격 기준을 적용해요. 다른 연도·지역은 MAA 안내를 확인하세요." }),
+      stageNotes: Object.freeze({ 2: "AIME형 문제를 공부하는 것과 실제 응시는 달라요. 미국·캐나다의 2027 AIME에 AMC 성적으로 참가하려면 만 13세 이상이어야 해요. 점수 기준은 AMC 10 100점 이상 또는 AMC 12 85점 이상이에요. 다른 연도·지역은 MAA 안내를 확인하세요." }),
       0: Object.freeze([geometryReference]),
       1: Object.freeze([Object.freeze({ title: "지필드 AMC 10 개념 연결 연습", url: "./amc10-practice.html?grade=8" }), amc12TopicPractice(8), Object.freeze({ title: "MAA AMC 공식 범위·형식", url: "https://maa.org/student-programs/amc/" })]),
       2: Object.freeze([algebra2Reference, Object.freeze({ title: "지필드 AIME형 풀이 연습 · 자체 12문항", url: "./aime-practice.html?grade=8" }), maaAime2027Reference])
@@ -157,7 +157,7 @@
       3: Object.freeze([Object.freeze({ title: "지필드 Precalculus 원본 수업 · 선수 조건 확인 후 선택", url: "./precalculus-workbook.html" })])
     }),
     10: Object.freeze({
-      stageNotes: Object.freeze({ 2: "AIME형 문제를 공부하는 것과 실제 응시는 달라요. 미국·캐나다의 2027 AIME는 만 13세 이상과 AMC 10 100점 또는 AMC 12 85점 등 자격 기준을 적용해요. USAJMO·USAMO 선발과 다른 연도·지역 규정은 MAA 안내를 확인하세요." }),
+      stageNotes: Object.freeze({ 2: "AIME형 문제를 공부하는 것과 실제 응시는 달라요. 미국·캐나다의 2027 AIME에 AMC 성적으로 참가하려면 만 13세 이상이어야 해요. 점수 기준은 AMC 10 100점 이상 또는 AMC 12 85점 이상이에요. USAJMO·USAMO 선발과 다른 연도·지역 규정은 MAA 안내를 확인하세요." }),
       0: Object.freeze([preCalculusReference, amc12TopicPractice(10)]),
       1: Object.freeze([...annualPlanResourceLinks[10][1]]),
       2: Object.freeze([...annualPlanResourceLinks[10][2], maaAime2027Reference, maaInvitationalReference])

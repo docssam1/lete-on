@@ -15298,17 +15298,17 @@ window.GFIELDContentTranslations = {
     "Check college/career conditions",
     "检查大学/职业条件"
   ],
-  "AIME형 문제를 공부하는 것과 실제 응시는 달라요. 미국·캐나다의 2027 AIME는 만 13세 이상과 AMC 10 100점 또는 AMC 12 85점 등 자격 기준을 적용해요. 다른 연도·지역은 MAA 안내를 확인하세요.": [
-    "Studying AIME-type questions and actually taking the test are different. For the 2027 AIME in the United States and Canada, you must be 13 or older and meet the score requirement. The minimum is 100 on the AMC 10 or 85 on the AMC 12. See the MAA for the full eligibility rules and for other years or regions.",
-    "学习 AIME 类型题目与实际参加考试是两回事。参加美国和加拿大的 2027 年 AIME，考生须年满 13 岁，并达到相应的晋级分数。AMC 10 至少 100 分，或 AMC 12 至少 85 分。完整资格要求及其他年份或地区的规定，请查看 MAA 指引。"
+  "AIME형 문제를 공부하는 것과 실제 응시는 달라요. 미국·캐나다의 2027 AIME에 AMC 성적으로 참가하려면 만 13세 이상이어야 해요. 점수 기준은 AMC 10 100점 이상 또는 AMC 12 85점 이상이에요. 다른 연도·지역은 MAA 안내를 확인하세요.": [
+    "Studying AIME-type questions and actually taking the test are different. To qualify through the AMC for the 2027 AIME in the United States and Canada, you must be 13 or older and meet the score requirement. The minimum is 100 on the AMC 10 or 85 on the AMC 12. See the MAA for the full eligibility rules and for other years or regions.",
+    "学习 AIME 类型题目与实际参加考试是两回事。通过 AMC 成绩申请参加美国和加拿大的 2027 年 AIME，考生须年满 13 岁，并达到相应的晋级分数。AMC 10 至少 100 分，或 AMC 12 至少 85 分。完整资格要求及其他年份或地区的规定，请查看 MAA 指引。"
   ],
   "9학년은 학교마다 수강 과목과 순서가 달라요. 현재 과목과 선수 개념에 맞는 자료를 골라 보세요.": [
     "In Grade 9, courses and their sequence vary by school. Choose materials that fit the course you are taking and the prerequisite concepts you need.",
     "九年级的课程及修读顺序因学校而异。请根据当前修读的课程和所需的先修概念选择学习资料。"
   ],
-  "AIME형 문제를 공부하는 것과 실제 응시는 달라요. 미국·캐나다의 2027 AIME는 만 13세 이상과 AMC 10 100점 또는 AMC 12 85점 등 자격 기준을 적용해요. USAJMO·USAMO 선발과 다른 연도·지역 규정은 MAA 안내를 확인하세요.": [
-    "Studying AIME-type questions and actually taking the exam are different. For the 2027 AIME in the United States and Canada, you must be 13 or older and meet the score requirement. The minimum is 100 on the AMC 10 or 85 on the AMC 12. See the MAA for full eligibility rules, including USAJMO and USAMO selection.",
-    "学习 AIME 类型题目与实际参加考试是两回事。参加美国和加拿大的 2027 年 AIME，考生须年满 13 岁，并达到相应的晋级分数。AMC 10 至少 100 分，或 AMC 12 至少 85 分。完整资格要求和 USAJMO、USAMO 选拔规定，请查看 MAA 指引。"
+  "AIME형 문제를 공부하는 것과 실제 응시는 달라요. 미국·캐나다의 2027 AIME에 AMC 성적으로 참가하려면 만 13세 이상이어야 해요. 점수 기준은 AMC 10 100점 이상 또는 AMC 12 85점 이상이에요. USAJMO·USAMO 선발과 다른 연도·지역 규정은 MAA 안내를 확인하세요.": [
+    "Studying AIME-type questions and actually taking the exam are different. To qualify through the AMC for the 2027 AIME in the United States and Canada, you must be 13 or older and meet the score requirement. The minimum is 100 on the AMC 10 or 85 on the AMC 12. See the MAA for full eligibility rules, including USAJMO and USAMO selection.",
+    "学习 AIME 类型题目与实际参加考试是两回事。通过 AMC 成绩申请参加美国和加拿大的 2027 年 AIME，考生须年满 13 岁，并达到相应的晋级分数。AMC 10 至少 100 分，或 AMC 12 至少 85 分。完整资格要求和 USAJMO、USAMO 选拔规定，请查看 MAA 指引。"
   ],
   "11학년은 학교마다 과목 순서가 달라요. 수강 과목과 선수 개념을 먼저 확인한 뒤 선택 자료를 골라요.": [
     "In Grade 11, course sequences vary by school. First check your current courses and prerequisite concepts, then choose the materials you need.",

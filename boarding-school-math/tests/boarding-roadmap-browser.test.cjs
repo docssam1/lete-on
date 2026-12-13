@@ -1261,8 +1261,8 @@ test("the roadmap preserves prerequisite terminology and both AIME eligibility c
         zh: /先修概念/u,
         en: /prerequisite concepts/u
       } : {
-        zh: /年满\s*13\s*岁.*(?:并且|并|且).*AMC 10.*100.*或.*AMC 12.*85/u,
-        en: /(?:at least 13|13 or older)\s+and\b.*\b100\b.*\bAMC 10\b.*\bor\b.*\b85\b.*\bAMC 12\b/iu
+        zh: /通过\s*AMC\s*成绩.*年满\s*13\s*岁.*(?:并且|并|且).*AMC 10.*100.*或.*AMC 12.*85/u,
+        en: /qualify through the AMC.*(?:at least 13|13 or older)\s+and\b.*\b100\b.*\bAMC 10\b.*\bor\b.*\b85\b.*\bAMC 12\b/iu
       };
       await page.locator("#study-locale").selectOption("zh-Hans");
       await page.waitForFunction(() => document.documentElement.lang === "zh-Hans");
