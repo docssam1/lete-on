@@ -1,3 +1,9 @@
+### 2026-12-13 · AMC·AIME 기출에서 바로 채점
+
+- AMC 8·10·12와 AIME 기출에서 답을 입력한 뒤 ‘결과 보기’를 누르면 선택한 연도·시험형의 공개 정답표로 채점한다. 빈칸은 미응답으로 처리한다. AIME은 `001`과 `000`처럼 앞에 0이 있는 답을 결과에 입력한 그대로 표시한다. 2025 AMC 12 A 무효 문항은 회차의 보정점수를 적용한다. 정답표가 없는 경우에는 문항별 수동 채점을 안내한다. [2023 AMC 8](https://lete-on.gfieldacademy.net/boarding-school-math/competition-paper-review.html?grade=7&program=amc8&year=2023&locale=ko)
+- 외장 Mac에서 Hermes OpenAI API `gpt-6-luna`가 구현했다. Codex가 AIME 앞자리 0과 화면의 입력 초점, 기존 수동 채점의 보존을 검수하고 수정했다. 세 언어에서 AIME 답을 수정하고 Enter를 눌러 재채점했다. AMC 8에서 마지막 답을 지우면 결과가 지워지고 첫 답안 버튼으로 초점이 이동하는 것을 확인했다. 기기에 저장하는 요약은 회차·점수·복습 문항 번호를 포함한다. 개별 답은 해당 탭의 임시 답안으로 관리한다.
+- 메인 `be643ca55` 배포 후 공개 파일 5개의 SHA-256이 일치했다. 회귀 검사 197건이 통과했다. 운영에서 최근 8년의 AMC 8 8회, AMC 10·12 각 18회, AIME 16회 등 60회차의 채점·복습 연결을 확인했다. 대표 5회차는 저장 후 새로 고침, 해당 문항 판서의 단계 이동, 유사문제 채점까지 재검수했다. 외장 `.scratch/boarding-direct-paper-grading-20261213`에 검수 기록을 남겼으며 같은 SHA-256의 로컬 캡처 4개를 정리했다. [배포 기록](https://github.com/docssam1/lete-on/actions/runs/49103235552)
+
 ### 2026-12-13 · 2027 AIME 참가 조건과 교과 로드맵 번역 검수
 
 - 보딩 수학 8·10학년 로드맵의 영어·싱가포르 중국어를 바로잡았다. 미국·캐나다의 2027 AIME에서 AMC 성적으로 참가할 경우 만 13세 이상과 AMC 10 100점 이상 또는 AMC 12 85점 이상 요건을 함께 충족해야 한다. USAMTS처럼 별도 경로가 있어 점수 조건은 AMC 경로에 한정해 표기했다. 9학년을 비롯한 중·고등 교과 안내에서는 선수 개념과 수강 과목을 정확한 교육 용어로 고쳤다. 전체 18개 번역 항목을 수정했다. [MAA 자격 규정 3–4쪽](https://maa.org/wp-content/uploads/2026/08/2026-27-AIME-Policies.pdf#page=3) · [USAMTS 자격 안내](https://usamts.org/about/prizes/) · [8학년 로드맵](https://lete-on.gfieldacademy.net/boarding-school-math/boarding-roadmap.html?grade=8#grade-map)
